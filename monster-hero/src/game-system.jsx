@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 349aac55768fc923
+// generated-sha256: 1be8a680c6a643f1
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -5145,7 +5145,9 @@ const BGM_TRACKS = [
   // モンビーの新曲(2026-09-13)。同じくmp4で受け取った音源から映像を落として入れたもの
   { id:'melo_freedom_dive', name:'FREEDOM DiVE↓', creator:'オリジナル', src:'audio/bgm-freedom-dive.mp3', gain:1, loop:true },
   // モンビーの新曲(2026-09-14)。m4aで受け取った音源から映像とタグを落として入れたもの
-  { id:'melo_the_city_beneath_the_comets', name:'The City Beneath the Comets', creator:'オリジナル', src:'audio/bgm-the-city-beneath-the-comets.mp3', gain:1, loop:true },
+  { id:'melo_the_city_beneath_the_comets', name:'The City Beneath the Comets short ver.', creator:'オリジナル', src:'audio/bgm-the-city-beneath-the-comets.mp3', gain:1, loop:true },
+  // フル版(2026-12-19 社長)。元の音源(m4a・48kHz)は tools/art-sources/song-audio/the_city_beneath_the_comets_full/。上の曲はショート版になった
+  { id:'melo_the_city_beneath_the_comets_full', name:'The City Beneath the Comets', creator:'オリジナル', src:'audio/bgm-the-city-beneath-the-comets-full.mp3', gain:1, loop:true },
   // 「ドラ」さんのゲーム「CREATE MONSTERS」の曲(2026-09-14)。本人の許可を得て入れている
   { id:'melo_mou_hitotsu_no_sekai_e', name:'もう1つの世界へ', creator:'ドラ', src:'audio/bgm-mou-hitotsu-no-sekai-e.mp3', gain:1, loop:true },
   // モンビーの新曲(2026-09-28)。mp4で受け取った音源から映像とタグを落として入れたもの
@@ -7045,6 +7047,7 @@ const Audio_ = (() => {
     "audio/bgm-stay-with-me-short.mp3": "d836a069998d",
     "audio/bgm-sweet-trap-short.mp3": "f5c6c2092219",
     "audio/bgm-sweet-trap.mp3": "2cee023e3469",
+    "audio/bgm-the-city-beneath-the-comets-full.mp3": "2969e4c93a71",
     "audio/bgm-the-city-beneath-the-comets.mp3": "900fda0dc05e",
     "audio/bgm-the-kiosk-beat.mp3": "36f844c9cfab",
     "audio/bgm-three-y-three-s.mp3": "904d75645164",
@@ -29286,12 +29289,14 @@ const RhythmSongSelect=({songs,difficulties,bestRecords,onPlay,notice=null,notic
   },[]);
   // 拡大画面のページ(0=ジャケット、1〜=歌詞カード)と、歌詞カードを原寸で見ている絵(2026-11-02 社長)
   const [artPage,setArtPage]=React.useState(0);
+  // ソロの鑑賞では、歌詞へ送る操作が始まるまで原寸の歌詞カードを読まない。閉じるまでは残して往復時に再利用する。
+  const [loadLyrics,setLoadLyrics]=React.useState(false);
   const [lyricFull,setLyricFull]=React.useState(null);
   // 曲の MV を見ている窓(r1126-106 追記3)。拡大画面の上に重ねるだけで、閉じると拡大画面に戻る
   const [mvOpen,setMvOpen]=React.useState(false);
   const artPagesRef=React.useRef(null);
-  React.useEffect(()=>{if(!artZoom){setArtPage(0);setLyricFull(null);setMvOpen(false);}},[artZoom]);
-  const goArtPage=(i)=>{const el=artPagesRef.current;if(!el)return;el.scrollTo({left:i*el.clientWidth,behavior:'smooth'});};
+  React.useEffect(()=>{if(!artZoom){setArtPage(0);setLoadLyrics(false);setLyricFull(null);setMvOpen(false);}},[artZoom]);
+  const goArtPage=(i)=>{const el=artPagesRef.current;if(!el)return;if(i>0)setLoadLyrics(true);el.scrollTo({left:i*el.clientWidth,behavior:'smooth'});};
   const playable=(songs||[]).filter(song=>(difficulties||[]).some(difficulty=>rhythmChartPlayable(song,difficulty.id)));
   // 曲を選ぶ口は、いちばん新しい onSongId を呼ぶ(2026-11-28 r1126-104 案A)。
   //   下の行の組み立てと一覧(<ul>)は、中身が変わったときだけ作り直す。作り置きした一覧の行を押しても、古い口ではなく今の口を呼ぶようにする
@@ -30073,14 +30078,14 @@ const RhythmSongSelect=({songs,difficulties,bestRecords,onPlay,notice=null,notic
         const pages=[{src:artSrc,alt:`${rhythmSongFullName(song)}のジャケット`},...lyrics.map((src,i)=>({src,alt:`${rhythmSongFullName(song)}の歌詞カード${lyrics.length>1?` ${i+1}`:''}`,lyric:true}))];
         return <div data-rhythm-song-art-pages onClick={e=>e.stopPropagation()} className="flex w-full max-w-[92%] shrink-0 flex-col items-center [--mh-art-page-h:var(--mh-art-page-h-p)] landscape:max-w-[55%] landscape:[--mh-art-page-h:88cqh]">
           <div ref={artPagesRef} data-rhythm-song-art-pager
-            onScroll={e=>{const el=e.currentTarget;const i=Math.round(el.scrollLeft/Math.max(1,el.clientWidth));if(i!==artPage)setArtPage(i);}}
+            onScroll={e=>{const el=e.currentTarget;const i=Math.round(el.scrollLeft/Math.max(1,el.clientWidth));if(!loadLyrics&&el.scrollLeft>0)setLoadLyrics(true);if(i!==artPage)setArtPage(i);}}
             className="flex w-full snap-x snap-mandatory overflow-x-auto overscroll-x-contain"
             style={{scrollbarWidth:'none',WebkitOverflowScrolling:'touch',overflowY:'hidden',touchAction:'pan-x',overscrollBehavior:'contain'}}>
             {pages.map((page,i)=><div key={page.src} data-rhythm-song-art-page={page.lyric?'lyric':'art'}
               className="flex w-full shrink-0 snap-center items-center justify-center">
               {page.lyric
-                ?<button type="button" data-rhythm-song-lyric-open onClick={()=>setLyricFull(page.src)} aria-label={`${page.alt}を大きく見る`} className="relative">
-                  <img src={page.src} alt={page.alt} className="max-h-[var(--mh-art-page-h)] min-h-[120px] w-auto max-w-full rounded-2xl border border-white/25 object-contain"/>
+                ?<button type="button" data-rhythm-song-lyric-open onFocus={()=>setLoadLyrics(true)} onClick={()=>setLyricFull(page.src)} aria-label={`${page.alt}を大きく見る`} className="relative">
+                  <img src={loadLyrics||typeof onListen!=='function'?page.src:undefined} alt={page.alt} className="max-h-[var(--mh-art-page-h)] min-h-[120px] w-auto max-w-full rounded-2xl border border-white/25 object-contain"/>
                   <span className="absolute bottom-2 right-2 rounded-full bg-black/70 px-2 py-1 text-[11px] font-black text-white">🔍 大きく見る</span>
                 </button>
                 :<button type="button" data-rhythm-song-art-open onClick={()=>setLyricFull(page.src)} aria-label={`${page.alt}を大きく見る`} className="relative" style={{cursor:'zoom-in'}}>
@@ -51176,7 +51181,7 @@ const BEAT_QUEST_BATTLE_CSS = `
 @keyframes mhqsSway{0%,100%{transform:none}25%{transform:rotate(-12deg) scale(1.08)}60%{transform:rotate(12deg) scale(1.12)}}
 @keyframes mhqsBob{0%,100%{transform:none}12%,45%,78%{transform:translate(18%,-16%) scale(1.08)}28%,62%{transform:none}}
 @keyframes mhqsLunge{0%,100%{transform:none}45%{transform:translate(-18%,34%) scale(1.3)}}
-@keyframes mhqsKnock{0%,100%{transform:none}15%{transform:translate(calc(18px * var(--amp)),calc(-6px * var(--amp))) rotate(calc(4deg * var(--amp)));filter:brightness(2.2)}35%{transform:translate(calc(-12px * var(--amp)),calc(4px * var(--amp)));filter:brightness(1.4)}60%{transform:translate(calc(6px * var(--amp)),0);filter:none}}
+@keyframes mhqsKnock{0%,100%{transform:none}15%{transform:translate(calc(18px * var(--amp)),calc(-6px * var(--amp))) rotate(calc(4deg * var(--amp)));filter:brightness(2.2)}35%{transform:translate(calc(-12px * var(--amp)),calc(4px * var(--amp)));filter:brightness(1.4)}60%{transform:translate(calc(6px * var(--amp)),0);filter:brightness(1)}}
 @keyframes mhqsOrb{0%{opacity:0;transform:none}20%{opacity:1}100%{opacity:0;transform:translate(calc(18% - var(--x)),-320%) scale(.4)}}
 @keyframes mhqsDrop{0%{opacity:1;transform:scale(.8)}100%{opacity:0;transform:translate(0,190%) scale(1.5)}}
 @keyframes mhqsHeal{0%{opacity:0;transform:scale(.6)}40%{opacity:1}100%{opacity:0;transform:translateY(60%) scale(1.8)}}
@@ -64280,6 +64285,30 @@ function ProfileScreen({
 // 「デフォは動く」)。バトルの「待機中の動き」とは別に、図鑑のボタンだけで決める。
 // 保存は新しいキー mh_dex_idle_motion_v1(true/false)。無い・壊れているときは動かす(true)
 const DEX_IDLE_MOTION_KEY = 'mh_dex_idle_motion_v1';
+// 一覧の表示域と上下およそ2行だけ絵を取り寄せる(軽量化・コーデックス1の差分)。詳細画面・血統の札は対象外。
+// 取り寄せる前は同じ丸い枠だけを置き、一度出した絵は離れても消さない。
+function DexListIcon({ children }) {
+  const ref = React.useRef(null);
+  const [show, setShow] = React.useState(typeof IntersectionObserver !== 'function');
+  React.useEffect(() => {
+    if (show) return;
+    const el = ref.current;
+    const root = el && el.closest('[data-dex-list]');
+    if (!root) { setShow(true); return; }
+    const io = new IntersectionObserver(entries => {
+      if (entries.some(e => e.isIntersecting)) {
+        io.disconnect();
+        setShow(true);
+      }
+    }, { root, rootMargin: '264px 0px' });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [show]);
+  return show
+    ? children()
+    : <span ref={ref} aria-hidden="true" data-dex-pending="" className="w-14 h-14 rounded-full overflow-hidden border border-amber-400/30 shrink-0 bg-black/40"/>;
+}
+
 const useDexIdleMotion = () => {
   const [motion, setMotion] = useState(true);
   useEffect(() => {
@@ -64560,7 +64589,7 @@ function MonsterDexScreen({ dexLineageFilter, unlockedMonsterIds, onSelectLineag
                       className={`${MB_CARD_CLASS} is-tap min-h-[124px] ${section.id==='owned'?'':'opacity-80'}`}>
                       {/* 血統チップと同じ理由。丸く切り抜くと円の外側へかかる部分が切れるので、
                           少し縮めて中央へ置き、全身が円の中へ収まるようにする */}
-                      <DexMonsterIcon src={iconSrc}/>
+                      <DexListIcon>{()=><DexMonsterIcon src={iconSrc}/>}</DexListIcon>
                       <div className="text-[11px] font-black truncate w-full text-center leading-tight text-amber-100">{mon.name}</div>
                       {unlocked
                         ? <div className="text-[10px] font-black text-amber-400/80 leading-tight">{monsterCategoryName(category)}</div>

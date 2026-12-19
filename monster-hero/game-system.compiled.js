@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: dad70c55f8cabc3e
+// source-sha256: 6ca5b146a109eeb8
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -6466,9 +6466,16 @@ const BGM_TRACKS = [{
   loop: true
 }, {
   id: 'melo_the_city_beneath_the_comets',
-  name: 'The City Beneath the Comets',
+  name: 'The City Beneath the Comets short ver.',
   creator: 'オリジナル',
   src: 'audio/bgm-the-city-beneath-the-comets.mp3',
+  gain: 1,
+  loop: true
+}, {
+  id: 'melo_the_city_beneath_the_comets_full',
+  name: 'The City Beneath the Comets',
+  creator: 'オリジナル',
+  src: 'audio/bgm-the-city-beneath-the-comets-full.mp3',
   gain: 1,
   loop: true
 }, {
@@ -9311,6 +9318,7 @@ const Audio_ = (() => {
     "audio/bgm-stay-with-me-short.mp3": "d836a069998d",
     "audio/bgm-sweet-trap-short.mp3": "f5c6c2092219",
     "audio/bgm-sweet-trap.mp3": "2cee023e3469",
+    "audio/bgm-the-city-beneath-the-comets-full.mp3": "2969e4c93a71",
     "audio/bgm-the-city-beneath-the-comets.mp3": "900fda0dc05e",
     "audio/bgm-the-kiosk-beat.mp3": "36f844c9cfab",
     "audio/bgm-three-y-three-s.mp3": "904d75645164",
@@ -47223,12 +47231,14 @@ const RhythmSongSelect = ({
     };
   }, []);
   const [artPage, setArtPage] = React.useState(0);
+  const [loadLyrics, setLoadLyrics] = React.useState(false);
   const [lyricFull, setLyricFull] = React.useState(null);
   const [mvOpen, setMvOpen] = React.useState(false);
   const artPagesRef = React.useRef(null);
   React.useEffect(() => {
     if (!artZoom) {
       setArtPage(0);
+      setLoadLyrics(false);
       setLyricFull(null);
       setMvOpen(false);
     }
@@ -47236,6 +47246,7 @@ const RhythmSongSelect = ({
   const goArtPage = i => {
     const el = artPagesRef.current;
     if (!el) return;
+    if (i > 0) setLoadLyrics(true);
     el.scrollTo({
       left: i * el.clientWidth,
       behavior: 'smooth'
@@ -48321,6 +48332,7 @@ const RhythmSongSelect = ({
         onScroll: e => {
           const el = e.currentTarget;
           const i = Math.round(el.scrollLeft / Math.max(1, el.clientWidth));
+          if (!loadLyrics && el.scrollLeft > 0) setLoadLyrics(true);
           if (i !== artPage) setArtPage(i);
         },
         className: "flex w-full snap-x snap-mandatory overflow-x-auto overscroll-x-contain",
@@ -48338,11 +48350,12 @@ const RhythmSongSelect = ({
       }, page.lyric ? React.createElement("button", {
         type: "button",
         "data-rhythm-song-lyric-open": true,
+        onFocus: () => setLoadLyrics(true),
         onClick: () => setLyricFull(page.src),
         "aria-label": `${page.alt}を大きく見る`,
         className: "relative"
       }, React.createElement("img", {
-        src: page.src,
+        src: loadLyrics || typeof onListen !== 'function' ? page.src : undefined,
         alt: page.alt,
         className: "max-h-[var(--mh-art-page-h)] min-h-[120px] w-auto max-w-full rounded-2xl border border-white/25 object-contain"
       }), React.createElement("span", {
@@ -85787,7 +85800,7 @@ const BEAT_QUEST_BATTLE_CSS = `
 @keyframes mhqsSway{0%,100%{transform:none}25%{transform:rotate(-12deg) scale(1.08)}60%{transform:rotate(12deg) scale(1.12)}}
 @keyframes mhqsBob{0%,100%{transform:none}12%,45%,78%{transform:translate(18%,-16%) scale(1.08)}28%,62%{transform:none}}
 @keyframes mhqsLunge{0%,100%{transform:none}45%{transform:translate(-18%,34%) scale(1.3)}}
-@keyframes mhqsKnock{0%,100%{transform:none}15%{transform:translate(calc(18px * var(--amp)),calc(-6px * var(--amp))) rotate(calc(4deg * var(--amp)));filter:brightness(2.2)}35%{transform:translate(calc(-12px * var(--amp)),calc(4px * var(--amp)));filter:brightness(1.4)}60%{transform:translate(calc(6px * var(--amp)),0);filter:none}}
+@keyframes mhqsKnock{0%,100%{transform:none}15%{transform:translate(calc(18px * var(--amp)),calc(-6px * var(--amp))) rotate(calc(4deg * var(--amp)));filter:brightness(2.2)}35%{transform:translate(calc(-12px * var(--amp)),calc(4px * var(--amp)));filter:brightness(1.4)}60%{transform:translate(calc(6px * var(--amp)),0);filter:brightness(1)}}
 @keyframes mhqsOrb{0%{opacity:0;transform:none}20%{opacity:1}100%{opacity:0;transform:translate(calc(18% - var(--x)),-320%) scale(.4)}}
 @keyframes mhqsDrop{0%{opacity:1;transform:scale(.8)}100%{opacity:0;transform:translate(0,190%) scale(1.5)}}
 @keyframes mhqsHeal{0%{opacity:0;transform:scale(.6)}40%{opacity:1}100%{opacity:0;transform:translateY(60%) scale(1.8)}}
@@ -108482,6 +108495,38 @@ function ProfileScreen({
   }, "件")))), page === 'records' && onboarded && !onboardingPreview && typeof RhythmAssistSessionProfileBadges === 'function' && React.createElement(RhythmAssistSessionProfileBadges, null)));
 }
 const DEX_IDLE_MOTION_KEY = 'mh_dex_idle_motion_v1';
+function DexListIcon({
+  children
+}) {
+  const ref = React.useRef(null);
+  const [show, setShow] = React.useState(typeof IntersectionObserver !== 'function');
+  React.useEffect(() => {
+    if (show) return;
+    const el = ref.current;
+    const root = el && el.closest('[data-dex-list]');
+    if (!root) {
+      setShow(true);
+      return;
+    }
+    const io = new IntersectionObserver(entries => {
+      if (entries.some(e => e.isIntersecting)) {
+        io.disconnect();
+        setShow(true);
+      }
+    }, {
+      root,
+      rootMargin: '264px 0px'
+    });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [show]);
+  return show ? children() : React.createElement("span", {
+    ref: ref,
+    "aria-hidden": "true",
+    "data-dex-pending": "",
+    className: "w-14 h-14 rounded-full overflow-hidden border border-amber-400/30 shrink-0 bg-black/40"
+  });
+}
 const useDexIdleMotion = () => {
   const [motion, setMotion] = useState(true);
   useEffect(() => {
@@ -109009,9 +109054,9 @@ function MonsterDexScreen({
         onOpenDetail(mon.id);
       },
       className: `${MB_CARD_CLASS} is-tap min-h-[124px] ${section.id === 'owned' ? '' : 'opacity-80'}`
-    }, React.createElement(DexMonsterIcon, {
+    }, React.createElement(DexListIcon, null, () => React.createElement(DexMonsterIcon, {
       src: iconSrc
-    }), React.createElement("div", {
+    })), React.createElement("div", {
       className: "text-[11px] font-black truncate w-full text-center leading-tight text-amber-100"
     }, mon.name), unlocked ? React.createElement("div", {
       className: "text-[10px] font-black text-amber-400/80 leading-tight"
