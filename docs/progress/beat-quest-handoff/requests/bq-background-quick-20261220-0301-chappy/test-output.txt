@@ -1,0 +1,28 @@
+OK light-area gate: map
+OK light-area gate: gear
+OK light-area gate: battle
+OK light-area gate: play
+OK light-area gate: fx
+OK light-area gate: result
+OK light-area gate: recovery
+OK light-area gate: storyDialogue
+OK light-area gate: unknown
+OK veto: visible
+OK veto: overlay
+OK veto: restoring
+OK veto: committing
+OK flag off preserves gate and no receipt
+OK eligible kind: story
+OK eligible kind: train
+OK eligible kind: week
+OK eligible kind: debug
+OK different runs and start-off
+OK early foe, retry turn, stale result, save failure and mismatching battle -> no settlement
+OK terminal win: once including duplicate or reload of ledger
+OK terminal lose: once including duplicate or reload of ledger
+OK terminal quit: once including duplicate or reload of ledger
+OK new session with no trusted begin never pays a hydrated result
+OK invalid units and zero do not pay
+OK ordinary song and weekly catchup unchanged; no catchup for participating quest
+OK one whole clear, no per-action floor; income after independent battles can be distinct
+27 groups passed; logic only, no performance measurement or game writes.
