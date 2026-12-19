@@ -1,0 +1,17 @@
+✔ no jobs: start runs immediately, no timer and no background reservation during commit (3.226357ms)
+✔ registered turn before story, WAVE transition timer and nested mission writes finish before entry (4.460041ms)
+✔ training waits for teaching then W1 assistant writes; newer click cannot spend a second attempt (1.250449ms)
+✔ timed out save finishes, no cancellation and no auto-start, retry allowed after drain (1.337056ms)
+✔ missing or stale screen callback never starts battle even after save succeeds (0.540114ms)
+✔ child rejects: fail closed even after the last token disappears (0.405125ms)
+✔ entry error releases hold; old job token cannot enqueue future work (0.808887ms)
+✔ false from a known save is fail-closed; optional false is classified by its caller (0.414166ms)
+✔ registration is already visible in the synchronous job body and execution order is unchanged (0.309904ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 307.581855
