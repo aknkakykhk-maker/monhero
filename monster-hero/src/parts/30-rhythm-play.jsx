@@ -3674,7 +3674,32 @@ scheduleTick();};
   /* 再開は 3→2→1 と数えてから(開始のカウントダウンと同じ部品を使い、READYだけ省く)。
      数えているあいだに画面を離れた・リスタートした(generationが変わった)ら鳴らさない。
      2度押しで数えが2本走らないよう resumingRef で止める */
-  const resume=async()=>{const run=runRef.current;if(!run||run.finished||!run.paused||resumingRef.current)return;const generation=generationRef.current;resumingRef.current=true;setResumeCountdown(true);const counted=await runCountdown(generation,RHYTHM_RESUME_COUNTDOWN_STEPS);resumingRef.current=false;if(!mountedRef.current)return;setResumeCountdown(false);if(!counted||generation!==generationRef.current||runRef.current!==run||run.finished||!run.paused)return;const resumed=await run.audio.resume();if(!resumed)return;run.paused=false;setView(v=>({...v,status:'playing'}));scheduleTick();};
+  const resume=async()=>{
+    const run=runRef.current;if(!run||run.finished||!run.paused||resumingRef.current)return;
+    const generation=generationRef.current;resumingRef.current=true;setResumeCountdown(true);
+    // 今回の復帰対策は物語の番だけ。修行・週ボス・通常演奏の再開は変えない。
+    const quest=dungeonRef.current?.quest;
+    if(quest?.turn && Number(quest.ep)>0){
+      const current=()=>mountedRef.current&&generation===generationRef.current&&runRef.current===run&&!run.finished&&run.paused&&!document.hidden;
+      try{
+        if(!await runCountdown(generation,RHYTHM_RESUME_COUNTDOWN_STEPS)||!current())return;
+        let resumed=false;
+        try{resumed=await run.audio.resume(current);}catch{}
+        if(!current())return;
+        // 音が戻らないときは、判定も結果も確定せず「この番をやり直す」へ。
+        if(!resumed){disposeRun();setView(v=>({...v,status:'error'}));return;}
+        run.paused=false;setView(v=>({...v,status:'playing'}));scheduleTick();
+      }finally{
+        resumingRef.current=false;
+        if(mountedRef.current&&generation===generationRef.current)setResumeCountdown(false);
+      }
+      return;
+    }
+    const counted=await runCountdown(generation,RHYTHM_RESUME_COUNTDOWN_STEPS);resumingRef.current=false;
+    if(!mountedRef.current)return;setResumeCountdown(false);
+    if(!counted||generation!==generationRef.current||runRef.current!==run||run.finished||!run.paused)return;
+    const resumed=await run.audio.resume();if(!resumed)return;run.paused=false;setView(v=>({...v,status:'playing'}));scheduleTick();
+  };
   const restart=()=>{const startBest=runRef.current?.startBest;if(startBest)beginRun(startBest);};
   const abort=()=>{++generationRef.current;startLockRef.current=false;disposeRun();onExit();};
   // ageMs … 入力イベントが起きてから処理されるまでの遅れ(rhythmInputAgeMs)。判定に使う曲の時刻から差し引く。

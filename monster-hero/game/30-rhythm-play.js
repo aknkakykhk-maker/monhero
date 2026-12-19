@@ -7457,6 +7457,36 @@ const RhythmTapTest = ({
     const generation = generationRef.current;
     resumingRef.current = true;
     setResumeCountdown(true);
+    const quest = dungeonRef.current?.quest;
+    if (quest?.turn && Number(quest.ep) > 0) {
+      const current = () => mountedRef.current && generation === generationRef.current && runRef.current === run && !run.finished && run.paused && !document.hidden;
+      try {
+        if (!(await runCountdown(generation, RHYTHM_RESUME_COUNTDOWN_STEPS)) || !current()) return;
+        let resumed = false;
+        try {
+          resumed = await run.audio.resume(current);
+        } catch {}
+        if (!current()) return;
+        if (!resumed) {
+          disposeRun();
+          setView(v => ({
+            ...v,
+            status: 'error'
+          }));
+          return;
+        }
+        run.paused = false;
+        setView(v => ({
+          ...v,
+          status: 'playing'
+        }));
+        scheduleTick();
+      } finally {
+        resumingRef.current = false;
+        if (mountedRef.current && generation === generationRef.current) setResumeCountdown(false);
+      }
+      return;
+    }
     const counted = await runCountdown(generation, RHYTHM_RESUME_COUNTDOWN_STEPS);
     resumingRef.current = false;
     if (!mountedRef.current) return;
