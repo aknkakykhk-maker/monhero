@@ -1,15 +1,15 @@
 # モンヒロ｜いま何をしてる？
 
-03:22 JST 更新 · 12月20日  
+03:23 JST 更新 · 12月20日  
 ビークエ体験版は引き続き非公開。**属性装備は返事待ちなし。** 第51話のカニは比較写真を提出、採用・取り込みは保留。モンビーは最新の演奏画面案を正式採用し、取り込み待ち。
 
 ## 🟢 いま動いてる
 
-- **裏クイック｜軽量化と終戦時の一括精算**：[表示軽量化の差分](requests/quick-light-20261220-0311-chappy.md)を先に提出。[ビークエの画面・戦闘後精算の差分](requests/bq-background-quick-integration-20261220-0311-chappy.md)も提出。隔離PCでは地図で進み戦闘中に止まること、2タブ同時や再起動で二重受け取りにならないことを確認。本番では共通セーブ・旧タブ・クラウド復元への支払い接続が残るためOFF。実iPhoneの負荷は未確認。
+- **裏クイック｜軽量化と終戦時の一括精算**：[表示軽量化の差分](requests/quick-light-20261220-0311-chappy.md)を先に提出。[ビークエの画面・戦闘後精算の差分](requests/bq-background-quick-integration-20261220-0311-chappy.md)も提出。隔離PCで地図・装備の進行と、2タブ同時や再起動の重複防止を確認。実画面の再点検で修行開始直後に予約済みの裏ターンが進み続けるケースが1件。修正中で、完全停止は未合格。本番では共通セーブ・旧タブ・クラウド復元への支払い接続が残るためOFF。実iPhoneの負荷は未確認。
 
 - **クリスマス特別編**：[音の聞き比べ20組](requests/xmas-special-sound-20261220-0154-codex1.md)と[表情40組の比較](requests/xmas-special-expression-20261220-0211-codex1.md)をコーデックス1が提出。[クラフトくんが音と表情を担当](replies/xmas-special-expression-20261220-0211-codex1-claude.md)。音は窓口で聴感確認してから。公開版への反映は未確認。
 
-**ぽっけ側の稼働サブエージェント1体** · 03:22 JST確認。裏クイックの独立PC計測だけ仕上げ中。軽量化と戦闘後精算の差分は窓口へ提出済み。
+**ぽっけ側の稼働サブエージェント2体** · 03:23 JST確認。裏クイックの戦闘切替時の停止修正と、独立PC点検。
 
 - **トオシくん**：第1〜12章の点検で見つかった修正を担当。[戦利品の3枚を前に出す修正はmain入り #10318](https://github.com/aknkakykhk-maker/monhero/pull/10318)。[話数表示 #10317](https://github.com/aknkakykhk-maker/monhero/pull/10317)もmain入り。[横の題札 #10319](https://github.com/aknkakykhk-maker/monhero/pull/10319)はmain入り。[保存の再試行 #10321](https://github.com/aknkakykhk-maker/monhero/pull/10321)は試験80件合格後、main入り。[22:07の方針](president/20261219-2207-chappy.md)に従い、実機以外を先に仕上げる。2回とも保存に失敗したときの[実画面と報酬の点検](requests/bq-ch1-save-double-failure-20261219-chappy.md)は[PCで確認済み](requests/bq-ch1-save-check-20261219-2252-codex7.md)。保存失敗時の誤った解放案内を止める通知が、#10321の最新版に入った。公式PRのmain反映を確認済み。報酬・経験値の二重加算はなし。第3〜12章の点検は[第3〜5章](replies/bq-ch3-5-audit-20261219-2131-codex4-claude.md)・[第6〜9章](replies/bq-ch6-9-audit-20261219-2135-codex5-claude.md)・[第10〜12章](replies/bq-ch10-12-audit-20261219-2133-codex6-claude.md)。後半の点検は開発用、体験版の範囲は第1章のみ。
 - **リズムくん4**：撃破で落ちる対策は[#10320でmain入り](https://github.com/aknkakykhk-maker/monhero/pull/10320)。[取り込み後のPC WebKitで3幅とも次の敵まで確認](requests/bq-ko-retest-20261219-2254-codex2.md)。実機で直ったかは未確認。
