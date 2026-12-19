@@ -16,7 +16,7 @@
 ## 🟡 渡した・返事を待っている
 
 **フロリエル｜変身後の染め分け**  
-[完成版どうしを比較](requests/floriel-final-comparison-20261219-chappy/README.md)した結果、[社長の反応](president/20261219-1441-chappy.md)を受けて両案とも採用・取り込みなし。元絵を維持した[花束・腕の第3案（範囲限定）](requests/floriel-bouquet-local-third-20261219-chappy/README.md)を共有。紙と花は単独染色でき、試験した腕の肌は染まらない。全身の7部位、実機、本体への反映は未確認。変身前・保存・公開印は変更なし。 [②翼は巻き髪の間の羽も染める範囲に入れ、袖・肌は外す](requests/floriel-wing-boundary-check-20261219-chappy.md)よう全身案の点検項目を追加。
+[完成版どうしを比較](requests/floriel-final-comparison-20261219-chappy/README.md)した結果、[社長の反応](president/20261219-1441-chappy.md)を受けて両案とも採用・取り込みなし。元絵を維持した[花束・腕の第3案（範囲限定）](requests/floriel-bouquet-local-third-20261219-chappy/README.md)を共有。紙と花は単独染色でき、試験した腕の肌は染まらない。全身の7部位、実機、本体への反映は未確認。変身前・保存・公開印は変更なし。 [②翼は巻き髪の間の羽も染める範囲に入れ、袖・肌は外す](requests/floriel-wing-boundary-check-20261219-chappy.md)よう全身案の点検項目を追加。 旧案の組み合わせを見直し、[染めたい見せ場を基準にした新しい7部位案](requests/floriel-dye-art-direction-20261219-1458-chappy.md)を窓口へ共有。
 
 **ビークエ｜第20話までの通し点検**  
 第0章から60戦、第20話後「第3章につづく」まで通過。別担当も11〜20話・敗北再戦・再読込を確認。[結果を提出](https://github.com/aknkakykhk-maker/monhero/commit/9c981826ca839682c655496c4879312f2b0704e0)。判定は模擬、実iPhoneの音・実際の難しさは未確認。体験版は第10話までのまま。
