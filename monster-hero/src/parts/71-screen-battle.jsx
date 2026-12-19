@@ -3233,7 +3233,7 @@ function BattleScreen({
               {/* 味方の攻撃が敵に当たった瞬間の着弾(体当たり・突進・ザン/エイキの斬撃)。攻撃中だけ出る */}
               {!ecoBattleView&&attackAnim&&<AttackTargetFx anim={attackAnim} attackerId={slots[attackAnim.slotIndex]?.id}/>}
               {/* 一新した技の絵(24-battle-fx-renew.jsx)。画面の軽さが「軽め」「最軽量」のときは出さない(今までの演出のまま) */}
-              {attackAnim&&<BattleFxRenewLayer anim={attackAnim} attackerId={slots[attackAnim.slotIndex]?.id} skillName={slotSkill&&slotSkill.slotIndex===attackAnim.slotIndex?slotSkill.name:null} speed={battleSpeed} off={!!(ecoBattleView||liteBattleView||fxLoad==='LIGHT'||fxLoad==='MINIMAL')}/>}
+              {typeof BattleFxRenewPreloader==='function'&&<BattleFxRenewPreloader ids={Array.isArray(slots)?slots.map(s=>s&&s.id):[]}/>}{attackAnim&&<BattleFxRenewLayer anim={attackAnim} attackerId={slots[attackAnim.slotIndex]?.id} skillName={slotSkill&&slotSkill.slotIndex===attackAnim.slotIndex?slotSkill.name:null} speed={battleSpeed} off={!!(ecoBattleView||liteBattleView||fxLoad==='LIGHT'||fxLoad==='MINIMAL')}/>}
               <TacticsExCutin cutin={tacticsExCutin}/>
               {/* ハムのカウンター(クロス・フル・リベンジ)。フル・リベンジは画面を覆い、タップで飛ばせる */}
               <HamCounterFx fx={hamCounterFx} onSkip={skipHamCounterFx}/>

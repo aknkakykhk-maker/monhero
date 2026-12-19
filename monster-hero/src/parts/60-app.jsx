@@ -2610,14 +2610,23 @@ function MonsterHeroGame() {
   // 図鑑の攻撃アクション再生。コマ送りのタイマーと世代管理はここに置いたまま、
   // 画面(MonsterAttackPreviewScreen)からは呼ぶだけにしてある(STEP 6-8)。
   // 進行中の setTimeout を画面のライフサイクルで止めると演出が途中で固まるため
-  const stopDexAttackPreview = () => { dexAttackPreviewRunRef.current+=1; setDexAttackPreview(null); };
+  // 試し見で鳴らしている専用の音(フロリエル固有 Lv.5 など・24-battle-fx-renew の battleFxRenewPreviewSe)。閉じる・別の技へ切り替えると止める
+  const dexAttackPreviewSeRef = useRef(null);
+  const stopDexAttackPreviewSe = () => { const h=dexAttackPreviewSeRef.current; dexAttackPreviewSeRef.current=null; if(h&&typeof h.stop==='function'){ try{ h.stop(0.12); }catch(e){} } };
+  const stopDexAttackPreview = () => { dexAttackPreviewRunRef.current+=1; stopDexAttackPreviewSe(); setDexAttackPreview(null); };
   // skillName: 技ごとに動きが違う種族(ユグドラシル種)で、どの技の動きを見せるか。無ければ最初の段階の技
   const playDexAttackPreview = async (mon, kind, atkMotion, skillName = null) => {
     const run=++dexAttackPreviewRunRef.current;
+    stopDexAttackPreviewSe();
     const steps=kind==='unique'?attackMotionUniquePreviewSequence(atkMotion, mon?.id, skillName):attackMotionPreviewSequence(atkMotion, mon?.id, skillName);
     for(const step of steps){
       if(run!==dexAttackPreviewRunRef.current)return;
       setDexAttackPreview({monsterId:mon.id,kind,anim:step.anim,skillName});
+      // 技に専用の音がある技だけ、バトルと同じ時刻(溜めの頭)で1回鳴らす。ほかの技の試し見は今までどおり音なし
+      if(step.anim&&step.anim.charge===true&&typeof battleFxRenewPreviewSe==='function'&&typeof battleFxRenewKindOf==='function'){
+        const info=battleFxRenewKindOf({charge:true}, mon?.id, skillName);
+        void battleFxRenewPreviewSe(info,()=>run===dexAttackPreviewRunRef.current).then(h=>{ if(!h)return; if(run===dexAttackPreviewRunRef.current)dexAttackPreviewSeRef.current=h; else { try{ h.stop(0); }catch(e){} } });
+      }
       await new Promise(resolve=>setTimeout(resolve,step.ms));
     }
     if(run===dexAttackPreviewRunRef.current)setDexAttackPreview(null);

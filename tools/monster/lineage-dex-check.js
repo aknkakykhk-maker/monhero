@@ -363,7 +363,8 @@ check('専用画面は本番と同じ描画部品を使い、立ち絵を下寄�
   && attackPreview.includes('data-attack-preview-stage'));
 check('専用画面から図鑑の詳細へ戻れ、戻るときに再生を止める',
   attackPreview.includes('const backToDetail=()=>{onStopPreview();onBackToDetail();};')
-  && source.includes('const stopDexAttackPreview = () => { dexAttackPreviewRunRef.current+=1; setDexAttackPreview(null); };')
+  // 2026-12-19: 技に専用の音がある技(フロリエル固有 Lv.5)の試し見の音も、ここで止める
+  && source.includes('const stopDexAttackPreview = () => { dexAttackPreviewRunRef.current+=1; stopDexAttackPreviewSe(); setDexAttackPreview(null); };')
   && source.includes("onStopPreview={stopDexAttackPreview}")
   && source.includes("onBackToDetail={()=>setGameState('MONSTER_DEX_DETAIL')}"));
 // どのモーションでもタメから始まること・本番の動きと1コマずつ一致することは
