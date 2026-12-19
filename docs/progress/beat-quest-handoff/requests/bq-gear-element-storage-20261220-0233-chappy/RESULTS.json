@@ -1,0 +1,26 @@
+{
+  "ok": true,
+  "tests": [
+    "2 connections initialize once",
+    "double action across IndexedDB connections",
+    "absent CAS token cannot mutate",
+    "write succeeded at request level then aborted, reopen unchanged",
+    "inherit deducts donor + mats + mark once, never partially",
+    "two separate databases restore full snapshot",
+    "duplicate restore idempotent, older/stale destination refused",
+    "cross-owner refused",
+    "wrong lineage refused",
+    "partial old backup cannot overlay marks",
+    "unknown envelope version refused",
+    "duplicate equipment UID refused",
+    "mark without its item refused",
+    "same revision content cannot overwrite",
+    "oversize envelope rejected before commit",
+    "divergent device branches not merged",
+    "database not opened by fixture denied",
+    "corrupt record not silently recreated",
+    "corrupt row preserved without repair or clearing",
+    "does not read or write production keys",
+    "second Chrome profile imports snapshot without sharing browser storage"
+  ]
+}
