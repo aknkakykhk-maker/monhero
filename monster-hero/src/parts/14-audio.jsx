@@ -1342,7 +1342,31 @@ const Audio_ = (() => {
         ended:()=>naturallyEnded||songTimeSeconds()>=duration,
         paused:()=>!playing&&!stopped&&!naturallyEnded,
         pause:()=>{if(!playing||stopped)return;offsetSeconds=songTimeSeconds();playing=false;haltSource();},
-        resume:async()=>{if(playing||stopped||naturallyEnded)return playing;await ensureAudioCtxRunning();await prepareAt(offsetSeconds);if(playing||stopped||naturallyEnded)return playing;return startSource(offsetSeconds);},
+        resume:async(questResumeCurrent=null)=>{
+          if(playing||stopped||naturallyEnded)return playing;
+          if(quest && typeof questResumeCurrent==='function'){
+            // 技の途中へ戻るときは、元の出力の時計が動く場合だけ同じ位置を使う。
+            // OSの再開が返事をしない場合も待ち続けない。古い番や別画面を起動しない。
+            const epoch=questAudioEpoch, current=()=>!pageHidden&&epoch===questAudioEpoch&&ctx===audioCtx&&!playing&&!stopped&&!naturallyEnded&&questResumeCurrent();
+            if(!current())return false;
+            resumeAudioCtxNoWait();
+            if(!await questClockMoves({current},850))return false;
+            if(long){
+              let timer;
+              try {
+                const ok=await Promise.race([long.ready(offsetSeconds).then(()=>true),new Promise(resolve=>{timer=setTimeout(()=>resolve(false),1200);})]);
+                if(!ok)return false;
+              } catch { return false; } finally { clearTimeout(timer); }
+            }
+            if(!current()||!await questClockMoves({current},200)||!current()||ctx.state!=='running')return false;
+            const started=startSource(offsetSeconds);
+            if(started){questAudioNeedsClock=false;healOnGesture=false;}
+            return started;
+          }
+          await ensureAudioCtxRunning();await prepareAt(offsetSeconds);
+          if(playing||stopped||naturallyEnded)return playing;
+          return startSource(offsetSeconds);
+        },
         // 位置を ms へ移して鳴らし直す(観戦で画面とずれたときに合わせ直す。止めたあと・終わったあとは何もしない)
         seek:async(ms)=>{if(stopped)return false;const at=Math.max(0,(Number(ms)||0)/1000);if(at>=duration)return false;playing=false;naturallyEnded=false;haltSource();offsetSeconds=at;smoothPerf=0;await ensureAudioCtxRunning();await prepareAt(at);if(stopped||playing||offsetSeconds!==at)return playing;return startSource(at);},
         restart:async()=>{if(stopped)return false;playing=false;naturallyEnded=false;haltSource();offsetSeconds=0;await ensureAudioCtxRunning();await prepareAt(0);if(stopped||playing)return playing;return startSource(0);},

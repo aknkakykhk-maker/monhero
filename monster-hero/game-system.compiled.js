@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 7ededc8258768fbd
+// source-sha256: 344d796f3ef481e3
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -11003,8 +11003,39 @@ const Audio_ = (() => {
           playing = false;
           haltSource();
         },
-        resume: async () => {
+        resume: async (questResumeCurrent = null) => {
           if (playing || stopped || naturallyEnded) return playing;
+          if (quest && typeof questResumeCurrent === 'function') {
+            const epoch = questAudioEpoch,
+              current = () => !pageHidden && epoch === questAudioEpoch && ctx === audioCtx && !playing && !stopped && !naturallyEnded && questResumeCurrent();
+            if (!current()) return false;
+            resumeAudioCtxNoWait();
+            if (!(await questClockMoves({
+              current
+            }, 850))) return false;
+            if (long) {
+              let timer;
+              try {
+                const ok = await Promise.race([long.ready(offsetSeconds).then(() => true), new Promise(resolve => {
+                  timer = setTimeout(() => resolve(false), 1200);
+                })]);
+                if (!ok) return false;
+              } catch {
+                return false;
+              } finally {
+                clearTimeout(timer);
+              }
+            }
+            if (!current() || !(await questClockMoves({
+              current
+            }, 200)) || !current() || ctx.state !== 'running') return false;
+            const started = startSource(offsetSeconds);
+            if (started) {
+              questAudioNeedsClock = false;
+              healOnGesture = false;
+            }
+            return started;
+          }
           await ensureAudioCtxRunning();
           await prepareAt(offsetSeconds);
           if (playing || stopped || naturallyEnded) return playing;
@@ -57372,6 +57403,36 @@ const RhythmTapTest = ({
     const generation = generationRef.current;
     resumingRef.current = true;
     setResumeCountdown(true);
+    const quest = dungeonRef.current?.quest;
+    if (quest?.turn && Number(quest.ep) > 0) {
+      const current = () => mountedRef.current && generation === generationRef.current && runRef.current === run && !run.finished && run.paused && !document.hidden;
+      try {
+        if (!(await runCountdown(generation, RHYTHM_RESUME_COUNTDOWN_STEPS)) || !current()) return;
+        let resumed = false;
+        try {
+          resumed = await run.audio.resume(current);
+        } catch {}
+        if (!current()) return;
+        if (!resumed) {
+          disposeRun();
+          setView(v => ({
+            ...v,
+            status: 'error'
+          }));
+          return;
+        }
+        run.paused = false;
+        setView(v => ({
+          ...v,
+          status: 'playing'
+        }));
+        scheduleTick();
+      } finally {
+        resumingRef.current = false;
+        if (mountedRef.current && generation === generationRef.current) setResumeCountdown(false);
+      }
+      return;
+    }
     const counted = await runCountdown(generation, RHYTHM_RESUME_COUNTDOWN_STEPS);
     resumingRef.current = false;
     if (!mountedRef.current) return;

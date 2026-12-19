@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 19b9e41386e9cd9e
+// generated-sha256: 8126528c69ebb3e3
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -8097,7 +8097,31 @@ const Audio_ = (() => {
         ended:()=>naturallyEnded||songTimeSeconds()>=duration,
         paused:()=>!playing&&!stopped&&!naturallyEnded,
         pause:()=>{if(!playing||stopped)return;offsetSeconds=songTimeSeconds();playing=false;haltSource();},
-        resume:async()=>{if(playing||stopped||naturallyEnded)return playing;await ensureAudioCtxRunning();await prepareAt(offsetSeconds);if(playing||stopped||naturallyEnded)return playing;return startSource(offsetSeconds);},
+        resume:async(questResumeCurrent=null)=>{
+          if(playing||stopped||naturallyEnded)return playing;
+          if(quest && typeof questResumeCurrent==='function'){
+            // 技の途中へ戻るときは、元の出力の時計が動く場合だけ同じ位置を使う。
+            // OSの再開が返事をしない場合も待ち続けない。古い番や別画面を起動しない。
+            const epoch=questAudioEpoch, current=()=>!pageHidden&&epoch===questAudioEpoch&&ctx===audioCtx&&!playing&&!stopped&&!naturallyEnded&&questResumeCurrent();
+            if(!current())return false;
+            resumeAudioCtxNoWait();
+            if(!await questClockMoves({current},850))return false;
+            if(long){
+              let timer;
+              try {
+                const ok=await Promise.race([long.ready(offsetSeconds).then(()=>true),new Promise(resolve=>{timer=setTimeout(()=>resolve(false),1200);})]);
+                if(!ok)return false;
+              } catch { return false; } finally { clearTimeout(timer); }
+            }
+            if(!current()||!await questClockMoves({current},200)||!current()||ctx.state!=='running')return false;
+            const started=startSource(offsetSeconds);
+            if(started){questAudioNeedsClock=false;healOnGesture=false;}
+            return started;
+          }
+          await ensureAudioCtxRunning();await prepareAt(offsetSeconds);
+          if(playing||stopped||naturallyEnded)return playing;
+          return startSource(offsetSeconds);
+        },
         // 位置を ms へ移して鳴らし直す(観戦で画面とずれたときに合わせ直す。止めたあと・終わったあとは何もしない)
         seek:async(ms)=>{if(stopped)return false;const at=Math.max(0,(Number(ms)||0)/1000);if(at>=duration)return false;playing=false;naturallyEnded=false;haltSource();offsetSeconds=at;smoothPerf=0;await ensureAudioCtxRunning();await prepareAt(at);if(stopped||playing||offsetSeconds!==at)return playing;return startSource(at);},
         restart:async()=>{if(stopped)return false;playing=false;naturallyEnded=false;haltSource();offsetSeconds=0;await ensureAudioCtxRunning();await prepareAt(0);if(stopped||playing)return playing;return startSource(0);},
@@ -34163,7 +34187,32 @@ scheduleTick();};
   /* 再開は 3→2→1 と数えてから(開始のカウントダウンと同じ部品を使い、READYだけ省く)。
      数えているあいだに画面を離れた・リスタートした(generationが変わった)ら鳴らさない。
      2度押しで数えが2本走らないよう resumingRef で止める */
-  const resume=async()=>{const run=runRef.current;if(!run||run.finished||!run.paused||resumingRef.current)return;const generation=generationRef.current;resumingRef.current=true;setResumeCountdown(true);const counted=await runCountdown(generation,RHYTHM_RESUME_COUNTDOWN_STEPS);resumingRef.current=false;if(!mountedRef.current)return;setResumeCountdown(false);if(!counted||generation!==generationRef.current||runRef.current!==run||run.finished||!run.paused)return;const resumed=await run.audio.resume();if(!resumed)return;run.paused=false;setView(v=>({...v,status:'playing'}));scheduleTick();};
+  const resume=async()=>{
+    const run=runRef.current;if(!run||run.finished||!run.paused||resumingRef.current)return;
+    const generation=generationRef.current;resumingRef.current=true;setResumeCountdown(true);
+    // 今回の復帰対策は物語の番だけ。修行・週ボス・通常演奏の再開は変えない。
+    const quest=dungeonRef.current?.quest;
+    if(quest?.turn && Number(quest.ep)>0){
+      const current=()=>mountedRef.current&&generation===generationRef.current&&runRef.current===run&&!run.finished&&run.paused&&!document.hidden;
+      try{
+        if(!await runCountdown(generation,RHYTHM_RESUME_COUNTDOWN_STEPS)||!current())return;
+        let resumed=false;
+        try{resumed=await run.audio.resume(current);}catch{}
+        if(!current())return;
+        // 音が戻らないときは、判定も結果も確定せず「この番をやり直す」へ。
+        if(!resumed){disposeRun();setView(v=>({...v,status:'error'}));return;}
+        run.paused=false;setView(v=>({...v,status:'playing'}));scheduleTick();
+      }finally{
+        resumingRef.current=false;
+        if(mountedRef.current&&generation===generationRef.current)setResumeCountdown(false);
+      }
+      return;
+    }
+    const counted=await runCountdown(generation,RHYTHM_RESUME_COUNTDOWN_STEPS);resumingRef.current=false;
+    if(!mountedRef.current)return;setResumeCountdown(false);
+    if(!counted||generation!==generationRef.current||runRef.current!==run||run.finished||!run.paused)return;
+    const resumed=await run.audio.resume();if(!resumed)return;run.paused=false;setView(v=>({...v,status:'playing'}));scheduleTick();
+  };
   const restart=()=>{const startBest=runRef.current?.startBest;if(startBest)beginRun(startBest);};
   const abort=()=>{++generationRef.current;startLockRef.current=false;disposeRun();onExit();};
   // ageMs … 入力イベントが起きてから処理されるまでの遅れ(rhythmInputAgeMs)。判定に使う曲の時刻から差し引く。
