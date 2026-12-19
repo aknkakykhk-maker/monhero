@@ -335,7 +335,7 @@ const Audio_ = (() => {
     "audio/se-bt-fire-big.mp3": "e9bc313fea2d",
     "audio/se-bt-fire-cast.mp3": "cd93a7217155",
     "audio/se-bt-fire-hit.mp3": "6d3207260486",
-    "audio/se-bt-floriel-u6.mp3": "a7c815779bdd",
+    "audio/se-bt-floriel-u6.mp3": "b17ace1b416a",
     "audio/se-bt-guard.mp3": "4974ffcaffb4",
     "audio/se-bt-holy-hit.mp3": "116d7a9da6ac",
     "audio/se-bt-ice-hit.mp3": "9632f3afc64e",
