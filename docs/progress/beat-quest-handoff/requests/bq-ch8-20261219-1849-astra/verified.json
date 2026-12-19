@@ -1,0 +1,332 @@
+{
+  "chapter": 8,
+  "record": {
+    "clearedAtStart": 70,
+    "clearedAtEnd": 80,
+    "startExp": [
+      74095,
+      74095,
+      74095
+    ],
+    "afterStoryExp": [
+      100995,
+      100995,
+      100995
+    ],
+    "afterTrainingExp": 111685
+  },
+  "storyIds": [
+    "bq_ch8_ep1_start",
+    "bq_ch8_ep1_end",
+    "bq_ch8_ep2_start",
+    "bq_ch8_ep2_end",
+    "bq_ch8_ep3_start",
+    "bq_ch8_ep3_end",
+    "bq_ch8_ep4_start",
+    "bq_ch8_ep4_end",
+    "bq_ch8_ep5_start",
+    "bq_ch8_ep5_end",
+    "bq_ch8_ep6_start",
+    "bq_ch8_ep6_end",
+    "bq_ch8_ep7_start",
+    "bq_ch8_ep7_end",
+    "bq_ch8_ep8_start",
+    "bq_ch8_ep8_end",
+    "bq_ch8_ep9_start",
+    "bq_ch8_ep9_end",
+    "bq_ch8_ep10_start",
+    "bq_ch8_ep10_end"
+  ],
+  "episodes": [
+    {
+      "ep": 71,
+      "before": [
+        74095,
+        74095,
+        74095
+      ],
+      "after": [
+        76627,
+        76627,
+        76627
+      ],
+      "unlocked": 1,
+      "id": "bq_ch8_ep1"
+    },
+    {
+      "ep": 72,
+      "before": [
+        76627,
+        76627,
+        76627
+      ],
+      "after": [
+        79194,
+        79194,
+        79194
+      ],
+      "unlocked": 1,
+      "id": "bq_ch8_ep2"
+    },
+    {
+      "ep": 73,
+      "before": [
+        79194,
+        79194,
+        79194
+      ],
+      "after": [
+        81796,
+        81796,
+        81796
+      ],
+      "unlocked": 2,
+      "id": "bq_ch8_ep3"
+    },
+    {
+      "ep": 74,
+      "before": [
+        81796,
+        81796,
+        81796
+      ],
+      "after": [
+        84433,
+        84433,
+        84433
+      ],
+      "unlocked": 2,
+      "id": "bq_ch8_ep4"
+    },
+    {
+      "ep": 75,
+      "before": [
+        84433,
+        84433,
+        84433
+      ],
+      "after": [
+        87105,
+        87105,
+        87105
+      ],
+      "unlocked": 3,
+      "id": "bq_ch8_ep5"
+    },
+    {
+      "ep": 76,
+      "before": [
+        87105,
+        87105,
+        87105
+      ],
+      "after": [
+        89813,
+        89813,
+        89813
+      ],
+      "unlocked": 3,
+      "id": "bq_ch8_ep6"
+    },
+    {
+      "ep": 77,
+      "before": [
+        89813,
+        89813,
+        89813
+      ],
+      "after": [
+        92556,
+        92556,
+        92556
+      ],
+      "unlocked": 4,
+      "id": "bq_ch8_ep7"
+    },
+    {
+      "ep": 78,
+      "before": [
+        92556,
+        92556,
+        92556
+      ],
+      "after": [
+        95334,
+        95334,
+        95334
+      ],
+      "unlocked": 4,
+      "id": "bq_ch8_ep8"
+    },
+    {
+      "ep": 79,
+      "before": [
+        95334,
+        95334,
+        95334
+      ],
+      "after": [
+        98147,
+        98147,
+        98147
+      ],
+      "unlocked": 4,
+      "id": "bq_ch8_ep9"
+    },
+    {
+      "ep": 80,
+      "before": [
+        98147,
+        98147,
+        98147
+      ],
+      "after": [
+        100995,
+        100995,
+        100995
+      ],
+      "unlocked": 4,
+      "id": "bq_ch8_ep10"
+    }
+  ],
+  "spots": [
+    {
+      "spot": "c8_bridge",
+      "song": "曲：Hopes and Dreams",
+      "target": "weapon",
+      "left": 4,
+      "exp": 103562
+    },
+    {
+      "spot": "c8_bench",
+      "song": "曲：Almagest",
+      "target": "armor",
+      "left": 3,
+      "exp": 106199
+    },
+    {
+      "spot": "c8_cog",
+      "song": "曲：Dr.WILY STAGE 1",
+      "target": "accessory",
+      "left": 2,
+      "exp": 108907
+    },
+    {
+      "spot": "c8_dial",
+      "song": "曲：RPG",
+      "target": "blade",
+      "left": 1,
+      "exp": 111685
+    }
+  ],
+  "reloads": [
+    {
+      "id": "after-ep75",
+      "count": 75,
+      "exp": 87105,
+      "left": 5
+    },
+    {
+      "id": "in-ep76",
+      "count": 75,
+      "exp": 87105,
+      "left": 5
+    },
+    {
+      "id": "after-training",
+      "count": 80,
+      "exp": 111685,
+      "left": 1
+    }
+  ],
+  "retry": {
+    "count": 1,
+    "foe": "モノリス",
+    "story": 80
+  },
+  "judgments": 49,
+  "storyJudgments": 41,
+  "storyDrops": 31,
+  "storyWeaponChoices": {
+    "t9": 6,
+    "t8": 4,
+    "t10": 4
+  },
+  "jsErrors": [],
+  "missingAssets": [],
+  "rankingChanged": false,
+  "layouts": [
+    {
+      "name": "start-map",
+      "w": 390,
+      "h": 844,
+      "nodes": 14,
+      "cut": [],
+      "overlap": [],
+      "unreachable": [],
+      "badControls": [],
+      "activeVisible": true,
+      "pageOverflow": false
+    },
+    {
+      "name": "completed",
+      "w": 390,
+      "h": 844,
+      "nodes": 14,
+      "cut": [],
+      "overlap": [],
+      "unreachable": [],
+      "badControls": [],
+      "activeVisible": true,
+      "pageOverflow": false
+    },
+    {
+      "name": "training-1",
+      "w": 390,
+      "h": 844,
+      "nodes": 14,
+      "cut": [],
+      "overlap": [],
+      "unreachable": [],
+      "badControls": [],
+      "activeVisible": true,
+      "pageOverflow": false
+    },
+    {
+      "name": "training-2",
+      "w": 390,
+      "h": 844,
+      "nodes": 14,
+      "cut": [],
+      "overlap": [],
+      "unreachable": [],
+      "badControls": [],
+      "activeVisible": true,
+      "pageOverflow": false
+    },
+    {
+      "name": "training-3",
+      "w": 390,
+      "h": 844,
+      "nodes": 14,
+      "cut": [],
+      "overlap": [],
+      "unreachable": [],
+      "badControls": [],
+      "activeVisible": true,
+      "pageOverflow": false
+    },
+    {
+      "name": "training-4",
+      "w": 390,
+      "h": 844,
+      "nodes": 14,
+      "cut": [],
+      "overlap": [],
+      "unreachable": [],
+      "badControls": [],
+      "activeVisible": true,
+      "pageOverflow": false
+    }
+  ]
+}

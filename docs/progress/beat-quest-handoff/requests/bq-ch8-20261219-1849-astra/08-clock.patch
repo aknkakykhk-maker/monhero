@@ -1,0 +1,529 @@
+diff --git a/monster-hero/data/assistants.js b/monster-hero/data/assistants.js
+index b637cb3..7e32bce 100644
+--- a/monster-hero/data/assistants.js
++++ b/monster-hero/data/assistants.js
+@@ -11664,4 +11664,7 @@ const STORY_GUEST_SPEAKERS = [
+   { id: 'npc_liger', name: 'ライガー', role: 'ゲスト', speakBottom: true, accent: '#93c5fd', image: 'images/monster-icons/face/tiger.png', storyFigure: 'images/monsters/tiger.PNG', expressions: [], defaultExpression: 'normal' },
+   { id: 'npc_mu_revealed', name: 'ムー', role: 'ゲスト', speakBottom: true, accent: '#c4b5fd', image: 'images/enemies/moo.png', imageFit: 'contain', storyFigure: 'images/enemies/moo.png', expressions: [], defaultExpression: 'normal' },
++  // 第8章。宿の客と、大時計を守る時計番は名札で登場する。
++  { id: 'npc_clock_guest', name: '宿の客', role: 'ゲスト', accent: '#fca5a5', image: null, noFace: true, expressions: [], defaultExpression: 'normal' },
++  { id: 'npc_clockkeeper', name: '時計番', role: 'ゲスト', accent: '#fbbf24', image: null, noFace: true, expressions: [], defaultExpression: 'normal' },
+   { id: 'mochimaru', name: 'もちまる', role: 'ゲスト', speakBottom: true, emoji: '🍡', accent: '#fca5a5', image: 'images/monster-icons/face/mocchi.png', expressions: [], defaultExpression: 'normal' },
+   { id: 'kuroba', name: '黒羽', role: 'ゲスト', speakBottom: true, emoji: '🕰️', accent: '#94a3b8', image: 'images/story-guests/kuroba_face.png', expressions: [], defaultExpression: 'normal' },
+@@ -16426,4 +16429,383 @@ const BEAT_QUEST_STORY_CH7 = Object.freeze({
+ });
+ // </beat-quest-story-ch7>
++// <beat-quest-story-ch8>
++// ビートクエスト第8章。台本は docs/progress/beat-quest-astra-2026-12-12/received/ch8-script-draft_v3.md。
++// 第5話で父の止まった時間に気づき、第7話で初めて涙を流す。いずれも今の町での場面。
++const BEAT_QUEST_STORY_CH8 = Object.freeze({
++  chapter: 8, title: "からくりの町",
++  out0: [
++    { band:true, bg:"monhero_plaza", bgm:"default", frame:"none", fxText:"差出人のない追加ディスク。薄い包み紙に歯車の跡が転がっている。", holdMs:2500 },
++    { who:"sorashido", e:"normal", t:"新しい町の仕掛け、自分、ちょっと見ていいですか？" },
++    { who:"kyuko", e:"happy", t:"ほい、開けた途端に歯車が飛んでくるなら、ばこちゃんに渡すね笑" },
++    { who:"sorashido", e:"normal", t:"紙に跡が付いただけですよー。歯の数、外から数えちゃいましょうか。" },
++    { who:"kyuko", e:"normal", t:"先に出られる道を見とこう笑" },
++    { who:"kiki", e:"normal", t:"時計が止まったら、寝る時間はどうするのでしょう。" },
++    { who:"mua", e:"happy", t:"寝る時間だけ止まるなら、翌朝まで遊べるぢゃん♪" },
++    { who:"mua", e:"normal", t:"{name}、開けよ。あの子、峠から立てたんだもん。" },
++    { band:true, bandBig:true, bg:"<clock_bridge・仮>", frame:"game", frameLabel:"ビートクエスト", fxText:"第8章 からくりの町\n第1話 息の止まる町", holdMs:1500 },
++  ],
++  episodes: [
++    { no: 1, title: "息の止まる町",
++      start: [
++        { band:true, bg:"<clock_bridge・仮>", fxText:"ライガーが橋の導線にもう一度だけ小さな雷を通す。窓に火。渡り台に灯り。真ん中の大時計だけ、針が動かない。", holdMs:2500 },
++        { who:"sorashido", e:"normal", t:"全部止まってるわけじゃないですねー。歩けるとこから見ましょ。" },
++        { who:"kiki", e:"normal", t:"窓の明かりがひとつずつ点きまちた。橋が先、町がそのあとでつ。" },
++        { who:"sorashido", e:"normal", t:"動いた方に印をしておきますねー。大時計はいちばん最後に書き足しましょ。" },
++        { who:"mua", e:"normal", t:"ここまで来たんだから、あたしも歩けるよ。" },
++        { who:"mua", e:"happy", t:"あたしの速さでいいなら、橋の下もちょっとだけ見よっかな♪" },
++        { who:"takt", e:"normal", t:"どうか、ご自分の速さで。" },
++        { band:true, fxText:"{name}は足を速めず、橋の木目を一本ずつ踏んだ。", holdMs:2500 },
++        { who:"mua", e:"happy", t:"木目の太いとこから、ふたつ。{name}と同じなら渡れそう♪" },
++      ],
++      map: [
++        { who:"takt", e:"normal", floor:"1階", t:"ライガーの雷が渡った橋から、からくりの町へ。" },
++      ],
++      side: [
++        { band:true, fxText:"灯らなかった橋の目印を拾い、反対側の柱に付ける。帰って来る人も町を見つけられる。", holdMs:2500 },
++        { who:"sorashido", e:"normal", t:"柱をまたいで向きを変えれば、帰りにも読みやすくなりますねー。" },
++        { who:"mua", e:"happy", t:"あ、反対だとすぐ見えるぢゃん✨ 今度こっちから来ても分かるね。" },
++      ],
++      boss: [
++        { band:true, bg:"<clock_bridge・仮>", fxText:"はぐれ歯車が橋の下で流れを取り合う。掛かった足を離せば橋は揺れない。", holdMs:2500 },
++        { who:"kiki", e:"normal", t:"光っている方ではなく、止まった時の隙を見てくだたい。" },
++        { who:"takt", e:"normal", t:"止まった時だけ下を照らします。橋の上まで光ったら、もう一度待ってください。" },
++      ],
++      end: [
++        { band:true, bg:"<clock_bridge・仮>", frame:"game", frameLabel:"ビートクエスト", fxText:"橋の揺れが消える。町の窓が先に開き、奥に古い時計の店が見えた。", holdMs:2500 },
++        { who:"mua", e:"normal", t:"動いてる家まで、全部黙ってたわけじゃないんだ。" },
++        { who:"mua", e:"normal", t:"{name}、ずっと同じ歩き方だったね。ありがと。あの窓までは行けそう。" },
++      ],
++    },
++    { no: 2, title: "角で三度",
++      card: [
++        { band:true, bandBig:true, bg:"<clock_street・仮>", frame:"game", frameLabel:"ビートクエスト", fxText:"第8章 からくりの町\n第2話 角で三度", holdMs:1500 },
++      ],
++      start: [
++        { band:true, bg:"<clock_street・仮>", fxText:"案内人形は一礼し、真っすぐですと指してから、角の敷石でつまずいた。", holdMs:2500 },
++        { who:"dra", e:"normal", t:"おで、敷石を直しといたぞ。" },
++        { who:"dra", e:"normal", t:"手前の石まで押し込んだから、今度はすっと行けるぞ。" },
++        { band:true, fxText:"二度目。敷石の無い同じ場所で、同じように前へ転んだ。", holdMs:2500 },
++        { who:"momosuke", e:"normal", t:"そこは足を取られたんじゃないの！？" },
++        { who:"dra", e:"surprise", t:"敷石はもうないぞ！ おで、何を直せばいいんだな？" },
++        { who:"mua", e:"normal", t:"次に頭下げたら、そのあとだけ見て。{name}、手出せる？" },
++        { band:true, fxText:"三度目。{name}が手を差し出した。人形は転ぶ姿勢のまま、その手をそっと握った。", holdMs:2500 },
++        { who:"sorashido", e:"normal", t:"案内と一緒に、転ぶ所まで覚えてたんですねー。" },
++        { who:"momosuke", e:"wink", t:"転ぶのは覚えてなくてよかったのに w" },
++        { who:"dra", e:"normal", t:"今度は、ひとりで起きなくてもよかったな。" },
++      ],
++      map: [
++        { who:"takt", e:"normal", floor:"1階", t:"同じ角を曲がる人形を追う。" },
++      ],
++      side: [
++        { band:true, fxText:"曲がり角の縁で欠けた案内板を拾う。人形が動かなくても道が分かるよう、床を指して置き直す。", holdMs:2500 },
++        { who:"dra", e:"normal", t:"指されなくてもあっちだって分かるぞ。おで、裏の釘押さえとくな。" },
++        { who:"mua", e:"happy", t:"うん、これなら道聞くだけで、みんな転ばなくていいぢゃん♪" },
++      ],
++      boss: [
++        { band:true, bg:"<clock_street・仮>", fxText:"道しるべの歯車が人形の道を奪って、同じ角で何度も飛び出す。", holdMs:2500 },
++        { who:"mua", e:"normal", t:"何回も前に出なくていいよ。次はあたしたちが曲がる番！" },
++        { who:"sorashido", e:"normal", t:"人形の手は引っ張らずに、歯車が戻ろうとする方を止めましょう。" },
++      ],
++      end: [
++        { band:true, bg:"<clock_street・仮>", frame:"game", frameLabel:"ビートクエスト", fxText:"道しるべが戻り、人形は初めて同じ場所を踏まずに歩いた。", holdMs:2500 },
++        { who:"momosuke", e:"happy", t:"おお、今のはえらい！ 角を曲がるだけでも、ちょっと勇気いるもんね。" },
++        { who:"mua", e:"happy", t:"ほら、今度は顔上げたまま曲がったよ。ちゃんと見えてるね✨" },
++      ],
++    },
++    { no: 3, title: "帰れない宿",
++      card: [
++        { band:true, bandBig:true, bg:"<clock_inn・仮>", frame:"game", frameLabel:"ビートクエスト", fxText:"第8章 からくりの町\n第3話 帰れない宿", holdMs:1500 },
++      ],
++      start: [
++        { band:true, bg:"<clock_inn・仮>", fxText:"宿の時計は、ずっと夕食前。客がかばんを持って座っている。", holdMs:2500 },
++        { who:"npc_clock_guest", e:"normal", t:"チェックアウトの時間が来ないので、三日ほど、玄関におります。" },
++        { who:"npc_clock_guest", e:"normal", t:"夕食時ではないはずなので、ごはんを頼んでいいかも迷っていて。" },
++        { who:"atsu", e:"normal", t:"泊まらないまま部屋だけ満室になってるの、もったいないね笑" },
++        { who:"atsu", e:"happy", t:"帰るまでにお腹すくよ！ 軽いのだけでも作ってもらおっか笑" },
++        { who:"npc_clockkeeper", e:"normal", t:"帳面の朝に印をつけよう。時計が鳴らなくても、帰りたい人は帰っていい。" },
++        { who:"mua", e:"normal", t:"時計番さん、止まった針は直せないの？" },
++        { who:"npc_clockkeeper", e:"normal", t:"この針だけならな。奥の時計から刻みが来ないと、一晩ももたないんだ。" },
++        { who:"mua", e:"happy", t:"でも、帰りたい人の印なら今つけられるんだね✨" },
++      ],
++      map: [
++        { who:"takt", e:"normal", floor:"1階", t:"宿の鍵を借り、工房の裏口へ。" },
++      ],
++      side: [
++        { band:true, fxText:"部屋札を持ったままの客に、帳面の印のつけ方を伝える。鍵を箱へ返し、帰り道の明かりを指す。", holdMs:2500 },
++        { who:"atsu", e:"normal", t:"先にかばん持ってって！ 鍵を入れたの、俺が宿の人に言っとくよ！" },
++        { who:"kiki", e:"normal", t:"手が空けば、地図も開けまつね。次の角まで明かりがありまつ。" },
++      ],
++      boss: [
++        { band:true, bg:"<clock_inn・仮>", fxText:"置き時計の小番が返した鍵を拾い、全部同じ部屋へ戻してしまう。", holdMs:2500 },
++        { who:"kiki", e:"normal", t:"帰った人の鍵は箱の中。名前を呼んでから、受け取りましょう。" },
++        { who:"atsu", e:"surprise", t:"それ鍵じゃなくて、棚の番号札！ そっちは置いといて！" },
++      ],
++      end: [
++        { band:true, bg:"<clock_inn・仮>", frame:"game", frameLabel:"ビートクエスト", fxText:"宿の主人が初めて、鐘なしで「お帰りなさい」と声をかけた。", holdMs:2500 },
++        { who:"atsu", e:"happy", t:"いいね。帰ってきたら、夕ごはんじゃなくてもその声が聞けるね！" },
++        { who:"npc_clockkeeper", e:"normal", t:"直せない時計があると、それを待ち続ける人もいるんだ。" },
++        { band:true, bg:"<clock_workshop・仮>", fxText:"みゅあは返事をせず、工房の壁の針を見上げた。", holdMs:2500 },
++        { who:"npc_clockkeeper", e:"normal", t:"針が動かない工房へも、人は出入りできる。明かりをつけておこうか。" },
++      ],
++    },
++    { no: 4, title: "数えすぎの山",
++      card: [
++        { band:true, bandBig:true, bg:"<clock_factory・仮>", frame:"game", frameLabel:"ビートクエスト", fxText:"第8章 からくりの町\n第4話 数えすぎの山", holdMs:1500 },
++      ],
++      start: [
++        { band:true, bg:"<clock_factory・仮>", fxText:"検品台に並ぶ歯車を見て、ソラシドがしゃがむ。", holdMs:2500 },
++        { who:"sorashido", e:"normal", t:"一、二、三……欠けてるのも勘定に入れますねー。" },
++        { who:"kyuko", e:"happy", t:"欠けてるのまで数えたら、山が減る前に昼ごはんになりそう笑" },
++        { who:"dra", e:"normal", t:"おで、待ってる間に三回お腹すいたぞ。" },
++        { who:"sorashido", e:"normal", t:"それは三回分の空腹なんですかねー。あと少し待てます？" },
++        { who:"dra", e:"normal", t:"おで、四回目になる前なら待てるぞ。" },
++        { who:"kyuko", e:"normal", t:"ばこちゃん、時間が止まってる町でも、数えてると時間かかるよ笑" },
++        { who:"npc_clockkeeper", e:"normal", t:"同じ大きさのを一つ探してくれたら十分なんだけれどね。" },
++        { who:"kyuko", e:"normal", t:"ほい、棚の端の小さいのから。数はあとで書けばいいねぇ。" },
++      ],
++      map: [
++        { who:"takt", e:"normal", floor:"1階", t:"工場で動かせる歯車を見分ける。" },
++      ],
++      side: [
++        { band:true, fxText:"片方だけかみ合う歯車の組をつくる。番号でなく、欠けた歯があるかどうかを横から見る。", holdMs:2500 },
++        { who:"npc_clockkeeper", e:"normal", t:"歯が足りない方も、丸い端だけでは見分けが付かないんだ。横向けるとよく見えるよ。" },
++        { who:"sorashido", e:"normal", t:"箱に絵を描くなら横ですね。自分で探す時、上からの絵に惑わされそうです。" },
++      ],
++      boss: [
++        { band:true, bg:"<clock_factory・仮>", fxText:"仕分け番が台を回す。台を止めるのでなく、道具を一度だけ正しい箱に受け取れたら合格。", holdMs:2500 },
++        { who:"dra", e:"normal", t:"箱はおでが持つぞ。一つだけ受けたら、そこで下ろせばいいな。" },
++        { who:"kyuko", e:"normal", t:"うん。台が一周してくれるなら、手で追いかけなくていいよ。" },
++      ],
++      end: [
++        { bg:"<clock_factory・仮>", frame:"game", frameLabel:"ビートクエスト", who:"sorashido", e:"normal", t:"外したあとの数も控えておきますねー。次に同じ所で止まった人が困らないように。" },
++        { band:true, fxText:"時計番は歯車だけ受け取り、書き物が濡れない場所へ机をずらした。", holdMs:2500 },
++        { who:"dra", e:"happy", t:"終わったぞ。おで、空いた方の手におにぎり持てそうだな！" },
++      ],
++    },
++    { no: 5, title: "針の向こう側",
++      card: [
++        { band:true, bandBig:true, bg:"<clock_workshop・仮>", frame:"game", frameLabel:"ビートクエスト", fxText:"第8章 からくりの町\n第5話 針の向こう側", holdMs:1500 },
++      ],
++      start: [
++        { band:true, bg:"<clock_workshop・仮>", fxText:"壁には止まった時計が何十個も掛かる。全部ちがう時刻で止まっている。", holdMs:2500 },
++        { who:"npc_clockkeeper", e:"normal", t:"持ち主が最後に見た時刻を、変えないでほしいと頼まれることがある。待ってる人は、止まった分は過ぎていない気がするんだろうね。" },
++        { who:"npc_mia", e:"normal", t:"目盛りを直すだけなら早いけど、持ち主がどの時刻を見たいかは聞いた方がいいわ。" },
++        { who:"mua", e:"troubled", t:"……お父さんの時間も、あの朝で止まってるんだ。" },
++        { who:"takt", e:"normal", t:"みゅあさんの時間は、どこまで進みましたか。" },
++        { who:"mua", e:"troubled", t:"どこから数えるんだろ。あの朝と同じところで見てたら、よく分かんないや。" },
++        { band:true, fxText:"みゅあが指を一本伸ばす。止まったままの針には触れず、外の明かりを指した。", holdMs:2500 },
++        { who:"takt", e:"normal", t:"外の明かりまでなら、いまご一緒できます。" },
++      ],
++      map: [
++        { who:"takt", e:"normal", floor:"1階", t:"止まった針の裏へ、伝線路をたどる。" },
++      ],
++      side: [
++        { band:true, fxText:"持ち主が引き取りに来た小さな時計を、針を動かさず手渡す。いつ動かし始めるかは本人が決める。", holdMs:2500 },
++        { who:"npc_clockkeeper", e:"normal", t:"ねじを巻く方は教えたよ。あとは動かしたくなった日に、ゆっくり回せばいい。" },
++        { who:"mua", e:"normal", t:"受け取る時に自分で時計を持てたら、大丈夫かもしれないね。" },
++      ],
++      boss: [
++        { band:true, bg:"<clock_wire・仮>", fxText:"伝線の引き子が、持ち主の札の糸まで引き込む。", holdMs:2500 },
++        { who:"npc_mia", e:"normal", t:"時計そのものを取らないで。後ろの糸だけを、先にほどきましょう。" },
++        { who:"takt", e:"normal", t:"札が先に離れても、あとで同じ場所へ戻せます。糸の方だけ見て。" },
++        { who:"mua", e:"normal", t:"見えた。あたしは札を押さえるね。時計はそっちお願い。" },
++      ],
++      end: [
++        { band:true, bg:"<clock_wire・仮>", frame:"game", frameLabel:"ビートクエスト", fxText:"札が戻り、誰の時計か分かる。大時計へ伸びる太い線だけ、壁の先で黒く光った。", holdMs:2500 },
++        { who:"mua", e:"troubled", t:"待つのはあたしも知ってる。……でも、止めたままにはしたくない。" },
++        { who:"npc_mia", e:"normal", t:"次は大時計の線ね。待っていた人の針は、ここに置いて行けるわ。" },
++      ],
++    },
++    { no: 6, title: "書き込みの余白",
++      card: [
++        { band:true, bandBig:true, bg:"<clock_table・仮>", frame:"game", frameLabel:"ビートクエスト", fxText:"第8章 からくりの町\n第6話 書き込みの余白", holdMs:1500 },
++      ],
++      start: [
++        { band:true, bg:"<clock_table・仮>", fxText:"卓に攻略本の下書き。正解を書いた行より、行き止まりの横の丸が多い。", holdMs:2500 },
++        { who:"kyuko", e:"normal", t:"ばこちゃん、ここ、攻略の道じゃないのに残すの？" },
++        { who:"sorashido", e:"normal", t:"丸の先まで矢印をたどると、出られないんですよねー。" },
++        { who:"sorashido", e:"normal", t:"自分が最初に止まった所です。行き止まりって分かるだけで、戻れる人がいますからねー。" },
++        { who:"kiki", e:"normal", t:"できた人の記録だけでは、分からない所もありまつ。" },
++        { who:"kyuko", e:"normal", t:"なら、戻れる方に線も引こ。間違えたとき、もう一回探さなくていいし。" },
++        { who:"sorashido", e:"normal", t:"そうそう。困ってから読む人に、困った場所の方を先に見せたいんです。" },
++        { who:"mua", e:"happy", t:"あ、間違えた本人の字なら、あたしも分かるぢゃん♪" },
++      ],
++      map: [
++        { who:"takt", e:"normal", floor:"1階", t:"工房の窓の下から、大時計の足場へ。" },
++      ],
++      side: [
++        { band:true, fxText:"宿の道順に「困ったらここへ戻る」と一行。ききが字の小さい紙を卓の灯りの近くへ移す。", holdMs:2500 },
++        { who:"kiki", e:"normal", t:"字が読めない暗さなら、この卓まで先に戻ってくだたい。" },
++        { who:"mua", e:"happy", t:"照らすと、丸がいちばん分かりやすいね✨ 矢印が細くても迷わないかも。" },
++      ],
++      boss: [
++        { band:true, bg:"<clock_table・仮>", fxText:"案内車が紙の端を巻きながら、決められた出口へ一直線に向かう。", holdMs:2500 },
++        { who:"kyuko", e:"normal", t:"先に動こうとしなくていい。下書きの丸が置いてある角で止めよう。" },
++        { who:"sorashido", e:"normal", t:"自分は下書きを拾います。回って来なかったら、角から動かないでください。" },
++        { who:"mua", e:"normal", t:"紙がどっちへ巻かれたかは見えたよ。戻ってこない方を先に教えるね。" },
++      ],
++      end: [
++        { band:true, bg:"<clock_table・仮>", frame:"game", frameLabel:"ビートクエスト", fxText:"巻き取られた紙を戻す。ソラシドは破れた図を貼り直し、破れた角に目印もひとつ足す。", holdMs:2500 },
++        { who:"sorashido", e:"normal", t:"ここ、自分たちが間違えたって次の頁に書いときますねー。" },
++        { who:"kyuko", e:"happy", t:"ほい、その頁、しおりにしとこ。次のばこちゃんも開けるようにね笑" },
++        { who:"mua", e:"happy", t:"破れたとこで分かるから、しおり二つあるみたいだね♪" },
++      ],
++    },
++    { no: 7, title: "秒針の影",
++      card: [
++        { band:true, bandBig:true, bg:"<clock_window・仮>", frame:"game", frameLabel:"ビートクエスト", fxText:"第8章 からくりの町\n第7話 秒針の影", holdMs:1500 },
++      ],
++      start: [
++        { band:true, bg:"<clock_window・仮>", fxText:"裏窓からは、天空へ向かう黒い筋が十重に見えた。", holdMs:2500 },
++        { who:"sorashido", e:"normal", t:"いくつもの町の歌が重なってる。……計算すると、このままだと、体がもたないですねー。" },
++        { who:"takt", e:"normal", t:"……どう見ても、一本だけの筋ではありませんね。" },
++        { band:true, fxText:"町の時計は止まったまま。みゅあは、うなずこうとして止まる。はじめて涙が落ちた。", holdMs:2500 },
++        { who:"kiki", e:"troubled", t:"みゅあちん……。" },
++        { who:"kiki", e:"troubled", t:"いま返事をしなくていいでつ。窓の脇は風が当たりませんから。" },
++        { band:true, fxText:"{name}が広げた布のそばへ、みゅあが手を置く。タクトは音を立てなかった。", holdMs:2500 },
++        { who:"mua", e:"crying", t:"{name}……。ここだけ、もう少し待っててくれる？" },
++      ],
++      map: [
++        { who:"takt", e:"normal", floor:"1階", t:"歯車を外した後ろ、裏窓まで上る。" },
++      ],
++      side: [
++        { band:true, fxText:"裏窓の近くに溜まった雨水を拭く。手を動かして待てる人は、足場の板を乾かす。", holdMs:2500 },
++        { who:"kiki", e:"normal", t:"布は少しだけ乾いた方を残しておきましょう。板を拭くのは私が。" },
++        { who:"takt", e:"normal", t:"手を動かしてから、外を見るかどうか決めましょう。" },
++      ],
++      boss: [
++        { band:true, bg:"<clock_window・仮>", fxText:"逆針の見張りが最後のねじを締める。新しい歌が一つ、黒い筋の中でつぶれて見えなくなる。", holdMs:2500 },
++        { who:"sorashido", e:"normal", t:"こういう話、先に言い方を考えるべきでした。……でも、直せる所から行きましょう。" },
++        { who:"mua", e:"troubled", t:"うん。全部を止められなくても、今そこの一つは見えた。" },
++        { who:"takt", e:"normal", t:"わたくしは、離れた足場を照らしたままにします。" },
++      ],
++      end: [
++        { bg:"<clock_window・仮>", frame:"game", frameLabel:"ビートクエスト", who:"mua", e:"troubled", t:"……言ってくれてよかった。知らずに待ってる方が、あたしは怖いよ。" },
++        { who:"takt", e:"normal", t:"足場を渡るのは、一歩ずつで結構です。" },
++        { who:"kiki", e:"normal", t:"たくさん歩かなくても、次の板までは私にも見えまつ。" },
++        { band:true, fxText:"みゅあは布を畳み、{name}の隣で開いた裏窓を見上げた。", holdMs:2500 },
++        { who:"mua", e:"troubled", t:"泣いてても、渡る方は見えるんだね。……{name}、行くよ。" },
++      ],
++    },
++    { no: 8, title: "刻みの荷札",
++      card: [
++        { band:true, bandBig:true, bg:"<clock_box・仮>", frame:"game", frameLabel:"ビートクエスト", fxText:"第8章 からくりの町\n第8話 刻みの荷札", holdMs:1500 },
++      ],
++      start: [
++        { band:true, bg:"<clock_box・仮>", fxText:"台の内側に、先の細い紙が何枚も入っている。秒針が揺れるたび一枚ずつ送られる。", holdMs:2500 },
++        { who:"npc_minion_boss", e:"normal", t:"揃った刻みは、まとめる時に都合がいい。町の針は、あとで戻せばいい。" },
++        { who:"sorashido", e:"normal", t:"箱を開けた日だけ数えると長く感じない。でも、あっちでは約束の日を何度も過ぎています。" },
++        { who:"npc_clockkeeper", e:"normal", t:"今日約束をした人に、あなたの「あとで」は届かないんだ。" },
++        { who:"npc_minion_boss", e:"normal", t:"揃った分を送ったあとでなら、あの時計も、元のようにすれば……。" },
++        { who:"momosuke", e:"normal", t:"一日分くらいならって、毎日やってたでしょ。" },
++        { who:"npc_clockkeeper", e:"normal", t:"針は戻っても、昨日待っていた人に会えるわけじゃない。" },
++        { who:"momosuke", e:"troubled", t:"その「あとで」って、どこまで延ばす気だったの？" },
++      ],
++      map: [
++        { who:"takt", e:"normal", floor:"1階", t:"黒い箱へ、止まった刻みが集まっている。" },
++      ],
++      side: [
++        { band:true, bg:"<clock_workshop・仮>", fxText:"箱に挟まれた注文書を抜き、工房に届ける。取り置きの道具を、明日の朝からちゃんと届けられるようにする。", holdMs:2500 },
++        { who:"momosuke", e:"normal", t:"注文どおり渡せたら、明日は受け取りに来る時間を言えるね。" },
++        { who:"npc_clockkeeper", e:"normal", t:"ああ。その時間を、こっちで勝手に延ばさなくていいようにしよう。" },
++      ],
++      boss: [
++        { band:true, bg:"<clock_box・仮>", fxText:"隊長が黒い箱を閉じる。秒針の側から石の壁が降りてくる。", holdMs:2500 },
++        { who:"sorashido", e:"normal", t:"送る方の蓋じゃなく、町につながっている掛け金を先に外しましょう。" },
++        { who:"momosuke", e:"normal", t:"もも、紙の流れる向きだけ見とく。掛け金が外れたら教えて。" },
++      ],
++      end: [
++        { band:true, bg:"<clock_box・仮>", frame:"game", frameLabel:"ビートクエスト", fxText:"箱は空になったが、止まった時計は動かない。", holdMs:2500 },
++        { who:"npc_clockkeeper", e:"normal", t:"あの石板に、最初の刻みごと吸われた。モノリスだ。奥の台に載せたまま、誰も動かせない。" },
++        { who:"sorashido", e:"normal", t:"石板を動かしても、支えてた側を放ったらかしにはできませんねー。" },
++        { band:true, fxText:"町の裏を通って、時計の組み直しに戻る。", holdMs:2500 },
++      ],
++    },
++    { no: 9, title: "先へ回す道具",
++      card: [
++        { band:true, bandBig:true, bg:"<clock_spring・仮>", frame:"game", frameLabel:"ビートクエスト", fxText:"第8章 からくりの町\n第9話 先へ回す道具", holdMs:1500 },
++      ],
++      start: [
++        { band:true, bg:"<clock_spring・仮>", fxText:"工房に、特大の巻きねじが横たわる。ドラが持ち上げてすぐ下ろした。", holdMs:2500 },
++        { who:"dra", e:"normal", t:"おで、重いとは言わないぞ。持つ所が見つからなかっただけだな。" },
++        { who:"atsu", e:"normal", t:"両端持つ方が早いよ笑" },
++        { who:"dra", e:"normal", t:"両端で持つなら、おでどっちがいいんだ？" },
++        { who:"atsu", e:"happy", t:"さっき持った方でいいよ！ 俺が反対から合わせるね！" },
++        { who:"npc_clockkeeper", e:"normal", t:"誰か一人、急いで回すと壊れる。ゆっくり力を足して。" },
++        { who:"npc_clockkeeper", e:"normal", t:"掛かった手応えがしても、そこで一度止めるんだ。押しすぎると歯がずれる。" },
++        { who:"mua", e:"normal", t:"あたし、動き出しても最初は黙って聞いてたい。" },
++      ],
++      map: [
++        { who:"takt", e:"normal", floor:"1階", t:"工房の台で力を揃え、大時計へ。" },
++      ],
++      side: [
++        { band:true, bg:"<clock_inn・仮>", fxText:"待っている客と、小時計を一つだけ合わせる。針を戻さず、いまの位置から動くように鍛え直す。", holdMs:2500 },
++        { who:"mua", e:"normal", t:"針合わせないで、いまから動かしていいんだ。" },
++        { who:"atsu", e:"happy", t:"いいね。動いたあとに見れば、たしかに先に進んだって分かるよ！" },
++      ],
++      boss: [
++        { band:true, bg:"<clock_spring・仮>", fxText:"番人の台は、ぜんまいがかみ合うまで逆に戻る。先を急がず、手を添えていた人が合図する。", holdMs:2500 },
++        { who:"dra", e:"normal", t:"おでの腕が下向いたら、まだ押さなくていいぞ。上向いたら頼むな。" },
++        { who:"atsu", e:"normal", t:"おけ、今は止めとく！ 回し始めたら声じゃなくて手見るね！" },
++      ],
++      end: [
++        { band:true, bg:"<clock_spring・仮>", frame:"game", frameLabel:"ビートクエスト", fxText:"大時計の継ぎ手が開く。時計番は道具箱を手に、持ち出した針を一つずつ数えた。", holdMs:2500 },
++        { who:"mua", e:"happy", t:"石板を動かす方、いまのうちに空けとこっか♪" },
++        { who:"npc_clockkeeper", e:"normal", t:"あの子が石板をどかしたら、私ひとりでは直すのに間に合わない。力を貸してくれ。" },
++        { who:"mua", e:"normal", t:"一緒に行こう。いま動かせる方から。" },
++        { who:"dra", e:"happy", t:"おで、次も両端の片方を持つな。" },
++      ],
++    },
++    { no: 10, title: "町の秒針",
++      card: [
++        { band:true, bandBig:true, bg:"<clock_hall・仮>", frame:"game", frameLabel:"ビートクエスト", fxText:"第8章 からくりの町\n第10話 町の秒針", holdMs:1500 },
++      ],
++      start: [
++        { band:true, bg:"<clock_hall・仮>", fxText:"大時計を支える黒い石板。裏へ手を伸ばすと、かすかな音が石に吸い込まれる。", holdMs:2500 },
++        { who:"npc_clockkeeper", e:"normal", t:"台が外れて止まったとき、この石が歯車を抱えて止めてくれた。落とさないように、ずっとそのままになってたんだな。" },
++        { who:"takt", e:"normal", t:"抱えたままでは、下ろせるかどうかも分かりませんね。" },
++        { who:"mua", e:"normal", t:"止めて守るのは、最初は必要だったのかも。でも、今なら支える人がいるよ。" },
++        { who:"npc_clockkeeper", e:"normal", t:"受け手を先に用意しよう。私の腕が届かない所を、{name}が押さえてくれたらいい。" },
++        { band:true, fxText:"時計番が空いていた台を組み上げ、{name}がもう一方を押さえる。", holdMs:2500 },
++        { who:"npc_mia", e:"normal", t:"肩に力が入ったら、台がまだ離れてる合図ね。腕が下りるまで、横で待つわ。" },
++        { who:"mua", e:"normal", t:"下ろしていいよって、見えるようにしよ。口で言うだけじゃ届かなそうだから。" },
++      ],
++      map: [
++        { who:"takt", e:"normal", floor:"1階", t:"ぜんまい台から、大時計の奥へ。" },
++      ],
++      side: [
++        { band:true, fxText:"小窓の向きを町へ向け直す。鐘が鳴ったかを、家からでも見つけられるようにする。", holdMs:2500 },
++        { who:"takt", e:"normal", t:"小窓の下の路地からも、鐘が少し見えます。" },
++        { who:"mua", e:"happy", t:"いいね。家にいる人も、先に音に気づけるかも♪" },
++      ],
++      boss: [
++        { band:true, bg:"<clock_hall・仮>", fxText:"モノリスが大時計を抱いたまま立つ。石が預かった刻みと、{name}のマスモンたちの音が重なる場所を探す。", holdMs:2500 },
++        { who:"npc_clockkeeper", e:"normal", t:"台の向きはこのまま。{name}が先に合わせた方と、一緒に動かそう。" },
++      ],
++      end: [
++        { band:true, bg:"<clock_hall・仮>", frame:"game", frameLabel:"ビートクエスト", fxText:"モノリスが石の腕を開いた。時計番が受け止めた歯車が回る。町の時計が、一つずつ、違うところから進む。", holdMs:2500 },
++        { who:"npc_mia", e:"normal", t:"同じ時刻からでなくても、同じ町で動き出せるのね。" },
++        { who:"mua", e:"happy", t:"あ、あっちがいちばん先だ。次はこっち……窓ごとに音が違うね✨" },
++        { band:true, fxText:"{name}に「時計の刻み」が戻る。モノリスは、外れた扉の前で旅の一行を手招きした。", holdMs:2500 },
++        { who:"npc_clockkeeper", e:"normal", t:"町の時計は、もう持ち主が巻ける。私は次の扉の仕掛けも見てきたい。いいかい？" },
++        { who:"takt", e:"normal", t:"道具をそのまま持って行けます。少し湿った風ですから、紙だけふたの内側へ。" },
++        { who:"mua", e:"normal", t:"うん。行こう、時計番さん。" },
++        { band:true, bg:"<clock_gate・仮>", fxText:"時計番が加わる。モノリスは扉に刻まれた楽譜を、石の指でゆっくり読む。扉の外から、霧の墓所の冷たい風が吹いた。", holdMs:2500 },
++      ],
++    },
++  ],
++  outEnd: [
++    { band:true, bg:"monhero_plaza", bgm:"default", frame:"none", fxText:"画面の前で、止めていた部屋の時計がまた動いている。", holdMs:2500 },
++    { who:"sorashido", e:"normal", t:"あの攻略本、誤字があっても余白は残したいですねー。" },
++    { who:"kiki", e:"happy", t:"誤字を直した跡が残っていれば、後の人がどちらを読めばいいか分かりまつ。" },
++    { who:"sorashido", e:"normal", t:"ほほー。消すんじゃなく、その横に書き足せばいいんですねー。" },
++    { who:"kyuko", e:"normal", t:"今度は時計の方じゃなくて、歯車書く所までにしといて笑" },
++    { who:"kiki", e:"normal", t:"待たないで進むのと、置いていくのは、違うのでつね。" },
++    { who:"mua", e:"normal", t:"次、開ける時はまたそばにいて。{name}。" },
++    { who:"mua", e:"normal", t:"……次の針を勝手に回さなくても、開けるところまでは行けそう。" },
++    { band:true, fxText:"箱の裏に「第9章 霧の墓所」。", holdMs:2500 },
++  ],
++});
++// </beat-quest-story-ch8>
+ // ── 物語の曲(2026-12-13 r1213-005 社長「ストーリーも音楽が設定されてない」→ 選択「今ある曲を割り当てる」) ──
+ // 台本(上の印の中・作り直しは tools/mode/beat-quest-story-build.js)は書き換えず、流すときに行へ曲を付けた写しを作る。
+@@ -16451,5 +16833,6 @@ const BEAT_QUEST_STORY_MOOD = Object.freeze({ 1: ['title', 'bright'], 2: ['calm'
+   31: ['bright', 'tense'], 32: ['field', 'bright'], 33: ['calm', 'calm'], 34: ['bright', 'field'], 35: ['tense', 'field'], 36: ['calm', 'calm'], 37: ['tense', 'tense'], 38: ['tense', 'calm'], 39: ['bright', 'bright'], 40: ['tense', 'bright'],
+   41: ['field', 'calm'], 42: ['bright', 'field'], 43: ['calm', 'bright'], 44: ['field', 'bright'], 45: ['tense', 'calm'], 46: ['calm', 'field'], 47: ['field', 'tense'], 48: ['tense', 'tense'], 49: ['tense', 'calm'], 50: ['tense', 'bright'],
+-  61: ['field', 'calm'], 62: ['bright', 'bright'], 63: ['calm', 'field'], 64: ['field', 'bright'], 65: ['tense', 'calm'], 66: ['calm', 'calm'], 67: ['field', 'tense'], 68: ['tense', 'tense'], 69: ['bright', 'calm'], 70: ['tense', 'farewell'] });
++  61: ['field', 'calm'], 62: ['bright', 'bright'], 63: ['calm', 'field'], 64: ['field', 'bright'], 65: ['tense', 'calm'], 66: ['calm', 'calm'], 67: ['field', 'tense'], 68: ['tense', 'tense'], 69: ['bright', 'calm'], 70: ['tense', 'farewell'],
++  71: ['field', 'calm'], 72: ['bright', 'bright'], 73: ['calm', 'calm'], 74: ['bright', 'bright'], 75: ['calm', 'tense'], 76: ['calm', 'bright'], 77: ['tense', 'calm'], 78: ['tense', 'tense'], 79: ['field', 'bright'], 80: ['tense', 'bright'] });
+ const BEAT_QUEST_STORY_PART_MOOD = Object.freeze({ inn: 'calm', companion: 'calm', boss: 'boss' });
+ // 台本の背景名を data/breeder.js の絵に対応させる。
+@@ -16493,8 +16876,23 @@ const BEAT_QUEST_STORY_BG_CH7 = Object.freeze({
+   '<thunder_dawn・仮>': 'bq0_town_morning',
+ });
++const BEAT_QUEST_STORY_BG_CH8 = Object.freeze({
++  '<clock_bridge・仮>': 'bq2_fog_bridge',
++  '<clock_street・仮>': 'bq3_bell_town',
++  '<clock_inn・仮>': 'bq3_island_inn',
++  '<clock_workshop・仮>': 'bq_town_shop',
++  '<clock_factory・仮>': 'bq3_storehouse',
++  '<clock_wire・仮>': 'bq_castle_cellar',
++  '<clock_table・仮>': 'bq2_harbor_inn',
++  '<clock_window・仮>': 'bq2_lighthouse_night',
++  '<clock_box・仮>': 'bq_castle_cellar',
++  '<clock_spring・仮>': 'bq_town_shop',
++  '<clock_hall・仮>': 'bq0_bell_tower',
++  '<clock_gate・仮>': 'bq2_undersea_passage',
++});
+ const BEAT_QUEST_STORY_BG = Object.freeze({
+   ...BEAT_QUEST_STORY_BG_CH4,
+   ...BEAT_QUEST_STORY_BG_CH5,
+   ...BEAT_QUEST_STORY_BG_CH7,
++  ...BEAT_QUEST_STORY_BG_CH8,
+   '<harmonia_room・仮>': 'bq_room', castle_hall: 'bq_castle_hall', '<harmonia_shop・仮>': 'bq_town_shop',
+   '<harmonia_field・仮>': 'bq_field_gate', '<harmonia_gate・仮>': 'bq_field_gate',
+@@ -16512,5 +16910,5 @@ const BEAT_QUEST_STORY_BG = Object.freeze({
+ });
+ // 章の台本の背景名で照合する。複数の場面で同じ仮絵を使うため、絵の名前では区別しない。
+-const BEAT_QUEST_STORY_BG_STANDIN = Object.freeze([...Object.keys(BEAT_QUEST_STORY_BG_CH4), ...Object.keys(BEAT_QUEST_STORY_BG_CH5), ...Object.keys(BEAT_QUEST_STORY_BG_CH7)]);
++const BEAT_QUEST_STORY_BG_STANDIN = Object.freeze([...Object.keys(BEAT_QUEST_STORY_BG_CH4), ...Object.keys(BEAT_QUEST_STORY_BG_CH5), ...Object.keys(BEAT_QUEST_STORY_BG_CH7), ...Object.keys(BEAT_QUEST_STORY_BG_CH8)]);
+ // 台本に背景の行が無いが、場所が替わる所(第1話のボスの前 = 城の地下)
+ //   第2章: 台本に背景の行が無いが場所が替わる所(宿屋・寄り道・仲間の話・ボスの前)。前の場面の背景を引き継がないよう、替わる所はみな書く
+@@ -16543,4 +16941,5 @@ const beatQuestStoryChapters = () => {
+     typeof BEAT_QUEST_STORY_CH6 === 'object' ? BEAT_QUEST_STORY_CH6 : null,
+     typeof BEAT_QUEST_STORY_CH7 === 'object' ? BEAT_QUEST_STORY_CH7 : null,
++    typeof BEAT_QUEST_STORY_CH8 === 'object' ? BEAT_QUEST_STORY_CH8 : null,
+   ];
+   // 未収録の章で止める。後ろの章を前に詰めると通し番号と回想がずれる。
+@@ -16686,4 +17085,15 @@ const EVENT_REPLAYS = [
+   { id: 'bq_ch7_ep9', date: '2026-12-19 16:09', get title() { const e = BEAT_QUEST_STORY_CH7.episodes[8]; return `ビートクエスト 第7章 第9話 ～${e.title}～`; }, get script() { return beatQuestStoryScript(69); }, unlockedKey: 'beatQuestCh7Ep9Seen', releaseFlag: 'beatQuestStory', group: 'beat_quest' },
+   { id: 'bq_ch7_ep10', date: '2026-12-19 16:10', get title() { const e = BEAT_QUEST_STORY_CH7.episodes[9]; return `ビートクエスト 第7章 第10話 ～${e.title}～`; }, get script() { return beatQuestStoryScript(70); }, unlockedKey: 'beatQuestCh7Ep10Seen', releaseFlag: 'beatQuestStory', group: 'beat_quest' },
++  // 第8章 からくりの町。話の終わりで回想を開く。
++  { id: 'bq_ch8_ep1', date: '2026-12-19 17:01', get title() { const e = BEAT_QUEST_STORY_CH8.episodes[0]; return `ビートクエスト 第8章 第1話 ～${e.title}～`; }, get script() { return beatQuestStoryScript(71); }, unlockedKey: 'beatQuestCh8Ep1Seen', releaseFlag: 'beatQuestStory', group: 'beat_quest' },
++  { id: 'bq_ch8_ep2', date: '2026-12-19 17:02', get title() { const e = BEAT_QUEST_STORY_CH8.episodes[1]; return `ビートクエスト 第8章 第2話 ～${e.title}～`; }, get script() { return beatQuestStoryScript(72); }, unlockedKey: 'beatQuestCh8Ep2Seen', releaseFlag: 'beatQuestStory', group: 'beat_quest' },
++  { id: 'bq_ch8_ep3', date: '2026-12-19 17:03', get title() { const e = BEAT_QUEST_STORY_CH8.episodes[2]; return `ビートクエスト 第8章 第3話 ～${e.title}～`; }, get script() { return beatQuestStoryScript(73); }, unlockedKey: 'beatQuestCh8Ep3Seen', releaseFlag: 'beatQuestStory', group: 'beat_quest' },
++  { id: 'bq_ch8_ep4', date: '2026-12-19 17:04', get title() { const e = BEAT_QUEST_STORY_CH8.episodes[3]; return `ビートクエスト 第8章 第4話 ～${e.title}～`; }, get script() { return beatQuestStoryScript(74); }, unlockedKey: 'beatQuestCh8Ep4Seen', releaseFlag: 'beatQuestStory', group: 'beat_quest' },
++  { id: 'bq_ch8_ep5', date: '2026-12-19 17:05', get title() { const e = BEAT_QUEST_STORY_CH8.episodes[4]; return `ビートクエスト 第8章 第5話 ～${e.title}～`; }, get script() { return beatQuestStoryScript(75); }, unlockedKey: 'beatQuestCh8Ep5Seen', releaseFlag: 'beatQuestStory', group: 'beat_quest' },
++  { id: 'bq_ch8_ep6', date: '2026-12-19 17:06', get title() { const e = BEAT_QUEST_STORY_CH8.episodes[5]; return `ビートクエスト 第8章 第6話 ～${e.title}～`; }, get script() { return beatQuestStoryScript(76); }, unlockedKey: 'beatQuestCh8Ep6Seen', releaseFlag: 'beatQuestStory', group: 'beat_quest' },
++  { id: 'bq_ch8_ep7', date: '2026-12-19 17:07', get title() { const e = BEAT_QUEST_STORY_CH8.episodes[6]; return `ビートクエスト 第8章 第7話 ～${e.title}～`; }, get script() { return beatQuestStoryScript(77); }, unlockedKey: 'beatQuestCh8Ep7Seen', releaseFlag: 'beatQuestStory', group: 'beat_quest' },
++  { id: 'bq_ch8_ep8', date: '2026-12-19 17:08', get title() { const e = BEAT_QUEST_STORY_CH8.episodes[7]; return `ビートクエスト 第8章 第8話 ～${e.title}～`; }, get script() { return beatQuestStoryScript(78); }, unlockedKey: 'beatQuestCh8Ep8Seen', releaseFlag: 'beatQuestStory', group: 'beat_quest' },
++  { id: 'bq_ch8_ep9', date: '2026-12-19 17:09', get title() { const e = BEAT_QUEST_STORY_CH8.episodes[8]; return `ビートクエスト 第8章 第9話 ～${e.title}～`; }, get script() { return beatQuestStoryScript(79); }, unlockedKey: 'beatQuestCh8Ep9Seen', releaseFlag: 'beatQuestStory', group: 'beat_quest' },
++  { id: 'bq_ch8_ep10', date: '2026-12-19 17:10', get title() { const e = BEAT_QUEST_STORY_CH8.episodes[9]; return `ビートクエスト 第8章 第10話 ～${e.title}～`; }, get script() { return beatQuestStoryScript(80); }, unlockedKey: 'beatQuestCh8Ep10Seen', releaseFlag: 'beatQuestStory', group: 'beat_quest' },
+   // あつとみゅあの歌のお話(2026-11-22 社長 r1119-076)。新曲 Beyond the Same Sky と一緒に出る。更新のあとに初めて HOME に着いたときに1回流れ、あとは回想から読める。台本は BEYOND_SAME_SKY_STORY
+   { id: 'beyond_same_sky_story', date: '2026-11-22 12:00', title: '同じ空の先へ ～Beyond the Same Sky～', script: BEYOND_SAME_SKY_STORY, calls: BEYOND_SAME_SKY_STORY_CALLS, unlockedKey: 'beyondSameSkyStorySeen', group: 'wof_song' },
+diff --git a/monster-hero/src/parts/70-bootstrap.jsx b/monster-hero/src/parts/70-bootstrap.jsx
+index 79c9776..7f29de4 100644
+--- a/monster-hero/src/parts/70-bootstrap.jsx
++++ b/monster-hero/src/parts/70-bootstrap.jsx
+@@ -3477,7 +3477,7 @@ const createAnimationStyle = () => {
+       [data-event-story^="bq_ch5_ep"] [data-story-banner-big] { padding-block: 4px !important; font-size: 21px !important; }
+       [data-event-story^="bq_ch5_ep"]:has([data-story-banner-big]) [data-story-bg-frame-label] { visibility: hidden; }
+-      /* 雷の峠の題札。横長でもゲーム枠の上に題字が出ないようにする。 */
+-      [data-event-story^="bq_ch7_ep"] [data-story-banner-big] { padding-block: 4px !important; font-size: 21px !important; }
+-      [data-event-story^="bq_ch7_ep"]:has([data-story-banner-big]) [data-story-bg-frame-label] { visibility: hidden; }
++      /* 雷の峠・からくりの町の題札。横長でもゲーム枠の上に題字が出ないようにする。 */
++      :is([data-event-story^="bq_ch7_ep"],[data-event-story^="bq_ch8_ep"]) [data-story-banner-big] { padding-block: 4px !important; font-size: 21px !important; }
++      :is([data-event-story^="bq_ch7_ep"],[data-event-story^="bq_ch8_ep"]):has([data-story-banner-big]) [data-story-bg-frame-label] { visibility: hidden; }
+     }
+     /* 第0章だけの構図。朝と無音の町は同じ位置で鐘楼を残し、肖像欄は全身絵の上部を使う。 */
+diff --git a/monster-hero/src/parts/80-screen-rhythm-quest.jsx b/monster-hero/src/parts/80-screen-rhythm-quest.jsx
+index eba47d9..1426dfb 100644
+--- a/monster-hero/src/parts/80-screen-rhythm-quest.jsx
++++ b/monster-hero/src/parts/80-screen-rhythm-quest.jsx
+@@ -1271,4 +1271,11 @@ const BEAT_QUEST_TRAIN_SPOTS = Object.freeze({
+     Object.freeze({ id: 'c7_ridge', lo: 68, hi: 76, name: '黒旗の尾根', lord: '尾根の主', after: 67, lv: 69, pic: 'images/story-bg/bq_op_04_rock.jpg', foes: Object.freeze(['Zan', 'Kuromy', 'Golem']) }),
+   ]),
++  // からくりの町。第1・3・5・7話を終えると順に開く。
++  8: Object.freeze([
++    Object.freeze({ id: 'c8_bridge', lo: 72, hi: 80, name: '導線橋の下', lord: '導線の主', after: 71, lv: 73, pic: 'images/story-bg/bq2_bg_breakwater_dawn.jpg', foes: Object.freeze(['Ark', 'Spooky', 'MelWhip']) }),
++    Object.freeze({ id: 'c8_bench', lo: 74, hi: 82, name: '工房の作業台', lord: '作業台の主', after: 73, lv: 75, pic: 'images/story-bg/bq_town_shop.jpg', foes: Object.freeze(['Monol', 'Suezo', 'Ark']) }),
++    Object.freeze({ id: 'c8_cog', lo: 76, hi: 84, name: '歯車の置き場', lord: '歯車の主', after: 75, lv: 77, pic: 'images/story-bg/bq3_bg_storehouse.jpg', foes: Object.freeze(['KenshiMocchi', 'Golem', 'Monol']) }),
++    Object.freeze({ id: 'c8_dial', lo: 78, hi: 86, name: '文字盤の足場', lord: '足場の主', after: 77, lv: 79, pic: 'images/story-bg/bq0_bell_tower.jpg', foes: Object.freeze(['Pixie', 'MelWhip', 'Suezo']) }),
++  ]),
+ });
+ const beatQuestTrainSpot = (id) => Object.values(BEAT_QUEST_TRAIN_SPOTS).flat().find((x) => x.id === id) || null;
+@@ -1469,5 +1476,22 @@ const BEAT_QUEST_MAP_CH7 = Object.freeze([
+   Object.freeze({ train: 'c7_ridge', x: 90, y: 62, wx: 91, wy: 62 }),
+ ]);
+-const BEAT_QUEST_MAP_STANDIN = Object.freeze([4, 5, 7]);
++// 導線橋を渡り、工房から大時計の裏へ時計回りに進む。
++const BEAT_QUEST_MAP_CH8 = Object.freeze([
++  Object.freeze({ ep: 71, x: 10, y: 86, wx: 9, wy: 85 }),
++  Object.freeze({ ep: 72, x: 30, y: 62, wx: 29, wy: 62 }),
++  Object.freeze({ ep: 73, x: 10, y: 37, wx: 9, wy: 37 }),
++  Object.freeze({ ep: 74, x: 30, y: 13, wx: 29, wy: 14 }),
++  Object.freeze({ ep: 75, x: 50, y: 13, wx: 50, wy: 14 }),
++  Object.freeze({ ep: 76, x: 70, y: 13, wx: 71, wy: 14 }),
++  Object.freeze({ ep: 77, x: 90, y: 37, wx: 91, wy: 37 }),
++  Object.freeze({ ep: 78, x: 70, y: 62, wx: 71, wy: 62 }),
++  Object.freeze({ ep: 79, x: 50, y: 86, wx: 50, wy: 85 }),
++  Object.freeze({ ep: 80, x: 50, y: 62, wx: 50, wy: 62 }),
++  Object.freeze({ train: 'c8_bridge', x: 30, y: 86, wx: 29, wy: 85 }),
++  Object.freeze({ train: 'c8_bench', x: 10, y: 13, wx: 9, wy: 14 }),
++  Object.freeze({ train: 'c8_cog', x: 90, y: 13, wx: 91, wy: 14 }),
++  Object.freeze({ train: 'c8_dial', x: 90, y: 62, wx: 91, wy: 62 }),
++]);
++const BEAT_QUEST_MAP_STANDIN = Object.freeze([4, 5, 7, 8]);
+ const BEAT_QUEST_MAPS = Object.freeze({
+   1: Object.freeze({ pic: BEAT_QUEST_MAP_PIC, terrain: 'images/ui/beat-quest-battle/battle-bg.png', nodes: BEAT_QUEST_MAP_CH1 }),
+@@ -1477,4 +1501,5 @@ const BEAT_QUEST_MAPS = Object.freeze({
+   5: Object.freeze({ pic: 'images/story-bg/forest_deep.jpg', nodes: BEAT_QUEST_MAP_CH5 }),
+   7: Object.freeze({ pic: 'images/story-bg/bq_great_rock.jpg', nodes: BEAT_QUEST_MAP_CH7 }),
++  8: Object.freeze({ pic: 'images/story-bg/bq0_bell_tower.jpg', nodes: BEAT_QUEST_MAP_CH8 }),
+ });
+ const beatQuestMapOf = (chNo) => BEAT_QUEST_MAPS[chNo] || BEAT_QUEST_MAPS[1];
+diff --git a/tools/mode/beat-quest-train-check.js b/tools/mode/beat-quest-train-check.js
+index bd09a52..3b16d01 100644
+--- a/tools/mode/beat-quest-train-check.js
++++ b/tools/mode/beat-quest-train-check.js
+@@ -6,5 +6,5 @@ const { Q, prepare, fight } = require('./beat-quest-measure');
+ const spots = Object.values(Q.BEAT_QUEST_TRAIN_SPOTS).flat();
+ const progress = (n) => ({ cleared: Array.from({ length: n }, (_, i) => i + 1) });
+-const ranges = [[1,8],[4,11],[6,14],[8,16],[12,20],[14,22],[16,24],[18,26],[22,30],[24,32],[26,34],[28,36],[32,40],[34,42],[36,44],[38,46],[42,50],[44,52],[46,54],[48,56],[62,70],[64,72],[66,74],[68,76]];
++const ranges = [[1,8],[4,11],[6,14],[8,16],[12,20],[14,22],[16,24],[18,26],[22,30],[24,32],[26,34],[28,36],[32,40],[34,42],[36,44],[38,46],[42,50],[44,52],[46,54],[48,56],[62,70],[64,72],[66,74],[68,76],[72,80],[74,82],[76,84],[78,86]];
+ assert.equal(spots.length, ranges.length);
+ assert.equal(spots[0].after, 2);
