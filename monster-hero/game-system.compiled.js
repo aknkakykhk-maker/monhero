@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: ff5963da5ad1d63b
+// source-sha256: e96a20dc96f2bf6b
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -47231,12 +47231,14 @@ const RhythmSongSelect = ({
     };
   }, []);
   const [artPage, setArtPage] = React.useState(0);
+  const [loadLyrics, setLoadLyrics] = React.useState(false);
   const [lyricFull, setLyricFull] = React.useState(null);
   const [mvOpen, setMvOpen] = React.useState(false);
   const artPagesRef = React.useRef(null);
   React.useEffect(() => {
     if (!artZoom) {
       setArtPage(0);
+      setLoadLyrics(false);
       setLyricFull(null);
       setMvOpen(false);
     }
@@ -47244,6 +47246,7 @@ const RhythmSongSelect = ({
   const goArtPage = i => {
     const el = artPagesRef.current;
     if (!el) return;
+    if (i > 0) setLoadLyrics(true);
     el.scrollTo({
       left: i * el.clientWidth,
       behavior: 'smooth'
@@ -48329,6 +48332,7 @@ const RhythmSongSelect = ({
         onScroll: e => {
           const el = e.currentTarget;
           const i = Math.round(el.scrollLeft / Math.max(1, el.clientWidth));
+          if (!loadLyrics && el.scrollLeft > 0) setLoadLyrics(true);
           if (i !== artPage) setArtPage(i);
         },
         className: "flex w-full snap-x snap-mandatory overflow-x-auto overscroll-x-contain",
@@ -48346,11 +48350,12 @@ const RhythmSongSelect = ({
       }, page.lyric ? React.createElement("button", {
         type: "button",
         "data-rhythm-song-lyric-open": true,
+        onFocus: () => setLoadLyrics(true),
         onClick: () => setLyricFull(page.src),
         "aria-label": `${page.alt}を大きく見る`,
         className: "relative"
       }, React.createElement("img", {
-        src: page.src,
+        src: loadLyrics || typeof onListen !== 'function' ? page.src : undefined,
         alt: page.alt,
         className: "max-h-[var(--mh-art-page-h)] min-h-[120px] w-auto max-w-full rounded-2xl border border-white/25 object-contain"
       }), React.createElement("span", {
@@ -108460,6 +108465,38 @@ function ProfileScreen({
   }, "件")))), page === 'records' && onboarded && !onboardingPreview && typeof RhythmAssistSessionProfileBadges === 'function' && React.createElement(RhythmAssistSessionProfileBadges, null)));
 }
 const DEX_IDLE_MOTION_KEY = 'mh_dex_idle_motion_v1';
+function DexListIcon({
+  children
+}) {
+  const ref = React.useRef(null);
+  const [show, setShow] = React.useState(typeof IntersectionObserver !== 'function');
+  React.useEffect(() => {
+    if (show) return;
+    const el = ref.current;
+    const root = el && el.closest('[data-dex-list]');
+    if (!root) {
+      setShow(true);
+      return;
+    }
+    const io = new IntersectionObserver(entries => {
+      if (entries.some(e => e.isIntersecting)) {
+        io.disconnect();
+        setShow(true);
+      }
+    }, {
+      root,
+      rootMargin: '264px 0px'
+    });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [show]);
+  return show ? children() : React.createElement("span", {
+    ref: ref,
+    "aria-hidden": "true",
+    "data-dex-pending": "",
+    className: "w-14 h-14 rounded-full overflow-hidden border border-amber-400/30 shrink-0 bg-black/40"
+  });
+}
 const useDexIdleMotion = () => {
   const [motion, setMotion] = useState(true);
   useEffect(() => {
@@ -108987,9 +109024,9 @@ function MonsterDexScreen({
         onOpenDetail(mon.id);
       },
       className: `${MB_CARD_CLASS} is-tap min-h-[124px] ${section.id === 'owned' ? '' : 'opacity-80'}`
-    }, React.createElement(DexMonsterIcon, {
+    }, React.createElement(DexListIcon, null, () => React.createElement(DexMonsterIcon, {
       src: iconSrc
-    }), React.createElement("div", {
+    })), React.createElement("div", {
       className: "text-[11px] font-black truncate w-full text-center leading-tight text-amber-100"
     }, mon.name), unlocked ? React.createElement("div", {
       className: "text-[10px] font-black text-amber-400/80 leading-tight"

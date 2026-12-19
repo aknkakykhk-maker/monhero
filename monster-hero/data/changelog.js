@@ -35,6 +35,13 @@
 // 迷ったら「公開初日に遊ぶ人がこれを読んで意味が分かるか」で決める。
 const CHANGELOG = [
   {
+    date: "2026-12-19 22:02", type:'update', group:'ui', title:'図鑑と曲の鑑賞画面の動作を軽くしました', status:'new',
+    items:[
+      'モンスター図鑑を開いたときに、画面の近くのモンスターの絵から読み込むようにしました。見た目は変わりません。',
+      'モンヒロビートの曲の鑑賞画面で、歌詞カードはめくったときに読み込むようにしました。',
+    ],
+  },
+  {
     date: "2026-12-19 21:13", type:'content', group:'rhythm', status:'new',
     title:'「The City Beneath the Comets」のフル版を追加しました',
     image:'images/song-art/the-city-beneath-the-comets.jpg?v=8fd08d30ea81',
