@@ -59,9 +59,13 @@ const describeColor = (dye, colorId) => {
   const nums = t ? `色相${Math.round(t.h)}・彩度${Math.round(t.s * 100)}・明るさ${Math.min(100, Math.round((t.vMin + 0.32) * 100))}` : '';
   return { swatch: dye.MASU_COLOR_SWATCH[base] || '#888888', name: dye.MASU_COLOR_LABELS[base] || base, nums, alpha };
 };
-const tableHeightOf = (p) => TABLE_HEAD + TABLE_ROW * (REGION_NAMES[p.baseId] || []).length + TABLE_FOOT;
+// 行の高さ。変身前(5部位)も絵の大きさを変身後(7部位)とそろえるため、表の高さが同じになるよう行を高くする
+const rowHeightOf = (p) => p.rowH || TABLE_ROW;
+const regionNamesOf = (p) => REGION_NAMES[p.regionKey || p.baseId] || [];
+const tableHeightOf = (p) => TABLE_HEAD + rowHeightOf(p) * regionNamesOf(p).length + TABLE_FOOT + (p.tableExtra || 0);
 const drawDyeTable = (x, top, W, dye, p) => {
-  const names = REGION_NAMES[p.baseId] || [];
+  const names = regionNamesOf(p);
+  const TABLE_ROW = rowHeightOf(p);
   const h = tableHeightOf(p);
   const anyNamed = (p.colors || []).some((cid) => cid && !String(cid).startsWith('custom:'));
   x.fillStyle = '#16122a'; x.fillRect(0, top, W, h);
@@ -91,6 +95,16 @@ const drawDyeTable = (x, top, W, dye, p) => {
   x.restore();
   return h;
 };
+// 変身前(小動物)の染色イメージ(2026-12-19 社長「変身前と変身後の出した？」)。BEFORE=1 で書く。部位は変身前の5部位
+REGION_NAMES.FlorielBefore = ['①体の毛', '②耳', '③翼', '④リボン・光の輪・花の輪', '⑤胸と額の金の模様'];
+const BEFORE_CANDIDATES = {
+  A: { style: '桜のうさぎ', colors: ['pink_light@90', 'pink@70', 'magenta_light@85', 'magenta@75', 'pink_light@85'], bg: ['#3a1024', '#c25a86', '#ffe4ee'], accent: '#ffe0ec', dots: ['rgba(255,210,230,.7)', 'rgba(255,255,255,.5)', 'rgba(255,150,200,.4)'] },
+  B: { style: '月夜のうさぎ', colors: ['sky_light@60', 'purple@75', 'blue_light@80', 'blue@85', 'purple_light@85'], bg: ['#05081e', '#1e2a6a', '#d8e0f0'], accent: '#e4ecff', dots: ['rgba(230,240,255,.65)', 'rgba(160,180,255,.4)', 'rgba(255,255,255,.5)'] },
+  C: { style: '若葉のうさぎ', colors: ['lime_light@85', 'green_light@85', 'teal_light@85', 'teal@80', 'yellow_light@85'], bg: ['#06200f', '#2f7a3f', '#e0f7b0'], accent: '#dcffc8', dots: ['rgba(220,255,190,.6)', 'rgba(255,255,255,.5)', 'rgba(255,240,150,.4)'] },
+  D: { style: '夕やけのうさぎ', colors: ['orange_light@90', 'orange@70', 'yellow_light@85', 'red@80', 'pink_light@90'], bg: ['#2a0a14', '#b04a3a', '#ffd38a'], accent: '#ffe0b0', dots: ['rgba(255,210,150,.6)', 'rgba(255,150,120,.4)', 'rgba(255,255,255,.5)'] },
+};
+const BEFORE_CHOSEN = 'B'; // 元の絵の耳がもともと桃色なので、染めた違いがはっきり出る月夜(B)を予告に使う
+const beforeEntry = (key, v) => ({ baseId: 'Floriel', art: 'FLORIEL_BASE_IMG', regionKey: 'FlorielBefore', rowH: Math.floor(TABLE_ROW * 7 / 5), tableExtra: TABLE_ROW * 7 - Math.floor(TABLE_ROW * 7 / 5) * 5, name: NAMES.Floriel, ...v, out: key ? `Floriel-before-${key}.jpg` : 'floriel-dye-preview-before.jpg' });
 const PREVIEWS = [
   { baseId: 'Floriel', out: 'floriel-dye-preview.jpg', name: NAMES.Floriel, ...DYE_CANDIDATES.Floriel[CHOSEN.Floriel] },
 ];
@@ -121,13 +135,15 @@ const dyed = async (dye, url, baseId, colors) => {
 
 (async () => {
   // 案を並べて選んでもらうとき(CANDIDATES=1): DYE_CANDIDATES の全部を OUT_DIR へ <ID>-<案>.jpg で書く
-  const list = process.env.CANDIDATES ? Object.entries(DYE_CANDIDATES).flatMap(([baseId, set]) => Object.entries(set).map(([key, v]) =>
+  const list = process.env.BEFORE
+    ? (process.env.CANDIDATES ? Object.entries(BEFORE_CANDIDATES).map(([key, v]) => beforeEntry(key, v)) : [beforeEntry(null, BEFORE_CANDIDATES[BEFORE_CHOSEN])])
+    : process.env.CANDIDATES ? Object.entries(DYE_CANDIDATES).flatMap(([baseId, set]) => Object.entries(set).map(([key, v]) =>
     ({ baseId, out: `${baseId}-${key}.jpg`, name: NAMES[baseId], ...v }))) : [...PREVIEWS];
   PREVIEWS.length = 0; PREVIEWS.push(...list);
   const dye = loadDyeModule();
   const images = loadEmbeddedImages();
   for (const p of PREVIEWS) {
-    const url = images.FLORIEL_IMG;
+    const url = images[p.art || 'FLORIEL_IMG'];
     const { src, dyedCanvas } = await dyed(dye, url, p.baseId, p.colors);
     const W = 2000, H = 1040;
     const c = createCanvas(W, H), x = c.getContext('2d');
@@ -185,7 +201,7 @@ const dyed = async (dye, url, baseId, colors) => {
     x.save(); x.font = '34px MPR'; x.textAlign = 'right'; x.fillStyle = 'rgba(255,255,255,.85)'; x.shadowColor = 'rgba(0,0,0,.7)'; x.shadowBlur = 8;
     x.fillText('※「染色もどき」で部位ごとに染めた例です', W - 40, H - 36); x.restore();
     x.lineWidth = 12; x.strokeStyle = p.accent; x.strokeRect(6, 6, W - 12, H - 12);
-    const outPath = path.join(process.env.CANDIDATES && process.env.OUT_DIR ? path.resolve(process.env.OUT_DIR) : path.join(ROOT, 'monster-hero', 'images', 'events'), p.out);
+    const outPath = path.join(process.env.OUT_DIR ? path.resolve(process.env.OUT_DIR) : path.join(ROOT, 'monster-hero', 'images', 'events'), p.out);
     // 下に表の帯を足す(高さは部位の数で決まる)
     const tableH = tableHeightOf(p);
     const full = createCanvas(W, H + tableH), fx = full.getContext('2d');
