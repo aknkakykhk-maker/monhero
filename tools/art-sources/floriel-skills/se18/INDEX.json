@@ -1,0 +1,267 @@
+[
+  {
+    "slot": "N1",
+    "motif": "つぼみの微光",
+    "duration": 0.88,
+    "lufs": -22.5,
+    "dbtp": -11.1,
+    "wave_sha256": "b8fbeef3f47341d3aabf838b1108cba193ee737a721f0c4529772bc21645ec52",
+    "source_aliases": [
+      "snow",
+      "glint"
+    ],
+    "layers": 4
+  },
+  {
+    "slot": "N2",
+    "motif": "花びらの斜め斬り",
+    "duration": 0.91,
+    "lufs": -22.5,
+    "dbtp": -7.4,
+    "wave_sha256": "ed80b850a9e401c1a2dad579926479a385bb3162c672dff8784dcffb562fe48b",
+    "source_aliases": [
+      "blade",
+      "ice",
+      "snow"
+    ],
+    "layers": 5
+  },
+  {
+    "slot": "N3",
+    "motif": "氷の刃を一点に",
+    "duration": 1.04,
+    "lufs": -22.5,
+    "dbtp": -12.1,
+    "wave_sha256": "481b9e1a33c6198aa84ba40edb1438063a6b57f4a86b52f8be5be77fdf0f4029",
+    "source_aliases": [
+      "frost",
+      "cut",
+      "glass"
+    ],
+    "layers": 6
+  },
+  {
+    "slot": "N4",
+    "motif": "結晶が時間差で降る",
+    "duration": 1.26,
+    "lufs": -22.5,
+    "dbtp": -9.2,
+    "wave_sha256": "85e30d20c6611f39865e1f3bc84c4ddf6c76c39ebf4d338baa9dbe76ad9f74ba",
+    "source_aliases": [
+      "ice",
+      "ice",
+      "glass",
+      "ice",
+      "snow"
+    ],
+    "layers": 8
+  },
+  {
+    "slot": "N5",
+    "motif": "つぼみが弾ける",
+    "duration": 0.87,
+    "lufs": -22.5,
+    "dbtp": -11.2,
+    "wave_sha256": "f4e1237c9ee2273e73bdcacf743dd58504d50c37f77322403a4d984ef544d588",
+    "source_aliases": [
+      "snow",
+      "magic"
+    ],
+    "layers": 5
+  },
+  {
+    "slot": "N6",
+    "motif": "花明かりのゆるい波",
+    "duration": 1.23,
+    "lufs": -22.5,
+    "dbtp": -12.3,
+    "wave_sha256": "3e3f0f1ab093b97f73fcf0e638852b86b790293bb21144f6da5be535a17bcd40",
+    "source_aliases": [
+      "gust",
+      "cast",
+      "magic"
+    ],
+    "layers": 7
+  },
+  {
+    "slot": "N7",
+    "motif": "足元から立ち上がる雪柱",
+    "duration": 1.14,
+    "lufs": -22.5,
+    "dbtp": -10.1,
+    "wave_sha256": "69bf565174dfbad7d85c087b9a672a6cd96cefa5e097c88e2b1201d9083a06bd",
+    "source_aliases": [
+      "snow",
+      "whistle",
+      "frost",
+      "thud"
+    ],
+    "layers": 6
+  },
+  {
+    "slot": "N8",
+    "motif": "光輪が跳ね返る",
+    "duration": 1.24,
+    "lufs": -22.5,
+    "dbtp": -10.5,
+    "wave_sha256": "6aab84dc54ade0f20e632b7b81d140d14de61053fb318a5fb88285f631a476af",
+    "source_aliases": [
+      "bell",
+      "blade",
+      "ice",
+      "magic"
+    ],
+    "layers": 8
+  },
+  {
+    "slot": "N9",
+    "motif": "花びらを巻き込むつむじ",
+    "duration": 1.33,
+    "lufs": -22.5,
+    "dbtp": -8.6,
+    "wave_sha256": "ae3eb7c8d0681b6e1bf846bbf4946a02a8e63338718e1249b1b410251bfe9b3a",
+    "source_aliases": [
+      "gust",
+      "blade",
+      "blade",
+      "cut",
+      "snow"
+    ],
+    "layers": 8
+  },
+  {
+    "slot": "U1",
+    "motif": "花冠の輪が三方から合流",
+    "duration": 1.53,
+    "lufs": -19.7,
+    "dbtp": -8.4,
+    "wave_sha256": "53c189a3a78c867214458933507cbd8a9980398b461099589c5351715cb1df1c",
+    "source_aliases": [
+      "bell",
+      "glint",
+      "cast",
+      "magic"
+    ],
+    "layers": 8
+  },
+  {
+    "slot": "U2",
+    "motif": "銀百合の光柱がまっすぐ刺す",
+    "duration": 1.53,
+    "lufs": -19.7,
+    "dbtp": -6.7,
+    "wave_sha256": "fb203ed27eb3420839eaecb6717ada9939b82dc8484112d90b1a05c8753ac4d8",
+    "source_aliases": [
+      "whistle",
+      "ice",
+      "heavy",
+      "frost"
+    ],
+    "layers": 7
+  },
+  {
+    "slot": "U3",
+    "motif": "氷の殻が割れて内側が鳴る",
+    "duration": 1.62,
+    "lufs": -19.7,
+    "dbtp": -10.1,
+    "wave_sha256": "4a9c23c69b70804e6529b0a98e3d2f6d8c49da531e9bcab6fb9f35d54683597d",
+    "source_aliases": [
+      "frost",
+      "glass",
+      "shard",
+      "cast"
+    ],
+    "layers": 8
+  },
+  {
+    "slot": "U4",
+    "motif": "花鐘の一打と戻ってくる波紋",
+    "duration": 1.75,
+    "lufs": -19.7,
+    "dbtp": -3.9,
+    "wave_sha256": "fe6d99f9971bec322b91fc76dbed24a4c3348ac677f5ca5974bc13d2b99e1079",
+    "source_aliases": [
+      "bell",
+      "gust",
+      "bell",
+      "ice"
+    ],
+    "layers": 8
+  },
+  {
+    "slot": "U5",
+    "motif": "落ちる氷の星刃と短い重撃",
+    "duration": 1.48,
+    "lufs": -19.7,
+    "dbtp": -6.5,
+    "wave_sha256": "4e1911722085e5b8e29a4048f353358280f2f12540a2cba7eb8796690399e5a8",
+    "source_aliases": [
+      "wide",
+      "whistle",
+      "cut",
+      "thud",
+      "glass"
+    ],
+    "layers": 7
+  },
+  {
+    "slot": "U6",
+    "motif": "光輪から雪と桃の花が開く",
+    "duration": 1.97,
+    "lufs": -19.7,
+    "dbtp": -4.2,
+    "wave_sha256": "d9fc449db1964b0ac8e4da5d5001775f4352e468019b4132e29406514f987d05",
+    "source_aliases": [],
+    "layers": 0
+  },
+  {
+    "slot": "U7",
+    "motif": "上位の冬割り。低い亀裂が左右へ走る",
+    "duration": 1.69,
+    "lufs": -19.7,
+    "dbtp": -6.2,
+    "wave_sha256": "e4b67be0bfc254474bf70172bc8f74499e3c316167938e555e68a5a55ade0b52",
+    "source_aliases": [
+      "frost",
+      "glass",
+      "shard",
+      "heavy",
+      "gust"
+    ],
+    "layers": 9
+  },
+  {
+    "slot": "U8",
+    "motif": "花束の剣。鋭い引きと重い振り抜き",
+    "duration": 1.48,
+    "lufs": -19.7,
+    "dbtp": -4.8,
+    "wave_sha256": "96d690acbce0c3b24ab0dea62f7e586ba40ef6c28adebef7de160c83924260b0",
+    "source_aliases": [
+      "snow",
+      "blade",
+      "wide",
+      "ice",
+      "thud"
+    ],
+    "layers": 8
+  },
+  {
+    "slot": "U9",
+    "motif": "氷華の大輪。中心と外周が二段で咲く",
+    "duration": 1.96,
+    "lufs": -19.7,
+    "dbtp": -6.0,
+    "wave_sha256": "554a05b2e290974688bf8f59a97cf82c05a46894332da6178f702a675a740e8e",
+    "source_aliases": [
+      "bell",
+      "frost",
+      "shard",
+      "heavy",
+      "ice",
+      "glass"
+    ],
+    "layers": 12
+  }
+]
