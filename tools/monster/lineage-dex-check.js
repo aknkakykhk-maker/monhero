@@ -355,11 +355,14 @@ check('攻撃アクションの専用画面で通常攻撃と固有技を再生�
   // 2026-09-29 から技の名前(skillName)も渡す(技ごとに動きが違う種族のため。図鑑でも技を1つずつ選べる)
   && source.includes("const steps=kind==='unique'?attackMotionUniquePreviewSequence(atkMotion, mon?.id, skillName):attackMotionPreviewSequence(atkMotion, mon?.id, skillName);")
   && attackPreview.includes('data-attack-preview-play={kind}')
-  && attackPreview.includes("kindButton('normal','通常攻撃'")
-  && attackPreview.includes("kindButton('unique','固有技'"));
+  // 2026-12-20 B案「舞台と技一覧」: 通常攻撃・固有技の札を1段ずつ並べ、その右に技の一覧を出す
+  && attackPreview.includes("[['normal','通常攻撃'],['unique','固有技']].map(")
+  && attackPreview.includes('onClick={()=>play(kind)}'));
 check('専用画面は本番と同じ描画部品を使い、立ち絵を下寄りに置いて上へ余白を残す',
   attackPreview.includes('<BattleAttackMotionPreview image={mon.imgUrl?withMonsterIdleArt(mon.id, dexMonsterArtImage(mon, mon.name, false, dexSelectedColors(masuMons, mon.id, dexColorKey)), {enabled:idleMotion&&monsterIdleAllowedDuring(previewAnim), fill:true, own:true}):<DexMonsterArt mon={mon} alt={mon.name}/>} anim={previewAnim} baseId={mon.id}/>')
-  && /data-attack-preview-art[\s\S]{0,200}bottom:'1[0-9]%'/.test(attackPreview)
+  // B案: 立ち絵の中心は舞台の下端から体の半分ぶん上(h-8-body/2 まで)。上は光や飛び道具の余白に残す
+  && /\[data-dex-skill-stage\] \[data-attack-preview-art\]\{position:absolute;left:var\(--dex-body-x,50%\);top:var\(--dex-body-y,var\(--dex-base-y,66%\)\)/.test(source)
+  && source.includes('Math.min(h-8-body/2,')
   && attackPreview.includes('data-attack-preview-stage'));
 check('専用画面から図鑑の詳細へ戻れ、戻るときに再生を止める',
   attackPreview.includes('const backToDetail=()=>{onStopPreview();onBackToDetail();};')

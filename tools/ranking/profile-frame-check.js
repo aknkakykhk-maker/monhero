@@ -268,7 +268,8 @@ check('選択画面は「いまのアイコン＋候補フレーム」を重ね�
 check('選んだその場で反映して保存する', app.includes('const selectProfileFrame = useCallback') && app.includes('storeSet(PROFILE_FRAME_KEY'));
 check('起動時に読み込んで正規化する', app.includes('setProfileFrameId(normalizeProfileFrameId(await storeGet(PROFILE_FRAME_KEY'));
 check('全ランキング画面が共通のアイコン部品を通る',
-  /const rankingBreederIcon = entry =>[\s\S]{0,600}<ProfileAvatar/.test(app));
+  // 2026-12-20: ブリーダーLv・絆Lv・総合力だけ大きく出すため、大きさ(sizeClass)を2つ目の引数で受ける形になった
+  /const rankingBreederIcon = \(entry, sizeClass = 'w-8 h-8'\) =>[\s\S]{0,600}<ProfileAvatar/.test(app));
 check('ランキングは他プレイヤーのフレームを出す', /const rankingBreederIcon[\s\S]{0,600}frameId=\{entry\?\.profileFrame\}/.test(app));
 
 // ===== ④ 付けない場所(図鑑・マーケット・円盤石・通常のモンスターアイコン) =====
