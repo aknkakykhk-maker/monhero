@@ -1,0 +1,27 @@
+portrait (1170, 2532) different pixels 0 / 2962440 bbox None
+base bb5e0563af23c1ddc59eb3c9ca09a48f1f4a772ffce753282d0fadd9da1ca796 92 5957743 5169 1858 8095 12.5
+trial bb5e0563af23c1ddc59eb3c9ca09a48f1f4a772ffce753282d0fadd9da1ca796 90 5744130 8002 2043 8356 12.4
+Only before [('images/assistant/face/atsu_normal.PNG', 34656), ('images/monsters/oboro.png', 178957)]
+Only after []
+Audio {'key': 'melo_dear_santa', 'levels': {'want': {'bgm': 0.004455, 'se': 0.027, 'amb': 0.027, 'clock': 0.027}, 'node': {'bgm': 0.004455000162124634, 'se': None, 'amb': None, 'clock': None}, 'game100': {'bgm': 0.55, 'se': 1}, 'gamePct': {'bgm': 30, 'se': 30}, 'enabled': True, 'ambient': {'kind': 'none', 'clockOnClockBus': False}}} {'monster-hero/audio/bgm-monster-hero-theme-alt.mp3': 1970778, 'monster-hero/audio/bgm-dear-santa.mp3': 3502497}
+Target layout [([421.2, 911.5], [853, 1516], -15.6, -33.76), ([390, 843.98], [853, 1516], 0, 0), ([32, 32], [140, 140], 15, 13), ([44, 44], [140, 140], 10, 153.5), ([16, 16], [140, 140], 170, 620.8), ([20, 20], [140, 140], 192, 678.3)]
+Target files {'data/images/home-background-xmas.jpg': 394523, 'images/breeder-icons/atsu_normal.png': 34656, 'images/assistant/face/atsu_normal.PNG': 34656} {'data/images/home-background-xmas.jpg': 394523, 'images/breeder-icons/atsu_normal.png': 34656}
+Fewer unique image bytes for those paths 34656
+landscape (2532, 1170) different pixels 0 / 2962440 bbox None
+base 6dd642aff1632ba547595f5ddd865ddd36d92af8d6dfbffe59a0efdb25f3dd5e 93 6480703 5482 2246 8087 18.5
+trial 6dd642aff1632ba547595f5ddd865ddd36d92af8d6dfbffe59a0efdb25f3dd5e 90 5872567 10167 1905 8353 13.5
+Only before [('data/images/home-background-xmas.jpg', 394523), ('images/assistant/face/atsu_normal.PNG', 34656), ('images/monsters/oboro.png', 178957)]
+Only after []
+Audio {'key': 'melo_dear_santa', 'levels': {'want': {'bgm': 0.004455, 'se': 0.027, 'amb': 0.027, 'clock': 0.027}, 'node': {'bgm': 0.004455000162124634, 'se': None, 'amb': None, 'clock': None}, 'game100': {'bgm': 0.55, 'se': 1}, 'gamePct': {'bgm': 30, 'se': 30}, 'enabled': True, 'ambient': {'kind': 'none', 'clockOnClockBus': False}}} {'monster-hero/audio/bgm-monster-hero-theme-alt.mp3': 1970778, 'monster-hero/audio/bgm-dear-santa.mp3': 3502497}
+Target layout [([911.52, 421.2], [1671, 941], -33.76, -15.6), ([844, 390], [1671, 941], 0, 0), ([32, 32], [140, 140], 15, 13), ([44, 44], [140, 140], 10, 130), ([16, 16], [140, 140], 251.63, 293.5), ([20, 20], [140, 140], 273.63, 351)]
+Target files {'data/images/home-background-xmas-wide.jpg': 490740, 'images/breeder-icons/atsu_normal.png': 34656, 'data/images/home-background-xmas.jpg': 394523, 'images/assistant/face/atsu_normal.PNG': 34656} {'data/images/home-background-xmas-wide.jpg': 490740, 'images/breeder-icons/atsu_normal.png': 34656}
+Fewer unique image bytes for those paths 429179
+compact (960, 1704) different pixels 0 / 1635840 bbox None
+base 9b1704041462d127d933b084bfb378ed1dab848f3b7fc38971cde6d03202fae9 92 5957743 5571 1614 7960 12.5
+trial 9b1704041462d127d933b084bfb378ed1dab848f3b7fc38971cde6d03202fae9 90 5744130 7630 1947 7000 12.4
+Only before [('images/assistant/face/atsu_normal.PNG', 34656), ('images/monsters/oboro.png', 178957)]
+Only after []
+Audio {'key': 'melo_dear_santa', 'levels': {'want': {'bgm': 0.004455, 'se': 0.027, 'amb': 0.027, 'clock': 0.027}, 'node': {'bgm': 0.004455000162124634, 'se': None, 'amb': None, 'clock': None}, 'game100': {'bgm': 0.55, 'se': 1}, 'gamePct': {'bgm': 30, 'se': 30}, 'enabled': True, 'ambient': {'kind': 'none', 'clockOnClockBus': False}}} {'monster-hero/audio/bgm-monster-hero-theme-alt.mp3': 1970778, 'monster-hero/audio/bgm-dear-santa.mp3': 3502497}
+Target layout [([345.6, 613.44], [853, 1516], -12.8, -22.72), ([320, 568], [853, 1516], 0, 0), ([32, 32], [140, 140], 15, 13), ([44, 44], [140, 140], 10, 150.25), ([16, 16], [140, 140], 136, 382.81), ([20, 20], [140, 140], 158, 440.31)]
+Target files {'data/images/home-background-xmas.jpg': 394523, 'images/breeder-icons/atsu_normal.png': 34656, 'images/assistant/face/atsu_normal.PNG': 34656} {'data/images/home-background-xmas.jpg': 394523, 'images/breeder-icons/atsu_normal.png': 34656}
+Fewer unique image bytes for those paths 34656

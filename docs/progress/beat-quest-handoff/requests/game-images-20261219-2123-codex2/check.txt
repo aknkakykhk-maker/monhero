@@ -1,0 +1,117 @@
+normal 34656 images/assistant/face/atsu_normal.PNG images/breeder-icons/atsu_normal.png?v=3e216cf20fc9
+happy 33357 images/assistant/face/atsu_happy.PNG images/breeder-icons/atsu_happy.png?v=bfab878ba678
+wink 36682 images/assistant/face/atsu_wink.PNG images/breeder-icons/atsu_wink.png?v=e190268eada5
+excited 34726 images/assistant/face/atsu_excited.PNG images/breeder-icons/atsu_excited.png?v=f4e05d5a329c
+surprise 33472 images/assistant/face/atsu_surprise.PNG images/breeder-icons/atsu_surprise.png?v=ef003c313974
+troubled 35139 images/assistant/face/atsu_troubled.PNG images/breeder-icons/atsu_troubled.png?v=0bb7c57de091
+angry 36269 images/assistant/face/atsu_angry.PNG images/breeder-icons/atsu_angry.png?v=42fba8a363c7
+crying 41030 images/assistant/face/atsu_crying.PNG images/breeder-icons/atsu_crying.png?v=87e88c0168bd
+OK 8 exact byte matches 285331 bytes. Alternate costume, unknown face, old data, fallback and shape checks passed.
+OK: 助手が1人以上いる — 8人
+OK: 最初の助手は「みゅあ」
+OK: 既定の助手が実在する
+OK: idが重複していない
+OK: 助手ごとに名前・役割・絵文字・色がそろっている
+OK: みゅあの役割表示は「助手」 — 助手
+OK: idから引ける
+OK: 知らないidでも既定の助手に落ちる
+OK: 表情が8種そろっている — normal, happy, wink, surprise, troubled, angry, crying, excited
+OK: 表情ごとの画像ファイルが実在する
+OK: 吹き出しには軽い顔アイコンを使う(元絵は重いため) — 顔 256×256
+OK: 顔アイコンを作り直す手順がある
+OK: 知らない表情は既定(normal)へ落ちる
+OK: 画像が読めなかったときも既定の表情へ落とす
+OK: それでも駄目なら絵文字で出る
+OK: 助手の顔は大きさと表情を指定して使い回せる
+OK: 顔は以前より大きい(既定88px・コンパクト48px)
+OK: 場面が変わったら表情を読み直す
+OK: index.htmlがdata/assistants.jsを読み込んでいる
+OK: 助手は画像を持つbreeder.jsより後に読み込む
+OK: 場面がデータで管理されている
+OK: ヘルプのカテゴリ一覧の場面がある
+OK: 場面はセリフ・詳細を持てる
+OK: どの場面も5種類以上のセリフを持つ
+OK: 条件つきのセリフも5種類以上
+OK: セリフは { 表情, 本文 } の組で持つ
+OK: セリフの表情はすべて用意されている
+OK: 同じ場面でセリフが重複していない
+OK: セリフは短く保つ(スマホで読める長さ)
+OK: 引くたびに変わり、直前と同じものは出ない
+OK: 条件つきのセリフは通常より優先される
+OK: 知らない条件では通常のセリフに戻る
+OK: 説明書のような言い回しを使っていない
+OK: 同じ場面で語尾が偏っていない
+OK: 直近に出したセリフは候補から外す
+OK: 直近3件が続けて出ない
+OK: どの助手も、全場面に自分のセリフがある(ほかの助手へ落ちていない) — kiki/momosuke/dra/atsu/kyuko/sorashido/erubin × 77場面
+OK: みゅあの一人称は「あたし」
+OK: ききの一人称は「私」
+OK: ききらしい言葉の崩し方が入っている — 404 / 712件
+OK: ききのセリフはみゅあの語尾変換ではない
+OK: チュートリアルの台本はデータで持つ
+OK: チュートリアルの本文をJSXへ直接書いていない
+OK: はじめての設定のセリフもデータで持つ
+OK: 初回は助手選択から始まり、プロフィールへ続く
+OK: プロフィールで名前・アイコン・決定がそろっている
+OK: 決め終わるまでは戻るボタンを出さない
+OK: 名前とアイコンを決めたことを覚える
+OK: 名前・アイコンを決めたらそのまま案内へ続く
+OK: 案内の最初で決めた名前を呼ぶ
+OK: あいさつの台本をデータで持つ
+OK: 助手を選んだあとにあいさつが始まる
+OK: あいさつを読み終えるとプロフィールへ進む
+OK: 案内の最後からバトルの練習へ入れる
+OK: あいさつと村の案内とモンビーの案内は同じ吹き出しで台本だけ切り替える
+OK: 説明中の場所を光らせる
+OK: どこを指しているかが分かるように矢印を出す
+OK: 施設以外(ミッション・ギフト・みゅあ・設定)も光る
+OK: 場所を指すページでは暗幕を薄くする
+OK: 光らせる場所もデータで持つ
+OK: ランキングとヘルプの場所を案内している
+OK: 初回だけ出し、スキップもできる
+OK: チュートリアルの既読は新しい保存キーへ分ける
+OK: バトル練習の視聴済みと初回案内表示済みを分ける
+OK: バトル初回案内は表示時に記録し、完了時だけ練習を視聴済みにする
+OK: デバッグはデバッグ設定からだけ開ける
+OK: 初回プレイを最初から通しで見られる
+OK: 見るだけの表示では何も保存しない
+OK: 見るだけをやめたら、名前も助手も元へ戻す
+OK: 見るだけでは段階を保存する仕組みごと残していない
+OK: 見るだけと分かる表示を出す
+OK: デバッグに必要な項目がそろっている
+OK: 初回状態へ戻してもセーブデータは消さない
+OK: 話し方の決まりごとが書いてある
+OK: JSXで使うAssistant sceneがすべて定義されている — 59場面
+OK: Assistant sceneのhelp参照先がすべて実在する
+OK: 知らない場面キーではnullを返す
+OK: 場面の足しかたが手順として書いてある
+OK: 吹き出しは1つの共通コンポーネント
+OK: 吹き出しの1行の形(oneLine)は高さ36px以内で、セリフを折らない
+OK: 選んだセリフの表情がそのまま顔に渡る
+OK: セリフは場面と条件が変わったときだけ選び直す
+OK: 画面から条件を渡せる
+OK: 顔をタップすると次のセリフへ送れる
+OK: 詳細は吹き出し側の操作のまま
+OK: 連打には専用のリアクションを出す
+OK: 連打のあとは笑って元に戻す
+OK: 連打のセリフは助手ごと(みゅあ以外の全員に専用の6行と戻りがある)
+OK: 場面が変わったら送ったセリフも連打もリセットする
+OK: 場面キーだけでも、直接指定でも呼べる
+OK: 詳細はヘルプ本文をそのまま出せる
+OK: 吹き出し風の見た目(しっぽ付き)
+OK: タップで詳細が開く(押せる札の形)
+OK: 詳細もメニューも無いときはボタンにしない
+OK: 項目が1つのメニューは、吹き出しを押すとすぐその項目へ・説明は角の「?」から(r1119-155)
+OK: チュートリアル用に最初から開いた状態にもできる
+OK: 画面のテーマ色に合わせられる
+OK: ヘルプ画面で実際に使っている
+OK: ほかの画面は scene を渡すだけで使える
+OK: セリフをJSXへ直接書いていない
+OK: 画像のパスをJSXへ直接書いていない
+OK: HOMEの吹き出しは施設の上に重ならない場所へ置く
+OK: HOMEの吹き出しの置き場所は、ブラウザで縦と横の実際の位置を測っている
+OK: 案内の吹き出しは光らせた場所と重ならない位置へ動く
+OK: 画面側は scene を渡すだけ — 68か所
+OK: data/assistants.jsが読めなくても落ちない
+
+すべてOK

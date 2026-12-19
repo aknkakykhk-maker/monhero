@@ -1,0 +1,929 @@
+{
+  "engine": "webkit",
+  "variant": "base",
+  "phases": {},
+  "errors": 0,
+  "version": "26.5",
+  "readyMs": 5169,
+  "beforeHomeMs": 7422,
+  "viewport": [
+    390,
+    844,
+    3
+  ],
+  "shape": "portrait",
+  "elapsedMs": 8095,
+  "shown": [
+    {
+      "src": "data/images/home-background-xmas.jpg",
+      "native": [
+        853,
+        1516
+      ],
+      "css": [
+        421.2,
+        911.5
+      ],
+      "left": -15.6,
+      "top": -33.76
+    },
+    {
+      "src": "data/images/home-background-xmas.jpg",
+      "native": [
+        853,
+        1516
+      ],
+      "css": [
+        390,
+        843.98
+      ],
+      "left": 0,
+      "top": 0
+    },
+    {
+      "src": "images/small-art/enemies/santa-black.png",
+      "native": [
+        351,
+        480
+      ],
+      "css": [
+        83.64,
+        123.43
+      ],
+      "left": 153.15,
+      "top": 274.81
+    },
+    {
+      "src": "images/breeder-icons/atsu_normal.png?v=3e216cf20fc9",
+      "native": [
+        140,
+        140
+      ],
+      "css": [
+        32,
+        32
+      ],
+      "left": 15,
+      "top": 13
+    },
+    {
+      "src": "images/events/xmas-2026-event-wide.jpg",
+      "native": [
+        1000,
+        500
+      ],
+      "css": [
+        274,
+        70
+      ],
+      "left": 10,
+      "top": 60
+    },
+    {
+      "src": "images/home/facility-success.webp",
+      "native": [
+        320,
+        320
+      ],
+      "css": [
+        85,
+        146
+      ],
+      "left": 10,
+      "top": 615.8
+    },
+    {
+      "src": "images/home/facility-battle.webp",
+      "native": [
+        320,
+        320
+      ],
+      "css": [
+        85,
+        146
+      ],
+      "left": 105,
+      "top": 615.8
+    },
+    {
+      "src": "images/home/facility-beat.webp",
+      "native": [
+        320,
+        320
+      ],
+      "css": [
+        85,
+        146
+      ],
+      "left": 200,
+      "top": 615.8
+    },
+    {
+      "src": "images/home/facility-card.webp",
+      "native": [
+        320,
+        320
+      ],
+      "css": [
+        85,
+        146
+      ],
+      "left": 295,
+      "top": 615.8
+    },
+    {
+      "src": "images/home/facility-management.webp",
+      "native": [
+        320,
+        320
+      ],
+      "css": [
+        46,
+        46
+      ],
+      "left": 29.5,
+      "top": 771.8
+    },
+    {
+      "src": "images/home/facility-temple.webp",
+      "native": [
+        320,
+        320
+      ],
+      "css": [
+        46,
+        46
+      ],
+      "left": 124.5,
+      "top": 771.8
+    },
+    {
+      "src": "images/home/facility-market.webp",
+      "native": [
+        320,
+        320
+      ],
+      "css": [
+        46,
+        46
+      ],
+      "left": 219.5,
+      "top": 771.8
+    },
+    {
+      "src": "images/home/facility-life.webp",
+      "native": [
+        320,
+        320
+      ],
+      "css": [
+        46,
+        46
+      ],
+      "left": 314.5,
+      "top": 771.8
+    },
+    {
+      "src": "images/assistant/face/atsu_normal.PNG",
+      "native": [
+        140,
+        140
+      ],
+      "css": [
+        44,
+        44
+      ],
+      "left": 10,
+      "top": 153.5
+    },
+    {
+      "src": "images/assistant/face/myua_normal.PNG",
+      "native": [
+        256,
+        256
+      ],
+      "css": [
+        12,
+        12
+      ],
+      "left": 294.5,
+      "top": 773.8
+    },
+    {
+      "src": "images/assistant/face/kiki_normal.PNG",
+      "native": [
+        256,
+        256
+      ],
+      "css": [
+        12,
+        12
+      ],
+      "left": 294.5,
+      "top": 786.8
+    },
+    {
+      "src": "images/assistant/face/dra_normal.PNG",
+      "native": [
+        256,
+        256
+      ],
+      "css": [
+        12,
+        12
+      ],
+      "left": 294.5,
+      "top": 799.8
+    },
+    {
+      "src": "images/assistant/face/momosuke_normal.PNG",
+      "native": [
+        256,
+        256
+      ],
+      "css": [
+        16,
+        16
+      ],
+      "left": 155,
+      "top": 620.8
+    },
+    {
+      "src": "images/assistant/face/atsu_normal.PNG",
+      "native": [
+        140,
+        140
+      ],
+      "css": [
+        16,
+        16
+      ],
+      "left": 170,
+      "top": 620.8
+    },
+    {
+      "src": "images/assistant/face/momosuke_normal.PNG",
+      "native": [
+        256,
+        256
+      ],
+      "css": [
+        20,
+        20
+      ],
+      "left": 192,
+      "top": 630.3
+    },
+    {
+      "src": "images/assistant/face/atsu_normal.PNG",
+      "native": [
+        140,
+        140
+      ],
+      "css": [
+        20,
+        20
+      ],
+      "left": 192,
+      "top": 678.3
+    },
+    {
+      "src": "images/assistant/face/kyuko_normal.PNG",
+      "native": [
+        256,
+        256
+      ],
+      "css": [
+        16,
+        16
+      ],
+      "left": 330,
+      "top": 620.8
+    },
+    {
+      "src": "images/assistant/face/sorashido_normal.PNG",
+      "native": [
+        256,
+        256
+      ],
+      "css": [
+        16,
+        16
+      ],
+      "left": 345,
+      "top": 620.8
+    },
+    {
+      "src": "images/assistant/face/erubin_normal.PNG",
+      "native": [
+        256,
+        256
+      ],
+      "css": [
+        16,
+        16
+      ],
+      "left": 360,
+      "top": 620.8
+    },
+    {
+      "src": "images/assistant/face/kyuko_normal.PNG",
+      "native": [
+        256,
+        256
+      ],
+      "css": [
+        20,
+        20
+      ],
+      "left": 382,
+      "top": 630.3
+    },
+    {
+      "src": "images/assistant/face/sorashido_normal.PNG",
+      "native": [
+        256,
+        256
+      ],
+      "css": [
+        20,
+        20
+      ],
+      "left": 382,
+      "top": 678.3
+    },
+    {
+      "src": "images/assistant/face/erubin_normal.PNG",
+      "native": [
+        256,
+        256
+      ],
+      "css": [
+        20,
+        20
+      ],
+      "left": 382,
+      "top": 726.3
+    }
+  ],
+  "controls": [
+    [
+      "battle",
+      "モンヒロバトル",
+      false
+    ],
+    [
+      "rhythm",
+      "モンヒロビート",
+      false
+    ],
+    [
+      "card",
+      "MFバトルカード",
+      false
+    ],
+    [
+      "management",
+      "M/B管理",
+      false
+    ],
+    [
+      "temple",
+      "神殿",
+      false
+    ],
+    [
+      "market",
+      "マーケット",
+      false
+    ],
+    [
+      "life",
+      "助手ライフ",
+      false
+    ]
+  ],
+  "art": "data/images/home-background-xmas.jpg",
+  "held": {
+    "音・曲": 0,
+    "音・効果音": 0,
+    "音・そのほか": 0,
+    "音・区切りの音": 13.9,
+    "音・区切る曲の中身": 5.2,
+    "握る絵": 12.5,
+    "演奏の光の絵": 0,
+    "演奏の字の取り置き": 0
+  },
+  "now": "2026-12-19T12:10:00.000Z",
+  "audio": {
+    "key": "melo_dear_santa",
+    "levels": {
+      "want": {
+        "bgm": 0.004455,
+        "se": 0.027,
+        "amb": 0.027,
+        "clock": 0.027
+      },
+      "node": {
+        "bgm": 0.004455000162124634,
+        "se": null,
+        "amb": null,
+        "clock": null
+      },
+      "game100": {
+        "bgm": 0.55,
+        "se": 1
+      },
+      "gamePct": {
+        "bgm": 30,
+        "se": 30
+      },
+      "enabled": true,
+      "ambient": {
+        "kind": "none",
+        "clockOnClockBus": false
+      }
+    }
+  },
+  "visible": true,
+  "firstImageMs": 1858,
+  "images": [
+    {
+      "url": "images/ui/boot-mocchi-walk.webp?v=eed6b8765eab",
+      "phase": "boot",
+      "bytes": 27390
+    },
+    {
+      "url": "data/images/title-screen-xmas.jpg",
+      "phase": "boot",
+      "bytes": 377894
+    },
+    {
+      "url": "data/images/title-screen-xmas.jpg",
+      "phase": "boot",
+      "bytes": 377894
+    },
+    {
+      "url": "images/monsters/mocchi.png?v=6313d2c2226d",
+      "phase": "boot",
+      "bytes": 231270
+    },
+    {
+      "url": "images/ui/breakthrough-rainbow-star.PNG",
+      "phase": "boot",
+      "bytes": 199081
+    },
+    {
+      "url": "data/images/home-background-xmas.jpg",
+      "phase": "boot",
+      "bytes": 394523
+    },
+    {
+      "url": "images/breeder-icons/atsu_normal.png?v=3e216cf20fc9",
+      "phase": "boot",
+      "bytes": 34656
+    },
+    {
+      "url": "images/enemies/moo.png?v=7a627d848865",
+      "phase": "home",
+      "bytes": 271176
+    },
+    {
+      "url": "images/events/xmas-2026-event-wide.jpg",
+      "phase": "home",
+      "bytes": 243910
+    },
+    {
+      "url": "images/home/facility-success.webp",
+      "phase": "home",
+      "bytes": 45058
+    },
+    {
+      "url": "images/home/facility-battle.webp",
+      "phase": "home",
+      "bytes": 52702
+    },
+    {
+      "url": "images/home/facility-beat.webp",
+      "phase": "home",
+      "bytes": 39474
+    },
+    {
+      "url": "images/home/facility-card.webp",
+      "phase": "home",
+      "bytes": 43098
+    },
+    {
+      "url": "images/home/facility-management.webp",
+      "phase": "home",
+      "bytes": 49308
+    },
+    {
+      "url": "images/home/facility-temple.webp",
+      "phase": "home",
+      "bytes": 61662
+    },
+    {
+      "url": "images/home/facility-market.webp",
+      "phase": "home",
+      "bytes": 36970
+    },
+    {
+      "url": "images/home/facility-life.webp",
+      "phase": "home",
+      "bytes": 58648
+    },
+    {
+      "url": "images/assistant/face/atsu_normal.PNG",
+      "phase": "home",
+      "bytes": 34656
+    },
+    {
+      "url": "images/ui/battle-cards/frame-red.webp?v=9237b55a1de5",
+      "phase": "home",
+      "bytes": 32730
+    },
+    {
+      "url": "images/ui/battle-cards/frame-blue.webp?v=61fc12322033",
+      "phase": "home",
+      "bytes": 32364
+    },
+    {
+      "url": "images/ui/battle-cards/frame-green.webp?v=439f70b776c8",
+      "phase": "home",
+      "bytes": 30844
+    },
+    {
+      "url": "images/ui/battle-cards/frame-purple.webp?v=7df652da8493",
+      "phase": "home",
+      "bytes": 32044
+    },
+    {
+      "url": "images/ui/battle-cards/frame-gold.webp?v=37472823143d",
+      "phase": "home",
+      "bytes": 52612
+    },
+    {
+      "url": "images/ui/battle-cards/atk-1.webp?v=665df968b172",
+      "phase": "home",
+      "bytes": 8700
+    },
+    {
+      "url": "images/ui/battle-cards/atk-2.webp?v=96d0c562a41e",
+      "phase": "home",
+      "bytes": 9126
+    },
+    {
+      "url": "images/ui/battle-cards/atk-3.webp?v=78ec160b4a65",
+      "phase": "home",
+      "bytes": 9772
+    },
+    {
+      "url": "images/ui/battle-cards/atk-4.webp?v=5b30e9c9cf34",
+      "phase": "home",
+      "bytes": 9542
+    },
+    {
+      "url": "images/ui/battle-cards/atk-5.webp?v=1fc8366499a1",
+      "phase": "home",
+      "bytes": 9578
+    },
+    {
+      "url": "images/ui/battle-cards/atk-6.webp?v=772a9c75e527",
+      "phase": "home",
+      "bytes": 9696
+    },
+    {
+      "url": "images/ui/battle-cards/atk-7.webp?v=067fcf5d7f3d",
+      "phase": "home",
+      "bytes": 9614
+    },
+    {
+      "url": "images/ui/battle-cards/atk-8.webp?v=a1ce8f960223",
+      "phase": "home",
+      "bytes": 9884
+    },
+    {
+      "url": "images/ui/battle-cards/atk-9.webp?v=20c7c2779a48",
+      "phase": "home",
+      "bytes": 9940
+    },
+    {
+      "url": "images/ui/battle-cards/guard-1.webp?v=513b7a5b5476",
+      "phase": "home",
+      "bytes": 8960
+    },
+    {
+      "url": "images/ui/battle-cards/guard-2.webp?v=dc4bb98fc08b",
+      "phase": "home",
+      "bytes": 9614
+    },
+    {
+      "url": "images/ui/battle-cards/guard-3.webp?v=bfb5bfc72f93",
+      "phase": "home",
+      "bytes": 9296
+    },
+    {
+      "url": "images/ui/battle-cards/guard-4.webp?v=aae3cd5ec24b",
+      "phase": "home",
+      "bytes": 9428
+    },
+    {
+      "url": "images/ui/battle-cards/guard-5.webp?v=64ad02db25eb",
+      "phase": "home",
+      "bytes": 9784
+    },
+    {
+      "url": "images/ui/battle-cards/guard-6.webp?v=6babd9f2c1f1",
+      "phase": "home",
+      "bytes": 8818
+    },
+    {
+      "url": "images/ui/battle-cards/guard-7.webp?v=eaae25598a9b",
+      "phase": "home",
+      "bytes": 9212
+    },
+    {
+      "url": "images/ui/battle-cards/guard-8.webp?v=e19abed694ec",
+      "phase": "home",
+      "bytes": 9870
+    },
+    {
+      "url": "images/ui/battle-cards/guard-9.webp?v=77107591ce9a",
+      "phase": "home",
+      "bytes": 8884
+    },
+    {
+      "url": "images/ui/battle-cards/range-0.webp?v=960161f8f3a9",
+      "phase": "home",
+      "bytes": 8326
+    },
+    {
+      "url": "images/ui/battle-cards/range-1.webp?v=75d975b66cc5",
+      "phase": "home",
+      "bytes": 8238
+    },
+    {
+      "url": "images/ui/battle-cards/range-2.webp?v=217c186d914d",
+      "phase": "home",
+      "bytes": 8404
+    },
+    {
+      "url": "images/ui/battle-cards/range-3.webp?v=9ab6877fd82d",
+      "phase": "home",
+      "bytes": 8738
+    },
+    {
+      "url": "images/ui/battle-cards/plate-red.webp?v=223ba9d247d0",
+      "phase": "home",
+      "bytes": 8350
+    },
+    {
+      "url": "images/ui/battle-cards/plate-blue.webp?v=206a41f4f990",
+      "phase": "home",
+      "bytes": 8744
+    },
+    {
+      "url": "images/ui/battle-cards/plate-green.webp?v=993ea66f8428",
+      "phase": "home",
+      "bytes": 8702
+    },
+    {
+      "url": "images/ui/battle-cards/plate-purple.webp?v=84fefdb268fe",
+      "phase": "home",
+      "bytes": 8438
+    },
+    {
+      "url": "images/ui/battle-cards/plate-gold.webp?v=f92a595ad789",
+      "phase": "home",
+      "bytes": 8720
+    },
+    {
+      "url": "images/ui/battle-cards/rule-red.webp?v=cb3784b5d724",
+      "phase": "home",
+      "bytes": 5194
+    },
+    {
+      "url": "images/ui/battle-cards/rule-blue.webp?v=6ea611645122",
+      "phase": "home",
+      "bytes": 5236
+    },
+    {
+      "url": "images/ui/battle-cards/rule-green.webp?v=40a70b55e319",
+      "phase": "home",
+      "bytes": 5192
+    },
+    {
+      "url": "images/ui/battle-cards/rule-purple.webp?v=39f80f5dd9d5",
+      "phase": "home",
+      "bytes": 5202
+    },
+    {
+      "url": "images/ui/battle-cards/rule-gold.webp?v=92745a007b55",
+      "phase": "home",
+      "bytes": 5190
+    },
+    {
+      "url": "images/assistant/face/myua_normal.PNG",
+      "phase": "home",
+      "bytes": 137453
+    },
+    {
+      "url": "images/assistant/face/kiki_normal.PNG",
+      "phase": "home",
+      "bytes": 105632
+    },
+    {
+      "url": "images/assistant/face/dra_normal.PNG",
+      "phase": "home",
+      "bytes": 31784
+    },
+    {
+      "url": "images/assistant/face/momosuke_normal.PNG",
+      "phase": "home",
+      "bytes": 142677
+    },
+    {
+      "url": "images/assistant/face/kyuko_normal.PNG",
+      "phase": "home",
+      "bytes": 105073
+    },
+    {
+      "url": "images/assistant/face/sorashido_normal.PNG",
+      "phase": "home",
+      "bytes": 77523
+    },
+    {
+      "url": "images/assistant/face/erubin_normal.PNG",
+      "phase": "home",
+      "bytes": 98068
+    },
+    {
+      "url": "images/assistant/fullbody-view/mua__happy.webp",
+      "phase": "home",
+      "bytes": 251628
+    },
+    {
+      "url": "images/monster-icons/face/mocchi.png?v=96be4cbc1468",
+      "phase": "home",
+      "bytes": 24345
+    },
+    {
+      "url": "images/small-art/enemies/santa-black.png",
+      "phase": "home",
+      "bytes": 220573
+    },
+    {
+      "url": "images/assistant/fullbody-view/kiki__happy.webp",
+      "phase": "home",
+      "bytes": 149248
+    },
+    {
+      "url": "images/monster-icons/face/suezo.png?v=696938ca7d63",
+      "phase": "home",
+      "bytes": 17608
+    },
+    {
+      "url": "images/assistant/fullbody/momosuke__happy.webp",
+      "phase": "home",
+      "bytes": 103990
+    },
+    {
+      "url": "images/monster-icons/face/golem.png?v=8ef71840d1d5",
+      "phase": "home",
+      "bytes": 22691
+    },
+    {
+      "url": "images/assistant/fullbody/atsu__happy.webp",
+      "phase": "home",
+      "bytes": 42554
+    },
+    {
+      "url": "images/monster-icons/face/tiger.png?v=1557ff181186",
+      "phase": "home",
+      "bytes": 19665
+    },
+    {
+      "url": "images/assistant/fullbody-view/kyuko__happy.webp",
+      "phase": "home",
+      "bytes": 91388
+    },
+    {
+      "url": "images/monster-icons/face/ham.png?v=fbe8e4f70214",
+      "phase": "home",
+      "bytes": 25368
+    },
+    {
+      "url": "images/assistant/fullbody-view/sorashido__happy.webp",
+      "phase": "home",
+      "bytes": 152892
+    },
+    {
+      "url": "images/monster-icons/face/pixie.png?v=d33b92e39fa0",
+      "phase": "home",
+      "bytes": 20945
+    },
+    {
+      "url": "images/assistant/fullbody-view/erubin__happy.webp",
+      "phase": "home",
+      "bytes": 127278
+    },
+    {
+      "url": "images/monster-icons/monol.png?v=849c58f7025b",
+      "phase": "home",
+      "bytes": 24348
+    },
+    {
+      "url": "images/monster-icons/oboro.png?v=3a736ad4ffae",
+      "phase": "home",
+      "bytes": 24488
+    },
+    {
+      "url": "images/breeder-icons/atsu.png?v=3df879752dee",
+      "phase": "home",
+      "bytes": 8330
+    },
+    {
+      "url": "images/breeder-icons/atsu_happy.png?v=bfab878ba678",
+      "phase": "home",
+      "bytes": 33357
+    },
+    {
+      "url": "images/breeder-icons/atsu_wink.png?v=e190268eada5",
+      "phase": "home",
+      "bytes": 36682
+    },
+    {
+      "url": "images/breeder-icons/atsu_excited.png?v=f4e05d5a329c",
+      "phase": "home",
+      "bytes": 34726
+    },
+    {
+      "url": "images/breeder-icons/atsu_surprise.png?v=ef003c313974",
+      "phase": "home",
+      "bytes": 33472
+    },
+    {
+      "url": "images/breeder-icons/atsu_troubled.png?v=0bb7c57de091",
+      "phase": "home",
+      "bytes": 35139
+    },
+    {
+      "url": "images/breeder-icons/atsu_angry.png?v=42fba8a363c7",
+      "phase": "home",
+      "bytes": 36269
+    },
+    {
+      "url": "images/breeder-icons/atsu_crying.png?v=87e88c0168bd",
+      "phase": "home",
+      "bytes": 41030
+    },
+    {
+      "url": "images/monsters/suezo.png?v=979846ef01a1",
+      "phase": "home",
+      "bytes": 85740
+    },
+    {
+      "url": "images/monsters/golem.png?v=8106dff84f6b",
+      "phase": "home",
+      "bytes": 168784
+    },
+    {
+      "url": "images/monsters/tiger.PNG?v=774d21917ef1",
+      "phase": "home",
+      "bytes": 134759
+    },
+    {
+      "url": "images/monsters/ham.png?v=106321d09a72",
+      "phase": "home",
+      "bytes": 132953
+    },
+    {
+      "url": "images/monsters/pixie.png?v=ecd7433b3190",
+      "phase": "home",
+      "bytes": 135668
+    },
+    {
+      "url": "images/monsters/monol.png?v=64e141b7fbb1",
+      "phase": "home",
+      "bytes": 190196
+    },
+    {
+      "url": "images/monsters/oboro.png?v=b9f9b77e528d",
+      "phase": "home",
+      "bytes": 178957
+    },
+    {
+      "url": "images/monsters/mocchi.png?v=6313d2c2226d",
+      "phase": "home",
+      "bytes": 231270
+    }
+  ],
+  "files": 92,
+  "bytes": 5957743,
+  "audioFiles": {
+    "monster-hero/audio/bgm-monster-hero-theme-alt.mp3": 1970778,
+    "monster-hero/audio/bgm-dear-santa.mp3": 3502497
+  },
+  "missing": []
+}
