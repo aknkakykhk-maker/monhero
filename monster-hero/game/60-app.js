@@ -2829,10 +2829,10 @@ function MonsterHeroGame() {
         anim: step.anim,
         skillName
       });
-      if (step.anim && step.anim.charge === true && typeof battleFxRenewPreviewSe === 'function' && typeof battleFxRenewKindOf === 'function') {
-        const info = battleFxRenewKindOf({
+      if (step.anim && typeof battleFxRenewPreviewSe === 'function' && typeof battleFxRenewKindOf === 'function') {
+        const info = battleFxRenewKindOf(step.anim.charge === true ? {
           charge: true
-        }, mon?.id, skillName);
+        } : step.anim, mon?.id, skillName);
         void battleFxRenewPreviewSe(info, () => run === dexAttackPreviewRunRef.current).then(h => {
           if (!h) return;
           if (run === dexAttackPreviewRunRef.current) dexAttackPreviewSeRef.current = h;else {
