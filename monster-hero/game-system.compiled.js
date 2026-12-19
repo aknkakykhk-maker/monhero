@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: f804c00e1f848fcb
+// source-sha256: f03478190da41a25
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -154910,10 +154910,19 @@ const BeatQuestMapScreen = ({
   const ch = at ? at.ch : null,
     base = at ? at.base : 0;
   const chList = beatQuestStoryChapterList();
+  const chaptersRef = React.useRef(null);
+  React.useLayoutEffect(() => {
+    const bar = chaptersRef.current;
+    const selected = bar?.querySelector('[aria-pressed="true"]');
+    if (!selected || bar.scrollWidth <= bar.clientWidth) return;
+    const a = bar.getBoundingClientRect(),
+      b = selected.getBoundingClientRect();
+    bar.scrollLeft += Math.min(0, b.left - a.left) + Math.max(0, b.right - a.right);
+  }, [chNo, wide, chList.length]);
   const map = beatQuestMapOf(ch ? ch.chapter : 1);
   const firstSel = () => {
     const eps = ch ? ch.episodes.map(e => base + e.no) : [];
-    const n = p ? eps.find(no => beatQuestStoryOpenNo(p, no) && !p.cleared.includes(no)) || eps[eps.length - 1] : null;
+    const n = p ? eps.find(no => beatQuestStoryOpenNo(p, no) && !p.cleared.includes(no)) || (eps.every(no => p.cleared.includes(no)) ? eps[eps.length - 1] : eps[0]) : null;
     return n ? {
       ep: n
     } : null;
@@ -154977,7 +154986,8 @@ const BeatQuestMapScreen = ({
     "data-beat-quest-map-prog": true
   }, "第", ch.chapter, "章 ", done, "/", ch.episodes.length, "話"), chList.length > 1 ? React.createElement("span", {
     className: "chs",
-    "data-beat-quest-map-chapters": true
+    "data-beat-quest-map-chapters": true,
+    ref: chaptersRef
   }, chList.map(c => React.createElement("button", {
     key: c.chapter,
     type: "button",
@@ -419159,6 +419169,9 @@ const createAnimationStyle = () => {
     [data-story-bg][data-story-bg-frame="game"]::after { background: repeating-linear-gradient(180deg, rgba(0,0,0,.16) 0 1px, transparent 1px 3px), radial-gradient(ellipse at 50% 50%, transparent 55%, rgba(0,0,0,.5) 100%); }
     [data-story-bg-frame-label] { position: absolute; z-index: 1; left: 50%; transform: translateX(-50%); top: calc(env(safe-area-inset-top) + 4px); padding: 1px 10px; border-radius: 999px; background: #120f1f; border: 1px solid #8a7fb0; color: #d9d2f5; font-size: 10px; font-weight: 900; letter-spacing: .2em; white-space: nowrap; }
     @media (orientation: landscape) and (max-height: 520px) {
+      /* 宝箱の島と火の城下も、横画面では台詞欄の上に題札を収める。 */
+      :is([data-event-story^="bq_ch3_ep"],[data-event-story^="bq_ch4_ep"]) [data-story-banner-big] { padding-block: 4px !important; font-size: 21px !important; }
+      :is([data-event-story^="bq_ch3_ep"],[data-event-story^="bq_ch4_ep"]):has([data-story-banner-big]) [data-story-bg-frame-label] { visibility: hidden; }
       [data-story-bg][data-story-bg-frame="game"]::before, [data-story-bg][data-story-bg-frame="game"]::after { top: 14px; left: 14px; right: 14px; bottom: 14px; }
       [data-story-bg-frame-label] { top: 6px; }
       /* 第1・2章と迷いの森の題札は、横画面の台詞欄の上に2行とも収める。 */
@@ -419182,6 +419195,11 @@ const createAnimationStyle = () => {
       /* 天空の舞台の横長の題札。長い題でも枠の中に収める。 */
       [data-event-story^="bq_ch12_ep"] [data-story-banner-big] { padding-block: 4px !important; font-size: 21px !important; }
       [data-event-story^="bq_ch12_ep"]:has([data-story-banner-big]) [data-story-bg-frame-label] { visibility: hidden; }
+    }
+    @media (orientation: landscape) and (max-height: 520px) {
+      /* 第120話の終幕。4行の語りを台詞の紙より上に収める。 */
+      [data-event-story="bq_ch12_ep10_end"] [data-story-banner]:not([data-story-banner-big]) { padding-block: 3px; font-size: 16px; line-height: 1.25; }
+      [data-event-story="bq_ch12_ep10_end"]:has([data-story-banner]) [data-story-bg-frame-label] { visibility: hidden; }
     }
     /* 第0章だけの構図。朝と無音の町は同じ位置で鐘楼を残し、肖像欄は全身絵の上部を使う。 */
     [data-bq0-active] [data-story-bg][data-story-bg-frame="game"]::before{filter:saturate(.98) contrast(1.02)}
