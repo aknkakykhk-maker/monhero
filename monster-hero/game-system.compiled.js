@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: a3320a05f89b0569
+// source-sha256: 4ec91c1921be5ad6
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -46552,7 +46552,8 @@ const RhythmSongName = ({
 };
 const RhythmLyricZoomView = ({
   src,
-  onClose
+  onClose,
+  label = '歌詞カード'
 }) => {
   const [view, setView] = React.useState({
     s: 1,
@@ -46718,7 +46719,7 @@ const RhythmLyricZoomView = ({
     "data-rhythm-song-lyric-full": true,
     role: "dialog",
     "aria-modal": "true",
-    "aria-label": "歌詞カード",
+    "aria-label": label,
     className: "fixed inset-0 z-[9001] bg-black",
     style: {
       position: 'fixed',
@@ -46746,7 +46747,7 @@ const RhythmLyricZoomView = ({
     }
   }, React.createElement("img", {
     src: src,
-    alt: "歌詞カード",
+    alt: label,
     draggable: false,
     "data-rhythm-song-lyric-full-img": true,
     className: "block h-full w-full select-none object-contain",
@@ -48211,7 +48212,23 @@ const RhythmSongSelect = ({
       if (!lyrics.length) return React.createElement("img", {
         src: artSrc,
         alt: `${rhythmSongFullName(song)}のジャケット`,
-        onClick: e => e.stopPropagation(),
+        "data-rhythm-song-art-open": true,
+        role: "button",
+        tabIndex: 0,
+        "aria-label": `${rhythmSongFullName(song)}のジャケットを大きく見る`,
+        style: {
+          cursor: 'zoom-in'
+        },
+        onClick: e => {
+          e.stopPropagation();
+          setLyricFull(artSrc);
+        },
+        onKeyDown: e => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            setLyricFull(artSrc);
+          }
+        },
         className: "max-h-[var(--mh-art-max-h)] min-h-[120px] w-auto max-w-[92%] shrink-0 rounded-2xl border border-white/25 object-contain landscape:max-h-[88%] landscape:max-w-[55%]"
       });
       const pages = [{
@@ -48237,7 +48254,10 @@ const RhythmSongSelect = ({
         className: "flex w-full snap-x snap-mandatory overflow-x-auto overscroll-x-contain",
         style: {
           scrollbarWidth: 'none',
-          WebkitOverflowScrolling: 'touch'
+          WebkitOverflowScrolling: 'touch',
+          overflowY: 'hidden',
+          touchAction: 'pan-x',
+          overscrollBehavior: 'contain'
         }
       }, pages.map((page, i) => React.createElement("div", {
         key: page.src,
@@ -48255,11 +48275,20 @@ const RhythmSongSelect = ({
         className: "max-h-[var(--mh-art-page-h)] min-h-[120px] w-auto max-w-full rounded-2xl border border-white/25 object-contain"
       }), React.createElement("span", {
         className: "absolute bottom-2 right-2 rounded-full bg-black/70 px-2 py-1 text-[11px] font-black text-white"
-      }, "🔍 大きく見る")) : React.createElement("img", {
+      }, "🔍 大きく見る")) : React.createElement("button", {
+        type: "button",
+        "data-rhythm-song-art-open": true,
+        onClick: () => setLyricFull(page.src),
+        "aria-label": `${page.alt}を大きく見る`,
+        className: "relative",
+        style: {
+          cursor: 'zoom-in'
+        }
+      }, React.createElement("img", {
         src: page.src,
         alt: page.alt,
         className: "max-h-[var(--mh-art-page-h)] min-h-[120px] w-auto max-w-full rounded-2xl border border-white/25 object-contain"
-      })))));
+      }))))));
     })(), React.createElement("div", {
       className: "flex w-full max-w-[92%] flex-col items-center landscape:w-auto landscape:max-w-[38%]"
     }, (() => {
@@ -48435,6 +48464,7 @@ const RhythmSongSelect = ({
     }, "閉じる")));
   })(), artZoom && lyricFull && React.createElement(RhythmLyricZoomView, {
     src: lyricFull,
+    label: song && typeof rhythmSongLyricCards === 'function' && rhythmSongLyricCards(song).includes(lyricFull) ? '歌詞カード' : 'ジャケット',
     onClose: () => setLyricFull(null)
   }), artZoom && mvOpen && song && React.createElement(RhythmSongMvView, {
     song: song,
