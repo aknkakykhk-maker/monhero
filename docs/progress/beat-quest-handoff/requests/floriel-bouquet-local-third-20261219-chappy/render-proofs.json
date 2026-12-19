@@ -1,0 +1,12 @@
+{
+  "bare": "0be74782250e2de20dad9272b10281e8d7c5db955e2adac8562cce17378447a8",
+  "flower": "a0059532b044408622d1243f9e5125e4213f091f0b41d727aa91cca269bd6a44",
+  "paper": "dda6722b461b6084de6bc796391b42f842009c6a8c9dbab7b88952311aec40a6",
+  "cloth": "e433134cab60a0289558664c45dc44b0e38c17fdad0f761b69bc4232aca291a6",
+  "natural": "24edaef79f0db8cabdb1fcea9a2ca62cff74aa8c10727d22f80d274c74e1712f",
+  "natural-mauve": "ce73a6ac48fdc6c0500994e9facc5459b36cabca77d4aa89509463c63c71ac0a",
+  "baseline-flower": "79bce42e583baca84e6efa868169b4498d8bc081654d719cac8dea31e5bdc560",
+  "baseline-paper": "f9615debee4d29f60b030b24e9f89aeedc585339de613451ac427f2ef91f5ee1",
+  "baseline-cloth": "35288cb0601faa3fe94b446163acb18fba758b23c5cd0694e6d8c7ddb8b7ca67",
+  "baseline-natural": "e886a2bfbd485d42ca3b1c990f4b4f60bae8a12936bb20e5a1ebd62da511d226"
+}
