@@ -126,7 +126,7 @@ const FLORIEL_IMG = "images/monsters/floriel.png?v=4f3703dce210";
 // どちらも設定資料の採用絵(monster-hero/images/xmas-special-2026/bouquet.webp・flowers.webp)を正方形の透明な台に置いて縮めただけ
 const FLORIEL_BASE_IMG = "images/monsters/floriel-base.png?v=44e6a35163fb";
 const FLORIEL_ICON = FLORIEL_BASE_IMG;
-const FLORIEL_BASE_DYE_MASK = "images/monsters/floriel-base-dye-mask.PNG?v=6da8efd90dc6";
+const FLORIEL_BASE_DYE_MASK = "images/monsters/floriel-base-dye-mask.PNG?v=5ffd10cc4d01";
 const FLORIEL_DYE_MASK = "images/monsters/floriel-dye-mask.PNG?v=a9ae4e879f70";
 const ARK_IMG = "images/monsters/ark.png?v=a9dce68b24d4";
 const IBLIS_IMG = "images/monsters/iblis.png?v=c3ce989b339d";
@@ -1696,7 +1696,7 @@ const ART_BODY_CENTERS = {
   "monsters/durahan.png": [0.4, 0.481, 0, 0.113, 0.917, 1],
   "monsters/eiki-dye-mask.PNG": [0.498, 0.543, 0, 0.051, 0.999, 1],
   "monsters/eiki.png": [0.497, 0.514, 0.018, 0.049, 0.996, 0.939],
-  "monsters/floriel-base-dye-mask.PNG": [0.499, 0.639, 0.045, 0.216, 0.955, 0.921],
+  "monsters/floriel-base-dye-mask.PNG": [0.499, 0.641, 0.045, 0.216, 0.955, 0.921],
   "monsters/floriel-base.png": [0.499, 0.58, 0.045, 0.216, 0.955, 0.921],
   "monsters/floriel-dye-mask.PNG": [0.501, 0.464, 0.191, 0.249, 0.809, 0.964],
   "monsters/floriel.png": [0.5, 0.594, 0.195, 0.241, 0.805, 0.988],
