@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 386ef5d030d1ab02
+// source-sha256: a3a98b57996a296a
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -163173,6 +163173,190 @@ const XmasSpecial = ({
     }
   }, React.createElement("small", null, i === rows.length - 1 ? '表紙へ' : '▼'), who && React.createElement("b", null, who.replace('*', '')), body))));
 };
+const xmasSpecialExpressions = {
+  1: {
+    happy: [22, 23, 25, 33, 34, 51, 55, 56, 66, 71, 80, 82, 83, 90, 91, 104, 116, 125, 126, 141, 162, 173, 185],
+    excited: [11, 24, 41, 43, 61, 65, 73, 74, 99, 101, 108, 118, 147, 153],
+    wink: [53, 62, 92, 106, 111, 119, 121, 124, 158, 176, 184],
+    surprise: [12, 13, 28, 29, 39, 40, 48, 54, 72, 77, 79, 102, 122, 145, 149, 151, 171],
+    troubled: [18, 20, 21, 26, 30, 36, 47, 49, 59, 67, 68, 78, 84, 86, 94, 105, 107, 109, 155, 160, 165, 175, 177],
+    angry: [35, 52, 85, 93, 112]
+  },
+  2: {
+    happy: [16, 19, 24, 32, 39, 52, 73, 107, 137, 139, 145, 146, 188, 197, 207, 221, 242, 246, 253, 255, 274, 276, 280, 288, 299, 307, 308, 321],
+    excited: [12, 22, 27, 37, 62, 64, 74, 76, 117, 120, 124, 130, 191, 198, 241, 247, 269, 278, 285, 287, 311, 313, 322],
+    wink: [21, 46, 53, 114, 119, 121, 185, 217, 232, 234, 266, 291, 320],
+    surprise: [13, 43, 65, 75, 102, 127, 136, 141, 157, 162, 169, 194, 196, 227, 239, 240, 254, 290, 305, 326],
+    troubled: [9, 10, 33, 34, 44, 55, 66, 67, 68, 78, 147, 164, 172, 184, 201, 226, 231, 248, 250, 261, 265, 279, 293],
+    angry: [36, 51, 138, 235, 256, 281]
+  },
+  3: {
+    happy: [10, 23, 35, 39, 46, 54, 60, 64, 73, 80, 93, 107, 124, 131, 135, 146, 192, 193, 195, 197, 211, 213, 219, 228, 254, 258, 265, 266, 281],
+    excited: [0, 29, 44, 48, 56, 62, 65, 71, 74, 84, 99, 106, 118, 130, 147, 159, 168, 177, 179, 189, 240, 260],
+    wink: [4, 12, 37, 49, 61, 75, 88, 141, 196, 244, 263, 287],
+    surprise: [3, 21, 25, 34, 38, 42, 47, 72, 87, 122, 133, 137, 161, 167, 180, 183, 218, 226, 250, 253, 261, 273, 304],
+    troubled: [15, 24, 27, 31, 43, 45, 51, 57, 89, 91, 117, 123, 134, 140, 144, 148, 163, 170, 174, 194, 208, 221, 264, 267],
+    angry: [18, 145, 285]
+  },
+  4: {
+    happy: [18, 19, 42, 44, 62, 65, 81, 90, 101, 129, 140, 151, 163, 203, 217, 221, 230, 231, 269, 291, 299, 305, 348],
+    excited: [4, 22, 35, 40, 94, 98, 104, 158, 225, 232, 245, 251, 276, 285, 300, 303, 309],
+    wink: [107, 109, 236, 304, 306],
+    surprise: [16, 26, 30, 37, 51, 61, 80, 83, 97, 112, 116, 146, 164, 206, 223, 228, 235, 258, 272, 288, 294, 307, 320, 325],
+    troubled: [9, 33, 56, 89, 108, 114, 119, 122, 145, 148, 171, 224, 237, 296, 324, 328, 329, 330, 331, 343, 345, 347, 362, 364, 365, 366, 368]
+  },
+  5: {
+    happy: [8, 15, 64, 78, 93, 108, 112, 125, 137, 144, 183, 232, 253, 255, 263, 276, 302, 333, 335, 348, 356],
+    excited: [3, 14, 60, 76, 84, 89, 107, 130, 139, 184, 186, 226, 241, 260, 266, 275, 294, 303, 354],
+    wink: [9, 58, 62, 98, 143, 268, 272, 299, 349],
+    surprise: [32, 34, 46, 53, 63, 96, 104, 110, 118, 136, 140, 142, 185, 224, 227, 242, 243, 246, 250, 270, 273, 284, 312, 323, 327],
+    troubled: [41, 43, 48, 50, 57, 99, 120, 123, 124, 149, 155, 158, 160, 163, 170, 180, 181, 187, 201, 202, 203, 204, 206, 207, 208, 210, 213, 214, 236, 239, 247, 274, 283, 287, 290, 291, 292, 313],
+    angry: [65]
+  },
+  6: {
+    happy: [0, 10, 13, 38, 57, 66, 77, 105, 127, 128, 137, 143, 147, 148, 180, 184, 185, 187, 197, 225, 235, 242, 265, 275, 289, 297, 303, 305, 328, 331, 344, 348, 352, 363, 367, 369, 398, 405, 418, 425],
+    excited: [6, 14, 18, 46, 59, 70, 88, 124, 144, 145, 182, 196, 211, 220, 259, 266, 286, 293, 309, 318, 336, 388, 391, 408, 419, 422, 428],
+    wink: [17, 33, 43, 62, 67, 74, 99, 116, 181, 188, 198, 214, 237, 247, 288, 307, 315, 340, 351, 366, 386],
+    surprise: [9, 22, 24, 55, 60, 64, 69, 75, 76, 101, 107, 134, 139, 201, 215, 219, 224, 232, 236, 244, 248, 249, 250, 257, 267, 282, 291, 311, 316, 327, 332, 334, 338, 345, 347, 349, 350, 356, 370, 404, 406, 421],
+    troubled: [8, 54, 63, 65, 72, 78, 98, 106, 112, 115, 213, 216, 222, 226, 241, 246, 276, 278, 279, 287, 292, 308, 323, 324, 329, 342, 346, 407, 409, 411],
+    angry: [25, 56, 71, 97, 231, 243, 251, 254, 310, 330]
+  },
+  7: {
+    happy: [6, 21, 27, 33, 47, 66, 79, 81, 101, 109, 140, 146, 161, 165, 197, 208, 235, 243],
+    excited: [0, 2, 7, 15, 19, 25, 30, 61, 65, 103, 108, 121, 147, 156, 162, 169, 198, 217],
+    wink: [3, 23, 34, 80, 107, 145, 195],
+    surprise: [1, 35, 38, 43, 59, 77, 93, 159, 168, 222, 234],
+    troubled: [26, 28, 36, 46, 75, 84, 86, 88, 89, 90, 158, 178, 184, 187]
+  },
+  8: {
+    happy: [11, 13, 26, 50, 85, 100, 110, 242],
+    excited: [20, 21, 49, 52, 83],
+    surprise: [3, 16, 25, 37, 56, 65, 79, 81, 88, 109, 138, 153, 159, 169, 190],
+    troubled: [34, 45, 47, 62, 67, 69, 75, 97, 118, 126, 129, 130, 131, 133, 134, 136, 141, 142, 149, 151, 152, 154, 155, 161, 163, 168, 171, 172, 179, 182, 185, 188, 189, 192, 193, 198, 199, 202, 203, 206, 209, 218, 238]
+  },
+  9: {
+    surprise: [100, 106, 111, 117, 120, 125, 126, 130, 134, 136, 296, 298, 305],
+    troubled: [101, 104, 109, 114, 116, 118, 121, 123, 128, 129, 132, 133, 137, 143, 145, 146, 301, 311, 315, 316],
+    crying: [122, 299, 323, 324, 326],
+    angry: [138, 148, 290, 292, 306]
+  },
+  10: {
+    excited: [154, 263],
+    surprise: [15, 24, 26, 27, 33, 69, 81, 84, 99, 116, 132, 142, 145, 168, 181, 185, 194, 202, 259, 275, 281, 286, 321, 322, 339],
+    troubled: [5, 31, 39, 42, 55, 57, 58, 61, 62, 63, 75, 76, 78, 92, 93, 94, 95, 103, 110, 111, 117, 119, 120, 163, 172, 174, 195, 199, 203, 210, 219, 237, 239, 269, 293, 296, 298, 315, 317, 329, 332, 333],
+    crying: [30, 176, 217, 252],
+    angry: [20, 41, 43, 46, 49, 51, 86, 87, 100, 101, 104, 121, 122, 205, 208, 282, 288, 308, 324, 343]
+  },
+  11: {
+    happy: [57, 74, 92, 101, 107, 125, 202, 217, 304, 318, 320],
+    excited: [61, 73, 131, 135, 144, 205, 310, 314],
+    surprise: [9, 46, 54, 59, 64, 70, 86, 103, 115, 147, 153, 158, 168, 283, 286, 288, 327],
+    troubled: [36, 68, 71, 108, 117, 118, 163, 169, 173, 188, 189, 190, 195, 197, 301],
+    crying: [80, 332],
+    angry: [121, 126, 132, 206, 220]
+  },
+  12: {
+    happy: [161, 162, 184, 195, 201, 202, 208, 212, 250, 252],
+    excited: [199, 251, 253],
+    wink: [192, 210],
+    surprise: [15, 25, 144, 198, 233, 243, 255],
+    troubled: [0, 4, 5, 8, 12, 17, 22, 146, 175, 178, 179, 206, 209, 225, 234, 236, 242],
+    crying: [18, 21, 28, 31, 32, 34, 150, 151, 153, 207]
+  },
+  13: {
+    happy: [9, 14, 60, 72, 104, 119],
+    excited: [97, 102, 110, 120],
+    wink: [10, 111, 115],
+    surprise: [2, 5, 22, 114, 121],
+    troubled: [6, 23, 67, 71],
+    angry: [96]
+  }
+};
+const xmasSpecialRabbitFaces = {
+  1: [[0, 6, 'worry'], [138, 138, 'worry'], [143, 143, 'worry'], [147, 148, 'worry'], [150, 169, 'worry'], [174, 180, 'worry']],
+  2: [[101, 110, 'worry'], [150, 154, 'joy'], [160, 165, 'weak'], [166, 177, 'worry'], [178, 181, 'weak'], [194, 202, 'joy'], [210, 215, 'worry'], [221, 225, 'joy'], [246, 248, 'joy'], [264, 265, 'worry'], [274, 281, 'joy'], [307, 309, 'joy']],
+  3: [[70, 93, 'worry'], [101, 200, 'worry'], [219, 230, 'joy'], [239, 243, 'worry'], [275, 279, 'worry'], [307, 312, 'sleep']],
+  4: [[0, 0, 'sleep'], [30, 34, 'worry'], [40, 44, 'joy'], [80, 83, 'worry'], [112, 118, 'worry'], [136, 144, 'joy'], [153, 183, 'worry'], [184, 185, 'eyesShut'], [186, 186, 'worry'], [196, 198, 'joy'], [199, 202, 'worry'], [205, 208, 'worry'], [209, 210, 'eyesShut'], [211, 211, 'peek'], [212, 214, 'worry'], [219, 226, 'joy'], [257, 262, 'worry'], [271, 287, 'joy'], [300, 316, 'joy'], [317, 333, 'weak'], [334, 335, 'inPain'], [336, 344, 'weak'], [353, 360, 'weak'], [361, 370, 'sleep']],
+  5: [[12, 19, 'joy'], [24, 78, 'worry'], [95, 105, 'joy'], [113, 121, 'worry'], [138, 144, 'joy'], [260, 269, 'joy'], [300, 311, 'joy'], [331, 342, 'joy'], [348, 361, 'joy']],
+  6: [[38, 51, 'joy'], [87, 94, 'joy'], [119, 125, 'worry'], [137, 143, 'joy'], [179, 192, 'joy'], [211, 215, 'joy'], [260, 267, 'joy'], [295, 310, 'joy'], [360, 366, 'worry'], [387, 392, 'joy'], [402, 418, 'joy'], [428, 430, 'joy']],
+  7: [[4, 18, 'joy'], [58, 64, 'joy'], [84, 90, 'worry'], [107, 120, 'worry'], [137, 170, 'joy'], [182, 195, 'worry'], [202, 202, 'worry'], [205, 206, 'worry'], [214, 216, 'worry'], [236, 240, 'joy'], [249, 251, 'sleep']],
+  8: [[0, 0, 'sleep'], [13, 19, 'joy'], [27, 31, 'joy'], [52, 57, 'joy'], [59, 68, 'weak'], [69, 72, 'worry'], [82, 93, 'joy'], [95, 104, 'weak'], [113, 114, 'joy'], [115, 124, 'weak'], [125, 129, 'sleep'], [130, 136, 'eyesShut'], [137, 138, 'weak'], [141, 145, 'worry'], [185, 209, 'worry'], [220, 227, 'worry'], [242, 243, 'joy'], [246, 247, 'sleep'], [248, 248, 'inPain'], [249, 267, 'weak'], [268, 275, 'worry'], [276, 279, 'weak'], [280, 282, 'inPain'], [283, 292, 'worry'], [293, 300, 'weak'], [301, 306, 'worry'], [313, 324, 'worry'], [325, 331, 'weak'], [332, 338, 'worry'], [339, 345, 'weak']],
+  9: [[28, 38, 'weak'], [39, 47, 'worry'], [48, 55, 'weak'], [56, 67, 'worry'], [68, 74, 'weak'], [75, 76, 'worry'], [151, 158, 'weak'], [159, 210, 'worry'], [296, 296, 'worry'], [330, 330, 'worry']],
+  10: [[26, 26, 'worry'], [172, 172, 'weak'], [182, 182, 'worry'], [189, 189, 'worry'], [211, 223, 'weak'], [224, 243, 'worry'], [244, 251, 'weak'], [260, 267, 'worry'], [268, 274, 'weak'], [275, 292, 'worry'], [293, 307, 'weak'], [308, 337, 'worry'], [338, 349, 'weak']],
+  11: [[0, 3, 'worry'], [4, 8, 'weak'], [9, 11, 'worry'], [12, 13, 'eyesShut'], [332, 333, 'sleep']],
+  12: [[0, 34, 'sleep'], [62, 75, 'joy'], [81, 84, 'worry'], [92, 98, 'worry'], [140, 140, 'sleep'], [141, 146, 'weak'], [147, 149, 'joy'], [159, 162, 'sleep'], [175, 181, 'worry'], [194, 204, 'joy'], [207, 211, 'worry'], [212, 221, 'joy'], [243, 257, 'joy'], [262, 263, 'sleep'], [270, 270, 'sleep'], [273, 276, 'joy']],
+  13: [[33, 34, 'joy'], [41, 41, 'joy'], [48, 48, 'joy'], [76, 77, 'joy'], [96, 100, 'joy'], [101, 103, 'worry'], [104, 107, 'joy'], [115, 126, 'joy']],
+  14: [[6, 14, 'joy'], [21, 30, 'joy'], [44, 44, 'sleep'], [51, 57, 'worry'], [61, 66, 'worry'], [80, 86, 'worry'], [94, 96, 'joy'], [101, 103, 'joy'], [104, 113, 'worry'], [123, 131, 'worry'], [139, 145, 'worry'], [158, 165, 'worry'], [166, 171, 'weak'], [172, 187, 'worry'], [191, 206, 'worry'], [209, 214, 'worry'], [220, 226, 'worry']]
+};
+const xmasSpecialGestures = {
+  5: {
+    280: ['momosuke', 'wink']
+  },
+  7: {
+    4: ['momosuke', 'wink'],
+    5: ['mua', 'excited']
+  }
+};
+const xmasSpecialWrist = {
+  regular: {
+    normal: [73.3, 50.1, -32],
+    happy: [75.2, 13.7, 36],
+    excited: [59.5, 35.2, -18],
+    wink: [64.5, 43, 32],
+    surprise: [52.8, 28.4, -16],
+    troubled: [56.4, 36.7, -27],
+    crying: [67.8, 47.1, -25],
+    angry: [64, 44.1, 43]
+  },
+  santa: {
+    normal: [72, 51.4, -32],
+    happy: [75, 14, 34],
+    excited: [58.2, 37, -19],
+    wink: [64.5, 44, 32],
+    surprise: [54, 31, -18],
+    troubled: [58.2, 41.2, -21],
+    crying: [68, 51.8, -32],
+    angry: [64.5, 45, 40]
+  }
+};
+function xmasSpecialBraceletStyle(costume, mood) {
+  const [x, y, angle] = xmasSpecialWrist[costume ? 'santa' : 'regular'][mood];
+  return {
+    width: costume ? '10%' : '9%',
+    height: 'auto',
+    left: x + '%',
+    top: y + '%',
+    transform: 'translate(-50%,-50%) rotate(' + angle + 'deg)'
+  };
+}
+function XmasSpecialRabbitFace({
+  face
+}) {
+  const peek = face === 'peek';
+  if (!peek && face !== 'eyesShut' && face !== 'inPain') return React.createElement("img", {
+    src: xmasArt(face),
+    alt: ""
+  });
+  const mouth = face === 'inPain' ? 'weak' : 'worry';
+  const clipPath = peek ? 'polygon(50% 0,100% 0,100% 100%,47.5% 100%,47.5% 47%,50% 47%)' : 'inset(47.5% 47.5% 49.75%)';
+  return React.createElement(React.Fragment, null, React.createElement("img", {
+    src: xmasArt('sleep'),
+    alt: "",
+    style: peek ? {
+      clipPath: 'inset(0 50% 0 0)'
+    } : undefined
+  }), React.createElement("img", {
+    src: xmasArt(mouth),
+    alt: "",
+    style: {
+      clipPath
+    }
+  }));
+}
+const xmasSpecialDraArt = (costume, mood) => {
+  const d = typeof ASSISTANTS !== 'undefined' ? ASSISTANTS.find(a => a.id === 'dra') : null;
+  return d ? assistantArtFile(`${d.imageDir}/${costume ? 'santa/' : ''}${d.imagePrefix}_${mood}.PNG`) : null;
+};
 function XmasIllustration({
   n,
   i,
@@ -163193,14 +163377,17 @@ function XmasIllustration({
     'えるびん': 'erubin',
     'ドラ': 'dra'
   };
-  const id = cast[who];
-  const actor = who === 'イッサ博士' ? 'success/issa-hakase.png' : id === 'dra' ? 'assistant/' + (costume ? 'santa/' : '') + 'dra_normal.webp' : id ? 'assistant/fullbody/' + id + (costume ? '_santa' : '') + '.webp' : null;
+  const gesture = xmasSpecialGestures[n]?.[i];
+  const id = cast[who] || gesture?.[0];
+  const moods = xmasSpecialExpressions[n] || {};
+  const mood = gesture?.[1] || id && Object.keys(moods).find(key => moods[key].includes(i)) || 'normal';
+  const actor = who === 'イッサ博士' ? 'images/success/issa-hakase.png' : id === 'dra' ? xmasSpecialDraArt(costume, mood) : id ? assistantFullBodyImageOf(id + (costume ? '_santa' : ''), mood) : null;
   const bracelet = id === 'mua' && n >= 6 && !(n === 7 && i >= 239) && !(n === 8 && (i < 32 || i >= 231)) && !(n === 9 && i < 106);
   const bg = /意識/.test(scene) ? 'dark_void' : /屋外|研究所の外/.test(scene) ? 'xmas_snowfield_cliff' : /廊下/.test(scene) ? 'xmas_corridor_2f' : /研究所/.test(scene) ? 'lab' : /食卓/.test(scene) ? 'xmas_dining' : /みゅあの部屋/.test(scene) ? 'xmas_guest_room' : /大通り/.test(scene) ? 'monhero_plaza_evening' : /雪道/.test(scene) ? 'xmas_mountain_road' : /中庭|軒下|建物脇|物置前|玄関前/.test(scene) ? 'xmas_snowfield_dawn' : n === 1 || n === 6 || n === 7 || n === 8 && i > 230 ? 'xmas_hall_night' : 'xmas_hall_day';
   const [background, objectPosition] = bg === 'lab' ? xmasLab(scene) : ['images/story-bg/' + bg + '.jpg'];
   const form = n === 11 && i === 247 ? 'sword' : xmasForm(n, i);
   const small = form === 'halo' || form === 'flowers';
-  const face = /眠っ|眠り|目を閉じ|目を瞑/.test(body) ? 'sleep' : /苦し|力が抜け|動けな|寂し|息が荒/.test(body) ? 'weak' : /怖|怯え|驚い|不安|身を隠|震え/.test(body) ? 'worry' : /嬉し|喜ん|楽しい|跳ね|だいすき/.test(body) ? 'joy' : '';
+  const face = small && xmasSpecialRabbitFaces[n]?.find(([start, end]) => i >= start && i <= end)?.[2];
   const rabbit = who.includes('心の声') || /うさぎ|みゅアーク/.test(body) || (n === 1 ? i < 11 || i >= 150 : n === 9 ? i < 77 || i >= 151 && i < 211 : n === 13 ? i >= 73 : n !== 10 || i > 210);
   return React.createElement("div", {
     className: "fl-frame"
@@ -163231,24 +163418,12 @@ function XmasIllustration({
       left: rabbit ? '34%' : '50%'
     }
   }, React.createElement("img", {
-    src: 'images/' + actor,
+    src: actor,
     alt: ""
   }), bracelet && React.createElement("img", {
     src: xmasArt('bracelet'),
     alt: "",
-    style: costume ? {
-      width: '10%',
-      height: 'auto',
-      left: '65%',
-      top: '48%',
-      transform: 'rotate(-32deg)'
-    } : {
-      width: '9%',
-      height: 'auto',
-      left: '69%',
-      top: '48%',
-      transform: 'rotate(-32deg)'
-    }
+    style: xmasSpecialBraceletStyle(costume, mood)
   })), rabbit && React.createElement("div", {
     className: small ? 'fl-pet' : 'fl-actor',
     style: actor ? {
@@ -163262,37 +163437,185 @@ function XmasIllustration({
     key: form,
     src: xmasArt(form),
     alt: ""
-  }), small && face && React.createElement("img", {
-    src: xmasArt(face),
-    alt: ""
+  }), small && face && React.createElement(XmasSpecialRabbitFace, {
+    face: face
   }))));
 }
+const xmasSpecialBgm = {
+  1: [[0, 'silence'], [11, 'original_prep'], [113, 'nv_snowfall'], [120, 'silence'], [128, 'original_profile'], [144, 'silence'], [178, 'original_profile']],
+  2: [[0, 'original_profile'], [16, 'original_prep'], [79, 'original_home'], [144, 'silence'], [151, 'original_profile'], [194, 'original_home'], [295, 'original_profile']],
+  3: [[0, 'original_prep'], [94, 'silence'], [100, 'original_battle'], [189, 'silence'], [201, 'original_profile'], [240, 'original_prep'], [270, 'fade'], [290, 'original_profile']],
+  4: [[0, 'original_profile'], [9, 'original_prep'], [84, 'original_home'], [153, 'silence'], [187, 'original_profile'], [238, 'nv_snowfall'], [257, 'silence'], [263, 'nv_snowfall'], [284, 'silence'], [310, 'nv_snowfall'], [324, 'silence']],
+  5: [[0, 'silence'], [71, 'original_profile'], [81, 'original_home'], [91, 'silence'], [122, 'original_profile'], [145, 'silence'], [152, 'melo_erfolg_piano'], [209, 'silence'], [226, 'original_prep'], [283, 'fade'], [294, 'original_profile'], [353, 'nv_snowfall'], [369, 'silence']],
+  6: [[0, 'original_prep'], [51, 'original_home'], [144, 'silence'], [151, 'original_home'], [193, 'original_prep'], [294, 'silence'], [295, 'melo_sparkling_pink_overture'], [318, 'original_prep'], [380, 'original_profile'], [419, 'silence'], [423, 'melo_sparkling_pink_overture']],
+  7: [[0, 'melo_sparkling_pink_overture'], [19, 'silence'], [29, 'original_prep'], [60, 'silence'], [68, 'original_profile'], [103, 'silence'], [122, 'nv_snowfall'], [156, 'silence'], [192, 'melo_erfolg_piano'], [223, 'silence'], [230, 'original_profile']],
+  8: [[0, 'original_profile'], [59, 'fade'], [105, 'original_profile'], [134, 'melo_erfolg_piano'], [153, 'fade'], [200, 'melo_erfolg_piano'], [248, 'silence'], [290, 'melo_erfolg_piano'], [306, 'silence']],
+  9: [[0, 'silence'], [45, 'melo_erfolg_piano'], [77, 'fade'], [125, 'melo_dullahan_clockwork_alt'], [151, 'silence'], [176, 'melo_dullahan_clockwork_alt'], [240, 'silence'], [293, 'senjou_no_shippuu'], [319, 'silence']],
+  10: [[0, 'silence'], [17, 'melo_dullahan_clockwork_alt'], [43, 'senjou_no_shippuu'], [57, 'fade'], [81, 'senjou_no_shippuu'], [166, 'silence'], [192, 'melo_dullahan_clockwork_alt'], [212, 'melo_erfolg_piano'], [260, 'melo_dullahan_clockwork_alt'], [290, 'silence']],
+  11: [[0, 'silence'], [13, 'melo_erfolg_piano'], [111, 'silence'], [121, 'senjou_no_shippuu'], [166, 'silence'], [183, 'melo_dullahan_clockwork_alt'], [221, 'fade'], [237, 'makutsu_no_senritsu'], [277, 'silence'], [306, 'original_profile'], [326, 'silence']],
+  12: [[0, 'silence'], [6, 'melo_erfolg_piano'], [35, 'silence'], [59, 'original_profile'], [84, 'silence'], [99, 'melo_erfolg_piano'], [112, 'silence'], [120, 'melo_erfolg_piano'], [140, 'silence'], [147, 'nv_snowfall'], [205, 'original_profile']],
+  13: [[0, 'silence'], [11, 'original_profile'], [21, 'fade'], [50, 'melo_erfolg_piano'], [73, 'original_home'], [108, 'silence'], [115, 'nv_snowfall']],
+  14: [[0, 'original_profile'], [44, 'silence'], [74, 'original_profile'], [80, 'silence'], [97, 'original_profile'], [104, 'silence'], [146, 'melo_erfolg_piano'], [158, 'silence'], [190, 'melo_dullahan_clockwork_alt'], [206, 'silence']]
+};
+const xmasSpecialFx = {
+  1: {
+    3: ['audio/se-xmas-gust.mp3', -12]
+  },
+  2: {
+    321: [null, -11]
+  },
+  3: {
+    190: [xmasSpecialSe['拍手と歓声'], -13]
+  },
+  4: {
+    153: ['audio/se-xmas-fall-heavy.mp3', -14],
+    155: ['audio/se-xmas-fall-heavy.mp3', -12],
+    159: ['audio/se-xmas-fall-heavy.mp3', -10],
+    284: [xmasSpecialSe['拍手'], -13]
+  },
+  5: {
+    20: ['audio/se-xmas-door-creak.mp3', -15],
+    81: ['audio/se-xmas-steps-snow.mp3', -7],
+    91: [null, -14],
+    113: ['audio/se-xmas-gust.mp3', -10],
+    145: ['audio/se-xmas-door-close.mp3', -15],
+    209: ['audio/se-xmas-gust.mp3', -11],
+    262: ['audio/se-xmas-steps-wood.mp3', -8],
+    369: ['audio/se-xmas-heartbeat-slow.mp3', -13]
+  },
+  6: {
+    419: [null, -11]
+  },
+  7: {
+    19: [null, -13],
+    60: [null, -13],
+    104: [xmasSpecialSe['拍手'], -14],
+    156: [null, -12],
+    223: ['audio/se-xmas-gust.mp3', -12]
+  },
+  8: {
+    306: ['audio/se-xmas-door-creak.mp3', -16],
+    320: ['audio/se-xmas-gust.mp3', -13],
+    322: ['audio/se-xmas-steps-snow.mp3', -9],
+    336: ['audio/se-xmas-gust.mp3', -11]
+  },
+  9: {
+    0: ['audio/nv-amb-boil.mp3', 4],
+    12: ['audio/se-xmas-knock-wood-2.mp3', -13],
+    38: ['audio/se-xmas-door-creak.mp3', -13],
+    81: ['audio/se-xmas-steps-wood.mp3', -9],
+    87: ['audio/se-xmas-gust.mp3', -13],
+    112: ['audio/se-xmas-gust.mp3', -10],
+    159: ['audio/se-raid-boom.mp3', -10],
+    164: ['audio/se-xmas-glass-break.mp3', -18],
+    175: ['audio/se-xmas-glass-break.mp3', -12],
+    195: ['audio/se-xmas-fall-heavy.mp3', -11],
+    227: ['audio/se-raid-boom.mp3', -13],
+    240: [null, -7],
+    262: ['audio/se-xmas-gust.mp3', -14],
+    279: ['audio/se-xmas-fall-heavy.mp3', -14],
+    319: ['audio/se-xmas-gust.mp3', -10]
+  },
+  10: {
+    0: ['audio/se-raid-boom.mp3', -9],
+    17: ['audio/se-xmas-fall-heavy.mp3', -11],
+    107: ['audio/se-xmas-fall-heavy.mp3', -11],
+    166: ['audio/se-raid-boom.mp3', -11],
+    192: ['audio/se-raid-boom.mp3', -10],
+    279: ['audio/se-bt-punch.mp3', -10],
+    290: ['audio/se-raid-boom-big.mp3', -10],
+    337: ['audio/se-xmas-fall-heavy.mp3', -13]
+  },
+  11: {
+    0: ['audio/se-xmas-fall-heavy.mp3', -11],
+    111: ['audio/se-raid-boom.mp3', -14],
+    123: ['audio/se-bt-punch.mp3', -10],
+    142: ['audio/se-xmas-fall-heavy.mp3', -12],
+    186: ['audio/se-raid-boom.mp3', -10],
+    237: ['audio/se-xmas-fall-heavy.mp3', -11],
+    277: ['audio/se-xmas-fall-heavy.mp3', -9]
+  },
+  12: {
+    85: ['audio/nv-amb-boil.mp3', 4],
+    140: ['audio/se-xmas-gust.mp3', -10],
+    247: ['audio/se-xmas-steps-snow.mp3', -7]
+  },
+  13: {
+    0: ['audio/se-xmas-knock-wood-2.mp3', -12]
+  },
+  14: {
+    44: ['audio/se-xmas-door-creak.mp3', -13],
+    54: ['audio/se-xmas-door-close.mp3', -16],
+    80: ['audio/se-xmas-steps-wood.mp3', -8],
+    104: ['audio/se-xmas-door-creak.mp3', -13],
+    110: ['audio/se-xmas-door-close.mp3', -14],
+    114: ['audio/nv-amb-boil.mp3', 4],
+    200: ['audio/se-xmas-steps-wood.mp3', -7],
+    206: ['audio/se-xmas-gust.mp3', -10],
+    223: ['audio/se-xmas-gust.mp3', -12]
+  }
+};
 function useXmasSpecialSound(reading, music, se, chapter, i) {
   const original = useRef(null);
+  const pending = useRef(null);
+  const episode = chapter + 1;
+  let bgm = 'silence';
+  if (reading) {
+    for (const [from, key] of xmasSpecialBgm[episode] || []) {
+      if (from > i) break;
+      bgm = key;
+    }
+  }
   useEffect(() => {
     original.current = Audio_.currentBgmKey();
     return () => {
-      if (original.current) Audio_.playBGM(original.current);else Audio_.stopBGM();
+      Audio_.stopBGM();
+      if (original.current) Audio_.playBGM(original.current);
     };
   }, []);
   useEffect(() => {
-    if (!reading) Audio_.playBGM('melo_dear_santa');else if (/停止|終了/.test(music)) Audio_.stopBGM();else Audio_.playBGM(/最終決戦/.test(music) ? 'melo_battle_5' : /戦闘|バトル/.test(music) ? 'original_battle' : /緊迫/.test(music) ? 'original_pro_battle_02' : /幻想|静か|ピアノ/.test(music) ? 'melo_erfolg_piano' : /ダンス/.test(music) ? 'melo_winter_fall' : 'melo_dear_santa');
-  }, [reading, music]);
+    if (pending.current) {
+      Audio_.stopBGM();
+      pending.current = null;
+    }
+    if (bgm === 'silence') {
+      Audio_.stopBGM();
+      return;
+    }
+    const request = bgm === 'fade' ? Audio_.fadeOutBGM(1200) : Audio_.fadeToBGM(bgm, 700);
+    pending.current = request;
+    const done = () => {
+      if (pending.current === request) pending.current = null;
+    };
+    request.then(done, done);
+  }, [bgm]);
   useEffect(() => {
-    const src = reading && xmasSpecialSe[se];
+    if (!reading || document.hidden) return;
+    const [file, db] = xmasSpecialFx[episode]?.[i] || [];
+    const src = xmasSpecialSe[se] || file;
     if (!src) return;
     let wanted = true,
       voice = null;
+    const stop = () => {
+      wanted = false;
+      voice?.stop(0);
+      voice = null;
+    };
+    const hide = () => {
+      if (document.hidden) stop();
+    };
+    document.addEventListener('visibilitychange', hide);
     Audio_.fgPlaySeFile(src, {
+      db,
       wanted: () => wanted
     }).then(player => {
       if (wanted) voice = player;else player?.stop(0);
     }).catch(() => {});
     return () => {
-      wanted = false;
-      voice?.stop(.05);
+      document.removeEventListener('visibilitychange', hide);
+      stop();
     };
-  }, [reading, se, chapter, i]);
+  }, [reading, se, episode, i]);
 }
 const XMAS_EVENT_POSTER_IMG = 'images/events/xmas-2026-event-wide.jpg';
 const XMAS_EVENT_POSTER_OPEN_IMG = null;
