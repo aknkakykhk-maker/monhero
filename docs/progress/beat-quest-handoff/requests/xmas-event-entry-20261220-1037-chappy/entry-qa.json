@@ -1,0 +1,353 @@
+{
+  "ref": "7cd365384c19a5ce04fce1b69aa2861641372e1c",
+  "rows": [
+    {
+      "mode": "base",
+      "label": "390x844",
+      "stage": "fresh",
+      "geom": {
+        "x": 16,
+        "y": 271.21875,
+        "width": 358,
+        "height": 52
+      },
+      "caseGeom": {
+        "x": 16,
+        "y": 335.21875,
+        "width": 358,
+        "height": 276
+      },
+      "caseHTML": "d5c43649a6390f013c892955c368120fa1bb0c3e",
+      "text": "特別編　光の輪に花が咲くまで"
+    },
+    {
+      "mode": "base",
+      "label": "390x844",
+      "stage": "reading",
+      "geom": {
+        "x": 16,
+        "y": 271.21875,
+        "width": 358,
+        "height": 52
+      },
+      "caseGeom": {
+        "x": 16,
+        "y": 335.21875,
+        "width": 358,
+        "height": 276
+      },
+      "caseHTML": "d5c43649a6390f013c892955c368120fa1bb0c3e",
+      "text": "特別編　光の輪に花が咲くまで"
+    },
+    {
+      "mode": "base",
+      "label": "390x844",
+      "stage": "new",
+      "geom": {
+        "x": 16,
+        "y": 271.21875,
+        "width": 358,
+        "height": 52
+      },
+      "caseGeom": {
+        "x": 16,
+        "y": 335.21875,
+        "width": 358,
+        "height": 276
+      },
+      "caseHTML": "d5c43649a6390f013c892955c368120fa1bb0c3e",
+      "text": "特別編　光の輪に花が咲くまで"
+    },
+    {
+      "mode": "next",
+      "label": "390x844",
+      "stage": "fresh",
+      "geom": {
+        "x": 16,
+        "y": 271.21875,
+        "width": 358,
+        "height": 243
+      },
+      "caseGeom": {
+        "x": 16,
+        "y": 526.21875,
+        "width": 358,
+        "height": 276
+      },
+      "caseHTML": "d5c43649a6390f013c892955c368120fa1bb0c3e",
+      "text": "光の輪に花が咲くまで\n第1話から\n物語を進める"
+    },
+    {
+      "mode": "next",
+      "label": "390x844",
+      "stage": "reading",
+      "geom": {
+        "x": 16,
+        "y": 271.21875,
+        "width": 358,
+        "height": 243
+      },
+      "caseGeom": {
+        "x": 16,
+        "y": 526.21875,
+        "width": 358,
+        "height": 276
+      },
+      "caseHTML": "d5c43649a6390f013c892955c368120fa1bb0c3e",
+      "text": "光の輪に花が咲くまで\n第2話まで読了\n物語を進める"
+    },
+    {
+      "mode": "next",
+      "label": "390x844",
+      "stage": "new",
+      "geom": {
+        "x": 16,
+        "y": 271.21875,
+        "width": 358,
+        "height": 243
+      },
+      "caseGeom": {
+        "x": 16,
+        "y": 526.21875,
+        "width": 358,
+        "height": 276
+      },
+      "caseHTML": "d5c43649a6390f013c892955c368120fa1bb0c3e",
+      "text": "NEW\n光の輪に花が咲くまで\n第4話まで読了\n物語を進める"
+    },
+    {
+      "mode": "base",
+      "label": "320x568",
+      "stage": "fresh",
+      "geom": {
+        "x": 16,
+        "y": 235.328125,
+        "width": 288,
+        "height": 52
+      },
+      "caseGeom": {
+        "x": 16,
+        "y": 299.328125,
+        "width": 288,
+        "height": 276
+      },
+      "caseHTML": "d5c43649a6390f013c892955c368120fa1bb0c3e",
+      "text": "特別編　光の輪に花が咲くまで"
+    },
+    {
+      "mode": "base",
+      "label": "320x568",
+      "stage": "reading",
+      "geom": {
+        "x": 16,
+        "y": 235.328125,
+        "width": 288,
+        "height": 52
+      },
+      "caseGeom": {
+        "x": 16,
+        "y": 299.328125,
+        "width": 288,
+        "height": 276
+      },
+      "caseHTML": "d5c43649a6390f013c892955c368120fa1bb0c3e",
+      "text": "特別編　光の輪に花が咲くまで"
+    },
+    {
+      "mode": "base",
+      "label": "320x568",
+      "stage": "new",
+      "geom": {
+        "x": 16,
+        "y": 235.328125,
+        "width": 288,
+        "height": 52
+      },
+      "caseGeom": {
+        "x": 16,
+        "y": 299.328125,
+        "width": 288,
+        "height": 276
+      },
+      "caseHTML": "d5c43649a6390f013c892955c368120fa1bb0c3e",
+      "text": "特別編　光の輪に花が咲くまで"
+    },
+    {
+      "mode": "next",
+      "label": "320x568",
+      "stage": "fresh",
+      "geom": {
+        "x": 16,
+        "y": 235.328125,
+        "width": 288,
+        "height": 215.765625
+      },
+      "caseGeom": {
+        "x": 16,
+        "y": 463.09375,
+        "width": 288,
+        "height": 276
+      },
+      "caseHTML": "d5c43649a6390f013c892955c368120fa1bb0c3e",
+      "text": "光の輪に花が咲くまで\n第1話から\n物語を進める"
+    },
+    {
+      "mode": "next",
+      "label": "320x568",
+      "stage": "reading",
+      "geom": {
+        "x": 16,
+        "y": 235.328125,
+        "width": 288,
+        "height": 215.765625
+      },
+      "caseGeom": {
+        "x": 16,
+        "y": 463.09375,
+        "width": 288,
+        "height": 276
+      },
+      "caseHTML": "d5c43649a6390f013c892955c368120fa1bb0c3e",
+      "text": "光の輪に花が咲くまで\n第2話まで読了\n物語を進める"
+    },
+    {
+      "mode": "next",
+      "label": "320x568",
+      "stage": "new",
+      "geom": {
+        "x": 16,
+        "y": 235.328125,
+        "width": 288,
+        "height": 215.765625
+      },
+      "caseGeom": {
+        "x": 16,
+        "y": 463.09375,
+        "width": 288,
+        "height": 276
+      },
+      "caseHTML": "d5c43649a6390f013c892955c368120fa1bb0c3e",
+      "text": "NEW\n光の輪に花が咲くまで\n第4話まで読了\n物語を進める"
+    },
+    {
+      "mode": "base",
+      "label": "844x390",
+      "stage": "fresh",
+      "geom": {
+        "x": 86,
+        "y": 151.5,
+        "width": 672,
+        "height": 52
+      },
+      "caseGeom": {
+        "x": 86,
+        "y": 215.5,
+        "width": 672,
+        "height": 194
+      },
+      "caseHTML": "d5c43649a6390f013c892955c368120fa1bb0c3e",
+      "text": "特別編　光の輪に花が咲くまで"
+    },
+    {
+      "mode": "base",
+      "label": "844x390",
+      "stage": "reading",
+      "geom": {
+        "x": 86,
+        "y": 151.5,
+        "width": 672,
+        "height": 52
+      },
+      "caseGeom": {
+        "x": 86,
+        "y": 215.5,
+        "width": 672,
+        "height": 194
+      },
+      "caseHTML": "d5c43649a6390f013c892955c368120fa1bb0c3e",
+      "text": "特別編　光の輪に花が咲くまで"
+    },
+    {
+      "mode": "base",
+      "label": "844x390",
+      "stage": "new",
+      "geom": {
+        "x": 86,
+        "y": 151.5,
+        "width": 672,
+        "height": 52
+      },
+      "caseGeom": {
+        "x": 86,
+        "y": 215.5,
+        "width": 672,
+        "height": 194
+      },
+      "caseHTML": "d5c43649a6390f013c892955c368120fa1bb0c3e",
+      "text": "特別編　光の輪に花が咲くまで"
+    },
+    {
+      "mode": "next",
+      "label": "844x390",
+      "stage": "fresh",
+      "geom": {
+        "x": 86,
+        "y": 151.5,
+        "width": 672,
+        "height": 184.71875
+      },
+      "caseGeom": {
+        "x": 86,
+        "y": 348.21875,
+        "width": 672,
+        "height": 194
+      },
+      "caseHTML": "d5c43649a6390f013c892955c368120fa1bb0c3e",
+      "text": "光の輪に花が咲くまで\n第1話から\n物語を進める"
+    },
+    {
+      "mode": "next",
+      "label": "844x390",
+      "stage": "reading",
+      "geom": {
+        "x": 86,
+        "y": 151.5,
+        "width": 672,
+        "height": 184.71875
+      },
+      "caseGeom": {
+        "x": 86,
+        "y": 348.21875,
+        "width": 672,
+        "height": 194
+      },
+      "caseHTML": "d5c43649a6390f013c892955c368120fa1bb0c3e",
+      "text": "光の輪に花が咲くまで\n第2話まで読了\n物語を進める"
+    },
+    {
+      "mode": "next",
+      "label": "844x390",
+      "stage": "new",
+      "geom": {
+        "x": 86,
+        "y": 151.5,
+        "width": 672,
+        "height": 184.71875
+      },
+      "caseGeom": {
+        "x": 86,
+        "y": 348.21875,
+        "width": 672,
+        "height": 194
+      },
+      "caseHTML": "d5c43649a6390f013c892955c368120fa1bb0c3e",
+      "text": "NEW\n光の輪に花が咲くまで\n第4話まで読了\n物語を進める"
+    }
+  ],
+  "qa": [
+    "390x844：別の窓待機→閉じた後だけ表示・再訪で非表示・既読リスト保持・物語へ失敗時未読→再試行成功・しおり保持・明示閉じる",
+    "320x568：別の窓待機→閉じた後だけ表示・再訪で非表示・既読リスト保持・物語へ失敗時未読→再試行成功・しおり保持・明示閉じる",
+    "844x390：別の窓待機→閉じた後だけ表示・再訪で非表示・既読リスト保持・物語へ失敗時未読→再試行成功・しおり保持・明示閉じる"
+  ],
+  "missing": []
+}

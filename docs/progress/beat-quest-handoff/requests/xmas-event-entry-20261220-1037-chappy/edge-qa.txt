@@ -1,0 +1,3 @@
+Bookmark label: 8 /8 PASS (first line and bonus finish deliberately indistinguishable)
+App actual mount predicate: 14 /14 PASS
+No change to novel card source: true
