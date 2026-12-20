@@ -145,7 +145,9 @@ const VIEW = PORTRAIT ? { width: 390, height: 844 } : { width: 844, height: 390 
     const A2 = A;
     await A2.waitForFunction(() => document.body && document.body.innerText.includes('TAP TO START'), null, { timeout: 60000 });
     await A2.getByText('TAP TO START').click(); await A2.waitForTimeout(2500); await A2.mouse.click(VIEW.width / 2, VIEW.height / 2); await A2.waitForTimeout(3000);
-    await A2.waitForFunction(() => document.querySelector('button[data-home-fac="rhythm"]') && !document.querySelector('[role=dialog]'), null, { timeout: 40000 });
+    // 開き直しは部屋に入ったままのタブを読み直すので、落ちの見張り(24-crash-watch.jsx)が「前回、〜の途中でゲームが終わってしまったようです」の
+    // 窓を出す(2026-12-20 から CI で止まっていた)。この検査が見たいのは曲の覚え方なので、窓は閉じて進む
+    await A2.waitForFunction(() => { const c = document.querySelector('[data-crash-notice-close]'); if (c) c.click(); return document.querySelector('button[data-home-fac="rhythm"]') && !document.querySelector('[role=dialog]'); }, null, { timeout: 40000, polling: 500 });
     await A2.locator('button[data-home-fac="rhythm"]').click();
     await A2.waitForSelector('[data-rhythm-mode-select]', { timeout: 30000 });
     // 前の部屋へ戻る案内が出ることがあるので、新しく作る
