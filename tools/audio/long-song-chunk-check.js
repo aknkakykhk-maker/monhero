@@ -45,7 +45,12 @@ const check = (name, ok, detail = '') => { console.log(`${ok ? 'OK' : 'NG'}: ${n
 //   右 … 手本(丸ごと広げた原曲)を、ゲームの「曲の時刻」の式どおりの位置に置いて同時に鳴らした音
 // 同じ録音の中で左右を突き合わせるので、録音の時刻の揺れに左右されず、「曲の時刻」と鳴っている音のずれが出る
 const pageTools = () => {
-  window.__rec = { on: false, blocks: [] };
+  window.__rec = { on: false, blocks: [], ctx: null };
+  // いまゲームの音が流れている(閉じていない・いちばん最近に音が来た)出口。手本もここで広げて鳴らす
+  Object.defineProperty(window, '__mhCtx', { configurable: true, get: () => {
+    const live = (window.__mhCtxs || []).filter((c) => c.state !== 'closed');
+    return live.slice().sort((a, b) => (b.__heard || 0) - (a.__heard || 0))[0] || (window.__mhCtxs || []).slice(-1)[0] || null;
+  } });
   const orig = AudioNode.prototype.connect;
   AudioNode.prototype.connect = function (dest, ...rest) {
     try {
@@ -57,8 +62,15 @@ const pageTools = () => {
           const ref = ctx.createGain(); ref.channelCount = 1; ref.channelCountMode = 'explicit';
           orig.call(game, merger, 0, 0); orig.call(ref, merger, 0, 1); orig.call(merger, sp);
           sp.__mhTapSelf = true; orig.call(sp, dest);
-          sp.onaudioprocess = (e) => { if (!window.__rec.on) return; window.__rec.blocks.push({ L: new Float32Array(e.inputBuffer.getChannelData(0)), R: new Float32Array(e.inputBuffer.getChannelData(1)) }); };
-          ctx.__tap = { game, ref }; window.__mhCtx = ctx;
+          // 2026-12-20: 出口につなぐ AudioContext が2つ以上あると(効果音・作り直し)、最後につないだ物が閉じていて手本が鳴らず、
+          // 全部の位置が無音として測られていた。録るのは「いまゲームの音が流れている」1つだけにし、塊もその1つからだけ取る
+          sp.onaudioprocess = (e) => {
+            const L = e.inputBuffer.getChannelData(0);
+            for (let i = 0; i < L.length; i += 64) if (Math.abs(L[i]) > 1e-4) { ctx.__heard = performance.now(); break; }
+            if (!window.__rec.on || window.__rec.ctx !== ctx) return;
+            window.__rec.blocks.push({ L: new Float32Array(L), R: new Float32Array(e.inputBuffer.getChannelData(1)) });
+          };
+          ctx.__tap = { game, ref }; (window.__mhCtxs = window.__mhCtxs || []).push(ctx);
         }
         // 元の出口にもつなぐ(鳴り方は変えない)
         orig.call(this, ctx.__tap.game);
@@ -75,7 +87,7 @@ const pageTools = () => {
     const now = ctx.currentTime, at = now + 0.12, pos = h.rawSongTimeMs() / 1000 + lat + 0.12;
     src.start(at, pos);
     await sleep(130);
-    window.__rec.blocks = []; window.__rec.on = true;
+    window.__rec.blocks = []; window.__rec.ctx = ctx; window.__rec.on = true;
     await sleep(sec * 1000);
     window.__rec.on = false; try { src.stop(); src.disconnect(); } catch (e) {}
     const bl = window.__rec.blocks, n = bl.reduce((x, b) => x + b.L.length, 0), L = new Float32Array(n), R = new Float32Array(n);
