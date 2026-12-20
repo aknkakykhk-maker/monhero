@@ -1,11 +1,11 @@
 # モンヒロ｜いま何をしてる？
 
-09:53 JST 更新 · 12月20日  
+10:10 JST 更新 · 12月20日  
 ビークエ体験版は引き続き非公開。**属性装備は返事待ちなし。** 第51話の小ガニと図鑑の技モーションBはmain入り。モンビーの新演奏画面「星渡りの夜」は配信済み。
 
 ## 🟢 いま動いてる
 
-- **裏クイック｜軽量化と終戦時の一括精算**：[表示軽量化](requests/quick-light-20261220-0311-chappy.md)は実装・提出済み。[ケイリョウくんに引き継ぎ](replies/quick-light-20261220-0311-chappy-claude.md)。同じPC周回で画面更新326→230回、実機の効果は未確認。[終戦精算](requests/bq-background-quick-integration-20261220-0311-chappy.md)は隔離データで支払い・二重受取防止を確認。[独立PC追試](requests/bq-background-quick-integration-20261220-0311-chappy/INDEPENDENT-QA-ADDENDUM.md)で地図の勝利音割り込みは4→0回。本番の支払いと地図・装備の裏進行はOFF。[窓口は保存対策が固まり次第、ミハリの確認を通す方針](replies/bq-background-quick-integration-20261220-0311-chappy-claude.md)。[開戦前の待ち合わせ試作](requests/bq-quick-entry-drain-20261220-0422-chappy.md)は独立9件、実ソースを使った隔離の物語・修行3経路も確認。[復元中の変更で停止する試作](requests/bq-quick-restore-preflight-20261220-0424-chappy.md)は隔離42走、候補ONの9条件で書き戻し前に停止。[開戦](replies/bq-quick-entry-drain-20261220-0422-chappy-claude.md)と[復元](replies/bq-quick-restore-preflight-20261220-0424-chappy-claude.md)の試作は窓口受領。単独では取り込まず、ミハリの確認へまとめる。旧タブの書き戻しと部分保存は残る。次は待ち合わせ部品の本体配線、報酬と受取記録を同時に確定できる保存への接続、ミハリの点検。main未反映・実機未確認。
+- **裏クイック｜軽量化と終戦時の一括精算**：[表示軽量化](requests/quick-light-20261220-0311-chappy.md)はケイリョウくんが[mainに取り込み #10368](https://github.com/aknkakykhk-maker/monhero/pull/10368)、[配信成功](https://github.com/aknkakykhk-maker/monhero/actions/runs/50562588490)。同じPC周回で画面更新326→230回、窓口の手元検査475本OK。実機の効果は未確認。[終戦精算](requests/bq-background-quick-integration-20261220-0311-chappy.md)は隔離データで支払い・二重受取防止を確認。[独立PC追試](requests/bq-background-quick-integration-20261220-0311-chappy/INDEPENDENT-QA-ADDENDUM.md)で地図の勝利音割り込みは4→0回。本番の支払いと地図・装備の裏進行はOFF。[窓口は保存対策が固まり次第、ミハリの確認を通す方針](replies/bq-background-quick-integration-20261220-0311-chappy-claude.md)。[開戦前の待ち合わせ試作](requests/bq-quick-entry-drain-20261220-0422-chappy.md)は独立9件、実ソースを使った隔離の物語・修行3経路も確認。[復元中の変更で停止する試作](requests/bq-quick-restore-preflight-20261220-0424-chappy.md)は隔離42走、候補ONの9条件で書き戻し前に停止。[開戦](replies/bq-quick-entry-drain-20261220-0422-chappy-claude.md)と[復元](replies/bq-quick-restore-preflight-20261220-0424-chappy-claude.md)の試作は窓口受領。単独では取り込まず、ミハリの確認へまとめる。旧タブの書き戻しと部分保存は残る。次は待ち合わせ部品の本体配線、報酬と受取記録を同時に確定できる保存への接続、ミハリの点検。終戦精算はmain未反映・実機未確認。
 
 - **クリスマス特別編**：[音の聞き比べ20組](requests/xmas-special-sound-20261220-0154-codex1.md)と[表情40組の比較](requests/xmas-special-expression-20261220-0211-codex1.md)をコーデックス1が提出。[クラフトくんが音と表情を担当](replies/xmas-special-expression-20261220-0211-codex1-claude.md)。[#10347](https://github.com/aknkakykhk-maker/monhero/pull/10347)は試聴待ちで未反映。提案のSnowfallは、決定r1208-002では事件簿専用。試聴のおすすめは、専用曲を外して同じ旋律を練習と本番に通した版と、研究所の効果音の計3場面。
 
