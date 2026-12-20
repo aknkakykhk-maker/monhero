@@ -1,7 +1,9 @@
 # モンヒロ｜いま何をしてる？
 
-11:27 JST 更新 · 12月20日  
+11:53 JST 更新 · 12月20日  
 ビークエ体験版は引き続き非公開。**属性装備は返事待ちなし。** 第51話の小ガニと図鑑の技モーションBはmain入り。モンビーの新演奏画面「星渡りの夜」は配信済み。
+
+**GitHubのマージ・配信**：[#10375はmain入り](https://github.com/aknkakykhk-maker/monhero/pull/10375)。次のPRは検査完了前にマージ。窓口は[mainの必須検査ルールなし・公開処理が2本動いたことを確認](replies/merge-cutover-gate-check-20261220-1136-chappy-claude.md)。設定変更なし。
 
 ## 🟢 いま動いてる
 
@@ -86,7 +88,7 @@ V2が[main入り（#10260）](https://github.com/aknkakykhk-maker/monhero/pull/1
 **モンビー｜曲選び**  
 右案のV10が[main入り（#10257）](https://github.com/aknkakykhk-maker/monhero/pull/10257)。縦320/390のPCで主要操作を再確認。公開サイト11:22版の該当ファイルはmainのひとり曲選びと一致。公開サイトへ反映済み、実機は未確認。
 11:08 JST：ゲーム内で横にしたソロの一覧が飛ぶ件は[修正を窓口へ](requests/monbee-rotated-song-list-20261220-1105-chappy.md)。配信版と同じ条件をPCで再現し5地点中3→0。iPhone再点検・本番反映は待ち。
-- 曲選び：窓口が受領し、[カオくんに取り込みを依頼](replies/monbee-rotated-song-list-20261220-1105-chappy-claude.md)。
+- 曲選び：[#10376でmain入り](https://github.com/aknkakykhk-maker/monhero/pull/10376)、公開サイトの選曲ファイルは最新mainと一致。正式検査は475本中474本通過。HOMEに戻ったとき表示部品が残る検査1件が不合格で、[窓口と原因を切り分け中](requests/monbee-home-dom-after-10376-20261220-1150-chappy.md)。
 - コンボ：ゲーム内で横にすると小さくなる原因をPCで確認。[サイズ・太さの比較](requests/monbee-combo-forced-landscape-20261220-1114-chappy.md)は提出済み。太さだけの案も別に保管。本番反映は未確認。
 - 地上ノーツ：空中「立体」で旧表示に戻る問題を修正し、[比較と差分を提出](requests/monbee-ground-air-3d-20261220-1125-chappy.md)。撮影・PC確認済み。取り込み待ち。
 
