@@ -30,3 +30,18 @@ node "$D/summarize.cjs" "$OUT/whole" "$OUT/whole"
 3. 同じところからエピソードゼロ232段落を最後まで進めて戻り、さらに表紙を開いて閉じる。
 
 `current` は現在の挙動を再現できたか、`proposal` は開かなかった場合だけNEWが残るかを検査する。一般の保存データには触れず、隔離したテストページで初回だけエピローグの最終行をしおりに入れる。リロードした過去の読了を推測する仕組みは加えない。
+
+## 追試
+
+```sh
+W=390 MODE=whole CHECK_SCORE=1 MEASURE_OUTPUT=1 FAST=1 OUT="$OUT/output" node "$D/reader.cjs"
+for w in 320 390 844
+do
+  TONE_JS= W=$w MODE=whole FAST=1 OUT="$OUT/final" node "$D/reader.cjs"
+  TONE_JS= W=$w WK=1 MODE=whole FAST=1 REPLAY=off OUT="$OUT/wk-off" node "$D/reader.cjs"
+done
+OUT="$OUT" node "$D/proof.cjs" "$OUT"
+```
+
+- 1本目のみ同じTone.jsを使う。曲ありでは演奏中の曲が指定した1曲で全体のピークが正、環境音だけなら演奏中の曲なしで環境音のメーターが正、両方止める場面は両方の指定なしで演奏中の曲なしを確認。切替から約10秒を上限に待つ。無音指定でも効果音まで止まったとは判定しない。各転換の記録は [output.json](./output.json) に収録。
+- 2本目は外部のライブラリを遮断した条件。3本目は同じ遮断条件でWebKitの全編を確認し、音の良否は判定しない。どちらも本番へのアクセスはない。

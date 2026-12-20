@@ -35,8 +35,14 @@
 | 入口に戻る前 | 幅 | main | 案 |
 |---|---|---|---|
 | エピローグ読了で戻る | 320 | [現在](./320/current-return-13.jpg) | [試作](./320/proposal-return-13.jpg) |
+| エピローグ読了で戻る | 390 | [現在](./390/current-return-13.jpg) | [試作](./390/proposal-return-13.jpg) |
+| エピローグ読了で戻る | 844 | [現在](./844/current-return-13.jpg) | [試作](./844/proposal-return-13.jpg) |
 | ゼロの先頭を開いて戻る | 320 | [現在](./320/current-return-first.jpg) | [試作](./320/proposal-return-first.jpg) |
+| ゼロの先頭を開いて戻る | 390 | [現在](./390/current-return-first.jpg) | [試作](./390/proposal-return-first.jpg) |
+| ゼロの先頭を開いて戻る | 844 | [現在](./844/current-return-first.jpg) | [試作](./844/proposal-return-first.jpg) |
 | ゼロも最後まで読んで戻る | 320 | [現在](./320/current-return-14.jpg) | [試作](./320/proposal-return-14.jpg) |
+| ゼロも最後まで読んで戻る | 390 | [現在](./390/current-return-14.jpg) | [試作](./390/proposal-return-14.jpg) |
+| ゼロも最後まで読んで戻る | 844 | [現在](./844/current-return-14.jpg) | [試作](./844/proposal-return-14.jpg) |
 
 ## 入口からの再開と例外時の表示
 

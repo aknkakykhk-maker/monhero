@@ -1,0 +1,4251 @@
+{
+ "listening": {
+  "count": 136,
+  "confirmed": 136,
+  "confirmedMusic": 49,
+  "confirmedAtmosphere": 53,
+  "confirmedQuiet": 34,
+  "library": [
+   "original_prep",
+   "original_home",
+   "original_title",
+   "original_battle",
+   "melo_sparkling_pink_overture",
+   "senjou_no_shippuu"
+  ],
+  "unconfirmed": []
+ },
+ "cover": {
+  "count": 15,
+  "confirmed": 15,
+  "confirmedMusic": 15,
+  "confirmedAtmosphere": 0,
+  "confirmedQuiet": 0,
+  "library": [
+   "original_title"
+  ],
+  "unconfirmed": []
+ },
+ "measurements": [
+  {
+   "n": -1,
+   "i": 0,
+   "track": "original_title",
+   "room": "none",
+   "key": "original_title",
+   "ambient": "none",
+   "active": true,
+   "peak": 0.002708954270929098,
+   "amb": 0,
+   "playing": [
+    {
+     "kind": "bgm",
+     "key": "original_title",
+     "src": "bgm-title-theme.mp3",
+     "name": "タイトルテーマ"
+    }
+   ],
+   "outputSeen": true,
+   "ms": 648,
+   "retries": 0
+  },
+  {
+   "n": 1,
+   "i": 0,
+   "track": null,
+   "room": "snowMorning",
+   "key": null,
+   "ambient": "snowMorning",
+   "active": true,
+   "peak": 0,
+   "amb": 0.00038292027337973126,
+   "playing": [],
+   "outputSeen": true,
+   "ms": 1160,
+   "retries": 0
+  },
+  {
+   "n": 1,
+   "i": 11,
+   "track": "original_prep",
+   "room": "none",
+   "key": "original_prep",
+   "ambient": "none",
+   "active": true,
+   "peak": 0.0019063130021095276,
+   "amb": 0.0006614315714637251,
+   "playing": [
+    {
+     "kind": "bgm",
+     "key": "original_prep",
+     "src": "bgm-menu.mp3",
+     "name": "強化テーマ"
+    }
+   ],
+   "outputSeen": true,
+   "ms": 1395,
+   "retries": 0
+  },
+  {
+   "n": 1,
+   "i": 46,
+   "track": null,
+   "room": "room",
+   "key": null,
+   "ambient": "room",
+   "active": true,
+   "peak": 0,
+   "amb": 0.000046377152992750535,
+   "playing": [],
+   "outputSeen": true,
+   "ms": 1260,
+   "retries": 0
+  },
+  {
+   "n": 1,
+   "i": 96,
+   "track": "original_home",
+   "room": "none",
+   "key": "original_home",
+   "ambient": "none",
+   "active": true,
+   "peak": 0.0002130433131242171,
+   "amb": 0.00022214259798370963,
+   "playing": [
+    {
+     "kind": "bgm",
+     "key": "original_home",
+     "src": "bgm-title.mp3",
+     "name": "HOMEテーマ"
+    }
+   ],
+   "outputSeen": true,
+   "ms": 1999,
+   "retries": 0
+  },
+  {
+   "n": 1,
+   "i": 113,
+   "track": "original_title",
+   "room": "none",
+   "key": "original_title",
+   "ambient": "none",
+   "active": true,
+   "peak": 0.002736759139224887,
+   "amb": 0,
+   "playing": [
+    {
+     "kind": "bgm",
+     "key": "original_title",
+     "src": "bgm-title-theme.mp3",
+     "name": "タイトルテーマ"
+    }
+   ],
+   "outputSeen": true,
+   "ms": 581,
+   "retries": 0
+  },
+  {
+   "n": 1,
+   "i": 120,
+   "track": null,
+   "room": "none",
+   "key": null,
+   "ambient": "none",
+   "active": true,
+   "peak": 0,
+   "amb": 0,
+   "playing": [],
+   "outputSeen": true,
+   "ms": 751,
+   "retries": 0
+  },
+  {
+   "n": 1,
+   "i": 128,
+   "track": null,
+   "room": "snowMorning",
+   "key": null,
+   "ambient": "snowMorning",
+   "active": true,
+   "peak": 0,
+   "amb": 0.00005106798269449288,
+   "playing": [],
+   "outputSeen": true,
+   "ms": 1575,
+   "retries": 0
+  },
+  {
+   "n": 1,
+   "i": 144,
+   "track": null,
+   "room": "none",
+   "key": null,
+   "ambient": "none",
+   "active": true,
+   "peak": 0,
+   "amb": 0.0005640903182929393,
+   "playing": [],
+   "outputSeen": true,
+   "ms": 572,
+   "retries": 0
+  },
+  {
+   "n": 1,
+   "i": 178,
+   "track": "original_home",
+   "room": "none",
+   "key": "original_home",
+   "ambient": "none",
+   "active": true,
+   "peak": 0.000676541356369853,
+   "amb": 0,
+   "playing": [
+    {
+     "kind": "bgm",
+     "key": "original_home",
+     "src": "bgm-title.mp3",
+     "name": "HOMEテーマ"
+    }
+   ],
+   "outputSeen": true,
+   "ms": 583,
+   "retries": 0
+  },
+  {
+   "n": -2,
+   "i": 0,
+   "track": "original_title",
+   "room": "none",
+   "key": "original_title",
+   "ambient": "none",
+   "active": true,
+   "peak": 0.0025012209080159664,
+   "amb": 0,
+   "playing": [
+    {
+     "kind": "bgm",
+     "key": "original_title",
+     "src": "bgm-title-theme.mp3",
+     "name": "タイトルテーマ"
+    }
+   ],
+   "outputSeen": true,
+   "ms": 584,
+   "retries": 0
+  },
+  {
+   "n": 2,
+   "i": 0,
+   "track": null,
+   "room": "snowMorning",
+   "key": null,
+   "ambient": "snowMorning",
+   "active": true,
+   "peak": 0,
+   "amb": 0.0005727124305494445,
+   "playing": [],
+   "outputSeen": true,
+   "ms": 851,
+   "retries": 0
+  },
+  {
+   "n": 2,
+   "i": 16,
+   "track": "original_prep",
+   "room": "none",
+   "key": "original_prep",
+   "ambient": "none",
+   "active": true,
+   "peak": 0.0019063130021095276,
+   "amb": 0.00029648918136048266,
+   "playing": [
+    {
+     "kind": "bgm",
+     "key": "original_prep",
+     "src": "bgm-menu.mp3",
+     "name": "強化テーマ"
+    }
+   ],
+   "outputSeen": true,
+   "ms": 772,
+   "retries": 0
+  },
+  {
+   "n": 2,
+   "i": 79,
+   "track": "original_home",
+   "room": "none",
+   "key": "original_home",
+   "ambient": "none",
+   "active": true,
+   "peak": 0.00154575752094388,
+   "amb": 0,
+   "playing": [
+    {
+     "kind": "bgm",
+     "key": "original_home",
+     "src": "bgm-title.mp3",
+     "name": "HOMEテーマ"
+    }
+   ],
+   "outputSeen": true,
+   "ms": 738,
+   "retries": 0
+  },
+  {
+   "n": 2,
+   "i": 144,
+   "track": null,
+   "room": "none",
+   "key": null,
+   "ambient": "none",
+   "active": true,
+   "peak": 0,
+   "amb": 0,
+   "playing": [],
+   "outputSeen": true,
+   "ms": 595,
+   "retries": 0
+  },
+  {
+   "n": 2,
+   "i": 152,
+   "track": null,
+   "room": "snowMorning",
+   "key": null,
+   "ambient": "snowMorning",
+   "active": true,
+   "peak": 0,
+   "amb": 0.00036486401995909125,
+   "playing": [],
+   "outputSeen": true,
+   "ms": 2366,
+   "retries": 0
+  },
+  {
+   "n": 2,
+   "i": 194,
+   "track": "original_home",
+   "room": "none",
+   "key": "original_home",
+   "ambient": "none",
+   "active": true,
+   "peak": 0.00007722032751189545,
+   "amb": 0.0003775653643237414,
+   "playing": [
+    {
+     "kind": "bgm",
+     "key": "original_home",
+     "src": "bgm-title.mp3",
+     "name": "HOMEテーマ"
+    }
+   ],
+   "outputSeen": true,
+   "ms": 910,
+   "retries": 0
+  },
+  {
+   "n": 2,
+   "i": 264,
+   "track": null,
+   "room": "snowMorning",
+   "key": null,
+   "ambient": "snowMorning",
+   "active": true,
+   "peak": 0,
+   "amb": 0.00002001412045959884,
+   "playing": [],
+   "outputSeen": true,
+   "ms": 1420,
+   "retries": 0
+  },
+  {
+   "n": -3,
+   "i": 0,
+   "track": "original_title",
+   "room": "none",
+   "key": "original_title",
+   "ambient": "none",
+   "active": true,
+   "peak": 0.0025012209080159664,
+   "amb": 0.0003865124820559101,
+   "playing": [
+    {
+     "kind": "bgm",
+     "key": "original_title",
+     "src": "bgm-title-theme.mp3",
+     "name": "タイトルテーマ"
+    }
+   ],
+   "outputSeen": true,
+   "ms": 585,
+   "retries": 0
+  },
+  {
+   "n": 3,
+   "i": 0,
+   "track": "original_prep",
+   "room": "none",
+   "key": "original_prep",
+   "ambient": "none",
+   "active": true,
+   "peak": 0.0006040627486072481,
+   "amb": 0,
+   "playing": [
+    {
+     "kind": "bgm",
+     "key": "original_prep",
+     "src": "bgm-menu.mp3",
+     "name": "強化テーマ"
+    }
+   ],
+   "outputSeen": true,
+   "ms": 730,
+   "retries": 0
+  },
+  {
+   "n": 3,
+   "i": 66,
+   "track": null,
+   "room": "snowMorning",
+   "key": null,
+   "ambient": "snowMorning",
+   "active": true,
+   "peak": 0,
+   "amb": 0.000020163705660685304,
+   "playing": [],
+   "outputSeen": true,
+   "ms": 1600,
+   "retries": 0
+  },
+  {
+   "n": 3,
+   "i": 100,
+   "track": "original_battle",
+   "room": "none",
+   "key": "original_battle",
+   "ambient": "none",
+   "active": true,
+   "peak": 0.000015353038179455325,
+   "amb": 0.00038679668194691676,
+   "playing": [
+    {
+     "kind": "bgm",
+     "key": "original_battle",
+     "src": "bgm-battle.mp3",
+     "name": "バトルテーマ"
+    }
+   ],
+   "outputSeen": true,
+   "ms": 2294,
+   "retries": 0
+  },
+  {
+   "n": 3,
+   "i": 159,
+   "track": null,
+   "room": "snowMorning",
+   "key": null,
+   "ambient": "snowMorning",
+   "active": true,
+   "peak": 0,
+   "amb": 0.00022221175508187327,
+   "playing": [],
+   "outputSeen": true,
+   "ms": 2739,
+   "retries": 0
+  },
+  {
+   "n": 3,
+   "i": 175,
+   "track": null,
+   "room": "none",
+   "key": null,
+   "ambient": "none",
+   "active": true,
+   "peak": 0,
+   "amb": 0.0005280484447724032,
+   "playing": [],
+   "outputSeen": true,
+   "ms": 596,
+   "retries": 0
+  },
+  {
+   "n": 3,
+   "i": 201,
+   "track": "original_home",
+   "room": "none",
+   "key": "original_home",
+   "ambient": "none",
+   "active": true,
+   "peak": 0.0002130433131242171,
+   "amb": 0,
+   "playing": [
+    {
+     "kind": "bgm",
+     "key": "original_home",
+     "src": "bgm-title.mp3",
+     "name": "HOMEテーマ"
+    }
+   ],
+   "outputSeen": true,
+   "ms": 649,
+   "retries": 0
+  },
+  {
+   "n": 3,
+   "i": 270,
+   "track": null,
+   "room": "snowMorning",
+   "key": null,
+   "ambient": "snowMorning",
+   "active": true,
+   "peak": 0,
+   "amb": 0.000287419528837625,
+   "playing": [],
+   "outputSeen": true,
+   "ms": 2585,
+   "retries": 0
+  },
+  {
+   "n": -4,
+   "i": 0,
+   "track": "original_title",
+   "room": "none",
+   "key": "original_title",
+   "ambient": "none",
+   "active": true,
+   "peak": 0.0025012209080159664,
+   "amb": 0.0003037392237764607,
+   "playing": [
+    {
+     "kind": "bgm",
+     "key": "original_title",
+     "src": "bgm-title-theme.mp3",
+     "name": "タイトルテーマ"
+    }
+   ],
+   "outputSeen": true,
+   "ms": 582,
+   "retries": 0
+  },
+  {
+   "n": 4,
+   "i": 0,
+   "track": null,
+   "room": "snowMorning",
+   "key": null,
+   "ambient": "snowMorning",
+   "active": true,
+   "peak": 0,
+   "amb": 0.0009078688921742068,
+   "playing": [],
+   "outputSeen": true,
+   "ms": 1149,
+   "retries": 0
+  },
+  {
+   "n": 4,
+   "i": 9,
+   "track": "original_prep",
+   "room": "none",
+   "key": "original_prep",
+   "ambient": "none",
+   "active": true,
+   "peak": 0.0016061265487223864,
+   "amb": 0.0004913588804840773,
+   "playing": [
+    {
+     "kind": "bgm",
+     "key": "original_prep",
+     "src": "bgm-menu.mp3",
+     "name": "強化テーマ"
+    }
+   ],
+   "outputSeen": true,
+   "ms": 1219,
+   "retries": 0
+  },
+  {
+   "n": 4,
+   "i": 45,
+   "track": null,
+   "room": "room",
+   "key": null,
+   "ambient": "room",
+   "active": true,
+   "peak": 0,
+   "amb": 0.000039462770466201515,
+   "playing": [],
+   "outputSeen": true,
+   "ms": 1520,
+   "retries": 0
+  },
+  {
+   "n": 4,
+   "i": 84,
+   "track": "original_home",
+   "room": "none",
+   "key": "original_home",
+   "ambient": "none",
+   "active": true,
+   "peak": 0.0000013903868421039078,
+   "amb": 0.0002580437852671503,
+   "playing": [
+    {
+     "kind": "bgm",
+     "key": "original_home",
+     "src": "bgm-title.mp3",
+     "name": "HOMEテーマ"
+    }
+   ],
+   "outputSeen": true,
+   "ms": 711,
+   "retries": 0
+  },
+  {
+   "n": 4,
+   "i": 153,
+   "track": null,
+   "room": "none",
+   "key": null,
+   "ambient": "none",
+   "active": true,
+   "peak": 0,
+   "amb": 0,
+   "playing": [],
+   "outputSeen": true,
+   "ms": 571,
+   "retries": 0
+  },
+  {
+   "n": 4,
+   "i": 187,
+   "track": null,
+   "room": "snowMorning",
+   "key": null,
+   "ambient": "snowMorning",
+   "active": true,
+   "peak": 0,
+   "amb": 0.00010428237238551977,
+   "playing": [],
+   "outputSeen": true,
+   "ms": 1057,
+   "retries": 0
+  },
+  {
+   "n": 4,
+   "i": 238,
+   "track": "original_title",
+   "room": "none",
+   "key": "original_title",
+   "ambient": "none",
+   "active": true,
+   "peak": 0.0027981328312307596,
+   "amb": 0.0004612035880482472,
+   "playing": [
+    {
+     "kind": "bgm",
+     "key": "original_title",
+     "src": "bgm-title-theme.mp3",
+     "name": "タイトルテーマ"
+    }
+   ],
+   "outputSeen": true,
+   "ms": 821,
+   "retries": 0
+  },
+  {
+   "n": 4,
+   "i": 257,
+   "track": null,
+   "room": "none",
+   "key": null,
+   "ambient": "none",
+   "active": true,
+   "peak": 0,
+   "amb": 0,
+   "playing": [],
+   "outputSeen": true,
+   "ms": 577,
+   "retries": 0
+  },
+  {
+   "n": 4,
+   "i": 263,
+   "track": "original_title",
+   "room": "none",
+   "key": "original_title",
+   "ambient": "none",
+   "active": true,
+   "peak": 0.002736759139224887,
+   "amb": 0,
+   "playing": [
+    {
+     "kind": "bgm",
+     "key": "original_title",
+     "src": "bgm-title-theme.mp3",
+     "name": "タイトルテーマ"
+    }
+   ],
+   "outputSeen": true,
+   "ms": 719,
+   "retries": 0
+  },
+  {
+   "n": 4,
+   "i": 284,
+   "track": null,
+   "room": "none",
+   "key": null,
+   "ambient": "none",
+   "active": true,
+   "peak": 0,
+   "amb": 0,
+   "playing": [],
+   "outputSeen": true,
+   "ms": 794,
+   "retries": 0
+  },
+  {
+   "n": 4,
+   "i": 310,
+   "track": "original_title",
+   "room": "none",
+   "key": "original_title",
+   "ambient": "none",
+   "active": true,
+   "peak": 0.0027981328312307596,
+   "amb": 0,
+   "playing": [
+    {
+     "kind": "bgm",
+     "key": "original_title",
+     "src": "bgm-title-theme.mp3",
+     "name": "タイトルテーマ"
+    }
+   ],
+   "outputSeen": true,
+   "ms": 583,
+   "retries": 0
+  },
+  {
+   "n": 4,
+   "i": 324,
+   "track": null,
+   "room": "none",
+   "key": null,
+   "ambient": "none",
+   "active": true,
+   "peak": 0,
+   "amb": 0,
+   "playing": [],
+   "outputSeen": true,
+   "ms": 602,
+   "retries": 0
+  },
+  {
+   "n": 4,
+   "i": 353,
+   "track": null,
+   "room": "snowMorning",
+   "key": null,
+   "ambient": "snowMorning",
+   "active": true,
+   "peak": 0,
+   "amb": 0.00009463251865642011,
+   "playing": [],
+   "outputSeen": true,
+   "ms": 1300,
+   "retries": 0
+  },
+  {
+   "n": 4,
+   "i": 362,
+   "track": null,
+   "room": "room",
+   "key": null,
+   "ambient": "room",
+   "active": true,
+   "peak": 0,
+   "amb": 0.00033414017471504004,
+   "playing": [],
+   "outputSeen": true,
+   "ms": 935,
+   "retries": 0
+  },
+  {
+   "n": -5,
+   "i": 0,
+   "track": "original_title",
+   "room": "none",
+   "key": "original_title",
+   "ambient": "none",
+   "active": true,
+   "peak": 0.0025012209080159664,
+   "amb": 0.00025215209150434014,
+   "playing": [
+    {
+     "kind": "bgm",
+     "key": "original_title",
+     "src": "bgm-title-theme.mp3",
+     "name": "タイトルテーマ"
+    }
+   ],
+   "outputSeen": true,
+   "ms": 579,
+   "retries": 0
+  },
+  {
+   "n": 5,
+   "i": 0,
+   "track": null,
+   "room": "none",
+   "key": null,
+   "ambient": "none",
+   "active": true,
+   "peak": 0,
+   "amb": 0,
+   "playing": [],
+   "outputSeen": true,
+   "ms": 574,
+   "retries": 0
+  },
+  {
+   "n": 5,
+   "i": 71,
+   "track": "original_prep",
+   "room": "none",
+   "key": "original_prep",
+   "ambient": "none",
+   "active": true,
+   "peak": 0.0019063130021095276,
+   "amb": 0,
+   "playing": [
+    {
+     "kind": "bgm",
+     "key": "original_prep",
+     "src": "bgm-menu.mp3",
+     "name": "強化テーマ"
+    }
+   ],
+   "outputSeen": true,
+   "ms": 607,
+   "retries": 0
+  },
+  {
+   "n": 5,
+   "i": 81,
+   "track": "original_home",
+   "room": "none",
+   "key": "original_home",
+   "ambient": "none",
+   "active": true,
+   "peak": 0.000932808849029243,
+   "amb": 0,
+   "playing": [
+    {
+     "kind": "bgm",
+     "key": "original_home",
+     "src": "bgm-title.mp3",
+     "name": "HOMEテーマ"
+    }
+   ],
+   "outputSeen": true,
+   "ms": 620,
+   "retries": 0
+  },
+  {
+   "n": 5,
+   "i": 91,
+   "track": null,
+   "room": "none",
+   "key": null,
+   "ambient": "none",
+   "active": true,
+   "peak": 0,
+   "amb": 0,
+   "playing": [],
+   "outputSeen": true,
+   "ms": 585,
+   "retries": 0
+  },
+  {
+   "n": 5,
+   "i": 113,
+   "track": null,
+   "room": "snowMorning",
+   "key": null,
+   "ambient": "snowMorning",
+   "active": true,
+   "peak": 0,
+   "amb": 0.00006937396689413796,
+   "playing": [],
+   "outputSeen": true,
+   "ms": 824,
+   "retries": 0
+  },
+  {
+   "n": 5,
+   "i": 145,
+   "track": null,
+   "room": "room",
+   "key": null,
+   "ambient": "room",
+   "active": true,
+   "peak": 0,
+   "amb": 0.00035028886030269424,
+   "playing": [],
+   "outputSeen": true,
+   "ms": 835,
+   "retries": 0
+  },
+  {
+   "n": 5,
+   "i": 191,
+   "track": null,
+   "room": "snowMorning",
+   "key": null,
+   "ambient": "snowMorning",
+   "active": true,
+   "peak": 0,
+   "amb": 0.0002690629031552485,
+   "playing": [],
+   "outputSeen": true,
+   "ms": 849,
+   "retries": 0
+  },
+  {
+   "n": 5,
+   "i": 226,
+   "track": "original_prep",
+   "room": "none",
+   "key": "original_prep",
+   "ambient": "none",
+   "active": true,
+   "peak": 0.0019063130021095276,
+   "amb": 0.0004521030269864456,
+   "playing": [
+    {
+     "kind": "bgm",
+     "key": "original_prep",
+     "src": "bgm-menu.mp3",
+     "name": "強化テーマ"
+    }
+   ],
+   "outputSeen": true,
+   "ms": 659,
+   "retries": 0
+  },
+  {
+   "n": 5,
+   "i": 283,
+   "track": null,
+   "room": "room",
+   "key": null,
+   "ambient": "room",
+   "active": true,
+   "peak": 0,
+   "amb": 0.000017907313370447114,
+   "playing": [],
+   "outputSeen": true,
+   "ms": 948,
+   "retries": 0
+  },
+  {
+   "n": 5,
+   "i": 294,
+   "track": null,
+   "room": "none",
+   "key": null,
+   "ambient": "none",
+   "active": true,
+   "peak": 0,
+   "amb": 0.00017091897780114132,
+   "playing": [],
+   "outputSeen": true,
+   "ms": 564,
+   "retries": 0
+  },
+  {
+   "n": 5,
+   "i": 353,
+   "track": "original_home",
+   "room": "none",
+   "key": "original_home",
+   "ambient": "none",
+   "active": true,
+   "peak": 0.00154575752094388,
+   "amb": 0,
+   "playing": [
+    {
+     "kind": "bgm",
+     "key": "original_home",
+     "src": "bgm-title.mp3",
+     "name": "HOMEテーマ"
+    }
+   ],
+   "outputSeen": true,
+   "ms": 600,
+   "retries": 0
+  },
+  {
+   "n": 5,
+   "i": 369,
+   "track": null,
+   "room": "none",
+   "key": null,
+   "ambient": "none",
+   "active": true,
+   "peak": 0,
+   "amb": 0,
+   "playing": [],
+   "outputSeen": true,
+   "ms": 571,
+   "retries": 0
+  },
+  {
+   "n": -6,
+   "i": 0,
+   "track": "original_title",
+   "room": "none",
+   "key": "original_title",
+   "ambient": "none",
+   "active": true,
+   "peak": 0.0023767808452248573,
+   "amb": 0,
+   "playing": [
+    {
+     "kind": "bgm",
+     "key": "original_title",
+     "src": "bgm-title-theme.mp3",
+     "name": "タイトルテーマ"
+    }
+   ],
+   "outputSeen": true,
+   "ms": 593,
+   "retries": 0
+  },
+  {
+   "n": 6,
+   "i": 0,
+   "track": "original_prep",
+   "room": "none",
+   "key": "original_prep",
+   "ambient": "none",
+   "active": true,
+   "peak": 0.0006040627486072481,
+   "amb": 0,
+   "playing": [
+    {
+     "kind": "bgm",
+     "key": "original_prep",
+     "src": "bgm-menu.mp3",
+     "name": "強化テーマ"
+    }
+   ],
+   "outputSeen": true,
+   "ms": 600,
+   "retries": 0
+  },
+  {
+   "n": 6,
+   "i": 51,
+   "track": "original_home",
+   "room": "none",
+   "key": "original_home",
+   "ambient": "none",
+   "active": true,
+   "peak": 0.001065150834619999,
+   "amb": 0,
+   "playing": [
+    {
+     "kind": "bgm",
+     "key": "original_home",
+     "src": "bgm-title.mp3",
+     "name": "HOMEテーマ"
+    }
+   ],
+   "outputSeen": true,
+   "ms": 885,
+   "retries": 0
+  },
+  {
+   "n": 6,
+   "i": 82,
+   "track": null,
+   "room": "fire",
+   "key": null,
+   "ambient": "fire",
+   "active": true,
+   "peak": 0,
+   "amb": 0.00009679052446024521,
+   "playing": [],
+   "outputSeen": true,
+   "ms": 837,
+   "retries": 0
+  },
+  {
+   "n": 6,
+   "i": 105,
+   "track": "original_prep",
+   "room": "none",
+   "key": "original_prep",
+   "ambient": "none",
+   "active": true,
+   "peak": 0.002094714203849435,
+   "amb": 0.0006533772139945939,
+   "playing": [
+    {
+     "kind": "bgm",
+     "key": "original_prep",
+     "src": "bgm-menu.mp3",
+     "name": "強化テーマ"
+    }
+   ],
+   "outputSeen": true,
+   "ms": 1607,
+   "retries": 0
+  },
+  {
+   "n": 6,
+   "i": 144,
+   "track": null,
+   "room": "none",
+   "key": null,
+   "ambient": "none",
+   "active": true,
+   "peak": 0,
+   "amb": 0,
+   "playing": [],
+   "outputSeen": true,
+   "ms": 592,
+   "retries": 0
+  },
+  {
+   "n": 6,
+   "i": 151,
+   "track": "original_home",
+   "room": "none",
+   "key": "original_home",
+   "ambient": "none",
+   "active": true,
+   "peak": 0.0013043908402323723,
+   "amb": 0,
+   "playing": [
+    {
+     "kind": "bgm",
+     "key": "original_home",
+     "src": "bgm-title.mp3",
+     "name": "HOMEテーマ"
+    }
+   ],
+   "outputSeen": true,
+   "ms": 1343,
+   "retries": 0
+  },
+  {
+   "n": 6,
+   "i": 193,
+   "track": "original_prep",
+   "room": "none",
+   "key": "original_prep",
+   "ambient": "none",
+   "active": true,
+   "peak": 0.0019063130021095276,
+   "amb": 0,
+   "playing": [
+    {
+     "kind": "bgm",
+     "key": "original_prep",
+     "src": "bgm-menu.mp3",
+     "name": "強化テーマ"
+    }
+   ],
+   "outputSeen": true,
+   "ms": 601,
+   "retries": 0
+  },
+  {
+   "n": 6,
+   "i": 259,
+   "track": "original_home",
+   "room": "none",
+   "key": "original_home",
+   "ambient": "none",
+   "active": true,
+   "peak": 0.00154575752094388,
+   "amb": 0,
+   "playing": [
+    {
+     "kind": "bgm",
+     "key": "original_home",
+     "src": "bgm-title.mp3",
+     "name": "HOMEテーマ"
+    }
+   ],
+   "outputSeen": true,
+   "ms": 598,
+   "retries": 0
+  },
+  {
+   "n": 6,
+   "i": 280,
+   "track": null,
+   "room": "none",
+   "key": null,
+   "ambient": "none",
+   "active": true,
+   "peak": 0,
+   "amb": 0,
+   "playing": [],
+   "outputSeen": true,
+   "ms": 650,
+   "retries": 0
+  },
+  {
+   "n": 6,
+   "i": 295,
+   "track": "melo_sparkling_pink_overture",
+   "room": "none",
+   "key": "melo_sparkling_pink_overture",
+   "ambient": "none",
+   "active": true,
+   "peak": 0.000007801622814440634,
+   "amb": 0,
+   "playing": [
+    {
+     "kind": "bgm",
+     "key": "melo_sparkling_pink_overture",
+     "src": "bgm-sparkling-pink-overture.mp3",
+     "name": "Sparkling Pink Overture"
+    }
+   ],
+   "outputSeen": true,
+   "ms": 1581,
+   "retries": 0
+  },
+  {
+   "n": 6,
+   "i": 318,
+   "track": "original_prep",
+   "room": "none",
+   "key": "original_prep",
+   "ambient": "none",
+   "active": true,
+   "peak": 0.0019063130021095276,
+   "amb": 0,
+   "playing": [
+    {
+     "kind": "bgm",
+     "key": "original_prep",
+     "src": "bgm-menu.mp3",
+     "name": "強化テーマ"
+    }
+   ],
+   "outputSeen": true,
+   "ms": 948,
+   "retries": 0
+  },
+  {
+   "n": 6,
+   "i": 380,
+   "track": null,
+   "room": "room",
+   "key": null,
+   "ambient": "room",
+   "active": true,
+   "peak": 0,
+   "amb": 0.00017193127552146784,
+   "playing": [],
+   "outputSeen": true,
+   "ms": 2368,
+   "retries": 0
+  },
+  {
+   "n": 6,
+   "i": 419,
+   "track": null,
+   "room": "none",
+   "key": null,
+   "ambient": "none",
+   "active": true,
+   "peak": 0,
+   "amb": 0.00040345219221502753,
+   "playing": [],
+   "outputSeen": true,
+   "ms": 596,
+   "retries": 0
+  },
+  {
+   "n": 6,
+   "i": 423,
+   "track": "melo_sparkling_pink_overture",
+   "room": "none",
+   "key": "melo_sparkling_pink_overture",
+   "ambient": "none",
+   "active": true,
+   "peak": 0.000007801622814440634,
+   "amb": 0.000015923383726144345,
+   "playing": [
+    {
+     "kind": "bgm",
+     "key": "melo_sparkling_pink_overture",
+     "src": "bgm-sparkling-pink-overture.mp3",
+     "name": "Sparkling Pink Overture"
+    }
+   ],
+   "outputSeen": true,
+   "ms": 1154,
+   "retries": 0
+  },
+  {
+   "n": -7,
+   "i": 0,
+   "track": "original_title",
+   "room": "none",
+   "key": "original_title",
+   "ambient": "none",
+   "active": true,
+   "peak": 0.0025012209080159664,
+   "amb": 0,
+   "playing": [
+    {
+     "kind": "bgm",
+     "key": "original_title",
+     "src": "bgm-title-theme.mp3",
+     "name": "タイトルテーマ"
+    }
+   ],
+   "outputSeen": true,
+   "ms": 581,
+   "retries": 0
+  },
+  {
+   "n": 7,
+   "i": 0,
+   "track": "melo_sparkling_pink_overture",
+   "room": "none",
+   "key": "melo_sparkling_pink_overture",
+   "ambient": "none",
+   "active": true,
+   "peak": 0.0012022650334984064,
+   "amb": 0,
+   "playing": [
+    {
+     "kind": "bgm",
+     "key": "melo_sparkling_pink_overture",
+     "src": "bgm-sparkling-pink-overture.mp3",
+     "name": "Sparkling Pink Overture"
+    }
+   ],
+   "outputSeen": true,
+   "ms": 558,
+   "retries": 0
+  },
+  {
+   "n": 7,
+   "i": 19,
+   "track": null,
+   "room": "none",
+   "key": null,
+   "ambient": "none",
+   "active": true,
+   "peak": 0,
+   "amb": 0,
+   "playing": [],
+   "outputSeen": true,
+   "ms": 596,
+   "retries": 0
+  },
+  {
+   "n": 7,
+   "i": 29,
+   "track": "original_prep",
+   "room": "none",
+   "key": "original_prep",
+   "ambient": "none",
+   "active": true,
+   "peak": 0.0018719478975981474,
+   "amb": 0,
+   "playing": [
+    {
+     "kind": "bgm",
+     "key": "original_prep",
+     "src": "bgm-menu.mp3",
+     "name": "強化テーマ"
+    }
+   ],
+   "outputSeen": true,
+   "ms": 579,
+   "retries": 0
+  },
+  {
+   "n": 7,
+   "i": 60,
+   "track": null,
+   "room": "none",
+   "key": null,
+   "ambient": "none",
+   "active": true,
+   "peak": 0,
+   "amb": 0,
+   "playing": [],
+   "outputSeen": true,
+   "ms": 832,
+   "retries": 0
+  },
+  {
+   "n": 7,
+   "i": 122,
+   "track": "original_title",
+   "room": "none",
+   "key": "original_title",
+   "ambient": "none",
+   "active": true,
+   "peak": 0.002736759139224887,
+   "amb": 0,
+   "playing": [
+    {
+     "kind": "bgm",
+     "key": "original_title",
+     "src": "bgm-title-theme.mp3",
+     "name": "タイトルテーマ"
+    }
+   ],
+   "outputSeen": true,
+   "ms": 582,
+   "retries": 0
+  },
+  {
+   "n": 7,
+   "i": 156,
+   "track": null,
+   "room": "none",
+   "key": null,
+   "ambient": "none",
+   "active": true,
+   "peak": 0,
+   "amb": 0,
+   "playing": [],
+   "outputSeen": true,
+   "ms": 632,
+   "retries": 0
+  },
+  {
+   "n": 7,
+   "i": 171,
+   "track": null,
+   "room": "fire",
+   "key": null,
+   "ambient": "fire",
+   "active": true,
+   "peak": 0,
+   "amb": 0.00006242498613515846,
+   "playing": [],
+   "outputSeen": true,
+   "ms": 1163,
+   "retries": 0
+  },
+  {
+   "n": 7,
+   "i": 216,
+   "track": null,
+   "room": "room",
+   "key": null,
+   "ambient": "room",
+   "active": true,
+   "peak": 0,
+   "amb": 0.0006605759666897093,
+   "playing": [],
+   "outputSeen": true,
+   "ms": 925,
+   "retries": 0
+  },
+  {
+   "n": 7,
+   "i": 223,
+   "track": null,
+   "room": "snowMorning",
+   "key": null,
+   "ambient": "snowMorning",
+   "active": true,
+   "peak": 0,
+   "amb": 0.00003617817631166314,
+   "playing": [],
+   "outputSeen": true,
+   "ms": 1424,
+   "retries": 0
+  },
+  {
+   "n": 7,
+   "i": 230,
+   "track": null,
+   "room": "room",
+   "key": null,
+   "ambient": "room",
+   "active": true,
+   "peak": 0,
+   "amb": 0.0004637219991296981,
+   "playing": [],
+   "outputSeen": true,
+   "ms": 850,
+   "retries": 0
+  },
+  {
+   "n": -8,
+   "i": 0,
+   "track": "original_title",
+   "room": "none",
+   "key": "original_title",
+   "ambient": "none",
+   "active": true,
+   "peak": 0.001984767382964492,
+   "amb": 0.00021536235312088304,
+   "playing": [
+    {
+     "kind": "bgm",
+     "key": "original_title",
+     "src": "bgm-title-theme.mp3",
+     "name": "タイトルテーマ"
+    }
+   ],
+   "outputSeen": true,
+   "ms": 690,
+   "retries": 0
+  },
+  {
+   "n": 8,
+   "i": 0,
+   "track": null,
+   "room": "room",
+   "key": null,
+   "ambient": "room",
+   "active": true,
+   "peak": 0,
+   "amb": 0.0003606949506809436,
+   "playing": [],
+   "outputSeen": true,
+   "ms": 853,
+   "retries": 0
+  },
+  {
+   "n": 8,
+   "i": 32,
+   "track": "original_home",
+   "room": "none",
+   "key": "original_home",
+   "ambient": "none",
+   "active": true,
+   "peak": 0.00016460882034152746,
+   "amb": 0.0002430255124635374,
+   "playing": [
+    {
+     "kind": "bgm",
+     "key": "original_home",
+     "src": "bgm-title.mp3",
+     "name": "HOMEテーマ"
+    }
+   ],
+   "outputSeen": true,
+   "ms": 2484,
+   "retries": 0
+  },
+  {
+   "n": 8,
+   "i": 59,
+   "track": null,
+   "room": "snowMorning",
+   "key": null,
+   "ambient": "snowMorning",
+   "active": true,
+   "peak": 0,
+   "amb": 0.00003888646908949195,
+   "playing": [],
+   "outputSeen": true,
+   "ms": 1850,
+   "retries": 0
+  },
+  {
+   "n": 8,
+   "i": 105,
+   "track": "original_prep",
+   "room": "none",
+   "key": "original_prep",
+   "ambient": "none",
+   "active": true,
+   "peak": 0.001809938345104456,
+   "amb": 0.00039709967986915293,
+   "playing": [
+    {
+     "kind": "bgm",
+     "key": "original_prep",
+     "src": "bgm-menu.mp3",
+     "name": "強化テーマ"
+    }
+   ],
+   "outputSeen": true,
+   "ms": 573,
+   "retries": 0
+  },
+  {
+   "n": 8,
+   "i": 117,
+   "track": null,
+   "room": "room",
+   "key": null,
+   "ambient": "room",
+   "active": true,
+   "peak": 0,
+   "amb": 0.000007936846981093986,
+   "playing": [],
+   "outputSeen": true,
+   "ms": 1034,
+   "retries": 0
+  },
+  {
+   "n": 8,
+   "i": 216,
+   "track": "original_home",
+   "room": "none",
+   "key": "original_home",
+   "ambient": "none",
+   "active": true,
+   "peak": 0.0002130433131242171,
+   "amb": 0.00032427520864444364,
+   "playing": [
+    {
+     "kind": "bgm",
+     "key": "original_home",
+     "src": "bgm-title.mp3",
+     "name": "HOMEテーマ"
+    }
+   ],
+   "outputSeen": true,
+   "ms": 574,
+   "retries": 0
+  },
+  {
+   "n": 8,
+   "i": 231,
+   "track": null,
+   "room": "room",
+   "key": null,
+   "ambient": "room",
+   "active": true,
+   "peak": 0,
+   "amb": 0.00017603190500383792,
+   "playing": [],
+   "outputSeen": true,
+   "ms": 2378,
+   "retries": 0
+  },
+  {
+   "n": 8,
+   "i": 248,
+   "track": null,
+   "room": "none",
+   "key": null,
+   "ambient": "none",
+   "active": true,
+   "peak": 0,
+   "amb": 0.00030459459065375387,
+   "playing": [],
+   "outputSeen": true,
+   "ms": 559,
+   "retries": 0
+  },
+  {
+   "n": 8,
+   "i": 306,
+   "track": null,
+   "room": "room",
+   "key": null,
+   "ambient": "room",
+   "active": true,
+   "peak": 0,
+   "amb": 0.00003742619257038202,
+   "playing": [],
+   "outputSeen": true,
+   "ms": 951,
+   "retries": 0
+  },
+  {
+   "n": 8,
+   "i": 322,
+   "track": null,
+   "room": "snowMorning",
+   "key": null,
+   "ambient": "snowMorning",
+   "active": true,
+   "peak": 0,
+   "amb": 0.00011707735420942197,
+   "playing": [],
+   "outputSeen": true,
+   "ms": 1154,
+   "retries": 0
+  },
+  {
+   "n": -9,
+   "i": 0,
+   "track": "original_title",
+   "room": "none",
+   "key": "original_title",
+   "ambient": "none",
+   "active": true,
+   "peak": 0.0025012209080159664,
+   "amb": 0.00028838311389510366,
+   "playing": [
+    {
+     "kind": "bgm",
+     "key": "original_title",
+     "src": "bgm-title-theme.mp3",
+     "name": "タイトルテーマ"
+    }
+   ],
+   "outputSeen": true,
+   "ms": 574,
+   "retries": 0
+  },
+  {
+   "n": 9,
+   "i": 0,
+   "track": null,
+   "room": "none",
+   "key": null,
+   "ambient": "none",
+   "active": true,
+   "peak": 0,
+   "amb": 0,
+   "playing": [],
+   "outputSeen": true,
+   "ms": 571,
+   "retries": 0
+  },
+  {
+   "n": 9,
+   "i": 28,
+   "track": null,
+   "room": "snowMorning",
+   "key": null,
+   "ambient": "snowMorning",
+   "active": true,
+   "peak": 0,
+   "amb": 0.0003703062423105332,
+   "playing": [],
+   "outputSeen": true,
+   "ms": 1329,
+   "retries": 0
+  },
+  {
+   "n": 9,
+   "i": 56,
+   "track": null,
+   "room": "room",
+   "key": null,
+   "ambient": "room",
+   "active": true,
+   "peak": 0,
+   "amb": 0.000200398664423103,
+   "playing": [],
+   "outputSeen": true,
+   "ms": 824,
+   "retries": 0
+  },
+  {
+   "n": 9,
+   "i": 106,
+   "track": null,
+   "room": "snowMorning",
+   "key": null,
+   "ambient": "snowMorning",
+   "active": true,
+   "peak": 0,
+   "amb": 0.0004952335802289971,
+   "playing": [],
+   "outputSeen": true,
+   "ms": 837,
+   "retries": 0
+  },
+  {
+   "n": 9,
+   "i": 125,
+   "track": "original_prep",
+   "room": "none",
+   "key": "original_prep",
+   "ambient": "none",
+   "active": true,
+   "peak": 0.0019063130021095276,
+   "amb": 0.0004732192059536222,
+   "playing": [
+    {
+     "kind": "bgm",
+     "key": "original_prep",
+     "src": "bgm-menu.mp3",
+     "name": "強化テーマ"
+    }
+   ],
+   "outputSeen": true,
+   "ms": 563,
+   "retries": 0
+  },
+  {
+   "n": 9,
+   "i": 151,
+   "track": null,
+   "room": "none",
+   "key": null,
+   "ambient": "none",
+   "active": true,
+   "peak": 0,
+   "amb": 0,
+   "playing": [],
+   "outputSeen": true,
+   "ms": 584,
+   "retries": 0
+  },
+  {
+   "n": 9,
+   "i": 211,
+   "track": "senjou_no_shippuu",
+   "room": "none",
+   "key": "senjou_no_shippuu",
+   "ambient": "none",
+   "active": true,
+   "peak": 0.0002238860761281103,
+   "amb": 0,
+   "playing": [
+    {
+     "kind": "bgm",
+     "key": "senjou_no_shippuu",
+     "src": "bgm-senjou-no-shippuu.mp3",
+     "name": "戦場の疾風"
+    }
+   ],
+   "outputSeen": true,
+   "ms": 609,
+   "retries": 0
+  },
+  {
+   "n": 9,
+   "i": 240,
+   "track": null,
+   "room": "none",
+   "key": null,
+   "ambient": "none",
+   "active": true,
+   "peak": 0,
+   "amb": 0,
+   "playing": [],
+   "outputSeen": true,
+   "ms": 557,
+   "retries": 0
+  },
+  {
+   "n": 9,
+   "i": 293,
+   "track": "original_battle",
+   "room": "none",
+   "key": "original_battle",
+   "ambient": "none",
+   "active": true,
+   "peak": 0.00008406362030655146,
+   "amb": 0,
+   "playing": [
+    {
+     "kind": "bgm",
+     "key": "original_battle",
+     "src": "bgm-battle.mp3",
+     "name": "バトルテーマ"
+    }
+   ],
+   "outputSeen": true,
+   "ms": 587,
+   "retries": 0
+  },
+  {
+   "n": 9,
+   "i": 319,
+   "track": null,
+   "room": "snowMorning",
+   "key": null,
+   "ambient": "snowMorning",
+   "active": true,
+   "peak": 0,
+   "amb": 0.00017086808646940023,
+   "playing": [],
+   "outputSeen": true,
+   "ms": 943,
+   "retries": 0
+  },
+  {
+   "n": -10,
+   "i": 0,
+   "track": "original_title",
+   "room": "none",
+   "key": "original_title",
+   "ambient": "none",
+   "active": true,
+   "peak": 0.0025012209080159664,
+   "amb": 0.00034224018646966545,
+   "playing": [
+    {
+     "kind": "bgm",
+     "key": "original_title",
+     "src": "bgm-title-theme.mp3",
+     "name": "タイトルテーマ"
+    }
+   ],
+   "outputSeen": true,
+   "ms": 564,
+   "retries": 0
+  },
+  {
+   "n": 10,
+   "i": 0,
+   "track": null,
+   "room": "none",
+   "key": null,
+   "ambient": "none",
+   "active": true,
+   "peak": 0,
+   "amb": 0,
+   "playing": [],
+   "outputSeen": true,
+   "ms": 554,
+   "retries": 0
+  },
+  {
+   "n": 10,
+   "i": 20,
+   "track": "original_battle",
+   "room": "none",
+   "key": "original_battle",
+   "ambient": "none",
+   "active": true,
+   "peak": 0.0019648540765047073,
+   "amb": 0,
+   "playing": [
+    {
+     "kind": "bgm",
+     "key": "original_battle",
+     "src": "bgm-battle.mp3",
+     "name": "バトルテーマ"
+    }
+   ],
+   "outputSeen": true,
+   "ms": 559,
+   "retries": 0
+  },
+  {
+   "n": 10,
+   "i": 57,
+   "track": null,
+   "room": "snowMorning",
+   "key": null,
+   "ambient": "snowMorning",
+   "active": true,
+   "peak": 0,
+   "amb": 0.0001077276859739747,
+   "playing": [],
+   "outputSeen": true,
+   "ms": 1817,
+   "retries": 0
+  },
+  {
+   "n": 10,
+   "i": 81,
+   "track": "senjou_no_shippuu",
+   "room": "none",
+   "key": "senjou_no_shippuu",
+   "ambient": "none",
+   "active": true,
+   "peak": 0.0006069468217901886,
+   "amb": 0.00039040674700478544,
+   "playing": [
+    {
+     "kind": "bgm",
+     "key": "senjou_no_shippuu",
+     "src": "bgm-senjou-no-shippuu.mp3",
+     "name": "戦場の疾風"
+    }
+   ],
+   "outputSeen": true,
+   "ms": 687,
+   "retries": 0
+  },
+  {
+   "n": 10,
+   "i": 165,
+   "track": null,
+   "room": "none",
+   "key": null,
+   "ambient": "none",
+   "active": true,
+   "peak": 0,
+   "amb": 0,
+   "playing": [],
+   "outputSeen": true,
+   "ms": 574,
+   "retries": 0
+  },
+  {
+   "n": 10,
+   "i": 195,
+   "track": "original_battle",
+   "room": "none",
+   "key": "original_battle",
+   "ambient": "none",
+   "active": true,
+   "peak": 0.0008708969107829034,
+   "amb": 0,
+   "playing": [
+    {
+     "kind": "bgm",
+     "key": "original_battle",
+     "src": "bgm-battle.mp3",
+     "name": "バトルテーマ"
+    }
+   ],
+   "outputSeen": true,
+   "ms": 653,
+   "retries": 0
+  },
+  {
+   "n": 10,
+   "i": 212,
+   "track": null,
+   "room": "snowMorning",
+   "key": null,
+   "ambient": "snowMorning",
+   "active": true,
+   "peak": 0,
+   "amb": 0.000028492408642442124,
+   "playing": [],
+   "outputSeen": true,
+   "ms": 864,
+   "retries": 0
+  },
+  {
+   "n": 10,
+   "i": 275,
+   "track": "senjou_no_shippuu",
+   "room": "none",
+   "key": "senjou_no_shippuu",
+   "ambient": "none",
+   "active": true,
+   "peak": 0.0008537860121577978,
+   "amb": 0.0003799852622533103,
+   "playing": [
+    {
+     "kind": "bgm",
+     "key": "senjou_no_shippuu",
+     "src": "bgm-senjou-no-shippuu.mp3",
+     "name": "戦場の疾風"
+    }
+   ],
+   "outputSeen": true,
+   "ms": 587,
+   "retries": 0
+  },
+  {
+   "n": 10,
+   "i": 290,
+   "track": null,
+   "room": "none",
+   "key": null,
+   "ambient": "none",
+   "active": true,
+   "peak": 0,
+   "amb": 0,
+   "playing": [],
+   "outputSeen": true,
+   "ms": 564,
+   "retries": 0
+  },
+  {
+   "n": -11,
+   "i": 0,
+   "track": "original_title",
+   "room": "none",
+   "key": "original_title",
+   "ambient": "none",
+   "active": true,
+   "peak": 0.0025012209080159664,
+   "amb": 0,
+   "playing": [
+    {
+     "kind": "bgm",
+     "key": "original_title",
+     "src": "bgm-title-theme.mp3",
+     "name": "タイトルテーマ"
+    }
+   ],
+   "outputSeen": true,
+   "ms": 1153,
+   "retries": 0
+  },
+  {
+   "n": 11,
+   "i": 0,
+   "track": null,
+   "room": "snowMorning",
+   "key": null,
+   "ambient": "snowMorning",
+   "active": true,
+   "peak": 0,
+   "amb": 0.000547288634849125,
+   "playing": [],
+   "outputSeen": true,
+   "ms": 827,
+   "retries": 0
+  },
+  {
+   "n": 11,
+   "i": 20,
+   "track": null,
+   "room": "none",
+   "key": null,
+   "ambient": "none",
+   "active": true,
+   "peak": 0,
+   "amb": 0.00016102378738372833,
+   "playing": [],
+   "outputSeen": true,
+   "ms": 553,
+   "retries": 0
+  },
+  {
+   "n": 11,
+   "i": 48,
+   "track": null,
+   "room": "snowMorning",
+   "key": null,
+   "ambient": "snowMorning",
+   "active": true,
+   "peak": 0,
+   "amb": 0.00006144921172319574,
+   "playing": [],
+   "outputSeen": true,
+   "ms": 1480,
+   "retries": 0
+  },
+  {
+   "n": 11,
+   "i": 100,
+   "track": "original_battle",
+   "room": "none",
+   "key": "original_battle",
+   "ambient": "none",
+   "active": true,
+   "peak": 0.0019648540765047073,
+   "amb": 0.000561439564512957,
+   "playing": [
+    {
+     "kind": "bgm",
+     "key": "original_battle",
+     "src": "bgm-battle.mp3",
+     "name": "バトルテーマ"
+    }
+   ],
+   "outputSeen": true,
+   "ms": 624,
+   "retries": 0
+  },
+  {
+   "n": 11,
+   "i": 165,
+   "track": null,
+   "room": "snowMorning",
+   "key": null,
+   "ambient": "snowMorning",
+   "active": true,
+   "peak": 0,
+   "amb": 0.00007557719306114674,
+   "playing": [],
+   "outputSeen": true,
+   "ms": 1361,
+   "retries": 0
+  },
+  {
+   "n": 11,
+   "i": 202,
+   "track": "senjou_no_shippuu",
+   "room": "none",
+   "key": "senjou_no_shippuu",
+   "ambient": "none",
+   "active": true,
+   "peak": 0.0007727621123194695,
+   "amb": 0.0007189417503782164,
+   "playing": [
+    {
+     "kind": "bgm",
+     "key": "senjou_no_shippuu",
+     "src": "bgm-senjou-no-shippuu.mp3",
+     "name": "戦場の疾風"
+    }
+   ],
+   "outputSeen": true,
+   "ms": 603,
+   "retries": 0
+  },
+  {
+   "n": 11,
+   "i": 235,
+   "track": null,
+   "room": "none",
+   "key": null,
+   "ambient": "none",
+   "active": true,
+   "peak": 0,
+   "amb": 0,
+   "playing": [],
+   "outputSeen": true,
+   "ms": 593,
+   "retries": 0
+  },
+  {
+   "n": 11,
+   "i": 259,
+   "track": null,
+   "room": "snowMorning",
+   "key": null,
+   "ambient": "snowMorning",
+   "active": true,
+   "peak": 0,
+   "amb": 0.00012193662446735949,
+   "playing": [],
+   "outputSeen": true,
+   "ms": 918,
+   "retries": 0
+  },
+  {
+   "n": 11,
+   "i": 325,
+   "track": null,
+   "room": "none",
+   "key": null,
+   "ambient": "none",
+   "active": true,
+   "peak": 0,
+   "amb": 0.00045636444306914475,
+   "playing": [],
+   "outputSeen": true,
+   "ms": 738,
+   "retries": 0
+  },
+  {
+   "n": -12,
+   "i": 0,
+   "track": "original_title",
+   "room": "none",
+   "key": "original_title",
+   "ambient": "none",
+   "active": true,
+   "peak": 0.0025012209080159664,
+   "amb": 0,
+   "playing": [
+    {
+     "kind": "bgm",
+     "key": "original_title",
+     "src": "bgm-title-theme.mp3",
+     "name": "タイトルテーマ"
+    }
+   ],
+   "outputSeen": true,
+   "ms": 557,
+   "retries": 0
+  },
+  {
+   "n": 12,
+   "i": 0,
+   "track": null,
+   "room": "snowMorning",
+   "key": null,
+   "ambient": "snowMorning",
+   "active": true,
+   "peak": 0,
+   "amb": 0.0006995014830452939,
+   "playing": [],
+   "outputSeen": true,
+   "ms": 1159,
+   "retries": 0
+  },
+  {
+   "n": 12,
+   "i": 35,
+   "track": null,
+   "room": "none",
+   "key": null,
+   "ambient": "none",
+   "active": true,
+   "peak": 0,
+   "amb": 0.0005461269853040133,
+   "playing": [],
+   "outputSeen": true,
+   "ms": 678,
+   "retries": 0
+  },
+  {
+   "n": 12,
+   "i": 62,
+   "track": "original_home",
+   "room": "none",
+   "key": "original_home",
+   "ambient": "none",
+   "active": true,
+   "peak": 0.00016460882034152746,
+   "amb": 0,
+   "playing": [
+    {
+     "kind": "bgm",
+     "key": "original_home",
+     "src": "bgm-title.mp3",
+     "name": "HOMEテーマ"
+    }
+   ],
+   "outputSeen": true,
+   "ms": 756,
+   "retries": 0
+  },
+  {
+   "n": 12,
+   "i": 85,
+   "track": null,
+   "room": "none",
+   "key": null,
+   "ambient": "none",
+   "active": true,
+   "peak": 0,
+   "amb": 0,
+   "playing": [],
+   "outputSeen": true,
+   "ms": 575,
+   "retries": 0
+  },
+  {
+   "n": 12,
+   "i": 140,
+   "track": null,
+   "room": "snowMorning",
+   "key": null,
+   "ambient": "snowMorning",
+   "active": true,
+   "peak": 0,
+   "amb": 0.00008574362343693221,
+   "playing": [],
+   "outputSeen": true,
+   "ms": 1086,
+   "retries": 0
+  },
+  {
+   "n": 12,
+   "i": 153,
+   "track": "original_home",
+   "room": "none",
+   "key": "original_home",
+   "ambient": "none",
+   "active": true,
+   "peak": 0.00016460882034152746,
+   "amb": 0.00033048380373680163,
+   "playing": [
+    {
+     "kind": "bgm",
+     "key": "original_home",
+     "src": "bgm-title.mp3",
+     "name": "HOMEテーマ"
+    }
+   ],
+   "outputSeen": true,
+   "ms": 647,
+   "retries": 0
+  },
+  {
+   "n": 12,
+   "i": 172,
+   "track": null,
+   "room": "snowMorning",
+   "key": null,
+   "ambient": "snowMorning",
+   "active": true,
+   "peak": 0,
+   "amb": 0.00007873397881873867,
+   "playing": [],
+   "outputSeen": true,
+   "ms": 1263,
+   "retries": 0
+  },
+  {
+   "n": 12,
+   "i": 205,
+   "track": "original_home",
+   "room": "none",
+   "key": "original_home",
+   "ambient": "none",
+   "active": true,
+   "peak": 0.00154575752094388,
+   "amb": 0.0003087938233807245,
+   "playing": [
+    {
+     "kind": "bgm",
+     "key": "original_home",
+     "src": "bgm-title.mp3",
+     "name": "HOMEテーマ"
+    }
+   ],
+   "outputSeen": true,
+   "ms": 613,
+   "retries": 0
+  },
+  {
+   "n": 12,
+   "i": 247,
+   "track": null,
+   "room": "snowMorning",
+   "key": null,
+   "ambient": "snowMorning",
+   "active": true,
+   "peak": 0,
+   "amb": 0.00002317005418019604,
+   "playing": [],
+   "outputSeen": true,
+   "ms": 1100,
+   "retries": 0
+  },
+  {
+   "n": -13,
+   "i": 0,
+   "track": "original_title",
+   "room": "none",
+   "key": "original_title",
+   "ambient": "none",
+   "active": true,
+   "peak": 0.0022068440448492765,
+   "amb": 0.00044841038308001795,
+   "playing": [
+    {
+     "kind": "bgm",
+     "key": "original_title",
+     "src": "bgm-title-theme.mp3",
+     "name": "タイトルテーマ"
+    }
+   ],
+   "outputSeen": true,
+   "ms": 566,
+   "retries": 0
+  },
+  {
+   "n": 13,
+   "i": 0,
+   "track": null,
+   "room": "room",
+   "key": null,
+   "ambient": "room",
+   "active": true,
+   "peak": 0,
+   "amb": 0.0003353297975265068,
+   "playing": [],
+   "outputSeen": true,
+   "ms": 824,
+   "retries": 0
+  },
+  {
+   "n": 13,
+   "i": 11,
+   "track": "original_home",
+   "room": "none",
+   "key": "original_home",
+   "ambient": "none",
+   "active": true,
+   "peak": 0.00154575752094388,
+   "amb": 0.0002780053028198881,
+   "playing": [
+    {
+     "kind": "bgm",
+     "key": "original_home",
+     "src": "bgm-title.mp3",
+     "name": "HOMEテーマ"
+    }
+   ],
+   "outputSeen": true,
+   "ms": 657,
+   "retries": 0
+  },
+  {
+   "n": 13,
+   "i": 21,
+   "track": null,
+   "room": "room",
+   "key": null,
+   "ambient": "room",
+   "active": true,
+   "peak": 0,
+   "amb": 0.000016761263409745507,
+   "playing": [],
+   "outputSeen": true,
+   "ms": 1114,
+   "retries": 0
+  },
+  {
+   "n": 13,
+   "i": 73,
+   "track": "original_home",
+   "room": "none",
+   "key": "original_home",
+   "ambient": "none",
+   "active": true,
+   "peak": 0.0002130433131242171,
+   "amb": 0.0003893892992980233,
+   "playing": [
+    {
+     "kind": "bgm",
+     "key": "original_home",
+     "src": "bgm-title.mp3",
+     "name": "HOMEテーマ"
+    }
+   ],
+   "outputSeen": true,
+   "ms": 754,
+   "retries": 0
+  },
+  {
+   "n": 13,
+   "i": 107,
+   "track": null,
+   "room": "snowMorning",
+   "key": null,
+   "ambient": "snowMorning",
+   "active": true,
+   "peak": 0,
+   "amb": 0.00006220585712182377,
+   "playing": [],
+   "outputSeen": true,
+   "ms": 1667,
+   "retries": 0
+  },
+  {
+   "n": -14,
+   "i": 0,
+   "track": "original_title",
+   "room": "none",
+   "key": "original_title",
+   "ambient": "none",
+   "active": true,
+   "peak": 0.001984767382964492,
+   "amb": 0,
+   "playing": [
+    {
+     "kind": "bgm",
+     "key": "original_title",
+     "src": "bgm-title-theme.mp3",
+     "name": "タイトルテーマ"
+    }
+   ],
+   "outputSeen": true,
+   "ms": 671,
+   "retries": 0
+  },
+  {
+   "n": 14,
+   "i": 0,
+   "track": "original_home",
+   "room": "none",
+   "key": "original_home",
+   "ambient": "none",
+   "active": true,
+   "peak": 0.001682586269453168,
+   "amb": 0,
+   "playing": [
+    {
+     "kind": "bgm",
+     "key": "original_home",
+     "src": "bgm-title.mp3",
+     "name": "HOMEテーマ"
+    }
+   ],
+   "outputSeen": true,
+   "ms": 732,
+   "retries": 0
+  },
+  {
+   "n": 14,
+   "i": 31,
+   "track": null,
+   "room": "room",
+   "key": null,
+   "ambient": "room",
+   "active": true,
+   "peak": 0,
+   "amb": 0.00004294228449206792,
+   "playing": [],
+   "outputSeen": true,
+   "ms": 1297,
+   "retries": 0
+  },
+  {
+   "n": 14,
+   "i": 44,
+   "track": null,
+   "room": "none",
+   "key": null,
+   "ambient": "none",
+   "active": true,
+   "peak": 0,
+   "amb": 0.0003189121763523294,
+   "playing": [],
+   "outputSeen": true,
+   "ms": 589,
+   "retries": 0
+  },
+  {
+   "n": 14,
+   "i": 74,
+   "track": null,
+   "room": "room",
+   "key": null,
+   "ambient": "room",
+   "active": true,
+   "peak": 0,
+   "amb": 0.000023036041266901793,
+   "playing": [],
+   "outputSeen": true,
+   "ms": 1442,
+   "retries": 0
+  },
+  {
+   "n": 14,
+   "i": 80,
+   "track": null,
+   "room": "none",
+   "key": null,
+   "ambient": "none",
+   "active": true,
+   "peak": 0,
+   "amb": 0.0002575004712678686,
+   "playing": [],
+   "outputSeen": true,
+   "ms": 614,
+   "retries": 0
+  },
+  {
+   "n": 14,
+   "i": 97,
+   "track": null,
+   "room": "room",
+   "key": null,
+   "ambient": "room",
+   "active": true,
+   "peak": 0,
+   "amb": 0.00009763649520555271,
+   "playing": [],
+   "outputSeen": true,
+   "ms": 1013,
+   "retries": 0
+  },
+  {
+   "n": 14,
+   "i": 114,
+   "track": null,
+   "room": "none",
+   "key": null,
+   "ambient": "none",
+   "active": true,
+   "peak": 0,
+   "amb": 0.00035358941754635434,
+   "playing": [],
+   "outputSeen": true,
+   "ms": 636,
+   "retries": 0
+  },
+  {
+   "n": 14,
+   "i": 146,
+   "track": null,
+   "room": "room",
+   "key": null,
+   "ambient": "room",
+   "active": true,
+   "peak": 0,
+   "amb": 0.000050372341753657354,
+   "playing": [],
+   "outputSeen": true,
+   "ms": 1053,
+   "retries": 0
+  },
+  {
+   "n": 14,
+   "i": 158,
+   "track": null,
+   "room": "none",
+   "key": null,
+   "ambient": "none",
+   "active": true,
+   "peak": 0,
+   "amb": 0.00022727029241035815,
+   "playing": [],
+   "outputSeen": true,
+   "ms": 581,
+   "retries": 0
+  },
+  {
+   "n": 14,
+   "i": 190,
+   "track": null,
+   "room": "room",
+   "key": null,
+   "ambient": "room",
+   "active": true,
+   "peak": 0,
+   "amb": 0.00006879139680377614,
+   "playing": [],
+   "outputSeen": true,
+   "ms": 1681,
+   "retries": 0
+  },
+  {
+   "n": 14,
+   "i": 206,
+   "track": null,
+   "room": "snowMorning",
+   "key": null,
+   "ambient": "snowMorning",
+   "active": true,
+   "peak": 0,
+   "amb": 0.0002398433382182976,
+   "playing": [],
+   "outputSeen": true,
+   "ms": 899,
+   "retries": 0
+  },
+  {
+   "n": -15,
+   "i": 0,
+   "track": "original_title",
+   "room": "none",
+   "key": "original_title",
+   "ambient": "none",
+   "active": true,
+   "peak": 0.002736759139224887,
+   "amb": 0,
+   "playing": [
+    {
+     "kind": "bgm",
+     "key": "original_title",
+     "src": "bgm-title-theme.mp3",
+     "name": "タイトルテーマ"
+    }
+   ],
+   "outputSeen": true,
+   "ms": 605,
+   "retries": 0
+  }
+ ],
+ "withoutTone": {
+  "320": {
+   "chapters": 14,
+   "body": 4275,
+   "cueMisses": 53,
+   "didNotLoad": [
+    [
+     1,
+     0,
+     "snowMorning"
+    ],
+    [
+     1,
+     46,
+     "room"
+    ],
+    [
+     1,
+     128,
+     "snowMorning"
+    ],
+    [
+     2,
+     0,
+     "snowMorning"
+    ],
+    [
+     2,
+     152,
+     "snowMorning"
+    ],
+    [
+     2,
+     264,
+     "snowMorning"
+    ],
+    [
+     3,
+     66,
+     "snowMorning"
+    ],
+    [
+     3,
+     159,
+     "snowMorning"
+    ],
+    [
+     3,
+     270,
+     "snowMorning"
+    ],
+    [
+     4,
+     0,
+     "snowMorning"
+    ],
+    [
+     4,
+     45,
+     "room"
+    ],
+    [
+     4,
+     187,
+     "snowMorning"
+    ],
+    [
+     4,
+     353,
+     "snowMorning"
+    ],
+    [
+     4,
+     362,
+     "room"
+    ],
+    [
+     5,
+     113,
+     "snowMorning"
+    ],
+    [
+     5,
+     145,
+     "room"
+    ],
+    [
+     5,
+     191,
+     "snowMorning"
+    ],
+    [
+     5,
+     283,
+     "room"
+    ],
+    [
+     6,
+     82,
+     "fire"
+    ],
+    [
+     6,
+     380,
+     "room"
+    ],
+    [
+     7,
+     171,
+     "fire"
+    ],
+    [
+     7,
+     216,
+     "room"
+    ],
+    [
+     7,
+     223,
+     "snowMorning"
+    ],
+    [
+     7,
+     230,
+     "room"
+    ],
+    [
+     8,
+     0,
+     "room"
+    ],
+    [
+     8,
+     59,
+     "snowMorning"
+    ],
+    [
+     8,
+     117,
+     "room"
+    ],
+    [
+     8,
+     231,
+     "room"
+    ],
+    [
+     8,
+     306,
+     "room"
+    ],
+    [
+     8,
+     322,
+     "snowMorning"
+    ],
+    [
+     9,
+     28,
+     "snowMorning"
+    ],
+    [
+     9,
+     56,
+     "room"
+    ],
+    [
+     9,
+     106,
+     "snowMorning"
+    ],
+    [
+     9,
+     319,
+     "snowMorning"
+    ],
+    [
+     10,
+     57,
+     "snowMorning"
+    ],
+    [
+     10,
+     212,
+     "snowMorning"
+    ],
+    [
+     11,
+     0,
+     "snowMorning"
+    ],
+    [
+     11,
+     48,
+     "snowMorning"
+    ],
+    [
+     11,
+     165,
+     "snowMorning"
+    ],
+    [
+     11,
+     259,
+     "snowMorning"
+    ],
+    [
+     12,
+     0,
+     "snowMorning"
+    ],
+    [
+     12,
+     140,
+     "snowMorning"
+    ],
+    [
+     12,
+     172,
+     "snowMorning"
+    ],
+    [
+     12,
+     247,
+     "snowMorning"
+    ],
+    [
+     13,
+     0,
+     "room"
+    ],
+    [
+     13,
+     21,
+     "room"
+    ],
+    [
+     13,
+     107,
+     "snowMorning"
+    ],
+    [
+     14,
+     31,
+     "room"
+    ],
+    [
+     14,
+     74,
+     "room"
+    ],
+    [
+     14,
+     97,
+     "room"
+    ],
+    [
+     14,
+     146,
+     "room"
+    ],
+    [
+     14,
+     190,
+     "room"
+    ],
+    [
+     14,
+     206,
+     "snowMorning"
+    ]
+   ],
+   "markers": [
+    {
+     "n": 14,
+     "before": {
+      "last": 13,
+      "chapter": 13,
+      "line": 0,
+      "thoughts": true
+     },
+     "t": "NEW\n光の輪に花が咲くまで\nエピローグまで読了\n物語を進める",
+     "newPart": "エピソードゼロが新しく開きました",
+     "bgm": "melo_kiss_mystery"
+    }
+   ]
+  },
+  "390": {
+   "chapters": 14,
+   "body": 4275,
+   "cueMisses": 53,
+   "didNotLoad": [
+    [
+     1,
+     0,
+     "snowMorning"
+    ],
+    [
+     1,
+     46,
+     "room"
+    ],
+    [
+     1,
+     128,
+     "snowMorning"
+    ],
+    [
+     2,
+     0,
+     "snowMorning"
+    ],
+    [
+     2,
+     152,
+     "snowMorning"
+    ],
+    [
+     2,
+     264,
+     "snowMorning"
+    ],
+    [
+     3,
+     66,
+     "snowMorning"
+    ],
+    [
+     3,
+     159,
+     "snowMorning"
+    ],
+    [
+     3,
+     270,
+     "snowMorning"
+    ],
+    [
+     4,
+     0,
+     "snowMorning"
+    ],
+    [
+     4,
+     45,
+     "room"
+    ],
+    [
+     4,
+     187,
+     "snowMorning"
+    ],
+    [
+     4,
+     353,
+     "snowMorning"
+    ],
+    [
+     4,
+     362,
+     "room"
+    ],
+    [
+     5,
+     113,
+     "snowMorning"
+    ],
+    [
+     5,
+     145,
+     "room"
+    ],
+    [
+     5,
+     191,
+     "snowMorning"
+    ],
+    [
+     5,
+     283,
+     "room"
+    ],
+    [
+     6,
+     82,
+     "fire"
+    ],
+    [
+     6,
+     380,
+     "room"
+    ],
+    [
+     7,
+     171,
+     "fire"
+    ],
+    [
+     7,
+     216,
+     "room"
+    ],
+    [
+     7,
+     223,
+     "snowMorning"
+    ],
+    [
+     7,
+     230,
+     "room"
+    ],
+    [
+     8,
+     0,
+     "room"
+    ],
+    [
+     8,
+     59,
+     "snowMorning"
+    ],
+    [
+     8,
+     117,
+     "room"
+    ],
+    [
+     8,
+     231,
+     "room"
+    ],
+    [
+     8,
+     306,
+     "room"
+    ],
+    [
+     8,
+     322,
+     "snowMorning"
+    ],
+    [
+     9,
+     28,
+     "snowMorning"
+    ],
+    [
+     9,
+     56,
+     "room"
+    ],
+    [
+     9,
+     106,
+     "snowMorning"
+    ],
+    [
+     9,
+     319,
+     "snowMorning"
+    ],
+    [
+     10,
+     57,
+     "snowMorning"
+    ],
+    [
+     10,
+     212,
+     "snowMorning"
+    ],
+    [
+     11,
+     0,
+     "snowMorning"
+    ],
+    [
+     11,
+     48,
+     "snowMorning"
+    ],
+    [
+     11,
+     165,
+     "snowMorning"
+    ],
+    [
+     11,
+     259,
+     "snowMorning"
+    ],
+    [
+     12,
+     0,
+     "snowMorning"
+    ],
+    [
+     12,
+     140,
+     "snowMorning"
+    ],
+    [
+     12,
+     172,
+     "snowMorning"
+    ],
+    [
+     12,
+     247,
+     "snowMorning"
+    ],
+    [
+     13,
+     0,
+     "room"
+    ],
+    [
+     13,
+     21,
+     "room"
+    ],
+    [
+     13,
+     107,
+     "snowMorning"
+    ],
+    [
+     14,
+     31,
+     "room"
+    ],
+    [
+     14,
+     74,
+     "room"
+    ],
+    [
+     14,
+     97,
+     "room"
+    ],
+    [
+     14,
+     146,
+     "room"
+    ],
+    [
+     14,
+     190,
+     "room"
+    ],
+    [
+     14,
+     206,
+     "snowMorning"
+    ]
+   ],
+   "markers": [
+    {
+     "n": 13,
+     "before": {
+      "last": 13,
+      "chapter": 13,
+      "line": 0,
+      "thoughts": true
+     },
+     "t": "NEW\n光の輪に花が咲くまで\nエピローグまで読了\n物語を進める",
+     "newPart": "エピソードゼロが新しく開きました",
+     "bgm": "melo_kiss_mystery"
+    },
+    {
+     "n": 14,
+     "before": {
+      "last": 13,
+      "chapter": 13,
+      "line": 0,
+      "thoughts": true
+     },
+     "t": "光の輪に花が咲くまで\nエピローグまで読了\n物語を進める",
+     "newPart": null,
+     "bgm": "melo_kiss_mystery"
+    }
+   ]
+  },
+  "844": {
+   "chapters": 14,
+   "body": 4275,
+   "cueMisses": 53,
+   "didNotLoad": [
+    [
+     1,
+     0,
+     "snowMorning"
+    ],
+    [
+     1,
+     46,
+     "room"
+    ],
+    [
+     1,
+     128,
+     "snowMorning"
+    ],
+    [
+     2,
+     0,
+     "snowMorning"
+    ],
+    [
+     2,
+     152,
+     "snowMorning"
+    ],
+    [
+     2,
+     264,
+     "snowMorning"
+    ],
+    [
+     3,
+     66,
+     "snowMorning"
+    ],
+    [
+     3,
+     159,
+     "snowMorning"
+    ],
+    [
+     3,
+     270,
+     "snowMorning"
+    ],
+    [
+     4,
+     0,
+     "snowMorning"
+    ],
+    [
+     4,
+     45,
+     "room"
+    ],
+    [
+     4,
+     187,
+     "snowMorning"
+    ],
+    [
+     4,
+     353,
+     "snowMorning"
+    ],
+    [
+     4,
+     362,
+     "room"
+    ],
+    [
+     5,
+     113,
+     "snowMorning"
+    ],
+    [
+     5,
+     145,
+     "room"
+    ],
+    [
+     5,
+     191,
+     "snowMorning"
+    ],
+    [
+     5,
+     283,
+     "room"
+    ],
+    [
+     6,
+     82,
+     "fire"
+    ],
+    [
+     6,
+     380,
+     "room"
+    ],
+    [
+     7,
+     171,
+     "fire"
+    ],
+    [
+     7,
+     216,
+     "room"
+    ],
+    [
+     7,
+     223,
+     "snowMorning"
+    ],
+    [
+     7,
+     230,
+     "room"
+    ],
+    [
+     8,
+     0,
+     "room"
+    ],
+    [
+     8,
+     59,
+     "snowMorning"
+    ],
+    [
+     8,
+     117,
+     "room"
+    ],
+    [
+     8,
+     231,
+     "room"
+    ],
+    [
+     8,
+     306,
+     "room"
+    ],
+    [
+     8,
+     322,
+     "snowMorning"
+    ],
+    [
+     9,
+     28,
+     "snowMorning"
+    ],
+    [
+     9,
+     56,
+     "room"
+    ],
+    [
+     9,
+     106,
+     "snowMorning"
+    ],
+    [
+     9,
+     319,
+     "snowMorning"
+    ],
+    [
+     10,
+     57,
+     "snowMorning"
+    ],
+    [
+     10,
+     212,
+     "snowMorning"
+    ],
+    [
+     11,
+     0,
+     "snowMorning"
+    ],
+    [
+     11,
+     48,
+     "snowMorning"
+    ],
+    [
+     11,
+     165,
+     "snowMorning"
+    ],
+    [
+     11,
+     259,
+     "snowMorning"
+    ],
+    [
+     12,
+     0,
+     "snowMorning"
+    ],
+    [
+     12,
+     140,
+     "snowMorning"
+    ],
+    [
+     12,
+     172,
+     "snowMorning"
+    ],
+    [
+     12,
+     247,
+     "snowMorning"
+    ],
+    [
+     13,
+     0,
+     "room"
+    ],
+    [
+     13,
+     21,
+     "room"
+    ],
+    [
+     13,
+     107,
+     "snowMorning"
+    ],
+    [
+     14,
+     31,
+     "room"
+    ],
+    [
+     14,
+     74,
+     "room"
+    ],
+    [
+     14,
+     97,
+     "room"
+    ],
+    [
+     14,
+     146,
+     "room"
+    ],
+    [
+     14,
+     190,
+     "room"
+    ],
+    [
+     14,
+     206,
+     "snowMorning"
+    ]
+   ],
+   "markers": [
+    {
+     "n": 14,
+     "before": {
+      "last": 13,
+      "chapter": 13,
+      "line": 0,
+      "thoughts": true
+     },
+     "t": "NEW\n光の輪に花が咲くまで\nエピローグまで読了\n物語を進める",
+     "newPart": "エピソードゼロが新しく開きました",
+     "bgm": "melo_kiss_mystery"
+    }
+   ]
+  }
+ },
+ "webKitThoughtsOff": {
+  "320": {
+   "engine": "WebKit",
+   "version": "26.5",
+   "chapters": 14,
+   "pages": 4235,
+   "hidden": 47,
+   "markers": [
+    {
+     "n": 14,
+     "before": {
+      "last": 13,
+      "chapter": 13,
+      "line": 0,
+      "thoughts": false
+     },
+     "t": "NEW\n光の輪に花が咲くまで\nエピローグまで読了\n物語を進める",
+     "newPart": "エピソードゼロが新しく開きました",
+     "bgm": "melo_kiss_mystery"
+    }
+   ],
+   "issues": [],
+   "errors": [],
+   "byChapter": [
+    [
+     1,
+     188,
+     3,
+     3,
+     0,
+     {
+      "last": 1,
+      "chapter": 1,
+      "line": 0,
+      "thoughts": false
+     }
+    ],
+    [
+     2,
+     327,
+     2,
+     4,
+     0,
+     {
+      "last": 2,
+      "chapter": 2,
+      "line": 0,
+      "thoughts": false
+     }
+    ],
+    [
+     3,
+     311,
+     2,
+     3,
+     0,
+     {
+      "last": 3,
+      "chapter": 3,
+      "line": 0,
+      "thoughts": false
+     }
+    ],
+    [
+     4,
+     370,
+     1,
+     3,
+     0,
+     {
+      "last": 4,
+      "chapter": 4,
+      "line": 0,
+      "thoughts": false
+     }
+    ],
+    [
+     5,
+     384,
+     2,
+     3,
+     0,
+     {
+      "last": 5,
+      "chapter": 5,
+      "line": 0,
+      "thoughts": false
+     }
+    ],
+    [
+     6,
+     431,
+     0,
+     3,
+     0,
+     {
+      "last": 6,
+      "chapter": 6,
+      "line": 0,
+      "thoughts": false
+     }
+    ],
+    [
+     7,
+     246,
+     6,
+     3,
+     0,
+     {
+      "last": 7,
+      "chapter": 7,
+      "line": 0,
+      "thoughts": false
+     }
+    ],
+    [
+     8,
+     339,
+     7,
+     3,
+     0,
+     {
+      "last": 8,
+      "chapter": 8,
+      "line": 0,
+      "thoughts": false
+     }
+    ],
+    [
+     9,
+     333,
+     6,
+     3,
+     0,
+     {
+      "last": 9,
+      "chapter": 9,
+      "line": 0,
+      "thoughts": false
+     }
+    ],
+    [
+     10,
+     351,
+     3,
+     3,
+     0,
+     {
+      "last": 10,
+      "chapter": 10,
+      "line": 0,
+      "thoughts": false
+     }
+    ],
+    [
+     11,
+     332,
+     2,
+     3,
+     0,
+     {
+      "last": 11,
+      "chapter": 11,
+      "line": 0,
+      "thoughts": false
+     }
+    ],
+    [
+     12,
+     265,
+     12,
+     3,
+     0,
+     {
+      "last": 12,
+      "chapter": 12,
+      "line": 0,
+      "thoughts": false
+     }
+    ],
+    [
+     13,
+     126,
+     1,
+     3,
+     0,
+     {
+      "last": 13,
+      "chapter": 13,
+      "line": 0,
+      "thoughts": false
+     }
+    ],
+    [
+     14,
+     232,
+     0,
+     3,
+     0,
+     {
+      "last": 13,
+      "chapter": 13,
+      "line": 0,
+      "thoughts": false
+     }
+    ]
+   ]
+  },
+  "390": {
+   "engine": "WebKit",
+   "version": "26.5",
+   "chapters": 14,
+   "pages": 4235,
+   "hidden": 47,
+   "markers": [
+    {
+     "n": 13,
+     "before": {
+      "last": 13,
+      "chapter": 13,
+      "line": 0,
+      "thoughts": false
+     },
+     "t": "NEW\n光の輪に花が咲くまで\nエピローグまで読了\n物語を進める",
+     "newPart": "エピソードゼロが新しく開きました",
+     "bgm": "melo_kiss_mystery"
+    },
+    {
+     "n": 14,
+     "before": {
+      "last": 13,
+      "chapter": 13,
+      "line": 0,
+      "thoughts": false
+     },
+     "t": "光の輪に花が咲くまで\nエピローグまで読了\n物語を進める",
+     "newPart": null,
+     "bgm": "melo_kiss_mystery"
+    }
+   ],
+   "issues": [],
+   "errors": [],
+   "byChapter": [
+    [
+     1,
+     188,
+     3,
+     3,
+     0,
+     {
+      "last": 1,
+      "chapter": 1,
+      "line": 0,
+      "thoughts": false
+     }
+    ],
+    [
+     2,
+     327,
+     2,
+     3,
+     0,
+     {
+      "last": 2,
+      "chapter": 2,
+      "line": 0,
+      "thoughts": false
+     }
+    ],
+    [
+     3,
+     311,
+     2,
+     3,
+     0,
+     {
+      "last": 3,
+      "chapter": 3,
+      "line": 0,
+      "thoughts": false
+     }
+    ],
+    [
+     4,
+     370,
+     1,
+     3,
+     0,
+     {
+      "last": 4,
+      "chapter": 4,
+      "line": 0,
+      "thoughts": false
+     }
+    ],
+    [
+     5,
+     384,
+     2,
+     3,
+     0,
+     {
+      "last": 5,
+      "chapter": 5,
+      "line": 0,
+      "thoughts": false
+     }
+    ],
+    [
+     6,
+     431,
+     0,
+     3,
+     0,
+     {
+      "last": 6,
+      "chapter": 6,
+      "line": 0,
+      "thoughts": false
+     }
+    ],
+    [
+     7,
+     246,
+     6,
+     3,
+     0,
+     {
+      "last": 7,
+      "chapter": 7,
+      "line": 0,
+      "thoughts": false
+     }
+    ],
+    [
+     8,
+     339,
+     7,
+     3,
+     0,
+     {
+      "last": 8,
+      "chapter": 8,
+      "line": 0,
+      "thoughts": false
+     }
+    ],
+    [
+     9,
+     333,
+     6,
+     2,
+     0,
+     {
+      "last": 9,
+      "chapter": 9,
+      "line": 0,
+      "thoughts": false
+     }
+    ],
+    [
+     10,
+     351,
+     3,
+     3,
+     0,
+     {
+      "last": 10,
+      "chapter": 10,
+      "line": 0,
+      "thoughts": false
+     }
+    ],
+    [
+     11,
+     332,
+     2,
+     3,
+     0,
+     {
+      "last": 11,
+      "chapter": 11,
+      "line": 0,
+      "thoughts": false
+     }
+    ],
+    [
+     12,
+     265,
+     12,
+     3,
+     0,
+     {
+      "last": 12,
+      "chapter": 12,
+      "line": 0,
+      "thoughts": false
+     }
+    ],
+    [
+     13,
+     126,
+     1,
+     3,
+     0,
+     {
+      "last": 13,
+      "chapter": 13,
+      "line": 0,
+      "thoughts": false
+     }
+    ],
+    [
+     14,
+     232,
+     0,
+     3,
+     0,
+     {
+      "last": 13,
+      "chapter": 13,
+      "line": 0,
+      "thoughts": false
+     }
+    ]
+   ]
+  },
+  "844": {
+   "engine": "WebKit",
+   "version": "26.5",
+   "chapters": 14,
+   "pages": 4235,
+   "hidden": 47,
+   "markers": [
+    {
+     "n": 14,
+     "before": {
+      "last": 13,
+      "chapter": 13,
+      "line": 0,
+      "thoughts": false
+     },
+     "t": "NEW\n光の輪に花が咲くまで\nエピローグまで読了\n物語を進める",
+     "newPart": "エピソードゼロが新しく開きました",
+     "bgm": "melo_kiss_mystery"
+    }
+   ],
+   "issues": [],
+   "errors": [],
+   "byChapter": [
+    [
+     1,
+     188,
+     3,
+     2,
+     0,
+     {
+      "last": 1,
+      "chapter": 1,
+      "line": 0,
+      "thoughts": false
+     }
+    ],
+    [
+     2,
+     327,
+     2,
+     2,
+     0,
+     {
+      "last": 2,
+      "chapter": 2,
+      "line": 0,
+      "thoughts": false
+     }
+    ],
+    [
+     3,
+     311,
+     2,
+     2,
+     0,
+     {
+      "last": 3,
+      "chapter": 3,
+      "line": 0,
+      "thoughts": false
+     }
+    ],
+    [
+     4,
+     370,
+     1,
+     2,
+     0,
+     {
+      "last": 4,
+      "chapter": 4,
+      "line": 0,
+      "thoughts": false
+     }
+    ],
+    [
+     5,
+     384,
+     2,
+     2,
+     0,
+     {
+      "last": 5,
+      "chapter": 5,
+      "line": 0,
+      "thoughts": false
+     }
+    ],
+    [
+     6,
+     431,
+     0,
+     1,
+     0,
+     {
+      "last": 6,
+      "chapter": 6,
+      "line": 0,
+      "thoughts": false
+     }
+    ],
+    [
+     7,
+     246,
+     6,
+     1,
+     0,
+     {
+      "last": 7,
+      "chapter": 7,
+      "line": 0,
+      "thoughts": false
+     }
+    ],
+    [
+     8,
+     339,
+     7,
+     2,
+     0,
+     {
+      "last": 8,
+      "chapter": 8,
+      "line": 0,
+      "thoughts": false
+     }
+    ],
+    [
+     9,
+     333,
+     6,
+     1,
+     0,
+     {
+      "last": 9,
+      "chapter": 9,
+      "line": 0,
+      "thoughts": false
+     }
+    ],
+    [
+     10,
+     351,
+     3,
+     2,
+     0,
+     {
+      "last": 10,
+      "chapter": 10,
+      "line": 0,
+      "thoughts": false
+     }
+    ],
+    [
+     11,
+     332,
+     2,
+     1,
+     0,
+     {
+      "last": 11,
+      "chapter": 11,
+      "line": 0,
+      "thoughts": false
+     }
+    ],
+    [
+     12,
+     265,
+     12,
+     1,
+     0,
+     {
+      "last": 12,
+      "chapter": 12,
+      "line": 0,
+      "thoughts": false
+     }
+    ],
+    [
+     13,
+     126,
+     1,
+     2,
+     0,
+     {
+      "last": 13,
+      "chapter": 13,
+      "line": 0,
+      "thoughts": false
+     }
+    ],
+    [
+     14,
+     232,
+     0,
+     2,
+     0,
+     {
+      "last": 13,
+      "chapter": 13,
+      "line": 0,
+      "thoughts": false
+     }
+    ]
+   ]
+  }
+ }
+}

@@ -654,6 +654,20 @@
      "thoughts": true
     }
    },
+   "proposal-unlocked": {
+    "stamp": "13",
+    "entry": {
+     "t": "NEW\n光の輪に花が咲くまで\nエピローグまで読了\n物語を進める",
+     "newPart": "エピソードゼロが新しく開きました",
+     "bgm": "melo_kiss_mystery"
+    },
+    "saved": {
+     "last": 13,
+     "chapter": 13,
+     "line": 0,
+     "thoughts": true
+    }
+   },
    "current-first": {
     "stamp": "first",
     "entry": {
@@ -668,11 +682,39 @@
      "thoughts": true
     }
    },
+   "proposal-first": {
+    "stamp": "first",
+    "entry": {
+     "t": "光の輪に花が咲くまで\nエピローグまで読了\n物語を進める",
+     "newPart": null,
+     "bgm": "melo_kiss_mystery"
+    },
+    "saved": {
+     "last": 13,
+     "chapter": 13,
+     "line": 0,
+     "thoughts": true
+    }
+   },
    "current-finished": {
     "stamp": "14",
     "entry": {
      "t": "NEW\n光の輪に花が咲くまで\nエピローグまで読了\n物語を進める",
      "newPart": "エピソードゼロが新しく開きました",
+     "bgm": "melo_kiss_mystery"
+    },
+    "saved": {
+     "last": 13,
+     "chapter": 13,
+     "line": 0,
+     "thoughts": true
+    }
+   },
+   "proposal-finished": {
+    "stamp": "14",
+    "entry": {
+     "t": "光の輪に花が咲くまで\nエピローグまで読了\n物語を進める",
+     "newPart": null,
      "bgm": "melo_kiss_mystery"
     },
     "saved": {
@@ -969,6 +1011,20 @@
      "thoughts": true
     }
    },
+   "proposal-unlocked": {
+    "stamp": "13",
+    "entry": {
+     "t": "NEW\n光の輪に花が咲くまで\nエピローグまで読了\n物語を進める",
+     "newPart": "エピソードゼロが新しく開きました",
+     "bgm": "melo_kiss_mystery"
+    },
+    "saved": {
+     "last": 13,
+     "chapter": 13,
+     "line": 0,
+     "thoughts": true
+    }
+   },
    "current-first": {
     "stamp": "first",
     "entry": {
@@ -983,11 +1039,39 @@
      "thoughts": true
     }
    },
+   "proposal-first": {
+    "stamp": "first",
+    "entry": {
+     "t": "光の輪に花が咲くまで\nエピローグまで読了\n物語を進める",
+     "newPart": null,
+     "bgm": "melo_kiss_mystery"
+    },
+    "saved": {
+     "last": 13,
+     "chapter": 13,
+     "line": 0,
+     "thoughts": true
+    }
+   },
    "current-finished": {
     "stamp": "14",
     "entry": {
      "t": "NEW\n光の輪に花が咲くまで\nエピローグまで読了\n物語を進める",
      "newPart": "エピソードゼロが新しく開きました",
+     "bgm": "melo_kiss_mystery"
+    },
+    "saved": {
+     "last": 13,
+     "chapter": 13,
+     "line": 0,
+     "thoughts": true
+    }
+   },
+   "proposal-finished": {
+    "stamp": "14",
+    "entry": {
+     "t": "光の輪に花が咲くまで\nエピローグまで読了\n物語を進める",
+     "newPart": null,
      "bgm": "melo_kiss_mystery"
     },
     "saved": {
