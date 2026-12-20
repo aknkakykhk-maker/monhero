@@ -9,6 +9,13 @@ function minutes(value, now) {
   return Math.max(0, Math.floor((now - time) / 60000));
 }
 
+function readyMinutes(value, now) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return minutes(value, now);
+  // 準備日だけの行は実在する日付か確かめ、経過時間は推測しない。
+  minutes(value + ' 00:00', now);
+  return null;
+}
+
 function inspect(text, now) {
   const lines = text.split(/\r?\n/).map(l => l.trim()).filter(l => l.startsWith('|'));
   if (!lines[0]?.startsWith('| 依頼ID | 担当 | 作業枝 | 先端SHA | 準備日時 | 更新日時 | 状態 | PR |') ||
@@ -27,7 +34,7 @@ function inspect(text, now) {
     if ([...waiting, ...active].some(r => r.id === id || r.branch === branch))
       throw Error('依頼IDまたは作業枝が重複しています');
     (state === '処理中' ? active : waiting).push({
-      id, owner, branch, sha, pr, readyMin: minutes(ready, now), updatedMin: minutes(updated, now)
+      id, owner, branch, sha, pr, readyMin: readyMinutes(ready, now), updatedMin: minutes(updated, now)
     });
   }
   if (active.length > 1) throw Error('処理中が複数です。送信を止めて窓口で調整してください');
@@ -71,7 +78,8 @@ function format(q) {
   if (!first) return '最終送信の順番待ちなし';
   const lines = ['最終送信　処理中' + Number(!!q.active) + '件、準備済み' + q.waiting.length + '件' +
     (q.lastMergeMin == null ? '' : '、表の最後のマージから' + q.lastMergeMin + '分')];
-  const who = row => row.owner + '（' + row.id + '、準備から' + row.readyMin + '分）';
+  const who = row => row.owner + '（' + row.id + '、' +
+    (row.readyMin === null ? '準備時刻不明' : '準備から' + row.readyMin + '分') + '）';
   lines.push((q.active ? '処理中 ' : '先頭 ') + who(first) + '　行の更新から' + first.updatedMin + '分');
   const prs = q.pulls?.map(p => '#' + p.number + (p.matches ? '' : ' 表と先端が違う') + (p.autoMerge ? ' 自動マージあり' : ''));
   lines.push('作業枝 ' + first.branch + '　' + (!prs ? 'PRの取得に失敗' : prs.join('、') || '開いているPRなし'));
