@@ -179,18 +179,29 @@ const WRAP_PROBE = (sel) => {
         await page.waitForTimeout(400);
         // 試し聴き: 押すと鳴り(previewBGM)、もう一度押すと止まる。別のタブへ移っても止まる
         await page.evaluate(() => { window.__pv = []; if (!window.__pvWrapped) { window.__pvWrapped = true; const a = Audio_.previewBGM; Audio_.previewBGM = async (k) => { const r = await a(k); window.__pv.push(['start', k, r]); return r; }; const rt = Audio_.startRhythmTrack; Audio_.startRhythmTrack = async (k, ...x) => { const r = await rt(k, ...x); window.__pv.push(['start', k, !!r]); return r; }; const st = Audio_.stopPreview; Audio_.stopPreview = (...x) => { window.__pv.push(['stop']); return st(...x); }; } });
-        const listenLabel = () => page.evaluate(() => (document.querySelector('[data-rhythm-song-listen="departure"]') || {}).innerText || '');
-        const l0 = await listenLabel();
-        await page.evaluate(() => document.querySelector('[data-rhythm-song-listen="departure"]').click());
-        await page.waitForTimeout(1200);
-        const l1 = await listenLabel(); const pv1 = await page.evaluate(() => JSON.stringify(window.__pv));
-        check(`${tag}: 「▶ 試し聴き」を押すと、その曲の試聴が始まる`, /試し聴き/.test(l0) && /departure/.test(pv1), `${l0} → ${l1} / ${pv1}`);
-        if (/とめる/.test(l1)) {
-          await page.evaluate(() => document.querySelector('[data-rhythm-song-listen="departure"]').click());
-          await page.waitForTimeout(800);
-          const l2 = await listenLabel();
-          check(`${tag}: もう一度押すと止まり、ボタンが「▶ 試し聴き」に戻る`, /試し聴き/.test(l2), l2);
-        } else console.log(`INFO: ${tag}: この環境では音が鳴らせず、試聴は「止める」表示にならなかった(${pv1})`);
+        // 初回は音源の読み込みがあるので、再生処理の結果とボタンの切り替わりを待つ。
+        let canPlay = false;
+        for (const id of ['departure', 'paranoia_revolution']) {
+          const selector = `[data-rhythm-song-listen="${id}"]`;
+          const button = page.locator(selector);
+          const l0 = await button.innerText();
+          await page.evaluate(sel => { window.__pv.length = 0; document.querySelector(sel).click(); }, selector);
+          await page.waitForFunction(({ sel, key }) => {
+            const start = window.__pv.find(([action, track]) => action === 'start' && track === key);
+            return start && (!start[2] || /とめる/.test(document.querySelector(sel)?.innerText));
+          }, { sel: selector, key: 'melo_' + id }, { timeout: 10000 });
+          const l1 = await button.innerText();
+          const start = await page.evaluate(() => window.__pv.find(([action]) => action === 'start'));
+          const pv1 = JSON.stringify(start);
+          check(`${tag}: ${id} の「▶ 試し聴き」でその曲が呼ばれる`, /試し聴き/.test(l0) && start[1] === 'melo_' + id && (!canPlay || start[2]), `${l0} → ${l1} / ${pv1}`);
+          canPlay = !!start[2];
+          if (/とめる/.test(l1)) {
+            await button.evaluate(b => b.click());
+            await page.waitForFunction(sel => /試し聴き/.test(document.querySelector(sel)?.innerText), selector, { timeout: 5000 });
+            const l2 = await button.innerText();
+            check(`${tag}: ${id} をもう一度押すと止まり、ボタンが「▶ 試し聴き」に戻る`, /試し聴き/.test(l2), l2);
+          } else console.log(`INFO: ${tag}: この環境では音が鳴らせず、試聴は「止める」表示にならなかった(${pv1})`);
+        }
         // 別のタブへ移ったら止める(売り場を離れる)
         await page.evaluate(() => { window.__pv.length = 0; });
         await page.getByRole('tab', { name: 'スタンプ' }).first().click({ timeout: 5000 }).catch(() => {});

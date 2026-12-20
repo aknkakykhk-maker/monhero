@@ -41,6 +41,19 @@ const CHANGELOG = [
     ],
   },
   {
+    date: "2026-12-20 11:10", type:'content', group:'rhythm', status:'new',
+    title:'ボス曲「PARANOiA Revolution」を追加しました',
+    image:'images/song-art/paranoia-revolution.jpg?v=3e897e88cc8b',
+    items:[
+      'モンヒロビートに「PARANOiA Revolution」（CLIMAX of MAXX 360）を追加しました。',
+      '声に合わせてノーツが巻き戻り、キックが途切れるたびに道が止まります。アナウンスの後の一撃まで気を抜かずに！',
+      'レベルは EASY Lv.12 ／ NORMAL Lv.16 ／ HARD Lv.26 ／ EXPERT Lv.36 ／ MASTER Lv.50 ／ HELL Lv.83 です。',
+      'ノーツ数は 263 ／ 342 ／ 408 ／ 542 ／ 613 ／ 623 です。',
+      '曲選びの「ボス曲」かビートP交換所の「曲」から、ビートP500で購入できます。',
+    ],
+    assistantNotice:{ id:'update_notice_paranoia_revolution_v1', type:'content' },
+  },
+  {
     date: "2026-12-20 09:41", seenAliases:['update-hn2qw9','update-w9lcd2','update-1a7nesd','update-1jci4g2'], type:'update', group:'ui', title:'ヘルプ・ランキング・バトルなどの動作を軽くしました', status:'new',
     items:[
       '■ヘルプ',
@@ -88,8 +101,12 @@ const CHANGELOG = [
     ],
   },
   {
-    date: "2026-12-20 03:45", seenAliases:['update-pidf37'], type:'update', group:'ui', title:'図鑑の攻撃アクションと顔アイコンを見やすくしました', status:'new',
+    date: "2026-12-20 11:42", seenAliases:['update-pidf37','update-152hkw7'], type:'update', group:'ui', title:'特別編の入口・図鑑・顔アイコンを見やすくしました', status:'new',
     items:[
+      '■クリスマス特別編の入口を大きくしました',
+      'イベント『聖夜の名探偵』の物語タブで、特別編『光の輪に花が咲くまで』の入口が絵の付いた大きな札になり、いちばん上に並びます。',
+      '入口には、しおりから分かる進み具合が出ます。読んで新しい話が開いたときは NEW が付きます。',
+      'イベントの期間中、ホームで一度だけ特別編の案内が出ます。「物語へ」で物語タブへ進めます。',
       '■フレンドとランキングの顔アイコンを大きくしました',
       'フレンドの一覧で、フレンドの顔アイコンが大きく見えるようになりました。',
       'ブリーダーLv・絆Lv・総合力のランキングでも、ブリーダーの顔アイコンを大きくしました。',
@@ -130,8 +147,13 @@ const CHANGELOG = [
     ],
   },
   {
-    date: "2026-12-20 01:33", type:'update', group:'other', title:'事件簿の結末の一覧を開く動作を軽くしました', status:'new',
+    date: "2026-12-20 14:47", seenAliases:['update-1s0qlds','update-e4iqzn'], type:'update', group:'other', title:'特別編に挿絵とモンスターの全身の絵が入りました', status:'new',
     items:[
+      '■特別編に挿絵が12枚入りました',
+      'クリスマス特別編『光の輪に花が咲くまで』の第1話〜第6話に、新しい挿絵が12枚入りました。お話の場面に合わせて大きく出ます。',
+      '■特別編にモンスターの全身の絵が出るようになりました',
+      'クリスマス特別編『光の輪に花が咲くまで』で、お話に出てくるモンスターの全身の絵が場面に並ぶようになりました。',
+      '■事件簿の結末の一覧を開く動作を軽くしました',
       '事件簿で結末の一覧を初めて開くときの動作を軽くしました。見せ方は変わりません。',
     ],
   },

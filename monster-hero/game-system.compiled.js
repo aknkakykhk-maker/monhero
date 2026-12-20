@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: c8cffcd91b47b355
+// source-sha256: c7f665219d575a7b
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -6619,6 +6619,13 @@ const BGM_TRACKS = [{
   gain: 1,
   loop: true
 }, {
+  id: 'melo_paranoia_revolution',
+  name: 'PARANOiA Revolution',
+  creator: 'CLIMAX of MAXX 360',
+  src: 'audio/bgm-paranoia-revolution.mp3',
+  gain: 1,
+  loop: true
+}, {
   id: 'melo_nnrt',
   name: 'NNRT',
   creator: 'オリジナル',
@@ -7319,6 +7326,7 @@ const RHYTHM_SONG_GENRE_TAGS = Object.freeze({
   three_y_three_s: Object.freeze(['boss']),
   humanoid: Object.freeze(['boss']),
   freedom_dive: Object.freeze(['boss']),
+  paranoia_revolution: Object.freeze(['boss']),
   nnrt: Object.freeze(['boss']),
   anima: Object.freeze(['boss']),
   thunderbolt: Object.freeze(['boss']),
@@ -9288,6 +9296,7 @@ const Audio_ = (() => {
     "audio/bgm-pandora-boss-beat.mp3": "b70636c619b2",
     "audio/bgm-pandora-boss-remix.mp3": "0faa4d713fdc",
     "audio/bgm-pandora-boss.mp3": "b6683818f250",
+    "audio/bgm-paranoia-revolution.mp3": "4c41b2c40983",
     "audio/bgm-pro-battle-01.mp3": "59a3a0fbfef1",
     "audio/bgm-pro-battle-02.mp3": "f572c81a9ef6",
     "audio/bgm-profile.mp3": "523789845ff1",
@@ -67652,6 +67661,7 @@ const RHYTHM_ASSIST_SESSION_SOLO_LINES = Object.freeze({
     'listen:mu_itsuwari_no_gaika': [['excited', '1:20からいちばん強いのがずっと続くの！ 最後まで全力でいこっ♪']],
     'listen:neji_wa_ippon': [['excited', '1:38からいちばん強いとこ来て、2:17までずっとアガりっぱなし！まぢ楽しい♪']],
     'listen:nnrt': [['excited', '0:47でいちばん強いとこ来る！ 1:59でもっかいアガるのまぢ最高ぢゃん♪']],
+    'listen:paranoia_revolution': [['excited', '1:01でドンって来るとこ、まぢアガるぢゃん！ みんなで合わせよー♪']],
     'listen:reason': [['excited', '1:09でいちばん強いとこ来るの！ BPM184の速さでアガりっぱなしぢゃん♪']],
     'listen:rpg': [['excited', '0:53でいきなりいちばん強いの！ ドキドキが止まらないよ♪']],
     'listen:saudade': [['excited', '2:44からいちばん強いところが続くの！ ずっとアガるよ♪']],
@@ -67768,6 +67778,7 @@ const RHYTHM_ASSIST_SESSION_SOLO_LINES = Object.freeze({
     'listen:mu_itsuwari_no_gaika': [['normal', 'はじまりの18秒は静かなんでつ。そこからいきなり強くなるでつ、気をつけるでつ']],
     'listen:neji_wa_ippon': [['normal', '1:19で一度ふつうに戻って、ひと息つく所があるのが好きでつ。そこから先もきれいでつね']],
     'listen:nnrt': [['normal', '0:52からの静かな所、張りつめた中にひと息つける間がきれいです']],
+    'listen:paranoia_revolution': [['normal', '最後の音がすうっと消えていくところ、もう少し聴いていたくなりまつね']],
     'listen:reason': [['normal', '0:00から0:24までの静かな入り、そこから一気に強くなる流れがきれいです♪']],
     'listen:rpg': [['normal', '0:24の静かなところ、すーっと入ってきてすてきでつ']],
     'listen:saudade': [['normal', '0:46の静かなところ、すーっと入ってきてすてきでつ']],
@@ -67884,6 +67895,7 @@ const RHYTHM_ASSIST_SESSION_SOLO_LINES = Object.freeze({
     'listen:mu_itsuwari_no_gaika': [['excited', '0:18から一気に強くなるんだよ♡ そこからはずっと上げていこうね♡']],
     'listen:neji_wa_ippon': [['excited', '0:43で強めになって、1:38からはいちばん強い！ももも全力でいくよ♡']],
     'listen:nnrt': [['excited', '0:47も1:59もいちばん強い！ ももはそこで全力でいくよ♡']],
+    'listen:paranoia_revolution': [['excited', 'いちばん盛り上がるのは1:01！ ももの見せ場、ちゃんと見ててよね♡']],
     'listen:reason': [['excited', '1:09と1:50、いちばん強いとこが2回も来る！ ももはこの盛り上がりが大好き♡']],
     'listen:rpg': [['excited', '3:06と3:11、いちばん強いのが続くよ♡ すごいね♡']],
     'listen:saudade': [['excited', '1:00で強めに入って、2:44でいちばん強くなるよ♡']],
@@ -68000,6 +68012,7 @@ const RHYTHM_ASSIST_SESSION_SOLO_LINES = Object.freeze({
     'listen:mu_itsuwari_no_gaika': [['happy', 'BPM189のボス曲だ。山は1:20から、気を抜いたら一気に持ってかれるぞ']],
     'listen:neji_wa_ippon': [['normal', '2分ちょっとの短い旅だよ。いちばん強い山は1:38から、そこまで膝を温存しとけよな']],
     'listen:nnrt': [['normal', '2分ちょっとの決戦だな。BPM202で最後まで攻め続けるからな']],
+    'listen:paranoia_revolution': [['normal', '2分もかからん決戦だな。静かになってもおではまだ剣をしまわんぞ']],
     'listen:reason': [['normal', '5分半の長い冒険だな。BPM184で駆け抜けるからな、息を整えていけよ']],
     'listen:rpg': [['happy', 'BPM175で速いぞ。強い音が多くて冒険が走り出すみたいだな']],
     'listen:saudade': [['happy', 'BPM120でちょうどいいぞ。強く打つ音が多くて元気が出るな']],
@@ -68116,6 +68129,7 @@ const RHYTHM_ASSIST_SESSION_SOLO_LINES = Object.freeze({
     'listen:mu_itsuwari_no_gaika': [['happy', '1:48で静かになって終わるから、最後の一打まで落ち着いていけばいいよね笑']],
     'listen:neji_wa_ippon': [['happy', '2:17で少し落ち着いて締める感じ、きれいに終わるのいいよね笑']],
     'listen:nnrt': [['happy', '1:59からいちばん強いとこで押し切って終わるの、締めがかっこいいよね笑']],
+    'listen:paranoia_revolution': [['happy', 'てか、最後の一発みんなでぴったり決めたいね笑']],
     'listen:reason': [['happy', '5分半ずっと強い音で押し切る曲なんだよね笑 最後まで集中していこう']],
     'listen:rpg': [['happy', '3:58でスッと静かになって終わるの、余韻があっていいよね笑']],
     'listen:saudade': [['happy', '4:10で静かに終わるの、余韻があっていいよね笑']],
@@ -68232,6 +68246,7 @@ const RHYTHM_ASSIST_SESSION_SOLO_LINES = Object.freeze({
     'listen:mu_itsuwari_no_gaika': [['happy', '静か→強め→いちばん強い→静かって、1:20からのサビに全部をためてる流れなんだよね〜']],
     'listen:neji_wa_ippon': [['happy', '静かに始まって0:43で上げて、1:19で落として1:38で一番上。わかりやすい構成なんだよね〜']],
     'listen:nnrt': [['happy', '0:52でいったん静かにして、1:11でまた強めに戻す。溜めの置き方がうまいんだよね〜']],
+    'listen:paranoia_revolution': [['happy', '0:45でちょっと落ち着くから、1:01で戻ってくる音がぐっと強く聞こえるんだよね〜']],
     'listen:reason': [['happy', '1:09で一度いちばん強くして、1:19で落として、1:50でまた上げる。構成が効いてるんだよね〜']],
     'listen:rpg': [['happy', '1:23でひと息ついて、2:00でまたいちばん強くするのがいいんだよね〜']],
     'listen:saudade': [['happy', '1:40で1回落として、2:04からまた上げるのがいいんだよね〜']],
@@ -68348,6 +68363,7 @@ const RHYTHM_ASSIST_SESSION_SOLO_LINES = Object.freeze({
     'listen:mu_itsuwari_no_gaika': [['normal', 'BPM189、強い音50%・軽い音5%。強い音がとても多い曲です・・・！']],
     'listen:neji_wa_ippon': [['normal', 'BPM149、強い音37%・軽い音2%。強打が多めの配分だぜ・・・！']],
     'listen:nnrt': [['normal', 'BPM202、強い音46%・軽い音1%。ほぼ全部が強打の配分だぜ・・・！']],
+    'listen:paranoia_revolution': [['normal', '0:45からいちばんの山まであと16秒。ここで力をためるぜ・・・！']],
     'listen:reason': [['normal', 'BPM184、強い音43%・軽い音8%。強く打つ音で押していく配分だぜ・・・！']],
     'listen:rpg': [['normal', 'BPM175です。強く打つ音が59%・・・！ 速くて力強いです']],
     'listen:saudade': [['normal', 'BPM120です。強く打つ音が48%・・・！ 力強いです']],
@@ -68464,6 +68480,7 @@ const RHYTHM_ASSIST_SESSION_SOLO_LINES = Object.freeze({
     'listen:mu_itsuwari_no_gaika': [['normal', '最初の18秒の静かな所で指を落ち着けて、1:20からの山に備えようかな']],
     'listen:neji_wa_ippon': [['normal', '1:19からのふつうの所で指を休めて、1:38からの山に備えようかな']],
     'listen:nnrt': [['normal', '0:52から1:06の静かな所でひと息。そこで指を整えようかな']],
+    'listen:paranoia_revolution': [['normal', '終わりのほうでふっと静かになるね。そこで一緒に肩の力を抜こうかな']],
     'listen:reason': [['normal', '0:39から1:09のふつうの所でひと息。そこで整えてから強いとこへ行こうかな']],
     'listen:rpg': [['normal', '1:23の静かなところ、ひと息つけるね']],
     'listen:saudade': [['normal', '1:40で少し静かになるから、ひと息つけるね']],
@@ -76221,7 +76238,8 @@ const RHYTHM_SONG_PRICES = Object.freeze({
   datte_sukidamon: 500,
   matane_no_atode: 500,
   make_room: 500,
-  mu_itsuwari_no_gaika: 500
+  mu_itsuwari_no_gaika: 500,
+  paranoia_revolution: 500
 });
 const RHYTHM_SONG_BUNDLE_OWNER = Object.freeze({
   departure_short: 'departure',
@@ -162947,7 +162965,19 @@ const xmasArtFiles = {
   t01: 'images/xmas-special-2026/t01.webp',
   t02: 'images/xmas-special-2026/t02.webp',
   weak: 'images/xmas-special-2026/weak.webp',
-  worry: 'images/xmas-special-2026/worry.webp'
+  worry: 'images/xmas-special-2026/worry.webp',
+  ichika01: 'images/xmas-special-2026/ichika/illust-01.webp',
+  ichika02: 'images/xmas-special-2026/ichika/illust-02.webp',
+  ichika03: 'images/xmas-special-2026/ichika/illust-03.webp',
+  ichika04: 'images/xmas-special-2026/ichika/illust-04.webp',
+  ichika05: 'images/xmas-special-2026/ichika/illust-05.webp',
+  ichika06: 'images/xmas-special-2026/ichika/illust-06.webp',
+  ichika07: 'images/xmas-special-2026/ichika/illust-07.webp',
+  ichika08: 'images/xmas-special-2026/ichika/illust-08.webp',
+  ichika09: 'images/xmas-special-2026/ichika/illust-09.webp',
+  ichika10: 'images/xmas-special-2026/ichika/illust-10.webp',
+  ichika11: 'images/xmas-special-2026/ichika/illust-11.webp',
+  ichika12: 'images/xmas-special-2026/ichika/illust-12.webp'
 };
 const xmasArt = name => xmasArtFiles[name];
 function xmasLab(scene) {
@@ -162994,6 +163024,20 @@ const xmasCuts = {
   13: [[78, 95, 'g10']],
   14: [[38, 43, 'memory1'], [74, 79, 'memory2'], [97, 100, 'memory3'], [116, 122, 'g13'], [146, 157, 'memory4']]
 };
+const xmasIchikaCgCuts = {
+  1: [[167, 174, 'ichika01']],
+  2: [[323, 328, 'ichika02']],
+  3: [[20, 22, 'ichika03'], [103, 115, 'ichika04'], [280, 298, 'ichika05']],
+  4: [[24, 34, 'ichika06'], [70, 84, 'ichika07'], [141, 153, 'ichika08'], [273, 284, 'ichika09']],
+  5: [[39, 48, 'ichika10'], [111, 121, 'ichika11']],
+  6: [[47, 51, 'ichika12']]
+};
+const xmasIchikaSlots = [[17, 20], [216, 219], [268, 269], [85, 89], [343, 345], [104, 105], [167, 169], [332, 335], [30, 33], [243, 243], [152, 154], [200, 203], [106, 109], [53, 55]];
+function xmasIchikaFile(n, i) {
+  const range = xmasIchikaSlots[n - 1];
+  if (!range || i < range[0] || i > range[1]) return null;
+  return 'images/xmas-special-2026/ichika/ep' + String(n).padStart(2, '0') + '-r' + String(range[0]).padStart(4, '0') + '.webp';
+}
 function xmasVisible(row, episode, progress) {
   const who = row[1];
   return episode === 14 || !who.includes('心の声') || progress.thoughts && (!who.endsWith('*') || progress.last === 13);
@@ -163016,6 +163060,12 @@ const XmasSpecial = ({
   const [hide, setHide] = useState(false);
   const [index, setIndex] = useState(false);
   const latestWrite = useRef(null);
+  const insertImage = useRef(null);
+  const [readyFile, setReadyFile] = useState(null);
+  const bindInsertImage = useCallback(img => {
+    insertImage.current = img;
+    if (!img) setReadyFile(null);
+  }, []);
   useEffect(() => {
     const controller = new AbortController();
     const script = fetch('data/xmas-special-2026.json', {
@@ -163056,7 +163106,16 @@ const XmasSpecial = ({
   const rows = book?.[chapter][1];
   const i = rows && line < rows.length ? line : 0;
   const [body, who, scene, music, se] = rows?.[i] || [];
-  const cg = xmasCuts[n]?.find(([a, b]) => i >= a && i <= b)?.[2];
+  const cg = xmasCuts[n]?.find(([a, b]) => i >= a && i <= b)?.[2] || xmasIchikaCgCuts[n]?.find(([a, b]) => i >= a && i < b)?.[2];
+  const insertFile = reading && !cg ? xmasIchikaFile(n, i) : null;
+  const showInsert = !!insertFile && readyFile === insertFile;
+  const onInsertLoad = async e => {
+    const img = e.currentTarget;
+    try {
+      if (img.decode) await img.decode();
+      if (insertImage.current === img && img.naturalWidth > 0) setReadyFile(insertFile);
+    } catch (_) {}
+  };
   const open = (ch, start = 0) => {
     const pages = book[ch][1];
     if (start >= pages.length) start = 0;
@@ -163100,6 +163159,15 @@ const XmasSpecial = ({
       .fl-chapter{font:900 20px/1.5 "Noto Serif CJK JP",serif;letter-spacing:.06em;color:#fff6df;text-shadow:0 2px 5px #000}
       .fl-chapter small{display:block;color:#ffdc94;font-size:13px;letter-spacing:.3em}
       .fl-choice-row{display:flex;justify-content:space-between;align-items:center;font-size:13px;border-top:1px solid #fff3;margin-top:4px}
+      .mh-flower .fl-page.fl-has-insert{display:grid;grid-template-rows:minmax(0,1fr) auto;align-items:stretch;justify-items:center;justify-content:stretch;gap:8px}
+      .mh-flower .fl-page.fl-insert-only{grid-template-rows:minmax(0,1fr);gap:0}
+      .fl-insert-sheet{min-width:0;min-height:0;width:100%;position:relative;pointer-events:none}
+      .fl-insert-sheet>img{position:absolute;inset:0;width:100%;height:100%;box-sizing:border-box;object-fit:contain;padding:44px 0 8px}
+      .fl-insert-only .fl-insert-sheet>img{padding:0}
+      @media(orientation:landscape) and (min-width:560px){
+        .mh-flower .fl-page.fl-has-insert:not(.fl-insert-only){grid-template-columns:minmax(0,3fr) minmax(0,2fr);grid-template-rows:minmax(0,1fr);gap:16px}
+        .fl-has-insert:not(.fl-insert-only) .fl-paper{align-self:center}
+      }
       .fl-glow{position:absolute;inset:-20px;z-index:-1;background:center/cover;filter:blur(18px) brightness(.52)}
       @keyframes flIn{from{opacity:.25;transform:translateY(4px)}}
       @media(prefers-reduced-motion:no-preference){.fl-paper,.fl-frame>img{animation:flIn .2s ease-out}}
@@ -163112,6 +163180,28 @@ const XmasSpecial = ({
       .fl-actor{position:absolute;bottom:17%;height:67%;aspect-ratio:2/3;left:48%;transform:translateX(-50%)}
       .fl-actor>img,.fl-pet img{position:absolute;width:100%;height:100%;object-fit:contain}
       .fl-pet{position:absolute;width:min(60vw,42vh);aspect-ratio:1;bottom:21%;right:-3%}
+      /* 立ち絵が増える段落だけ、本文と見出しの残りの高さを舞台に渡す。本文は元のボタンのまま。 */
+      .fl-cast-frame{display:contents}
+      .fl-cast-frame>img{position:absolute;inset:0;z-index:-1}
+      .fl-guest-stage{pointer-events:none;display:grid;position:relative;isolation:isolate;flex:1;min-height:0;min-width:0;
+        width:100%;max-width:860px;align-self:center;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);
+        gap:2px 4px;padding:clamp(12px,3vh,30px) 2px 20px}
+      .fl-guest-stage[data-seats="1"]{grid-template-columns:1fr}
+      .fl-seat{min-width:0;min-height:0;position:relative;display:grid;place-items:center;container-type:size}
+      .fl-guest img{position:absolute;inset:0;width:100%!important;height:100%!important;object-fit:contain;object-position:center bottom;display:block;transform:none!important}
+      .fl-seat>.fl-actor,.fl-seat>.fl-pet{position:relative;inset:auto!important;transform:none!important;max-width:100%;max-height:100%}
+      .fl-seat>.fl-actor{width:100%;width:min(100cqw,66.667cqh);height:auto;aspect-ratio:2/3}
+      .fl-seat>.fl-pet{width:100%;width:min(100cqw,100cqh);height:auto;aspect-ratio:1}
+      .fl-seat>.fl-actor>img,.fl-seat>.fl-pet>img{inset:0}
+      .mh-flower .fl-cast-frame~button.fl-page,.mh-flower .fl-cast-frame~button.fl-page:active{flex:none;position:static;transform:none;overflow:visible}
+      .fl-cast-frame~.fl-page:before{content:"";position:absolute;inset:0}
+      @media(orientation:portrait){
+        .fl-guest-stage[data-seats="3"]>.fl-seat:first-child{grid-column:span 2}
+      }
+      @media(orientation:landscape){
+        .fl-guest-stage{grid-auto-flow:column;grid-template-columns:none;grid-auto-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);padding:3px min(7vw,60px) 16px}
+      }
+      @media(prefers-reduced-motion:no-preference){.fl-guest>img,.fl-guest>span{animation:flIn .2s ease-out}}
       .mh-flower .fl-page{flex:1;min-height:0;display:flex;align-items:end;justify-content:center;padding:0;background:none;border:0;box-shadow:none;transform:none}
       .fl-paper{width:min(100%,740px);background:linear-gradient(110deg,#101c38f7,#172f52ef);border:2px solid var(--ink,#94aed1);box-shadow:0 4px 10px #03061c88;border-radius:16px;padding:14px 18px;text-align:left;font-size:clamp(15px,4.2vw,18px);line-height:1.65;min-height:128px;text-shadow:0 1px 2px #000}
       .fl-paper b{display:table;color:#10162a;background:var(--ink);padding:2px 14px;border-radius:16px;font-size:13px;margin:-28px 0 9px;box-shadow:0 2px 4px #131d38}
@@ -163164,7 +163254,7 @@ const XmasSpecial = ({
     })
   }, "心の声\u3000", thoughts ? 'あり' : 'なし'), React.createElement("button", {
     onClick: () => setIndex(true)
-  }, "お話を選ぶ"))))) : React.createElement(React.Fragment, null, React.createElement(XmasIllustration, {
+  }, "お話を選ぶ"))))) : React.createElement(React.Fragment, null, !showInsert && React.createElement(XmasIllustration, {
     n,
     i,
     scene,
@@ -163173,10 +163263,22 @@ const XmasSpecial = ({
     cg,
     hide
   }), React.createElement("button", {
-    className: "fl-page",
+    className: 'fl-page' + (showInsert ? ' fl-has-insert' + (hide ? ' fl-insert-only' : '') : ''),
     "aria-label": hide ? '文章に戻る' : '次へ',
     onClick: () => hide ? setHide(false) : move(1)
-  }, !hide && React.createElement("span", {
+  }, insertFile && React.createElement("span", {
+    key: insertFile,
+    className: "fl-insert-sheet",
+    style: showInsert ? undefined : {
+      display: 'none'
+    }
+  }, React.createElement("img", {
+    ref: bindInsertImage,
+    src: insertFile,
+    alt: "",
+    decoding: "async",
+    onLoad: onInsertLoad
+  })), !hide && React.createElement("span", {
     className: "fl-paper",
     key: i,
     style: {
@@ -163368,6 +163470,11 @@ const xmasSpecialDraArt = (costume, mood) => {
   const d = typeof ASSISTANTS !== 'undefined' ? ASSISTANTS.find(a => a.id === 'dra') : null;
   return d ? assistantArtFile(`${d.imageDir}/${costume ? 'santa/' : ''}${d.imagePrefix}_${mood}.PNG`) : null;
 };
+const xmasGuestSpans = [null, [[32, 37, "Suezo"], [38, 82, "Golem"], [115, 125, "Illumine,Dreamy"]], [[26, 55, "Metalner"], [76, 78, "Metalner"], [119, 136, "Metalner"], [268, 293, "Metalner"], [314, 320, "Metalner"]], [[2, 5, "Iblis"], [6, 65, "Iblis,Ark"], [76, 99, "Ark,Iblis"], [198, 203, "Ark,Iblis"], [204, 238, "Iblis"], [243, 268, "Ark,Iblis"], [278, 278, "Iblis"], [291, 295, "Iblis"]], [[85, 152, "Suezo"], [161, 245, "Golem"], [253, 283, "Illumine,Dreamy"], [284, 352, "Illumine,Dreamy"]], [[12, 16, "Iblis"]], [[19, 26, "Metalner"], [117, 120, "Iblis"], [154, 181, "Iblis"], [183, 192, "Metalner,Iblis"], [238, 240, "Golem"], [395, 399, "Iblis"], [417, 426, "Iblis"], [427, 429, "Iblis,Metalner"]], [[7, 16, "Metalner"], [17, 17, "Iblis,Metalner"], [18, 24, "Metalner"], [29, 36, "Suezo"], [41, 42, "Suezo"], [60, 60, "Suezo"], [62, 72, "Illumine,Dreamy"], [105, 148, "Illumine,Dreamy"], [166, 167, "Iblis"], [194, 215, "Iblis"], [245, 250, "Iblis"]], [[8, 17, "Iblis"], [106, 137, "Iblis"], [225, 230, "Iblis"], [244, 247, "Iblis"], [307, 312, "Iblis"]], [[77, 81, "Iblis"], [82, 94, "Iblis"], [96, 105, "Iblis"], [140, 147, "Iblis"], [180, 184, "Dino"], [190, 210, "Dino"], [282, 294, "Dino"]], [[4, 23, "Dino"], [36, 42, "Dino"], [43, 45, "Illumine,Dino"], [46, 48, "Metalner,Dino"], [49, 50, "Orihime,Dino"], [51, 53, "KenshiMocchi,Dino"], [79, 80, "Ark"], [82, 86, "Illumine,Dino"], [87, 105, "KenshiMocchi,Dino"], [106, 112, "Dino"], [113, 117, "KenshiMocchi,Dino"], [118, 122, "Dino"], [123, 123, "Illumine,Dino"], [124, 125, "Orihime,Dino"], [133, 192, "Dino"], [196, 203, "Golem,Dino"], [204, 211, "Golem,Suezo"], [323, 323, "Orihime"], [325, 325, "KenshiMocchi"], [326, 326, "Metalner,Illumine"]], [[10, 19, "Dino"], [35, 38, "Dino,KenshiMocchi"], [39, 39, "Illumine,Orihime"], [40, 40, "Golem"], [52, 57, "Illumine"], [58, 64, "Metalner"], [65, 65, "KenshiMocchi,Dino"], [66, 72, "Golem"], [121, 131, "Golem,Dino"], [132, 144, "Suezo,Dino"], [145, 148, "Suezo,Dino"], [149, 154, "Dino"], [155, 162, "Golem,Dino"], [163, 177, "Dino"], [179, 182, "Dino"], [183, 185, "KenshiMocchi,Dino"], [191, 198, "Dino"], [204, 218, "Illumine,Dino"], [219, 224, "Orihime,Dino"], [225, 241, "Dino"], [250, 252, "Illumine,Dino"], [253, 258, "Orihime,Dino"], [259, 279, "Dino"], [280, 286, "Dino"], [287, 288, "KenshiMocchi,Dino"], [289, 290, "Illumine,Dino"], [291, 302, "Dino"], [303, 303, "KenshiMocchi"]], [[62, 75, "Ark"], [169, 203, "Iblis"], [214, 216, "Metalner"], [217, 225, "Dino"], [234, 236, "Golem"], [245, 246, "Iblis"], [269, 275, "Iblis"]], [[16, 18, "Iblis"], [34, 36, "Iblis"], [75, 112, "Iblis"], [113, 125, "Iblis"]], [[2, 30, "Ark"], [31, 43, "Ark"], [47, 53, "Ark"], [54, 60, "Ark"], [97, 100, "Ark"], [101, 109, "Ark"]]];
+function xmasGuestIds(n, i) {
+  const span = xmasGuestSpans[n]?.find(([start, end]) => start <= i && i <= end);
+  return span ? span[2].split(',') : [];
+}
 function XmasIllustration({
   n,
   i,
@@ -163400,8 +163507,16 @@ function XmasIllustration({
   const small = form === 'halo' || form === 'flowers';
   const face = small && xmasSpecialRabbitFaces[n]?.find(([start, end]) => i >= start && i <= end)?.[2];
   const rabbit = who.includes('心の声') || /うさぎ|みゅアーク/.test(body) || (n === 1 ? i < 11 || i >= 150 : n === 9 ? i < 77 || i >= 151 && i < 211 : n === 13 ? i >= 73 : n !== 10 || i > 210);
+  const guests = cg ? [] : xmasGuestIds(n, i).map(sp => ALL_PLAYER_MONSTERS[sp] || UPCOMING_MONSTER_DRAFTS[sp]).filter(mon => mon?.imgUrl);
+  const onStage = guests.length > 0;
+  const Stage = onStage ? 'div' : React.Fragment,
+    Seat = onStage ? 'div' : React.Fragment;
+  const seats = guests.length + Number(!!actor) + Number(rabbit);
+  const seatProps = onStage ? {
+    className: 'fl-seat'
+  } : {};
   return React.createElement("div", {
-    className: "fl-frame"
+    className: onStage ? 'fl-frame fl-cast-frame' : 'fl-frame'
   }, cg && !hide && React.createElement("div", {
     className: "fl-glow",
     style: {
@@ -163423,7 +163538,10 @@ function XmasIllustration({
       objectPosition,
       filter: 'brightness(.77)'
     }
-  }), actor && React.createElement("div", {
+  }), React.createElement(Stage, onStage ? {
+    className: 'fl-guest-stage',
+    'data-seats': seats
+  } : {}, actor && React.createElement(Seat, seatProps, React.createElement("div", {
     className: "fl-actor",
     style: {
       left: rabbit ? '34%' : '50%'
@@ -163435,7 +163553,7 @@ function XmasIllustration({
     src: xmasArt('bracelet'),
     alt: "",
     style: xmasSpecialBraceletStyle(costume, mood)
-  })), rabbit && React.createElement("div", {
+  }))), rabbit && React.createElement(Seat, seatProps, React.createElement("div", {
     className: small ? 'fl-pet' : 'fl-actor',
     style: actor ? {
       left: '72%',
@@ -163450,7 +163568,14 @@ function XmasIllustration({
     alt: ""
   }), small && face && React.createElement(XmasSpecialRabbitFace, {
     face: face
-  }))));
+  }))), guests.map(mon => React.createElement("div", {
+    key: mon.id,
+    className: "fl-seat fl-guest",
+    "data-xmas-guest": mon.id
+  }, React.createElement(DexMonsterArt, {
+    mon: mon,
+    alt: mon.name
+  }))))));
 }
 const xmasSpecialBgm = {
   1: [[0, 'silence'], [11, 'original_prep'], [113, 'nv_snowfall'], [120, 'silence'], [128, 'original_profile'], [144, 'silence'], [178, 'original_profile']],
@@ -163793,6 +163918,22 @@ html.mh-lite-fx .mh-nv-vision .blur { -webkit-backdrop-filter: none !important; 
 html.mh-lite-fx .mh-nv-body-dim { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; background-color: rgba(0,0,0,.45); }
 `;
 const XMAS_EVENT_CSS = `
+.mh-fl-entry {display:block;width:100%;overflow:hidden;isolation:isolate;text-align:left;border:1px solid #ba995c;border-radius:12px;background:#142238;color:#fff3da;box-shadow:0 3px 0 #614b2f}
+.mh-fl-entry:active {transform:translateY(2px);box-shadow:0 1px 0 #614b2f}
+.mh-fl-entry-art {display:block;position:relative;background:#142238;min-width:0}
+.mh-fl-entry-art img {display:block;width:100%;height:auto;aspect-ratio:2/1;object-fit:contain}
+.mh-fl-new {position:absolute;right:8px;top:8px;background:#872730;color:#fff4da;border:1px solid #e8c67c;border-radius:4px;padding:2px 8px;font-size:11px;line-height:1.4}
+.mh-fl-entry-foot {display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px 10px;min-height:60px;border-top:1px solid #806948}
+.mh-fl-entry-detail {display:block;min-width:0;line-height:1.4}
+.mh-fl-entry-detail small,.mh-fl-entry-detail strong {display:block}
+.mh-fl-entry-detail small {font-size:11px;color:#e0c78f}.mh-fl-entry-detail strong {font-size:13px;color:#fff0db}
+.mh-fl-entry-go {display:inline-flex;flex:none;align-items:center;justify-content:center;gap:4px;min-height:44px;padding:0 12px;font-size:14px;font-weight:900;border-radius:8px;color:#fff2df;background:#932931;border:1px solid #dbad76;box-shadow:0 2px 0 #541f23}
+@media (orientation:landscape) and (max-height:520px) {
+  .mh-fl-entry {display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:center}
+  .mh-fl-entry-foot {display:grid;align-content:center;justify-content:center;border-top:none;gap:12px}
+  .mh-fl-entry-detail strong {font-size:16px}
+}
+
 .mh-xmas-shell { position: relative; isolation: isolate; background: radial-gradient(120% 60% at 50% 0%, #17305f 0%, #0b1733 45%, #060b1c 100%); }
 /* 雪は層ごと transform で動かす(background-position を動かすと画面全体を毎コマ描き直す・r1210-002 追記)。
    左へ40px・上へ260px広げ、模様の原点を background-position で戻す。見える雪の位置は前と同じ */
@@ -164119,6 +164260,45 @@ const XmasStoryRecord = ({
     className: "mh-xmas-mincho ml-1 text-[10px] tracking-[0.1em] text-[#a59c87]"
   }, "持っている栞(事件簿の「栞帳」で詳しく見られます)"))));
 };
+const XMAS_SPECIAL_ENTRY_ART = 'images/events/xmas-special-2026-notice-wide.jpg';
+const XMAS_SPECIAL_ENTRY_TITLE = '光の輪に花が咲くまで';
+const xmasSpecialPartName = n => n < 12 ? `第${n + 1}話` : n === 12 ? 'エピローグ' : 'エピソードゼロ';
+function xmasSpecialEntryProgress(b) {
+  if (!b) return 'しおりを確認中';
+  if (b.last === 0) return b.line > 0 ? '第1話を読書中' : '第1話から';
+  return b.last === 13 ? 'エピローグまで読了' : `第${b.last}話まで読了`;
+}
+function XmasSpecialEntryCard({
+  bookmark,
+  newPart,
+  onOpen
+}) {
+  return React.createElement("button", {
+    type: "button",
+    "data-xmas-special-entry": true,
+    onClick: onOpen,
+    className: "mh-fl-entry",
+    "aria-label": `特別編　${XMAS_SPECIAL_ENTRY_TITLE}　${xmasSpecialEntryProgress(bookmark)}　物語を進める`
+  }, React.createElement("span", {
+    className: "mh-fl-entry-art"
+  }, React.createElement("img", {
+    src: XMAS_SPECIAL_ENTRY_ART,
+    alt: XMAS_SPECIAL_ENTRY_TITLE,
+    width: "1000",
+    height: "500"
+  }), newPart != null && React.createElement("b", {
+    className: "mh-fl-new",
+    "aria-label": `${xmasSpecialPartName(newPart)}が新しく開きました`
+  }, "NEW")), React.createElement("span", {
+    className: "mh-fl-entry-foot"
+  }, React.createElement("span", {
+    className: "mh-fl-entry-detail"
+  }, React.createElement("strong", null, XMAS_SPECIAL_ENTRY_TITLE), React.createElement("small", null, xmasSpecialEntryProgress(bookmark))), React.createElement("span", {
+    className: "mh-fl-entry-go"
+  }, "物語を進める", React.createElement(ChevronRight, {
+    size: 16
+  }))));
+}
 const XmasStoryTab = ({
   version = 0,
   allOpen = false,
@@ -164129,6 +164309,24 @@ const XmasStoryTab = ({
   const [progress, setProgress] = useState(null);
   const [sel, setSel] = useState(null);
   const [special, setSpecial] = useState(false);
+  const [specialBookmark, setSpecialBookmark] = useState(null);
+  const [specialNew, setSpecialNew] = useState(null);
+  const previousBookmark = useRef(null);
+  useEffect(() => {
+    if (special || !XMAS_SPECIAL_OPEN || !allOpen && Date.now() < Date.parse(RAID_XMAS_EVENT.startAt)) return;
+    let alive = true;
+    xmasReadBookmark().then(b => {
+      if (!alive) return;
+      if (previousBookmark.current && b.last > previousBookmark.current.last && b.chapter === b.last && b.line === 0) setSpecialNew(b.last);
+      previousBookmark.current = b;
+      setSpecialBookmark(b);
+    }).catch(() => {
+      if (alive) setSpecialBookmark(null);
+    });
+    return () => {
+      alive = false;
+    };
+  }, [special, version, allOpen]);
   const [novelSave, setNovelSave] = useState(null);
   const nowMs = Date.now();
   useEffect(() => {
@@ -164176,10 +164374,14 @@ const XmasStoryTab = ({
   return React.createElement("div", {
     "data-xmas-story": true,
     className: "space-y-3"
-  }, XMAS_SPECIAL_OPEN && !preMain && React.createElement("button", {
-    className: "mh-xmas-frame w-full py-3 font-bold text-amber-50",
-    onClick: () => setSpecial(true)
-  }, "特別編\u3000光の輪に花が咲くまで"), !preMain && React.createElement("section", {
+  }, XMAS_SPECIAL_OPEN && !preMain && React.createElement(XmasSpecialEntryCard, {
+    bookmark: specialBookmark,
+    newPart: specialNew,
+    onOpen: () => {
+      setSpecialNew(null);
+      setSpecial(true);
+    }
+  }), !preMain && React.createElement("section", {
     "data-xmas-novel-entry": true
   }, React.createElement("button", {
     type: "button",
@@ -164634,6 +164836,98 @@ const XMAS_HOME_ENTRY_CSS = `
   [data-home-xmas-entry-strip]:has(~ [data-home-event-strip]) { top: calc(102px + env(safe-area-inset-top)); }
 }
 `;
+const XMAS_SPECIAL_HOME_NOTICE = 'xmas_special_2026_home_v1';
+let xmasSpecialGuideWriting = Promise.resolve();
+function XmasSpecialHomeGuide({
+  onOpen
+}) {
+  const [phase, setPhase] = useState('checking');
+  const [routeError, setRouteError] = useState(false);
+  const done = useRef(false);
+  useEffect(() => {
+    let alive = true,
+      timer;
+    (async () => {
+      await xmasSpecialGuideWriting;
+      const ids = normalizeSeenUpdateNoticeIds(await storeGet(UPDATE_NOTICE_SEEN_KEY, [], false));
+      if (!alive || ids.includes(XMAS_SPECIAL_HOME_NOTICE)) return;
+      const reveal = () => {
+        if (!alive) return;
+        if (document.querySelector('.mh-msheet,[role="dialog"][aria-modal="true"],dialog[open]')) {
+          timer = setTimeout(reveal, 450);
+          return;
+        }
+        setPhase('open');
+      };
+      timer = setTimeout(reveal, 250);
+    })().catch(() => {});
+    return () => {
+      alive = false;
+      clearTimeout(timer);
+    };
+  }, []);
+  const finish = async go => {
+    if (done.current) return;
+    done.current = true;
+    if (go) {
+      let opened = false;
+      try {
+        opened = await onOpen();
+      } catch (_) {}
+      if (!opened) {
+        done.current = false;
+        setRouteError(true);
+        return;
+      }
+    }
+    setPhase('done');
+    xmasSpecialGuideWriting = xmasSpecialGuideWriting.then(async () => {
+      const ids = normalizeSeenUpdateNoticeIds(await storeGet(UPDATE_NOTICE_SEEN_KEY, [], false));
+      if (!ids.includes(XMAS_SPECIAL_HOME_NOTICE)) await storeSet(UPDATE_NOTICE_SEEN_KEY, [...ids, XMAS_SPECIAL_HOME_NOTICE], false);
+    }).catch(() => {});
+  };
+  if (phase !== 'open') return null;
+  return React.createElement(ModalSheet, {
+    title: "クリスマス特別編",
+    label: XMAS_SPECIAL_ENTRY_TITLE,
+    onClose: () => finish(false),
+    dataProps: {
+      'data-xmas-special-home-guide': '1'
+    },
+    footer: React.createElement("div", {
+      className: "flex w-full gap-2"
+    }, React.createElement(PlateButton, {
+      thin: true,
+      className: "flex-1",
+      onClick: () => finish(false)
+    }, "閉じる"), React.createElement(PlateButton, {
+      className: "flex-1",
+      onClick: () => finish(true)
+    }, "物語へ"))
+  }, React.createElement("img", {
+    src: XMAS_SPECIAL_ENTRY_ART,
+    width: "1000",
+    height: "500",
+    alt: XMAS_SPECIAL_ENTRY_TITLE,
+    style: {
+      display: 'block',
+      width: '100%',
+      height: 'auto',
+      maxHeight: '32dvh',
+      objectFit: 'contain',
+      borderRadius: 8
+    }
+  }), React.createElement("p", {
+    className: "mt-2 text-[14px] font-black",
+    style: JA_LABEL_STYLE
+  }, XMAS_SPECIAL_ENTRY_TITLE), React.createElement("p", {
+    className: "text-[13px] font-bold leading-relaxed",
+    style: JA_LABEL_STYLE
+  }, "イベントの「物語」から、しおりの続きも読めます。"), routeError && React.createElement("p", {
+    role: "alert",
+    className: "text-[12px]"
+  }, "開けませんでした。もう一度お試しください。"));
+}
 const HomeXmasEventEntry = ({
   onOpen,
   preOpen = false
@@ -398266,13 +398560,14 @@ function MonsterHeroGame() {
     setGameState('RAID_JACK');
   };
   const openRaidXmas = async (force = false, tab = 'raid') => {
-    if (!RELEASE_FLAGS.raidXmas && !raidJackDebugForce && force !== true && !xmasEventPageOpenAt(Date.now())) return;
+    if (!RELEASE_FLAGS.raidXmas && !raidJackDebugForce && force !== true && !xmasEventPageOpenAt(Date.now())) return false;
     raidEvRef.current = 'xmas';
     setRaidEv('xmas');
     raidJackReturnTierRef.current = 0;
     setXmasEventTab(XMAS_EVENT_TABS.some(t => t.id === tab) ? tab : 'raid');
     setRhythmEventPoints(await loadRhythmEventPoints());
     setGameState('RAID_JACK');
+    return true;
   };
   const openXmasStoryChapter = chapter => {
     if (!chapter || !chapter.scriptId) return;
@@ -413235,6 +413530,8 @@ function MonsterHeroGame() {
       updateGuideDetail: updateGuideDetail,
       openUpdateGuideDetail: openUpdateGuideDetail,
       dismissUpdateGuideAll: dismissUpdateGuideAll
+    }), gameState === 'HOME' && XMAS_SPECIAL_OPEN && RELEASE_FLAGS.raidXmas === true && raidXmasWindowAt(Date.now()) === 'open' && !quickGuideBusy && !quickGuideActive && !rhythmEventStoryPending && !successScreenOpen && !rhythmHellGuide && !xmasNovelOpen && !onboardingPreview && !(RELEASE_FLAGS.friends === true && friendRequestInfo.count > 0 && friendNoticeDismissed !== (friendRequestInfo.ids || []).join(',')) && React.createElement(XmasSpecialHomeGuide, {
+      onOpen: () => openRaidXmas(false, 'story')
     }), bootPhase === 'GAME' && gameState === 'HOME' && onboarded && tutorialStep == null && kikiIntroStep == null && momosukeIntroStep == null && !eventReplay && !rhythmEventStoryPending && updateGuideQueue.length === 0 && RELEASE_FLAGS.friends === true && friendRequestInfo.count > 0 && friendNoticeDismissed !== (friendRequestInfo.ids || []).join(',') && React.createElement(HomeFriendRequestNotice, {
       activeAssistant: activeAssistant,
       count: friendRequestInfo.count,
