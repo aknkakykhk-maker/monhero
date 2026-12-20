@@ -64,6 +64,7 @@
 | checks-history-parallel-20261220-codex12 | コーデックス12 | codex-12-history-parallel | 3bfe9e391a2d600faa7e87f688441947f7f7f8bc | 2026-12-20 20:17 | 2026-12-21 07:09 | 準備済み | [#10405](https://github.com/aknkakykhk-maker/monhero/pull/10405) | 06:42の返事で末尾に復帰。旧版はGitHub全体成功、再送信前に新しいmainで再検査。自動マージなし。 |
 | boot-timing-20261221-codex12 | コーデックス12 | codex-12-boot-timing | 4a74ea78ba817345c3401118f0580646c3db0603 | 2026-12-21 07:13 | 2026-12-21 07:13 | 準備済み | 未作成 | 手元380件・3幅差0。起動操作の同時実行で失敗を再現、単独は両方合格。同じマシンだけ2本を同じ組へ。 |
 | xmas-ichika-illust19-1221 | マージ係(クロード・窓口の指示・クリスマス最優先) | claude/xmas-ichika-illust19-1221 | 207dad68418c25c0828d7ee70bfd97420e7938dd | 2026-12-21 07:00 | 2026-12-21 07:18 | マージ済み | [#10413](https://github.com/aknkakykhk-maker/monhero/pull/10413) | main f798d4cb。CI 6件とも成功。コーデックス11(モンサク)へ順番を戻す |
+| monbee-lane-tilt-20261221-0629-codex13 | コーデックス13 | codex/monbee-lane-tilt-20261221-codex13 | a676395f5fed958a4d55ee21c691d9346c83fa9a | 2026-12-21 07:26 | 2026-12-21 07:26 | 準備済み | 未作成 | 月蝕の傾きの自動停止を修正。新曲は生成・HELL・最終点検で自動集計。手元466本、34場面104枚差なし、公開690譜面一致。先頭で最新mainと再確認。 |
 
 ## 12月22日朝の切り替えに備えた控え（コーデックス12）
 
