@@ -82,7 +82,7 @@ const CHANGELOG = [
     assistantNotice:{ id:'update_notice_paranoia_revolution_v1', type:'content' },
   },
   {
-    date: "2026-12-20 09:41", seenAliases:['update-hn2qw9','update-w9lcd2','update-1a7nesd','update-1jci4g2'], type:'update', group:'ui', title:'ヘルプ・ランキング・バトルなどの動作を軽くしました', status:'new',
+    date: "2026-12-20 14:46", seenAliases:['update-hn2qw9','update-w9lcd2','update-1a7nesd','update-1jci4g2','update-t3g6dg'], type:'update', group:'ui', title:'ヘルプ・ランキング・バトルなどの動作を軽くしました', status:'new',
     items:[
       '■ヘルプ',
       'ヘルプのモンヒロビートの曲の一覧と、難易度ごとの表を開くときの待ち時間を短くしました。中身は変わりません。',
@@ -93,6 +93,8 @@ const CHANGELOG = [
       '裏クイックで戦っている間、見えていない吹き出しを作らないようにしました。ログと報酬は変わりません。',
       '■マーケットと持ち物',
       'MFバトルカードのパックの一覧、持ち物の一覧、ブリーダーP交換所のアイコンの動作を軽くしました。見た目は変わりません。',
+      '■M/B管理',
+      'モンスターの一覧と、編成で選び直すときの動作を軽くしました。見た目は変わりません。',
     ],
   },
   {
