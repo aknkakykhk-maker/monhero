@@ -527,7 +527,8 @@ const MSX_CSS = `
 .msx.land .v-body.one{display:flex}
 .msx.land .v-body.lg3{grid-template-rows:min-content min-content minmax(0,1fr)}
 .msx.land .v-body.lg3>.v-lmain{display:flex;flex-direction:column;grid-row:3;min-height:0;overflow-y:auto;gap:0}
-.msx.land .v-body.lg3>.v-lmain>*{flex:none}
+.msx .v-body.lg3>.v-lmain>*{flex:none} /* 縦でも確認欄を縮めず、内訳を開いたら本体ごとスクロール */
+.msx .v-body.lg3>.v-lmain>.v-big{min-height:44px}
 .msx.land .v-body.lg3>.v-lmain>.v-card{max-height:none!important;overflow:visible!important}
 .msx.land .v-body.lg3>.v-scene{min-height:0}
 .msx.land .v-body.lg3>.v-lmain>.v-big{position:sticky;bottom:0;z-index:2;flex:none}

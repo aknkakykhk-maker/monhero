@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 701e2e00b8ce2993
+// generated-sha256: f483453f7e191b0b
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -142603,7 +142603,8 @@ const MSX_CSS = `
 .msx.land .v-body.one{display:flex}
 .msx.land .v-body.lg3{grid-template-rows:min-content min-content minmax(0,1fr)}
 .msx.land .v-body.lg3>.v-lmain{display:flex;flex-direction:column;grid-row:3;min-height:0;overflow-y:auto;gap:0}
-.msx.land .v-body.lg3>.v-lmain>*{flex:none}
+.msx .v-body.lg3>.v-lmain>*{flex:none} /* 縦でも確認欄を縮めず、内訳を開いたら本体ごとスクロール */
+.msx .v-body.lg3>.v-lmain>.v-big{min-height:44px}
 .msx.land .v-body.lg3>.v-lmain>.v-card{max-height:none!important;overflow:visible!important}
 .msx.land .v-body.lg3>.v-scene{min-height:0}
 .msx.land .v-body.lg3>.v-lmain>.v-big{position:sticky;bottom:0;z-index:2;flex:none}
