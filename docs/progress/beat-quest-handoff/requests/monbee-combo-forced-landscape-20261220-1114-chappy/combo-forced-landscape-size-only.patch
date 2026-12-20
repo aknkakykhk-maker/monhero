@@ -1,0 +1,27 @@
+--- a/monster-hero/index.html
++++ b/monster-hero/index.html
+@@ -2073,6 +2073,13 @@
+   [data-combo-wide="1"][data-combo-pos="AUTO"] [data-rhythm-combo],
+   [data-combo-wide="1"][data-combo-pos="RIGHT"] [data-rhythm-combo]{font-size:calc(min(28px,4.4vw) * var(--mh-combo-size,1))}
+   [data-combo-wide="1"][data-combo-pos="HUD"] [data-rhythm-combo]{font-size:calc(min(26px,4vw) * var(--mh-combo-size,1))}
++  /* 端末は縦のまま「横画面にする」で回した、ソロ演奏の自動位置だけ。vw は回す前の幅なので、
++     見えている演奏画面の幅(cqw)を使う。端末を持ち替えた横持ち・縦持ちや、手動の位置は従来どおり。 */
++  @media (orientation:portrait){
++    [data-rhythm-solo-play] [data-combo-wide="1"][data-combo-pos="AUTO"] [data-rhythm-combo]{
++      font-size:calc(min(28px,4.4cqw) * var(--mh-combo-size,1))
++    }
++  }
+   /* 段が上がるほど濃く・熱く。色はノーツ(ピンク/シアン/紫/緑/金)と判定の色から離し、
+      白 → 水 → 金 → 橙 → 白熱 → 虹の順に寄せる */
+   [data-rhythm-combo-box][data-combo-tier="1"]{opacity:calc(.91 * var(--mh-combo-opacity,1))}
+--- a/monster-hero/src/parts/30-rhythm-play.jsx
++++ b/monster-hero/src/parts/30-rhythm-play.jsx
+@@ -4390,7 +4390,7 @@
+   /* ★ここへ属性を足すときは className の「後ろ」へ置く。
+      rhythm-screen-layout-check.js が <main data-rhythm-tap-test className="…overflow-hidden という
+      文字列の並びをそのまま見ているので、あいだに挟むと「1画面になっていない」と落ちる。 */
+-  return <main data-rhythm-tap-test className="relative flex flex-1 min-h-0 flex-col overflow-hidden bg-slate-950 text-white landscape:pl-[var(--mh-sa-left)] landscape:pr-[var(--mh-sa-right)] [container-type:inline-size]" data-rhythm-lightweight={settings.lightweightMode?'true':'false'} data-rhythm-counting={countdownStep!==null?'1':undefined} data-rhythm-effect={settings.effectAmount} {...rhythmFxAttrs(settings)} data-rhythm-listen-mv-on={listenMv?'1':undefined} data-rhythm-quest-back={questBack?'1':undefined} style={listenMv||questBack?{touchAction:'none',isolation:'isolate'}:{touchAction:'none'}}>{/* MV鑑賞の背景(r1126-106 追記4)。いちばん奥(isolation の中の z-index:-1) */}{listenMv&&<RhythmListenMvBack runRef={runRef} mv={listenMv} bright={rhythmFxPick(settings,'stageBright')}/>}{/* ビートクエストのターン制(r1213-001 追記8): 演奏の画面へ移らず、戦いの画面を薄くした上にノーツを流す。いちばん奥に戦いの画面を敷く */}{questBack&&<BeatQuestPlayBack quest={dungeon.quest}/>}{view.status==='error'&&dungeon?.quest?.turn&&<div data-bq-audio-error role="alert" className="absolute inset-0 z-40 flex flex-col items-center justify-center gap-3 bg-slate-950/95 p-5 text-center">
++  return <main data-rhythm-tap-test className="relative flex flex-1 min-h-0 flex-col overflow-hidden bg-slate-950 text-white landscape:pl-[var(--mh-sa-left)] landscape:pr-[var(--mh-sa-right)] [container-type:inline-size]" data-rhythm-solo-play={regularSolo?'1':undefined} data-rhythm-lightweight={settings.lightweightMode?'true':'false'} data-rhythm-counting={countdownStep!==null?'1':undefined} data-rhythm-effect={settings.effectAmount} {...rhythmFxAttrs(settings)} data-rhythm-listen-mv-on={listenMv?'1':undefined} data-rhythm-quest-back={questBack?'1':undefined} style={listenMv||questBack?{touchAction:'none',isolation:'isolate'}:{touchAction:'none'}}>{/* MV鑑賞の背景(r1126-106 追記4)。いちばん奥(isolation の中の z-index:-1) */}{listenMv&&<RhythmListenMvBack runRef={runRef} mv={listenMv} bright={rhythmFxPick(settings,'stageBright')}/>}{/* ビートクエストのターン制(r1213-001 追記8): 演奏の画面へ移らず、戦いの画面を薄くした上にノーツを流す。いちばん奥に戦いの画面を敷く */}{questBack&&<BeatQuestPlayBack quest={dungeon.quest}/>}{view.status==='error'&&dungeon?.quest?.turn&&<div data-bq-audio-error role="alert" className="absolute inset-0 z-40 flex flex-col items-center justify-center gap-3 bg-slate-950/95 p-5 text-center">
+   <style>{'main[data-rhythm-tap-test]:has(> [data-bq-audio-error]) [data-rhythm-judgment-display] > [data-rhythm-judgment-text]{visibility:hidden}'}</style>
+   <p className="font-black">曲を再生できませんでした</p>
+   <button data-bq-audio-retry className="min-h-[44px] w-full max-w-sm rounded-lg bg-fuchsia-700 font-black" onClick={()=>beginRun(bestRecord)}>この番をやり直す</button>
