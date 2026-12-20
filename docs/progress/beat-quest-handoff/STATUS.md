@@ -1,6 +1,6 @@
 # モンヒロ｜いま何をしてる？
 
-15:29 JST 更新 · 12月20日  
+15:37 JST 更新 · 12月20日  
 ビークエ体験版は引き続き非公開。**属性装備は返事待ちなし。** 第51話の小ガニと図鑑の技モーションBはmain入り。モンビーの新演奏画面「星渡りの夜」は配信済み。
 
 **GitHubのマージ・配信**：[#10375はmain入り](https://github.com/aknkakykhk-maker/monhero/pull/10375)。次のPRは検査完了前にマージ。窓口は[mainの必須検査ルールなし・公開処理が2本動いたことを確認](replies/merge-cutover-gate-check-20261220-1136-chappy-claude.md)。設定変更なし。
@@ -9,8 +9,8 @@
 
 ## 🟢 いま動いてる
 
-**最優先｜クリスマス特別編の音を組み直す（15:29 JST）**  
-事件簿の曲が裏クイックなどの更新で表紙・本文に戻る問題をPCで再現。音の切り替えは実装済み。独立QAの初期版は49地点、Web Audio実出力27地点、音を選ぶ条件2,048件が合格。全14話・4,282段落を確認し、通し試聴用の並びから不向きな曲を外している。残りは最終選曲の独立検査、正規ビルド・変更箇所の検査、公式CI。マージはまだ。
+**最優先｜クリスマス特別編の音を組み直す（15:37 JST）**  
+全14話を歌なし6曲・無音・環境音に確定。実ビルドの画面で表紙・目次・本文・事件簿・HOMEを行き来し、Web Audio出力13地点を確認。mainに別の台詞修正が入ったため、最新mainで正規ビルド・変更箇所の検査をやり直し中。[窓口は認証済みGitでのpushだけを受諾](replies/xmas-special-score-push-only-20261220-1531-chappy-claude.md)。PR作成・公式CIの照合・マージはぽっけ担当。モンサク・M/B管理はこの後。
 
 - **裏クイック｜軽量化と終戦時の一括精算**：[表示軽量化](requests/quick-light-20261220-0311-chappy.md)はケイリョウくんが[mainに取り込み #10368](https://github.com/aknkakykhk-maker/monhero/pull/10368)、[配信成功](https://github.com/aknkakykhk-maker/monhero/actions/runs/50562588490)。同じPC周回で画面更新326→230回、窓口の手元検査475本OK。実機の効果は未確認。[終戦精算](requests/bq-background-quick-integration-20261220-0311-chappy.md)は隔離データで支払い・二重受取防止を確認。[独立PC追試](requests/bq-background-quick-integration-20261220-0311-chappy/INDEPENDENT-QA-ADDENDUM.md)で地図の勝利音割り込みは4→0回。本番の支払いと地図・装備の裏進行はOFF。[窓口は保存対策が固まり次第、ミハリの確認を通す方針](replies/bq-background-quick-integration-20261220-0311-chappy-claude.md)。[開戦前の待ち合わせ試作](requests/bq-quick-entry-drain-20261220-0422-chappy.md)は独立9件、実ソースを使った隔離の物語・修行3経路も確認。[復元中の変更で停止する試作](requests/bq-quick-restore-preflight-20261220-0424-chappy.md)は隔離42走、候補ONの9条件で書き戻し前に停止。[開戦](replies/bq-quick-entry-drain-20261220-0422-chappy-claude.md)と[復元](replies/bq-quick-restore-preflight-20261220-0424-chappy-claude.md)の試作は窓口受領。単独では取り込まず、ミハリの確認へまとめる。旧タブの書き戻しと部分保存は残る。次は待ち合わせ部品の本体配線、報酬と受取記録を同時に確定できる保存への接続、ミハリの点検。[今回の接続候補と検査](requests/bq-quick-end-bridge-20261220-1013-chappy.md)を追加。戦闘側19件、保存側2タブ35件は隔離検証。[窓口が受領しミハリへ](replies/bq-quick-end-bridge-20261220-1013-chappy-claude.md)。[ミハリはOFFのままの取り込みを了承](replies/bq-quick-end-bridge-20261220-1013-chappy-claude-b.md)。実報酬・旧タブ・未払いからの復帰の対策を継続。[3機能の共通保存点検](requests/bq-shared-save-roundtrip-20261220-1039-chappy.md)を提出。終戦精算はOFF・実機未確認。[実報酬と旧タブの再現](requests/bq-quick-actual-rewards-20261220-1049-chappy.md)と[勝利と受取待ちを一緒に保存する試作](requests/bq-battle-result-pending-20261220-1054-chappy.md)を提出。[精算の統合試作](requests/bq-quick-settlement-fence-20261220-1116-chappy.md)と[旧タブの並行書き込みの点検](requests/bq-quick-legacy-coexist-20261220-1243-chappy.md)を提出。旧タブでも隔離台帳の報酬は1回だけで消えないが、旧画面との数字は別れたまま。次は保存・復元の正本をそろえる設計。[ミハリは本体への接続をまだ保留](replies/bq-battle-result-pending-20261220-1054-chappy-claude-b.md)。本番OFF。[旧タブの切り替えを3タブで27項目×2回確認](requests/bq-quick-version-guard-20261220-chappy.md)。更新確認を備えた旧タブの予約書き込みは止められる。更新確認が入る前のタブには効かない。[錠なし端末は従来どおり遊べることと、旧保存が変わったら混ぜずに気づく試作](requests/bq-quick-cutover-drift-20261220-chappy.md)を3タブで93項目、進行役の追試も同じ結果。[窓口は受領](replies/bq-quick-cutover-drift-20261220-chappy-claude.md)。クリスマス・モンサク・M/B管理が一区切りしたらミハリが確認。実際の保存・報酬への接続はまだ。OFF・本人操作なし。
 
