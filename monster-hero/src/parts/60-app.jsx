@@ -765,7 +765,7 @@ function MonsterHeroGame() {
   // 自前で画面を回しているときは、押した場所も箱も「回す前」でそろえないと
   // 波紋が見当違いの場所に出る(見た目だけの飾りだが、ずれると壊れて見える)
   const ripplePoint = (e) => {
-    const p = RHYTHM_VIEW_ROTATION.point(e.clientX, e.clientY);
+    const p = RHYTHM_VIEW_ROTATION.framePoint(e.clientX, e.clientY);
     const rect = RHYTHM_VIEW_ROTATION.rectOf(e.currentTarget);
     return rect ? { x: p.x - rect.left, y: p.y - rect.top, clientX: p.x, clientY: p.y } : null;
   };

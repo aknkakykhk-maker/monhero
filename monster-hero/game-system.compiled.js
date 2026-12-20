@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 6f5625a18b17f5d4
+// source-sha256: ca8453d7e6c36971
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -7621,7 +7621,7 @@ const rhythmLookPresetOf = settings => (RHYTHM_LOOK_PRESETS.find(preset => Objec
 }).id;
 const RHYTHM_NOTE_PALETTE_CHOICES = Object.freeze([['STANDARD', '標準'], ['PASTEL', 'パステル'], ['NEON', 'ネオン'], ['CLEAR', '見分けやすい']]);
 const RHYTHM_NOTE_SHAPE_CHOICES = Object.freeze([['STANDARD', '標準'], ['ROUND', 'まる'], ['DIAMOND', 'ひし形'], ['CHEVRON', 'Vの字'], ['HOLLOW', '中抜き'], ['PIXEL', 'ドット'], ['GEM', '宝石'], ['PAW', '肉球']]);
-const RHYTHM_STAGE_THEME_CHOICES = Object.freeze([['NONE', 'いつもの背景'], ['GRAND_OPEN', '本オープン記念']]);
+const RHYTHM_STAGE_THEME_CHOICES = Object.freeze([['NONE', 'いつもの背景'], ['ECLIPSE', '月蝕'], ['ECLIPSE_STILL', '月蝕（固定）'], ['GRAND_OPEN', '本オープン記念']]);
 const rhythmStageThemeActive = settings => settings?.stageTheme === 'GRAND_OPEN' && typeof RELEASE_FLAGS !== 'undefined' && RELEASE_FLAGS.rhythmGrandOpen === true;
 const RHYTHM_STAGE_EFFECT_LABELS = Object.freeze([['LIVE', 'ライブ'], ['VIVID', '派手'], ['CALM', '控えめ'], ['SIMPLE', 'シンプル']]);
 const RHYTHM_LANE_COVER_MIN = 0,
@@ -8093,6 +8093,11 @@ const RHYTHM_OPTION_CHOICE_HINTS = Object.freeze({
     AUTO: 'GPU があれば WebGL、無ければ Canvas',
     STANDARD: 'CPU で描く。どの端末でも同じ動き',
     LIGHT: 'GPU で描く。光の輝き方が変わる'
+  },
+  stageTheme: {
+    ECLIPSE: '長いスライドに合わせて道が傾く',
+    ECLIPSE_STILL: '月蝕の光と影はそのまま、傾きなし',
+    GRAND_OPEN: 'いつもの背景に金色の光と紙吹雪'
   },
   stageEffect: {
     LIVE: 'ライト・レーザー・ペンライト。1番重い',
@@ -45554,7 +45559,12 @@ const RhythmOptions = ({
     }
   }, jaWrap(sub)) : null));
   const toggle = (key, text = '出す') => lamp(key, text, '', true);
-  const segments = (key, items, onPick = null) => React.createElement("div", {
+  const choiceHint = (key, id) => {
+    if (key === 'stageTheme' && id === 'ECLIPSE' && !rhythmEclipseCanMove(draft)) return '今の設定では道は傾きません';
+    if (key === 'stageEffect' && rhythmEclipseOn(draft)) return '月蝕の間はライブ背景を休みます';
+    return RHYTHM_OPTION_CHOICE_HINTS[key]?.[id];
+  };
+  const segments = (key, items, onPick = null, selected = draft[key]) => React.createElement("div", {
     "data-rhythm-option-segments": key
   }, React.createElement("div", {
     className: `grid ${items.length === 4 && items.some(([, text]) => String(text).length >= 4) ? 'grid-cols-2 [&>button:nth-child(2n)]:border-r-0 [&>button:nth-child(-n+2)]:border-b [&>button:nth-child(-n+2)]:border-b-white/10' : items.length === 6 ? 'grid-cols-3 [&>button:nth-child(3n)]:border-r-0 [&>button:nth-child(-n+3)]:border-b [&>button:nth-child(-n+3)]:border-b-white/10' : items.length === 8 ? 'grid-cols-4 [&>button:nth-child(4n)]:border-r-0 [&>button:nth-child(-n+4)]:border-b [&>button:nth-child(-n+4)]:border-b-white/10' : items.length >= 5 ? 'grid-cols-5' : items.length >= 4 ? 'grid-cols-4' : items.length === 2 ? 'grid-cols-2' : 'grid-cols-3'} overflow-hidden rounded-xl border border-[#55618a]`
@@ -45562,17 +45572,17 @@ const RhythmOptions = ({
     type: "button",
     key: id,
     "data-rhythm-option-choice": `${key}:${id}`,
-    "aria-pressed": draft[key] === id,
+    "aria-pressed": selected === id,
     onClick: () => {
       set(key, id);
       if (onPick) onPick(id);
     },
-    className: `break-keep border-r border-white/10 ${items.length >= 5 ? 'px-0 tracking-tight' : 'px-1'} text-[11px] font-black leading-tight last:border-r-0 ${wide ? 'min-h-[38px]' : 'min-h-[44px]'} ${draft[key] === id ? 'bg-[#151b30] text-[#fde047] shadow-[inset_0_0_0_2px_#fde047,inset_0_3px_0_rgba(0,0,0,.45)]' : 'bg-[#2a3350] text-slate-200'}`
-  }, text))), RHYTHM_OPTION_CHOICE_HINTS[key] && RHYTHM_OPTION_CHOICE_HINTS[key][draft[key]] && React.createElement("p", {
+    className: `break-keep border-r border-white/10 ${items.length >= 5 ? 'px-0 tracking-tight' : 'px-1'} text-[11px] font-black leading-tight last:border-r-0 ${wide ? 'min-h-[38px]' : 'min-h-[44px]'} ${selected === id ? 'bg-[#151b30] text-[#fde047] shadow-[inset_0_0_0_2px_#fde047,inset_0_3px_0_rgba(0,0,0,.45)]' : 'bg-[#2a3350] text-slate-200'}`
+  }, text))), choiceHint(key, selected) && React.createElement("p", {
     "data-rhythm-option-choice-hint": key,
     className: "mt-1.5 text-[11px] font-bold leading-snug text-amber-100/90",
     style: JA_WRAP_STYLE
-  }, jaWrap(RHYTHM_OPTION_CHOICE_HINTS[key][draft[key]])));
+  }, jaWrap(choiceHint(key, selected))));
   const hellSegments = (name, items) => React.createElement("div", {
     className: `grid ${items.length === 2 ? 'grid-cols-2' : 'grid-cols-3'} overflow-hidden rounded-xl border border-[#55618a]`
   }, items.map(([id, text]) => React.createElement("button", {
@@ -45645,7 +45655,12 @@ const RhythmOptions = ({
   const fxGroupNow = fxGroup || 'stage';
   const fxGroupShown = id => !wide || fxGroupNow === id;
   const fxGroupCount = id => RHYTHM_FX_ITEMS.filter(item => item.group === id).length;
+  const stageChoices = RHYTHM_STAGE_THEME_CHOICES.filter(([id]) => id !== 'GRAND_OPEN' || rhythmStageThemeActive({
+    stageTheme: id
+  }));
+  const stageChoice = stageChoices.find(([id]) => id === draft.stageTheme) || stageChoices[0];
   const fxGroupSummary = id => {
+    if (id === 'stage' && stageChoice[0] !== 'NONE') return stageChoice[1];
     const n = rhythmFxChangedCount(draft, RHYTHM_FX_ITEMS.filter(item => item.group === id).map(item => item.key));
     return n ? `${n}つ変更` : 'おまかせ';
   };
@@ -46304,9 +46319,19 @@ const RhythmOptions = ({
     className: "ml-auto text-[11px] font-bold text-slate-400"
   }, fxGroupCount('stage'), "項目")), (wide || fxGroup === 'stage') && React.createElement("div", {
     className: wide ? `mt-1 ${fxGrid}` : `mt-3 ${fxGrid}`
-  }, field('ライブ背景', segments('stageEffect', RHYTHM_STAGE_EFFECT_LABELS), '演奏中のレーンの後ろの演出です。既定は「シンプル」（これまでの見た目）です。判定・スコアはどれでも変わりません。\n「ライブ」＝「派手」に加えて、ライブ会場のようにします。サーチライトが曲の拍に合わせて明るくなり、レーザーが小節ごとに向きと色を変えて走り、道の両側には観客のペンライトが奥までずらりと並び、拍に合わせて揺れます。ペンライトの色もコンボが伸びるほど変わります。1番重い段なので、端末が熱くなるときは下げてください。絵を描くのが得意な専用の部分（GPU）が無い端末では「派手」と同じになります。\n「派手」＝曲のジャケットをぼかして背景に敷き、ノーツが判定ラインへ来るタイミングで背景が光ります。コンボが伸びるほど光の色が熱くなり（水色→桃→金→白金）、モンスターノーツでは金色に大きく光ります。左右からサーチライトが揺れ、光の粒が舞います。\n「控えめ」＝ジャケットの背景とタイミングの光だけにします（動き続けるサーチライトと光の粒は出しません）。\n「シンプル」＝これまでの見た目のままです。\n軽量モードのときは「シンプル」になります。演出量「最小」では、サーチライト・光の粒・レーザー・ペンライトは出しません。', {
+  }, field('ステージ', segments('stageTheme', stageChoices, null, stageChoice[0]), '「月蝕」では月明かりと影で地上と空中を描き分けます。軽量モードや演出量「最小」では傾きません。判定とスコアは同じです。', {
+    extra: !wide && rhythmEclipseOn(draft) ? React.createElement("img", {
+      src: RHYTHM_ECLIPSE_ART,
+      alt: "月蝕の背景",
+      width: "1672",
+      height: "941",
+      decoding: "async",
+      loading: "lazy",
+      className: "mx-auto mt-2 block w-full max-w-xs rounded-xl"
+    }) : null
+  }), field('ライブ背景', segments('stageEffect', RHYTHM_STAGE_EFFECT_LABELS), '演奏中のレーンの後ろの演出です。既定は「シンプル」（これまでの見た目）です。判定・スコアはどれでも変わりません。\n「ライブ」＝「派手」に加えて、ライブ会場のようにします。サーチライトが曲の拍に合わせて明るくなり、レーザーが小節ごとに向きと色を変えて走り、道の両側には観客のペンライトが奥までずらりと並び、拍に合わせて揺れます。ペンライトの色もコンボが伸びるほど変わります。1番重い段なので、端末が熱くなるときは下げてください。絵を描くのが得意な専用の部分（GPU）が無い端末では「派手」と同じになります。\n「派手」＝曲のジャケットをぼかして背景に敷き、ノーツが判定ラインへ来るタイミングで背景が光ります。コンボが伸びるほど光の色が熱くなり（水色→桃→金→白金）、モンスターノーツでは金色に大きく光ります。左右からサーチライトが揺れ、光の粒が舞います。\n「控えめ」＝ジャケットの背景とタイミングの光だけにします（動き続けるサーチライトと光の粒は出しません）。\n「シンプル」＝これまでの見た目のままです。\n軽量モードのときは「シンプル」になります。演出量「最小」では、サーチライト・光の粒・レーザー・ペンライトは出しません。', {
     full: true
-  }), RHYTHM_FX_ITEMS.filter(item => item.group === 'stage').map(fxField), typeof RELEASE_FLAGS !== 'undefined' && RELEASE_FLAGS.rhythmGrandOpen === true && field('記念ステージ', segments('stageTheme', RHYTHM_STAGE_THEME_CHOICES), 'モンヒロビートの本オープンを記念した背景です。金色の光と紙吹雪が、いつもの背景に重なります。判定・スコアは変わりません。\n演出量「最小」と軽量モードでは、紙吹雪は止まったまま出ます。'))), fxGroupShown('road') && React.createElement("section", {
+  }), RHYTHM_FX_ITEMS.filter(item => item.group === 'stage').map(fxField))), fxGroupShown('road') && React.createElement("section", {
     "data-rhythm-options-group": "道",
     "data-rhythm-fx-group": "road",
     className: card
@@ -51630,6 +51655,92 @@ function RhythmSkyStage({
   const skyLaneLook = RHYTHM_SKY_LANE_LOOK.id,
     mk = Array.isArray(plane.markers) ? plane.markers : [];
   const skyLineX = rhythmSkyLineX(plane);
+  if (plane.eclipse) return React.createElement("svg", {
+    "data-rhythm-sky-stage": "",
+    "data-eclipse-air": "",
+    viewBox: "0 0 100 100",
+    preserveAspectRatio: "none",
+    "aria-hidden": "true",
+    style: {
+      position: 'absolute',
+      inset: 0,
+      width: '100%',
+      height: '100%',
+      pointerEvents: 'none',
+      overflow: 'visible',
+      zIndex: 2
+    }
+  }, React.createElement("defs", null, React.createElement("linearGradient", {
+    id: "mhEclipseGlass",
+    x1: "0",
+    y1: "0",
+    x2: "0",
+    y2: "1"
+  }, React.createElement("stop", {
+    offset: "0",
+    stopColor: "#143775",
+    stopOpacity: "0"
+  }), React.createElement("stop", {
+    offset: ".78",
+    stopColor: "#146b9d",
+    stopOpacity: ".23"
+  }), React.createElement("stop", {
+    offset: "1",
+    stopColor: "#009ed8",
+    stopOpacity: ".42"
+  }))), React.createElement("polygon", {
+    points: plane.poly,
+    fill: "url(#mhEclipseGlass)"
+  }), plane.dividers.map((pts, i) => React.createElement("polyline", {
+    key: i,
+    points: pts,
+    stroke: "#83edff",
+    strokeOpacity: ".3",
+    strokeWidth: "1",
+    fill: "none",
+    vectorEffect: "non-scaling-stroke"
+  })), [plane.leftEdge, plane.rightEdge].map((pts, i) => React.createElement("g", {
+    key: i
+  }, React.createElement("polyline", {
+    points: pts,
+    stroke: "#05132d",
+    strokeOpacity: ".65",
+    strokeWidth: "3",
+    fill: "none",
+    vectorEffect: "non-scaling-stroke"
+  }), React.createElement("polyline", {
+    points: pts,
+    stroke: "#8df6ff",
+    strokeOpacity: ".88",
+    strokeWidth: "1.25",
+    fill: "none",
+    vectorEffect: "non-scaling-stroke"
+  }))), ['#03112c', '#00bfdf', '#efffff'].map((col, i) => React.createElement("line", {
+    key: col,
+    x1: fr.l,
+    x2: fr.r,
+    y1: fr.y,
+    y2: fr.y,
+    stroke: col,
+    strokeWidth: [9, 5, 2][i],
+    vectorEffect: "non-scaling-stroke"
+  })), mk.map((x, i) => React.createElement("g", {
+    key: i,
+    transform: `translate(${x} ${fr.y})`
+  }, React.createElement("path", {
+    d: "M-.55 0 0 -1.5 .55 0 0 1.5Z",
+    stroke: "#021736",
+    strokeWidth: "1.4",
+    fill: "#91ffff",
+    vectorEffect: "non-scaling-stroke"
+  }), i > 0 && React.createElement("path", {
+    transform: `translate(${(mk[i - 1] - x) / 2} 0)`,
+    d: "M-.72 1.26 0 1.93 .72 1.26",
+    stroke: "#bffbff",
+    strokeWidth: "1.35",
+    fill: "none",
+    vectorEffect: "non-scaling-stroke"
+  }))));
   const skyLaneD = (() => {
     if (!/^d[12][lm]$/.test(skyLaneLook)) return null;
     const SKY_LANE_DEPTH = .14,
@@ -51889,7 +52000,7 @@ function RhythmSkyStage({
 }
 function rhythmSkyLineX(plane) {
   const fr = plane.front;
-  return RHYTHM_SKY_LOOK.line.span === 'sky' ? [fr.l, fr.r] : [fr.roadL - RHYTHM_SKY_LOOK.line.marginPct, fr.roadR + RHYTHM_SKY_LOOK.line.marginPct];
+  return plane.eclipse || RHYTHM_SKY_LOOK.line.span === 'sky' ? [fr.l, fr.r] : [fr.roadL - RHYTHM_SKY_LOOK.line.marginPct, fr.roadR + RHYTHM_SKY_LOOK.line.marginPct];
 }
 const RHYTHM_SKY_COVER_DIM = .15;
 function rhythmSkyCoverShape(plane) {
@@ -54640,6 +54751,13 @@ const RhythmTapTest = ({
   };
   const skyChart = useMemo(() => rhythmChartHasSky(chart?.notes), [chart]);
   RHYTHM_ROAD_WIDTH.set(orientationIsLandscape() ? RHYTHM_ROAD_WIDTHS[settings.roadWidth] || 1 : 1);
+  const eclipse = useState(() => typeof rhythmEclipseOn === 'function' && rhythmEclipseOn(settings) && !listenMv && !questBack && !rhythmStageThemeActive(settings))[0];
+  const [eclipseStillByLoad, setEclipseStillByLoad] = useState(false);
+  const eclipseMove = eclipse && !eclipseStillByLoad && canvasNotes && !calibrating && (!lineAdjust || previewHands) && rhythmEclipseCanMove(settings) && !(settings.autoEffectDown !== false && effectCap > 0);
+  const eclipseCam = useMemo(() => eclipseMove ? rhythmEclipseCamera(chart?.notes) : null, [eclipseMove, chart]);
+  const eclipseCamRef = useRef(null);
+  eclipseCamRef.current = eclipseCam;
+  React.useLayoutEffect(() => eclipseCam ? RHYTHM_VIEW_ROTATION.bindLaneCamera(eclipseCam) : undefined, [eclipseCam]);
   const cameraDeep = useState(() => rhythmCameraDeepActive())[0];
   RHYTHM_PROJECTION_CAMERA.set(cameraDeep);
   const [skyLineTick, setSkyLineTick] = useState(0);
@@ -54673,6 +54791,7 @@ const RhythmTapTest = ({
     const floorL = pts.map(p => `${f(p.l)},${f(p.gy)}`),
       floorR = pts.map(p => `${f(p.r)},${f(p.gy)}`).reverse();
     return {
+      eclipse,
       floor: [...floorL, ...floorR].join(' '),
       poly: [...left, ...right].join(' '),
       leftEdge: left.join(' '),
@@ -54760,6 +54879,7 @@ const RhythmTapTest = ({
   useEffect(() => {
     if (!canvasNotes) return undefined;
     RHYTHM_CANVAS_RENDERER.attach(noteCanvasRef.current, {
+      eclipse,
       webgl: webglNotes,
       gpuBand: rhythmGpuBandActive()
     });
@@ -55009,7 +55129,7 @@ const RhythmTapTest = ({
   const lifeBoxRef = useRef(null),
     lifeDamageRef = useRef(null);
   const stageBaseLevel = rhythmStageLevel(settings);
-  const stageLevel = listenMv ? 'SIMPLE' : rhythmFxStageLevel(settings, stageBaseLevel);
+  const stageLevel = listenMv || eclipse ? 'SIMPLE' : rhythmFxStageLevel(settings, stageBaseLevel);
   const stageArtRef = useRef(null),
     stagePulseRef = useRef(null);
   const stageGlWanted = useState(() => stageLevel !== 'SIMPLE' && (rhythmStageGlActive(webglWanted) || stageLevel === 'LIVE' && rhythmStageGlPreference() !== 'css' && rhythmWebglGpuUsable()))[0];
@@ -55614,7 +55734,7 @@ const RhythmTapTest = ({
   const comboPosition = RHYTHM_COMBO_POSITIONS.includes(settings.comboPosition) ? settings.comboPosition : 'CENTER';
   const [isLandscape, setIsLandscape] = useState(() => orientationIsLandscape());
   const [stageHudOn, setStageHudOn] = useState(false);
-  const stageHudKey = stageCanvas ? JSON.stringify([settings.effectAmount, settings.lightweightMode === true, settings.judgmentFx === true, rhythmFxAttrs(settings), comboPosition, settings.comboSize, settings.comboOpacity, isLandscape, renderQualityStill, !!skyChart]) : '';
+  const stageHudKey = stageCanvas && !eclipseCam ? JSON.stringify([settings.effectAmount, settings.lightweightMode === true, settings.judgmentFx === true, rhythmFxAttrs(settings), comboPosition, settings.comboSize, settings.comboOpacity, isLandscape, renderQualityStill, !!skyChart]) : '';
   useEffect(() => {
     if (!stageHudKey) return undefined;
     let cancelled = false;
@@ -56947,7 +57067,7 @@ const RhythmTapTest = ({
     stopFrame();
     if (!debugPlay && !tutorial && !calibrating && typeof document !== 'undefined') rhythmLifeBegin(runRef.current, document);
     const powerSave = settings.frameRateMode !== 'DEVICE';
-    const stagePulseOn = rhythmFxStageLevel(settings, rhythmStageLevel(settings)) !== 'SIMPLE' && rhythmFxOn(settings, 'timingLight', rhythmStageLevel(settings) !== 'SIMPLE');
+    const stagePulseOn = !eclipse && rhythmFxStageLevel(settings, rhythmStageLevel(settings)) !== 'SIMPLE' && rhythmFxOn(settings, 'timingLight', rhythmStageLevel(settings) !== 'SIMPLE');
     let prevFrameMs = 0,
       avgFrameMs = 1000 / 60,
       lastDrawnMs = 0;
@@ -57025,9 +57145,17 @@ const RhythmTapTest = ({
           const lateNow = RHYTHM_TOUCH_BRIDGE.lateCount(),
             lateBurst = rhythmTouchFixOn('lateInputEffectDown') && lateNow - (ae.late || 0) >= RHYTHM_TOUCH_FIX_LATE_BURST;
           ae.late = lateNow;
-          if (ae.settle > 0) ae.settle--;else if (!qualityFirst && (ae.frames >= RHYTHM_AUTO_QUALITY_MIN_FRAMES && ae.slow / ae.frames > RHYTHM_AUTO_QUALITY_SLOW_RATIO || lateBurst) && stepEffectCapRef.current()) {
-            ae.settle = 1;
-            RHYTHM_PERF.autoStep(lateBurst ? '演出(タッチの遅れ)' : '演出', RHYTHM_AUTO_EFFECT_STEP_LABELS[rhythmAutoEffectMemory.level - 1] || '', ae.slow, ae.frames);
+          if (ae.settle > 0) ae.settle--;else if (!qualityFirst && (ae.frames >= RHYTHM_AUTO_QUALITY_MIN_FRAMES && ae.slow / ae.frames > RHYTHM_AUTO_QUALITY_SLOW_RATIO || lateBurst)) {
+            const capped = stepEffectCapRef.current(),
+              stopCamera = !capped && !!eclipseCamRef.current;
+            if (stopCamera) {
+              setEclipseStillByLoad(true);
+              setEffectCapNotice(v => v + 1);
+            }
+            if (capped || stopCamera) {
+              ae.settle = 1;
+              RHYTHM_PERF.autoStep(lateBurst ? '演出(タッチの遅れ)' : '演出', stopCamera ? '月蝕の傾き' : RHYTHM_AUTO_EFFECT_STEP_LABELS[rhythmAutoEffectMemory.level - 1] || '', ae.slow, ae.frames);
+            }
           }
           ae.start = frameNowMs;
           ae.frames = 0;
@@ -57086,6 +57214,7 @@ const RhythmTapTest = ({
         }
       }
       const placeable = !!travel && travel.ready !== false;
+      if (placeable && eclipseCamRef.current) eclipseCamRef.current.draw(playAreaRef.current, visualTime, travel.rect);
       const canvasReady = canvasNotes && placeable && RHYTHM_CANVAS_RENDERER.begin(travel.rect, {
         nowMs: frameNowMs,
         effect: settings.effectAmount,
@@ -60192,7 +60321,8 @@ const RhythmTapTest = ({
       paddingTop: 'calc(0.375rem + var(--mh-sa-top, 0px))',
       paddingLeft: 'calc(0.75rem + var(--mh-sa-left, 0px))',
       paddingRight: 'calc(0.75rem + var(--mh-sa-right, 0px))'
-    }
+    },
+    "data-eclipse-hud": eclipse ? '1' : undefined
   }, React.createElement("div", {
     ref: hudLeftRef,
     "data-rhythm-hud-left": true,
@@ -60386,6 +60516,8 @@ const RhythmTapTest = ({
   }, "DOWN")), React.createElement("div", _extends({
     ref: playAreaRef,
     "data-rhythm-play-area": true,
+    "data-rhythm-eclipse": eclipse ? '1' : undefined,
+    "data-eclipse-move": eclipseCam ? '1' : undefined,
     "data-rhythm-mon-layers": monLayersOn ? '1' : undefined,
     "data-rhythm-judgment-snap": judgmentSnap ? '1' : undefined,
     "data-rhythm-judgment-fx": settings.judgmentFx === true && !settings.lightweightMode && settings.effectAmount !== 'MINIMAL' ? '1' : undefined,
@@ -60413,7 +60545,16 @@ const RhythmTapTest = ({
       '--mh-judgment-line-bottom': `${rhythmFiniteStep(settings.judgmentLineHeight, RHYTHM_JUDGMENT_LINE_HEIGHT_MIN, RHYTHM_JUDGMENT_LINE_HEIGHT_MAX, RHYTHM_JUDGMENT_LINE_HEIGHT_STEP, DEFAULT_RHYTHM_SETTINGS.judgmentLineHeight)}%`,
       filter: settings.effectAmount === 'MINIMAL' ? 'saturate(.78)' : settings.effectAmount === 'LOW' ? 'saturate(.92)' : 'none'
     }
-  }), laneElements, stageLevel !== 'SIMPLE' && React.createElement("div", {
+  }), laneElements, eclipse && React.createElement("i", {
+    "aria-hidden": "true",
+    "data-eclipse-backdrop": ""
+  }, React.createElement("img", {
+    "data-eclipse-scene": "",
+    draggable: false,
+    alt: "",
+    decoding: "async",
+    src: RHYTHM_ECLIPSE_ART
+  })), stageLevel !== 'SIMPLE' && React.createElement("div", {
     ref: stageHostRef,
     "data-rhythm-stage": stageLevel,
     "data-stage-tier": String(stageTierNow),
@@ -376860,7 +377001,7 @@ function MonsterHeroGame() {
     y: 0
   });
   const ripplePoint = e => {
-    const p = RHYTHM_VIEW_ROTATION.point(e.clientX, e.clientY);
+    const p = RHYTHM_VIEW_ROTATION.framePoint(e.clientX, e.clientY);
     const rect = RHYTHM_VIEW_ROTATION.rectOf(e.currentTarget);
     return rect ? {
       x: p.x - rect.left,

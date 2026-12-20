@@ -820,7 +820,7 @@ function MonsterHeroGame() {
     y: 0
   });
   const ripplePoint = e => {
-    const p = RHYTHM_VIEW_ROTATION.point(e.clientX, e.clientY);
+    const p = RHYTHM_VIEW_ROTATION.framePoint(e.clientX, e.clientY);
     const rect = RHYTHM_VIEW_ROTATION.rectOf(e.currentTarget);
     return rect ? {
       x: p.x - rect.left,

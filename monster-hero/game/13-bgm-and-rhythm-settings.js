@@ -1434,7 +1434,7 @@ const rhythmLookPresetOf = settings => (RHYTHM_LOOK_PRESETS.find(preset => Objec
 }).id;
 const RHYTHM_NOTE_PALETTE_CHOICES = Object.freeze([['STANDARD', '標準'], ['PASTEL', 'パステル'], ['NEON', 'ネオン'], ['CLEAR', '見分けやすい']]);
 const RHYTHM_NOTE_SHAPE_CHOICES = Object.freeze([['STANDARD', '標準'], ['ROUND', 'まる'], ['DIAMOND', 'ひし形'], ['CHEVRON', 'Vの字'], ['HOLLOW', '中抜き'], ['PIXEL', 'ドット'], ['GEM', '宝石'], ['PAW', '肉球']]);
-const RHYTHM_STAGE_THEME_CHOICES = Object.freeze([['NONE', 'いつもの背景'], ['GRAND_OPEN', '本オープン記念']]);
+const RHYTHM_STAGE_THEME_CHOICES = Object.freeze([['NONE', 'いつもの背景'], ['ECLIPSE', '月蝕'], ['ECLIPSE_STILL', '月蝕（固定）'], ['GRAND_OPEN', '本オープン記念']]);
 const rhythmStageThemeActive = settings => settings?.stageTheme === 'GRAND_OPEN' && typeof RELEASE_FLAGS !== 'undefined' && RELEASE_FLAGS.rhythmGrandOpen === true;
 const RHYTHM_STAGE_EFFECT_LABELS = Object.freeze([['LIVE', 'ライブ'], ['VIVID', '派手'], ['CALM', '控えめ'], ['SIMPLE', 'シンプル']]);
 const RHYTHM_LANE_COVER_MIN = 0,
@@ -1906,6 +1906,11 @@ const RHYTHM_OPTION_CHOICE_HINTS = Object.freeze({
     AUTO: 'GPU があれば WebGL、無ければ Canvas',
     STANDARD: 'CPU で描く。どの端末でも同じ動き',
     LIGHT: 'GPU で描く。光の輝き方が変わる'
+  },
+  stageTheme: {
+    ECLIPSE: '長いスライドに合わせて道が傾く',
+    ECLIPSE_STILL: '月蝕の光と影はそのまま、傾きなし',
+    GRAND_OPEN: 'いつもの背景に金色の光と紙吹雪'
   },
   stageEffect: {
     LIVE: 'ライト・レーザー・ペンライト。1番重い',
