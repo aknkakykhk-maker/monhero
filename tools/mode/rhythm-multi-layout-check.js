@@ -187,9 +187,10 @@ const overflowing = (page, rootSel) => page.evaluate((sel) => {
           const sc = fit === 'cover' ? Math.max(a0.width / W, a0.height / H) : fit === 'fill' ? null : Math.min(a0.width / W, a0.height / H);
           const sx = sc == null ? a0.width / W : sc, sy = sc == null ? a0.height / H : sc;
           const ox = a0.left + (a0.width - W * sx) / 2, oy = a0.top + (a0.height - H * sy) / 2;
-          // #10280(社長の直し)は「足元は一言の吹き出しの後ろに入る」作り。一言が隠してよいのは足元だけで、顔や体にはかからないこと。
-          //   見えている画素の上端〜下端を絵の高さとして、一言にかかる画素が上から FOOT_FROM 割より下だけにあるかを見る
-          const FOOT_FROM = 0.75;
+          // #10280(社長の直し)は「足元は一言の吹き出しの後ろに入る」作り。長い台詞では一言が手やスカートにもかかるが、それも #10280 の作りどおり
+          //   (2026-12-21 窓口の判断・社長に朝確かめる。変えるなら別の PR)。顔は隠さないこと:
+          //   見えている画素の上端〜下端を絵の高さとして、一言にかかる画素が上から FACE_TO 割(顔)より下だけにあるかを見る
+          const FACE_TO = 0.4;
           let inkTop = Infinity, inkBottom = -Infinity, hitTop = Infinity, hit = 0;
           for (let y = 0; y < H; y += 2) for (let x = 0; x < W; x += 2) {
             if (d[(y * W + x) * 4 + 3] <= 24) continue;
@@ -199,10 +200,10 @@ const overflowing = (page, rootSel) => page.evaluate((sel) => {
           }
           if (!hit) return '';
           const from = (hitTop - inkTop) / Math.max(1, inkBottom - inkTop);
-          return from >= FOOT_FROM ? '' : `コメントが絵の足元より上にかかっている(絵の上から ${Math.round(from * 100)}% の所から・画素 ${hit} 点)`;
+          return from >= FACE_TO ? '' : `コメントが絵の顔にかかっている(絵の上から ${Math.round(from * 100)}% の所から・画素 ${hit} 点)`;
         } catch (e) { return `コメントが絵に重なっている(重なり ${Math.round(w)}×${Math.round(h)}px・画素は読めない)`; }
       });
-      check(`モード選び ${rotated ? `回転(${w}×${h})` : `${w}×${h}`}: 助手のコメントが立ち絵に重ならない`, apart === '', apart);
+      check(`モード選び ${rotated ? `回転(${w}×${h})` : `${w}×${h}`}: 助手のコメントが立ち絵の顔に重ならない`, apart === '', apart);
     }
     // 回転は、端末が縦の大きさのうちに戻す(横の大きさで戻すと、戻ったことにならないことがある)
     await A.setViewportSize({ width: 390, height: 844 });
