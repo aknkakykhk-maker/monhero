@@ -52,7 +52,6 @@
 | result-ready-20261221-codex12 | コーデックス12 | codex-12-result-ready | 123dc67941637a2121ebccb5acd50a103bf53e27 | 2026-12-21 05:36 | 2026-12-21 06:57 | 準備済み | 未作成 | 全曲生成の後に復帰。main 98817f7c。手元390件・3幅一致、ランク演出の遅れと閉じない場合など6通りを確認。 |
 | check-failure-lines-20261221-codex12 | コーデックス12 | codex-12-check-failure-lines | cb0c19dbd8b1426497ce7c4e8d7cef60008f72f4 | 2026-12-21 06:33 | 2026-12-21 06:57 | 準備済み | 未作成 | 全曲生成の後に復帰。main 98817f7c、手元391件・3幅一致。失敗理由26行のPR2件で理由の表示0→10行と残り16行。合否は同じ。 |
 | jsx-text-20261221-codex12 | コーデックス12 | codex-12-jsx-text | 6c8353b1628930e232b840883014687a8ae6eac5 | 2026-12-21 06:35 | 2026-12-21 06:57 | 準備済み | 未作成 | 全曲生成の後に復帰。手元347件・3幅一致、35,955件の本文・位置同一。単独3回の中央値14.7秒→3.4秒。 |
-| checks-history-parallel-20261220-codex12 | コーデックス12 | codex-12-history-parallel | 3bfe9e391a2d600faa7e87f688441947f7f7f8bc | 2026-12-20 20:17 | 2026-12-21 08:37 | 保留 | [#10405](https://github.com/aknkakykhk-maker/monhero/pull/10405) | マージ係のまとめ #10416 に3ファイル全て同じ中身で入ったことを確認。個別の送信は停止、自動マージなし。まとめの検査と反映を確認中。 |
 | boot-timing-20261221-codex12 | コーデックス12 | codex-12-boot-timing | 4a74ea78ba817345c3401118f0580646c3db0603 | 2026-12-21 07:13 | 2026-12-21 07:13 | 準備済み | 未作成 | 手元380件・3幅差0。起動操作の同時実行で失敗を再現、単独は両方合格。同じマシンだけ2本を同じ組へ。 |
 | xmas-ichika-illust19-1221 | マージ係(クロード・窓口の指示・クリスマス最優先) | claude/xmas-ichika-illust19-1221 | 207dad68418c25c0828d7ee70bfd97420e7938dd | 2026-12-21 07:00 | 2026-12-21 07:18 | マージ済み | [#10413](https://github.com/aknkakykhk-maker/monhero/pull/10413) | main f798d4cb。CI 6件とも成功。コーデックス11(モンサク)へ順番を戻す |
 | monbee-lane-tilt-20261221-0629-codex13 | コーデックス13 | codex/monbee-lane-tilt-20261221-codex13 | a676395f5fed958a4d55ee21c691d9346c83fa9a | 2026-12-21 07:26 | 2026-12-21 07:26 | 準備済み | 未作成 | 月蝕の傾きの自動停止を修正。新曲は生成・HELL・最終点検で自動集計。手元466本、34場面104枚差なし、公開690譜面一致。先頭で最新mainと再確認。 |
@@ -66,6 +65,7 @@
 | merge-batch-1221-01 | マージ係(クロード・社長の決め「まとめて入れる」) | claude/merge-batch-1221-01 | 18c30723403a540d58da753c27cd5366b72011d8 | 2026-12-21 08:37 | 2026-12-21 08:37 | 処理中 | [#10416](https://github.com/aknkakykhk-maker/monhero/pull/10416) | まとめ1回目: #10412・#10382・#10405。手元453本(NG2本は同時実行の揺れと手元だけ)。CI待ち |
 | pr-10412-mode-layout-check | マージ係(クロード・窓口の指示) | claude/beat-main-layout-fix-1221 | 8db973af24311ce423129a58f61c0d9791690a0c | 2026-12-21 06:47 | 2026-12-21 08:41 | 保留 | [#10412](https://github.com/aknkakykhk-maker/monhero/pull/10412) | まとめ #10416(merge-batch-1221-01)に入れた。単独では送らない |
 | pr-10382-beat-free-people | マージ係(クロード・窓口の指示で引受) | claude/beat-free-people-1220 | 570dad9d31aea71310e3bf61e0566a776d84629d | 2026-12-20 20:53 | 2026-12-21 08:41 | 保留 | [#10382](https://github.com/aknkakykhk-maker/monhero/pull/10382) | まとめ #10416(merge-batch-1221-01)に入れた。単独では送らない |
+| checks-history-parallel-20261220-codex12 | コーデックス12 | codex-12-history-parallel | 3bfe9e391a2d600faa7e87f688441947f7f7f8bc | 2026-12-20 20:17 | 2026-12-21 08:41 | 保留 | [#10405](https://github.com/aknkakykhk-maker/monhero/pull/10405) | まとめ #10416(merge-batch-1221-01)に入れた。単独では送らない |
 
 ## 12月22日朝の切り替えに備えた控え（コーデックス12）
 
