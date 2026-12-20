@@ -129,11 +129,17 @@ const ICONS = ['Mocchi', 'Suezo', 'Pixie', 'Tiger', 'Hare'];
     const left = Math.min(...b.rows.map((r) => r.left)); const top = Math.min(...b.rows.map((r) => r.top));
     await p.evaluate(() => { document.querySelector('[data-rhythm-multi-live]').style.opacity = '0'; });
     const shot = await p.screenshot();
-    await p.evaluate(() => { document.querySelector('[data-rhythm-multi-live]').style.opacity = ''; });
+    // 2026-12-20: 演奏画面の背景が夜空(星・浮島・城)になり、札の後ろの背景の明るい点まで「道のふち」と数えていた。
+    // 道の絵(data-rhythm-lane-svg)も隠した止め絵を続けて撮り、道があるときだけ明るい点(=道のふち)を数える
+    const laneHidden = await p.evaluate(() => { const ls = [...document.querySelectorAll('[data-rhythm-lane-svg]')]; ls.forEach((e) => { e.dataset.mhLbVis = e.style.visibility; e.style.visibility = 'hidden'; }); return ls.length; });
+    const bare = laneHidden ? await p.screenshot() : null;
+    await p.evaluate(() => { document.querySelectorAll('[data-rhythm-lane-svg]').forEach((e) => { e.style.visibility = e.dataset.mhLbVis || ''; delete e.dataset.mhLbVis; }); document.querySelector('[data-rhythm-multi-live]').style.opacity = ''; });
     const region = { left: Math.max(0, Math.round(left * scale)), top: Math.max(0, Math.round(top * scale)), width: Math.round((right - left + 2) * scale), height: Math.round((bottom - top) * scale) };
     const { data, info } = await sharp(shot).extract(region).raw().toBuffer({ resolveWithObject: true });
+    const base = bare ? (await sharp(bare).extract(region).raw().toBuffer()) : null;
+    const lit = (d, i) => d[i] > 215 && d[i + 1] > 215 && d[i + 2] > 215;
     let bright = 0;
-    for (let i = 0; i < data.length; i += info.channels) if (data[i] > 215 && data[i + 1] > 215 && data[i + 2] > 215) bright += 1;
+    for (let i = 0; i < data.length; i += info.channels) if (lit(data, i) && !(base && lit(base, i))) bright += 1;
     if (SHOT_DIR) await p.screenshot({ path: path.join(SHOT_DIR, `live-${label}.png`) });
     return bright;
   };
