@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: f3713ef0a642b30b
+// source-sha256: 095f8f0bcd51425e
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -24413,9 +24413,11 @@ const DexLineageChip = ({
   "data-dex-lineage-name": true,
   className: `${String(lineage.name || '').length >= 5 ? 'text-[10px]' : 'text-[11px]'} min-w-0 font-black text-amber-100 leading-[1.2] line-clamp-2 [overflow-wrap:anywhere]`
 }, lineage.name));
-const dexMonsterArtImage = (mon, alt, hidden = false, colors = null) => React.createElement(DyedMonsterImage, {
+const dexMonsterArtImage = (mon, alt, hidden = false, colors = null, src = null, formFlash = false) => React.createElement(DyedMonsterImage, {
+  key: src || mon.imgUrl,
+  formFlash: formFlash,
   baseId: mon.id,
-  src: mon.imgUrl,
+  src: src || mon.imgUrl,
   alt: alt,
   masuColors: !hidden && Array.isArray(colors) ? colors : [],
   draggable: false,
@@ -24429,25 +24431,28 @@ const DexMonsterArt = ({
   mon,
   alt,
   hidden = false,
-  colors = null
-}) => mon.imgUrl ? dexMonsterArtImage(mon, alt, hidden, colors) : React.createElement("div", {
+  colors = null,
+  src = null
+}) => mon.imgUrl ? dexMonsterArtImage(mon, alt, hidden, colors, src) : React.createElement("div", {
   className: "text-6xl"
 }, hidden ? '？' : mon.emoji);
 const DexMonsterIdleArt = ({
   mon,
   alt,
   motion = true,
-  colors = null
+  colors = null,
+  src = null
 }) => motion && mon.imgUrl && monsterIdleRigOf(mon.id) ? React.createElement("span", {
   "data-dex-idle-art": true,
   className: "relative block h-full aspect-square max-w-full"
-}, withMonsterIdleArt(mon.id, dexMonsterArtImage(mon, alt, false, colors), {
+}, withMonsterIdleArt(mon.id, dexMonsterArtImage(mon, alt, false, colors, src), {
   fill: true,
   own: true
 })) : React.createElement(DexMonsterArt, {
   mon: mon,
   alt: alt,
-  colors: colors
+  colors: colors,
+  src: src
 });
 const MarketProductIcon = ({
   item,
@@ -109289,7 +109294,12 @@ const dexMasuListOf = (masuMons, monId) => {
 const dexHasColors = colors => Array.isArray(colors) && colors.some(c => typeof c === 'string' && c);
 const dexSelectedColors = (masuMons, monId, colorKey) => {
   if (!colorKey || typeof colorKey !== 'object') return null;
-  if (Array.isArray(colorKey.colors)) return dexHasColors(colorKey.colors) ? colorKey.colors : null;
+  if (Array.isArray(colorKey.colors) || Array.isArray(colorKey.colorsBefore)) {
+    const after = Array.isArray(colorKey.colors) ? colorKey.colors : [];
+    const before = Array.isArray(colorKey.colorsBefore) ? colorKey.colorsBefore : [];
+    if (!dexHasColors(after) && !dexHasColors(before)) return null;
+    return typeof withMonsterBeforeColors === 'function' && before.length ? withMonsterBeforeColors(after, before) : after;
+  }
   if (colorKey.masuId == null) return null;
   const masu = dexMasuListOf(masuMons, monId).find(m => String(m.id) === String(colorKey.masuId));
   const colors = masu ? getMasuColors(masu) : null;
@@ -109445,7 +109455,9 @@ const DexTryDyeSheet = ({
   onCustom,
   onApply,
   onReset,
-  onClose
+  onClose,
+  src = null,
+  before = false
 }) => React.createElement("div", {
   "data-dex-try-dye": true,
   className: "fixed inset-0 flex items-center justify-center p-4",
@@ -109475,9 +109487,9 @@ const DexTryDyeSheet = ({
   className: "h-36 shrink-0 flex items-center justify-center rounded-2xl bg-black/30 border border-white/5 [@media(orientation:landscape)_and_(max-height:500px)]:h-auto [@media(orientation:landscape)_and_(max-height:500px)]:flex-1 [@media(orientation:landscape)_and_(max-height:500px)]:min-h-0"
 }, React.createElement(DyedMonsterImage, {
   baseId: mon.id,
-  src: mon.imgUrl || mon.iconUrl,
+  src: src || mon.imgUrl || mon.iconUrl,
   alt: mon.name,
-  masuColors: draft,
+  masuColors: before && typeof withMonsterBeforeColors === 'function' ? withMonsterBeforeColors([], draft) : draft,
   draggable: false,
   className: "h-full aspect-square max-w-full object-contain"
 })), React.createElement("div", {
@@ -109492,7 +109504,8 @@ const DexTryDyeSheet = ({
   baseId: mon.id,
   colors: draft,
   onChange: onChange,
-  onCustom: onCustom
+  onCustom: onCustom,
+  count: src && typeof dyeRegionCountForArt === 'function' ? dyeRegionCountForArt(mon.id, src) : null
 })), React.createElement("div", {
   className: "flex gap-2 shrink-0"
 }, React.createElement("button", {
@@ -109526,7 +109539,9 @@ const DEX_SKILL_STAGE_CSS = `
 [data-dex-skill-stage] .spm__name{white-space:normal;overflow-wrap:anywhere;line-height:1.08}
 [data-dex-skill-stage] .dex-skill-shelf{display:grid;gap:6px;flex:none;min-width:0}
 [data-dex-skill-stage] .dex-skill-row{display:flex;align-items:stretch;gap:6px;min-width:0}
-[data-dex-skill-stage] .dex-skill-strip{display:flex;flex:1;min-width:0;gap:6px;overflow:auto;overscroll-behavior:contain;scroll-snap-type:x proximity}
+[data-dex-skill-stage] .dex-skill-strip{display:flex;flex:1;min-width:0;gap:6px;overflow-x:auto;overflow-y:hidden;touch-action:pan-x;overscroll-behavior:contain;scroll-snap-type:x proximity;align-items:stretch}
+/* 縦の画面: 技の名前を1行にして段の高さに収め、縦には動かさない(2026-12-20 社長「縦にスライドしちゃう」) */
+[data-dex-skill-stage] .dex-skill-strip .dex-skill-button{white-space:nowrap}
 [data-dex-skill-stage] .dex-skill-button{min-width:44px;min-height:44px;flex:none;border:1px solid #494b52;border-radius:8px;padding:3px 9px;background:#242d39;color:#f1f2f4;font-size:13px;font-weight:800;line-height:1.18;scroll-snap-align:start}
 [data-dex-skill-stage] .dex-skill-button small{display:block;font-size:11px;font-weight:700;line-height:1.3;color:#c7ced7}
 [data-dex-skill-stage] .dex-skill-basic{width:72px;background:#39475b;border-color:#708296;box-shadow:inset 0 -2px #202937}
@@ -109544,7 +109559,8 @@ const DEX_SKILL_STAGE_CSS = `
   [data-dex-skill-stage] .dex-skill-row{display:block}
   [data-dex-skill-stage] .dex-skill-basic{width:100%;text-align:left}
   [data-dex-skill-stage] .dex-skill-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,84px),1fr));overflow:visible;margin-top:4px;gap:4px}
-  [data-dex-skill-stage] .dex-skill-strip .dex-skill-button{min-width:0;padding:3px 4px;overflow-wrap:anywhere}
+  [data-dex-skill-stage] .dex-skill-strip{overflow:visible;touch-action:auto}
+  [data-dex-skill-stage] .dex-skill-strip .dex-skill-button{min-width:0;padding:3px 4px;overflow-wrap:anywhere;white-space:normal}
 }
 `;
 function useDexSkillStageFit(caster) {
@@ -109639,6 +109655,8 @@ function MonsterAttackPreviewScreen({
     Audio_.se.tap();
     playAttackPreview(kind, name);
   };
+  const previewHasForms = typeof monsterHasBeforeForm === 'function' && monsterHasBeforeForm(mon.id) && !!mon.imgUrl;
+  const previewFormSrc = previewHasForms && typeof monsterBattleFormSrc === 'function' ? monsterBattleFormSrc(mon.id, mon.imgUrl, !!previewAnim) : null;
   return React.createElement("div", {
     "data-mh-screen": true,
     "data-dex-skill-stage": true,
@@ -109658,7 +109676,7 @@ function MonsterAttackPreviewScreen({
   }, React.createElement("div", {
     "data-attack-preview-art": true
   }, React.createElement(BattleAttackMotionPreview, {
-    image: mon.imgUrl ? withMonsterIdleArt(mon.id, dexMonsterArtImage(mon, mon.name, false, dexSelectedColors(masuMons, mon.id, dexColorKey)), {
+    image: mon.imgUrl ? withMonsterIdleArt(mon.id, dexMonsterArtImage(mon, mon.name, false, dexSelectedColors(masuMons, mon.id, dexColorKey), previewFormSrc, previewHasForms), {
       enabled: idleMotion && monsterIdleAllowedDuring(previewAnim),
       fill: true,
       own: true
@@ -109937,6 +109955,7 @@ function MonsterDexDetailScreen({
   const [idleMotion, toggleIdleMotion] = useDexIdleMotion();
   const monsters = dexScreenEntries(unlockedMonsterIds);
   const [colorSheetOpen, setColorSheetOpen] = useState(false);
+  const [dexForm, setDexForm] = useState('before');
   const index = monsters.findIndex(m => m.id === dexMonsterId);
   const mon = index >= 0 ? monsters[index] : null;
   if (!mon) {
@@ -109945,6 +109964,9 @@ function MonsterDexDetailScreen({
   }
   const status = dexEntryStatusOf(mon, unlockedMonsterIds);
   const unlocked = status === 'owned';
+  const hasForms = typeof monsterHasBeforeForm === 'function' && monsterHasBeforeForm(mon.id) && !!mon.imgUrl;
+  const formNow = hasForms ? dexForm : 'after';
+  const formSrc = hasForms && formNow === 'before' ? monsterBeforeArtUrl(mon.id) || null : null;
   const {
     main,
     sub
@@ -110067,6 +110089,7 @@ function MonsterDexDetailScreen({
     "aria-hidden": "true"
   })), React.createElement("div", {
     "data-dex-art": true,
+    "data-dex-form": hasForms ? formNow : undefined,
     className: "relative shrink-0 aspect-square flex items-center justify-center",
     style: {
       height: 'clamp(152px, 22dvh, 190px)'
@@ -110075,16 +110098,29 @@ function MonsterDexDetailScreen({
     mon: mon,
     alt: mon.name,
     motion: idleMotion,
-    colors: dexSelectedColors(masuMons, mon.id, dexColorKey)
+    colors: dexSelectedColors(masuMons, mon.id, dexColorKey),
+    src: formSrc
   }) : mon.imgUrl ? React.createElement(DexMonsterIdleArt, {
     mon: mon,
     alt: mon.name,
-    motion: idleMotion
+    motion: idleMotion,
+    src: formSrc
   }) : React.createElement(DexMonsterArt, {
     mon: mon,
     alt: "立ち絵のないモンスター",
     hidden: true
-  })), React.createElement("div", {
+  }), hasForms && typeof SegSwitch === 'function' && React.createElement("span", {
+    "data-dex-form-switch": true,
+    className: "absolute bottom-0 left-1/2 -translate-x-1/2 z-20 w-[148px]"
+  }, React.createElement(SegSwitch, {
+    items: DYE_FORM_ITEMS.slice().reverse(),
+    value: formNow,
+    onChange: v => {
+      Audio_.se.tap();
+      setDexForm(v);
+    },
+    "aria-label": "姿の切り替え"
+  }))), React.createElement("div", {
     "data-dex-side": "right",
     className: "flex-1 min-w-0 self-stretch flex flex-col items-center justify-between py-1"
   }, unlocked ? React.createElement("button", {
@@ -110114,7 +110150,8 @@ function MonsterDexDetailScreen({
     "data-dex-color-try": true,
     onClick: () => {
       Audio_.se.tap();
-      onOpenTryDye(dexSelectedColors(masuMons, mon.id, dexColorKey) || []);
+      const cur = dexSelectedColors(masuMons, mon.id, dexColorKey);
+      onOpenTryDye(formNow === 'before' ? cur && cur.colorsBefore || [] : cur || []);
     },
     className: "w-full max-w-[124px] min-h-[44px] px-1.5 rounded-xl border border-fuchsia-400/60 bg-slate-950/85 font-black text-fuchsia-100 active:scale-95 flex flex-col items-center justify-center gap-0.5"
   }, React.createElement(DexSideLabel, {
@@ -110133,6 +110170,8 @@ function MonsterDexDetailScreen({
     draft: tryDyeDraft,
     onChange: onTryDyeChange,
     onCustom: onTryDyeCustom,
+    src: formSrc,
+    before: formNow === 'before',
     onReset: () => {
       Audio_.se.tap();
       onTryDyeReset();
@@ -110140,8 +110179,14 @@ function MonsterDexDetailScreen({
     onClose: onCloseTryDye,
     onApply: () => {
       Audio_.se.tap();
-      onSelectColor(dexHasColors(tryDyeDraft) ? {
-        colors: tryDyeDraft.slice()
+      const cur = dexSelectedColors(masuMons, mon.id, dexColorKey);
+      const after = hasForms && formNow === 'before' ? cur ? Array.from(cur) : [] : tryDyeDraft.slice();
+      const before = hasForms ? formNow === 'before' ? tryDyeDraft.slice() : cur && cur.colorsBefore || [] : [];
+      onSelectColor(dexHasColors(after) || dexHasColors(before) ? hasForms ? {
+        colors: after,
+        colorsBefore: before
+      } : {
+        colors: after
       } : null);
       onCloseTryDye();
     }
@@ -163071,7 +163116,19 @@ const xmasArtFiles = {
   t01: 'images/xmas-special-2026/t01.webp',
   t02: 'images/xmas-special-2026/t02.webp',
   weak: 'images/xmas-special-2026/weak.webp',
-  worry: 'images/xmas-special-2026/worry.webp'
+  worry: 'images/xmas-special-2026/worry.webp',
+  ichika01: 'images/xmas-special-2026/ichika/illust-01.webp',
+  ichika02: 'images/xmas-special-2026/ichika/illust-02.webp',
+  ichika03: 'images/xmas-special-2026/ichika/illust-03.webp',
+  ichika04: 'images/xmas-special-2026/ichika/illust-04.webp',
+  ichika05: 'images/xmas-special-2026/ichika/illust-05.webp',
+  ichika06: 'images/xmas-special-2026/ichika/illust-06.webp',
+  ichika07: 'images/xmas-special-2026/ichika/illust-07.webp',
+  ichika08: 'images/xmas-special-2026/ichika/illust-08.webp',
+  ichika09: 'images/xmas-special-2026/ichika/illust-09.webp',
+  ichika10: 'images/xmas-special-2026/ichika/illust-10.webp',
+  ichika11: 'images/xmas-special-2026/ichika/illust-11.webp',
+  ichika12: 'images/xmas-special-2026/ichika/illust-12.webp'
 };
 const xmasArt = name => xmasArtFiles[name];
 function xmasLab(scene) {
@@ -163117,6 +163174,14 @@ const xmasCuts = {
   12: [[35, 60, 'g04a'], [61, 61, 'g04b'], [99, 109, 'g04a'], [110, 118, 'g04b'], [119, 128, 'g04c'], [129, 132, 'g04d'], [133, 139, 'g04e']],
   13: [[78, 95, 'g10']],
   14: [[38, 43, 'memory1'], [74, 79, 'memory2'], [97, 100, 'memory3'], [116, 122, 'g13'], [146, 157, 'memory4']]
+};
+const xmasIchikaCgCuts = {
+  1: [[167, 174, 'ichika01']],
+  2: [[323, 328, 'ichika02']],
+  3: [[20, 22, 'ichika03'], [103, 115, 'ichika04'], [280, 298, 'ichika05']],
+  4: [[24, 34, 'ichika06'], [70, 84, 'ichika07'], [141, 153, 'ichika08'], [273, 284, 'ichika09']],
+  5: [[39, 48, 'ichika10'], [111, 121, 'ichika11']],
+  6: [[47, 51, 'ichika12']]
 };
 const xmasIchikaSlots = [[17, 20], [216, 219], [268, 269], [85, 89], [343, 345], [104, 105], [167, 169], [332, 335], [30, 33], [243, 243], [152, 154], [200, 203], [106, 109], [53, 55]];
 function xmasIchikaFile(n, i) {
@@ -163192,7 +163257,7 @@ const XmasSpecial = ({
   const rows = book?.[chapter][1];
   const i = rows && line < rows.length ? line : 0;
   const [body, who, scene, music, se] = rows?.[i] || [];
-  const cg = xmasCuts[n]?.find(([a, b]) => i >= a && i <= b)?.[2];
+  const cg = xmasCuts[n]?.find(([a, b]) => i >= a && i <= b)?.[2] || xmasIchikaCgCuts[n]?.find(([a, b]) => i >= a && i < b)?.[2];
   const insertFile = reading && !cg ? xmasIchikaFile(n, i) : null;
   const showInsert = !!insertFile && readyFile === insertFile;
   const onInsertLoad = async e => {
