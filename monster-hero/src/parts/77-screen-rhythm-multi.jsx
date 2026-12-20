@@ -4455,8 +4455,9 @@ const RHYTHM_MODE_SELECT_V2_CSS=`/* モンヒロビート・モード選びだ�
   [data-rhythm-mode-select] [data-mode-v2-solo-stage] .mode-hero-target+[data-mode-v2-hero-copy] b{font-size:22px!important;line-height:1.12}
   [data-rhythm-mode-select] [data-mode-v2-solo-stage] .mode-hero-target+[data-mode-v2-hero-copy] small{margin-top:2px;line-height:1.14}
   [data-rhythm-mode-select] [data-mode-v2-solo-stage] .mode-hero-target{width:21px;height:21px;right:5px}
-  [data-rhythm-mode-select] [data-mode-v2-hero-foot]{display:grid;grid-template-columns:minmax(0,1fr);align-items:stretch;gap:3px}
-  [data-rhythm-mode-select] [data-mode-v2-hero-foot] [data-rhythm-mode-assistant-line]{align-self:stretch;font-size:10px;padding:3px 5px}
+  [data-rhythm-mode-select] [data-mode-v2-hero-foot]{display:flex;align-items:flex-end;gap:3px}
+  [data-rhythm-mode-select] [data-mode-v2-hero-foot] [data-rhythm-mode-assistant-line]{font-size:10px;padding:3px 5px}
+  /* 2026-12-21 小さい横で一言と切り替えを縦に積むと足元が高くなり、右に立つ全身絵の腰まで隠していた。「足元は一言の後ろへ」(社長 12/19)に戻すため、大きい横と同じく横に並べ、足元の高さを切り替えの札(44px)に抑える */
   [data-rhythm-mode-select] [data-mode-v2-group] .mhms-card{column-gap:4px!important;padding-inline:5px!important}
   [data-rhythm-mode-select] [data-mode-v2-group] .mhms-card b{font-size:13px!important}
   [data-rhythm-mode-select] [data-mode-v2-group] .mhms-card .mhms-ico{width:16px!important;flex-basis:16px!important}
@@ -4480,8 +4481,8 @@ const RHYTHM_MODE_SELECT_V2_CSS=`/* モンヒロビート・モード選びだ�
   [data-mh-view-rotation="true"] [data-rhythm-mode-select] [data-mode-v2-solo-stage] .mode-hero-target+[data-mode-v2-hero-copy] b{font-size:22px!important;line-height:1.12}
   [data-mh-view-rotation="true"] [data-rhythm-mode-select] [data-mode-v2-solo-stage] .mode-hero-target+[data-mode-v2-hero-copy] small{margin-top:2px;line-height:1.14}
   [data-mh-view-rotation="true"] [data-rhythm-mode-select] [data-mode-v2-solo-stage] .mode-hero-target{width:21px;height:21px;right:5px}
-  [data-mh-view-rotation="true"] [data-rhythm-mode-select] [data-mode-v2-hero-foot]{display:grid;grid-template-columns:minmax(0,1fr);align-items:stretch;gap:3px}
-  [data-mh-view-rotation="true"] [data-rhythm-mode-select] [data-mode-v2-hero-foot] [data-rhythm-mode-assistant-line]{align-self:stretch;font-size:10px;padding:3px 5px}
+  [data-mh-view-rotation="true"] [data-rhythm-mode-select] [data-mode-v2-hero-foot]{display:flex;align-items:flex-end;gap:3px}
+  [data-mh-view-rotation="true"] [data-rhythm-mode-select] [data-mode-v2-hero-foot] [data-rhythm-mode-assistant-line]{font-size:10px;padding:3px 5px}
   [data-mh-view-rotation="true"] [data-rhythm-mode-select] [data-mode-v2-group] .mhms-card{column-gap:4px!important;padding-inline:5px!important}
   [data-mh-view-rotation="true"] [data-rhythm-mode-select] [data-mode-v2-group] .mhms-card b{font-size:13px!important}
   [data-mh-view-rotation="true"] [data-rhythm-mode-select] [data-mode-v2-group] .mhms-card .mhms-ico{width:16px!important;flex-basis:16px!important}
