@@ -48,6 +48,18 @@ function collect(gh, slug, now) {
       q.pulls = Array.isArray(pulls) ? pulls.map(p => ({
         number: p.number, matches: p.head?.sha === first.sha, autoMerge: p.auto_merge != null
       })) : null;
+      // 検査中と、検査が終わった後の待ちを分ける。合否の確認やマージ判断には使わない。
+      if (q.active && q.pulls?.length === 1 && q.pulls[0].matches) {
+        const data = gh(base + 'actions/workflows/compiled-check.yml/runs?event=pull_request&head_sha=' + first.sha + '&per_page=1');
+        const run = data?.workflow_runs?.[0];
+        const time = Date.parse(run?.updated_at);
+        if (run?.head_sha === first.sha && run.head_branch === first.branch &&
+            run.pull_requests?.some(p => p.number === q.pulls[0].number) && Number.isFinite(time)) {
+          q.ci = run.status === 'completed' && run.conclusion
+            ? { result: run.conclusion, finishedMin: Math.max(0, Math.floor((now - time) / 60000)) }
+            : { result: null };
+        } else q.ci = null;
+      }
     }
     return q;
   } catch (e) { return { error: e.message }; }
@@ -63,6 +75,10 @@ function format(q) {
   lines.push((q.active ? '処理中 ' : '先頭 ') + who(first) + '　行の更新から' + first.updatedMin + '分');
   const prs = q.pulls?.map(p => '#' + p.number + (p.matches ? '' : ' 表と先端が違う') + (p.autoMerge ? ' 自動マージあり' : ''));
   lines.push('作業枝 ' + first.branch + '　' + (!prs ? 'PRの取得に失敗' : prs.join('、') || '開いているPRなし'));
+  if (q.ci === null) lines.push('この先端のGitHub検査は未確認');
+  else if (q.ci) lines.push(q.ci.result
+    ? 'GitHub検査終了から' + q.ci.finishedMin + '分（' + q.ci.result + '）。担当に確認'
+    : 'GitHub検査は未完了');
   const next = q.waiting[q.active ? 0 : 1];
   if (next) lines.push('次 ' + who(next));
   if (!q.active) lines.push('先頭の担当へ確認。応答がなければ窓口で送信・自動マージの停止を確認し、保留と引き継ぎを判断する。');
