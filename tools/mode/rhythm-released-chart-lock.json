@@ -506,6 +506,11 @@
   "paranoia_revolution/hard": "9db46d461b44f1d1",
   "paranoia_revolution/expert": "4ba7de0c282e7c91",
   "paranoia_revolution/master": "8addc5b72042262b",
+  "beyond_the_falling_sky/easy": "4633f75647d8d8e9",
+  "beyond_the_falling_sky/normal": "62c4819663516626",
+  "beyond_the_falling_sky/hard": "39fafe05b4fd381a",
+  "beyond_the_falling_sky/expert": "1b7afcc39c442bf0",
+  "beyond_the_falling_sky/master": "8b081d11131875f6",
   "thunderbolt/easy": "397d90f9e6b5e712",
   "thunderbolt/normal": "f594e03b226fa09c",
   "thunderbolt/hard": "358962210da2ba42",
@@ -677,6 +682,7 @@
   "three_y_three_s/hell": "86de881618dc56b8",
   "nnrt/hell": "5446bdca1c24e527",
   "paranoia_revolution/hell": "f0cf6790195efcd3",
+  "beyond_the_falling_sky/hell": "b05e9eea843a9950",
   "thunderbolt/hell": "54a701515fc12099",
   "almagest/hell": "0132e625ec91f87f",
   "coconatsu/hell": "ef4af8f23c93b73b",
@@ -1811,6 +1817,18 @@
     "paranoia_revolution/expert",
     "paranoia_revolution/master",
     "paranoia_revolution/hell"
+   ]
+  },
+  {
+   "at": "2026-12-20 14:12",
+   "reason": "新曲 Beyond the Falling Sky を公開",
+   "changed": [
+    "beyond_the_falling_sky/easy",
+    "beyond_the_falling_sky/normal",
+    "beyond_the_falling_sky/hard",
+    "beyond_the_falling_sky/expert",
+    "beyond_the_falling_sky/master",
+    "beyond_the_falling_sky/hell"
    ]
   }
  ]

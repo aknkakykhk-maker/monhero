@@ -4382,6 +4382,41 @@
    "besideHeldBand": 0,
    "fastSameSide": 0,
    "heldHandSwitch": 0
+  },
+  "beyond_the_falling_sky/EASY": {
+   "sideHeightSwitch": 0,
+   "skyAfterGround": 0,
+   "besideHeldBand": 0,
+   "fastSameSide": 0,
+   "heldHandSwitch": 0
+  },
+  "beyond_the_falling_sky/NORMAL": {
+   "sideHeightSwitch": 0,
+   "skyAfterGround": 0,
+   "besideHeldBand": 0,
+   "fastSameSide": 0,
+   "heldHandSwitch": 0
+  },
+  "beyond_the_falling_sky/HARD": {
+   "sideHeightSwitch": 0,
+   "skyAfterGround": 0,
+   "besideHeldBand": 0,
+   "fastSameSide": 0,
+   "heldHandSwitch": 0
+  },
+  "beyond_the_falling_sky/EXPERT": {
+   "sideHeightSwitch": 0,
+   "skyAfterGround": 0,
+   "besideHeldBand": 0,
+   "fastSameSide": 0,
+   "heldHandSwitch": 0
+  },
+  "beyond_the_falling_sky/MASTER": {
+   "sideHeightSwitch": 0,
+   "skyAfterGround": 0,
+   "besideHeldBand": 0,
+   "fastSameSide": 0,
+   "heldHandSwitch": 0
   }
  },
  "history": [
@@ -4633,6 +4668,11 @@
   {
    "at": "2026-12-20T02:11",
    "reason": "新曲 PARANOiA Revolution。長押し中の交差・縦横の押せない配置がいずれも0件",
+   "changed": 5
+  },
+  {
+   "at": "2026-12-20T05:08",
+   "reason": "新曲 Beyond the Falling Sky を公開(新曲の行だけ足した)",
    "changed": 5
   }
  ]

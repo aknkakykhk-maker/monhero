@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 44439d86533e0088
+// source-sha256: d3668ce946db4c4d
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -67618,6 +67618,7 @@ const RHYTHM_ASSIST_SESSION_SOLO_LINES = Object.freeze({
     'listen:almagest': [['excited', '0:16でもういちばん強いとこ来る！ 0:50も1:05も1:21もずっとアガるのまぢ最高ぢゃん♪']],
     'listen:amakakeru_tsubasa': [['excited', '1:14がいちばん強い！ サビの真ん中でぐっと来るの、アガるぢゃん♪']],
     'listen:battle_5': [['excited', '3:12からいちばん強いの来るぢゃん！ そこから最後までアガりっぱなし♪']],
+    'listen:beyond_the_falling_sky': [['excited', '3:30からいちばん強い所がずーっと続くの！ ここで一気にアガるぢゃん♪']],
     'listen:beyond_the_same_sky': [['excited', '2:59からいちばん強い所が3回も来るの！ 最後まで走り切るぢゃん♪']],
     'listen:brand_new_sky': [['excited', '1:19からいちばん強いところ、みんなで一緒に跳んでほしいの！']],
     'listen:coconatsu': [['excited', '1:12からいちばん強いとこ来る！ 最後の1:38までずっとアガりっぱなしでまぢ最高ぢゃん♪']],
@@ -67735,6 +67736,7 @@ const RHYTHM_ASSIST_SESSION_SOLO_LINES = Object.freeze({
     'listen:almagest': [['normal', '1:26からの静かな終わり、激しい後に広がる余韻がきれいです']],
     'listen:amakakeru_tsubasa': [['normal', '0:29の静かな所、音が澄んでいてとてもきれいです♪']],
     'listen:battle_5': [['normal', '最初の19秒は静かで、音が少しずつ入ってくる所がきれいです♪']],
+    'listen:beyond_the_falling_sky': [['normal', '最初の50秒くらいはずっと静かで、空を見上げてるみたいできれいでつ']],
     'listen:beyond_the_same_sky': [['normal', '2:06でふっと静かになる所、空がひらけるみたいできれいです♪']],
     'listen:brand_new_sky': [['happy', 'BPM146で、ずっと前へ前へ走っていく感じでつ']],
     'listen:coconatsu': [['normal', '0:19で一度静かになってから、少しずつ戻っていく流れがきれいです']],
@@ -67852,6 +67854,7 @@ const RHYTHM_ASSIST_SESSION_SOLO_LINES = Object.freeze({
     'listen:almagest': [['excited', 'いちばん強いとこが4回もある！ ももは最後まで全力でいくよ♡']],
     'listen:amakakeru_tsubasa': [['excited', 'サビは1:01から！ ももはこの一気に駆け上がる感じが大好き♡']],
     'listen:battle_5': [['excited', '1:04も2:53も強め！ 何度も盛り上がるの、ももは大好き♡']],
+    'listen:beyond_the_falling_sky': [['excited', '1:29から強くなって、3:30で頂点なの！ ももずっとわくわくしちゃう♡']],
     'listen:beyond_the_same_sky': [['excited', '0:49から一気に強くなるの！ ももはここでもうわくわくしちゃう♡']],
     'listen:brand_new_sky': [['excited', '2:20でもう1回いちばん強くなるの、最後まで最高潮だよ♡']],
     'listen:coconatsu': [['excited', '1:07から強くなって、1:12でいちばん強いとこ！ ももも全力で跳ねちゃうよ♡']],
@@ -67969,6 +67972,7 @@ const RHYTHM_ASSIST_SESSION_SOLO_LINES = Object.freeze({
     'listen:almagest': [['normal', '1分40秒の短い決戦だが、中身は濃いぞ。BPM178、気を抜くなよ']],
     'listen:amakakeru_tsubasa': [['normal', 'BPM208で駆け抜ける曲だな。空を飛ぶような速さだ']],
     'listen:battle_5': [['normal', '4分12秒の長い戦いだな。BPM170で一気に駆け抜けるぞ']],
+    'listen:beyond_the_falling_sky': [['normal', 'BPM194で5分近い長い旅だ。前半で力を使いすぎるなよ']],
     'listen:beyond_the_same_sky': [['normal', 'BPM178で4分を超える長い曲だな。息の配分が大事だ']],
     'listen:brand_new_sky': [['happy', '強く打つ音が多いな。2分半、走り切るぞ']],
     'listen:coconatsu': [['normal', '1分39秒の短い曲だ。だが1:12からのサビは最後まで休まず強いぞ、気を抜くなよ']],
@@ -68086,6 +68090,7 @@ const RHYTHM_ASSIST_SESSION_SOLO_LINES = Object.freeze({
     'listen:almagest': [['happy', '1:21からのいちばん強い所を抜けて、1:26で静かに着地するの、余韻があっていいよね笑']],
     'listen:amakakeru_tsubasa': [['happy', '1:43から静かに着地するの、締め方がきれいだよね笑']],
     'listen:battle_5': [['happy', '4:00までいちばん強いまま押して、4:06で静かに締めるのいいよね笑']],
+    'listen:beyond_the_falling_sky': [['happy', '4:17で一回静かになって、4:33からもう一回いちばん強くなる締めがいいよね笑']],
     'listen:beyond_the_same_sky': [['happy', '3:49から静かに降りていく終わり方、余韻が残っていいよね笑']],
     'listen:brand_new_sky': [['happy', '0:46で強めに上がってから、1:19で一気にひらける流れがいいね']],
     'listen:coconatsu': [['happy', '0:03からいきなり強めで始まるの、つかみがいいよね笑']],
@@ -68203,6 +68208,7 @@ const RHYTHM_ASSIST_SESSION_SOLO_LINES = Object.freeze({
     'listen:almagest': [['happy', '0:38でいったん落ち着かせて、0:50でいちばん強く戻す。山の作り方がうまいんだよね〜']],
     'listen:amakakeru_tsubasa': [['happy', '静かと強めが波みたいに来て、1:14で頂点。構成が効いてるんだよね〜']],
     'listen:battle_5': [['happy', '静かと強めを繰り返して、最後にいちばん強い所を持ってくる構成なんだよね〜']],
+    'listen:beyond_the_falling_sky': [['happy', '静かな始まりから2:02でひと息、3:30から最大の山って作りなんだよね〜']],
     'listen:beyond_the_same_sky': [['happy', '強めの山が何度も来て、2:59・3:20・3:43で頂点が続くんだよね〜。後半勝負だよ']],
     'listen:brand_new_sky': [['happy', '静か→ふつう→強め→いちばん強いって、きれいに上がっていく構成なんだよね〜']],
     'listen:coconatsu': [['happy', '0:19で静かにして、1:07で上げて、1:12でいちばん強く。ためてから出す作りがうまいんだよね〜']],
@@ -68320,6 +68326,7 @@ const RHYTHM_ASSIST_SESSION_SOLO_LINES = Object.freeze({
     'listen:almagest': [['normal', 'BPM178、強い音35%・軽い音4%。強打の中に軽い音が混ざる配分だぜ・・・！']],
     'listen:amakakeru_tsubasa': [['normal', 'BPM208で377ノーツ、Lv.29。強い音49%・軽い音6%の、勢いで押し切る配分です・・・！']],
     'listen:battle_5': [['normal', 'BPM170で912ノーツ。強い音55%・軽い音5%、数字でも力押しだぜ・・・！']],
+    'listen:beyond_the_falling_sky': [['normal', 'BPM194、強い音55%・軽い音1%。強く打つ音がとても多い曲です・・・！']],
     'listen:beyond_the_same_sky': [['normal', 'BPM178で1060ノーツ、Lv.33。強い音41%・軽い音8%の、力強い配分です・・・！']],
     'listen:brand_new_sky': [['normal', 'BPM146です。強く打つ音が48%・・・！ 元気な音です']],
     'listen:coconatsu': [['normal', 'BPM175、強い音40%・軽い音3%。ほとんど強打で押し切る配分だぜ・・・！']],
@@ -68437,6 +68444,7 @@ const RHYTHM_ASSIST_SESSION_SOLO_LINES = Object.freeze({
     'listen:almagest': [['normal', '0:38から0:50のふつうの所でひと息。そこで指を整えてから山に入ろうかな']],
     'listen:amakakeru_tsubasa': [['normal', '0:29の静かな所は落ち着くね。息を整えてからサビへ行けるかな']],
     'listen:battle_5': [['normal', '0:47の静かな所は落ち着くね。戦いの前のひと息って感じかな']],
+    'listen:beyond_the_falling_sky': [['normal', '2:02と4:17の静かな所で指を休めて、次の山に備えようかな']],
     'listen:beyond_the_same_sky': [['normal', '2:06の静かな所でひと息つけるかな。そのあと後半の山に備えよう']],
     'listen:brand_new_sky': [['normal', '2:07で少し落ち着いてから最後に戻ってくるところ、ぐっとくるね']],
     'listen:coconatsu': [['normal', '0:30から1:07までのふつうの所で指を慣らして、1:12のサビに備えようかな']],
@@ -76247,7 +76255,8 @@ const RHYTHM_SONG_PRICES = Object.freeze({
   matane_no_atode: 500,
   make_room: 500,
   mu_itsuwari_no_gaika: 500,
-  paranoia_revolution: 500
+  paranoia_revolution: 500,
+  beyond_the_falling_sky: 500
 });
 const RHYTHM_SONG_BUNDLE_OWNER = Object.freeze({
   departure_short: 'departure',

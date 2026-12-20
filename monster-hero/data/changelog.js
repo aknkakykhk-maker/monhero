@@ -35,6 +35,19 @@
 // 迷ったら「公開初日に遊ぶ人がこれを読んで意味が分かるか」で決める。
 const CHANGELOG = [
   {
+    date: "2026-12-20 14:10", type:'content', group:'rhythm', status:'new',
+    title:'新曲「Beyond the Falling Sky」を追加しました',
+    image:'images/song-art/beyond-the-falling-sky.jpg?v=6e4c6cd9203c',
+    items:[
+      'モンヒロビートに「Beyond the Falling Sky」（4分59秒）を追加しました。',
+      '静かな始まりから少しずつ速さを増していく曲です。後半のいちばん強い山ではCHAIN SLIDEも流れてきます。',
+      'レベルは EASY Lv.9 ／ NORMAL Lv.12 ／ HARD Lv.17 ／ EXPERT Lv.25 ／ MASTER Lv.32 ／ HELL Lv.39 です。',
+      'ノーツ数は 573 ／ 665 ／ 903 ／ 1082 ／ 1240 ／ 1212 です。',
+      '曲選びかビートP交換所の「曲」から、ビートP500で購入できます。',
+    ],
+    assistantNotice:{ id:'update_notice_beyond_the_falling_sky_v1', type:'content' },
+  },
+  {
     date: "2026-12-20 11:29", type:'fix', group:'rhythm', title:'横画面の曲選びで、一覧が別の曲へ飛ばなくなりました', status:'new',
     items:[
       'モンヒロビートの曲選びを横画面にしたとき、一覧が勝手に別の曲の所へ動くことがありました。選んでいる曲の位置のまま並ぶようにしました。',
