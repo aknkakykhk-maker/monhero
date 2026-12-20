@@ -267,7 +267,14 @@ jobs:
           sparse-checkout: |
             /index.html
             /monster-hero/
-            /tools/
+            /tools/**/*.js
+            /tools/**/*.cjs
+            /tools/**/*.mjs
+            /tools/**/*.json
+            /tools/**/*.txt
+            /tools/**/*.py
+            /tools/**/*.css
+            /tools/**/*.html
             /supabase/
       - uses: actions/setup-node@v4
         with:
