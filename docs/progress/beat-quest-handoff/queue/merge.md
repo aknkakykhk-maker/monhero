@@ -15,4 +15,4 @@
 
 | 依頼ID | 担当 | 作業枝 | 先端SHA | 準備日時 | 更新日時 | 状態 | PR | 記録 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| shared-ship-20261220-1650 | コーデックス9 | codex-9-shared-ship | 6a8ea8b6fbcad78aa69aaebda38c5671c852f873 | 2026-12-20 16:14 | 2026-12-20 16:14 | 処理中 | 未作成 | 3者共通の手順を導入 |
+| shared-ship-20261220-1650 | コーデックス9 | codex-9-shared-ship | 6a8ea8b6fbcad78aa69aaebda38c5671c852f873 | 2026-12-20 16:14 | 2026-12-20 16:15 | 処理中 | [#10388](https://github.com/aknkakykhk-maker/monhero/pull/10388) | 3者共通の手順を導入 |
