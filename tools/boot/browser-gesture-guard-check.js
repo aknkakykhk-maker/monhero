@@ -13,6 +13,7 @@
 //   ④ 箱の中の要素にも touch-action(拡大なし)が付く。touch-action:none の所はそのまま・スクロールは止めない
 //   ⑤ 指の長押しのメニュー(contextmenu)を止める。パソコンの右クリックと入力欄はそのまま
 const http=require('http'),path=require('path'),fs=require('fs');
+const { eventStorySeed }=require('./quiet-boot-seed');
 const ROOT=path.resolve(__dirname,'../..'),PORT=8971;
 let failed=0;
 const ok=(name,cond,detail='')=>{console.log(`${cond?'OK':'NG'}: ${name}${detail?` — ${detail}`:''}`);if(!cond)failed++;};
@@ -54,6 +55,8 @@ const seed=()=>{ if (sessionStorage.getItem('s')) return; sessionStorage.setItem
       await page.addInitScript(()=>{window.__mhSupabaseStubbed=true;});
       await page.route(/supabase|functions\/v1/,r=>r.fulfill({status:200,contentType:'application/json',body:'[]'}));   // 本番へ書かない
       await page.addInitScript(seed);
+      // 加入のお話が前にあると、裏のボタンを開けても「戻る」はその画面に届かない。
+      await page.addInitScript(eventStorySeed());
       if(standalone)await page.addInitScript(()=>{Object.defineProperty(Navigator.prototype,'standalone',{configurable:true,get:()=>true});});
       await page.goto(`http://localhost:${PORT}/monster-hero/index.html`,{waitUntil:'load',timeout:60000});
       await page.waitForFunction(()=>document.body?.innerText.includes('TAP TO START'),{timeout:40000});
@@ -99,6 +102,10 @@ const seed=()=>{ if (sessionStorage.getItem('s')) return; sessionStorage.setItem
         await page.evaluate(n=>{const b=[...document.querySelectorAll('button')].find(x=>(x.getAttribute('aria-label')||'')===n);if(b)b.click();},name);
         await page.waitForTimeout(1800);
         const opened=await page.evaluate(s=>!!document.querySelector(s),sel);
+        if(sel==='.msx'){
+          // モンサクの「HOMEへ戻る」が見えて、手前で押せる状態になっていることも確認。
+          await page.locator('.msx[data-msx-view="home"] .v-hd [data-mh-back]').click({trial:true,timeout:10000});
+        }
         await page.goBack().catch(()=>{});
         await page.waitForTimeout(1200);
         const after=await page.evaluate(s=>({open:!!document.querySelector(s),url:location.pathname}),sel);
