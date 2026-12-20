@@ -35,6 +35,12 @@
 // 迷ったら「公開初日に遊ぶ人がこれを読んで意味が分かるか」で決める。
 const CHANGELOG = [
   {
+    date: "2026-12-20 11:29", type:'fix', group:'rhythm', title:'横画面の曲選びで、一覧が別の曲へ飛ばなくなりました', status:'new',
+    items:[
+      'モンヒロビートの曲選びを横画面にしたとき、一覧が勝手に別の曲の所へ動くことがありました。選んでいる曲の位置のまま並ぶようにしました。',
+    ],
+  },
+  {
     date: "2026-12-20 09:41", seenAliases:['update-hn2qw9','update-w9lcd2','update-1a7nesd','update-1jci4g2'], type:'update', group:'ui', title:'ヘルプ・ランキング・バトルなどの動作を軽くしました', status:'new',
     items:[
       '■ヘルプ',
