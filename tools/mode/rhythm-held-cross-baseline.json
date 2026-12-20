@@ -231,7 +231,9 @@
   "the_kiosk_beat/MASTER": 0,
   "the_kiosk_beat/HELL": 0,
   "the_city_beneath_the_comets_full/MASTER": 0,
-  "the_city_beneath_the_comets_full/HELL": 0
+  "the_city_beneath_the_comets_full/HELL": 0,
+  "paranoia_revolution/MASTER": 0,
+  "paranoia_revolution/HELL": 0
  },
  "history": [
   {
@@ -332,6 +334,11 @@
   {
    "at": "2026-12-19T12:12",
    "reason": "新曲 The City Beneath the Comets のフル版を公開 台帳「r1219-009」",
+   "changed": 2
+  },
+  {
+   "at": "2026-12-20T02:11",
+   "reason": "新曲 PARANOiA Revolution。長押し中の交差・縦横の押せない配置がいずれも0件",
    "changed": 2
   }
  ]

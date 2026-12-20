@@ -2430,7 +2430,8 @@ const RHYTHM_SONG_PRICES = Object.freeze({
   datte_sukidamon: 500,
   matane_no_atode: 500,
   make_room: 500,
-  mu_itsuwari_no_gaika: 500
+  mu_itsuwari_no_gaika: 500,
+  paranoia_revolution: 500
 });
 const RHYTHM_SONG_BUNDLE_OWNER = Object.freeze({
   departure_short: 'departure',
