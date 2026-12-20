@@ -234,6 +234,15 @@ const AssistantBondContext = React.createContext(ASSISTANT_BOND_FALLBACK);
 const useAssistantBond = () => useContext(AssistantBondContext) || ASSISTANT_BOND_FALLBACK;
 const assistantSpeakText = (text, name, level, callStyleId, assistantId) => typeof assistantSpeak === 'function' ? assistantSpeak(text, name, level, callStyleId, assistantId) : String(text == null ? '' : text).replace(/\{name\}/g, String(name || 'キミ'));
 const assistantFaceSrc = (who, expression) => typeof assistantFaceImage === 'function' ? assistantFaceImage(who, expression) || who.image || null : who.image || null;
+const sharedAssistantFace = (who, src) => {
+  if (who?.id !== 'atsu' || !src || typeof ASSISTANTS === 'undefined' || typeof preloadedAtsuFaces === 'undefined') return src;
+  const base = ASSISTANTS.find(a => a.id === 'atsu');
+  if (!base) return src;
+  for (const [key, icon] of preloadedAtsuFaces) {
+    if (src === `${base.imageDir}/face/${base.imagePrefix}_${key}.PNG`) return icon;
+  }
+  return src;
+};
 const AssistantFace = ({
   who,
   size = 88,
@@ -258,7 +267,7 @@ const AssistantFace = ({
       } : {})
     }
   }, src ? React.createElement("img", {
-    src: src,
+    src: sharedAssistantFace(who, src),
     alt: who.name,
     className: `w-full h-full ${who.imageFit === 'contain' ? 'object-contain p-0.5' : 'object-cover'}`,
     "data-story-secret": who.secret ? '1' : undefined,

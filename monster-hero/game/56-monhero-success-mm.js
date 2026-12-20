@@ -2945,7 +2945,7 @@ function MsaDistCards({
   const cardsRef = React.useRef(null);
   useEffect(() => {
     const row = cardsRef.current;
-    msaFitTechNames(row && row.closest('[data-msc-match]') ? row : document);
+    msaFitTechNames(row && row.closest('[data-msc-match], [data-ambb-match]') ? row : document);
   });
   const ids = Array.isArray(rep) && rep.length === 4 ? rep : msaRepIds(list, null);
   const memoOf = d => {

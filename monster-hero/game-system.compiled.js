@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 743a8bf87453100c
+// source-sha256: 928f577cacd7356c
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -16014,11 +16014,27 @@ const monsterArtScaleOf = (baseId, src, className, style) => {
   const fit = style && style.objectFit || (/(^|\s)object-contain(\s|$)/.test(className || '') ? 'contain' : '');
   return fit === 'contain' ? def : null;
 };
-const monsterArtScaleBySrc = src => {
+const monsterArtScaleSources = () => [typeof ALL_PLAYER_MONSTERS === 'object' && ALL_PLAYER_MONSTERS, typeof UPCOMING_MONSTER_DRAFTS === 'object' && UPCOMING_MONSTER_DRAFTS];
+const monsterArtIdsByPath = () => {
+  const ids = new Map();
+  for (const list of monsterArtScaleSources()) {
+    if (!list) continue;
+    for (const [id, mon] of Object.entries(list)) {
+      if (!mon) continue;
+      const path = _artPathOf(mon.imgUrl);
+      if (!ids.has(path)) ids.set(path, id);
+    }
+  }
+  return ids;
+};
+const monsterArtScaleBySrc = (src, idsByPath = null) => {
   if (!src) return null;
   const path = _artPathOf(src);
-  const lists = [typeof ALL_PLAYER_MONSTERS === 'object' && ALL_PLAYER_MONSTERS, typeof UPCOMING_MONSTER_DRAFTS === 'object' && UPCOMING_MONSTER_DRAFTS];
-  for (const list of lists) {
+  if (idsByPath) {
+    const id = idsByPath.get(path);
+    return id === undefined ? null : monsterArtScaleOf(id, src, 'object-contain', null);
+  }
+  for (const list of monsterArtScaleSources()) {
     if (!list) continue;
     for (const [id, mon] of Object.entries(list)) if (mon && _artPathOf(mon.imgUrl) === path) return monsterArtScaleOf(id, src, 'object-contain', null);
   }
@@ -24331,8 +24347,8 @@ const HomeProfileIcon = ({
     })
   }));
 };
-const dexIconArtScale = (src, lineage) => {
-  const def = !lineage && typeof monsterArtScaleBySrc === 'function' ? monsterArtScaleBySrc(src) : null;
+const dexIconArtScale = (src, lineage, idsByPath) => {
+  const def = !lineage && typeof monsterArtScaleBySrc === 'function' ? monsterArtScaleBySrc(src, idsByPath) : null;
   return def ? {
     transform: monsterArtScaleTransform(def)
   } : null;
@@ -24342,7 +24358,8 @@ const DexMonsterIcon = ({
   alt = '',
   hidden = false,
   lineage = false,
-  faceMon = null
+  faceMon = null,
+  idsByPath = null
 }) => React.createElement("span", {
   className: `${lineage ? 'w-7 h-7' : 'w-14 h-14'} rounded-full overflow-hidden border ${lineage ? 'border-amber-300/40' : 'border-amber-400/30'} shrink-0 bg-black/40 flex items-center justify-center`
 }, faceMon && !hidden && typeof MonsterFaceImage === 'function' && typeof MONSTER_FACE_CROP !== 'undefined' && MONSTER_FACE_CROP[faceMon.id] ? React.createElement(MonsterFaceImage, {
@@ -24361,7 +24378,7 @@ const DexMonsterIcon = ({
   className: "w-full h-full object-contain",
   style: {
     padding: '10%',
-    ...(dexIconArtScale(src, lineage) || {}),
+    ...(dexIconArtScale(src, lineage, idsByPath) || {}),
     ...(hidden ? {
       filter: 'brightness(0)',
       opacity: 0.6
@@ -25179,6 +25196,7 @@ const MarketPurchaseSheet = ({
     disabled: pending
   })));
 };
+const preloadedAtsuFaces = new Map();
 const imagePreloadQueue = (() => {
   const queued = new Set();
   const urgentPending = [];
@@ -25235,6 +25253,11 @@ const imagePreloadQueue = (() => {
       finish();
     }, 150);
     image.onload = () => {
+      if (image.naturalWidth > 0 && url.includes('/atsu_') && typeof ATSU_EXPRESSION_ICONS !== 'undefined') {
+        for (const key of Object.keys(ATSU_EXPRESSION_ICONS)) {
+          if (url === ATSU_EXPRESSION_ICONS[key]) preloadedAtsuFaces.set(key, url);
+        }
+      }
       if (!low && typeof image.decode === 'function') image.decode().catch(() => {}).then(finish);else finish();
     };
     image.onerror = finish;
@@ -25452,6 +25475,7 @@ const rhythmAbilityEffectText = ability => {
   return '';
 };
 const helpDataRows = id => {
+  const hasNotes = chart => typeof rhythmChartHasNotes === 'function' ? rhythmChartHasNotes(chart) : !!(chart && chart.notes && chart.notes.length > 0);
   const marketItems = typeof BREEDER_MARKET_ITEMS !== 'undefined' && BREEDER_MARKET_ITEMS || [];
   const skipIds = new Set(Object.values(SKIP_TICKETS));
   switch (id) {
@@ -25646,7 +25670,7 @@ const helpDataRows = id => {
         const list = typeof rhythmDemoSongs !== 'undefined' ? rhythmDemoSongs(songs) : [];
         const ids = typeof RHYTHM_SELECTABLE_DIFFICULTY_IDS !== 'undefined' ? RHYTHM_SELECTABLE_DIFFICULTY_IDS : typeof RHYTHM_DEMO_DIFFICULTY_IDS !== 'undefined' ? RHYTHM_DEMO_DIFFICULTY_IDS : [];
         return list.map(song => {
-          const charts = ids.map(id => song.difficulties[id]).filter(chart => chart && chart.notes && chart.notes.length > 0);
+          const charts = ids.map(id => song.difficulties[id]).filter(hasNotes);
           if (!charts.length) return null;
           const levels = charts.map(chart => Number(chart.level) || 0);
           const length = typeof rhythmSongLengthLabel !== 'undefined' ? rhythmSongLengthLabel(song, charts[0]) : '';
@@ -25663,7 +25687,7 @@ const helpDataRows = id => {
           const entries = list.map(song => ({
             song,
             chart: song.difficulties[id]
-          })).filter(entry => entry.chart && entry.chart.notes && entry.chart.notes.length > 0 && Number.isFinite(Number(entry.chart.level)) && Number(entry.chart.level) > 0);
+          })).filter(entry => hasNotes(entry.chart) && Number.isFinite(Number(entry.chart.level)) && Number(entry.chart.level) > 0);
           if (!entries.length) return null;
           const levels = entries.map(entry => Number(entry.chart.level));
           const low = entries[levels.indexOf(Math.min(...levels))];
@@ -26007,6 +26031,15 @@ const AssistantBondContext = React.createContext(ASSISTANT_BOND_FALLBACK);
 const useAssistantBond = () => useContext(AssistantBondContext) || ASSISTANT_BOND_FALLBACK;
 const assistantSpeakText = (text, name, level, callStyleId, assistantId) => typeof assistantSpeak === 'function' ? assistantSpeak(text, name, level, callStyleId, assistantId) : String(text == null ? '' : text).replace(/\{name\}/g, String(name || 'キミ'));
 const assistantFaceSrc = (who, expression) => typeof assistantFaceImage === 'function' ? assistantFaceImage(who, expression) || who.image || null : who.image || null;
+const sharedAssistantFace = (who, src) => {
+  if (who?.id !== 'atsu' || !src || typeof ASSISTANTS === 'undefined' || typeof preloadedAtsuFaces === 'undefined') return src;
+  const base = ASSISTANTS.find(a => a.id === 'atsu');
+  if (!base) return src;
+  for (const [key, icon] of preloadedAtsuFaces) {
+    if (src === `${base.imageDir}/face/${base.imagePrefix}_${key}.PNG`) return icon;
+  }
+  return src;
+};
 const AssistantFace = ({
   who,
   size = 88,
@@ -26031,7 +26064,7 @@ const AssistantFace = ({
       } : {})
     }
   }, src ? React.createElement("img", {
-    src: src,
+    src: sharedAssistantFace(who, src),
     alt: who.name,
     className: `w-full h-full ${who.imageFit === 'contain' ? 'object-contain p-0.5' : 'object-cover'}`,
     "data-story-secret": who.secret ? '1' : undefined,
@@ -47136,9 +47169,9 @@ const rhythmSortSongs = (songs, {
   }));
   const compare = (a, b) => {
     if (sort === 'level') {
-      const av = typeof levelOf === 'function' ? Number(levelOf(a.song)) || 0 : 0;
-      const bv = typeof levelOf === 'function' ? Number(levelOf(b.song)) || 0 : 0;
-      if (av !== bv) return av - bv;
+      if (a.level === undefined) a.level = typeof levelOf === 'function' ? Number(levelOf(a.song)) || 0 : 0;
+      if (b.level === undefined) b.level = typeof levelOf === 'function' ? Number(levelOf(b.song)) || 0 : 0;
+      if (a.level !== b.level) return a.level - b.level;
     } else if (sort === 'name') {
       const an = rhythmSongFullName(a.song),
         bn = rhythmSongFullName(b.song);
@@ -86772,14 +86805,18 @@ const BeatQuestSceneArt = ({
   m,
   className,
   centered = true,
-  mirrored = false
+  mirrored = false,
+  attacking = false,
+  formFlash = false
 }) => {
   if (typeof BeatQuestBody === 'function') return React.createElement(BeatQuestBody, {
     m: m,
     size: 280,
     className: className,
     centered: centered,
-    mirrored: mirrored
+    mirrored: mirrored,
+    form: attacking ? 'after' : 'before',
+    formFlash: formFlash
   });
   const mon = beatQuestMonOf(m.sp);
   const src = mon ? mon.imgUrl || '' : '';
@@ -86925,6 +86962,8 @@ const BeatQuestScene = ({
     "aria-hidden": "true"
   }) : null, last.k === 'heal' ? bloom : null, ally && who ? React.createElement(BeatQuestSceneArt, {
     m: who,
+    attacking: true,
+    formFlash: true,
     className: `hero m-${floriel ? 'floriel-' + florielMove : motion}${swordArt ? ' bq-floriel-bouquet' : ''}`
   }) : null, swordArt ? React.createElement("img", {
     className: "hero m-floriel-swing bq-floriel-armed",
@@ -87014,6 +87053,7 @@ const BeatQuestScene = ({
     className: "cutin"
   }, React.createElement(BeatQuestSceneArt, {
     m: who,
+    attacking: true,
     className: "face",
     centered: false
   }), React.createElement("b", null, "パーフェクト!")) : null, ko ? React.createElement("b", {
@@ -88290,7 +88330,9 @@ const BeatQuestPlayBack = ({
   }, React.createElement(BeatQuestSceneArt, {
     m: b.members[heroes[0]],
     className: "art",
-    mirrored: true
+    mirrored: true,
+    attacking: !quest.foe,
+    formFlash: true
   })) : React.createElement("div", {
     className: "hero many"
   }, heroes.map(i => React.createElement("div", {
@@ -88300,7 +88342,9 @@ const BeatQuestPlayBack = ({
   }, React.createElement(BeatQuestSceneArt, {
     m: b.members[i],
     className: "art",
-    mirrored: true
+    mirrored: true,
+    attacking: !quest.foe,
+    formFlash: true
   }))))));
 };
 const beatQuestLaneFit = root => {
@@ -106724,6 +106768,9 @@ function GiftBoxScreen({
     }, g.claimedAt ? `受取日時: ${new Date(g.claimedAt).toLocaleString('ja-JP')}` : `受取期限: ${g.expiresAt ? new Date(g.expiresAt).toLocaleString('ja-JP') : '期限なし'}`));
   })));
 }
+const InventoryItemDescription = ({
+  text
+}) => React.useMemo(() => helpWrap(text), [text]);
 function ItemInventoryScreen({
   ownedItems,
   onBack,
@@ -106774,7 +106821,9 @@ function ItemInventoryScreen({
     className: "shrink-0 rounded-full bg-slate-950/60 px-2.5 py-0.5 text-[11px] font-black tabular-nums text-teal-300"
   }, "所持数: ", ownedItems[item.id])), React.createElement("div", {
     className: "text-[10px] text-slate-400 leading-relaxed mt-1"
-  }, helpWrap(typeof assistantLifeItemDesc === 'function' ? assistantLifeItemDesc(item) : item.desc))), item.usage === 'battleSkip' ? React.createElement("div", {
+  }, React.createElement(InventoryItemDescription, {
+    text: typeof assistantLifeItemDesc === 'function' ? assistantLifeItemDesc(item) : item.desc
+  }))), item.usage === 'battleSkip' ? React.createElement("div", {
     className: usageNoteClass
   }, "バトルの", React.createElement("br", null), DIFFICULTY_SETTINGS[item.skipDifficulty]?.label, React.createElement("br", null), "スキップで使用") : item.usage === 'breakthrough' ? React.createElement("div", {
     className: usageNoteClass
@@ -106984,6 +107033,8 @@ function BreederMarketScreen({
   const diamondItems = marketItems.filter(item => item.type === activeDiamondTab && item.type !== 'icon' && item.currency !== 'psyche');
   const breederPointItems = (() => {
     const icons = marketItems.filter(item => item.type === 'icon');
+    const iconById = new Map();
+    for (const icon of icons) if (!iconById.has(icon.id)) iconById.set(icon.id, icon);
     const seen = new Set();
     const out = [];
     icons.forEach(item => {
@@ -106994,7 +107045,7 @@ function BreederMarketScreen({
       }
       if (seen.has(group.id)) return;
       seen.add(group.id);
-      const members = group.memberIds.map(id => icons.find(m => m.id === id)).filter(Boolean);
+      const members = group.memberIds.map(id => iconById.get(id)).filter(Boolean);
       out.push({
         ...members[0],
         name: `${group.name}のアイコン`,
@@ -109707,6 +109758,7 @@ function MonsterDexScreen({
   const entries = dexScreenEntries(unlockedMonsterIds);
   const filters = dexScreenMainLineages();
   const shown = dexLineageFilter === 'all' ? entries : entries.filter(mon => dexEntryLineageOf(mon).main.id === dexLineageFilter);
+  const idsByPath = shown.length >= 4 && typeof monsterArtIdsByPath === 'function' ? monsterArtIdsByPath() : null;
   const sections = DEX_ENTRY_STATUSES.map(s => ({
     ...s,
     list: shown.filter(mon => dexEntryStatusOf(mon, unlockedMonsterIds) === s.id)
@@ -109812,7 +109864,8 @@ function MonsterDexScreen({
       },
       className: `${MB_CARD_CLASS} is-tap min-h-[124px] ${section.id === 'owned' ? '' : 'opacity-80'}`
     }, React.createElement(DexListIcon, null, () => React.createElement(DexMonsterIcon, {
-      src: iconSrc
+      src: iconSrc,
+      idsByPath: idsByPath
     })), React.createElement("div", {
       className: "text-[11px] font-black truncate w-full text-center leading-tight text-amber-100"
     }, mon.name), unlocked ? React.createElement("div", {
@@ -156286,11 +156339,13 @@ const beatQuestCanvasUrl = c => new Promise(ok => {
     ok(null);
   }
 });
-const beatQuestArtKey = (kind, sp, colors, cssPx) => `${kind}|${sp}|${Math.max(16, Math.min(kind === 'face' ? 512 : 768, Math.round(cssPx * beatQuestArtDpr())))}|${(Array.isArray(colors) ? colors : []).map(c => c || '').join(',')}`;
-const beatQuestBakeArt = (kind, sp, colors, cssPx) => {
+const beatQuestArtKey = (kind, sp, colors, cssPx, before = false) => `${kind}${before ? ':before' : ''}|${sp}|${Math.max(16, Math.min(kind === 'face' ? 512 : 768, Math.round(cssPx * beatQuestArtDpr())))}|${(Array.isArray(colors) ? colors : []).map(c => c || '').join(',')}`;
+const beatQuestBakeArt = (kind, sp, colors, cssPx, before = false) => {
   const mon = typeof ALL_PLAYER_MONSTERS === 'object' && ALL_PLAYER_MONSTERS ? ALL_PLAYER_MONSTERS[sp] : null;
   if (!mon || !mon.imgUrl || typeof document === 'undefined' || typeof _bakeDyedMonsterCanvasRaw !== 'function') return Promise.resolve(null);
-  const key = beatQuestArtKey(kind, sp, colors, cssPx);
+  const beforeSrc = before && kind === 'body' ? beatQuestBeforeSrc(sp) : '';
+  if (before && !beforeSrc) return Promise.resolve(null);
+  const key = beatQuestArtKey(kind, sp, colors, cssPx, !!beforeSrc);
   const hit = beatQuestArtCache.get(key);
   if (hit) {
     beatQuestArtCache.delete(key);
@@ -156335,7 +156390,11 @@ const beatQuestBakeArt = (kind, sp, colors, cssPx) => {
       } catch (e) {}
       return ctx ? beatQuestCanvasUrl(out) : null;
     }
-    const full = typeof bakeDyedMonsterCanvas === 'function' ? await bakeDyedMonsterCanvas({
+    const full = typeof bakeDyedMonsterCanvas === 'function' ? await bakeDyedMonsterCanvas(beforeSrc ? {
+      baseId: sp,
+      src: beforeSrc,
+      masuColors: withMonsterBeforeColors([], cs)
+    } : {
       baseId: sp,
       src: mon.imgUrl,
       masuColors: cs
@@ -156382,9 +156441,14 @@ const BeatQuestAnchoredBodyImage = ({
   src,
   style,
   scale,
-  mirrored
+  mirrored,
+  imgRef,
+  dataForm
 }) => {
   const ref = React.useRef(null);
+  React.useLayoutEffect(() => {
+    if (imgRef) imgRef.current = ref.current;
+  });
   React.useLayoutEffect(() => {
     const img = ref.current;
     const adjust = () => {
@@ -156403,6 +156467,7 @@ const BeatQuestAnchoredBodyImage = ({
   }, [anchor, src, scale, mirrored]);
   return React.createElement("img", {
     ref: ref,
+    "data-form": dataForm,
     className: className,
     src: src,
     alt: "",
@@ -156434,12 +156499,16 @@ const BeatQuestBodyImage = ({
   src,
   style,
   baked = false,
-  mirrored = false
+  mirrored = false,
+  imgRef = null,
+  dataForm
 }) => {
   const anchor = Object.prototype.hasOwnProperty.call(BEAT_QUEST_BODY_ANCHORS, sp) ? BEAT_QUEST_BODY_ANCHORS[sp] : null;
   if (!anchor) {
     const moo = Object.prototype.hasOwnProperty.call(BEAT_QUEST_MOO_ART, sp) ? BEAT_QUEST_MOO_ART[sp] : null;
     return React.createElement("img", {
+      ref: imgRef,
+      "data-form": dataForm,
       className: className,
       src: src,
       alt: "",
@@ -156457,8 +156526,69 @@ const BeatQuestBodyImage = ({
     src: src,
     style: style,
     scale: scale,
-    mirrored: mirrored
+    mirrored: mirrored,
+    imgRef: imgRef,
+    dataForm: dataForm
   });
+};
+const beatQuestBeforeSrc = sp => typeof monsterHasBeforeForm === 'function' && monsterHasBeforeForm(sp) && typeof monsterBeforeArtUrl === 'function' ? monsterBeforeArtUrl(sp) : '';
+const BEAT_QUEST_BEFORE_COLORS_TTL = 30000;
+let beatQuestBeforeColorsJob = null;
+const beatQuestBeforeColorsLoad = () => {
+  const now = Date.now();
+  if (beatQuestBeforeColorsJob && now - beatQuestBeforeColorsJob.at < BEAT_QUEST_BEFORE_COLORS_TTL) return beatQuestBeforeColorsJob.p;
+  const p = (typeof storeGet === 'function' ? Promise.resolve(storeGet('mh_masu_mons', null)) : Promise.resolve(null)).then(list => {
+    const map = new Map();
+    for (const x of Array.isArray(list) ? list : []) {
+      if (!x || typeof x.id !== 'string' || !beatQuestBeforeSrc(x.baseId) || !Array.isArray(x.colorsBefore)) continue;
+      const cs = typeof normalizeMasuColorsBefore === 'function' ? normalizeMasuColorsBefore(x.colorsBefore) : [];
+      if (cs.some(Boolean)) map.set(x.id, cs);
+    }
+    return map;
+  }).catch(() => new Map());
+  beatQuestBeforeColorsJob = {
+    at: now,
+    p
+  };
+  return p;
+};
+const useBeatQuestBeforeColors = (m, on) => {
+  const own = on && m && Array.isArray(m.colors) && Array.isArray(m.colors.colorsBefore) ? m.colors.colorsBefore : null;
+  const from = on && !own && m && typeof m.from === 'string' ? m.from : '';
+  const [got, setGot] = React.useState(null);
+  React.useEffect(() => {
+    if (!from) return undefined;
+    let alive = true;
+    beatQuestBeforeColorsLoad().then(map => {
+      if (alive) setGot({
+        from,
+        colors: map.get(from) || []
+      });
+    });
+    return () => {
+      alive = false;
+    };
+  }, [from]);
+  if (!on) return null;
+  if (own) return typeof normalizeMasuColorsBefore === 'function' ? normalizeMasuColorsBefore(own) : [];
+  if (!from) return [];
+  return got && got.from === from ? got.colors : undefined;
+};
+const beatQuestFormFlash = img => {
+  if (!img || typeof img.animate !== 'function') return;
+  try {
+    if (typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  } catch (e) {}
+  try {
+    img.animate([{
+      filter: 'brightness(2.4) saturate(0.4)'
+    }, {
+      filter: 'brightness(1) saturate(1)'
+    }], {
+      duration: 320,
+      easing: 'ease-out'
+    });
+  } catch (e) {}
 };
 const BeatQuestBakedArt = ({
   kind,
@@ -156467,16 +156597,22 @@ const BeatQuestBakedArt = ({
   className,
   style,
   centered,
-  mirrored
+  mirrored,
+  form = null,
+  formFlash = false
 }) => {
-  const sp = m ? m.sp : '',
-    colors = m && Array.isArray(m.colors) ? m.colors : [];
-  const key = beatQuestArtKey(kind, sp, colors, size);
+  const sp = m ? m.sp : '';
+  const before = kind === 'body' && form === 'before' && !!beatQuestBeforeSrc(sp);
+  const beforeColors = useBeatQuestBeforeColors(m, before);
+  const colors = before ? beforeColors || [] : m && Array.isArray(m.colors) ? m.colors : [];
+  const key = beatQuestArtKey(kind, sp, colors, size, before);
+  const waiting = before && beforeColors === undefined;
   const [got, setGot] = React.useState(() => ({
     key,
     url: beatQuestArtDone.get(key)
   }));
   React.useEffect(() => {
+    if (waiting) return undefined;
     let alive = true;
     if (beatQuestArtDone.has(key)) {
       setGot({
@@ -156485,7 +156621,7 @@ const BeatQuestBakedArt = ({
       });
       return undefined;
     }
-    beatQuestBakeArt(kind, sp, colors, size).then(url => {
+    beatQuestBakeArt(kind, sp, colors, size, before).then(url => {
       if (alive) setGot({
         key,
         url: url || null
@@ -156494,20 +156630,33 @@ const BeatQuestBakedArt = ({
     return () => {
       alive = false;
     };
-  }, [key]);
-  const dyed = colors.some(Boolean);
+  }, [key, waiting]);
+  const dyed = waiting || colors.some(Boolean);
   const url = got.key === key ? got.url : beatQuestArtDone.get(key);
-  const fallback = url === null || !dyed ? kind === 'face' ? beatQuestFaceSrc(sp) : beatQuestStandSrc(sp) : '';
+  const fallback = url === null || !dyed ? kind === 'face' ? beatQuestFaceSrc(sp) : before ? beatQuestBeforeSrc(sp) : beatQuestStandSrc(sp) : '';
   const src = url || fallback;
+  const imgRef = React.useRef(null);
+  const flashed = React.useRef('');
+  const formKey = `${sp}|${before ? 'before' : 'after'}`;
+  React.useEffect(() => {
+    if (!formFlash || !src || flashed.current === formKey) return;
+    flashed.current = formKey;
+    beatQuestFormFlash(imgRef.current);
+  }, [formFlash, formKey, !!src]);
+  const formAttr = kind === 'body' && beatQuestBeforeSrc(sp) && form ? before ? 'before' : 'after' : undefined;
   if (kind === 'body' && centered && src) return React.createElement(BeatQuestBodyImage, {
     sp: sp,
     src: src,
     className: className,
     style: style,
     baked: !!url,
-    mirrored: mirrored
+    mirrored: mirrored,
+    imgRef: imgRef,
+    dataForm: formAttr
   });
   return React.createElement("img", {
+    ref: imgRef,
+    "data-form": formAttr,
     className: className,
     src: src || BEAT_QUEST_BLANK_IMG,
     alt: "",
@@ -156533,7 +156682,9 @@ const BeatQuestBody = ({
   className,
   style,
   centered = true,
-  mirrored = false
+  mirrored = false,
+  form = null,
+  formFlash = false
 }) => React.createElement(BeatQuestBakedArt, {
   kind: "body",
   m: m,
@@ -156541,7 +156692,9 @@ const BeatQuestBody = ({
   className: className,
   style: style,
   centered: centered,
-  mirrored: mirrored
+  mirrored: mirrored,
+  form: form,
+  formFlash: formFlash
 });
 const BEAT_HUB_CSS = `
 .mhbh-intro{position:fixed;inset:0;z-index:60;display:flex;align-items:flex-end;justify-content:center;padding:16px 16px calc(24px + var(--mh-sa-bottom,0px));background:rgba(5,3,16,.5)}
@@ -269811,22 +269964,24 @@ function AssistantLifeRoomLayoutLayer({
 }) {
   const st = useAssistantLifeLayoutState();
   const giftSt = useAssistantLifeGiftState();
-  const list = (items || assistantLifeLayoutOf(who, st, giftSt)).filter(it => !!it.a === front);
-  return React.createElement(React.Fragment, null, list.map(it => {
-    const f = assistantLifeFurnOf(it.k);
-    if (!f) return null;
-    return React.createElement("button", {
-      key: it.k,
-      type: "button",
-      "data-assistant-life-roomview-furn": it.k,
-      "data-assistant-life-layout-item": `${it.k}:${front ? 'front' : 'back'}`,
-      "aria-label": f.name,
-      onClick: () => {
-        if (onTip) onTip(`${f.emoji} ${f.name}`);
-      },
-      style: assistantLifeLayoutStyle(it, geom)
-    }, f.emoji);
-  }));
+  return React.useMemo(() => {
+    const list = (items || assistantLifeLayoutOf(who, st, giftSt)).filter(it => !!it.a === front);
+    return React.createElement(React.Fragment, null, list.map(it => {
+      const f = assistantLifeFurnOf(it.k);
+      if (!f) return null;
+      return React.createElement("button", {
+        key: it.k,
+        type: "button",
+        "data-assistant-life-roomview-furn": it.k,
+        "data-assistant-life-layout-item": `${it.k}:${front ? 'front' : 'back'}`,
+        "aria-label": f.name,
+        onClick: () => {
+          if (onTip) onTip(`${f.emoji} ${f.name}`);
+        },
+        style: assistantLifeLayoutStyle(it, geom)
+      }, f.emoji);
+    }));
+  }, [who, st, giftSt, items, front, onTip, geom.W, geom.top, geom.floorY, geom.bottom]);
 }
 function AssistantLifeRoomLayoutHandles({
   items,
@@ -269973,35 +270128,37 @@ function AssistantLifeRoomLayoutMini({
 }) {
   const st = useAssistantLifeLayoutState();
   const giftSt = useAssistantLifeGiftState();
-  const items = Array.isArray(given) ? given : assistantLifeLayoutOf(id, st, giftSt);
-  const g = {
-    W: w,
-    top: 2,
-    floorY: Math.round(h * 0.62),
-    bottom: h - 4
-  };
-  const base = Math.max(11, Math.min(20, h * 0.2, w * 0.13));
-  return React.createElement(React.Fragment, null, items.map(it => {
-    const f = assistantLifeFurnOf(it.k);
-    if (!f) return null;
-    const p = assistantLifeLayoutPx(it, g);
-    return React.createElement("span", {
-      key: it.k,
-      "aria-hidden": "true",
-      "data-assistant-life-room-furn": `${id}:layout:${it.k}`,
-      style: {
-        position: 'absolute',
-        left: p.left,
-        top: p.top,
-        zIndex: 0,
-        pointerEvents: 'none',
-        lineHeight: 1,
-        fontSize: Math.round(base * Math.min(1.6, it.s)),
-        transform: `translate(-50%,-50%) rotate(${it.r}deg) scaleX(${it.f ? -1 : 1})`,
-        filter: assistantLifeLayoutColorFilter(it).trim() || undefined
-      }
-    }, f.emoji);
-  }));
+  return React.useMemo(() => {
+    const items = Array.isArray(given) ? given : assistantLifeLayoutOf(id, st, giftSt);
+    const g = {
+      W: w,
+      top: 2,
+      floorY: Math.round(h * 0.62),
+      bottom: h - 4
+    };
+    const base = Math.max(11, Math.min(20, h * 0.2, w * 0.13));
+    return React.createElement(React.Fragment, null, items.map(it => {
+      const f = assistantLifeFurnOf(it.k);
+      if (!f) return null;
+      const p = assistantLifeLayoutPx(it, g);
+      return React.createElement("span", {
+        key: it.k,
+        "aria-hidden": "true",
+        "data-assistant-life-room-furn": `${id}:layout:${it.k}`,
+        style: {
+          position: 'absolute',
+          left: p.left,
+          top: p.top,
+          zIndex: 0,
+          pointerEvents: 'none',
+          lineHeight: 1,
+          fontSize: Math.round(base * Math.min(1.6, it.s)),
+          transform: `translate(-50%,-50%) rotate(${it.r}deg) scaleX(${it.f ? -1 : 1})`,
+          filter: assistantLifeLayoutColorFilter(it).trim() || undefined
+        }
+      }, f.emoji);
+    }));
+  }, [id, st, giftSt, given, w, h]);
 }
 function AssistantLifeRoomEditor({
   id,
@@ -282455,9 +282612,6 @@ function AssistantMasmonBattleBeta({
       }
     }))));
   };
-  useEffect(() => {
-    if (typeof msaFitTechNames === 'function') msaFitTechNames();
-  });
   const manualNow = !!(battle && battle.match && !battle.match.done() && pos >= battle.r.log.length - 1 && phase === 'watch');
   useEffect(() => {
     if (!manualNow) return;
@@ -282807,7 +282961,7 @@ function AssistantMasmonBattleBeta({
       return '';
     };
     const recent = [];
-    for (let k = pos - 1; k >= 1 && recent.length < 3; k--) {
+    for (let k = pos - 1; !review && k >= 1 && recent.length < 3; k--) {
       const t = lineOf(log[k]);
       if (t) recent.unshift({
         k,
@@ -282816,7 +282970,7 @@ function AssistantMasmonBattleBeta({
         r: log[k].r
       });
     }
-    const actor = e.side ? typeof ASSISTANT_LIST !== 'undefined' && ASSISTANT_LIST.find(a => a.id === (e.side === 'A' ? battle.teamA : battle.teamB).assistantId) : null;
+    const actor = !review && e.side ? typeof ASSISTANT_LIST !== 'undefined' && ASSISTANT_LIST.find(a => a.id === (e.side === 'A' ? battle.teamA : battle.teamB).assistantId) : null;
     const kos = log.map((x, k) => x.ev === 'ko' ? {
       k,
       side: x.side
@@ -282833,22 +282987,22 @@ function AssistantMasmonBattleBeta({
         ko: log.filter(x => x.ev === 'ko' && x.side !== side).length
       };
     };
-    const sa = stat('A'),
-      sb = stat('B');
+    const sa = review && stat('A'),
+      sb = review && stat('B');
     const foeName = battle.pvp ? `${battle.pvp.foeName}の${nameOf(battle.teamB.assistantId)}` : nameOf(battle.teamB.assistantId);
-    const gains = battle.units.map(u => ({
+    const gains = review && battle.units.map(u => ({
       u,
       g: typeof amgCareGainOf === 'function' ? amgCareGainOf(u.entry) : {
         total: 0
       }
     }));
     const bestStat = ifs && ifs.best;
-    const stars = ambbStarsOf(log, 'A', battle.teamA.members.length),
-      mvp = ambbMvpOf(stars),
+    const stars = (review || finish) && ambbStarsOf(log, 'A', battle.teamA.members.length),
+      mvp = stars ? ambbMvpOf(stars) : -1,
       mvpM = battle.teamA.members[mvp] || null;
     const venue = typeof msaVenueBg === 'function' ? msaVenueBg('cup', bg) : typeof MSC_VENUE_IMG !== 'undefined' ? MSC_VENUE_IMG.cup : null;
     let call = null;
-    for (let k = pos; k >= Math.max(1, pos - 2) && !call; k--) {
+    for (let k = pos; !review && k >= Math.max(1, pos - 2) && !call; k--) {
       const c = msaCallOf(log, battle.frames, k, battle.maxHp, who);
       if (c) call = {
         ...c,
@@ -328273,7 +328427,7 @@ function MsaDistCards({
   const cardsRef = React.useRef(null);
   useEffect(() => {
     const row = cardsRef.current;
-    msaFitTechNames(row && row.closest('[data-msc-match]') ? row : document);
+    msaFitTechNames(row && row.closest('[data-msc-match], [data-ambb-match]') ? row : document);
   });
   const ids = Array.isArray(rep) && rep.length === 4 ? rep : msaRepIds(list, null);
   const memoOf = d => {
@@ -357229,9 +357383,9 @@ const cardPackDisplayRows = (db, pack, rows) => {
     const i = list.indexOf(key);
     return i < 0 ? list.length : i;
   };
-  const numberOrder = (a, b) => String(a).localeCompare(String(b), 'en', {
+  const numberOrder = new Intl.Collator('en', {
     numeric: true
-  });
+  }).compare;
   const keyed = rows.map(row => {
     const m = db.monsters[row.no];
     if (m) return {
@@ -357779,6 +357933,8 @@ const CardShopPacks = ({
   useEffect(() => {
     if (typeof cardTacticsLoad === 'function') void cardTacticsLoad().then(d => setTickets(d.tactics.tickets)).catch(() => {});
   }, []);
+  const speciesLabels = React.useMemo(() => CARD_PACKS.map(pack => cardPackSpeciesLabel(db, pack)), [db]);
+  const progress = React.useMemo(() => collection && CARD_PACKS.map(pack => cardPackProgress(db, pack, collection)), [db, collection]);
   return React.createElement("div", {
     "data-card-shop-packs": true,
     className: "space-y-2 pb-2"
@@ -357786,7 +357942,7 @@ const CardShopPacks = ({
     "data-card-shop-tickets": true,
     className: "rounded-xl border border-amber-300/50 bg-amber-500/10 px-2.5 py-1.5 text-[12px] font-black text-amber-100",
     style: JA_WRAP_STYLE
-  }, jaWrap(`カードパック券 ${tickets}枚。1枚で、どの弾も1パック開けられます(戦術カードのパックにも使えます)`)), CARD_PACKS.map(pack => React.createElement("div", {
+  }, jaWrap(`カードパック券 ${tickets}枚。1枚で、どの弾も1パック開けられます(戦術カードのパックにも使えます)`)), CARD_PACKS.map((pack, i) => React.createElement("div", {
     key: pack.id,
     "data-card-shop-pack": pack.id,
     className: SCREEN_PANEL_CLASS,
@@ -357807,8 +357963,8 @@ const CardShopPacks = ({
   }, pack.name), React.createElement("div", {
     "data-card-shop-pack-species": true,
     className: "text-[11px] font-black text-amber-100"
-  }, cardPackSpeciesLabel(db, pack)), collection && (() => {
-    const pg = cardPackProgress(db, pack, collection);
+  }, speciesLabels[i]), collection && (() => {
+    const pg = progress[i];
     const done = pg.tech === 0 && pg.mon === 0;
     const text = done ? '✅ コンプ済み・回す必要なし' : pg.tech === 0 ? `✅ 技カード コンプ済み・あとモンスター${pg.mon}体` : `技カード あと${pg.tech}枚${pg.mon > 0 ? `・モンスター あと${pg.mon}体` : '・モンスターはそろっています'}`;
     return React.createElement("div", {
@@ -379694,7 +379850,7 @@ function MonsterHeroGame() {
     if (String(gameState).startsWith('RHYTHM')) ASSET_CACHE.noteSong(rhythmSelectedSongId);
   }, [rhythmSelectedSongId, gameState]);
   const rhythmPreviewSongId = gameState === 'RHYTHM_MULTI' && rhythmMultiPreviewSongId ? rhythmMultiPreviewSongId : rhythmSelectedSongId;
-  const rhythmPreviewSong = rhythmDemoSongs(RHYTHM_SONGS).find(song => song.songId === rhythmPreviewSongId) || null;
+  const rhythmPreviewSong = RHYTHM_PREVIEW_SCREENS.includes(gameState) ? rhythmDemoSongs(RHYTHM_SONGS).find(song => song.songId === rhythmPreviewSongId) || null : null;
   const rhythmWatchAudioOn = useRhythmWatchAudioOn();
   const rhythmPreviewTrackId = !rhythmWatchAudioOn && rhythmSettings.songPreviewEnabled && RHYTHM_PREVIEW_SCREENS.includes(gameState) && rhythmPreviewSong ? rhythmPreviewSong.bgmTrackId : '';
   useEffect(() => {
@@ -379985,7 +380141,7 @@ function MonsterHeroGame() {
   const [friendsTarget, setFriendsTarget] = useState(null);
   const [friendCandidate, setFriendCandidate] = useState(null);
   const rhythmHistoryReleased = RELEASE_FLAGS.rhythmWeeklyRanking === true;
-  const rhythmHistoryCount = rhythmHistoryReleased ? rhythmHistoryEntries(Date.now()).length : 0;
+  const rhythmHistoryCount = gameState === 'PROFILE' && rhythmHistoryReleased ? rhythmHistoryEntries(Date.now()).length : 0;
   const loadRhythmHistoryBoard = (entry, divisionId) => {
     if (!entry) return;
     setRhythmEventDivision(prev => ({
@@ -400134,7 +400290,7 @@ function MonsterHeroGame() {
       }) : x))));
     }), ...rows.map(row => {
       const open = changelogOpenId === row.key;
-      const unreadCount = row.entries.filter(entry => unreadHere.has(entry.id)).length;
+      const hasUnread = unreadHere.size > 0 && row.entries.some(entry => unreadHere.has(entry.id));
       const kinds = [];
       row.entries.forEach(entry => {
         const info = changelogTypeOf(entry);
@@ -400155,7 +400311,7 @@ function MonsterHeroGame() {
       }, dayHead), React.createElement("article", {
         "data-changelog-group": row.groupId,
         "data-changelog-open": open ? '1' : '0',
-        className: unreadCount > 0 ? 'unread' : ''
+        className: hasUnread ? 'unread' : ''
       }, React.createElement("button", {
         type: "button",
         className: "mh-changelog-head",
@@ -400164,7 +400320,7 @@ function MonsterHeroGame() {
         onClick: () => setChangelogOpenId(open ? null : row.key)
       }, React.createElement("b", null, row.label), React.createElement("span", {
         className: "mh-changelog-count"
-      }, row.entries.length, "件", unreadCount > 0 && React.createElement("em", null, "NEW")), React.createElement("small", null, open ? 'たたむ ▲' : '詳細 ▼')), React.createElement("span", {
+      }, row.entries.length, "件", hasUnread && React.createElement("em", null, "NEW")), React.createElement("small", null, open ? 'たたむ ▲' : '詳細 ▼')), React.createElement("span", {
         className: "mh-changelog-kinds"
       }, kinds.map(kind => React.createElement("span", {
         key: kind.tone,
@@ -400855,8 +401011,9 @@ function MonsterHeroGame() {
     className: `w-7 h-7 rounded-full flex items-center justify-center font-black text-[9px] shrink-0 ${index === 0 ? 'bg-amber-500 text-black' : index === 1 ? 'bg-slate-300 text-black' : index === 2 ? 'bg-orange-600 text-white' : 'bg-slate-800 text-slate-400'}`
   }, index + 1);
   const rankingBreederIcon = (entry, sizeClass = 'w-8 h-8') => {
-    const avatar = resolveIconUrl(entry?.icon) ? React.createElement(ProfileAvatar, {
-      src: resolveIconUrl(entry.icon),
+    const iconSrc = resolveIconUrl(entry?.icon);
+    const avatar = iconSrc ? React.createElement(ProfileAvatar, {
+      src: iconSrc,
       id: entry.icon,
       frameId: entry?.profileFrame,
       fit: true,
