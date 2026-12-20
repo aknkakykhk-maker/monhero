@@ -33,6 +33,18 @@ const xmasArtFiles = {
   t02: 'images/xmas-special-2026/t02.webp',
   weak: 'images/xmas-special-2026/weak.webp',
   worry: 'images/xmas-special-2026/worry.webp',
+  ichika01: 'images/xmas-special-2026/ichika/illust-01.webp',
+  ichika02: 'images/xmas-special-2026/ichika/illust-02.webp',
+  ichika03: 'images/xmas-special-2026/ichika/illust-03.webp',
+  ichika04: 'images/xmas-special-2026/ichika/illust-04.webp',
+  ichika05: 'images/xmas-special-2026/ichika/illust-05.webp',
+  ichika06: 'images/xmas-special-2026/ichika/illust-06.webp',
+  ichika07: 'images/xmas-special-2026/ichika/illust-07.webp',
+  ichika08: 'images/xmas-special-2026/ichika/illust-08.webp',
+  ichika09: 'images/xmas-special-2026/ichika/illust-09.webp',
+  ichika10: 'images/xmas-special-2026/ichika/illust-10.webp',
+  ichika11: 'images/xmas-special-2026/ichika/illust-11.webp',
+  ichika12: 'images/xmas-special-2026/ichika/illust-12.webp',
 };
 const xmasArt = name => xmasArtFiles[name];
 // 絵の縦横比を保ったまま、縦画面にも横画面にも場面の目印を残す。
@@ -73,6 +85,15 @@ const xmasCuts = {
   11:[[20,31,'g03'],[272,279,'g08']],
   12:[[35,60,'g04a'],[61,61,'g04b'],[99,109,'g04a'],[110,118,'g04b'],[119,128,'g04c'],[129,132,'g04d'],[133,139,'g04e']],
   13:[[78,95,'g10']],14:[[38,43,'memory1'],[74,79,'memory2'],[97,100,'memory3'],[116,122,'g13'],[146,157,'memory4']]
+};
+// 作者指定の追加CG。引用文から対応づけた、元の本文行番号（0始まり・終端を含まない）。
+const xmasIchikaCgCuts = {
+  1:[[167,174,'ichika01']],
+  2:[[323,328,'ichika02']],
+  3:[[20,22,'ichika03'],[103,115,'ichika04'],[280,298,'ichika05']],
+  4:[[24,34,'ichika06'],[70,84,'ichika07'],[141,153,'ichika08'],[273,284,'ichika09']],
+  5:[[39,48,'ichika10'],[111,121,'ichika11']],
+  6:[[47,51,'ichika12']],
 };
 // いちかさんの任意挿絵。番号は台本の元の段落（0始まり）。ファイルを置いた場面だけで読む。
 const xmasIchikaSlots = [
@@ -133,7 +154,8 @@ const XmasSpecial = ({onClose}) => {
   const rows = book?.[chapter][1];
   const i = rows && line<rows.length ? line : 0;
   const [body,who,scene,music,se] = rows?.[i] || [];
-  const cg = xmasCuts[n]?.find(([a,b])=>i>=a && i<=b)?.[2];
+  const cg = xmasCuts[n]?.find(([a,b])=>i>=a && i<=b)?.[2]
+    || xmasIchikaCgCuts[n]?.find(([a,b])=>i>=a && i<b)?.[2];
   const insertFile=reading && !cg ? xmasIchikaFile(n,i) : null;
   const showInsert=!!insertFile && readyFile===insertFile;
   const onInsertLoad=async e=>{
