@@ -69,15 +69,16 @@ check('動く部分が無い子は、浮く・弾む以外の動き方を持つ'
 // --- バトルと図鑑が同じ部品を通す ---
 check('バトルは MonsterIdleArt を使う', battle.includes('<MonsterIdleArt baseId={s?.id} image={img}/>'));
 check('入口 withMonsterIdleArt は同じ MonsterIdleArt を返す', fx.includes('<MonsterIdleArt baseId={monsterId} image={image} fill={fill} own={own}/>'));
-check('図鑑の詳細の立ち絵は待機アニメ版を使い、ページのボタンの値で動かす', dex.includes('<DexMonsterIdleArt mon={mon} alt={mon.name} motion={idleMotion} colors={dexSelectedColors(masuMons, mon.id, dexColorKey)}/>'));
+// 2026-12-20: 変身前の姿がある子(フロリエル)のため、絵の差し替え(src=formSrc・previewFormSrc)を渡すようになった
+check('図鑑の詳細の立ち絵は待機アニメ版を使い、ページのボタンの値で動かす', dex.includes('<DexMonsterIdleArt mon={mon} alt={mon.name} motion={idleMotion} colors={dexSelectedColors(masuMons, mon.id, dexColorKey)} src={formSrc}/>'));
 check('詳細のページに動かす・止めるのボタンが1つある', (dex.match(/data-dex-idle-toggle/g) || []).length === 1 && dex.includes("<DexSideLabel text={idleMotion?'⏸ 動きを止める':'▶ 動かす'}/>") && dex.includes('onClick={()=>{Audio_.se.tap();toggleIdleMotion();}}'));
 check('最初は動く・新しい保存キーに true/false で残す', dex.includes("const DEX_IDLE_MOTION_KEY = 'mh_dex_idle_motion_v1';") && dex.includes('useState(true)') && dex.includes('storeGet(DEX_IDLE_MOTION_KEY, true).then(v => { if (alive) setMotion(v !== false); });') && dex.includes('storeSet(DEX_IDLE_MOTION_KEY, next)'));
 check('保存キーを保存データの資料に載せた', fs.readFileSync(path.join(root, 'docs/spec/SAVE_DATA.md'), 'utf8').includes('`mh_dex_idle_motion_v1`'));
 check('詳細も攻撃アクションもフックは早い return より前で呼ぶ', (dex.match(/const \[idleMotion(,toggleIdleMotion)?\]=useDexIdleMotion\(\);\n(?:      const stageRef=useDexSkillStageFit\(dexMonsterId\);\n)?      const monsters=(?:dexMonsterList\(\)|dexScreenEntries\(unlockedMonsterIds\));/g) || []).length === 2);
 check('図鑑の攻撃アクションも待機アニメを重ねる',
-  dex.includes('withMonsterIdleArt(mon.id, dexMonsterArtImage(mon, mon.name, false, dexSelectedColors(masuMons, mon.id, dexColorKey)), {enabled:idleMotion&&monsterIdleAllowedDuring(previewAnim), fill:true, own:true})'));
+  dex.includes('withMonsterIdleArt(mon.id, dexMonsterArtImage(mon, mon.name, false, dexSelectedColors(masuMons, mon.id, dexColorKey), previewFormSrc, previewHasForms), {enabled:idleMotion&&monsterIdleAllowedDuring(previewAnim), fill:true, own:true})'));
 check('図鑑は絵の要素そのものを渡す(部品を複製しない)',
-  dexArt.includes('const dexMonsterArtImage =') && dexArt.includes('withMonsterIdleArt(mon.id, dexMonsterArtImage(mon, alt, false, colors), {fill:true, own:true})') && dexArt.includes('(motion && mon.imgUrl && monsterIdleRigOf(mon.id))'));
+  dexArt.includes('const dexMonsterArtImage =') && dexArt.includes('withMonsterIdleArt(mon.id, dexMonsterArtImage(mon, alt, false, colors, src), {fill:true, own:true})') && dexArt.includes('(motion && mon.imgUrl && monsterIdleRigOf(mon.id))'));
 check('図鑑の立ち絵は正方形の箱に入れる(軸の % が正方形の枠での値のため)',
   /data-dex-idle-art className="[^"]*aspect-square/.test(dexArt));
 // 2026-12-20 社長が B案「舞台と技一覧」を選んだ: 大きさは舞台に合わせて測った --dex-body を縦横同じに使う
@@ -128,7 +129,7 @@ check('入口は own を data-idle-own として付ける', fx.includes("const o
   check('詳細に色のボタンと「染めてみる」があり、マスモンの一覧と染めてみる画面を開ける',
     dex.includes('<DexColorPickButton masuMons={masuMons} mon={mon} value={dexColorKey}') && dex.includes('data-dex-color-try') && dex.includes('<DexMasuColorSheet ') && dex.includes('<DexTryDyeSheet '));
   check('「染めてみる」は本番の染色と同じ色の選び方を使い、染色アイテムを使わない',
-    slice(dex, 'const DexTryDyeSheet =', 'function MonsterAttackPreviewScreen').includes('<DyeRegionColorControls baseId={mon.id} colors={draft} onChange={onChange} onCustom={onCustom}/>')
+    slice(dex, 'const DexTryDyeSheet =', 'function MonsterAttackPreviewScreen').includes('<DyeRegionColorControls baseId={mon.id} colors={draft} onChange={onChange} onCustom={onCustom} count=')  // 2026-12-20: 変身前を見ているときは変身前の部位数(count)を渡す
     && !/useDyeItem/.test(slice(dex, 'const DexTryDyeSheet =', 'function MonsterAttackPreviewScreen')));
   check('カスタムカラーは図鑑の下書きへ戻す(マスモンの色には書き込まない)',
     app.includes("mode==='dex'?setDexTryDyeDraft:") && app.includes("mode==='dex'?(dexTryDyeDraft||[]):"));

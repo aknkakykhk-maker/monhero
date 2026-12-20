@@ -252,9 +252,10 @@ check('図鑑のための保存キーを増やしていない(立ち絵の動き
 // 未入手・未実装で見せるのは「立ち絵・図鑑の説明・メイン/サブの血統」だけ(2026-10-26 社長)。
 // 能力・技・特性・タイプ・動き・染色の入口は入手済みのときだけ出す
 check('未入手・未実装は立ち絵と名前を出し、札で分ける',
-  detail.includes('<DexMonsterIdleArt mon={mon} alt={mon.name} motion={idleMotion}/>') && !detail.includes("'？？？'") && !list.includes("'？？？'")
+  // 2026-12-20: 変身前の姿がある子(フロリエル)のため、絵の差し替え(src=formSrc・previewFormSrc)を渡すようになった
+  detail.includes('<DexMonsterIdleArt mon={mon} alt={mon.name} motion={idleMotion} src={formSrc}/>') && !detail.includes("'？？？'") && !list.includes("'？？？'")
   // 立ち絵がまだ無い子だけは影
-  && /mon\.imgUrl\s*\?\s*<DexMonsterIdleArt mon=\{mon\} alt=\{mon\.name\} motion=\{idleMotion\}\/>\s*:\s*<DexMonsterArt mon=\{mon\} alt="立ち絵のないモンスター" hidden\/>/.test(detail)
+  && /mon\.imgUrl\s*\?\s*<DexMonsterIdleArt mon=\{mon\} alt=\{mon\.name\} motion=\{idleMotion\} src=\{formSrc\}\/>\s*:\s*<DexMonsterArt mon=\{mon\} alt="立ち絵のないモンスター" hidden\/>/.test(detail)
   && list.includes('data-dex-section={section.id}') && list.includes('data-dex-section-count')
   && list.includes('<DexStatusTag status={section.id} announced={dexDraftAnnounced(mon)}/>') && detail.includes('<DexStatusTag status={status} size="md" announced={dexDraftAnnounced(mon)}/>'));
 // 実装予告を出した案の子(draftAnnounced)は「未実装」の先頭に並び、札が「近日実装」になる(2026-10-27 社長室カゲあつ。
@@ -359,7 +360,7 @@ check('攻撃アクションの専用画面で通常攻撃と固有技を再生�
   && attackPreview.includes("[['normal','通常攻撃'],['unique','固有技']].map(")
   && attackPreview.includes('onClick={()=>play(kind)}'));
 check('専用画面は本番と同じ描画部品を使い、立ち絵を下寄りに置いて上へ余白を残す',
-  attackPreview.includes('<BattleAttackMotionPreview image={mon.imgUrl?withMonsterIdleArt(mon.id, dexMonsterArtImage(mon, mon.name, false, dexSelectedColors(masuMons, mon.id, dexColorKey)), {enabled:idleMotion&&monsterIdleAllowedDuring(previewAnim), fill:true, own:true}):<DexMonsterArt mon={mon} alt={mon.name}/>} anim={previewAnim} baseId={mon.id}/>')
+  attackPreview.includes('<BattleAttackMotionPreview image={mon.imgUrl?withMonsterIdleArt(mon.id, dexMonsterArtImage(mon, mon.name, false, dexSelectedColors(masuMons, mon.id, dexColorKey), previewFormSrc, previewHasForms), {enabled:idleMotion&&monsterIdleAllowedDuring(previewAnim), fill:true, own:true}):<DexMonsterArt mon={mon} alt={mon.name}/>} anim={previewAnim} baseId={mon.id}/>')
   // B案: 立ち絵の中心は舞台の下端から体の半分ぶん上(h-8-body/2 まで)。上は光や飛び道具の余白に残す
   && /\[data-dex-skill-stage\] \[data-attack-preview-art\]\{position:absolute;left:var\(--dex-body-x,50%\);top:var\(--dex-body-y,var\(--dex-base-y,66%\)\)/.test(source)
   && source.includes('Math.min(h-8-body/2,')

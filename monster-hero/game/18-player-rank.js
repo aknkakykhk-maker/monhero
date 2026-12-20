@@ -3335,9 +3335,11 @@ const DexLineageChip = ({
   "data-dex-lineage-name": true,
   className: `${String(lineage.name || '').length >= 5 ? 'text-[10px]' : 'text-[11px]'} min-w-0 font-black text-amber-100 leading-[1.2] line-clamp-2 [overflow-wrap:anywhere]`
 }, lineage.name));
-const dexMonsterArtImage = (mon, alt, hidden = false, colors = null) => React.createElement(DyedMonsterImage, {
+const dexMonsterArtImage = (mon, alt, hidden = false, colors = null, src = null, formFlash = false) => React.createElement(DyedMonsterImage, {
+  key: src || mon.imgUrl,
+  formFlash: formFlash,
   baseId: mon.id,
-  src: mon.imgUrl,
+  src: src || mon.imgUrl,
   alt: alt,
   masuColors: !hidden && Array.isArray(colors) ? colors : [],
   draggable: false,
@@ -3351,25 +3353,28 @@ const DexMonsterArt = ({
   mon,
   alt,
   hidden = false,
-  colors = null
-}) => mon.imgUrl ? dexMonsterArtImage(mon, alt, hidden, colors) : React.createElement("div", {
+  colors = null,
+  src = null
+}) => mon.imgUrl ? dexMonsterArtImage(mon, alt, hidden, colors, src) : React.createElement("div", {
   className: "text-6xl"
 }, hidden ? '？' : mon.emoji);
 const DexMonsterIdleArt = ({
   mon,
   alt,
   motion = true,
-  colors = null
+  colors = null,
+  src = null
 }) => motion && mon.imgUrl && monsterIdleRigOf(mon.id) ? React.createElement("span", {
   "data-dex-idle-art": true,
   className: "relative block h-full aspect-square max-w-full"
-}, withMonsterIdleArt(mon.id, dexMonsterArtImage(mon, alt, false, colors), {
+}, withMonsterIdleArt(mon.id, dexMonsterArtImage(mon, alt, false, colors, src), {
   fill: true,
   own: true
 })) : React.createElement(DexMonsterArt, {
   mon: mon,
   alt: alt,
-  colors: colors
+  colors: colors,
+  src: src
 });
 const MarketProductIcon = ({
   item,
