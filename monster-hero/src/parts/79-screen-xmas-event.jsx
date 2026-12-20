@@ -152,6 +152,26 @@ const XMAS_EVENT_CSS = `
   background: linear-gradient(180deg, #b3202a 0 50%, #8f1520 50% 100%); border: 2px solid #e2d9c4aa; box-shadow: inset 0 1px 0 #ffffff40, 0 4px 0 #3a0508; }
 .mh-xmas-case:active .mh-xmas-case-go { transform: translateY(3px); box-shadow: inset 0 1px 0 #ffffff40, 0 1px 0 #3a0508; }
 .mh-xmas-case:disabled .mh-xmas-case-go { background: #2a2226; color: #8b8378; border-color: #ffffff22; box-shadow: 0 2px 0 #000; }
+/* 特別編の入口(2026-12-20 遊ぶ人「イベントストーリー進むところ、もうちょっと目立つように」): 事件簿の札と同じ重さの札。予告の絵(題字入り)が主役、下に進み具合と「物語を進める」 */
+.mh-xmas-special { position: relative; display: block; width: 100%; overflow: hidden; border-radius: 14px; text-align: left; color: #fdf2f8;
+  background: #140f24; box-shadow: 0 0 0 1px rgba(253,224,71,.7), 0 0 0 3px rgba(20,15,36,.9), 0 0 0 4px rgba(253,242,248,.2), 0 10px 24px #000a; }
+.mh-xmas-special-art { display: block; width: 100%; aspect-ratio: 2 / 1; object-fit: cover; }
+.mh-xmas-special-foot { display: flex; align-items: center; gap: 8px; padding: 8px 12px 12px; background: #1b1430; }
+.mh-xmas-special-dots { display: flex; gap: 3px; margin-top: 4px; }
+.mh-xmas-special-dots i { width: 8px; height: 8px; border-radius: 999px; background: #3b3566; }
+.mh-xmas-special-dots i[data-on] { background: #fde047; }
+.mh-xmas-special-new { display: inline-block; margin-left: 6px; padding: 0 6px; border-radius: 8px; background: #dc2626; color: #fff; font-size: 11px; font-weight: 900; line-height: 18px; }
+.mh-xmas-special-go { display: inline-flex; flex: none; align-items: center; gap: 2px; min-height: 48px; padding: 0 14px; border-radius: 12px; font-weight: 900; font-size: 16px; color: #3b1d06; white-space: nowrap;
+  background: linear-gradient(180deg, #fde68a 0 50%, #f5c542 50% 100%); border: 2px solid #fff7d6; box-shadow: inset 0 1px 0 #ffffff80, 0 4px 0 #7a4a06; }
+.mh-xmas-special:active .mh-xmas-special-go { transform: translateY(3px); box-shadow: inset 0 1px 0 #ffffff80, 0 1px 0 #7a4a06; }
+@media (orientation: landscape) and (max-height: 520px) {
+  .mh-xmas-special { display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 1fr); align-items: stretch; }
+  .mh-xmas-special-art { height: 100%; max-height: 150px; }
+  .mh-xmas-special-foot { flex-direction: column; align-items: stretch; justify-content: center; gap: 10px; padding: 12px 16px; }
+  .mh-xmas-special-foot > span:first-child { flex: none; }
+  .mh-xmas-special-go { justify-content: center; }
+}
+@media (max-width: 359px) { .mh-xmas-special-go { font-size: 13px; padding: 0 10px; } .mh-xmas-special-dots i { width: 6px; height: 6px; } }
 .mh-xmas-paper { background: linear-gradient(180deg, rgba(20,15,13,.94), rgba(10,8,9,.96)); box-shadow: 0 0 0 1px rgba(109,11,18,.55), inset 0 0 30px rgba(0,0,0,.5); color: #e2d9c4; }
 .mh-xmas-mincho { font-family: 'Hiragino Mincho ProN', 'Yu Mincho', 'Noto Serif JP', serif; }
 .mh-xmas-pip { display: grid; place-items: center; height: 22px; border-radius: 3px; font-size: 11px; font-weight: 900; color: #5b5048; background: #17110f; box-shadow: inset 0 0 0 1px rgba(226,217,196,.12); }
@@ -232,6 +252,8 @@ const XmasTypeTag = ({ type, dim = false }) => (
 // ---- 物語タブの事件簿の入口・あらすじ・影・あなたの記録(台帳 r1126-115 追記17) ----
 //  入口の絵は事件簿の背景(雪原の崖の上のペンション)を夜の色に沈め、窓に赤い光。表紙は起動画面と同じ「事件記録 No.13」の傷んだファイル
 const XMAS_STORY_CASE_BG = 'images/story-bg/xmas_snowfield_cliff.jpg';
+// 特別編の入口の絵(予告の絵・題字入り)
+const XMAS_SPECIAL_ENTRY_ART = 'images/events/xmas-special-2026-notice-wide.jpg';
 //  登場人物の影: 立ち絵から作った影だけの帯(だれが誰かは出さない)
 const XMAS_STORY_SHADOWS_IMG = 'images/events/xmas-novel-cast-shadows.webp';
 //  あらすじ(序章で分かることだけ・ネタバレなし。台帳 r1126-115 追記8)
@@ -313,6 +335,14 @@ const XmasStoryTab = ({ version = 0, allOpen = false, fightWays = [], onRead, on
   const [progress, setProgress] = useState(null);
   const [sel, setSel] = useState(null);
   const [special,setSpecial] = useState(false);
+  // 特別編のしおりを読むだけ(書かない)。入口の札に「何話まで進んだか・まだ読んでいないか」を出す。特別編を閉じたら読み直す
+  const [specialMark,setSpecialMark] = useState(null);
+  useEffect(() => {
+    if (special || typeof XMAS_SPECIAL_OPEN === 'undefined' || !XMAS_SPECIAL_OPEN || typeof xmasSpecialEntryMark !== 'function') return undefined;
+    let alive = true;
+    xmasSpecialEntryMark().then((m) => { if (alive) setSpecialMark(m); }).catch(() => {});
+    return () => { alive = false; };
+  }, [special]);
   const [novelSave, setNovelSave] = useState(null);
   const nowMs = Date.now();
   useEffect(() => {
@@ -353,7 +383,26 @@ const XmasStoryTab = ({ version = 0, allOpen = false, fightWays = [], onRead, on
   if (XMAS_SPECIAL_OPEN && !preMain && special) return <XmasSpecial onClose={()=>setSpecial(false)}/>;
   return (
     <div data-xmas-story className="space-y-3">
-      {XMAS_SPECIAL_OPEN && !preMain && <button className="mh-xmas-frame w-full py-3 font-bold text-amber-50" onClick={()=>setSpecial(true)}>特別編　光の輪に花が咲くまで</button>}
+      {XMAS_SPECIAL_OPEN && !preMain && (() => {
+        const total = typeof XMAS_SPECIAL_EPISODES === 'number' ? XMAS_SPECIAL_EPISODES : 14;
+        const reachedNo = specialMark ? Math.min(total, specialMark.last + 1) : 0;
+        return (
+          <button type="button" data-xmas-special-open onClick={() => setSpecial(true)} aria-label="クリスマス特別編『光の輪に花が咲くまで』の物語を進める" className="mh-xmas-special">
+            <img src={XMAS_SPECIAL_ENTRY_ART} alt="" className="mh-xmas-special-art" />
+            <span className="mh-xmas-special-foot">
+              <span className="min-w-0 flex-1">
+                <span data-xmas-special-progress className="block whitespace-nowrap text-[13px] font-black leading-5">
+                  {specialMark && specialMark.started ? <>第{reachedNo}話まで<span className="text-[11px] font-bold text-[#cfc5e6]"> / 全{total}話</span></> : <>全{total}話<span data-xmas-special-new className="mh-xmas-special-new">NEW</span></>}
+                </span>
+                <span className="mh-xmas-special-dots" aria-hidden="true">
+                  {Array.from({ length: total }, (_, k) => <i key={k} data-on={specialMark && specialMark.started && k < reachedNo ? '' : undefined} />)}
+                </span>
+              </span>
+              <span className="mh-xmas-special-go">物語を進める<ChevronRight size={18} /></span>
+            </span>
+          </button>
+        );
+      })()}
       {!preMain && (
         <section data-xmas-novel-entry>
           <button type="button" data-xmas-novel-open disabled={!novelOpen} onClick={() => { if (novelOpen) openXmasNovel({ force: allOpen }); }}

@@ -66,6 +66,15 @@ async function xmasReadBookmark() {
   // アプリ側が空で、従来の端末側だけにしおりが残っている場合も拾う。開くだけでは書き直さない。
   return xmasRestore(saved === undefined && hasWinStorage() ? reloadReadJson(xmasSpecialKey) : saved);
 }
+// イベントの物語タブの入口に出す進み具合。読むだけで書かない(しおりが無ければ started:false)
+const XMAS_SPECIAL_EPISODES = 14;
+async function xmasSpecialEntryMark() {
+  await xmasBookmarkWrite;
+  const saved = await storeGet(xmasSpecialKey,undefined);
+  const raw = saved === undefined && hasWinStorage() ? reloadReadJson(xmasSpecialKey) : saved;
+  const started = raw !== undefined && raw !== null;
+  return {started, ...xmasRestore(raw)};
+}
 // 段落番号は正式脚本各話の本文だけを0から数える。心の声を隠してもずらさない。
 const xmasCuts = {
   2:[[79,100,'g01']],4:[[187,195,'g05']],5:[[362,380,'g02']],

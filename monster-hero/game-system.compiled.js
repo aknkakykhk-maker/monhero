@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 34096a59c4464546
+// source-sha256: 37cdf9e48012a7e7
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -162972,6 +162972,17 @@ async function xmasReadBookmark() {
   const saved = await storeGet(xmasSpecialKey, undefined);
   return xmasRestore(saved === undefined && hasWinStorage() ? reloadReadJson(xmasSpecialKey) : saved);
 }
+const XMAS_SPECIAL_EPISODES = 14;
+async function xmasSpecialEntryMark() {
+  await xmasBookmarkWrite;
+  const saved = await storeGet(xmasSpecialKey, undefined);
+  const raw = saved === undefined && hasWinStorage() ? reloadReadJson(xmasSpecialKey) : saved;
+  const started = raw !== undefined && raw !== null;
+  return {
+    started,
+    ...xmasRestore(raw)
+  };
+}
 const xmasCuts = {
   2: [[79, 100, 'g01']],
   4: [[187, 195, 'g05']],
@@ -163507,6 +163518,26 @@ const XMAS_EVENT_CSS = `
   background: linear-gradient(180deg, #b3202a 0 50%, #8f1520 50% 100%); border: 2px solid #e2d9c4aa; box-shadow: inset 0 1px 0 #ffffff40, 0 4px 0 #3a0508; }
 .mh-xmas-case:active .mh-xmas-case-go { transform: translateY(3px); box-shadow: inset 0 1px 0 #ffffff40, 0 1px 0 #3a0508; }
 .mh-xmas-case:disabled .mh-xmas-case-go { background: #2a2226; color: #8b8378; border-color: #ffffff22; box-shadow: 0 2px 0 #000; }
+/* 特別編の入口(2026-12-20 遊ぶ人「イベントストーリー進むところ、もうちょっと目立つように」): 事件簿の札と同じ重さの札。予告の絵(題字入り)が主役、下に進み具合と「物語を進める」 */
+.mh-xmas-special { position: relative; display: block; width: 100%; overflow: hidden; border-radius: 14px; text-align: left; color: #fdf2f8;
+  background: #140f24; box-shadow: 0 0 0 1px rgba(253,224,71,.7), 0 0 0 3px rgba(20,15,36,.9), 0 0 0 4px rgba(253,242,248,.2), 0 10px 24px #000a; }
+.mh-xmas-special-art { display: block; width: 100%; aspect-ratio: 2 / 1; object-fit: cover; }
+.mh-xmas-special-foot { display: flex; align-items: center; gap: 8px; padding: 8px 12px 12px; background: #1b1430; }
+.mh-xmas-special-dots { display: flex; gap: 3px; margin-top: 4px; }
+.mh-xmas-special-dots i { width: 8px; height: 8px; border-radius: 999px; background: #3b3566; }
+.mh-xmas-special-dots i[data-on] { background: #fde047; }
+.mh-xmas-special-new { display: inline-block; margin-left: 6px; padding: 0 6px; border-radius: 8px; background: #dc2626; color: #fff; font-size: 11px; font-weight: 900; line-height: 18px; }
+.mh-xmas-special-go { display: inline-flex; flex: none; align-items: center; gap: 2px; min-height: 48px; padding: 0 14px; border-radius: 12px; font-weight: 900; font-size: 16px; color: #3b1d06; white-space: nowrap;
+  background: linear-gradient(180deg, #fde68a 0 50%, #f5c542 50% 100%); border: 2px solid #fff7d6; box-shadow: inset 0 1px 0 #ffffff80, 0 4px 0 #7a4a06; }
+.mh-xmas-special:active .mh-xmas-special-go { transform: translateY(3px); box-shadow: inset 0 1px 0 #ffffff80, 0 1px 0 #7a4a06; }
+@media (orientation: landscape) and (max-height: 520px) {
+  .mh-xmas-special { display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 1fr); align-items: stretch; }
+  .mh-xmas-special-art { height: 100%; max-height: 150px; }
+  .mh-xmas-special-foot { flex-direction: column; align-items: stretch; justify-content: center; gap: 10px; padding: 12px 16px; }
+  .mh-xmas-special-foot > span:first-child { flex: none; }
+  .mh-xmas-special-go { justify-content: center; }
+}
+@media (max-width: 359px) { .mh-xmas-special-go { font-size: 13px; padding: 0 10px; } .mh-xmas-special-dots i { width: 6px; height: 6px; } }
 .mh-xmas-paper { background: linear-gradient(180deg, rgba(20,15,13,.94), rgba(10,8,9,.96)); box-shadow: 0 0 0 1px rgba(109,11,18,.55), inset 0 0 30px rgba(0,0,0,.5); color: #e2d9c4; }
 .mh-xmas-mincho { font-family: 'Hiragino Mincho ProN', 'Yu Mincho', 'Noto Serif JP', serif; }
 .mh-xmas-pip { display: grid; place-items: center; height: 22px; border-radius: 3px; font-size: 11px; font-weight: 900; color: #5b5048; background: #17110f; box-shadow: inset 0 0 0 1px rgba(226,217,196,.12); }
@@ -163644,6 +163675,7 @@ const XmasTypeTag = ({
   size: 11
 }), type === 'fight' ? '戦う' : '読む');
 const XMAS_STORY_CASE_BG = 'images/story-bg/xmas_snowfield_cliff.jpg';
+const XMAS_SPECIAL_ENTRY_ART = 'images/events/xmas-special-2026-notice-wide.jpg';
 const XMAS_STORY_SHADOWS_IMG = 'images/events/xmas-novel-cast-shadows.webp';
 const XMAS_STORY_SYNOPSIS = '差出人のない小包に入っていた、古いゲーム。セーブデータは1件だけ。画面の中の雪山のペンションで、聖夜の事件の幕が上がる。';
 const XMAS_STORY_PIPS = Object.freeze([{
@@ -163795,6 +163827,17 @@ const XmasStoryTab = ({
   const [progress, setProgress] = useState(null);
   const [sel, setSel] = useState(null);
   const [special, setSpecial] = useState(false);
+  const [specialMark, setSpecialMark] = useState(null);
+  useEffect(() => {
+    if (special || typeof XMAS_SPECIAL_OPEN === 'undefined' || !XMAS_SPECIAL_OPEN || typeof xmasSpecialEntryMark !== 'function') return undefined;
+    let alive = true;
+    xmasSpecialEntryMark().then(m => {
+      if (alive) setSpecialMark(m);
+    }).catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, [special]);
   const [novelSave, setNovelSave] = useState(null);
   const nowMs = Date.now();
   useEffect(() => {
@@ -163842,10 +163885,45 @@ const XmasStoryTab = ({
   return React.createElement("div", {
     "data-xmas-story": true,
     className: "space-y-3"
-  }, XMAS_SPECIAL_OPEN && !preMain && React.createElement("button", {
-    className: "mh-xmas-frame w-full py-3 font-bold text-amber-50",
-    onClick: () => setSpecial(true)
-  }, "特別編\u3000光の輪に花が咲くまで"), !preMain && React.createElement("section", {
+  }, XMAS_SPECIAL_OPEN && !preMain && (() => {
+    const total = typeof XMAS_SPECIAL_EPISODES === 'number' ? XMAS_SPECIAL_EPISODES : 14;
+    const reachedNo = specialMark ? Math.min(total, specialMark.last + 1) : 0;
+    return React.createElement("button", {
+      type: "button",
+      "data-xmas-special-open": true,
+      onClick: () => setSpecial(true),
+      "aria-label": "クリスマス特別編『光の輪に花が咲くまで』の物語を進める",
+      className: "mh-xmas-special"
+    }, React.createElement("img", {
+      src: XMAS_SPECIAL_ENTRY_ART,
+      alt: "",
+      className: "mh-xmas-special-art"
+    }), React.createElement("span", {
+      className: "mh-xmas-special-foot"
+    }, React.createElement("span", {
+      className: "min-w-0 flex-1"
+    }, React.createElement("span", {
+      "data-xmas-special-progress": true,
+      className: "block whitespace-nowrap text-[13px] font-black leading-5"
+    }, specialMark && specialMark.started ? React.createElement(React.Fragment, null, "第", reachedNo, "話まで", React.createElement("span", {
+      className: "text-[11px] font-bold text-[#cfc5e6]"
+    }, " / 全", total, "話")) : React.createElement(React.Fragment, null, "全", total, "話", React.createElement("span", {
+      "data-xmas-special-new": true,
+      className: "mh-xmas-special-new"
+    }, "NEW"))), React.createElement("span", {
+      className: "mh-xmas-special-dots",
+      "aria-hidden": "true"
+    }, Array.from({
+      length: total
+    }, (_, k) => React.createElement("i", {
+      key: k,
+      "data-on": specialMark && specialMark.started && k < reachedNo ? '' : undefined
+    })))), React.createElement("span", {
+      className: "mh-xmas-special-go"
+    }, "物語を進める", React.createElement(ChevronRight, {
+      size: 18
+    }))));
+  })(), !preMain && React.createElement("section", {
     "data-xmas-novel-entry": true
   }, React.createElement("button", {
     type: "button",
