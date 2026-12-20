@@ -246,7 +246,7 @@ const overflowing = (page, rootSel) => page.evaluate((sel) => {
       await C.waitForFunction(() => document.querySelector('[data-rhythm-multi]')?.getAttribute('data-rhythm-multi-step') === 'select', null, { timeout: 15000 });
     // 選曲の画面の「マスモンを呼ぶ」(2026-10-08・ユーザー報告「横向きだと縦にも横にもスペースを取りすぎ・縦画面だと曲選択すら見えない」)。
     //   ヘッダーの小さな札だけにして、大きな緑の帯は置かない(ヘッダーの高さ・曲の一覧の高さを食わない)
-    for (const [w, h, rotated, label] of [[390, 844, false, '縦画面'], [375, 667, false, '小さい縦画面'], [390, 844, true, '回転(横)'], [844, 390, false, '横画面']]) {
+    for (const [w, h, rotated, label] of [[390, 844, false, '縦画面'], [375, 667, false, '小さい縦画面'], [320, 568, false, '幅320'], [390, 844, true, '回転(横)'], [844, 390, false, '横画面']]) {
       await C.setViewportSize({ width: w, height: h });
       await C.evaluate((on) => RHYTHM_VIEW_ROTATION.set(on ? 90 : 0), !!rotated);
       await C.waitForTimeout(rotated ? 1000 : 600);
@@ -256,15 +256,18 @@ const overflowing = (page, rootSel) => page.evaluate((sel) => {
         const head = document.querySelector('[data-rhythm-multi] header');
         const buddy = [...document.querySelectorAll('[data-rhythm-buddy-open]')];
         const list = document.querySelector('[data-rhythm-song-list]');
-        // 残り時間(⏱ data-rhythm-multi-timer)が動いている間は、切り替えの札は出さない(点検 N17・2026-11-22「時間が2つあるように見えた」)。どちらかが見えればよい
-        const time = [...document.querySelectorAll('[data-rhythm-multi-select-time],[data-rhythm-multi-select-time-narrow],[data-rhythm-multi-timer]')].filter(vis);
+        // 残り時間(⏱ data-rhythm-multi-timer)が動いている間も、部屋主には切り替えの札を出す(2026-12-20 社長「待ち時間を設定できなくなった」)
+        const time = [...document.querySelectorAll('[data-rhythm-multi-select-time],[data-rhythm-multi-select-time-narrow]')].filter(vis);
+        const timer = document.querySelector('[data-rhythm-multi-timer]');
         const rect = (el) => { const r = el.getBoundingClientRect(); return { l: r.left, r: r.right, t: r.top, b: r.bottom }; };
+        const hit = (a, b) => a.l < b.r - 1 && b.l < a.r - 1 && a.t < b.b - 1 && b.t < a.b - 1;
+        const timeBad = time.filter((el) => (el.scrollWidth > el.clientWidth + 1) || (timer && vis(timer) && hit(rect(el), rect(timer)))).length;
         const hb = head ? [...head.querySelectorAll('button')].filter(vis).map(rect) : [];
         const box = head ? rect(head) : null;
         return {
           buddyCount: buddy.filter(vis).length, buddyInHeader: buddy.filter(vis).every((b) => !!head && head.contains(b)), narrowRow: !!document.querySelector('[data-rhythm-buddy-narrow],[data-rhythm-multi-select-tools]'),
           headerOver: box ? hb.filter((r) => r.r > box.r + 1 || r.l < box.l - 1 || r.b > box.b + 1 || r.t < box.t - 1).length : -1, headerDbg: box ? JSON.stringify([box, ...hb.map((r) => [Math.round(r.l), Math.round(r.r), Math.round(r.t), Math.round(r.b)])]) : '',
-          listH: list ? Math.round(list.getBoundingClientRect().height) : -1, timeShown: time.length,
+          listH: list ? Math.round(list.getBoundingClientRect().height) : -1, timeShown: time.length, timeBad, timerShown: !!timer && vis(timer),
         };
       });
       check(`選曲(${label}): 「マスモンを呼ぶ」はヘッダーの小さな札ひとつだけ(大きな帯・専用の行は無い)`, m.buddyCount === 1 && m.buddyInHeader && !m.narrowRow, JSON.stringify(m));
@@ -277,6 +280,7 @@ const overflowing = (page, rootSel) => page.evaluate((sel) => {
         timeShown = await C.evaluate(() => [...document.querySelectorAll('[data-rhythm-multi-select-time-narrow]')].filter((el) => el.getClientRects().length > 0).length);
       }
       check(`選曲(${label}): 部屋主の「選曲の制限時間」の札が、どこかに見える(畳まれた注意書きは💬▲で開ける)`, timeShown >= 1, JSON.stringify(m));
+      check(`選曲(${label}): 制限時間の札が切れず、残りの秒(⏱)と重ならない`, m.timeBad === 0, JSON.stringify(m));
       if (!rotated && h >= 667 && w < 481) check(`選曲(${label}): 曲の一覧が見える高さ(80px以上)`, m.listH >= 80, `${m.listH}px`);
     }
     await C.evaluate(() => RHYTHM_VIEW_ROTATION.set(0));

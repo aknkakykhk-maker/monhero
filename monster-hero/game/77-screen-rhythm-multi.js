@@ -7919,7 +7919,11 @@ function RhythmMultiScreenBody({
     "aria-label": `選曲の制限時間 ${rhythmMultiSelectSecLabel(room.selectSec)}。押すと切り替え`,
     onClick: cycleSelectSec,
     className: `min-h-[40px] shrink-0 rounded-xl border border-amber-300/50 bg-amber-950/40 px-2 text-[11px] font-black leading-tight text-amber-100 ${extra}`
-  }), "選曲", React.createElement("br", null), rhythmMultiSelectSecLabel(room.selectSec));
+  }), React.createElement("span", {
+    className: "whitespace-nowrap"
+  }, "制限"), React.createElement("br", null), React.createElement("span", {
+    className: "whitespace-nowrap"
+  }, rhythmMultiSelectSecLabel(room.selectSec)));
   const buddyHeaderButton = (extra = '') => view && RHYTHM_MULTI.canSummon() && (masuMons.length > 0 || sessionAssistantsOn) ? React.createElement("button", {
     "data-rhythm-buddy-open": true,
     "data-rhythm-buddy-header": true,
@@ -8009,7 +8013,7 @@ function RhythmMultiScreenBody({
       RHYTHM_MULTI.hostAdvance();
     },
     className: "min-h-[40px] shrink-0 rounded-xl bg-fuchsia-700 px-2 text-[11px] font-black"
-  }, opts.advance), opts.selectTime && view && room && isHost && opts.timer == null && selectTimeButton('max-[480px]:hidden landscape:block'), opts.timer != null && React.createElement("b", {
+  }, opts.advance), opts.selectTime && view && room && isHost && selectTimeButton('max-[480px]:hidden landscape:block'), opts.timer != null && React.createElement("b", {
     "data-rhythm-multi-timer": true,
     className: `shrink-0 rounded-full px-2 py-1 text-sm font-black tabular-nums ${opts.timer <= 5 ? 'bg-rose-600 text-white' : 'bg-slate-800 text-amber-200'}`
   }, "⏱ ", opts.timer), React.createElement(RhythmOrientationButton, null), view && liveBoardButton(), view && optionsButton(), view && inviteButton(), view && chatButton());
@@ -9787,7 +9791,7 @@ function RhythmMultiScreenBody({
     }, React.createElement("p", {
       className: "min-w-0 flex-1 rounded-lg bg-slate-900/80 px-2 py-1 text-[10px] font-bold leading-snug text-slate-300",
       style: JA_WRAP_STYLE
-    }, jaWrap('全員の選曲からシャッフルで1曲に決まります'), !room.deadline && jaWrap('(いまは時間の制限なし)')), isHost && !room.deadline && selectTimeButton('min-[481px]:hidden', true)),
+    }, jaWrap('全員の選曲からシャッフルで1曲に決まります'), !room.deadline && jaWrap('(いまは時間の制限なし)')), isHost && selectTimeButton('min-[481px]:hidden', true)),
     footer: () => React.createElement("div", {
       className: "mh-multi-select-footer-box"
     }, React.createElement("div", {
