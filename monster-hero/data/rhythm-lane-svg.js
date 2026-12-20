@@ -379,6 +379,14 @@
     const art=document.createElement('div');
     art.setAttribute('data-rhythm-night-sky','');
     art.setAttribute('aria-hidden','true');
+    // 星渡りの夜の SVG は、data URL のままだと退出後も画像内の文書が残るブラウザがある。
+    // 画面サイズを変えたときと背景を外したときに、古い絵だけを解放する。
+    let nightUrl='';
+    const releaseSky=()=>{
+      art.style.removeProperty('background-image');
+      if(nightUrl)URL.revokeObjectURL(nightUrl);
+      nightUrl='';
+    };
     const clearTrim=()=>{
       for(const layer of [ground,lastSky]){
         if(!layer)continue;
@@ -389,6 +397,7 @@
     };
     const restore=()=>{
       clearTrim();
+      releaseSky();
       art.remove();
       lastSize='';
       main.removeAttribute('data-rhythm-star-road');
@@ -412,7 +421,10 @@
       last=key;lastSky=air;
       const w=Math.round(frame.width),h=Math.round(frame.height),size=w+'x'+h;
       if(size!==lastSize){
-        art.style.backgroundImage='url("data:image/svg+xml;base64,'+btoa(starNightSky(w,h))+'")';
+        const sky=starNightSky(w,h);
+        releaseSky();
+        try{nightUrl=URL.createObjectURL(new Blob([sky],{type:'image/svg+xml'}));}catch{}
+        art.style.backgroundImage='url("'+(nightUrl||'data:image/svg+xml;base64,'+btoa(sky))+'")';
         if(!art.isConnected)area.insertBefore(art,ground);
         lastSize=size;
       }
