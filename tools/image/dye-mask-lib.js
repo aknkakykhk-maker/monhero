@@ -43,13 +43,13 @@ const currentLabels = async (baseId) => {
 // 部位図を、配信マスクの約束の色(赤=① / 緑=② / 青=③ / 黄=④ / マゼンタ=⑤ / 透明=染めない)の PNG にする
 // 赤=① 緑=② 青=③ 黄=④ マゼンタ=⑤ 水色=⑥ 橙=⑦(⑥⑦は 2026-12-19 フロリエルの変身後の7部位で足した。読み方は 15-dye-and-art.jsx の _exactDyeMaskRegion)
 const MASK_COLORS = [[255, 0, 0], [0, 255, 0], [0, 0, 255], [255, 255, 0], [255, 0, 255], [0, 255, 255], [255, 128, 0]];
-const labelsToMaskCanvas = (L, W, H) => {
+const labelsToMaskCanvas = (L, W, H, alpha = null) => {
   const c = createCanvas(W, H), x = c.getContext('2d');
   const id = x.createImageData(W, H), d = id.data;
   for (let i = 0; i < W * H; i++) {
     if (L[i] < 0) continue;
     const col = MASK_COLORS[L[i]];
-    d[i * 4] = col[0]; d[i * 4 + 1] = col[1]; d[i * 4 + 2] = col[2]; d[i * 4 + 3] = 255;
+    d[i * 4] = col[0]; d[i * 4 + 1] = col[1]; d[i * 4 + 2] = col[2]; d[i * 4 + 3] = alpha ? alpha[i] : 255;
   }
   x.putImageData(id, 0, 0);
   return c;
