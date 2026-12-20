@@ -625,7 +625,7 @@ function cmdWhere(sub, argv, opts) {
 
 function cmdTeam(script, argv) {
   const r = spawnSync('node', [path.join(__dirname, script), ...argv], { cwd: ROOT, stdio: 'inherit' });
-  process.exitCode = r.status || 0;
+  process.exitCode = r.status ?? 1;
 }
 
 function usage() {
@@ -641,6 +641,8 @@ function main() {
   const rest = [];
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
+    // ship の停止指示を共通の表示オプションの値として消費しない。
+    if (!rest.length && a === 'ship') { rest.push(...argv.slice(i)); break; }
     if (a === '--max') opts.max = Number(argv[++i]) || opts.max;
     else if (a === '--width') opts.width = Number(argv[++i]) || opts.width;
     else if (a === '-C' || a === '--context') opts.context = Number(argv[++i]) || opts.context;

@@ -2,6 +2,7 @@
 // 公開を1回の命令で最後までやる: main の取り込み → 送る(やり直しつき) → PR → マージ(ぶつかったら取り込み直して続ける) → 手元を main へ。
 //
 //   node tools/ctx.js ship "<PR の題>"                       … いまの枝(コミット済み)を公開まで進める
+//   node tools/ctx.js ship "<題>" --after-pr 12345           … 窓口指定の先行PRを最大15分待つ。取り込まれた後に初めて自分の枝を更新して送る
 //   node tools/ctx.js ship "<題>" --done r1205-043,r1205-044 … マージの直前に追跡表を 完了 にして同じ PR に入れる(窓口の「追跡表だけの PR」を無くす)
 //   node tools/ctx.js ship "<題>" --body-file <ファイル>      … PR の本文(無ければコミットの件名の並び)
 //   node tools/ctx.js ship "<題>" --gate-ok "<ミハリの OK の出どころ>"  … gate が「要る」の PR を、ミハリの OK のあとにマージする
@@ -60,20 +61,37 @@ function gh(args) {
 function statusFiles(text) {
   return String(text || '').split('\n').filter(l => l.length > 3).map(l => l.slice(3).replace(/^.* -> /, '').replace(/^"|"$/g, ''));
 }
-const dirtyFiles = (...paths) => statusFiles(spawnSync('git', ['status', '--porcelain', ...(paths.length ? ['--', ...paths] : [])], { cwd: ROOT, encoding: 'utf8', maxBuffer: 1 << 26 }).stdout);
+function dirtyFiles(...paths) {
+  const r = spawnSync('git', ['status', '--porcelain', ...(paths.length ? ['--', ...paths] : [])],
+    { cwd: ROOT, encoding: 'utf8', maxBuffer: 1 << 26 });
+  if (r.error || r.status !== 0) stop('作業中の変更を確認できません。git status を確認してください');
+  return statusFiles(r.stdout);
+}
 const tail = (s, n = 12) => String(s || '').split('\n').slice(-n).join('\n');
 
 // ---- 引数 -------------------------------------------------------------
 function parse(argv) {
-  const VAL = ['--done', '--body-file', '--gate-ok'];
+  const VAL = ['--done', '--body-file', '--gate-ok', '--after-pr'];
   const o = { title: '', flags: new Set(), val: {} };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
-    if (VAL.includes(a)) { o.val[a] = argv[++i] || ''; continue; }
-    if (a === '--wait-deploy') { o.flags.add(a); if (/^\d+$/.test(argv[i + 1] || '')) o.val[a] = argv[++i]; continue; }
-    if (a.startsWith('--')) { o.flags.add(a); continue; }
+    if (VAL.includes(a)) {
+      const v = argv[++i];
+      if (a in o.val || !v?.trim() || v.trim().startsWith('-')) stop(`${a} の値を1つ指定してください`);
+      if (a === '--after-pr' && !/^[1-9]\d{0,8}$/.test(v)) stop('--after-pr は先行PRの番号を1件だけ指定してください');
+      o.val[a] = v;
+      continue;
+    }
+    if (a.startsWith('-')) {
+      if (!['--ledger', '--dry', '--no-merge', '--wait-deploy'].includes(a) || o.flags.has(a))
+        stop(`知らない指定または重複した指定です: ${a}`);
+      o.flags.add(a);
+      if (a === '--wait-deploy' && /^\d+$/.test(argv[i + 1] || '')) o.val[a] = argv[++i];
+      continue;
+    }
     o.title = o.title ? o.title + ' ' + a : a;
   }
+  if (o.flags.has('--dry') && !o.flags.has('--ledger')) stop('--dry は --ledger と一緒に指定してください');
   return o;
 }
 
@@ -139,7 +157,6 @@ function perfNote() {
 
 // ---- 本体 ---------------------------------------------------------------
 function main() {
-  const o = parse(process.argv.slice(2));
   // --help / -h は何もせず使い方だけ出す(2026-12-11 ship --help のまま公開の手順が走り、CI を待たずにマージされた)
   if (process.argv.slice(2).some(a => a === '--help' || a === '-h')) {
     const head = fs.readFileSync(__filename, 'utf8').split('\n').slice(1).filter(l => l.startsWith('//')).map(l => l.replace(/^\/\/ ?/, ''));
@@ -147,10 +164,14 @@ function main() {
     console.log((end > 0 ? head.slice(0, end) : head).join('\n'));
     process.exit(0);
   }
+  const o = parse(process.argv.slice(2));
   const slug = (git('remote', 'get-url', 'origin').out.match(/github\.com[:/]([^/]+\/[^/.]+)/) || [])[1];
   if (!slug) stop('origin が GitHub ではありません');
   const owner = slug.split('/')[0];
+  if (o.val['--after-pr'] && (o.flags.has('--ledger') || o.val['--gate-ok']))
+    stop('順番待ちは通常の作業枝で、事前の確認を持ち越さずに使ってください');
   let branch = git('rev-parse', '--abbrev-ref', 'HEAD').out;
+  if (branch === 'chappy/beat-quest-handoff') stop('引き継ぎの枝からは公開できません');
   const dirty = dirtyFiles();
 
   // --ledger: 窓口の書類だけを、枝を作ってコミットする
@@ -183,28 +204,53 @@ function main() {
   } else if (dirty.length) {
     stop(`未コミットの変更があります(先にコミットする。検査が書き換えた関係のないファイルは git checkout -- <ファイル> で戻す)。\n  ${dirty.slice(0, 8).join('\n  ')}${dirty.length > 8 ? `\n  ほか ${dirty.length - 8} 件` : ''}`);
   }
-  if (branch === 'main' || branch === 'HEAD') stop('作業の枝にいません(git checkout -b claude/<仕事> で枝を作ってコミットしてから)');
+  if (!branch || branch === 'main' || branch === 'HEAD') stop('作業の枝にいません(git checkout -b claude/<仕事> で枝を作ってコミットしてから)');
   if (!o.title) o.title = git('log', '-1', '--format=%s').out;
 
-  git('fetch', 'origin', 'main');
+  // 担当者が順番を指定したときだけ待つ。先行PRの変更や他人の枝の操作はしない。
+  const before = localHead(branch);
+  const afterPr = Number(o.val['--after-pr']);
+  const prior = afterPr ? waitForTurn(slug, branch, afterPr) : null;
+  if (localHead(branch) !== before) stop('順番待ちの間に手元の版が変わりました');
+  if (!git('fetch', 'origin', 'main').ok) stop('main の取得に失敗しました');
+  if (prior && !git('merge-base', '--is-ancestor', prior, 'origin/main').ok)
+    stop('先行PRの取り込みを origin/main で確認できません');
+  const lookup = `repos/${slug}/pulls?state=open&head=${owner}:${encodeURIComponent(branch)}`;
+  const existing = readGitHub(lookup);
+  if (!Array.isArray(existing) || existing.length > 1) stop('同じ枝のPRを一意に確認できません');
+  let pr = existing[0];
+  if (pr) {
+    if (pr.base?.ref !== 'main' || pr.head?.repo?.full_name !== slug || pr.head.ref !== branch ||
+        !pr.number || !/^[a-f0-9]{40}$/.test(pr.head.sha) || !git('merge-base', '--is-ancestor', pr.head.sha, before).ok)
+      stop('既存PRの対象・枝・手元との対応を確認してください');
+    if (!o.flags.has('--no-merge') && held(pr)) stop('保留・下書きのPRです。更新だけなら --no-merge で');
+  }
   if (!git('rev-list', '--count', 'origin/main..HEAD').out.replace(/^0$/, '')) stop('main と差がありません(公開する物がない)');
 
   // 増えた行の点検(ぶつかりの印・台帳の表の形)
-  const bad = badAddedLines(git('diff', '-U0', 'origin/main...HEAD', '--', '.', ':(exclude)monster-hero/game-system.compiled.js', ':(exclude)monster-hero/src/game-system.jsx').out);
+  const added = git('diff', '-U0', 'origin/main...HEAD', '--', '.', ':(exclude)monster-hero/game-system.compiled.js', ':(exclude)monster-hero/src/game-system.jsx');
+  if (!added.ok) stop('増えた行を点検できません');
+  const bad = badAddedLines(added.out);
   if (bad.length) stop(`公開できません:\n${bad.slice(0, 6).map(b => `  ${b.file}: ${b.why} 「${b.line}」`).join('\n')}`);
 
-  // gate(ミハリの確認が要るか)
-  // 「要る」は2つ(r1205-049): マージの前に必須(needKensa)/印を切って先にマージ可(postKensa。マージしてから窓口へ知らせる)
-  let needKensa = false, postKensa = false, gateText = '';
-  try { const G = require('./review-gate'); const g = G.judge({}); needKensa = !!g.mergeNeed; postKensa = !!g.postNeed; gateText = G.format(g); } catch (e) { needKensa = true; gateText = 'ミハリ確認: 判定できませんでした(「要る」として扱う)'; }
-  const mayMerge = !o.flags.has('--no-merge') && (!needKensa || o.val['--gate-ok']);
-
   say('① main を取り込む'); mergeMain();
+
+  // gate(ミハリの確認が要るか。取り込んだあとに判定する)
+  // 「要る」は2つ(r1205-049): マージの前に必須(needKensa)/印を切って先にマージ可(postKensa。マージしてから窓口へ知らせる)
+  const gate = require('./review-gate');
+  const g = gate.judge({});
+  const needKensa = g.mergeNeed;
+  let postKensa = g.postNeed, gateText = gate.format(g);
+  const approved = o.val['--gate-ok']?.trim();
+  if (needKensa && approved && o.val['--done']) stop('確認した版を保つため --done を外し、追跡表は窓口でまとめて更新してください');
+  if (needKensa && approved && (localHead(branch) !== before || pr?.head.sha !== before))
+    stop('確認後に版が変わったか、確認対象のPRがありません。--no-merge で送り、ミハリにその版の確認を頼んでください');
+  const mayMerge = !o.flags.has('--no-merge') && (!needKensa || approved);
+
   perfNote();
   say(`② 送る(${branch})`); push(branch);
 
   // PR(開いている物があれば使う)
-  let pr = (gh([`repos/${slug}/pulls?state=open&head=${owner}:${encodeURIComponent(branch)}`]).json || [])[0];
   if (!pr) {
     let body = o.val['--body-file'] ? fs.readFileSync(path.resolve(ROOT, o.val['--body-file']), 'utf8') : git('log', '--reverse', '--format=- %s', 'origin/main..HEAD').out.split('\n').filter(l => !/^- origin\/main を取り込む/.test(l)).slice(0, 20).join('\n');
     if (needKensa || postKensa) body += `\n\n${gateText}`;
@@ -217,63 +263,83 @@ function main() {
 
   if (!mayMerge) {
     if (o.flags.has('--no-merge')) say(`\n止め: PR #${n} を作る所まで(--no-merge)。マージは node tools/ctx.js ship で`);
-    else say(`\n${gateText}\n\nミハリ待ち: PR #${n}。報告の先頭に「【報告】ミハリ待ち PR #${n}」と書いて止まる(窓口がミハリへ回す)。\nOK が届いたら: node tools/ctx.js ship --gate-ok "<OK の出どころ>"${o.val['--done'] ? ' --done ' + o.val['--done'] : ''}`);
+    else say(`\n${gateText}\n\nミハリ待ち: PR #${n}。報告の先頭に「【報告】ミハリ待ち PR #${n}」と書いて止まる(窓口がミハリへ回す)。\nOK が届いたら: node tools/ctx.js ship --gate-ok "<OK の出どころ>"`);
     return;
   }
 
-  // gate が「要る」変更(保存データ・報酬・ランキング・新機能)は、PR の広い検査(wide-checks)が通るまでマージしない
-  // (2026-12-08 r1207-012 追記3 社長の選択「案2」)。文言・見た目・データだけの変更(gate が要らない)は今までどおり待たない
-  if (needKensa || postKensa) waitWideChecks(slug, n);
-
-  // 追跡表を 完了 に(同じ PR に入れる)
+  // 追跡表の変更も含めた最後の版で CI を待つ。ひとつ前の版の完了を待ってから送り直さない。
   if (o.val['--done']) {
     const r = node('tools/team/requests.js', ['set', o.val['--done'], '完了', '--pr', String(n)]);
     if (!r.ok) stop(`追跡表を 完了 にできません(PR #${n} は開いたまま)。\n${tail(r.out + '\n' + r.err, 6)}`);
     if (dirtyFiles('tools/team/requests.json').length) {
-      git('add', '--', 'tools/team/requests.json');
-      git('commit', '-m', `追跡表: ${o.val['--done'].replace(/,/g, '・')} 完了(#${n})`);
+      if (!git('add', '--', 'tools/team/requests.json').ok ||
+          !git('commit', '-m', `追跡表: ${o.val['--done'].replace(/,/g, '・')} 完了(#${n})`).ok) stop('追跡表をコミットできません');
       push(branch);
       say(`  追跡表: ${o.val['--done']} → 完了(#${n})`);
     }
   }
 
-  // マージ(ぶつかり・main が進んだ → 取り込み直して続ける)
-  say('④ マージ');
-  let merged = null;
+  // 取り込み直しても待ちの上限は延ばさない。PUT のたびにその版の CI を確かめる。
+  say(`④ CI とマージ (再送を含めて最大 ${WIDE_WAIT_MIN} 分待つ)`);
+  const until = Date.now() + WIDE_WAIT_MIN * 60000;
+  let merged = null, mergedHead;
   for (let i = 0; i < 6 && !merged; i++) {
-    const m = gh(['-X', 'PUT', `repos/${slug}/pulls/${n}/merge`, '-f', 'merge_method=squash']);
-    if (m.ok && m.json && m.json.merged) { merged = m.json; break; }
+    const sha = localHead(branch);
+    say(`  PR #${n} の検査を確認中 (${sha.slice(0, 8)})`);
+    let state = 'wait';
+    while (Date.now() < until && state === 'wait') {
+      state = checkPrCi(slug, n, branch, sha);
+      if (state === 'wait') sleep(30);
+    }
+    if (Date.now() >= until || state === 'wait') stop(`PR #${n} の CI 待ちが時間切れです`);
+    if (localHead(branch) !== sha) stop('待機中に手元の版が変わりました');
+    if (state === 'conflict') {
+      if (i === 5) break;
+      say('  ぶつかりを検知 → main を取り込み直し、送った版の CI を再確認');
+      mergeMain();
+      if (localHead(branch) === sha) stop('main に取り込む変更がありません。PR の状態を確認してください');
+      // 保存などの要確認部分が増えたら、以前の OK で続行しない。
+      const after = gate.judge({});
+      if (needKensa || after.mergeNeed)
+        stop('取り込み後の版でミハリの確認が必要です。ship --no-merge で更新し、再確認を頼んでください。');
+      push(branch);
+      if (after.postNeed) { postKensa = true; gateText = gate.format(after); }
+      continue;
+    }
+    if (state !== 'ok') stop('CI の結果が分かりません');
+    const m = gh(['-X', 'PUT', `repos/${slug}/pulls/${n}/merge`, '-f', 'merge_method=squash', '-f', `sha=${sha}`]);
+    if (m.ok && m.json && m.json.merged) { merged = m.json; mergedHead = sha; break; }
     if (refusalKind(m.text) !== 'retry') stop(`GitHub がマージを断りました(ぶつかり以外の理由)。PR #${n} は開いたまま。\n${tail(m.text, 6)}\n→ 同じ命令を繰り返さず、この文を報告に書いて窓口へ`);
-    // GitHub が「マージできるか」を計算中のことがある。少し待って確かめる
-    let state = null;
-    for (let k = 0; k < 4 && state === null; k++) { sleep(4); const p = gh([`repos/${slug}/pulls/${n}`]).json || {}; if (p.merged) { merged = { sha: p.merge_commit_sha }; break; } state = p.mergeable; }
-    if (merged) break;
-    if (state === false || i >= 1) { say(`  断られた(main が進んだ)→ 取り込み直し ${i + 1} 回目`); mergeMain(); push(branch); sleep(3); }
+    if (i < 5) sleep(4); // GitHub の再計算後に PR・版・CI すべてを見直す
   }
   if (!merged) stop(`6回試してもマージできません(main の動きが速すぎる)。PR #${n} は開いたまま。数分おいて同じ命令をもう一度`);
   say(`  マージしました: #${n}`);
 
   // 手元を main へ・枝を片付ける
-  git('fetch', 'origin', 'main');
-  const co = git('checkout', '-B', 'main', 'origin/main');
-  if (!co.ok) say(`  ※手元を main にできません(未コミットの変更がある): ${tail(co.err, 2)}`);
-  else {
-    git('branch', '-D', branch);
+  const stable = git('fetch', 'origin', 'main').ok && git('rev-parse', '--abbrev-ref', 'HEAD').out === branch &&
+    git('rev-parse', '--verify', 'HEAD').out === mergedHead && !dirtyFiles().length &&
+    (!git('show-ref', '--verify', '--quiet', 'refs/heads/main').ok || git('merge-base', '--is-ancestor', 'refs/heads/main', 'origin/main').ok) &&
+    /^[a-f0-9]{40}$/.test(merged.sha) && git('merge-base', '--is-ancestor', merged.sha, 'origin/main').ok;
+  if (!stable || !git('checkout', '-B', 'main', 'origin/main').ok) {
+    say('  ※マージ済み。先端や同期を確認できないため、枝の片付けは保留します');
+  } else {
+    // マージ後に誰かが積んだ版は消さない。ローカル・リモートとも同じ版のときだけ削除。
+    const ref = 'refs/heads/' + branch;
+    if (!git('update-ref', '-d', ref, mergedHead).ok ||
+        !git('push', '--force-with-lease=' + ref + ':' + mergedHead, 'origin', ':' + ref).ok)
+      say('  ※枝の片付けを確認してください(更新済み・削除済み・権限不足など)');
+    say('⑤ 手元を main にそろえました');
     // main に合わせたあと、大きい生成物3つが無い・古ければ作り直す(記録をやめたあとは git が配ってくれない。2026-12-09 r1209-005 ②)。
     // 在って最新なら1秒で終わる。build.js が --materialize を知らない古い版でも害はない(失敗は知らせるだけ)
     const m = spawnSync(process.execPath, [path.join(ROOT, 'tools', 'build.js'), '--materialize'], { cwd: ROOT, encoding: 'utf8' });
     if (m.status !== 0) say(`  ※生成物を作り直せませんでした(node tools/build.js --materialize を手で): ${tail(m.stderr || m.stdout || '', 2)}`);
   }
-  gh(['-X', 'DELETE', `repos/${slug}/git/refs/heads/${branch}`]); // 残っていても害はない(失敗は気にしない)
-  say('⑤ 手元を main にそろえました');
-
   if (o.flags.has('--wait-deploy')) waitDeploy(slug, merged.sha, Number(o.val['--wait-deploy']) || 20);
   if (postKensa) say(`\n${gateText}\n\nミハリ確認(マージ後): PR #${n} は公開の印を切ったまま main に入りました。報告の1行目に「【報告】ミハリ確認(マージ後) PR #${n}」と書く(窓口がミハリへ回す。OK のあと、印を入れる小さな PR を作る)`);
-  say(`\n公開: PR #${n}「${cut(o.title, 60)}」${o.val['--done'] ? `・追跡表 ${o.val['--done']} 完了` : ''}\n本番: https://aknkakykhk-maker.github.io/monhero/ (反映まで数分)`);
+  say(`\nマージ済み: PR #${n}「${cut(o.title, 60)}」${o.val['--done'] ? `・追跡表 ${o.val['--done']} 完了` : ''}\n本番: https://aknkakykhk-maker.github.io/monhero/ (反映まで数分)`);
 }
 
-// PR の広い検査(compiled-check.yml の wide-checks)の結果を待つ。裏で回す前提(長いと1時間ほど)。
-// 通ったら戻る。落ちた・時間切れなら PR を開いたまま止まる(マージしない)。新しく送って古い回が打ち切られたら、今の版の回を待ち直す
+// ミハリの確認要否にかかわらず、いま送った版の PR 検査を必須にする。
 const WIDE_WAIT_MIN = 150;
 function wideChecksVerdict(runs) {
   // check-runs の並び → 'wait' | 'ok' | { ng: 結論, url }
@@ -283,39 +349,103 @@ function wideChecksVerdict(runs) {
   if (r.conclusion === 'cancelled') return 'wait';
   return { ng: r.conclusion || '不明', url: r.html_url || '' };
 }
-function waitWideChecks(slug, n) {
-  say(`③' 広い検査(wide-checks)を待つ: gate が要る変更なので、通るまでマージしない(最大 ${WIDE_WAIT_MIN} 分)`);
-  const until = Date.now() + WIDE_WAIT_MIN * 60000;
-  let last = '';
-  while (Date.now() < until) {
-    const pr = gh([`repos/${slug}/pulls/${n}`]).json || {};
-    const sha = pr.head && pr.head.sha;
-    if (sha) {
-      const v = wideChecksVerdict((gh([`repos/${slug}/commits/${sha}/check-runs?check_name=wide-checks&per_page=20`]).json || {}).check_runs);
-      if (v === 'ok') { say(`  広い検査: 通った(${sha.slice(0, 8)})`); return; }
-      if (v !== 'wait') stop(`広い検査(wide-checks)が通りません(${v.ng})。PR #${n} は開いたまま・マージしていません。\n  ${v.url}\n→ 落ちた検査を直してコミットし、もう一度 ship(「新しく落ちた」だけが数えられる。元から落ちる・不安定な物は数えない)`);
-      if (last !== sha) { say(`  待っています(${sha.slice(0, 8)}・30秒ごとに見る)`); last = sha; }
-    }
-    sleep(30);
+function localHead(branch) {
+  const sha = git('rev-parse', '--verify', 'HEAD').out;
+  if (!/^[a-f0-9]{40}$/.test(sha) || git('rev-parse', '--abbrev-ref', 'HEAD').out !== branch || dirtyFiles().length) stop('手元の枝・版・未コミットの変更を確認してください');
+  return sha;
+}
+function readGitHub(url) {
+  const r = gh([url]);
+  if (!r.ok || !r.json) stop(`GitHub の状態が読めません: ${url}\n${tail(r.text, 3)}`);
+  return r.json;
+}
+function held(pr) {
+  const hold = /【保留|【β公開の日にマージ】|マージ(?:しない|禁止|を止め|を保留)|\bdo not merge\b/i;
+  return pr.draft || hold.test(pr.title || '') || hold.test(pr.body || '');
+}
+// 先行の1本だけ照合。自分自身・別の枝への差し替え・保留・失敗・取り下げは窓口に戻す。
+// main に入ったことが分かっても、検査の成功が確認できなければ次を送らない。
+function waitForTurn(slug, branch, n, get = readGitHub, pause = sleep, now = Date.now, log = say) {
+  const until = now() + 15 * 60000;
+  const repo = `repos/${slug}`;
+  let head;
+  log(`先行 PR #${n} のマージと検査を確認中 (最大15分)`);
+  while (now() < until) {
+    const p = get(`${repo}/pulls/${n}`);
+    if (p.number !== n || p.base?.ref !== 'main' || p.head?.repo?.full_name !== slug ||
+        !p.head.ref || p.head.ref === branch || !/^[a-f0-9]{40}$/.test(p.head.sha) ||
+        (head && (p.head.sha !== head.sha || p.head.ref !== head.ref)) || held(p))
+      stop(`先行 PR #${n} の対象・版・保留を確認してください`);
+    head = p.head;
+    const merged = p.state === 'closed' && p.merged === true && /^[a-f0-9]{40}$/.test(p.merge_commit_sha);
+    if (!merged && p.state !== 'open') stop(`先行 PR #${n} は取り込まれていません`);
+    const state = ciState(repo, n, head.ref, head.sha, get, merged ? null : p);
+    if (state === 'conflict') stop(`先行 PR #${n} の取り込み直しが必要です`);
+    if (merged && state === 'ok' && now() < until) return p.merge_commit_sha;
+    pause(30);
   }
-  stop(`広い検査(wide-checks)が ${WIDE_WAIT_MIN} 分で終わりません。PR #${n} は開いたまま・マージしていません。数分おいて同じ命令をもう一度`);
+  stop(`先行 PR #${n} を15分以内に確認できません。窓口で順番を見直してください`);
+}
+function checkPrCi(slug, n, branch, sha, get = readGitHub) {
+  const repo = `repos/${slug}`;
+  const pr = get(`${repo}/pulls/${n}`);
+  if (held(pr)) stop('下書き・保留の PR はマージできません');
+  if (pr.state !== 'open' || pr.number !== n || pr.base?.ref !== 'main' || pr.head?.repo?.full_name !== slug || pr.head?.ref !== branch || pr.head.sha !== sha)
+    stop(`PR #${n} が閉じたか、対象の枝・版が変わりました`);
+  return ciState(repo, n, branch, sha, get, pr);
+}
+function ciState(repo, n, branch, sha, get, pr) {
+  const list = get(`${repo}/actions/workflows/compiled-check.yml/runs?event=pull_request&head_sha=${sha}&per_page=100`);
+  if (!Array.isArray(list.workflow_runs) || list.total_count !== list.workflow_runs.length) stop('CI の一覧が不完全です');
+  if (list.workflow_runs.some(r => !Number.isSafeInteger(r.run_number) || r.run_number < 1 ||
+      !Number.isSafeInteger(r.run_attempt) || r.run_attempt < 1)) stop('CI の実行順と再実行の回数を確認できません');
+  const run = list.workflow_runs.sort((a, b) => b.run_number - a.run_number)[0];
+  if (run) {
+    // マージ後に枝が消えると pull_requests が空になる。先行PRのマージ確認後だけ、
+    // 同じリポジトリの同じ枝・同じ先端SHA・最新のPR実行であることを照合して使う。
+    const match = run.pull_requests?.some(p => p.number === n && p.head?.sha === sha);
+    const removed = !pr && run.pull_requests?.length === 0 && run.head_repository?.full_name === repo.slice(6);
+    if (!run.id || run.event !== 'pull_request' || run.head_sha !== sha || run.head_branch !== branch ||
+        (!match && !removed)) stop('最新の CI がこの PR のものか確認できません');
+    if (run.status === 'completed' && run.conclusion !== 'success') stop(`PR #${n} の CI は ${run.conclusion}: ${run.html_url}`);
+  }
+  // main が進んで衝突したら、通っても使えない回の完了を待たない。計算中(null)なら待つ。
+  if (pr && (pr.mergeable === false || pr.mergeable_state === 'behind')) return 'conflict';
+  if ((pr && pr.mergeable !== true) || run?.status !== 'completed') return 'wait';
+  if (pr && ['blocked', 'unstable', 'draft'].includes(pr.mergeable_state))
+    stop(`PR #${n} の保護・承認・追加の検査を確認してください (${pr.mergeable_state})`);
+  const { jobs, total_count } = get(`${repo}/actions/runs/${run.id}/jobs?filter=latest&per_page=100`);
+  if (!Array.isArray(jobs) || total_count !== jobs.length) stop('CI の仕事の一覧が不完全です');
+  if (wideChecksVerdict(jobs) !== 'ok') stop('広い検査の成功を確認できません');
+  const required = ['build', 'wide-checks', ...[1, 2, 3, 4].map(i => `wide-checks-shard (${i})`)];
+  for (const name of required) {
+    const found = jobs?.filter(j => j.name === name) || [];
+    const j = found[0];
+    if (found.length !== 1 || j.run_id !== run.id || j.head_sha !== sha || j.status !== 'completed' || j.conclusion !== 'success' ||
+        !Number.isSafeInteger(j.run_attempt) || j.run_attempt < 1 || j.run_attempt > run.run_attempt)
+      stop(`PR #${n} の ${name} の成功を確認できません: ${run.html_url}`);
+  }
+  // 失敗した組だけの再実行では、成功済みの組は以前の attempt のまま。latest の全件が
+  // 同一版で成功し、今回の結果も含むこと。全件が古い応答や再実行中の応答では進まない。
+  if (!jobs.some(j => required.includes(j.name) && j.run_attempt === run.run_attempt))
+    stop('最新の再実行の結果がありません');
+  return 'ok';
 }
 
 // 本番の公開(main の Actions)が終わるまで待つ。裏で回す前提(終わると会話に知らせが届く)
 function waitDeploy(slug, sha, minutes) {
-  if (!sha) { say('  ※マージの版が分からないので、公開の待ちは省きます'); return; }
-  say(`⑥ 本番の公開を待つ(最長 ${minutes} 分)`);
+  const { checkDeploy } = require('./ship-deploy');
   const until = Date.now() + minutes * 60000;
-  while (Date.now() < until) {
-    const runs = ((gh([`repos/${slug}/actions/runs?head_sha=${sha}&per_page=10`]).json || {}).workflow_runs) || [];
-    if (runs.length && runs.every(r => r.status === 'completed')) {
-      const ng = runs.filter(r => r.conclusion !== 'success' && r.conclusion !== 'skipped');
-      say(ng.length ? `  公開の Actions が NG: ${ng.map(r => `${r.name}=${r.conclusion} ${r.html_url}`).join(' / ')}` : '  公開の Actions は成功');
-      return;
-    }
+  const cache = new Map();
+  say(`⑥ マージ済み。本番の公開を確認中(最長 ${minutes} 分)`);
+  while (sha && Date.now() < until) {
+    const result = checkDeploy(slug, sha, readGitHub, cache);
+    if (result.state === 'ok') { say(result.message); return; }
+    if (result.state === 'failed') { say(result.message); break; }
     sleep(30);
   }
-  say(`  ${minutes} 分たっても終わりません(後から来た公開に取り消されたことがある。node tools/ctx.js patrol で main の CI を見る)`);
+  console.error('マージ済み・公開は未確認。ship を再実行せず、窓口で main の Actions を確認してください');
+  process.exitCode = 1;
 }
 
 if (require.main === module) {
@@ -324,4 +454,4 @@ if (require.main === module) {
     throw e;
   }
 }
-module.exports = { parse, badAddedLines, ledgerTitle, refusalKind, isLedgerFile, statusFiles, wideChecksVerdict };
+module.exports = { parse, badAddedLines, ledgerTitle, refusalKind, isLedgerFile, statusFiles, wideChecksVerdict, checkPrCi, waitForTurn };
