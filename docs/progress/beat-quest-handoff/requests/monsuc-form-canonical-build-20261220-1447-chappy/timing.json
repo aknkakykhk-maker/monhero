@@ -1,0 +1,182 @@
+{
+  "flashes": [
+    {
+      "t": 14832,
+      "side": "A",
+      "src": "images/monsters/floriel.png?v=4f3703dce210"
+    }
+  ],
+  "rows": [
+    {
+      "t": 4158,
+      "src": "images/monsters/floriel-base.png",
+      "own": false,
+      "other": false,
+      "stance": false,
+      "impact": false,
+      "motion": false
+    },
+    {
+      "t": 8775,
+      "src": "images/monsters/floriel.png",
+      "own": true,
+      "other": false,
+      "stance": true,
+      "impact": true,
+      "motion": false
+    },
+    {
+      "t": 9163,
+      "src": "images/monsters/floriel.png",
+      "own": true,
+      "other": false,
+      "stance": false,
+      "impact": true,
+      "motion": true
+    },
+    {
+      "t": 10880,
+      "src": "images/monsters/floriel-base.png",
+      "own": false,
+      "other": false,
+      "stance": false,
+      "impact": false,
+      "motion": false
+    },
+    {
+      "t": 12485,
+      "src": "images/monsters/floriel.png",
+      "own": true,
+      "other": false,
+      "stance": true,
+      "impact": true,
+      "motion": false
+    },
+    {
+      "t": 12879,
+      "src": "images/monsters/floriel.png",
+      "own": true,
+      "other": false,
+      "stance": false,
+      "impact": true,
+      "motion": true
+    },
+    {
+      "t": 14588,
+      "src": "images/monsters/floriel-base.png",
+      "own": false,
+      "other": false,
+      "stance": false,
+      "impact": false,
+      "motion": false
+    },
+    {
+      "t": 14829,
+      "src": "images/monsters/floriel.png",
+      "own": true,
+      "other": false,
+      "stance": true,
+      "impact": false,
+      "motion": false
+    },
+    {
+      "t": 15230,
+      "src": "images/monsters/floriel.png",
+      "own": true,
+      "other": false,
+      "stance": false,
+      "impact": false,
+      "motion": true
+    },
+    {
+      "t": 16418,
+      "src": "images/monsters/floriel-base.png",
+      "own": false,
+      "other": true,
+      "stance": false,
+      "impact": true,
+      "motion": false
+    },
+    {
+      "t": 18730,
+      "src": "images/monsters/floriel-base.png",
+      "own": false,
+      "other": false,
+      "stance": false,
+      "impact": false,
+      "motion": false
+    },
+    {
+      "t": 20700,
+      "src": "images/monsters/floriel.png",
+      "own": true,
+      "other": false,
+      "stance": true,
+      "impact": true,
+      "motion": false
+    },
+    {
+      "t": 21096,
+      "src": "images/monsters/floriel.png",
+      "own": true,
+      "other": false,
+      "stance": false,
+      "impact": true,
+      "motion": true
+    },
+    {
+      "t": 22800,
+      "src": "images/monsters/floriel-base.png",
+      "own": false,
+      "other": false,
+      "stance": false,
+      "impact": false,
+      "motion": false
+    },
+    {
+      "t": 23039,
+      "src": "images/monsters/floriel.png",
+      "own": true,
+      "other": false,
+      "stance": true,
+      "impact": true,
+      "motion": false
+    },
+    {
+      "t": 23428,
+      "src": "images/monsters/floriel.png",
+      "own": true,
+      "other": false,
+      "stance": false,
+      "impact": true,
+      "motion": true
+    },
+    {
+      "t": 25119,
+      "src": "images/monsters/floriel-base.png",
+      "own": false,
+      "other": true,
+      "stance": false,
+      "impact": true,
+      "motion": false
+    },
+    {
+      "t": 25348,
+      "src": "images/monsters/floriel-base.png",
+      "own": false,
+      "other": false,
+      "stance": false,
+      "impact": false,
+      "motion": false
+    },
+    {
+      "t": 25804,
+      "src": "images/monsters/floriel-base.png",
+      "own": false,
+      "other": true,
+      "stance": false,
+      "impact": true,
+      "motion": false
+    }
+  ]
+}

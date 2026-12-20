@@ -1,0 +1,47 @@
+[
+  {
+    "path": "monster-hero/asset-manifest.json",
+    "before": "7cd87cb396a6a440261d4003c83dbcbb875f8db0",
+    "after": "9d0b5c1b26197b882672fbc99cf8605d9f0e9517"
+  },
+  {
+    "path": "monster-hero/game-system.compiled.js",
+    "before": "e38f6669b93ebfcfacc9ea96527fcad3928d101b",
+    "after": "5acb7a41993d5cedb0add1f4a63b12d615d74609"
+  },
+  {
+    "path": "monster-hero/game/10-core.js",
+    "before": "2da553b3b8a51f47060deaa02cb9d1279f28e432",
+    "after": "59be404d5f50e90c512cae372083b4f9da403a27"
+  },
+  {
+    "path": "monster-hero/game/56-monhero-success-arena.js",
+    "before": "91986a36065f30dd13e8a68ad3a313c148f57560",
+    "after": "022be80ae55952919acc6dae76e4701d19db8684"
+  },
+  {
+    "path": "monster-hero/index.html",
+    "before": "a7040531174344d204636ba07d3c271153037887",
+    "after": "ab2d985757b9da7ac4985fea34cea1cb3f03e48f"
+  },
+  {
+    "path": "monster-hero/src/game-system.jsx",
+    "before": "d336b4c39f28b5ae99f8e88500f7ba70642361a3",
+    "after": "d0572a2cfbeedcecbb193811efc6c7f3672cfb2e"
+  },
+  {
+    "path": "monster-hero/src/parts/56-monhero-success-arena.jsx",
+    "before": "a21eeb6bf3581780b734e6ea734de2d36f8c1aee",
+    "after": "d4b24949a91703b21e0d28fdffa38e279af416b1"
+  },
+  {
+    "path": "monster-hero/tailwind.css",
+    "before": "bcc205c1d9853d2fc56abc9fed915ada9fa266c1",
+    "after": "3d71479450ab4056a86c936ffe578acae3cfc738"
+  },
+  {
+    "path": "monster-hero/version.json",
+    "before": "a887fb85cc02927e855f7fa353ad524ac5a76283",
+    "after": "637f749c316fc7888ed1e5771a3303de612227a2"
+  }
+]
