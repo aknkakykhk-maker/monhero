@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: d62da8bc441c7542
+// generated-sha256: 5ae09bf039807828
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -153403,6 +153403,8 @@ const monsucMotionKind = (species, tech) => {
   if (!SKILL_FX_SPEC_CACHE[kind]) SKILL_FX_SPEC_CACHE[kind] = skmNormalize(motion);
   return kind;
 };
+// 待機中の立ち姿(変身前の姿がある子=フロリエルは変身前。試合の入りの題字など攻撃でない場面)
+const msaStandSrc = (sp) => (typeof monsterHasBeforeForm === 'function' && monsterHasBeforeForm(sp) ? (monsterBeforeArtUrl(sp) || mscMonImg(sp)) : mscMonImg(sp));
 const msaFlorielRain = (kind) => kind === 'Floriel-n7' || kind === 'Floriel-u5';
 const msaMotionMs = (kind) => {
   // 見せ場の2枠は型の表にない。既存の光の雨の尺、専用絵の着弾コマにそろえる。
@@ -153666,13 +153668,29 @@ function MsaFighter({ side, member, x, prevX, sf = 1, e, foeX, fwPx = 96, hpNow,
     return () => { try { if (a) a.cancel(); } catch (_) {} };
   }, [blownRow ? e.k : -1]);
   const sp = member ? member.species : '';
-  const src = mscMonImg(sp);
+  // 変身前の姿がある子(フロリエル)は、技を撃つ間(構え・攻め)だけ変身後、それ以外は変身前の姿(2026-12-20 社長・本編は #10355)。
+  //   染めた色は絵で選ばれる(変身前の絵には色の配列に付けてある変身前の色・モンサクの染めは変身後の6色まで)。切り替わりで一瞬光る
+  const formAttack = !!(e && e.ev === 'tech' && e.side === side);
+  const hasForms = !!(sp && typeof monsterHasBeforeForm === 'function' && monsterHasBeforeForm(sp));
+  const src = hasForms && !formAttack ? (monsterBeforeArtUrl(sp) || mscMonImg(sp)) : mscMonImg(sp);
+  // 実際に姿が切り替わったときだけ光らせる。行ごとの演出で画像が付け直されても、同じ姿なら光らせない。
+  const previousFormArt = useRef({ sp, src });
+  useEffect(() => {
+    const last = previousFormArt.current;
+    previousFormArt.current = { sp, src };
+    if (!hasForms || reduce || last.sp !== sp || last.src === src) return;
+    const image = rootRef.current?.querySelector('.msa-img');
+    if (image && typeof image.animate === 'function') {
+      image.animate([{ filter: 'brightness(2.4) saturate(0.4)' }, { filter: 'brightness(1) saturate(1)' }], { duration: 320, easing: 'ease-out' });
+    }
+  }, [hasForms, reduce, sp, src]);
   // 並んで立つ場面の大きさ(r1119-074): その子の見た目の大きさ(16-monster-stage-size.jsx の表)と絵の余白から、絵を描く大きさを決める。枠は場の --msa-fw × --msa-fh(高さは fw ÷ 0.82)
   const fitSz = typeof monsterStageFit === 'function' && fwPx > 0 ? monsterStageFit(sp, fwPx, Math.round(fwPx / 0.82) - 10) : null;
   // 染めた色(member.colors。モンサクの育てるモンスターだけ。芯へは渡さない見せる用の値)があれば染めた絵
-  const img = member && Array.isArray(member.colors) && member.colors.some(Boolean) && typeof DyedMonsterImage === 'function'
-    ? <DyedMonsterImage baseId={sp} src={src} masuColors={member.colors} alt={member.name || ''} draggable={false} className={`msa-img ${side === 'A' ? 'msa-flip' : ''}`}/>
-    : <img className={`msa-img ${side === 'A' ? 'msa-flip' : ''}`} src={src} alt={member ? member.name : ''} draggable={false}/>;
+  const dyedNow = member && typeof DyedMonsterImage === 'function' && (typeof _dyeColorsForArt === 'function' ? _dyeColorsForArt(sp, src, member.colors) : member.colors);
+  const img = Array.isArray(dyedNow) && dyedNow.some(Boolean)
+    ? <DyedMonsterImage key={src} baseId={sp} src={src} masuColors={member.colors} alt={member.name || ''} draggable={false} className={`msa-img ${side === 'A' ? 'msa-flip' : ''}`}/>
+    : <img key={src} data-form={hasForms ? (formAttack ? 'after' : 'before') : undefined} className={`msa-img ${side === 'A' ? 'msa-flip' : ''}`} src={src} alt={member ? member.name : ''} draggable={false}/>;
   const down = hpNow <= 0;
   const me = e && e.side === side;
   const foe = e && e.side && e.side !== side;
@@ -154197,8 +154215,8 @@ function MsaStage({ log, frames, pos, teams, venueImg, ended = false, win = null
         <div className="msa-intro" data-msa-intro aria-hidden="true">
           <div className="ph1">
             <div className="ttl">{introTitle || '試合開始'}</div>
-            <div className="pa">{mA ? (Array.isArray(mA.colors) && mA.colors.some(Boolean) && typeof DyedMonsterImage === 'function' ? <DyedMonsterImage baseId={mA.species} src={mscMonImg(mA.species)} masuColors={mA.colors} alt="" draggable={false}/> : <img src={mscMonImg(mA.species)} alt=""/>) : null}<span className="nm">{mA ? mA.name : ''}</span></div>
-            <div className="pb">{mB ? (Array.isArray(mB.colors) && mB.colors.some(Boolean) && typeof DyedMonsterImage === 'function' ? <DyedMonsterImage baseId={mB.species} src={mscMonImg(mB.species)} masuColors={mB.colors} alt="" draggable={false}/> : <img src={mscMonImg(mB.species)} alt=""/>) : null}<span className="nm">{mB ? mB.name : ''}</span></div>
+            <div className="pa">{mA ? (Array.isArray(_dyeColorsForArt(mA.species, msaStandSrc(mA.species), mA.colors)) && _dyeColorsForArt(mA.species, msaStandSrc(mA.species), mA.colors).some(Boolean) && typeof DyedMonsterImage === 'function' ? <DyedMonsterImage baseId={mA.species} src={msaStandSrc(mA.species)} masuColors={mA.colors} alt="" draggable={false}/> : <img src={msaStandSrc(mA.species)} alt=""/>) : null}<span className="nm">{mA ? mA.name : ''}</span></div>
+            <div className="pb">{mB ? (Array.isArray(_dyeColorsForArt(mB.species, msaStandSrc(mB.species), mB.colors)) && _dyeColorsForArt(mB.species, msaStandSrc(mB.species), mB.colors).some(Boolean) && typeof DyedMonsterImage === 'function' ? <DyedMonsterImage baseId={mB.species} src={msaStandSrc(mB.species)} masuColors={mB.colors} alt="" draggable={false}/> : <img src={msaStandSrc(mB.species)} alt=""/>) : null}<span className="nm">{mB ? mB.name : ''}</span></div>
             <div className="vs">VS</div>
           </div>
           <div className="msa-word">READY</div>
