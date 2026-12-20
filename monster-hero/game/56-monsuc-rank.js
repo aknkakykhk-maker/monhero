@@ -2,6 +2,8 @@ const MONSUC_RANK_SENT_KEY = 'mh_monsuc_rank_sent_v1';
 const MONSUC_RANK_QUEUE_KEY = 'mh_monsuc_rank_queue_v1';
 const MONSUC_RANK_PENDING_KEY = 'mh_monsuc_rank_pending_v1';
 const MONSUC_RANK_MIGRATED_KEY = 'mh_monsuc_rank_pending_migrated_v1';
+const MONSUC_RANK_PENDING_B4_KEY = 'mh_monsuc_rank_pending_beta4_v1';
+const MONSUC_RANK_SENT_B4_KEY = 'mh_monsuc_rank_sent_beta4_v1';
 const MONSUC_RANK_PENDING_MAX = 50;
 const MONSUC_RANK_SENT_MAX = 50;
 const MONSUC_RANK_QUEUE_MAX = 5;
@@ -52,9 +54,9 @@ const monsucRankLineageName = id => {
   const l = typeof MONSTER_LINEAGES !== 'undefined' && MONSTER_LINEAGES ? MONSTER_LINEAGES[id] : null;
   return l && l.name ? l.name : '？？？';
 };
-const monsucRankEngineVersion = () => {
-  const S = typeof globalThis !== 'undefined' && globalThis ? globalThis['MONHERO_SUCCESS'] : null;
-  return S && Number.isInteger(S.VERSION) ? S.VERSION : 1;
+const monsucRankVersionOk = (beta, version) => {
+  if (beta === 4) return Number.isInteger(version) && version >= 10 && version <= 1000;
+  return [1, 2, 3].includes(beta) && Number.isInteger(version) && version >= 1 && version <= 9;
 };
 const monsucRankMonOf = species => {
   if (typeof species !== 'string' || typeof ALL_PLAYER_MONSTERS === 'undefined' || !ALL_PLAYER_MONSTERS || typeof ALL_PLAYER_MONSTERS !== 'object') return null;
@@ -102,19 +104,21 @@ const monsucRankSentHas = (sentList, rawId) => {
   const t = monsucRankTailOf(rawId);
   return sentList.some(id => typeof id === 'string' && id.endsWith(`-${t}`));
 };
-const monsucRankSentList = async () => {
+const monsucRankSentKey = beta => beta === 4 ? MONSUC_RANK_SENT_B4_KEY : MONSUC_RANK_SENT_KEY;
+const monsucRankPendingKey = beta => beta === 4 ? MONSUC_RANK_PENDING_B4_KEY : MONSUC_RANK_PENDING_KEY;
+const monsucRankSentList = async beta => {
   try {
-    const v = await storeGet(MONSUC_RANK_SENT_KEY, [], false);
+    const v = await storeGet(monsucRankSentKey(beta), [], false);
     return Array.isArray(v) ? v.filter(x => typeof x === 'string').slice(-MONSUC_RANK_SENT_MAX) : [];
   } catch (_) {
     return [];
   }
 };
-const monsucRankMarkSent = async runId => {
-  const list = await monsucRankSentList();
+const monsucRankMarkSent = async (runId, beta) => {
+  const list = await monsucRankSentList(beta);
   if (list.includes(runId)) return;
   try {
-    await storeSet(MONSUC_RANK_SENT_KEY, list.concat([runId]).slice(-MONSUC_RANK_SENT_MAX), false);
+    await storeSet(monsucRankSentKey(beta), list.concat([runId]).slice(-MONSUC_RANK_SENT_MAX), false);
   } catch (_) {}
 };
 const monsucRankQueue = async () => {
@@ -130,24 +134,24 @@ const monsucRankQueueSave = async list => {
     await storeSet(MONSUC_RANK_QUEUE_KEY, list.slice(-MONSUC_RANK_QUEUE_MAX), false);
   } catch (_) {}
 };
-const monsucRankPendingList = async () => {
+const monsucRankPendingList = async beta => {
   try {
-    const v = await storeGet(MONSUC_RANK_PENDING_KEY, [], false);
-    return Array.isArray(v) ? v.filter(x => x && typeof x === 'object' && typeof x.raw_id === 'string').slice(-MONSUC_RANK_PENDING_MAX) : [];
+    const v = await storeGet(monsucRankPendingKey(beta), [], false);
+    return Array.isArray(v) ? v.filter(x => x && typeof x === 'object' && typeof x.raw_id === 'string' && (!x.run_id || typeof x.run_id === 'string') && beta === 4 === (x.rank_beta === 4) && monsucRankVersionOk(x.rank_beta === undefined ? 1 : x.rank_beta, x.engine_version === undefined ? 1 : x.engine_version)).slice(-MONSUC_RANK_PENDING_MAX) : [];
   } catch (_) {
     return [];
   }
 };
-const monsucRankPendingSave = async list => {
+const monsucRankPendingSave = async (list, beta) => {
   try {
-    await storeSet(MONSUC_RANK_PENDING_KEY, list.slice(-MONSUC_RANK_PENDING_MAX), false);
+    await storeSet(monsucRankPendingKey(beta), list.slice(-MONSUC_RANK_PENDING_MAX), false);
   } catch (_) {}
 };
-const monsucRankPendingDrop = async rawId => {
+const monsucRankPendingDrop = async (rawId, beta) => {
   const t = monsucRankTailOf(rawId);
-  const list = await monsucRankPendingList();
+  const list = await monsucRankPendingList(beta);
   const next = list.filter(x => monsucRankTailOf(x.raw_id) !== t);
-  if (next.length !== list.length) await monsucRankPendingSave(next);
+  if (next.length !== list.length) await monsucRankPendingSave(next, beta);
 };
 let monsucRankMigratedCache = false;
 const monsucRankMigrate = async () => {
@@ -176,13 +180,16 @@ const monsucRankMigrate = async () => {
 };
 const monsucRankPendingCount = async () => {
   await monsucRankMigrate();
-  return (await monsucRankPendingList()).length;
+  return (await monsucRankPendingList()).length + (await monsucRankPendingList(4)).length;
 };
-const monsucRankStatusOf = async rawId => {
-  if (monsucRankSentHas(await monsucRankSentList(), rawId)) return 'sent';
-  await monsucRankMigrate();
+const monsucRankStatusOf = async (rawId, beta) => {
+  if (beta !== 4) await monsucRankMigrate();
   const t = monsucRankTailOf(rawId);
-  return (await monsucRankPendingList()).some(x => monsucRankTailOf(x.raw_id) === t) ? 'pending' : null;
+  for (const group of beta == null ? [1, 4] : [beta]) {
+    if (monsucRankSentHas(await monsucRankSentList(group), rawId)) return 'sent';
+    if ((await monsucRankPendingList(group)).some(x => monsucRankTailOf(x.raw_id) === t)) return 'pending';
+  }
+  return null;
 };
 const MONSUC_RANK_B2_AIDS = Object.freeze(['mua']);
 const monsucRankB3Ok = run => {
@@ -194,8 +201,8 @@ const monsucRankB3Ok = run => {
   return false;
 };
 const monsucRankB3Rel = () => typeof msxBeta3Rel === 'function' && msxBeta3Rel();
-const monsucRankBetaNow = () => monsucRankB3Rel() ? 3 : 2;
-const monsucRankBetaTabs = () => monsucRankB3Rel() ? [3, 2, 1] : [2, 1];
+const monsucRankBetaNow = () => typeof msxBeta4Rel === 'function' && msxBeta4Rel() ? 4 : monsucRankB3Rel() ? 3 : 2;
+const monsucRankBetaTabs = () => [4, 3, 2, 1].slice(4 - monsucRankBetaNow());
 const MONSUC_RANK_APT = ['G', 'F', 'E', 'D', 'C', 'B', 'A', 'S', 'S+', 'SS', 'SS+', 'M'];
 const monsucRankRowOf = ({
   owner,
@@ -205,10 +212,13 @@ const monsucRankRowOf = ({
   colors,
   userName
 }) => {
-  if (!run || typeof run !== 'object') return null;
+  if (!run || typeof run !== 'object' || run.rankInvalid === 1) return null;
   if (!['done', 'lost'].includes(run.over) && run.retired !== true) return null;
   if (run.over === 'gameover') return null;
-  if (run.rankBeta === 3) {
+  const beta = run.rankBeta === undefined ? 1 : run.rankBeta;
+  const version = run.v === undefined ? 1 : run.v;
+  if (!monsucRankVersionOk(beta, version)) return null;
+  if (beta === 3 || beta === 4) {
     if (!monsucRankB3Ok(run)) return null;
   } else {
     if (run.afit !== undefined) return null;
@@ -255,8 +265,8 @@ const monsucRankRowOf = ({
     lv: monsucRankClamp(Math.round(monsucRankNum(e.lv !== undefined ? e.lv : run.lv, 1)), 1, 99),
     loyal: monsucRankClamp(Math.round(monsucRankNum(e.loyal)), 0, 100),
     pop: monsucRankClamp(Math.round(monsucRankNum(e.pop !== undefined ? e.pop : run.pop)), 0, 100),
-    engine_version: monsucRankEngineVersion(),
-    rank_beta: run.rankBeta === 3 ? 3 : run.rankBeta === 2 ? 2 : 1,
+    engine_version: version,
+    rank_beta: beta,
     coach: typeof run.aid === 'string' && /^[a-z]{1,16}$/.test(run.aid) ? run.aid : null
   };
 };
@@ -264,7 +274,8 @@ const monsucRankPost = async (owner, key, row) => {
   const ac = typeof AbortController === 'function' ? new AbortController() : null;
   const timer = ac ? setTimeout(() => ac.abort(), MONSUC_RANK_TIMEOUT_MS) : null;
   try {
-    const r = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${row.rank_beta === 3 ? 'monsuc_rank_submit_beta3' : row.rank_beta === 2 ? 'monsuc_rank_submit_beta2' : 'monsuc_rank_submit'}`, {
+    const rpc = row.rank_beta === 4 ? 'monsuc_rank_submit_beta4' : row.rank_beta === 3 ? 'monsuc_rank_submit_beta3' : row.rank_beta === 2 ? 'monsuc_rank_submit_beta2' : 'monsuc_rank_submit';
+    const r = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${rpc}`, {
       method: 'POST',
       headers: SB_HEADERS,
       body: JSON.stringify({
@@ -309,8 +320,8 @@ const monsucRankSendPending = async (me, entry) => {
   if (!row.run_id) row.run_id = monsucRankRunId(me.owner, entry.raw_id);
   const r = await monsucRankPost(me.owner, me.key, row);
   if (r.ok) {
-    await monsucRankMarkSent(row.run_id);
-    await monsucRankPendingDrop(entry.raw_id);
+    await monsucRankMarkSent(row.run_id, row.rank_beta);
+    await monsucRankPendingDrop(entry.raw_id, row.rank_beta);
     return {
       ok: true,
       power: r.power,
@@ -320,7 +331,7 @@ const monsucRankSendPending = async (me, entry) => {
       lineage: row.lineage
     };
   }
-  if (['bad', 'over_cap', 'locked'].includes(r.reason)) await monsucRankPendingDrop(entry.raw_id);
+  if (['bad', 'over_cap', 'locked'].includes(r.reason)) await monsucRankPendingDrop(entry.raw_id, row.rank_beta);
   return {
     ok: false,
     reason: r.reason || 'network'
@@ -361,13 +372,14 @@ const monsucRankSubmit = async ({
       ok: false,
       reason: 'skip'
     };
-    await monsucRankMigrate();
+    const beta = draft.rank_beta;
+    if (beta !== 4) await monsucRankMigrate();
     const rawId = String(run.id);
-    if (monsucRankSentHas(await monsucRankSentList(), rawId)) return {
+    if (monsucRankSentHas(await monsucRankSentList(beta), rawId)) return {
       ok: false,
       reason: 'skip'
     };
-    const pending = await monsucRankPendingList();
+    const pending = await monsucRankPendingList(beta);
     let entry = pending.find(x => monsucRankTailOf(x.raw_id) === monsucRankTailOf(rawId));
     if (!entry) {
       entry = {
@@ -375,7 +387,7 @@ const monsucRankSubmit = async ({
         run_id: null,
         raw_id: rawId
       };
-      await monsucRankPendingSave(pending.concat([entry]));
+      await monsucRankPendingSave(pending.concat([entry]), beta);
     }
     const me = typeof masmonPvpSelf === 'function' ? await masmonPvpSelf(true) : null;
     if (!me) return {
@@ -401,57 +413,53 @@ const monsucRankSubmit = async ({
     };
   }
 };
-const monsucRankFlush = async () => {
+const monsucRankFlush = async preferredBeta => {
   try {
     if (!monsucRankOn()) return {
       ok: false,
       reason: 'off'
     };
     await monsucRankMigrate();
-    let pending = await monsucRankPendingList();
-    if (pending.length === 0) return {
-      ok: true,
-      left: 0
-    };
-    const sent = await monsucRankSentList();
-    const rest = pending.filter(x => !(x.run_id && sent.includes(x.run_id)) && !monsucRankSentHas(sent, x.raw_id));
-    if (rest.length !== pending.length) {
-      await monsucRankPendingSave(rest);
-      pending = rest;
-    }
-    if (pending.length === 0) return {
-      ok: true,
-      left: 0
-    };
-    const me = typeof masmonPvpSelf === 'function' ? await masmonPvpSelf(true) : null;
-    if (!me) return {
-      ok: false,
-      reason: 'no_id',
-      left: pending.length
-    };
-    let target = null;
-    let marked = false;
-    for (const e of pending) {
-      if (e.run_id && !e.run_id.startsWith(`${me.owner}-`)) {
-        if (!e.held) {
-          e.held = true;
-          marked = true;
+    let me = null;
+    for (const group of preferredBeta === 4 ? [4, 1] : [1, 4]) {
+      const pending = await monsucRankPendingList(group);
+      if (!pending.length) continue;
+      const sent = await monsucRankSentList(group);
+      const rest = pending.filter(x => !(x.run_id && sent.includes(x.run_id)) && !monsucRankSentHas(sent, x.raw_id));
+      let changed = rest.length !== pending.length;
+      if (!me && rest.length && typeof masmonPvpSelf === 'function') me = await masmonPvpSelf(true);
+      let target = null;
+      if (me) {
+        for (const e of rest) {
+          if (e.run_id && !e.run_id.startsWith(`${me.owner}-`)) {
+            if (!e.held) {
+              e.held = true;
+              changed = true;
+            }
+            continue;
+          }
+          target = e;
+          break;
         }
-        continue;
       }
-      target = e;
-      break;
+      if (changed) await monsucRankPendingSave(rest, group);
+      if (!rest.length) continue;
+      if (!me) break;
+      if (!target) continue;
+      const r = await monsucRankSendPending(me, target);
+      return {
+        ...r,
+        left: await monsucRankPendingCount()
+      };
     }
-    if (marked) await monsucRankPendingSave(pending);
-    if (!target) return {
+    const left = await monsucRankPendingCount();
+    return left ? {
       ok: false,
       reason: 'no_id',
-      left: pending.length
-    };
-    const r = await monsucRankSendPending(me, target);
-    return {
-      ...r,
-      left: (await monsucRankPendingList()).length
+      left
+    } : {
+      ok: true,
+      left: 0
     };
   } catch (_) {
     return {
@@ -495,13 +503,13 @@ const monsucRankViewOf = (lineage, beta) => {
   const lin = typeof lineage === 'string' && /^[A-Za-z_]{1,32}$/.test(lineage) ? lineage : null;
   return {
     lin,
-    view: (lin ? 'monsuc_rank_lineage' : 'monsuc_rank_all') + (beta === 3 ? '_beta3' : beta === 2 ? '_beta2' : ''),
+    view: (lin ? 'monsuc_rank_lineage' : 'monsuc_rank_all') + (beta === 4 ? '_beta4' : beta === 3 ? '_beta3' : beta === 2 ? '_beta2' : ''),
     where: lin ? `&lineage=eq.${lin}` : '',
     limit: lin ? MONSUC_RANK_LIMIT_LINEAGE : MONSUC_RANK_LIMIT_ALL
   };
 };
 const monsucRankReadTop = async ({
-  beta = 2,
+  beta = monsucRankBetaNow(),
   lineage = null
 } = {}) => {
   const {
@@ -515,7 +523,7 @@ const monsucRankReadTop = async ({
     if (top) break;
   }
   if (!top) return null;
-  const sent = (await monsucRankSentList()).filter(id => /^[A-Za-z0-9_-]{1,64}-[A-Za-z0-9]{6,32}$/.test(id));
+  const sent = (await monsucRankSentList(beta)).filter(id => /^[A-Za-z0-9_-]{1,64}-[A-Za-z0-9]{6,32}$/.test(id));
   return {
     rows: top.rows,
     total: top.total,
@@ -523,7 +531,7 @@ const monsucRankReadTop = async ({
   };
 };
 const monsucRankReadMine = async ({
-  beta = 2,
+  beta = monsucRankBetaNow(),
   lineage = null,
   sent = []
 } = {}) => {
@@ -540,8 +548,15 @@ const monsucRankReadMine = async ({
   }
   return m && m.rows[0] ? m.rows[0] : null;
 };
+const monsucRankReadRun = async (rawId, beta) => {
+  const sent = (await monsucRankSentList(beta)).filter(id => monsucRankSentHas([id], rawId));
+  return monsucRankReadMine({
+    beta,
+    sent
+  });
+};
 const monsucRankRead = async ({
-  beta = 2,
+  beta = monsucRankBetaNow(),
   lineage = null
 } = {}) => {
   const top = await monsucRankReadTop({
@@ -1122,7 +1137,7 @@ function MonsucRankScreen({
     className: "text-yellow-300 font-black"
   }, mine.place, "位")) : null), pendLeft > 0 && React.createElement("div", {
     className: "text-[11px] font-black text-amber-300 mt-1"
-  }, "登録待ち ", pendLeft, "件")), React.createElement("div", {
+  }, "全ての版で登録待ち ", pendLeft, "件")), React.createElement("div", {
     ref: listRef,
     className: "flex-1 overflow-y-auto px-3 py-2 space-y-1.5"
   }, !on && React.createElement("div", {
@@ -1154,7 +1169,7 @@ function MonsucRankScreen({
     className: "block text-[16px] font-black text-white"
   }, "まだだれも載っていません"), React.createElement("span", {
     className: "block text-[13px] font-bold text-slate-300"
-  }, "育て終えると、ここに載ります")), on && !loading && failed && data && React.createElement("div", {
+  }, beta === monsucRankBetaNow() ? '育て終えると、ここに載ります' : `β${beta}で始めた育成の記録です`)), on && !loading && failed && data && React.createElement("div", {
     className: "flex items-center justify-center gap-2 rounded-xl border border-amber-400/50 bg-amber-900/30 px-3 py-2 text-[12px] font-bold text-amber-200"
   }, "新しい順位を読めませんでした", React.createElement("button", {
     type: "button",
@@ -1177,7 +1192,7 @@ function MonsucRankScreen({
   }, React.createElement("ul", {
     className: "space-y-2 text-[13px] font-bold leading-relaxed text-slate-100",
     style: typeof JA_LABEL_STYLE !== 'undefined' ? JA_LABEL_STYLE : undefined
-  }, React.createElement("li", null, "育て終えたモンスターが、育てたときの総合力で並びます"), React.createElement("li", null, "育てたモンスターごとに全部載ります(同じ人が何体でも)"), React.createElement("li", null, "助手マスモンのランキングとは別です"), React.createElement("li", null, "血統は、モンスターの種類のまとまりです"))), lineagePickerOpen && React.createElement(MonsucRankLineageSheet, {
+  }, React.createElement("li", null, "育て終えたモンスターが、育てたときの総合力で並びます"), monsucRankBetaNow() === 4 && React.createElement("li", null, "β4から、編成の仲間の高い能力が次の育成に与える効果が緩やかになりました。順位は育成を始めた版ごとに分かれます。以前の記録はβ3・β2・β1で見られます。"), React.createElement("li", null, "育てたモンスターごとに全部載ります(同じ人が何体でも)"), React.createElement("li", null, "助手マスモンのランキングとは別です"), React.createElement("li", null, "血統は、モンスターの種類のまとまりです"))), lineagePickerOpen && React.createElement(MonsucRankLineageSheet, {
     lineages: lineages,
     tab: tab,
     lineage: lineage,

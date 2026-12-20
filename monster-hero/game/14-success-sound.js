@@ -1,3 +1,22 @@
+const msxStoryMusic = (aid, ep, index = 0) => {
+  if (ep === 4) return index === 0 ? 'storyPause' : 'storyPiano';
+  if (aid === 'mua') {
+    if (ep === 2) return index === 0 ? 'storyProfile' : index < 3 ? 'storyPause' : 'storyPiano';
+    if (ep === 3 && index >= 2) return 'storyPiano';
+    if (ep === 'special' && index >= 3) return 'storyPiano';
+  }
+  if (aid === 'atsu') {
+    if (ep === 2 && index < 2) return 'storyPause';
+    if (ep === 3 && index >= 3 || ep === 'special') return 'storyPiano';
+  }
+  if (aid === 'kiki') {
+    if (ep === 1 && index < 2) return 'storyPause';
+    if (ep === 2) return index < 2 ? 'storyPause' : 'storyPiano';
+    if (ep === 3) return index < 1 ? 'storyPause' : 'storyPiano';
+    if (ep === 'special') return index < 3 ? 'storyPause' : 'storyPiano';
+  }
+  return 'storyProfile';
+};
 const SuccessSound = (() => {
   let active = false;
   let epoch = 0;
@@ -54,6 +73,15 @@ const SuccessSound = (() => {
   const bgm = (sceneId, season) => {
     const a = audio();
     if (!a || !active || !tableOk()) return null;
+    if (sceneOf(sceneId)?.silence) {
+      clearLater();
+      onceKey = null;
+      try {
+        if (curBgm !== '' || a.currentBgmKey?.()) a.stopBGM();
+      } catch (e) {}
+      curBgm = '';
+      return null;
+    }
     const key = successSoundBgm(sceneId, season);
     if (!key || !knownTrack(key)) return null;
     let now = key;

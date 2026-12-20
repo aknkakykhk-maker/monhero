@@ -1413,6 +1413,8 @@ function MsxBest3({
   run
 }) {
   msxB3EnsureCss();
+  const beta4 = !!(run && run.s && run.s.rankBeta === 4);
+  const [book, setBook] = React.useState(false);
   const calm = msxB3Calm();
   const MSX_B3_ROW = msxB3Row();
   const [go, setGo] = React.useState(calm);
@@ -1481,15 +1483,20 @@ function MsxBest3({
     }
   }), React.createElement("div", {
     className: "v-stamp msx-pop msx-b3-hero",
-    style: {
-      top: '6%'
-    },
     "data-msx-best3-hero": true
   }, run.nick || msxMonName(run.s.species), React.createElement("small", null, "総合力 ", React.createElement("b", {
     "data-msx-best3-count": true
   }, fmt(cnt))))) : null, React.createElement("div", {
-    className: "v-h"
-  }, "🏆 自分だけのベスト3", React.createElement("small", null, "これまでに育てたモンスターの、総合力の上位3つ")), React.createElement("div", {
+    className: "v-h msx-b3-head"
+  }, React.createElement("div", null, "自分だけのベスト3", React.createElement("small", null, beta4 ? 'β4' : 'β1〜3', "・総合力の上位3体")), React.createElement(PlateButton, {
+    thin: true,
+    "data-msx-record-open": true,
+    "aria-haspopup": "dialog",
+    onClick: () => setBook(true)
+  }, "記録帳")), book ? React.createElement(MsxRecordBook, {
+    beta4: beta4,
+    onClose: () => setBook(false)
+  }) : null, React.createElement("div", {
     className: `msx-b3${go ? ' go' : ''}${calm ? ' calm' : ''}`,
     "data-msx-best3": inIt ? b.place + 1 : 0,
     style: {
@@ -1547,7 +1554,76 @@ function MsxBest3({
     text: inIt ? first ? '「はじめての記録! ここから記録を伸ばしていこうね!」' : b.place === 0 ? '「自己ベスト更新! いちばん強いモンスターが生まれたね!」' : `「ベスト3に入ったよ! ${b.place + 1}番目!」` : '「次はベスト3をめざそ!」'
   }) : null);
 }
+function MsxRecordBook({
+  beta4,
+  onClose
+}) {
+  const [current, setCurrent] = React.useState(beta4);
+  return React.createElement(ModalSheet, {
+    key: String(current),
+    title: "育成の記録帳",
+    onClose: onClose,
+    bodyClassName: "msx-book",
+    dataProps: {
+      'data-msx-record': current ? '4' : 'previous'
+    }
+  }, React.createElement(SegSwitch, {
+    "aria-label": "記録の版",
+    items: [{
+      id: true,
+      label: 'β4'
+    }, {
+      id: false,
+      label: 'β1〜3'
+    }],
+    value: current,
+    onChange: setCurrent
+  }), React.createElement(MsxBookEntries, {
+    beta4: current
+  }));
+}
+function MsxBookEntries({
+  beta4
+}) {
+  const [data, setData] = React.useState(undefined);
+  const [count, setCount] = React.useState(20);
+  React.useEffect(() => {
+    let alive = true;
+    msxR3ReadBook(beta4).then(v => {
+      if (alive) setData(v);
+    }, () => {
+      if (alive) setData(null);
+    });
+    return () => {
+      alive = false;
+    };
+  }, [beta4]);
+  if (!data) return React.createElement("p", {
+    role: "status"
+  }, data === undefined ? '読み込んでいます…' : '記録を読み込めませんでした。');
+  const row = (e, mark) => React.createElement("div", {
+    key: e.id,
+    className: "msx-book-entry"
+  }, React.createElement("small", null, mark), React.createElement("span", null, e.nick || msxMonName(e.species)), React.createElement("b", null, e.rank), React.createElement("strong", null, msxFmt(e.power)));
+  return React.createElement(React.Fragment, null, React.createElement("h4", null, "総合力ベスト3"), data.best3.length ? data.best3.map((e, i) => row(e, i + 1 + '位')) : React.createElement("p", null, "まだ記録がありません。"), React.createElement("h4", null, "育成履歴 ・ 計", msxFmt(data.total), "体"), data.list.length ? React.createElement("p", null, "新しい順に", data.list.length, "件まで表示") : React.createElement("p", null, "育成が終わったモンスターがここに並びます。"), data.list.slice(0, count).map((e, i) => row(e, msxFmt(data.total - i))), data.list.length > count ? React.createElement(PlateButton, {
+    thin: true,
+    wide: true,
+    onClick: () => setCount(count + 20)
+  }, "続きを見る") : null);
+}
 const MSX_B3_CSS = `
+.msx .msx-b3-head{display:flex;justify-content:space-between;align-items:center;gap:4px}
+.msx .msx-b3-head button.mhg-plate,.msx-book button.mhg-plate{min-height:44px;font-size:13px;flex:none}
+.msx-book{font-size:13px;font-variant-numeric:tabular-nums}
+.msx-book .mhg-seg{width:100%}
+.msx-book h4{margin:12px 0 4px;font-size:16px}
+.msx-book p{color:#cbd5e1;margin:4px 0 8px}
+.msx-book-entry{display:grid;align-items:center;grid-template-columns:auto 1fr 3em auto;gap:8px;padding:8px 0;border-bottom:1px solid #475569}
+.msx-book-entry small{min-width:3em;font-size:11px;color:#cbd5e1}
+.msx-book-entry span{overflow-wrap:anywhere}
+.msx-book-entry b{text-align:center;color:#a5f3fc}
+.msx-book-entry strong{min-width:4em;text-align:right;color:#fde047}
+.msx-book button.mhg-plate{margin-top:8px}
 .msx-b3{position:relative;margin:4px 0 6px;overflow:hidden;flex:none} /* 縦の並びの中で縮ませない(3行が必ず入る) */
 .msx-b3 .slot{position:absolute;left:0;right:0;border-radius:12px;border:1.5px dashed #47556988;display:flex;align-items:center;gap:8px;padding:0 10px}
 .msx-b3 .slot .none{flex:1;text-align:center;color:#94a3b8;font-size:12px;font-weight:800}
@@ -1558,7 +1634,13 @@ const MSX_B3_CSS = `
 .msx-b3 .pl.p1{background:linear-gradient(#fde68a,#d97706);color:#422006}.msx-b3 .pl.p2{background:linear-gradient(#f1f5f9,#94a3b8);color:#1e293b}.msx-b3 .pl.p3{background:linear-gradient(#fdba74,#b45309);color:#431407}
 .msx-b3 .row img{width:40px;height:min(40px,100%);object-fit:contain;flex:0 0 auto}
 .msx-b3 .row .nm{flex:1;min-width:0;font-size:13px;font-weight:900;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.msx .v-stamp.msx-b3-hero{font-size:28px;color:#fff;-webkit-text-stroke:0;background:#0f172acc;padding:6px 16px;border-radius:0;transform:none;text-shadow:0 2px 0 #000,0 0 6px #000}.msx .msx-b3-hero small{color:#fff}.msx .msx-b3-hero small b{color:#fde047;font-size:1.2em}
+.msx [data-msx-best3-scene]{container:msx-best / size}
+.msx .v-stamp.msx-b3-hero{top:4%;font-size:28px;color:#fff;-webkit-text-stroke:0;background:#0f172acc;padding:6px 16px;border-radius:0;transform:none;text-shadow:0 2px 0 #000,0 0 6px #000}.msx .msx-b3-hero small{color:#fff;transform:none}.msx .msx-b3-hero small b{color:#fde047;font-size:1.2em}
+/* 低い場面では名前と総合力の帯で顔を隠さないよう横に並べる */
+@container msx-best (max-height:360px){
+  .msx .v-scene[data-msx-best3-scene] .mon,.msx .v-scene[data-msx-best3-scene] .gr{left:74%;max-width:50%}
+  .msx .v-stamp.msx-b3-hero{top:0;bottom:0;right:51%;height:max-content;margin:auto 0;padding:10px 4px;font-size:clamp(15px,5.2cqw,24px);white-space:normal;overflow-wrap:anywhere}
+}
 .msx-b3 .row .nm small{display:inline-block;margin-left:6px;padding:1px 6px;border-radius:8px;background:#fde047;color:#422006;font-size:10px}
 .msx-b3 .row .rk{font-size:13px;font-weight:900;color:#a5f3fc;min-width:26px;text-align:center}
 .msx-b3 .row .pw{font-size:16px;font-weight:900;color:#fde047;min-width:62px;text-align:center}
@@ -2654,6 +2736,7 @@ const msxIsEnsureCss = () => {
 const MSX_SEEN_KEY = 'mh_monsuc_event_seen_v1';
 const MSX_SEEN_MAX = 4000;
 const msxSeenId = k => typeof k === 'string' && k.length > 0 && k.length <= 72 && /^[A-Za-z0-9._-]+$/.test(k);
+const msxSeenEndId = k => msxSeenId(k) && /^story\.[A-Za-z0-9_-]+\.ep4\.(good|bitter)$/.test(k);
 const msxSeenNorm = raw => {
   const o = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
   const map = m => {
@@ -2663,10 +2746,18 @@ const msxSeenNorm = raw => {
     });
     return out;
   };
+  const ends = {};
+  if (o.ends && typeof o.ends === 'object' && !Array.isArray(o.ends)) {
+    Object.keys(o.ends).slice(0, MSX_SEEN_MAX).forEach(k => {
+      if (msxSeenEndId(k) && o.ends[k] === 1) ends[k] = 1;
+    });
+  }
   return {
+    ...o,
     v: 1,
     ch: map(o.ch),
-    ev: map(o.ev)
+    ev: map(o.ev),
+    ends
   };
 };
 let msxSeenCache = null;
@@ -2686,30 +2777,36 @@ const msxSeenLoad = () => {
   });
   return msxSeenLoading;
 };
-const msxSeenMark = (evId, c = null) => {
+let msxSeenWriting = Promise.resolve();
+const msxSeenMark = (evId, c = null, end = null) => {
   if (!msxSeenId(evId)) return;
   if (!msxSeenCache) {
-    msxSeenLoad().then(() => msxSeenMark(evId, c));
+    msxSeenLoad().then(() => msxSeenMark(evId, c, end));
     return;
   }
   const chId = c != null && c !== '' ? `${evId}.${c}` : null;
   const addEv = !msxSeenCache.ev[evId];
   const addCh = chId && msxSeenId(chId) && !msxSeenCache.ch[chId];
-  if (!addEv && !addCh) return;
-  msxSeenCache = {
-    v: 1,
-    ev: addEv ? {
-      ...msxSeenCache.ev,
-      [evId]: 1
-    } : msxSeenCache.ev,
-    ch: addCh ? {
-      ...msxSeenCache.ch,
-      [chId]: 1
-    } : msxSeenCache.ch
+  const endId = end === 'good' || end === 'bitter' ? `${evId}.${end}` : null;
+  const addEnd = msxSeenEndId(endId) && !msxSeenCache.ends[endId];
+  if (!addEv && !addCh && !addEnd) return;
+  const next = {
+    ...msxSeenCache
   };
-  try {
-    if (typeof storeSet === 'function') Promise.resolve(storeSet(MSX_SEEN_KEY, msxSeenCache)).catch(() => {});
-  } catch (e) {}
+  if (addEv) next.ev = {
+    ...next.ev,
+    [evId]: 1
+  };
+  if (addCh) next.ch = {
+    ...next.ch,
+    [chId]: 1
+  };
+  if (addEnd) next.ends = {
+    ...next.ends,
+    [endId]: 1
+  };
+  msxSeenCache = next;
+  if (typeof storeSet === 'function') msxSeenWriting = msxSeenWriting.then(() => storeSet(MSX_SEEN_KEY, next)).catch(() => {});
   msxSeenNotify();
 };
 const useMsxSeen = () => {
@@ -3006,6 +3103,54 @@ const msxDexList = () => {
   });
   return out;
 };
+function MsxDexEnding({
+  open,
+  seen,
+  se,
+  scene,
+  ctx,
+  who
+}) {
+  const [picked, setPicked] = React.useState(null);
+  const labels = {
+    good: 'いい結末',
+    bitter: 'ほろ苦い結末'
+  };
+  const available = Object.keys(labels).filter(k => seen.ends[`${open.id}.${k}`] || k === 'good' && seen.ev[`story.${open.aid}.special`]);
+  const active = available.includes(picked) ? picked : available[0];
+  if (!active) return React.createElement("div", {
+    className: "ln",
+    "data-msx-dex-missing": true
+  }, "結末の記録がないため、ここまで読めます。");
+  let ending = null;
+  try {
+    if (se && typeof se.event === 'function') ending = se.event(`${scene}.${active}`, ctx);
+  } catch (e) {}
+  return React.createElement(React.Fragment, null, available.length > 1 ? React.createElement("div", {
+    className: "mdx-tabs mdx-ends",
+    role: "group",
+    "aria-label": "第4話の結末"
+  }, available.map(k => React.createElement("button", {
+    key: k,
+    type: "button",
+    className: active === k ? 'on' : '',
+    "aria-pressed": active === k,
+    onClick: () => setPicked(k),
+    "data-msx-dex-end": k
+  }, labels[k]))) : React.createElement("div", {
+    className: "ln msx-dex-picked"
+  }, labels[active]), React.createElement("div", {
+    "aria-live": "polite",
+    "data-msx-dex-ending": active
+  }, ending && ending.lines.length ? ending.lines.map(l => React.createElement("div", {
+    key: l.id,
+    className: "ln"
+  }, who(l) ? React.createElement("span", {
+    className: "who"
+  }, who(l)) : null, who(l) ? `「${l.t}」` : l.t)) : React.createElement("div", {
+    className: "ln"
+  }, "結末を読み込めません。もう一度開いてください。")));
+}
 function MsxDex({
   aid = 'mua',
   nick = '',
@@ -3071,9 +3216,10 @@ function MsxDex({
   }) : null;
   const who = l => l.who === 'narr' ? null : l.who === 'issa' ? 'イッサ博士' : l.who === 'mon' ? nick || 'モンスター' : typeof msxAidName === 'function' ? msxAidName(l.who) : l.who;
   const chOf = x => {
+    if (x.ep != null) return ev0 && Array.isArray(ev0.choices) ? ev0.choices.map(ch => ch.c) : [];
     const E = msxSuc && msxSuc.SUC && msxSuc.SUC.events;
     const e = E && E.BY_ID ? E.BY_ID[x.id] : null;
-    return e && e.ch && (e.ch.a || e.ch.b) ? Object.keys(e.ch) : x.ep ? ['a', 'b'] : x.id === 'issa' && typeof MSX_ISSA_KEYS !== 'undefined' ? MSX_ISSA_KEYS.map(k => k.key) : [];
+    return e && e.ch && (e.ch.a || e.ch.b) ? Object.keys(e.ch) : x.id === 'issa' && typeof MSX_ISSA_KEYS !== 'undefined' ? MSX_ISSA_KEYS.map(k => k.key) : [];
   };
   const aidOpen = a => typeof msxBetaAidOk !== 'function' || msxBetaAidOk(a) || a === aid;
   const eps = msxSuc && msxSuc.SUC && msxSuc.SUC.ASTORY ? msxSuc.SUC.ASTORY.eps : [];
@@ -3179,12 +3325,22 @@ function MsxDex({
       className: "ln"
     }, who(l) ? React.createElement("span", {
       className: "who"
-    }, who(l)) : null, who(l) ? `「${l.t}」` : l.t)) : null) : null, chosen && cont ? null : ev0 ? ev0.lines.slice(0, 8).map((l, i) => React.createElement("div", {
+    }, who(l)) : null, who(l) ? `「${l.t}」` : l.t)) : null) : null, chosen && cont ? null : ev0 ? ev0.lines.map((l, i) => React.createElement("div", {
       key: i,
       className: "ln"
     }, who(l) ? React.createElement("span", {
       className: "who"
-    }, who(l)) : null, who(l) ? `「${l.t}」` : l.t)) : null, chosen && cont ? null : chOf(open).length ? React.createElement("div", {
+    }, who(l)) : null, who(l) ? `「${l.t}」` : l.t)) : null, open.ep && !(ev0 && ev0.lines.length) ? React.createElement("div", {
+      className: "ln"
+    }, "お話を読み込めません。もう一度開いてください。") : null, open.ep === 4 && ev0 && ev0.lines.length > 0 ? React.createElement(MsxDexEnding, {
+      key: open.id,
+      open: open,
+      seen: seen,
+      se: se,
+      scene: scene,
+      ctx: c2,
+      who: who
+    }) : null, chosen && cont ? null : chOf(open).length ? React.createElement("div", {
       className: "chs"
     }, chOf(open).map(c => {
       const t = ev0 && ev0.choices ? (ev0.choices.find(x => x.c === c) || {}).t : open.id === 'issa' ? (MSX_ISSA_KEYS.find(k => k.key === c) || {}).name || c : c;
@@ -3250,6 +3406,10 @@ const MSX_DEX_CSS = `
 /* 分類の札は薄い板・選んだ札は押し込まれて黄(ui-rules §3-3。絵文字と橙のぼかしはやめた・r1205-045) */
 .mdx .mdx-tabs button{min-height:48px;justify-content:center;border:1px solid #55618a;border-radius:12px;margin:0 0 3px;background:#2a3350;color:#e2e8f0;padding:3px 2px;box-shadow:0 3px 0 #0c1020}
 .mdx .mdx-tabs button.on{border:2px solid #fde047;background:#151b30;color:#fde047;transform:translateY(3px);box-shadow:inset 0 2px 0 #0008}.mdx .mdx-tabs button.on small{color:#fde047}
+.mdx .mdx-tabs.mdx-ends{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.mdx .mdx-ends button{font-size:13px;line-height:1.4}
+.mdx .mdx-read .ln{font-size:13px;line-height:1.6;overflow-wrap:anywhere}
+.mdx .mdx-read .h{font-size:16px}
 .mdx .mdx-tabs button .i{font-size:15px}.mdx .mdx-tabs button small{font-size:11px;color:#cbd5e1}
 /* キャラは顔を小さくして1行に全員(一覧に高さを回す) */
 .mdx .mdx-aids{gap:2px}
@@ -3675,8 +3835,9 @@ const msxBeta3Rel = () => {
     return false;
   }
 };
+const msxBeta4Rel = () => msxBeta3Rel();
 const msxBeta3On = (dbg = false) => msxBeta3Rel() || dbg === true && msxDbgKikiRead();
-const msxRunIsB3 = run => !!(run && run.s && run.s.rankBeta === 3);
+const msxRunIsB3 = run => !!(run && run.s && (run.s.rankBeta === 3 || run.s.rankBeta === 4));
 const msxBetaAidOk = (aid, dbg = false) => MSX_BETA_AIDS.includes(aid) || MSX_BETA3_AIDS.includes(aid) && msxBeta3On(dbg);
 const MSX_WEAR_LACK = Object.freeze({
   sorashido_hosei_v1: Object.freeze(['sleep']),
@@ -3910,10 +4071,10 @@ function MsxBetaMark() {
   return React.createElement("span", {
     className: "msx-beta-mk",
     "data-msx-beta-mark": true
-  }, "β");
+  }, msxBeta4Rel() ? 'β4' : 'β');
 }
 const MSX_BETA_CSS = `
-.msx .msx-beta-mk{display:inline-block;margin-left:5px;padding:0 6px;border-radius:6px;background:#f472b6;color:#fff;font-size:11px;font-weight:900;line-height:17px;vertical-align:2px;letter-spacing:0}
+.msx .msx-beta-mk{display:inline-block;margin-left:5px;padding:0 6px;border-radius:6px;background:#9d174d;color:#fff;font-size:12px;font-weight:900;line-height:18px;vertical-align:2px;letter-spacing:0}
 .msx .msx-beta-ov{z-index:60;align-items:flex-end;padding:14px 12px 22px;background:#0b092073}
 /* ストーリー選択の説明は「ストーリー詳細」のボタンを指すので、箱を上に出し、ボタンを光らせる(箱の下に隠れていた。r1119-033 窓-13) */
 .msx .msx-beta-ov[data-msx-beta="scn"]{align-items:flex-start;padding-top:calc(14px + var(--mh-sa-top,0px))}

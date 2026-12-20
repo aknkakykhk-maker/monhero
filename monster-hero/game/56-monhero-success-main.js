@@ -340,10 +340,33 @@ const msxBandMem = {
   tp: 0
 };
 const MSX_BAND_DELTA_MS = 2600;
+function MsxRoad({
+  period,
+  turn,
+  today
+}) {
+  const left = today ? 0 : period.key === 'final' ? Math.max(1, 4 - period.at) : period.left;
+  const month = msxCalendar(turn + Math.max(0, left - 1)).month;
+  const names = ['デビュー', 'ジュニア', 'ミドル', 'プロ', '最後'];
+  return React.createElement("div", {
+    className: "msx-road",
+    "data-msx-road": left
+  }, React.createElement("div", {
+    className: "rd-goal"
+  }, left ? `${month}月の本番まで` : '今日は本番', " ", left ? React.createElement("b", null, "あと", left, "回") : null), React.createElement("div", {
+    className: "rd-track"
+  }, names.map((name, i) => React.createElement("span", {
+    key: name,
+    className: i <= period.index ? 'passed' : '',
+    "aria-current": i === period.index ? 'step' : undefined
+  }, name))));
+}
 function MsxBand({
   s,
   v,
   ev,
+  road = false,
+  today = false,
   use = 0,
   stAdd = 0,
   hpFrom = null,
@@ -395,7 +418,11 @@ function MsxBand({
     "data-msx-turn": s.turn
   }, React.createElement("div", {
     className: "v-b1"
-  }, v.period.key === 'final' ? React.createElement("div", {
+  }, road ? React.createElement(MsxRoad, {
+    period: v.period,
+    turn: s.turn,
+    today: today
+  }) : v.period.key === 'final' ? React.createElement("div", {
     className: "v-turn hf",
     "data-msx-hfband": v.period.at >= 3 ? 'day' : 3 - v.period.at
   }, React.createElement("span", {
@@ -675,7 +702,8 @@ function MsxStRow({
 function MsxPartySheet({
   s,
   tagAt,
-  onClose
+  onClose,
+  withStats = false
 }) {
   const bar = b => React.createElement("span", {
     className: "pbar"
@@ -712,7 +740,10 @@ function MsxPartySheet({
     onClick: e => e.stopPropagation(),
     role: "dialog",
     "aria-modal": "true"
-  }, React.createElement("h3", null, "編成の7体"), React.createElement("div", {
+  }, React.createElement("h3", null, withStats ? '能力・素質と編成' : '編成の7体'), withStats ? React.createElement(MsxStRow, {
+    who: s,
+    stats: s.stats
+  }) : null, React.createElement("div", {
     className: "msx-note"
   }, "親密度が", tagAt, "以上になると、いっしょにトレーニングしたときに友情タッグが起きる(棒の白い線)"), React.createElement("div", {
     className: "msx-dt-body"
@@ -1142,6 +1173,7 @@ function MonheroSuccessScreen({
       rivals = [];
     }
     const b3 = typeof msxBeta3Rel === 'function' && msxBeta3Rel();
+    const b4 = b3 && typeof msxBeta4Rel === 'function' && msxBeta4Rel();
     const fitOn = b3 || !!debug && msxDbgFitRead();
     const uk3On = b3 || !!debug && msxDbgUk3Read();
     const mua05On = b3 && cfg.aid === 'mua' || !!debug && msxDbgMua05Read();
@@ -1191,7 +1223,9 @@ function MonheroSuccessScreen({
       ...(ax3On ? {
         aidSkill3: true
       } : {}),
-      ...(b3 ? {
+      ...(b4 ? {
+        rankBeta4: true
+      } : b3 ? {
         rankBeta3: true
       } : {})
     });
@@ -1341,6 +1375,10 @@ function MonheroSuccessScreen({
       setView('home');
     }
   });
+  const betaCtx = {
+    callName: callNameOf ? callNameOf('mua') : '',
+    bond: Math.max(1, Number(bondLvOf && bondLvOf('mua')) || 1)
+  };
   let content = null;
   if (view === 'loading' || view === 'fail') content = React.createElement(React.Fragment, null, React.createElement(MsxHd, {
     back: "HOMEへ戻る",
@@ -1381,6 +1419,7 @@ function MonheroSuccessScreen({
       setLoadTry(t => t + 1);
     }
   }, "もう1度読み込む"))));else if (view === 'home') content = React.createElement(MsxHome, {
+    guideCtx: betaCtx,
     data: data,
     run: run,
     debug: debug,
@@ -1430,10 +1469,6 @@ function MonheroSuccessScreen({
     debug: debug,
     onSub: setPlaySub
   });
-  const betaCtx = {
-    callName: callNameOf ? callNameOf('mua') : '',
-    bond: Math.max(1, Number(bondLvOf && bondLvOf('mua')) || 1)
-  };
   let betaKeys = null;
   if (view === 'home' && data) {
     const raisedMons = data.box.mons.filter(m => m && m.raised);
@@ -1596,6 +1631,7 @@ function MsxHomeDeco({
   }))));
 }
 function MsxHome({
+  guideCtx,
   data,
   run,
   debug,
@@ -1612,9 +1648,9 @@ function MsxHome({
   const s = run && run.s;
   const v = s && !s.over ? SUC.peek(s) : null;
   const [dex, setDex] = useState(false);
+  const [guide, setGuide] = useState(false);
   const tiles = [onBase ? {
     key: 'bm',
-    e: '🌱',
     name: 'ベースモン',
     sub: `${(data.unlocked || []).length}体`,
     on: onBase,
@@ -1623,7 +1659,6 @@ function MsxHome({
     }
   } : null, onBox ? {
     key: 'box',
-    e: '📦',
     name: 'マスモンボックス',
     sub: `${data.box.mons.length}/${data.box.cap}`,
     on: onBox,
@@ -1632,13 +1667,11 @@ function MsxHome({
     }
   } : null, typeof MonsucRankScreen === 'function' ? {
     key: 'rank',
-    e: '🏆',
     name: 'ランキング',
     on: onRank,
     attr: {}
   } : null, typeof MsxDex === 'function' ? {
     key: 'dex',
-    e: '📖',
     name: 'イベント図鑑',
     on: () => setDex(true),
     attr: {
@@ -1652,8 +1685,18 @@ function MsxHome({
   }) : null, React.createElement(MsxHd, {
     back: "HOMEへ戻る",
     onBack: onClose,
-    sub: "モンサクルーム"
-  }), React.createElement("div", {
+    sub: "モンサクルーム",
+    right: typeof MsxBetaTalk === 'function' ? React.createElement(PlateButton, {
+      thin: true,
+      onClick: () => setGuide(true),
+      "data-msx-home-guide": true
+    }, "初回案内") : null
+  }), guide && typeof MsxBetaTalk === 'function' ? React.createElement(MsxBetaTalk, {
+    keys: ['open'],
+    ctx: guideCtx,
+    always: true,
+    onDone: () => setGuide(false)
+  }) : null, React.createElement("div", {
     className: "v-body v-hm"
   }, React.createElement("div", {
     className: "v-scene hm"
@@ -1684,27 +1727,32 @@ function MsxHome({
     "data-msx-home-cont": true
   }, React.createElement("span", {
     className: "t"
-  }, s.over ? '▶ 結果を見る' : '▶ 続きから'), React.createElement("span", {
+  }, s.over ? '▶ 結果を見る' : '▶ 続きから', typeof msxBeta4Rel === 'function' && msxBeta4Rel() ? React.createElement("small", {
+    "data-msx-run-beta": true
+  }, "\u3000β", s.rankBeta || 1) : null), React.createElement("span", {
     className: "d"
   }, run.nick, "(", msxMonName(s.species), ")・", msxAidName(s.aid), "編"), React.createElement("span", {
     className: "d2"
   }, s.over ? 'この育成は終わりました(引退の続きから)' : `${v.period.name}・残り${v.period.left}ターン`)) : React.createElement("div", {
-    className: "v-hm-lead"
-  }, "育てるモンスターを選んで、46ターンの育成を始めよう", React.createElement("small", null, "編成の6体が集まったトレーニングほど、よく伸びる")), React.createElement("button", {
-    type: "button",
-    className: s ? 'v-hm-new' : 'v-big v-hm-new',
+    className: "v-hm-lead",
+    "data-msx-home-goal": true
+  }, React.createElement("div", null, React.createElement("b", null, "まずは12月のデビュー戦へ"), "体力に気をつけて、得意な力を伸ばそう。"), "全46ターン\u3000約8〜15分\u3000途中で中断できます"), React.createElement(PlateButton, {
+    tone: "orange",
+    wide: true,
+    thin: !!s,
+    className: "v-hm-start",
     onClick: onNew,
     "data-msx-home-new": true
-  }, "🌱 新しく育成を始める"), tiles.length ? React.createElement("div", {
-    className: `v-hm-tiles${tiles.length > 3 ? ' t4' : ''}`
-  }, tiles.map(t => React.createElement("button", _extends({
+  }, "新しく育成を始める ▶"), tiles.length ? React.createElement("div", {
+    className: "v-hm-tiles t4"
+  }, tiles.map(t => React.createElement(PlateButton, _extends({
+    thin: true,
     key: t.key,
-    type: "button",
-    className: "v-hm-tile",
     onClick: t.on
-  }, t.attr), React.createElement("span", {
-    className: "e"
-  }, t.e), React.createElement("b", null, t.name === 'マスモンボックス' ? React.createElement(React.Fragment, null, "マスモン", React.createElement("wbr", null), "ボックス") : t.name), t.sub ? React.createElement("small", null, t.sub) : null))) : null, debug && React.createElement("div", {
+  }, t.attr, {
+    "aria-label": t.name,
+    gain: t.sub
+  }), t.key === 'box' ? 'ボックス' : t.name))) : null, debug && React.createElement("div", {
     className: "v-card",
     style: {
       borderColor: '#a3e63566'
@@ -1809,7 +1857,8 @@ function MsxPlay({
   const lookAid = typeof msxAidLookAid === 'function' ? msxAidLookAid(run, debug) : null;
   const v = useMemo(() => SUC.peek(s), [s]);
   const ev = useMemo(() => SUC.evaluate(s), [s]);
-  const [sub, setSub] = useState('main');
+  const [panel, setSub] = useState('main');
+  const sub = panel === 'cupStats' ? 'stats' : panel;
   const [partyOpen, setPartyOpen] = useState(false);
   const [tevAt, setTevAt] = useState({
     k: '',
@@ -1857,7 +1906,7 @@ function MsxPlay({
   const actOn = run.phase === 'result' && actAt === s.turn && typeof MsxTrainAct === 'function';
   const kiOn = run.phase === 'turn' && typeof MsxKiShow === 'function' && v.period && v.period.at === 1 && v.period.index > 0 && kiAt !== s.turn;
   const childSound = typeof MsxR3 === 'function' && (run.phase === 'battle' && !preOn || run.phase === 'over' || !!s.over || sub === 'cup' || sub === 'shugyo');
-  const soundId = childSound ? null : actOn ? 'training' : kiOn ? 'kiShow' : run.phase === 'awake' && run.out && run.out.fire && typeof MsxAwakeShow === 'function' ? 'awakeShow' : run.phase === 'awake' && run.out && run.out.fire ? run.out.fire.kind === 2 ? 'trainGreat' : 'trainLvUp' : run.phase === 'result' && run.out && MSX_REST_SOUND[run.out.kind] ? MSX_REST_SOUND[run.out.kind] : run.phase === 'result' && run.out && run.out.result ? typeof msxTfxResSound === 'function' && msxTfxResSound(run.out) || MSX_RES_SOUND[run.out.result] : run.phase === 'issa' ? 'issa' : s.over === 'gameover' ? 'gameOver' : 'main';
+  const soundId = run.phase === 'story' || childSound ? null : actOn ? 'training' : kiOn ? 'kiShow' : run.phase === 'awake' && run.out && run.out.fire && typeof MsxAwakeShow === 'function' ? 'awakeShow' : run.phase === 'awake' && run.out && run.out.fire ? run.out.fire.kind === 2 ? 'trainGreat' : 'trainLvUp' : run.phase === 'result' && run.out && MSX_REST_SOUND[run.out.kind] ? MSX_REST_SOUND[run.out.kind] : run.phase === 'result' && run.out && run.out.result ? typeof msxTfxResSound === 'function' && msxTfxResSound(run.out) || MSX_RES_SOUND[run.out.result] : run.phase === 'issa' ? 'issa' : s.over === 'gameover' ? 'gameOver' : 'main';
   msxUseScene(soundId, {
     season: msxCalendar(s.turn).season
   });
@@ -2127,6 +2176,7 @@ function MsxPlay({
     });
   };
   const phase = run.phase;
+  let field = false;
   let body = null;
   let foot = null;
   let subPanel = false;
@@ -2553,6 +2603,7 @@ function MsxPlay({
   } else if (phase === 'event' && run.out && run.out.ev || phase === 'story' && run.out && run.out.ep != null) {
     body = React.createElement(MsxEvent, {
       run: run,
+      onPause: onPause,
       setRun: setRun,
       v: v,
       ev: ev,
@@ -3418,12 +3469,15 @@ function MsxPlay({
     }) : omenK ? line(omenK === 2 ? 'turn.awake.omen2' : 'turn.awake.omen', omenK === 2 ? 'あれ…また体が光ってる？ 虹色だ…' : 'あれ？ 体がうっすら光ってない…？') : pkI.state === 'soon' && pkI.in >= 2 && !yosu && !s.cond ? line('turn.peak.soon', 'もうすぐ伸びどきが来そうだよ！') : yosu ? line(s.yosu.sabori ? 'turn.mood.sabori' : 'turn.mood.utsu', 'ようすが気になるね…') : s.cond ? line(`turn.cond.${s.cond.kind === 'away' ? 'runaway' : s.cond.kind === 'ill' ? 'sick' : 'injury'}.in`, '今日は休ませてあげよ') : line(msxStartScene(s), '今月はどうする?');
     const cal = msxCalendar(s.turn);
     const scn = msxSceneBg(s.turn);
+    field = true;
     const low = s.hp < s.hpMax * 0.3;
     const bag = Object.keys(s.bag || {}).filter(k => s.bag[k] > 0);
     body = React.createElement(React.Fragment, null, React.createElement(MsxBand, {
       s: s,
       v: v,
-      ev: ev
+      ev: ev,
+      road: true,
+      today: preOn || can.includes('retry')
     }), typeof MsxAidStrip === 'function' ? React.createElement(MsxAidStrip, {
       s: s,
       v: v
@@ -3441,6 +3495,10 @@ function MsxPlay({
       alt: ""
     }), React.createElement("div", {
       className: "sh"
+    }), React.createElement("img", {
+      className: "rd-aid",
+      alt: msxAidName(s.aid),
+      src: msxArcFullBody(s.aid, yosu || low ? 'troubled' : sayL.e || 'happy')
     }), React.createElement("div", {
       className: "msx-roam",
       "data-msx-roam": true
@@ -3489,9 +3547,9 @@ function MsxPlay({
       type: "button",
       className: "v-party row v-party-btn",
       onClick: () => setPartyOpen(true),
-      "aria-label": "編成の7体を見る",
+      "aria-label": "能力・素質と編成の7体を見る",
       "data-msx-party-open": true
-    }, React.createElement("small", null, "編成"), s.team.map((m, i) => React.createElement(MsxPf, {
+    }, React.createElement("small", null, "能力・素質", React.createElement("br", null), "編成"), s.team.map((m, i) => React.createElement(MsxPf, {
       key: i,
       m: m,
       bond: s.bond[i],
@@ -3518,11 +3576,9 @@ function MsxPlay({
     }, "🔍", React.createElement("small", null, "詳しく"))), partyOpen ? React.createElement(MsxPartySheet, {
       s: s,
       tagAt: tagAt,
+      withStats: true,
       onClose: () => setPartyOpen(false)
-    }) : null, React.createElement(MsxStRow, {
-      who: s,
-      stats: s.stats
-    }), preOn ? React.createElement("div", {
+    }) : null, preOn ? React.createElement("div", {
       className: "v-act v-act-pre",
       style: {
         gridTemplateColumns: '1fr 1.5fr'
@@ -3650,7 +3706,12 @@ function MsxPlay({
     }, React.createElement("button", {
       type: "button",
       onClick: () => setSheet('log')
-    }, "📖 記録"), React.createElement("button", {
+    }, "📖 記録"), React.createElement(MsxCupCheck, {
+      SUC: SUC,
+      s: s,
+      preOn: preOn,
+      onPoints: () => setSub('cupStats')
+    }), React.createElement("button", {
       type: "button",
       onClick: () => setSheet('menu')
     }, "☰ メニュー"));
@@ -3662,6 +3723,7 @@ function MsxPlay({
       onClose: () => setSub('main')
     });
     if (sub === 'stats') body = React.createElement(MsxStats, {
+      returnOnCommit: panel === 'cupStats',
       run: run,
       setRun: setRun,
       v: v,
@@ -3692,12 +3754,13 @@ function MsxPlay({
     back: "戻る",
     onBack: () => sub === 'stats' && msxPtDraftN > 0 ? setAskLeave(true) : setSub('main'),
     sub: sub === 'bag' ? '持ち物' : '能力'
-  }) : React.createElement(MsxHd, {
+  }) : phase === 'story' ? null : React.createElement(MsxHd, {
     back: "中断",
     onBack: onPause,
-    sub: `${msxAidName(s.aid)}編`
+    sub: `${msxAidName(s.aid)}編`,
+    right: field ? `${msxCalendar(s.turn).year}年目 ${msxCalendar(s.turn).month}月` : null
   }), React.createElement("div", {
-    className: "v-body"
+    className: field && !subPanel ? 'v-body rd-field' : phase === 'story' ? 'v-body one' : 'v-body'
   }, body), foot, askLeave ? React.createElement("div", {
     className: "msx-ov msx-fade",
     "data-msx-leave-ask": true
@@ -4215,7 +4278,111 @@ function MsxMasteryRows({
   }, "まだ覚えている技がない"));
 }
 let msxPtDraftN = 0;
+const msxCupCheckOf = (SUC, s, preOn) => {
+  if (s.over || s.debutLoss && !s.debutWon) return null;
+  if (s.battle) return preOn ? s : null;
+  const p = SUC.periodOf(s.turn);
+  const final = p.key === 'final';
+  const left = final ? Math.max(0, 3 - p.at) : p.left - 1;
+  if (left > 1 || !final && !SUC.FORCED[p.key]) return null;
+  const battle = final ? {
+    kind: 'summit',
+    round: Math.max(0, p.at - 3)
+  } : {
+    kind: p.key,
+    round: 0
+  };
+  return {
+    ...s,
+    turn: s.turn + left,
+    battle
+  };
+};
+const msxCupPreview = (SUC, at) => {
+  const foe = SUC.opponents(at)[0];
+  if (!foe) return null;
+  const all = SUC.techsOf(foe.species);
+  const picked = (foe.techIds || []).map(id => all.find(t => t.id === id)).filter(Boolean);
+  const techs = picked.length ? picked : all.slice(0, Math.max(1, foe.techs || 2));
+  const reach = [0, 1, 2, 3].map(d => techs.filter(t => (t.dist || []).includes(d)).length);
+  const rows = [true, false].map(won => {
+    const {
+      state,
+      out
+    } = SUC.settle(at, won);
+    return {
+      won,
+      prize: out.prize,
+      pts: state.pts - at.pts,
+      beat: out.beat || 0
+    };
+  });
+  return {
+    foe,
+    reach,
+    rows
+  };
+};
+function MsxCupCheck({
+  SUC,
+  s,
+  preOn,
+  onPoints
+}) {
+  const [open, setOpen] = useState(false);
+  const at = msxCupCheckOf(SUC, s, preOn);
+  if (!at) return null;
+  const data = open ? msxCupPreview(SUC, at) : null;
+  const close = () => setOpen(false);
+  const when = msxCalendar(at.turn).month + '月';
+  const title = msxR3BattleName(SUC, at.battle);
+  return React.createElement(React.Fragment, null, React.createElement(PlateButton, {
+    thin: true,
+    className: "msx-cupcheck",
+    "data-msx-cupcheck": at.turn,
+    onClick: () => setOpen(true),
+    "aria-haspopup": "dialog"
+  }, when, "の本番", s.pts ? React.createElement("b", null, "未使用 ", msxFmt(s.pts), "P") : null), data ? React.createElement(ModalSheet, {
+    title: title,
+    onClose: close,
+    dataProps: {
+      'data-msx-cup-plan': at.battle.kind
+    },
+    bodyClassName: "msx-cup-plan",
+    footer: React.createElement(React.Fragment, null, React.createElement(PlateButton, {
+      thin: true,
+      "data-mh-back": true,
+      onClick: close
+    }, "閉じる"), React.createElement(PlateButton, {
+      tone: "orange",
+      "data-msx-cup-points": true,
+      onClick: () => {
+        close();
+        onPoints();
+      }
+    }, s.pts ? '振り分ける' : '能力を見る', " ▶"))
+  }, React.createElement("div", {
+    className: "opponent"
+  }, React.createElement("img", {
+    src: msxMonImg(data.foe.species),
+    alt: msxMonName(data.foe.species)
+  }), React.createElement("div", null, React.createElement("small", null, when, "の対戦相手"), React.createElement("b", {
+    className: "name"
+  }, data.foe.name || msxMonName(data.foe.species)), React.createElement("small", null, "間合いごとの技の数"), React.createElement("div", {
+    className: "reach"
+  }, ['零', '近', '中', '遠'].map((d, i) => React.createElement("div", {
+    key: d,
+    className: data.reach[i] && data.reach[i] === Math.max(...data.reach) ? 'most' : ''
+  }, d, React.createElement("b", null, data.reach[i])))))), React.createElement("table", {
+    "aria-label": "今の状態での報酬の見込み"
+  }, React.createElement("thead", null, React.createElement("tr", null, React.createElement("th", null, "見込み"), React.createElement("th", null, "賞金"), React.createElement("th", null, "能力P"), React.createElement("th", null, "ビートP"))), React.createElement("tbody", null, data.rows.map(r => React.createElement("tr", {
+    key: String(r.won)
+  }, React.createElement("th", null, r.won ? '勝利' : '敗退'), React.createElement("td", null, msxFmt(r.prize), "G"), React.createElement("td", null, msxFmt(r.pts)), React.createElement("td", null, msxFmt(r.beat)))))), React.createElement("div", {
+    className: "saved"
+  }, "未使用の能力ポイント", React.createElement("b", null, msxFmt(s.pts), "P"))) : null);
+}
 function MsxStats({
+  returnOnCommit = false,
   run,
   setRun,
   v,
@@ -4390,6 +4557,7 @@ function MsxStats({
       s: ws
     });
     setDraft([]);
+    if (returnOnCommit) onClose();
   };
   const used = s.pts - ws.pts;
   const lineOf = SUC.PTS && SUC.PTS.line ? SUC.PTS.line[SUC.periodOf(s.turn).key] : null;
@@ -4723,7 +4891,127 @@ function MsxPlayMergeRow({
     className: ly > 0 ? 'pu' : 'pn'
   }, sg(ly))) : null);
 }
+function MsxStoryReader({
+  run,
+  head,
+  who,
+  lines,
+  start,
+  actions,
+  onNext,
+  onPause
+}) {
+  const {
+    aid,
+    turn
+  } = run.s;
+  const {
+    ep,
+    picked
+  } = run.out;
+  const [index, setIndex] = useState(start);
+  const [art, setArt] = useState(false);
+  const line = lines[index];
+  const last = index >= lines.length - 1;
+  const asking = !picked && ep !== 4 && ep !== 'special';
+  const speaker = who(line);
+  const expr = lines.slice(0, index + 1).reverse().find(l => l.e && l.who === aid);
+  const ex = expr ? expr.e : 'normal';
+  const figure = typeof msxArcFullBody === 'function' ? msxArcFullBody(aid, ex) : msxBody(aid, ex);
+  const [place, bg, light] = msxStoryPlace(aid, ep, index, turn);
+  msxUseScene(msxStoryMusic(aid, ep, index));
+  const move = to => {
+    if (to > index && typeof SuccessSound !== 'undefined') {
+      if (aid === 'mua' && ep === 3 && to === 1) SuccessSound.sfx('sparkle');
+      if (aid === 'atsu' && ep === 1 && to === 2) SuccessSound.sfx('step');
+    }
+    setIndex(to);
+  };
+  return React.createElement("div", {
+    className: `msx-reader${art ? ' art' : ''}`,
+    "data-msx-reader": true
+  }, React.createElement(MsxHd, {
+    back: "中断",
+    onBack: onPause,
+    title: React.createElement("span", {
+      "data-msx-ev-title": true
+    }, head),
+    right: React.createElement("button", {
+      type: "button",
+      "data-msx-art": true,
+      "aria-pressed": art,
+      onClick: () => setArt(!art)
+    }, art ? '文を戻す' : '絵だけ')
+  }), React.createElement("div", {
+    className: "mr-stage"
+  }, React.createElement("div", {
+    className: "mr-art"
+  }, React.createElement("img", {
+    className: "mr-back",
+    src: bg,
+    alt: ""
+  }), light ? React.createElement("div", {
+    style: {
+      position: 'absolute',
+      inset: 0,
+      background: light
+    }
+  }) : null, React.createElement(MsxMonArt, {
+    run: run,
+    className: "mr-mon",
+    noPeak: true
+  }), React.createElement("img", {
+    className: "mr-aid",
+    src: figure,
+    alt: msxAidName(aid),
+    "data-msx-expression": ex
+  }), !art && place ? React.createElement("b", {
+    className: "mr-place"
+  }, place) : null), !art ? React.createElement("div", {
+    className: "mr-page"
+  }, React.createElement("div", {
+    className: "mr-scroll",
+    key: index
+  }, React.createElement("div", {
+    className: "mr-talk",
+    "aria-live": "polite",
+    "aria-atomic": "true"
+  }, React.createElement("div", {
+    className: "mr-name"
+  }, speaker || place || head, React.createElement("small", null, index + 1, " / ", Math.max(1, lines.length))), React.createElement("div", {
+    "data-msx-line": true
+  }, line.t)), last && picked ? actions : null, last && asking ? React.createElement(React.Fragment, null, ep === 3 ? React.createElement("div", {
+    className: "mr-warn",
+    "data-msx-story-choice": true
+  }, "この選択で第4話の結末が変わります") : null, actions) : null), React.createElement("div", {
+    className: "v-ft"
+  }, React.createElement("button", {
+    type: "button",
+    "data-msx-prev": true,
+    disabled: !index,
+    onClick: () => move(index - 1)
+  }, "← 前へ"), last && asking ? React.createElement("b", null, "返事を選んでね") : React.createElement("button", {
+    type: "button",
+    "data-msx-next": true,
+    className: "go",
+    onClick: () => last ? onNext() : move(index + 1)
+  }, last ? picked || ep === 'special' ? '育成へ' : '続きを見る' : '次へ ▶'))) : null));
+}
+function msxStoryPlace(aid, ep, index, turn) {
+  const home = 'images/success/scenes/home-';
+  if (ep === 4) return ['プロ期の大会', 'images/success/arena/arena-hero.png'];
+  if (aid === 'mua') {
+    if (ep === 1) return ['朝の町', 'images/story-bg/bq0_town_morning.jpg'];
+    if (ep === 2) return index === 0 ? ['朝の広場', home + 'summer-day.png'] : ['夕方の芝生', home + 'summer-evening.png'];
+    if (ep === 'special') return ['思い出の丘', 'images/story-bg/bq_windmill_hill.jpg', 'linear-gradient(#8b447990,#ff932545,#502c5540)'];
+  }
+  if (aid === 'kiki' && ep === 1) return ['夜明け前の岩場', 'images/story-bg/bq_great_rock.jpg', 'linear-gradient(#11163bce,#50205473,#1b193992)'];
+  if (aid === 'atsu' && ep === 1) return ['誰もいない会場', 'images/success/arena/arena-hero.png'];
+  if (aid === 'atsu' && ep === 2 && index > 0 || ep === 'special') return ['夜のひととき', 'images/story-bg/bq2_bg_inn_room_night.jpg'];
+  return [null, msxSceneBg(turn).bg];
+}
 function MsxEvent({
+  onPause,
   run,
   setRun,
   v,
@@ -4744,9 +5032,23 @@ function MsxEvent({
   const ppLand = !!pp && (msxLayout() === 'land' || typeof window !== 'undefined' && window.innerHeight < 640);
   const seenId = isStory ? `story.${s.aid}.${o.ep === 'special' ? 'special' : `ep${o.ep}`}` : view ? view.id : null;
   const [info, setInfo] = useState(null);
+  const locked = React.useRef(false);
+  const [retry, setRetry] = useState(0);
+  const [waiting, setWaiting] = useState(isStory);
+  const storyEnd = isStory && o.ep === 4 && o.picked ? s.storyEnd : null;
+  const ready = !isStory || !!(se && se.ready(s.aid));
   useEffect(() => {
-    if (seenId && typeof msxSeenMark === 'function') msxSeenMark(seenId);
-  }, [seenId]);
+    if (!ready) {
+      let alive = true;
+      msxScriptLoad(s.aid).then(() => {
+        if (alive) setWaiting(false);
+      });
+      return () => {
+        alive = false;
+      };
+    }
+    if (seenId && typeof msxSeenMark === 'function') msxSeenMark(seenId, null, storyEnd);
+  }, [ready, s.aid, seenId, storyEnd, retry]);
   const isUniq = !isStory && !!view && view.kind === 'uniq';
   const scene = isStory ? se && se.SCENE ? se.SCENE.story(s.aid, o.ep) : `scn.${s.aid}.ep${o.ep}` : view && view.lines;
   const giftItem = view && view.item ? msxItemView(view.item) : null;
@@ -4796,22 +5098,26 @@ function MsxEvent({
     lines: [...partyNarr, ...guestLines, ...main0.lines.filter(l => l.who !== 'narr')]
   } : main0;
   const santa = !isStory && !!view && /^ev\.season\.xmas[123]$/.test(view.id);
-  const choices = isStory ? main.choices.length ? main.choices : [{
-    c: 'a',
-    t: 'いっしょにがんばる'
-  }, {
-    c: 'b',
-    t: 'ゆっくりいこう'
-  }] : view && view.choices ? view.choices.map(ch => ({
+  const choices = isStory ? main.choices : view && view.choices ? view.choices.map(ch => ({
     ...ch,
     t: (main.choices.find(x => x.c === ch.c) || {}).t || ch.c
   })) : [];
   const choose = c => {
-    if (seenId && c && typeof msxSeenMark === 'function') msxSeenMark(seenId, c);
     if (isStory) {
+      if (locked.current || picked) return;
+      locked.current = true;
       const r = SUC.storyStep(s, c);
       if (!r.out || !r.out.ok) {
         onDone(run);
+        return;
+      }
+      if (choices.length && typeof msxSeenMark === 'function') msxSeenMark(seenId, c);
+      if (s.aid === 'kiki' && r.out.ep === 1 && typeof SuccessSound !== 'undefined') SuccessSound.sfx('hit');
+      if (r.out.ep === 'special') {
+        onDone({
+          ...run,
+          s: r.state
+        });
         return;
       }
       const tail = r.out.ep === 4 && r.out.end ? `${scene}.${r.out.end}` : `${scene}.${c}`;
@@ -4843,6 +5149,7 @@ function MsxEvent({
       });
       return;
     }
+    if (seenId && c && typeof msxSeenMark === 'function') msxSeenMark(seenId, c);
     const r = SUC.events.pick(s, c);
     if (!r.out || !r.out.ok) return;
     setRun({
@@ -4884,6 +5191,120 @@ function MsxEvent({
   const head = isStory ? `${msxAidName(s.aid)}のお話 ${o.ep === 'special' ? '特別な1話' : `第${o.ep}話`}` : isUniq ? `${msxAidName(s.aid)}の${view.title ? `「${view.title}」` : 'お話'}` : view && view.id === 'ev.self.anniv' ? '初めての育成記念日' : pp ? '🎈 遊びのイベント' : view && view.head || main.label || '育成イベント';
   const cheerIdx = view && Number.isInteger(view.cheer) ? view.cheer : null;
   const who = l => l.who === 'narr' ? null : l.who === 'issa' ? 'イッサ博士' : l.who === 'mon' ? run.nick : msxAidName(l.who);
+  const actions = picked ? React.createElement(React.Fragment, null, ppLand ? React.createElement(MsxPlayMergeRow, {
+    pp: pp,
+    s: s
+  }) : null, pp && !ppLand && typeof MsxGaugeFx === 'function' ? React.createElement(MsxGaugeFx, {
+    key: `gfx-${s.turn}-${picked.scenes.join('|')}`,
+    items: msxGfxItemsOf(picked, s)
+  }) : null, Object.keys(ups).length ? React.createElement(MsxStRow, {
+    who: s,
+    stats: s.stats,
+    ups: ups
+  }) : null, (!pp || ppLand) && typeof MsxGaugeFx === 'function' ? React.createElement(MsxGaugeFx, {
+    key: `gfx-${s.turn}-${picked.scenes.join('|')}`,
+    items: msxGfxItemsOf(picked, s).filter(x => !ppLand || x.k !== 'hp' && x.k !== 'stress' && x.k !== 'ama' && x.k !== 'loyal')
+  }) : null, typeof MsxEvResult === 'function' && (!isStory || picked.delta) ? React.createElement(MsxEvResult, {
+    delta: picked.delta,
+    hasStats: Object.keys(ups).length > 0,
+    skip: typeof MsxGaugeFx === 'function' ? msxGfxItemsOf(picked, s).filter(x => Math.round(x.from) !== Math.round(x.to)).map(x => x.k) : null
+  }) : null, isStory && Number.isInteger(o.ep) && o.ep < 4 && SUC.ASTORY && SUC.ASTORY.eps[o.ep] ? React.createElement(MsxEvNext, {
+    text: `第${o.ep + 1}話は ${Math.max(SUC.ASTORY.eps[o.ep].turn, s.turn + 1)}ターン目`
+  }) : null, isStory && picked.ax3 && typeof MsxAxStory === 'function' ? React.createElement(MsxAxStory, {
+    s: s,
+    picked: picked,
+    ep: o.ep,
+    ctx: ctx
+  }) : null, isStory && s.ar3 === 1 && typeof MsxArrStory === 'function' ? React.createElement(MsxArrStory, {
+    s: s,
+    picked: picked,
+    ep: o.ep,
+    ctx: ctx
+  }) : null, isStory && picked.branch ? React.createElement("div", {
+    className: "v-log",
+    "data-msx-story-branch": true
+  }, "🔀 この選び方で、", React.createElement("b", {
+    className: "ga"
+  }, "最後のお話(第4話)の結末"), "が変わる") : null, gotGift ? React.createElement("div", {
+    className: "v-log",
+    "data-msx-ev-gift": true
+  }, msxItemIco(giftItem), " ", React.createElement("b", {
+    className: "gu"
+  }, giftItem.name), " を手に入れた!(🎒持ち物に入った)", React.createElement("br", null), React.createElement("small", null, giftItem.desc)) : null, picked.apt ? React.createElement("div", {
+    className: "v-log",
+    "data-msx-ev-apt": true
+  }, "📏 「", ['零', '近', '中', '遠'][picked.apt.dist], "」の間合い適性が ", React.createElement("b", {
+    className: "ga"
+  }, picked.apt.from, " → ", picked.apt.grade), " に上がった!") : null) : choices.length ? React.createElement("div", {
+    className: "v-opts"
+  }, choices.map(ch => typeof MsxChoiceInfo === 'function' && seenId ? React.createElement(React.Fragment, {
+    key: ch.c
+  }, React.createElement("div", {
+    className: "msx-optrow"
+  }, React.createElement("button", {
+    type: "button",
+    className: "v-opt",
+    disabled: ch.ok === false,
+    onClick: () => choose(ch.c)
+  }, React.createElement("span", {
+    style: JA_LABEL_STYLE
+  }, jaWrap(ch.t)), ch.ok === false && ch.need ? React.createElement("small", {
+    "data-msx-ch-need": true
+  }, msxChNeedText(ch.need)) : MSX_LOOK[ch.look] ? React.createElement("small", null, MSX_LOOK[ch.look]) : null), React.createElement("button", {
+    type: "button",
+    className: `msx-info sym info${info === ch.c ? ' on' : ''}`,
+    "aria-label": "詳細",
+    onClick: () => setInfo(info === ch.c ? null : ch.c),
+    "data-msx-info": ch.c
+  })), React.createElement(MsxChoiceInfo, {
+    evId: seenId,
+    c: ch.c,
+    open: info === ch.c
+  })) : React.createElement("button", {
+    type: "button",
+    key: ch.c,
+    className: "v-opt",
+    disabled: ch.ok === false,
+    onClick: () => choose(ch.c)
+  }, React.createElement("span", {
+    style: JA_LABEL_STYLE
+  }, jaWrap(ch.t)), ch.ok === false && ch.need ? React.createElement("small", {
+    "data-msx-ch-need": true
+  }, msxChNeedText(ch.need)) : MSX_LOOK[ch.look] ? React.createElement("small", null, MSX_LOOK[ch.look]) : null))) : null;
+  if (isStory) {
+    if (!ready || !main.lines.length || !picked && o.ep !== 4 && o.ep !== 'special' && !choices.length) {
+      return React.createElement(React.Fragment, null, React.createElement(MsxHd, {
+        back: "中断",
+        onBack: onPause,
+        title: head
+      }), React.createElement("div", {
+        className: "v-log",
+        role: "status"
+      }, !ready && waiting ? 'お話を読み込んでいます…' : 'お話を読み込めませんでした。'), !ready && waiting ? null : React.createElement("div", {
+        className: "v-ft"
+      }, React.createElement("button", {
+        type: "button",
+        className: "go",
+        onClick: () => {
+          setWaiting(true);
+          setRetry(n => n + 1);
+        }
+      }, "もう一度読み込む")));
+    }
+    const lines = picked ? [...main.lines, ...afterLines, ...main.after] : main.lines;
+    const start = picked ? Math.min(main.lines.length, Math.max(0, lines.length - 1)) : 0;
+    return React.createElement(MsxStoryReader, {
+      key: `${seenId}-${!!picked}`,
+      run: run,
+      head: head,
+      who: who,
+      lines: lines,
+      start: start,
+      actions: actions,
+      onPause: onPause,
+      onNext: () => picked ? onDone(run) : choose('a')
+    });
+  }
   return React.createElement(React.Fragment, null, picked && Number.isFinite(picked.hp0) ? React.createElement(MsxBand, {
     s: s,
     v: v,
@@ -4963,7 +5384,7 @@ function MsxEvent({
       objectFit: 'contain',
       objectPosition: 'right bottom'
     }
-  }) : isStory || isUniq || view && view.id === 'ev.self.anniv' ? React.createElement("img", {
+  }) : isUniq || view && view.id === 'ev.self.anniv' ? React.createElement("img", {
     src: msxBody(s.aid, 'happy'),
     alt: "",
     style: {
@@ -4975,20 +5396,11 @@ function MsxEvent({
       objectFit: 'contain',
       objectPosition: 'right bottom'
     }
-  }) : null, isStory && !picked ? React.createElement("div", {
-    className: "msx-ev-tc",
-    "aria-hidden": "true",
-    "data-msx-ev-title": true
-  }, React.createElement("small", null, msxAidName(s.aid), "のお話"), React.createElement("b", null, o.ep === 'special' ? '特別な1話' : `第${o.ep}話`)) : null, view && view.id === 'ev.self.peakin' && !picked ? React.createElement("div", {
+  }) : null, view && view.id === 'ev.self.peakin' && !picked ? React.createElement("div", {
     className: "msx-peak-card msx-pop",
     "data-msx-peak-start": true
   }, "🔥 ピークが始まった!") : null, (() => {
     const an = msxAidName(s.aid);
-    if (isStory) return React.createElement(MsxEvHead, {
-      kind: "story",
-      label: `メインストーリー ${o.ep === 'special' ? '特別な1話' : `第${o.ep}話`}`,
-      title: `${an}のお話`
-    });
     if (isUniq) {
       const arc = globalThis.MONHERO_SUCCESS_ARC && globalThis.MONHERO_SUCCESS_ARC.ARC && globalThis.MONHERO_SUCCESS_ARC.ARC[s.aid];
       const n = arc && Array.isArray(arc.uniq) ? arc.uniq.findIndex(u => u.id === view.id) + 1 : 0;
@@ -5013,51 +5425,7 @@ function MsxEvent({
     key: i
   }, who(l) ? React.createElement("span", {
     className: "who"
-  }, who(l)) : null, who(l) ? `「${l.t}」` : l.t)) : React.createElement("div", null, picked ? '…' : 'なにか起きそうだ…'))), picked ? React.createElement(React.Fragment, null, ppLand ? React.createElement(MsxPlayMergeRow, {
-    pp: pp,
-    s: s
-  }) : null, pp && !ppLand && typeof MsxGaugeFx === 'function' ? React.createElement(MsxGaugeFx, {
-    key: `gfx-${s.turn}-${picked.scenes.join('|')}`,
-    items: msxGfxItemsOf(picked, s)
-  }) : null, Object.keys(ups).length ? React.createElement(MsxStRow, {
-    who: s,
-    stats: s.stats,
-    ups: ups
-  }) : null, (!pp || ppLand) && typeof MsxGaugeFx === 'function' ? React.createElement(MsxGaugeFx, {
-    key: `gfx-${s.turn}-${picked.scenes.join('|')}`,
-    items: msxGfxItemsOf(picked, s).filter(x => !ppLand || x.k !== 'hp' && x.k !== 'stress' && x.k !== 'ama' && x.k !== 'loyal')
-  }) : null, typeof MsxEvResult === 'function' && (!isStory || picked.delta) ? React.createElement(MsxEvResult, {
-    delta: picked.delta,
-    hasStats: Object.keys(ups).length > 0,
-    skip: typeof MsxGaugeFx === 'function' ? msxGfxItemsOf(picked, s).filter(x => Math.round(x.from) !== Math.round(x.to)).map(x => x.k) : null
-  }) : null, isStory && Number.isInteger(o.ep) && o.ep < 4 && SUC.ASTORY && SUC.ASTORY.eps[o.ep] ? React.createElement(MsxEvNext, {
-    text: `第${o.ep + 1}話は ${Math.max(SUC.ASTORY.eps[o.ep].turn, s.turn + 1)}ターン目`
-  }) : null, isStory && picked.ax3 && typeof MsxAxStory === 'function' ? React.createElement(MsxAxStory, {
-    s: s,
-    picked: picked,
-    ep: o.ep,
-    ctx: ctx
-  }) : null, isStory && s.ar3 === 1 && typeof MsxArrStory === 'function' ? React.createElement(MsxArrStory, {
-    s: s,
-    picked: picked,
-    ep: o.ep,
-    ctx: ctx
-  }) : null, isStory && picked.branch ? React.createElement("div", {
-    className: "v-log",
-    "data-msx-story-branch": true
-  }, "🔀 この選び方で、", React.createElement("b", {
-    className: "ga"
-  }, "最後のお話(第4話)の結末"), "が変わる") : null, gotGift ? React.createElement("div", {
-    className: "v-log",
-    "data-msx-ev-gift": true
-  }, msxItemIco(giftItem), " ", React.createElement("b", {
-    className: "gu"
-  }, giftItem.name), " を手に入れた!(🎒持ち物に入った)", React.createElement("br", null), React.createElement("small", null, giftItem.desc)) : null, picked.apt ? React.createElement("div", {
-    className: "v-log",
-    "data-msx-ev-apt": true
-  }, "📏 「", ['零', '近', '中', '遠'][picked.apt.dist], "」の間合い適性が ", React.createElement("b", {
-    className: "ga"
-  }, picked.apt.from, " → ", picked.apt.grade), " に上がった!") : null, React.createElement("div", {
+  }, who(l)) : null, who(l) ? `「${l.t}」` : l.t)) : React.createElement("div", null, picked ? '…' : 'なにか起きそうだ…'))), actions, picked || !choices.length ? React.createElement("div", {
     className: "v-ft",
     style: {
       marginTop: 6
@@ -5065,50 +5433,6 @@ function MsxEvent({
   }, React.createElement("button", {
     type: "button",
     className: "go",
-    onClick: () => onDone(run)
-  }, "次へ ▶"))) : choices.length ? React.createElement("div", {
-    className: "v-opts"
-  }, choices.map(ch => typeof MsxChoiceInfo === 'function' && seenId ? React.createElement(React.Fragment, {
-    key: ch.c
-  }, React.createElement("div", {
-    className: "msx-optrow"
-  }, React.createElement("button", {
-    type: "button",
-    className: "v-opt",
-    disabled: ch.ok === false,
-    onClick: () => choose(ch.c)
-  }, React.createElement("span", {
-    style: JA_LABEL_STYLE
-  }, jaWrap(ch.t)), ch.ok === false && ch.need ? React.createElement("small", {
-    "data-msx-ch-need": true
-  }, msxChNeedText(ch.need)) : MSX_LOOK[ch.look] ? React.createElement("small", null, MSX_LOOK[ch.look]) : null), React.createElement("button", {
-    type: "button",
-    className: `msx-info sym info${info === ch.c ? ' on' : ''}`,
-    "aria-label": "詳細",
-    onClick: () => setInfo(info === ch.c ? null : ch.c),
-    "data-msx-info": ch.c
-  })), React.createElement(MsxChoiceInfo, {
-    evId: seenId,
-    c: ch.c,
-    open: info === ch.c
-  })) : React.createElement("button", {
-    type: "button",
-    key: ch.c,
-    className: "v-opt",
-    disabled: ch.ok === false,
-    onClick: () => choose(ch.c)
-  }, React.createElement("span", {
-    style: JA_LABEL_STYLE
-  }, jaWrap(ch.t)), ch.ok === false && ch.need ? React.createElement("small", {
-    "data-msx-ch-need": true
-  }, msxChNeedText(ch.need)) : MSX_LOOK[ch.look] ? React.createElement("small", null, MSX_LOOK[ch.look]) : null))) : React.createElement("div", {
-    className: "v-ft",
-    style: {
-      marginTop: 6
-    }
-  }, React.createElement("button", {
-    type: "button",
-    className: "go",
-    onClick: () => isStory ? choose('a') : choose(null)
-  }, "次へ ▶")));
+    onClick: () => picked ? onDone(run) : choose(null)
+  }, "次へ ▶")) : null);
 }
