@@ -1,0 +1,73 @@
+{
+  "head": "841c7fe84c230601319b96acddd0977b73d1de47",
+  "main": "07d91fd1b8e29cc59879cae2b805d21ed7fd8f53",
+  "compare": {
+    "at": "2026-12-20T13:07:48.819Z",
+    "base": "07d91fd1b",
+    "fingerprint": "49306978a6c91ff9",
+    "partial": false,
+    "self": false,
+    "seconds": 737,
+    "shots": 104,
+    "recheck": 0,
+    "diffs": [],
+    "missed": [],
+    "safeNew": [],
+    "safeOld": [
+      {
+        "id": "beat-songs-versions-rot",
+        "name": "曲えらび(版がある曲・🔄横)",
+        "size": "tate",
+        "sizeName": "縦",
+        "label": "オプション",
+        "edge": "下",
+        "px": 26
+      },
+      {
+        "id": "beat-songs-versions-rot",
+        "name": "曲えらび(版がある曲・🔄横)",
+        "size": "tate",
+        "sizeName": "縦",
+        "label": "お気に入りに入れる",
+        "edge": "下",
+        "px": 22
+      },
+      {
+        "id": "beat-songs-versions-rot",
+        "name": "曲えらび(版がある曲・🔄横)",
+        "size": "tate",
+        "sizeName": "縦",
+        "label": "みゅあの説明を開く",
+        "edge": "下",
+        "px": 22
+      },
+      {
+        "id": "beat-songs-versions-rot",
+        "name": "曲えらび(版がある曲・🔄横)",
+        "size": "tate",
+        "sizeName": "縦",
+        "label": "決定",
+        "edge": "下",
+        "px": 22
+      },
+      {
+        "id": "beat-songs-versions-rot",
+        "name": "曲えらび(版がある曲・🔄横)",
+        "size": "tate",
+        "sizeName": "縦",
+        "label": "この曲の全国ランキング",
+        "edge": "下",
+        "px": 22
+      }
+    ],
+    "safeFixed": []
+  },
+  "rebuild": {
+    "files": 5583,
+    "bytes": 1230732071,
+    "generated": 83,
+    "generatedBytes": 58702923,
+    "same": true,
+    "missingDetected": true
+  }
+}
