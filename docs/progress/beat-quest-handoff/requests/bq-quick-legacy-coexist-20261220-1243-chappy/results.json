@@ -1,0 +1,47 @@
+{
+  "pin": "7cd365384c19a5ce04fce1b69aa2861641372e1c",
+  "enabled": false,
+  "fictionalOnly": true,
+  "checked": [
+    {
+      "kind": "story",
+      "legacyOldKeys": [
+        3,
+        3
+      ],
+      "pending": {
+        "pending": 1,
+        "receipt": 0,
+        "protectedFieldsMatch": true,
+        "sharedLegacyFieldsDiverged": true
+      },
+      "isolatedReceipt": {
+        "receipt": 1,
+        "pending": 0,
+        "authoritativeLedgerUnchanged": true,
+        "staleRestore": "refused",
+        "legacyViewStillDiverges": true
+      }
+    },
+    {
+      "kind": "training",
+      "legacyOldKeys": [
+        3,
+        3
+      ],
+      "pending": {
+        "pending": 1,
+        "receipt": 0,
+        "protectedFieldsMatch": true,
+        "sharedLegacyFieldsDiverged": true
+      },
+      "isolatedReceipt": {
+        "receipt": 1,
+        "pending": 0,
+        "authoritativeLedgerUnchanged": true,
+        "staleRestore": "refused",
+        "legacyViewStillDiverges": true
+      }
+    }
+  ]
+}
