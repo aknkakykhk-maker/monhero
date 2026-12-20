@@ -1,0 +1,96 @@
+{
+  "base": "7cd365384c19a5ce04fce1b69aa2861641372e1c",
+  "faults": {
+    "story": [
+      "before:game",
+      "before:authority",
+      "before:result",
+      "before:pending",
+      "after:game",
+      "after:authority",
+      "after:result",
+      "after:pending"
+    ],
+    "training": [
+      "before:game",
+      "before:authority",
+      "before:result",
+      "before:pending",
+      "after:game",
+      "after:authority",
+      "after:result",
+      "after:pending"
+    ]
+  },
+  "gate": [
+    "flag OFF and missing authority touch no DB",
+    "current story normalizer refuses 100 and 120; no pending",
+    "training use missing / unexpected persisted field rejected"
+  ],
+  "nonIntents": [
+    "story-defeat",
+    "story-mid-run-win",
+    "story-retire",
+    "training-defeat",
+    "training-mid-run-win",
+    "training-retire",
+    "weekly"
+  ],
+  "eligibility": {
+    "story": {
+      "finalExp": [
+        208,
+        37,
+        81
+      ],
+      "spent": 2,
+      "story": [
+        1,
+        2
+      ],
+      "duplicates": 2,
+      "atomic": 8,
+      "alreadyClearedNewEncounter": "accepted without changing clear mark"
+    },
+    "training": {
+      "finalExp": [
+        208,
+        103,
+        147
+      ],
+      "spent": 2,
+      "story": [
+        1
+      ],
+      "duplicates": 2,
+      "atomic": 8
+    }
+  },
+  "basePaths": {
+    "Story": [
+      "party",
+      "weapons (optional)",
+      "story cleared"
+    ],
+    "Training": [
+      "party",
+      "weapons (optional)",
+      "daily already spent at begin"
+    ]
+  },
+  "parallelTabs": [
+    "accepted",
+    "duplicate"
+  ],
+  "recovered": {
+    "freshPage": true,
+    "expectedEntries": [
+      "story-r1",
+      "training-r1"
+    ],
+    "idempotentReadsPerEntry": 2,
+    "duplicateCallsPerEntry": 2,
+    "staleAuthorityRejected": true,
+    "parallelPending": 1
+  }
+}
