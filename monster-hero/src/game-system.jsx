@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 2c38ecf7955f87f3
+// generated-sha256: d816986905cdc357
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -67850,7 +67850,7 @@ function MasuMonsScreen({
                   return (
                     <button key={e.key} type="button" onClick={()=>onOpenDetail(masu)} style={MONSTER_CARD_STYLE} className={`${MB_CARD_CLASS} is-tap is-masu`}>
                       {renderMonsterCardBody({
-                        masu, base, listEntry:e, nameBand:true, big:true,
+                        masu, base, nameBand:true, listEntry:e, big:true,
                         status: anyActive?<span className={`text-[11px] font-black leading-none ${e.active?'text-indigo-200':'invisible'}`}>編成中</span>:null,
                       })}
                     </button>
