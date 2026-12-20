@@ -85,7 +85,8 @@ const open = async (browser, reducedMotion, width = 390, species = 'Mocchi', loy
             const seen = new Set();
             for (const tech of moves) {
               const kind = monsucMotionKind(species, { id: tech.id });
-              const spec = skillFxSpecOf(kind);
+              // フロリエルの光の雨の2枠(n7・u5)は型の表に無く、アークの光の雨の尺で動く(msaMotionMs)
+              const spec = skillFxSpecOf(kind) || (typeof msaFlorielRain === 'function' && msaFlorielRain(kind) ? { kind, ...msaMotionMs(kind) } : null);
               const signature = JSON.stringify(spec);
               if (!spec || /^(cardBash|cardOrb)(@|$)/.test(kind) || seen.has(signature) || !(spec.hit > 0 && spec.ms > spec.hit)) {
                 errors.push(species + '/' + tech.name);

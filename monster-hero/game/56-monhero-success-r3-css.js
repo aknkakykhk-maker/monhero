@@ -597,18 +597,20 @@ const msxR3Grade = power => {
 };
 const msxR3Band = rank => ['G', 'F', 'E', 'D'].includes(rank) ? 1 : ['C', 'B'].includes(rank) ? 2 : ['A', 'S'].includes(rank) ? 3 : 4;
 let msxR3CatCache = null;
-const msxR3Catalog = engine => {
-  if (!msxR3CatCache && engine && typeof ambwTechTable === 'function') {
+const msxR3Catalog = (engine, suc) => {
+  if (!engine || typeof ambwTechTable !== 'function') return null;
+  if (!msxR3CatCache || msxR3CatCache.engine !== engine || msxR3CatCache.suc !== suc) {
     try {
-      msxR3CatCache = engine.buildCatalog({
-        ALL_PLAYER_MONSTERS,
-        ASSISTANT_MASMON_TECHS: ambwTechTable()
-      });
+      msxR3CatCache = {
+        engine,
+        suc,
+        catalog: monsucBattleCatalog(engine, suc)
+      };
     } catch (e) {
       msxR3CatCache = null;
     }
   }
-  return msxR3CatCache;
+  return msxR3CatCache && msxR3CatCache.catalog;
 };
 const msxR3LoadEngine = () => typeof ambwLoadEngine === 'function' ? ambwLoadEngine() : Promise.resolve(null);
 const msxR3BoostOn = engine => Boolean(engine && (engine.TECH_BOOST || engine.FEATURES && engine.FEATURES.techBoost));
@@ -625,7 +627,7 @@ const msxR3Fight = (engine, SUC, run) => {
   const s = run.s;
   const b = s.battle;
   if (!engine || !b) return null;
-  const cat = msxR3Catalog(engine);
+  const cat = msxR3Catalog(engine, SUC);
   if (!cat || !cat.species) return null;
   const opp = (SUC.opponents(s) || [])[0];
   if (!opp) return null;

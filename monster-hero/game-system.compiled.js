@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 38082d97cac407d1
+// source-sha256: 0bda0163d86de880
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -284749,6 +284749,21 @@ const monsucCupInfo = (suc, s, me) => {
     round: Number.isInteger(b.round) ? b.round : null
   };
 };
+const monsucBattleCatalog = (engine, suc) => {
+  const base = ambwTechTable();
+  const own = suc && typeof suc.techsOf === 'function' ? suc.techsOf('Floriel') : null;
+  const table = base && base.species && Array.isArray(own) && own.length && own !== base.species.Floriel ? {
+    ...base,
+    species: {
+      ...base.species,
+      Floriel: own
+    }
+  } : base;
+  return engine.buildCatalog({
+    ALL_PLAYER_MONSTERS,
+    ASSISTANT_MASMON_TECHS: table
+  });
+};
 const monsucTeams = (catalog, suc, s, info) => {
   const loy = typeof suc.loyalOf === 'function' ? suc.loyalOf(s) : 100;
   const mine = {
@@ -286109,14 +286124,11 @@ function MonsucCupShowInner({
   const catalog = useMemo(() => {
     if (!engine || typeof engine.buildCatalog !== 'function') return null;
     try {
-      return engine.buildCatalog({
-        ALL_PLAYER_MONSTERS,
-        ASSISTANT_MASMON_TECHS: ambwTechTable()
-      });
+      return monsucBattleCatalog(engine, suc);
     } catch (_) {
       return null;
     }
-  }, [engine]);
+  }, [engine, suc]);
   const fightRes = (() => {
     if (typeof fight !== 'function') return undefined;
     try {
@@ -291048,6 +291060,7 @@ const monsucFuseCore = () => {
       calc: MASMON_CALC,
       apt: typeof AMG_APT !== 'undefined' ? AMG_APT : {},
       init: typeof AMG_INIT !== 'undefined' ? AMG_INIT : {},
+      atkNames: typeof HERO_ATK_NAMES !== 'undefined' ? HERO_ATK_NAMES : null,
       techs: typeof ASSISTANT_MASMON_TECHS !== 'undefined' ? ASSISTANT_MASMON_TECHS : null,
       monsters: typeof ALL_PLAYER_MONSTERS !== 'undefined' ? ALL_PLAYER_MONSTERS : {},
       lineage: typeof MONSTER_LINEAGE_MAP !== 'undefined' ? MONSTER_LINEAGE_MAP : {},
@@ -308453,6 +308466,7 @@ const msxLoad = () => {
           calc: MASMON_CALC,
           apt: AMG_APT,
           init: AMG_INIT,
+          atkNames: typeof HERO_ATK_NAMES !== 'undefined' ? HERO_ATK_NAMES : null,
           techs: typeof ASSISTANT_MASMON_TECHS !== 'undefined' ? ASSISTANT_MASMON_TECHS : null,
           types: typeof MONSTER_TYPE_OF !== 'undefined' ? MONSTER_TYPE_OF : null,
           monsters: typeof ALL_PLAYER_MONSTERS !== 'undefined' ? ALL_PLAYER_MONSTERS : null,
@@ -310094,6 +310108,7 @@ const msxNameGuard = raw => {
   return t;
 };
 const msxAptOf = sp => {
+  if (typeof msxSuc !== 'undefined' && msxSuc && msxSuc.SUC && typeof msxSuc.SUC.aptStr === 'function') return msxSuc.SUC.aptStr(sp).split('');
   const a = typeof AMG_APT !== 'undefined' && AMG_APT && typeof AMG_APT[sp] === 'string' && AMG_APT[sp].length === 6 ? AMG_APT[sp] : 'CCCCCC';
   return a.split('');
 };
@@ -319555,18 +319570,20 @@ const msxR3Grade = power => {
 };
 const msxR3Band = rank => ['G', 'F', 'E', 'D'].includes(rank) ? 1 : ['C', 'B'].includes(rank) ? 2 : ['A', 'S'].includes(rank) ? 3 : 4;
 let msxR3CatCache = null;
-const msxR3Catalog = engine => {
-  if (!msxR3CatCache && engine && typeof ambwTechTable === 'function') {
+const msxR3Catalog = (engine, suc) => {
+  if (!engine || typeof ambwTechTable !== 'function') return null;
+  if (!msxR3CatCache || msxR3CatCache.engine !== engine || msxR3CatCache.suc !== suc) {
     try {
-      msxR3CatCache = engine.buildCatalog({
-        ALL_PLAYER_MONSTERS,
-        ASSISTANT_MASMON_TECHS: ambwTechTable()
-      });
+      msxR3CatCache = {
+        engine,
+        suc,
+        catalog: monsucBattleCatalog(engine, suc)
+      };
     } catch (e) {
       msxR3CatCache = null;
     }
   }
-  return msxR3CatCache;
+  return msxR3CatCache && msxR3CatCache.catalog;
 };
 const msxR3LoadEngine = () => typeof ambwLoadEngine === 'function' ? ambwLoadEngine() : Promise.resolve(null);
 const msxR3BoostOn = engine => Boolean(engine && (engine.TECH_BOOST || engine.FEATURES && engine.FEATURES.techBoost));
@@ -319583,7 +319600,7 @@ const msxR3Fight = (engine, SUC, run) => {
   const s = run.s;
   const b = s.battle;
   if (!engine || !b) return null;
-  const cat = msxR3Catalog(engine);
+  const cat = msxR3Catalog(engine, SUC);
   if (!cat || !cat.species) return null;
   const opp = (SUC.opponents(s) || [])[0];
   if (!opp) return null;
@@ -331010,7 +331027,15 @@ const MONSUC_SPECIES_MOTIONS = {
     'kuromy_o18': 'Kuromy-u8'
   }
 };
+const MONSUC_FLORIEL_SLOT_OF = Object.freeze(Object.fromEntries([['sk-0111', 'sk-0113', 'sk-0125', 'floriel-ms-n3', 'sk-0110', 'sk-0117', 'sk-0114', 'sk-0112', 'sk-0118'], ['sk-0119', 'sk-0116', 'sk-0115', 'sk-0124', 'sk-0120', 'sk-0122', 'sk-0121', 'sk-0123', 'sk-0129']].flatMap((ids, kind) => ids.map((id, i) => [id, `Floriel-${kind ? 'u' : 'n'}${i}`]))));
 const monsucMotionKind = (species, tech) => {
+  if (species === 'Floriel' && tech?.name) {
+    const i = typeof HERO_ATK_NAMES !== 'undefined' ? HERO_ATK_NAMES.Floriel?.indexOf(tech.name) ?? -1 : -1;
+    if (i >= 0) return 'Floriel-n' + i;
+    const j = typeof ALL_PLAYER_MONSTERS !== 'undefined' ? ALL_PLAYER_MONSTERS.Floriel?.unique?.names?.indexOf(tech.name) ?? -1 : -1;
+    if (j >= 0) return 'Floriel-u' + j;
+  }
+  if (species === 'Floriel' && tech?.id && MONSUC_FLORIEL_SLOT_OF[tech.id]) return MONSUC_FLORIEL_SLOT_OF[tech.id];
   const id = tech?.id;
   const own = MONSUC_SPECIES_MOTIONS[species];
   if (!own || !id) return msaMotionKind(species, tech);
@@ -331021,13 +331046,77 @@ const monsucMotionKind = (species, tech) => {
   if (!SKILL_FX_SPEC_CACHE[kind]) SKILL_FX_SPEC_CACHE[kind] = skmNormalize(motion);
   return kind;
 };
+const msaFlorielRain = kind => kind === 'Floriel-n7' || kind === 'Floriel-u5';
 const msaMotionMs = kind => {
+  if (msaFlorielRain(kind)) return {
+    ms: BATTLE_FX_RENEW_FLORIEL.n7.ms,
+    hit: kind === 'Floriel-u5' ? BATTLE_FX_RENEW.florielU6.fx[2].at : BATTLE_FX_RENEW_FLORIEL.n7.hit
+  };
   const sp = kind && typeof skillFxSpecOf === 'function' ? skillFxSpecOf(kind) : null;
   return {
     ms: sp && sp.ms || 650,
     hit: sp && sp.hit || 300
   };
 };
+const msaFlorielFx = kind => {
+  const slot = /^Floriel-([nu][0-8])$/.exec(kind || '')?.[1];
+  if (!slot) return null;
+  if (slot === 'u5') return {
+    spec: BATTLE_FX_RENEW.florielU6,
+    se: BATTLE_FX_RENEW.florielU6Charge.se[0],
+    charge: true
+  };
+  const {
+    hit,
+    ms
+  } = msaMotionMs(kind);
+  const spec = battleFxRenewFlorielSpec(slot, hit, ms, slot[0] === 'u');
+  return {
+    spec,
+    se: spec.se[0],
+    charge: false
+  };
+};
+function MsaFlorielHit({
+  recipe,
+  x,
+  width,
+  height,
+  fw,
+  fh,
+  fill,
+  pre,
+  hit
+}) {
+  const {
+    spec
+  } = recipe;
+  const unit = Math.max(42, Math.min(fw, 150));
+  const floor = fill ? height * .75 : height - 30;
+  const y = floor - fh * .5;
+  return React.createElement("div", {
+    "aria-hidden": "true",
+    style: {
+      position: 'absolute',
+      inset: 0,
+      zIndex: 6,
+      pointerEvents: 'none'
+    }
+  }, React.createElement("style", null, BATTLE_FX_RENEW_CSS + spec.hide.split(',').map(s => '[data-msa-floriel] ' + s.trim()).join(',') + '{display:none!important}'), hit && spec.fx.map((p, i) => {
+    const size = Math.min(unit * (p.size || 1), width - 8, height - 8);
+    const safe = (v, max) => Math.max(size / 2 + 2, Math.min(max - size / 2 - 2, v));
+    return React.createElement(BattleFxRenewSprite, {
+      key: i,
+      k: p.s,
+      x: safe(x * width + (p.x || 0) * unit, width),
+      y: safe(y + (p.y || 0) * unit, height),
+      size: size,
+      delay: pre + p.at,
+      dur: p.dur,
+      f: p.f
+    });
+  }));
+}
 const MSA_RANK_FX = Object.freeze({
   1: {
     cut: 0,
@@ -331073,6 +331162,10 @@ const MSA_RANK_FX = Object.freeze({
 let MSA_RANK_MAP = null;
 const msaRankOf = (log, e, species) => {
   if (!e || e.ev !== 'tech') return 0;
+  if (String(e.move || '').startsWith('floriel-ms-') && typeof msxSuc !== 'undefined' && msxSuc?.SUC) {
+    const row = msxSuc.SUC.techsOf('Floriel').find(t => t.id === e.move);
+    if (row && Number.isFinite(row.rank)) return Math.max(1, Math.min(5, row.rank));
+  }
   const T = typeof ASSISTANT_MASMON_TECHS !== 'undefined' ? ASSISTANT_MASMON_TECHS : null;
   if (!T || !T.species) return 1;
   const own = species && Array.isArray(T.species[species]) ? T.species[species].find(t => t.id === e.move) : null;
@@ -331537,7 +331630,11 @@ function MsaFighter({
           '--atk-dy': '-8px'
         })
       };
-      body = React.createElement(SkillFxMotion, {
+      body = msaFlorielRain(kind) ? React.createElement(ArkHolyRainMotion, {
+        key: `m-${e.k}`,
+        image: img,
+        empowered: kind === 'Floriel-u5'
+      }) : React.createElement(SkillFxMotion, {
         key: `m-${e.k}`,
         kind: kind,
         image: img
@@ -331678,7 +331775,7 @@ function MsaFighter({
     "aria-hidden": "true"
   }), body, extra);
 }
-function useMsaSfx(log, pos, teams, reduce, on, sf = 1, motionKindOf = msaMotionKind) {
+function useMsaSfx(log, pos, teams, reduce, on, sf = 1, motionKindOf = msaMotionKind, pauseSkillSe = false) {
   const lastRef = useRef(-1);
   const timers = useRef([]);
   useEffect(() => () => {
@@ -331699,6 +331796,47 @@ function useMsaSfx(log, pos, teams, reduce, on, sf = 1, motionKindOf = msaMotion
       timers.current.push(setTimeout(() => msaSe(k), ms));
     };
     const rnw = typeof msbActive === 'function' && typeof msbRowSe === 'function' && msbActive(reduce);
+    if (motionKindOf === monsucMotionKind && e.ev === 'tech') {
+      const m = teams[e.side]?.members?.[Number.isFinite(e.i) ? e.i : 0];
+      const kind = motionKindOf(m?.species, msaTechInfo(log, e));
+      const recipe = msaFlorielFx(kind);
+      if (recipe) {
+        if (pauseSkillSe) return;
+        const fx = msaFxOf(log, e, reduce, sf);
+        const at = reduce ? 0 : fx.pre + msaMotionMs(kind).hit;
+        let open = true,
+          handle = null;
+        const pending = [];
+        const queue = (ms, f) => {
+          if (ms > 0) pending.push(setTimeout(f, ms));else f();
+        };
+        const wanted = () => open && lastRef.current === pos;
+        const [key, delay] = recipe.se;
+        const start = reduce ? 0 : (recipe.charge ? fx.cut : fx.pre) + delay;
+        if (rnw && fx.cut > 0) msbSe('cutRise', 0, pending);
+        if (!recipe.charge && rnw && fx.rank >= 4 && at - fx.cut > 300) msbSe('bigRise', fx.cut, pending);
+        queue(start, () => {
+          if (!wanted() || typeof SuccessSound === 'undefined' || !SuccessSound.seFileHandle) return;
+          SuccessSound.seFileHandle(battleFxRenewSeSrc(key), {
+            wanted
+          }).then(h => {
+            if (wanted()) handle = h;else h?.stop?.();
+          });
+        });
+        if (!e.hit || e.guarded || e.crit) queue(at, () => {
+          if (!wanted()) return;
+          if (!e.hit) msaSe('miss');else {
+            if (e.guarded) msaSe('guard');
+            if (e.crit) msaSe('crit');
+          }
+        });
+        return () => {
+          open = false;
+          pending.forEach(clearTimeout);
+          handle?.stop?.();
+        };
+      }
+    }
     if (rnw && (e.ev === 'tech' || e.ev === 'guard' || e.ev === 'ko')) {
       const m = e.ev === 'tech' ? teams[e.side] && teams[e.side].members && teams[e.side].members[e.i] || {} : {};
       const mk = e.ev === 'tech' ? motionKindOf(m.species, msaTechInfo(log, e)) : null;
@@ -331724,7 +331862,7 @@ function useMsaSfx(log, pos, teams, reduce, on, sf = 1, motionKindOf = msaMotion
         later(1750, 'matchGo');
       }
     }
-  }, [pos, on]);
+  }, [pos, on, pauseSkillSe]);
 }
 function MsaGauge({
   value,
@@ -331946,6 +332084,7 @@ function MsaStage({
   win = null,
   endSub = '',
   sound = true,
+  pauseSkillSe = false,
   introTitle = '',
   speedF = 1,
   fill = false,
@@ -331979,7 +332118,7 @@ function MsaStage({
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
-  useMsaSfx(log, pos, teams, reduce, sound, Number(speedF) || 1, motionKindOf);
+  useMsaSfx(log, pos, teams, reduce, sound, Number(speedF) || 1, motionKindOf, pauseSkillSe || ended);
   const endSaid = useRef(false);
   useEffect(() => {
     if (!ended || endSaid.current) return;
@@ -332250,10 +332389,12 @@ function MsaStage({
   };
   const mA = memberOf('A');
   const mB = memberOf('B');
+  const florielFx = !ended && msbNow && motionKindOf === monsucMotionKind && msaFlorielFx(e.motionKind);
   return React.createElement("div", {
     className: `msa-stage${fill ? ' fill' : ''}${wide ? ' big' : ''}${msbNow ? ' msb-on' : ''}`,
     ref: stageRef,
     "data-msa-stage": true,
+    "data-msa-floriel": florielFx ? e.motionKind : undefined,
     style: wide ? {
       '--msa-fw': `${bigFw}px`,
       '--msa-fh': `${bigFh}px`,
@@ -332399,7 +332540,18 @@ function MsaStage({
     rank: fx.rank,
     at: fx.cut,
     dur: fx.pre - fx.cut
-  }), e.ev === 'tech' && !reduce && (msbNow ? React.createElement(MsbHit, {
+  }), florielFx && React.createElement(MsaFlorielHit, {
+    key: `flr-${pos}`,
+    recipe: florielFx,
+    x: e.side === 'A' ? xB : xA,
+    width: stageW,
+    height: stageH,
+    fw: wide ? bigFw : fill ? 140 : 96,
+    fh: wide ? bigFh : fill ? 176 : 120,
+    fill: wide,
+    pre: fx.pre,
+    hit: e.hit
+  }), e.ev === 'tech' && !reduce && !florielFx && (msbNow ? React.createElement(MsbHit, {
     key: `mh-${pos}`,
     e: e,
     x: e.side === 'A' ? xB : xA,
@@ -332992,6 +333144,7 @@ function MonsucArena({
       fill: true,
       wide: true,
       liveGuts: liveGuts,
+      pauseSkillSe: paused,
       motionKindOf: monsucMotionKind,
       onEndGo: ended ? () => setEndTap(1) : null,
       roundMax: rLimit,
