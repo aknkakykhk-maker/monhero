@@ -276,6 +276,21 @@ const monsucCupInfo = (suc, s, me) => {
     round: Number.isInteger(b.round) ? b.round : null
   };
 };
+const monsucBattleCatalog = (engine, suc) => {
+  const base = ambwTechTable();
+  const own = suc && typeof suc.techsOf === 'function' ? suc.techsOf('Floriel') : null;
+  const table = base && base.species && Array.isArray(own) && own.length && own !== base.species.Floriel ? {
+    ...base,
+    species: {
+      ...base.species,
+      Floriel: own
+    }
+  } : base;
+  return engine.buildCatalog({
+    ALL_PLAYER_MONSTERS,
+    ASSISTANT_MASMON_TECHS: table
+  });
+};
 const monsucTeams = (catalog, suc, s, info) => {
   const loy = typeof suc.loyalOf === 'function' ? suc.loyalOf(s) : 100;
   const mine = {
@@ -1636,14 +1651,11 @@ function MonsucCupShowInner({
   const catalog = useMemo(() => {
     if (!engine || typeof engine.buildCatalog !== 'function') return null;
     try {
-      return engine.buildCatalog({
-        ALL_PLAYER_MONSTERS,
-        ASSISTANT_MASMON_TECHS: ambwTechTable()
-      });
+      return monsucBattleCatalog(engine, suc);
     } catch (_) {
       return null;
     }
-  }, [engine]);
+  }, [engine, suc]);
   const fightRes = (() => {
     if (typeof fight !== 'function') return undefined;
     try {

@@ -55,11 +55,12 @@ const msxR3Band = (rank) => (['G', 'F', 'E', 'D'].includes(rank) ? 1 : ['C', 'B'
 
 // ---- 試合(1対1)。同じ育成・同じ大会・同じやり直しの回なら、何度開いても同じ試合 ----
 let msxR3CatCache = null;
-const msxR3Catalog = (engine) => {
-  if (!msxR3CatCache && engine && typeof ambwTechTable === 'function') {
-    try { msxR3CatCache = engine.buildCatalog({ ALL_PLAYER_MONSTERS, ASSISTANT_MASMON_TECHS: ambwTechTable() }); } catch (e) { msxR3CatCache = null; }
+const msxR3Catalog = (engine, suc) => {
+  if (!engine || typeof ambwTechTable !== 'function') return null;
+  if (!msxR3CatCache || msxR3CatCache.engine !== engine || msxR3CatCache.suc !== suc) {
+    try { msxR3CatCache = { engine, suc, catalog: monsucBattleCatalog(engine, suc) }; } catch (e) { msxR3CatCache = null; }
   }
-  return msxR3CatCache;
+  return msxR3CatCache && msxR3CatCache.catalog;
 };
 const msxR3LoadEngine = () => (typeof ambwLoadEngine === 'function' ? ambwLoadEngine() : Promise.resolve(null));
 // 熟練の効き目の渡し方(2026-11-13 社長): 芯に techBoost の口があれば、熟練から作った補正をそこへ渡し、芯の熟練は空にする(二重にしない)。
@@ -70,7 +71,7 @@ const msxR3TechGear = (engine, SUC, s, ts) => (msxR3BoostOn(engine) && typeof SU
   : { mastery: Object.fromEntries(ts.map((t) => [t, (s.mastery && s.mastery[t]) || 0])) });
 const msxR3Fight = (engine, SUC, run) => {
   const s = run.s; const b = s.battle; if (!engine || !b) return null;
-  const cat = msxR3Catalog(engine); if (!cat || !cat.species) return null;
+  const cat = msxR3Catalog(engine, SUC); if (!cat || !cat.species) return null;
   const opp = (SUC.opponents(s) || [])[0]; if (!opp) return null;
   const spOf = (sp) => (cat.species[sp] ? sp : 'Mocchi');
   const sp = spOf(s.species); const own = (cat.species[sp].techs || []).map((t) => t.id);

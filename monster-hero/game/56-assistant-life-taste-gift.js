@@ -333,6 +333,7 @@ const monsucFuseCore = () => {
       calc: MASMON_CALC,
       apt: typeof AMG_APT !== 'undefined' ? AMG_APT : {},
       init: typeof AMG_INIT !== 'undefined' ? AMG_INIT : {},
+      atkNames: typeof HERO_ATK_NAMES !== 'undefined' ? HERO_ATK_NAMES : null,
       techs: typeof ASSISTANT_MASMON_TECHS !== 'undefined' ? ASSISTANT_MASMON_TECHS : null,
       monsters: typeof ALL_PLAYER_MONSTERS !== 'undefined' ? ALL_PLAYER_MONSTERS : {},
       lineage: typeof MONSTER_LINEAGE_MAP !== 'undefined' ? MONSTER_LINEAGE_MAP : {},
