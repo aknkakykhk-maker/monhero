@@ -1,6 +1,6 @@
 # モンヒロ｜いま何をしてる？
 
-12:43 JST 更新 · 12月20日  
+13:18 JST 更新 · 12月20日  
 ビークエ体験版は引き続き非公開。**属性装備は返事待ちなし。** 第51話の小ガニと図鑑の技モーションBはmain入り。モンビーの新演奏画面「星渡りの夜」は配信済み。
 
 **GitHubのマージ・配信**：[#10375はmain入り](https://github.com/aknkakykhk-maker/monhero/pull/10375)。次のPRは検査完了前にマージ。窓口は[mainの必須検査ルールなし・公開処理が2本動いたことを確認](replies/merge-cutover-gate-check-20261220-1136-chappy-claude.md)。設定変更なし。
@@ -12,7 +12,8 @@
 - **クリスマス特別編**
   - 音と表情：[#10347](https://github.com/aknkakykhk-maker/monhero/pull/10347) が10:36 JSTにmain入り。台帳の未同期を [#10373](https://github.com/aknkakykhk-maker/monhero/pull/10373) で修正。[再配信の成功](https://github.com/aknkakykhk-maker/monhero/actions/runs/50568463344)と公開版の一致を確認。
   - 入口・HOMEの初回案内：[3サイズの比較と差分](requests/xmas-event-entry-20261220-1037-chappy.md)を提出。窓口の取り込み待ち。まだ本番未反映。
-  - 立ち絵・挿絵：[立ち絵10種と挿絵14候補、比較写真](requests/xmas-special-ichika-20261220-1055-chappy.md)を窓口に提出。縦・横・幅320と「絵を見る」→本文に戻る操作は検査済み。まだ本番未反映。
+  - 立ち絵・挿絵：[立ち絵10種と挿絵14候補、比較写真](requests/xmas-special-ichika-20261220-1055-chappy.md)を窓口に提出。縦・横・幅320と「絵を見る」→本文に戻る操作は検査済み。[#10380でmain入り](https://github.com/aknkakykhk-maker/monhero/pull/10380)。[配信処理成功](https://github.com/aknkakykhk-maker/monhero/actions/runs/50577654104)。
+  - いちかさんの追加挿絵12枚：[作者指定の範囲に実装し、全12枚×3サイズを点検](requests/xmas-ichika-illust12-20261220-1317-chappy.md)。元絵は加工なし、脚本と音はそのまま。窓口の取り込み待ち。
 
 **ぽっけ側の稼働サブエージェント0体** · 11:27 JST確認。横の選曲・コンボ・ノーツの調査は提出済み。
 
