@@ -128,7 +128,127 @@ for (const d of loadDepts()) {
 
 // ⑨ 公開・見回り・台帳の道具と「待って終えない」フック(2026-12-05 r1205-046「止まってるとか最近多くない？」)
 {
+  {
+    const { pending } = require('./handoff-inbox');
+    const rows = pending(['requests/README.md', 'requests/r1.md', 'requests/r2.md', 'requests/r2/a.patch',
+      'requests/r20.md', 'requests/r20/notes.md', 'replies/r1-claude.md', 'replies/r20.md']);
+    ok(rows.length === 1 && rows[0].id === 'r2' && rows[0].patches[0] === 'requests/r2/a.patch', '⑨ 受信箱: 同じ題の返事だけで消し、差分をまとめる');
+    const { isGenerated, mergeStampedHtml } = require('../merge-main');
+    ok(isGenerated('monster-hero/game/10-core.js') && !isGenerated('monster-hero/src/parts/10-core.jsx') &&
+      !isGenerated('monster-hero/game/note.js') && !isGenerated('monster-hero/index.html'), '⑨ 生成物: 本体の切れ端と編集元を区別');
+    const merge = (a, b) => mergeStampedHtml('CSS\n<<<<<<< HEAD\n' + a + '\n=======\n' + b + '\n>>>>>>> main\n後\n');
+    const line = 'var GAME_CHUNKS = [["game/10-core.js","aaaaaaaaaaaa",123]];';
+    const other = line.replace('aaaaaaaaaaaa', 'bbbbbbbbbbbb');
+    ok(merge(line, other) === 'CSS\n' + line + '\n後\n' && merge(line, other + ' run();') === null, '⑨ 生成する一覧だけを取り、隣の処理は消さない');
+    const tag = '<script src="data/help.js?v=aaaaaaaaaaaa">';
+    const next = tag.replace('aaaaaaaaaaaa', 'bbbbbbbbbbbb');
+    ok(merge(tag, next) && merge(tag, next.replace('help', 'other')) === null && merge('a{}', 'b{}') === null, '⑨ HTML: 版だけなら通し、同じ行の参照先や CSS が違えば止める');
+  }
+  // 比較できない時に「変更なし」で通さない。Git の参照先だけを子プロセスに閉じて変える。
+  {
+    const gatePath = path.join(ROOT, 'tools', 'team', 'review-gate.js');
+    const runGate = (args, env = process.env) => spawnSync(process.execPath, [gatePath, '--json', ...args], { cwd: ROOT, encoding: 'utf8', env });
+    const noBase = runGate([], { ...process.env, GIT_DIR: gatePath });
+    ok(noBase.status === 1 && /git merge-base/.test(noBase.stderr) && !noBase.stdout, '⑨ gate: 分かれ目を取得できなければ止まること');
+    const bad = runGate(['--base', 'refs/heads/invalid..ref']);
+    ok(bad.status === 1 && /判定できません/.test(bad.stderr) && !bad.stdout, '⑨ gate: --base が読めなければ止まること');
+    const head = runGate(['--base', 'HEAD']);
+    ok(head.status === 0 && typeof JSON.parse(head.stdout).mergeNeed === 'boolean', '⑨ gate: --base HEAD で手元の差分を判定できること');
+  }
   const ship = require('./ship');
+  {
+    const rejected = args => {
+      try { ship.parse(args); return false; }
+      catch (e) { if (e.constructor.name !== 'Stop') throw e; return true; }
+    };
+    for (const opt of ['--gate-ok', '--after-pr', '--done', '--body-file']) {
+      ok(rejected([opt]) && rejected([opt, ' ']) && rejected([opt, '--no-merge']) &&
+        rejected([opt, '1', opt, '2']), `⑨ ship: ${opt} が停止指定を食べたり、空・重複の値で通ったりしないこと`);
+    }
+    ok(rejected(['--no-merege']) && rejected(['--dry']) && ship.parse(['--ledger', '--dry']).flags.has('--dry') &&
+      ship.parse(['題', '--no-merge']).flags.has('--no-merge'), '⑨ ship: 不明な指定や単独の --dry は進めないこと');
+    // 本当のリポジトリを操作できない環境で、ctx の共通オプションで停止指定が消えないか確認する。
+    const ctx = path.join(ROOT, 'tools', 'ctx.js');
+    const r = spawnSync(process.execPath, [ctx, 'ship', '--max', '--no-merge'],
+      { cwd: ROOT, encoding: 'utf8', env: { ...process.env, GIT_DIR: ctx } });
+    ok(r.status === 1 && /NG\(ship\).*--max/.test(r.stderr), '⑨ ctx: ship のオプションはすべて ship に渡すこと');
+  }
+  {
+    const { treeBlobs, inbox, followUp } = require('./handoff-inbox');
+    const req = 'requests/a.md', patch = 'requests/a/試\t作.patch', reply = 'replies/a-claude.md';
+    const tree = (...paths) => treeBlobs(paths.map((p, i) => '100644 blob ' + String(i).repeat(40) + '\t' + p + '\0').join(''));
+    const history = (...groups) => groups.map(paths => 'b'.repeat(40) + '\0\n' + paths.map(f => 'docs/progress/beat-quest-handoff/' + f + '\0').join('')).join('\0');
+    const files = tree(req, patch);
+    const list = inbox(files, '');
+    files.set(patch, 'f'.repeat(40));
+    ok(list.counts.withPatch === 1 && list.pending[0].patches[0] === patch &&
+      JSON.stringify(list.pending) !== JSON.stringify(inbox(files, '').pending), '⑨ 受信箱: 同名の差分の更新を見逃さない');
+    const reviewed = tree(req, patch, reply);
+    const status = (state, f = reply) => history([f]).replace('b'.repeat(40), 'b'.repeat(40) + ' 1 【' + state + '】a 音部 差分を確認');
+    const queue = status('引受待ち');
+    const waiting = inbox(reviewed, queue).waiting;
+    ok(followUp(waiting, 600999).length === 0 && followUp(waiting, 601000)[0] === 'a' &&
+      inbox(reviewed, status('受領') + queue).waiting.length === 0 &&
+      inbox(reviewed, status('保留') + queue).waiting.length === 0 &&
+      inbox(reviewed, status('ミハリ待ち', req)).waiting.length === 0, '⑨ 受信箱: 対応する返信の更新だけで10分後に再掲・受領と保留で解除');
+    ok(inbox(reviewed, history([reply], [patch])).updated.length === 0 &&
+      inbox(reviewed, history([req, reply])).updated.length === 0, '⑨ 受信箱: 返信以前の変更は再掲しない');
+    ok([req, patch].every(f => {
+      const r = inbox(reviewed, history([f], [reply]));
+      return r.pending.length === 0 && r.updated.length === 1 && r.updated[0].id === 'a';
+    }), '⑨ 受信箱: 返信後の本文・差分の変更を再確認用に分ける');
+  }
+  {
+    const { checkDeploy } = require('./ship-deploy');
+    const run = { id: 11, run_attempt: 1, run_number: 1, event: 'push', head_branch: 'main', head_sha: 'a',
+      path: '.github/workflows/compiled-check.yml', status: 'completed', conclusion: 'success' };
+    const next = { ...run, id: 12, run_number: 2, head_sha: 'b' };
+    const cache = new Map();
+    const check = (runs, ancestor = 'a', step = 'skipped') => checkDeploy('org/repo', 'a', url => {
+      if (url.includes('/workflows/')) return { workflow_runs: runs };
+      if (url.includes('/compare/')) return { status: 'ahead', merge_base_commit: { sha: ancestor } };
+      const r = url.includes('/12/') ? next : run;
+      return { total_count: 1, jobs: [{ ...r, name: 'deploy', run_id: r.id,
+        steps: [{ name: 'Deploy to GitHub Pages', status: 'completed', conclusion: r === run ? step : 'success' }] }] };
+    }, cache).state;
+    ok(check([run], 'a', 'success') === 'ok' && check([run], 'a', 'failure') === 'failed' &&
+      check([{ ...run, conclusion: 'failure' }]) === 'failed', '⑨ ship: 本番の公開ステップまで成功したことを確かめる');
+    ok(check([run]) === 'wait' && check([next, run], 'other') === 'failed' && check([next, run]) === 'ok',
+      '⑨ ship: 公開を後続に任せた回は取り込まれた版の成功を待つ');
+  }
+  {
+    const slug = 'org/repo', sha = 'a'.repeat(40), mergedSha = 'b'.repeat(40);
+    const pr = { state: 'open', number: 123, mergeable: true, base: { ref: 'main' },
+      head: { repo: { full_name: slug }, ref: 'first', sha } };
+    const merged = { ...pr, state: 'closed', merged: true, merge_commit_sha: mergedSha };
+    const run = { id: 11, run_number: 12, run_attempt: 1, status: 'completed', conclusion: 'success', head_sha: sha,
+      event: 'pull_request', head_branch: 'first', pull_requests: [pr], head_repository: { full_name: slug } };
+    const jobs = ['build', 'wide-checks', ...[1, 2, 3, 4].map(i => 'wide-checks-shard (' + i + ')')]
+      .map(name => ({ name, status: 'completed', conclusion: 'success', run_id: 11, run_attempt: 1, head_sha: sha }));
+    function turn(sequence, changes = {}, results = jobs) {
+      let ms = 0, i = 0;
+      const get = url => {
+        if (url.endsWith('/pulls/123')) return sequence[Math.min(i++, sequence.length - 1)];
+        if (url.includes('/workflows/')) return { total_count: 1, workflow_runs: [{ ...run, ...changes }] };
+        if (url.includes('/jobs?')) return { total_count: results.length, jobs: results };
+        throw new Error(url);
+      };
+      try { return ship.waitForTurn(slug, 'second', 123, get, t => { ms += t * 1000; }, () => ms, () => {}); }
+      catch (e) { if (e.constructor.name !== 'Stop') throw e; return 'stop'; }
+    }
+    ok(ship.parse(['題', '--after-pr', '123']).val['--after-pr'] === '123' &&
+      turn([pr, merged]) === mergedSha && turn([merged], { pull_requests: [] }) === mergedSha,
+    '⑨ ship: 指定した先行PRが取り込まれ、最終版の検査が成功してから進む');
+    ok(turn([pr]) === 'stop' && turn([merged], { conclusion: 'failure' }) === 'stop' &&
+      turn([merged], {}, jobs.slice(1)) === 'stop' && turn([pr, merged], { pull_requests: [] }) === 'stop',
+    '⑨ ship: 時間切れ・失敗・判定不足・開いている別PRの検査では進まない');
+    const head = pr.head;
+    for (const change of [{ state: 'closed' }, { draft: true }, { mergeable: false }, { title: '【保留】' },
+      { base: { ref: 'other' } }, { head: { ...head, ref: 'second' } }, { head: { ...head, sha: 'c'.repeat(40) } },
+      { head: { ...head, repo: { full_name: 'other/repo' } } }]) {
+      ok(turn([pr, { ...pr, ...change }, merged]) === 'stop', '⑨ ship: 先行PRが競合・取り下げ・差し替え・保留なら止める');
+    }
+  }
   const diff = ['+++ b/docs/rules/PRESIDENT_DECISIONS.md', '+| r1205-028 | 助手部 | 部屋の手本 |', '+- 2026-12-05 r1205-047 開発部(…): 直す', '+++ b/docs/x.md', '+<<<<<<< HEAD', '+| 表 | は | ここではよい |'].join('\n');
   const bad = ship.badAddedLines(diff);
   ok(bad.length === 2 && /表の形/.test(bad[0].why) && /ぶつかりの印/.test(bad[1].why), `⑨ ship: 台帳の表の形とぶつかりの印だけを止めること(${bad.length} 件)`);
@@ -141,6 +261,41 @@ for (const d of loadDepts()) {
     ok(W([]) === 'wait' && W([run('in_progress', null)]) === 'wait' && W([run('completed', 'cancelled')]) === 'wait', '⑨ ship: 広い検査が無い・途中・打ち切りのときは待ち続けること(r1207-012 追記3)');
     ok(W([run('completed', 'success')]) === 'ok' && W([run('completed', 'failure')]).ng === 'failure', '⑨ ship: 広い検査が通ったらマージへ進み、落ちたら止まること(r1207-012 追記3)');
     ok(W([run('completed', 'failure', '2026-12-08T00:00:00Z'), run('completed', 'success', '2026-12-08T01:00:00Z')]) === 'ok', '⑨ ship: 広い検査は新しい回の結果を見ること');
+  }
+  {
+    // PR と CI の応答を手元で作る。GitHub にはつながない。
+    const pr = { number: 7, head: { repo: { full_name: 'org/repo' }, ref: 'work', sha: 'a' }, base: { ref: 'main' }, state: 'open', mergeable: true };
+    const run = { id: 10, run_number: 1, run_attempt: 1, event: 'pull_request', head_branch: 'work', head_sha: 'a', pull_requests: [pr], status: 'completed', conclusion: 'success' };
+    const jobs = ['build', 'wide-checks', ...[1, 2, 3, 4].map(i => `wide-checks-shard (${i})`)]
+      .map(name => ({ name, run_id: 10, run_attempt: 1, head_sha: 'a', status: 'completed', conclusion: 'success' }));
+    const check = (change = {}, runs = [run], results = jobs) => {
+      const answers = [{ ...pr, ...change }, { total_count: runs.length, workflow_runs: runs }, { jobs: results, total_count: results.length }];
+      try { return ship.checkPrCi('org/repo', 7, 'work', 'a', () => answers.shift()); }
+      catch (e) { if (e.constructor.name !== 'Stop') throw e; return 'stop'; }
+    };
+    ok(check() === 'ok' && check({}, []) === 'wait' && check({ mergeable: null }) === 'wait', '⑨ ship: 成功が揃うまで待つこと');
+    ok(check({ draft: true }) === 'stop' && check({ title: '【保留】' }) === 'stop' && check({ body: '社長の合図までマージしない' }) === 'stop', '⑨ ship: 下書き・保留のまま進まないこと');
+    ok(['マージを止めて', 'マージしないでください', '【β公開の日にマージ】', 'Do not merge'].every(body => check({ body }) === 'stop'),
+      '⑨ ship: 本文の明示的な保留も止めること');
+    ok(check({ head: { ...pr.head, repo: { full_name: 'other/repo' } } }) === 'stop' &&
+      ['blocked', 'unstable', 'draft'].every(mergeable_state => check({ mergeable_state }) === 'stop'),
+      '⑨ ship: 同名の別リポジトリ・保護待ち・他の検査の失敗で進まないこと');
+    const again = { ...run, run_attempt: 2 };
+    const retry = [{ ...jobs[0], run_attempt: 2 }, ...jobs.slice(1)];
+    ok(check({}, [{ ...run, run_number: undefined }]) === 'stop' &&
+      check({}, [again]) === 'stop' && check({}, [run], retry) === 'stop' && check({}, [again], retry) === 'ok',
+      '⑨ ship: 新しい結果が欠けたら停止。失敗分だけの再実行でも同じ版の全件成功を確認すること');
+    const newer = { ...run, run_number: 2, id: 11, status: 'in_progress', conclusion: null };
+    ok(check({}, [run, newer]) === 'wait' && check({ mergeable: false }, [newer]) === 'conflict', '⑨ ship: 古い成功を使わず、確定した競合は検査中に検出すること');
+    ok(check({ head: { ...pr.head, sha: 'b' } }) === 'stop' && check({}, [{ ...run, pull_requests: [] }]) === 'stop', '⑨ ship: 別の版・別の PR で進まないこと');
+    for (const conclusion of ['failure', 'cancelled', 'skipped']) {
+      ok(check({}, [{ ...run, conclusion }]) === 'stop', `⑨ ship: CI が ${conclusion} なら止まること`);
+    }
+    for (const job of jobs) {
+      const rest = jobs.filter(j => j !== job);
+      ok(check({}, [run], rest) === 'stop' && check({}, [run], [...rest, { ...job, conclusion: 'failure' }]) === 'stop' &&
+        check({}, [run], [...rest, { ...job, run_id: 9 }]) === 'stop', `⑨ ship: ${job.name} の欠け・失敗・別の回の成功を断ること`);
+    }
   }
   ok(ship.isLedgerFile('docs/rules/PRESIDENT_DECISIONS.md') && ship.isLedgerFile('docs/progress/handoff/dev-2026-12-05.md') && !ship.isLedgerFile('monster-hero/src/parts/10-core.jsx') && !ship.isLedgerFile('tools/team/ship.js'), '⑨ ship --ledger: 自分でコミットするのは台帳・追跡表・錠・引き継ぎメモだけ');
   const st = ship.statusFiles(' M docs/rules/PRESIDENT_DECISIONS.md\n?? docs/progress/handoff/hq-2026-12-05.md\nR  a/old.md -> tools/team/requests.json\n');
@@ -166,6 +321,8 @@ for (const d of loadDepts()) {
   ok(/動きなし 40 分/.test((pat.prProblems(pr({ updated_at: '2026-12-05T07:20:00Z' }), [], now, 15)[0] || {}).t || ''), '⑨ patrol: 動きのない PR を分つきで出すこと');
   const k = pat.prProblems(pr({ body: 'ミハリ確認: 要る(マージの前に…)', updated_at: '2026-12-05T07:20:00Z' }), [], now, 15)[0] || {};
   ok(/ミハリ待ち 40 分/.test(k.t || '') && k.w === 3, '⑨ patrol: ミハリ待ちで動きのない PR をいちばん上に出すこと');
+  for (const title of ['ミハリ確認待ち', 'ミハリ「マージの前に必須」'])
+    ok(pat.prProblems(pr({ title }), [], now, 15).some(x => x.t.includes('ミハリ待ち')), '⑨ patrol: ' + title + ' を拾うこと');
   ok(pat.prProblems(pr({ title: 'サクセス杯【保留・マージしない】', updated_at: '2026-11-01T00:00:00Z' }), [], now, 15).length === 0, '⑨ patrol: わざと置いてある PR(【保留)は出さないこと');
   ok((pat.prProblems(pr({ created_at: '2026-12-01T00:00:00Z' }), [], now, 15)[0] || {}).old === true, '⑨ patrol: 1日を超えた PR は「古い PR」にまとめること');
   ok(pat.kindOf('台帳: x') === '台帳' && pat.kindOf('追跡表: y') === '追跡表' && pat.kindOf('モンサク: z') === '改修', '⑨ patrol: 今日の PR の内訳の分け方');
