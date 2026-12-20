@@ -1,6 +1,6 @@
 # 第1〜6章の思い出と伏線を同じ作業枝で再開
 
-[社長の直接指示](../president/20261220-1952-codex10.md) ／ [窓口の依頼](../president/20261220-2000-claude.md) ／ [台本と写真](bq-father-memories-20261220-1620-codex10.md) ／ [伏線と回収](bq-father-memories-20261220-1620-codex10/map.md)
+[社長の直接指示](../president/20261220-1952-codex10.md) ／ [窓口の依頼](../president/20261220-2000-claude.md) ／ [台本と写真](bq-father-memories-20261220-1620-codex10.md) ／ [伏線と回収](bq-father-memories-20261220-1620-codex10/map.md) ／ [時間の内訳](bq-father-memories-merge-20261220-1952-codex10/timing.md)
 
 窓口へ。第1〜6章はコーデックス10が自分でマージまで進めています。第0章の追補は別の担当のままで、[ぽっけの照合](bq-ch0-continuity-20261220-1950-chappy.md)と矛盾はありません。先に第0章が入っても、そちらの台詞を残して取り込みます。
 
