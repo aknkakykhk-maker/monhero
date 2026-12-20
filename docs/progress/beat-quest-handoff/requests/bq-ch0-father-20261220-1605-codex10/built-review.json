@@ -1,0 +1,676 @@
+{
+  "draftOnly": true,
+  "base": "e72df20d2d4372467ce5d17ce504062b4c6fcc74",
+  "builtLocal": "8f082868034dcc2567798278f88f30d8666eb9a8",
+  "browser": "Chromium 156, Linux",
+  "command": "node tools/run-checks.js --changed --parallel 3",
+  "tally": {
+    "OK": 461,
+    "NG": 1
+  },
+  "ng": [
+    "ui/result-score-fit-check.js"
+  ],
+  "reason": "ERR_BLOCKED_BY_ADMINISTRATOR for the file: URL in the original score test",
+  "httpStandalone": {
+    "checks": 185,
+    "ok": 185
+  },
+  "screens": [
+    {
+      "width": 320,
+      "pages": 71,
+      "distinct": 64,
+      "issues": [],
+      "errors": []
+    },
+    {
+      "width": 390,
+      "pages": 64,
+      "distinct": 64,
+      "issues": [],
+      "errors": []
+    },
+    {
+      "width": 844,
+      "pages": 64,
+      "distinct": 64,
+      "issues": [],
+      "errors": []
+    }
+  ],
+  "audio": [
+    {
+      "id": 1,
+      "key": "original_home",
+      "ambient": "none",
+      "peak": 0,
+      "end": 0,
+      "cues": []
+    },
+    {
+      "id": 2,
+      "key": "original_home",
+      "ambient": "bq0Out",
+      "peak": 0.001682586269453168,
+      "end": 0.0013596153585240245,
+      "cues": [
+        [
+          15,
+          "nvAmbient",
+          "none"
+        ],
+        [
+          15,
+          "nvAmbient",
+          "bq0Out"
+        ],
+        [
+          15,
+          "fgPlaySeFile",
+          "audio/se-xmas-door-creak.mp3"
+        ],
+        [
+          15,
+          "fgPlaySeFile",
+          "audio/se-xmas-steps-wood.mp3"
+        ]
+      ]
+    },
+    {
+      "id": 3,
+      "key": "original_home",
+      "ambient": "bq0Out",
+      "peak": 0.0018243140075355768,
+      "end": 0.0018243140075355768,
+      "cues": []
+    },
+    {
+      "id": 4,
+      "key": "original_home",
+      "ambient": "bq0Out",
+      "peak": 0.0008603301830589771,
+      "end": 0.0008603301830589771,
+      "cues": []
+    },
+    {
+      "id": 5,
+      "key": "original_home",
+      "ambient": "bq0Out",
+      "peak": 0.0007844114443287253,
+      "end": 0.0006529167294502258,
+      "cues": []
+    },
+    {
+      "id": 6,
+      "key": "original_home",
+      "ambient": "bq0Out",
+      "peak": 0.0015304064145311713,
+      "end": 0.0012578349560499191,
+      "cues": [
+        [
+          19,
+          "fgPlaySeFile",
+          "audio/se-xmas-bell-toll-omen.mp3"
+        ]
+      ]
+    },
+    {
+      "id": 7,
+      "key": "original_home",
+      "ambient": "bq0Room",
+      "peak": 0.0013520903885364532,
+      "end": 0.0013520903885364532,
+      "cues": [
+        [
+          20,
+          "nvAmbient",
+          "none"
+        ],
+        [
+          20,
+          "nvAmbient",
+          "bq0Room"
+        ],
+        [
+          20,
+          "fgPlaySeFile",
+          "audio/se-xmas-knock-wood-2.mp3"
+        ]
+      ]
+    },
+    {
+      "id": 8,
+      "key": "original_home",
+      "ambient": "bq0Room",
+      "peak": 0.001520364312455058,
+      "end": 0.001520364312455058,
+      "cues": []
+    },
+    {
+      "id": 9,
+      "key": "original_home",
+      "ambient": "bq0Room",
+      "peak": 0.0013806994538754225,
+      "end": 0.0013806994538754225,
+      "cues": []
+    },
+    {
+      "id": 10,
+      "key": "original_home",
+      "ambient": "bq0Room",
+      "peak": 0.0010956500191241503,
+      "end": 0.0010956500191241503,
+      "cues": []
+    },
+    {
+      "id": 11,
+      "key": "original_home",
+      "ambient": "bq0Room",
+      "peak": 0.0011257486185058951,
+      "end": 0.0011257486185058951,
+      "cues": []
+    },
+    {
+      "id": 12,
+      "key": "original_home",
+      "ambient": "bq0Room",
+      "peak": 0.0010369105730205774,
+      "end": 0.0010369105730205774,
+      "cues": []
+    },
+    {
+      "id": 13,
+      "key": null,
+      "ambient": "bq0Out",
+      "peak": 0.0018966402858495712,
+      "end": 0.0006937197176739573,
+      "cues": [
+        [
+          26,
+          "nvAmbient",
+          "none"
+        ],
+        [
+          26,
+          "nvAmbient",
+          "bq0Out"
+        ],
+        [
+          26,
+          "playBeatQuestPrologueVocal",
+          ""
+        ]
+      ]
+    },
+    {
+      "id": 14,
+      "key": "close_to_your_heart_alt",
+      "ambient": "bq0Out",
+      "peak": 0,
+      "end": 0,
+      "cues": []
+    },
+    {
+      "id": 15,
+      "key": "close_to_your_heart_alt",
+      "ambient": "bq0Out",
+      "peak": 0.0003765847650356591,
+      "end": 0.0003765847650356591,
+      "cues": []
+    },
+    {
+      "id": 16,
+      "key": "close_to_your_heart_alt",
+      "ambient": "bq0Room",
+      "peak": 0.0003487181675154716,
+      "end": 0.0003487181675154716,
+      "cues": [
+        [
+          29,
+          "nvAmbient",
+          "none"
+        ],
+        [
+          29,
+          "nvAmbient",
+          "bq0Room"
+        ]
+      ]
+    },
+    {
+      "id": 17,
+      "key": "close_to_your_heart_alt",
+      "ambient": "bq0Room",
+      "peak": 0.0005955377127975225,
+      "end": 0.0005955377127975225,
+      "cues": []
+    },
+    {
+      "id": 18,
+      "key": "close_to_your_heart_alt",
+      "ambient": "bq0Room",
+      "peak": 0.0006970340618863702,
+      "end": 0.0006970340618863702,
+      "cues": []
+    },
+    {
+      "id": 19,
+      "key": "close_to_your_heart_alt",
+      "ambient": "bq0Room",
+      "peak": 0.0007304027676582336,
+      "end": 0.0007304027676582336,
+      "cues": []
+    },
+    {
+      "id": 20,
+      "key": "close_to_your_heart_alt",
+      "ambient": "bq0Room",
+      "peak": 0.001034401124343276,
+      "end": 0.001034401124343276,
+      "cues": []
+    },
+    {
+      "id": 21,
+      "key": "close_to_your_heart_alt",
+      "ambient": "bq0Room",
+      "peak": 0.0010503632947802544,
+      "end": 0.0010503632947802544,
+      "cues": []
+    },
+    {
+      "id": 22,
+      "key": "close_to_your_heart_alt",
+      "ambient": "bq0Room",
+      "peak": 0.002073453739285469,
+      "end": 0.002073453739285469,
+      "cues": []
+    },
+    {
+      "id": 23,
+      "key": "close_to_your_heart_alt",
+      "ambient": "bq0Room",
+      "peak": 0.0028296061791479588,
+      "end": 0.0028296061791479588,
+      "cues": []
+    },
+    {
+      "id": 24,
+      "key": "close_to_your_heart_alt",
+      "ambient": "bq0Room",
+      "peak": 0.0010679943952709436,
+      "end": 0.0010679943952709436,
+      "cues": []
+    },
+    {
+      "id": 25,
+      "key": "close_to_your_heart_alt",
+      "ambient": "bq0Room",
+      "peak": 0.001159708364866674,
+      "end": 0.0009719061199575663,
+      "cues": []
+    },
+    {
+      "id": 26,
+      "key": "close_to_your_heart_alt",
+      "ambient": "bq0Room",
+      "peak": 0.0010269328486174345,
+      "end": 0.0010269328486174345,
+      "cues": []
+    },
+    {
+      "id": 27,
+      "key": "close_to_your_heart_alt",
+      "ambient": "bq0Room",
+      "peak": 0.0008420692756772041,
+      "end": 0.0008420692756772041,
+      "cues": []
+    },
+    {
+      "id": 28,
+      "key": "close_to_your_heart_alt",
+      "ambient": "bq0Room",
+      "peak": 0.0008722117636352777,
+      "end": 0.0008314740261994302,
+      "cues": []
+    },
+    {
+      "id": 29,
+      "key": "close_to_your_heart_alt",
+      "ambient": "bq0Room",
+      "peak": 0.0013531323056668043,
+      "end": 0.0012848514597862959,
+      "cues": []
+    },
+    {
+      "id": 30,
+      "key": "close_to_your_heart_alt",
+      "ambient": "bq0Room",
+      "peak": 0.0031480123288929462,
+      "end": 0.0016083158552646637,
+      "cues": []
+    },
+    {
+      "id": 31,
+      "key": "close_to_your_heart_alt",
+      "ambient": "bq0Room",
+      "peak": 0.001564144273288548,
+      "end": 0.001564144273288548,
+      "cues": []
+    },
+    {
+      "id": 32,
+      "key": "close_to_your_heart_alt",
+      "ambient": "bq0Room",
+      "peak": 0.0016493737930431962,
+      "end": 0.0016493737930431962,
+      "cues": []
+    },
+    {
+      "id": 33,
+      "key": "close_to_your_heart_alt",
+      "ambient": "bq0Room",
+      "peak": 0.0018844973528757691,
+      "end": 0.0013944946695119143,
+      "cues": []
+    },
+    {
+      "id": 34,
+      "key": "close_to_your_heart_alt",
+      "ambient": "bq0Room",
+      "peak": 0.0011126413010060787,
+      "end": 0.0010488135740160942,
+      "cues": []
+    },
+    {
+      "id": 35,
+      "key": "close_to_your_heart_alt",
+      "ambient": "bq0Room",
+      "peak": 0.0018309245351701975,
+      "end": 0.0018309245351701975,
+      "cues": []
+    },
+    {
+      "id": 36,
+      "key": "close_to_your_heart_alt",
+      "ambient": "bq0Room",
+      "peak": 0.001962364884093404,
+      "end": 0.0015906221233308315,
+      "cues": []
+    },
+    {
+      "id": 37,
+      "key": "close_to_your_heart_alt",
+      "ambient": "bq0Room",
+      "peak": 0.001986746210604906,
+      "end": 0.001986746210604906,
+      "cues": []
+    },
+    {
+      "id": 38,
+      "key": "close_to_your_heart_alt",
+      "ambient": "bq0Room",
+      "peak": 0.0012044894974678755,
+      "end": 0.0012044894974678755,
+      "cues": []
+    },
+    {
+      "id": 39,
+      "key": "melo_erfolg_piano",
+      "ambient": "bq0Room",
+      "peak": 0.0008704562205821276,
+      "end": 0,
+      "cues": []
+    },
+    {
+      "id": 40,
+      "key": "melo_erfolg_piano",
+      "ambient": "bq0Room",
+      "peak": 0,
+      "end": 0,
+      "cues": []
+    },
+    {
+      "id": 41,
+      "key": "melo_erfolg_piano",
+      "ambient": "bq0Room",
+      "peak": 0,
+      "end": 0,
+      "cues": []
+    },
+    {
+      "id": 42,
+      "key": "melo_erfolg_piano",
+      "ambient": "bq0Room",
+      "peak": 0,
+      "end": 0,
+      "cues": []
+    },
+    {
+      "id": 43,
+      "key": "melo_erfolg_piano",
+      "ambient": "bq0Room",
+      "peak": 0.0002451143227517605,
+      "end": 0.0001806277723517269,
+      "cues": []
+    },
+    {
+      "id": 44,
+      "key": "melo_erfolg_piano",
+      "ambient": "bq0Room",
+      "peak": 0.0005651884130202234,
+      "end": 0.00042024446884170175,
+      "cues": []
+    },
+    {
+      "id": 45,
+      "key": "melo_erfolg_piano",
+      "ambient": "bq0Room",
+      "peak": 0.0008388581918552518,
+      "end": 0.0008388581918552518,
+      "cues": []
+    },
+    {
+      "id": 46,
+      "key": "melo_erfolg_piano",
+      "ambient": "bq0Room",
+      "peak": 0.0011196911800652742,
+      "end": 0.00013881080667488277,
+      "cues": [
+        [
+          59,
+          "fgPlaySeFile",
+          "audio/se-xmas-steps-wood.mp3"
+        ]
+      ]
+    },
+    {
+      "id": 47,
+      "key": "melo_erfolg_piano",
+      "ambient": "bq0Room",
+      "peak": 0.0010592157486826181,
+      "end": 0.0010592157486826181,
+      "cues": []
+    },
+    {
+      "id": 48,
+      "key": "melo_erfolg_piano",
+      "ambient": "bq0Room",
+      "peak": 0.00020079640671610832,
+      "end": 0.00020079640671610832,
+      "cues": []
+    },
+    {
+      "id": 49,
+      "key": "melo_erfolg_piano",
+      "ambient": "bq0Room",
+      "peak": 0.0010816999711096287,
+      "end": 0.0010816999711096287,
+      "cues": []
+    },
+    {
+      "id": 50,
+      "key": "melo_erfolg_piano",
+      "ambient": "bq0Room",
+      "peak": 0.0008383907843381166,
+      "end": 0.0008383907843381166,
+      "cues": []
+    },
+    {
+      "id": 51,
+      "key": "melo_erfolg_piano",
+      "ambient": "bq0Room",
+      "peak": 0.00016344228060916066,
+      "end": 0.00012889008212368935,
+      "cues": []
+    },
+    {
+      "id": 52,
+      "key": "melo_erfolg_piano",
+      "ambient": "bq0Room",
+      "peak": 0.00017078153905458748,
+      "end": 0.00017078153905458748,
+      "cues": []
+    },
+    {
+      "id": 53,
+      "key": "melo_erfolg_piano",
+      "ambient": "bq0Room",
+      "peak": 0.00009030271758092567,
+      "end": 0.00009030271758092567,
+      "cues": []
+    },
+    {
+      "id": 54,
+      "key": "melo_erfolg_piano",
+      "ambient": "bq0Out",
+      "peak": 0.001437742030248046,
+      "end": 0.001437742030248046,
+      "cues": [
+        [
+          67,
+          "nvAmbient",
+          "none"
+        ],
+        [
+          67,
+          "nvAmbient",
+          "bq0Out"
+        ],
+        [
+          67,
+          "fgPlaySeFile",
+          "audio/se-xmas-door-creak.mp3"
+        ],
+        [
+          67,
+          "fgPlaySeFile",
+          "audio/se-xmas-steps-wood.mp3"
+        ]
+      ]
+    },
+    {
+      "id": 55,
+      "key": "melo_erfolg_piano",
+      "ambient": "bq0Out",
+      "peak": 0.0019642850384116173,
+      "end": 0.0019642850384116173,
+      "cues": []
+    },
+    {
+      "id": 56,
+      "key": null,
+      "ambient": "bq0Out",
+      "peak": 0,
+      "end": 0,
+      "cues": []
+    },
+    {
+      "id": 57,
+      "key": null,
+      "ambient": "bq0Out",
+      "peak": 0,
+      "end": 0,
+      "cues": [
+        [
+          70,
+          "fgPlaySeFile",
+          "audio/se-xmas-door-creak.mp3"
+        ]
+      ]
+    },
+    {
+      "id": 58,
+      "key": null,
+      "ambient": "bq0Out",
+      "peak": 0,
+      "end": 0,
+      "cues": []
+    },
+    {
+      "id": 59,
+      "key": null,
+      "ambient": "bq0Out",
+      "peak": 0,
+      "end": 0,
+      "cues": [
+        [
+          72,
+          "fgPlaySeFile",
+          "audio/se-xmas-wind-whistle.mp3"
+        ]
+      ]
+    },
+    {
+      "id": 60,
+      "key": null,
+      "ambient": "bq0Out",
+      "peak": 0,
+      "end": 0,
+      "cues": []
+    },
+    {
+      "id": 61,
+      "key": null,
+      "ambient": "none",
+      "peak": 0,
+      "end": 0,
+      "cues": [
+        [
+          74,
+          "nvAmbient",
+          "none"
+        ],
+        [
+          74,
+          "nvAmbient",
+          "none"
+        ]
+      ]
+    },
+    {
+      "id": 62,
+      "key": null,
+      "ambient": "none",
+      "peak": 0,
+      "end": 0,
+      "cues": []
+    },
+    {
+      "id": 63,
+      "key": null,
+      "ambient": "none",
+      "peak": 0,
+      "end": 0,
+      "cues": []
+    },
+    {
+      "id": 64,
+      "key": null,
+      "ambient": "none",
+      "peak": 0,
+      "end": 0,
+      "cues": []
+    }
+  ]
+}

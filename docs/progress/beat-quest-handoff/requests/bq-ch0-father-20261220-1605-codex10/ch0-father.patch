@@ -66,7 +66,7 @@ index 8412167f..560e716b 100644
 -既存音源のみ。歌い手の場面の1フレーズだけは歌声、前後の会話はBGM版。第9章で戻る子守歌ではない。誕生日の朝は鐘と父の足音がない。町では二軒向こうの歌が途切れたところで曲を止め、パン屋の歌が消えた朝も窓の音を残す。店の鈴、通りの笛、最後に窓の音も消える。知らせは無音。第0章でムーの声や笑いは鳴らさない。
 +既存音源のみ。歌い手の場面の1フレーズだけは歌声、前後の会話はBGM版。第9章で戻る子守歌ではない。母の死後、父の鼻歌が出なくなっても、鐘は鳴る。夜の場面は同じ絵に夜色を重ねる。戸をたたく音を鳴らすのは冒頭だけで、前の晩は足音だけが遠ざかる。誕生日の朝は鐘と父の足音がない。町では二軒向こうの歌が途切れたところで曲を止め、パン屋の歌が消えた朝も窓の音を残す。店の鈴、通りの笛、最後に窓の音も消える。知らせは無音。第0章でムーの声や笑いは鳴らさない。
 diff --git a/monster-hero/data/assistants.js b/monster-hero/data/assistants.js
-index 2039a2f6..7ecd3d44 100644
+index 2039a2f6..1a3b89e8 100644
 --- a/monster-hero/data/assistants.js
 +++ b/monster-hero/data/assistants.js
 @@ -14030,5 +14030,6 @@ const BEAT_QUEST_STORY_PROLOGUE = Object.freeze([
@@ -89,7 +89,7 @@ index 2039a2f6..7ecd3d44 100644
    { band:true, fxText:'もちまるは自分の椅子を、みゅあのとなりにぴたりとつけた。ふたりで日が暮れるまで座っていた', bq0People:['bq0_mochimaru','bq0_young_mua'] },
 -  { bg:'bq0_birthday_door', band:true, fxText:'誕生日の前の晩、みゅあは布団を窓のほうへ少し引いた。今度こそ、鐘の鳴りはじめから聞きたい', bgm:"melo_erfolg_piano", bq0Se:["cloth"] },
 -  { band:true, fxText:'朝日が枕の端に届いた。鐘は鳴らない。いつもならもう聞こえる、階段を上ってくる足音もしない' },
-+  { bg:'bq0_bell_tower', band:true, fxText:'次の朝。お父さんはタクトを振って、息を吸った。しばらく、そのままでいた', bgm:'melo_erfolg_piano', bq0People:['bq0_father'] },
++  { bg:'bq0_bell_tower', band:true, fxText:'次の朝。お父さんはタクトを振って、息を吸った。しばらく、そのままでいた', bq0People:['bq0_father'] },
 +  { band:true, fxText:'その日も、次の日も、お父さんは綱を引いた。鐘は鳴った。あの鼻歌だけが出なくなった' },
 +  { band:true, fxText:'夜になると、お父さんは鐘楼で、お母さんの歌を書いては消した。何日も、何日も', bq0Motion:'night' },
 +  { who:'bq0_young_mua', e:'normal', fxText:'迎えに来たみゅあが、机の上の紙をのぞきこんだ', t:'「お母さん」って、ほんとに書いてくれたんだ', bq0Motion:'night', bq0People:['bq0_father','bq0_young_mua'] },
@@ -98,7 +98,7 @@ index 2039a2f6..7ecd3d44 100644
 +  { who:'bq0_father', e:'normal', fxText:'お父さんは、鉛筆を置いたまま聞いていた', t:'……歌は、鳴りやむと消えてしまうんだね', bq0Motion:'night', bq0People:['bq0_father','bq0_young_mua'] },
 +  { who:'bq0_young_mua', e:'normal', t:'じゃあ、あたし、あしたも歌いに来るよ', bq0Motion:'night' },
 +  { who:'bq0_father', e:'normal', fxText:'お父さんの指が、紙のすり切れたところをなぞった', t:'うん。……今のも、とっておきたかったなあ', bq0Motion:'night' },
-+  { bg:'bq0_mua_room', band:true, fxText:'誕生日の前の晩。お父さんが布団を肩までかけ直すと、みゅあが袖をつまんだ', bq0Se:['cloth'], bq0Motion:'night', bq0People:['bq0_father','bq0_young_mua'] },
++  { bg:'bq0_mua_room', band:true, fxText:'誕生日の前の晩。お父さんが布団を肩までかけ直すと、みゅあが袖をつまんだ', bgm:"melo_erfolg_piano", bq0Se:["cloth"], bq0Motion:'night', bq0People:['bq0_father','bq0_young_mua'] },
 +  { who:'bq0_young_mua', e:'happy', t:'あしたの鐘、ちょっとまねしてみて？', bq0Motion:'night' },
 +  { who:'bq0_father', e:'normal', t:'誕生日に、ずっと消えない歌を聞かせるよ', bq0Motion:'night' },
 +  { who:'bq0_young_mua', e:'normal', t:'……歌？　先に起こしてね。聞きたいもん', bq0Motion:'night' },

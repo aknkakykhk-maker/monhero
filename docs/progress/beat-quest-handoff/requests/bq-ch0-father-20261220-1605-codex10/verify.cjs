@@ -23,4 +23,12 @@ assert.equal(rows[step('窓の音もしなかった')].bq0Amb,'none');
 assert.ok(!rows.slice(step('窓の音もしなかった')).some(r=>r.bq0Se||r.bgm||r.bq0Amb&&r.bq0Amb!=='none'));
 assert.ok(!rows.slice(step('歌の旅')).some(r=>r.who==='bq0_father'||r.bq0People?.includes('bq0_father')));
 assert.ok(!rows.slice(step('亡くなって')).some(r=>r.who==='bq0_mother'||r.bq0People?.includes('bq0_mother')));
+assert.equal(rows.length,64);
+assert.deepEqual(rows.flatMap((r,i)=>r.bgm?[[i+1,r.bgm]]:[]),[
+  [1,'original_home'],[13,'__silence_bgm__'],[14,'close_to_your_heart_alt'],
+  [39,'melo_erfolg_piano'],[56,'__silence_bgm__']
+]);
+assert.deepEqual(rows[45].bq0Se,['steps']);
+assert.ok(!rows.slice(45).some(r=>r.who==='bq0_father'||r.bq0People?.includes('bq0_father')));
+assert.ok(!rows.slice(46,53).some(r=>r.bq0Se));
 console.log('OK',rows.length,'行の台本・背景・話者・表情・本文、',order.length,'箇所の順序、登場人物、歌声と鐘、曲・笛・環境音の停止、正体の伏せ方');
