@@ -186,15 +186,15 @@ const HomeProfileIcon = ({ src, id, adjustment, frameId=null }) => {
 // 図鑑一覧・血統チップ・立ち絵は本番とDEBUGで同じ収め方を使う。
 // 一覧の丸い絵も、同じ血統の立ち絵の大きさをそろえる倍率を掛ける(2026-10-30 社長「MB管理の図鑑で全部血統ごとに…サイズを同じぐらいに」)。
 // 血統の札の小さい顔(lineage)には掛けない
-const dexIconArtScale = (src, lineage) => {
-  const def = !lineage && typeof monsterArtScaleBySrc === 'function' ? monsterArtScaleBySrc(src) : null;
+const dexIconArtScale = (src, lineage, idsByPath) => {
+  const def = !lineage && typeof monsterArtScaleBySrc === 'function' ? monsterArtScaleBySrc(src, idsByPath) : null;
   return def ? { transform: monsterArtScaleTransform(def) } : null;
 };
-const DexMonsterIcon = ({ src, alt='', hidden=false, lineage=false, faceMon=null }) => (
+const DexMonsterIcon = ({ src, alt='', hidden=false, lineage=false, faceMon=null, idsByPath=null }) => (
   <span className={`${lineage?'w-7 h-7':'w-14 h-14'} rounded-full overflow-hidden border ${lineage?'border-amber-300/40':'border-amber-400/30'} shrink-0 bg-black/40 flex items-center justify-center`}>
     {faceMon && !hidden && typeof MonsterFaceImage === 'function' && typeof MONSTER_FACE_CROP !== 'undefined' && MONSTER_FACE_CROP[faceMon.id]
       ? <MonsterFaceImage baseId={faceMon.id} src={faceMon.imgUrl} faceSrc={src} alt={alt} draggable={false} className="w-full h-full object-cover"/>
-      : src?<img src={src} alt={alt} draggable={false} data-dex-entry-icon={!lineage||undefined} data-dex-lineage-icon={lineage||undefined} className="w-full h-full object-contain" style={{padding:'10%',...(dexIconArtScale(src, lineage)||{}),...(hidden?{filter:'brightness(0)',opacity:0.6}:{})}}/>:<span className="text-2xl">？</span>}
+      : src?<img src={src} alt={alt} draggable={false} data-dex-entry-icon={!lineage||undefined} data-dex-lineage-icon={lineage||undefined} className="w-full h-full object-contain" style={{padding:'10%',...(dexIconArtScale(src, lineage, idsByPath)||{}),...(hidden?{filter:'brightness(0)',opacity:0.6}:{})}}/>:<span className="text-2xl">？</span>}
   </span>
 );
 // 血統名は「…」で切らず、2行まで折り返す(2026-10-26。幅320pxでは28体中13種が「モッ…」「ライ…」と切れ、
@@ -621,6 +621,8 @@ const MarketPurchaseSheet = ({ item, balance, stackable=false, countUnit='個', 
 //   急ぎ(urgent・タイトル中の HOME の絵)は今までどおり2枚ずつ。それ以外は1枚ずつにし、
 //   画面に見えている絵がまだ読み込み中のあいだは待つ(その画面の絵を先に出す)。待つのは続けて最大8秒まで。
 //   先読みの1枚を取っている途中で画面の絵が読み込みを始めたら、その1枚は取り消して後回しにする
+// 通常服のあつの顔と同一のアイコン。取得に成功したものだけ、画像を保持せずURLで覚える。
+const preloadedAtsuFaces = new Map();
 const imagePreloadQueue = (() => {
   const queued = new Set();
   const urgentPending = [];
@@ -675,6 +677,11 @@ const imagePreloadQueue = (() => {
     //   以前は全部を解いて画像のキャッシュに置いていたので、画面に出ないモンスターの絵まで持ち、HOME の時点で 160MB を超えていた
     //   (docs/progress/memory-breakdown-2026-12-06)。取った絵は通信のキャッシュにあるので、出すときは回線を待たない
     image.onload = () => {
+      if (image.naturalWidth > 0 && url.includes('/atsu_') && typeof ATSU_EXPRESSION_ICONS !== 'undefined') {
+        for (const key of Object.keys(ATSU_EXPRESSION_ICONS)) {
+          if (url === ATSU_EXPRESSION_ICONS[key]) preloadedAtsuFaces.set(key, url);
+        }
+      }
       if (!low && typeof image.decode === 'function') image.decode().catch(()=>{}).then(finish);
       else finish();
     };
@@ -887,6 +894,9 @@ const rhythmAbilityEffectText=ability=>{
   return '';
 };
 const helpDataRows = (id) => {
+  // 曲一覧と難易度の幅には譜面の有無だけが必要。旧データでは元の判定を使う。
+  const hasNotes = chart => typeof rhythmChartHasNotes === 'function'
+    ? rhythmChartHasNotes(chart) : !!(chart && chart.notes && chart.notes.length > 0);
   const marketItems = (typeof BREEDER_MARKET_ITEMS !== 'undefined' && BREEDER_MARKET_ITEMS) || [];
   const skipIds = new Set(Object.values(SKIP_TICKETS));
   switch (id) {
@@ -1194,7 +1204,7 @@ const helpDataRows = (id) => {
       // HELL がある曲は「6難易度」と数える(譜面が無い難易度は下で外れる)
       const ids = typeof RHYTHM_SELECTABLE_DIFFICULTY_IDS !== 'undefined' ? RHYTHM_SELECTABLE_DIFFICULTY_IDS : typeof RHYTHM_DEMO_DIFFICULTY_IDS !== 'undefined' ? RHYTHM_DEMO_DIFFICULTY_IDS : [];
       return list.map(song => {
-        const charts = ids.map(id => song.difficulties[id]).filter(chart => chart && chart.notes && chart.notes.length > 0);
+        const charts = ids.map(id => song.difficulties[id]).filter(hasNotes);
         if (!charts.length) return null;
         const levels = charts.map(chart => Number(chart.level) || 0);
         const length = typeof rhythmSongLengthLabel !== 'undefined' ? rhythmSongLengthLabel(song, charts[0]) : '';
@@ -1213,7 +1223,7 @@ const helpDataRows = (id) => {
       const ids = typeof RHYTHM_SELECTABLE_DIFFICULTY_IDS !== 'undefined' ? RHYTHM_SELECTABLE_DIFFICULTY_IDS : typeof RHYTHM_DEMO_DIFFICULTY_IDS !== 'undefined' ? RHYTHM_DEMO_DIFFICULTY_IDS : [];
       return ids.map(id => {
         const entries = list.map(song => ({ song, chart: song.difficulties[id] }))
-          .filter(entry => entry.chart && entry.chart.notes && entry.chart.notes.length > 0
+          .filter(entry => hasNotes(entry.chart)
             && Number.isFinite(Number(entry.chart.level)) && Number(entry.chart.level) > 0);
         if (!entries.length) return null;
         const levels = entries.map(entry => Number(entry.chart.level));

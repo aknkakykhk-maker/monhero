@@ -135,6 +135,11 @@ const onsetGrids=new Set(audio.onsets.flatMap(onset=>{
   return grids;
 }));
 
+// 低音補正とテンポ補正が重なるときも、生成器が実際に選んだ格子と照合する。
+if(chartLowLagMs&&warp.active){
+  for(const o of require('./rhythm-chart-v3-onsets.js').alignOnsets(audio,chartLowLagMs,warp))onsetGrids.add(o.grid);
+}
+
 // --- 音源解析の警告 ---
 // テンポを取り違えたまま出来た譜面は、遊ぶ人には「ゲームが壊れている」ようにしか見えない。
 // 曲は今後も増えるので、あやしいまま黙って通すことだけは無いようにする。

@@ -1870,9 +1870,9 @@ const cardPackDisplayRows = (db, pack, rows) => {
     const i = list.indexOf(key);
     return i < 0 ? list.length : i;
   };
-  const numberOrder = (a, b) => String(a).localeCompare(String(b), 'en', {
+  const numberOrder = new Intl.Collator('en', {
     numeric: true
-  });
+  }).compare;
   const keyed = rows.map(row => {
     const m = db.monsters[row.no];
     if (m) return {
@@ -2420,6 +2420,8 @@ const CardShopPacks = ({
   useEffect(() => {
     if (typeof cardTacticsLoad === 'function') void cardTacticsLoad().then(d => setTickets(d.tactics.tickets)).catch(() => {});
   }, []);
+  const speciesLabels = React.useMemo(() => CARD_PACKS.map(pack => cardPackSpeciesLabel(db, pack)), [db]);
+  const progress = React.useMemo(() => collection && CARD_PACKS.map(pack => cardPackProgress(db, pack, collection)), [db, collection]);
   return React.createElement("div", {
     "data-card-shop-packs": true,
     className: "space-y-2 pb-2"
@@ -2427,7 +2429,7 @@ const CardShopPacks = ({
     "data-card-shop-tickets": true,
     className: "rounded-xl border border-amber-300/50 bg-amber-500/10 px-2.5 py-1.5 text-[12px] font-black text-amber-100",
     style: JA_WRAP_STYLE
-  }, jaWrap(`カードパック券 ${tickets}枚。1枚で、どの弾も1パック開けられます(戦術カードのパックにも使えます)`)), CARD_PACKS.map(pack => React.createElement("div", {
+  }, jaWrap(`カードパック券 ${tickets}枚。1枚で、どの弾も1パック開けられます(戦術カードのパックにも使えます)`)), CARD_PACKS.map((pack, i) => React.createElement("div", {
     key: pack.id,
     "data-card-shop-pack": pack.id,
     className: SCREEN_PANEL_CLASS,
@@ -2448,8 +2450,8 @@ const CardShopPacks = ({
   }, pack.name), React.createElement("div", {
     "data-card-shop-pack-species": true,
     className: "text-[11px] font-black text-amber-100"
-  }, cardPackSpeciesLabel(db, pack)), collection && (() => {
-    const pg = cardPackProgress(db, pack, collection);
+  }, speciesLabels[i]), collection && (() => {
+    const pg = progress[i];
     const done = pg.tech === 0 && pg.mon === 0;
     const text = done ? '✅ コンプ済み・回す必要なし' : pg.tech === 0 ? `✅ 技カード コンプ済み・あとモンスター${pg.mon}体` : `技カード あと${pg.tech}枚${pg.mon > 0 ? `・モンスター あと${pg.mon}体` : '・モンスターはそろっています'}`;
     return React.createElement("div", {

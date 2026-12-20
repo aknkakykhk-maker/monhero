@@ -875,14 +875,18 @@ const BeatQuestSceneArt = ({
   m,
   className,
   centered = true,
-  mirrored = false
+  mirrored = false,
+  attacking = false,
+  formFlash = false
 }) => {
   if (typeof BeatQuestBody === 'function') return React.createElement(BeatQuestBody, {
     m: m,
     size: 280,
     className: className,
     centered: centered,
-    mirrored: mirrored
+    mirrored: mirrored,
+    form: attacking ? 'after' : 'before',
+    formFlash: formFlash
   });
   const mon = beatQuestMonOf(m.sp);
   const src = mon ? mon.imgUrl || '' : '';
@@ -1028,6 +1032,8 @@ const BeatQuestScene = ({
     "aria-hidden": "true"
   }) : null, last.k === 'heal' ? bloom : null, ally && who ? React.createElement(BeatQuestSceneArt, {
     m: who,
+    attacking: true,
+    formFlash: true,
     className: `hero m-${floriel ? 'floriel-' + florielMove : motion}${swordArt ? ' bq-floriel-bouquet' : ''}`
   }) : null, swordArt ? React.createElement("img", {
     className: "hero m-floriel-swing bq-floriel-armed",
@@ -1117,6 +1123,7 @@ const BeatQuestScene = ({
     className: "cutin"
   }, React.createElement(BeatQuestSceneArt, {
     m: who,
+    attacking: true,
     className: "face",
     centered: false
   }), React.createElement("b", null, "パーフェクト!")) : null, ko ? React.createElement("b", {
@@ -2393,7 +2400,9 @@ const BeatQuestPlayBack = ({
   }, React.createElement(BeatQuestSceneArt, {
     m: b.members[heroes[0]],
     className: "art",
-    mirrored: true
+    mirrored: true,
+    attacking: !quest.foe,
+    formFlash: true
   })) : React.createElement("div", {
     className: "hero many"
   }, heroes.map(i => React.createElement("div", {
@@ -2403,7 +2412,9 @@ const BeatQuestPlayBack = ({
   }, React.createElement(BeatQuestSceneArt, {
     m: b.members[i],
     className: "art",
-    mirrored: true
+    mirrored: true,
+    attacking: !quest.foe,
+    formFlash: true
   }))))));
 };
 const beatQuestLaneFit = root => {

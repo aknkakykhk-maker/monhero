@@ -1,3 +1,61 @@
+const BATTLE_LOG_LIMIT = 60;
+function makeBattleLogStore() {
+  const items = new Array(BATTLE_LOG_LIMIT),
+    listeners = new Set();
+  let next = 0,
+    count = 0,
+    snapshot = null;
+  const changed = () => {
+    snapshot = null;
+    listeners.forEach(fn => fn());
+  };
+  return {
+    append(entry) {
+      items[next] = entry;
+      next = (next + 1) % BATTLE_LOG_LIMIT;
+      count = Math.min(BATTLE_LOG_LIMIT, count + 1);
+      changed();
+    },
+    clear() {
+      if (!count) return;
+      items.fill(undefined);
+      next = count = 0;
+      changed();
+    },
+    get() {
+      if (!snapshot) {
+        const first = (next - count + BATTLE_LOG_LIMIT) % BATTLE_LOG_LIMIT;
+        snapshot = Array.from({
+          length: count
+        }, (_, i) => items[(first + i) % BATTLE_LOG_LIMIT]);
+      }
+      return snapshot;
+    },
+    subscribe(fn) {
+      listeners.add(fn);
+      return () => listeners.delete(fn);
+    }
+  };
+}
+function BattleLogEntries({
+  store
+}) {
+  const battleLog = React.useSyncExternalStore(store.subscribe, store.get);
+  return React.createElement("div", {
+    "data-battle-log-list": true,
+    ref: el => {
+      if (el) el.scrollTop = el.scrollHeight;
+    },
+    className: "flex-1 min-h-0 overflow-y-auto mh-scroll px-4 py-3"
+  }, battleLog.length === 0 ? React.createElement("p", {
+    className: "mt-6 text-center text-[11px] font-black text-slate-500"
+  }, "まだ記録がありません。カードを使うとここに残ります。") : React.createElement("ol", {
+    className: "mx-auto flex w-full max-w-md flex-col gap-1"
+  }, battleLog.map(line => React.createElement("li", {
+    key: line.id,
+    className: `rounded-lg border px-3 py-1.5 text-[11px] font-black leading-snug ${BATTLE_LOG_TONE_STYLE[line.tone] || BATTLE_LOG_TONE_STYLE.default}`
+  }, line.text))));
+}
 function MonsterHeroGame() {
   const [gameState, setGameStateRaw] = useState('HOME');
   const isRhythmScreen = state => typeof state === 'string' && state.startsWith('RHYTHM_');
@@ -1023,7 +1081,7 @@ function MonsterHeroGame() {
   const [showHeroInfo, setShowHeroInfo] = useState(false);
   const [battleCardArtDebug, setBattleCardArtDebug] = useState(() => BATTLE_CARD_ART_DEBUG.on);
   const [showSoulBattleEffects, setShowSoulBattleEffects] = useState(false);
-  const [battleLog, setBattleLog] = useState([]);
+  const [battleLogStore] = useState(makeBattleLogStore);
   const [showBattleLog, setShowBattleLog] = useState(false);
   const battleLogSeqRef = useRef(0);
   const [showQuitConfirm, setShowQuitConfirm] = useState(false);
@@ -4511,7 +4569,7 @@ function MonsterHeroGame() {
     if (String(gameState).startsWith('RHYTHM')) ASSET_CACHE.noteSong(rhythmSelectedSongId);
   }, [rhythmSelectedSongId, gameState]);
   const rhythmPreviewSongId = gameState === 'RHYTHM_MULTI' && rhythmMultiPreviewSongId ? rhythmMultiPreviewSongId : rhythmSelectedSongId;
-  const rhythmPreviewSong = rhythmDemoSongs(RHYTHM_SONGS).find(song => song.songId === rhythmPreviewSongId) || null;
+  const rhythmPreviewSong = RHYTHM_PREVIEW_SCREENS.includes(gameState) ? rhythmDemoSongs(RHYTHM_SONGS).find(song => song.songId === rhythmPreviewSongId) || null : null;
   const rhythmWatchAudioOn = useRhythmWatchAudioOn();
   const rhythmPreviewTrackId = !rhythmWatchAudioOn && rhythmSettings.songPreviewEnabled && RHYTHM_PREVIEW_SCREENS.includes(gameState) && rhythmPreviewSong ? rhythmPreviewSong.bgmTrackId : '';
   useEffect(() => {
@@ -4802,7 +4860,7 @@ function MonsterHeroGame() {
   const [friendsTarget, setFriendsTarget] = useState(null);
   const [friendCandidate, setFriendCandidate] = useState(null);
   const rhythmHistoryReleased = RELEASE_FLAGS.rhythmWeeklyRanking === true;
-  const rhythmHistoryCount = rhythmHistoryReleased ? rhythmHistoryEntries(Date.now()).length : 0;
+  const rhythmHistoryCount = gameState === 'PROFILE' && rhythmHistoryReleased ? rhythmHistoryEntries(Date.now()).length : 0;
   const loadRhythmHistoryBoard = (entry, divisionId) => {
     if (!entry) return;
     setRhythmEventDivision(prev => ({
@@ -16118,17 +16176,17 @@ function MonsterHeroGame() {
     const finished = !!quickRunProgress.finished;
     const resting = !finished && !isQuickAnywhereRunScreen(gameState);
     const paused = !finished && !resting && !quickAnywhereBackgroundRun;
-    const pending = finished ? {
+    const pending = !quickAnywhereDetail || finished ? {
       xp: 0,
       gold: 0
     } : quickRunPendingRewards();
     const gold = Math.floor(quickRunProgress.gold + pending.gold),
       xp = Math.floor(quickRunProgress.xp + pending.xp);
-    const diffLabel = (DIFFICULTY_SETTINGS[difficulty] || quickDifficultySetting(difficulty) || {}).label || '';
+    const diffLabel = quickAnywhereDetail && (DIFFICULTY_SETTINGS[difficulty] || quickDifficultySetting(difficulty) || {}).label || '';
     const label = finished ? quickRunProgress.reason === 'defeat' ? '😢 負け' : '⏹ 停止' : resting || paused ? `⏸ ${quickRunProgress.loops}周目` : `🔁 ${quickRunProgress.loops}周目`;
     const subLabel = finished ? '' : `W${wave}/10${resting ? '・休み' : ''}`;
     const state = finished ? 'finished' : resting ? 'resting' : paused ? 'paused' : 'live';
-    const info = {
+    const info = quickAnywhereDetail && {
       wave,
       loops: quickRunProgress.loops,
       finished,
@@ -16602,7 +16660,6 @@ function MonsterHeroGame() {
   };
   const applyTurnDamageReduction = useCallback((damage, slotIdx = null) => damage > 0 ? Math.max(1, Math.floor(damage * getTurnBuff('takenDamageMult', 1.0) * tacticsSlotRate(isTacticsMode(runMode) ? turnBuffs.bySlot : null, slotIdx, 'takenDamageMult', 1.0) * (isTacticsMode(runMode) ? tacticsExPartyTakenMultNow() * tacticsExMultiBuffNow(slotIdx).taken * tacticsExPartyBuffNow().taken * kyubiTakenMultAt(slotIdx) : 1) * cookieEffectNow().takenMult) * kyukoTakenMultAt(slotIdx) * orihimeTakenMultAt(slotIdx)) : 0, [turnBuffs, runMode]);
   const getPredictedDamage = useCallback(intent => applyTurnDamageReduction(getIncomingDamageBeforeTurnReduction(intent)), [getIncomingDamageBeforeTurnReduction, applyTurnDamageReduction]);
-  const BATTLE_LOG_LIMIT = 60;
   const battleActorName = slotIdx => slots[slotIdx]?.masuName || slots[slotIdx]?.name || '味方';
   const battleLogLineFromPopup = (text, side) => {
     const raw = String(text ?? '').trim();
@@ -16626,22 +16683,25 @@ function MonsterHeroGame() {
       text: line,
       tone: tone || battleLogToneOf(line)
     };
-    setBattleLog(prev => [...prev, entry].slice(-BATTLE_LOG_LIMIT));
+    battleLogStore.append(entry);
   };
   const addPopup = (text, side, color, log, slot) => {
     const id = Date.now() + Math.random();
-    const slotOf = slot !== undefined ? slot : popupSlotRef.current;
-    const popupSlot = isTacticsMode(runMode) && side !== 'enemy' && Number.isInteger(slotOf) ? slotOf : null;
-    const fx = side === 'enemy' && !isEnemyDamagePopupText(text);
-    setPopups(prev => [...prev, {
-      id,
-      text,
-      side,
-      color,
-      slot: popupSlot,
-      fx
-    }]);
-    setTimeout(() => setPopups(p => p.filter(x => x.id !== id)), battleMs(2500));
+    const hiddenQuick = autoRepeatRef.current && isQuickMode(runMode) && runBackgroundAllowedRef.current && gameStateNowRef.current !== 'BATTLE';
+    if (!hiddenQuick) {
+      const slotOf = slot !== undefined ? slot : popupSlotRef.current;
+      const popupSlot = isTacticsMode(runMode) && side !== 'enemy' && Number.isInteger(slotOf) ? slotOf : null;
+      const fx = side === 'enemy' && !isEnemyDamagePopupText(text);
+      setPopups(prev => [...prev, {
+        id,
+        text,
+        side,
+        color,
+        slot: popupSlot,
+        fx
+      }]);
+      setTimeout(() => setPopups(p => p.filter(x => x.id !== id)), battleMs(2500));
+    }
     if (log !== false) pushBattleLog(typeof log === 'string' ? log : battleLogLineFromPopup(text, side));
   };
   const [luckBanners, setLuckBanners] = useState([]);
@@ -21311,7 +21371,7 @@ function MonsterHeroGame() {
     setEnemyIntent(firstIntent);
     reserveEnemyNextIntent(getNextEnemyAction(newEnemy, distAfterIntent(firstIntent, dist), firstIntent, actionState()));
     if (w === 1) {
-      setBattleLog([]);
+      battleLogStore.clear();
       battleLogSeqRef.current = 0;
     }
     pushBattleLog(isRaidJackMode(runMode) ? `── ${battleModeInfo(runMode).short}：${newEnemy.name} ──` : `── WAVE ${w}：${newEnemy.name} ──`, 'turn');
@@ -24951,7 +25011,7 @@ function MonsterHeroGame() {
       }) : x))));
     }), ...rows.map(row => {
       const open = changelogOpenId === row.key;
-      const unreadCount = row.entries.filter(entry => unreadHere.has(entry.id)).length;
+      const hasUnread = unreadHere.size > 0 && row.entries.some(entry => unreadHere.has(entry.id));
       const kinds = [];
       row.entries.forEach(entry => {
         const info = changelogTypeOf(entry);
@@ -24972,7 +25032,7 @@ function MonsterHeroGame() {
       }, dayHead), React.createElement("article", {
         "data-changelog-group": row.groupId,
         "data-changelog-open": open ? '1' : '0',
-        className: unreadCount > 0 ? 'unread' : ''
+        className: hasUnread ? 'unread' : ''
       }, React.createElement("button", {
         type: "button",
         className: "mh-changelog-head",
@@ -24981,7 +25041,7 @@ function MonsterHeroGame() {
         onClick: () => setChangelogOpenId(open ? null : row.key)
       }, React.createElement("b", null, row.label), React.createElement("span", {
         className: "mh-changelog-count"
-      }, row.entries.length, "件", unreadCount > 0 && React.createElement("em", null, "NEW")), React.createElement("small", null, open ? 'たたむ ▲' : '詳細 ▼')), React.createElement("span", {
+      }, row.entries.length, "件", hasUnread && React.createElement("em", null, "NEW")), React.createElement("small", null, open ? 'たたむ ▲' : '詳細 ▼')), React.createElement("span", {
         className: "mh-changelog-kinds"
       }, kinds.map(kind => React.createElement("span", {
         key: kind.tone,
@@ -25671,19 +25731,20 @@ function MonsterHeroGame() {
   const rankingPlace = index => React.createElement("div", {
     className: `w-7 h-7 rounded-full flex items-center justify-center font-black text-[9px] shrink-0 ${index === 0 ? 'bg-amber-500 text-black' : index === 1 ? 'bg-slate-300 text-black' : index === 2 ? 'bg-orange-600 text-white' : 'bg-slate-800 text-slate-400'}`
   }, index + 1);
-  const rankingBreederIcon = entry => {
-    const avatar = resolveIconUrl(entry?.icon) ? React.createElement(ProfileAvatar, {
-      src: resolveIconUrl(entry.icon),
+  const rankingBreederIcon = (entry, sizeClass = 'w-8 h-8') => {
+    const iconSrc = resolveIconUrl(entry?.icon);
+    const avatar = iconSrc ? React.createElement(ProfileAvatar, {
+      src: iconSrc,
       id: entry.icon,
       frameId: entry?.profileFrame,
       fit: true,
       small: true,
-      className: "w-8 h-8 shrink-0"
+      className: `${sizeClass} shrink-0`
     }) : React.createElement(ProfileAvatar, {
       frameId: entry?.profileFrame,
       fit: true,
       small: true,
-      className: "w-8 h-8 shrink-0",
+      className: `${sizeClass} shrink-0`,
       fallback: React.createElement("span", {
         className: "flex h-full w-full items-center justify-center rounded-full bg-slate-800 text-xs"
       }, "👤")
@@ -25764,7 +25825,7 @@ function MonsterHeroGame() {
       key: `breeder-${entry?.userName || 'unknown'}-${index}`,
       "data-ranking-kind": "breeder",
       className: `${rankingCardClass(index)} px-2 py-2 flex items-center gap-2 min-w-0`
-    }, rankingPlace(index), rankingBreederIcon(entry), React.createElement("b", {
+    }, rankingPlace(index), rankingBreederIcon(entry, 'w-11 h-11 -my-1.5'), React.createElement("b", {
       className: "flex-1 min-w-0 truncate text-[11px]"
     }, entry?.userName || '名無しのブリーダー'), React.createElement("strong", {
       className: "shrink-0 text-xs text-indigo-300"
@@ -25786,13 +25847,17 @@ function MonsterHeroGame() {
       "data-ranking-kind": "bond",
       className: `${rankingCardClass(index)} p-2`
     }, React.createElement("div", {
-      className: "grid grid-cols-[28px_32px_minmax(0,1fr)_auto] items-center gap-2 min-w-0"
-    }, rankingPlace(index), rankingBreederIcon(entry), React.createElement("b", {
+      className: "flex items-center gap-2 max-[359px]:gap-1.5 min-w-0"
+    }, rankingPlace(index), rankingBreederIcon(entry, 'w-16 h-16 max-[359px]:w-10 max-[359px]:h-10'), React.createElement("div", {
+      className: "min-w-0 flex-1"
+    }, React.createElement("div", {
+      className: "grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 min-w-0"
+    }, React.createElement("b", {
       className: "truncate text-[10px]"
     }, entry?.userName || '名無しのブリーダー'), React.createElement("strong", {
       className: "text-xs text-pink-300 whitespace-nowrap"
     }, "絆Lv.", level)), React.createElement("div", {
-      className: "ml-[76px] mt-1 flex items-center gap-2 min-w-0 rounded-lg bg-black/35 px-2 py-1"
+      className: "mt-1 flex items-center gap-2 min-w-0 rounded-lg bg-black/35 px-2 py-1"
     }, React.createElement("span", {
       "data-ranking-soul-badge": true,
       className: "relative w-7 h-7 shrink-0 overflow-visible"
@@ -25815,7 +25880,7 @@ function MonsterHeroGame() {
       disabled: !detailMember,
       "data-bond-detail": detailMember ? 'open' : 'none',
       className: `shrink-0 px-2 py-1 rounded-lg border text-[9px] font-black leading-none ${detailMember ? 'border-indigo-400/60 bg-indigo-500/20 text-indigo-100 active:scale-95' : 'border-white/10 bg-black/20 text-slate-600'}`
-    }, detailMember ? '詳細 ›' : '記録なし')));
+    }, detailMember ? '詳細 ›' : '記録なし')))));
   };
   const renderPowerRankingEntry = (entry, index) => {
     const level = Number(entry?.bondLevel);
@@ -25833,8 +25898,12 @@ function MonsterHeroGame() {
       "data-ranking-kind": "power",
       className: `${rankingCardClass(index)} p-2`
     }, React.createElement("div", {
-      className: "grid grid-cols-[28px_32px_minmax(0,1fr)_auto] items-center gap-2 min-w-0"
-    }, rankingPlace(index), rankingBreederIcon(entry), React.createElement("b", {
+      className: "flex items-center gap-2 max-[359px]:gap-1.5 min-w-0"
+    }, rankingPlace(index), rankingBreederIcon(entry, 'w-16 h-16 max-[359px]:w-10 max-[359px]:h-10'), React.createElement("div", {
+      className: "min-w-0 flex-1"
+    }, React.createElement("div", {
+      className: "grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 min-w-0"
+    }, React.createElement("b", {
       className: "truncate text-[10px]"
     }, entry?.userName || '名無しのブリーダー'), React.createElement("strong", {
       className: "flex items-baseline gap-1 whitespace-nowrap"
@@ -25843,7 +25912,7 @@ function MonsterHeroGame() {
     }, "総合力"), React.createElement("span", {
       className: "font-mono text-xs tabular-nums text-amber-200"
     }, formatMonsterPower(entry?.power)))), React.createElement("div", {
-      className: "ml-[76px] mt-1 flex items-center gap-2 min-w-0 rounded-lg bg-black/35 px-2 py-1"
+      className: "mt-1 flex items-center gap-2 min-w-0 rounded-lg bg-black/35 px-2 py-1"
     }, React.createElement("span", {
       "data-ranking-soul-badge": true,
       className: "relative w-7 h-7 shrink-0 overflow-visible"
@@ -25868,7 +25937,7 @@ function MonsterHeroGame() {
       disabled: !detailMember,
       "data-power-detail": detailMember ? 'open' : 'none',
       className: `shrink-0 px-2 py-1 rounded-lg border text-[9px] font-black leading-none ${detailMember ? 'border-indigo-400/60 bg-indigo-500/20 text-indigo-100 active:scale-95' : 'border-white/10 bg-black/20 text-slate-600'}`
-    }, detailMember ? '詳細 ›' : '記録なし')));
+    }, detailMember ? '詳細 ›' : '記録なし')))));
   };
   const modeRecordFor = (mode, diff) => isTacticsMode(mode) ? {
     score: tacticsRecordsOf(mode).hs[diff] || 0,
@@ -40007,20 +40076,9 @@ function MonsterHeroGame() {
     }, jaWrap(`古い順・1番下が最新（最大${BATTLE_LOG_LIMIT}件）`))), React.createElement("button", {
       onClick: () => setShowBattleLog(false),
       className: "min-h-[44px] shrink-0 whitespace-nowrap rounded-full bg-white/10 px-5 text-[11px] text-white active:scale-90"
-    }, "閉じる")), React.createElement("div", {
-      "data-battle-log-list": true,
-      ref: el => {
-        if (el) el.scrollTop = el.scrollHeight;
-      },
-      className: "flex-1 min-h-0 overflow-y-auto mh-scroll px-4 py-3"
-    }, battleLog.length === 0 ? React.createElement("p", {
-      className: "mt-6 text-center text-[11px] font-black text-slate-500"
-    }, "まだ記録がありません。カードを使うとここに残ります。") : React.createElement("ol", {
-      className: "mx-auto flex w-full max-w-md flex-col gap-1"
-    }, battleLog.map(line => React.createElement("li", {
-      key: line.id,
-      className: `rounded-lg border px-3 py-1.5 text-[11px] font-black leading-snug ${BATTLE_LOG_TONE_STYLE[line.tone] || BATTLE_LOG_TONE_STYLE.default}`
-    }, line.text))))), showDeckInfo && React.createElement("div", {
+    }, "閉じる")), React.createElement(BattleLogEntries, {
+      store: battleLogStore
+    })), showDeckInfo && React.createElement("div", {
       className: "fixed inset-0 p-4 flex flex-col",
       style: {
         position: 'fixed',

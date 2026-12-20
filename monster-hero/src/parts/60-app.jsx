@@ -1,3 +1,47 @@
+const BATTLE_LOG_LIMIT = 60;
+// 表示用の直近60件。記録のたびにゲーム全体を描き直さず、開いている一覧だけに知らせる。
+// リングを使い、見ていない時は全件の配列の作り直しもしない。1ランの中だけで使い、保存しない。
+function makeBattleLogStore() {
+  const items = new Array(BATTLE_LOG_LIMIT), listeners = new Set();
+  let next = 0, count = 0, snapshot = null;
+  const changed = () => { snapshot = null; listeners.forEach(fn => fn()); };
+  return {
+    append(entry) {
+      items[next] = entry;
+      next = (next + 1) % BATTLE_LOG_LIMIT;
+      count = Math.min(BATTLE_LOG_LIMIT, count + 1);
+      changed();
+    },
+    clear() {
+      if (!count) return;
+      items.fill(undefined); next = count = 0; changed();
+    },
+    get() {
+      if (!snapshot) {
+        const first = (next - count + BATTLE_LOG_LIMIT) % BATTLE_LOG_LIMIT;
+        snapshot = Array.from({length: count}, (_, i) => items[(first + i) % BATTLE_LOG_LIMIT]);
+      }
+      return snapshot;
+    },
+    subscribe(fn) { listeners.add(fn); return () => listeners.delete(fn); },
+  };
+}
+
+function BattleLogEntries({store}) {
+  const battleLog = React.useSyncExternalStore(store.subscribe, store.get);
+  return (
+    <div data-battle-log-list ref={el=>{ if(el) el.scrollTop=el.scrollHeight; }} className="flex-1 min-h-0 overflow-y-auto mh-scroll px-4 py-3">
+      {battleLog.length===0
+        ? <p className="mt-6 text-center text-[11px] font-black text-slate-500">まだ記録がありません。カードを使うとここに残ります。</p>
+        : <ol className="mx-auto flex w-full max-w-md flex-col gap-1">
+            {battleLog.map(line=>(
+              <li key={line.id} className={`rounded-lg border px-3 py-1.5 text-[11px] font-black leading-snug ${BATTLE_LOG_TONE_STYLE[line.tone]||BATTLE_LOG_TONE_STYLE.default}`}>{line.text}</li>
+            ))}
+          </ol>}
+    </div>
+  );
+}
+
 function MonsterHeroGame() {
   const [gameState, setGameStateRaw] = useState('HOME');
   // モンビーを開いているか(演奏中も含む)。判定の理由は下の rhythmScreenOpen のところに書いてある。
@@ -1080,7 +1124,7 @@ function MonsterHeroGame() {
   //   (ユーザー指示「敵の両サイドに少し空きがあるからそこにログボタンをつける」)。
   //   AUTO・AUTO∞で速く流れても、あとから落ち着いて読み返せる
   // ★ラン中だけの一時的な記録なので保存しない(mh_* のキーは増やさない)
-  const [battleLog, setBattleLog] = useState([]);
+  const [battleLogStore] = useState(makeBattleLogStore);
   const [showBattleLog, setShowBattleLog] = useState(false);
   // 行の見分け(Reactのkey)は通し番号で付ける。同じミリ秒に何行も入るので時刻では重なる
   const battleLogSeqRef = useRef(0);
@@ -4185,7 +4229,10 @@ function MonsterHeroGame() {
   // 曲えらびで選んだ曲を、事前ダウンロード(入のときだけ)が前もって落とす
   useEffect(()=>{if(String(gameState).startsWith('RHYTHM'))ASSET_CACHE.noteSong(rhythmSelectedSongId);},[rhythmSelectedSongId,gameState]);
   const rhythmPreviewSongId=gameState==='RHYTHM_MULTI'&&rhythmMultiPreviewSongId?rhythmMultiPreviewSongId:rhythmSelectedSongId;
-  const rhythmPreviewSong=rhythmDemoSongs(RHYTHM_SONGS).find(song=>song.songId===rhythmPreviewSongId)||null;
+  // 試聴しない画面では、再描画ごとの全曲の照合を省く。
+  const rhythmPreviewSong=RHYTHM_PREVIEW_SCREENS.includes(gameState)
+    ? rhythmDemoSongs(RHYTHM_SONGS).find(song=>song.songId===rhythmPreviewSongId)||null
+    : null;
   // 観戦の画面が観戦している曲を流しているあいだは、試聴も待機の曲も止める(r1115-190。やめたら false に戻り、元の曲を流し直す)
   const rhythmWatchAudioOn=useRhythmWatchAudioOn();
   const rhythmPreviewTrackId=!rhythmWatchAudioOn&&rhythmSettings.songPreviewEnabled&&RHYTHM_PREVIEW_SCREENS.includes(gameState)&&rhythmPreviewSong
@@ -4397,8 +4444,8 @@ function MonsterHeroGame() {
   const [friendCandidate, setFriendCandidate] = useState(null);   // { id, userName, phase:'ask'|'busy'|'done', text }
   // 公開前は入口ごと出さない(週間ランキングと同じフラグで出し入れする)
   const rhythmHistoryReleased = RELEASE_FLAGS.rhythmWeeklyRanking === true;
-  // 入口に出す件数。開くまでは一覧を組み立てない(プロフィールを開くたびに数えるのは無駄)
-  const rhythmHistoryCount = rhythmHistoryReleased ? rhythmHistoryEntries(Date.now()).length : 0;
+  // 入口の件数はプロフィールだけで使う。週やイベントの切り替わりは従来どおり描画時に反映する。
+  const rhythmHistoryCount = gameState==='PROFILE' && rhythmHistoryReleased ? rhythmHistoryEntries(Date.now()).length : 0;
   const loadRhythmHistoryBoard = (entry, divisionId) => {
     if (!entry) return;
     setRhythmEventDivision(prev => ({ ...prev, history: divisionId }));
@@ -13852,16 +13899,16 @@ function MonsterHeroGame() {
     const finished = !!quickRunProgress.finished;
     const resting = !finished && !isQuickAnywhereRunScreen(gameState);
     const paused = !finished && !resting && !quickAnywhereBackgroundRun;
-    const pending = finished ? { xp: 0, gold: 0 } : quickRunPendingRewards();
+    const pending = !quickAnywhereDetail || finished ? { xp: 0, gold: 0 } : quickRunPendingRewards();
     const gold = Math.floor(quickRunProgress.gold + pending.gold), xp = Math.floor(quickRunProgress.xp + pending.xp);
-    const diffLabel = (DIFFICULTY_SETTINGS[difficulty] || quickDifficultySetting(difficulty) || {}).label || '';
+    const diffLabel = quickAnywhereDetail && (DIFFICULTY_SETTINGS[difficulty] || quickDifficultySetting(difficulty) || {}).label || '';
     // 帯は小さく右下へ(2026-11-11 テスターいちか「転生のすべて選択ボタンと被るから右下に」)。HOME の「モンヒロバトル」の右の空きに収まる幅で、2段にする。
     //   上の段は「🔁 ◯周目」、下の段は WAVE(社長「他みたいに wave も見れるように」)。報酬・説明は押して開く詳細へ
     const label = finished ? (quickRunProgress.reason === 'defeat' ? '😢 負け' : '⏹ 停止')
       : resting || paused ? `⏸ ${quickRunProgress.loops}周目` : `🔁 ${quickRunProgress.loops}周目`;
     const subLabel = finished ? '' : `W${wave}/10${resting ? '・休み' : ''}`;
     const state = finished ? 'finished' : resting ? 'resting' : paused ? 'paused' : 'live';
-    const info = { wave, loops: quickRunProgress.loops, finished, catchingUp: false, reason: finished ? quickRunFinishReasonText(quickRunProgress.reason) : '',
+    const info = quickAnywhereDetail && { wave, loops: quickRunProgress.loops, finished, catchingUp: false, reason: finished ? quickRunFinishReasonText(quickRunProgress.reason) : '',
       canRestart: finished && !quickRunResumable && !!repeatTemplateForNewRun(), processing: resultProcessing, canResume: finished && quickRunResumable };
     const closeDetail = () => setQuickAnywhereDetail(false);
     return (<>
@@ -14284,7 +14331,6 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
   // 同じ出来事をそのまま1行ずつ残し、「ログ」ボタンから読み返せるようにする。
   // ★出来事の出どころは addPopup。バトル中の吹き出しは88か所すべてここを通るので、
   //   入口を1つにしておけば、あとから技を足しても書き漏れが起きない
-  const BATTLE_LOG_LIMIT = 60;
   // 誰がやったかを名乗らせる。新モードはマスモンの名前、それ以外は種族の名前
   const battleActorName = (slotIdx) => slots[slotIdx]?.masuName || slots[slotIdx]?.name || '味方';
   // 数字だけの吹き出し(「1234」「-567」)は、誰から誰への数字なのかが文だけでは分からない。
@@ -14317,7 +14363,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
     const entry = { id: battleLogSeqRef.current, text: line, tone: tone || battleLogToneOf(line) };
     // ★古い順に貯める。新しい順に並べると、1ターンの中が「結果→技→ターン見出し」と
     //   さかさまに読めてしまい、何が原因でそうなったのかが追えない
-    setBattleLog(prev => [...prev, entry].slice(-BATTLE_LOG_LIMIT));
+    battleLogStore.append(entry);
   };
 
   // log を渡すと、吹き出しとは別の文をログへ残す(数字だけの吹き出しに主語を足すときに使う)。
@@ -14326,13 +14372,18 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
   // 誰のものでもない吹き出し(合計・回避の名乗りなど)は slot を持たない
   const addPopup = (text, side, color, log, slot) => {
     const id = Date.now()+Math.random();
-    const slotOf = slot !== undefined ? slot : popupSlotRef.current;
-    const popupSlot = isTacticsMode(runMode) && side !== 'enemy' && Number.isInteger(slotOf) ? slotOf : null;
-    // ★敵の上に出す文字のうち、ダメージの数字ではないもの(スタン・咆哮・再生・移動など)は fx 印を付ける。
-    //   画面は fx を小さな札にして敵の足元へ並べ、大きなダメージの数字とは別の場所に出す(重なって読めなかった・2026-10-06 ユーザー指示)
-    const fx = side === 'enemy' && !isEnemyDamagePopupText(text);
-    setPopups(prev=>[...prev,{id,text,side,color,slot:popupSlot,fx}]);
-    setTimeout(()=>setPopups(p=>p.filter(x=>x.id!==id)),battleMs(2500));
+    // 呼び出し時点で裏にいるクイック∞だけ。IDの乱数とログは表と同じ順で進める。
+    // 見えない吹き出しの追加・消去のタイマーだけを作らず、戦闘待ちや報酬の経路は変えない。
+    const hiddenQuick = autoRepeatRef.current && isQuickMode(runMode) && runBackgroundAllowedRef.current && gameStateNowRef.current !== 'BATTLE';
+    if (!hiddenQuick) {
+      const slotOf = slot !== undefined ? slot : popupSlotRef.current;
+      const popupSlot = isTacticsMode(runMode) && side !== 'enemy' && Number.isInteger(slotOf) ? slotOf : null;
+      // ★敵の上に出す文字のうち、ダメージの数字ではないもの(スタン・咆哮・再生・移動など)は fx 印を付ける。
+      //   画面は fx を小さな札にして敵の足元へ並べ、大きなダメージの数字とは別の場所に出す(重なって読めなかった・2026-10-06 ユーザー指示)
+      const fx = side === 'enemy' && !isEnemyDamagePopupText(text);
+      setPopups(prev=>[...prev,{id,text,side,color,slot:popupSlot,fx}]);
+      setTimeout(()=>setPopups(p=>p.filter(x=>x.id!==id)),battleMs(2500));
+    }
     if (log !== false) pushBattleLog(typeof log === 'string' ? log : battleLogLineFromPopup(text, side));
   };
 
@@ -18244,7 +18295,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
     setEnemyIntent(firstIntent);
     reserveEnemyNextIntent(getNextEnemyAction(newEnemy,distAfterIntent(firstIntent,dist),firstIntent,actionState()));
     // バトルの記録もWAVEの区切りを入れる。ランの1WAVE目では前のランのぶんを消す
-    if (w === 1) { setBattleLog([]); battleLogSeqRef.current = 0; }
+    if (w === 1) { battleLogStore.clear(); battleLogSeqRef.current = 0; }
     pushBattleLog(isRaidJackMode(runMode)?`── ${battleModeInfo(runMode).short}：${newEnemy.name} ──`:`── WAVE ${w}：${newEnemy.name} ──`, 'turn');
     setTurnCount(1); setSelectedCards([]); setDiscardCards([]); setLastActionSlot(null); setCardAssignments({}); setPendingCard(null); setCurrentWaveDamage(0); setWaveDistDamage([0,0,0,0]); resetKusabi(); resetDreamPain(); clearKyubiKageroWait(); setWaveBuffs({}); resetFateWheel(); resetEnemyConfuse(); // WAVE毎リセットのバフ・デバフ(waveEnemyAtkDebuff/chuuniDmgCutUses/enemyTakenDmgBonus等)を全てクリア
     // きゅうこの譜面の被ダメ減・引き受けは WAVE をまたいで持ち越さない(2026-11-01 社長の決め。使ったターンに敵を倒すと、
@@ -20574,7 +20625,8 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
               </details>);}),
             ...rows.map(row=>{
               const open=changelogOpenId===row.key;
-              const unreadCount=row.entries.filter(entry=>unreadHere.has(entry.id)).length;
+              // 行に出すのは未読の有無だけ。詳細の既読判定は項目ごとに行う。
+              const hasUnread=unreadHere.size>0 && row.entries.some(entry=>unreadHere.has(entry.id));
               // まとめた行にも種類の札を出す。折りたたんだままでも、新機能なのか不具合修正なのかが
               // 分かるようにしておく(2026-09-05・ユーザー指摘「直近の更新情報が不具合修正との
               // 区別がついてない」)。1つのまとまりに種類が混ざることがあるので、
@@ -20587,10 +20639,10 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
               shownDay=row.day;
               return (<React.Fragment key={row.key}>
                 {dayHead&&<h4 className="mh-changelog-day" data-changelog-day={dayHead}>{dayHead}</h4>}
-                <article data-changelog-group={row.groupId} data-changelog-open={open?'1':'0'} className={unreadCount>0?'unread':''}>
+                <article data-changelog-group={row.groupId} data-changelog-open={open?'1':'0'} className={hasUnread?'unread':''}>
                   <button type="button" className="mh-changelog-head" data-changelog-toggle aria-expanded={open} onClick={()=>setChangelogOpenId(open?null:row.key)}>
                     <b>{row.label}</b>
-                    <span className="mh-changelog-count">{row.entries.length}件{unreadCount>0&&<em>NEW</em>}</span>
+                    <span className="mh-changelog-count">{row.entries.length}件{hasUnread&&<em>NEW</em>}</span>
                     {/* 窓の「閉じる」と同じ言葉にしない(2026-11-27 r1126-074 小7) */}
                     <small>{open?'たたむ ▲':'詳細 ▼'}</small>
                   </button>
@@ -20711,11 +20763,14 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
   // フレームを持たない記録・列がまだ無い環境では 'none' になり、これまでと同じ見た目になる
   // フレンド機能が公開されていて相手のIDが分かる行は、アイコンをタップするとフレンド申請の確認が出る
   // (ボタンの入れ子を避けるため span の role="button")
-  const rankingBreederIcon = entry => {
-    const avatar = resolveIconUrl(entry?.icon)
+  // sizeClass … ブリーダーLv・絆Lv・総合力の一覧だけ大きく出す(2026-12-20 社長「けっこうスペースあいてるから」)。ほかのランキングは今までどおり w-8 h-8。
+  //   絆Lv・総合力は幅320で個体の名前が「モ..」まで縮んだので、幅360未満だけ 40px にして間も詰める
+  const rankingBreederIcon = (entry, sizeClass = 'w-8 h-8') => {
+    const iconSrc = resolveIconUrl(entry?.icon);
+    const avatar = iconSrc
       // 枠ごと同じ四角に収める(fit)・小さい版の枠(small)。名前にかぶらないように(2026-10-21)
-      ? <ProfileAvatar src={resolveIconUrl(entry.icon)} id={entry.icon} frameId={entry?.profileFrame} fit small className="w-8 h-8 shrink-0"/>
-      : <ProfileAvatar frameId={entry?.profileFrame} fit small className="w-8 h-8 shrink-0" fallback={<span className="flex h-full w-full items-center justify-center rounded-full bg-slate-800 text-xs">👤</span>}/>;
+      ? <ProfileAvatar src={iconSrc} id={entry.icon} frameId={entry?.profileFrame} fit small className={`${sizeClass} shrink-0`}/>
+      : <ProfileAvatar frameId={entry?.profileFrame} fit small className={`${sizeClass} shrink-0`} fallback={<span className="flex h-full w-full items-center justify-center rounded-full bg-slate-800 text-xs">👤</span>}/>;
     if (!(RELEASE_FLAGS.friends === true && friendsIdOfRankingEntry(entry))) return avatar;
     return (
       <span role="button" tabIndex={0} data-friend-candidate aria-label={`${entry?.userName||'名無しのブリーダー'}さんにフレンド申請`}
@@ -20766,7 +20821,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
   // ブリーダーLv専用カード。編成・スコア・絆情報をDOMへ一切出さず、1行でコンパクトに表示する。
   const renderBreederRankingEntry = (entry, index) => {
     const level = Number(entry?.level);
-    return <article key={`breeder-${entry?.userName||'unknown'}-${index}`} data-ranking-kind="breeder" className={`${rankingCardClass(index)} px-2 py-2 flex items-center gap-2 min-w-0`}>{rankingPlace(index)}{rankingBreederIcon(entry)}<b className="flex-1 min-w-0 truncate text-[11px]">{entry?.userName||'名無しのブリーダー'}</b><strong className="shrink-0 text-xs text-indigo-300">{Number.isFinite(level)&&level>0?`ブリーダーLv.${level}`:'Lvの記録なし'}</strong></article>;
+    return <article key={`breeder-${entry?.userName||'unknown'}-${index}`} data-ranking-kind="breeder" className={`${rankingCardClass(index)} px-2 py-2 flex items-center gap-2 min-w-0`}>{rankingPlace(index)}{rankingBreederIcon(entry,'w-11 h-11 -my-1.5')}<b className="flex-1 min-w-0 truncate text-[11px]">{entry?.userName||'名無しのブリーダー'}</b><strong className="shrink-0 text-xs text-indigo-300">{Number.isFinite(level)&&level>0?`ブリーダーLv.${level}`:'Lvの記録なし'}</strong></article>;
   };
   // 絆Lv専用カード。スコアや編成・役割は表示せず、ブリーダーと個体だけを表示する。
   const renderBondRankingEntry = (entry, index) => {
@@ -20778,7 +20833,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
           masuId: entry.masuId, bondLevel: level, detail: entry.detail,
           colors: Array.isArray(entry.colors) ? entry.colors : [] }
       : null;
-    return <article key={`bond-${entry?.userName||'unknown'}-${entry?.masuId||entry?.monsterId||entry?.monName}-${index}`} data-ranking-kind="bond" className={`${rankingCardClass(index)} p-2`}><div className="grid grid-cols-[28px_32px_minmax(0,1fr)_auto] items-center gap-2 min-w-0">{rankingPlace(index)}{rankingBreederIcon(entry)}<b className="truncate text-[10px]">{entry?.userName||'名無しのブリーダー'}</b><strong className="text-xs text-pink-300 whitespace-nowrap">絆Lv.{level}</strong></div><div className="ml-[76px] mt-1 flex items-center gap-2 min-w-0 rounded-lg bg-black/35 px-2 py-1"><span data-ranking-soul-badge className="relative w-7 h-7 shrink-0 overflow-visible">{entry?.imgUrl?<img src={entry.imgUrl} alt="" className="w-7 h-7 object-contain"/>:<span className="block w-7 text-center">{entry?.emoji||'❓'}</span>}{entry?.detail&&<TranscendenceBadge transcended={entry.detail?.transcended===true} soulRankStage={entry.detail?.soulRankStage} small/>}</span><b className="truncate flex-1 text-[10px]">{entry.monName}</b>{/* 育て方が記録に残っている個体だけ開ける。古い記録は押せない状態にして理由をその場に出す */}<button onClick={()=>{ if (detailMember) setRankingMonsterDetail(detailMember); }} disabled={!detailMember} data-bond-detail={detailMember?'open':'none'} className={`shrink-0 px-2 py-1 rounded-lg border text-[9px] font-black leading-none ${detailMember?'border-indigo-400/60 bg-indigo-500/20 text-indigo-100 active:scale-95':'border-white/10 bg-black/20 text-slate-600'}`}>{detailMember?'詳細 ›':'記録なし'}</button></div></article>;
+    return <article key={`bond-${entry?.userName||'unknown'}-${entry?.masuId||entry?.monsterId||entry?.monName}-${index}`} data-ranking-kind="bond" className={`${rankingCardClass(index)} p-2`}><div className="flex items-center gap-2 max-[359px]:gap-1.5 min-w-0">{rankingPlace(index)}{rankingBreederIcon(entry,'w-16 h-16 max-[359px]:w-10 max-[359px]:h-10')}<div className="min-w-0 flex-1"><div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 min-w-0"><b className="truncate text-[10px]">{entry?.userName||'名無しのブリーダー'}</b><strong className="text-xs text-pink-300 whitespace-nowrap">絆Lv.{level}</strong></div><div className="mt-1 flex items-center gap-2 min-w-0 rounded-lg bg-black/35 px-2 py-1"><span data-ranking-soul-badge className="relative w-7 h-7 shrink-0 overflow-visible">{entry?.imgUrl?<img src={entry.imgUrl} alt="" className="w-7 h-7 object-contain"/>:<span className="block w-7 text-center">{entry?.emoji||'❓'}</span>}{entry?.detail&&<TranscendenceBadge transcended={entry.detail?.transcended===true} soulRankStage={entry.detail?.soulRankStage} small/>}</span><b className="truncate flex-1 text-[10px]">{entry.monName}</b>{/* 育て方が記録に残っている個体だけ開ける。古い記録は押せない状態にして理由をその場に出す */}<button onClick={()=>{ if (detailMember) setRankingMonsterDetail(detailMember); }} disabled={!detailMember} data-bond-detail={detailMember?'open':'none'} className={`shrink-0 px-2 py-1 rounded-lg border text-[9px] font-black leading-none ${detailMember?'border-indigo-400/60 bg-indigo-500/20 text-indigo-100 active:scale-95':'border-white/10 bg-black/20 text-slate-600'}`}>{detailMember?'詳細 ›':'記録なし'}</button></div></div></div></article>;
   };
   // 総合力専用カード。絆Lvのカードと同じ並び(順位・アイコン・名前・数字／下に個体)で、
   // いちばん大きく出す数字だけが絆Lvから総合力へ替わる。絆Lvは個体の行へ小さく添える。
@@ -20791,7 +20846,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
           masuId: entry.masuId, bondLevel: level, detail: entry.detail,
           colors: Array.isArray(entry.colors) ? entry.colors : [] }
       : null;
-    return <article key={`power-${entry?.userName||'unknown'}-${entry?.masuId||entry?.monsterId||entry?.monName}-${index}`} data-ranking-kind="power" className={`${rankingCardClass(index)} p-2`}><div className="grid grid-cols-[28px_32px_minmax(0,1fr)_auto] items-center gap-2 min-w-0">{rankingPlace(index)}{rankingBreederIcon(entry)}<b className="truncate text-[10px]">{entry?.userName||'名無しのブリーダー'}</b><strong className="flex items-baseline gap-1 whitespace-nowrap"><span className="text-[9px] font-black uppercase tracking-widest text-amber-400/80">総合力</span><span className="font-mono text-xs tabular-nums text-amber-200">{formatMonsterPower(entry?.power)}</span></strong></div><div className="ml-[76px] mt-1 flex items-center gap-2 min-w-0 rounded-lg bg-black/35 px-2 py-1"><span data-ranking-soul-badge className="relative w-7 h-7 shrink-0 overflow-visible">{entry?.imgUrl?<img src={entry.imgUrl} alt="" className="w-7 h-7 object-contain"/>:<span className="block w-7 text-center">{entry?.emoji||'❓'}</span>}{entry?.detail&&<TranscendenceBadge transcended={entry.detail?.transcended===true} soulRankStage={entry.detail?.soulRankStage} small/>}</span><b className="truncate flex-1 text-[10px]">{entry.monName}</b>{Number.isFinite(level)&&level>0&&<span className="shrink-0 text-[9px] font-black text-pink-300 whitespace-nowrap">絆Lv.{level}</span>}<button onClick={()=>{ if (detailMember) setRankingMonsterDetail(detailMember); }} disabled={!detailMember} data-power-detail={detailMember?'open':'none'} className={`shrink-0 px-2 py-1 rounded-lg border text-[9px] font-black leading-none ${detailMember?'border-indigo-400/60 bg-indigo-500/20 text-indigo-100 active:scale-95':'border-white/10 bg-black/20 text-slate-600'}`}>{detailMember?'詳細 ›':'記録なし'}</button></div></article>;
+    return <article key={`power-${entry?.userName||'unknown'}-${entry?.masuId||entry?.monsterId||entry?.monName}-${index}`} data-ranking-kind="power" className={`${rankingCardClass(index)} p-2`}><div className="flex items-center gap-2 max-[359px]:gap-1.5 min-w-0">{rankingPlace(index)}{rankingBreederIcon(entry,'w-16 h-16 max-[359px]:w-10 max-[359px]:h-10')}<div className="min-w-0 flex-1"><div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 min-w-0"><b className="truncate text-[10px]">{entry?.userName||'名無しのブリーダー'}</b><strong className="flex items-baseline gap-1 whitespace-nowrap"><span className="text-[9px] font-black uppercase tracking-widest text-amber-400/80">総合力</span><span className="font-mono text-xs tabular-nums text-amber-200">{formatMonsterPower(entry?.power)}</span></strong></div><div className="mt-1 flex items-center gap-2 min-w-0 rounded-lg bg-black/35 px-2 py-1"><span data-ranking-soul-badge className="relative w-7 h-7 shrink-0 overflow-visible">{entry?.imgUrl?<img src={entry.imgUrl} alt="" className="w-7 h-7 object-contain"/>:<span className="block w-7 text-center">{entry?.emoji||'❓'}</span>}{entry?.detail&&<TranscendenceBadge transcended={entry.detail?.transcended===true} soulRankStage={entry.detail?.soulRankStage} small/>}</span><b className="truncate flex-1 text-[10px]">{entry.monName}</b>{Number.isFinite(level)&&level>0&&<span className="shrink-0 text-[9px] font-black text-pink-300 whitespace-nowrap">絆Lv.{level}</span>}<button onClick={()=>{ if (detailMember) setRankingMonsterDetail(detailMember); }} disabled={!detailMember} data-power-detail={detailMember?'open':'none'} className={`shrink-0 px-2 py-1 rounded-lg border text-[9px] font-black leading-none ${detailMember?'border-indigo-400/60 bg-indigo-500/20 text-indigo-100 active:scale-95':'border-white/10 bg-black/20 text-slate-600'}`}>{detailMember?'詳細 ›':'記録なし'}</button></div></div></div></article>;
   };
   // そのモード・難易度の端末記録。画面のあちこちで if を並べないための小さな入口。
   // 保存先はモードごとに分かれている(mh_ / mh_quick_ / mh_pro_)
@@ -27355,15 +27410,7 @@ const rankingSoulSpentPoints = Number.isFinite(Number(masu.soulSpentPointsSnapsh
             </div>
             <button onClick={()=>setShowBattleLog(false)} className="min-h-[44px] shrink-0 whitespace-nowrap rounded-full bg-white/10 px-5 text-[11px] text-white active:scale-90">閉じる</button>
           </header>
-          <div data-battle-log-list ref={el=>{ if(el) el.scrollTop=el.scrollHeight; }} className="flex-1 min-h-0 overflow-y-auto mh-scroll px-4 py-3">
-            {battleLog.length===0
-              ? <p className="mt-6 text-center text-[11px] font-black text-slate-500">まだ記録がありません。カードを使うとここに残ります。</p>
-              : <ol className="mx-auto flex w-full max-w-md flex-col gap-1">
-                  {battleLog.map(line=>(
-                    <li key={line.id} className={`rounded-lg border px-3 py-1.5 text-[11px] font-black leading-snug ${BATTLE_LOG_TONE_STYLE[line.tone]||BATTLE_LOG_TONE_STYLE.default}`}>{line.text}</li>
-                  ))}
-                </ol>}
-          </div>
+          <BattleLogEntries store={battleLogStore} />
         </div>
       )}
       {showDeckInfo&&(<div className="fixed inset-0 p-4 flex flex-col" style={{position:'fixed',inset:0,backgroundColor:'#020617',zIndex:40000,paddingTop:'calc(1rem + env(safe-area-inset-top))'}}><div className="flex justify-between items-center mb-4 border-b border-white/10 pb-2"><h3 className="font-black italic uppercase text-indigo-400 text-base">Deck View</h3><button onClick={()=>setShowDeckInfo(false)} className="px-4 py-2 bg-white/10 rounded-full text-[11px] active:scale-90 text-white">閉じる</button></div><div className="flex-1 overflow-y-auto">{(()=>{

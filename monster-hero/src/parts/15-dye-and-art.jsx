@@ -1555,12 +1555,33 @@ const monsterArtScaleOf = (baseId, src, className, style) => {
   const fit = (style && style.objectFit) || (/(^|\s)object-contain(\s|$)/.test(className || '') ? 'contain' : '');
   return fit === 'contain' ? def : null;
 };
+const monsterArtScaleSources = () => [
+  typeof ALL_PLAYER_MONSTERS === 'object' && ALL_PLAYER_MONSTERS,
+  typeof UPCOMING_MONSTER_DRAFTS === 'object' && UPCOMING_MONSTER_DRAFTS,
+];
+// 図鑑の一覧では1枚ごとに全員の絵を探さず、その描画中だけ絵から種を引く。
+// 同じ絵が複数あるときは元の探索と同じ順で最初の1件を残す。
+const monsterArtIdsByPath = () => {
+  const ids = new Map();
+  for (const list of monsterArtScaleSources()) {
+    if (!list) continue;
+    for (const [id, mon] of Object.entries(list)) {
+      if (!mon) continue;
+      const path = _artPathOf(mon.imgUrl);
+      if (!ids.has(path)) ids.set(path, id);
+    }
+  }
+  return ids;
+};
 // 素の <img> で baseId を持たない所(図鑑の一覧の丸い絵)向け: 絵の道からその子を引いて、倍率を返す
-const monsterArtScaleBySrc = (src) => {
+const monsterArtScaleBySrc = (src, idsByPath = null) => {
   if (!src) return null;
   const path = _artPathOf(src);
-  const lists = [typeof ALL_PLAYER_MONSTERS === 'object' && ALL_PLAYER_MONSTERS, typeof UPCOMING_MONSTER_DRAFTS === 'object' && UPCOMING_MONSTER_DRAFTS];
-  for (const list of lists) {
+  if (idsByPath) {
+    const id = idsByPath.get(path);
+    return id === undefined ? null : monsterArtScaleOf(id, src, 'object-contain', null);
+  }
+  for (const list of monsterArtScaleSources()) {
     if (!list) continue;
     for (const [id, mon] of Object.entries(list)) if (mon && _artPathOf(mon.imgUrl) === path) return monsterArtScaleOf(id, src, 'object-contain', null);
   }
@@ -1752,11 +1773,21 @@ const monsterBattleArtScaleOf = (baseId, src) => {
   return def && base && src && String(src).split('?')[0] === String(base.imgUrl || '').split('?')[0] ? def : null;
 };
 const monsterBattleArtUrl = (baseId, src) => {
-  const art = typeof MONSTER_BATTLE_ART === 'object' && MONSTER_BATTLE_ART ? MONSTER_BATTLE_ART[baseId] : null;
+  const table = typeof MONSTER_BATTLE_ART === 'object' && MONSTER_BATTLE_ART ? MONSTER_BATTLE_ART : null;
+  // 変身前の姿の絵(フロリエル)は、変身前の戦い用の縮めた版(「<id>:before」)
+  if (table && typeof isMonsterBeforeArt === 'function' && isMonsterBeforeArt(baseId, src) && table[`${baseId}:before`]) return table[`${baseId}:before`];
+  const art = table ? table[baseId] : null;
   const base = typeof ALL_PLAYER_MONSTERS === 'object' && ALL_PLAYER_MONSTERS ? ALL_PLAYER_MONSTERS[baseId] : null;
   return art && base && src && base.imgUrl === src ? art : src;
 };
-const DyedMonsterImage = ({ baseId, src, masuColors, alt, className, style: givenStyle, draggable, debugMaskPlacement = null, battleArt = false }) => {
+// 戦いの盤面で出す姿(2026-12-20 社長「バトル中は変身前の姿で、攻撃するときだけ変身して攻撃する」)。
+//   変身前の姿がある子(monsterHasBeforeForm)は、攻撃の動きの間だけ変身後(立ち絵 imgUrl)、それ以外は変身前の絵。
+//   染めた色は絵で選ばれる(変身前の絵には変身前の色・_dyedColorsOf)。ほかの子は今までどおり立ち絵
+const monsterBattleFormSrc = (baseId, imgUrl, attacking) => (
+  !attacking && typeof monsterHasBeforeForm === 'function' && monsterHasBeforeForm(baseId) ? (monsterBeforeArtUrl(baseId) || imgUrl) : imgUrl);
+// formFlash: 姿が切り替わったときに一瞬光らせる(戦いの盤面の変身・切り替わるたびに key を替えて付け直す)
+const DyedMonsterImage = ({ baseId, src, masuColors, alt, className, style: flashlessStyle, draggable, debugMaskPlacement = null, battleArt = false, formFlash = false }) => {
+  const givenStyle = formFlash ? { ...(flashlessStyle || {}), animation: 'mhFormFlash 320ms ease-out' } : flashlessStyle;
   // 同じ血統の立ち絵の大きさをそろえる倍率(monsterArtScaleTable)。マスクの位置合わせ(debugMaskPlacement)の画面では掛けない
   const artScale = debugMaskPlacement ? null : monsterArtScaleOf(baseId, src, className, monsterArtFitStyle(baseId, givenStyle));
   // 戦いの盤面の札(battleArt)だけの倍率(MONSTER_BATTLE_ART_SCALE)があれば、そちらを使う

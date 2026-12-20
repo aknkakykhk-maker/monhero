@@ -1897,11 +1897,27 @@ const monsterArtScaleOf = (baseId, src, className, style) => {
   const fit = style && style.objectFit || (/(^|\s)object-contain(\s|$)/.test(className || '') ? 'contain' : '');
   return fit === 'contain' ? def : null;
 };
-const monsterArtScaleBySrc = src => {
+const monsterArtScaleSources = () => [typeof ALL_PLAYER_MONSTERS === 'object' && ALL_PLAYER_MONSTERS, typeof UPCOMING_MONSTER_DRAFTS === 'object' && UPCOMING_MONSTER_DRAFTS];
+const monsterArtIdsByPath = () => {
+  const ids = new Map();
+  for (const list of monsterArtScaleSources()) {
+    if (!list) continue;
+    for (const [id, mon] of Object.entries(list)) {
+      if (!mon) continue;
+      const path = _artPathOf(mon.imgUrl);
+      if (!ids.has(path)) ids.set(path, id);
+    }
+  }
+  return ids;
+};
+const monsterArtScaleBySrc = (src, idsByPath = null) => {
   if (!src) return null;
   const path = _artPathOf(src);
-  const lists = [typeof ALL_PLAYER_MONSTERS === 'object' && ALL_PLAYER_MONSTERS, typeof UPCOMING_MONSTER_DRAFTS === 'object' && UPCOMING_MONSTER_DRAFTS];
-  for (const list of lists) {
+  if (idsByPath) {
+    const id = idsByPath.get(path);
+    return id === undefined ? null : monsterArtScaleOf(id, src, 'object-contain', null);
+  }
+  for (const list of monsterArtScaleSources()) {
     if (!list) continue;
     for (const [id, mon] of Object.entries(list)) if (mon && _artPathOf(mon.imgUrl) === path) return monsterArtScaleOf(id, src, 'object-contain', null);
   }
@@ -2092,21 +2108,29 @@ const monsterBattleArtScaleOf = (baseId, src) => {
   return def && base && src && String(src).split('?')[0] === String(base.imgUrl || '').split('?')[0] ? def : null;
 };
 const monsterBattleArtUrl = (baseId, src) => {
-  const art = typeof MONSTER_BATTLE_ART === 'object' && MONSTER_BATTLE_ART ? MONSTER_BATTLE_ART[baseId] : null;
+  const table = typeof MONSTER_BATTLE_ART === 'object' && MONSTER_BATTLE_ART ? MONSTER_BATTLE_ART : null;
+  if (table && typeof isMonsterBeforeArt === 'function' && isMonsterBeforeArt(baseId, src) && table[`${baseId}:before`]) return table[`${baseId}:before`];
+  const art = table ? table[baseId] : null;
   const base = typeof ALL_PLAYER_MONSTERS === 'object' && ALL_PLAYER_MONSTERS ? ALL_PLAYER_MONSTERS[baseId] : null;
   return art && base && src && base.imgUrl === src ? art : src;
 };
+const monsterBattleFormSrc = (baseId, imgUrl, attacking) => !attacking && typeof monsterHasBeforeForm === 'function' && monsterHasBeforeForm(baseId) ? monsterBeforeArtUrl(baseId) || imgUrl : imgUrl;
 const DyedMonsterImage = ({
   baseId,
   src,
   masuColors,
   alt,
   className,
-  style: givenStyle,
+  style: flashlessStyle,
   draggable,
   debugMaskPlacement = null,
-  battleArt = false
+  battleArt = false,
+  formFlash = false
 }) => {
+  const givenStyle = formFlash ? {
+    ...(flashlessStyle || {}),
+    animation: 'mhFormFlash 320ms ease-out'
+  } : flashlessStyle;
   const artScale = debugMaskPlacement ? null : monsterArtScaleOf(baseId, src, className, monsterArtFitStyle(baseId, givenStyle));
   const shownScale = !debugMaskPlacement && battleArt && monsterBattleArtScaleOf(baseId, src) || artScale;
   const rawStyle = shownScale ? {

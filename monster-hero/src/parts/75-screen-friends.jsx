@@ -517,7 +517,8 @@ function FriendsScreen({ resolveIconUrl, target = null, requestCount = 0, onBack
     const look = lookOf(view.otherId);
     return (
       <div key={view.otherId} {...(extra || {})} className={`${SCREEN_PANEL_FLAT_CLASS} flex items-center gap-2 ${extra ? 'cursor-pointer active:scale-[.99]' : ''}`}>
-        {avatar(view.otherId, 'h-10 w-10')}
+        {/* 行の高さ(62px)を変えずに 52px へ(上下の余白へ少しかぶせる・2026-12-20 社長「けっこうスペースあいてるから」) */}
+        {avatar(view.otherId, 'h-[52px] w-[52px] -my-1')}
         <div className="min-w-0 flex-1">
           <b className="block truncate text-[12px] font-black text-white">{look.userName}</b>
           {notes[view.otherId] ? <small data-friend-note-label className="block truncate text-[9px] font-bold text-amber-200">📝 {notes[view.otherId]}</small> : null}

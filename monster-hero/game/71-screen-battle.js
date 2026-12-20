@@ -7291,6 +7291,8 @@ function BattleScreen({
       });
     }
     const isAnimating = !ecoBattleView && attackAnim && attackAnim.slotIndex === i && !(classicAiCopy && aiCopyHitting) && !(attackAnim.aiCopy && s && Array.isArray(tacticsUnits));
+    const slotHasForms = !!(s && typeof monsterHasBeforeForm === 'function' && monsterHasBeforeForm(s.id));
+    const slotSrc = s ? monsterBattleFormSrc(s.id, s.imgUrl, isAnimating) : '';
     const attackAimStyle = isAnimating && attackAim && attackAim.slotIndex === i ? attackAimVars(attackAim.dx, attackAim.dy) : null;
     const slotArt = img => !ecoBattleView && !idleMotionOff ? React.createElement(MonsterIdleArt, {
       baseId: s?.id,
@@ -7936,6 +7938,7 @@ function BattleScreen({
       "data-slot-circle": true
     }), React.createElement("div", {
       "data-tactics-attack-image": tacticsNewLayout ? i : undefined,
+      "data-form": slotHasForms ? isAnimating ? 'after' : 'before' : undefined,
       className: `relative flex items-center justify-center${slotSoulStage > 0 ? ' mh-reincarnate-stack' : ''}${!tacticsNewLayout ? ' [@media(orientation:landscape)_and_(max-height:520px)]:scale-[.82]' : ''}`,
       style: {
         ...(s ? slotArtBox : {}),
@@ -7953,9 +7956,11 @@ function BattleScreen({
       className: `is-battle${fxLoad === 'STANDARD' ? ' is-still' : ''}`
     }), pandoraArt ? pandoraArt : s?.imgUrl ? isAnimating && s.id === 'Pandora' && attackAnim.motion === 'pandoraDualThunder' ? React.createElement(PandoraDualThunder, {
       image: React.createElement(DyedMonsterImage, {
+        key: slotSrc,
+        formFlash: slotHasForms,
         battleArt: true,
         baseId: s.id,
-        src: s.imgUrl,
+        src: slotSrc,
         alt: s.name,
         masuColors: s.colors,
         style: {
@@ -7966,9 +7971,11 @@ function BattleScreen({
       })
     }) : isAnimating && attackAnim.motion === 'arkHolyRain' ? React.createElement(ArkHolyRainMotion, {
       image: slotArt(React.createElement(DyedMonsterImage, {
+        key: slotSrc,
+        formFlash: slotHasForms,
         battleArt: true,
         baseId: s.id,
-        src: s.imgUrl,
+        src: slotSrc,
         alt: s.name,
         masuColors: s.colors,
         style: {
@@ -7981,9 +7988,11 @@ function BattleScreen({
       empowered: attackAnim.charge === false
     }) : isAnimating && attackAnim.motion === 'waterBurst' ? React.createElement(WaterBurstMotion, {
       image: slotArt(React.createElement(DyedMonsterImage, {
+        key: slotSrc,
+        formFlash: slotHasForms,
         battleArt: true,
         baseId: s.id,
-        src: s.imgUrl,
+        src: slotSrc,
         alt: s.name,
         masuColors: s.colors,
         style: {
@@ -7996,9 +8005,11 @@ function BattleScreen({
       charging: attackAnim.charge === true
     }) : isAnimating && attackAnim.motion === 'miaSongNotes' ? React.createElement(MiaSongNotesMotion, {
       image: slotArt(React.createElement(DyedMonsterImage, {
+        key: slotSrc,
+        formFlash: slotHasForms,
         battleArt: true,
         baseId: s.id,
-        src: s.imgUrl,
+        src: slotSrc,
         alt: s.name,
         masuColors: s.colors,
         style: {
@@ -8013,9 +8024,11 @@ function BattleScreen({
       kind: themedAttack,
       lunge: attackAnim.charge === false,
       image: slotArt(React.createElement(DyedMonsterImage, {
+        key: slotSrc,
+        formFlash: slotHasForms,
         battleArt: true,
         baseId: s.id,
-        src: s.imgUrl,
+        src: slotSrc,
         alt: s.name,
         masuColors: s.colors,
         style: {
@@ -8026,12 +8039,14 @@ function BattleScreen({
       }))
     }) : tacticsNewLayout && !ecoBattleView && !idleMotionOff && s.colors == null ? React.createElement(TacticsSlotIdleArt, {
       baseId: s.id,
-      src: s.imgUrl,
+      src: slotSrc,
       alt: s.name
     }) : slotArt(React.createElement(DyedMonsterImage, {
+      key: slotSrc,
+      formFlash: slotHasForms,
       battleArt: true,
       baseId: s.id,
-      src: s.imgUrl,
+      src: slotSrc,
       alt: s.name,
       masuColors: s.colors,
       style: {
