@@ -17,7 +17,7 @@
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { spawnSync } = require('child_process');
+const checkChild = require('./check-child');
 const { ROOT, loadDepts, loadRouting } = require('./lib');
 const { pick } = require('./model-pick');
 const { build } = require('./newsession');
@@ -63,7 +63,7 @@ const limit = R['区切り'];
 ok(hook.message({ prompts: limit['やりとり'] - 1, merges: 0 }, limit) === '', '③ 目安の前は黙る');
 // 部署には要約(/compact)を勧めない。要約は窓口の会話だけ(台帳 2026-11-11・2026-11-12 社長「ここ以外は要約しないんじゃないの？」)
 for (const k of [1, 20, 25, 39, 40, 50, 60]) for (const m of [0, 3, 5, 9]) { const t = hook.message({ prompts: k, merges: m }, limit); ok(!/要約\(\/compact\)を?[かけ頼]|--compact/.test(t) || /要約\(\/compact\)は頼まない/.test(t), `③ 部署の知らせで要約を勧めない(やりとり${k}・公開${m})`); }
-{ const r = spawnSync('node', [path.join(__dirname, 'handoff.js'), 'assistant-life', '--compact'], { encoding: 'utf8' }); ok(r.status !== 0 && /要約は窓口だけ/.test(r.stderr), '③ handoff <部> --compact は NG で止まる(部署は要約しない)'); }
+{ const r = checkChild('node', [path.join(__dirname, 'handoff.js'), 'assistant-life', '--compact']); ok(r.status !== 0 && /要約は窓口だけ/.test(r.stderr), '③ handoff <部> --compact は NG で止まる(部署は要約しない)'); }
 ok(/## マージしていない自分の枝/.test(require('./handoff').draft(require('./lib').findDept('hq'))), '③ 引き継ぎメモに「マージしていない自分の枝」が入る');
 ok(/会話がとても長い/.test(hook.message({ prompts: limit['やりとり'], merges: 0 }, limit)), '③ 2段目: 替える目安に届いたら引き継ぎメモを知らせる');
 ok(/作業の途中では替えない/.test(hook.message({ prompts: limit['やりとり'], merges: 0 }, limit)), '③ 2段目でも作業の途中では替えさせない');
@@ -82,7 +82,7 @@ fs.writeFileSync(tr, lines.join('\n'));
 const n = hook.count(tr);
 ok(n.prompts === 3 && n.merges === 3, `③ 数え方: やりとり3・公開3 のはずが ${JSON.stringify(n)}(道具の結果は数えない)`);
 for (const input of ['', 'こわれた入力', JSON.stringify({ transcript_path: '/無い/場所' }), JSON.stringify({ transcript_path: tr })]) {
-  const r = spawnSync('node', [path.join(__dirname, '..', 'hooks', 'session-length-nudge.js')], { input, encoding: 'utf8' });
+  const r = checkChild('node', [path.join(__dirname, '..', 'hooks', 'session-length-nudge.js')], { input });
   ok(r.status === 0, `③ フックはどんな入力でも終了コード 0(止めない)のはずが ${r.status}`);
 }
 fs.rmSync(tmp, { recursive: true, force: true });
@@ -147,7 +147,7 @@ for (const d of loadDepts()) {
   // 比較できない時に「変更なし」で通さない。Git の参照先だけを子プロセスに閉じて変える。
   {
     const gatePath = path.join(ROOT, 'tools', 'team', 'review-gate.js');
-    const runGate = (args, env = process.env) => spawnSync(process.execPath, [gatePath, '--json', ...args], { cwd: ROOT, encoding: 'utf8', env });
+    const runGate = (args, env = process.env) => checkChild(process.execPath, [gatePath, '--json', ...args], { cwd: ROOT, env });
     const noBase = runGate([], { ...process.env, GIT_DIR: gatePath });
     ok(noBase.status === 1 && /git merge-base/.test(noBase.stderr) && !noBase.stdout, '⑨ gate: 分かれ目を取得できなければ止まること');
     const bad = runGate(['--base', 'refs/heads/invalid..ref']);
@@ -169,8 +169,8 @@ for (const d of loadDepts()) {
       ship.parse(['題', '--no-merge']).flags.has('--no-merge'), '⑨ ship: 不明な指定や単独の --dry は進めないこと');
     // 本当のリポジトリを操作できない環境で、ctx の共通オプションで停止指定が消えないか確認する。
     const ctx = path.join(ROOT, 'tools', 'ctx.js');
-    const r = spawnSync(process.execPath, [ctx, 'ship', '--max', '--no-merge'],
-      { cwd: ROOT, encoding: 'utf8', env: { ...process.env, GIT_DIR: ctx } });
+    const r = checkChild(process.execPath, [ctx, 'ship', '--max', '--no-merge'],
+      { cwd: ROOT, env: { ...process.env, GIT_DIR: ctx } });
     ok(r.status === 1 && /NG\(ship\).*--max/.test(r.stderr), '⑨ ctx: ship のオプションはすべて ship に渡すこと');
   }
   {
