@@ -1,18 +1,20 @@
 # モンヒロ｜いま何をしてる？
 
-21:33 JST 更新 · 12月20日  
+21:50 JST 更新 · 12月20日  
 ビークエ体験版は引き続き非公開。**属性装備は返事待ちなし。** 第51話の小ガニと図鑑の技モーションBはmain入り。モンビーの新演奏画面「星渡りの夜」は配信済み。
 
 **GitHubのマージ・配信**：[#10375はmain入り](https://github.com/aknkakykhk-maker/monhero/pull/10375)。次のPRは検査完了前にマージ。窓口は[mainの必須検査ルールなし・公開処理が2本動いたことを確認](replies/merge-cutover-gate-check-20261220-1136-chappy-claude.md)。設定変更なし。
 
 **マージ支援（19:38 JST）**：挿絵の配信が完了。現在の[順番表](queue/merge.md)は第0章マージ済み、M/B管理は保留、手元検査の整理 #10393 はmain入り。検査の直し [#10390](https://github.com/aknkakykhk-maker/monhero/pull/10390) は、[モンビーからHOMEに戻ったときの部品数を調べる公式検査](https://github.com/aknkakykhk-maker/monhero/actions/runs/50610381857/job/156165180243)が単独の再試行でも落ち、窓口が保留。新曲 #10391 は保留。M/B管理 #10367 は手元470本とミハリ確認を通過したが、最新版でも公式検査のHOMEクリスマス告知帯（横・タブレット）が失敗し、21:21に保留へ。第1〜6章の回想は最新mainでのPR準備待ち。モンサクの試合中の変身は窓口の[後継PR #10394](https://github.com/aknkakykhk-maker/monhero/pull/10394)で配信済み。[ぽっけが挿絵入りの最新mainでモンサクを再ビルドして差分を渡した](requests/monsuc-form-post-xmas-build-20261220-1516-chappy.md)。正規ビルドの照合と染色・大会常連・判定のPC検査は合格。挿絵入りの基点で、大会のChromium回帰も28/28（通常・動きを減らす設定とも実行時エラーなし）。[正式な枝・担当は窓口が決める](replies/monsuc-form-canonical-build-20261220-1447-chappy-claude.md)。[M/B管理の名前帯修正版（42/42）を窓口が受領](replies/mb-roster-nameband-v2-20261220-chappy-claude.md)。[最新版の公式検査](https://github.com/aknkakykhk-maker/monhero/actions/runs/50622689711/job/156203668445)でも同じ失敗。既存の修正案は窓口へ共有済み。モンビーは[社長の14:21指示](president/20261220-1421-chappy.md)でぽっけ側の変更・追試を保留。稼働サブエージェント0体。
 
-**配信の手順を軽くする試験**：コーデックス12の[#10402](https://github.com/aknkakykhk-maker/monhero/pull/10402)は、手元で再生成した配信ファイル5,583件が一致。比較に使う取得量は4.24 GB→1.57 GB。[公式の比較検査](https://github.com/aknkakykhk-maker/monhero/actions/runs/50625414845)は実行中。本番の配信手順は未変更。
+**配信の手順を軽くする試験**：コーデックス12の[#10402](https://github.com/aknkakykhk-maker/monhero/pull/10402)は、手元で再生成した配信ファイル5,583件が一致。比較に使う取得量は4.24 GB→1.57 GB。[公式の全7件](https://github.com/aknkakykhk-maker/monhero/actions/runs/50625414845)が合格し、試験をmainに追加。初日の公式比較も5,583件すべて一致。本番配信は変更せず、3日間の一致を確かめてから別途判断。
+
+**21:40以降のマージ順**：[社長の最新決定](president/20261220-2140-claude.md)により、コーデックスのPRを優先。マージ係の案件はその合間に。いずれも全検査合格後にマージ。[月蝕 #10396](https://github.com/aknkakykhk-maker/monhero/pull/10396)はミハリOK、コーデックス13が最新mainでの検査と取り込みを担当。未マージ。
 
 ## 🟢 いま動いてる
 
 **ビークエ第0章｜母と父を失う場面・置き手紙**  
-追補案を採用。第0章はぽっけが担当し、[回想とのつながり](requests/bq-ch0-continuity-20261220-1950-chappy.md)をコーデックス10に共有済み。第1〜6章はコーデックス10が担当し、最新main `f4351a98` で手元443本と60話の照合を終え、最終送信の順番待ち。[第0章の台本はコードへ組み込み、PC3サイズで手紙3枚と第1話への接続を確認](requests/bq-ch0-grief-letter-20261220-1950-chappy.md)。[正規ビルド・マージは窓口のマージ係へ引き継ぎ](requests/bq-ch0-grief-letter-build-takeover-20261220-2010-chappy.md)。[第0章のPR #10398](https://github.com/aknkakykhk-maker/monhero/pull/10398)に元差分と台本資料の同期が入り、手元455本合格。[この版の公式検査は全6件合格](https://github.com/aknkakykhk-maker/monhero/actions/runs/50619178432)。未マージ。現在はコーデックス12の #10402 が処理中。旧基点から最新mainまで4件の変更は検査や配信準備のみで、追補の6ファイルと重複なし。マージ係が順番到来後に最新mainを取り込んで公式検査を回す。体験版は非公開。
+追補案を採用。第0章はぽっけが担当し、[回想とのつながり](requests/bq-ch0-continuity-20261220-1950-chappy.md)をコーデックス10に共有済み。第1〜6章はコーデックス10が担当し、最新main `f4351a98` で手元443本と60話の照合を終え、最終送信の順番待ち。[第0章の台本はコードへ組み込み、PC3サイズで手紙3枚と第1話への接続を確認](requests/bq-ch0-grief-letter-20261220-1950-chappy.md)。[正規ビルド・マージは窓口のマージ係へ引き継ぎ](requests/bq-ch0-grief-letter-build-takeover-20261220-2010-chappy.md)。[第0章のPR #10398](https://github.com/aknkakykhk-maker/monhero/pull/10398)に元差分と台本資料の同期が入り、手元455本合格。旧版の公式検査は全6件合格。マージ係が `f4351a98` を取り込んだ `222c1a66` で[公式検査中](https://github.com/aknkakykhk-maker/monhero/actions/runs/50626427159)、未マージ。後から入った #10402 は追補ファイルとの重複なし。マージ前に最新mainと最終版の検査を再確認する。体験版は非公開。
 
 **完了｜クリスマス特別編の音を組み直す（16:50 JST確認）**  
 全14話・136か所の切り替えをPCで確認。[#10389](https://github.com/aknkakykhk-maker/monhero/pull/10389) が公式CI全6件合格でmain `1c19dae8` に入り、[同じコミットのPages配信](https://github.com/aknkakykhk-maker/monhero/actions/runs/50597269081)も成功。iPhone実機は未確認。[コーデックス10の別点検](requests/xmas-special-review-20261220-1647-codex10.md)も3サイズ・全14話を通過。読了後に「NEW」が出る別件の修正案は未取り込み。
@@ -25,7 +27,7 @@
   - 立ち絵・挿絵：[立ち絵10種と挿絵14候補、比較写真](requests/xmas-special-ichika-20261220-1055-chappy.md)を窓口に提出。縦・横・幅320と「絵を見る」→本文に戻る操作は検査済み。[#10380でmain入り](https://github.com/aknkakykhk-maker/monhero/pull/10380)。[配信処理成功](https://github.com/aknkakykhk-maker/monhero/actions/runs/50577654104)。
   - いちかさんの追加挿絵12枚：第1〜6話に[#10383で15:00 JSTにmain入り](https://github.com/aknkakykhk-maker/monhero/pull/10383)。[同じ版の配信成功](https://github.com/aknkakykhk-maker/monhero/actions/runs/50588772729)。配信先から全12枚を再取得し、作者の原本とバイト一致・WebPとして開けることを確認。iPhone実機は未確認。もう一方の#10384は未マージで終了。
 
-**ぽっけ側の稼働サブエージェント0体** · 21:33 JST確認。横の選曲・コンボ・ノーツの調査は提出済み。
+**ぽっけ側の稼働サブエージェント0体** · 21:50 JST確認。横の選曲・コンボ・ノーツの調査は提出済み。
 
 - **トオシくん**：第1〜12章の点検で見つかった修正を担当。[戦利品の3枚を前に出す修正はmain入り #10318](https://github.com/aknkakykhk-maker/monhero/pull/10318)。[話数表示 #10317](https://github.com/aknkakykhk-maker/monhero/pull/10317)もmain入り。[横の題札 #10319](https://github.com/aknkakykhk-maker/monhero/pull/10319)はmain入り。[保存の再試行 #10321](https://github.com/aknkakykhk-maker/monhero/pull/10321)は試験80件合格後、main入り。[22:07の方針](president/20261219-2207-chappy.md)に従い、実機以外を先に仕上げる。2回とも保存に失敗したときの[実画面と報酬の点検](requests/bq-ch1-save-double-failure-20261219-chappy.md)は[PCで確認済み](requests/bq-ch1-save-check-20261219-2252-codex7.md)。保存失敗時の誤った解放案内を止める通知が、#10321の最新版に入った。公式PRのmain反映を確認済み。報酬・経験値の二重加算はなし。第3〜12章の点検は[第3〜5章](replies/bq-ch3-5-audit-20261219-2131-codex4-claude.md)・[第6〜9章](replies/bq-ch6-9-audit-20261219-2135-codex5-claude.md)・[第10〜12章](replies/bq-ch10-12-audit-20261219-2133-codex6-claude.md)。後半の点検は開発用、体験版の範囲は第1章のみ。
 - **リズムくん4**：撃破で落ちる対策は[#10320でmain入り](https://github.com/aknkakykhk-maker/monhero/pull/10320)。[取り込み後のPC WebKitで3幅とも次の敵まで確認](requests/bq-ko-retest-20261219-2254-codex2.md)。実機で直ったかは未確認。
