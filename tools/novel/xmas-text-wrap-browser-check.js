@@ -219,11 +219,19 @@ const SCAN = () => {
       // ② HOME のイベントの帯
       //   帯は札を左右に送る作り(r1126-088 追記3)で、ひとりでに次の札へ進む。見えていない札は枠の外に置かれるので、
       //   クリスマスの札を表(点の「N枚目を見る」)に出してから測る(裏の札を「はみ出し」と数えない)
-      const bandAt = await page.evaluate(() => [...document.querySelectorAll('.mh-home-band-slide')].findIndex((el) => el.hasAttribute('data-home-xmas-entry-strip')));
-      if (bandAt >= 0 && (await page.locator('.mh-home-band').getAttribute('data-home-band').catch(() => '')) !== 'xmas') {
-        await page.locator(`[data-home-band-dots] button[aria-label="${bandAt + 1}枚目を見る"]`).click({ timeout: 5000 }).catch(() => {});
-        await page.waitForFunction(() => document.querySelector('.mh-home-band')?.getAttribute('data-home-band') === 'xmas', null, { timeout: 5000 }).catch(() => {});
-        await page.waitForTimeout(700); // 送りの動きが止まるまで
+      // 2026-12-20 特別編の案内は他の窓を閉じた後にも出る。送るボタンを覆う時だけ閉じる。
+      await page.addLocatorHandler(page.locator('[data-xmas-special-home-guide]'), async guide => {
+        await guide.getByRole('button', { name: '閉じる', exact: true }).click();
+      });
+      const slides = page.locator('.mh-home-band-slide');
+      const bandAt = await slides.evaluateAll(els => els.findIndex(el => el.hasAttribute('data-home-xmas-entry-strip')));
+      // 表に出ていても押す。自動送りの途中に裏の札の文字を測らないよう、選択と停止を両方待つ。
+      if (bandAt >= 0 && (await slides.count()) > 1) {
+        await page.locator('[data-home-band-dots] button').nth(bandAt).click({ timeout: 10000 });
+        await page.waitForFunction(() => {
+          const band = document.querySelector('.mh-home-band'), track = band?.querySelector('.mh-home-band-track');
+          return band?.dataset.homeBand === 'xmas' && track && !track.getAnimations().some(a => a.playState === 'running');
+        }, null, { timeout: 5000 });
       }
       check(`${vp.label}: HOME の帯でクリスマスの札を表に出せた`, bandAt < 0 || (await page.locator('.mh-home-band').getAttribute('data-home-band').catch(() => '')) === 'xmas');
       await scan('[data-home-xmas-entry]', 'HOMEの帯');
