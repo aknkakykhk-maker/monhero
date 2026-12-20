@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: ca8453d7e6c36971
+// source-sha256: 012054e233e8214a
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -331550,6 +331550,7 @@ const monsucMotionKind = (species, tech) => {
   if (!SKILL_FX_SPEC_CACHE[kind]) SKILL_FX_SPEC_CACHE[kind] = skmNormalize(motion);
   return kind;
 };
+const msaStandSrc = sp => typeof monsterHasBeforeForm === 'function' && monsterHasBeforeForm(sp) ? monsterBeforeArtUrl(sp) || mscMonImg(sp) : mscMonImg(sp);
 const msaFlorielRain = kind => kind === 'Floriel-n7' || kind === 'Floriel-u5';
 const msaMotionMs = kind => {
   if (msaFlorielRain(kind)) return {
@@ -332074,9 +332075,36 @@ function MsaFighter({
     };
   }, [blownRow ? e.k : -1]);
   const sp = member ? member.species : '';
-  const src = mscMonImg(sp);
+  const formAttack = !!(e && e.ev === 'tech' && e.side === side);
+  const hasForms = !!(sp && typeof monsterHasBeforeForm === 'function' && monsterHasBeforeForm(sp));
+  const src = hasForms && !formAttack ? monsterBeforeArtUrl(sp) || mscMonImg(sp) : mscMonImg(sp);
+  const previousFormArt = useRef({
+    sp,
+    src
+  });
+  useEffect(() => {
+    const last = previousFormArt.current;
+    previousFormArt.current = {
+      sp,
+      src
+    };
+    if (!hasForms || reduce || last.sp !== sp || last.src === src) return;
+    const image = rootRef.current?.querySelector('.msa-img');
+    if (image && typeof image.animate === 'function') {
+      image.animate([{
+        filter: 'brightness(2.4) saturate(0.4)'
+      }, {
+        filter: 'brightness(1) saturate(1)'
+      }], {
+        duration: 320,
+        easing: 'ease-out'
+      });
+    }
+  }, [hasForms, reduce, sp, src]);
   const fitSz = typeof monsterStageFit === 'function' && fwPx > 0 ? monsterStageFit(sp, fwPx, Math.round(fwPx / 0.82) - 10) : null;
-  const img = member && Array.isArray(member.colors) && member.colors.some(Boolean) && typeof DyedMonsterImage === 'function' ? React.createElement(DyedMonsterImage, {
+  const dyedNow = member && typeof DyedMonsterImage === 'function' && (typeof _dyeColorsForArt === 'function' ? _dyeColorsForArt(sp, src, member.colors) : member.colors);
+  const img = Array.isArray(dyedNow) && dyedNow.some(Boolean) ? React.createElement(DyedMonsterImage, {
+    key: src,
     baseId: sp,
     src: src,
     masuColors: member.colors,
@@ -332084,6 +332112,8 @@ function MsaFighter({
     draggable: false,
     className: `msa-img ${side === 'A' ? 'msa-flip' : ''}`
   }) : React.createElement("img", {
+    key: src,
+    "data-form": hasForms ? formAttack ? 'after' : 'before' : undefined,
     className: `msa-img ${side === 'A' ? 'msa-flip' : ''}`,
     src: src,
     alt: member ? member.name : '',
@@ -333160,27 +333190,27 @@ function MsaStage({
     className: "ttl"
   }, introTitle || '試合開始'), React.createElement("div", {
     className: "pa"
-  }, mA ? Array.isArray(mA.colors) && mA.colors.some(Boolean) && typeof DyedMonsterImage === 'function' ? React.createElement(DyedMonsterImage, {
+  }, mA ? Array.isArray(_dyeColorsForArt(mA.species, msaStandSrc(mA.species), mA.colors)) && _dyeColorsForArt(mA.species, msaStandSrc(mA.species), mA.colors).some(Boolean) && typeof DyedMonsterImage === 'function' ? React.createElement(DyedMonsterImage, {
     baseId: mA.species,
-    src: mscMonImg(mA.species),
+    src: msaStandSrc(mA.species),
     masuColors: mA.colors,
     alt: "",
     draggable: false
   }) : React.createElement("img", {
-    src: mscMonImg(mA.species),
+    src: msaStandSrc(mA.species),
     alt: ""
   }) : null, React.createElement("span", {
     className: "nm"
   }, mA ? mA.name : '')), React.createElement("div", {
     className: "pb"
-  }, mB ? Array.isArray(mB.colors) && mB.colors.some(Boolean) && typeof DyedMonsterImage === 'function' ? React.createElement(DyedMonsterImage, {
+  }, mB ? Array.isArray(_dyeColorsForArt(mB.species, msaStandSrc(mB.species), mB.colors)) && _dyeColorsForArt(mB.species, msaStandSrc(mB.species), mB.colors).some(Boolean) && typeof DyedMonsterImage === 'function' ? React.createElement(DyedMonsterImage, {
     baseId: mB.species,
-    src: mscMonImg(mB.species),
+    src: msaStandSrc(mB.species),
     masuColors: mB.colors,
     alt: "",
     draggable: false
   }) : React.createElement("img", {
-    src: mscMonImg(mB.species),
+    src: msaStandSrc(mB.species),
     alt: ""
   }) : null, React.createElement("span", {
     className: "nm"
