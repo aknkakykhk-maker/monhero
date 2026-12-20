@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: d24d5e63ae9500bc
+// generated-sha256: 86c74c66a4faf11a
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -83590,7 +83590,7 @@ function RhythmWatchLaneRoad({ chart, song = null, wide = false, onWaiting, onFa
     return () => {
       alive = false; cancelAnimationFrame(raf);
       camera?.clear();
-      RHYTHM_JUDGMENT_LINE_Y.set(keepSky.line);
+      RHYTHM_JUDGMENT_LINE_Y.ratio = keepSky.line; // 観戦の前に持っていた比(実測済み)へ戻すだけ。set は測った所の2か所だけで呼ぶ
       if (skyChart) {
         RHYTHM_SKY_LIFT.base = keepSky.base;
         RHYTHM_SKY_LIFT.ratio = keepSky.ratio;

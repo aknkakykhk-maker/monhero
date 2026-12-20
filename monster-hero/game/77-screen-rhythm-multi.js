@@ -5921,7 +5921,7 @@ function RhythmWatchLaneRoad({
       alive = false;
       cancelAnimationFrame(raf);
       camera?.clear();
-      RHYTHM_JUDGMENT_LINE_Y.set(keepSky.line);
+      RHYTHM_JUDGMENT_LINE_Y.ratio = keepSky.line;
       if (skyChart) {
         RHYTHM_SKY_LIFT.base = keepSky.base;
         RHYTHM_SKY_LIFT.ratio = keepSky.ratio;

@@ -3768,7 +3768,7 @@ function RhythmWatchLaneRoad({ chart, song = null, wide = false, onWaiting, onFa
     return () => {
       alive = false; cancelAnimationFrame(raf);
       camera?.clear();
-      RHYTHM_JUDGMENT_LINE_Y.set(keepSky.line);
+      RHYTHM_JUDGMENT_LINE_Y.ratio = keepSky.line; // 観戦の前に持っていた比(実測済み)へ戻すだけ。set は測った所の2か所だけで呼ぶ
       if (skyChart) {
         RHYTHM_SKY_LIFT.base = keepSky.base;
         RHYTHM_SKY_LIFT.ratio = keepSky.ratio;
