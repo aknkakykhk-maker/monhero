@@ -52,6 +52,7 @@ const makeBqEncounterBoundary = ({ enabled, provider, nextId }) => {
     if(ok===true&&result?.battle?.run?.[mark]&&result.last){finals.set(result.last,result.battle);confirmed(result.battle,result.last);}
     return ok;
   };
+  const rejectedStory=l=>{const t=finals.get(l)?.run?.[mark];if(t&&t===current){current=null;release(t);}};
   const chart=()=>{chartExpected=true;};
   const route=(from,to)=>{
     if(from===to)return;
@@ -60,6 +61,6 @@ const makeBqEncounterBoundary = ({ enabled, provider, nextId }) => {
     if(from==='RHYTHM_PLAY'&&insideChart&&to==='RHYTHM_QUEST'){insideChart=false;return;}
     if(from==='RHYTHM_QUEST'||insideChart){insideChart=false;forget(true);}
   };
-  return {stamp,begin,observeUpdate,forget,confirmed,route,chart};
+  return {stamp,begin,observeUpdate,forget,confirmed,rejectedStory,route,chart};
 };
 

@@ -35,7 +35,7 @@
            multiLook={rhythmSettings.multiLook||'LIGHT'}
 --- a/monster-hero/src/parts/80-screen-rhythm-quest.jsx
 +++ b/monster-hero/src/parts/80-screen-rhythm-quest.jsx
-@@ -209,6 +209,79 @@
+@@ -209,6 +209,80 @@
      return raw === null ? null : (JSON.parse(raw) ?? undefined);
    } catch (_) { return undefined; }
  };
@@ -93,6 +93,7 @@
 +    if(ok===true&&result?.battle?.run?.[mark]&&result.last){finals.set(result.last,result.battle);confirmed(result.battle,result.last);}
 +    return ok;
 +  };
++  const rejectedStory=l=>{const t=finals.get(l)?.run?.[mark];if(t&&t===current){current=null;release(t);}};
 +  const chart=()=>{chartExpected=true;};
 +  const route=(from,to)=>{
 +    if(from===to)return;
@@ -101,7 +102,7 @@
 +    if(from==='RHYTHM_PLAY'&&insideChart&&to==='RHYTHM_QUEST'){insideChart=false;return;}
 +    if(from==='RHYTHM_QUEST'||insideChart){insideChart=false;forget(true);}
 +  };
-+  return {stamp,begin,observeUpdate,forget,confirmed,route,chart};
++  return {stamp,begin,observeUpdate,forget,confirmed,rejectedStory,route,chart};
 +};
 +
 +
@@ -115,7 +116,7 @@
  const BEAT_QUEST_STORE = (() => {
    let state = { storyEquipRaw: undefined, entryRead: 'reading', trainDaily: null, tavern: null, tavernBroken: false, tavernPending: false, starter: null, party: beatQuestNormalizeParty(null), best: beatQuestNormalizeBest(null), rank: beatQuestNormalizeRank(null), gear: { items: [] }, loadout: {}, ui: beatQuestNormalizeUi(null), codex: beatQuestNormalizeCodex(null), mats: beatQuestNormalizeMats(null), weekly: null, forge: null, last: null, battle: null, ...beatQuestWeaponState(null, null, null, null) };
    let loaded = false, tavernReload = false;
-@@ -405,7 +478,7 @@
+@@ -405,7 +479,7 @@
  //   (ボス戦の最後の番が「ためる」でも遠征が終わる・r1212-002 点検係の指摘)
  const beatQuestTurnRest = async () => {
    let acted = false;
@@ -124,7 +125,7 @@
      if (!s.battle || s.battle.over) return null;
      const now = beatQuestTurnNow(s.battle);
      if (!now || now.who !== 'ally') return null;
-@@ -417,7 +490,7 @@
+@@ -417,7 +491,7 @@
  // 防ぐ番の「何もしない」(社長 12/14・モンヒロバトルの緊急回復と同じ考え方)。譜面なしで、全員の体力とガッツを戻してから敵の攻撃を防御なしで受ける
  const beatQuestTurnIdle = async () => {
    let acted = false;
@@ -133,7 +134,7 @@
      if (!s.battle || s.battle.over) return null;
      const now = beatQuestTurnNow(s.battle);
      if (!now || now.who !== 'foe') return null;
-@@ -601,11 +674,11 @@
+@@ -601,11 +675,11 @@
    const next = beatQuestNormalizeUi({ ...s.ui, ...(patch && patch.sort ? { sort: patch.sort } : {}), seen });
    return JSON.stringify(next) === JSON.stringify(s.ui) ? null : { ui: next };
  });
@@ -147,7 +148,7 @@
      if (!s.battle || s.battle.over) return null;
      // 成績は技の型で数え方が変わる(精密・会心)。敵の番はふつうの数え方
      const now = beatQuestTurnNow(s.battle);
-@@ -1125,11 +1198,12 @@
+@@ -1125,11 +1199,12 @@
    return { total, down: short ? (won ? total : 0) : Math.min(total, run.step + (won ? 1 : 0)) };
  };
  const beatQuestStoryBegin = async (no, tier, skip = false, previous = null, replayStory = false) => {
@@ -161,7 +162,7 @@
      if (previous) {
        if (s.battle !== previous || !previous.over || !previous.run?.ended || previous.run.story !== no) return null;
        if (beatQuestStoryEndingFirst(previous) || (previous.run.drop?.length && !previous.run.dropTaken)) return null;
-@@ -1197,8 +1271,15 @@
+@@ -1197,8 +1272,17 @@
    const mark = () => beatQuestStoryMark('cleared', no).catch(() => null);
    void mark().then((saved) => saved || mark()).then((saved) => {
      // 結果と地図にだけ残す。次の戦いが始まっていれば古い通知を出さない。
@@ -173,13 +174,15 @@
 +        if(s.last!==result)return null;
 +        committedBattle=s.battle;
 +        return {last:{...result,storySaving:false,storySaveFailed:!saved}};
-+      }).then(ok=>{if(ok===true && BEAT_QUEST_ENCOUNTER_INTENT_ENABLED)
-+        BQ_ENCOUNTER.confirmed(committedBattle,result,!!saved);});
++      }).then(ok=>{if(BEAT_QUEST_ENCOUNTER_INTENT_ENABLED){
++        if(ok===true)BQ_ENCOUNTER.confirmed(committedBattle,result,!!saved);
++        else BQ_ENCOUNTER.rejectedStory(result);
++      }});
 +    }
      if (play) beatQuestPlayStory(beatQuestStoryIdOf(no, 'end'), null);
      if (typeof window !== 'undefined') window.dispatchEvent(new Event('mh-beat-quest-story'));
    });
-@@ -1374,10 +1455,11 @@
+@@ -1374,10 +1458,11 @@
      speed: Math.min(beatQuestSpeedOf(sp, lv), (source?.speed || Infinity)) };
  };
  const beatQuestTrainBegin = async (spot, tier, lv, target, retrySeed = null) => {
@@ -192,7 +195,7 @@
      if (s.battle && !s.battle.over) return null;
      if (retrySeed !== null && (!s.battle || !s.battle.run || s.battle.run.seed !== retrySeed || ((s.battle.run.drop || []).length && !s.battle.run.dropTaken))) return null;
      const ch = beatQuestTrainChapter(spot);
-@@ -3975,6 +4057,7 @@
+@@ -3975,6 +4060,7 @@
    </>
  );
  const BeatQuestScreenMain = ({ onBack, onPlay }) => {
@@ -200,7 +203,7 @@
    const wide = useBeatQuestWide();
    const st = useBeatQuestStore(true);
    // 遠征の最後の場面(倒した番の「撃破!」)を見終えたら、結果の画面へ進める(39-beat-quest-battle.jsx の beatQuestSceneDue)
-@@ -4019,7 +4102,7 @@
+@@ -4019,7 +4105,7 @@
    const firstMode = openAt === 'first';
    const firstBegun = React.useRef(false);
    const firstHad = React.useRef(false); const [firstAgain, setFirstAgain] = React.useState(false); // 負けて戦いを閉じた(もう一度挑むを出す)

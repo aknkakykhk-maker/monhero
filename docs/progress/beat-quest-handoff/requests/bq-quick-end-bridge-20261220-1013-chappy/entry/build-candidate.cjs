@@ -31,8 +31,10 @@ s=rep(s,"    if (result) void BEAT_QUEST_STORE.update((s) => s.last === result\n
         if(s.last!==result)return null;
         committedBattle=s.battle;
         return {last:{...result,storySaving:false,storySaveFailed:!saved}};
-      }).then(ok=>{if(ok===true && BEAT_QUEST_ENCOUNTER_INTENT_ENABLED)
-        BQ_ENCOUNTER.confirmed(committedBattle,result,!!saved);});
+      }).then(ok=>{if(BEAT_QUEST_ENCOUNTER_INTENT_ENABLED){
+        if(ok===true)BQ_ENCOUNTER.confirmed(committedBattle,result,!!saved);
+        else BQ_ENCOUNTER.rejectedStory(result);
+      }});
     }`);
 s=rep(s,"const beatQuestTurnClose = () => BEAT_QUEST_STORE.update(() => ({ battle: null }));","const beatQuestTurnClose = () => { if (BEAT_QUEST_ENCOUNTER_INTENT_ENABLED) BQ_ENCOUNTER.forget(true); return BEAT_QUEST_STORE.update(() => ({ battle: null })); };");
 s=rep(s,"const BeatQuestScreenMain = ({ onBack, onPlay }) => {","const BeatQuestScreenMain = ({ onBack, onPlay }) => {\n  React.useLayoutEffect(()=>()=>{if(BEAT_QUEST_ENCOUNTER_INTENT_ENABLED)BQ_ENCOUNTER.forget(false);},[]);");
