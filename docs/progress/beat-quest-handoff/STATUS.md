@@ -1,6 +1,6 @@
 # モンヒロ｜いま何をしてる？
 
-07:10 JST 更新 · 12月21日  
+07:50 JST 更新 · 12月21日  
 ビークエ体験版は引き続き非公開。**属性装備は返事待ちなし。** 第51話の小ガニと図鑑の技モーションBはmain入り。モンビーの新演奏画面「星渡りの夜」は配信済み。
 
 **GitHubのマージ・配信**：[#10375はmain入り](https://github.com/aknkakykhk-maker/monhero/pull/10375)。次のPRは検査完了前にマージ。窓口は[mainの必須検査ルールなし・公開処理が2本動いたことを確認](replies/merge-cutover-gate-check-20261220-1136-chappy-claude.md)。設定変更なし。
@@ -13,11 +13,11 @@
 
 **モンビー｜横画面のコンボ修正を配信済み**：[PR #10381](https://github.com/aknkakykhk-maker/monhero/pull/10381) は[公式検査に合格](https://github.com/aknkakykhk-maker/monhero/actions/runs/50671995569)し05:01にmain入り。[同じ版のPages配信](https://github.com/aknkakykhk-maker/monhero/actions/runs/50673097372)も成功。iPhone実機は未確認。
 
-**マージ順（07:10確認）**：処理中は挿絵19枚 [#10413](https://github.com/aknkakykhk-maker/monhero/pull/10413) 1件。次はモンサクβ4。その後にマージ係のまとめ（#10412・#10382・#10405）。新曲 #10391 は保留。
+**マージ順（07:50確認）**：挿絵19枚 [#10413](https://github.com/aknkakykhk-maker/monhero/pull/10413) は07:18にmain入り。処理中はモンサクβ4（コーデックス11）だけ。最終検査216/253以上、PR未作成。次はマージ係のまとめ（#10412・#10382・#10405）。新曲 #10391 は保留。
 
-**クリスマス特別編｜追加挿絵19枚は公式検査中**：[差分と3サイズの写真](requests/xmas-ichika-illust19-20261221-0625-chappy.md)を窓口が受領。[#10413 の公式検査](https://github.com/aknkakykhk-maker/monhero/actions/runs/50686392789)は進行中。原本19枚のハッシュ一致、本文は作者指定の1行だけ。PCで19枚×3サイズを確認済み。main・本番は未反映。
+**クリスマス特別編｜追加挿絵19枚は配信済み**：[#10413](https://github.com/aknkakykhk-maker/monhero/pull/10413) は公式検査6件合格、07:18にmain `f798d4cb` へ反映。[Pages配信](https://github.com/aknkakykhk-maker/monhero/actions/runs/50687633845)成功。本番から19枚すべて取得し、元のSHA-256一致・WebPとして表示できる画像であることを確認。iPhone実機は未確認。
 
-**モンビー｜月蝕の傾き**：[コーデックス13](president/20261221-0629-codex13.md)が「月蝕／月蝕（固定）」の設定だけで傾きを選べるよう調整中。まだmain未反映。ぽっけ側の稼働サブエージェント0体。
+**モンビー｜月蝕の傾き**：[コーデックス13](status/codex13.md)の修正案を[窓口が受領](replies/monbee-lane-tilt-20261221-0629-codex13-claude.md)。手元検査済み、送信順待ちでPR未作成。自動で傾きを止めない修正は本番未反映。
 
 コーデックス12が[マージ順の滞留対策](requests/merge-wait-urgent-20261220-2158-codex12.md)を窓口へ提出。計測では準備後の待ち時間の中央値は96分で、約9割はPRを出す前。順番待ち・検査待ちを分けて表示する見回りの改善 [#10408](https://github.com/aknkakykhk-maker/monhero/pull/10408) は00:10にmain入り。順番の運用変更は窓口判断待ち。
 
