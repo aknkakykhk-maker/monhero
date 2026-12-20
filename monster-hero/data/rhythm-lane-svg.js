@@ -343,37 +343,40 @@
     if(unmountNight)unmountNight();
     unmountNight=null;
   };
-  function mountNight(area,ground){
-    const main=area.closest('main[data-rhythm-tap-test]');
-    if(!main)return;
-    // 判定の座標を動かさず、既存のSVGの端と同じ点を通るガラスの縁を追加。
-    if(area.hasAttribute('data-rhythm-eclipse')){
-      const defs=ground.querySelector('defs');
-      const glass=svgEl('linearGradient',{id:'mhEclipseRoad',x1:0,x2:0,y1:0,y2:1});
-      for(const [offset,color,opacity] of [[0,'#493471',.36],[.28,'#292052',.79],[.78,'#130f30',.96],[1,'#0c0a22',1]]){
-        glass.appendChild(svgEl('stop',{offset,'stop-color':color,'stop-opacity':opacity}));
-      }
-      defs.appendChild(glass);
-      const trim=svgEl('g',{'data-eclipse-rim':'','pointer-events':'none'});
-      for(const [lane,color] of [[0,'#54eaff'],[RHYTHM_LANE_COUNT,'#ff74cd']]){
-        for(const [offset,width,tint,opacity] of [[.13,11,'#080b26',.85],[.16,1,'#ffdc94',.94],[0,6,color,.3],[0,2,color,1]]){
-          const points=edgePoints(lane+(lane?offset:-offset)).join(' ');
-          trim.appendChild(svgEl('polyline',{points,fill:'none',stroke:tint,'stroke-opacity':opacity,'stroke-width':width,'vector-effect':'non-scaling-stroke'}));
-        }
-      }
-      // 道の両側の小さな金具。手前ほど太く、奥では目立たせない。
-      for(const lane of [0,RHYTHM_LANE_COUNT]){
-        const sign=lane?1:-1;
-        for(const y of [.23,.33,.47,.65,.87]){
-          const a=point(rhythmProjectBoundary(lane+sign*.04,y),y);
-          const b=point(rhythmProjectBoundary(lane+sign*.22,y),y);
-          trim.appendChild(svgEl('polyline',{points:a+' '+b,stroke:'#ffedbb','stroke-opacity':.8,'stroke-width':1+y,'vector-effect':'non-scaling-stroke'}));
-        }
-      }
-      ground.appendChild(trim);
-      unmountNight=()=>{trim.remove();glass.remove();};
-      return;
+  // 判定の座標を動かさず、既存のSVGの端と同じ点を通るガラスの縁を追加。
+  function mountEclipseLanes(ground){
+    const defs=ground.querySelector('defs');
+    const glass=svgEl('linearGradient',{id:'mhEclipseRoad',x1:0,x2:0,y1:0,y2:1});
+    for(const [offset,color,opacity] of [[0,'#493471',.36],[.28,'#292052',.79],[.78,'#130f30',.96],[1,'#0c0a22',1]]){
+      glass.appendChild(svgEl('stop',{offset,'stop-color':color,'stop-opacity':opacity}));
     }
+    defs.appendChild(glass);
+    const trim=svgEl('g',{'data-eclipse-rim':'','pointer-events':'none'});
+    for(const [lane,color] of [[0,'#54eaff'],[RHYTHM_LANE_COUNT,'#ff74cd']]){
+      for(const [offset,width,tint,opacity] of [[.13,11,'#080b26',.85],[.16,1,'#ffdc94',.94],[0,6,color,.3],[0,2,color,1]]){
+        const points=edgePoints(lane+(lane?offset:-offset)).join(' ');
+        trim.appendChild(svgEl('polyline',{points,fill:'none',stroke:tint,'stroke-opacity':opacity,'stroke-width':width,'vector-effect':'non-scaling-stroke'}));
+      }
+    }
+    // 道の両側の小さな金具。手前ほど太く、奥では目立たせない。
+    for(const lane of [0,RHYTHM_LANE_COUNT]){
+      const sign=lane?1:-1;
+      for(const y of [.23,.33,.47,.65,.87]){
+        const a=point(rhythmProjectBoundary(lane+sign*.04,y),y);
+        const b=point(rhythmProjectBoundary(lane+sign*.22,y),y);
+        trim.appendChild(svgEl('polyline',{points:a+' '+b,stroke:'#ffedbb','stroke-opacity':.8,'stroke-width':1+y,'vector-effect':'non-scaling-stroke'}));
+      }
+    }
+    ground.appendChild(trim);
+    return ()=>{trim.remove();glass.remove();};
+  }
+  function mountNight(area,ground){
+    const eclipse=area.hasAttribute('data-rhythm-eclipse');
+    const moon=!!area.querySelector('[data-eclipse-scene]');
+    const main=area.closest('main[data-rhythm-tap-test]')||(area.hasAttribute('data-rhythm-watch-lane-road')?area:null);
+    if(!main||main===area&&!eclipse&&!moon&&!area.hasAttribute('data-rhythm-watch-stars'))return;
+    const removeGlass=eclipse?mountEclipseLanes(ground):null;
+    if(eclipse&&moon){unmountNight=removeGlass;return;}
     let last='',lastSky=null,lastSize='',pending=0;
     // レーンが光るたびに背景の複雑な SVG まで塗り直さないよう、静止画を一番奥の別の層にする。
     const art=document.createElement('div');
@@ -386,6 +389,18 @@
       art.style.removeProperty('background-image');
       if(nightUrl)URL.revokeObjectURL(nightUrl);
       nightUrl='';
+    };
+    const drawStars=frame=>{
+      if(moon||!(frame?.width>0&&frame.height>0))return;
+      const w=Math.round(frame.width),h=Math.round(frame.height),size=w+'x'+h;
+      if(size!==lastSize){
+        const sky=starNightSky(w,h);
+        releaseSky();
+        try{nightUrl=URL.createObjectURL(new Blob([sky],{type:'image/svg+xml'}));}catch{}
+        art.style.backgroundImage='url("'+(nightUrl||'data:image/svg+xml;base64,'+btoa(sky))+'")';
+        if(!art.isConnected)area.insertBefore(art,ground);
+        lastSize=size;
+      }
     };
     const clearTrim=()=>{
       for(const layer of [ground,lastSky]){
@@ -409,6 +424,8 @@
       if(main.hasAttribute('data-rhythm-listen-mv-on')||main.hasAttribute('data-rhythm-quest-back')||area.querySelector('[data-rhythm-grand-stage]')){
         restore();return;
       }
+      // 月蝕の傾きは測らない。絵は傾く前の画面の大きさで一度だけ用意する。
+      if(eclipse){drawStars(rect(area));return;}
       const line=area.querySelector('[data-rhythm-judgment-line]');
       if(!line)return;
       const frame=rect(ground),hit=rect(line);
@@ -419,15 +436,7 @@
       if(key===last&&air===lastSky)return;
       clearTrim();
       last=key;lastSky=air;
-      const w=Math.round(frame.width),h=Math.round(frame.height),size=w+'x'+h;
-      if(size!==lastSize){
-        const sky=starNightSky(w,h);
-        releaseSky();
-        try{nightUrl=URL.createObjectURL(new Blob([sky],{type:'image/svg+xml'}));}catch{}
-        art.style.backgroundImage='url("'+(nightUrl||'data:image/svg+xml;base64,'+btoa(sky))+'")';
-        if(!art.isConnected)area.insertBefore(art,ground);
-        lastSize=size;
-      }
+      drawStars(frame);
       main.setAttribute('data-rhythm-star-road','');
       drawNightLanes(ground,air,frame,hit);
     };
@@ -438,11 +447,12 @@
     const attributes=new MutationObserver(schedule);
     attributes.observe(main,{attributes:true,attributeFilter:['data-rhythm-listen-mv-on','data-rhythm-quest-back']});
     const line=area.querySelector('[data-rhythm-judgment-line]');
-    if(line)attributes.observe(line,{attributes:true,attributeFilter:['style']});
+    if(!eclipse&&line)attributes.observe(line,{attributes:true,attributeFilter:['style']});
     window.addEventListener('resize',schedule);
     unmountNight=()=>{
       if(pending)cancelAnimationFrame(pending);
       sizes?.disconnect();attributes.disconnect();window.removeEventListener('resize',schedule);
+      removeGlass?.();
       restore();
     };
     draw();
@@ -476,7 +486,7 @@
       [data-rhythm-play-area][data-rhythm-effect="MINIMAL"] [data-rhythm-lane-intro]{display:none}
       /* 月蝕。奥の空と手前の道は別々に動かす。 */
       [data-rhythm-play-area][data-rhythm-eclipse]{isolation:isolate;background:#0a0920!important}
-      [data-eclipse-backdrop]{position:absolute;inset:-5% -6%;pointer-events:none;isolation:isolate;z-index:0}
+      [data-eclipse-backdrop]{position:absolute;inset:-5% -6%;pointer-events:none;isolation:isolate;z-index:-2}
       [data-eclipse-scene]{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 0;
         z-index:-1;transform-origin:50% 23%;contain:strict}
       [data-eclipse-backdrop]::after{content:"";position:absolute;inset:0;
@@ -524,7 +534,7 @@
       [data-rhythm-eclipse][data-rhythm-lightweight="true"] [data-rhythm-judgment-line]::before,
       [data-rhythm-eclipse][data-rhythm-effect="MINIMAL"] [data-rhythm-judgment-line]::before{box-shadow:none!important}
       /* 星渡りの夜。演奏面だけを対象にする。 */
-      main[data-rhythm-star-road] [data-rhythm-play-area]{background:#03142b!important;isolation:isolate}
+      main[data-rhythm-star-road] [data-rhythm-play-area],[data-rhythm-watch-lane-road][data-rhythm-star-road]{background:#03142b!important;isolation:isolate}
       [data-rhythm-night-sky]{position:absolute;inset:0;pointer-events:none;z-index:-2;background-size:100% 100%;transform:translateZ(0)}
       main[data-rhythm-star-road] [data-rhythm-lane-svg]>polygon:first-of-type{fill:url(#mhNightGroundFloor);fill-opacity:1}
       main[data-rhythm-star-road] [data-rhythm-lane-svg]>polygon[fill="url(#rhythmLaneSvgFill)"]{fill:url(#mhNightGroundGlaze);fill-opacity:1}

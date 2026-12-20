@@ -11,41 +11,50 @@ const {on,moves,kind,mode,camera,core,lift,line,view,traceQuad} = vm.runInNewCon
      camera:rhythmEclipseCamera, core:rhythmSlideSkyCoreSpans, lift:RHYTHM_SKY_LIFT, line:RHYTHM_JUDGMENT_LINE_Y,
      view:RHYTHM_VIEW_ROTATION,traceQuad:rhythmTraceSlideQuad})
 `, context);
-for (const stageTheme of [undefined, null, 'NONE', 'GRAND_OPEN', 'unknown']) assert.equal(on({stageTheme}),false);
-assert.equal(on(),false);
-assert.equal(on({stageTheme:'ECLIPSE'}),true);
-assert.equal(on({stageTheme:'ECLIPSE_STILL'}),true);
-
 // 演奏・鑑賞それぞれの正規化と、古い設定からの移行。実際の選択肢と既定値を読む。
 const config = fs.readFileSync(path.resolve(__dirname, '../../monster-hero/src/parts/13-bgm-and-rhythm-settings.jsx'), 'utf8');
-const {play,watch,grand} = vm.runInContext(config.slice(0,config.indexOf('const emptyRhythmBestRecord')) + `
-  ;({play:normalizeRhythmSettings, watch:normalizeRhythmViewOptions, grand:rhythmStageThemeActive})
+const {play,watch,copy,grand,moon,choices} = vm.runInContext(config.slice(0,config.indexOf('const emptyRhythmBestRecord')) + `
+  ;({play:normalizeRhythmSettings, watch:normalizeRhythmViewOptions, copy:rhythmViewOptionsFromPlay,grand:rhythmStageThemeActive,moon:rhythmMoonBackdrop,choices:rhythmStageChoices})
 `,context);
-for(const normalize of [play,watch]){
-  assert.equal(normalize({noteSpeed:10}).stageTheme,'NONE');
+for(const normalize of [play,watch,copy]){
+  for (const laneStyle of [undefined,null,'',false,'unknown',{}]) {
+    const s=normalize({laneStyle,noteSpeed:10});
+    assert.equal(s.laneStyle,'ECLIPSE');
+    assert.equal(s.stageTheme,'NONE');
+    assert.ok(on(s)&&moon(s)&&moves(s));
+  }
   assert.equal(normalize({stageTheme:'unknown'}).stageTheme,'NONE');
-  for(const stageTheme of ['NONE','ECLIPSE','ECLIPSE_STILL','GRAND_OPEN']){
-    const s=normalize({stageTheme,noteSpeed:10,notePalette:'NEON',noteShape:'ROUND',stageEffect:'LIVE'});
-    assert.equal(s.stageTheme,stageTheme);
-    assert.equal(s.noteSpeed,10);
-    assert.equal(s.notePalette,'NEON');
-    assert.equal(s.noteShape,'ROUND');
-    assert.equal(s.stageEffect,'LIVE');
-    assert.equal(moves(s),stageTheme==='ECLIPSE');
-    assert.equal(moves({...s,lightweightMode:true}),false);
-    assert.equal(moves({...s,effectAmount:'MINIMAL'}),false);
-    assert.equal(normalize(JSON.parse(JSON.stringify(s))).stageTheme,stageTheme);
+  assert.equal(normalize({stageTheme:'ECLIPSE_STILL'}).laneStyle,'ECLIPSE_STILL');
+  assert.equal(normalize({stageTheme:'ECLIPSE_STILL',laneStyle:'CLASSIC'}).laneStyle,'CLASSIC');
+  for(const stageTheme of ['NONE','MOONLIGHT','STARS','GRAND_OPEN']){
+    for(const laneStyle of ['ECLIPSE','ECLIPSE_STILL','CLASSIC']){
+      const s=normalize({laneStyle,stageTheme,noteSpeed:10,notePalette:'NEON',noteShape:'ROUND',stageEffect:'LIVE'});
+      assert.equal(s.stageTheme,stageTheme);
+      assert.equal(s.laneStyle,laneStyle);
+      assert.equal(s.noteSpeed,10);
+      assert.equal(s.notePalette,'NEON');
+      assert.equal(s.noteShape,'ROUND');
+      assert.equal(s.stageEffect,'LIVE');
+      assert.equal(on(s),laneStyle!=='CLASSIC');
+      assert.equal(moves(s),laneStyle==='ECLIPSE');
+      assert.equal(moves({...s,lightweightMode:true}),false);
+      assert.equal(moves({...s,effectAmount:'MINIMAL'}),false);
+      for(const flag of [false,true]){
+        context.RELEASE_FLAGS={rhythmGrandOpen:flag};
+        assert.equal(choices().some(([id])=>id==='GRAND_OPEN'),flag);
+        assert.equal(grand(s),flag&&stageTheme==='GRAND_OPEN');
+        assert.equal(moon(s),stageTheme==='MOONLIGHT'||(on(s)&&stageTheme!=='STARS'&&!grand(s)));
+        const loaded=normalize(JSON.parse(JSON.stringify(s)));
+        assert.equal(loaded.stageTheme,stageTheme);
+        assert.equal(loaded.laneStyle,laneStyle);
+      }
+    }
   }
 }
-context.window={matchMedia:()=>({matches:true})};
-assert.equal(moves(play({stageTheme:'ECLIPSE'})),false);
-delete context.window;
-for(const flag of [false,true]){
-  context.RELEASE_FLAGS={rhythmGrandOpen:flag};
-  assert.equal(grand({stageTheme:'GRAND_OPEN'}),flag);
-  assert.equal(grand({stageTheme:'ECLIPSE'}),false);
-}
 delete context.RELEASE_FLAGS;
+context.window={matchMedia:()=>({matches:true})};
+assert.equal(moves(play({laneStyle:'ECLIPSE'})),false);
+delete context.window;
 
 // 折り返す帯の共通部分で、色・反射・芯・指が外れたときの暗さが抜けない。
 // どちらの面も同じ向きで閉じ、従来の背景ではこれまでの頂点順を維持する。

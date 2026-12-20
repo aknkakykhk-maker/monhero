@@ -105079,12 +105079,12 @@ const RHYTHM_PREPARE_KEY='mh_rhythm_prepare_v1';
 const rhythmPreparePreference=()=>{try{if(typeof localStorage==='undefined')return '';const v=localStorage.getItem(RHYTHM_PREPARE_KEY);return v==='on'||v==='off'?v:'';}catch{return '';}};
 const rhythmPrepareSetPreference=value=>{const next=value==='on'||value==='off'?value:'';try{if(typeof localStorage!=='undefined'){if(next)localStorage.setItem(RHYTHM_PREPARE_KEY,next);else localStorage.removeItem(RHYTHM_PREPARE_KEY);}}catch{}return next;};
 const rhythmPrepareActive=()=>rhythmPreparePreference()!=='off';
-// 演奏設定のステージ。未設定や未知の値は従来どおりに描く。
+// 演奏・鑑賞に共通の描画方式。背景の絵とは独立。設定に値がない場合も月蝕で始める。
 const RHYTHM_ECLIPSE_ART='images/rhythm-look/eclipse.webp?v=249e95fcef39';
-const rhythmEclipseOn=settings=>settings?.stageTheme==='ECLIPSE'||settings?.stageTheme==='ECLIPSE_STILL';
+const rhythmEclipseOn=settings=>settings?.laneStyle!=='CLASSIC';
 // 「見てみる」と演奏、設定の説明で固定条件をそろえる。
-const rhythmEclipseCanMove=settings=>settings?.stageTheme==='ECLIPSE'&&!settings.lightweightMode&&
-  settings.effectAmount!=='MINIMAL'&&!(typeof window!=='undefined'&&window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
+const rhythmEclipseCanMove=settings=>rhythmEclipseOn(settings)&&settings?.laneStyle!=='ECLIPSE_STILL'&&!settings?.lightweightMode&&
+  settings?.effectAmount!=='MINIMAL'&&!(typeof window!=='undefined'&&window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
 // 白い芯の始点・終点と同じ時刻に、板と指元の光も切り替える。帯の境界は通常の±45msのまま。
 // 画像は地上と空中の2色だけを焼き置きし、移行中の色を際限なく覚えない。
 const rhythmEclipseSlideKind=(note,ms,hand)=>{
