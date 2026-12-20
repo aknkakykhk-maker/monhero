@@ -93,6 +93,12 @@ const dataTablePrelude = [
   (cardCore.match(/^const cardLoseLoops = .*$/m) || [''])[0],
   (cardCore.match(/^const CARD_PVP_REWARD = .*$/m) || [''])[0],
   grab(cardPack, 'const CARD_PACKS = Object.freeze([', '// 全モンスター(any)'),
+  // クリスマスイベントのボーナスの表(2026-12-19)。期間(35-raid-xmas)・バトルの倍・カードの倍と、行を作る関数を持ち込む
+  // (ビートの5倍は上の rhythmEventData の RHYTHM_EVENT_POINT_CAMPAIGNS から出る)
+  grab(source, 'const RAID_XMAS_EVENT = Object.freeze({', 'const RAID_XMAS_STORAGE_KEY'),
+  (source.match(/^const XMAS_BATTLE_BONUS_RATE = .*$/m) || [''])[0],
+  grab(source, 'const CARD_EVENT_BONUS = Object.freeze({', '// デバッグで期間の前に見るための印'),
+  grab(source, '// ===== クリスマスイベントの期間中のボーナスの表', '// ===== クリスマスイベントのボーナスの表ここまで ====='),
   // 曲一覧が使う曲名の組み立て。helpDataRows より前にあるので、別に持ち込む
   grab(source, 'const rhythmSongFullName =', 'const helpDataRows = (id)'),
   grab(source, 'const helpDataRows = (id)', '// ===== 助手(ナビゲーター) ここから ====='),
