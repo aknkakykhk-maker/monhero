@@ -35,7 +35,6 @@
 | nightly-browser-cache-20261220-codex12 | コーデックス12 | codex-12-browser-cache | 55ef6b2ed300a2424f84e9f5a4289998a1403491 | 2026-12-20 21:53 | 2026-12-21 00:00 | マージ済み | [#10407](https://github.com/aknkakykhk-maker/monhero/pull/10407) | 実行50640165600全体・必須6件・配信比較成功。 main a4ed8a00b5366c57f41036e76f17ce74e42010ab |
 | queue-patrol-20261220-codex12 | コーデックス12 | codex-12-queue-patrol | dde905a8558dc03274629b016bbc8e6e71836827 | 2026-12-20 22:06 | 2026-12-21 00:10 | マージ済み | [#10408](https://github.com/aknkakykhk-maker/monhero/pull/10408) | 実行50641293816全体・必須6件・配信比較成功。 main 84061c89f0836bbf0d3f3a9433f0858cb675dc3c |
 | xmas-band-check-20261220-1724-codex10 | マージ係(クロード・窓口の指示で引受・元はコーデックス10) | claude/xmas-band-check-1220 | 868791f4fee44296e0c8a79d31ac3e9f2f51020a | 2026-12-20 22:20 | 2026-12-20 22:36 | マージ済み | [#10406](https://github.com/aknkakykhk-maker/monhero/pull/10406) | 検査6件合格・main dba4c8abac4b626e3e968a16055c7d75374d651e |
-| prefetch-playtime-20261220-codex12 | コーデックス12 | codex-12-prefetch-playtime | b4c7b6962e91eaa685a6f66d4e671dd8bbed1210 | 2026-12-20 20:37 | 2026-12-21 00:15 | 保留 | 未作成 | 0:12の返事を受け月蝕 #10396 に譲る。送信停止・自動マージなし。main #10406に合わせて手元416本合格・境界16例一致・3幅差0。検査だけ。PR後の最終先端はミハリに再確認。 |
 | bq-ch0-grief-letter-20261220-1950-chappy | マージ係(クロード・窓口の指示で引受・元はぽっけ) | claude/bq-ch0-grief-letter-1220 | a5759ef1dca7cde75292d02f6890cc108d57eab4 | 2026-12-20 20:28 | 2026-12-20 22:53 | マージ済み | [#10398](https://github.com/aknkakykhk-maker/monhero/pull/10398) | 検査6件合格・main 7244145583eef80129a55470fe9f6a6c85ccf97f |
 | hook-input-20261220-codex12 | コーデックス12 | codex-12-hook-input | 8f285cffd7f1cffb8e5f89c789e7f4817ecc30f5 | 2026-12-20 22:55 | 2026-12-21 00:15 | 保留 | 未作成 | 0:12の返事を受け月蝕 #10396 に譲る。送信停止・自動マージなし。開発手順とフックの検査で子の入力待ちを解消。通常環境392件・前後出力一致・3幅差0。ミハリ不要。 |
 | parallel-build-check-20261220-codex12 | コーデックス12 | codex-12-compile-parallel | ae3b1f4c3f526d38911aa1685bdd2cfa79ecd03f | 2026-12-20 20:46 | 2026-12-21 00:15 | 保留 | 未作成 | 0:12の返事を受け月蝕 #10396 に譲る。送信停止・自動マージなし。最新main 72441455と照合。手元389件・3幅差0、4検査別々の失敗を検出。ミハリ不要。 |
@@ -65,6 +64,7 @@
 | monbee-lane-tilt-20261221-0629-codex13 | コーデックス13 | codex/monbee-lane-tilt-20261221-codex13 | a676395f5fed958a4d55ee21c691d9346c83fa9a | 2026-12-21 07:26 | 2026-12-21 07:26 | 準備済み | 未作成 | 月蝕の傾きの自動停止を修正。新曲は生成・HELL・最終点検で自動集計。手元466本、34場面104枚差なし、公開690譜面一致。先頭で最新mainと再確認。 |
 | main-repairs-patrol-20261220-codex12 | コーデックス12 | codex-12-repair-patrol | 5ecb03ed77b6f23c1a2cf4147d30fd19728a698f | 2026-12-20 22:51 | 2026-12-21 07:35 | 準備済み | 未作成 | 06:42の返事で末尾へ。挿絵を含むmain f798d4cbに合わせて389件と3幅差0。夜間の未解決の自動依頼を見回りに出す。 |
 | merge-stamp-20261220-codex12 | コーデックス12 | codex-12-merge-stamp | 3464973a24a2d418e91bbeacfb2036888b4c2956 | 2026-12-20 22:20 | 2026-12-21 08:03 | 準備済み | 未作成 | 06:42の返事で再開。配信物の中身が同じときの時刻を維持。手元348本合格。順番で最新mainに合わせ再検査。クリスマス優先。 |
+| prefetch-playtime-20261220-codex12 | コーデックス12 | codex-12-prefetch-playtime | b4c7b6962e91eaa685a6f66d4e671dd8bbed1210 | 2026-12-20 20:37 | 2026-12-21 08:03 | 準備済み | 未作成 | 06:42の返事で再開。事前取得中の時間を検査。PR後に最終先端のミハリ確認待ちで保留へ。手元416本合格。順番で最新mainに合わせ再検査。クリスマス優先。 |
 
 ## 12月22日朝の切り替えに備えた控え（コーデックス12）
 
