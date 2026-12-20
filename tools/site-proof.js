@@ -1,0 +1,94 @@
+// 生成物を記録しない配信の検証。編集元と版の時刻は入力、配るファイルと照合表は出力。
+'use strict';
+const fs = require('node:fs');
+const path = require('node:path');
+const {createHash} = require('node:crypto');
+const {execFileSync} = require('node:child_process');
+const assert = require('node:assert/strict');
+const root = path.resolve(__dirname, '..');
+const game = 'monster-hero/';
+const template = path.join(__dirname, 'site-source.html');
+const html = game + 'index.html';
+const chunks = /^monster-hero\/game\/\d{2}-[a-z0-9-]+\.js$/;
+const outputs = [
+  'src/game-system.jsx', 'game-system.compiled.js', 'tailwind.css', 'version.json',
+  'index.html', 'asset-manifest.json', 'data/assistant-chat-digest.json'
+];
+if (fs.existsSync(path.join(__dirname, 'mode/song-files/build.js'))) {
+  outputs.push('data/rhythm-mode.js', 'data/rhythm-list.js');
+}
+const generated = name => chunks.test(name) || outputs.some(f => name === game + f);
+function source(input) {
+  function replaceOne(text, re, replacement) {
+    assert.equal((text.match(re) || []).length, 1, 'HTML の印が不明です ' + re);
+    return text.replace(re, replacement);
+  }
+  let text = replaceOne(input, /^  var SIZES = \{[^\n]*\}; \/\* BOOT_SIZES \*\/$/gm,
+    '  var SIZES = {}; /* BOOT_SIZES */');
+  text = replaceOne(text, /^var GAME_CHUNKS = \[.*\];$/gm, 'var GAME_CHUNKS = [];');
+  text = replaceOne(text, /^var GAME_BUILD = '[a-f0-9]{12}';$/gm, "var GAME_BUILD = '000000000000';");
+  text = replaceOne(text, /^window\.__mhBuildDate = '\d{4}-\d\d-\d\d \d\d:\d\d';$/gm,
+    "window.__mhBuildDate = '0000-00-00 00:00';");
+  text = replaceOne(text, /\n<script id="mh-rhythm-counts">[\s\S]*?<\/script>/g, '');
+  return text.replace(/(<script src="data\/[^"?]+\.js\?v=|<link rel="stylesheet" href="tailwind\.css\?v=)[0-9a-f]{12}"/g,
+    (_, prefix) => prefix + '000000000000"');
+}
+function listSite(dir) {
+  function walk(rel) {
+    return fs.readdirSync(path.join(dir,rel), {withFileTypes:true}).flatMap(d => {
+      const name = rel + d.name;
+      assert.ok(d.isDirectory() || d.isFile(), '通常ファイルかディレクトリに限ります ' + name);
+      return d.isDirectory() ? walk(name + '/') : [name];
+    });
+  }
+  return ['index.html', ...walk(game)].sort();
+}
+async function digest(dir) {
+  const files = {};
+  let bytes = 0, derived = 0, count = 0;
+  for (const name of listSite(dir)) {
+    const file = path.join(dir,name), size = fs.statSync(file).size;
+    const hash = createHash('sha256');
+    for await (const data of fs.createReadStream(file)) hash.update(data);
+    files[name] = [size,hash.digest('hex')];
+    bytes += size;
+    if (generated(name)) { derived += size; count++; }
+  }
+  return { bytes, derived, count, files };
+}
+const read = file => fs.readFileSync(file,'utf8');
+const run = args => execFileSync(process.execPath, args, {cwd:root, stdio:'inherit'});
+function build() {
+  const epoch = process.env.MH_SITE_SOURCE_DATE_EPOCH;
+  assert.ok(/^[1-9]\d*$/.test(epoch), '版の時刻を秒で指定してください');
+  const date = new Date(Number(epoch)*1000);
+  const jst = new Date(date.valueOf()+9*3600000).toISOString().slice(0,16).replace('T',' ');
+  fs.writeFileSync(html,read(template),{flag:'wx'});
+  run(['tools/build.js','--from-parts']);
+  run(['tools/build.js','--check']);
+  assert.equal(source(read(html)),read(template),'手書きHTMLと生成部分の切り分けが違います');
+  assert.equal(JSON.parse(read(game+'version.json')).build,jst,'配信用の版が違います');
+  assert.ok(read(html).includes("window.__mhBuildDate = '"+jst+"';"),'更新のお知らせの版が違います');
+}
+async function main([task,file,dir='.']) {
+  assert.equal(process.cwd(),root,'リポジトリの最上位で実行してください');
+  if (task==='build') return build();
+  if (task==='template') {
+    run(['tools/build.js','--check']);
+    fs.writeFileSync(template,source(read(html)),{flag:'wx'});
+    return;
+  }
+  if (!['record','compare'].includes(task)||!file) throw Error('template / build / record 照合表 / compare 照合表 [配信先]');
+  const actual = await digest(dir);
+  if (task==='record') fs.writeFileSync(file,JSON.stringify(actual)+'\n',{flag:'wx'});
+  if (task==='compare') {
+    const old = JSON.parse(read(file));
+    const names = new Set([...Object.keys(old.files),...Object.keys(actual.files)]);
+    const diff = [...names].filter(f=>JSON.stringify(old.files[f])!==JSON.stringify(actual.files[f]));
+    if (diff.length) throw Error('追加・消失・内容違い '+diff.length+' 件 '+diff.slice(0,12).join(' / '));
+  }
+  console.log('照合表',createHash('sha256').update(JSON.stringify(actual)).digest('hex'));
+  console.log('対象',Object.keys(actual.files).length,'件',actual.bytes,'バイト / 生成物',actual.count,'件',actual.derived,'バイト');
+}
+module.exports = {source, generated, digest};
+if (require.main === module) main(process.argv.slice(2)).catch(e=>{console.error(e);process.exitCode=1;});
