@@ -1,0 +1,40 @@
+diff --git a/monster-hero/src/parts/60-app.jsx b/monster-hero/src/parts/60-app.jsx
+index 8a97f5984..a2b390922 100644
+--- a/monster-hero/src/parts/60-app.jsx
++++ b/monster-hero/src/parts/60-app.jsx
+@@ -26329,5 +26329,14 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
+           const w=l?assistantById(l.who):null;
+           const text=l&&w&&!l.band?speakText(l,w):'';
+-          const pages=storyZones&&typeof storySplitPages==='function'?storySplitPages(text,isGuestWho(l&&l.who)?storyCplBubble:storyCplBottom,3):[text];
++          let pages=storyZones&&typeof storySplitPages==='function'?storySplitPages(text,isGuestWho(l&&l.who)?storyCplBubble:storyCplBottom,3):[text];
++          // 第0章の縦。短い返事だけが残るときは、1枚に入るなら続きも出す。
++          // 入りきらないときは、返事と次の読点までを一緒にする。地の文やほかの話の区切りは変えない。
++          if(pages.length>1&&bq0Route&&!storyLand&&!isGuestWho(l&&l.who)
++            &&BEAT_QUEST_STORY_PROLOGUE.includes(l)&&storyTextUnits(pages[0])<=3){
++            const cut=text.indexOf('、',pages[0].length)+1;
++            if(storyTextLines(text,storyCapBottom-2)<=3) pages=[text];
++            else if(cut>0&&cut<text.length&&storyTextLines(text.slice(0,cut),storyCplBottom)<=3)
++              pages=[text.slice(0,cut),...storySplitPages(text.slice(cut),storyCplBottom,3)];
++          }
+           storyPageCache[i]=pages;
+           return pages;
+diff --git a/monster-hero/src/parts/70-bootstrap.jsx b/monster-hero/src/parts/70-bootstrap.jsx
+index 28d332640..e8d175d3e 100644
+--- a/monster-hero/src/parts/70-bootstrap.jsx
++++ b/monster-hero/src/parts/70-bootstrap.jsx
+@@ -3534,4 +3534,6 @@ const createAnimationStyle = () => {
+       [data-event-story][data-bq0-active][data-story-zones]:not([data-mh-view-rotation="true"] *):has([data-bq0-prose="with-line"]) [data-story-speaker]>span:first-child{width:max-content;margin-inline:auto;zoom:.8}
+       [data-event-story][data-bq0-active][data-story-zones]:not([data-mh-view-rotation="true"] *):has([data-bq0-prose="with-line"]) [data-story-speaker-row] [data-story-line-box]{height:auto;min-height:84px;padding-block:4px}
++      [data-event-story][data-bq0-active][data-story-zones]:not([data-mh-view-rotation="true"] *):has([data-bq0-prose="with-line"]) [data-story-sheet]{padding-top:8px}
++      [data-event-story][data-bq0-active][data-story-zones]:not([data-mh-view-rotation="true"] *):has([data-bq0-prose="with-line"]) [data-story-buttons]{margin-top:4px}
+       [data-event-story][data-bq0-active][data-story-zones]:not([data-mh-view-rotation="true"] *):has([data-bq0-prose="with-line"]) [data-story-body]>p:last-child{margin-top:2px;line-height:14px}
+     }
+@@ -3570,4 +3572,8 @@ const createAnimationStyle = () => {
+       [data-bq0-active] [data-story-bg="bq0_bell_tower"]::before{background-position:50% 64%}
+     }
++    /* 第0章の横長画面。鐘楼の下の部屋は、棚の下の床まで見せる。 */
++    @media(orientation:landscape) and (min-height:351px) and (max-height:520px) and (min-aspect-ratio:8/5){
++      [data-bq0-active] [data-story-bg="bq_inn_room"]::before{background-position:50% 90%}
++    }
+     @media(orientation:landscape) and (max-height:350px){
+       [data-event-story][data-bq0-active] [data-story-figures][data-story-figures]{

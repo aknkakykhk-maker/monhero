@@ -1,0 +1,9 @@
+OK tools/mode/beat-quest-prologue-check.js
+OK tools/mode/beat-quest-starter-check.js
+OK tools/mode/beat-quest-story-fx-boundary-check.js
+OK tools/mode/beat-quest-story-skip-check.js
+OK tools/boot/story-chunk-wrap-check.js
+OK tools/mode/beat-quest-opening-check.js
+OK tools/mode/beat-quest-starter-flow-check.js
+OK tools/ui/story-zone-rotation-check.js
+OK tools/mode/beat-quest-story-browser-check.js

@@ -1,0 +1,9601 @@
+[
+ {
+  "sub": "start",
+  "route": "通常",
+  "W": 320,
+  "H": 568,
+  "display": "現在",
+  "count": 74,
+  "warnings": [],
+  "issues": [],
+  "errors": [],
+  "lines": [
+   {
+    "row": 1,
+    "page": 1,
+    "number": "18 / 159",
+    "inkBottom": 480,
+    "boxBottom": 496,
+    "bodyScroll": 0
+   },
+   {
+    "row": 2,
+    "page": 2,
+    "number": "19 / 159",
+    "inkBottom": 480,
+    "boxBottom": 496,
+    "bodyScroll": 0
+   },
+   {
+    "row": 3,
+    "page": 3,
+    "number": "20 / 159",
+    "inkBottom": 480,
+    "boxBottom": 496,
+    "bodyScroll": 0,
+    "dialogue": "パン屋さんのつづき、ぼくも歌うっちー♪"
+   },
+   {
+    "row": 4,
+    "page": 4,
+    "number": "21 / 159",
+    "inkBottom": 480,
+    "boxBottom": 496,
+    "bodyScroll": 0,
+    "dialogue": "じゃ、さいごはふたりでね！"
+   },
+   {
+    "row": 5,
+    "page": 5,
+    "number": "22 / 159",
+    "inkBottom": 480,
+    "boxBottom": 496,
+    "bodyScroll": 0
+   },
+   {
+    "row": 6,
+    "page": 6,
+    "number": "23 / 159",
+    "inkBottom": 480,
+    "boxBottom": 496,
+    "bodyScroll": 0
+   },
+   {
+    "row": 7,
+    "page": 7,
+    "number": "24 / 159",
+    "inkBottom": 480,
+    "boxBottom": 496,
+    "bodyScroll": 0,
+    "dialogue": "おはよう、みゅあ。今日はもう起きてるかな？"
+   },
+   {
+    "row": 8,
+    "page": 8,
+    "number": "25 / 159",
+    "inkBottom": 480,
+    "boxBottom": 496,
+    "bodyScroll": 0,
+    "dialogue": "……まだだよ。もう一回、起こして？"
+   },
+   {
+    "row": 9,
+    "page": 9,
+    "number": "26 / 159",
+    "inkBottom": 480,
+    "boxBottom": 496,
+    "bodyScroll": 0,
+    "dialogue": "おや。うちの布団は、寝たまま返事ができるのか"
+   },
+   {
+    "row": 10,
+    "page": 10,
+    "number": "27 / 159",
+    "inkBottom": 473.2,
+    "boxBottom": 496,
+    "bodyScroll": 0,
+    "dialogue": "だって、あたしが先に起きたら、"
+   },
+   {
+    "row": 10,
+    "page": 11,
+    "number": "28 / 159",
+    "inkBottom": 473.2,
+    "boxBottom": 496,
+    "bodyScroll": 0,
+    "dialogue": "お父さんの番がないぢゃん♪"
+   },
+   {
+    "row": 11,
+    "page": 12,
+    "number": "29 / 159",
+    "inkBottom": 480,
+    "boxBottom": 496,
+    "bodyScroll": 0,
+    "dialogue": "ね、あたしの誕生日も、お父さんが来てくれる？"
+   },
+   {
+    "row": 12,
+    "page": 13,
+    "number": "30 / 159",
+    "inkBottom": 480,
+    "boxBottom": 496,
+    "bodyScroll": 0,
+    "dialogue": "うん。"
+   },
+   {
+    "row": 12,
+    "page": 14,
+    "number": "31 / 159",
+    "inkBottom": 480,
+    "boxBottom": 496,
+    "bodyScroll": 0,
+    "dialogue": "誕生日の朝は、いちばんきれいな鐘を鳴らして、"
+   },
+   {
+    "row": 12,
+    "page": 15,
+    "number": "32 / 159",
+    "inkBottom": 480,
+    "boxBottom": 496,
+    "bodyScroll": 0,
+    "dialogue": "起こしに来るよ"
+   },
+   {
+    "row": 13,
+    "page": 16,
+    "number": "33 / 159",
+    "inkBottom": 480,
+    "boxBottom": 496,
+    "bodyScroll": 0
+   },
+   {
+    "row": 14,
+    "page": 17,
+    "number": "34 / 159",
+    "inkBottom": 480,
+    "boxBottom": 496,
+    "bodyScroll": 0,
+    "dialogue": "え、あたしのとこ？ ……ラー！"
+   },
+   {
+    "row": 15,
+    "page": 18,
+    "number": "35 / 159",
+    "inkBottom": 480,
+    "boxBottom": 496,
+    "bodyScroll": 0,
+    "dialogue": "そこ。よく届いたね。"
+   },
+   {
+    "row": 15,
+    "page": 19,
+    "number": "36 / 159",
+    "inkBottom": 480,
+    "boxBottom": 496,
+    "bodyScroll": 0,
+    "dialogue": "広場のいちばん後ろの人も振り向いたよ"
+   },
+   {
+    "row": 16,
+    "page": 20,
+    "number": "37 / 159",
+    "inkBottom": 480,
+    "boxBottom": 496,
+    "bodyScroll": 0
+   },
+   {
+    "row": 17,
+    "page": 21,
+    "number": "38 / 159",
+    "inkBottom": 475,
+    "boxBottom": 496,
+    "bodyScroll": 0,
+    "dialogue": "ぼく、いちばん後ろのお客さんだっちー！"
+   },
+   {
+    "row": 18,
+    "page": 22,
+    "number": "39 / 159",
+    "inkBottom": 480,
+    "boxBottom": 496,
+    "bodyScroll": 0,
+    "dialogue": "じゃあ、そこまで届いたら、手を振ってね"
+   },
+   {
+    "row": 19,
+    "page": 23,
+    "number": "40 / 159",
+    "inkBottom": 480,
+    "boxBottom": 496,
+    "bodyScroll": 0
+   },
+   {
+    "row": 20,
+    "page": 24,
+    "number": "41 / 159",
+    "inkBottom": 480,
+    "boxBottom": 496,
+    "bodyScroll": 0
+   },
+   {
+    "row": 21,
+    "page": 25,
+    "number": "42 / 159",
+    "inkBottom": 491.8,
+    "boxBottom": 496,
+    "bodyScroll": 0,
+    "dialogue": "ここ、どう書いたら、お母さんの声になるかなあ"
+   },
+   {
+    "row": 22,
+    "page": 26,
+    "number": "43 / 159",
+    "inkBottom": 480,
+    "boxBottom": 496,
+    "bodyScroll": 0,
+    "dialogue": "そこに「お母さん」って書いとけばいいぢゃん"
+   },
+   {
+    "row": 23,
+    "page": 27,
+    "number": "44 / 159",
+    "inkBottom": 480,
+    "boxBottom": 496,
+    "bodyScroll": 0
+   },
+   {
+    "row": 24,
+    "page": 28,
+    "number": "45 / 159",
+    "inkBottom": 480,
+    "boxBottom": 496,
+    "bodyScroll": 0,
+    "dialogue": "……ぜんぶ、あたしのとこ？"
+   },
+   {
+    "row": 25,
+    "page": 29,
+    "number": "46 / 159",
+    "inkBottom": 480,
+    "boxBottom": 496,
+    "bodyScroll": 0
+   },
+   {
+    "row": 26,
+    "page": 30,
+    "number": "47 / 159",
+    "inkBottom": 480,
+    "boxBottom": 496,
+    "bodyScroll": 0
+   },
+   {
+    "row": 27,
+    "page": 31,
+    "number": "48 / 159",
+    "inkBottom": 480,
+    "boxBottom": 496,
+    "bodyScroll": 0
+   },
+   {
+    "row": 28,
+    "page": 32,
+    "number": "49 / 159",
+    "inkBottom": 473.2,
+    "boxBottom": 496,
+    "bodyScroll": 0,
+    "dialogue": "……ここだよ。手、出してよ"
+   },
+   {
+    "row": 29,
+    "page": 33,
+    "number": "50 / 159",
+    "inkBottom": 480,
+    "boxBottom": 496,
+    "bodyScroll": 0
+   },
+   {
+    "row": 30,
+    "page": 34,
+    "number": "51 / 159",
+    "inkBottom": 480,
+    "boxBottom": 496,
+    "bodyScroll": 0
+   },
+   {
+    "row": 31,
+    "page": 35,
+    "number": "52 / 159",
+    "inkBottom": 480,
+    "boxBottom": 496,
+    "bodyScroll": 0
+   },
+   {
+    "row": 32,
+    "page": 36,
+    "number": "53 / 159",
+    "inkBottom": 480,
+    "boxBottom": 496,
+    "bodyScroll": 0
+   },
+   {
+    "row": 33,
+    "page": 37,
+    "number": "54 / 159",
+    "inkBottom": 473.2,
+    "boxBottom": 496,
+    "bodyScroll": 0,
+    "dialogue": "あれ？"
+   },
+   {
+    "row": 33,
+    "page": 38,
+    "number": "55 / 159",
+    "inkBottom": 475,
+    "boxBottom": 496,
+    "bodyScroll": 0,
+    "dialogue": "楽譜の向こうに、お父さんの指が見えるっちー"
+   },
+   {
+    "row": 34,
+    "page": 39,
+    "number": "56 / 159",
+    "inkBottom": 491.8,
+    "boxBottom": 496,
+    "bodyScroll": 0,
+    "dialogue": "あっ。"
+   },
+   {
+    "row": 34,
+    "page": 40,
+    "number": "57 / 159",
+    "inkBottom": 491.8,
+    "boxBottom": 496,
+    "bodyScroll": 0,
+    "dialogue": "「お母さん」って、ほんとに書いてくれたんだ"
+   },
+   {
+    "row": 35,
+    "page": 41,
+    "number": "58 / 159",
+    "inkBottom": 480,
+    "boxBottom": 496,
+    "bodyScroll": 0,
+    "dialogue": "歌いだす前に、ちょっと笑うだろう。……"
+   },
+   {
+    "row": 35,
+    "page": 42,
+    "number": "59 / 159",
+    "inkBottom": 480,
+    "boxBottom": 496,
+    "bodyScroll": 0,
+    "dialogue": "あそこも、書いておきたくてね"
+   },
+   {
+    "row": 36,
+    "page": 43,
+    "number": "60 / 159",
+    "inkBottom": 480,
+    "boxBottom": 496,
+    "bodyScroll": 0
+   },
+   {
+    "row": 37,
+    "page": 44,
+    "number": "61 / 159",
+    "inkBottom": 475,
+    "boxBottom": 496,
+    "bodyScroll": 0,
+    "dialogue": "……歌は、鳴りやむと消えてしまうんだね"
+   },
+   {
+    "row": 38,
+    "page": 45,
+    "number": "62 / 159",
+    "inkBottom": 480,
+    "boxBottom": 496,
+    "bodyScroll": 0,
+    "dialogue": "じゃあ、あたし、あしたも歌いに来るよ"
+   },
+   {
+    "row": 39,
+    "page": 46,
+    "number": "63 / 159",
+    "inkBottom": 473.2,
+    "boxBottom": 496,
+    "bodyScroll": 0,
+    "dialogue": "うん。……今のも、とっておきたかったなあ"
+   },
+   {
+    "row": 40,
+    "page": 47,
+    "number": "64 / 159",
+    "inkBottom": 480,
+    "boxBottom": 496,
+    "bodyScroll": 0
+   },
+   {
+    "row": 41,
+    "page": 48,
+    "number": "65 / 159",
+    "inkBottom": 491.8,
+    "boxBottom": 496,
+    "bodyScroll": 0,
+    "dialogue": "誕生日も、来てくれるよね？"
+   },
+   {
+    "row": 42,
+    "page": 49,
+    "number": "66 / 159",
+    "inkBottom": 480,
+    "boxBottom": 496,
+    "bodyScroll": 0,
+    "dialogue": "誕生日には、ずっと消えない歌を聞かせてあげる"
+   },
+   {
+    "row": 43,
+    "page": 50,
+    "number": "67 / 159",
+    "inkBottom": 480,
+    "boxBottom": 496,
+    "bodyScroll": 0,
+    "dialogue": "……歌もだけど、お父さんもだよ？"
+   },
+   {
+    "row": 44,
+    "page": 51,
+    "number": "68 / 159",
+    "inkBottom": 480,
+    "boxBottom": 496,
+    "bodyScroll": 0
+   },
+   {
+    "row": 45,
+    "page": 52,
+    "number": "69 / 159",
+    "inkBottom": 480,
+    "boxBottom": 496,
+    "bodyScroll": 0
+   },
+   {
+    "row": 46,
+    "page": 53,
+    "number": "70 / 159",
+    "inkBottom": 480,
+    "boxBottom": 496,
+    "bodyScroll": 0
+   },
+   {
+    "row": 47,
+    "page": 54,
+    "number": "71 / 159",
+    "inkBottom": 480,
+    "boxBottom": 496,
+    "bodyScroll": 0
+   },
+   {
+    "row": 48,
+    "page": 55,
+    "number": "72 / 159",
+    "inkBottom": 480,
+    "boxBottom": 496,
+    "bodyScroll": 0
+   },
+   {
+    "row": 49,
+    "page": 56,
+    "number": "73 / 159",
+    "inkBottom": 480,
+    "boxBottom": 496,
+    "bodyScroll": 0,
+    "dialogue": "……今日はね、一回で起きてあげるのに"
+   },
+   {
+    "row": 50,
+    "page": 57,
+    "number": "74 / 159",
+    "inkBottom": 480,
+    "boxBottom": 496,
+    "bodyScroll": 0
+   },
+   {
+    "row": 51,
+    "page": 58,
+    "number": "75 / 159",
+    "inkBottom": 491.8,
+    "boxBottom": 496,
+    "bodyScroll": 0,
+    "dialogue": "外に出た人が帰ってこられるように、"
+   },
+   {
+    "row": 51,
+    "page": 59,
+    "number": "76 / 159",
+    "inkBottom": 491.8,
+    "boxBottom": 496,
+    "bodyScroll": 0,
+    "dialogue": "鍵はかけないっちー"
+   },
+   {
+    "row": 52,
+    "page": 60,
+    "number": "77 / 159",
+    "inkBottom": 491.8,
+    "boxBottom": 496,
+    "bodyScroll": 0,
+    "dialogue": "ココア、持ってきたっちー。"
+   },
+   {
+    "row": 52,
+    "page": 61,
+    "number": "78 / 159",
+    "inkBottom": 491.8,
+    "boxBottom": 496,
+    "bodyScroll": 0,
+    "dialogue": "寒いと手がかじかむっちー"
+   },
+   {
+    "row": 53,
+    "page": 62,
+    "number": "79 / 159",
+    "inkBottom": 493.6,
+    "boxBottom": 496,
+    "bodyScroll": 0,
+    "dialogue": "お父さんは、ゆうべ歌の旅に出たんだって"
+   },
+   {
+    "row": 54,
+    "page": 63,
+    "number": "80 / 159",
+    "inkBottom": 473.2,
+    "boxBottom": 496,
+    "bodyScroll": 0,
+    "dialogue": "……帰ってきたら、あたし、もう一回寝るね"
+   },
+   {
+    "row": 55,
+    "page": 64,
+    "number": "81 / 159",
+    "inkBottom": 480,
+    "boxBottom": 496,
+    "bodyScroll": 0
+   },
+   {
+    "row": 56,
+    "page": 65,
+    "number": "82 / 159",
+    "inkBottom": 480,
+    "boxBottom": 496,
+    "bodyScroll": 0
+   },
+   {
+    "row": 57,
+    "page": 66,
+    "number": "83 / 159",
+    "inkBottom": 480,
+    "boxBottom": 496,
+    "bodyScroll": 0,
+    "dialogue": "……あれ？ 口は動いてるのに"
+   },
+   {
+    "row": 58,
+    "page": 67,
+    "number": "84 / 159",
+    "inkBottom": 480,
+    "boxBottom": 496,
+    "bodyScroll": 0
+   },
+   {
+    "row": 59,
+    "page": 68,
+    "number": "85 / 159",
+    "inkBottom": 491.8,
+    "boxBottom": 496,
+    "bodyScroll": 0,
+    "dialogue": "わっ、みゅあ！ いつ入ってきたっちー？"
+   },
+   {
+    "row": 60,
+    "page": 69,
+    "number": "86 / 159",
+    "inkBottom": 480,
+    "boxBottom": 496,
+    "bodyScroll": 0,
+    "dialogue": "ね、まだ聞こえるよ。通りの、あの笛……"
+   },
+   {
+    "row": 61,
+    "page": 70,
+    "number": "87 / 159",
+    "inkBottom": 480,
+    "boxBottom": 496,
+    "bodyScroll": 0
+   },
+   {
+    "row": 62,
+    "page": 71,
+    "number": "88 / 159",
+    "inkBottom": 480,
+    "boxBottom": 496,
+    "bodyScroll": 0
+   },
+   {
+    "row": 63,
+    "page": 72,
+    "number": "89 / 159",
+    "inkBottom": 473.2,
+    "boxBottom": 496,
+    "bodyScroll": 0,
+    "dialogue": "みゅあ、見て。手、振り返してくれたっちー"
+   },
+   {
+    "row": 64,
+    "page": 73,
+    "number": "90 / 159",
+    "inkBottom": 480,
+    "boxBottom": 496,
+    "bodyScroll": 0
+   },
+   {
+    "row": 65,
+    "page": 74,
+    "number": "91 / 159",
+    "inkBottom": 480,
+    "boxBottom": 496,
+    "bodyScroll": 0
+   }
+  ]
+ },
+ {
+  "sub": "end-pass",
+  "route": "通常",
+  "W": 320,
+  "H": 568,
+  "display": "案",
+  "count": 71,
+  "warnings": [],
+  "issues": [],
+  "errors": [],
+  "lines": [
+   {
+    "row": 1,
+    "page": 1,
+    "number": "18 / 156",
+    "inkBottom": 480,
+    "boxBottom": 496,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 2,
+    "page": 2,
+    "number": "19 / 156",
+    "inkBottom": 480,
+    "boxBottom": 496,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 3,
+    "page": 3,
+    "number": "20 / 156",
+    "inkBottom": 480,
+    "boxBottom": 496,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "パン屋さんのつづき、ぼくも歌うっちー♪"
+   },
+   {
+    "row": 4,
+    "page": 4,
+    "number": "21 / 156",
+    "inkBottom": 480,
+    "boxBottom": 496,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "じゃ、さいごはふたりでね！"
+   },
+   {
+    "row": 5,
+    "page": 5,
+    "number": "22 / 156",
+    "inkBottom": 480,
+    "boxBottom": 496,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 6,
+    "page": 6,
+    "number": "23 / 156",
+    "inkBottom": 480,
+    "boxBottom": 496,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 7,
+    "page": 7,
+    "number": "24 / 156",
+    "inkBottom": 480,
+    "boxBottom": 496,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "おはよう、みゅあ。今日はもう起きてるかな？"
+   },
+   {
+    "row": 8,
+    "page": 8,
+    "number": "25 / 156",
+    "inkBottom": 480,
+    "boxBottom": 496,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "……まだだよ。もう一回、起こして？"
+   },
+   {
+    "row": 9,
+    "page": 9,
+    "number": "26 / 156",
+    "inkBottom": 480,
+    "boxBottom": 496,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "おや。うちの布団は、寝たまま返事ができるのか"
+   },
+   {
+    "row": 10,
+    "page": 10,
+    "number": "27 / 156",
+    "inkBottom": 469.2,
+    "boxBottom": 504,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "だって、あたしが先に起きたら、"
+   },
+   {
+    "row": 10,
+    "page": 11,
+    "number": "28 / 156",
+    "inkBottom": 469.2,
+    "boxBottom": 504,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "お父さんの番がないぢゃん♪"
+   },
+   {
+    "row": 11,
+    "page": 12,
+    "number": "29 / 156",
+    "inkBottom": 480,
+    "boxBottom": 496,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "ね、あたしの誕生日も、お父さんが来てくれる？"
+   },
+   {
+    "row": 12,
+    "page": 13,
+    "number": "30 / 156",
+    "inkBottom": 480,
+    "boxBottom": 496,
+    "bodyScroll": 0,
+    "lines": 1,
+    "dialogue": "うん。誕生日の朝は、"
+   },
+   {
+    "row": 12,
+    "page": 14,
+    "number": "31 / 156",
+    "inkBottom": 480,
+    "boxBottom": 496,
+    "bodyScroll": 0,
+    "lines": 3,
+    "dialogue": "いちばんきれいな鐘を鳴らして、起こしに来るよ"
+   },
+   {
+    "row": 13,
+    "page": 15,
+    "number": "32 / 156",
+    "inkBottom": 480,
+    "boxBottom": 496,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 14,
+    "page": 16,
+    "number": "33 / 156",
+    "inkBottom": 480,
+    "boxBottom": 496,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "え、あたしのとこ？ ……ラー！"
+   },
+   {
+    "row": 15,
+    "page": 17,
+    "number": "34 / 156",
+    "inkBottom": 480,
+    "boxBottom": 496,
+    "bodyScroll": 0,
+    "lines": 1,
+    "dialogue": "そこ。よく届いたね。"
+   },
+   {
+    "row": 15,
+    "page": 18,
+    "number": "35 / 156",
+    "inkBottom": 480,
+    "boxBottom": 496,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "広場のいちばん後ろの人も振り向いたよ"
+   },
+   {
+    "row": 16,
+    "page": 19,
+    "number": "36 / 156",
+    "inkBottom": 480,
+    "boxBottom": 496,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 17,
+    "page": 20,
+    "number": "37 / 156",
+    "inkBottom": 471,
+    "boxBottom": 504,
+    "bodyScroll": 0,
+    "lines": 3,
+    "dialogue": "ぼく、いちばん後ろのお客さんだっちー！"
+   },
+   {
+    "row": 18,
+    "page": 21,
+    "number": "38 / 156",
+    "inkBottom": 480,
+    "boxBottom": 496,
+    "bodyScroll": 0,
+    "lines": 3,
+    "dialogue": "じゃあ、そこまで届いたら、手を振ってね"
+   },
+   {
+    "row": 19,
+    "page": 22,
+    "number": "39 / 156",
+    "inkBottom": 480,
+    "boxBottom": 496,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 20,
+    "page": 23,
+    "number": "40 / 156",
+    "inkBottom": 480,
+    "boxBottom": 496,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 21,
+    "page": 24,
+    "number": "41 / 156",
+    "inkBottom": 487.8,
+    "boxBottom": 504,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "ここ、どう書いたら、お母さんの声になるかなあ"
+   },
+   {
+    "row": 22,
+    "page": 25,
+    "number": "42 / 156",
+    "inkBottom": 480,
+    "boxBottom": 496,
+    "bodyScroll": 0,
+    "lines": 3,
+    "dialogue": "そこに「お母さん」って書いとけばいいぢゃん"
+   },
+   {
+    "row": 23,
+    "page": 26,
+    "number": "43 / 156",
+    "inkBottom": 480,
+    "boxBottom": 496,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 24,
+    "page": 27,
+    "number": "44 / 156",
+    "inkBottom": 480,
+    "boxBottom": 496,
+    "bodyScroll": 0,
+    "lines": 1,
+    "dialogue": "……ぜんぶ、あたしのとこ？"
+   },
+   {
+    "row": 25,
+    "page": 28,
+    "number": "45 / 156",
+    "inkBottom": 480,
+    "boxBottom": 496,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 26,
+    "page": 29,
+    "number": "46 / 156",
+    "inkBottom": 480,
+    "boxBottom": 496,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 27,
+    "page": 30,
+    "number": "47 / 156",
+    "inkBottom": 480,
+    "boxBottom": 496,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 28,
+    "page": 31,
+    "number": "48 / 156",
+    "inkBottom": 469.2,
+    "boxBottom": 504,
+    "bodyScroll": 0,
+    "lines": 1,
+    "dialogue": "……ここだよ。手、出してよ"
+   },
+   {
+    "row": 29,
+    "page": 32,
+    "number": "49 / 156",
+    "inkBottom": 480,
+    "boxBottom": 496,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 30,
+    "page": 33,
+    "number": "50 / 156",
+    "inkBottom": 480,
+    "boxBottom": 496,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 31,
+    "page": 34,
+    "number": "51 / 156",
+    "inkBottom": 480,
+    "boxBottom": 496,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 32,
+    "page": 35,
+    "number": "52 / 156",
+    "inkBottom": 480,
+    "boxBottom": 496,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 33,
+    "page": 36,
+    "number": "53 / 156",
+    "inkBottom": 471,
+    "boxBottom": 504,
+    "bodyScroll": 0,
+    "lines": 3,
+    "dialogue": "あれ？　楽譜の向こうに、お父さんの指が見えるっちー"
+   },
+   {
+    "row": 34,
+    "page": 37,
+    "number": "54 / 156",
+    "inkBottom": 487.8,
+    "boxBottom": 504,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "あっ。「お母さん」って、ほんとに書いてくれたんだ"
+   },
+   {
+    "row": 35,
+    "page": 38,
+    "number": "55 / 156",
+    "inkBottom": 480,
+    "boxBottom": 496,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "歌いだす前に、ちょっと笑うだろう。……"
+   },
+   {
+    "row": 35,
+    "page": 39,
+    "number": "56 / 156",
+    "inkBottom": 480,
+    "boxBottom": 496,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "あそこも、書いておきたくてね"
+   },
+   {
+    "row": 36,
+    "page": 40,
+    "number": "57 / 156",
+    "inkBottom": 480,
+    "boxBottom": 496,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 37,
+    "page": 41,
+    "number": "58 / 156",
+    "inkBottom": 471,
+    "boxBottom": 504,
+    "bodyScroll": 0,
+    "lines": 3,
+    "dialogue": "……歌は、鳴りやむと消えてしまうんだね"
+   },
+   {
+    "row": 38,
+    "page": 42,
+    "number": "59 / 156",
+    "inkBottom": 480,
+    "boxBottom": 496,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "じゃあ、あたし、あしたも歌いに来るよ"
+   },
+   {
+    "row": 39,
+    "page": 43,
+    "number": "60 / 156",
+    "inkBottom": 469.2,
+    "boxBottom": 504,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "うん。……今のも、とっておきたかったなあ"
+   },
+   {
+    "row": 40,
+    "page": 44,
+    "number": "61 / 156",
+    "inkBottom": 480,
+    "boxBottom": 496,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 41,
+    "page": 45,
+    "number": "62 / 156",
+    "inkBottom": 487.8,
+    "boxBottom": 504,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "誕生日も、来てくれるよね？"
+   },
+   {
+    "row": 42,
+    "page": 46,
+    "number": "63 / 156",
+    "inkBottom": 480,
+    "boxBottom": 496,
+    "bodyScroll": 0,
+    "lines": 3,
+    "dialogue": "誕生日には、ずっと消えない歌を聞かせてあげる"
+   },
+   {
+    "row": 43,
+    "page": 47,
+    "number": "64 / 156",
+    "inkBottom": 480,
+    "boxBottom": 496,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "……歌もだけど、お父さんもだよ？"
+   },
+   {
+    "row": 44,
+    "page": 48,
+    "number": "65 / 156",
+    "inkBottom": 480,
+    "boxBottom": 496,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 45,
+    "page": 49,
+    "number": "66 / 156",
+    "inkBottom": 480,
+    "boxBottom": 496,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 46,
+    "page": 50,
+    "number": "67 / 156",
+    "inkBottom": 480,
+    "boxBottom": 496,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 47,
+    "page": 51,
+    "number": "68 / 156",
+    "inkBottom": 480,
+    "boxBottom": 496,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 48,
+    "page": 52,
+    "number": "69 / 156",
+    "inkBottom": 480,
+    "boxBottom": 496,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 49,
+    "page": 53,
+    "number": "70 / 156",
+    "inkBottom": 480,
+    "boxBottom": 496,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "……今日はね、一回で起きてあげるのに"
+   },
+   {
+    "row": 50,
+    "page": 54,
+    "number": "71 / 156",
+    "inkBottom": 480,
+    "boxBottom": 496,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 51,
+    "page": 55,
+    "number": "72 / 156",
+    "inkBottom": 487.8,
+    "boxBottom": 504,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "外に出た人が帰ってこられるように、"
+   },
+   {
+    "row": 51,
+    "page": 56,
+    "number": "73 / 156",
+    "inkBottom": 487.8,
+    "boxBottom": 504,
+    "bodyScroll": 0,
+    "lines": 1,
+    "dialogue": "鍵はかけないっちー"
+   },
+   {
+    "row": 52,
+    "page": 57,
+    "number": "74 / 156",
+    "inkBottom": 487.8,
+    "boxBottom": 504,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "ココア、持ってきたっちー。"
+   },
+   {
+    "row": 52,
+    "page": 58,
+    "number": "75 / 156",
+    "inkBottom": 487.8,
+    "boxBottom": 504,
+    "bodyScroll": 0,
+    "lines": 1,
+    "dialogue": "寒いと手がかじかむっちー"
+   },
+   {
+    "row": 53,
+    "page": 59,
+    "number": "76 / 156",
+    "inkBottom": 489.6,
+    "boxBottom": 504,
+    "bodyScroll": 0,
+    "lines": 3,
+    "dialogue": "お父さんは、ゆうべ歌の旅に出たんだって"
+   },
+   {
+    "row": 54,
+    "page": 60,
+    "number": "77 / 156",
+    "inkBottom": 469.2,
+    "boxBottom": 504,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "……帰ってきたら、あたし、もう一回寝るね"
+   },
+   {
+    "row": 55,
+    "page": 61,
+    "number": "78 / 156",
+    "inkBottom": 480,
+    "boxBottom": 496,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 56,
+    "page": 62,
+    "number": "79 / 156",
+    "inkBottom": 480,
+    "boxBottom": 496,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 57,
+    "page": 63,
+    "number": "80 / 156",
+    "inkBottom": 480,
+    "boxBottom": 496,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "……あれ？ 口は動いてるのに"
+   },
+   {
+    "row": 58,
+    "page": 64,
+    "number": "81 / 156",
+    "inkBottom": 480,
+    "boxBottom": 496,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 59,
+    "page": 65,
+    "number": "82 / 156",
+    "inkBottom": 487.8,
+    "boxBottom": 504,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "わっ、みゅあ！ いつ入ってきたっちー？"
+   },
+   {
+    "row": 60,
+    "page": 66,
+    "number": "83 / 156",
+    "inkBottom": 480,
+    "boxBottom": 496,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "ね、まだ聞こえるよ。通りの、あの笛……"
+   },
+   {
+    "row": 61,
+    "page": 67,
+    "number": "84 / 156",
+    "inkBottom": 480,
+    "boxBottom": 496,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 62,
+    "page": 68,
+    "number": "85 / 156",
+    "inkBottom": 480,
+    "boxBottom": 496,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 63,
+    "page": 69,
+    "number": "86 / 156",
+    "inkBottom": 469.2,
+    "boxBottom": 504,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "みゅあ、見て。手、振り返してくれたっちー"
+   },
+   {
+    "row": 64,
+    "page": 70,
+    "number": "87 / 156",
+    "inkBottom": 480,
+    "boxBottom": 496,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 65,
+    "page": 71,
+    "number": "88 / 156",
+    "inkBottom": 480,
+    "boxBottom": 496,
+    "bodyScroll": 0,
+    "lines": 0
+   }
+  ]
+ },
+ {
+  "sub": "start",
+  "route": "通常",
+  "W": 390,
+  "H": 844,
+  "display": "現在",
+  "count": 65,
+  "warnings": [],
+  "issues": [],
+  "errors": [],
+  "lines": [
+   {
+    "row": 1,
+    "page": 1,
+    "number": "16 / 120",
+    "inkBottom": 756,
+    "boxBottom": 772,
+    "bodyScroll": 0
+   },
+   {
+    "row": 2,
+    "page": 2,
+    "number": "17 / 120",
+    "inkBottom": 756,
+    "boxBottom": 772,
+    "bodyScroll": 0
+   },
+   {
+    "row": 3,
+    "page": 3,
+    "number": "18 / 120",
+    "inkBottom": 756,
+    "boxBottom": 772,
+    "bodyScroll": 0,
+    "dialogue": "パン屋さんのつづき、ぼくも歌うっちー♪"
+   },
+   {
+    "row": 4,
+    "page": 4,
+    "number": "19 / 120",
+    "inkBottom": 756,
+    "boxBottom": 772,
+    "bodyScroll": 0,
+    "dialogue": "じゃ、さいごはふたりでね！"
+   },
+   {
+    "row": 5,
+    "page": 5,
+    "number": "20 / 120",
+    "inkBottom": 756,
+    "boxBottom": 772,
+    "bodyScroll": 0
+   },
+   {
+    "row": 6,
+    "page": 6,
+    "number": "21 / 120",
+    "inkBottom": 756,
+    "boxBottom": 772,
+    "bodyScroll": 0
+   },
+   {
+    "row": 7,
+    "page": 7,
+    "number": "22 / 120",
+    "inkBottom": 756,
+    "boxBottom": 772,
+    "bodyScroll": 0,
+    "dialogue": "おはよう、みゅあ。今日はもう起きてるかな？"
+   },
+   {
+    "row": 8,
+    "page": 8,
+    "number": "23 / 120",
+    "inkBottom": 756,
+    "boxBottom": 772,
+    "bodyScroll": 0,
+    "dialogue": "……まだだよ。もう一回、起こして？"
+   },
+   {
+    "row": 9,
+    "page": 9,
+    "number": "24 / 120",
+    "inkBottom": 756,
+    "boxBottom": 772,
+    "bodyScroll": 0,
+    "dialogue": "おや。うちの布団は、寝たまま返事ができるのか"
+   },
+   {
+    "row": 10,
+    "page": 10,
+    "number": "25 / 120",
+    "inkBottom": 749.2,
+    "boxBottom": 772,
+    "bodyScroll": 0,
+    "dialogue": "だって、あたしが先に起きたら、お父さんの番がないぢゃん♪"
+   },
+   {
+    "row": 11,
+    "page": 11,
+    "number": "26 / 120",
+    "inkBottom": 756,
+    "boxBottom": 772,
+    "bodyScroll": 0,
+    "dialogue": "ね、あたしの誕生日も、お父さんが来てくれる？"
+   },
+   {
+    "row": 12,
+    "page": 12,
+    "number": "27 / 120",
+    "inkBottom": 756,
+    "boxBottom": 772,
+    "bodyScroll": 0,
+    "dialogue": "うん。誕生日の朝は、いちばんきれいな鐘を鳴らして、起こしに来るよ"
+   },
+   {
+    "row": 13,
+    "page": 13,
+    "number": "28 / 120",
+    "inkBottom": 756,
+    "boxBottom": 772,
+    "bodyScroll": 0
+   },
+   {
+    "row": 14,
+    "page": 14,
+    "number": "29 / 120",
+    "inkBottom": 756,
+    "boxBottom": 772,
+    "bodyScroll": 0,
+    "dialogue": "え、あたしのとこ？　……ラー！"
+   },
+   {
+    "row": 15,
+    "page": 15,
+    "number": "30 / 120",
+    "inkBottom": 756,
+    "boxBottom": 772,
+    "bodyScroll": 0,
+    "dialogue": "そこ。よく届いたね。広場のいちばん後ろの人も振り向いたよ"
+   },
+   {
+    "row": 16,
+    "page": 16,
+    "number": "31 / 120",
+    "inkBottom": 756,
+    "boxBottom": 772,
+    "bodyScroll": 0
+   },
+   {
+    "row": 17,
+    "page": 17,
+    "number": "32 / 120",
+    "inkBottom": 749.2,
+    "boxBottom": 772,
+    "bodyScroll": 0,
+    "dialogue": "ぼく、いちばん後ろのお客さんだっちー！"
+   },
+   {
+    "row": 18,
+    "page": 18,
+    "number": "33 / 120",
+    "inkBottom": 756,
+    "boxBottom": 772,
+    "bodyScroll": 0,
+    "dialogue": "じゃあ、そこまで届いたら、手を振ってね"
+   },
+   {
+    "row": 19,
+    "page": 19,
+    "number": "34 / 120",
+    "inkBottom": 756,
+    "boxBottom": 772,
+    "bodyScroll": 0
+   },
+   {
+    "row": 20,
+    "page": 20,
+    "number": "35 / 120",
+    "inkBottom": 756,
+    "boxBottom": 772,
+    "bodyScroll": 0
+   },
+   {
+    "row": 21,
+    "page": 21,
+    "number": "36 / 120",
+    "inkBottom": 749.2,
+    "boxBottom": 772,
+    "bodyScroll": 0,
+    "dialogue": "ここ、どう書いたら、お母さんの声になるかなあ"
+   },
+   {
+    "row": 22,
+    "page": 22,
+    "number": "37 / 120",
+    "inkBottom": 756,
+    "boxBottom": 772,
+    "bodyScroll": 0,
+    "dialogue": "そこに「お母さん」って書いとけばいいぢゃん"
+   },
+   {
+    "row": 23,
+    "page": 23,
+    "number": "38 / 120",
+    "inkBottom": 756,
+    "boxBottom": 772,
+    "bodyScroll": 0
+   },
+   {
+    "row": 24,
+    "page": 24,
+    "number": "39 / 120",
+    "inkBottom": 756,
+    "boxBottom": 772,
+    "bodyScroll": 0,
+    "dialogue": "……ぜんぶ、あたしのとこ？"
+   },
+   {
+    "row": 25,
+    "page": 25,
+    "number": "40 / 120",
+    "inkBottom": 756,
+    "boxBottom": 772,
+    "bodyScroll": 0
+   },
+   {
+    "row": 26,
+    "page": 26,
+    "number": "41 / 120",
+    "inkBottom": 756,
+    "boxBottom": 772,
+    "bodyScroll": 0
+   },
+   {
+    "row": 27,
+    "page": 27,
+    "number": "42 / 120",
+    "inkBottom": 756,
+    "boxBottom": 772,
+    "bodyScroll": 0
+   },
+   {
+    "row": 28,
+    "page": 28,
+    "number": "43 / 120",
+    "inkBottom": 749.2,
+    "boxBottom": 772,
+    "bodyScroll": 0,
+    "dialogue": "……ここだよ。手、出してよ"
+   },
+   {
+    "row": 29,
+    "page": 29,
+    "number": "44 / 120",
+    "inkBottom": 756,
+    "boxBottom": 772,
+    "bodyScroll": 0
+   },
+   {
+    "row": 30,
+    "page": 30,
+    "number": "45 / 120",
+    "inkBottom": 756,
+    "boxBottom": 772,
+    "bodyScroll": 0
+   },
+   {
+    "row": 31,
+    "page": 31,
+    "number": "46 / 120",
+    "inkBottom": 756,
+    "boxBottom": 772,
+    "bodyScroll": 0
+   },
+   {
+    "row": 32,
+    "page": 32,
+    "number": "47 / 120",
+    "inkBottom": 756,
+    "boxBottom": 772,
+    "bodyScroll": 0
+   },
+   {
+    "row": 33,
+    "page": 33,
+    "number": "48 / 120",
+    "inkBottom": 749.2,
+    "boxBottom": 772,
+    "bodyScroll": 0,
+    "dialogue": "あれ？ 楽譜の向こうに、お父さんの指が見えるっちー"
+   },
+   {
+    "row": 34,
+    "page": 34,
+    "number": "49 / 120",
+    "inkBottom": 767.8,
+    "boxBottom": 772,
+    "bodyScroll": 0,
+    "dialogue": "あっ。「お母さん」って、ほんとに書いてくれたんだ"
+   },
+   {
+    "row": 35,
+    "page": 35,
+    "number": "50 / 120",
+    "inkBottom": 756,
+    "boxBottom": 772,
+    "bodyScroll": 0,
+    "dialogue": "歌いだす前に、ちょっと笑うだろう。……あそこも、書いておきたくてね"
+   },
+   {
+    "row": 36,
+    "page": 36,
+    "number": "51 / 120",
+    "inkBottom": 756,
+    "boxBottom": 772,
+    "bodyScroll": 0
+   },
+   {
+    "row": 37,
+    "page": 37,
+    "number": "52 / 120",
+    "inkBottom": 749.2,
+    "boxBottom": 772,
+    "bodyScroll": 0,
+    "dialogue": "……歌は、鳴りやむと消えてしまうんだね"
+   },
+   {
+    "row": 38,
+    "page": 38,
+    "number": "53 / 120",
+    "inkBottom": 756,
+    "boxBottom": 772,
+    "bodyScroll": 0,
+    "dialogue": "じゃあ、あたし、あしたも歌いに来るよ"
+   },
+   {
+    "row": 39,
+    "page": 39,
+    "number": "54 / 120",
+    "inkBottom": 749.2,
+    "boxBottom": 772,
+    "bodyScroll": 0,
+    "dialogue": "うん。……今のも、とっておきたかったなあ"
+   },
+   {
+    "row": 40,
+    "page": 40,
+    "number": "55 / 120",
+    "inkBottom": 756,
+    "boxBottom": 772,
+    "bodyScroll": 0
+   },
+   {
+    "row": 41,
+    "page": 41,
+    "number": "56 / 120",
+    "inkBottom": 749.2,
+    "boxBottom": 772,
+    "bodyScroll": 0,
+    "dialogue": "誕生日も、来てくれるよね？"
+   },
+   {
+    "row": 42,
+    "page": 42,
+    "number": "57 / 120",
+    "inkBottom": 756,
+    "boxBottom": 772,
+    "bodyScroll": 0,
+    "dialogue": "誕生日には、ずっと消えない歌を聞かせてあげる"
+   },
+   {
+    "row": 43,
+    "page": 43,
+    "number": "58 / 120",
+    "inkBottom": 756,
+    "boxBottom": 772,
+    "bodyScroll": 0,
+    "dialogue": "……歌もだけど、お父さんもだよ？"
+   },
+   {
+    "row": 44,
+    "page": 44,
+    "number": "59 / 120",
+    "inkBottom": 756,
+    "boxBottom": 772,
+    "bodyScroll": 0
+   },
+   {
+    "row": 45,
+    "page": 45,
+    "number": "60 / 120",
+    "inkBottom": 756,
+    "boxBottom": 772,
+    "bodyScroll": 0
+   },
+   {
+    "row": 46,
+    "page": 46,
+    "number": "61 / 120",
+    "inkBottom": 756,
+    "boxBottom": 772,
+    "bodyScroll": 0
+   },
+   {
+    "row": 47,
+    "page": 47,
+    "number": "62 / 120",
+    "inkBottom": 756,
+    "boxBottom": 772,
+    "bodyScroll": 0
+   },
+   {
+    "row": 48,
+    "page": 48,
+    "number": "63 / 120",
+    "inkBottom": 756,
+    "boxBottom": 772,
+    "bodyScroll": 0
+   },
+   {
+    "row": 49,
+    "page": 49,
+    "number": "64 / 120",
+    "inkBottom": 756,
+    "boxBottom": 772,
+    "bodyScroll": 0,
+    "dialogue": "……今日はね、一回で起きてあげるのに"
+   },
+   {
+    "row": 50,
+    "page": 50,
+    "number": "65 / 120",
+    "inkBottom": 756,
+    "boxBottom": 772,
+    "bodyScroll": 0
+   },
+   {
+    "row": 51,
+    "page": 51,
+    "number": "66 / 120",
+    "inkBottom": 749.2,
+    "boxBottom": 772,
+    "bodyScroll": 0,
+    "dialogue": "外に出た人が帰ってこられるように、鍵はかけないっちー"
+   },
+   {
+    "row": 52,
+    "page": 52,
+    "number": "67 / 120",
+    "inkBottom": 749.2,
+    "boxBottom": 772,
+    "bodyScroll": 0,
+    "dialogue": "ココア、持ってきたっちー。寒いと手がかじかむっちー"
+   },
+   {
+    "row": 53,
+    "page": 53,
+    "number": "68 / 120",
+    "inkBottom": 767.8,
+    "boxBottom": 772,
+    "bodyScroll": 0,
+    "dialogue": "お父さんは、ゆうべ歌の旅に出たんだって"
+   },
+   {
+    "row": 54,
+    "page": 54,
+    "number": "69 / 120",
+    "inkBottom": 749.2,
+    "boxBottom": 772,
+    "bodyScroll": 0,
+    "dialogue": "……帰ってきたら、あたし、もう一回寝るね"
+   },
+   {
+    "row": 55,
+    "page": 55,
+    "number": "70 / 120",
+    "inkBottom": 756,
+    "boxBottom": 772,
+    "bodyScroll": 0
+   },
+   {
+    "row": 56,
+    "page": 56,
+    "number": "71 / 120",
+    "inkBottom": 756,
+    "boxBottom": 772,
+    "bodyScroll": 0
+   },
+   {
+    "row": 57,
+    "page": 57,
+    "number": "72 / 120",
+    "inkBottom": 756,
+    "boxBottom": 772,
+    "bodyScroll": 0,
+    "dialogue": "……あれ？　口は動いてるのに"
+   },
+   {
+    "row": 58,
+    "page": 58,
+    "number": "73 / 120",
+    "inkBottom": 756,
+    "boxBottom": 772,
+    "bodyScroll": 0
+   },
+   {
+    "row": 59,
+    "page": 59,
+    "number": "74 / 120",
+    "inkBottom": 749.2,
+    "boxBottom": 772,
+    "bodyScroll": 0,
+    "dialogue": "わっ、みゅあ！ いつ入ってきたっちー？"
+   },
+   {
+    "row": 60,
+    "page": 60,
+    "number": "75 / 120",
+    "inkBottom": 756,
+    "boxBottom": 772,
+    "bodyScroll": 0,
+    "dialogue": "ね、まだ聞こえるよ。通りの、あの笛……"
+   },
+   {
+    "row": 61,
+    "page": 61,
+    "number": "76 / 120",
+    "inkBottom": 756,
+    "boxBottom": 772,
+    "bodyScroll": 0
+   },
+   {
+    "row": 62,
+    "page": 62,
+    "number": "77 / 120",
+    "inkBottom": 756,
+    "boxBottom": 772,
+    "bodyScroll": 0
+   },
+   {
+    "row": 63,
+    "page": 63,
+    "number": "78 / 120",
+    "inkBottom": 749.2,
+    "boxBottom": 772,
+    "bodyScroll": 0,
+    "dialogue": "みゅあ、見て。手、振り返してくれたっちー"
+   },
+   {
+    "row": 64,
+    "page": 64,
+    "number": "79 / 120",
+    "inkBottom": 756,
+    "boxBottom": 772,
+    "bodyScroll": 0
+   },
+   {
+    "row": 65,
+    "page": 65,
+    "number": "80 / 120",
+    "inkBottom": 756,
+    "boxBottom": 772,
+    "bodyScroll": 0
+   }
+  ]
+ },
+ {
+  "sub": "end-pass",
+  "route": "通常",
+  "W": 390,
+  "H": 844,
+  "display": "案",
+  "count": 65,
+  "warnings": [],
+  "issues": [],
+  "errors": [],
+  "lines": [
+   {
+    "row": 1,
+    "page": 1,
+    "number": "16 / 120",
+    "inkBottom": 756,
+    "boxBottom": 772,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 2,
+    "page": 2,
+    "number": "17 / 120",
+    "inkBottom": 756,
+    "boxBottom": 772,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 3,
+    "page": 3,
+    "number": "18 / 120",
+    "inkBottom": 756,
+    "boxBottom": 772,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "パン屋さんのつづき、ぼくも歌うっちー♪"
+   },
+   {
+    "row": 4,
+    "page": 4,
+    "number": "19 / 120",
+    "inkBottom": 756,
+    "boxBottom": 772,
+    "bodyScroll": 0,
+    "lines": 1,
+    "dialogue": "じゃ、さいごはふたりでね！"
+   },
+   {
+    "row": 5,
+    "page": 5,
+    "number": "20 / 120",
+    "inkBottom": 756,
+    "boxBottom": 772,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 6,
+    "page": 6,
+    "number": "21 / 120",
+    "inkBottom": 756,
+    "boxBottom": 772,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 7,
+    "page": 7,
+    "number": "22 / 120",
+    "inkBottom": 756,
+    "boxBottom": 772,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "おはよう、みゅあ。今日はもう起きてるかな？"
+   },
+   {
+    "row": 8,
+    "page": 8,
+    "number": "23 / 120",
+    "inkBottom": 756,
+    "boxBottom": 772,
+    "bodyScroll": 0,
+    "lines": 1,
+    "dialogue": "……まだだよ。もう一回、起こして？"
+   },
+   {
+    "row": 9,
+    "page": 9,
+    "number": "24 / 120",
+    "inkBottom": 756,
+    "boxBottom": 772,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "おや。うちの布団は、寝たまま返事ができるのか"
+   },
+   {
+    "row": 10,
+    "page": 10,
+    "number": "25 / 120",
+    "inkBottom": 745.2,
+    "boxBottom": 780,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "だって、あたしが先に起きたら、お父さんの番がないぢゃん♪"
+   },
+   {
+    "row": 11,
+    "page": 11,
+    "number": "26 / 120",
+    "inkBottom": 756,
+    "boxBottom": 772,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "ね、あたしの誕生日も、お父さんが来てくれる？"
+   },
+   {
+    "row": 12,
+    "page": 12,
+    "number": "27 / 120",
+    "inkBottom": 756,
+    "boxBottom": 772,
+    "bodyScroll": 0,
+    "lines": 3,
+    "dialogue": "うん。誕生日の朝は、いちばんきれいな鐘を鳴らして、起こしに来るよ"
+   },
+   {
+    "row": 13,
+    "page": 13,
+    "number": "28 / 120",
+    "inkBottom": 756,
+    "boxBottom": 772,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 14,
+    "page": 14,
+    "number": "29 / 120",
+    "inkBottom": 756,
+    "boxBottom": 772,
+    "bodyScroll": 0,
+    "lines": 1,
+    "dialogue": "え、あたしのとこ？　……ラー！"
+   },
+   {
+    "row": 15,
+    "page": 15,
+    "number": "30 / 120",
+    "inkBottom": 756,
+    "boxBottom": 772,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "そこ。よく届いたね。広場のいちばん後ろの人も振り向いたよ"
+   },
+   {
+    "row": 16,
+    "page": 16,
+    "number": "31 / 120",
+    "inkBottom": 756,
+    "boxBottom": 772,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 17,
+    "page": 17,
+    "number": "32 / 120",
+    "inkBottom": 745.2,
+    "boxBottom": 780,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "ぼく、いちばん後ろのお客さんだっちー！"
+   },
+   {
+    "row": 18,
+    "page": 18,
+    "number": "33 / 120",
+    "inkBottom": 756,
+    "boxBottom": 772,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "じゃあ、そこまで届いたら、手を振ってね"
+   },
+   {
+    "row": 19,
+    "page": 19,
+    "number": "34 / 120",
+    "inkBottom": 756,
+    "boxBottom": 772,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 20,
+    "page": 20,
+    "number": "35 / 120",
+    "inkBottom": 756,
+    "boxBottom": 772,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 21,
+    "page": 21,
+    "number": "36 / 120",
+    "inkBottom": 745.2,
+    "boxBottom": 780,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "ここ、どう書いたら、お母さんの声になるかなあ"
+   },
+   {
+    "row": 22,
+    "page": 22,
+    "number": "37 / 120",
+    "inkBottom": 756,
+    "boxBottom": 772,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "そこに「お母さん」って書いとけばいいぢゃん"
+   },
+   {
+    "row": 23,
+    "page": 23,
+    "number": "38 / 120",
+    "inkBottom": 756,
+    "boxBottom": 772,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 24,
+    "page": 24,
+    "number": "39 / 120",
+    "inkBottom": 756,
+    "boxBottom": 772,
+    "bodyScroll": 0,
+    "lines": 1,
+    "dialogue": "……ぜんぶ、あたしのとこ？"
+   },
+   {
+    "row": 25,
+    "page": 25,
+    "number": "40 / 120",
+    "inkBottom": 756,
+    "boxBottom": 772,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 26,
+    "page": 26,
+    "number": "41 / 120",
+    "inkBottom": 756,
+    "boxBottom": 772,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 27,
+    "page": 27,
+    "number": "42 / 120",
+    "inkBottom": 756,
+    "boxBottom": 772,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 28,
+    "page": 28,
+    "number": "43 / 120",
+    "inkBottom": 745.2,
+    "boxBottom": 780,
+    "bodyScroll": 0,
+    "lines": 1,
+    "dialogue": "……ここだよ。手、出してよ"
+   },
+   {
+    "row": 29,
+    "page": 29,
+    "number": "44 / 120",
+    "inkBottom": 756,
+    "boxBottom": 772,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 30,
+    "page": 30,
+    "number": "45 / 120",
+    "inkBottom": 756,
+    "boxBottom": 772,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 31,
+    "page": 31,
+    "number": "46 / 120",
+    "inkBottom": 756,
+    "boxBottom": 772,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 32,
+    "page": 32,
+    "number": "47 / 120",
+    "inkBottom": 756,
+    "boxBottom": 772,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 33,
+    "page": 33,
+    "number": "48 / 120",
+    "inkBottom": 745.2,
+    "boxBottom": 780,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "あれ？ 楽譜の向こうに、お父さんの指が見えるっちー"
+   },
+   {
+    "row": 34,
+    "page": 34,
+    "number": "49 / 120",
+    "inkBottom": 763.8,
+    "boxBottom": 780,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "あっ。「お母さん」って、ほんとに書いてくれたんだ"
+   },
+   {
+    "row": 35,
+    "page": 35,
+    "number": "50 / 120",
+    "inkBottom": 756,
+    "boxBottom": 772,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "歌いだす前に、ちょっと笑うだろう。……あそこも、書いておきたくてね"
+   },
+   {
+    "row": 36,
+    "page": 36,
+    "number": "51 / 120",
+    "inkBottom": 756,
+    "boxBottom": 772,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 37,
+    "page": 37,
+    "number": "52 / 120",
+    "inkBottom": 745.2,
+    "boxBottom": 780,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "……歌は、鳴りやむと消えてしまうんだね"
+   },
+   {
+    "row": 38,
+    "page": 38,
+    "number": "53 / 120",
+    "inkBottom": 756,
+    "boxBottom": 772,
+    "bodyScroll": 0,
+    "lines": 1,
+    "dialogue": "じゃあ、あたし、あしたも歌いに来るよ"
+   },
+   {
+    "row": 39,
+    "page": 39,
+    "number": "54 / 120",
+    "inkBottom": 745.2,
+    "boxBottom": 780,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "うん。……今のも、とっておきたかったなあ"
+   },
+   {
+    "row": 40,
+    "page": 40,
+    "number": "55 / 120",
+    "inkBottom": 756,
+    "boxBottom": 772,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 41,
+    "page": 41,
+    "number": "56 / 120",
+    "inkBottom": 745.2,
+    "boxBottom": 780,
+    "bodyScroll": 0,
+    "lines": 1,
+    "dialogue": "誕生日も、来てくれるよね？"
+   },
+   {
+    "row": 42,
+    "page": 42,
+    "number": "57 / 120",
+    "inkBottom": 756,
+    "boxBottom": 772,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "誕生日には、ずっと消えない歌を聞かせてあげる"
+   },
+   {
+    "row": 43,
+    "page": 43,
+    "number": "58 / 120",
+    "inkBottom": 756,
+    "boxBottom": 772,
+    "bodyScroll": 0,
+    "lines": 1,
+    "dialogue": "……歌もだけど、お父さんもだよ？"
+   },
+   {
+    "row": 44,
+    "page": 44,
+    "number": "59 / 120",
+    "inkBottom": 756,
+    "boxBottom": 772,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 45,
+    "page": 45,
+    "number": "60 / 120",
+    "inkBottom": 756,
+    "boxBottom": 772,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 46,
+    "page": 46,
+    "number": "61 / 120",
+    "inkBottom": 756,
+    "boxBottom": 772,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 47,
+    "page": 47,
+    "number": "62 / 120",
+    "inkBottom": 756,
+    "boxBottom": 772,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 48,
+    "page": 48,
+    "number": "63 / 120",
+    "inkBottom": 756,
+    "boxBottom": 772,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 49,
+    "page": 49,
+    "number": "64 / 120",
+    "inkBottom": 756,
+    "boxBottom": 772,
+    "bodyScroll": 0,
+    "lines": 1,
+    "dialogue": "……今日はね、一回で起きてあげるのに"
+   },
+   {
+    "row": 50,
+    "page": 50,
+    "number": "65 / 120",
+    "inkBottom": 756,
+    "boxBottom": 772,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 51,
+    "page": 51,
+    "number": "66 / 120",
+    "inkBottom": 745.2,
+    "boxBottom": 780,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "外に出た人が帰ってこられるように、鍵はかけないっちー"
+   },
+   {
+    "row": 52,
+    "page": 52,
+    "number": "67 / 120",
+    "inkBottom": 745.2,
+    "boxBottom": 780,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "ココア、持ってきたっちー。寒いと手がかじかむっちー"
+   },
+   {
+    "row": 53,
+    "page": 53,
+    "number": "68 / 120",
+    "inkBottom": 763.8,
+    "boxBottom": 780,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "お父さんは、ゆうべ歌の旅に出たんだって"
+   },
+   {
+    "row": 54,
+    "page": 54,
+    "number": "69 / 120",
+    "inkBottom": 745.2,
+    "boxBottom": 780,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "……帰ってきたら、あたし、もう一回寝るね"
+   },
+   {
+    "row": 55,
+    "page": 55,
+    "number": "70 / 120",
+    "inkBottom": 756,
+    "boxBottom": 772,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 56,
+    "page": 56,
+    "number": "71 / 120",
+    "inkBottom": 756,
+    "boxBottom": 772,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 57,
+    "page": 57,
+    "number": "72 / 120",
+    "inkBottom": 756,
+    "boxBottom": 772,
+    "bodyScroll": 0,
+    "lines": 1,
+    "dialogue": "……あれ？　口は動いてるのに"
+   },
+   {
+    "row": 58,
+    "page": 58,
+    "number": "73 / 120",
+    "inkBottom": 756,
+    "boxBottom": 772,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 59,
+    "page": 59,
+    "number": "74 / 120",
+    "inkBottom": 745.2,
+    "boxBottom": 780,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "わっ、みゅあ！ いつ入ってきたっちー？"
+   },
+   {
+    "row": 60,
+    "page": 60,
+    "number": "75 / 120",
+    "inkBottom": 756,
+    "boxBottom": 772,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "ね、まだ聞こえるよ。通りの、あの笛……"
+   },
+   {
+    "row": 61,
+    "page": 61,
+    "number": "76 / 120",
+    "inkBottom": 756,
+    "boxBottom": 772,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 62,
+    "page": 62,
+    "number": "77 / 120",
+    "inkBottom": 756,
+    "boxBottom": 772,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 63,
+    "page": 63,
+    "number": "78 / 120",
+    "inkBottom": 745.2,
+    "boxBottom": 780,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "みゅあ、見て。手、振り返してくれたっちー"
+   },
+   {
+    "row": 64,
+    "page": 64,
+    "number": "79 / 120",
+    "inkBottom": 756,
+    "boxBottom": 772,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 65,
+    "page": 65,
+    "number": "80 / 120",
+    "inkBottom": 756,
+    "boxBottom": 772,
+    "bodyScroll": 0,
+    "lines": 0
+   }
+  ]
+ },
+ {
+  "sub": "start",
+  "route": "通常",
+  "W": 844,
+  "H": 390,
+  "display": "現在",
+  "count": 65,
+  "warnings": [],
+  "issues": [],
+  "errors": [],
+  "lines": [
+   {
+    "row": 1,
+    "page": 1,
+    "number": "15 / 113",
+    "inkBottom": 322,
+    "boxBottom": 332,
+    "bodyScroll": 0
+   },
+   {
+    "row": 2,
+    "page": 2,
+    "number": "16 / 113",
+    "inkBottom": 322,
+    "boxBottom": 332,
+    "bodyScroll": 0
+   },
+   {
+    "row": 3,
+    "page": 3,
+    "number": "17 / 113",
+    "inkBottom": 322,
+    "boxBottom": 332,
+    "bodyScroll": 0,
+    "dialogue": "パン屋さんのつづき、ぼくも歌うっちー♪"
+   },
+   {
+    "row": 4,
+    "page": 4,
+    "number": "18 / 113",
+    "inkBottom": 322,
+    "boxBottom": 332,
+    "bodyScroll": 0,
+    "dialogue": "じゃ、さいごはふたりでね！"
+   },
+   {
+    "row": 5,
+    "page": 5,
+    "number": "19 / 113",
+    "inkBottom": 322,
+    "boxBottom": 332,
+    "bodyScroll": 0
+   },
+   {
+    "row": 6,
+    "page": 6,
+    "number": "20 / 113",
+    "inkBottom": 322,
+    "boxBottom": 332,
+    "bodyScroll": 0
+   },
+   {
+    "row": 7,
+    "page": 7,
+    "number": "21 / 113",
+    "inkBottom": 322,
+    "boxBottom": 332,
+    "bodyScroll": 0,
+    "dialogue": "おはよう、みゅあ。今日はもう起きてるかな？"
+   },
+   {
+    "row": 8,
+    "page": 8,
+    "number": "22 / 113",
+    "inkBottom": 322,
+    "boxBottom": 332,
+    "bodyScroll": 0,
+    "dialogue": "……まだだよ。もう一回、起こして？"
+   },
+   {
+    "row": 9,
+    "page": 9,
+    "number": "23 / 113",
+    "inkBottom": 322,
+    "boxBottom": 332,
+    "bodyScroll": 0,
+    "dialogue": "おや。うちの布団は、寝たまま返事ができるのか"
+   },
+   {
+    "row": 10,
+    "page": 10,
+    "number": "24 / 113",
+    "inkBottom": 0,
+    "boxBottom": 332,
+    "bodyScroll": 0,
+    "dialogue": "だって、あたしが先に起きたら、お父さんの番がないぢゃん♪"
+   },
+   {
+    "row": 11,
+    "page": 11,
+    "number": "25 / 113",
+    "inkBottom": 322,
+    "boxBottom": 332,
+    "bodyScroll": 0,
+    "dialogue": "ね、あたしの誕生日も、お父さんが来てくれる？"
+   },
+   {
+    "row": 12,
+    "page": 12,
+    "number": "26 / 113",
+    "inkBottom": 322,
+    "boxBottom": 332,
+    "bodyScroll": 0,
+    "dialogue": "うん。誕生日の朝は、いちばんきれいな鐘を鳴らして、起こしに来るよ"
+   },
+   {
+    "row": 13,
+    "page": 13,
+    "number": "27 / 113",
+    "inkBottom": 322,
+    "boxBottom": 332,
+    "bodyScroll": 0
+   },
+   {
+    "row": 14,
+    "page": 14,
+    "number": "28 / 113",
+    "inkBottom": 322,
+    "boxBottom": 332,
+    "bodyScroll": 0,
+    "dialogue": "え、あたしのとこ？　……ラー！"
+   },
+   {
+    "row": 15,
+    "page": 15,
+    "number": "29 / 113",
+    "inkBottom": 322,
+    "boxBottom": 332,
+    "bodyScroll": 0,
+    "dialogue": "そこ。よく届いたね。広場のいちばん後ろの人も振り向いたよ"
+   },
+   {
+    "row": 16,
+    "page": 16,
+    "number": "30 / 113",
+    "inkBottom": 322,
+    "boxBottom": 332,
+    "bodyScroll": 0
+   },
+   {
+    "row": 17,
+    "page": 17,
+    "number": "31 / 113",
+    "inkBottom": 0,
+    "boxBottom": 332,
+    "bodyScroll": 0,
+    "dialogue": "ぼく、いちばん後ろのお客さんだっちー！"
+   },
+   {
+    "row": 18,
+    "page": 18,
+    "number": "32 / 113",
+    "inkBottom": 322,
+    "boxBottom": 332,
+    "bodyScroll": 0,
+    "dialogue": "じゃあ、そこまで届いたら、手を振ってね"
+   },
+   {
+    "row": 19,
+    "page": 19,
+    "number": "33 / 113",
+    "inkBottom": 322,
+    "boxBottom": 332,
+    "bodyScroll": 0
+   },
+   {
+    "row": 20,
+    "page": 20,
+    "number": "34 / 113",
+    "inkBottom": 322,
+    "boxBottom": 332,
+    "bodyScroll": 0
+   },
+   {
+    "row": 21,
+    "page": 21,
+    "number": "35 / 113",
+    "inkBottom": 0,
+    "boxBottom": 332,
+    "bodyScroll": 0,
+    "dialogue": "ここ、どう書いたら、お母さんの声になるかなあ"
+   },
+   {
+    "row": 22,
+    "page": 22,
+    "number": "36 / 113",
+    "inkBottom": 322,
+    "boxBottom": 332,
+    "bodyScroll": 0,
+    "dialogue": "そこに「お母さん」って書いとけばいいぢゃん"
+   },
+   {
+    "row": 23,
+    "page": 23,
+    "number": "37 / 113",
+    "inkBottom": 322,
+    "boxBottom": 332,
+    "bodyScroll": 0
+   },
+   {
+    "row": 24,
+    "page": 24,
+    "number": "38 / 113",
+    "inkBottom": 322,
+    "boxBottom": 332,
+    "bodyScroll": 0,
+    "dialogue": "……ぜんぶ、あたしのとこ？"
+   },
+   {
+    "row": 25,
+    "page": 25,
+    "number": "39 / 113",
+    "inkBottom": 322,
+    "boxBottom": 332,
+    "bodyScroll": 0
+   },
+   {
+    "row": 26,
+    "page": 26,
+    "number": "40 / 113",
+    "inkBottom": 322,
+    "boxBottom": 332,
+    "bodyScroll": 0
+   },
+   {
+    "row": 27,
+    "page": 27,
+    "number": "41 / 113",
+    "inkBottom": 322,
+    "boxBottom": 332,
+    "bodyScroll": 0
+   },
+   {
+    "row": 28,
+    "page": 28,
+    "number": "42 / 113",
+    "inkBottom": 0,
+    "boxBottom": 332,
+    "bodyScroll": 0,
+    "dialogue": "……ここだよ。手、出してよ"
+   },
+   {
+    "row": 29,
+    "page": 29,
+    "number": "43 / 113",
+    "inkBottom": 322,
+    "boxBottom": 332,
+    "bodyScroll": 0
+   },
+   {
+    "row": 30,
+    "page": 30,
+    "number": "44 / 113",
+    "inkBottom": 322,
+    "boxBottom": 332,
+    "bodyScroll": 0
+   },
+   {
+    "row": 31,
+    "page": 31,
+    "number": "45 / 113",
+    "inkBottom": 322,
+    "boxBottom": 332,
+    "bodyScroll": 0
+   },
+   {
+    "row": 32,
+    "page": 32,
+    "number": "46 / 113",
+    "inkBottom": 322,
+    "boxBottom": 332,
+    "bodyScroll": 0
+   },
+   {
+    "row": 33,
+    "page": 33,
+    "number": "47 / 113",
+    "inkBottom": 0,
+    "boxBottom": 332,
+    "bodyScroll": 0,
+    "dialogue": "あれ？ 楽譜の向こうに、お父さんの指が見えるっちー"
+   },
+   {
+    "row": 34,
+    "page": 34,
+    "number": "48 / 113",
+    "inkBottom": 0,
+    "boxBottom": 332,
+    "bodyScroll": 0,
+    "dialogue": "あっ。「お母さん」って、ほんとに書いてくれたんだ"
+   },
+   {
+    "row": 35,
+    "page": 35,
+    "number": "49 / 113",
+    "inkBottom": 322,
+    "boxBottom": 332,
+    "bodyScroll": 0,
+    "dialogue": "歌いだす前に、ちょっと笑うだろう。……あそこも、書いておきたくてね"
+   },
+   {
+    "row": 36,
+    "page": 36,
+    "number": "50 / 113",
+    "inkBottom": 322,
+    "boxBottom": 332,
+    "bodyScroll": 0
+   },
+   {
+    "row": 37,
+    "page": 37,
+    "number": "51 / 113",
+    "inkBottom": 0,
+    "boxBottom": 332,
+    "bodyScroll": 0,
+    "dialogue": "……歌は、鳴りやむと消えてしまうんだね"
+   },
+   {
+    "row": 38,
+    "page": 38,
+    "number": "52 / 113",
+    "inkBottom": 322,
+    "boxBottom": 332,
+    "bodyScroll": 0,
+    "dialogue": "じゃあ、あたし、あしたも歌いに来るよ"
+   },
+   {
+    "row": 39,
+    "page": 39,
+    "number": "53 / 113",
+    "inkBottom": 0,
+    "boxBottom": 332,
+    "bodyScroll": 0,
+    "dialogue": "うん。……今のも、とっておきたかったなあ"
+   },
+   {
+    "row": 40,
+    "page": 40,
+    "number": "54 / 113",
+    "inkBottom": 322,
+    "boxBottom": 332,
+    "bodyScroll": 0
+   },
+   {
+    "row": 41,
+    "page": 41,
+    "number": "55 / 113",
+    "inkBottom": 0,
+    "boxBottom": 332,
+    "bodyScroll": 0,
+    "dialogue": "誕生日も、来てくれるよね？"
+   },
+   {
+    "row": 42,
+    "page": 42,
+    "number": "56 / 113",
+    "inkBottom": 322,
+    "boxBottom": 332,
+    "bodyScroll": 0,
+    "dialogue": "誕生日には、ずっと消えない歌を聞かせてあげる"
+   },
+   {
+    "row": 43,
+    "page": 43,
+    "number": "57 / 113",
+    "inkBottom": 322,
+    "boxBottom": 332,
+    "bodyScroll": 0,
+    "dialogue": "……歌もだけど、お父さんもだよ？"
+   },
+   {
+    "row": 44,
+    "page": 44,
+    "number": "58 / 113",
+    "inkBottom": 322,
+    "boxBottom": 332,
+    "bodyScroll": 0
+   },
+   {
+    "row": 45,
+    "page": 45,
+    "number": "59 / 113",
+    "inkBottom": 322,
+    "boxBottom": 332,
+    "bodyScroll": 0
+   },
+   {
+    "row": 46,
+    "page": 46,
+    "number": "60 / 113",
+    "inkBottom": 322,
+    "boxBottom": 332,
+    "bodyScroll": 0
+   },
+   {
+    "row": 47,
+    "page": 47,
+    "number": "61 / 113",
+    "inkBottom": 322,
+    "boxBottom": 332,
+    "bodyScroll": 0
+   },
+   {
+    "row": 48,
+    "page": 48,
+    "number": "62 / 113",
+    "inkBottom": 322,
+    "boxBottom": 332,
+    "bodyScroll": 0
+   },
+   {
+    "row": 49,
+    "page": 49,
+    "number": "63 / 113",
+    "inkBottom": 322,
+    "boxBottom": 332,
+    "bodyScroll": 0,
+    "dialogue": "……今日はね、一回で起きてあげるのに"
+   },
+   {
+    "row": 50,
+    "page": 50,
+    "number": "64 / 113",
+    "inkBottom": 322,
+    "boxBottom": 332,
+    "bodyScroll": 0
+   },
+   {
+    "row": 51,
+    "page": 51,
+    "number": "65 / 113",
+    "inkBottom": 0,
+    "boxBottom": 332,
+    "bodyScroll": 0,
+    "dialogue": "外に出た人が帰ってこられるように、鍵はかけないっちー"
+   },
+   {
+    "row": 52,
+    "page": 52,
+    "number": "66 / 113",
+    "inkBottom": 0,
+    "boxBottom": 332,
+    "bodyScroll": 0,
+    "dialogue": "ココア、持ってきたっちー。寒いと手がかじかむっちー"
+   },
+   {
+    "row": 53,
+    "page": 53,
+    "number": "67 / 113",
+    "inkBottom": 0,
+    "boxBottom": 332,
+    "bodyScroll": 0,
+    "dialogue": "お父さんは、ゆうべ歌の旅に出たんだって"
+   },
+   {
+    "row": 54,
+    "page": 54,
+    "number": "68 / 113",
+    "inkBottom": 0,
+    "boxBottom": 332,
+    "bodyScroll": 0,
+    "dialogue": "……帰ってきたら、あたし、もう一回寝るね"
+   },
+   {
+    "row": 55,
+    "page": 55,
+    "number": "69 / 113",
+    "inkBottom": 322,
+    "boxBottom": 332,
+    "bodyScroll": 0
+   },
+   {
+    "row": 56,
+    "page": 56,
+    "number": "70 / 113",
+    "inkBottom": 322,
+    "boxBottom": 332,
+    "bodyScroll": 0
+   },
+   {
+    "row": 57,
+    "page": 57,
+    "number": "71 / 113",
+    "inkBottom": 322,
+    "boxBottom": 332,
+    "bodyScroll": 0,
+    "dialogue": "……あれ？　口は動いてるのに"
+   },
+   {
+    "row": 58,
+    "page": 58,
+    "number": "72 / 113",
+    "inkBottom": 322,
+    "boxBottom": 332,
+    "bodyScroll": 0
+   },
+   {
+    "row": 59,
+    "page": 59,
+    "number": "73 / 113",
+    "inkBottom": 0,
+    "boxBottom": 332,
+    "bodyScroll": 0,
+    "dialogue": "わっ、みゅあ！　いつ入ってきたっちー？"
+   },
+   {
+    "row": 60,
+    "page": 60,
+    "number": "74 / 113",
+    "inkBottom": 322,
+    "boxBottom": 332,
+    "bodyScroll": 0,
+    "dialogue": "ね、まだ聞こえるよ。通りの、あの笛……"
+   },
+   {
+    "row": 61,
+    "page": 61,
+    "number": "75 / 113",
+    "inkBottom": 322,
+    "boxBottom": 332,
+    "bodyScroll": 0
+   },
+   {
+    "row": 62,
+    "page": 62,
+    "number": "76 / 113",
+    "inkBottom": 322,
+    "boxBottom": 332,
+    "bodyScroll": 0
+   },
+   {
+    "row": 63,
+    "page": 63,
+    "number": "77 / 113",
+    "inkBottom": 0,
+    "boxBottom": 332,
+    "bodyScroll": 0,
+    "dialogue": "みゅあ、見て。手、振り返してくれたっちー"
+   },
+   {
+    "row": 64,
+    "page": 64,
+    "number": "78 / 113",
+    "inkBottom": 322,
+    "boxBottom": 332,
+    "bodyScroll": 0
+   },
+   {
+    "row": 65,
+    "page": 65,
+    "number": "79 / 113",
+    "inkBottom": 322,
+    "boxBottom": 332,
+    "bodyScroll": 0
+   }
+  ]
+ },
+ {
+  "sub": "end-pass",
+  "route": "通常",
+  "W": 844,
+  "H": 390,
+  "display": "案",
+  "count": 65,
+  "warnings": [],
+  "issues": [],
+  "errors": [],
+  "lines": [
+   {
+    "row": 1,
+    "page": 1,
+    "number": "15 / 113",
+    "inkBottom": 322,
+    "boxBottom": 332,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 2,
+    "page": 2,
+    "number": "16 / 113",
+    "inkBottom": 322,
+    "boxBottom": 332,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 3,
+    "page": 3,
+    "number": "17 / 113",
+    "inkBottom": 322,
+    "boxBottom": 332,
+    "bodyScroll": 0,
+    "lines": 1,
+    "dialogue": "パン屋さんのつづき、ぼくも歌うっちー♪"
+   },
+   {
+    "row": 4,
+    "page": 4,
+    "number": "18 / 113",
+    "inkBottom": 322,
+    "boxBottom": 332,
+    "bodyScroll": 0,
+    "lines": 1,
+    "dialogue": "じゃ、さいごはふたりでね！"
+   },
+   {
+    "row": 5,
+    "page": 5,
+    "number": "19 / 113",
+    "inkBottom": 322,
+    "boxBottom": 332,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 6,
+    "page": 6,
+    "number": "20 / 113",
+    "inkBottom": 322,
+    "boxBottom": 332,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 7,
+    "page": 7,
+    "number": "21 / 113",
+    "inkBottom": 322,
+    "boxBottom": 332,
+    "bodyScroll": 0,
+    "lines": 1,
+    "dialogue": "おはよう、みゅあ。今日はもう起きてるかな？"
+   },
+   {
+    "row": 8,
+    "page": 8,
+    "number": "22 / 113",
+    "inkBottom": 322,
+    "boxBottom": 332,
+    "bodyScroll": 0,
+    "lines": 1,
+    "dialogue": "……まだだよ。もう一回、起こして？"
+   },
+   {
+    "row": 9,
+    "page": 9,
+    "number": "23 / 113",
+    "inkBottom": 322,
+    "boxBottom": 332,
+    "bodyScroll": 0,
+    "lines": 1,
+    "dialogue": "おや。うちの布団は、寝たまま返事ができるのか"
+   },
+   {
+    "row": 10,
+    "page": 10,
+    "number": "24 / 113",
+    "inkBottom": 0,
+    "boxBottom": 332,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "だって、あたしが先に起きたら、お父さんの番がないぢゃん♪"
+   },
+   {
+    "row": 11,
+    "page": 11,
+    "number": "25 / 113",
+    "inkBottom": 322,
+    "boxBottom": 332,
+    "bodyScroll": 0,
+    "lines": 1,
+    "dialogue": "ね、あたしの誕生日も、お父さんが来てくれる？"
+   },
+   {
+    "row": 12,
+    "page": 12,
+    "number": "26 / 113",
+    "inkBottom": 322,
+    "boxBottom": 332,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "うん。誕生日の朝は、いちばんきれいな鐘を鳴らして、起こしに来るよ"
+   },
+   {
+    "row": 13,
+    "page": 13,
+    "number": "27 / 113",
+    "inkBottom": 322,
+    "boxBottom": 332,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 14,
+    "page": 14,
+    "number": "28 / 113",
+    "inkBottom": 322,
+    "boxBottom": 332,
+    "bodyScroll": 0,
+    "lines": 1,
+    "dialogue": "え、あたしのとこ？　……ラー！"
+   },
+   {
+    "row": 15,
+    "page": 15,
+    "number": "29 / 113",
+    "inkBottom": 322,
+    "boxBottom": 332,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "そこ。よく届いたね。広場のいちばん後ろの人も振り向いたよ"
+   },
+   {
+    "row": 16,
+    "page": 16,
+    "number": "30 / 113",
+    "inkBottom": 322,
+    "boxBottom": 332,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 17,
+    "page": 17,
+    "number": "31 / 113",
+    "inkBottom": 0,
+    "boxBottom": 332,
+    "bodyScroll": 0,
+    "lines": 1,
+    "dialogue": "ぼく、いちばん後ろのお客さんだっちー！"
+   },
+   {
+    "row": 18,
+    "page": 18,
+    "number": "32 / 113",
+    "inkBottom": 322,
+    "boxBottom": 332,
+    "bodyScroll": 0,
+    "lines": 1,
+    "dialogue": "じゃあ、そこまで届いたら、手を振ってね"
+   },
+   {
+    "row": 19,
+    "page": 19,
+    "number": "33 / 113",
+    "inkBottom": 322,
+    "boxBottom": 332,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 20,
+    "page": 20,
+    "number": "34 / 113",
+    "inkBottom": 322,
+    "boxBottom": 332,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 21,
+    "page": 21,
+    "number": "35 / 113",
+    "inkBottom": 0,
+    "boxBottom": 332,
+    "bodyScroll": 0,
+    "lines": 1,
+    "dialogue": "ここ、どう書いたら、お母さんの声になるかなあ"
+   },
+   {
+    "row": 22,
+    "page": 22,
+    "number": "36 / 113",
+    "inkBottom": 322,
+    "boxBottom": 332,
+    "bodyScroll": 0,
+    "lines": 1,
+    "dialogue": "そこに「お母さん」って書いとけばいいぢゃん"
+   },
+   {
+    "row": 23,
+    "page": 23,
+    "number": "37 / 113",
+    "inkBottom": 322,
+    "boxBottom": 332,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 24,
+    "page": 24,
+    "number": "38 / 113",
+    "inkBottom": 322,
+    "boxBottom": 332,
+    "bodyScroll": 0,
+    "lines": 1,
+    "dialogue": "……ぜんぶ、あたしのとこ？"
+   },
+   {
+    "row": 25,
+    "page": 25,
+    "number": "39 / 113",
+    "inkBottom": 322,
+    "boxBottom": 332,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 26,
+    "page": 26,
+    "number": "40 / 113",
+    "inkBottom": 322,
+    "boxBottom": 332,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 27,
+    "page": 27,
+    "number": "41 / 113",
+    "inkBottom": 322,
+    "boxBottom": 332,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 28,
+    "page": 28,
+    "number": "42 / 113",
+    "inkBottom": 0,
+    "boxBottom": 332,
+    "bodyScroll": 0,
+    "lines": 1,
+    "dialogue": "……ここだよ。手、出してよ"
+   },
+   {
+    "row": 29,
+    "page": 29,
+    "number": "43 / 113",
+    "inkBottom": 322,
+    "boxBottom": 332,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 30,
+    "page": 30,
+    "number": "44 / 113",
+    "inkBottom": 322,
+    "boxBottom": 332,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 31,
+    "page": 31,
+    "number": "45 / 113",
+    "inkBottom": 322,
+    "boxBottom": 332,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 32,
+    "page": 32,
+    "number": "46 / 113",
+    "inkBottom": 322,
+    "boxBottom": 332,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 33,
+    "page": 33,
+    "number": "47 / 113",
+    "inkBottom": 0,
+    "boxBottom": 332,
+    "bodyScroll": 0,
+    "lines": 1,
+    "dialogue": "あれ？ 楽譜の向こうに、お父さんの指が見えるっちー"
+   },
+   {
+    "row": 34,
+    "page": 34,
+    "number": "48 / 113",
+    "inkBottom": 0,
+    "boxBottom": 332,
+    "bodyScroll": 0,
+    "lines": 1,
+    "dialogue": "あっ。「お母さん」って、ほんとに書いてくれたんだ"
+   },
+   {
+    "row": 35,
+    "page": 35,
+    "number": "49 / 113",
+    "inkBottom": 322,
+    "boxBottom": 332,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "歌いだす前に、ちょっと笑うだろう。……あそこも、書いておきたくてね"
+   },
+   {
+    "row": 36,
+    "page": 36,
+    "number": "50 / 113",
+    "inkBottom": 322,
+    "boxBottom": 332,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 37,
+    "page": 37,
+    "number": "51 / 113",
+    "inkBottom": 0,
+    "boxBottom": 332,
+    "bodyScroll": 0,
+    "lines": 1,
+    "dialogue": "……歌は、鳴りやむと消えてしまうんだね"
+   },
+   {
+    "row": 38,
+    "page": 38,
+    "number": "52 / 113",
+    "inkBottom": 322,
+    "boxBottom": 332,
+    "bodyScroll": 0,
+    "lines": 1,
+    "dialogue": "じゃあ、あたし、あしたも歌いに来るよ"
+   },
+   {
+    "row": 39,
+    "page": 39,
+    "number": "53 / 113",
+    "inkBottom": 0,
+    "boxBottom": 332,
+    "bodyScroll": 0,
+    "lines": 1,
+    "dialogue": "うん。……今のも、とっておきたかったなあ"
+   },
+   {
+    "row": 40,
+    "page": 40,
+    "number": "54 / 113",
+    "inkBottom": 322,
+    "boxBottom": 332,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 41,
+    "page": 41,
+    "number": "55 / 113",
+    "inkBottom": 0,
+    "boxBottom": 332,
+    "bodyScroll": 0,
+    "lines": 1,
+    "dialogue": "誕生日も、来てくれるよね？"
+   },
+   {
+    "row": 42,
+    "page": 42,
+    "number": "56 / 113",
+    "inkBottom": 322,
+    "boxBottom": 332,
+    "bodyScroll": 0,
+    "lines": 1,
+    "dialogue": "誕生日には、ずっと消えない歌を聞かせてあげる"
+   },
+   {
+    "row": 43,
+    "page": 43,
+    "number": "57 / 113",
+    "inkBottom": 322,
+    "boxBottom": 332,
+    "bodyScroll": 0,
+    "lines": 1,
+    "dialogue": "……歌もだけど、お父さんもだよ？"
+   },
+   {
+    "row": 44,
+    "page": 44,
+    "number": "58 / 113",
+    "inkBottom": 322,
+    "boxBottom": 332,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 45,
+    "page": 45,
+    "number": "59 / 113",
+    "inkBottom": 322,
+    "boxBottom": 332,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 46,
+    "page": 46,
+    "number": "60 / 113",
+    "inkBottom": 322,
+    "boxBottom": 332,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 47,
+    "page": 47,
+    "number": "61 / 113",
+    "inkBottom": 322,
+    "boxBottom": 332,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 48,
+    "page": 48,
+    "number": "62 / 113",
+    "inkBottom": 322,
+    "boxBottom": 332,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 49,
+    "page": 49,
+    "number": "63 / 113",
+    "inkBottom": 322,
+    "boxBottom": 332,
+    "bodyScroll": 0,
+    "lines": 1,
+    "dialogue": "……今日はね、一回で起きてあげるのに"
+   },
+   {
+    "row": 50,
+    "page": 50,
+    "number": "64 / 113",
+    "inkBottom": 322,
+    "boxBottom": 332,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 51,
+    "page": 51,
+    "number": "65 / 113",
+    "inkBottom": 0,
+    "boxBottom": 332,
+    "bodyScroll": 0,
+    "lines": 1,
+    "dialogue": "外に出た人が帰ってこられるように、鍵はかけないっちー"
+   },
+   {
+    "row": 52,
+    "page": 52,
+    "number": "66 / 113",
+    "inkBottom": 0,
+    "boxBottom": 332,
+    "bodyScroll": 0,
+    "lines": 1,
+    "dialogue": "ココア、持ってきたっちー。寒いと手がかじかむっちー"
+   },
+   {
+    "row": 53,
+    "page": 53,
+    "number": "67 / 113",
+    "inkBottom": 0,
+    "boxBottom": 332,
+    "bodyScroll": 0,
+    "lines": 1,
+    "dialogue": "お父さんは、ゆうべ歌の旅に出たんだって"
+   },
+   {
+    "row": 54,
+    "page": 54,
+    "number": "68 / 113",
+    "inkBottom": 0,
+    "boxBottom": 332,
+    "bodyScroll": 0,
+    "lines": 1,
+    "dialogue": "……帰ってきたら、あたし、もう一回寝るね"
+   },
+   {
+    "row": 55,
+    "page": 55,
+    "number": "69 / 113",
+    "inkBottom": 322,
+    "boxBottom": 332,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 56,
+    "page": 56,
+    "number": "70 / 113",
+    "inkBottom": 322,
+    "boxBottom": 332,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 57,
+    "page": 57,
+    "number": "71 / 113",
+    "inkBottom": 322,
+    "boxBottom": 332,
+    "bodyScroll": 0,
+    "lines": 1,
+    "dialogue": "……あれ？　口は動いてるのに"
+   },
+   {
+    "row": 58,
+    "page": 58,
+    "number": "72 / 113",
+    "inkBottom": 322,
+    "boxBottom": 332,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 59,
+    "page": 59,
+    "number": "73 / 113",
+    "inkBottom": 0,
+    "boxBottom": 332,
+    "bodyScroll": 0,
+    "lines": 1,
+    "dialogue": "わっ、みゅあ！　いつ入ってきたっちー？"
+   },
+   {
+    "row": 60,
+    "page": 60,
+    "number": "74 / 113",
+    "inkBottom": 322,
+    "boxBottom": 332,
+    "bodyScroll": 0,
+    "lines": 1,
+    "dialogue": "ね、まだ聞こえるよ。通りの、あの笛……"
+   },
+   {
+    "row": 61,
+    "page": 61,
+    "number": "75 / 113",
+    "inkBottom": 322,
+    "boxBottom": 332,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 62,
+    "page": 62,
+    "number": "76 / 113",
+    "inkBottom": 322,
+    "boxBottom": 332,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 63,
+    "page": 63,
+    "number": "77 / 113",
+    "inkBottom": 0,
+    "boxBottom": 332,
+    "bodyScroll": 0,
+    "lines": 1,
+    "dialogue": "みゅあ、見て。手、振り返してくれたっちー"
+   },
+   {
+    "row": 64,
+    "page": 64,
+    "number": "78 / 113",
+    "inkBottom": 322,
+    "boxBottom": 332,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 65,
+    "page": 65,
+    "number": "79 / 113",
+    "inkBottom": 322,
+    "boxBottom": 332,
+    "bodyScroll": 0,
+    "lines": 0
+   }
+  ]
+ },
+ {
+  "sub": "direct",
+  "route": "直接",
+  "W": 320,
+  "H": 568,
+  "display": "現在",
+  "count": 74,
+  "warnings": [
+   [
+    21,
+    25,
+    13.6
+   ],
+   [
+    28,
+    32,
+    7.8
+   ],
+   [
+    34,
+    39,
+    7.8
+   ],
+   [
+    34,
+    40,
+    7.8
+   ],
+   [
+    41,
+    48,
+    7.8
+   ],
+   [
+    51,
+    58,
+    7.8
+   ],
+   [
+    51,
+    59,
+    7.8
+   ],
+   [
+    52,
+    60,
+    7.8
+   ],
+   [
+    52,
+    61,
+    7.8
+   ],
+   [
+    53,
+    62,
+    13.6
+   ],
+   [
+    54,
+    63,
+    7.8
+   ],
+   [
+    59,
+    68,
+    7.8
+   ]
+  ],
+  "issues": [],
+  "errors": [],
+  "lines": [
+   {
+    "row": 1,
+    "page": 1,
+    "number": "18 / 159",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0
+   },
+   {
+    "row": 2,
+    "page": 2,
+    "number": "19 / 159",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0
+   },
+   {
+    "row": 3,
+    "page": 3,
+    "number": "20 / 159",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "dialogue": "パン屋さんのつづき、ぼくも歌うっちー♪"
+   },
+   {
+    "row": 4,
+    "page": 4,
+    "number": "21 / 159",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "dialogue": "じゃ、さいごはふたりでね！"
+   },
+   {
+    "row": 5,
+    "page": 5,
+    "number": "22 / 159",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0
+   },
+   {
+    "row": 6,
+    "page": 6,
+    "number": "23 / 159",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0
+   },
+   {
+    "row": 7,
+    "page": 7,
+    "number": "24 / 159",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "dialogue": "おはよう、みゅあ。今日はもう起きてるかな？"
+   },
+   {
+    "row": 8,
+    "page": 8,
+    "number": "25 / 159",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "dialogue": "……まだだよ。もう一回、起こして？"
+   },
+   {
+    "row": 9,
+    "page": 9,
+    "number": "26 / 159",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "dialogue": "おや。うちの布団は、寝たまま返事ができるのか"
+   },
+   {
+    "row": 10,
+    "page": 10,
+    "number": "27 / 159",
+    "inkBottom": 479.2,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "dialogue": "だって、あたしが先に起きたら、"
+   },
+   {
+    "row": 10,
+    "page": 11,
+    "number": "28 / 159",
+    "inkBottom": 479.2,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "dialogue": "お父さんの番がないぢゃん♪"
+   },
+   {
+    "row": 11,
+    "page": 12,
+    "number": "29 / 159",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "dialogue": "ね、あたしの誕生日も、お父さんが来てくれる？"
+   },
+   {
+    "row": 12,
+    "page": 13,
+    "number": "30 / 159",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "dialogue": "うん。"
+   },
+   {
+    "row": 12,
+    "page": 14,
+    "number": "31 / 159",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "dialogue": "誕生日の朝は、いちばんきれいな鐘を鳴らして、"
+   },
+   {
+    "row": 12,
+    "page": 15,
+    "number": "32 / 159",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "dialogue": "起こしに来るよ"
+   },
+   {
+    "row": 13,
+    "page": 16,
+    "number": "33 / 159",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0
+   },
+   {
+    "row": 14,
+    "page": 17,
+    "number": "34 / 159",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "dialogue": "え、あたしのとこ？ ……ラー！"
+   },
+   {
+    "row": 15,
+    "page": 18,
+    "number": "35 / 159",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "dialogue": "そこ。よく届いたね。"
+   },
+   {
+    "row": 15,
+    "page": 19,
+    "number": "36 / 159",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "dialogue": "広場のいちばん後ろの人も振り向いたよ"
+   },
+   {
+    "row": 16,
+    "page": 20,
+    "number": "37 / 159",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0
+   },
+   {
+    "row": 17,
+    "page": 21,
+    "number": "38 / 159",
+    "inkBottom": 485,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "dialogue": "ぼく、いちばん後ろのお客さんだっちー！"
+   },
+   {
+    "row": 18,
+    "page": 22,
+    "number": "39 / 159",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "dialogue": "じゃあ、そこまで届いたら、手を振ってね"
+   },
+   {
+    "row": 19,
+    "page": 23,
+    "number": "40 / 159",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0
+   },
+   {
+    "row": 20,
+    "page": 24,
+    "number": "41 / 159",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0
+   },
+   {
+    "row": 21,
+    "page": 25,
+    "number": "42 / 159",
+    "inkBottom": 503.6,
+    "boxBottom": 490,
+    "bodyScroll": 14,
+    "dialogue": "ここ、どう書いたら、お母さんの声になるかなあ"
+   },
+   {
+    "row": 22,
+    "page": 26,
+    "number": "43 / 159",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "dialogue": "そこに「お母さん」って書いとけばいいぢゃん"
+   },
+   {
+    "row": 23,
+    "page": 27,
+    "number": "44 / 159",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0
+   },
+   {
+    "row": 24,
+    "page": 28,
+    "number": "45 / 159",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "dialogue": "……ぜんぶ、あたしのとこ？"
+   },
+   {
+    "row": 25,
+    "page": 29,
+    "number": "46 / 159",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0
+   },
+   {
+    "row": 26,
+    "page": 30,
+    "number": "47 / 159",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0
+   },
+   {
+    "row": 27,
+    "page": 31,
+    "number": "48 / 159",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0
+   },
+   {
+    "row": 28,
+    "page": 32,
+    "number": "49 / 159",
+    "inkBottom": 497.8,
+    "boxBottom": 490,
+    "bodyScroll": 8,
+    "dialogue": "……ここだよ。手、出してよ"
+   },
+   {
+    "row": 29,
+    "page": 33,
+    "number": "50 / 159",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0
+   },
+   {
+    "row": 30,
+    "page": 34,
+    "number": "51 / 159",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0
+   },
+   {
+    "row": 31,
+    "page": 35,
+    "number": "52 / 159",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0
+   },
+   {
+    "row": 32,
+    "page": 36,
+    "number": "53 / 159",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0
+   },
+   {
+    "row": 33,
+    "page": 37,
+    "number": "54 / 159",
+    "inkBottom": 479.2,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "dialogue": "あれ？"
+   },
+   {
+    "row": 33,
+    "page": 38,
+    "number": "55 / 159",
+    "inkBottom": 485,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "dialogue": "楽譜の向こうに、お父さんの指が見えるっちー"
+   },
+   {
+    "row": 34,
+    "page": 39,
+    "number": "56 / 159",
+    "inkBottom": 497.8,
+    "boxBottom": 490,
+    "bodyScroll": 8,
+    "dialogue": "あっ。"
+   },
+   {
+    "row": 34,
+    "page": 40,
+    "number": "57 / 159",
+    "inkBottom": 497.8,
+    "boxBottom": 490,
+    "bodyScroll": 8,
+    "dialogue": "「お母さん」って、ほんとに書いてくれたんだ"
+   },
+   {
+    "row": 35,
+    "page": 41,
+    "number": "58 / 159",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "dialogue": "歌いだす前に、ちょっと笑うだろう。……"
+   },
+   {
+    "row": 35,
+    "page": 42,
+    "number": "59 / 159",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "dialogue": "あそこも、書いておきたくてね"
+   },
+   {
+    "row": 36,
+    "page": 43,
+    "number": "60 / 159",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0
+   },
+   {
+    "row": 37,
+    "page": 44,
+    "number": "61 / 159",
+    "inkBottom": 485,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "dialogue": "……歌は、鳴りやむと消えてしまうんだね"
+   },
+   {
+    "row": 38,
+    "page": 45,
+    "number": "62 / 159",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "dialogue": "じゃあ、あたし、あしたも歌いに来るよ"
+   },
+   {
+    "row": 39,
+    "page": 46,
+    "number": "63 / 159",
+    "inkBottom": 479.2,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "dialogue": "うん。……今のも、とっておきたかったなあ"
+   },
+   {
+    "row": 40,
+    "page": 47,
+    "number": "64 / 159",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0
+   },
+   {
+    "row": 41,
+    "page": 48,
+    "number": "65 / 159",
+    "inkBottom": 497.8,
+    "boxBottom": 490,
+    "bodyScroll": 8,
+    "dialogue": "誕生日も、来てくれるよね？"
+   },
+   {
+    "row": 42,
+    "page": 49,
+    "number": "66 / 159",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "dialogue": "誕生日には、ずっと消えない歌を聞かせてあげる"
+   },
+   {
+    "row": 43,
+    "page": 50,
+    "number": "67 / 159",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "dialogue": "……歌もだけど、お父さんもだよ？"
+   },
+   {
+    "row": 44,
+    "page": 51,
+    "number": "68 / 159",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0
+   },
+   {
+    "row": 45,
+    "page": 52,
+    "number": "69 / 159",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0
+   },
+   {
+    "row": 46,
+    "page": 53,
+    "number": "70 / 159",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0
+   },
+   {
+    "row": 47,
+    "page": 54,
+    "number": "71 / 159",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0
+   },
+   {
+    "row": 48,
+    "page": 55,
+    "number": "72 / 159",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0
+   },
+   {
+    "row": 49,
+    "page": 56,
+    "number": "73 / 159",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "dialogue": "……今日はね、一回で起きてあげるのに"
+   },
+   {
+    "row": 50,
+    "page": 57,
+    "number": "74 / 159",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0
+   },
+   {
+    "row": 51,
+    "page": 58,
+    "number": "75 / 159",
+    "inkBottom": 497.8,
+    "boxBottom": 490,
+    "bodyScroll": 8,
+    "dialogue": "外に出た人が帰ってこられるように、"
+   },
+   {
+    "row": 51,
+    "page": 59,
+    "number": "76 / 159",
+    "inkBottom": 497.8,
+    "boxBottom": 490,
+    "bodyScroll": 8,
+    "dialogue": "鍵はかけないっちー"
+   },
+   {
+    "row": 52,
+    "page": 60,
+    "number": "77 / 159",
+    "inkBottom": 497.8,
+    "boxBottom": 490,
+    "bodyScroll": 8,
+    "dialogue": "ココア、持ってきたっちー。"
+   },
+   {
+    "row": 52,
+    "page": 61,
+    "number": "78 / 159",
+    "inkBottom": 497.8,
+    "boxBottom": 490,
+    "bodyScroll": 8,
+    "dialogue": "寒いと手がかじかむっちー"
+   },
+   {
+    "row": 53,
+    "page": 62,
+    "number": "79 / 159",
+    "inkBottom": 503.6,
+    "boxBottom": 490,
+    "bodyScroll": 14,
+    "dialogue": "お父さんは、ゆうべ歌の旅に出たんだって"
+   },
+   {
+    "row": 54,
+    "page": 63,
+    "number": "80 / 159",
+    "inkBottom": 497.8,
+    "boxBottom": 490,
+    "bodyScroll": 8,
+    "dialogue": "……帰ってきたら、あたし、もう一回寝るね"
+   },
+   {
+    "row": 55,
+    "page": 64,
+    "number": "81 / 159",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0
+   },
+   {
+    "row": 56,
+    "page": 65,
+    "number": "82 / 159",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0
+   },
+   {
+    "row": 57,
+    "page": 66,
+    "number": "83 / 159",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "dialogue": "……あれ？ 口は動いてるのに"
+   },
+   {
+    "row": 58,
+    "page": 67,
+    "number": "84 / 159",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0
+   },
+   {
+    "row": 59,
+    "page": 68,
+    "number": "85 / 159",
+    "inkBottom": 497.8,
+    "boxBottom": 490,
+    "bodyScroll": 8,
+    "dialogue": "わっ、みゅあ！ いつ入ってきたっちー？"
+   },
+   {
+    "row": 60,
+    "page": 69,
+    "number": "86 / 159",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "dialogue": "ね、まだ聞こえるよ。通りの、あの笛……"
+   },
+   {
+    "row": 61,
+    "page": 70,
+    "number": "87 / 159",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0
+   },
+   {
+    "row": 62,
+    "page": 71,
+    "number": "88 / 159",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0
+   },
+   {
+    "row": 63,
+    "page": 72,
+    "number": "89 / 159",
+    "inkBottom": 479.2,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "dialogue": "みゅあ、見て。手、振り返してくれたっちー"
+   },
+   {
+    "row": 64,
+    "page": 73,
+    "number": "90 / 159",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0
+   },
+   {
+    "row": 65,
+    "page": 74,
+    "number": "91 / 159",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0
+   }
+  ]
+ },
+ {
+  "sub": "end-direct",
+  "route": "直接",
+  "W": 320,
+  "H": 568,
+  "display": "案",
+  "count": 71,
+  "warnings": [],
+  "issues": [],
+  "errors": [],
+  "lines": [
+   {
+    "row": 1,
+    "page": 1,
+    "number": "18 / 156",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 2,
+    "page": 2,
+    "number": "19 / 156",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 3,
+    "page": 3,
+    "number": "20 / 156",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "パン屋さんのつづき、ぼくも歌うっちー♪"
+   },
+   {
+    "row": 4,
+    "page": 4,
+    "number": "21 / 156",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "じゃ、さいごはふたりでね！"
+   },
+   {
+    "row": 5,
+    "page": 5,
+    "number": "22 / 156",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 6,
+    "page": 6,
+    "number": "23 / 156",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 7,
+    "page": 7,
+    "number": "24 / 156",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "おはよう、みゅあ。今日はもう起きてるかな？"
+   },
+   {
+    "row": 8,
+    "page": 8,
+    "number": "25 / 156",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "……まだだよ。もう一回、起こして？"
+   },
+   {
+    "row": 9,
+    "page": 9,
+    "number": "26 / 156",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "おや。うちの布団は、寝たまま返事ができるのか"
+   },
+   {
+    "row": 10,
+    "page": 10,
+    "number": "27 / 156",
+    "inkBottom": 471.2,
+    "boxBottom": 498,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "だって、あたしが先に起きたら、"
+   },
+   {
+    "row": 10,
+    "page": 11,
+    "number": "28 / 156",
+    "inkBottom": 471.2,
+    "boxBottom": 498,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "お父さんの番がないぢゃん♪"
+   },
+   {
+    "row": 11,
+    "page": 12,
+    "number": "29 / 156",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "ね、あたしの誕生日も、お父さんが来てくれる？"
+   },
+   {
+    "row": 12,
+    "page": 13,
+    "number": "30 / 156",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 1,
+    "dialogue": "うん。誕生日の朝は、"
+   },
+   {
+    "row": 12,
+    "page": 14,
+    "number": "31 / 156",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 3,
+    "dialogue": "いちばんきれいな鐘を鳴らして、起こしに来るよ"
+   },
+   {
+    "row": 13,
+    "page": 15,
+    "number": "32 / 156",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 14,
+    "page": 16,
+    "number": "33 / 156",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "え、あたしのとこ？ ……ラー！"
+   },
+   {
+    "row": 15,
+    "page": 17,
+    "number": "34 / 156",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 1,
+    "dialogue": "そこ。よく届いたね。"
+   },
+   {
+    "row": 15,
+    "page": 18,
+    "number": "35 / 156",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "広場のいちばん後ろの人も振り向いたよ"
+   },
+   {
+    "row": 16,
+    "page": 19,
+    "number": "36 / 156",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 17,
+    "page": 20,
+    "number": "37 / 156",
+    "inkBottom": 477,
+    "boxBottom": 498,
+    "bodyScroll": 0,
+    "lines": 3,
+    "dialogue": "ぼく、いちばん後ろのお客さんだっちー！"
+   },
+   {
+    "row": 18,
+    "page": 21,
+    "number": "38 / 156",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 3,
+    "dialogue": "じゃあ、そこまで届いたら、手を振ってね"
+   },
+   {
+    "row": 19,
+    "page": 22,
+    "number": "39 / 156",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 20,
+    "page": 23,
+    "number": "40 / 156",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 21,
+    "page": 24,
+    "number": "41 / 156",
+    "inkBottom": 495.6,
+    "boxBottom": 498,
+    "bodyScroll": 0,
+    "lines": 3,
+    "dialogue": "ここ、どう書いたら、お母さんの声になるかなあ"
+   },
+   {
+    "row": 22,
+    "page": 25,
+    "number": "42 / 156",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 3,
+    "dialogue": "そこに「お母さん」って書いとけばいいぢゃん"
+   },
+   {
+    "row": 23,
+    "page": 26,
+    "number": "43 / 156",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 24,
+    "page": 27,
+    "number": "44 / 156",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "……ぜんぶ、あたしのとこ？"
+   },
+   {
+    "row": 25,
+    "page": 28,
+    "number": "45 / 156",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 26,
+    "page": 29,
+    "number": "46 / 156",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 27,
+    "page": 30,
+    "number": "47 / 156",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 28,
+    "page": 31,
+    "number": "48 / 156",
+    "inkBottom": 489.8,
+    "boxBottom": 498,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "……ここだよ。手、出してよ"
+   },
+   {
+    "row": 29,
+    "page": 32,
+    "number": "49 / 156",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 30,
+    "page": 33,
+    "number": "50 / 156",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 31,
+    "page": 34,
+    "number": "51 / 156",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 32,
+    "page": 35,
+    "number": "52 / 156",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 33,
+    "page": 36,
+    "number": "53 / 156",
+    "inkBottom": 477,
+    "boxBottom": 498,
+    "bodyScroll": 0,
+    "lines": 3,
+    "dialogue": "あれ？　楽譜の向こうに、お父さんの指が見えるっちー"
+   },
+   {
+    "row": 34,
+    "page": 37,
+    "number": "54 / 156",
+    "inkBottom": 489.8,
+    "boxBottom": 498,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "あっ。「お母さん」って、ほんとに書いてくれたんだ"
+   },
+   {
+    "row": 35,
+    "page": 38,
+    "number": "55 / 156",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "歌いだす前に、ちょっと笑うだろう。……"
+   },
+   {
+    "row": 35,
+    "page": 39,
+    "number": "56 / 156",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "あそこも、書いておきたくてね"
+   },
+   {
+    "row": 36,
+    "page": 40,
+    "number": "57 / 156",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 37,
+    "page": 41,
+    "number": "58 / 156",
+    "inkBottom": 477,
+    "boxBottom": 498,
+    "bodyScroll": 0,
+    "lines": 3,
+    "dialogue": "……歌は、鳴りやむと消えてしまうんだね"
+   },
+   {
+    "row": 38,
+    "page": 42,
+    "number": "59 / 156",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "じゃあ、あたし、あしたも歌いに来るよ"
+   },
+   {
+    "row": 39,
+    "page": 43,
+    "number": "60 / 156",
+    "inkBottom": 471.2,
+    "boxBottom": 498,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "うん。……今のも、とっておきたかったなあ"
+   },
+   {
+    "row": 40,
+    "page": 44,
+    "number": "61 / 156",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 41,
+    "page": 45,
+    "number": "62 / 156",
+    "inkBottom": 489.8,
+    "boxBottom": 498,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "誕生日も、来てくれるよね？"
+   },
+   {
+    "row": 42,
+    "page": 46,
+    "number": "63 / 156",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 3,
+    "dialogue": "誕生日には、ずっと消えない歌を聞かせてあげる"
+   },
+   {
+    "row": 43,
+    "page": 47,
+    "number": "64 / 156",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "……歌もだけど、お父さんもだよ？"
+   },
+   {
+    "row": 44,
+    "page": 48,
+    "number": "65 / 156",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 45,
+    "page": 49,
+    "number": "66 / 156",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 46,
+    "page": 50,
+    "number": "67 / 156",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 47,
+    "page": 51,
+    "number": "68 / 156",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 48,
+    "page": 52,
+    "number": "69 / 156",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 49,
+    "page": 53,
+    "number": "70 / 156",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "……今日はね、一回で起きてあげるのに"
+   },
+   {
+    "row": 50,
+    "page": 54,
+    "number": "71 / 156",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 51,
+    "page": 55,
+    "number": "72 / 156",
+    "inkBottom": 489.8,
+    "boxBottom": 498,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "外に出た人が帰ってこられるように、"
+   },
+   {
+    "row": 51,
+    "page": 56,
+    "number": "73 / 156",
+    "inkBottom": 489.8,
+    "boxBottom": 498,
+    "bodyScroll": 0,
+    "lines": 1,
+    "dialogue": "鍵はかけないっちー"
+   },
+   {
+    "row": 52,
+    "page": 57,
+    "number": "74 / 156",
+    "inkBottom": 489.8,
+    "boxBottom": 498,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "ココア、持ってきたっちー。"
+   },
+   {
+    "row": 52,
+    "page": 58,
+    "number": "75 / 156",
+    "inkBottom": 489.8,
+    "boxBottom": 498,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "寒いと手がかじかむっちー"
+   },
+   {
+    "row": 53,
+    "page": 59,
+    "number": "76 / 156",
+    "inkBottom": 495.6,
+    "boxBottom": 498,
+    "bodyScroll": 0,
+    "lines": 3,
+    "dialogue": "お父さんは、ゆうべ歌の旅に出たんだって"
+   },
+   {
+    "row": 54,
+    "page": 60,
+    "number": "77 / 156",
+    "inkBottom": 489.8,
+    "boxBottom": 498,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "……帰ってきたら、あたし、もう一回寝るね"
+   },
+   {
+    "row": 55,
+    "page": 61,
+    "number": "78 / 156",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 56,
+    "page": 62,
+    "number": "79 / 156",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 57,
+    "page": 63,
+    "number": "80 / 156",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "……あれ？ 口は動いてるのに"
+   },
+   {
+    "row": 58,
+    "page": 64,
+    "number": "81 / 156",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 59,
+    "page": 65,
+    "number": "82 / 156",
+    "inkBottom": 489.8,
+    "boxBottom": 498,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "わっ、みゅあ！ いつ入ってきたっちー？"
+   },
+   {
+    "row": 60,
+    "page": 66,
+    "number": "83 / 156",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "ね、まだ聞こえるよ。通りの、あの笛……"
+   },
+   {
+    "row": 61,
+    "page": 67,
+    "number": "84 / 156",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 62,
+    "page": 68,
+    "number": "85 / 156",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 63,
+    "page": 69,
+    "number": "86 / 156",
+    "inkBottom": 471.2,
+    "boxBottom": 498,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "みゅあ、見て。手、振り返してくれたっちー"
+   },
+   {
+    "row": 64,
+    "page": 70,
+    "number": "87 / 156",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 65,
+    "page": 71,
+    "number": "88 / 156",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 0
+   }
+  ]
+ },
+ {
+  "sub": "direct",
+  "route": "直接",
+  "W": 390,
+  "H": 844,
+  "display": "現在",
+  "count": 65,
+  "warnings": [
+   [
+    34,
+    34,
+    7.8
+   ],
+   [
+    53,
+    53,
+    7.8
+   ]
+  ],
+  "issues": [],
+  "errors": [],
+  "lines": [
+   {
+    "row": 1,
+    "page": 1,
+    "number": "16 / 120",
+    "inkBottom": 762,
+    "boxBottom": 766,
+    "bodyScroll": 0
+   },
+   {
+    "row": 2,
+    "page": 2,
+    "number": "17 / 120",
+    "inkBottom": 762,
+    "boxBottom": 766,
+    "bodyScroll": 0
+   },
+   {
+    "row": 3,
+    "page": 3,
+    "number": "18 / 120",
+    "inkBottom": 762,
+    "boxBottom": 766,
+    "bodyScroll": 0,
+    "dialogue": "パン屋さんのつづき、ぼくも歌うっちー♪"
+   },
+   {
+    "row": 4,
+    "page": 4,
+    "number": "19 / 120",
+    "inkBottom": 762,
+    "boxBottom": 766,
+    "bodyScroll": 0,
+    "dialogue": "じゃ、さいごはふたりでね！"
+   },
+   {
+    "row": 5,
+    "page": 5,
+    "number": "20 / 120",
+    "inkBottom": 762,
+    "boxBottom": 766,
+    "bodyScroll": 0
+   },
+   {
+    "row": 6,
+    "page": 6,
+    "number": "21 / 120",
+    "inkBottom": 762,
+    "boxBottom": 766,
+    "bodyScroll": 0
+   },
+   {
+    "row": 7,
+    "page": 7,
+    "number": "22 / 120",
+    "inkBottom": 762,
+    "boxBottom": 766,
+    "bodyScroll": 0,
+    "dialogue": "おはよう、みゅあ。今日はもう起きてるかな？"
+   },
+   {
+    "row": 8,
+    "page": 8,
+    "number": "23 / 120",
+    "inkBottom": 762,
+    "boxBottom": 766,
+    "bodyScroll": 0,
+    "dialogue": "……まだだよ。もう一回、起こして？"
+   },
+   {
+    "row": 9,
+    "page": 9,
+    "number": "24 / 120",
+    "inkBottom": 762,
+    "boxBottom": 766,
+    "bodyScroll": 0,
+    "dialogue": "おや。うちの布団は、寝たまま返事ができるのか"
+   },
+   {
+    "row": 10,
+    "page": 10,
+    "number": "25 / 120",
+    "inkBottom": 755.2,
+    "boxBottom": 766,
+    "bodyScroll": 0,
+    "dialogue": "だって、あたしが先に起きたら、お父さんの番がないぢゃん♪"
+   },
+   {
+    "row": 11,
+    "page": 11,
+    "number": "26 / 120",
+    "inkBottom": 762,
+    "boxBottom": 766,
+    "bodyScroll": 0,
+    "dialogue": "ね、あたしの誕生日も、お父さんが来てくれる？"
+   },
+   {
+    "row": 12,
+    "page": 12,
+    "number": "27 / 120",
+    "inkBottom": 762,
+    "boxBottom": 766,
+    "bodyScroll": 0,
+    "dialogue": "うん。誕生日の朝は、いちばんきれいな鐘を鳴らして、起こしに来るよ"
+   },
+   {
+    "row": 13,
+    "page": 13,
+    "number": "28 / 120",
+    "inkBottom": 762,
+    "boxBottom": 766,
+    "bodyScroll": 0
+   },
+   {
+    "row": 14,
+    "page": 14,
+    "number": "29 / 120",
+    "inkBottom": 762,
+    "boxBottom": 766,
+    "bodyScroll": 0,
+    "dialogue": "え、あたしのとこ？　……ラー！"
+   },
+   {
+    "row": 15,
+    "page": 15,
+    "number": "30 / 120",
+    "inkBottom": 762,
+    "boxBottom": 766,
+    "bodyScroll": 0,
+    "dialogue": "そこ。よく届いたね。広場のいちばん後ろの人も振り向いたよ"
+   },
+   {
+    "row": 16,
+    "page": 16,
+    "number": "31 / 120",
+    "inkBottom": 762,
+    "boxBottom": 766,
+    "bodyScroll": 0
+   },
+   {
+    "row": 17,
+    "page": 17,
+    "number": "32 / 120",
+    "inkBottom": 755.2,
+    "boxBottom": 766,
+    "bodyScroll": 0,
+    "dialogue": "ぼく、いちばん後ろのお客さんだっちー！"
+   },
+   {
+    "row": 18,
+    "page": 18,
+    "number": "33 / 120",
+    "inkBottom": 762,
+    "boxBottom": 766,
+    "bodyScroll": 0,
+    "dialogue": "じゃあ、そこまで届いたら、手を振ってね"
+   },
+   {
+    "row": 19,
+    "page": 19,
+    "number": "34 / 120",
+    "inkBottom": 762,
+    "boxBottom": 766,
+    "bodyScroll": 0
+   },
+   {
+    "row": 20,
+    "page": 20,
+    "number": "35 / 120",
+    "inkBottom": 762,
+    "boxBottom": 766,
+    "bodyScroll": 0
+   },
+   {
+    "row": 21,
+    "page": 21,
+    "number": "36 / 120",
+    "inkBottom": 755.2,
+    "boxBottom": 766,
+    "bodyScroll": 0,
+    "dialogue": "ここ、どう書いたら、お母さんの声になるかなあ"
+   },
+   {
+    "row": 22,
+    "page": 22,
+    "number": "37 / 120",
+    "inkBottom": 762,
+    "boxBottom": 766,
+    "bodyScroll": 0,
+    "dialogue": "そこに「お母さん」って書いとけばいいぢゃん"
+   },
+   {
+    "row": 23,
+    "page": 23,
+    "number": "38 / 120",
+    "inkBottom": 762,
+    "boxBottom": 766,
+    "bodyScroll": 0
+   },
+   {
+    "row": 24,
+    "page": 24,
+    "number": "39 / 120",
+    "inkBottom": 762,
+    "boxBottom": 766,
+    "bodyScroll": 0,
+    "dialogue": "……ぜんぶ、あたしのとこ？"
+   },
+   {
+    "row": 25,
+    "page": 25,
+    "number": "40 / 120",
+    "inkBottom": 762,
+    "boxBottom": 766,
+    "bodyScroll": 0
+   },
+   {
+    "row": 26,
+    "page": 26,
+    "number": "41 / 120",
+    "inkBottom": 762,
+    "boxBottom": 766,
+    "bodyScroll": 0
+   },
+   {
+    "row": 27,
+    "page": 27,
+    "number": "42 / 120",
+    "inkBottom": 762,
+    "boxBottom": 766,
+    "bodyScroll": 0
+   },
+   {
+    "row": 28,
+    "page": 28,
+    "number": "43 / 120",
+    "inkBottom": 755.2,
+    "boxBottom": 766,
+    "bodyScroll": 0,
+    "dialogue": "……ここだよ。手、出してよ"
+   },
+   {
+    "row": 29,
+    "page": 29,
+    "number": "44 / 120",
+    "inkBottom": 762,
+    "boxBottom": 766,
+    "bodyScroll": 0
+   },
+   {
+    "row": 30,
+    "page": 30,
+    "number": "45 / 120",
+    "inkBottom": 762,
+    "boxBottom": 766,
+    "bodyScroll": 0
+   },
+   {
+    "row": 31,
+    "page": 31,
+    "number": "46 / 120",
+    "inkBottom": 762,
+    "boxBottom": 766,
+    "bodyScroll": 0
+   },
+   {
+    "row": 32,
+    "page": 32,
+    "number": "47 / 120",
+    "inkBottom": 762,
+    "boxBottom": 766,
+    "bodyScroll": 0
+   },
+   {
+    "row": 33,
+    "page": 33,
+    "number": "48 / 120",
+    "inkBottom": 755.2,
+    "boxBottom": 766,
+    "bodyScroll": 0,
+    "dialogue": "あれ？ 楽譜の向こうに、お父さんの指が見えるっちー"
+   },
+   {
+    "row": 34,
+    "page": 34,
+    "number": "49 / 120",
+    "inkBottom": 773.8,
+    "boxBottom": 766,
+    "bodyScroll": 8,
+    "dialogue": "あっ。「お母さん」って、ほんとに書いてくれたんだ"
+   },
+   {
+    "row": 35,
+    "page": 35,
+    "number": "50 / 120",
+    "inkBottom": 762,
+    "boxBottom": 766,
+    "bodyScroll": 0,
+    "dialogue": "歌いだす前に、ちょっと笑うだろう。……あそこも、書いておきたくてね"
+   },
+   {
+    "row": 36,
+    "page": 36,
+    "number": "51 / 120",
+    "inkBottom": 762,
+    "boxBottom": 766,
+    "bodyScroll": 0
+   },
+   {
+    "row": 37,
+    "page": 37,
+    "number": "52 / 120",
+    "inkBottom": 755.2,
+    "boxBottom": 766,
+    "bodyScroll": 0,
+    "dialogue": "……歌は、鳴りやむと消えてしまうんだね"
+   },
+   {
+    "row": 38,
+    "page": 38,
+    "number": "53 / 120",
+    "inkBottom": 762,
+    "boxBottom": 766,
+    "bodyScroll": 0,
+    "dialogue": "じゃあ、あたし、あしたも歌いに来るよ"
+   },
+   {
+    "row": 39,
+    "page": 39,
+    "number": "54 / 120",
+    "inkBottom": 755.2,
+    "boxBottom": 766,
+    "bodyScroll": 0,
+    "dialogue": "うん。……今のも、とっておきたかったなあ"
+   },
+   {
+    "row": 40,
+    "page": 40,
+    "number": "55 / 120",
+    "inkBottom": 762,
+    "boxBottom": 766,
+    "bodyScroll": 0
+   },
+   {
+    "row": 41,
+    "page": 41,
+    "number": "56 / 120",
+    "inkBottom": 755.2,
+    "boxBottom": 766,
+    "bodyScroll": 0,
+    "dialogue": "誕生日も、来てくれるよね？"
+   },
+   {
+    "row": 42,
+    "page": 42,
+    "number": "57 / 120",
+    "inkBottom": 762,
+    "boxBottom": 766,
+    "bodyScroll": 0,
+    "dialogue": "誕生日には、ずっと消えない歌を聞かせてあげる"
+   },
+   {
+    "row": 43,
+    "page": 43,
+    "number": "58 / 120",
+    "inkBottom": 762,
+    "boxBottom": 766,
+    "bodyScroll": 0,
+    "dialogue": "……歌もだけど、お父さんもだよ？"
+   },
+   {
+    "row": 44,
+    "page": 44,
+    "number": "59 / 120",
+    "inkBottom": 762,
+    "boxBottom": 766,
+    "bodyScroll": 0
+   },
+   {
+    "row": 45,
+    "page": 45,
+    "number": "60 / 120",
+    "inkBottom": 762,
+    "boxBottom": 766,
+    "bodyScroll": 0
+   },
+   {
+    "row": 46,
+    "page": 46,
+    "number": "61 / 120",
+    "inkBottom": 762,
+    "boxBottom": 766,
+    "bodyScroll": 0
+   },
+   {
+    "row": 47,
+    "page": 47,
+    "number": "62 / 120",
+    "inkBottom": 762,
+    "boxBottom": 766,
+    "bodyScroll": 0
+   },
+   {
+    "row": 48,
+    "page": 48,
+    "number": "63 / 120",
+    "inkBottom": 762,
+    "boxBottom": 766,
+    "bodyScroll": 0
+   },
+   {
+    "row": 49,
+    "page": 49,
+    "number": "64 / 120",
+    "inkBottom": 762,
+    "boxBottom": 766,
+    "bodyScroll": 0,
+    "dialogue": "……今日はね、一回で起きてあげるのに"
+   },
+   {
+    "row": 50,
+    "page": 50,
+    "number": "65 / 120",
+    "inkBottom": 762,
+    "boxBottom": 766,
+    "bodyScroll": 0
+   },
+   {
+    "row": 51,
+    "page": 51,
+    "number": "66 / 120",
+    "inkBottom": 755.2,
+    "boxBottom": 766,
+    "bodyScroll": 0,
+    "dialogue": "外に出た人が帰ってこられるように、鍵はかけないっちー"
+   },
+   {
+    "row": 52,
+    "page": 52,
+    "number": "67 / 120",
+    "inkBottom": 755.2,
+    "boxBottom": 766,
+    "bodyScroll": 0,
+    "dialogue": "ココア、持ってきたっちー。寒いと手がかじかむっちー"
+   },
+   {
+    "row": 53,
+    "page": 53,
+    "number": "68 / 120",
+    "inkBottom": 773.8,
+    "boxBottom": 766,
+    "bodyScroll": 8,
+    "dialogue": "お父さんは、ゆうべ歌の旅に出たんだって"
+   },
+   {
+    "row": 54,
+    "page": 54,
+    "number": "69 / 120",
+    "inkBottom": 755.2,
+    "boxBottom": 766,
+    "bodyScroll": 0,
+    "dialogue": "……帰ってきたら、あたし、もう一回寝るね"
+   },
+   {
+    "row": 55,
+    "page": 55,
+    "number": "70 / 120",
+    "inkBottom": 762,
+    "boxBottom": 766,
+    "bodyScroll": 0
+   },
+   {
+    "row": 56,
+    "page": 56,
+    "number": "71 / 120",
+    "inkBottom": 762,
+    "boxBottom": 766,
+    "bodyScroll": 0
+   },
+   {
+    "row": 57,
+    "page": 57,
+    "number": "72 / 120",
+    "inkBottom": 762,
+    "boxBottom": 766,
+    "bodyScroll": 0,
+    "dialogue": "……あれ？　口は動いてるのに"
+   },
+   {
+    "row": 58,
+    "page": 58,
+    "number": "73 / 120",
+    "inkBottom": 762,
+    "boxBottom": 766,
+    "bodyScroll": 0
+   },
+   {
+    "row": 59,
+    "page": 59,
+    "number": "74 / 120",
+    "inkBottom": 755.2,
+    "boxBottom": 766,
+    "bodyScroll": 0,
+    "dialogue": "わっ、みゅあ！ いつ入ってきたっちー？"
+   },
+   {
+    "row": 60,
+    "page": 60,
+    "number": "75 / 120",
+    "inkBottom": 762,
+    "boxBottom": 766,
+    "bodyScroll": 0,
+    "dialogue": "ね、まだ聞こえるよ。通りの、あの笛……"
+   },
+   {
+    "row": 61,
+    "page": 61,
+    "number": "76 / 120",
+    "inkBottom": 762,
+    "boxBottom": 766,
+    "bodyScroll": 0
+   },
+   {
+    "row": 62,
+    "page": 62,
+    "number": "77 / 120",
+    "inkBottom": 762,
+    "boxBottom": 766,
+    "bodyScroll": 0
+   },
+   {
+    "row": 63,
+    "page": 63,
+    "number": "78 / 120",
+    "inkBottom": 755.2,
+    "boxBottom": 766,
+    "bodyScroll": 0,
+    "dialogue": "みゅあ、見て。手、振り返してくれたっちー"
+   },
+   {
+    "row": 64,
+    "page": 64,
+    "number": "79 / 120",
+    "inkBottom": 762,
+    "boxBottom": 766,
+    "bodyScroll": 0
+   },
+   {
+    "row": 65,
+    "page": 65,
+    "number": "80 / 120",
+    "inkBottom": 762,
+    "boxBottom": 766,
+    "bodyScroll": 0
+   }
+  ]
+ },
+ {
+  "sub": "end-direct",
+  "route": "直接",
+  "W": 390,
+  "H": 844,
+  "display": "案",
+  "count": 65,
+  "warnings": [],
+  "issues": [],
+  "errors": [],
+  "lines": [
+   {
+    "row": 1,
+    "page": 1,
+    "number": "16 / 120",
+    "inkBottom": 762,
+    "boxBottom": 766,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 2,
+    "page": 2,
+    "number": "17 / 120",
+    "inkBottom": 762,
+    "boxBottom": 766,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 3,
+    "page": 3,
+    "number": "18 / 120",
+    "inkBottom": 762,
+    "boxBottom": 766,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "パン屋さんのつづき、ぼくも歌うっちー♪"
+   },
+   {
+    "row": 4,
+    "page": 4,
+    "number": "19 / 120",
+    "inkBottom": 762,
+    "boxBottom": 766,
+    "bodyScroll": 0,
+    "lines": 1,
+    "dialogue": "じゃ、さいごはふたりでね！"
+   },
+   {
+    "row": 5,
+    "page": 5,
+    "number": "20 / 120",
+    "inkBottom": 762,
+    "boxBottom": 766,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 6,
+    "page": 6,
+    "number": "21 / 120",
+    "inkBottom": 762,
+    "boxBottom": 766,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 7,
+    "page": 7,
+    "number": "22 / 120",
+    "inkBottom": 762,
+    "boxBottom": 766,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "おはよう、みゅあ。今日はもう起きてるかな？"
+   },
+   {
+    "row": 8,
+    "page": 8,
+    "number": "23 / 120",
+    "inkBottom": 762,
+    "boxBottom": 766,
+    "bodyScroll": 0,
+    "lines": 1,
+    "dialogue": "……まだだよ。もう一回、起こして？"
+   },
+   {
+    "row": 9,
+    "page": 9,
+    "number": "24 / 120",
+    "inkBottom": 762,
+    "boxBottom": 766,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "おや。うちの布団は、寝たまま返事ができるのか"
+   },
+   {
+    "row": 10,
+    "page": 10,
+    "number": "25 / 120",
+    "inkBottom": 747.2,
+    "boxBottom": 774,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "だって、あたしが先に起きたら、お父さんの番がないぢゃん♪"
+   },
+   {
+    "row": 11,
+    "page": 11,
+    "number": "26 / 120",
+    "inkBottom": 762,
+    "boxBottom": 766,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "ね、あたしの誕生日も、お父さんが来てくれる？"
+   },
+   {
+    "row": 12,
+    "page": 12,
+    "number": "27 / 120",
+    "inkBottom": 762,
+    "boxBottom": 766,
+    "bodyScroll": 0,
+    "lines": 3,
+    "dialogue": "うん。誕生日の朝は、いちばんきれいな鐘を鳴らして、起こしに来るよ"
+   },
+   {
+    "row": 13,
+    "page": 13,
+    "number": "28 / 120",
+    "inkBottom": 762,
+    "boxBottom": 766,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 14,
+    "page": 14,
+    "number": "29 / 120",
+    "inkBottom": 762,
+    "boxBottom": 766,
+    "bodyScroll": 0,
+    "lines": 1,
+    "dialogue": "え、あたしのとこ？　……ラー！"
+   },
+   {
+    "row": 15,
+    "page": 15,
+    "number": "30 / 120",
+    "inkBottom": 762,
+    "boxBottom": 766,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "そこ。よく届いたね。広場のいちばん後ろの人も振り向いたよ"
+   },
+   {
+    "row": 16,
+    "page": 16,
+    "number": "31 / 120",
+    "inkBottom": 762,
+    "boxBottom": 766,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 17,
+    "page": 17,
+    "number": "32 / 120",
+    "inkBottom": 747.2,
+    "boxBottom": 774,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "ぼく、いちばん後ろのお客さんだっちー！"
+   },
+   {
+    "row": 18,
+    "page": 18,
+    "number": "33 / 120",
+    "inkBottom": 762,
+    "boxBottom": 766,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "じゃあ、そこまで届いたら、手を振ってね"
+   },
+   {
+    "row": 19,
+    "page": 19,
+    "number": "34 / 120",
+    "inkBottom": 762,
+    "boxBottom": 766,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 20,
+    "page": 20,
+    "number": "35 / 120",
+    "inkBottom": 762,
+    "boxBottom": 766,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 21,
+    "page": 21,
+    "number": "36 / 120",
+    "inkBottom": 747.2,
+    "boxBottom": 774,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "ここ、どう書いたら、お母さんの声になるかなあ"
+   },
+   {
+    "row": 22,
+    "page": 22,
+    "number": "37 / 120",
+    "inkBottom": 762,
+    "boxBottom": 766,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "そこに「お母さん」って書いとけばいいぢゃん"
+   },
+   {
+    "row": 23,
+    "page": 23,
+    "number": "38 / 120",
+    "inkBottom": 762,
+    "boxBottom": 766,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 24,
+    "page": 24,
+    "number": "39 / 120",
+    "inkBottom": 762,
+    "boxBottom": 766,
+    "bodyScroll": 0,
+    "lines": 1,
+    "dialogue": "……ぜんぶ、あたしのとこ？"
+   },
+   {
+    "row": 25,
+    "page": 25,
+    "number": "40 / 120",
+    "inkBottom": 762,
+    "boxBottom": 766,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 26,
+    "page": 26,
+    "number": "41 / 120",
+    "inkBottom": 762,
+    "boxBottom": 766,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 27,
+    "page": 27,
+    "number": "42 / 120",
+    "inkBottom": 762,
+    "boxBottom": 766,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 28,
+    "page": 28,
+    "number": "43 / 120",
+    "inkBottom": 747.2,
+    "boxBottom": 774,
+    "bodyScroll": 0,
+    "lines": 1,
+    "dialogue": "……ここだよ。手、出してよ"
+   },
+   {
+    "row": 29,
+    "page": 29,
+    "number": "44 / 120",
+    "inkBottom": 762,
+    "boxBottom": 766,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 30,
+    "page": 30,
+    "number": "45 / 120",
+    "inkBottom": 762,
+    "boxBottom": 766,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 31,
+    "page": 31,
+    "number": "46 / 120",
+    "inkBottom": 762,
+    "boxBottom": 766,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 32,
+    "page": 32,
+    "number": "47 / 120",
+    "inkBottom": 762,
+    "boxBottom": 766,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 33,
+    "page": 33,
+    "number": "48 / 120",
+    "inkBottom": 747.2,
+    "boxBottom": 774,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "あれ？ 楽譜の向こうに、お父さんの指が見えるっちー"
+   },
+   {
+    "row": 34,
+    "page": 34,
+    "number": "49 / 120",
+    "inkBottom": 765.8,
+    "boxBottom": 774,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "あっ。「お母さん」って、ほんとに書いてくれたんだ"
+   },
+   {
+    "row": 35,
+    "page": 35,
+    "number": "50 / 120",
+    "inkBottom": 762,
+    "boxBottom": 766,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "歌いだす前に、ちょっと笑うだろう。……あそこも、書いておきたくてね"
+   },
+   {
+    "row": 36,
+    "page": 36,
+    "number": "51 / 120",
+    "inkBottom": 762,
+    "boxBottom": 766,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 37,
+    "page": 37,
+    "number": "52 / 120",
+    "inkBottom": 747.2,
+    "boxBottom": 774,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "……歌は、鳴りやむと消えてしまうんだね"
+   },
+   {
+    "row": 38,
+    "page": 38,
+    "number": "53 / 120",
+    "inkBottom": 762,
+    "boxBottom": 766,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "じゃあ、あたし、あしたも歌いに来るよ"
+   },
+   {
+    "row": 39,
+    "page": 39,
+    "number": "54 / 120",
+    "inkBottom": 747.2,
+    "boxBottom": 774,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "うん。……今のも、とっておきたかったなあ"
+   },
+   {
+    "row": 40,
+    "page": 40,
+    "number": "55 / 120",
+    "inkBottom": 762,
+    "boxBottom": 766,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 41,
+    "page": 41,
+    "number": "56 / 120",
+    "inkBottom": 747.2,
+    "boxBottom": 774,
+    "bodyScroll": 0,
+    "lines": 1,
+    "dialogue": "誕生日も、来てくれるよね？"
+   },
+   {
+    "row": 42,
+    "page": 42,
+    "number": "57 / 120",
+    "inkBottom": 762,
+    "boxBottom": 766,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "誕生日には、ずっと消えない歌を聞かせてあげる"
+   },
+   {
+    "row": 43,
+    "page": 43,
+    "number": "58 / 120",
+    "inkBottom": 762,
+    "boxBottom": 766,
+    "bodyScroll": 0,
+    "lines": 1,
+    "dialogue": "……歌もだけど、お父さんもだよ？"
+   },
+   {
+    "row": 44,
+    "page": 44,
+    "number": "59 / 120",
+    "inkBottom": 762,
+    "boxBottom": 766,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 45,
+    "page": 45,
+    "number": "60 / 120",
+    "inkBottom": 762,
+    "boxBottom": 766,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 46,
+    "page": 46,
+    "number": "61 / 120",
+    "inkBottom": 762,
+    "boxBottom": 766,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 47,
+    "page": 47,
+    "number": "62 / 120",
+    "inkBottom": 762,
+    "boxBottom": 766,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 48,
+    "page": 48,
+    "number": "63 / 120",
+    "inkBottom": 762,
+    "boxBottom": 766,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 49,
+    "page": 49,
+    "number": "64 / 120",
+    "inkBottom": 762,
+    "boxBottom": 766,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "……今日はね、一回で起きてあげるのに"
+   },
+   {
+    "row": 50,
+    "page": 50,
+    "number": "65 / 120",
+    "inkBottom": 762,
+    "boxBottom": 766,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 51,
+    "page": 51,
+    "number": "66 / 120",
+    "inkBottom": 747.2,
+    "boxBottom": 774,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "外に出た人が帰ってこられるように、鍵はかけないっちー"
+   },
+   {
+    "row": 52,
+    "page": 52,
+    "number": "67 / 120",
+    "inkBottom": 747.2,
+    "boxBottom": 774,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "ココア、持ってきたっちー。寒いと手がかじかむっちー"
+   },
+   {
+    "row": 53,
+    "page": 53,
+    "number": "68 / 120",
+    "inkBottom": 765.8,
+    "boxBottom": 774,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "お父さんは、ゆうべ歌の旅に出たんだって"
+   },
+   {
+    "row": 54,
+    "page": 54,
+    "number": "69 / 120",
+    "inkBottom": 747.2,
+    "boxBottom": 774,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "……帰ってきたら、あたし、もう一回寝るね"
+   },
+   {
+    "row": 55,
+    "page": 55,
+    "number": "70 / 120",
+    "inkBottom": 762,
+    "boxBottom": 766,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 56,
+    "page": 56,
+    "number": "71 / 120",
+    "inkBottom": 762,
+    "boxBottom": 766,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 57,
+    "page": 57,
+    "number": "72 / 120",
+    "inkBottom": 762,
+    "boxBottom": 766,
+    "bodyScroll": 0,
+    "lines": 1,
+    "dialogue": "……あれ？　口は動いてるのに"
+   },
+   {
+    "row": 58,
+    "page": 58,
+    "number": "73 / 120",
+    "inkBottom": 762,
+    "boxBottom": 766,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 59,
+    "page": 59,
+    "number": "74 / 120",
+    "inkBottom": 747.2,
+    "boxBottom": 774,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "わっ、みゅあ！ いつ入ってきたっちー？"
+   },
+   {
+    "row": 60,
+    "page": 60,
+    "number": "75 / 120",
+    "inkBottom": 762,
+    "boxBottom": 766,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "ね、まだ聞こえるよ。通りの、あの笛……"
+   },
+   {
+    "row": 61,
+    "page": 61,
+    "number": "76 / 120",
+    "inkBottom": 762,
+    "boxBottom": 766,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 62,
+    "page": 62,
+    "number": "77 / 120",
+    "inkBottom": 762,
+    "boxBottom": 766,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 63,
+    "page": 63,
+    "number": "78 / 120",
+    "inkBottom": 747.2,
+    "boxBottom": 774,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "みゅあ、見て。手、振り返してくれたっちー"
+   },
+   {
+    "row": 64,
+    "page": 64,
+    "number": "79 / 120",
+    "inkBottom": 762,
+    "boxBottom": 766,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 65,
+    "page": 65,
+    "number": "80 / 120",
+    "inkBottom": 762,
+    "boxBottom": 766,
+    "bodyScroll": 0,
+    "lines": 0
+   }
+  ]
+ },
+ {
+  "sub": "end-direct",
+  "route": "直接",
+  "W": 333,
+  "H": 568,
+  "display": "案",
+  "count": 70,
+  "warnings": [],
+  "issues": [],
+  "errors": [],
+  "lines": [
+   {
+    "row": 1,
+    "page": 1,
+    "number": "17 / 146",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 2,
+    "page": 2,
+    "number": "18 / 146",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 3,
+    "page": 3,
+    "number": "19 / 146",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "パン屋さんのつづき、ぼくも歌うっちー♪"
+   },
+   {
+    "row": 4,
+    "page": 4,
+    "number": "20 / 146",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "じゃ、さいごはふたりでね！"
+   },
+   {
+    "row": 5,
+    "page": 5,
+    "number": "21 / 146",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 6,
+    "page": 6,
+    "number": "22 / 146",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 7,
+    "page": 7,
+    "number": "23 / 146",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "おはよう、みゅあ。今日はもう起きてるかな？"
+   },
+   {
+    "row": 8,
+    "page": 8,
+    "number": "24 / 146",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "……まだだよ。もう一回、起こして？"
+   },
+   {
+    "row": 9,
+    "page": 9,
+    "number": "25 / 146",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "おや。うちの布団は、寝たまま返事ができるのか"
+   },
+   {
+    "row": 10,
+    "page": 10,
+    "number": "26 / 146",
+    "inkBottom": 471.2,
+    "boxBottom": 498,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "だって、あたしが先に起きたら、"
+   },
+   {
+    "row": 10,
+    "page": 11,
+    "number": "27 / 146",
+    "inkBottom": 471.2,
+    "boxBottom": 498,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "お父さんの番がないぢゃん♪"
+   },
+   {
+    "row": 11,
+    "page": 12,
+    "number": "28 / 146",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "ね、あたしの誕生日も、お父さんが来てくれる？"
+   },
+   {
+    "row": 12,
+    "page": 13,
+    "number": "29 / 146",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 1,
+    "dialogue": "うん。誕生日の朝は、"
+   },
+   {
+    "row": 12,
+    "page": 14,
+    "number": "30 / 146",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 3,
+    "dialogue": "いちばんきれいな鐘を鳴らして、起こしに来るよ"
+   },
+   {
+    "row": 13,
+    "page": 15,
+    "number": "31 / 146",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 14,
+    "page": 16,
+    "number": "32 / 146",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "え、あたしのとこ？ ……ラー！"
+   },
+   {
+    "row": 15,
+    "page": 17,
+    "number": "33 / 146",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 1,
+    "dialogue": "そこ。よく届いたね。"
+   },
+   {
+    "row": 15,
+    "page": 18,
+    "number": "34 / 146",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "広場のいちばん後ろの人も振り向いたよ"
+   },
+   {
+    "row": 16,
+    "page": 19,
+    "number": "35 / 146",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 17,
+    "page": 20,
+    "number": "36 / 146",
+    "inkBottom": 471.2,
+    "boxBottom": 498,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "ぼく、いちばん後ろのお客さんだっちー！"
+   },
+   {
+    "row": 18,
+    "page": 21,
+    "number": "37 / 146",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 3,
+    "dialogue": "じゃあ、そこまで届いたら、手を振ってね"
+   },
+   {
+    "row": 19,
+    "page": 22,
+    "number": "38 / 146",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 20,
+    "page": 23,
+    "number": "39 / 146",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 21,
+    "page": 24,
+    "number": "40 / 146",
+    "inkBottom": 489.8,
+    "boxBottom": 498,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "ここ、どう書いたら、お母さんの声になるかなあ"
+   },
+   {
+    "row": 22,
+    "page": 25,
+    "number": "41 / 146",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 3,
+    "dialogue": "そこに「お母さん」って書いとけばいいぢゃん"
+   },
+   {
+    "row": 23,
+    "page": 26,
+    "number": "42 / 146",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 24,
+    "page": 27,
+    "number": "43 / 146",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 1,
+    "dialogue": "……ぜんぶ、あたしのとこ？"
+   },
+   {
+    "row": 25,
+    "page": 28,
+    "number": "44 / 146",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 26,
+    "page": 29,
+    "number": "45 / 146",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 27,
+    "page": 30,
+    "number": "46 / 146",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 28,
+    "page": 31,
+    "number": "47 / 146",
+    "inkBottom": 471.2,
+    "boxBottom": 498,
+    "bodyScroll": 0,
+    "lines": 1,
+    "dialogue": "……ここだよ。手、出してよ"
+   },
+   {
+    "row": 29,
+    "page": 32,
+    "number": "48 / 146",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 30,
+    "page": 33,
+    "number": "49 / 146",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 31,
+    "page": 34,
+    "number": "50 / 146",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 32,
+    "page": 35,
+    "number": "51 / 146",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 33,
+    "page": 36,
+    "number": "52 / 146",
+    "inkBottom": 471.2,
+    "boxBottom": 498,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "あれ？ 楽譜の向こうに、お父さんの指が見えるっちー"
+   },
+   {
+    "row": 34,
+    "page": 37,
+    "number": "53 / 146",
+    "inkBottom": 489.8,
+    "boxBottom": 498,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "あっ。「お母さん」って、ほんとに書いてくれたんだ"
+   },
+   {
+    "row": 35,
+    "page": 38,
+    "number": "54 / 146",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "歌いだす前に、ちょっと笑うだろう。……"
+   },
+   {
+    "row": 35,
+    "page": 39,
+    "number": "55 / 146",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "あそこも、書いておきたくてね"
+   },
+   {
+    "row": 36,
+    "page": 40,
+    "number": "56 / 146",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 37,
+    "page": 41,
+    "number": "57 / 146",
+    "inkBottom": 471.2,
+    "boxBottom": 498,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "……歌は、鳴りやむと消えてしまうんだね"
+   },
+   {
+    "row": 38,
+    "page": 42,
+    "number": "58 / 146",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "じゃあ、あたし、あしたも歌いに来るよ"
+   },
+   {
+    "row": 39,
+    "page": 43,
+    "number": "59 / 146",
+    "inkBottom": 471.2,
+    "boxBottom": 498,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "うん。……今のも、とっておきたかったなあ"
+   },
+   {
+    "row": 40,
+    "page": 44,
+    "number": "60 / 146",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 41,
+    "page": 45,
+    "number": "61 / 146",
+    "inkBottom": 489.8,
+    "boxBottom": 498,
+    "bodyScroll": 0,
+    "lines": 1,
+    "dialogue": "誕生日も、来てくれるよね？"
+   },
+   {
+    "row": 42,
+    "page": 46,
+    "number": "62 / 146",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 3,
+    "dialogue": "誕生日には、ずっと消えない歌を聞かせてあげる"
+   },
+   {
+    "row": 43,
+    "page": 47,
+    "number": "63 / 146",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "……歌もだけど、お父さんもだよ？"
+   },
+   {
+    "row": 44,
+    "page": 48,
+    "number": "64 / 146",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 45,
+    "page": 49,
+    "number": "65 / 146",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 46,
+    "page": 50,
+    "number": "66 / 146",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 47,
+    "page": 51,
+    "number": "67 / 146",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 48,
+    "page": 52,
+    "number": "68 / 146",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 49,
+    "page": 53,
+    "number": "69 / 146",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "……今日はね、一回で起きてあげるのに"
+   },
+   {
+    "row": 50,
+    "page": 54,
+    "number": "70 / 146",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 51,
+    "page": 55,
+    "number": "71 / 146",
+    "inkBottom": 489.8,
+    "boxBottom": 498,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "外に出た人が帰ってこられるように、"
+   },
+   {
+    "row": 51,
+    "page": 56,
+    "number": "72 / 146",
+    "inkBottom": 489.8,
+    "boxBottom": 498,
+    "bodyScroll": 0,
+    "lines": 1,
+    "dialogue": "鍵はかけないっちー"
+   },
+   {
+    "row": 52,
+    "page": 57,
+    "number": "73 / 146",
+    "inkBottom": 489.8,
+    "boxBottom": 498,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "ココア、持ってきたっちー。寒いと手がかじかむっちー"
+   },
+   {
+    "row": 53,
+    "page": 58,
+    "number": "74 / 146",
+    "inkBottom": 489.8,
+    "boxBottom": 498,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "お父さんは、ゆうべ歌の旅に出たんだって"
+   },
+   {
+    "row": 54,
+    "page": 59,
+    "number": "75 / 146",
+    "inkBottom": 471.2,
+    "boxBottom": 498,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "……帰ってきたら、あたし、もう一回寝るね"
+   },
+   {
+    "row": 55,
+    "page": 60,
+    "number": "76 / 146",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 56,
+    "page": 61,
+    "number": "77 / 146",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 57,
+    "page": 62,
+    "number": "78 / 146",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 1,
+    "dialogue": "……あれ？ 口は動いてるのに"
+   },
+   {
+    "row": 58,
+    "page": 63,
+    "number": "79 / 146",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 59,
+    "page": 64,
+    "number": "80 / 146",
+    "inkBottom": 489.8,
+    "boxBottom": 498,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "わっ、みゅあ！ いつ入ってきたっちー？"
+   },
+   {
+    "row": 60,
+    "page": 65,
+    "number": "81 / 146",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "ね、まだ聞こえるよ。通りの、あの笛……"
+   },
+   {
+    "row": 61,
+    "page": 66,
+    "number": "82 / 146",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 62,
+    "page": 67,
+    "number": "83 / 146",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 63,
+    "page": 68,
+    "number": "84 / 146",
+    "inkBottom": 471.2,
+    "boxBottom": 498,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "みゅあ、見て。手、振り返してくれたっちー"
+   },
+   {
+    "row": 64,
+    "page": 69,
+    "number": "85 / 146",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 65,
+    "page": 70,
+    "number": "86 / 146",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 0
+   }
+  ]
+ },
+ {
+  "sub": "end-direct",
+  "route": "直接",
+  "W": 346,
+  "H": 568,
+  "display": "案",
+  "count": 67,
+  "warnings": [],
+  "issues": [],
+  "errors": [],
+  "lines": [
+   {
+    "row": 1,
+    "page": 1,
+    "number": "16 / 137",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 2,
+    "page": 2,
+    "number": "17 / 137",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 3,
+    "page": 3,
+    "number": "18 / 137",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "パン屋さんのつづき、ぼくも歌うっちー♪"
+   },
+   {
+    "row": 4,
+    "page": 4,
+    "number": "19 / 137",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 1,
+    "dialogue": "じゃ、さいごはふたりでね！"
+   },
+   {
+    "row": 5,
+    "page": 5,
+    "number": "20 / 137",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 6,
+    "page": 6,
+    "number": "21 / 137",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 7,
+    "page": 7,
+    "number": "22 / 137",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "おはよう、みゅあ。今日はもう起きてるかな？"
+   },
+   {
+    "row": 8,
+    "page": 8,
+    "number": "23 / 137",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "……まだだよ。もう一回、起こして？"
+   },
+   {
+    "row": 9,
+    "page": 9,
+    "number": "24 / 137",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "おや。うちの布団は、寝たまま返事ができるのか"
+   },
+   {
+    "row": 10,
+    "page": 10,
+    "number": "25 / 137",
+    "inkBottom": 477,
+    "boxBottom": 498,
+    "bodyScroll": 0,
+    "lines": 3,
+    "dialogue": "だって、あたしが先に起きたら、お父さんの番がないぢゃん♪"
+   },
+   {
+    "row": 11,
+    "page": 11,
+    "number": "26 / 137",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "ね、あたしの誕生日も、お父さんが来てくれる？"
+   },
+   {
+    "row": 12,
+    "page": 12,
+    "number": "27 / 137",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 1,
+    "dialogue": "うん。誕生日の朝は、"
+   },
+   {
+    "row": 12,
+    "page": 13,
+    "number": "28 / 137",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 3,
+    "dialogue": "いちばんきれいな鐘を鳴らして、起こしに来るよ"
+   },
+   {
+    "row": 13,
+    "page": 14,
+    "number": "29 / 137",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 14,
+    "page": 15,
+    "number": "30 / 137",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 1,
+    "dialogue": "え、あたしのとこ？ ……ラー！"
+   },
+   {
+    "row": 15,
+    "page": 16,
+    "number": "31 / 137",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 3,
+    "dialogue": "そこ。よく届いたね。広場のいちばん後ろの人も振り向いたよ"
+   },
+   {
+    "row": 16,
+    "page": 17,
+    "number": "32 / 137",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 17,
+    "page": 18,
+    "number": "33 / 137",
+    "inkBottom": 471.2,
+    "boxBottom": 498,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "ぼく、いちばん後ろのお客さんだっちー！"
+   },
+   {
+    "row": 18,
+    "page": 19,
+    "number": "34 / 137",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "じゃあ、そこまで届いたら、手を振ってね"
+   },
+   {
+    "row": 19,
+    "page": 20,
+    "number": "35 / 137",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 20,
+    "page": 21,
+    "number": "36 / 137",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 21,
+    "page": 22,
+    "number": "37 / 137",
+    "inkBottom": 471.2,
+    "boxBottom": 498,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "ここ、どう書いたら、お母さんの声になるかなあ"
+   },
+   {
+    "row": 22,
+    "page": 23,
+    "number": "38 / 137",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "そこに「お母さん」って書いとけばいいぢゃん"
+   },
+   {
+    "row": 23,
+    "page": 24,
+    "number": "39 / 137",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 24,
+    "page": 25,
+    "number": "40 / 137",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 1,
+    "dialogue": "……ぜんぶ、あたしのとこ？"
+   },
+   {
+    "row": 25,
+    "page": 26,
+    "number": "41 / 137",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 26,
+    "page": 27,
+    "number": "42 / 137",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 27,
+    "page": 28,
+    "number": "43 / 137",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 28,
+    "page": 29,
+    "number": "44 / 137",
+    "inkBottom": 471.2,
+    "boxBottom": 498,
+    "bodyScroll": 0,
+    "lines": 1,
+    "dialogue": "……ここだよ。手、出してよ"
+   },
+   {
+    "row": 29,
+    "page": 30,
+    "number": "45 / 137",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 30,
+    "page": 31,
+    "number": "46 / 137",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 31,
+    "page": 32,
+    "number": "47 / 137",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 32,
+    "page": 33,
+    "number": "48 / 137",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 33,
+    "page": 34,
+    "number": "49 / 137",
+    "inkBottom": 471.2,
+    "boxBottom": 498,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "あれ？ 楽譜の向こうに、お父さんの指が見えるっちー"
+   },
+   {
+    "row": 34,
+    "page": 35,
+    "number": "50 / 137",
+    "inkBottom": 489.8,
+    "boxBottom": 498,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "あっ。「お母さん」って、ほんとに書いてくれたんだ"
+   },
+   {
+    "row": 35,
+    "page": 36,
+    "number": "51 / 137",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "歌いだす前に、ちょっと笑うだろう。……"
+   },
+   {
+    "row": 35,
+    "page": 37,
+    "number": "52 / 137",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 1,
+    "dialogue": "あそこも、書いておきたくてね"
+   },
+   {
+    "row": 36,
+    "page": 38,
+    "number": "53 / 137",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 37,
+    "page": 39,
+    "number": "54 / 137",
+    "inkBottom": 471.2,
+    "boxBottom": 498,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "……歌は、鳴りやむと消えてしまうんだね"
+   },
+   {
+    "row": 38,
+    "page": 40,
+    "number": "55 / 137",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "じゃあ、あたし、あしたも歌いに来るよ"
+   },
+   {
+    "row": 39,
+    "page": 41,
+    "number": "56 / 137",
+    "inkBottom": 471.2,
+    "boxBottom": 498,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "うん。……今のも、とっておきたかったなあ"
+   },
+   {
+    "row": 40,
+    "page": 42,
+    "number": "57 / 137",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 41,
+    "page": 43,
+    "number": "58 / 137",
+    "inkBottom": 489.8,
+    "boxBottom": 498,
+    "bodyScroll": 0,
+    "lines": 1,
+    "dialogue": "誕生日も、来てくれるよね？"
+   },
+   {
+    "row": 42,
+    "page": 44,
+    "number": "59 / 137",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 3,
+    "dialogue": "誕生日には、ずっと消えない歌を聞かせてあげる"
+   },
+   {
+    "row": 43,
+    "page": 45,
+    "number": "60 / 137",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "……歌もだけど、お父さんもだよ？"
+   },
+   {
+    "row": 44,
+    "page": 46,
+    "number": "61 / 137",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 45,
+    "page": 47,
+    "number": "62 / 137",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 46,
+    "page": 48,
+    "number": "63 / 137",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 47,
+    "page": 49,
+    "number": "64 / 137",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 48,
+    "page": 50,
+    "number": "65 / 137",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 49,
+    "page": 51,
+    "number": "66 / 137",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "……今日はね、一回で起きてあげるのに"
+   },
+   {
+    "row": 50,
+    "page": 52,
+    "number": "67 / 137",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 51,
+    "page": 53,
+    "number": "68 / 137",
+    "inkBottom": 495.6,
+    "boxBottom": 498,
+    "bodyScroll": 0,
+    "lines": 3,
+    "dialogue": "外に出た人が帰ってこられるように、鍵はかけないっちー"
+   },
+   {
+    "row": 52,
+    "page": 54,
+    "number": "69 / 137",
+    "inkBottom": 489.8,
+    "boxBottom": 498,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "ココア、持ってきたっちー。寒いと手がかじかむっちー"
+   },
+   {
+    "row": 53,
+    "page": 55,
+    "number": "70 / 137",
+    "inkBottom": 489.8,
+    "boxBottom": 498,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "お父さんは、ゆうべ歌の旅に出たんだって"
+   },
+   {
+    "row": 54,
+    "page": 56,
+    "number": "71 / 137",
+    "inkBottom": 471.2,
+    "boxBottom": 498,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "……帰ってきたら、あたし、もう一回寝るね"
+   },
+   {
+    "row": 55,
+    "page": 57,
+    "number": "72 / 137",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 56,
+    "page": 58,
+    "number": "73 / 137",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 57,
+    "page": 59,
+    "number": "74 / 137",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 1,
+    "dialogue": "……あれ？ 口は動いてるのに"
+   },
+   {
+    "row": 58,
+    "page": 60,
+    "number": "75 / 137",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 59,
+    "page": 61,
+    "number": "76 / 137",
+    "inkBottom": 489.8,
+    "boxBottom": 498,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "わっ、みゅあ！ いつ入ってきたっちー？"
+   },
+   {
+    "row": 60,
+    "page": 62,
+    "number": "77 / 137",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "ね、まだ聞こえるよ。通りの、あの笛……"
+   },
+   {
+    "row": 61,
+    "page": 63,
+    "number": "78 / 137",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 62,
+    "page": 64,
+    "number": "79 / 137",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 63,
+    "page": 65,
+    "number": "80 / 137",
+    "inkBottom": 471.2,
+    "boxBottom": 498,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "みゅあ、見て。手、振り返してくれたっちー"
+   },
+   {
+    "row": 64,
+    "page": 66,
+    "number": "81 / 137",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 65,
+    "page": 67,
+    "number": "82 / 137",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 0
+   }
+  ]
+ },
+ {
+  "sub": "end-direct",
+  "route": "直接",
+  "W": 349,
+  "H": 568,
+  "display": "案",
+  "count": 66,
+  "warnings": [],
+  "issues": [],
+  "errors": [],
+  "lines": [
+   {
+    "row": 1,
+    "page": 1,
+    "number": "16 / 136",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 2,
+    "page": 2,
+    "number": "17 / 136",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 3,
+    "page": 3,
+    "number": "18 / 136",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "パン屋さんのつづき、ぼくも歌うっちー♪"
+   },
+   {
+    "row": 4,
+    "page": 4,
+    "number": "19 / 136",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 1,
+    "dialogue": "じゃ、さいごはふたりでね！"
+   },
+   {
+    "row": 5,
+    "page": 5,
+    "number": "20 / 136",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 6,
+    "page": 6,
+    "number": "21 / 136",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 7,
+    "page": 7,
+    "number": "22 / 136",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "おはよう、みゅあ。今日はもう起きてるかな？"
+   },
+   {
+    "row": 8,
+    "page": 8,
+    "number": "23 / 136",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "……まだだよ。もう一回、起こして？"
+   },
+   {
+    "row": 9,
+    "page": 9,
+    "number": "24 / 136",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "おや。うちの布団は、寝たまま返事ができるのか"
+   },
+   {
+    "row": 10,
+    "page": 10,
+    "number": "25 / 136",
+    "inkBottom": 477,
+    "boxBottom": 498,
+    "bodyScroll": 0,
+    "lines": 3,
+    "dialogue": "だって、あたしが先に起きたら、お父さんの番がないぢゃん♪"
+   },
+   {
+    "row": 11,
+    "page": 11,
+    "number": "26 / 136",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "ね、あたしの誕生日も、お父さんが来てくれる？"
+   },
+   {
+    "row": 12,
+    "page": 12,
+    "number": "27 / 136",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 3,
+    "dialogue": "うん。誕生日の朝は、いちばんきれいな鐘を鳴らして、起こしに来るよ"
+   },
+   {
+    "row": 13,
+    "page": 13,
+    "number": "28 / 136",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 14,
+    "page": 14,
+    "number": "29 / 136",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 1,
+    "dialogue": "え、あたしのとこ？ ……ラー！"
+   },
+   {
+    "row": 15,
+    "page": 15,
+    "number": "30 / 136",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 3,
+    "dialogue": "そこ。よく届いたね。広場のいちばん後ろの人も振り向いたよ"
+   },
+   {
+    "row": 16,
+    "page": 16,
+    "number": "31 / 136",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 17,
+    "page": 17,
+    "number": "32 / 136",
+    "inkBottom": 471.2,
+    "boxBottom": 498,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "ぼく、いちばん後ろのお客さんだっちー！"
+   },
+   {
+    "row": 18,
+    "page": 18,
+    "number": "33 / 136",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "じゃあ、そこまで届いたら、手を振ってね"
+   },
+   {
+    "row": 19,
+    "page": 19,
+    "number": "34 / 136",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 20,
+    "page": 20,
+    "number": "35 / 136",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 21,
+    "page": 21,
+    "number": "36 / 136",
+    "inkBottom": 471.2,
+    "boxBottom": 498,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "ここ、どう書いたら、お母さんの声になるかなあ"
+   },
+   {
+    "row": 22,
+    "page": 22,
+    "number": "37 / 136",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "そこに「お母さん」って書いとけばいいぢゃん"
+   },
+   {
+    "row": 23,
+    "page": 23,
+    "number": "38 / 136",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 24,
+    "page": 24,
+    "number": "39 / 136",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 1,
+    "dialogue": "……ぜんぶ、あたしのとこ？"
+   },
+   {
+    "row": 25,
+    "page": 25,
+    "number": "40 / 136",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 26,
+    "page": 26,
+    "number": "41 / 136",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 27,
+    "page": 27,
+    "number": "42 / 136",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 28,
+    "page": 28,
+    "number": "43 / 136",
+    "inkBottom": 471.2,
+    "boxBottom": 498,
+    "bodyScroll": 0,
+    "lines": 1,
+    "dialogue": "……ここだよ。手、出してよ"
+   },
+   {
+    "row": 29,
+    "page": 29,
+    "number": "44 / 136",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 30,
+    "page": 30,
+    "number": "45 / 136",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 31,
+    "page": 31,
+    "number": "46 / 136",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 32,
+    "page": 32,
+    "number": "47 / 136",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 33,
+    "page": 33,
+    "number": "48 / 136",
+    "inkBottom": 471.2,
+    "boxBottom": 498,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "あれ？ 楽譜の向こうに、お父さんの指が見えるっちー"
+   },
+   {
+    "row": 34,
+    "page": 34,
+    "number": "49 / 136",
+    "inkBottom": 489.8,
+    "boxBottom": 498,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "あっ。「お母さん」って、ほんとに書いてくれたんだ"
+   },
+   {
+    "row": 35,
+    "page": 35,
+    "number": "50 / 136",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "歌いだす前に、ちょっと笑うだろう。……"
+   },
+   {
+    "row": 35,
+    "page": 36,
+    "number": "51 / 136",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 1,
+    "dialogue": "あそこも、書いておきたくてね"
+   },
+   {
+    "row": 36,
+    "page": 37,
+    "number": "52 / 136",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 37,
+    "page": 38,
+    "number": "53 / 136",
+    "inkBottom": 471.2,
+    "boxBottom": 498,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "……歌は、鳴りやむと消えてしまうんだね"
+   },
+   {
+    "row": 38,
+    "page": 39,
+    "number": "54 / 136",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "じゃあ、あたし、あしたも歌いに来るよ"
+   },
+   {
+    "row": 39,
+    "page": 40,
+    "number": "55 / 136",
+    "inkBottom": 471.2,
+    "boxBottom": 498,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "うん。……今のも、とっておきたかったなあ"
+   },
+   {
+    "row": 40,
+    "page": 41,
+    "number": "56 / 136",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 41,
+    "page": 42,
+    "number": "57 / 136",
+    "inkBottom": 489.8,
+    "boxBottom": 498,
+    "bodyScroll": 0,
+    "lines": 1,
+    "dialogue": "誕生日も、来てくれるよね？"
+   },
+   {
+    "row": 42,
+    "page": 43,
+    "number": "58 / 136",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "誕生日には、ずっと消えない歌を聞かせてあげる"
+   },
+   {
+    "row": 43,
+    "page": 44,
+    "number": "59 / 136",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "……歌もだけど、お父さんもだよ？"
+   },
+   {
+    "row": 44,
+    "page": 45,
+    "number": "60 / 136",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 45,
+    "page": 46,
+    "number": "61 / 136",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 46,
+    "page": 47,
+    "number": "62 / 136",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 47,
+    "page": 48,
+    "number": "63 / 136",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 48,
+    "page": 49,
+    "number": "64 / 136",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 49,
+    "page": 50,
+    "number": "65 / 136",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "……今日はね、一回で起きてあげるのに"
+   },
+   {
+    "row": 50,
+    "page": 51,
+    "number": "66 / 136",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 51,
+    "page": 52,
+    "number": "67 / 136",
+    "inkBottom": 477,
+    "boxBottom": 498,
+    "bodyScroll": 0,
+    "lines": 3,
+    "dialogue": "外に出た人が帰ってこられるように、鍵はかけないっちー"
+   },
+   {
+    "row": 52,
+    "page": 53,
+    "number": "68 / 136",
+    "inkBottom": 489.8,
+    "boxBottom": 498,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "ココア、持ってきたっちー。寒いと手がかじかむっちー"
+   },
+   {
+    "row": 53,
+    "page": 54,
+    "number": "69 / 136",
+    "inkBottom": 489.8,
+    "boxBottom": 498,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "お父さんは、ゆうべ歌の旅に出たんだって"
+   },
+   {
+    "row": 54,
+    "page": 55,
+    "number": "70 / 136",
+    "inkBottom": 471.2,
+    "boxBottom": 498,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "……帰ってきたら、あたし、もう一回寝るね"
+   },
+   {
+    "row": 55,
+    "page": 56,
+    "number": "71 / 136",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 56,
+    "page": 57,
+    "number": "72 / 136",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 57,
+    "page": 58,
+    "number": "73 / 136",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 1,
+    "dialogue": "……あれ？　口は動いてるのに"
+   },
+   {
+    "row": 58,
+    "page": 59,
+    "number": "74 / 136",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 59,
+    "page": 60,
+    "number": "75 / 136",
+    "inkBottom": 489.8,
+    "boxBottom": 498,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "わっ、みゅあ！ いつ入ってきたっちー？"
+   },
+   {
+    "row": 60,
+    "page": 61,
+    "number": "76 / 136",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "ね、まだ聞こえるよ。通りの、あの笛……"
+   },
+   {
+    "row": 61,
+    "page": 62,
+    "number": "77 / 136",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 62,
+    "page": 63,
+    "number": "78 / 136",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 63,
+    "page": 64,
+    "number": "79 / 136",
+    "inkBottom": 471.2,
+    "boxBottom": 498,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "みゅあ、見て。手、振り返してくれたっちー"
+   },
+   {
+    "row": 64,
+    "page": 65,
+    "number": "80 / 136",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 65,
+    "page": 66,
+    "number": "81 / 136",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 0
+   }
+  ]
+ },
+ {
+  "sub": "end-direct",
+  "route": "直接",
+  "W": 359,
+  "H": 568,
+  "display": "案",
+  "count": 66,
+  "warnings": [],
+  "issues": [],
+  "errors": [],
+  "lines": [
+   {
+    "row": 1,
+    "page": 1,
+    "number": "16 / 132",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 2,
+    "page": 2,
+    "number": "17 / 132",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 3,
+    "page": 3,
+    "number": "18 / 132",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "パン屋さんのつづき、ぼくも歌うっちー♪"
+   },
+   {
+    "row": 4,
+    "page": 4,
+    "number": "19 / 132",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 1,
+    "dialogue": "じゃ、さいごはふたりでね！"
+   },
+   {
+    "row": 5,
+    "page": 5,
+    "number": "20 / 132",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 6,
+    "page": 6,
+    "number": "21 / 132",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 7,
+    "page": 7,
+    "number": "22 / 132",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "おはよう、みゅあ。今日はもう起きてるかな？"
+   },
+   {
+    "row": 8,
+    "page": 8,
+    "number": "23 / 132",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "……まだだよ。もう一回、起こして？"
+   },
+   {
+    "row": 9,
+    "page": 9,
+    "number": "24 / 132",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "おや。うちの布団は、寝たまま返事ができるのか"
+   },
+   {
+    "row": 10,
+    "page": 10,
+    "number": "25 / 132",
+    "inkBottom": 471.2,
+    "boxBottom": 498,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "だって、あたしが先に起きたら、お父さんの番がないぢゃん♪"
+   },
+   {
+    "row": 11,
+    "page": 11,
+    "number": "26 / 132",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "ね、あたしの誕生日も、お父さんが来てくれる？"
+   },
+   {
+    "row": 12,
+    "page": 12,
+    "number": "27 / 132",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 3,
+    "dialogue": "うん。誕生日の朝は、いちばんきれいな鐘を鳴らして、起こしに来るよ"
+   },
+   {
+    "row": 13,
+    "page": 13,
+    "number": "28 / 132",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 14,
+    "page": 14,
+    "number": "29 / 132",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 1,
+    "dialogue": "え、あたしのとこ？ ……ラー！"
+   },
+   {
+    "row": 15,
+    "page": 15,
+    "number": "30 / 132",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 3,
+    "dialogue": "そこ。よく届いたね。広場のいちばん後ろの人も振り向いたよ"
+   },
+   {
+    "row": 16,
+    "page": 16,
+    "number": "31 / 132",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 17,
+    "page": 17,
+    "number": "32 / 132",
+    "inkBottom": 471.2,
+    "boxBottom": 498,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "ぼく、いちばん後ろのお客さんだっちー！"
+   },
+   {
+    "row": 18,
+    "page": 18,
+    "number": "33 / 132",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "じゃあ、そこまで届いたら、手を振ってね"
+   },
+   {
+    "row": 19,
+    "page": 19,
+    "number": "34 / 132",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 20,
+    "page": 20,
+    "number": "35 / 132",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 21,
+    "page": 21,
+    "number": "36 / 132",
+    "inkBottom": 471.2,
+    "boxBottom": 498,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "ここ、どう書いたら、お母さんの声になるかなあ"
+   },
+   {
+    "row": 22,
+    "page": 22,
+    "number": "37 / 132",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "そこに「お母さん」って書いとけばいいぢゃん"
+   },
+   {
+    "row": 23,
+    "page": 23,
+    "number": "38 / 132",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 24,
+    "page": 24,
+    "number": "39 / 132",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 1,
+    "dialogue": "……ぜんぶ、あたしのとこ？"
+   },
+   {
+    "row": 25,
+    "page": 25,
+    "number": "40 / 132",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 26,
+    "page": 26,
+    "number": "41 / 132",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 27,
+    "page": 27,
+    "number": "42 / 132",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 28,
+    "page": 28,
+    "number": "43 / 132",
+    "inkBottom": 471.2,
+    "boxBottom": 498,
+    "bodyScroll": 0,
+    "lines": 1,
+    "dialogue": "……ここだよ。手、出してよ"
+   },
+   {
+    "row": 29,
+    "page": 29,
+    "number": "44 / 132",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 30,
+    "page": 30,
+    "number": "45 / 132",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 31,
+    "page": 31,
+    "number": "46 / 132",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 32,
+    "page": 32,
+    "number": "47 / 132",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 33,
+    "page": 33,
+    "number": "48 / 132",
+    "inkBottom": 471.2,
+    "boxBottom": 498,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "あれ？ 楽譜の向こうに、お父さんの指が見えるっちー"
+   },
+   {
+    "row": 34,
+    "page": 34,
+    "number": "49 / 132",
+    "inkBottom": 489.8,
+    "boxBottom": 498,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "あっ。「お母さん」って、ほんとに書いてくれたんだ"
+   },
+   {
+    "row": 35,
+    "page": 35,
+    "number": "50 / 132",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "歌いだす前に、ちょっと笑うだろう。……"
+   },
+   {
+    "row": 35,
+    "page": 36,
+    "number": "51 / 132",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 1,
+    "dialogue": "あそこも、書いておきたくてね"
+   },
+   {
+    "row": 36,
+    "page": 37,
+    "number": "52 / 132",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 37,
+    "page": 38,
+    "number": "53 / 132",
+    "inkBottom": 471.2,
+    "boxBottom": 498,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "……歌は、鳴りやむと消えてしまうんだね"
+   },
+   {
+    "row": 38,
+    "page": 39,
+    "number": "54 / 132",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "じゃあ、あたし、あしたも歌いに来るよ"
+   },
+   {
+    "row": 39,
+    "page": 40,
+    "number": "55 / 132",
+    "inkBottom": 471.2,
+    "boxBottom": 498,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "うん。……今のも、とっておきたかったなあ"
+   },
+   {
+    "row": 40,
+    "page": 41,
+    "number": "56 / 132",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 41,
+    "page": 42,
+    "number": "57 / 132",
+    "inkBottom": 489.8,
+    "boxBottom": 498,
+    "bodyScroll": 0,
+    "lines": 1,
+    "dialogue": "誕生日も、来てくれるよね？"
+   },
+   {
+    "row": 42,
+    "page": 43,
+    "number": "58 / 132",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "誕生日には、ずっと消えない歌を聞かせてあげる"
+   },
+   {
+    "row": 43,
+    "page": 44,
+    "number": "59 / 132",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "……歌もだけど、お父さんもだよ？"
+   },
+   {
+    "row": 44,
+    "page": 45,
+    "number": "60 / 132",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 45,
+    "page": 46,
+    "number": "61 / 132",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 46,
+    "page": 47,
+    "number": "62 / 132",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 47,
+    "page": 48,
+    "number": "63 / 132",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 48,
+    "page": 49,
+    "number": "64 / 132",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 49,
+    "page": 50,
+    "number": "65 / 132",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "……今日はね、一回で起きてあげるのに"
+   },
+   {
+    "row": 50,
+    "page": 51,
+    "number": "66 / 132",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 51,
+    "page": 52,
+    "number": "67 / 132",
+    "inkBottom": 477,
+    "boxBottom": 498,
+    "bodyScroll": 0,
+    "lines": 3,
+    "dialogue": "外に出た人が帰ってこられるように、鍵はかけないっちー"
+   },
+   {
+    "row": 52,
+    "page": 53,
+    "number": "68 / 132",
+    "inkBottom": 489.8,
+    "boxBottom": 498,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "ココア、持ってきたっちー。寒いと手がかじかむっちー"
+   },
+   {
+    "row": 53,
+    "page": 54,
+    "number": "69 / 132",
+    "inkBottom": 489.8,
+    "boxBottom": 498,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "お父さんは、ゆうべ歌の旅に出たんだって"
+   },
+   {
+    "row": 54,
+    "page": 55,
+    "number": "70 / 132",
+    "inkBottom": 471.2,
+    "boxBottom": 498,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "……帰ってきたら、あたし、もう一回寝るね"
+   },
+   {
+    "row": 55,
+    "page": 56,
+    "number": "71 / 132",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 56,
+    "page": 57,
+    "number": "72 / 132",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 57,
+    "page": 58,
+    "number": "73 / 132",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 1,
+    "dialogue": "……あれ？　口は動いてるのに"
+   },
+   {
+    "row": 58,
+    "page": 59,
+    "number": "74 / 132",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 59,
+    "page": 60,
+    "number": "75 / 132",
+    "inkBottom": 489.8,
+    "boxBottom": 498,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "わっ、みゅあ！ いつ入ってきたっちー？"
+   },
+   {
+    "row": 60,
+    "page": 61,
+    "number": "76 / 132",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "ね、まだ聞こえるよ。通りの、あの笛……"
+   },
+   {
+    "row": 61,
+    "page": 62,
+    "number": "77 / 132",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 62,
+    "page": 63,
+    "number": "78 / 132",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 63,
+    "page": 64,
+    "number": "79 / 132",
+    "inkBottom": 471.2,
+    "boxBottom": 498,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "みゅあ、見て。手、振り返してくれたっちー"
+   },
+   {
+    "row": 64,
+    "page": 65,
+    "number": "80 / 132",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 65,
+    "page": 66,
+    "number": "81 / 132",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 0
+   }
+  ]
+ },
+ {
+  "sub": "end-direct",
+  "route": "直接",
+  "W": 372,
+  "H": 568,
+  "display": "案",
+  "count": 65,
+  "warnings": [],
+  "issues": [],
+  "errors": [],
+  "lines": [
+   {
+    "row": 1,
+    "page": 1,
+    "number": "16 / 124",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 2,
+    "page": 2,
+    "number": "17 / 124",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 3,
+    "page": 3,
+    "number": "18 / 124",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "パン屋さんのつづき、ぼくも歌うっちー♪"
+   },
+   {
+    "row": 4,
+    "page": 4,
+    "number": "19 / 124",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 1,
+    "dialogue": "じゃ、さいごはふたりでね！"
+   },
+   {
+    "row": 5,
+    "page": 5,
+    "number": "20 / 124",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 6,
+    "page": 6,
+    "number": "21 / 124",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 7,
+    "page": 7,
+    "number": "22 / 124",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "おはよう、みゅあ。今日はもう起きてるかな？"
+   },
+   {
+    "row": 8,
+    "page": 8,
+    "number": "23 / 124",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "……まだだよ。もう一回、起こして？"
+   },
+   {
+    "row": 9,
+    "page": 9,
+    "number": "24 / 124",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "おや。うちの布団は、寝たまま返事ができるのか"
+   },
+   {
+    "row": 10,
+    "page": 10,
+    "number": "25 / 124",
+    "inkBottom": 471.2,
+    "boxBottom": 498,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "だって、あたしが先に起きたら、お父さんの番がないぢゃん♪"
+   },
+   {
+    "row": 11,
+    "page": 11,
+    "number": "26 / 124",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "ね、あたしの誕生日も、お父さんが来てくれる？"
+   },
+   {
+    "row": 12,
+    "page": 12,
+    "number": "27 / 124",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 3,
+    "dialogue": "うん。誕生日の朝は、いちばんきれいな鐘を鳴らして、起こしに来るよ"
+   },
+   {
+    "row": 13,
+    "page": 13,
+    "number": "28 / 124",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 14,
+    "page": 14,
+    "number": "29 / 124",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 1,
+    "dialogue": "え、あたしのとこ？　……ラー！"
+   },
+   {
+    "row": 15,
+    "page": 15,
+    "number": "30 / 124",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 3,
+    "dialogue": "そこ。よく届いたね。広場のいちばん後ろの人も振り向いたよ"
+   },
+   {
+    "row": 16,
+    "page": 16,
+    "number": "31 / 124",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 17,
+    "page": 17,
+    "number": "32 / 124",
+    "inkBottom": 471.2,
+    "boxBottom": 498,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "ぼく、いちばん後ろのお客さんだっちー！"
+   },
+   {
+    "row": 18,
+    "page": 18,
+    "number": "33 / 124",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "じゃあ、そこまで届いたら、手を振ってね"
+   },
+   {
+    "row": 19,
+    "page": 19,
+    "number": "34 / 124",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 20,
+    "page": 20,
+    "number": "35 / 124",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 21,
+    "page": 21,
+    "number": "36 / 124",
+    "inkBottom": 471.2,
+    "boxBottom": 498,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "ここ、どう書いたら、お母さんの声になるかなあ"
+   },
+   {
+    "row": 22,
+    "page": 22,
+    "number": "37 / 124",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "そこに「お母さん」って書いとけばいいぢゃん"
+   },
+   {
+    "row": 23,
+    "page": 23,
+    "number": "38 / 124",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 24,
+    "page": 24,
+    "number": "39 / 124",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 1,
+    "dialogue": "……ぜんぶ、あたしのとこ？"
+   },
+   {
+    "row": 25,
+    "page": 25,
+    "number": "40 / 124",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 26,
+    "page": 26,
+    "number": "41 / 124",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 27,
+    "page": 27,
+    "number": "42 / 124",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 28,
+    "page": 28,
+    "number": "43 / 124",
+    "inkBottom": 471.2,
+    "boxBottom": 498,
+    "bodyScroll": 0,
+    "lines": 1,
+    "dialogue": "……ここだよ。手、出してよ"
+   },
+   {
+    "row": 29,
+    "page": 29,
+    "number": "44 / 124",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 30,
+    "page": 30,
+    "number": "45 / 124",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 31,
+    "page": 31,
+    "number": "46 / 124",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 32,
+    "page": 32,
+    "number": "47 / 124",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 33,
+    "page": 33,
+    "number": "48 / 124",
+    "inkBottom": 471.2,
+    "boxBottom": 498,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "あれ？ 楽譜の向こうに、お父さんの指が見えるっちー"
+   },
+   {
+    "row": 34,
+    "page": 34,
+    "number": "49 / 124",
+    "inkBottom": 489.8,
+    "boxBottom": 498,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "あっ。「お母さん」って、ほんとに書いてくれたんだ"
+   },
+   {
+    "row": 35,
+    "page": 35,
+    "number": "50 / 124",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 3,
+    "dialogue": "歌いだす前に、ちょっと笑うだろう。……あそこも、書いておきたくてね"
+   },
+   {
+    "row": 36,
+    "page": 36,
+    "number": "51 / 124",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 37,
+    "page": 37,
+    "number": "52 / 124",
+    "inkBottom": 471.2,
+    "boxBottom": 498,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "……歌は、鳴りやむと消えてしまうんだね"
+   },
+   {
+    "row": 38,
+    "page": 38,
+    "number": "53 / 124",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "じゃあ、あたし、あしたも歌いに来るよ"
+   },
+   {
+    "row": 39,
+    "page": 39,
+    "number": "54 / 124",
+    "inkBottom": 471.2,
+    "boxBottom": 498,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "うん。……今のも、とっておきたかったなあ"
+   },
+   {
+    "row": 40,
+    "page": 40,
+    "number": "55 / 124",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 41,
+    "page": 41,
+    "number": "56 / 124",
+    "inkBottom": 489.8,
+    "boxBottom": 498,
+    "bodyScroll": 0,
+    "lines": 1,
+    "dialogue": "誕生日も、来てくれるよね？"
+   },
+   {
+    "row": 42,
+    "page": 42,
+    "number": "57 / 124",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "誕生日には、ずっと消えない歌を聞かせてあげる"
+   },
+   {
+    "row": 43,
+    "page": 43,
+    "number": "58 / 124",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 1,
+    "dialogue": "……歌もだけど、お父さんもだよ？"
+   },
+   {
+    "row": 44,
+    "page": 44,
+    "number": "59 / 124",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 45,
+    "page": 45,
+    "number": "60 / 124",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 46,
+    "page": 46,
+    "number": "61 / 124",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 47,
+    "page": 47,
+    "number": "62 / 124",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 48,
+    "page": 48,
+    "number": "63 / 124",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 49,
+    "page": 49,
+    "number": "64 / 124",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "……今日はね、一回で起きてあげるのに"
+   },
+   {
+    "row": 50,
+    "page": 50,
+    "number": "65 / 124",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 51,
+    "page": 51,
+    "number": "66 / 124",
+    "inkBottom": 477,
+    "boxBottom": 498,
+    "bodyScroll": 0,
+    "lines": 3,
+    "dialogue": "外に出た人が帰ってこられるように、鍵はかけないっちー"
+   },
+   {
+    "row": 52,
+    "page": 52,
+    "number": "67 / 124",
+    "inkBottom": 489.8,
+    "boxBottom": 498,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "ココア、持ってきたっちー。寒いと手がかじかむっちー"
+   },
+   {
+    "row": 53,
+    "page": 53,
+    "number": "68 / 124",
+    "inkBottom": 489.8,
+    "boxBottom": 498,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "お父さんは、ゆうべ歌の旅に出たんだって"
+   },
+   {
+    "row": 54,
+    "page": 54,
+    "number": "69 / 124",
+    "inkBottom": 471.2,
+    "boxBottom": 498,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "……帰ってきたら、あたし、もう一回寝るね"
+   },
+   {
+    "row": 55,
+    "page": 55,
+    "number": "70 / 124",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 56,
+    "page": 56,
+    "number": "71 / 124",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 57,
+    "page": 57,
+    "number": "72 / 124",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 1,
+    "dialogue": "……あれ？　口は動いてるのに"
+   },
+   {
+    "row": 58,
+    "page": 58,
+    "number": "73 / 124",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 59,
+    "page": 59,
+    "number": "74 / 124",
+    "inkBottom": 471.2,
+    "boxBottom": 498,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "わっ、みゅあ！ いつ入ってきたっちー？"
+   },
+   {
+    "row": 60,
+    "page": 60,
+    "number": "75 / 124",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "ね、まだ聞こえるよ。通りの、あの笛……"
+   },
+   {
+    "row": 61,
+    "page": 61,
+    "number": "76 / 124",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 62,
+    "page": 62,
+    "number": "77 / 124",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 63,
+    "page": 63,
+    "number": "78 / 124",
+    "inkBottom": 471.2,
+    "boxBottom": 498,
+    "bodyScroll": 0,
+    "lines": 2,
+    "dialogue": "みゅあ、見て。手、振り返してくれたっちー"
+   },
+   {
+    "row": 64,
+    "page": 64,
+    "number": "79 / 124",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 0
+   },
+   {
+    "row": 65,
+    "page": 65,
+    "number": "80 / 124",
+    "inkBottom": 486,
+    "boxBottom": 490,
+    "bodyScroll": 0,
+    "lines": 0
+   }
+  ]
+ }
+]
