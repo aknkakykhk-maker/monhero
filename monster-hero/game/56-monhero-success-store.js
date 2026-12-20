@@ -157,6 +157,7 @@ const msxLoad = () => {
           calc: MASMON_CALC,
           apt: AMG_APT,
           init: AMG_INIT,
+          atkNames: typeof HERO_ATK_NAMES !== 'undefined' ? HERO_ATK_NAMES : null,
           techs: typeof ASSISTANT_MASMON_TECHS !== 'undefined' ? ASSISTANT_MASMON_TECHS : null,
           types: typeof MONSTER_TYPE_OF !== 'undefined' ? MONSTER_TYPE_OF : null,
           monsters: typeof ALL_PLAYER_MONSTERS !== 'undefined' ? ALL_PLAYER_MONSTERS : null,
@@ -1798,6 +1799,7 @@ const msxNameGuard = raw => {
   return t;
 };
 const msxAptOf = sp => {
+  if (typeof msxSuc !== 'undefined' && msxSuc && msxSuc.SUC && typeof msxSuc.SUC.aptStr === 'function') return msxSuc.SUC.aptStr(sp).split('');
   const a = typeof AMG_APT !== 'undefined' && AMG_APT && typeof AMG_APT[sp] === 'string' && AMG_APT[sp].length === 6 ? AMG_APT[sp] : 'CCCCCC';
   return a.split('');
 };

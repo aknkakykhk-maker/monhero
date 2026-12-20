@@ -3017,6 +3017,12 @@ const xmasCuts = {
   13: [[78, 95, 'g10']],
   14: [[38, 43, 'memory1'], [74, 79, 'memory2'], [97, 100, 'memory3'], [116, 122, 'g13'], [146, 157, 'memory4']]
 };
+const xmasIchikaSlots = [[17, 20], [216, 219], [268, 269], [85, 89], [343, 345], [104, 105], [167, 169], [332, 335], [30, 33], [243, 243], [152, 154], [200, 203], [106, 109], [53, 55]];
+function xmasIchikaFile(n, i) {
+  const range = xmasIchikaSlots[n - 1];
+  if (!range || i < range[0] || i > range[1]) return null;
+  return 'images/xmas-special-2026/ichika/ep' + String(n).padStart(2, '0') + '-r' + String(range[0]).padStart(4, '0') + '.webp';
+}
 function xmasVisible(row, episode, progress) {
   const who = row[1];
   return episode === 14 || !who.includes('心の声') || progress.thoughts && (!who.endsWith('*') || progress.last === 13);
@@ -3039,6 +3045,12 @@ const XmasSpecial = ({
   const [hide, setHide] = useState(false);
   const [index, setIndex] = useState(false);
   const latestWrite = useRef(null);
+  const insertImage = useRef(null);
+  const [readyFile, setReadyFile] = useState(null);
+  const bindInsertImage = useCallback(img => {
+    insertImage.current = img;
+    if (!img) setReadyFile(null);
+  }, []);
   useEffect(() => {
     const controller = new AbortController();
     const script = fetch('data/xmas-special-2026.json', {
@@ -3080,6 +3092,15 @@ const XmasSpecial = ({
   const i = rows && line < rows.length ? line : 0;
   const [body, who, scene, music, se] = rows?.[i] || [];
   const cg = xmasCuts[n]?.find(([a, b]) => i >= a && i <= b)?.[2];
+  const insertFile = reading && !cg ? xmasIchikaFile(n, i) : null;
+  const showInsert = !!insertFile && readyFile === insertFile;
+  const onInsertLoad = async e => {
+    const img = e.currentTarget;
+    try {
+      if (img.decode) await img.decode();
+      if (insertImage.current === img && img.naturalWidth > 0) setReadyFile(insertFile);
+    } catch (_) {}
+  };
   const open = (ch, start = 0) => {
     const pages = book[ch][1];
     if (start >= pages.length) start = 0;
@@ -3123,6 +3144,15 @@ const XmasSpecial = ({
       .fl-chapter{font:900 20px/1.5 "Noto Serif CJK JP",serif;letter-spacing:.06em;color:#fff6df;text-shadow:0 2px 5px #000}
       .fl-chapter small{display:block;color:#ffdc94;font-size:13px;letter-spacing:.3em}
       .fl-choice-row{display:flex;justify-content:space-between;align-items:center;font-size:13px;border-top:1px solid #fff3;margin-top:4px}
+      .mh-flower .fl-page.fl-has-insert{display:grid;grid-template-rows:minmax(0,1fr) auto;align-items:stretch;justify-items:center;justify-content:stretch;gap:8px}
+      .mh-flower .fl-page.fl-insert-only{grid-template-rows:minmax(0,1fr);gap:0}
+      .fl-insert-sheet{min-width:0;min-height:0;width:100%;position:relative;pointer-events:none}
+      .fl-insert-sheet>img{position:absolute;inset:0;width:100%;height:100%;box-sizing:border-box;object-fit:contain;padding:44px 0 8px}
+      .fl-insert-only .fl-insert-sheet>img{padding:0}
+      @media(orientation:landscape) and (min-width:560px){
+        .mh-flower .fl-page.fl-has-insert:not(.fl-insert-only){grid-template-columns:minmax(0,3fr) minmax(0,2fr);grid-template-rows:minmax(0,1fr);gap:16px}
+        .fl-has-insert:not(.fl-insert-only) .fl-paper{align-self:center}
+      }
       .fl-glow{position:absolute;inset:-20px;z-index:-1;background:center/cover;filter:blur(18px) brightness(.52)}
       @keyframes flIn{from{opacity:.25;transform:translateY(4px)}}
       @media(prefers-reduced-motion:no-preference){.fl-paper,.fl-frame>img{animation:flIn .2s ease-out}}
@@ -3135,6 +3165,28 @@ const XmasSpecial = ({
       .fl-actor{position:absolute;bottom:17%;height:67%;aspect-ratio:2/3;left:48%;transform:translateX(-50%)}
       .fl-actor>img,.fl-pet img{position:absolute;width:100%;height:100%;object-fit:contain}
       .fl-pet{position:absolute;width:min(60vw,42vh);aspect-ratio:1;bottom:21%;right:-3%}
+      /* 立ち絵が増える段落だけ、本文と見出しの残りの高さを舞台に渡す。本文は元のボタンのまま。 */
+      .fl-cast-frame{display:contents}
+      .fl-cast-frame>img{position:absolute;inset:0;z-index:-1}
+      .fl-guest-stage{pointer-events:none;display:grid;position:relative;isolation:isolate;flex:1;min-height:0;min-width:0;
+        width:100%;max-width:860px;align-self:center;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);
+        gap:2px 4px;padding:clamp(12px,3vh,30px) 2px 20px}
+      .fl-guest-stage[data-seats="1"]{grid-template-columns:1fr}
+      .fl-seat{min-width:0;min-height:0;position:relative;display:grid;place-items:center;container-type:size}
+      .fl-guest img{position:absolute;inset:0;width:100%!important;height:100%!important;object-fit:contain;object-position:center bottom;display:block;transform:none!important}
+      .fl-seat>.fl-actor,.fl-seat>.fl-pet{position:relative;inset:auto!important;transform:none!important;max-width:100%;max-height:100%}
+      .fl-seat>.fl-actor{width:100%;width:min(100cqw,66.667cqh);height:auto;aspect-ratio:2/3}
+      .fl-seat>.fl-pet{width:100%;width:min(100cqw,100cqh);height:auto;aspect-ratio:1}
+      .fl-seat>.fl-actor>img,.fl-seat>.fl-pet>img{inset:0}
+      .mh-flower .fl-cast-frame~button.fl-page,.mh-flower .fl-cast-frame~button.fl-page:active{flex:none;position:static;transform:none;overflow:visible}
+      .fl-cast-frame~.fl-page:before{content:"";position:absolute;inset:0}
+      @media(orientation:portrait){
+        .fl-guest-stage[data-seats="3"]>.fl-seat:first-child{grid-column:span 2}
+      }
+      @media(orientation:landscape){
+        .fl-guest-stage{grid-auto-flow:column;grid-template-columns:none;grid-auto-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);padding:3px min(7vw,60px) 16px}
+      }
+      @media(prefers-reduced-motion:no-preference){.fl-guest>img,.fl-guest>span{animation:flIn .2s ease-out}}
       .mh-flower .fl-page{flex:1;min-height:0;display:flex;align-items:end;justify-content:center;padding:0;background:none;border:0;box-shadow:none;transform:none}
       .fl-paper{width:min(100%,740px);background:linear-gradient(110deg,#101c38f7,#172f52ef);border:2px solid var(--ink,#94aed1);box-shadow:0 4px 10px #03061c88;border-radius:16px;padding:14px 18px;text-align:left;font-size:clamp(15px,4.2vw,18px);line-height:1.65;min-height:128px;text-shadow:0 1px 2px #000}
       .fl-paper b{display:table;color:#10162a;background:var(--ink);padding:2px 14px;border-radius:16px;font-size:13px;margin:-28px 0 9px;box-shadow:0 2px 4px #131d38}
@@ -3187,7 +3239,7 @@ const XmasSpecial = ({
     })
   }, "心の声\u3000", thoughts ? 'あり' : 'なし'), React.createElement("button", {
     onClick: () => setIndex(true)
-  }, "お話を選ぶ"))))) : React.createElement(React.Fragment, null, React.createElement(XmasIllustration, {
+  }, "お話を選ぶ"))))) : React.createElement(React.Fragment, null, !showInsert && React.createElement(XmasIllustration, {
     n,
     i,
     scene,
@@ -3196,10 +3248,22 @@ const XmasSpecial = ({
     cg,
     hide
   }), React.createElement("button", {
-    className: "fl-page",
+    className: 'fl-page' + (showInsert ? ' fl-has-insert' + (hide ? ' fl-insert-only' : '') : ''),
     "aria-label": hide ? '文章に戻る' : '次へ',
     onClick: () => hide ? setHide(false) : move(1)
-  }, !hide && React.createElement("span", {
+  }, insertFile && React.createElement("span", {
+    key: insertFile,
+    className: "fl-insert-sheet",
+    style: showInsert ? undefined : {
+      display: 'none'
+    }
+  }, React.createElement("img", {
+    ref: bindInsertImage,
+    src: insertFile,
+    alt: "",
+    decoding: "async",
+    onLoad: onInsertLoad
+  })), !hide && React.createElement("span", {
     className: "fl-paper",
     key: i,
     style: {
@@ -3207,6 +3271,195 @@ const XmasSpecial = ({
     }
   }, React.createElement("small", null, i === rows.length - 1 ? '表紙へ' : '▼'), who && React.createElement("b", null, who.replace('*', '')), body))));
 };
+const xmasSpecialExpressions = {
+  1: {
+    happy: [22, 23, 25, 33, 34, 51, 55, 56, 66, 71, 80, 82, 83, 90, 91, 104, 116, 125, 126, 141, 162, 173, 185],
+    excited: [11, 24, 41, 43, 61, 65, 73, 74, 99, 101, 108, 118, 147, 153],
+    wink: [53, 62, 92, 106, 111, 119, 121, 124, 158, 176, 184],
+    surprise: [12, 13, 28, 29, 39, 40, 48, 54, 72, 77, 79, 102, 122, 145, 149, 151, 171],
+    troubled: [18, 20, 21, 26, 30, 36, 47, 49, 59, 67, 68, 78, 84, 86, 94, 105, 107, 109, 155, 160, 165, 175, 177],
+    angry: [35, 52, 85, 93, 112]
+  },
+  2: {
+    happy: [16, 19, 24, 32, 39, 52, 73, 107, 137, 139, 145, 146, 188, 197, 207, 221, 242, 246, 253, 255, 274, 276, 280, 288, 299, 307, 308, 321],
+    excited: [12, 22, 27, 37, 62, 64, 74, 76, 117, 120, 124, 130, 191, 198, 241, 247, 269, 278, 285, 287, 311, 313, 322],
+    wink: [21, 46, 53, 114, 119, 121, 185, 217, 232, 234, 266, 291, 320],
+    surprise: [13, 43, 65, 75, 102, 127, 136, 141, 157, 162, 169, 194, 196, 227, 239, 240, 254, 290, 305, 326],
+    troubled: [9, 10, 33, 34, 44, 55, 66, 67, 68, 78, 147, 164, 172, 184, 201, 226, 231, 248, 250, 261, 265, 279, 293],
+    angry: [36, 51, 138, 235, 256, 281]
+  },
+  3: {
+    happy: [10, 23, 35, 39, 46, 54, 60, 64, 73, 80, 93, 107, 124, 131, 135, 146, 192, 193, 195, 197, 211, 213, 219, 228, 254, 258, 265, 266, 281],
+    excited: [0, 29, 44, 48, 56, 62, 65, 71, 74, 84, 99, 106, 118, 130, 147, 159, 168, 177, 179, 189, 240, 260],
+    wink: [4, 12, 37, 49, 61, 75, 88, 141, 196, 244, 263, 287],
+    surprise: [3, 21, 25, 34, 38, 42, 47, 72, 87, 122, 133, 137, 161, 167, 180, 183, 218, 226, 250, 253, 261, 273, 304],
+    troubled: [15, 24, 27, 31, 43, 45, 51, 57, 89, 91, 117, 123, 134, 140, 144, 148, 163, 170, 174, 194, 208, 221, 264, 267],
+    angry: [18, 145, 285]
+  },
+  4: {
+    happy: [18, 19, 42, 44, 62, 65, 81, 90, 101, 129, 140, 151, 163, 203, 217, 221, 230, 231, 269, 291, 299, 305, 348],
+    excited: [4, 22, 35, 40, 94, 98, 104, 158, 225, 232, 245, 251, 276, 285, 300, 303, 309],
+    wink: [107, 109, 236, 304, 306],
+    surprise: [16, 26, 30, 37, 51, 61, 80, 83, 97, 112, 116, 146, 164, 206, 223, 228, 235, 258, 272, 288, 294, 307, 320, 325],
+    troubled: [9, 33, 56, 89, 108, 114, 119, 122, 145, 148, 171, 224, 237, 296, 324, 328, 329, 330, 331, 343, 345, 347, 362, 364, 365, 366, 368]
+  },
+  5: {
+    happy: [8, 15, 64, 78, 93, 108, 112, 125, 137, 144, 183, 232, 253, 255, 263, 276, 302, 333, 335, 348, 356],
+    excited: [3, 14, 60, 76, 84, 89, 107, 130, 139, 184, 186, 226, 241, 260, 266, 275, 294, 303, 354],
+    wink: [9, 58, 62, 98, 143, 268, 272, 299, 349],
+    surprise: [32, 34, 46, 53, 63, 96, 104, 110, 118, 136, 140, 142, 185, 224, 227, 242, 243, 246, 250, 270, 273, 284, 312, 323, 327],
+    troubled: [41, 43, 48, 50, 57, 99, 120, 123, 124, 149, 155, 158, 160, 163, 170, 180, 181, 187, 201, 202, 203, 204, 206, 207, 208, 210, 213, 214, 236, 239, 247, 274, 283, 287, 290, 291, 292, 313],
+    angry: [65]
+  },
+  6: {
+    happy: [0, 10, 13, 38, 57, 66, 77, 105, 127, 128, 137, 143, 147, 148, 180, 184, 185, 187, 197, 225, 235, 242, 265, 275, 289, 297, 303, 305, 328, 331, 344, 348, 352, 363, 367, 369, 398, 405, 418, 425],
+    excited: [6, 14, 18, 46, 59, 70, 88, 124, 144, 145, 182, 196, 211, 220, 259, 266, 286, 293, 309, 318, 336, 388, 391, 408, 419, 422, 428],
+    wink: [17, 33, 43, 62, 67, 74, 99, 116, 181, 188, 198, 214, 237, 247, 288, 307, 315, 340, 351, 366, 386],
+    surprise: [9, 22, 24, 55, 60, 64, 69, 75, 76, 101, 107, 134, 139, 201, 215, 219, 224, 232, 236, 244, 248, 249, 250, 257, 267, 282, 291, 311, 316, 327, 332, 334, 338, 345, 347, 349, 350, 356, 370, 404, 406, 421],
+    troubled: [8, 54, 63, 65, 72, 78, 98, 106, 112, 115, 213, 216, 222, 226, 241, 246, 276, 278, 279, 287, 292, 308, 323, 324, 329, 342, 346, 407, 409, 411],
+    angry: [25, 56, 71, 97, 231, 243, 251, 254, 310, 330]
+  },
+  7: {
+    happy: [6, 21, 27, 33, 47, 66, 79, 81, 101, 109, 140, 146, 161, 165, 197, 208, 235, 243],
+    excited: [0, 2, 7, 15, 19, 25, 30, 61, 65, 103, 108, 121, 147, 156, 162, 169, 198, 217],
+    wink: [3, 23, 34, 80, 107, 145, 195],
+    surprise: [1, 35, 38, 43, 59, 77, 93, 159, 168, 222, 234],
+    troubled: [26, 28, 36, 46, 75, 84, 86, 88, 89, 90, 158, 178, 184, 187]
+  },
+  8: {
+    happy: [11, 13, 26, 50, 85, 100, 110, 242],
+    excited: [20, 21, 49, 52, 83],
+    surprise: [3, 16, 25, 37, 56, 65, 79, 81, 88, 109, 138, 153, 159, 169, 190],
+    troubled: [34, 45, 47, 62, 67, 69, 75, 97, 118, 126, 129, 130, 131, 133, 134, 136, 141, 142, 149, 151, 152, 154, 155, 161, 163, 168, 171, 172, 179, 182, 185, 188, 189, 192, 193, 198, 199, 202, 203, 206, 209, 218, 238]
+  },
+  9: {
+    surprise: [100, 106, 111, 117, 120, 125, 126, 130, 134, 136, 296, 298, 305],
+    troubled: [101, 104, 109, 114, 116, 118, 121, 123, 128, 129, 132, 133, 137, 143, 145, 146, 301, 311, 315, 316],
+    crying: [122, 299, 323, 324, 326],
+    angry: [138, 148, 290, 292, 306]
+  },
+  10: {
+    excited: [154, 263],
+    surprise: [15, 24, 26, 27, 33, 69, 81, 84, 99, 116, 132, 142, 145, 168, 181, 185, 194, 202, 259, 275, 281, 286, 321, 322, 339],
+    troubled: [5, 31, 39, 42, 55, 57, 58, 61, 62, 63, 75, 76, 78, 92, 93, 94, 95, 103, 110, 111, 117, 119, 120, 163, 172, 174, 195, 199, 203, 210, 219, 237, 239, 269, 293, 296, 298, 315, 317, 329, 332, 333],
+    crying: [30, 176, 217, 252],
+    angry: [20, 41, 43, 46, 49, 51, 86, 87, 100, 101, 104, 121, 122, 205, 208, 282, 288, 308, 324, 343]
+  },
+  11: {
+    happy: [57, 74, 92, 101, 107, 125, 202, 217, 304, 318, 320],
+    excited: [61, 73, 131, 135, 144, 205, 310, 314],
+    surprise: [9, 46, 54, 59, 64, 70, 86, 103, 115, 147, 153, 158, 168, 283, 286, 288, 327],
+    troubled: [36, 68, 71, 108, 117, 118, 163, 169, 173, 188, 189, 190, 195, 197, 301],
+    crying: [80, 332],
+    angry: [121, 126, 132, 206, 220]
+  },
+  12: {
+    happy: [161, 162, 184, 195, 201, 202, 208, 212, 250, 252],
+    excited: [199, 251, 253],
+    wink: [192, 210],
+    surprise: [15, 25, 144, 198, 233, 243, 255],
+    troubled: [0, 4, 5, 8, 12, 17, 22, 146, 175, 178, 179, 206, 209, 225, 234, 236, 242],
+    crying: [18, 21, 28, 31, 32, 34, 150, 151, 153, 207]
+  },
+  13: {
+    happy: [9, 14, 60, 72, 104, 119],
+    excited: [97, 102, 110, 120],
+    wink: [10, 111, 115],
+    surprise: [2, 5, 22, 114, 121],
+    troubled: [6, 23, 67, 71],
+    angry: [96]
+  }
+};
+const xmasSpecialRabbitFaces = {
+  1: [[0, 6, 'worry'], [138, 138, 'worry'], [143, 143, 'worry'], [147, 148, 'worry'], [150, 169, 'worry'], [174, 180, 'worry']],
+  2: [[101, 110, 'worry'], [150, 154, 'joy'], [160, 165, 'weak'], [166, 177, 'worry'], [178, 181, 'weak'], [194, 202, 'joy'], [210, 215, 'worry'], [221, 225, 'joy'], [246, 248, 'joy'], [264, 265, 'worry'], [274, 281, 'joy'], [307, 309, 'joy']],
+  3: [[70, 93, 'worry'], [101, 200, 'worry'], [219, 230, 'joy'], [239, 243, 'worry'], [275, 279, 'worry'], [307, 312, 'sleep']],
+  4: [[0, 0, 'sleep'], [30, 34, 'worry'], [40, 44, 'joy'], [80, 83, 'worry'], [112, 118, 'worry'], [136, 144, 'joy'], [153, 183, 'worry'], [184, 185, 'eyesShut'], [186, 186, 'worry'], [196, 198, 'joy'], [199, 202, 'worry'], [205, 208, 'worry'], [209, 210, 'eyesShut'], [211, 211, 'peek'], [212, 214, 'worry'], [219, 226, 'joy'], [257, 262, 'worry'], [271, 287, 'joy'], [300, 316, 'joy'], [317, 333, 'weak'], [334, 335, 'inPain'], [336, 344, 'weak'], [353, 360, 'weak'], [361, 370, 'sleep']],
+  5: [[12, 19, 'joy'], [24, 78, 'worry'], [95, 105, 'joy'], [113, 121, 'worry'], [138, 144, 'joy'], [260, 269, 'joy'], [300, 311, 'joy'], [331, 342, 'joy'], [348, 361, 'joy']],
+  6: [[38, 51, 'joy'], [87, 94, 'joy'], [119, 125, 'worry'], [137, 143, 'joy'], [179, 192, 'joy'], [211, 215, 'joy'], [260, 267, 'joy'], [295, 310, 'joy'], [360, 366, 'worry'], [387, 392, 'joy'], [402, 418, 'joy'], [428, 430, 'joy']],
+  7: [[4, 18, 'joy'], [58, 64, 'joy'], [84, 90, 'worry'], [107, 120, 'worry'], [137, 170, 'joy'], [182, 195, 'worry'], [202, 202, 'worry'], [205, 206, 'worry'], [214, 216, 'worry'], [236, 240, 'joy'], [249, 251, 'sleep']],
+  8: [[0, 0, 'sleep'], [13, 19, 'joy'], [27, 31, 'joy'], [52, 57, 'joy'], [59, 68, 'weak'], [69, 72, 'worry'], [82, 93, 'joy'], [95, 104, 'weak'], [113, 114, 'joy'], [115, 124, 'weak'], [125, 129, 'sleep'], [130, 136, 'eyesShut'], [137, 138, 'weak'], [141, 145, 'worry'], [185, 209, 'worry'], [220, 227, 'worry'], [242, 243, 'joy'], [246, 247, 'sleep'], [248, 248, 'inPain'], [249, 267, 'weak'], [268, 275, 'worry'], [276, 279, 'weak'], [280, 282, 'inPain'], [283, 292, 'worry'], [293, 300, 'weak'], [301, 306, 'worry'], [313, 324, 'worry'], [325, 331, 'weak'], [332, 338, 'worry'], [339, 345, 'weak']],
+  9: [[28, 38, 'weak'], [39, 47, 'worry'], [48, 55, 'weak'], [56, 67, 'worry'], [68, 74, 'weak'], [75, 76, 'worry'], [151, 158, 'weak'], [159, 210, 'worry'], [296, 296, 'worry'], [330, 330, 'worry']],
+  10: [[26, 26, 'worry'], [172, 172, 'weak'], [182, 182, 'worry'], [189, 189, 'worry'], [211, 223, 'weak'], [224, 243, 'worry'], [244, 251, 'weak'], [260, 267, 'worry'], [268, 274, 'weak'], [275, 292, 'worry'], [293, 307, 'weak'], [308, 337, 'worry'], [338, 349, 'weak']],
+  11: [[0, 3, 'worry'], [4, 8, 'weak'], [9, 11, 'worry'], [12, 13, 'eyesShut'], [332, 333, 'sleep']],
+  12: [[0, 34, 'sleep'], [62, 75, 'joy'], [81, 84, 'worry'], [92, 98, 'worry'], [140, 140, 'sleep'], [141, 146, 'weak'], [147, 149, 'joy'], [159, 162, 'sleep'], [175, 181, 'worry'], [194, 204, 'joy'], [207, 211, 'worry'], [212, 221, 'joy'], [243, 257, 'joy'], [262, 263, 'sleep'], [270, 270, 'sleep'], [273, 276, 'joy']],
+  13: [[33, 34, 'joy'], [41, 41, 'joy'], [48, 48, 'joy'], [76, 77, 'joy'], [96, 100, 'joy'], [101, 103, 'worry'], [104, 107, 'joy'], [115, 126, 'joy']],
+  14: [[6, 14, 'joy'], [21, 30, 'joy'], [44, 44, 'sleep'], [51, 57, 'worry'], [61, 66, 'worry'], [80, 86, 'worry'], [94, 96, 'joy'], [101, 103, 'joy'], [104, 113, 'worry'], [123, 131, 'worry'], [139, 145, 'worry'], [158, 165, 'worry'], [166, 171, 'weak'], [172, 187, 'worry'], [191, 206, 'worry'], [209, 214, 'worry'], [220, 226, 'worry']]
+};
+const xmasSpecialGestures = {
+  5: {
+    280: ['momosuke', 'wink']
+  },
+  7: {
+    4: ['momosuke', 'wink'],
+    5: ['mua', 'excited']
+  }
+};
+const xmasSpecialWrist = {
+  regular: {
+    normal: [73.3, 50.1, -32],
+    happy: [75.2, 13.7, 36],
+    excited: [59.5, 35.2, -18],
+    wink: [64.5, 43, 32],
+    surprise: [52.8, 28.4, -16],
+    troubled: [56.4, 36.7, -27],
+    crying: [67.8, 47.1, -25],
+    angry: [64, 44.1, 43]
+  },
+  santa: {
+    normal: [72, 51.4, -32],
+    happy: [75, 14, 34],
+    excited: [58.2, 37, -19],
+    wink: [64.5, 44, 32],
+    surprise: [54, 31, -18],
+    troubled: [58.2, 41.2, -21],
+    crying: [68, 51.8, -32],
+    angry: [64.5, 45, 40]
+  }
+};
+function xmasSpecialBraceletStyle(costume, mood) {
+  const [x, y, angle] = xmasSpecialWrist[costume ? 'santa' : 'regular'][mood];
+  return {
+    width: costume ? '10%' : '9%',
+    height: 'auto',
+    left: x + '%',
+    top: y + '%',
+    transform: 'translate(-50%,-50%) rotate(' + angle + 'deg)'
+  };
+}
+function XmasSpecialRabbitFace({
+  face
+}) {
+  const peek = face === 'peek';
+  if (!peek && face !== 'eyesShut' && face !== 'inPain') return React.createElement("img", {
+    src: xmasArt(face),
+    alt: ""
+  });
+  const mouth = face === 'inPain' ? 'weak' : 'worry';
+  const clipPath = peek ? 'polygon(50% 0,100% 0,100% 100%,47.5% 100%,47.5% 47%,50% 47%)' : 'inset(47.5% 47.5% 49.75%)';
+  return React.createElement(React.Fragment, null, React.createElement("img", {
+    src: xmasArt('sleep'),
+    alt: "",
+    style: peek ? {
+      clipPath: 'inset(0 50% 0 0)'
+    } : undefined
+  }), React.createElement("img", {
+    src: xmasArt(mouth),
+    alt: "",
+    style: {
+      clipPath
+    }
+  }));
+}
+const xmasSpecialDraArt = (costume, mood) => {
+  const d = typeof ASSISTANTS !== 'undefined' ? ASSISTANTS.find(a => a.id === 'dra') : null;
+  return d ? assistantArtFile(`${d.imageDir}/${costume ? 'santa/' : ''}${d.imagePrefix}_${mood}.PNG`) : null;
+};
+const xmasGuestSpans = [null, [[32, 37, "Suezo"], [38, 82, "Golem"], [115, 125, "Illumine,Dreamy"]], [[26, 55, "Metalner"], [76, 78, "Metalner"], [119, 136, "Metalner"], [268, 293, "Metalner"], [314, 320, "Metalner"]], [[2, 5, "Iblis"], [6, 65, "Iblis,Ark"], [76, 99, "Ark,Iblis"], [198, 203, "Ark,Iblis"], [204, 238, "Iblis"], [243, 268, "Ark,Iblis"], [278, 278, "Iblis"], [291, 295, "Iblis"]], [[85, 152, "Suezo"], [161, 245, "Golem"], [253, 283, "Illumine,Dreamy"], [284, 352, "Illumine,Dreamy"]], [[12, 16, "Iblis"]], [[19, 26, "Metalner"], [117, 120, "Iblis"], [154, 181, "Iblis"], [183, 192, "Metalner,Iblis"], [238, 240, "Golem"], [395, 399, "Iblis"], [417, 426, "Iblis"], [427, 429, "Iblis,Metalner"]], [[7, 16, "Metalner"], [17, 17, "Iblis,Metalner"], [18, 24, "Metalner"], [29, 36, "Suezo"], [41, 42, "Suezo"], [60, 60, "Suezo"], [62, 72, "Illumine,Dreamy"], [105, 148, "Illumine,Dreamy"], [166, 167, "Iblis"], [194, 215, "Iblis"], [245, 250, "Iblis"]], [[8, 17, "Iblis"], [106, 137, "Iblis"], [225, 230, "Iblis"], [244, 247, "Iblis"], [307, 312, "Iblis"]], [[77, 81, "Iblis"], [82, 94, "Iblis"], [96, 105, "Iblis"], [140, 147, "Iblis"], [180, 184, "Dino"], [190, 210, "Dino"], [282, 294, "Dino"]], [[4, 23, "Dino"], [36, 42, "Dino"], [43, 45, "Illumine,Dino"], [46, 48, "Metalner,Dino"], [49, 50, "Orihime,Dino"], [51, 53, "KenshiMocchi,Dino"], [79, 80, "Ark"], [82, 86, "Illumine,Dino"], [87, 105, "KenshiMocchi,Dino"], [106, 112, "Dino"], [113, 117, "KenshiMocchi,Dino"], [118, 122, "Dino"], [123, 123, "Illumine,Dino"], [124, 125, "Orihime,Dino"], [133, 192, "Dino"], [196, 203, "Golem,Dino"], [204, 211, "Golem,Suezo"], [323, 323, "Orihime"], [325, 325, "KenshiMocchi"], [326, 326, "Metalner,Illumine"]], [[10, 19, "Dino"], [35, 38, "Dino,KenshiMocchi"], [39, 39, "Illumine,Orihime"], [40, 40, "Golem"], [52, 57, "Illumine"], [58, 64, "Metalner"], [65, 65, "KenshiMocchi,Dino"], [66, 72, "Golem"], [121, 131, "Golem,Dino"], [132, 144, "Suezo,Dino"], [145, 148, "Suezo,Dino"], [149, 154, "Dino"], [155, 162, "Golem,Dino"], [163, 177, "Dino"], [179, 182, "Dino"], [183, 185, "KenshiMocchi,Dino"], [191, 198, "Dino"], [204, 218, "Illumine,Dino"], [219, 224, "Orihime,Dino"], [225, 241, "Dino"], [250, 252, "Illumine,Dino"], [253, 258, "Orihime,Dino"], [259, 279, "Dino"], [280, 286, "Dino"], [287, 288, "KenshiMocchi,Dino"], [289, 290, "Illumine,Dino"], [291, 302, "Dino"], [303, 303, "KenshiMocchi"]], [[62, 75, "Ark"], [169, 203, "Iblis"], [214, 216, "Metalner"], [217, 225, "Dino"], [234, 236, "Golem"], [245, 246, "Iblis"], [269, 275, "Iblis"]], [[16, 18, "Iblis"], [34, 36, "Iblis"], [75, 112, "Iblis"], [113, 125, "Iblis"]], [[2, 30, "Ark"], [31, 43, "Ark"], [47, 53, "Ark"], [54, 60, "Ark"], [97, 100, "Ark"], [101, 109, "Ark"]]];
+function xmasGuestIds(n, i) {
+  const span = xmasGuestSpans[n]?.find(([start, end]) => start <= i && i <= end);
+  return span ? span[2].split(',') : [];
+}
 function XmasIllustration({
   n,
   i,
@@ -3227,17 +3480,28 @@ function XmasIllustration({
     'えるびん': 'erubin',
     'ドラ': 'dra'
   };
-  const id = cast[who];
-  const actor = who === 'イッサ博士' ? 'success/issa-hakase.png' : id === 'dra' ? 'assistant/' + (costume ? 'santa/' : '') + 'dra_normal.webp' : id ? 'assistant/fullbody/' + id + (costume ? '_santa' : '') + '.webp' : null;
+  const gesture = xmasSpecialGestures[n]?.[i];
+  const id = cast[who] || gesture?.[0];
+  const moods = xmasSpecialExpressions[n] || {};
+  const mood = gesture?.[1] || id && Object.keys(moods).find(key => moods[key].includes(i)) || 'normal';
+  const actor = who === 'イッサ博士' ? 'images/success/issa-hakase.png' : id === 'dra' ? xmasSpecialDraArt(costume, mood) : id ? assistantFullBodyImageOf(id + (costume ? '_santa' : ''), mood) : null;
   const bracelet = id === 'mua' && n >= 6 && !(n === 7 && i >= 239) && !(n === 8 && (i < 32 || i >= 231)) && !(n === 9 && i < 106);
   const bg = /意識/.test(scene) ? 'dark_void' : /屋外|研究所の外/.test(scene) ? 'xmas_snowfield_cliff' : /廊下/.test(scene) ? 'xmas_corridor_2f' : /研究所/.test(scene) ? 'lab' : /食卓/.test(scene) ? 'xmas_dining' : /みゅあの部屋/.test(scene) ? 'xmas_guest_room' : /大通り/.test(scene) ? 'monhero_plaza_evening' : /雪道/.test(scene) ? 'xmas_mountain_road' : /中庭|軒下|建物脇|物置前|玄関前/.test(scene) ? 'xmas_snowfield_dawn' : n === 1 || n === 6 || n === 7 || n === 8 && i > 230 ? 'xmas_hall_night' : 'xmas_hall_day';
   const [background, objectPosition] = bg === 'lab' ? xmasLab(scene) : ['images/story-bg/' + bg + '.jpg'];
   const form = n === 11 && i === 247 ? 'sword' : xmasForm(n, i);
   const small = form === 'halo' || form === 'flowers';
-  const face = /眠っ|眠り|目を閉じ|目を瞑/.test(body) ? 'sleep' : /苦し|力が抜け|動けな|寂し|息が荒/.test(body) ? 'weak' : /怖|怯え|驚い|不安|身を隠|震え/.test(body) ? 'worry' : /嬉し|喜ん|楽しい|跳ね|だいすき/.test(body) ? 'joy' : '';
+  const face = small && xmasSpecialRabbitFaces[n]?.find(([start, end]) => i >= start && i <= end)?.[2];
   const rabbit = who.includes('心の声') || /うさぎ|みゅアーク/.test(body) || (n === 1 ? i < 11 || i >= 150 : n === 9 ? i < 77 || i >= 151 && i < 211 : n === 13 ? i >= 73 : n !== 10 || i > 210);
+  const guests = cg ? [] : xmasGuestIds(n, i).map(sp => ALL_PLAYER_MONSTERS[sp] || UPCOMING_MONSTER_DRAFTS[sp]).filter(mon => mon?.imgUrl);
+  const onStage = guests.length > 0;
+  const Stage = onStage ? 'div' : React.Fragment,
+    Seat = onStage ? 'div' : React.Fragment;
+  const seats = guests.length + Number(!!actor) + Number(rabbit);
+  const seatProps = onStage ? {
+    className: 'fl-seat'
+  } : {};
   return React.createElement("div", {
-    className: "fl-frame"
+    className: onStage ? 'fl-frame fl-cast-frame' : 'fl-frame'
   }, cg && !hide && React.createElement("div", {
     className: "fl-glow",
     style: {
@@ -3259,31 +3523,22 @@ function XmasIllustration({
       objectPosition,
       filter: 'brightness(.77)'
     }
-  }), actor && React.createElement("div", {
+  }), React.createElement(Stage, onStage ? {
+    className: 'fl-guest-stage',
+    'data-seats': seats
+  } : {}, actor && React.createElement(Seat, seatProps, React.createElement("div", {
     className: "fl-actor",
     style: {
       left: rabbit ? '34%' : '50%'
     }
   }, React.createElement("img", {
-    src: 'images/' + actor,
+    src: actor,
     alt: ""
   }), bracelet && React.createElement("img", {
     src: xmasArt('bracelet'),
     alt: "",
-    style: costume ? {
-      width: '10%',
-      height: 'auto',
-      left: '65%',
-      top: '48%',
-      transform: 'rotate(-32deg)'
-    } : {
-      width: '9%',
-      height: 'auto',
-      left: '69%',
-      top: '48%',
-      transform: 'rotate(-32deg)'
-    }
-  })), rabbit && React.createElement("div", {
+    style: xmasSpecialBraceletStyle(costume, mood)
+  }))), rabbit && React.createElement(Seat, seatProps, React.createElement("div", {
     className: small ? 'fl-pet' : 'fl-actor',
     style: actor ? {
       left: '72%',
@@ -3296,37 +3551,192 @@ function XmasIllustration({
     key: form,
     src: xmasArt(form),
     alt: ""
-  }), small && face && React.createElement("img", {
-    src: xmasArt(face),
-    alt: ""
-  }))));
+  }), small && face && React.createElement(XmasSpecialRabbitFace, {
+    face: face
+  }))), guests.map(mon => React.createElement("div", {
+    key: mon.id,
+    className: "fl-seat fl-guest",
+    "data-xmas-guest": mon.id
+  }, React.createElement(DexMonsterArt, {
+    mon: mon,
+    alt: mon.name
+  }))))));
 }
+const xmasSpecialBgm = {
+  1: [[0, 'silence'], [11, 'original_prep'], [113, 'nv_snowfall'], [120, 'silence'], [128, 'original_profile'], [144, 'silence'], [178, 'original_profile']],
+  2: [[0, 'original_profile'], [16, 'original_prep'], [79, 'original_home'], [144, 'silence'], [151, 'original_profile'], [194, 'original_home'], [295, 'original_profile']],
+  3: [[0, 'original_prep'], [94, 'silence'], [100, 'original_battle'], [189, 'silence'], [201, 'original_profile'], [240, 'original_prep'], [270, 'fade'], [290, 'original_profile']],
+  4: [[0, 'original_profile'], [9, 'original_prep'], [84, 'original_home'], [153, 'silence'], [187, 'original_profile'], [238, 'nv_snowfall'], [257, 'silence'], [263, 'nv_snowfall'], [284, 'silence'], [310, 'nv_snowfall'], [324, 'silence']],
+  5: [[0, 'silence'], [71, 'original_profile'], [81, 'original_home'], [91, 'silence'], [122, 'original_profile'], [145, 'silence'], [152, 'melo_erfolg_piano'], [209, 'silence'], [226, 'original_prep'], [283, 'fade'], [294, 'original_profile'], [353, 'nv_snowfall'], [369, 'silence']],
+  6: [[0, 'original_prep'], [51, 'original_home'], [144, 'silence'], [151, 'original_home'], [193, 'original_prep'], [294, 'silence'], [295, 'melo_sparkling_pink_overture'], [318, 'original_prep'], [380, 'original_profile'], [419, 'silence'], [423, 'melo_sparkling_pink_overture']],
+  7: [[0, 'melo_sparkling_pink_overture'], [19, 'silence'], [29, 'original_prep'], [60, 'silence'], [68, 'original_profile'], [103, 'silence'], [122, 'nv_snowfall'], [156, 'silence'], [192, 'melo_erfolg_piano'], [223, 'silence'], [230, 'original_profile']],
+  8: [[0, 'original_profile'], [59, 'fade'], [105, 'original_profile'], [134, 'melo_erfolg_piano'], [153, 'fade'], [200, 'melo_erfolg_piano'], [248, 'silence'], [290, 'melo_erfolg_piano'], [306, 'silence']],
+  9: [[0, 'silence'], [45, 'melo_erfolg_piano'], [77, 'fade'], [125, 'melo_dullahan_clockwork_alt'], [151, 'silence'], [176, 'melo_dullahan_clockwork_alt'], [240, 'silence'], [293, 'senjou_no_shippuu'], [319, 'silence']],
+  10: [[0, 'silence'], [17, 'melo_dullahan_clockwork_alt'], [43, 'senjou_no_shippuu'], [57, 'fade'], [81, 'senjou_no_shippuu'], [166, 'silence'], [192, 'melo_dullahan_clockwork_alt'], [212, 'melo_erfolg_piano'], [260, 'melo_dullahan_clockwork_alt'], [290, 'silence']],
+  11: [[0, 'silence'], [13, 'melo_erfolg_piano'], [111, 'silence'], [121, 'senjou_no_shippuu'], [166, 'silence'], [183, 'melo_dullahan_clockwork_alt'], [221, 'fade'], [237, 'makutsu_no_senritsu'], [277, 'silence'], [306, 'original_profile'], [326, 'silence']],
+  12: [[0, 'silence'], [6, 'melo_erfolg_piano'], [35, 'silence'], [59, 'original_profile'], [84, 'silence'], [99, 'melo_erfolg_piano'], [112, 'silence'], [120, 'melo_erfolg_piano'], [140, 'silence'], [147, 'nv_snowfall'], [205, 'original_profile']],
+  13: [[0, 'silence'], [11, 'original_profile'], [21, 'fade'], [50, 'melo_erfolg_piano'], [73, 'original_home'], [108, 'silence'], [115, 'nv_snowfall']],
+  14: [[0, 'original_profile'], [44, 'silence'], [74, 'original_profile'], [80, 'silence'], [97, 'original_profile'], [104, 'silence'], [146, 'melo_erfolg_piano'], [158, 'silence'], [190, 'melo_dullahan_clockwork_alt'], [206, 'silence']]
+};
+const xmasSpecialFx = {
+  1: {
+    3: ['audio/se-xmas-gust.mp3', -12]
+  },
+  2: {
+    321: [null, -11]
+  },
+  3: {
+    190: [xmasSpecialSe['拍手と歓声'], -13]
+  },
+  4: {
+    153: ['audio/se-xmas-fall-heavy.mp3', -14],
+    155: ['audio/se-xmas-fall-heavy.mp3', -12],
+    159: ['audio/se-xmas-fall-heavy.mp3', -10],
+    284: [xmasSpecialSe['拍手'], -13]
+  },
+  5: {
+    20: ['audio/se-xmas-door-creak.mp3', -15],
+    81: ['audio/se-xmas-steps-snow.mp3', -7],
+    91: [null, -14],
+    113: ['audio/se-xmas-gust.mp3', -10],
+    145: ['audio/se-xmas-door-close.mp3', -15],
+    209: ['audio/se-xmas-gust.mp3', -11],
+    262: ['audio/se-xmas-steps-wood.mp3', -8],
+    369: ['audio/se-xmas-heartbeat-slow.mp3', -13]
+  },
+  6: {
+    419: [null, -11]
+  },
+  7: {
+    19: [null, -13],
+    60: [null, -13],
+    104: [xmasSpecialSe['拍手'], -14],
+    156: [null, -12],
+    223: ['audio/se-xmas-gust.mp3', -12]
+  },
+  8: {
+    306: ['audio/se-xmas-door-creak.mp3', -16],
+    320: ['audio/se-xmas-gust.mp3', -13],
+    322: ['audio/se-xmas-steps-snow.mp3', -9],
+    336: ['audio/se-xmas-gust.mp3', -11]
+  },
+  9: {
+    0: ['audio/nv-amb-boil.mp3', 4],
+    12: ['audio/se-xmas-knock-wood-2.mp3', -13],
+    38: ['audio/se-xmas-door-creak.mp3', -13],
+    81: ['audio/se-xmas-steps-wood.mp3', -9],
+    87: ['audio/se-xmas-gust.mp3', -13],
+    112: ['audio/se-xmas-gust.mp3', -10],
+    159: ['audio/se-raid-boom.mp3', -10],
+    164: ['audio/se-xmas-glass-break.mp3', -18],
+    175: ['audio/se-xmas-glass-break.mp3', -12],
+    195: ['audio/se-xmas-fall-heavy.mp3', -11],
+    227: ['audio/se-raid-boom.mp3', -13],
+    240: [null, -7],
+    262: ['audio/se-xmas-gust.mp3', -14],
+    279: ['audio/se-xmas-fall-heavy.mp3', -14],
+    319: ['audio/se-xmas-gust.mp3', -10]
+  },
+  10: {
+    0: ['audio/se-raid-boom.mp3', -9],
+    17: ['audio/se-xmas-fall-heavy.mp3', -11],
+    107: ['audio/se-xmas-fall-heavy.mp3', -11],
+    166: ['audio/se-raid-boom.mp3', -11],
+    192: ['audio/se-raid-boom.mp3', -10],
+    279: ['audio/se-bt-punch.mp3', -10],
+    290: ['audio/se-raid-boom-big.mp3', -10],
+    337: ['audio/se-xmas-fall-heavy.mp3', -13]
+  },
+  11: {
+    0: ['audio/se-xmas-fall-heavy.mp3', -11],
+    111: ['audio/se-raid-boom.mp3', -14],
+    123: ['audio/se-bt-punch.mp3', -10],
+    142: ['audio/se-xmas-fall-heavy.mp3', -12],
+    186: ['audio/se-raid-boom.mp3', -10],
+    237: ['audio/se-xmas-fall-heavy.mp3', -11],
+    277: ['audio/se-xmas-fall-heavy.mp3', -9]
+  },
+  12: {
+    85: ['audio/nv-amb-boil.mp3', 4],
+    140: ['audio/se-xmas-gust.mp3', -10],
+    247: ['audio/se-xmas-steps-snow.mp3', -7]
+  },
+  13: {
+    0: ['audio/se-xmas-knock-wood-2.mp3', -12]
+  },
+  14: {
+    44: ['audio/se-xmas-door-creak.mp3', -13],
+    54: ['audio/se-xmas-door-close.mp3', -16],
+    80: ['audio/se-xmas-steps-wood.mp3', -8],
+    104: ['audio/se-xmas-door-creak.mp3', -13],
+    110: ['audio/se-xmas-door-close.mp3', -14],
+    114: ['audio/nv-amb-boil.mp3', 4],
+    200: ['audio/se-xmas-steps-wood.mp3', -7],
+    206: ['audio/se-xmas-gust.mp3', -10],
+    223: ['audio/se-xmas-gust.mp3', -12]
+  }
+};
 function useXmasSpecialSound(reading, music, se, chapter, i) {
   const original = useRef(null);
+  const pending = useRef(null);
+  const episode = chapter + 1;
+  let bgm = 'silence';
+  if (reading) {
+    for (const [from, key] of xmasSpecialBgm[episode] || []) {
+      if (from > i) break;
+      bgm = key;
+    }
+  }
   useEffect(() => {
     original.current = Audio_.currentBgmKey();
     return () => {
-      if (original.current) Audio_.playBGM(original.current);else Audio_.stopBGM();
+      Audio_.stopBGM();
+      if (original.current) Audio_.playBGM(original.current);
     };
   }, []);
   useEffect(() => {
-    if (!reading) Audio_.playBGM('melo_dear_santa');else if (/停止|終了/.test(music)) Audio_.stopBGM();else Audio_.playBGM(/最終決戦/.test(music) ? 'melo_battle_5' : /戦闘|バトル/.test(music) ? 'original_battle' : /緊迫/.test(music) ? 'original_pro_battle_02' : /幻想|静か|ピアノ/.test(music) ? 'melo_erfolg_piano' : /ダンス/.test(music) ? 'melo_winter_fall' : 'melo_dear_santa');
-  }, [reading, music]);
+    if (pending.current) {
+      Audio_.stopBGM();
+      pending.current = null;
+    }
+    if (bgm === 'silence') {
+      Audio_.stopBGM();
+      return;
+    }
+    const request = bgm === 'fade' ? Audio_.fadeOutBGM(1200) : Audio_.fadeToBGM(bgm, 700);
+    pending.current = request;
+    const done = () => {
+      if (pending.current === request) pending.current = null;
+    };
+    request.then(done, done);
+  }, [bgm]);
   useEffect(() => {
-    const src = reading && xmasSpecialSe[se];
+    if (!reading || document.hidden) return;
+    const [file, db] = xmasSpecialFx[episode]?.[i] || [];
+    const src = xmasSpecialSe[se] || file;
     if (!src) return;
     let wanted = true,
       voice = null;
+    const stop = () => {
+      wanted = false;
+      voice?.stop(0);
+      voice = null;
+    };
+    const hide = () => {
+      if (document.hidden) stop();
+    };
+    document.addEventListener('visibilitychange', hide);
     Audio_.fgPlaySeFile(src, {
+      db,
       wanted: () => wanted
     }).then(player => {
       if (wanted) voice = player;else player?.stop(0);
     }).catch(() => {});
     return () => {
-      wanted = false;
-      voice?.stop(.05);
+      document.removeEventListener('visibilitychange', hide);
+      stop();
     };
-  }, [reading, se, chapter, i]);
+  }, [reading, se, episode, i]);
 }
 const XMAS_EVENT_POSTER_IMG = 'images/events/xmas-2026-event-wide.jpg';
 const XMAS_EVENT_POSTER_OPEN_IMG = null;
@@ -3493,6 +3903,22 @@ html.mh-lite-fx .mh-nv-vision .blur { -webkit-backdrop-filter: none !important; 
 html.mh-lite-fx .mh-nv-body-dim { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; background-color: rgba(0,0,0,.45); }
 `;
 const XMAS_EVENT_CSS = `
+.mh-fl-entry {display:block;width:100%;overflow:hidden;isolation:isolate;text-align:left;border:1px solid #ba995c;border-radius:12px;background:#142238;color:#fff3da;box-shadow:0 3px 0 #614b2f}
+.mh-fl-entry:active {transform:translateY(2px);box-shadow:0 1px 0 #614b2f}
+.mh-fl-entry-art {display:block;position:relative;background:#142238;min-width:0}
+.mh-fl-entry-art img {display:block;width:100%;height:auto;aspect-ratio:2/1;object-fit:contain}
+.mh-fl-new {position:absolute;right:8px;top:8px;background:#872730;color:#fff4da;border:1px solid #e8c67c;border-radius:4px;padding:2px 8px;font-size:11px;line-height:1.4}
+.mh-fl-entry-foot {display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px 10px;min-height:60px;border-top:1px solid #806948}
+.mh-fl-entry-detail {display:block;min-width:0;line-height:1.4}
+.mh-fl-entry-detail small,.mh-fl-entry-detail strong {display:block}
+.mh-fl-entry-detail small {font-size:11px;color:#e0c78f}.mh-fl-entry-detail strong {font-size:13px;color:#fff0db}
+.mh-fl-entry-go {display:inline-flex;flex:none;align-items:center;justify-content:center;gap:4px;min-height:44px;padding:0 12px;font-size:14px;font-weight:900;border-radius:8px;color:#fff2df;background:#932931;border:1px solid #dbad76;box-shadow:0 2px 0 #541f23}
+@media (orientation:landscape) and (max-height:520px) {
+  .mh-fl-entry {display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:center}
+  .mh-fl-entry-foot {display:grid;align-content:center;justify-content:center;border-top:none;gap:12px}
+  .mh-fl-entry-detail strong {font-size:16px}
+}
+
 .mh-xmas-shell { position: relative; isolation: isolate; background: radial-gradient(120% 60% at 50% 0%, #17305f 0%, #0b1733 45%, #060b1c 100%); }
 /* 雪は層ごと transform で動かす(background-position を動かすと画面全体を毎コマ描き直す・r1210-002 追記)。
    左へ40px・上へ260px広げ、模様の原点を background-position で戻す。見える雪の位置は前と同じ */
@@ -3819,6 +4245,45 @@ const XmasStoryRecord = ({
     className: "mh-xmas-mincho ml-1 text-[10px] tracking-[0.1em] text-[#a59c87]"
   }, "持っている栞(事件簿の「栞帳」で詳しく見られます)"))));
 };
+const XMAS_SPECIAL_ENTRY_ART = 'images/events/xmas-special-2026-notice-wide.jpg';
+const XMAS_SPECIAL_ENTRY_TITLE = '光の輪に花が咲くまで';
+const xmasSpecialPartName = n => n < 12 ? `第${n + 1}話` : n === 12 ? 'エピローグ' : 'エピソードゼロ';
+function xmasSpecialEntryProgress(b) {
+  if (!b) return 'しおりを確認中';
+  if (b.last === 0) return b.line > 0 ? '第1話を読書中' : '第1話から';
+  return b.last === 13 ? 'エピローグまで読了' : `第${b.last}話まで読了`;
+}
+function XmasSpecialEntryCard({
+  bookmark,
+  newPart,
+  onOpen
+}) {
+  return React.createElement("button", {
+    type: "button",
+    "data-xmas-special-entry": true,
+    onClick: onOpen,
+    className: "mh-fl-entry",
+    "aria-label": `特別編　${XMAS_SPECIAL_ENTRY_TITLE}　${xmasSpecialEntryProgress(bookmark)}　物語を進める`
+  }, React.createElement("span", {
+    className: "mh-fl-entry-art"
+  }, React.createElement("img", {
+    src: XMAS_SPECIAL_ENTRY_ART,
+    alt: XMAS_SPECIAL_ENTRY_TITLE,
+    width: "1000",
+    height: "500"
+  }), newPart != null && React.createElement("b", {
+    className: "mh-fl-new",
+    "aria-label": `${xmasSpecialPartName(newPart)}が新しく開きました`
+  }, "NEW")), React.createElement("span", {
+    className: "mh-fl-entry-foot"
+  }, React.createElement("span", {
+    className: "mh-fl-entry-detail"
+  }, React.createElement("strong", null, XMAS_SPECIAL_ENTRY_TITLE), React.createElement("small", null, xmasSpecialEntryProgress(bookmark))), React.createElement("span", {
+    className: "mh-fl-entry-go"
+  }, "物語を進める", React.createElement(ChevronRight, {
+    size: 16
+  }))));
+}
 const XmasStoryTab = ({
   version = 0,
   allOpen = false,
@@ -3829,6 +4294,24 @@ const XmasStoryTab = ({
   const [progress, setProgress] = useState(null);
   const [sel, setSel] = useState(null);
   const [special, setSpecial] = useState(false);
+  const [specialBookmark, setSpecialBookmark] = useState(null);
+  const [specialNew, setSpecialNew] = useState(null);
+  const previousBookmark = useRef(null);
+  useEffect(() => {
+    if (special || !XMAS_SPECIAL_OPEN || !allOpen && Date.now() < Date.parse(RAID_XMAS_EVENT.startAt)) return;
+    let alive = true;
+    xmasReadBookmark().then(b => {
+      if (!alive) return;
+      if (previousBookmark.current && b.last > previousBookmark.current.last && b.chapter === b.last && b.line === 0) setSpecialNew(b.last);
+      previousBookmark.current = b;
+      setSpecialBookmark(b);
+    }).catch(() => {
+      if (alive) setSpecialBookmark(null);
+    });
+    return () => {
+      alive = false;
+    };
+  }, [special, version, allOpen]);
   const [novelSave, setNovelSave] = useState(null);
   const nowMs = Date.now();
   useEffect(() => {
@@ -3876,10 +4359,14 @@ const XmasStoryTab = ({
   return React.createElement("div", {
     "data-xmas-story": true,
     className: "space-y-3"
-  }, XMAS_SPECIAL_OPEN && !preMain && React.createElement("button", {
-    className: "mh-xmas-frame w-full py-3 font-bold text-amber-50",
-    onClick: () => setSpecial(true)
-  }, "特別編\u3000光の輪に花が咲くまで"), !preMain && React.createElement("section", {
+  }, XMAS_SPECIAL_OPEN && !preMain && React.createElement(XmasSpecialEntryCard, {
+    bookmark: specialBookmark,
+    newPart: specialNew,
+    onOpen: () => {
+      setSpecialNew(null);
+      setSpecial(true);
+    }
+  }), !preMain && React.createElement("section", {
     "data-xmas-novel-entry": true
   }, React.createElement("button", {
     type: "button",
@@ -4334,6 +4821,98 @@ const XMAS_HOME_ENTRY_CSS = `
   [data-home-xmas-entry-strip]:has(~ [data-home-event-strip]) { top: calc(102px + env(safe-area-inset-top)); }
 }
 `;
+const XMAS_SPECIAL_HOME_NOTICE = 'xmas_special_2026_home_v1';
+let xmasSpecialGuideWriting = Promise.resolve();
+function XmasSpecialHomeGuide({
+  onOpen
+}) {
+  const [phase, setPhase] = useState('checking');
+  const [routeError, setRouteError] = useState(false);
+  const done = useRef(false);
+  useEffect(() => {
+    let alive = true,
+      timer;
+    (async () => {
+      await xmasSpecialGuideWriting;
+      const ids = normalizeSeenUpdateNoticeIds(await storeGet(UPDATE_NOTICE_SEEN_KEY, [], false));
+      if (!alive || ids.includes(XMAS_SPECIAL_HOME_NOTICE)) return;
+      const reveal = () => {
+        if (!alive) return;
+        if (document.querySelector('.mh-msheet,[role="dialog"][aria-modal="true"],dialog[open]')) {
+          timer = setTimeout(reveal, 450);
+          return;
+        }
+        setPhase('open');
+      };
+      timer = setTimeout(reveal, 250);
+    })().catch(() => {});
+    return () => {
+      alive = false;
+      clearTimeout(timer);
+    };
+  }, []);
+  const finish = async go => {
+    if (done.current) return;
+    done.current = true;
+    if (go) {
+      let opened = false;
+      try {
+        opened = await onOpen();
+      } catch (_) {}
+      if (!opened) {
+        done.current = false;
+        setRouteError(true);
+        return;
+      }
+    }
+    setPhase('done');
+    xmasSpecialGuideWriting = xmasSpecialGuideWriting.then(async () => {
+      const ids = normalizeSeenUpdateNoticeIds(await storeGet(UPDATE_NOTICE_SEEN_KEY, [], false));
+      if (!ids.includes(XMAS_SPECIAL_HOME_NOTICE)) await storeSet(UPDATE_NOTICE_SEEN_KEY, [...ids, XMAS_SPECIAL_HOME_NOTICE], false);
+    }).catch(() => {});
+  };
+  if (phase !== 'open') return null;
+  return React.createElement(ModalSheet, {
+    title: "クリスマス特別編",
+    label: XMAS_SPECIAL_ENTRY_TITLE,
+    onClose: () => finish(false),
+    dataProps: {
+      'data-xmas-special-home-guide': '1'
+    },
+    footer: React.createElement("div", {
+      className: "flex w-full gap-2"
+    }, React.createElement(PlateButton, {
+      thin: true,
+      className: "flex-1",
+      onClick: () => finish(false)
+    }, "閉じる"), React.createElement(PlateButton, {
+      className: "flex-1",
+      onClick: () => finish(true)
+    }, "物語へ"))
+  }, React.createElement("img", {
+    src: XMAS_SPECIAL_ENTRY_ART,
+    width: "1000",
+    height: "500",
+    alt: XMAS_SPECIAL_ENTRY_TITLE,
+    style: {
+      display: 'block',
+      width: '100%',
+      height: 'auto',
+      maxHeight: '32dvh',
+      objectFit: 'contain',
+      borderRadius: 8
+    }
+  }), React.createElement("p", {
+    className: "mt-2 text-[14px] font-black",
+    style: JA_LABEL_STYLE
+  }, XMAS_SPECIAL_ENTRY_TITLE), React.createElement("p", {
+    className: "text-[13px] font-bold leading-relaxed",
+    style: JA_LABEL_STYLE
+  }, "イベントの「物語」から、しおりの続きも読めます。"), routeError && React.createElement("p", {
+    role: "alert",
+    className: "text-[12px]"
+  }, "開けませんでした。もう一度お試しください。"));
+}
 const HomeXmasEventEntry = ({
   onOpen,
   preOpen = false
@@ -4409,1656 +4988,4 @@ const HomeXmasEventEntry = ({
       marginLeft: '.3em'
     }
   }, '\u00a0'), "3:59"))));
-};
-const XMAS_NOVEL_STORAGE_KEY = 'mh_xmas_novel_v1';
-const XMAS_NOVEL_READ_MAX = 15000;
-const XMAS_NOVEL_GAME = Object.freeze({
-  series: 'モンヒロ事件簿',
-  title: '呪いのセーブデータ',
-  sub: '十三番目の鐘'
-});
-const XMAS_NOVEL_OPEN_AT = '2026-11-28T10:00:00+09:00';
-const XMAS_NOVEL_CLOSE_AT = '2026-12-31T04:00:00+09:00';
-const xmasNovelPlayableAt = nowMs => {
-  const a = Date.parse(XMAS_NOVEL_OPEN_AT);
-  const b = Date.parse(XMAS_NOVEL_CLOSE_AT);
-  return Number.isFinite(nowMs) && nowMs >= a && nowMs < b;
-};
-const XMAS_NOVEL_CAST = Object.freeze([{
-  id: 'atsu',
-  name: 'あつ',
-  kind: 'assistant'
-}, {
-  id: 'myua',
-  name: 'みゅあ',
-  kind: 'assistant'
-}, {
-  id: 'sorashido',
-  name: 'ソラシド',
-  kind: 'assistant'
-}, {
-  id: 'kiki',
-  name: 'きき',
-  kind: 'assistant'
-}, {
-  id: 'momosuke',
-  name: 'ももすけ',
-  kind: 'assistant'
-}, {
-  id: 'dra',
-  name: 'ドラ',
-  kind: 'assistant'
-}, {
-  id: 'kyuko',
-  name: 'きゅうこ',
-  kind: 'assistant'
-}, {
-  id: 'erubin',
-  name: 'えるびん',
-  kind: 'assistant'
-}, {
-  id: 'ichika',
-  name: 'イチーカ',
-  kind: 'monster',
-  art: 'images/monsters/snegurochka.png',
-  face: 'images/monster-icons/face/snegurochka.png'
-}, {
-  id: 'mochimaru',
-  name: 'もちまる',
-  kind: 'monster',
-  art: 'images/monsters/mocchi.png',
-  face: 'images/monster-icons/face/mocchi.png'
-}, {
-  id: 'kuroba',
-  name: '黒羽',
-  full: '黒羽 宗一郎',
-  kind: 'guest',
-  art: 'images/story-guests/kuroba_full.png',
-  face: 'images/story-guests/kuroba_face.png',
-  tone: '#3b3f4a'
-}, {
-  id: 'shirase',
-  name: '白瀬',
-  full: '白瀬 雪絵',
-  kind: 'guest',
-  art: 'images/story-guests/shirase_full.png',
-  face: 'images/story-guests/shirase_face.png',
-  tone: '#5a6a86'
-}]);
-const XMAS_NOVEL_SPEAKERS_EXTRA = Object.freeze([{
-  id: 'watson',
-  name: 'ワトソンくん',
-  kind: 'laptop',
-  faceArt: Object.freeze({
-    normal: 'images/story-guests/watson_normal.png',
-    recording: 'images/story-guests/watson_recording.png',
-    alert: 'images/story-guests/watson_alert.png',
-    thinking: 'images/story-guests/watson_thinking.png',
-    idea: 'images/story-guests/watson_idea.png',
-    glitch: 'images/story-guests/watson_glitch.png'
-  })
-}, {
-  id: 'haitani',
-  name: '灰谷',
-  kind: 'shadow',
-  tone: '#4a4038'
-}, {
-  id: 'issa',
-  name: '白衣の影',
-  kind: 'monster',
-  art: 'images/success/issa-hakase.png',
-  sil: true
-}, {
-  id: 'kanon',
-  name: 'カノン',
-  kind: 'guest',
-  past: true,
-  art: 'images/story-guests/kanon_full.png',
-  face: 'images/story-guests/kanon_face.png',
-  tone: '#7a4a52'
-}, {
-  id: 'kyuko_child',
-  name: '幼いきゅうこ',
-  kind: 'guest',
-  past: true,
-  art: 'images/story-guests/kyuko_child_full.png',
-  face: 'images/story-guests/kyuko_child_face.png',
-  tone: '#7a4a52'
-}, {
-  id: 'grandfather',
-  name: '祖父',
-  kind: 'guest',
-  past: true,
-  art: 'images/story-guests/grandfather_full.png',
-  face: 'images/story-guests/grandfather_face.png',
-  tone: '#5a6a86'
-}, {
-  id: 'momosuke_child',
-  name: '幼いももすけ',
-  kind: 'guest',
-  past: true,
-  art: 'images/story-guests/momosuke_child_full.png',
-  face: 'images/story-guests/momosuke_child_face.png',
-  tone: '#7a3a3a'
-}, {
-  id: 'ichika_child',
-  name: '幼いイチーカ',
-  kind: 'guest',
-  past: true,
-  art: 'images/story-guests/ichika_child_full.png',
-  face: 'images/story-guests/ichika_child_face.png',
-  tone: '#3f8f8a'
-}, {
-  id: 'ichika_child_cry',
-  name: '幼いイチーカ',
-  kind: 'guest',
-  past: true,
-  art: 'images/story-guests/ichika_child_face_crying.png',
-  face: 'images/story-guests/ichika_child_face_crying.png',
-  tone: '#3f8f8a'
-}, {
-  id: 'momosuke_mother',
-  name: 'ももすけの母',
-  kind: 'guest',
-  past: true,
-  art: 'images/story-guests/momosuke_mother_full.png',
-  face: 'images/story-guests/momosuke_mother_face.png',
-  tone: '#6a5038'
-}]);
-const XMAS_NOVEL_PAST_FIGURES = Object.freeze({
-  カノン: 'kanon',
-  幼いきゅうこ: 'kyuko_child',
-  祖父: 'grandfather',
-  幼いももすけ: 'momosuke_child',
-  ももすけの母: 'momosuke_mother',
-  幼いイチーカ: 'ichika_child'
-});
-const XMAS_NOVEL_PAST_FACE_ALT = Object.freeze({
-  ichika_child: {
-    crying: 'ichika_child_cry'
-  }
-});
-const xmasNovelCastOf = id => XMAS_NOVEL_CAST.find(c => c.id === id) || XMAS_NOVEL_SPEAKERS_EXTRA.find(c => c.id === id) || null;
-const XMAS_NOVEL_BOOKMARK_ACCUSE = ['END-M1', 'END-M2', 'END-M3', 'END-M4', 'END-M5', 'END-M6', 'END-M7', 'END-M8', 'END-M9', 'END-K1'];
-const XMAS_NOVEL_BOOKMARKS = Object.freeze([{
-  id: 'red',
-  name: '紅の栞',
-  color: '紅い',
-  tone: '#9b1c28',
-  need: {
-    all: ['END-G'],
-    some: {
-      of: XMAS_NOVEL_BOOKMARK_ACCUSE,
-      n: 5
-    }
-  }
-}, {
-  id: 'ash',
-  name: '灰の栞',
-  color: '灰色の',
-  tone: '#8a8580',
-  need: {
-    all: ['END-G', 'END-X1', 'END-X2', 'END-X3', 'END-X4', 'END-X5', 'END-X6', 'END-X7', 'END-X8']
-  }
-}, {
-  id: 'green',
-  name: '緑の栞',
-  color: '緑の',
-  tone: '#3f7a52',
-  need: {
-    all: ['END-G', 'END-O', 'END-O2', 'END-O3', 'END-O4']
-  }
-}, {
-  id: 'silver',
-  name: '銀の栞',
-  color: '銀色の',
-  tone: '#c8ccd4',
-  need: {
-    all: ['END-G', 'END-G2', 'END-L1', 'END-L2']
-  }
-}, {
-  id: 'white',
-  name: '白紙の栞',
-  color: '白い',
-  tone: '#eeeae0',
-  need: {
-    marks: ['red', 'ash', 'green', 'silver']
-  }
-}, {
-  id: 'pink',
-  name: 'ピンクの栞',
-  color: 'ピンクの',
-  tone: '#e48fb0',
-  need: {
-    all: ['END-G', 'END-R1', 'END-R2', 'END-R3']
-  }
-}, {
-  id: 'snow',
-  name: '雪の栞',
-  color: '雪色の',
-  tone: '#b9cfe0',
-  need: {
-    all: ['END-G']
-  },
-  got: '疑心暗鬼の夜に、新しい選択肢が開いた'
-}]);
-const xmasNovelBookmarkMet = (b, list, owned) => {
-  const n = b.need || {};
-  if (Array.isArray(n.all) && !n.all.every(e => list.includes(e))) return false;
-  if (n.some && n.some.of.filter(e => list.includes(e)).length < n.some.n) return false;
-  if (Array.isArray(n.marks) && !n.marks.every(m => owned.includes(m))) return false;
-  return true;
-};
-const xmasNovelBookmarks = endings => {
-  const list = Array.isArray(endings) ? endings : [];
-  const owned = [];
-  XMAS_NOVEL_BOOKMARKS.forEach(b => {
-    if (xmasNovelBookmarkMet(b, list, owned)) owned.push(b.id);
-  });
-  return owned;
-};
-const xmasNovelBookmarkOf = id => XMAS_NOVEL_BOOKMARKS.find(b => b.id === id) || null;
-const xmasNovelValueOf = (k, ctx) => {
-  if (k === 'score') return Number(ctx.score) || 0;
-  if (k === 'clues') return Array.isArray(ctx.clues) ? ctx.clues.length : 0;
-  if (/^end_[A-Z]+\d*$/.test(k)) return Array.isArray(ctx.endings) && ctx.endings.includes(`END-${k.slice(4)}`) ? 1 : 0;
-  if (/^bm_[a-z]+$/.test(k)) return xmasNovelBookmarks(ctx.endings).includes(k.slice(3)) ? 1 : 0;
-  if (/^rd_[A-Za-z0-9_]+$/.test(k)) {
-    const sc = `${k.slice(3).replace(/_/g, '-')}:`;
-    return Array.isArray(ctx.read) && ctx.read.some(m => typeof m === 'string' && m.startsWith(sc)) ? 1 : 0;
-  }
-  if (/^acc_[a-z]+$/.test(k)) return ctx.acc === k.slice(4) ? 1 : 0;
-  if (/^cl_./.test(k)) return Array.isArray(ctx.clues) && ctx.clues.some(c => c && c.n === k.slice(3)) ? 1 : 0;
-  const v = ctx.flags ? ctx.flags[k] : undefined;
-  return Number.isFinite(v) ? v : 0;
-};
-const xmasNovelTest = (atom, ctx) => {
-  if (!atom || typeof atom.k !== 'string') return true;
-  const a = xmasNovelValueOf(atom.k, ctx);
-  const b = Number(atom.v) || 0;
-  switch (atom.op) {
-    case '>=':
-      return a >= b;
-    case '<=':
-      return a <= b;
-    case '>':
-      return a > b;
-    case '<':
-      return a < b;
-    case '!=':
-      return a !== b;
-    default:
-      return a === b;
-  }
-};
-const xmasNovelCondOk = (cond, ctx) => {
-  if (!cond || !Array.isArray(cond.any) || !cond.any.length) return true;
-  return cond.any.some(g => !g || !Array.isArray(g.all) || g.all.every(atom => xmasNovelTest(atom, ctx)));
-};
-const xmasNovelScenes = script => script && Array.isArray(script.scenes) ? script.scenes : [];
-const xmasNovelSceneById = (script, id) => xmasNovelScenes(script).find(s => s.id === id) || null;
-const xmasNovelIsEnding = scene => !!(scene && scene.ending);
-const xmasNovelSceneBase = id => String(id || '').replace(/^(C\d+-(?:\d+|[A-Z]+\d*))[a-z]$/, '$1');
-const xmasNovelScoreGroups = script => {
-  const groups = [];
-  xmasNovelScenes(script).forEach(s => (s.rows || []).forEach(r => {
-    if (r && r.t === 'q' && r.score) {
-      const g = r.group || r.id;
-      let hit = groups.find(x => x.id === g);
-      if (!hit) {
-        hit = {
-          id: g,
-          qs: []
-        };
-        groups.push(hit);
-      }
-      hit.qs.push(r.id);
-    }
-  }));
-  return groups;
-};
-const xmasNovelScoreOf = (script, ans) => {
-  const a = ans && typeof ans === 'object' ? ans : {};
-  return xmasNovelScoreGroups(script).filter(g => g.qs.every(q => a[q] && a[q].f === true)).length;
-};
-const xmasNovelCtx = (script, cur, endings, read) => ({
-  read: Array.isArray(read) ? read : [],
-  flags: cur && cur.flags || {},
-  clues: cur && cur.clues || [],
-  score: xmasNovelScoreOf(script, cur && cur.ans),
-  endings: Array.isArray(endings) ? endings : [],
-  get acc() {
-    return xmasNovelAccusedOf(script, cur);
-  }
-});
-const xmasNovelResolveScene = (script, id, ctx) => {
-  const scenes = xmasNovelScenes(script);
-  const first = scenes.find(s => s.id === id);
-  if (first && first.jumpOnly) {
-    const det = scenes.find(s => s.id !== id && xmasNovelSceneBase(s.id) === xmasNovelSceneBase(id) && xmasNovelCondUses(s.cond, 'f_DET') && xmasNovelCondOk(s.cond, ctx));
-    if (det) return det;
-  }
-  if (first && (first.jumpOnly || xmasNovelCondOk(first.cond, ctx))) return first;
-  const base = xmasNovelSceneBase(id);
-  if (first && !scenes.some(s => s.id !== id && xmasNovelSceneBase(s.id) === base)) return first;
-  const sib = scenes.find(s => xmasNovelSceneBase(s.id) === base && s.id !== id && xmasNovelCondOk(s.cond, ctx));
-  if (sib) return sib;
-  if (first && xmasNovelDetFallback(first, ctx)) return first;
-  return null;
-};
-const XMAS_NOVEL_DETECTIVES = Object.freeze([{
-  v: 1,
-  w: 'myua',
-  name: 'みゅあ',
-  letter: 'm'
-}, {
-  v: 2,
-  w: 'kiki',
-  name: 'きき',
-  letter: 'k'
-}, {
-  v: 3,
-  w: 'erubin',
-  name: 'えるびん',
-  letter: 'e'
-}]);
-const xmasNovelDetectiveOf = cur => {
-  const v = cur && cur.flags && Number.isFinite(cur.flags.f_DET) ? cur.flags.f_DET : 0;
-  return XMAS_NOVEL_DETECTIVES.find(d => d.v === v) || null;
-};
-const xmasNovelCondUses = (cond, k) => !!(cond && Array.isArray(cond.any) && cond.any.some(g => g && Array.isArray(g.all) && g.all.some(a => a && a.k === k)));
-const xmasNovelDetFallback = (scene, ctx) => {
-  if (!scene || !xmasNovelCondUses(scene.cond, 'f_DET') || !ctx || !ctx.flags || !ctx.flags.f_DET) return false;
-  return xmasNovelCondOk(scene.cond, {
-    ...ctx,
-    flags: {
-      ...ctx.flags,
-      f_DET: 0
-    }
-  });
-};
-const xmasNovelNextScene = (script, scene, ctx) => {
-  const scenes = xmasNovelScenes(script);
-  if (!scene) return null;
-  if (xmasNovelIsEnding(scene)) return null;
-  const toEnding = () => scenes.find(s => xmasNovelIsEnding(s) && s.cond && xmasNovelCondOk(s.cond, ctx)) || scenes.find(s => xmasNovelIsEnding(s) && !s.cond) || null;
-  if (scene.next === 'END') return toEnding();
-  if (scene.next) {
-    const byScene = xmasNovelResolveScene(script, scene.next, ctx);
-    if (byScene) return byScene;
-  }
-  if (scene.past) return null;
-  const i = scenes.findIndex(s => s.id === scene.id);
-  const base = xmasNovelSceneBase(scene.id);
-  for (let j = i + 1; j < scenes.length; j += 1) {
-    const s = scenes[j];
-    if (xmasNovelIsEnding(s)) break;
-    if (s.jumpOnly) continue;
-    if (xmasNovelSceneBase(s.id) === base && s.id !== scene.id) continue;
-    if (xmasNovelCondOk(s.cond, ctx)) return s;
-    if (xmasNovelCondUses(s.cond, 'f_DET')) {
-      const v = xmasNovelResolveScene(script, s.id, ctx);
-      if (v) return v;
-    }
-  }
-  return toEnding();
-};
-const xmasNovelFindRow = (script, rowId) => {
-  for (const s of xmasNovelScenes(script)) {
-    const idx = (s.rows || []).findIndex(r => r && r.id === rowId);
-    if (idx >= 0) return {
-      scene: s,
-      idx
-    };
-  }
-  return null;
-};
-const xmasNovelFreshCur = script => {
-  const ctx = {
-    flags: {},
-    clues: [],
-    score: 0
-  };
-  const first = xmasNovelScenes(script).find(s => !xmasNovelIsEnding(s) && xmasNovelCondOk(s.cond, ctx));
-  return {
-    scene: first ? first.id : null,
-    idx: 0,
-    flags: {},
-    clues: [],
-    ans: {},
-    panel: {}
-  };
-};
-const xmasNovelJump = (script, cur, to, seen) => {
-  const ctx = xmasNovelCtx(script, cur, seen && seen.endings, seen && seen.read);
-  if (to === 'END') {
-    const s = xmasNovelNextScene(script, {
-      id: '__',
-      next: 'END'
-    }, ctx);
-    return s ? {
-      ...cur,
-      scene: s.id,
-      idx: 0
-    } : cur;
-  }
-  const s = xmasNovelResolveScene(script, to, ctx);
-  if (s) return {
-    ...cur,
-    scene: s.id,
-    idx: 0
-  };
-  const row = xmasNovelFindRow(script, to);
-  if (row) return {
-    ...cur,
-    scene: row.scene.id,
-    idx: row.idx
-  };
-  return cur;
-};
-const XMAS_NOVEL_POV_IDS = Object.freeze(['', 'kyuko']);
-const xmasNovelLeadOf = flags => flags && flags.f_A1 === 2 ? 'sorashido' : 'atsu';
-const xmasNovelPovOf = flags => {
-  const v = flags && Number.isFinite(flags.f_pov) ? flags.f_pov : 0;
-  return XMAS_NOVEL_POV_IDS[v] || '';
-};
-const xmasNovelPovWho = flags => xmasNovelPovOf(flags) || xmasNovelLeadOf(flags);
-const xmasNovelApplyRow = (curIn, row) => {
-  if (!row) return curIn;
-  let cur = curIn;
-  if (typeof row.pov === 'string' && (row.t === 'line' || row.t === 'band')) {
-    const i = XMAS_NOVEL_POV_IDS.indexOf(row.pov);
-    if (i >= 0) cur = {
-      ...cur,
-      flags: {
-        ...(cur.flags || {}),
-        f_pov: i
-      }
-    };
-  }
-  if (row.t === 'clue' && row.clue) {
-    const list = Array.isArray(cur.clues) ? cur.clues : [];
-    const at = list.findIndex(c => c.n === row.clue);
-    if (at < 0) return {
-      ...cur,
-      clues: [...list, {
-        n: row.clue,
-        d: row.x || ''
-      }]
-    };
-    if (!row.add) return cur;
-    const d = list[at].d && row.x && !list[at].d.includes(row.x) ? `${list[at].d}\n${row.x}` : list[at].d || row.x || '';
-    return {
-      ...cur,
-      clues: list.map((c, i) => i === at ? {
-        ...c,
-        d
-      } : c)
-    };
-  }
-  if (row.t === 'flag' && Array.isArray(row.set)) return {
-    ...cur,
-    flags: xmasNovelSetFlags(cur.flags, row.set)
-  };
-  if (row.t === 'panel') return {
-    ...cur,
-    panel: xmasNovelPanelApply(cur.panel, row)
-  };
-  return cur;
-};
-const XMAS_NOVEL_PANEL_STATES = Object.freeze(['missing', 'hurt', 'dead', 'santa']);
-const xmasNovelPanelApply = (panel, row) => {
-  const next = {
-    ...(panel || {})
-  };
-  (row.ops || []).forEach(o => {
-    if (!o || !xmasNovelCastOf(o.id)) return;
-    if (o.st === 'normal') delete next[o.id];else if (XMAS_NOVEL_PANEL_STATES.includes(o.st)) next[o.id] = o.st;
-  });
-  const alive = () => XMAS_NOVEL_CAST.filter(c => next[c.id] !== 'dead' && next[c.id] !== 'santa');
-  if (row.stamp === 'all') alive().forEach(c => {
-    next[c.id] = 'santa';
-  });else if (row.stamp === 1) {
-    const c = alive()[0];
-    if (c) next[c.id] = 'santa';
-  }
-  return next;
-};
-const xmasNovelPanelChanged = (before, after) => XMAS_NOVEL_CAST.map(c => c.id).filter(id => (before || {})[id] !== (after || {})[id]);
-const xmasNovelCastCache = new WeakMap();
-const xmasNovelCastKeys = script => {
-  const vals = {};
-  xmasNovelScenes(script).forEach(s => (s.rows || []).forEach(r => {
-    if (!r || r.t !== 'panel' || !r.c || !Array.isArray(r.c.any)) return;
-    r.c.any.forEach(g => (g && Array.isArray(g.all) ? g.all : []).forEach(a => {
-      if (a && /^f_\w+$/.test(a.k) && Number.isFinite(a.v)) (vals[a.k] = vals[a.k] || new Set()).add(a.v);
-    }));
-  }));
-  const keys = Object.keys(vals).sort();
-  let combos = [{}];
-  keys.forEach(k => {
-    combos = combos.flatMap(c => [...vals[k]].sort((x, y) => x - y).map(v => ({
-      ...c,
-      [k]: v
-    })));
-  });
-  return {
-    keys,
-    combos
-  };
-};
-const xmasNovelCastVariant = (keys, flags) => keys.map(k => `${k}=${flags && Number.isFinite(flags[k]) ? flags[k] : 0}`).join('&');
-const xmasNovelCastStateKey = st => XMAS_NOVEL_CAST.map(c => st && st[c.id] || '').join(',');
-const xmasNovelCastOps = (st, row) => {
-  const old = [['missing', row.missing], ['hurt', row.hurt], ['dead', row.dead]].flatMap(([k, ids]) => Array.isArray(ids) ? ids.map(id => ({
-    id,
-    st: k
-  })) : []);
-  return xmasNovelPanelApply(st, {
-    ops: [...(row.ops || []), ...old]
-  });
-};
-const xmasNovelCastTargets = (script, to) => {
-  if (!to || to === 'END') return [];
-  const scenes = xmasNovelScenes(script);
-  if (scenes.some(s => s.id === to)) {
-    const b = xmasNovelSceneBase(to);
-    return scenes.filter(s => s.id === to || xmasNovelSceneBase(s.id) === b).map(s => ({
-      scene: s.id,
-      idx: 0
-    }));
-  }
-  const r = xmasNovelFindRow(script, to);
-  return r ? [{
-    scene: r.scene.id,
-    idx: r.idx
-  }] : [];
-};
-const xmasNovelCastNext = (script, scene) => {
-  if (!scene || xmasNovelIsEnding(scene) || scene.past) return [];
-  if (scene.next && scene.next !== 'END') {
-    const t = xmasNovelCastTargets(script, scene.next);
-    if (t.length) return t;
-  }
-  const scenes = xmasNovelScenes(script);
-  const i = scenes.findIndex(s => s.id === scene.id);
-  const base = xmasNovelSceneBase(scene.id);
-  const out = [];
-  for (let j = i + 1; j < scenes.length; j += 1) {
-    const s = scenes[j];
-    if (xmasNovelIsEnding(s)) break;
-    if (s.jumpOnly || xmasNovelSceneBase(s.id) === base) continue;
-    out.push({
-      scene: s.id,
-      idx: 0
-    });
-    if (!s.cond) break;
-  }
-  return out;
-};
-const xmasNovelCastTable = script => {
-  if (!script || typeof script !== 'object') return {
-    keys: [],
-    at: {},
-    rows: {}
-  };
-  if (xmasNovelCastCache.has(script)) return xmasNovelCastCache.get(script);
-  const scenes = xmasNovelScenes(script);
-  const byId = new Map(scenes.map(s => [s.id, s]));
-  const {
-    keys,
-    combos
-  } = xmasNovelCastKeys(script);
-  const at = {};
-  const rows = {};
-  const seen = new Set();
-  const work = [];
-  const push = (scene, idx, st, flags, v) => {
-    const k = `${scene}#${idx}#${v}#${xmasNovelCastStateKey(st)}`;
-    if (seen.has(k)) return;
-    seen.add(k);
-    work.push({
-      scene,
-      idx,
-      st,
-      flags,
-      v
-    });
-  };
-  const first = scenes.find(s => !xmasNovelIsEnding(s) && !s.cond);
-  if (first) combos.forEach(f => push(first.id, 0, {}, f, xmasNovelCastVariant(keys, f)));
-  for (let guard = 0; work.length && guard < 200000; guard += 1) {
-    const {
-      scene: sid,
-      idx,
-      st: st0,
-      flags,
-      v
-    } = work.pop();
-    const sc = byId.get(sid);
-    if (!sc) continue;
-    const slot = idx === 0 ? at[sid] = at[sid] || {} : rows[`${sid}#${idx}`] = rows[`${sid}#${idx}`] || {};
-    if (idx === 0) {
-      const was = slot[v];
-      slot[v] = was === undefined ? st0 : was && xmasNovelCastStateKey(was) === xmasNovelCastStateKey(st0) ? was : null;
-    } else (slot[v] = slot[v] || []).push(st0);
-    const ending = xmasNovelIsEnding(sc);
-    let st = st0;
-    let through = true;
-    const list = sc.rows || [];
-    for (let i = idx; i < list.length; i += 1) {
-      const r = list[i];
-      if (!r) continue;
-      if (r.t === 'panel' && xmasNovelCondOk(r.c, {
-        flags
-      })) st = xmasNovelCastOps(st, r);
-      if (ending) continue;
-      const tos = [];
-      if (r.to) tos.push(r.to);
-      if (r.t === 'q') {
-        (r.options || []).forEach(o => {
-          if (o && o.to) tos.push(o.to);
-        });
-        Object.keys(r.replies || {}).forEach(k => (r.replies[k] || []).forEach(x => {
-          if (x && x.to) tos.push(x.to);
-        }));
-        Object.keys(r.route || {}).forEach(k => tos.push(r.route[k]));
-      }
-      tos.forEach(t => xmasNovelCastTargets(script, t).forEach(p => push(p.scene, p.idx, st, flags, v)));
-      if (r.to && r.t !== 'q') {
-        through = false;
-        break;
-      }
-    }
-    if (through && !ending) xmasNovelCastNext(script, sc).forEach(p => push(p.scene, p.idx, st, flags, v));
-  }
-  const out = {
-    keys,
-    at,
-    rows
-  };
-  xmasNovelCastCache.set(script, out);
-  return out;
-};
-const XMAS_NOVEL_STAMP_WHO = Object.freeze({
-  'B-6': 'acc',
-  'B-8': 'kiki',
-  'B-10': 'dra',
-  'B-11e': 'ichika',
-  'B-11g': null
-});
-const xmasNovelStampWho = (script, cur, row) => {
-  if (!row || !row.stamp || row.stamp === 'all') return null;
-  const who = Object.prototype.hasOwnProperty.call(XMAS_NOVEL_STAMP_WHO, row.id) ? XMAS_NOVEL_STAMP_WHO[row.id] : null;
-  if (who === 'acc') return xmasNovelAccusedOf(script, cur);
-  if (!who) return null;
-  if (who === xmasNovelAccusedOf(script, cur)) return null;
-  return who;
-};
-const xmasNovelCastStamp = (script, cur, st, row) => {
-  if (!row || !row.stamp) return st;
-  const dark = id => st[id] === 'dead' || st[id] === 'santa';
-  if (row.stamp === 'all') {
-    const next = {
-      ...st
-    };
-    XMAS_NOVEL_CAST.forEach(c => {
-      if (!dark(c.id)) next[c.id] = 'santa';
-    });
-    return next;
-  }
-  const who = xmasNovelStampWho(script, cur, row);
-  return who && xmasNovelCastOf(who) && XMAS_NOVEL_CAST.some(c => c.id === who) && !dark(who) ? {
-    ...st,
-    [who]: 'santa'
-  } : st;
-};
-const xmasNovelCastAt = (script, cur, opts = {}) => {
-  const sc = cur ? xmasNovelSceneById(script, cur.scene) : null;
-  if (!sc) return {};
-  const t = xmasNovelCastTable(script);
-  const flags = cur && cur.flags || {};
-  const slot = t.at[sc.id] || {};
-  let st = slot[xmasNovelCastVariant(t.keys, flags)];
-  if (st === undefined) {
-    const vs = Object.values(slot);
-    st = vs.length && vs.every(x => x && xmasNovelCastStateKey(x) === xmasNovelCastStateKey(vs[0])) ? vs[0] : {};
-  }
-  st = {
-    ...(st || {})
-  };
-  const idx = Math.max(0, Number(cur.idx) || 0);
-  const list = sc.rows || [];
-  const end = Math.min(list.length - 1, opts.before ? idx - 1 : idx);
-  const ctx = {
-    flags
-  };
-  for (let i = 0; i <= end; i += 1) {
-    const r = list[i];
-    if (!r || r.t !== 'panel' || !xmasNovelCondOk(r.c, ctx)) continue;
-    st = xmasNovelCastStamp(script, cur, xmasNovelCastOps(st, r), r);
-  }
-  return st;
-};
-const xmasNovelSetFlags = (flags, sets) => {
-  const next = {
-    ...(flags || {})
-  };
-  (sets || []).forEach(s => {
-    if (!s || typeof s.k !== 'string') return;
-    const v = Number(s.v) || 0;
-    const was = Number.isFinite(next[s.k]) ? next[s.k] : 0;
-    next[s.k] = s.op === '+=' ? was + v : s.op === '-=' ? was - v : v;
-  });
-  return next;
-};
-const xmasNovelSeenOf = save => ({
-  endings: save && Array.isArray(save.endings) ? save.endings : [],
-  read: save && Array.isArray(save.read) ? save.read : []
-});
-const XMAS_NOVEL_END_TITLE_RE = /エンディング「/;
-const xmasNovelEndTitleRow = scene => {
-  const r = scene && xmasNovelIsEnding(scene) && Array.isArray(scene.rows) ? scene.rows[0] : null;
-  return r && r.t === 'band' && XMAS_NOVEL_END_TITLE_RE.test(String(r.x || '')) ? r : null;
-};
-const xmasNovelIsEndCloseRow = (scene, row) => {
-  if (!row || row.t !== 'band' || !/おしまい/.test(String(row.x || '')) || !xmasNovelEndTitleRow(scene)) return false;
-  const rows = scene.rows || [];
-  return rows[rows.length - 1] === row;
-};
-const xmasNovelSettle = (script, cur, seen) => {
-  let c = cur;
-  for (let guard = 0; guard < 4000; guard += 1) {
-    const scene = xmasNovelSceneById(script, c.scene);
-    if (!scene) return {
-      cur: c,
-      row: null,
-      scene: null,
-      ending: null
-    };
-    const rows = scene.rows || [];
-    const ctx = xmasNovelCtx(script, c, seen && seen.endings, seen && seen.read);
-    let i = Math.max(0, Number(c.idx) || 0);
-    const endTitle = xmasNovelEndTitleRow(scene);
-    while (i < rows.length && (!xmasNovelCondOk(rows[i] && rows[i].c, ctx) || endTitle && rows[i] === endTitle)) i += 1;
-    if (i < rows.length) return {
-      cur: {
-        ...c,
-        idx: i
-      },
-      row: rows[i],
-      scene,
-      ending: null
-    };
-    if (xmasNovelIsEnding(scene) || c.end) {
-      const endScene = xmasNovelIsEnding(scene) ? scene : xmasNovelSceneById(script, c.end);
-      const follow = scene.next && scene.next !== 'END' ? xmasNovelResolveScene(script, scene.next, ctx) : null;
-      if (follow && follow.id !== scene.id && !xmasNovelIsEnding(follow)) {
-        c = {
-          ...c,
-          scene: follow.id,
-          idx: 0,
-          end: endScene ? endScene.id : c.end
-        };
-        continue;
-      }
-      const {
-        end,
-        ...rest
-      } = c;
-      return {
-        cur: {
-          ...rest,
-          idx: rows.length
-        },
-        row: null,
-        scene: endScene || scene,
-        ending: endScene ? endScene.ending : null
-      };
-    }
-    const next = xmasNovelNextScene(script, scene, ctx);
-    if (!next) return {
-      cur: {
-        ...c,
-        idx: rows.length
-      },
-      row: null,
-      scene,
-      ending: null
-    };
-    c = {
-      ...c,
-      scene: next.id,
-      idx: 0
-    };
-  }
-  return {
-    cur: c,
-    row: null,
-    scene: null,
-    ending: null
-  };
-};
-const xmasNovelStep = (script, cur, seen) => xmasNovelSettle(script, {
-  ...cur,
-  idx: (Number(cur.idx) || 0) + 1
-}, seen);
-const xmasNovelPickReplies = (q, key, ctx) => {
-  const list = q.replies && Array.isArray(q.replies[key]) ? q.replies[key] : [];
-  if (!list.some(r => r && r.c)) return list;
-  const alt = ctx ? list.filter(r => r && r.c && xmasNovelCondOk(r.c, ctx)) : [];
-  return alt.length ? alt : list.filter(r => !(r && r.c));
-};
-const xmasNovelAnswer = (script, cur, q, pick, endings, read) => {
-  if (!q || q.t !== 'q') return {
-    cur,
-    ok: false,
-    replies: [],
-    then: 'next'
-  };
-  const rc = xmasNovelCtx(script, cur, endings, read);
-  const was = cur.ans && cur.ans[q.id] || null;
-  const tries = (was ? was.t : 0) + 1;
-  if (q.once) {
-    const key = q.kind === 'action' ? `o${pick}` : String(pick);
-    const ok = Array.isArray(q.answer) && q.answer.includes(pick);
-    const route = q.route || {};
-    const to = route[key] || route['*'] || null;
-    const next = {
-      ...cur,
-      ans: {
-        ...(cur.ans || {}),
-        [q.id]: {
-          t: tries,
-          f: was ? was.f === true : ok,
-          w: (was && was.w ? was.w : 0) + (ok ? 0 : 1),
-          done: true,
-          pick
-        }
-      }
-    };
-    if (q.kind === 'action') next.flags = {
-      ...(cur.flags || {}),
-      [`f_${q.id}`]: pick + 1
-    };
-    const replies = ok && xmasNovelPickReplies(q, 'ok', rc).length ? xmasNovelPickReplies(q, 'ok', rc) : xmasNovelPickReplies(q, q.kind === 'action' ? String(pick + 1) : String(pick), rc);
-    const rto = xmasNovelRepliesTo(replies);
-    return {
-      cur: next,
-      ok,
-      replies,
-      then: rto ? {
-        to: rto
-      } : to ? {
-        to
-      } : 'next'
-    };
-  }
-  if (q.kind === 'action') {
-    const ctx = xmasNovelCtx(script, cur, endings, read);
-    const opts = xmasNovelOptionsOf(q, ctx);
-    const opt = opts.find(o => o.i === pick) || null;
-    if (!opt) return {
-      cur,
-      ok: false,
-      replies: [],
-      then: 'retry'
-    };
-    const next = {
-      ...cur,
-      flags: {
-        ...xmasNovelSetFlags(cur.flags, opt.set),
-        [`f_${q.id}`]: opt.i + 1
-      },
-      ans: {
-        ...(cur.ans || {}),
-        [q.id]: {
-          t: tries,
-          f: true,
-          pick: opt.i
-        }
-      }
-    };
-    const replies = xmasNovelPickReplies(q, String(opt.i + 1), xmasNovelCtx(script, next, endings, read));
-    const lastTo = xmasNovelRepliesTo(replies);
-    return {
-      cur: next,
-      ok: true,
-      replies,
-      then: opt.to ? {
-        to: opt.to
-      } : lastTo ? {
-        to: lastTo
-      } : 'next'
-    };
-  }
-  const answers = Array.isArray(q.answer) ? q.answer : [];
-  const ok = answers.includes(pick);
-  const firstOk = was ? was.f === true : ok;
-  let flags = cur.flags;
-  if (!was && q.first) flags = {
-    ...(flags || {}),
-    [q.first]: ok ? 1 : 0
-  };
-  const done = ok || !!(was && was.done);
-  const wrongs = (was && Number.isFinite(was.w) ? was.w : 0) + (ok ? 0 : 1);
-  const next = {
-    ...cur,
-    flags,
-    ans: {
-      ...(cur.ans || {}),
-      [q.id]: {
-        t: tries,
-        f: firstOk,
-        w: wrongs,
-        ...(done ? {
-          done: true
-        } : {})
-      }
-    }
-  };
-  if (ok) {
-    const replies = xmasNovelPickReplies(q, 'ok', rc).length ? xmasNovelPickReplies(q, 'ok', rc) : xmasNovelPickReplies(q, String(pick), rc);
-    const to = xmasNovelRepliesTo(replies);
-    return {
-      cur: next,
-      ok: true,
-      replies,
-      then: to ? {
-        to
-      } : 'next'
-    };
-  }
-  if (q.pass && q.kind === 'present') {
-    const okRows = xmasNovelPickReplies(q, 'ok', rc);
-    const why = Array.isArray(q.near) && q.near.includes(pick) && xmasNovelPickReplies(q, 'near', rc).length ? xmasNovelPickReplies(q, 'near', rc) : xmasNovelPickReplies(q, 'x1', rc);
-    const by = okRows[0] && okRows[0].w ? xmasNovelCastOf(okRows[0].w) : null;
-    const clue = answers[0] || '';
-    const band = clue ? [{
-      id: `${q.id}-pass`,
-      t: 'band',
-      x: `${by && by.name ? by.name : '探偵'}が、手がかり帳から【${clue}】を突きつけた`
-    }] : [];
-    const okSelf = okRows.map((r, i) => i === 0 && r && typeof r.x === 'string' && /^はい。\s*/.test(r.x) ? {
-      ...r,
-      x: r.x.replace(/^はい。\s*/, '')
-    } : r);
-    const replies = [...why, ...band, ...okSelf];
-    const passed = {
-      ...next,
-      ans: {
-        ...next.ans,
-        [q.id]: {
-          ...next.ans[q.id],
-          done: true
-        }
-      }
-    };
-    const to = xmasNovelRepliesTo(replies);
-    return {
-      cur: passed,
-      ok: false,
-      replies,
-      then: to ? {
-        to
-      } : 'next'
-    };
-  }
-  const personal = q.kind === 'person' ? xmasNovelPickReplies(q, String(pick), rc) : [];
-  const near = q.kind === 'present' && Array.isArray(q.near) && q.near.includes(pick) ? xmasNovelPickReplies(q, 'near', rc) : [];
-  const n = Math.min(3, Math.max(1, wrongs));
-  let counted = [];
-  for (let k = n; k >= 1 && !counted.length; k -= 1) counted = xmasNovelPickReplies(q, `x${k}`, rc);
-  const replies = personal.length ? personal : near.length ? near : counted;
-  const to = xmasNovelRepliesTo(replies);
-  return {
-    cur: next,
-    ok: false,
-    replies,
-    then: to ? {
-      to
-    } : 'retry'
-  };
-};
-const xmasNovelRepliesTo = replies => {
-  for (let i = (replies || []).length - 1; i >= 0; i -= 1) if (replies[i] && replies[i].to) return replies[i].to;
-  return null;
-};
-const xmasNovelEndingAhead = (script, to) => {
-  let s = to ? xmasNovelSceneById(script, to) : null;
-  for (let k = 0; s && k < 12; k += 1) {
-    if (s.ending && s.ending.id) return s.ending.id;
-    if ((s.rows || []).some(r => r && r.t === 'q')) return null;
-    s = typeof s.next === 'string' ? xmasNovelSceneById(script, s.next) : null;
-  }
-  return null;
-};
-const xmasNovelQPassable = r => !!(r && r.t === 'q' && r.kind === 'present' && !r.route && !(Array.isArray(r.options) && r.options.length) && !Object.values(r.replies || {}).some(l => Array.isArray(l) && l.some(x => x && x.to)));
-const xmasNovelEndingAheadPass = (script, to) => {
-  let s = to ? xmasNovelSceneById(script, to) : null;
-  let from = 0;
-  if (!s && to) {
-    const hit = xmasNovelFindRow(script, to);
-    if (hit) {
-      s = hit.scene;
-      from = hit.idx;
-    }
-  }
-  for (let k = 0; s && k < 12; k += 1) {
-    if (s.ending && s.ending.id) return s.ending.id;
-    if ((s.rows || []).some((r, i) => i >= from && r && r.t === 'q' && !xmasNovelQPassable(r))) return null;
-    from = 0;
-    s = typeof s.next === 'string' ? xmasNovelSceneById(script, s.next) : null;
-  }
-  return null;
-};
-const xmasNovelLeadNameOf = cur => {
-  const d = xmasNovelDetectiveOf(cur);
-  if (d) return d.name;
-  const v = cur && cur.flags && Number.isFinite(cur.flags.f_A1) ? cur.flags.f_A1 : 0;
-  return v === 2 ? 'ソラシド' : v === 1 ? 'あつ' : '';
-};
-const xmasNovelPresentable = (q, clues) => {
-  const list = Array.isArray(clues) ? clues : [];
-  if (!q || !Array.isArray(q.narrow) || !q.narrow.length) return list;
-  const picked = list.filter(c => q.narrow.includes(c.n));
-  const ans = Array.isArray(q.answer) ? q.answer : [];
-  return picked.some(c => ans.includes(c.n)) ? picked : list;
-};
-const xmasNovelOptionsOf = (q, ctx) => (Array.isArray(q && q.options) ? q.options : []).map((o, i) => ({
-  ...o,
-  i
-})).filter(o => xmasNovelCondOk(o.c, ctx));
-const xmasNovelMergeCache = new WeakMap();
-const xmasNovelMergeScenes = script => {
-  if (!script || typeof script !== 'object') return new Set();
-  if (xmasNovelMergeCache.has(script)) return xmasNovelMergeCache.get(script);
-  const scenes = xmasNovelScenes(script);
-  const out = new Set();
-  const byQ = {};
-  const add = id => {
-    if (id) {
-      out.add(id);
-      out.add(xmasNovelSceneBase(id));
-    }
-  };
-  scenes.forEach((s, i) => {
-    if (s.next && s.next !== 'END') add(s.next);else if (!s.next && !s.past && !xmasNovelIsEnding(s)) {
-      const base = xmasNovelSceneBase(s.id);
-      for (let j = i + 1; j < scenes.length; j += 1) {
-        const t = scenes[j];
-        if (xmasNovelIsEnding(t)) break;
-        if (t.jumpOnly || xmasNovelSceneBase(t.id) === base && t.id !== s.id) continue;
-        add(t.id);
-        if (!t.cond) break;
-      }
-    }
-    (s.rows || []).forEach(r => {
-      if (r && r.t === 'q') (r.options || []).forEach(o => {
-        if (o && o.to) (byQ[o.to] = byQ[o.to] || new Set()).add(String(r.id).replace(/\[.*$/, ''));
-      });
-    });
-  });
-  Object.keys(byQ).forEach(to => {
-    if (byQ[to].size > 1) add(to);
-  });
-  xmasNovelMergeCache.set(script, out);
-  return out;
-};
-const xmasNovelReadScenes = read => new Set((Array.isArray(read) ? read : []).filter(k => typeof k === 'string').map(k => k.slice(0, k.indexOf(':') < 0 ? k.length : k.indexOf(':'))));
-const xmasNovelOptionSeen = (script, cur, o, seen, readScenes) => {
-  if (!o || typeof o.to !== 'string' || !o.to || o.to === 'END') return '';
-  const jumped = xmasNovelJump(script, cur, o.to, seen);
-  if (!jumped || jumped === cur || jumped.idx !== 0) return '';
-  const sc = xmasNovelSceneById(script, jumped.scene);
-  if (!sc) return '';
-  const merge = xmasNovelMergeScenes(script);
-  if (merge.has(sc.id) || merge.has(xmasNovelSceneBase(sc.id))) return '';
-  const rs = readScenes || xmasNovelReadScenes(seen && seen.read);
-  return rs.has(sc.id) ? 'read' : 'new';
-};
-const xmasNovelPersonQCache = new WeakMap();
-const xmasNovelPersonQs = script => {
-  if (!script || typeof script !== 'object') return [];
-  if (!xmasNovelPersonQCache.has(script)) {
-    const ids = [];
-    xmasNovelScenes(script).forEach(s => (s.rows || []).forEach(r => {
-      if (r && r.t === 'q' && r.kind === 'person') ids.push(r.id);
-    }));
-    xmasNovelPersonQCache.set(script, ids);
-  }
-  return xmasNovelPersonQCache.get(script);
-};
-const xmasNovelAccusedOf = (script, cur) => {
-  let found = null;
-  if (!cur || !cur.ans) return null;
-  xmasNovelPersonQs(script).forEach(id => {
-    const a = cur.ans[id];
-    if (a && typeof a.pick === 'string' && xmasNovelCastOf(a.pick)) found = a.pick;
-  });
-  return found;
-};
-const xmasNovelPersonChoices = () => XMAS_NOVEL_CAST.map(c => ({
-  id: c.id,
-  name: c.name
-}));
-const xmasNovelChapters = script => script && Array.isArray(script.chapters) ? script.chapters : [];
-const xmasNovelChapterOfScene = (script, sceneId) => {
-  const s = xmasNovelSceneById(script, sceneId);
-  return s ? s.chapter : null;
-};
-const xmasNovelChapterHead = (script, ch) => {
-  if (!ch) return null;
-  const ss = xmasNovelScenes(script).filter(s => s && s.chapter === ch && !xmasNovelIsEnding(s));
-  return ss.find(s => !s.jumpOnly) || ss[0] || null;
-};
-const xmasNovelGuessChapter = (script, sceneId) => {
-  const parts = String(sceneId || '').split('-');
-  for (let n = parts.length - 1; n >= 1; n -= 1) {
-    const pre = `${parts.slice(0, n).join('-')}-`;
-    if (pre === 'END-') break;
-    const hit = xmasNovelScenes(script).find(s => s && typeof s.id === 'string' && s.id.startsWith(pre) && !xmasNovelIsEnding(s));
-    if (hit) return hit.chapter;
-  }
-  return null;
-};
-const xmasNovelRescueScene = (script, sceneId, rescue) => {
-  if (!script || !rescue) return null;
-  const snapOf = ch => {
-    const s = rescue.snaps && rescue.snaps[ch];
-    return s && xmasNovelSceneById(script, s.scene) ? s : null;
-  };
-  const tryCh = ch => {
-    const head = xmasNovelChapterHead(script, ch);
-    return head ? {
-      scene: head,
-      snap: snapOf(ch)
-    } : null;
-  };
-  const own = tryCh(xmasNovelGuessChapter(script, sceneId));
-  if (own) return own;
-  const read = Array.isArray(rescue.read) ? rescue.read : [];
-  for (let i = read.length - 1; i >= 0; i -= 1) {
-    const k = read[i];
-    if (typeof k !== 'string') continue;
-    const s = xmasNovelSceneById(script, k.slice(0, k.indexOf(':') < 0 ? k.length : k.indexOf(':')));
-    if (!s || xmasNovelIsEnding(s)) continue;
-    const r = tryCh(s.chapter);
-    if (r) return r;
-  }
-  return null;
-};
-const xmasNovelNormalizeCur = (raw, script, rescue = null) => {
-  if (!raw || typeof raw !== 'object') return null;
-  if (typeof raw.scene !== 'string') return null;
-  if (script && !xmasNovelSceneById(script, raw.scene)) {
-    const r = xmasNovelRescueScene(script, raw.scene, rescue);
-    if (!r) return null;
-    if (r.snap && r.snap.scene === r.scene.id) return xmasNovelNormalizeCur({
-      ...r.snap,
-      idx: 0
-    }, script);
-    return xmasNovelNormalizeCur({
-      ...raw,
-      scene: r.scene.id,
-      idx: 0,
-      end: undefined
-    }, script);
-  }
-  const flags = {};
-  if (raw.flags && typeof raw.flags === 'object') Object.keys(raw.flags).forEach(k => {
-    const v = raw.flags[k];
-    if (/^f_\w+$/.test(k) && Number.isFinite(v)) flags[k] = v;
-  });
-  const clues = Array.isArray(raw.clues) ? raw.clues.filter(c => c && typeof c.n === 'string').map(c => ({
-    n: c.n,
-    d: typeof c.d === 'string' ? c.d : ''
-  })) : [];
-  const ans = {};
-  if (raw.ans && typeof raw.ans === 'object') Object.keys(raw.ans).forEach(k => {
-    const a = raw.ans[k];
-    if (a && typeof a === 'object' && Number.isFinite(a.t)) ans[k] = {
-      t: Math.max(1, Math.floor(a.t)),
-      f: a.f === true,
-      ...(Number.isFinite(a.w) && a.w >= 0 ? {
-        w: Math.floor(a.w)
-      } : {}),
-      ...(a.done ? {
-        done: true
-      } : {}),
-      ...(Number.isInteger(a.pick) || typeof a.pick === 'string' && a.pick.length < 40 ? {
-        pick: a.pick
-      } : {})
-    };
-  });
-  let idx = Number.isInteger(raw.idx) && raw.idx >= 0 ? raw.idx : 0;
-  if (script) {
-    const sc = xmasNovelSceneById(script, raw.scene);
-    if (sc && Array.isArray(sc.rows) && idx >= sc.rows.length) idx = 0;
-  }
-  const panel = {};
-  if (raw.panel && typeof raw.panel === 'object') Object.keys(raw.panel).forEach(k => {
-    if (xmasNovelCastOf(k) && XMAS_NOVEL_PANEL_STATES.includes(raw.panel[k])) panel[k] = raw.panel[k];
-  });
-  const end = typeof raw.end === 'string' && (!script || xmasNovelSceneById(script, raw.end)) ? raw.end : null;
-  return {
-    scene: raw.scene,
-    idx,
-    flags,
-    clues,
-    ans,
-    panel,
-    ...(end ? {
-      end
-    } : {})
-  };
-};
-const xmasNovelNormalize = (raw, script = null) => {
-  const r = raw && typeof raw === 'object' ? raw : {};
-  const strs = (v, max) => Array.isArray(v) ? [...new Set(v.filter(x => typeof x === 'string' && x))].slice(-max) : [];
-  const first = {};
-  if (r.first && typeof r.first === 'object') Object.keys(r.first).forEach(k => {
-    const a = r.first[k];
-    if (a && typeof a === 'object' && typeof a.f === 'boolean') first[k] = {
-      f: a.f
-    };
-  });
-  const snaps = {};
-  if (r.snaps && typeof r.snaps === 'object') Object.keys(r.snaps).forEach(k => {
-    const s = r.snaps[k];
-    if (!/^C\d+$|^END$/.test(k) || !s || typeof s !== 'object') return;
-    const c = xmasNovelNormalizeCur({
-      ...s,
-      scene: typeof s.scene === 'string' ? s.scene : ''
-    }, script);
-    if (c) snaps[k] = c;
-  });
-  const endAt = {};
-  if (r.endAt && typeof r.endAt === 'object') Object.keys(r.endAt).forEach(k => {
-    const t = r.endAt[k];
-    if (/^END-[A-Z]+\d*$/.test(k) && typeof t === 'string' && Number.isFinite(Date.parse(t))) endAt[k] = t;
-  });
-  return {
-    v: 1,
-    cur: xmasNovelNormalizeCur(r.cur, script, {
-      read: strs(r.read, XMAS_NOVEL_READ_MAX),
-      snaps
-    }),
-    read: strs(r.read, XMAS_NOVEL_READ_MAX),
-    endings: [...new Set([...strs(r.endings, 1000), ...Object.keys(endAt)])],
-    first,
-    snaps,
-    endAt,
-    auto: [0, 1, 2].includes(r.auto) ? r.auto : 0
-  };
-};
-const xmasNovelRecordFirst = (save, qid, ok) => {
-  if (!save || !qid || save.first && save.first[qid]) return save;
-  return {
-    ...save,
-    first: {
-      ...(save.first || {}),
-      [qid]: {
-        f: !!ok
-      }
-    }
-  };
-};
-const xmasNovelPerfectCount = (script, save) => xmasNovelScoreOf(script, save && save.first);
-const XMAS_NOVEL_RUNS_KEY = 'mh_xmas_novel_runs_v1';
-const XMAS_NOVEL_RUN_MAX = 999;
-const xmasNovelRunsNormalize = raw => {
-  const r = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
-  const run = Number.isInteger(r.run) && r.run >= 1 ? Math.min(r.run, XMAS_NOVEL_RUN_MAX) : 1;
-  const ans = {};
-  if (r.ans && typeof r.ans === 'object' && !Array.isArray(r.ans)) Object.keys(r.ans).forEach(k => {
-    const a = r.ans[k];
-    if (/^[A-Za-z0-9_-]{1,24}$/.test(k) && a && typeof a === 'object' && typeof a.f === 'boolean') ans[k] = {
-      f: a.f
-    };
-  });
-  const b = r.best && typeof r.best === 'object' ? r.best : {};
-  const best = Number.isInteger(b.n) && b.n >= 0 && Number.isInteger(b.run) && b.run >= 1 ? {
-    n: b.n,
-    run: Math.min(b.run, XMAS_NOVEL_RUN_MAX)
-  } : {
-    n: 0,
-    run: 1
-  };
-  return {
-    v: 1,
-    run,
-    ans,
-    best
-  };
-};
-const xmasNovelRunAns = (save, runs) => !runs || runs.run <= 1 ? save && save.first || {} : runs.ans;
-const xmasNovelRunNow = (script, save, runs) => {
-  const a = xmasNovelRunAns(save, runs);
-  return {
-    got: xmasNovelScoreOf(script, a),
-    done: xmasNovelScoreGroups(script).filter(g => g.qs.every(q => a[q])).length
-  };
-};
-const xmasNovelRunBest = (script, save, runs) => {
-  const r = runs || xmasNovelRunsNormalize(null);
-  const now = xmasNovelRunNow(script, save, r).got;
-  return now > r.best.n ? {
-    n: now,
-    run: r.run
-  } : r.best;
-};
-const xmasNovelRunRecord = (script, save, runs, qid, ok) => {
-  const r = runs || xmasNovelRunsNormalize(null);
-  const next = r.run > 1 && qid && !r.ans[qid] ? {
-    ...r,
-    ans: {
-      ...r.ans,
-      [qid]: {
-        f: !!ok
-      }
-    }
-  } : r;
-  return {
-    ...next,
-    best: xmasNovelRunBest(script, save, next)
-  };
-};
-const xmasNovelRunNext = (script, save, runs) => {
-  const r = runs || xmasNovelRunsNormalize(null);
-  const best = xmasNovelRunBest(script, save, r);
-  if (!Object.keys(xmasNovelRunAns(save, r)).length) return {
-    ...r,
-    best
-  };
-  return {
-    v: 1,
-    run: Math.min(r.run + 1, XMAS_NOVEL_RUN_MAX),
-    ans: {},
-    best
-  };
-};
-const xmasNovelRecordEnding = (save, endingId, iso) => {
-  const endings = save.endings.includes(endingId) ? save.endings : [...save.endings, endingId];
-  const endAt = save.endAt && save.endAt[endingId] ? save.endAt : {
-    ...(save.endAt || {}),
-    [endingId]: iso
-  };
-  return {
-    ...save,
-    endings,
-    endAt
-  };
-};
-const XMAS_NOVEL_ENDING_KINDS = Object.freeze({
-  good: {
-    label: '真グッド',
-    tone: '#f5d27a'
-  },
-  normal: {
-    label: 'ノーマルグッド',
-    tone: '#b9c7e6'
-  },
-  bad: {
-    label: 'バッドエンド',
-    tone: '#e07a7a'
-  },
-  another: {
-    label: '偽りエンド',
-    tone: '#e8a95b'
-  },
-  forced: {
-    label: '強制バッド',
-    tone: '#b0303a'
-  },
-  accuse: {
-    label: '名指しエンド',
-    tone: '#a78bd8'
-  },
-  omake: {
-    label: 'おまけ',
-    tone: '#7fd6a8'
-  },
-  unsolved: {
-    label: '迷宮入り',
-    tone: '#8fa3c8'
-  },
-  truebad: {
-    label: '真相のその先',
-    tone: '#8fd0e6'
-  },
-  ifroute: {
-    label: 'もしも',
-    tone: '#d9a7c7'
-  },
-  pov: {
-    label: '視点の編',
-    tone: '#b6c98f'
-  },
-  detective: {
-    label: '助手の解決',
-    tone: '#f0c4a0'
-  }
-});
-const XMAS_NOVEL_ROUTE_KEY = 'mh_xmas_novel_route_v1';
-const XMAS_NOVEL_ROUTE_KEY_RE = /^([A-Za-z][A-Za-z0-9_]*)\|([0-2])$/;
-const XMAS_NOVEL_ROUTE_MAX = 480;
-const xmasNovelRouteKeyOf = (qid, cur) => {
-  const side = cur && cur.flags && Number.isFinite(cur.flags.f_A1) ? Math.max(0, Math.min(2, Math.floor(cur.flags.f_A1))) : 0;
-  return `${qid}|${side}`;
-};
-const xmasNovelRowAt = (script, cur) => {
-  const scene = cur ? xmasNovelSceneById(script, cur.scene) : null;
-  const row = scene && Array.isArray(scene.rows) ? scene.rows[Number(cur.idx) || 0] : null;
-  return row || null;
-};
-const xmasNovelRoutePack = route => {
-  const cl = [];
-  const clIx = new Map();
-  const an = [];
-  const anIx = new Map();
-  const ci = c => {
-    const k = `${c.n}\u0000${c.d}`;
-    if (!clIx.has(k)) {
-      clIx.set(k, cl.length);
-      cl.push([c.n, c.d]);
-    }
-    return clIx.get(k);
-  };
-  const ai = (q, a) => {
-    const k = JSON.stringify([q, a]);
-    if (!anIx.has(k)) {
-      anIx.set(k, an.length);
-      an.push([q, a]);
-    }
-    return anIx.get(k);
-  };
-  const one = c => {
-    if (!c) return null;
-    const {
-      clues,
-      ans,
-      ...rest
-    } = c;
-    return {
-      ...rest,
-      c: (clues || []).map(ci),
-      a: Object.keys(ans || {}).map(q => ai(q, ans[q]))
-    };
-  };
-  const r = route && typeof route === 'object' ? route : {};
-  const at = {};
-  Object.keys(r.at || {}).forEach(k => {
-    at[k] = one(r.at[k]);
-  });
-  return {
-    v: 2,
-    cl,
-    an,
-    at,
-    back: one(r.back),
-    seeded: r.seeded === 1 ? 1 : 0
-  };
-};
-const xmasNovelRouteUnpackCur = (p, cl, an) => {
-  if (!p || typeof p !== 'object' || !Array.isArray(p.c) && !Array.isArray(p.a)) return p;
-  const {
-    c,
-    a,
-    ...rest
-  } = p;
-  const clues = (Array.isArray(c) ? c : []).map(i => Number.isInteger(i) ? cl[i] : null).filter(x => Array.isArray(x) && typeof x[0] === 'string').map(x => ({
-    n: x[0],
-    d: typeof x[1] === 'string' ? x[1] : ''
-  }));
-  const ans = {};
-  (Array.isArray(a) ? a : []).forEach(i => {
-    const v = Number.isInteger(i) ? an[i] : null;
-    if (Array.isArray(v) && typeof v[0] === 'string' && v[1] && typeof v[1] === 'object') ans[v[0]] = v[1];
-  });
-  return {
-    ...rest,
-    clues,
-    ans
-  };
-};
-const xmasNovelRouteNormalize = (raw, script = null) => {
-  let r = raw && typeof raw === 'object' ? raw : {};
-  if (r.v === 2) {
-    const cl = Array.isArray(r.cl) ? r.cl : [];
-    const an = Array.isArray(r.an) ? r.an : [];
-    const at = {};
-    if (r.at && typeof r.at === 'object') Object.keys(r.at).forEach(k => {
-      at[k] = xmasNovelRouteUnpackCur(r.at[k], cl, an);
-    });
-    r = {
-      at,
-      back: xmasNovelRouteUnpackCur(r.back, cl, an),
-      seeded: r.seeded
-    };
-  }
-  const at = {};
-  if (r.at && typeof r.at === 'object') Object.keys(r.at).forEach(k => {
-    if (Object.keys(at).length >= XMAS_NOVEL_ROUTE_MAX) return;
-    const m = XMAS_NOVEL_ROUTE_KEY_RE.exec(k);
-    if (!m) return;
-    let c = xmasNovelNormalizeCur(r.at[k], script);
-    if (script && r.at[k] && typeof r.at[k] === 'object') {
-      const now = c ? xmasNovelRowAt(script, c) : null;
-      if (!now || now.t !== 'q') {
-        const sc = c ? xmasNovelSceneById(script, c.scene) : null;
-        const inScene = sc && Array.isArray(sc.rows) ? sc.rows.findIndex(x => x && x.t === 'q' && x.id === m[1]) : -1;
-        const found = inScene >= 0 ? {
-          scene: sc,
-          idx: inScene
-        } : xmasNovelFindRow(script, m[1]);
-        c = found && found.scene.rows[found.idx].t === 'q' ? xmasNovelNormalizeCur({
-          ...r.at[k],
-          scene: found.scene.id,
-          idx: found.idx
-        }, script) : null;
-      }
-    }
-    if (!c) return;
-    if (script) {
-      const row = xmasNovelRowAt(script, c);
-      if (!row || row.t !== 'q' || row.id !== m[1]) return;
-    }
-    at[k] = c;
-  });
-  return {
-    v: 1,
-    at,
-    back: xmasNovelNormalizeCur(r.back, script),
-    seeded: r.seeded === 1 ? 1 : 0
-  };
-};
-const xmasNovelRouteRecord = (route, script, cur) => {
-  const row = xmasNovelRowAt(script, cur);
-  if (!route || !row || row.t !== 'q') return route;
-  const c = xmasNovelNormalizeCur(cur, script);
-  if (!c) return route;
-  return {
-    ...route,
-    at: {
-      ...route.at,
-      [xmasNovelRouteKeyOf(row.id, c)]: c
-    }
-  };
-};
-const xmasNovelRetryCur = (script, cur, to, seen, route) => {
-  const jumped = xmasNovelJump(script, cur, to, seen);
-  const row = xmasNovelRowAt(script, jumped);
-  if (!row || row.t !== 'q' || !route || !route.at || typeof route.at !== 'object') return jumped;
-  for (const k of [xmasNovelRouteKeyOf(row.id, jumped), `${row.id}|0`]) {
-    const snap = route.at[k];
-    if (snap && typeof snap === 'object' && xmasNovelRowAt(script, snap) === row) return {
-      ...snap
-    };
-  }
-  return jumped;
-};
-const xmasNovelRouteSeed = (script, save, route) => {
-  const base = route || xmasNovelRouteNormalize(null, script);
-  if (base.seeded === 1) return base;
-  const read = new Set(save && Array.isArray(save.read) ? save.read : []);
-  let at = {
-    ...base.at
-  };
-  const keep = (cur, row) => {
-    const k = xmasNovelRouteKeyOf(row.id, cur);
-    if (!at[k] && read.has(row.k)) {
-      const c = xmasNovelNormalizeCur(cur, script);
-      if (c) at = {
-        ...at,
-        [k]: c
-      };
-    }
-  };
-  const snaps = save && save.snaps && typeof save.snaps === 'object' ? save.snaps : {};
-  const sideOf = c => c && c.flags && Number.isFinite(c.flags.f_A1) && c.flags.f_A1 > 0 ? c.flags.f_A1 : 0;
-  const sideOfSave = sideOf(save && save.cur) || Object.keys(snaps).map(k => sideOf(snaps[k])).find(v => v > 0) || 0;
-  Object.keys(snaps).filter(k => /^C\d+$/.test(k)).forEach(chId => {
-    let st = xmasNovelSettle(script, snaps[chId]);
-    for (let guard = 0; st && st.row && guard < 3000; guard += 1) {
-      if (!st.scene || st.scene.chapter !== chId) break;
-      const r = st.row;
-      if (r.t !== 'q') {
-        st = xmasNovelStep(script, xmasNovelApplyRow(st.cur, r));
-        continue;
-      }
-      keep(st.cur, r);
-      if (r.once) break;
-      let pick = null;
-      if (r.kind === 'present') pick = (r.answer || [])[0];else if (r.kind === 'action') {
-        const opts = xmasNovelOptionsOf(r, xmasNovelCtx(script, st.cur, save && save.endings || []));
-        if (r.id === 'A1') {
-          const o = opts.find(x => x.i === sideOfSave - 1);
-          if (!o) break;
-          pick = o.i;
-        } else {
-          const late = o => (o.set || []).some(x => /^f_late_/.test(x.k) && x.v === 1);
-          const safe = opts.find(o => !(o.to && xmasNovelEndingAhead(script, o.to)) && !late(o));
-          if (!safe) break;
-          pick = safe.i;
-        }
-      }
-      if (pick === null || pick === undefined) break;
-      const a = xmasNovelAnswer(script, st.cur, r, pick, save && save.endings || []);
-      let c = a.cur;
-      (a.replies || []).forEach(x => {
-        c = xmasNovelApplyRow(c, x);
-      });
-      st = a.then === 'next' ? xmasNovelStep(script, c) : a.then === 'retry' ? null : xmasNovelSettle(script, xmasNovelJump(script, c, a.then.to));
-    }
-  });
-  if (save && save.cur) {
-    const row = xmasNovelRowAt(script, save.cur);
-    if (row && row.t === 'q') keep(save.cur, row);
-  }
-  return {
-    ...base,
-    at,
-    seeded: 1
-  };
 };

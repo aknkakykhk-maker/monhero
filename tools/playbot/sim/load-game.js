@@ -67,7 +67,7 @@ function loadGame() {
   return base.__G;
 }
 
-module.exports = { loadGame };
+module.exports = { loadGame, pickConst };
 if (require.main === module) {
   const G = loadGame();
   const keys = Object.keys(G).filter((k) => G[k] !== undefined);

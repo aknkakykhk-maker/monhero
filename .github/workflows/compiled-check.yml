@@ -141,8 +141,8 @@ jobs:
           node tools/ranking/pending-resend-check.js
           node tools/mode/rhythm-keyframe-blur-check.js
           node tools/mode/quick-extreme-special-rules-check.js
-          # いつも回す短い検査(ブラウザを使わず1本1秒未満のもの。tools/run-checks-always.json・約65秒。2026-10-12)
-          node tools/run-checks.js --area always --no-server
+          # いつも回す検査は同じ機械で最大4組に分け、各組の直列実行の判定をそのまま使う
+          node tools/ci-always.js 4
       # 譜面の道具（手のモデル・押せるかの判定・自動修正）を触ったときだけ重い検査を回す。
       # 毎回だと35秒×毎コミット。実際にこの6ファイルが変わるのは3か月で数回しかない。
       # 逆に、ここを回していなかったせいで #1369（1本の指の叩き直しに下限を入れた）の
@@ -257,6 +257,12 @@ jobs:
       actions: read
     steps:
       - uses: actions/checkout@v4
+        # 集計はこの2本と成果物だけを読む。build と検査4台はこれまでどおり全ファイルで検査。
+        with:
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /tools/wide-checks-history.js
+            /tools/wide-checks-merge.js
       - uses: actions/setup-node@v4
         with:
           node-version: 22

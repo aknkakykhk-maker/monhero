@@ -906,8 +906,23 @@ const portsOf = (src) => {
 };
 // 時間を測る検査は、ほかと同時に回すと遅く出て落ちるので、最後に1本ずつ回す
 const TIMING_SENSITIVE_RE = /(perf|fps|budget|timing|latency|jank|sync|frame-rate|smooth|long-task|stall|freeze|cost|speed|slow|gpu|touch-bridge|flicker|background-run)/i;
-function planLanes(commands, n) {
-  const times = readTimes();
+// PR 4台の分担にだけ使う。選定・夜だけに回す閾値・手元の上限が参照する readTimes は変更しない。
+// 2026-12-17〜19 の広い検査8回で3回以上を測れた60秒以上の検査。中央値(偶数時は上側)。
+const PR_COST_SEC = {
+  // #10347 の先行3回(50553964954・50557887718・50559490783)の中央値。重い画面検査を別々の台へ分担。
+  'battle/quick-anywhere-xmas-novel-browser-check.js': 185,
+  'novel/xmas-novel-body-box-check.js': 165,
+  'novel/xmas-novel-check.js': 382,
+  'battle/xmas-flow-browser-check.js': 159,
+  'boot/ja-wrap-lines-check.js': 93,
+  'boot/story-sheet-buttons-browser-check.js': 76,
+  'boot/story-stage-landscape-browser-check.js': 192,
+  'mode/beat-quest-story-browser-check.js': 365,
+  'mode/beat-quest-turn-check.js': 82,
+  'novel/xmas-text-wrap-browser-check.js': 368,
+  'ui/rhythm-options-reach-check.js': 100,
+};
+function planLanes(commands, n, times = readTimes()) {
   const metas = commands.map(c => {
     const file = path.join(TOOLS_DIR, c.split(' ')[0]);
     let src = ''; try { src = fs.readFileSync(file, 'utf8'); } catch {}
@@ -938,9 +953,8 @@ function planLanes(commands, n) {
 }
 // 選んだ検査を n 台に分ける(2026-12-07 r1207-018)。同じ入力なら必ず同じ分け方(台ごとに別々に呼んでも漏れ・重複が出ない)。
 // 同じポートを使う検査は同じ台へ(planLanes の組と同じ)。重い物から空いている台へ(LPT)。1本ずつ回す検査(solo)も台に割り振る
-function shardPlan(commands, n) {
-  const { lanes, solo } = planLanes(commands, n);
-  const times = readTimes();
+function shardPlan(commands, n, times = readTimes()) {
+  const { lanes, solo } = planLanes(commands, n, times);
   const shards = Array.from({ length: n }, (_, i) => ({ commands: i < lanes.length ? lanes[i].commands.slice() : [], sec: i < lanes.length ? lanes[i].sec : 0 }));
   const secOf = c => (Number.isFinite(times[c]) ? times[c] : (opensBrowser(c) ? 60 : 2));
   for (const c of solo.slice().sort((a, b) => (secOf(b) - secOf(a)) || a.localeCompare(b))) {
@@ -952,7 +966,7 @@ function shardPlan(commands, n) {
   return shards;
 }
 async function runParallel(commands, opts, wanted) {
-  const { lanes, solo, soloSec } = planLanes(commands, opts.parallel);
+  const { lanes, solo, soloSec } = planLanes(commands, opts.parallel, opts.prTimes);
   if (opts.plan) {
     lanes.forEach((l, i) => console.log(`組${i + 1}: ${l.commands.length}本・見込み${Math.round(l.sec / 60)}分`));
     console.log(`最後に1本ずつ: ${solo.length}本・見込み${Math.round(soloSec / 60)}分\n  ${solo.join('\n  ')}`);
@@ -1098,7 +1112,8 @@ async function main() {
     opts.where = split ? split : { local: plan.picked, ci: [], fixed: plan.picked.length };
     const planned = opts.where.local;
     // --shard i/n: 選んだ検査を n 台に分けた i 台目だけ回す(選び方そのものは変えない・全台の和 = 選んだ全部)
-    const picked = opts.shard ? shardPlan(planned, opts.shard.total)[opts.shard.index - 1].commands : planned;
+    if (opts.shard && opts.full) opts.prTimes = { ...readTimes(), ...PR_COST_SEC };
+    const picked = opts.shard ? shardPlan(planned, opts.shard.total, opts.prTimes)[opts.shard.index - 1].commands : planned;
     if (opts.shard) { opts.shardInfo = { index: opts.shard.index, total: opts.shard.total, planned, assigned: picked }; console.log(`分担: ${opts.shard.index}/${opts.shard.total} 台目 → 選んだ ${planned.length} 本のうち ${picked.length} 本`); }
     console.log(`変更 ${src.length} 件（ほかに生成物 ${files.length - src.length + stamps.size} 件）→ 検査 ${plan.picked.length} 本${split && split.ci.length ? `(手元 ${picked.length} 本・GitHub の CI ${split.ci.length} 本)` : ''}`);
     if (heavy.length) console.log(`  ※ 重い検査(実測 ${NIGHTLY_ONLY_SEC} 秒超)${heavy.length} 本は公開のときは回さず、夜の全検査で回す(公開のときも回すなら --with-heavy): ${heavy.slice(0, 8).join(' / ')}${heavy.length > 8 ? ` ほか ${heavy.length - 8} 本` : ''}`);
@@ -1127,7 +1142,7 @@ async function main() {
       const times = readTimes();
       const serialSec = picked.reduce((a, c) => a + (Number.isFinite(times[c]) ? times[c] : 5), 0);
       let est = `見込み(前回の実測): 1本ずつなら ${Math.round(serialSec / 60)}分`;
-      if (opts.parallel > 1) { const { lanes, soloSec } = planLanes(picked, opts.parallel); est += ` / ${lanes.length}組で同時に回すと ${Math.round((Math.max(0, ...lanes.map(l => l.sec)) + soloSec) / 60)}分`; }
+      if (opts.parallel > 1) { const { lanes, soloSec } = planLanes(picked, opts.parallel, opts.prTimes); est += ` / ${lanes.length}組で同時に回すと ${Math.round((Math.max(0, ...lanes.map(l => l.sec)) + soloSec) / 60)}分`; }
       console.log(`\n${est}`);
       console.log('実行するなら --plan を外してください。広げるなら --wide。');
       printWhere(opts);

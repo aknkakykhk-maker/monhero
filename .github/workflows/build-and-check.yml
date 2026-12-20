@@ -41,6 +41,7 @@ concurrency:
 
 jobs:
   build:
+    name: manual-build
     runs-on: ubuntu-latest
     steps:
       - name: mainでは実行しない

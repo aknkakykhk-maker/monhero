@@ -47,11 +47,14 @@ const GENERATED = [
 // 部の手引き(docs/depts/<部>.md)は tools/team/depts.json から作る物(tools/team/dept-guide.js --write)。ぶつかったら main 側を取って作り直す
 // (2026-12-05 r1205-046: 手で解いていて、取り込みのたびに止まった。#8853 でも作り直している)
 const DEPT_GUIDE = /^docs\/depts\/(?!README\.md$)[a-z0-9-]+\.md$/;
-const isGenerated = (f) => GENERATED.includes(f) || DEPT_GUIDE.test(f);
+// game-chunks.js の出力。編集元の src/parts には適用しない。
+// finish の build.js で再分割し、--check で全片の版・大きさ・連結結果を照合する。
+const GAME_CHUNK = /^monster-hero\/game\/\d{2}-[a-z0-9-]+\.js$/;
+const isGenerated = (f) => GENERATED.includes(f) || DEPT_GUIDE.test(f) || GAME_CHUNK.test(f);
 
 const git = (...a) => {
   const r = spawnSync('git', a, { cwd: ROOT, encoding: 'utf8', maxBuffer: 256 * 1024 * 1024 });
-  return { ok: r.status === 0, out: (r.stdout || '').trim(), err: (r.stderr || '').trim() };
+  return { status: r.status, ok: r.status === 0, out: (r.stdout || '').trim(), err: (r.stderr || '').trim() };
 };
 const say = (s) => console.log(s);
 const stop = (msg, code = 1) => { console.error(`\nNG: ${msg}`); process.exit(code); };
@@ -62,24 +65,39 @@ const MARK_RE = /^(<{7}( |$)|={7}$|>{7}( |$))/m;
 // 以前は生成物として main 側を丸ごと取っていたので、ぶつかっていない所まで、こちらの CSS が消えた(2026-10-24。#3222 でも起きた)。
 // ぶつかりが数値の行だけならこちら側を取り(build.js が付け直す)、それ以外の行がぶつかったら手で直してもらう
 const STAMPED_HTML = 'monster-hero/index.html';
-const HTML_STAMP_LINE = /\/\* BOOT_SIZES \*\/|^\s*var GAME_BUILD = '|^\s*window\.__mhBuildDate = '|\?v=[0-9a-z]+/;
-function resolveStampedHtml() {
-  const file = path.join(ROOT, STAMPED_HTML);
-  const src = fs.readFileSync(file, 'utf8');
-  const hunk = /<{7}[^\n]*\n([\s\S]*?)={7}\n([\s\S]*?)>{7}[^\n]*\n/g;
-  let onlyStamps = true;
-  const out = src.replace(hunk, (all, ours, theirs) => {
-    const lines = (t) => t.split('\n').filter(l => l.trim());
-    // 両側に同じ行があるもの(ぶつかりのかたまりに巻き込まれた説明のコメントなど)は、こちら側を取っても失われないので数値の行と同じ扱い
-    // (2026-10-27 window.__mhBuildDate の上のコメントが同じかたまりに入り、毎回手で直す必要があった)
-    const a = lines(ours), b = lines(theirs);
-    const same = (l) => a.includes(l) && b.includes(l);
-    if (![...a, ...b].every(l => HTML_STAMP_LINE.test(l) || same(l))) onlyStamps = false;
+// 生成対象の一覧・数値・版だけを伏せて、手書きの行の順・参照先・属性・CSS・処理まで一致するときに限る。
+function withoutStamps(text) {
+  return text.split('\n').map(line => {
+    if (/^var GAME_CHUNKS = \[.*\];$/.test(line)) {
+      try {
+        const rows = JSON.parse(line.slice('var GAME_CHUNKS = '.length, -1));
+        if (rows.length && rows.every(r => Array.isArray(r) && r.length === 3 &&
+            typeof r[0] === 'string' && GAME_CHUNK.test('monster-hero/' + r[0]) &&
+            typeof r[1] === 'string' && /^[a-f0-9]{12}$/.test(r[1]) && Number.isSafeInteger(r[2]) && r[2] > 0))
+          return 'var GAME_CHUNKS = <generated>;';
+      } catch { /* JSON の外に処理があれば丸ごと比較する */ }
+    }
+    return line
+      .replace(/^  var SIZES = \{"[\w./-]+":\d+(?:,"[\w./-]+":\d+)*\}; \/\* BOOT_SIZES \*\/$/, s => s.replace(/:\d+/g, ':#'))
+      .replace(/^var GAME_BUILD = '[a-f0-9]{12}';$/, 'var GAME_BUILD = <generated>;')
+      .replace(/^window\.__mhBuildDate = '\d{4}-\d\d-\d\d \d\d:\d\d';$/, 'window.__mhBuildDate = <generated>;')
+      .replace(/^(<script src="data\/[^"?]+\.js\?v=|<link rel="stylesheet" href="tailwind\.css\?v=)[a-f0-9]{12}"/, '$1#"');
+  }).join('\n');
+}
+function mergeStampedHtml(src) {
+  let safe = true;
+  const out = src.replace(/^<{7}[^\n]*\n([\s\S]*?)^={7}\n([\s\S]*?)^>{7}[^\n]*\n/gm, (_, ours, theirs) => {
+    if (withoutStamps(ours) !== withoutStamps(theirs)) safe = false;
     return ours;
   });
-  if (!onlyStamps) return false;
+  return safe && out !== src && !MARK_RE.test(out) ? out : null;
+}
+function resolveStampedHtml() {
+  const file = path.join(ROOT, STAMPED_HTML);
+  const out = mergeStampedHtml(fs.readFileSync(file, 'utf8'));
+  if (out === null) return false;
   fs.writeFileSync(file, out);
-  return !MARK_RE.test(out);
+  return true;
 }
 
 // ---- ② 10-core.jsx: ぶつかりが BUILD_DATE の行だけなら、こちら側を取る ----
@@ -183,6 +201,7 @@ function finish() {
   else say(`  ※部の手引きを作り直せませんでした(node tools/team/dept-guide.js --write を手で): ${(g.stderr || g.stdout || '').trim().split('\n').pop()}`);
   // ⑤ 追跡しているファイル全部に、ぶつかりの印が残っていないか
   const marks = git('grep', '-n', '-I', '-E', '^(<{7}( |$)|={7}$|>{7}( |$))', '--', '.', ':!tools/node_modules');
+  if (!marks.ok && marks.status !== 1) stop('ぶつかりの印を確かめられません: ' + marks.err);
   if (marks.out) stop(`ぶつかりの印が残っています(直してから --continue):\n${marks.out.split('\n').slice(0, 20).join('\n')}`);
   if (conflicted().length) stop(`まだ解けていないファイルがあります: ${conflicted().join(' ')}`);
   if (!parses(fs.readFileSync(path.join(ROOT, CHANGELOG), 'utf8'))) stop('更新履歴(data/changelog.js)が読めません');
@@ -247,4 +266,5 @@ function main() {
   finish();
 }
 
-main();
+if (require.main === module) main();
+module.exports = { isGenerated, mergeStampedHtml };
