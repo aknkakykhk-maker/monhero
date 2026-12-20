@@ -908,7 +908,7 @@ index d4b24949..081fc8ed 100644
        </>}/>
    );
 diff --git a/monster-hero/src/parts/56-monhero-success-css.jsx b/monster-hero/src/parts/56-monhero-success-css.jsx
-index 4c2cdf47..20c1bdda 100644
+index 4c2cdf47..24e1bb78 100644
 --- a/monster-hero/src/parts/56-monhero-success-css.jsx
 +++ b/monster-hero/src/parts/56-monhero-success-css.jsx
 @@ -501,6 +501,23 @@ const MSX_CSS = `
@@ -935,7 +935,17 @@ index 4c2cdf47..20c1bdda 100644
  .msx .v-sum .v-sumsub{display:block;font-size:10.5px;font-weight:700;color:#cbd5e1}
  .msx .v-s6det{margin-top:2px}.msx .v-s6det>summary{display:flex;align-items:center;min-height:44px;cursor:pointer;color:#7dd3fc;font-size:12px;font-weight:900}.msx .v-s6det .v-s6row{display:flex;justify-content:space-between;gap:8px;font-size:12px;font-weight:800;padding:2px 0;border-top:1px solid #3b3566}.msx .v-s6det .v-s6row b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
  .msx button.v-sum{min-height:44px;width:100%;text-align:left;font:inherit}
-@@ -1290,6 +1307,93 @@ const MSX_CSS = `
+@@ -514,7 +531,8 @@ const MSX_CSS = `
+ .msx.land .v-body.one{display:flex}
+ .msx.land .v-body.lg3{grid-template-rows:min-content min-content minmax(0,1fr)}
+ .msx.land .v-body.lg3>.v-lmain{display:flex;flex-direction:column;grid-row:3;min-height:0;overflow-y:auto;gap:0}
+-.msx.land .v-body.lg3>.v-lmain>*{flex:none}
++.msx .v-body.lg3>.v-lmain>*{flex:none} /* 縦でも確認欄を縮めず、内訳を開いたら本体ごとスクロール */
++.msx .v-body.lg3>.v-lmain>.v-big{min-height:44px}
+ .msx.land .v-body.lg3>.v-lmain>.v-card{max-height:none!important;overflow:visible!important}
+ .msx.land .v-body.lg3>.v-scene{min-height:0}
+ .msx.land .v-body.lg3>.v-lmain>.v-big{position:sticky;bottom:0;z-index:2;flex:none}
+@@ -1290,6 +1308,93 @@ const MSX_CSS = `
  .msx.land .v-ft{position:sticky;bottom:0;z-index:3}
  .msx .v-inp{padding-top:0;padding-bottom:0}.msx .v-inp input{min-height:44px;align-self:stretch}
  .msx .v-ft,.msx.land .v-ft{height:auto;min-height:48px;padding-top:2px;padding-bottom:2px}
@@ -1029,7 +1039,7 @@ index 4c2cdf47..20c1bdda 100644
  /* 下の帯のボタンも見た目で44px(2026-11-14 点検「押しにくい」) */
  .msx .v-ft{height:auto;min-height:52px;padding-top:4px;padding-bottom:4px}
  .msx .v-ft button{min-height:44px}
-@@ -1336,10 +1440,15 @@ const MSX_CSS = `
+@@ -1336,10 +1441,15 @@ const MSX_CSS = `
  .msx .v-hm-cont .t{font-size:21px;font-weight:900;white-space:nowrap}
  .msx .v-hm-cont .d{font-size:12.5px;font-weight:900;max-width:100%;overflow-wrap:anywhere;text-align:center}
  .msx .v-hm-cont .d2{font-size:11px;font-weight:800;color:#fff7ed;max-width:100%;overflow-wrap:anywhere;text-align:center}
@@ -1049,7 +1059,7 @@ index 4c2cdf47..20c1bdda 100644
  .msx .v-hm-tiles.t4{grid-auto-flow:row;grid-template-columns:1fr 1fr}
  .msx .msx-bm-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
  .msx .msx-bm{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:0;border-radius:14px;padding:8px 4px;background:#1e1a36;border:1.5px solid #64748b;border-bottom-width:3px;line-height:1.25;text-align:center}
-@@ -1348,12 +1457,8 @@ const MSX_CSS = `
+@@ -1348,12 +1458,8 @@ const MSX_CSS = `
  .msx .msx-bm b{font-size:12px;font-weight:900;max-width:100%;word-break:keep-all}
  .msx .msx-bm small{font-size:10px;font-weight:800;color:#fde68a}
  .msx .v-hm-tiles{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:7px;margin-top:8px}
@@ -1063,7 +1073,7 @@ index 4c2cdf47..20c1bdda 100644
  /* トレーニングを選ぶ画面: スライドで替わったとき、場面の中身が少し横に流れる(左へスライド=右から入る) */
  @keyframes msxSwL{from{transform:translateX(22px);opacity:.55}to{transform:none;opacity:1}}
  @keyframes msxSwR{from{transform:translateX(-22px);opacity:.55}to{transform:none;opacity:1}}
-@@ -1413,8 +1518,6 @@ const MSX_CSS = `
+@@ -1413,8 +1519,6 @@ const MSX_CSS = `
  .msx .v-sl .ic{max-width:100%;white-space:normal;word-break:keep-all;overflow-wrap:anywhere}
  .msx .v-sl{display:flex;flex-direction:column;align-items:center;justify-content:center}
  .msx .v-heat .hi{display:block;font-size:16px;line-height:1.15;margin-bottom:1px}
@@ -1072,7 +1082,7 @@ index 4c2cdf47..20c1bdda 100644
  /* 下のボタンの列・タブの字は、上下左右ともボタンの真ん中(r1115-066) */
  .msx .v-ft button,.msx .v-ft span,.msx .v-tabs button,.msx .v-tabs span{display:flex!important;align-items:center;justify-content:center;text-align:center}
  /* 編成の選ぶ画面(全画面)・フレンドの一覧・おまかせ/効果一覧(r1115-096・参考 team-select-2026-11-15)。ボタンの中の字は上下左右とも真ん中(r1115-066)・タブと絞り込みは横に流さず画面の幅に収める(r1115-094 の縦揺れも起きない) */
-@@ -1577,6 +1680,21 @@ const MSX_CSS = `
+@@ -1577,6 +1681,21 @@ const MSX_CSS = `
  .msx .msx-tp-bar .msx-pt-q{flex:1 1 0;min-width:60px;height:44px;padding:0 6px}
  .msx .msx-tp-bar .msx-pt-s select,.msx .msx-tp-bar .msx-tp-sel select{height:44px;max-width:76px;font-size:11.5px}
  .msx .msx-tp-bar .msx-pt-r{height:44px;padding:0 6px}
@@ -1094,7 +1104,7 @@ index 4c2cdf47..20c1bdda 100644
  .msx .msx-tp-ft button{flex:1 1 0;height:40px}.msx .msx-tp-ft button.go{flex:1.5 1 0}
  /* ④段2: 2/6「編成の6体」(共通の型の中の札・3列×2段)と、下の帯の3つのボタン(おまかせ・効果一覧・この編成でいく) */
  .msx .msx-team6c{flex:none;margin-top:4px}
-@@ -1742,6 +1860,37 @@ const MSX_CSS = `
+@@ -1742,6 +1861,37 @@ const MSX_CSS = `
  .msx .msx-sheet h3.msx-md-ti{margin:0 0 2px}
  .msx-md-st{margin:0}
  }
