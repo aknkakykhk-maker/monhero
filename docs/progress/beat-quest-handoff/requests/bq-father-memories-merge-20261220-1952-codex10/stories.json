@@ -1,0 +1,132 @@
+{
+ "main": "22757e2906f0e4146eb7b37bbb7f132a787570cc",
+ "head": "5cacda4ec89891446675365695b16e659d18a328",
+ "exactSourceFiles": [
+  "docs/progress/beat-quest-story-2026-12-11/ch1-script.md",
+  "docs/progress/beat-quest-story-2026-12-11/ch2-script.md",
+  "docs/progress/beat-quest-story-2026-12-11/ch3-script.md",
+  "docs/progress/beat-quest-story-2026-12-11/father-memories/README.md",
+  "monster-hero/data/assistants.js"
+ ],
+ "preservedPrologue": true,
+ "preservedCh7Onwards": true,
+ "release": false,
+ "episodes": 60,
+ "changed": [
+  {
+   "chapter": 1,
+   "episode": 9,
+   "position": "終わり",
+   "id": "bq_ch1_ep9",
+   "global": 9,
+   "before": 27,
+   "after": 30,
+   "memories": [
+    14,
+    15,
+    16,
+    17
+   ],
+   "cues": [
+    16,
+    19
+   ]
+  },
+  {
+   "chapter": 2,
+   "episode": 8,
+   "position": "終わり",
+   "id": "bq_ch2_ep8",
+   "global": 18,
+   "before": 21,
+   "after": 23,
+   "memories": [
+    16,
+    17,
+    18,
+    19
+   ],
+   "cues": [
+    18,
+    19
+   ]
+  },
+  {
+   "chapter": 3,
+   "episode": 8,
+   "position": "始まりと終わり",
+   "id": "bq_ch3_ep8",
+   "global": 28,
+   "before": 25,
+   "after": 28,
+   "memories": [
+    18,
+    19,
+    20,
+    21
+   ],
+   "cues": [
+    8,
+    19,
+    20
+   ]
+  },
+  {
+   "chapter": 4,
+   "episode": 7,
+   "position": "戦いの前",
+   "id": "bq_ch4_ep7",
+   "global": 37,
+   "before": 21,
+   "after": 22,
+   "memories": [
+    14,
+    15,
+    16
+   ],
+   "cues": [
+    15,
+    16
+   ]
+  },
+  {
+   "chapter": 5,
+   "episode": 9,
+   "position": "終わり",
+   "id": "bq_ch5_ep9",
+   "global": 49,
+   "before": 23,
+   "after": 25,
+   "memories": [
+    17,
+    18,
+    19,
+    20
+   ],
+   "cues": [
+    18,
+    20
+   ]
+  },
+  {
+   "chapter": 6,
+   "episode": 5,
+   "position": "始まり",
+   "id": "bq_ch6_ep5",
+   "global": 55,
+   "before": 20,
+   "after": 23,
+   "memories": [
+    7,
+    8,
+    9
+   ],
+   "cues": [
+    8,
+    9,
+    10
+   ]
+  }
+ ],
+ "delta": 14
+}

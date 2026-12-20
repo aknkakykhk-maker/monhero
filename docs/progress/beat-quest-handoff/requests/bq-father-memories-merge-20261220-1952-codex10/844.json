@@ -1,0 +1,7053 @@
+{
+ "w": 844,
+ "h": 390,
+ "episodes": [
+  {
+   "chapter": 1,
+   "episode": 9,
+   "id": "bq_ch1_ep9",
+   "length": 30,
+   "pages": [
+    {
+     "id": "bq_ch1_ep9",
+     "step": 0,
+     "memory": false,
+     "opening": false,
+     "last": false,
+     "body": [
+      212,
+      106,
+      632,
+      330
+     ],
+     "label": "1 / 31",
+     "buttons": [
+      357.3,
+      338,
+      632,
+      382
+     ],
+     "hit": true,
+     "button": "次へ",
+     "stage": {
+      "box": [
+       202.8,
+       10.9,
+       641.2,
+       84.4
+      ],
+      "ink": [
+       313.2,
+       17.3,
+       530.8,
+       77.2
+      ],
+      "text": "第1章 はじまりの草原\n第9話 前夜祭",
+      "font": 21,
+      "inside": true
+     },
+     "line": null,
+     "prose": null,
+     "raw": "",
+     "bad": [],
+     "wide": false
+    },
+    {
+     "id": "bq_ch1_ep9",
+     "step": 1,
+     "memory": false,
+     "opening": false,
+     "last": false,
+     "body": [
+      212,
+      106,
+      632,
+      330
+     ],
+     "label": "2 / 31",
+     "buttons": [
+      357.3,
+      338,
+      632,
+      382
+     ],
+     "hit": true,
+     "button": "次へ",
+     "stage": {
+      "box": [
+       209.2,
+       8.8,
+       634.8,
+       83.5
+      ],
+      "ink": [
+       257.1,
+       21.1,
+       586.9,
+       70.7
+      ],
+      "text": "夜の広場。太鼓は鳴らなくても、村の人たちが前夜祭の明かりを灯している",
+      "font": 17,
+      "inside": true
+     },
+     "speaker": "npc_chief",
+     "line": {
+      "box": [
+       276.1,
+       150.8,
+       631.1,
+       270.2
+      ],
+      "ink": [
+       290,
+       192.6,
+       548.1,
+       234.6
+      ],
+      "text": "明日、大岩に行くそうじゃな。せめて今夜は、前夜祭を楽しんでいきなされ",
+      "font": 13,
+      "inside": true
+     },
+     "prose": null,
+     "raw": "",
+     "bad": [],
+     "wide": false
+    },
+    {
+     "id": "bq_ch1_ep9",
+     "step": 2,
+     "memory": false,
+     "opening": false,
+     "last": false,
+     "body": [
+      212,
+      106,
+      632,
+      330
+     ],
+     "label": "3 / 31",
+     "buttons": [
+      357.3,
+      338,
+      632,
+      382
+     ],
+     "hit": true,
+     "button": "次へ",
+     "stage": {
+      "box": [
+       209.2,
+       21.9,
+       634.8,
+       70.4
+      ],
+      "ink": [
+       257.3,
+       34.1,
+       586.7,
+       57.7
+      ],
+      "text": "広場の真ん中に、ドラが仁王立ちしている",
+      "font": 17,
+      "inside": true
+     },
+     "speaker": "dra",
+     "line": {
+      "box": [
+       276.1,
+       150.8,
+       631.1,
+       270.2
+      ],
+      "ink": [
+       290,
+       192.6,
+       603.3,
+       213.6
+      ],
+      "text": "聞け、村の者たち！ 明日の大岩は、このおでが倒す！",
+      "font": 13,
+      "inside": true
+     },
+     "prose": null,
+     "raw": "",
+     "bad": [],
+     "wide": false
+    },
+    {
+     "id": "bq_ch1_ep9",
+     "step": 3,
+     "memory": false,
+     "opening": false,
+     "last": false,
+     "body": [
+      212,
+      106,
+      632,
+      330
+     ],
+     "label": "4 / 31",
+     "buttons": [
+      357.3,
+      338,
+      632,
+      382
+     ],
+     "hit": true,
+     "button": "次へ",
+     "stage": null,
+     "speaker": "mua",
+     "line": {
+      "box": [
+       275.8,
+       150.4,
+       631.4,
+       270
+      ],
+      "ink": [
+       289.8,
+       193.2,
+       522,
+       211.2
+      ],
+      "text": "また出たｗ ……てか、村に着いてたんだ",
+      "font": 13,
+      "inside": true
+     },
+     "prose": null,
+     "raw": "",
+     "bad": [],
+     "wide": false
+    },
+    {
+     "id": "bq_ch1_ep9",
+     "step": 4,
+     "memory": false,
+     "opening": false,
+     "last": false,
+     "body": [
+      212,
+      106,
+      632,
+      330
+     ],
+     "label": "5 / 31",
+     "buttons": [
+      357.3,
+      338,
+      632,
+      382
+     ],
+     "hit": true,
+     "button": "次へ",
+     "stage": null,
+     "speaker": "dra",
+     "line": {
+      "box": [
+       275.8,
+       150.4,
+       631.4,
+       270
+      ],
+      "ink": [
+       289.8,
+       192.2,
+       531.3,
+       234.3
+      ],
+      "text": "当たり前だ。おでは、勇者だからな。……ところで、力自慢大会の受付はどこだ",
+      "font": 13,
+      "inside": true
+     },
+     "prose": null,
+     "raw": "",
+     "bad": [],
+     "wide": false
+    },
+    {
+     "id": "bq_ch1_ep9",
+     "step": 5,
+     "memory": false,
+     "opening": false,
+     "last": false,
+     "body": [
+      212,
+      106,
+      632,
+      330
+     ],
+     "label": "6 / 31",
+     "buttons": [
+      357.3,
+      338,
+      632,
+      382
+     ],
+     "hit": true,
+     "button": "次へ",
+     "stage": null,
+     "speaker": "kiki",
+     "line": {
+      "box": [
+       275.3,
+       149.6,
+       631.9,
+       269.6
+      ],
+      "ink": [
+       289.3,
+       191.6,
+       562.9,
+       233.8
+      ],
+      "text": "あちらでつ。今年の優勝の景品は、村の名物のパンですよ♪",
+      "font": 13,
+      "inside": true
+     },
+     "prose": null,
+     "raw": "",
+     "bad": [],
+     "wide": false
+    },
+    {
+     "id": "bq_ch1_ep9",
+     "step": 6,
+     "memory": false,
+     "opening": false,
+     "last": false,
+     "body": [
+      212,
+      106,
+      632,
+      330
+     ],
+     "label": "7 / 31",
+     "buttons": [
+      357.3,
+      338,
+      632,
+      382
+     ],
+     "hit": true,
+     "button": "次へ",
+     "stage": {
+      "box": [
+       212.9,
+       8.6,
+       631.1,
+       82
+      ],
+      "ink": [
+       234.5,
+       20.6,
+       609.5,
+       69.4
+      ],
+      "text": "大会の舞台の上で、懐中時計を手にした紳士が、咳ばらいをした",
+      "font": 17,
+      "inside": true
+     },
+     "speaker": "kuroba",
+     "line": {
+      "box": [
+       276.7,
+       151.6,
+       630.5,
+       270.6
+      ],
+      "ink": [
+       290.6,
+       194.3,
+       573.2,
+       212.1
+      ],
+      "text": "主催の黒羽だ。時は金なり。さっさと始めたまえ",
+      "font": 13,
+      "inside": true
+     },
+     "prose": null,
+     "raw": "",
+     "bad": [],
+     "wide": false
+    },
+    {
+     "id": "bq_ch1_ep9",
+     "step": 7,
+     "memory": false,
+     "opening": false,
+     "last": false,
+     "body": [
+      212,
+      106,
+      632,
+      330
+     ],
+     "label": "8 / 31",
+     "buttons": [
+      357.3,
+      338,
+      632,
+      382
+     ],
+     "hit": true,
+     "button": "次へ",
+     "stage": null,
+     "speaker": "kuroba",
+     "line": {
+      "box": [
+       275.8,
+       150.4,
+       631.4,
+       270
+      ],
+      "ink": [
+       289.8,
+       192.2,
+       470.4,
+       234.3
+      ],
+      "text": "なお、景品の名物のパンは、予算の都合で半分にしておいた",
+      "font": 13,
+      "inside": true
+     },
+     "prose": null,
+     "raw": "",
+     "bad": [],
+     "wide": false
+    },
+    {
+     "id": "bq_ch1_ep9",
+     "step": 8,
+     "memory": false,
+     "opening": false,
+     "last": false,
+     "body": [
+      212,
+      106,
+      632,
+      330
+     ],
+     "label": "9 / 31",
+     "buttons": [
+      357.3,
+      338,
+      632,
+      382
+     ],
+     "hit": true,
+     "button": "次へ",
+     "stage": null,
+     "speaker": "npc_chief",
+     "line": {
+      "box": [
+       275.6,
+       150.1,
+       631.6,
+       269.8
+      ],
+      "ink": [
+       289.6,
+       192,
+       565.8,
+       234.1
+      ],
+      "text": "黒羽さん！ パンは村のみんなで焼いたんじゃ。半分にせんでくだされ！",
+      "font": 13,
+      "inside": true
+     },
+     "prose": null,
+     "raw": "",
+     "bad": [],
+     "wide": false
+    },
+    {
+     "id": "bq_ch1_ep9",
+     "step": 9,
+     "memory": false,
+     "opening": false,
+     "last": false,
+     "body": [
+      212,
+      106,
+      632,
+      330
+     ],
+     "label": "10 / 31",
+     "buttons": [
+      357.3,
+      338,
+      632,
+      382
+     ],
+     "hit": true,
+     "button": "次へ",
+     "stage": null,
+     "speaker": "kuroba",
+     "line": {
+      "box": [
+       275.6,
+       150.1,
+       631.6,
+       269.8
+      ],
+      "ink": [
+       289.6,
+       192,
+       467,
+       234.1
+      ],
+      "text": "……ふん。では、まるごとだ。勝ち抜けたら、の話だがな",
+      "font": 13,
+      "inside": true
+     },
+     "prose": null,
+     "raw": "",
+     "bad": [],
+     "wide": false
+    },
+    {
+     "id": "bq_ch1_ep9",
+     "step": 10,
+     "memory": false,
+     "opening": false,
+     "last": false,
+     "body": [
+      212,
+      106,
+      632,
+      330
+     ],
+     "label": "11 / 31",
+     "buttons": [
+      357.3,
+      338,
+      632,
+      382
+     ],
+     "hit": true,
+     "button": "次へ",
+     "stage": {
+      "box": [
+       209.2,
+       8.8,
+       634.8,
+       83.5
+      ],
+      "ink": [
+       256.8,
+       21.1,
+       587.2,
+       70.7
+      ],
+      "text": "大会の舞台に、村いちばんの力自慢のマスモンたちが並ぶ",
+      "font": 17,
+      "inside": true
+     },
+     "speaker": "npc_chief",
+     "line": {
+      "box": [
+       276.1,
+       150.8,
+       631.1,
+       270.2
+      ],
+      "ink": [
+       290,
+       193.5,
+       575.3,
+       211.5
+      ],
+      "text": "今年は手強いぞ。勝ち抜けば、名物のパンじゃ！",
+      "font": 13,
+      "inside": true
+     },
+     "prose": null,
+     "raw": "",
+     "bad": [],
+     "wide": false
+    },
+    {
+     "id": "bq_ch1_ep9",
+     "step": 11,
+     "memory": false,
+     "opening": false,
+     "last": false,
+     "body": [
+      212,
+      106,
+      632,
+      330
+     ],
+     "label": "12 / 31",
+     "buttons": [
+      357.3,
+      338,
+      632,
+      382
+     ],
+     "hit": true,
+     "button": "次へ",
+     "stage": {
+      "box": [
+       203.7,
+       9.2,
+       640.3,
+       85.8
+      ],
+      "ink": [
+       244,
+       21.8,
+       600,
+       72.7
+      ],
+      "text": "検査ブリーダーのマスモンたちが、最後の一戦に勝った。広場に、拍手が起きる",
+      "font": 17,
+      "inside": true
+     },
+     "speaker": "npc_chief",
+     "line": {
+      "box": [
+       275.3,
+       149.6,
+       631.9,
+       269.6
+      ],
+      "ink": [
+       289.3,
+       192.6,
+       552.6,
+       210.6
+      ],
+      "text": "優勝じゃ！ 名物のパンを持っていきなされ！",
+      "font": 13,
+      "inside": true
+     },
+     "prose": null,
+     "raw": "",
+     "bad": [],
+     "wide": false
+    },
+    {
+     "id": "bq_ch1_ep9",
+     "step": 12,
+     "memory": false,
+     "opening": false,
+     "last": false,
+     "body": [
+      212,
+      106,
+      632,
+      330
+     ],
+     "label": "13 / 31",
+     "buttons": [
+      357.3,
+      338,
+      632,
+      382
+     ],
+     "hit": true,
+     "button": "次へ",
+     "stage": {
+      "box": [
+       203.7,
+       9.2,
+       640.3,
+       85.8
+      ],
+      "ink": [
+       244.2,
+       21.8,
+       599.8,
+       72.7
+      ],
+      "text": "宿屋に戻る道。みゅあが、灯りを見上げて、ぽつりと言った",
+      "font": 17,
+      "inside": true
+     },
+     "speaker": "mua",
+     "line": {
+      "box": [
+       275.3,
+       149.6,
+       631.9,
+       269.6
+      ],
+      "ink": [
+       289.3,
+       191.6,
+       573.7,
+       233.8
+      ],
+      "text": "……ねえ、検査ブリーダーさん。朝さ、戸の向こうであたしが笑ってるの、聞こえてた？",
+      "font": 13,
+      "inside": true
+     },
+     "prose": null,
+     "raw": "",
+     "bad": [],
+     "wide": false
+    },
+    {
+     "id": "bq_ch1_ep9",
+     "step": 13,
+     "memory": false,
+     "opening": false,
+     "last": false,
+     "body": [
+      212,
+      106,
+      632,
+      330
+     ],
+     "label": "14 / 31",
+     "buttons": [
+      357.3,
+      338,
+      632,
+      382
+     ],
+     "hit": true,
+     "button": "次へ",
+     "stage": null,
+     "speaker": "mua",
+     "line": {
+      "box": [
+       275.2,
+       149.5,
+       632,
+       269.5
+      ],
+      "ink": [
+       289.2,
+       191.5,
+       601.3,
+       254.8
+      ],
+      "text": "毎朝、鐘が鳴ったら検査ブリーダーさんを起こしに行くの、あたしの楽しみだったんだ。",
+      "font": 13,
+      "inside": true
+     },
+     "prose": null,
+     "raw": "",
+     "bad": [],
+     "wide": false
+    },
+    {
+     "id": "bq_ch1_ep9",
+     "step": 13,
+     "memory": false,
+     "opening": false,
+     "last": false,
+     "body": [
+      212,
+      106,
+      632,
+      330
+     ],
+     "label": "15 / 31",
+     "buttons": [
+      357.3,
+      338,
+      632,
+      382
+     ],
+     "hit": true,
+     "button": "次へ",
+     "stage": null,
+     "speaker": "mua",
+     "line": {
+      "box": [
+       275.2,
+       149.5,
+       632,
+       269.5
+      ],
+      "ink": [
+       289.2,
+       191.5,
+       510.2,
+       233.7
+      ],
+      "text": "鐘が鳴らなくなって、起こしに行く合図がなくなっちゃった",
+      "font": 13,
+      "inside": true
+     },
+     "prose": null,
+     "raw": "",
+     "bad": [],
+     "wide": false
+    },
+    {
+     "id": "bq_ch1_ep9",
+     "step": 14,
+     "memory": true,
+     "opening": false,
+     "last": false,
+     "body": [
+      212,
+      106,
+      632,
+      330
+     ],
+     "label": "16 / 31",
+     "buttons": [
+      357.3,
+      338,
+      632,
+      382
+     ],
+     "hit": true,
+     "button": "次へ",
+     "stage": {
+      "box": [
+       214,
+       24.3,
+       630,
+       71.8
+      ],
+      "ink": [
+       260.8,
+       36.3,
+       583.2,
+       59.3
+      ],
+      "text": "朝。鐘のあと、戸の向こうの足音が止まる",
+      "font": 17,
+      "inside": true
+     },
+     "speaker": "mua",
+     "line": null,
+     "prose": null,
+     "raw": "",
+     "bad": [],
+     "wide": false
+    },
+    {
+     "id": "bq_ch1_ep9",
+     "step": 15,
+     "memory": true,
+     "opening": false,
+     "last": false,
+     "body": [
+      212,
+      106,
+      632,
+      330
+     ],
+     "label": "17 / 31",
+     "buttons": [
+      357.3,
+      338,
+      632,
+      382
+     ],
+     "hit": true,
+     "button": "次へ",
+     "stage": null,
+     "speaker": "bq0_young_mua",
+     "line": {
+      "box": [
+       275.2,
+       149.5,
+       632,
+       269.5
+      ],
+      "ink": [
+       289.2,
+       192.5,
+       505.7,
+       210.5
+      ],
+      "text": "……まだだよ。もう一回、起こして？",
+      "font": 13,
+      "inside": true
+     },
+     "prose": null,
+     "raw": "",
+     "bad": [],
+     "wide": false
+    },
+    {
+     "id": "bq_ch1_ep9",
+     "step": 16,
+     "memory": true,
+     "opening": false,
+     "last": false,
+     "body": [
+      212,
+      106,
+      632,
+      330
+     ],
+     "label": "18 / 31",
+     "buttons": [
+      357.3,
+      338,
+      632,
+      382
+     ],
+     "hit": true,
+     "button": "次へ",
+     "stage": {
+      "box": [
+       214,
+       -1.2,
+       630,
+       97.3
+      ],
+      "ink": [
+       286.7,
+       10.8,
+       557.3,
+       84.8
+      ],
+      "text": "お父さんが階段を三段おりた。また鼻歌が近づいてくる。しまいのひと音だけ、そっと小さく",
+      "font": 17,
+      "inside": true
+     },
+     "speaker": "bq0_young_mua",
+     "line": null,
+     "prose": null,
+     "raw": "",
+     "bad": [],
+     "wide": false
+    },
+    {
+     "id": "bq_ch1_ep9",
+     "step": 17,
+     "memory": true,
+     "opening": false,
+     "last": false,
+     "body": [
+      212,
+      106,
+      632,
+      330
+     ],
+     "label": "19 / 31",
+     "buttons": [
+      357.3,
+      338,
+      632,
+      382
+     ],
+     "hit": true,
+     "button": "次へ",
+     "stage": null,
+     "speaker": "bq0_young_mua",
+     "line": {
+      "box": [
+       275.2,
+       149.5,
+       632,
+       269.5
+      ],
+      "ink": [
+       289.2,
+       192.5,
+       484.2,
+       210.5
+      ],
+      "text": "ふふっ。そこからやり直すんだ！",
+      "font": 13,
+      "inside": true
+     },
+     "prose": null,
+     "raw": "",
+     "bad": [],
+     "wide": false
+    },
+    {
+     "id": "bq_ch1_ep9",
+     "step": 18,
+     "memory": false,
+     "opening": false,
+     "last": false,
+     "body": [
+      212,
+      106,
+      632,
+      330
+     ],
+     "label": "20 / 31",
+     "buttons": [
+      357.3,
+      338,
+      632,
+      382
+     ],
+     "hit": true,
+     "button": "次へ",
+     "stage": null,
+     "speaker": "mua",
+     "line": {
+      "box": [
+       275.2,
+       149.5,
+       632,
+       269.5
+      ],
+      "ink": [
+       289.2,
+       191.5,
+       612,
+       233.7
+      ],
+      "text": "お父さん、歌の旅に出たっきり、帰ってきてないけど。階段の音、いまも思い出せるんだ",
+      "font": 13,
+      "inside": true
+     },
+     "prose": null,
+     "raw": "",
+     "bad": [],
+     "wide": false
+    },
+    {
+     "id": "bq_ch1_ep9",
+     "step": 19,
+     "memory": false,
+     "opening": false,
+     "last": false,
+     "body": [
+      212,
+      106,
+      632,
+      330
+     ],
+     "label": "21 / 31",
+     "buttons": [
+      357.3,
+      338,
+      632,
+      382
+     ],
+     "hit": true,
+     "button": "次へ",
+     "stage": null,
+     "speaker": "mua",
+     "line": {
+      "box": [
+       275.2,
+       149.5,
+       632,
+       269.5
+      ],
+      "ink": [
+       289.2,
+       191.5,
+       535.7,
+       233.7
+      ],
+      "text": "でね、検査ブリーダーさんが起きないと、あたしも三段だけ戻っちゃうんだ",
+      "font": 13,
+      "inside": true
+     },
+     "prose": null,
+     "raw": "",
+     "bad": [],
+     "wide": false
+    },
+    {
+     "id": "bq_ch1_ep9",
+     "step": 20,
+     "memory": false,
+     "opening": false,
+     "last": false,
+     "body": [
+      212,
+      106,
+      632,
+      330
+     ],
+     "label": "22 / 31",
+     "buttons": [
+      357.3,
+      338,
+      632,
+      382
+     ],
+     "hit": true,
+     "button": "次へ",
+     "stage": null,
+     "speaker": "mua",
+     "line": {
+      "box": [
+       276.1,
+       150.8,
+       631.1,
+       270.2
+      ],
+      "ink": [
+       290,
+       193.6,
+       574.3,
+       211.5
+      ],
+      "text": "……あ、しんみりしちゃった。なし！ 今のなしｗ",
+      "font": 13,
+      "inside": true
+     },
+     "prose": null,
+     "raw": "",
+     "bad": [],
+     "wide": false
+    },
+    {
+     "id": "bq_ch1_ep9",
+     "step": 21,
+     "memory": false,
+     "opening": false,
+     "last": false,
+     "body": [
+      212,
+      106,
+      632,
+      330
+     ],
+     "label": "23 / 31",
+     "buttons": [
+      357.3,
+      338,
+      632,
+      382
+     ],
+     "hit": true,
+     "button": "次へ",
+     "stage": null,
+     "speaker": "mua",
+     "line": {
+      "box": [
+       276.1,
+       150.8,
+       631.1,
+       270.2
+      ],
+      "ink": [
+       290,
+       192.6,
+       532.1,
+       234.6
+      ],
+      "text": "だから、鐘を鳴らしに行くの。……また、合図で起こしに行けるようにね",
+      "font": 13,
+      "inside": true
+     },
+     "prose": null,
+     "raw": "",
+     "bad": [],
+     "wide": false
+    },
+    {
+     "id": "bq_ch1_ep9",
+     "step": 22,
+     "memory": false,
+     "opening": false,
+     "last": false,
+     "body": [
+      212,
+      106,
+      632,
+      330
+     ],
+     "label": "24 / 31",
+     "buttons": [
+      357.3,
+      338,
+      632,
+      382
+     ],
+     "hit": true,
+     "button": "次へ",
+     "stage": {
+      "box": [
+       212.1,
+       24,
+       631.9,
+       72
+      ],
+      "ink": [
+       233.7,
+       36.1,
+       610.3,
+       59.4
+      ],
+      "text": "宿屋の夜。あつが、いつもより大きく息を吸った",
+      "font": 17,
+      "inside": true
+     },
+     "speaker": "atsu",
+     "line": {
+      "box": [
+       275.2,
+       149.5,
+       632,
+       269.5
+      ],
+      "ink": [
+       289.2,
+       192.5,
+       487.6,
+       210.5
+      ],
+      "text": "今日こそ最後まで歌う！ 見てて笑",
+      "font": 13,
+      "inside": true
+     },
+     "prose": null,
+     "raw": "",
+     "bad": [],
+     "wide": false
+    },
+    {
+     "id": "bq_ch1_ep9",
+     "step": 23,
+     "memory": false,
+     "opening": false,
+     "last": false,
+     "body": [
+      212,
+      106,
+      632,
+      330
+     ],
+     "label": "25 / 31",
+     "buttons": [
+      357.3,
+      338,
+      632,
+      382
+     ],
+     "hit": true,
+     "button": "次へ",
+     "stage": null,
+     "speaker": "atsu",
+     "line": {
+      "box": [
+       275.6,
+       150.1,
+       631.6,
+       269.8
+      ],
+      "ink": [
+       289.6,
+       193,
+       484,
+       210.9
+      ],
+      "text": "チャララ〜ラ〜ラ〜、ララ〜ン！",
+      "font": 13,
+      "inside": true
+     },
+     "prose": null,
+     "raw": "",
+     "bad": [],
+     "wide": false
+    },
+    {
+     "id": "bq_ch1_ep9",
+     "step": 24,
+     "memory": false,
+     "opening": false,
+     "last": false,
+     "body": [
+      212,
+      106,
+      632,
+      330
+     ],
+     "label": "26 / 31",
+     "buttons": [
+      357.3,
+      338,
+      632,
+      382
+     ],
+     "hit": true,
+     "button": "次へ",
+     "stage": null,
+     "speaker": "mua",
+     "line": {
+      "box": [
+       275.8,
+       150.4,
+       631.4,
+       270
+      ],
+      "ink": [
+       289.8,
+       193.2,
+       589.5,
+       211.2
+      ],
+      "text": "……歌いきったぢゃん！ 今のは、ちゃんとしてた👏",
+      "font": 13,
+      "inside": true
+     },
+     "prose": null,
+     "raw": "",
+     "bad": [],
+     "wide": false
+    },
+    {
+     "id": "bq_ch1_ep9",
+     "step": 25,
+     "memory": false,
+     "opening": false,
+     "last": false,
+     "body": [
+      212,
+      106,
+      632,
+      330
+     ],
+     "label": "27 / 31",
+     "buttons": [
+      357.3,
+      338,
+      632,
+      382
+     ],
+     "hit": true,
+     "button": "次へ",
+     "stage": null,
+     "speaker": "atsu",
+     "line": {
+      "box": [
+       275.2,
+       149.5,
+       632,
+       269.5
+      ],
+      "ink": [
+       289.2,
+       192.5,
+       522.9,
+       252.7
+      ],
+      "text": "やった笑 ……てかさ、俺、港町の宿屋の息子なんだよね。おじさんの手伝いに来てたけど、ほんとは帰り道探してた笑",
+      "font": 13,
+      "inside": true
+     },
+     "prose": null,
+     "raw": "",
+     "bad": [],
+     "wide": false
+    },
+    {
+     "id": "bq_ch1_ep9",
+     "step": 26,
+     "memory": false,
+     "opening": false,
+     "last": false,
+     "body": [
+      212,
+      106,
+      632,
+      330
+     ],
+     "label": "28 / 31",
+     "buttons": [
+      357.3,
+      338,
+      632,
+      382
+     ],
+     "hit": true,
+     "button": "次へ",
+     "stage": null,
+     "speaker": "atsu",
+     "line": {
+      "box": [
+       275.2,
+       149.5,
+       632,
+       269.5
+      ],
+      "ink": [
+       289.2,
+       191.5,
+       508.4,
+       233.7
+      ],
+      "text": "みんなも次は港町でしょ？ 道案内するからさ、俺も連れてって笑",
+      "font": 13,
+      "inside": true
+     },
+     "prose": null,
+     "raw": "",
+     "bad": [],
+     "wide": false
+    },
+    {
+     "id": "bq_ch1_ep9",
+     "step": 27,
+     "memory": false,
+     "opening": false,
+     "last": false,
+     "body": [
+      212,
+      106,
+      632,
+      330
+     ],
+     "label": "29 / 31",
+     "buttons": [
+      357.3,
+      338,
+      632,
+      382
+     ],
+     "hit": true,
+     "button": "次へ",
+     "stage": {
+      "box": [
+       206.1,
+       9,
+       637.9,
+       84.8
+      ],
+      "ink": [
+       299.4,
+       21.5,
+       544.6,
+       71.8
+      ],
+      "text": "あつは、そのまま胸を張って、もう一曲歌いだした",
+      "font": 17,
+      "inside": true
+     },
+     "speaker": "atsu",
+     "line": {
+      "box": [
+       275.6,
+       150.1,
+       631.6,
+       269.8
+      ],
+      "ink": [
+       289.6,
+       192,
+       545.3,
+       234.1
+      ],
+      "text": "ジャジャジャ〜ン、ジャ〜ン！ ……いまのは「仲間入りの音楽」笑",
+      "font": 13,
+      "inside": true
+     },
+     "prose": null,
+     "raw": "",
+     "bad": [],
+     "wide": false
+    },
+    {
+     "id": "bq_ch1_ep9",
+     "step": 28,
+     "memory": false,
+     "opening": false,
+     "last": false,
+     "body": [
+      212,
+      106,
+      632,
+      330
+     ],
+     "label": "30 / 31",
+     "buttons": [
+      357.3,
+      338,
+      632,
+      382
+     ],
+     "hit": true,
+     "button": "次へ",
+     "stage": {
+      "box": [
+       207.6,
+       22.1,
+       636.4,
+       71
+      ],
+      "ink": [
+       325.8,
+       34.4,
+       518.2,
+       58.1
+      ],
+      "text": "あつが、仲間に加わった",
+      "font": 17,
+      "inside": true
+     },
+     "speaker": "takt",
+     "line": {
+      "box": [
+       275.8,
+       150.4,
+       631.4,
+       270
+      ],
+      "ink": [
+       289.8,
+       193.2,
+       493.3,
+       211.2
+      ],
+      "text": "……自分で歌った方は、初めてです",
+      "font": 13,
+      "inside": true
+     },
+     "prose": null,
+     "raw": "",
+     "bad": [],
+     "wide": false
+    },
+    {
+     "id": "bq_ch1_ep9",
+     "step": 29,
+     "memory": false,
+     "opening": false,
+     "last": false,
+     "body": [
+      212,
+      106,
+      632,
+      330
+     ],
+     "label": "31 / 31",
+     "buttons": [
+      212,
+      338,
+      632,
+      382
+     ],
+     "hit": true,
+     "button": "次へ",
+     "stage": {
+      "box": [
+       203.6,
+       9.7,
+       640.4,
+       86.3
+      ],
+      "ink": [
+       226.3,
+       22.3,
+       617.7,
+       73.2
+      ],
+      "text": "その夜。ドラは、だれよりも早く、大いびきで眠っていた",
+      "font": 17,
+      "inside": true
+     },
+     "speaker": "dra",
+     "line": {
+      "box": [
+       275.2,
+       149.5,
+       632,
+       269.5
+      ],
+      "ink": [
+       289.2,
+       192.5,
+       482.1,
+       210.5
+      ],
+      "text": "……ぐぅ……おでが……たおす……",
+      "font": 13,
+      "inside": true
+     },
+     "prose": null,
+     "raw": "",
+     "bad": [],
+     "wide": false
+    }
+   ],
+   "memory": 4
+  },
+  {
+   "chapter": 2,
+   "episode": 8,
+   "id": "bq_ch2_ep8",
+   "length": 23,
+   "pages": [
+    {
+     "id": "bq_ch2_ep8",
+     "step": 0,
+     "memory": false,
+     "opening": false,
+     "last": false,
+     "body": [
+      212,
+      106,
+      632,
+      330
+     ],
+     "label": "1 / 23",
+     "buttons": [
+      357.3,
+      338,
+      632,
+      382
+     ],
+     "hit": true,
+     "button": "次へ",
+     "stage": {
+      "box": [
+       214,
+       13.1,
+       630,
+       82.9
+      ],
+      "ink": [
+       319.3,
+       19.1,
+       524.7,
+       76
+      ],
+      "text": "第2章 港町ミナトーン\n第8話 潮がひらく道",
+      "font": 21,
+      "inside": true
+     },
+     "line": null,
+     "prose": null,
+     "raw": "",
+     "bad": [],
+     "wide": false
+    },
+    {
+     "id": "bq_ch2_ep8",
+     "step": 1,
+     "memory": false,
+     "opening": false,
+     "last": false,
+     "body": [
+      212,
+      106,
+      632,
+      330
+     ],
+     "label": "2 / 23",
+     "buttons": [
+      357.3,
+      338,
+      632,
+      382
+     ],
+     "hit": true,
+     "button": "次へ",
+     "stage": {
+      "box": [
+       214,
+       -1.2,
+       630,
+       97.3
+      ],
+      "ink": [
+       260.8,
+       10.8,
+       583.3,
+       84.8
+      ],
+      "text": "明け方。鐘は鳴らない。かわりに、宿の廊下に父の声がひびいた。「カーン、カーン……起きろー！」",
+      "font": 17,
+      "inside": true
+     },
+     "line": null,
+     "prose": null,
+     "raw": "",
+     "bad": [],
+     "wide": false
+    },
+    {
+     "id": "bq_ch2_ep8",
+     "step": 2,
+     "memory": false,
+     "opening": false,
+     "last": false,
+     "body": [
+      212,
+      106,
+      632,
+      330
+     ],
+     "label": "3 / 23",
+     "buttons": [
+      357.3,
+      338,
+      632,
+      382
+     ],
+     "hit": true,
+     "button": "次へ",
+     "stage": null,
+     "speaker": "mua",
+     "line": {
+      "box": [
+       275.4,
+       149.8,
+       631.8,
+       269.7
+      ],
+      "ink": [
+       289.4,
+       192.8,
+       545,
+       210.7
+      ],
+      "text": "……ふふ、鐘の代わりだ。起きた起きた〜♪",
+      "font": 13,
+      "inside": true
+     },
+     "prose": null,
+     "raw": "",
+     "bad": [],
+     "wide": false
+    },
+    {
+     "id": "bq_ch2_ep8",
+     "step": 3,
+     "memory": false,
+     "opening": false,
+     "last": false,
+     "body": [
+      212,
+      106,
+      632,
+      330
+     ],
+     "label": "4 / 23",
+     "buttons": [
+      357.3,
+      338,
+      632,
+      382
+     ],
+     "hit": true,
+     "button": "次へ",
+     "stage": {
+      "box": [
+       217,
+       8.3,
+       627,
+       80.3
+      ],
+      "ink": [
+       321.6,
+       20.1,
+       522.4,
+       67.9
+      ],
+      "text": "潮が引いた岩場の下に、ガラス張りの通路が現れた",
+      "font": 17,
+      "inside": true
+     },
+     "speaker": "mua",
+     "line": null,
+     "prose": null,
+     "raw": "",
+     "bad": [],
+     "wide": false
+    },
+    {
+     "id": "bq_ch2_ep8",
+     "step": 4,
+     "memory": false,
+     "opening": false,
+     "last": false,
+     "body": [
+      212,
+      106,
+      632,
+      330
+     ],
+     "label": "5 / 23",
+     "buttons": [
+      357.3,
+      338,
+      632,
+      382
+     ],
+     "hit": true,
+     "button": "次へ",
+     "stage": null,
+     "speaker": "atsu",
+     "line": {
+      "box": [
+       275.4,
+       149.8,
+       631.8,
+       269.7
+      ],
+      "ink": [
+       289.4,
+       191.8,
+       560.8,
+       255
+      ],
+      "text": "父ちゃんが「海の下まで窓ふきに行く」って言ってたの、ほんとだった笑",
+      "font": 13,
+      "inside": true
+     },
+     "prose": null,
+     "raw": "",
+     "bad": [],
+     "wide": false
+    },
+    {
+     "id": "bq_ch2_ep8",
+     "step": 5,
+     "memory": false,
+     "opening": false,
+     "last": false,
+     "body": [
+      212,
+      106,
+      632,
+      330
+     ],
+     "label": "6 / 23",
+     "buttons": [
+      357.3,
+      338,
+      632,
+      382
+     ],
+     "hit": true,
+     "button": "次へ",
+     "stage": null,
+     "speaker": "sorashido",
+     "line": {
+      "box": [
+       275.2,
+       149.5,
+       632,
+       269.5
+      ],
+      "ink": [
+       289.2,
+       191.5,
+       561.7,
+       233.7
+      ],
+      "text": "入り口の幅、測りました。ドラさんの肩幅と、ちょうど同じです・・・！",
+      "font": 13,
+      "inside": true
+     },
+     "prose": null,
+     "raw": "",
+     "bad": [],
+     "wide": false
+    },
+    {
+     "id": "bq_ch2_ep8",
+     "step": 6,
+     "memory": false,
+     "opening": false,
+     "last": false,
+     "body": [
+      212,
+      106,
+      632,
+      330
+     ],
+     "label": "7 / 23",
+     "buttons": [
+      357.3,
+      338,
+      632,
+      382
+     ],
+     "hit": true,
+     "button": "次へ",
+     "stage": null,
+     "speaker": "dra",
+     "line": {
+      "box": [
+       275.8,
+       150.4,
+       631.4,
+       270
+      ],
+      "ink": [
+       289.8,
+       192.2,
+       483.7,
+       234.3
+      ],
+      "text": "おでが先に確かめてきたからな！ この先は……宿だった！",
+      "font": 13,
+      "inside": true
+     },
+     "prose": null,
+     "raw": "",
+     "bad": [],
+     "wide": false
+    },
+    {
+     "id": "bq_ch2_ep8",
+     "step": 7,
+     "memory": false,
+     "opening": false,
+     "last": false,
+     "body": [
+      212,
+      106,
+      632,
+      330
+     ],
+     "label": "8 / 23",
+     "buttons": [
+      357.3,
+      338,
+      632,
+      382
+     ],
+     "hit": true,
+     "button": "次へ",
+     "stage": null,
+     "speaker": "takt",
+     "line": {
+      "box": [
+       275.6,
+       150.1,
+       631.6,
+       269.8
+      ],
+      "ink": [
+       289.6,
+       193,
+       521.4,
+       210.9
+      ],
+      "text": "それは、出口から戻ってきたんですよね",
+      "font": 13,
+      "inside": true
+     },
+     "prose": null,
+     "raw": "",
+     "bad": [],
+     "wide": false
+    },
+    {
+     "id": "bq_ch2_ep8",
+     "step": 8,
+     "memory": false,
+     "opening": false,
+     "last": false,
+     "body": [
+      212,
+      106,
+      632,
+      330
+     ],
+     "label": "9 / 23",
+     "buttons": [
+      357.3,
+      338,
+      632,
+      382
+     ],
+     "hit": true,
+     "button": "次へ",
+     "stage": {
+      "box": [
+       204.8,
+       -4.2,
+       639.2,
+       98.6
+      ],
+      "ink": [
+       236.4,
+       8.3,
+       607.6,
+       85.6
+      ],
+      "text": "検査ブリーダーがミーアの白い手袋をはめて、綱を引く。灯台から短い返事。マスモンたちが、海へ続く坂を駆け下りた",
+      "font": 17,
+      "inside": true
+     },
+     "speaker": "takt",
+     "line": null,
+     "prose": null,
+     "raw": "",
+     "bad": [],
+     "wide": false
+    },
+    {
+     "id": "bq_ch2_ep8",
+     "step": 9,
+     "memory": false,
+     "opening": false,
+     "last": false,
+     "body": [
+      212,
+      106,
+      632,
+      330
+     ],
+     "label": "10 / 23",
+     "buttons": [
+      357.3,
+      338,
+      632,
+      382
+     ],
+     "hit": true,
+     "button": "次へ",
+     "stage": {
+      "box": [
+       224,
+       20,
+       620,
+       65.2
+      ],
+      "ink": [
+       252.9,
+       31.4,
+       591,
+       53.3
+      ],
+      "text": "通路のわきの潮だまりで、古い鍵が光っている",
+      "font": 17,
+      "inside": true
+     },
+     "speaker": "takt",
+     "line": null,
+     "prose": null,
+     "raw": "",
+     "bad": [],
+     "wide": false
+    },
+    {
+     "id": "bq_ch2_ep8",
+     "step": 10,
+     "memory": false,
+     "opening": false,
+     "last": false,
+     "body": [
+      212,
+      106,
+      632,
+      330
+     ],
+     "label": "11 / 23",
+     "buttons": [
+      357.3,
+      338,
+      632,
+      382
+     ],
+     "hit": true,
+     "button": "次へ",
+     "stage": null,
+     "speaker": "atsu",
+     "line": {
+      "box": [
+       276.1,
+       150.8,
+       631.1,
+       270.2
+      ],
+      "ink": [
+       290,
+       192.6,
+       483.7,
+       234.6
+      ],
+      "text": "それ、うちの宿の物置の鍵！ 父ちゃん、ずっと探してたやつ笑",
+      "font": 13,
+      "inside": true
+     },
+     "prose": null,
+     "raw": "",
+     "bad": [],
+     "wide": false
+    },
+    {
+     "id": "bq_ch2_ep8",
+     "step": 11,
+     "memory": false,
+     "opening": false,
+     "last": false,
+     "body": [
+      212,
+      106,
+      632,
+      330
+     ],
+     "label": "12 / 23",
+     "buttons": [
+      357.3,
+      338,
+      632,
+      382
+     ],
+     "hit": true,
+     "button": "次へ",
+     "stage": null,
+     "speaker": "sorashido",
+     "line": {
+      "box": [
+       275.2,
+       149.5,
+       632,
+       269.5
+      ],
+      "ink": [
+       289.2,
+       191.5,
+       527,
+       233.7
+      ],
+      "text": "なくした日から数えて、ちょうど2000日目の発見ですね・・・！",
+      "font": 13,
+      "inside": true
+     },
+     "prose": null,
+     "raw": "",
+     "bad": [],
+     "wide": false
+    },
+    {
+     "id": "bq_ch2_ep8",
+     "step": 12,
+     "memory": false,
+     "opening": false,
+     "last": false,
+     "body": [
+      212,
+      106,
+      632,
+      330
+     ],
+     "label": "13 / 23",
+     "buttons": [
+      357.3,
+      338,
+      632,
+      382
+     ],
+     "hit": true,
+     "button": "次へ",
+     "stage": null,
+     "speaker": "sorashido",
+     "line": {
+      "box": [
+       275.2,
+       149.5,
+       632,
+       269.5
+      ],
+      "ink": [
+       289.2,
+       191.5,
+       588,
+       233.7
+      ],
+      "text": "次の波まで、あと4拍です。門番さんがくるっと回ったら、それが合図・・・！",
+      "font": 13,
+      "inside": true
+     },
+     "prose": null,
+     "raw": "",
+     "bad": [],
+     "wide": false
+    },
+    {
+     "id": "bq_ch2_ep8",
+     "step": 13,
+     "memory": false,
+     "opening": false,
+     "last": false,
+     "body": [
+      212,
+      106,
+      632,
+      330
+     ],
+     "label": "14 / 23",
+     "buttons": [
+      357.3,
+      338,
+      632,
+      382
+     ],
+     "hit": true,
+     "button": "次へ",
+     "stage": {
+      "box": [
+       207.6,
+       8.9,
+       636.4,
+       84.2
+      ],
+      "ink": [
+       229.7,
+       21.3,
+       614.3,
+       71.3
+      ],
+      "text": "門の先は、海の底の丸い広間。天井のガラスに、船ほどもある大きな影が映っている",
+      "font": 17,
+      "inside": true
+     },
+     "speaker": "sorashido",
+     "line": null,
+     "prose": null,
+     "raw": "",
+     "bad": [],
+     "wide": false
+    },
+    {
+     "id": "bq_ch2_ep8",
+     "step": 14,
+     "memory": false,
+     "opening": false,
+     "last": false,
+     "body": [
+      212,
+      106,
+      632,
+      330
+     ],
+     "label": "15 / 23",
+     "buttons": [
+      357.3,
+      338,
+      632,
+      382
+     ],
+     "hit": true,
+     "button": "次へ",
+     "stage": null,
+     "speaker": "mua",
+     "line": {
+      "box": [
+       276.1,
+       150.8,
+       631.1,
+       270.2
+      ],
+      "ink": [
+       290,
+       193.5,
+       521.8,
+       211.5
+      ],
+      "text": "むー♪ ……あれ、ここ、声がよくのびる",
+      "font": 13,
+      "inside": true
+     },
+     "prose": null,
+     "raw": "",
+     "bad": [],
+     "wide": false
+    },
+    {
+     "id": "bq_ch2_ep8",
+     "step": 15,
+     "memory": false,
+     "opening": false,
+     "last": false,
+     "body": [
+      212,
+      106,
+      632,
+      330
+     ],
+     "label": "16 / 23",
+     "buttons": [
+      357.3,
+      338,
+      632,
+      382
+     ],
+     "hit": true,
+     "button": "次へ",
+     "stage": {
+      "box": [
+       213.6,
+       -1.3,
+       630.4,
+       97.3
+      ],
+      "ink": [
+       260.2,
+       10.7,
+       583.8,
+       84.8
+      ],
+      "text": "木のタクトが、みゅあの鼻歌の終わりに合わせて、小さな輪を描いた。だれも気づかなかった",
+      "font": 17,
+      "inside": true
+     },
+     "speaker": "mua",
+     "line": null,
+     "prose": null,
+     "raw": "",
+     "bad": [],
+     "wide": false
+    },
+    {
+     "id": "bq_ch2_ep8",
+     "step": 16,
+     "memory": true,
+     "opening": false,
+     "last": false,
+     "body": [
+      212,
+      106,
+      632,
+      330
+     ],
+     "label": "17 / 23",
+     "buttons": [
+      357.3,
+      338,
+      632,
+      382
+     ],
+     "hit": true,
+     "button": "次へ",
+     "stage": {
+      "box": [
+       214,
+       11.5,
+       630,
+       84.5
+      ],
+      "ink": [
+       312.3,
+       23.5,
+       531.7,
+       72
+      ],
+      "text": "お父さんが布団をかけ直す。みゅあはその袖をつまんだ",
+      "font": 17,
+      "inside": true
+     },
+     "speaker": "mua",
+     "line": null,
+     "prose": null,
+     "raw": "",
+     "bad": [],
+     "wide": false
+    },
+    {
+     "id": "bq_ch2_ep8",
+     "step": 17,
+     "memory": true,
+     "opening": false,
+     "last": false,
+     "body": [
+      212,
+      106,
+      632,
+      330
+     ],
+     "label": "18 / 23",
+     "buttons": [
+      357.3,
+      338,
+      632,
+      382
+     ],
+     "hit": true,
+     "button": "次へ",
+     "stage": null,
+     "speaker": "bq0_young_mua",
+     "line": {
+      "box": [
+       275.2,
+       149.5,
+       632,
+       269.5
+      ],
+      "ink": [
+       289.2,
+       192.5,
+       457.4,
+       210.5
+      ],
+      "text": "誕生日も、来てくれるよね？",
+      "font": 13,
+      "inside": true
+     },
+     "prose": null,
+     "raw": "",
+     "bad": [],
+     "wide": false
+    },
+    {
+     "id": "bq_ch2_ep8",
+     "step": 18,
+     "memory": true,
+     "opening": false,
+     "last": false,
+     "body": [
+      212,
+      106,
+      632,
+      330
+     ],
+     "label": "19 / 23",
+     "buttons": [
+      357.3,
+      338,
+      632,
+      382
+     ],
+     "hit": true,
+     "button": "次へ",
+     "stage": {
+      "box": [
+       214,
+       11.5,
+       630,
+       84.5
+      ],
+      "ink": [
+       243.5,
+       23.5,
+       600.5,
+       72
+      ],
+      "text": "お父さんの声。「誕生日には、ずっと消えない歌を聞かせてあげる」",
+      "font": 17,
+      "inside": true
+     },
+     "speaker": "bq0_young_mua",
+     "line": null,
+     "prose": null,
+     "raw": "",
+     "bad": [],
+     "wide": false
+    },
+    {
+     "id": "bq_ch2_ep8",
+     "step": 19,
+     "memory": true,
+     "opening": false,
+     "last": false,
+     "body": [
+      212,
+      106,
+      632,
+      330
+     ],
+     "label": "20 / 23",
+     "buttons": [
+      357.3,
+      338,
+      632,
+      382
+     ],
+     "hit": true,
+     "button": "次へ",
+     "stage": {
+      "box": [
+       214,
+       11.5,
+       630,
+       84.5
+      ],
+      "ink": [
+       243.9,
+       23.5,
+       600.1,
+       72
+      ],
+      "text": "つまんでいたのは、お父さんの袖だったのに。目が覚めたら、布団の端を握っていた",
+      "font": 17,
+      "inside": true
+     },
+     "speaker": "bq0_young_mua",
+     "line": null,
+     "prose": null,
+     "raw": "",
+     "bad": [],
+     "wide": false
+    },
+    {
+     "id": "bq_ch2_ep8",
+     "step": 20,
+     "memory": false,
+     "opening": false,
+     "last": false,
+     "body": [
+      212,
+      106,
+      632,
+      330
+     ],
+     "label": "21 / 23",
+     "buttons": [
+      357.3,
+      338,
+      632,
+      382
+     ],
+     "hit": true,
+     "button": "次へ",
+     "stage": {
+      "box": [
+       214,
+       24.2,
+       630,
+       71.8
+      ],
+      "ink": [
+       260.6,
+       36.2,
+       583.4,
+       59.3
+      ],
+      "text": "みゅあは、肩からずれた上着を引き上げた",
+      "font": 17,
+      "inside": true
+     },
+     "speaker": "mua",
+     "line": null,
+     "prose": null,
+     "raw": "",
+     "bad": [],
+     "wide": false
+    },
+    {
+     "id": "bq_ch2_ep8",
+     "step": 21,
+     "memory": false,
+     "opening": false,
+     "last": false,
+     "body": [
+      212,
+      106,
+      632,
+      330
+     ],
+     "label": "22 / 23",
+     "buttons": [
+      357.3,
+      338,
+      632,
+      382
+     ],
+     "hit": true,
+     "button": "次へ",
+     "stage": null,
+     "speaker": "atsu",
+     "line": {
+      "box": [
+       275.2,
+       149.5,
+       632,
+       269.5
+      ],
+      "ink": [
+       289.2,
+       192.5,
+       570.6,
+       210.5
+      ],
+      "text": "……向こうのガラスに黒い線貼ってるの、だれ？",
+      "font": 13,
+      "inside": true
+     },
+     "prose": null,
+     "raw": "",
+     "bad": [],
+     "wide": false
+    },
+    {
+     "id": "bq_ch2_ep8",
+     "step": 22,
+     "memory": false,
+     "opening": false,
+     "last": false,
+     "body": [
+      212,
+      106,
+      632,
+      330
+     ],
+     "label": "23 / 23",
+     "buttons": [
+      212,
+      338,
+      632,
+      382
+     ],
+     "hit": true,
+     "button": "次へ",
+     "stage": {
+      "box": [
+       206.1,
+       9,
+       637.9,
+       84.8
+      ],
+      "ink": [
+       228.1,
+       21.5,
+       615.9,
+       71.8
+      ],
+      "text": "白い仮面が振り返る。団員の足もとから、灯台のほうへ黒い線が走った",
+      "font": 17,
+      "inside": true
+     },
+     "speaker": "atsu",
+     "line": null,
+     "prose": null,
+     "raw": "",
+     "bad": [],
+     "wide": false
+    }
+   ],
+   "memory": 4
+  },
+  {
+   "chapter": 3,
+   "episode": 8,
+   "id": "bq_ch3_ep8",
+   "length": 28,
+   "pages": [
+    {
+     "id": "bq_ch3_ep8",
+     "step": 0,
+     "memory": false,
+     "opening": false,
+     "last": false,
+     "body": [
+      212,
+      106,
+      632,
+      330
+     ],
+     "label": "1 / 28",
+     "buttons": [
+      357.3,
+      338,
+      632,
+      382
+     ],
+     "hit": true,
+     "button": "次へ",
+     "stage": {
+      "box": [
+       201.7,
+       11,
+       642.3,
+       84.9
+      ],
+      "ink": [
+       323.7,
+       17.4,
+       520.2,
+       77.6
+      ],
+      "text": "第3章 宝箱の島\n第8話 受け取りの印",
+      "font": 21,
+      "inside": true
+     },
+     "line": null,
+     "prose": null,
+     "raw": "",
+     "bad": [],
+     "wide": false
+    },
+    {
+     "id": "bq_ch3_ep8",
+     "step": 1,
+     "memory": false,
+     "opening": false,
+     "last": false,
+     "body": [
+      212,
+      106,
+      632,
+      330
+     ],
+     "label": "2 / 28",
+     "buttons": [
+      357.3,
+      338,
+      632,
+      382
+     ],
+     "hit": true,
+     "button": "次へ",
+     "stage": null,
+     "speaker": "atsu",
+     "line": {
+      "box": [
+       275.3,
+       149.6,
+       631.9,
+       269.6
+      ],
+      "ink": [
+       289.3,
+       191.6,
+       495.5,
+       233.8
+      ],
+      "text": "おい、これ浜にあった箱じゃん！ 船でぐるっと回ってきただけかよ！",
+      "font": 13,
+      "inside": true
+     },
+     "prose": null,
+     "raw": "",
+     "bad": [],
+     "wide": false
+    },
+    {
+     "id": "bq_ch3_ep8",
+     "step": 2,
+     "memory": false,
+     "opening": false,
+     "last": false,
+     "body": [
+      212,
+      106,
+      632,
+      330
+     ],
+     "label": "3 / 28",
+     "buttons": [
+      357.3,
+      338,
+      632,
+      382
+     ],
+     "hit": true,
+     "button": "次へ",
+     "stage": null,
+     "speaker": "npc_minion_boss",
+     "line": {
+      "box": [
+       277,
+       152.1,
+       630.2,
+       270.9
+      ],
+      "ink": [
+       290.9,
+       193.7,
+       470.7,
+       235.5
+      ],
+      "text": "島で一番大きな宝箱だぞ。苦労したんだ、船に載せるのも",
+      "font": 13,
+      "inside": true
+     },
+     "prose": null,
+     "raw": "",
+     "bad": [],
+     "wide": false
+    },
+    {
+     "id": "bq_ch3_ep8",
+     "step": 3,
+     "memory": false,
+     "opening": false,
+     "last": false,
+     "body": [
+      212,
+      106,
+      632,
+      330
+     ],
+     "label": "4 / 28",
+     "buttons": [
+      357.3,
+      338,
+      632,
+      382
+     ],
+     "hit": true,
+     "button": "次へ",
+     "stage": null,
+     "speaker": "mua",
+     "line": {
+      "box": [
+       276.1,
+       150.8,
+       631.1,
+       270.2
+      ],
+      "ink": [
+       290,
+       193.6,
+       497.7,
+       211.5
+      ],
+      "text": "中に薬草入れたの、パンドラだよ？",
+      "font": 13,
+      "inside": true
+     },
+     "prose": null,
+     "raw": "",
+     "bad": [],
+     "wide": false
+    },
+    {
+     "id": "bq_ch3_ep8",
+     "step": 4,
+     "memory": false,
+     "opening": false,
+     "last": false,
+     "body": [
+      212,
+      106,
+      632,
+      330
+     ],
+     "label": "5 / 28",
+     "buttons": [
+      357.3,
+      338,
+      632,
+      382
+     ],
+     "hit": true,
+     "button": "次へ",
+     "stage": null,
+     "speaker": "npc_minion_boss",
+     "line": {
+      "box": [
+       275.8,
+       150.4,
+       631.4,
+       270
+      ],
+      "ink": [
+       289.8,
+       192.2,
+       458.2,
+       234.3
+      ],
+      "text": "中身までは約束しておらん。さあ、受け取りの印をここに",
+      "font": 13,
+      "inside": true
+     },
+     "prose": null,
+     "raw": "",
+     "bad": [],
+     "wide": false
+    },
+    {
+     "id": "bq_ch3_ep8",
+     "step": 5,
+     "memory": false,
+     "opening": false,
+     "last": false,
+     "body": [
+      212,
+      106,
+      632,
+      330
+     ],
+     "label": "6 / 28",
+     "buttons": [
+      357.3,
+      338,
+      632,
+      382
+     ],
+     "hit": true,
+     "button": "次へ",
+     "stage": {
+      "box": [
+       211,
+       -4.2,
+       633,
+       95.7
+      ],
+      "ink": [
+       232.3,
+       7.9,
+       611.7,
+       83
+      ],
+      "text": "隊長が紙を差し出す。小さな手のひらが赤いインクに触れた。ぺたん。隊長の鼻に、手の形がくっきり付いた",
+      "font": 17,
+      "inside": true
+     },
+     "speaker": "npc_minion_boss",
+     "line": null,
+     "prose": null,
+     "raw": "",
+     "bad": [],
+     "wide": false
+    },
+    {
+     "id": "bq_ch3_ep8",
+     "step": 6,
+     "memory": false,
+     "opening": false,
+     "last": false,
+     "body": [
+      212,
+      106,
+      632,
+      330
+     ],
+     "label": "7 / 28",
+     "buttons": [
+      357.3,
+      338,
+      632,
+      382
+     ],
+     "hit": true,
+     "button": "次へ",
+     "stage": null,
+     "speaker": "mua",
+     "line": {
+      "box": [
+       276.1,
+       150.8,
+       631.1,
+       270.2
+      ],
+      "ink": [
+       290,
+       193.5,
+       474.1,
+       211.5
+      ],
+      "text": "あはっ、鼻、真っ赤ぢゃん🤣ｗ",
+      "font": 13,
+      "inside": true
+     },
+     "prose": null,
+     "raw": "",
+     "bad": [],
+     "wide": false
+    },
+    {
+     "id": "bq_ch3_ep8",
+     "step": 7,
+     "memory": false,
+     "opening": false,
+     "last": false,
+     "body": [
+      212,
+      106,
+      632,
+      330
+     ],
+     "label": "8 / 28",
+     "buttons": [
+      357.3,
+      338,
+      632,
+      382
+     ],
+     "hit": true,
+     "button": "次へ",
+     "stage": {
+      "box": [
+       211,
+       -4.2,
+       633,
+       95.7
+      ],
+      "ink": [
+       258.2,
+       7.9,
+       585.8,
+       83
+      ],
+      "text": "隊長は鼻を押さえて、船へ駆けだした。帽子の中で鈴が跳ねる。音を吸い上げる黒い五本の線が空へ伸びた",
+      "font": 17,
+      "inside": true
+     },
+     "speaker": "mua",
+     "line": null,
+     "prose": null,
+     "raw": "",
+     "bad": [],
+     "wide": false
+    },
+    {
+     "id": "bq_ch3_ep8",
+     "step": 8,
+     "memory": false,
+     "opening": false,
+     "last": false,
+     "body": [
+      212,
+      106,
+      632,
+      330
+     ],
+     "label": "9 / 28",
+     "buttons": [
+      357.3,
+      338,
+      632,
+      382
+     ],
+     "hit": true,
+     "button": "次へ",
+     "stage": null,
+     "speaker": "npc_minion_boss",
+     "line": {
+      "box": [
+       275.2,
+       149.5,
+       632,
+       269.5
+      ],
+      "ink": [
+       289.2,
+       191.5,
+       520.8,
+       233.7
+      ],
+      "text": "歌が消えんように、ひとつ残らずしまっておけとの仰せだ！",
+      "font": 13,
+      "inside": true
+     },
+     "prose": null,
+     "raw": "",
+     "bad": [],
+     "wide": false
+    },
+    {
+     "id": "bq_ch3_ep8",
+     "step": 9,
+     "memory": false,
+     "opening": false,
+     "last": false,
+     "body": [
+      212,
+      106,
+      632,
+      330
+     ],
+     "label": "10 / 28",
+     "buttons": [
+      357.3,
+      338,
+      632,
+      382
+     ],
+     "hit": true,
+     "button": "次へ",
+     "stage": null,
+     "speaker": "takt",
+     "line": {
+      "box": [
+       276.1,
+       150.8,
+       631.1,
+       270.2
+      ],
+      "ink": [
+       290,
+       192.6,
+       586.4,
+       234.6
+      ],
+      "text": "いけません！ あの線が雲まで届くと、島の歌が持っていかれます",
+      "font": 13,
+      "inside": true
+     },
+     "prose": null,
+     "raw": "",
+     "bad": [],
+     "wide": false
+    },
+    {
+     "id": "bq_ch3_ep8",
+     "step": 10,
+     "memory": false,
+     "opening": false,
+     "last": false,
+     "body": [
+      212,
+      106,
+      632,
+      330
+     ],
+     "label": "11 / 28",
+     "buttons": [
+      357.3,
+      338,
+      632,
+      382
+     ],
+     "hit": true,
+     "button": "次へ",
+     "stage": {
+      "box": [
+       209.2,
+       8.8,
+       634.8,
+       83.5
+      ],
+      "ink": [
+       248.4,
+       21.1,
+       595.6,
+       70.7
+      ],
+      "text": "配達の人の荷車が溝にはまった。車輪の下に、ワトソンくんの厚さほどの隙間",
+      "font": 17,
+      "inside": true
+     },
+     "speaker": "takt",
+     "line": null,
+     "prose": null,
+     "raw": "",
+     "bad": [],
+     "wide": false
+    },
+    {
+     "id": "bq_ch3_ep8",
+     "step": 11,
+     "memory": false,
+     "opening": false,
+     "last": false,
+     "body": [
+      212,
+      106,
+      632,
+      330
+     ],
+     "label": "12 / 28",
+     "buttons": [
+      357.3,
+      338,
+      632,
+      382
+     ],
+     "hit": true,
+     "button": "次へ",
+     "stage": null,
+     "speaker": "takt",
+     "line": null,
+     "prose": null,
+     "raw": "",
+     "bad": [],
+     "wide": false
+    },
+    {
+     "id": "bq_ch3_ep8",
+     "step": 12,
+     "memory": false,
+     "opening": false,
+     "last": false,
+     "body": [
+      212,
+      106,
+      632,
+      330
+     ],
+     "label": "13 / 28",
+     "buttons": [
+      357.3,
+      338,
+      632,
+      382
+     ],
+     "hit": true,
+     "button": "次へ",
+     "stage": null,
+     "speaker": "atsu",
+     "line": {
+      "box": [
+       276.4,
+       151.2,
+       630.8,
+       270.4
+      ],
+      "ink": [
+       290.3,
+       193.9,
+       484,
+       211.8
+      ],
+      "text": "ごめん、今ちょっとだけ考えた笑",
+      "font": 13,
+      "inside": true
+     },
+     "prose": null,
+     "raw": "",
+     "bad": [],
+     "wide": false
+    },
+    {
+     "id": "bq_ch3_ep8",
+     "step": 13,
+     "memory": false,
+     "opening": false,
+     "last": false,
+     "body": [
+      212,
+      106,
+      632,
+      330
+     ],
+     "label": "14 / 28",
+     "buttons": [
+      357.3,
+      338,
+      632,
+      382
+     ],
+     "hit": true,
+     "button": "次へ",
+     "stage": {
+      "box": [
+       204.8,
+       -4.2,
+       639.2,
+       98.6
+      ],
+      "ink": [
+       262.7,
+       8.3,
+       581.3,
+       85.6
+      ],
+      "text": "検査ブリーダーが板切れを差しこむ。荷車は勢いよく溝を抜け、そのまま配達の人を乗せて走っていった",
+      "font": 17,
+      "inside": true
+     },
+     "speaker": "atsu",
+     "line": null,
+     "prose": null,
+     "raw": "",
+     "bad": [],
+     "wide": false
+    },
+    {
+     "id": "bq_ch3_ep8",
+     "step": 14,
+     "memory": false,
+     "opening": false,
+     "last": false,
+     "body": [
+      212,
+      106,
+      632,
+      330
+     ],
+     "label": "15 / 28",
+     "buttons": [
+      357.3,
+      338,
+      632,
+      382
+     ],
+     "hit": true,
+     "button": "次へ",
+     "stage": null,
+     "speaker": "mua",
+     "line": {
+      "box": [
+       278.2,
+       153.8,
+       629,
+       271.8
+      ],
+      "ink": [
+       291.9,
+       196.1,
+       586,
+       213.8
+      ],
+      "text": "検査ブリーダーさん、あの帽子、飛ばしちゃえっ！",
+      "font": 13,
+      "inside": true
+     },
+     "prose": null,
+     "raw": "",
+     "bad": [],
+     "wide": false
+    },
+    {
+     "id": "bq_ch3_ep8",
+     "step": 15,
+     "memory": false,
+     "opening": false,
+     "last": false,
+     "body": [
+      212,
+      106,
+      632,
+      330
+     ],
+     "label": "16 / 28",
+     "buttons": [
+      357.3,
+      338,
+      632,
+      382
+     ],
+     "hit": true,
+     "button": "次へ",
+     "stage": null,
+     "speaker": "npc_minion_boss",
+     "line": {
+      "box": [
+       276.1,
+       150.8,
+       631.1,
+       270.2
+      ],
+      "ink": [
+       290,
+       193.5,
+       538,
+       211.5
+      ],
+      "text": "ま、待て！ まだあごひもを結んでおらん！",
+      "font": 13,
+      "inside": true
+     },
+     "prose": null,
+     "raw": "",
+     "bad": [],
+     "wide": false
+    },
+    {
+     "id": "bq_ch3_ep8",
+     "step": 16,
+     "memory": false,
+     "opening": false,
+     "last": false,
+     "body": [
+      212,
+      106,
+      632,
+      330
+     ],
+     "label": "17 / 28",
+     "buttons": [
+      357.3,
+      338,
+      632,
+      382
+     ],
+     "hit": true,
+     "button": "次へ",
+     "stage": {
+      "box": [
+       211,
+       -4.2,
+       633,
+       95.7
+      ],
+      "ink": [
+       258.9,
+       7.9,
+       585.1,
+       83
+      ],
+      "text": "帽子が飛んだ。ピン、と黒い線が切れる。赤い手のひらが鈴を受け止めた。みゅあともちまるが、顔を見合わせる",
+      "font": 17,
+      "inside": true
+     },
+     "speaker": "npc_minion_boss",
+     "line": null,
+     "prose": null,
+     "raw": "",
+     "bad": [],
+     "wide": false
+    },
+    {
+     "id": "bq_ch3_ep8",
+     "step": 17,
+     "memory": false,
+     "opening": false,
+     "last": false,
+     "body": [
+      212,
+      106,
+      632,
+      330
+     ],
+     "label": "18 / 28",
+     "buttons": [
+      357.3,
+      338,
+      632,
+      382
+     ],
+     "hit": true,
+     "button": "次へ",
+     "stage": null,
+     "speaker": "npc_minion_boss",
+     "line": {
+      "box": [
+       275.2,
+       149.5,
+       632,
+       269.5
+      ],
+      "ink": [
+       289.2,
+       192.5,
+       572.8,
+       210.5
+      ],
+      "text": "お、覚えておけ！ ……そこの船、待ってくれえ！",
+      "font": 13,
+      "inside": true
+     },
+     "prose": null,
+     "raw": "",
+     "bad": [],
+     "wide": false
+    },
+    {
+     "id": "bq_ch3_ep8",
+     "step": 18,
+     "memory": true,
+     "opening": false,
+     "last": false,
+     "body": [
+      212,
+      106,
+      632,
+      330
+     ],
+     "label": "19 / 28",
+     "buttons": [
+      357.3,
+      338,
+      632,
+      382
+     ],
+     "hit": true,
+     "button": "次へ",
+     "stage": {
+      "box": [
+       214,
+       24.3,
+       630,
+       71.8
+      ],
+      "ink": [
+       252.3,
+       36.3,
+       591.7,
+       59.3
+      ],
+      "text": "道具屋で、もちまるが鍵束を掛け釘に戻した",
+      "font": 17,
+      "inside": true
+     },
+     "speaker": "bq0_mochimaru",
+     "line": {
+      "box": [
+       275.2,
+       149.5,
+       632,
+       269.5
+      ],
+      "ink": [
+       289.2,
+       191.5,
+       509.2,
+       233.7
+      ],
+      "text": "外に出た人が帰ってこられるように、鍵はかけないっちー",
+      "font": 13,
+      "inside": true
+     },
+     "prose": null,
+     "raw": "",
+     "bad": [],
+     "wide": false
+    },
+    {
+     "id": "bq_ch3_ep8",
+     "step": 19,
+     "memory": true,
+     "opening": false,
+     "last": false,
+     "body": [
+      212,
+      106,
+      632,
+      330
+     ],
+     "label": "20 / 28",
+     "buttons": [
+      357.3,
+      338,
+      632,
+      382
+     ],
+     "hit": true,
+     "button": "次へ",
+     "stage": {
+      "box": [
+       214,
+       -1.3,
+       630,
+       97.3
+      ],
+      "ink": [
+       260.8,
+       10.7,
+       583.2,
+       84.8
+      ],
+      "text": "お父さんは、両手にパンを抱えて帰ると、ひじで戸を、とん、とん。みゅあはいつも、ひじで返す",
+      "font": 17,
+      "inside": true
+     },
+     "speaker": "bq0_mochimaru",
+     "line": null,
+     "prose": null,
+     "raw": "",
+     "bad": [],
+     "wide": false
+    },
+    {
+     "id": "bq_ch3_ep8",
+     "step": 20,
+     "memory": true,
+     "opening": false,
+     "last": false,
+     "body": [
+      212,
+      106,
+      632,
+      330
+     ],
+     "label": "21 / 28",
+     "buttons": [
+      357.3,
+      338,
+      632,
+      382
+     ],
+     "hit": true,
+     "button": "次へ",
+     "stage": {
+      "box": [
+       214,
+       11.5,
+       630,
+       84.5
+      ],
+      "ink": [
+       252,
+       23.5,
+       592,
+       72
+      ],
+      "text": "その朝は、みゅあのほうから、とん、とん。もちまるも耳を戸につけた",
+      "font": 17,
+      "inside": true
+     },
+     "speaker": "bq0_mochimaru",
+     "line": null,
+     "prose": null,
+     "raw": "",
+     "bad": [],
+     "wide": false
+    },
+    {
+     "id": "bq_ch3_ep8",
+     "step": 21,
+     "memory": true,
+     "opening": false,
+     "last": false,
+     "body": [
+      212,
+      106,
+      632,
+      330
+     ],
+     "label": "22 / 28",
+     "buttons": [
+      357.3,
+      338,
+      632,
+      382
+     ],
+     "hit": true,
+     "button": "次へ",
+     "stage": null,
+     "speaker": "bq0_young_mua",
+     "line": {
+      "box": [
+       275.2,
+       149.5,
+       632,
+       269.5
+      ],
+      "ink": [
+       289.2,
+       192.5,
+       560.8,
+       210.5
+      ],
+      "text": "だったら、お父さんも、帰ってきたら入れるね",
+      "font": 13,
+      "inside": true
+     },
+     "prose": null,
+     "raw": "",
+     "bad": [],
+     "wide": false
+    },
+    {
+     "id": "bq_ch3_ep8",
+     "step": 22,
+     "memory": false,
+     "opening": false,
+     "last": false,
+     "body": [
+      212,
+      106,
+      632,
+      330
+     ],
+     "label": "23 / 28",
+     "buttons": [
+      357.3,
+      338,
+      632,
+      382
+     ],
+     "hit": true,
+     "button": "次へ",
+     "stage": null,
+     "speaker": "mua",
+     "line": {
+      "box": [
+       275.2,
+       149.5,
+       632,
+       269.5
+      ],
+      "ink": [
+       289.2,
+       191.5,
+       497.3,
+       233.7
+      ],
+      "text": "パンドラ、ナイス〜！ ね、その鈴、みんなの箱に戻そっか",
+      "font": 13,
+      "inside": true
+     },
+     "prose": null,
+     "raw": "",
+     "bad": [],
+     "wide": false
+    },
+    {
+     "id": "bq_ch3_ep8",
+     "step": 23,
+     "memory": false,
+     "opening": false,
+     "last": false,
+     "body": [
+      212,
+      106,
+      632,
+      330
+     ],
+     "label": "24 / 28",
+     "buttons": [
+      357.3,
+      338,
+      632,
+      382
+     ],
+     "hit": true,
+     "button": "次へ",
+     "stage": {
+      "box": [
+       211.1,
+       -1.9,
+       632.9,
+       97.9
+      ],
+      "ink": [
+       232.2,
+       10.2,
+       611.8,
+       85.3
+      ],
+      "text": "みゅあが手を伸ばすと、パンドラは鈴を抱いて身をすくめた。がちゃん。島じゅうの宝箱に鍵が掛かった",
+      "font": 17,
+      "inside": true
+     },
+     "speaker": "mua",
+     "line": null,
+     "prose": null,
+     "raw": "",
+     "bad": [],
+     "wide": false
+    },
+    {
+     "id": "bq_ch3_ep8",
+     "step": 24,
+     "memory": false,
+     "opening": false,
+     "last": false,
+     "body": [
+      212,
+      106,
+      632,
+      330
+     ],
+     "label": "25 / 28",
+     "buttons": [
+      357.3,
+      338,
+      632,
+      382
+     ],
+     "hit": true,
+     "button": "次へ",
+     "stage": null,
+     "speaker": "mua",
+     "line": {
+      "box": [
+       276.1,
+       150.8,
+       631.1,
+       270.2
+      ],
+      "ink": [
+       290,
+       192.6,
+       535.8,
+       234.6
+      ],
+      "text": "あっ……ごめん。いきなり手ぇ出したら、びっくりするよね",
+      "font": 13,
+      "inside": true
+     },
+     "prose": null,
+     "raw": "",
+     "bad": [],
+     "wide": false
+    },
+    {
+     "id": "bq_ch3_ep8",
+     "step": 25,
+     "memory": false,
+     "opening": false,
+     "last": false,
+     "body": [
+      212,
+      106,
+      632,
+      330
+     ],
+     "label": "26 / 28",
+     "buttons": [
+      357.3,
+      338,
+      632,
+      382
+     ],
+     "hit": true,
+     "button": "次へ",
+     "stage": {
+      "box": [
+       207.6,
+       -4.2,
+       636.4,
+       97.3
+      ],
+      "ink": [
+       225.1,
+       8.1,
+       618.9,
+       84.4
+      ],
+      "text": "岬まで逃げたパンドラが八つの箱の前でくるりと回った。次の瞬間、そこには宝箱が九つ",
+      "font": 17,
+      "inside": true
+     },
+     "speaker": "mua",
+     "line": null,
+     "prose": null,
+     "raw": "",
+     "bad": [],
+     "wide": false
+    },
+    {
+     "id": "bq_ch3_ep8",
+     "step": 26,
+     "memory": false,
+     "opening": false,
+     "last": false,
+     "body": [
+      212,
+      106,
+      632,
+      330
+     ],
+     "label": "27 / 28",
+     "buttons": [
+      357.3,
+      338,
+      632,
+      382
+     ],
+     "hit": true,
+     "button": "次へ",
+     "stage": null,
+     "speaker": "atsu",
+     "line": {
+      "box": [
+       275.8,
+       150.4,
+       631.4,
+       270
+      ],
+      "ink": [
+       289.8,
+       192.2,
+       546,
+       234.3
+      ],
+      "text": "あの子、はしご上り直してたよな。もう一回のぞいたら、なんか違うかもって…",
+      "font": 13,
+      "inside": true
+     },
+     "prose": null,
+     "raw": "",
+     "bad": [],
+     "wide": false
+    },
+    {
+     "id": "bq_ch3_ep8",
+     "step": 27,
+     "memory": false,
+     "opening": false,
+     "last": false,
+     "body": [
+      212,
+      106,
+      632,
+      330
+     ],
+     "label": "28 / 28",
+     "buttons": [
+      212,
+      338,
+      632,
+      382
+     ],
+     "hit": true,
+     "button": "次へ",
+     "stage": null,
+     "speaker": "mua",
+     "line": {
+      "box": [
+       275.8,
+       150.4,
+       631.4,
+       270
+      ],
+      "ink": [
+       289.8,
+       193.2,
+       570.4,
+       211.2
+      ],
+      "text": "……あたし、あの子に開けてもらいたい箱、ある",
+      "font": 13,
+      "inside": true
+     },
+     "prose": null,
+     "raw": "",
+     "bad": [],
+     "wide": false
+    }
+   ],
+   "memory": 4
+  },
+  {
+   "chapter": 4,
+   "episode": 7,
+   "id": "bq_ch4_ep7",
+   "length": 22,
+   "pages": [
+    {
+     "id": "bq_ch4_ep7",
+     "step": 0,
+     "memory": false,
+     "opening": false,
+     "last": false,
+     "body": [
+      212,
+      106,
+      632,
+      330
+     ],
+     "label": "1 / 22",
+     "buttons": [
+      357.3,
+      338,
+      632,
+      382
+     ],
+     "hit": true,
+     "button": "次へ",
+     "stage": {
+      "box": [
+       202.8,
+       10.9,
+       641.2,
+       84.4
+      ],
+      "ink": [
+       288.5,
+       17.3,
+       555.5,
+       77.2
+      ],
+      "text": "第4章 炎の山 ベルカント城\n第7話 火の中の羽根",
+      "font": 21,
+      "inside": true
+     },
+     "line": null,
+     "prose": null,
+     "raw": "",
+     "bad": [],
+     "wide": false
+    },
+    {
+     "id": "bq_ch4_ep7",
+     "step": 1,
+     "memory": false,
+     "opening": false,
+     "last": false,
+     "body": [
+      212,
+      106,
+      632,
+      330
+     ],
+     "label": "2 / 22",
+     "buttons": [
+      357.3,
+      338,
+      632,
+      382
+     ],
+     "hit": true,
+     "button": "次へ",
+     "stage": {
+      "box": [
+       211,
+       8.7,
+       633,
+       82.7
+      ],
+      "ink": [
+       232.5,
+       20.9,
+       611.5,
+       70.1
+      ],
+      "text": "夕方になる手前の明るさ。鐘には大きな赤い羽根が何枚も張りついている。",
+      "font": 17,
+      "inside": true
+     },
+     "line": null,
+     "prose": null,
+     "raw": "",
+     "bad": [],
+     "wide": false
+    },
+    {
+     "id": "bq_ch4_ep7",
+     "step": 2,
+     "memory": false,
+     "opening": false,
+     "last": false,
+     "body": [
+      212,
+      106,
+      632,
+      330
+     ],
+     "label": "3 / 22",
+     "buttons": [
+      357.3,
+      338,
+      632,
+      382
+     ],
+     "hit": true,
+     "button": "次へ",
+     "stage": null,
+     "speaker": "npc_mia",
+     "line": {
+      "box": [
+       276.1,
+       150.8,
+       631.1,
+       270.2
+      ],
+      "ink": [
+       290,
+       193.6,
+       573.9,
+       211.5
+      ],
+      "text": "歌のように見えるわ。でも、出口だけが無いの。",
+      "font": 13,
+      "inside": true
+     },
+     "prose": null,
+     "raw": "",
+     "bad": [],
+     "wide": false
+    },
+    {
+     "id": "bq_ch4_ep7",
+     "step": 3,
+     "memory": false,
+     "opening": false,
+     "last": false,
+     "body": [
+      212,
+      106,
+      632,
+      330
+     ],
+     "label": "4 / 22",
+     "buttons": [
+      357.3,
+      338,
+      632,
+      382
+     ],
+     "hit": true,
+     "button": "次へ",
+     "stage": null,
+     "speaker": "mua",
+     "line": {
+      "box": [
+       276.4,
+       151.2,
+       630.8,
+       270.4
+      ],
+      "ink": [
+       290.3,
+       193.9,
+       495.6,
+       211.8
+      ],
+      "text": "歌の出口って、鐘が鳴る方のこと？",
+      "font": 13,
+      "inside": true
+     },
+     "prose": null,
+     "raw": "",
+     "bad": [],
+     "wide": false
+    },
+    {
+     "id": "bq_ch4_ep7",
+     "step": 4,
+     "memory": false,
+     "opening": false,
+     "last": false,
+     "body": [
+      212,
+      106,
+      632,
+      330
+     ],
+     "label": "5 / 22",
+     "buttons": [
+      357.3,
+      338,
+      632,
+      382
+     ],
+     "hit": true,
+     "button": "次へ",
+     "stage": null,
+     "speaker": "takt",
+     "line": {
+      "box": [
+       276.4,
+       151.2,
+       630.8,
+       270.4
+      ],
+      "ink": [
+       290.3,
+       193.9,
+       598.3,
+       211.8
+      ],
+      "text": "鐘の口を塞いでいるのは、炎だけではないようです。",
+      "font": 13,
+      "inside": true
+     },
+     "prose": null,
+     "raw": "",
+     "bad": [],
+     "wide": false
+    },
+    {
+     "id": "bq_ch4_ep7",
+     "step": 5,
+     "memory": false,
+     "opening": false,
+     "last": false,
+     "body": [
+      212,
+      106,
+      632,
+      330
+     ],
+     "label": "6 / 22",
+     "buttons": [
+      357.3,
+      338,
+      632,
+      382
+     ],
+     "hit": true,
+     "button": "次へ",
+     "stage": null,
+     "speaker": "takt",
+     "line": {
+      "box": [
+       275.8,
+       150.4,
+       631.4,
+       270
+      ],
+      "ink": [
+       289.8,
+       192.2,
+       598.9,
+       234.3
+      ],
+      "text": "はい。いまは綱を引いても、外へ響くすき間がありません。",
+      "font": 13,
+      "inside": true
+     },
+     "prose": null,
+     "raw": "",
+     "bad": [],
+     "wide": false
+    },
+    {
+     "id": "bq_ch4_ep7",
+     "step": 6,
+     "memory": false,
+     "opening": false,
+     "last": false,
+     "body": [
+      212,
+      106,
+      632,
+      330
+     ],
+     "label": "7 / 22",
+     "buttons": [
+      357.3,
+      338,
+      632,
+      382
+     ],
+     "hit": true,
+     "button": "次へ",
+     "stage": null,
+     "speaker": "sorashido",
+     "line": {
+      "box": [
+       276.4,
+       151.2,
+       630.8,
+       270.4
+      ],
+      "ink": [
+       290.3,
+       192.9,
+       470.3,
+       234.9
+      ],
+      "text": "下も上も閉じてますねー。支えの鎖を先に緩めましょう。",
+      "font": 13,
+      "inside": true
+     },
+     "prose": null,
+     "raw": "",
+     "bad": [],
+     "wide": false
+    },
+    {
+     "id": "bq_ch4_ep7",
+     "step": 7,
+     "memory": false,
+     "opening": false,
+     "last": false,
+     "body": [
+      212,
+      106,
+      632,
+      330
+     ],
+     "label": "8 / 22",
+     "buttons": [
+      357.3,
+      338,
+      632,
+      382
+     ],
+     "hit": true,
+     "button": "次へ",
+     "stage": null,
+     "speaker": "npc_mia",
+     "line": {
+      "box": [
+       276.4,
+       151.2,
+       630.8,
+       270.4
+      ],
+      "ink": [
+       290.3,
+       193.9,
+       535.7,
+       211.8
+      ],
+      "text": "下から聞けば、抜ける所が分かるはずよ。",
+      "font": 13,
+      "inside": true
+     },
+     "prose": null,
+     "raw": "",
+     "bad": [],
+     "wide": false
+    },
+    {
+     "id": "bq_ch4_ep7",
+     "step": 8,
+     "memory": false,
+     "opening": false,
+     "last": false,
+     "body": [
+      212,
+      106,
+      632,
+      330
+     ],
+     "label": "9 / 22",
+     "buttons": [
+      357.3,
+      338,
+      632,
+      382
+     ],
+     "hit": true,
+     "button": "次へ",
+     "stage": null,
+     "speaker": "mua",
+     "line": {
+      "box": [
+       276.4,
+       151.2,
+       630.8,
+       270.4
+      ],
+      "ink": [
+       290.3,
+       192.9,
+       483.6,
+       234.9
+      ],
+      "text": "あの羽根、焦げてない。火の向こうに持ち主がいるんだ。",
+      "font": 13,
+      "inside": true
+     },
+     "prose": null,
+     "raw": "",
+     "bad": [],
+     "wide": false
+    },
+    {
+     "id": "bq_ch4_ep7",
+     "step": 9,
+     "memory": false,
+     "opening": false,
+     "last": false,
+     "body": [
+      212,
+      106,
+      632,
+      330
+     ],
+     "label": "10 / 22",
+     "buttons": [
+      357.3,
+      338,
+      632,
+      382
+     ],
+     "hit": true,
+     "button": "次へ",
+     "stage": null,
+     "speaker": "mua",
+     "line": {
+      "box": [
+       276.4,
+       151.2,
+       630.8,
+       270.4
+      ],
+      "ink": [
+       290.3,
+       193.9,
+       589.8,
+       211.8
+      ],
+      "text": "あ、羽根が動いた！ こっちの風に気づいたぢゃん。",
+      "font": 13,
+      "inside": true
+     },
+     "prose": null,
+     "raw": "",
+     "bad": [],
+     "wide": false
+    },
+    {
+     "id": "bq_ch4_ep7",
+     "step": 10,
+     "memory": false,
+     "opening": false,
+     "last": false,
+     "body": [
+      212,
+      106,
+      632,
+      330
+     ],
+     "label": "11 / 22",
+     "buttons": [
+      357.3,
+      338,
+      632,
+      382
+     ],
+     "hit": true,
+     "button": "次へ",
+     "stage": {
+      "box": [
+       209.2,
+       -4.2,
+       634.8,
+       96.5
+      ],
+      "ink": [
+       293,
+       8,
+       551,
+       83.7
+      ],
+      "text": "短い鎖をたぐり、下まで垂らす。戻った時にも道が分かるよう、端に島の白い荷札を結ぶ。",
+      "font": 17,
+      "inside": true
+     },
+     "speaker": "mua",
+     "line": null,
+     "prose": null,
+     "raw": "",
+     "bad": [],
+     "wide": false
+    },
+    {
+     "id": "bq_ch4_ep7",
+     "step": 11,
+     "memory": false,
+     "opening": false,
+     "last": false,
+     "body": [
+      212,
+      106,
+      632,
+      330
+     ],
+     "label": "12 / 22",
+     "buttons": [
+      357.3,
+      338,
+      632,
+      382
+     ],
+     "hit": true,
+     "button": "次へ",
+     "stage": {
+      "box": [
+       212.9,
+       8.6,
+       631.1,
+       82
+      ],
+      "ink": [
+       319.5,
+       20.6,
+       524.5,
+       69.4
+      ],
+      "text": "火トカゲが鎖を引くたび、大鐘の内側の火が尖る。",
+      "font": 17,
+      "inside": true
+     },
+     "speaker": "mua",
+     "line": null,
+     "prose": null,
+     "raw": "",
+     "bad": [],
+     "wide": false
+    },
+    {
+     "id": "bq_ch4_ep7",
+     "step": 12,
+     "memory": false,
+     "opening": false,
+     "last": false,
+     "body": [
+      212,
+      106,
+      632,
+      330
+     ],
+     "label": "13 / 22",
+     "buttons": [
+      357.3,
+      338,
+      632,
+      382
+     ],
+     "hit": true,
+     "button": "次へ",
+     "stage": null,
+     "speaker": "mua",
+     "line": {
+      "box": [
+       276.4,
+       151.2,
+       630.8,
+       270.4
+      ],
+      "ink": [
+       290.3,
+       192.9,
+       561.6,
+       234.9
+      ],
+      "text": "検査ブリーダーさん、引っぱりっこはやめよ。あいつの足元をゆるめたら、鎖が戻る！",
+      "font": 13,
+      "inside": true
+     },
+     "prose": null,
+     "raw": "",
+     "bad": [],
+     "wide": false
+    },
+    {
+     "id": "bq_ch4_ep7",
+     "step": 13,
+     "memory": false,
+     "opening": false,
+     "last": false,
+     "body": [
+      212,
+      106,
+      632,
+      330
+     ],
+     "label": "14 / 22",
+     "buttons": [
+      357.3,
+      338,
+      632,
+      382
+     ],
+     "hit": true,
+     "button": "次へ",
+     "stage": null,
+     "speaker": "sorashido",
+     "line": {
+      "box": [
+       275.2,
+       149.5,
+       632,
+       269.5
+      ],
+      "ink": [
+       289.2,
+       191.5,
+       470.8,
+       233.7
+      ],
+      "text": "外れたら押さえますねー。綱を手に巻かないでください。",
+      "font": 13,
+      "inside": true
+     },
+     "prose": null,
+     "raw": "",
+     "bad": [],
+     "wide": false
+    },
+    {
+     "id": "bq_ch4_ep7",
+     "step": 14,
+     "memory": true,
+     "opening": false,
+     "last": false,
+     "body": [
+      212,
+      106,
+      632,
+      330
+     ],
+     "label": "15 / 22",
+     "buttons": [
+      357.3,
+      338,
+      632,
+      382
+     ],
+     "hit": true,
+     "button": "次へ",
+     "stage": {
+      "box": [
+       213,
+       11.3,
+       631,
+       84.7
+      ],
+      "ink": [
+       251.2,
+       23.4,
+       592.8,
+       72.1
+      ],
+      "text": "あの朝の鐘楼。お父さんは、逃げる綱をみゅあの手からいったん離した。",
+      "font": 17,
+      "inside": true
+     },
+     "speaker": "bq0_young_mua",
+     "line": {
+      "box": [
+       275.2,
+       149.5,
+       632,
+       269.5
+      ],
+      "ink": [
+       289.2,
+       192.5,
+       432.2,
+       210.5
+      ],
+      "text": "いっぺんに引かないの？",
+      "font": 13,
+      "inside": true
+     },
+     "prose": null,
+     "raw": "",
+     "bad": [],
+     "wide": false
+    },
+    {
+     "id": "bq_ch4_ep7",
+     "step": 15,
+     "memory": true,
+     "opening": false,
+     "last": false,
+     "body": [
+      212,
+      106,
+      632,
+      330
+     ],
+     "label": "16 / 22",
+     "buttons": [
+      357.3,
+      338,
+      632,
+      382
+     ],
+     "hit": true,
+     "button": "次へ",
+     "stage": {
+      "box": [
+       213.6,
+       11.4,
+       630.4,
+       84.6
+      ],
+      "ink": [
+       262.1,
+       23.5,
+       581.9,
+       72
+      ],
+      "text": "お父さんの指が、戻ってくる綱を追って、小さな輪を描いた。",
+      "font": 17,
+      "inside": true
+     },
+     "speaker": "bq0_young_mua",
+     "line": null,
+     "prose": null,
+     "raw": "",
+     "bad": [],
+     "wide": false
+    },
+    {
+     "id": "bq_ch4_ep7",
+     "step": 16,
+     "memory": true,
+     "opening": false,
+     "last": false,
+     "body": [
+      212,
+      106,
+      632,
+      330
+     ],
+     "label": "17 / 22",
+     "buttons": [
+      357.3,
+      338,
+      632,
+      382
+     ],
+     "hit": true,
+     "button": "次へ",
+     "stage": {
+      "box": [
+       213.6,
+       11.4,
+       630.4,
+       84.6
+      ],
+      "ink": [
+       235.3,
+       23.5,
+       608.7,
+       72
+      ],
+      "text": "指が止まった。そこで、ふたりでそっと引いた。今度は、綱が逃げない。",
+      "font": 17,
+      "inside": true
+     },
+     "speaker": "bq0_young_mua",
+     "line": null,
+     "prose": null,
+     "raw": "",
+     "bad": [],
+     "wide": false
+    },
+    {
+     "id": "bq_ch4_ep7",
+     "step": 17,
+     "memory": false,
+     "opening": false,
+     "last": false,
+     "body": [
+      212,
+      106,
+      632,
+      330
+     ],
+     "label": "18 / 22",
+     "buttons": [
+      357.3,
+      338,
+      632,
+      382
+     ],
+     "hit": true,
+     "button": "次へ",
+     "stage": null,
+     "speaker": "mua",
+     "line": {
+      "box": [
+       275.2,
+       149.5,
+       632,
+       269.5
+      ],
+      "ink": [
+       289.2,
+       191.5,
+       496.2,
+       233.7
+      ],
+      "text": "ちょっとずつでいい。風が戻ってきたら、そこで止まる。",
+      "font": 13,
+      "inside": true
+     },
+     "prose": null,
+     "raw": "",
+     "bad": [],
+     "wide": false
+    },
+    {
+     "id": "bq_ch4_ep7",
+     "step": 18,
+     "memory": false,
+     "opening": false,
+     "last": false,
+     "body": [
+      212,
+      106,
+      632,
+      330
+     ],
+     "label": "19 / 22",
+     "buttons": [
+      357.3,
+      338,
+      632,
+      382
+     ],
+     "hit": true,
+     "button": "次へ",
+     "stage": {
+      "box": [
+       211,
+       8.7,
+       633,
+       82.7
+      ],
+      "ink": [
+       240.9,
+       20.9,
+       603.1,
+       70.1
+      ],
+      "text": "片方の鎖が緩み、鐘の口にすき間が開いた。外へ出たのは、音ではなく黒い紙切れだった。",
+      "font": 17,
+      "inside": true
+     },
+     "speaker": "mua",
+     "line": null,
+     "prose": null,
+     "raw": "",
+     "bad": [],
+     "wide": false
+    },
+    {
+     "id": "bq_ch4_ep7",
+     "step": 19,
+     "memory": false,
+     "opening": false,
+     "last": false,
+     "body": [
+      212,
+      106,
+      632,
+      330
+     ],
+     "label": "20 / 22",
+     "buttons": [
+      357.3,
+      338,
+      632,
+      382
+     ],
+     "hit": true,
+     "button": "次へ",
+     "stage": null,
+     "speaker": "takt",
+     "line": {
+      "box": [
+       275.6,
+       150.1,
+       631.6,
+       269.8
+      ],
+      "ink": [
+       289.6,
+       192,
+       561.1,
+       234.1
+      ],
+      "text": "これは、島の倉庫の荷札についていたものと、同じ色です。",
+      "font": 13,
+      "inside": true
+     },
+     "prose": null,
+     "raw": "",
+     "bad": [],
+     "wide": false
+    },
+    {
+     "id": "bq_ch4_ep7",
+     "step": 20,
+     "memory": false,
+     "opening": false,
+     "last": false,
+     "body": [
+      212,
+      106,
+      632,
+      330
+     ],
+     "label": "21 / 22",
+     "buttons": [
+      357.3,
+      338,
+      632,
+      382
+     ],
+     "hit": true,
+     "button": "次へ",
+     "stage": null,
+     "speaker": "mua",
+     "line": {
+      "box": [
+       275.6,
+       150.1,
+       631.6,
+       269.8
+      ],
+      "ink": [
+       289.6,
+       193,
+       548.8,
+       210.9
+      ],
+      "text": "じゃ、次も目印を見落とさないようにしよ。",
+      "font": 13,
+      "inside": true
+     },
+     "prose": null,
+     "raw": "",
+     "bad": [],
+     "wide": false
+    },
+    {
+     "id": "bq_ch4_ep7",
+     "step": 21,
+     "memory": false,
+     "opening": false,
+     "last": false,
+     "body": [
+      212,
+      106,
+      632,
+      330
+     ],
+     "label": "22 / 22",
+     "buttons": [
+      212,
+      338,
+      632,
+      382
+     ],
+     "hit": true,
+     "button": "次へ",
+     "stage": {
+      "box": [
+       202.8,
+       9.2,
+       641.2,
+       86.2
+      ],
+      "ink": [
+       296.6,
+       21.9,
+       547.4,
+       73
+      ],
+      "text": "紙切れを追うように、橋の向こうの黒い旗が下りた。",
+      "font": 17,
+      "inside": true
+     },
+     "speaker": "mua",
+     "line": null,
+     "prose": null,
+     "raw": "",
+     "bad": [],
+     "wide": false
+    }
+   ],
+   "memory": 3
+  },
+  {
+   "chapter": 5,
+   "episode": 9,
+   "id": "bq_ch5_ep9",
+   "length": 25,
+   "pages": [
+    {
+     "id": "bq_ch5_ep9",
+     "step": 0,
+     "memory": false,
+     "opening": false,
+     "last": false,
+     "body": [
+      212,
+      106,
+      632,
+      330
+     ],
+     "label": "1 / 25",
+     "buttons": [
+      357.3,
+      338,
+      632,
+      382
+     ],
+     "hit": true,
+     "button": "次へ",
+     "stage": {
+      "box": [
+       201.7,
+       11.1,
+       642.3,
+       84.9
+      ],
+      "ink": [
+       335,
+       17.4,
+       509,
+       77.7
+      ],
+      "text": "第5章 迷いの森\n第9話 ほんとの声",
+      "font": 21,
+      "inside": true
+     },
+     "line": null,
+     "prose": null,
+     "raw": "",
+     "bad": [],
+     "wide": false
+    },
+    {
+     "id": "bq_ch5_ep9",
+     "step": 1,
+     "memory": false,
+     "opening": false,
+     "last": false,
+     "body": [
+      212,
+      106,
+      632,
+      330
+     ],
+     "label": "2 / 25",
+     "buttons": [
+      357.3,
+      338,
+      632,
+      382
+     ],
+     "hit": true,
+     "button": "次へ",
+     "stage": {
+      "box": [
+       206.2,
+       9,
+       637.8,
+       84.8
+      ],
+      "ink": [
+       254.4,
+       21.5,
+       589.6,
+       71.8
+      ],
+      "text": "宿の前にみゅあが二人。片方は手招きし、片方は濡れた草を靴から落とす。",
+      "font": 17,
+      "inside": true
+     },
+     "line": null,
+     "prose": null,
+     "raw": "",
+     "bad": [],
+     "wide": false
+    },
+    {
+     "id": "bq_ch5_ep9",
+     "step": 2,
+     "memory": false,
+     "opening": false,
+     "last": false,
+     "body": [
+      212,
+      106,
+      632,
+      330
+     ],
+     "label": "3 / 25",
+     "buttons": [
+      357.3,
+      338,
+      632,
+      382
+     ],
+     "hit": true,
+     "button": "次へ",
+     "stage": null,
+     "speaker": "mua",
+     "line": {
+      "box": [
+       275.6,
+       150.1,
+       631.6,
+       269.8
+      ],
+      "ink": [
+       289.6,
+       193,
+       522.4,
+       210.9
+      ],
+      "text": "靴の水切ってから行こ。中、滑るもん。",
+      "font": 13,
+      "inside": true
+     },
+     "prose": null,
+     "raw": "",
+     "bad": [],
+     "wide": false
+    },
+    {
+     "id": "bq_ch5_ep9",
+     "step": 3,
+     "memory": false,
+     "opening": false,
+     "last": false,
+     "body": [
+      212,
+      106,
+      632,
+      330
+     ],
+     "label": "4 / 25",
+     "buttons": [
+      357.3,
+      338,
+      632,
+      382
+     ],
+     "hit": true,
+     "button": "次へ",
+     "stage": null,
+     "speaker": "mua",
+     "line": {
+      "box": [
+       275.8,
+       150.4,
+       631.4,
+       270
+      ],
+      "ink": [
+       289.8,
+       192.2,
+       548,
+       234.3
+      ],
+      "text": "検査ブリーダーさん、先に上がっていいよ。あたし、ここだけ拭くから。",
+      "font": 13,
+      "inside": true
+     },
+     "prose": null,
+     "raw": "",
+     "bad": [],
+     "wide": false
+    },
+    {
+     "id": "bq_ch5_ep9",
+     "step": 4,
+     "memory": false,
+     "opening": false,
+     "last": false,
+     "body": [
+      212,
+      106,
+      632,
+      330
+     ],
+     "label": "5 / 25",
+     "buttons": [
+      357.3,
+      338,
+      632,
+      382
+     ],
+     "hit": true,
+     "button": "次へ",
+     "stage": null,
+     "speaker": "mua",
+     "line": null,
+     "prose": null,
+     "raw": "",
+     "bad": [],
+     "wide": false
+    },
+    {
+     "id": "bq_ch5_ep9",
+     "step": 5,
+     "memory": false,
+     "opening": false,
+     "last": false,
+     "body": [
+      212,
+      106,
+      632,
+      330
+     ],
+     "label": "6 / 25",
+     "buttons": [
+      357.3,
+      338,
+      632,
+      382
+     ],
+     "hit": true,
+     "button": "次へ",
+     "stage": null,
+     "speaker": "momosuke",
+     "line": {
+      "box": [
+       275.2,
+       149.5,
+       632,
+       269.5
+      ],
+      "ink": [
+       289.2,
+       192.5,
+       458.2,
+       210.5
+      ],
+      "text": "みゅあねぇ、今のは違うね。",
+      "font": 13,
+      "inside": true
+     },
+     "prose": null,
+     "raw": "",
+     "bad": [],
+     "wide": false
+    },
+    {
+     "id": "bq_ch5_ep9",
+     "step": 6,
+     "memory": false,
+     "opening": false,
+     "last": false,
+     "body": [
+      212,
+      106,
+      632,
+      330
+     ],
+     "label": "7 / 25",
+     "buttons": [
+      357.3,
+      338,
+      632,
+      382
+     ],
+     "hit": true,
+     "button": "次へ",
+     "stage": null,
+     "speaker": "kiki",
+     "line": {
+      "box": [
+       275.8,
+       150.4,
+       631.4,
+       270
+      ],
+      "ink": [
+       289.8,
+       193.2,
+       600.3,
+       211.2
+      ],
+      "text": "正面からではなく、戸の向こうから聞こえましたね。",
+      "font": 13,
+      "inside": true
+     },
+     "prose": null,
+     "raw": "",
+     "bad": [],
+     "wide": false
+    },
+    {
+     "id": "bq_ch5_ep9",
+     "step": 7,
+     "memory": false,
+     "opening": false,
+     "last": false,
+     "body": [
+      212,
+      106,
+      632,
+      330
+     ],
+     "label": "8 / 25",
+     "buttons": [
+      357.3,
+      338,
+      632,
+      382
+     ],
+     "hit": true,
+     "button": "次へ",
+     "stage": null,
+     "speaker": "mua",
+     "line": {
+      "box": [
+       275.4,
+       149.8,
+       631.8,
+       269.7
+      ],
+      "ink": [
+       289.4,
+       192.8,
+       587,
+       210.7
+      ],
+      "text": "あたしそんな急いでても「ぢゃん」は言うぢゃんｗ",
+      "font": 13,
+      "inside": true
+     },
+     "prose": null,
+     "raw": "",
+     "bad": [],
+     "wide": false
+    },
+    {
+     "id": "bq_ch5_ep9",
+     "step": 8,
+     "memory": false,
+     "opening": false,
+     "last": false,
+     "body": [
+      212,
+      106,
+      632,
+      330
+     ],
+     "label": "9 / 25",
+     "buttons": [
+      357.3,
+      338,
+      632,
+      382
+     ],
+     "hit": true,
+     "button": "次へ",
+     "stage": null,
+     "speaker": "momosuke",
+     "line": {
+      "box": [
+       275.8,
+       150.4,
+       631.4,
+       270
+      ],
+      "ink": [
+       289.8,
+       192.2,
+       495.8,
+       234.3
+      ],
+      "text": "みゅあねぇは呼んだら戻ってくる。今の声、呼んでも遠いよ。",
+      "font": 13,
+      "inside": true
+     },
+     "prose": null,
+     "raw": "",
+     "bad": [],
+     "wide": false
+    },
+    {
+     "id": "bq_ch5_ep9",
+     "step": 9,
+     "memory": false,
+     "opening": false,
+     "last": false,
+     "body": [
+      212,
+      106,
+      632,
+      330
+     ],
+     "label": "10 / 25",
+     "buttons": [
+      357.3,
+      338,
+      632,
+      382
+     ],
+     "hit": true,
+     "button": "次へ",
+     "stage": null,
+     "speaker": "mua",
+     "line": {
+      "box": [
+       275.2,
+       149.5,
+       632,
+       269.5
+      ],
+      "ink": [
+       289.2,
+       191.5,
+       497.2,
+       233.7
+      ],
+      "text": "そこまで知ってるなら、別のとこでもちゃんと見つけてね♪",
+      "font": 13,
+      "inside": true
+     },
+     "prose": null,
+     "raw": "",
+     "bad": [],
+     "wide": false
+    },
+    {
+     "id": "bq_ch5_ep9",
+     "step": 10,
+     "memory": false,
+     "opening": false,
+     "last": false,
+     "body": [
+      212,
+      106,
+      632,
+      330
+     ],
+     "label": "11 / 25",
+     "buttons": [
+      357.3,
+      338,
+      632,
+      382
+     ],
+     "hit": true,
+     "button": "次へ",
+     "stage": {
+      "box": [
+       207.6,
+       -4.2,
+       636.4,
+       97.3
+      ],
+      "ink": [
+       256,
+       8.1,
+       588,
+       84.4
+      ],
+      "text": "手招きする影が、赤い葉にほどけた。みゅあが床を拭いている。もちまるは、布の反対の端を持っている。",
+      "font": 17,
+      "inside": true
+     },
+     "speaker": "mua",
+     "line": null,
+     "prose": null,
+     "raw": "",
+     "bad": [],
+     "wide": false
+    },
+    {
+     "id": "bq_ch5_ep9",
+     "step": 11,
+     "memory": false,
+     "opening": false,
+     "last": false,
+     "body": [
+      212,
+      106,
+      632,
+      330
+     ],
+     "label": "12 / 25",
+     "buttons": [
+      357.3,
+      338,
+      632,
+      382
+     ],
+     "hit": true,
+     "button": "次へ",
+     "stage": {
+      "box": [
+       209.2,
+       -4.2,
+       634.8,
+       96.5
+      ],
+      "ink": [
+       292.4,
+       8,
+       551.6,
+       83.7
+      ],
+      "text": "呼び声を確かめる腕試し。宿の人に三つの返事を頼み、先に返ってくる偽物は追わない。",
+      "font": 17,
+      "inside": true
+     },
+     "speaker": "mua",
+     "line": null,
+     "prose": null,
+     "raw": "",
+     "bad": [],
+     "wide": false
+    },
+    {
+     "id": "bq_ch5_ep9",
+     "step": 12,
+     "memory": false,
+     "opening": false,
+     "last": false,
+     "body": [
+      212,
+      106,
+      632,
+      330
+     ],
+     "label": "13 / 25",
+     "buttons": [
+      357.3,
+      338,
+      632,
+      382
+     ],
+     "hit": true,
+     "button": "次へ",
+     "stage": {
+      "box": [
+       204.8,
+       9.1,
+       639.2,
+       85.3
+      ],
+      "ink": [
+       227.1,
+       21.6,
+       616.9,
+       72.3
+      ],
+      "text": "庭の番人が角笛を吹く。実際に聞こえた方向へ進むと、渡り木へ行ける。",
+      "font": 17,
+      "inside": true
+     },
+     "speaker": "mua",
+     "line": null,
+     "prose": null,
+     "raw": "",
+     "bad": [],
+     "wide": false
+    },
+    {
+     "id": "bq_ch5_ep9",
+     "step": 13,
+     "memory": false,
+     "opening": false,
+     "last": false,
+     "body": [
+      212,
+      106,
+      632,
+      330
+     ],
+     "label": "14 / 25",
+     "buttons": [
+      357.3,
+      338,
+      632,
+      382
+     ],
+     "hit": true,
+     "button": "次へ",
+     "stage": null,
+     "speaker": "kyuko",
+     "line": {
+      "box": [
+       275.2,
+       149.5,
+       632,
+       269.5
+      ],
+      "ink": [
+       289.2,
+       191.5,
+       613.5,
+       212.6
+      ],
+      "text": "紙は最後に書くよ。いま聞こえた方から一緒に行こう。",
+      "font": 13,
+      "inside": true
+     },
+     "prose": null,
+     "raw": "",
+     "bad": [],
+     "wide": false
+    },
+    {
+     "id": "bq_ch5_ep9",
+     "step": 14,
+     "memory": false,
+     "opening": false,
+     "last": false,
+     "body": [
+      212,
+      106,
+      632,
+      330
+     ],
+     "label": "15 / 25",
+     "buttons": [
+      357.3,
+      338,
+      632,
+      382
+     ],
+     "hit": true,
+     "button": "次へ",
+     "stage": null,
+     "speaker": "kiki",
+     "line": {
+      "box": [
+       276.1,
+       150.8,
+       631.1,
+       270.2
+      ],
+      "ink": [
+       290,
+       192.6,
+       612,
+       213.6
+      ],
+      "text": "よく聞こえる側と、すぐに戻れる側を分けて考えまつ。",
+      "font": 13,
+      "inside": true
+     },
+     "prose": null,
+     "raw": "",
+     "bad": [],
+     "wide": false
+    },
+    {
+     "id": "bq_ch5_ep9",
+     "step": 15,
+     "memory": false,
+     "opening": false,
+     "last": false,
+     "body": [
+      212,
+      106,
+      632,
+      330
+     ],
+     "label": "16 / 25",
+     "buttons": [
+      357.3,
+      338,
+      632,
+      382
+     ],
+     "hit": true,
+     "button": "次へ",
+     "stage": null,
+     "speaker": "kyuko",
+     "line": {
+      "box": [
+       275.8,
+       150.4,
+       631.4,
+       270
+      ],
+      "ink": [
+       289.8,
+       193.2,
+       547.5,
+       211.2
+      ],
+      "text": "うん。紙より先に、呼んだ人の方を見よう。",
+      "font": 13,
+      "inside": true
+     },
+     "prose": null,
+     "raw": "",
+     "bad": [],
+     "wide": false
+    },
+    {
+     "id": "bq_ch5_ep9",
+     "step": 16,
+     "memory": false,
+     "opening": false,
+     "last": false,
+     "body": [
+      212,
+      106,
+      632,
+      330
+     ],
+     "label": "17 / 25",
+     "buttons": [
+      357.3,
+      338,
+      632,
+      382
+     ],
+     "hit": true,
+     "button": "次へ",
+     "stage": {
+      "box": [
+       214,
+       24.3,
+       630,
+       71.8
+      ],
+      "ink": [
+       286.2,
+       36.3,
+       557.8,
+       59.3
+      ],
+      "text": "本物の風が、宿の窓を外へ押した。",
+      "font": 17,
+      "inside": true
+     },
+     "speaker": "kyuko",
+     "line": null,
+     "prose": null,
+     "raw": "",
+     "bad": [],
+     "wide": false
+    },
+    {
+     "id": "bq_ch5_ep9",
+     "step": 17,
+     "memory": true,
+     "opening": false,
+     "last": false,
+     "body": [
+      212,
+      106,
+      632,
+      330
+     ],
+     "label": "18 / 25",
+     "buttons": [
+      357.3,
+      338,
+      632,
+      382
+     ],
+     "hit": true,
+     "button": "次へ",
+     "stage": {
+      "box": [
+       214,
+       11.5,
+       630,
+       84.5
+      ],
+      "ink": [
+       269,
+       23.5,
+       575,
+       72
+      ],
+      "text": "窓辺にいたお父さんは口をはさまず、お母さんが差し出した手のほうを見た。",
+      "font": 17,
+      "inside": true
+     },
+     "speaker": "kyuko",
+     "line": null,
+     "prose": null,
+     "raw": "",
+     "bad": [],
+     "wide": false
+    },
+    {
+     "id": "bq_ch5_ep9",
+     "step": 18,
+     "memory": true,
+     "opening": false,
+     "last": false,
+     "body": [
+      212,
+      106,
+      632,
+      330
+     ],
+     "label": "19 / 25",
+     "buttons": [
+      357.3,
+      338,
+      632,
+      382
+     ],
+     "hit": true,
+     "button": "次へ",
+     "stage": {
+      "box": [
+       214,
+       -1.2,
+       630,
+       97.3
+      ],
+      "ink": [
+       252.3,
+       10.8,
+       591.8,
+       84.8
+      ],
+      "text": "お父さんが楽譜を傾けた。お母さんの歌の、最後の音符の上に、小さく「みゅあ」と書いてある。",
+      "font": 17,
+      "inside": true
+     },
+     "speaker": "kyuko",
+     "line": null,
+     "prose": null,
+     "raw": "",
+     "bad": [],
+     "wide": false
+    },
+    {
+     "id": "bq_ch5_ep9",
+     "step": 19,
+     "memory": true,
+     "opening": false,
+     "last": false,
+     "body": [
+      212,
+      106,
+      632,
+      330
+     ],
+     "label": "20 / 25",
+     "buttons": [
+      357.3,
+      338,
+      632,
+      382
+     ],
+     "hit": true,
+     "button": "次へ",
+     "stage": null,
+     "speaker": "bq0_young_mua",
+     "line": {
+      "box": [
+       275.2,
+       149.5,
+       632,
+       269.5
+      ],
+      "ink": [
+       289.2,
+       192.5,
+       471,
+       210.5
+      ],
+      "text": "そこ、あたしが歌うところだよ",
+      "font": 13,
+      "inside": true
+     },
+     "prose": null,
+     "raw": "",
+     "bad": [],
+     "wide": false
+    },
+    {
+     "id": "bq_ch5_ep9",
+     "step": 20,
+     "memory": true,
+     "opening": false,
+     "last": false,
+     "body": [
+      212,
+      106,
+      632,
+      330
+     ],
+     "label": "21 / 25",
+     "buttons": [
+      357.3,
+      338,
+      632,
+      382
+     ],
+     "hit": true,
+     "button": "次へ",
+     "stage": {
+      "box": [
+       214,
+       -1.2,
+       630,
+       97.3
+      ],
+      "ink": [
+       286.3,
+       10.8,
+       557.7,
+       84.8
+      ],
+      "text": "みゅあが歌い終わると、お父さんは「みゅあ」の横に、にっこり笑った顔を描き足した。",
+      "font": 17,
+      "inside": true
+     },
+     "speaker": "bq0_young_mua",
+     "line": null,
+     "prose": null,
+     "raw": "",
+     "bad": [],
+     "wide": false
+    },
+    {
+     "id": "bq_ch5_ep9",
+     "step": 21,
+     "memory": false,
+     "opening": false,
+     "last": false,
+     "body": [
+      212,
+      106,
+      632,
+      330
+     ],
+     "label": "22 / 25",
+     "buttons": [
+      357.3,
+      338,
+      632,
+      382
+     ],
+     "hit": true,
+     "button": "次へ",
+     "stage": null,
+     "speaker": "mua",
+     "line": {
+      "box": [
+       275.2,
+       149.5,
+       632,
+       269.5
+      ],
+      "ink": [
+       289.2,
+       192.5,
+       562.3,
+       210.5
+      ],
+      "text": "今度はさ、みんなで帰れる方を先に覚えとこ。",
+      "font": 13,
+      "inside": true
+     },
+     "prose": null,
+     "raw": "",
+     "bad": [],
+     "wide": false
+    },
+    {
+     "id": "bq_ch5_ep9",
+     "step": 22,
+     "memory": false,
+     "opening": false,
+     "last": false,
+     "body": [
+      212,
+      106,
+      632,
+      330
+     ],
+     "label": "23 / 25",
+     "buttons": [
+      357.3,
+      338,
+      632,
+      382
+     ],
+     "hit": true,
+     "button": "次へ",
+     "stage": null,
+     "speaker": "mua",
+     "line": {
+      "box": [
+       276.1,
+       150.8,
+       631.1,
+       270.2
+      ],
+      "ink": [
+       290,
+       193.5,
+       548.1,
+       211.5
+      ],
+      "text": "あそこの窓、あつが最初に歌ってたとこね♪",
+      "font": 13,
+      "inside": true
+     },
+     "prose": null,
+     "raw": "",
+     "bad": [],
+     "wide": false
+    },
+    {
+     "id": "bq_ch5_ep9",
+     "step": 23,
+     "memory": false,
+     "opening": false,
+     "last": false,
+     "body": [
+      212,
+      106,
+      632,
+      330
+     ],
+     "label": "24 / 25",
+     "buttons": [
+      357.3,
+      338,
+      632,
+      382
+     ],
+     "hit": true,
+     "button": "次へ",
+     "stage": null,
+     "speaker": "kyuko",
+     "line": {
+      "box": [
+       275.2,
+       149.5,
+       632,
+       269.5
+      ],
+      "ink": [
+       289.2,
+       192.5,
+       586.5,
+       210.5
+      ],
+      "text": "ほい。録るなら、奥でちゃんと返ってきた声だけ。",
+      "font": 13,
+      "inside": true
+     },
+     "prose": null,
+     "raw": "",
+     "bad": [],
+     "wide": false
+    },
+    {
+     "id": "bq_ch5_ep9",
+     "step": 24,
+     "memory": false,
+     "opening": false,
+     "last": false,
+     "body": [
+      212,
+      106,
+      632,
+      330
+     ],
+     "label": "25 / 25",
+     "buttons": [
+      212,
+      338,
+      632,
+      382
+     ],
+     "hit": true,
+     "button": "次へ",
+     "stage": null,
+     "speaker": "momosuke",
+     "line": {
+      "box": [
+       275.6,
+       150.1,
+       631.6,
+       269.8
+      ],
+      "ink": [
+       289.6,
+       192,
+       535.4,
+       234.1
+      ],
+      "text": "知らない声でも、待ってた人の方から答えればいいのかな。",
+      "font": 13,
+      "inside": true
+     },
+     "prose": null,
+     "raw": "",
+     "bad": [],
+     "wide": false
+    }
+   ],
+   "memory": 4
+  },
+  {
+   "chapter": 6,
+   "episode": 5,
+   "id": "bq_ch6_ep5",
+   "length": 23,
+   "pages": [
+    {
+     "id": "bq_ch6_ep5",
+     "step": 0,
+     "memory": false,
+     "opening": false,
+     "last": false,
+     "body": [
+      212,
+      106,
+      632,
+      330
+     ],
+     "label": "1 / 23",
+     "buttons": [
+      357.3,
+      338,
+      632,
+      382
+     ],
+     "hit": true,
+     "button": "次へ",
+     "stage": {
+      "box": [
+       214.9,
+       10.1,
+       629.1,
+       79.5
+      ],
+      "ink": [
+       340.1,
+       16,
+       503.9,
+       72.7
+      ],
+      "text": "第6章 砂の楽市\n第5話 砂の下の歌",
+      "font": 21,
+      "inside": true
+     },
+     "line": null,
+     "prose": null,
+     "raw": "",
+     "bad": [],
+     "wide": false
+    },
+    {
+     "id": "bq_ch6_ep5",
+     "step": 1,
+     "memory": false,
+     "opening": false,
+     "last": false,
+     "body": [
+      212,
+      106,
+      632,
+      330
+     ],
+     "label": "2 / 23",
+     "buttons": [
+      357.3,
+      338,
+      632,
+      382
+     ],
+     "hit": true,
+     "button": "次へ",
+     "stage": {
+      "box": [
+       207.6,
+       8.9,
+       636.4,
+       84.2
+      ],
+      "ink": [
+       282.3,
+       21.3,
+       561.7,
+       71.3
+      ],
+      "text": "風が止んだのに、砂の細い筋だけが坂を登っていく。",
+      "font": 17,
+      "inside": true
+     },
+     "line": null,
+     "prose": null,
+     "raw": "",
+     "bad": [],
+     "wide": false
+    },
+    {
+     "id": "bq_ch6_ep5",
+     "step": 2,
+     "memory": false,
+     "opening": false,
+     "last": false,
+     "body": [
+      212,
+      106,
+      632,
+      330
+     ],
+     "label": "3 / 23",
+     "buttons": [
+      357.3,
+      338,
+      632,
+      382
+     ],
+     "hit": true,
+     "button": "次へ",
+     "stage": null,
+     "speaker": "sorashido",
+     "line": {
+      "box": [
+       275.8,
+       150.4,
+       631.4,
+       270
+      ],
+      "ink": [
+       289.8,
+       192.2,
+       534.5,
+       234.3
+      ],
+      "text": "下へ流れるはずの砂が上がってますねー。下に息を吸うものがいます。",
+      "font": 13,
+      "inside": true
+     },
+     "prose": null,
+     "raw": "",
+     "bad": [],
+     "wide": false
+    },
+    {
+     "id": "bq_ch6_ep5",
+     "step": 3,
+     "memory": false,
+     "opening": false,
+     "last": false,
+     "body": [
+      212,
+      106,
+      632,
+      330
+     ],
+     "label": "4 / 23",
+     "buttons": [
+      357.3,
+      338,
+      632,
+      382
+     ],
+     "hit": true,
+     "button": "次へ",
+     "stage": null,
+     "speaker": "mua",
+     "line": {
+      "box": [
+       275.2,
+       149.5,
+       632,
+       269.5
+      ],
+      "ink": [
+       289.2,
+       191.5,
+       613.7,
+       212.6
+      ],
+      "text": "ねえ、あたしの靴のとこで、砂がふたつに分かれたよ！",
+      "font": 13,
+      "inside": true
+     },
+     "prose": null,
+     "raw": "",
+     "bad": [],
+     "wide": false
+    },
+    {
+     "id": "bq_ch6_ep5",
+     "step": 4,
+     "memory": false,
+     "opening": false,
+     "last": false,
+     "body": [
+      212,
+      106,
+      632,
+      330
+     ],
+     "label": "5 / 23",
+     "buttons": [
+      357.3,
+      338,
+      632,
+      382
+     ],
+     "hit": true,
+     "button": "次へ",
+     "stage": null,
+     "speaker": "takt",
+     "line": {
+      "box": [
+       275.6,
+       150.1,
+       631.6,
+       269.8
+      ],
+      "ink": [
+       289.6,
+       192,
+       483.9,
+       234.1
+      ],
+      "text": "そのまま、ほんの少し、つま先を上げていただけますか。",
+      "font": 13,
+      "inside": true
+     },
+     "prose": null,
+     "raw": "",
+     "bad": [],
+     "wide": false
+    },
+    {
+     "id": "bq_ch6_ep5",
+     "step": 5,
+     "memory": false,
+     "opening": false,
+     "last": false,
+     "body": [
+      212,
+      106,
+      632,
+      330
+     ],
+     "label": "6 / 23",
+     "buttons": [
+      357.3,
+      338,
+      632,
+      382
+     ],
+     "hit": true,
+     "button": "次へ",
+     "stage": null,
+     "speaker": "npc_mia",
+     "line": {
+      "box": [
+       275.8,
+       150.4,
+       631.4,
+       270
+      ],
+      "ink": [
+       289.8,
+       193.2,
+       508.7,
+       211.2
+      ],
+      "text": "耳じゃなく、かかとに伝わってくる。",
+      "font": 13,
+      "inside": true
+     },
+     "prose": null,
+     "raw": "",
+     "bad": [],
+     "wide": false
+    },
+    {
+     "id": "bq_ch6_ep5",
+     "step": 6,
+     "memory": false,
+     "opening": false,
+     "last": false,
+     "body": [
+      212,
+      106,
+      632,
+      330
+     ],
+     "label": "7 / 23",
+     "buttons": [
+      357.3,
+      338,
+      632,
+      382
+     ],
+     "hit": true,
+     "button": "次へ",
+     "stage": {
+      "box": [
+       214,
+       11.5,
+       630,
+       84.5
+      ],
+      "ink": [
+       235.4,
+       23.5,
+       608.6,
+       72
+      ],
+      "text": "低い「むー♪」が一度だけ、靴の裏をかすめた。みゅあともちまるが、同時につま先を上げた。",
+      "font": 17,
+      "inside": true
+     },
+     "speaker": "npc_mia",
+     "line": null,
+     "prose": null,
+     "raw": "",
+     "bad": [],
+     "wide": false
+    },
+    {
+     "id": "bq_ch6_ep5",
+     "step": 7,
+     "memory": true,
+     "opening": false,
+     "last": false,
+     "body": [
+      212,
+      106,
+      632,
+      330
+     ],
+     "label": "8 / 23",
+     "buttons": [
+      357.3,
+      338,
+      632,
+      382
+     ],
+     "hit": true,
+     "button": "次へ",
+     "stage": {
+      "box": [
+       214,
+       -1.2,
+       630,
+       97.3
+      ],
+      "ink": [
+       244.7,
+       10.8,
+       599.3,
+       84.8
+      ],
+      "text": "みゅあは、朝の鐘を思い出した。お父さんが綱を引くと、ごおん。低い音が屋根を渡って、窓ガラスがぶるると鳴った。",
+      "font": 17,
+      "inside": true
+     },
+     "speaker": "npc_mia",
+     "line": null,
+     "prose": null,
+     "raw": "",
+     "bad": [],
+     "wide": false
+    },
+    {
+     "id": "bq_ch6_ep5",
+     "step": 8,
+     "memory": true,
+     "opening": false,
+     "last": false,
+     "body": [
+      212,
+      106,
+      632,
+      330
+     ],
+     "label": "9 / 23",
+     "buttons": [
+      357.3,
+      338,
+      632,
+      382
+     ],
+     "hit": true,
+     "button": "次へ",
+     "stage": {
+      "box": [
+       214,
+       -1.2,
+       630,
+       97.3
+      ],
+      "ink": [
+       295.1,
+       10.8,
+       548.9,
+       84.8
+      ],
+      "text": "鐘の音がやんでも、お父さんは鐘に手を当てたまま、通りを見下ろしていた。",
+      "font": 17,
+      "inside": true
+     },
+     "speaker": "npc_mia",
+     "line": null,
+     "prose": null,
+     "raw": "",
+     "bad": [],
+     "wide": false
+    },
+    {
+     "id": "bq_ch6_ep5",
+     "step": 9,
+     "memory": true,
+     "opening": false,
+     "last": false,
+     "body": [
+      212,
+      106,
+      632,
+      330
+     ],
+     "label": "10 / 23",
+     "buttons": [
+      357.3,
+      338,
+      632,
+      382
+     ],
+     "hit": true,
+     "button": "次へ",
+     "stage": null,
+     "speaker": "bq0_young_mua",
+     "line": {
+      "box": [
+       275.2,
+       149.5,
+       632,
+       269.5
+      ],
+      "ink": [
+       289.2,
+       192.5,
+       415,
+       210.5
+      ],
+      "text": "……まだ聞いてるの？",
+      "font": 13,
+      "inside": true
+     },
+     "prose": null,
+     "raw": "",
+     "bad": [],
+     "wide": false
+    },
+    {
+     "id": "bq_ch6_ep5",
+     "step": 10,
+     "memory": false,
+     "opening": false,
+     "last": false,
+     "body": [
+      212,
+      106,
+      632,
+      330
+     ],
+     "label": "11 / 23",
+     "buttons": [
+      357.3,
+      338,
+      632,
+      382
+     ],
+     "hit": true,
+     "button": "次へ",
+     "stage": {
+      "box": [
+       214,
+       -1.2,
+       630,
+       97.3
+      ],
+      "ink": [
+       294.5,
+       10.8,
+       549.5,
+       84.8
+      ],
+      "text": "みゅあも目を閉じて待った。砂の下から返るかすかな響きに、タクトの先が小さな輪を描いた。",
+      "font": 17,
+      "inside": true
+     },
+     "speaker": "npc_mia",
+     "line": null,
+     "prose": null,
+     "raw": "",
+     "bad": [],
+     "wide": false
+    },
+    {
+     "id": "bq_ch6_ep5",
+     "step": 11,
+     "memory": false,
+     "opening": false,
+     "last": false,
+     "body": [
+      212,
+      106,
+      632,
+      330
+     ],
+     "label": "12 / 23",
+     "buttons": [
+      357.3,
+      338,
+      632,
+      382
+     ],
+     "hit": true,
+     "button": "次へ",
+     "stage": null,
+     "speaker": "mua",
+     "line": {
+      "box": [
+       275.2,
+       149.5,
+       632,
+       269.5
+      ],
+      "ink": [
+       289.2,
+       192.5,
+       557.2,
+       210.5
+      ],
+      "text": "……砂って、こんなふうにも音を返すんだね。",
+      "font": 13,
+      "inside": true
+     },
+     "prose": null,
+     "raw": "",
+     "bad": [],
+     "wide": false
+    },
+    {
+     "id": "bq_ch6_ep5",
+     "step": 12,
+     "memory": false,
+     "opening": false,
+     "last": false,
+     "body": [
+      212,
+      106,
+      632,
+      330
+     ],
+     "label": "13 / 23",
+     "buttons": [
+      357.3,
+      338,
+      632,
+      382
+     ],
+     "hit": true,
+     "button": "次へ",
+     "stage": {
+      "box": [
+       203.7,
+       9.2,
+       640.3,
+       85.8
+      ],
+      "ink": [
+       235.1,
+       21.8,
+       608.9,
+       72.7
+      ],
+      "text": "砂よけの板をひっくり返すと裏に足跡の向き。古道がまだ地面の下に残っている。",
+      "font": 17,
+      "inside": true
+     },
+     "speaker": "mua",
+     "line": null,
+     "prose": null,
+     "raw": "",
+     "bad": [],
+     "wide": false
+    },
+    {
+     "id": "bq_ch6_ep5",
+     "step": 13,
+     "memory": false,
+     "opening": false,
+     "last": false,
+     "body": [
+      212,
+      106,
+      632,
+      330
+     ],
+     "label": "14 / 23",
+     "buttons": [
+      357.3,
+      338,
+      632,
+      382
+     ],
+     "hit": true,
+     "button": "次へ",
+     "stage": null,
+     "speaker": "sorashido",
+     "line": {
+      "box": [
+       275.4,
+       149.8,
+       631.8,
+       269.7
+      ],
+      "ink": [
+       289.4,
+       192.8,
+       552.4,
+       210.7
+      ],
+      "text": "あれ？ 自分の靴とぴったり重なりますねー。",
+      "font": 13,
+      "inside": true
+     },
+     "prose": null,
+     "raw": "",
+     "bad": [],
+     "wide": false
+    },
+    {
+     "id": "bq_ch6_ep5",
+     "step": 14,
+     "memory": false,
+     "opening": false,
+     "last": false,
+     "body": [
+      212,
+      106,
+      632,
+      330
+     ],
+     "label": "15 / 23",
+     "buttons": [
+      357.3,
+      338,
+      632,
+      382
+     ],
+     "hit": true,
+     "button": "次へ",
+     "stage": null,
+     "speaker": "mua",
+     "line": {
+      "box": [
+       275.2,
+       149.5,
+       632,
+       269.5
+      ],
+      "ink": [
+       289.2,
+       191.5,
+       457.3,
+       233.7
+      ],
+      "text": "ぢゃあ、こっちが帰り道だ♪ ほら、かかとがこっち向き。",
+      "font": 13,
+      "inside": true
+     },
+     "prose": null,
+     "raw": "",
+     "bad": [],
+     "wide": false
+    },
+    {
+     "id": "bq_ch6_ep5",
+     "step": 15,
+     "memory": false,
+     "opening": false,
+     "last": false,
+     "body": [
+      212,
+      106,
+      632,
+      330
+     ],
+     "label": "16 / 23",
+     "buttons": [
+      357.3,
+      338,
+      632,
+      382
+     ],
+     "hit": true,
+     "button": "次へ",
+     "stage": {
+      "box": [
+       214,
+       24.3,
+       630,
+       71.8
+      ],
+      "ink": [
+       235.5,
+       36.3,
+       608.5,
+       59.3
+      ],
+      "text": "甲虫が砂の筋を太くし、低い音を下へ追い払う。",
+      "font": 17,
+      "inside": true
+     },
+     "speaker": "mua",
+     "line": null,
+     "prose": null,
+     "raw": "",
+     "bad": [],
+     "wide": false
+    },
+    {
+     "id": "bq_ch6_ep5",
+     "step": 16,
+     "memory": false,
+     "opening": false,
+     "last": false,
+     "body": [
+      212,
+      106,
+      632,
+      330
+     ],
+     "label": "17 / 23",
+     "buttons": [
+      357.3,
+      338,
+      632,
+      382
+     ],
+     "hit": true,
+     "button": "次へ",
+     "stage": null,
+     "speaker": "takt",
+     "line": {
+      "box": [
+       275.6,
+       150.1,
+       631.6,
+       269.8
+      ],
+      "ink": [
+       289.6,
+       193,
+       587.1,
+       210.9
+      ],
+      "text": "砂が落ちた後の地面まで、線を残せるでしょうか。",
+      "font": 13,
+      "inside": true
+     },
+     "prose": null,
+     "raw": "",
+     "bad": [],
+     "wide": false
+    },
+    {
+     "id": "bq_ch6_ep5",
+     "step": 17,
+     "memory": false,
+     "opening": false,
+     "last": false,
+     "body": [
+      212,
+      106,
+      632,
+      330
+     ],
+     "label": "18 / 23",
+     "buttons": [
+      357.3,
+      338,
+      632,
+      382
+     ],
+     "hit": true,
+     "button": "次へ",
+     "stage": null,
+     "speaker": "sorashido",
+     "line": {
+      "box": [
+       275.2,
+       149.5,
+       632,
+       269.5
+      ],
+      "ink": [
+       289.2,
+       191.5,
+       535.9,
+       233.7
+      ],
+      "text": "自分が目印をつけます。次に砂が落ちたら、そこを見てください。",
+      "font": 13,
+      "inside": true
+     },
+     "prose": null,
+     "raw": "",
+     "bad": [],
+     "wide": false
+    },
+    {
+     "id": "bq_ch6_ep5",
+     "step": 18,
+     "memory": false,
+     "opening": false,
+     "last": false,
+     "body": [
+      212,
+      106,
+      632,
+      330
+     ],
+     "label": "19 / 23",
+     "buttons": [
+      357.3,
+      338,
+      632,
+      382
+     ],
+     "hit": true,
+     "button": "次へ",
+     "stage": {
+      "box": [
+       206.2,
+       9,
+       637.8,
+       84.8
+      ],
+      "ink": [
+       228.2,
+       21.5,
+       615.8,
+       71.8
+      ],
+      "text": "地面が固くなる。残った線の先に、低い音だけが通る空洞がある。",
+      "font": 17,
+      "inside": true
+     },
+     "speaker": "sorashido",
+     "line": null,
+     "prose": null,
+     "raw": "",
+     "bad": [],
+     "wide": false
+    },
+    {
+     "id": "bq_ch6_ep5",
+     "step": 19,
+     "memory": false,
+     "opening": false,
+     "last": false,
+     "body": [
+      212,
+      106,
+      632,
+      330
+     ],
+     "label": "20 / 23",
+     "buttons": [
+      357.3,
+      338,
+      632,
+      382
+     ],
+     "hit": true,
+     "button": "次へ",
+     "stage": null,
+     "speaker": "mua",
+     "line": {
+      "box": [
+       275.2,
+       149.5,
+       632,
+       269.5
+      ],
+      "ink": [
+       289.2,
+       191.5,
+       599.9,
+       233.7
+      ],
+      "text": "あのお店の人が、棚をこうやって鳴らしてたでしょ。あれとおんなじだ！",
+      "font": 13,
+      "inside": true
+     },
+     "prose": null,
+     "raw": "",
+     "bad": [],
+     "wide": false
+    },
+    {
+     "id": "bq_ch6_ep5",
+     "step": 20,
+     "memory": false,
+     "opening": false,
+     "last": false,
+     "body": [
+      212,
+      106,
+      632,
+      330
+     ],
+     "label": "21 / 23",
+     "buttons": [
+      357.3,
+      338,
+      632,
+      382
+     ],
+     "hit": true,
+     "button": "次へ",
+     "stage": null,
+     "speaker": "npc_mia",
+     "line": {
+      "box": [
+       275.2,
+       149.5,
+       632,
+       269.5
+      ],
+      "ink": [
+       289.2,
+       191.5,
+       510.2,
+       233.7
+      ],
+      "text": "ええ。わたしも、つい、そのあとに歌い出しそうになったわ。",
+      "font": 13,
+      "inside": true
+     },
+     "prose": null,
+     "raw": "",
+     "bad": [],
+     "wide": false
+    },
+    {
+     "id": "bq_ch6_ep5",
+     "step": 21,
+     "memory": false,
+     "opening": false,
+     "last": false,
+     "body": [
+      212,
+      106,
+      632,
+      330
+     ],
+     "label": "22 / 23",
+     "buttons": [
+      357.3,
+      338,
+      632,
+      382
+     ],
+     "hit": true,
+     "button": "次へ",
+     "stage": null,
+     "speaker": "npc_mia",
+     "line": {
+      "box": [
+       275.6,
+       150.1,
+       631.6,
+       269.8
+      ],
+      "ink": [
+       289.6,
+       192,
+       575,
+       234.1
+      ],
+      "text": "持っていったのは音全部じゃない。みんなが揃い直すための、いちばん低いところ。",
+      "font": 13,
+      "inside": true
+     },
+     "prose": null,
+     "raw": "",
+     "bad": [],
+     "wide": false
+    },
+    {
+     "id": "bq_ch6_ep5",
+     "step": 22,
+     "memory": false,
+     "opening": false,
+     "last": false,
+     "body": [
+      212,
+      106,
+      632,
+      330
+     ],
+     "label": "23 / 23",
+     "buttons": [
+      212,
+      338,
+      632,
+      382
+     ],
+     "hit": true,
+     "button": "次へ",
+     "stage": null,
+     "speaker": "takt",
+     "line": {
+      "box": [
+       275.6,
+       150.1,
+       631.6,
+       269.8
+      ],
+      "ink": [
+       289.6,
+       192,
+       574.3,
+       234.1
+      ],
+      "text": "では、楽市の皆さんは、ずっと歌い出しを待っていらっしゃるのですね。",
+      "font": 13,
+      "inside": true
+     },
+     "prose": null,
+     "raw": "",
+     "bad": [],
+     "wide": false
+    }
+   ],
+   "memory": 3
+  }
+ ],
+ "errors": [],
+ "issues": [],
+ "complete": true
+}
