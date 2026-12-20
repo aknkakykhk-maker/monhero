@@ -98,6 +98,8 @@ node tools/build.js --check
 | `node run-checks.js --changed --plan` | 手元の直近14日の実測（最近3回の中央値）を時間の見積もりに使う。毎回の検査で5秒以上の物やブラウザを使う物はPRにも全件残し、手元では必須・錠・直接変更等を優先。新曲は追加IDごとの譜面と音量を手元で、全曲検査と重さの比較をPRで実行。手元ですべて実行するには `--full`。 |
 | `node ci-always.js 4` | CI の build で `run-checks.js --area always --no-server` を同じ機械で分担。どの組の失敗・検査の漏れも NG。単独実行の指定があるときは全件を直列で実行。 |
 | `wide-checks-merge.js` | CI の広い検査を4台に分けて回した結果(`run-checks.js --shard i/4 --json`)を1つの `wide-checks.json` にまとめ、台の欠け・漏れ・重複・失敗を NG にする(2026-12-07 r1207-018)。 |
+| `main-failures.js` | main のビルドと夜の検査から修正依頼を GitHub Issues に起票・更新。担当部はコメントに担当と PR を残す。手元の失敗は gh で36時間以内の夜間結果と照合し、検査名と失敗行（数字を含む）が一致したときだけ表示。通信不可でも終了コード・既存の例外一覧は変えない。 |
+| `node main-failures-check.js` | 失敗の追加や時間切れを同一視しないこと、依頼の重複・回復・古い結果の扱いを外部書き込みなしで検査。 |
 | `wide-checks-history.js` | CI の広い検査のまとめの段で、夜の全検査(main)の結果と、ここ24時間のほかの PR の結果を取り寄せる(`wide-checks-merge.js --history` が「元から」「不安定」を分ける材料)。取れなくても今までどおり数える(r1207-012 追記3) |
 | `wide-checks-shard-check.js` | 広い検査を台に分けても、全台の和が選んだ全部と同じ(漏れ・重複なし)・分け方が毎回同じ・まとめの道具とワークフローが噛み合うことを見張る検査。 |
 | `node run-checks-select-check.js` | `--changed` の選び方の見張り(名指しで読む検査の漏れ・どの領域にも入らない検査・一覧に書いた検査の在り無し) |

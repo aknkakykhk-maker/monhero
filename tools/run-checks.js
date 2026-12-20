@@ -1108,6 +1108,7 @@ async function runParallel(commands, opts, wanted) {
 
 // 元から落ちる検査のまとめ(今までの「合計 …」の行はそのまま。この行は足すだけ)
 function printKnownSummary(results, allBad, known, opts) {
+  require('./main-failures').printFailures(allBad, opts, failLinesOf);
   const kb = allBad.filter(r => r.knownFail);
   const reused = results.filter(r => r.reused).length;
   if (reused) console.log(`(うち前回この中身で OK だったので回さなかった検査 ${reused} 本)`);
