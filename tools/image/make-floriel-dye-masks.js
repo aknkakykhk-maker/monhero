@@ -17,7 +17,8 @@
 //   変身前: ①体の毛 ②耳 ③翼 ④リボン・光の輪・花の輪 ⑤胸の金の模様(額の金の星も)
 //   元の色のまま残る所は作らない。染めないのは肌と目だけ(変身前は肌が無いので目だけ)
 //
-// 【作り方】
+// 変身前は原寸の曲線と画素から境目の割合を求め、αに書き込む。
+// 【変身後の旧案の作り方】
 //   ① おおまかな範囲(多角形・円)と色で、画素ごとに部位を決める(下の RULES。上から順に、最初に当たったもの)
 //   ② 境目は仕上げの道具(tools/image/refine-dye-mask.js の refine)で、絵の線・色の変わり目へ寄せる
 //   ③ 絵の外周の半透明のふちは、となりの部位で埋める(白や黒に染めたとき、ふちに元の色が残らないように)
@@ -41,8 +42,6 @@ const inPoly = (x, y, poly) => {
   return inside;
 };
 const inEllipse = (x, y, [cx, cy, rx, ry]) => ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 <= 1;
-// 左半分で測った多角形を、左右反対へ写す(絵はほぼ左右対称。ずれは②の仕上げで線へ寄る)
-const mirror = (poly, W = 1024) => poly.map(([x, y]) => [W - 1 - x, y]);
 const SKIP = -1;
 
 // 変身後(floriel.png)
@@ -86,26 +85,114 @@ const AFTER = {
   post: [],
 };
 
-// 変身前(floriel-base.png)
-const BEFORE_EYES = [[435, 457, 42, 42], [588, 457, 42, 42]];
-const BEFORE_EAR_L = [[372, 300], [345, 272], [300, 258], [235, 300], [190, 380], [152, 470], [122, 580], [95, 700], [78, 820], [82, 920], [122, 972], [180, 970], [214, 930], [230, 820], [246, 700], [266, 592], [290, 512], [312, 440], [335, 365], [360, 322]];
-const BEFORE_WING_L = [[150, 535], [95, 590], [50, 680], [28, 770], [55, 840], [100, 830], [118, 720], [135, 610]];
-const BEFORE_WING_IN_L = [[262, 540], [236, 620], [222, 720], [226, 790], [262, 798], [288, 760], [292, 680], [302, 610], [330, 566], [318, 545]];
-const BEFORE_CHEST = [[400, 670], [620, 670], [620, 830], [400, 830]];
-const BEFORE = {
-  file: 'floriel-base.png', mask: 'floriel-base-dye-mask.PNG', constName: 'FLORIEL_BASE_DYE_MASK',
-  rules: [
-    { label: SKIP, why: '目', test: (x, y) => BEFORE_EYES.some(e => inEllipse(x, y, e)) },
-    { label: 3, why: '花の輪と光の輪', test: (x, y) => y < 222 },
-    { label: 4, why: '額の金の星', test: (x, y, h, s) => x > 470 && x < 550 && y > 365 && y < 440 && h >= 30 && h <= 60 && s > 0.45 },
-    { label: 4, why: '胸の金の模様', test: (x, y, h, s) => inPoly(x, y, BEFORE_CHEST) && h >= 28 && h <= 60 && s > 0.45 },
-    { label: 3, why: '頭のリボン', test: (x, y, h, s) => y < 345 && x > 355 && x < 670 && (h >= 320 || h <= 15) && s > 0.12 },
-    { label: 1, why: '耳', test: (x, y) => inPoly(x, y, BEFORE_EAR_L) || inPoly(x, y, mirror(BEFORE_EAR_L)) },
-    { label: 2, why: '翼', test: (x, y) => [BEFORE_WING_L, BEFORE_WING_IN_L].some(p => inPoly(x, y, p) || inPoly(x, y, mirror(p))) },
-    { label: 0, why: '体の毛', test: () => true },
-  ],
-  post: [],
-};
+// 変身前。下絵の線の中央を原寸でたどる。左右で頬の毛・耳の傾き・翼の付け根が違う。
+const BEFORE = { file: 'floriel-base.png', mask: 'floriel-base-dye-mask.PNG', constName: 'FLORIEL_BASE_DYE_MASK' };
+
+function beforeLayers(W, H) {
+  if (W !== 1024 || H !== 1024) throw new Error('フロリエル変身前の原画サイズが変わりました。輪郭を確認してください');
+  // 作業用の黒地に奥から描く。RGB の各チャンネルが耳・翼・飾りの面積、残りが毛。
+  const ctx = createCanvas(W, H).getContext('2d');
+  ctx.fillRect(0, 0, W, H);
+  const trace = (color, x, y, ...segments) => {
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    for (const p of segments) {
+      if (p.length === 2) ctx.lineTo(...p);
+      else ctx.bezierCurveTo(...p);
+    }
+    ctx.closePath();
+    ctx.fillStyle = color;
+    ctx.fill();
+  };
+
+  // 翼。首の下から前足を回り込み、耳の外の羽先まで。
+  trace('#0f0', 0, 530, [299, 530], [335, 546], [372, 562], [383, 564], [402, 569],
+    [353, 597, 319, 641, 295, 684], [285, 704, 278, 725, 279, 740],
+    [270, 753], [262, 785], [140, 853], [0, 853]);
+  trace('#0f0', W, 530, [719, 530], [684, 546], [648, 562], [636, 564], [618, 569],
+    [667, 599, 699, 641, 722, 684], [732, 705, 737, 725, 737, 739],
+    [745, 751], [756, 790], [885, 850], [W, 850]);
+
+  // 耳。内側はリボンの下から頬の毛の先を経て翼の上へ。
+  trace('#f00', 221, 250, [418, 250], [361, 349],
+    [339, 378, 325, 412, 325, 449], [309, 442, 290, 424, 290, 454],
+    [290, 470, 300, 484, 313, 490], [295, 490, 294, 499, 305, 512],
+    [306, 520], [294, 546], [287, 550],
+    [260, 617, 242, 679, 233, 741], [230, 764], [239, 772], [250, 819],
+    [272, 980], [41, 980], [77, 838], [86, 815], [103, 738, 124, 641, 146, 569],
+    [111, 549], [97, 334]);
+  trace('#f00', 803, 250, [605, 250], [659, 349],
+    [682, 378, 695, 413, 695, 449], [711, 442, 730, 424, 730, 454],
+    [730, 470, 720, 484, 706, 490], [723, 490, 725, 499, 712, 512],
+    [710, 518], [723, 546], [729, 550],
+    [755, 615, 771, 676, 780, 741], [783, 766], [773, 774], [762, 825],
+    [753, 980], [983, 980], [945, 838], [936, 814], [918, 740, 888, 631, 870, 566],
+    [911, 544], [930, 334]);
+
+  // 花の輪・光の輪・リボン。前髪は結び目のすぐ下まで見える。
+  trace('#00f', 330, 0, [687, 0], [687, 249], [669, 264], [656, 270],
+    [652, 280, 646, 290, 636, 295], [655, 306, 678, 327, 688, 348],
+    [676, 350, 661, 349, 648, 348], [645, 360, 636, 373, 628, 381],
+    [611, 350, 589, 327, 572, 312], [565, 297, 550, 287, 528, 284],
+    [495, 284], [472, 287, 456, 296, 445, 315],
+    [425, 335, 406, 358, 394, 382], [385, 374, 377, 361, 373, 348],
+    [359, 349, 344, 350, 333, 348], [344, 327, 366, 306, 388, 295],
+    [378, 287, 372, 279, 368, 269], [356, 260], [330, 249]);
+  return ctx.getImageData(0, 0, W, H).data;
+}
+
+// 正は額・胸の金模様の割合、負は染めない瞳・まつ毛の割合。残りは体の毛。
+function faceShares(x, y, r, b) {
+  if ((x >= 480 && x <= 542 && y >= 380 && y <= 436) ||
+      (x >= 412 && x <= 607 && y >= 668 && y <= 825)) {
+    // 毛から金へ変わる縁の赤と青の差。模様の細い隙間も残す。
+    return Math.max(0, Math.min(1, (r - b - 32) / 152));
+  }
+  if (y < 410 || y > 498) return 0;
+  const dx = Math.abs(x - 511) - 77;
+  if (dx < -44 || dx > 51) return 0;
+  // 瞳の内側は星・白いハイライトも含めて保護。外周だけ線画の濃さを読む。
+  if (dx * dx + (y - 455) ** 2 < 39 ** 2) return -1;
+  return -Math.max(0, Math.min(1, (235 - r) / (y < 478 ? 127 : 145)));
+}
+
+// 15-dye-and-art.jsx の _weightedExactMaskShares と同じ 1/32 単位で境界を記録。
+// 外周の透明度はゲームが元絵から掛けるので、ここでは部位の割合だけを書く。
+function buildBefore(src, W, H) {
+  const layers = beforeLayers(W, H);
+  const L = new Int8Array(W * H).fill(-2);
+  const alpha = new Uint8Array(L.length);
+  let blended = 0;
+  for (let i = 0; i < L.length; i++) {
+    const o = i * 4;
+    if (src[o + 3] < 20) continue;
+    const detail = faceShares(i % W, Math.floor(i / W), src[o], src[o + 2]);
+    if (detail < 0) {
+      const w = Math.round((1 + detail) * 32);
+      L[i] = w ? 0 : SKIP;
+      alpha[i] = w === 32 ? 255 : w ? 64 + w : 0;
+      continue;
+    }
+    // 線の太さより狭い範囲で面積を平均。三部位の交点では大きい二つを残す。
+    const shares = [1 - detail, 0, 0, 0, detail];
+    for (let k = 1; k <= 3; k++) {
+      const p = o + k - 1, row = W * 4;
+      const f = (4 * layers[p] + layers[p - 4] + layers[p + 4] + layers[p - row] + layers[p + row]) / (8 * 255);
+      shares[k] = f;
+      shares[0] -= f;
+    }
+    let main = 0, sub = 1;
+    for (let k = 1; k < shares.length; k++) {
+      if (shares[k] > shares[main]) { sub = main; main = k; }
+      else if (shares[k] > shares[sub]) sub = k;
+    }
+    const w = Math.round(32 * shares[sub] / (shares[main] + shares[sub]));
+    L[i] = main;
+    alpha[i] = w ? 255 - sub * 16 - w : 255;
+    if (w) blended++;
+  }
+  return { W, H, src, L, alpha, blended };
+}
 
 const hsv = (r, g, b) => {
   r /= 255; g /= 255; b /= 255;
@@ -121,6 +208,7 @@ async function build(spec) {
   const W = img.width, H = img.height, N = W * H;
   const k = 1024 / W; // 座標は 1024px の絵で測った値
   const src = getData(img, W, H, false);
+  if (spec === BEFORE) return buildBefore(src, W, H);
   const L = new Int8Array(N);
   for (let i = 0; i < N; i++) {
     if (src[i * 4 + 3] < 128) { L[i] = -2; continue; }
@@ -188,8 +276,9 @@ if (require.main === module) (async () => {
   let ally = fs.readFileSync(ALLY_IMAGES, 'utf8');
   for (const spec of (args.includes('--after') || outDir ? [AFTER, BEFORE] : [BEFORE])) {
     const res = await build(spec);
-    const png = labelsToMaskCanvas(res.L, res.W, res.H).toBuffer('image/png', { compressionLevel: 9 });
-    console.log(`${spec.file}: 寄せた${res.stats.snapped} 残した${res.stats.kept} 部位の無い画素(目と肌を除く) ${res.left}`);
+    const png = labelsToMaskCanvas(res.L, res.W, res.H, res.alpha).toBuffer('image/png', { compressionLevel: 9 });
+    if (res.alpha) console.log(`${spec.file}: 部位間の混色 ${res.blended}画素`);
+    else console.log(`${spec.file}: 寄せた${res.stats.snapped} 残した${res.stats.kept} 部位の無い画素(目と肌を除く) ${res.left}`);
     if (outDir) {
       fs.mkdirSync(outDir, { recursive: true });
       fs.writeFileSync(path.join(outDir, spec.mask), png);
