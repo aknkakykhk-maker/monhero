@@ -11,7 +11,8 @@
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { spawnSync } = require('child_process');
+const { spawnSync, execFile } = require('child_process');
+const get = require('node:util').promisify(execFile);
 
 const REPO = process.env.GITHUB_REPOSITORY || 'aknkakykhk-maker/monhero';
 const BRANCH = process.env.GITHUB_HEAD_REF || '';
@@ -24,11 +25,13 @@ function api(p) {
   return JSON.parse(r.stdout);
 }
 // 成果物(zip)を取り寄せて、中の json を1つ読む
-function readArtifactJson(id, tmp) {
+async function readArtifactJson(id, tmp) {
   const zip = path.join(tmp, `${id}.zip`), dir = path.join(tmp, String(id));
-  const r = spawnSync('gh', ['api', `repos/${REPO}/actions/artifacts/${id}/zip`], { maxBuffer: 1 << 28, timeout: 120000 });
-  if (r.status !== 0) throw new Error(`成果物 ${id} を取れない: ${String(r.stderr || '').trim().slice(0, 200)}`);
-  fs.writeFileSync(zip, r.stdout);
+  try {
+    const { stdout } = await get('gh', ['api', `repos/${REPO}/actions/artifacts/${id}/zip`],
+      { encoding: 'buffer', maxBuffer: 1 << 28, timeout: 120000 });
+    fs.writeFileSync(zip, stdout);
+  } catch (e) { throw new Error(`成果物 ${id} を取れない: ${String(e.stderr || '').trim().slice(0, 200)}`); }
   fs.mkdirSync(dir, { recursive: true });
   const u = spawnSync('unzip', ['-oq', zip, '-d', dir], { encoding: 'utf8' });
   if (u.status !== 0) throw new Error(`成果物 ${id} を開けない`);
@@ -38,7 +41,26 @@ function readArtifactJson(id, tmp) {
 }
 const artifacts = (name) => (api(`repos/${REPO}/actions/artifacts?name=${name}&per_page=100`).artifacts || []).filter(a => !a.expired);
 
-function main() {
+// 通信は最大4件ずつ。終了順に左右されず、失敗の報告も含めて新しい結果から順に返す。
+async function recentResults(list, read) {
+  const results = [];
+  let next = 0;
+  async function worker() {
+    while (next < list.length) {
+      const i = next++, a = list[i];
+      try {
+        const j = await read(a.id);
+        const ng = (j.results || []).filter(r => ['NG', 'TIMEOUT'].includes(r.status) && !r.knownFail && !r.mainFail).map(r => r.command);
+        results[i] = { branch: a.workflow_run.head_branch, at: a.created_at, ng };
+      } catch (e) { results[i] = { error: `(${a.workflow_run.head_branch} の結果を取れなかった: ${e.message})` }; }
+    }
+  }
+  await Promise.all(Array.from({ length: Math.min(4, list.length) }, worker));
+  for (const r of results) if (r.error) console.log(r.error);
+  return results.filter(r => !r.error);
+}
+
+async function main() {
   const out = process.argv[2];
   if (!out) { console.error('使い方: node tools/wide-checks-history.js <出力 history.json>'); process.exit(2); }
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'wide-history-'));
@@ -46,7 +68,7 @@ function main() {
   try {
     const n = artifacts('nightly-checks').filter(a => a.workflow_run && a.workflow_run.head_branch === 'main').sort((a, b) => b.created_at.localeCompare(a.created_at))[0];
     if (n) {
-      const j = readArtifactJson(n.id, tmp);
+      const j = await readArtifactJson(n.id, tmp);
       history.nightly = { at: j.at || n.created_at, onMain: j.onMain === true, results: (j.results || []).map(r => ({ command: r.command, status: r.status, failLines: r.failLines, output: r.output })) };
     }
   } catch (e) { console.log(`(夜の全検査の結果を取れなかった: ${e.message})`); }
@@ -55,16 +77,11 @@ function main() {
     const list = artifacts('wide-checks')
       .filter(a => a.workflow_run && a.workflow_run.head_branch && a.workflow_run.head_branch !== BRANCH && a.workflow_run.head_branch !== 'main' && Date.parse(a.created_at) >= since)
       .sort((a, b) => b.created_at.localeCompare(a.created_at)).slice(0, RECENT_MAX);
-    for (const a of list) {
-      try {
-        const j = readArtifactJson(a.id, tmp);
-        const ng = (j.results || []).filter(r => ['NG', 'TIMEOUT'].includes(r.status) && !r.knownFail && !r.mainFail).map(r => r.command);
-        history.recent.push({ branch: a.workflow_run.head_branch, at: a.created_at, ng });
-      } catch (e) { console.log(`(${a.workflow_run.head_branch} の結果を取れなかった: ${e.message})`); }
-    }
+    history.recent = await recentResults(list, id => readArtifactJson(id, tmp));
   } catch (e) { console.log(`(ほかの PR の結果を取れなかった: ${e.message})`); }
   fs.writeFileSync(out, JSON.stringify(history));
   try { fs.rmSync(tmp, { recursive: true, force: true }); } catch (e) { /* 片付けの失敗は気にしない */ }
   console.log(`照らし合わせの材料: 夜の全検査 ${history.nightly ? history.nightly.at : 'なし'} / ほかの PR ${history.recent.length} 回(${RECENT_HOURS} 時間・この枝 ${BRANCH || '(不明)'} は除く)`);
 }
-if (require.main === module) main();
+module.exports = { recentResults };
+if (require.main === module) main().catch(e => { console.error(e); process.exitCode = 1; });
