@@ -1,0 +1,9 @@
+--- a/monster-hero/src/parts/80-screen-rhythm-quest.jsx
++++ b/monster-hero/src/parts/80-screen-rhythm-quest.jsx
+@@ -3503,5 +3503,5 @@
+         {!pending.length && spot && run.trainLv ? <PlateButton thin data-beat-quest-train-again disabled={!trainLeft} onClick={() => { void beatQuestTrainBegin(spot, b.tier, run.trainLv, run.trainFocus, run.seed); }}>もう一度（残り{trainLeft}回）</PlateButton> : null}
+         {!pending.length ? (won
+-          ? <PlateButton data-beat-quest-close onClick={() => close(fromMap ? onMap : null)}>{fromMap ? '地図へ ▶' : '戻る ▶'}</PlateButton>
++          ? <PlateButton data-beat-quest-close onClick={() => close(fromMap ? onMap : null)}>{kind === 'story' && run.story && !run.replayPlan ? 'お話の続きへ ▶' : fromMap ? '地図へ ▶' : '戻る ▶'}</PlateButton>
+           : <PlateButton data-beat-quest-close onClick={() => close(onMap)}>{noTrainingYet ? (firstMode ? '戻る ▶' : '地図へ ▶') : '修行の場へ ▶'}</PlateButton>) : null}
+       </div>

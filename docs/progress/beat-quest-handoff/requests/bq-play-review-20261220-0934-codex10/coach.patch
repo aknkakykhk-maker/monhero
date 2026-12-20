@@ -1,0 +1,24 @@
+--- a/monster-hero/src/parts/80-screen-rhythm-quest.jsx
++++ b/monster-hero/src/parts/80-screen-rhythm-quest.jsx
+@@ -3796,4 +3796,14 @@
+   return { left, width, top: rect.bottom + (compact ? 4 : 10), turned, compact };
+ };
++// 第1話の縦表示は相棒が1体。技や防御の選択肢に重ねず、隊の空き2枠に案内を置く。
++const beatQuestCoachSoloSeat = (stepId, el) => {
++  if (stepId !== 'ep1-guard' && stepId !== 'ep1-pick') return null;
++  const row = el.closest('.bqv-main:not(.bqv-wide)')?.querySelector('.bqv-party');
++  if (!row || row.querySelectorAll('[data-beat-quest-mem]').length !== 1) return null;
++  const turned = beatQuestCoachRotated(), rect = beatQuestCoachRectOf(row);
++  const width = Math.min(300, rect.width * 2 / 3 - 8);
++  if (width < 190 || rect.height < 88 || rect.top < 0 || rect.bottom > (turned ? window.innerWidth : window.innerHeight)) return null;
++  return { left: rect.left + rect.width * 2 / 3 - width / 2, top: rect.top + 6, width, turned };
++};
+ const beatQuestTutorialTarget = (sel, stepId) => {
+   if (typeof document === 'undefined') return null;
+@@ -3804,5 +3814,5 @@
+     const top = document.elementFromPoint(x, y); if (top && !el.contains(top) && !top.contains(el)) continue;
+     // 窓(技セットなど)の中の物を指すときは、案内を窓より手前に出す(dlg)
+-    const mapSeat = beatQuestCoachMapSeat(stepId, el);
++    const mapSeat = beatQuestCoachMapSeat(stepId, el) || beatQuestCoachSoloSeat(stepId, el);
+     const shown = mapSeat?.turned ? beatQuestCoachRectOf(el) : r;
+     return { left: shown.left, top: shown.top, width: shown.width, height: shown.height, bottom: shown.bottom, right: shown.right, mapSeat, dlg: !!el.closest('[role="dialog"]') };

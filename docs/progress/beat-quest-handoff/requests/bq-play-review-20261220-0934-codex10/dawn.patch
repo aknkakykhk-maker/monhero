@@ -1,0 +1,8 @@
+--- a/monster-hero/src/parts/39-beat-quest-starter.jsx
++++ b/monster-hero/src/parts/39-beat-quest-starter.jsx
+@@ -224,4 +224,5 @@
+ @container opening (min-aspect-ratio:6/5){
+ .mhbqo-bg,.mhbqo-end{background-position:center 54%}.mhbqo-end{grid-template-rows:1fr;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);align-items:center;gap:2cqw;padding-inline:4cqw}
++.mhbqo[data-beat-quest-opening="cut1"] .mhbqo-bg{background-position:center 28%}
+ .mhbqo-team{width:min(100%,112cqh,410px)}.mhbqo-actions{width:min(100%,300px)}
+ }

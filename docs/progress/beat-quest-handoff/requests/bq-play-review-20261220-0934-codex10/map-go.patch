@@ -1,0 +1,7 @@
+--- a/monster-hero/src/parts/80-screen-rhythm-quest.jsx
++++ b/monster-hero/src/parts/80-screen-rhythm-quest.jsx
+@@ -1975,3 +1975,4 @@
+ .mhbq-wide .mhbq-map-area .node{left:var(--wx);top:var(--wy)}
+ .mhbq-wide .mhbq-map-card{margin:8px 16px 8px 8px;align-self:start}
++.mhbq-wide.mhbq-map:is([data-beat-quest-map-chapter="1"],[data-beat-quest-map-chapter="2"]) .mhbq-map-card:has(> .row:not([data-beat-quest-train-card])){align-self:safe end;margin-bottom:calc(8px + var(--mh-sa-bottom,0px))}
+ `;
