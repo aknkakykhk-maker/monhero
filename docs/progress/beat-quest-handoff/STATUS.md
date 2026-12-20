@@ -22,6 +22,8 @@
 - **ケイリョウくん**：見た目と音を変えない軽量化の取り込み窓口。[起動時のJS 33.7→22.1 MB](replies/boot-sequence-20261219-2125-codex1-claude.md)などは試作の数字。起動時間の短縮は未確定。
 
 - **ぽっけ**：体験版の最後の表示修正が[main入り](https://github.com/aknkakykhk-maker/monhero/pull/10276)。残りは非公開のiPhone最終点検と、合格後の公開判断。
+- **モンビー・HOME復帰**：[新旧で演奏→中断→HOMEを各2回、PCで追試](requests/monbee-home-full-route-20261220-1351-chappy.md)。両版ともHOMEの内部要素は開始前から最大+45、監視は増加なし。画像を全部含む正式検査とアプリ内の横固定は未確認。元の公式検査の失敗は未解決。
+
 - **モンビー・モード選び**：iPhone縦で下5項目が切れる件を[#10284で修正](https://github.com/aknkakykhk-maker/monhero/pull/10284)。公開ファイルがmainの修正版と一致。横は変更なし。修正後のiPhone実機は未確認。
 
 - **ビークエ第4章の絵**：ぽっけが[地図と第31話の城門の候補](requests/bq-ch4-map-and-gate-20261219-chappy/README.md)を窓口に共有。縦横の切り出しを確認。本体への取り込みはまだ。次は訓練庭、残りの場面、新規敵5体。トオシくん側で[第31〜40話の本体がmain入り（#10291）](https://github.com/aknkakykhk-maker/monhero/pull/10291)。絵はすべて仮。縦のPC点検は第40話まで、横は第39話で点検の記録が一度止まり、第39〜40話をやり直して通過。体験版は第1章まで。
