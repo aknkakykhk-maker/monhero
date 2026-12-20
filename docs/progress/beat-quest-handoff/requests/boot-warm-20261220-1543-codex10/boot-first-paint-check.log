@@ -1,0 +1,9 @@
+OK: 見た目の CSS(tailwind.css)は表示を止めない読み方(media="print" → 読めたら all) — <link rel="stylesheet" href="tailwind.css?v=72450f4851a3" media="print" fetchpriority="high" onload="this.media='all';__mhBoot.done('tailwind.css','見た目を読み込み中')"
+OK: CSS は優先して取る(fetchpriority="high")
+OK: 本体を動かす前に CSS が届くのを待つ(whenStyled)
+OK: React の2本は起動の読み込み画面(#loading)より後ろで読む
+OK: <head> に、表示を止める外部スクリプトが無い
+OK: 背景のぼかし版を <img> で出す(iPhone の Safari が描き始める)
+OK: 歩くモッチーの絵を先頭で優先して取る(BOOT_MOCCHI_WALK)
+OK: 本体は URL の決まった <script src="game-system.compiled.js?v=…"> で読む(Blob にしない)
+OK: 起動の読み込み画面の仕掛け 8 件

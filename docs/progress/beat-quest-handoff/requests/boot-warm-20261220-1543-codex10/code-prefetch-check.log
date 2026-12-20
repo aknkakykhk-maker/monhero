@@ -1,0 +1,38 @@
+(sw.js に mh-code-v1 がある: 全部の項目を確かめる)
+① いまの版(A)
+  OK  1回目の起動で A の本体が動く
+  OK  2回目の起動でも A の本体が動く
+  OK  3回目の起動でも A の本体が動く
+  OK  3回目は ?v=9ae75dff4da1 の本体が SW の置き場から返る — [{"path":"game-system.compiled.js","query":"?v=9ae75dff4da1","sw":true,"status":200},{"path":"game-system.compiled.js","query":"?v=9ae75dff4da1","sw":true,"status":200}]
+  OK  3回目は ?v= 付きのデータ(data/*.js)・CSS も SW から返る
+  OK  置き場 mh-code-v1 に A の本体がある
+② 版を B に出し直す
+  OK  出し直したあとの最初の起動で B の本体が動く(A が残って動かない) — [{"path":"game-system.compiled.js","query":"?v=aafea0415044","sw":true,"status":200},{"path":"game-system.compiled.js","query":"?v=aafea0415044","sw":true,"status":200}]
+  OK  開き直しても B のまま
+  OK  もう一度開き直しても B のまま
+  OK  一覧から消えた A の本体が置き場 mh-code-v1 から消える — http://localhost:8934/monster-hero/game-system.compiled.js?v=aafea0415044
+  OK  B の本体が置き場に入る
+③ 途中で失敗したとき
+  OK  本体の1回目の取得(先読みも)が 500 でも、取り直しで B の本体が動く — [{"path":"game-system.compiled.js","query":"?v=aafea0415044","sw":true,"status":500},{"path":"game-system.compiled.js","query":"?v=aafea0415044","sw":true,"status":500},{"path":"game-system.compiled.js","query":"?v=aafea0415044&retry=1797748934691","sw":false,"status":200}]
+  OK  &retry= 付きで取り直している
+  OK  &retry= 付きの取得は SW から返らない(必ずネットから取る)
+  OK  失敗した応答をためていない(開き直すと1回で B が動く)
+  OK  置き場の本体を壊した(検査の準備) — 1件
+  OK  置き場の本体が壊れていても B の本体が動く — [{"path":"game-system.compiled.js","query":"?v=aafea0415044","sw":true,"status":200},{"path":"game-system.compiled.js","query":"?v=aafea0415044","sw":true,"status":200},{"path":"game-system.compiled.js","query":"?v=aafea0415044&retry=1797748945727","sw":false,"status":200}]
+  OK  壊れた本体を置き場に残さない(次の起動は取り直し無しで B が動く)
+④ 素通しの物
+  OK  index.html は SW がためた物を返さない
+  OK  version.json は SW がためた物を返さない
+  OK  asset-manifest.json は SW がためた物を返さない — (この起動では読まれなかった)
+  OK  manifest.json は SW がためた物を返さない — (この起動では読まれなかった)
+  OK  置き場 mh-code-v1 に index.html・version.json・一覧が入っていない
+⑤ 止め札・設定で切
+  OK  止め札を立てても B の本体が動く
+  OK  止め札を立てると JS・CSS を SW から返さない
+  OK  止め札を立てると置き場 mh-code-v1 が消える
+  OK  止め札を立てても、画像・音源の置き場はそのまま
+  OK  設定で切にすると SW が外れ、置き場(mh-code-v1 も)が全部消える — {"regs":0,"caches":[]}
+  OK  切にしたあとも B の本体が動く
+  OK  切にしたあとは何も SW から返らない
+  OK  ページで例外が出ていない
+OK: 31件すべて通過

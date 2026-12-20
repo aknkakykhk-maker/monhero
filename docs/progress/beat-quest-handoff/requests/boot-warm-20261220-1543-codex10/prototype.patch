@@ -1,0 +1,36 @@
+diff --git a/monster-hero/index.html b/monster-hero/index.html
+index 28863dd2..de172219 100644
+--- a/monster-hero/index.html
++++ b/monster-hero/index.html
+@@ -132,8 +132,21 @@ window.__mhBootStartGame = (function () {
+     var whole = function () { window.__mhBoot.prefetch('game-system.compiled.js', 'game-system.compiled.js?v=' + GAME_BUILD, ready); };
+     if (!C || !sw || typeof MessageChannel !== 'function' || typeof fetch !== 'function') { whole(); return; }
+     var answered = false;
+-    var decide = function (useChunks) {
++    var decide = function (useChunks, haveWhole) {
+       if (answered) return; answered = true;
++      // 同じ版の本体が SW にあるときは、下の script がそのまま使える形で先読みする。
++      // 返事の後で消えても、SW の組み立て・通常取得と loadGame の再試行はそのまま使える。
++      if (haveWhole) {
++        try {
++          var link = document.createElement('link');
++          link.rel = 'preload';
++          link.as = 'script';
++          link.href = 'game-system.compiled.js?v=' + GAME_BUILD;
++          link.onload = function () { window.__mhBoot.done('game-system.compiled.js'); };
++          document.head.appendChild(link);
++        } catch (e) { /* 先読みできなくても script で読む */ }
++        ready(); return;
++      }
+       if (!useChunks) { whole(); return; }
+       var got = [], next = 0, left = C.length, n = 0;
+       var sum = function () { var t = 0; for (var i = 0; i < got.length; i++) t += got[i] || 0; return t; };
+@@ -152,7 +165,7 @@ window.__mhBootStartGame = (function () {
+     };
+     try {
+       var ch = new MessageChannel();
+-      ch.port1.onmessage = function (e) { var d = e.data || {}; decide(!!d.ok && !d.have); };
++      ch.port1.onmessage = function (e) { var d = e.data || {}; decide(!!d.ok, !!d.ok && d.have === true); };
+       sw.postMessage({ type: 'mh-game-assemble', v: GAME_BUILD }, [ch.port2]);
+       setTimeout(function () { decide(false); }, 2500);
+     } catch (e) { decide(false); }

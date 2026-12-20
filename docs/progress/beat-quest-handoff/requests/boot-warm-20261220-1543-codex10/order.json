@@ -1,0 +1,594 @@
+[
+  {
+    "react": 2417,
+    "start": 3074,
+    "title": 4281,
+    "home": 5298,
+    "sw": true,
+    "have": false,
+    "v": "a4a98bf9220c",
+    "resources": [
+      [
+        "fetch",
+        548,
+        796,
+        18116709,
+        0
+      ],
+      [
+        "script",
+        1261,
+        1622,
+        18116709,
+        0
+      ]
+    ],
+    "audio": {
+      "bgm": 37,
+      "se": 49
+    },
+    "bgm": "melo_dear_santa",
+    "idx": 0,
+    "s": "a",
+    "requests": [
+      "/monster-hero/game-system.compiled.js?v=a4a98bf9220c",
+      "/monster-hero/game-system.compiled.js?v=a4a98bf9220c"
+    ],
+    "err": []
+  },
+  {
+    "react": 3025,
+    "start": 3504,
+    "title": 4717,
+    "home": 5773,
+    "sw": true,
+    "have": true,
+    "v": "a4a98bf9220c",
+    "resources": [
+      [
+        "script",
+        1708,
+        2301,
+        18116709,
+        1708
+      ]
+    ],
+    "audio": {
+      "bgm": 38,
+      "se": 54
+    },
+    "bgm": "melo_dear_santa",
+    "idx": 1,
+    "s": "b",
+    "requests": [],
+    "err": []
+  },
+  {
+    "react": 2016,
+    "start": 2492,
+    "title": 3706,
+    "home": 4677,
+    "sw": true,
+    "have": true,
+    "v": "a4a98bf9220c",
+    "resources": [
+      [
+        "fetch",
+        448,
+        525,
+        18116709,
+        450
+      ],
+      [
+        "script",
+        916,
+        1193,
+        18116709,
+        917
+      ]
+    ],
+    "audio": {
+      "bgm": 38,
+      "se": 54
+    },
+    "bgm": "melo_dear_santa",
+    "idx": 2,
+    "s": "a",
+    "requests": [],
+    "err": []
+  },
+  {
+    "react": 2021,
+    "start": 2563,
+    "title": 3828,
+    "home": 4886,
+    "sw": true,
+    "have": true,
+    "v": "a4a98bf9220c",
+    "resources": [
+      [
+        "script",
+        757,
+        1137,
+        18116709,
+        757
+      ]
+    ],
+    "audio": {
+      "bgm": 38,
+      "se": 54
+    },
+    "bgm": "melo_dear_santa",
+    "idx": 3,
+    "s": "b",
+    "requests": [],
+    "err": []
+  },
+  {
+    "react": 2356,
+    "start": 2844,
+    "title": 4061,
+    "home": 5035,
+    "sw": true,
+    "have": true,
+    "v": "a4a98bf9220c",
+    "resources": [
+      [
+        "link",
+        736,
+        1329,
+        18116709,
+        736
+      ]
+    ],
+    "audio": {
+      "bgm": 38,
+      "se": 54
+    },
+    "bgm": "melo_dear_santa",
+    "idx": 4,
+    "s": "c",
+    "requests": [],
+    "err": []
+  },
+  {
+    "react": 1783,
+    "start": 2246,
+    "title": 3456,
+    "home": 4411,
+    "sw": true,
+    "have": true,
+    "v": "a4a98bf9220c",
+    "resources": [
+      [
+        "link",
+        405,
+        1012,
+        18116709,
+        405
+      ]
+    ],
+    "audio": {
+      "bgm": 38,
+      "se": 54
+    },
+    "bgm": "melo_dear_santa",
+    "idx": 5,
+    "s": "c",
+    "requests": [],
+    "err": []
+  },
+  {
+    "react": 2120,
+    "start": 2611,
+    "title": 3798,
+    "home": 4751,
+    "sw": true,
+    "have": true,
+    "v": "a4a98bf9220c",
+    "resources": [
+      [
+        "script",
+        914,
+        1242,
+        18116709,
+        914
+      ]
+    ],
+    "audio": {
+      "bgm": 38,
+      "se": 54
+    },
+    "bgm": "melo_dear_santa",
+    "idx": 6,
+    "s": "b",
+    "requests": [],
+    "err": []
+  },
+  {
+    "react": 2072,
+    "start": 2522,
+    "title": 3776,
+    "home": 4728,
+    "sw": true,
+    "have": true,
+    "v": "a4a98bf9220c",
+    "resources": [
+      [
+        "fetch",
+        518,
+        594,
+        18116709,
+        518
+      ],
+      [
+        "script",
+        893,
+        1256,
+        18116709,
+        894
+      ]
+    ],
+    "audio": {
+      "bgm": 38,
+      "se": 54
+    },
+    "bgm": "melo_dear_santa",
+    "idx": 7,
+    "s": "a",
+    "requests": [],
+    "err": []
+  },
+  {
+    "react": 1782,
+    "start": 2326,
+    "title": 3578,
+    "home": 4534,
+    "sw": true,
+    "have": true,
+    "v": "a4a98bf9220c",
+    "resources": [
+      [
+        "script",
+        752,
+        1033,
+        18116709,
+        753
+      ]
+    ],
+    "audio": {
+      "bgm": 38,
+      "se": 54
+    },
+    "bgm": "melo_dear_santa",
+    "idx": 8,
+    "s": "b",
+    "requests": [],
+    "err": []
+  },
+  {
+    "react": 1635,
+    "start": 2065,
+    "title": 3271,
+    "home": 4241,
+    "sw": true,
+    "have": true,
+    "v": "a4a98bf9220c",
+    "resources": [
+      [
+        "link",
+        354,
+        866,
+        18116709,
+        357
+      ]
+    ],
+    "audio": {
+      "bgm": 38,
+      "se": 54
+    },
+    "bgm": "melo_dear_santa",
+    "idx": 9,
+    "s": "c",
+    "requests": [],
+    "err": []
+  },
+  {
+    "react": 2045,
+    "start": 2524,
+    "title": 3740,
+    "home": 4737,
+    "sw": true,
+    "have": true,
+    "v": "a4a98bf9220c",
+    "resources": [
+      [
+        "fetch",
+        409,
+        547,
+        18116709,
+        411
+      ],
+      [
+        "script",
+        936,
+        1237,
+        18116709,
+        937
+      ]
+    ],
+    "audio": {
+      "bgm": 38,
+      "se": 54
+    },
+    "bgm": "melo_dear_santa",
+    "idx": 10,
+    "s": "a",
+    "requests": [],
+    "err": []
+  },
+  {
+    "react": 2592,
+    "start": 3299,
+    "title": 4541,
+    "home": 5503,
+    "sw": true,
+    "have": true,
+    "v": "a4a98bf9220c",
+    "resources": [
+      [
+        "fetch",
+        529,
+        721,
+        18116709,
+        529
+      ],
+      [
+        "script",
+        1020,
+        1413,
+        18116709,
+        1021
+      ]
+    ],
+    "audio": {
+      "bgm": 38,
+      "se": 54
+    },
+    "bgm": "melo_dear_santa",
+    "idx": 11,
+    "s": "a",
+    "requests": [],
+    "err": []
+  },
+  {
+    "react": 1865,
+    "start": 2421,
+    "title": 3623,
+    "home": 4623,
+    "sw": true,
+    "have": true,
+    "v": "a4a98bf9220c",
+    "resources": [
+      [
+        "link",
+        429,
+        983,
+        18116709,
+        430
+      ]
+    ],
+    "audio": {
+      "bgm": 38,
+      "se": 54
+    },
+    "bgm": "melo_dear_santa",
+    "idx": 12,
+    "s": "c",
+    "requests": [],
+    "err": []
+  },
+  {
+    "react": 2005,
+    "start": 2455,
+    "title": 3662,
+    "home": 4628,
+    "sw": true,
+    "have": true,
+    "v": "a4a98bf9220c",
+    "resources": [
+      [
+        "script",
+        933,
+        1244,
+        18116709,
+        935
+      ]
+    ],
+    "audio": {
+      "bgm": 38,
+      "se": 54
+    },
+    "bgm": "melo_dear_santa",
+    "idx": 13,
+    "s": "b",
+    "requests": [],
+    "err": []
+  },
+  {
+    "react": 2199,
+    "start": 2790,
+    "title": 4092,
+    "home": 5097,
+    "sw": true,
+    "have": true,
+    "v": "a4a98bf9220c",
+    "resources": [
+      [
+        "link",
+        650,
+        1326,
+        18116709,
+        651
+      ]
+    ],
+    "audio": {
+      "bgm": 38,
+      "se": 54
+    },
+    "bgm": "melo_dear_santa",
+    "idx": 14,
+    "s": "c",
+    "requests": [],
+    "err": []
+  },
+  {
+    "react": 2641,
+    "start": 3129,
+    "title": 4329,
+    "home": 5311,
+    "sw": true,
+    "have": true,
+    "v": "a4a98bf9220c",
+    "resources": [
+      [
+        "fetch",
+        473,
+        567,
+        18116709,
+        476
+      ],
+      [
+        "script",
+        1236,
+        1707,
+        18116709,
+        1236
+      ]
+    ],
+    "audio": {
+      "bgm": 38,
+      "se": 54
+    },
+    "bgm": "melo_dear_santa",
+    "idx": 15,
+    "s": "a",
+    "requests": [],
+    "err": []
+  },
+  {
+    "react": 1997,
+    "start": 2548,
+    "title": 3761,
+    "home": 4716,
+    "sw": true,
+    "have": true,
+    "v": "a4a98bf9220c",
+    "resources": [
+      [
+        "script",
+        814,
+        1171,
+        18116709,
+        814
+      ]
+    ],
+    "audio": {
+      "bgm": 38,
+      "se": 54
+    },
+    "bgm": "melo_dear_santa",
+    "idx": 16,
+    "s": "b",
+    "requests": [],
+    "err": []
+  },
+  {
+    "react": 2010,
+    "start": 2523,
+    "title": 3744,
+    "home": 4700,
+    "sw": true,
+    "have": true,
+    "v": "a4a98bf9220c",
+    "resources": [
+      [
+        "script",
+        783,
+        1171,
+        18116709,
+        783
+      ]
+    ],
+    "audio": {
+      "bgm": 38,
+      "se": 54
+    },
+    "bgm": "melo_dear_santa",
+    "idx": 17,
+    "s": "b",
+    "requests": [],
+    "err": []
+  },
+  {
+    "react": 2020,
+    "start": 2500,
+    "title": 3688,
+    "home": 4653,
+    "sw": true,
+    "have": true,
+    "v": "a4a98bf9220c",
+    "resources": [
+      [
+        "fetch",
+        511,
+        649,
+        18116709,
+        512
+      ],
+      [
+        "script",
+        947,
+        1253,
+        18116709,
+        947
+      ]
+    ],
+    "audio": {
+      "bgm": 38,
+      "se": 54
+    },
+    "bgm": "melo_dear_santa",
+    "idx": 18,
+    "s": "a",
+    "requests": [],
+    "err": []
+  },
+  {
+    "react": 1995,
+    "start": 2540,
+    "title": 3759,
+    "home": 4745,
+    "sw": true,
+    "have": true,
+    "v": "a4a98bf9220c",
+    "resources": [
+      [
+        "link",
+        472,
+        1108,
+        18116709,
+        473
+      ]
+    ],
+    "audio": {
+      "bgm": 38,
+      "se": 54
+    },
+    "bgm": "melo_dear_santa",
+    "idx": 19,
+    "s": "c",
+    "requests": [],
+    "err": []
+  }
+]

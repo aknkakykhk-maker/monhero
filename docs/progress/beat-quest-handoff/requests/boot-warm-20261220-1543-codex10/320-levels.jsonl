@@ -1,0 +1,6 @@
+{"s":"a","k":"entry","audio":{"pct":{"bgm":38,"se":54},"gain":{"bgm":0.011468248,"se":0.15746400000000002,"amb":0.15746400000000002,"clock":0.15746400000000002},"bgm":null,"enabled":false}}
+{"s":"a","k":"title","audio":{"pct":{"bgm":38,"se":54},"gain":{"bgm":0.011468248,"se":0.15746400000000002,"amb":0.15746400000000002,"clock":0.15746400000000002},"bgm":"monster_hero_theme_alt","enabled":true}}
+{"s":"a","k":"home","audio":{"pct":{"bgm":38,"se":54},"gain":{"bgm":0.011468248,"se":0.15746400000000002,"amb":0.15746400000000002,"clock":0.15746400000000002},"bgm":"melo_dear_santa","enabled":true}}
+{"s":"c","k":"entry","audio":{"pct":{"bgm":38,"se":54},"gain":{"bgm":0.011468248,"se":0.15746400000000002,"amb":0.15746400000000002,"clock":0.15746400000000002},"bgm":null,"enabled":false}}
+{"s":"c","k":"title","audio":{"pct":{"bgm":38,"se":54},"gain":{"bgm":0.011468248,"se":0.15746400000000002,"amb":0.15746400000000002,"clock":0.15746400000000002},"bgm":"monster_hero_theme_alt","enabled":true}}
+{"s":"c","k":"home","audio":{"pct":{"bgm":38,"se":54},"gain":{"bgm":0.011468248,"se":0.15746400000000002,"amb":0.15746400000000002,"clock":0.15746400000000002},"bgm":"melo_dear_santa","enabled":true}}
