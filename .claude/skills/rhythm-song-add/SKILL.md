@@ -611,12 +611,10 @@ const RHYTHM_SONG_PRICES = Object.freeze({ <songId>: 500 });   // 値段もこ�
 
 ```bash
 node tools/build.js
-node tools/run-checks.js --area required     # 14本。全部通すこと
-node tools/run-checks.js --area changelog     # お知らせ・ジャケット・リンク
-node tools/run-checks.js --area audio         # BGM_TRACKS の src が実在するか
-node tools/audio/rhythm-loudness-check.js --ffmpeg "$FF"   # 全曲の音量
-node tools/run-checks.js --area newsong       # 新曲で効く23本・約3分。譜面を作り直すたびにこれ(tools/mode/newsong-checks.json)
-node tools/run-checks.js --area mode          # 175本・約14分。譜面まわり全部。PR の前に1回だけ
+node tools/run-checks.js --changed --plan  # 「新曲」に全追加IDが出ることを確認
+node tools/run-checks.js --changed         # 追加曲の全難易度・音量、全体の軽い検査、必須と錠
+# PR の --changed --full で --area changelog,audio,newsong,mode と全曲の音量、曲ごとの重さも回す。
+# 追加IDが出ないときは基点を確認。登録前の譜面だけなら従来どおり --area newsong、全体は --area mode。
 ```
 
 > ⚠️ **`strong` / `extreme` で作ると、生成のあとの手直しで MASTER のモンスターノーツが4個を切ったり、押さえている帯の中にノーツが戻ったりする**(2026-10-18 ROSE。
@@ -633,7 +631,7 @@ node tools/mode/rhythm-released-chart-lock-check.js    # 公開中の曲が控�
 node tools/mode/rhythm-released-chart-lock-check.js --update --reason "新曲 <曲名> を公開"
 ```
 
-**新曲の重さを測る**(2026-11-21 r1119-058): `node tools/mode/rhythm-stall-check.js --song <曲id>`(HARD・約10分。前の版に無い曲は基準の曲 crossing_field と比べ、止まりが増えたら NG)
+**新曲の重さはPRで自動測定。手元で再現する場合**(2026-11-21 r1119-058): `node tools/mode/rhythm-stall-check.js --song <曲id>`(HARD・約10分。前の版に無い曲は基準の曲 crossing_field と比べ、止まりが増えたら NG)
 
 **起動時の読み込みが増えたのが譜面だけであることを確かめる。**
 
