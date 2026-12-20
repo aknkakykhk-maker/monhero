@@ -16,6 +16,6 @@
 | 依頼ID | 担当 | 作業枝 | 先端SHA | 準備日時 | 更新日時 | 状態 | PR | 記録 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | shared-ship-20261220-1650 | コーデックス9 | codex-9-shared-ship | 6a8ea8b6fbcad78aa69aaebda38c5671c852f873 | 2026-12-20 16:14 | 2026-12-20 16:20 | マージ済み | [#10388](https://github.com/aknkakykhk-maker/monhero/pull/10388) | 検査6件合格・main 0f7be55e930f4cd7b846c46a9f6042e4345a222a |
-| xmas-special-score-package-20261220 | 見回り係(クロード) | claude/xmas-special-scene-score | 44f7c0c78741d940873fca6348feb0d53a7d1667 | 2026-12-20 16:30 | 2026-12-20 16:23 | 処理中 | [#10389](https://github.com/aknkakykhk-maker/monhero/pull/10389) | クリスマス特別編の曲・社長の急ぎ・手元 474本 OK |
+| xmas-special-score-package-20261220 | 見回り係(クロード) | claude/xmas-special-scene-score | 44f7c0c78741d940873fca6348feb0d53a7d1667 | 2026-12-20 16:30 | 2026-12-20 16:36 | マージ済み | [#10389](https://github.com/aknkakykhk-maker/monhero/pull/10389) | 検査6件合格・main 1c19dae82e80c3a80ae77e88ed75e8c5654bdd25 |
 | masmon-lists-light-20261220-0251-codex1 | ケイリョウくん(クロード・ビート部) | claude/lighten-masmon-lists | f294e249d16c1106a1ae2ed6096255483f7fc47d | 2026-12-20 16:25 | 2026-12-20 16:25 | 準備済み | [#10367](https://github.com/aknkakykhk-maker/monhero/pull/10367) | ミハリ OK(保存)・layout-consistency 直し済み・CI 6件 success(main 取り込み後に取り直す) |
 | bq-ch0-20261220-1600 | コーデックス10 | codex/bq-ch0-20261220-codex10 | b0bc1ac52d5213fc9dfe05a37b36ffc6f44dd098 | 2026-12-20 16:30 | 2026-12-20 16:30 | 準備済み | [#10386](https://github.com/aknkakykhk-maker/monhero/pull/10386) | 第0章の更新。手元460本合格、ミハリ不要。#10389 を優先。送信は --no-merge |
