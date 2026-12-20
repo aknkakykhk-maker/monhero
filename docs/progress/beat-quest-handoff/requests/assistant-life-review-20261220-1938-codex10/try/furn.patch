@@ -1,0 +1,35 @@
+diff --git a/tools/assistant/assistant-life-furn-browser-check.js b/tools/assistant/assistant-life-furn-browser-check.js
+index 5630b3e1e..cf75f8a78 100644
+--- a/tools/assistant/assistant-life-furn-browser-check.js
++++ b/tools/assistant/assistant-life-furn-browser-check.js
+@@ -51,7 +51,29 @@ const check = (name, ok, detail = '') => { console.log(`${ok ? 'OK' : 'NG'}: ${n
+     return page;
+   };
+   // HOME の助手どうしのおしゃべりの帯(タップで次へ・2026-11-08 社長)が出ていると押せないので、帯の「閉じる」を押してから押す
+-  const openHouse = async (page) => { for (let i = 0; i < 5; i++) { const pc = page.locator('[data-assistant-peer-close]'); if (await pc.count()) await pc.first().click({ timeout: 2000 }).catch(() => {}); try { await page.locator('[data-home-assistant-life]').click({ timeout: 4000 }); break; } catch (e) { if (i === 4) throw e; await page.waitForTimeout(800); } } await page.locator('[data-assistant-life-intro]').waitFor({ state: 'detached', timeout: 6000 }).catch(() => {}); await page.waitForTimeout(400); };
++  const openHouse = async (page) => {
++    const house = page.locator('[data-assistant-life-screen]').first();
++    const close = page.locator('[data-assistant-peer-close]').first();
++    const entrance = page.locator('[data-home-assistant-life]');
++    // 入口を押せても、案内が割り込んで家がまだ開かないことがある。
++    // 家が開いたら、その下にある HOME の入口は押し直さない。
++    for (let i = 0; i < 5; i++) {
++      if (await house.isVisible()) return waitIntro(page);
++      if (await close.isVisible()) await close.click({ timeout: 2000 }).catch(() => {});
++      try {
++        await entrance.click({ timeout: 4000 });
++        await house.waitFor({ state: 'visible', timeout: 6000 });
++        return waitIntro(page);
++      } catch (e) {
++        if (i === 4) throw e;
++        await page.waitForTimeout(800);
++      }
++    }
++  };
++  const waitIntro = async (page) => {
++    await page.locator('[data-assistant-life-intro]').waitFor({ state: 'detached', timeout: 6000 }).catch(() => {});
++    await page.waitForTimeout(400);
++  };
+   const openRoomFurn = async (page, id) => { await page.locator(`[data-assistant-life-room="${id}"]`).click(); await page.waitForTimeout(250); await page.locator('[data-assistant-life-room-act="furn"]').click(); await page.waitForTimeout(300); };
+   const inView = (page, sel) => page.evaluate((s) => { const el = document.querySelector(s); if (!el) return false; const r = el.getBoundingClientRect(); return r.left >= -1 && r.top >= -1 && r.right <= innerWidth + 1 && r.bottom <= innerHeight + 1; }, sel);
+   // 仲良し度の段が上がったときの画面(ほかの場面と同じ演出・2026-11-08)は押して閉じる

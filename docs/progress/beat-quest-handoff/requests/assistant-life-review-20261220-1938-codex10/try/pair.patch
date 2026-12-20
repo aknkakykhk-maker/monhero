@@ -1,0 +1,33 @@
+diff --git a/tools/assistant/assistant-life-buygive-browser-check.js b/tools/assistant/assistant-life-buygive-browser-check.js
+index 429b06ce9..f73b643d5 100644
+--- a/tools/assistant/assistant-life-buygive-browser-check.js
++++ b/tools/assistant/assistant-life-buygive-browser-check.js
+@@ -108,11 +108,24 @@ const pressable = (page, sel) => page.evaluate((s) => { const b = document.query
+       check('② 確かめの窓は毎回出る', (await page.locator('[data-assistant-life-buy-confirm]').count()) === 1);
+       // 裏クイックが回っているあいだ(助手ライフを開くと自動で始まる)は全面の演出がためられるので、小さな札で出す(2026-11-09 社長「ここで親密度上がる演出なかったよ」)
+       const quickLive = await page.evaluate(() => { if (document.querySelector('[data-life-quick-run="live"]')) return 'real'; const d = document.createElement('div'); d.setAttribute('data-life-quick-run', 'live'); d.id = 'check-quick-live'; d.hidden = true; document.body.appendChild(d); return 'stub'; });
+-      await page.locator('[data-assistant-life-buy-go]').click(); await page.waitForTimeout(600); await finishTalk(page);
+-      const chips = new Set(); let shot7 = false;
+-      for (let i = 0; i < 24; i++) { for (const t of await page.locator('.mh-gfx-chip').allInnerTexts().catch(() => [])) chips.add(t.replace(/\s+/g, ' ')); if (SHOTS && !shot7 && chips.size >= 2) { shot7 = true; await page.screenshot({ path: path.join(shotDir, 'tate-7-pair-fx.png') }); } await page.waitForTimeout(150); }
++      // HOMEでは3枚が順番に出る。会話を読み切る前に最初の友情Lvが消えるので、確定と並行して表示を拾う。
++      const members = await page.evaluate(who => (ASSISTANT_LIFE_STORE.state.life.groups.find(g => g.ids.length === 2 && g.ids.includes(who))?.ids || []).map(k => assistantById(k).name), id);
++      const chips = new Set();
++      const gotAll = () => new Set(members).size === 2 && [...chips].some(t => t.includes('友情Lv'))
++        && members.every(name => [...chips].some(t => t.includes(name + '・仲良し度')));
++      const collect = async () => {
++        let shot7 = false;
++        for (let i = 0; i < 65; i++) {
++          for (const t of await page.locator('.mh-gfx-chip:visible').allInnerTexts()) chips.add(t.replace(/\s+/g, ' '));
++          if (SHOTS && !shot7 && chips.size >= 2) { shot7 = true; await page.screenshot({ path: path.join(shotDir, 'tate-7-pair-fx.png') }); }
++          if (gotAll()) return;
++          await page.waitForTimeout(150);
++        }
++      };
++      const give = async () => { await page.locator('[data-assistant-life-buy-go]').click(); await page.waitForTimeout(600); await finishTalk(page); };
++      await Promise.all([collect(), give()]);
+       const chipText = [...chips].join(' / ');
+-      check(`④ 裏クイック中(${quickLive})に2人に贈ると、すぐ出る札で「友情Lv」と2人それぞれの「仲良し度」が出る`, /友情Lv/.test(chipText) && (chipText.match(/仲良し度/g) || []).length >= 2, chipText.slice(0, 160));
++      check(`④ 裏クイック中(${quickLive})に2人に贈ると、すぐ出る札で「友情Lv」と2人それぞれの「仲良し度」が出る`, gotAll(), chipText.slice(0, 160));
+       await page.evaluate(() => { const d = document.getElementById('check-quick-live'); if (d) d.remove(); });
+       await closeFx(page);
+       await page.locator('[data-assistant-life-scene-back]').click({ timeout: 3000 }).catch(() => {}); await page.waitForTimeout(300);

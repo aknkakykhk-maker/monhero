@@ -1,0 +1,78 @@
+diff --git a/monster-hero/src/parts/56-assistant-life-house.jsx b/monster-hero/src/parts/56-assistant-life-house.jsx
+index bc0626b11..f9e1c539b 100644
+--- a/monster-hero/src/parts/56-assistant-life-house.jsx
++++ b/monster-hero/src/parts/56-assistant-life-house.jsx
+@@ -399,6 +399,9 @@ const ASSISTANT_LIFE_GRID4_CSS = ASSISTANT_LIFE_HOUSE_CSS.split('\n').filter(l =
+   + '\n.mhl-house[data-assistant-life-house-typed="1"] .mhl-room .tag b{line-height:13px!important}'
+   + '\n.mhl-house[data-assistant-life-house-typed="1"] .mhl-room .lv{top:23px}'
+   + '\n.mhl-house[data-assistant-life-house-typed="1"] .mhl-board b{line-height:1.3}.mhl-house[data-assistant-life-house-typed="1"] .mhl-board p{-webkit-line-clamp:2;line-height:1.3}.mhl-house[data-assistant-life-house-typed="1"] .mhl-board{flex-wrap:nowrap}' // 長い出来事も2行まで読める(390・360 幅は全文が入る)(1件だけ出すので、下へ送らず右の見えない列へも回さない・2026-12-08 社長「これで公開」)
++  + '\n.mhl-house[data-assistant-life-house-typed="1"] .mhl-board[data-assistant-life-board-note]{top:0;bottom:0;padding:1px 3px}'
++  + '\n.mhl-house[data-assistant-life-house-typed="1"] .mhl-board[data-assistant-life-board-note] b{display:flex;align-items:center;justify-content:space-between;gap:1px;line-height:13px;white-space:nowrap}'
++  + '\n.mhl-house[data-assistant-life-house-typed="1"] .mhl-board[data-assistant-life-board-note] p{margin-top:1px;line-height:12.5px;padding:1px 2px;-webkit-line-clamp:3}'
+   + '\n.mhl-house[data-assistant-life-house-typed="1"] .mhl-room .evm{font-size:16px}';
+ // 助手ライフを開いている間は、上に出る育ちの札(💗+2 など)を右へ寄せる。左だと、上の副題「…間でみんなが動く」に重なって字を隠す(2026-11-14 社長)
+ const ASSISTANT_LIFE_FX_CSS = '.mh-gfx-chips.left{left:auto;right:10px;align-items:flex-end}';
+@@ -599,6 +602,17 @@ function AssistantLifeHouseArt({ width, land: landIn, look, rooms, metSet, onOpe
+     if (n !== shownN) setShownN(n);
+   });
+   const restN = Math.max(0, total - Math.min(shownN, items.length));
++  // 家の横幅が取れるときだけ、好みの変化などの1件を最後まで載せる。見出しに時刻、本文は3行まで。
++  const hasSpace = typed && width >= 296;
++  const note = hasSpace && items[0]?.kind === 'note';
++  const boardW = Math.min(width * (land ? (typed ? .5 : .42) : .52), typed ? 280 : 240);
++  const boardWidth = note ? Math.max(boardW, Math.min(170, width * .56)) : boardW;
++  // けんか中の2人は左右に分かれて座る。左の顔を掲示板の右端から測り、顔と扉が重ならない幅にする。
++  const seated = hasSpace && !other && typeof assistantLifeRelLivingPair === 'function' && assistantLifeRelLivingPair(life, peerSt);
++  const seatLeft = seated ? 8 + boardWidth + 3 : undefined;
++  const doorX = width * (land ? .62 : .66);
++  const doorLeft = seated ? Math.max(doorX, seatLeft + 28 + 8 + 1) : doorX;
++  const doorWidth = seated ? Math.min(38, width - 12 - 8 - 28 - 4 - doorLeft) : undefined;
+   return (
+     <div className={`mhl-house${pop ? ' mhl-pop' : ''}`} data-assistant-life-house data-assistant-life-grid4={g4 ? '1' : '0'} data-assistant-life-house-typed={typed ? '1' : undefined} style={{ width, height: roofH + bodyH }}>
+       <div className="mhl-chim" style={{ left: width * .72, top: roofH * .05, height: roofH * .6 }}/>
+@@ -611,16 +625,16 @@ function AssistantLifeHouseArt({ width, land: landIn, look, rooms, metSet, onOpe
+           return <AssistantLifeRoom key={id} id={id} idx={i + r} met={metSet.has(id)} look={look} x={wall + c * (rw + wall)} y={wall + r * (rh + wall)} w={rw} h={rh} state={rooms[id]} onOpen={onOpen} v2={v2 && !other} other={other ? (other[id] || {}) : null} compact={land} typed={typed}/>;
+         })}
+         <div className="mhl-liv" data-assistant-life-living style={{ left: wall, top: ly, width: width - 2 * wall, height: lh, filter: night ? 'brightness(.62)' : undefined }}>
+-          <button type="button" ref={boardRef} className="mhl-board text-left" data-assistant-life-board onClick={onBoard} style={{ width: Math.min(width * (land ? (typed ? .5 : .42) : .52), typed ? 280 : 240) }} aria-label="今日あったことを全部見る">
+-            {/* 型に載せた家は字が 11px。見出しは「›」だけにして1件だけ出す(全部は下の「今日あったこと」の札と、押して開く掲示板で読める) */}
+-            <b className="flex items-center gap-1">📌 今日あったこと{typed ? <span className="ml-auto">›</span> : null}{!typed && items.length > 0 && <span className="mhl-board-more" data-assistant-life-board-more={restN}>{restN > 0 ? `ほか${restN}件 ›` : '全部 ›'}</span>}</b>
+-            {items.length ? items.slice(0, land || typed ? 1 : 2).map((x, i) => <p key={i} data-assistant-life-board-item><AssistantLifeChunks text={`${x.t} ${assistantLifeBoardShort(x.text, land ? 2 : 1)}`}/></p>) : <p><AssistantLifeChunks text={typed ? '👀 見ると ここに残ります' : '👀 見守ると ここに残ります'}/></p>}
++          <button type="button" ref={boardRef} className="mhl-board text-left" data-assistant-life-board onClick={onBoard} data-assistant-life-board-note={note ? '1' : undefined} style={{ width: boardWidth }} aria-label="今日あったことを全部見る">
++            {/* 型に載せた家は字が 11px。時刻は1件だけ出すメモなら見出しに入れる(全部は下の「今日あったこと」の札と、押して開く掲示板で読める) */}
++            <b className="flex items-center gap-1">📌 今日あったこと{typed ? <span className="ml-auto">{note ? `${items[0].t} ` : ''}›</span> : null}{!typed && items.length > 0 && <span className="mhl-board-more" data-assistant-life-board-more={restN}>{restN > 0 ? `ほか${restN}件 ›` : '全部 ›'}</span>}</b>
++            {items.length ? items.slice(0, land || typed ? 1 : 2).map((x, i) => <p key={i} data-assistant-life-board-item><AssistantLifeChunks text={`${note ? '' : x.t + ' '}${assistantLifeBoardShort(x.text, land ? 2 : 1)}`}/></p>) : <p><AssistantLifeChunks text={typed ? '👀 見ると ここに残ります' : '👀 見守ると ここに残ります'}/></p>}
+           </button>
+-          <div className="mhl-door" style={{ left: width * (land ? .62 : .66), height: lh - 14 }}/>
+-          <span className="absolute text-[24px]" style={{ left: width * (land ? .62 : .66) + 46, bottom: 6 }} aria-hidden="true">🛋️</span>
++          <div className="mhl-door" style={{ left: doorLeft, width: doorWidth, height: lh - 14 }}/>
++          {!seated && <span className="absolute text-[24px]" style={{ left: doorX + 46, bottom: 6 }} aria-hidden="true">🛋️</span>}
+           <span className="absolute right-2 top-1 text-[9px] font-black text-amber-900" data-assistant-life-living-name>みんなの居間</span>
+-          {night && <span className="absolute text-[18px]" style={{ right: 40, bottom: 6 }} aria-hidden="true">🔥</span>}
+-          {!other && typeof AssistantLifeRelLiving === 'function' && <AssistantLifeRelLiving life={life} peerSt={peerSt} width={width} lh={lh} land={land}/>}
++          {night && !seated && <span className="absolute text-[18px]" style={{ right: 40, bottom: 6 }} aria-hidden="true">🔥</span>}
++          {!other && typeof AssistantLifeRelLiving === 'function' && <AssistantLifeRelLiving life={life} peerSt={peerSt} width={width} lh={lh} land={land} seatLeft={seatLeft}/>}
+         </div>
+       </div>
+     </div>);
+diff --git a/monster-hero/src/parts/56-assistant-life-rel.jsx b/monster-hero/src/parts/56-assistant-life-rel.jsx
+index f0f8b2e98..dfbbbc9a2 100644
+--- a/monster-hero/src/parts/56-assistant-life-rel.jsx
++++ b/monster-hero/src/parts/56-assistant-life-rel.jsx
+@@ -365,14 +365,14 @@ const assistantLifeRelLivingPair = (life, peerSt) => {
+   return g && g.doing !== 'sleep' ? [...pending.ids] : null;
+ };
+ // 居間の2人(離れて座る)。家の絵の居間の中に置く
+-function AssistantLifeRelLiving({ life, peerSt, width, lh, land }) {
++function AssistantLifeRelLiving({ life, peerSt, width, lh, land, seatLeft }) {
+   const pair = assistantLifeRelLivingPair(life, peerSt);
+   if (!pair) return null;
+   const size = land ? 28 : 32;
+   const boardW = Math.min(width * (land ? .42 : .52), 240);
+   return (<>
+     {pair.map((id, i) => { const who = assistantById(id); return who ? (
+-      <span key={id} className="mhl-rel-sit" data-assistant-life-rel-sit={id} style={i === 0 ? { left: boardW + 16, bottom: 5 } : { right: 8, bottom: 5 }}>
++      <span key={id} className="mhl-rel-sit" data-assistant-life-rel-sit={id} style={i === 0 ? { left: seatLeft ?? boardW + 16, bottom: 5 } : { right: 8, bottom: 5 }}>
+         <AssistantFace who={who} size={size} accent={who.accent}/>
+         <i aria-hidden="true">{i === 0 ? '💢' : '…'}</i>
+       </span>) : null; })}

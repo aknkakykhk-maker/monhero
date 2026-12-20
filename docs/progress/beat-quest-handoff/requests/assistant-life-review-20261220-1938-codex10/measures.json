@@ -1,0 +1,6212 @@
+{
+ "base": "052b1ba466cfd96a29178481913a0385d9dc518b",
+ "isolation": "local temporary storage, fixed clock, no account",
+ "rooms": [
+  {
+   "engine": "156.0.8078.79",
+   "w": 320,
+   "h": 568,
+   "stamp": "2026-12-20T15:00:00+09:00",
+   "setting": null,
+   "photos": 23,
+   "checks": 62,
+   "issues": [],
+   "errors": [],
+   "responses": [],
+   "rooms": [
+    {
+     "id": "mua",
+     "who": "みゅあ",
+     "header": "みゅあの部屋",
+     "back": true
+    },
+    {
+     "id": "kiki",
+     "who": "きき",
+     "header": "ききの部屋",
+     "back": true
+    },
+    {
+     "id": "momosuke",
+     "who": "ももすけ",
+     "header": "ももすけの部屋",
+     "back": true
+    },
+    {
+     "id": "dra",
+     "who": "ドラ",
+     "header": "ドラの部屋",
+     "back": true
+    },
+    {
+     "id": "atsu",
+     "who": "あつ",
+     "header": "あつの部屋",
+     "back": true
+    },
+    {
+     "id": "sorashido",
+     "who": "ソラシド",
+     "header": "ソラシドの部屋",
+     "back": true
+    },
+    {
+     "id": "erubin",
+     "who": "えるびん",
+     "header": "えるびんの部屋",
+     "back": true
+    },
+    {
+     "id": "kyuko",
+     "who": "きゅうこ",
+     "header": "きゅうこの部屋",
+     "back": true
+    }
+   ],
+   "steps": [
+    [
+     "life-breeder-mua-010",
+     "0"
+    ],
+    [
+     "solo-basket-mua",
+     "0"
+    ],
+    [
+     "rel-awkward-mua-kiki-1",
+     "0"
+    ],
+    [
+     "rel-awkward-mua-kiki-1",
+     "1"
+    ],
+    [
+     "rel-awkward-mua-kiki-1",
+     "2"
+    ],
+    [
+     "rel-awkward-mua-kiki-1",
+     "3"
+    ]
+   ],
+   "talkEnd": {
+    "hit": [
+     "← 戻る"
+    ],
+    "message": ""
+   },
+   "giftEnd": {
+    "hit": [
+     "← 戻る"
+    ],
+    "message": ""
+   },
+   "choices": 15,
+   "gift": {
+    "before": {
+     "gift": 2,
+     "token": 1,
+     "count": 0,
+     "pair": 460
+    },
+    "after": {
+     "gift": 1,
+     "token": 1,
+     "count": 0,
+     "pair": 460
+    }
+   },
+   "watched": {
+    "gift": 1,
+    "token": 1,
+    "count": 1,
+    "pair": 463
+   },
+   "reopen": {
+    "gift": 1,
+    "token": 1,
+    "count": 1,
+    "pair": 463
+   },
+   "center": []
+  },
+  {
+   "engine": "156.0.8078.79",
+   "w": 390,
+   "h": 844,
+   "stamp": "2026-12-20T15:00:00+09:00",
+   "setting": null,
+   "photos": 24,
+   "checks": 69,
+   "issues": [],
+   "errors": [],
+   "responses": [],
+   "rooms": [
+    {
+     "id": "mua",
+     "who": "みゅあ",
+     "header": "みゅあの部屋",
+     "back": true
+    },
+    {
+     "id": "kiki",
+     "who": "きき",
+     "header": "ききの部屋",
+     "back": true
+    },
+    {
+     "id": "momosuke",
+     "who": "ももすけ",
+     "header": "ももすけの部屋",
+     "back": true
+    },
+    {
+     "id": "dra",
+     "who": "ドラ",
+     "header": "ドラの部屋",
+     "back": true
+    },
+    {
+     "id": "atsu",
+     "who": "あつ",
+     "header": "あつの部屋",
+     "back": true
+    },
+    {
+     "id": "sorashido",
+     "who": "ソラシド",
+     "header": "ソラシドの部屋",
+     "back": true
+    },
+    {
+     "id": "erubin",
+     "who": "えるびん",
+     "header": "えるびんの部屋",
+     "back": true
+    },
+    {
+     "id": "kyuko",
+     "who": "きゅうこ",
+     "header": "きゅうこの部屋",
+     "back": true
+    }
+   ],
+   "steps": [
+    [
+     "life-breeder-mua-010",
+     "0"
+    ],
+    [
+     "solo-basket-mua",
+     "0"
+    ],
+    [
+     "kiki-mua-ev1",
+     "0"
+    ],
+    [
+     "kiki-mua-ev1",
+     "1"
+    ],
+    [
+     "kiki-mua-ev1",
+     "2"
+    ],
+    [
+     "kiki-mua-ev1",
+     "3"
+    ],
+    [
+     "kiki-mua-ev1",
+     "4"
+    ],
+    [
+     "kiki-mua-ev1",
+     "5"
+    ],
+    [
+     "kiki-mua-ev1",
+     "6"
+    ],
+    [
+     "kiki-mua-ev1",
+     "6"
+    ],
+    [
+     "kiki-mua-ev1",
+     "0"
+    ],
+    [
+     "kiki-mua-ev1",
+     "1"
+    ]
+   ],
+   "talkEnd": {
+    "hit": [
+     "← 戻る"
+    ],
+    "message": ""
+   },
+   "giftEnd": {
+    "hit": [
+     "← 戻る"
+    ],
+    "message": ""
+   },
+   "choices": 15,
+   "gift": {
+    "before": {
+     "gift": 2,
+     "token": 1,
+     "count": 0,
+     "pair": 460
+    },
+    "after": {
+     "gift": 1,
+     "token": 1,
+     "count": 0,
+     "pair": 460
+    }
+   },
+   "watched": {
+    "gift": 1,
+    "token": 1,
+    "count": 1,
+    "pair": 466
+   },
+   "reopen": {
+    "gift": 1,
+    "token": 1,
+    "count": 1,
+    "pair": 466
+   },
+   "center": []
+  },
+  {
+   "engine": "156.0.8078.79",
+   "w": 844,
+   "h": 390,
+   "stamp": "2026-12-20T15:00:00+09:00",
+   "setting": null,
+   "photos": 23,
+   "checks": 61,
+   "issues": [],
+   "errors": [],
+   "responses": [],
+   "rooms": [
+    {
+     "id": "mua",
+     "who": "みゅあ",
+     "header": "みゅあの部屋",
+     "back": true
+    },
+    {
+     "id": "kiki",
+     "who": "きき",
+     "header": "ききの部屋",
+     "back": true
+    },
+    {
+     "id": "momosuke",
+     "who": "ももすけ",
+     "header": "ももすけの部屋",
+     "back": true
+    },
+    {
+     "id": "dra",
+     "who": "ドラ",
+     "header": "ドラの部屋",
+     "back": true
+    },
+    {
+     "id": "atsu",
+     "who": "あつ",
+     "header": "あつの部屋",
+     "back": true
+    },
+    {
+     "id": "sorashido",
+     "who": "ソラシド",
+     "header": "ソラシドの部屋",
+     "back": true
+    },
+    {
+     "id": "erubin",
+     "who": "えるびん",
+     "header": "えるびんの部屋",
+     "back": true
+    },
+    {
+     "id": "kyuko",
+     "who": "きゅうこ",
+     "header": "きゅうこの部屋",
+     "back": true
+    }
+   ],
+   "steps": [
+    [
+     "life-breeder-mua-004",
+     "0"
+    ],
+    [
+     "solo-basket-mua",
+     "0"
+    ],
+    [
+     "kiki-mua-4",
+     "0"
+    ],
+    [
+     "kiki-mua-4",
+     "1"
+    ],
+    [
+     "kiki-mua-4",
+     "2"
+    ]
+   ],
+   "talkEnd": {
+    "hit": [
+     "← 戻る"
+    ],
+    "message": ""
+   },
+   "giftEnd": {
+    "hit": [
+     "← 戻る"
+    ],
+    "message": ""
+   },
+   "choices": 15,
+   "gift": {
+    "before": {
+     "gift": 2,
+     "token": 1,
+     "count": 0,
+     "pair": 460
+    },
+    "after": {
+     "gift": 1,
+     "token": 1,
+     "count": 0,
+     "pair": 460
+    }
+   },
+   "watched": {
+    "gift": 1,
+    "token": 1,
+    "count": 1,
+    "pair": 463
+   },
+   "reopen": {
+    "gift": 1,
+    "token": 1,
+    "count": 1,
+    "pair": 463
+   },
+   "center": []
+  },
+  {
+   "engine": "26.5",
+   "w": 320,
+   "h": 568,
+   "stamp": "2026-12-20T15:00:00+09:00",
+   "setting": null,
+   "photos": 23,
+   "checks": 61,
+   "issues": [],
+   "errors": [],
+   "responses": [],
+   "rooms": [
+    {
+     "id": "mua",
+     "who": "みゅあ",
+     "header": "みゅあの部屋",
+     "back": true
+    },
+    {
+     "id": "kiki",
+     "who": "きき",
+     "header": "ききの部屋",
+     "back": true
+    },
+    {
+     "id": "momosuke",
+     "who": "ももすけ",
+     "header": "ももすけの部屋",
+     "back": true
+    },
+    {
+     "id": "dra",
+     "who": "ドラ",
+     "header": "ドラの部屋",
+     "back": true
+    },
+    {
+     "id": "atsu",
+     "who": "あつ",
+     "header": "あつの部屋",
+     "back": true
+    },
+    {
+     "id": "sorashido",
+     "who": "ソラシド",
+     "header": "ソラシドの部屋",
+     "back": true
+    },
+    {
+     "id": "erubin",
+     "who": "えるびん",
+     "header": "えるびんの部屋",
+     "back": true
+    },
+    {
+     "id": "kyuko",
+     "who": "きゅうこ",
+     "header": "きゅうこの部屋",
+     "back": true
+    }
+   ],
+   "steps": [
+    [
+     "life-breeder-mua-007",
+     "0"
+    ],
+    [
+     "solo-basket-mua",
+     "0"
+    ],
+    [
+     "rel-tease-mua-kiki-1",
+     "0"
+    ],
+    [
+     "rel-tease-mua-kiki-1",
+     "1"
+    ],
+    [
+     "rel-tease-mua-kiki-1",
+     "2"
+    ]
+   ],
+   "talkEnd": {
+    "hit": [
+     "← 戻る"
+    ],
+    "message": ""
+   },
+   "giftEnd": {
+    "hit": [
+     "← 戻る"
+    ],
+    "message": ""
+   },
+   "choices": 15,
+   "gift": {
+    "before": {
+     "gift": 2,
+     "token": 1,
+     "count": 0,
+     "pair": 460
+    },
+    "after": {
+     "gift": 1,
+     "token": 1,
+     "count": 0,
+     "pair": 460
+    }
+   },
+   "watched": {
+    "gift": 1,
+    "token": 1,
+    "count": 1,
+    "pair": 463
+   },
+   "reopen": {
+    "gift": 1,
+    "token": 1,
+    "count": 1,
+    "pair": 463
+   },
+   "center": []
+  },
+  {
+   "engine": "26.5",
+   "w": 390,
+   "h": 844,
+   "stamp": "2026-12-20T15:00:00+09:00",
+   "setting": null,
+   "photos": 23,
+   "checks": 61,
+   "issues": [],
+   "errors": [],
+   "responses": [],
+   "rooms": [
+    {
+     "id": "mua",
+     "who": "みゅあ",
+     "header": "みゅあの部屋",
+     "back": true
+    },
+    {
+     "id": "kiki",
+     "who": "きき",
+     "header": "ききの部屋",
+     "back": true
+    },
+    {
+     "id": "momosuke",
+     "who": "ももすけ",
+     "header": "ももすけの部屋",
+     "back": true
+    },
+    {
+     "id": "dra",
+     "who": "ドラ",
+     "header": "ドラの部屋",
+     "back": true
+    },
+    {
+     "id": "atsu",
+     "who": "あつ",
+     "header": "あつの部屋",
+     "back": true
+    },
+    {
+     "id": "sorashido",
+     "who": "ソラシド",
+     "header": "ソラシドの部屋",
+     "back": true
+    },
+    {
+     "id": "erubin",
+     "who": "えるびん",
+     "header": "えるびんの部屋",
+     "back": true
+    },
+    {
+     "id": "kyuko",
+     "who": "きゅうこ",
+     "header": "きゅうこの部屋",
+     "back": true
+    }
+   ],
+   "steps": [
+    [
+     "life-breeder-mua-005",
+     "0"
+    ],
+    [
+     "solo-basket-mua",
+     "0"
+    ],
+    [
+     "life-pair-kiki-mua-062",
+     "0"
+    ],
+    [
+     "life-pair-kiki-mua-062",
+     "1"
+    ],
+    [
+     "life-pair-kiki-mua-062",
+     "2"
+    ]
+   ],
+   "talkEnd": {
+    "hit": [
+     "← 戻る"
+    ],
+    "message": ""
+   },
+   "giftEnd": {
+    "hit": [
+     "← 戻る"
+    ],
+    "message": ""
+   },
+   "choices": 15,
+   "gift": {
+    "before": {
+     "gift": 2,
+     "token": 1,
+     "count": 0,
+     "pair": 460
+    },
+    "after": {
+     "gift": 1,
+     "token": 1,
+     "count": 0,
+     "pair": 460
+    }
+   },
+   "watched": {
+    "gift": 1,
+    "token": 1,
+    "count": 1,
+    "pair": 463
+   },
+   "reopen": {
+    "gift": 1,
+    "token": 1,
+    "count": 1,
+    "pair": 463
+   },
+   "center": []
+  },
+  {
+   "engine": "26.5",
+   "w": 844,
+   "h": 390,
+   "stamp": "2026-12-20T15:00:00+09:00",
+   "setting": null,
+   "photos": 23,
+   "checks": 63,
+   "issues": [],
+   "errors": [],
+   "responses": [],
+   "rooms": [
+    {
+     "id": "mua",
+     "who": "みゅあ",
+     "header": "みゅあの部屋",
+     "back": true
+    },
+    {
+     "id": "kiki",
+     "who": "きき",
+     "header": "ききの部屋",
+     "back": true
+    },
+    {
+     "id": "momosuke",
+     "who": "ももすけ",
+     "header": "ももすけの部屋",
+     "back": true
+    },
+    {
+     "id": "dra",
+     "who": "ドラ",
+     "header": "ドラの部屋",
+     "back": true
+    },
+    {
+     "id": "atsu",
+     "who": "あつ",
+     "header": "あつの部屋",
+     "back": true
+    },
+    {
+     "id": "sorashido",
+     "who": "ソラシド",
+     "header": "ソラシドの部屋",
+     "back": true
+    },
+    {
+     "id": "erubin",
+     "who": "えるびん",
+     "header": "えるびんの部屋",
+     "back": true
+    },
+    {
+     "id": "kyuko",
+     "who": "きゅうこ",
+     "header": "きゅうこの部屋",
+     "back": true
+    }
+   ],
+   "steps": [
+    [
+     "life-breeder-mua-012",
+     "0"
+    ],
+    [
+     "solo-basket-mua",
+     "0"
+    ],
+    [
+     "rel-awkward-mua-kiki-1",
+     "0"
+    ],
+    [
+     "rel-awkward-mua-kiki-1",
+     "1"
+    ],
+    [
+     "rel-awkward-mua-kiki-1",
+     "2"
+    ],
+    [
+     "rel-awkward-mua-kiki-1",
+     "3"
+    ]
+   ],
+   "talkEnd": {
+    "hit": [
+     "← 戻る"
+    ],
+    "message": ""
+   },
+   "giftEnd": {
+    "hit": [
+     "← 戻る"
+    ],
+    "message": ""
+   },
+   "choices": 15,
+   "gift": {
+    "before": {
+     "gift": 2,
+     "token": 1,
+     "count": 0,
+     "pair": 460
+    },
+    "after": {
+     "gift": 1,
+     "token": 1,
+     "count": 0,
+     "pair": 460
+    }
+   },
+   "watched": {
+    "gift": 1,
+    "token": 1,
+    "count": 1,
+    "pair": 463
+   },
+   "reopen": {
+    "gift": 1,
+    "token": 1,
+    "count": 1,
+    "pair": 463
+   },
+   "center": [
+    {
+     "x": 593.1875,
+     "y": 197.75,
+     "rx": 0.5,
+     "ry": 0.5,
+     "needsScroll": true,
+     "oldY": 324,
+     "what": [
+      "assistantLifeGiveKind",
+      "assistantLifeGiveKindState"
+     ]
+    }
+   ]
+  }
+ ],
+ "seasons": [
+  {
+   "w": 320,
+   "h": 568,
+   "engine": "156.0.8078.79",
+   "photos": 11,
+   "issues": [],
+   "errors": [],
+   "unchanged": true,
+   "shown": [
+    {
+     "id": "erubin-mua-w-winter",
+     "step": 0,
+     "rect": [
+      70,
+      414,
+      135,
+      17
+     ],
+     "font": 12,
+     "visible": true
+    },
+    {
+     "id": "erubin-mua-w-winter",
+     "step": 1,
+     "rect": [
+      70,
+      404,
+      168,
+      34
+     ],
+     "font": 12,
+     "visible": true
+    },
+    {
+     "id": "dra-momosuke-w-winter",
+     "step": 0,
+     "rect": [
+      70,
+      414,
+      168,
+      17
+     ],
+     "font": 12,
+     "visible": true
+    },
+    {
+     "id": "dra-momosuke-w-winter",
+     "step": 1,
+     "rect": [
+      70,
+      404,
+      132,
+      34
+     ],
+     "font": 12,
+     "visible": true
+    },
+    {
+     "id": "kiki-kyuko-w-winter",
+     "step": 0,
+     "rect": [
+      70,
+      404,
+      120,
+      34
+     ],
+     "font": 12,
+     "visible": true
+    },
+    {
+     "id": "kiki-kyuko-w-winter",
+     "step": 1,
+     "rect": [
+      70,
+      404,
+      144,
+      34
+     ],
+     "font": 12,
+     "visible": true
+    },
+    {
+     "id": "atsu-sorashido-w-winter",
+     "step": 0,
+     "rect": [
+      70,
+      404,
+      168,
+      34
+     ],
+     "font": 12,
+     "visible": true
+    },
+    {
+     "id": "atsu-sorashido-w-winter",
+     "step": 1,
+     "rect": [
+      70,
+      414,
+      96,
+      17
+     ],
+     "font": 12,
+     "visible": true
+    },
+    {
+     "id": "momosuke-mua-w-christmas",
+     "step": 0,
+     "rect": [
+      70,
+      404,
+      156,
+      34
+     ],
+     "font": 12,
+     "visible": true
+    },
+    {
+     "id": "momosuke-mua-w-christmas",
+     "step": 1,
+     "rect": [
+      70,
+      404,
+      108,
+      34
+     ],
+     "font": 12,
+     "visible": true
+    },
+    {
+     "id": "erubin-kiki-w-christmas",
+     "step": 0,
+     "rect": [
+      70,
+      404,
+      108,
+      34
+     ],
+     "font": 12,
+     "visible": true
+    },
+    {
+     "id": "erubin-kiki-w-christmas",
+     "step": 1,
+     "rect": [
+      70,
+      404,
+      156,
+      34
+     ],
+     "font": 12,
+     "visible": true
+    },
+    {
+     "id": "dra-kyuko-w-christmas",
+     "step": 0,
+     "rect": [
+      70,
+      404,
+      168,
+      34
+     ],
+     "font": 12,
+     "visible": true
+    },
+    {
+     "id": "dra-kyuko-w-christmas",
+     "step": 1,
+     "rect": [
+      70,
+      414,
+      179,
+      17
+     ],
+     "font": 12,
+     "visible": true
+    },
+    {
+     "id": "atsu-sorashido-w-christmas",
+     "step": 0,
+     "rect": [
+      70,
+      414,
+      149,
+      17
+     ],
+     "font": 12,
+     "visible": true
+    },
+    {
+     "id": "atsu-sorashido-w-christmas",
+     "step": 1,
+     "rect": [
+      70,
+      404,
+      171,
+      34
+     ],
+     "font": 12,
+     "visible": true
+    },
+    {
+     "id": "kiki-mua-w-newyear",
+     "step": 0,
+     "rect": [
+      70,
+      404,
+      135,
+      34
+     ],
+     "font": 12,
+     "visible": true
+    },
+    {
+     "id": "kiki-mua-w-newyear",
+     "step": 1,
+     "rect": [
+      70,
+      388,
+      156,
+      50
+     ],
+     "font": 12,
+     "visible": true
+    },
+    {
+     "id": "atsu-momosuke-w-newyear",
+     "step": 0,
+     "rect": [
+      70,
+      414,
+      144,
+      17
+     ],
+     "font": 12,
+     "visible": true
+    },
+    {
+     "id": "atsu-momosuke-w-newyear",
+     "step": 1,
+     "rect": [
+      70,
+      414,
+      159,
+      17
+     ],
+     "font": 12,
+     "visible": true
+    },
+    {
+     "id": "dra-sorashido-w-newyear",
+     "step": 0,
+     "rect": [
+      70,
+      414,
+      168,
+      17
+     ],
+     "font": 12,
+     "visible": true
+    },
+    {
+     "id": "dra-sorashido-w-newyear",
+     "step": 1,
+     "rect": [
+      70,
+      404,
+      106,
+      34
+     ],
+     "font": 12,
+     "visible": true
+    },
+    {
+     "id": "erubin-kyuko-w-newyear",
+     "step": 0,
+     "rect": [
+      70,
+      414,
+      120,
+      17
+     ],
+     "font": 12,
+     "visible": true
+    },
+    {
+     "id": "erubin-kyuko-w-newyear",
+     "step": 1,
+     "rect": [
+      70,
+      414,
+      180,
+      17
+     ],
+     "font": 12,
+     "visible": true
+    }
+   ]
+  },
+  {
+   "w": 390,
+   "h": 844,
+   "engine": "156.0.8078.79",
+   "photos": 11,
+   "issues": [],
+   "errors": [],
+   "unchanged": true,
+   "shown": [
+    {
+     "id": "erubin-mua-w-winter",
+     "step": 0,
+     "rect": [
+      70,
+      690,
+      135,
+      17
+     ],
+     "font": 12,
+     "visible": true
+    },
+    {
+     "id": "erubin-mua-w-winter",
+     "step": 1,
+     "rect": [
+      70,
+      690,
+      240,
+      17
+     ],
+     "font": 12,
+     "visible": true
+    },
+    {
+     "id": "dra-momosuke-w-winter",
+     "step": 0,
+     "rect": [
+      70,
+      690,
+      168,
+      17
+     ],
+     "font": 12,
+     "visible": true
+    },
+    {
+     "id": "dra-momosuke-w-winter",
+     "step": 1,
+     "rect": [
+      70,
+      690,
+      240,
+      17
+     ],
+     "font": 12,
+     "visible": true
+    },
+    {
+     "id": "kiki-kyuko-w-winter",
+     "step": 0,
+     "rect": [
+      70,
+      690,
+      228,
+      17
+     ],
+     "font": 12,
+     "visible": true
+    },
+    {
+     "id": "kiki-kyuko-w-winter",
+     "step": 1,
+     "rect": [
+      70,
+      690,
+      216,
+      17
+     ],
+     "font": 12,
+     "visible": true
+    },
+    {
+     "id": "atsu-sorashido-w-winter",
+     "step": 0,
+     "rect": [
+      70,
+      680,
+      183,
+      34
+     ],
+     "font": 12,
+     "visible": true
+    },
+    {
+     "id": "atsu-sorashido-w-winter",
+     "step": 1,
+     "rect": [
+      70,
+      690,
+      96,
+      17
+     ],
+     "font": 12,
+     "visible": true
+    },
+    {
+     "id": "momosuke-mua-w-christmas",
+     "step": 0,
+     "rect": [
+      70,
+      680,
+      194,
+      34
+     ],
+     "font": 12,
+     "visible": true
+    },
+    {
+     "id": "momosuke-mua-w-christmas",
+     "step": 1,
+     "rect": [
+      70,
+      690,
+      195,
+      17
+     ],
+     "font": 12,
+     "visible": true
+    },
+    {
+     "id": "erubin-kiki-w-christmas",
+     "step": 0,
+     "rect": [
+      70,
+      690,
+      192,
+      17
+     ],
+     "font": 12,
+     "visible": true
+    },
+    {
+     "id": "erubin-kiki-w-christmas",
+     "step": 1,
+     "rect": [
+      70,
+      680,
+      156,
+      34
+     ],
+     "font": 12,
+     "visible": true
+    },
+    {
+     "id": "dra-kyuko-w-christmas",
+     "step": 0,
+     "rect": [
+      70,
+      680,
+      168,
+      34
+     ],
+     "font": 12,
+     "visible": true
+    },
+    {
+     "id": "dra-kyuko-w-christmas",
+     "step": 1,
+     "rect": [
+      70,
+      690,
+      179,
+      17
+     ],
+     "font": 12,
+     "visible": true
+    },
+    {
+     "id": "atsu-sorashido-w-christmas",
+     "step": 0,
+     "rect": [
+      70,
+      690,
+      149,
+      17
+     ],
+     "font": 12,
+     "visible": true
+    },
+    {
+     "id": "atsu-sorashido-w-christmas",
+     "step": 1,
+     "rect": [
+      70,
+      680,
+      171,
+      34
+     ],
+     "font": 12,
+     "visible": true
+    },
+    {
+     "id": "kiki-mua-w-newyear",
+     "step": 0,
+     "rect": [
+      70,
+      690,
+      243,
+      17
+     ],
+     "font": 12,
+     "visible": true
+    },
+    {
+     "id": "kiki-mua-w-newyear",
+     "step": 1,
+     "rect": [
+      70,
+      680,
+      191,
+      34
+     ],
+     "font": 12,
+     "visible": true
+    },
+    {
+     "id": "atsu-momosuke-w-newyear",
+     "step": 0,
+     "rect": [
+      70,
+      690,
+      144,
+      17
+     ],
+     "font": 12,
+     "visible": true
+    },
+    {
+     "id": "atsu-momosuke-w-newyear",
+     "step": 1,
+     "rect": [
+      70,
+      690,
+      159,
+      17
+     ],
+     "font": 12,
+     "visible": true
+    },
+    {
+     "id": "dra-sorashido-w-newyear",
+     "step": 0,
+     "rect": [
+      70,
+      690,
+      168,
+      17
+     ],
+     "font": 12,
+     "visible": true
+    },
+    {
+     "id": "dra-sorashido-w-newyear",
+     "step": 1,
+     "rect": [
+      70,
+      690,
+      189,
+      17
+     ],
+     "font": 12,
+     "visible": true
+    },
+    {
+     "id": "erubin-kyuko-w-newyear",
+     "step": 0,
+     "rect": [
+      70,
+      690,
+      120,
+      17
+     ],
+     "font": 12,
+     "visible": true
+    },
+    {
+     "id": "erubin-kyuko-w-newyear",
+     "step": 1,
+     "rect": [
+      70,
+      690,
+      180,
+      17
+     ],
+     "font": 12,
+     "visible": true
+    }
+   ]
+  },
+  {
+   "w": 844,
+   "h": 390,
+   "engine": "156.0.8078.79",
+   "photos": 11,
+   "issues": [],
+   "errors": [],
+   "unchanged": true,
+   "shown": [
+    {
+     "id": "erubin-mua-w-winter",
+     "step": 0,
+     "rect": [
+      260,
+      236,
+      135,
+      17
+     ],
+     "font": 12,
+     "visible": true
+    },
+    {
+     "id": "erubin-mua-w-winter",
+     "step": 1,
+     "rect": [
+      260,
+      236,
+      240,
+      17
+     ],
+     "font": 12,
+     "visible": true
+    },
+    {
+     "id": "dra-momosuke-w-winter",
+     "step": 0,
+     "rect": [
+      260,
+      236,
+      168,
+      17
+     ],
+     "font": 12,
+     "visible": true
+    },
+    {
+     "id": "dra-momosuke-w-winter",
+     "step": 1,
+     "rect": [
+      260,
+      236,
+      240,
+      17
+     ],
+     "font": 12,
+     "visible": true
+    },
+    {
+     "id": "kiki-kyuko-w-winter",
+     "step": 0,
+     "rect": [
+      260,
+      236,
+      228,
+      17
+     ],
+     "font": 12,
+     "visible": true
+    },
+    {
+     "id": "kiki-kyuko-w-winter",
+     "step": 1,
+     "rect": [
+      260,
+      236,
+      216,
+      17
+     ],
+     "font": 12,
+     "visible": true
+    },
+    {
+     "id": "atsu-sorashido-w-winter",
+     "step": 0,
+     "rect": [
+      260,
+      236,
+      266,
+      17
+     ],
+     "font": 12,
+     "visible": true
+    },
+    {
+     "id": "atsu-sorashido-w-winter",
+     "step": 1,
+     "rect": [
+      260,
+      236,
+      96,
+      17
+     ],
+     "font": 12,
+     "visible": true
+    },
+    {
+     "id": "momosuke-mua-w-christmas",
+     "step": 0,
+     "rect": [
+      260,
+      236,
+      314,
+      17
+     ],
+     "font": 12,
+     "visible": true
+    },
+    {
+     "id": "momosuke-mua-w-christmas",
+     "step": 1,
+     "rect": [
+      260,
+      236,
+      195,
+      17
+     ],
+     "font": 12,
+     "visible": true
+    },
+    {
+     "id": "erubin-kiki-w-christmas",
+     "step": 0,
+     "rect": [
+      260,
+      236,
+      192,
+      17
+     ],
+     "font": 12,
+     "visible": true
+    },
+    {
+     "id": "erubin-kiki-w-christmas",
+     "step": 1,
+     "rect": [
+      260,
+      236,
+      290,
+      17
+     ],
+     "font": 12,
+     "visible": true
+    },
+    {
+     "id": "dra-kyuko-w-christmas",
+     "step": 0,
+     "rect": [
+      260,
+      236,
+      263,
+      17
+     ],
+     "font": 12,
+     "visible": true
+    },
+    {
+     "id": "dra-kyuko-w-christmas",
+     "step": 1,
+     "rect": [
+      260,
+      236,
+      179,
+      17
+     ],
+     "font": 12,
+     "visible": true
+    },
+    {
+     "id": "atsu-sorashido-w-christmas",
+     "step": 0,
+     "rect": [
+      260,
+      236,
+      149,
+      17
+     ],
+     "font": 12,
+     "visible": true
+    },
+    {
+     "id": "atsu-sorashido-w-christmas",
+     "step": 1,
+     "rect": [
+      260,
+      236,
+      291,
+      17
+     ],
+     "font": 12,
+     "visible": true
+    },
+    {
+     "id": "kiki-mua-w-newyear",
+     "step": 0,
+     "rect": [
+      260,
+      236,
+      243,
+      17
+     ],
+     "font": 12,
+     "visible": true
+    },
+    {
+     "id": "kiki-mua-w-newyear",
+     "step": 1,
+     "rect": [
+      260,
+      226,
+      191,
+      34
+     ],
+     "font": 12,
+     "visible": true
+    },
+    {
+     "id": "atsu-momosuke-w-newyear",
+     "step": 0,
+     "rect": [
+      260,
+      236,
+      144,
+      17
+     ],
+     "font": 12,
+     "visible": true
+    },
+    {
+     "id": "atsu-momosuke-w-newyear",
+     "step": 1,
+     "rect": [
+      260,
+      236,
+      159,
+      17
+     ],
+     "font": 12,
+     "visible": true
+    },
+    {
+     "id": "dra-sorashido-w-newyear",
+     "step": 0,
+     "rect": [
+      260,
+      236,
+      168,
+      17
+     ],
+     "font": 12,
+     "visible": true
+    },
+    {
+     "id": "dra-sorashido-w-newyear",
+     "step": 1,
+     "rect": [
+      260,
+      236,
+      189,
+      17
+     ],
+     "font": 12,
+     "visible": true
+    },
+    {
+     "id": "erubin-kyuko-w-newyear",
+     "step": 0,
+     "rect": [
+      260,
+      236,
+      120,
+      17
+     ],
+     "font": 12,
+     "visible": true
+    },
+    {
+     "id": "erubin-kyuko-w-newyear",
+     "step": 1,
+     "rect": [
+      260,
+      236,
+      180,
+      17
+     ],
+     "font": 12,
+     "visible": true
+    }
+   ]
+  }
+ ],
+ "screens": [
+  {
+   "view": "small",
+   "before": {
+    "count": 22,
+    "hard": 6
+   },
+   "after": {
+    "count": 28,
+    "hard": 0,
+    "score": 1157,
+    "keys": [
+     [
+      "first",
+      "first-view"
+     ],
+     [
+      "first",
+      "house-list"
+     ],
+     [
+      "first",
+      "diary"
+     ],
+     [
+      "first",
+      "call"
+     ],
+     [
+      "first",
+      "give"
+     ],
+     [
+      "first",
+      "room-pair"
+     ],
+     [
+      "first",
+      "room-solo"
+     ],
+     [
+      "first",
+      "room-away"
+     ],
+     [
+      "first",
+      "masmon"
+     ],
+     [
+      "first",
+      "where"
+     ],
+     [
+      "first",
+      "where-place"
+     ],
+     [
+      "first",
+      "friends"
+     ],
+     [
+      "first",
+      "items"
+     ],
+     [
+      "first",
+      "visit"
+     ],
+     [
+      "daily",
+      "first-view"
+     ],
+     [
+      "daily",
+      "house-list"
+     ],
+     [
+      "daily",
+      "diary"
+     ],
+     [
+      "daily",
+      "call"
+     ],
+     [
+      "daily",
+      "give"
+     ],
+     [
+      "daily",
+      "room-pair"
+     ],
+     [
+      "daily",
+      "room-solo"
+     ],
+     [
+      "daily",
+      "room-away"
+     ],
+     [
+      "daily",
+      "masmon"
+     ],
+     [
+      "daily",
+      "where"
+     ],
+     [
+      "daily",
+      "where-place"
+     ],
+     [
+      "daily",
+      "friends"
+     ],
+     [
+      "daily",
+      "items"
+     ],
+     [
+      "daily",
+      "visit"
+     ]
+    ]
+   }
+  },
+  {
+   "view": "tate",
+   "before": {
+    "count": 22,
+    "hard": 6
+   },
+   "after": {
+    "count": 28,
+    "hard": 0,
+    "score": 888,
+    "keys": [
+     [
+      "first",
+      "first-view"
+     ],
+     [
+      "first",
+      "house-list"
+     ],
+     [
+      "first",
+      "diary"
+     ],
+     [
+      "first",
+      "call"
+     ],
+     [
+      "first",
+      "give"
+     ],
+     [
+      "first",
+      "room-pair"
+     ],
+     [
+      "first",
+      "room-solo"
+     ],
+     [
+      "first",
+      "room-away"
+     ],
+     [
+      "first",
+      "masmon"
+     ],
+     [
+      "first",
+      "where"
+     ],
+     [
+      "first",
+      "where-place"
+     ],
+     [
+      "first",
+      "friends"
+     ],
+     [
+      "first",
+      "items"
+     ],
+     [
+      "first",
+      "visit"
+     ],
+     [
+      "daily",
+      "first-view"
+     ],
+     [
+      "daily",
+      "house-list"
+     ],
+     [
+      "daily",
+      "diary"
+     ],
+     [
+      "daily",
+      "call"
+     ],
+     [
+      "daily",
+      "give"
+     ],
+     [
+      "daily",
+      "room-pair"
+     ],
+     [
+      "daily",
+      "room-solo"
+     ],
+     [
+      "daily",
+      "room-away"
+     ],
+     [
+      "daily",
+      "masmon"
+     ],
+     [
+      "daily",
+      "where"
+     ],
+     [
+      "daily",
+      "where-place"
+     ],
+     [
+      "daily",
+      "friends"
+     ],
+     [
+      "daily",
+      "items"
+     ],
+     [
+      "daily",
+      "visit"
+     ]
+    ]
+   }
+  },
+  {
+   "view": "yoko",
+   "before": {
+    "count": 22,
+    "hard": 6
+   },
+   "after": {
+    "count": 28,
+    "hard": 0,
+    "score": 891,
+    "keys": [
+     [
+      "first",
+      "first-view"
+     ],
+     [
+      "first",
+      "house-list"
+     ],
+     [
+      "first",
+      "diary"
+     ],
+     [
+      "first",
+      "call"
+     ],
+     [
+      "first",
+      "give"
+     ],
+     [
+      "first",
+      "room-pair"
+     ],
+     [
+      "first",
+      "room-solo"
+     ],
+     [
+      "first",
+      "room-away"
+     ],
+     [
+      "first",
+      "masmon"
+     ],
+     [
+      "first",
+      "where"
+     ],
+     [
+      "first",
+      "where-place"
+     ],
+     [
+      "first",
+      "friends"
+     ],
+     [
+      "first",
+      "items"
+     ],
+     [
+      "first",
+      "visit"
+     ],
+     [
+      "daily",
+      "first-view"
+     ],
+     [
+      "daily",
+      "house-list"
+     ],
+     [
+      "daily",
+      "diary"
+     ],
+     [
+      "daily",
+      "call"
+     ],
+     [
+      "daily",
+      "give"
+     ],
+     [
+      "daily",
+      "room-pair"
+     ],
+     [
+      "daily",
+      "room-solo"
+     ],
+     [
+      "daily",
+      "room-away"
+     ],
+     [
+      "daily",
+      "masmon"
+     ],
+     [
+      "daily",
+      "where"
+     ],
+     [
+      "daily",
+      "where-place"
+     ],
+     [
+      "daily",
+      "friends"
+     ],
+     [
+      "daily",
+      "items"
+     ],
+     [
+      "daily",
+      "visit"
+     ]
+    ]
+   }
+  }
+ ],
+ "home": [
+  {
+   "sample": "l568x320-long.json",
+   "event": "xmas",
+   "src": "images/small-art/enemies/santa-black.png",
+   "image": [
+    238.14,
+    63.09,
+    92.54,
+    110.7
+   ],
+   "bubble": {
+    "box": [
+     8,
+     128,
+     318.08,
+     94
+    ],
+    "width": 87.94,
+    "height": 45.79,
+    "pixels": 4048,
+    "opaque": 2553,
+    "some": 2638
+   },
+   "talk": {
+    "box": [
+     76,
+     150,
+     199.2,
+     62.75
+    ],
+    "width": 37.06,
+    "height": 23.79,
+    "pixels": 912,
+    "opaque": 429,
+    "some": 445
+   }
+  },
+  {
+   "sample": "l568x320.json",
+   "event": "xmas",
+   "src": "images/small-art/enemies/santa-black.png",
+   "image": [
+    238.47,
+    60.69,
+    93.07,
+    113.11
+   ],
+   "bubble": {
+    "box": [
+     8,
+     128,
+     318.08,
+     61.5
+    ],
+    "width": 87.61,
+    "height": 45.8,
+    "pixels": 4048,
+    "opaque": 2541,
+    "some": 2610
+   },
+   "talk": {
+    "box": [
+     76,
+     150,
+     165.55,
+     30.25
+    ],
+    "width": 3.08,
+    "height": 23.8,
+    "pixels": 96,
+    "opaque": 0,
+    "some": 0
+   }
+  },
+  {
+   "sample": "l667x375-long.json",
+   "event": "xmas",
+   "src": "images/small-art/enemies/santa-black.png",
+   "image": [
+    288.11,
+    83.51,
+    92.36,
+    113.3
+   ],
+   "bubble": {
+    "box": [
+     8,
+     128,
+     246.78,
+     126.5
+    ],
+    "width": -33.32,
+    "height": 68.81,
+    "pixels": 0,
+    "opaque": 0,
+    "some": 0
+   },
+   "talk": {
+    "box": [
+     76,
+     150,
+     130,
+     95.25
+    ],
+    "width": -82.11,
+    "height": 46.81,
+    "pixels": 0,
+    "opaque": 0,
+    "some": 0
+   }
+  },
+  {
+   "sample": "l667x375.json",
+   "event": "xmas",
+   "src": "images/small-art/enemies/santa-black.png",
+   "image": [
+    287.48,
+    88.46,
+    92.05,
+    109.27
+   ],
+   "bubble": {
+    "box": [
+     8,
+     128,
+     246.78,
+     77.75
+    ],
+    "width": -32.69,
+    "height": 69.73,
+    "pixels": 0,
+    "opaque": 0,
+    "some": 0
+   },
+   "talk": {
+    "box": [
+     76,
+     150,
+     128.33,
+     46.5
+    ],
+    "width": -83.15,
+    "height": 46.5,
+    "pixels": 0,
+    "opaque": 0,
+    "some": 0
+   }
+  },
+  {
+   "sample": "l844x390-long.json",
+   "event": "xmas",
+   "src": "images/small-art/enemies/santa-black.png",
+   "image": [
+    375.68,
+    70.21,
+    89.35,
+    122.6
+   ],
+   "bubble": {
+    "box": [
+     8,
+     128,
+     312.27,
+     94
+    ],
+    "width": -55.42,
+    "height": 64.81,
+    "pixels": 0,
+    "opaque": 0,
+    "some": 0
+   },
+   "talk": {
+    "box": [
+     76,
+     150,
+     199.2,
+     62.75
+    ],
+    "width": -100.48,
+    "height": 42.81,
+    "pixels": 0,
+    "opaque": 0,
+    "some": 0
+   }
+  },
+  {
+   "sample": "l844x390.json",
+   "event": "xmas",
+   "src": "images/small-art/enemies/santa-black.png",
+   "image": [
+    374.77,
+    70.17,
+    90.8,
+    120.77
+   ],
+   "bubble": {
+    "box": [
+     8,
+     128,
+     312.27,
+     61.5
+    ],
+    "width": -54.5,
+    "height": 61.5,
+    "pixels": 0,
+    "opaque": 0,
+    "some": 0
+   },
+   "talk": {
+    "box": [
+     76,
+     150,
+     159,
+     30.25
+    ],
+    "width": -139.77,
+    "height": 30.25,
+    "pixels": 0,
+    "opaque": 0,
+    "some": 0
+   }
+  },
+  {
+   "sample": "p320x568-long.json",
+   "event": "xmas",
+   "src": "images/small-art/enemies/santa-black.png",
+   "image": [
+    122.82,
+    176.57,
+    75.98,
+    91.87
+   ],
+   "bubble": {
+    "box": [
+     8,
+     138,
+     224,
+     116.75
+    ],
+    "width": 75.98,
+    "height": 78.18,
+    "pixels": 6004,
+    "opaque": 3226,
+    "some": 3292
+   },
+   "talk": {
+    "box": [
+     76,
+     159,
+     108.02,
+     86.13
+    ],
+    "width": 61.19,
+    "height": 68.56,
+    "pixels": 4278,
+    "opaque": 2619,
+    "some": 2669
+   }
+  },
+  {
+   "sample": "p320x568.json",
+   "event": "xmas",
+   "src": "images/small-art/enemies/santa-black.png",
+   "image": [
+    122.5,
+    178.81,
+    75.04,
+    89.11
+   ],
+   "bubble": {
+    "box": [
+     8,
+     138,
+     224,
+     72.88
+    ],
+    "width": 75.04,
+    "height": 32.07,
+    "pixels": 2508,
+    "opaque": 953,
+    "some": 988
+   },
+   "talk": {
+    "box": [
+     76,
+     159,
+     98.84,
+     42.25
+    ],
+    "width": 52.34,
+    "height": 22.44,
+    "pixels": 1219,
+    "opaque": 591,
+    "some": 609
+   }
+  },
+  {
+   "sample": "p375x667-long.json",
+   "event": "xmas",
+   "src": "images/small-art/enemies/santa-black.png",
+   "image": [
+    143.97,
+    210.99,
+    89.1,
+    107.99
+   ],
+   "bubble": {
+    "box": [
+     8,
+     138,
+     262.5,
+     126.5
+    ],
+    "width": 89.1,
+    "height": 53.51,
+    "pixels": 4860,
+    "opaque": 1864,
+    "some": 1920
+   },
+   "talk": {
+    "box": [
+     76,
+     160,
+     149.81,
+     95.25
+    ],
+    "width": 81.84,
+    "height": 44.26,
+    "pixels": 3690,
+    "opaque": 1525,
+    "some": 1566
+   }
+  },
+  {
+   "sample": "p375x667.json",
+   "event": "xmas",
+   "src": "images/small-art/enemies/santa-black.png",
+   "image": [
+    144.13,
+    211.78,
+    86.75,
+    106.6
+   ],
+   "bubble": {
+    "box": [
+     8,
+     138,
+     262.5,
+     61.5
+    ],
+    "width": 86.75,
+    "height": -12.28,
+    "pixels": 0,
+    "opaque": 0,
+    "some": 0
+   },
+   "talk": {
+    "box": [
+     76,
+     160,
+     152.42,
+     30.25
+    ],
+    "width": 84.29,
+    "height": -21.53,
+    "pixels": 0,
+    "opaque": 0,
+    "some": 0
+   }
+  },
+  {
+   "sample": "p390x664-long.json",
+   "event": "xmas",
+   "src": "images/small-art/enemies/santa-black.png",
+   "image": [
+    152.79,
+    192.6,
+    83.86,
+    124.47
+   ],
+   "bubble": {
+    "box": [
+     8,
+     138,
+     273,
+     126.5
+    ],
+    "width": 83.86,
+    "height": 71.9,
+    "pixels": 6048,
+    "opaque": 2677,
+    "some": 2747
+   },
+   "talk": {
+    "box": [
+     76,
+     160,
+     159.81,
+     95.25
+    ],
+    "width": 83.02,
+    "height": 62.65,
+    "pixels": 5292,
+    "opaque": 2068,
+    "some": 2132
+   }
+  },
+  {
+   "sample": "p390x664.json",
+   "event": "xmas",
+   "src": "images/small-art/enemies/santa-black.png",
+   "image": [
+    147.82,
+    183.96,
+    90.3,
+    120.79
+   ],
+   "bubble": {
+    "box": [
+     8,
+     138,
+     273,
+     77.75
+    ],
+    "width": 90.3,
+    "height": 31.79,
+    "pixels": 2912,
+    "opaque": 1125,
+    "some": 1161
+   },
+   "talk": {
+    "box": [
+     76,
+     160,
+     110,
+     46.5
+    ],
+    "width": 38.18,
+    "height": 22.54,
+    "pixels": 897,
+    "opaque": 362,
+    "some": 373
+   }
+  },
+  {
+   "sample": "p390x844-long.json",
+   "event": "xmas",
+   "src": "images/small-art/enemies/santa-black.png",
+   "image": [
+    149.69,
+    287.01,
+    92.61,
+    111.97
+   ],
+   "bubble": {
+    "box": [
+     8,
+     138,
+     273,
+     126.5
+    ],
+    "width": 92.61,
+    "height": -22.51,
+    "pixels": 0,
+    "opaque": 0,
+    "some": 0
+   },
+   "talk": {
+    "box": [
+     76,
+     160,
+     159.81,
+     95.25
+    ],
+    "width": 86.12,
+    "height": -31.76,
+    "pixels": 0,
+    "opaque": 0,
+    "some": 0
+   }
+  },
+  {
+   "sample": "p390x844.json",
+   "event": "xmas",
+   "src": "images/small-art/enemies/santa-black.png",
+   "image": [
+    152.69,
+    276.79,
+    84.62,
+    121.54
+   ],
+   "bubble": {
+    "box": [
+     8,
+     138,
+     273,
+     61.5
+    ],
+    "width": 84.62,
+    "height": -77.29,
+    "pixels": 0,
+    "opaque": 0,
+    "some": 0
+   },
+   "talk": {
+    "box": [
+     76,
+     160,
+     142.22,
+     30.25
+    ],
+    "width": 65.53,
+    "height": -86.54,
+    "pixels": 0,
+    "opaque": 0,
+    "some": 0
+   }
+  }
+ ],
+ "fit": [
+  {
+   "view": "320x568",
+   "engine": "156.0.8078.79",
+   "study": [
+    {
+     "phase": "base",
+     "n": 992,
+     "ok": 64,
+     "header": 992,
+     "full": 64,
+     "clear": 992,
+     "types": [
+      32,
+      32,
+      0,
+      0
+     ],
+     "first": {
+      "full": false,
+      "header": true,
+      "gap": 27.515625,
+      "box": [
+       148,
+       56
+      ],
+      "p": [
+       130,
+       30.59375,
+       130,
+       45
+      ],
+      "title": [
+       130,
+       14.296875,
+       130
+      ],
+      "font": "11px",
+      "spill": [
+       13,
+       0,
+       -5.875,
+       -4.109375
+      ],
+      "lines": 3
+     }
+    },
+    {
+     "phase": "wide",
+     "n": 992,
+     "ok": 228,
+     "header": 992,
+     "full": 228,
+     "clear": 992,
+     "types": [
+      114,
+      114,
+      0,
+      0
+     ],
+     "first": {
+      "full": true,
+      "header": true,
+      "gap": 9.765625,
+      "box": [
+       165.75,
+       56
+      ],
+      "p": [
+       147.75,
+       30.59375,
+       148,
+       31
+      ],
+      "title": [
+       147.75,
+       14.296875,
+       148
+      ],
+      "font": "11px",
+      "spill": [
+       -1.296875,
+       0,
+       -10.6875,
+       -4.109375
+      ],
+      "lines": 2
+     }
+    },
+    {
+     "phase": "third",
+     "n": 992,
+     "ok": 992,
+     "header": 992,
+     "full": 992,
+     "clear": 992,
+     "types": [
+      248,
+      248,
+      248,
+      248
+     ],
+     "first": {
+      "full": true,
+      "header": true,
+      "gap": 9.765625,
+      "box": [
+       165.75,
+       62
+      ],
+      "p": [
+       153.75,
+       27,
+       154,
+       27
+      ],
+      "title": [
+       153.75,
+       13,
+       154
+      ],
+      "font": "11px",
+      "spill": [
+       -0.5,
+       -1,
+       -31.625,
+       -17
+      ],
+      "lines": 2
+     },
+     "preview": {
+      "full": true,
+      "header": true,
+      "gap": 9.765625,
+      "box": [
+       165.75,
+       62
+      ],
+      "p": [
+       153.75,
+       39.5,
+       154,
+       40
+      ],
+      "title": [
+       153.75,
+       13,
+       154
+      ],
+      "font": "11px",
+      "spill": [
+       -0.5,
+       -1,
+       -6.09375,
+       -4.5
+      ],
+      "lines": 3
+     }
+    }
+   ]
+  },
+  {
+   "view": "390x844",
+   "engine": "156.0.8078.79",
+   "study": [
+    {
+     "phase": "base",
+     "n": 992,
+     "ok": 446,
+     "header": 992,
+     "full": 446,
+     "clear": 992,
+     "types": [
+      223,
+      223,
+      0,
+      0
+     ],
+     "first": {
+      "full": true,
+      "header": true,
+      "gap": 35.90625,
+      "box": [
+       183,
+       56
+      ],
+      "p": [
+       165,
+       30.59375,
+       165,
+       31
+      ],
+      "title": [
+       165,
+       14.296875,
+       165
+      ],
+      "font": "11px",
+      "spill": [
+       -1.296875,
+       0,
+       -27.9375,
+       -4.109375
+      ],
+      "lines": 2
+     }
+    },
+    {
+     "phase": "wide",
+     "n": 992,
+     "ok": 446,
+     "header": 992,
+     "full": 446,
+     "clear": 992,
+     "types": [
+      223,
+      223,
+      0,
+      0
+     ],
+     "first": {
+      "full": true,
+      "header": true,
+      "gap": 35.90625,
+      "box": [
+       183,
+       56
+      ],
+      "p": [
+       165,
+       30.59375,
+       165,
+       31
+      ],
+      "title": [
+       165,
+       14.296875,
+       165
+      ],
+      "font": "11px",
+      "spill": [
+       -1.296875,
+       0,
+       -27.9375,
+       -4.109375
+      ],
+      "lines": 2
+     }
+    },
+    {
+     "phase": "third",
+     "n": 992,
+     "ok": 992,
+     "header": 992,
+     "full": 992,
+     "clear": 992,
+     "types": [
+      248,
+      248,
+      248,
+      248
+     ],
+     "first": {
+      "full": true,
+      "header": true,
+      "gap": 35.90625,
+      "box": [
+       183,
+       62
+      ],
+      "p": [
+       171,
+       27,
+       171,
+       27
+      ],
+      "title": [
+       171,
+       13,
+       171
+      ],
+      "font": "11px",
+      "spill": [
+       -0.5,
+       -1,
+       -48.875,
+       -17
+      ],
+      "lines": 2
+     },
+     "preview": {
+      "full": true,
+      "header": true,
+      "gap": 35.90625,
+      "box": [
+       183,
+       62
+      ],
+      "p": [
+       171,
+       39.5,
+       171,
+       40
+      ],
+      "title": [
+       171,
+       13,
+       171
+      ],
+      "font": "11px",
+      "spill": [
+       -0.5,
+       -1,
+       -23.34375,
+       -4.5
+      ],
+      "lines": 3
+     }
+    }
+   ]
+  },
+  {
+   "view": "844x390",
+   "engine": "156.0.8078.79",
+   "study": [
+    {
+     "phase": "base",
+     "n": 992,
+     "ok": 488,
+     "header": 992,
+     "full": 488,
+     "clear": 992,
+     "types": [
+      244,
+      244,
+      0,
+      0
+     ],
+     "first": {
+      "full": true,
+      "header": true,
+      "gap": 38.3125,
+      "box": [
+       193,
+       56
+      ],
+      "p": [
+       175,
+       30.59375,
+       175,
+       31
+      ],
+      "title": [
+       175,
+       14.296875,
+       175
+      ],
+      "font": "11px",
+      "spill": [
+       -1.296875,
+       0,
+       -37.9375,
+       -4.109375
+      ],
+      "lines": 2
+     }
+    },
+    {
+     "phase": "wide",
+     "n": 992,
+     "ok": 488,
+     "header": 992,
+     "full": 488,
+     "clear": 992,
+     "types": [
+      244,
+      244,
+      0,
+      0
+     ],
+     "first": {
+      "full": true,
+      "header": true,
+      "gap": 38.3125,
+      "box": [
+       193,
+       56
+      ],
+      "p": [
+       175,
+       30.59375,
+       175,
+       31
+      ],
+      "title": [
+       175,
+       14.296875,
+       175
+      ],
+      "font": "11px",
+      "spill": [
+       -1.296875,
+       0,
+       -37.9375,
+       -4.109375
+      ],
+      "lines": 2
+     }
+    },
+    {
+     "phase": "third",
+     "n": 992,
+     "ok": 992,
+     "header": 992,
+     "full": 992,
+     "clear": 992,
+     "types": [
+      248,
+      248,
+      248,
+      248
+     ],
+     "first": {
+      "full": true,
+      "header": true,
+      "gap": 38.3125,
+      "box": [
+       193,
+       62
+      ],
+      "p": [
+       181,
+       27,
+       181,
+       27
+      ],
+      "title": [
+       181,
+       13,
+       181
+      ],
+      "font": "11px",
+      "spill": [
+       -0.5,
+       -1,
+       -58.875,
+       -17
+      ],
+      "lines": 2
+     },
+     "preview": {
+      "full": true,
+      "header": true,
+      "gap": 38.3125,
+      "box": [
+       193,
+       62
+      ],
+      "p": [
+       181,
+       39.5,
+       181,
+       40
+      ],
+      "title": [
+       181,
+       13,
+       181
+      ],
+      "font": "11px",
+      "spill": [
+       -0.5,
+       -1,
+       -33.34375,
+       -4.5
+      ],
+      "lines": 3
+     }
+    }
+   ]
+  },
+  {
+   "view": "320x568",
+   "engine": "26.5",
+   "study": [
+    {
+     "phase": "base",
+     "n": 992,
+     "ok": 50,
+     "header": 992,
+     "full": 50,
+     "clear": 992,
+     "types": [
+      25,
+      25,
+      0,
+      0
+     ],
+     "first": {
+      "full": false,
+      "header": true,
+      "gap": 27.515625,
+      "box": [
+       148,
+       56
+      ],
+      "p": [
+       130,
+       30.59375,
+       130,
+       44
+      ],
+      "title": [
+       130,
+       14.296875,
+       130
+      ],
+      "font": "11px",
+      "spill": [
+       12.6484375,
+       1.6484375,
+       -5.0008392333984375,
+       -4.109375
+      ],
+      "lines": 3
+     }
+    },
+    {
+     "phase": "wide",
+     "n": 992,
+     "ok": 228,
+     "header": 992,
+     "full": 228,
+     "clear": 992,
+     "types": [
+      114,
+      114,
+      0,
+      0
+     ],
+     "first": {
+      "full": true,
+      "header": true,
+      "gap": 9.765625,
+      "box": [
+       165.75,
+       56
+      ],
+      "p": [
+       147.75,
+       30.59375,
+       148,
+       31
+      ],
+      "title": [
+       147.75,
+       14.296875,
+       148
+      ],
+      "font": "11px",
+      "spill": [
+       -1.6484375,
+       1.6484375,
+       -12.674942016601562,
+       -4.109375
+      ],
+      "lines": 2
+     }
+    },
+    {
+     "phase": "third",
+     "n": 992,
+     "ok": 992,
+     "header": 992,
+     "full": 992,
+     "clear": 992,
+     "types": [
+      248,
+      248,
+      248,
+      248
+     ],
+     "first": {
+      "full": true,
+      "header": true,
+      "gap": 9.765625,
+      "box": [
+       165.75,
+       62
+      ],
+      "p": [
+       153.75,
+       27,
+       154,
+       27
+      ],
+      "title": [
+       153.75,
+       13,
+       154
+      ],
+      "font": "11px",
+      "spill": [
+       -0.75,
+       0.75,
+       -30.750839233398438,
+       -17
+      ],
+      "lines": 2
+     },
+     "preview": {
+      "full": true,
+      "header": true,
+      "gap": 9.765625,
+      "box": [
+       165.75,
+       62
+      ],
+      "p": [
+       153.75,
+       39.5,
+       154,
+       40
+      ],
+      "title": [
+       153.75,
+       13,
+       154
+      ],
+      "font": "11px",
+      "spill": [
+       -0.75,
+       0.75,
+       -6.243011474609375,
+       -4.5
+      ],
+      "lines": 3
+     }
+    }
+   ]
+  },
+  {
+   "view": "390x844",
+   "engine": "26.5",
+   "study": [
+    {
+     "phase": "base",
+     "n": 992,
+     "ok": 446,
+     "header": 992,
+     "full": 446,
+     "clear": 992,
+     "types": [
+      223,
+      223,
+      0,
+      0
+     ],
+     "first": {
+      "full": true,
+      "header": true,
+      "gap": 35.90625,
+      "box": [
+       183,
+       56
+      ],
+      "p": [
+       165,
+       30.59375,
+       165,
+       31
+      ],
+      "title": [
+       165,
+       14.296875,
+       165
+      ],
+      "font": "11px",
+      "spill": [
+       -1.6484375,
+       1.6484375,
+       -29.924942016601562,
+       -4.109375
+      ],
+      "lines": 2
+     }
+    },
+    {
+     "phase": "wide",
+     "n": 992,
+     "ok": 446,
+     "header": 992,
+     "full": 446,
+     "clear": 992,
+     "types": [
+      223,
+      223,
+      0,
+      0
+     ],
+     "first": {
+      "full": true,
+      "header": true,
+      "gap": 35.90625,
+      "box": [
+       183,
+       56
+      ],
+      "p": [
+       165,
+       30.59375,
+       165,
+       31
+      ],
+      "title": [
+       165,
+       14.296875,
+       165
+      ],
+      "font": "11px",
+      "spill": [
+       -1.6484375,
+       1.6484375,
+       -29.924942016601562,
+       -4.109375
+      ],
+      "lines": 2
+     }
+    },
+    {
+     "phase": "third",
+     "n": 992,
+     "ok": 992,
+     "header": 992,
+     "full": 992,
+     "clear": 992,
+     "types": [
+      248,
+      248,
+      248,
+      248
+     ],
+     "first": {
+      "full": true,
+      "header": true,
+      "gap": 35.90625,
+      "box": [
+       183,
+       62
+      ],
+      "p": [
+       171,
+       27,
+       171,
+       27
+      ],
+      "title": [
+       171,
+       13,
+       171
+      ],
+      "font": "11px",
+      "spill": [
+       -0.75,
+       0.75,
+       -48.00083923339844,
+       -17
+      ],
+      "lines": 2
+     },
+     "preview": {
+      "full": true,
+      "header": true,
+      "gap": 35.90625,
+      "box": [
+       183,
+       62
+      ],
+      "p": [
+       171,
+       39.5,
+       171,
+       40
+      ],
+      "title": [
+       171,
+       13,
+       171
+      ],
+      "font": "11px",
+      "spill": [
+       -0.75,
+       0.75,
+       -23.493011474609375,
+       -4.5
+      ],
+      "lines": 3
+     }
+    }
+   ]
+  },
+  {
+   "view": "844x390",
+   "engine": "26.5",
+   "study": [
+    {
+     "phase": "base",
+     "n": 992,
+     "ok": 488,
+     "header": 992,
+     "full": 488,
+     "clear": 992,
+     "types": [
+      244,
+      244,
+      0,
+      0
+     ],
+     "first": {
+      "full": true,
+      "header": true,
+      "gap": 38.3125,
+      "box": [
+       193,
+       56
+      ],
+      "p": [
+       175,
+       30.59375,
+       175,
+       31
+      ],
+      "title": [
+       175,
+       14.296875,
+       175
+      ],
+      "font": "11px",
+      "spill": [
+       -1.6484375,
+       1.6484375,
+       -39.92494201660156,
+       -4.109375
+      ],
+      "lines": 2
+     }
+    },
+    {
+     "phase": "wide",
+     "n": 992,
+     "ok": 488,
+     "header": 992,
+     "full": 488,
+     "clear": 992,
+     "types": [
+      244,
+      244,
+      0,
+      0
+     ],
+     "first": {
+      "full": true,
+      "header": true,
+      "gap": 38.3125,
+      "box": [
+       193,
+       56
+      ],
+      "p": [
+       175,
+       30.59375,
+       175,
+       31
+      ],
+      "title": [
+       175,
+       14.296875,
+       175
+      ],
+      "font": "11px",
+      "spill": [
+       -1.6484375,
+       1.6484375,
+       -39.92494201660156,
+       -4.109375
+      ],
+      "lines": 2
+     }
+    },
+    {
+     "phase": "third",
+     "n": 992,
+     "ok": 992,
+     "header": 992,
+     "full": 992,
+     "clear": 992,
+     "types": [
+      248,
+      248,
+      248,
+      248
+     ],
+     "first": {
+      "full": true,
+      "header": true,
+      "gap": 38.3125,
+      "box": [
+       193,
+       62
+      ],
+      "p": [
+       181,
+       27,
+       181,
+       27
+      ],
+      "title": [
+       181,
+       13,
+       181
+      ],
+      "font": "11px",
+      "spill": [
+       -0.75,
+       0.75,
+       -58.00083923339844,
+       -17
+      ],
+      "lines": 2
+     },
+     "preview": {
+      "full": true,
+      "header": true,
+      "gap": 38.3125,
+      "box": [
+       193,
+       62
+      ],
+      "p": [
+       181,
+       39.5,
+       181,
+       40
+      ],
+      "title": [
+       181,
+       13,
+       181
+      ],
+      "font": "11px",
+      "spill": [
+       -0.75,
+       0.75,
+       -33.493011474609375,
+       -4.5
+      ],
+      "lines": 3
+     }
+    }
+   ]
+  }
+ ],
+ "sit": [
+  {
+   "view": "320x568",
+   "engine": "156.0.8078.79",
+   "actual": {
+    "board": [
+     27,
+     440.3125,
+     148,
+     56
+    ],
+    "living": [
+     19,
+     437.3125,
+     284,
+     62
+    ],
+    "door": [
+     202.515625,
+     451.3125,
+     38,
+     48
+    ],
+    "label": [
+     229,
+     441.3125,
+     66,
+     16.5
+    ],
+    "text": [
+     40,
+     461.609375,
+     120.125,
+     43.59375
+    ],
+    "cut": true,
+    "seated": [
+     {
+      "person": "kiki",
+      "face": [
+       159.3125,
+       466.3125,
+       28,
+       28
+      ],
+      "badge": [
+       174.3125,
+       458.3125,
+       21,
+       14
+      ],
+      "board": [
+       15.6875,
+       28
+      ],
+      "door": [
+       -15.203125,
+       28
+      ],
+      "label": [
+       -41.6875,
+       -8.5
+      ],
+      "badgeLabel": [
+       -33.6875,
+       -0.5
+      ],
+      "text": [
+       0.8125,
+       28
+      ]
+     },
+     {
+      "person": "kyuko",
+      "face": [
+       267,
+       466.3125,
+       28,
+       28
+      ],
+      "badge": [
+       286.734375,
+       458.3125,
+       16.265625,
+       14
+      ],
+      "board": [
+       -92,
+       28
+      ],
+      "door": [
+       -26.484375,
+       28
+      ],
+      "label": [
+       28,
+       -8.5
+      ],
+      "badgeLabel": [
+       8.265625,
+       -0.5
+      ],
+      "text": [
+       -106.875,
+       28
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "view": "390x844",
+   "engine": "156.0.8078.79",
+   "actual": {
+    "board": [
+     27,
+     402.375,
+     183,
+     56
+    ],
+    "living": [
+     19,
+     399.375,
+     354,
+     62
+    ],
+    "door": [
+     245.90625,
+     413.375,
+     38,
+     48
+    ],
+    "label": [
+     299,
+     403.375,
+     66,
+     16.5
+    ],
+    "text": [
+     40,
+     423.671875,
+     122.0625,
+     29.296875
+    ],
+    "cut": false,
+    "seated": [
+     {
+      "person": "kiki",
+      "face": [
+       188.71875,
+       428.375,
+       28,
+       28
+      ],
+      "badge": [
+       203.71875,
+       420.375,
+       21,
+       14
+      ],
+      "board": [
+       21.28125,
+       28
+      ],
+      "door": [
+       -29.1875,
+       28
+      ],
+      "label": [
+       -82.28125,
+       -8.5
+      ],
+      "badgeLabel": [
+       -74.28125,
+       -0.5
+      ],
+      "text": [
+       -26.65625,
+       24.59375
+      ]
+     },
+     {
+      "person": "kyuko",
+      "face": [
+       337,
+       428.375,
+       28,
+       28
+      ],
+      "badge": [
+       356.734375,
+       420.375,
+       16.265625,
+       14
+      ],
+      "board": [
+       -127,
+       28
+      ],
+      "door": [
+       -53.09375,
+       28
+      ],
+      "label": [
+       28,
+       -8.5
+      ],
+      "badgeLabel": [
+       8.265625,
+       -0.5
+      ],
+      "text": [
+       -174.9375,
+       24.59375
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "view": "844x390",
+   "engine": "156.0.8078.79",
+   "actual": {
+    "board": [
+     65.515625,
+     257,
+     193,
+     56
+    ],
+    "living": [
+     57.515625,
+     254,
+     374,
+     62
+    ],
+    "door": [
+     296.828125,
+     268,
+     38,
+     48
+    ],
+    "label": [
+     357.515625,
+     258,
+     66,
+     16.5
+    ],
+    "text": [
+     78.515625,
+     278.296875,
+     122.0625,
+     29.296875
+    ],
+    "cut": false,
+    "seated": [
+     {
+      "person": "kiki",
+      "face": [
+       235.625,
+       283,
+       28,
+       28
+      ],
+      "badge": [
+       250.625,
+       275,
+       21,
+       14
+      ],
+      "board": [
+       22.890625,
+       28
+      ],
+      "door": [
+       -33.203125,
+       28
+      ],
+      "label": [
+       -93.890625,
+       -8.5
+      ],
+      "badgeLabel": [
+       -85.890625,
+       -0.5
+      ],
+      "text": [
+       -35.046875,
+       24.59375
+      ]
+     },
+     {
+      "person": "kyuko",
+      "face": [
+       395.515625,
+       283,
+       28,
+       28
+      ],
+      "badge": [
+       415.25,
+       275,
+       16.265625,
+       14
+      ],
+      "board": [
+       -137,
+       28
+      ],
+      "door": [
+       -60.6875,
+       28
+      ],
+      "label": [
+       28,
+       -8.5
+      ],
+      "badgeLabel": [
+       8.265625,
+       -0.5
+      ],
+      "text": [
+       -194.9375,
+       24.59375
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "map": [
+  {
+   "d": "map-current",
+   "n": 3,
+   "frames": [
+    {
+     "n": "t375-いつもの.json",
+     "w": 375,
+     "h": 667,
+     "ui": "false",
+     "market": {
+      "x": 259.6875,
+      "y": 380.1875,
+      "right": 367.6875,
+      "bottom": 419.1875,
+      "w": 108,
+      "h": 39
+     },
+     "clinic": {
+      "x": 199,
+      "y": 345,
+      "right": 267.140625,
+      "bottom": 379,
+      "w": 68.140625,
+      "h": 34
+     },
+     "overlap": [
+      7.453125,
+      -1.1875
+     ],
+     "text": [
+      -20.546875,
+      -21.09375
+     ]
+    },
+    {
+     "n": "t375-カード部屋に大勢.json",
+     "w": 375,
+     "h": 667,
+     "ui": "false",
+     "market": {
+      "x": 259.6875,
+      "y": 380.1875,
+      "right": 367.6875,
+      "bottom": 419.1875,
+      "w": 108,
+      "h": 39
+     },
+     "clinic": {
+      "x": 193,
+      "y": 363,
+      "right": 261.140625,
+      "bottom": 397,
+      "w": 68.140625,
+      "h": 34
+     },
+     "overlap": [
+      1.453125,
+      16.8125
+     ],
+     "text": [
+      -26.546875,
+      -3.09375
+     ]
+    },
+    {
+     "n": "t375-散らばる.json",
+     "w": 375,
+     "h": 667,
+     "ui": "false",
+     "market": {
+      "x": 259.6875,
+      "y": 380.1875,
+      "right": 367.6875,
+      "bottom": 419.1875,
+      "w": 108,
+      "h": 39
+     },
+     "clinic": {
+      "x": 193,
+      "y": 357,
+      "right": 261.140625,
+      "bottom": 391,
+      "w": 68.140625,
+      "h": 34
+     },
+     "overlap": [
+      1.453125,
+      10.8125
+     ],
+     "text": [
+      -26.546875,
+      -9.09375
+     ]
+    }
+   ]
+  },
+  {
+   "d": "map-modern",
+   "n": 14,
+   "frames": [
+    {
+     "n": "t320-いつもの.json",
+     "w": 320,
+     "h": 568,
+     "ui": null,
+     "market": {
+      "x": 215.21875,
+      "y": 170.75,
+      "right": 303.234375,
+      "bottom": 203.75,
+      "w": 88.015625,
+      "h": 33
+     },
+     "clinic": {
+      "x": 146,
+      "y": 181,
+      "right": 210.140625,
+      "bottom": 206.796875,
+      "w": 64.140625,
+      "h": 25.796875
+     },
+     "overlap": [
+      -5.078125,
+      22.75
+     ],
+     "text": [
+      -26.078125,
+      10.75
+     ]
+    },
+    {
+     "n": "t320-カード部屋に大勢.json",
+     "w": 320,
+     "h": 568,
+     "ui": null,
+     "market": {
+      "x": 215.21875,
+      "y": 170.75,
+      "right": 303.234375,
+      "bottom": 203.75,
+      "w": 88.015625,
+      "h": 33
+     },
+     "clinic": {
+      "x": 146,
+      "y": 181,
+      "right": 210.140625,
+      "bottom": 206.796875,
+      "w": 64.140625,
+      "h": 25.796875
+     },
+     "overlap": [
+      -5.078125,
+      22.75
+     ],
+     "text": [
+      -26.078125,
+      10.75
+     ]
+    },
+    {
+     "n": "t320-散らばる.json",
+     "w": 320,
+     "h": 568,
+     "ui": null,
+     "market": {
+      "x": 215.21875,
+      "y": 297.75,
+      "right": 303.234375,
+      "bottom": 330.75,
+      "w": 88.015625,
+      "h": 33
+     },
+     "clinic": {
+      "x": 164,
+      "y": 272,
+      "right": 228.140625,
+      "bottom": 297.796875,
+      "w": 64.140625,
+      "h": 25.796875
+     },
+     "overlap": [
+      12.921875,
+      0.046875
+     ],
+     "text": [
+      -8.078125,
+      -12.75
+     ]
+    },
+    {
+     "n": "t375-いつもの.json",
+     "w": 375,
+     "h": 667,
+     "ui": null,
+     "market": {
+      "x": 249.15625,
+      "y": 219.671875,
+      "right": 357.15625,
+      "bottom": 258.671875,
+      "w": 108,
+      "h": 39
+     },
+     "clinic": {
+      "x": 179,
+      "y": 208,
+      "right": 247.140625,
+      "bottom": 242,
+      "w": 68.140625,
+      "h": 34
+     },
+     "overlap": [
+      -2.015625,
+      22.328125
+     ],
+     "text": [
+      -30.015625,
+      2.421875
+     ]
+    },
+    {
+     "n": "t375-カード部屋に大勢.json",
+     "w": 375,
+     "h": 667,
+     "ui": null,
+     "market": {
+      "x": 249.15625,
+      "y": 219.671875,
+      "right": 357.15625,
+      "bottom": 258.671875,
+      "w": 108,
+      "h": 39
+     },
+     "clinic": {
+      "x": 179,
+      "y": 208,
+      "right": 247.140625,
+      "bottom": 242,
+      "w": 68.140625,
+      "h": 34
+     },
+     "overlap": [
+      -2.015625,
+      22.328125
+     ],
+     "text": [
+      -30.015625,
+      2.421875
+     ]
+    },
+    {
+     "n": "t375-散らばる.json",
+     "w": 375,
+     "h": 667,
+     "ui": null,
+     "market": {
+      "x": 249.15625,
+      "y": 366.671875,
+      "right": 357.15625,
+      "bottom": 405.671875,
+      "w": 108,
+      "h": 39
+     },
+     "clinic": {
+      "x": 179,
+      "y": 367,
+      "right": 247.140625,
+      "bottom": 401,
+      "w": 68.140625,
+      "h": 34
+     },
+     "overlap": [
+      -2.015625,
+      34
+     ],
+     "text": [
+      -30.015625,
+      14.421875
+     ]
+    },
+    {
+     "n": "t390-8人とも家.json",
+     "w": 390,
+     "h": 844,
+     "ui": null,
+     "market": {
+      "x": 263.875,
+      "y": 511.4375,
+      "right": 371.875,
+      "bottom": 550.4375,
+      "w": 108,
+      "h": 39
+     },
+     "clinic": {
+      "x": 215,
+      "y": 464,
+      "right": 283.140625,
+      "bottom": 508,
+      "w": 68.140625,
+      "h": 44
+     },
+     "overlap": [
+      19.265625,
+      -3.4375
+     ],
+     "text": [
+      -8.734375,
+      -28.34375
+     ]
+    },
+    {
+     "n": "t390-いつもの.json",
+     "w": 390,
+     "h": 844,
+     "ui": null,
+     "market": {
+      "x": 263.875,
+      "y": 274.4375,
+      "right": 371.875,
+      "bottom": 313.4375,
+      "w": 108,
+      "h": 39
+     },
+     "clinic": {
+      "x": 233,
+      "y": 227,
+      "right": 301.140625,
+      "bottom": 271,
+      "w": 68.140625,
+      "h": 44
+     },
+     "overlap": [
+      37.265625,
+      -3.4375
+     ],
+     "text": [
+      9.265625,
+      -28.34375
+     ]
+    },
+    {
+     "n": "t390-カード部屋に大勢.json",
+     "w": 390,
+     "h": 844,
+     "ui": null,
+     "market": {
+      "x": 263.875,
+      "y": 274.4375,
+      "right": 371.875,
+      "bottom": 313.4375,
+      "w": 108,
+      "h": 39
+     },
+     "clinic": {
+      "x": 233,
+      "y": 227,
+      "right": 301.140625,
+      "bottom": 271,
+      "w": 68.140625,
+      "h": 44
+     },
+     "overlap": [
+      37.265625,
+      -3.4375
+     ],
+     "text": [
+      9.265625,
+      -28.34375
+     ]
+    },
+    {
+     "n": "t390-散らばる.json",
+     "w": 390,
+     "h": 844,
+     "ui": null,
+     "market": {
+      "x": 263.875,
+      "y": 460.4375,
+      "right": 371.875,
+      "bottom": 499.4375,
+      "w": 108,
+      "h": 39
+     },
+     "clinic": {
+      "x": 191,
+      "y": 431,
+      "right": 259.140625,
+      "bottom": 475,
+      "w": 68.140625,
+      "h": 44
+     },
+     "overlap": [
+      -4.734375,
+      14.5625
+     ],
+     "text": [
+      -32.734375,
+      -10.34375
+     ]
+    },
+    {
+     "n": "y844-8人とも家.json",
+     "w": 844,
+     "h": 390,
+     "ui": null,
+     "market": {
+      "x": 730.75,
+      "y": 295.0625,
+      "right": 836.75,
+      "bottom": 328.0625,
+      "w": 106,
+      "h": 33
+     },
+     "clinic": {
+      "x": 504,
+      "y": 273,
+      "right": 568.140625,
+      "bottom": 298.796875,
+      "w": 64.140625,
+      "h": 25.796875
+     },
+     "overlap": [
+      -162.609375,
+      3.734375
+     ],
+     "text": [
+      -187.609375,
+      -9.0625
+     ]
+    },
+    {
+     "n": "y844-いつもの.json",
+     "w": 844,
+     "h": 390,
+     "ui": null,
+     "market": {
+      "x": 730.75,
+      "y": 170.0625,
+      "right": 836.75,
+      "bottom": 203.0625,
+      "w": 106,
+      "h": 33
+     },
+     "clinic": {
+      "x": 504,
+      "y": 148,
+      "right": 568.140625,
+      "bottom": 173.796875,
+      "w": 64.140625,
+      "h": 25.796875
+     },
+     "overlap": [
+      -162.609375,
+      3.734375
+     ],
+     "text": [
+      -187.609375,
+      -9.0625
+     ]
+    },
+    {
+     "n": "y844-カード部屋に大勢.json",
+     "w": 844,
+     "h": 390,
+     "ui": null,
+     "market": {
+      "x": 730.75,
+      "y": 170.0625,
+      "right": 836.75,
+      "bottom": 203.0625,
+      "w": 106,
+      "h": 33
+     },
+     "clinic": {
+      "x": 504,
+      "y": 148,
+      "right": 568.140625,
+      "bottom": 173.796875,
+      "w": 64.140625,
+      "h": 25.796875
+     },
+     "overlap": [
+      -162.609375,
+      3.734375
+     ],
+     "text": [
+      -187.609375,
+      -9.0625
+     ]
+    },
+    {
+     "n": "y844-散らばる.json",
+     "w": 844,
+     "h": 390,
+     "ui": null,
+     "market": {
+      "x": 349.75,
+      "y": 246.0625,
+      "right": 455.75,
+      "bottom": 279.0625,
+      "w": 106,
+      "h": 33
+     },
+     "clinic": {
+      "x": 123,
+      "y": 224,
+      "right": 187.140625,
+      "bottom": 249.796875,
+      "w": 64.140625,
+      "h": 25.796875
+     },
+     "overlap": [
+      -162.609375,
+      3.734375
+     ],
+     "text": [
+      -187.609375,
+      -9.0625
+     ]
+    }
+   ]
+  },
+  {
+   "d": "modern-final",
+   "n": 14,
+   "frames": [
+    {
+     "n": "t320-いつもの.json",
+     "w": 320,
+     "h": 568,
+     "ui": null,
+     "market": {
+      "x": 215.21875,
+      "y": 170.75,
+      "right": 303.234375,
+      "bottom": 203.75,
+      "w": 88.015625,
+      "h": 33
+     },
+     "clinic": {
+      "x": 146.4375,
+      "y": 181,
+      "right": 210.578125,
+      "bottom": 206.796875,
+      "w": 64.140625,
+      "h": 25.796875
+     },
+     "overlap": [
+      -4.640625,
+      22.75
+     ],
+     "text": [
+      -25.640625,
+      10.75
+     ]
+    },
+    {
+     "n": "t320-カード部屋に大勢.json",
+     "w": 320,
+     "h": 568,
+     "ui": null,
+     "market": {
+      "x": 215.21875,
+      "y": 170.75,
+      "right": 303.234375,
+      "bottom": 203.75,
+      "w": 88.015625,
+      "h": 33
+     },
+     "clinic": {
+      "x": 146.4375,
+      "y": 181,
+      "right": 210.578125,
+      "bottom": 206.796875,
+      "w": 64.140625,
+      "h": 25.796875
+     },
+     "overlap": [
+      -4.640625,
+      22.75
+     ],
+     "text": [
+      -25.640625,
+      10.75
+     ]
+    },
+    {
+     "n": "t320-散らばる.json",
+     "w": 320,
+     "h": 568,
+     "ui": null,
+     "market": {
+      "x": 215.21875,
+      "y": 297.75,
+      "right": 303.234375,
+      "bottom": 330.75,
+      "w": 88.015625,
+      "h": 33
+     },
+     "clinic": {
+      "x": 164.4375,
+      "y": 272,
+      "right": 228.578125,
+      "bottom": 297.796875,
+      "w": 64.140625,
+      "h": 25.796875
+     },
+     "overlap": [
+      13.359375,
+      0.046875
+     ],
+     "text": [
+      -7.640625,
+      -12.75
+     ]
+    },
+    {
+     "n": "t375-いつもの.json",
+     "w": 375,
+     "h": 667,
+     "ui": null,
+     "market": {
+      "x": 249.15625,
+      "y": 219.671875,
+      "right": 357.15625,
+      "bottom": 258.671875,
+      "w": 108,
+      "h": 39
+     },
+     "clinic": {
+      "x": 178.625,
+      "y": 208.4375,
+      "right": 246.765625,
+      "bottom": 242.4375,
+      "w": 68.140625,
+      "h": 34
+     },
+     "overlap": [
+      -2.390625,
+      22.765625
+     ],
+     "text": [
+      -30.390625,
+      2.859375
+     ]
+    },
+    {
+     "n": "t375-カード部屋に大勢.json",
+     "w": 375,
+     "h": 667,
+     "ui": null,
+     "market": {
+      "x": 249.15625,
+      "y": 219.671875,
+      "right": 357.15625,
+      "bottom": 258.671875,
+      "w": 108,
+      "h": 39
+     },
+     "clinic": {
+      "x": 178.625,
+      "y": 208.4375,
+      "right": 246.765625,
+      "bottom": 242.4375,
+      "w": 68.140625,
+      "h": 34
+     },
+     "overlap": [
+      -2.390625,
+      22.765625
+     ],
+     "text": [
+      -30.390625,
+      2.859375
+     ]
+    },
+    {
+     "n": "t375-散らばる.json",
+     "w": 375,
+     "h": 667,
+     "ui": null,
+     "market": {
+      "x": 249.15625,
+      "y": 366.671875,
+      "right": 357.15625,
+      "bottom": 405.671875,
+      "w": 108,
+      "h": 39
+     },
+     "clinic": {
+      "x": 178.625,
+      "y": 367.4375,
+      "right": 246.765625,
+      "bottom": 401.4375,
+      "w": 68.140625,
+      "h": 34
+     },
+     "overlap": [
+      -2.390625,
+      34
+     ],
+     "text": [
+      -30.390625,
+      14.859375
+     ]
+    },
+    {
+     "n": "t390-8人とも家.json",
+     "w": 390,
+     "h": 844,
+     "ui": null,
+     "market": {
+      "x": 263.875,
+      "y": 511.4375,
+      "right": 371.875,
+      "bottom": 550.4375,
+      "w": 108,
+      "h": 39
+     },
+     "clinic": {
+      "x": 215.46875,
+      "y": 463.515625,
+      "right": 283.609375,
+      "bottom": 507.515625,
+      "w": 68.140625,
+      "h": 44
+     },
+     "overlap": [
+      19.734375,
+      -3.921875
+     ],
+     "text": [
+      -8.265625,
+      -28.828125
+     ]
+    },
+    {
+     "n": "t390-いつもの.json",
+     "w": 390,
+     "h": 844,
+     "ui": null,
+     "market": {
+      "x": 263.875,
+      "y": 274.4375,
+      "right": 371.875,
+      "bottom": 313.4375,
+      "w": 108,
+      "h": 39
+     },
+     "clinic": {
+      "x": 233.46875,
+      "y": 226.515625,
+      "right": 301.609375,
+      "bottom": 270.515625,
+      "w": 68.140625,
+      "h": 44
+     },
+     "overlap": [
+      37.734375,
+      -3.921875
+     ],
+     "text": [
+      9.734375,
+      -28.828125
+     ]
+    },
+    {
+     "n": "t390-カード部屋に大勢.json",
+     "w": 390,
+     "h": 844,
+     "ui": null,
+     "market": {
+      "x": 263.875,
+      "y": 274.4375,
+      "right": 371.875,
+      "bottom": 313.4375,
+      "w": 108,
+      "h": 39
+     },
+     "clinic": {
+      "x": 233.46875,
+      "y": 226.515625,
+      "right": 301.609375,
+      "bottom": 270.515625,
+      "w": 68.140625,
+      "h": 44
+     },
+     "overlap": [
+      37.734375,
+      -3.921875
+     ],
+     "text": [
+      9.734375,
+      -28.828125
+     ]
+    },
+    {
+     "n": "t390-散らばる.json",
+     "w": 390,
+     "h": 844,
+     "ui": null,
+     "market": {
+      "x": 263.875,
+      "y": 460.4375,
+      "right": 371.875,
+      "bottom": 499.4375,
+      "w": 108,
+      "h": 39
+     },
+     "clinic": {
+      "x": 191.46875,
+      "y": 430.515625,
+      "right": 259.609375,
+      "bottom": 474.515625,
+      "w": 68.140625,
+      "h": 44
+     },
+     "overlap": [
+      -4.265625,
+      14.078125
+     ],
+     "text": [
+      -32.265625,
+      -10.828125
+     ]
+    },
+    {
+     "n": "y844-8人とも家.json",
+     "w": 844,
+     "h": 390,
+     "ui": null,
+     "market": {
+      "x": 730.75,
+      "y": 295.0625,
+      "right": 836.75,
+      "bottom": 328.0625,
+      "w": 106,
+      "h": 33
+     },
+     "clinic": {
+      "x": 504.265625,
+      "y": 272.515625,
+      "right": 568.40625,
+      "bottom": 298.3125,
+      "w": 64.140625,
+      "h": 25.796875
+     },
+     "overlap": [
+      -162.34375,
+      3.25
+     ],
+     "text": [
+      -187.34375,
+      -9.546875
+     ]
+    },
+    {
+     "n": "y844-いつもの.json",
+     "w": 844,
+     "h": 390,
+     "ui": null,
+     "market": {
+      "x": 730.75,
+      "y": 170.0625,
+      "right": 836.75,
+      "bottom": 203.0625,
+      "w": 106,
+      "h": 33
+     },
+     "clinic": {
+      "x": 504.265625,
+      "y": 147.515625,
+      "right": 568.40625,
+      "bottom": 173.3125,
+      "w": 64.140625,
+      "h": 25.796875
+     },
+     "overlap": [
+      -162.34375,
+      3.25
+     ],
+     "text": [
+      -187.34375,
+      -9.546875
+     ]
+    },
+    {
+     "n": "y844-カード部屋に大勢.json",
+     "w": 844,
+     "h": 390,
+     "ui": null,
+     "market": {
+      "x": 730.75,
+      "y": 170.0625,
+      "right": 836.75,
+      "bottom": 203.0625,
+      "w": 106,
+      "h": 33
+     },
+     "clinic": {
+      "x": 504.265625,
+      "y": 147.515625,
+      "right": 568.40625,
+      "bottom": 173.3125,
+      "w": 64.140625,
+      "h": 25.796875
+     },
+     "overlap": [
+      -162.34375,
+      3.25
+     ],
+     "text": [
+      -187.34375,
+      -9.546875
+     ]
+    },
+    {
+     "n": "y844-散らばる.json",
+     "w": 844,
+     "h": 390,
+     "ui": null,
+     "market": {
+      "x": 349.75,
+      "y": 246.0625,
+      "right": 455.75,
+      "bottom": 279.0625,
+      "w": 106,
+      "h": 33
+     },
+     "clinic": {
+      "x": 123.265625,
+      "y": 223.515625,
+      "right": 187.40625,
+      "bottom": 249.3125,
+      "w": 64.140625,
+      "h": 25.796875
+     },
+     "overlap": [
+      -162.34375,
+      3.25
+     ],
+     "text": [
+      -187.34375,
+      -9.546875
+     ]
+    }
+   ]
+  }
+ ],
+ "calendar": {
+  "boundaries": [
+   {
+    "k": "winter",
+    "a": "2026-12-01",
+    "b": "2027-03-01",
+    "test": [
+     false,
+     true,
+     true,
+     false
+    ],
+    "ok": true
+   },
+   {
+    "k": "christmas",
+    "a": "2026-12-20",
+    "b": "2026-12-26",
+    "test": [
+     false,
+     true,
+     true,
+     false
+    ],
+    "ok": true
+   },
+   {
+    "k": "newyear",
+    "a": "2027-01-01",
+    "b": "2027-01-08",
+    "test": [
+     false,
+     true,
+     true,
+     false
+    ],
+    "ok": true
+   },
+   {
+    "k": "leap",
+    "a": "2027-12-01",
+    "b": "2028-03-01",
+    "test": [
+     false,
+     true,
+     true,
+     false
+    ],
+    "ok": true
+   }
+  ],
+  "records": [
+   {
+    "id": "erubin-mua-w-winter",
+    "key": "erubin-mua",
+    "when": "winter",
+    "ok": true,
+    "added": 1,
+    "result": [
+     -1,
+     16,
+     16,
+     -1,
+     -1
+    ],
+    "lines": [
+     {
+      "who": "みゅあ",
+      "text": "寒すぎ〜！ 手がこおる〜"
+     },
+     {
+      "who": "えるびん",
+      "text": "あたたかい紅茶をいれようか、みゅあちゃん"
+     }
+    ]
+   },
+   {
+    "id": "dra-momosuke-w-winter",
+    "key": "dra-momosuke",
+    "when": "winter",
+    "ok": true,
+    "added": 1,
+    "result": [
+     -1,
+     16,
+     16,
+     -1,
+     -1
+    ],
+    "lines": [
+     {
+      "who": "ももすけ",
+      "text": "雪が降ったら、雪合戦しよ！！"
+     },
+     {
+      "who": "ドラ",
+      "text": "おでは雪だるま係だな。膝にやさしいからな"
+     }
+    ]
+   },
+   {
+    "id": "kiki-kyuko-w-winter",
+    "key": "kiki-kyuko",
+    "when": "winter",
+    "ok": true,
+    "added": 1,
+    "result": [
+     -1,
+     16,
+     16,
+     -1,
+     -1
+    ],
+    "lines": [
+     {
+      "who": "きき",
+      "text": "寒い日は、こたつでゆっくりしたいでつね"
+     },
+     {
+      "who": "きゅうこ",
+      "text": "分かるぅ。こたつで育成が最強だよぉ笑"
+     }
+    ]
+   },
+   {
+    "id": "atsu-sorashido-w-winter",
+    "key": "atsu-sorashido",
+    "when": "winter",
+    "ok": true,
+    "added": 1,
+    "result": [
+     -1,
+     16,
+     16,
+     -1,
+     -1
+    ],
+    "lines": [
+     {
+      "who": "ソラシド",
+      "text": "寒いです・・・！ 沖縄はこんなに寒くないですよ"
+     },
+     {
+      "who": "あつ",
+      "text": "上着貸そうか？笑"
+     }
+    ]
+   },
+   {
+    "id": "momosuke-mua-w-christmas",
+    "key": "momosuke-mua",
+    "when": "christmas",
+    "ok": true,
+    "added": 1,
+    "result": [
+     -1,
+     37,
+     37,
+     -1,
+     -1
+    ],
+    "lines": [
+     {
+      "who": "みゅあ",
+      "text": "もうすぐクリスマスぢゃん！ もも、プレゼント何がいい？"
+     },
+     {
+      "who": "ももすけ",
+      "text": "キラキラのやつ！！ みゅあねぇは？"
+     }
+    ]
+   },
+   {
+    "id": "erubin-kiki-w-christmas",
+    "key": "erubin-kiki",
+    "when": "christmas",
+    "ok": true,
+    "added": 1,
+    "result": [
+     -1,
+     16,
+     16,
+     -1,
+     -1
+    ],
+    "lines": [
+     {
+      "who": "えるびん",
+      "text": "ツリーの飾りつけ、一緒にやろうか"
+     },
+     {
+      "who": "きき",
+      "text": "はい♪ てっぺんの星は、えるびんさんにお願いしまつ"
+     }
+    ]
+   },
+   {
+    "id": "dra-kyuko-w-christmas",
+    "key": "dra-kyuko",
+    "when": "christmas",
+    "ok": true,
+    "added": 1,
+    "result": [
+     -1,
+     16,
+     16,
+     -1,
+     -1
+    ],
+    "lines": [
+     {
+      "who": "ドラ",
+      "text": "クリスマスのケーキは、おでが切ってやるからな"
+     },
+     {
+      "who": "きゅうこ",
+      "text": "大きさ、ちゃんとそろえてねぇ笑"
+     }
+    ]
+   },
+   {
+    "id": "atsu-sorashido-w-christmas",
+    "key": "atsu-sorashido",
+    "when": "christmas",
+    "ok": true,
+    "added": 1,
+    "result": [
+     -1,
+     37,
+     37,
+     -1,
+     -1
+    ],
+    "lines": [
+     {
+      "who": "あつ",
+      "text": "クリスマスもHELLやる？笑"
+     },
+     {
+      "who": "ソラシド",
+      "text": "もちろんです・・・！ サンタも驚く記録を出します！"
+     }
+    ]
+   },
+   {
+    "id": "kiki-mua-w-newyear",
+    "key": "kiki-mua",
+    "when": "newyear",
+    "ok": true,
+    "added": 1,
+    "result": [
+     -1,
+     16,
+     16,
+     -1,
+     -1
+    ],
+    "lines": [
+     {
+      "who": "みゅあ",
+      "text": "あけおめ〜！ ひめちん、今年もよろしくね♪"
+     },
+     {
+      "who": "きき",
+      "text": "あけましておめでとうございまつ。今年もよろしくお願いしまつ♪"
+     }
+    ]
+   },
+   {
+    "id": "atsu-momosuke-w-newyear",
+    "key": "atsu-momosuke",
+    "when": "newyear",
+    "ok": true,
+    "added": 1,
+    "result": [
+     -1,
+     16,
+     16,
+     -1,
+     -1
+    ],
+    "lines": [
+     {
+      "who": "ももすけ",
+      "text": "おみくじ、大吉だった！！"
+     },
+     {
+      "who": "あつ",
+      "text": "俺も大吉笑 今年はいけるね！"
+     }
+    ]
+   },
+   {
+    "id": "dra-sorashido-w-newyear",
+    "key": "dra-sorashido",
+    "when": "newyear",
+    "ok": true,
+    "added": 1,
+    "result": [
+     -1,
+     16,
+     16,
+     -1,
+     -1
+    ],
+    "lines": [
+     {
+      "who": "ドラ",
+      "text": "お正月のおもち、何個食べた？"
+     },
+     {
+      "who": "ソラシド",
+      "text": "8個です！ ちゃんと数えてたので笑"
+     }
+    ]
+   },
+   {
+    "id": "erubin-kyuko-w-newyear",
+    "key": "erubin-kyuko",
+    "when": "newyear",
+    "ok": true,
+    "added": 1,
+    "result": [
+     -1,
+     37,
+     37,
+     -1,
+     -1
+    ],
+    "lines": [
+     {
+      "who": "きゅうこ",
+      "text": "今年の目標、決めた？"
+     },
+     {
+      "who": "えるびん",
+      "text": "みんなが楽しく遊べること、かな"
+     }
+    ]
+   }
+  ]
+ },
+ "chips": {
+  "rows": [
+   {
+    "at": 416,
+    "data": [
+     {
+      "text": "🤝 きき・みゅあ・友情Lv +8 ✦ ✦ ✦",
+      "visible": false,
+      "box": [
+       281,
+       59,
+       94,
+       20
+      ]
+     }
+    ]
+   },
+   {
+    "at": 633,
+    "data": [
+     {
+      "text": "🤝 きき・みゅあ・友情Lv +8 ✦ ✦ ✦",
+      "visible": true,
+      "box": [
+       218,
+       51,
+       162,
+       35
+      ]
+     }
+    ]
+   },
+   {
+    "at": 2407,
+    "data": [
+     {
+      "text": "🤝 きき・みゅあ・友情Lv +8 ✦ ✦ ✦",
+      "visible": false,
+      "box": [
+       223,
+       50,
+       157,
+       34
+      ]
+     }
+    ]
+   },
+   {
+    "at": 2623,
+    "data": [
+     {
+      "text": "💗 きき・仲良し度 +13 ♥ ♥ ♥",
+      "visible": false,
+      "box": [
+       292,
+       59,
+       85,
+       20
+      ]
+     }
+    ]
+   },
+   {
+    "at": 2708,
+    "data": [
+     {
+      "text": "💗 きき・仲良し度 +13 ♥ ♥ ♥",
+      "visible": true,
+      "box": [
+       242,
+       53,
+       138,
+       33
+      ]
+     }
+    ]
+   },
+   {
+    "at": 4640,
+    "data": [
+     {
+      "text": "💗 きき・仲良し度 +13 ♥ ♥ ♥",
+      "visible": false,
+      "box": [
+       238,
+       50,
+       142,
+       34
+      ]
+     }
+    ]
+   },
+   {
+    "at": 4842,
+    "data": [
+     {
+      "text": "💗 みゅあ・仲良し度 +25 ♥ ♥ ♥",
+      "visible": false,
+      "box": [
+       285,
+       59,
+       91,
+       20
+      ]
+     }
+    ]
+   },
+   {
+    "at": 4923,
+    "data": [
+     {
+      "text": "💗 みゅあ・仲良し度 +25 ♥ ♥ ♥",
+      "visible": true,
+      "box": [
+       233,
+       53,
+       146,
+       33
+      ]
+     }
+    ]
+   },
+   {
+    "at": 6857,
+    "data": [
+     {
+      "text": "💗 みゅあ・仲良し度 +25 ♥ ♥ ♥",
+      "visible": false,
+      "box": [
+       229,
+       50,
+       151,
+       34
+      ]
+     }
+    ]
+   },
+   {
+    "at": 7057,
+    "data": []
+   }
+  ],
+  "checks": [],
+  "start": 86,
+  "firstRead": 2501,
+  "next": 521,
+  "stop": 6690,
+  "sampled": "💗 きき・仲良し度 +13 ♥ ♥ ♥ ♥ / 💗 みゅあ・仲良し度 +25 ♥ ♥ ♥ ♥",
+  "mode": "stub",
+  "visible": [
+   "🤝 きき・みゅあ・友情Lv +8",
+   "💗 きき・仲良し度 +13",
+   "💗 みゅあ・仲良し度 +25"
+  ],
+  "errors": []
+ },
+ "installed": [
+  {
+   "engine": "156.0.8078.79",
+   "width": 320,
+   "height": 568,
+   "matrix": [
+    {
+     "w": 320,
+     "h": 568,
+     "house": 296,
+     "phase": "installed",
+     "original": 165.76,
+     "who": 8,
+     "species": 31,
+     "n": 992,
+     "full": 992,
+     "header": 992,
+     "clear": 992,
+     "ok": 992,
+     "bad": [],
+     "first": {
+      "full": true,
+      "header": true,
+      "gap": 9.765625,
+      "box": [
+       165.75,
+       62
+      ],
+      "p": [
+       153.75,
+       27,
+       154,
+       27
+      ],
+      "title": [
+       153.75,
+       13,
+       154
+      ],
+      "font": "11px",
+      "spill": [
+       -0.5,
+       -1,
+       -31.625,
+       -17
+      ],
+      "lines": 2
+     },
+     "types": [
+      248,
+      248,
+      248,
+      248
+     ]
+    }
+   ]
+  },
+  {
+   "engine": "156.0.8078.79",
+   "width": 390,
+   "height": 844,
+   "matrix": [
+    {
+     "w": 390,
+     "h": 844,
+     "house": 366,
+     "phase": "installed",
+     "original": 183,
+     "who": 8,
+     "species": 31,
+     "n": 992,
+     "full": 992,
+     "header": 992,
+     "clear": 992,
+     "ok": 992,
+     "bad": [],
+     "first": {
+      "full": true,
+      "header": true,
+      "gap": 35.90625,
+      "box": [
+       183,
+       62
+      ],
+      "p": [
+       171,
+       27,
+       171,
+       27
+      ],
+      "title": [
+       171,
+       13,
+       171
+      ],
+      "font": "11px",
+      "spill": [
+       -0.5,
+       -1,
+       -48.875,
+       -17
+      ],
+      "lines": 2
+     },
+     "types": [
+      248,
+      248,
+      248,
+      248
+     ]
+    }
+   ]
+  },
+  {
+   "engine": "156.0.8078.79",
+   "width": 844,
+   "height": 390,
+   "matrix": [
+    {
+     "w": 844,
+     "h": 390,
+     "house": 388,
+     "phase": "installed",
+     "original": 193,
+     "who": 8,
+     "species": 31,
+     "n": 992,
+     "full": 992,
+     "header": 992,
+     "clear": 992,
+     "ok": 992,
+     "bad": [],
+     "first": {
+      "full": true,
+      "header": true,
+      "gap": 38.3125,
+      "box": [
+       193,
+       62
+      ],
+      "p": [
+       181,
+       27,
+       181,
+       27
+      ],
+      "title": [
+       181,
+       13,
+       181
+      ],
+      "font": "11px",
+      "spill": [
+       -0.5,
+       -1,
+       -58.875,
+       -17
+      ],
+      "lines": 2
+     },
+     "types": [
+      248,
+      248,
+      248,
+      248
+     ]
+    }
+   ]
+  },
+  {
+   "engine": "156.0.8078.79",
+   "width": 320,
+   "height": 568,
+   "actual": {
+    "board": [
+     27,
+     437.3125,
+     165.75,
+     62
+    ],
+    "living": [
+     19,
+     437.3125,
+     284,
+     62
+    ],
+    "door": [
+     232.75,
+     451.3125,
+     30.234375,
+     48
+    ],
+    "label": [
+     229,
+     441.3125,
+     66,
+     16.5
+    ],
+    "text": [
+     35,
+     454.3125,
+     120.125,
+     27.5
+    ],
+    "cut": false,
+    "seated": [
+     {
+      "person": "kiki",
+      "face": [
+       195.75,
+       466.3125,
+       28,
+       28
+      ],
+      "badge": [
+       210.75,
+       458.3125,
+       21,
+       14
+      ],
+      "board": [
+       -3,
+       28
+      ],
+      "door": [
+       -9,
+       28
+      ],
+      "label": [
+       -5.25,
+       -8.5
+      ],
+      "badgeLabel": [
+       2.75,
+       -0.5
+      ],
+      "text": [
+       -40.625,
+       15.5
+      ]
+     },
+     {
+      "person": "kyuko",
+      "face": [
+       267,
+       466.3125,
+       28,
+       28
+      ],
+      "badge": [
+       286.734375,
+       458.3125,
+       16.265625,
+       14
+      ],
+      "board": [
+       -74.25,
+       28
+      ],
+      "door": [
+       -4.015625,
+       28
+      ],
+      "label": [
+       28,
+       -8.5
+      ],
+      "badgeLabel": [
+       8.265625,
+       -0.5
+      ],
+      "text": [
+       -111.875,
+       15.5
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "engine": "156.0.8078.79",
+   "width": 390,
+   "height": 844,
+   "actual": {
+    "board": [
+     27,
+     399.375,
+     183,
+     62
+    ],
+    "living": [
+     19,
+     399.375,
+     354,
+     62
+    ],
+    "door": [
+     250,
+     413.375,
+     38,
+     48
+    ],
+    "label": [
+     299,
+     403.375,
+     66,
+     16.5
+    ],
+    "text": [
+     35,
+     416.375,
+     120.125,
+     27.5
+    ],
+    "cut": false,
+    "seated": [
+     {
+      "person": "kiki",
+      "face": [
+       213,
+       428.375,
+       28,
+       28
+      ],
+      "badge": [
+       228,
+       420.375,
+       21,
+       14
+      ],
+      "board": [
+       -3,
+       28
+      ],
+      "door": [
+       -9,
+       28
+      ],
+      "label": [
+       -58,
+       -8.5
+      ],
+      "badgeLabel": [
+       -50,
+       -0.5
+      ],
+      "text": [
+       -57.875,
+       15.5
+      ]
+     },
+     {
+      "person": "kyuko",
+      "face": [
+       337,
+       428.375,
+       28,
+       28
+      ],
+      "badge": [
+       356.734375,
+       420.375,
+       16.265625,
+       14
+      ],
+      "board": [
+       -127,
+       28
+      ],
+      "door": [
+       -49,
+       28
+      ],
+      "label": [
+       28,
+       -8.5
+      ],
+      "badgeLabel": [
+       8.265625,
+       -0.5
+      ],
+      "text": [
+       -181.875,
+       15.5
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "engine": "156.0.8078.79",
+   "width": 844,
+   "height": 390,
+   "actual": {
+    "board": [
+     65.515625,
+     254,
+     193,
+     62
+    ],
+    "living": [
+     57.515625,
+     254,
+     374,
+     62
+    ],
+    "door": [
+     298.515625,
+     268,
+     38,
+     48
+    ],
+    "label": [
+     357.515625,
+     258,
+     66,
+     16.5
+    ],
+    "text": [
+     73.515625,
+     271,
+     120.125,
+     27.5
+    ],
+    "cut": false,
+    "seated": [
+     {
+      "person": "kiki",
+      "face": [
+       261.515625,
+       283,
+       28,
+       28
+      ],
+      "badge": [
+       276.515625,
+       275,
+       21,
+       14
+      ],
+      "board": [
+       -3,
+       28
+      ],
+      "door": [
+       -9,
+       28
+      ],
+      "label": [
+       -68,
+       -8.5
+      ],
+      "badgeLabel": [
+       -60,
+       -0.5
+      ],
+      "text": [
+       -67.875,
+       15.5
+      ]
+     },
+     {
+      "person": "kyuko",
+      "face": [
+       395.515625,
+       283,
+       28,
+       28
+      ],
+      "badge": [
+       415.25,
+       275,
+       16.265625,
+       14
+      ],
+      "board": [
+       -137,
+       28
+      ],
+      "door": [
+       -59,
+       28
+      ],
+      "label": [
+       28,
+       -8.5
+      ],
+      "badgeLabel": [
+       8.265625,
+       -0.5
+      ],
+      "text": [
+       -201.875,
+       15.5
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "checks": {
+  "checks": [
+   {
+    "test": "assistant-life-benefit-check",
+    "exit": 1,
+    "seconds": 74
+   },
+   {
+    "test": "assistant-life-browser-check",
+    "exit": 1,
+    "seconds": 456
+   },
+   {
+    "test": "assistant-life-buygive-browser-check",
+    "exit": 1,
+    "seconds": 167
+   },
+   {
+    "test": "assistant-life-check",
+    "exit": 0,
+    "seconds": 33
+   },
+   {
+    "test": "assistant-life-clarity-check",
+    "exit": 1,
+    "seconds": 37
+   },
+   {
+    "test": "assistant-life-friend-bond-browser-check",
+    "exit": 1,
+    "seconds": 115
+   },
+   {
+    "test": "assistant-life-friend-browser-check",
+    "exit": 1,
+    "seconds": 259
+   },
+   {
+    "test": "assistant-life-friend-check",
+    "exit": 0,
+    "seconds": 4
+   },
+   {
+    "test": "assistant-life-furn-browser-check",
+    "exit": 1,
+    "seconds": 111
+   },
+   {
+    "test": "assistant-life-furn-stagec-browser-check",
+    "exit": 1,
+    "seconds": 53
+   },
+   {
+    "test": "assistant-life-gift-check",
+    "exit": 0,
+    "seconds": 1
+   },
+   {
+    "test": "assistant-life-gift-weight-browser-check",
+    "exit": 0,
+    "seconds": 60
+   },
+   {
+    "test": "assistant-life-home-layout-check",
+    "exit": 1,
+    "seconds": 112
+   },
+   {
+    "test": "assistant-life-map-check",
+    "exit": 1,
+    "seconds": 409
+   },
+   {
+    "test": "assistant-life-note-band-check",
+    "exit": 0,
+    "seconds": 0
+   },
+   {
+    "test": "assistant-life-quick-chip-check",
+    "exit": 1,
+    "seconds": 67
+   },
+   {
+    "test": "assistant-life-quick-lose-check",
+    "exit": 0,
+    "seconds": 33
+   },
+   {
+    "test": "assistant-life-quick-run-browser-check",
+    "exit": 0,
+    "seconds": 229
+   },
+   {
+    "test": "assistant-life-roomedit-browser-check",
+    "exit": 0,
+    "seconds": 163
+   },
+   {
+    "test": "assistant-life-roomview-check",
+    "exit": 1,
+    "seconds": 36
+   },
+   {
+    "test": "assistant-life-scene-stand-browser-check",
+    "exit": 1,
+    "seconds": 97
+   },
+   {
+    "test": "assistant-life-sheet-close-check",
+    "exit": 0,
+    "seconds": 138
+   },
+   {
+    "test": "assistant-life-sleep-eyes-check",
+    "exit": 0,
+    "seconds": 57
+   },
+   {
+    "test": "assistant-life-solo-browser-check",
+    "exit": 1,
+    "seconds": 60
+   },
+   {
+    "test": "assistant-life-taste-check",
+    "exit": 1,
+    "seconds": 151
+   },
+   {
+    "test": "assistant-life-top-check",
+    "exit": 1,
+    "seconds": 110
+   },
+   {
+    "test": "assistant-life-ux-check",
+    "exit": 1,
+    "seconds": 42
+   },
+   {
+    "test": "assistant-life-ux3-check",
+    "exit": 1,
+    "seconds": 37
+   },
+   {
+    "test": "assistant-life-words-check",
+    "exit": 0,
+    "seconds": 1
+   },
+   {
+    "test": "life-battle-entry-check",
+    "exit": 0,
+    "seconds": 31
+   },
+   {
+    "test": "life-body-check",
+    "exit": 0,
+    "seconds": 6
+   },
+   {
+    "test": "life-fullbody-edge-check",
+    "exit": 0,
+    "seconds": 94
+   },
+   {
+    "test": "life-fullbody-pocket-check",
+    "exit": 0,
+    "seconds": 17
+   },
+   {
+    "test": "life-goal-check",
+    "exit": 0,
+    "seconds": 1
+   },
+   {
+    "test": "life-map-cheer-check",
+    "exit": 0,
+    "seconds": 0
+   },
+   {
+    "test": "life-peer-label-check",
+    "exit": 0,
+    "seconds": 64
+   },
+   {
+    "test": "life-plan-check",
+    "exit": 0,
+    "seconds": 10
+   },
+   {
+    "test": "life-profile-browser-check",
+    "exit": 0,
+    "seconds": 105
+   },
+   {
+    "test": "life-profile-faces-check",
+    "exit": 0,
+    "seconds": 70
+   },
+   {
+    "test": "life-rel-browser-check",
+    "exit": 0,
+    "seconds": 284
+   },
+   {
+    "test": "life-rel-check",
+    "exit": 0,
+    "seconds": 9
+   },
+   {
+    "test": "life-rel-scene-check",
+    "exit": 0,
+    "seconds": 124
+   },
+   {
+    "test": "life-script-count-check",
+    "exit": 0,
+    "seconds": 3
+   },
+   {
+    "test": "life-stand-edge-check",
+    "exit": 0,
+    "seconds": 61
+   },
+   {
+    "test": "life-stand-stale-check",
+    "exit": 0,
+    "seconds": 1
+   },
+   {
+    "test": "life-success-entry-check",
+    "exit": 0,
+    "seconds": 78
+   },
+   {
+    "test": "life-taste-gift-browser-check",
+    "exit": 1,
+    "seconds": 120
+   },
+   {
+    "test": "life-town-person-browser-check",
+    "exit": 0,
+    "seconds": 249
+   },
+   {
+    "test": "life-view-check",
+    "exit": 0,
+    "seconds": 7
+   },
+   {
+    "test": "assistant-season-lines-check",
+    "exit": 0,
+    "seconds": 0
+   }
+  ],
+  "verified": [
+   {
+    "test": "assistant-life-clarity-check",
+    "exit": 0,
+    "seconds": 126
+   },
+   {
+    "test": "assistant-life-quick-chip-check",
+    "exit": 0,
+    "seconds": 133
+   },
+   {
+    "test": "assistant-life-roomview-check",
+    "exit": 0,
+    "seconds": 214
+   },
+   {
+    "test": "assistant-life-furn-stagec-browser-check",
+    "exit": 0,
+    "seconds": 75
+   },
+   {
+    "test": "assistant-life-friend-bond-browser-check",
+    "exit": 0,
+    "seconds": 141
+   },
+   {
+    "test": "assistant-life-furn-browser-check",
+    "exit": 1,
+    "seconds": 40
+   },
+   {
+    "test": "assistant-life-buygive-browser-check",
+    "exit": 1,
+    "seconds": 158
+   },
+   {
+    "test": "assistant-life-scene-stand-browser-check",
+    "exit": 0,
+    "seconds": 182
+   },
+   {
+    "test": "assistant-life-friend-browser-check",
+    "exit": 0,
+    "seconds": 362
+   },
+   {
+    "test": "assistant-life-browser-check",
+    "exit": 0,
+    "seconds": 584
+   }
+  ],
+  "again": [
+   {
+    "test": "assistant-life-buygive-browser-check",
+    "exit": 0,
+    "seconds": 142
+   },
+   {
+    "test": "assistant-life-furn-browser-check",
+    "exit": 1,
+    "seconds": 199
+   },
+   {
+    "test": "assistant-life-solo-browser-check",
+    "exit": 0,
+    "seconds": 104
+   },
+   {
+    "test": "assistant-life-top-check",
+    "exit": 0,
+    "seconds": 70
+   },
+   {
+    "test": "assistant-life-ux-check",
+    "exit": 1,
+    "seconds": 292
+   },
+   {
+    "test": "assistant-life-ux3-check",
+    "exit": 0,
+    "seconds": 242
+   },
+   {
+    "test": "life-taste-gift-browser-check",
+    "exit": 0,
+    "seconds": 77
+   }
+  ],
+  "final": [
+   {
+    "test": "assistant-life-furn-browser-check",
+    "exit": 1,
+    "seconds": 299
+   },
+   {
+    "test": "assistant-life-ux-check",
+    "exit": 0,
+    "seconds": 283
+   }
+  ],
+  "revision3": [
+   {
+    "test": "assistant-life-furn-browser-check",
+    "exit": 1,
+    "seconds": 698
+   }
+  ],
+  "revision4": [
+   {
+    "test": "assistant-life-furn-browser-check",
+    "exit": 0,
+    "seconds": 571
+   }
+  ],
+  "benefitRecheck": [
+   {
+    "test": "assistant-life-benefit-check",
+    "exit": 0
+   }
+  ]
+ }
+}

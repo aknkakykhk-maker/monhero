@@ -1,0 +1,14 @@
+diff --git a/monster-hero/src/parts/56-assistant-life-map.jsx b/monster-hero/src/parts/56-assistant-life-map.jsx
+index f2af723b9..bb20353ed 100644
+--- a/monster-hero/src/parts/56-assistant-life-map.jsx
++++ b/monster-hero/src/parts/56-assistant-life-map.jsx
+@@ -342,7 +342,8 @@ function AssistantLifeTownMap({ life, ids, onPick, onView = null, onBeat = null,
+       const best = (cands) => cands.find(q => inside(q) && obs.every(o => !hit(q, o))) || cands.filter(inside).sort((a, b) => obs.reduce((s, o) => s + area(a, o), 0) - obs.reduce((s, o) => s + area(b, o), 0))[0] || cands[0];
+       const free = (q) => inside(q) && obs.every(o => !hit(q, o));
+       const setScale = (c, sc) => { c.style.transformOrigin = '0 0'; c.style.transform = sc === 1 ? '' : `scale(${sc})`; };
+-      const put = (el, l, t) => { el.style.left = `${Math.round(l)}px`; el.style.top = `${Math.round(t)}px`; el.style.visibility = ''; };
++      // 空きを判定した位置のまま置く。ここで整数に丸めると、375×667で病院の札がマーケットに重なる。
++      const put = (el, l, t) => { el.style.left = `${l}px`; el.style.top = `${t}px`; el.style.visibility = ''; };
+       const img = S.querySelector('.mh-home-background img.mh-home-main');
+       let ib = null;
+       if (img && img.naturalWidth) {

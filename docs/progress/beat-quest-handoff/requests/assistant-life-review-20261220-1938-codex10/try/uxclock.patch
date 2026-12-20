@@ -1,0 +1,13 @@
+diff --git a/tools/assistant/assistant-life-ux-check.js b/tools/assistant/assistant-life-ux-check.js
+index 2fa9523c5..32b76469b 100644
+--- a/tools/assistant/assistant-life-ux-check.js
++++ b/tools/assistant/assistant-life-ux-check.js
+@@ -37,6 +37,8 @@ const MIX = { groups: [{ ids: ['mua', 'kiki'], doing: 'snack', place: 'cafe' },
+   const errors = [];
+   const open = async (v, v2) => {
+     const page = await browser.newPage({ viewport: { width: v.w, height: v.h }, deviceScaleFactor: 1 });
++    // 縦と横で同じ居場所にする。検査中の偶数時の切り替わりで組が入れ替わらないようにする。
++    await page.clock.setFixedTime(new Date('2026-12-20T15:00:00+09:00'));
+     page.on('pageerror', e => errors.push(`${v.name}: ${e.message}`));
+     await page.addInitScript((on) => { window.__mhSupabaseStubbed = true; window.__mhAssistantLifeUntypedRoom = true; /* 段8: 前の部屋の行の並び(カード・ビートが先頭・対戦βがおしゃべりの下)を確かめる。段13で片づけ */ localStorage.setItem('mh_assistant_life_ui_v2', on ? 'true' : 'false'); localStorage.setItem('mh_assistant_life_ui_v2_default_v1', 'true'); }, v2);
+     await page.addInitScript(quietBootSeed()); await page.addInitScript(updateNoticeSeed()); await page.addInitScript(oneTimeNoticeSeed());

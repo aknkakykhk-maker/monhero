@@ -1,0 +1,23 @@
+diff --git a/tools/assistant/life-browser-shared.js b/tools/assistant/life-browser-shared.js
+index 0f320d2bb..087d325df 100644
+--- a/tools/assistant/life-browser-shared.js
++++ b/tools/assistant/life-browser-shared.js
+@@ -48,7 +48,18 @@ const seed = ({ storyIds, introKeys = [], life, intro = false, bondAll = null })
+   }
+   if (bondAll != null && localStorage.getItem('mh_check_bond_all') === null) { localStorage.setItem('mh_check_bond_all', '1'); const b = {}; const ids = ['mua', 'kiki', 'momosuke', 'dra', 'atsu', 'kyuko', 'sorashido', 'erubin']; for (let i = 0; i < ids.length; i++) for (let j = i + 1; j < ids.length; j++) b[[ids[i], ids[j]].sort().join('-')] = bondAll; put('mh_assistant_peer_bond_v1', b); }
+ };
++// 再読込しても初回案内用のハンドラは1ページに1回だけ登録。
++const guidePages = new WeakSet();
+ const toHome = async (page) => {
++  if (!guidePages.has(page)) {
++    const guide = page.locator('[data-xmas-special-home-guide]');
++    await page.addLocatorHandler(guide, async () => {
++      // 通常の閉じる処理を通す。ここで Playwright の click を再度呼ぶと、
++      // 直前のボタンが時間切れになったとき、案内自身を待ち続ける場合がある。
++      await guide.getByRole('button', { name: '閉じる', exact: true }).evaluate(el => el.click());
++    });
++    guidePages.add(page);
++  }
+   for (let i = 0; i < 60; i++) {
+     if (await page.locator('.mh-home-player').count()) break;
+     await page.getByRole('button', { name: /TAP TO START|トップ画面へ進む/ }).first().click({ timeout: 800 }).catch(() => {});
