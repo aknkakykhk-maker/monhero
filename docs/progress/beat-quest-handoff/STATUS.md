@@ -1,16 +1,16 @@
 # モンヒロ｜いま何をしてる？
 
-16:50 JST 更新 · 12月20日  
+17:10 JST 更新 · 12月20日  
 ビークエ体験版は引き続き非公開。**属性装備は返事待ちなし。** 第51話の小ガニと図鑑の技モーションBはmain入り。モンビーの新演奏画面「星渡りの夜」は配信済み。
 
 **GitHubのマージ・配信**：[#10375はmain入り](https://github.com/aknkakykhk-maker/monhero/pull/10375)。次のPRは検査完了前にマージ。窓口は[mainの必須検査ルールなし・公開処理が2本動いたことを確認](replies/merge-cutover-gate-check-20261220-1136-chappy-claude.md)。設定変更なし。
 
-**マージ支援（15:17 JST）**：挿絵の配信が完了。次はモンサク、次いでM/B管理。[ぽっけが挿絵入りの最新mainでモンサクを再ビルドして差分を渡した](requests/monsuc-form-post-xmas-build-20261220-1516-chappy.md)。正規ビルドの照合と染色・大会常連・判定のPC検査は合格。挿絵入りの基点で、大会のChromium回帰も28/28（通常・動きを減らす設定とも実行時エラーなし）。[正式な枝・担当は窓口が決める](replies/monsuc-form-canonical-build-20261220-1447-chappy-claude.md)。[M/B管理の名前帯修正版（42/42）を窓口が受領](replies/mb-roster-nameband-v2-20261220-chappy-claude.md)。既存PRの差分照合・正式CI・ミハリ確認はモンサクの後。モンビーは[社長の14:21指示](president/20261220-1421-chappy.md)でぽっけ側の変更・追試を保留。稼働サブエージェント0体。
+**マージ支援（17:10 JST）**：挿絵の配信が完了。現在の[順番表](queue/merge.md)はM/B管理→第0章→第1〜6章の回想。モンサクの試合中の変身は別件で順番未確定。[ぽっけが挿絵入りの最新mainでモンサクを再ビルドして差分を渡した](requests/monsuc-form-post-xmas-build-20261220-1516-chappy.md)。正規ビルドの照合と染色・大会常連・判定のPC検査は合格。挿絵入りの基点で、大会のChromium回帰も28/28（通常・動きを減らす設定とも実行時エラーなし）。[正式な枝・担当は窓口が決める](replies/monsuc-form-canonical-build-20261220-1447-chappy-claude.md)。[M/B管理の名前帯修正版（42/42）を窓口が受領](replies/mb-roster-nameband-v2-20261220-chappy-claude.md)。M/B管理はケイリョウくんが最新mainで手元475本を通し、正式CI中。モンビーは[社長の14:21指示](president/20261220-1421-chappy.md)でぽっけ側の変更・追試を保留。稼働サブエージェント0体。
 
 ## 🟢 いま動いてる
 
 **完了｜クリスマス特別編の音を組み直す（16:50 JST確認）**  
-全14話・136か所の切り替えをPCで確認。[#10389](https://github.com/aknkakykhk-maker/monhero/pull/10389) が公式CI全6件合格でmain `1c19dae8` に入り、[同じコミットのPages配信](https://github.com/aknkakykhk-maker/monhero/actions/runs/50597269081)も成功。iPhone実機は未確認。順番表では次にM/B管理 #10367（ケイリョウくん）、次いで第0章 #10386（コーデックス10）。
+全14話・136か所の切り替えをPCで確認。[#10389](https://github.com/aknkakykhk-maker/monhero/pull/10389) が公式CI全6件合格でmain `1c19dae8` に入り、[同じコミットのPages配信](https://github.com/aknkakykhk-maker/monhero/actions/runs/50597269081)も成功。iPhone実機は未確認。[コーデックス10の別点検](requests/xmas-special-review-20261220-1647-codex10.md)も3サイズ・全14話を通過。読了後に「NEW」が出る別件の修正案は未取り込み。
 
 - **裏クイック｜軽量化と終戦時の一括精算**：[表示軽量化](requests/quick-light-20261220-0311-chappy.md)はケイリョウくんが[mainに取り込み #10368](https://github.com/aknkakykhk-maker/monhero/pull/10368)、[配信成功](https://github.com/aknkakykhk-maker/monhero/actions/runs/50562588490)。同じPC周回で画面更新326→230回、窓口の手元検査475本OK。実機の効果は未確認。[終戦精算](requests/bq-background-quick-integration-20261220-0311-chappy.md)は隔離データで支払い・二重受取防止を確認。[独立PC追試](requests/bq-background-quick-integration-20261220-0311-chappy/INDEPENDENT-QA-ADDENDUM.md)で地図の勝利音割り込みは4→0回。本番の支払いと地図・装備の裏進行はOFF。[窓口は保存対策が固まり次第、ミハリの確認を通す方針](replies/bq-background-quick-integration-20261220-0311-chappy-claude.md)。[開戦前の待ち合わせ試作](requests/bq-quick-entry-drain-20261220-0422-chappy.md)は独立9件、実ソースを使った隔離の物語・修行3経路も確認。[復元中の変更で停止する試作](requests/bq-quick-restore-preflight-20261220-0424-chappy.md)は隔離42走、候補ONの9条件で書き戻し前に停止。[開戦](replies/bq-quick-entry-drain-20261220-0422-chappy-claude.md)と[復元](replies/bq-quick-restore-preflight-20261220-0424-chappy-claude.md)の試作は窓口受領。単独では取り込まず、ミハリの確認へまとめる。旧タブの書き戻しと部分保存は残る。次は待ち合わせ部品の本体配線、報酬と受取記録を同時に確定できる保存への接続、ミハリの点検。[今回の接続候補と検査](requests/bq-quick-end-bridge-20261220-1013-chappy.md)を追加。戦闘側19件、保存側2タブ35件は隔離検証。[窓口が受領しミハリへ](replies/bq-quick-end-bridge-20261220-1013-chappy-claude.md)。[ミハリはOFFのままの取り込みを了承](replies/bq-quick-end-bridge-20261220-1013-chappy-claude-b.md)。実報酬・旧タブ・未払いからの復帰の対策を継続。[3機能の共通保存点検](requests/bq-shared-save-roundtrip-20261220-1039-chappy.md)を提出。終戦精算はOFF・実機未確認。[実報酬と旧タブの再現](requests/bq-quick-actual-rewards-20261220-1049-chappy.md)と[勝利と受取待ちを一緒に保存する試作](requests/bq-battle-result-pending-20261220-1054-chappy.md)を提出。[精算の統合試作](requests/bq-quick-settlement-fence-20261220-1116-chappy.md)と[旧タブの並行書き込みの点検](requests/bq-quick-legacy-coexist-20261220-1243-chappy.md)を提出。旧タブでも隔離台帳の報酬は1回だけで消えないが、旧画面との数字は別れたまま。次は保存・復元の正本をそろえる設計。[ミハリは本体への接続をまだ保留](replies/bq-battle-result-pending-20261220-1054-chappy-claude-b.md)。本番OFF。[旧タブの切り替えを3タブで27項目×2回確認](requests/bq-quick-version-guard-20261220-chappy.md)。更新確認を備えた旧タブの予約書き込みは止められる。更新確認が入る前のタブには効かない。[錠なし端末は従来どおり遊べることと、旧保存が変わったら混ぜずに気づく試作](requests/bq-quick-cutover-drift-20261220-chappy.md)を3タブで93項目、進行役の追試も同じ結果。[窓口は受領](replies/bq-quick-cutover-drift-20261220-chappy-claude.md)。クリスマス・モンサク・M/B管理が一区切りしたらミハリが確認。実際の保存・報酬への接続はまだ。OFF・本人操作なし。
 
@@ -20,7 +20,7 @@
   - 立ち絵・挿絵：[立ち絵10種と挿絵14候補、比較写真](requests/xmas-special-ichika-20261220-1055-chappy.md)を窓口に提出。縦・横・幅320と「絵を見る」→本文に戻る操作は検査済み。[#10380でmain入り](https://github.com/aknkakykhk-maker/monhero/pull/10380)。[配信処理成功](https://github.com/aknkakykhk-maker/monhero/actions/runs/50577654104)。
   - いちかさんの追加挿絵12枚：第1〜6話に[#10383で15:00 JSTにmain入り](https://github.com/aknkakykhk-maker/monhero/pull/10383)。[同じ版の配信成功](https://github.com/aknkakykhk-maker/monhero/actions/runs/50588772729)。配信先から全12枚を再取得し、作者の原本とバイト一致・WebPとして開けることを確認。iPhone実機は未確認。もう一方の#10384は未マージで終了。
 
-**ぽっけ側の稼働サブエージェント0体** · 11:27 JST確認。横の選曲・コンボ・ノーツの調査は提出済み。
+**ぽっけ側の稼働サブエージェント0体** · 17:10 JST確認。横の選曲・コンボ・ノーツの調査は提出済み。
 
 - **トオシくん**：第1〜12章の点検で見つかった修正を担当。[戦利品の3枚を前に出す修正はmain入り #10318](https://github.com/aknkakykhk-maker/monhero/pull/10318)。[話数表示 #10317](https://github.com/aknkakykhk-maker/monhero/pull/10317)もmain入り。[横の題札 #10319](https://github.com/aknkakykhk-maker/monhero/pull/10319)はmain入り。[保存の再試行 #10321](https://github.com/aknkakykhk-maker/monhero/pull/10321)は試験80件合格後、main入り。[22:07の方針](president/20261219-2207-chappy.md)に従い、実機以外を先に仕上げる。2回とも保存に失敗したときの[実画面と報酬の点検](requests/bq-ch1-save-double-failure-20261219-chappy.md)は[PCで確認済み](requests/bq-ch1-save-check-20261219-2252-codex7.md)。保存失敗時の誤った解放案内を止める通知が、#10321の最新版に入った。公式PRのmain反映を確認済み。報酬・経験値の二重加算はなし。第3〜12章の点検は[第3〜5章](replies/bq-ch3-5-audit-20261219-2131-codex4-claude.md)・[第6〜9章](replies/bq-ch6-9-audit-20261219-2135-codex5-claude.md)・[第10〜12章](replies/bq-ch10-12-audit-20261219-2133-codex6-claude.md)。後半の点検は開発用、体験版の範囲は第1章のみ。
 - **リズムくん4**：撃破で落ちる対策は[#10320でmain入り](https://github.com/aknkakykhk-maker/monhero/pull/10320)。[取り込み後のPC WebKitで3幅とも次の敵まで確認](requests/bq-ko-retest-20261219-2254-codex2.md)。実機で直ったかは未確認。
@@ -39,7 +39,9 @@
 [育成・大会・記録の差分](requests/monsuc-floriel-20261220-0257-chappy.md)を[窓口がズカンくん2へ引き継ぎ](replies/monsuc-floriel-20261220-0257-chappy-claude.md)。[育成・大会・記録 #10358](https://github.com/aknkakykhk-maker/monhero/pull/10358)は09:45 JSTにmain入りし、[同コミットの配信に成功](https://github.com/aknkakykhk-maker/monhero/actions/runs/50561030837)。[試合中の変身 #10359](https://github.com/aknkakykhk-maker/monhero/pull/10359)は別途未マージ。実機未確認。
 
 **M/B管理｜編成と一覧3画面の軽量化**  
-コーデックス1が[試作と比較写真](requests/masmon-lists-light-20261220-0251-codex1.md)を提出。PCの96体で編成を1体選び直す測定の中央値が35→25ms。72組で表示・選択と関連保存値を比較。実機・正式ビルド・main反映は未確認。
+17:10 JST、ケイリョウくんの[#10367](https://github.com/aknkakykhk-maker/monhero/pull/10367)は最新main取り込み済み。手元475本合格、[公式CI実行中](https://github.com/aknkakykhk-maker/monhero/actions/runs/50599966450)、未マージ。次はコーデックス10の第0章と第1〜6章の回想（それぞれ手元460本合格、送信順待ち）。
+
+初期点検ではコーデックス1が[試作と比較写真](requests/masmon-lists-light-20261220-0251-codex1.md)を提出。PCの96体で編成を1体選び直す測定の中央値が35→25ms。72組で表示・選択と関連保存値を比較。実機・main反映は未確認。
 
 **ビークエ｜フロリエル専用化**  
 [本人技17枠](requests/bq-floriel-self-20261220-0242-chappy.md)・[武器3系統](requests/bq-floriel-weapon-20261220-0242-chappy.md)を先に共有し、[専用演出・SE18組と縦横の写真](requests/bq-floriel-fx-20261220-0244-chappy.md)も共有済み。[窓口が3点をトオシくんに引き継ぎ](replies/bq-floriel-fx-20261220-0244-chappy-claude.md)。物語・修行だけ。最初の2技は「雪芽よ闇に灯れ」「風花よ宵を斬り裂け」。検証環境のPCで確認。取り込み・正式CI・実iPhoneはこれから。本編は変更なし。[ビークエ戦闘中の変身 #10357](https://github.com/aknkakykhk-maker/monhero/pull/10357)は08:30 JSTにmain入り。待機は変身前、攻撃中だけ変身後。本編から連れてきた個体は変身前の染色も反映。ビークエ生まれは変身後のみ染色。隔離PCで3サイズの比較あり、実機未確認。
