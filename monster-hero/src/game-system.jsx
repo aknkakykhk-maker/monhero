@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 5c653829dc09f233
+// generated-sha256: 3430c873fae20152
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -84277,9 +84277,9 @@ const RHYTHM_MODE_SELECT_V2_CSS=`/* モンヒロビート・モード選びだ�
   [data-rhythm-mode-select] [data-mode-v2-solo-stage] .mode-hero-target+[data-mode-v2-hero-copy] b{font-size:22px!important;line-height:1.12}
   [data-rhythm-mode-select] [data-mode-v2-solo-stage] .mode-hero-target+[data-mode-v2-hero-copy] small{margin-top:2px;line-height:1.14}
   [data-rhythm-mode-select] [data-mode-v2-solo-stage] .mode-hero-target{width:21px;height:21px;right:5px}
-  [data-rhythm-mode-select] [data-mode-v2-hero-foot]{display:flex;align-items:flex-end;gap:3px}
-  [data-rhythm-mode-select] [data-mode-v2-hero-foot] [data-rhythm-mode-assistant-line]{font-size:10px;padding:3px 5px}
-  /* 2026-12-21 小さい横で一言と切り替えを縦に積むと足元が高くなり、右に立つ全身絵の腰まで隠していた。「足元は一言の後ろへ」(社長 12/19)に戻すため、大きい横と同じく横に並べ、足元の高さを切り替えの札(44px)に抑える */
+  [data-rhythm-mode-select] [data-mode-v2-hero-foot]{display:flex;align-items:flex-end;justify-content:space-between;gap:4px}
+  [data-rhythm-mode-select] [data-mode-v2-hero-foot] [data-rhythm-mode-assistant-line]{flex:0 1 auto;width:40%;max-width:40%;font-size:10px;padding:3px 5px}
+  /* 2026-12-21(窓口の判断): 小さい横では、一言を板の左側(右に立つ全身絵の左)に出して上へ折り返し、足元から離す。文は切らずに全部出す。切り替えの札は右下(全身絵の足元の前) */
   [data-rhythm-mode-select] [data-mode-v2-group] .mhms-card{column-gap:4px!important;padding-inline:5px!important}
   [data-rhythm-mode-select] [data-mode-v2-group] .mhms-card b{font-size:13px!important}
   [data-rhythm-mode-select] [data-mode-v2-group] .mhms-card .mhms-ico{width:16px!important;flex-basis:16px!important}
@@ -84303,8 +84303,8 @@ const RHYTHM_MODE_SELECT_V2_CSS=`/* モンヒロビート・モード選びだ�
   [data-mh-view-rotation="true"] [data-rhythm-mode-select] [data-mode-v2-solo-stage] .mode-hero-target+[data-mode-v2-hero-copy] b{font-size:22px!important;line-height:1.12}
   [data-mh-view-rotation="true"] [data-rhythm-mode-select] [data-mode-v2-solo-stage] .mode-hero-target+[data-mode-v2-hero-copy] small{margin-top:2px;line-height:1.14}
   [data-mh-view-rotation="true"] [data-rhythm-mode-select] [data-mode-v2-solo-stage] .mode-hero-target{width:21px;height:21px;right:5px}
-  [data-mh-view-rotation="true"] [data-rhythm-mode-select] [data-mode-v2-hero-foot]{display:flex;align-items:flex-end;gap:3px}
-  [data-mh-view-rotation="true"] [data-rhythm-mode-select] [data-mode-v2-hero-foot] [data-rhythm-mode-assistant-line]{font-size:10px;padding:3px 5px}
+  [data-mh-view-rotation="true"] [data-rhythm-mode-select] [data-mode-v2-hero-foot]{display:flex;align-items:flex-end;justify-content:space-between;gap:4px}
+  [data-mh-view-rotation="true"] [data-rhythm-mode-select] [data-mode-v2-hero-foot] [data-rhythm-mode-assistant-line]{flex:0 1 auto;width:40%;max-width:40%;font-size:10px;padding:3px 5px}
   [data-mh-view-rotation="true"] [data-rhythm-mode-select] [data-mode-v2-group] .mhms-card{column-gap:4px!important;padding-inline:5px!important}
   [data-mh-view-rotation="true"] [data-rhythm-mode-select] [data-mode-v2-group] .mhms-card b{font-size:13px!important}
   [data-mh-view-rotation="true"] [data-rhythm-mode-select] [data-mode-v2-group] .mhms-card .mhms-ico{width:16px!important;flex-basis:16px!important}

@@ -13,6 +13,8 @@
 // ★外へはつながない。WebSocket を偽物に差し替え、同じブラウザの2つのページのあいだを BroadcastChannel で中継する
 //   (Supabase Realtime の Broadcast を、部屋の仕組みが使うぶんだけ真似る。tools/mode/rhythm-multi-check.js と同じ考え方)。
 const http = require('http');
+// モード選びの助手の一言でいちばん長い台詞(data/assistants.js の rhythmModeSelect。2026-12-21 時点の57本のうち59文字)。吹き出しの重なりはこの長さで測る
+const LONGEST_MODE_LINE = 'マルチにマスモンを呼べるようになったよ！ ひとりでもすぐライブできちゃう✨ 一緒に遊ぶほどビートLvが上がるんだって！';
 const path = require('path');
 const fs = require('fs');
 
@@ -147,13 +149,18 @@ const overflowing = (page, rootSel) => page.evaluate((sel) => {
       // シートの「閉じる」は字だけのボタン(aria-label は持たない)。字で探す(2026-12-08 ここで閉じられず、次の大きさでシートが「プライベート」の札を覆って止まっていた)
       await A.locator('[data-rhythm-mode-private-sheet] button').filter({ hasText: /^閉じる$/ }).first().click({ force: true }).catch(() => {});
       await A.waitForTimeout(150);
+      // 一言の文は開くたびに選び直されるので、長さで結果が揺れる(2026-12-21)。モード選びの台詞でいちばん長い物(59文字)に置き換えてから測る
+      await A.evaluate((t) => { const p = document.querySelector('[data-rhythm-mode-assistant-line]'); if (!p) return; const b = p.querySelector('b'); p.textContent = ''; if (b) p.appendChild(b); p.appendChild(document.createTextNode(t)); }, LONGEST_MODE_LINE);
+      await A.waitForTimeout(100);
+      await A.screenshot({ path: `/tmp/claude-0/shots/X-mode-long-${rotated ? 'rot-' : ''}${w}x${h}.png` }).catch(() => {});
       const line = await A.evaluate(() => {
         const p = document.querySelector('[data-rhythm-mode-assistant-line]');
         // 2026-12-19 #10280 から、助手の一言はソロライブの板(data-mode-v2-solo-stage)の中に出る
         const panel = document.querySelector('[data-mode-v2-solo-stage]');
         if (!p || !panel) return false;
         const a = p.getBoundingClientRect(); const b = panel.getBoundingClientRect();
-        return a.top >= b.top - 1 && a.bottom <= b.bottom + 1 && a.height > 0;
+        // 文は切らずに全部出す(社長は文が途中で切れるのを嫌う・2026-12-21)。吹き出しの中身が箱からあふれていないことも見る
+        return a.top >= b.top - 1 && a.bottom <= b.bottom + 1 && a.left >= b.left - 1 && a.right <= b.right + 1 && a.height > 0 && p.scrollHeight <= p.clientHeight + 1 && p.scrollWidth <= p.clientWidth + 1;
       });
       check(`モード選び ${rotated ? `回転(${w}×${h})` : `${w}×${h}`}: 助手の吹き出しがソロライブの板の中に出る`, line);
       // ★立ち絵とコメントは重ならない(コメントは絵の下に出る。2026-10-04・ユーザー指摘「助手コメントが助手に被ってる」)
