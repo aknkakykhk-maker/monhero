@@ -19159,12 +19159,13 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
   //   tab: 開くタブ。イベントの札は「物語」、ボスとレイドの確認画面は「レイド」
   const openRaidXmas = async (force = false, tab = 'raid') => {
     // 11/28 10:00(序章が開く)からはページを開ける。レイド・ボーナスのタブは 11/28 10:00 まで「から」と出す(台帳 r1126-014)
-    if (!RELEASE_FLAGS.raidXmas && !raidJackDebugForce && force !== true && !xmasEventPageOpenAt(Date.now())) return;
+    if (!RELEASE_FLAGS.raidXmas && !raidJackDebugForce && force !== true && !xmasEventPageOpenAt(Date.now())) return false;
     raidEvRef.current = 'xmas'; setRaidEv('xmas');
     raidJackReturnTierRef.current = 0;
     setXmasEventTab(XMAS_EVENT_TABS.some((t) => t.id === tab) ? tab : 'raid');
     setRhythmEventPoints(await loadRhythmEventPoints());
     setGameState('RAID_JACK');
+    return true;
   };
   // ひとりで進める物語(イベントページの「物語」タブ)。話は選んで読む(自動では流さない)。
   //   読む話は、最後まで読む(飛ばしても)と「読んだ」。戦う話は、お話を読んだだけでは進まず、勝つと completeXmasStoryChapter で進む
@@ -26062,6 +26063,12 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
           updateGuideDetail={updateGuideDetail} openUpdateGuideDetail={openUpdateGuideDetail} dismissUpdateGuideAll={dismissUpdateGuideAll}
         />
       )}
+
+
+      {gameState==='HOME' && XMAS_SPECIAL_OPEN && RELEASE_FLAGS.raidXmas===true && raidXmasWindowAt(Date.now())==='open'
+        && !quickGuideBusy && !quickGuideActive && !rhythmEventStoryPending && !successScreenOpen && !rhythmHellGuide && !xmasNovelOpen
+        && !onboardingPreview && !(RELEASE_FLAGS.friends===true && friendRequestInfo.count>0 && friendNoticeDismissed!==(friendRequestInfo.ids||[]).join(','))
+        && <XmasSpecialHomeGuide onOpen={()=>openRaidXmas(false,'story')}/>}
 
       {/* フレンド申請が届いているとき、起動して最初にHOMEへ来たところで助手が知らせる。
           閉じたら、同じ申請の組み合わせではこの起動のあいだ出さない(保存はしない。次の起動でまだ届いたままなら、また知らせる) */}
