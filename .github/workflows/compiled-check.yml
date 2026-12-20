@@ -234,6 +234,14 @@ jobs:
           sudo apt-get install -y --no-install-recommends fonts-ipafont-gothic fonts-wqy-zenhei python3-numpy >/dev/null
           python3 -c "import numpy; print('numpy', numpy.__version__)"
           mkdir -p ~/apt-debs && cp /var/cache/apt/archives/*.deb ~/apt-debs/ 2>/dev/null || true
+      - name: 新曲の音量検査に使う ffmpeg を確認
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          if ! git diff --quiet "$BASE_SHA"...HEAD -- monster-hero/data/rhythm-mode.js monster-hero/rhythm-charts; then
+            command -v ffmpeg || sudo apt-get install -y --no-install-recommends ffmpeg
+            ffmpeg -version
+          fi
       - name: Run this shard of the checks the change selects
         run: node tools/run-checks.js --changed --full --fresh --base "${{ github.event.pull_request.base.sha }}" --shard ${{ matrix.shard }}/4 --json wide-checks-shard-${{ matrix.shard }}.json
       - name: Keep the shard results
@@ -455,6 +463,35 @@ jobs:
         if: steps.latest.outputs.deploy == 'true'
         id: deployment
         uses: actions/deploy-pages@v4
+
+  # main 専用。PR のコード・成果物では実行しない。検査や公開はこの結果に依存しない。
+  main-repairs:
+    if: always() && github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
+    needs: [build, nightly-checks, nightly-perf]
+    permissions:
+      contents: read
+      issues: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            /tools/main-failures.js
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        if: github.event_name != 'push'
+        with:
+          name: nightly-checks
+          path: results
+        continue-on-error: true
+      - name: Update repair tasks
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BUILD_RESULT: ${{ needs.build.result }}
+          PERF_RESULT: ${{ needs.nightly-perf.result }}
+        run: node tools/main-failures.js results/nightly-checks.json
 
   # 枝の片づけ(社長 2026-12-03「今後も意味のないものならたまらないようにしてほしい」)。
   # main へ入るたびに、中身がもう main に含まれている枝(マージ後に main に合わせて送り直された枝など)を消す。
