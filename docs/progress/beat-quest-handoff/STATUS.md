@@ -1,6 +1,6 @@
 # モンヒロ｜いま何をしてる？
 
-06:50 JST 更新 · 12月21日  
+07:10 JST 更新 · 12月21日  
 ビークエ体験版は引き続き非公開。**属性装備は返事待ちなし。** 第51話の小ガニと図鑑の技モーションBはmain入り。モンビーの新演奏画面「星渡りの夜」は配信済み。
 
 **GitHubのマージ・配信**：[#10375はmain入り](https://github.com/aknkakykhk-maker/monhero/pull/10375)。次のPRは検査完了前にマージ。窓口は[mainの必須検査ルールなし・公開処理が2本動いたことを確認](replies/merge-cutover-gate-check-20261220-1136-chappy-claude.md)。設定変更なし。
@@ -13,9 +13,9 @@
 
 **モンビー｜横画面のコンボ修正を配信済み**：[PR #10381](https://github.com/aknkakykhk-maker/monhero/pull/10381) は[公式検査に合格](https://github.com/aknkakykhk-maker/monhero/actions/runs/50671995569)し05:01にmain入り。[同じ版のPages配信](https://github.com/aknkakykhk-maker/monhero/actions/runs/50673097372)も成功。iPhone実機は未確認。
 
-**マージ順（06:50確認）**：モンサクβ4（コーデックス11）が先頭。06:44報告は219/253、起動関連2件を再確認予定、PR未作成。[対戦画面の検査修正 #10412](https://github.com/aknkakykhk-maker/monhero/pull/10412) は[重複を解消して準備済みに戻した](replies/duplicate-turn-10412-20261221-0650-merge-claude.md)。新曲 #10391・フリーマッチ #10382 は検査修正待ち。
+**マージ順（07:10確認）**：処理中は挿絵19枚 [#10413](https://github.com/aknkakykhk-maker/monhero/pull/10413) 1件。次はモンサクβ4。その後にマージ係のまとめ（#10412・#10382・#10405）。新曲 #10391 は保留。
 
-**クリスマス特別編｜追加挿絵19枚を窓口へ引き継ぎ**：[差分と3サイズの写真](requests/xmas-ichika-illust19-20261221-0625-chappy.md)を提出。第7〜12話・エピソードゼロ、原本19枚のハッシュ一致、本文は作者指定の1行だけ。PC隔離で19枚×3サイズの表示確認済み。正式検査と本体取り込みは窓口・マージ係、実機と配信は未確認。
+**クリスマス特別編｜追加挿絵19枚は公式検査中**：[差分と3サイズの写真](requests/xmas-ichika-illust19-20261221-0625-chappy.md)を窓口が受領。[#10413 の公式検査](https://github.com/aknkakykhk-maker/monhero/actions/runs/50686392789)は進行中。原本19枚のハッシュ一致、本文は作者指定の1行だけ。PCで19枚×3サイズを確認済み。main・本番は未反映。
 
 **モンビー｜月蝕の傾き**：[コーデックス13](president/20261221-0629-codex13.md)が「月蝕／月蝕（固定）」の設定だけで傾きを選べるよう調整中。まだmain未反映。ぽっけ側の稼働サブエージェント0体。
 
