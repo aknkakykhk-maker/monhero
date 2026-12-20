@@ -4511,7 +4511,7 @@ function MonsterHeroGame() {
     if (String(gameState).startsWith('RHYTHM')) ASSET_CACHE.noteSong(rhythmSelectedSongId);
   }, [rhythmSelectedSongId, gameState]);
   const rhythmPreviewSongId = gameState === 'RHYTHM_MULTI' && rhythmMultiPreviewSongId ? rhythmMultiPreviewSongId : rhythmSelectedSongId;
-  const rhythmPreviewSong = rhythmDemoSongs(RHYTHM_SONGS).find(song => song.songId === rhythmPreviewSongId) || null;
+  const rhythmPreviewSong = RHYTHM_PREVIEW_SCREENS.includes(gameState) ? rhythmDemoSongs(RHYTHM_SONGS).find(song => song.songId === rhythmPreviewSongId) || null : null;
   const rhythmWatchAudioOn = useRhythmWatchAudioOn();
   const rhythmPreviewTrackId = !rhythmWatchAudioOn && rhythmSettings.songPreviewEnabled && RHYTHM_PREVIEW_SCREENS.includes(gameState) && rhythmPreviewSong ? rhythmPreviewSong.bgmTrackId : '';
   useEffect(() => {
@@ -4802,7 +4802,7 @@ function MonsterHeroGame() {
   const [friendsTarget, setFriendsTarget] = useState(null);
   const [friendCandidate, setFriendCandidate] = useState(null);
   const rhythmHistoryReleased = RELEASE_FLAGS.rhythmWeeklyRanking === true;
-  const rhythmHistoryCount = rhythmHistoryReleased ? rhythmHistoryEntries(Date.now()).length : 0;
+  const rhythmHistoryCount = gameState === 'PROFILE' && rhythmHistoryReleased ? rhythmHistoryEntries(Date.now()).length : 0;
   const loadRhythmHistoryBoard = (entry, divisionId) => {
     if (!entry) return;
     setRhythmEventDivision(prev => ({
