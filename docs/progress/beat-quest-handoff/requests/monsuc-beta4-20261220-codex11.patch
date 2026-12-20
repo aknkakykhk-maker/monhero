@@ -1,5 +1,5 @@
 diff --git a/docs/spec/SAVE_DATA.md b/docs/spec/SAVE_DATA.md
-index bb9b5ec..f8ba539 100644
+index bb9b5ecc..f8ba5399 100644
 --- a/docs/spec/SAVE_DATA.md
 +++ b/docs/spec/SAVE_DATA.md
 @@ -178,10 +178,10 @@
@@ -30,7 +30,7 @@ index bb9b5ec..f8ba539 100644
  | `mh_monsuc_arena_ctl_v1` | string `'manual'` / `'auto'` | 試合の操作の選び方(2026-11-14 バトル部・56-monhero-success-arena.jsx `msaCtlRead`/`msaCtlWrite`)。モンサクの大会の試合(MonsucArena)と助手マスモン対戦βで共通。`manual`=手番ごとに技を選ぶ(既定)・`auto`=オート。試合の下の「手動/オート」ボタン・β の準備の「操作」・手動の帯の「オートにする」で書く。無い・知らない値は手動として読み、消さない。β の前の設定 `mh_assistant_masmon_battle_v1` の `set.ctl` は読まず、消さない(確かめでは書かない) |
 diff --git a/docs/sql/monsuc-rank/MONSUC_RANK_BETA4.md b/docs/sql/monsuc-rank/MONSUC_RANK_BETA4.md
 new file mode 100644
-index 0000000..905762b
+index 00000000..905762b9
 --- /dev/null
 +++ b/docs/sql/monsuc-rank/MONSUC_RANK_BETA4.md
 @@ -0,0 +1,27 @@
@@ -63,7 +63,7 @@ index 0000000..905762b
 +- ゲーム側を戻す場合も、β4の表の制約・閲覧先・登録先を残す。β3のSQLを再適用すると版4を許さない制約に戻そうとするので、再適用しない。
 diff --git a/docs/sql/monsuc-rank/MONSUC_RANK_BETA4_APPLY.sql b/docs/sql/monsuc-rank/MONSUC_RANK_BETA4_APPLY.sql
 new file mode 100644
-index 0000000..a89fd73
+index 00000000..a89fd737
 --- /dev/null
 +++ b/docs/sql/monsuc-rank/MONSUC_RANK_BETA4_APPLY.sql
 @@ -0,0 +1,84 @@
@@ -153,7 +153,7 @@ index 0000000..a89fd73
 +commit;
 diff --git a/docs/sql/monsuc-rank/MONSUC_RANK_BETA4_APPLY_TEST.sql b/docs/sql/monsuc-rank/MONSUC_RANK_BETA4_APPLY_TEST.sql
 new file mode 100644
-index 0000000..df56f4e
+index 00000000..df56f4e9
 --- /dev/null
 +++ b/docs/sql/monsuc-rank/MONSUC_RANK_BETA4_APPLY_TEST.sql
 @@ -0,0 +1,110 @@
@@ -269,7 +269,7 @@ index 0000000..df56f4e
 +rollback;
 diff --git a/docs/sql/monsuc-rank/MONSUC_RANK_BETA4_VERIFY.sql b/docs/sql/monsuc-rank/MONSUC_RANK_BETA4_VERIFY.sql
 new file mode 100644
-index 0000000..d539e52
+index 00000000..d539e523
 --- /dev/null
 +++ b/docs/sql/monsuc-rank/MONSUC_RANK_BETA4_VERIFY.sql
 @@ -0,0 +1,22 @@
@@ -296,7 +296,7 @@ index 0000000..d539e52
 +       all_count = coalesce(n, 0) and lineage_count = all_count as ok, rights_ok
 +  from boards left join visible on rank_beta = beta cross join rights order by beta;
 diff --git a/monster-hero/data/changelog.js b/monster-hero/data/changelog.js
-index f28f534..a0f6b61 100644
+index f28f5346..a0f6b61b 100644
 --- a/monster-hero/data/changelog.js
 +++ b/monster-hero/data/changelog.js
 @@ -34,6 +34,19 @@
@@ -320,7 +320,7 @@ index f28f534..a0f6b61 100644
      date: "2026-12-20 17:31", type:'fix', group:'masu', title:'変身前のフロリエルの染め分けを直しました', status:'new', helpId:'dye',
      items:[
 diff --git a/monster-hero/data/help.js b/monster-hero/data/help.js
-index fc531da..bf1177a 100644
+index fc531da5..bf1177ab 100644
 --- a/monster-hero/data/help.js
 +++ b/monster-hero/data/help.js
 @@ -3496,6 +3496,7 @@ const HELP_CATEGORIES = [
@@ -440,7 +440,7 @@ index fc531da..bf1177a 100644
              '期間は「ずっと」だけです(月ごとなどの区切りはありません)',
              '育てたモンスター1体ずつ載ります(1人1件ではありません)',
 diff --git a/monster-hero/data/monhero-success.js b/monster-hero/data/monhero-success.js
-index 7282405..66392d7 100644
+index 72824057..66392d74 100644
 --- a/monster-hero/data/monhero-success.js
 +++ b/monster-hero/data/monhero-success.js
 @@ -22,7 +22,8 @@
@@ -557,7 +557,7 @@ index 7282405..66392d7 100644
        rngOf, periodOf, aptMult, initStats, memberOf, memberEffect, newRun, gatherOf, cardMult, peek, failRateOf, sabRateOf, greatRateOf,
        AX3, ax3Can, ax3Of, ax3Pick, atsuT, TRAIN_COMBO_B3, trainComboOf, comboOf,
 diff --git a/monster-hero/data/success-sounds.js b/monster-hero/data/success-sounds.js
-index 7c58cd7..08729d0 100644
+index 7c58cd72..08729d0d 100644
 --- a/monster-hero/data/success-sounds.js
 +++ b/monster-hero/data/success-sounds.js
 @@ -5,6 +5,7 @@
@@ -580,7 +580,7 @@ index 7c58cd7..08729d0 100644
      { id: 'training', name: 'トレーニング', bgm: 'monsuc_training', mean: null },
      // 休む(2026-11-14 社長の「モンサク 休養BGM」)。休むを選んだ場面のあいだこの曲(遊ぶ・通院の曲は決まっていない)
 diff --git a/monster-hero/src/parts/14-success-sound.jsx b/monster-hero/src/parts/14-success-sound.jsx
-index bade7d8..164ca73 100644
+index bade7d87..164ca733 100644
 --- a/monster-hero/src/parts/14-success-sound.jsx
 +++ b/monster-hero/src/parts/14-success-sound.jsx
 @@ -12,6 +12,27 @@
@@ -627,7 +627,7 @@ index bade7d8..164ca73 100644
      if (!key || !knownTrack(key)) return null;
      // 覚えている曲と、実際に流れている曲(Audio_ の currentBgmKey)が食い違っていたら、同じ場面でも鳴らし直す(r1115-048)
 diff --git a/monster-hero/src/parts/26-supabase.jsx b/monster-hero/src/parts/26-supabase.jsx
-index 8503c8b..c5bf523 100644
+index 8503c8b0..c5bf5230 100644
 --- a/monster-hero/src/parts/26-supabase.jsx
 +++ b/monster-hero/src/parts/26-supabase.jsx
 @@ -24,7 +24,7 @@ const SB_WRITE_RPCS = Object.freeze(['card_battle_pvp_report', 'rhythm_beat_rank
@@ -640,7 +640,7 @@ index 8503c8b..c5bf523 100644
    'cloud_save_put', 'cloud_save_forget', 'cloud_handoff_put', 'cloud_handoff_take',
    // ビートクエストのランキング(2026-12-12 ビート部・supabase/migrations/202612120001_beat_quest_rank.sql)
 diff --git a/monster-hero/src/parts/56-monhero-success-arc.jsx b/monster-hero/src/parts/56-monhero-success-arc.jsx
-index d7e6f61..737d5ed 100644
+index d7e6f617..737d5ed0 100644
 --- a/monster-hero/src/parts/56-monhero-success-arc.jsx
 +++ b/monster-hero/src/parts/56-monhero-success-arc.jsx
 @@ -18,9 +18,34 @@ const MSX_ARC_CSS = `
@@ -785,7 +785,7 @@ index d7e6f61..737d5ed 100644
    return <MsxArcSpecial run={run} v={v} ev={ev} onPause={onPause} ctx={ctx} bondLv={bondLv} onDone={finish}/>;
  }
 diff --git a/monster-hero/src/parts/56-monhero-success-arena.jsx b/monster-hero/src/parts/56-monhero-success-arena.jsx
-index d4b2494..081fc8e 100644
+index d4b24949..081fc8ed 100644
 --- a/monster-hero/src/parts/56-monhero-success-arena.jsx
 +++ b/monster-hero/src/parts/56-monhero-success-arena.jsx
 @@ -447,6 +447,57 @@ const MSA_CSS = `
@@ -908,14 +908,14 @@ index d4b2494..081fc8e 100644
        </>}/>
    );
 diff --git a/monster-hero/src/parts/56-monhero-success-css.jsx b/monster-hero/src/parts/56-monhero-success-css.jsx
-index 4c2cdf4..5990aa7 100644
+index 4c2cdf47..20c1bdda 100644
 --- a/monster-hero/src/parts/56-monhero-success-css.jsx
 +++ b/monster-hero/src/parts/56-monhero-success-css.jsx
 @@ -501,6 +501,23 @@ const MSX_CSS = `
  .msx .v-body.p1.few .v-p1art{flex:1 1 0;min-height:110px}
  .msx .v-body.p1.few .v-p1info{flex:none}
  .msx.land .v-body.p1.few .v-p1main{flex:1 1 0}
-+/* 1段目・12体以下でも、選んだ子の名前と能力が下の決定ボタンに隠れないようにする。
++/* 1段目・12体以下でも、選んだモンスターの名前と能力が下の決定ボタンに隠れないようにする。
 +   縦の残りが足りないときは、ほかの一覧と同じく候補の中だけを送る。 */
 +.msx:not(.land) .v-body.p1.few>.v-p1main{flex:0 1 auto}
 +.msx:not(.land) .v-body.p1.few .v-p1main>.v-gridw{flex:0 1 auto;overflow-y:auto}
@@ -1133,7 +1133,7 @@ index 4c2cdf4..5990aa7 100644
     下の列の丸い帯のボタンの決まり(.msx .v-ft button / span)が部品の中まで効くので、ここで部品の形に戻す(.msx.msx で強さを上げる) */
  .msx.msx .v-ft>button.mhg-plate{flex:1 1 0;min-width:0;min-height:48px;margin:0 0 4px;padding:0 12px;border:2px solid var(--pl-edge);border-radius:12px;background:linear-gradient(180deg,var(--pl-face) 0 54%,var(--pl-face2) 54% 100%);color:var(--pl-ink);font-size:16px;line-height:1;box-shadow:0 4px 0 var(--pl-under);opacity:1;filter:none}
 diff --git a/monster-hero/src/parts/56-monhero-success-cup.jsx b/monster-hero/src/parts/56-monhero-success-cup.jsx
-index d8a1a88..7a8ac27 100644
+index d8a1a88f..7a8ac27f 100644
 --- a/monster-hero/src/parts/56-monhero-success-cup.jsx
 +++ b/monster-hero/src/parts/56-monhero-success-cup.jsx
 @@ -50,7 +50,7 @@ const monsucOdds = (engine, input, n) => {
@@ -1330,7 +1330,7 @@ index d8a1a88..7a8ac27 100644
  function MonsucCupShow(props) {
    const { s } = props;
 diff --git a/monster-hero/src/parts/56-monhero-success-main.jsx b/monster-hero/src/parts/56-monhero-success-main.jsx
-index 1445577..7445a1d 100644
+index 1445577a..7445a1d9 100644
 --- a/monster-hero/src/parts/56-monhero-success-main.jsx
 +++ b/monster-hero/src/parts/56-monhero-success-main.jsx
 @@ -132,7 +132,19 @@ const msxLwNow = (s) => { const l = msxLwList(s); const t = Number(s && s.turn)
@@ -1863,7 +1863,7 @@ index 1445577..7445a1d 100644
    </>);
  }
 diff --git a/monster-hero/src/parts/56-monhero-success-manual.jsx b/monster-hero/src/parts/56-monhero-success-manual.jsx
-index 489dd40..c6ee9a2 100644
+index 489dd40d..c6ee9a2e 100644
 --- a/monster-hero/src/parts/56-monhero-success-manual.jsx
 +++ b/monster-hero/src/parts/56-monhero-success-manual.jsx
 @@ -415,7 +415,7 @@ function useMsxManualMatch(engine, input, choices, key) {
@@ -1955,7 +1955,7 @@ index 489dd40..c6ee9a2 100644
            </div>
          );
 diff --git a/monster-hero/src/parts/56-monhero-success-mm.jsx b/monster-hero/src/parts/56-monhero-success-mm.jsx
-index 7d0e159..dc008aa 100644
+index 7d0e1597..dc008aac 100644
 --- a/monster-hero/src/parts/56-monhero-success-mm.jsx
 +++ b/monster-hero/src/parts/56-monhero-success-mm.jsx
 @@ -182,12 +182,14 @@ function MsxR3Box({ onClose, fromMb = false }) {
@@ -1993,7 +1993,7 @@ index 7d0e159..dc008aa 100644
          return (<MsxMonDetail {...detailBase(cur)} sub={`Lv.${Math.round(Number(cur.lv) || 1)}・${msxMonName(cur.species)}`}
            pick={cur.raised === false && SUC && typeof SUC.techPickNorm === 'function' ? (() => { const sel = SUC.techPickNorm(tpAll && tpAll.mon ? tpAll.mon[cur.id] : null, cur.species); return { sel, locked: () => false, onPick: async (c, id) => { const next = { ...sel, [c]: id }; setTpAll((t0) => { const t = t0 || msxNormTechPick(null); return { ...t, mon: { ...t.mon, [cur.id]: next } }; }); try { setTpAll(await msxWriteTechPick('mon', cur.id, next)); } catch (e) {} } }; })() : null}
 diff --git a/monster-hero/src/parts/56-monhero-success-r3-retire.jsx b/monster-hero/src/parts/56-monhero-success-r3-retire.jsx
-index 99c39b9..0161d5a 100644
+index 99c39b97..0161d5a3 100644
 --- a/monster-hero/src/parts/56-monhero-success-r3-retire.jsx
 +++ b/monster-hero/src/parts/56-monhero-success-r3-retire.jsx
 @@ -100,12 +100,12 @@ function MsxR3Retire({ run, setRun, onPause, debug, SUC }) {
@@ -2036,7 +2036,7 @@ index 99c39b9..0161d5a 100644
          <div className="bx">🐾 マスモンボックス <b>{box ? box.mons.length : '…'}</b> / {box ? box.cap : '…'}体</div>
        </div>
 diff --git a/monster-hero/src/parts/56-monhero-success-r3-store.jsx b/monster-hero/src/parts/56-monhero-success-r3-store.jsx
-index fc9f51f..8d2a2ff 100644
+index fc9f51fa..8d2a2ff5 100644
 --- a/monster-hero/src/parts/56-monhero-success-r3-store.jsx
 +++ b/monster-hero/src/parts/56-monhero-success-r3-store.jsx
 @@ -7,7 +7,7 @@
@@ -2136,7 +2136,7 @@ index fc9f51f..8d2a2ff 100644
  };
  
 diff --git a/monster-hero/src/parts/56-monhero-success-start.jsx b/monster-hero/src/parts/56-monhero-success-start.jsx
-index 6b2d411..919c2c1 100644
+index 6b2d411d..919c2c11 100644
 --- a/monster-hero/src/parts/56-monhero-success-start.jsx
 +++ b/monster-hero/src/parts/56-monhero-success-start.jsx
 @@ -638,13 +638,19 @@ function MsxStart({ data, SUC, onCancel, onStart, bondLvOf, callNameOf, onOpenSh
@@ -2219,7 +2219,7 @@ index 6b2d411..919c2c1 100644
          <details className="v-s6det"><summary>内訳を見る</summary>{members.map((m, i) => (m.startAdd && m.startAdd.v > 0 ? <span key={i} className="v-s6row"><b>{m.name || msxMonName(m.species)}</b>{`${MSX_STAT_NAME[m.startAdd.stat]} +${m.startAdd.v * startMul}`}</span> : null))}</details></> : '編成のモンスターからの足し分はありません'}</span></div>
        {capUp.length ? <div className="v-sum" data-msx-start-cap><span className="k">能力の上限</span><span>{capUp.map(([k, v]) => `${MSX_STAT_NAME[k]} ${v.toLocaleString()}`).join('・')}</span></div> : null}
 diff --git a/monster-hero/src/parts/56-monhero-success-store.jsx b/monster-hero/src/parts/56-monhero-success-store.jsx
-index 3635574..369dcd0 100644
+index 3635574a..369dcd0e 100644
 --- a/monster-hero/src/parts/56-monhero-success-store.jsx
 +++ b/monster-hero/src/parts/56-monhero-success-store.jsx
 @@ -62,9 +62,11 @@ const msxOn = () => msxReleased() || msxDebugOpened;
@@ -2247,7 +2247,7 @@ index 3635574..369dcd0 100644
        try {
          // 大会名・相手の名前・技に要る表も渡す(無ければ芯が既定で動く)
 diff --git a/monster-hero/src/parts/56-monsuc-best3.jsx b/monster-hero/src/parts/56-monsuc-best3.jsx
-index 76d353b..56538a2 100644
+index 76d353b6..56538a2e 100644
 --- a/monster-hero/src/parts/56-monsuc-best3.jsx
 +++ b/monster-hero/src/parts/56-monsuc-best3.jsx
 @@ -1,7 +1,7 @@
@@ -2351,7 +2351,7 @@ index 76d353b..56538a2 100644
  .msx-b3 .row .rk{font-size:13px;font-weight:900;color:#a5f3fc;min-width:26px;text-align:center}
  .msx-b3 .row .pw{font-size:16px;font-weight:900;color:#fde047;min-width:62px;text-align:center}
 diff --git a/monster-hero/src/parts/56-monsuc-beta.jsx b/monster-hero/src/parts/56-monsuc-beta.jsx
-index be60e9d..d044792 100644
+index be60e9dd..d0447921 100644
 --- a/monster-hero/src/parts/56-monsuc-beta.jsx
 +++ b/monster-hero/src/parts/56-monsuc-beta.jsx
 @@ -21,10 +21,13 @@ const MSX_BETA3_AIDS = Object.freeze(['atsu', 'kiki']);
@@ -2384,7 +2384,7 @@ index be60e9d..d044792 100644
  /* ストーリー選択の説明は「ストーリー詳細」のボタンを指すので、箱を上に出し、ボタンを光らせる(箱の下に隠れていた。r1119-033 窓-13) */
  .msx .msx-beta-ov[data-msx-beta="scn"]{align-items:flex-start;padding-top:calc(14px + var(--mh-sa-top,0px))}
 diff --git a/monster-hero/src/parts/56-monsuc-dex.jsx b/monster-hero/src/parts/56-monsuc-dex.jsx
-index 6b50171..fe16668 100644
+index 6b501718..fe16668f 100644
 --- a/monster-hero/src/parts/56-monsuc-dex.jsx
 +++ b/monster-hero/src/parts/56-monsuc-dex.jsx
 @@ -1,8 +1,8 @@
@@ -2513,7 +2513,7 @@ index 6b50171..fe16668 100644
  /* キャラは顔を小さくして1行に全員(一覧に高さを回す) */
  .mdx .mdx-aids{gap:2px}
 diff --git a/monster-hero/src/parts/56-monsuc-rank.jsx b/monster-hero/src/parts/56-monsuc-rank.jsx
-index 95ad279..5de56c6 100644
+index 95ad2791..5de56c61 100644
 --- a/monster-hero/src/parts/56-monsuc-rank.jsx
 +++ b/monster-hero/src/parts/56-monsuc-rank.jsx
 @@ -17,6 +17,9 @@ const MONSUC_RANK_SENT_KEY = 'mh_monsuc_rank_sent_v1';
@@ -2825,7 +2825,7 @@ index 95ad279..5de56c6 100644
          <li>助手マスモンのランキングとは別です</li>
          <li>血統は、モンスターの種類のまとまりです</li>
 diff --git a/monster-hero/src/parts/56-monsuc-teampick.jsx b/monster-hero/src/parts/56-monsuc-teampick.jsx
-index 7784ae0..6cf1840 100644
+index 7784ae04..6cf18403 100644
 --- a/monster-hero/src/parts/56-monsuc-teampick.jsx
 +++ b/monster-hero/src/parts/56-monsuc-teampick.jsx
 @@ -142,7 +142,23 @@ const msxTpAssistIcons = (AT, mem) => { const as = AT && mem && Array.isArray(me
@@ -2942,7 +2942,7 @@ index 7784ae0..6cf1840 100644
            <button type="button" onClick={() => setCand(null)} disabled={!cand} className={cand ? '' : 'off'} data-msx-fp-clear>外す</button>
 diff --git a/supabase/migrations/202612200001_monsuc_rank_beta4.sql b/supabase/migrations/202612200001_monsuc_rank_beta4.sql
 new file mode 100644
-index 0000000..a89fd73
+index 00000000..a89fd737
 --- /dev/null
 +++ b/supabase/migrations/202612200001_monsuc_rank_beta4.sql
 @@ -0,0 +1,84 @@
@@ -3031,7 +3031,7 @@ index 0000000..a89fd73
 +notify pgrst, 'reload schema';
 +commit;
 diff --git a/tools/boot/saved-value-lock.json b/tools/boot/saved-value-lock.json
-index b948e1d..7a27043 100644
+index b948e1d3..7a270438 100644
 --- a/tools/boot/saved-value-lock.json
 +++ b/tools/boot/saved-value-lock.json
 @@ -259,10 +259,13 @@
@@ -3049,7 +3049,7 @@ index b948e1d..7a27043 100644
    "mh_monsuc_run_gone_v1",
    "mh_monsuc_run_over_v1",
 diff --git a/tools/boot/supabase-write-guard-check.js b/tools/boot/supabase-write-guard-check.js
-index 902c601..8a1da68 100644
+index 902c601f..8a1da682 100644
 --- a/tools/boot/supabase-write-guard-check.js
 +++ b/tools/boot/supabase-write-guard-check.js
 @@ -34,7 +34,7 @@ check('① 自動操作: PATCH・DELETE も止める', blocked(true, undefined,
@@ -3062,7 +3062,7 @@ index 902c601..8a1da68 100644
  check('③ 表の名前を並べたときは、並べた物だけ通す', !blocked(true, ['card_battle_ranks'], T('card_battle_ranks_v2'), 'POST') && blocked(true, ['card_battle_ranks'], T('breeder_profiles'), 'POST')
    && !blocked(true, ['card_battle_pvp_report'], T('rpc/card_battle_pvp_report'), 'POST') && blocked(true, ['bond_levels'], T('rpc/card_battle_pvp_report'), 'POST'));
 diff --git a/tools/run-checks.js b/tools/run-checks.js
-index f2b8616..3bc4823 100644
+index f2b8616c..3bc48232 100644
 --- a/tools/run-checks.js
 +++ b/tools/run-checks.js
 @@ -158,6 +158,7 @@ const FORCE_CHECKS = [
@@ -3075,7 +3075,7 @@ index f2b8616..3bc4823 100644
    { re: /^monster-hero\/src\/parts\/(56-monsuc-aidx|56-monhero-success-main)\.jsx$|^tools\/success\/monsuc-ax3-browser-check\.js$/, checks: ['success/monsuc-ax3-browser-check.js'], why: 'モンサク β3 の声援・一撃の画面(幅390): 札・切り替え・カットイン・タップでとばす・結果の倍率の札・ページのエラーなし' },
 diff --git a/tools/success/monsuc-beta4-engine-check.js b/tools/success/monsuc-beta4-engine-check.js
 new file mode 100644
-index 0000000..e244ce2
+index 00000000..e244ce2f
 --- /dev/null
 +++ b/tools/success/monsuc-beta4-engine-check.js
 @@ -0,0 +1,98 @@
@@ -3179,7 +3179,7 @@ index 0000000..e244ce2
 +console.log('OK: β4 編成の上積み、ベースモン全種、β1〜4 の途中再開から引退評価まで');
 diff --git a/tools/success/monsuc-beta4-record-check.js b/tools/success/monsuc-beta4-record-check.js
 new file mode 100644
-index 0000000..b7a783c
+index 00000000..b7a783c2
 --- /dev/null
 +++ b/tools/success/monsuc-beta4-record-check.js
 @@ -0,0 +1,109 @@
@@ -3294,7 +3294,7 @@ index 0000000..b7a783c
 +check().catch(e => { console.error(e); process.exitCode = 1; });
 diff --git a/tools/success/monsuc-beta4-sql-check.js b/tools/success/monsuc-beta4-sql-check.js
 new file mode 100644
-index 0000000..6b5a868
+index 00000000..6b5a868f
 --- /dev/null
 +++ b/tools/success/monsuc-beta4-sql-check.js
 @@ -0,0 +1,38 @@
@@ -3337,7 +3337,7 @@ index 0000000..6b5a868
 +assert.match(clean, /revoke all on function public\.monsuc_rank_submit_for_beta\([^)]*\) from public, anon, authenticated, service_role;/);
 +console.log('OK: モンサクβ4のSQLの同期、旧版との分離、登録先と採点手順（静的検査）');
 diff --git a/tools/success/monsuc-rank-check.js b/tools/success/monsuc-rank-check.js
-index 3c00636..50bce63 100644
+index 3c006360..50bce63d 100644
 --- a/tools/success/monsuc-rank-check.js
 +++ b/tools/success/monsuc-rank-check.js
 @@ -27,6 +27,11 @@ const check = (name, ok, detail = '') => { if (!ok) { console.log(`NG: ${name}${
@@ -3446,7 +3446,7 @@ index 3c00636..50bce63 100644
    process.exit(failed ? 1 : 0);
  })().catch(e => { console.log('NG: 例外', e && e.stack); process.exit(1); });
 diff --git a/tools/success/success-sound-check.js b/tools/success/success-sound-check.js
-index 8975eee..f5b6106 100644
+index 8975eee8..f5b61066 100644
 --- a/tools/success/success-sound-check.js
 +++ b/tools/success/success-sound-check.js
 @@ -26,6 +26,7 @@ const bgmSrc = read('monster-hero/src/parts/13-bgm-and-rhythm-settings.jsx');
@@ -3487,7 +3487,7 @@ index 8975eee..f5b6106 100644
  eq('入る前に何も鳴っていなければ止める', last(), ['quiet:false', 'stop']);
  quiet = true; S.scene('issa'); last(); S.leave();
 diff --git a/tools/team/requests.json b/tools/team/requests.json
-index 5223026..637d69c 100644
+index 5223026a..637d69c9 100644
 --- a/tools/team/requests.json
 +++ b/tools/team/requests.json
 @@ -1827,7 +1827,7 @@
