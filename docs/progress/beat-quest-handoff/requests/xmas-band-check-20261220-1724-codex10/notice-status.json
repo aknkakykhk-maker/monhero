@@ -1,0 +1,46 @@
+[
+ {
+  "time": "2026-11-28T01:05:00.000Z",
+  "public": true,
+  "releaseNow": true,
+  "inSource": true,
+  "enabled": true,
+  "openNow": true,
+  "playerVisible": true,
+  "hiddenAtBoot": true,
+  "inNews": false,
+  "inAnnouncements": false,
+  "missing": [
+   {
+    "title": "ダンジョンと無限回廊に、お話が加わりました",
+    "flag": "rhythmDungeonStory"
+   },
+   {
+    "title": "「ダンジョン」と「無限回廊」で遊べるようになりました",
+    "flag": "rhythmDungeon"
+   }
+  ]
+ },
+ {
+  "time": "2026-12-20T08:35:00.000Z",
+  "public": true,
+  "releaseNow": true,
+  "inSource": true,
+  "enabled": true,
+  "openNow": true,
+  "playerVisible": true,
+  "hiddenAtBoot": true,
+  "inNews": false,
+  "inAnnouncements": false,
+  "missing": [
+   {
+    "title": "ダンジョンと無限回廊に、お話が加わりました",
+    "flag": "rhythmDungeonStory"
+   },
+   {
+    "title": "「ダンジョン」と「無限回廊」で遊べるようになりました",
+    "flag": "rhythmDungeon"
+   }
+  ]
+ }
+]
