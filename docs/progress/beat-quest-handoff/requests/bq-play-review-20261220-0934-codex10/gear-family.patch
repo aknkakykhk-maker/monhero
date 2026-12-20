@@ -1,0 +1,14 @@
+--- a/monster-hero/src/parts/39-beat-quest-gear-ui.jsx
++++ b/monster-hero/src/parts/39-beat-quest-gear-ui.jsx
+@@ -1667,7 +1667,10 @@
+             </div>}
+         </>}
+-        {notice || changeReason ? <p role="status">{notice || changeReason}</p> : null}
++        {notice || (changeReason && change?.reason !== 'family') ? <p role="status">{notice || changeReason}</p> : null}
+         </>}
+       </div>
++      {storyLayout?.ok && !notice && change?.reason === 'family' && changeReason ? (
++        <p role="status" style={{ flex: 'none', margin: 0, padding: '4px 6px', fontSize: 13, lineHeight: 1.35, fontWeight: 800, textAlign: 'center', background: '#fff2d2', color: '#822815' }}>{changeReason}</p>
++      ) : null}
+       {storyLayout?.ok && candidate !== undefined ? <div className="mhqg-compare-actions">
+           <ChipButton data-beat-quest-story-equip-reselect disabled={commitBusy} onClick={() => { setCandidate(undefined); setNotice(''); }}>候補を選び直す</ChipButton>
