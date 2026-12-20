@@ -1,0 +1,1105 @@
+{
+  "pin": "7cd365384c19a5ce04fce1b69aa2861641372e1c",
+  "mode": "OFF / DIAGNOSTIC ONLY",
+  "isolatedCases": 16,
+  "results": [
+    {
+      "case": "growth-level-up-plus-async",
+      "matching": true,
+      "paid": false,
+      "fullBaselineKeysCompared": 23,
+      "fullGameKeysChanged": 14,
+      "fullWhyHeld": "authority-and-writer-migration-required",
+      "compared": 10,
+      "staged": [
+        "mh_breeder_xp",
+        "mh_breeder_points",
+        "mh_breeder_points_granted",
+        "mh_gold",
+        "mh_masu_mons",
+        "mh_owned_items",
+        "mh_quick_clears_Legend",
+        "mh_missions",
+        "mh_assistant_bond_v1"
+      ],
+      "gain": {
+        "xp": 5400,
+        "gold": 12000,
+        "bond": 5400,
+        "psyche": 50,
+        "shard": 0
+      },
+      "levels": [
+        4,
+        29
+      ],
+      "roster": [
+        {
+          "masuId": "a",
+          "gain": 5400,
+          "rate": 1,
+          "showInResult": true
+        },
+        {
+          "masuId": "b",
+          "gain": 2700,
+          "rate": 0.5,
+          "showInResult": true
+        },
+        {
+          "masuId": "c",
+          "gain": 1350,
+          "rate": 0.25,
+          "showInResult": false
+        },
+        {
+          "masuId": "d",
+          "gain": 1350,
+          "rate": 0.25,
+          "showInResult": false
+        }
+      ],
+      "actualQuick": [
+        4,
+        11
+      ],
+      "actualBond": {
+        "points": 804,
+        "day": "2026-12-20",
+        "daily": {
+          "quickClear": 8
+        },
+        "dailyTotal": 8
+      },
+      "thresholds": [
+        {
+          "iteration": 1,
+          "from": 4,
+          "to": 5
+        }
+      ],
+      "actualSecondary": [
+        "mh_assistant_life_diary_v1",
+        "mh_assistant_bond_rewards_v2",
+        "mh_profile_frame_owned_v1",
+        "mh_gifts",
+        "mh_assistant_life_likes_v1"
+      ],
+      "actualPostReturn": [
+        "mh_gifts",
+        "mh_assistant_bond_rewards_v2",
+        "mh_assistant_life_diary_v1"
+      ],
+      "whyHeld": "assistant-milestone-unresolved"
+    },
+    {
+      "case": "diamond",
+      "matching": true,
+      "paid": false,
+      "fullBaselineKeysCompared": 23,
+      "fullGameKeysChanged": 5,
+      "fullWhyHeld": "authority-and-writer-migration-required",
+      "compared": 10,
+      "staged": [
+        "mh_gold",
+        "mh_owned_items",
+        "mh_quick_clears_Normal",
+        "mh_missions",
+        "mh_assistant_bond_v1"
+      ],
+      "gain": {
+        "xp": 0,
+        "gold": 3000,
+        "bond": 0,
+        "psyche": 3,
+        "shard": 0
+      },
+      "levels": [
+        4,
+        4
+      ],
+      "roster": [],
+      "actualQuick": [
+        3,
+        10
+      ],
+      "actualBond": {
+        "points": 4,
+        "day": "2026-12-20",
+        "daily": {
+          "quickClear": 4
+        },
+        "dailyTotal": 4
+      },
+      "thresholds": [],
+      "actualSecondary": [],
+      "actualPostReturn": [],
+      "whyHeld": "authority-and-writer-migration-required"
+    },
+    {
+      "case": "psyche-daily-cap",
+      "matching": true,
+      "paid": false,
+      "fullBaselineKeysCompared": 23,
+      "fullGameKeysChanged": 5,
+      "fullWhyHeld": "authority-and-writer-migration-required",
+      "compared": 10,
+      "staged": [
+        "mh_gold",
+        "mh_owned_items",
+        "mh_quick_clears_Expert",
+        "mh_missions",
+        "mh_assistant_bond_v1"
+      ],
+      "gain": {
+        "xp": 0,
+        "gold": 17992,
+        "bond": 0,
+        "psyche": 112,
+        "shard": 0
+      },
+      "levels": [
+        4,
+        4
+      ],
+      "roster": [],
+      "actualQuick": [
+        10,
+        17
+      ],
+      "actualBond": {
+        "points": 24,
+        "day": "2026-12-20",
+        "daily": {
+          "quickClear": 24
+        },
+        "dailyTotal": 24
+      },
+      "thresholds": [],
+      "actualSecondary": [],
+      "actualPostReturn": [],
+      "whyHeld": "authority-and-writer-migration-required"
+    },
+    {
+      "case": "god-training-and-shard",
+      "matching": true,
+      "paid": false,
+      "fullBaselineKeysCompared": 23,
+      "fullGameKeysChanged": 14,
+      "fullWhyHeld": "authority-and-writer-migration-required",
+      "compared": 10,
+      "staged": [
+        "mh_breeder_xp",
+        "mh_breeder_points",
+        "mh_breeder_points_granted",
+        "mh_gold",
+        "mh_masu_mons",
+        "mh_owned_items",
+        "mh_quick_clears_GOD",
+        "mh_missions",
+        "mh_assistant_bond_v1"
+      ],
+      "gain": {
+        "xp": 6749,
+        "gold": 36000,
+        "bond": 6749,
+        "psyche": 100,
+        "shard": 1
+      },
+      "levels": [
+        4,
+        32
+      ],
+      "roster": [
+        {
+          "masuId": "a",
+          "gain": 6749,
+          "rate": 1,
+          "showInResult": true
+        },
+        {
+          "masuId": "b",
+          "gain": 3374,
+          "rate": 0.5,
+          "showInResult": true
+        },
+        {
+          "masuId": "c",
+          "gain": 1687,
+          "rate": 0.25,
+          "showInResult": false
+        },
+        {
+          "masuId": "d",
+          "gain": 1687,
+          "rate": 0.25,
+          "showInResult": false
+        }
+      ],
+      "actualQuick": [
+        3,
+        10
+      ],
+      "actualBond": {
+        "points": 800,
+        "day": "2026-12-20",
+        "daily": {
+          "quickClear": 4
+        },
+        "dailyTotal": 4
+      },
+      "thresholds": [
+        {
+          "iteration": 1,
+          "from": 4,
+          "to": 5
+        }
+      ],
+      "actualSecondary": [
+        "mh_assistant_life_diary_v1",
+        "mh_assistant_bond_rewards_v2",
+        "mh_profile_frame_owned_v1",
+        "mh_gifts",
+        "mh_assistant_life_likes_v1"
+      ],
+      "actualPostReturn": [
+        "mh_assistant_life_likes_v1",
+        "mh_gifts",
+        "mh_assistant_bond_rewards_v2",
+        "mh_assistant_life_diary_v1"
+      ],
+      "whyHeld": "assistant-milestone-unresolved"
+    },
+    {
+      "case": "normal-no-auto-overlap-reserves",
+      "matching": true,
+      "paid": false,
+      "fullBaselineKeysCompared": 23,
+      "fullGameKeysChanged": 9,
+      "fullWhyHeld": "authority-and-writer-migration-required",
+      "compared": 10,
+      "staged": [
+        "mh_breeder_xp",
+        "mh_breeder_points",
+        "mh_breeder_points_granted",
+        "mh_gold",
+        "mh_masu_mons",
+        "mh_owned_items",
+        "mh_quick_clears_Normal",
+        "mh_missions",
+        "mh_assistant_bond_v1"
+      ],
+      "gain": {
+        "xp": 298,
+        "gold": 3000,
+        "bond": 298,
+        "psyche": 6,
+        "shard": 0
+      },
+      "levels": [
+        4,
+        9
+      ],
+      "roster": [
+        {
+          "masuId": "a",
+          "gain": 298,
+          "rate": 1,
+          "showInResult": true
+        },
+        {
+          "masuId": "b",
+          "gain": 149,
+          "rate": 0.5,
+          "showInResult": true
+        },
+        {
+          "masuId": "c",
+          "gain": 74,
+          "rate": 0.25,
+          "showInResult": false
+        },
+        {
+          "masuId": "d",
+          "gain": 74,
+          "rate": 0.25,
+          "showInResult": false
+        }
+      ],
+      "actualQuick": [
+        4,
+        11
+      ],
+      "actualBond": {
+        "points": 8,
+        "day": "2026-12-20",
+        "daily": {
+          "quickClear": 8
+        },
+        "dailyTotal": 8
+      },
+      "thresholds": [],
+      "actualSecondary": [],
+      "actualPostReturn": [],
+      "whyHeld": "authority-and-writer-migration-required"
+    },
+    {
+      "case": "high-breeder-cap",
+      "matching": true,
+      "paid": false,
+      "fullBaselineKeysCompared": 23,
+      "fullGameKeysChanged": 9,
+      "fullWhyHeld": "authority-and-writer-migration-required",
+      "compared": 10,
+      "staged": [
+        "mh_breeder_xp",
+        "mh_breeder_points",
+        "mh_breeder_points_granted",
+        "mh_gold",
+        "mh_masu_mons",
+        "mh_owned_items",
+        "mh_quick_clears_GOD",
+        "mh_missions",
+        "mh_assistant_bond_v1"
+      ],
+      "gain": {
+        "xp": 6749,
+        "gold": 36000,
+        "bond": 6749,
+        "psyche": 100,
+        "shard": 1
+      },
+      "levels": [
+        98,
+        101
+      ],
+      "roster": [
+        {
+          "masuId": "a",
+          "gain": 6749,
+          "rate": 1,
+          "showInResult": true
+        },
+        {
+          "masuId": "b",
+          "gain": 3374,
+          "rate": 0.5,
+          "showInResult": true
+        },
+        {
+          "masuId": "c",
+          "gain": 1687,
+          "rate": 0.25,
+          "showInResult": false
+        },
+        {
+          "masuId": "d",
+          "gain": 1687,
+          "rate": 0.25,
+          "showInResult": false
+        }
+      ],
+      "actualQuick": [
+        3,
+        10
+      ],
+      "actualBond": {
+        "points": 4,
+        "day": "2026-12-20",
+        "daily": {
+          "quickClear": 4
+        },
+        "dailyTotal": 4
+      },
+      "thresholds": [],
+      "actualSecondary": [],
+      "actualPostReturn": [],
+      "whyHeld": "authority-and-writer-migration-required"
+    },
+    {
+      "case": "day-week-month-rollover",
+      "matching": true,
+      "paid": false,
+      "fullBaselineKeysCompared": 23,
+      "fullGameKeysChanged": 9,
+      "fullWhyHeld": "authority-and-writer-migration-required",
+      "compared": 10,
+      "staged": [
+        "mh_breeder_xp",
+        "mh_breeder_points",
+        "mh_breeder_points_granted",
+        "mh_gold",
+        "mh_masu_mons",
+        "mh_owned_items",
+        "mh_quick_clears_Normal",
+        "mh_missions",
+        "mh_assistant_bond_v1"
+      ],
+      "gain": {
+        "xp": 149,
+        "gold": 1500,
+        "bond": 149,
+        "psyche": 3,
+        "shard": 0
+      },
+      "levels": [
+        4,
+        7
+      ],
+      "roster": [
+        {
+          "masuId": "a",
+          "gain": 149,
+          "rate": 1,
+          "showInResult": true
+        },
+        {
+          "masuId": "b",
+          "gain": 74,
+          "rate": 0.5,
+          "showInResult": true
+        },
+        {
+          "masuId": "c",
+          "gain": 37,
+          "rate": 0.25,
+          "showInResult": false
+        },
+        {
+          "masuId": "d",
+          "gain": 37,
+          "rate": 0.25,
+          "showInResult": false
+        }
+      ],
+      "actualQuick": [
+        1,
+        1
+      ],
+      "actualBond": {
+        "points": 4,
+        "day": "2027-02-01",
+        "daily": {
+          "quickClear": 4
+        },
+        "dailyTotal": 4
+      },
+      "thresholds": [],
+      "actualSecondary": [],
+      "actualPostReturn": [],
+      "whyHeld": "authority-and-writer-migration-required"
+    },
+    {
+      "case": "mission-transition-rule",
+      "matching": true,
+      "paid": false,
+      "fullBaselineKeysCompared": 23,
+      "fullGameKeysChanged": 5,
+      "fullWhyHeld": "authority-and-writer-migration-required",
+      "compared": 10,
+      "staged": [
+        "mh_gold",
+        "mh_owned_items",
+        "mh_quick_clears_Legend",
+        "mh_missions",
+        "mh_assistant_bond_v1"
+      ],
+      "gain": {
+        "xp": 0,
+        "gold": 12000,
+        "bond": 0,
+        "psyche": 25,
+        "shard": 0
+      },
+      "levels": [
+        4,
+        4
+      ],
+      "roster": [],
+      "actualQuick": [
+        3,
+        10
+      ],
+      "actualBond": {
+        "points": 4,
+        "day": "2026-12-20",
+        "daily": {
+          "quickClear": 4
+        },
+        "dailyTotal": 4
+      },
+      "thresholds": [],
+      "actualSecondary": [],
+      "actualPostReturn": [],
+      "whyHeld": "authority-and-writer-migration-required"
+    },
+    {
+      "case": "capped-bond",
+      "matching": true,
+      "paid": false,
+      "fullBaselineKeysCompared": 23,
+      "fullGameKeysChanged": 8,
+      "fullWhyHeld": "authority-and-writer-migration-required",
+      "compared": 10,
+      "staged": [
+        "mh_breeder_xp",
+        "mh_breeder_points",
+        "mh_breeder_points_granted",
+        "mh_gold",
+        "mh_masu_mons",
+        "mh_owned_items",
+        "mh_quick_clears_Normal",
+        "mh_missions"
+      ],
+      "gain": {
+        "xp": 149,
+        "gold": 1500,
+        "bond": 149,
+        "psyche": 3,
+        "shard": 0
+      },
+      "levels": [
+        4,
+        7
+      ],
+      "roster": [
+        {
+          "masuId": "a",
+          "gain": 149,
+          "rate": 1,
+          "showInResult": true
+        },
+        {
+          "masuId": "b",
+          "gain": 74,
+          "rate": 0.5,
+          "showInResult": true
+        },
+        {
+          "masuId": "c",
+          "gain": 37,
+          "rate": 0.25,
+          "showInResult": false
+        },
+        {
+          "masuId": "d",
+          "gain": 37,
+          "rate": 0.25,
+          "showInResult": false
+        }
+      ],
+      "actualQuick": [
+        3,
+        10
+      ],
+      "actualBond": {
+        "points": 200,
+        "day": "2026-12-20",
+        "daily": {
+          "quickClear": 24
+        },
+        "dailyTotal": 30
+      },
+      "thresholds": [],
+      "actualSecondary": [],
+      "actualPostReturn": [],
+      "whyHeld": "authority-and-writer-migration-required"
+    },
+    {
+      "case": "locked-assistant",
+      "matching": true,
+      "paid": false,
+      "fullBaselineKeysCompared": 23,
+      "fullGameKeysChanged": 8,
+      "fullWhyHeld": "authority-and-writer-migration-required",
+      "compared": 10,
+      "staged": [
+        "mh_breeder_xp",
+        "mh_breeder_points",
+        "mh_breeder_points_granted",
+        "mh_gold",
+        "mh_masu_mons",
+        "mh_owned_items",
+        "mh_quick_clears_Normal",
+        "mh_missions"
+      ],
+      "gain": {
+        "xp": 149,
+        "gold": 1500,
+        "bond": 149,
+        "psyche": 3,
+        "shard": 0
+      },
+      "levels": [
+        4,
+        7
+      ],
+      "roster": [
+        {
+          "masuId": "a",
+          "gain": 149,
+          "rate": 1,
+          "showInResult": true
+        },
+        {
+          "masuId": "b",
+          "gain": 74,
+          "rate": 0.5,
+          "showInResult": true
+        },
+        {
+          "masuId": "c",
+          "gain": 37,
+          "rate": 0.25,
+          "showInResult": false
+        },
+        {
+          "masuId": "d",
+          "gain": 37,
+          "rate": 0.25,
+          "showInResult": false
+        }
+      ],
+      "actualQuick": [
+        3,
+        10
+      ],
+      "actualBond": {
+        "points": 0,
+        "day": null,
+        "daily": {},
+        "dailyTotal": 0
+      },
+      "thresholds": [],
+      "actualSecondary": [],
+      "actualPostReturn": [],
+      "whyHeld": "authority-and-writer-migration-required"
+    },
+    {
+      "case": "not-partner",
+      "matching": true,
+      "paid": false,
+      "fullBaselineKeysCompared": 23,
+      "fullGameKeysChanged": 8,
+      "fullWhyHeld": "authority-and-writer-migration-required",
+      "compared": 10,
+      "staged": [
+        "mh_breeder_xp",
+        "mh_breeder_points",
+        "mh_breeder_points_granted",
+        "mh_gold",
+        "mh_masu_mons",
+        "mh_owned_items",
+        "mh_quick_clears_Normal",
+        "mh_missions"
+      ],
+      "gain": {
+        "xp": 149,
+        "gold": 1500,
+        "bond": 149,
+        "psyche": 3,
+        "shard": 0
+      },
+      "levels": [
+        4,
+        7
+      ],
+      "roster": [
+        {
+          "masuId": "a",
+          "gain": 149,
+          "rate": 1,
+          "showInResult": true
+        },
+        {
+          "masuId": "b",
+          "gain": 74,
+          "rate": 0.5,
+          "showInResult": true
+        },
+        {
+          "masuId": "c",
+          "gain": 37,
+          "rate": 0.25,
+          "showInResult": false
+        },
+        {
+          "masuId": "d",
+          "gain": 37,
+          "rate": 0.25,
+          "showInResult": false
+        }
+      ],
+      "actualQuick": [
+        3,
+        10
+      ],
+      "actualBond": {
+        "points": 0,
+        "day": null,
+        "daily": {},
+        "dailyTotal": 0
+      },
+      "thresholds": [],
+      "actualSecondary": [],
+      "actualPostReturn": [],
+      "whyHeld": "authority-and-writer-migration-required"
+    },
+    {
+      "case": "other-partner-backlog",
+      "matching": true,
+      "paid": false,
+      "fullBaselineKeysCompared": 23,
+      "fullGameKeysChanged": 14,
+      "fullWhyHeld": "authority-and-writer-migration-required",
+      "compared": 10,
+      "staged": [
+        "mh_breeder_xp",
+        "mh_breeder_points",
+        "mh_breeder_points_granted",
+        "mh_gold",
+        "mh_masu_mons",
+        "mh_owned_items",
+        "mh_quick_clears_Normal",
+        "mh_missions",
+        "mh_assistant_bond_v1"
+      ],
+      "gain": {
+        "xp": 149,
+        "gold": 1500,
+        "bond": 149,
+        "psyche": 3,
+        "shard": 0
+      },
+      "levels": [
+        4,
+        7
+      ],
+      "roster": [
+        {
+          "masuId": "a",
+          "gain": 149,
+          "rate": 1,
+          "showInResult": true
+        },
+        {
+          "masuId": "b",
+          "gain": 74,
+          "rate": 0.5,
+          "showInResult": true
+        },
+        {
+          "masuId": "c",
+          "gain": 37,
+          "rate": 0.25,
+          "showInResult": false
+        },
+        {
+          "masuId": "d",
+          "gain": 37,
+          "rate": 0.25,
+          "showInResult": false
+        }
+      ],
+      "actualQuick": [
+        3,
+        10
+      ],
+      "actualBond": {
+        "points": 800,
+        "day": "2026-12-20",
+        "daily": {
+          "quickClear": 4
+        },
+        "dailyTotal": 4
+      },
+      "thresholds": [
+        {
+          "iteration": 1,
+          "from": 4,
+          "to": 5
+        }
+      ],
+      "actualSecondary": [
+        "mh_assistant_life_diary_v1",
+        "mh_assistant_bond_rewards_v2",
+        "mh_profile_frame_owned_v1",
+        "mh_gifts",
+        "mh_assistant_life_likes_v1"
+      ],
+      "actualPostReturn": [
+        "mh_assistant_life_likes_v1",
+        "mh_gifts",
+        "mh_assistant_bond_rewards_v2",
+        "mh_assistant_life_diary_v1"
+      ],
+      "whyHeld": "assistant-milestone-unresolved"
+    },
+    {
+      "case": "after-midnight-new-diary",
+      "matching": true,
+      "paid": false,
+      "fullBaselineKeysCompared": 23,
+      "fullGameKeysChanged": 14,
+      "fullWhyHeld": "authority-and-writer-migration-required",
+      "compared": 10,
+      "staged": [
+        "mh_breeder_xp",
+        "mh_breeder_points",
+        "mh_breeder_points_granted",
+        "mh_gold",
+        "mh_masu_mons",
+        "mh_owned_items",
+        "mh_quick_clears_Legend",
+        "mh_missions",
+        "mh_assistant_bond_v1"
+      ],
+      "gain": {
+        "xp": 2700,
+        "gold": 6000,
+        "bond": 2700,
+        "psyche": 25,
+        "shard": 0
+      },
+      "levels": [
+        4,
+        22
+      ],
+      "roster": [
+        {
+          "masuId": "a",
+          "gain": 2700,
+          "rate": 1,
+          "showInResult": true
+        },
+        {
+          "masuId": "b",
+          "gain": 1350,
+          "rate": 0.5,
+          "showInResult": true
+        },
+        {
+          "masuId": "c",
+          "gain": 675,
+          "rate": 0.25,
+          "showInResult": false
+        },
+        {
+          "masuId": "d",
+          "gain": 675,
+          "rate": 0.25,
+          "showInResult": false
+        }
+      ],
+      "actualQuick": [
+        3,
+        10
+      ],
+      "actualBond": {
+        "points": 800,
+        "day": "2026-12-22",
+        "daily": {
+          "quickClear": 4
+        },
+        "dailyTotal": 4
+      },
+      "thresholds": [
+        {
+          "iteration": 1,
+          "from": 4,
+          "to": 5
+        }
+      ],
+      "actualSecondary": [
+        "mh_assistant_life_diary_v1",
+        "mh_assistant_bond_rewards_v2",
+        "mh_profile_frame_owned_v1",
+        "mh_gifts",
+        "mh_assistant_life_likes_v1"
+      ],
+      "actualPostReturn": [
+        "mh_assistant_life_likes_v1",
+        "mh_gifts",
+        "mh_assistant_bond_rewards_v2",
+        "mh_assistant_life_diary_v1"
+      ],
+      "whyHeld": "assistant-milestone-unresolved"
+    },
+    {
+      "case": "exhausted-hints-and-delivered",
+      "matching": true,
+      "paid": false,
+      "fullBaselineKeysCompared": 23,
+      "fullGameKeysChanged": 10,
+      "fullWhyHeld": "authority-and-writer-migration-required",
+      "compared": 10,
+      "staged": [
+        "mh_breeder_xp",
+        "mh_breeder_points",
+        "mh_breeder_points_granted",
+        "mh_gold",
+        "mh_masu_mons",
+        "mh_owned_items",
+        "mh_quick_clears_Normal",
+        "mh_missions",
+        "mh_assistant_bond_v1"
+      ],
+      "gain": {
+        "xp": 149,
+        "gold": 1500,
+        "bond": 149,
+        "psyche": 3,
+        "shard": 0
+      },
+      "levels": [
+        4,
+        7
+      ],
+      "roster": [
+        {
+          "masuId": "a",
+          "gain": 149,
+          "rate": 1,
+          "showInResult": true
+        },
+        {
+          "masuId": "b",
+          "gain": 74,
+          "rate": 0.5,
+          "showInResult": true
+        },
+        {
+          "masuId": "c",
+          "gain": 37,
+          "rate": 0.25,
+          "showInResult": false
+        },
+        {
+          "masuId": "d",
+          "gain": 37,
+          "rate": 0.25,
+          "showInResult": false
+        }
+      ],
+      "actualQuick": [
+        3,
+        10
+      ],
+      "actualBond": {
+        "points": 800,
+        "day": "2026-12-20",
+        "daily": {
+          "quickClear": 4
+        },
+        "dailyTotal": 4
+      },
+      "thresholds": [
+        {
+          "iteration": 1,
+          "from": 4,
+          "to": 5
+        }
+      ],
+      "actualSecondary": [
+        "mh_profile_frame_owned_v1"
+      ],
+      "actualPostReturn": [],
+      "whyHeld": "assistant-milestone-unresolved"
+    },
+    {
+      "case": "full-hint-log-and-diary",
+      "matching": true,
+      "paid": false,
+      "fullBaselineKeysCompared": 23,
+      "fullGameKeysChanged": 14,
+      "fullWhyHeld": "authority-and-writer-migration-required",
+      "compared": 10,
+      "staged": [
+        "mh_breeder_xp",
+        "mh_breeder_points",
+        "mh_breeder_points_granted",
+        "mh_gold",
+        "mh_masu_mons",
+        "mh_owned_items",
+        "mh_quick_clears_Normal",
+        "mh_missions",
+        "mh_assistant_bond_v1"
+      ],
+      "gain": {
+        "xp": 149,
+        "gold": 1500,
+        "bond": 149,
+        "psyche": 3,
+        "shard": 0
+      },
+      "levels": [
+        4,
+        7
+      ],
+      "roster": [
+        {
+          "masuId": "a",
+          "gain": 149,
+          "rate": 1,
+          "showInResult": true
+        },
+        {
+          "masuId": "b",
+          "gain": 74,
+          "rate": 0.5,
+          "showInResult": true
+        },
+        {
+          "masuId": "c",
+          "gain": 37,
+          "rate": 0.25,
+          "showInResult": false
+        },
+        {
+          "masuId": "d",
+          "gain": 37,
+          "rate": 0.25,
+          "showInResult": false
+        }
+      ],
+      "actualQuick": [
+        3,
+        10
+      ],
+      "actualBond": {
+        "points": 800,
+        "day": "2026-12-20",
+        "daily": {
+          "quickClear": 4
+        },
+        "dailyTotal": 4
+      },
+      "thresholds": [
+        {
+          "iteration": 1,
+          "from": 4,
+          "to": 5
+        }
+      ],
+      "actualSecondary": [
+        "mh_assistant_life_diary_v1",
+        "mh_assistant_bond_rewards_v2",
+        "mh_profile_frame_owned_v1",
+        "mh_gifts",
+        "mh_assistant_life_likes_v1"
+      ],
+      "actualPostReturn": [
+        "mh_assistant_life_likes_v1",
+        "mh_gifts",
+        "mh_assistant_bond_rewards_v2",
+        "mh_assistant_life_diary_v1"
+      ],
+      "whyHeld": "assistant-milestone-unresolved"
+    },
+    {
+      "case": "zero",
+      "matching": true,
+      "paid": false
+    }
+  ]
+}
