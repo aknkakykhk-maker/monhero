@@ -92,6 +92,15 @@ for (const n of [1, 2, 3, 4, 5, 8]) {
 {
   const { plan } = require('./ci-always');
   const always = areas.get('always');
+  const basis = { 'changelog/same-day-genre-check.js': 0.3, 'image/monster-image-quality-check.js': 7.2 };
+  const weights = rc.buildShardTimes(always, basis, true);
+  ck('build: 一式の時だけ分担用の時間にし、元の見積もりを変えない',
+    weights['changelog/same-day-genre-check.js'] === 15.2 && weights['image/monster-image-quality-check.js'] === 0 &&
+    basis['changelog/same-day-genre-check.js'] === 0.3 && rc.buildShardTimes(all, basis, true) === basis &&
+    rc.buildShardTimes(always.slice(1), basis, true) === basis && rc.buildShardTimes(always, basis, false) === basis);
+  ck('build: 指定した分担時間は上書きせず、0秒の検査も含めてすべて担当に割り当てる',
+    same(rc.shardPlan(always, 4, basis).map(s => s.commands), rc.planLanes(always, 4, basis).lanes.map(l => l.commands)) &&
+    same(rc.shardPlan(always, 4).flatMap(s => s.commands).sort(), [...always].sort()));
   for (const n of [1, 2, 3, 4]) {
     const groups = plan(always, n);
     ck(`build: always を漏れ・重複なく分担する(${n}組)`, same(groups.flat().sort(), [...always].sort()) && new Set(always).size === always.length);

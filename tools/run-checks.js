@@ -1006,9 +1006,24 @@ function planLanes(commands, n, times = readTimes(), prShards = false) {
   const solo = metas.filter(m => m.solo).map(m => m.c);
   return { lanes: lanes.filter(l => l.commands.length), solo, soloSec: metas.filter(m => m.solo).reduce((a, m) => a + m.sec, 0) };
 }
+// build の親(ci-always)と子(--area always --shard)が、同じ一覧を分ける時だけ使う。
+// 12月20日の8回で中央値が10秒以上の3本と、見積もりが2秒を超え全回0秒だった2本。
+// 0秒も必ず組に入れる。ここで変えるのは分担の重みだけで、実行や合否は各検査のまま。
+function buildShardTimes(commands, times = readTimes(), build = process.env.GITHUB_JOB === 'build') {
+  if (!build) return times;
+  const always = alwaysChecks();
+  if (commands.length !== always.length || commands.some((c, i) => c !== always[i])) return times;
+  return { ...times,
+    'mode/rhythm-chart-hand-rules-check.js': 29.6,
+    'changelog/same-day-genre-check.js': 15.2,
+    'mode/rhythm-scroll-fx-check.js': 14.2,
+    'mode/rhythm-song-notice-landscape-check.js': 0,
+    'image/monster-image-quality-check.js': 0,
+  };
+}
 // 選んだ検査を n 台に分ける(2026-12-07 r1207-018)。同じ入力なら必ず同じ分け方(台ごとに別々に呼んでも漏れ・重複が出ない)。
 // 同じポートを使う検査は同じ台へ(planLanes の組と同じ)。重い物から空いている台へ(LPT)。1本ずつ回す検査(solo)も台に割り振る
-function shardPlan(commands, n, times = readTimes(), prShards = false) {
+function shardPlan(commands, n, times = buildShardTimes(commands), prShards = false) {
   const { lanes, solo } = planLanes(commands, n, times, prShards);
   const shards = Array.from({ length: n }, (_, i) => ({ commands: i < lanes.length ? lanes[i].commands.slice() : [], sec: i < lanes.length ? lanes[i].sec : 0 }));
   const secOf = c => (Number.isFinite(times[c]) ? times[c] : (opensBrowser(c) ? 60 : 2));
@@ -1330,5 +1345,5 @@ function printGate(opts) {
 }
 
 // 選び方を見張る検査(run-checks-select-check.js)から読み込めるようにする。直接打ったときだけ回す
-module.exports = { executionTimes, localTimes, nightlyOnly, NIGHTLY_ONLY_SEC, shardPlan, isBroadForceRule, opensBrowser, splitLocal, failLinesOf, PROTECT_RE, stampOnlyFiles, knownFailOf, normFailLine, readKnownFail, treeKey, changedHunks, planForChanges, planLanes, portsOf, scriptMeta, discoverAreas, FORCE_CHECKS, REQUIRED, GENERATED_RE, alwaysChecks };
+module.exports = { buildShardTimes, executionTimes, localTimes, nightlyOnly, NIGHTLY_ONLY_SEC, shardPlan, isBroadForceRule, opensBrowser, splitLocal, failLinesOf, PROTECT_RE, stampOnlyFiles, knownFailOf, normFailLine, readKnownFail, treeKey, changedHunks, planForChanges, planLanes, portsOf, scriptMeta, discoverAreas, FORCE_CHECKS, REQUIRED, GENERATED_RE, alwaysChecks };
 if (require.main === module) main().catch(e => { console.error('NG: run-checks 自体が失敗:', e && e.stack || e); process.exit(2); });
