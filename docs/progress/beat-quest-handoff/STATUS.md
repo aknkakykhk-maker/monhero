@@ -13,7 +13,7 @@
   - 音と表情：[#10347](https://github.com/aknkakykhk-maker/monhero/pull/10347) が10:36 JSTにmain入り。台帳の未同期を [#10373](https://github.com/aknkakykhk-maker/monhero/pull/10373) で修正。[再配信の成功](https://github.com/aknkakykhk-maker/monhero/actions/runs/50568463344)と公開版の一致を確認。
   - 入口・HOMEの初回案内：[3サイズの比較と差分](requests/xmas-event-entry-20261220-1037-chappy.md)を提出。窓口の取り込み待ち。まだ本番未反映。
   - 立ち絵・挿絵：[立ち絵10種と挿絵14候補、比較写真](requests/xmas-special-ichika-20261220-1055-chappy.md)を窓口に提出。縦・横・幅320と「絵を見る」→本文に戻る操作は検査済み。[#10380でmain入り](https://github.com/aknkakykhk-maker/monhero/pull/10380)。[配信処理成功](https://github.com/aknkakykhk-maker/monhero/actions/runs/50577654104)。
-  - いちかさんの追加挿絵12枚：[作者指定の範囲に実装し、全12枚×3サイズを点検](requests/xmas-ichika-illust12-20261220-1317-chappy.md)。元絵は加工なし、脚本と音はそのまま。窓口の取り込み待ち。
+  - いちかさんの追加挿絵12枚：[作者指定の範囲に実装し、全12枚×3サイズを点検](requests/xmas-ichika-illust12-20261220-1317-chappy.md)。元絵は加工なし、脚本と音はそのまま。[窓口が受領し、カオくんが正式取り込みと写真を担当](replies/xmas-ichika-illust12-20261220-1317-chappy-claude.md)。社長には写真がそろってから確認。公開前後に[12枚の配信ファイル照合とデコードを確認](requests/xmas-ichika-illust12-20261220-1317-chappy/NOTES.md#カオくんへ配信されるファイル12枚の最終確認)。本番未反映。
 
 **ぽっけ側の稼働サブエージェント0体** · 11:27 JST確認。横の選曲・コンボ・ノーツの調査は提出済み。
 
