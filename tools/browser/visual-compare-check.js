@@ -325,7 +325,14 @@ async function beat(side, port, scenes, tags) {
     if (!reached) { missAll(all('result'), '結果の画面まで来ない'); return; }
     if (!lifePatched[side]) { missAll(all('result'), `配る rhythm-mode.js のライフの減り(${LIFE_FROM})が見つからない。書き方が変わったら LIFE_FROM を直す`); return; }
     await page.waitForTimeout(3500); await closeAll();
-    for (let k = 0; k < 4; k++) { await page.mouse.click(195, 280); await page.waitForTimeout(500); } // ランクアップの大きな演出(押すと閉じる)を閉じる
+    // 表示が遅いと固定時刻の連打が演出より先に終わり、結果の代わりに同じ演出を比較してしまう。
+    // 経験値の加算を見届け、昇格した時は「押すと閉じる」になってから実際に押す。
+    await page.locator('[data-player-rank-xp-bar="beat"][data-player-rank-xp-bar-done="true"]')
+      .waitFor({ state: 'attached', timeout: 15000 });
+    if (await page.locator('[data-player-rank-up="beat"]').count()) {
+      await page.locator('[data-player-rank-up-fx="beat"][data-player-rank-up-fx-stage="done"]').click({ timeout: 15000 });
+    }
+    await page.locator('[data-player-rank-up-fx]').waitFor({ state: 'detached', timeout: 5000 });
     await page.addStyleTag({ content: FREEZE }).catch(() => {});
     for (const sc of all('result')) {
       const okState = await page.evaluate(setResultState, BEAT_STATES[sc.state] || null).catch(() => false);
