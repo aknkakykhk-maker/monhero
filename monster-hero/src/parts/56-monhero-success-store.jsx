@@ -92,6 +92,7 @@ const msxLoad = () => {
         // 大会名・相手の名前・技に要る表も渡す(無ければ芯が既定で動く)
         const SUC = core.create({
           calc: MASMON_CALC, apt: AMG_APT, init: AMG_INIT,
+          atkNames: typeof HERO_ATK_NAMES !== 'undefined' ? HERO_ATK_NAMES : null, // 本編の通常技名を参照するだけ
           techs: typeof ASSISTANT_MASMON_TECHS !== 'undefined' ? ASSISTANT_MASMON_TECHS : null,
           types: typeof MONSTER_TYPE_OF !== 'undefined' ? MONSTER_TYPE_OF : null,
           monsters: typeof ALL_PLAYER_MONSTERS !== 'undefined' ? ALL_PLAYER_MONSTERS : null,
