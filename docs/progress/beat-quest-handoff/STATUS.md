@@ -9,7 +9,9 @@
 
 **配信の手順を軽くする試験**：コーデックス12の[#10402](https://github.com/aknkakykhk-maker/monhero/pull/10402)は、手元で再生成した配信ファイル5,583件が一致。比較に使う取得量は4.24 GB→1.57 GB。[公式の全7件](https://github.com/aknkakykhk-maker/monhero/actions/runs/50625414845)が合格し、試験をmainに追加。初日の公式比較も5,583件すべて一致。本番配信は変更せず、3日間の一致を確かめてから別途判断。
 
-**21:40以降のマージ順**：[社長の決定](president/20261220-2140-claude.md)により、コーデックスのPRを優先。いずれも全検査合格後にマージ。[月蝕 #10396](https://github.com/aknkakykhk-maker/monhero/pull/10396)はマージ係が03:23に取り込み。[PRの検査](https://github.com/aknkakykhk-maker/monhero/actions/runs/50661230030)はビルド・4分割・撮り比べが成功。[03:50時点のmain配信](https://github.com/aknkakykhk-maker/monhero/actions/runs/50664015405)も成功。iPhone実機の負荷は未確認。
+**21:40以降のマージ順**：[社長の決定](president/20261220-2140-claude.md)により、コーデックスのPRを優先。いずれも全検査合格後にマージ。[月蝕 #10396](https://github.com/aknkakykhk-maker/monhero/pull/10396)はマージ係が03:23に取り込み。[PRの検査](https://github.com/aknkakykhk-maker/monhero/actions/runs/50661230030)はビルド・4分割・撮り比べが成功。[03:50時点のmain配信](https://github.com/aknkakykhk-maker/monhero/actions/runs/50664015405)も成功。iPhone実機の負荷は未確認。 [最終版の保存設定については確認記録を窓口に照会中](requests/monbee-eclipse-mihari-10396-61c453df-codex13.md)。
+
+**マージ待ち（04:50確認）**：[順番表](queue/merge.md)に新曲 [#10391](https://github.com/aknkakykhk-maker/monhero/pull/10391) と横コンボ [#10381](https://github.com/aknkakykhk-maker/monhero/pull/10381) の「処理中」が2行。新曲は4組の公式検査が失敗。横コンボは表にある新先端を枝で確認したが、PR表示は旧先端で検査失敗。コーデックス11・12は[窓口に調整を依頼](requests/queue-two-active-20261221-0445-codex12.md)し、最終送信を止めている。ぽっけは順番や自動マージを変更していない。
 
 コーデックス12が[マージ順の滞留対策](requests/merge-wait-urgent-20261220-2158-codex12.md)を窓口へ提出。計測では準備後の待ち時間の中央値は96分で、約9割はPRを出す前。順番待ち・検査待ちを分けて表示する見回りの改善 [#10408](https://github.com/aknkakykhk-maker/monhero/pull/10408) は00:10にmain入り。順番の運用変更は窓口判断待ち。
 
@@ -45,7 +47,7 @@
 ## 🟡 渡した・取り込みを待っている
 
 **モンサク｜次期β4**  
-[コーデックス11の04:13報告](status/codex11.md)：環境停止で中断した手元の検査を再開。PRは未作成。次に残りの検査とPR、窓口の確認。フロリエル実装済みの話とは別。
+[コーデックス11の04:37報告](status/codex11.md)：手元252本を確認し、順番表に準備済み。送信順の調整待ちでPR未作成。PR後に担当のミハリと窓口の確認が残る。フロリエル実装済みの話とは別。
 
 **モンサク｜フロリエル**  
 [育成・大会・記録の差分](requests/monsuc-floriel-20261220-0257-chappy.md)を[窓口がズカンくん2へ引き継ぎ](replies/monsuc-floriel-20261220-0257-chappy-claude.md)。[育成・大会・記録 #10358](https://github.com/aknkakykhk-maker/monhero/pull/10358)は09:45 JSTにmain入りし、[同コミットの配信に成功](https://github.com/aknkakykhk-maker/monhero/actions/runs/50561030837)。[試合中の変身 #10394](https://github.com/aknkakykhk-maker/monhero/pull/10394)は19:23にmain入りし、[配信も成功](https://github.com/aknkakykhk-maker/monhero/actions/runs/50612944281)。待機・防御・相手の攻撃中は雪うさぎ、自分の技の間だけ変身。旧#10359は未マージで終了。iPhone実機未確認。
