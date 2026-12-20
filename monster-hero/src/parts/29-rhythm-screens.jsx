@@ -2007,6 +2007,13 @@ const RhythmSongSelect=({songs,difficulties,bestRecords,onPlay,notice=null,notic
   const [loopFits,setLoopFits]=React.useState(true);
   const loopEnabled=rows.length>=2&&loopFits;
   const listRef=React.useRef(null);
+  const mainBlockRef=React.useRef(null);
+  // 自前で90度回した横でも、スクロールの座標は変換前の縦方向。画面の矩形を混ぜない。
+  const layoutTop=el=>{
+    let y=0;
+    for(let n=el;n;n=n.offsetParent)y+=n.offsetTop+(n.offsetParent?.clientTop||0);
+    return y;
+  };
   const rowsKey=rows.map(row=>row.entry.songId).join('|');
   React.useEffect(()=>{
     const el=listRef.current;
@@ -2014,12 +2021,11 @@ const RhythmSongSelect=({songs,difficulties,bestRecords,onPlay,notice=null,notic
     const measure=()=>{
       const node=listRef.current;
       if(!node||!node.clientHeight)return;
-      const ul=node.querySelector('ul');
-      if(!ul)return;
-      const looped=node.getAttribute('data-rhythm-song-loop')==='1';
+      const main=mainBlockRef.current;
+      if(!main||!main.offsetHeight)return;
       const cs=typeof getComputedStyle==='function'?getComputedStyle(node):null;
       const pad=cs?(parseFloat(cs.paddingTop)||0)+(parseFloat(cs.paddingBottom)||0):0;
-      const one=ul.offsetHeight/(looped?3:1),room=node.clientHeight-pad;
+      const one=main.offsetHeight,room=node.clientHeight-pad;
       // 行き来しないよう、輪をやめるときと始めるときで少し幅を持たせる
       setLoopFits(prev=>prev?one>room-4:one>room+2);
     };
@@ -2040,7 +2046,10 @@ const RhythmSongSelect=({songs,difficulties,bestRecords,onPlay,notice=null,notic
   const restoreTopRef=React.useRef(typeof listScrollTop==='number'&&listScrollTop>0?listScrollTop:null);
   const rememberTop=()=>{const el=listRef.current; if(el&&typeof onListScrollTop==='function')onListScrollTop(el.scrollTop);};
   // 3つぶんのうち、まん中の先頭がどこから始まるか
-  const blockHeight=el=>Math.max(1,Math.round(el.scrollHeight/3));
+  const blockHeight=()=>{
+    const main=mainBlockRef.current, prev=main?.previousElementSibling;
+    return prev?Math.max(1,layoutTop(main)-layoutTop(prev)):0;
+  };
   React.useEffect(()=>{
     const el=listRef.current;
     if(!el)return;
@@ -2055,12 +2064,14 @@ const RhythmSongSelect=({songs,difficulties,bestRecords,onPlay,notice=null,notic
       // 戻ってきたときは、前に見ていた場所から始める。無ければまん中の先頭
       const saved=restoreTopRef.current;
       restoreTopRef.current=null;
-      node.scrollTop=(saved!=null&&saved>0&&saved<node.scrollHeight)?saved:blockHeight(node);
+      const block=blockHeight();
+      if(!block)return;
+      node.scrollTop=(saved!=null&&saved>0&&saved<node.scrollHeight)?saved:block;
       // scrollToSelected … 開いたとき、選んでいる曲の行(まん中のぶん)が一覧のまん中に来るよう縦だけ寄せる。
       // マルチの曲選びで、次の曲を選ぶたびに先頭へ戻っていた(2026-11-15 r1115-165)。並べ替え・ジャンルで一覧に無ければ先頭のまま
       if(scrollToSelected&&(saved==null||saved<=0)){
         const row=node.querySelector('[data-rhythm-song-row][aria-pressed="true"]');
-        if(row){const nb=node.getBoundingClientRect(),rb=row.getBoundingClientRect();node.scrollTop+=Math.round(rb.top-nb.top-(node.clientHeight-rb.height)/2);}
+        if(row)node.scrollTop=Math.round(layoutTop(row)-layoutTop(node)-node.clientTop-(node.clientHeight-row.offsetHeight)/2);
       }
       loopReadyRef.current=true;
       updateShadowLive();
@@ -2078,21 +2089,20 @@ const RhythmSongSelect=({songs,difficulties,bestRecords,onPlay,notice=null,notic
   // 輪の前と後ろの組(影)は、本体の組の端が画面に近づくまで、同じ高さの空の箱にしておく
   //   (2026-12-12 r1210-002 Android で曲えらびの最中に落ちる件・3組ぶんの部品 約8,700個をいつも作っていた)。
   //   箱の高さは本体の組の実の高さ(mainBlockH)なので、一覧の全体の高さ・輪の継ぎ目の位置は前と同じ。測る前は今までどおり全部作る
-  const mainBlockRef=React.useRef(null);
   const [mainBlockH,setMainBlockH]=React.useState(0);
   const [shadowLive,setShadowLive]=React.useState('11'); // 前の影・後ろの影を作るか('1'=作る)
   const updateShadowLive=()=>{
     const el=listRef.current,main=mainBlockRef.current;
     if(!el||!main)return;
-    const lr=el.getBoundingClientRect(),mr=main.getBoundingClientRect();
+    const start=layoutTop(main)-layoutTop(el)-el.clientTop-el.scrollTop;
     const near=Math.max(1200,el.clientHeight*2); // 速く払っても、見える前に作り終える幅
-    const next=`${mr.top>lr.top-near?1:0}${mr.bottom<lr.bottom+near?1:0}`;
+    const next=`${start>-near?1:0}${start+main.offsetHeight<el.clientHeight+near?1:0}`;
     setShadowLive(old=>old===next?old:next);
   };
   React.useEffect(()=>{
     const el=mainBlockRef.current;
     if(!el||!loopEnabled||typeof ResizeObserver!=='function')return undefined;
-    const measure=()=>{const h=Math.round(el.getBoundingClientRect().height);setMainBlockH(old=>Math.abs(old-h)>=1?h:old);updateShadowLive();};
+    const measure=()=>{const h=el.offsetHeight;setMainBlockH(old=>Math.abs(old-h)>=1?h:old);updateShadowLive();};
     measure();
     let ro=null;try{ro=new ResizeObserver(measure);ro.observe(el);}catch(e){ro=null;}
     return()=>{if(ro)ro.disconnect();};
@@ -2112,7 +2122,7 @@ const RhythmSongSelect=({songs,difficulties,bestRecords,onPlay,notice=null,notic
     settleRef.current=setTimeout(()=>{
       const node=listRef.current;
       if(!node||!loopReadyRef.current)return;
-      const block=blockHeight(node);
+      const block=blockHeight();
       if(block<=0)return;
       const top=node.scrollTop;
       if(top<block*0.5||top>block*1.5){
@@ -2365,6 +2375,7 @@ const RhythmSongSelect=({songs,difficulties,bestRecords,onPlay,notice=null,notic
       </div>
     <div ref={listRef} onScroll={handleListScroll}
       data-rhythm-song-list data-rhythm-song-loop={loopEnabled?'1':'0'}
+      style={{overflowAnchor:'none'}}
       className={`min-h-0 min-w-0 flex-1 overflow-y-auto mh-scroll px-2 py-2${spot('songList')}`}>
       {list.length===0
         ?<p style={JA_WRAP_STYLE} data-rhythm-song-empty className="rounded-2xl border border-white/10 bg-slate-900/80 p-4 text-xs text-slate-300">{genre&&genre.favorite?jaWrap('お気に入りの曲はまだありません。曲を選んで「♡ お気に入り」を押すと、ここに並びます。'):genre&&genre.id!=='all'?jaWrap('このジャンルの曲はまだありません。'):emptyText}</p>
