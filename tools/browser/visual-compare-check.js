@@ -158,14 +158,44 @@ const FIXED_NOW = (() => { const jst = new Date(Date.now() + 9 * 3600e3); return
 // 曲の時計(AudioContext の currentTime)を速め、曲の頭から決まった秒で止められるようにする
 const clockInit = () => {
   const C = window.__vcClock = { speed: 1, hold: null, songWhen: null, reached: false, watch: false };
+  // 演奏時刻の補間にも同じ停止点を使う。結果へ進めるときは両方を再開する。
+  const now = performance.now.bind(performance);
+  performance.now = () => C.hold != null && C.reached ? C.stoppedAt : now();
+  let candidate = null;
+  const lastRead = new WeakMap();
   const P = (window.BaseAudioContext || window.AudioContext).prototype, d = Object.getOwnPropertyDescriptor(P, 'currentTime');
   if (d && d.get) Object.defineProperty(P, 'currentTime', { configurable: true, get() {
     const t = d.get.call(this) * C.speed;
-    if (C.hold != null && C.songWhen != null) { const cap = C.songWhen + C.hold; if (t >= cap) { C.reached = true; return cap; } }
+    if (C.watch) lastRead.set(this, t);
+    if (C.hold != null && C.songWhen != null) {
+      // 出力の遅れを引くときの丸めで 19.999999… 秒にならないよう、同じミリ秒内の1μ秒先で止める。
+      const cap = C.songWhen + C.hold + 1e-6;
+      if (t >= cap) {
+        if (!C.reached) C.stoppedAt = now();
+        C.reached = true;
+        return cap;
+      }
+    }
     return t;
   } });
   const S = window.AudioBufferSourceNode && window.AudioBufferSourceNode.prototype;
-  if (S) { const start = S.start; S.start = function (when, ...r) { try { if (C.watch && C.songWhen == null && this.buffer && this.buffer.duration > 20) C.songWhen = Number(when) || 0; } catch (e) {} return start.call(this, when, ...r); }; }
+  if (S) {
+    const start = S.start;
+    S.start = function (when, ...r) {
+      if (C.watch && this.buffer?.duration > 20) {
+        // start(0) は即時再生。14-audio.jsx が直前に読んだ時刻を基準にする。
+        const ctx = this.context;
+        candidate = { ctx, at: Math.max(Number(when) || 0, lastRead.get(ctx) ?? ctx.currentTime) };
+      }
+      return start.call(this, when, ...r);
+    };
+  }
+  // 試聴も同じ長さの音を鳴らす。本番開始の合図を受けたときだけ曲の時計を止める。
+  window.addEventListener('mh:song-play-start', () => {
+    if (!C.watch || !candidate) return;
+    C.watch = false;
+    C.songWhen = candidate.at + rhythmAudioOutputLatencyMs(candidate.ctx) / 1000;
+  });
 };
 
 const sizeOf = (tag) => SIZES.find((z) => z.tag === tag);
@@ -277,7 +307,9 @@ async function beat(side, port, scenes, tags) {
     await page.evaluate(() => document.querySelector('[data-rhythm-demo-start]').click());
     await page.waitForSelector('[data-rhythm-play-area]', { timeout: 30000 });
     // 演奏中: 曲の時計が決まった秒で止まるのを待って撮る
-    const held = await page.waitForFunction(() => window.__vcClock.reached, null, { timeout: 60000 }).then(() => true).catch(() => false);
+    const held = await page.waitForFunction((sec) => window.__vcClock.reached &&
+      window.__mhSongPlaying && !document.querySelector('[data-rhythm-counting]') &&
+      Math.round(RHYTHM_PLAY_WATCH.timeMs) === sec * 1000, BEAT_HOLD_SEC, { timeout: 60000 }).then(() => true).catch(() => false);
     if (!held) missAll(all('play'), '曲の時計を止められない(曲の鳴らし方が変わった。visual-compare-check.js の clockInit を直す)');
     else for (const sc of all('play')) for (const tag of (sc.sizes || DEFAULT_SIZES).filter((x) => tags.includes(x))) {
       if (!(await resize(tag))) { miss(side, sc, tag, '🔄横に回せない(RHYTHM_VIEW_ROTATION が無い)'); continue; }
