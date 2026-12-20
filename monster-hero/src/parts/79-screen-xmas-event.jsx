@@ -348,7 +348,7 @@ function XmasSpecialEntryCard({ bookmark, newPart, onOpen }) {
   </button>;
 }
 
-const XmasStoryTab = ({ version = 0, allOpen = false, fightWays = [], onRead, onFight }) => {
+const XmasStoryTab = ({ onSpecialBgm, version = 0, allOpen = false, fightWays = [], onRead, onFight }) => {
   const [progress, setProgress] = useState(null);
   const [sel, setSel] = useState(null);
   const [special,setSpecial] = useState(false);
@@ -404,7 +404,7 @@ const XmasStoryTab = ({ version = 0, allOpen = false, fightWays = [], onRead, on
     // 開いた印(NEW を消す)。押した話だけ
     void xmasStoryMarkSeen(c.id).then((p) => setProgress(p));
   };
-  if (XMAS_SPECIAL_OPEN && !preMain && special) return <XmasSpecial onClose={()=>setSpecial(false)}/>;
+  if (XMAS_SPECIAL_OPEN && !preMain && special) return <XmasSpecial onSpecialBgm={onSpecialBgm} onClose={()=>setSpecial(false)}/>;
   return (
     <div data-xmas-story className="space-y-3">
       {XMAS_SPECIAL_OPEN && !preMain && <XmasSpecialEntryCard bookmark={specialBookmark} newPart={specialNew} onOpen={()=>{ setSpecialNew(null); setSpecial(true); }}/>}
@@ -554,7 +554,7 @@ const xmasCardStarterReady = async () => {
   if (typeof CARD_SAVE_KEYS === 'undefined' || typeof cardNormalizeStarter !== 'function') return true;
   try { return !!cardNormalizeStarter(await storeGet(CARD_SAVE_KEYS.starter, null)); } catch (e) { return true; }
 };
-const XmasEventScreen = ({ tab = 'story', onTab, onBack, forced = false, preOpen = false, raid = null, storyVersion = 0, fightWays = [], onReadChapter, onFightChapter, onGoBonus = null, bonusGoable = [] }) => {
+const XmasEventScreen = ({ onSpecialBgm, tab = 'story', onTab, onBack, forced = false, preOpen = false, raid = null, storyVersion = 0, fightWays = [], onReadChapter, onFightChapter, onGoBonus = null, bonusGoable = [] }) => {
   useXmasEventCss();
   // レイドの中身を出しているか(開幕の前は「11/28 10:00 から」の札だけ)
   const raidShown = tab === 'raid' && !!raid && !preOpen;
@@ -628,7 +628,7 @@ const XmasEventScreen = ({ tab = 'story', onTab, onBack, forced = false, preOpen
               <p className="mt-2 text-[12px] font-bold leading-relaxed text-slate-200" style={JA_LABEL_STYLE}>{jaWrap(tab === 'raid' ? 'レイドはイベントの開幕と同時に始まります。いまは「物語」の序章が読めます' : '期間中のボーナスは、イベントの開幕と同時にかかります(モンヒロビートの5倍は 11/30(月) 0:00 から)')}</p>
             </div>
           ) : tab === 'bonus' ? <XmasBonusTab onGo={onGoBonus} goable={bonusGoable} />
-            : <XmasStoryTab version={storyVersion} allOpen={forced} fightWays={fightWays} onRead={onReadChapter} onFight={onFightChapter} />}
+            : <XmasStoryTab onSpecialBgm={onSpecialBgm} version={storyVersion} allOpen={forced} fightWays={fightWays} onRead={onReadChapter} onFight={onFightChapter} />}
         </div>
       </div>
     </div>
