@@ -1,0 +1,163 @@
+{
+  "pin": "7cd365384c19a5ce04fce1b69aa2861641372e1c",
+  "enabled": false,
+  "productDataAccess": false,
+  "source": "fresh synthetic isolated authority, never imported legacy",
+  "strictNativeIDB": true,
+  "results": [
+    {
+      "kind": "story",
+      "rollback": [
+        "after:wallet:mh_assistant_bond_rewards_v2",
+        "after:wallet:mh_assistant_bond_v1",
+        "after:wallet:mh_assistant_life_diary_v1",
+        "after:wallet:mh_assistant_life_likes_v1",
+        "after:wallet:mh_breeder_points",
+        "after:wallet:mh_breeder_points_granted",
+        "after:wallet:mh_breeder_xp",
+        "after:wallet:mh_gifts",
+        "after:wallet:mh_gold",
+        "after:wallet:mh_masu_mons",
+        "after:wallet:mh_missions",
+        "after:wallet:mh_owned_items",
+        "after:wallet:mh_profile_frame_owned_v1",
+        "after:wallet:mh_quick_clears_Legend",
+        "after:receipt",
+        "after:clear-pending",
+        "after:paid-revision"
+      ],
+      "held": [
+        "unknown-writer",
+        "pre-accept-legacy-mirror",
+        "drifted-rev",
+        "old-caller-new-epoch",
+        "wrong-source-pin",
+        "uncovered-domain",
+        "writer-ignores-revision",
+        "one-copy-damaged",
+        "incomplete-accept",
+        "missing-wallet-domain",
+        "restore-with-unpaid",
+        "foreign-restore-source"
+      ],
+      "changed": [
+        "mh_assistant_bond_rewards_v2",
+        "mh_assistant_bond_v1",
+        "mh_assistant_life_diary_v1",
+        "mh_assistant_life_likes_v1",
+        "mh_breeder_points",
+        "mh_breeder_points_granted",
+        "mh_breeder_xp",
+        "mh_gifts",
+        "mh_gold",
+        "mh_masu_mons",
+        "mh_missions",
+        "mh_owned_items",
+        "mh_profile_frame_owned_v1",
+        "mh_quick_clears_Legend"
+      ],
+      "valuations": 23,
+      "receiptGains": {
+        "xp": 2700,
+        "gold": 6000,
+        "bond": 2700,
+        "psyche": 25,
+        "shard": 0
+      },
+      "actualLate": [
+        "mh_assistant_bond_rewards_v2",
+        "mh_assistant_life_diary_v1",
+        "mh_assistant_life_likes_v1",
+        "mh_gifts"
+      ],
+      "independentGenerations": {
+        "sameEncounterId": true,
+        "oldPending": 1,
+        "newReceipts": 1,
+        "crossRejected": 2
+      },
+      "separateTabConsumers": [
+        "already-settled",
+        "isolated-settled"
+      ],
+      "reopenExact": true
+    },
+    {
+      "kind": "training",
+      "rollback": [
+        "after:wallet:mh_assistant_bond_rewards_v2",
+        "after:wallet:mh_assistant_bond_v1",
+        "after:wallet:mh_assistant_life_diary_v1",
+        "after:wallet:mh_assistant_life_likes_v1",
+        "after:wallet:mh_breeder_points",
+        "after:wallet:mh_breeder_points_granted",
+        "after:wallet:mh_breeder_xp",
+        "after:wallet:mh_gifts",
+        "after:wallet:mh_gold",
+        "after:wallet:mh_masu_mons",
+        "after:wallet:mh_missions",
+        "after:wallet:mh_owned_items",
+        "after:wallet:mh_profile_frame_owned_v1",
+        "after:wallet:mh_quick_clears_Legend",
+        "after:receipt",
+        "after:clear-pending",
+        "after:paid-revision"
+      ],
+      "held": [
+        "unknown-writer",
+        "pre-accept-legacy-mirror",
+        "drifted-rev",
+        "old-caller-new-epoch",
+        "wrong-source-pin",
+        "uncovered-domain",
+        "writer-ignores-revision",
+        "one-copy-damaged",
+        "incomplete-accept",
+        "missing-wallet-domain",
+        "restore-with-unpaid",
+        "foreign-restore-source"
+      ],
+      "changed": [
+        "mh_assistant_bond_rewards_v2",
+        "mh_assistant_bond_v1",
+        "mh_assistant_life_diary_v1",
+        "mh_assistant_life_likes_v1",
+        "mh_breeder_points",
+        "mh_breeder_points_granted",
+        "mh_breeder_xp",
+        "mh_gifts",
+        "mh_gold",
+        "mh_masu_mons",
+        "mh_missions",
+        "mh_owned_items",
+        "mh_profile_frame_owned_v1",
+        "mh_quick_clears_Legend"
+      ],
+      "valuations": 23,
+      "receiptGains": {
+        "xp": 2700,
+        "gold": 6000,
+        "bond": 2700,
+        "psyche": 25,
+        "shard": 0
+      },
+      "actualLate": [
+        "mh_assistant_bond_rewards_v2",
+        "mh_assistant_life_diary_v1",
+        "mh_assistant_life_likes_v1",
+        "mh_gifts"
+      ],
+      "independentGenerations": {
+        "sameEncounterId": true,
+        "oldPending": 1,
+        "newReceipts": 1,
+        "crossRejected": 2
+      },
+      "separateTabConsumers": [
+        "already-settled",
+        "isolated-settled"
+      ],
+      "reopenExact": true
+    }
+  ]
+}
