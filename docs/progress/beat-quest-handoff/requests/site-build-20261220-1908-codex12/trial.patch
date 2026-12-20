@@ -1,0 +1,198 @@
+diff --git a/.github/workflows/compiled-check.yml b/.github/workflows/compiled-check.yml
+index 81a1eb5c..e306909e 100644
+--- a/.github/workflows/compiled-check.yml
++++ b/.github/workflows/compiled-check.yml
+@@ -252,6 +252,10 @@ jobs:
+           path: wide-checks-shard-${{ matrix.shard }}.json
+           if-no-files-found: ignore
+           retention-days: 14
++      # 段階移行の試験。本番用も従来の検査もそのまま、記録された生成物を持ち込まず別の場所で検証。
++      - name: 生成物を除く編集元から配信版を再現して照合
++        if: matrix.shard == 1
++        run: node tools/site-proof-trial.js "$RUNNER_TEMP/monhero-site-proof"
+ 
+   # 台ごとの結果を1つにまとめる。落ちたとき(どの検査が落ちたか)の見え方は今と同じ。この仕事の名前 wide-checks は今までどおり
+   wide-checks:
+diff --git a/tools/site-proof-trial.js b/tools/site-proof-trial.js
+new file mode 100644
+index 00000000..461d4418
+--- /dev/null
++++ b/tools/site-proof-trial.js
+@@ -0,0 +1,57 @@
++// 移行前の試験。現在の配信用ツリーは読取専用とし、空の作業場所で同じ物を作る。
++// node tools/site-proof-trial.js /tmp/monhero-site-1 （未作成の場所）
++'use strict';
++const {execFileSync} = require('node:child_process');
++const assert = require('node:assert/strict');
++const fs = require('node:fs');
++const path = require('node:path');
++const {source, generated} = require('./site-proof');
++const root = path.resolve(__dirname, '..');
++const input = process.argv[2];
++assert.ok(input,'空の作業場所を指定してください');
++const trial = path.resolve(input);
++assert.ok(!fs.existsSync(trial) && !trial.startsWith(root+'/'),'リポジトリの外の新しい場所を指定してください');
++const site = path.join(trial,'src');
++fs.mkdirSync(trial);
++fs.mkdirSync(site);
++const expected = path.join(trial,'expected.json');
++const call = (cwd,...args) => execFileSync(process.execPath,args,{cwd,stdio:'inherit'});
++const here = (...args) => call(root,...args);
++const there = (...args) => call(site,...args);
++const stamp = JSON.parse(fs.readFileSync(path.join(root,'monster-hero/version.json'),'utf8')).build;
++process.env.SOURCE_DATE_EPOCH = String(Date.parse(stamp.replace(' ','T')+':00+09:00')/1000);
++here('tools/build.js','--check');
++here('tools/site-proof.js','record',expected);
++const list = execFileSync('git',['ls-files','-z','--','index.html','monster-hero','tools','supabase'],{
++  cwd:root,encoding:'utf8',maxBuffer:32<<20
++}).split('\0').filter(Boolean);
++list.push('tools/site-proof.js','tools/site-proof-trial.js');
++let omitted = 0;
++for (const name of new Set(list)) {
++  if (generated(name)) { omitted++; continue; }
++  if (name.startsWith('tools/') && !/\.(?:[cm]?js|json|txt|py|css|html)$/.test(name)) continue;
++  const to = path.join(site,name);
++  fs.mkdirSync(path.dirname(to),{recursive:true});
++  fs.copyFileSync(path.join(root,name),to);
++}
++console.log('持ち込まない生成物',omitted);
++assert.equal(omitted,JSON.parse(fs.readFileSync(expected,'utf8')).count);
++fs.symlinkSync(path.join(root,'tools/node_modules'),path.join(site,'tools/node_modules'),'dir');
++const html = fs.readFileSync(path.join(root,'monster-hero/index.html'),'utf8');
++fs.writeFileSync(path.join(site,'tools/site-source.html'),source(html));
++there('tools/site-proof.js','build');
++there('tools/site-proof.js','compare',expected);
++for (const check of ['compiled-runtime','boot-flow','render-error']) {
++  const out = execFileSync(process.execPath,['tools/'+check+'-check.js'],{cwd:site,encoding:'utf8'});
++  console.log(out.trim());
++  assert.ok(out.includes('OK')&&!out.includes('SKIP')&&!out.includes('NG:'),check);
++}
++// 一部欠落で合格してしまわないことを、試験用の配信物だけで確かめる。
++const v = path.join(site,'monster-hero/version.json');
++fs.renameSync(v,v+'.bak');
++try {
++  const r = require('node:child_process').spawnSync(process.execPath,['tools/site-proof.js','compare',expected],
++    {cwd:site,encoding:'utf8'});
++  assert.ok(r.status===1 && r.stderr.includes('追加・消失・内容違い') && r.stderr.includes('version.json'));
++  console.log('OK: 配信物の欠落を検出');
++} finally { fs.renameSync(v+'.bak',v); }
+diff --git a/tools/site-proof.js b/tools/site-proof.js
+new file mode 100644
+index 00000000..a1d2741b
+--- /dev/null
++++ b/tools/site-proof.js
+@@ -0,0 +1,94 @@
++// 生成物を記録しない配信の検証。編集元と版の時刻は入力、配るファイルと照合表は出力。
++'use strict';
++const fs = require('node:fs');
++const path = require('node:path');
++const {createHash} = require('node:crypto');
++const {execFileSync} = require('node:child_process');
++const assert = require('node:assert/strict');
++const root = path.resolve(__dirname, '..');
++const game = 'monster-hero/';
++const template = path.join(__dirname, 'site-source.html');
++const html = game + 'index.html';
++const chunks = /^monster-hero\/game\/\d{2}-[a-z0-9-]+\.js$/;
++const outputs = [
++  'src/game-system.jsx', 'game-system.compiled.js', 'tailwind.css', 'version.json',
++  'index.html', 'asset-manifest.json', 'data/assistant-chat-digest.json'
++];
++if (fs.existsSync(path.join(__dirname, 'mode/song-files/build.js'))) {
++  outputs.push('data/rhythm-mode.js', 'data/rhythm-list.js');
++}
++const generated = name => chunks.test(name) || outputs.some(f => name === game + f);
++function source(input) {
++  function replaceOne(text, re, replacement) {
++    assert.equal((text.match(re) || []).length, 1, 'HTML の印が不明です ' + re);
++    return text.replace(re, replacement);
++  }
++  let text = replaceOne(input, /^  var SIZES = \{[^\n]*\}; \/\* BOOT_SIZES \*\/$/gm,
++    '  var SIZES = {}; /* BOOT_SIZES */');
++  text = replaceOne(text, /^var GAME_CHUNKS = \[.*\];$/gm, 'var GAME_CHUNKS = [];');
++  text = replaceOne(text, /^var GAME_BUILD = '[a-f0-9]{12}';$/gm, "var GAME_BUILD = '000000000000';");
++  text = replaceOne(text, /^window\.__mhBuildDate = '\d{4}-\d\d-\d\d \d\d:\d\d';$/gm,
++    "window.__mhBuildDate = '0000-00-00 00:00';");
++  text = replaceOne(text, /\n<script id="mh-rhythm-counts">[\s\S]*?<\/script>/g, '');
++  return text.replace(/(<script src="data\/[^"?]+\.js\?v=|<link rel="stylesheet" href="tailwind\.css\?v=)[0-9a-f]{12}"/g,
++    (_, prefix) => prefix + '000000000000"');
++}
++function listSite(dir) {
++  function walk(rel) {
++    return fs.readdirSync(path.join(dir,rel), {withFileTypes:true}).flatMap(d => {
++      const name = rel + d.name;
++      assert.ok(d.isDirectory() || d.isFile(), '通常ファイルかディレクトリに限ります ' + name);
++      return d.isDirectory() ? walk(name + '/') : [name];
++    });
++  }
++  return ['index.html', ...walk(game)].sort();
++}
++async function digest(dir) {
++  const files = {};
++  let bytes = 0, derived = 0, count = 0;
++  for (const name of listSite(dir)) {
++    const file = path.join(dir,name), size = fs.statSync(file).size;
++    const hash = createHash('sha256');
++    for await (const data of fs.createReadStream(file)) hash.update(data);
++    files[name] = [size,hash.digest('hex')];
++    bytes += size;
++    if (generated(name)) { derived += size; count++; }
++  }
++  return { bytes, derived, count, files };
++}
++const read = file => fs.readFileSync(file,'utf8');
++const run = args => execFileSync(process.execPath, args, {cwd:root, stdio:'inherit'});
++function build() {
++  const epoch = process.env.SOURCE_DATE_EPOCH;
++  assert.ok(/^[1-9]\d*$/.test(epoch), '版の時刻を秒で指定してください');
++  const date = new Date(Number(epoch)*1000);
++  const jst = new Date(date.valueOf()+9*3600000).toISOString().slice(0,16).replace('T',' ');
++  fs.writeFileSync(html,read(template),{flag:'wx'});
++  run(['tools/build.js','--from-parts']);
++  run(['tools/build.js','--check']);
++  assert.equal(source(read(html)),read(template),'手書きHTMLと生成部分の切り分けが違います');
++  assert.equal(JSON.parse(read(game+'version.json')).build,jst,'配信用の版が違います');
++  assert.ok(read(html).includes("window.__mhBuildDate = '"+jst+"';"),'更新のお知らせの版が違います');
++}
++async function main([task,file,dir='.']) {
++  assert.equal(process.cwd(),root,'リポジトリの最上位で実行してください');
++  if (task==='build') return build();
++  if (task==='template') {
++    run(['tools/build.js','--check']);
++    fs.writeFileSync(template,source(read(html)),{flag:'wx'});
++    return;
++  }
++  if (!['record','compare'].includes(task)||!file) throw Error('template / build / record 照合表 / compare 照合表 [配信先]');
++  const actual = await digest(dir);
++  if (task==='record') fs.writeFileSync(file,JSON.stringify(actual)+'\n',{flag:'wx'});
++  if (task==='compare') {
++    const old = JSON.parse(read(file));
++    const names = new Set([...Object.keys(old.files),...Object.keys(actual.files)]);
++    const diff = [...names].filter(f=>JSON.stringify(old.files[f])!==JSON.stringify(actual.files[f]));
++    if (diff.length) throw Error('追加・消失・内容違い '+diff.length+' 件 '+diff.slice(0,12).join(' / '));
++  }
++  console.log('照合表',createHash('sha256').update(JSON.stringify(actual)).digest('hex'));
++  console.log('対象',Object.keys(actual.files).length,'件',actual.bytes,'バイト / 生成物',actual.count,'件',actual.derived,'バイト');
++}
++module.exports = {source, generated, digest};
++if (require.main === module) main(process.argv.slice(2)).catch(e=>{console.error(e);process.exitCode=1;});
+diff --git a/tools/stamp-version.js b/tools/stamp-version.js
+index bc6bb4cf..ea638fa1 100644
+--- a/tools/stamp-version.js
++++ b/tools/stamp-version.js
+@@ -14,10 +14,14 @@ const { REPO_ROOT } = require('./harness');
+ 
+ // JSTの「YYYY-MM-DD HH:MM」を作る(実行環境のタイムゾーンに依存しないよう明示的に変換する)
+ function nowJst() {
++  // 同じ配信入力を4台と再実行で再現する。指定のない従来のビルドは実行時刻を使う。
++  const epoch = process.env.SOURCE_DATE_EPOCH;
++  if (epoch !== undefined && !/^[1-9]\d*$/.test(epoch)) throw Error('配信時刻が不正です');
++  const date = epoch === undefined ? new Date() : new Date(Number(epoch) * 1000);
+   const p = new Intl.DateTimeFormat('sv-SE', {
+     timeZone: 'Asia/Tokyo', year: 'numeric', month: '2-digit', day: '2-digit',
+     hour: '2-digit', minute: '2-digit', hour12: false,
+-  }).formatToParts(new Date()).reduce((a, x) => (a[x.type] = x.value, a), {});
++  }).formatToParts(date).reduce((a, x) => (a[x.type] = x.value, a), {});
+   return `${p.year}-${p.month}-${p.day} ${p.hour}:${p.minute}`;
+ }
+ 
