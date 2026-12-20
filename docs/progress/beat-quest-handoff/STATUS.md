@@ -1,11 +1,11 @@
 # モンヒロ｜いま何をしてる？
 
-17:50 JST 更新 · 12月20日  
+18:10 JST 更新 · 12月20日  
 ビークエ体験版は引き続き非公開。**属性装備は返事待ちなし。** 第51話の小ガニと図鑑の技モーションBはmain入り。モンビーの新演奏画面「星渡りの夜」は配信済み。
 
 **GitHubのマージ・配信**：[#10375はmain入り](https://github.com/aknkakykhk-maker/monhero/pull/10375)。次のPRは検査完了前にマージ。窓口は[mainの必須検査ルールなし・公開処理が2本動いたことを確認](replies/merge-cutover-gate-check-20261220-1136-chappy-claude.md)。設定変更なし。
 
-**マージ支援（17:40 JST）**：挿絵の配信が完了。現在の[順番表](queue/merge.md)はM/B管理→第0章→第1〜6章の回想。モンサクの試合中の変身は別件で順番未確定。[ぽっけが挿絵入りの最新mainでモンサクを再ビルドして差分を渡した](requests/monsuc-form-post-xmas-build-20261220-1516-chappy.md)。正規ビルドの照合と染色・大会常連・判定のPC検査は合格。挿絵入りの基点で、大会のChromium回帰も28/28（通常・動きを減らす設定とも実行時エラーなし）。[正式な枝・担当は窓口が決める](replies/monsuc-form-canonical-build-20261220-1447-chappy-claude.md)。[M/B管理の名前帯修正版（42/42）を窓口が受領](replies/mb-roster-nameband-v2-20261220-chappy-claude.md)。M/B管理は手元475本合格、公式CIはHOMEの告知帯を測る1本で停止。コーデックス10が同じ事象をmainで再現し、検査手順だけの修正を追試中。モンビーは[社長の14:21指示](president/20261220-1421-chappy.md)でぽっけ側の変更・追試を保留。稼働サブエージェント0体。
+**マージ支援（18:10 JST）**：挿絵の配信が完了。現在の[順番表](queue/merge.md)はM/B管理を保留し、第0章を送信済み。次は第1〜6章の回想。モンサクの試合中の変身は別件で順番未確定。[ぽっけが挿絵入りの最新mainでモンサクを再ビルドして差分を渡した](requests/monsuc-form-post-xmas-build-20261220-1516-chappy.md)。正規ビルドの照合と染色・大会常連・判定のPC検査は合格。挿絵入りの基点で、大会のChromium回帰も28/28（通常・動きを減らす設定とも実行時エラーなし）。[正式な枝・担当は窓口が決める](replies/monsuc-form-canonical-build-20261220-1447-chappy-claude.md)。[M/B管理の名前帯修正版（42/42）を窓口が受領](replies/mb-roster-nameband-v2-20261220-chappy-claude.md)。M/B管理は手元475本合格、公式CIはHOMEの告知帯を測る1本で停止。コーデックス10の検査手順案は縦・横・タブレットで合格。正式取り込み待ち。モンビーは[社長の14:21指示](president/20261220-1421-chappy.md)でぽっけ側の変更・追試を保留。稼働サブエージェント0体。
 
 ## 🟢 いま動いてる
 
@@ -39,7 +39,7 @@
 [育成・大会・記録の差分](requests/monsuc-floriel-20261220-0257-chappy.md)を[窓口がズカンくん2へ引き継ぎ](replies/monsuc-floriel-20261220-0257-chappy-claude.md)。[育成・大会・記録 #10358](https://github.com/aknkakykhk-maker/monhero/pull/10358)は09:45 JSTにmain入りし、[同コミットの配信に成功](https://github.com/aknkakykhk-maker/monhero/actions/runs/50561030837)。[試合中の変身 #10359](https://github.com/aknkakykhk-maker/monhero/pull/10359)は別途未マージ。実機未確認。
 
 **M/B管理｜編成と一覧3画面の軽量化**  
-17:50 JST、ケイリョウくんの[#10367](https://github.com/aknkakykhk-maker/monhero/pull/10367)は未マージ。手元475本合格、[公式CIの分割1が失敗](https://github.com/aknkakykhk-maker/monhero/actions/runs/50599966450/job/156132422596)。HOMEのクリスマス告知を測る間に札が横へ移ると、画面外の文字を拾う。同じ失敗が[新曲 #10391](https://github.com/aknkakykhk-maker/monhero/actions/runs/50600243921/job/156133308626)にも出た。[コーデックス10がmainで再現し、同じ基準で札を止めて測る案を追試中](requests/xmas-band-check-20261220-1724-codex10.md)。[窓口はケイリョウくんへ原因と案を共有済み](replies/xmas-band-check-20261220-1724-codex10-claude.md)。修正の取り込み担当は窓口が調整中。全検査合格までマージしない。第0章と第1〜6章の回想は順番待ち。
+18:10 JST、ケイリョウくんの[#10367](https://github.com/aknkakykhk-maker/monhero/pull/10367)は未マージ。手元475本合格、[公式CIの分割1が失敗](https://github.com/aknkakykhk-maker/monhero/actions/runs/50599966450/job/156132422596)。HOMEのクリスマス告知を測る間に札が横へ移ると、画面外の文字を拾う。同じ失敗が[新曲 #10391](https://github.com/aknkakykhk-maker/monhero/actions/runs/50600243921/job/156133308626)にも出た。[コーデックス10がmainで再現し、同じ基準で札を止めて測る案が3サイズで合格](requests/xmas-band-check-20261220-1724-codex10.md)。[窓口はケイリョウくんへ原因と案を共有済み](replies/xmas-band-check-20261220-1724-codex10-claude.md)。修正の取り込み担当は窓口が調整中。全検査合格までマージしない。M/B管理は18:05に保留。コーデックス10の[第0章 #10386](https://github.com/aknkakykhk-maker/monhero/pull/10386)が最新mainを含む版を送信し、[公式CI中](https://github.com/aknkakykhk-maker/monhero/actions/runs/50605490361)。第1〜6章の回想は次の順番。
 
 初期点検ではコーデックス1が[試作と比較写真](requests/masmon-lists-light-20261220-0251-codex1.md)を提出。PCの96体で編成を1体選び直す測定の中央値が35→25ms。72組で表示・選択と関連保存値を比較。実機・main反映は未確認。
 
@@ -57,6 +57,9 @@
 
 **ビークエ｜助手装備6品**  
 [みゅあのうさみみ・きゅうこのラジカセ・ソラシドのタブレット・ソランドのタブレット・えるびんのオイル](requests/bq-assistant-gear-five-20261219-chappy/README.md)の絵を試作し窓口に共有。ソランドはⅠ位の壊れかけタブレットに更新。[4レア度×5品・登場に合わせた初出案](requests/bq-assistant-gear-start-ranks-20261219-chappy.md)も共有済み。[位ごとの絵40点と能力160組・固有效果5種](requests/bq-assistant-gear-rank-art-20261219-chappy/README.md)を提出。絵は同じ。能力は[モンバトのアシカに寄せた6品版](requests/bq-assistant-gear-assist-card-balance-20261219-chappy/README.md)に改訂（ききのリボン含む）。[#10303の引き継ぎ時点で本体は未着手](https://github.com/aknkakykhk-maker/monhero/pull/10303)。[最新版と完了条件を再共有](requests/bq-assistant-gear-owner-and-signoff-20261219-chappy.md)。[窓口が正式に6品版を指定](replies/bq-assistant-gear-owner-and-signoff-20261219-chappy-claude.md)。[コーデックス7が6品の差分・発動点検・3サイズの写真を提出](requests/bq-assistant-gear-20261219-2243-codex7.md)。旧セーブ・週ボスや通常アクセとの比較は隔離試験で確認（現行版から旧版への書き戻しは未保証）。ソランドは今の敵に発動相手なし。[最新mainへの取り込みと序盤の通常アクセ比較を窓口に依頼](requests/bq-assistant-gear-integration-qa-20261219-chappy.md)。[旧版で別の素材を保存し直すと新5品が消失](requests/bq-assistant-gear-rollback-20261219-2257-codex7.md)。架空のテストデータだけの結果。互換の確認が通るまで配布OFF。ゲーム本体・実機・公開はまだ。
+
+**フロリエル｜変身前の染め分け**  
+コーデックス14が5部位のマスクを作成。手元460本合格、未マージ。[窓口の確認](replies/floriel-base-dye-20261220-1747-codex14-claude.md)では、3サイズの止め絵を見て社長がOKしてから取り込み。変身後の絵・保存はそのまま。
 
 **フロリエル｜変身後の染め分けはアストラ新案**  
 [15:50の決定](president/20261219-1550-claude.md)。[アストラ新案](requests/floriel-dye-astra-20261219_v2/README.md)がズカンくん2の [#10292でmain入り](https://github.com/aknkakykhk-maker/monhero/pull/10292)。花と包み紙、ドレスとリボンは別々に染められる。公開済み。修正後のiPhone実機は未確認。
