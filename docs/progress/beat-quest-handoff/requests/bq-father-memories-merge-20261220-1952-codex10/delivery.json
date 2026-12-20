@@ -1,0 +1,265 @@
+{
+  "pr": 10404,
+  "base": "07d91fd1b8e29cc59879cae2b805d21ed7fd8f53",
+  "head": "841c7fe84c230601319b96acddd0977b73d1de47",
+  "merged": "e7e6951f17afa2f001e85a5a0f919097bb435642",
+  "localPassed": 443,
+  "workflow": {
+    "id": 50629521485,
+    "attempt": 1,
+    "url": "https://github.com/aknkakykhk-maker/monhero/actions/runs/50629521485",
+    "conclusion": "success",
+    "status": "completed"
+  },
+  "jobs": [
+    {
+      "name": "wide-checks-shard (4)",
+      "id": 156224910225,
+      "attempt": 1,
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "wide-checks-shard (2)",
+      "id": 156224910233,
+      "attempt": 1,
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "wide-checks-shard (3)",
+      "id": 156224910249,
+      "attempt": 1,
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "build",
+      "id": 156224910312,
+      "attempt": 1,
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "wide-checks-shard (1)",
+      "id": 156224910486,
+      "attempt": 1,
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "wide-checks",
+      "id": 156227838268,
+      "attempt": 1,
+      "status": "completed",
+      "conclusion": "success"
+    }
+  ],
+  "site": [
+    {
+      "name": "site-compare",
+      "id": 156224909979,
+      "sha": "841c7fe84c230601319b96acddd0977b73d1de47",
+      "attempt": 1,
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/aknkakykhk-maker/monhero/actions/runs/50629521485/job/156224909979"
+    }
+  ],
+  "widePassed": 502,
+  "deploy": {
+    "run": 50630576685,
+    "sha": "e7e6951f17afa2f001e85a5a0f919097bb435642",
+    "attempt": 1,
+    "url": "https://github.com/aknkakykhk-maker/monhero/actions/runs/50630576685/job/156229867260",
+    "conclusion": "success",
+    "deployed": "success",
+    "finished": "2026-12-20T13:27:34Z"
+  },
+  "files": {
+    "repo": "https://aknkakykhk-maker.github.io/monhero/monster-hero/",
+    "sha": "e7e6951f17afa2f001e85a5a0f919097bb435642",
+    "checked": "2026-12-20T13:27:54.070401+00:00",
+    "files": {
+      "version.json": {
+        "path": "version.json",
+        "bytes": 30,
+        "hash": "a0ba5769eb625bb6968a09bfb46870eaca26d3897937291ba57c02fedb103959",
+        "expected": "a0ba5769eb625bb6968a09bfb46870eaca26d3897937291ba57c02fedb103959",
+        "ok": true
+      },
+      "index.html": {
+        "path": "index.html",
+        "bytes": 332107,
+        "hash": "e811e02e433ee5732a4c96ab8aff879f5157a39782455c3335178f79df5020bf",
+        "expected": "e811e02e433ee5732a4c96ab8aff879f5157a39782455c3335178f79df5020bf",
+        "ok": true
+      },
+      "asset-manifest.json": {
+        "path": "asset-manifest.json",
+        "bytes": 445122,
+        "hash": "419c01b7fde724e641397115149235bd174513d245dbb6ca83cc214a21bac555",
+        "expected": "419c01b7fde724e641397115149235bd174513d245dbb6ca83cc214a21bac555",
+        "ok": true
+      },
+      "data/assistants.js": {
+        "path": "data/assistants.js?v=62f6ce1dd7ca",
+        "bytes": 2903786,
+        "hash": "62f6ce1dd7ca80578cbbaef7171dfad09058cbc7755635f4be2c61d002a2e46f",
+        "expected": "62f6ce1dd7ca80578cbbaef7171dfad09058cbc7755635f4be2c61d002a2e46f",
+        "ok": true
+      },
+      "game-system.compiled.js": {
+        "path": "game-system.compiled.js?v=d6dd2699fcf0",
+        "bytes": 18123259,
+        "hash": "d6dd2699fcf091859f814122f1e4f2df4521d36f7cc6fd1a2fe4803adbf7ce69",
+        "expected": "d6dd2699fcf091859f814122f1e4f2df4521d36f7cc6fd1a2fe4803adbf7ce69",
+        "ok": true
+      }
+    },
+    "build": "2026-12-20 21:43",
+    "match": true
+  },
+  "story": {
+    "main": "07d91fd1b8e29cc59879cae2b805d21ed7fd8f53",
+    "head": "e7e6951f17afa2f001e85a5a0f919097bb435642",
+    "exactSourceFiles": [
+      "docs/progress/beat-quest-story-2026-12-11/ch1-script.md",
+      "docs/progress/beat-quest-story-2026-12-11/ch2-script.md",
+      "docs/progress/beat-quest-story-2026-12-11/ch3-script.md",
+      "docs/progress/beat-quest-story-2026-12-11/father-memories/README.md",
+      "monster-hero/data/assistants.js"
+    ],
+    "preservedPrologue": true,
+    "preservedCh7Onwards": true,
+    "release": false,
+    "episodes": 60,
+    "changed": [
+      {
+        "chapter": 1,
+        "episode": 9,
+        "position": "終わり",
+        "id": "bq_ch1_ep9",
+        "global": 9,
+        "before": 27,
+        "after": 30,
+        "memories": [
+          14,
+          15,
+          16,
+          17
+        ],
+        "cues": [
+          16,
+          19
+        ]
+      },
+      {
+        "chapter": 2,
+        "episode": 8,
+        "position": "終わり",
+        "id": "bq_ch2_ep8",
+        "global": 18,
+        "before": 21,
+        "after": 23,
+        "memories": [
+          16,
+          17,
+          18,
+          19
+        ],
+        "cues": [
+          18,
+          19
+        ]
+      },
+      {
+        "chapter": 3,
+        "episode": 8,
+        "position": "始まりと終わり",
+        "id": "bq_ch3_ep8",
+        "global": 28,
+        "before": 25,
+        "after": 28,
+        "memories": [
+          18,
+          19,
+          20,
+          21
+        ],
+        "cues": [
+          8,
+          19,
+          20
+        ]
+      },
+      {
+        "chapter": 4,
+        "episode": 7,
+        "position": "戦いの前",
+        "id": "bq_ch4_ep7",
+        "global": 37,
+        "before": 21,
+        "after": 22,
+        "memories": [
+          14,
+          15,
+          16
+        ],
+        "cues": [
+          15,
+          16
+        ]
+      },
+      {
+        "chapter": 5,
+        "episode": 9,
+        "position": "終わり",
+        "id": "bq_ch5_ep9",
+        "global": 49,
+        "before": 23,
+        "after": 25,
+        "memories": [
+          17,
+          18,
+          19,
+          20
+        ],
+        "cues": [
+          18,
+          20
+        ]
+      },
+      {
+        "chapter": 6,
+        "episode": 5,
+        "position": "始まり",
+        "id": "bq_ch6_ep5",
+        "global": 55,
+        "before": 20,
+        "after": 23,
+        "memories": [
+          7,
+          8,
+          9
+        ],
+        "cues": [
+          8,
+          9,
+          10
+        ]
+      }
+    ],
+    "delta": 14
+  },
+  "build": {
+    "head": "e7e6951f17afa2f001e85a5a0f919097bb435642",
+    "build": "2026-12-20 21:43",
+    "hash": "62f6ce1dd7ca80578cbbaef7171dfad09058cbc7755635f4be2c61d002a2e46f",
+    "bytes": 2903786,
+    "manifest": "4778a1383f23",
+    "matched": true,
+    "release": false,
+    "notice": false
+  }
+}

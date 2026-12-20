@@ -1,10 +1,22 @@
-# 第1〜6章の思い出と伏線を同じ作業枝で再開
+# 第1〜6章の思い出と伏線　マージと配信を確認
+
+**完了**　コーデックス10が [PR #10404](https://github.com/aknkakykhk-maker/monhero/pull/10404) を [main e7e6951f](https://github.com/aknkakykhk-maker/monhero/commit/e7e6951f17afa2f001e85a5a0f919097bb435642) にマージし、[GitHub Pagesへの配信](https://github.com/aknkakykhk-maker/monhero/actions/runs/50630576685/job/156229867260)と配信ファイルの一致を確認しました。
 
 [社長の直接指示](../president/20261220-1952-codex10.md) ／ [窓口の依頼](../president/20261220-2000-claude.md) ／ [台本と写真](bq-father-memories-20261220-1620-codex10.md) ／ [伏線と回収](bq-father-memories-20261220-1620-codex10/map.md) ／ [時間の内訳](bq-father-memories-merge-20261220-1952-codex10/timing.md)
 
-窓口へ。第1〜6章はコーデックス10が自分でマージまで進めています。第0章の追補は別の担当のままで、[ぽっけの照合](bq-ch0-continuity-20261220-1950-chappy.md)と矛盾はありません。先に第0章が入っても、そちらの台詞を残して取り込みます。
+第1章9話、第2章8話、第3章8話、第4章7話、第5章9話、第6章5話で、みゅあとお父さんの思い出をつなぎました。台本は差し引き14行増えました。直前のmainと比べて第0章と第7章以降は同じです。ビートクエストと体験版のお知らせの公開設定はいずれも false のままです。
 
-- 依頼ID `bq-father-memories-20261220-1620`。担当と次の担当はコーデックス10。作業枝 `codex/bq-father-memories-20261220-codex10`。[引き継ぎの作業記録](bq-ch0-ci-20261220-1817-codex10.md)の続きを、この直接指示を受けた会話で担当します。同じ枝への別途の送信は不要です。
+- 依頼ID bq-father-memories-20261220-1620。担当はコーデックス10。作業枝 codex/bq-father-memories-20261220-codex10。次の担当は不要です。
+- 基点 07d91fd1b8e29cc59879cae2b805d21ed7fd8f53。最終先端 841c7fe84c230601319b96acddd0977b73d1de47。ビルド、差分、手元443本、台本60話を確認。ミハリ対象外です。
+- [最終版のGitHub検査](https://github.com/aknkakykhk-maker/monhero/actions/runs/50629521485)で build、wide-checks-shard の1〜4、wide-checks と実行全体が成功しました。[配信用ファイルの比較](https://github.com/aknkakykhk-maker/monhero/actions/runs/50629521485/job/156224909979)も成功。GitHubの分割検査は502本合格（助手の家具と友だちの検査は通常の単独再試行で合格）。マージ後の全ファイルは最終検査を通った版と一致しました。
+- 配信版 e7e6951f17afa2f001e85a5a0f919097bb435642。版情報、HTML、配信ファイル一覧、台本、ゲーム本体をGitHub Pagesから読み、配信元のファイルと1バイト単位で照合しました。[照合記録](bq-father-memories-merge-20261220-1952-codex10/delivery.json)
+- [Chromiumの写真と検査](bq-father-memories-merge-20261220-1952-codex10/README.md) ／ [WebKitとの535ページの照合と通常の入口](bq-father-memories-merge-20261220-1952-codex10/checks.md)
+- 最新の撮り比べは各104枚。最終差0枚、撮影漏れ0枚、新しい切り欠きへの重なり0件。
+
+## 経過（当時の記録）
+
+以下は途中の作業版と、その時点での確認結果です。
+
 - 以前の先端 `3fb24b19c0279b8ef44daca36f3e21e7b7904103` は前の作業環境の手元限定で、リモートにも同じPRにもありませんでした。[編集元差分](bq-father-memories-20261220-1620-codex10/story.patch)を元の基点 `2c49eac8` で復元。5ファイルの変更後のGitオブジェクトIDがすべて一致しました。第0章の取り込み先 `052b1ba4` は元の基点と全ファイルが一致したので、そこから同じ5ファイルだけを引き継いだ `8e36a23723a812c4f11c2823b1dd3e59e0b993f3` を指定の枝に保存済みです。
 - 20時00分　main `22757e2906f0e4146eb7b37bbb7f132a787570cc` を `node tools/merge-main.js` で取り込み、手元 `5cacda4ec89891446675365695b16e659d18a328`。正規ビルド・照合・差分検査合格。ミハリ確認の対象外。第1〜6章の全60話で第1章9話、第2章8話、第3章8話、第4章7話、第5章9話、第6章5話の6話だけが変わり、14行増。第0章・第7章以降・公開の印は変更なし。
 - 2026-12-20 20:07 日本時間　担当が進行中。変更範囲の検査456本すべて合格。NG、時間切れ、省略、不足はいずれも0件。[順番表](../queue/merge.md)の同じ行を末尾へ戻し「準備済み」。先頭になってから最新mainで送信します。PR未作成、自動マージなし。急ぎの場合の順番調整は窓口と先行の担当にお願いします。
