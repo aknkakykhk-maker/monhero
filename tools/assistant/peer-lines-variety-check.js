@@ -58,7 +58,9 @@ const KINDS = { solo: 1, invite: 2, pair: 2, trio: 3, quarrel: 2, breeder: 1,
   // 助手たちの家(lines/ORDER-HOUSE.md・2026-11-07 ナカヨシ5)
   fight: 2, mend: 2, mend3: 3, jealous: 3, secret: 2, consult: 2, tease: 2, rival: 2, awkward: 2, sleep: 1, owl: 1, home: 1, rhythm: 1,
   // 道具・家具のプレゼント(lines/ORDER-GIFT.md・ORDER-SOLO.md・2026-11-08 オクリモノ)。gift・hint・furn と、item= の付いた solo は「表情 セリフ」、furnuse は「セリフ」だけ(話すのは見出しの人)
-  gift: 1, hint: 1, furn: 1, furnuse: 1, visitfurn: 2 };
+  gift: 1, hint: 1, furn: 1, furnuse: 1, visitfurn: 2,
+  // 段階2 二歩目「遊び場」(LIFE-STAGE2-LINES-ORDER.md・2026-11-08 ナカヨシ7)
+  visit: 1, lure: 1 };
 const NOWHO_KINDS = ['gift', 'hint', 'furn', 'furnuse'];
 // 好みの表(ORDER-GIFT.md・ORDER-SOLO.md のとおり)。like= と、hint の品物(好きなものだけ)を見張る
 const GIFT_LIKES = {
@@ -79,11 +81,11 @@ const TRIO_KINDS = ['trio', 'mend3', 'jealous'];
 const IDS = ['mua', 'kiki', 'momosuke', 'dra', 'atsu', 'kyuko', 'sorashido', 'erubin'];
 const FACES = ['normal', 'happy', 'wink', 'surprise', 'troubled', 'angry', 'crying', 'excited'];
 const KEYS = {
-  place: ['home', 'plaza', 'cafe', 'studio', 'ranch', 'cardroom', 'library', 'market', 'hill', 'garden', 'battle'],
+  place: ['home', 'plaza', 'cafe', 'studio', 'ranch', 'cardroom', 'library', 'market', 'hill', 'garden', 'battle', 'temple'],
   mood: ['happy', 'lonely', 'restless', 'sulky', 'sleepy', 'eager'], why: ['lonely', 'mypace', 'distance'],
-  doing: ['snack', 'practice', 'training', 'cards', 'walk', 'idle', 'sleep', 'read'], lv: ['1-3', '4-6', '7-10', '1-4', '5-10'],
-  air: ['normal', 'after', 'makeup'], answer: ['glad', 'decline', 'shy'], line: ['scene', 'feel', 'talk', 'woken'],
-  cause: ['tidy', 'snack', 'song', 'win', 'late', 'promise'], how: ['apology', 'gift', 'player'], game: ['beat', 'card'], slot: ['evening', 'night'], shift: ['night', 'morning'],
+  doing: ['snack', 'practice', 'training', 'cards', 'walk', 'idle', 'sleep', 'read', 'temple', 'shopping'], lv: ['1-3', '4-6', '7-10', '1-4', '5-10'],
+  air: ['normal', 'after', 'makeup'], answer: ['glad', 'decline', 'shy'], line: ['scene', 'feel', 'talk', 'woken', 'greet', 'reply', 'sleep'], // greet・reply・sleep はフレンドの家の visit(friend-*.txt)
+  cause: ['tidy', 'snack', 'song', 'win', 'late', 'promise'], how: ['apology', 'gift', 'player'], game: ['beat', 'card'], slot: ['evening', 'night'], shift: ['night', 'morning'], to: ['song', 'deck', 'temple', 'market'],
   item: [...'basket misanga cake onigiri tea earphone puzzle sleeve cheki flower letter candy keyholder omamori sofa bear plant record nyacushion starpic trophy bookshelf heartmirror lantern mirrorball windbell clock map guitar tv windowflower fishbowl pendant garland'.split(' ')], like: ['like', 'mid', 'bad'],
   // けんかのたね(lines/FEELINGS.md): おやつ・順番・寝ぐせや服・作戦の好み・遅れた・うるさい/夜ふかし・メモを見た・勝負の結果
   seed: ['snack', 'order', 'look', 'plan', 'late', 'noise', 'peek', 'score'],
