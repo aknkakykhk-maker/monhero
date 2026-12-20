@@ -6,10 +6,10 @@ const vm = require('node:vm');
 const assert = require('node:assert/strict');
 const src = fs.readFileSync(path.resolve(__dirname, '../../monster-hero/data/rhythm-mode.js'), 'utf8');
 const context = {};
-const {on,moves,kind,mode,camera,core,lift,line,view} = vm.runInNewContext(src + `
+const {on,moves,kind,mode,camera,core,lift,line,view,traceQuad} = vm.runInNewContext(src + `
   ;({on:rhythmEclipseOn, moves:rhythmEclipseCanMove, kind:rhythmEclipseSlideKind, mode:RHYTHM_SKY_SLIDE_COLOR_MODE,
      camera:rhythmEclipseCamera, core:rhythmSlideSkyCoreSpans, lift:RHYTHM_SKY_LIFT, line:RHYTHM_JUDGMENT_LINE_Y,
-     view:RHYTHM_VIEW_ROTATION})
+     view:RHYTHM_VIEW_ROTATION,traceQuad:rhythmTraceSlideQuad})
 `, context);
 for (const stageTheme of [undefined, null, 'NONE', 'GRAND_OPEN', 'unknown']) assert.equal(on({stageTheme}),false);
 assert.equal(on(),false);
@@ -46,6 +46,31 @@ for(const flag of [false,true]){
   assert.equal(grand({stageTheme:'ECLIPSE'}),false);
 }
 delete context.RELEASE_FLAGS;
+
+// 折り返す帯の共通部分で、色・反射・芯・指が外れたときの暗さが抜けない。
+// どちらの面も同じ向きで閉じ、従来の背景ではこれまでの頂点順を維持する。
+function traceFace(y0,y1,align){
+  const pts=[];
+  let closed=0;
+  const add=(x,y)=>pts.push([x,y]);
+  traceQuad({moveTo:add,lineTo:add,closePath(){closed++;}},10,60,y0,16,71,y1,align);
+  assert.equal(closed,1);
+  assert.equal(pts.length,4);
+  return pts;
+}
+function winding(pts){
+  return Math.sign(pts.reduce((s,[x,y],i)=>{
+    const [nx,ny]=pts[(i+1)%pts.length];
+    return s+x*ny-y*nx;
+  },0));
+}
+const forward=traceFace(102,41,true),turn=traceFace(41,102,true);
+assert.deepEqual(forward,traceFace(102,41,false));
+assert.deepEqual(turn,[[10,41],[16,102],[71,102],[60,41]]);
+assert.deepEqual(traceFace(41,102,false),[[10,41],[60,41],[71,102],[16,102]]);
+assert.notEqual(winding(forward),0);
+assert.equal(winding(forward),winding(turn));
+assert.equal(winding(forward),-winding(traceFace(41,102,false)));
 
 function slide(heights){
   const slidePoints=heights.map((sky,i)=>({timeMs:1000+500*i,sky,lane:i>1?4:1}));
@@ -121,4 +146,4 @@ for(const [width,height] of [[844,390],[390,844],[1366,768],[1920,480]]){
   assert.equal(view.unpoint(x,y).clientY,y);
 }
 assert.equal(JSON.stringify(note),snapshot);
-console.log('OK  月蝕の既定値、空中と地上の色、左右の手の設定、傾き、地上と空中の指の位置');
+console.log('OK  月蝕の既定値、空中と地上の色、左右の手の設定、折り返す帯、傾き、地上と空中の指の位置');
