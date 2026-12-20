@@ -2,3 +2,13 @@
 __pycache__/
 *.pyc
 tools/image/upscale-anime/.venv/
+
+# tools/site-source.html と編集元から node tools/build.js で毎回作る配信物
+/monster-hero/index.html
+/monster-hero/version.json
+/monster-hero/asset-manifest.json
+/monster-hero/data/assistant-chat-digest.json
+/monster-hero/game-system.compiled.js
+/monster-hero/src/game-system.jsx
+/monster-hero/tailwind.css
+/monster-hero/game/[0-9][0-9]-*.js

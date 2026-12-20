@@ -23,6 +23,13 @@
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
+const site = require('./site-proof');
+const clock = require('./site-time');
+const template = path.join(__dirname,'site-source.html');
+const html = path.join(__dirname,'../monster-hero/index.html');
+const missing = site.fixed.filter(f => !fs.existsSync(path.join(__dirname,'..',f)));
+const check = process.argv.includes('--check');
+if (check && missing.length) throw Error('配信物がありません。node tools/build.js で作成してください ' + missing.join(' / '));
 const { REPO_ROOT, GAME_SYSTEM, transformGameSystem, syncPartsAndGameSystem, assembleParts, splitGeneratedFile } = require('./harness');
 
 const OUT_FILE = path.join(REPO_ROOT, 'monster-hero', 'game-system.compiled.js');
@@ -59,6 +66,9 @@ function buildFileContents(hash, code) {
 }
 
 if (process.argv.includes('--check')) {
+  if (site.source(fs.readFileSync(html,'utf8')) !== fs.readFileSync(template,'utf8')) {
+    throw Error('配信用HTMLと編集元 tools/site-source.html が一致しません');
+  }
   require('./mode/rhythm-count-table').run({ check: true });
   // 編集元(parts)と連結生成物(game-system.jsx)が一致しているかを先に見る。
   // parts だけ直して build.js を忘れると、ここで止まる(compiled の --check と同じ考え方)
@@ -154,7 +164,7 @@ if (process.argv.includes('--check')) {
 // 版の日時・キャッシュキー・一覧(index.html・version.json・asset-manifest.json など小さい印)には触れない。
 // 印は parts・data と一緒に記録されているので、ここで作った3つが印と合うかは --check が見る。
 // 3つは parts と道具の版(tools/package-lock.json)から決まるので、だれが作っても同じ物になる(CI が毎回確かめている)。
-if (process.argv.includes('--materialize')) {
+if (process.argv.includes('--materialize') && process.argv.includes('--force') && !missing.length) {
   const force = process.argv.includes('--force');
   const made = [];
   const sync = syncPartsAndGameSystem({ fromParts: force || !fs.existsSync(GAME_SYSTEM) });
@@ -177,7 +187,10 @@ if (process.argv.includes('--materialize')) {
 }
 
 {
-  const sync = syncPartsAndGameSystem({ fromParts: process.argv.includes('--from-parts') });
+  // 配信物に残っている前の枝の内容を、編集元に書き戻さない。
+  process.env.MH_SITE_SOURCE_DATE_EPOCH = String(clock.worktree());
+  fs.copyFileSync(template,html);
+  const sync = syncPartsAndGameSystem({ fromParts: true });
   if (sync.action !== 'none') console.log(`parts と game-system.jsx をそろえました: ${sync.action}(${sync.reason})`);
 }
 

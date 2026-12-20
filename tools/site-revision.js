@@ -1,0 +1,123 @@
+// 旧版は記録済みの配信物を読む。移行後はそのコミットの入力・道具・日時で別に作る。
+// 画面の撮り比べ、差分での検査選び、夜間の比較、公開の確認が同じ版を参照する。
+'use strict';
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const {createHash} = require('node:crypto');
+const {execFileSync} = require('node:child_process');
+const clock = require('./site-time');
+const {generated, fixed} = require('./site-proof');
+const root = path.resolve(__dirname,'..');
+const output = path.join(__dirname,'out','site-revisions');
+const runtime = ['index.html','monster-hero'];
+const list = s => s.toString().split('\0').filter(Boolean);
+const git = (args,opts) => execFileSync('git',args,{cwd:root,maxBuffer:256<<20,...opts});
+const read = (dir,f) => fs.readFileSync(path.join(dir,f));
+const sum = data => createHash('sha256').update(data).digest('hex');
+const revisions = new Map();
+
+// インデックスを共有せず、配信に必要なファイルだけ取り出す。作業中の画像などを上書きしない。
+function checkout(sha,dir,index) {
+  const env = {...process.env,GIT_INDEX_FILE:index};
+  git(['read-tree',sha],{env});
+  const entries = list(git(['ls-files','-sz','--',...runtime,'tools','supabase'],{env}));
+  const files = [];
+  for (const row of entries) {
+    const name = row.slice(row.indexOf('\t')+1);
+    if (name.startsWith('tools/') && !/\.(?:[cm]?js|json|txt|py|css|html)$/.test(name)) continue;
+    assert.match(row,/^100(?:644|755) [a-f0-9]+ 0\t/,'通常ファイルでない入力 '+name);
+    files.push(name);
+  }
+  git(['checkout-index','--prefix='+dir+path.sep,'--stdin','-z'],{env,input:files.join('\0')+'\0'});
+  return files;
+}
+function buildAt(sha,dir,index) {
+  const names = checkout(sha,dir,index);
+  const env = {...process.env,MH_SITE_SOURCE_DATE_EPOCH:String(clock.at(sha))};
+  const tools = path.join(dir,'tools');
+  if (read(dir,'tools/package-lock.json').equals(read(root,'tools/package-lock.json'))) {
+    fs.symlinkSync(path.join(root,'tools/node_modules'),path.join(tools,'node_modules'),'junction');
+  } else {
+    execFileSync('npm',['ci','--omit=optional','--ignore-scripts','--no-audit','--no-fund'],{cwd:tools,env});
+  }
+  execFileSync(process.execPath,['tools/site-proof.js','build'],{cwd:dir,env,stdio:['ignore','pipe','inherit']});
+  // 古い版を作るときも、編集元が書き換わっていたら比較に使わない。
+  git(['--work-tree='+dir,'diff','--exit-code','--quiet',sha,'--',...clock.inputs],{
+    env:{...process.env,GIT_INDEX_FILE:index}
+  });
+  return names;
+}
+function generatedFiles(dir) {
+  const chunks = fs.readdirSync(path.join(dir,'monster-hero/game')).map(f=>'monster-hero/game/'+f);
+  assert.ok(chunks.length && chunks.every(generated),'分割したJSの一覧が不正です');
+  return [...fixed,...chunks].sort();
+}
+function snapshot(sha) {
+  const dest = path.join(output,sha);
+  const manifest = 'generated.json';
+  if (!fs.existsSync(dest)) {
+    fs.mkdirSync(output,{recursive:true});
+    const temp = fs.mkdtempSync(path.join(os.tmpdir(),'mh-inputs-'));
+    const stage = fs.mkdtempSync(path.join(output,'stage-'));
+    try {
+      const dir = path.join(temp,'src');
+      fs.mkdirSync(dir);
+      const names = new Set(buildAt(sha,dir,path.join(temp,'index')));
+      const files = {};
+      for (const f of generatedFiles(dir)) {
+        if (names.has(f)) continue; // 例: 曲別化する前の全曲版は正本
+        const data = read(dir,f);
+        files[f] = sum(data);
+        fs.mkdirSync(path.dirname(path.join(stage,f)),{recursive:true});
+        fs.writeFileSync(path.join(stage,f),data);
+      }
+      fs.writeFileSync(path.join(stage,manifest),JSON.stringify({sha,files}));
+      try { fs.renameSync(stage,dest); }
+      catch (e) { if (!['ENOTEMPTY','EEXIST'].includes(e.code)) throw e; }
+    } finally {
+      fs.rmSync(temp,{recursive:true,force:true});
+      fs.rmSync(stage,{recursive:true,force:true});
+    }
+  }
+  const data = JSON.parse(read(dest,manifest));
+  assert.equal(data.sha,sha,'基点の版が違います');
+  for (const [f,hash] of Object.entries(data.files)) {
+    assert.ok(generated(f),'不正な生成物名 '+f);
+    assert.equal(sum(read(dest,f)),hash,'基点の生成物の破損 '+f);
+  }
+  return {dir:dest,files:new Set(Object.keys(data.files))};
+}
+function revision(ref) {
+  const sha = clock.commit(ref);
+  if (revisions.has(sha)) return revisions.get(sha);
+  const tracked = new Set(list(git(['ls-tree','-rz','--name-only',sha,'--',...runtime])));
+  const previous = clock.tracked(sha,clock.template) ? snapshot(sha) : {files:new Set()};
+  const has = f => tracked.has(f) || previous.files.has(f);
+  const get = f => {
+    if (previous.files.has(f)) return read(previous.dir,f);
+    if (tracked.has(f)) return git(['show',sha+':'+f]);
+    return false;
+  };
+  for (const f of fixed) assert.ok(has(f),'基点に配信ファイルがありません '+f+' '+sha);
+  const result = {sha,get,has,tracked,files:previous.files};
+  revisions.set(sha,result);
+  return result;
+}
+// 手書き部分と、作ったあとの実際の差の和集合。旧方式の追跡解除だけは画面の変更ではない。
+function differences(ref) {
+  const base = revision(ref);
+  const changed = new Set([
+    ...list(git(['diff','--no-renames','--name-only','-z',base.sha,'--',...runtime])),
+    ...list(git(['ls-files','--others','--exclude-standard','-z','--',...runtime]))
+  ]);
+  const both = new Set([...generatedFiles(root),...base.files,...[...base.tracked].filter(generated)]);
+  for (const f of both) {
+    const old = base.get(f);
+    if (old && fs.existsSync(path.join(root,f)) && old.equals(read(root,f))) changed.delete(f);
+    else changed.add(f);
+  }
+  return [...changed].sort();
+}
+module.exports = {revision,differences,generatedFiles};

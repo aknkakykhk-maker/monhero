@@ -17,7 +17,8 @@ const outputs = [
 if (fs.existsSync(path.join(__dirname, 'mode/song-files/build.js'))) {
   outputs.push('data/rhythm-mode.js', 'data/rhythm-list.js');
 }
-const generated = name => chunks.test(name) || outputs.some(f => name === game + f);
+const fixed = outputs.map(f => game + f);
+const generated = name => chunks.test(name) || fixed.includes(name);
 function source(input) {
   function replaceOne(text, re, replacement) {
     assert.equal((text.match(re) || []).length, 1, 'HTML の印が不明です ' + re);
@@ -63,7 +64,6 @@ function build() {
   assert.ok(/^[1-9]\d*$/.test(epoch), '版の時刻を秒で指定してください');
   const date = new Date(Number(epoch)*1000);
   const jst = new Date(date.valueOf()+9*3600000).toISOString().slice(0,16).replace('T',' ');
-  fs.writeFileSync(html,read(template),{flag:'wx'});
   run(['tools/build.js','--from-parts']);
   run(['tools/build.js','--check']);
   assert.equal(source(read(html)),read(template),'手書きHTMLと生成部分の切り分けが違います');
@@ -90,5 +90,5 @@ async function main([task,file,dir='.']) {
   console.log('照合表',createHash('sha256').update(JSON.stringify(actual)).digest('hex'));
   console.log('対象',Object.keys(actual.files).length,'件',actual.bytes,'バイト / 生成物',actual.count,'件',actual.derived,'バイト');
 }
-module.exports = {source, generated, digest};
+module.exports = {source, generated, digest, fixed, chunks, listSite};
 if (require.main === module) main(process.argv.slice(2)).catch(e=>{console.error(e);process.exitCode=1;});

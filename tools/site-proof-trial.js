@@ -1,4 +1,4 @@
-// 移行前の試験。現在の配信用ツリーは読取専用とし、空の作業場所で同じ物を作る。
+// 現在の配信用ツリーは読取専用とし、空の作業場所で同じ物を作る。
 // node tools/site-proof-trial.js /tmp/monhero-site-1 （未作成の場所）
 'use strict';
 const {execFileSync} = require('node:child_process');
@@ -19,7 +19,8 @@ const call = (cwd,...args) => execFileSync(process.execPath,args,{cwd,stdio:'inh
 const here = (...args) => call(root,...args);
 const there = (...args) => call(site,...args);
 const stamp = JSON.parse(fs.readFileSync(path.join(root,'monster-hero/version.json'),'utf8')).build;
-// 比較中は既存版が決めた配信日時が入力。配信側の時刻・記録するファイルには触れない。
+// ここで組み立てる版は、履歴から独立に確定した時刻と一致させる。
+require('./site-release').verifyInputs();
 assert.match(stamp, /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$/);
 process.env.MH_SITE_SOURCE_DATE_EPOCH = String(Date.parse(stamp.replace(' ','T')+':00+09:00')/1000);
 here('tools/build.js','--check');
@@ -27,19 +28,23 @@ here('tools/site-proof.js','record',expected);
 const list = execFileSync('git',['ls-files','-z','--','index.html','monster-hero','tools','supabase'],{
   cwd:root,encoding:'utf8',maxBuffer:32<<20
 }).split('\0').filter(Boolean);
-let omitted = 0;
+const included = new Set();
 for (const name of new Set(list)) {
-  if (generated(name)) { omitted++; continue; }
+  assert.ok(!generated(name),'配信物が記録されています '+name);
   if (name.startsWith('tools/') && !/\.(?:[cm]?js|json|txt|py|css|html)$/.test(name)) continue;
   const to = path.join(site,name);
   fs.mkdirSync(path.dirname(to),{recursive:true});
   fs.copyFileSync(path.join(root,name),to);
+  included.add(name);
 }
-console.log('持ち込まない生成物',omitted);
-assert.equal(omitted,JSON.parse(fs.readFileSync(expected,'utf8')).count);
+const original = JSON.parse(fs.readFileSync(expected,'utf8'));
+const omitted = Object.keys(original.files).filter(f=>!included.has(f));
+assert.equal(omitted.length,original.count);
+assert.ok(omitted.every(generated),'編集元が不足しています');
+console.log('持ち込まない生成物',omitted.length);
 fs.symlinkSync(path.join(root,'tools/node_modules'),path.join(site,'tools/node_modules'),'dir');
 const html = fs.readFileSync(path.join(root,'monster-hero/index.html'),'utf8');
-fs.writeFileSync(path.join(site,'tools/site-source.html'),source(html));
+assert.ok(source(html)===fs.readFileSync(path.join(site,'tools/site-source.html'),'utf8'),'HTMLの編集元が違います');
 there('tools/site-proof.js','build');
 there('tools/site-proof.js','compare',expected);
 for (const check of ['compiled-runtime','boot-flow','render-error']) {
