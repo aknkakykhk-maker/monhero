@@ -315,6 +315,28 @@ for (const d of loadDepts()) {
 
   const pat = require('./patrol');
   const now = Date.parse('2026-12-05T08:00:00Z');
+  {
+    const queue = require('./merge-queue');
+    const header = '| 依頼ID | 担当 | 作業枝 | 先端SHA | 準備日時 | 更新日時 | 状態 | PR | 記録 |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- |\n';
+    const row = (id, state) => '| ' + id + ' | 担当' + id + ' | work/' + id + ' | ' + 'a'.repeat(40) +
+      ' | 2026-12-05 15:30 | 2026-12-05 16:55 | ' + state + ' | 未作成 |  |\n';
+    const read = (rows, prs) => queue.collect(route => route.includes('/contents/')
+      ? { encoding: 'base64', content: Buffer.from(header + rows).toString('base64') }
+      : route.endsWith('head=org%3Awork%2Fb') ? prs : null, 'org/repo', now);
+    const done = row('a', 'マージ済み') + row('p', '保留') + row('z', '取下げ');
+    const wait = row('b', '準備済み') + row('c', '準備済み');
+    const q = read(done + wait, []);
+    const print = queue => pat.format({ ok: true, prs: [], main: [], queue });
+    ok(q.waiting.length === 2 && q.waiting[0].readyMin === 90 && q.lastMergeMin === 5 &&
+      /処理中0件[\s\S]*先頭 担当b[\s\S]*開いているPRなし[\s\S]*次 担当c/.test(print(q)) &&
+      !print(q).includes('止まりなし'), '⑨ patrol: PR作成前の待ちと最後のマージからの時間を混同しない');
+    const busy = read(row('b', '処理中') + row('c', '準備済み'), [{ number: 12, head: { sha: 'b'.repeat(40) }, auto_merge: {} }]);
+    ok(/処理中1件[\s\S]*#12 表と先端が違う 自動マージあり[\s\S]*次 担当c/.test(print(busy)), '⑨ patrol: 表の書き戻し前でも実際のPRを照合する');
+    ok(print(read(done, [])).includes('止まりなし'), '⑨ patrol: 保留・取下げ・完了は順番待ちに入れない');
+    ok(print(read(wait, null)).includes('PRの取得に失敗'), '⑨ patrol: 通信失敗をPRなしと取り違えない');
+    for (const invalid of [row('b', '処理中') + row('c', '処理中'), wait + wait, row('b', '不明'), wait.replace('15:30', '25:30')])
+      ok(print(read(invalid, [])).includes('要確認'), '⑨ patrol: 順番が確かめられない時は先頭を示さない');
+  }
   const pr = (o) => ({ title: 'モンサク: 直し', body: '', created_at: '2026-12-05T07:00:00Z', updated_at: '2026-12-05T07:55:00Z', mergeable: true, mergeable_state: 'clean', ...o });
   ok(pat.prProblems(pr({}), [], now, 15).length === 0, '⑨ patrol: 動いている PR は出さないこと');
   ok(/ぶつかり/.test((pat.prProblems(pr({ mergeable: false, mergeable_state: 'dirty' }), [], now, 15)[0] || {}).t || ''), '⑨ patrol: ぶつかりを出すこと');
