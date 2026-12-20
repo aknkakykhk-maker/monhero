@@ -1,0 +1,20 @@
+parts と game-system.jsx をそろえました: assembled(--from-parts)
+Browserslist: caniuse-lite is outdated. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+
+Rebuilding...
+
+Done in 47384ms.
+tailwind.css を作り直しました(317 KB / 707c3ec349dabf8b)
+BUILD_DATE、version.json を 2026-12-20 21:44 に更新しました（CHANGELOGは変更しません）
+data/*.js のキャッシュキー: data/images/images-ally.js=ee90f1ab6cdb / data/images/images-enemy.js=e3f8fe34619f / data/ally-monsters.js=ecdbab542e99 / data/lineages.js=501b271556b7 / data/breeder.js=0d3d5c77354f / data/enemy-monsters.js=6811f59c3732 / data/skills.js=06be9af9b367 / data/rhythm-mode.js=68c937fa2a6a / data/rhythm-lane-svg.js=b5be256b0bfe / data/rhythm-geometry-calibration.js=02534cca12f6 / data/rhythm-result-replay-remount.js=381554180360 / data/rhythm-event.js=fa2e491f87b3 / data/rhythm-lyrics.js=05644fa66ce6 / data/changelog.js=f985bae9ee85 / data/help.js=e72b1904fa7c / data/rhythm-step3-release.js=ae1d7f73f23a / data/assistants.js=62f6ce1dd7ca / data/card-battle-cards.js=a1453d49f17e / data/assistant-masmon-techs.js=6b322fea8e39 / data/assistant-life-rel-talks.js=cde51ded5428 / data/success-sounds.js=9692dd51493a
+tailwind.css のキャッシュキー: f304adaddb55
+画像のキャッシュキー: 1099枚
+書き出しました: monster-hero/game-system.compiled.js (17719 KB)
+source-sha256: 3cef3bd9d211c883
+本体JSのキャッシュキー: 2a4de4b6c9e2
+本体の切れ端: 76 個
+事前ダウンロードの一覧を書き直しました(964756ec1153 / 4668件)
+起動時に読み込むファイル: 27件 / 合計 33.80MB (ローディングのゲージの分母)
+OK: game-system.compiled.js は game-system.jsx の正規ビルドと一致しています

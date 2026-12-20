@@ -1,0 +1,16 @@
+再保存互換検査  試作 → 未適用main → 試作。独立VM、架空の専用袋。公開・段付き配布は両版ともOFF
+OK 既存品だけ  旧版=ok、試作再読込=6/6件
+試作で保存  装備11件、段の控え4件、素材31
+main 読込   armorState=ok、控え単独照合=none、画面用装備6件、書込0。試作に戻れば全品保持
+main 上のきき  位6、+11
+main 素材だけ+1  成功。書込キー mh_beat_quest_bag_v2, mh_beat_quest_bag_loadout_v2, mh_beat_quest_bag_book_v2
+保存後の袋本体 6件。控えは元のまま。本体にない控え0件、図鑑から消えた新規ID5件
+試作で再読込  armorState=ok、素材32。きき4土台・段なしきき・通常品はUID、位、レア度、強化、★、鍵、刻印まで一致
+復元できなかった品 なし
+OK 新5品混在  旧版=ok、試作再読込=11/11件
+OK mua-bunny-ears  旧版=ok、試作再読込=7/7件
+OK soland-tablet  旧版=ok、試作再読込=7/7件
+OK soracido-tablet  旧版=ok、試作再読込=7/7件
+OK kyuko-boombox  旧版=ok、試作再読込=7/7件
+OK erubin-oil  旧版=ok、試作再読込=7/7件
+結論  既存品は保持。新5品混在時の消失0件、単品ずつでの消失0件。

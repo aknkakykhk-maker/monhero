@@ -1,0 +1,249 @@
+diff --git a/monster-hero/src/parts/39-beat-gear-common.jsx b/monster-hero/src/parts/39-beat-gear-common.jsx
+--- a/monster-hero/src/parts/39-beat-gear-common.jsx
++++ b/monster-hero/src/parts/39-beat-gear-common.jsx
+@@ -407,7 +407,7 @@
+     previous = it.uid;
+     return { uid: it.uid, base: it.base, armorTier: it.armorTier, rarity: it.rarity, plus: it.plus, star: it.star };
+   });
+-  return { seal: raw.seal, items };
++  return { seal: raw.seal, items, ...(raw.assist === 1 ? { assist: 1 } : {}) };
+ };
+ // 動作中に落ちても、主保存の印で書き込みの前後を決める。既存装備を無いものとして補い直さない。
+ const beatGearArmorRead = (gear, raw) => {
+@@ -452,14 +452,15 @@
+   return { ...gear, items };
+ };
+ // 新旧のデータを混ぜず検査後にだけ確定する。印なしの旧袋には段の無い従来形式のまま書く。
+-const beatGearArmorPlan = (n, before, nonce, beforeSeal = before.seal) => {
++const beatGearArmorPlan = (n, before, nonce, beforeSeal = before.seal, { assistChanged = false, withAssist = false } = {}) => {
+   const items = beatGearArmorEntries(n.gear.items);
+   if (items.some((it) => !beatQuestArmorUidOk(it.uid))) throw beatGearArmorError();
+-  const changed = JSON.stringify(items) !== JSON.stringify(before.items);
++  const changed = assistChanged || JSON.stringify(items) !== JSON.stringify(before.items);
+   const seal = changed ? (typeof nonce === 'function' ? nonce() : nonce) : before.seal;
+   if (changed && (!beatGearArmorSealOk(seal) || seal === before.seal)) throw beatGearArmorError();
+   const gear = { v: 1, items: n.gear.items.map(beatGearArmorShell), mats: n.gear.mats, ...(seal ? { armorSeal: seal } : {}) };
+-  const current = changed ? { seal, items } : before;
++  // 別記録も必要な場合だけ控えに印を足す。書きかけ・確定で同じ印を使う。
++  const current = changed ? { seal, items, ...(withAssist ? { assist: 1 } : {}) } : before;
+   const pending = changed ? { v: 1, current: before, pending: { beforeSeal, next: current, loadout: n.loadout, codex: n.codex } } : null;
+   return { gear, pending, final: { v: 1, current } };
+ };
+diff --git a/monster-hero/src/parts/39-beat-quest-starter.jsx b/monster-hero/src/parts/39-beat-quest-starter.jsx
+--- a/monster-hero/src/parts/39-beat-quest-starter.jsx
++++ b/monster-hero/src/parts/39-beat-quest-starter.jsx
+@@ -288,6 +288,7 @@
+   'mh_beat_quest_weapons_v2', 'mh_beat_quest_wield_v2', 'mh_beat_quest_wield_sub_v2',
+   'mh_beat_quest_story_equip_v1', // 物語・修行だけの新しい付け方(旧版の装備4件は引き続き残す)
+   'mh_beat_quest_bag_v2', 'mh_beat_quest_bag_loadout_v2', 'mh_beat_quest_bag_book_v2', 'mh_beat_quest_bag_armor_v2',
++  'mh_beat_quest_bag_assist_v1', // 専用袋の助手5品・図鑑。共通袋は対象外
+   'mh_beat_quest_ui_v2', 'mh_beat_quest_weekly_v2', 'mh_beat_quest_tx_v2',
+   'mh_beat_quest_tavern_v2', 'mh_beat_quest_tavern_tx_v2', // 酒場の名簿と入れ替えの途中の印(本編で育てた子の保存は消さない)
+ ]);
+diff --git a/monster-hero/src/parts/80-screen-rhythm-dungeon.jsx b/monster-hero/src/parts/80-screen-rhythm-dungeon.jsx
+--- a/monster-hero/src/parts/80-screen-rhythm-dungeon.jsx
++++ b/monster-hero/src/parts/80-screen-rhythm-dungeon.jsx
+@@ -210,15 +210,98 @@
+   .map((it) => { const { isNew: _n, ...x } = beatGearArmorShell(it); return Object.entries(x).sort(([p], [q]) => (p < q ? -1 : p > q ? 1 : 0)); })
+   .sort((x, y) => (JSON.stringify(x) < JSON.stringify(y) ? -1 : 1)));
+
++// 新しい助手装備5品は専用袋の別記録が正本。ききと通常品、素材は旧版のまま。
++// 旧版から見えない5品を、旧版が全件書き直す items・段の控え・図鑑には混ぜない。
++const beatGearAssistId = (id) => typeof id === 'string' && BEAT_QUEST_ASSIST_GEAR_BASES.some((b) => b.id === id);
++const beatGearAssistOwned = (it) => it?.from === 'quest' && beatGearAssistId(it.base);
++const beatGearAssistBook = (id) => id.startsWith('q:') && beatGearAssistId(id.slice(2));
++// 項目の順だけが変わったバックアップでも同じ品として照合する。
++const beatGearAssistShape = (it) => JSON.stringify(it, (_key, value) =>
++  value && typeof value === 'object' && !Array.isArray(value)
++    ? Object.fromEntries(Object.keys(value).sort().map((key) => [key, value[key]])) : value);
++const beatGearAssistValidate = (part) => {
++  if (part === null) return null;
++  if (!part || !Array.isArray(part.items) || part.items.length > BEAT_QUEST_GEAR_MAX ||
++      !part.seen || typeof part.seen !== 'object' || Array.isArray(part.seen)) throw beatGearArmorError();
++  const ids = new Set();
++  let last = -1;
++  for (const row of part.items) {
++    const it = row?.item;
++    if (!Number.isInteger(row?.at) || row.at <= last || row.at >= BEAT_GEAR_BAG_MAX ||
++        !beatGearAssistOwned(it) || !beatQuestArmorUidOk(it.uid) || ids.has(it.uid) ||
++        !beatQuestArmorDropMeta(it.base, it.armorTier, it.rarity) ||
++        beatGearAssistShape(beatGearNormalizeItem(it)) !== beatGearAssistShape(it) || !Object.hasOwn(part.seen, 'q:' + it.base)) throw beatGearArmorError();
++    last = row.at;
++    ids.add(it.uid);
++  }
++  for (const [key, n] of Object.entries(part.seen)) {
++    if (!beatGearAssistBook(key) || !Number.isInteger(n) || n < 1 || n > 99999) throw beatGearArmorError();
++  }
++  return part;
++};
++const beatGearAssistSplit = (n) => {
++  const regular = [], items = [], seen = {}, book = {};
++  n.gear.items.forEach((it, at) => {
++    if (beatGearAssistOwned(it)) items.push({ at, item: it });
++    else regular.push(it);
++  });
++  for (const [key, value] of Object.entries(n.codex.seen)) (beatGearAssistBook(key) ? seen : book)[key] = value;
++  const part = items.length || Object.keys(seen).length ? beatGearAssistValidate({ items, seen }) : null;
++  return { part, disk: part ? { ...n, gear: { ...n.gear, items: regular }, codex: { seen: book } } : n };
++};
++const beatGearAssistRecord = (part, record) => part ? {
++  v: 1, current: part, seal: record.seal, links: record.items.map((it) => it.uid),
++} : null;
++const beatGearAssistRead = (raw, seal, record) => {
++  if (raw == null) return null;
++  if (raw.v !== 1 || !Object.hasOwn(raw, 'current')) throw beatGearArmorError();
++  const current = beatGearAssistValidate(raw.current);
++  if (Object.hasOwn(raw, 'pending')) {
++    const p = raw.pending;
++    if (!p || !beatGearArmorSealOk(p.after) || p.before === p.after ||
++        (p.before !== '' && !beatGearArmorSealOk(p.before))) throw beatGearArmorError();
++    const next = beatGearAssistValidate(p.next);
++    if (seal === p.after) return next;
++    if (seal === p.before) return current;
++    throw beatGearArmorError(); // 書きかけの2版のどちらとも照合できなければ選ばない
++  }
++  if (!current || !beatGearArmorSealOk(raw.seal) || !Array.isArray(raw.links) ||
++      raw.links.length > BEAT_GEAR_BAG_MAX || !raw.links.every(beatQuestArmorUidOk) ||
++      new Set(raw.links).size !== raw.links.length) throw beatGearArmorError();
++  // 旧版で専用袋をリセットすると旧キーだけが消える。新しい空の袋へ過去の品を足さない。
++  if (!seal) return null;
++  if (seal !== raw.seal) {
++    // 旧版で既知の段の品を鍛えると印と追加欄が変わる。同じ個体を確認できる時だけ引き継ぐ。
++    // 別の袋・別時点の控えや、全個体が入れ替わり判定できない時は上書きしない。
++    if (record.assist || !record.items.some((it) => raw.links.includes(it.uid))) throw beatGearArmorError();
++  }
++  return current;
++};
++const beatGearAssistJoin = (gear, codex, part) => {
++  if (!part) return { gear, codex };
++  if (gear.items.length + part.items.length > BEAT_GEAR_BAG_MAX || gear.items.some(beatGearAssistOwned)) throw beatGearArmorError();
++  const known = new Set(gear.items.map((it) => it.uid));
++  const items = gear.items.slice();
++  for (const { at, item } of part.items) {
++    if (known.has(item.uid)) throw beatGearArmorError();
++    items.splice(Math.min(at, items.length), 0, item);
++  }
++  const seen = { ...codex?.seen, ...part.seen };
++  if (Object.keys(seen).length > 800) throw beatGearArmorError();
++  return { gear: { ...gear, items }, codex: { seen } };
++};
++
+ // ── 共通の持ち物の窓口(2つの画面の保存の窓口が、まとめた形のときだけ使う) ──
+ // 写しが済んだら共通のキーを読む。読み書きは1本の列に並べ、書いたら両方の窓口へ知らせる(片方の古い控えで上書きしない)
+-// keys … { gear, loadout, codex, armor? }(保存キー)。own … ビートクエスト専用の袋(写しをせず、無ければ空から始める・下の BEAT_QUEST_GEAR_BAG)
++// keys … { gear, loadout, codex, armor?, assist? }(保存キー)。own … ビートクエスト専用の袋(写しをせず、無ければ空から始める・下の BEAT_QUEST_GEAR_BAG)
+ //   armor … 胸の防具の段の控え(専用の袋だけ・ミハリの指摘 a)。控えが読めない・合わない時も袋は読めたことにし(ほかの記録は守る)、
+ //     その間は「防具の段の品を変える書き換え」(強化・進化・分解・合成・段の品の受け取り)だけを断る(armorState() が 'broken')。
+ //   ダンジョンの共通の袋(BEAT_GEAR_COMMON)は armor を持たないので、防具の控えで投げることは無い(ミハリ NG 1・12/17)
++//   assist … 旧版が知らない助手の品の記録。これと袋の対応が不明な時は、専用袋を空で上書きせず読込失敗にする。
+ const beatGearMakeBag = (keys, own) => {
+   let c = null; let chain = Promise.resolve(); const listeners = new Set();
+   const armorKey = keys.armor || '';
++  const assistKey = own && armorKey && keys.assist;
+   let armorBroken = false; // いまの読みで控えが合わなかった(この間は段の品を変えない)
+   let armorStuck = false; // 書き込みの途中で戻せたと確かめられなかった(このページでは段の品を変えない・読み直しで直る)
+   let nonce = 0;
+@@ -229,7 +312,9 @@
+     if (armorKey) {
+       try {
+         meta = await beatGearArmorStrictGet(armorKey);
+-        const r = beatGearArmorRead(g, meta);
++        // 初回の記録で袋本体より先に止まった場合だけ、元の空の袋として予定を取り消す。
++        const initial = assistKey && g == null && meta?.pending?.beforeSeal === '' && meta?.current?.seal === '';
++        const r = beatGearArmorRead(initial ? { items: [] } : g, meta);
+         raw = beatGearArmorJoin(g, r.record);
+         if (!armorStuck && !(await beatGearArmorRecover(beatGearStrictIo, r, keys))) throw beatGearArmorError();
+         saved = r;
+@@ -240,9 +325,20 @@
+       }
+       armorBroken = armorStuck || !saved;
+     }
+-    const gear = beatGearNormalize(raw);
++    let gear = beatGearNormalize(raw);
++    const assistRaw = assistKey ? await beatGearArmorStrictGet(assistKey) : null;
++    const beforeBook = codex;
++    let assist = null;
++    if (assistKey) {
++      if (assistRaw != null && (!saved || armorBroken)) throw beatGearArmorError();
++      // 最初の試作で既に失った品は自動配布しない。現物がない段の控えは別途照合する。
++      if (saved?.record.items.some((x) => beatGearAssistId(x.base) && !gear.items.some((it) => it.uid === x.uid))) throw beatGearArmorError();
++      assist = beatGearAssistRead(assistRaw, g?.armorSeal || saved?.record.seal || '', saved?.record);
++      if (saved?.record.assist && !assist) throw beatGearArmorError();
++      ({ gear, codex } = beatGearAssistJoin(gear, codex, assist));
++    }
+     const state = { gear: { items: gear.items }, mats: gear.mats, loadout: beatGearNormalizeLoadout(loadout, gear), codex: beatGearNormalizeCodex(codex, gear) };
+-    return { state, record: saved && !armorBroken ? saved.record : null, raw: { gear: g, loadout, codex, meta } };
++    return { state, assist, record: saved && !armorBroken ? saved.record : null, raw: { gear: g, loadout, codex: beforeBook, meta, assist: assistRaw } };
+   };
+   const api = {
+     // 写して読む。戻り値: 共通の持ち物(使える)か null(まだ使わない・今のキーのまま)。投げない
+@@ -273,16 +369,26 @@
+         let writes;
+         if (armorKey && read.record) {
+           // 控えが読めている: 段の品が変わる時は、控えの予定 → 袋 → 付け方・図鑑 → 控えの確定 の順に書く
+-          const plan = beatGearArmorPlan(n, read.record, armorNonce, (read.raw.gear && read.raw.gear.armorSeal) || '');
+-          writes = [[keys.gear, plan.gear, read.raw.gear], [keys.loadout, n.loadout, read.raw.loadout], [keys.codex, n.codex, read.raw.codex]];
++          const { part, disk } = assistKey ? beatGearAssistSplit(n) : { part: null, disk: n };
++          const change = assistKey && (!beatGearArmorSame(part, read.assist) || read.raw.assist?.pending || (part && !read.record.assist) ||
++            (read.raw.assist && !read.assist)); // 前回未確定・旧版のリセットも次の保存で整理
++          const seal = read.raw.gear?.armorSeal || '';
++          const plan = beatGearArmorPlan(disk, read.record, armorNonce, seal, { assistChanged: !!change, withAssist: !!part });
++          writes = [[keys.gear, plan.gear, read.raw.gear], [keys.loadout, disk.loadout, read.raw.loadout], [keys.codex, disk.codex, read.raw.codex]];
+           if (plan.pending) {
++            // 袋の印を変える前に両方の候補を残す。逆順の巻き戻しは既存の保存手順に乗せる。
++            if (change || part) writes.unshift([assistKey, { v: 1, current: read.assist,
++              pending: { before: seal, after: plan.gear.armorSeal, next: part } }, read.raw.assist]);
+             const outcome = await beatGearArmorWrite(beatGearStrictIo, plan, writes, read.raw.meta);
+             if (outcome === 'uncertain') armorStuck = true;
+             if (outcome !== 'ok') return null;
++            // 最後の書込みが失敗しても、読込時に袋の印から正しい候補を選べる。
++            if (change || part) await beatGearStrictIo.set(assistKey, beatGearAssistRecord(part, plan.final.current)).catch(() => false);
+             writes = null;
+           }
+         } else if (armorKey) {
+           // 控えが読めない: 段の品(段なしの形で見えている物)を変える・消す・段の品を足す書き換えは断る。ほかはそのまま書く(控えのキーと袋の印には触らない)
++          if (assistKey && (read.raw.assist || n.gear.items.some(beatGearAssistOwned))) return null;
+           if (beatGearArmorShellsOf(n.gear.items) !== beatGearArmorShellsOf(cur.gear.items) || beatGearArmorEntries(n.gear.items).length) return null;
+           const seal = read.raw.gear && typeof read.raw.gear === 'object' && Object.hasOwn(read.raw.gear, 'armorSeal') ? { armorSeal: read.raw.gear.armorSeal } : {};
+           writes = [[keys.gear, { v: 1, items: n.gear.items.map(beatGearArmorShell), mats: n.gear.mats, ...seal }, read.raw.gear], [keys.loadout, n.loadout, read.raw.loadout], [keys.codex, n.codex, read.raw.codex]];
+@@ -320,7 +426,7 @@
+ // ビートクエスト専用の装備の袋(体験版の再開・社長 12/17「ダンジョンの共通の装備はビークエでは使わせない」)。
+ //   形は共通の袋と同じ(5枠・素材・図鑑)だが別のキー。ダンジョンの共通の袋(mh_gear_common_*)は読まない・書かない(ダンジョンではそのまま使える)。
+ //   前のビートクエストの装備のキー(mh_beat_quest_gear_v1 など)も読まない(消さない・BEAT_QUEST_FRESH_NOTE)
+-const BEAT_QUEST_GEAR_BAG_KEYS = Object.freeze({ gear: 'mh_beat_quest_bag_v2', loadout: 'mh_beat_quest_bag_loadout_v2', codex: 'mh_beat_quest_bag_book_v2', armor: BEAT_QUEST_ARMOR_META_KEY });
++const BEAT_QUEST_GEAR_BAG_KEYS = Object.freeze({ gear: 'mh_beat_quest_bag_v2', loadout: 'mh_beat_quest_bag_loadout_v2', codex: 'mh_beat_quest_bag_book_v2', armor: BEAT_QUEST_ARMOR_META_KEY, assist: 'mh_beat_quest_bag_assist_v1' });
+ const BEAT_QUEST_GEAR_BAG = beatGearMakeBag(BEAT_QUEST_GEAR_BAG_KEYS, true);
+
+ // 保存の窓口。読み書きは1本の列に並べる(同時に書いて片方が消えないように)。読むときは必ず整える
+diff --git a/tools/mode/beat-quest-save-check.js b/tools/mode/beat-quest-save-check.js
+--- a/tools/mode/beat-quest-save-check.js
++++ b/tools/mode/beat-quest-save-check.js
+@@ -83,8 +83,8 @@
+       const prog = ['party', 'best', 'story', 'tutorial', 'starter', 'weapons', 'wield', 'wield_sub', 'ui', 'weekly', 'tx'];
+       ok('全員1から: 進みのキー11個は _v2 で定義し、_v1 の名前を本体が書かない', prog.every((k) => all.includes(`'mh_beat_quest_${k}_v2'`) && !all.includes(`'mh_beat_quest_${k}_v1'`)), prog.filter((k) => !all.includes(`'mh_beat_quest_${k}_v2'`)).join(' '));
+       ok('全員1から: ランキングの控えは mh_beat_quest_rank_v1 のまま(送信・点の式は変えない)', /const BEAT_QUEST_RANK_KEY = 'mh_beat_quest_rank_v1';/.test(U));
+-      ok('全員1から: 装備は専用の袋(共通の袋と同じ形・別のキー・写しをしない)', /const BEAT_QUEST_GEAR_BAG = beatGearMakeBag\(BEAT_QUEST_GEAR_BAG_KEYS, true\)/.test(D) && /const BEAT_GEAR_COMMON = beatGearMakeBag\(\{ gear: BEAT_GEAR_COMMON_KEY, loadout: BEAT_GEAR_COMMON_LOADOUT_KEY, codex: BEAT_GEAR_COMMON_CODEX_KEY \}, false\)/.test(D)
+-        && /gear: 'mh_beat_quest_bag_v2', loadout: 'mh_beat_quest_bag_loadout_v2', codex: 'mh_beat_quest_bag_book_v2', armor: BEAT_QUEST_ARMOR_META_KEY \}/.test(D) && /if \(own\) \{ c = \(await readCommon\(\)\)\.state; return c; \}/.test(D));
++      ok('全員1から: 装備は専用の袋(従来の4キーと助手の別記録・写しをしない)', /const BEAT_QUEST_GEAR_BAG = beatGearMakeBag\(BEAT_QUEST_GEAR_BAG_KEYS, true\)/.test(D) && /const BEAT_GEAR_COMMON = beatGearMakeBag\(\{ gear: BEAT_GEAR_COMMON_KEY, loadout: BEAT_GEAR_COMMON_LOADOUT_KEY, codex: BEAT_GEAR_COMMON_CODEX_KEY \}, false\)/.test(D)
++        && /gear: 'mh_beat_quest_bag_v2', loadout: 'mh_beat_quest_bag_loadout_v2', codex: 'mh_beat_quest_bag_book_v2', armor: BEAT_QUEST_ARMOR_META_KEY, assist: 'mh_beat_quest_bag_assist_v1' \}/.test(D) && /if \(own\) \{ c = \(await readCommon\(\)\)\.state; return c; \}/.test(D));
+       ok('全員1から: ビートクエストの画面・戦い・装備の画面は共通の袋(BEAT_GEAR_COMMON)を読まない・書かない', !/BEAT_GEAR_COMMON\b/.test(U.replace(/^\s*\/\/.*$/gm, '')) && !/BEAT_GEAR_COMMON\b/.test(GU.replace(/^\s*\/\/.*$/gm, '')));
+       ok('全員1から: 前の装備のキー(_gear_v1・_loadout_v1・_gear_book_v1・_mats_v1)を画面の窓口が読まない・書かない', !/storeGet\(BEAT_QUEST_(GEAR|LOADOUT|CODEX|MATS)_KEY/.test(U) && !/(gear|loadout|codex|mats): BEAT_QUEST_(GEAR|LOADOUT|CODEX|MATS)_KEY/.test(U));
+       ok('全員1から: 袋が読めない時は「読めた」にしない(前のキーへ戻らない)・袋が無いのに装備を書かない', /throw new Error\('beat quest bag unreadable'\)/.test(U) && /if \(!common && GC_FIELDS\.some\(\(f\) => f in patch\)\) \{ emit\(\); return false; \}/.test(U));
+diff --git a/tools/mode/beat-quest-starter-check.js b/tools/mode/beat-quest-starter-check.js
+--- a/tools/mode/beat-quest-starter-check.js
++++ b/tools/mode/beat-quest-starter-check.js
+@@ -82,10 +82,11 @@
+ // 12/17 全員1から: 前の _v1(装備の4つ)は読まない・消さない(ダンジョンの共通の装備へ写す元として残す)
+ const KEEP = ['mh_beat_quest_train_daily_v1', 'mh_beat_quest_train_intro_v1', 'mh_beat_quest_rank_v1', 'mh_beat_quest_preview_proto', 'mh_beat_quest_gear_v1', 'mh_beat_quest_loadout_v1', 'mh_beat_quest_gear_book_v1', 'mh_beat_quest_mats_v1'];
+ const NEW_EQUIP_KEY = 'mh_beat_quest_story_equip_v1';
++const ASSIST_KEY = 'mh_beat_quest_bag_assist_v1';
+ // 12/18 酒場(#10160 の引き取り): 酒場の名簿と入れ替えの印も _v2 なので、ほかの進みと一緒に消す
+-const EXPECT_RESET = ['party','best','story','tutorial','starter','weapons','wield','wield_sub','bag','bag_loadout','bag_book','bag_armor','ui','weekly','tx','tavern','tavern_tx'].map((s) => 'mh_beat_quest_' + s + '_v2').concat(NEW_EQUIP_KEY);
+-ok('手動で消す一覧は従来15個と酒場2個と新しい物語の付け方1個の完全一致(重複・余分・不足は不可)', same([...RESET].sort(), [...EXPECT_RESET].sort()), RESET.length);
+-ok('今読んでいる _v2 と新しい物語の付け方だけ・旧版の _v1 は消さない', RESET.every((k) => /_v2$/.test(k) || k === NEW_EQUIP_KEY), RESET.filter((k) => !/_v2$/.test(k) && k !== NEW_EQUIP_KEY).join(' '));
++const EXPECT_RESET = ['party','best','story','tutorial','starter','weapons','wield','wield_sub','bag','bag_loadout','bag_book','bag_armor','ui','weekly','tx','tavern','tavern_tx'].map((s) => 'mh_beat_quest_' + s + '_v2').concat(NEW_EQUIP_KEY, ASSIST_KEY);
++ok('手動で消す一覧は従来15個と酒場2個と物語の付け方1個と助手の別記録1個の完全一致(重複・余分・不足は不可)', same([...RESET].sort(), [...EXPECT_RESET].sort()), RESET.length);
++ok('今読んでいる _v2 と物語の付け方と助手の別記録だけ・旧版の _v1 は消さない', RESET.every((k) => /_v2$/.test(k) || k === NEW_EQUIP_KEY || k === ASSIST_KEY), RESET.filter((k) => !/_v2$/.test(k) && k !== NEW_EQUIP_KEY && k !== ASSIST_KEY).join(' '));
+ ok('消すのはビートクエストだけのキー(mh_beat_quest_ で始まる)', RESET.every((k) => k.startsWith('mh_beat_quest_')));
+ ok('共通の装備(mh_gear_common_*)・ランキングの控え・見る印は消さない', !RESET.some((k) => k.startsWith('mh_gear_common') || KEEP.includes(k)));
+ ok('本編のマスモン(mh_masu_mons)・本編の保存は消さない(酒場を消しても本編の子はそのまま)', !RESET.some((k) => !k.startsWith('mh_beat_quest_')) && !/mh_masu_mons/.test(resetSrc.slice(0, resetSrc.indexOf('const beatQuestResetSave'))));
