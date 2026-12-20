@@ -27,7 +27,7 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
 const SELF = 'selfbreeder01';
 const FRIENDS = [
   { id: 'friendroom01', name: 'ぴよ', place: 'rhythm', frame: 'gold' },          // 部屋を開いている(部屋の知らせで見つかる)・色の輪のフレーム
-  { id: 'friendhere01', name: 'タロウ', place: 'rhythm', frame: 'frame_mocchi' }, // いる・部屋はまだ・絵のフレーム
+  { id: 'friendhere01', name: 'キラキラのタロウさん', place: 'rhythm', frame: 'frame_mocchi' }, // いる・部屋はまだ・絵のフレーム
   { id: 'friendbusy01', name: 'ハナ', place: 'multi' },          // 部屋で遊び中・フレームなし(今の枠のまま)
   { id: 'friendpriv01', name: 'ミツ', place: 'other', pl: 'roomPrivate' }, // 合言葉の部屋にいる(🔑 プライベート中)
   { id: 'friendcard01', name: 'カード', place: 'other', pl: 'room' }, // 部屋で待ち中だけ(カードの部屋かもしれない)→ 出さない
@@ -137,21 +137,30 @@ const json = (route, body) => route.fulfill({ status: 200, contentType: 'applica
         const tog = document.querySelector('[data-mode-v2-hero-foot] [data-rhythm-mode-assistant-toggles]') || document.querySelector('[data-rhythm-mode-assistant-art-box] .mhms-art-toggles');
         if (hit(rect(corner), rect(tog))) bad.push('助手の顔が立ち絵ON/コメントONに重なる');
         const free = document.querySelector('[data-rhythm-multi-free]');
-        // 縦は右上の角(free)、横向き・🔄横は説明の下の行(free-row)。見えているほうを見る
+        // 札の幅いっぱいの行(free)。見えているほうを見る
         const fv = [...document.querySelectorAll('[data-rhythm-beat-visitors^="free"]')].find((e) => e.getClientRects().length);
         if (!fv) bad.push('フリーマッチに顔が出ていない');
         const fIds = fv ? [...fv.querySelectorAll('[data-rhythm-beat-visitor="friend"]')].map((e) => e.getAttribute('data-rhythm-beat-visitor-id')) : [];
-        // 縦は2人+「+N」、横向きは3人+「+N」(名前を付けたぶん、縦は2人まで)
+        // 縦も横も3人 +「ほかN人」(2026-12-20 札の幅いっぱいの行にした)
         const want = ['friendroom01', 'friendhere01', 'friendbusy01', 'friendpriv01'];
         if (!fIds.length || fIds.join(',') !== want.slice(0, fIds.length).join(',')) bad.push(`フリーマッチの顔: ${fIds.join(',') || 'なし'}`);
         // フレンドは顔の下に名前(2026-11-08 社長「プレイヤーは名前もないとわからない」)。名前は顔の欄からはみ出さない
         const nm = fv ? [...fv.querySelectorAll('[data-rhythm-beat-visitor="friend"]')].map((e) => (e.querySelector('[data-rhythm-beat-visitor-name]') || {}).innerText || '') : [];
-        const nameMap = { friendroom01: 'ぴよ', friendhere01: 'タロウ', friendbusy01: 'ハナ', friendpriv01: 'ミツ' };
+        const nameMap = { friendroom01: 'ぴよ', friendhere01: 'キラキラのタロウさん', friendbusy01: 'ハナ', friendpriv01: 'ミツ' };
         if (nm.join(',') !== fIds.map((id) => nameMap[id]).join(',')) bad.push(`フレンドの名前: ${nm.join(',') || 'なし'}`);
         if (fv) fv.querySelectorAll('[data-rhythm-beat-visitor-name]').forEach((e) => { const r = e.getBoundingClientRect(); const p = e.parentElement.getBoundingClientRect(); if (r.left < p.left - 1 || r.right > p.right + 1) bad.push(`名前「${e.innerText}」が欄からはみ出す`); });
         if (fv && fv.querySelector('[data-rhythm-beat-visitor="assistant"]')) bad.push('立ち絵があるのに助手がフリーマッチにも出る');
         const more = fv ? (fv.querySelector('[data-rhythm-beat-visitors-more]') || {}).innerText : '';
-        if (more !== `+${4 - fIds.length}`) bad.push(`入りきらない人が「+${4 - fIds.length}」になっていない(${more || 'なし'})`);
+        if (more !== `ほか${4 - fIds.length}人`) bad.push(`入りきらない人が「ほか${4 - fIds.length}人」になっていない(${more || 'なし'})`);
+        // 2026-12-20 社長「もっと見やすく」: 名前は切らない(…にしない)・白い字・11px 以上・押せる高さ 32px 以上
+        if (fv) fv.querySelectorAll('[data-rhythm-beat-visitor-name]').forEach((e) => {
+          const cs = getComputedStyle(e);
+          if (e.scrollWidth > e.clientWidth + 1 || cs.textOverflow === 'ellipsis') bad.push(`名前「${e.innerText}」が切れている`);
+          if (parseFloat(cs.fontSize) < 11) bad.push(`名前「${e.innerText}」の字が小さい(${cs.fontSize})`);
+          if (!/rgb\(255, 255, 255\)/.test(cs.color)) bad.push(`名前「${e.innerText}」の字が白でない(${cs.color})`);
+          if (e.parentElement.getBoundingClientRect().height < 31) bad.push(`名前「${e.innerText}」の札が低い`);
+        });
+        if (fIds.length !== 3) bad.push(`フリーマッチの顔は3人まで並ぶはず(${fIds.length}人)`);
         if (!inBox(rect(fv), rect(free))) bad.push('フレンドの顔がフリーマッチのボタンからはみ出す');
         // フリーマッチの題・説明・待ち人数の字に重ならない
         [...(free ? free.querySelectorAll('b, small') : [])].filter((t) => fv && !fv.contains(t) && t.getClientRects().length).forEach((t) => { if (hit(rect(t), rect(fv))) bad.push(`顔が「${t.innerText.slice(0, 8)}」に重なる`); });

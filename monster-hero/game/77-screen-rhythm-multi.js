@@ -3348,6 +3348,111 @@ function RhythmBeatVisitorFaces({
     }
   }, "+", rest));
 }
+function RhythmFreeCardPeople({
+  assistants = [],
+  friends = [],
+  max = 3,
+  onPick,
+  onMore,
+  resolveIconUrl
+}) {
+  const items = [...assistants.map(a => ({
+    kind: 'assistant',
+    id: a.id,
+    name: a.name,
+    src: rhythmBeatAssistantFace(a.id),
+    color: '#f472b6'
+  })), ...friends.map(f => ({
+    kind: 'friend',
+    id: f.otherId,
+    name: f.userName,
+    f,
+    src: f.icon && typeof resolveIconUrl === 'function' ? resolveIconUrl(f.icon) : '',
+    color: (RHYTHM_BEAT_PRESENCE_KIND[f.kind] || RHYTHM_BEAT_PRESENCE_KIND.here).color
+  }))];
+  if (!items.length) return null;
+  const shown = items.slice(0, max);
+  const rest = items.length - shown.length;
+  const tap = fn => e => {
+    e.stopPropagation();
+    e.preventDefault();
+    if (typeof Audio_ !== 'undefined' && Audio_.fgSe) Audio_.fgSe.tap();
+    fn();
+  };
+  const key = fn => e => {
+    if (e.key === 'Enter' || e.key === ' ') tap(fn)(e);
+  };
+  return React.createElement("span", {
+    "data-rhythm-free-people": true,
+    "data-rhythm-beat-visitors": "free",
+    className: "relative z-10 block w-full min-w-0",
+    onClick: e => e.stopPropagation()
+  }, React.createElement("small", {
+    "data-rhythm-free-people-head": true,
+    className: "block text-[10px] font-bold leading-tight"
+  }, "モンヒロビートにいる人"), React.createElement("span", {
+    className: "mt-1 flex min-w-0 flex-wrap gap-1"
+  }, shown.map(it => React.createElement("span", {
+    key: `${it.kind}-${it.id}`,
+    role: "button",
+    tabIndex: 0,
+    "aria-label": `${it.kind === 'assistant' ? '助手' : 'フレンド'} ${it.name}`,
+    "data-rhythm-beat-visitor": it.kind,
+    "data-rhythm-beat-visitor-id": it.id,
+    "data-rhythm-beat-visitor-kind": it.kind === 'friend' ? it.f.kind : 'practice',
+    onClick: tap(() => onPick({
+      kind: it.kind,
+      id: it.id
+    })),
+    onKeyDown: key(() => onPick({
+      kind: it.kind,
+      id: it.id
+    })),
+    "data-rhythm-free-person": true,
+    className: "flex min-h-[32px] min-w-0 max-w-full cursor-pointer items-center gap-1 rounded-lg border py-0.5 pl-0.5 pr-1.5 active:translate-y-px",
+    style: {
+      borderColor: it.color
+    }
+  }, React.createElement("span", {
+    className: "relative block h-6 w-6 shrink-0"
+  }, it.kind === 'friend' && rhythmBeatFriendFramed(it.f, resolveIconUrl) ? React.createElement("span", {
+    "data-rhythm-beat-presence-face": "friend",
+    "data-rhythm-beat-presence-framed": rhythmBeatFriendFrameId(it.f) || undefined,
+    className: "block h-full w-full"
+  }, React.createElement(ProfileAvatar, {
+    src: it.src,
+    id: it.f.icon,
+    frameId: rhythmBeatFriendFrameId(it.f),
+    small: true,
+    fit: true,
+    alt: "",
+    className: "h-full w-full",
+    fallback: rhythmBeatFriendFace(it.f)
+  })) : React.createElement("span", {
+    "data-rhythm-beat-presence-face": it.kind,
+    className: `block h-full w-full overflow-hidden border bg-slate-900 ${it.kind === 'assistant' ? 'rounded-full' : 'rounded-md'}`,
+    style: {
+      borderColor: it.color
+    }
+  }, it.src ? React.createElement("img", {
+    src: it.src,
+    alt: "",
+    draggable: false,
+    className: "h-full w-full object-cover"
+  }) : null)), React.createElement("b", {
+    "data-rhythm-beat-visitor-name": true,
+    className: "min-w-0 text-[11px] font-black leading-[13px]"
+  }, it.name))), rest > 0 && React.createElement("span", {
+    role: "button",
+    tabIndex: 0,
+    "data-rhythm-beat-visitors-more": "free",
+    "aria-label": `ほか${rest}人を見る`,
+    onClick: tap(onMore),
+    onKeyDown: key(onMore),
+    "data-rhythm-free-person-more": true,
+    className: "flex min-h-[32px] shrink-0 cursor-pointer items-center rounded-lg border px-1.5 text-[11px] font-black active:translate-y-px"
+  }, "ほか", rest, "人")));
+}
 function RhythmBeatPresenceList({
   open,
   assistants,
@@ -6789,6 +6894,18 @@ const RHYTHM_MODE_SELECT_V2_CSS = `/* モンヒロビート・モード選びだ
 [data-rhythm-mode-select] > header button[data-rhythm-multi-quick-run]{min-height:44px;white-space:normal;overflow-wrap:anywhere}
 [data-rhythm-mode-select] [data-mode-v2-group] .mhms-card small{font-size:10px!important}
 [data-rhythm-mode-select] [data-mode-v2-group] [data-rhythm-multi-lobby-count]{white-space:normal;font-size:10px!important}
+/* フリーマッチの札の「モンヒロビートにいる人」(2026-12-20)。札の幅いっぱいの行で、顔 + 白い名前の札。名前は切らず、入らなければ札の中で折る */
+[data-rhythm-mode-select] [data-mode-v2-group] .mhms-card[data-rhythm-multi-free]:has([data-rhythm-free-people]),
+[data-mh-view-rotation="true"] [data-rhythm-mode-select] [data-mode-v2-group] .mhms-card[data-rhythm-multi-free]:has([data-rhythm-free-people]){flex-wrap:wrap!important;align-content:flex-start;row-gap:6px!important;padding-bottom:10px!important}
+[data-rhythm-mode-select] [data-mode-v2-group] .mhms-card[data-rhythm-multi-free] > [data-rhythm-free-people]{flex:1 0 100%!important;width:100%!important;order:9}
+[data-rhythm-mode-select] [data-rhythm-multi-free] [data-rhythm-free-people] [data-rhythm-free-people-head]{font-size:10px!important;line-height:1.2!important;color:#cac1dd!important;white-space:nowrap}
+[data-rhythm-mode-select] [data-rhythm-multi-free] [data-rhythm-free-person],
+[data-rhythm-mode-select] [data-rhythm-multi-free] [data-rhythm-free-person-more]{background:#0f0b1f;color:#fff}
+[data-rhythm-mode-select] [data-rhythm-multi-free] [data-rhythm-free-person-more]{border-color:#75688c;color:#f2edff}
+[data-rhythm-mode-select] [data-rhythm-multi-free] [data-rhythm-free-person] [data-rhythm-beat-visitor-name]{
+  font-size:11px!important;line-height:13px!important;color:#fff!important;font-style:normal;
+  white-space:normal!important;overflow-wrap:anywhere;word-break:normal;overflow:visible;text-overflow:clip;
+}
 [data-rhythm-mode-select] [data-mode-v2-group] .mhms-card b{overflow-wrap:normal}
 [data-rhythm-mode-select] [data-mode-v2-dock]>button{min-width:44px}
 @media (orientation:portrait) and (min-height:730px){
@@ -8349,18 +8466,7 @@ function RhythmMultiScreenBody({
     }, React.createElement("span", {
       "aria-hidden": "true",
       className: "mhms-mark"
-    }, "FREE MATCH"), React.createElement(RhythmBeatVisitorFaces, {
-      where: "free",
-      assistants: ms.assistant && ms.showArt ? [] : beatAssistants,
-      friends: beatFriends,
-      max: 2,
-      size: 20,
-      names: true,
-      className: "absolute right-1 top-0.5 z-10 items-start landscape:hidden",
-      onPick: setBeatPick,
-      onMore: () => setBeatListOpen(true),
-      resolveIconUrl: resolveIconUrl
-    }), React.createElement("span", {
+    }, "FREE MATCH"), React.createElement("span", {
       "aria-hidden": "true",
       className: "mhms-ico relative text-3xl leading-none portrait:text-2xl"
     }, "🎮"), React.createElement("span", {
@@ -8369,18 +8475,14 @@ function RhythmMultiScreenBody({
       className: "block text-[18px] font-black italic leading-tight"
     }, "フリーマッチ"), React.createElement("small", {
       className: "block text-[10px] font-black leading-tight text-slate-900/80"
-    }, "だれとでも最大", RHYTHM_MULTI_ROOM_MAX, "人で協力"), React.createElement(RhythmMultiLobbyCount, null), React.createElement(RhythmBeatVisitorFaces, {
-      where: "free-row",
+    }, "だれとでも最大", RHYTHM_MULTI_ROOM_MAX, "人で協力"), React.createElement(RhythmMultiLobbyCount, null)), React.createElement(RhythmFreeCardPeople, {
       assistants: ms.assistant && ms.showArt ? [] : beatAssistants,
       friends: beatFriends,
       max: 3,
-      size: 22,
-      names: true,
-      className: "relative z-10 mt-0.5 hidden items-start landscape:flex",
       onPick: setBeatPick,
       onMore: () => setBeatListOpen(true),
       resolveIconUrl: resolveIconUrl
-    }))), ms.multi && React.createElement("button", {
+    })), ms.multi && React.createElement("button", {
       "data-rhythm-mode-private": true,
       "data-rhythm-mode-private-open": true,
       type: "button",
