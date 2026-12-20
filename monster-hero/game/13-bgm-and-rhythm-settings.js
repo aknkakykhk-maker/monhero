@@ -441,7 +441,7 @@ const BGM_TRACKS = [{
 }, {
   id: 'melo_beyond_the_falling_sky',
   name: 'Beyond the Falling Sky',
-  creator: 'オリジナル',
+  creator: '',
   src: 'audio/bgm-beyond-the-falling-sky.mp3',
   gain: 1,
   loop: true
