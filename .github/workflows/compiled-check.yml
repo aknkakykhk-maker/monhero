@@ -252,6 +252,10 @@ jobs:
           path: wide-checks-shard-${{ matrix.shard }}.json
           if-no-files-found: ignore
           retention-days: 14
+      # 段階移行の試験。本番用も従来の検査もそのまま、記録された生成物を持ち込まず別の場所で検証。
+      - name: 生成物を除く編集元から配信版を再現して照合
+        if: ${{ !cancelled() && matrix.shard == 1 }}
+        run: node tools/site-proof-trial.js "$RUNNER_TEMP/monhero-site-proof"
 
   # 台ごとの結果を1つにまとめる。落ちたとき(どの検査が落ちたか)の見え方は今と同じ。この仕事の名前 wide-checks は今までどおり
   wide-checks:
