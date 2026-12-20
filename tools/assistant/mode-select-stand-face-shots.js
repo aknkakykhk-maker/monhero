@@ -62,17 +62,14 @@ if (process.argv.includes('--table-only')) { writeTable(JSON.parse(fs.readFileSy
   try { ({ chromium } = require('playwright')); } catch { console.log('SKIP: playwright が入っていないので撮れません'); process.exit(0); }
   const { quietBootSeed, updateNoticeSeed, oneTimeNoticeSeed } = require(path.resolve(__dirname, '..', 'boot/quiet-boot-seed'));
   const { MIME, STORY_IDS, seed, toHome, finishTalk } = require(path.resolve(__dirname, 'life-browser-shared'));
-  const changed = new Set(execFileSync('git', ['diff', '--name-only', REV, '--', 'monster-hero'], { cwd: root, encoding: 'utf8' }).split('\n').filter(Boolean));
+  const versions = require('../browser/serve-rev');
+  const before = versions.make(root,REV);
   let mode = 'after';
   const server = http.createServer((req, res) => {
     const rel = decodeURIComponent(req.url.split('?')[0]).replace(/^\/+/, ''), file = path.join(root, rel);
     if (!file.startsWith(root)) { res.writeHead(404); res.end(); return; }
     const type = MIME[path.extname(file).toLowerCase()] || 'application/octet-stream';
-    if (mode === 'before' && changed.has(rel)) {
-      try { const buf = execFileSync('git', ['show', `${REV}:${rel}`], { cwd: root, maxBuffer: 1 << 30 }); res.writeHead(200, { 'Content-Type': type }); res.end(buf); }
-      catch { res.writeHead(404); res.end(); }
-      return;
-    }
+    if (mode === 'before' && versions.serve(before,root,file,res,type)) return;
     if (!fs.existsSync(file) || fs.statSync(file).isDirectory()) { res.writeHead(404); res.end(); return; }
     res.writeHead(200, { 'Content-Type': type }); fs.createReadStream(file).pipe(res);
   });

@@ -1,0 +1,84 @@
+// 配信の版、切替時のHTMLの取り込み案、4台の照合を小さな使い捨てのリポジトリで検査する。
+'use strict';
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const path=require('node:path');
+const os=require('node:os');
+const {execFileSync}=require('node:child_process');
+const {source}=require('./site-proof');
+const {compare}=require('./site-shards');
+const temp=fs.mkdtempSync(path.join(os.tmpdir(),'mh-site-test-'));
+const dir=path.join(temp,'repo');
+const run=(args,opts={})=>execFileSync('git',args,{cwd:dir,encoding:'utf8',stdio:'pipe',...opts}).trim();
+const name=f=>path.join(dir,f);
+const write=(f,data)=>fs.writeFileSync(name(f),data);
+const commit=(title,time)=>{
+  run(['add','-A']);
+  const env={...process.env,GIT_COMMITTER_DATE:time+' +0900',GIT_AUTHOR_DATE:time+' +0900'};
+  run(['commit','-qm',title],{env});
+  return run(['rev-parse','HEAD']);
+};
+const html=[
+  '  var SIZES = {"a":1}; /* BOOT_SIZES */',
+  "var GAME_BUILD = '012345abcdef';",
+  "window.__mhBuildDate = '2026-12-20 04:30';",
+  'var GAME_CHUNKS = [["a"]];',
+  '<script id="mh-rhythm-counts">1</script>',
+  '<script src="data/abc.js?v=0123456789ab"></script>',
+  '<style>body{color:white}</style>'
+].join('\n');
+try {
+  fs.mkdirSync(name('monster-hero'),{recursive:true});
+  fs.mkdirSync(name('tools'));
+  run(['init','-q']);
+  run(['config','user.name','試験']);
+  run(['config','user.email','test@example.invalid']);
+  write('monster-hero/index.html',html);
+  write('monster-hero/version.json','{"build":"2026-12-20 04:30"}');
+  write('monster-hero/input.js','1');
+  write('index.html','入口');
+  const start=1797800000;
+  const old=commit('移行前',start);
+  fs.copyFileSync(path.join(__dirname,'site-time.js'),name('tools/site-time.js'));
+  const clock=require(name('tools/site-time'));
+  const template=source(html);
+  assert.ok(template.includes('color:white') && !template.includes('012345'));
+  assert.throws(()=>source(html+html));
+  assert.throws(()=>source(html.replace('GAME_CHUNKS','?')));
+  assert.throws(()=>clock.fromStamp('2026-02-31 13:00'));
+  write(clock.template,template);
+  fs.unlinkSync(name('monster-hero/index.html'));
+  fs.unlinkSync(name('monster-hero/version.json'));
+  const moved=commit('移行',start+300);
+  assert.equal(clock.asJst(clock.at(old)),'2026-12-20 04:30');
+  assert.equal(clock.at(moved),clock.at(old));
+  write('tools/doc.md','資料');
+  assert.equal(clock.at(commit('資料',start+450)),clock.at(old));
+  write('monster-hero/input.js','2');
+  const shipped=commit('データ',start+600);
+  assert.equal(clock.at(shipped),start+600);
+  write('tools/doc.md','別の資料');
+  assert.equal(clock.at(commit('資料のみ',start+700)),start+600);
+  write(clock.template,template.replace('white','blue'));
+  assert.equal(clock.at(commit('HTML',start+800)),start+800);
+  write('index.html','別の入口');
+  const head=commit('入口',start+900);
+  assert.equal(clock.at(head),start+900);
+  assert.throws(()=>clock.at('unknown'));
+  const shallow=path.join(temp,'shallow');
+  run(['clone','-q','--depth=1',require('node:url').pathToFileURL(dir).href,shallow]);
+  assert.throws(()=>require(path.join(shallow,clock.template,'../site-time.js')).at('HEAD'),/浅い取得/);
+  const table=JSON.stringify({count:3,bytes:9,files:{'index.html':[1],'monster-hero/version.json':[2],
+    'monster-hero/index.html':[3],'monster-hero/asset-manifest.json':[3]}});
+  for(let i=1;i<=3;i++) write('site-'+i+'.site',table);
+  assert.throws(()=>compare(dir,4),/各台/);
+  write('site-4.site',table);
+  compare(dir,4);
+  write('site-2.site',table.replace('"bytes":9','"bytes":8'));
+  assert.throws(()=>compare(dir,4),/配信物の差/);
+  write('site-2.site','{}');
+  assert.throws(()=>compare(dir,4),/配信一覧/);
+  console.log('OK: 更新時刻、浅い取得、手書きHTML、配信照合の欠落・不一致');
+} finally {
+  fs.rmSync(temp,{recursive:true,force:true});
+}

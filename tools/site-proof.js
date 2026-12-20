@@ -14,10 +14,12 @@ const outputs = [
   'src/game-system.jsx', 'game-system.compiled.js', 'tailwind.css', 'version.json',
   'index.html', 'asset-manifest.json', 'data/assistant-chat-digest.json'
 ];
-if (fs.existsSync(path.join(__dirname, 'mode/song-files/build.js'))) {
-  outputs.push('data/rhythm-mode.js', 'data/rhythm-list.js');
+function fixedFor(dir) {
+  const extra = fs.existsSync(path.join(dir,'tools/mode/song-files/build.js'))
+    ? ['data/rhythm-mode.js','data/rhythm-list.js'] : [];
+  return [...outputs,...extra].map(f=>game+f);
 }
-const fixed = outputs.map(f => game + f);
+const fixed = fixedFor(root);
 const generated = name => chunks.test(name) || fixed.includes(name);
 function source(input) {
   function replaceOne(text, re, replacement) {
@@ -86,9 +88,10 @@ async function main([task,file,dir='.']) {
     const names = new Set([...Object.keys(old.files),...Object.keys(actual.files)]);
     const diff = [...names].filter(f=>JSON.stringify(old.files[f])!==JSON.stringify(actual.files[f]));
     if (diff.length) throw Error('追加・消失・内容違い '+diff.length+' 件 '+diff.slice(0,12).join(' / '));
+    for (const key of ['bytes','derived','count']) assert.equal(actual[key],old[key],'照合表の集計が違います '+key);
   }
   console.log('照合表',createHash('sha256').update(JSON.stringify(actual)).digest('hex'));
   console.log('対象',Object.keys(actual.files).length,'件',actual.bytes,'バイト / 生成物',actual.count,'件',actual.derived,'バイト');
 }
-module.exports = {source, generated, digest, fixed, chunks, listSite};
+module.exports = {source, generated, digest, fixed, fixedFor, chunks, listSite};
 if (require.main === module) main(process.argv.slice(2)).catch(e=>{console.error(e);process.exitCode=1;});

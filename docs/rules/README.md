@@ -14,6 +14,7 @@ node tools/ctx.js rules 音量       その語に触れている節だけ
 | --- | --- | --- |
 | [`FLOW.md`](FLOW.md) | ①〜④ | コミット・プッシュ・マージの進め方に迷ったとき |
 | [`CHANGELOG_HELP.md`](CHANGELOG_HELP.md) | ⑤ | 更新履歴・ヘルプ・助手の告知を書くとき |
+| [`SITE_BUILD.md`](SITE_BUILD.md) | ⑥ | 配信用HTMLの原稿、組み立てと全件照合、移行前の枝の取り込み、復旧 |
 | [`BUILD_CHECKS.md`](BUILD_CHECKS.md) | ⑥ | 検査が何を見ているのか知りたいとき |
 | [`ASSETS.md`](ASSETS.md) | ⑥-2 | 画像・音源を入れるとき |
 | [`RHYTHM_SONG.md`](RHYTHM_SONG.md) | ⑥-3 | モンヒロビートに曲を足すとき |

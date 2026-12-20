@@ -17,7 +17,7 @@ node tools/ctx.js brief               いまの状態
 - `monster-hero/src/parts/52-mission-daily-line.jsx`
 - `monster-hero/src/parts/56-assistant-chat.jsx`
 - `monster-hero/data/assistants.js`(開かない)
-- `monster-hero/data/assistant-chat-digest.json`(開かない)
+- `tools/build-assistant-chat-digest.js`
 - `supabase/functions/assistant-chat/*`
 - `supabase/functions/mission-daily-line/*`
 - `tools/assistant/assistant-chat-*`

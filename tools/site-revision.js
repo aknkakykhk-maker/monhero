@@ -8,7 +8,7 @@ const path = require('node:path');
 const {createHash} = require('node:crypto');
 const {execFileSync,spawnSync} = require('node:child_process');
 const clock = require('./site-time');
-const {generated, fixed} = require('./site-proof');
+const {generated,fixed,fixedFor} = require('./site-proof');
 const root = path.resolve(__dirname,'..');
 const output = path.join(__dirname,'out','site-revisions');
 const runtime = ['index.html','monster-hero'];
@@ -52,7 +52,7 @@ function buildAt(sha,dir,index) {
 function generatedFiles(dir) {
   const chunks = fs.readdirSync(path.join(dir,'monster-hero/game')).map(f=>'monster-hero/game/'+f);
   assert.ok(chunks.length && chunks.every(generated),'分割したJSの一覧が不正です');
-  return [...fixed,...chunks].sort();
+  return [...fixedFor(dir),...chunks].sort();
 }
 function snapshot(sha) {
   const dest = path.join(output,sha);
@@ -100,7 +100,15 @@ function revision(ref) {
     if (tracked.has(f)) return git(['show',sha+':'+f]);
     return false;
   };
-  for (const f of fixed) assert.ok(has(f),'基点に配信ファイルがありません '+f+' '+sha);
+  const split = clock.tracked(sha,'tools/mode/song-files/build.js');
+  for (const f of fixed) {
+    if (!split && f==='monster-hero/data/rhythm-list.js') continue;
+    assert.ok(has(f),'基点に配信ファイルがありません '+f+' '+sha);
+  }
+  const html = get('monster-hero/index.html').toString();
+  const line = html.match(/^var GAME_CHUNKS = (\[.*\]);$/m);
+  if (previous.files.size) assert.ok(line,'基点に分割したJSの表がありません');
+  if (line) for (const [chunk] of JSON.parse(line[1])) assert.ok(has('monster-hero/'+chunk),'基点の分割JSの不足 '+chunk);
   const result = {sha,get,has,tracked,files:previous.files};
   revisions.set(sha,result);
   return result;
@@ -134,4 +142,11 @@ function diffLines(ref,f) {
     return r.stdout.split('\n');
   } finally { fs.rmSync(temp,{recursive:true,force:true}); }
 }
-module.exports = {revision,differences,generatedFiles,diffLines};
+function readAt(ref,f) {
+  const sha=clock.commit(ref);
+  if (clock.tracked(sha,f)) return git(['show',sha+':'+f]);
+  const data = revision(sha).get(f);
+  if (!data) throw Error('比較元にありません '+sha+' '+f);
+  return data;
+}
+module.exports = {revision,differences,generatedFiles,diffLines,readAt};

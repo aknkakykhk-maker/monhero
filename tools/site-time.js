@@ -8,7 +8,7 @@ const root = path.resolve(__dirname, '..');
 const template = 'tools/site-source.html';
 const version = 'monster-hero/version.json';
 const inputs = ['index.html', 'monster-hero', template];
-const git = (...args) => execFileSync('git', args, {cwd:root, encoding:'utf8', maxBuffer:64<<20}).trim();
+const git = (...args) => execFileSync('git', args, {cwd:root, stdio:'pipe', encoding:'utf8', maxBuffer:64<<20}).trim();
 const commit = ref => git('rev-parse','--verify','--end-of-options',ref+'^{commit}');
 const tracked = (sha, file) => git('ls-tree','--name-only',sha,'--',file) === file;
 function fromStamp(stamp) {

@@ -5,15 +5,14 @@
 const path = require('path');
 const {revision,differences} = require('../site-revision');
 
-const make = (ROOT) => {
-  const rev = process.env.SHOT_REV;
+const make = (ROOT, rev = process.env.SHOT_REV) => {
   if (!rev) return null;
   if (path.resolve(ROOT) !== path.resolve(__dirname,'../..')) throw Error('比較する場所が違います');
   const base = revision(rev);
   const changed = new Set(differences(rev));
   const cache = new Map();
   // 配るファイル(ROOT からの相対の道)の中身。違わない物は null(今のファイルを使う)。古い版に無い物は false
-  return (rel) => {
+  const fromRev = (rel) => {
     const p = rel.replace(/^\/+/, '').split(path.sep).join('/');
     if (!base.has(p)) return false;
     if (!changed.has(p) && !base.files.has(p)) return null;
@@ -22,6 +21,8 @@ const make = (ROOT) => {
     cache.set(p, buf);
     return buf;
   };
+  fromRev.changedCount = changed.size;
+  return fromRev;
 };
 
 // http の配り口から呼ぶ: 古い版の中身を返せたら true

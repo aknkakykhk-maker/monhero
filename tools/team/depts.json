@@ -126,7 +126,7 @@
       "部長": "ココロ",
       "受け持ち": "助手の人柄と台詞の土台・おしゃべり・ミッションのひとこと・Edge Function assistant-chat(中継役)",
       "語": ["おしゃべり", "ココロ", "呼び方", "口調", "中継役", "assistant-chat", "助手の台詞"],
-      "files": ["P/21-assistant.jsx", "P/52-mission-daily-line.jsx", "P/56-assistant-chat.jsx", "D/assistants.js", "D/assistant-chat-digest.json", "supabase/functions/assistant-chat/*", "supabase/functions/mission-daily-line/*", "tools/assistant/assistant-chat-*", "tools/assistant/edge-*"],
+      "files": ["P/21-assistant.jsx", "P/52-mission-daily-line.jsx", "P/56-assistant-chat.jsx", "D/assistants.js", "tools/build-assistant-chat-digest.js", "supabase/functions/assistant-chat/*", "supabase/functions/mission-daily-line/*", "tools/assistant/assistant-chat-*", "tools/assistant/edge-*"],
       "入口": ["handleRequest", "loadDigest", "normalizeAssistantChatMemo", "assistantChatSendWindow"],
       "検査": ["node tools/assistant/assistant-chat-check.js --unit(中継役を触ったとき)", "node tools/assistant/edge-serve-check.js(serve.js を触ったとき)", "node tools/run-checks.js --changed"],
       "資料": ["docs/spec/ASSISTANT_CHAT.md", "docs/rules/EDGE_REDEPLOY.md", "docs/rules/ASSISTANT_ADD.md", "docs/rules/CALL_NAMES.md", "docs/spec/ASSISTANT_MUA_VOICE.md"],

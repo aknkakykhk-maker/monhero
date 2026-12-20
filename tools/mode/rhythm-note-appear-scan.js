@@ -30,7 +30,7 @@ fs.mkdirSync(OUT,{recursive:true});
 const SKY_LIFT=process.env.SKY_LIFT||'';
 // 前の版と比べる(2026-11-23・台帳 r1119-149): RHYTHM_REV=origin/main で、配る rhythm-mode.js だけをその版の中身にする(git から読むだけ。ファイルは作らない)
 const RHYTHM_REV=process.env.RHYTHM_REV||'';let revCache=null;
-const revSource=()=>revCache||(revCache=require('child_process').execFileSync('git',['show',`${RHYTHM_REV}:monster-hero/data/rhythm-mode.js`],{cwd:ROOT,maxBuffer:64<<20}).toString('utf8'));
+const revSource=()=>revCache||(revCache=require('../site-revision').readAt(RHYTHM_REV,'monster-hero/data/rhythm-mode.js').toString());
 const skyLiftPatched=src=>{
  const rep=(a,b)=>{if(!src.includes(a))throw new Error('差し替える所が見つからない: '+a.slice(0,80));src=src.replace(a,b);};
  const js="rise=u>=1?1:u*(2-u);",sh="float skyRise(float y){float u=y/uSkyRise;return u>=1.0?1.0:u*(2.0-u);}";

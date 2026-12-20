@@ -8,7 +8,7 @@
 // 撮る物: docs/progress/... へ 着弾の止め絵(左=今 main・右=直し)。今の版は、作業ツリーと違う monster-hero/ のファイルを --base の版から配る
 // フロリエルは公開の印(FLORIEL_OPEN)が切なので、撮るブラウザに配る data/ally-monsters.js だけ印を入にする(ゲームのファイルは変えない)
 'use strict';
-const path = require('path'), http = require('http'), fs = require('fs'), { execFileSync } = require('child_process');
+const path = require('path'), http = require('http'), fs = require('fs');
 const args = process.argv.slice(2), argOf = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : d; };
 const ROOT = path.resolve(__dirname, '..', '..');
 const OUT = path.resolve(argOf('--out', 'docs/progress/floriel-u6-bouquet-2026-12-19'));
@@ -17,15 +17,15 @@ const BASE = argOf('--base', 'origin/main');
 const DEX = !args.includes('--no-dex');
 const MIME = { '.js': 'text/javascript', '.html': 'text/html', '.css': 'text/css', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.mp3': 'audio/mpeg', '.m4a': 'audio/mp4', '.json': 'application/json', '.svg': 'image/svg+xml' };
 const OPEN_FROM = 'var FLORIEL_OPEN = false;';
-const changed = new Set(execFileSync('git', ['diff', '--name-only', BASE, '--', 'monster-hero'], { cwd: ROOT, encoding: 'utf8' }).split('\n').filter(Boolean));
-const baseFile = (rel) => { try { return execFileSync('git', ['show', `${BASE}:${rel}`], { cwd: ROOT, maxBuffer: 256 * 1024 * 1024 }); } catch (_) { return null; } };
+const baseFile = require('../browser/serve-rev').make(ROOT,BASE);
 let opened = 0;
 const serve = (variant) => new Promise((r) => {
   const s = http.createServer((req, res) => {
     const rel = decodeURIComponent(req.url.split('?')[0]).replace(/^\/+/, ''), f = path.join(ROOT, rel);
-    let body = null;
-    if (variant === 'before' && changed.has(rel)) { body = baseFile(rel); if (!body) { res.writeHead(404); res.end(); return; } }
-    else if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); res.end(); return; }
+    const body = variant === 'before' ? baseFile(rel) : null;
+    if (body===false || (body===null && (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()))) {
+      res.writeHead(404); res.end(); return;
+    }
     res.writeHead(200, { 'Content-Type': MIME[path.extname(f)] || 'application/octet-stream', 'Cache-Control': 'no-store' });
     if (rel === 'monster-hero/data/ally-monsters.js') { const t = (body || fs.readFileSync(f)).toString('utf8'); if (t.includes(OPEN_FROM)) opened++; res.end(t.replace(OPEN_FROM, 'var FLORIEL_OPEN = true;')); return; }
     if (body) { res.end(body); return; }

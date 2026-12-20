@@ -16,7 +16,7 @@ function additions(files, base='origin/main') {
   if (!files.includes(data) && !files.some(f=>f.startsWith('monster-hero/rhythm-charts/'))) return [];
   const git = (...args) => execFileSync('git',args,{cwd:root,encoding:'utf8',maxBuffer:32*1024*1024});
   const ref = git('merge-base',base,'HEAD').trim();
-  const before = new Set(ids(git('show',ref+':'+data)));
+  const before = new Set(ids(require('../site-revision').readAt(ref,data).toString()));
   return ids(fs.readFileSync(path.join(root,data),'utf8')).filter(id=>!before.has(id));
 }
 function extend(plan, areas, songs) {
