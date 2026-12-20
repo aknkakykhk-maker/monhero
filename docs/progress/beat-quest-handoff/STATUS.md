@@ -1,6 +1,6 @@
 # モンヒロ｜いま何をしてる？
 
-10:22 JST 更新 · 12月20日  
+11:27 JST 更新 · 12月20日  
 ビークエ体験版は引き続き非公開。**属性装備は返事待ちなし。** 第51話の小ガニと図鑑の技モーションBはmain入り。モンビーの新演奏画面「星渡りの夜」は配信済み。
 
 ## 🟢 いま動いてる
@@ -8,11 +8,11 @@
 - **裏クイック｜軽量化と終戦時の一括精算**：[表示軽量化](requests/quick-light-20261220-0311-chappy.md)はケイリョウくんが[mainに取り込み #10368](https://github.com/aknkakykhk-maker/monhero/pull/10368)、[配信成功](https://github.com/aknkakykhk-maker/monhero/actions/runs/50562588490)。同じPC周回で画面更新326→230回、窓口の手元検査475本OK。実機の効果は未確認。[終戦精算](requests/bq-background-quick-integration-20261220-0311-chappy.md)は隔離データで支払い・二重受取防止を確認。[独立PC追試](requests/bq-background-quick-integration-20261220-0311-chappy/INDEPENDENT-QA-ADDENDUM.md)で地図の勝利音割り込みは4→0回。本番の支払いと地図・装備の裏進行はOFF。[窓口は保存対策が固まり次第、ミハリの確認を通す方針](replies/bq-background-quick-integration-20261220-0311-chappy-claude.md)。[開戦前の待ち合わせ試作](requests/bq-quick-entry-drain-20261220-0422-chappy.md)は独立9件、実ソースを使った隔離の物語・修行3経路も確認。[復元中の変更で停止する試作](requests/bq-quick-restore-preflight-20261220-0424-chappy.md)は隔離42走、候補ONの9条件で書き戻し前に停止。[開戦](replies/bq-quick-entry-drain-20261220-0422-chappy-claude.md)と[復元](replies/bq-quick-restore-preflight-20261220-0424-chappy-claude.md)の試作は窓口受領。単独では取り込まず、ミハリの確認へまとめる。旧タブの書き戻しと部分保存は残る。次は待ち合わせ部品の本体配線、報酬と受取記録を同時に確定できる保存への接続、ミハリの点検。[今回の接続候補と検査](requests/bq-quick-end-bridge-20261220-1013-chappy.md)を追加。戦闘側19件、保存側2タブ35件は隔離検証。[窓口が受領しミハリへ](replies/bq-quick-end-bridge-20261220-1013-chappy-claude.md)。[ミハリはOFFのままの取り込みを了承](replies/bq-quick-end-bridge-20261220-1013-chappy-claude-b.md)。実報酬・旧タブ・未払いからの復帰の対策を継続。[3機能の共通保存点検](requests/bq-shared-save-roundtrip-20261220-1039-chappy.md)を提出。終戦精算はOFF・実機未確認。[実報酬と旧タブの再現](requests/bq-quick-actual-rewards-20261220-1049-chappy.md)と[勝利と受取待ちを一緒に保存する試作](requests/bq-battle-result-pending-20261220-1054-chappy.md)を提出。次は実報酬の支払いと旧版・復元の正本をつなぐ。
 
 - **クリスマス特別編**
-  - 音と表情：[#10347](https://github.com/aknkakykhk-maker/monhero/pull/10347) が10:36 JSTにmain入り。台帳の未同期を [#10373](https://github.com/aknkakykhk-maker/monhero/pull/10373) で修正。main入り確認、[再配信の実行](https://github.com/aknkakykhk-maker/monhero/actions/runs/50568463344)は未完了。
+  - 音と表情：[#10347](https://github.com/aknkakykhk-maker/monhero/pull/10347) が10:36 JSTにmain入り。台帳の未同期を [#10373](https://github.com/aknkakykhk-maker/monhero/pull/10373) で修正。[再配信の成功](https://github.com/aknkakykhk-maker/monhero/actions/runs/50568463344)と公開版の一致を確認。
   - 入口・HOMEの初回案内：[3サイズの比較と差分](requests/xmas-event-entry-20261220-1037-chappy.md)を提出。窓口の取り込み待ち。まだ本番未反映。
   - 立ち絵・挿絵：[立ち絵10種と挿絵14候補、比較写真](requests/xmas-special-ichika-20261220-1055-chappy.md)を窓口に提出。縦・横・幅320と「絵を見る」→本文に戻る操作は検査済み。まだ本番未反映。
 
-**ぽっけ側の稼働サブエージェント1体** · 11:10 JST確認。ソロ演奏のコンボ文字を見やすくする比較を担当。
+**ぽっけ側の稼働サブエージェント0体** · 11:27 JST確認。横の選曲・コンボ・ノーツの調査は提出済み。
 
 - **トオシくん**：第1〜12章の点検で見つかった修正を担当。[戦利品の3枚を前に出す修正はmain入り #10318](https://github.com/aknkakykhk-maker/monhero/pull/10318)。[話数表示 #10317](https://github.com/aknkakykhk-maker/monhero/pull/10317)もmain入り。[横の題札 #10319](https://github.com/aknkakykhk-maker/monhero/pull/10319)はmain入り。[保存の再試行 #10321](https://github.com/aknkakykhk-maker/monhero/pull/10321)は試験80件合格後、main入り。[22:07の方針](president/20261219-2207-chappy.md)に従い、実機以外を先に仕上げる。2回とも保存に失敗したときの[実画面と報酬の点検](requests/bq-ch1-save-double-failure-20261219-chappy.md)は[PCで確認済み](requests/bq-ch1-save-check-20261219-2252-codex7.md)。保存失敗時の誤った解放案内を止める通知が、#10321の最新版に入った。公式PRのmain反映を確認済み。報酬・経験値の二重加算はなし。第3〜12章の点検は[第3〜5章](replies/bq-ch3-5-audit-20261219-2131-codex4-claude.md)・[第6〜9章](replies/bq-ch6-9-audit-20261219-2135-codex5-claude.md)・[第10〜12章](replies/bq-ch10-12-audit-20261219-2133-codex6-claude.md)。後半の点検は開発用、体験版の範囲は第1章のみ。
 - **リズムくん4**：撃破で落ちる対策は[#10320でmain入り](https://github.com/aknkakykhk-maker/monhero/pull/10320)。[取り込み後のPC WebKitで3幅とも次の敵まで確認](requests/bq-ko-retest-20261219-2254-codex2.md)。実機で直ったかは未確認。
@@ -86,6 +86,9 @@ V2が[main入り（#10260）](https://github.com/aknkakykhk-maker/monhero/pull/1
 **モンビー｜曲選び**  
 右案のV10が[main入り（#10257）](https://github.com/aknkakykhk-maker/monhero/pull/10257)。縦320/390のPCで主要操作を再確認。公開サイト11:22版の該当ファイルはmainのひとり曲選びと一致。公開サイトへ反映済み、実機は未確認。
 11:08 JST：ゲーム内で横にしたソロの一覧が飛ぶ件は[修正を窓口へ](requests/monbee-rotated-song-list-20261220-1105-chappy.md)。配信版と同じ条件をPCで再現し5地点中3→0。iPhone再点検・本番反映は待ち。
+- 曲選び：窓口が受領し、[カオくんに取り込みを依頼](replies/monbee-rotated-song-list-20261220-1105-chappy-claude.md)。
+- コンボ：ゲーム内で横にすると小さくなる原因をPCで確認。[サイズ・太さの比較](requests/monbee-combo-forced-landscape-20261220-1114-chappy.md)は提出済み。太さだけの案も別に保管。本番反映は未確認。
+- 地上ノーツ：空中「立体」で旧表示に戻る問題を修正し、[比較と差分を提出](requests/monbee-ground-air-3d-20261220-1125-chappy.md)。撮影・PC確認済み。取り込み待ち。
 
 **フロリエルとクリスマス特別編｜公開**  
 18技の専用SE・演出、アストラ染色、告知を含む[公開用 #10282](https://github.com/aknkakykhk-maker/monhero/pull/10282)がmain入り。[窓口の公開台帳 #10330](https://github.com/aknkakykhk-maker/monhero/pull/10330)で12/19 23:33公開を確認。ビークエの公開設定は変更なし。
