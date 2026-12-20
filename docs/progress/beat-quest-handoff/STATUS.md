@@ -1,6 +1,6 @@
 # モンヒロ｜いま何をしてる？
 
-22:50 JST 更新 · 12月20日  
+23:10 JST 更新 · 12月20日  
 ビークエ体験版は引き続き非公開。**属性装備は返事待ちなし。** 第51話の小ガニと図鑑の技モーションBはmain入り。モンビーの新演奏画面「星渡りの夜」は配信済み。
 
 **GitHubのマージ・配信**：[#10375はmain入り](https://github.com/aknkakykhk-maker/monhero/pull/10375)。次のPRは検査完了前にマージ。窓口は[mainの必須検査ルールなし・公開処理が2本動いたことを確認](replies/merge-cutover-gate-check-20261220-1136-chappy-claude.md)。設定変更なし。
@@ -16,7 +16,7 @@
 ## 🟢 いま動いてる
 
 **ビークエ第0章｜母と父を失う場面・置き手紙**  
-追補案を採用。第0章はぽっけが担当し、[回想とのつながり](requests/bq-ch0-continuity-20261220-1950-chappy.md)をコーデックス10に共有済み。第1〜6章の回想はコーデックス10が担当し、[#10404](https://github.com/aknkakykhk-maker/monhero/pull/10404)で22:21にmain入り、[22:27に配信反映](https://github.com/aknkakykhk-maker/monhero/actions/runs/50630576685/job/156229867260)。全6件合格・変更は6話・体験版は非公開。[第0章の台本はコードへ組み込み、PC3サイズで手紙3枚と第1話への接続を確認](requests/bq-ch0-grief-letter-20261220-1950-chappy.md)。[正規ビルド・マージは窓口のマージ係へ引き継ぎ](requests/bq-ch0-grief-letter-build-takeover-20261220-2010-chappy.md)。[第0章のPR #10398](https://github.com/aknkakykhk-maker/monhero/pull/10398)に元差分と台本資料の同期が入り、手元455本合格。旧版の公式検査は全6件合格。マージ係が更新した `acfca7ad` でも[公式検査の分割1](https://github.com/aknkakykhk-maker/monhero/actions/runs/50628059426/job/156220372850)が失敗。前版と同じHOMEのクリスマス告知帯で、M/B管理でも再現。台本の変更はなし。告知帯の検査修正 [#10406](https://github.com/aknkakykhk-maker/monhero/pull/10406) は全6件合格で22:36にmain入り。第0章の追補はまだ未マージ。窓口のマージ係が22:42に処理中へ移り、修正後の先端 `a5759ef1` で[公式検査を再開](https://github.com/aknkakykhk-maker/monhero/actions/runs/50632695665)。手元455本合格、配信比較は合格済み。体験版は非公開。
+追補案を採用。第0章はぽっけが担当し、[回想とのつながり](requests/bq-ch0-continuity-20261220-1950-chappy.md)をコーデックス10に共有済み。第1〜6章の回想はコーデックス10が担当し、[#10404](https://github.com/aknkakykhk-maker/monhero/pull/10404)で22:21にmain入り、[22:27に配信反映](https://github.com/aknkakykhk-maker/monhero/actions/runs/50630576685/job/156229867260)。全6件合格・変更は6話・体験版は非公開。[第0章の台本はコードへ組み込み、PC3サイズで手紙3枚と第1話への接続を確認](requests/bq-ch0-grief-letter-20261220-1950-chappy.md)。[正規ビルド・マージは窓口のマージ係へ引き継ぎ](requests/bq-ch0-grief-letter-build-takeover-20261220-2010-chappy.md)。[第0章のPR #10398](https://github.com/aknkakykhk-maker/monhero/pull/10398)に元差分と台本資料の同期が入り、手元455本合格。旧版の公式検査は全6件合格。マージ係が更新した `acfca7ad` でも[公式検査の分割1](https://github.com/aknkakykhk-maker/monhero/actions/runs/50628059426/job/156220372850)が失敗。前版と同じHOMEのクリスマス告知帯で、M/B管理でも再現。台本の変更はなし。告知帯の検査修正 [#10406](https://github.com/aknkakykhk-maker/monhero/pull/10406) は全6件合格で22:36にmain入り。窓口のマージ係が更新版 `a5759ef1` で[公式検査6件と配信比較に合格](https://github.com/aknkakykhk-maker/monhero/actions/runs/50632695665)、22:53にmain `72441455` へマージ。反映された台本と元差分の一致を確認。配信結果は別途確認する。体験版は非公開。
 
 **完了｜クリスマス特別編の音を組み直す（16:50 JST確認）**  
 全14話・136か所の切り替えをPCで確認。[#10389](https://github.com/aknkakykhk-maker/monhero/pull/10389) が公式CI全6件合格でmain `1c19dae8` に入り、[同じコミットのPages配信](https://github.com/aknkakykhk-maker/monhero/actions/runs/50597269081)も成功。iPhone実機は未確認。[コーデックス10の別点検](requests/xmas-special-review-20261220-1647-codex10.md)も3サイズ・全14話を通過。読了後に「NEW」が出る別件の修正案は未取り込み。
