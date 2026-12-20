@@ -1,0 +1,1736 @@
+{
+ "320": {
+  "wear-default": {
+   "before": {
+    "volume": {
+     "want": {
+      "bgm": 0.011468248,
+      "se": 0.15746400000000002,
+      "amb": 0.15746400000000002,
+      "clock": 0.15746400000000002
+     },
+     "node": {
+      "bgm": 0.011468248441815376,
+      "se": 0.15746400000000002,
+      "amb": null,
+      "clock": null
+     },
+     "game100": {
+      "bgm": 0.55,
+      "se": 1
+     },
+     "gamePct": {
+      "bgm": 38,
+      "se": 54
+     },
+     "enabled": true,
+     "ambient": {
+      "kind": "none",
+      "clockOnClockBus": false
+     }
+    },
+    "music": "melo_dear_santa",
+    "multiplier": null
+   },
+   "after": {
+    "volume": {
+     "want": {
+      "bgm": 0.011468248,
+      "se": 0.15746400000000002,
+      "amb": 0.15746400000000002,
+      "clock": 0.15746400000000002
+     },
+     "node": {
+      "bgm": 0.011468248441815376,
+      "se": 0.15746400000000002,
+      "amb": null,
+      "clock": null
+     },
+     "game100": {
+      "bgm": 0.55,
+      "se": 1
+     },
+     "gamePct": {
+      "bgm": 38,
+      "se": 54
+     },
+     "enabled": true,
+     "ambient": {
+      "kind": "none",
+      "clockOnClockBus": false
+     }
+    },
+    "music": "melo_dear_santa",
+    "multiplier": null
+   }
+  },
+  "wear-master": {
+   "before": {
+    "volume": {
+     "want": {
+      "bgm": 0.011468248,
+      "se": 0.15746400000000002,
+      "amb": 0.15746400000000002,
+      "clock": 0.15746400000000002
+     },
+     "node": {
+      "bgm": 0.011468248441815376,
+      "se": 0.15746400000000002,
+      "amb": null,
+      "clock": null
+     },
+     "game100": {
+      "bgm": 0.55,
+      "se": 1
+     },
+     "gamePct": {
+      "bgm": 38,
+      "se": 54
+     },
+     "enabled": true,
+     "ambient": {
+      "kind": "none",
+      "clockOnClockBus": false
+     }
+    },
+    "music": "melo_dear_santa",
+    "multiplier": null
+   },
+   "after": {
+    "volume": {
+     "want": {
+      "bgm": 0.011468248,
+      "se": 0.15746400000000002,
+      "amb": 0.15746400000000002,
+      "clock": 0.15746400000000002
+     },
+     "node": {
+      "bgm": 0.011468248441815376,
+      "se": 0.15746400000000002,
+      "amb": null,
+      "clock": null
+     },
+     "game100": {
+      "bgm": 0.55,
+      "se": 1
+     },
+     "gamePct": {
+      "bgm": 38,
+      "se": 54
+     },
+     "enabled": true,
+     "ambient": {
+      "kind": "none",
+      "clockOnClockBus": false
+     }
+    },
+    "music": "melo_dear_santa",
+    "multiplier": null
+   }
+  },
+  "wear-changed": {
+   "before": {
+    "volume": {
+     "want": {
+      "bgm": 0.011468248,
+      "se": 0.15746400000000002,
+      "amb": 0.15746400000000002,
+      "clock": 0.15746400000000002
+     },
+     "node": {
+      "bgm": 0.011468248441815376,
+      "se": 0.15746400000000002,
+      "amb": null,
+      "clock": null
+     },
+     "game100": {
+      "bgm": 0.55,
+      "se": 1
+     },
+     "gamePct": {
+      "bgm": 38,
+      "se": 54
+     },
+     "enabled": true,
+     "ambient": {
+      "kind": "none",
+      "clockOnClockBus": false
+     }
+    },
+    "music": "melo_dear_santa",
+    "multiplier": null
+   },
+   "after": {
+    "volume": {
+     "want": {
+      "bgm": 0.011468248,
+      "se": 0.15746400000000002,
+      "amb": 0.15746400000000002,
+      "clock": 0.15746400000000002
+     },
+     "node": {
+      "bgm": 0.011468248441815376,
+      "se": 0.15746400000000002,
+      "amb": null,
+      "clock": null
+     },
+     "game100": {
+      "bgm": 0.55,
+      "se": 1
+     },
+     "gamePct": {
+      "bgm": 38,
+      "se": 54
+     },
+     "enabled": true,
+     "ambient": {
+      "kind": "none",
+      "clockOnClockBus": false
+     }
+    },
+    "music": "melo_dear_santa",
+    "multiplier": null
+   }
+  },
+  "dex-default": {
+   "before": {
+    "volume": {
+     "want": {
+      "bgm": 0.011468248,
+      "se": 0.15746400000000002,
+      "amb": 0.15746400000000002,
+      "clock": 0.15746400000000002
+     },
+     "node": {
+      "bgm": 0.011468248441815376,
+      "se": 0.15746400000000002,
+      "amb": null,
+      "clock": null
+     },
+     "game100": {
+      "bgm": 0.55,
+      "se": 1
+     },
+     "gamePct": {
+      "bgm": 38,
+      "se": 54
+     },
+     "enabled": true,
+     "ambient": {
+      "kind": "none",
+      "clockOnClockBus": false
+     }
+    },
+    "music": "original_profile",
+    "multiplier": null
+   },
+   "after": {
+    "volume": {
+     "want": {
+      "bgm": 0.011468248,
+      "se": 0.15746400000000002,
+      "amb": 0.15746400000000002,
+      "clock": 0.15746400000000002
+     },
+     "node": {
+      "bgm": 0.011468248441815376,
+      "se": 0.15746400000000002,
+      "amb": null,
+      "clock": null
+     },
+     "game100": {
+      "bgm": 0.55,
+      "se": 1
+     },
+     "gamePct": {
+      "bgm": 38,
+      "se": 54
+     },
+     "enabled": true,
+     "ambient": {
+      "kind": "none",
+      "clockOnClockBus": false
+     }
+    },
+    "music": "original_profile",
+    "multiplier": null
+   }
+  },
+  "dex-blue": {
+   "before": {
+    "volume": {
+     "want": {
+      "bgm": 0.011468248,
+      "se": 0.15746400000000002,
+      "amb": 0.15746400000000002,
+      "clock": 0.15746400000000002
+     },
+     "node": {
+      "bgm": 0.011468248441815376,
+      "se": 0.15746400000000002,
+      "amb": null,
+      "clock": null
+     },
+     "game100": {
+      "bgm": 0.55,
+      "se": 1
+     },
+     "gamePct": {
+      "bgm": 38,
+      "se": 54
+     },
+     "enabled": true,
+     "ambient": {
+      "kind": "none",
+      "clockOnClockBus": false
+     }
+    },
+    "music": "original_profile",
+    "multiplier": null
+   },
+   "after": {
+    "volume": {
+     "want": {
+      "bgm": 0.011468248,
+      "se": 0.15746400000000002,
+      "amb": 0.15746400000000002,
+      "clock": 0.15746400000000002
+     },
+     "node": {
+      "bgm": 0.011468248441815376,
+      "se": 0.15746400000000002,
+      "amb": null,
+      "clock": null
+     },
+     "game100": {
+      "bgm": 0.55,
+      "se": 1
+     },
+     "gamePct": {
+      "bgm": 38,
+      "se": 54
+     },
+     "enabled": true,
+     "ambient": {
+      "kind": "none",
+      "clockOnClockBus": false
+     }
+    },
+    "music": "original_profile",
+    "multiplier": null
+   }
+  },
+  "dex-region7": {
+   "before": {
+    "volume": {
+     "want": {
+      "bgm": 0.011468248,
+      "se": 0.15746400000000002,
+      "amb": 0.15746400000000002,
+      "clock": 0.15746400000000002
+     },
+     "node": {
+      "bgm": 0.011468248441815376,
+      "se": 0.15746400000000002,
+      "amb": null,
+      "clock": null
+     },
+     "game100": {
+      "bgm": 0.55,
+      "se": 1
+     },
+     "gamePct": {
+      "bgm": 38,
+      "se": 54
+     },
+     "enabled": true,
+     "ambient": {
+      "kind": "none",
+      "clockOnClockBus": false
+     }
+    },
+    "music": "original_profile",
+    "multiplier": null
+   },
+   "after": {
+    "volume": {
+     "want": {
+      "bgm": 0.011468248,
+      "se": 0.15746400000000002,
+      "amb": 0.15746400000000002,
+      "clock": 0.15746400000000002
+     },
+     "node": {
+      "bgm": 0.011468248441815376,
+      "se": 0.15746400000000002,
+      "amb": null,
+      "clock": null
+     },
+     "game100": {
+      "bgm": 0.55,
+      "se": 1
+     },
+     "gamePct": {
+      "bgm": 38,
+      "se": 54
+     },
+     "enabled": true,
+     "ambient": {
+      "kind": "none",
+      "clockOnClockBus": false
+     }
+    },
+    "music": "original_profile",
+    "multiplier": null
+   }
+  },
+  "tab-default": {
+   "before": {
+    "volume": {
+     "want": {
+      "bgm": 0.011468248,
+      "se": 0.15746400000000002,
+      "amb": 0.15746400000000002,
+      "clock": 0.15746400000000002
+     },
+     "node": {
+      "bgm": 0.011468248441815376,
+      "se": 0.15746400000000002,
+      "amb": null,
+      "clock": null
+     },
+     "game100": {
+      "bgm": 0.55,
+      "se": 1
+     },
+     "gamePct": {
+      "bgm": 38,
+      "se": 54
+     },
+     "enabled": true,
+     "ambient": {
+      "kind": "none",
+      "clockOnClockBus": false
+     }
+    },
+    "music": "original_profile",
+    "multiplier": null
+   },
+   "after": {
+    "volume": {
+     "want": {
+      "bgm": 0.011468248,
+      "se": 0.15746400000000002,
+      "amb": 0.15746400000000002,
+      "clock": 0.15746400000000002
+     },
+     "node": {
+      "bgm": 0.011468248441815376,
+      "se": 0.15746400000000002,
+      "amb": null,
+      "clock": null
+     },
+     "game100": {
+      "bgm": 0.55,
+      "se": 1
+     },
+     "gamePct": {
+      "bgm": 38,
+      "se": 54
+     },
+     "enabled": true,
+     "ambient": {
+      "kind": "none",
+      "clockOnClockBus": false
+     }
+    },
+    "music": "original_profile",
+    "multiplier": null
+   }
+  },
+  "tab-before3": {
+   "before": {
+    "volume": {
+     "want": {
+      "bgm": 0.011468248,
+      "se": 0.15746400000000002,
+      "amb": 0.15746400000000002,
+      "clock": 0.15746400000000002
+     },
+     "node": {
+      "bgm": 0.011468248441815376,
+      "se": 0.15746400000000002,
+      "amb": null,
+      "clock": null
+     },
+     "game100": {
+      "bgm": 0.55,
+      "se": 1
+     },
+     "gamePct": {
+      "bgm": 38,
+      "se": 54
+     },
+     "enabled": true,
+     "ambient": {
+      "kind": "none",
+      "clockOnClockBus": false
+     }
+    },
+    "music": "original_profile",
+    "multiplier": null
+   },
+   "after": {
+    "volume": {
+     "want": {
+      "bgm": 0.011468248,
+      "se": 0.15746400000000002,
+      "amb": 0.15746400000000002,
+      "clock": 0.15746400000000002
+     },
+     "node": {
+      "bgm": 0.011468248441815376,
+      "se": 0.15746400000000002,
+      "amb": null,
+      "clock": null
+     },
+     "game100": {
+      "bgm": 0.55,
+      "se": 1
+     },
+     "gamePct": {
+      "bgm": 38,
+      "se": 54
+     },
+     "enabled": true,
+     "ambient": {
+      "kind": "none",
+      "clockOnClockBus": false
+     }
+    },
+    "music": "original_profile",
+    "multiplier": null
+   }
+  },
+  "tab-blue": {
+   "before": {
+    "volume": {
+     "want": {
+      "bgm": 0.011468248,
+      "se": 0.15746400000000002,
+      "amb": 0.15746400000000002,
+      "clock": 0.15746400000000002
+     },
+     "node": {
+      "bgm": 0.011468248441815376,
+      "se": 0.15746400000000002,
+      "amb": null,
+      "clock": null
+     },
+     "game100": {
+      "bgm": 0.55,
+      "se": 1
+     },
+     "gamePct": {
+      "bgm": 38,
+      "se": 54
+     },
+     "enabled": true,
+     "ambient": {
+      "kind": "none",
+      "clockOnClockBus": false
+     }
+    },
+    "music": "original_profile",
+    "multiplier": null
+   },
+   "after": {
+    "volume": {
+     "want": {
+      "bgm": 0.011468248,
+      "se": 0.15746400000000002,
+      "amb": 0.15746400000000002,
+      "clock": 0.15746400000000002
+     },
+     "node": {
+      "bgm": 0.011468248441815376,
+      "se": 0.15746400000000002,
+      "amb": null,
+      "clock": null
+     },
+     "game100": {
+      "bgm": 0.55,
+      "se": 1
+     },
+     "gamePct": {
+      "bgm": 38,
+      "se": 54
+     },
+     "enabled": true,
+     "ambient": {
+      "kind": "none",
+      "clockOnClockBus": false
+     }
+    },
+    "music": "original_profile",
+    "multiplier": null
+   }
+  }
+ },
+ "390": {
+  "wear-default": {
+   "before": {
+    "volume": {
+     "want": {
+      "bgm": 0.011468248,
+      "se": 0.15746400000000002,
+      "amb": 0.15746400000000002,
+      "clock": 0.15746400000000002
+     },
+     "node": {
+      "bgm": 0.011468248441815376,
+      "se": 0.15746400000000002,
+      "amb": null,
+      "clock": null
+     },
+     "game100": {
+      "bgm": 0.55,
+      "se": 1
+     },
+     "gamePct": {
+      "bgm": 38,
+      "se": 54
+     },
+     "enabled": true,
+     "ambient": {
+      "kind": "none",
+      "clockOnClockBus": false
+     }
+    },
+    "music": "melo_dear_santa",
+    "multiplier": null
+   },
+   "after": {
+    "volume": {
+     "want": {
+      "bgm": 0.011468248,
+      "se": 0.15746400000000002,
+      "amb": 0.15746400000000002,
+      "clock": 0.15746400000000002
+     },
+     "node": {
+      "bgm": 0.011468248441815376,
+      "se": 0.15746400000000002,
+      "amb": null,
+      "clock": null
+     },
+     "game100": {
+      "bgm": 0.55,
+      "se": 1
+     },
+     "gamePct": {
+      "bgm": 38,
+      "se": 54
+     },
+     "enabled": true,
+     "ambient": {
+      "kind": "none",
+      "clockOnClockBus": false
+     }
+    },
+    "music": "melo_dear_santa",
+    "multiplier": null
+   }
+  },
+  "wear-master": {
+   "before": {
+    "volume": {
+     "want": {
+      "bgm": 0.011468248,
+      "se": 0.15746400000000002,
+      "amb": 0.15746400000000002,
+      "clock": 0.15746400000000002
+     },
+     "node": {
+      "bgm": 0.011468248441815376,
+      "se": 0.15746400000000002,
+      "amb": null,
+      "clock": null
+     },
+     "game100": {
+      "bgm": 0.55,
+      "se": 1
+     },
+     "gamePct": {
+      "bgm": 38,
+      "se": 54
+     },
+     "enabled": true,
+     "ambient": {
+      "kind": "none",
+      "clockOnClockBus": false
+     }
+    },
+    "music": "melo_dear_santa",
+    "multiplier": null
+   },
+   "after": {
+    "volume": {
+     "want": {
+      "bgm": 0.011468248,
+      "se": 0.15746400000000002,
+      "amb": 0.15746400000000002,
+      "clock": 0.15746400000000002
+     },
+     "node": {
+      "bgm": 0.011468248441815376,
+      "se": 0.15746400000000002,
+      "amb": null,
+      "clock": null
+     },
+     "game100": {
+      "bgm": 0.55,
+      "se": 1
+     },
+     "gamePct": {
+      "bgm": 38,
+      "se": 54
+     },
+     "enabled": true,
+     "ambient": {
+      "kind": "none",
+      "clockOnClockBus": false
+     }
+    },
+    "music": "melo_dear_santa",
+    "multiplier": null
+   }
+  },
+  "wear-changed": {
+   "before": {
+    "volume": {
+     "want": {
+      "bgm": 0.011468248,
+      "se": 0.15746400000000002,
+      "amb": 0.15746400000000002,
+      "clock": 0.15746400000000002
+     },
+     "node": {
+      "bgm": 0.011468248441815376,
+      "se": 0.15746400000000002,
+      "amb": null,
+      "clock": null
+     },
+     "game100": {
+      "bgm": 0.55,
+      "se": 1
+     },
+     "gamePct": {
+      "bgm": 38,
+      "se": 54
+     },
+     "enabled": true,
+     "ambient": {
+      "kind": "none",
+      "clockOnClockBus": false
+     }
+    },
+    "music": "melo_dear_santa",
+    "multiplier": null
+   },
+   "after": {
+    "volume": {
+     "want": {
+      "bgm": 0.011468248,
+      "se": 0.15746400000000002,
+      "amb": 0.15746400000000002,
+      "clock": 0.15746400000000002
+     },
+     "node": {
+      "bgm": 0.011468248441815376,
+      "se": 0.15746400000000002,
+      "amb": null,
+      "clock": null
+     },
+     "game100": {
+      "bgm": 0.55,
+      "se": 1
+     },
+     "gamePct": {
+      "bgm": 38,
+      "se": 54
+     },
+     "enabled": true,
+     "ambient": {
+      "kind": "none",
+      "clockOnClockBus": false
+     }
+    },
+    "music": "melo_dear_santa",
+    "multiplier": null
+   }
+  },
+  "dex-default": {
+   "before": {
+    "volume": {
+     "want": {
+      "bgm": 0.011468248,
+      "se": 0.15746400000000002,
+      "amb": 0.15746400000000002,
+      "clock": 0.15746400000000002
+     },
+     "node": {
+      "bgm": 0.011468248441815376,
+      "se": 0.15746400000000002,
+      "amb": null,
+      "clock": null
+     },
+     "game100": {
+      "bgm": 0.55,
+      "se": 1
+     },
+     "gamePct": {
+      "bgm": 38,
+      "se": 54
+     },
+     "enabled": true,
+     "ambient": {
+      "kind": "none",
+      "clockOnClockBus": false
+     }
+    },
+    "music": "original_profile",
+    "multiplier": null
+   },
+   "after": {
+    "volume": {
+     "want": {
+      "bgm": 0.011468248,
+      "se": 0.15746400000000002,
+      "amb": 0.15746400000000002,
+      "clock": 0.15746400000000002
+     },
+     "node": {
+      "bgm": 0.011468248441815376,
+      "se": 0.15746400000000002,
+      "amb": null,
+      "clock": null
+     },
+     "game100": {
+      "bgm": 0.55,
+      "se": 1
+     },
+     "gamePct": {
+      "bgm": 38,
+      "se": 54
+     },
+     "enabled": true,
+     "ambient": {
+      "kind": "none",
+      "clockOnClockBus": false
+     }
+    },
+    "music": "original_profile",
+    "multiplier": null
+   }
+  },
+  "dex-blue": {
+   "before": {
+    "volume": {
+     "want": {
+      "bgm": 0.011468248,
+      "se": 0.15746400000000002,
+      "amb": 0.15746400000000002,
+      "clock": 0.15746400000000002
+     },
+     "node": {
+      "bgm": 0.011468248441815376,
+      "se": 0.15746400000000002,
+      "amb": null,
+      "clock": null
+     },
+     "game100": {
+      "bgm": 0.55,
+      "se": 1
+     },
+     "gamePct": {
+      "bgm": 38,
+      "se": 54
+     },
+     "enabled": true,
+     "ambient": {
+      "kind": "none",
+      "clockOnClockBus": false
+     }
+    },
+    "music": "original_profile",
+    "multiplier": null
+   },
+   "after": {
+    "volume": {
+     "want": {
+      "bgm": 0.011468248,
+      "se": 0.15746400000000002,
+      "amb": 0.15746400000000002,
+      "clock": 0.15746400000000002
+     },
+     "node": {
+      "bgm": 0.011468248441815376,
+      "se": 0.15746400000000002,
+      "amb": null,
+      "clock": null
+     },
+     "game100": {
+      "bgm": 0.55,
+      "se": 1
+     },
+     "gamePct": {
+      "bgm": 38,
+      "se": 54
+     },
+     "enabled": true,
+     "ambient": {
+      "kind": "none",
+      "clockOnClockBus": false
+     }
+    },
+    "music": "original_profile",
+    "multiplier": null
+   }
+  },
+  "dex-region7": {
+   "before": {
+    "volume": {
+     "want": {
+      "bgm": 0.011468248,
+      "se": 0.15746400000000002,
+      "amb": 0.15746400000000002,
+      "clock": 0.15746400000000002
+     },
+     "node": {
+      "bgm": 0.011468248441815376,
+      "se": 0.15746400000000002,
+      "amb": null,
+      "clock": null
+     },
+     "game100": {
+      "bgm": 0.55,
+      "se": 1
+     },
+     "gamePct": {
+      "bgm": 38,
+      "se": 54
+     },
+     "enabled": true,
+     "ambient": {
+      "kind": "none",
+      "clockOnClockBus": false
+     }
+    },
+    "music": "original_profile",
+    "multiplier": null
+   },
+   "after": {
+    "volume": {
+     "want": {
+      "bgm": 0.011468248,
+      "se": 0.15746400000000002,
+      "amb": 0.15746400000000002,
+      "clock": 0.15746400000000002
+     },
+     "node": {
+      "bgm": 0.011468248441815376,
+      "se": 0.15746400000000002,
+      "amb": null,
+      "clock": null
+     },
+     "game100": {
+      "bgm": 0.55,
+      "se": 1
+     },
+     "gamePct": {
+      "bgm": 38,
+      "se": 54
+     },
+     "enabled": true,
+     "ambient": {
+      "kind": "none",
+      "clockOnClockBus": false
+     }
+    },
+    "music": "original_profile",
+    "multiplier": null
+   }
+  },
+  "tab-default": {
+   "before": {
+    "volume": {
+     "want": {
+      "bgm": 0.011468248,
+      "se": 0.15746400000000002,
+      "amb": 0.15746400000000002,
+      "clock": 0.15746400000000002
+     },
+     "node": {
+      "bgm": 0.011468248441815376,
+      "se": 0.15746400000000002,
+      "amb": null,
+      "clock": null
+     },
+     "game100": {
+      "bgm": 0.55,
+      "se": 1
+     },
+     "gamePct": {
+      "bgm": 38,
+      "se": 54
+     },
+     "enabled": true,
+     "ambient": {
+      "kind": "none",
+      "clockOnClockBus": false
+     }
+    },
+    "music": "original_profile",
+    "multiplier": null
+   },
+   "after": {
+    "volume": {
+     "want": {
+      "bgm": 0.011468248,
+      "se": 0.15746400000000002,
+      "amb": 0.15746400000000002,
+      "clock": 0.15746400000000002
+     },
+     "node": {
+      "bgm": 0.011468248441815376,
+      "se": 0.15746400000000002,
+      "amb": null,
+      "clock": null
+     },
+     "game100": {
+      "bgm": 0.55,
+      "se": 1
+     },
+     "gamePct": {
+      "bgm": 38,
+      "se": 54
+     },
+     "enabled": true,
+     "ambient": {
+      "kind": "none",
+      "clockOnClockBus": false
+     }
+    },
+    "music": "original_profile",
+    "multiplier": null
+   }
+  },
+  "tab-before3": {
+   "before": {
+    "volume": {
+     "want": {
+      "bgm": 0.011468248,
+      "se": 0.15746400000000002,
+      "amb": 0.15746400000000002,
+      "clock": 0.15746400000000002
+     },
+     "node": {
+      "bgm": 0.011468248441815376,
+      "se": 0.15746400000000002,
+      "amb": null,
+      "clock": null
+     },
+     "game100": {
+      "bgm": 0.55,
+      "se": 1
+     },
+     "gamePct": {
+      "bgm": 38,
+      "se": 54
+     },
+     "enabled": true,
+     "ambient": {
+      "kind": "none",
+      "clockOnClockBus": false
+     }
+    },
+    "music": "original_profile",
+    "multiplier": null
+   },
+   "after": {
+    "volume": {
+     "want": {
+      "bgm": 0.011468248,
+      "se": 0.15746400000000002,
+      "amb": 0.15746400000000002,
+      "clock": 0.15746400000000002
+     },
+     "node": {
+      "bgm": 0.011468248441815376,
+      "se": 0.15746400000000002,
+      "amb": null,
+      "clock": null
+     },
+     "game100": {
+      "bgm": 0.55,
+      "se": 1
+     },
+     "gamePct": {
+      "bgm": 38,
+      "se": 54
+     },
+     "enabled": true,
+     "ambient": {
+      "kind": "none",
+      "clockOnClockBus": false
+     }
+    },
+    "music": "original_profile",
+    "multiplier": null
+   }
+  },
+  "tab-blue": {
+   "before": {
+    "volume": {
+     "want": {
+      "bgm": 0.011468248,
+      "se": 0.15746400000000002,
+      "amb": 0.15746400000000002,
+      "clock": 0.15746400000000002
+     },
+     "node": {
+      "bgm": 0.011468248441815376,
+      "se": 0.15746400000000002,
+      "amb": null,
+      "clock": null
+     },
+     "game100": {
+      "bgm": 0.55,
+      "se": 1
+     },
+     "gamePct": {
+      "bgm": 38,
+      "se": 54
+     },
+     "enabled": true,
+     "ambient": {
+      "kind": "none",
+      "clockOnClockBus": false
+     }
+    },
+    "music": "original_profile",
+    "multiplier": null
+   },
+   "after": {
+    "volume": {
+     "want": {
+      "bgm": 0.011468248,
+      "se": 0.15746400000000002,
+      "amb": 0.15746400000000002,
+      "clock": 0.15746400000000002
+     },
+     "node": {
+      "bgm": 0.011468248441815376,
+      "se": 0.15746400000000002,
+      "amb": null,
+      "clock": null
+     },
+     "game100": {
+      "bgm": 0.55,
+      "se": 1
+     },
+     "gamePct": {
+      "bgm": 38,
+      "se": 54
+     },
+     "enabled": true,
+     "ambient": {
+      "kind": "none",
+      "clockOnClockBus": false
+     }
+    },
+    "music": "original_profile",
+    "multiplier": null
+   }
+  }
+ },
+ "844": {
+  "wear-default": {
+   "before": {
+    "volume": {
+     "want": {
+      "bgm": 0.011468248,
+      "se": 0.15746400000000002,
+      "amb": 0.15746400000000002,
+      "clock": 0.15746400000000002
+     },
+     "node": {
+      "bgm": 0.011468248441815376,
+      "se": 0.15746400000000002,
+      "amb": null,
+      "clock": null
+     },
+     "game100": {
+      "bgm": 0.55,
+      "se": 1
+     },
+     "gamePct": {
+      "bgm": 38,
+      "se": 54
+     },
+     "enabled": true,
+     "ambient": {
+      "kind": "none",
+      "clockOnClockBus": false
+     }
+    },
+    "music": "melo_dear_santa",
+    "multiplier": null
+   },
+   "after": {
+    "volume": {
+     "want": {
+      "bgm": 0.011468248,
+      "se": 0.15746400000000002,
+      "amb": 0.15746400000000002,
+      "clock": 0.15746400000000002
+     },
+     "node": {
+      "bgm": 0.011468248441815376,
+      "se": 0.15746400000000002,
+      "amb": null,
+      "clock": null
+     },
+     "game100": {
+      "bgm": 0.55,
+      "se": 1
+     },
+     "gamePct": {
+      "bgm": 38,
+      "se": 54
+     },
+     "enabled": true,
+     "ambient": {
+      "kind": "none",
+      "clockOnClockBus": false
+     }
+    },
+    "music": "melo_dear_santa",
+    "multiplier": null
+   }
+  },
+  "wear-master": {
+   "before": {
+    "volume": {
+     "want": {
+      "bgm": 0.011468248,
+      "se": 0.15746400000000002,
+      "amb": 0.15746400000000002,
+      "clock": 0.15746400000000002
+     },
+     "node": {
+      "bgm": 0.011468248441815376,
+      "se": 0.15746400000000002,
+      "amb": null,
+      "clock": null
+     },
+     "game100": {
+      "bgm": 0.55,
+      "se": 1
+     },
+     "gamePct": {
+      "bgm": 38,
+      "se": 54
+     },
+     "enabled": true,
+     "ambient": {
+      "kind": "none",
+      "clockOnClockBus": false
+     }
+    },
+    "music": "melo_dear_santa",
+    "multiplier": null
+   },
+   "after": {
+    "volume": {
+     "want": {
+      "bgm": 0.011468248,
+      "se": 0.15746400000000002,
+      "amb": 0.15746400000000002,
+      "clock": 0.15746400000000002
+     },
+     "node": {
+      "bgm": 0.011468248441815376,
+      "se": 0.15746400000000002,
+      "amb": null,
+      "clock": null
+     },
+     "game100": {
+      "bgm": 0.55,
+      "se": 1
+     },
+     "gamePct": {
+      "bgm": 38,
+      "se": 54
+     },
+     "enabled": true,
+     "ambient": {
+      "kind": "none",
+      "clockOnClockBus": false
+     }
+    },
+    "music": "melo_dear_santa",
+    "multiplier": null
+   }
+  },
+  "wear-changed": {
+   "before": {
+    "volume": {
+     "want": {
+      "bgm": 0.011468248,
+      "se": 0.15746400000000002,
+      "amb": 0.15746400000000002,
+      "clock": 0.15746400000000002
+     },
+     "node": {
+      "bgm": 0.011468248441815376,
+      "se": 0.15746400000000002,
+      "amb": null,
+      "clock": null
+     },
+     "game100": {
+      "bgm": 0.55,
+      "se": 1
+     },
+     "gamePct": {
+      "bgm": 38,
+      "se": 54
+     },
+     "enabled": true,
+     "ambient": {
+      "kind": "none",
+      "clockOnClockBus": false
+     }
+    },
+    "music": "melo_dear_santa",
+    "multiplier": null
+   },
+   "after": {
+    "volume": {
+     "want": {
+      "bgm": 0.011468248,
+      "se": 0.15746400000000002,
+      "amb": 0.15746400000000002,
+      "clock": 0.15746400000000002
+     },
+     "node": {
+      "bgm": 0.011468248441815376,
+      "se": 0.15746400000000002,
+      "amb": null,
+      "clock": null
+     },
+     "game100": {
+      "bgm": 0.55,
+      "se": 1
+     },
+     "gamePct": {
+      "bgm": 38,
+      "se": 54
+     },
+     "enabled": true,
+     "ambient": {
+      "kind": "none",
+      "clockOnClockBus": false
+     }
+    },
+    "music": "melo_dear_santa",
+    "multiplier": null
+   }
+  },
+  "dex-default": {
+   "before": {
+    "volume": {
+     "want": {
+      "bgm": 0.011468248,
+      "se": 0.15746400000000002,
+      "amb": 0.15746400000000002,
+      "clock": 0.15746400000000002
+     },
+     "node": {
+      "bgm": 0.011468248441815376,
+      "se": 0.15746400000000002,
+      "amb": null,
+      "clock": null
+     },
+     "game100": {
+      "bgm": 0.55,
+      "se": 1
+     },
+     "gamePct": {
+      "bgm": 38,
+      "se": 54
+     },
+     "enabled": true,
+     "ambient": {
+      "kind": "none",
+      "clockOnClockBus": false
+     }
+    },
+    "music": "original_profile",
+    "multiplier": null
+   },
+   "after": {
+    "volume": {
+     "want": {
+      "bgm": 0.011468248,
+      "se": 0.15746400000000002,
+      "amb": 0.15746400000000002,
+      "clock": 0.15746400000000002
+     },
+     "node": {
+      "bgm": 0.011468248441815376,
+      "se": 0.15746400000000002,
+      "amb": null,
+      "clock": null
+     },
+     "game100": {
+      "bgm": 0.55,
+      "se": 1
+     },
+     "gamePct": {
+      "bgm": 38,
+      "se": 54
+     },
+     "enabled": true,
+     "ambient": {
+      "kind": "none",
+      "clockOnClockBus": false
+     }
+    },
+    "music": "original_profile",
+    "multiplier": null
+   }
+  },
+  "dex-blue": {
+   "before": {
+    "volume": {
+     "want": {
+      "bgm": 0.011468248,
+      "se": 0.15746400000000002,
+      "amb": 0.15746400000000002,
+      "clock": 0.15746400000000002
+     },
+     "node": {
+      "bgm": 0.011468248441815376,
+      "se": 0.15746400000000002,
+      "amb": null,
+      "clock": null
+     },
+     "game100": {
+      "bgm": 0.55,
+      "se": 1
+     },
+     "gamePct": {
+      "bgm": 38,
+      "se": 54
+     },
+     "enabled": true,
+     "ambient": {
+      "kind": "none",
+      "clockOnClockBus": false
+     }
+    },
+    "music": "original_profile",
+    "multiplier": null
+   },
+   "after": {
+    "volume": {
+     "want": {
+      "bgm": 0.011468248,
+      "se": 0.15746400000000002,
+      "amb": 0.15746400000000002,
+      "clock": 0.15746400000000002
+     },
+     "node": {
+      "bgm": 0.011468248441815376,
+      "se": 0.15746400000000002,
+      "amb": null,
+      "clock": null
+     },
+     "game100": {
+      "bgm": 0.55,
+      "se": 1
+     },
+     "gamePct": {
+      "bgm": 38,
+      "se": 54
+     },
+     "enabled": true,
+     "ambient": {
+      "kind": "none",
+      "clockOnClockBus": false
+     }
+    },
+    "music": "original_profile",
+    "multiplier": null
+   }
+  },
+  "dex-region7": {
+   "before": {
+    "volume": {
+     "want": {
+      "bgm": 0.011468248,
+      "se": 0.15746400000000002,
+      "amb": 0.15746400000000002,
+      "clock": 0.15746400000000002
+     },
+     "node": {
+      "bgm": 0.011468248441815376,
+      "se": 0.15746400000000002,
+      "amb": null,
+      "clock": null
+     },
+     "game100": {
+      "bgm": 0.55,
+      "se": 1
+     },
+     "gamePct": {
+      "bgm": 38,
+      "se": 54
+     },
+     "enabled": true,
+     "ambient": {
+      "kind": "none",
+      "clockOnClockBus": false
+     }
+    },
+    "music": "original_profile",
+    "multiplier": null
+   },
+   "after": {
+    "volume": {
+     "want": {
+      "bgm": 0.011468248,
+      "se": 0.15746400000000002,
+      "amb": 0.15746400000000002,
+      "clock": 0.15746400000000002
+     },
+     "node": {
+      "bgm": 0.011468248441815376,
+      "se": 0.15746400000000002,
+      "amb": null,
+      "clock": null
+     },
+     "game100": {
+      "bgm": 0.55,
+      "se": 1
+     },
+     "gamePct": {
+      "bgm": 38,
+      "se": 54
+     },
+     "enabled": true,
+     "ambient": {
+      "kind": "none",
+      "clockOnClockBus": false
+     }
+    },
+    "music": "original_profile",
+    "multiplier": null
+   }
+  },
+  "tab-default": {
+   "before": {
+    "volume": {
+     "want": {
+      "bgm": 0.011468248,
+      "se": 0.15746400000000002,
+      "amb": 0.15746400000000002,
+      "clock": 0.15746400000000002
+     },
+     "node": {
+      "bgm": 0.011468248441815376,
+      "se": 0.15746400000000002,
+      "amb": null,
+      "clock": null
+     },
+     "game100": {
+      "bgm": 0.55,
+      "se": 1
+     },
+     "gamePct": {
+      "bgm": 38,
+      "se": 54
+     },
+     "enabled": true,
+     "ambient": {
+      "kind": "none",
+      "clockOnClockBus": false
+     }
+    },
+    "music": "original_profile",
+    "multiplier": null
+   },
+   "after": {
+    "volume": {
+     "want": {
+      "bgm": 0.011468248,
+      "se": 0.15746400000000002,
+      "amb": 0.15746400000000002,
+      "clock": 0.15746400000000002
+     },
+     "node": {
+      "bgm": 0.011468248441815376,
+      "se": 0.15746400000000002,
+      "amb": null,
+      "clock": null
+     },
+     "game100": {
+      "bgm": 0.55,
+      "se": 1
+     },
+     "gamePct": {
+      "bgm": 38,
+      "se": 54
+     },
+     "enabled": true,
+     "ambient": {
+      "kind": "none",
+      "clockOnClockBus": false
+     }
+    },
+    "music": "original_profile",
+    "multiplier": null
+   }
+  },
+  "tab-before3": {
+   "before": {
+    "volume": {
+     "want": {
+      "bgm": 0.011468248,
+      "se": 0.15746400000000002,
+      "amb": 0.15746400000000002,
+      "clock": 0.15746400000000002
+     },
+     "node": {
+      "bgm": 0.011468248441815376,
+      "se": 0.15746400000000002,
+      "amb": null,
+      "clock": null
+     },
+     "game100": {
+      "bgm": 0.55,
+      "se": 1
+     },
+     "gamePct": {
+      "bgm": 38,
+      "se": 54
+     },
+     "enabled": true,
+     "ambient": {
+      "kind": "none",
+      "clockOnClockBus": false
+     }
+    },
+    "music": "original_profile",
+    "multiplier": null
+   },
+   "after": {
+    "volume": {
+     "want": {
+      "bgm": 0.011468248,
+      "se": 0.15746400000000002,
+      "amb": 0.15746400000000002,
+      "clock": 0.15746400000000002
+     },
+     "node": {
+      "bgm": 0.011468248441815376,
+      "se": 0.15746400000000002,
+      "amb": null,
+      "clock": null
+     },
+     "game100": {
+      "bgm": 0.55,
+      "se": 1
+     },
+     "gamePct": {
+      "bgm": 38,
+      "se": 54
+     },
+     "enabled": true,
+     "ambient": {
+      "kind": "none",
+      "clockOnClockBus": false
+     }
+    },
+    "music": "original_profile",
+    "multiplier": null
+   }
+  },
+  "tab-blue": {
+   "before": {
+    "volume": {
+     "want": {
+      "bgm": 0.011468248,
+      "se": 0.15746400000000002,
+      "amb": 0.15746400000000002,
+      "clock": 0.15746400000000002
+     },
+     "node": {
+      "bgm": 0.011468248441815376,
+      "se": 0.15746400000000002,
+      "amb": null,
+      "clock": null
+     },
+     "game100": {
+      "bgm": 0.55,
+      "se": 1
+     },
+     "gamePct": {
+      "bgm": 38,
+      "se": 54
+     },
+     "enabled": true,
+     "ambient": {
+      "kind": "none",
+      "clockOnClockBus": false
+     }
+    },
+    "music": "original_profile",
+    "multiplier": null
+   },
+   "after": {
+    "volume": {
+     "want": {
+      "bgm": 0.011468248,
+      "se": 0.15746400000000002,
+      "amb": 0.15746400000000002,
+      "clock": 0.15746400000000002
+     },
+     "node": {
+      "bgm": 0.011468248441815376,
+      "se": 0.15746400000000002,
+      "amb": null,
+      "clock": null
+     },
+     "game100": {
+      "bgm": 0.55,
+      "se": 1
+     },
+     "gamePct": {
+      "bgm": 38,
+      "se": 54
+     },
+     "enabled": true,
+     "ambient": {
+      "kind": "none",
+      "clockOnClockBus": false
+     }
+    },
+    "music": "original_profile",
+    "multiplier": null
+   }
+  }
+ }
+}

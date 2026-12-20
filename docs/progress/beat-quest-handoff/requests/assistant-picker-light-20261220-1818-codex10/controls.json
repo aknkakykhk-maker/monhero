@@ -1,0 +1,56 @@
+{
+ "before": {
+  "browser": "156.0.8078.79",
+  "checks": {
+   "update": {
+    "colors": 189,
+    "callbacks": 228,
+    "custom": 14,
+    "reset": 7,
+    "slider": 28,
+    "limits": 14,
+    "layout": 5,
+    "multiple": 3,
+    "changeOnlyCallback": 14
+   },
+   "values": [
+    "red@45",
+    "blue@50",
+    "red",
+    null,
+    "red",
+    "purple@50",
+    "blue@75"
+   ]
+  },
+  "errors": [],
+  "exceptions": []
+ },
+ "after": {
+  "browser": "156.0.8078.79",
+  "checks": {
+   "update": {
+    "colors": 189,
+    "callbacks": 228,
+    "custom": 14,
+    "reset": 7,
+    "slider": 28,
+    "limits": 14,
+    "layout": 5,
+    "multiple": 3,
+    "changeOnlyCallback": 14
+   },
+   "values": [
+    "red@45",
+    "blue@50",
+    "red",
+    null,
+    "red",
+    "purple@50",
+    "blue@75"
+   ]
+  },
+  "errors": [],
+  "exceptions": []
+ }
+}

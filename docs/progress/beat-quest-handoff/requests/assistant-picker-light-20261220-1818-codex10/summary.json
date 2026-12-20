@@ -1,0 +1,2225 @@
+[
+ {
+  "mode": "dex",
+  "task": "mount",
+  "result": {
+   "320": {
+    "before": {
+     "javascript": {
+      "median": 6.75,
+      "min": 5.667,
+      "max": 8.5,
+      "blockMeans": [
+       8.25,
+       6.75,
+       7.083,
+       5.667,
+       6.583,
+       8.5,
+       6.75,
+       5.917
+      ]
+     },
+     "layout": {
+      "median": 22.375,
+      "min": 16.917,
+      "max": 26.667,
+      "blockMeans": [
+       21,
+       23.5,
+       22.417,
+       16.917,
+       22.417,
+       26.667,
+       22.333,
+       18.083
+      ]
+     },
+     "trace": {
+      "elements": 854,
+      "buttons": 218,
+      "palette": 203,
+      "costume": 0
+     }
+    },
+    "after": {
+     "javascript": {
+      "median": 6.458,
+      "min": 5.667,
+      "max": 7.5,
+      "blockMeans": [
+       6.5,
+       6.417,
+       7.083,
+       7.5,
+       6.417,
+       5.667,
+       6.667,
+       6.417
+      ]
+     },
+     "layout": {
+      "median": 19,
+      "min": 17.5,
+      "max": 23.667,
+      "blockMeans": [
+       18.833,
+       18.25,
+       23.083,
+       23.667,
+       18.083,
+       17.5,
+       19.167,
+       19.417
+      ]
+     },
+     "trace": {
+      "elements": 537,
+      "buttons": 218,
+      "palette": 203,
+      "costume": 0
+     }
+    },
+    "wins": 5,
+    "delta": 3.375
+   },
+   "390": {
+    "before": {
+     "javascript": {
+      "median": 7.292,
+      "min": 6.167,
+      "max": 8.167,
+      "blockMeans": [
+       7.333,
+       6.583,
+       8.167,
+       6.167,
+       7.583,
+       7.333,
+       7.25,
+       6.917
+      ]
+     },
+     "layout": {
+      "median": 22.792,
+      "min": 19,
+      "max": 26,
+      "blockMeans": [
+       23.5,
+       19,
+       22.083,
+       19.417,
+       22.5,
+       23.083,
+       26,
+       23.833
+      ]
+     },
+     "trace": {
+      "elements": 854,
+      "buttons": 218,
+      "palette": 203,
+      "costume": 0
+     }
+    },
+    "after": {
+     "javascript": {
+      "median": 6.458,
+      "min": 4.75,
+      "max": 8,
+      "blockMeans": [
+       6.167,
+       5.833,
+       7,
+       6.917,
+       8,
+       6.75,
+       4.75,
+       6.083
+      ]
+     },
+     "layout": {
+      "median": 19.25,
+      "min": 15.5,
+      "max": 26.333,
+      "blockMeans": [
+       17.75,
+       17.25,
+       22.417,
+       22.667,
+       26.333,
+       20.5,
+       15.5,
+       18
+      ]
+     },
+     "trace": {
+      "elements": 537,
+      "buttons": 218,
+      "palette": 203,
+      "costume": 0
+     }
+    },
+    "wins": 5,
+    "delta": 3.542
+   },
+   "844": {
+    "before": {
+     "javascript": {
+      "median": 5.958,
+      "min": 5.25,
+      "max": 7.417,
+      "blockMeans": [
+       7.417,
+       6.667,
+       6.583,
+       6.333,
+       5.583,
+       5.25,
+       5.5,
+       5.25
+      ]
+     },
+     "layout": {
+      "median": 17.917,
+      "min": 16.583,
+      "max": 24.75,
+      "blockMeans": [
+       19.5,
+       24.75,
+       17.833,
+       18.083,
+       18,
+       16.583,
+       16.583,
+       17.25
+      ]
+     },
+     "trace": {
+      "elements": 854,
+      "buttons": 218,
+      "palette": 203,
+      "costume": 0
+     }
+    },
+    "after": {
+     "javascript": {
+      "median": 5.958,
+      "min": 5.333,
+      "max": 7.167,
+      "blockMeans": [
+       7.167,
+       5.583,
+       5.417,
+       6.25,
+       6.333,
+       5.333,
+       6.583,
+       5.667
+      ]
+     },
+     "layout": {
+      "median": 20.042,
+      "min": 16.833,
+      "max": 22.417,
+      "blockMeans": [
+       21.417,
+       19.583,
+       17.167,
+       21.333,
+       22.417,
+       16.833,
+       20.5,
+       18.333
+      ]
+     },
+     "trace": {
+      "elements": 536,
+      "buttons": 218,
+      "palette": 203,
+      "costume": 0
+     }
+    },
+    "wins": 2,
+    "delta": -2.125
+   }
+  },
+  "delta": 3.375
+ },
+ {
+  "mode": "wear",
+  "task": "lock",
+  "result": {
+   "320": {
+    "before": {
+     "javascript": {
+      "median": 2.917,
+      "min": 2.417,
+      "max": 4.25,
+      "blockMeans": [
+       3,
+       3.167,
+       2.833,
+       2.417,
+       2.417,
+       4.25,
+       2.583,
+       3.25
+      ]
+     },
+     "layout": {
+      "median": 3.583,
+      "min": 3,
+      "max": 4.917,
+      "blockMeans": [
+       3.667,
+       3.667,
+       3.5,
+       3.167,
+       3,
+       4.917,
+       3.333,
+       3.75
+      ]
+     },
+     "trace": {
+      "elements": 221,
+      "buttons": 23,
+      "palette": 0,
+      "costume": 4
+     }
+    },
+    "after": {
+     "javascript": {
+      "median": 0.792,
+      "min": 0.75,
+      "max": 1,
+      "blockMeans": [
+       1,
+       1,
+       0.75,
+       0.75,
+       0.833,
+       0.833,
+       0.75,
+       0.75
+      ]
+     },
+     "layout": {
+      "median": 1.583,
+      "min": 1.417,
+      "max": 1.75,
+      "blockMeans": [
+       1.75,
+       1.583,
+       1.667,
+       1.417,
+       1.667,
+       1.5,
+       1.417,
+       1.583
+      ]
+     },
+     "trace": {
+      "elements": 71,
+      "buttons": 9,
+      "palette": 0,
+      "costume": 0
+     }
+    },
+    "wins": 8,
+    "delta": 2
+   },
+   "390": {
+    "before": {
+     "javascript": {
+      "median": 2.75,
+      "min": 2.5,
+      "max": 6.25,
+      "blockMeans": [
+       3.25,
+       3.417,
+       2.833,
+       6.25,
+       2.667,
+       2.5,
+       2.667,
+       2.583
+      ]
+     },
+     "layout": {
+      "median": 3.583,
+      "min": 3.25,
+      "max": 8.167,
+      "blockMeans": [
+       4.083,
+       4,
+       3.25,
+       8.167,
+       3.5,
+       3.417,
+       3.25,
+       3.667
+      ]
+     },
+     "trace": {
+      "elements": 221,
+      "buttons": 23,
+      "palette": 0,
+      "costume": 4
+     }
+    },
+    "after": {
+     "javascript": {
+      "median": 1.042,
+      "min": 0.833,
+      "max": 1.75,
+      "blockMeans": [
+       1.333,
+       1.25,
+       0.917,
+       1.083,
+       0.917,
+       1.75,
+       0.833,
+       1
+      ]
+     },
+     "layout": {
+      "median": 1.833,
+      "min": 1.5,
+      "max": 3.75,
+      "blockMeans": [
+       1.917,
+       2.083,
+       1.75,
+       1.917,
+       1.667,
+       3.75,
+       1.5,
+       1.75
+      ]
+     },
+     "trace": {
+      "elements": 71,
+      "buttons": 9,
+      "palette": 0,
+      "costume": 0
+     }
+    },
+    "wins": 7,
+    "delta": 1.75
+   },
+   "844": {
+    "before": {
+     "javascript": {
+      "median": 3.208,
+      "min": 2.917,
+      "max": 4.083,
+      "blockMeans": [
+       2.917,
+       2.917,
+       3.5,
+       3.25,
+       2.917,
+       4.083,
+       3.167,
+       3.25
+      ]
+     },
+     "layout": {
+      "median": 4,
+      "min": 3.833,
+      "max": 5,
+      "blockMeans": [
+       3.833,
+       3.833,
+       4.583,
+       4.25,
+       3.833,
+       5,
+       3.833,
+       4.167
+      ]
+     },
+     "trace": {
+      "elements": 221,
+      "buttons": 23,
+      "palette": 0,
+      "costume": 4
+     }
+    },
+    "after": {
+     "javascript": {
+      "median": 0.958,
+      "min": 0.583,
+      "max": 1.583,
+      "blockMeans": [
+       1.167,
+       0.833,
+       1.083,
+       1.583,
+       0.667,
+       0.583,
+       0.75,
+       1.083
+      ]
+     },
+     "layout": {
+      "median": 2,
+      "min": 1.333,
+      "max": 3,
+      "blockMeans": [
+       2.167,
+       1.917,
+       2.25,
+       3,
+       1.667,
+       1.333,
+       2.083,
+       1.833
+      ]
+     },
+     "trace": {
+      "elements": 71,
+      "buttons": 9,
+      "palette": 0,
+      "costume": 0
+     }
+    },
+    "wins": 8,
+    "delta": 2
+   }
+  },
+  "delta": 2
+ },
+ {
+  "mode": "wear",
+  "task": "switch",
+  "result": {
+   "320": {
+    "before": {
+     "javascript": {
+      "median": 2.917,
+      "min": 2.583,
+      "max": 3.833,
+      "blockMeans": [
+       3.417,
+       2.667,
+       3,
+       3.333,
+       2.583,
+       3.833,
+       2.833,
+       2.75
+      ]
+     },
+     "layout": {
+      "median": 4.125,
+      "min": 3.5,
+      "max": 4.833,
+      "blockMeans": [
+       4.417,
+       3.667,
+       4.25,
+       4.583,
+       3.5,
+       4.833,
+       4,
+       4
+      ]
+     },
+     "trace": {
+      "elements": 183,
+      "buttons": 23,
+      "palette": 0,
+      "costume": 4
+     }
+    },
+    "after": {
+     "javascript": {
+      "median": 1.292,
+      "min": 1.083,
+      "max": 2.083,
+      "blockMeans": [
+       1.833,
+       1.083,
+       2.083,
+       1.25,
+       1.25,
+       1.5,
+       1.25,
+       1.333
+      ]
+     },
+     "layout": {
+      "median": 2.417,
+      "min": 2.167,
+      "max": 3.5,
+      "blockMeans": [
+       2.667,
+       2.333,
+       3.5,
+       2.417,
+       2.417,
+       2.75,
+       2.167,
+       2.333
+      ]
+     },
+     "trace": {
+      "elements": 60,
+      "buttons": 13,
+      "palette": 0,
+      "costume": 4
+     }
+    },
+    "wins": 8,
+    "delta": 1.708
+   },
+   "390": {
+    "before": {
+     "javascript": {
+      "median": 3,
+      "min": 2.667,
+      "max": 4.333,
+      "blockMeans": [
+       3.333,
+       4.333,
+       2.917,
+       3.5,
+       3.083,
+       2.75,
+       2.667,
+       2.833
+      ]
+     },
+     "layout": {
+      "median": 4.25,
+      "min": 3.75,
+      "max": 5.5,
+      "blockMeans": [
+       4.583,
+       5.5,
+       3.917,
+       4.75,
+       4.5,
+       3.833,
+       3.75,
+       4
+      ]
+     },
+     "trace": {
+      "elements": 183,
+      "buttons": 23,
+      "palette": 0,
+      "costume": 4
+     }
+    },
+    "after": {
+     "javascript": {
+      "median": 1.458,
+      "min": 1.167,
+      "max": 1.75,
+      "blockMeans": [
+       1.5,
+       1.667,
+       1.333,
+       1.167,
+       1.333,
+       1.75,
+       1.417,
+       1.667
+      ]
+     },
+     "layout": {
+      "median": 2.75,
+      "min": 2.333,
+      "max": 3.167,
+      "blockMeans": [
+       2.833,
+       2.917,
+       2.5,
+       2.333,
+       2.667,
+       3.167,
+       2.417,
+       2.833
+      ]
+     },
+     "trace": {
+      "elements": 60,
+      "buttons": 13,
+      "palette": 0,
+      "costume": 4
+     }
+    },
+    "wins": 8,
+    "delta": 1.5
+   },
+   "844": {
+    "before": {
+     "javascript": {
+      "median": 2.958,
+      "min": 2.5,
+      "max": 3.75,
+      "blockMeans": [
+       3.083,
+       3.167,
+       3.75,
+       2.917,
+       2.667,
+       2.833,
+       2.5,
+       3
+      ]
+     },
+     "layout": {
+      "median": 4.208,
+      "min": 3.75,
+      "max": 5,
+      "blockMeans": [
+       4.333,
+       4.333,
+       5,
+       4.333,
+       3.75,
+       4,
+       4,
+       4.083
+      ]
+     },
+     "trace": {
+      "elements": 183,
+      "buttons": 23,
+      "palette": 0,
+      "costume": 4
+     }
+    },
+    "after": {
+     "javascript": {
+      "median": 1.542,
+      "min": 1.083,
+      "max": 2.083,
+      "blockMeans": [
+       1.833,
+       1.083,
+       1.417,
+       1.833,
+       1.667,
+       2.083,
+       1.333,
+       1.25
+      ]
+     },
+     "layout": {
+      "median": 2.75,
+      "min": 2.333,
+      "max": 4.25,
+      "blockMeans": [
+       3.25,
+       2.333,
+       2.583,
+       3.417,
+       2.917,
+       4.25,
+       2.583,
+       2.583
+      ]
+     },
+     "trace": {
+      "elements": 60,
+      "buttons": 13,
+      "palette": 0,
+      "costume": 4
+     }
+    },
+    "wins": 7,
+    "delta": 1.458
+   }
+  },
+  "delta": 1.5
+ },
+ {
+  "mode": "dex",
+  "task": "alpha",
+  "result": {
+   "320": {
+    "before": {
+     "javascript": {
+      "median": 3.625,
+      "min": 2.417,
+      "max": 4.333,
+      "blockMeans": [
+       4,
+       4.333,
+       4.083,
+       3.25,
+       2.417,
+       3.083,
+       4.25,
+       2.667
+      ]
+     },
+     "layout": {
+      "median": 3.958,
+      "min": 2.75,
+      "max": 4.833,
+      "blockMeans": [
+       4.5,
+       4.833,
+       4.333,
+       3.583,
+       2.75,
+       3.167,
+       4.583,
+       3.167
+      ]
+     },
+     "trace": {
+      "elements": 864,
+      "buttons": 220,
+      "palette": 203,
+      "costume": 0
+     }
+    },
+    "after": {
+     "javascript": {
+      "median": 2.458,
+      "min": 2.083,
+      "max": 3.583,
+      "blockMeans": [
+       2.25,
+       2.75,
+       3.583,
+       2.167,
+       2.167,
+       2.667,
+       2.083,
+       3.417
+      ]
+     },
+     "layout": {
+      "median": 2.833,
+      "min": 2.333,
+      "max": 3.917,
+      "blockMeans": [
+       2.583,
+       3.167,
+       3.917,
+       2.5,
+       2.5,
+       3.083,
+       2.333,
+       3.75
+      ]
+     },
+     "trace": {
+      "elements": 241,
+      "buttons": 17,
+      "palette": 0,
+      "costume": 0
+     }
+    },
+    "wins": 7,
+    "delta": 1.125
+   },
+   "390": {
+    "before": {
+     "javascript": {
+      "median": 3.333,
+      "min": 2.917,
+      "max": 8.5,
+      "blockMeans": [
+       3.333,
+       3.333,
+       8.5,
+       3.583,
+       3,
+       3.25,
+       2.917,
+       4.167
+      ]
+     },
+     "layout": {
+      "median": 3.708,
+      "min": 3.167,
+      "max": 9.25,
+      "blockMeans": [
+       3.583,
+       4,
+       9.25,
+       3.75,
+       3.333,
+       3.667,
+       3.167,
+       4.417
+      ]
+     },
+     "trace": {
+      "elements": 864,
+      "buttons": 220,
+      "palette": 203,
+      "costume": 0
+     }
+    },
+    "after": {
+     "javascript": {
+      "median": 2.333,
+      "min": 2.083,
+      "max": 3,
+      "blockMeans": [
+       2.25,
+       2.417,
+       2.25,
+       2.833,
+       3,
+       2.667,
+       2.083,
+       2.25
+      ]
+     },
+     "layout": {
+      "median": 2.583,
+      "min": 2.417,
+      "max": 3.5,
+      "blockMeans": [
+       2.5,
+       2.583,
+       2.5,
+       3.083,
+       3.5,
+       3.083,
+       2.417,
+       2.583
+      ]
+     },
+     "trace": {
+      "elements": 241,
+      "buttons": 17,
+      "palette": 0,
+      "costume": 0
+     }
+    },
+    "wins": 7,
+    "delta": 1.125
+   },
+   "844": {
+    "before": {
+     "javascript": {
+      "median": 3.125,
+      "min": 2.75,
+      "max": 3.833,
+      "blockMeans": [
+       3.667,
+       3.833,
+       3,
+       3,
+       2.75,
+       3.167,
+       3.333,
+       3.083
+      ]
+     },
+     "layout": {
+      "median": 3.5,
+      "min": 3.167,
+      "max": 4.583,
+      "blockMeans": [
+       4.083,
+       4.583,
+       3.417,
+       3.25,
+       3.167,
+       3.75,
+       3.583,
+       3.333
+      ]
+     },
+     "trace": {
+      "elements": 864,
+      "buttons": 220,
+      "palette": 203,
+      "costume": 0
+     }
+    },
+    "after": {
+     "javascript": {
+      "median": 2.458,
+      "min": 2,
+      "max": 3.333,
+      "blockMeans": [
+       2.75,
+       2.167,
+       2.5,
+       3.333,
+       2.417,
+       2,
+       2.417,
+       2.5
+      ]
+     },
+     "layout": {
+      "median": 2.875,
+      "min": 2.333,
+      "max": 3.667,
+      "blockMeans": [
+       3.083,
+       2.417,
+       2.917,
+       3.667,
+       2.833,
+       2.333,
+       2.75,
+       2.917
+      ]
+     },
+     "trace": {
+      "elements": 240,
+      "buttons": 17,
+      "palette": 0,
+      "costume": 0
+     }
+    },
+    "wins": 7,
+    "delta": 0.625
+   }
+  },
+  "delta": 1.125
+ },
+ {
+  "mode": "tab",
+  "task": "mount",
+  "result": {
+   "320": {
+    "before": {
+     "javascript": {
+      "median": 4.667,
+      "min": 4.25,
+      "max": 8.75,
+      "blockMeans": [
+       8.75,
+       4.583,
+       5.417,
+       4.75,
+       5.75,
+       4.5,
+       4.5,
+       4.25
+      ]
+     },
+     "layout": {
+      "median": 7.958,
+      "min": 7.333,
+      "max": 12.917,
+      "blockMeans": [
+       12.917,
+       7.583,
+       10.333,
+       7.917,
+       9,
+       7.583,
+       8,
+       7.333
+      ]
+     },
+     "trace": {
+      "elements": 606,
+      "buttons": 76,
+      "palette": 29,
+      "costume": 0
+     }
+    },
+    "after": {
+     "javascript": {
+      "median": 4.917,
+      "min": 4.083,
+      "max": 9.75,
+      "blockMeans": [
+       4.667,
+       5.083,
+       4.75,
+       5.083,
+       4.583,
+       9.75,
+       5.167,
+       4.083
+      ]
+     },
+     "layout": {
+      "median": 8,
+      "min": 6.917,
+      "max": 13.917,
+      "blockMeans": [
+       8,
+       8.417,
+       8,
+       8,
+       7.833,
+       13.917,
+       8.583,
+       6.917
+      ]
+     },
+     "trace": {
+      "elements": 607,
+      "buttons": 76,
+      "palette": 29,
+      "costume": 0
+     }
+    },
+    "wins": 4,
+    "delta": -0.042
+   },
+   "390": {
+    "before": {
+     "javascript": {
+      "median": 5.5,
+      "min": 4.167,
+      "max": 9.167,
+      "blockMeans": [
+       5.583,
+       7.083,
+       4.167,
+       5.417,
+       6.167,
+       5.083,
+       4.75,
+       9.167
+      ]
+     },
+     "layout": {
+      "median": 9.542,
+      "min": 7.667,
+      "max": 16.833,
+      "blockMeans": [
+       9.667,
+       11,
+       7.667,
+       9.417,
+       10.083,
+       9,
+       8.833,
+       16.833
+      ]
+     },
+     "trace": {
+      "elements": 606,
+      "buttons": 76,
+      "palette": 29,
+      "costume": 0
+     }
+    },
+    "after": {
+     "javascript": {
+      "median": 5.375,
+      "min": 4.333,
+      "max": 7.083,
+      "blockMeans": [
+       5.25,
+       5.917,
+       5.417,
+       5.167,
+       5.917,
+       7.083,
+       5.333,
+       4.333
+      ]
+     },
+     "layout": {
+      "median": 8.583,
+      "min": 7.333,
+      "max": 11.25,
+      "blockMeans": [
+       8.5,
+       9.333,
+       8.333,
+       8.25,
+       9.583,
+       11.25,
+       8.667,
+       7.333
+      ]
+     },
+     "trace": {
+      "elements": 609,
+      "buttons": 76,
+      "palette": 29,
+      "costume": 0
+     }
+    },
+    "wins": 6,
+    "delta": 0.959
+   },
+   "844": {
+    "before": {
+     "javascript": {
+      "median": 7.25,
+      "min": 5.167,
+      "max": 9.5,
+      "blockMeans": [
+       5.583,
+       7.417,
+       5.167,
+       9.5,
+       5.417,
+       7.75,
+       7.833,
+       7.083
+      ]
+     },
+     "layout": {
+      "median": 13.792,
+      "min": 8.667,
+      "max": 18.5,
+      "blockMeans": [
+       9.583,
+       18.5,
+       9.167,
+       15.75,
+       8.667,
+       14.083,
+       13.917,
+       13.667
+      ]
+     },
+     "trace": {
+      "elements": 606,
+      "buttons": 76,
+      "palette": 29,
+      "costume": 0
+     }
+    },
+    "after": {
+     "javascript": {
+      "median": 7.375,
+      "min": 4.417,
+      "max": 10.333,
+      "blockMeans": [
+       10.333,
+       5.5,
+       4.417,
+       7.917,
+       5,
+       7.083,
+       9.833,
+       7.667
+      ]
+     },
+     "layout": {
+      "median": 12.625,
+      "min": 7.167,
+      "max": 17.083,
+      "blockMeans": [
+       14.667,
+       8.833,
+       7.167,
+       13.917,
+       9.25,
+       11.333,
+       17.083,
+       14.25
+      ]
+     },
+     "trace": {
+      "elements": 607,
+      "buttons": 76,
+      "palette": 29,
+      "costume": 0
+     }
+    },
+    "wins": 4,
+    "delta": 1.167
+   }
+  },
+  "delta": 0.959
+ },
+ {
+  "mode": "dex",
+  "task": "color",
+  "result": {
+   "320": {
+    "before": {
+     "javascript": {
+      "median": 2.833,
+      "min": 2.333,
+      "max": 3.583,
+      "blockMeans": [
+       2.667,
+       2.833,
+       3.167,
+       2.833,
+       2.333,
+       3.583,
+       2.667,
+       2.833
+      ]
+     },
+     "layout": {
+      "median": 3,
+      "min": 2.5,
+      "max": 3.75,
+      "blockMeans": [
+       2.917,
+       3,
+       3.417,
+       3,
+       2.5,
+       3.75,
+       2.917,
+       3
+      ]
+     },
+     "trace": {
+      "elements": 864,
+      "buttons": 220,
+      "palette": 203,
+      "costume": 0
+     }
+    },
+    "after": {
+     "javascript": {
+      "median": 2.333,
+      "min": 1.833,
+      "max": 2.917,
+      "blockMeans": [
+       2.333,
+       2.917,
+       2.5,
+       2.333,
+       1.833,
+       2.917,
+       2,
+       2.25
+      ]
+     },
+     "layout": {
+      "median": 2.625,
+      "min": 2.25,
+      "max": 3.333,
+      "blockMeans": [
+       2.5,
+       3.333,
+       2.75,
+       2.5,
+       2.25,
+       3.083,
+       2.417,
+       2.75
+      ]
+     },
+     "trace": {
+      "elements": 277,
+      "buttons": 46,
+      "palette": 29,
+      "costume": 0
+     }
+    },
+    "wins": 7,
+    "delta": 0.375
+   },
+   "390": {
+    "before": {
+     "javascript": {
+      "median": 2.708,
+      "min": 2.167,
+      "max": 6.833,
+      "blockMeans": [
+       2.667,
+       2.167,
+       2.75,
+       2.833,
+       6.833,
+       2.333,
+       2.75,
+       2.5
+      ]
+     },
+     "layout": {
+      "median": 2.917,
+      "min": 2.417,
+      "max": 7.167,
+      "blockMeans": [
+       2.833,
+       2.417,
+       2.917,
+       3.083,
+       7.167,
+       2.917,
+       2.917,
+       2.667
+      ]
+     },
+     "trace": {
+      "elements": 864,
+      "buttons": 220,
+      "palette": 203,
+      "costume": 0
+     }
+    },
+    "after": {
+     "javascript": {
+      "median": 2.125,
+      "min": 1.917,
+      "max": 2.417,
+      "blockMeans": [
+       2.25,
+       2.083,
+       2.417,
+       2.25,
+       2.167,
+       2.083,
+       1.917,
+       2
+      ]
+     },
+     "layout": {
+      "median": 2.333,
+      "min": 2.167,
+      "max": 2.583,
+      "blockMeans": [
+       2.583,
+       2.333,
+       2.583,
+       2.583,
+       2.167,
+       2.25,
+       2.333,
+       2.25
+      ]
+     },
+     "trace": {
+      "elements": 277,
+      "buttons": 46,
+      "palette": 29,
+      "costume": 0
+     }
+    },
+    "wins": 8,
+    "delta": 0.584
+   },
+   "844": {
+    "before": {
+     "javascript": {
+      "median": 2.625,
+      "min": 2.25,
+      "max": 3.917,
+      "blockMeans": [
+       3.917,
+       2.583,
+       2.417,
+       2.667,
+       2.25,
+       2.333,
+       3,
+       3
+      ]
+     },
+     "layout": {
+      "median": 2.75,
+      "min": 2.583,
+      "max": 4.167,
+      "blockMeans": [
+       4.167,
+       2.667,
+       2.75,
+       2.75,
+       2.583,
+       2.583,
+       3.083,
+       3.083
+      ]
+     },
+     "trace": {
+      "elements": 864,
+      "buttons": 220,
+      "palette": 203,
+      "costume": 0
+     }
+    },
+    "after": {
+     "javascript": {
+      "median": 2.208,
+      "min": 1.5,
+      "max": 6.167,
+      "blockMeans": [
+       2.833,
+       2,
+       6.167,
+       1.917,
+       1.5,
+       1.833,
+       5,
+       2.417
+      ]
+     },
+     "layout": {
+      "median": 2.417,
+      "min": 2,
+      "max": 6.5,
+      "blockMeans": [
+       2.917,
+       2.25,
+       6.5,
+       2.25,
+       2,
+       2.083,
+       5.5,
+       2.583
+      ]
+     },
+     "trace": {
+      "elements": 276,
+      "buttons": 46,
+      "palette": 29,
+      "costume": 0
+     }
+    },
+    "wins": 6,
+    "delta": 0.333
+   }
+  },
+  "delta": 0.375
+ },
+ {
+  "mode": "tab",
+  "task": "color",
+  "result": {
+   "320": {
+    "before": {
+     "javascript": {
+      "median": 3.583,
+      "min": 3.25,
+      "max": 6.417,
+      "blockMeans": [
+       4.167,
+       6.417,
+       3.5,
+       4.167,
+       3.5,
+       3.5,
+       3.667,
+       3.25
+      ]
+     },
+     "layout": {
+      "median": 4,
+      "min": 3.583,
+      "max": 6.833,
+      "blockMeans": [
+       4.5,
+       6.833,
+       4,
+       4.417,
+       3.917,
+       3.667,
+       4,
+       3.583
+      ]
+     },
+     "trace": {
+      "elements": 606,
+      "buttons": 76,
+      "palette": 29,
+      "costume": 0
+     }
+    },
+    "after": {
+     "javascript": {
+      "median": 3.667,
+      "min": 3.083,
+      "max": 4.25,
+      "blockMeans": [
+       3.583,
+       3.75,
+       3.917,
+       3.583,
+       3.25,
+       3.083,
+       4.25,
+       3.917
+      ]
+     },
+     "layout": {
+      "median": 3.958,
+      "min": 3.333,
+      "max": 4.417,
+      "blockMeans": [
+       3.833,
+       4.083,
+       4.167,
+       3.75,
+       3.75,
+       3.333,
+       4.417,
+       4.25
+      ]
+     },
+     "trace": {
+      "elements": 553,
+      "buttons": 76,
+      "palette": 29,
+      "costume": 0
+     }
+    },
+    "wins": 5,
+    "delta": 0.042
+   },
+   "390": {
+    "before": {
+     "javascript": {
+      "median": 3.625,
+      "min": 2.917,
+      "max": 5.917,
+      "blockMeans": [
+       4.5,
+       4.5,
+       3.5,
+       3.583,
+       3.667,
+       2.917,
+       3.583,
+       5.917
+      ]
+     },
+     "layout": {
+      "median": 4,
+      "min": 3.417,
+      "max": 6.333,
+      "blockMeans": [
+       4.833,
+       4.75,
+       3.75,
+       4,
+       4,
+       3.417,
+       3.833,
+       6.333
+      ]
+     },
+     "trace": {
+      "elements": 606,
+      "buttons": 76,
+      "palette": 29,
+      "costume": 0
+     }
+    },
+    "after": {
+     "javascript": {
+      "median": 3.708,
+      "min": 3.417,
+      "max": 4.333,
+      "blockMeans": [
+       3.583,
+       4.25,
+       3.667,
+       4.167,
+       3.75,
+       4.333,
+       3.5,
+       3.417
+      ]
+     },
+     "layout": {
+      "median": 4,
+      "min": 3.75,
+      "max": 4.75,
+      "blockMeans": [
+       3.75,
+       4.75,
+       4,
+       4.5,
+       3.917,
+       4.5,
+       4,
+       3.833
+      ]
+     },
+     "trace": {
+      "elements": 555,
+      "buttons": 76,
+      "palette": 29,
+      "costume": 0
+     }
+    },
+    "wins": 3,
+    "delta": 0
+   },
+   "844": {
+    "before": {
+     "javascript": {
+      "median": 5.375,
+      "min": 3.917,
+      "max": 8.25,
+      "blockMeans": [
+       5,
+       5.25,
+       3.917,
+       8.25,
+       5.5,
+       5.583,
+       5.833,
+       4.75
+      ]
+     },
+     "layout": {
+      "median": 5.667,
+      "min": 4.167,
+      "max": 8.833,
+      "blockMeans": [
+       5.25,
+       5.5,
+       4.167,
+       8.833,
+       5.833,
+       6.083,
+       6.333,
+       4.917
+      ]
+     },
+     "trace": {
+      "elements": 606,
+      "buttons": 76,
+      "palette": 29,
+      "costume": 0
+     }
+    },
+    "after": {
+     "javascript": {
+      "median": 4.833,
+      "min": 3.25,
+      "max": 9.917,
+      "blockMeans": [
+       4,
+       5.583,
+       4.667,
+       9.917,
+       3.25,
+       4.417,
+       5,
+       5.083
+      ]
+     },
+     "layout": {
+      "median": 5.208,
+      "min": 3.25,
+      "max": 10.167,
+      "blockMeans": [
+       4.417,
+       5.833,
+       4.917,
+       10.167,
+       3.25,
+       4.75,
+       5.667,
+       5.5
+      ]
+     },
+     "trace": {
+      "elements": 553,
+      "buttons": 76,
+      "palette": 29,
+      "costume": 0
+     }
+    },
+    "wins": 4,
+    "delta": 0.459
+   }
+  },
+  "delta": 0.042
+ },
+ {
+  "mode": "tab",
+  "task": "alpha",
+  "result": {
+   "320": {
+    "before": {
+     "javascript": {
+      "median": 3.583,
+      "min": 3.5,
+      "max": 4.167,
+      "blockMeans": [
+       3.917,
+       3.5,
+       3.583,
+       3.667,
+       3.583,
+       3.583,
+       3.5,
+       4.167
+      ]
+     },
+     "layout": {
+      "median": 3.958,
+      "min": 3.667,
+      "max": 4.333,
+      "blockMeans": [
+       4.25,
+       3.917,
+       4,
+       4.083,
+       3.833,
+       3.917,
+       3.667,
+       4.333
+      ]
+     },
+     "trace": {
+      "elements": 606,
+      "buttons": 76,
+      "palette": 29,
+      "costume": 0
+     }
+    },
+    "after": {
+     "javascript": {
+      "median": 3.625,
+      "min": 3.167,
+      "max": 4.333,
+      "blockMeans": [
+       3.5,
+       3.667,
+       4.333,
+       3.583,
+       3.417,
+       4,
+       3.75,
+       3.167
+      ]
+     },
+     "layout": {
+      "median": 3.958,
+      "min": 3.25,
+      "max": 4.917,
+      "blockMeans": [
+       3.833,
+       3.917,
+       4.917,
+       4,
+       3.667,
+       4.25,
+       4,
+       3.25
+      ]
+     },
+     "trace": {
+      "elements": 517,
+      "buttons": 47,
+      "palette": 0,
+      "costume": 0
+     }
+    },
+    "wins": 4,
+    "delta": 0
+   },
+   "390": {
+    "before": {
+     "javascript": {
+      "median": 3.917,
+      "min": 3.667,
+      "max": 6.083,
+      "blockMeans": [
+       3.833,
+       3.917,
+       3.917,
+       4.667,
+       6.083,
+       3.667,
+       4.667,
+       3.833
+      ]
+     },
+     "layout": {
+      "median": 4.333,
+      "min": 3.917,
+      "max": 6.417,
+      "blockMeans": [
+       4.417,
+       4.25,
+       4.167,
+       4.917,
+       6.417,
+       3.917,
+       4.833,
+       4.083
+      ]
+     },
+     "trace": {
+      "elements": 606,
+      "buttons": 76,
+      "palette": 29,
+      "costume": 0
+     }
+    },
+    "after": {
+     "javascript": {
+      "median": 4.042,
+      "min": 3.583,
+      "max": 5.667,
+      "blockMeans": [
+       3.75,
+       4,
+       4,
+       5.667,
+       4.25,
+       4.083,
+       4.583,
+       3.583
+      ]
+     },
+     "layout": {
+      "median": 4.333,
+      "min": 3.917,
+      "max": 5.917,
+      "blockMeans": [
+       4.083,
+       4.333,
+       4.417,
+       5.917,
+       4.333,
+       4.167,
+       5,
+       3.917
+      ]
+     },
+     "trace": {
+      "elements": 519,
+      "buttons": 47,
+      "palette": 0,
+      "costume": 0
+     }
+    },
+    "wins": 3,
+    "delta": 0
+   },
+   "844": {
+    "before": {
+     "javascript": {
+      "median": 4.875,
+      "min": 4,
+      "max": 6.5,
+      "blockMeans": [
+       5,
+       4.583,
+       4,
+       6.5,
+       6,
+       4.083,
+       4.917,
+       4.833
+      ]
+     },
+     "layout": {
+      "median": 5.417,
+      "min": 4.417,
+      "max": 6.917,
+      "blockMeans": [
+       5.5,
+       4.833,
+       4.417,
+       6.917,
+       6.333,
+       4.583,
+       5.75,
+       5.333
+      ]
+     },
+     "trace": {
+      "elements": 606,
+      "buttons": 76,
+      "palette": 29,
+      "costume": 0
+     }
+    },
+    "after": {
+     "javascript": {
+      "median": 5.292,
+      "min": 3.667,
+      "max": 7.333,
+      "blockMeans": [
+       3.667,
+       4.583,
+       4.167,
+       6.167,
+       4.167,
+       6.25,
+       6,
+       7.333
+      ]
+     },
+     "layout": {
+      "median": 5.75,
+      "min": 3.917,
+      "max": 7.75,
+      "blockMeans": [
+       3.917,
+       4.833,
+       4.417,
+       7,
+       4.417,
+       6.667,
+       6.667,
+       7.75
+      ]
+     },
+     "trace": {
+      "elements": 517,
+      "buttons": 47,
+      "palette": 0,
+      "costume": 0
+     }
+    },
+    "wins": 2,
+    "delta": -0.333
+   }
+  },
+  "delta": 0
+ },
+ {
+  "mode": "wear",
+  "task": "mount",
+  "result": {
+   "320": {
+    "before": {
+     "javascript": {
+      "median": 3.083,
+      "min": 2.583,
+      "max": 3.667,
+      "blockMeans": [
+       3.417,
+       3.667,
+       2.75,
+       3.083,
+       3,
+       3.667,
+       3.083,
+       2.583
+      ]
+     },
+     "layout": {
+      "median": 5.792,
+      "min": 4.833,
+      "max": 6.167,
+      "blockMeans": [
+       5.917,
+       6.083,
+       5.083,
+       5.5,
+       5.833,
+       6.167,
+       5.75,
+       4.833
+      ]
+     },
+     "trace": {
+      "elements": 183,
+      "buttons": 23,
+      "palette": 0,
+      "costume": 4
+     }
+    },
+    "after": {
+     "javascript": {
+      "median": 3.292,
+      "min": 2.75,
+      "max": 3.667,
+      "blockMeans": [
+       3.25,
+       3.333,
+       3.417,
+       3.25,
+       3.667,
+       3.583,
+       2.75,
+       2.917
+      ]
+     },
+     "layout": {
+      "median": 6.042,
+      "min": 5.083,
+      "max": 6.5,
+      "blockMeans": [
+       5.917,
+       6.167,
+       6.333,
+       5.5,
+       6.417,
+       6.5,
+       5.083,
+       5.417
+      ]
+     },
+     "trace": {
+      "elements": 185,
+      "buttons": 23,
+      "palette": 0,
+      "costume": 4
+     }
+    },
+    "wins": 1,
+    "delta": -0.25
+   },
+   "390": {
+    "before": {
+     "javascript": {
+      "median": 3.333,
+      "min": 3.083,
+      "max": 5.417,
+      "blockMeans": [
+       5.417,
+       3.75,
+       3.083,
+       3.333,
+       3.333,
+       3.583,
+       3.25,
+       3.167
+      ]
+     },
+     "layout": {
+      "median": 6.042,
+      "min": 5.417,
+      "max": 9.833,
+      "blockMeans": [
+       9.833,
+       6.833,
+       5.5,
+       6,
+       6.083,
+       6,
+       5.417,
+       6.083
+      ]
+     },
+     "trace": {
+      "elements": 183,
+      "buttons": 23,
+      "palette": 0,
+      "costume": 4
+     }
+    },
+    "after": {
+     "javascript": {
+      "median": 3.458,
+      "min": 2.917,
+      "max": 3.667,
+      "blockMeans": [
+       3.5,
+       3.417,
+       3.583,
+       2.917,
+       3.167,
+       3.5,
+       3.25,
+       3.667
+      ]
+     },
+     "layout": {
+      "median": 6.25,
+      "min": 5.417,
+      "max": 7.25,
+      "blockMeans": [
+       6.167,
+       6.417,
+       7.25,
+       5.417,
+       6.25,
+       6.75,
+       5.833,
+       6.25
+      ]
+     },
+     "trace": {
+      "elements": 185,
+      "buttons": 23,
+      "palette": 0,
+      "costume": 4
+     }
+    },
+    "wins": 3,
+    "delta": -0.208
+   },
+   "844": {
+    "before": {
+     "javascript": {
+      "median": 3.375,
+      "min": 2.833,
+      "max": 3.583,
+      "blockMeans": [
+       3.5,
+       3.583,
+       3.417,
+       3,
+       3.417,
+       3,
+       2.833,
+       3.333
+      ]
+     },
+     "layout": {
+      "median": 5.75,
+      "min": 5.25,
+      "max": 6.917,
+      "blockMeans": [
+       5.833,
+       6.417,
+       5.667,
+       5.333,
+       6.083,
+       5.5,
+       5.25,
+       6.917
+      ]
+     },
+     "trace": {
+      "elements": 183,
+      "buttons": 23,
+      "palette": 0,
+      "costume": 4
+     }
+    },
+    "after": {
+     "javascript": {
+      "median": 3.583,
+      "min": 2.917,
+      "max": 5.333,
+      "blockMeans": [
+       3.917,
+       3.417,
+       4,
+       3.333,
+       3.75,
+       5.333,
+       3,
+       2.917
+      ]
+     },
+     "layout": {
+      "median": 6.458,
+      "min": 5.5,
+      "max": 11.5,
+      "blockMeans": [
+       6.75,
+       6,
+       6.833,
+       6.167,
+       7.333,
+       11.5,
+       5.5,
+       5.75
+      ]
+     },
+     "trace": {
+      "elements": 185,
+      "buttons": 23,
+      "palette": 0,
+      "costume": 4
+     }
+    },
+    "wins": 2,
+    "delta": -0.708
+   }
+  },
+  "delta": -0.25
+ }
+]

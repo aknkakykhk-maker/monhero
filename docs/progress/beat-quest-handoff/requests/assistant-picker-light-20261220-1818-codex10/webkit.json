@@ -1,0 +1,3899 @@
+{
+ "320": {
+  "wear": {
+   "W": 320,
+   "H": 568,
+   "engine": "WebKit",
+   "browser": "26.5",
+   "errors": [],
+   "exceptions": [],
+   "steps": [
+    {
+     "catalog": {
+      "mua": [
+       [
+        "original",
+        "true",
+        "no"
+       ],
+       [
+        "mua_halloween_2026",
+        "false",
+        "no"
+       ],
+       [
+        "mua_card_master_v1",
+        "false",
+        "yes"
+       ],
+       [
+        "mua_santa_2026",
+        "false",
+        "yes"
+       ]
+      ],
+      "kiki": [
+       [
+        "original",
+        "false",
+        "no"
+       ],
+       [
+        "kiki_halloween_2026",
+        "true",
+        "no"
+       ],
+       [
+        "kiki_twintail_v1",
+        "false",
+        "yes"
+       ],
+       [
+        "kiki_santa_2026",
+        "false",
+        "yes"
+       ]
+      ],
+      "momosuke": [
+       [
+        "original",
+        "true",
+        "no"
+       ],
+       [
+        "momosuke_halloween_2026",
+        "false",
+        "yes"
+       ],
+       [
+        "momosuke_santa_2026",
+        "false",
+        "yes"
+       ]
+      ],
+      "dra": [
+       [
+        "original",
+        "true",
+        "no"
+       ],
+       [
+        "dra_santa_2026",
+        "false",
+        "yes"
+       ]
+      ],
+      "atsu": [
+       [
+        "original",
+        "true",
+        "no"
+       ],
+       [
+        "atsu_santa_2026",
+        "false",
+        "yes"
+       ]
+      ],
+      "kyuko": [
+       [
+        "original",
+        "true",
+        "no"
+       ],
+       [
+        "kyuko_winter_v1",
+        "false",
+        "yes"
+       ],
+       [
+        "kyuko_santa_2026",
+        "false",
+        "yes"
+       ]
+      ],
+      "sorashido": [
+       [
+        "original",
+        "true",
+        "no"
+       ],
+       [
+        "sorashido_hosei_v1",
+        "false",
+        "no"
+       ],
+       [
+        "sorashido_santa_2026",
+        "false",
+        "yes"
+       ]
+      ],
+      "erubin": [
+       [
+        "original",
+        "true",
+        "no"
+       ],
+       [
+        "erubin_sekiyuou_v1",
+        "false",
+        "no"
+       ],
+       [
+        "erubin_santa_2026",
+        "false",
+        "yes"
+       ]
+      ]
+     }
+    },
+    {
+     "kiki": "kiki_halloween_2026",
+     "mua": "mua_halloween_2026"
+    },
+    "restored and reopened"
+   ],
+   "storage": {
+    "mh_assistant_costume_owned_v1": [
+     "mua_halloween_2026",
+     "kiki_halloween_2026"
+    ],
+    "mh_assistant_costume_worn_v1": {
+     "kiki": "kiki_halloween_2026"
+    },
+    "mh_masu_mons": [
+     {
+      "id": "flo-1",
+      "baseId": "Floriel",
+      "name": "ハナ",
+      "bondXp": 1755,
+      "createdAt": 1797753600000,
+      "colors": [
+       "pink_light@90",
+       "pink@70",
+       "magenta_light@85",
+       "red_light@60",
+       "yellow_light@85",
+       "magenta@60",
+       "purple@80"
+      ],
+      "colorsBefore": [
+       "sky_light@60",
+       "purple@75",
+       "blue_light@80",
+       "blue@85",
+       "purple_light@85"
+      ],
+      "autoRepeatBreakthroughMode": "off",
+      "autoRepeatBreakthroughLevel": 0,
+      "autoEnhance": {
+       "version": 0,
+       "enabled": false,
+       "order": [
+        "hp",
+        "atk",
+        "def",
+        "guts",
+        "apt0",
+        "apt1",
+        "apt2",
+        "apt3"
+       ],
+       "statTargets": {
+        "hp": 0,
+        "atk": 0,
+        "def": 0,
+        "guts": 0
+       },
+       "aptLimits": [
+        null,
+        null,
+        null,
+        null
+       ],
+       "distribution": "even"
+      },
+      "rebirthCount": 0,
+      "reincarnateCount": 0,
+      "reincarnateBonusPoints": 0,
+      "inheritedReincarnateBonusPoints": 0,
+      "inheritedReincarnateCount": 0,
+      "levelCap": 30,
+      "soulRankStage": 0,
+      "soulPointMaxReachedLevel": 500,
+      "soulTraitLevels": {},
+      "transcended": false,
+      "transcendPoints": 0,
+      "transcendStatPoints": {
+       "hp": 0,
+       "atk": 0,
+       "def": 0,
+       "guts": 0
+      },
+      "transcendAptBoosts": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "uniqueSkillLevels": {},
+      "uniqueSkillPoints": 0,
+      "inheritedUniques": [],
+      "distAptPoints": 29
+     }
+    ],
+    "mh_owned_items": {
+     "dye_mock": 5
+    }
+   },
+   "after": {
+    "mh_assistant_costume_owned_v1": [
+     "mua_halloween_2026",
+     "kiki_halloween_2026"
+    ],
+    "mh_assistant_costume_worn_v1": {
+     "kiki": "kiki_halloween_2026"
+    },
+    "mh_masu_mons": [
+     {
+      "id": "flo-1",
+      "baseId": "Floriel",
+      "name": "ハナ",
+      "bondXp": 1755,
+      "createdAt": 1797753600000,
+      "colors": [
+       "pink_light@90",
+       "pink@70",
+       "magenta_light@85",
+       "red_light@60",
+       "yellow_light@85",
+       "magenta@60",
+       "purple@80"
+      ],
+      "colorsBefore": [
+       "sky_light@60",
+       "purple@75",
+       "blue_light@80",
+       "blue@85",
+       "purple_light@85"
+      ],
+      "autoRepeatBreakthroughMode": "off",
+      "autoRepeatBreakthroughLevel": 0,
+      "autoEnhance": {
+       "version": 0,
+       "enabled": false,
+       "order": [
+        "hp",
+        "atk",
+        "def",
+        "guts",
+        "apt0",
+        "apt1",
+        "apt2",
+        "apt3"
+       ],
+       "statTargets": {
+        "hp": 0,
+        "atk": 0,
+        "def": 0,
+        "guts": 0
+       },
+       "aptLimits": [
+        null,
+        null,
+        null,
+        null
+       ],
+       "distribution": "even"
+      },
+      "rebirthCount": 0,
+      "reincarnateCount": 0,
+      "reincarnateBonusPoints": 0,
+      "inheritedReincarnateBonusPoints": 0,
+      "inheritedReincarnateCount": 0,
+      "levelCap": 30,
+      "soulRankStage": 0,
+      "soulPointMaxReachedLevel": 500,
+      "soulTraitLevels": {},
+      "transcended": false,
+      "transcendPoints": 0,
+      "transcendStatPoints": {
+       "hp": 0,
+       "atk": 0,
+       "def": 0,
+       "guts": 0
+      },
+      "transcendAptBoosts": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "uniqueSkillLevels": {},
+      "uniqueSkillPoints": 0,
+      "inheritedUniques": [],
+      "distAptPoints": 29
+     }
+    ],
+    "mh_owned_items": {
+     "dye_mock": 5
+    }
+   },
+   "screens": [
+    {
+     "name": "wear-default",
+     "volume": {
+      "want": {
+       "bgm": 0.011468248,
+       "se": 0.15746400000000002,
+       "amb": 0.15746400000000002,
+       "clock": 0.15746400000000002
+      },
+      "node": {
+       "bgm": 0.011468248441815376,
+       "se": 0.15746400000000002,
+       "amb": null,
+       "clock": null
+      },
+      "game100": {
+       "bgm": 0.55,
+       "se": 1
+      },
+      "gamePct": {
+       "bgm": 38,
+       "se": 54
+      },
+      "enabled": true,
+      "ambient": {
+       "kind": "none",
+       "clockOnClockBus": false
+      }
+     },
+     "music": "melo_dear_santa",
+     "multiplier": null
+    },
+    {
+     "name": "wear-master",
+     "volume": {
+      "want": {
+       "bgm": 0.011468248,
+       "se": 0.15746400000000002,
+       "amb": 0.15746400000000002,
+       "clock": 0.15746400000000002
+      },
+      "node": {
+       "bgm": 0.011468248441815376,
+       "se": 0.15746400000000002,
+       "amb": null,
+       "clock": null
+      },
+      "game100": {
+       "bgm": 0.55,
+       "se": 1
+      },
+      "gamePct": {
+       "bgm": 38,
+       "se": 54
+      },
+      "enabled": true,
+      "ambient": {
+       "kind": "none",
+       "clockOnClockBus": false
+      }
+     },
+     "music": "melo_dear_santa",
+     "multiplier": null
+    },
+    {
+     "name": "wear-changed",
+     "volume": {
+      "want": {
+       "bgm": 0.011468248,
+       "se": 0.15746400000000002,
+       "amb": 0.15746400000000002,
+       "clock": 0.15746400000000002
+      },
+      "node": {
+       "bgm": 0.011468248441815376,
+       "se": 0.15746400000000002,
+       "amb": null,
+       "clock": null
+      },
+      "game100": {
+       "bgm": 0.55,
+       "se": 1
+      },
+      "gamePct": {
+       "bgm": 38,
+       "se": 54
+      },
+      "enabled": true,
+      "ambient": {
+       "kind": "none",
+       "clockOnClockBus": false
+      }
+     },
+     "music": "melo_dear_santa",
+     "multiplier": null
+    }
+   ]
+  },
+  "dex": {
+   "W": 320,
+   "H": 568,
+   "engine": "WebKit",
+   "browser": "26.5",
+   "errors": [],
+   "exceptions": [],
+   "steps": [
+    [
+     {
+      "total": 29,
+      "selected": "元の色",
+      "alpha": null
+     },
+     {
+      "total": 29,
+      "selected": "元の色",
+      "alpha": null
+     },
+     {
+      "total": 29,
+      "selected": "元の色",
+      "alpha": null
+     },
+     {
+      "total": 29,
+      "selected": "元の色",
+      "alpha": null
+     },
+     {
+      "total": 29,
+      "selected": "元の色",
+      "alpha": null
+     },
+     {
+      "total": 29,
+      "selected": "元の色",
+      "alpha": null
+     },
+     {
+      "total": 29,
+      "selected": "元の色",
+      "alpha": null
+     }
+    ],
+    [
+     {
+      "i": 0,
+      "box": 164,
+      "scroll": 1541,
+      "width": 234,
+      "height": 179.25,
+      "buttons": 29,
+      "readable": true
+     },
+     {
+      "i": 1,
+      "box": 164,
+      "scroll": 1541,
+      "width": 234,
+      "height": 179.25,
+      "buttons": 29,
+      "readable": true
+     },
+     {
+      "i": 2,
+      "box": 164,
+      "scroll": 1541,
+      "width": 234,
+      "height": 179.25,
+      "buttons": 29,
+      "readable": true
+     },
+     {
+      "i": 3,
+      "box": 164,
+      "scroll": 1541,
+      "width": 234,
+      "height": 179.25,
+      "buttons": 29,
+      "readable": true
+     },
+     {
+      "i": 4,
+      "box": 164,
+      "scroll": 1541,
+      "width": 234,
+      "height": 179.25,
+      "buttons": 29,
+      "readable": true
+     },
+     {
+      "i": 5,
+      "box": 164,
+      "scroll": 1541,
+      "width": 234,
+      "height": 179.25,
+      "buttons": 29,
+      "readable": true
+     },
+     {
+      "i": 6,
+      "box": 164,
+      "scroll": 1541,
+      "width": 234,
+      "height": 179.25,
+      "buttons": 29,
+      "readable": true
+     },
+     {
+      "i": 0,
+      "box": 164,
+      "scroll": 1541,
+      "width": 234,
+      "height": 179.25,
+      "buttons": 29,
+      "readable": true
+     },
+     {
+      "i": 6,
+      "box": 164,
+      "scroll": 1541,
+      "width": 234,
+      "height": 179.25,
+      "buttons": 29,
+      "readable": true
+     },
+     {
+      "i": 2,
+      "box": 164,
+      "scroll": 1541,
+      "width": 234,
+      "height": 179.25,
+      "buttons": 29,
+      "readable": true
+     },
+     {
+      "i": 0,
+      "box": 164,
+      "scroll": 1541,
+      "width": 234,
+      "height": 179.25,
+      "buttons": 29,
+      "readable": true
+     }
+    ],
+    [
+     {
+      "total": 29,
+      "selected": "青",
+      "alpha": "濃さ56%"
+     },
+     {
+      "total": 29,
+      "selected": "元の色",
+      "alpha": null
+     },
+     {
+      "total": 29,
+      "selected": "元の色",
+      "alpha": null
+     },
+     {
+      "total": 29,
+      "selected": "元の色",
+      "alpha": null
+     },
+     {
+      "total": 29,
+      "selected": "元の色",
+      "alpha": null
+     },
+     {
+      "total": 29,
+      "selected": "元の色",
+      "alpha": null
+     },
+     {
+      "total": 29,
+      "selected": "元の色",
+      "alpha": null
+     }
+    ],
+    [
+     {
+      "total": 29,
+      "selected": "カスタム",
+      "alpha": "濃さ55%"
+     },
+     {
+      "total": 29,
+      "selected": "元の色",
+      "alpha": null
+     },
+     {
+      "total": 29,
+      "selected": "元の色",
+      "alpha": null
+     },
+     {
+      "total": 29,
+      "selected": "元の色",
+      "alpha": null
+     },
+     {
+      "total": 29,
+      "selected": "元の色",
+      "alpha": null
+     },
+     {
+      "total": 29,
+      "selected": "元の色",
+      "alpha": null
+     },
+     {
+      "total": 29,
+      "selected": "元の色",
+      "alpha": null
+     }
+    ],
+    [
+     {
+      "total": 29,
+      "selected": "カスタム",
+      "alpha": "濃さ55%"
+     },
+     {
+      "total": 29,
+      "selected": "元の色",
+      "alpha": null
+     },
+     {
+      "total": 29,
+      "selected": "元の色",
+      "alpha": null
+     },
+     {
+      "total": 29,
+      "selected": "元の色",
+      "alpha": null
+     },
+     {
+      "total": 29,
+      "selected": "元の色",
+      "alpha": null
+     },
+     {
+      "total": 29,
+      "selected": "元の色",
+      "alpha": null
+     },
+     {
+      "total": 29,
+      "selected": "紫",
+      "alpha": "濃さ35%"
+     }
+    ]
+   ],
+   "storage": {
+    "mh_assistant_costume_owned_v1": [
+     "mua_halloween_2026",
+     "kiki_halloween_2026"
+    ],
+    "mh_assistant_costume_worn_v1": {
+     "kiki": "kiki_halloween_2026"
+    },
+    "mh_masu_mons": [
+     {
+      "id": "flo-1",
+      "baseId": "Floriel",
+      "name": "ハナ",
+      "bondXp": 1755,
+      "createdAt": 1797753600000,
+      "colors": [
+       "pink_light@90",
+       "pink@70",
+       "magenta_light@85",
+       "red_light@60",
+       "yellow_light@85",
+       "magenta@60",
+       "purple@80"
+      ],
+      "colorsBefore": [
+       "sky_light@60",
+       "purple@75",
+       "blue_light@80",
+       "blue@85",
+       "purple_light@85"
+      ],
+      "autoRepeatBreakthroughMode": "off",
+      "autoRepeatBreakthroughLevel": 0,
+      "autoEnhance": {
+       "version": 0,
+       "enabled": false,
+       "order": [
+        "hp",
+        "atk",
+        "def",
+        "guts",
+        "apt0",
+        "apt1",
+        "apt2",
+        "apt3"
+       ],
+       "statTargets": {
+        "hp": 0,
+        "atk": 0,
+        "def": 0,
+        "guts": 0
+       },
+       "aptLimits": [
+        null,
+        null,
+        null,
+        null
+       ],
+       "distribution": "even"
+      },
+      "rebirthCount": 0,
+      "reincarnateCount": 0,
+      "reincarnateBonusPoints": 0,
+      "inheritedReincarnateBonusPoints": 0,
+      "inheritedReincarnateCount": 0,
+      "levelCap": 30,
+      "soulRankStage": 0,
+      "soulPointMaxReachedLevel": 500,
+      "soulTraitLevels": {},
+      "transcended": false,
+      "transcendPoints": 0,
+      "transcendStatPoints": {
+       "hp": 0,
+       "atk": 0,
+       "def": 0,
+       "guts": 0
+      },
+      "transcendAptBoosts": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "uniqueSkillLevels": {},
+      "uniqueSkillPoints": 0,
+      "inheritedUniques": [],
+      "distAptPoints": 29
+     }
+    ],
+    "mh_owned_items": {
+     "dye_mock": 5
+    }
+   },
+   "after": {
+    "mh_assistant_costume_owned_v1": [
+     "mua_halloween_2026",
+     "kiki_halloween_2026"
+    ],
+    "mh_assistant_costume_worn_v1": {
+     "kiki": "kiki_halloween_2026"
+    },
+    "mh_masu_mons": [
+     {
+      "id": "flo-1",
+      "baseId": "Floriel",
+      "name": "ハナ",
+      "bondXp": 1755,
+      "createdAt": 1797753600000,
+      "colors": [
+       "pink_light@90",
+       "pink@70",
+       "magenta_light@85",
+       "red_light@60",
+       "yellow_light@85",
+       "magenta@60",
+       "purple@80"
+      ],
+      "colorsBefore": [
+       "sky_light@60",
+       "purple@75",
+       "blue_light@80",
+       "blue@85",
+       "purple_light@85"
+      ],
+      "autoRepeatBreakthroughMode": "off",
+      "autoRepeatBreakthroughLevel": 0,
+      "autoEnhance": {
+       "version": 0,
+       "enabled": false,
+       "order": [
+        "hp",
+        "atk",
+        "def",
+        "guts",
+        "apt0",
+        "apt1",
+        "apt2",
+        "apt3"
+       ],
+       "statTargets": {
+        "hp": 0,
+        "atk": 0,
+        "def": 0,
+        "guts": 0
+       },
+       "aptLimits": [
+        null,
+        null,
+        null,
+        null
+       ],
+       "distribution": "even"
+      },
+      "rebirthCount": 0,
+      "reincarnateCount": 0,
+      "reincarnateBonusPoints": 0,
+      "inheritedReincarnateBonusPoints": 0,
+      "inheritedReincarnateCount": 0,
+      "levelCap": 30,
+      "soulRankStage": 0,
+      "soulPointMaxReachedLevel": 500,
+      "soulTraitLevels": {},
+      "transcended": false,
+      "transcendPoints": 0,
+      "transcendStatPoints": {
+       "hp": 0,
+       "atk": 0,
+       "def": 0,
+       "guts": 0
+      },
+      "transcendAptBoosts": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "uniqueSkillLevels": {},
+      "uniqueSkillPoints": 0,
+      "inheritedUniques": [],
+      "distAptPoints": 29
+     }
+    ],
+    "mh_owned_items": {
+     "dye_mock": 5
+    }
+   },
+   "screens": [
+    {
+     "name": "dex-default",
+     "volume": {
+      "want": {
+       "bgm": 0.011468248,
+       "se": 0.15746400000000002,
+       "amb": 0.15746400000000002,
+       "clock": 0.15746400000000002
+      },
+      "node": {
+       "bgm": 0.011468248441815376,
+       "se": 0.15746400000000002,
+       "amb": null,
+       "clock": null
+      },
+      "game100": {
+       "bgm": 0.55,
+       "se": 1
+      },
+      "gamePct": {
+       "bgm": 38,
+       "se": 54
+      },
+      "enabled": true,
+      "ambient": {
+       "kind": "none",
+       "clockOnClockBus": false
+      }
+     },
+     "music": "original_profile",
+     "multiplier": null
+    },
+    {
+     "name": "dex-blue",
+     "volume": {
+      "want": {
+       "bgm": 0.011468248,
+       "se": 0.15746400000000002,
+       "amb": 0.15746400000000002,
+       "clock": 0.15746400000000002
+      },
+      "node": {
+       "bgm": 0.011468248441815376,
+       "se": 0.15746400000000002,
+       "amb": null,
+       "clock": null
+      },
+      "game100": {
+       "bgm": 0.55,
+       "se": 1
+      },
+      "gamePct": {
+       "bgm": 38,
+       "se": 54
+      },
+      "enabled": true,
+      "ambient": {
+       "kind": "none",
+       "clockOnClockBus": false
+      }
+     },
+     "music": "original_profile",
+     "multiplier": null
+    },
+    {
+     "name": "dex-region7",
+     "volume": {
+      "want": {
+       "bgm": 0.011468248,
+       "se": 0.15746400000000002,
+       "amb": 0.15746400000000002,
+       "clock": 0.15746400000000002
+      },
+      "node": {
+       "bgm": 0.011468248441815376,
+       "se": 0.15746400000000002,
+       "amb": null,
+       "clock": null
+      },
+      "game100": {
+       "bgm": 0.55,
+       "se": 1
+      },
+      "gamePct": {
+       "bgm": 38,
+       "se": 54
+      },
+      "enabled": true,
+      "ambient": {
+       "kind": "none",
+       "clockOnClockBus": false
+      }
+     },
+     "music": "original_profile",
+     "multiplier": null
+    }
+   ]
+  },
+  "tab": {
+   "W": 320,
+   "H": 568,
+   "engine": "WebKit",
+   "browser": "26.5",
+   "errors": [],
+   "exceptions": [],
+   "steps": [
+    [
+     {
+      "total": 29,
+      "selected": "薄ピンク",
+      "alpha": "濃さ90%"
+     }
+    ],
+    [
+     {
+      "total": 29,
+      "selected": "青",
+      "alpha": "濃さ56%"
+     }
+    ],
+    [
+     {
+      "total": 29,
+      "selected": "カスタム",
+      "alpha": "濃さ55%"
+     }
+    ]
+   ],
+   "storage": {
+    "mh_assistant_costume_owned_v1": [
+     "mua_halloween_2026",
+     "kiki_halloween_2026"
+    ],
+    "mh_assistant_costume_worn_v1": {
+     "kiki": "kiki_halloween_2026"
+    },
+    "mh_masu_mons": [
+     {
+      "id": "flo-1",
+      "baseId": "Floriel",
+      "name": "ハナ",
+      "bondXp": 1755,
+      "createdAt": 1797753600000,
+      "colors": [
+       "pink_light@90",
+       "pink@70",
+       "magenta_light@85",
+       "red_light@60",
+       "yellow_light@85",
+       "magenta@60",
+       "purple@80"
+      ],
+      "colorsBefore": [
+       "sky_light@60",
+       "purple@75",
+       "blue_light@80",
+       "blue@85",
+       "purple_light@85"
+      ],
+      "autoRepeatBreakthroughMode": "off",
+      "autoRepeatBreakthroughLevel": 0,
+      "autoEnhance": {
+       "version": 0,
+       "enabled": false,
+       "order": [
+        "hp",
+        "atk",
+        "def",
+        "guts",
+        "apt0",
+        "apt1",
+        "apt2",
+        "apt3"
+       ],
+       "statTargets": {
+        "hp": 0,
+        "atk": 0,
+        "def": 0,
+        "guts": 0
+       },
+       "aptLimits": [
+        null,
+        null,
+        null,
+        null
+       ],
+       "distribution": "even"
+      },
+      "rebirthCount": 0,
+      "reincarnateCount": 0,
+      "reincarnateBonusPoints": 0,
+      "inheritedReincarnateBonusPoints": 0,
+      "inheritedReincarnateCount": 0,
+      "levelCap": 30,
+      "soulRankStage": 0,
+      "soulPointMaxReachedLevel": 500,
+      "soulTraitLevels": {},
+      "transcended": false,
+      "transcendPoints": 0,
+      "transcendStatPoints": {
+       "hp": 0,
+       "atk": 0,
+       "def": 0,
+       "guts": 0
+      },
+      "transcendAptBoosts": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "uniqueSkillLevels": {},
+      "uniqueSkillPoints": 0,
+      "inheritedUniques": [],
+      "distAptPoints": 29
+     }
+    ],
+    "mh_owned_items": {
+     "dye_mock": 5
+    }
+   },
+   "after": {
+    "mh_assistant_costume_owned_v1": [
+     "mua_halloween_2026",
+     "kiki_halloween_2026"
+    ],
+    "mh_assistant_costume_worn_v1": {
+     "kiki": "kiki_halloween_2026"
+    },
+    "mh_masu_mons": [
+     {
+      "id": "flo-1",
+      "baseId": "Floriel",
+      "name": "ハナ",
+      "bondXp": 1755,
+      "createdAt": 1797753600000,
+      "colors": [
+       "pink_light@90",
+       "pink@70",
+       "magenta_light@85",
+       "red_light@60",
+       "yellow_light@85",
+       "magenta@60",
+       "purple@80"
+      ],
+      "colorsBefore": [
+       "sky_light@60",
+       "purple@75",
+       "blue_light@80",
+       "blue@85",
+       "purple_light@85"
+      ],
+      "autoRepeatBreakthroughMode": "off",
+      "autoRepeatBreakthroughLevel": 0,
+      "autoEnhance": {
+       "version": 0,
+       "enabled": false,
+       "order": [
+        "hp",
+        "atk",
+        "def",
+        "guts",
+        "apt0",
+        "apt1",
+        "apt2",
+        "apt3"
+       ],
+       "statTargets": {
+        "hp": 0,
+        "atk": 0,
+        "def": 0,
+        "guts": 0
+       },
+       "aptLimits": [
+        null,
+        null,
+        null,
+        null
+       ],
+       "distribution": "even"
+      },
+      "rebirthCount": 0,
+      "reincarnateCount": 0,
+      "reincarnateBonusPoints": 0,
+      "inheritedReincarnateBonusPoints": 0,
+      "inheritedReincarnateCount": 0,
+      "levelCap": 30,
+      "soulRankStage": 0,
+      "soulPointMaxReachedLevel": 500,
+      "soulTraitLevels": {},
+      "transcended": false,
+      "transcendPoints": 0,
+      "transcendStatPoints": {
+       "hp": 0,
+       "atk": 0,
+       "def": 0,
+       "guts": 0
+      },
+      "transcendAptBoosts": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "uniqueSkillLevels": {},
+      "uniqueSkillPoints": 0,
+      "inheritedUniques": [],
+      "distAptPoints": 29
+     }
+    ],
+    "mh_owned_items": {
+     "dye_mock": 5
+    }
+   },
+   "screens": [
+    {
+     "name": "tab-default",
+     "volume": {
+      "want": {
+       "bgm": 0.011468248,
+       "se": 0.15746400000000002,
+       "amb": 0.15746400000000002,
+       "clock": 0.15746400000000002
+      },
+      "node": {
+       "bgm": 0.011468248441815376,
+       "se": 0.15746400000000002,
+       "amb": null,
+       "clock": null
+      },
+      "game100": {
+       "bgm": 0.55,
+       "se": 1
+      },
+      "gamePct": {
+       "bgm": 38,
+       "se": 54
+      },
+      "enabled": true,
+      "ambient": {
+       "kind": "none",
+       "clockOnClockBus": false
+      }
+     },
+     "music": "original_profile",
+     "multiplier": null
+    },
+    {
+     "name": "tab-before3",
+     "volume": {
+      "want": {
+       "bgm": 0.011468248,
+       "se": 0.15746400000000002,
+       "amb": 0.15746400000000002,
+       "clock": 0.15746400000000002
+      },
+      "node": {
+       "bgm": 0.011468248441815376,
+       "se": 0.15746400000000002,
+       "amb": null,
+       "clock": null
+      },
+      "game100": {
+       "bgm": 0.55,
+       "se": 1
+      },
+      "gamePct": {
+       "bgm": 38,
+       "se": 54
+      },
+      "enabled": true,
+      "ambient": {
+       "kind": "none",
+       "clockOnClockBus": false
+      }
+     },
+     "music": "original_profile",
+     "multiplier": null
+    },
+    {
+     "name": "tab-blue",
+     "volume": {
+      "want": {
+       "bgm": 0.011468248,
+       "se": 0.15746400000000002,
+       "amb": 0.15746400000000002,
+       "clock": 0.15746400000000002
+      },
+      "node": {
+       "bgm": 0.011468248441815376,
+       "se": 0.15746400000000002,
+       "amb": null,
+       "clock": null
+      },
+      "game100": {
+       "bgm": 0.55,
+       "se": 1
+      },
+      "gamePct": {
+       "bgm": 38,
+       "se": 54
+      },
+      "enabled": true,
+      "ambient": {
+       "kind": "none",
+       "clockOnClockBus": false
+      }
+     },
+     "music": "original_profile",
+     "multiplier": null
+    }
+   ]
+  }
+ },
+ "390": {
+  "wear": {
+   "W": 390,
+   "H": 844,
+   "engine": "WebKit",
+   "browser": "26.5",
+   "errors": [],
+   "exceptions": [],
+   "steps": [
+    {
+     "catalog": {
+      "mua": [
+       [
+        "original",
+        "true",
+        "no"
+       ],
+       [
+        "mua_halloween_2026",
+        "false",
+        "no"
+       ],
+       [
+        "mua_card_master_v1",
+        "false",
+        "yes"
+       ],
+       [
+        "mua_santa_2026",
+        "false",
+        "yes"
+       ]
+      ],
+      "kiki": [
+       [
+        "original",
+        "false",
+        "no"
+       ],
+       [
+        "kiki_halloween_2026",
+        "true",
+        "no"
+       ],
+       [
+        "kiki_twintail_v1",
+        "false",
+        "yes"
+       ],
+       [
+        "kiki_santa_2026",
+        "false",
+        "yes"
+       ]
+      ],
+      "momosuke": [
+       [
+        "original",
+        "true",
+        "no"
+       ],
+       [
+        "momosuke_halloween_2026",
+        "false",
+        "yes"
+       ],
+       [
+        "momosuke_santa_2026",
+        "false",
+        "yes"
+       ]
+      ],
+      "dra": [
+       [
+        "original",
+        "true",
+        "no"
+       ],
+       [
+        "dra_santa_2026",
+        "false",
+        "yes"
+       ]
+      ],
+      "atsu": [
+       [
+        "original",
+        "true",
+        "no"
+       ],
+       [
+        "atsu_santa_2026",
+        "false",
+        "yes"
+       ]
+      ],
+      "kyuko": [
+       [
+        "original",
+        "true",
+        "no"
+       ],
+       [
+        "kyuko_winter_v1",
+        "false",
+        "yes"
+       ],
+       [
+        "kyuko_santa_2026",
+        "false",
+        "yes"
+       ]
+      ],
+      "sorashido": [
+       [
+        "original",
+        "true",
+        "no"
+       ],
+       [
+        "sorashido_hosei_v1",
+        "false",
+        "no"
+       ],
+       [
+        "sorashido_santa_2026",
+        "false",
+        "yes"
+       ]
+      ],
+      "erubin": [
+       [
+        "original",
+        "true",
+        "no"
+       ],
+       [
+        "erubin_sekiyuou_v1",
+        "false",
+        "no"
+       ],
+       [
+        "erubin_santa_2026",
+        "false",
+        "yes"
+       ]
+      ]
+     }
+    },
+    {
+     "kiki": "kiki_halloween_2026",
+     "mua": "mua_halloween_2026"
+    },
+    "restored and reopened"
+   ],
+   "storage": {
+    "mh_assistant_costume_owned_v1": [
+     "mua_halloween_2026",
+     "kiki_halloween_2026"
+    ],
+    "mh_assistant_costume_worn_v1": {
+     "kiki": "kiki_halloween_2026"
+    },
+    "mh_masu_mons": [
+     {
+      "id": "flo-1",
+      "baseId": "Floriel",
+      "name": "ハナ",
+      "bondXp": 1755,
+      "createdAt": 1797753600000,
+      "colors": [
+       "pink_light@90",
+       "pink@70",
+       "magenta_light@85",
+       "red_light@60",
+       "yellow_light@85",
+       "magenta@60",
+       "purple@80"
+      ],
+      "colorsBefore": [
+       "sky_light@60",
+       "purple@75",
+       "blue_light@80",
+       "blue@85",
+       "purple_light@85"
+      ],
+      "autoRepeatBreakthroughMode": "off",
+      "autoRepeatBreakthroughLevel": 0,
+      "autoEnhance": {
+       "version": 0,
+       "enabled": false,
+       "order": [
+        "hp",
+        "atk",
+        "def",
+        "guts",
+        "apt0",
+        "apt1",
+        "apt2",
+        "apt3"
+       ],
+       "statTargets": {
+        "hp": 0,
+        "atk": 0,
+        "def": 0,
+        "guts": 0
+       },
+       "aptLimits": [
+        null,
+        null,
+        null,
+        null
+       ],
+       "distribution": "even"
+      },
+      "rebirthCount": 0,
+      "reincarnateCount": 0,
+      "reincarnateBonusPoints": 0,
+      "inheritedReincarnateBonusPoints": 0,
+      "inheritedReincarnateCount": 0,
+      "levelCap": 30,
+      "soulRankStage": 0,
+      "soulPointMaxReachedLevel": 500,
+      "soulTraitLevels": {},
+      "transcended": false,
+      "transcendPoints": 0,
+      "transcendStatPoints": {
+       "hp": 0,
+       "atk": 0,
+       "def": 0,
+       "guts": 0
+      },
+      "transcendAptBoosts": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "uniqueSkillLevels": {},
+      "uniqueSkillPoints": 0,
+      "inheritedUniques": [],
+      "distAptPoints": 29
+     }
+    ],
+    "mh_owned_items": {
+     "dye_mock": 5
+    }
+   },
+   "after": {
+    "mh_assistant_costume_owned_v1": [
+     "mua_halloween_2026",
+     "kiki_halloween_2026"
+    ],
+    "mh_assistant_costume_worn_v1": {
+     "kiki": "kiki_halloween_2026"
+    },
+    "mh_masu_mons": [
+     {
+      "id": "flo-1",
+      "baseId": "Floriel",
+      "name": "ハナ",
+      "bondXp": 1755,
+      "createdAt": 1797753600000,
+      "colors": [
+       "pink_light@90",
+       "pink@70",
+       "magenta_light@85",
+       "red_light@60",
+       "yellow_light@85",
+       "magenta@60",
+       "purple@80"
+      ],
+      "colorsBefore": [
+       "sky_light@60",
+       "purple@75",
+       "blue_light@80",
+       "blue@85",
+       "purple_light@85"
+      ],
+      "autoRepeatBreakthroughMode": "off",
+      "autoRepeatBreakthroughLevel": 0,
+      "autoEnhance": {
+       "version": 0,
+       "enabled": false,
+       "order": [
+        "hp",
+        "atk",
+        "def",
+        "guts",
+        "apt0",
+        "apt1",
+        "apt2",
+        "apt3"
+       ],
+       "statTargets": {
+        "hp": 0,
+        "atk": 0,
+        "def": 0,
+        "guts": 0
+       },
+       "aptLimits": [
+        null,
+        null,
+        null,
+        null
+       ],
+       "distribution": "even"
+      },
+      "rebirthCount": 0,
+      "reincarnateCount": 0,
+      "reincarnateBonusPoints": 0,
+      "inheritedReincarnateBonusPoints": 0,
+      "inheritedReincarnateCount": 0,
+      "levelCap": 30,
+      "soulRankStage": 0,
+      "soulPointMaxReachedLevel": 500,
+      "soulTraitLevels": {},
+      "transcended": false,
+      "transcendPoints": 0,
+      "transcendStatPoints": {
+       "hp": 0,
+       "atk": 0,
+       "def": 0,
+       "guts": 0
+      },
+      "transcendAptBoosts": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "uniqueSkillLevels": {},
+      "uniqueSkillPoints": 0,
+      "inheritedUniques": [],
+      "distAptPoints": 29
+     }
+    ],
+    "mh_owned_items": {
+     "dye_mock": 5
+    }
+   },
+   "screens": [
+    {
+     "name": "wear-default",
+     "volume": {
+      "want": {
+       "bgm": 0.011468248,
+       "se": 0.15746400000000002,
+       "amb": 0.15746400000000002,
+       "clock": 0.15746400000000002
+      },
+      "node": {
+       "bgm": 0.011468248441815376,
+       "se": 0.15746400000000002,
+       "amb": null,
+       "clock": null
+      },
+      "game100": {
+       "bgm": 0.55,
+       "se": 1
+      },
+      "gamePct": {
+       "bgm": 38,
+       "se": 54
+      },
+      "enabled": true,
+      "ambient": {
+       "kind": "none",
+       "clockOnClockBus": false
+      }
+     },
+     "music": "melo_dear_santa",
+     "multiplier": null
+    },
+    {
+     "name": "wear-master",
+     "volume": {
+      "want": {
+       "bgm": 0.011468248,
+       "se": 0.15746400000000002,
+       "amb": 0.15746400000000002,
+       "clock": 0.15746400000000002
+      },
+      "node": {
+       "bgm": 0.011468248441815376,
+       "se": 0.15746400000000002,
+       "amb": null,
+       "clock": null
+      },
+      "game100": {
+       "bgm": 0.55,
+       "se": 1
+      },
+      "gamePct": {
+       "bgm": 38,
+       "se": 54
+      },
+      "enabled": true,
+      "ambient": {
+       "kind": "none",
+       "clockOnClockBus": false
+      }
+     },
+     "music": "melo_dear_santa",
+     "multiplier": null
+    },
+    {
+     "name": "wear-changed",
+     "volume": {
+      "want": {
+       "bgm": 0.011468248,
+       "se": 0.15746400000000002,
+       "amb": 0.15746400000000002,
+       "clock": 0.15746400000000002
+      },
+      "node": {
+       "bgm": 0.011468248441815376,
+       "se": 0.15746400000000002,
+       "amb": null,
+       "clock": null
+      },
+      "game100": {
+       "bgm": 0.55,
+       "se": 1
+      },
+      "gamePct": {
+       "bgm": 38,
+       "se": 54
+      },
+      "enabled": true,
+      "ambient": {
+       "kind": "none",
+       "clockOnClockBus": false
+      }
+     },
+     "music": "melo_dear_santa",
+     "multiplier": null
+    }
+   ]
+  },
+  "dex": {
+   "W": 390,
+   "H": 844,
+   "engine": "WebKit",
+   "browser": "26.5",
+   "errors": [],
+   "exceptions": [],
+   "steps": [
+    [
+     {
+      "total": 29,
+      "selected": "元の色",
+      "alpha": null
+     },
+     {
+      "total": 29,
+      "selected": "元の色",
+      "alpha": null
+     },
+     {
+      "total": 29,
+      "selected": "元の色",
+      "alpha": null
+     },
+     {
+      "total": 29,
+      "selected": "元の色",
+      "alpha": null
+     },
+     {
+      "total": 29,
+      "selected": "元の色",
+      "alpha": null
+     },
+     {
+      "total": 29,
+      "selected": "元の色",
+      "alpha": null
+     },
+     {
+      "total": 29,
+      "selected": "元の色",
+      "alpha": null
+     }
+    ],
+    [
+     {
+      "i": 0,
+      "box": 455,
+      "scroll": 1541,
+      "width": 304,
+      "height": 179.25,
+      "buttons": 29,
+      "readable": true
+     },
+     {
+      "i": 1,
+      "box": 455,
+      "scroll": 1541,
+      "width": 304,
+      "height": 179.25,
+      "buttons": 29,
+      "readable": true
+     },
+     {
+      "i": 2,
+      "box": 455,
+      "scroll": 1541,
+      "width": 304,
+      "height": 179.25,
+      "buttons": 29,
+      "readable": true
+     },
+     {
+      "i": 3,
+      "box": 455,
+      "scroll": 1541,
+      "width": 304,
+      "height": 179.25,
+      "buttons": 29,
+      "readable": true
+     },
+     {
+      "i": 4,
+      "box": 455,
+      "scroll": 1541,
+      "width": 304,
+      "height": 179.25,
+      "buttons": 29,
+      "readable": true
+     },
+     {
+      "i": 5,
+      "box": 455,
+      "scroll": 1541,
+      "width": 304,
+      "height": 179.25,
+      "buttons": 29,
+      "readable": true
+     },
+     {
+      "i": 6,
+      "box": 455,
+      "scroll": 1541,
+      "width": 304,
+      "height": 179.25,
+      "buttons": 29,
+      "readable": true
+     },
+     {
+      "i": 0,
+      "box": 455,
+      "scroll": 1541,
+      "width": 304,
+      "height": 179.25,
+      "buttons": 29,
+      "readable": true
+     },
+     {
+      "i": 6,
+      "box": 455,
+      "scroll": 1541,
+      "width": 304,
+      "height": 179.25,
+      "buttons": 29,
+      "readable": true
+     },
+     {
+      "i": 2,
+      "box": 455,
+      "scroll": 1541,
+      "width": 304,
+      "height": 179.25,
+      "buttons": 29,
+      "readable": true
+     },
+     {
+      "i": 0,
+      "box": 455,
+      "scroll": 1541,
+      "width": 304,
+      "height": 179.25,
+      "buttons": 29,
+      "readable": true
+     }
+    ],
+    [
+     {
+      "total": 29,
+      "selected": "青",
+      "alpha": "濃さ56%"
+     },
+     {
+      "total": 29,
+      "selected": "元の色",
+      "alpha": null
+     },
+     {
+      "total": 29,
+      "selected": "元の色",
+      "alpha": null
+     },
+     {
+      "total": 29,
+      "selected": "元の色",
+      "alpha": null
+     },
+     {
+      "total": 29,
+      "selected": "元の色",
+      "alpha": null
+     },
+     {
+      "total": 29,
+      "selected": "元の色",
+      "alpha": null
+     },
+     {
+      "total": 29,
+      "selected": "元の色",
+      "alpha": null
+     }
+    ],
+    [
+     {
+      "total": 29,
+      "selected": "カスタム",
+      "alpha": "濃さ55%"
+     },
+     {
+      "total": 29,
+      "selected": "元の色",
+      "alpha": null
+     },
+     {
+      "total": 29,
+      "selected": "元の色",
+      "alpha": null
+     },
+     {
+      "total": 29,
+      "selected": "元の色",
+      "alpha": null
+     },
+     {
+      "total": 29,
+      "selected": "元の色",
+      "alpha": null
+     },
+     {
+      "total": 29,
+      "selected": "元の色",
+      "alpha": null
+     },
+     {
+      "total": 29,
+      "selected": "元の色",
+      "alpha": null
+     }
+    ],
+    [
+     {
+      "total": 29,
+      "selected": "カスタム",
+      "alpha": "濃さ55%"
+     },
+     {
+      "total": 29,
+      "selected": "元の色",
+      "alpha": null
+     },
+     {
+      "total": 29,
+      "selected": "元の色",
+      "alpha": null
+     },
+     {
+      "total": 29,
+      "selected": "元の色",
+      "alpha": null
+     },
+     {
+      "total": 29,
+      "selected": "元の色",
+      "alpha": null
+     },
+     {
+      "total": 29,
+      "selected": "元の色",
+      "alpha": null
+     },
+     {
+      "total": 29,
+      "selected": "紫",
+      "alpha": "濃さ35%"
+     }
+    ]
+   ],
+   "storage": {
+    "mh_assistant_costume_owned_v1": [
+     "mua_halloween_2026",
+     "kiki_halloween_2026"
+    ],
+    "mh_assistant_costume_worn_v1": {
+     "kiki": "kiki_halloween_2026"
+    },
+    "mh_masu_mons": [
+     {
+      "id": "flo-1",
+      "baseId": "Floriel",
+      "name": "ハナ",
+      "bondXp": 1755,
+      "createdAt": 1797753600000,
+      "colors": [
+       "pink_light@90",
+       "pink@70",
+       "magenta_light@85",
+       "red_light@60",
+       "yellow_light@85",
+       "magenta@60",
+       "purple@80"
+      ],
+      "colorsBefore": [
+       "sky_light@60",
+       "purple@75",
+       "blue_light@80",
+       "blue@85",
+       "purple_light@85"
+      ],
+      "autoRepeatBreakthroughMode": "off",
+      "autoRepeatBreakthroughLevel": 0,
+      "autoEnhance": {
+       "version": 0,
+       "enabled": false,
+       "order": [
+        "hp",
+        "atk",
+        "def",
+        "guts",
+        "apt0",
+        "apt1",
+        "apt2",
+        "apt3"
+       ],
+       "statTargets": {
+        "hp": 0,
+        "atk": 0,
+        "def": 0,
+        "guts": 0
+       },
+       "aptLimits": [
+        null,
+        null,
+        null,
+        null
+       ],
+       "distribution": "even"
+      },
+      "rebirthCount": 0,
+      "reincarnateCount": 0,
+      "reincarnateBonusPoints": 0,
+      "inheritedReincarnateBonusPoints": 0,
+      "inheritedReincarnateCount": 0,
+      "levelCap": 30,
+      "soulRankStage": 0,
+      "soulPointMaxReachedLevel": 500,
+      "soulTraitLevels": {},
+      "transcended": false,
+      "transcendPoints": 0,
+      "transcendStatPoints": {
+       "hp": 0,
+       "atk": 0,
+       "def": 0,
+       "guts": 0
+      },
+      "transcendAptBoosts": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "uniqueSkillLevels": {},
+      "uniqueSkillPoints": 0,
+      "inheritedUniques": [],
+      "distAptPoints": 29
+     }
+    ],
+    "mh_owned_items": {
+     "dye_mock": 5
+    }
+   },
+   "after": {
+    "mh_assistant_costume_owned_v1": [
+     "mua_halloween_2026",
+     "kiki_halloween_2026"
+    ],
+    "mh_assistant_costume_worn_v1": {
+     "kiki": "kiki_halloween_2026"
+    },
+    "mh_masu_mons": [
+     {
+      "id": "flo-1",
+      "baseId": "Floriel",
+      "name": "ハナ",
+      "bondXp": 1755,
+      "createdAt": 1797753600000,
+      "colors": [
+       "pink_light@90",
+       "pink@70",
+       "magenta_light@85",
+       "red_light@60",
+       "yellow_light@85",
+       "magenta@60",
+       "purple@80"
+      ],
+      "colorsBefore": [
+       "sky_light@60",
+       "purple@75",
+       "blue_light@80",
+       "blue@85",
+       "purple_light@85"
+      ],
+      "autoRepeatBreakthroughMode": "off",
+      "autoRepeatBreakthroughLevel": 0,
+      "autoEnhance": {
+       "version": 0,
+       "enabled": false,
+       "order": [
+        "hp",
+        "atk",
+        "def",
+        "guts",
+        "apt0",
+        "apt1",
+        "apt2",
+        "apt3"
+       ],
+       "statTargets": {
+        "hp": 0,
+        "atk": 0,
+        "def": 0,
+        "guts": 0
+       },
+       "aptLimits": [
+        null,
+        null,
+        null,
+        null
+       ],
+       "distribution": "even"
+      },
+      "rebirthCount": 0,
+      "reincarnateCount": 0,
+      "reincarnateBonusPoints": 0,
+      "inheritedReincarnateBonusPoints": 0,
+      "inheritedReincarnateCount": 0,
+      "levelCap": 30,
+      "soulRankStage": 0,
+      "soulPointMaxReachedLevel": 500,
+      "soulTraitLevels": {},
+      "transcended": false,
+      "transcendPoints": 0,
+      "transcendStatPoints": {
+       "hp": 0,
+       "atk": 0,
+       "def": 0,
+       "guts": 0
+      },
+      "transcendAptBoosts": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "uniqueSkillLevels": {},
+      "uniqueSkillPoints": 0,
+      "inheritedUniques": [],
+      "distAptPoints": 29
+     }
+    ],
+    "mh_owned_items": {
+     "dye_mock": 5
+    }
+   },
+   "screens": [
+    {
+     "name": "dex-default",
+     "volume": {
+      "want": {
+       "bgm": 0.011468248,
+       "se": 0.15746400000000002,
+       "amb": 0.15746400000000002,
+       "clock": 0.15746400000000002
+      },
+      "node": {
+       "bgm": 0.011468248441815376,
+       "se": 0.15746400000000002,
+       "amb": null,
+       "clock": null
+      },
+      "game100": {
+       "bgm": 0.55,
+       "se": 1
+      },
+      "gamePct": {
+       "bgm": 38,
+       "se": 54
+      },
+      "enabled": true,
+      "ambient": {
+       "kind": "none",
+       "clockOnClockBus": false
+      }
+     },
+     "music": "original_profile",
+     "multiplier": null
+    },
+    {
+     "name": "dex-blue",
+     "volume": {
+      "want": {
+       "bgm": 0.011468248,
+       "se": 0.15746400000000002,
+       "amb": 0.15746400000000002,
+       "clock": 0.15746400000000002
+      },
+      "node": {
+       "bgm": 0.011468248441815376,
+       "se": 0.15746400000000002,
+       "amb": null,
+       "clock": null
+      },
+      "game100": {
+       "bgm": 0.55,
+       "se": 1
+      },
+      "gamePct": {
+       "bgm": 38,
+       "se": 54
+      },
+      "enabled": true,
+      "ambient": {
+       "kind": "none",
+       "clockOnClockBus": false
+      }
+     },
+     "music": "original_profile",
+     "multiplier": null
+    },
+    {
+     "name": "dex-region7",
+     "volume": {
+      "want": {
+       "bgm": 0.011468248,
+       "se": 0.15746400000000002,
+       "amb": 0.15746400000000002,
+       "clock": 0.15746400000000002
+      },
+      "node": {
+       "bgm": 0.011468248441815376,
+       "se": 0.15746400000000002,
+       "amb": null,
+       "clock": null
+      },
+      "game100": {
+       "bgm": 0.55,
+       "se": 1
+      },
+      "gamePct": {
+       "bgm": 38,
+       "se": 54
+      },
+      "enabled": true,
+      "ambient": {
+       "kind": "none",
+       "clockOnClockBus": false
+      }
+     },
+     "music": "original_profile",
+     "multiplier": null
+    }
+   ]
+  },
+  "tab": {
+   "W": 390,
+   "H": 844,
+   "engine": "WebKit",
+   "browser": "26.5",
+   "errors": [],
+   "exceptions": [],
+   "steps": [
+    [
+     {
+      "total": 29,
+      "selected": "薄ピンク",
+      "alpha": "濃さ90%"
+     }
+    ],
+    [
+     {
+      "total": 29,
+      "selected": "青",
+      "alpha": "濃さ56%"
+     }
+    ],
+    [
+     {
+      "total": 29,
+      "selected": "カスタム",
+      "alpha": "濃さ55%"
+     }
+    ]
+   ],
+   "storage": {
+    "mh_assistant_costume_owned_v1": [
+     "mua_halloween_2026",
+     "kiki_halloween_2026"
+    ],
+    "mh_assistant_costume_worn_v1": {
+     "kiki": "kiki_halloween_2026"
+    },
+    "mh_masu_mons": [
+     {
+      "id": "flo-1",
+      "baseId": "Floriel",
+      "name": "ハナ",
+      "bondXp": 1755,
+      "createdAt": 1797753600000,
+      "colors": [
+       "pink_light@90",
+       "pink@70",
+       "magenta_light@85",
+       "red_light@60",
+       "yellow_light@85",
+       "magenta@60",
+       "purple@80"
+      ],
+      "colorsBefore": [
+       "sky_light@60",
+       "purple@75",
+       "blue_light@80",
+       "blue@85",
+       "purple_light@85"
+      ],
+      "autoRepeatBreakthroughMode": "off",
+      "autoRepeatBreakthroughLevel": 0,
+      "autoEnhance": {
+       "version": 0,
+       "enabled": false,
+       "order": [
+        "hp",
+        "atk",
+        "def",
+        "guts",
+        "apt0",
+        "apt1",
+        "apt2",
+        "apt3"
+       ],
+       "statTargets": {
+        "hp": 0,
+        "atk": 0,
+        "def": 0,
+        "guts": 0
+       },
+       "aptLimits": [
+        null,
+        null,
+        null,
+        null
+       ],
+       "distribution": "even"
+      },
+      "rebirthCount": 0,
+      "reincarnateCount": 0,
+      "reincarnateBonusPoints": 0,
+      "inheritedReincarnateBonusPoints": 0,
+      "inheritedReincarnateCount": 0,
+      "levelCap": 30,
+      "soulRankStage": 0,
+      "soulPointMaxReachedLevel": 500,
+      "soulTraitLevels": {},
+      "transcended": false,
+      "transcendPoints": 0,
+      "transcendStatPoints": {
+       "hp": 0,
+       "atk": 0,
+       "def": 0,
+       "guts": 0
+      },
+      "transcendAptBoosts": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "uniqueSkillLevels": {},
+      "uniqueSkillPoints": 0,
+      "inheritedUniques": [],
+      "distAptPoints": 29
+     }
+    ],
+    "mh_owned_items": {
+     "dye_mock": 5
+    }
+   },
+   "after": {
+    "mh_assistant_costume_owned_v1": [
+     "mua_halloween_2026",
+     "kiki_halloween_2026"
+    ],
+    "mh_assistant_costume_worn_v1": {
+     "kiki": "kiki_halloween_2026"
+    },
+    "mh_masu_mons": [
+     {
+      "id": "flo-1",
+      "baseId": "Floriel",
+      "name": "ハナ",
+      "bondXp": 1755,
+      "createdAt": 1797753600000,
+      "colors": [
+       "pink_light@90",
+       "pink@70",
+       "magenta_light@85",
+       "red_light@60",
+       "yellow_light@85",
+       "magenta@60",
+       "purple@80"
+      ],
+      "colorsBefore": [
+       "sky_light@60",
+       "purple@75",
+       "blue_light@80",
+       "blue@85",
+       "purple_light@85"
+      ],
+      "autoRepeatBreakthroughMode": "off",
+      "autoRepeatBreakthroughLevel": 0,
+      "autoEnhance": {
+       "version": 0,
+       "enabled": false,
+       "order": [
+        "hp",
+        "atk",
+        "def",
+        "guts",
+        "apt0",
+        "apt1",
+        "apt2",
+        "apt3"
+       ],
+       "statTargets": {
+        "hp": 0,
+        "atk": 0,
+        "def": 0,
+        "guts": 0
+       },
+       "aptLimits": [
+        null,
+        null,
+        null,
+        null
+       ],
+       "distribution": "even"
+      },
+      "rebirthCount": 0,
+      "reincarnateCount": 0,
+      "reincarnateBonusPoints": 0,
+      "inheritedReincarnateBonusPoints": 0,
+      "inheritedReincarnateCount": 0,
+      "levelCap": 30,
+      "soulRankStage": 0,
+      "soulPointMaxReachedLevel": 500,
+      "soulTraitLevels": {},
+      "transcended": false,
+      "transcendPoints": 0,
+      "transcendStatPoints": {
+       "hp": 0,
+       "atk": 0,
+       "def": 0,
+       "guts": 0
+      },
+      "transcendAptBoosts": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "uniqueSkillLevels": {},
+      "uniqueSkillPoints": 0,
+      "inheritedUniques": [],
+      "distAptPoints": 29
+     }
+    ],
+    "mh_owned_items": {
+     "dye_mock": 5
+    }
+   },
+   "screens": [
+    {
+     "name": "tab-default",
+     "volume": {
+      "want": {
+       "bgm": 0.011468248,
+       "se": 0.15746400000000002,
+       "amb": 0.15746400000000002,
+       "clock": 0.15746400000000002
+      },
+      "node": {
+       "bgm": 0.011468248441815376,
+       "se": 0.15746400000000002,
+       "amb": null,
+       "clock": null
+      },
+      "game100": {
+       "bgm": 0.55,
+       "se": 1
+      },
+      "gamePct": {
+       "bgm": 38,
+       "se": 54
+      },
+      "enabled": true,
+      "ambient": {
+       "kind": "none",
+       "clockOnClockBus": false
+      }
+     },
+     "music": "original_profile",
+     "multiplier": null
+    },
+    {
+     "name": "tab-before3",
+     "volume": {
+      "want": {
+       "bgm": 0.011468248,
+       "se": 0.15746400000000002,
+       "amb": 0.15746400000000002,
+       "clock": 0.15746400000000002
+      },
+      "node": {
+       "bgm": 0.011468248441815376,
+       "se": 0.15746400000000002,
+       "amb": null,
+       "clock": null
+      },
+      "game100": {
+       "bgm": 0.55,
+       "se": 1
+      },
+      "gamePct": {
+       "bgm": 38,
+       "se": 54
+      },
+      "enabled": true,
+      "ambient": {
+       "kind": "none",
+       "clockOnClockBus": false
+      }
+     },
+     "music": "original_profile",
+     "multiplier": null
+    },
+    {
+     "name": "tab-blue",
+     "volume": {
+      "want": {
+       "bgm": 0.011468248,
+       "se": 0.15746400000000002,
+       "amb": 0.15746400000000002,
+       "clock": 0.15746400000000002
+      },
+      "node": {
+       "bgm": 0.011468248441815376,
+       "se": 0.15746400000000002,
+       "amb": null,
+       "clock": null
+      },
+      "game100": {
+       "bgm": 0.55,
+       "se": 1
+      },
+      "gamePct": {
+       "bgm": 38,
+       "se": 54
+      },
+      "enabled": true,
+      "ambient": {
+       "kind": "none",
+       "clockOnClockBus": false
+      }
+     },
+     "music": "original_profile",
+     "multiplier": null
+    }
+   ]
+  }
+ },
+ "844": {
+  "wear": {
+   "W": 844,
+   "H": 390,
+   "engine": "WebKit",
+   "browser": "26.5",
+   "errors": [],
+   "exceptions": [],
+   "steps": [
+    {
+     "catalog": {
+      "mua": [
+       [
+        "original",
+        "true",
+        "no"
+       ],
+       [
+        "mua_halloween_2026",
+        "false",
+        "no"
+       ],
+       [
+        "mua_card_master_v1",
+        "false",
+        "yes"
+       ],
+       [
+        "mua_santa_2026",
+        "false",
+        "yes"
+       ]
+      ],
+      "kiki": [
+       [
+        "original",
+        "false",
+        "no"
+       ],
+       [
+        "kiki_halloween_2026",
+        "true",
+        "no"
+       ],
+       [
+        "kiki_twintail_v1",
+        "false",
+        "yes"
+       ],
+       [
+        "kiki_santa_2026",
+        "false",
+        "yes"
+       ]
+      ],
+      "momosuke": [
+       [
+        "original",
+        "true",
+        "no"
+       ],
+       [
+        "momosuke_halloween_2026",
+        "false",
+        "yes"
+       ],
+       [
+        "momosuke_santa_2026",
+        "false",
+        "yes"
+       ]
+      ],
+      "dra": [
+       [
+        "original",
+        "true",
+        "no"
+       ],
+       [
+        "dra_santa_2026",
+        "false",
+        "yes"
+       ]
+      ],
+      "atsu": [
+       [
+        "original",
+        "true",
+        "no"
+       ],
+       [
+        "atsu_santa_2026",
+        "false",
+        "yes"
+       ]
+      ],
+      "kyuko": [
+       [
+        "original",
+        "true",
+        "no"
+       ],
+       [
+        "kyuko_winter_v1",
+        "false",
+        "yes"
+       ],
+       [
+        "kyuko_santa_2026",
+        "false",
+        "yes"
+       ]
+      ],
+      "sorashido": [
+       [
+        "original",
+        "true",
+        "no"
+       ],
+       [
+        "sorashido_hosei_v1",
+        "false",
+        "no"
+       ],
+       [
+        "sorashido_santa_2026",
+        "false",
+        "yes"
+       ]
+      ],
+      "erubin": [
+       [
+        "original",
+        "true",
+        "no"
+       ],
+       [
+        "erubin_sekiyuou_v1",
+        "false",
+        "no"
+       ],
+       [
+        "erubin_santa_2026",
+        "false",
+        "yes"
+       ]
+      ]
+     }
+    },
+    {
+     "kiki": "kiki_halloween_2026",
+     "mua": "mua_halloween_2026"
+    },
+    "restored and reopened"
+   ],
+   "storage": {
+    "mh_assistant_costume_owned_v1": [
+     "mua_halloween_2026",
+     "kiki_halloween_2026"
+    ],
+    "mh_assistant_costume_worn_v1": {
+     "kiki": "kiki_halloween_2026"
+    },
+    "mh_masu_mons": [
+     {
+      "id": "flo-1",
+      "baseId": "Floriel",
+      "name": "ハナ",
+      "bondXp": 1755,
+      "createdAt": 1797753600000,
+      "colors": [
+       "pink_light@90",
+       "pink@70",
+       "magenta_light@85",
+       "red_light@60",
+       "yellow_light@85",
+       "magenta@60",
+       "purple@80"
+      ],
+      "colorsBefore": [
+       "sky_light@60",
+       "purple@75",
+       "blue_light@80",
+       "blue@85",
+       "purple_light@85"
+      ],
+      "autoRepeatBreakthroughMode": "off",
+      "autoRepeatBreakthroughLevel": 0,
+      "autoEnhance": {
+       "version": 0,
+       "enabled": false,
+       "order": [
+        "hp",
+        "atk",
+        "def",
+        "guts",
+        "apt0",
+        "apt1",
+        "apt2",
+        "apt3"
+       ],
+       "statTargets": {
+        "hp": 0,
+        "atk": 0,
+        "def": 0,
+        "guts": 0
+       },
+       "aptLimits": [
+        null,
+        null,
+        null,
+        null
+       ],
+       "distribution": "even"
+      },
+      "rebirthCount": 0,
+      "reincarnateCount": 0,
+      "reincarnateBonusPoints": 0,
+      "inheritedReincarnateBonusPoints": 0,
+      "inheritedReincarnateCount": 0,
+      "levelCap": 30,
+      "soulRankStage": 0,
+      "soulPointMaxReachedLevel": 500,
+      "soulTraitLevels": {},
+      "transcended": false,
+      "transcendPoints": 0,
+      "transcendStatPoints": {
+       "hp": 0,
+       "atk": 0,
+       "def": 0,
+       "guts": 0
+      },
+      "transcendAptBoosts": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "uniqueSkillLevels": {},
+      "uniqueSkillPoints": 0,
+      "inheritedUniques": [],
+      "distAptPoints": 29
+     }
+    ],
+    "mh_owned_items": {
+     "dye_mock": 5
+    }
+   },
+   "after": {
+    "mh_assistant_costume_owned_v1": [
+     "mua_halloween_2026",
+     "kiki_halloween_2026"
+    ],
+    "mh_assistant_costume_worn_v1": {
+     "kiki": "kiki_halloween_2026"
+    },
+    "mh_masu_mons": [
+     {
+      "id": "flo-1",
+      "baseId": "Floriel",
+      "name": "ハナ",
+      "bondXp": 1755,
+      "createdAt": 1797753600000,
+      "colors": [
+       "pink_light@90",
+       "pink@70",
+       "magenta_light@85",
+       "red_light@60",
+       "yellow_light@85",
+       "magenta@60",
+       "purple@80"
+      ],
+      "colorsBefore": [
+       "sky_light@60",
+       "purple@75",
+       "blue_light@80",
+       "blue@85",
+       "purple_light@85"
+      ],
+      "autoRepeatBreakthroughMode": "off",
+      "autoRepeatBreakthroughLevel": 0,
+      "autoEnhance": {
+       "version": 0,
+       "enabled": false,
+       "order": [
+        "hp",
+        "atk",
+        "def",
+        "guts",
+        "apt0",
+        "apt1",
+        "apt2",
+        "apt3"
+       ],
+       "statTargets": {
+        "hp": 0,
+        "atk": 0,
+        "def": 0,
+        "guts": 0
+       },
+       "aptLimits": [
+        null,
+        null,
+        null,
+        null
+       ],
+       "distribution": "even"
+      },
+      "rebirthCount": 0,
+      "reincarnateCount": 0,
+      "reincarnateBonusPoints": 0,
+      "inheritedReincarnateBonusPoints": 0,
+      "inheritedReincarnateCount": 0,
+      "levelCap": 30,
+      "soulRankStage": 0,
+      "soulPointMaxReachedLevel": 500,
+      "soulTraitLevels": {},
+      "transcended": false,
+      "transcendPoints": 0,
+      "transcendStatPoints": {
+       "hp": 0,
+       "atk": 0,
+       "def": 0,
+       "guts": 0
+      },
+      "transcendAptBoosts": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "uniqueSkillLevels": {},
+      "uniqueSkillPoints": 0,
+      "inheritedUniques": [],
+      "distAptPoints": 29
+     }
+    ],
+    "mh_owned_items": {
+     "dye_mock": 5
+    }
+   },
+   "screens": [
+    {
+     "name": "wear-default",
+     "volume": {
+      "want": {
+       "bgm": 0.011468248,
+       "se": 0.15746400000000002,
+       "amb": 0.15746400000000002,
+       "clock": 0.15746400000000002
+      },
+      "node": {
+       "bgm": 0.011468248441815376,
+       "se": 0.15746400000000002,
+       "amb": null,
+       "clock": null
+      },
+      "game100": {
+       "bgm": 0.55,
+       "se": 1
+      },
+      "gamePct": {
+       "bgm": 38,
+       "se": 54
+      },
+      "enabled": true,
+      "ambient": {
+       "kind": "none",
+       "clockOnClockBus": false
+      }
+     },
+     "music": "melo_dear_santa",
+     "multiplier": null
+    },
+    {
+     "name": "wear-master",
+     "volume": {
+      "want": {
+       "bgm": 0.011468248,
+       "se": 0.15746400000000002,
+       "amb": 0.15746400000000002,
+       "clock": 0.15746400000000002
+      },
+      "node": {
+       "bgm": 0.011468248441815376,
+       "se": 0.15746400000000002,
+       "amb": null,
+       "clock": null
+      },
+      "game100": {
+       "bgm": 0.55,
+       "se": 1
+      },
+      "gamePct": {
+       "bgm": 38,
+       "se": 54
+      },
+      "enabled": true,
+      "ambient": {
+       "kind": "none",
+       "clockOnClockBus": false
+      }
+     },
+     "music": "melo_dear_santa",
+     "multiplier": null
+    },
+    {
+     "name": "wear-changed",
+     "volume": {
+      "want": {
+       "bgm": 0.011468248,
+       "se": 0.15746400000000002,
+       "amb": 0.15746400000000002,
+       "clock": 0.15746400000000002
+      },
+      "node": {
+       "bgm": 0.011468248441815376,
+       "se": 0.15746400000000002,
+       "amb": null,
+       "clock": null
+      },
+      "game100": {
+       "bgm": 0.55,
+       "se": 1
+      },
+      "gamePct": {
+       "bgm": 38,
+       "se": 54
+      },
+      "enabled": true,
+      "ambient": {
+       "kind": "none",
+       "clockOnClockBus": false
+      }
+     },
+     "music": "melo_dear_santa",
+     "multiplier": null
+    }
+   ]
+  },
+  "dex": {
+   "W": 844,
+   "H": 390,
+   "engine": "WebKit",
+   "browser": "26.5",
+   "errors": [],
+   "exceptions": [],
+   "steps": [
+    [
+     {
+      "total": 29,
+      "selected": "元の色",
+      "alpha": null
+     },
+     {
+      "total": 29,
+      "selected": "元の色",
+      "alpha": null
+     },
+     {
+      "total": 29,
+      "selected": "元の色",
+      "alpha": null
+     },
+     {
+      "total": 29,
+      "selected": "元の色",
+      "alpha": null
+     },
+     {
+      "total": 29,
+      "selected": "元の色",
+      "alpha": null
+     },
+     {
+      "total": 29,
+      "selected": "元の色",
+      "alpha": null
+     },
+     {
+      "total": 29,
+      "selected": "元の色",
+      "alpha": null
+     }
+    ],
+    [
+     {
+      "i": 0,
+      "box": 188,
+      "scroll": 1541,
+      "width": 414,
+      "height": 179.25,
+      "buttons": 29,
+      "readable": true
+     },
+     {
+      "i": 1,
+      "box": 188,
+      "scroll": 1541,
+      "width": 414,
+      "height": 179.25,
+      "buttons": 29,
+      "readable": true
+     },
+     {
+      "i": 2,
+      "box": 188,
+      "scroll": 1541,
+      "width": 414,
+      "height": 179.25,
+      "buttons": 29,
+      "readable": true
+     },
+     {
+      "i": 3,
+      "box": 188,
+      "scroll": 1541,
+      "width": 414,
+      "height": 179.25,
+      "buttons": 29,
+      "readable": true
+     },
+     {
+      "i": 4,
+      "box": 188,
+      "scroll": 1541,
+      "width": 414,
+      "height": 179.25,
+      "buttons": 29,
+      "readable": true
+     },
+     {
+      "i": 5,
+      "box": 188,
+      "scroll": 1541,
+      "width": 414,
+      "height": 179.25,
+      "buttons": 29,
+      "readable": true
+     },
+     {
+      "i": 6,
+      "box": 188,
+      "scroll": 1541,
+      "width": 414,
+      "height": 179.25,
+      "buttons": 29,
+      "readable": true
+     },
+     {
+      "i": 0,
+      "box": 188,
+      "scroll": 1541,
+      "width": 414,
+      "height": 179.25,
+      "buttons": 29,
+      "readable": true
+     },
+     {
+      "i": 6,
+      "box": 188,
+      "scroll": 1541,
+      "width": 414,
+      "height": 179.25,
+      "buttons": 29,
+      "readable": true
+     },
+     {
+      "i": 2,
+      "box": 188,
+      "scroll": 1541,
+      "width": 414,
+      "height": 179.25,
+      "buttons": 29,
+      "readable": true
+     },
+     {
+      "i": 0,
+      "box": 188,
+      "scroll": 1541,
+      "width": 414,
+      "height": 179.25,
+      "buttons": 29,
+      "readable": true
+     }
+    ],
+    [
+     {
+      "total": 29,
+      "selected": "青",
+      "alpha": "濃さ56%"
+     },
+     {
+      "total": 29,
+      "selected": "元の色",
+      "alpha": null
+     },
+     {
+      "total": 29,
+      "selected": "元の色",
+      "alpha": null
+     },
+     {
+      "total": 29,
+      "selected": "元の色",
+      "alpha": null
+     },
+     {
+      "total": 29,
+      "selected": "元の色",
+      "alpha": null
+     },
+     {
+      "total": 29,
+      "selected": "元の色",
+      "alpha": null
+     },
+     {
+      "total": 29,
+      "selected": "元の色",
+      "alpha": null
+     }
+    ],
+    [
+     {
+      "total": 29,
+      "selected": "カスタム",
+      "alpha": "濃さ55%"
+     },
+     {
+      "total": 29,
+      "selected": "元の色",
+      "alpha": null
+     },
+     {
+      "total": 29,
+      "selected": "元の色",
+      "alpha": null
+     },
+     {
+      "total": 29,
+      "selected": "元の色",
+      "alpha": null
+     },
+     {
+      "total": 29,
+      "selected": "元の色",
+      "alpha": null
+     },
+     {
+      "total": 29,
+      "selected": "元の色",
+      "alpha": null
+     },
+     {
+      "total": 29,
+      "selected": "元の色",
+      "alpha": null
+     }
+    ],
+    [
+     {
+      "total": 29,
+      "selected": "カスタム",
+      "alpha": "濃さ55%"
+     },
+     {
+      "total": 29,
+      "selected": "元の色",
+      "alpha": null
+     },
+     {
+      "total": 29,
+      "selected": "元の色",
+      "alpha": null
+     },
+     {
+      "total": 29,
+      "selected": "元の色",
+      "alpha": null
+     },
+     {
+      "total": 29,
+      "selected": "元の色",
+      "alpha": null
+     },
+     {
+      "total": 29,
+      "selected": "元の色",
+      "alpha": null
+     },
+     {
+      "total": 29,
+      "selected": "紫",
+      "alpha": "濃さ35%"
+     }
+    ]
+   ],
+   "storage": {
+    "mh_assistant_costume_owned_v1": [
+     "mua_halloween_2026",
+     "kiki_halloween_2026"
+    ],
+    "mh_assistant_costume_worn_v1": {
+     "kiki": "kiki_halloween_2026"
+    },
+    "mh_masu_mons": [
+     {
+      "id": "flo-1",
+      "baseId": "Floriel",
+      "name": "ハナ",
+      "bondXp": 1755,
+      "createdAt": 1797753600000,
+      "colors": [
+       "pink_light@90",
+       "pink@70",
+       "magenta_light@85",
+       "red_light@60",
+       "yellow_light@85",
+       "magenta@60",
+       "purple@80"
+      ],
+      "colorsBefore": [
+       "sky_light@60",
+       "purple@75",
+       "blue_light@80",
+       "blue@85",
+       "purple_light@85"
+      ],
+      "autoRepeatBreakthroughMode": "off",
+      "autoRepeatBreakthroughLevel": 0,
+      "autoEnhance": {
+       "version": 0,
+       "enabled": false,
+       "order": [
+        "hp",
+        "atk",
+        "def",
+        "guts",
+        "apt0",
+        "apt1",
+        "apt2",
+        "apt3"
+       ],
+       "statTargets": {
+        "hp": 0,
+        "atk": 0,
+        "def": 0,
+        "guts": 0
+       },
+       "aptLimits": [
+        null,
+        null,
+        null,
+        null
+       ],
+       "distribution": "even"
+      },
+      "rebirthCount": 0,
+      "reincarnateCount": 0,
+      "reincarnateBonusPoints": 0,
+      "inheritedReincarnateBonusPoints": 0,
+      "inheritedReincarnateCount": 0,
+      "levelCap": 30,
+      "soulRankStage": 0,
+      "soulPointMaxReachedLevel": 500,
+      "soulTraitLevels": {},
+      "transcended": false,
+      "transcendPoints": 0,
+      "transcendStatPoints": {
+       "hp": 0,
+       "atk": 0,
+       "def": 0,
+       "guts": 0
+      },
+      "transcendAptBoosts": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "uniqueSkillLevels": {},
+      "uniqueSkillPoints": 0,
+      "inheritedUniques": [],
+      "distAptPoints": 29
+     }
+    ],
+    "mh_owned_items": {
+     "dye_mock": 5
+    }
+   },
+   "after": {
+    "mh_assistant_costume_owned_v1": [
+     "mua_halloween_2026",
+     "kiki_halloween_2026"
+    ],
+    "mh_assistant_costume_worn_v1": {
+     "kiki": "kiki_halloween_2026"
+    },
+    "mh_masu_mons": [
+     {
+      "id": "flo-1",
+      "baseId": "Floriel",
+      "name": "ハナ",
+      "bondXp": 1755,
+      "createdAt": 1797753600000,
+      "colors": [
+       "pink_light@90",
+       "pink@70",
+       "magenta_light@85",
+       "red_light@60",
+       "yellow_light@85",
+       "magenta@60",
+       "purple@80"
+      ],
+      "colorsBefore": [
+       "sky_light@60",
+       "purple@75",
+       "blue_light@80",
+       "blue@85",
+       "purple_light@85"
+      ],
+      "autoRepeatBreakthroughMode": "off",
+      "autoRepeatBreakthroughLevel": 0,
+      "autoEnhance": {
+       "version": 0,
+       "enabled": false,
+       "order": [
+        "hp",
+        "atk",
+        "def",
+        "guts",
+        "apt0",
+        "apt1",
+        "apt2",
+        "apt3"
+       ],
+       "statTargets": {
+        "hp": 0,
+        "atk": 0,
+        "def": 0,
+        "guts": 0
+       },
+       "aptLimits": [
+        null,
+        null,
+        null,
+        null
+       ],
+       "distribution": "even"
+      },
+      "rebirthCount": 0,
+      "reincarnateCount": 0,
+      "reincarnateBonusPoints": 0,
+      "inheritedReincarnateBonusPoints": 0,
+      "inheritedReincarnateCount": 0,
+      "levelCap": 30,
+      "soulRankStage": 0,
+      "soulPointMaxReachedLevel": 500,
+      "soulTraitLevels": {},
+      "transcended": false,
+      "transcendPoints": 0,
+      "transcendStatPoints": {
+       "hp": 0,
+       "atk": 0,
+       "def": 0,
+       "guts": 0
+      },
+      "transcendAptBoosts": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "uniqueSkillLevels": {},
+      "uniqueSkillPoints": 0,
+      "inheritedUniques": [],
+      "distAptPoints": 29
+     }
+    ],
+    "mh_owned_items": {
+     "dye_mock": 5
+    }
+   },
+   "screens": [
+    {
+     "name": "dex-default",
+     "volume": {
+      "want": {
+       "bgm": 0.011468248,
+       "se": 0.15746400000000002,
+       "amb": 0.15746400000000002,
+       "clock": 0.15746400000000002
+      },
+      "node": {
+       "bgm": 0.011468248441815376,
+       "se": 0.15746400000000002,
+       "amb": null,
+       "clock": null
+      },
+      "game100": {
+       "bgm": 0.55,
+       "se": 1
+      },
+      "gamePct": {
+       "bgm": 38,
+       "se": 54
+      },
+      "enabled": true,
+      "ambient": {
+       "kind": "none",
+       "clockOnClockBus": false
+      }
+     },
+     "music": "original_profile",
+     "multiplier": null
+    },
+    {
+     "name": "dex-blue",
+     "volume": {
+      "want": {
+       "bgm": 0.011468248,
+       "se": 0.15746400000000002,
+       "amb": 0.15746400000000002,
+       "clock": 0.15746400000000002
+      },
+      "node": {
+       "bgm": 0.011468248441815376,
+       "se": 0.15746400000000002,
+       "amb": null,
+       "clock": null
+      },
+      "game100": {
+       "bgm": 0.55,
+       "se": 1
+      },
+      "gamePct": {
+       "bgm": 38,
+       "se": 54
+      },
+      "enabled": true,
+      "ambient": {
+       "kind": "none",
+       "clockOnClockBus": false
+      }
+     },
+     "music": "original_profile",
+     "multiplier": null
+    },
+    {
+     "name": "dex-region7",
+     "volume": {
+      "want": {
+       "bgm": 0.011468248,
+       "se": 0.15746400000000002,
+       "amb": 0.15746400000000002,
+       "clock": 0.15746400000000002
+      },
+      "node": {
+       "bgm": 0.011468248441815376,
+       "se": 0.15746400000000002,
+       "amb": null,
+       "clock": null
+      },
+      "game100": {
+       "bgm": 0.55,
+       "se": 1
+      },
+      "gamePct": {
+       "bgm": 38,
+       "se": 54
+      },
+      "enabled": true,
+      "ambient": {
+       "kind": "none",
+       "clockOnClockBus": false
+      }
+     },
+     "music": "original_profile",
+     "multiplier": null
+    }
+   ]
+  },
+  "tab": {
+   "W": 844,
+   "H": 390,
+   "engine": "WebKit",
+   "browser": "26.5",
+   "errors": [],
+   "exceptions": [],
+   "steps": [
+    [
+     {
+      "total": 29,
+      "selected": "薄ピンク",
+      "alpha": "濃さ90%"
+     }
+    ],
+    [
+     {
+      "total": 29,
+      "selected": "青",
+      "alpha": "濃さ56%"
+     }
+    ],
+    [
+     {
+      "total": 29,
+      "selected": "カスタム",
+      "alpha": "濃さ55%"
+     }
+    ]
+   ],
+   "storage": {
+    "mh_assistant_costume_owned_v1": [
+     "mua_halloween_2026",
+     "kiki_halloween_2026"
+    ],
+    "mh_assistant_costume_worn_v1": {
+     "kiki": "kiki_halloween_2026"
+    },
+    "mh_masu_mons": [
+     {
+      "id": "flo-1",
+      "baseId": "Floriel",
+      "name": "ハナ",
+      "bondXp": 1755,
+      "createdAt": 1797753600000,
+      "colors": [
+       "pink_light@90",
+       "pink@70",
+       "magenta_light@85",
+       "red_light@60",
+       "yellow_light@85",
+       "magenta@60",
+       "purple@80"
+      ],
+      "colorsBefore": [
+       "sky_light@60",
+       "purple@75",
+       "blue_light@80",
+       "blue@85",
+       "purple_light@85"
+      ],
+      "autoRepeatBreakthroughMode": "off",
+      "autoRepeatBreakthroughLevel": 0,
+      "autoEnhance": {
+       "version": 0,
+       "enabled": false,
+       "order": [
+        "hp",
+        "atk",
+        "def",
+        "guts",
+        "apt0",
+        "apt1",
+        "apt2",
+        "apt3"
+       ],
+       "statTargets": {
+        "hp": 0,
+        "atk": 0,
+        "def": 0,
+        "guts": 0
+       },
+       "aptLimits": [
+        null,
+        null,
+        null,
+        null
+       ],
+       "distribution": "even"
+      },
+      "rebirthCount": 0,
+      "reincarnateCount": 0,
+      "reincarnateBonusPoints": 0,
+      "inheritedReincarnateBonusPoints": 0,
+      "inheritedReincarnateCount": 0,
+      "levelCap": 30,
+      "soulRankStage": 0,
+      "soulPointMaxReachedLevel": 500,
+      "soulTraitLevels": {},
+      "transcended": false,
+      "transcendPoints": 0,
+      "transcendStatPoints": {
+       "hp": 0,
+       "atk": 0,
+       "def": 0,
+       "guts": 0
+      },
+      "transcendAptBoosts": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "uniqueSkillLevels": {},
+      "uniqueSkillPoints": 0,
+      "inheritedUniques": [],
+      "distAptPoints": 29
+     }
+    ],
+    "mh_owned_items": {
+     "dye_mock": 5
+    }
+   },
+   "after": {
+    "mh_assistant_costume_owned_v1": [
+     "mua_halloween_2026",
+     "kiki_halloween_2026"
+    ],
+    "mh_assistant_costume_worn_v1": {
+     "kiki": "kiki_halloween_2026"
+    },
+    "mh_masu_mons": [
+     {
+      "id": "flo-1",
+      "baseId": "Floriel",
+      "name": "ハナ",
+      "bondXp": 1755,
+      "createdAt": 1797753600000,
+      "colors": [
+       "pink_light@90",
+       "pink@70",
+       "magenta_light@85",
+       "red_light@60",
+       "yellow_light@85",
+       "magenta@60",
+       "purple@80"
+      ],
+      "colorsBefore": [
+       "sky_light@60",
+       "purple@75",
+       "blue_light@80",
+       "blue@85",
+       "purple_light@85"
+      ],
+      "autoRepeatBreakthroughMode": "off",
+      "autoRepeatBreakthroughLevel": 0,
+      "autoEnhance": {
+       "version": 0,
+       "enabled": false,
+       "order": [
+        "hp",
+        "atk",
+        "def",
+        "guts",
+        "apt0",
+        "apt1",
+        "apt2",
+        "apt3"
+       ],
+       "statTargets": {
+        "hp": 0,
+        "atk": 0,
+        "def": 0,
+        "guts": 0
+       },
+       "aptLimits": [
+        null,
+        null,
+        null,
+        null
+       ],
+       "distribution": "even"
+      },
+      "rebirthCount": 0,
+      "reincarnateCount": 0,
+      "reincarnateBonusPoints": 0,
+      "inheritedReincarnateBonusPoints": 0,
+      "inheritedReincarnateCount": 0,
+      "levelCap": 30,
+      "soulRankStage": 0,
+      "soulPointMaxReachedLevel": 500,
+      "soulTraitLevels": {},
+      "transcended": false,
+      "transcendPoints": 0,
+      "transcendStatPoints": {
+       "hp": 0,
+       "atk": 0,
+       "def": 0,
+       "guts": 0
+      },
+      "transcendAptBoosts": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "uniqueSkillLevels": {},
+      "uniqueSkillPoints": 0,
+      "inheritedUniques": [],
+      "distAptPoints": 29
+     }
+    ],
+    "mh_owned_items": {
+     "dye_mock": 5
+    }
+   },
+   "screens": [
+    {
+     "name": "tab-default",
+     "volume": {
+      "want": {
+       "bgm": 0.011468248,
+       "se": 0.15746400000000002,
+       "amb": 0.15746400000000002,
+       "clock": 0.15746400000000002
+      },
+      "node": {
+       "bgm": 0.011468248441815376,
+       "se": 0.15746400000000002,
+       "amb": null,
+       "clock": null
+      },
+      "game100": {
+       "bgm": 0.55,
+       "se": 1
+      },
+      "gamePct": {
+       "bgm": 38,
+       "se": 54
+      },
+      "enabled": true,
+      "ambient": {
+       "kind": "none",
+       "clockOnClockBus": false
+      }
+     },
+     "music": "original_profile",
+     "multiplier": null
+    },
+    {
+     "name": "tab-before3",
+     "volume": {
+      "want": {
+       "bgm": 0.011468248,
+       "se": 0.15746400000000002,
+       "amb": 0.15746400000000002,
+       "clock": 0.15746400000000002
+      },
+      "node": {
+       "bgm": 0.011468248441815376,
+       "se": 0.15746400000000002,
+       "amb": null,
+       "clock": null
+      },
+      "game100": {
+       "bgm": 0.55,
+       "se": 1
+      },
+      "gamePct": {
+       "bgm": 38,
+       "se": 54
+      },
+      "enabled": true,
+      "ambient": {
+       "kind": "none",
+       "clockOnClockBus": false
+      }
+     },
+     "music": "original_profile",
+     "multiplier": null
+    },
+    {
+     "name": "tab-blue",
+     "volume": {
+      "want": {
+       "bgm": 0.011468248,
+       "se": 0.15746400000000002,
+       "amb": 0.15746400000000002,
+       "clock": 0.15746400000000002
+      },
+      "node": {
+       "bgm": 0.011468248441815376,
+       "se": 0.15746400000000002,
+       "amb": null,
+       "clock": null
+      },
+      "game100": {
+       "bgm": 0.55,
+       "se": 1
+      },
+      "gamePct": {
+       "bgm": 38,
+       "se": 54
+      },
+      "enabled": true,
+      "ambient": {
+       "kind": "none",
+       "clockOnClockBus": false
+      }
+     },
+     "music": "original_profile",
+     "multiplier": null
+    }
+   ]
+  }
+ }
+}
