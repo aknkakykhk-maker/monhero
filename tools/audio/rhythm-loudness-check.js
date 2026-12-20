@@ -19,12 +19,13 @@
 // ITU-R BS.1770 の統合ラウドネス(LUFS)。ピークではなく「人が感じる大きさ」を測る。
 // ffmpeg の loudnorm を1回通して読むだけで、音源には触らない。
 //
-// ffmpeg が無い環境では SKIP する(このリポジトリの本番CIにはffmpegが無い)。
+// 新曲を追加したときは手元・PRとも ffmpeg が必須。通常の環境判定は従来どおり。
 'use strict';
 const fs=require('fs');
 const path=require('path');
 const vm=require('vm');
-const {spawnSync}=require('child_process');
+const {spawnSync,execFile}=require('child_process');
+const runFfmpeg=require('node:util').promisify(execFile);
 
 const ROOT=path.resolve(__dirname,'..','..');
 const arg=(name,fallback=null)=>{const i=process.argv.indexOf(name);return i>=0&&i+1<process.argv.length?process.argv[i+1]:fallback;};
@@ -50,8 +51,8 @@ const findFfmpeg=()=>{
   return null;
 };
 
-const measure=(ffmpeg,file)=>{
-  const r=spawnSync(ffmpeg,['-hide_banner','-i',file,'-af','loudnorm=print_format=json','-f','null','-'],
+const measure=async(ffmpeg,file)=>{
+  const r=await runFfmpeg(ffmpeg,['-hide_banner','-i',file,'-af','loudnorm=print_format=json','-f','null','-'],
     {encoding:'utf8',maxBuffer:256*1024*1024});
   const m=(r.stderr||'').match(/\{[^{}]*"input_i"[^{}]*\}/);
   if(!m)return null;
@@ -59,7 +60,9 @@ const measure=(ffmpeg,file)=>{
   return {lufs:Number(d.input_i),truePeak:Number(d.input_tp)};
 };
 
+const targetSong=arg('--song');
 const ffmpeg=findFfmpeg();
+if(!ffmpeg && (targetSong || process.env.MH_NEW_SONG_CHECKS==='1'))throw Error('新曲の音量検査には ffmpeg が必要です');
 if(!ffmpeg){
   console.log('--  ffmpeg が無いので飛ばす（--ffmpeg <パス> で場所を渡せます）');
   console.log('すべてOK');
@@ -83,15 +86,31 @@ for(const m of jsx.matchAll(/\{ id:'([^']+)'[^}]*?src:'([^']+)'([^}]*)\}/g)){
 let failed=0;
 const ok=(name,cond,detail='')=>{console.log(`${cond?'OK':'NG'}: ${name}${detail?` — ${detail}`:''}`);if(!cond)failed++;};
 
-const rows=[];
-for(const songId of RHYTHM_DEMO_SONG_IDS){
+async function main(){
+const inputs=[], rows=[];
+if(targetSong&&!RHYTHM_DEMO_SONG_IDS.includes(targetSong))throw Error('一覧にない曲です '+targetSong);
+for(const songId of targetSong?[targetSong]:RHYTHM_DEMO_SONG_IDS){
   const song=RHYTHM_SONGS.find(entry=>entry.songId===songId);
   if(!song){ok(`${songId} がランタイムにある`,false);continue;}
   const rel=trackSrc[song.bgmTrackId];
   if(!rel){ok(`${song.displayName} の音源がBGM_TRACKSにある`,false,song.bgmTrackId);continue;}
   const file=path.join(ROOT,'monster-hero',rel);
   if(!fs.existsSync(file)){ok(`${song.displayName} の音源が実在する`,false,rel);continue;}
-  const d=measure(ffmpeg,file);
+  inputs.push({songId,song,rel,file});
+}
+// 1曲ごとの測定方法・時間切れ・曲どうしの比較はそのまま。独立した音源を最大3本ずつ測る。
+const results=[];
+let next=0;
+async function worker(){
+  while(next<inputs.length){
+    const i=next++;
+    results[i]=await measure(ffmpeg,inputs[i].file);
+  }
+}
+const parallel=Math.min(inputs.length,3,require('node:os').availableParallelism());
+await Promise.all(Array.from({length:parallel},worker));
+for(const [i,{songId,song,rel}] of inputs.entries()){
+  const d=results[i];
   if(!d){ok(`${song.displayName} のラウドネスを測れた`,false,rel);continue;}
   // 実装のゲイン(0〜1.25にクランプ)も込みで「実際に鳴る大きさ」を見る
   const gain=Math.max(0,Math.min(1.25,trackGain[song.bgmTrackId]??1));
@@ -127,4 +146,6 @@ if(rows.length>1){
 }
 
 console.log(failed?`\n${failed}件のNGがあります`:'\nすべてOK');
-process.exit(failed?1:0);
+process.exitCode=failed?1:0;
+}
+main().catch(error=>{console.error('NG: 音量を測れませんでした',error.message);process.exitCode=1;});
