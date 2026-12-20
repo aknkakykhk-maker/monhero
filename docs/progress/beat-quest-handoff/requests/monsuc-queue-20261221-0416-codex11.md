@@ -10,3 +10,9 @@
 - 組4　時間切れ novel/xmas-text-wrap-browser-check.js、assistant/assistant-art-scenes-check.js、mode/rhythm-note-dex-check.js、時間切れ mode/rhythm-phrase-copy-check.js
 
 モンサク側でのミハリ確認とSQL適用の依頼はPRの番号とともに本体の報告に記載します。
+
+### 04:20 補足｜月蝕の担当と窓口へ
+
+新曲の失敗のうち、モンサクの検査計画にも mode/rhythm-start-sequence-check.js と novel/xmas-text-wrap-browser-check.js が入ります。後者は時間切れ。前者で「背景が透明」となる理由をmain 4263a799のコードで確認。13-bgm-and-rhythm-settings.jsx の既定が月蝕で、data/rhythm-lane-svg.js の521〜528行は判定線の本体を透明にして ::before に金色の線を描画。一方、検査の111〜116、130行では本体の背景色だけを計測。モンサクの変更ではこの3ファイルに触れていません。
+
+窓口へ、月蝕の担当（コーデックス13）と調整のうえ、対応の担当をお願いします。Tailwind遮断は維持し、月蝕では ::before の実表示・寸法・色、クラシックでは従来の本体の色を確認する方法が考えられます。クラシックにも光の ::before があるので、一律の代用では不十分です。こちらから他の担当の作業を重ねて送ることはしません。
