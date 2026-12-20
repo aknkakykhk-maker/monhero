@@ -1,0 +1,151 @@
+diff --git a/monster-hero/src/parts/56-monhero-success-css.jsx b/monster-hero/src/parts/56-monhero-success-css.jsx
+--- a/monster-hero/src/parts/56-monhero-success-css.jsx
++++ b/monster-hero/src/parts/56-monhero-success-css.jsx
+@@ -1778,6 +1778,37 @@
+ .msx .msx-sheet h3.msx-md-ti{margin:0 0 2px}
+ .msx-md-st{margin:0}
+ }
++/* 本番前の確認。共通の窓は .msx の外に開く。 */
++.msx.msx .v-ft>button.mhg-plate.msx-cupcheck{flex:0 1 auto;min-height:44px;margin:0 0 2px;border-width:1px;padding:0 8px;font-size:13px;box-shadow:0 2px 0 var(--pl-under)}
++.msx.msx .v-ft>button.mhg-plate.msx-cupcheck:enabled:active{transform:translateY(2px);box-shadow:none}
++.msx.msx .v-ft>button.mhg-plate.msx-cupcheck>span{gap:8px;overflow:visible}
++.msx-cupcheck b,.msx-cup-plan .most b,.msx-cup-plan .saved b{color:#fde047}
++[data-msx-cup-plan] .mh-msheet-hd h3{font-size:16px}
++[data-msx-cup-plan] .mh-msheet-ft .mhg-plate{flex:1 1 0;min-height:48px;margin-bottom:4px;padding:0 4px}
++.msx-cup-plan{font-size:13px;font-weight:700;line-height:1.5;font-variant-numeric:tabular-nums}
++.msx-cup-plan .opponent{display:grid;grid-template-columns:2fr minmax(0,3fr);align-items:center;gap:8px}
++.msx-cup-plan .opponent img{width:100%;height:clamp(120px,20vh,176px);object-fit:contain;object-position:center bottom}
++.msx-cup-plan small{display:block;font-size:11px;color:var(--mh-muted,#cbd5e1)}
++.msx-cup-plan .name{display:block;font-size:16px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:8px}
++.msx-cup-plan .reach{display:grid;grid-template-columns:repeat(4,1fr);text-align:center;background:var(--mh-surface,#1e1a36);border-radius:12px;margin-top:4px;padding:4px 0}
++.msx-cup-plan .reach b{display:block;font-size:16px}
++.msx-cup-plan table{width:100%;border-collapse:collapse;margin:12px 0;text-align:right;white-space:nowrap}
++.msx-cup-plan th,.msx-cup-plan td{padding:4px;border-bottom:1px solid var(--mh-border,#3b3566)}
++.msx-cup-plan thead{color:var(--mh-muted,#cbd5e1);font-size:11px}
++.msx-cup-plan th:first-child{text-align:left}
++.msx-cup-plan .saved{display:flex;align-items:center;justify-content:space-between;gap:4px;padding:4px 8px;background:var(--mh-surface,#1e1a36);border-radius:12px}
++.msx-cup-plan .saved b{font-size:20px;font-weight:900;white-space:nowrap}
++@media(max-width:355px){
++  .msx.msx .v-ft>button.mhg-plate.msx-cupcheck{font-size:11px;padding:0 4px}
++  .msx.msx .v-ft>button.mhg-plate.msx-cupcheck>span{gap:4px}
++  [data-msx-cup-plan] .mh-msheet-hd h3,[data-msx-cup-plan] .mh-msheet-ft .mhg-plate{font-size:13px}
++  .msx-cup-plan .saved b{font-size:16px}
++}
++@media(max-height:460px) and (min-width:600px){
++  .msx-cup-plan{display:grid;grid-template-columns:1fr 1fr;gap:8px 16px;align-items:center}
++  .msx-cup-plan .opponent{grid-row:1/3}
++  .msx-cup-plan table{margin:0}
++}
+ /* 2026-12-05 ゲームらしいボタンの形(台帳 r1205-044・ui-rules §3)。トレーニングを選ぶ画面の下の列: 判子の札(StampToggle)+ 橙の厚い板(PlateButton)。
+    下の列の丸い帯のボタンの決まり(.msx .v-ft button / span)が部品の中まで効くので、ここで部品の形に戻す(.msx.msx で強さを上げる) */
+ .msx.msx .v-ft>button.mhg-plate{flex:1 1 0;min-width:0;min-height:48px;margin:0 0 4px;padding:0 12px;border:2px solid var(--pl-edge);border-radius:12px;background:linear-gradient(180deg,var(--pl-face) 0 54%,var(--pl-face2) 54% 100%);color:var(--pl-ink);font-size:16px;line-height:1;box-shadow:0 4px 0 var(--pl-under);opacity:1;filter:none}
+diff --git a/monster-hero/src/parts/56-monhero-success-main.jsx b/monster-hero/src/parts/56-monhero-success-main.jsx
+--- a/monster-hero/src/parts/56-monhero-success-main.jsx
++++ b/monster-hero/src/parts/56-monhero-success-main.jsx
+@@ -728,7 +728,8 @@
+   const lookAid = typeof msxAidLookAid === 'function' ? msxAidLookAid(run, debug) : null; // 助手ごとの見た目(β3 の試し・56-monsuc-aidlook.jsx)
+   const v = useMemo(() => SUC.peek(s), [s]);
+   const ev = useMemo(() => SUC.evaluate(s), [s]);
+-  const [sub, setSub] = useState('main');
++  const [panel, setSub] = useState('main');
++  const sub = panel === 'cupStats' ? 'stats' : panel;
+   const [partyOpen, setPartyOpen] = useState(false); // 編成の列を押すと、7体の一覧の窓(r1119-069 育-136ほか)
+   const [tevAt, setTevAt] = useState({ k: '', i: 0 }); // 編成の子のイベントの拍の位置(56-monsuc-tevent.jsx・6つの拍。-1 = 飛ばして結果だけ)。保存しない
+   const [askLeave, setAskLeave] = useState(false); // 能力の画面で、決定していない振り分けがあるまま戻るとき(r1115-202 L8)
+@@ -1242,9 +1243,9 @@
+         </div>
+       </>)}
+     </>);
+-    foot = <div className="v-ft">{/* 中断は左上の1つ(2026-11-19 r1119-013 ⑥ Q-4-5・M-7。下の帯にも同じ中断があった) */}<button type="button" onClick={() => setSheet('log')}>📖 記録</button><button type="button" onClick={() => setSheet('menu')}>☰ メニュー</button></div>;
++    foot = <div className="v-ft">{/* 中断は左上の1つ(2026-11-19 r1119-013 ⑥ Q-4-5・M-7。下の帯にも同じ中断があった) */}<button type="button" onClick={() => setSheet('log')}>📖 記録</button><MsxCupCheck SUC={SUC} s={s} preOn={preOn} onPoints={() => setSub('cupStats')}/><button type="button" onClick={() => setSheet('menu')}>☰ メニュー</button></div>;
+     if (sub === 'bag') body = <MsxBag run={run} setRun={setRun} v={v} ev={ev} onClose={() => setSub('main')}/>;
+-    if (sub === 'stats') body = <MsxStats run={run} setRun={setRun} v={v} ev={ev} onClose={() => setSub('main')} onOpenTech={(id) => { setDetailTech(id); setDetail(true); }}/>;
++    if (sub === 'stats') body = <MsxStats returnOnCommit={panel === 'cupStats'} run={run} setRun={setRun} v={v} ev={ev} onClose={() => setSub('main')} onOpenTech={(id) => { setDetailTech(id); setDetail(true); }}/>;
+     // 持ち物・能力を開いている間は、左上が「← 戻る」(パネルを閉じる)。下の帯は出さず、中身を下まで使う(2026-11-19 r1119-013 ⑥ M-2・M-3・M-7)。
+     //   前は左上の「← 中断」が押せるままで、パネルを閉じるつもりで押すと確認なしに育成から出た。下にも「← 戻る」があり出口が2つだった
+     if (sub === 'bag' || sub === 'stats') { foot = null; subPanel = true; }
+@@ -1414,7 +1415,64 @@
+
+ // ---- 能力(能力ポイントを振る・忠誠と方針・編成の親密度) ----
+ let msxPtDraftN = 0; // 能力の画面の、決定していない振り分けの数(戻るときに聞くため。画面の外から見る)
+-function MsxStats({ run, setRun, v, ev, onClose, onOpenTech = null }) {
++// 大会前の確認。1か月前から当日の受付まで。大会がすでに立っていればその相手を優先する。
++const msxCupCheckOf = (SUC, s, preOn) => {
++  if (s.over || s.debutLoss && !s.debutWon) return null;
++  if (s.battle) return preOn ? s : null;
++  const p = SUC.periodOf(s.turn);
++  const final = p.key === 'final';
++  const left = final ? Math.max(0, 3 - p.at) : p.left - 1;
++  if (left > 1 || (!final && !SUC.FORCED[p.key])) return null;
++  const battle = final ? { kind: 'summit', round: Math.max(0, p.at - 3) } : { kind: p.key, round: 0 };
++  return { ...s, turn: s.turn + left, battle };
++};
++// 本番の対戦相手・賞金・ポイント。settle は複製した状態だけを計算。保存、試合進行、報酬の受け取りはしない。
++const msxCupPreview = (SUC, at) => {
++  const foe = SUC.opponents(at)[0];
++  if (!foe) return null;
++  const all = SUC.techsOf(foe.species);
++  const picked = (foe.techIds || []).map((id) => all.find((t) => t.id === id)).filter(Boolean);
++  const techs = picked.length ? picked : all.slice(0, Math.max(1, foe.techs || 2));
++  const reach = [0, 1, 2, 3].map((d) => techs.filter((t) => (t.dist || []).includes(d)).length);
++  const rows = [true, false].map((won) => {
++    const { state, out } = SUC.settle(at, won);
++    return { won, prize: out.prize, pts: state.pts - at.pts, beat: out.beat || 0 };
++  });
++  return { foe, reach, rows };
++};
++function MsxCupCheck({ SUC, s, preOn, onPoints }) {
++  const [open, setOpen] = useState(false);
++  const at = msxCupCheckOf(SUC, s, preOn);
++  if (!at) return null;
++  const data = open ? msxCupPreview(SUC, at) : null;
++  const close = () => setOpen(false);
++  const when = msxCalendar(at.turn).month + '月';
++  const title = msxR3BattleName(SUC, at.battle);
++  return <>
++    <PlateButton thin className="msx-cupcheck" data-msx-cupcheck={at.turn} onClick={() => setOpen(true)} aria-haspopup="dialog">
++      {when}の本番{s.pts ? <b>未使用 {msxFmt(s.pts)}P</b> : null}
++    </PlateButton>
++    {data ? <ModalSheet title={title} onClose={close} dataProps={{ 'data-msx-cup-plan': at.battle.kind }} bodyClassName="msx-cup-plan"
++      footer={<><PlateButton thin data-mh-back onClick={close}>閉じる</PlateButton>
++        <PlateButton tone="orange" data-msx-cup-points onClick={() => { close(); onPoints(); }}>{s.pts ? '振り分ける' : '能力を見る'} ▶</PlateButton></>}>
++      <div className="opponent">
++        <img src={msxMonImg(data.foe.species)} alt={msxMonName(data.foe.species)}/>
++        <div><small>{when}の対戦相手</small><b className="name">{data.foe.name || msxMonName(data.foe.species)}</b>
++          <small>間合いごとの技の数</small>
++          <div className="reach">{['零', '近', '中', '遠'].map((d, i) => <div key={d} className={data.reach[i] && data.reach[i] === Math.max(...data.reach) ? 'most' : ''}>{d}<b>{data.reach[i]}</b></div>)}</div>
++        </div>
++      </div>
++      <table aria-label="今の状態での報酬の見込み">
++        <thead><tr><th>見込み</th><th>賞金</th><th>能力P</th><th>ビートP</th></tr></thead>
++        <tbody>{data.rows.map((r) => <tr key={String(r.won)}><th>{r.won ? '勝利' : '敗退'}</th>
++          <td>{msxFmt(r.prize)}G</td><td>{msxFmt(r.pts)}</td><td>{msxFmt(r.beat)}</td></tr>)}</tbody>
++      </table>
++      <div className="saved">未使用の能力ポイント<b>{msxFmt(s.pts)}P</b></div>
++    </ModalSheet> : null}
++  </>;
++}
++
++function MsxStats({ returnOnCommit = false, run, setRun, v, ev, onClose, onOpenTech = null }) {
+   // 育成中の「能力」: いじる物・育成中だけの物(能力ポイント・技・型・忠誠度と方針・編成の親密度)。能力の棒や図鑑は「くわしく」へ(2026-11-14 社長「役割で分ける」)
+   const { SUC } = msxSuc;
+   const s = run.s;
+@@ -1458,7 +1516,7 @@
+   // まとめて振りのプリセットは引退前の能力ポイント(E3)と共通(周回点検 第2回 中-5): 全部=1位の能力へ全部 / おまかせ=弱いところ順 / バランス=順ぐり
+   const autoTop = () => { const k0 = (ev.top && ev.top[0]) || 'pow'; let w = replay(draft); const list = draft.slice(); while (w.pts > 0) { const r = SUC.spendPts(w, k0, 1); if (!r.out.ok) break; w = r.state; list.push(k0); } setDraft(list); };
+   const autoBal = () => { let w = replay(draft); const list = draft.slice(); let moved = true; while (moved && w.pts > 0) { moved = false; for (const k of MSX_STATS) { const r = SUC.spendPts(w, k, 1); if (r.out.ok) { w = r.state; list.push(k); moved = true; } } } setDraft(list); };
+-  const commit = () => { if (!draft.length) return; setRun({ ...run, s: ws }); setDraft([]); };
++  const commit = () => { if (!draft.length) return; setRun({ ...run, s: ws }); setDraft([]); if (returnOnCommit) onClose(); };
+   const used = s.pts - ws.pts;
+   const lineOf = SUC.PTS && SUC.PTS.line ? SUC.PTS.line[SUC.periodOf(s.turn).key] : null;
+   const own = typeof SUC.techsOf === 'function' ? SUC.techsOf(s.species) : [];
+--- a/monster-hero/data/help.js
++++ b/monster-hero/data/help.js
+@@ -3837,6 +3837,7 @@
+         assistant: '期の終わりの大会は見逃せないよ！ 負けてもやり直せるからね！', expression: 'excited',
+         assistantBy:{ atsu:'期の終わりの大会は見逃せないよ！ 負けてもやり直せるから笑', kiki:'期の終わりの大会は、見逃せません。負けても、やり直せますよ♪♪', momosuke:'期の終わりの大会は見逃せないよ！！ 負けてもやり直せるからw', dra:'期の終わりの大会は、見逃せないよ。負けても、やり直せるからな', kyuko:'期の終わりの大会は、見逃せないよ。負けても、やり直せるからね笑', sorashido:'期の終わりの大会は、見逃せません。負けても、やり直せますよ笑', erubin:'期の終わりの大会は見逃せないよ。負けてもやり直せるからね笑' },
+         blocks: [
++          { t:'note', title:'本番前の準備', text:'本番の前の月から画面の下に「○月の本番」が出ます。相手の技の数を間合い別に確認でき、勝敗別の賞金・能力ポイント・ビートPの見込みも比べられます。残った能力ポイントは「振り分ける」から使えます。「決定」で元の月に戻ります。' },
+           { t:'p', text:'毎ターン、ふだんは銀と銅の2つの大会が並び、月によっては銀のかわりに金の大会が並ぶこともあります。山場の月には大会が加わります。最後の期(5ターン)は、ふだんの大会がなくヒーローズファイナルだけです。出ればそのターンを使います(体力は減りません)。大会には星の階級(★・★★・★★★・👑)があり、勝つと賞金(G)と、一部の大会ではごほうび(能力・能力ポイント・人気・称号)がもらえます。' },
+           { t:'p', text:'大会には、時期ごとに決まった名前があります。ふだんは「マーキュリー杯」「あらなみ杯」のような杯が月ごとに並びます(銅の大会の賞金は銀の半分です)。山場の月には、能力の杯や季節の賞なども加わります。ジュニア期の9月には大1番の「モンスターダービー」、ミドル期とプロ期の3月と9月には四大大会(グレイテスト4・M-1グランプリ・ウィナーズ杯・ワールドモンスターズ杯)があります。期末の大会はどの期も「ヒーローズリーグ」で、期が進むほど賞金が上がります。' },
+           { t:'p', text:'期末の大会と最後の大会の日は、育成の画面のボタンが「能力」と「大会(本番)」の2つになります。能力ポイントや技の準備をすませたら「大会」から受付へ行き、参加の確認で「はい」を押すと会場へ向かいます。' },
