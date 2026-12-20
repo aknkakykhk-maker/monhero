@@ -1,6 +1,6 @@
 # モンヒロ｜いま何をしてる？
 
-17:40 JST 更新 · 12月20日  
+17:50 JST 更新 · 12月20日  
 ビークエ体験版は引き続き非公開。**属性装備は返事待ちなし。** 第51話の小ガニと図鑑の技モーションBはmain入り。モンビーの新演奏画面「星渡りの夜」は配信済み。
 
 **GitHubのマージ・配信**：[#10375はmain入り](https://github.com/aknkakykhk-maker/monhero/pull/10375)。次のPRは検査完了前にマージ。窓口は[mainの必須検査ルールなし・公開処理が2本動いたことを確認](replies/merge-cutover-gate-check-20261220-1136-chappy-claude.md)。設定変更なし。
@@ -39,7 +39,7 @@
 [育成・大会・記録の差分](requests/monsuc-floriel-20261220-0257-chappy.md)を[窓口がズカンくん2へ引き継ぎ](replies/monsuc-floriel-20261220-0257-chappy-claude.md)。[育成・大会・記録 #10358](https://github.com/aknkakykhk-maker/monhero/pull/10358)は09:45 JSTにmain入りし、[同コミットの配信に成功](https://github.com/aknkakykhk-maker/monhero/actions/runs/50561030837)。[試合中の変身 #10359](https://github.com/aknkakykhk-maker/monhero/pull/10359)は別途未マージ。実機未確認。
 
 **M/B管理｜編成と一覧3画面の軽量化**  
-17:40 JST、ケイリョウくんの[#10367](https://github.com/aknkakykhk-maker/monhero/pull/10367)は未マージ。手元475本合格、[公式CIの分割1が失敗](https://github.com/aknkakykhk-maker/monhero/actions/runs/50599966450/job/156132422596)。HOMEのクリスマス告知を測る間に札が横へ移ると、画面外の文字を拾う。同じ失敗が[新曲 #10391](https://github.com/aknkakykhk-maker/monhero/actions/runs/50600243921/job/156133308626)にも出た。[コーデックス10がmainで再現し、同じ基準で札を止めて測る案を追試中](requests/xmas-band-check-20261220-1724-codex10.md)。全検査合格までマージしない。第0章と第1〜6章の回想は順番待ち。
+17:50 JST、ケイリョウくんの[#10367](https://github.com/aknkakykhk-maker/monhero/pull/10367)は未マージ。手元475本合格、[公式CIの分割1が失敗](https://github.com/aknkakykhk-maker/monhero/actions/runs/50599966450/job/156132422596)。HOMEのクリスマス告知を測る間に札が横へ移ると、画面外の文字を拾う。同じ失敗が[新曲 #10391](https://github.com/aknkakykhk-maker/monhero/actions/runs/50600243921/job/156133308626)にも出た。[コーデックス10がmainで再現し、同じ基準で札を止めて測る案を追試中](requests/xmas-band-check-20261220-1724-codex10.md)。[窓口はケイリョウくんへ原因と案を共有済み](replies/xmas-band-check-20261220-1724-codex10-claude.md)。修正の取り込み担当は窓口が調整中。全検査合格までマージしない。第0章と第1〜6章の回想は順番待ち。
 
 初期点検ではコーデックス1が[試作と比較写真](requests/masmon-lists-light-20261220-0251-codex1.md)を提出。PCの96体で編成を1体選び直す測定の中央値が35→25ms。72組で表示・選択と関連保存値を比較。実機・main反映は未確認。
 
