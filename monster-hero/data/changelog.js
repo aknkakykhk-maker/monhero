@@ -170,7 +170,7 @@ const CHANGELOG = [
     ],
   },
   {
-    date: "2026-12-20 17:22", seenAliases:['update-1cl8om5','update-1au6ca0'], type:'update', group:'rhythm', title:'モンヒロビートの標準の演奏画面が「月蝕」になりました', status:'new',
+    date: "2026-12-20 22:13", seenAliases:['update-1cl8om5','update-1au6ca0'], type:'update', group:'rhythm', title:'モンヒロビートの標準の演奏画面が「月蝕」になりました', status:'new',
     items:[
       '■演奏画面「月蝕」',
       '地上のノーツは道に光を映し、空中のノーツは道に影を落とします。長いスライドに合わせて道が傾きます。ノーツの速さや色、形、タップするラインの位置はこれまでの設定を引き継ぎます。',
