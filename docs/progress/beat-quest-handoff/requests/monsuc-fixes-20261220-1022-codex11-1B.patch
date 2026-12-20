@@ -1,0 +1,572 @@
+diff --git a/monster-hero/data/changelog.js b/monster-hero/data/changelog.js
+index 5fe702f..385217b 100644
+--- a/monster-hero/data/changelog.js
++++ b/monster-hero/data/changelog.js
+@@ -34,6 +34,14 @@
+ //   ・作っている途中の調整・内部の作り直し・見たこともない不具合の修正 → dev:true も付ける
+ // 迷ったら「公開初日に遊ぶ人がこれを読んで意味が分かるか」で決める。
+ const CHANGELOG = [
++  {
++    date: "2026-12-20 10:18", type:'update', group:'success', title:'モンヒロサクセスで助手のお話を一言ずつ読めるようになりました', status:'new', helpId:'success-dex',
++    items:[
++      '助手の表情や音が場面に合わせて変わります。「前へ」で読み返したり、「絵だけ」でふたりの姿を眺めたりできます。',
++      '返事を選ぶ前の最後のひとことと、お話の結びが抜けていたところを直しました。第4話と特別な1話は、そのまま読み進められます。',
++      'イベント図鑑に第4話の結末が残るようになりました。以前の記録から結末が分からない場合は、次に見た結末から残ります。',
++    ],
++  },
+   {
+     date: "2026-12-20 09:41", seenAliases:['update-hn2qw9','update-w9lcd2','update-1a7nesd','update-1jci4g2'], type:'update', group:'ui', title:'ヘルプ・ランキング・バトルなどの動作を軽くしました', status:'new',
+     items:[
+diff --git a/monster-hero/data/help.js b/monster-hero/data/help.js
+index 04491db..85b43af 100644
+--- a/monster-hero/data/help.js
++++ b/monster-hero/data/help.js
+@@ -3675,10 +3675,11 @@ const HELP_CATEGORIES = [
+           { t:'p', text:'出来事で選択肢が出たとき、各選択肢の右の「ℹ」を押すと、その選択肢の効果が出ます(能力は小・中・大のアップ、体力やストレスは数、運しだいの選択肢は成功の率と失敗したときの効果)。' },
+           { t:'p', text:'出来事を選んだあとに、体力・ストレスなどの増減が結果として出ます。' },
+           { t:'p', text:'助手のお話(第1話〜第4話)は、育成の3・11・23・39ターン目に必ず出ます。大会の日などで出せないときは次のターンに出ます。第3話の選択で、第4話の結末が分かれます。' },
++          { t:'note', title:'助手のお話を読む', text:'「次へ」で一言ずつ進みます。「前へ」で読み返せます。選んだ返事は変わりません。「絵だけ」で文章を隠し、「文を戻す」で同じところに戻れます。第4話と特別な1話は返事を選ばずに読み進めます。' },
+           { t:'p', text:'1つのターンに出る出来事は2つまでです。' },
+           { t:'note', title:'季節の行事', text:'育成の中の暦で、お正月・お花見・夏祭り・ハロウィン・年の瀬・クリスマスの行事が起きます(1年に2つまで)。クリスマスは12月に、年の瀬の代わりに起きることがあり、サンタ服を持っている助手はサンタ服で登場します。3度目のクリスマスとハロウィンには、ほかの助手も遊びに来ます。また、2月・7月・10月・12月に「遊ぶ」を選ぶと、バレンタイン・七夕・ハロウィン・クリスマスにちなんだ出来事が起きます(1年目・2年目・3年目で中身が変わり、選んだ答えで上がる能力が変わります)。どれも現実の日付とは関係ありません。' },
+           { t:'note', releaseFlag:'monsucPlayMerge', title:'遊びのイベント', text:'育成の中の暦の2月・7月・10月・12月に「遊ぶ」を選ぶと、そのまま「遊びのイベント」が始まります。選択肢を選んだあとの結果に、遊んだ分の体力・ストレス・甘え度と、イベントで上がった能力がまとめて出ます。' },
+-          { t:'p', text:'出来事の左上の帯は、種類で色が分かれています(メインストーリーは橙・助手の日々は桃・編成のモンスターは青・育成イベントは緑・大会は金・イッサ博士は紫)。続きのあるお話には「第2話」「その2」のように番号が付き、終わりに次がいつかが出ます。' },
++          { t:'p', text:'出来事の左上の帯は、種類で色が分かれています(助手の日々は桃・編成のモンスターは青・育成イベントは緑・大会は金・イッサ博士は紫)。続きのあるお話には「第2話」「その2」のように番号が付き、終わりに次がいつかが出ます。' },
+           { t:'p', text:'画面の上の段の体力・ストレスのゲージは、どの画面でも同じ長さです。増減する数字(−16・+4 など)は、ゲージの上に重ねて出ます。' },
+           { t:'p', text:'ほめる・しかるは、大成功・失敗・サボり・修行のあとに選べます。ターンの終わりに、体力が上限の7割以上なら甘え度が、7割より下なら恐れ度が少し上がります。' },
+           { t:'note', title:'まだ選んだことのない選択肢は「？？？」', text:'1度選ぶと、次の育成からも効果が分かります。' },
+@@ -3687,6 +3688,7 @@ const HELP_CATEGORIES = [
+             '上に、見た出来事の数(全体)が出ます',
+             'タブで種類ごとに分かれています(メイン・ふだん・編成・育成・季節・大会・博士・覚醒。メインストーリー・編成のモンスター・育成モンスター・季節の行事・大会まわり・イッサ博士・覚醒と超覚醒のことです)',
+             '読める出来事は、行をそのまま押すと開きます。お話の中の選んだことのある選択肢も、押すと続きが読めます',
++            '助手の第4話では、見た結末を読み返せます。両方見たら切り替えて読めます。以前の記録でどちらの結末か分からないときは、次に第4話を見たときに結末が残ります',
+             'まだ見ていない出来事は、題も「？？？」です',
+           ] },
+         ],
+diff --git a/monster-hero/data/success-sounds.js b/monster-hero/data/success-sounds.js
+index 7c58cd7..08729d0 100644
+--- a/monster-hero/data/success-sounds.js
++++ b/monster-hero/data/success-sounds.js
+@@ -5,6 +5,7 @@
+ //
+ // bgm … 場面に入ったときに流す曲。null / 書かない = 今の曲をそのまま続ける(トレーニングの結果などは曲を替えない)
+ // bgmBySeason … 住む場所のように季節で曲を替える場面(spring/summer/autumn/winter)
++// silence … true の場面では曲を止める。bgm の省略だけなら今の曲を続ける
+ // mean … 場面に入ったときに1回鳴らす効果音の「意味」(下の SUCCESS_SFX の id)。null = 鳴らさない。
+ //        効果音の名前(fgSe)は場面に直接書かない。音を替えるときは意味の表で替える(2026-11-19 r1119 ①音・点検 Q-1-9)
+ // afterJingle … 勝ち・負けのジングルが鳴っている途中なら、鳴り終わってから曲を替え、効果音は鳴らさない(ジングルを切らない・点検 Q-1-6)
+@@ -14,6 +15,10 @@
+   const SUCCESS_SOUND_SCENES = Object.freeze([
+     // メイン(住む場所)。2026-11-13 社長の「モンサク ホームBGM」(original_home_2)に4季節とも替えた。季節で曲を替えたいときはここを戻す(前: 春 original_home / 夏 ichika_home / 秋 original_profile / 冬 original_enhance)
+     { id: 'main', name: 'メイン(住む場所)', bgmBySeason: { spring: 'original_home_2', summer: 'original_home_2', autumn: 'original_home_2', winter: 'original_home_2' }, mean: null },
++    // 助手のお話。事件簿で使う歌なしの2曲と、言葉を待つ間の無音。
++    { id: 'storyProfile', name: '助手のお話・日常', bgm: 'original_profile', mean: null },
++    { id: 'storyPause', name: '助手のお話・静けさ', silence: true, mean: null },
++    { id: 'storyPiano', name: '助手のお話・打ち明け話', bgm: 'melo_erfolg_piano', mean: null },
+     // トレーニング全体(2026-11-14 社長の「モンサク トレーニングBGM」)。画面に入ってから抜けるまでこの曲。結果の効果音は下の4種が鳴らす
+     { id: 'training', name: 'トレーニング', bgm: 'monsuc_training', mean: null },
+     // 休む(2026-11-14 社長の「モンサク 休養BGM」)。休むを選んだ場面のあいだこの曲(遊ぶ・通院の曲は決まっていない)
+diff --git a/monster-hero/src/parts/14-success-sound.jsx b/monster-hero/src/parts/14-success-sound.jsx
+index bade7d8..164ca73 100644
+--- a/monster-hero/src/parts/14-success-sound.jsx
++++ b/monster-hero/src/parts/14-success-sound.jsx
+@@ -12,6 +12,27 @@
+ //   ・サクセスの画面にいるあいだ、裏の周回(クイック)のバトルの効果音は止める(setBackgroundSeQuiet)。
+ //     60-app.jsx の同じ印の effect に successScreenOpen も足すこと(回2・回3。足さないと別の画面の都合で印が外れる)
+ // =====================================================================
++// 助手のお話。台本の地の文を含めて0行目から数える。選択後は本編の行数を渡し、曲を冒頭に巻き戻さない。
++const msxStoryMusic = (aid, ep, index = 0) => {
++  if (ep === 4) return index === 0 ? 'storyPause' : 'storyPiano'; // 思い出の舞台から、言葉を交わす場面へ
++  if (aid === 'mua') {
++    if (ep === 2) return index === 0 ? 'storyProfile' : index < 3 ? 'storyPause' : 'storyPiano'; // 座りこむ → 謝る
++    if (ep === 3 && index >= 2) return 'storyPiano'; // お守りを渡す手がふるえる
++    if (ep === 'special' && index >= 3) return 'storyPiano'; // 丘で成長を振り返る
++  }
++  if (aid === 'atsu') {
++    if (ep === 2 && index < 2) return 'storyPause'; // 格上の相手を研究する夜
++    if ((ep === 3 && index >= 3) || ep === 'special') return 'storyPiano'; // 遠くの会場、決勝前夜
++  }
++  if (aid === 'kiki') {
++    if (ep === 1 && index < 2) return 'storyPause'; // 夜明け前の岩場
++    if (ep === 2) return index < 2 ? 'storyPause' : 'storyPiano'; // 救急箱を開ける
++    if (ep === 3) return index < 1 ? 'storyPause' : 'storyPiano'; // 昔の大会の話
++    if (ep === 'special') return index < 3 ? 'storyPause' : 'storyPiano'; // スプーンの音だけが響く
++  }
++  return 'storyProfile';
++};
++
+ const SuccessSound = (() => {
+   let active = false;      // 画面に入っていて、まだ離れていない
+   let epoch = 0;           // 入り直すたびに進める。古い呼び出し(待たせた効果音)を捨てる
+@@ -57,6 +78,14 @@ const SuccessSound = (() => {
+   // 場面の曲を流す(曲を替えない場面・同じ曲が鳴っているときは何もしない)。消音・音量0は Audio_.playBGM が見る
+   const bgm = (sceneId, season) => {
+     const a = audio(); if (!a || !active || !tableOk()) return null;
++    if (sceneOf(sceneId)?.silence) {
++      clearLater();
++      onceKey = null;
++      // null は「まだ曲に触れていない」。無音から直接離れても、入る前の曲へ戻す。
++      try { if (curBgm !== '' || a.currentBgmKey?.()) a.stopBGM(); } catch (e) {}
++      curBgm = '';
++      return null;
++    }
+     const key = successSoundBgm(sceneId, season);
+     if (!key || !knownTrack(key)) return null;
+     // 覚えている曲と、実際に流れている曲(Audio_ の currentBgmKey)が食い違っていたら、同じ場面でも鳴らし直す(r1115-048)
+diff --git a/monster-hero/src/parts/56-monhero-success-css.jsx b/monster-hero/src/parts/56-monhero-success-css.jsx
+index 4c2cdf4..ed66b37 100644
+--- a/monster-hero/src/parts/56-monhero-success-css.jsx
++++ b/monster-hero/src/parts/56-monhero-success-css.jsx
+@@ -1290,6 +1290,42 @@ const MSX_CSS = `
+ .msx.land .v-ft{position:sticky;bottom:0;z-index:3}
+ .msx .v-inp{padding-top:0;padding-bottom:0}.msx .v-inp input{min-height:44px;align-self:stretch}
+ .msx .v-ft,.msx.land .v-ft{height:auto;min-height:48px;padding-top:2px;padding-bottom:2px}
++/* 助手の物語。絵の上に本文を重ねない。短い画面では本文・選択・結果だけを縦に送れる */
++.msx .v-body>.msx-reader{display:flex;flex-direction:column;flex:1 1 0;min-height:0;gap:6px}
++.msx .msx-reader .v-hd{padding:4px 0 0;min-height:48px}
++.msx .msx-reader .v-hd .ti{color:#ffe29c;text-align:center;font-size:16px}
++.msx .msx-reader .v-hd .rt{background:none;padding:0}
++.msx .msx-reader .v-hd button{min-height:44px;min-width:64px;font-size:13px;padding:4px 8px}
++.msx .msx-reader .v-hd .rt button{background:#2b3348;color:#fff;border:1px solid #656389;border-radius:12px}
++.msx .mr-stage{flex:1 1 0;min-height:0;display:flex;flex-direction:column;gap:4px}
++.msx .mr-art{position:relative;flex:1 1 0;min-height:0;border-radius:14px;overflow:hidden;background:#161730}
++.msx .mr-art img{pointer-events:none}
++.msx .mr-back{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
++.msx .mr-mon,.msx .mr-aid{position:absolute;object-fit:contain;filter:drop-shadow(0 4px 4px #24123355)}
++.msx .mr-mon{left:1%;width:38%;height:46%;bottom:12%}
++.msx .mr-aid{right:-2%;width:72%;height:96%;bottom:1%;object-position:center bottom}
++.msx .mr-place{position:absolute;left:8px;top:8px;background:#161126e6;color:#ffe29c;border-radius:8px;font-size:13px;padding:4px 10px}
++.msx .mr-page{display:flex;flex-direction:column;min-height:0;max-height:68%;gap:4px}
++.msx .mr-scroll{min-height:0;overflow-y:auto;overscroll-behavior:contain;overflow-wrap:anywhere}
++.msx .mr-talk{background:#fffaed;border:2px solid #fb923c;border-radius:14px;padding:10px 14px;min-height:110px;font-size:16px;color:#211c41;line-height:1.55;text-align:left}
++.msx .mr-name{display:flex;align-items:center;justify-content:space-between;font-size:16px;font-weight:900;gap:8px;margin-bottom:4px;color:#912d0b}
++.msx .mr-name small{font-size:11px;color:#754226;white-space:nowrap}
++.msx .mr-warn,.msx .mr-page .v-ft b{font-size:13px;font-weight:900;color:#ffe29c;text-align:center}
++.msx .mr-warn{margin-top:6px}
++.msx .mr-page .v-ft{padding:0;min-height:54px;gap:6px;background:none;border:0}
++.msx .mr-page .v-ft button{border-radius:12px;font-size:13px;border:1px solid #656389;color:#fff}
++.msx .mr-page .v-ft button.go{min-height:50px;color:#301500;font-size:16px;background:linear-gradient(#ffbc64,#ff9d3c);border-color:#ffe4af}
++.msx .mr-page .v-ft b{flex:2}
++.msx .mr-page .v-opts .v-opt{font-size:13px;min-height:48px}
++.msx .mr-page .v-opts .msx-info{min-height:48px}
++.msx.land .mr-stage{flex-direction:row;gap:10px}
++.msx.land .mr-page{flex:1.1 1 0;max-height:none;min-width:0;justify-content:center}
++.msx.land .mr-scroll{flex:1}
++.msx.land .mr-talk,.msx.s320 .mr-talk{min-height:0;font-size:13px;padding:8px 12px}
++.msx.land .mr-name,.msx.s320 .mr-name{font-size:13px}
++.msx.s320 .msx-reader .v-hd .ti{font-size:13px}
++@media (prefers-reduced-motion:no-preference){.msx .mr-talk{animation:msx-read-in .16s ease-out}}
++@keyframes msx-read-in{from{opacity:.55;transform:translateY(3px)}to{opacity:1;transform:none}}
+ /* 下の帯のボタンも見た目で44px(2026-11-14 点検「押しにくい」) */
+ .msx .v-ft{height:auto;min-height:52px;padding-top:4px;padding-bottom:4px}
+ .msx .v-ft button{min-height:44px}
+diff --git a/monster-hero/src/parts/56-monhero-success-main.jsx b/monster-hero/src/parts/56-monhero-success-main.jsx
+index 1445577..3fdb1e6 100644
+--- a/monster-hero/src/parts/56-monhero-success-main.jsx
++++ b/monster-hero/src/parts/56-monhero-success-main.jsx
+@@ -774,7 +774,7 @@ function MsxPlay({ run, setRun, onPause, onQuit, callNameOf, bondLvOf, debug, on
+   // 大会(試合)・修行・決着・引退は、その画面(56-monhero-success-r3-*.jsx)が自分で場面の音を鳴らす。ここで main を鳴らすと後から上書きするので何もしない
+   const childSound = typeof MsxR3 === 'function' && ((run.phase === 'battle' && !preOn) || run.phase === 'over' || !!s.over || sub === 'cup' || sub === 'shugyo');
+   // トレーニングを選ぶ画面は育成中の曲のまま。「◯◯をする」を押して動きが始まってからトレーニングの曲(2026-11-14 社長)。結果の場面は曲を替えないので、メインへ戻るまで続く
+-  const soundId = childSound ? null : actOn ? 'training' : kiOn ? 'kiShow' : run.phase === 'awake' && run.out && run.out.fire && typeof MsxAwakeShow === 'function' ? 'awakeShow' : run.phase === 'awake' && run.out && run.out.fire ? (run.out.fire.kind === 2 ? 'trainGreat' : 'trainLvUp') : run.phase === 'result' && run.out && MSX_REST_SOUND[run.out.kind] ? MSX_REST_SOUND[run.out.kind] : run.phase === 'result' && run.out && run.out.result ? ((typeof msxTfxResSound === 'function' && msxTfxResSound(run.out)) || MSX_RES_SOUND[run.out.result]) : run.phase === 'issa' ? 'issa' : s.over === 'gameover' ? 'gameOver' : 'main';
++  const soundId = run.phase === 'story' || childSound ? null : actOn ? 'training' : kiOn ? 'kiShow' : run.phase === 'awake' && run.out && run.out.fire && typeof MsxAwakeShow === 'function' ? 'awakeShow' : run.phase === 'awake' && run.out && run.out.fire ? (run.out.fire.kind === 2 ? 'trainGreat' : 'trainLvUp') : run.phase === 'result' && run.out && MSX_REST_SOUND[run.out.kind] ? MSX_REST_SOUND[run.out.kind] : run.phase === 'result' && run.out && run.out.result ? ((typeof msxTfxResSound === 'function' && msxTfxResSound(run.out)) || MSX_RES_SOUND[run.out.result]) : run.phase === 'issa' ? 'issa' : s.over === 'gameover' ? 'gameOver' : 'main';
+   msxUseScene(soundId, { season: msxCalendar(s.turn).season });
+   // 演出のあいだは「fx」と知らせて、説明の窓を出さない(結果が出てから出す)
+   useEffect(() => { if (onSub) onSub(actOn || kiOn ? 'fx' : sub); }, [sub, actOn, kiOn]);
+@@ -963,7 +963,7 @@ function MsxPlay({ run, setRun, onPause, onQuit, callNameOf, bondLvOf, debug, on
+   }
+   // ---- 出来事(ランダムイベント・助手の連続イベント) ----
+   else if ((phase === 'event' && run.out && run.out.ev) || (phase === 'story' && run.out && run.out.ep != null)) {
+-    body = <MsxEvent run={run} setRun={setRun} v={v} ev={ev} ctx={ctx} bondLv={bondLv}
++    body = <MsxEvent run={run} onPause={onPause} setRun={setRun} v={v} ev={ev} ctx={ctx} bondLv={bondLv}
+       onDone={(r) => { const slot = run.phase === 'event' ? run.out.slot : 'story'; const next = { ...r, out: null }; if (slot === 'after') afterIssa(next); else if (slot === 'story') toMain(next, true); else setRun({ ...next, phase: 'main' }); }}/>;
+   }
+   // ---- 叱る/褒める ----
+@@ -1256,8 +1256,8 @@ function MsxPlay({ run, setRun, onPause, onQuit, callNameOf, bondLvOf, debug, on
+       {(detail || sheet) && !subPanel ? <MsxHd back="戻る" onBack={() => (detail ? setDetail(false) : setSheet(null))} sub={`${msxAidName(s.aid)}編`}/>
+         : (sub === 'train' || sub === 'care') && phase === 'main' && !run.out ? <MsxHd back="戻る" onBack={() => { setSub('main'); setSel(null); }} sub={sub === 'train' ? 'トレーニング' : '休む・遊ぶ'}/>
+         : subPanel ? <MsxHd back="戻る" onBack={() => (sub === 'stats' && msxPtDraftN > 0 ? setAskLeave(true) : setSub('main'))} sub={sub === 'bag' ? '持ち物' : '能力'}/>
+-        : <MsxHd back="中断" onBack={onPause} sub={`${msxAidName(s.aid)}編`}/>}
+-      <div className="v-body">{body}</div>
++        : phase === 'story' ? null : <MsxHd back="中断" onBack={onPause} sub={`${msxAidName(s.aid)}編`}/>}
++      <div className={phase === 'story' ? 'v-body one' : 'v-body'}>{body}</div>
+       {foot}
+       {askLeave ? <div className="msx-ov msx-fade" data-msx-leave-ask><div className="msx-sheet">
+         <div style={{ fontSize: 13, fontWeight: 900, lineHeight: 1.6 }}>決定していない振り分けがあります。戻ると、その分は消えます(能力ポイントは減りません)</div>
+@@ -1546,7 +1546,76 @@ function MsxPlayMergeRow({ pp, s }) {
+     {ly ? <span>🤝 忠誠 <b className={ly > 0 ? 'pu' : 'pn'}>{sg(ly)}</b></span> : null}
+   </div>);
+ }
+-function MsxEvent({ run, setRun, v, ev, ctx, bondLv, onDone }) {
++// 助手のお話だけを一言ずつ読む。選んだあとは同じ回の冒頭に戻れても、選び直しや二重の受け取りはできない。
++function MsxStoryReader({ run, head, who, lines, start, actions, onNext, onPause }) {
++  const { aid, turn } = run.s;
++  const { ep, picked } = run.out;
++  const [index, setIndex] = useState(start);
++  const [art, setArt] = useState(false);
++  const line = lines[index];
++  const last = index >= lines.length - 1;
++  const asking = !picked && ep !== 4 && ep !== 'special';
++  const speaker = who(line);
++  const expr = lines.slice(0, index + 1).reverse().find(l => l.e && l.who === aid);
++  const ex = expr ? expr.e : 'normal';
++  const figure = typeof msxArcFullBody === 'function' ? msxArcFullBody(aid, ex) : msxBody(aid, ex);
++  const [place, bg, light] = msxStoryPlace(aid, ep, index, turn);
++  msxUseScene(msxStoryMusic(aid, ep, index));
++  const move = (to) => {
++    if (to > index && typeof SuccessSound !== 'undefined') {
++      if (aid === 'mua' && ep === 3 && to === 1) SuccessSound.sfx('sparkle');
++      if (aid === 'kiki' && ep === 1 && to === 4) SuccessSound.sfx('hit');
++      if (aid === 'atsu' && ep === 1 && to === 2) SuccessSound.sfx('step');
++    }
++    setIndex(to);
++  };
++  return <div className={`msx-reader${art ? ' art' : ''}`} data-msx-reader>
++    <MsxHd back="中断" onBack={onPause} title={<span data-msx-ev-title>{head}</span>}
++      right={<button type="button" data-msx-art aria-pressed={art} onClick={() => setArt(!art)}>{art ? '文を戻す' : '絵だけ'}</button>}/>
++    <div className="mr-stage">
++      <div className="mr-art">
++        <img className="mr-back" src={bg} alt=""/>{light ? <div style={{ position: 'absolute', inset: 0, background: light }}/> : null}
++        <MsxMonArt run={run} className="mr-mon" noPeak/>
++        <img className="mr-aid" src={figure} alt={msxAidName(aid)} data-msx-expression={ex}/>
++        {!art && place ? <b className="mr-place">{place}</b> : null}
++      </div>
++      {!art ? <div className="mr-page">
++        <div className="mr-scroll" key={index}>
++          <div className="mr-talk" aria-live="polite" aria-atomic="true">
++            <div className="mr-name">{speaker || place || head}<small>{index + 1} / {Math.max(1, lines.length)}</small></div>
++            <div data-msx-line>{line.t}</div>
++          </div>
++          {last && picked ? actions : null}
++          {last && asking ? <>
++            {ep === 3 ? <div className="mr-warn" data-msx-story-choice>この選択で第4話の結末が変わります</div> : null}
++            {actions}
++          </> : null}
++        </div>
++        <div className="v-ft">
++          <button type="button" data-msx-prev disabled={!index} onClick={() => move(index - 1)}>← 前へ</button>
++          {last && asking ? <b>返事を選んでね</b> :
++            <button type="button" data-msx-next className="go" onClick={() => last ? onNext() : move(index + 1)}>
++              {last ? picked || ep === 'special' ? '育成へ' : '続きを見る' : '次へ ▶'}
++            </button>}
++        </div>
++      </div> : null}
++    </div>
++  </div>;
++}
++function msxStoryPlace(aid, ep, index, turn) {
++  const home = 'images/success/scenes/home-';
++  if (ep === 4) return ['プロ期の大会', 'images/success/arena/arena-hero.png'];
++  if (aid === 'mua') {
++    if (ep === 1) return ['朝の町', 'images/story-bg/bq0_town_morning.jpg'];
++    if (ep === 2) return index === 0 ? ['朝の広場', home + 'summer-day.png'] : ['夕方の芝生', home + 'summer-evening.png'];
++    if (ep === 'special') return ['思い出の丘', 'images/story-bg/bq_windmill_hill.jpg', 'linear-gradient(#8b447990,#ff932545,#502c5540)'];
++  }
++  if (aid === 'kiki' && ep === 1) return ['夜明け前の岩場', 'images/story-bg/bq_great_rock.jpg', 'linear-gradient(#11163bce,#50205473,#1b193992)'];
++  if (aid === 'atsu' && ep === 1) return ['誰もいない会場', 'images/success/arena/arena-hero.png'];
++  if ((aid === 'atsu' && ep === 2 && index > 0) || ep === 'special') return ['夜のひととき', 'images/story-bg/bq2_bg_inn_room_night.jpg'];
++  return [null, msxSceneBg(turn).bg];
++}
++function MsxEvent({ onPause, run, setRun, v, ev, ctx, bondLv, onDone }) {
+   const { SUC } = msxSuc;
+   const s = run.s;
+   const se = msxSuc.script;
+@@ -1558,7 +1627,20 @@ function MsxEvent({ run, setRun, v, ev, ctx, bondLv, onDone }) {
+   // 図鑑の id(56-monsuc-dex.jsx): 助手のお話は story.<助手>.ep1〜4 / special、ほかは表の id
+   const seenId = isStory ? `story.${s.aid}.${o.ep === 'special' ? 'special' : `ep${o.ep}`}` : view ? view.id : null;
+   const [info, setInfo] = useState(null); // 「ℹ」で開いている選択肢
+-  useEffect(() => { if (seenId && typeof msxSeenMark === 'function') msxSeenMark(seenId); }, [seenId]);
++  const locked = React.useRef(false);
++  const [retry, setRetry] = useState(0);
++  const [waiting, setWaiting] = useState(isStory);
++  const storyEnd = isStory && o.ep === 4 && o.picked ? s.storyEnd : null;
++  // 読み込み前に仮の返事を選べたり、未読のお話が図鑑に残ったりしないようにする。
++  const ready = !isStory || !!(se && se.ready(s.aid));
++  useEffect(() => {
++    if (!ready) {
++      let alive = true;
++      msxScriptLoad(s.aid).then(() => { if (alive) setWaiting(false); });
++      return () => { alive = false; };
++    }
++    if (seenId && typeof msxSeenMark === 'function') msxSeenMark(seenId, null, storyEnd);
++  }, [ready, s.aid, seenId, storyEnd, retry]);
+   const isUniq = !isStory && !!view && view.kind === 'uniq'; // 助手の固有イベント(56-monhero-success-arc.jsx・data/monhero-success-arc.js)
+   const scene = isStory ? (se && se.SCENE ? se.SCENE.story(s.aid, o.ep) : `scn.${s.aid}.ep${o.ep}`) : view && view.lines;
+   // 拾い物・おすそわけ(ev.daily.find / ev.team.kin・r1113-037): もらう物の名前を台本の {item} へ。もらったかは芯の印 gift_<種類> がこのターンか
+@@ -1574,16 +1656,20 @@ function MsxEvent({ run, setRun, v, ev, ctx, bondLv, onDone }) {
+   const partyNarr = guestLines.length ? ((evOf(`${view.id}.party`) || { lines: [] }).lines.filter((l) => l.who === 'narr')) : [];
+   const main = guestLines.length && partyNarr.length ? { ...main0, lines: [...partyNarr, ...guestLines, ...main0.lines.filter((l) => l.who !== 'narr')] } : main0;
+   const santa = !isStory && !!view && /^ev\.season\.xmas[123]$/.test(view.id); // クリスマスは助手が出る(サンタ服のある助手はサンタ服・無い助手はいつもの絵。msxSantaBody)
+-  const choices = isStory ? (main.choices.length ? main.choices : [{ c: 'a', t: 'いっしょにがんばる' }, { c: 'b', t: 'ゆっくりいこう' }])
++  const choices = isStory ? main.choices
+     : (view && view.choices ? view.choices.map((ch) => ({ ...ch, t: (main.choices.find((x) => x.c === ch.c) || {}).t || ch.c })) : []);
+   const choose = (c) => {
+-    if (seenId && c && typeof msxSeenMark === 'function') msxSeenMark(seenId, c);
+     if (isStory) {
++      if (locked.current || picked) return;
++      locked.current = true;
+       const r = SUC.storyStep(s, c); if (!r.out || !r.out.ok) { onDone(run); return; }
++      if (choices.length && typeof msxSeenMark === 'function') msxSeenMark(seenId, c);
++      if (r.out.ep === 'special') { onDone({ ...run, s: r.state }); return; }
+       const tail = r.out.ep === 4 && r.out.end ? `${scene}.${r.out.end}` : `${scene}.${c}`;
+       setRun({ ...run, s: r.state, out: { ...o, picked: { scenes: [tail], before: s.stats, delta: r.out.delta || null, branch: !!r.out.branch, ...(r.out.ax3 || r.out.ax3End ? { ax3: 1, axc: c, ...(r.out.ax3End ? { ax3End: r.out.ax3End } : {}) } : {}), ...(s.ar3 === 1 ? { arc: c } : {}), hp0: s.hp, st0: s.stress, ...gfxSnap(s) } } }); // r1115-056: 動いた数・結末の分かれ道も出す
+       return;
+     }
++    if (seenId && c && typeof msxSeenMark === 'function') msxSeenMark(seenId, c);
+     const r = SUC.events.pick(s, c); if (!r.out || !r.out.ok) return;
+     setRun({ ...run, s: r.state, out: { ...o, picked: { scenes: [r.out.next || (view && view.id ? `${view.id}.res` : null), r.out.scene].filter(Boolean), before: s.stats, hp0: pp ? pp.hp0 : s.hp, st0: pp ? pp.st0 : s.stress, ...gfxSnap(s), ...(pp && Number.isFinite(pp.ama0) ? { ama0: pp.ama0, ...(Number.isFinite(pp.loy0) ? { loy0: pp.loy0 } : {}) } : {}), /* 遊びの分の甘え・忠誠も、遊ぶ前から数える(ミハリ #9364) */ res: r.out.res, delta: r.out.delta || null, apt: r.out.delta && r.out.delta.apt ? r.out.delta.apt : null } } });
+   };
+@@ -1594,6 +1680,40 @@ function MsxEvent({ run, setRun, v, ev, ctx, bondLv, onDone }) {
+   const head = isStory ? `${msxAidName(s.aid)}のお話 ${o.ep === 'special' ? '特別な1話' : `第${o.ep}話`}` : isUniq ? `${msxAidName(s.aid)}の${view.title ? `「${view.title}」` : 'お話'}` : view && view.id === 'ev.self.anniv' ? '初めての育成記念日' : pp ? '🎈 遊びのイベント' : (view && view.head) || main.label || '育成イベント';
+   const cheerIdx = view && Number.isInteger(view.cheer) ? view.cheer : null;
+   const who = (l) => (l.who === 'narr' ? null : l.who === 'issa' ? 'イッサ博士' : l.who === 'mon' ? run.nick : msxAidName(l.who));
++  const actions = picked ? (<>
++      {ppLand ? <MsxPlayMergeRow pp={pp} s={s}/> : null}
++      {pp && !ppLand && typeof MsxGaugeFx === 'function' ? <MsxGaugeFx key={`gfx-${s.turn}-${picked.scenes.join('|')}`} items={msxGfxItemsOf(picked, s)}/> : null}
++      {Object.keys(ups).length ? <MsxStRow who={s} stats={s.stats} ups={ups}/> : null}
++      {(!pp || ppLand) && typeof MsxGaugeFx === 'function' ? <MsxGaugeFx key={`gfx-${s.turn}-${picked.scenes.join('|')}`} items={msxGfxItemsOf(picked, s).filter((x) => !ppLand || (x.k !== 'hp' && x.k !== 'stress' && x.k !== 'ama' && x.k !== 'loyal'))}/> : null}
++      {typeof MsxEvResult === 'function' && (!isStory || picked.delta) ? <MsxEvResult delta={picked.delta} hasStats={Object.keys(ups).length > 0} skip={typeof MsxGaugeFx === 'function' ? msxGfxItemsOf(picked, s).filter((x) => Math.round(x.from) !== Math.round(x.to)).map((x) => x.k) : null}/> : null}
++      {isStory && Number.isInteger(o.ep) && o.ep < 4 && SUC.ASTORY && SUC.ASTORY.eps[o.ep] ? <MsxEvNext text={`第${o.ep + 1}話は ${Math.max(SUC.ASTORY.eps[o.ep].turn, s.turn + 1)}ターン目`}/> : null}
++      {isStory && picked.ax3 && typeof MsxAxStory === 'function' ? <MsxAxStory s={s} picked={picked} ep={o.ep} ctx={ctx}/> : null}
++      {isStory && s.ar3 === 1 && typeof MsxArrStory === 'function' ? <MsxArrStory s={s} picked={picked} ep={o.ep} ctx={ctx}/> : null}
++      {isStory && picked.branch ? <div className="v-log" data-msx-story-branch>🔀 この選び方で、<b className="ga">最後のお話(第4話)の結末</b>が変わる</div> : null}
++      {gotGift ? <div className="v-log" data-msx-ev-gift>{msxItemIco(giftItem)} <b className="gu">{giftItem.name}</b> を手に入れた!(🎒持ち物に入った)<br/><small>{giftItem.desc}</small></div> : null}
++      {picked.apt ? <div className="v-log" data-msx-ev-apt>📏 「{['零', '近', '中', '遠'][picked.apt.dist]}」の間合い適性が <b className="ga">{picked.apt.from} → {picked.apt.grade}</b> に上がった!</div> : null}
++    </>) : choices.length ? (
++      <div className="v-opts">{choices.map((ch) => (typeof MsxChoiceInfo === 'function' && seenId ? <React.Fragment key={ch.c}>
++        <div className="msx-optrow"><button type="button" className="v-opt" disabled={ch.ok === false} onClick={() => choose(ch.c)}><span style={JA_LABEL_STYLE}>{jaWrap(ch.t)}</span>{ch.ok === false && ch.need ? <small data-msx-ch-need>{msxChNeedText(ch.need)}</small> : MSX_LOOK[ch.look] ? <small>{MSX_LOOK[ch.look]}</small> : null}</button>
++          <button type="button" className={`msx-info sym info${info === ch.c ? ' on' : ''}`} aria-label="詳細" onClick={() => setInfo(info === ch.c ? null : ch.c)} data-msx-info={ch.c}/></div>
++        <MsxChoiceInfo evId={seenId} c={ch.c} open={info === ch.c}/></React.Fragment>
++        : <button type="button" key={ch.c} className="v-opt" disabled={ch.ok === false} onClick={() => choose(ch.c)}><span style={JA_LABEL_STYLE}>{jaWrap(ch.t)}</span>{ch.ok === false && ch.need ? <small data-msx-ch-need>{msxChNeedText(ch.need)}</small> : MSX_LOOK[ch.look] ? <small>{MSX_LOOK[ch.look]}</small> : null}</button>))}</div>
++    ) : null;
++  if (isStory) {
++    if (!ready || !main.lines.length || (!picked && o.ep !== 4 && o.ep !== 'special' && !choices.length)) {
++      return <>
++        <MsxHd back="中断" onBack={onPause} title={head}/>
++        <div className="v-log" role="status">{!ready && waiting ? 'お話を読み込んでいます…' : 'お話を読み込めませんでした。'}</div>
++        {!ready && waiting ? null : <div className="v-ft"><button type="button" className="go" onClick={() => {
++          setWaiting(true); setRetry(n => n + 1);
++        }}>もう一度読み込む</button></div>}
++      </>;
++    }
++    const lines = picked ? [...main.lines, ...afterLines, ...main.after] : main.lines;
++    const start = picked ? Math.min(main.lines.length, Math.max(0, lines.length - 1)) : 0;
++    return <MsxStoryReader key={`${seenId}-${!!picked}`} run={run} head={head} who={who} lines={lines} start={start}
++      actions={actions} onPause={onPause} onNext={() => picked ? onDone(run) : choose('a')}/>;
++  }
+   return (<>
+     {picked && Number.isFinite(picked.hp0) ? <MsxBand s={s} v={v} ev={ev} hpFrom={picked.hp0} stFrom={picked.st0} gainTag={typeof MsxGaugeFx !== 'function'}/> : pp ? <MsxBand s={{ ...s, hp: pp.hp0, stress: pp.st0 }} v={v} ev={ev}/> : <MsxBand s={s} v={v} ev={ev}/>}
+     <div className="v-scene" style={{ flex: '1 1 0' }}>
+@@ -1602,12 +1722,10 @@ function MsxEvent({ run, setRun, v, ev, ctx, bondLv, onDone }) {
+       <MsxMonArt run={run} className="mon" style={{ left: '30%', bottom: '30%', height: '17%' }} live/>
+       {cheerIdx != null && s.team[cheerIdx] ? (Array.isArray(s.team[cheerIdx].colors) && s.team[cheerIdx].colors.some(Boolean) && typeof DyedMonsterImage === 'function' ? <DyedMonsterImage baseId={s.team[cheerIdx].species} src={msxMonImg(s.team[cheerIdx].species)} masuColors={s.team[cheerIdx].colors} alt="" draggable={false} className="mon" style={{ left: '70%', bottom: '30%', height: '36%' }}/> : <img className="mon" src={msxMonImg(s.team[cheerIdx].species)} alt="" style={{ left: '70%', bottom: '30%', height: '36%' }}/>)
+         : santa ? <img src={typeof msxSantaBody === 'function' ? msxSantaBody(s.aid, 'happy') : msxBody(s.aid, 'happy')} alt="" data-msx-ev-santa={typeof MSX_SANTA_ART_AIDS !== 'undefined' && MSX_SANTA_ART_AIDS.includes(s.aid) ? 'santa' : 'normal'} style={{ position: 'absolute', right: '-3%', bottom: '17%', height: '88%', width: '56%', objectFit: 'contain', objectPosition: 'right bottom' }}/>
+-        : isStory || isUniq || (view && view.id === 'ev.self.anniv') ? <img src={msxBody(s.aid, 'happy')} alt="" style={{ position: 'absolute', right: '-3%', bottom: '17%', height: '88%', width: '56%', objectFit: 'contain', objectPosition: 'right bottom' }}/> : null}
+-      {isStory && !picked ? <div className="msx-ev-tc" aria-hidden="true" data-msx-ev-title><small>{msxAidName(s.aid)}のお話</small><b>{o.ep === 'special' ? '特別な1話' : `第${o.ep}話`}</b></div> : null}
++        : isUniq || (view && view.id === 'ev.self.anniv') ? <img src={msxBody(s.aid, 'happy')} alt="" style={{ position: 'absolute', right: '-3%', bottom: '17%', height: '88%', width: '56%', objectFit: 'contain', objectPosition: 'right bottom' }}/> : null}
+       {view && view.id === 'ev.self.peakin' && !picked ? <div className="msx-peak-card msx-pop" data-msx-peak-start>🔥 ピークが始まった!</div> : null}
+       {(() => { // 見出しの共通の型(段2): 種類の帯の色と番号・題
+         const an = msxAidName(s.aid);
+-        if (isStory) return <MsxEvHead kind="story" label={`メインストーリー ${o.ep === 'special' ? '特別な1話' : `第${o.ep}話`}`} title={`${an}のお話`}/>;
+         if (isUniq) { const arc = globalThis.MONHERO_SUCCESS_ARC && globalThis.MONHERO_SUCCESS_ARC.ARC && globalThis.MONHERO_SUCCESS_ARC.ARC[s.aid]; const n = arc && Array.isArray(arc.uniq) ? arc.uniq.findIndex((u) => u.id === view.id) + 1 : 0;
+           return <MsxEvHead kind="days" label={`${an}の日々${n > 0 ? ` その${n}` : ''}`} title={view.title ? `「${view.title}」` : 'お話'}/>; }
+         const k = view && view.kind === 'team' ? 'team' : view && view.kind === 'cup' ? 'cup' : 'ikusei';
+@@ -1615,27 +1733,7 @@ function MsxEvent({ run, setRun, v, ev, ctx, bondLv, onDone }) {
+       })()}
+       <div className="v-talk" {...(guestLines.length ? { 'data-msx-ev-guests': guests.join(' ') } : {})}>{shown.length ? shown.map((l, i) => <div key={i}>{who(l) ? <span className="who">{who(l)}</span> : null}{who(l) ? `「${l.t}」` : l.t}</div>) : <div>{picked ? '…' : 'なにか起きそうだ…'}</div>}</div>
+     </div>
+-    {picked ? (<>
+-      {ppLand ? <MsxPlayMergeRow pp={pp} s={s}/> : null}
+-      {pp && !ppLand && typeof MsxGaugeFx === 'function' ? <MsxGaugeFx key={`gfx-${s.turn}-${picked.scenes.join('|')}`} items={msxGfxItemsOf(picked, s)}/> : null}
+-      {Object.keys(ups).length ? <MsxStRow who={s} stats={s.stats} ups={ups}/> : null}
+-      {(!pp || ppLand) && typeof MsxGaugeFx === 'function' ? <MsxGaugeFx key={`gfx-${s.turn}-${picked.scenes.join('|')}`} items={msxGfxItemsOf(picked, s).filter((x) => !ppLand || (x.k !== 'hp' && x.k !== 'stress' && x.k !== 'ama' && x.k !== 'loyal'))}/> : null}
+-      {typeof MsxEvResult === 'function' && (!isStory || picked.delta) ? <MsxEvResult delta={picked.delta} hasStats={Object.keys(ups).length > 0} skip={typeof MsxGaugeFx === 'function' ? msxGfxItemsOf(picked, s).filter((x) => Math.round(x.from) !== Math.round(x.to)).map((x) => x.k) : null}/> : null}
+-      {isStory && Number.isInteger(o.ep) && o.ep < 4 && SUC.ASTORY && SUC.ASTORY.eps[o.ep] ? <MsxEvNext text={`第${o.ep + 1}話は ${Math.max(SUC.ASTORY.eps[o.ep].turn, s.turn + 1)}ターン目`}/> : null}
+-      {isStory && picked.ax3 && typeof MsxAxStory === 'function' ? <MsxAxStory s={s} picked={picked} ep={o.ep} ctx={ctx}/> : null}
+-      {isStory && s.ar3 === 1 && typeof MsxArrStory === 'function' ? <MsxArrStory s={s} picked={picked} ep={o.ep} ctx={ctx}/> : null}
+-      {isStory && picked.branch ? <div className="v-log" data-msx-story-branch>🔀 この選び方で、<b className="ga">最後のお話(第4話)の結末</b>が変わる</div> : null}
+-      {gotGift ? <div className="v-log" data-msx-ev-gift>{msxItemIco(giftItem)} <b className="gu">{giftItem.name}</b> を手に入れた!(🎒持ち物に入った)<br/><small>{giftItem.desc}</small></div> : null}
+-      {picked.apt ? <div className="v-log" data-msx-ev-apt>📏 「{['零', '近', '中', '遠'][picked.apt.dist]}」の間合い適性が <b className="ga">{picked.apt.from} → {picked.apt.grade}</b> に上がった!</div> : null}
+-      <div className="v-ft" style={{ marginTop: 6 }}><button type="button" className="go" onClick={() => onDone(run)}>次へ ▶</button></div>
+-    </>) : choices.length ? (
+-      <div className="v-opts">{choices.map((ch) => (typeof MsxChoiceInfo === 'function' && seenId ? <React.Fragment key={ch.c}>
+-        <div className="msx-optrow"><button type="button" className="v-opt" disabled={ch.ok === false} onClick={() => choose(ch.c)}><span style={JA_LABEL_STYLE}>{jaWrap(ch.t)}</span>{ch.ok === false && ch.need ? <small data-msx-ch-need>{msxChNeedText(ch.need)}</small> : MSX_LOOK[ch.look] ? <small>{MSX_LOOK[ch.look]}</small> : null}</button>
+-          <button type="button" className={`msx-info sym info${info === ch.c ? ' on' : ''}`} aria-label="詳細" onClick={() => setInfo(info === ch.c ? null : ch.c)} data-msx-info={ch.c}/></div>
+-        <MsxChoiceInfo evId={seenId} c={ch.c} open={info === ch.c}/></React.Fragment>
+-        : <button type="button" key={ch.c} className="v-opt" disabled={ch.ok === false} onClick={() => choose(ch.c)}><span style={JA_LABEL_STYLE}>{jaWrap(ch.t)}</span>{ch.ok === false && ch.need ? <small data-msx-ch-need>{msxChNeedText(ch.need)}</small> : MSX_LOOK[ch.look] ? <small>{MSX_LOOK[ch.look]}</small> : null}</button>))}</div>
+-    ) : (
+-      <div className="v-ft" style={{ marginTop: 6 }}><button type="button" className="go" onClick={() => (isStory ? choose('a') : choose(null))}>次へ ▶</button></div>
+-    )}
++    {actions}
++    {picked || !choices.length ? <div className="v-ft" style={{ marginTop: 6 }}><button type="button" className="go" onClick={() => picked ? onDone(run) : choose(null)}>次へ ▶</button></div> : null}
+   </>);
+ }
+diff --git a/monster-hero/src/parts/56-monsuc-dex.jsx b/monster-hero/src/parts/56-monsuc-dex.jsx
+index 6b50171..fe16668 100644
+--- a/monster-hero/src/parts/56-monsuc-dex.jsx
++++ b/monster-hero/src/parts/56-monsuc-dex.jsx
+@@ -1,8 +1,8 @@
+ // ===== モンヒロサクセスの「見た出来事」・選択肢の詳細ボタン・イベント図鑑(2026-11-13 社長「この形で作る」) =====
+-// 保存: 新しいキー mh_monsuc_event_seen_v1 = { v:1, ch:{ 選択肢id: 1 }, ev:{ 出来事id: 1 } }(育成をまたぐ・足すだけ。ほかのキーは触らない)
++// 保存: mh_monsuc_event_seen_v1 = { v:1, ch:{ 選択肢id: 1 }, ev:{ 出来事id: 1 }, ends?:{ 'story.助手.ep4.good' など: 1 } }(育成をまたぐ・足すだけ)
+ //   出来事id … ランダムイベント・固有イベントは表の id(ev.daily.nut / scn.mua.uq.*)/ 助手のお話 story.<助手>.ep1〜4・story.<助手>.special /
+ //              イッサ博士 issa / 覚醒 aw.awake・超覚醒 aw.super。選択肢id = 出来事id + '.' + 選択肢(a・b・c、博士は stat など)
+-//   msxSeenMark(evId, c) … 見た・選んだを書く(読み終わる前に呼ばれても、読んでから足す。書けなくても遊びは止めない)
++//   msxSeenMark(evId, c, end) … 見た・選んだ・第4話の結末を書く(読み込み中なら読んでから足す。書けなくても遊びは止めない)
+ //   MsxChoiceInfo        … 選択肢の札の「ℹ」で開く効果の行(芯の表から自動。まだ選んだことのない選択肢は「？？？」)
+ //   MsxDex               … イベント図鑑(上に全体の ◯/◯・タブで種類ごと。見たものは題と中身を読める・まだは題も「？？？」)
+ // 公開の印は持たない(モンサクの画面の中からだけ呼ぶ)。
+@@ -10,10 +10,17 @@
+ const MSX_SEEN_KEY = 'mh_monsuc_event_seen_v1';
+ const MSX_SEEN_MAX = 4000;
+ const msxSeenId = (k) => typeof k === 'string' && k.length > 0 && k.length <= 72 && /^[A-Za-z0-9._-]+$/.test(k);
++const msxSeenEndId = (k) => msxSeenId(k) && /^story\.[A-Za-z0-9_-]+\.ep4\.(good|bitter)$/.test(k);
+ const msxSeenNorm = (raw) => {
+   const o = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
+   const map = (m) => { const out = {}; if (m && typeof m === 'object' && !Array.isArray(m)) Object.keys(m).slice(0, MSX_SEEN_MAX).forEach((k) => { if (msxSeenId(k) && m[k]) out[k] = 1; }); return out; };
+-  return { v: 1, ch: map(o.ch), ev: map(o.ev) };
++  const ends = {};
++  if (o.ends && typeof o.ends === 'object' && !Array.isArray(o.ends)) {
++    Object.keys(o.ends).slice(0, MSX_SEEN_MAX).forEach((k) => {
++      if (msxSeenEndId(k) && o.ends[k] === 1) ends[k] = 1;
++    });
++  }
++  return { ...o, v: 1, ch: map(o.ch), ev: map(o.ev), ends };
+ };
+ let msxSeenCache = null; let msxSeenLoading = null; const msxSeenSubs = new Set();
+ const msxSeenNotify = () => msxSeenSubs.forEach((f) => { try { f((n) => n + 1); } catch (e) { /* 消えた画面 */ } });
+@@ -23,14 +30,22 @@ const msxSeenLoad = () => {
+     .catch(() => null).then((raw) => { msxSeenCache = msxSeenNorm(raw); msxSeenNotify(); return msxSeenCache; });
+   return msxSeenLoading;
+ };
+-const msxSeenMark = (evId, c = null) => {
++let msxSeenWriting = Promise.resolve();
++const msxSeenMark = (evId, c = null, end = null) => {
+   if (!msxSeenId(evId)) return;
+-  if (!msxSeenCache) { msxSeenLoad().then(() => msxSeenMark(evId, c)); return; }
++  if (!msxSeenCache) { msxSeenLoad().then(() => msxSeenMark(evId, c, end)); return; }
+   const chId = c != null && c !== '' ? `${evId}.${c}` : null;
+   const addEv = !msxSeenCache.ev[evId]; const addCh = chId && msxSeenId(chId) && !msxSeenCache.ch[chId];
+-  if (!addEv && !addCh) return;
+-  msxSeenCache = { v: 1, ev: addEv ? { ...msxSeenCache.ev, [evId]: 1 } : msxSeenCache.ev, ch: addCh ? { ...msxSeenCache.ch, [chId]: 1 } : msxSeenCache.ch };
+-  try { if (typeof storeSet === 'function') Promise.resolve(storeSet(MSX_SEEN_KEY, msxSeenCache)).catch(() => {}); } catch (e) { /* 書けなくても遊びは止めない */ }
++  const endId = end === 'good' || end === 'bitter' ? `${evId}.${end}` : null;
++  const addEnd = msxSeenEndId(endId) && !msxSeenCache.ends[endId];
++  if (!addEv && !addCh && !addEnd) return;
++  const next = { ...msxSeenCache };
++  if (addEv) next.ev = { ...next.ev, [evId]: 1 };
++  if (addCh) next.ch = { ...next.ch, [chId]: 1 };
++  if (addEnd) next.ends = { ...next.ends, [endId]: 1 };
++  msxSeenCache = next;
++  // 非同期の保存先でも「話を開いた」の遅い書き込みで結末を巻き戻さない。
++  if (typeof storeSet === 'function') msxSeenWriting = msxSeenWriting.then(() => storeSet(MSX_SEEN_KEY, next)).catch(() => {});
+   msxSeenNotify();
+ };
+ const useMsxSeen = () => {
+@@ -141,6 +156,30 @@ const msxDexList = () => {
+   return out;
+ };
+
++// 旧記録の第4話の a/b は結末を表さない。特別な1話の既読だけは同じ助手で
++// good を迎えた証拠になる (storyDue)。読み返しても既読や育成状態に書き込まない。
++function MsxDexEnding({ open, seen, se, scene, ctx, who }) {
++  const [picked, setPicked] = React.useState(null);
++  const labels = { good: 'いい結末', bitter: 'ほろ苦い結末' };
++  const available = Object.keys(labels).filter((k) => seen.ends[`${open.id}.${k}`] ||
++    (k === 'good' && seen.ev[`story.${open.aid}.special`]));
++  const active = available.includes(picked) ? picked : available[0];
++  if (!active) return <div className="ln" data-msx-dex-missing>結末の記録がないため、ここまで読めます。</div>;
++  let ending = null;
++  try { if (se && typeof se.event === 'function') ending = se.event(`${scene}.${active}`, ctx); } catch (e) { /* 台本を読めないときも冒頭を残す */ }
++  return <>
++    {available.length > 1 ? <div className="mdx-tabs mdx-ends" role="group" aria-label="第4話の結末">
++      {available.map((k) => <button key={k} type="button" className={active === k ? 'on' : ''}
++        aria-pressed={active === k} onClick={() => setPicked(k)} data-msx-dex-end={k}>{labels[k]}</button>)}
++    </div> : <div className="ln msx-dex-picked">{labels[active]}</div>}
++    <div aria-live="polite" data-msx-dex-ending={active}>
++      {ending && ending.lines.length ? ending.lines.map((l) => <div key={l.id} className="ln">
++        {who(l) ? <span className="who">{who(l)}</span> : null}{who(l) ? `「${l.t}」` : l.t}
++      </div>) : <div className="ln">結末を読み込めません。もう一度開いてください。</div>}
++    </div>
++  </>;
++}
++
+ function MsxDex({ aid = 'mua', nick = '', onClose }) {
+   msxDexEnsureCss();
+   const seen = useMsxSeen();
+@@ -164,7 +203,12 @@ function MsxDex({ aid = 'mua', nick = '', onClose }) {
+   let cont = null; try { cont = open && chosen && se && typeof se.event === 'function' && !open.awake && open.id !== 'issa' ? se.event(`${scene}.${chosen}`, c2) : null; } catch (e) { cont = null; }
+   const aw = open && open.awake && typeof msxPickLine === 'function' ? msxPickLine({ ...c2 }, scene, { bondLv: 10 }) : null;
+   const who = (l) => (l.who === 'narr' ? null : l.who === 'issa' ? 'イッサ博士' : l.who === 'mon' ? (nick || 'モンスター') : (typeof msxAidName === 'function' ? msxAidName(l.who) : l.who));
+-  const chOf = (x) => { const E = msxSuc && msxSuc.SUC && msxSuc.SUC.events; const e = E && E.BY_ID ? E.BY_ID[x.id] : null; return e && e.ch && (e.ch.a || e.ch.b) ? Object.keys(e.ch) : x.ep ? ['a', 'b'] : x.id === 'issa' && typeof MSX_ISSA_KEYS !== 'undefined' ? MSX_ISSA_KEYS.map((k) => k.key) : []; };
++  const chOf = (x) => {
++    if (x.ep != null) return ev0 && Array.isArray(ev0.choices) ? ev0.choices.map((ch) => ch.c) : [];
++    const E = msxSuc && msxSuc.SUC && msxSuc.SUC.events;
++    const e = E && E.BY_ID ? E.BY_ID[x.id] : null;
++    return e && e.ch && (e.ch.a || e.ch.b) ? Object.keys(e.ch) : x.id === 'issa' && typeof MSX_ISSA_KEYS !== 'undefined' ? MSX_ISSA_KEYS.map((k) => k.key) : [];
++  };
+   // 2026-11-20 社長「見た目悪い」: 種類は 4つ×2段の札(読む間は隠す)、助手は顔の大きい別の見た目の列、一覧は 読んだ・まだ・準備中 を見分ける形に(閉じるは ModalSheet)
+   const aidOpen = (a) => (typeof msxBetaAidOk !== 'function' || msxBetaAidOk(a) || a === aid); // 遊べる助手(β はみゅあだけ・56-monsuc-beta.jsx)。いま育てている助手(デバッグの試しの「きき」など)も読める
+   const eps = msxSuc && msxSuc.SUC && msxSuc.SUC.ASTORY ? msxSuc.SUC.ASTORY.eps : [];
+@@ -192,7 +236,9 @@ function MsxDex({ aid = 'mua', nick = '', onClose }) {
+             {chosen && cont ? <><div className="ln msx-dex-picked" data-msx-dex-picked={chosen}>▶ {(ev0 && ev0.choices ? (ev0.choices.find((x) => x.c === chosen) || {}).t : '') || '選んだ'}</div>
+               {cont.lines.slice(0, 8).map((l, i) => <div key={`c${i}`} className="ln">{who(l) ? <span className="who">{who(l)}</span> : null}{who(l) ? `「${l.t}」` : l.t}</div>)}
+               {ev0 && Array.isArray(ev0.after) ? ev0.after.slice(0, 4).map((l, i) => <div key={`a${i}`} className="ln">{who(l) ? <span className="who">{who(l)}</span> : null}{who(l) ? `「${l.t}」` : l.t}</div>) : null}</> : null}
+-            {chosen && cont ? null : ev0 ? ev0.lines.slice(0, 8).map((l, i) => <div key={i} className="ln">{who(l) ? <span className="who">{who(l)}</span> : null}{who(l) ? `「${l.t}」` : l.t}</div>) : null}
++            {chosen && cont ? null : ev0 ? ev0.lines.map((l, i) => <div key={i} className="ln">{who(l) ? <span className="who">{who(l)}</span> : null}{who(l) ? `「${l.t}」` : l.t}</div>) : null}
++            {open.ep && !(ev0 && ev0.lines.length) ? <div className="ln">お話を読み込めません。もう一度開いてください。</div> : null}
++            {open.ep === 4 && ev0 && ev0.lines.length > 0 ? <MsxDexEnding key={open.id} open={open} seen={seen} se={se} scene={scene} ctx={c2} who={who}/> : null}
+             {chosen && cont ? null : chOf(open).length ? <div className="chs">{chOf(open).map((c) => { const t = ev0 && ev0.choices ? (ev0.choices.find((x) => x.c === c) || {}).t : open.id === 'issa' ? ((MSX_ISSA_KEYS.find((k) => k.key === c) || {}).name || c) : c; const known = Boolean(seen.ch[`${open.id}.${c}`]); return (
+               <div key={c} className={`ch${known && ev0 && ev0.choices && open.id !== 'issa' ? ' tap mhg-tap' : ''}`} {...(known && ev0 && ev0.choices && open.id !== 'issa' ? { role: 'button', tabIndex: 0, onClick: () => setChosen(c), 'data-msx-dex-ch': c } : {})}><b>{known ? t : '？？？'}</b><span>{known ? (open.id === 'issa' ? (() => { const k = MSX_ISSA_KEYS.find((x) => x.key === c) || {}; return `⭕ ${k.ok} / ❌ ${k.ng}`; })() : open.ep != null ? 'お話の続きが変わる' : msxChoiceLines(msxEvChoice(open.id, c)).join(' / ')) : 'まだ選んだことがない'}</span></div>); })}</div> : null}
+             {chOf(open).length && /\+\d+〜\d+/.test(String(msxChoiceNoteSrc(open, ev0, chOf))) ? <div className="msx-note" style={{ fontSize: 10 }}>{MSX_FX_NOTE}</div> : null}
+@@ -225,6 +271,10 @@ const MSX_DEX_CSS = `
+ /* 分類の札は薄い板・選んだ札は押し込まれて黄(ui-rules §3-3。絵文字と橙のぼかしはやめた・r1205-045) */
+ .mdx .mdx-tabs button{min-height:48px;justify-content:center;border:1px solid #55618a;border-radius:12px;margin:0 0 3px;background:#2a3350;color:#e2e8f0;padding:3px 2px;box-shadow:0 3px 0 #0c1020}
+ .mdx .mdx-tabs button.on{border:2px solid #fde047;background:#151b30;color:#fde047;transform:translateY(3px);box-shadow:inset 0 2px 0 #0008}.mdx .mdx-tabs button.on small{color:#fde047}
++.mdx .mdx-tabs.mdx-ends{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
++.mdx .mdx-ends button{font-size:13px;line-height:1.4}
++.mdx .mdx-read .ln{font-size:13px;line-height:1.6;overflow-wrap:anywhere}
++.mdx .mdx-read .h{font-size:16px}
+ .mdx .mdx-tabs button .i{font-size:15px}.mdx .mdx-tabs button small{font-size:11px;color:#cbd5e1}
+ /* キャラは顔を小さくして1行に全員(一覧に高さを回す) */
+ .mdx .mdx-aids{gap:2px}
+diff --git a/tools/success/success-sound-check.js b/tools/success/success-sound-check.js
+index 8975eee..f5b6106 100644
+--- a/tools/success/success-sound-check.js
++++ b/tools/success/success-sound-check.js
+@@ -26,6 +26,7 @@ const bgmSrc = read('monster-hero/src/parts/13-bgm-and-rhythm-settings.jsx');
+ const partSrc = read('monster-hero/src/parts/14-success-sound.jsx');
+
+ const REQUIRED = ['main', 'training', 'rest', 'play', 'hospital', 'menu', 'cupPre', 'trainGreat', 'trainOk', 'trainFail', 'trainSkip', 'scold', 'praise', 'trainLvUp', 'ascetic',
++  'storyProfile', 'storyPiano', 'storyPause',
+   'cupEntry', 'cupMatch', 'cupWin', 'cupLose', 'cupAfter', 'issa', 'gameOver', 'retire', // cupAfter: 決着のあとに大会の曲をループ(2026-11-17 社長の依頼「モンサク改善」)
+   'ending', 'endingBad', // エンディングの曲(r1115-091・窓口の依頼)
+   // 2026-11-14 演出の音(トレーニングの場面・修行の段・覚醒の入り・期の区切り)
+@@ -137,6 +138,28 @@ S.leave();
+ eq('曲を替えなかったら曲は触らない', last(), ['quiet:true', 'se:trainingGoal', 'quiet:false']);
+ S.leave();
+ eq('二重に離れても何も起きない', last(), []);
++// 助手のお話は歌のない2曲と無音だけ。無音を続けても二重に止めず、直接離れた場合も元の曲へ戻す。
++const music = vm.runInContext('msxStoryMusic', sandbox);
++eq('みゅあ第1話は町の曲', music('mua', 1, 0), 'storyProfile');
++eq('座り込んでから謝るまで曲を止める', [0, 1, 2, 3, 4].map(i => music('mua', 2, i)), ['storyProfile', 'storyPause', 'storyPause', 'storyPiano', 'storyPiano']);
++const scripts = require(path.join(root, 'monster-hero/data/monhero-success-script-engine.js'));
++const aids = ['mua', 'atsu', 'kiki'];
++for (const id of ['common', ...aids]) require(path.join(root, 'monster-hero/data/monhero-success-script-' + id + '.js'));
++for (const bond of [1, 4, 10]) for (const aid of aids) for (const ep of [1, 2, 3, 4, 'special']) {
++  const lines = scripts.event(scripts.SCENE.story(aid, ep), { aid, bond }).lines;
++  if (!lines.length) ng(aid + ' の台本がない ' + ep);
++  for (let i = 0; i <= lines.length; i++) {
++    const scene = music(aid, ep, i);
++    if (!['storyProfile', 'storyPause', 'storyPiano'].includes(scene)) ng('助手のお話の曲が未登録 ' + scene);
++  }
++  if (aid === 'mua' && ep === 2 && !/ごめん/.test(lines[3]?.t || '')) ng('みゅあ第2話の謝る台詞と曲の入りがずれた');
++}
++S.scene('main'); last();
++for (const i of [0, 1, 2, 3, 4, 5]) S.scene(music('mua', 2, i));
++S.scene('main');
++eq('育成 → みゅあ2話 → 育成', last(), ['play:original_profile', 'stop', 'play:melo_erfolg_piano', 'play:original_home_2']);
++S.scene('storyPause'); last(); S.leave();
++eq('無音から離れたら元の曲に戻す', last(), ['quiet:false', 'play:hometheme']);
+ curKey = null; S.scene('gameOver'); last(); S.leave();
+ eq('入る前に何も鳴っていなければ止める', last(), ['quiet:false', 'stop']);
+ quiet = true; S.scene('issa'); last(); S.leave();
