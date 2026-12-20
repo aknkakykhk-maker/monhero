@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 74c545a1086965e6
+// generated-sha256: 11c1783a43a5c9bb
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -177637,6 +177637,50 @@ function DebugTrialsPanel({ onChange, bare = false }) {
 if (typeof ASSISTANT_LIFE_LINKS !== 'undefined' && ASSISTANT_LIFE_LINKS) ASSISTANT_LIFE_LINKS.marketPerkToday = assistantMarketPerkToday;
 
 // ---- part: 60-app.jsx ----
+const BATTLE_LOG_LIMIT = 60;
+// 表示用の直近60件。記録のたびにゲーム全体を描き直さず、開いている一覧だけに知らせる。
+// リングを使い、見ていない時は全件の配列の作り直しもしない。1ランの中だけで使い、保存しない。
+function makeBattleLogStore() {
+  const items = new Array(BATTLE_LOG_LIMIT), listeners = new Set();
+  let next = 0, count = 0, snapshot = null;
+  const changed = () => { snapshot = null; listeners.forEach(fn => fn()); };
+  return {
+    append(entry) {
+      items[next] = entry;
+      next = (next + 1) % BATTLE_LOG_LIMIT;
+      count = Math.min(BATTLE_LOG_LIMIT, count + 1);
+      changed();
+    },
+    clear() {
+      if (!count) return;
+      items.fill(undefined); next = count = 0; changed();
+    },
+    get() {
+      if (!snapshot) {
+        const first = (next - count + BATTLE_LOG_LIMIT) % BATTLE_LOG_LIMIT;
+        snapshot = Array.from({length: count}, (_, i) => items[(first + i) % BATTLE_LOG_LIMIT]);
+      }
+      return snapshot;
+    },
+    subscribe(fn) { listeners.add(fn); return () => listeners.delete(fn); },
+  };
+}
+
+function BattleLogEntries({store}) {
+  const battleLog = React.useSyncExternalStore(store.subscribe, store.get);
+  return (
+    <div data-battle-log-list ref={el=>{ if(el) el.scrollTop=el.scrollHeight; }} className="flex-1 min-h-0 overflow-y-auto mh-scroll px-4 py-3">
+      {battleLog.length===0
+        ? <p className="mt-6 text-center text-[11px] font-black text-slate-500">まだ記録がありません。カードを使うとここに残ります。</p>
+        : <ol className="mx-auto flex w-full max-w-md flex-col gap-1">
+            {battleLog.map(line=>(
+              <li key={line.id} className={`rounded-lg border px-3 py-1.5 text-[11px] font-black leading-snug ${BATTLE_LOG_TONE_STYLE[line.tone]||BATTLE_LOG_TONE_STYLE.default}`}>{line.text}</li>
+            ))}
+          </ol>}
+    </div>
+  );
+}
+
 function MonsterHeroGame() {
   const [gameState, setGameStateRaw] = useState('HOME');
   // モンビーを開いているか(演奏中も含む)。判定の理由は下の rhythmScreenOpen のところに書いてある。
@@ -178719,7 +178763,7 @@ function MonsterHeroGame() {
   //   (ユーザー指示「敵の両サイドに少し空きがあるからそこにログボタンをつける」)。
   //   AUTO・AUTO∞で速く流れても、あとから落ち着いて読み返せる
   // ★ラン中だけの一時的な記録なので保存しない(mh_* のキーは増やさない)
-  const [battleLog, setBattleLog] = useState([]);
+  const [battleLogStore] = useState(makeBattleLogStore);
   const [showBattleLog, setShowBattleLog] = useState(false);
   // 行の見分け(Reactのkey)は通し番号で付ける。同じミリ秒に何行も入るので時刻では重なる
   const battleLogSeqRef = useRef(0);
@@ -191494,16 +191538,16 @@ function MonsterHeroGame() {
     const finished = !!quickRunProgress.finished;
     const resting = !finished && !isQuickAnywhereRunScreen(gameState);
     const paused = !finished && !resting && !quickAnywhereBackgroundRun;
-    const pending = finished ? { xp: 0, gold: 0 } : quickRunPendingRewards();
+    const pending = !quickAnywhereDetail || finished ? { xp: 0, gold: 0 } : quickRunPendingRewards();
     const gold = Math.floor(quickRunProgress.gold + pending.gold), xp = Math.floor(quickRunProgress.xp + pending.xp);
-    const diffLabel = (DIFFICULTY_SETTINGS[difficulty] || quickDifficultySetting(difficulty) || {}).label || '';
+    const diffLabel = quickAnywhereDetail && (DIFFICULTY_SETTINGS[difficulty] || quickDifficultySetting(difficulty) || {}).label || '';
     // 帯は小さく右下へ(2026-11-11 テスターいちか「転生のすべて選択ボタンと被るから右下に」)。HOME の「モンヒロバトル」の右の空きに収まる幅で、2段にする。
     //   上の段は「🔁 ◯周目」、下の段は WAVE(社長「他みたいに wave も見れるように」)。報酬・説明は押して開く詳細へ
     const label = finished ? (quickRunProgress.reason === 'defeat' ? '😢 負け' : '⏹ 停止')
       : resting || paused ? `⏸ ${quickRunProgress.loops}周目` : `🔁 ${quickRunProgress.loops}周目`;
     const subLabel = finished ? '' : `W${wave}/10${resting ? '・休み' : ''}`;
     const state = finished ? 'finished' : resting ? 'resting' : paused ? 'paused' : 'live';
-    const info = { wave, loops: quickRunProgress.loops, finished, catchingUp: false, reason: finished ? quickRunFinishReasonText(quickRunProgress.reason) : '',
+    const info = quickAnywhereDetail && { wave, loops: quickRunProgress.loops, finished, catchingUp: false, reason: finished ? quickRunFinishReasonText(quickRunProgress.reason) : '',
       canRestart: finished && !quickRunResumable && !!repeatTemplateForNewRun(), processing: resultProcessing, canResume: finished && quickRunResumable };
     const closeDetail = () => setQuickAnywhereDetail(false);
     return (<>
@@ -191926,7 +191970,6 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
   // 同じ出来事をそのまま1行ずつ残し、「ログ」ボタンから読み返せるようにする。
   // ★出来事の出どころは addPopup。バトル中の吹き出しは88か所すべてここを通るので、
   //   入口を1つにしておけば、あとから技を足しても書き漏れが起きない
-  const BATTLE_LOG_LIMIT = 60;
   // 誰がやったかを名乗らせる。新モードはマスモンの名前、それ以外は種族の名前
   const battleActorName = (slotIdx) => slots[slotIdx]?.masuName || slots[slotIdx]?.name || '味方';
   // 数字だけの吹き出し(「1234」「-567」)は、誰から誰への数字なのかが文だけでは分からない。
@@ -191959,7 +192002,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
     const entry = { id: battleLogSeqRef.current, text: line, tone: tone || battleLogToneOf(line) };
     // ★古い順に貯める。新しい順に並べると、1ターンの中が「結果→技→ターン見出し」と
     //   さかさまに読めてしまい、何が原因でそうなったのかが追えない
-    setBattleLog(prev => [...prev, entry].slice(-BATTLE_LOG_LIMIT));
+    battleLogStore.append(entry);
   };
 
   // log を渡すと、吹き出しとは別の文をログへ残す(数字だけの吹き出しに主語を足すときに使う)。
@@ -191968,13 +192011,18 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
   // 誰のものでもない吹き出し(合計・回避の名乗りなど)は slot を持たない
   const addPopup = (text, side, color, log, slot) => {
     const id = Date.now()+Math.random();
-    const slotOf = slot !== undefined ? slot : popupSlotRef.current;
-    const popupSlot = isTacticsMode(runMode) && side !== 'enemy' && Number.isInteger(slotOf) ? slotOf : null;
-    // ★敵の上に出す文字のうち、ダメージの数字ではないもの(スタン・咆哮・再生・移動など)は fx 印を付ける。
-    //   画面は fx を小さな札にして敵の足元へ並べ、大きなダメージの数字とは別の場所に出す(重なって読めなかった・2026-10-06 ユーザー指示)
-    const fx = side === 'enemy' && !isEnemyDamagePopupText(text);
-    setPopups(prev=>[...prev,{id,text,side,color,slot:popupSlot,fx}]);
-    setTimeout(()=>setPopups(p=>p.filter(x=>x.id!==id)),battleMs(2500));
+    // 呼び出し時点で裏にいるクイック∞だけ。IDの乱数とログは表と同じ順で進める。
+    // 見えない吹き出しの追加・消去のタイマーだけを作らず、戦闘待ちや報酬の経路は変えない。
+    const hiddenQuick = autoRepeatRef.current && isQuickMode(runMode) && runBackgroundAllowedRef.current && gameStateNowRef.current !== 'BATTLE';
+    if (!hiddenQuick) {
+      const slotOf = slot !== undefined ? slot : popupSlotRef.current;
+      const popupSlot = isTacticsMode(runMode) && side !== 'enemy' && Number.isInteger(slotOf) ? slotOf : null;
+      // ★敵の上に出す文字のうち、ダメージの数字ではないもの(スタン・咆哮・再生・移動など)は fx 印を付ける。
+      //   画面は fx を小さな札にして敵の足元へ並べ、大きなダメージの数字とは別の場所に出す(重なって読めなかった・2026-10-06 ユーザー指示)
+      const fx = side === 'enemy' && !isEnemyDamagePopupText(text);
+      setPopups(prev=>[...prev,{id,text,side,color,slot:popupSlot,fx}]);
+      setTimeout(()=>setPopups(p=>p.filter(x=>x.id!==id)),battleMs(2500));
+    }
     if (log !== false) pushBattleLog(typeof log === 'string' ? log : battleLogLineFromPopup(text, side));
   };
 
@@ -195886,7 +195934,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
     setEnemyIntent(firstIntent);
     reserveEnemyNextIntent(getNextEnemyAction(newEnemy,distAfterIntent(firstIntent,dist),firstIntent,actionState()));
     // バトルの記録もWAVEの区切りを入れる。ランの1WAVE目では前のランのぶんを消す
-    if (w === 1) { setBattleLog([]); battleLogSeqRef.current = 0; }
+    if (w === 1) { battleLogStore.clear(); battleLogSeqRef.current = 0; }
     pushBattleLog(isRaidJackMode(runMode)?`── ${battleModeInfo(runMode).short}：${newEnemy.name} ──`:`── WAVE ${w}：${newEnemy.name} ──`, 'turn');
     setTurnCount(1); setSelectedCards([]); setDiscardCards([]); setLastActionSlot(null); setCardAssignments({}); setPendingCard(null); setCurrentWaveDamage(0); setWaveDistDamage([0,0,0,0]); resetKusabi(); resetDreamPain(); clearKyubiKageroWait(); setWaveBuffs({}); resetFateWheel(); resetEnemyConfuse(); // WAVE毎リセットのバフ・デバフ(waveEnemyAtkDebuff/chuuniDmgCutUses/enemyTakenDmgBonus等)を全てクリア
     // きゅうこの譜面の被ダメ減・引き受けは WAVE をまたいで持ち越さない(2026-11-01 社長の決め。使ったターンに敵を倒すと、
@@ -205001,15 +205049,7 @@ const rankingSoulSpentPoints = Number.isFinite(Number(masu.soulSpentPointsSnapsh
             </div>
             <button onClick={()=>setShowBattleLog(false)} className="min-h-[44px] shrink-0 whitespace-nowrap rounded-full bg-white/10 px-5 text-[11px] text-white active:scale-90">閉じる</button>
           </header>
-          <div data-battle-log-list ref={el=>{ if(el) el.scrollTop=el.scrollHeight; }} className="flex-1 min-h-0 overflow-y-auto mh-scroll px-4 py-3">
-            {battleLog.length===0
-              ? <p className="mt-6 text-center text-[11px] font-black text-slate-500">まだ記録がありません。カードを使うとここに残ります。</p>
-              : <ol className="mx-auto flex w-full max-w-md flex-col gap-1">
-                  {battleLog.map(line=>(
-                    <li key={line.id} className={`rounded-lg border px-3 py-1.5 text-[11px] font-black leading-snug ${BATTLE_LOG_TONE_STYLE[line.tone]||BATTLE_LOG_TONE_STYLE.default}`}>{line.text}</li>
-                  ))}
-                </ol>}
-          </div>
+          <BattleLogEntries store={battleLogStore} />
         </div>
       )}
       {showDeckInfo&&(<div className="fixed inset-0 p-4 flex flex-col" style={{position:'fixed',inset:0,backgroundColor:'#020617',zIndex:40000,paddingTop:'calc(1rem + env(safe-area-inset-top))'}}><div className="flex justify-between items-center mb-4 border-b border-white/10 pb-2"><h3 className="font-black italic uppercase text-indigo-400 text-base">Deck View</h3><button onClick={()=>setShowDeckInfo(false)} className="px-4 py-2 bg-white/10 rounded-full text-[11px] active:scale-90 text-white">閉じる</button></div><div className="flex-1 overflow-y-auto">{(()=>{
