@@ -267,6 +267,52 @@ jobs:
           if-no-files-found: ignore
           retention-days: 14
 
+  # 段階移行の試験。通常の検査と並べ、配信版を別の場所で作り直して照合する。
+  site-compare:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /index.html
+            /monster-hero/
+            /tools/**/*.js
+            /tools/**/*.cjs
+            /tools/**/*.mjs
+            /tools/**/*.json
+            /tools/**/*.txt
+            /tools/**/*.py
+            /tools/**/*.css
+            /tools/**/*.html
+            /supabase/
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: tools/package-lock.json
+      - uses: actions/cache/restore@v4
+        with:
+          path: |
+            ~/.cache/ms-playwright
+            ~/apt-debs
+          key: pw-apt-${{ runner.os }}-${{ hashFiles('tools/package-lock.json') }}
+          restore-keys: pw-apt-${{ runner.os }}-
+      - name: 照合用の道具と描画用ブラウザを準備
+        working-directory: tools
+        run: |
+          npm ci --no-audit --no-fund
+          if ls ~/apt-debs/*.deb >/dev/null 2>&1; then sudo cp ~/apt-debs/*.deb /var/cache/apt/archives/; fi
+          npx playwright install --with-deps chromium
+          sudo mkdir -p /opt/pw-browsers
+          sudo ln -sf "$(node -e "console.log(require('playwright').chromium.executablePath())")" /opt/pw-browsers/chromium
+      - name: 生成物を除く編集元から配信版を再現して照合
+        run: node tools/site-proof-trial.js "$RUNNER_TEMP/monhero-site-proof"
+
   # 台ごとの結果を1つにまとめる。落ちたとき(どの検査が落ちたか)の見え方は今と同じ。この仕事の名前 wide-checks は今までどおり
   wide-checks:
     if: always() && github.event_name == 'pull_request'
