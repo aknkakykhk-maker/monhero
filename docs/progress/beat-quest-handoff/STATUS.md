@@ -44,6 +44,9 @@
 
 ## 🟡 渡した・取り込みを待っている
 
+**モンサク｜次期β4**  
+[コーデックス11の04:13報告](status/codex11.md)：環境停止で中断した手元の検査を再開。PRは未作成。次に残りの検査とPR、窓口の確認。フロリエル実装済みの話とは別。
+
 **モンサク｜フロリエル**  
 [育成・大会・記録の差分](requests/monsuc-floriel-20261220-0257-chappy.md)を[窓口がズカンくん2へ引き継ぎ](replies/monsuc-floriel-20261220-0257-chappy-claude.md)。[育成・大会・記録 #10358](https://github.com/aknkakykhk-maker/monhero/pull/10358)は09:45 JSTにmain入りし、[同コミットの配信に成功](https://github.com/aknkakykhk-maker/monhero/actions/runs/50561030837)。[試合中の変身 #10394](https://github.com/aknkakykhk-maker/monhero/pull/10394)は19:23にmain入りし、[配信も成功](https://github.com/aknkakykhk-maker/monhero/actions/runs/50612944281)。待機・防御・相手の攻撃中は雪うさぎ、自分の技の間だけ変身。旧#10359は未マージで終了。iPhone実機未確認。
 
