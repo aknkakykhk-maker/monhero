@@ -577,6 +577,11 @@ function nightlyLine(verbose) {
   const name = { 'nightly-checks': '全部の検査', 'nightly-perf': '演奏の重さの比べ' };
   const ng = jobs.filter(j => j.conclusion !== 'success' && j.conclusion !== 'skipped');
   console.log(`\n夜の検査(${at}): ${jobs.map(j => `${name[j.name]} ${j.conclusion === 'success' ? 'OK' : j.conclusion === 'skipped' ? '省略' : 'NG'}`).join(' / ') || run.conclusion}`);
+  try {
+    const { findOpen } = require('./main-failures');
+    const repair = findOpen('nightly');
+    if (repair) console.log(`  main の修正依頼 ${repair.state.failures.length} 本${repair.state.perf ? '＋演奏の重さ' : ''} https://github.com/aknkakykhk-maker/monhero/issues/${repair.number}`);
+  } catch { /* ネットに出られなくても検査の結果は伝える */ }
   if (ng.length) console.log(`  ⚠ 落ちた: ${run.html_url}  (結果の json は Artifacts の nightly-checks / nightly-perf。担当の部へ知らせる)`);
 }
 
