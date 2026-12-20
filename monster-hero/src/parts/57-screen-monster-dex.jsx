@@ -59,7 +59,13 @@ const dexHasColors = (colors) => Array.isArray(colors) && colors.some(c => typeo
 // いま見本にしている配色(見つからなければ null=元の色)
 const dexSelectedColors = (masuMons, monId, colorKey) => {
   if (!colorKey || typeof colorKey !== 'object') return null;
-  if (Array.isArray(colorKey.colors)) return dexHasColors(colorKey.colors) ? colorKey.colors : null;
+  // 「染めてみる」の色。変身前の姿がある子(フロリエル)は、変身前の色を colorsBefore に持つ(2026-12-20・保存しない)
+  if (Array.isArray(colorKey.colors) || Array.isArray(colorKey.colorsBefore)) {
+    const after = Array.isArray(colorKey.colors) ? colorKey.colors : [];
+    const before = Array.isArray(colorKey.colorsBefore) ? colorKey.colorsBefore : [];
+    if (!dexHasColors(after) && !dexHasColors(before)) return null;
+    return typeof withMonsterBeforeColors === 'function' && before.length ? withMonsterBeforeColors(after, before) : after;
+  }
   if (colorKey.masuId == null) return null;
   const masu = dexMasuListOf(masuMons, monId).find(m => String(m.id) === String(colorKey.masuId));
   const colors = masu ? getMasuColors(masu) : null;
@@ -138,7 +144,7 @@ const DexMasuColorSheet = ({ masuMons, mon, value, onSelect, onClose }) => {
 };
 // 「染めてみる」。マスモンの染色と同じ色の選び方(DyeRegionColorControls)で、図鑑の中だけ色を試す。
 // 決めた色は図鑑の立ち絵と攻撃アクションに使うだけで、保存もしないし染色アイテムも使わない
-const DexTryDyeSheet = ({ mon, draft, onChange, onCustom, onApply, onReset, onClose }) => (
+const DexTryDyeSheet = ({ mon, draft, onChange, onCustom, onApply, onReset, onClose, src = null, before = false }) => (
   <div data-dex-try-dye className="fixed inset-0 flex items-center justify-center p-4" style={{ position:'fixed', inset:0, backgroundColor:'rgba(0,0,0,0.9)', zIndex:31500,
     paddingTop:'calc(1rem + env(safe-area-inset-top))', paddingBottom:'calc(1rem + env(safe-area-inset-bottom))' }} role="dialog" aria-modal="true" aria-label={`${mon.name}を染めてみる`}>
     <div className="bg-slate-900 border-2 border-fuchsia-500 rounded-3xl p-4 w-full max-w-sm [@media(orientation:landscape)_and_(max-height:500px)]:max-w-3xl [@media(orientation:landscape)_and_(max-height:500px)]:p-3 flex flex-col gap-2.5 shadow-2xl max-h-full overflow-hidden">
@@ -150,14 +156,15 @@ const DexTryDyeSheet = ({ mon, draft, onChange, onCustom, onApply, onReset, onCl
       <div data-dex-try-dye-body className="flex-1 min-h-0 flex flex-col gap-2.5 [@media(orientation:landscape)_and_(max-height:500px)]:flex-row [@media(orientation:landscape)_and_(max-height:500px)]:gap-3">
         <div className="shrink-0 flex flex-col gap-2.5 [@media(orientation:landscape)_and_(max-height:500px)]:w-[40%] [@media(orientation:landscape)_and_(max-height:500px)]:min-h-0">
           <div className="h-36 shrink-0 flex items-center justify-center rounded-2xl bg-black/30 border border-white/5 [@media(orientation:landscape)_and_(max-height:500px)]:h-auto [@media(orientation:landscape)_and_(max-height:500px)]:flex-1 [@media(orientation:landscape)_and_(max-height:500px)]:min-h-0">
-            <DyedMonsterImage baseId={mon.id} src={mon.imgUrl || mon.iconUrl} alt={mon.name} masuColors={draft} draggable={false} className="h-full aspect-square max-w-full object-contain"/>
+            {/* 変身前を見ているときは変身前の絵を、その色(変身前の5部位)で染める */}
+            <DyedMonsterImage baseId={mon.id} src={src || mon.imgUrl || mon.iconUrl} alt={mon.name} masuColors={before&&typeof withMonsterBeforeColors==='function'?withMonsterBeforeColors([], draft):draft} draggable={false} className="h-full aspect-square max-w-full object-contain"/>
           </div>
           <div className="text-[10px] text-fuchsia-200 font-bold text-center shrink-0">見るだけの機能です。マスモンの色は変わらず、アイテムも使いません。</div>
           {dyeRegionCount(mon.id) === 1 && <div className="text-[9px] text-slate-400 font-bold text-center shrink-0">このモンスターは全身をまとめて染めます</div>}
         </div>
         <div className="flex-1 min-h-0 min-w-0 flex flex-col gap-2.5">
           <div className="flex-1 min-h-0 overflow-y-auto mh-scroll">
-            <DyeRegionColorControls baseId={mon.id} colors={draft} onChange={onChange} onCustom={onCustom}/>
+            <DyeRegionColorControls baseId={mon.id} colors={draft} onChange={onChange} onCustom={onCustom} count={src&&typeof dyeRegionCountForArt==='function'?dyeRegionCountForArt(mon.id, src):null}/>
           </div>
           <div className="flex gap-2 shrink-0">
             <button type="button" onClick={onReset} className="flex-1 min-h-[44px] bg-slate-800 text-slate-300 rounded-xl font-black text-xs">元の色に戻す</button>
@@ -188,7 +195,9 @@ const DEX_SKILL_STAGE_CSS = `
 [data-dex-skill-stage] .spm__name{white-space:normal;overflow-wrap:anywhere;line-height:1.08}
 [data-dex-skill-stage] .dex-skill-shelf{display:grid;gap:6px;flex:none;min-width:0}
 [data-dex-skill-stage] .dex-skill-row{display:flex;align-items:stretch;gap:6px;min-width:0}
-[data-dex-skill-stage] .dex-skill-strip{display:flex;flex:1;min-width:0;gap:6px;overflow:auto;overscroll-behavior:contain;scroll-snap-type:x proximity}
+[data-dex-skill-stage] .dex-skill-strip{display:flex;flex:1;min-width:0;gap:6px;overflow-x:auto;overflow-y:hidden;touch-action:pan-x;overscroll-behavior:contain;scroll-snap-type:x proximity;align-items:stretch}
+/* 縦の画面: 技の名前を1行にして段の高さに収め、縦には動かさない(2026-12-20 社長「縦にスライドしちゃう」) */
+[data-dex-skill-stage] .dex-skill-strip .dex-skill-button{white-space:nowrap}
 [data-dex-skill-stage] .dex-skill-button{min-width:44px;min-height:44px;flex:none;border:1px solid #494b52;border-radius:8px;padding:3px 9px;background:#242d39;color:#f1f2f4;font-size:13px;font-weight:800;line-height:1.18;scroll-snap-align:start}
 [data-dex-skill-stage] .dex-skill-button small{display:block;font-size:11px;font-weight:700;line-height:1.3;color:#c7ced7}
 [data-dex-skill-stage] .dex-skill-basic{width:72px;background:#39475b;border-color:#708296;box-shadow:inset 0 -2px #202937}
@@ -206,7 +215,8 @@ const DEX_SKILL_STAGE_CSS = `
   [data-dex-skill-stage] .dex-skill-row{display:block}
   [data-dex-skill-stage] .dex-skill-basic{width:100%;text-align:left}
   [data-dex-skill-stage] .dex-skill-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,84px),1fr));overflow:visible;margin-top:4px;gap:4px}
-  [data-dex-skill-stage] .dex-skill-strip .dex-skill-button{min-width:0;padding:3px 4px;overflow-wrap:anywhere}
+  [data-dex-skill-stage] .dex-skill-strip{overflow:visible;touch-action:auto}
+  [data-dex-skill-stage] .dex-skill-strip .dex-skill-button{min-width:0;padding:3px 4px;overflow-wrap:anywhere;white-space:normal}
 }
 `;
 // 矩形を読むのは開いた時・舞台の寸法が変わった時だけ。再生中のコマ・座標・時間表は変更しない。
@@ -266,6 +276,9 @@ function MonsterAttackPreviewScreen({ dexMonsterId, dexAttackPreview, unlockedMo
         && ((typeof battleFxRenewFlorielKeyOf==='function' && !!battleFxRenewFlorielKeyOf(mon.id,playing.skillName,playingKind==='unique'))
           || (playingKind==='unique' && typeof battleFxRenewIsFlorielU6==='function' && battleFxRenewIsFlorielU6(mon.id,playing.skillName)));
       const play=(kind,name=null)=>{Audio_.se.tap();playAttackPreview(kind,name);};
+      // 変身前の姿がある子(フロリエル)は、待っている間は変身前。技を再生すると変身後に替わり、その瞬間に光る(2026-12-20 社長「変身から見れるようにして」・バトルと同じ monsterBattleFormSrc)
+      const previewHasForms=typeof monsterHasBeforeForm==='function'&&monsterHasBeforeForm(mon.id)&&!!mon.imgUrl;
+      const previewFormSrc=previewHasForms&&typeof monsterBattleFormSrc==='function'?monsterBattleFormSrc(mon.id, mon.imgUrl, !!previewAnim):null;
       return <div data-mh-screen data-dex-skill-stage className={SCREEN_SHELL_CLASS}>
         <style>{DEX_SKILL_STAGE_CSS}</style>
         <ScreenHead title={mon.name} accent="text-amber-100" note="攻撃アクション"
@@ -274,7 +287,7 @@ function MonsterAttackPreviewScreen({ dexMonsterId, dexAttackPreview, unlockedMo
           {/* 飛び道具・全身を一緒に収める。共通部品へは従来どおりの距離を渡す。 */}
           <div data-attack-preview-art>
             {/* 待機アニメ(翼の羽ばたきなど)もバトルと同じ場面で重ねる。持たない子は今までどおり1枚の絵 */}
-            <BattleAttackMotionPreview image={mon.imgUrl?withMonsterIdleArt(mon.id, dexMonsterArtImage(mon, mon.name, false, dexSelectedColors(masuMons, mon.id, dexColorKey)), {enabled:idleMotion&&monsterIdleAllowedDuring(previewAnim), fill:true, own:true}):<DexMonsterArt mon={mon} alt={mon.name}/>} anim={previewAnim} baseId={mon.id}/>
+            <BattleAttackMotionPreview image={mon.imgUrl?withMonsterIdleArt(mon.id, dexMonsterArtImage(mon, mon.name, false, dexSelectedColors(masuMons, mon.id, dexColorKey), previewFormSrc, previewHasForms), {enabled:idleMotion&&monsterIdleAllowedDuring(previewAnim), fill:true, own:true}):<DexMonsterArt mon={mon} alt={mon.name}/>} anim={previewAnim} baseId={mon.id}/>
           </div>
           {/* 固有技の再生には、バトルと同じ「必殺技の共通演出」(暗転・帯・閃光・フィニッシュ)も舞台の中へ重ねる */}
           {/* 技に専用の絵がある技(フロリエルの技・2026-12-19)は、バトルと同じ絵を舞台の上寄り(敵の居る辺り)に出す。ほかの技は今までどおり出さない */}
@@ -407,11 +420,16 @@ function MonsterDexDetailScreen({ dexMonsterId, dexTab, unlockedMonsterIds, masu
       const [idleMotion,toggleIdleMotion]=useDexIdleMotion();
       const monsters=dexScreenEntries(unlockedMonsterIds);
       const [colorSheetOpen,setColorSheetOpen]=useState(false); // 色の見本にするマスモンの一覧(開いているあいだだけ)
+      // 変身前の姿がある子(フロリエル)は、ふだんは変身前で立たせ、切り替えで変身後も見る(2026-12-20 社長・バトルの「待機は変身前」と同じ)
+      const [dexForm,setDexForm]=useState('before');
       const index=monsters.findIndex(m=>m.id===dexMonsterId);
       const mon=index>=0?monsters[index]:null;
       if(!mon){ onMissing(); return null; }
       const status=dexEntryStatusOf(mon,unlockedMonsterIds);
       const unlocked=status==='owned';
+      const hasForms=typeof monsterHasBeforeForm==='function'&&monsterHasBeforeForm(mon.id)&&!!mon.imgUrl;
+      const formNow=hasForms?dexForm:'after';
+      const formSrc=hasForms&&formNow==='before'?(monsterBeforeArtUrl(mon.id)||null):null;
       const {main,sub}=dexEntryLineageOf(mon);
       const category=dexEntryCategoryOf(mon);
       const categoryClass=category==='rare'?'bg-amber-600 text-white':category==='pure'?'bg-emerald-700 text-white':'bg-indigo-700 text-white';
@@ -498,14 +516,17 @@ function MonsterDexDetailScreen({ dexMonsterId, dexTab, unlockedMonsterIds, masu
               元画像は160px四方のものと1024px四方のものが混ざっており、
               寸法を指定しないと「小さい元画像はそのままの大きさ、大きい元画像は枠いっぱい」となって
               モンスターごとに見た目の大きさが2倍近く変わってしまう(ザンだけ極端に大きく見えた)。 */}
-          <div data-dex-art className="relative shrink-0 aspect-square flex items-center justify-center" style={{height:'clamp(152px, 22dvh, 190px)'}}>
+          <div data-dex-art data-dex-form={hasForms?formNow:undefined} className="relative shrink-0 aspect-square flex items-center justify-center" style={{height:'clamp(152px, 22dvh, 190px)'}}>
             {unlocked
-              ? <DexMonsterIdleArt mon={mon} alt={mon.name} motion={idleMotion} colors={dexSelectedColors(masuMons, mon.id, dexColorKey)}/>
+              ? <DexMonsterIdleArt mon={mon} alt={mon.name} motion={idleMotion} colors={dexSelectedColors(masuMons, mon.id, dexColorKey)} src={formSrc}/>
               // 未入手・未実装も同じく待機アニメで動かす(2026-10-26 社長)。色は元の色だけ。
               // 立ち絵がまだ無い子(アンキロックスなど)は影で出す
               : mon.imgUrl
-                ? <DexMonsterIdleArt mon={mon} alt={mon.name} motion={idleMotion}/>
+                ? <DexMonsterIdleArt mon={mon} alt={mon.name} motion={idleMotion} src={formSrc}/>
                 : <DexMonsterArt mon={mon} alt="立ち絵のないモンスター" hidden/>}
+            {hasForms&&typeof SegSwitch==='function'&&<span data-dex-form-switch className="absolute bottom-0 left-1/2 -translate-x-1/2 z-20 w-[148px]">
+              <SegSwitch items={DYE_FORM_ITEMS.slice().reverse()} value={formNow} onChange={(v)=>{Audio_.se.tap();setDexForm(v);}} aria-label="姿の切り替え"/>
+            </span>}
           </div>
           {/* 攻撃アクションの入口。立ち絵の上に重ねると絵が隠れてしまうので、枠の外(右の列)に置く。
               演出は上へ大きく飛ぶため、ここでは再生せず専用画面(MONSTER_ATTACK_PREVIEW)へ移る */}
@@ -519,7 +540,7 @@ function MonsterDexDetailScreen({ dexMonsterId, dexTab, unlockedMonsterIds, masu
             <button type="button" data-dex-next aria-label="次のモンスター" onClick={()=>go(1)} className="w-11 min-h-[44px] shrink-0 rounded-full bg-black/50 border border-amber-400/40 text-amber-200 flex items-center justify-center active:scale-90"><ChevronRight size={22}/></button>
             {/* 図鑑の中だけで染めてみる */}
             {unlocked
-              ? <button type="button" data-dex-color-try onClick={()=>{Audio_.se.tap();onOpenTryDye(dexSelectedColors(masuMons, mon.id, dexColorKey)||[]);}}
+              ? <button type="button" data-dex-color-try onClick={()=>{Audio_.se.tap();const cur=dexSelectedColors(masuMons, mon.id, dexColorKey);onOpenTryDye(formNow==='before'?((cur&&cur.colorsBefore)||[]):(cur||[]));}}
                   className="w-full max-w-[124px] min-h-[44px] px-1.5 rounded-xl border border-fuchsia-400/60 bg-slate-950/85 font-black text-fuchsia-100 active:scale-95 flex flex-col items-center justify-center gap-0.5">
                   <DexSideLabel text="🎨 染めてみる"/>
                 </button>
@@ -527,9 +548,14 @@ function MonsterDexDetailScreen({ dexMonsterId, dexTab, unlockedMonsterIds, masu
           </div>
         </div>
         {unlocked&&colorSheetOpen&&<DexMasuColorSheet masuMons={masuMons} mon={mon} value={dexColorKey} onSelect={onSelectColor} onClose={()=>setColorSheetOpen(false)}/>}
-        {unlocked&&Array.isArray(tryDyeDraft)&&<DexTryDyeSheet mon={mon} draft={tryDyeDraft} onChange={onTryDyeChange} onCustom={onTryDyeCustom}
+        {unlocked&&Array.isArray(tryDyeDraft)&&<DexTryDyeSheet mon={mon} draft={tryDyeDraft} onChange={onTryDyeChange} onCustom={onTryDyeCustom} src={formSrc} before={formNow==='before'}
           onReset={()=>{Audio_.se.tap();onTryDyeReset();}} onClose={onCloseTryDye}
-          onApply={()=>{Audio_.se.tap();onSelectColor(dexHasColors(tryDyeDraft)?{colors:tryDyeDraft.slice()}:null);onCloseTryDye();}}/>}
+          onApply={()=>{Audio_.se.tap();
+            // いま見ている姿の色だけ替え、もう一方の姿の色はそのまま残す(変身前の姿が無い子は今までどおり)
+            const cur=dexSelectedColors(masuMons, mon.id, dexColorKey);
+            const after=hasForms&&formNow==='before'?(cur?Array.from(cur):[]):tryDyeDraft.slice();
+            const before=hasForms?(formNow==='before'?tryDyeDraft.slice():((cur&&cur.colorsBefore)||[])):[];
+            onSelectColor(dexHasColors(after)||dexHasColors(before)?(hasForms?{colors:after,colorsBefore:before}:{colors:after}):null);onCloseTryDye();}}/>}
         {/* 下半分: 情報カード */}
         <div className="flex-1 min-h-0 pt-3 [@media(orientation:landscape)_and_(max-height:500px)]:pt-0 [@media(orientation:landscape)_and_(max-height:500px)]:self-stretch [@media(orientation:landscape)_and_(max-height:500px)]:py-1 [@media(orientation:landscape)_and_(max-height:500px)]:min-w-0">
           <div className="w-full max-w-md mx-auto h-full flex flex-col min-h-0 rounded-2xl border border-amber-500/60 bg-gradient-to-b from-amber-950/50 to-slate-950 p-3">

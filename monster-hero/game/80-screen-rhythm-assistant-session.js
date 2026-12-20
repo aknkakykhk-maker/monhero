@@ -2970,7 +2970,19 @@ const xmasArtFiles = {
   t01: 'images/xmas-special-2026/t01.webp',
   t02: 'images/xmas-special-2026/t02.webp',
   weak: 'images/xmas-special-2026/weak.webp',
-  worry: 'images/xmas-special-2026/worry.webp'
+  worry: 'images/xmas-special-2026/worry.webp',
+  ichika01: 'images/xmas-special-2026/ichika/illust-01.webp',
+  ichika02: 'images/xmas-special-2026/ichika/illust-02.webp',
+  ichika03: 'images/xmas-special-2026/ichika/illust-03.webp',
+  ichika04: 'images/xmas-special-2026/ichika/illust-04.webp',
+  ichika05: 'images/xmas-special-2026/ichika/illust-05.webp',
+  ichika06: 'images/xmas-special-2026/ichika/illust-06.webp',
+  ichika07: 'images/xmas-special-2026/ichika/illust-07.webp',
+  ichika08: 'images/xmas-special-2026/ichika/illust-08.webp',
+  ichika09: 'images/xmas-special-2026/ichika/illust-09.webp',
+  ichika10: 'images/xmas-special-2026/ichika/illust-10.webp',
+  ichika11: 'images/xmas-special-2026/ichika/illust-11.webp',
+  ichika12: 'images/xmas-special-2026/ichika/illust-12.webp'
 };
 const xmasArt = name => xmasArtFiles[name];
 function xmasLab(scene) {
@@ -3017,6 +3029,14 @@ const xmasCuts = {
   13: [[78, 95, 'g10']],
   14: [[38, 43, 'memory1'], [74, 79, 'memory2'], [97, 100, 'memory3'], [116, 122, 'g13'], [146, 157, 'memory4']]
 };
+const xmasIchikaCgCuts = {
+  1: [[167, 174, 'ichika01']],
+  2: [[323, 328, 'ichika02']],
+  3: [[20, 22, 'ichika03'], [103, 115, 'ichika04'], [280, 298, 'ichika05']],
+  4: [[24, 34, 'ichika06'], [70, 84, 'ichika07'], [141, 153, 'ichika08'], [273, 284, 'ichika09']],
+  5: [[39, 48, 'ichika10'], [111, 121, 'ichika11']],
+  6: [[47, 51, 'ichika12']]
+};
 const xmasIchikaSlots = [[17, 20], [216, 219], [268, 269], [85, 89], [343, 345], [104, 105], [167, 169], [332, 335], [30, 33], [243, 243], [152, 154], [200, 203], [106, 109], [53, 55]];
 function xmasIchikaFile(n, i) {
   const range = xmasIchikaSlots[n - 1];
@@ -3035,7 +3055,8 @@ function xmasForm(n, i) {
   return n < 5 || n === 5 && i < 353 || n === 14 || n === 12 && i >= 35 && i < 133 ? 'halo' : 'flowers';
 }
 const XmasSpecial = ({
-  onClose
+  onClose,
+  onSpecialBgm
 }) => {
   const [book, setBook] = useState(null);
   const [progress, setProgress] = useState(xmasRestore);
@@ -3090,8 +3111,8 @@ const XmasSpecial = ({
   const n = chapter + 1;
   const rows = book?.[chapter][1];
   const i = rows && line < rows.length ? line : 0;
-  const [body, who, scene, music, se] = rows?.[i] || [];
-  const cg = xmasCuts[n]?.find(([a, b]) => i >= a && i <= b)?.[2];
+  const [body, who, scene,, se] = rows?.[i] || [];
+  const cg = xmasCuts[n]?.find(([a, b]) => i >= a && i <= b)?.[2] || xmasIchikaCgCuts[n]?.find(([a, b]) => i >= a && i < b)?.[2];
   const insertFile = reading && !cg ? xmasIchikaFile(n, i) : null;
   const showInsert = !!insertFile && readyFile === insertFile;
   const onInsertLoad = async e => {
@@ -3129,7 +3150,7 @@ const XmasSpecial = ({
       setHide(false);
     }
   };
-  useXmasSpecialSound(reading, music, se, chapter, i);
+  useXmasSpecialSound(reading, se, chapter, i, onSpecialBgm);
   return React.createElement("div", {
     className: "mh-flower"
   }, React.createElement("style", null, `
@@ -3562,22 +3583,35 @@ function XmasIllustration({
     alt: mon.name
   }))))));
 }
-const xmasSpecialBgm = {
-  1: [[0, 'silence'], [11, 'original_prep'], [113, 'nv_snowfall'], [120, 'silence'], [128, 'original_profile'], [144, 'silence'], [178, 'original_profile']],
-  2: [[0, 'original_profile'], [16, 'original_prep'], [79, 'original_home'], [144, 'silence'], [151, 'original_profile'], [194, 'original_home'], [295, 'original_profile']],
-  3: [[0, 'original_prep'], [94, 'silence'], [100, 'original_battle'], [189, 'silence'], [201, 'original_profile'], [240, 'original_prep'], [270, 'fade'], [290, 'original_profile']],
-  4: [[0, 'original_profile'], [9, 'original_prep'], [84, 'original_home'], [153, 'silence'], [187, 'original_profile'], [238, 'nv_snowfall'], [257, 'silence'], [263, 'nv_snowfall'], [284, 'silence'], [310, 'nv_snowfall'], [324, 'silence']],
-  5: [[0, 'silence'], [71, 'original_profile'], [81, 'original_home'], [91, 'silence'], [122, 'original_profile'], [145, 'silence'], [152, 'melo_erfolg_piano'], [209, 'silence'], [226, 'original_prep'], [283, 'fade'], [294, 'original_profile'], [353, 'nv_snowfall'], [369, 'silence']],
-  6: [[0, 'original_prep'], [51, 'original_home'], [144, 'silence'], [151, 'original_home'], [193, 'original_prep'], [294, 'silence'], [295, 'melo_sparkling_pink_overture'], [318, 'original_prep'], [380, 'original_profile'], [419, 'silence'], [423, 'melo_sparkling_pink_overture']],
-  7: [[0, 'melo_sparkling_pink_overture'], [19, 'silence'], [29, 'original_prep'], [60, 'silence'], [68, 'original_profile'], [103, 'silence'], [122, 'nv_snowfall'], [156, 'silence'], [192, 'melo_erfolg_piano'], [223, 'silence'], [230, 'original_profile']],
-  8: [[0, 'original_profile'], [59, 'fade'], [105, 'original_profile'], [134, 'melo_erfolg_piano'], [153, 'fade'], [200, 'melo_erfolg_piano'], [248, 'silence'], [290, 'melo_erfolg_piano'], [306, 'silence']],
-  9: [[0, 'silence'], [45, 'melo_erfolg_piano'], [77, 'fade'], [125, 'melo_dullahan_clockwork_alt'], [151, 'silence'], [176, 'melo_dullahan_clockwork_alt'], [240, 'silence'], [293, 'senjou_no_shippuu'], [319, 'silence']],
-  10: [[0, 'silence'], [17, 'melo_dullahan_clockwork_alt'], [43, 'senjou_no_shippuu'], [57, 'fade'], [81, 'senjou_no_shippuu'], [166, 'silence'], [192, 'melo_dullahan_clockwork_alt'], [212, 'melo_erfolg_piano'], [260, 'melo_dullahan_clockwork_alt'], [290, 'silence']],
-  11: [[0, 'silence'], [13, 'melo_erfolg_piano'], [111, 'silence'], [121, 'senjou_no_shippuu'], [166, 'silence'], [183, 'melo_dullahan_clockwork_alt'], [221, 'fade'], [237, 'makutsu_no_senritsu'], [277, 'silence'], [306, 'original_profile'], [326, 'silence']],
-  12: [[0, 'silence'], [6, 'melo_erfolg_piano'], [35, 'silence'], [59, 'original_profile'], [84, 'silence'], [99, 'melo_erfolg_piano'], [112, 'silence'], [120, 'melo_erfolg_piano'], [140, 'silence'], [147, 'nv_snowfall'], [205, 'original_profile']],
-  13: [[0, 'silence'], [11, 'original_profile'], [21, 'fade'], [50, 'melo_erfolg_piano'], [73, 'original_home'], [108, 'silence'], [115, 'nv_snowfall']],
-  14: [[0, 'original_profile'], [44, 'silence'], [74, 'original_profile'], [80, 'silence'], [97, 'original_profile'], [104, 'silence'], [146, 'melo_erfolg_piano'], [158, 'silence'], [190, 'melo_dullahan_clockwork_alt'], [206, 'silence']]
+const xmasSpecialScore = {
+  cover: "original_title",
+  episodes: {
+    "1": [[0, "silence", "snowMorning"], [11, "original_prep", "none"], [46, "silence", "room"], [96, "original_home", "none"], [113, "original_title", "none"], [120, "silence", "none"], [128, "silence", "snowMorning"], [144, "silence", "none"], [178, "original_home", "none"]],
+    "2": [[0, "silence", "snowMorning"], [16, "original_prep", "none"], [79, "original_home", "none"], [144, "silence", "none"], [152, "silence", "snowMorning"], [194, "original_home", "none"], [264, "silence", "snowMorning"]],
+    "3": [[0, "original_prep", "none"], [66, "silence", "snowMorning"], [100, "original_battle", "none"], [159, "silence", "snowMorning"], [175, "silence", "none"], [201, "original_home", "none"], [270, "silence", "snowMorning"]],
+    "4": [[0, "silence", "snowMorning"], [9, "original_prep", "none"], [45, "silence", "room"], [84, "original_home", "none"], [153, "silence", "none"], [187, "silence", "snowMorning"], [238, "original_title", "none"], [257, "silence", "none"], [263, "original_title", "none"], [284, "silence", "none"], [310, "original_title", "none"], [324, "silence", "none"], [353, "silence", "snowMorning"], [362, "silence", "room"]],
+    "5": [[0, "silence", "none"], [71, "original_prep", "none"], [81, "original_home", "none"], [91, "silence", "none"], [113, "silence", "snowMorning"], [145, "silence", "room"], [191, "silence", "snowMorning"], [226, "original_prep", "none"], [283, "silence", "room"], [294, "silence", "none"], [353, "original_home", "none"], [369, "silence", "none"]],
+    "6": [[0, "original_prep", "none"], [51, "original_home", "none"], [82, "silence", "fire"], [105, "original_prep", "none"], [144, "silence", "none"], [151, "original_home", "none"], [193, "original_prep", "none"], [259, "original_home", "none"], [280, "silence", "none"], [295, "melo_sparkling_pink_overture", "none"], [318, "original_prep", "none"], [380, "silence", "room"], [419, "silence", "none"], [423, "melo_sparkling_pink_overture", "none"]],
+    "7": [[0, "melo_sparkling_pink_overture", "none"], [19, "silence", "none"], [29, "original_prep", "none"], [60, "silence", "none"], [122, "original_title", "none"], [156, "silence", "none"], [171, "silence", "fire"], [216, "silence", "room"], [223, "silence", "snowMorning"], [230, "silence", "room"]],
+    "8": [[0, "silence", "room"], [32, "original_home", "none"], [59, "silence", "snowMorning"], [105, "original_prep", "none"], [117, "silence", "room"], [216, "original_home", "none"], [231, "silence", "room"], [248, "silence", "none"], [306, "silence", "room"], [322, "silence", "snowMorning"]],
+    "9": [[0, "silence", "none"], [28, "silence", "snowMorning"], [56, "silence", "room"], [106, "silence", "snowMorning"], [125, "original_prep", "none"], [151, "silence", "none"], [211, "senjou_no_shippuu", "none"], [240, "silence", "none"], [293, "original_battle", "none"], [319, "silence", "snowMorning"]],
+    "10": [[0, "silence", "none"], [20, "original_battle", "none"], [57, "silence", "snowMorning"], [81, "senjou_no_shippuu", "none"], [165, "silence", "none"], [195, "original_battle", "none"], [212, "silence", "snowMorning"], [275, "senjou_no_shippuu", "none"], [290, "silence", "none"]],
+    "11": [[0, "silence", "snowMorning"], [20, "silence", "none"], [48, "silence", "snowMorning"], [100, "original_battle", "none"], [165, "silence", "snowMorning"], [202, "senjou_no_shippuu", "none"], [235, "silence", "none"], [259, "silence", "snowMorning"], [325, "silence", "none"]],
+    "12": [[0, "silence", "snowMorning"], [35, "silence", "none"], [62, "original_home", "none"], [85, "silence", "none"], [140, "silence", "snowMorning"], [153, "original_home", "none"], [172, "silence", "snowMorning"], [205, "original_home", "none"], [247, "silence", "snowMorning"]],
+    "13": [[0, "silence", "room"], [11, "original_home", "none"], [21, "silence", "room"], [73, "original_home", "none"], [107, "silence", "snowMorning"]],
+    "14": [[0, "original_home", "none"], [31, "silence", "room"], [44, "silence", "none"], [74, "silence", "room"], [80, "silence", "none"], [97, "silence", "room"], [114, "silence", "none"], [146, "silence", "room"], [158, "silence", "none"], [190, "silence", "room"], [206, "silence", "snowMorning"]]
+  }
 };
+const xmasSpecialSilentCue = [0, 'silence', 'none'];
+function xmasSpecialCueAt(reading, episode, i) {
+  if (!reading) return [0, xmasSpecialScore.cover, 'none'];
+  let cue = xmasSpecialSilentCue;
+  for (const row of xmasSpecialScore.episodes[episode] || []) {
+    if (row[0] > i) break;
+    cue = row;
+  }
+  return cue;
+}
 const xmasSpecialFx = {
   1: {
     3: ['audio/se-xmas-gust.mp3', -12]
@@ -3676,40 +3710,35 @@ const xmasSpecialFx = {
     223: ['audio/se-xmas-gust.mp3', -12]
   }
 };
-function useXmasSpecialSound(reading, music, se, chapter, i) {
-  const original = useRef(null);
-  const pending = useRef(null);
+function useXmasSpecialSound(reading, se, chapter, i, onSpecialBgm) {
   const episode = chapter + 1;
-  let bgm = 'silence';
-  if (reading) {
-    for (const [from, key] of xmasSpecialBgm[episode] || []) {
-      if (from > i) break;
-      bgm = key;
-    }
-  }
+  const [, bgm, amb] = xmasSpecialCueAt(reading, episode, i);
+  React.useLayoutEffect(() => {
+    onSpecialBgm?.(bgm);
+  }, [bgm, onSpecialBgm]);
+  React.useLayoutEffect(() => () => {
+    onSpecialBgm?.(null);
+  }, [onSpecialBgm]);
   useEffect(() => {
-    original.current = Audio_.currentBgmKey();
+    let timer = null;
+    const sync = () => {
+      clearTimeout(timer);
+      if (document.hidden || !amb || amb === 'none') {
+        void Audio_.nvAmbient('none');
+        return;
+      }
+      timer = setTimeout(() => {
+        void Audio_.nvAmbient(amb);
+      }, 250);
+    };
+    sync();
+    document.addEventListener('visibilitychange', sync);
     return () => {
-      Audio_.stopBGM();
-      if (original.current) Audio_.playBGM(original.current);
+      clearTimeout(timer);
+      document.removeEventListener('visibilitychange', sync);
+      void Audio_.nvAmbient('none');
     };
-  }, []);
-  useEffect(() => {
-    if (pending.current) {
-      Audio_.stopBGM();
-      pending.current = null;
-    }
-    if (bgm === 'silence') {
-      Audio_.stopBGM();
-      return;
-    }
-    const request = bgm === 'fade' ? Audio_.fadeOutBGM(1200) : Audio_.fadeToBGM(bgm, 700);
-    pending.current = request;
-    const done = () => {
-      if (pending.current === request) pending.current = null;
-    };
-    request.then(done, done);
-  }, [bgm]);
+  }, [amb]);
   useEffect(() => {
     if (!reading || document.hidden) return;
     const [file, db] = xmasSpecialFx[episode]?.[i] || [];
@@ -3903,6 +3932,22 @@ html.mh-lite-fx .mh-nv-vision .blur { -webkit-backdrop-filter: none !important; 
 html.mh-lite-fx .mh-nv-body-dim { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; background-color: rgba(0,0,0,.45); }
 `;
 const XMAS_EVENT_CSS = `
+.mh-fl-entry {display:block;width:100%;overflow:hidden;isolation:isolate;text-align:left;border:1px solid #ba995c;border-radius:12px;background:#142238;color:#fff3da;box-shadow:0 3px 0 #614b2f}
+.mh-fl-entry:active {transform:translateY(2px);box-shadow:0 1px 0 #614b2f}
+.mh-fl-entry-art {display:block;position:relative;background:#142238;min-width:0}
+.mh-fl-entry-art img {display:block;width:100%;height:auto;aspect-ratio:2/1;object-fit:contain}
+.mh-fl-new {position:absolute;right:8px;top:8px;background:#872730;color:#fff4da;border:1px solid #e8c67c;border-radius:4px;padding:2px 8px;font-size:11px;line-height:1.4}
+.mh-fl-entry-foot {display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px 10px;min-height:60px;border-top:1px solid #806948}
+.mh-fl-entry-detail {display:block;min-width:0;line-height:1.4}
+.mh-fl-entry-detail small,.mh-fl-entry-detail strong {display:block}
+.mh-fl-entry-detail small {font-size:11px;color:#e0c78f}.mh-fl-entry-detail strong {font-size:13px;color:#fff0db}
+.mh-fl-entry-go {display:inline-flex;flex:none;align-items:center;justify-content:center;gap:4px;min-height:44px;padding:0 12px;font-size:14px;font-weight:900;border-radius:8px;color:#fff2df;background:#932931;border:1px solid #dbad76;box-shadow:0 2px 0 #541f23}
+@media (orientation:landscape) and (max-height:520px) {
+  .mh-fl-entry {display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:center}
+  .mh-fl-entry-foot {display:grid;align-content:center;justify-content:center;border-top:none;gap:12px}
+  .mh-fl-entry-detail strong {font-size:16px}
+}
+
 .mh-xmas-shell { position: relative; isolation: isolate; background: radial-gradient(120% 60% at 50% 0%, #17305f 0%, #0b1733 45%, #060b1c 100%); }
 /* 雪は層ごと transform で動かす(background-position を動かすと画面全体を毎コマ描き直す・r1210-002 追記)。
    左へ40px・上へ260px広げ、模様の原点を background-position で戻す。見える雪の位置は前と同じ */
@@ -4229,7 +4274,47 @@ const XmasStoryRecord = ({
     className: "mh-xmas-mincho ml-1 text-[10px] tracking-[0.1em] text-[#a59c87]"
   }, "持っている栞(事件簿の「栞帳」で詳しく見られます)"))));
 };
+const XMAS_SPECIAL_ENTRY_ART = 'images/events/xmas-special-2026-notice-wide.jpg';
+const XMAS_SPECIAL_ENTRY_TITLE = '光の輪に花が咲くまで';
+const xmasSpecialPartName = n => n < 12 ? `第${n + 1}話` : n === 12 ? 'エピローグ' : 'エピソードゼロ';
+function xmasSpecialEntryProgress(b) {
+  if (!b) return 'しおりを確認中';
+  if (b.last === 0) return b.line > 0 ? '第1話を読書中' : '第1話から';
+  return b.last === 13 ? 'エピローグまで読了' : `第${b.last}話まで読了`;
+}
+function XmasSpecialEntryCard({
+  bookmark,
+  newPart,
+  onOpen
+}) {
+  return React.createElement("button", {
+    type: "button",
+    "data-xmas-special-entry": true,
+    onClick: onOpen,
+    className: "mh-fl-entry",
+    "aria-label": `特別編　${XMAS_SPECIAL_ENTRY_TITLE}　${xmasSpecialEntryProgress(bookmark)}　物語を進める`
+  }, React.createElement("span", {
+    className: "mh-fl-entry-art"
+  }, React.createElement("img", {
+    src: XMAS_SPECIAL_ENTRY_ART,
+    alt: XMAS_SPECIAL_ENTRY_TITLE,
+    width: "1000",
+    height: "500"
+  }), newPart != null && React.createElement("b", {
+    className: "mh-fl-new",
+    "aria-label": `${xmasSpecialPartName(newPart)}が新しく開きました`
+  }, "NEW")), React.createElement("span", {
+    className: "mh-fl-entry-foot"
+  }, React.createElement("span", {
+    className: "mh-fl-entry-detail"
+  }, React.createElement("strong", null, XMAS_SPECIAL_ENTRY_TITLE), React.createElement("small", null, xmasSpecialEntryProgress(bookmark))), React.createElement("span", {
+    className: "mh-fl-entry-go"
+  }, "物語を進める", React.createElement(ChevronRight, {
+    size: 16
+  }))));
+}
 const XmasStoryTab = ({
+  onSpecialBgm,
   version = 0,
   allOpen = false,
   fightWays = [],
@@ -4239,6 +4324,24 @@ const XmasStoryTab = ({
   const [progress, setProgress] = useState(null);
   const [sel, setSel] = useState(null);
   const [special, setSpecial] = useState(false);
+  const [specialBookmark, setSpecialBookmark] = useState(null);
+  const [specialNew, setSpecialNew] = useState(null);
+  const previousBookmark = useRef(null);
+  useEffect(() => {
+    if (special || !XMAS_SPECIAL_OPEN || !allOpen && Date.now() < Date.parse(RAID_XMAS_EVENT.startAt)) return;
+    let alive = true;
+    xmasReadBookmark().then(b => {
+      if (!alive) return;
+      if (previousBookmark.current && b.last > previousBookmark.current.last && b.chapter === b.last && b.line === 0) setSpecialNew(b.last);
+      previousBookmark.current = b;
+      setSpecialBookmark(b);
+    }).catch(() => {
+      if (alive) setSpecialBookmark(null);
+    });
+    return () => {
+      alive = false;
+    };
+  }, [special, version, allOpen]);
   const [novelSave, setNovelSave] = useState(null);
   const nowMs = Date.now();
   useEffect(() => {
@@ -4281,15 +4384,20 @@ const XmasStoryTab = ({
     void xmasStoryMarkSeen(c.id).then(p => setProgress(p));
   };
   if (XMAS_SPECIAL_OPEN && !preMain && special) return React.createElement(XmasSpecial, {
+    onSpecialBgm: onSpecialBgm,
     onClose: () => setSpecial(false)
   });
   return React.createElement("div", {
     "data-xmas-story": true,
     className: "space-y-3"
-  }, XMAS_SPECIAL_OPEN && !preMain && React.createElement("button", {
-    className: "mh-xmas-frame w-full py-3 font-bold text-amber-50",
-    onClick: () => setSpecial(true)
-  }, "特別編\u3000光の輪に花が咲くまで"), !preMain && React.createElement("section", {
+  }, XMAS_SPECIAL_OPEN && !preMain && React.createElement(XmasSpecialEntryCard, {
+    bookmark: specialBookmark,
+    newPart: specialNew,
+    onOpen: () => {
+      setSpecialNew(null);
+      setSpecial(true);
+    }
+  }), !preMain && React.createElement("section", {
     "data-xmas-novel-entry": true
   }, React.createElement("button", {
     type: "button",
@@ -4549,6 +4657,7 @@ const xmasCardStarterReady = async () => {
   }
 };
 const XmasEventScreen = ({
+  onSpecialBgm,
   tab = 'story',
   onTab,
   onBack,
@@ -4707,6 +4816,7 @@ const XmasEventScreen = ({
     onGo: onGoBonus,
     goable: bonusGoable
   }) : React.createElement(XmasStoryTab, {
+    onSpecialBgm: onSpecialBgm,
     version: storyVersion,
     allOpen: forced,
     fightWays: fightWays,
@@ -4744,6 +4854,98 @@ const XMAS_HOME_ENTRY_CSS = `
   [data-home-xmas-entry-strip]:has(~ [data-home-event-strip]) { top: calc(102px + env(safe-area-inset-top)); }
 }
 `;
+const XMAS_SPECIAL_HOME_NOTICE = 'xmas_special_2026_home_v1';
+let xmasSpecialGuideWriting = Promise.resolve();
+function XmasSpecialHomeGuide({
+  onOpen
+}) {
+  const [phase, setPhase] = useState('checking');
+  const [routeError, setRouteError] = useState(false);
+  const done = useRef(false);
+  useEffect(() => {
+    let alive = true,
+      timer;
+    (async () => {
+      await xmasSpecialGuideWriting;
+      const ids = normalizeSeenUpdateNoticeIds(await storeGet(UPDATE_NOTICE_SEEN_KEY, [], false));
+      if (!alive || ids.includes(XMAS_SPECIAL_HOME_NOTICE)) return;
+      const reveal = () => {
+        if (!alive) return;
+        if (document.querySelector('.mh-msheet,[role="dialog"][aria-modal="true"],dialog[open]')) {
+          timer = setTimeout(reveal, 450);
+          return;
+        }
+        setPhase('open');
+      };
+      timer = setTimeout(reveal, 250);
+    })().catch(() => {});
+    return () => {
+      alive = false;
+      clearTimeout(timer);
+    };
+  }, []);
+  const finish = async go => {
+    if (done.current) return;
+    done.current = true;
+    if (go) {
+      let opened = false;
+      try {
+        opened = await onOpen();
+      } catch (_) {}
+      if (!opened) {
+        done.current = false;
+        setRouteError(true);
+        return;
+      }
+    }
+    setPhase('done');
+    xmasSpecialGuideWriting = xmasSpecialGuideWriting.then(async () => {
+      const ids = normalizeSeenUpdateNoticeIds(await storeGet(UPDATE_NOTICE_SEEN_KEY, [], false));
+      if (!ids.includes(XMAS_SPECIAL_HOME_NOTICE)) await storeSet(UPDATE_NOTICE_SEEN_KEY, [...ids, XMAS_SPECIAL_HOME_NOTICE], false);
+    }).catch(() => {});
+  };
+  if (phase !== 'open') return null;
+  return React.createElement(ModalSheet, {
+    title: "クリスマス特別編",
+    label: XMAS_SPECIAL_ENTRY_TITLE,
+    onClose: () => finish(false),
+    dataProps: {
+      'data-xmas-special-home-guide': '1'
+    },
+    footer: React.createElement("div", {
+      className: "flex w-full gap-2"
+    }, React.createElement(PlateButton, {
+      thin: true,
+      className: "flex-1",
+      onClick: () => finish(false)
+    }, "閉じる"), React.createElement(PlateButton, {
+      className: "flex-1",
+      onClick: () => finish(true)
+    }, "物語へ"))
+  }, React.createElement("img", {
+    src: XMAS_SPECIAL_ENTRY_ART,
+    width: "1000",
+    height: "500",
+    alt: XMAS_SPECIAL_ENTRY_TITLE,
+    style: {
+      display: 'block',
+      width: '100%',
+      height: 'auto',
+      maxHeight: '32dvh',
+      objectFit: 'contain',
+      borderRadius: 8
+    }
+  }), React.createElement("p", {
+    className: "mt-2 text-[14px] font-black",
+    style: JA_LABEL_STYLE
+  }, XMAS_SPECIAL_ENTRY_TITLE), React.createElement("p", {
+    className: "text-[13px] font-bold leading-relaxed",
+    style: JA_LABEL_STYLE
+  }, "イベントの「物語」から、しおりの続きも読めます。"), routeError && React.createElement("p", {
+    role: "alert",
+    className: "text-[12px]"
+  }, "開けませんでした。もう一度お試しください。"));
+}
 const HomeXmasEventEntry = ({
   onOpen,
   preOpen = false
