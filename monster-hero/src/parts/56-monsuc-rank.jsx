@@ -17,6 +17,9 @@ const MONSUC_RANK_SENT_KEY = 'mh_monsuc_rank_sent_v1';
 const MONSUC_RANK_QUEUE_KEY = 'mh_monsuc_rank_queue_v1';
 const MONSUC_RANK_PENDING_KEY = 'mh_monsuc_rank_pending_v1';
 const MONSUC_RANK_MIGRATED_KEY = 'mh_monsuc_rank_pending_migrated_v1';
+// β3以前の端末は未知の版の登録待ちをβ1へ送る。β4は再送も、送信済みの直近50件も分ける。
+const MONSUC_RANK_PENDING_B4_KEY = 'mh_monsuc_rank_pending_beta4_v1';
+const MONSUC_RANK_SENT_B4_KEY = 'mh_monsuc_rank_sent_beta4_v1';
 const MONSUC_RANK_PENDING_MAX = 50;
 const MONSUC_RANK_SENT_MAX = 50;
 const MONSUC_RANK_QUEUE_MAX = 5;
@@ -48,8 +51,11 @@ const monsucRankLineageName = (id) => {
   const l = typeof MONSTER_LINEAGES !== 'undefined' && MONSTER_LINEAGES ? MONSTER_LINEAGES[id] : null;
   return l && l.name ? l.name : '？？？';
 };
-// 計算の芯(data/monhero-success.js)の版。読み込まれていなければ 1
-const monsucRankEngineVersion = () => { const S = typeof globalThis !== 'undefined' && globalThis ? globalThis['MONHERO_SUCCESS'] : null; return S && Number.isInteger(S.VERSION) ? S.VERSION : 1; };
+// 計算の版は育成開始時のものを使う。版番号のない古い記録を、今開いているβ4の版で送らない。
+const monsucRankVersionOk = (beta, version) => {
+  if (beta === 4) return Number.isInteger(version) && version >= 10 && version <= 1000;
+  return [1, 2, 3].includes(beta) && Number.isInteger(version) && version >= 1 && version <= 9;
+};
 // ALL_PLAYER_MONSTERS は種族名をキーにしたオブジェクト(data/ally-monsters.js)
 const monsucRankMonOf = (species) => {
   if (typeof species !== 'string' || typeof ALL_PLAYER_MONSTERS === 'undefined' || !ALL_PLAYER_MONSTERS || typeof ALL_PLAYER_MONSTERS !== 'object') return null;
@@ -103,13 +109,15 @@ const monsucRankRunId = (owner, rawId) => `${owner}-${monsucRankTailOf(rawId)}`;
 const monsucRankSentHas = (sentList, rawId) => { const t = monsucRankTailOf(rawId); return sentList.some(id => typeof id === 'string' && id.endsWith(`-${t}`)); };
 
 // ---- 保存(新しいキーだけ。無い・壊れている → 空) ----
-const monsucRankSentList = async () => {
-  try { const v = await storeGet(MONSUC_RANK_SENT_KEY, [], false); return Array.isArray(v) ? v.filter(x => typeof x === 'string').slice(-MONSUC_RANK_SENT_MAX) : []; } catch (_) { return []; }
+const monsucRankSentKey = (beta) => beta === 4 ? MONSUC_RANK_SENT_B4_KEY : MONSUC_RANK_SENT_KEY;
+const monsucRankPendingKey = (beta) => beta === 4 ? MONSUC_RANK_PENDING_B4_KEY : MONSUC_RANK_PENDING_KEY;
+const monsucRankSentList = async (beta) => {
+  try { const v = await storeGet(monsucRankSentKey(beta), [], false); return Array.isArray(v) ? v.filter(x => typeof x === 'string').slice(-MONSUC_RANK_SENT_MAX) : []; } catch (_) { return []; }
 };
-const monsucRankMarkSent = async (runId) => {
-  const list = await monsucRankSentList();
+const monsucRankMarkSent = async (runId, beta) => {
+  const list = await monsucRankSentList(beta);
   if (list.includes(runId)) return;
-  try { await storeSet(MONSUC_RANK_SENT_KEY, list.concat([runId]).slice(-MONSUC_RANK_SENT_MAX), false); } catch (_) {}
+  try { await storeSet(monsucRankSentKey(beta), list.concat([runId]).slice(-MONSUC_RANK_SENT_MAX), false); } catch (_) {}
 };
 const monsucRankQueue = async () => {
   try {
@@ -121,18 +129,23 @@ const monsucRankQueueSave = async (list) => { try { await storeSet(MONSUC_RANK_Q
 
 // ---- 登録待ち(送る前に必ず書く。鍵・IDが取れなくても、通信が落ちても、アプリを閉じても残る) ----
 // 1件 = 送る中身(rowOf の形) + raw_id(育成の id そのもの)。run_id は持ち主が決まる送る瞬間に作るので、移行で来た分以外は null
-const monsucRankPendingList = async () => {
+// 昔の登録待ちは rank_beta なしでβ1。新しい枠の版が壊れたときはβ1に回さない。
+const monsucRankPendingList = async (beta) => {
   try {
-    const v = await storeGet(MONSUC_RANK_PENDING_KEY, [], false);
-    return Array.isArray(v) ? v.filter(x => x && typeof x === 'object' && typeof x.raw_id === 'string').slice(-MONSUC_RANK_PENDING_MAX) : [];
+    const v = await storeGet(monsucRankPendingKey(beta), [], false);
+    return Array.isArray(v) ? v.filter(x => x && typeof x === 'object' && typeof x.raw_id === 'string'
+      && (!x.run_id || typeof x.run_id === 'string')
+      && (beta === 4) === (x.rank_beta === 4)
+      && monsucRankVersionOk(x.rank_beta === undefined ? 1 : x.rank_beta, x.engine_version === undefined ? 1 : x.engine_version)
+    ).slice(-MONSUC_RANK_PENDING_MAX) : [];
   } catch (_) { return []; }
 };
-const monsucRankPendingSave = async (list) => { try { await storeSet(MONSUC_RANK_PENDING_KEY, list.slice(-MONSUC_RANK_PENDING_MAX), false); } catch (_) {} };
-const monsucRankPendingDrop = async (rawId) => {
+const monsucRankPendingSave = async (list, beta) => { try { await storeSet(monsucRankPendingKey(beta), list.slice(-MONSUC_RANK_PENDING_MAX), false); } catch (_) {} };
+const monsucRankPendingDrop = async (rawId, beta) => {
   const t = monsucRankTailOf(rawId);
-  const list = await monsucRankPendingList();
+  const list = await monsucRankPendingList(beta);
   const next = list.filter(x => monsucRankTailOf(x.raw_id) !== t);
-  if (next.length !== list.length) await monsucRankPendingSave(next);
+  if (next.length !== list.length) await monsucRankPendingSave(next, beta);
 };
 // 一度きりの移行: 昔の送り直しの列(queue_v1)を登録待ちへ写す。queue_v1 は消さない
 let monsucRankMigratedCache = false;
@@ -158,13 +171,19 @@ const monsucRankMigrate = async () => {
   } catch (_) {}
 };
 // 登録待ちの件数(ランキング画面の上に出す)
-const monsucRankPendingCount = async () => { await monsucRankMigrate(); return (await monsucRankPendingList()).length; };
-// 保存枠の詳細に出す、その子の登録の状態。'sent' 登録済み / 'pending' 登録待ち / null 対象外・まだ
-const monsucRankStatusOf = async (rawId) => {
-  if (monsucRankSentHas(await monsucRankSentList(), rawId)) return 'sent';
+const monsucRankPendingCount = async () => {
   await monsucRankMigrate();
+  return (await monsucRankPendingList()).length + (await monsucRankPendingList(4)).length;
+};
+// 保存枠の詳細に出す登録の状態。版の情報がない保存枠は両方から育成のidを探す。
+const monsucRankStatusOf = async (rawId, beta) => {
+  if (beta !== 4) await monsucRankMigrate();
   const t = monsucRankTailOf(rawId);
-  return (await monsucRankPendingList()).some(x => monsucRankTailOf(x.raw_id) === t) ? 'pending' : null;
+  for (const group of beta == null ? [1, 4] : [beta]) {
+    if (monsucRankSentHas(await monsucRankSentList(group), rawId)) return 'sent';
+    if ((await monsucRankPendingList(group)).some(x => monsucRankTailOf(x.raw_id) === t)) return 'pending';
+  }
+  return null;
 };
 
 // β2 の枠へ送れる助手(β2 で選べたのはみゅあだけ。β3 の公開で選べる助手が増えても、β2 の枠の決まりは変えない)
@@ -179,19 +198,22 @@ const monsucRankB3Ok = (run) => {
   if (run.aid === 'atsu') return run.ar3 === 1 && !ax && run.mh05 === undefined;
   return false;
 };
-// ランキング画面のはじめの枠と、並べる枠(β3 の公開のあとは β3 が先頭・r1204-044)
+// 今の育成ルールを先頭に置き、以前の各版も同じ画面で開ける。
 const monsucRankB3Rel = () => typeof msxBeta3Rel === 'function' && msxBeta3Rel();
-const monsucRankBetaNow = () => (monsucRankB3Rel() ? 3 : 2);
-const monsucRankBetaTabs = () => (monsucRankB3Rel() ? [3, 2, 1] : [2, 1]);
+const monsucRankBetaNow = () => typeof msxBeta4Rel === 'function' && msxBeta4Rel() ? 4 : monsucRankB3Rel() ? 3 : 2;
+const monsucRankBetaTabs = () => [4, 3, 2, 1].slice(4 - monsucRankBetaNow());
 
 // 送る中身(サーバの monsuc_rank_submit の p_row の形)。送らない育成は null
 const MONSUC_RANK_APT = ['G', 'F', 'E', 'D', 'C', 'B', 'A', 'S', 'S+', 'SS', 'SS+', 'M']; // 間合い適性の段(サーバの式と同じ並び)
 const monsucRankRowOf = ({ owner, run, ev, name, colors, userName }) => {
-  if (!run || typeof run !== 'object') return null;
+  if (!run || typeof run !== 'object' || run.rankInvalid === 1) return null; // 保存の版に矛盾があった場合は復元後も登録しない
   if (!['done', 'lost'].includes(run.over) && run.retired !== true) return null; // まだ終わっていない・デビュー戦のゲームオーバーは送らない
   if (run.over === 'gameover') return null;
-  // β3 の育成(rankBeta 3・β3 の公開のあとに始めた育成・r1204-044)は、β3 の中身がそろっているときだけ β3 の枠へ送る。下の「試しの印」の止めは通らない
-  if (run.rankBeta === 3) { if (!monsucRankB3Ok(run)) return null; }
+  // β4の計算は10から。版の異なる育成や、助手の設定が欠けている途中データは旧枠にも送らない。
+  const beta = run.rankBeta === undefined ? 1 : run.rankBeta;
+  const version = run.v === undefined ? 1 : run.v;
+  if (!monsucRankVersionOk(beta, version)) return null;
+  if (beta === 3 || beta === 4) { if (!monsucRankB3Ok(run)) return null; }
   else {
   if (run.afit !== undefined) return null; // デバッグの試し(アシモンの効き方「相性(厳しめ)」の育成・r1126-109 追記7・8)は今の枠へ送らない
   if (run.mh05 !== undefined) return null; // デバッグの試し(みゅあの褒め 0.5 ずつ・β3・r1204-003)は今の枠へ送らない
@@ -231,7 +253,7 @@ const monsucRankRowOf = ({ owner, run, ev, name, colors, userName }) => {
     lv: monsucRankClamp(Math.round(monsucRankNum(e.lv !== undefined ? e.lv : run.lv, 1)), 1, 99),
     loyal: monsucRankClamp(Math.round(monsucRankNum(e.loyal)), 0, 100),
     pop: monsucRankClamp(Math.round(monsucRankNum(e.pop !== undefined ? e.pop : run.pop)), 0, 100),
-    engine_version: monsucRankEngineVersion(), rank_beta: run.rankBeta === 3 ? 3 : run.rankBeta === 2 ? 2 : 1,
+    engine_version: version, rank_beta: beta,
     // 育てた助手(シナリオは助手のお話から引く・表示専用。v7 の SQL が要る。未適用のサーバは知らない項目として読み捨てる・2026-12-04)
     coach: typeof run.aid === 'string' && /^[a-z]{1,16}$/.test(run.aid) ? run.aid : null,
   };
@@ -242,7 +264,9 @@ const monsucRankPost = async (owner, key, row) => {
   const ac = typeof AbortController === 'function' ? new AbortController() : null;
   const timer = ac ? setTimeout(() => ac.abort(), MONSUC_RANK_TIMEOUT_MS) : null;
   try {
-    const r = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${row.rank_beta === 3 ? 'monsuc_rank_submit_beta3' : row.rank_beta === 2 ? 'monsuc_rank_submit_beta2' : 'monsuc_rank_submit'}`, {
+    const rpc = row.rank_beta === 4 ? 'monsuc_rank_submit_beta4' : row.rank_beta === 3 ? 'monsuc_rank_submit_beta3'
+      : row.rank_beta === 2 ? 'monsuc_rank_submit_beta2' : 'monsuc_rank_submit';
+    const r = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${rpc}`, {
       method: 'POST', headers: SB_HEADERS, body: JSON.stringify({ p_owner: owner, p_key: key, p_row: row }), signal: ac ? ac.signal : undefined,
     });
     if (!r.ok) return { ok: false, reason: 'network' };
@@ -264,11 +288,11 @@ const monsucRankSendPending = async (me, entry) => {
   if (!row.run_id) row.run_id = monsucRankRunId(me.owner, entry.raw_id);
   const r = await monsucRankPost(me.owner, me.key, row);
   if (r.ok) {
-    await monsucRankMarkSent(row.run_id);
-    await monsucRankPendingDrop(entry.raw_id);
+    await monsucRankMarkSent(row.run_id, row.rank_beta);
+    await monsucRankPendingDrop(entry.raw_id, row.rank_beta);
     return { ok: true, power: r.power, grade: r.grade, placeAll: r.place_all || null, placeLineage: r.place_lineage || null, lineage: row.lineage };
   }
-  if (['bad', 'over_cap', 'locked'].includes(r.reason)) await monsucRankPendingDrop(entry.raw_id);
+  if (['bad', 'over_cap', 'locked'].includes(r.reason)) await monsucRankPendingDrop(entry.raw_id, row.rank_beta);
   return { ok: false, reason: r.reason || 'network' };
 };
 const monsucRankUserName = async () => { try { return String((await storeGet('mh_breeder_name', '', false)) || ''); } catch (_) { return ''; } };
@@ -282,15 +306,16 @@ const monsucRankSubmit = async ({ run, ev, name, colors, debug } = {}) => {
     // 送る中身は持ち主が分からなくても作れる(run_id だけ送る瞬間に作る)
     const draft = monsucRankRowOf({ owner: '', run, ev, name, colors, userName: await monsucRankUserName() });
     if (!draft) return { ok: false, reason: 'skip' };
-    await monsucRankMigrate();
+    const beta = draft.rank_beta;
+    if (beta !== 4) await monsucRankMigrate();
     const rawId = String(run.id);
-    if (monsucRankSentHas(await monsucRankSentList(), rawId)) return { ok: false, reason: 'skip' }; // もう送った
+    if (monsucRankSentHas(await monsucRankSentList(beta), rawId)) return { ok: false, reason: 'skip' }; // もう送った
     // ★送る前に必ず登録待ちへ書く。鍵が取れない・通信が落ちても、ここに残っていれば あとで送り直せる
-    const pending = await monsucRankPendingList();
+    const pending = await monsucRankPendingList(beta);
     let entry = pending.find(x => monsucRankTailOf(x.raw_id) === monsucRankTailOf(rawId));
     if (!entry) {
       entry = { ...draft, run_id: null, raw_id: rawId };
-      await monsucRankPendingSave(pending.concat([entry]));
+      await monsucRankPendingSave(pending.concat([entry]), beta);
     }
     const me = typeof masmonPvpSelf === 'function' ? await masmonPvpSelf(true) : null;
     if (!me) return { ok: false, reason: 'no_id', pending: true };
@@ -300,28 +325,38 @@ const monsucRankSubmit = async ({ run, ev, name, colors, debug } = {}) => {
   } catch (_) { return { ok: false, reason: 'network', pending: true }; }
 };
 // 登録待ちを1件だけ送り直す(サーバは1分に1回まで。モンサクを開いたとき・引退の結果・ランキング画面で呼ぶ。待たない・落ちない)
-const monsucRankFlush = async () => {
+const monsucRankFlush = async (preferredBeta) => {
   try {
     if (!monsucRankOn()) return { ok: false, reason: 'off' };
     await monsucRankMigrate();
-    let pending = await monsucRankPendingList();
-    if (pending.length === 0) return { ok: true, left: 0 };
-    const sent = await monsucRankSentList();
-    const rest = pending.filter(x => !(x.run_id && sent.includes(x.run_id)) && !monsucRankSentHas(sent, x.raw_id));
-    if (rest.length !== pending.length) { await monsucRankPendingSave(rest); pending = rest; }
-    if (pending.length === 0) return { ok: true, left: 0 };
-    const me = typeof masmonPvpSelf === 'function' ? await masmonPvpSelf(true) : null; // 鍵の無い端末でも、送り直すときに鍵を作る
-    if (!me) return { ok: false, reason: 'no_id', left: pending.length };
-    // 持ち主の違う保留は消さず、印(held)を付けて飛ばす
-    let target = null; let marked = false;
-    for (const e of pending) {
-      if (e.run_id && !e.run_id.startsWith(`${me.owner}-`)) { if (!e.held) { e.held = true; marked = true; } continue; }
-      target = e; break;
+    // 引退直後はその育成の枠を優先する。別の持ち主の保留しかなければ次の枠へ。送信は計1件まで。
+    let me = null;
+    for (const group of preferredBeta === 4 ? [4, 1] : [1, 4]) {
+      const pending = await monsucRankPendingList(group);
+      if (!pending.length) continue;
+      const sent = await monsucRankSentList(group);
+      const rest = pending.filter(x => !(x.run_id && sent.includes(x.run_id)) && !monsucRankSentHas(sent, x.raw_id));
+      let changed = rest.length !== pending.length;
+      if (!me && rest.length && typeof masmonPvpSelf === 'function') me = await masmonPvpSelf(true);
+      let target = null;
+      if (me) {
+        for (const e of rest) {
+          if (e.run_id && !e.run_id.startsWith(`${me.owner}-`)) {
+            if (!e.held) { e.held = true; changed = true; }
+            continue;
+          }
+          target = e; break;
+        }
+      }
+      if (changed) await monsucRankPendingSave(rest, group);
+      if (!rest.length) continue;
+      if (!me) break;
+      if (!target) continue;
+      const r = await monsucRankSendPending(me, target);
+      return { ...r, left: await monsucRankPendingCount() };
     }
-    if (marked) await monsucRankPendingSave(pending);
-    if (!target) return { ok: false, reason: 'no_id', left: pending.length };
-    const r = await monsucRankSendPending(me, target);
-    return { ...r, left: (await monsucRankPendingList()).length };
+    const left = await monsucRankPendingCount();
+    return left ? { ok: false, reason: 'no_id', left } : { ok: true, left: 0 };
   } catch (_) { return { ok: false, reason: 'network' }; }
 };
 
@@ -350,19 +385,19 @@ const monsucRankGet = async (path, withCount) => {
 // lineage を渡すと血統別。上位の一覧と自分の順位は分けて読む(2026-11-16 UI改修: 一覧が届き次第出し、自分の順位は後から足す)
 const monsucRankViewOf = (lineage, beta) => {
   const lin = typeof lineage === 'string' && /^[A-Za-z_]{1,32}$/.test(lineage) ? lineage : null;
-  return { lin, view: (lin ? 'monsuc_rank_lineage' : 'monsuc_rank_all') + (beta === 3 ? '_beta3' : beta === 2 ? '_beta2' : ''), where: lin ? `&lineage=eq.${lin}` : '', limit: lin ? MONSUC_RANK_LIMIT_LINEAGE : MONSUC_RANK_LIMIT_ALL };
+  return { lin, view: (lin ? 'monsuc_rank_lineage' : 'monsuc_rank_all') + (beta === 4 ? '_beta4' : beta === 3 ? '_beta3' : beta === 2 ? '_beta2' : ''), where: lin ? `&lineage=eq.${lin}` : '', limit: lin ? MONSUC_RANK_LIMIT_LINEAGE : MONSUC_RANK_LIMIT_ALL };
 };
 // 上位の一覧 { rows, total, sent }(失敗は null)
-const monsucRankReadTop = async ({ beta = 2, lineage = null } = {}) => {
+const monsucRankReadTop = async ({ beta = monsucRankBetaNow(), lineage = null } = {}) => {
   const { view, where, limit } = monsucRankViewOf(lineage, beta);
   let top = null;
   for (const cols of MONSUC_RANK_COLS_TRY) { top = await monsucRankGet(`${view}?select=${cols}${where}&order=place.asc,run_id.asc&limit=${limit}`, true); if (top) break; } // v6 未適用なら v5 の列、v5 も未適用なら今までの列で読み直す
   if (!top) return null;
-  const sent = (await monsucRankSentList()).filter(id => /^[A-Za-z0-9_-]{1,64}-[A-Za-z0-9]{6,32}$/.test(id));
+  const sent = (await monsucRankSentList(beta)).filter(id => /^[A-Za-z0-9_-]{1,64}-[A-Za-z0-9]{6,32}$/.test(id));
   return { rows: top.rows, total: top.total, sent };
 };
 // 自分の順位(自分の子のいちばん上の行。無い・失敗は null)
-const monsucRankReadMine = async ({ beta = 2, lineage = null, sent = [] } = {}) => {
+const monsucRankReadMine = async ({ beta = monsucRankBetaNow(), lineage = null, sent = [] } = {}) => {
   const ids = (Array.isArray(sent) ? sent : []).filter(id => /^[A-Za-z0-9_-]{1,64}-[A-Za-z0-9]{6,32}$/.test(id));
   if (ids.length === 0) return null;
   const { view, where } = monsucRankViewOf(lineage, beta);
@@ -370,8 +405,13 @@ const monsucRankReadMine = async ({ beta = 2, lineage = null, sent = [] } = {}) 
   for (const cols of MONSUC_RANK_COLS_TRY) { m = await monsucRankGet(`${view}?select=${cols}${where}&run_id=in.(${ids.map(encodeURIComponent).join(',')})&order=place.asc&limit=1`, false); if (m) break; } // v6 未適用なら v5 の列、v5 も未適用なら今までの列で読み直す
   return m && m.rows[0] ? m.rows[0] : null;
 };
+// 引退時の再送後は、自分の最高順位ではなく今終えた育成の順位を読む。
+const monsucRankReadRun = async (rawId, beta) => {
+  const sent = (await monsucRankSentList(beta)).filter(id => monsucRankSentHas([id], rawId));
+  return monsucRankReadMine({ beta, sent });
+};
 // { rows, total, mine, sent }(従来のまとめ読み)
-const monsucRankRead = async ({ beta = 2, lineage = null } = {}) => {
+const monsucRankRead = async ({ beta = monsucRankBetaNow(), lineage = null } = {}) => {
   const top = await monsucRankReadTop({ beta, lineage });
   if (!top) return null;
   const mine = await monsucRankReadMine({ beta, lineage, sent: top.sent });
@@ -658,7 +698,7 @@ function MonsucRankScreen({ onBack }) {
         <span aria-hidden="true" className="shrink-0 w-5 text-center text-[13px] font-black text-slate-300">▾</span>
       </button>
       <div className="text-[11px] font-bold text-slate-200 mt-2">{scopeName} {totalText}{mine ? <> ・ あなたの順位 <span className="text-yellow-300 font-black">{mine.place}位</span></> : null}</div>
-      {pendLeft > 0 && <div className="text-[11px] font-black text-amber-300 mt-1">登録待ち {pendLeft}件</div>}
+      {pendLeft > 0 && <div className="text-[11px] font-black text-amber-300 mt-1">全ての版で登録待ち {pendLeft}件</div>}
     </div>
     <div ref={listRef} className="flex-1 overflow-y-auto px-3 py-2 space-y-1.5">
       {!on && <div className="text-center text-slate-300 text-[13px] py-8">{monsucRankReasonText('off')}</div>}
@@ -668,7 +708,7 @@ function MonsucRankScreen({ onBack }) {
       {on && !loading && data && rows.length === 0 && <div className="flex min-h-full flex-col items-center justify-center gap-2 py-4 text-center" data-monsuc-rank-empty>
         {typeof msxMonImg === 'function' ? <img src={msxMonImg('Mocchi')} alt="" draggable={false} className="h-[180px] w-[180px] object-contain" style={{ maxHeight: '26vh' }} /> : null}
         <span className="block text-[16px] font-black text-white">まだだれも載っていません</span>
-        <span className="block text-[13px] font-bold text-slate-300">育て終えると、ここに載ります</span>
+        <span className="block text-[13px] font-bold text-slate-300">{beta === monsucRankBetaNow() ? '育て終えると、ここに載ります' : `β${beta}で始めた育成の記録です`}</span>
       </div>}
       {/* 取得済みの一覧は再取得中も出し続け、失敗したらその場で読み直せる(2026-11-16 UI改修) */}
       {on && !loading && failed && data && <div className="flex items-center justify-center gap-2 rounded-xl border border-amber-400/50 bg-amber-900/30 px-3 py-2 text-[12px] font-bold text-amber-200">新しい順位を読めませんでした<button type="button" onClick={() => setRetryN(n => n + 1)} className="rounded-full bg-yellow-300 text-slate-900 px-3 py-1 text-[12px] font-black">もう1度読む</button></div>}
@@ -681,6 +721,7 @@ function MonsucRankScreen({ onBack }) {
     {ruleOpen && <ModalSheet title="ランキングの決まり" onClose={() => setRuleOpen(false)}>
       <ul className="space-y-2 text-[13px] font-bold leading-relaxed text-slate-100" style={typeof JA_LABEL_STYLE !== 'undefined' ? JA_LABEL_STYLE : undefined}>
         <li>育て終えたモンスターが、育てたときの総合力で並びます</li>
+        {monsucRankBetaNow() === 4 && <li>β4から、編成の仲間の高い能力が次の育成に与える効果が緩やかになりました。順位は育成を始めた版ごとに分かれます。以前の記録はβ3・β2・β1で見られます。</li>}
         <li>育てたモンスターごとに全部載ります(同じ人が何体でも)</li>
         <li>助手マスモンのランキングとは別です</li>
         <li>血統は、モンスターの種類のまとまりです</li>

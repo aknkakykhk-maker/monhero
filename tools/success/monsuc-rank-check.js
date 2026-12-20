@@ -27,6 +27,11 @@ const check = (name, ok, detail = '') => { if (!ok) { console.log(`NG: ${name}${
 const okServer = () => ({ status: 200, body: JSON.stringify({ ok: true, power: 9000, grade: 'B', place_all: 3, place_lineage: 1 }) });
 const flags = { monheroSuccess: true };
 // 本物の 56-assistant-masmon-pvp.jsx(masmonPvpSelf)と 56-monsuc-rank.jsx を同じ文脈に読み込む。保存(mem)は場面ごとに分けられる
+// 旧版とβ4の保存を行き来する。変換結果だけ共有し、各テストの変数と保存領域は別々にする。
+const scripts = ['56-assistant-masmon-pvp.jsx', '56-monsuc-rank.jsx'].map(name => {
+  const src = fs.readFileSync(path.join(root, 'monster-hero/src/parts', name), 'utf8');
+  return new vm.Script(babel.transformSync(src, { presets: [require.resolve('@babel/preset-react')], babelrc: false, configFile: false }).code.replace(/^const /gm, 'var '), { filename: name });
+});
 const loadCtx = (mem, opts = {}) => {
   const writes = [];
   const calls = [];
@@ -50,10 +55,7 @@ const loadCtx = (mem, opts = {}) => {
     MONSTER_LINEAGES: { mocchi: { id: 'mocchi', name: 'モッチー' }, golem: { id: 'golem', name: 'ゴーレム' } },
     ALL_PLAYER_MONSTERS: { Mocchi: { id: 'Mocchi', name: 'モッチー' }, Golem: { id: 'Golem', name: 'ゴーレム' } }, // 本体と同じく種族名をキーにしたオブジェクト
   });
-  for (const rel of ['monster-hero/src/parts/56-assistant-masmon-pvp.jsx', 'monster-hero/src/parts/56-monsuc-rank.jsx']) {
-    const src = fs.readFileSync(path.join(root, rel), 'utf8');
-    vm.runInContext(babel.transformSync(src, { presets: [require.resolve('@babel/preset-react')], babelrc: false, configFile: false }).code.replace(/^const /gm, 'var '), ctx);
-  }
+  for (const script of scripts) script.runInContext(ctx);
   return { ctx, writes, calls, env };
 };
 const mem = {};
@@ -327,6 +329,80 @@ const ev = { loyal: 70, lv: 20, pop: 30, power: 9999 };
     check('⑫ docs/sql と migrations が同じ(β3)', q === fs.readFileSync(path.join(root, 'supabase/migrations/202612040002_monsuc_rank_beta3.sql'), 'utf8'));
     check('⑫ β3 の SQL は見え方・入口を足すだけ(行を消さない・β1/β2 の見え方を変えない)', q.includes('monsuc_rank_all_beta3') && q.includes('monsuc_rank_submit_beta3') && !/delete from|truncate|drop table|drop view/i.test(q)
       && !/create or replace view public\.monsuc_rank_(all|lineage)(_beta2)? /.test(q));
+  }
+
+  // ⑬ β4の初期表示と再送。実際の計算の芯で作って読み直した育成を、各版の入口と見え方に照合する。
+  {
+    const { SUC } = require('./load').load();
+    const finish = (aid, beta) => {
+      const s = SUC.newRun({
+        id: 'beta' + beta + 'rank' + aid, aid, species: 'Mocchi', rankBeta3: beta === 3, rankBeta4: beta === 4,
+        assistFit: true, hpAssist3: true, uketsugu3: true, aidSkill3: true, muaHalf: aid === 'mua', atsuArrange3: aid === 'atsu'
+      });
+      return { ...SUC.restore(JSON.parse(JSON.stringify(s))), over: 'done' };
+    };
+    const a = finish('mua', 4), b = finish('kiki', 3);
+    const m = { mh_monsuc_rank_sent_v1: ['self-0001-old0001'] };
+    const c = loadCtx(m, { server: () => ({ status: 404, body: '{}' }) });
+    c.ctx.msxBeta3Rel = c.ctx.msxBeta4Rel = () => true;
+    check('⑬ β4の次に以前の版を並べる', JSON.stringify(c.ctx.monsucRankBetaTabs()) === '[4,3,2,1]' && c.ctx.monsucRankBetaNow() === 4);
+    const rowOf = run => c.ctx.monsucRankRowOf({ owner: 'self-0001', run, ev, name: '検査' });
+    for (const beta of [3, 4]) for (const aid of ['mua', 'kiki', 'atsu']) {
+      const row = rowOf(finish(aid, beta));
+      check('⑬ 版と計算の番号を維持 ' + beta + aid, row && row.rank_beta === beta && row.engine_version === (beta === 4 ? 10 : 9) && row.coach === aid);
+    }
+    check('⑬ 旧版の計算とβ4・未知の版・助手の印の不足は通さない',
+      !rowOf({ ...a, v: 9 }) && !rowOf({ ...a, v: 1001 }) && !rowOf({ ...a, rankBeta: 3 }) && !rowOf({ ...a, rankBeta: 8 }) && !rowOf({ ...a, afit: undefined }));
+    for (const broken of [{ ...a, v: 9 }, { ...a, v: undefined }, { ...a, afit: undefined }, { ...b, v: 10 }]) {
+      const resumed = SUC.restore(SUC.restore(broken));
+      check('⑬ 保存の版に矛盾があれば育成を続けられても登録はしない',
+        resumed && resumed.rankBeta === broken.rankBeta && resumed.rankInvalid === 1 && !rowOf({ ...resumed, over: 'done' }));
+    }
+    const pending = 'mh_monsuc_rank_pending_beta4_v1', sent = 'mh_monsuc_rank_sent_beta4_v1';
+    const prior = await c.ctx.monsucRankSubmit({ run: b, ev, name: '旧' });
+    const old = () => JSON.stringify([m.mh_monsuc_rank_pending_v1, m.mh_monsuc_rank_sent_v1]);
+    const before = old();
+    const next = await c.ctx.monsucRankSubmit({ run: a, ev, name: '新' });
+    check('⑬ 旧端末が再送する列にβ4を混ぜず、β4の入口が未適用でも登録待ち', prior.pending && next.pending
+      && m[pending]?.length === 1 && old() === before && (await c.ctx.monsucRankPendingCount()) === 2
+      && await c.ctx.monsucRankStatusOf(a.id) === 'pending' && await c.ctx.monsucRankStatusOf(a.id, 3) === null);
+    check('⑬ β4で失敗しても旧版の登録先へ送らない', c.calls.length === 2 && c.calls[1].url.endsWith('/monsuc_rank_submit_beta4')
+      && c.calls[1].body.p_row.rank_beta === 4 && c.calls[1].body.p_row.engine_version === 10);
+    let restarted = loadCtx(m, { server: () => ({ status: 200, body: JSON.stringify({ ok: false, reason: 'beta_mismatch' }) }) });
+    await restarted.ctx.monsucRankFlush(4);
+    check('⑬ 別版と判定された行も消さず誤登録しない', m[pending]?.length === 1 && !m[sent] && old() === before);
+    restarted = loadCtx(m);
+    const rr = await restarted.ctx.monsucRankFlush(4);
+    check('⑬ 復帰後にβ4の1件だけを送って旧版を保つ', rr.ok && rr.left === 1 && old() === before && restarted.calls.length === 1
+      && restarted.calls[0].url.endsWith('/monsuc_rank_submit_beta4') && m[sent]?.[0] === 'self-0001-' + a.id && !m[pending].length);
+    const twice = await restarted.ctx.monsucRankSubmit({ run: a, ev, name: '新' });
+    check('⑬ β4の送信済みを二重に送らない', twice.reason === 'skip' && restarted.calls.length === 1 && await restarted.ctx.monsucRankStatusOf(a.id) === 'sent');
+    const last = await restarted.ctx.monsucRankFlush();
+    check('⑬ β3も元の列から送れる', last.ok && last.left === 0 && restarted.calls.length === 2 && restarted.calls[1].url.endsWith('/monsuc_rank_submit_beta3')
+      && m.mh_monsuc_rank_sent_v1.join(',') === 'self-0001-old0001,self-0001-' + b.id && m[sent].length === 1);
+    restarted.env.server = () => ({ status: 200, body: '[]' });
+    await restarted.ctx.monsucRankReadRun(b.id, 3);
+    const readBack = restarted.calls[restarted.calls.length - 1].url;
+    check('⑬ 引退時の再送で今回の育成だけを読む', readBack.includes('/monsuc_rank_all_beta3?') && readBack.includes('run_id=in.(self-0001-' + b.id + ')'));
+    for (const beta of [3, 4]) for (const lineage of [null, 'mocchi']) {
+      const start = restarted.calls.length;
+      const page = await restarted.ctx.monsucRankRead({ beta, lineage });
+      const reads = restarted.calls.slice(start);
+      const view = (lineage ? 'monsuc_rank_lineage_beta' : 'monsuc_rank_all_beta') + beta;
+      check('⑬ 上位と自分の読み取りは同じ版 ' + view, page && reads.length === 2 && reads.every(call => call.url.includes('/' + view + '?'))
+        && reads[1].url.includes(beta === 4 ? a.id : b.id) && !reads[1].url.includes(beta === 4 ? b.id : a.id));
+    }
+    const held = { ...m, mh_monsuc_rank_pending_v1: [{ ...rowOf(b), raw_id: b.id, run_id: 'other-001-' + b.id }],
+      mh_monsuc_rank_sent_v1: [], [pending]: [{ ...rowOf(a), raw_id: a.id, run_id: null }], [sent]: [] };
+    const h = loadCtx(held);
+    const skipped = await h.ctx.monsucRankFlush();
+    check('⑬ 他の持ち主の保留を消さず次の枠を送る', skipped.ok && skipped.left === 1 && held.mh_monsuc_rank_pending_v1[0].held === true
+      && h.calls.length === 1 && h.calls[0].url.endsWith('/monsuc_rank_submit_beta4'));
+    const bad = loadCtx({ [pending]: [{ raw_id: a.id }, { raw_id: b.id, rank_beta: 3 }], [sent]: 'broken',
+      mh_monsuc_rank_pending_v1: [{ raw_id: a.id, rank_beta: 4, engine_version: 10 }, { raw_id: a.id, engine_version: 10 }] });
+    await bad.ctx.monsucRankFlush();
+    check('⑬ 壊れたβ4の登録待ちをβ1に送らない', !bad.calls.length && !(await bad.ctx.monsucRankSentList(4)).length);
+    require('./monsuc-beta4-sql-check.js');
   }
 
   console.log(failed ? `NG ${failed}件` : 'OK: モンヒロサクセスの総合力ランキングの端末の口');

@@ -62,9 +62,11 @@ const msxOn = () => msxReleased() || msxDebugOpened;
 // ---- 計算の芯と台本の読み込み(1回だけ) ----
 const msxLoadScript = (src, globalName) => new Promise((res) => {
   if (typeof window === 'undefined' || typeof document === 'undefined') { res(null); return; }
-  if (window[globalName]) { res(window[globalName]); return; }
+  // 更新前の芯が残っていたら、再試行時には同じ古い値を返さず読み直す。
+  const staleCore = globalName === 'MONHERO_SUCCESS' && window[globalName] && !(window[globalName].VERSION >= 10);
+  if (window[globalName] && !staleCore) { res(window[globalName]); return; }
   const s = document.createElement('script');
-  s.src = src;
+  s.src = staleCore ? src + '?retry=beta4' : src;
   s.onload = () => res(window[globalName] || null);
   s.onerror = () => res(null);
   document.head.appendChild(s);
@@ -86,7 +88,8 @@ const msxLoad = () => {
   if (msxSuc) return Promise.resolve(msxSuc);
   if (!msxLoading) {
     msxLoading = Promise.all([msxLoadScript(MSX_CORE_SRC, 'MONHERO_SUCCESS'), msxLoadScript(MSX_SCRIPT_SRC, 'MONHERO_SUCCESS_SCRIPT_ENGINE'), msxLoadConstScript(MSX_REGULARS_SRC, msxRegularsOk), msxLoadScript(MSX_SCENES_SRC, 'successHomeScene'), msxLoadScript(MSX_EVENTS_SRC, 'MONHERO_SUCCESS_EVENTS'), msxLoadScript(MSX_ASSIST_SRC, 'MONHERO_SUCCESS_ASSIST'), msxLoadScript(MSX_ARC_SRC, 'MONHERO_SUCCESS_ARC')]).then(([core, script, regOk]) => {
-      if (!core || typeof core.create !== 'function') { msxLoading = null; return null; }
+      // 更新中に古い計算ファイルだけが残った場合、β4を別の版として復元・保存しない。
+      if (!core || typeof core.create !== 'function' || (typeof msxBeta4Rel === 'function' && msxBeta4Rel() && !(core.VERSION >= 10))) { msxLoading = null; return null; }
       if (typeof MASMON_CALC === 'undefined' || typeof AMG_APT === 'undefined' || typeof AMG_INIT === 'undefined') { msxLoading = null; return null; }
       try {
         // 大会名・相手の名前・技に要る表も渡す(無ければ芯が既定で動く)

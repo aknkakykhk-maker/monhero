@@ -26,6 +26,7 @@ const bgmSrc = read('monster-hero/src/parts/13-bgm-and-rhythm-settings.jsx');
 const partSrc = read('monster-hero/src/parts/14-success-sound.jsx');
 
 const REQUIRED = ['main', 'training', 'rest', 'play', 'hospital', 'menu', 'cupPre', 'trainGreat', 'trainOk', 'trainFail', 'trainSkip', 'scold', 'praise', 'trainLvUp', 'ascetic',
+  'storyProfile', 'storyPiano', 'storyPause',
   'cupEntry', 'cupMatch', 'cupWin', 'cupLose', 'cupAfter', 'issa', 'gameOver', 'retire', // cupAfter: 決着のあとに大会の曲をループ(2026-11-17 社長の依頼「モンサク改善」)
   'ending', 'endingBad', // エンディングの曲(r1115-091・窓口の依頼)
   // 2026-11-14 演出の音(トレーニングの場面・修行の段・覚醒の入り・期の区切り)
@@ -137,6 +138,28 @@ S.leave();
 eq('曲を替えなかったら曲は触らない', last(), ['quiet:true', 'se:trainingGoal', 'quiet:false']);
 S.leave();
 eq('二重に離れても何も起きない', last(), []);
+// 助手のお話は歌のない2曲と無音だけ。無音を続けても二重に止めず、直接離れた場合も元の曲へ戻す。
+const music = vm.runInContext('msxStoryMusic', sandbox);
+eq('みゅあ第1話は町の曲', music('mua', 1, 0), 'storyProfile');
+eq('座り込んでから謝るまで曲を止める', [0, 1, 2, 3, 4].map(i => music('mua', 2, i)), ['storyProfile', 'storyPause', 'storyPause', 'storyPiano', 'storyPiano']);
+const scripts = require(path.join(root, 'monster-hero/data/monhero-success-script-engine.js'));
+const aids = ['mua', 'atsu', 'kiki'];
+for (const id of ['common', ...aids]) require(path.join(root, 'monster-hero/data/monhero-success-script-' + id + '.js'));
+for (const bond of [1, 4, 10]) for (const aid of aids) for (const ep of [1, 2, 3, 4, 'special']) {
+  const lines = scripts.event(scripts.SCENE.story(aid, ep), { aid, bond }).lines;
+  if (!lines.length) ng(aid + ' の台本がない ' + ep);
+  for (let i = 0; i <= lines.length; i++) {
+    const scene = music(aid, ep, i);
+    if (!['storyProfile', 'storyPause', 'storyPiano'].includes(scene)) ng('助手のお話の曲が未登録 ' + scene);
+  }
+  if (aid === 'mua' && ep === 2 && !/ごめん/.test(lines[3]?.t || '')) ng('みゅあ第2話の謝る台詞と曲の入りがずれた');
+}
+S.scene('main'); last();
+for (const i of [0, 1, 2, 3, 4, 5]) S.scene(music('mua', 2, i));
+S.scene('main');
+eq('育成 → みゅあ2話 → 育成', last(), ['play:original_profile', 'stop', 'play:melo_erfolg_piano', 'play:original_home_2']);
+S.scene('storyPause'); last(); S.leave();
+eq('無音から離れたら元の曲に戻す', last(), ['quiet:false', 'play:hometheme']);
 curKey = null; S.scene('gameOver'); last(); S.leave();
 eq('入る前に何も鳴っていなければ止める', last(), ['quiet:false', 'stop']);
 quiet = true; S.scene('issa'); last(); S.leave();
