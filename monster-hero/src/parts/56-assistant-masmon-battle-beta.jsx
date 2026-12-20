@@ -687,7 +687,7 @@ function AssistantMasmonBattleBeta({ assistantId, foeAssistantId, presetFriend, 
       <span key={j} className={`ambw-bn ${fr.hp[side][j] <= 0 ? 'dead' : ''}`}><img src={(ALL_PLAYER_MONSTERS[m.species] || {}).imgUrl} alt=""/><i style={{ width: `${Math.max(0, Math.round(fr.hp[side][j] / ((battle.maxHp[side] || [])[j] || 1) * 100))}%` }}/></span>
     )))}</span>;
   };
-  useEffect(() => { if (typeof msaFitTechNames === 'function') msaFitTechNames(); });
+  // 技名は各列・手番の帯・一覧で調整済み。親から同じ札を再計測しない。
   // 手番の帯が出たら、帯が見える所まで(画面がスクロールできるときだけ)縦に送る
   const manualNow = !!(battle && battle.match && !battle.match.done() && pos >= battle.r.log.length - 1 && phase === 'watch');
   useEffect(() => {
@@ -832,20 +832,21 @@ function AssistantMasmonBattleBeta({ assistantId, foeAssistantId, presetFriend, 
       return '';
     };
     const recent = [];
-    for (let k = pos - 1; k >= 1 && recent.length < 3; k--) { const t = lineOf(log[k]); if (t) recent.unshift({ k, t, side: log[k].side, r: log[k].r }); }
-    const actor = e.side ? (typeof ASSISTANT_LIST !== 'undefined' && ASSISTANT_LIST.find(a => a.id === (e.side === 'A' ? battle.teamA : battle.teamB).assistantId)) : null;
+    for (let k = pos - 1; !review && k >= 1 && recent.length < 3; k--) { const t = lineOf(log[k]); if (t) recent.unshift({ k, t, side: log[k].side, r: log[k].r }); }
+    const actor = !review && e.side ? (typeof ASSISTANT_LIST !== 'undefined' && ASSISTANT_LIST.find(a => a.id === (e.side === 'A' ? battle.teamA : battle.teamB).assistantId)) : null;
     const kos = log.map((x, k) => (x.ev === 'ko' ? { k, side: x.side } : null)).filter(Boolean);
     const won = battle.r.winner === 'A', draw = battle.r.winner === 'draw';
     const stat = (side) => { const t = log.filter(x => x.ev === 'tech' && x.side === side); return { n: t.length, hit: t.filter(x => x.hit).length, crit: t.filter(x => x.crit).length, dmg: t.reduce((a, x) => a + (x.dmg || 0), 0), ko: log.filter(x => x.ev === 'ko' && x.side !== side).length }; };
-    const sa = stat('A'), sb = stat('B');
+    // 試合中は振り返り用の全手集計を省く。決着の大写しにも使う MVP だけは決着時から求める。
+    const sa = review && stat('A'), sb = review && stat('B');
     const foeName = battle.pvp ? `${battle.pvp.foeName}の${nameOf(battle.teamB.assistantId)}` : nameOf(battle.teamB.assistantId);
-    const gains = battle.units.map(u => ({ u, g: typeof amgCareGainOf === 'function' ? amgCareGainOf(u.entry) : { total: 0 } }));
+    const gains = review && battle.units.map(u => ({ u, g: typeof amgCareGainOf === 'function' ? amgCareGainOf(u.entry) : { total: 0 } }));
     const bestStat = ifs && ifs.best;
-    const stars = ambbStarsOf(log, 'A', battle.teamA.members.length), mvp = ambbMvpOf(stars), mvpM = battle.teamA.members[mvp] || null;
+    const stars = (review || finish) && ambbStarsOf(log, 'A', battle.teamA.members.length), mvp = stars ? ambbMvpOf(stars) : -1, mvpM = battle.teamA.members[mvp] || null;
     const venue = typeof msaVenueBg === 'function' ? msaVenueBg('cup', bg) : (typeof MSC_VENUE_IMG !== 'undefined' ? MSC_VENUE_IMG.cup : null);
     // 実況: いまから2手前までの見せ場の1行(場の下の記録の頭に出す)
     let call = null;
-    for (let k = pos; k >= Math.max(1, pos - 2) && !call; k--) { const c = msaCallOf(log, battle.frames, k, battle.maxHp, who); if (c) call = { ...c, at: k }; }
+    for (let k = pos; !review && k >= Math.max(1, pos - 2) && !call; k--) { const c = msaCallOf(log, battle.frames, k, battle.maxHp, who); if (c) call = { ...c, at: k }; }
     const nextOn = !review && !finish && !opening && ambbIsNext(log, pos);
     const lead = bestStat ? battle.units.slice().sort((a, b) => (Number(a.unit.stats && a.unit.stats[bestStat.k]) || 0) - (Number(b.unit.stats && b.unit.stats[bestStat.k]) || 0))[0] : null;
     // 見返しの帯(✖ はたおれた所。押すとそこから見る)。振り返りと観戦の道具の段の下に出す
