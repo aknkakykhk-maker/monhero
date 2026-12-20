@@ -1,0 +1,19 @@
+--- a/tools/mode/rhythm-start-sequence-check.js
++++ b/tools/mode/rhythm-start-sequence-check.js
+@@ -112,9 +112,14 @@
+       const area=document.querySelector('[data-rhythm-play-area]');
+       if(!el||!area)return null;
+       const r=el.getBoundingClientRect(),a=area.getBoundingClientRect(),cs=getComputedStyle(el);
++      // 月蝕だけは透明な本体の ::before に線を描く。クラシックは本体の色を検査し続ける。
++      const eclipse=!!el.closest('[data-rhythm-eclipse]');
++      const ink=eclipse?getComputedStyle(el,'::before'):cs;
++      const drawn=s=>s.display!=='none'&&s.visibility==='visible'&&Number(s.opacity)>0;
++      const generated=!eclipse||(!['none','normal'].includes(ink.content)&&parseFloat(ink.width)>0&&parseFloat(ink.height)>=1);
+       return {h:r.height,w:r.width,top:r.top,areaTop:a.top,areaH:a.height,
+-        bg:cs.backgroundImage!=='none'||cs.backgroundColor!=='rgba(0, 0, 0, 0)',
+-        visible:cs.display!=='none'&&cs.visibility!=='hidden'&&Number(cs.opacity)>0};
++        bg:ink.backgroundImage!=='none'||ink.backgroundColor!=='rgba(0, 0, 0, 0)',
++        visible:drawn(cs)&&drawn(ink)&&generated};
+     });
+     if(!line){
+       const dbg=await page.evaluate(()=>({
