@@ -1,0 +1,4 @@
+PR	PR_open_UTC	first_record_UTC	first_sha	first_record	first_evidence	second_record_UTC	second_sha	second_record	second_evidence	merged_UTC	open_to_first_min	first_to_second_min	second_to_merge_min
+10157	2026-12-18T04:24:57Z	2026-12-18T05:05:41Z	d16b326	保存確認開始	merged-10149-claude.md	2026-12-18T05:20:48Z	8543a7e	保存OK・検査NG	bq-critical-calibration-20261218-1413-claude.md	2026-12-18T07:52:22Z	40.73	15.12	151.57
+10174	2026-12-18T10:19:33Z	2026-12-18T16:29:41Z	fe3841e	確認を頼み忘れ、今依頼	bq-rank-chart-recheck-20261218-2207-claude.md	2026-12-18T17:08:09Z	54874d6	ミハリOK	bq-rank-48-replay-preflight-20261219-0204-claude.md	2026-12-18T23:07:26Z	370.13	38.47	359.28
+10282	2026-12-19T05:06:49Z					2026-12-19T07:07:16Z	3a51cb3	ミハリOK・検査478本OK	floriel-astra-v2-decision-20261219-1550-chappy-claude.md	2026-12-19T15:07:37Z			480.35

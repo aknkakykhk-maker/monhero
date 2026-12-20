@@ -1,0 +1,530 @@
+diff --git a/.github/workflows/compiled-check.yml b/.github/workflows/compiled-check.yml
+index b8c6ad31b..3a0ed9407 100644
+--- a/.github/workflows/compiled-check.yml
++++ b/.github/workflows/compiled-check.yml
+@@ -257,6 +257,12 @@ jobs:
+       actions: read
+     steps:
+       - uses: actions/checkout@v4
++        # 集計はこの2本と成果物だけを読む。build と検査4台はこれまでどおり全ファイルで検査。
++        with:
++          sparse-checkout-cone-mode: false
++          sparse-checkout: |
++            /tools/wide-checks-history.js
++            /tools/wide-checks-merge.js
+       - uses: actions/setup-node@v4
+         with:
+           node-version: 22
+diff --git a/tools/merge-main.js b/tools/merge-main.js
+index 3c7997299..b8e067531 100644
+--- a/tools/merge-main.js
++++ b/tools/merge-main.js
+@@ -47,11 +47,14 @@ const GENERATED = [
+ // 部の手引き(docs/depts/<部>.md)は tools/team/depts.json から作る物(tools/team/dept-guide.js --write)。ぶつかったら main 側を取って作り直す
+ // (2026-12-05 r1205-046: 手で解いていて、取り込みのたびに止まった。#8853 でも作り直している)
+ const DEPT_GUIDE = /^docs\/depts\/(?!README\.md$)[a-z0-9-]+\.md$/;
+-const isGenerated = (f) => GENERATED.includes(f) || DEPT_GUIDE.test(f);
++// game-chunks.js の出力。編集元の src/parts には適用しない。
++// finish の build.js で再分割し、--check で全片の版・大きさ・連結結果を照合する。
++const GAME_CHUNK = /^monster-hero\/game\/\d{2}-[a-z0-9-]+\.js$/;
++const isGenerated = (f) => GENERATED.includes(f) || DEPT_GUIDE.test(f) || GAME_CHUNK.test(f);
+
+ const git = (...a) => {
+   const r = spawnSync('git', a, { cwd: ROOT, encoding: 'utf8', maxBuffer: 256 * 1024 * 1024 });
+-  return { ok: r.status === 0, out: (r.stdout || '').trim(), err: (r.stderr || '').trim() };
++  return { status: r.status, ok: r.status === 0, out: (r.stdout || '').trim(), err: (r.stderr || '').trim() };
+ };
+ const say = (s) => console.log(s);
+ const stop = (msg, code = 1) => { console.error(`\nNG: ${msg}`); process.exit(code); };
+@@ -62,24 +65,39 @@ const MARK_RE = /^(<{7}( |$)|={7}$|>{7}( |$))/m;
+ // 以前は生成物として main 側を丸ごと取っていたので、ぶつかっていない所まで、こちらの CSS が消えた(2026-10-24。#3222 でも起きた)。
+ // ぶつかりが数値の行だけならこちら側を取り(build.js が付け直す)、それ以外の行がぶつかったら手で直してもらう
+ const STAMPED_HTML = 'monster-hero/index.html';
+-const HTML_STAMP_LINE = /\/\* BOOT_SIZES \*\/|^\s*var GAME_BUILD = '|^\s*window\.__mhBuildDate = '|\?v=[0-9a-z]+/;
+-function resolveStampedHtml() {
+-  const file = path.join(ROOT, STAMPED_HTML);
+-  const src = fs.readFileSync(file, 'utf8');
+-  const hunk = /<{7}[^\n]*\n([\s\S]*?)={7}\n([\s\S]*?)>{7}[^\n]*\n/g;
+-  let onlyStamps = true;
+-  const out = src.replace(hunk, (all, ours, theirs) => {
+-    const lines = (t) => t.split('\n').filter(l => l.trim());
+-    // 両側に同じ行があるもの(ぶつかりのかたまりに巻き込まれた説明のコメントなど)は、こちら側を取っても失われないので数値の行と同じ扱い
+-    // (2026-10-27 window.__mhBuildDate の上のコメントが同じかたまりに入り、毎回手で直す必要があった)
+-    const a = lines(ours), b = lines(theirs);
+-    const same = (l) => a.includes(l) && b.includes(l);
+-    if (![...a, ...b].every(l => HTML_STAMP_LINE.test(l) || same(l))) onlyStamps = false;
++// 生成対象の一覧・数値・版だけを伏せて、手書きの行の順・参照先・属性・CSS・処理まで一致するときに限る。
++function withoutStamps(text) {
++  return text.split('\n').map(line => {
++    if (/^var GAME_CHUNKS = \[.*\];$/.test(line)) {
++      try {
++        const rows = JSON.parse(line.slice('var GAME_CHUNKS = '.length, -1));
++        if (rows.length && rows.every(r => Array.isArray(r) && r.length === 3 &&
++            typeof r[0] === 'string' && GAME_CHUNK.test('monster-hero/' + r[0]) &&
++            typeof r[1] === 'string' && /^[a-f0-9]{12}$/.test(r[1]) && Number.isSafeInteger(r[2]) && r[2] > 0))
++          return 'var GAME_CHUNKS = <generated>;';
++      } catch { /* JSON の外に処理があれば丸ごと比較する */ }
++    }
++    return line
++      .replace(/^  var SIZES = \{"[\w./-]+":\d+(?:,"[\w./-]+":\d+)*\}; \/\* BOOT_SIZES \*\/$/, s => s.replace(/:\d+/g, ':#'))
++      .replace(/^var GAME_BUILD = '[a-f0-9]{12}';$/, 'var GAME_BUILD = <generated>;')
++      .replace(/^window\.__mhBuildDate = '\d{4}-\d\d-\d\d \d\d:\d\d';$/, 'window.__mhBuildDate = <generated>;')
++      .replace(/^(<script src="data\/[^"?]+\.js\?v=|<link rel="stylesheet" href="tailwind\.css\?v=)[a-f0-9]{12}"/, '$1#"');
++  }).join('\n');
++}
++function mergeStampedHtml(src) {
++  let safe = true;
++  const out = src.replace(/^<{7}[^\n]*\n([\s\S]*?)^={7}\n([\s\S]*?)^>{7}[^\n]*\n/gm, (_, ours, theirs) => {
++    if (withoutStamps(ours) !== withoutStamps(theirs)) safe = false;
+     return ours;
+   });
+-  if (!onlyStamps) return false;
++  return safe && out !== src && !MARK_RE.test(out) ? out : null;
++}
++function resolveStampedHtml() {
++  const file = path.join(ROOT, STAMPED_HTML);
++  const out = mergeStampedHtml(fs.readFileSync(file, 'utf8'));
++  if (out === null) return false;
+   fs.writeFileSync(file, out);
+-  return !MARK_RE.test(out);
++  return true;
+ }
+
+ // ---- ② 10-core.jsx: ぶつかりが BUILD_DATE の行だけなら、こちら側を取る ----
+@@ -183,6 +201,7 @@ function finish() {
+   else say(`  ※部の手引きを作り直せませんでした(node tools/team/dept-guide.js --write を手で): ${(g.stderr || g.stdout || '').trim().split('\n').pop()}`);
+   // ⑤ 追跡しているファイル全部に、ぶつかりの印が残っていないか
+   const marks = git('grep', '-n', '-I', '-E', '^(<{7}( |$)|={7}$|>{7}( |$))', '--', '.', ':!tools/node_modules');
++  if (!marks.ok && marks.status !== 1) stop('ぶつかりの印を確かめられません: ' + marks.err);
+   if (marks.out) stop(`ぶつかりの印が残っています(直してから --continue):\n${marks.out.split('\n').slice(0, 20).join('\n')}`);
+   if (conflicted().length) stop(`まだ解けていないファイルがあります: ${conflicted().join(' ')}`);
+   if (!parses(fs.readFileSync(path.join(ROOT, CHANGELOG), 'utf8'))) stop('更新履歴(data/changelog.js)が読めません');
+@@ -247,4 +266,5 @@ function main() {
+   finish();
+ }
+
+-main();
++if (require.main === module) main();
++module.exports = { isGenerated, mergeStampedHtml };
+diff --git a/tools/run-checks.js b/tools/run-checks.js
+index cdebddefb..e50718058 100644
+--- a/tools/run-checks.js
++++ b/tools/run-checks.js
+@@ -906,8 +906,19 @@ const portsOf = (src) => {
+ };
+ // 時間を測る検査は、ほかと同時に回すと遅く出て落ちるので、最後に1本ずつ回す
+ const TIMING_SENSITIVE_RE = /(perf|fps|budget|timing|latency|jank|sync|frame-rate|smooth|long-task|stall|freeze|cost|speed|slow|gpu|touch-bridge|flicker|background-run)/i;
+-function planLanes(commands, n) {
+-  const times = readTimes();
++// PR 4台の分担にだけ使う。選定・夜だけに回す閾値・手元の上限が参照する readTimes は変更しない。
++// 2026-12-17〜19 の広い検査8回で3回以上を測れた60秒以上の検査。中央値(偶数時は上側)。
++const PR_COST_SEC = {
++  'battle/xmas-flow-browser-check.js': 159,
++  'boot/ja-wrap-lines-check.js': 93,
++  'boot/story-sheet-buttons-browser-check.js': 76,
++  'boot/story-stage-landscape-browser-check.js': 192,
++  'mode/beat-quest-story-browser-check.js': 365,
++  'mode/beat-quest-turn-check.js': 82,
++  'novel/xmas-text-wrap-browser-check.js': 368,
++  'ui/rhythm-options-reach-check.js': 100,
++};
++function planLanes(commands, n, times = readTimes()) {
+   const metas = commands.map(c => {
+     const file = path.join(TOOLS_DIR, c.split(' ')[0]);
+     let src = ''; try { src = fs.readFileSync(file, 'utf8'); } catch {}
+@@ -938,9 +949,8 @@ function planLanes(commands, n) {
+ }
+ // 選んだ検査を n 台に分ける(2026-12-07 r1207-018)。同じ入力なら必ず同じ分け方(台ごとに別々に呼んでも漏れ・重複が出ない)。
+ // 同じポートを使う検査は同じ台へ(planLanes の組と同じ)。重い物から空いている台へ(LPT)。1本ずつ回す検査(solo)も台に割り振る
+-function shardPlan(commands, n) {
+-  const { lanes, solo } = planLanes(commands, n);
+-  const times = readTimes();
++function shardPlan(commands, n, times = readTimes()) {
++  const { lanes, solo } = planLanes(commands, n, times);
+   const shards = Array.from({ length: n }, (_, i) => ({ commands: i < lanes.length ? lanes[i].commands.slice() : [], sec: i < lanes.length ? lanes[i].sec : 0 }));
+   const secOf = c => (Number.isFinite(times[c]) ? times[c] : (opensBrowser(c) ? 60 : 2));
+   for (const c of solo.slice().sort((a, b) => (secOf(b) - secOf(a)) || a.localeCompare(b))) {
+@@ -952,7 +962,7 @@ function shardPlan(commands, n) {
+   return shards;
+ }
+ async function runParallel(commands, opts, wanted) {
+-  const { lanes, solo, soloSec } = planLanes(commands, opts.parallel);
++  const { lanes, solo, soloSec } = planLanes(commands, opts.parallel, opts.prTimes);
+   if (opts.plan) {
+     lanes.forEach((l, i) => console.log(`組${i + 1}: ${l.commands.length}本・見込み${Math.round(l.sec / 60)}分`));
+     console.log(`最後に1本ずつ: ${solo.length}本・見込み${Math.round(soloSec / 60)}分\n  ${solo.join('\n  ')}`);
+@@ -1098,7 +1108,8 @@ async function main() {
+     opts.where = split ? split : { local: plan.picked, ci: [], fixed: plan.picked.length };
+     const planned = opts.where.local;
+     // --shard i/n: 選んだ検査を n 台に分けた i 台目だけ回す(選び方そのものは変えない・全台の和 = 選んだ全部)
+-    const picked = opts.shard ? shardPlan(planned, opts.shard.total)[opts.shard.index - 1].commands : planned;
++    if (opts.shard && opts.full) opts.prTimes = { ...readTimes(), ...PR_COST_SEC };
++    const picked = opts.shard ? shardPlan(planned, opts.shard.total, opts.prTimes)[opts.shard.index - 1].commands : planned;
+     if (opts.shard) { opts.shardInfo = { index: opts.shard.index, total: opts.shard.total, planned, assigned: picked }; console.log(`分担: ${opts.shard.index}/${opts.shard.total} 台目 → 選んだ ${planned.length} 本のうち ${picked.length} 本`); }
+     console.log(`変更 ${src.length} 件（ほかに生成物 ${files.length - src.length + stamps.size} 件）→ 検査 ${plan.picked.length} 本${split && split.ci.length ? `(手元 ${picked.length} 本・GitHub の CI ${split.ci.length} 本)` : ''}`);
+     if (heavy.length) console.log(`  ※ 重い検査(実測 ${NIGHTLY_ONLY_SEC} 秒超)${heavy.length} 本は公開のときは回さず、夜の全検査で回す(公開のときも回すなら --with-heavy): ${heavy.slice(0, 8).join(' / ')}${heavy.length > 8 ? ` ほか ${heavy.length - 8} 本` : ''}`);
+@@ -1127,7 +1138,7 @@ async function main() {
+       const times = readTimes();
+       const serialSec = picked.reduce((a, c) => a + (Number.isFinite(times[c]) ? times[c] : 5), 0);
+       let est = `見込み(前回の実測): 1本ずつなら ${Math.round(serialSec / 60)}分`;
+-      if (opts.parallel > 1) { const { lanes, soloSec } = planLanes(picked, opts.parallel); est += ` / ${lanes.length}組で同時に回すと ${Math.round((Math.max(0, ...lanes.map(l => l.sec)) + soloSec) / 60)}分`; }
++      if (opts.parallel > 1) { const { lanes, soloSec } = planLanes(picked, opts.parallel, opts.prTimes); est += ` / ${lanes.length}組で同時に回すと ${Math.round((Math.max(0, ...lanes.map(l => l.sec)) + soloSec) / 60)}分`; }
+       console.log(`\n${est}`);
+       console.log('実行するなら --plan を外してください。広げるなら --wide。');
+       printWhere(opts);
+diff --git a/tools/team/handoff-inbox.js b/tools/team/handoff-inbox.js
+new file mode 100644
+index 000000000..5e5481932
+--- /dev/null
++++ b/tools/team/handoff-inbox.js
+@@ -0,0 +1,87 @@
++#!/usr/bin/env node
++// node tools/team/handoff-inbox.js [--watch]
++// node tools/team/handoff-inbox.js --check <依頼ID>  … origin/main に当たるか1枚ずつ仮の索引で点検
++// 窓口・部署共用。同名の返信がない依頼を JSON で表示。本文・差分は実行しない。
++// --watch は2分ごとに更新があった一覧だけ表示。受領・採用・保留の判断は窓口に残す。
++'use strict';
++const { execFileSync } = require('child_process');
++const { ROOT, deptsOfFile } = require('./lib');
++const fs = require('fs');
++const os = require('os');
++const path = require('path');
++const branch = 'chappy/beat-quest-handoff';
++const dir = 'docs/progress/beat-quest-handoff';
++function pending(paths) {
++  const files = new Set(paths);
++  const patches = new Map();
++  for (const path of files) {
++    const m = /^requests\/([^/]+)\/.+\.(?:patch|diff)$/.exec(path);
++    if (!m) continue;
++    if (!patches.has(m[1])) patches.set(m[1], []);
++    patches.get(m[1]).push(path);
++  }
++  const out = [];
++  for (const path of files) {
++    const id = /^requests\/([^/]+)\.md$/.exec(path)?.[1];
++    if (!id || id === 'README' || files.has('replies/' + id + '-claude.md') || files.has('replies/' + id + '.md')) continue;
++    out.push({ id, patches: patches.get(id) || [] });
++  }
++  return out;
++}
++const options = { cwd: ROOT, encoding: 'utf8', timeout: 90000, maxBuffer: 32 << 20 };
++const git = (...args) => execFileSync('git', args, options);
++
++// 採否の違う案を一緒に当てない。逆向きに当たるときも、重複の候補として人に戻す。
++function inspect(base, patch, cwd = ROOT) {
++  const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'handoff-'));
++  try {
++    const env = { ...process.env, GIT_INDEX_FILE: path.join(temp, 'index') };
++    const run = (args, input) => execFileSync('git', args, { ...options, env, cwd, input, stdio: ['pipe', 'pipe', 'pipe'] });
++    run(['read-tree', base]);
++    const files = run(['apply', '--numstat', '-z'], patch).split('\0').filter(Boolean).map(s => s.replace(/^[^\t]+\t[^\t]+\t/, ''));
++    const departments = [...new Set(files.flatMap(f => deptsOfFile(f).map(d => d.id)))];
++    const fits = (...args) => {
++      try { run(['apply', '--cached', '--check', ...args], patch); return true; }
++      catch (e) { if (e.status !== 1) throw e; return false; }
++    };
++    return { files, departments, result: fits() ? '適用候補' : fits('--reverse') ? '重複候補' : '要調整' };
++  } finally {
++    fs.rmSync(temp, { recursive: true, force: true });
++  }
++}
++function scan(id) {
++  const ref = 'refs/remotes/origin/' + branch;
++  git('fetch', '--quiet', '--no-tags', '--no-write-fetch-head', 'origin', 'refs/heads/' + branch + ':' + ref);
++  const sha = git('rev-parse', '--verify', ref).trim();
++  const paths = git('ls-tree', '-rz', '--name-only', sha + ':' + dir, '--', 'requests', 'replies').split('\0');
++  if (!id) return { sha, pending: pending(paths) };
++  if (id.includes('/') || !paths.includes('requests/' + id + '.md')) throw new Error('依頼が見つかりません');
++  git('fetch', '--quiet', '--no-tags', '--no-write-fetch-head', 'origin', 'refs/heads/main:refs/remotes/origin/main');
++  const base = git('rev-parse', '--verify', 'refs/remotes/origin/main').trim();
++  const patches = paths.filter(p => p.startsWith('requests/' + id + '/') && /\.(patch|diff)$/.test(p));
++  return { sha, base, id, patches: patches.map(file => {
++    const patch = execFileSync('git', ['cat-file', 'blob', sha + ':' + dir + '/' + file], { ...options, encoding: 'buffer' });
++    return { file, ...inspect(base, patch) };
++  }) };
++}
++if (require.main === module) {
++  const [mode, id, extra] = process.argv.slice(2);
++  const watch = mode === '--watch';
++  if (extra || (mode === '--check' ? !id : mode && (!watch || id))) throw new Error('使い方: handoff-inbox.js [--watch | --check 依頼ID]');
++  let previous;
++  function tick() {
++    try {
++      const result = scan(id);
++      const key = JSON.stringify(result.pending || result);
++      if (previous !== key) console.log(JSON.stringify({ at: new Date().toISOString(), ...result }));
++      previous = key;
++    } catch (e) {
++      console.error('受信箱を確認できません。未返信ゼロとは扱わず窓口で確認してください。', e.message);
++      if (!watch) process.exitCode = 1;
++      previous = undefined;
++    }
++  }
++  tick();
++  if (watch) setInterval(tick, 120000);
++}
++module.exports = { pending, inspect };
+diff --git a/tools/team/patrol.js b/tools/team/patrol.js
+index 2dcc28eb3..501a94be5 100644
+--- a/tools/team/patrol.js
++++ b/tools/team/patrol.js
+@@ -40,9 +40,9 @@ function prProblems(pr, checks, now, staleMin = STALE_MIN) {
+   const days = Math.floor(minutesAgo(pr.created_at, now) / 1440);
+   if (days >= 1) return [{ w: 1, old: true, t: `古い PR ${days} 日` }];
+   if (pr.mergeable === false || pr.mergeable_state === 'dirty') why.push({ w: 3, t: 'ぶつかり(作った会話へ: node tools/ctx.js ship をもう一度)' });
+-  const kensa = /ミハリ確認: 要る|ミハリ待ち/.test(`${pr.title}\n${pr.body || ''}`);
++  const kensa = /ミハリ確認: 要る|ミハリ(?:確認)?待ち|ミハリ「マージの前に必須」/.test(`${pr.title}\n${pr.body || ''}`);
+   const idle = minutesAgo(pr.updated_at, now);
+-  if (kensa) why.push({ w: idle >= staleMin ? 3 : 1, t: `ミハリ待ち ${idle} 分(ミハリへ回したか・OK が出たなら作った会話へ ship --gate-ok)` });
++  if (kensa) why.push({ w: idle >= staleMin ? 3 : 1, t: `ミハリ待ち ${idle} 分(PRの無更新時間。依頼先・対象の版と OK を照合)` });
+   else if (idle >= staleMin) why.push({ w: 2, t: `動きなし ${idle} 分(作った会話が止まっていないか)` });
+   const ng = (checks || []).filter(c => c.status === 'completed' && !['success', 'skipped', 'neutral', 'cancelled'].includes(c.conclusion));
+   if (ng.length) why.push({ w: 2, t: `CI が NG: ${cut(ng.map(c => c.name).join('・'), 50)}` });
+diff --git a/tools/team/ship.js b/tools/team/ship.js
+index d0d901001..ce3aefa85 100644
+--- a/tools/team/ship.js
++++ b/tools/team/ship.js
+@@ -186,20 +186,25 @@ function main() {
+   if (branch === 'main' || branch === 'HEAD') stop('作業の枝にいません(git checkout -b claude/<仕事> で枝を作ってコミットしてから)');
+   if (!o.title) o.title = git('log', '-1', '--format=%s').out;
+
+-  git('fetch', 'origin', 'main');
++  if (!git('fetch', 'origin', 'main').ok) stop('main の取得に失敗しました');
+   if (!git('rev-list', '--count', 'origin/main..HEAD').out.replace(/^0$/, '')) stop('main と差がありません(公開する物がない)');
+
+   // 増えた行の点検(ぶつかりの印・台帳の表の形)
+-  const bad = badAddedLines(git('diff', '-U0', 'origin/main...HEAD', '--', '.', ':(exclude)monster-hero/game-system.compiled.js', ':(exclude)monster-hero/src/game-system.jsx').out);
++  const added = git('diff', '-U0', 'origin/main...HEAD', '--', '.', ':(exclude)monster-hero/game-system.compiled.js', ':(exclude)monster-hero/src/game-system.jsx');
++  if (!added.ok) stop('増えた行を点検できません');
++  const bad = badAddedLines(added.out);
+   if (bad.length) stop(`公開できません:\n${bad.slice(0, 6).map(b => `  ${b.file}: ${b.why} 「${b.line}」`).join('\n')}`);
+
+-  // gate(ミハリの確認が要るか)
++  say('① main を取り込む'); mergeMain();
++
++  // gate(ミハリの確認が要るか。取り込んだあとに判定する)
+   // 「要る」は2つ(r1205-049): マージの前に必須(needKensa)/印を切って先にマージ可(postKensa。マージしてから窓口へ知らせる)
+-  let needKensa = false, postKensa = false, gateText = '';
+-  try { const G = require('./review-gate'); const g = G.judge({}); needKensa = !!g.mergeNeed; postKensa = !!g.postNeed; gateText = G.format(g); } catch (e) { needKensa = true; gateText = 'ミハリ確認: 判定できませんでした(「要る」として扱う)'; }
+-  const mayMerge = !o.flags.has('--no-merge') && (!needKensa || o.val['--gate-ok']);
++  const gate = require('./review-gate');
++  const g = gate.judge({});
++  const needKensa = g.mergeNeed;
++  let postKensa = g.postNeed, gateText = gate.format(g);
++  const mayMerge = !o.flags.has('--no-merge') && (!needKensa || o.val['--gate-ok']?.trim());
+
+-  say('① main を取り込む'); mergeMain();
+   perfNote();
+   say(`② 送る(${branch})`); push(branch);
+
+@@ -221,34 +226,50 @@ function main() {
+     return;
+   }
+
+-  // gate が「要る」変更(保存データ・報酬・ランキング・新機能)は、PR の広い検査(wide-checks)が通るまでマージしない
+-  // (2026-12-08 r1207-012 追記3 社長の選択「案2」)。文言・見た目・データだけの変更(gate が要らない)は今までどおり待たない
+-  if (needKensa || postKensa) waitWideChecks(slug, n);
+-
+-  // 追跡表を 完了 に(同じ PR に入れる)
++  // 追跡表の変更も含めた最後の版で CI を待つ。ひとつ前の版の完了を待ってから送り直さない。
+   if (o.val['--done']) {
+     const r = node('tools/team/requests.js', ['set', o.val['--done'], '完了', '--pr', String(n)]);
+     if (!r.ok) stop(`追跡表を 完了 にできません(PR #${n} は開いたまま)。\n${tail(r.out + '\n' + r.err, 6)}`);
+     if (dirtyFiles('tools/team/requests.json').length) {
+-      git('add', '--', 'tools/team/requests.json');
+-      git('commit', '-m', `追跡表: ${o.val['--done'].replace(/,/g, '・')} 完了(#${n})`);
++      if (!git('add', '--', 'tools/team/requests.json').ok ||
++          !git('commit', '-m', `追跡表: ${o.val['--done'].replace(/,/g, '・')} 完了(#${n})`).ok) stop('追跡表をコミットできません');
+       push(branch);
+       say(`  追跡表: ${o.val['--done']} → 完了(#${n})`);
+     }
+   }
+
+-  // マージ(ぶつかり・main が進んだ → 取り込み直して続ける)
+-  say('④ マージ');
++  // 取り込み直しても待ちの上限は延ばさない。PUT のたびにその版の CI を確かめる。
++  say(`④ CI とマージ (再送を含めて最大 ${WIDE_WAIT_MIN} 分待つ)`);
++  const until = Date.now() + WIDE_WAIT_MIN * 60000;
+   let merged = null;
+   for (let i = 0; i < 6 && !merged; i++) {
+-    const m = gh(['-X', 'PUT', `repos/${slug}/pulls/${n}/merge`, '-f', 'merge_method=squash']);
++    const sha = localHead(branch);
++    say(`  PR #${n} の検査を確認中 (${sha.slice(0, 8)})`);
++    let state = 'wait';
++    while (Date.now() < until && state === 'wait') {
++      state = checkPrCi(slug, n, branch, sha);
++      if (state === 'wait') sleep(30);
++    }
++    if (Date.now() >= until || state === 'wait') stop(`PR #${n} の CI 待ちが時間切れです`);
++    if (localHead(branch) !== sha) stop('待機中に手元の版が変わりました');
++    if (state === 'conflict') {
++      if (i === 5) break;
++      say('  ぶつかりを検知 → main を取り込み直し、送った版の CI を再確認');
++      mergeMain();
++      if (localHead(branch) === sha) stop('main に取り込む変更がありません。PR の状態を確認してください');
++      push(branch);
++      // 保存などの要確認部分が増えたら、以前の OK で続行しない。
++      const after = gate.judge({});
++      if (after.mergeNeed && (!needKensa || gate.format(after) !== gateText))
++        stop('取り込み後にミハリの確認範囲が変わりました。新しい版を確認してください。');
++      if (after.postNeed) { postKensa = true; gateText = gate.format(after); }
++      continue;
++    }
++    if (state !== 'ok') stop('CI の結果が分かりません');
++    const m = gh(['-X', 'PUT', `repos/${slug}/pulls/${n}/merge`, '-f', 'merge_method=squash', '-f', `sha=${sha}`]);
+     if (m.ok && m.json && m.json.merged) { merged = m.json; break; }
+     if (refusalKind(m.text) !== 'retry') stop(`GitHub がマージを断りました(ぶつかり以外の理由)。PR #${n} は開いたまま。\n${tail(m.text, 6)}\n→ 同じ命令を繰り返さず、この文を報告に書いて窓口へ`);
+-    // GitHub が「マージできるか」を計算中のことがある。少し待って確かめる
+-    let state = null;
+-    for (let k = 0; k < 4 && state === null; k++) { sleep(4); const p = gh([`repos/${slug}/pulls/${n}`]).json || {}; if (p.merged) { merged = { sha: p.merge_commit_sha }; break; } state = p.mergeable; }
+-    if (merged) break;
+-    if (state === false || i >= 1) { say(`  断られた(main が進んだ)→ 取り込み直し ${i + 1} 回目`); mergeMain(); push(branch); sleep(3); }
++    if (i < 5) sleep(4); // GitHub の再計算後に PR・版・CI すべてを見直す
+   }
+   if (!merged) stop(`6回試してもマージできません(main の動きが速すぎる)。PR #${n} は開いたまま。数分おいて同じ命令をもう一度`);
+   say(`  マージしました: #${n}`);
+@@ -272,8 +293,7 @@ function main() {
+   say(`\n公開: PR #${n}「${cut(o.title, 60)}」${o.val['--done'] ? `・追跡表 ${o.val['--done']} 完了` : ''}\n本番: https://aknkakykhk-maker.github.io/monhero/ (反映まで数分)`);
+ }
+
+-// PR の広い検査(compiled-check.yml の wide-checks)の結果を待つ。裏で回す前提(長いと1時間ほど)。
+-// 通ったら戻る。落ちた・時間切れなら PR を開いたまま止まる(マージしない)。新しく送って古い回が打ち切られたら、今の版の回を待ち直す
++// ミハリの確認要否にかかわらず、いま送った版の PR 検査を必須にする。
+ const WIDE_WAIT_MIN = 150;
+ function wideChecksVerdict(runs) {
+   // check-runs の並び → 'wait' | 'ok' | { ng: 結論, url }
+@@ -283,22 +303,44 @@ function wideChecksVerdict(runs) {
+   if (r.conclusion === 'cancelled') return 'wait';
+   return { ng: r.conclusion || '不明', url: r.html_url || '' };
+ }
+-function waitWideChecks(slug, n) {
+-  say(`③' 広い検査(wide-checks)を待つ: gate が要る変更なので、通るまでマージしない(最大 ${WIDE_WAIT_MIN} 分)`);
+-  const until = Date.now() + WIDE_WAIT_MIN * 60000;
+-  let last = '';
+-  while (Date.now() < until) {
+-    const pr = gh([`repos/${slug}/pulls/${n}`]).json || {};
+-    const sha = pr.head && pr.head.sha;
+-    if (sha) {
+-      const v = wideChecksVerdict((gh([`repos/${slug}/commits/${sha}/check-runs?check_name=wide-checks&per_page=20`]).json || {}).check_runs);
+-      if (v === 'ok') { say(`  広い検査: 通った(${sha.slice(0, 8)})`); return; }
+-      if (v !== 'wait') stop(`広い検査(wide-checks)が通りません(${v.ng})。PR #${n} は開いたまま・マージしていません。\n  ${v.url}\n→ 落ちた検査を直してコミットし、もう一度 ship(「新しく落ちた」だけが数えられる。元から落ちる・不安定な物は数えない)`);
+-      if (last !== sha) { say(`  待っています(${sha.slice(0, 8)}・30秒ごとに見る)`); last = sha; }
+-    }
+-    sleep(30);
++function localHead(branch) {
++  const sha = git('rev-parse', '--verify', 'HEAD').out;
++  if (!/^[a-f0-9]{40}$/.test(sha) || git('rev-parse', '--abbrev-ref', 'HEAD').out !== branch || dirtyFiles().length) stop('手元の枝・版・未コミットの変更を確認してください');
++  return sha;
++}
++function readGitHub(url) {
++  const r = gh([url]);
++  if (!r.ok || !r.json) stop(`GitHub の状態が読めません: ${url}\n${tail(r.text, 3)}`);
++  return r.json;
++}
++function checkPrCi(slug, n, branch, sha, get = readGitHub) {
++  const repo = `repos/${slug}`;
++  const pr = get(`${repo}/pulls/${n}`);
++  if (pr.draft || /【保留|マージしない|マージ禁止|マージを止め/.test(pr.title || '') || /【保留|マージ禁止|までマージしない/.test(pr.body || '')) stop('下書き・保留の PR はマージできません');
++  if (pr.state !== 'open' || pr.number !== n || pr.base?.ref !== 'main' || pr.head?.ref !== branch || pr.head.sha !== sha)
++    stop(`PR #${n} が閉じたか、対象の枝・版が変わりました`);
++  const list = get(`${repo}/actions/workflows/compiled-check.yml/runs?event=pull_request&head_sha=${sha}&per_page=100`);
++  if (!Array.isArray(list.workflow_runs) || list.total_count !== list.workflow_runs.length) stop('CI の一覧が不完全です');
++  const run = list.workflow_runs.sort((a, b) => b.run_number - a.run_number)[0];
++  if (run) {
++    if (!run.id || run.event !== 'pull_request' || run.head_sha !== sha || run.head_branch !== branch ||
++        !run.pull_requests?.some(p => p.number === n && p.head?.sha === sha)) stop('最新の CI がこの PR のものか確認できません');
++    if (run.status === 'completed' && run.conclusion !== 'success') stop(`PR #${n} の CI は ${run.conclusion}: ${run.html_url}`);
++  }
++  // main が進んで衝突したら、通っても使えない回の完了を待たない。計算中(null)なら待つ。
++  if (pr.mergeable === false || pr.mergeable_state === 'behind') return 'conflict';
++  if (pr.mergeable !== true || run?.status !== 'completed') return 'wait';
++  const { jobs, total_count } = get(`${repo}/actions/runs/${run.id}/jobs?filter=latest&per_page=100`);
++  if (!Array.isArray(jobs) || total_count !== jobs.length) stop('CI の仕事の一覧が不完全です');
++  if (wideChecksVerdict(jobs) !== 'ok') stop('広い検査の成功を確認できません');
++  const required = ['build', 'wide-checks', ...[1, 2, 3, 4].map(i => `wide-checks-shard (${i})`)];
++  for (const name of required) {
++    const found = jobs?.filter(j => j.name === name) || [];
++    const j = found[0];
++    if (found.length !== 1 || j.run_id !== run.id || j.head_sha !== sha || j.status !== 'completed' || j.conclusion !== 'success')
++      stop(`PR #${n} の ${name} の成功を確認できません: ${run.html_url}`);
+   }
+-  stop(`広い検査(wide-checks)が ${WIDE_WAIT_MIN} 分で終わりません。PR #${n} は開いたまま・マージしていません。数分おいて同じ命令をもう一度`);
++  return 'ok';
+ }
+
+ // 本番の公開(main の Actions)が終わるまで待つ。裏で回す前提(終わると会話に知らせが届く)
+@@ -324,4 +366,4 @@ if (require.main === module) {
+     throw e;
+   }
+ }
+-module.exports = { parse, badAddedLines, ledgerTitle, refusalKind, isLedgerFile, statusFiles, wideChecksVerdict };
++module.exports = { parse, badAddedLines, ledgerTitle, refusalKind, isLedgerFile, statusFiles, wideChecksVerdict, checkPrCi };
+diff --git a/tools/team/team-tools-check.js b/tools/team/team-tools-check.js
+index ef50dc705..1d493b310 100644
+--- a/tools/team/team-tools-check.js
++++ b/tools/team/team-tools-check.js
+@@ -128,6 +128,22 @@ for (const d of loadDepts()) {
+
+ // ⑨ 公開・見回り・台帳の道具と「待って終えない」フック(2026-12-05 r1205-046「止まってるとか最近多くない？」)
+ {
++  {
++    const { pending } = require('./handoff-inbox');
++    const rows = pending(['requests/README.md', 'requests/r1.md', 'requests/r2.md', 'requests/r2/a.patch',
++      'requests/r20.md', 'requests/r20/notes.md', 'replies/r1-claude.md', 'replies/r20.md']);
++    ok(rows.length === 1 && rows[0].id === 'r2' && rows[0].patches[0] === 'requests/r2/a.patch', '⑨ 受信箱: 同じ題の返事だけで消し、差分をまとめる');
++    const { isGenerated, mergeStampedHtml } = require('../merge-main');
++    ok(isGenerated('monster-hero/game/10-core.js') && !isGenerated('monster-hero/src/parts/10-core.jsx') &&
++      !isGenerated('monster-hero/game/note.js') && !isGenerated('monster-hero/index.html'), '⑨ 生成物: 本体の切れ端と編集元を区別');
++    const merge = (a, b) => mergeStampedHtml('CSS\n<<<<<<< HEAD\n' + a + '\n=======\n' + b + '\n>>>>>>> main\n後\n');
++    const line = 'var GAME_CHUNKS = [["game/10-core.js","aaaaaaaaaaaa",123]];';
++    const other = line.replace('aaaaaaaaaaaa', 'bbbbbbbbbbbb');
++    ok(merge(line, other) === 'CSS\n' + line + '\n後\n' && merge(line, other + ' run();') === null, '⑨ 生成する一覧だけを取り、隣の処理は消さない');
++    const tag = '<script src="data/help.js?v=aaaaaaaaaaaa">';
++    const next = tag.replace('aaaaaaaaaaaa', 'bbbbbbbbbbbb');
++    ok(merge(tag, next) && merge(tag, next.replace('help', 'other')) === null && merge('a{}', 'b{}') === null, '⑨ HTML: 版だけなら通し、同じ行の参照先や CSS が違えば止める');
++  }
+   const ship = require('./ship');
+   const diff = ['+++ b/docs/rules/PRESIDENT_DECISIONS.md', '+| r1205-028 | 助手部 | 部屋の手本 |', '+- 2026-12-05 r1205-047 開発部(…): 直す', '+++ b/docs/x.md', '+<<<<<<< HEAD', '+| 表 | は | ここではよい |'].join('\n');
+   const bad = ship.badAddedLines(diff);
+@@ -142,6 +158,31 @@ for (const d of loadDepts()) {
+     ok(W([run('completed', 'success')]) === 'ok' && W([run('completed', 'failure')]).ng === 'failure', '⑨ ship: 広い検査が通ったらマージへ進み、落ちたら止まること(r1207-012 追記3)');
+     ok(W([run('completed', 'failure', '2026-12-08T00:00:00Z'), run('completed', 'success', '2026-12-08T01:00:00Z')]) === 'ok', '⑨ ship: 広い検査は新しい回の結果を見ること');
+   }
++  {
++    // PR と CI の応答を手元で作る。GitHub にはつながない。
++    const pr = { number: 7, head: { ref: 'work', sha: 'a' }, base: { ref: 'main' }, state: 'open', mergeable: true };
++    const run = { id: 10, run_number: 1, event: 'pull_request', head_branch: 'work', head_sha: 'a', pull_requests: [pr], status: 'completed', conclusion: 'success' };
++    const jobs = ['build', 'wide-checks', ...[1, 2, 3, 4].map(i => `wide-checks-shard (${i})`)]
++      .map(name => ({ name, run_id: 10, head_sha: 'a', status: 'completed', conclusion: 'success' }));
++    const check = (change = {}, runs = [run], results = jobs) => {
++      const answers = [{ ...pr, ...change }, { total_count: runs.length, workflow_runs: runs }, { jobs: results, total_count: results.length }];
++      try { return ship.checkPrCi('org/repo', 7, 'work', 'a', () => answers.shift()); }
++      catch (e) { if (e.constructor.name !== 'Stop') throw e; return 'stop'; }
++    };
++    ok(check() === 'ok' && check({}, []) === 'wait' && check({ mergeable: null }) === 'wait', '⑨ ship: 成功が揃うまで待つこと');
++    ok(check({ draft: true }) === 'stop' && check({ title: '【保留】' }) === 'stop' && check({ body: '社長の合図までマージしない' }) === 'stop', '⑨ ship: 下書き・保留のまま進まないこと');
++    const newer = { ...run, run_number: 2, id: 11, status: 'in_progress', conclusion: null };
++    ok(check({}, [run, newer]) === 'wait' && check({ mergeable: false }, [newer]) === 'conflict', '⑨ ship: 古い成功を使わず、確定した競合は検査中に検出すること');
++    ok(check({ head: { ref: 'work', sha: 'b' } }) === 'stop' && check({}, [{ ...run, pull_requests: [] }]) === 'stop', '⑨ ship: 別の版・別の PR で進まないこと');
++    for (const conclusion of ['failure', 'cancelled', 'skipped']) {
++      ok(check({}, [{ ...run, conclusion }]) === 'stop', `⑨ ship: CI が ${conclusion} なら止まること`);
++    }
++    for (const job of jobs) {
++      const rest = jobs.filter(j => j !== job);
++      ok(check({}, [run], rest) === 'stop' && check({}, [run], [...rest, { ...job, conclusion: 'failure' }]) === 'stop' &&
++        check({}, [run], [...rest, { ...job, run_id: 9 }]) === 'stop', `⑨ ship: ${job.name} の欠け・失敗・別の回の成功を断ること`);
++    }
++  }
+   ok(ship.isLedgerFile('docs/rules/PRESIDENT_DECISIONS.md') && ship.isLedgerFile('docs/progress/handoff/dev-2026-12-05.md') && !ship.isLedgerFile('monster-hero/src/parts/10-core.jsx') && !ship.isLedgerFile('tools/team/ship.js'), '⑨ ship --ledger: 自分でコミットするのは台帳・追跡表・錠・引き継ぎメモだけ');
+   const st = ship.statusFiles(' M docs/rules/PRESIDENT_DECISIONS.md\n?? docs/progress/handoff/hq-2026-12-05.md\nR  a/old.md -> tools/team/requests.json\n');
+   ok(st.join('|') === 'docs/rules/PRESIDENT_DECISIONS.md|docs/progress/handoff/hq-2026-12-05.md|tools/team/requests.json' && st.every(ship.isLedgerFile), `⑨ ship --ledger: 1行目が「 M …」でも道の頭を切らないこと(${st[0]})`);
+@@ -166,6 +207,8 @@ for (const d of loadDepts()) {
+   ok(/動きなし 40 分/.test((pat.prProblems(pr({ updated_at: '2026-12-05T07:20:00Z' }), [], now, 15)[0] || {}).t || ''), '⑨ patrol: 動きのない PR を分つきで出すこと');
+   const k = pat.prProblems(pr({ body: 'ミハリ確認: 要る(マージの前に…)', updated_at: '2026-12-05T07:20:00Z' }), [], now, 15)[0] || {};
+   ok(/ミハリ待ち 40 分/.test(k.t || '') && k.w === 3, '⑨ patrol: ミハリ待ちで動きのない PR をいちばん上に出すこと');
++  for (const title of ['ミハリ確認待ち', 'ミハリ「マージの前に必須」'])
++    ok(pat.prProblems(pr({ title }), [], now, 15).some(x => x.t.includes('ミハリ待ち')), '⑨ patrol: ' + title + ' を拾うこと');
+   ok(pat.prProblems(pr({ title: 'サクセス杯【保留・マージしない】', updated_at: '2026-11-01T00:00:00Z' }), [], now, 15).length === 0, '⑨ patrol: わざと置いてある PR(【保留)は出さないこと');
+   ok((pat.prProblems(pr({ created_at: '2026-12-01T00:00:00Z' }), [], now, 15)[0] || {}).old === true, '⑨ patrol: 1日を超えた PR は「古い PR」にまとめること');
+   ok(pat.kindOf('台帳: x') === '台帳' && pat.kindOf('追跡表: y') === '追跡表' && pat.kindOf('モンサク: z') === '改修', '⑨ patrol: 今日の PR の内訳の分け方');
