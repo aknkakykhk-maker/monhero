@@ -501,7 +501,7 @@ const MSX_CSS = `
 .msx .v-body.p1.few .v-p1art{flex:1 1 0;min-height:110px}
 .msx .v-body.p1.few .v-p1info{flex:none}
 .msx.land .v-body.p1.few .v-p1main{flex:1 1 0}
-/* 1段目・12体以下でも、選んだ子の名前と能力が下の決定ボタンに隠れないようにする。
+/* 1段目・12体以下でも、選んだモンスターの名前と能力が下の決定ボタンに隠れないようにする。
    縦の残りが足りないときは、ほかの一覧と同じく候補の中だけを送る。 */
 .msx:not(.land) .v-body.p1.few>.v-p1main{flex:0 1 auto}
 .msx:not(.land) .v-body.p1.few .v-p1main>.v-gridw{flex:0 1 auto;overflow-y:auto}
