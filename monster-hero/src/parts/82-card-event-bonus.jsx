@@ -26,3 +26,36 @@ const cardEventBonusApply = (n, ev = 1) => {
   const v = Number.isFinite(n) ? n : 0;
   return Number.isFinite(ev) && ev > 1 && v > 0 ? Math.round(v * ev) : v;
 };
+
+// ===== クリスマスイベントの期間中のボーナスの表(2026-12-19 社長「こんなことも答えられないのなめてる」) =====
+// ヘルプの表(helpDataRows 'xmasEventBonuses')と、助手のおしゃべりの知識(tools/build-assistant-chat-digest.js)の両方がこの行を使う。
+// 数字は書き写さず、それぞれの遊びの定数(RAID_XMAS_EVENT・RHYTHM_EVENT_POINT_CAMPAIGNS の xmas_2026・CARD_EVENT_BONUS・XMAS_BATTLE_BONUS_RATE)から作る。
+// 終わりは 4:00 ちょうどなので、画面と同じく1分前の 3:59 と書く。ブラウザなしでも動くよう、ほかの画面の関数には頼らない
+const EVENT_BONUS_WEEK = ['日', '月', '火', '水', '木', '金', '土'];
+const eventBonusTimeLabel = (iso, minusMin = 0) => {
+  const ms = Date.parse(iso);
+  if (!Number.isFinite(ms)) return '';
+  const d = new Date(ms - minusMin * 60000 + 9 * 3600000);
+  return `${d.getUTCMonth() + 1}/${d.getUTCDate()}(${EVENT_BONUS_WEEK[d.getUTCDay()]}) ${d.getUTCHours()}:${String(d.getUTCMinutes()).padStart(2, '0')}`;
+};
+const eventBonusPeriodLabel = (startAt, endAt) => `${eventBonusTimeLabel(startAt)} 〜 ${eventBonusTimeLabel(endAt, 1)}`;
+const xmasEventBonusHelpRows = () => {
+  const ev = typeof RAID_XMAS_EVENT !== 'undefined' ? RAID_XMAS_EVENT : null;
+  if (!ev) return [];
+  const rows = [['期間', `${new Date(Date.parse(ev.startAt) + 9 * 3600000).getUTCFullYear()}/${eventBonusPeriodLabel(ev.startAt, ev.endAt)}`]];
+  const camps = typeof RHYTHM_EVENT_POINT_CAMPAIGNS !== 'undefined' && Array.isArray(RHYTHM_EVENT_POINT_CAMPAIGNS) ? RHYTHM_EVENT_POINT_CAMPAIGNS : [];
+  const beat = camps.find(c => c && c.id === 'xmas_2026');
+  if (beat && Number(beat.boost) > 0) {
+    const loop = Number(beat.loopBoost) > 0 ? Number(beat.loopBoost) : null;
+    rows.push(['モンヒロビート', `ビートP${loop === Number(beat.boost) ? 'とクイック周回の周回数' : ''}が${beat.boost}倍(${eventBonusPeriodLabel(beat.startAt, beat.endAt)})`]);
+  }
+  if (typeof CARD_EVENT_BONUS !== 'undefined' && CARD_EVENT_BONUS && Number(CARD_EVENT_BONUS.mult) > 1) {
+    rows.push(['MFバトルカード', `対戦のビートP・カードランクの経験値・クイック周回が${CARD_EVENT_BONUS.mult}倍(期間中)`]);
+  }
+  if (typeof XMAS_BATTLE_BONUS_RATE !== 'undefined' && Number(XMAS_BATTLE_BONUS_RATE) > 1) {
+    rows.push(['モンヒロバトル', `経験値とダイヤが${XMAS_BATTLE_BONUS_RATE}倍(期間中)`]);
+  }
+  rows.push(['見られる場所', 'HOMEの「聖夜の名探偵」の「ボーナス」タブと、ヘルプのクリスマスイベントの頁']);
+  return rows;
+};
+// ===== クリスマスイベントのボーナスの表ここまで =====
