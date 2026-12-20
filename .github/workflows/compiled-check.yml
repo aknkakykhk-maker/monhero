@@ -234,7 +234,7 @@ jobs:
           path: |
             ~/.cache/ms-playwright
             ~/apt-debs
-          key: pw-apt-${{ runner.os }}-${{ hashFiles('tools/package-lock.json') }}
+          key: pw-apt-${{ runner.os }}-ffmpeg-${{ hashFiles('tools/package-lock.json') }}
           restore-keys: pw-apt-${{ runner.os }}-
       - name: Install tool dependencies with the browser
         working-directory: tools
@@ -340,7 +340,7 @@ jobs:
           path: |
             ~/.cache/ms-playwright
             ~/apt-debs
-          key: pw-apt-${{ runner.os }}-${{ hashFiles('tools/package-lock.json') }}
+          key: pw-apt-${{ runner.os }}-ffmpeg-${{ hashFiles('tools/package-lock.json') }}
           restore-keys: pw-apt-${{ runner.os }}-
       - name: Install tool dependencies with the browser
         working-directory: tools
