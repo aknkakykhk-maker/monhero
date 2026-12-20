@@ -33,16 +33,19 @@ function checkout(sha,dir,index) {
   git(['checkout-index','--prefix='+dir+path.sep,'--stdin','-z'],{env,input:files.join('\0')+'\0'});
   return files;
 }
+function buildVerified(sha,dir) {
+  const env = {...process.env,MH_SITE_SOURCE_DATE_EPOCH:String(clock.at(sha))};
+  execFileSync(process.execPath,['tools/site-proof.js','build'],{cwd:dir,env,stdio:['ignore','pipe','inherit']});
+}
 function buildAt(sha,dir,index) {
   const names = checkout(sha,dir,index);
-  const env = {...process.env,MH_SITE_SOURCE_DATE_EPOCH:String(clock.at(sha))};
   const tools = path.join(dir,'tools');
   if (read(dir,'tools/package-lock.json').equals(read(root,'tools/package-lock.json'))) {
     fs.symlinkSync(path.join(root,'tools/node_modules'),path.join(tools,'node_modules'),'junction');
   } else {
-    execFileSync('npm',['ci','--omit=optional','--ignore-scripts','--no-audit','--no-fund'],{cwd:tools,env});
+    execFileSync('npm',['ci','--omit=optional','--ignore-scripts','--no-audit','--no-fund'],{cwd:tools});
   }
-  execFileSync(process.execPath,['tools/site-proof.js','build'],{cwd:dir,env,stdio:['ignore','pipe','inherit']});
+  buildVerified(sha,dir);
   // 古い版を作るときも、編集元が書き換わっていたら比較に使わない。
   git(['--work-tree='+dir,'diff','--exit-code','--quiet',sha,'--',...clock.inputs],{
     env:{...process.env,GIT_INDEX_FILE:index}
@@ -54,32 +57,37 @@ function generatedFiles(dir) {
   assert.ok(chunks.length && chunks.every(generated),'分割したJSの一覧が不正です');
   return [...fixedFor(dir),...chunks].sort();
 }
+const manifest = 'generated.json';
+// 別の場所で再現した版と、取り出した直後の検査用の版は同じ手順で控えを残す。
+// 出力とは独立したコピー。検査があとで出力を変えても基点に影響しない。
+function remember(sha,dir,names) {
+  const dest = path.join(output,sha);
+  fs.mkdirSync(output,{recursive:true});
+  const stage = fs.mkdtempSync(path.join(output,'stage-'));
+  try {
+    const files = {};
+    for (const f of generatedFiles(dir)) {
+      if (names.has(f)) continue; // 例: 曲別化する前の全曲版は正本
+      const data = read(dir,f);
+      files[f] = sum(data);
+      fs.mkdirSync(path.dirname(path.join(stage,f)),{recursive:true});
+      fs.writeFileSync(path.join(stage,f),data);
+    }
+    fs.writeFileSync(path.join(stage,manifest),JSON.stringify({sha,files}));
+    try { fs.renameSync(stage,dest); }
+    catch (e) { if (!['ENOTEMPTY','EEXIST'].includes(e.code)) throw e; }
+  } finally { fs.rmSync(stage,{recursive:true,force:true}); }
+}
 function snapshot(sha) {
   const dest = path.join(output,sha);
-  const manifest = 'generated.json';
   if (!fs.existsSync(dest)) {
-    fs.mkdirSync(output,{recursive:true});
     const temp = fs.mkdtempSync(path.join(os.tmpdir(),'mh-inputs-'));
-    const stage = fs.mkdtempSync(path.join(output,'stage-'));
     try {
       const dir = path.join(temp,'src');
       fs.mkdirSync(dir);
       const names = new Set(buildAt(sha,dir,path.join(temp,'index')));
-      const files = {};
-      for (const f of generatedFiles(dir)) {
-        if (names.has(f)) continue; // 例: 曲別化する前の全曲版は正本
-        const data = read(dir,f);
-        files[f] = sum(data);
-        fs.mkdirSync(path.dirname(path.join(stage,f)),{recursive:true});
-        fs.writeFileSync(path.join(stage,f),data);
-      }
-      fs.writeFileSync(path.join(stage,manifest),JSON.stringify({sha,files}));
-      try { fs.renameSync(stage,dest); }
-      catch (e) { if (!['ENOTEMPTY','EEXIST'].includes(e.code)) throw e; }
-    } finally {
-      fs.rmSync(temp,{recursive:true,force:true});
-      fs.rmSync(stage,{recursive:true,force:true});
-    }
+      remember(sha,dir,names);
+    } finally { fs.rmSync(temp,{recursive:true,force:true}); }
   }
   const data = JSON.parse(read(dest,manifest));
   assert.equal(data.sha,sha,'基点の版が違います');
@@ -158,4 +166,23 @@ function htmlSourceAt(ref) {
   const file = clock.tracked(sha,clock.template) ? clock.template : 'monster-hero/index.html';
   return git(['show',sha+':'+file]).toString();
 }
-module.exports = {revision,differences,generatedFiles,diffLines,readAt,htmlSourceAt};
+// 広い検査のまっさらな作業場所専用。普段の作業中の内容は控えに昇格させない。
+function prepareChecks() {
+  const sha = clock.commit('HEAD');
+  const input = [...runtime,'tools','supabase'];
+  const clean = () => {
+    assert.equal(clock.commit('HEAD'),sha,'組み立て中に先端が変わりました');
+    git(['diff','--exit-code','--quiet',sha,'--',...input]);
+    assert.equal(git(['ls-files','--others','--exclude-standard','-z','--',...input]).length,0,'未記録の入力があります');
+  };
+  clean();
+  assert.ok(clock.tracked(sha,clock.template),'移行前の版です');
+  assert.ok(!fs.existsSync(path.join(output,sha)),'既に控えがあります');
+  assert.ok([...fixed,'monster-hero/game'].every(f=>!fs.existsSync(path.join(root,f))),'前の出力が残っています');
+  buildVerified(sha,root); // 編集元からの生成と正規ビルドの照合
+  require('./site-release').verifyInputs();
+  clean();
+  remember(sha,root,new Set());
+  console.log('検査前の配信物を比較用にも保管',sha);
+}
+module.exports = {prepareChecks,revision,differences,generatedFiles,diffLines,readAt,htmlSourceAt};

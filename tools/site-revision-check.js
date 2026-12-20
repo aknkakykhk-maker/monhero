@@ -42,7 +42,7 @@ try {
   fs.copyFileSync(path.join(__dirname,'site-time.js'),name('tools/site-time.js'));
   for (const file of ['site-proof.js','site-revision.js']) fs.copyFileSync(path.join(__dirname,file),name('tools/'+file));
   const clock=require(name('tools/site-time'));
-  const {htmlSourceAt}=require(name('tools/site-revision'));
+  const {htmlSourceAt,prepareChecks}=require(name('tools/site-revision'));
   assert.equal(htmlSourceAt(old),html);
   assert.throws(()=>source(html.replace('>1</script>','><style>html{}</style></script>')),/装飾/);
   const template=source(html);
@@ -76,6 +76,19 @@ try {
   const shallow=path.join(temp,'shallow');
   run(['clone','-q','--depth=1',require('node:url').pathToFileURL(dir).href,shallow]);
   assert.throws(()=>require(path.join(shallow,clock.template,'../site-time.js')).at('HEAD'),/浅い取得/);
+  // 検査台で最初に作る控えには、作業中の入力も前に作った出力も混ぜない。
+  write('monster-hero/input.js','3');
+  assert.throws(prepareChecks,/git diff/);
+  write('monster-hero/input.js','2');
+  write('tools/extra.js','未記録');
+  assert.throws(prepareChecks,/未記録の入力/);
+  fs.unlinkSync(name('tools/extra.js'));
+  write('.gitignore','/monster-hero/version.json\n/tools/out/\n');
+  write(clock.version,'以前の配信');
+  assert.throws(prepareChecks,/前の出力/);
+  fs.unlinkSync(name(clock.version));
+  fs.mkdirSync(name('tools/out/site-revisions/'+head),{recursive:true});
+  assert.throws(prepareChecks,/既に控え/);
   const table=JSON.stringify({count:3,bytes:9,files:{'index.html':[1],'monster-hero/version.json':[2],
     'monster-hero/index.html':[3],'monster-hero/asset-manifest.json':[3]}});
   for(let i=1;i<=3;i++) write('site-'+i+'.site',table);

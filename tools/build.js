@@ -27,6 +27,11 @@ const clock = require('./site-time');
 const template = path.join(__dirname,'site-source.html');
 const html = path.join(__dirname,'../monster-hero/index.html');
 const missing = site.fixed.filter(f => !fs.existsSync(path.join(__dirname,'..',f)));
+if (process.argv.includes('--for-checks')) {
+  if (process.argv.slice(2).join(' ') !== '--from-parts --for-checks') throw Error('検査用の初回だけ --from-parts --for-checks と指定してください');
+  require('./site-revision').prepareChecks();
+  process.exit(0);
+}
 const check = process.argv.includes('--check');
 if (check && missing.length) throw Error('配信物がありません。node tools/build.js で作成してください ' + missing.join(' / '));
 const { REPO_ROOT, GAME_SYSTEM, transformGameSystem, syncPartsAndGameSystem, assembleParts, splitGeneratedFile } = require('./harness');

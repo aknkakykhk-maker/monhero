@@ -234,7 +234,7 @@ jobs:
           ffmpeg -version
       - name: この台で配信対象を組み立て、照合表を作成
         run: |
-          node tools/build.js --from-parts
+          node tools/build.js --from-parts --for-checks
           node tools/site-release.js site-${{ matrix.shard }}.site
       - name: Run this shard of the checks the change selects
         env:
@@ -408,7 +408,7 @@ jobs:
           key: ${{ steps.browser_cache.outputs.cache-primary-key }}
       - name: この台で配信対象を組み立て、照合表を作成
         run: |
-          node tools/build.js --from-parts
+          node tools/build.js --from-parts --for-checks
           node tools/site-release.js site-${{ matrix.shard }}.site
       - name: Run this shard of all checks
         run: node tools/run-checks.js --area all --fresh --parallel 2 --shard ${{ matrix.shard }}/4 --json wide-checks-shard-${{ matrix.shard }}.json
