@@ -14,7 +14,7 @@
 //   オプション: --skip-file <ファイル>(1行1検査。# で始まる行は無視。その検査を回さない)
 //   オプション: --no-server(実ブラウザ検査用の配信を起動しない) --timeout <秒> --json <出力先> --shard <何台目/台数>(選んだ検査を台数に分けて、その1台分だけ回す。CI の広い検査が使う)
 //   オプション: --whole-file(変えた行ではなく、変えたファイル全体で選ぶ) --fresh(前回この中身で通った検査も回し直す) --resume(--area でも続きから)
-//   2026-12-05 r1205-033: --changed は手元で約15分の分(必須・いつも回す・直した検査・FORCE・保存/ランキング/譜面の錠・変えた所に近い検査)だけ回し、
+//   2026-12-05 r1205-033: --changed は手元で約15分の分(必須・いつも回す短い検査・直した検査・FORCE・保存/ランキング/譜面の錠・変えた所に近い検査)だけ回し、
 //     残りは PR の CI「広い検査」(compiled-check.yml の wide-checks)が --changed --full で全部回す。
 //     オプション: --full(分けずに全部手元) --local-min N(手元の見込みの上限・分) --local-limit N(手元に足す近い検査の本数)
 //   node tools/run-checks.js --refresh-known-fail [--area <名前>] [--script a,b] [--from <main の結果.json>] … 元から落ちる一覧を main の結果から作り直す
@@ -469,7 +469,16 @@ function planForChanges(files, areas, wide, limit, depIndex, hunks) {
   const required = core ? areas.get('required').slice() : [];
   for (const c of required) { if (!reasons.has(c)) reasons.set(c, 'ゲーム本体を触った（CLAUDE.md ⑥ の必須検査）'); kind.set(c, 'required'); }
   // いつも回す短い検査(上限の数には入れない)。生成物だけの変更では足さない
-  if (files.some(f => !GENERATED_RE.test(f))) for (const c of areas.get('always') || []) if (!required.includes(c)) { required.push(c); if (!reasons.has(c)) reasons.set(c, 'いつも回す短い検査（run-checks-always.json）'); kind.set(c, 'always'); }
+  const measured = readTimes();
+  if (files.some(f => !GENERATED_RE.test(f))) for (const c of areas.get('always') || []) {
+    if (required.includes(c)) continue;
+    required.push(c);
+    // 変更した検査自身・画面を絞った決まりを「いつも」で上書きしない。
+    if (kind.get(c)==='self' || kind.get(c)==='force') continue;
+    const costly = measured[c]>=5 || opensBrowser(c);
+    if (!reasons.has(c)) reasons.set(c, costly ? '毎回の検査（実測5秒以上またはブラウザ）' : 'いつも回す短い検査（run-checks-always.json）');
+    kind.set(c, costly ? 'costlyAlways' : 'always');
+  }
   const mustList = [...must].filter(c => !required.includes(c)).sort();
   const rest = [...reasons.keys()].filter(c => !required.includes(c) && !must.has(c))
     .sort((a, b) => (rank.get(a) - rank.get(b)) || a.localeCompare(b));
@@ -512,11 +521,15 @@ const PROTECT_NAME_RE = /(save|storage|ranking|(?<!un)lock|backup|migrat|restore
 const PROTECT_LOOK_RE = /(landscape|-fit|layout|shot|wrap|scroll|-ui-)/i;
 const PROTECT_RE = { test: c => PROTECT_NAME_RE.test(c) && !PROTECT_LOOK_RE.test(c) };
 function opensBrowser(c) { const meta = scriptMeta(c); return !!(meta.needsPlaywright || meta.needsServer || meta.ownServer); }
+// 全曲の音量検査はそれ自体が複数の音源を同時に処理する。ほかの検査で測定を圧迫しない。
+function needsSolo(c, browser) {
+  return c === 'audio/rhythm-loudness-check.js' || !!(browser && TIMING_SENSITIVE_RE.test(c));
+}
 function checkCost(c, times) {
   const browser = opensBrowser(c);
   // 表に無いブラウザの検査は60秒と見る(30秒と見ていたら、実際は100〜370秒の物が多く、手元が見込みの3倍かかった・2026-12-05)
   const sec = Number.isFinite(times[c]) ? times[c] : (browser ? 60 : 2);
-  return { sec, solo: !!(browser && TIMING_SENSITIVE_RE.test(c)) };
+  return { sec, solo: needsSolo(c, browser) };
 }
 // 並べた検査を parallel 組で回したときの見込み(秒)。planLanes と同じ考え方を足し算で近似する(1本ずつ足すたびに全部を読み直さない)
 function estimateSec(costs, parallel) {
@@ -524,24 +537,55 @@ function estimateSec(costs, parallel) {
   for (const k of costs) { if (k.solo) solo += k.sec; else { sum += k.sec; if (k.sec > max) max = k.sec; } }
   return Math.max(sum / Math.max(1, parallel), max) + solo;
 }
+// 直近の手元の実測は手元の配分だけに使う。選択・夜間送り・CI の分担は全台共通の表のまま。
+function localTimes(times, lines, now = Date.now()) {
+  const recent = new Map();
+  for (const line of lines) {
+    if (!line) continue;
+    try {
+      const { at, sec, command } = JSON.parse(line);
+      if (!(at <= now && at >= now - 14 * 86400e3) || !Number.isFinite(sec) || sec <= 0 || typeof command !== 'string') continue;
+      const sample = recent.get(command) || [];
+      sample.push(sec);
+      recent.set(command, sample.slice(-3));
+    } catch { /* 追記中の行などは使わない */ }
+  }
+  const out = { ...times };
+  for (const [c, sample] of recent) out[c] = sample.sort((a,b) => a - b)[Math.floor(sample.length / 2)];
+  return out;
+}
+function readLocalTimes() {
+  const times = readTimes();
+  try { return localTimes(times, fs.readFileSync(PASSED_FILE, 'utf8').split('\n')); }
+  catch { return times; }
+}
+
 function splitLocal(plan, opts) {
   const { picked, kind, readers, rank } = plan;
-  const times = readTimes();
+  const times = opts.localTimes || readTimes();
   const parallel = Math.max(1, opts.parallel || 1);
   const budgetSec = (Number.isFinite(opts.localMin) ? opts.localMin : LOCAL_BUDGET_MIN) * 60;
   const limit = Number.isFinite(opts.localLimit) ? opts.localLimit : LOCAL_LIMIT;
   const fixed = [], cand = [], toCi = [];
   for (const c of picked) {
     const k = kind.get(c);
+    if (k === 'song') { fixed.push(c); continue; }
+    // --full・PR では分けず、同じ一覧を丸ごと回す。新曲でも保存・ランキング・譜面の錠は手元に残す。
+    const locked = ['required', 'self'].includes(k) || PROTECT_RE.test(c);
+    const always = k === 'always' || k === 'costlyAlways';
+    const costly = opensBrowser(c) || times[c] >= 5;
+    if (!locked && (k === 'songFull' || (opts.newSongs?.length && !always &&
+        (costly || /^mode\/rhythm-/.test(c))))) { toCi.push(c); continue; }
+    if (!locked && always && opts.localMin === undefined && costly) { toCi.push(c); continue; }
     // ブラウザを開く検査のうち、変えた画面・部品と結びつかない物は CI へ(2026-12-06 社長「最近検査にめちゃくちゃ時間掛かってるけど全部必要なやつ？」)。
     //   ・ファイル名の語が当たっただけ(token。「assistant」「card」「beat」などの語で、無関係な画面の検査まで選ばれていた)。
     //     ブラウザを使わなくても SLOW_TOKEN_SEC 秒以上かかる物も同じ(「grow」の語で 8分の模擬戦の検査が選ばれていた)
     //   ・どの parts を変えても当たる FORCE の決まりだけで選ばれた(撮り比べ 12分 など。直していない画面を見る物)
-    //   保存/ランキング/譜面の錠・必須・いつも回す・直した検査そのもの・画面を絞った FORCE・変えた行の名前を見る・名指しで読む検査は今までどおり手元。
+    //   保存/ランキング/譜面の錠・必須・いつも回す短い検査・直した検査そのもの・画面を絞った FORCE・変えた行の名前を見る・名指しで読む検査は今までどおり手元。
     //   CI の「広い検査」(--changed --full)は分けずに全部回すので、見張る物は減らない
     const slow = opensBrowser(c) || (Number.isFinite(times[c]) && times[c] >= SLOW_TOKEN_SEC);
     if (!PROTECT_RE.test(c) && slow && (k === 'token' || (k === 'force' && plan.forceBroad && plan.forceBroad.has(c)))) { toCi.push(c); continue; }
-    if (['required', 'always', 'self', 'force'].includes(k) || PROTECT_RE.test(c)) fixed.push(c); else cand.push(c);
+    if (always || locked || k === 'force') fixed.push(c); else cand.push(c);
   }
   const score = c => {
     const k = kind.get(c), n = readers.get(c) || 0;
@@ -571,7 +615,7 @@ function printWhere(opts) {
   const w = opts.where;
   if (!w) return;
   if (!w.ci.length) { console.log(`\n回した場所: 選んだ ${w.local.length} 本を全部手元で回した${opts.full ? '(--full)' : ''}`); return; }
-  console.log(`\n回した場所: 手元 ${w.local.length} 本(必須・いつも回す・直した検査・保存/ランキング/譜面の錠 ${w.fixed} 本 + 変えた所に近い検査 ${w.local.length - w.fixed} 本・見込み ${Math.round(w.localSec / 60)}分) / GitHub の CI ${w.ci.length} 本(広く読まれるファイルを読む検査・ファイル名の語だけで当たった重い検査・撮り比べなど)`);
+  console.log(`\n回した場所: 手元 ${w.local.length} 本(必須・いつも回す短い検査・直した検査・保存/ランキング/譜面の錠 ${w.fixed} 本 + 変えた所に近い検査 ${w.local.length - w.fixed} 本・見込み ${Math.round(w.localSec / 60)}分) / GitHub の CI ${w.ci.length} 本(広く読まれるファイルを読む検査・ファイル名の語だけで当たった重い検査・撮り比べなど)`);
   console.log(`  CI の分は PR の「広い検査」ジョブ(compiled-check.yml)が --changed --full で回す。手元で全部回すなら --full(見込み ${Math.round(w.fullSec / 60)}分)・CI の分の名前は --plan`);
 }
 
@@ -930,7 +974,7 @@ function planLanes(commands, n, times = readTimes()) {
     const ownsShared = meta.ownServer && (/\b8899\b/.test(src) || /serve\.py['"]\s*\)\s*\]/.test(src));
     const browser = meta.needsPlaywright || meta.needsServer || meta.ownServer;
     const sec = Number.isFinite(times[c]) ? times[c] : (browser ? 30 : 2);
-    return { c, sec, ports: portsOf(src), solo: ownsShared || (browser && TIMING_SENSITIVE_RE.test(c)) };
+    return { c, sec, ports: portsOf(src), solo: ownsShared || needsSolo(c, browser) };
   });
   // 同じポートを使う検査をつなぐ(素朴な union-find)
   const parent = metas.map((_, i) => i);
@@ -966,7 +1010,7 @@ function shardPlan(commands, n, times = readTimes()) {
   return shards;
 }
 async function runParallel(commands, opts, wanted) {
-  const { lanes, solo, soloSec } = planLanes(commands, opts.parallel, opts.prTimes);
+  const { lanes, solo, soloSec } = planLanes(commands, opts.parallel, opts.prTimes || opts.localTimes);
   if (opts.plan) {
     lanes.forEach((l, i) => console.log(`組${i + 1}: ${l.commands.length}本・見込み${Math.round(l.sec / 60)}分`));
     console.log(`最後に1本ずつ: ${solo.length}本・見込み${Math.round(soloSec / 60)}分\n  ${solo.join('\n  ')}`);
@@ -1064,6 +1108,7 @@ async function runParallel(commands, opts, wanted) {
 
 // 元から落ちる検査のまとめ(今までの「合計 …」の行はそのまま。この行は足すだけ)
 function printKnownSummary(results, allBad, known, opts) {
+  require('./main-failures').printFailures(allBad, opts, failLinesOf);
   const kb = allBad.filter(r => r.knownFail);
   const reused = results.filter(r => r.reused).length;
   if (reused) console.log(`(うち前回この中身で OK だったので回さなかった検査 ${reused} 本)`);
@@ -1102,12 +1147,21 @@ async function main() {
     const stamps = stampOnlyFiles(rawFiles, opts.base);
     const files = rawFiles.filter(f => !stamps.has(f));
     const plan = planForChanges(files, areas, opts.wide, opts.limit, null, opts.wholeFile ? null : changedHunks(files, opts.base));
-    const heavy = opts.withHeavy ? [] : nightlyOnly(plan.picked, plan.kind, readTimes());
+    let heavy = opts.withHeavy ? [] : nightlyOnly(plan.picked, plan.kind, readTimes());
     if (heavy.length) { const hs = new Set(heavy); plan.picked = plan.picked.filter(c => !hs.has(c)); }
+    const songPlan = require('./mode/new-song-plan');
+    opts.newSongs = songPlan.additions(files, opts.base || 'origin/main');
+    songPlan.extend(plan, areas, opts.newSongs);
+    if (opts.newSongs.length) {
+      process.env.MH_NEW_SONG_CHECKS='1';
+      heavy=heavy.filter(c=>!plan.picked.includes(c));
+    }
+    if (opts.newSongs.length) console.log('新曲 '+opts.newSongs.join(' / ')+'。手元は追加曲と全体の軽い検査、PR は全曲を含む全体検査。');
     const { reasons, core, dropped, identSkipped } = plan;
     const src = files.filter(f => !GENERATED_RE.test(f));
     if (!opts.parallel && !opts.serial) opts.parallel = Math.max(1, Math.min(4, require('os').cpus().length));
     // 手元と CI に分ける(2026-12-05 r1205-033)。--full なら全部手元
+    if (!opts.full && !opts.shard) opts.localTimes = readLocalTimes();
     const split = opts.full ? null : splitLocal(plan, opts);
     opts.where = split ? split : { local: plan.picked, ci: [], fixed: plan.picked.length };
     const planned = opts.where.local;
@@ -1139,10 +1193,10 @@ async function main() {
         console.log(`\nGitHub の CI に回す検査 ${split.ci.length} 本(PR の「広い検査」ジョブが回す。手元で回すなら --full):`);
         for (const c of split.ci) console.log(`  ${c.padEnd(46)} ← ${reasons.get(c)}`);
       }
-      const times = readTimes();
+      const times = opts.localTimes || readTimes();
       const serialSec = picked.reduce((a, c) => a + (Number.isFinite(times[c]) ? times[c] : 5), 0);
       let est = `見込み(前回の実測): 1本ずつなら ${Math.round(serialSec / 60)}分`;
-      if (opts.parallel > 1) { const { lanes, soloSec } = planLanes(picked, opts.parallel, opts.prTimes); est += ` / ${lanes.length}組で同時に回すと ${Math.round((Math.max(0, ...lanes.map(l => l.sec)) + soloSec) / 60)}分`; }
+      if (opts.parallel > 1) { const { lanes, soloSec } = planLanes(picked, opts.parallel, opts.prTimes || opts.localTimes); est += ` / ${lanes.length}組で同時に回すと ${Math.round((Math.max(0, ...lanes.map(l => l.sec)) + soloSec) / 60)}分`; }
       console.log(`\n${est}`);
       console.log('実行するなら --plan を外してください。広げるなら --wide。');
       printWhere(opts);
@@ -1264,5 +1318,5 @@ function printGate(opts) {
 }
 
 // 選び方を見張る検査(run-checks-select-check.js)から読み込めるようにする。直接打ったときだけ回す
-module.exports = { nightlyOnly, NIGHTLY_ONLY_SEC, shardPlan, isBroadForceRule, opensBrowser, splitLocal, failLinesOf, PROTECT_RE, stampOnlyFiles, knownFailOf, normFailLine, readKnownFail, treeKey, changedHunks, planForChanges, planLanes, portsOf, scriptMeta, discoverAreas, FORCE_CHECKS, REQUIRED, GENERATED_RE, alwaysChecks };
+module.exports = { localTimes, nightlyOnly, NIGHTLY_ONLY_SEC, shardPlan, isBroadForceRule, opensBrowser, splitLocal, failLinesOf, PROTECT_RE, stampOnlyFiles, knownFailOf, normFailLine, readKnownFail, treeKey, changedHunks, planForChanges, planLanes, portsOf, scriptMeta, discoverAreas, FORCE_CHECKS, REQUIRED, GENERATED_RE, alwaysChecks };
 if (require.main === module) main().catch(e => { console.error('NG: run-checks 自体が失敗:', e && e.stack || e); process.exit(2); });
