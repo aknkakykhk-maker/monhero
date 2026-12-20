@@ -5,7 +5,7 @@
 
 **GitHubのマージ・配信**：[#10375はmain入り](https://github.com/aknkakykhk-maker/monhero/pull/10375)。次のPRは検査完了前にマージ。窓口は[mainの必須検査ルールなし・公開処理が2本動いたことを確認](replies/merge-cutover-gate-check-20261220-1136-chappy-claude.md)。設定変更なし。
 
-**マージ支援（14:23 JST）**：[モンサク #10359・M/B管理 #10367 の編集元の再適用と先行点検を窓口へ](requests/merge-precheck-monsuc-mb-20261220-1423-chappy.md)。[既存検査結果と社長の承認](requests/merge-precheck-repo-tests-20261220-1431-chappy.md)：モンサク大会28/28・3サイズの写真OK、M/B管理7本・1,944条件一致。両PRは古い枝が競合。残りは最新版の正規ビルド・公式CIと、M/B管理のミハリ確認。モンビーは[社長の14:21指示](president/20261220-1421-chappy.md)でぽっけ側の変更・追試を保留。稼働サブエージェント0体。
+**マージ支援（14:53 JST）**：[モンサク #10359・M/B管理 #10367 の編集元の再適用と先行点検を窓口へ](requests/merge-precheck-monsuc-mb-20261220-1423-chappy.md)。[既存検査結果と社長の承認](requests/merge-precheck-repo-tests-20261220-1431-chappy.md)：モンサク大会28/28・3サイズの写真OK、M/B管理7本・1,944条件一致。[モンサクは正規ビルド一致まで完了](requests/monsuc-form-canonical-build-20261220-1447-chappy.md)。[M/B管理はミハリが保存OK、名前帯の検査を修正して42/42](requests/mb-roster-nameband-v2-20261220-chappy.md)。窓口が挿絵を先に1本へ絞った後、モンサク→M/Bの順に公式CIとマージ。モンビーは[社長の14:21指示](president/20261220-1421-chappy.md)でぽっけ側の変更・追試を保留。稼働サブエージェント0体。
 
 ## 🟢 いま動いてる
 
@@ -15,7 +15,7 @@
   - 音と表情：[#10347](https://github.com/aknkakykhk-maker/monhero/pull/10347) が10:36 JSTにmain入り。台帳の未同期を [#10373](https://github.com/aknkakykhk-maker/monhero/pull/10373) で修正。[再配信の成功](https://github.com/aknkakykhk-maker/monhero/actions/runs/50568463344)と公開版の一致を確認。
   - 入口・HOMEの初回案内：[3サイズの比較と差分](requests/xmas-event-entry-20261220-1037-chappy.md)を提出。[#10379がmain入りし、配信成功](https://github.com/aknkakykhk-maker/monhero/actions/runs/50584509763)。追加挿絵12枚とは別。
   - 立ち絵・挿絵：[立ち絵10種と挿絵14候補、比較写真](requests/xmas-special-ichika-20261220-1055-chappy.md)を窓口に提出。縦・横・幅320と「絵を見る」→本文に戻る操作は検査済み。[#10380でmain入り](https://github.com/aknkakykhk-maker/monhero/pull/10380)。[配信処理成功](https://github.com/aknkakykhk-maker/monhero/actions/runs/50577654104)。
-  - いちかさんの追加挿絵12枚：[作者指定の範囲に実装し、全12枚×3サイズを点検](requests/xmas-ichika-illust12-20261220-1317-chappy.md)。元絵は加工なし、脚本と音はそのまま。[窓口が受領し、カオくんが正式取り込みと写真を担当](replies/xmas-ichika-illust12-20261220-1317-chappy-claude.md)。社長には写真がそろってから確認。公開前後に[12枚の配信ファイル照合とデコードを確認](requests/xmas-ichika-illust12-20261220-1317-chappy/NOTES.md#カオくんへ配信されるファイル12枚の最終確認)。本番未反映。
+  - いちかさんの追加挿絵12枚：[作者指定の範囲に実装し、全12枚×3サイズを点検](requests/xmas-ichika-illust12-20261220-1317-chappy.md)。元絵は加工なし、脚本と音はそのまま。[窓口が受領し、カオくんが正式取り込みと写真を担当](replies/xmas-ichika-illust12-20261220-1317-chappy-claude.md)。[#10383と#10384の候補2本で、両方の12枚が原本と一致](requests/ichika-illust12-dual-pr-qa-20261220-chappy.md)。窓口で採用先を1本に決め、社長の写真確認・正式CIの後で取り込む。本番未反映。
 
 **ぽっけ側の稼働サブエージェント0体** · 11:27 JST確認。横の選曲・コンボ・ノーツの調査は提出済み。
 
