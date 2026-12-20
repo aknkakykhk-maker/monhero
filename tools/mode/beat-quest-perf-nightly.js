@@ -34,15 +34,11 @@ const WATCH = ['monster-hero/src/parts/39-beat-quest', 'monster-hero/src/parts/8
   'monster-hero/src/parts/28-rhythm-', 'monster-hero/src/parts/29-rhythm-', 'monster-hero/src/parts/33-rhythm-', 'monster-hero/src/parts/14-audio',
   'monster-hero/data/rhythm-mode.js', 'monster-hero/index.html'];
 
-const git = (args, opts = {}) => spawnSync('git', args, { cwd: ROOT, encoding: opts.buffer ? 'buffer' : 'utf8', maxBuffer: 1 << 30 });
 
 // 2つの版で、見張るファイルのうち変わった物
 const site = require('../site-revision');
 function questChanges(base, head = null) {
-  if (!head) return site.differences(base).filter(f=>WATCH.some(w=>f.startsWith(w)));
-  const r = git(['diff', '--name-only', base, ...(head ? [head] : []), '--', 'monster-hero/src/parts', 'monster-hero/data/rhythm-mode.js', 'monster-hero/index.html']);
-  if (r.status !== 0) return null;
-  return r.stdout.split('\n').filter((f) => f && WATCH.some((w) => f.startsWith(w)));
+  return site.differences(base,head).filter(f=>WATCH.some(w=>f.startsWith(w)));
 }
 
 // 比べる元の版の配るフォルダを作る: 作業ツリーの monster-hero を写し(ハードリンク)、元と違うファイルだけ git から取り出して置き換える

@@ -33,8 +33,11 @@ function source(input) {
   text = replaceOne(text, /^window\.__mhBuildDate = '\d{4}-\d\d-\d\d \d\d:\d\d';$/gm,
     "window.__mhBuildDate = '0000-00-00 00:00';");
   text = replaceOne(text, /\n<script id="mh-rhythm-counts">[\s\S]*?<\/script>/g, '');
-  return text.replace(/(<script src="data\/[^"?]+\.js\?v=|<link rel="stylesheet" href="tailwind\.css\?v=)[0-9a-f]{12}"/g,
+  text = text.replace(/(<script src="data\/[^"?]+\.js\?v=|<link rel="stylesheet" href="tailwind\.css\?v=)[0-9a-f]{12}"/g,
     (_, prefix) => prefix + '000000000000"');
+  const styles = html => html.match(/<style[^>]*>[\s\S]*?<\/style>/g);
+  assert.deepEqual(styles(text),styles(input),'編集元と配信するHTMLの装飾が違います');
+  return text;
 }
 function listSite(dir) {
   function walk(rel) {

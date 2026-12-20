@@ -72,7 +72,7 @@ html,body{margin:0;padding:0;background:#000}
   catch{try{playwright=require('playwright');}catch{console.log('SKIP: playwright が入っていないので実測できません');process.exit(0);}}
 
   const nowHtml=fs.readFileSync(path.join(ROOT,'monster-hero/index.html'),'utf8');
-  const baseHtml=require('../site-revision').readAt(BASE,'monster-hero/index.html').toString();
+  const baseHtml=require('../site-revision').htmlSourceAt(BASE);
 
   const nowStyle=styleOf(nowHtml),baseStyle=styleOf(baseHtml);
   check('index.html から <style> を取り出せている',nowStyle.length>1000&&baseStyle.length>1000,

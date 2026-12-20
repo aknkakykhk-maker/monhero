@@ -40,7 +40,11 @@ try {
   const start=1797800000;
   const old=commit('移行前',start);
   fs.copyFileSync(path.join(__dirname,'site-time.js'),name('tools/site-time.js'));
+  for (const file of ['site-proof.js','site-revision.js']) fs.copyFileSync(path.join(__dirname,file),name('tools/'+file));
   const clock=require(name('tools/site-time'));
+  const {htmlSourceAt}=require(name('tools/site-revision'));
+  assert.equal(htmlSourceAt(old),html);
+  assert.throws(()=>source(html.replace('>1</script>','><style>html{}</style></script>')),/装飾/);
   const template=source(html);
   assert.ok(template.includes('color:white') && !template.includes('012345'));
   assert.throws(()=>source(html+html));
@@ -52,6 +56,7 @@ try {
   const moved=commit('移行',start+300);
   assert.equal(clock.asJst(clock.at(old)),'2026-12-20 04:30');
   assert.equal(clock.at(moved),clock.at(old));
+  assert.equal(htmlSourceAt(moved),template);
   write('tools/doc.md','資料');
   assert.equal(clock.at(commit('資料',start+450)),clock.at(old));
   write('monster-hero/input.js','2');
@@ -64,6 +69,9 @@ try {
   write('index.html','別の入口');
   const head=commit('入口',start+900);
   assert.equal(clock.at(head),start+900);
+  assert.equal(htmlSourceAt(head),template.replace('white','blue'));
+  assert.equal(htmlSourceAt(old),html);
+  assert.throws(()=>htmlSourceAt('unknown'));
   assert.throws(()=>clock.at('unknown'));
   const shallow=path.join(temp,'shallow');
   run(['clone','-q','--depth=1',require('node:url').pathToFileURL(dir).href,shallow]);

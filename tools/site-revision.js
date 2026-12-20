@@ -114,16 +114,19 @@ function revision(ref) {
   return result;
 }
 // 手書き部分と、作ったあとの実際の差の和集合。旧方式の追跡解除だけは画面の変更ではない。
-function differences(ref) {
+function differences(ref,otherRef) {
   const base = revision(ref);
+  const other = otherRef ? revision(otherRef) : null;
   const changed = new Set([
-    ...list(git(['diff','--no-renames','--name-only','-z',base.sha,'--',...runtime])),
-    ...list(git(['ls-files','--others','--exclude-standard','-z','--',...runtime]))
+    ...list(git(['diff','--no-renames','--name-only','-z',base.sha,...(other ? [other.sha] : []),'--',...runtime])),
+    ...(other ? [] : list(git(['ls-files','--others','--exclude-standard','-z','--',...runtime])))
   ]);
-  const both = new Set([...generatedFiles(root),...base.files,...[...base.tracked].filter(generated)]);
+  const outputs = rev => [...rev.files,...[...rev.tracked].filter(generated)];
+  const both = new Set([...outputs(base),...(other ? outputs(other) : generatedFiles(root))]);
   for (const f of both) {
     const old = base.get(f);
-    if (old && fs.existsSync(path.join(root,f)) && old.equals(read(root,f))) changed.delete(f);
+    const now = other ? other.get(f) : fs.existsSync(path.join(root,f)) && read(root,f);
+    if (old && now && old.equals(now)) changed.delete(f);
     else changed.add(f);
   }
   return [...changed].sort();
@@ -149,4 +152,10 @@ function readAt(ref,f) {
   if (!data) throw Error('比較元にありません '+sha+' '+f);
   return data;
 }
-module.exports = {revision,differences,generatedFiles,diffLines,readAt};
+// 装飾の検査は style 要素だけを読む。本文は編集元と同じことを組み立て時にも確かめる。
+function htmlSourceAt(ref) {
+  const sha = clock.commit(ref);
+  const file = clock.tracked(sha,clock.template) ? clock.template : 'monster-hero/index.html';
+  return git(['show',sha+':'+file]).toString();
+}
+module.exports = {revision,differences,generatedFiles,diffLines,readAt,htmlSourceAt};
