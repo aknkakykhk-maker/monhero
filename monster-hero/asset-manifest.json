@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "id": "4778a1383f23",
-  "packs": {"beat":{"bytes":411847440,"count":298},"battle":{"bytes":533791403,"count":3182},"card":{"bytes":38085297,"count":1046},"all":{"bytes":983724140,"count":4526},"core":{"bytes":52918928,"count":102}},
+  "id": "bd35a31559c2",
+  "packs": {"beat":{"bytes":411847440,"count":298},"battle":{"bytes":533791403,"count":3182},"card":{"bytes":38085297,"count":1046},"all":{"bytes":983724140,"count":4526},"core":{"bytes":52921110,"count":102}},
   "files": {
     "audio/bgm-4u-hitasura.mp3": {"v":"f4fb42472438","size":1446380,"pack":"beat"},
     "audio/bgm-against-my-own-shadow.mp3": {"v":"b43d691d4773","size":2833344,"pack":"beat"},
@@ -4529,7 +4529,7 @@
     "images/xmas-special-2026/t02.webp": {"v":"2ff58063de94","size":581644,"pack":"battle"},
     "images/xmas-special-2026/weak.webp": {"v":"6cb1143101f1","size":38110,"pack":"battle"},
     "images/xmas-special-2026/worry.webp": {"v":"2dbddce98222","size":46924,"pack":"battle"},
-    "tailwind.css": {"v":"b64878841670","size":324534,"pack":"core"},
+    "tailwind.css": {"v":"ece703acb02d","size":324534,"pack":"core"},
     "vendor/react.production.min.js": {"v":"18","size":10751,"pack":"core"},
     "vendor/react-dom.production.min.js": {"v":"18","size":131835,"pack":"core"},
     "data/images/images-ally.js": {"v":"ee90f1ab6cdb","size":134793,"pack":"core"},
@@ -4549,7 +4549,7 @@
     "data/help.js": {"v":"e72b1904fa7c","size":1144695,"pack":"core"},
     "data/mhsave-backup.js": {"v":"7845a4fd261f","size":16120,"pack":"core"},
     "data/rhythm-step3-release.js": {"v":"ae1d7f73f23a","size":8517,"pack":"core"},
-    "data/assistants.js": {"v":"62f6ce1dd7ca","size":2903786,"pack":"core"},
+    "data/assistants.js": {"v":"9a8d0e75293b","size":2905968,"pack":"core"},
     "data/card-battle-cards.js": {"v":"a1453d49f17e","size":124624,"pack":"core"},
     "data/assistant-masmon-techs.js": {"v":"6b322fea8e39","size":125972,"pack":"core"},
     "data/assistant-life-rel-talks.js": {"v":"cde51ded5428","size":225977,"pack":"core"},
