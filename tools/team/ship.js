@@ -128,10 +128,11 @@ function refusalKind(text) {
 }
 
 // ---- 送る(時間切れ・通信の失敗はやり直す) --------------------------------
-function push(branch) {
+function push(branch, confirmTurn) {
   let last = '';
   for (let i = 0; i < 5; i++) {
     if (i) { say(`  送り直し ${i} 回目(${2 ** i} 秒待ち)`); sleep(2 ** i); }
+    confirmTurn();
     const r = run('git', ['push', '-u', 'origin', branch], { timeout: 180000 });
     if (r.ok) return;
     last = r.timedOut ? '時間切れ(180秒)' : tail(r.err, 4);
@@ -246,14 +247,23 @@ function main() {
   if (needKensa && approved && (localHead(branch) !== before || pr?.head.sha !== before))
     stop('確認後に版が変わったか、確認対象のPRがありません。--no-merge で送り、ミハリにその版の確認を頼んでください');
   const mayMerge = !o.flags.has('--no-merge') && (!needKensa || approved);
+  const confirmTurn = () => {
+    // 台帳の専用手順では送信の途中で新しく枝を作る。
+    if (o.flags.has('--ledger')) return;
+    const sha = localHead(branch);
+    try { require('./merge-queue').checkTurn(readGitHub, slug, branch, sha, pr?.number); }
+    catch (e) { stop('最終送信の順番を確認できません。' + e.message); }
+    if (localHead(branch) !== sha) stop('順番の確認中に手元の版が変わりました');
+  };
 
   perfNote();
-  say(`② 送る(${branch})`); push(branch);
+  say(`② 送る(${branch})`); push(branch, confirmTurn);
 
   // PR(開いている物があれば使う)
   if (!pr) {
     let body = o.val['--body-file'] ? fs.readFileSync(path.resolve(ROOT, o.val['--body-file']), 'utf8') : git('log', '--reverse', '--format=- %s', 'origin/main..HEAD').out.split('\n').filter(l => !/^- origin\/main を取り込む/.test(l)).slice(0, 20).join('\n');
     if (needKensa || postKensa) body += `\n\n${gateText}`;
+    confirmTurn();
     const c = gh([`repos/${slug}/pulls`, '-f', `title=${o.title}`, '-f', `head=${branch}`, '-f', 'base=main', '-f', `body=${body}`]);
     if (!c.ok || !c.json || !c.json.number) stop(`PR を作れません。\n${tail(c.text, 6)}`);
     pr = c.json;
@@ -274,7 +284,7 @@ function main() {
     if (dirtyFiles('tools/team/requests.json').length) {
       if (!git('add', '--', 'tools/team/requests.json').ok ||
           !git('commit', '-m', `追跡表: ${o.val['--done'].replace(/,/g, '・')} 完了(#${n})`).ok) stop('追跡表をコミットできません');
-      push(branch);
+      push(branch, confirmTurn);
       say(`  追跡表: ${o.val['--done']} → 完了(#${n})`);
     }
   }
@@ -302,11 +312,12 @@ function main() {
       const after = gate.judge({});
       if (needKensa || after.mergeNeed)
         stop('取り込み後の版でミハリの確認が必要です。ship --no-merge で更新し、再確認を頼んでください。');
-      push(branch);
+      push(branch, confirmTurn);
       if (after.postNeed) { postKensa = true; gateText = gate.format(after); }
       continue;
     }
     if (state !== 'ok') stop('CI の結果が分かりません');
+    confirmTurn();
     const m = gh(['-X', 'PUT', `repos/${slug}/pulls/${n}/merge`, '-f', 'merge_method=squash', '-f', `sha=${sha}`]);
     if (m.ok && m.json && m.json.merged) { merged = m.json; mergedHead = sha; break; }
     if (refusalKind(m.text) !== 'retry') stop(`GitHub がマージを断りました(ぶつかり以外の理由)。PR #${n} は開いたまま。\n${tail(m.text, 6)}\n→ 同じ命令を繰り返さず、この文を報告に書いて窓口へ`);

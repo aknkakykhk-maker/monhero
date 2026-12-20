@@ -326,6 +326,20 @@ for (const d of loadDepts()) {
       : route.endsWith('event=pull_request&head_sha=' + 'a'.repeat(40) + '&per_page=1') ? runs : null, 'org/repo', now);
     const done = row('a', 'マージ済み') + row('p', '保留') + row('z', '取下げ');
     const wait = row('b', '準備済み') + row('c', '準備済み');
+    const sending = row('b', '処理中');
+    const recorded = sending.replace('未作成', '[#12](https://github.com/org/repo/pull/12)');
+    const allowed = (rows, number) => {
+      const file = { encoding: 'base64', content: Buffer.from(header + rows).toString('base64') };
+      try {
+        queue.checkTurn(url => url.endsWith('/queue/merge.md?ref=chappy%2Fbeat-quest-handoff') && rows && file,
+          'org/repo', 'work/b', 'a'.repeat(40), number);
+        return true;
+      } catch { return false; }
+    };
+    ok(allowed(done + sending) && allowed(recorded, 12) && !allowed(recorded, 11) && !allowed(sending, 12) &&
+      !allowed(recorded) && !allowed('') && !allowed(wait) && !allowed(row('c', '処理中')) &&
+      !allowed(sending + row('c', '処理中')) && !allowed(sending.replace('a'.repeat(40), 'b'.repeat(40))),
+      '⑨ ship: 順番表にある唯一の処理中の枝・先端・PRが今回と同じときだけ送れること');
     const q = read(done + wait, []);
     const print = queue => pat.format({ ok: true, prs: [], main: [], queue });
     ok(q.waiting.length === 2 && q.waiting[0].readyMin === 90 && q.lastMergeMin === 5 &&

@@ -34,12 +34,29 @@ function inspect(text, now) {
   return { active: active[0] || null, waiting, lastMergeMin };
 }
 
+function readTable(gh, slug) {
+  const file = gh('repos/' + slug + '/' + source);
+  if (!file?.content || file.encoding !== 'base64') throw Error('引き継ぎ枝の順番表を取得できません');
+  return Buffer.from(file.content, 'base64').toString('utf8');
+}
+
+// 送る直前には表を毎回取り直す。順番を変えたり、古い版を自動的に書き換えたりしない。
+function checkTurn(gh, slug, branch, sha, number) {
+  const text = readTable(gh, slug);
+  const { active } = inspect(text, Date.now());
+  const rows = text.split(/\r?\n/).filter(l => l.trimStart().startsWith('|'));
+  if (!rows.every(l => l.startsWith('| ') && l.endsWith(' |') && l.split(' | ').length === 9))
+    throw Error('順番表の行の形を確認してください');
+  if (!active || active.branch !== branch) throw Error('自分の作業枝だけが処理中のときに送信してください');
+  if (active.sha !== sha) throw Error('順番表と手元の先端が違います。最新版の検査と表の更新を確認してください');
+  const pr = number ? '[#' + number + '](https://github.com/' + slug + '/pull/' + number + ')' : '未作成';
+  if (active.pr !== pr) throw Error('順番表と作業枝のPR番号が違います。送信を止めて確認してください');
+}
+
 function collect(gh, slug, now) {
   try {
     const base = 'repos/' + slug + '/';
-    const file = gh(base + source);
-    if (!file?.content || file.encoding !== 'base64') throw Error('引き継ぎ枝の順番表を取得できません');
-    const q = inspect(Buffer.from(file.content, 'base64').toString('utf8'), now);
+    const q = inspect(readTable(gh, slug), now);
     const first = q.active || q.waiting[0];
     if (first) {
       // 表が「未作成」でも、送信後の書き戻し中かもしれない。先頭の枝を直接照合する。
@@ -85,4 +102,4 @@ function format(q) {
   return lines.join('\n');
 }
 
-module.exports = { inspect, collect, format };
+module.exports = { inspect, collect, format, checkTurn };
