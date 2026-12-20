@@ -1,0 +1,264 @@
+{
+ "chromium": "5cacda4ec89891446675365695b16e659d18a328",
+ "webkit": "9db9fc9809bb7e5b10b7642dce58251f6a16f466",
+ "sizes": [
+  {
+   "width": 320,
+   "height": 568,
+   "complete": true,
+   "memoryLines": 22,
+   "episodes": [
+    {
+     "id": "bq_ch1_ep9",
+     "rows": 30,
+     "chromium": [
+      54,
+      4
+     ],
+     "webkit": [
+      54,
+      4
+     ],
+     "samePages": true
+    },
+    {
+     "id": "bq_ch2_ep8",
+     "rows": 23,
+     "chromium": [
+      30,
+      4
+     ],
+     "webkit": [
+      30,
+      4
+     ],
+     "samePages": true
+    },
+    {
+     "id": "bq_ch3_ep8",
+     "rows": 28,
+     "chromium": [
+      41,
+      5
+     ],
+     "webkit": [
+      41,
+      5
+     ],
+     "samePages": true
+    },
+    {
+     "id": "bq_ch4_ep7",
+     "rows": 22,
+     "chromium": [
+      32,
+      3
+     ],
+     "webkit": [
+      32,
+      3
+     ],
+     "samePages": true
+    },
+    {
+     "id": "bq_ch5_ep9",
+     "rows": 25,
+     "chromium": [
+      33,
+      4
+     ],
+     "webkit": [
+      33,
+      4
+     ],
+     "samePages": true
+    },
+    {
+     "id": "bq_ch6_ep5",
+     "rows": 23,
+     "chromium": [
+      35,
+      3
+     ],
+     "webkit": [
+      35,
+      3
+     ],
+     "samePages": true
+    }
+   ]
+  },
+  {
+   "width": 390,
+   "height": 844,
+   "complete": true,
+   "memoryLines": 22,
+   "episodes": [
+    {
+     "id": "bq_ch1_ep9",
+     "rows": 30,
+     "chromium": [
+      35,
+      4
+     ],
+     "webkit": [
+      35,
+      4
+     ],
+     "samePages": true
+    },
+    {
+     "id": "bq_ch2_ep8",
+     "rows": 23,
+     "chromium": [
+      23,
+      4
+     ],
+     "webkit": [
+      23,
+      4
+     ],
+     "samePages": true
+    },
+    {
+     "id": "bq_ch3_ep8",
+     "rows": 28,
+     "chromium": [
+      28,
+      4
+     ],
+     "webkit": [
+      28,
+      4
+     ],
+     "samePages": true
+    },
+    {
+     "id": "bq_ch4_ep7",
+     "rows": 22,
+     "chromium": [
+      23,
+      3
+     ],
+     "webkit": [
+      23,
+      3
+     ],
+     "samePages": true
+    },
+    {
+     "id": "bq_ch5_ep9",
+     "rows": 25,
+     "chromium": [
+      25,
+      4
+     ],
+     "webkit": [
+      25,
+      4
+     ],
+     "samePages": true
+    },
+    {
+     "id": "bq_ch6_ep5",
+     "rows": 23,
+     "chromium": [
+      24,
+      3
+     ],
+     "webkit": [
+      24,
+      3
+     ],
+     "samePages": true
+    }
+   ]
+  },
+  {
+   "width": 844,
+   "height": 390,
+   "complete": true,
+   "memoryLines": 22,
+   "episodes": [
+    {
+     "id": "bq_ch1_ep9",
+     "rows": 30,
+     "chromium": [
+      31,
+      4
+     ],
+     "webkit": [
+      31,
+      4
+     ],
+     "samePages": true
+    },
+    {
+     "id": "bq_ch2_ep8",
+     "rows": 23,
+     "chromium": [
+      23,
+      4
+     ],
+     "webkit": [
+      23,
+      4
+     ],
+     "samePages": true
+    },
+    {
+     "id": "bq_ch3_ep8",
+     "rows": 28,
+     "chromium": [
+      28,
+      4
+     ],
+     "webkit": [
+      28,
+      4
+     ],
+     "samePages": true
+    },
+    {
+     "id": "bq_ch4_ep7",
+     "rows": 22,
+     "chromium": [
+      22,
+      3
+     ],
+     "webkit": [
+      22,
+      3
+     ],
+     "samePages": true
+    },
+    {
+     "id": "bq_ch5_ep9",
+     "rows": 25,
+     "chromium": [
+      25,
+      4
+     ],
+     "webkit": [
+      25,
+      4
+     ],
+     "samePages": true
+    },
+    {
+     "id": "bq_ch6_ep5",
+     "rows": 23,
+     "chromium": [
+      23,
+      3
+     ],
+     "webkit": [
+      23,
+      3
+     ],
+     "samePages": true
+    }
+   ]
+  }
+ ]
+}

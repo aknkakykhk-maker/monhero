@@ -1,0 +1,11 @@
+--- a/screens.cjs
++++ b/screens.cjs
+@@ -103,6 +103,8 @@
+  finally{save()}
+  check(W+'x'+H+' 回想から6話',out.complete&&out.episodes.length===epis.length&&out.issues.length===0,out.issues.length);
+ }
++replace("  const browser = await chromium.launch(fs.existsSync('/opt/pw-browsers/chromium') ? { executablePath: '/opt/pw-browsers/chromium' } : {});","  const browser = await require(path.join(ROOT,'tools/node_modules/playwright')).webkit.launch({executablePath:process.env.WK_BIN});console.log('WebKit',browser.version());");
++replace('isMobile: W < 600','isMobile: true');
+ replace('const PORT = 8961;', 'const PORT = '+Number(process.env.MEMORY_PORT||18361)+';');
+ replace("s.listen(PORT, () => r(s))","s.listen(PORT, '127.0.0.1', () => r(s))");
+ replace('http://localhost:', 'http://127.0.0.1:');

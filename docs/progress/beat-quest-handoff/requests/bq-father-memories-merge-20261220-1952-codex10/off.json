@@ -1,0 +1,68 @@
+[
+  {
+    "tag": "320x568-new",
+    "grid": true,
+    "buttons": 7,
+    "trial": false,
+    "entry": 0,
+    "quest": false,
+    "preview": null,
+    "story": false,
+    "err": []
+  },
+  {
+    "tag": "320x568-old",
+    "grid": true,
+    "buttons": 7,
+    "trial": false,
+    "entry": 0,
+    "quest": false,
+    "preview": null,
+    "story": false,
+    "err": []
+  },
+  {
+    "tag": "390x844-new",
+    "grid": true,
+    "buttons": 7,
+    "trial": false,
+    "entry": 0,
+    "quest": false,
+    "preview": null,
+    "story": false,
+    "err": []
+  },
+  {
+    "tag": "390x844-old",
+    "grid": true,
+    "buttons": 7,
+    "trial": false,
+    "entry": 0,
+    "quest": false,
+    "preview": null,
+    "story": false,
+    "err": []
+  },
+  {
+    "tag": "844x390-new",
+    "grid": true,
+    "buttons": 7,
+    "trial": false,
+    "entry": 0,
+    "quest": false,
+    "preview": null,
+    "story": false,
+    "err": []
+  },
+  {
+    "tag": "844x390-old",
+    "grid": true,
+    "buttons": 7,
+    "trial": false,
+    "entry": 0,
+    "quest": false,
+    "preview": null,
+    "story": false,
+    "err": []
+  }
+]
