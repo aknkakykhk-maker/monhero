@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 13ec73722b65f28c
+// generated-sha256: 435cf0bd9f231d14
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -95047,7 +95047,7 @@ function xmasForm(n,i) {
   }
   return n<5 || (n===5 && i<353) || n===14 || (n===12 && i>=35 && i<133) ? 'halo' : 'flowers';
 }
-const XmasSpecial = ({onClose}) => {
+const XmasSpecial = ({onClose,onSpecialBgm}) => {
   const [book,setBook] = useState(null);
   const [progress,setProgress] = useState(xmasRestore);
   const [reading,setReading] = useState(false);
@@ -95084,7 +95084,7 @@ const XmasSpecial = ({onClose}) => {
   const n = chapter+1;
   const rows = book?.[chapter][1];
   const i = rows && line<rows.length ? line : 0;
-  const [body,who,scene,music,se] = rows?.[i] || [];
+  const [body,who,scene,,se] = rows?.[i] || [];
   const cg = xmasCuts[n]?.find(([a,b])=>i>=a && i<=b)?.[2]
     || xmasIchikaCgCuts[n]?.find(([a,b])=>i>=a && i<b)?.[2];
   const insertFile=reading && !cg ? xmasIchikaFile(n,i) : null;
@@ -95113,7 +95113,7 @@ const XmasSpecial = ({onClose}) => {
       setReading(false);setHide(false);
     }
   };
-  useXmasSpecialSound(reading,music,se,chapter,i);
+  useXmasSpecialSound(reading,se,chapter,i,onSpecialBgm);
   return <div className="mh-flower">
     <style>{`
       .mh-flower{position:fixed;inset:0;z-index:90;isolation:isolate;display:flex;flex-direction:column;color:#fff9e7;background:radial-gradient(ellipse at top,#325981,#101932 75%);padding:max(env(safe-area-inset-top),6px) max(env(safe-area-inset-right),10px) max(env(safe-area-inset-bottom),10px) max(env(safe-area-inset-left),10px);font-weight:700}
@@ -95508,78 +95508,38 @@ function XmasIllustration({n,i,scene,who,body,cg,hide}) {
     </>}
   </div>;
 }
-// 事件簿と同じく、場面の曲と途中の切り替えを本文の段落番号（0始まり）で固定する。
-// 同じ曲が続く境目は省略。silence は即時停止、fade は余韻を残して停止。表紙と目次は無音。
-const xmasSpecialBgm = {
-  1:[ // 第1話「待ちに待ったクリスマス」
-    [0,'silence'], [11,'original_prep'], [113,'nv_snowfall'], [120,'silence'],
-    [128,'original_profile'], [144,'silence'], [178,'original_profile']
-  ],
-  2:[ // 第2話「雪だるま作り」
-    [0,'original_profile'], [16,'original_prep'], [79,'original_home'], [144,'silence'],
-    [151,'original_profile'], [194,'original_home'], [295,'original_profile']
-  ],
-  3:[ // 第3話「たぬきと羊の練習試合」
-    [0,'original_prep'], [94,'silence'], [100,'original_battle'], [189,'silence'],
-    [201,'original_profile'], [240,'original_prep'], [270,'fade'], [290,'original_profile']
-  ],
-  4:[ // 第4話「今日は何して遊ぼう？」
-    [0,'original_profile'], [9,'original_prep'], [84,'original_home'], [153,'silence'],
-    [187,'original_profile'], [238,'nv_snowfall'], [257,'silence'], [263,'nv_snowfall'],
-    [284,'silence'], [310,'nv_snowfall'], [324,'silence']
-  ],
-  5:[ // 第5話「お揃いの花の輪」
-    [0,'silence'], [71,'original_profile'], [81,'original_home'], [91,'silence'],
-    [122,'original_profile'], [145,'silence'], [152,'melo_erfolg_piano'], [209,'silence'],
-    [226,'original_prep'], [283,'fade'], [294,'original_profile'], [353,'nv_snowfall'],
-    [369,'silence']
-  ],
-  6:[ // 第6話「メリークリスマス！」
-    [0,'original_prep'], [51,'original_home'], [144,'silence'], [151,'original_home'],
-    [193,'original_prep'], [294,'silence'], [295,'melo_sparkling_pink_overture'],
-    [318,'original_prep'], [380,'original_profile'], [419,'silence'],
-    [423,'melo_sparkling_pink_overture']
-  ],
-  7:[ // 第7話「ずっと一緒に」
-    [0,'melo_sparkling_pink_overture'], [19,'silence'], [29,'original_prep'], [60,'silence'],
-    [68,'original_profile'], [103,'silence'], [122,'nv_snowfall'], [156,'silence'],
-    [192,'melo_erfolg_piano'], [223,'silence'], [230,'original_profile']
-  ],
-  8:[ // 第8話「小さな足跡」
-    [0,'original_profile'], [59,'fade'], [105,'original_profile'], [134,'melo_erfolg_piano'],
-    [153,'fade'], [200,'melo_erfolg_piano'], [248,'silence'], [290,'melo_erfolg_piano'],
-    [306,'silence']
-  ],
-  9:[ // 第9話「もう一度、あの温もりを」
-    [0,'silence'], [45,'melo_erfolg_piano'], [77,'fade'], [125,'melo_dullahan_clockwork_alt'],
-    [151,'silence'], [176,'melo_dullahan_clockwork_alt'], [240,'silence'], [293,'senjou_no_shippuu'],
-    [319,'silence']
-  ],
-  10:[ // 第10話「守りたいもの」
-    [0,'silence'], [17,'melo_dullahan_clockwork_alt'], [43,'senjou_no_shippuu'], [57,'fade'],
-    [81,'senjou_no_shippuu'], [166,'silence'], [192,'melo_dullahan_clockwork_alt'],
-    [212,'melo_erfolg_piano'], [260,'melo_dullahan_clockwork_alt'], [290,'silence']
-  ],
-  11:[ // 第11話「氷華の幻影」
-    [0,'silence'], [13,'melo_erfolg_piano'], [111,'silence'], [121,'senjou_no_shippuu'],
-    [166,'silence'], [183,'melo_dullahan_clockwork_alt'], [221,'fade'], [237,'makutsu_no_senritsu'],
-    [277,'silence'], [306,'original_profile'], [326,'silence']
-  ],
-  12:[ // 第12話「わたしだけの居場所」
-    [0,'silence'], [6,'melo_erfolg_piano'], [35,'silence'], [59,'original_profile'], [84,'silence'],
-    [99,'melo_erfolg_piano'], [112,'silence'], [120,'melo_erfolg_piano'], [140,'silence'],
-    [147,'nv_snowfall'], [205,'original_profile']
-  ],
-  13:[ // エピローグ「だいすき」
-    [0,'silence'], [11,'original_profile'], [21,'fade'], [50,'melo_erfolg_piano'],
-    [73,'original_home'], [108,'silence'], [115,'nv_snowfall']
-  ],
-  14:[ // エピソードゼロ「あしたも」
-    [0,'original_profile'], [44,'silence'], [74,'original_profile'], [80,'silence'],
-    [97,'original_profile'], [104,'silence'], [146,'melo_erfolg_piano'], [158,'silence'],
-    [190,'melo_dullahan_clockwork_alt'], [206,'silence']
-  ],
+// 本文の段落は0始まり。直前の再生状態ではなく、開いた位置から曲と場所の音を決める。
+// xmas-special-score:start
+const xmasSpecialScore = {
+  cover: "original_title",
+  episodes: {
+    "1": [[0,"silence","snowMorning"],[11,"original_prep","none"],[46,"silence","room"],[96,"original_home","none"],[113,"original_title","none"],[120,"silence","none"],[128,"silence","snowMorning"],[144,"silence","none"],[178,"original_home","none"]],
+    "2": [[0,"silence","snowMorning"],[16,"original_prep","none"],[79,"original_home","none"],[144,"silence","none"],[152,"silence","snowMorning"],[194,"original_home","none"],[264,"silence","snowMorning"]],
+    "3": [[0,"original_prep","none"],[66,"silence","snowMorning"],[100,"original_battle","none"],[159,"silence","snowMorning"],[175,"silence","none"],[201,"original_home","none"],[270,"silence","snowMorning"]],
+    "4": [[0,"silence","snowMorning"],[9,"original_prep","none"],[45,"silence","room"],[84,"original_home","none"],[153,"silence","none"],[187,"silence","snowMorning"],[238,"original_title","none"],[257,"silence","none"],[263,"original_title","none"],[284,"silence","none"],[310,"original_title","none"],[324,"silence","none"],[353,"silence","snowMorning"],[362,"silence","room"]],
+    "5": [[0,"silence","none"],[71,"original_prep","none"],[81,"original_home","none"],[91,"silence","none"],[113,"silence","snowMorning"],[145,"silence","room"],[191,"silence","snowMorning"],[226,"original_prep","none"],[283,"silence","room"],[294,"silence","none"],[353,"original_home","none"],[369,"silence","none"]],
+    "6": [[0,"original_prep","none"],[51,"original_home","none"],[82,"silence","fire"],[105,"original_prep","none"],[144,"silence","none"],[151,"original_home","none"],[193,"original_prep","none"],[259,"original_home","none"],[280,"silence","none"],[295,"melo_sparkling_pink_overture","none"],[318,"original_prep","none"],[380,"silence","room"],[419,"silence","none"],[423,"melo_sparkling_pink_overture","none"]],
+    "7": [[0,"melo_sparkling_pink_overture","none"],[19,"silence","none"],[29,"original_prep","none"],[60,"silence","none"],[122,"original_title","none"],[156,"silence","none"],[171,"silence","fire"],[216,"silence","room"],[223,"silence","snowMorning"],[230,"silence","room"]],
+    "8": [[0,"silence","room"],[32,"original_home","none"],[59,"silence","snowMorning"],[105,"original_prep","none"],[117,"silence","room"],[216,"original_home","none"],[231,"silence","room"],[248,"silence","none"],[306,"silence","room"],[322,"silence","snowMorning"]],
+    "9": [[0,"silence","none"],[28,"silence","snowMorning"],[56,"silence","room"],[106,"silence","snowMorning"],[125,"original_prep","none"],[151,"silence","none"],[211,"senjou_no_shippuu","none"],[240,"silence","none"],[293,"original_battle","none"],[319,"silence","snowMorning"]],
+    "10": [[0,"silence","none"],[20,"original_battle","none"],[57,"silence","snowMorning"],[81,"senjou_no_shippuu","none"],[165,"silence","none"],[195,"original_battle","none"],[212,"silence","snowMorning"],[275,"senjou_no_shippuu","none"],[290,"silence","none"]],
+    "11": [[0,"silence","snowMorning"],[20,"silence","none"],[48,"silence","snowMorning"],[100,"original_battle","none"],[165,"silence","snowMorning"],[202,"senjou_no_shippuu","none"],[235,"silence","none"],[259,"silence","snowMorning"],[325,"silence","none"]],
+    "12": [[0,"silence","snowMorning"],[35,"silence","none"],[62,"original_home","none"],[85,"silence","none"],[140,"silence","snowMorning"],[153,"original_home","none"],[172,"silence","snowMorning"],[205,"original_home","none"],[247,"silence","snowMorning"]],
+    "13": [[0,"silence","room"],[11,"original_home","none"],[21,"silence","room"],[73,"original_home","none"],[107,"silence","snowMorning"]],
+    "14": [[0,"original_home","none"],[31,"silence","room"],[44,"silence","none"],[74,"silence","room"],[80,"silence","none"],[97,"silence","room"],[114,"silence","none"],[146,"silence","room"],[158,"silence","none"],[190,"silence","room"],[206,"silence","snowMorning"]]
+  }
 };
+// xmas-special-score:end
+const xmasSpecialSilentCue = [0,'silence','none'];
+function xmasSpecialCueAt(reading,episode,i) {
+  if (!reading) return [0,xmasSpecialScore.cover,'none'];
+  let cue=xmasSpecialSilentCue;
+  for (const row of xmasSpecialScore.episodes[episode] || []) {
+    if (row[0]>i) break;
+    cue=row;
+  }
+  return cue;
+}
 // [音源, dB]。台本に音の指定がある7か所は元の音源を優先し、音量だけ合わせる。
 const xmasSpecialFx = {
   1:{
@@ -95648,34 +95608,25 @@ const xmasSpecialFx = {
     223:['audio/se-xmas-gust.mp3',-12]
   },
 };
-function useXmasSpecialSound(reading,music,se,chapter,i) {
-  const original=useRef(null);
-  const pending=useRef(null);
+function useXmasSpecialSound(reading,se,chapter,i,onSpecialBgm) {
   const episode=chapter+1;
-  // セーブの段落位置から毎回求める。戻る・しおり・心の声の切替でも直前の曲に依存しない。
-  let bgm='silence';
-  if (reading) {
-    for (const [from,key] of xmasSpecialBgm[episode] || []) {
-      if (from>i) break;
-      bgm=key;
-    }
-  }
+  const [,bgm,amb]=xmasSpecialCueAt(reading,episode,i);
+  // App の通常BGMと同じ窓口で選ぶ（親子が別々に再生すると裏周回でイベント曲に戻る）。
+  // 描画確定時に最新の希望を先に渡し、曲と曲の間には一瞬もイベント曲を入れない。
+  React.useLayoutEffect(()=>{ onSpecialBgm?.(bgm); },[bgm,onSpecialBgm]);
+  React.useLayoutEffect(()=>()=>{ onSpecialBgm?.(null); },[onSpecialBgm]);
+  // 紙送りの連打で環境音を何層も開かない。離脱・非表示で予約と再生を両方片づける。
   useEffect(()=>{
-    original.current=Audio_.currentBgmKey();
-    return ()=>{
-      Audio_.stopBGM();
-      if (original.current) Audio_.playBGM(original.current);
+    let timer=null;
+    const sync=()=>{
+      clearTimeout(timer);
+      if (document.hidden || !amb || amb==='none') { void Audio_.nvAmbient('none'); return; }
+      timer=setTimeout(()=>{ void Audio_.nvAmbient(amb); },250);
     };
-  },[]);
-  useEffect(()=>{
-    // フェード中に元の段落へ戻ったとき、下げかけの音量のまま同じ音源を使わない。
-    if (pending.current) { Audio_.stopBGM(); pending.current=null; }
-    if (bgm==='silence') { Audio_.stopBGM(); return; }
-    const request=bgm==='fade' ? Audio_.fadeOutBGM(1200) : Audio_.fadeToBGM(bgm,700);
-    pending.current=request;
-    const done=()=>{ if (pending.current===request) pending.current=null; };
-    request.then(done,done);
-  },[bgm]);
+    sync();
+    document.addEventListener('visibilitychange',sync);
+    return ()=>{ clearTimeout(timer); document.removeEventListener('visibilitychange',sync); void Audio_.nvAmbient('none'); };
+  },[amb]);
   useEffect(()=>{
     if (!reading || document.hidden) return;
     const [file,db]=xmasSpecialFx[episode]?.[i] || [];
@@ -96044,7 +95995,7 @@ function XmasSpecialEntryCard({ bookmark, newPart, onOpen }) {
   </button>;
 }
 
-const XmasStoryTab = ({ version = 0, allOpen = false, fightWays = [], onRead, onFight }) => {
+const XmasStoryTab = ({ onSpecialBgm, version = 0, allOpen = false, fightWays = [], onRead, onFight }) => {
   const [progress, setProgress] = useState(null);
   const [sel, setSel] = useState(null);
   const [special,setSpecial] = useState(false);
@@ -96100,7 +96051,7 @@ const XmasStoryTab = ({ version = 0, allOpen = false, fightWays = [], onRead, on
     // 開いた印(NEW を消す)。押した話だけ
     void xmasStoryMarkSeen(c.id).then((p) => setProgress(p));
   };
-  if (XMAS_SPECIAL_OPEN && !preMain && special) return <XmasSpecial onClose={()=>setSpecial(false)}/>;
+  if (XMAS_SPECIAL_OPEN && !preMain && special) return <XmasSpecial onSpecialBgm={onSpecialBgm} onClose={()=>setSpecial(false)}/>;
   return (
     <div data-xmas-story className="space-y-3">
       {XMAS_SPECIAL_OPEN && !preMain && <XmasSpecialEntryCard bookmark={specialBookmark} newPart={specialNew} onOpen={()=>{ setSpecialNew(null); setSpecial(true); }}/>}
@@ -96250,7 +96201,7 @@ const xmasCardStarterReady = async () => {
   if (typeof CARD_SAVE_KEYS === 'undefined' || typeof cardNormalizeStarter !== 'function') return true;
   try { return !!cardNormalizeStarter(await storeGet(CARD_SAVE_KEYS.starter, null)); } catch (e) { return true; }
 };
-const XmasEventScreen = ({ tab = 'story', onTab, onBack, forced = false, preOpen = false, raid = null, storyVersion = 0, fightWays = [], onReadChapter, onFightChapter, onGoBonus = null, bonusGoable = [] }) => {
+const XmasEventScreen = ({ onSpecialBgm, tab = 'story', onTab, onBack, forced = false, preOpen = false, raid = null, storyVersion = 0, fightWays = [], onReadChapter, onFightChapter, onGoBonus = null, bonusGoable = [] }) => {
   useXmasEventCss();
   // レイドの中身を出しているか(開幕の前は「11/28 10:00 から」の札だけ)
   const raidShown = tab === 'raid' && !!raid && !preOpen;
@@ -96324,7 +96275,7 @@ const XmasEventScreen = ({ tab = 'story', onTab, onBack, forced = false, preOpen
               <p className="mt-2 text-[12px] font-bold leading-relaxed text-slate-200" style={JA_LABEL_STYLE}>{jaWrap(tab === 'raid' ? 'レイドはイベントの開幕と同時に始まります。いまは「物語」の序章が読めます' : '期間中のボーナスは、イベントの開幕と同時にかかります(モンヒロビートの5倍は 11/30(月) 0:00 から)')}</p>
             </div>
           ) : tab === 'bonus' ? <XmasBonusTab onGo={onGoBonus} goable={bonusGoable} />
-            : <XmasStoryTab version={storyVersion} allOpen={forced} fightWays={fightWays} onRead={onReadChapter} onFight={onFightChapter} />}
+            : <XmasStoryTab onSpecialBgm={onSpecialBgm} version={storyVersion} allOpen={forced} fightWays={fightWays} onRead={onReadChapter} onFight={onFightChapter} />}
         </div>
       </div>
     </div>
@@ -153497,6 +153448,8 @@ const monsucMotionKind = (species, tech) => {
   if (!SKILL_FX_SPEC_CACHE[kind]) SKILL_FX_SPEC_CACHE[kind] = skmNormalize(motion);
   return kind;
 };
+// 待機中の立ち姿(変身前の姿がある子=フロリエルは変身前。試合の入りの題字など攻撃でない場面)
+const msaStandSrc = (sp) => (typeof monsterHasBeforeForm === 'function' && monsterHasBeforeForm(sp) ? (monsterBeforeArtUrl(sp) || mscMonImg(sp)) : mscMonImg(sp));
 const msaFlorielRain = (kind) => kind === 'Floriel-n7' || kind === 'Floriel-u5';
 const msaMotionMs = (kind) => {
   // 見せ場の2枠は型の表にない。既存の光の雨の尺、専用絵の着弾コマにそろえる。
@@ -153760,13 +153713,29 @@ function MsaFighter({ side, member, x, prevX, sf = 1, e, foeX, fwPx = 96, hpNow,
     return () => { try { if (a) a.cancel(); } catch (_) {} };
   }, [blownRow ? e.k : -1]);
   const sp = member ? member.species : '';
-  const src = mscMonImg(sp);
+  // 変身前の姿がある子(フロリエル)は、技を撃つ間(構え・攻め)だけ変身後、それ以外は変身前の姿(2026-12-20 社長・本編は #10355)。
+  //   染めた色は絵で選ばれる(変身前の絵には色の配列に付けてある変身前の色・モンサクの染めは変身後の6色まで)。切り替わりで一瞬光る
+  const formAttack = !!(e && e.ev === 'tech' && e.side === side);
+  const hasForms = !!(sp && typeof monsterHasBeforeForm === 'function' && monsterHasBeforeForm(sp));
+  const src = hasForms && !formAttack ? (monsterBeforeArtUrl(sp) || mscMonImg(sp)) : mscMonImg(sp);
+  // 実際に姿が切り替わったときだけ光らせる。行ごとの演出で画像が付け直されても、同じ姿なら光らせない。
+  const previousFormArt = useRef({ sp, src });
+  useEffect(() => {
+    const last = previousFormArt.current;
+    previousFormArt.current = { sp, src };
+    if (!hasForms || reduce || last.sp !== sp || last.src === src) return;
+    const image = rootRef.current?.querySelector('.msa-img');
+    if (image && typeof image.animate === 'function') {
+      image.animate([{ filter: 'brightness(2.4) saturate(0.4)' }, { filter: 'brightness(1) saturate(1)' }], { duration: 320, easing: 'ease-out' });
+    }
+  }, [hasForms, reduce, sp, src]);
   // 並んで立つ場面の大きさ(r1119-074): その子の見た目の大きさ(16-monster-stage-size.jsx の表)と絵の余白から、絵を描く大きさを決める。枠は場の --msa-fw × --msa-fh(高さは fw ÷ 0.82)
   const fitSz = typeof monsterStageFit === 'function' && fwPx > 0 ? monsterStageFit(sp, fwPx, Math.round(fwPx / 0.82) - 10) : null;
   // 染めた色(member.colors。モンサクの育てるモンスターだけ。芯へは渡さない見せる用の値)があれば染めた絵
-  const img = member && Array.isArray(member.colors) && member.colors.some(Boolean) && typeof DyedMonsterImage === 'function'
-    ? <DyedMonsterImage baseId={sp} src={src} masuColors={member.colors} alt={member.name || ''} draggable={false} className={`msa-img ${side === 'A' ? 'msa-flip' : ''}`}/>
-    : <img className={`msa-img ${side === 'A' ? 'msa-flip' : ''}`} src={src} alt={member ? member.name : ''} draggable={false}/>;
+  const dyedNow = member && typeof DyedMonsterImage === 'function' && (typeof _dyeColorsForArt === 'function' ? _dyeColorsForArt(sp, src, member.colors) : member.colors);
+  const img = Array.isArray(dyedNow) && dyedNow.some(Boolean)
+    ? <DyedMonsterImage key={src} baseId={sp} src={src} masuColors={member.colors} alt={member.name || ''} draggable={false} className={`msa-img ${side === 'A' ? 'msa-flip' : ''}`}/>
+    : <img key={src} data-form={hasForms ? (formAttack ? 'after' : 'before') : undefined} className={`msa-img ${side === 'A' ? 'msa-flip' : ''}`} src={src} alt={member ? member.name : ''} draggable={false}/>;
   const down = hpNow <= 0;
   const me = e && e.side === side;
   const foe = e && e.side && e.side !== side;
@@ -154291,8 +154260,8 @@ function MsaStage({ log, frames, pos, teams, venueImg, ended = false, win = null
         <div className="msa-intro" data-msa-intro aria-hidden="true">
           <div className="ph1">
             <div className="ttl">{introTitle || '試合開始'}</div>
-            <div className="pa">{mA ? (Array.isArray(mA.colors) && mA.colors.some(Boolean) && typeof DyedMonsterImage === 'function' ? <DyedMonsterImage baseId={mA.species} src={mscMonImg(mA.species)} masuColors={mA.colors} alt="" draggable={false}/> : <img src={mscMonImg(mA.species)} alt=""/>) : null}<span className="nm">{mA ? mA.name : ''}</span></div>
-            <div className="pb">{mB ? (Array.isArray(mB.colors) && mB.colors.some(Boolean) && typeof DyedMonsterImage === 'function' ? <DyedMonsterImage baseId={mB.species} src={mscMonImg(mB.species)} masuColors={mB.colors} alt="" draggable={false}/> : <img src={mscMonImg(mB.species)} alt=""/>) : null}<span className="nm">{mB ? mB.name : ''}</span></div>
+            <div className="pa">{mA ? (Array.isArray(_dyeColorsForArt(mA.species, msaStandSrc(mA.species), mA.colors)) && _dyeColorsForArt(mA.species, msaStandSrc(mA.species), mA.colors).some(Boolean) && typeof DyedMonsterImage === 'function' ? <DyedMonsterImage baseId={mA.species} src={msaStandSrc(mA.species)} masuColors={mA.colors} alt="" draggable={false}/> : <img src={msaStandSrc(mA.species)} alt=""/>) : null}<span className="nm">{mA ? mA.name : ''}</span></div>
+            <div className="pb">{mB ? (Array.isArray(_dyeColorsForArt(mB.species, msaStandSrc(mB.species), mB.colors)) && _dyeColorsForArt(mB.species, msaStandSrc(mB.species), mB.colors).some(Boolean) && typeof DyedMonsterImage === 'function' ? <DyedMonsterImage baseId={mB.species} src={msaStandSrc(mB.species)} masuColors={mB.colors} alt="" draggable={false}/> : <img src={msaStandSrc(mB.species)} alt=""/>) : null}<span className="nm">{mB ? mB.name : ''}</span></div>
             <div className="vs">VS</div>
           </div>
           <div className="msa-word">READY</div>
@@ -181768,6 +181737,14 @@ function MonsterHeroGame() {
   // クリスマスのイベントページ(79-screen-xmas-event.jsx・台帳 r1126-006)のいまのタブ('story' | 'raid' | 'bonus')。
   //   バトル・ビート・カードから setGameState('RAID_JACK') で戻ったときも、同じタブへ帰る
   const [xmasEventTab, setXmasEventTab] = useState('story');
+  // 特別編が曲を決めるのは、表紙・目次・本文の表示中だけ。null でイベント側へ所有権を返す。
+  const [xmasSpecialBgmKey, setXmasSpecialBgmKey] = useState(null);
+  const xmasSpecialBgmRef = useRef(null);
+  const selectXmasSpecialBgm = useCallback(key => {
+    if (xmasSpecialBgmRef.current === key) return;
+    xmasSpecialBgmRef.current = key;
+    setXmasSpecialBgmKey(key);
+  }, []);
   // ひとりで進める物語の読んだ印(mh_xmas_story_v1)が変わったら増やす。物語タブが読み直す
   const [xmasStoryVersion, setXmasStoryVersion] = useState(0);
   // 読んだ話の id(イベント回想の解放 xmasStory00Seen に使う。読み直すのは読んだ印が変わったときだけ)
@@ -185141,6 +185118,7 @@ function MonsterHeroGame() {
     if (state === 'BATTLE' && Number.isFinite(w) && w >= 8 && w < 10) add(bgmKeyForState('BATTLE', w + 1, null, false, false, false));
     return keys;
   };
+  const lastSpecialAudioRef = useRef(null);
   // BGM: 画面遷移に応じて自動切替(曲はaudio/のmp3。画面に応じて必要な曲だけ読み込む)
   useEffect(() => {
     // 専用sourceの開始・停止はRhythmTapTestが管理する。通常BGM effectから触ると二重再生や途中停止になる。
@@ -185151,6 +185129,20 @@ function MonsterHeroGame() {
     if (xmasNovelOpen) return;
     // 観戦の曲が鳴っているあいだは触らない(観戦の画面が鳴らし始めるときに待機の曲を止めている。終わったら下で流し直す・r1115-190)
     if (rhythmWatchAudioOn) return;
+    // 裏クイックの再描画・音の切替でも、いま読んでいる場所が最優先。
+    // 同じ段落の曲は掛け直さない。閉じたら保存していた古い曲でなく現在の画面の曲を下で選ぶ。
+    const specialKey = (bootPhase === 'GAME' && isXmasQuietScreen(gameState)) ? xmasSpecialBgmRef.current : null;
+    if (specialKey !== null) {
+      const wanted = audioOn ? specialKey : 'silence';
+      if (wanted === 'silence') {
+        if (lastSpecialAudioRef.current !== 'silence' || Audio_.currentBgmKey() !== null) Audio_.stopBGM();
+      } else if (lastSpecialAudioRef.current !== wanted || Audio_.currentBgmKey() !== wanted) {
+        Audio_.playBGM(wanted);
+      }
+      lastSpecialAudioRef.current = wanted;
+      return;
+    }
+    lastSpecialAudioRef.current = null;
     let key = bootPhase === 'GAME' ? bgmKeyForState(gameState, wave, enemy?.id, (waveHistory||[]).length > 0, hp <= 0 || gaveUp) : (bootPhase === 'TITLE' || bootPhase === 'ENTERING_GAME' ? bgmArrangement.title : null);
     // ★モンビーを開いているあいだ、バトルのBGMは止まっている(この画面はキーを持たない)。
     //   戻ってきた最初の1回で「直前のBGMを維持」を選ぶと、維持すべき曲が無いので
@@ -185185,7 +185177,7 @@ function MonsterHeroGame() {
     else if (key && eventId && prev && prev.id === eventId && prev.key !== key) Audio_.fadeToBGM(key, EVENT_BGM_FADE_MS);
     else if (key) Audio_.playBGM(key);
     else Audio_.stopBGM();
-  }, [bootPhase, gameState, wave, enemy?.id, hp, gaveUp, audioOn, successScreenOpen, bqRankTrialOpen, xmasNovelOpen, waveHistory.length, bgmArrangement, runMode, eventBgmScene, mainHero?.id, autoBattle, autoBgmOverride, rhythmScreenOpen, cardScreenOpen, eventLineBgm, cardBgm, assistantLifeOpenNow, battleBgmOverlay, rhythmWatchAudioOn, beatQuestBgmScene]);
+  }, [bootPhase, gameState, wave, enemy?.id, hp, gaveUp, audioOn, xmasSpecialBgmKey, successScreenOpen, bqRankTrialOpen, xmasNovelOpen, waveHistory.length, bgmArrangement, runMode, eventBgmScene, mainHero?.id, autoBattle, autoBgmOverride, rhythmScreenOpen, cardScreenOpen, eventLineBgm, cardBgm, assistantLifeOpenNow, battleBgmOverlay, rhythmWatchAudioOn, beatQuestBgmScene]);
 
   // SE/BGMそれぞれの音量をAudioエンジンへ反映
   // 超省エネではBGMを選んで鳴らしてもSEだけは常に0。保存済みSE音量そのものは変更しない。
@@ -201594,7 +201586,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
           </div>
         )}
 
-        {gameState==='RAID_JACK'&&raidXmasOpen&&(<XmasEventScreen tab={xmasEventTab} onTab={setXmasEventTab} forced={raidJackDebugForce&&!RELEASE_FLAGS.raidXmas} preOpen={!RELEASE_FLAGS.raidXmas&&!raidJackDebugForce}
+        {gameState==='RAID_JACK'&&raidXmasOpen&&(<XmasEventScreen onSpecialBgm={selectXmasSpecialBgm} tab={xmasEventTab} onTab={setXmasEventTab} forced={raidJackDebugForce&&!RELEASE_FLAGS.raidXmas} preOpen={!RELEASE_FLAGS.raidXmas&&!raidJackDebugForce}
           onBack={()=>{raidJackReturnTierRef.current=0;setGameState(raidJackDebugForce&&!RELEASE_FLAGS.raidXmas?'RAID_JACK_DEBUG':'HOME');}}
           /* ボーナスの札から、その遊び・画面へ(総点検 AT-2611E-313・393)。HOME の入口と同じ開き方。MFバトルカードは HOME に入口が出る人だけ */
           bonusGoable={['rhythm','battle','costume','art',...(((EVENT_REPLAY_RELEASE_FLAGS.cardBattle&&cardBattleIntroSeenFlag)||cardBattleDebugHome)?['card']:[])]}

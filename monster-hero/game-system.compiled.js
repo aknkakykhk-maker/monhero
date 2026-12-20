@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 095f8f0bcd51425e
+// source-sha256: 103be3db52efcbec
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -163201,7 +163201,8 @@ function xmasForm(n, i) {
   return n < 5 || n === 5 && i < 353 || n === 14 || n === 12 && i >= 35 && i < 133 ? 'halo' : 'flowers';
 }
 const XmasSpecial = ({
-  onClose
+  onClose,
+  onSpecialBgm
 }) => {
   const [book, setBook] = useState(null);
   const [progress, setProgress] = useState(xmasRestore);
@@ -163256,7 +163257,7 @@ const XmasSpecial = ({
   const n = chapter + 1;
   const rows = book?.[chapter][1];
   const i = rows && line < rows.length ? line : 0;
-  const [body, who, scene, music, se] = rows?.[i] || [];
+  const [body, who, scene,, se] = rows?.[i] || [];
   const cg = xmasCuts[n]?.find(([a, b]) => i >= a && i <= b)?.[2] || xmasIchikaCgCuts[n]?.find(([a, b]) => i >= a && i < b)?.[2];
   const insertFile = reading && !cg ? xmasIchikaFile(n, i) : null;
   const showInsert = !!insertFile && readyFile === insertFile;
@@ -163295,7 +163296,7 @@ const XmasSpecial = ({
       setHide(false);
     }
   };
-  useXmasSpecialSound(reading, music, se, chapter, i);
+  useXmasSpecialSound(reading, se, chapter, i, onSpecialBgm);
   return React.createElement("div", {
     className: "mh-flower"
   }, React.createElement("style", null, `
@@ -163728,22 +163729,35 @@ function XmasIllustration({
     alt: mon.name
   }))))));
 }
-const xmasSpecialBgm = {
-  1: [[0, 'silence'], [11, 'original_prep'], [113, 'nv_snowfall'], [120, 'silence'], [128, 'original_profile'], [144, 'silence'], [178, 'original_profile']],
-  2: [[0, 'original_profile'], [16, 'original_prep'], [79, 'original_home'], [144, 'silence'], [151, 'original_profile'], [194, 'original_home'], [295, 'original_profile']],
-  3: [[0, 'original_prep'], [94, 'silence'], [100, 'original_battle'], [189, 'silence'], [201, 'original_profile'], [240, 'original_prep'], [270, 'fade'], [290, 'original_profile']],
-  4: [[0, 'original_profile'], [9, 'original_prep'], [84, 'original_home'], [153, 'silence'], [187, 'original_profile'], [238, 'nv_snowfall'], [257, 'silence'], [263, 'nv_snowfall'], [284, 'silence'], [310, 'nv_snowfall'], [324, 'silence']],
-  5: [[0, 'silence'], [71, 'original_profile'], [81, 'original_home'], [91, 'silence'], [122, 'original_profile'], [145, 'silence'], [152, 'melo_erfolg_piano'], [209, 'silence'], [226, 'original_prep'], [283, 'fade'], [294, 'original_profile'], [353, 'nv_snowfall'], [369, 'silence']],
-  6: [[0, 'original_prep'], [51, 'original_home'], [144, 'silence'], [151, 'original_home'], [193, 'original_prep'], [294, 'silence'], [295, 'melo_sparkling_pink_overture'], [318, 'original_prep'], [380, 'original_profile'], [419, 'silence'], [423, 'melo_sparkling_pink_overture']],
-  7: [[0, 'melo_sparkling_pink_overture'], [19, 'silence'], [29, 'original_prep'], [60, 'silence'], [68, 'original_profile'], [103, 'silence'], [122, 'nv_snowfall'], [156, 'silence'], [192, 'melo_erfolg_piano'], [223, 'silence'], [230, 'original_profile']],
-  8: [[0, 'original_profile'], [59, 'fade'], [105, 'original_profile'], [134, 'melo_erfolg_piano'], [153, 'fade'], [200, 'melo_erfolg_piano'], [248, 'silence'], [290, 'melo_erfolg_piano'], [306, 'silence']],
-  9: [[0, 'silence'], [45, 'melo_erfolg_piano'], [77, 'fade'], [125, 'melo_dullahan_clockwork_alt'], [151, 'silence'], [176, 'melo_dullahan_clockwork_alt'], [240, 'silence'], [293, 'senjou_no_shippuu'], [319, 'silence']],
-  10: [[0, 'silence'], [17, 'melo_dullahan_clockwork_alt'], [43, 'senjou_no_shippuu'], [57, 'fade'], [81, 'senjou_no_shippuu'], [166, 'silence'], [192, 'melo_dullahan_clockwork_alt'], [212, 'melo_erfolg_piano'], [260, 'melo_dullahan_clockwork_alt'], [290, 'silence']],
-  11: [[0, 'silence'], [13, 'melo_erfolg_piano'], [111, 'silence'], [121, 'senjou_no_shippuu'], [166, 'silence'], [183, 'melo_dullahan_clockwork_alt'], [221, 'fade'], [237, 'makutsu_no_senritsu'], [277, 'silence'], [306, 'original_profile'], [326, 'silence']],
-  12: [[0, 'silence'], [6, 'melo_erfolg_piano'], [35, 'silence'], [59, 'original_profile'], [84, 'silence'], [99, 'melo_erfolg_piano'], [112, 'silence'], [120, 'melo_erfolg_piano'], [140, 'silence'], [147, 'nv_snowfall'], [205, 'original_profile']],
-  13: [[0, 'silence'], [11, 'original_profile'], [21, 'fade'], [50, 'melo_erfolg_piano'], [73, 'original_home'], [108, 'silence'], [115, 'nv_snowfall']],
-  14: [[0, 'original_profile'], [44, 'silence'], [74, 'original_profile'], [80, 'silence'], [97, 'original_profile'], [104, 'silence'], [146, 'melo_erfolg_piano'], [158, 'silence'], [190, 'melo_dullahan_clockwork_alt'], [206, 'silence']]
+const xmasSpecialScore = {
+  cover: "original_title",
+  episodes: {
+    "1": [[0, "silence", "snowMorning"], [11, "original_prep", "none"], [46, "silence", "room"], [96, "original_home", "none"], [113, "original_title", "none"], [120, "silence", "none"], [128, "silence", "snowMorning"], [144, "silence", "none"], [178, "original_home", "none"]],
+    "2": [[0, "silence", "snowMorning"], [16, "original_prep", "none"], [79, "original_home", "none"], [144, "silence", "none"], [152, "silence", "snowMorning"], [194, "original_home", "none"], [264, "silence", "snowMorning"]],
+    "3": [[0, "original_prep", "none"], [66, "silence", "snowMorning"], [100, "original_battle", "none"], [159, "silence", "snowMorning"], [175, "silence", "none"], [201, "original_home", "none"], [270, "silence", "snowMorning"]],
+    "4": [[0, "silence", "snowMorning"], [9, "original_prep", "none"], [45, "silence", "room"], [84, "original_home", "none"], [153, "silence", "none"], [187, "silence", "snowMorning"], [238, "original_title", "none"], [257, "silence", "none"], [263, "original_title", "none"], [284, "silence", "none"], [310, "original_title", "none"], [324, "silence", "none"], [353, "silence", "snowMorning"], [362, "silence", "room"]],
+    "5": [[0, "silence", "none"], [71, "original_prep", "none"], [81, "original_home", "none"], [91, "silence", "none"], [113, "silence", "snowMorning"], [145, "silence", "room"], [191, "silence", "snowMorning"], [226, "original_prep", "none"], [283, "silence", "room"], [294, "silence", "none"], [353, "original_home", "none"], [369, "silence", "none"]],
+    "6": [[0, "original_prep", "none"], [51, "original_home", "none"], [82, "silence", "fire"], [105, "original_prep", "none"], [144, "silence", "none"], [151, "original_home", "none"], [193, "original_prep", "none"], [259, "original_home", "none"], [280, "silence", "none"], [295, "melo_sparkling_pink_overture", "none"], [318, "original_prep", "none"], [380, "silence", "room"], [419, "silence", "none"], [423, "melo_sparkling_pink_overture", "none"]],
+    "7": [[0, "melo_sparkling_pink_overture", "none"], [19, "silence", "none"], [29, "original_prep", "none"], [60, "silence", "none"], [122, "original_title", "none"], [156, "silence", "none"], [171, "silence", "fire"], [216, "silence", "room"], [223, "silence", "snowMorning"], [230, "silence", "room"]],
+    "8": [[0, "silence", "room"], [32, "original_home", "none"], [59, "silence", "snowMorning"], [105, "original_prep", "none"], [117, "silence", "room"], [216, "original_home", "none"], [231, "silence", "room"], [248, "silence", "none"], [306, "silence", "room"], [322, "silence", "snowMorning"]],
+    "9": [[0, "silence", "none"], [28, "silence", "snowMorning"], [56, "silence", "room"], [106, "silence", "snowMorning"], [125, "original_prep", "none"], [151, "silence", "none"], [211, "senjou_no_shippuu", "none"], [240, "silence", "none"], [293, "original_battle", "none"], [319, "silence", "snowMorning"]],
+    "10": [[0, "silence", "none"], [20, "original_battle", "none"], [57, "silence", "snowMorning"], [81, "senjou_no_shippuu", "none"], [165, "silence", "none"], [195, "original_battle", "none"], [212, "silence", "snowMorning"], [275, "senjou_no_shippuu", "none"], [290, "silence", "none"]],
+    "11": [[0, "silence", "snowMorning"], [20, "silence", "none"], [48, "silence", "snowMorning"], [100, "original_battle", "none"], [165, "silence", "snowMorning"], [202, "senjou_no_shippuu", "none"], [235, "silence", "none"], [259, "silence", "snowMorning"], [325, "silence", "none"]],
+    "12": [[0, "silence", "snowMorning"], [35, "silence", "none"], [62, "original_home", "none"], [85, "silence", "none"], [140, "silence", "snowMorning"], [153, "original_home", "none"], [172, "silence", "snowMorning"], [205, "original_home", "none"], [247, "silence", "snowMorning"]],
+    "13": [[0, "silence", "room"], [11, "original_home", "none"], [21, "silence", "room"], [73, "original_home", "none"], [107, "silence", "snowMorning"]],
+    "14": [[0, "original_home", "none"], [31, "silence", "room"], [44, "silence", "none"], [74, "silence", "room"], [80, "silence", "none"], [97, "silence", "room"], [114, "silence", "none"], [146, "silence", "room"], [158, "silence", "none"], [190, "silence", "room"], [206, "silence", "snowMorning"]]
+  }
 };
+const xmasSpecialSilentCue = [0, 'silence', 'none'];
+function xmasSpecialCueAt(reading, episode, i) {
+  if (!reading) return [0, xmasSpecialScore.cover, 'none'];
+  let cue = xmasSpecialSilentCue;
+  for (const row of xmasSpecialScore.episodes[episode] || []) {
+    if (row[0] > i) break;
+    cue = row;
+  }
+  return cue;
+}
 const xmasSpecialFx = {
   1: {
     3: ['audio/se-xmas-gust.mp3', -12]
@@ -163842,40 +163856,35 @@ const xmasSpecialFx = {
     223: ['audio/se-xmas-gust.mp3', -12]
   }
 };
-function useXmasSpecialSound(reading, music, se, chapter, i) {
-  const original = useRef(null);
-  const pending = useRef(null);
+function useXmasSpecialSound(reading, se, chapter, i, onSpecialBgm) {
   const episode = chapter + 1;
-  let bgm = 'silence';
-  if (reading) {
-    for (const [from, key] of xmasSpecialBgm[episode] || []) {
-      if (from > i) break;
-      bgm = key;
-    }
-  }
+  const [, bgm, amb] = xmasSpecialCueAt(reading, episode, i);
+  React.useLayoutEffect(() => {
+    onSpecialBgm?.(bgm);
+  }, [bgm, onSpecialBgm]);
+  React.useLayoutEffect(() => () => {
+    onSpecialBgm?.(null);
+  }, [onSpecialBgm]);
   useEffect(() => {
-    original.current = Audio_.currentBgmKey();
+    let timer = null;
+    const sync = () => {
+      clearTimeout(timer);
+      if (document.hidden || !amb || amb === 'none') {
+        void Audio_.nvAmbient('none');
+        return;
+      }
+      timer = setTimeout(() => {
+        void Audio_.nvAmbient(amb);
+      }, 250);
+    };
+    sync();
+    document.addEventListener('visibilitychange', sync);
     return () => {
-      Audio_.stopBGM();
-      if (original.current) Audio_.playBGM(original.current);
+      clearTimeout(timer);
+      document.removeEventListener('visibilitychange', sync);
+      void Audio_.nvAmbient('none');
     };
-  }, []);
-  useEffect(() => {
-    if (pending.current) {
-      Audio_.stopBGM();
-      pending.current = null;
-    }
-    if (bgm === 'silence') {
-      Audio_.stopBGM();
-      return;
-    }
-    const request = bgm === 'fade' ? Audio_.fadeOutBGM(1200) : Audio_.fadeToBGM(bgm, 700);
-    pending.current = request;
-    const done = () => {
-      if (pending.current === request) pending.current = null;
-    };
-    request.then(done, done);
-  }, [bgm]);
+  }, [amb]);
   useEffect(() => {
     if (!reading || document.hidden) return;
     const [file, db] = xmasSpecialFx[episode]?.[i] || [];
@@ -164451,6 +164460,7 @@ function XmasSpecialEntryCard({
   }))));
 }
 const XmasStoryTab = ({
+  onSpecialBgm,
   version = 0,
   allOpen = false,
   fightWays = [],
@@ -164520,6 +164530,7 @@ const XmasStoryTab = ({
     void xmasStoryMarkSeen(c.id).then(p => setProgress(p));
   };
   if (XMAS_SPECIAL_OPEN && !preMain && special) return React.createElement(XmasSpecial, {
+    onSpecialBgm: onSpecialBgm,
     onClose: () => setSpecial(false)
   });
   return React.createElement("div", {
@@ -164792,6 +164803,7 @@ const xmasCardStarterReady = async () => {
   }
 };
 const XmasEventScreen = ({
+  onSpecialBgm,
   tab = 'story',
   onTab,
   onBack,
@@ -164950,6 +164962,7 @@ const XmasEventScreen = ({
     onGo: onGoBonus,
     goable: bonusGoable
   }) : React.createElement(XmasStoryTab, {
+    onSpecialBgm: onSpecialBgm,
     version: storyVersion,
     allOpen: forced,
     fightWays: fightWays,
@@ -331502,6 +331515,7 @@ const monsucMotionKind = (species, tech) => {
   if (!SKILL_FX_SPEC_CACHE[kind]) SKILL_FX_SPEC_CACHE[kind] = skmNormalize(motion);
   return kind;
 };
+const msaStandSrc = sp => typeof monsterHasBeforeForm === 'function' && monsterHasBeforeForm(sp) ? monsterBeforeArtUrl(sp) || mscMonImg(sp) : mscMonImg(sp);
 const msaFlorielRain = kind => kind === 'Floriel-n7' || kind === 'Floriel-u5';
 const msaMotionMs = kind => {
   if (msaFlorielRain(kind)) return {
@@ -332026,9 +332040,36 @@ function MsaFighter({
     };
   }, [blownRow ? e.k : -1]);
   const sp = member ? member.species : '';
-  const src = mscMonImg(sp);
+  const formAttack = !!(e && e.ev === 'tech' && e.side === side);
+  const hasForms = !!(sp && typeof monsterHasBeforeForm === 'function' && monsterHasBeforeForm(sp));
+  const src = hasForms && !formAttack ? monsterBeforeArtUrl(sp) || mscMonImg(sp) : mscMonImg(sp);
+  const previousFormArt = useRef({
+    sp,
+    src
+  });
+  useEffect(() => {
+    const last = previousFormArt.current;
+    previousFormArt.current = {
+      sp,
+      src
+    };
+    if (!hasForms || reduce || last.sp !== sp || last.src === src) return;
+    const image = rootRef.current?.querySelector('.msa-img');
+    if (image && typeof image.animate === 'function') {
+      image.animate([{
+        filter: 'brightness(2.4) saturate(0.4)'
+      }, {
+        filter: 'brightness(1) saturate(1)'
+      }], {
+        duration: 320,
+        easing: 'ease-out'
+      });
+    }
+  }, [hasForms, reduce, sp, src]);
   const fitSz = typeof monsterStageFit === 'function' && fwPx > 0 ? monsterStageFit(sp, fwPx, Math.round(fwPx / 0.82) - 10) : null;
-  const img = member && Array.isArray(member.colors) && member.colors.some(Boolean) && typeof DyedMonsterImage === 'function' ? React.createElement(DyedMonsterImage, {
+  const dyedNow = member && typeof DyedMonsterImage === 'function' && (typeof _dyeColorsForArt === 'function' ? _dyeColorsForArt(sp, src, member.colors) : member.colors);
+  const img = Array.isArray(dyedNow) && dyedNow.some(Boolean) ? React.createElement(DyedMonsterImage, {
+    key: src,
     baseId: sp,
     src: src,
     masuColors: member.colors,
@@ -332036,6 +332077,8 @@ function MsaFighter({
     draggable: false,
     className: `msa-img ${side === 'A' ? 'msa-flip' : ''}`
   }) : React.createElement("img", {
+    key: src,
+    "data-form": hasForms ? formAttack ? 'after' : 'before' : undefined,
     className: `msa-img ${side === 'A' ? 'msa-flip' : ''}`,
     src: src,
     alt: member ? member.name : '',
@@ -333112,27 +333155,27 @@ function MsaStage({
     className: "ttl"
   }, introTitle || '試合開始'), React.createElement("div", {
     className: "pa"
-  }, mA ? Array.isArray(mA.colors) && mA.colors.some(Boolean) && typeof DyedMonsterImage === 'function' ? React.createElement(DyedMonsterImage, {
+  }, mA ? Array.isArray(_dyeColorsForArt(mA.species, msaStandSrc(mA.species), mA.colors)) && _dyeColorsForArt(mA.species, msaStandSrc(mA.species), mA.colors).some(Boolean) && typeof DyedMonsterImage === 'function' ? React.createElement(DyedMonsterImage, {
     baseId: mA.species,
-    src: mscMonImg(mA.species),
+    src: msaStandSrc(mA.species),
     masuColors: mA.colors,
     alt: "",
     draggable: false
   }) : React.createElement("img", {
-    src: mscMonImg(mA.species),
+    src: msaStandSrc(mA.species),
     alt: ""
   }) : null, React.createElement("span", {
     className: "nm"
   }, mA ? mA.name : '')), React.createElement("div", {
     className: "pb"
-  }, mB ? Array.isArray(mB.colors) && mB.colors.some(Boolean) && typeof DyedMonsterImage === 'function' ? React.createElement(DyedMonsterImage, {
+  }, mB ? Array.isArray(_dyeColorsForArt(mB.species, msaStandSrc(mB.species), mB.colors)) && _dyeColorsForArt(mB.species, msaStandSrc(mB.species), mB.colors).some(Boolean) && typeof DyedMonsterImage === 'function' ? React.createElement(DyedMonsterImage, {
     baseId: mB.species,
-    src: mscMonImg(mB.species),
+    src: msaStandSrc(mB.species),
     masuColors: mB.colors,
     alt: "",
     draggable: false
   }) : React.createElement("img", {
-    src: mscMonImg(mB.species),
+    src: msaStandSrc(mB.species),
     alt: ""
   }) : null, React.createElement("span", {
     className: "nm"
@@ -380148,6 +380191,13 @@ function MonsterHeroGame() {
   const raidDef = raidEventDef(raidEv);
   const raidXmasOpen = raidEv === 'xmas';
   const [xmasEventTab, setXmasEventTab] = useState('story');
+  const [xmasSpecialBgmKey, setXmasSpecialBgmKey] = useState(null);
+  const xmasSpecialBgmRef = useRef(null);
+  const selectXmasSpecialBgm = useCallback(key => {
+    if (xmasSpecialBgmRef.current === key) return;
+    xmasSpecialBgmRef.current = key;
+    setXmasSpecialBgmKey(key);
+  }, []);
   const [xmasStoryVersion, setXmasStoryVersion] = useState(0);
   const [xmasStoryClearedIds, setXmasStoryClearedIds] = useState([]);
   useEffect(() => {
@@ -383531,11 +383581,24 @@ function MonsterHeroGame() {
     if (state === 'BATTLE' && Number.isFinite(w) && w >= 8 && w < 10) add(bgmKeyForState('BATTLE', w + 1, null, false, false, false));
     return keys;
   };
+  const lastSpecialAudioRef = useRef(null);
   useEffect(() => {
     if (gameState === 'RHYTHM_PLAY' || bqRankTrialOpen) return;
     if (successScreenOpen) return;
     if (xmasNovelOpen) return;
     if (rhythmWatchAudioOn) return;
+    const specialKey = bootPhase === 'GAME' && isXmasQuietScreen(gameState) ? xmasSpecialBgmRef.current : null;
+    if (specialKey !== null) {
+      const wanted = audioOn ? specialKey : 'silence';
+      if (wanted === 'silence') {
+        if (lastSpecialAudioRef.current !== 'silence' || Audio_.currentBgmKey() !== null) Audio_.stopBGM();
+      } else if (lastSpecialAudioRef.current !== wanted || Audio_.currentBgmKey() !== wanted) {
+        Audio_.playBGM(wanted);
+      }
+      lastSpecialAudioRef.current = wanted;
+      return;
+    }
+    lastSpecialAudioRef.current = null;
     let key = bootPhase === 'GAME' ? bgmKeyForState(gameState, wave, enemy?.id, (waveHistory || []).length > 0, hp <= 0 || gaveUp) : bootPhase === 'TITLE' || bootPhase === 'ENTERING_GAME' ? bgmArrangement.title : null;
     if (key === '__keep_battle_bgm__' && bgmSuspendedByRhythmRef.current) {
       key = bgmKeyForState(gameState, wave, enemy?.id, (waveHistory || []).length > 0, hp <= 0 || gaveUp, false);
@@ -383564,7 +383627,7 @@ function MonsterHeroGame() {
     const bqPrev = beatQuestBgmPlayedRef.current;
     beatQuestBgmPlayedRef.current = gameState === 'RHYTHM_QUEST' ? key : null;
     if (key && gameState === 'RHYTHM_QUEST' && bqPrev && bqPrev !== key && typeof BEAT_QUEST_BGM_FADE_MS === 'number') Audio_.fadeToBGM(key, BEAT_QUEST_BGM_FADE_MS);else if (key && eventId && prev && prev.id === eventId && prev.key !== key) Audio_.fadeToBGM(key, EVENT_BGM_FADE_MS);else if (key) Audio_.playBGM(key);else Audio_.stopBGM();
-  }, [bootPhase, gameState, wave, enemy?.id, hp, gaveUp, audioOn, successScreenOpen, bqRankTrialOpen, xmasNovelOpen, waveHistory.length, bgmArrangement, runMode, eventBgmScene, mainHero?.id, autoBattle, autoBgmOverride, rhythmScreenOpen, cardScreenOpen, eventLineBgm, cardBgm, assistantLifeOpenNow, battleBgmOverlay, rhythmWatchAudioOn, beatQuestBgmScene]);
+  }, [bootPhase, gameState, wave, enemy?.id, hp, gaveUp, audioOn, xmasSpecialBgmKey, successScreenOpen, bqRankTrialOpen, xmasNovelOpen, waveHistory.length, bgmArrangement, runMode, eventBgmScene, mainHero?.id, autoBattle, autoBgmOverride, rhythmScreenOpen, cardScreenOpen, eventLineBgm, cardBgm, assistantLifeOpenNow, battleBgmOverlay, rhythmWatchAudioOn, beatQuestBgmScene]);
   const assistantLifeRunMuted = assistantLifeScreenOpen && runStage !== null;
   useEffect(() => {
     Audio_.setSeVolume(ultraEcoSession && !cardScreenOpen || rhythmScreenOpen || assistantLifeRunMuted ? 0 : seVolume);
@@ -408616,6 +408679,7 @@ function MonsterHeroGame() {
         if (/^rhythm_floor3d/.test(trial.id)) setRhythmFloor3dPref(rhythmFloor3dPreference());
       }
     })))), gameState === 'RAID_JACK' && raidXmasOpen && React.createElement(XmasEventScreen, {
+      onSpecialBgm: selectXmasSpecialBgm,
       tab: xmasEventTab,
       onTab: setXmasEventTab,
       forced: raidJackDebugForce && !RELEASE_FLAGS.raidXmas,

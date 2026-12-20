@@ -116,7 +116,7 @@ function xmasForm(n,i) {
   }
   return n<5 || (n===5 && i<353) || n===14 || (n===12 && i>=35 && i<133) ? 'halo' : 'flowers';
 }
-const XmasSpecial = ({onClose}) => {
+const XmasSpecial = ({onClose,onSpecialBgm}) => {
   const [book,setBook] = useState(null);
   const [progress,setProgress] = useState(xmasRestore);
   const [reading,setReading] = useState(false);
@@ -153,7 +153,7 @@ const XmasSpecial = ({onClose}) => {
   const n = chapter+1;
   const rows = book?.[chapter][1];
   const i = rows && line<rows.length ? line : 0;
-  const [body,who,scene,music,se] = rows?.[i] || [];
+  const [body,who,scene,,se] = rows?.[i] || [];
   const cg = xmasCuts[n]?.find(([a,b])=>i>=a && i<=b)?.[2]
     || xmasIchikaCgCuts[n]?.find(([a,b])=>i>=a && i<b)?.[2];
   const insertFile=reading && !cg ? xmasIchikaFile(n,i) : null;
@@ -182,7 +182,7 @@ const XmasSpecial = ({onClose}) => {
       setReading(false);setHide(false);
     }
   };
-  useXmasSpecialSound(reading,music,se,chapter,i);
+  useXmasSpecialSound(reading,se,chapter,i,onSpecialBgm);
   return <div className="mh-flower">
     <style>{`
       .mh-flower{position:fixed;inset:0;z-index:90;isolation:isolate;display:flex;flex-direction:column;color:#fff9e7;background:radial-gradient(ellipse at top,#325981,#101932 75%);padding:max(env(safe-area-inset-top),6px) max(env(safe-area-inset-right),10px) max(env(safe-area-inset-bottom),10px) max(env(safe-area-inset-left),10px);font-weight:700}
@@ -577,78 +577,38 @@ function XmasIllustration({n,i,scene,who,body,cg,hide}) {
     </>}
   </div>;
 }
-// 事件簿と同じく、場面の曲と途中の切り替えを本文の段落番号（0始まり）で固定する。
-// 同じ曲が続く境目は省略。silence は即時停止、fade は余韻を残して停止。表紙と目次は無音。
-const xmasSpecialBgm = {
-  1:[ // 第1話「待ちに待ったクリスマス」
-    [0,'silence'], [11,'original_prep'], [113,'nv_snowfall'], [120,'silence'],
-    [128,'original_profile'], [144,'silence'], [178,'original_profile']
-  ],
-  2:[ // 第2話「雪だるま作り」
-    [0,'original_profile'], [16,'original_prep'], [79,'original_home'], [144,'silence'],
-    [151,'original_profile'], [194,'original_home'], [295,'original_profile']
-  ],
-  3:[ // 第3話「たぬきと羊の練習試合」
-    [0,'original_prep'], [94,'silence'], [100,'original_battle'], [189,'silence'],
-    [201,'original_profile'], [240,'original_prep'], [270,'fade'], [290,'original_profile']
-  ],
-  4:[ // 第4話「今日は何して遊ぼう？」
-    [0,'original_profile'], [9,'original_prep'], [84,'original_home'], [153,'silence'],
-    [187,'original_profile'], [238,'nv_snowfall'], [257,'silence'], [263,'nv_snowfall'],
-    [284,'silence'], [310,'nv_snowfall'], [324,'silence']
-  ],
-  5:[ // 第5話「お揃いの花の輪」
-    [0,'silence'], [71,'original_profile'], [81,'original_home'], [91,'silence'],
-    [122,'original_profile'], [145,'silence'], [152,'melo_erfolg_piano'], [209,'silence'],
-    [226,'original_prep'], [283,'fade'], [294,'original_profile'], [353,'nv_snowfall'],
-    [369,'silence']
-  ],
-  6:[ // 第6話「メリークリスマス！」
-    [0,'original_prep'], [51,'original_home'], [144,'silence'], [151,'original_home'],
-    [193,'original_prep'], [294,'silence'], [295,'melo_sparkling_pink_overture'],
-    [318,'original_prep'], [380,'original_profile'], [419,'silence'],
-    [423,'melo_sparkling_pink_overture']
-  ],
-  7:[ // 第7話「ずっと一緒に」
-    [0,'melo_sparkling_pink_overture'], [19,'silence'], [29,'original_prep'], [60,'silence'],
-    [68,'original_profile'], [103,'silence'], [122,'nv_snowfall'], [156,'silence'],
-    [192,'melo_erfolg_piano'], [223,'silence'], [230,'original_profile']
-  ],
-  8:[ // 第8話「小さな足跡」
-    [0,'original_profile'], [59,'fade'], [105,'original_profile'], [134,'melo_erfolg_piano'],
-    [153,'fade'], [200,'melo_erfolg_piano'], [248,'silence'], [290,'melo_erfolg_piano'],
-    [306,'silence']
-  ],
-  9:[ // 第9話「もう一度、あの温もりを」
-    [0,'silence'], [45,'melo_erfolg_piano'], [77,'fade'], [125,'melo_dullahan_clockwork_alt'],
-    [151,'silence'], [176,'melo_dullahan_clockwork_alt'], [240,'silence'], [293,'senjou_no_shippuu'],
-    [319,'silence']
-  ],
-  10:[ // 第10話「守りたいもの」
-    [0,'silence'], [17,'melo_dullahan_clockwork_alt'], [43,'senjou_no_shippuu'], [57,'fade'],
-    [81,'senjou_no_shippuu'], [166,'silence'], [192,'melo_dullahan_clockwork_alt'],
-    [212,'melo_erfolg_piano'], [260,'melo_dullahan_clockwork_alt'], [290,'silence']
-  ],
-  11:[ // 第11話「氷華の幻影」
-    [0,'silence'], [13,'melo_erfolg_piano'], [111,'silence'], [121,'senjou_no_shippuu'],
-    [166,'silence'], [183,'melo_dullahan_clockwork_alt'], [221,'fade'], [237,'makutsu_no_senritsu'],
-    [277,'silence'], [306,'original_profile'], [326,'silence']
-  ],
-  12:[ // 第12話「わたしだけの居場所」
-    [0,'silence'], [6,'melo_erfolg_piano'], [35,'silence'], [59,'original_profile'], [84,'silence'],
-    [99,'melo_erfolg_piano'], [112,'silence'], [120,'melo_erfolg_piano'], [140,'silence'],
-    [147,'nv_snowfall'], [205,'original_profile']
-  ],
-  13:[ // エピローグ「だいすき」
-    [0,'silence'], [11,'original_profile'], [21,'fade'], [50,'melo_erfolg_piano'],
-    [73,'original_home'], [108,'silence'], [115,'nv_snowfall']
-  ],
-  14:[ // エピソードゼロ「あしたも」
-    [0,'original_profile'], [44,'silence'], [74,'original_profile'], [80,'silence'],
-    [97,'original_profile'], [104,'silence'], [146,'melo_erfolg_piano'], [158,'silence'],
-    [190,'melo_dullahan_clockwork_alt'], [206,'silence']
-  ],
+// 本文の段落は0始まり。直前の再生状態ではなく、開いた位置から曲と場所の音を決める。
+// xmas-special-score:start
+const xmasSpecialScore = {
+  cover: "original_title",
+  episodes: {
+    "1": [[0,"silence","snowMorning"],[11,"original_prep","none"],[46,"silence","room"],[96,"original_home","none"],[113,"original_title","none"],[120,"silence","none"],[128,"silence","snowMorning"],[144,"silence","none"],[178,"original_home","none"]],
+    "2": [[0,"silence","snowMorning"],[16,"original_prep","none"],[79,"original_home","none"],[144,"silence","none"],[152,"silence","snowMorning"],[194,"original_home","none"],[264,"silence","snowMorning"]],
+    "3": [[0,"original_prep","none"],[66,"silence","snowMorning"],[100,"original_battle","none"],[159,"silence","snowMorning"],[175,"silence","none"],[201,"original_home","none"],[270,"silence","snowMorning"]],
+    "4": [[0,"silence","snowMorning"],[9,"original_prep","none"],[45,"silence","room"],[84,"original_home","none"],[153,"silence","none"],[187,"silence","snowMorning"],[238,"original_title","none"],[257,"silence","none"],[263,"original_title","none"],[284,"silence","none"],[310,"original_title","none"],[324,"silence","none"],[353,"silence","snowMorning"],[362,"silence","room"]],
+    "5": [[0,"silence","none"],[71,"original_prep","none"],[81,"original_home","none"],[91,"silence","none"],[113,"silence","snowMorning"],[145,"silence","room"],[191,"silence","snowMorning"],[226,"original_prep","none"],[283,"silence","room"],[294,"silence","none"],[353,"original_home","none"],[369,"silence","none"]],
+    "6": [[0,"original_prep","none"],[51,"original_home","none"],[82,"silence","fire"],[105,"original_prep","none"],[144,"silence","none"],[151,"original_home","none"],[193,"original_prep","none"],[259,"original_home","none"],[280,"silence","none"],[295,"melo_sparkling_pink_overture","none"],[318,"original_prep","none"],[380,"silence","room"],[419,"silence","none"],[423,"melo_sparkling_pink_overture","none"]],
+    "7": [[0,"melo_sparkling_pink_overture","none"],[19,"silence","none"],[29,"original_prep","none"],[60,"silence","none"],[122,"original_title","none"],[156,"silence","none"],[171,"silence","fire"],[216,"silence","room"],[223,"silence","snowMorning"],[230,"silence","room"]],
+    "8": [[0,"silence","room"],[32,"original_home","none"],[59,"silence","snowMorning"],[105,"original_prep","none"],[117,"silence","room"],[216,"original_home","none"],[231,"silence","room"],[248,"silence","none"],[306,"silence","room"],[322,"silence","snowMorning"]],
+    "9": [[0,"silence","none"],[28,"silence","snowMorning"],[56,"silence","room"],[106,"silence","snowMorning"],[125,"original_prep","none"],[151,"silence","none"],[211,"senjou_no_shippuu","none"],[240,"silence","none"],[293,"original_battle","none"],[319,"silence","snowMorning"]],
+    "10": [[0,"silence","none"],[20,"original_battle","none"],[57,"silence","snowMorning"],[81,"senjou_no_shippuu","none"],[165,"silence","none"],[195,"original_battle","none"],[212,"silence","snowMorning"],[275,"senjou_no_shippuu","none"],[290,"silence","none"]],
+    "11": [[0,"silence","snowMorning"],[20,"silence","none"],[48,"silence","snowMorning"],[100,"original_battle","none"],[165,"silence","snowMorning"],[202,"senjou_no_shippuu","none"],[235,"silence","none"],[259,"silence","snowMorning"],[325,"silence","none"]],
+    "12": [[0,"silence","snowMorning"],[35,"silence","none"],[62,"original_home","none"],[85,"silence","none"],[140,"silence","snowMorning"],[153,"original_home","none"],[172,"silence","snowMorning"],[205,"original_home","none"],[247,"silence","snowMorning"]],
+    "13": [[0,"silence","room"],[11,"original_home","none"],[21,"silence","room"],[73,"original_home","none"],[107,"silence","snowMorning"]],
+    "14": [[0,"original_home","none"],[31,"silence","room"],[44,"silence","none"],[74,"silence","room"],[80,"silence","none"],[97,"silence","room"],[114,"silence","none"],[146,"silence","room"],[158,"silence","none"],[190,"silence","room"],[206,"silence","snowMorning"]]
+  }
 };
+// xmas-special-score:end
+const xmasSpecialSilentCue = [0,'silence','none'];
+function xmasSpecialCueAt(reading,episode,i) {
+  if (!reading) return [0,xmasSpecialScore.cover,'none'];
+  let cue=xmasSpecialSilentCue;
+  for (const row of xmasSpecialScore.episodes[episode] || []) {
+    if (row[0]>i) break;
+    cue=row;
+  }
+  return cue;
+}
 // [音源, dB]。台本に音の指定がある7か所は元の音源を優先し、音量だけ合わせる。
 const xmasSpecialFx = {
   1:{
@@ -717,34 +677,25 @@ const xmasSpecialFx = {
     223:['audio/se-xmas-gust.mp3',-12]
   },
 };
-function useXmasSpecialSound(reading,music,se,chapter,i) {
-  const original=useRef(null);
-  const pending=useRef(null);
+function useXmasSpecialSound(reading,se,chapter,i,onSpecialBgm) {
   const episode=chapter+1;
-  // セーブの段落位置から毎回求める。戻る・しおり・心の声の切替でも直前の曲に依存しない。
-  let bgm='silence';
-  if (reading) {
-    for (const [from,key] of xmasSpecialBgm[episode] || []) {
-      if (from>i) break;
-      bgm=key;
-    }
-  }
+  const [,bgm,amb]=xmasSpecialCueAt(reading,episode,i);
+  // App の通常BGMと同じ窓口で選ぶ（親子が別々に再生すると裏周回でイベント曲に戻る）。
+  // 描画確定時に最新の希望を先に渡し、曲と曲の間には一瞬もイベント曲を入れない。
+  React.useLayoutEffect(()=>{ onSpecialBgm?.(bgm); },[bgm,onSpecialBgm]);
+  React.useLayoutEffect(()=>()=>{ onSpecialBgm?.(null); },[onSpecialBgm]);
+  // 紙送りの連打で環境音を何層も開かない。離脱・非表示で予約と再生を両方片づける。
   useEffect(()=>{
-    original.current=Audio_.currentBgmKey();
-    return ()=>{
-      Audio_.stopBGM();
-      if (original.current) Audio_.playBGM(original.current);
+    let timer=null;
+    const sync=()=>{
+      clearTimeout(timer);
+      if (document.hidden || !amb || amb==='none') { void Audio_.nvAmbient('none'); return; }
+      timer=setTimeout(()=>{ void Audio_.nvAmbient(amb); },250);
     };
-  },[]);
-  useEffect(()=>{
-    // フェード中に元の段落へ戻ったとき、下げかけの音量のまま同じ音源を使わない。
-    if (pending.current) { Audio_.stopBGM(); pending.current=null; }
-    if (bgm==='silence') { Audio_.stopBGM(); return; }
-    const request=bgm==='fade' ? Audio_.fadeOutBGM(1200) : Audio_.fadeToBGM(bgm,700);
-    pending.current=request;
-    const done=()=>{ if (pending.current===request) pending.current=null; };
-    request.then(done,done);
-  },[bgm]);
+    sync();
+    document.addEventListener('visibilitychange',sync);
+    return ()=>{ clearTimeout(timer); document.removeEventListener('visibilitychange',sync); void Audio_.nvAmbient('none'); };
+  },[amb]);
   useEffect(()=>{
     if (!reading || document.hidden) return;
     const [file,db]=xmasSpecialFx[episode]?.[i] || [];
