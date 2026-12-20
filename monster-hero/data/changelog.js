@@ -41,6 +41,19 @@ const CHANGELOG = [
     ],
   },
   {
+    date: "2026-12-20 11:10", type:'content', group:'rhythm', status:'new',
+    title:'ボス曲「PARANOiA Revolution」を追加しました',
+    image:'images/song-art/paranoia-revolution.jpg?v=3e897e88cc8b',
+    items:[
+      'モンヒロビートに「PARANOiA Revolution」（CLIMAX of MAXX 360）を追加しました。',
+      '声に合わせてノーツが巻き戻り、キックが途切れるたびに道が止まります。アナウンスの後の一撃まで気を抜かずに！',
+      'レベルは EASY Lv.12 ／ NORMAL Lv.16 ／ HARD Lv.26 ／ EXPERT Lv.36 ／ MASTER Lv.50 ／ HELL Lv.83 です。',
+      'ノーツ数は 263 ／ 342 ／ 408 ／ 542 ／ 613 ／ 623 です。',
+      '曲選びの「ボス曲」かビートP交換所の「曲」から、ビートP500で購入できます。',
+    ],
+    assistantNotice:{ id:'update_notice_paranoia_revolution_v1', type:'content' },
+  },
+  {
     date: "2026-12-20 09:41", seenAliases:['update-hn2qw9','update-w9lcd2','update-1a7nesd','update-1jci4g2'], type:'update', group:'ui', title:'ヘルプ・ランキング・バトルなどの動作を軽くしました', status:'new',
     items:[
       '■ヘルプ',

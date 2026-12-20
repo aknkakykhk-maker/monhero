@@ -11,7 +11,7 @@ const args=process.argv.slice(2),argOf=k=>{const i=args.indexOf(k);return i>=0?a
 const song=argOf('--song'),write=args.includes('--write'),LIMIT=0.895;
 const {SONGS}=require('./rhythm-hell-mix.js');
 const conf=SONGS[song];if(!conf){console.error('曲が rhythm-hell-mix.js の SONGS にありません: '+song);process.exit(1);}
-const audio=JSON.parse(fs.readFileSync(path.join(__dirname,'authoring',`${song}-v3-audio.json`),'utf8'));
+const audio=JSON.parse(fs.readFileSync(path.join(__dirname,'authoring',`${(conf.track||song).replace(/_/g,'-')}-v3-audio.json`),'utf8'));
 const strength=t=>{let best=0;for(const o of audio.onsets)if(Math.abs(o.timeMs-t)<=30)best=Math.max(best,o.strength||0);return best;};
 let src=fs.readFileSync(RUNTIME,'utf8');
 const open=`// <${conf.marker}-hell-notes>`,close=`// </${conf.marker}-hell-notes>`;

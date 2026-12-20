@@ -8756,3 +8756,10 @@ songId `the_kiosk_beat`。元の音源(mp3)とジャケットは `tools/art-sour
   設定は `tools/mode/authoring/the_kiosk_beat-v3-draw.json`(`rhythm-chart-draw.js`)。HELL の 2:04.29 の空中タップ1つは見分けにくい所になるので `patches` で左へずらした
 - **CHAIN SLIDE**: `chainSlide:true`・`chainShapes:true`。EXPERT 4本・MASTER 7本・HELL 9本(HARD 以下 0)
 - **HELL**: `rhythm-hell-mix.js` の variant 2・`hellDensity:0.85`(量1.0 では Lv.65 とボス曲並みになるため。型0〜3で交差・届きにくいがいちばん少ない型)
+
+## 新曲 PARANOiA Revolution（paranoia_revolution・2026-12-20）
+
+- CLIMAX of MAXX 360。ビートP500のボス曲。原音の頭に2秒足し、MP3の最初の強拍は2,489ms。BPM 360の刻みを180 BPM・4拍子の格子で読む（16分は83.33ms）。90 BPMでは拾えない裏の打点が多く、180 BPMなら解析の打点がすべて±43ms以内に入る。
+- MHB CHART ENGINE Rev.50。強弱に合わせた左右の流れと折り返すチェインスライドを使う。ボス曲なので `chartIntensity:'extreme'`。生成時の `challengeFactor` を1.0／1.15／1.3で比べ、MASTERの密度を保ち、NORMALとHARDにも段差が残る1.15を採用。
+- 45.156秒から減速し、選択の声で2度戻す。67.489秒からはキックの切れ目で4度止める。HELLは34.489秒から右手、87.822秒から左手が空中に回る見せ場を作った。
+- 終わりは音源に合わせて手で仕上げた。16分の格子番号1152と1158で2打、アナウンスの間は叩かず、1248〜1263で再開、1264（107.822秒）で終了。EASYは4分、NORMALとHARDは8分、EXPERTは4つごとに1音休み、MASTERは左右交互に16打、HELLは左手を空中に置いたまま右手と交互に16打。再生成時は声と残響を拾うため、最後の2打から先は仕上げ済みの譜面を参照する。

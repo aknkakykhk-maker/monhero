@@ -3101,6 +3101,24 @@
      -938
     ]
    ]
+  },
+  "paranoia_revolution": {
+   "flowPlacement": true,
+   "chainSlide": true,
+   "chainShapes": true,
+   "audio": "monster-hero/audio/bgm-paranoia-revolution.mp3",
+   "chartIntensity": "extreme",
+   "challengeFactor": 1.15,
+   "chartRevision": 50,
+   "audioSha256": "4c41b2c40983a3525e6f911c8d79d18cd829c0c0ddb08935a5c0a1e7f6e831bb",
+   "durationMs": 112614,
+   "analyzedTiming": {
+    "bpm": 180,
+    "beatZeroMs": 2489,
+    "beatsPerBar": 4,
+    "subdivisionsPerBeat": 4,
+    "source": "command"
+   }
   }
  }
 }
