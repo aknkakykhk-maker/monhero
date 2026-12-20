@@ -63,6 +63,7 @@ function MasuMonsScreen({
       }, renderMonsterCardBody({
         masu,
         base,
+        listEntry: e,
         nameBand: true,
         big: true,
         status: anyActive ? React.createElement("span", {
