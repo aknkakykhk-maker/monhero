@@ -23,3 +23,4 @@
 - [第1〜6章の全60話を「思い出」から再生](bq-father-memories-merge-20261220-1952-codex10/checks.md)。作業版 da356155 の台本全1409行。各話の最終行まで到達し、検査対象の顔の絵、名前の表示、画面の例外にも問題はありませんでした。
 - [配信用の生成物を除いて再作成](bq-father-memories-merge-20261220-1952-codex10/checks.md)。841c7fe8で全5,583ファイルの一致と、意図的に欠落させたファイルの検出を確認。
 - 担当が進行中。[PR #10404](https://github.com/aknkakykhk-maker/monhero/pull/10404)。main 07d91fd1b8e29cc59879cae2b805d21ed7fd8f53 を取り込み、先端 841c7fe84c230601319b96acddd0977b73d1de47 で手元443本合格。ミハリ対象外。第0章、第7章以降、非公開設定を維持。自動マージなし。GitHub検査中。
+- [PR #10404](https://github.com/aknkakykhk-maker/monhero/pull/10404) をコーデックス10がmain e7e6951f17afa2f001e85a5a0f919097bb435642 にマージ済み。[最終版の必須6件と全体](https://github.com/aknkakykhk-maker/monhero/actions/runs/50629521485)がすべて成功。順番を譲って配信確認中。
