@@ -109,6 +109,32 @@ const AFTER_URL = 'images/monsters/floriel.png?v=2';
   check('染めない所との境目: 主⑥(水色)・α=80 → ⑥ 0.5', near(c3.f(px(0, 255, 255, 80), 0, 7), [[5, 0.5]]));
   check('橙=⑦ を読む', near(c3.f(px(255, 128, 0, 255), 0, 7), [[6, 1]]));
   check('部位の数より大きい番号は染めない', near(c3.f(px(255, 128, 0, 255), 0, 5), []));
+
+  // 原画上で確認した各部位の内側。配信PNGを本体の読み方で検査する。
+  const png = fs.readFileSync(path.join(ROOT, 'monster-hero/images/monsters/floriel-base-dye-mask.PNG'));
+  const key = require('crypto').createHash('sha256').update(png).digest('hex').slice(0, 12);
+  check('変身前のマスクのキャッシュキー', read('monster-hero/data/images/images-ally.js').includes(`floriel-base-dye-mask.PNG?v=${key}`));
+  let canvas;
+  try { canvas = require('canvas'); } catch (e) { if (e.code !== 'MODULE_NOT_FOUND') throw e; }
+  if (canvas) {
+    const img = new canvas.Image();
+    img.src = png;
+    check('変身前のマスクは原画と同じ大きさ', img.width === 1024 && img.height === 1024);
+    const { getData } = require('../image/dye-mask-lib');
+    const mask = getData(img, 1024, 1024, false);
+    const at = (x, y) => c3.f(mask, (y * 1024 + x) * 4, 5);
+    const regions = [
+      [[507, 330], [349, 462], [677, 470], [372, 640], [640, 640]],
+      [[357, 285], [665, 286], [139, 779], [890, 779], [806, 808]],
+      [[104, 624], [325, 586], [686, 581], [923, 627]],
+      [[510, 222], [476, 73], [395, 366], [628, 366]],
+      [[510, 407], [509, 691], [510, 758]],
+    ];
+    regions.forEach((points, k) => check(`変身前の部位${k + 1}に他の色が混ざらない`, points.every(p => near(at(...p), [[k, 1]]))));
+    check('両目とまつ毛は染めない', [[438, 444], [586, 445], [391, 427], [631, 427]].every(p => !at(...p).length));
+    check('耳と翼の境目に両方の色を配分', Array.from({ length: 16 }, (_, i) => at(120 + i, 630))
+      .some(parts => parts.length === 2 && parts.every(([k]) => k === 1 || k === 2)));
+  } else console.log('SKIP: canvas がないので変身前のマスクの画素は未検査');
 }
 // 戦いの盤面の札だけの表示の倍率(2026-12-19 社長「フロリエルなんか小さくない？」)。フロリエルだけ・印の内側・battleArt の所だけ
 check('戦いの札の倍率はフロリエルだけ(公開の印の内側)', /const MONSTER_BATTLE_ART_SCALE = Object\.freeze\(\{\s*\.\.\.\(typeof FLORIEL_OPEN !== 'undefined' && FLORIEL_OPEN \? \{ Floriel: Object\.freeze\(\{ scale: [\d.]+, tx: [-\d.]+, ty: [-\d.]+ \}\) \} : \{\}\),\s*\}\);/.test(dye));
