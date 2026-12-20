@@ -234,7 +234,7 @@ jobs:
           path: |
             ~/.cache/ms-playwright
             ~/apt-debs
-          key: pw-apt-${{ runner.os }}-${{ hashFiles('tools/package-lock.json') }}
+          key: pw-apt-${{ runner.os }}-ffmpeg-${{ hashFiles('tools/package-lock.json') }}
           restore-keys: pw-apt-${{ runner.os }}-
       - name: Install tool dependencies with the browser
         working-directory: tools
@@ -246,17 +246,14 @@ jobs:
           sudo mkdir -p /opt/pw-browsers
           sudo ln -sf "$(node -e "console.log(require('playwright').chromium.executablePath())")" /opt/pw-browsers/chromium
           # python3-numpy: 絵の縁の検査(assistant/art-edge-check.py など python の道具)が使う。無いと import で落ちていた(2026-12-09 #9378)
-          sudo apt-get install -y --no-install-recommends fonts-ipafont-gothic fonts-wqy-zenhei python3-numpy >/dev/null
+          sudo apt-get install -y --no-install-recommends fonts-ipafont-gothic fonts-wqy-zenhei python3-numpy ffmpeg >/dev/null
           python3 -c "import numpy; print('numpy', numpy.__version__)"
           mkdir -p ~/apt-debs && cp /var/cache/apt/archives/*.deb ~/apt-debs/ 2>/dev/null || true
-      - name: 新曲の音量検査に使う ffmpeg を確認
-        env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+      # 音量検査は新曲以外のPRと夜間でも選ばれる。配分前にすべての台で確かめる。
+      - name: 音量検査に使う ffmpeg を確認
         run: |
-          if ! git diff --quiet "$BASE_SHA"...HEAD -- monster-hero/data/rhythm-mode.js monster-hero/rhythm-charts; then
-            command -v ffmpeg || sudo apt-get install -y --no-install-recommends ffmpeg
-            ffmpeg -version
-          fi
+          command -v ffmpeg
+          ffmpeg -version
       - name: Run this shard of the checks the change selects
         env:
           MH_MAIN_REPAIRS_FILE: ${{ runner.temp }}/main-repairs.json
@@ -269,6 +266,52 @@ jobs:
           path: wide-checks-shard-${{ matrix.shard }}.json
           if-no-files-found: ignore
           retention-days: 14
+
+  # 段階移行の試験。通常の検査と並べ、配信版を別の場所で作り直して照合する。
+  site-compare:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /index.html
+            /monster-hero/
+            /tools/**/*.js
+            /tools/**/*.cjs
+            /tools/**/*.mjs
+            /tools/**/*.json
+            /tools/**/*.txt
+            /tools/**/*.py
+            /tools/**/*.css
+            /tools/**/*.html
+            /supabase/
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: tools/package-lock.json
+      - uses: actions/cache/restore@v4
+        with:
+          path: |
+            ~/.cache/ms-playwright
+            ~/apt-debs
+          key: pw-apt-${{ runner.os }}-${{ hashFiles('tools/package-lock.json') }}
+          restore-keys: pw-apt-${{ runner.os }}-
+      - name: 照合用の道具と描画用ブラウザを準備
+        working-directory: tools
+        run: |
+          npm ci --no-audit --no-fund
+          if ls ~/apt-debs/*.deb >/dev/null 2>&1; then sudo cp ~/apt-debs/*.deb /var/cache/apt/archives/; fi
+          npx playwright install --with-deps chromium
+          sudo mkdir -p /opt/pw-browsers
+          sudo ln -sf "$(node -e "console.log(require('playwright').chromium.executablePath())")" /opt/pw-browsers/chromium
+      - name: 生成物を除く編集元から配信版を再現して照合
+        run: node tools/site-proof-trial.js "$RUNNER_TEMP/monhero-site-proof"
 
   # 台ごとの結果を1つにまとめる。落ちたとき(どの検査が落ちたか)の見え方は今と同じ。この仕事の名前 wide-checks は今までどおり
   wide-checks:
@@ -343,7 +386,7 @@ jobs:
           path: |
             ~/.cache/ms-playwright
             ~/apt-debs
-          key: pw-apt-${{ runner.os }}-${{ hashFiles('tools/package-lock.json') }}
+          key: pw-apt-${{ runner.os }}-ffmpeg-${{ hashFiles('tools/package-lock.json') }}
           restore-keys: pw-apt-${{ runner.os }}-
       - name: Install tool dependencies with the browser
         working-directory: tools
@@ -354,9 +397,14 @@ jobs:
           sudo mkdir -p /opt/pw-browsers
           sudo ln -sf "$(node -e "console.log(require('playwright').chromium.executablePath())")" /opt/pw-browsers/chromium
           # python3-numpy: 絵の縁の検査(assistant/art-edge-check.py など python の道具)が使う。無いと import で落ちていた(2026-12-09 #9378)
-          sudo apt-get install -y --no-install-recommends fonts-ipafont-gothic fonts-wqy-zenhei python3-numpy >/dev/null
+          sudo apt-get install -y --no-install-recommends fonts-ipafont-gothic fonts-wqy-zenhei python3-numpy ffmpeg >/dev/null
           python3 -c "import numpy; print('numpy', numpy.__version__)"
           mkdir -p ~/apt-debs && cp /var/cache/apt/archives/*.deb ~/apt-debs/ 2>/dev/null || true
+      # 音量検査は新曲以外のPRと夜間でも選ばれる。配分前にすべての台で確かめる。
+      - name: 音量検査に使う ffmpeg を確認
+        run: |
+          command -v ffmpeg
+          ffmpeg -version
       - name: Run this shard of all checks
         run: node tools/run-checks.js --area all --fresh --parallel 2 --shard ${{ matrix.shard }}/4 --json wide-checks-shard-${{ matrix.shard }}.json
       - name: Keep the shard results
