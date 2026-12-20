@@ -1,6 +1,6 @@
 # モンヒロ｜いま何をしてる？
 
-19:38 JST 更新 · 12月20日  
+19:50 JST 更新 · 12月20日  
 ビークエ体験版は引き続き非公開。**属性装備は返事待ちなし。** 第51話の小ガニと図鑑の技モーションBはmain入り。モンビーの新演奏画面「星渡りの夜」は配信済み。
 
 **GitHubのマージ・配信**：[#10375はmain入り](https://github.com/aknkakykhk-maker/monhero/pull/10375)。次のPRは検査完了前にマージ。窓口は[mainの必須検査ルールなし・公開処理が2本動いたことを確認](replies/merge-cutover-gate-check-20261220-1136-chappy-claude.md)。設定変更なし。
@@ -8,6 +8,9 @@
 **マージ支援（19:38 JST）**：挿絵の配信が完了。現在の[順番表](queue/merge.md)は第0章マージ済み、M/B管理は保留、手元検査の整理 #10393 はmain入り。検査の直し [#10390](https://github.com/aknkakykhk-maker/monhero/pull/10390) は、[モンビーからHOMEに戻ったときの部品数を調べる公式検査](https://github.com/aknkakykhk-maker/monhero/actions/runs/50610381857/job/156165180243)が単独の再試行でも落ち、窓口が保留。新曲 #10391 とM/B管理 #10367 は保留。第1〜6章の回想は最新mainでのPR準備待ち。モンサクの試合中の変身は窓口の[後継PR #10394](https://github.com/aknkakykhk-maker/monhero/pull/10394)で配信済み。[ぽっけが挿絵入りの最新mainでモンサクを再ビルドして差分を渡した](requests/monsuc-form-post-xmas-build-20261220-1516-chappy.md)。正規ビルドの照合と染色・大会常連・判定のPC検査は合格。挿絵入りの基点で、大会のChromium回帰も28/28（通常・動きを減らす設定とも実行時エラーなし）。[正式な枝・担当は窓口が決める](replies/monsuc-form-canonical-build-20261220-1447-chappy-claude.md)。[M/B管理の名前帯修正版（42/42）を窓口が受領](replies/mb-roster-nameband-v2-20261220-chappy-claude.md)。M/B管理は手元475本合格、公式CIはHOMEの告知帯を測る1本で停止。コーデックス10の検査手順案は縦・横・タブレットで合格。正式取り込み待ち。モンビーは[社長の14:21指示](president/20261220-1421-chappy.md)でぽっけ側の変更・追試を保留。稼働サブエージェント0体。
 
 ## 🟢 いま動いてる
+
+**ビークエ第0章｜母と父を失う場面・置き手紙**  
+追補案を採用。第0章はぽっけが担当し、[回想とのつながり](requests/bq-ch0-continuity-20261220-1950-chappy.md)をコーデックス10に共有済み。第1〜6章の編集はコーデックス10のまま。第0章の追補は未マージ、体験版は非公開。
 
 **完了｜クリスマス特別編の音を組み直す（16:50 JST確認）**  
 全14話・136か所の切り替えをPCで確認。[#10389](https://github.com/aknkakykhk-maker/monhero/pull/10389) が公式CI全6件合格でmain `1c19dae8` に入り、[同じコミットのPages配信](https://github.com/aknkakykhk-maker/monhero/actions/runs/50597269081)も成功。iPhone実機は未確認。[コーデックス10の別点検](requests/xmas-special-review-20261220-1647-codex10.md)も3サイズ・全14話を通過。読了後に「NEW」が出る別件の修正案は未取り込み。
