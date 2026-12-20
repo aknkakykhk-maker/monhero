@@ -1,0 +1,1322 @@
+{
+  "base": "7cd365384c19a5ce04fce1b69aa2861641372e1c",
+  "stage": "isolated real calculation with synthetic React state; legacy localStorage",
+  "traces": [
+    {
+      "name": "level-growth",
+      "keys": [
+        "mh_assistant_bond_rewards_v2",
+        "mh_assistant_bond_v1",
+        "mh_assistant_life_diary_v1",
+        "mh_assistant_life_likes_v1",
+        "mh_breeder_points",
+        "mh_breeder_points_granted",
+        "mh_breeder_xp",
+        "mh_gifts",
+        "mh_gold",
+        "mh_masu_mons",
+        "mh_missions",
+        "mh_owned_items",
+        "mh_profile_frame_owned_v1",
+        "mh_quick_clears_Legend"
+      ],
+      "writeCount": 16,
+      "writesAtReturn": [
+        "mh_breeder_xp",
+        "mh_breeder_points",
+        "mh_breeder_points_granted",
+        "mh_gold",
+        "mh_masu_mons",
+        "mh_owned_items",
+        "mh_quick_clears_Legend",
+        "mh_missions",
+        "mh_profile_frame_owned_v1",
+        "mh_assistant_bond_v1",
+        "mh_missions",
+        "mh_assistant_bond_v1",
+        "mh_assistant_life_likes_v1"
+      ],
+      "lateWrites": [
+        "mh_gifts",
+        "mh_assistant_bond_rewards_v2",
+        "mh_assistant_life_diary_v1"
+      ],
+      "ui": {
+        "xp": 5449,
+        "points": 25,
+        "gold": 12100
+      },
+      "quick": {
+        "loops": 5,
+        "xp": 5400,
+        "gold": 12000,
+        "finished": false
+      },
+      "ret": {
+        "loops": 2,
+        "xp": 5400,
+        "gold": 12000,
+        "bond": 5400,
+        "psyche": 50,
+        "shard": 0,
+        "fromLoop": 3,
+        "toLoop": 5,
+        "scale": 2,
+        "eventBoosted": false,
+        "cleared": true,
+        "baseLoops": 2
+      },
+      "daily": 2,
+      "weekly": 2,
+      "monthly": 0,
+      "bond": 804,
+      "frames": 2,
+      "gifts": 4,
+      "hint": [
+        {
+          "who": "mua",
+          "key": "cheki",
+          "day": "2026-12-20",
+          "lv": 5
+        }
+      ],
+      "diary": 1,
+      "policies": [
+        "growth",
+        "diamond",
+        "psyche"
+      ],
+      "failures": [],
+      "state": {
+        "mh_quick_clears_Legend": 2,
+        "mh_breeder_points_granted": 28,
+        "mh_gold": 12100,
+        "mh_assistant_life_diary_v1": {
+          "day": "2026-12-20",
+          "items": [
+            {
+              "t": "10:00",
+              "text": "みゅあが好きなものを教えてくれた(📸 思い出チェキ)",
+              "ids": [
+                "mua"
+              ],
+              "kind": "gift"
+            }
+          ],
+          "slots": []
+        },
+        "mh_breeder_points": 25,
+        "mh_assistant_bond_rewards_v2": {
+          "mua": [
+            2,
+            3,
+            4,
+            5
+          ]
+        },
+        "mh_missions": {
+          "version": 2,
+          "dailyPeriod": "2026-12-20",
+          "weeklyPeriod": "2026-12-14",
+          "monthlyPeriod": "2026-12",
+          "daily": {
+            "login": 0,
+            "battles": 0,
+            "wins": 0,
+            "enhances": 0,
+            "dailyClaims": 0,
+            "dailyCompletes": 0,
+            "weeklyCompletes": 0,
+            "marketTrades": 0,
+            "donations": 0,
+            "challengeRuns": 0,
+            "quickRuns": 0,
+            "modeRuns": 0,
+            "challengeClears": 0,
+            "quickClears": 2,
+            "proClears": 0,
+            "extremeClears": 0,
+            "itemUses": 0,
+            "speciesClears": 0,
+            "beatPlays": 0,
+            "beatClears": 0,
+            "cardPlays": 0,
+            "cardWins": 0,
+            "assistantTouches": 0,
+            "friendVisits": 0
+          },
+          "weekly": {
+            "login": 0,
+            "battles": 0,
+            "wins": 0,
+            "enhances": 0,
+            "dailyClaims": 0,
+            "dailyCompletes": 0,
+            "weeklyCompletes": 0,
+            "marketTrades": 0,
+            "donations": 0,
+            "challengeRuns": 0,
+            "quickRuns": 0,
+            "modeRuns": 0,
+            "challengeClears": 0,
+            "quickClears": 2,
+            "proClears": 0,
+            "extremeClears": 0,
+            "itemUses": 0,
+            "speciesClears": 0,
+            "beatPlays": 0,
+            "beatClears": 0,
+            "cardPlays": 0,
+            "cardWins": 0,
+            "assistantTouches": 0,
+            "friendVisits": 0
+          },
+          "monthly": {
+            "login": 0,
+            "battles": 0,
+            "wins": 0,
+            "enhances": 0,
+            "dailyClaims": 0,
+            "dailyCompletes": 0,
+            "weeklyCompletes": 0,
+            "marketTrades": 0,
+            "donations": 0,
+            "challengeRuns": 0,
+            "quickRuns": 0,
+            "modeRuns": 0,
+            "challengeClears": 0,
+            "quickClears": 0,
+            "proClears": 0,
+            "extremeClears": 0,
+            "itemUses": 0,
+            "speciesClears": 0,
+            "beatPlays": 0,
+            "beatClears": 0,
+            "cardPlays": 0,
+            "cardWins": 0,
+            "assistantTouches": 0,
+            "friendVisits": 0
+          },
+          "sentDaily": [],
+          "sentWeekly": [],
+          "sentMonthly": [],
+          "weeklyLoginDays": [],
+          "monthlyLoginDays": [],
+          "monthlyDailyCompletePeriods": [],
+          "monthlyWeeklyCompletePeriods": [],
+          "weeklyAssistantDays": [],
+          "monthlyAssistantDays": []
+        },
+        "mh_breeder_xp": 5449,
+        "mh_profile_frame_owned_v1": [
+          "frame_mua_1",
+          "frame_mua_2"
+        ],
+        "mh_owned_items": {
+          "rainbow_psyche": 50
+        },
+        "mh_gifts": [
+          {
+            "id": "gift_assistant_bond_v2_mua_lv5",
+            "source": "assistantBond",
+            "title": "みゅあとの仲良し度 Lv5 のごほうび",
+            "description": "みゅあとの仲良し度が Lv5 になりました。いつもありがとう！",
+            "rewards": [
+              {
+                "type": "diamond",
+                "amount": 100000
+              },
+              {
+                "type": "rainbowPsyche",
+                "amount": 50
+              },
+              {
+                "type": "rainbowTranscendFruit",
+                "amount": 1
+              }
+            ],
+            "createdAt": "2026-12-20T01:00:00.000Z",
+            "claimedAt": null
+          },
+          {
+            "id": "gift_assistant_bond_v2_mua_lv4",
+            "source": "assistantBond",
+            "title": "みゅあとの仲良し度 Lv4 のごほうび",
+            "description": "みゅあとの仲良し度が Lv4 になりました。いつもありがとう！",
+            "rewards": [
+              {
+                "type": "diamond",
+                "amount": 50000
+              },
+              {
+                "type": "rainbowPsyche",
+                "amount": 30
+              }
+            ],
+            "createdAt": "2026-12-20T01:00:00.000Z",
+            "claimedAt": null
+          },
+          {
+            "id": "gift_assistant_bond_v2_mua_lv3",
+            "source": "assistantBond",
+            "title": "みゅあとの仲良し度 Lv3 のごほうび",
+            "description": "みゅあとの仲良し度が Lv3 になりました。いつもありがとう！",
+            "rewards": [
+              {
+                "type": "diamond",
+                "amount": 30000
+              },
+              {
+                "type": "rainbowPsyche",
+                "amount": 20
+              }
+            ],
+            "createdAt": "2026-12-20T01:00:00.000Z",
+            "claimedAt": null
+          },
+          {
+            "id": "gift_assistant_bond_v2_mua_lv2",
+            "source": "assistantBond",
+            "title": "みゅあとの仲良し度 Lv2 のごほうび",
+            "description": "みゅあとの仲良し度が Lv2 になりました。いつもありがとう！",
+            "rewards": [
+              {
+                "type": "diamond",
+                "amount": 10000
+              },
+              {
+                "type": "rainbowPsyche",
+                "amount": 10
+              }
+            ],
+            "createdAt": "2026-12-20T01:00:00.000Z",
+            "claimedAt": null
+          }
+        ],
+        "mh_assistant_life_likes_v1": {
+          "known": {
+            "mua": {
+              "cheki": "told"
+            }
+          },
+          "told": [
+            {
+              "who": "mua",
+              "key": "cheki",
+              "day": "2026-12-20",
+              "lv": 5
+            }
+          ]
+        },
+        "mh_assistant_bond_v1": {
+          "points": 804,
+          "day": "2026-12-20",
+          "daily": {
+            "quickClear": 8
+          },
+          "dailyTotal": 8
+        },
+        "mh_masu_mons": [
+          {
+            "id": "a",
+            "baseId": "mocchi",
+            "bondXp": 10,
+            "bondLevel": 1,
+            "autoRepeatBreakthroughMode": "off",
+            "autoRepeatBreakthroughLevel": 0,
+            "autoEnhance": {
+              "version": 0,
+              "enabled": false,
+              "order": [
+                "hp",
+                "atk",
+                "def",
+                "guts",
+                "apt0",
+                "apt1",
+                "apt2",
+                "apt3"
+              ],
+              "statTargets": {
+                "hp": 0,
+                "atk": 0,
+                "def": 0,
+                "guts": 0
+              },
+              "aptLimits": [
+                null,
+                null,
+                null,
+                null
+              ],
+              "distribution": "even"
+            },
+            "rebirthCount": 0,
+            "reincarnateCount": 0,
+            "reincarnateBonusPoints": 0,
+            "inheritedReincarnateBonusPoints": 0,
+            "inheritedReincarnateCount": 0,
+            "levelCap": 30,
+            "soulRankStage": 0,
+            "soulPointMaxReachedLevel": 500,
+            "soulTraitLevels": {},
+            "transcended": false,
+            "transcendPoints": 0,
+            "transcendStatPoints": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "guts": 0
+            },
+            "transcendAptBoosts": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "uniqueSkillLevels": {},
+            "uniqueSkillPoints": 0,
+            "distAptPoints": 3
+          },
+          {
+            "id": "b",
+            "baseId": "mocchi",
+            "bondXp": 10,
+            "bondLevel": 1,
+            "autoRepeatBreakthroughMode": "off",
+            "autoRepeatBreakthroughLevel": 0,
+            "autoEnhance": {
+              "version": 0,
+              "enabled": false,
+              "order": [
+                "hp",
+                "atk",
+                "def",
+                "guts",
+                "apt0",
+                "apt1",
+                "apt2",
+                "apt3"
+              ],
+              "statTargets": {
+                "hp": 0,
+                "atk": 0,
+                "def": 0,
+                "guts": 0
+              },
+              "aptLimits": [
+                null,
+                null,
+                null,
+                null
+              ],
+              "distribution": "even"
+            },
+            "rebirthCount": 0,
+            "reincarnateCount": 0,
+            "reincarnateBonusPoints": 0,
+            "inheritedReincarnateBonusPoints": 0,
+            "inheritedReincarnateCount": 0,
+            "levelCap": 30,
+            "soulRankStage": 0,
+            "soulPointMaxReachedLevel": 500,
+            "soulTraitLevels": {},
+            "transcended": false,
+            "transcendPoints": 0,
+            "transcendStatPoints": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "guts": 0
+            },
+            "transcendAptBoosts": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "uniqueSkillLevels": {},
+            "uniqueSkillPoints": 0,
+            "distAptPoints": 3
+          },
+          {
+            "id": "c",
+            "baseId": "mocchi",
+            "bondXp": 0,
+            "bondLevel": 1
+          }
+        ]
+      }
+    },
+    {
+      "name": "fresh-diamond",
+      "keys": [
+        "mh_assistant_bond_v1",
+        "mh_gold",
+        "mh_missions",
+        "mh_owned_items",
+        "mh_quick_clears_Normal"
+      ],
+      "writeCount": 5,
+      "writesAtReturn": [
+        "mh_gold",
+        "mh_owned_items",
+        "mh_quick_clears_Normal",
+        "mh_missions",
+        "mh_assistant_bond_v1"
+      ],
+      "lateWrites": [],
+      "ui": {
+        "gold": 3100
+      },
+      "quick": {
+        "loops": 4,
+        "xp": 0,
+        "gold": 3000,
+        "finished": false
+      },
+      "ret": {
+        "loops": 1,
+        "xp": 0,
+        "gold": 3000,
+        "bond": 0,
+        "psyche": 3,
+        "shard": 0,
+        "fromLoop": 3,
+        "toLoop": 4,
+        "scale": 2,
+        "eventBoosted": false,
+        "cleared": true,
+        "baseLoops": 1
+      },
+      "daily": 1,
+      "weekly": 1,
+      "monthly": 0,
+      "bond": 4,
+      "frames": 0,
+      "gifts": 0,
+      "diary": 0,
+      "policies": [
+        "growth",
+        "diamond",
+        "psyche"
+      ],
+      "failures": [],
+      "state": {
+        "mh_gold": 3100,
+        "mh_missions": {
+          "version": 2,
+          "dailyPeriod": "2026-12-20",
+          "weeklyPeriod": "2026-12-14",
+          "monthlyPeriod": "2026-12",
+          "daily": {
+            "login": 0,
+            "battles": 0,
+            "wins": 0,
+            "enhances": 0,
+            "dailyClaims": 0,
+            "dailyCompletes": 0,
+            "weeklyCompletes": 0,
+            "marketTrades": 0,
+            "donations": 0,
+            "challengeRuns": 0,
+            "quickRuns": 0,
+            "modeRuns": 0,
+            "challengeClears": 0,
+            "quickClears": 1,
+            "proClears": 0,
+            "extremeClears": 0,
+            "itemUses": 0,
+            "speciesClears": 0,
+            "beatPlays": 0,
+            "beatClears": 0,
+            "cardPlays": 0,
+            "cardWins": 0,
+            "assistantTouches": 0,
+            "friendVisits": 0
+          },
+          "weekly": {
+            "login": 0,
+            "battles": 0,
+            "wins": 0,
+            "enhances": 0,
+            "dailyClaims": 0,
+            "dailyCompletes": 0,
+            "weeklyCompletes": 0,
+            "marketTrades": 0,
+            "donations": 0,
+            "challengeRuns": 0,
+            "quickRuns": 0,
+            "modeRuns": 0,
+            "challengeClears": 0,
+            "quickClears": 1,
+            "proClears": 0,
+            "extremeClears": 0,
+            "itemUses": 0,
+            "speciesClears": 0,
+            "beatPlays": 0,
+            "beatClears": 0,
+            "cardPlays": 0,
+            "cardWins": 0,
+            "assistantTouches": 0,
+            "friendVisits": 0
+          },
+          "monthly": {
+            "login": 0,
+            "battles": 0,
+            "wins": 0,
+            "enhances": 0,
+            "dailyClaims": 0,
+            "dailyCompletes": 0,
+            "weeklyCompletes": 0,
+            "marketTrades": 0,
+            "donations": 0,
+            "challengeRuns": 0,
+            "quickRuns": 0,
+            "modeRuns": 0,
+            "challengeClears": 0,
+            "quickClears": 0,
+            "proClears": 0,
+            "extremeClears": 0,
+            "itemUses": 0,
+            "speciesClears": 0,
+            "beatPlays": 0,
+            "beatClears": 0,
+            "cardPlays": 0,
+            "cardWins": 0,
+            "assistantTouches": 0,
+            "friendVisits": 0
+          },
+          "sentDaily": [],
+          "sentWeekly": [],
+          "sentMonthly": [],
+          "weeklyLoginDays": [],
+          "monthlyLoginDays": [],
+          "monthlyDailyCompletePeriods": [],
+          "monthlyWeeklyCompletePeriods": [],
+          "weeklyAssistantDays": [],
+          "monthlyAssistantDays": []
+        },
+        "mh_quick_clears_Normal": 1,
+        "mh_owned_items": {
+          "rainbow_psyche": 3
+        },
+        "mh_assistant_bond_v1": {
+          "points": 4,
+          "day": "2026-12-20",
+          "daily": {
+            "quickClear": 4
+          },
+          "dailyTotal": 4
+        }
+      }
+    },
+    {
+      "name": "capped-psyche",
+      "keys": [
+        "mh_assistant_bond_v1",
+        "mh_gold",
+        "mh_missions",
+        "mh_owned_items",
+        "mh_quick_clears_Expert"
+      ],
+      "writeCount": 17,
+      "writesAtReturn": [
+        "mh_gold",
+        "mh_owned_items",
+        "mh_quick_clears_Expert",
+        "mh_missions",
+        "mh_assistant_bond_v1",
+        "mh_missions",
+        "mh_assistant_bond_v1",
+        "mh_missions",
+        "mh_assistant_bond_v1",
+        "mh_missions",
+        "mh_assistant_bond_v1",
+        "mh_missions",
+        "mh_assistant_bond_v1",
+        "mh_missions",
+        "mh_assistant_bond_v1",
+        "mh_missions",
+        "mh_missions"
+      ],
+      "lateWrites": [],
+      "ui": {
+        "gold": 18092
+      },
+      "quick": {
+        "loops": 11,
+        "xp": 0,
+        "gold": 17992,
+        "finished": false
+      },
+      "ret": {
+        "loops": 8,
+        "xp": 0,
+        "gold": 17992,
+        "bond": 0,
+        "psyche": 112,
+        "shard": 0,
+        "fromLoop": 3,
+        "toLoop": 11,
+        "scale": 2,
+        "eventBoosted": false,
+        "cleared": true,
+        "baseLoops": 8
+      },
+      "daily": 8,
+      "weekly": 8,
+      "monthly": 0,
+      "bond": 24,
+      "frames": 0,
+      "gifts": 0,
+      "diary": 0,
+      "policies": [
+        "growth",
+        "diamond",
+        "psyche"
+      ],
+      "failures": [],
+      "state": {
+        "mh_gold": 18092,
+        "mh_missions": {
+          "version": 2,
+          "dailyPeriod": "2026-12-20",
+          "weeklyPeriod": "2026-12-14",
+          "monthlyPeriod": "2026-12",
+          "daily": {
+            "login": 0,
+            "battles": 0,
+            "wins": 0,
+            "enhances": 0,
+            "dailyClaims": 0,
+            "dailyCompletes": 0,
+            "weeklyCompletes": 0,
+            "marketTrades": 0,
+            "donations": 0,
+            "challengeRuns": 0,
+            "quickRuns": 0,
+            "modeRuns": 0,
+            "challengeClears": 0,
+            "quickClears": 8,
+            "proClears": 0,
+            "extremeClears": 0,
+            "itemUses": 0,
+            "speciesClears": 0,
+            "beatPlays": 0,
+            "beatClears": 0,
+            "cardPlays": 0,
+            "cardWins": 0,
+            "assistantTouches": 0,
+            "friendVisits": 0
+          },
+          "weekly": {
+            "login": 0,
+            "battles": 0,
+            "wins": 0,
+            "enhances": 0,
+            "dailyClaims": 0,
+            "dailyCompletes": 0,
+            "weeklyCompletes": 0,
+            "marketTrades": 0,
+            "donations": 0,
+            "challengeRuns": 0,
+            "quickRuns": 0,
+            "modeRuns": 0,
+            "challengeClears": 0,
+            "quickClears": 8,
+            "proClears": 0,
+            "extremeClears": 0,
+            "itemUses": 0,
+            "speciesClears": 0,
+            "beatPlays": 0,
+            "beatClears": 0,
+            "cardPlays": 0,
+            "cardWins": 0,
+            "assistantTouches": 0,
+            "friendVisits": 0
+          },
+          "monthly": {
+            "login": 0,
+            "battles": 0,
+            "wins": 0,
+            "enhances": 0,
+            "dailyClaims": 0,
+            "dailyCompletes": 0,
+            "weeklyCompletes": 0,
+            "marketTrades": 0,
+            "donations": 0,
+            "challengeRuns": 0,
+            "quickRuns": 0,
+            "modeRuns": 0,
+            "challengeClears": 0,
+            "quickClears": 0,
+            "proClears": 0,
+            "extremeClears": 0,
+            "itemUses": 0,
+            "speciesClears": 0,
+            "beatPlays": 0,
+            "beatClears": 0,
+            "cardPlays": 0,
+            "cardWins": 0,
+            "assistantTouches": 0,
+            "friendVisits": 0
+          },
+          "sentDaily": [],
+          "sentWeekly": [],
+          "sentMonthly": [],
+          "weeklyLoginDays": [],
+          "monthlyLoginDays": [],
+          "monthlyDailyCompletePeriods": [],
+          "monthlyWeeklyCompletePeriods": [],
+          "weeklyAssistantDays": [],
+          "monthlyAssistantDays": []
+        },
+        "mh_owned_items": {
+          "rainbow_psyche": 112
+        },
+        "mh_quick_clears_Expert": 8,
+        "mh_assistant_bond_v1": {
+          "points": 24,
+          "day": "2026-12-20",
+          "daily": {
+            "quickClear": 24
+          },
+          "dailyTotal": 24
+        }
+      }
+    },
+    {
+      "name": "one-story-training",
+      "keys": [
+        "mh_assistant_bond_rewards_v2",
+        "mh_assistant_bond_v1",
+        "mh_assistant_life_diary_v1",
+        "mh_assistant_life_likes_v1",
+        "mh_breeder_points",
+        "mh_breeder_points_granted",
+        "mh_breeder_xp",
+        "mh_gifts",
+        "mh_gold",
+        "mh_masu_mons",
+        "mh_missions",
+        "mh_owned_items",
+        "mh_profile_frame_owned_v1",
+        "mh_quick_clears_GOD"
+      ],
+      "writeCount": 15,
+      "writesAtReturn": [
+        "mh_breeder_xp",
+        "mh_breeder_points",
+        "mh_breeder_points_granted",
+        "mh_gold",
+        "mh_masu_mons",
+        "mh_owned_items",
+        "mh_owned_items",
+        "mh_quick_clears_GOD",
+        "mh_missions",
+        "mh_profile_frame_owned_v1",
+        "mh_assistant_bond_v1"
+      ],
+      "lateWrites": [
+        "mh_assistant_life_likes_v1",
+        "mh_gifts",
+        "mh_assistant_bond_rewards_v2",
+        "mh_assistant_life_diary_v1"
+      ],
+      "ui": {
+        "xp": 6798,
+        "points": 28,
+        "gold": 36100
+      },
+      "quick": {
+        "loops": 4,
+        "xp": 6749,
+        "gold": 36000,
+        "finished": false
+      },
+      "ret": {
+        "loops": 1,
+        "xp": 6749,
+        "gold": 36000,
+        "bond": 6749,
+        "psyche": 100,
+        "shard": 1,
+        "fromLoop": 3,
+        "toLoop": 4,
+        "scale": 2,
+        "eventBoosted": false,
+        "cleared": true,
+        "baseLoops": 1
+      },
+      "daily": 1,
+      "weekly": 1,
+      "monthly": 0,
+      "bond": 800,
+      "frames": 2,
+      "gifts": 4,
+      "hint": [
+        {
+          "who": "mua",
+          "key": "cheki",
+          "day": "2026-12-20",
+          "lv": 5
+        }
+      ],
+      "diary": 1,
+      "policies": [
+        "growth",
+        "diamond",
+        "psyche"
+      ],
+      "failures": [],
+      "state": {
+        "mh_quick_clears_GOD": 1,
+        "mh_breeder_points_granted": 31,
+        "mh_gold": 36100,
+        "mh_breeder_points": 28,
+        "mh_assistant_life_diary_v1": {
+          "day": "2026-12-20",
+          "items": [
+            {
+              "t": "10:00",
+              "text": "みゅあが好きなものを教えてくれた(📸 思い出チェキ)",
+              "ids": [
+                "mua"
+              ],
+              "kind": "gift"
+            }
+          ],
+          "slots": []
+        },
+        "mh_assistant_bond_rewards_v2": {
+          "mua": [
+            2,
+            3,
+            4,
+            5
+          ]
+        },
+        "mh_missions": {
+          "version": 2,
+          "dailyPeriod": "2026-12-20",
+          "weeklyPeriod": "2026-12-14",
+          "monthlyPeriod": "2026-12",
+          "daily": {
+            "login": 0,
+            "battles": 0,
+            "wins": 0,
+            "enhances": 0,
+            "dailyClaims": 0,
+            "dailyCompletes": 0,
+            "weeklyCompletes": 0,
+            "marketTrades": 0,
+            "donations": 0,
+            "challengeRuns": 0,
+            "quickRuns": 0,
+            "modeRuns": 0,
+            "challengeClears": 0,
+            "quickClears": 1,
+            "proClears": 0,
+            "extremeClears": 0,
+            "itemUses": 0,
+            "speciesClears": 0,
+            "beatPlays": 0,
+            "beatClears": 0,
+            "cardPlays": 0,
+            "cardWins": 0,
+            "assistantTouches": 0,
+            "friendVisits": 0
+          },
+          "weekly": {
+            "login": 0,
+            "battles": 0,
+            "wins": 0,
+            "enhances": 0,
+            "dailyClaims": 0,
+            "dailyCompletes": 0,
+            "weeklyCompletes": 0,
+            "marketTrades": 0,
+            "donations": 0,
+            "challengeRuns": 0,
+            "quickRuns": 0,
+            "modeRuns": 0,
+            "challengeClears": 0,
+            "quickClears": 1,
+            "proClears": 0,
+            "extremeClears": 0,
+            "itemUses": 0,
+            "speciesClears": 0,
+            "beatPlays": 0,
+            "beatClears": 0,
+            "cardPlays": 0,
+            "cardWins": 0,
+            "assistantTouches": 0,
+            "friendVisits": 0
+          },
+          "monthly": {
+            "login": 0,
+            "battles": 0,
+            "wins": 0,
+            "enhances": 0,
+            "dailyClaims": 0,
+            "dailyCompletes": 0,
+            "weeklyCompletes": 0,
+            "marketTrades": 0,
+            "donations": 0,
+            "challengeRuns": 0,
+            "quickRuns": 0,
+            "modeRuns": 0,
+            "challengeClears": 0,
+            "quickClears": 0,
+            "proClears": 0,
+            "extremeClears": 0,
+            "itemUses": 0,
+            "speciesClears": 0,
+            "beatPlays": 0,
+            "beatClears": 0,
+            "cardPlays": 0,
+            "cardWins": 0,
+            "assistantTouches": 0,
+            "friendVisits": 0
+          },
+          "sentDaily": [],
+          "sentWeekly": [],
+          "sentMonthly": [],
+          "weeklyLoginDays": [],
+          "monthlyLoginDays": [],
+          "monthlyDailyCompletePeriods": [],
+          "monthlyWeeklyCompletePeriods": [],
+          "weeklyAssistantDays": [],
+          "monthlyAssistantDays": []
+        },
+        "mh_breeder_xp": 6798,
+        "mh_profile_frame_owned_v1": [
+          "frame_mua_1",
+          "frame_mua_2"
+        ],
+        "mh_owned_items": {
+          "rainbow_psyche": 100,
+          "hero_proof_shard": 1
+        },
+        "mh_gifts": [
+          {
+            "id": "gift_assistant_bond_v2_mua_lv5",
+            "source": "assistantBond",
+            "title": "みゅあとの仲良し度 Lv5 のごほうび",
+            "description": "みゅあとの仲良し度が Lv5 になりました。いつもありがとう！",
+            "rewards": [
+              {
+                "type": "diamond",
+                "amount": 100000
+              },
+              {
+                "type": "rainbowPsyche",
+                "amount": 50
+              },
+              {
+                "type": "rainbowTranscendFruit",
+                "amount": 1
+              }
+            ],
+            "createdAt": "2026-12-20T01:00:00.000Z",
+            "claimedAt": null
+          },
+          {
+            "id": "gift_assistant_bond_v2_mua_lv4",
+            "source": "assistantBond",
+            "title": "みゅあとの仲良し度 Lv4 のごほうび",
+            "description": "みゅあとの仲良し度が Lv4 になりました。いつもありがとう！",
+            "rewards": [
+              {
+                "type": "diamond",
+                "amount": 50000
+              },
+              {
+                "type": "rainbowPsyche",
+                "amount": 30
+              }
+            ],
+            "createdAt": "2026-12-20T01:00:00.000Z",
+            "claimedAt": null
+          },
+          {
+            "id": "gift_assistant_bond_v2_mua_lv3",
+            "source": "assistantBond",
+            "title": "みゅあとの仲良し度 Lv3 のごほうび",
+            "description": "みゅあとの仲良し度が Lv3 になりました。いつもありがとう！",
+            "rewards": [
+              {
+                "type": "diamond",
+                "amount": 30000
+              },
+              {
+                "type": "rainbowPsyche",
+                "amount": 20
+              }
+            ],
+            "createdAt": "2026-12-20T01:00:00.000Z",
+            "claimedAt": null
+          },
+          {
+            "id": "gift_assistant_bond_v2_mua_lv2",
+            "source": "assistantBond",
+            "title": "みゅあとの仲良し度 Lv2 のごほうび",
+            "description": "みゅあとの仲良し度が Lv2 になりました。いつもありがとう！",
+            "rewards": [
+              {
+                "type": "diamond",
+                "amount": 10000
+              },
+              {
+                "type": "rainbowPsyche",
+                "amount": 10
+              }
+            ],
+            "createdAt": "2026-12-20T01:00:00.000Z",
+            "claimedAt": null
+          }
+        ],
+        "mh_assistant_life_likes_v1": {
+          "known": {
+            "mua": {
+              "cheki": "told"
+            }
+          },
+          "told": [
+            {
+              "who": "mua",
+              "key": "cheki",
+              "day": "2026-12-20",
+              "lv": 5
+            }
+          ]
+        },
+        "mh_assistant_bond_v1": {
+          "points": 800,
+          "day": "2026-12-20",
+          "daily": {
+            "quickClear": 4
+          },
+          "dailyTotal": 4
+        },
+        "mh_masu_mons": [
+          {
+            "id": "a",
+            "baseId": "mocchi",
+            "bondXp": 10,
+            "bondLevel": 1,
+            "autoRepeatBreakthroughMode": "off",
+            "autoRepeatBreakthroughLevel": 0,
+            "autoEnhance": {
+              "version": 0,
+              "enabled": false,
+              "order": [
+                "hp",
+                "atk",
+                "def",
+                "guts",
+                "apt0",
+                "apt1",
+                "apt2",
+                "apt3"
+              ],
+              "statTargets": {
+                "hp": 0,
+                "atk": 0,
+                "def": 0,
+                "guts": 0
+              },
+              "aptLimits": [
+                null,
+                null,
+                null,
+                null
+              ],
+              "distribution": "even"
+            },
+            "rebirthCount": 0,
+            "reincarnateCount": 0,
+            "reincarnateBonusPoints": 0,
+            "inheritedReincarnateBonusPoints": 0,
+            "inheritedReincarnateCount": 0,
+            "levelCap": 30,
+            "soulRankStage": 0,
+            "soulPointMaxReachedLevel": 500,
+            "soulTraitLevels": {},
+            "transcended": false,
+            "transcendPoints": 0,
+            "transcendStatPoints": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "guts": 0
+            },
+            "transcendAptBoosts": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "uniqueSkillLevels": {},
+            "uniqueSkillPoints": 0,
+            "distAptPoints": 3
+          },
+          {
+            "id": "b",
+            "baseId": "mocchi",
+            "bondXp": 10,
+            "bondLevel": 1,
+            "autoRepeatBreakthroughMode": "off",
+            "autoRepeatBreakthroughLevel": 0,
+            "autoEnhance": {
+              "version": 0,
+              "enabled": false,
+              "order": [
+                "hp",
+                "atk",
+                "def",
+                "guts",
+                "apt0",
+                "apt1",
+                "apt2",
+                "apt3"
+              ],
+              "statTargets": {
+                "hp": 0,
+                "atk": 0,
+                "def": 0,
+                "guts": 0
+              },
+              "aptLimits": [
+                null,
+                null,
+                null,
+                null
+              ],
+              "distribution": "even"
+            },
+            "rebirthCount": 0,
+            "reincarnateCount": 0,
+            "reincarnateBonusPoints": 0,
+            "inheritedReincarnateBonusPoints": 0,
+            "inheritedReincarnateCount": 0,
+            "levelCap": 30,
+            "soulRankStage": 0,
+            "soulPointMaxReachedLevel": 500,
+            "soulTraitLevels": {},
+            "transcended": false,
+            "transcendPoints": 0,
+            "transcendStatPoints": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "guts": 0
+            },
+            "transcendAptBoosts": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "uniqueSkillLevels": {},
+            "uniqueSkillPoints": 0,
+            "distAptPoints": 3
+          },
+          {
+            "id": "c",
+            "baseId": "mocchi",
+            "bondXp": 0,
+            "bondLevel": 1
+          }
+        ]
+      },
+      "boundary": {
+        "story": {
+          "actualAdapterIntent": {
+            "battleId": "story-1",
+            "quickRunId": "synthetic-quick-run",
+            "kind": "story",
+            "loops": 1
+          },
+          "observableAdmissionGap": true,
+          "faultCases": [
+            "after-values: rollback and original pending",
+            "after-receipt: rollback and original pending"
+          ],
+          "parallel": [
+            "duplicate",
+            "paid"
+          ],
+          "reopen": "duplicate",
+          "fullSnapshotCompared": true,
+          "changedGeneration": "refused; pending preserved"
+        },
+        "training": {
+          "actualAdapterIntent": {
+            "battleId": "training-1",
+            "quickRunId": "synthetic-quick-run",
+            "kind": "training",
+            "loops": 1
+          },
+          "observableAdmissionGap": true,
+          "faultCases": [
+            "after-values: rollback and original pending",
+            "after-receipt: rollback and original pending"
+          ],
+          "parallel": [
+            "duplicate",
+            "paid"
+          ],
+          "reopen": "duplicate",
+          "fullSnapshotCompared": true,
+          "changedGeneration": "refused; pending preserved"
+        }
+      },
+      "oldTab": {
+        "trigger": "old normal beatPlay mission +1 through unmodified main writer",
+        "onDiskBefore": [
+          1,
+          1,
+          0
+        ],
+        "heldInOldPage": [
+          0,
+          0,
+          0
+        ],
+        "reopen": [
+          0,
+          0,
+          1
+        ]
+      }
+    },
+    {
+      "name": "zero",
+      "keys": [],
+      "writeCount": 0,
+      "writesAtReturn": [],
+      "lateWrites": [],
+      "ui": {},
+      "quick": {
+        "loops": 3,
+        "xp": 0,
+        "gold": 0,
+        "finished": false
+      },
+      "ret": null,
+      "monthly": null,
+      "frames": 0,
+      "gifts": 0,
+      "diary": 0,
+      "policies": [
+        "growth",
+        "diamond",
+        "psyche"
+      ],
+      "failures": [],
+      "state": {}
+    }
+  ]
+}
