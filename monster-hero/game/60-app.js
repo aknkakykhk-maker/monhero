@@ -4019,6 +4019,13 @@ function MonsterHeroGame() {
   const raidDef = raidEventDef(raidEv);
   const raidXmasOpen = raidEv === 'xmas';
   const [xmasEventTab, setXmasEventTab] = useState('story');
+  const [xmasSpecialBgmKey, setXmasSpecialBgmKey] = useState(null);
+  const xmasSpecialBgmRef = useRef(null);
+  const selectXmasSpecialBgm = useCallback(key => {
+    if (xmasSpecialBgmRef.current === key) return;
+    xmasSpecialBgmRef.current = key;
+    setXmasSpecialBgmKey(key);
+  }, []);
   const [xmasStoryVersion, setXmasStoryVersion] = useState(0);
   const [xmasStoryClearedIds, setXmasStoryClearedIds] = useState([]);
   useEffect(() => {
@@ -7402,11 +7409,24 @@ function MonsterHeroGame() {
     if (state === 'BATTLE' && Number.isFinite(w) && w >= 8 && w < 10) add(bgmKeyForState('BATTLE', w + 1, null, false, false, false));
     return keys;
   };
+  const lastSpecialAudioRef = useRef(null);
   useEffect(() => {
     if (gameState === 'RHYTHM_PLAY' || bqRankTrialOpen) return;
     if (successScreenOpen) return;
     if (xmasNovelOpen) return;
     if (rhythmWatchAudioOn) return;
+    const specialKey = bootPhase === 'GAME' && isXmasQuietScreen(gameState) ? xmasSpecialBgmRef.current : null;
+    if (specialKey !== null) {
+      const wanted = audioOn ? specialKey : 'silence';
+      if (wanted === 'silence') {
+        if (lastSpecialAudioRef.current !== 'silence' || Audio_.currentBgmKey() !== null) Audio_.stopBGM();
+      } else if (lastSpecialAudioRef.current !== wanted || Audio_.currentBgmKey() !== wanted) {
+        Audio_.playBGM(wanted);
+      }
+      lastSpecialAudioRef.current = wanted;
+      return;
+    }
+    lastSpecialAudioRef.current = null;
     let key = bootPhase === 'GAME' ? bgmKeyForState(gameState, wave, enemy?.id, (waveHistory || []).length > 0, hp <= 0 || gaveUp) : bootPhase === 'TITLE' || bootPhase === 'ENTERING_GAME' ? bgmArrangement.title : null;
     if (key === '__keep_battle_bgm__' && bgmSuspendedByRhythmRef.current) {
       key = bgmKeyForState(gameState, wave, enemy?.id, (waveHistory || []).length > 0, hp <= 0 || gaveUp, false);
@@ -7435,7 +7455,7 @@ function MonsterHeroGame() {
     const bqPrev = beatQuestBgmPlayedRef.current;
     beatQuestBgmPlayedRef.current = gameState === 'RHYTHM_QUEST' ? key : null;
     if (key && gameState === 'RHYTHM_QUEST' && bqPrev && bqPrev !== key && typeof BEAT_QUEST_BGM_FADE_MS === 'number') Audio_.fadeToBGM(key, BEAT_QUEST_BGM_FADE_MS);else if (key && eventId && prev && prev.id === eventId && prev.key !== key) Audio_.fadeToBGM(key, EVENT_BGM_FADE_MS);else if (key) Audio_.playBGM(key);else Audio_.stopBGM();
-  }, [bootPhase, gameState, wave, enemy?.id, hp, gaveUp, audioOn, successScreenOpen, bqRankTrialOpen, xmasNovelOpen, waveHistory.length, bgmArrangement, runMode, eventBgmScene, mainHero?.id, autoBattle, autoBgmOverride, rhythmScreenOpen, cardScreenOpen, eventLineBgm, cardBgm, assistantLifeOpenNow, battleBgmOverlay, rhythmWatchAudioOn, beatQuestBgmScene]);
+  }, [bootPhase, gameState, wave, enemy?.id, hp, gaveUp, audioOn, xmasSpecialBgmKey, successScreenOpen, bqRankTrialOpen, xmasNovelOpen, waveHistory.length, bgmArrangement, runMode, eventBgmScene, mainHero?.id, autoBattle, autoBgmOverride, rhythmScreenOpen, cardScreenOpen, eventLineBgm, cardBgm, assistantLifeOpenNow, battleBgmOverlay, rhythmWatchAudioOn, beatQuestBgmScene]);
   const assistantLifeRunMuted = assistantLifeScreenOpen && runStage !== null;
   useEffect(() => {
     Audio_.setSeVolume(ultraEcoSession && !cardScreenOpen || rhythmScreenOpen || assistantLifeRunMuted ? 0 : seVolume);
@@ -32523,6 +32543,7 @@ function MonsterHeroGame() {
         if (/^rhythm_floor3d/.test(trial.id)) setRhythmFloor3dPref(rhythmFloor3dPreference());
       }
     })))), gameState === 'RAID_JACK' && raidXmasOpen && React.createElement(XmasEventScreen, {
+      onSpecialBgm: selectXmasSpecialBgm,
       tab: xmasEventTab,
       onTab: setXmasEventTab,
       forced: raidJackDebugForce && !RELEASE_FLAGS.raidXmas,

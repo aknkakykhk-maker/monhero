@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 6d5cb8f74ee3ff1e
+// source-sha256: 3dc73892ec7b4f83
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -24413,9 +24413,11 @@ const DexLineageChip = ({
   "data-dex-lineage-name": true,
   className: `${String(lineage.name || '').length >= 5 ? 'text-[10px]' : 'text-[11px]'} min-w-0 font-black text-amber-100 leading-[1.2] line-clamp-2 [overflow-wrap:anywhere]`
 }, lineage.name));
-const dexMonsterArtImage = (mon, alt, hidden = false, colors = null) => React.createElement(DyedMonsterImage, {
+const dexMonsterArtImage = (mon, alt, hidden = false, colors = null, src = null, formFlash = false) => React.createElement(DyedMonsterImage, {
+  key: src || mon.imgUrl,
+  formFlash: formFlash,
   baseId: mon.id,
-  src: mon.imgUrl,
+  src: src || mon.imgUrl,
   alt: alt,
   masuColors: !hidden && Array.isArray(colors) ? colors : [],
   draggable: false,
@@ -24429,25 +24431,28 @@ const DexMonsterArt = ({
   mon,
   alt,
   hidden = false,
-  colors = null
-}) => mon.imgUrl ? dexMonsterArtImage(mon, alt, hidden, colors) : React.createElement("div", {
+  colors = null,
+  src = null
+}) => mon.imgUrl ? dexMonsterArtImage(mon, alt, hidden, colors, src) : React.createElement("div", {
   className: "text-6xl"
 }, hidden ? '？' : mon.emoji);
 const DexMonsterIdleArt = ({
   mon,
   alt,
   motion = true,
-  colors = null
+  colors = null,
+  src = null
 }) => motion && mon.imgUrl && monsterIdleRigOf(mon.id) ? React.createElement("span", {
   "data-dex-idle-art": true,
   className: "relative block h-full aspect-square max-w-full"
-}, withMonsterIdleArt(mon.id, dexMonsterArtImage(mon, alt, false, colors), {
+}, withMonsterIdleArt(mon.id, dexMonsterArtImage(mon, alt, false, colors, src), {
   fill: true,
   own: true
 })) : React.createElement(DexMonsterArt, {
   mon: mon,
   alt: alt,
-  colors: colors
+  colors: colors,
+  src: src
 });
 const MarketProductIcon = ({
   item,
@@ -109289,7 +109294,12 @@ const dexMasuListOf = (masuMons, monId) => {
 const dexHasColors = colors => Array.isArray(colors) && colors.some(c => typeof c === 'string' && c);
 const dexSelectedColors = (masuMons, monId, colorKey) => {
   if (!colorKey || typeof colorKey !== 'object') return null;
-  if (Array.isArray(colorKey.colors)) return dexHasColors(colorKey.colors) ? colorKey.colors : null;
+  if (Array.isArray(colorKey.colors) || Array.isArray(colorKey.colorsBefore)) {
+    const after = Array.isArray(colorKey.colors) ? colorKey.colors : [];
+    const before = Array.isArray(colorKey.colorsBefore) ? colorKey.colorsBefore : [];
+    if (!dexHasColors(after) && !dexHasColors(before)) return null;
+    return typeof withMonsterBeforeColors === 'function' && before.length ? withMonsterBeforeColors(after, before) : after;
+  }
   if (colorKey.masuId == null) return null;
   const masu = dexMasuListOf(masuMons, monId).find(m => String(m.id) === String(colorKey.masuId));
   const colors = masu ? getMasuColors(masu) : null;
@@ -109445,7 +109455,9 @@ const DexTryDyeSheet = ({
   onCustom,
   onApply,
   onReset,
-  onClose
+  onClose,
+  src = null,
+  before = false
 }) => React.createElement("div", {
   "data-dex-try-dye": true,
   className: "fixed inset-0 flex items-center justify-center p-4",
@@ -109475,9 +109487,9 @@ const DexTryDyeSheet = ({
   className: "h-36 shrink-0 flex items-center justify-center rounded-2xl bg-black/30 border border-white/5 [@media(orientation:landscape)_and_(max-height:500px)]:h-auto [@media(orientation:landscape)_and_(max-height:500px)]:flex-1 [@media(orientation:landscape)_and_(max-height:500px)]:min-h-0"
 }, React.createElement(DyedMonsterImage, {
   baseId: mon.id,
-  src: mon.imgUrl || mon.iconUrl,
+  src: src || mon.imgUrl || mon.iconUrl,
   alt: mon.name,
-  masuColors: draft,
+  masuColors: before && typeof withMonsterBeforeColors === 'function' ? withMonsterBeforeColors([], draft) : draft,
   draggable: false,
   className: "h-full aspect-square max-w-full object-contain"
 })), React.createElement("div", {
@@ -109492,7 +109504,8 @@ const DexTryDyeSheet = ({
   baseId: mon.id,
   colors: draft,
   onChange: onChange,
-  onCustom: onCustom
+  onCustom: onCustom,
+  count: src && typeof dyeRegionCountForArt === 'function' ? dyeRegionCountForArt(mon.id, src) : null
 })), React.createElement("div", {
   className: "flex gap-2 shrink-0"
 }, React.createElement("button", {
@@ -109526,7 +109539,9 @@ const DEX_SKILL_STAGE_CSS = `
 [data-dex-skill-stage] .spm__name{white-space:normal;overflow-wrap:anywhere;line-height:1.08}
 [data-dex-skill-stage] .dex-skill-shelf{display:grid;gap:6px;flex:none;min-width:0}
 [data-dex-skill-stage] .dex-skill-row{display:flex;align-items:stretch;gap:6px;min-width:0}
-[data-dex-skill-stage] .dex-skill-strip{display:flex;flex:1;min-width:0;gap:6px;overflow:auto;overscroll-behavior:contain;scroll-snap-type:x proximity}
+[data-dex-skill-stage] .dex-skill-strip{display:flex;flex:1;min-width:0;gap:6px;overflow-x:auto;overflow-y:hidden;touch-action:pan-x;overscroll-behavior:contain;scroll-snap-type:x proximity;align-items:stretch}
+/* 縦の画面: 技の名前を1行にして段の高さに収め、縦には動かさない(2026-12-20 社長「縦にスライドしちゃう」) */
+[data-dex-skill-stage] .dex-skill-strip .dex-skill-button{white-space:nowrap}
 [data-dex-skill-stage] .dex-skill-button{min-width:44px;min-height:44px;flex:none;border:1px solid #494b52;border-radius:8px;padding:3px 9px;background:#242d39;color:#f1f2f4;font-size:13px;font-weight:800;line-height:1.18;scroll-snap-align:start}
 [data-dex-skill-stage] .dex-skill-button small{display:block;font-size:11px;font-weight:700;line-height:1.3;color:#c7ced7}
 [data-dex-skill-stage] .dex-skill-basic{width:72px;background:#39475b;border-color:#708296;box-shadow:inset 0 -2px #202937}
@@ -109544,7 +109559,8 @@ const DEX_SKILL_STAGE_CSS = `
   [data-dex-skill-stage] .dex-skill-row{display:block}
   [data-dex-skill-stage] .dex-skill-basic{width:100%;text-align:left}
   [data-dex-skill-stage] .dex-skill-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,84px),1fr));overflow:visible;margin-top:4px;gap:4px}
-  [data-dex-skill-stage] .dex-skill-strip .dex-skill-button{min-width:0;padding:3px 4px;overflow-wrap:anywhere}
+  [data-dex-skill-stage] .dex-skill-strip{overflow:visible;touch-action:auto}
+  [data-dex-skill-stage] .dex-skill-strip .dex-skill-button{min-width:0;padding:3px 4px;overflow-wrap:anywhere;white-space:normal}
 }
 `;
 function useDexSkillStageFit(caster) {
@@ -109639,6 +109655,8 @@ function MonsterAttackPreviewScreen({
     Audio_.se.tap();
     playAttackPreview(kind, name);
   };
+  const previewHasForms = typeof monsterHasBeforeForm === 'function' && monsterHasBeforeForm(mon.id) && !!mon.imgUrl;
+  const previewFormSrc = previewHasForms && typeof monsterBattleFormSrc === 'function' ? monsterBattleFormSrc(mon.id, mon.imgUrl, !!previewAnim) : null;
   return React.createElement("div", {
     "data-mh-screen": true,
     "data-dex-skill-stage": true,
@@ -109658,7 +109676,7 @@ function MonsterAttackPreviewScreen({
   }, React.createElement("div", {
     "data-attack-preview-art": true
   }, React.createElement(BattleAttackMotionPreview, {
-    image: mon.imgUrl ? withMonsterIdleArt(mon.id, dexMonsterArtImage(mon, mon.name, false, dexSelectedColors(masuMons, mon.id, dexColorKey)), {
+    image: mon.imgUrl ? withMonsterIdleArt(mon.id, dexMonsterArtImage(mon, mon.name, false, dexSelectedColors(masuMons, mon.id, dexColorKey), previewFormSrc, previewHasForms), {
       enabled: idleMotion && monsterIdleAllowedDuring(previewAnim),
       fill: true,
       own: true
@@ -109937,6 +109955,7 @@ function MonsterDexDetailScreen({
   const [idleMotion, toggleIdleMotion] = useDexIdleMotion();
   const monsters = dexScreenEntries(unlockedMonsterIds);
   const [colorSheetOpen, setColorSheetOpen] = useState(false);
+  const [dexForm, setDexForm] = useState('before');
   const index = monsters.findIndex(m => m.id === dexMonsterId);
   const mon = index >= 0 ? monsters[index] : null;
   if (!mon) {
@@ -109945,6 +109964,9 @@ function MonsterDexDetailScreen({
   }
   const status = dexEntryStatusOf(mon, unlockedMonsterIds);
   const unlocked = status === 'owned';
+  const hasForms = typeof monsterHasBeforeForm === 'function' && monsterHasBeforeForm(mon.id) && !!mon.imgUrl;
+  const formNow = hasForms ? dexForm : 'after';
+  const formSrc = hasForms && formNow === 'before' ? monsterBeforeArtUrl(mon.id) || null : null;
   const {
     main,
     sub
@@ -110067,6 +110089,7 @@ function MonsterDexDetailScreen({
     "aria-hidden": "true"
   })), React.createElement("div", {
     "data-dex-art": true,
+    "data-dex-form": hasForms ? formNow : undefined,
     className: "relative shrink-0 aspect-square flex items-center justify-center",
     style: {
       height: 'clamp(152px, 22dvh, 190px)'
@@ -110075,16 +110098,29 @@ function MonsterDexDetailScreen({
     mon: mon,
     alt: mon.name,
     motion: idleMotion,
-    colors: dexSelectedColors(masuMons, mon.id, dexColorKey)
+    colors: dexSelectedColors(masuMons, mon.id, dexColorKey),
+    src: formSrc
   }) : mon.imgUrl ? React.createElement(DexMonsterIdleArt, {
     mon: mon,
     alt: mon.name,
-    motion: idleMotion
+    motion: idleMotion,
+    src: formSrc
   }) : React.createElement(DexMonsterArt, {
     mon: mon,
     alt: "立ち絵のないモンスター",
     hidden: true
-  })), React.createElement("div", {
+  }), hasForms && typeof SegSwitch === 'function' && React.createElement("span", {
+    "data-dex-form-switch": true,
+    className: "absolute bottom-0 left-1/2 -translate-x-1/2 z-20 w-[148px]"
+  }, React.createElement(SegSwitch, {
+    items: DYE_FORM_ITEMS.slice().reverse(),
+    value: formNow,
+    onChange: v => {
+      Audio_.se.tap();
+      setDexForm(v);
+    },
+    "aria-label": "姿の切り替え"
+  }))), React.createElement("div", {
     "data-dex-side": "right",
     className: "flex-1 min-w-0 self-stretch flex flex-col items-center justify-between py-1"
   }, unlocked ? React.createElement("button", {
@@ -110114,7 +110150,8 @@ function MonsterDexDetailScreen({
     "data-dex-color-try": true,
     onClick: () => {
       Audio_.se.tap();
-      onOpenTryDye(dexSelectedColors(masuMons, mon.id, dexColorKey) || []);
+      const cur = dexSelectedColors(masuMons, mon.id, dexColorKey);
+      onOpenTryDye(formNow === 'before' ? cur && cur.colorsBefore || [] : cur || []);
     },
     className: "w-full max-w-[124px] min-h-[44px] px-1.5 rounded-xl border border-fuchsia-400/60 bg-slate-950/85 font-black text-fuchsia-100 active:scale-95 flex flex-col items-center justify-center gap-0.5"
   }, React.createElement(DexSideLabel, {
@@ -110133,6 +110170,8 @@ function MonsterDexDetailScreen({
     draft: tryDyeDraft,
     onChange: onTryDyeChange,
     onCustom: onTryDyeCustom,
+    src: formSrc,
+    before: formNow === 'before',
     onReset: () => {
       Audio_.se.tap();
       onTryDyeReset();
@@ -110140,8 +110179,14 @@ function MonsterDexDetailScreen({
     onClose: onCloseTryDye,
     onApply: () => {
       Audio_.se.tap();
-      onSelectColor(dexHasColors(tryDyeDraft) ? {
-        colors: tryDyeDraft.slice()
+      const cur = dexSelectedColors(masuMons, mon.id, dexColorKey);
+      const after = hasForms && formNow === 'before' ? cur ? Array.from(cur) : [] : tryDyeDraft.slice();
+      const before = hasForms ? formNow === 'before' ? tryDyeDraft.slice() : cur && cur.colorsBefore || [] : [];
+      onSelectColor(dexHasColors(after) || dexHasColors(before) ? hasForms ? {
+        colors: after,
+        colorsBefore: before
+      } : {
+        colors: after
       } : null);
       onCloseTryDye();
     }
@@ -162966,7 +163011,19 @@ const xmasArtFiles = {
   t01: 'images/xmas-special-2026/t01.webp',
   t02: 'images/xmas-special-2026/t02.webp',
   weak: 'images/xmas-special-2026/weak.webp',
-  worry: 'images/xmas-special-2026/worry.webp'
+  worry: 'images/xmas-special-2026/worry.webp',
+  ichika01: 'images/xmas-special-2026/ichika/illust-01.webp',
+  ichika02: 'images/xmas-special-2026/ichika/illust-02.webp',
+  ichika03: 'images/xmas-special-2026/ichika/illust-03.webp',
+  ichika04: 'images/xmas-special-2026/ichika/illust-04.webp',
+  ichika05: 'images/xmas-special-2026/ichika/illust-05.webp',
+  ichika06: 'images/xmas-special-2026/ichika/illust-06.webp',
+  ichika07: 'images/xmas-special-2026/ichika/illust-07.webp',
+  ichika08: 'images/xmas-special-2026/ichika/illust-08.webp',
+  ichika09: 'images/xmas-special-2026/ichika/illust-09.webp',
+  ichika10: 'images/xmas-special-2026/ichika/illust-10.webp',
+  ichika11: 'images/xmas-special-2026/ichika/illust-11.webp',
+  ichika12: 'images/xmas-special-2026/ichika/illust-12.webp'
 };
 const xmasArt = name => xmasArtFiles[name];
 function xmasLab(scene) {
@@ -163013,6 +163070,14 @@ const xmasCuts = {
   13: [[78, 95, 'g10']],
   14: [[38, 43, 'memory1'], [74, 79, 'memory2'], [97, 100, 'memory3'], [116, 122, 'g13'], [146, 157, 'memory4']]
 };
+const xmasIchikaCgCuts = {
+  1: [[167, 174, 'ichika01']],
+  2: [[323, 328, 'ichika02']],
+  3: [[20, 22, 'ichika03'], [103, 115, 'ichika04'], [280, 298, 'ichika05']],
+  4: [[24, 34, 'ichika06'], [70, 84, 'ichika07'], [141, 153, 'ichika08'], [273, 284, 'ichika09']],
+  5: [[39, 48, 'ichika10'], [111, 121, 'ichika11']],
+  6: [[47, 51, 'ichika12']]
+};
 const xmasIchikaSlots = [[17, 20], [216, 219], [268, 269], [85, 89], [343, 345], [104, 105], [167, 169], [332, 335], [30, 33], [243, 243], [152, 154], [200, 203], [106, 109], [53, 55]];
 function xmasIchikaFile(n, i) {
   const range = xmasIchikaSlots[n - 1];
@@ -163031,7 +163096,8 @@ function xmasForm(n, i) {
   return n < 5 || n === 5 && i < 353 || n === 14 || n === 12 && i >= 35 && i < 133 ? 'halo' : 'flowers';
 }
 const XmasSpecial = ({
-  onClose
+  onClose,
+  onSpecialBgm
 }) => {
   const [book, setBook] = useState(null);
   const [progress, setProgress] = useState(xmasRestore);
@@ -163086,8 +163152,8 @@ const XmasSpecial = ({
   const n = chapter + 1;
   const rows = book?.[chapter][1];
   const i = rows && line < rows.length ? line : 0;
-  const [body, who, scene, music, se] = rows?.[i] || [];
-  const cg = xmasCuts[n]?.find(([a, b]) => i >= a && i <= b)?.[2];
+  const [body, who, scene,, se] = rows?.[i] || [];
+  const cg = xmasCuts[n]?.find(([a, b]) => i >= a && i <= b)?.[2] || xmasIchikaCgCuts[n]?.find(([a, b]) => i >= a && i < b)?.[2];
   const insertFile = reading && !cg ? xmasIchikaFile(n, i) : null;
   const showInsert = !!insertFile && readyFile === insertFile;
   const onInsertLoad = async e => {
@@ -163125,7 +163191,7 @@ const XmasSpecial = ({
       setHide(false);
     }
   };
-  useXmasSpecialSound(reading, music, se, chapter, i);
+  useXmasSpecialSound(reading, se, chapter, i, onSpecialBgm);
   return React.createElement("div", {
     className: "mh-flower"
   }, React.createElement("style", null, `
@@ -163558,22 +163624,35 @@ function XmasIllustration({
     alt: mon.name
   }))))));
 }
-const xmasSpecialBgm = {
-  1: [[0, 'silence'], [11, 'original_prep'], [113, 'nv_snowfall'], [120, 'silence'], [128, 'original_profile'], [144, 'silence'], [178, 'original_profile']],
-  2: [[0, 'original_profile'], [16, 'original_prep'], [79, 'original_home'], [144, 'silence'], [151, 'original_profile'], [194, 'original_home'], [295, 'original_profile']],
-  3: [[0, 'original_prep'], [94, 'silence'], [100, 'original_battle'], [189, 'silence'], [201, 'original_profile'], [240, 'original_prep'], [270, 'fade'], [290, 'original_profile']],
-  4: [[0, 'original_profile'], [9, 'original_prep'], [84, 'original_home'], [153, 'silence'], [187, 'original_profile'], [238, 'nv_snowfall'], [257, 'silence'], [263, 'nv_snowfall'], [284, 'silence'], [310, 'nv_snowfall'], [324, 'silence']],
-  5: [[0, 'silence'], [71, 'original_profile'], [81, 'original_home'], [91, 'silence'], [122, 'original_profile'], [145, 'silence'], [152, 'melo_erfolg_piano'], [209, 'silence'], [226, 'original_prep'], [283, 'fade'], [294, 'original_profile'], [353, 'nv_snowfall'], [369, 'silence']],
-  6: [[0, 'original_prep'], [51, 'original_home'], [144, 'silence'], [151, 'original_home'], [193, 'original_prep'], [294, 'silence'], [295, 'melo_sparkling_pink_overture'], [318, 'original_prep'], [380, 'original_profile'], [419, 'silence'], [423, 'melo_sparkling_pink_overture']],
-  7: [[0, 'melo_sparkling_pink_overture'], [19, 'silence'], [29, 'original_prep'], [60, 'silence'], [68, 'original_profile'], [103, 'silence'], [122, 'nv_snowfall'], [156, 'silence'], [192, 'melo_erfolg_piano'], [223, 'silence'], [230, 'original_profile']],
-  8: [[0, 'original_profile'], [59, 'fade'], [105, 'original_profile'], [134, 'melo_erfolg_piano'], [153, 'fade'], [200, 'melo_erfolg_piano'], [248, 'silence'], [290, 'melo_erfolg_piano'], [306, 'silence']],
-  9: [[0, 'silence'], [45, 'melo_erfolg_piano'], [77, 'fade'], [125, 'melo_dullahan_clockwork_alt'], [151, 'silence'], [176, 'melo_dullahan_clockwork_alt'], [240, 'silence'], [293, 'senjou_no_shippuu'], [319, 'silence']],
-  10: [[0, 'silence'], [17, 'melo_dullahan_clockwork_alt'], [43, 'senjou_no_shippuu'], [57, 'fade'], [81, 'senjou_no_shippuu'], [166, 'silence'], [192, 'melo_dullahan_clockwork_alt'], [212, 'melo_erfolg_piano'], [260, 'melo_dullahan_clockwork_alt'], [290, 'silence']],
-  11: [[0, 'silence'], [13, 'melo_erfolg_piano'], [111, 'silence'], [121, 'senjou_no_shippuu'], [166, 'silence'], [183, 'melo_dullahan_clockwork_alt'], [221, 'fade'], [237, 'makutsu_no_senritsu'], [277, 'silence'], [306, 'original_profile'], [326, 'silence']],
-  12: [[0, 'silence'], [6, 'melo_erfolg_piano'], [35, 'silence'], [59, 'original_profile'], [84, 'silence'], [99, 'melo_erfolg_piano'], [112, 'silence'], [120, 'melo_erfolg_piano'], [140, 'silence'], [147, 'nv_snowfall'], [205, 'original_profile']],
-  13: [[0, 'silence'], [11, 'original_profile'], [21, 'fade'], [50, 'melo_erfolg_piano'], [73, 'original_home'], [108, 'silence'], [115, 'nv_snowfall']],
-  14: [[0, 'original_profile'], [44, 'silence'], [74, 'original_profile'], [80, 'silence'], [97, 'original_profile'], [104, 'silence'], [146, 'melo_erfolg_piano'], [158, 'silence'], [190, 'melo_dullahan_clockwork_alt'], [206, 'silence']]
+const xmasSpecialScore = {
+  cover: "original_title",
+  episodes: {
+    "1": [[0, "silence", "snowMorning"], [11, "original_prep", "none"], [46, "silence", "room"], [96, "original_home", "none"], [113, "original_title", "none"], [120, "silence", "none"], [128, "silence", "snowMorning"], [144, "silence", "none"], [178, "original_home", "none"]],
+    "2": [[0, "silence", "snowMorning"], [16, "original_prep", "none"], [79, "original_home", "none"], [144, "silence", "none"], [152, "silence", "snowMorning"], [194, "original_home", "none"], [264, "silence", "snowMorning"]],
+    "3": [[0, "original_prep", "none"], [66, "silence", "snowMorning"], [100, "original_battle", "none"], [159, "silence", "snowMorning"], [175, "silence", "none"], [201, "original_home", "none"], [270, "silence", "snowMorning"]],
+    "4": [[0, "silence", "snowMorning"], [9, "original_prep", "none"], [45, "silence", "room"], [84, "original_home", "none"], [153, "silence", "none"], [187, "silence", "snowMorning"], [238, "original_title", "none"], [257, "silence", "none"], [263, "original_title", "none"], [284, "silence", "none"], [310, "original_title", "none"], [324, "silence", "none"], [353, "silence", "snowMorning"], [362, "silence", "room"]],
+    "5": [[0, "silence", "none"], [71, "original_prep", "none"], [81, "original_home", "none"], [91, "silence", "none"], [113, "silence", "snowMorning"], [145, "silence", "room"], [191, "silence", "snowMorning"], [226, "original_prep", "none"], [283, "silence", "room"], [294, "silence", "none"], [353, "original_home", "none"], [369, "silence", "none"]],
+    "6": [[0, "original_prep", "none"], [51, "original_home", "none"], [82, "silence", "fire"], [105, "original_prep", "none"], [144, "silence", "none"], [151, "original_home", "none"], [193, "original_prep", "none"], [259, "original_home", "none"], [280, "silence", "none"], [295, "melo_sparkling_pink_overture", "none"], [318, "original_prep", "none"], [380, "silence", "room"], [419, "silence", "none"], [423, "melo_sparkling_pink_overture", "none"]],
+    "7": [[0, "melo_sparkling_pink_overture", "none"], [19, "silence", "none"], [29, "original_prep", "none"], [60, "silence", "none"], [122, "original_title", "none"], [156, "silence", "none"], [171, "silence", "fire"], [216, "silence", "room"], [223, "silence", "snowMorning"], [230, "silence", "room"]],
+    "8": [[0, "silence", "room"], [32, "original_home", "none"], [59, "silence", "snowMorning"], [105, "original_prep", "none"], [117, "silence", "room"], [216, "original_home", "none"], [231, "silence", "room"], [248, "silence", "none"], [306, "silence", "room"], [322, "silence", "snowMorning"]],
+    "9": [[0, "silence", "none"], [28, "silence", "snowMorning"], [56, "silence", "room"], [106, "silence", "snowMorning"], [125, "original_prep", "none"], [151, "silence", "none"], [211, "senjou_no_shippuu", "none"], [240, "silence", "none"], [293, "original_battle", "none"], [319, "silence", "snowMorning"]],
+    "10": [[0, "silence", "none"], [20, "original_battle", "none"], [57, "silence", "snowMorning"], [81, "senjou_no_shippuu", "none"], [165, "silence", "none"], [195, "original_battle", "none"], [212, "silence", "snowMorning"], [275, "senjou_no_shippuu", "none"], [290, "silence", "none"]],
+    "11": [[0, "silence", "snowMorning"], [20, "silence", "none"], [48, "silence", "snowMorning"], [100, "original_battle", "none"], [165, "silence", "snowMorning"], [202, "senjou_no_shippuu", "none"], [235, "silence", "none"], [259, "silence", "snowMorning"], [325, "silence", "none"]],
+    "12": [[0, "silence", "snowMorning"], [35, "silence", "none"], [62, "original_home", "none"], [85, "silence", "none"], [140, "silence", "snowMorning"], [153, "original_home", "none"], [172, "silence", "snowMorning"], [205, "original_home", "none"], [247, "silence", "snowMorning"]],
+    "13": [[0, "silence", "room"], [11, "original_home", "none"], [21, "silence", "room"], [73, "original_home", "none"], [107, "silence", "snowMorning"]],
+    "14": [[0, "original_home", "none"], [31, "silence", "room"], [44, "silence", "none"], [74, "silence", "room"], [80, "silence", "none"], [97, "silence", "room"], [114, "silence", "none"], [146, "silence", "room"], [158, "silence", "none"], [190, "silence", "room"], [206, "silence", "snowMorning"]]
+  }
 };
+const xmasSpecialSilentCue = [0, 'silence', 'none'];
+function xmasSpecialCueAt(reading, episode, i) {
+  if (!reading) return [0, xmasSpecialScore.cover, 'none'];
+  let cue = xmasSpecialSilentCue;
+  for (const row of xmasSpecialScore.episodes[episode] || []) {
+    if (row[0] > i) break;
+    cue = row;
+  }
+  return cue;
+}
 const xmasSpecialFx = {
   1: {
     3: ['audio/se-xmas-gust.mp3', -12]
@@ -163672,40 +163751,35 @@ const xmasSpecialFx = {
     223: ['audio/se-xmas-gust.mp3', -12]
   }
 };
-function useXmasSpecialSound(reading, music, se, chapter, i) {
-  const original = useRef(null);
-  const pending = useRef(null);
+function useXmasSpecialSound(reading, se, chapter, i, onSpecialBgm) {
   const episode = chapter + 1;
-  let bgm = 'silence';
-  if (reading) {
-    for (const [from, key] of xmasSpecialBgm[episode] || []) {
-      if (from > i) break;
-      bgm = key;
-    }
-  }
+  const [, bgm, amb] = xmasSpecialCueAt(reading, episode, i);
+  React.useLayoutEffect(() => {
+    onSpecialBgm?.(bgm);
+  }, [bgm, onSpecialBgm]);
+  React.useLayoutEffect(() => () => {
+    onSpecialBgm?.(null);
+  }, [onSpecialBgm]);
   useEffect(() => {
-    original.current = Audio_.currentBgmKey();
+    let timer = null;
+    const sync = () => {
+      clearTimeout(timer);
+      if (document.hidden || !amb || amb === 'none') {
+        void Audio_.nvAmbient('none');
+        return;
+      }
+      timer = setTimeout(() => {
+        void Audio_.nvAmbient(amb);
+      }, 250);
+    };
+    sync();
+    document.addEventListener('visibilitychange', sync);
     return () => {
-      Audio_.stopBGM();
-      if (original.current) Audio_.playBGM(original.current);
+      clearTimeout(timer);
+      document.removeEventListener('visibilitychange', sync);
+      void Audio_.nvAmbient('none');
     };
-  }, []);
-  useEffect(() => {
-    if (pending.current) {
-      Audio_.stopBGM();
-      pending.current = null;
-    }
-    if (bgm === 'silence') {
-      Audio_.stopBGM();
-      return;
-    }
-    const request = bgm === 'fade' ? Audio_.fadeOutBGM(1200) : Audio_.fadeToBGM(bgm, 700);
-    pending.current = request;
-    const done = () => {
-      if (pending.current === request) pending.current = null;
-    };
-    request.then(done, done);
-  }, [bgm]);
+  }, [amb]);
   useEffect(() => {
     if (!reading || document.hidden) return;
     const [file, db] = xmasSpecialFx[episode]?.[i] || [];
@@ -164281,6 +164355,7 @@ function XmasSpecialEntryCard({
   }))));
 }
 const XmasStoryTab = ({
+  onSpecialBgm,
   version = 0,
   allOpen = false,
   fightWays = [],
@@ -164350,6 +164425,7 @@ const XmasStoryTab = ({
     void xmasStoryMarkSeen(c.id).then(p => setProgress(p));
   };
   if (XMAS_SPECIAL_OPEN && !preMain && special) return React.createElement(XmasSpecial, {
+    onSpecialBgm: onSpecialBgm,
     onClose: () => setSpecial(false)
   });
   return React.createElement("div", {
@@ -164622,6 +164698,7 @@ const xmasCardStarterReady = async () => {
   }
 };
 const XmasEventScreen = ({
+  onSpecialBgm,
   tab = 'story',
   onTab,
   onBack,
@@ -164780,6 +164857,7 @@ const XmasEventScreen = ({
     onGo: onGoBonus,
     goable: bonusGoable
   }) : React.createElement(XmasStoryTab, {
+    onSpecialBgm: onSpecialBgm,
     version: storyVersion,
     allOpen: forced,
     fightWays: fightWays,
@@ -379982,6 +380060,13 @@ function MonsterHeroGame() {
   const raidDef = raidEventDef(raidEv);
   const raidXmasOpen = raidEv === 'xmas';
   const [xmasEventTab, setXmasEventTab] = useState('story');
+  const [xmasSpecialBgmKey, setXmasSpecialBgmKey] = useState(null);
+  const xmasSpecialBgmRef = useRef(null);
+  const selectXmasSpecialBgm = useCallback(key => {
+    if (xmasSpecialBgmRef.current === key) return;
+    xmasSpecialBgmRef.current = key;
+    setXmasSpecialBgmKey(key);
+  }, []);
   const [xmasStoryVersion, setXmasStoryVersion] = useState(0);
   const [xmasStoryClearedIds, setXmasStoryClearedIds] = useState([]);
   useEffect(() => {
@@ -383365,11 +383450,24 @@ function MonsterHeroGame() {
     if (state === 'BATTLE' && Number.isFinite(w) && w >= 8 && w < 10) add(bgmKeyForState('BATTLE', w + 1, null, false, false, false));
     return keys;
   };
+  const lastSpecialAudioRef = useRef(null);
   useEffect(() => {
     if (gameState === 'RHYTHM_PLAY' || bqRankTrialOpen) return;
     if (successScreenOpen) return;
     if (xmasNovelOpen) return;
     if (rhythmWatchAudioOn) return;
+    const specialKey = bootPhase === 'GAME' && isXmasQuietScreen(gameState) ? xmasSpecialBgmRef.current : null;
+    if (specialKey !== null) {
+      const wanted = audioOn ? specialKey : 'silence';
+      if (wanted === 'silence') {
+        if (lastSpecialAudioRef.current !== 'silence' || Audio_.currentBgmKey() !== null) Audio_.stopBGM();
+      } else if (lastSpecialAudioRef.current !== wanted || Audio_.currentBgmKey() !== wanted) {
+        Audio_.playBGM(wanted);
+      }
+      lastSpecialAudioRef.current = wanted;
+      return;
+    }
+    lastSpecialAudioRef.current = null;
     let key = bootPhase === 'GAME' ? bgmKeyForState(gameState, wave, enemy?.id, (waveHistory || []).length > 0, hp <= 0 || gaveUp) : bootPhase === 'TITLE' || bootPhase === 'ENTERING_GAME' ? bgmArrangement.title : null;
     if (key === '__keep_battle_bgm__' && bgmSuspendedByRhythmRef.current) {
       key = bgmKeyForState(gameState, wave, enemy?.id, (waveHistory || []).length > 0, hp <= 0 || gaveUp, false);
@@ -383398,7 +383496,7 @@ function MonsterHeroGame() {
     const bqPrev = beatQuestBgmPlayedRef.current;
     beatQuestBgmPlayedRef.current = gameState === 'RHYTHM_QUEST' ? key : null;
     if (key && gameState === 'RHYTHM_QUEST' && bqPrev && bqPrev !== key && typeof BEAT_QUEST_BGM_FADE_MS === 'number') Audio_.fadeToBGM(key, BEAT_QUEST_BGM_FADE_MS);else if (key && eventId && prev && prev.id === eventId && prev.key !== key) Audio_.fadeToBGM(key, EVENT_BGM_FADE_MS);else if (key) Audio_.playBGM(key);else Audio_.stopBGM();
-  }, [bootPhase, gameState, wave, enemy?.id, hp, gaveUp, audioOn, successScreenOpen, bqRankTrialOpen, xmasNovelOpen, waveHistory.length, bgmArrangement, runMode, eventBgmScene, mainHero?.id, autoBattle, autoBgmOverride, rhythmScreenOpen, cardScreenOpen, eventLineBgm, cardBgm, assistantLifeOpenNow, battleBgmOverlay, rhythmWatchAudioOn, beatQuestBgmScene]);
+  }, [bootPhase, gameState, wave, enemy?.id, hp, gaveUp, audioOn, xmasSpecialBgmKey, successScreenOpen, bqRankTrialOpen, xmasNovelOpen, waveHistory.length, bgmArrangement, runMode, eventBgmScene, mainHero?.id, autoBattle, autoBgmOverride, rhythmScreenOpen, cardScreenOpen, eventLineBgm, cardBgm, assistantLifeOpenNow, battleBgmOverlay, rhythmWatchAudioOn, beatQuestBgmScene]);
   const assistantLifeRunMuted = assistantLifeScreenOpen && runStage !== null;
   useEffect(() => {
     Audio_.setSeVolume(ultraEcoSession && !cardScreenOpen || rhythmScreenOpen || assistantLifeRunMuted ? 0 : seVolume);
@@ -408486,6 +408584,7 @@ function MonsterHeroGame() {
         if (/^rhythm_floor3d/.test(trial.id)) setRhythmFloor3dPref(rhythmFloor3dPreference());
       }
     })))), gameState === 'RAID_JACK' && raidXmasOpen && React.createElement(XmasEventScreen, {
+      onSpecialBgm: selectXmasSpecialBgm,
       tab: xmasEventTab,
       onTab: setXmasEventTab,
       forced: raidJackDebugForce && !RELEASE_FLAGS.raidXmas,

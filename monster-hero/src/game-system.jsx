@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: edce60c7b17c7523
+// generated-sha256: 9af579c4088891a4
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -16187,18 +16187,19 @@ const DexLineageChip = ({ lineage, iconUrl, faceMon = null }) => (
 // 立ち絵の <img> そのもの。待機アニメ(withMonsterIdleArt)は絵の要素を複製して重ねるので、
 // 部品(DexMonsterArt)ではなくこの要素を渡す
 // colors: 見本にするマスモンの染色(DexMasuColorPicker で選ぶ)。無ければ元の色
-const dexMonsterArtImage = (mon, alt, hidden=false, colors=null) => (
-  <DyedMonsterImage baseId={mon.id} src={mon.imgUrl} alt={alt} masuColors={!hidden&&Array.isArray(colors)?colors:[]} draggable={false} className="w-full h-full object-contain" style={hidden?{filter:'brightness(0)',opacity:0.65}:undefined}/>
+// src … 変身前の姿など、立ち絵とは別の絵で出すとき(2026-12-20 フロリエル)。formFlash … 姿が切り替わった瞬間に光らせる(バトルと同じ)
+const dexMonsterArtImage = (mon, alt, hidden=false, colors=null, src=null, formFlash=false) => (
+  <DyedMonsterImage key={src||mon.imgUrl} formFlash={formFlash} baseId={mon.id} src={src||mon.imgUrl} alt={alt} masuColors={!hidden&&Array.isArray(colors)?colors:[]} draggable={false} className="w-full h-full object-contain" style={hidden?{filter:'brightness(0)',opacity:0.65}:undefined}/>
 );
-const DexMonsterArt = ({ mon, alt, hidden=false, colors=null }) => mon.imgUrl
-  ? dexMonsterArtImage(mon, alt, hidden, colors)
+const DexMonsterArt = ({ mon, alt, hidden=false, colors=null, src=null }) => mon.imgUrl
+  ? dexMonsterArtImage(mon, alt, hidden, colors, src)
   : <div className="text-6xl">{hidden?'？':mon.emoji}</div>;
 // 図鑑の立ち絵に待機アニメを重ねたもの(バトルと同じ MonsterIdleArt)。持たない子・まだ出会っていない子は今までの絵。
 // 待機アニメは正方形の箱の中で軸を合わせるので、正方形の箱(fill)に入れて渡す。
 // 動かすかどうかは図鑑のページのボタン(motion。useDexIdleMotion)だけで決める。止めたら1枚の絵
-const DexMonsterIdleArt = ({ mon, alt, motion = true, colors = null }) => (motion && mon.imgUrl && monsterIdleRigOf(mon.id))
-  ? <span data-dex-idle-art className="relative block h-full aspect-square max-w-full">{withMonsterIdleArt(mon.id, dexMonsterArtImage(mon, alt, false, colors), {fill:true, own:true})}</span>
-  : <DexMonsterArt mon={mon} alt={alt} colors={colors}/>;
+const DexMonsterIdleArt = ({ mon, alt, motion = true, colors = null, src = null }) => (motion && mon.imgUrl && monsterIdleRigOf(mon.id))
+  ? <span data-dex-idle-art className="relative block h-full aspect-square max-w-full">{withMonsterIdleArt(mon.id, dexMonsterArtImage(mon, alt, false, colors, src), {fill:true, own:true})}</span>
+  : <DexMonsterArt mon={mon} alt={alt} colors={colors} src={src}/>;
 const MarketProductIcon = ({ item, onZoom, disabled=false, previewIcon=null }) => {
   // プロフィールフレームの商品(2026-10-03)。枠は円の外へはみ出すので、overflow-hidden の円には入れず、
   // 中が空の円(薄い下地)に枠を重ねて見せる。枠の描き方は ProfileFrameLayer(全画面で同じ)
@@ -65310,7 +65311,13 @@ const dexHasColors = (colors) => Array.isArray(colors) && colors.some(c => typeo
 // いま見本にしている配色(見つからなければ null=元の色)
 const dexSelectedColors = (masuMons, monId, colorKey) => {
   if (!colorKey || typeof colorKey !== 'object') return null;
-  if (Array.isArray(colorKey.colors)) return dexHasColors(colorKey.colors) ? colorKey.colors : null;
+  // 「染めてみる」の色。変身前の姿がある子(フロリエル)は、変身前の色を colorsBefore に持つ(2026-12-20・保存しない)
+  if (Array.isArray(colorKey.colors) || Array.isArray(colorKey.colorsBefore)) {
+    const after = Array.isArray(colorKey.colors) ? colorKey.colors : [];
+    const before = Array.isArray(colorKey.colorsBefore) ? colorKey.colorsBefore : [];
+    if (!dexHasColors(after) && !dexHasColors(before)) return null;
+    return typeof withMonsterBeforeColors === 'function' && before.length ? withMonsterBeforeColors(after, before) : after;
+  }
   if (colorKey.masuId == null) return null;
   const masu = dexMasuListOf(masuMons, monId).find(m => String(m.id) === String(colorKey.masuId));
   const colors = masu ? getMasuColors(masu) : null;
@@ -65389,7 +65396,7 @@ const DexMasuColorSheet = ({ masuMons, mon, value, onSelect, onClose }) => {
 };
 // 「染めてみる」。マスモンの染色と同じ色の選び方(DyeRegionColorControls)で、図鑑の中だけ色を試す。
 // 決めた色は図鑑の立ち絵と攻撃アクションに使うだけで、保存もしないし染色アイテムも使わない
-const DexTryDyeSheet = ({ mon, draft, onChange, onCustom, onApply, onReset, onClose }) => (
+const DexTryDyeSheet = ({ mon, draft, onChange, onCustom, onApply, onReset, onClose, src = null, before = false }) => (
   <div data-dex-try-dye className="fixed inset-0 flex items-center justify-center p-4" style={{ position:'fixed', inset:0, backgroundColor:'rgba(0,0,0,0.9)', zIndex:31500,
     paddingTop:'calc(1rem + env(safe-area-inset-top))', paddingBottom:'calc(1rem + env(safe-area-inset-bottom))' }} role="dialog" aria-modal="true" aria-label={`${mon.name}を染めてみる`}>
     <div className="bg-slate-900 border-2 border-fuchsia-500 rounded-3xl p-4 w-full max-w-sm [@media(orientation:landscape)_and_(max-height:500px)]:max-w-3xl [@media(orientation:landscape)_and_(max-height:500px)]:p-3 flex flex-col gap-2.5 shadow-2xl max-h-full overflow-hidden">
@@ -65401,14 +65408,15 @@ const DexTryDyeSheet = ({ mon, draft, onChange, onCustom, onApply, onReset, onCl
       <div data-dex-try-dye-body className="flex-1 min-h-0 flex flex-col gap-2.5 [@media(orientation:landscape)_and_(max-height:500px)]:flex-row [@media(orientation:landscape)_and_(max-height:500px)]:gap-3">
         <div className="shrink-0 flex flex-col gap-2.5 [@media(orientation:landscape)_and_(max-height:500px)]:w-[40%] [@media(orientation:landscape)_and_(max-height:500px)]:min-h-0">
           <div className="h-36 shrink-0 flex items-center justify-center rounded-2xl bg-black/30 border border-white/5 [@media(orientation:landscape)_and_(max-height:500px)]:h-auto [@media(orientation:landscape)_and_(max-height:500px)]:flex-1 [@media(orientation:landscape)_and_(max-height:500px)]:min-h-0">
-            <DyedMonsterImage baseId={mon.id} src={mon.imgUrl || mon.iconUrl} alt={mon.name} masuColors={draft} draggable={false} className="h-full aspect-square max-w-full object-contain"/>
+            {/* 変身前を見ているときは変身前の絵を、その色(変身前の5部位)で染める */}
+            <DyedMonsterImage baseId={mon.id} src={src || mon.imgUrl || mon.iconUrl} alt={mon.name} masuColors={before&&typeof withMonsterBeforeColors==='function'?withMonsterBeforeColors([], draft):draft} draggable={false} className="h-full aspect-square max-w-full object-contain"/>
           </div>
           <div className="text-[10px] text-fuchsia-200 font-bold text-center shrink-0">見るだけの機能です。マスモンの色は変わらず、アイテムも使いません。</div>
           {dyeRegionCount(mon.id) === 1 && <div className="text-[9px] text-slate-400 font-bold text-center shrink-0">このモンスターは全身をまとめて染めます</div>}
         </div>
         <div className="flex-1 min-h-0 min-w-0 flex flex-col gap-2.5">
           <div className="flex-1 min-h-0 overflow-y-auto mh-scroll">
-            <DyeRegionColorControls baseId={mon.id} colors={draft} onChange={onChange} onCustom={onCustom}/>
+            <DyeRegionColorControls baseId={mon.id} colors={draft} onChange={onChange} onCustom={onCustom} count={src&&typeof dyeRegionCountForArt==='function'?dyeRegionCountForArt(mon.id, src):null}/>
           </div>
           <div className="flex gap-2 shrink-0">
             <button type="button" onClick={onReset} className="flex-1 min-h-[44px] bg-slate-800 text-slate-300 rounded-xl font-black text-xs">元の色に戻す</button>
@@ -65439,7 +65447,9 @@ const DEX_SKILL_STAGE_CSS = `
 [data-dex-skill-stage] .spm__name{white-space:normal;overflow-wrap:anywhere;line-height:1.08}
 [data-dex-skill-stage] .dex-skill-shelf{display:grid;gap:6px;flex:none;min-width:0}
 [data-dex-skill-stage] .dex-skill-row{display:flex;align-items:stretch;gap:6px;min-width:0}
-[data-dex-skill-stage] .dex-skill-strip{display:flex;flex:1;min-width:0;gap:6px;overflow:auto;overscroll-behavior:contain;scroll-snap-type:x proximity}
+[data-dex-skill-stage] .dex-skill-strip{display:flex;flex:1;min-width:0;gap:6px;overflow-x:auto;overflow-y:hidden;touch-action:pan-x;overscroll-behavior:contain;scroll-snap-type:x proximity;align-items:stretch}
+/* 縦の画面: 技の名前を1行にして段の高さに収め、縦には動かさない(2026-12-20 社長「縦にスライドしちゃう」) */
+[data-dex-skill-stage] .dex-skill-strip .dex-skill-button{white-space:nowrap}
 [data-dex-skill-stage] .dex-skill-button{min-width:44px;min-height:44px;flex:none;border:1px solid #494b52;border-radius:8px;padding:3px 9px;background:#242d39;color:#f1f2f4;font-size:13px;font-weight:800;line-height:1.18;scroll-snap-align:start}
 [data-dex-skill-stage] .dex-skill-button small{display:block;font-size:11px;font-weight:700;line-height:1.3;color:#c7ced7}
 [data-dex-skill-stage] .dex-skill-basic{width:72px;background:#39475b;border-color:#708296;box-shadow:inset 0 -2px #202937}
@@ -65457,7 +65467,8 @@ const DEX_SKILL_STAGE_CSS = `
   [data-dex-skill-stage] .dex-skill-row{display:block}
   [data-dex-skill-stage] .dex-skill-basic{width:100%;text-align:left}
   [data-dex-skill-stage] .dex-skill-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,84px),1fr));overflow:visible;margin-top:4px;gap:4px}
-  [data-dex-skill-stage] .dex-skill-strip .dex-skill-button{min-width:0;padding:3px 4px;overflow-wrap:anywhere}
+  [data-dex-skill-stage] .dex-skill-strip{overflow:visible;touch-action:auto}
+  [data-dex-skill-stage] .dex-skill-strip .dex-skill-button{min-width:0;padding:3px 4px;overflow-wrap:anywhere;white-space:normal}
 }
 `;
 // 矩形を読むのは開いた時・舞台の寸法が変わった時だけ。再生中のコマ・座標・時間表は変更しない。
@@ -65517,6 +65528,9 @@ function MonsterAttackPreviewScreen({ dexMonsterId, dexAttackPreview, unlockedMo
         && ((typeof battleFxRenewFlorielKeyOf==='function' && !!battleFxRenewFlorielKeyOf(mon.id,playing.skillName,playingKind==='unique'))
           || (playingKind==='unique' && typeof battleFxRenewIsFlorielU6==='function' && battleFxRenewIsFlorielU6(mon.id,playing.skillName)));
       const play=(kind,name=null)=>{Audio_.se.tap();playAttackPreview(kind,name);};
+      // 変身前の姿がある子(フロリエル)は、待っている間は変身前。技を再生すると変身後に替わり、その瞬間に光る(2026-12-20 社長「変身から見れるようにして」・バトルと同じ monsterBattleFormSrc)
+      const previewHasForms=typeof monsterHasBeforeForm==='function'&&monsterHasBeforeForm(mon.id)&&!!mon.imgUrl;
+      const previewFormSrc=previewHasForms&&typeof monsterBattleFormSrc==='function'?monsterBattleFormSrc(mon.id, mon.imgUrl, !!previewAnim):null;
       return <div data-mh-screen data-dex-skill-stage className={SCREEN_SHELL_CLASS}>
         <style>{DEX_SKILL_STAGE_CSS}</style>
         <ScreenHead title={mon.name} accent="text-amber-100" note="攻撃アクション"
@@ -65525,7 +65539,7 @@ function MonsterAttackPreviewScreen({ dexMonsterId, dexAttackPreview, unlockedMo
           {/* 飛び道具・全身を一緒に収める。共通部品へは従来どおりの距離を渡す。 */}
           <div data-attack-preview-art>
             {/* 待機アニメ(翼の羽ばたきなど)もバトルと同じ場面で重ねる。持たない子は今までどおり1枚の絵 */}
-            <BattleAttackMotionPreview image={mon.imgUrl?withMonsterIdleArt(mon.id, dexMonsterArtImage(mon, mon.name, false, dexSelectedColors(masuMons, mon.id, dexColorKey)), {enabled:idleMotion&&monsterIdleAllowedDuring(previewAnim), fill:true, own:true}):<DexMonsterArt mon={mon} alt={mon.name}/>} anim={previewAnim} baseId={mon.id}/>
+            <BattleAttackMotionPreview image={mon.imgUrl?withMonsterIdleArt(mon.id, dexMonsterArtImage(mon, mon.name, false, dexSelectedColors(masuMons, mon.id, dexColorKey), previewFormSrc, previewHasForms), {enabled:idleMotion&&monsterIdleAllowedDuring(previewAnim), fill:true, own:true}):<DexMonsterArt mon={mon} alt={mon.name}/>} anim={previewAnim} baseId={mon.id}/>
           </div>
           {/* 固有技の再生には、バトルと同じ「必殺技の共通演出」(暗転・帯・閃光・フィニッシュ)も舞台の中へ重ねる */}
           {/* 技に専用の絵がある技(フロリエルの技・2026-12-19)は、バトルと同じ絵を舞台の上寄り(敵の居る辺り)に出す。ほかの技は今までどおり出さない */}
@@ -65658,11 +65672,16 @@ function MonsterDexDetailScreen({ dexMonsterId, dexTab, unlockedMonsterIds, masu
       const [idleMotion,toggleIdleMotion]=useDexIdleMotion();
       const monsters=dexScreenEntries(unlockedMonsterIds);
       const [colorSheetOpen,setColorSheetOpen]=useState(false); // 色の見本にするマスモンの一覧(開いているあいだだけ)
+      // 変身前の姿がある子(フロリエル)は、ふだんは変身前で立たせ、切り替えで変身後も見る(2026-12-20 社長・バトルの「待機は変身前」と同じ)
+      const [dexForm,setDexForm]=useState('before');
       const index=monsters.findIndex(m=>m.id===dexMonsterId);
       const mon=index>=0?monsters[index]:null;
       if(!mon){ onMissing(); return null; }
       const status=dexEntryStatusOf(mon,unlockedMonsterIds);
       const unlocked=status==='owned';
+      const hasForms=typeof monsterHasBeforeForm==='function'&&monsterHasBeforeForm(mon.id)&&!!mon.imgUrl;
+      const formNow=hasForms?dexForm:'after';
+      const formSrc=hasForms&&formNow==='before'?(monsterBeforeArtUrl(mon.id)||null):null;
       const {main,sub}=dexEntryLineageOf(mon);
       const category=dexEntryCategoryOf(mon);
       const categoryClass=category==='rare'?'bg-amber-600 text-white':category==='pure'?'bg-emerald-700 text-white':'bg-indigo-700 text-white';
@@ -65749,14 +65768,17 @@ function MonsterDexDetailScreen({ dexMonsterId, dexTab, unlockedMonsterIds, masu
               元画像は160px四方のものと1024px四方のものが混ざっており、
               寸法を指定しないと「小さい元画像はそのままの大きさ、大きい元画像は枠いっぱい」となって
               モンスターごとに見た目の大きさが2倍近く変わってしまう(ザンだけ極端に大きく見えた)。 */}
-          <div data-dex-art className="relative shrink-0 aspect-square flex items-center justify-center" style={{height:'clamp(152px, 22dvh, 190px)'}}>
+          <div data-dex-art data-dex-form={hasForms?formNow:undefined} className="relative shrink-0 aspect-square flex items-center justify-center" style={{height:'clamp(152px, 22dvh, 190px)'}}>
             {unlocked
-              ? <DexMonsterIdleArt mon={mon} alt={mon.name} motion={idleMotion} colors={dexSelectedColors(masuMons, mon.id, dexColorKey)}/>
+              ? <DexMonsterIdleArt mon={mon} alt={mon.name} motion={idleMotion} colors={dexSelectedColors(masuMons, mon.id, dexColorKey)} src={formSrc}/>
               // 未入手・未実装も同じく待機アニメで動かす(2026-10-26 社長)。色は元の色だけ。
               // 立ち絵がまだ無い子(アンキロックスなど)は影で出す
               : mon.imgUrl
-                ? <DexMonsterIdleArt mon={mon} alt={mon.name} motion={idleMotion}/>
+                ? <DexMonsterIdleArt mon={mon} alt={mon.name} motion={idleMotion} src={formSrc}/>
                 : <DexMonsterArt mon={mon} alt="立ち絵のないモンスター" hidden/>}
+            {hasForms&&typeof SegSwitch==='function'&&<span data-dex-form-switch className="absolute bottom-0 left-1/2 -translate-x-1/2 z-20 w-[148px]">
+              <SegSwitch items={DYE_FORM_ITEMS.slice().reverse()} value={formNow} onChange={(v)=>{Audio_.se.tap();setDexForm(v);}} aria-label="姿の切り替え"/>
+            </span>}
           </div>
           {/* 攻撃アクションの入口。立ち絵の上に重ねると絵が隠れてしまうので、枠の外(右の列)に置く。
               演出は上へ大きく飛ぶため、ここでは再生せず専用画面(MONSTER_ATTACK_PREVIEW)へ移る */}
@@ -65770,7 +65792,7 @@ function MonsterDexDetailScreen({ dexMonsterId, dexTab, unlockedMonsterIds, masu
             <button type="button" data-dex-next aria-label="次のモンスター" onClick={()=>go(1)} className="w-11 min-h-[44px] shrink-0 rounded-full bg-black/50 border border-amber-400/40 text-amber-200 flex items-center justify-center active:scale-90"><ChevronRight size={22}/></button>
             {/* 図鑑の中だけで染めてみる */}
             {unlocked
-              ? <button type="button" data-dex-color-try onClick={()=>{Audio_.se.tap();onOpenTryDye(dexSelectedColors(masuMons, mon.id, dexColorKey)||[]);}}
+              ? <button type="button" data-dex-color-try onClick={()=>{Audio_.se.tap();const cur=dexSelectedColors(masuMons, mon.id, dexColorKey);onOpenTryDye(formNow==='before'?((cur&&cur.colorsBefore)||[]):(cur||[]));}}
                   className="w-full max-w-[124px] min-h-[44px] px-1.5 rounded-xl border border-fuchsia-400/60 bg-slate-950/85 font-black text-fuchsia-100 active:scale-95 flex flex-col items-center justify-center gap-0.5">
                   <DexSideLabel text="🎨 染めてみる"/>
                 </button>
@@ -65778,9 +65800,14 @@ function MonsterDexDetailScreen({ dexMonsterId, dexTab, unlockedMonsterIds, masu
           </div>
         </div>
         {unlocked&&colorSheetOpen&&<DexMasuColorSheet masuMons={masuMons} mon={mon} value={dexColorKey} onSelect={onSelectColor} onClose={()=>setColorSheetOpen(false)}/>}
-        {unlocked&&Array.isArray(tryDyeDraft)&&<DexTryDyeSheet mon={mon} draft={tryDyeDraft} onChange={onTryDyeChange} onCustom={onTryDyeCustom}
+        {unlocked&&Array.isArray(tryDyeDraft)&&<DexTryDyeSheet mon={mon} draft={tryDyeDraft} onChange={onTryDyeChange} onCustom={onTryDyeCustom} src={formSrc} before={formNow==='before'}
           onReset={()=>{Audio_.se.tap();onTryDyeReset();}} onClose={onCloseTryDye}
-          onApply={()=>{Audio_.se.tap();onSelectColor(dexHasColors(tryDyeDraft)?{colors:tryDyeDraft.slice()}:null);onCloseTryDye();}}/>}
+          onApply={()=>{Audio_.se.tap();
+            // いま見ている姿の色だけ替え、もう一方の姿の色はそのまま残す(変身前の姿が無い子は今までどおり)
+            const cur=dexSelectedColors(masuMons, mon.id, dexColorKey);
+            const after=hasForms&&formNow==='before'?(cur?Array.from(cur):[]):tryDyeDraft.slice();
+            const before=hasForms?(formNow==='before'?tryDyeDraft.slice():((cur&&cur.colorsBefore)||[])):[];
+            onSelectColor(dexHasColors(after)||dexHasColors(before)?(hasForms?{colors:after,colorsBefore:before}:{colors:after}):null);onCloseTryDye();}}/>}
         {/* 下半分: 情報カード */}
         <div className="flex-1 min-h-0 pt-3 [@media(orientation:landscape)_and_(max-height:500px)]:pt-0 [@media(orientation:landscape)_and_(max-height:500px)]:self-stretch [@media(orientation:landscape)_and_(max-height:500px)]:py-1 [@media(orientation:landscape)_and_(max-height:500px)]:min-w-0">
           <div className="w-full max-w-md mx-auto h-full flex flex-col min-h-0 rounded-2xl border border-amber-500/60 bg-gradient-to-b from-amber-950/50 to-slate-950 p-3">
@@ -94881,6 +94908,18 @@ const xmasArtFiles = {
   t02: 'images/xmas-special-2026/t02.webp',
   weak: 'images/xmas-special-2026/weak.webp',
   worry: 'images/xmas-special-2026/worry.webp',
+  ichika01: 'images/xmas-special-2026/ichika/illust-01.webp',
+  ichika02: 'images/xmas-special-2026/ichika/illust-02.webp',
+  ichika03: 'images/xmas-special-2026/ichika/illust-03.webp',
+  ichika04: 'images/xmas-special-2026/ichika/illust-04.webp',
+  ichika05: 'images/xmas-special-2026/ichika/illust-05.webp',
+  ichika06: 'images/xmas-special-2026/ichika/illust-06.webp',
+  ichika07: 'images/xmas-special-2026/ichika/illust-07.webp',
+  ichika08: 'images/xmas-special-2026/ichika/illust-08.webp',
+  ichika09: 'images/xmas-special-2026/ichika/illust-09.webp',
+  ichika10: 'images/xmas-special-2026/ichika/illust-10.webp',
+  ichika11: 'images/xmas-special-2026/ichika/illust-11.webp',
+  ichika12: 'images/xmas-special-2026/ichika/illust-12.webp',
 };
 const xmasArt = name => xmasArtFiles[name];
 // 絵の縦横比を保ったまま、縦画面にも横画面にも場面の目印を残す。
@@ -94922,6 +94961,15 @@ const xmasCuts = {
   12:[[35,60,'g04a'],[61,61,'g04b'],[99,109,'g04a'],[110,118,'g04b'],[119,128,'g04c'],[129,132,'g04d'],[133,139,'g04e']],
   13:[[78,95,'g10']],14:[[38,43,'memory1'],[74,79,'memory2'],[97,100,'memory3'],[116,122,'g13'],[146,157,'memory4']]
 };
+// 作者指定の追加CG。引用文から対応づけた、元の本文行番号（0始まり・終端を含まない）。
+const xmasIchikaCgCuts = {
+  1:[[167,174,'ichika01']],
+  2:[[323,328,'ichika02']],
+  3:[[20,22,'ichika03'],[103,115,'ichika04'],[280,298,'ichika05']],
+  4:[[24,34,'ichika06'],[70,84,'ichika07'],[141,153,'ichika08'],[273,284,'ichika09']],
+  5:[[39,48,'ichika10'],[111,121,'ichika11']],
+  6:[[47,51,'ichika12']],
+};
 // いちかさんの任意挿絵。番号は台本の元の段落（0始まり）。ファイルを置いた場面だけで読む。
 const xmasIchikaSlots = [
   [17,20], [216,219], [268,269], [85,89], [343,345], [104,105], [167,169],
@@ -94943,7 +94991,7 @@ function xmasForm(n,i) {
   }
   return n<5 || (n===5 && i<353) || n===14 || (n===12 && i>=35 && i<133) ? 'halo' : 'flowers';
 }
-const XmasSpecial = ({onClose}) => {
+const XmasSpecial = ({onClose,onSpecialBgm}) => {
   const [book,setBook] = useState(null);
   const [progress,setProgress] = useState(xmasRestore);
   const [reading,setReading] = useState(false);
@@ -94980,8 +95028,9 @@ const XmasSpecial = ({onClose}) => {
   const n = chapter+1;
   const rows = book?.[chapter][1];
   const i = rows && line<rows.length ? line : 0;
-  const [body,who,scene,music,se] = rows?.[i] || [];
-  const cg = xmasCuts[n]?.find(([a,b])=>i>=a && i<=b)?.[2];
+  const [body,who,scene,,se] = rows?.[i] || [];
+  const cg = xmasCuts[n]?.find(([a,b])=>i>=a && i<=b)?.[2]
+    || xmasIchikaCgCuts[n]?.find(([a,b])=>i>=a && i<b)?.[2];
   const insertFile=reading && !cg ? xmasIchikaFile(n,i) : null;
   const showInsert=!!insertFile && readyFile===insertFile;
   const onInsertLoad=async e=>{
@@ -95008,7 +95057,7 @@ const XmasSpecial = ({onClose}) => {
       setReading(false);setHide(false);
     }
   };
-  useXmasSpecialSound(reading,music,se,chapter,i);
+  useXmasSpecialSound(reading,se,chapter,i,onSpecialBgm);
   return <div className="mh-flower">
     <style>{`
       .mh-flower{position:fixed;inset:0;z-index:90;isolation:isolate;display:flex;flex-direction:column;color:#fff9e7;background:radial-gradient(ellipse at top,#325981,#101932 75%);padding:max(env(safe-area-inset-top),6px) max(env(safe-area-inset-right),10px) max(env(safe-area-inset-bottom),10px) max(env(safe-area-inset-left),10px);font-weight:700}
@@ -95403,78 +95452,38 @@ function XmasIllustration({n,i,scene,who,body,cg,hide}) {
     </>}
   </div>;
 }
-// 事件簿と同じく、場面の曲と途中の切り替えを本文の段落番号（0始まり）で固定する。
-// 同じ曲が続く境目は省略。silence は即時停止、fade は余韻を残して停止。表紙と目次は無音。
-const xmasSpecialBgm = {
-  1:[ // 第1話「待ちに待ったクリスマス」
-    [0,'silence'], [11,'original_prep'], [113,'nv_snowfall'], [120,'silence'],
-    [128,'original_profile'], [144,'silence'], [178,'original_profile']
-  ],
-  2:[ // 第2話「雪だるま作り」
-    [0,'original_profile'], [16,'original_prep'], [79,'original_home'], [144,'silence'],
-    [151,'original_profile'], [194,'original_home'], [295,'original_profile']
-  ],
-  3:[ // 第3話「たぬきと羊の練習試合」
-    [0,'original_prep'], [94,'silence'], [100,'original_battle'], [189,'silence'],
-    [201,'original_profile'], [240,'original_prep'], [270,'fade'], [290,'original_profile']
-  ],
-  4:[ // 第4話「今日は何して遊ぼう？」
-    [0,'original_profile'], [9,'original_prep'], [84,'original_home'], [153,'silence'],
-    [187,'original_profile'], [238,'nv_snowfall'], [257,'silence'], [263,'nv_snowfall'],
-    [284,'silence'], [310,'nv_snowfall'], [324,'silence']
-  ],
-  5:[ // 第5話「お揃いの花の輪」
-    [0,'silence'], [71,'original_profile'], [81,'original_home'], [91,'silence'],
-    [122,'original_profile'], [145,'silence'], [152,'melo_erfolg_piano'], [209,'silence'],
-    [226,'original_prep'], [283,'fade'], [294,'original_profile'], [353,'nv_snowfall'],
-    [369,'silence']
-  ],
-  6:[ // 第6話「メリークリスマス！」
-    [0,'original_prep'], [51,'original_home'], [144,'silence'], [151,'original_home'],
-    [193,'original_prep'], [294,'silence'], [295,'melo_sparkling_pink_overture'],
-    [318,'original_prep'], [380,'original_profile'], [419,'silence'],
-    [423,'melo_sparkling_pink_overture']
-  ],
-  7:[ // 第7話「ずっと一緒に」
-    [0,'melo_sparkling_pink_overture'], [19,'silence'], [29,'original_prep'], [60,'silence'],
-    [68,'original_profile'], [103,'silence'], [122,'nv_snowfall'], [156,'silence'],
-    [192,'melo_erfolg_piano'], [223,'silence'], [230,'original_profile']
-  ],
-  8:[ // 第8話「小さな足跡」
-    [0,'original_profile'], [59,'fade'], [105,'original_profile'], [134,'melo_erfolg_piano'],
-    [153,'fade'], [200,'melo_erfolg_piano'], [248,'silence'], [290,'melo_erfolg_piano'],
-    [306,'silence']
-  ],
-  9:[ // 第9話「もう一度、あの温もりを」
-    [0,'silence'], [45,'melo_erfolg_piano'], [77,'fade'], [125,'melo_dullahan_clockwork_alt'],
-    [151,'silence'], [176,'melo_dullahan_clockwork_alt'], [240,'silence'], [293,'senjou_no_shippuu'],
-    [319,'silence']
-  ],
-  10:[ // 第10話「守りたいもの」
-    [0,'silence'], [17,'melo_dullahan_clockwork_alt'], [43,'senjou_no_shippuu'], [57,'fade'],
-    [81,'senjou_no_shippuu'], [166,'silence'], [192,'melo_dullahan_clockwork_alt'],
-    [212,'melo_erfolg_piano'], [260,'melo_dullahan_clockwork_alt'], [290,'silence']
-  ],
-  11:[ // 第11話「氷華の幻影」
-    [0,'silence'], [13,'melo_erfolg_piano'], [111,'silence'], [121,'senjou_no_shippuu'],
-    [166,'silence'], [183,'melo_dullahan_clockwork_alt'], [221,'fade'], [237,'makutsu_no_senritsu'],
-    [277,'silence'], [306,'original_profile'], [326,'silence']
-  ],
-  12:[ // 第12話「わたしだけの居場所」
-    [0,'silence'], [6,'melo_erfolg_piano'], [35,'silence'], [59,'original_profile'], [84,'silence'],
-    [99,'melo_erfolg_piano'], [112,'silence'], [120,'melo_erfolg_piano'], [140,'silence'],
-    [147,'nv_snowfall'], [205,'original_profile']
-  ],
-  13:[ // エピローグ「だいすき」
-    [0,'silence'], [11,'original_profile'], [21,'fade'], [50,'melo_erfolg_piano'],
-    [73,'original_home'], [108,'silence'], [115,'nv_snowfall']
-  ],
-  14:[ // エピソードゼロ「あしたも」
-    [0,'original_profile'], [44,'silence'], [74,'original_profile'], [80,'silence'],
-    [97,'original_profile'], [104,'silence'], [146,'melo_erfolg_piano'], [158,'silence'],
-    [190,'melo_dullahan_clockwork_alt'], [206,'silence']
-  ],
+// 本文の段落は0始まり。直前の再生状態ではなく、開いた位置から曲と場所の音を決める。
+// xmas-special-score:start
+const xmasSpecialScore = {
+  cover: "original_title",
+  episodes: {
+    "1": [[0,"silence","snowMorning"],[11,"original_prep","none"],[46,"silence","room"],[96,"original_home","none"],[113,"original_title","none"],[120,"silence","none"],[128,"silence","snowMorning"],[144,"silence","none"],[178,"original_home","none"]],
+    "2": [[0,"silence","snowMorning"],[16,"original_prep","none"],[79,"original_home","none"],[144,"silence","none"],[152,"silence","snowMorning"],[194,"original_home","none"],[264,"silence","snowMorning"]],
+    "3": [[0,"original_prep","none"],[66,"silence","snowMorning"],[100,"original_battle","none"],[159,"silence","snowMorning"],[175,"silence","none"],[201,"original_home","none"],[270,"silence","snowMorning"]],
+    "4": [[0,"silence","snowMorning"],[9,"original_prep","none"],[45,"silence","room"],[84,"original_home","none"],[153,"silence","none"],[187,"silence","snowMorning"],[238,"original_title","none"],[257,"silence","none"],[263,"original_title","none"],[284,"silence","none"],[310,"original_title","none"],[324,"silence","none"],[353,"silence","snowMorning"],[362,"silence","room"]],
+    "5": [[0,"silence","none"],[71,"original_prep","none"],[81,"original_home","none"],[91,"silence","none"],[113,"silence","snowMorning"],[145,"silence","room"],[191,"silence","snowMorning"],[226,"original_prep","none"],[283,"silence","room"],[294,"silence","none"],[353,"original_home","none"],[369,"silence","none"]],
+    "6": [[0,"original_prep","none"],[51,"original_home","none"],[82,"silence","fire"],[105,"original_prep","none"],[144,"silence","none"],[151,"original_home","none"],[193,"original_prep","none"],[259,"original_home","none"],[280,"silence","none"],[295,"melo_sparkling_pink_overture","none"],[318,"original_prep","none"],[380,"silence","room"],[419,"silence","none"],[423,"melo_sparkling_pink_overture","none"]],
+    "7": [[0,"melo_sparkling_pink_overture","none"],[19,"silence","none"],[29,"original_prep","none"],[60,"silence","none"],[122,"original_title","none"],[156,"silence","none"],[171,"silence","fire"],[216,"silence","room"],[223,"silence","snowMorning"],[230,"silence","room"]],
+    "8": [[0,"silence","room"],[32,"original_home","none"],[59,"silence","snowMorning"],[105,"original_prep","none"],[117,"silence","room"],[216,"original_home","none"],[231,"silence","room"],[248,"silence","none"],[306,"silence","room"],[322,"silence","snowMorning"]],
+    "9": [[0,"silence","none"],[28,"silence","snowMorning"],[56,"silence","room"],[106,"silence","snowMorning"],[125,"original_prep","none"],[151,"silence","none"],[211,"senjou_no_shippuu","none"],[240,"silence","none"],[293,"original_battle","none"],[319,"silence","snowMorning"]],
+    "10": [[0,"silence","none"],[20,"original_battle","none"],[57,"silence","snowMorning"],[81,"senjou_no_shippuu","none"],[165,"silence","none"],[195,"original_battle","none"],[212,"silence","snowMorning"],[275,"senjou_no_shippuu","none"],[290,"silence","none"]],
+    "11": [[0,"silence","snowMorning"],[20,"silence","none"],[48,"silence","snowMorning"],[100,"original_battle","none"],[165,"silence","snowMorning"],[202,"senjou_no_shippuu","none"],[235,"silence","none"],[259,"silence","snowMorning"],[325,"silence","none"]],
+    "12": [[0,"silence","snowMorning"],[35,"silence","none"],[62,"original_home","none"],[85,"silence","none"],[140,"silence","snowMorning"],[153,"original_home","none"],[172,"silence","snowMorning"],[205,"original_home","none"],[247,"silence","snowMorning"]],
+    "13": [[0,"silence","room"],[11,"original_home","none"],[21,"silence","room"],[73,"original_home","none"],[107,"silence","snowMorning"]],
+    "14": [[0,"original_home","none"],[31,"silence","room"],[44,"silence","none"],[74,"silence","room"],[80,"silence","none"],[97,"silence","room"],[114,"silence","none"],[146,"silence","room"],[158,"silence","none"],[190,"silence","room"],[206,"silence","snowMorning"]]
+  }
 };
+// xmas-special-score:end
+const xmasSpecialSilentCue = [0,'silence','none'];
+function xmasSpecialCueAt(reading,episode,i) {
+  if (!reading) return [0,xmasSpecialScore.cover,'none'];
+  let cue=xmasSpecialSilentCue;
+  for (const row of xmasSpecialScore.episodes[episode] || []) {
+    if (row[0]>i) break;
+    cue=row;
+  }
+  return cue;
+}
 // [音源, dB]。台本に音の指定がある7か所は元の音源を優先し、音量だけ合わせる。
 const xmasSpecialFx = {
   1:{
@@ -95543,34 +95552,25 @@ const xmasSpecialFx = {
     223:['audio/se-xmas-gust.mp3',-12]
   },
 };
-function useXmasSpecialSound(reading,music,se,chapter,i) {
-  const original=useRef(null);
-  const pending=useRef(null);
+function useXmasSpecialSound(reading,se,chapter,i,onSpecialBgm) {
   const episode=chapter+1;
-  // セーブの段落位置から毎回求める。戻る・しおり・心の声の切替でも直前の曲に依存しない。
-  let bgm='silence';
-  if (reading) {
-    for (const [from,key] of xmasSpecialBgm[episode] || []) {
-      if (from>i) break;
-      bgm=key;
-    }
-  }
+  const [,bgm,amb]=xmasSpecialCueAt(reading,episode,i);
+  // App の通常BGMと同じ窓口で選ぶ（親子が別々に再生すると裏周回でイベント曲に戻る）。
+  // 描画確定時に最新の希望を先に渡し、曲と曲の間には一瞬もイベント曲を入れない。
+  React.useLayoutEffect(()=>{ onSpecialBgm?.(bgm); },[bgm,onSpecialBgm]);
+  React.useLayoutEffect(()=>()=>{ onSpecialBgm?.(null); },[onSpecialBgm]);
+  // 紙送りの連打で環境音を何層も開かない。離脱・非表示で予約と再生を両方片づける。
   useEffect(()=>{
-    original.current=Audio_.currentBgmKey();
-    return ()=>{
-      Audio_.stopBGM();
-      if (original.current) Audio_.playBGM(original.current);
+    let timer=null;
+    const sync=()=>{
+      clearTimeout(timer);
+      if (document.hidden || !amb || amb==='none') { void Audio_.nvAmbient('none'); return; }
+      timer=setTimeout(()=>{ void Audio_.nvAmbient(amb); },250);
     };
-  },[]);
-  useEffect(()=>{
-    // フェード中に元の段落へ戻ったとき、下げかけの音量のまま同じ音源を使わない。
-    if (pending.current) { Audio_.stopBGM(); pending.current=null; }
-    if (bgm==='silence') { Audio_.stopBGM(); return; }
-    const request=bgm==='fade' ? Audio_.fadeOutBGM(1200) : Audio_.fadeToBGM(bgm,700);
-    pending.current=request;
-    const done=()=>{ if (pending.current===request) pending.current=null; };
-    request.then(done,done);
-  },[bgm]);
+    sync();
+    document.addEventListener('visibilitychange',sync);
+    return ()=>{ clearTimeout(timer); document.removeEventListener('visibilitychange',sync); void Audio_.nvAmbient('none'); };
+  },[amb]);
   useEffect(()=>{
     if (!reading || document.hidden) return;
     const [file,db]=xmasSpecialFx[episode]?.[i] || [];
@@ -95939,7 +95939,7 @@ function XmasSpecialEntryCard({ bookmark, newPart, onOpen }) {
   </button>;
 }
 
-const XmasStoryTab = ({ version = 0, allOpen = false, fightWays = [], onRead, onFight }) => {
+const XmasStoryTab = ({ onSpecialBgm, version = 0, allOpen = false, fightWays = [], onRead, onFight }) => {
   const [progress, setProgress] = useState(null);
   const [sel, setSel] = useState(null);
   const [special,setSpecial] = useState(false);
@@ -95995,7 +95995,7 @@ const XmasStoryTab = ({ version = 0, allOpen = false, fightWays = [], onRead, on
     // 開いた印(NEW を消す)。押した話だけ
     void xmasStoryMarkSeen(c.id).then((p) => setProgress(p));
   };
-  if (XMAS_SPECIAL_OPEN && !preMain && special) return <XmasSpecial onClose={()=>setSpecial(false)}/>;
+  if (XMAS_SPECIAL_OPEN && !preMain && special) return <XmasSpecial onSpecialBgm={onSpecialBgm} onClose={()=>setSpecial(false)}/>;
   return (
     <div data-xmas-story className="space-y-3">
       {XMAS_SPECIAL_OPEN && !preMain && <XmasSpecialEntryCard bookmark={specialBookmark} newPart={specialNew} onOpen={()=>{ setSpecialNew(null); setSpecial(true); }}/>}
@@ -96145,7 +96145,7 @@ const xmasCardStarterReady = async () => {
   if (typeof CARD_SAVE_KEYS === 'undefined' || typeof cardNormalizeStarter !== 'function') return true;
   try { return !!cardNormalizeStarter(await storeGet(CARD_SAVE_KEYS.starter, null)); } catch (e) { return true; }
 };
-const XmasEventScreen = ({ tab = 'story', onTab, onBack, forced = false, preOpen = false, raid = null, storyVersion = 0, fightWays = [], onReadChapter, onFightChapter, onGoBonus = null, bonusGoable = [] }) => {
+const XmasEventScreen = ({ onSpecialBgm, tab = 'story', onTab, onBack, forced = false, preOpen = false, raid = null, storyVersion = 0, fightWays = [], onReadChapter, onFightChapter, onGoBonus = null, bonusGoable = [] }) => {
   useXmasEventCss();
   // レイドの中身を出しているか(開幕の前は「11/28 10:00 から」の札だけ)
   const raidShown = tab === 'raid' && !!raid && !preOpen;
@@ -96219,7 +96219,7 @@ const XmasEventScreen = ({ tab = 'story', onTab, onBack, forced = false, preOpen
               <p className="mt-2 text-[12px] font-bold leading-relaxed text-slate-200" style={JA_LABEL_STYLE}>{jaWrap(tab === 'raid' ? 'レイドはイベントの開幕と同時に始まります。いまは「物語」の序章が読めます' : '期間中のボーナスは、イベントの開幕と同時にかかります(モンヒロビートの5倍は 11/30(月) 0:00 から)')}</p>
             </div>
           ) : tab === 'bonus' ? <XmasBonusTab onGo={onGoBonus} goable={bonusGoable} />
-            : <XmasStoryTab version={storyVersion} allOpen={forced} fightWays={fightWays} onRead={onReadChapter} onFight={onFightChapter} />}
+            : <XmasStoryTab onSpecialBgm={onSpecialBgm} version={storyVersion} allOpen={forced} fightWays={fightWays} onRead={onReadChapter} onFight={onFightChapter} />}
         </div>
       </div>
     </div>
@@ -181670,6 +181670,14 @@ function MonsterHeroGame() {
   // クリスマスのイベントページ(79-screen-xmas-event.jsx・台帳 r1126-006)のいまのタブ('story' | 'raid' | 'bonus')。
   //   バトル・ビート・カードから setGameState('RAID_JACK') で戻ったときも、同じタブへ帰る
   const [xmasEventTab, setXmasEventTab] = useState('story');
+  // 特別編が曲を決めるのは、表紙・目次・本文の表示中だけ。null でイベント側へ所有権を返す。
+  const [xmasSpecialBgmKey, setXmasSpecialBgmKey] = useState(null);
+  const xmasSpecialBgmRef = useRef(null);
+  const selectXmasSpecialBgm = useCallback(key => {
+    if (xmasSpecialBgmRef.current === key) return;
+    xmasSpecialBgmRef.current = key;
+    setXmasSpecialBgmKey(key);
+  }, []);
   // ひとりで進める物語の読んだ印(mh_xmas_story_v1)が変わったら増やす。物語タブが読み直す
   const [xmasStoryVersion, setXmasStoryVersion] = useState(0);
   // 読んだ話の id(イベント回想の解放 xmasStory00Seen に使う。読み直すのは読んだ印が変わったときだけ)
@@ -185043,6 +185051,7 @@ function MonsterHeroGame() {
     if (state === 'BATTLE' && Number.isFinite(w) && w >= 8 && w < 10) add(bgmKeyForState('BATTLE', w + 1, null, false, false, false));
     return keys;
   };
+  const lastSpecialAudioRef = useRef(null);
   // BGM: 画面遷移に応じて自動切替(曲はaudio/のmp3。画面に応じて必要な曲だけ読み込む)
   useEffect(() => {
     // 専用sourceの開始・停止はRhythmTapTestが管理する。通常BGM effectから触ると二重再生や途中停止になる。
@@ -185053,6 +185062,20 @@ function MonsterHeroGame() {
     if (xmasNovelOpen) return;
     // 観戦の曲が鳴っているあいだは触らない(観戦の画面が鳴らし始めるときに待機の曲を止めている。終わったら下で流し直す・r1115-190)
     if (rhythmWatchAudioOn) return;
+    // 裏クイックの再描画・音の切替でも、いま読んでいる場所が最優先。
+    // 同じ段落の曲は掛け直さない。閉じたら保存していた古い曲でなく現在の画面の曲を下で選ぶ。
+    const specialKey = (bootPhase === 'GAME' && isXmasQuietScreen(gameState)) ? xmasSpecialBgmRef.current : null;
+    if (specialKey !== null) {
+      const wanted = audioOn ? specialKey : 'silence';
+      if (wanted === 'silence') {
+        if (lastSpecialAudioRef.current !== 'silence' || Audio_.currentBgmKey() !== null) Audio_.stopBGM();
+      } else if (lastSpecialAudioRef.current !== wanted || Audio_.currentBgmKey() !== wanted) {
+        Audio_.playBGM(wanted);
+      }
+      lastSpecialAudioRef.current = wanted;
+      return;
+    }
+    lastSpecialAudioRef.current = null;
     let key = bootPhase === 'GAME' ? bgmKeyForState(gameState, wave, enemy?.id, (waveHistory||[]).length > 0, hp <= 0 || gaveUp) : (bootPhase === 'TITLE' || bootPhase === 'ENTERING_GAME' ? bgmArrangement.title : null);
     // ★モンビーを開いているあいだ、バトルのBGMは止まっている(この画面はキーを持たない)。
     //   戻ってきた最初の1回で「直前のBGMを維持」を選ぶと、維持すべき曲が無いので
@@ -185087,7 +185110,7 @@ function MonsterHeroGame() {
     else if (key && eventId && prev && prev.id === eventId && prev.key !== key) Audio_.fadeToBGM(key, EVENT_BGM_FADE_MS);
     else if (key) Audio_.playBGM(key);
     else Audio_.stopBGM();
-  }, [bootPhase, gameState, wave, enemy?.id, hp, gaveUp, audioOn, successScreenOpen, bqRankTrialOpen, xmasNovelOpen, waveHistory.length, bgmArrangement, runMode, eventBgmScene, mainHero?.id, autoBattle, autoBgmOverride, rhythmScreenOpen, cardScreenOpen, eventLineBgm, cardBgm, assistantLifeOpenNow, battleBgmOverlay, rhythmWatchAudioOn, beatQuestBgmScene]);
+  }, [bootPhase, gameState, wave, enemy?.id, hp, gaveUp, audioOn, xmasSpecialBgmKey, successScreenOpen, bqRankTrialOpen, xmasNovelOpen, waveHistory.length, bgmArrangement, runMode, eventBgmScene, mainHero?.id, autoBattle, autoBgmOverride, rhythmScreenOpen, cardScreenOpen, eventLineBgm, cardBgm, assistantLifeOpenNow, battleBgmOverlay, rhythmWatchAudioOn, beatQuestBgmScene]);
 
   // SE/BGMそれぞれの音量をAudioエンジンへ反映
   // 超省エネではBGMを選んで鳴らしてもSEだけは常に0。保存済みSE音量そのものは変更しない。
@@ -201529,7 +201552,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
           </div>
         )}
 
-        {gameState==='RAID_JACK'&&raidXmasOpen&&(<XmasEventScreen tab={xmasEventTab} onTab={setXmasEventTab} forced={raidJackDebugForce&&!RELEASE_FLAGS.raidXmas} preOpen={!RELEASE_FLAGS.raidXmas&&!raidJackDebugForce}
+        {gameState==='RAID_JACK'&&raidXmasOpen&&(<XmasEventScreen onSpecialBgm={selectXmasSpecialBgm} tab={xmasEventTab} onTab={setXmasEventTab} forced={raidJackDebugForce&&!RELEASE_FLAGS.raidXmas} preOpen={!RELEASE_FLAGS.raidXmas&&!raidJackDebugForce}
           onBack={()=>{raidJackReturnTierRef.current=0;setGameState(raidJackDebugForce&&!RELEASE_FLAGS.raidXmas?'RAID_JACK_DEBUG':'HOME');}}
           /* ボーナスの札から、その遊び・画面へ(総点検 AT-2611E-313・393)。HOME の入口と同じ開き方。MFバトルカードは HOME に入口が出る人だけ */
           bonusGoable={['rhythm','battle','costume','art',...(((EVENT_REPLAY_RELEASE_FLAGS.cardBattle&&cardBattleIntroSeenFlag)||cardBattleDebugHome)?['card']:[])]}
