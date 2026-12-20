@@ -1,0 +1,2081 @@
+{
+  "build": "2026-12-20 10:11 JST",
+  "pagesChunkIds": {
+    "29-rhythm-screens": "893323c2058c",
+    "58-screen-rhythm": "77b2de20dd84",
+    "30-rhythm-play": "ff1a818ebe3b"
+  },
+  "orientation": {
+    "forced": "390x844 + game landscape",
+    "forced320": "320x568 + game landscape",
+    "physical": "844x390",
+    "portrait": "390x844"
+  },
+  "fixture": "Real deployed song selector and full catalog / isolated Chromium / synthetic WAVE 7, loops 3 / the_kiosk_beat / no remote writes or actual player records",
+  "candidatePatchSha256": "d248747f118c255bfb68e02501059235425d1662188046ec23ae78f44003c368",
+  "baseline_centerSampling": {
+    "initial": {
+      "forced": {
+        "top": 5393,
+        "sh": 11144,
+        "cl": 336,
+        "main": 5386,
+        "rect": 351.640625,
+        "window": [
+          390,
+          844
+        ],
+        "rot": true,
+        "boxes": [
+          [
+            "shadow",
+            5386,
+            351.640625,
+            112
+          ],
+          [
+            "main",
+            5386,
+            351.640625,
+            112
+          ],
+          [
+            "shadow",
+            352,
+            351.640625,
+            112
+          ]
+        ],
+        "visible": "wrath_of_the_thorn_king",
+        "sel": "the_kiosk_beat",
+        "focus": "BODY",
+        "loop": "1",
+        "wave": "⚔\nWAVE 7/10 ・ 3周目\n▼"
+      },
+      "physical": {
+        "top": 5393,
+        "sh": 16178,
+        "cl": 336,
+        "main": 5386,
+        "rect": 5386,
+        "window": [
+          844,
+          390
+        ],
+        "rot": false,
+        "boxes": [
+          [
+            "shadow",
+            5386,
+            5386,
+            -5331
+          ],
+          [
+            "main",
+            5386,
+            5386,
+            57
+          ],
+          [
+            "shadow-idle",
+            5386,
+            5386,
+            5445
+          ]
+        ],
+        "visible": "wrath_of_the_thorn_king",
+        "sel": "the_kiosk_beat",
+        "focus": "BODY",
+        "loop": "1",
+        "wave": "⚔\nWAVE 7/10 ・ 3周目\n▼"
+      },
+      "portrait": {
+        "top": 5393,
+        "sh": 16178,
+        "cl": 421,
+        "main": 5386,
+        "rect": 5386,
+        "window": [
+          390,
+          844
+        ],
+        "rot": false,
+        "boxes": [
+          [
+            "shadow",
+            5386,
+            5386,
+            -5187.5
+          ],
+          [
+            "main",
+            5386,
+            5386,
+            200.5
+          ],
+          [
+            "shadow-idle",
+            5386,
+            5386,
+            5588.5
+          ]
+        ],
+        "visible": "rose",
+        "sel": "the_kiosk_beat",
+        "focus": "BODY",
+        "loop": "1",
+        "wave": "⚔WAVE 7/10 ・ 3周目▼"
+      }
+    },
+    "scans": {
+      "forced": [
+        {
+          "positionInCopies": 0.02,
+          "samples": 13,
+          "scrollTops": [
+            74,
+            3789
+          ],
+          "viewSnapshots": [
+            "rose",
+            "zenbu_hissatsuwaza"
+          ],
+          "minMaxScrollExtent": [
+            11144,
+            11144
+          ],
+          "selected": [
+            "the_kiosk_beat"
+          ],
+          "focus": [
+            "BODY"
+          ]
+        },
+        {
+          "positionInCopies": 0.6,
+          "samples": 13,
+          "scrollTops": [
+            2229
+          ],
+          "viewSnapshots": [
+            "rising_hope"
+          ],
+          "minMaxScrollExtent": [
+            11144,
+            11144
+          ],
+          "selected": [
+            "the_kiosk_beat"
+          ],
+          "focus": [
+            "BODY"
+          ]
+        },
+        {
+          "positionInCopies": 1.46,
+          "samples": 13,
+          "scrollTops": [
+            5423
+          ],
+          "viewSnapshots": [
+            "wrath_of_the_thorn_king"
+          ],
+          "minMaxScrollExtent": [
+            11144,
+            11144
+          ],
+          "selected": [
+            "the_kiosk_beat"
+          ],
+          "focus": [
+            "BODY"
+          ]
+        },
+        {
+          "positionInCopies": 1.75,
+          "samples": 13,
+          "scrollTops": [
+            6501,
+            2786
+          ],
+          "viewSnapshots": [
+            "dullahan_clockwork",
+            null
+          ],
+          "minMaxScrollExtent": [
+            11144,
+            11144
+          ],
+          "selected": [
+            "the_kiosk_beat"
+          ],
+          "focus": [
+            "BODY"
+          ]
+        },
+        {
+          "positionInCopies": 2.45,
+          "samples": 13,
+          "scrollTops": [
+            9101,
+            5386
+          ],
+          "viewSnapshots": [
+            "erfolg",
+            "wrath_of_the_thorn_king"
+          ],
+          "minMaxScrollExtent": [
+            11144,
+            11144
+          ],
+          "selected": [
+            "the_kiosk_beat"
+          ],
+          "focus": [
+            "BODY"
+          ]
+        }
+      ],
+      "physical": [
+        {
+          "positionInCopies": 0.02,
+          "samples": 13,
+          "scrollTops": [
+            108,
+            5501
+          ],
+          "viewSnapshots": [
+            "departure"
+          ],
+          "minMaxScrollExtent": [
+            16178,
+            16178
+          ],
+          "selected": [
+            "the_kiosk_beat"
+          ],
+          "focus": [
+            "BODY"
+          ]
+        },
+        {
+          "positionInCopies": 0.6,
+          "samples": 13,
+          "scrollTops": [
+            3236
+          ],
+          "viewSnapshots": [
+            "big_bridge_no_shitou"
+          ],
+          "minMaxScrollExtent": [
+            16178,
+            16178
+          ],
+          "selected": [
+            "the_kiosk_beat"
+          ],
+          "focus": [
+            "BODY"
+          ]
+        },
+        {
+          "positionInCopies": 1.46,
+          "samples": 13,
+          "scrollTops": [
+            7873
+          ],
+          "viewSnapshots": [
+            "rpg"
+          ],
+          "minMaxScrollExtent": [
+            16178,
+            16178
+          ],
+          "selected": [
+            "the_kiosk_beat"
+          ],
+          "focus": [
+            "BODY"
+          ]
+        },
+        {
+          "positionInCopies": 1.75,
+          "samples": 13,
+          "scrollTops": [
+            9437,
+            4044
+          ],
+          "viewSnapshots": [
+            "evans"
+          ],
+          "minMaxScrollExtent": [
+            16178,
+            16178
+          ],
+          "selected": [
+            "the_kiosk_beat"
+          ],
+          "focus": [
+            "BODY"
+          ]
+        },
+        {
+          "positionInCopies": 2.45,
+          "samples": 13,
+          "scrollTops": [
+            13212,
+            7819
+          ],
+          "viewSnapshots": [
+            "light_player"
+          ],
+          "minMaxScrollExtent": [
+            16178,
+            16178
+          ],
+          "selected": [
+            "the_kiosk_beat"
+          ],
+          "focus": [
+            "BODY"
+          ]
+        }
+      ],
+      "portrait": [
+        {
+          "positionInCopies": 0.02,
+          "samples": 13,
+          "scrollTops": [
+            108,
+            5501
+          ],
+          "viewSnapshots": [
+            "departure"
+          ],
+          "minMaxScrollExtent": [
+            16178,
+            16178
+          ],
+          "selected": [
+            "the_kiosk_beat"
+          ],
+          "focus": [
+            "BODY"
+          ]
+        },
+        {
+          "positionInCopies": 0.6,
+          "samples": 13,
+          "scrollTops": [
+            3236
+          ],
+          "viewSnapshots": [
+            "haruka"
+          ],
+          "minMaxScrollExtent": [
+            16178,
+            16178
+          ],
+          "selected": [
+            "the_kiosk_beat"
+          ],
+          "focus": [
+            "BODY"
+          ]
+        },
+        {
+          "positionInCopies": 1.46,
+          "samples": 13,
+          "scrollTops": [
+            7873
+          ],
+          "viewSnapshots": [
+            "hopes_and_dreams"
+          ],
+          "minMaxScrollExtent": [
+            16178,
+            16178
+          ],
+          "selected": [
+            "the_kiosk_beat"
+          ],
+          "focus": [
+            "BODY"
+          ]
+        },
+        {
+          "positionInCopies": 1.75,
+          "samples": 13,
+          "scrollTops": [
+            9437,
+            4044
+          ],
+          "viewSnapshots": [
+            "gourmet_race_64"
+          ],
+          "minMaxScrollExtent": [
+            16178,
+            16178
+          ],
+          "selected": [
+            "the_kiosk_beat"
+          ],
+          "focus": [
+            "BODY"
+          ]
+        },
+        {
+          "positionInCopies": 2.45,
+          "samples": 13,
+          "scrollTops": [
+            13212,
+            7819
+          ],
+          "viewSnapshots": [
+            "rpg"
+          ],
+          "minMaxScrollExtent": [
+            16178,
+            16178
+          ],
+          "selected": [
+            "the_kiosk_beat"
+          ],
+          "focus": [
+            "BODY"
+          ]
+        }
+      ]
+    },
+    "shortFilters": {},
+    "errors": []
+  },
+  "candidate_centerSampling": {
+    "initial": {
+      "forced": {
+        "top": 5388,
+        "sh": 16178,
+        "cl": 336,
+        "main": 5386,
+        "rect": 351.640625,
+        "window": [
+          390,
+          844
+        ],
+        "rot": true,
+        "boxes": [
+          [
+            "shadow",
+            5386,
+            351.640625,
+            112
+          ],
+          [
+            "main",
+            5386,
+            351.640625,
+            112
+          ],
+          [
+            "shadow-idle",
+            5386,
+            351.640625,
+            112
+          ]
+        ],
+        "visible": "wrath_of_the_thorn_king",
+        "sel": "the_kiosk_beat",
+        "focus": "BODY",
+        "loop": "1",
+        "wave": "⚔\nWAVE 7/10 ・ 3周目\n▼"
+      },
+      "forced320": {
+        "top": 5283,
+        "sh": 15863,
+        "cl": 266,
+        "main": 5281,
+        "rect": 197.09375,
+        "window": [
+          320,
+          568
+        ],
+        "rot": true,
+        "boxes": [
+          [
+            "shadow",
+            5281,
+            197.09375,
+            112
+          ],
+          [
+            "main",
+            5281,
+            197.09375,
+            112
+          ],
+          [
+            "shadow-idle",
+            5281,
+            197.09375,
+            112
+          ]
+        ],
+        "visible": "toriko",
+        "sel": "the_kiosk_beat",
+        "focus": "BODY",
+        "loop": "1",
+        "wave": "⚔\nWAVE 7/10 ・ 3周目\n▼"
+      },
+      "physical": {
+        "top": 5388,
+        "sh": 16178,
+        "cl": 336,
+        "main": 5386,
+        "rect": 5386,
+        "window": [
+          844,
+          390
+        ],
+        "rot": false,
+        "boxes": [
+          [
+            "shadow",
+            5386,
+            5386,
+            -5326
+          ],
+          [
+            "main",
+            5386,
+            5386,
+            62
+          ],
+          [
+            "shadow-idle",
+            5386,
+            5386,
+            5450
+          ]
+        ],
+        "visible": "wrath_of_the_thorn_king",
+        "sel": "the_kiosk_beat",
+        "focus": "BODY",
+        "loop": "1",
+        "wave": "⚔\nWAVE 7/10 ・ 3周目\n▼"
+      },
+      "portrait": {
+        "top": 5388,
+        "sh": 16178,
+        "cl": 421,
+        "main": 5386,
+        "rect": 5386,
+        "window": [
+          390,
+          844
+        ],
+        "rot": false,
+        "boxes": [
+          [
+            "shadow",
+            5386,
+            5386,
+            -5182.5
+          ],
+          [
+            "main",
+            5386,
+            5386,
+            205.5
+          ],
+          [
+            "shadow-idle",
+            5386,
+            5386,
+            5593.5
+          ]
+        ],
+        "visible": "rose",
+        "sel": "the_kiosk_beat",
+        "focus": "BODY",
+        "loop": "1",
+        "wave": "⚔WAVE 7/10 ・ 3周目▼"
+      }
+    },
+    "scans": {
+      "forced": [
+        {
+          "positionInCopies": 0.02,
+          "samples": 13,
+          "scrollTops": [
+            108,
+            5496
+          ],
+          "viewSnapshots": [
+            "departure"
+          ],
+          "minMaxScrollExtent": [
+            16178,
+            16178
+          ],
+          "selected": [
+            "the_kiosk_beat"
+          ],
+          "focus": [
+            "BODY"
+          ]
+        },
+        {
+          "positionInCopies": 0.6,
+          "samples": 13,
+          "scrollTops": [
+            3236
+          ],
+          "viewSnapshots": [
+            "big_bridge_no_shitou"
+          ],
+          "minMaxScrollExtent": [
+            16178,
+            16178
+          ],
+          "selected": [
+            "the_kiosk_beat"
+          ],
+          "focus": [
+            "BODY"
+          ]
+        },
+        {
+          "positionInCopies": 1.46,
+          "samples": 13,
+          "scrollTops": [
+            7873
+          ],
+          "viewSnapshots": [
+            "rpg"
+          ],
+          "minMaxScrollExtent": [
+            16178,
+            16178
+          ],
+          "selected": [
+            "the_kiosk_beat"
+          ],
+          "focus": [
+            "BODY"
+          ]
+        },
+        {
+          "positionInCopies": 1.75,
+          "samples": 13,
+          "scrollTops": [
+            9437,
+            4049
+          ],
+          "viewSnapshots": [
+            "evans"
+          ],
+          "minMaxScrollExtent": [
+            16178,
+            16178
+          ],
+          "selected": [
+            "the_kiosk_beat"
+          ],
+          "focus": [
+            "BODY"
+          ]
+        },
+        {
+          "positionInCopies": 2.45,
+          "samples": 13,
+          "scrollTops": [
+            13212,
+            7824
+          ],
+          "viewSnapshots": [
+            "light_player"
+          ],
+          "minMaxScrollExtent": [
+            16178,
+            16178
+          ],
+          "selected": [
+            "the_kiosk_beat"
+          ],
+          "focus": [
+            "BODY"
+          ]
+        }
+      ],
+      "forced320": [
+        {
+          "positionInCopies": 0.02,
+          "samples": 13,
+          "scrollTops": [
+            106,
+            5389
+          ],
+          "viewSnapshots": [
+            "rose"
+          ],
+          "minMaxScrollExtent": [
+            15863,
+            15863
+          ],
+          "selected": [
+            "the_kiosk_beat"
+          ],
+          "focus": [
+            "BODY"
+          ]
+        },
+        {
+          "positionInCopies": 0.6,
+          "samples": 13,
+          "scrollTops": [
+            3173
+          ],
+          "viewSnapshots": [
+            "the_kiosk_beat"
+          ],
+          "minMaxScrollExtent": [
+            15863,
+            15863
+          ],
+          "selected": [
+            "the_kiosk_beat"
+          ],
+          "focus": [
+            "BODY"
+          ]
+        },
+        {
+          "positionInCopies": 1.46,
+          "samples": 13,
+          "scrollTops": [
+            7720
+          ],
+          "viewSnapshots": [
+            "light_player"
+          ],
+          "minMaxScrollExtent": [
+            15863,
+            15863
+          ],
+          "selected": [
+            "the_kiosk_beat"
+          ],
+          "focus": [
+            "BODY"
+          ]
+        },
+        {
+          "positionInCopies": 1.75,
+          "samples": 13,
+          "scrollTops": [
+            9253,
+            3970
+          ],
+          "viewSnapshots": [
+            null
+          ],
+          "minMaxScrollExtent": [
+            15863,
+            15863
+          ],
+          "selected": [
+            "the_kiosk_beat"
+          ],
+          "focus": [
+            "BODY"
+          ]
+        },
+        {
+          "positionInCopies": 2.45,
+          "samples": 13,
+          "scrollTops": [
+            12955,
+            7672
+          ],
+          "viewSnapshots": [
+            null,
+            "light_player"
+          ],
+          "minMaxScrollExtent": [
+            15863,
+            15863
+          ],
+          "selected": [
+            "the_kiosk_beat"
+          ],
+          "focus": [
+            "BODY"
+          ]
+        }
+      ],
+      "physical": [
+        {
+          "positionInCopies": 0.02,
+          "samples": 13,
+          "scrollTops": [
+            108,
+            5496
+          ],
+          "viewSnapshots": [
+            "departure"
+          ],
+          "minMaxScrollExtent": [
+            16178,
+            16178
+          ],
+          "selected": [
+            "the_kiosk_beat"
+          ],
+          "focus": [
+            "BODY"
+          ]
+        },
+        {
+          "positionInCopies": 0.6,
+          "samples": 13,
+          "scrollTops": [
+            3236
+          ],
+          "viewSnapshots": [
+            "big_bridge_no_shitou"
+          ],
+          "minMaxScrollExtent": [
+            16178,
+            16178
+          ],
+          "selected": [
+            "the_kiosk_beat"
+          ],
+          "focus": [
+            "BODY"
+          ]
+        },
+        {
+          "positionInCopies": 1.46,
+          "samples": 13,
+          "scrollTops": [
+            7873
+          ],
+          "viewSnapshots": [
+            "rpg"
+          ],
+          "minMaxScrollExtent": [
+            16178,
+            16178
+          ],
+          "selected": [
+            "the_kiosk_beat"
+          ],
+          "focus": [
+            "BODY"
+          ]
+        },
+        {
+          "positionInCopies": 1.75,
+          "samples": 13,
+          "scrollTops": [
+            9437,
+            4049
+          ],
+          "viewSnapshots": [
+            "evans"
+          ],
+          "minMaxScrollExtent": [
+            16178,
+            16178
+          ],
+          "selected": [
+            "the_kiosk_beat"
+          ],
+          "focus": [
+            "BODY"
+          ]
+        },
+        {
+          "positionInCopies": 2.45,
+          "samples": 13,
+          "scrollTops": [
+            13212,
+            7824
+          ],
+          "viewSnapshots": [
+            "light_player"
+          ],
+          "minMaxScrollExtent": [
+            16178,
+            16178
+          ],
+          "selected": [
+            "the_kiosk_beat"
+          ],
+          "focus": [
+            "BODY"
+          ]
+        }
+      ],
+      "portrait": [
+        {
+          "positionInCopies": 0.02,
+          "samples": 13,
+          "scrollTops": [
+            108,
+            5496
+          ],
+          "viewSnapshots": [
+            "departure"
+          ],
+          "minMaxScrollExtent": [
+            16178,
+            16178
+          ],
+          "selected": [
+            "the_kiosk_beat"
+          ],
+          "focus": [
+            "BODY"
+          ]
+        },
+        {
+          "positionInCopies": 0.6,
+          "samples": 13,
+          "scrollTops": [
+            3236
+          ],
+          "viewSnapshots": [
+            "haruka"
+          ],
+          "minMaxScrollExtent": [
+            16178,
+            16178
+          ],
+          "selected": [
+            "the_kiosk_beat"
+          ],
+          "focus": [
+            "BODY"
+          ]
+        },
+        {
+          "positionInCopies": 1.46,
+          "samples": 13,
+          "scrollTops": [
+            7873
+          ],
+          "viewSnapshots": [
+            "hopes_and_dreams"
+          ],
+          "minMaxScrollExtent": [
+            16178,
+            16178
+          ],
+          "selected": [
+            "the_kiosk_beat"
+          ],
+          "focus": [
+            "BODY"
+          ]
+        },
+        {
+          "positionInCopies": 1.75,
+          "samples": 13,
+          "scrollTops": [
+            9437,
+            4049
+          ],
+          "viewSnapshots": [
+            "gourmet_race_64"
+          ],
+          "minMaxScrollExtent": [
+            16178,
+            16178
+          ],
+          "selected": [
+            "the_kiosk_beat"
+          ],
+          "focus": [
+            "BODY"
+          ]
+        },
+        {
+          "positionInCopies": 2.45,
+          "samples": 13,
+          "scrollTops": [
+            13212,
+            7824
+          ],
+          "viewSnapshots": [
+            "rpg"
+          ],
+          "minMaxScrollExtent": [
+            16178,
+            16178
+          ],
+          "selected": [
+            "the_kiosk_beat"
+          ],
+          "focus": [
+            "BODY"
+          ]
+        }
+      ]
+    },
+    "shortFilters": {
+      "forced": {
+        "filter": "boss",
+        "scrollTops": [
+          485,
+          485
+        ],
+        "logicalHeight": 805,
+        "viewportHeight": 336,
+        "loopValues": [
+          "1",
+          "1"
+        ],
+        "selected": [
+          "sheriruth",
+          "sheriruth"
+        ],
+        "blockLabels": [
+          "shadow",
+          "shadow"
+        ]
+      },
+      "forced320": {
+        "filter": "boss",
+        "scrollTops": [
+          540,
+          540
+        ],
+        "logicalHeight": 790,
+        "viewportHeight": 266,
+        "loopValues": [
+          "1",
+          "1"
+        ],
+        "selected": [
+          "sheriruth",
+          "sheriruth"
+        ],
+        "blockLabels": [
+          "shadow",
+          "shadow"
+        ]
+      },
+      "physical": {
+        "filter": "boss",
+        "scrollTops": [
+          485,
+          485
+        ],
+        "logicalHeight": 805,
+        "viewportHeight": 336,
+        "loopValues": [
+          "1",
+          "1"
+        ],
+        "selected": [
+          "sheriruth",
+          "sheriruth"
+        ],
+        "blockLabels": [
+          "shadow",
+          "shadow"
+        ]
+      },
+      "portrait": {
+        "filter": "boss",
+        "scrollTops": [
+          1207,
+          1207
+        ],
+        "logicalHeight": 805,
+        "viewportHeight": 421,
+        "loopValues": [
+          "1",
+          "1"
+        ],
+        "selected": [
+          "sheriruth",
+          "sheriruth"
+        ],
+        "blockLabels": [
+          "shadow",
+          "shadow"
+        ]
+      }
+    },
+    "errors": []
+  },
+  "candidate_fivePointSampling": {
+    "initial": {
+      "forced": {
+        "top": 5388,
+        "sh": 16178,
+        "cl": 336,
+        "main": 5386,
+        "rect": 351.640625,
+        "window": [
+          390,
+          844
+        ],
+        "rot": true,
+        "boxes": [
+          [
+            "shadow",
+            5386,
+            351.640625,
+            112
+          ],
+          [
+            "main",
+            5386,
+            351.640625,
+            112
+          ],
+          [
+            "shadow-idle",
+            5386,
+            351.640625,
+            112
+          ]
+        ],
+        "visible": "departure|rose|wrath_of_the_thorn_king|toriko|kaze_ga_soyogu",
+        "sel": "the_kiosk_beat",
+        "focus": "BODY",
+        "loop": "1",
+        "wave": "⚔\nWAVE 7/10 ・ 3周目\n▼"
+      },
+      "forced320": {
+        "top": 5283,
+        "sh": 15863,
+        "cl": 266,
+        "main": 5281,
+        "rect": 197.09375,
+        "window": [
+          320,
+          568
+        ],
+        "rot": true,
+        "boxes": [
+          [
+            "shadow",
+            5281,
+            197.09375,
+            112
+          ],
+          [
+            "main",
+            5281,
+            197.09375,
+            112
+          ],
+          [
+            "shadow-idle",
+            5281,
+            197.09375,
+            112
+          ]
+        ],
+        "visible": "rose|wrath_of_the_thorn_king|toriko|toriko|kaze_ga_soyogu",
+        "sel": "the_kiosk_beat",
+        "focus": "BODY",
+        "loop": "1",
+        "wave": "⚔\nWAVE 7/10 ・ 3周目\n▼"
+      },
+      "physical": {
+        "top": 5388,
+        "sh": 16178,
+        "cl": 336,
+        "main": 5386,
+        "rect": 5386,
+        "window": [
+          844,
+          390
+        ],
+        "rot": false,
+        "boxes": [
+          [
+            "shadow",
+            5386,
+            5386,
+            -5326
+          ],
+          [
+            "main",
+            5386,
+            5386,
+            62
+          ],
+          [
+            "shadow-idle",
+            5386,
+            5386,
+            5450
+          ]
+        ],
+        "visible": "kaze_ga_soyogu|toriko|wrath_of_the_thorn_king|rose|departure",
+        "sel": "the_kiosk_beat",
+        "focus": "BODY",
+        "loop": "1",
+        "wave": "⚔\nWAVE 7/10 ・ 3周目\n▼"
+      },
+      "portrait": {
+        "top": 5388,
+        "sh": 16178,
+        "cl": 421,
+        "main": 5386,
+        "rect": 5386,
+        "window": [
+          390,
+          844
+        ],
+        "rot": false,
+        "boxes": [
+          [
+            "shadow",
+            5386,
+            5386,
+            -5182.5
+          ],
+          [
+            "main",
+            5386,
+            5386,
+            205.5
+          ],
+          [
+            "shadow-idle",
+            5386,
+            5386,
+            5593.5
+          ]
+        ],
+        "visible": "kaze_ga_soyogu|toriko|rose|departure|stay_with_me",
+        "sel": "the_kiosk_beat",
+        "focus": "BODY",
+        "loop": "1",
+        "wave": "⚔WAVE 7/10 ・ 3周目▼"
+      }
+    },
+    "scans": {
+      "forced": [
+        {
+          "positionInCopies": 0.02,
+          "samples": 6,
+          "scrollTops": [
+            108,
+            5496
+          ],
+          "viewSnapshots": [
+            "close_to_your_heart||departure||toriko"
+          ],
+          "minMaxScrollExtent": [
+            16178,
+            16178
+          ],
+          "selected": [
+            "the_kiosk_beat"
+          ],
+          "focus": [
+            "BODY"
+          ]
+        },
+        {
+          "positionInCopies": 0.6,
+          "samples": 6,
+          "scrollTops": [
+            3236
+          ],
+          "viewSnapshots": [
+            "anima|haruka|big_bridge_no_shitou|the_kiosk_beat|make_room"
+          ],
+          "minMaxScrollExtent": [
+            16178,
+            16178
+          ],
+          "selected": [
+            "the_kiosk_beat"
+          ],
+          "focus": [
+            "BODY"
+          ]
+        },
+        {
+          "positionInCopies": 1.46,
+          "samples": 6,
+          "scrollTops": [
+            7873
+          ],
+          "viewSnapshots": [
+            "beyond_the_same_sky|hopes_and_dreams|rpg|light_player|sad_song"
+          ],
+          "minMaxScrollExtent": [
+            16178,
+            16178
+          ],
+          "selected": [
+            "the_kiosk_beat"
+          ],
+          "focus": [
+            "BODY"
+          ]
+        },
+        {
+          "positionInCopies": 1.75,
+          "samples": 6,
+          "scrollTops": [
+            9437,
+            4049
+          ],
+          "viewSnapshots": [
+            "amakakeru_tsubasa|gourmet_race_64|evans|the_city_beneath_the_comets_full|six_eternel_beat"
+          ],
+          "minMaxScrollExtent": [
+            16178,
+            16178
+          ],
+          "selected": [
+            "the_kiosk_beat"
+          ],
+          "focus": [
+            "BODY"
+          ]
+        },
+        {
+          "positionInCopies": 2.45,
+          "samples": 6,
+          "scrollTops": [
+            13212,
+            7824
+          ],
+          "viewSnapshots": [
+            "hopes_and_dreams|rpg|light_player|sad_song|sheriruth"
+          ],
+          "minMaxScrollExtent": [
+            16178,
+            16178
+          ],
+          "selected": [
+            "the_kiosk_beat"
+          ],
+          "focus": [
+            "BODY"
+          ]
+        }
+      ],
+      "forced320": [
+        {
+          "positionInCopies": 0.02,
+          "samples": 6,
+          "scrollTops": [
+            106,
+            5389
+          ],
+          "viewSnapshots": [
+            "stay_with_me|departure|rose|wrath_of_the_thorn_king|toriko"
+          ],
+          "minMaxScrollExtent": [
+            15863,
+            15863
+          ],
+          "selected": [
+            "the_kiosk_beat"
+          ],
+          "focus": [
+            "BODY"
+          ]
+        },
+        {
+          "positionInCopies": 0.6,
+          "samples": 6,
+          "scrollTops": [
+            3173
+          ],
+          "viewSnapshots": [
+            "haruka|big_bridge_no_shitou|the_kiosk_beat|the_kiosk_beat|make_room"
+          ],
+          "minMaxScrollExtent": [
+            15863,
+            15863
+          ],
+          "selected": [
+            "the_kiosk_beat"
+          ],
+          "focus": [
+            "BODY"
+          ]
+        },
+        {
+          "positionInCopies": 1.46,
+          "samples": 6,
+          "scrollTops": [
+            7720
+          ],
+          "viewSnapshots": [
+            "hopes_and_dreams|rpg|light_player|sad_song|sad_song"
+          ],
+          "minMaxScrollExtent": [
+            15863,
+            15863
+          ],
+          "selected": [
+            "the_kiosk_beat"
+          ],
+          "focus": [
+            "BODY"
+          ]
+        },
+        {
+          "positionInCopies": 1.75,
+          "samples": 6,
+          "scrollTops": [
+            9253,
+            3970
+          ],
+          "viewSnapshots": [
+            "gourmet_race_64|evans||the_city_beneath_the_comets_full|six_eternel_beat"
+          ],
+          "minMaxScrollExtent": [
+            15863,
+            15863
+          ],
+          "selected": [
+            "the_kiosk_beat"
+          ],
+          "focus": [
+            "BODY"
+          ]
+        },
+        {
+          "positionInCopies": 2.45,
+          "samples": 6,
+          "scrollTops": [
+            12955,
+            7672
+          ],
+          "viewSnapshots": [
+            "rpg|light_player|light_player|sad_song|sheriruth"
+          ],
+          "minMaxScrollExtent": [
+            15863,
+            15863
+          ],
+          "selected": [
+            "the_kiosk_beat"
+          ],
+          "focus": [
+            "BODY"
+          ]
+        }
+      ],
+      "physical": [
+        {
+          "positionInCopies": 0.02,
+          "samples": 6,
+          "scrollTops": [
+            108,
+            5496
+          ],
+          "viewSnapshots": [
+            "|rose|departure|stay_with_me|close_to_your_heart"
+          ],
+          "minMaxScrollExtent": [
+            16178,
+            16178
+          ],
+          "selected": [
+            "the_kiosk_beat"
+          ],
+          "focus": [
+            "BODY"
+          ]
+        },
+        {
+          "positionInCopies": 0.6,
+          "samples": 6,
+          "scrollTops": [
+            3236
+          ],
+          "viewSnapshots": [
+            "make_room|the_kiosk_beat|big_bridge_no_shitou|haruka|anima"
+          ],
+          "minMaxScrollExtent": [
+            16178,
+            16178
+          ],
+          "selected": [
+            "the_kiosk_beat"
+          ],
+          "focus": [
+            "BODY"
+          ]
+        },
+        {
+          "positionInCopies": 1.46,
+          "samples": 6,
+          "scrollTops": [
+            7873
+          ],
+          "viewSnapshots": [
+            "sad_song|light_player|rpg|hopes_and_dreams|beyond_the_same_sky"
+          ],
+          "minMaxScrollExtent": [
+            16178,
+            16178
+          ],
+          "selected": [
+            "the_kiosk_beat"
+          ],
+          "focus": [
+            "BODY"
+          ]
+        },
+        {
+          "positionInCopies": 1.75,
+          "samples": 6,
+          "scrollTops": [
+            9437,
+            4049
+          ],
+          "viewSnapshots": [
+            "six_eternel_beat|the_city_beneath_the_comets_full|evans|gourmet_race_64|amakakeru_tsubasa"
+          ],
+          "minMaxScrollExtent": [
+            16178,
+            16178
+          ],
+          "selected": [
+            "the_kiosk_beat"
+          ],
+          "focus": [
+            "BODY"
+          ]
+        },
+        {
+          "positionInCopies": 2.45,
+          "samples": 6,
+          "scrollTops": [
+            13212,
+            7824
+          ],
+          "viewSnapshots": [
+            "sheriruth|sad_song|light_player|rpg|hopes_and_dreams"
+          ],
+          "minMaxScrollExtent": [
+            16178,
+            16178
+          ],
+          "selected": [
+            "the_kiosk_beat"
+          ],
+          "focus": [
+            "BODY"
+          ]
+        }
+      ],
+      "portrait": [
+        {
+          "positionInCopies": 0.02,
+          "samples": 6,
+          "scrollTops": [
+            108,
+            5496
+          ],
+          "viewSnapshots": [
+            "wrath_of_the_thorn_king|rose|departure|stay_with_me|4u_hitasura"
+          ],
+          "minMaxScrollExtent": [
+            16178,
+            16178
+          ],
+          "selected": [
+            "the_kiosk_beat"
+          ],
+          "focus": [
+            "BODY"
+          ]
+        },
+        {
+          "positionInCopies": 0.6,
+          "samples": 6,
+          "scrollTops": [
+            3236
+          ],
+          "viewSnapshots": [
+            "make_room|the_kiosk_beat|haruka|anima|black_shout"
+          ],
+          "minMaxScrollExtent": [
+            16178,
+            16178
+          ],
+          "selected": [
+            "the_kiosk_beat"
+          ],
+          "focus": [
+            "BODY"
+          ]
+        },
+        {
+          "positionInCopies": 1.46,
+          "samples": 6,
+          "scrollTops": [
+            7873
+          ],
+          "viewSnapshots": [
+            "sad_song|rpg|hopes_and_dreams|beyond_the_same_sky|brand_new_sky"
+          ],
+          "minMaxScrollExtent": [
+            16178,
+            16178
+          ],
+          "selected": [
+            "the_kiosk_beat"
+          ],
+          "focus": [
+            "BODY"
+          ]
+        },
+        {
+          "positionInCopies": 1.75,
+          "samples": 6,
+          "scrollTops": [
+            9437,
+            4049
+          ],
+          "viewSnapshots": [
+            "six_eternel_beat|evans|gourmet_race_64|amakakeru_tsubasa|dear_santa"
+          ],
+          "minMaxScrollExtent": [
+            16178,
+            16178
+          ],
+          "selected": [
+            "the_kiosk_beat"
+          ],
+          "focus": [
+            "BODY"
+          ]
+        },
+        {
+          "positionInCopies": 2.45,
+          "samples": 6,
+          "scrollTops": [
+            13212,
+            7824
+          ],
+          "viewSnapshots": [
+            "sad_song|light_player|rpg|hopes_and_dreams|beyond_the_same_sky",
+            "sad_song|light_player|rpg|hopes_and_dreams|"
+          ],
+          "minMaxScrollExtent": [
+            16178,
+            16178
+          ],
+          "selected": [
+            "the_kiosk_beat"
+          ],
+          "focus": [
+            "BODY"
+          ]
+        }
+      ]
+    },
+    "shortFilters": {},
+    "errors": []
+  },
+  "candidate_threeFavoriteSongs_quickInactive": {
+    "forced": {
+      "filter": "favorite",
+      "scrollTops": [
+        0,
+        0
+      ],
+      "logicalHeight": 202,
+      "viewportHeight": 337,
+      "loopValues": [
+        "0",
+        "0"
+      ],
+      "selected": [
+        "the_kiosk_beat",
+        "the_kiosk_beat"
+      ],
+      "blockLabels": [
+        "main",
+        "main"
+      ]
+    },
+    "forced320": {
+      "filter": "favorite",
+      "scrollTops": [
+        0,
+        0
+      ],
+      "logicalHeight": 196,
+      "viewportHeight": 267,
+      "loopValues": [
+        "0",
+        "0"
+      ],
+      "selected": [
+        "the_kiosk_beat",
+        "the_kiosk_beat"
+      ],
+      "blockLabels": [
+        "main",
+        "main"
+      ]
+    },
+    "physical": {
+      "filter": "favorite",
+      "scrollTops": [
+        0,
+        0
+      ],
+      "logicalHeight": 202,
+      "viewportHeight": 337,
+      "loopValues": [
+        "0",
+        "0"
+      ],
+      "selected": [
+        "the_kiosk_beat",
+        "the_kiosk_beat"
+      ],
+      "blockLabels": [
+        "main",
+        "main"
+      ]
+    },
+    "portrait": {
+      "filter": "favorite",
+      "scrollTops": [
+        0,
+        0
+      ],
+      "logicalHeight": 202,
+      "viewportHeight": 407,
+      "loopValues": [
+        "0",
+        "0"
+      ],
+      "selected": [
+        "the_kiosk_beat",
+        "the_kiosk_beat"
+      ],
+      "blockLabels": [
+        "main",
+        "main"
+      ]
+    }
+  },
+  "acquisitionOrder_master_production": {
+    "initial": {
+      "forced": {
+        "top": 5390,
+        "sh": 11138,
+        "cl": 336,
+        "main": 5383,
+        "rect": 351.640625,
+        "window": [
+          390,
+          844
+        ],
+        "rot": true,
+        "boxes": [
+          [
+            "shadow",
+            5383,
+            351.640625,
+            112
+          ],
+          [
+            "main",
+            5383,
+            351.640625,
+            112
+          ],
+          [
+            "shadow",
+            352,
+            351.640625,
+            112
+          ]
+        ],
+        "visible": "kiki_issen|stay_with_me|six_eternel_beat|monster_hero|mf_ichika_mix",
+        "sel": "the_kiosk_beat",
+        "focus": "BODY",
+        "loop": "1",
+        "wave": "⚔\nWAVE 7/10 ・ 3周目\n▼"
+      }
+    },
+    "scans": {
+      "forced": [
+        {
+          "positionInCopies": 0.02,
+          "samples": 6,
+          "scrollTops": [
+            74,
+            3787
+          ],
+          "viewSnapshots": [
+            "kaze_ga_soyogu|kiki_issen|stay_with_me|six_eternel_beat|monster_hero",
+            "zenbu_hissatsuwaza|kimimachi_loop|brand_new_sky|walkure|desert_crown"
+          ],
+          "minMaxScrollExtent": [
+            11138,
+            11138
+          ],
+          "selected": [
+            "the_kiosk_beat"
+          ],
+          "focus": [
+            "BODY"
+          ]
+        },
+        {
+          "positionInCopies": 0.6,
+          "samples": 6,
+          "scrollTops": [
+            2228
+          ],
+          "viewSnapshots": [
+            "rebellion|tsuki_ga_michiru_mae_ni|light_player|black_shout|toward_the_stars_short"
+          ],
+          "minMaxScrollExtent": [
+            11138,
+            11138
+          ],
+          "selected": [
+            "the_kiosk_beat"
+          ],
+          "focus": [
+            "BODY"
+          ]
+        },
+        {
+          "positionInCopies": 1.46,
+          "samples": 6,
+          "scrollTops": [
+            5420
+          ],
+          "viewSnapshots": [
+            "|stay_with_me|six_eternel_beat|monster_hero|mf_ichika_mix"
+          ],
+          "minMaxScrollExtent": [
+            11138,
+            11138
+          ],
+          "selected": [
+            "the_kiosk_beat"
+          ],
+          "focus": [
+            "BODY"
+          ]
+        },
+        {
+          "positionInCopies": 1.75,
+          "samples": 6,
+          "scrollTops": [
+            6497,
+            2784
+          ],
+          "viewSnapshots": [
+            "rising_hope|big_bridge_no_shitou|only_my_railgun|makutsu_no_senritsu|senjou_no_shippuu",
+            "rpg|departure|megalovania_sans|saudade|lamia"
+          ],
+          "minMaxScrollExtent": [
+            11138,
+            11138
+          ],
+          "selected": [
+            "the_kiosk_beat"
+          ],
+          "focus": [
+            "BODY"
+          ]
+        },
+        {
+          "positionInCopies": 2.45,
+          "samples": 6,
+          "scrollTops": [
+            9096,
+            5383
+          ],
+          "viewSnapshots": [
+            "kimimachi_loop|brand_new_sky|walkure|desert_crown|beyond_the_same_sky",
+            "kiki_issen|stay_with_me|six_eternel_beat|monster_hero|mf_ichika_mix"
+          ],
+          "minMaxScrollExtent": [
+            11138,
+            11138
+          ],
+          "selected": [
+            "the_kiosk_beat"
+          ],
+          "focus": [
+            "BODY"
+          ]
+        }
+      ]
+    },
+    "shortFilters": {},
+    "errors": []
+  },
+  "acquisitionOrder_master_candidate": {
+    "initial": {
+      "forced": {
+        "top": 5385,
+        "sh": 16169,
+        "cl": 336,
+        "main": 5383,
+        "rect": 351.640625,
+        "window": [
+          390,
+          844
+        ],
+        "rot": true,
+        "boxes": [
+          [
+            "shadow",
+            5383,
+            351.640625,
+            112
+          ],
+          [
+            "main",
+            5383,
+            351.640625,
+            112
+          ],
+          [
+            "shadow-idle",
+            5383,
+            351.640625,
+            112
+          ]
+        ],
+        "visible": "kiki_issen|stay_with_me|six_eternel_beat|monster_hero|mf_ichika_mix",
+        "sel": "the_kiosk_beat",
+        "focus": "BODY",
+        "loop": "1",
+        "wave": "⚔\nWAVE 7/10 ・ 3周目\n▼"
+      }
+    },
+    "scans": {
+      "forced": [
+        {
+          "positionInCopies": 0.02,
+          "samples": 6,
+          "scrollTops": [
+            108,
+            5493
+          ],
+          "viewSnapshots": [
+            "close_to_your_heart|kaze_ga_soyogu|kiki_issen|stay_with_me|six_eternel_beat"
+          ],
+          "minMaxScrollExtent": [
+            16169,
+            16169
+          ],
+          "selected": [
+            "the_kiosk_beat"
+          ],
+          "focus": [
+            "BODY"
+          ]
+        },
+        {
+          "positionInCopies": 0.6,
+          "samples": 6,
+          "scrollTops": [
+            3234
+          ],
+          "viewSnapshots": [
+            "dr_wily_stage_1|gourmet_race_64|eiyuu_no_akashi|seasons_of_a_little_plaza|sparkling_pink_overture"
+          ],
+          "minMaxScrollExtent": [
+            16169,
+            16169
+          ],
+          "selected": [
+            "the_kiosk_beat"
+          ],
+          "focus": [
+            "BODY"
+          ]
+        },
+        {
+          "positionInCopies": 1.46,
+          "samples": 6,
+          "scrollTops": [
+            7869
+          ],
+          "viewSnapshots": [
+            "lamia|humanoid|evans|altar_world_tree|rebellion"
+          ],
+          "minMaxScrollExtent": [
+            16169,
+            16169
+          ],
+          "selected": [
+            "the_kiosk_beat"
+          ],
+          "focus": [
+            "BODY"
+          ]
+        },
+        {
+          "positionInCopies": 1.75,
+          "samples": 6,
+          "scrollTops": [
+            9432,
+            4047
+          ],
+          "viewSnapshots": [
+            "winter_fall|dear_santa|kiss_mystery|zenbu_hissatsuwaza|kimimachi_loop"
+          ],
+          "minMaxScrollExtent": [
+            16169,
+            16169
+          ],
+          "selected": [
+            "the_kiosk_beat"
+          ],
+          "focus": [
+            "BODY"
+          ]
+        },
+        {
+          "positionInCopies": 2.45,
+          "samples": 6,
+          "scrollTops": [
+            13205,
+            7820
+          ],
+          "viewSnapshots": [
+            "humanoid|evans|altar_world_tree|rebellion|tsuki_ga_michiru_mae_ni"
+          ],
+          "minMaxScrollExtent": [
+            16169,
+            16169
+          ],
+          "selected": [
+            "the_kiosk_beat"
+          ],
+          "focus": [
+            "BODY"
+          ]
+        }
+      ]
+    },
+    "shortFilters": {},
+    "errors": []
+  }
+}
