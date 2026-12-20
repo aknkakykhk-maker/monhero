@@ -217,6 +217,7 @@ const RhythmViewOptionsSheet = ({
       style: JA_WRAP_STYLE
     }, jaWrap(text));
   })));
+  const stageChoices = rhythmStageChoices();
   const footer = React.createElement(React.Fragment, null, typeof onCopyPlay === 'function' && React.createElement(ModalSheetButton, {
     "data-rhythm-view-copy": true,
     onClick: () => setAskCopy(true)
@@ -255,7 +256,7 @@ const RhythmViewOptionsSheet = ({
     suffix: '%'
   }), React.createElement("h4", {
     className: head
-  }, "見た目"), seg('notePalette', 'ノーツの色', RHYTHM_NOTE_PALETTE_CHOICES), seg('noteShape', 'ノーツの形', RHYTHM_NOTE_SHAPE_CHOICES), num('noteSize', 'ノーツの大きさ', 80, 120, 5, 5, 10, {
+  }, "見た目"), seg('laneStyle', '描画方式', RHYTHM_LANE_STYLE_CHOICES), seg('stageTheme', '背景の絵', stageChoices, stageChoices.some(([id]) => id === v.stageTheme) ? v.stageTheme : 'NONE'), seg('notePalette', 'ノーツの色', RHYTHM_NOTE_PALETTE_CHOICES), seg('noteShape', 'ノーツの形', RHYTHM_NOTE_SHAPE_CHOICES), num('noteSize', 'ノーツの大きさ', 80, 120, 5, 5, 10, {
     suffix: '%'
   }), seg('laneGlow', 'レーンの光', RHYTHM_LANE_GLOW_LABELS), seg('stageEffect', '背景の演出', RHYTHM_STAGE_EFFECT_LABELS), seg('stageBright', '背景・MVの明るさ', RHYTHM_VIEW_BRIGHT_CHOICES, bright, id => setFx('stageBright', id)), React.createElement("p", {
     className: `${sub} mt-1`,
@@ -918,7 +919,11 @@ const RhythmOptions = ({
     }
   }, jaWrap(sub)) : null));
   const toggle = (key, text = '出す') => lamp(key, text, '', true);
-  const segments = (key, items, onPick = null) => React.createElement("div", {
+  const choiceHint = (key, id) => {
+    if (key === 'laneStyle' && id === 'ECLIPSE' && !rhythmEclipseCanMove(draft)) return '今の設定では道は傾きません';
+    return RHYTHM_OPTION_CHOICE_HINTS[key]?.[id];
+  };
+  const segments = (key, items, onPick = null, selected = draft[key]) => React.createElement("div", {
     "data-rhythm-option-segments": key
   }, React.createElement("div", {
     className: `grid ${items.length === 4 && items.some(([, text]) => String(text).length >= 4) ? 'grid-cols-2 [&>button:nth-child(2n)]:border-r-0 [&>button:nth-child(-n+2)]:border-b [&>button:nth-child(-n+2)]:border-b-white/10' : items.length === 6 ? 'grid-cols-3 [&>button:nth-child(3n)]:border-r-0 [&>button:nth-child(-n+3)]:border-b [&>button:nth-child(-n+3)]:border-b-white/10' : items.length === 8 ? 'grid-cols-4 [&>button:nth-child(4n)]:border-r-0 [&>button:nth-child(-n+4)]:border-b [&>button:nth-child(-n+4)]:border-b-white/10' : items.length >= 5 ? 'grid-cols-5' : items.length >= 4 ? 'grid-cols-4' : items.length === 2 ? 'grid-cols-2' : 'grid-cols-3'} overflow-hidden rounded-xl border border-[#55618a]`
@@ -926,17 +931,17 @@ const RhythmOptions = ({
     type: "button",
     key: id,
     "data-rhythm-option-choice": `${key}:${id}`,
-    "aria-pressed": draft[key] === id,
+    "aria-pressed": selected === id,
     onClick: () => {
       set(key, id);
       if (onPick) onPick(id);
     },
-    className: `break-keep border-r border-white/10 ${items.length >= 5 ? 'px-0 tracking-tight' : 'px-1'} text-[11px] font-black leading-tight last:border-r-0 ${wide ? 'min-h-[38px]' : 'min-h-[44px]'} ${draft[key] === id ? 'bg-[#151b30] text-[#fde047] shadow-[inset_0_0_0_2px_#fde047,inset_0_3px_0_rgba(0,0,0,.45)]' : 'bg-[#2a3350] text-slate-200'}`
-  }, text))), RHYTHM_OPTION_CHOICE_HINTS[key] && RHYTHM_OPTION_CHOICE_HINTS[key][draft[key]] && React.createElement("p", {
+    className: `break-keep border-r border-white/10 ${items.length >= 5 ? 'px-0 tracking-tight' : 'px-1'} text-[11px] font-black leading-tight last:border-r-0 ${wide ? 'min-h-[38px]' : 'min-h-[44px]'} ${selected === id ? 'bg-[#151b30] text-[#fde047] shadow-[inset_0_0_0_2px_#fde047,inset_0_3px_0_rgba(0,0,0,.45)]' : 'bg-[#2a3350] text-slate-200'}`
+  }, text))), choiceHint(key, selected) && React.createElement("p", {
     "data-rhythm-option-choice-hint": key,
     className: "mt-1.5 text-[11px] font-bold leading-snug text-amber-100/90",
     style: JA_WRAP_STYLE
-  }, jaWrap(RHYTHM_OPTION_CHOICE_HINTS[key][draft[key]])));
+  }, jaWrap(choiceHint(key, selected))));
   const hellSegments = (name, items) => React.createElement("div", {
     className: `grid ${items.length === 2 ? 'grid-cols-2' : 'grid-cols-3'} overflow-hidden rounded-xl border border-[#55618a]`
   }, items.map(([id, text]) => React.createElement("button", {
@@ -1009,7 +1014,10 @@ const RhythmOptions = ({
   const fxGroupNow = fxGroup || 'stage';
   const fxGroupShown = id => !wide || fxGroupNow === id;
   const fxGroupCount = id => RHYTHM_FX_ITEMS.filter(item => item.group === id).length;
+  const stageChoices = rhythmStageChoices();
+  const stageChoice = stageChoices.find(([id]) => id === draft.stageTheme) || stageChoices[0];
   const fxGroupSummary = id => {
+    if (id === 'stage' && stageChoice[0] !== 'NONE') return stageChoice[1];
     const n = rhythmFxChangedCount(draft, RHYTHM_FX_ITEMS.filter(item => item.group === id).map(item => item.key));
     return n ? `${n}つ変更` : 'おまかせ';
   };
@@ -1591,7 +1599,9 @@ const RhythmOptions = ({
     className: favHead
   }, "まとめて決める"), React.createElement("div", {
     className: wide ? `mt-1 ${grid}` : `mt-3 ${grid}`
-  }, field('見た目のおまかせ', React.createElement("div", {
+  }, field('描画方式', segments('laneStyle', RHYTHM_LANE_STYLE_CHOICES), '標準の「月蝕」は、光と影で地上と空中を描き分けます。「月蝕（固定）」なら視点を止められます。軽量モードや演出量「最小」でも視点は固定です。「クラシック」で以前の見た目に戻せます。判定やスコアは同じです。', {
+    wideFull: true
+  }), field('見た目のおまかせ', React.createElement("div", {
     "data-rhythm-look-presets": true
   }, React.createElement("div", {
     className: "grid grid-cols-4 gap-1.5"
@@ -1668,9 +1678,21 @@ const RhythmOptions = ({
     className: "ml-auto text-[11px] font-bold text-slate-400"
   }, fxGroupCount('stage'), "項目")), (wide || fxGroup === 'stage') && React.createElement("div", {
     className: wide ? `mt-1 ${fxGrid}` : `mt-3 ${fxGrid}`
-  }, field('ライブ背景', segments('stageEffect', RHYTHM_STAGE_EFFECT_LABELS), '演奏中のレーンの後ろの演出です。既定は「シンプル」（これまでの見た目）です。判定・スコアはどれでも変わりません。\n「ライブ」＝「派手」に加えて、ライブ会場のようにします。サーチライトが曲の拍に合わせて明るくなり、レーザーが小節ごとに向きと色を変えて走り、道の両側には観客のペンライトが奥までずらりと並び、拍に合わせて揺れます。ペンライトの色もコンボが伸びるほど変わります。1番重い段なので、端末が熱くなるときは下げてください。絵を描くのが得意な専用の部分（GPU）が無い端末では「派手」と同じになります。\n「派手」＝曲のジャケットをぼかして背景に敷き、ノーツが判定ラインへ来るタイミングで背景が光ります。コンボが伸びるほど光の色が熱くなり（水色→桃→金→白金）、モンスターノーツでは金色に大きく光ります。左右からサーチライトが揺れ、光の粒が舞います。\n「控えめ」＝ジャケットの背景とタイミングの光だけにします（動き続けるサーチライトと光の粒は出しません）。\n「シンプル」＝これまでの見た目のままです。\n軽量モードのときは「シンプル」になります。演出量「最小」では、サーチライト・光の粒・レーザー・ペンライトは出しません。', {
+  }, React.createElement("div", {
+    className: wide ? 'col-span-2' : undefined
+  }, field('背景の絵', segments('stageTheme', stageChoices, null, stageChoice[0]), '「おまかせ」では月蝕に「月夜の聖堂」、クラシックに「星渡りの夜」を合わせます。絵だけを選び直しても道やノーツの見た目は変わりません。', {
+    extra: !wide && rhythmMoonBackdrop(draft) ? React.createElement("img", {
+      src: RHYTHM_ECLIPSE_ART,
+      alt: "月夜の聖堂",
+      width: "1672",
+      height: "941",
+      decoding: "async",
+      loading: "lazy",
+      className: "mx-auto mt-2 block w-full max-w-xs rounded-xl"
+    }) : null
+  })), field('ライブ背景', segments('stageEffect', RHYTHM_STAGE_EFFECT_LABELS), '演奏中のレーンの後ろの演出です。既定は「シンプル」（これまでの見た目）です。判定・スコアはどれでも変わりません。\n「ライブ」＝「派手」に加えて、ライブ会場のようにします。サーチライトが曲の拍に合わせて明るくなり、レーザーが小節ごとに向きと色を変えて走り、道の両側には観客のペンライトが奥までずらりと並び、拍に合わせて揺れます。ペンライトの色もコンボが伸びるほど変わります。1番重い段なので、端末が熱くなるときは下げてください。絵を描くのが得意な専用の部分（GPU）が無い端末では「派手」と同じになります。\n「派手」＝曲のジャケットをぼかして背景に敷き、ノーツが判定ラインへ来るタイミングで背景が光ります。コンボが伸びるほど光の色が熱くなり（水色→桃→金→白金）、モンスターノーツでは金色に大きく光ります。左右からサーチライトが揺れ、光の粒が舞います。\n「控えめ」＝ジャケットの背景とタイミングの光だけにします（動き続けるサーチライトと光の粒は出しません）。\n「シンプル」＝これまでの見た目のままです。\n軽量モードのときは「シンプル」になります。演出量「最小」では、サーチライト・光の粒・レーザー・ペンライトは出しません。', {
     full: true
-  }), RHYTHM_FX_ITEMS.filter(item => item.group === 'stage').map(fxField), typeof RELEASE_FLAGS !== 'undefined' && RELEASE_FLAGS.rhythmGrandOpen === true && field('記念ステージ', segments('stageTheme', RHYTHM_STAGE_THEME_CHOICES), 'モンヒロビートの本オープンを記念した背景です。金色の光と紙吹雪が、いつもの背景に重なります。判定・スコアは変わりません。\n演出量「最小」と軽量モードでは、紙吹雪は止まったまま出ます。'))), fxGroupShown('road') && React.createElement("section", {
+  }), RHYTHM_FX_ITEMS.filter(item => item.group === 'stage').map(fxField))), fxGroupShown('road') && React.createElement("section", {
     "data-rhythm-options-group": "道",
     "data-rhythm-fx-group": "road",
     className: card
