@@ -1,0 +1,282 @@
+diff --git a/docs/progress/main-sound-map.md b/docs/progress/main-sound-map.md
+index cfb178bad..4cad088ff 100644
+--- a/docs/progress/main-sound-map.md
++++ b/docs/progress/main-sound-map.md
+@@ -23,6 +23,8 @@
+ | --- | --- | --- | --- |
+ | 効果音 | ボタンの口 uiBus | uiTap | ボタンを押したときのタップ音(モンヒロビート中も効果音の目盛りに従う) |
+ | 効果音 | 効果音の口 seBus | playSeFile | 音のファイルの効果音 |
++| 効果音 | 物語の口 bqSe | fgPlaySeFile・nvRustle・nvSynthOut | ビートクエスト第0章と回想の鐘・窓・衣ずれなど。裏の戦闘とは別 |
++| 効果音 | 物語の環境音の口 bqAmb | nvAmbient | 第0章の町の風と部屋のすきま風。超省エネ・効果音0ではどちらも無音 |
+ | 効果音 | 効果音の口 seBus | se.trainingDice |  |
+ | 効果音 | 効果音の口 seBus | se.trainingDecide |  |
+ | 効果音 | 効果音の口 seBus(響き reverb 経由を含む) | se.trainingGood |  |
+diff --git a/monster-hero/src/parts/14-audio.jsx b/monster-hero/src/parts/14-audio.jsx
+index a67fce505..1d16e7f52 100644
+--- a/monster-hero/src/parts/14-audio.jsx
++++ b/monster-hero/src/parts/14-audio.jsx
+@@ -80,6 +80,25 @@ const Audio_ = (() => {
+   //   タップ音もその seBus を通っていたので一緒に消えていた。タップ音だけはこの uiBus を通し、保存してある効果音の音量に従わせる
+   //   (超省エネの0は呼ぶ側 60-app.jsx が渡す)。裏のバトルの音は今までどおり seBus のまま
+   let uiBus = null, uiSeVolumePct = 0;
++  // ビートクエストの第0章と、お父さんの回想。モンビー内では戦闘の seBus が0なので、
++  // 物語の効果音と環境音だけ、タップ音と同じ設定(消音・超省エネを含む)で別々に通す。
++  // 音の行を開くまで作らない。裏で既に鳴り始めた戦闘の音も再び聞こえないようにする。
++  const bqStoryBuses = {};
++  const bqStoryGain = () => enabled ? _gainFromPct(uiSeVolumePct) : 0;
++  const syncBqStoryVolume = () => {
++    for (const bus of Object.values(bqStoryBuses)) {
++      try {
++        const value = bqStoryGain();
++        // 鳴っていない隙に消音した場合も、前の音量へ戻す予約を残さない。
++        if (value === 0) { bus.gain.cancelScheduledValues(0); bus.gain.value = 0; }
++        else bus.gain.rampTo(value, 0.05);
++      } catch (e) {}
++    }
++  };
++  const bqStoryBus = (k) => {
++    if (!bqStoryBuses[k]) bqStoryBuses[k] = new Tone.Gain(bqStoryGain()).toDestination();
++    return bqStoryBuses[k];
++  };
+   // 事件簿(ミステリーノベル)の専用の音量(2026-11-28 社長「読んでる最中に専用の音量設定がほしい」・台帳 r1126-116)。
+   //   { bgm, se, amb, clock } はそれぞれ 0〜1 の倍率で、ゲーム全体の音量(曲・効果音)に掛ける。事件簿を閉じている間は null(1倍)。
+   //   se は事件簿の1回の音(seBus)、amb は環境音(nvAmbBus)、clock は選択肢を待つ間のチクタク(nvClockBus)、bgm は曲
+@@ -1486,9 +1505,9 @@ const Audio_ = (() => {
+     let buffer = null;
+     try { buffer = await loadBuffer(src); } catch (e) { return null; }
+     rememberSeBuffer(src);
+-    if (!enabled || pageHidden || (opts?.wanted && !opts.wanted())) return null;
++    if (!enabled || pageHidden || (fg && opts?.bqStory && !bqStoryGain()) || (opts?.wanted && !opts.wanted())) return null;
+     try {
+-      const player = new Tone.Player(buffer).connect(seBus);
++      const player = new Tone.Player(buffer).connect(fg && opts?.bqStory ? bqStoryBus('bqSe') : seBus);
+       const trimDb = opts && Number.isFinite(opts.db) ? Math.max(-24, Math.min(6, opts.db)) : 0;
+       if (trimDb) { try { player.volume.value = trimDb; } catch (e) {} }
+       let done = false;
+@@ -1526,7 +1545,7 @@ const Audio_ = (() => {
+     step(false);
+   };
+   const setPageHidden = (hidden) => { pageHidden = !!hidden; ctxTimeMark = null; if (pageHidden) { ++questAudioEpoch; questAudioNeedsClock = true; if (returnHealTimer) clearTimeout(returnHealTimer); returnHealTimer = null; ++bgmRequest; stopPreview(false); stopOthers(); stopJingles(); } else { if (currentKey) playBGM(currentKey); healAfterReturn(); } };
+-  const setEnabled = async (on) => { enabled = !!on; if (typeof window !== 'undefined') window.__mhAudioEnabled = enabled; applyRhythmMute(); if (!enabled) { ++bgmRequest; stopPreview(false); stopOthers(); stopJingles(); { const want = nvAmbWant; void nvAmbient('none'); nvAmbWant = want; } } else if (currentKey) playBGM(currentKey); await ensure(); if (enabled) nvAmbientResume(); };
++  const setEnabled = async (on) => { enabled = !!on; if (typeof window !== 'undefined') window.__mhAudioEnabled = enabled; applyRhythmMute(); syncBqStoryVolume(); if (!enabled) { ++bgmRequest; stopPreview(false); stopOthers(); stopJingles(); { const want = nvAmbWant; void nvAmbient('none'); nvAmbWant = want; } } else if (currentKey) playBGM(currentKey); await ensure(); if (enabled) nvAmbientResume(); };
+   const isEnabled = () => enabled;
+   // いま実際に鳴っている曲を、外(検査)から見るための口。
+   // BGMは <audio> ではなく Web Audio (AudioBufferSourceNode) で鳴らしているので、
+@@ -1629,13 +1648,17 @@ const Audio_ = (() => {
+   }
+   // 設定画面の「音を鳴らし直す」。出口を作り直して、テスト音まで鳴らす
+   const repair = async () => {
+-    if (!enabled) { enabled = true; if (typeof window !== 'undefined') window.__mhAudioEnabled = true; applyRhythmMute(); }
++    if (!enabled) { enabled = true; if (typeof window !== 'undefined') window.__mhAudioEnabled = true; applyRhythmMute(); syncBqStoryVolume(); }
+     const rebuilt = await rebuildAudioCtx();
+     const ctx = await ensureAudioCtxRunning();
+     const beeped = await playTestTone();
+     return { rebuilt, beeped, running: !!ctx && ctx.state === 'running' };
+   };
+-  const setUiSeVolume = (pct) => { uiSeVolumePct = pct; if (uiBus && Tone) { try { uiBus.gain.rampTo(_gainFromPct(pct), 0.05); } catch (e) {} } };
++  const setUiSeVolume = (pct) => {
++    uiSeVolumePct = pct;
++    if (uiBus && Tone) { try { uiBus.gain.rampTo(_gainFromPct(pct), 0.05); } catch (e) {} }
++    syncBqStoryVolume();
++  };
+   const uiSeVolume = () => uiSeVolumePct; // 検査が「ボタンの音の口が0でないか」を見る口
+   const setSeVolume = (pct) => { seVolumePct = pct; nvApplyBuses(); };
+   // 効果音の口と、事件簿の環境音・時計の口の大きさを、土台(nvSeBase)× 事件簿の倍率にそろえる。
+@@ -1654,12 +1677,13 @@ const Audio_ = (() => {
+     if (!nvClockBus) nvClockBus = new Tone.Gain(base * nvScale('clock')).toDestination(); return nvClockBus;
+   };
+   // 事件簿の効果音の素材庫(r1126-115 追記7③・79-xmas-novel-se.jsx)の合成の音の出口。WebAudio の部品で作る音を、Tone の音の世界の口へつなぐ。
+-  //   k: 'se'(効果音の口 seBus)/ 'clock'(時計の音の口)/ 'amb'(環境音の口)。どれも土台(事件簿の中はゲームの音量を掛けない)× 事件簿の倍率。鳴らせないときは null
++  //   k: 'se'(効果音の口 seBus)/ 'clock'(時計の音の口)/ 'amb'(環境音の口)/ 'bqSe'(第0章のガラス音)。第0章以外は土台(事件簿の中はゲームの音量を掛けない)× 事件簿の倍率。鳴らせないときは null
+   const nvSynthOut = async (k) => {
+     if (!enabled) return null;
+     await ensure();
+     if (!Tone || !enabled || pageHidden) return null;
+-    const bus = k === 'clock' || k === 'amb' ? nvBusOf(k) : seBus;
++    if (k === 'bqSe' && !bqStoryGain()) return null;
++    const bus = k === 'bqSe' ? bqStoryBus(k) : k === 'clock' || k === 'amb' ? nvBusOf(k) : seBus;
+     try { const ctx = Tone.getContext().rawContext; return ctx && bus && bus.input ? { ctx, out: bus.input } : null; } catch (e) { return null; }
+   };
+   // 事件簿が開いている間の音量の倍率を入れる(null で閉じた=1倍へ戻す)。鳴っている曲・環境音にもすぐ効く
+@@ -1671,7 +1695,7 @@ const Audio_ = (() => {
+   const setBgmVolume = (pct) => { bgmVolumePct = pct; applyTrackGain(resolveTrack(previewKey || currentKey)); if (pct <= 0) { stopPreview(false); stopOthers(); } else if (enabled && currentKey && !previewKey) playBGM(currentKey); };
+   const resumeIfNeeded = async () => { await ensureAudioCtxRunning(); if (Tone) { try { await Tone.start(); started = true; } catch (e) {} } if (enabled && currentKey && !bgmSource) playBGM(currentKey); if (enabled) nvAmbientResume(); };
+   const unlock = async (playTestTone = false) => {
+-    if (!enabled) { enabled = true; if (typeof window !== 'undefined') window.__mhAudioEnabled = true; applyRhythmMute(); }
++    if (!enabled) { enabled = true; if (typeof window !== 'undefined') window.__mhAudioEnabled = true; applyRhythmMute(); syncBqStoryVolume(); }
+     // resume・決定SEはuser activationが残るイベント処理内で開始し、最初の再生前に待たない。
+     const ctx = resumeAudioCtxNoWait();
+     let toneStart = null;
+@@ -1791,7 +1815,7 @@ const Audio_ = (() => {
+     //   nvFire … 暖炉の薪がはぜる「パチ……パチ」(小さな粒がまばらに)
+     nvFire: async () => { if (!enabled) return; await ensure(); if (!Tone) return; const t = Tone.now(); const f = new Tone.Filter(1800, 'bandpass').connect(seBus); const n = new Tone.NoiseSynth({ noise: { type: 'white' }, envelope: { attack: 0.001, decay: 0.025, sustain: 0 }, volume: -8 }).connect(f); [0, 0.21, 0.37, 0.8, 1.05, 1.5].forEach((d) => n.triggerAttackRelease('64n', t + d)); setTimeout(() => { try { n.dispose(); f.dispose(); } catch (e) {} }, 2100); },
+     //   nvRustle … 紙・封・布のこすれる「カサ」
+-    nvRustle: async () => { if (!enabled) return; await ensure(); if (!Tone) return; const t = Tone.now(); const f = new Tone.Filter(2600, 'highpass').connect(nvTrim('nvRustle', seBus)); const n = new Tone.NoiseSynth({ noise: { type: 'white' }, envelope: { attack: 0.01, decay: 0.12, sustain: 0 }, volume: -14 }).connect(f); n.triggerAttackRelease('16n', t); n.triggerAttackRelease('32n', t + 0.14); setTimeout(() => { try { n.dispose(); f.dispose(); } catch (e) {} }, 600); },
++    nvRustle: async (opts) => { if (!enabled) return; await ensure(); if (!Tone || (opts?.bqStory && !bqStoryGain())) return; const t = Tone.now(); const f = new Tone.Filter(2600, 'highpass').connect(nvTrim('nvRustle', opts?.bqStory ? bqStoryBus('bqSe') : seBus)); const n = new Tone.NoiseSynth({ noise: { type: 'white' }, envelope: { attack: 0.01, decay: 0.12, sustain: 0 }, volume: -14 }).connect(f); n.triggerAttackRelease('16n', t); n.triggerAttackRelease('32n', t + 0.14); setTimeout(() => { try { n.dispose(); f.dispose(); } catch (e) {} }, 600); },
+     //   nvGlass … 窓ガラス・物の割れる「カシャ」(低めの金属の響き)
+     nvGlass: async () => { if (!enabled) return; await ensure(); if (!Tone) return; const t = Tone.now(); const s = new Tone.MetalSynth({ frequency: 260, envelope: { attack: 0.001, decay: 0.32, release: 0.1 }, harmonicity: 7.1, modulationIndex: 20, resonance: 3200, octaves: 1, volume: -12 }).connect(nvTrim('nvGlass', reverb)); s.triggerAttackRelease('16n', t); setTimeout(() => { try { s.dispose(); } catch (e) {} }, 900); },
+     //   nvDread … 不穏な一音(低い2音の半音のぶつかりが、ゆっくり消える)。声・悲鳴・倒れた人が見つかった所
+@@ -1836,7 +1860,8 @@ const Audio_ = (() => {
+     if (!Tone || !enabled) { nvAmb = { kind: 'none', stop: null }; return; }
+     const nodes = []; const timers = [];
+     try {
+-      const g = new Tone.Gain(0).connect(nvBusOf('amb') || seBus); nodes.push(g);
++      const bqRoom = kind === 'bq0Out' || kind === 'bq0Room';
++      const g = new Tone.Gain(0).connect(bqRoom ? bqStoryBus('bqAmb') : (nvBusOf('amb') || seBus)); nodes.push(g);
+       // 場所ごとの基準の大きさ(dB)。環境音は背景なので効果音より小さく(-20dB より下)。大きすぎた吹雪・部屋・台所・風などを下げた(2026-11-29 社長「音量が1でもでかすぎる」)
+       //   r1205-055 ステップ2: 層を録音へ替え、素材の側で大きさをそろえたので、場所ごとの上げ下げは要らなくなった(合成のときの値は git の履歴)
+       //   corridor だけ +5dB(2026-12-09: すきま風を半分にしているので、床鳴りが窓に入らない回は下限 -42dB を割っていた。
+@@ -1988,7 +2013,7 @@ const Audio_ = (() => {
+         timers.forEach((id) => { clearTimeout(id); clearInterval(id); });
+         const disposeNode = (x) => { try { if (x.stop) x.stop(); } catch (e) {} try { x.dispose(); } catch (e) {} };
+         // 即座に消すのは第0章自身の音だけ。事件簿の環境音は今までどおり余韻を残す。
+-        if (kind === 'bq0Out' || kind === 'bq0Room') { nodes.forEach(disposeNode); dropNvAmbRecs(me); return; }
++        if (bqRoom) { nodes.forEach(disposeNode); dropNvAmbRecs(me); return; }
+         [g, gc].forEach((x) => { if (x) { try { x.gain.rampTo(0, 1.2); } catch (e) { x.gain.value = 0; } } });
+         setTimeout(() => { nodes.forEach(disposeNode); dropNvAmbRecs(me); }, 1400);
+       };
+@@ -2055,7 +2080,8 @@ const Audio_ = (() => {
+   const nvMeter = (k) => {
+     try {
+       if (!Tone) return null;
+-      const bus = k === 'se' ? seBus : (k === 'amb' || k === 'clock') ? nvBusOf(k) : null;
++      const bus = k === 'bqSe' || k === 'bqAmb' ? bqStoryBuses[k]
++        : k === 'se' ? seBus : (k === 'amb' || k === 'clock') ? nvBusOf(k) : null;
+       if (!bus) return null;
+       if (!nvMeters[k]) { nvMeters[k] = new Tone.Analyser('waveform', 2048); bus.connect(nvMeters[k]); }
+       const v = nvMeters[k].getValue(); let e = 0; for (let i = 0; i < v.length; i += 1) e += v[i] * v[i];
+diff --git a/monster-hero/src/parts/60-app.jsx b/monster-hero/src/parts/60-app.jsx
+index 8a97f5984..d28f9926d 100644
+--- a/monster-hero/src/parts/60-app.jsx
++++ b/monster-hero/src/parts/60-app.jsx
+@@ -6975,7 +6975,7 @@ function MonsterHeroGame() {
+     const stops = [], timers = [];
+     const wanted = () => live && !document.hidden;
+     const later = (ms, fn) => timers.push(setTimeout(() => { if (wanted()) fn(); }, ms));
+-    const file = (name, db) => { void Audio_.fgPlaySeFile('audio/' + name + '.mp3', { db, wanted }).then((h) => {
++    const file = (name, db) => { void Audio_.fgPlaySeFile('audio/' + name + '.mp3', { db, wanted, bqStory: true }).then((h) => {
+       if (!h) return;
+       if (wanted()) stops.push(() => h.stop(0)); else h.stop(0);
+     }); };
+@@ -6985,9 +6985,9 @@ function MonsterHeroGame() {
+       if (cue === 'bell') file('se-xmas-bell-toll-omen', -9);
+       if (cue === 'bellFar') later(400, () => file('se-xmas-bell-toll-omen', -21)); // 回想の遠い鐘(同じ鐘を小さく)
+       if (cue === 'knock') file('se-xmas-knock-wood-2', -11);
+-      if (cue === 'cloth') void Audio_.fgSe.nvRustle();
++      if (cue === 'cloth') void Audio_.fgSe.nvRustle({ bqStory: true });
+       if (cue === 'glass') later(260, () => {
+-        void Audio_.nvSynthOut('se').then((o) => {
++        void Audio_.nvSynthOut('bqSe').then((o) => {
+           if (!o?.ctx || !o.out || !wanted() || !window.MH_SE_SYNTH) return;
+           const gain = o.ctx.createGain(); gain.gain.value = 0.24; gain.connect(o.out);
+           const h = window.MH_SE_SYNTH.play('knockGlass', o.ctx, gain, { count: 1 });
+diff --git a/tools/audio/main-sound-map-check.js b/tools/audio/main-sound-map-check.js
+index 1f6e7fc2b..c00f96802 100644
+--- a/tools/audio/main-sound-map-check.js
++++ b/tools/audio/main-sound-map-check.js
+@@ -90,7 +90,18 @@ check('② つまみは 0〜100 の1刻み(VolumeSlider)', /Math\.max\(0, Math\.
+
+ // ③ 口とつまみ
+ check('③ 効果音の口(seBus)= 効果音の目盛り(nvSeBase → _gainFromPct(seVolumePct))', /seBus = new Tone\.Gain\(nvSeBase\(\) \* nvScale\('se'\)\)/.test(au) && /nvSeBase = \(\) => \([^\n]*_gainFromPct\(seVolumePct\)\)/.test(au));
+-check('③ ボタンの口(uiBus)= 効果音の目盛り(60-app.jsx が seVolume を渡す)', /uiBus = new Tone\.Gain\(_gainFromPct\(uiSeVolumePct\)\)/.test(au) && /uiBus\.gain\.rampTo\(_gainFromPct\(pct\)/.test(au) && /Audio_\.setUiSeVolume\([^\n]*seVolume\)/.test(app));
++const frontVolume = between(au, 'const setUiSeVolume = (pct) => {', '\n  };');
++const storyVolume = between(au, 'const syncBqStoryVolume = () => {', '\n  };');
++check('③ タップ・物語の音量は効果音の目盛り。超省エネ時は0', app.includes('Audio_.setUiSeVolume((ultraEcoSession && !cardScreenOpen) ? 0 : seVolume)')
++  && frontVolume.includes('uiSeVolumePct = pct;') && frontVolume.includes('uiBus.gain.rampTo(_gainFromPct(pct), 0.05)')
++  && frontVolume.includes('syncBqStoryVolume();'));
++check('③ ボタンの口(uiBus)= 効果音の目盛り', au.includes('uiBus = new Tone.Gain(_gainFromPct(uiSeVolumePct))'));
++check('③ 第0章・回想の効果音と環境音は全体消音、目盛り0と途中での音量変更に従う',
++  au.includes('const bqStoryGain = () => enabled ? _gainFromPct(uiSeVolumePct) : 0;')
++  && au.includes('bqStoryBuses[k] = new Tone.Gain(bqStoryGain()).toDestination()')
++  && storyVolume.includes('for (const bus of Object.values(bqStoryBuses))')
++  && storyVolume.includes('const value = bqStoryGain();') && storyVolume.includes('if (value === 0) { bus.gain.cancelScheduledValues(0); bus.gain.value = 0; }')
++  && storyVolume.includes('bus.gain.rampTo(value, 0.05)') && au.includes('applyRhythmMute(); syncBqStoryVolume(); if (!enabled)'));
+ check('③ 曲の口(bgmGain)= BGM の目盛り(nvBgmBase → _bgmGain(bgmVolumePct))', /nvBgmBase = \(\) => \([^\n]*_bgmGain\(bgmVolumePct\)\)/.test(au) && /bgmGain\.gain\.value = nvBgmBase\(\)/.test(au));
+ check('③ 効果音・BGM の目盛りは 60-app.jsx の seVolume・bgmVolume から', /Audio_\.setBgmVolume\(bgmVolume\)/.test(app) && /Audio_\.setSeVolume\(/.test(app));
+ const jingle = between(au, 'const playJingle = async (key) => {', '\n  };');
+@@ -99,7 +110,14 @@ check('③ お知らせ・ヘルプの動画は BGM の目盛り(videoGain)', /c
+ const rhythm = between(au, 'const startRhythmTrack = async', '\n  };');
+ check('③ モンヒロビートの曲は独立の口(rhythmGain・本編の BGM を掛けない・上限 RHYTHM_VOLUME_MAX)', /rhythmGain\.connect\(masterOut\|\|ctx\.destination\)/.test(rhythm) && /RHYTHM_VOLUME_MAX\/100,Number\(rhythmVolumePct\)\/100/.test(rhythm) && !/bgmVolumePct|_bgmGain|bgmGain\b/.test(codeOnly(rhythm)));
+ const seFile = between(au, 'const playSeFileOn = async (src, fg, opts) => {', '\n  };');
+-check('③ 音のファイルの効果音(playSeFile)は効果音の口(seBus)', /\.connect\(seBus\)/.test(seFile) && !/toDestination|masterOut|uiBus|bgmGain/.test(codeOnly(seFile)));
++check('③ 通常の効果音はseBus、表で物語を指定したときだけbqSe',
++  seFile.includes("new Tone.Player(buffer).connect(fg && opts?.bqStory ? bqStoryBus('bqSe') : seBus)")
++  && !/toDestination|masterOut|uiBus|bgmGain/.test(codeOnly(seFile)) && seFile.includes('(backgroundSeQuiet && !fg)'));
++check('③ 第0章・回想の音だけを戦闘から分ける', app.includes("Audio_.fgPlaySeFile('audio/' + name + '.mp3', { db, wanted, bqStory: true })")
++  && app.includes("Audio_.fgSe.nvRustle({ bqStory: true })") && app.includes("Audio_.nvSynthOut('bqSe')")
++  && au.includes("k === 'bqSe' ? bqStoryBus(k)") && au.includes("nvTrim('nvRustle', opts?.bqStory ? bqStoryBus('bqSe') : seBus)")
++  && au.includes("const bqRoom = kind === 'bq0Out' || kind === 'bq0Room';")
++  && au.includes("bqRoom ? bqStoryBus('bqAmb') : (nvBusOf('amb') || seBus)"));
+ const uiTapLine = lineOf(au, /^\s*const uiTap = async/);
+ check('③ ボタンのタップ音(uiTap)はボタンの口(uiBus)だけ', /\.connect\(uiBus\)/.test(uiTapLine) && !/seBus|toDestination|masterOut/.test(uiTapLine));
+ add('BGM', '曲の口 bgmGain', 'playBGM・fadeToBGM・fadeOutBGM・stopBGM・previewBGM', 'HOME・バトルなど本編の曲・設定の試し聞き');
+@@ -107,6 +125,8 @@ add('BGM', '曲の口 bgmGain', 'playJingle', '勝利のジングル(曲の代
+ add('BGM', '動画の音量の節(useVideoVolume)', 'videoGain', 'お知らせ・ヘルプ・モンヒロビートの紹介の動画の音(曲線は効果音と同じ 3乗・上限 1)');
+ add('効果音', 'ボタンの口 uiBus', 'uiTap', 'ボタンを押したときのタップ音(モンヒロビート中も効果音の目盛りに従う)');
+ add('効果音', '効果音の口 seBus', 'playSeFile', '音のファイルの効果音');
++add('効果音', '物語の口 bqSe', 'fgPlaySeFile・nvRustle・nvSynthOut', 'ビートクエスト第0章と回想の鐘・窓・衣ずれなど。裏の戦闘とは別');
++add('効果音', '物語の環境音の口 bqAmb', 'nvAmbient', '第0章の町の風と部屋のすきま風。超省エネ・効果音0ではどちらも無音');
+ add('モンヒロビートの曲(独立)', '曲の口 rhythmGain', 'startRhythmTrack', 'モンヒロビートの演奏の曲(本編の BGM の目盛りを掛けない・0〜200)');
+ add('モンヒロビートのタップ音(独立)', 'data/rhythm-mode.js の専用の出口', 'タップ音', 'モンヒロビートの判定のタップ音(本編の効果音の目盛りを掛けない)');
+ add('(つまみに属さない・診断)', 'masterOut', 'playTestTone', '設定の「音が出ないとき」の確かめ音(出口が生きているかを見るため、わざとつまみを通さない)');
+@@ -116,6 +136,7 @@ const OUTS = [
+   { re: /src\.connect\(off\.destination\)/, why: '曲を軽くするための書き出し(OfflineAudioContext・聞こえない)' },
+   { re: /seBus = new Tone\.Gain\([^\n]*\)\.toDestination\(\)/, why: '効果音の口' },
+   { re: /uiBus = new Tone\.Gain\([^\n]*\)\.toDestination\(\)/, why: 'ボタンの口' },
++  { re: /bqStoryBuses\[k\] = new Tone\.Gain\(bqStoryGain\(\)\)\.toDestination\(\)/, why: 'ビートクエスト第0章・回想の効果音と環境音' },
+   { re: /analyser\.connect\(ctx\.destination\)/, why: '音量計(素通し)' },
+   { re: /bgmGain\.connect\(masterOut\)/, why: '曲の口' },
+   { re: /osc\.connect\(gain\); gain\.connect\(masterOut\)/, why: '診断の確かめ音' },
+diff --git a/tools/novel/xmas-novel-se-level-check.js b/tools/novel/xmas-novel-se-level-check.js
+index e88b9b608..63b2f8362 100644
+--- a/tools/novel/xmas-novel-se-level-check.js
++++ b/tools/novel/xmas-novel-se-level-check.js
+@@ -143,7 +143,9 @@ async function runtime() {
+       await page.waitForTimeout(500);
+     }
+     for (const kind of kinds) {
+-      const xs = await meter('amb', 6500, ['amb', kind]);
++      // 第0章の2種類は戦闘とは別の口。測る時間・音量100・合格の幅はほかの環境音と同じ。
++      const bus = kind === 'bq0Out' || kind === 'bq0Room' ? 'bqAmb' : 'amb';
++      const xs = await meter(bus, 6500, ['amb', kind]);
+       const v = db(winMax(xs, 2000));
+       const clockOnly = kind === 'clock';
+       if (clockOnly) {
+diff --git a/tools/novel/xmas-novel-sound-map-check.js b/tools/novel/xmas-novel-sound-map-check.js
+index c301afc8d..00341f3b0 100644
+--- a/tools/novel/xmas-novel-sound-map-check.js
++++ b/tools/novel/xmas-novel-sound-map-check.js
+@@ -55,7 +55,9 @@ fgKeys.forEach((k, i) => {
+   const used = new RegExp(`(\\bfgSe|\\bse|\\|\\| \\{\\}\\))\\.${k.key}\\b|: '${k.key}'|\\[\\s*'${k.key}'|xmasNovelSeFn\\('${k.key}'\\)`).test(code(allNovel)) || new RegExp(`fgSe\\.${k.key}\\b`).test(tapLine);
+   if (!used) return;
+   const b = fgBody(i).replace(/nvBusOf\('clock'\) \|\| seBus/g, "nvBusOf('clock')");
+-  const se = /\.connect\((seBus|reverb|nvTrim\('\w+', (seBus|reverb)\))\)/.test(b); // nvTrim = 素材ごとの大きさの節(効果音の口・響きの手前)
++  // 衣ずれは第0章も使う。事件簿は bqStory を指定せず、従来どおり音量調整後に seBus へ。
++  const rustle = k.key === 'nvRustle' && b.includes(".connect(nvTrim('nvRustle', opts?.bqStory ? bqStoryBus('bqSe') : seBus))");
++  const se = rustle || /\.connect\((seBus|reverb|nvTrim\('\w+', (seBus|reverb)\))\)/.test(b); // nvTrim = 素材ごとの大きさの節(効果音の口・響きの手前)
+   const clock = /nvBusOf\('clock'\)/.test(b);
+   const bad = b.match(/toDestination\(|\.connect\((uiBus|bgmGain|masterOut)\)|stopOthers\(|playBGM\(|nvBusOf\('amb'\)/g);
+   check(`② fgSe.${k.key} は1つの口だけへつながる`, !bad && (se !== clock), { se, clock, bad });
+@@ -98,7 +100,10 @@ function amb0() { return between(au, 'const nvAmbient = async', 'const nvAmbient
+
+ // ④ 音のファイル
+ const fileBody = between(au, 'const playSeFileOn = async', '\n  };');
+-check('④ 音のファイルは効果音の口だけへ', /new Tone\.Player\(buffer\)\.connect\(seBus\)/.test(fileBody) && !/toDestination|uiBus|bgmGain/.test(fileBody));
++check('④ 事件簿は物語用の指定をせずファイルも効果音の口だけへ',
++  !/bqStory|bqSe|bqAmb/.test(code(allNovel))
++  && fileBody.includes("new Tone.Player(buffer).connect(fg && opts?.bqStory ? bqStoryBus('bqSe') : seBus)")
++  && !/toDestination|uiBus|bgmGain/.test(fileBody));
+ const seFiles = fs.readdirSync(path.join(ROOT, 'monster-hero/audio')).filter((f) => /^se-xmas-.*\.mp3$/.test(f)).sort();
+ seFiles.filter((f) => !clockFiles.includes(f.replace(/^se-xmas-/, '').replace(/\.mp3$/, ''))).forEach((f) => add('効果音', '音のファイル(F.)', f.replace(/\.mp3$/, ''), ''));
+ const laugh = (allNovel.match(/XMAS_NOVEL_LAUGH_SE = ['"]([^'"]+)['"]/) || [])[1];
+@@ -106,7 +111,9 @@ if (laugh) add('効果音', '音のファイル', path.basename(laugh), '笑い
+
+ // ⑤ 環境音の層
+ const amb = between(au, 'const nvAmbient = async', 'const nvAmbientResume');
+-check('⑤ 環境音の土台は環境音の口へ', /const g = new Tone\.Gain\(0\)\.connect\(nvBusOf\('amb'\) \|\| seBus\)/.test(amb));
++check('⑤ 事件簿の環境音の土台は従来の環境音の口へ。第0章の2種類だけ別',
++  amb.includes("const bqRoom = kind === 'bq0Out' || kind === 'bq0Room';")
++  && amb.includes("const g = new Tone.Gain(0).connect(bqRoom ? bqStoryBus('bqAmb') : (nvBusOf('amb') || seBus))"));
+ check('⑤ 柱時計の層だけ時計の口へ(ほかの層は環境音の口)', /gc = new Tone\.Gain\(0\)\.connect\(nvBusOf\('clock'\) \|\| seBus\)/.test(amb) && /=== 'clock' \? clockGain\(\) : g\)/.test(amb));
+ check('⑤ 環境音の層は出口へじかにつながない', !/toDestination\(|uiBus|bgmGain/.test(code(amb)));
+ const layerNames = [...new Set([...amb.matchAll(/name === '(\w+)'/g)].map((m) => m[1]))];

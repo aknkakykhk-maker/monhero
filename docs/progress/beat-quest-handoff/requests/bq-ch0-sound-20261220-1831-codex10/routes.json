@@ -1,0 +1,496 @@
+{
+ "W": 390,
+ "H": 844,
+ "base": {
+  "pro": "bq_ch1_ep1_prologue",
+  "trialLimit": 1,
+  "first": 14,
+  "memories": [
+   {
+    "id": "bq_ch1_ep9_end",
+    "step": 3,
+    "cue": [
+     "bellFar"
+    ],
+    "holdMs": 2500
+   },
+   {
+    "id": "bq_ch5_ep9_end",
+    "step": 1,
+    "cue": [
+     "whistle"
+    ],
+    "holdMs": 2500
+   }
+  ],
+  "stored": "54",
+  "setting": 54,
+  "quiet": false
+ },
+ "trace": [
+  {
+   "name": "町と窓",
+   "started": [
+    19.951746031746033,
+    0.15746399760246277,
+    "running"
+   ],
+   "ended": [
+    23.672743764172335,
+    0.15746399760246277,
+    "running"
+   ],
+   "first": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "last": [
+    0,
+    0,
+    0,
+    0.0029148289612871024
+   ],
+   "count": 94,
+   "peakAtOutput": 0.004840321391954694,
+   "endAtOutput": 0.003279693427007612,
+   "id": "bq_ch1_ep1_prologue",
+   "step": 15,
+   "setting": 54,
+   "saved": "54",
+   "se": 0,
+   "enabled": true,
+   "quiet": true,
+   "ambient": "bq0Out",
+   "peak": {
+    "se": 0,
+    "amb": 0,
+    "bqSe": 0.004057538229416527,
+    "bqAmb": 0.004917387695870779
+   },
+   "end": {
+    "se": 0,
+    "amb": 0,
+    "bqSe": 0,
+    "bqAmb": 0.0037928290296414583
+   }
+  },
+  {
+   "name": "画面の効果音を0",
+   "started": null,
+   "ended": null,
+   "first": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "last": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "count": 33,
+   "peakAtOutput": 0,
+   "endAtOutput": 0,
+   "id": "bq_ch1_ep1_prologue",
+   "step": 19,
+   "setting": 0,
+   "saved": "54",
+   "se": 0,
+   "enabled": true,
+   "quiet": true,
+   "ambient": "bq0Out",
+   "peak": {
+    "se": 0,
+    "amb": 0,
+    "bqSe": 0,
+    "bqAmb": 0
+   },
+   "end": {
+    "se": 0,
+    "amb": 0,
+    "bqSe": 0,
+    "bqAmb": 0
+   }
+  },
+  {
+   "name": "戻して戸をたたく",
+   "started": [
+    26.372063492063493,
+    0.15746399760246277,
+    "running"
+   ],
+   "ended": [
+    27.640453514739228,
+    0.15746399760246277,
+    "running"
+   ],
+   "first": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "last": [
+    0,
+    0,
+    3.264284436136937e-05,
+    0.001391041287682755
+   ],
+   "count": 31,
+   "peakAtOutput": 0.007322590037534552,
+   "endAtOutput": 0.0013137624046601459,
+   "id": "bq_ch1_ep1_prologue",
+   "step": 20,
+   "setting": 54,
+   "saved": "54",
+   "se": 0,
+   "enabled": true,
+   "quiet": true,
+   "ambient": "bq0Room",
+   "peak": {
+    "se": 0,
+    "amb": 0,
+    "bqSe": 0.00855924535216856,
+    "bqAmb": 0.001391041287682755
+   },
+   "end": {
+    "se": 0,
+    "amb": 0,
+    "bqSe": 5.84405263704213e-05,
+    "bqAmb": 0.001391041287682755
+   }
+  },
+  {
+   "name": "全体の消音",
+   "started": null,
+   "ended": null,
+   "first": [
+    0,
+    0,
+    2.9096049526520052e-05,
+    0.0012825371591329124
+   ],
+   "last": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "count": 20,
+   "peakAtOutput": 0.0012038240783514493,
+   "endAtOutput": 0,
+   "id": "bq_ch1_ep1_prologue",
+   "step": 20,
+   "setting": 54,
+   "saved": "54",
+   "se": 0,
+   "enabled": false,
+   "quiet": true,
+   "ambient": "none",
+   "peak": {
+    "se": 0,
+    "amb": 0,
+    "bqSe": 2.9096049526520052e-05,
+    "bqAmb": 0.0012850624824171737
+   },
+   "end": {
+    "se": 0,
+    "amb": 0,
+    "bqSe": 0,
+    "bqAmb": 0
+   }
+  },
+  {
+   "name": "消音を解除",
+   "started": [
+    29.062675736961452,
+    0.15746399760246277,
+    "running"
+   ],
+   "ended": [
+    29.860861678004536,
+    0.15746399760246277,
+    "running"
+   ],
+   "first": [
+    0,
+    0,
+    0,
+    0.00037921747239078133
+   ],
+   "last": [
+    0,
+    0,
+    0,
+    0.0017069041041805901
+   ],
+   "count": 21,
+   "peakAtOutput": 0.0018740557185843135,
+   "endAtOutput": 0.0018273451317789556,
+   "id": "bq_ch1_ep1_prologue",
+   "step": 20,
+   "setting": 54,
+   "saved": "54",
+   "se": 0,
+   "enabled": true,
+   "quiet": true,
+   "ambient": "bq0Room",
+   "peak": {
+    "se": 0,
+    "amb": 0,
+    "bqSe": 0,
+    "bqAmb": 0.001921428661103992
+   },
+   "end": {
+    "se": 0,
+    "amb": 0,
+    "bqSe": 0,
+    "bqAmb": 0.0017806861345910478
+   }
+  },
+  {
+   "name": "bellFar",
+   "started": [
+    35.23047619047619,
+    0.15746399760246277,
+    "running"
+   ],
+   "ended": [
+    36.64108843537415,
+    0.15746399760246277,
+    "running"
+   ],
+   "first": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "last": [
+    0,
+    0,
+    0.0007179393855054828,
+    0
+   ],
+   "count": 33,
+   "peakAtOutput": 0.00508302926757197,
+   "endAtOutput": 0.001466981549286369,
+   "id": "bq_ch1_ep9_end",
+   "step": 3,
+   "setting": 54,
+   "saved": "54",
+   "se": 0,
+   "enabled": true,
+   "quiet": true,
+   "ambient": "none",
+   "peak": {
+    "se": 0,
+    "amb": 0,
+    "bqSe": 0.0009337204616738574,
+    "bqAmb": 0
+   },
+   "end": {
+    "se": 0,
+    "amb": 0,
+    "bqSe": 0.0008030691518299013,
+    "bqAmb": 0
+   }
+  },
+  {
+   "name": "次の行",
+   "started": [
+    38.02267573696145,
+    0.15746399760246277,
+    "running"
+   ],
+   "ended": [
+    38.76281179138322,
+    0.15746399760246277,
+    "running"
+   ],
+   "first": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "last": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "count": 19,
+   "peakAtOutput": 0,
+   "endAtOutput": 0,
+   "id": "bq_ch1_ep9_end",
+   "step": 4,
+   "setting": 54,
+   "saved": "54",
+   "se": 0,
+   "enabled": true,
+   "quiet": true,
+   "ambient": "none",
+   "peak": {
+    "se": 0,
+    "amb": 0,
+    "bqSe": 0,
+    "bqAmb": 0
+   },
+   "end": {
+    "se": 0,
+    "amb": 0,
+    "bqSe": 0,
+    "bqAmb": 0
+   }
+  },
+  {
+   "name": "whistle",
+   "started": [
+    38.93115646258504,
+    0.15746399760246277,
+    "running"
+   ],
+   "ended": [
+    40.530430839002264,
+    0.15746399760246277,
+    "running"
+   ],
+   "first": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "last": [
+    0,
+    0,
+    0.0009817559962664781,
+    0
+   ],
+   "count": 40,
+   "peakAtOutput": 0.005101164319348828,
+   "endAtOutput": 0.0010907142149400942,
+   "id": "bq_ch5_ep9_end",
+   "step": 1,
+   "setting": 54,
+   "saved": "54",
+   "se": 0,
+   "enabled": true,
+   "quiet": true,
+   "ambient": "none",
+   "peak": {
+    "se": 0,
+    "amb": 0,
+    "bqSe": 0.004731739825400276,
+    "bqAmb": 0
+   },
+   "end": {
+    "se": 0,
+    "amb": 0,
+    "bqSe": 0.0010277140941507192,
+    "bqAmb": 0
+   }
+  },
+  {
+   "name": "次の行",
+   "started": [
+    41.912018140589566,
+    0.15746399760246277,
+    "running"
+   ],
+   "ended": [
+    42.652154195011335,
+    0.15746399760246277,
+    "running"
+   ],
+   "first": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "last": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "count": 19,
+   "peakAtOutput": 0,
+   "endAtOutput": 0,
+   "id": "bq_ch5_ep9_end",
+   "step": 2,
+   "setting": 54,
+   "saved": "54",
+   "se": 0,
+   "enabled": true,
+   "quiet": true,
+   "ambient": "none",
+   "peak": {
+    "se": 0,
+    "amb": 0,
+    "bqSe": 0,
+    "bqAmb": 0
+   },
+   "end": {
+    "se": 0,
+    "amb": 0,
+    "bqSe": 0,
+    "bqAmb": 0
+   }
+  },
+  {
+   "name": "窓と足音の間でスキップ",
+   "started": [
+    49.42077097505669,
+    0.15746399760246277,
+    "running"
+   ],
+   "ended": [
+    50.69206349206349,
+    0.15746399760246277,
+    "running"
+   ],
+   "first": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "last": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "count": 29,
+   "peakAtOutput": 0,
+   "endAtOutput": 0,
+   "step": null,
+   "setting": 54,
+   "saved": "54",
+   "se": 0,
+   "enabled": true,
+   "quiet": true,
+   "ambient": "none",
+   "peak": {
+    "se": 0,
+    "amb": 0,
+    "bqSe": 0,
+    "bqAmb": 0
+   },
+   "end": {
+    "se": 0,
+    "amb": 0,
+    "bqSe": 0,
+    "bqAmb": 0
+   }
+  }
+ ],
+ "errors": []
+}

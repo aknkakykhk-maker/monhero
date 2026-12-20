@@ -1,0 +1,289 @@
+{
+ "W": 390,
+ "H": 844,
+ "result": {
+  "tones": [
+   54,
+   30,
+   100,
+   20,
+   54,
+   100
+  ],
+  "before": "54",
+  "after": "54",
+  "trace": [
+   {
+    "kind": "鳴り始め",
+    "enabled": true,
+    "setting": 54,
+    "peak": [
+     0.003712140075428988,
+     0.004855767761151782,
+     0,
+     0
+    ],
+    "ticks": 24
+   },
+   {
+    "kind": "鳴っている途中に0",
+    "enabled": true,
+    "setting": 0,
+    "peak": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "ticks": 16
+   },
+   {
+    "kind": "音量0のまま次の音を指示",
+    "enabled": true,
+    "setting": 0,
+    "peak": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "ticks": 14,
+    "blocked": true
+   },
+   {
+    "kind": "鳴り始め",
+    "enabled": true,
+    "setting": 30,
+    "peak": [
+     0.0006661750912806503,
+     0.0004247612628546674,
+     0,
+     0
+    ],
+    "ticks": 24
+   },
+   {
+    "kind": "鳴っている途中に0",
+    "enabled": true,
+    "setting": 0,
+    "peak": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "ticks": 17
+   },
+   {
+    "kind": "音量0のまま次の音を指示",
+    "enabled": true,
+    "setting": 0,
+    "peak": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "ticks": 16,
+    "blocked": true
+   },
+   {
+    "kind": "鳴り始め",
+    "enabled": true,
+    "setting": 100,
+    "peak": [
+     0.023964756039046586,
+     0.012112394486979112,
+     0,
+     0
+    ],
+    "ticks": 24
+   },
+   {
+    "kind": "鳴っている途中に0",
+    "enabled": true,
+    "setting": 0,
+    "peak": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "ticks": 16
+   },
+   {
+    "kind": "音量0のまま次の音を指示",
+    "enabled": true,
+    "setting": 0,
+    "peak": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "ticks": 16,
+    "blocked": true
+   },
+   {
+    "kind": "鳴り始め",
+    "enabled": true,
+    "setting": 20,
+    "peak": [
+     0.00018320452717492716,
+     0.00013916337665386956,
+     0,
+     0
+    ],
+    "ticks": 24
+   },
+   {
+    "kind": "鳴っている途中に0",
+    "enabled": true,
+    "setting": 0,
+    "peak": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "ticks": 17
+   },
+   {
+    "kind": "音量0のまま次の音を指示",
+    "enabled": true,
+    "setting": 0,
+    "peak": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "ticks": 17,
+    "blocked": true
+   },
+   {
+    "kind": "鳴り始め",
+    "enabled": true,
+    "setting": 54,
+    "peak": [
+     0.003712140075428988,
+     0.003352210687779807,
+     0,
+     0
+    ],
+    "ticks": 25
+   },
+   {
+    "kind": "鳴っている途中に0",
+    "enabled": true,
+    "setting": 0,
+    "peak": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "ticks": 16
+   },
+   {
+    "kind": "音量0のまま次の音を指示",
+    "enabled": true,
+    "setting": 0,
+    "peak": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "ticks": 17,
+    "blocked": true
+   },
+   {
+    "kind": "鳴り始め",
+    "enabled": true,
+    "setting": 100,
+    "peak": [
+     0.023574532133176094,
+     0.018134330816077644,
+     0,
+     0
+    ],
+    "ticks": 22
+   },
+   {
+    "kind": "鳴っている途中に0",
+    "enabled": true,
+    "setting": 0,
+    "peak": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "ticks": 16
+   },
+   {
+    "kind": "音量0のまま次の音を指示",
+    "enabled": true,
+    "setting": 0,
+    "peak": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "ticks": 17,
+    "blocked": true
+   },
+   {
+    "kind": "全体消音の直前",
+    "enabled": true,
+    "setting": 54,
+    "peak": [
+     0.0036286858215254865,
+     0.0019353967398250632,
+     0,
+     0
+    ],
+    "ticks": 22
+   },
+   {
+    "kind": "全体消音中",
+    "enabled": false,
+    "setting": 54,
+    "peak": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "ticks": 16
+   },
+   {
+    "kind": "全体消音を解除",
+    "enabled": true,
+    "setting": 54,
+    "peak": [
+     0,
+     0.002280123090952378,
+     0,
+     0
+    ],
+    "ticks": 17
+   },
+   {
+    "kind": "部屋を出る",
+    "enabled": true,
+    "setting": 54,
+    "peak": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "ticks": 17
+   }
+  ]
+ },
+ "errors": []
+}
