@@ -1,0 +1,438 @@
+{
+ "head": "da356155bdf649668c65c46d184b130f85e88994",
+ "size": "390x844",
+ "engine": "Chromium",
+ "episodes": [
+  {
+   "chapter": 1,
+   "episode": 1,
+   "lines": 62,
+   "lastIndex": 61
+  },
+  {
+   "chapter": 1,
+   "episode": 2,
+   "lines": 18,
+   "lastIndex": 17
+  },
+  {
+   "chapter": 1,
+   "episode": 3,
+   "lines": 27,
+   "lastIndex": 26
+  },
+  {
+   "chapter": 1,
+   "episode": 4,
+   "lines": 16,
+   "lastIndex": 15
+  },
+  {
+   "chapter": 1,
+   "episode": 5,
+   "lines": 16,
+   "lastIndex": 15
+  },
+  {
+   "chapter": 1,
+   "episode": 6,
+   "lines": 25,
+   "lastIndex": 24
+  },
+  {
+   "chapter": 1,
+   "episode": 7,
+   "lines": 11,
+   "lastIndex": 10
+  },
+  {
+   "chapter": 1,
+   "episode": 8,
+   "lines": 15,
+   "lastIndex": 14
+  },
+  {
+   "chapter": 1,
+   "episode": 9,
+   "lines": 30,
+   "lastIndex": 29
+  },
+  {
+   "chapter": 1,
+   "episode": 10,
+   "lines": 26,
+   "lastIndex": 25
+  },
+  {
+   "chapter": 2,
+   "episode": 1,
+   "lines": 30,
+   "lastIndex": 29
+  },
+  {
+   "chapter": 2,
+   "episode": 2,
+   "lines": 18,
+   "lastIndex": 17
+  },
+  {
+   "chapter": 2,
+   "episode": 3,
+   "lines": 24,
+   "lastIndex": 23
+  },
+  {
+   "chapter": 2,
+   "episode": 4,
+   "lines": 20,
+   "lastIndex": 19
+  },
+  {
+   "chapter": 2,
+   "episode": 5,
+   "lines": 16,
+   "lastIndex": 15
+  },
+  {
+   "chapter": 2,
+   "episode": 6,
+   "lines": 18,
+   "lastIndex": 17
+  },
+  {
+   "chapter": 2,
+   "episode": 7,
+   "lines": 16,
+   "lastIndex": 15
+  },
+  {
+   "chapter": 2,
+   "episode": 8,
+   "lines": 23,
+   "lastIndex": 22
+  },
+  {
+   "chapter": 2,
+   "episode": 9,
+   "lines": 18,
+   "lastIndex": 17
+  },
+  {
+   "chapter": 2,
+   "episode": 10,
+   "lines": 28,
+   "lastIndex": 27
+  },
+  {
+   "chapter": 3,
+   "episode": 1,
+   "lines": 35,
+   "lastIndex": 34
+  },
+  {
+   "chapter": 3,
+   "episode": 2,
+   "lines": 24,
+   "lastIndex": 23
+  },
+  {
+   "chapter": 3,
+   "episode": 3,
+   "lines": 26,
+   "lastIndex": 25
+  },
+  {
+   "chapter": 3,
+   "episode": 4,
+   "lines": 21,
+   "lastIndex": 20
+  },
+  {
+   "chapter": 3,
+   "episode": 5,
+   "lines": 23,
+   "lastIndex": 22
+  },
+  {
+   "chapter": 3,
+   "episode": 6,
+   "lines": 28,
+   "lastIndex": 27
+  },
+  {
+   "chapter": 3,
+   "episode": 7,
+   "lines": 22,
+   "lastIndex": 21
+  },
+  {
+   "chapter": 3,
+   "episode": 8,
+   "lines": 28,
+   "lastIndex": 27
+  },
+  {
+   "chapter": 3,
+   "episode": 9,
+   "lines": 32,
+   "lastIndex": 31
+  },
+  {
+   "chapter": 3,
+   "episode": 10,
+   "lines": 36,
+   "lastIndex": 35
+  },
+  {
+   "chapter": 4,
+   "episode": 1,
+   "lines": 30,
+   "lastIndex": 29
+  },
+  {
+   "chapter": 4,
+   "episode": 2,
+   "lines": 22,
+   "lastIndex": 21
+  },
+  {
+   "chapter": 4,
+   "episode": 3,
+   "lines": 21,
+   "lastIndex": 20
+  },
+  {
+   "chapter": 4,
+   "episode": 4,
+   "lines": 19,
+   "lastIndex": 18
+  },
+  {
+   "chapter": 4,
+   "episode": 5,
+   "lines": 20,
+   "lastIndex": 19
+  },
+  {
+   "chapter": 4,
+   "episode": 6,
+   "lines": 22,
+   "lastIndex": 21
+  },
+  {
+   "chapter": 4,
+   "episode": 7,
+   "lines": 22,
+   "lastIndex": 21
+  },
+  {
+   "chapter": 4,
+   "episode": 8,
+   "lines": 21,
+   "lastIndex": 20
+  },
+  {
+   "chapter": 4,
+   "episode": 9,
+   "lines": 21,
+   "lastIndex": 20
+  },
+  {
+   "chapter": 4,
+   "episode": 10,
+   "lines": 29,
+   "lastIndex": 28
+  },
+  {
+   "chapter": 5,
+   "episode": 1,
+   "lines": 30,
+   "lastIndex": 29
+  },
+  {
+   "chapter": 5,
+   "episode": 2,
+   "lines": 22,
+   "lastIndex": 21
+  },
+  {
+   "chapter": 5,
+   "episode": 3,
+   "lines": 20,
+   "lastIndex": 19
+  },
+  {
+   "chapter": 5,
+   "episode": 4,
+   "lines": 20,
+   "lastIndex": 19
+  },
+  {
+   "chapter": 5,
+   "episode": 5,
+   "lines": 20,
+   "lastIndex": 19
+  },
+  {
+   "chapter": 5,
+   "episode": 6,
+   "lines": 20,
+   "lastIndex": 19
+  },
+  {
+   "chapter": 5,
+   "episode": 7,
+   "lines": 20,
+   "lastIndex": 19
+  },
+  {
+   "chapter": 5,
+   "episode": 8,
+   "lines": 20,
+   "lastIndex": 19
+  },
+  {
+   "chapter": 5,
+   "episode": 9,
+   "lines": 25,
+   "lastIndex": 24
+  },
+  {
+   "chapter": 5,
+   "episode": 10,
+   "lines": 31,
+   "lastIndex": 30
+  },
+  {
+   "chapter": 6,
+   "episode": 1,
+   "lines": 27,
+   "lastIndex": 26
+  },
+  {
+   "chapter": 6,
+   "episode": 2,
+   "lines": 18,
+   "lastIndex": 17
+  },
+  {
+   "chapter": 6,
+   "episode": 3,
+   "lines": 23,
+   "lastIndex": 22
+  },
+  {
+   "chapter": 6,
+   "episode": 4,
+   "lines": 22,
+   "lastIndex": 21
+  },
+  {
+   "chapter": 6,
+   "episode": 5,
+   "lines": 23,
+   "lastIndex": 22
+  },
+  {
+   "chapter": 6,
+   "episode": 6,
+   "lines": 22,
+   "lastIndex": 21
+  },
+  {
+   "chapter": 6,
+   "episode": 7,
+   "lines": 18,
+   "lastIndex": 17
+  },
+  {
+   "chapter": 6,
+   "episode": 8,
+   "lines": 19,
+   "lastIndex": 18
+  },
+  {
+   "chapter": 6,
+   "episode": 9,
+   "lines": 20,
+   "lastIndex": 19
+  },
+  {
+   "chapter": 6,
+   "episode": 10,
+   "lines": 30,
+   "lastIndex": 29
+  }
+ ],
+ "portChangeOnly": [
+  2,
+  3,
+  5,
+  6
+ ],
+ "hashes": {
+  "monster-hero/data/assistants.js": "62f6ce1dd7ca80578cbbaef7171dfad09058cbc7755635f4be2c61d002a2e46f",
+  "monster-hero/game-system.compiled.js": "d6dd2699fcf091859f814122f1e4f2df4521d36f7cc6fd1a2fe4803adbf7ce69",
+  "tools/boot/quiet-boot-seed.js": "e6cb153d4f5979f259bb5b1774d59a0d8572e64293e91d7b25b569a05e7bd6ca",
+  "tools/mode/beat-quest-story-browser-check.js": "49ee6e7ace3b523ca405a81c8328c291afab07f352fb1a64761a3f7e29323dde"
+ },
+ "errors": 0,
+ "missingFaces": 0,
+ "rawNameMarks": 0,
+ "rerun": [
+  {
+   "chapter": 1,
+   "code": 0,
+   "seconds": 441,
+   "checks": 43,
+   "matchesFirstRun": true,
+   "script": "beat-quest-story-browser-check.js",
+   "sha256": "a7b13847d24b82d256e194cdffbb93d4ac8a0c7464159633f2c3eba2ba87741e"
+  },
+  {
+   "chapter": 2,
+   "code": 0,
+   "seconds": 355,
+   "checks": 43,
+   "matchesFirstRun": true,
+   "script": "port-8962.js",
+   "sha256": "245dca8a73a9455f563dfc8673e840ed4134d9a5f49294b8b53c5f6131abc53a"
+  },
+  {
+   "chapter": 3,
+   "code": 0,
+   "seconds": 449,
+   "checks": 43,
+   "matchesFirstRun": true,
+   "script": "port-8963.js",
+   "sha256": "0ed5b5a974f07f229e88c306d0c462068576f2f85d4e2dfad1e61840584d7925"
+  },
+  {
+   "chapter": 4,
+   "code": 0,
+   "seconds": 313,
+   "checks": 43,
+   "matchesFirstRun": true,
+   "script": "beat-quest-story-browser-check.js",
+   "sha256": "282983d48bd85f587d2d880eb977f229f386c083bf821a605f5c74b1e72196f2"
+  },
+  {
+   "chapter": 5,
+   "code": 0,
+   "seconds": 305,
+   "checks": 43,
+   "matchesFirstRun": true,
+   "script": "port-8962.js",
+   "sha256": "b1daa62c1fa7ff2e116348c5b8fc95988a988bfcbb0709d195e6dbba9555388a"
+  },
+  {
+   "chapter": 6,
+   "code": 0,
+   "seconds": 296,
+   "checks": 43,
+   "matchesFirstRun": true,
+   "script": "port-8963.js",
+   "sha256": "f25c27a97b1caf24d9b7b0e6d40e651d86aa23d9477ae088ddfa516617d984cd"
+  }
+ ]
+}
