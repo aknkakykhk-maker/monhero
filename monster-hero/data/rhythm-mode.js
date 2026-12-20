@@ -94056,9 +94056,10 @@ const PARANOIA_REVOLUTION_SCROLL_FX=Object.freeze([
   {at:77156,kind:'ease',from:1,to:1.12,len:1333},
   {at:93156,kind:'ease',from:1.12,to:1.3,len:2666},
   // 終わったと思わせる声。最後の一列を道の途中で待たせ、巻き戻してから16連打へ。
-  {at:99072,kind:'stop',len:6084,hold:true,quiet:true},
-  {at:105156,kind:'backHold',amount:0.15,len:666,hold:true,quiet:true},
-  {at:105822,kind:'rush',reach:0.65,peak:0.4,len:666,quiet:true},
+  // 声の間は全譜面が休符。ここでノーツを間引くと、曲選びの件数表示だけで譜面の組み立てが必要になる。
+  {at:99072,kind:'stop',len:6084,hold:true},
+  {at:105156,kind:'backHold',amount:0.15,len:666,hold:true},
+  {at:105822,kind:'rush',reach:0.65,peak:0.4,len:666},
   {at:107906,kind:'ease',from:1,to:0.1,len:2000},
 ]);
 const paranoiaRevolutionCharts=Object.freeze({
