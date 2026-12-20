@@ -820,7 +820,7 @@ function MonsterHeroGame() {
     y: 0
   });
   const ripplePoint = e => {
-    const p = RHYTHM_VIEW_ROTATION.point(e.clientX, e.clientY);
+    const p = RHYTHM_VIEW_ROTATION.framePoint(e.clientX, e.clientY);
     const rect = RHYTHM_VIEW_ROTATION.rectOf(e.currentTarget);
     return rect ? {
       x: p.x - rect.left,
@@ -3668,6 +3668,7 @@ function MonsterHeroGame() {
   const renderMonsterCardBody = ({
     masu = null,
     base,
+    listEntry = null,
     mon = undefined,
     info = undefined,
     sub = undefined,
@@ -3679,10 +3680,11 @@ function MonsterHeroGame() {
   }) => {
     if (!base) return null;
     const fused = (masu?.fusionHistory || []).length > 0;
-    const power = mon !== undefined ? mon ? monsterPowerOf(mon) : null : masu ? masuPowerOf(masu) : monsterPowerOf(base);
+    const power = mon !== undefined ? mon ? monsterPowerOf(mon) : null : listEntry ? listEntry.power : masu ? masuPowerOf(masu) : monsterPowerOf(base);
+    const progress = listEntry && masu ? normalizeMasuProgression(masu) : null;
     const iconSrc = base.iconUrl || base.imgUrl || '';
     const smallIconSrc = monsterSmallIconUrl(base);
-    const unusedTranscendPoints = masu ? normalizeMasuProgression(masu).transcendPoints : 0;
+    const unusedTranscendPoints = masu ? (progress ?? normalizeMasuProgression(masu)).transcendPoints : 0;
     return React.createElement(React.Fragment, null, React.createElement("div", {
       className: "relative shrink-0",
       style: {
@@ -3729,13 +3731,15 @@ function MonsterHeroGame() {
       count: masu.rebirthCount,
       className: "mh-rebirth-stars-overlay"
     }), masu && React.createElement(TranscendenceBadge, {
-      transcended: normalizeMasuProgression(masu).transcended,
-      soulRankStage: normalizeMasuProgression(masu).soulRankStage,
+      transcended: progress?.transcended ?? normalizeMasuProgression(masu).transcended,
+      soulRankStage: progress?.soulRankStage ?? normalizeMasuProgression(masu).soulRankStage,
       small: true
     }), badge, masu && React.createElement(SoulRankAura, {
-      soulRankStage: normalizeMasuProgression(masu).soulRankStage,
+      soulRankStage: progress?.soulRankStage ?? normalizeMasuProgression(masu).soulRankStage,
       className: "is-small"
-    })), monsterCardName(masu ? masu.name : base.name, nameBand ? 'text-white' : masu ? 'text-pink-200' : 'text-white', nameBand), monsterCardInfo(info !== undefined ? info : masu ? monsterCardBond(masuBondLevelInfo(masu), normalizeMasuProgression(masu).levelCap) : null, monsterCardSub(sub !== undefined ? sub : null)), monsterCardPower(power), monsterCardStatus(status), extra);
+    })), monsterCardName(masu ? masu.name : base.name, nameBand ? 'text-white' : masu ? 'text-pink-200' : 'text-white', nameBand), monsterCardInfo(info !== undefined ? info : masu ? monsterCardBond(listEntry ? {
+      level: listEntry.bondLevel
+    } : masuBondLevelInfo(masu), progress?.levelCap ?? normalizeMasuProgression(masu).levelCap) : null, monsterCardSub(sub !== undefined ? sub : null)), monsterCardPower(power), monsterCardStatus(status), extra);
   };
   const getDistAptitude = (mon, slotIdx) => mon && mon.distAptitude && mon.distAptitude[slotIdx] || 'C';
   const PRO_MON_ROW_ART_BOX = {
@@ -9574,10 +9578,46 @@ function MonsterHeroGame() {
     return categoryMatch && (!!flags.reborn || !reborn);
   };
   const monsterEntryMatchesLineage = e => monsterLineageFilter === 'all' || monsterLineageOf(e.baseId).main.id === monsterLineageFilter;
-  const unifiedMonsterEntriesSingleType = useMemo(() => sortMonsterEntries(buildUnifiedMonsterEntries(unlockedMonsterIds, masuMons, monsterRosterIds)).filter(e => monsterEntryMatchesDisplayFlags(e, monsterDisplayFlags, {
+  const monsterListEntries = useMemo(() => buildUnifiedMonsterEntries(unlockedMonsterIds, masuMons, monsterRosterIds), [unlockedMonsterIds, masuMons, monsterRosterIds]);
+  const draftMonsterEntries = useMemo(() => {
+    if (draftMonsterRoster === monsterRosterIds) return monsterListEntries;
+    const selected = new Set(draftMonsterRoster);
+    return monsterListEntries.map(e => {
+      const active = selected.has(e.entryId);
+      return e.active === active ? e : {
+        ...e,
+        active
+      };
+    });
+  }, [monsterListEntries, monsterRosterIds, draftMonsterRoster]);
+  const renderRosterBody = e => e.type === 'base' ? renderMonsterCardBody({
+    base: e.base,
+    listEntry: e,
+    big: true,
+    info: React.createElement("div", {
+      className: "text-[11px] text-slate-400 font-bold text-center leading-none"
+    }, "ベースモン")
+  }) : renderMonsterCardBody({
+    masu: e.masu,
+    base: e.base,
+    listEntry: e,
+    big: true
+  });
+  const rosterOpen = gameState === 'ROSTER' && rosterTab === 'monster';
+  const rosterBodies = useMemo(() => {
+    if (!rosterOpen) return null;
+    const bodies = new Map();
+    for (const e of monsterListEntries) {
+      if (monsterEntryMatchesLineage(e) && monsterEntryMatchesDisplayFlags(e, monsterDisplayFlags)) {
+        bodies.set(e.masu || e.base, renderRosterBody(e));
+      }
+    }
+    return bodies;
+  }, [rosterOpen, monsterListEntries, monsterDisplayFlags, monsterLineageFilter, lockedMasuIds, rebirthLockedMasuIds]);
+  const unifiedMonsterEntriesSingleType = useMemo(() => sortMonsterEntries(monsterListEntries).filter(e => monsterEntryMatchesDisplayFlags(e, monsterDisplayFlags, {
     ignoreTypeFlags: true
-  }) && monsterEntryMatchesLineage(e)), [unlockedMonsterIds, masuMons, monsterRosterIds, monsterSortKey, monsterSortDir, monsterDisplayFlags, monsterLineageFilter]);
-  const unifiedMonsterEntriesDraft = useMemo(() => sortMonsterEntries(buildUnifiedMonsterEntries(unlockedMonsterIds, masuMons, draftMonsterRoster)).filter(e => monsterEntryMatchesDisplayFlags(e, monsterDisplayFlags) && monsterEntryMatchesLineage(e)), [unlockedMonsterIds, masuMons, draftMonsterRoster, monsterSortKey, monsterSortDir, monsterDisplayFlags, monsterLineageFilter]);
+  }) && monsterEntryMatchesLineage(e)), [monsterListEntries, monsterSortKey, monsterSortDir, monsterDisplayFlags, monsterLineageFilter]);
+  const unifiedMonsterEntriesDraft = useMemo(() => sortMonsterEntries(draftMonsterEntries).filter(e => monsterEntryMatchesDisplayFlags(e, monsterDisplayFlags) && monsterEntryMatchesLineage(e)), [draftMonsterEntries, monsterSortKey, monsterSortDir, monsterDisplayFlags, monsterLineageFilter]);
   const renderMonsterSortFilterBar = ({
     singleType
   } = {}) => {
@@ -33942,13 +33982,7 @@ function MonsterHeroGame() {
           onClick: () => toggleDraftMonster(e.entryId),
           style: MONSTER_CARD_STYLE,
           className: MB_CARD_CLASS
-        }, renderMonsterCardBody({
-          base: m,
-          big: true,
-          info: React.createElement("div", {
-            className: "text-[11px] text-slate-400 font-bold text-center leading-none"
-          }, "ベースモン")
-        }), selected && React.createElement("span", {
+        }, rosterBodies.get(e.masu || e.base) || renderRosterBody(e), selected && React.createElement("span", {
           className: "mh-mb-check",
           "aria-hidden": "true"
         }, React.createElement(Check, {
@@ -33967,7 +34001,6 @@ function MonsterHeroGame() {
         })));
       }
       const masu = e.masu,
-        base = e.base,
         selected = e.active;
       return React.createElement("div", {
         key: e.key,
@@ -33978,11 +34011,7 @@ function MonsterHeroGame() {
         onClick: () => toggleDraftMonster(e.entryId),
         style: MONSTER_CARD_STYLE,
         className: `${MB_CARD_CLASS} is-masu`
-      }, renderMonsterCardBody({
-        masu,
-        base,
-        big: true
-      }), selected && React.createElement("span", {
+      }, rosterBodies.get(e.masu || e.base) || renderRosterBody(e), selected && React.createElement("span", {
         className: "mh-mb-check",
         "aria-hidden": "true"
       }, React.createElement(Check, {
@@ -34145,19 +34174,21 @@ function MonsterHeroGame() {
       singleType: true
     }), React.createElement("div", {
       className: SCREEN_LIST_CLASS
-    }, unifiedMonsterEntriesSingleType.filter(e => e.type === 'base').length === 0 && React.createElement(ScreenEmpty, {
-      emoji: "🔍",
-      lines: [jaWrap('表示するベースモンがいません。'), React.createElement("span", {
-        style: JA_LABEL_STYLE
-      }, jaWrap('上の「表示」「種族」で絞り込みを見直してください。'))]
-    }), (() => {
+    }, (() => {
       const baseEntries = unifiedMonsterEntriesSingleType.filter(e => e.type === 'base');
+      const counts = new Map();
+      for (const ms of masuMons) counts.set(ms.baseId, (counts.get(ms.baseId) || 0) + 1);
       const baseAnyActive = monsterDisplayFlags.active && baseEntries.some(e => e.active);
-      return React.createElement("div", {
+      return React.createElement(React.Fragment, null, baseEntries.length === 0 && React.createElement(ScreenEmpty, {
+        emoji: "🔍",
+        lines: [jaWrap('表示するベースモンがいません。'), React.createElement("span", {
+          style: JA_LABEL_STYLE
+        }, jaWrap('上の「表示」「種族」で絞り込みを見直してください。'))]
+      }), React.createElement("div", {
         className: "grid grid-cols-3 gap-2 pb-4"
       }, baseEntries.map(e => {
         const m = e.base;
-        const masuCount = masuMons.filter(ms => ms.baseId === m.id).length;
+        const masuCount = counts.get(m.id) || 0;
         return React.createElement("button", {
           key: e.key,
           type: "button",
@@ -34167,6 +34198,7 @@ function MonsterHeroGame() {
           className: `${MB_CARD_CLASS} is-tap`
         }, renderMonsterCardBody({
           base: m,
+          listEntry: e,
           big: true,
           info: React.createElement("div", {
             className: `text-[11px] font-bold text-center leading-none whitespace-nowrap ${masuCount > 0 ? 'text-pink-300' : 'text-slate-500'}`
@@ -34175,7 +34207,7 @@ function MonsterHeroGame() {
             className: `text-[11px] font-black leading-none ${e.active ? 'text-indigo-200' : 'invisible'}`
           }, "編成中") : null
         }));
-      }));
+      })));
     })())), gameState === 'PASTURE_SETTINGS' && (() => {
       const pastureEntries = sortMonsterEntries(buildUnifiedMonsterEntries([], masuMons, monsterRosterIds)).filter(e => e.type === 'masu' && monsterEntryMatchesDisplayFlags(e, monsterDisplayFlags) && monsterEntryMatchesLineage(e));
       return React.createElement("div", {

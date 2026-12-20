@@ -506,6 +506,7 @@
 { band:true, fxText:'隊長が紙を差し出す。小さな手のひらが赤いインクに触れた。ぺたん。隊長の鼻に、手の形がくっきり付いた', holdMs:3000 },
 { who:'mua', e:'excited', t:'あはっ、鼻、真っ赤ぢゃん🤣ｗ' },
 { band:true, fxText:'隊長は鼻を押さえて、船へ駆けだした。帽子の中で鈴が跳ねる。音を吸い上げる黒い五本の線が空へ伸びた', holdMs:3000 },
+{ who:'npc_minion_boss', e:'normal', t:'歌が消えんように、ひとつ残らずしまっておけとの仰せだ！' },
 { who:'takt', e:'normal', t:'いけません！ あの線が雲まで届くと、島の歌が持っていかれます' },
 ```
 
@@ -537,7 +538,9 @@
 ```
 { band:true, fxText:'帽子が飛んだ。ピン、と黒い線が切れる。宙に跳ねた鈴を受け止めたのは、赤い手のひらだった', holdMs:2500 },
 { who:'npc_minion_boss', e:'troubled', t:'お、覚えておけ！ ……そこの船、待ってくれえ！' },
-{ bg:'bq_town_shop', band:true, memory:true, figOut:true, fxText:'道具屋で、もちまるが鍵束を掛け釘に戻した', holdMs:2500 },
+{ bg:'bq_town_shop', who:'bq0_mochimaru', e:'normal', fxText:'道具屋で、もちまるが鍵束を掛け釘に戻した', memory:true, figOut:true, holdMs:2500, t:'外に出た人が帰ってこられるように、鍵はかけないっちー' },
+{ band:true, fxText:'お父さんは、両手にパンを抱えて帰ると、ひじで戸を、とん、とん。みゅあはいつも、ひじで返す', memory:true, figOut:true, holdMs:2500 },
+{ band:true, fxText:'その朝は、みゅあのほうから、とん、とん。もちまるも耳を戸につけた', memory:true, figOut:true, holdMs:2500 },
 { who:'bq0_young_mua', e:'normal', memory:true, figOut:true, t:'だったら、お父さんも、帰ってきたら入れるね' },
 { bg:'<island_quay・仮>', who:'mua', e:'happy', t:'パンドラ、ナイス〜！ ね、その鈴、みんなの箱に戻そっか' },
 { band:true, fxText:'みゅあが手を伸ばすと、パンドラは鈴を抱いて身をすくめた。がちゃん。島じゅうの宝箱に鍵が掛かった', holdMs:3000 },
