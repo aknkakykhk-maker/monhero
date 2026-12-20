@@ -159,6 +159,34 @@ assert.ok(core(many).length>8);
 assert.equal(kind(many,1500,'L'),'SKY_A');
 assert.equal(kind(many,2000,'R'),'SKY_G');
 
+// 色の組を覚えても、曲の途中で配色を変えたときや元に戻したときに旧色を使わない。
+{
+  const mix=vm.runInContext('rhythmSkySlideMixRgb',context);
+  const colors={ground:'10,61,170',air:'255,42,115'};
+  for(const ground of ['10,61,170','208,84,0','10,61,170']){
+    colors.ground=ground;
+    for(const k of [0,.13,.5,.87,1]){
+      const g=ground.split(',').map(Number),a=colors.air.split(',').map(Number);
+      assert.equal(mix(colors,k),g.map((v,i)=>Math.round(v+(a[i]-v)*k)).join(','));
+    }
+  }
+  assert.equal(mix({rgb:'90,21,8'},.36),'90,21,8');
+}
+// 長いスライドも、節の直前・ちょうど・直後に先頭からたどった場合と同じ四角を描く。
+{
+  const quads=vm.runInContext('rhythmSlideSegmentQuads',context);
+  const rect={width:844,height:390};
+  for(const n of [many,slide(Array(20).fill(0))]){
+    const ordered={...n,_rhythmSlideRenderPoints:Object.freeze(n.slidePoints.slice())};
+    for(const t of [0,1000,5499,5500,5501,n.endTimeMs-1,n.endTimeMs]){
+      const travel={visualTime:t,travelMs:820,spawnY:-20,travelPx:310};
+      const expected=quads(n,t,travel,rect,10);
+      if(t===5500)assert.ok(expected.length);
+      assert.deepEqual(quads(ordered,t,travel,rect,10),expected);
+    }
+  }
+}
+
 assert.equal(camera([{type:'TAP',timeMs:1000}]),null);
 // 作成時の秒数を実際の描画と照合。左右で相殺する同時スライド・短い帯・曲の途中で切れる版も含む。
 {

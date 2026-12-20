@@ -503,6 +503,10 @@
       [data-eclipse-move] :is([data-rhythm-lane-svg],[data-eclipse-air],[data-rhythm-note-canvas],[data-rhythm-hit-layer],[data-rhythm-lane-cover],[data-rhythm-judgment-band]){
         transform-origin:50% 50%}
       [data-eclipse-move] [data-eclipse-scene],[data-eclipse-move] :is([data-rhythm-lane-svg],[data-eclipse-air],[data-rhythm-note-canvas]){will-change:transform}
+      /* 動く月蝕だけ、判定線の光と目盛りを描き直さずに傾けられるようにする。
+         位置を測る親の箱や、下にある判定の帯はそのまま。 */
+      [data-eclipse-move] [data-rhythm-judgment-line]::before,
+      [data-eclipse-move] [data-rhythm-judgment-line]::after{will-change:transform}
       /* 左右のマスモンの背後に空中の縁を通す。コンボ・ライフは水平のまま。 */
       [data-rhythm-eclipse] [data-rhythm-side-monsters]{z-index:3}
       [data-rhythm-eclipse] [data-rhythm-cutin]{z-index:4}

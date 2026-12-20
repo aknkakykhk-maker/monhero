@@ -5792,6 +5792,7 @@ function RhythmWatchLaneRoad({
       const rect = travel.rect;
       if (camera && pos.known) camera.draw(host, vis, rect);
       const ready = renderer.begin(rect, {
+        hasSky: !eclipse || skyChart,
         nowMs: performance.now(),
         effect: settings.effectAmount,
         lightweight: settings.lightweightMode,

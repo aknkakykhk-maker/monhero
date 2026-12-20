@@ -115,7 +115,46 @@ const NOTES=[
     check('モンスターノーツは金(赤 > 青)',by('MONSTER').r>by('MONSTER').b,`rgb(${by('MONSTER').r},${by('MONSTER').g},${by('MONSTER').b})`);
     console.log(`  1フレームの JS 時間(${NOTES.length}ノーツ・Chromium): 中央値 ${result.jsMedianMs.toFixed(2)}ms / 上位5% ${result.jsP95Ms.toFixed(2)}ms`);
     check('1フレームの JS 時間が 4ms 未満(中央値)',result.jsMedianMs<4,`${result.jsMedianMs.toFixed(2)}ms`);
+    // 地上だけの譜面で省いた影の重なりの計算が、空中のある譜面に戻るか。同じ描き手で続けて比べる。
+    const shadow=await page.evaluate(()=>{
+      const canvas=document.createElement('canvas'),r=rhythmBuildCanvasRenderer(),rect={width:320,height:240};
+      r.attach(canvas,{eclipse:true});
+      const draw=(hasSky,withAir)=>{
+        r.begin(rect,{hasSky,nowMs:1000,dpr:1});
+        for(const skyHeight of withAir?[0,1]:[0]){
+          const n={type:'TAP',timeMs:1000,lane:2,skyHeight};
+          r.drawNote(n,rhythmNoteCanvasGeometry(n,158,n.lane,rect,20),{});
+        }
+        r.end();
+        return canvas.toDataURL();
+      };
+      const ground=draw(undefined,false),simple=draw(false,false);
+      const both=draw(true,true);
+      // 空中があるのに意図的に省いた場合とは、影の濃さに差が出る。
+      return {same:ground===simple,visible:ground!==both,overlap:both!==draw(false,true),restore:both===draw(undefined,true)};
+    });
+    check('地上の絵は同じで、空中を描くときは重なった影が薄くなる',shadow.same&&shadow.visible&&shadow.overlap&&shadow.restore,JSON.stringify(shadow));
     if(shotPath){await page.screenshot({path:shotPath});console.log(`  描いた絵: ${shotPath}`);}
+    await page.addScriptTag({url:'/monster-hero/data/rhythm-lane-svg.js'});
+    const line=await page.evaluate(()=>{
+      const area=document.getElementById('area'),el=area.querySelector('[data-rhythm-judgment-line]');
+      const parts=['::before','::after'];
+      const hints=()=>parts.map(p=>getComputedStyle(el,p).willChange).join(',');
+      const look=()=>parts.map(p=>{
+        const s=getComputedStyle(el,p);
+        return [s.backgroundImage,s.boxShadow,s.width,s.height,s.opacity].join('|');
+      }).join('/');
+      const classic=hints();
+      area.dataset.rhythmEclipse='1';
+      const still=hints(),art=look(),base=el.getBoundingClientRect().y;
+      area.dataset.eclipseMove='1';
+      const bank='matrix(1, 0.025, 0, 1, 0, 0)';
+      el.style.setProperty('--mh-eclipse-bank',bank);
+      return {classic,still,moving:hints(),same:look()===art&&el.getBoundingClientRect().y===base,
+        tilt:parts.every(p=>getComputedStyle(el,p).transform===bank)};
+    });
+    check('動く月蝕だけが判定線と目盛りの移動を準備し、色・影・寸法と判定位置を保つ',
+      line.classic==='auto,auto'&&line.still==='auto,auto'&&line.moving==='transform,transform'&&line.same&&line.tilt&&errors.length===0,JSON.stringify({line,errors}));
   }catch(error){check('実行中にエラー',false,String(error));}
   finally{if(browser)await browser.close();server.close();}
   console.log(failed?`\n${failed}件のNGがあります`:'\nOK: canvas 版のノーツ描画');

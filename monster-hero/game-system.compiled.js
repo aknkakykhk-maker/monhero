@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 771079ac0b7abc75
+// source-sha256: f5cec932817c5257
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -57257,6 +57257,7 @@ const RhythmTapTest = ({
       const placeable = !!travel && travel.ready !== false;
       if (placeable && eclipseCamRef.current) eclipseCamRef.current.draw(playAreaRef.current, visualTime, travel.rect);
       const canvasReady = canvasNotes && placeable && RHYTHM_CANVAS_RENDERER.begin(travel.rect, {
+        hasSky: skyChart,
         nowMs: frameNowMs,
         effect: settings.effectAmount,
         lightweight: settings.lightweightMode,
@@ -57386,7 +57387,8 @@ const RhythmTapTest = ({
           note._rhythmCanvasSettled = true;
           return;
         }
-        const progress = 1 - (rhythmScrollPos(note.timeMs, note.scrollGroup) - rhythmScrollPos(visualTime, note.scrollGroup)) / travelMs,
+        const scrollNow = rhythmScrollPos(visualTime, note.scrollGroup);
+        const progress = 1 - (rhythmScrollPos(note.timeMs, note.scrollGroup) - scrollNow) / travelMs,
           visible = failedTrail || note.activePointerId !== null || progress >= -.1 && progress <= 1.18;
         if (!visible || !travel || !canvasReady) return;
         perfDrawn++;
@@ -57394,21 +57396,25 @@ const RhythmTapTest = ({
         if (note.type === 'HOLD' && note.activePointerId !== null) yPx = travel.judgmentY;
         if (clearFlash) yPx = travel.judgmentY;
         yPx = Math.round(yPx);
-        const releaseTargetMs = rhythmReleaseTargetMs(note),
-          releaseProgress = 1 - (rhythmScrollPos(releaseTargetMs, note.scrollGroup) - rhythmScrollPos(visualTime, note.scrollGroup)) / travelMs,
-          releaseYpx = Math.round(travel.spawnY + rhythmProjectTravelProgress(releaseProgress) * travel.travelPx),
-          bodyPx = Math.max(0, yPx - releaseYpx);
         const hasBody = rhythmNoteHasBody(note);
+        let releaseYpx = null,
+          bodyPx = 0;
+        if (hasBody) {
+          const releaseTargetMs = rhythmReleaseTargetMs(note),
+            releaseProgress = 1 - (rhythmScrollPos(releaseTargetMs, note.scrollGroup) - scrollNow) / travelMs;
+          releaseYpx = Math.round(travel.spawnY + rhythmProjectTravelProgress(releaseProgress) * travel.travelPx);
+          bodyPx = Math.max(0, yPx - releaseYpx);
+        }
         const activeSlideLane = RHYTHM_GESTURE_RUNTIME.slideVisualLaneForIndex(note.index),
           visualLane = activeSlideLane === null ? note.lane : activeSlideLane;
-        const geo = rhythmNoteCanvasGeometry(note, yPx, visualLane, travel.rect, travel.noteHeight, hasBody ? releaseYpx : null, {
+        const geo = rhythmNoteCanvasGeometry(note, yPx, visualLane, travel.rect, travel.noteHeight, releaseYpx, {
           chartNowMs: songTimeMs - settings.judgmentTimingOffsetMs,
           visualTime,
           travelMs,
           spawnY: travel.spawnY,
           travelPx: travel.travelPx,
           gpu: gpuBandNow
-        }, hasBody ? bodyPx : 0);
+        }, bodyPx);
         const monster = !!monsterForNote(note);
         const depthScale = Math.round((0.56 + geo.scale * .44) * 100) / 100,
           brightness = Math.round((0.72 + geo.scale * .28) * 100) / 100;
@@ -141776,6 +141782,7 @@ function RhythmWatchLaneRoad({
       const rect = travel.rect;
       if (camera && pos.known) camera.draw(host, vis, rect);
       const ready = renderer.begin(rect, {
+        hasSky: !eclipse || skyChart,
         nowMs: performance.now(),
         effect: settings.effectAmount,
         lightweight: settings.lightweightMode,

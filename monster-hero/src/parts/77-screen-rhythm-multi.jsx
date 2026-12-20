@@ -3688,7 +3688,7 @@ function RhythmWatchLaneRoad({ chart, song = null, wide = false, onWaiting, onFa
       const jm = v.judged[v.focus] || null;
       const rect = travel.rect;
       if (camera && pos.known) camera.draw(host, vis, rect);
-      const ready = renderer.begin(rect, { nowMs: performance.now(), effect: settings.effectAmount, lightweight: settings.lightweightMode, maxDpr: 2, sizeScale: (Number(settings.noteSize) || 100) / 100, ...rhythmFxRenderOptions(settings) });
+      const ready = renderer.begin(rect, { hasSky: !eclipse || skyChart, nowMs: performance.now(), effect: settings.effectAmount, lightweight: settings.lightweightMode, maxDpr: 2, sizeScale: (Number(settings.noteSize) || 100) / 100, ...rhythmFxRenderOptions(settings) });
       let shown = null;
       if (ready && pos.known) {
         const horizon = vis + travelMs * (hasTable ? 4 : 1.2);

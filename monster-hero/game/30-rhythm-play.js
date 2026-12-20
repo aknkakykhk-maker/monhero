@@ -6444,6 +6444,7 @@ const RhythmTapTest = ({
       const placeable = !!travel && travel.ready !== false;
       if (placeable && eclipseCamRef.current) eclipseCamRef.current.draw(playAreaRef.current, visualTime, travel.rect);
       const canvasReady = canvasNotes && placeable && RHYTHM_CANVAS_RENDERER.begin(travel.rect, {
+        hasSky: skyChart,
         nowMs: frameNowMs,
         effect: settings.effectAmount,
         lightweight: settings.lightweightMode,
@@ -6573,7 +6574,8 @@ const RhythmTapTest = ({
           note._rhythmCanvasSettled = true;
           return;
         }
-        const progress = 1 - (rhythmScrollPos(note.timeMs, note.scrollGroup) - rhythmScrollPos(visualTime, note.scrollGroup)) / travelMs,
+        const scrollNow = rhythmScrollPos(visualTime, note.scrollGroup);
+        const progress = 1 - (rhythmScrollPos(note.timeMs, note.scrollGroup) - scrollNow) / travelMs,
           visible = failedTrail || note.activePointerId !== null || progress >= -.1 && progress <= 1.18;
         if (!visible || !travel || !canvasReady) return;
         perfDrawn++;
@@ -6581,21 +6583,25 @@ const RhythmTapTest = ({
         if (note.type === 'HOLD' && note.activePointerId !== null) yPx = travel.judgmentY;
         if (clearFlash) yPx = travel.judgmentY;
         yPx = Math.round(yPx);
-        const releaseTargetMs = rhythmReleaseTargetMs(note),
-          releaseProgress = 1 - (rhythmScrollPos(releaseTargetMs, note.scrollGroup) - rhythmScrollPos(visualTime, note.scrollGroup)) / travelMs,
-          releaseYpx = Math.round(travel.spawnY + rhythmProjectTravelProgress(releaseProgress) * travel.travelPx),
-          bodyPx = Math.max(0, yPx - releaseYpx);
         const hasBody = rhythmNoteHasBody(note);
+        let releaseYpx = null,
+          bodyPx = 0;
+        if (hasBody) {
+          const releaseTargetMs = rhythmReleaseTargetMs(note),
+            releaseProgress = 1 - (rhythmScrollPos(releaseTargetMs, note.scrollGroup) - scrollNow) / travelMs;
+          releaseYpx = Math.round(travel.spawnY + rhythmProjectTravelProgress(releaseProgress) * travel.travelPx);
+          bodyPx = Math.max(0, yPx - releaseYpx);
+        }
         const activeSlideLane = RHYTHM_GESTURE_RUNTIME.slideVisualLaneForIndex(note.index),
           visualLane = activeSlideLane === null ? note.lane : activeSlideLane;
-        const geo = rhythmNoteCanvasGeometry(note, yPx, visualLane, travel.rect, travel.noteHeight, hasBody ? releaseYpx : null, {
+        const geo = rhythmNoteCanvasGeometry(note, yPx, visualLane, travel.rect, travel.noteHeight, releaseYpx, {
           chartNowMs: songTimeMs - settings.judgmentTimingOffsetMs,
           visualTime,
           travelMs,
           spawnY: travel.spawnY,
           travelPx: travel.travelPx,
           gpu: gpuBandNow
-        }, hasBody ? bodyPx : 0);
+        }, bodyPx);
         const monster = !!monsterForNote(note);
         const depthScale = Math.round((0.56 + geo.scale * .44) * 100) / 100,
           brightness = Math.round((0.72 + geo.scale * .28) * 100) / 100;
