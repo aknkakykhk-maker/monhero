@@ -49,12 +49,41 @@ function prProblems(pr, checks, now, staleMin = STALE_MIN) {
   return why;
 }
 
+// 最新の main が成功しても、その前の夜に拾った未解決の検査は残る。
+// 検査結果に「元から」と出すのと同じ修正依頼を読む。種類ごとに同じページを取り直さない。
+function openRepairs(get, now) {
+  const { findOpen } = require('../main-failures');
+  const pages = new Map();
+  const read = path => {
+    if (!pages.has(path)) pages.set(path, get(path));
+    const items = pages.get(path);
+    if (!Array.isArray(items)) throw Error('修正依頼を取得できません');
+    return items;
+  };
+  try {
+    const result = [];
+    for (const [kind, name] of [['build', 'ビルド'], ['collection', '夜の集計'], ['nightly', '夜の検査']]) {
+      const issue = findOpen(kind, read);
+      if (!issue) continue;
+      const { number, state } = issue;
+      const item = [...pages.values()].flat().find(i => i.number === number);
+      const min = minutesAgo(state.since, now);
+      if (!Number.isFinite(min) || !Array.isArray(state.failures) || !Number.isInteger(item.comments))
+        throw Error('修正依頼の形式が違います');
+      result.push({ number, name, min, count: state.failures.length + Number(!!state.perf),
+        comments: item.comments, owners: item.assignees.map(a => a.login) });
+    }
+    return result;
+  } catch { return null; }
+}
+
 function collect() {
   const now = Date.now();
   const slug = (spawnSync('git', ['remote', 'get-url', 'origin'], { cwd: ROOT, encoding: 'utf8' }).stdout.match(/github\.com[:/]([^/]+\/[^/.\s]+)/) || [])[1];
   const out = { ok: !!slug, prs: [], main: [], todo: '', sync: '', today: null };
   if (!slug) return out;
 
+  out.repairs = openRepairs(path => gh('repos/' + slug + '/' + path), now);
   // A 開いている PR
   const open = gh(`repos/${slug}/pulls?state=open&per_page=50`) || [];
   for (const p of open.slice(0, 30)) {
@@ -109,13 +138,22 @@ function format(o) {
   if (act.length) { L.push('## A 開いている PR(上から)'); for (const p of act.slice(0, 8)) L.push(`- #${p.n} ${cut(p.title, 44)} [${p.branch}] 作って ${p.age} 分: ${p.why.map(x => x.t).join(' / ')}`); if (act.length > 8) L.push(`  ほか ${act.length - 8} 本(--json)`); }
   if (old.length) L.push(`- 古い PR(1日超・${old.length} 本): ${old.slice(0, 10).map(p => '#' + p.n).join(' ')} → 今の main に同じ物があるか確かめ、閉じるか main から作り直す(そのままマージしない)`);
   if (o.main.length) { L.push('## B main の CI が NG(各部の「元からか」の確かめ直しの元。先に直す)'); for (const m of o.main.slice(0, 4)) L.push(`- ${m.name}=${m.conclusion} ${m.min} 分前「${m.title}」${m.step ? ' 落ちた段: ' + cut(m.step, 70) : ''} ${m.url}`); }
+  if (o.repairs === null) L.push('main の修正依頼を取得できません。GitHub の未解決の依頼を確認してください。');
+  if (o.repairs?.length) {
+    L.push('## B main の未解決の修正依頼（担当と修正PRを確認）');
+    for (const r of o.repairs) {
+      const owner = r.owners.length ? '担当 ' + r.owners.join('、') :
+        r.comments ? 'コメントで担当を確認' : '担当・コメントなし。担当を決める';
+      L.push(`- #${r.number} ${r.name} ${r.count}件、初回から${r.min}分。${owner}`);
+    }
+  }
   if (o.sync) L.push(`## C 追跡表\n- ${o.sync}\n  → node tools/ctx.js ship --ledger(取り込みもまとめてやる)`);
   if (o.todo) L.push(`${o.sync ? '' : '## C 追跡表\n'}- ${o.todo}`);
   if (o.today) {
     const k = o.today.kinds; const paper = (k['台帳'] || 0) + (k['追跡表'] || 0) + (k['引き継ぎメモ'] || 0);
     L.push(`## D 今日の PR ${o.today.total} 本(改修 ${k['改修'] || 0}・資料 ${k['資料'] || 0}・台帳まわり ${paper})${paper > 15 && paper > o.today.total / 3 ? ' ← 台帳まわりが多い。台帳は溜めて ship --ledger で1本に・完了は部の ship --done に' : ''}`);
   }
-  if (!act.length && !o.main.length && !o.sync) L.push('止まりなし(PR・main の CI・追跡表の取り込み)。会話の止まりは list_sessions で(docs/rules/PATROL.md)');
+  if (!act.length && !o.main.length && !o.sync && o.repairs !== null && !o.repairs?.length) L.push('止まりなし(PR・main の CI・追跡表の取り込み)。会話の止まりは list_sessions で(docs/rules/PATROL.md)');
   return L.join('\n');
 }
 
@@ -123,4 +161,4 @@ if (require.main === module) {
   const o = collect();
   console.log(argv.includes('--json') ? JSON.stringify(o, null, 1) : format(o));
 }
-module.exports = { prProblems, format, kindOf };
+module.exports = { prProblems, format, kindOf, openRepairs };
