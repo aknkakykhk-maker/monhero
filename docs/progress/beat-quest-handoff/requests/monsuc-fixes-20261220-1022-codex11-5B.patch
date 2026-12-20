@@ -1,0 +1,222 @@
+--- a/monster-hero/src/parts/56-monhero-success-arena.jsx
++++ b/monster-hero/src/parts/56-monhero-success-arena.jsx
+@@ -447,6 +447,57 @@
+ .msa-stage.fill .msa-f img.msa-img{max-width:140px;max-height:166px}
+ .msa-stage.fill .msa-f .msa-shadow{width:80px;margin-left:-40px}
+ @media (max-height:420px) and (orientation:landscape){.msa-stage{height:180px}.msa-f{height:100px}.msa-f img.msa-img{max-height:92px}}
++/* モンサクの試合だけ。道具と操作を先に確保し、場は残りの高さ。助手対戦・見返しには適用しない */
++.msc-root[data-msc-phase=match]:has(.msa-cup){padding-top:calc(8px + env(safe-area-inset-top))}
++.msa.msa-mv.msa-cup{height:100%;min-height:0;gap:6px}
++.msa.msa-mv.msa-cup .msa-main{position:relative;top:auto;padding:0;display:flex;flex-direction:column;flex:1 1 0;min-height:240px;gap:4px;background:none}
++.msa.msa-mv.msa-cup .msa-topline,.msa.msa-mv.msa-cup .msa-main .msa-say{margin:0;flex:none}
++.msa.msa-mv.msa-cup .msa-main>.msa-stagebox{flex:1 1 0;height:auto;min-height:160px}
++.msa.msa-mv.msa-cup .msa-risk{order:1;display:flex;gap:6px;justify-content:center;align-items:center;font-size:11px;min-height:44px;border-radius:12px;padding:4px 6px;border:1px solid #956078;color:#fff;background:#381b2e;box-shadow:0 2px 0 #160913}
++.msa-cup .msa-risk b{color:#fde68a;font-size:13px;white-space:nowrap}
++.msa-cup .msa-risk span:first-child,.msa-cup .msa-risk small{white-space:nowrap;font-size:11px}
++.msa-cup .msa-risk .msa-tn{font-size:13px;font-weight:900;overflow-wrap:anywhere}
++.msa-cup .msa-risk .msa-tn-s{white-space:normal}
++.msa-cup .msa-risk[data-msa-danger="3"]{background:#66142a;border-color:#fb7185;box-shadow:inset 0 0 0 1px #fb7185}
++.msa-cup .msa-risk[data-msa-danger="2"]{border-color:#fb7185}
++.msa-cup .msa-risk[data-msa-danger="0"]{background:#1d2336;border-color:#475569}
++.msa.msa-mv.msa-cup .msa-side{display:flex;flex-direction:column;flex:none;gap:6px;min-width:0}
++.msa.msa-mv.msa-cup .msxm.c{background:none;border:none;padding:0}
++.msa-cup .msxm-hand{display:grid;grid-template-columns:minmax(0,1fr) 80px;gap:6px;align-items:stretch}
++.msa-cup .msxm-hand button.mhg-plate{font-size:13px;min-height:50px;padding:4px;line-height:1.25;min-width:0}
++.msa-cup .msxm-hand button.mhg-plate>span{white-space:normal;overflow-wrap:anywhere}
++.msa-cup .msxm-hand b,.msa-cup .msxm-hand small{display:block}
++.msa-cup .msxm-hand small{font-size:11px;margin-top:2px}
++.msa-cup .msxm-ranges{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-top:6px}
++.msa-cup .msxm-ranges button{min-width:0;min-height:44px;border-radius:8px;line-height:1.2;font-size:11px;background:#272341;border:1px solid #72699c;color:#fff;font-weight:900}
++.msa-cup .msxm-ranges button.now{border:2px solid #fde047;color:#fde68a}
++.msa-cup .msxm-ranges button:disabled:not(.now){color:#a8b1ca;background:#161624;border-color:#423c5c}
++.msa-cup .msxm-ranges small{display:block;font-size:10px}
++.msa.msa-mv.msa-cup .msxm-row.cc{margin-top:4px}
++.msa.msa-mv.msa-cup .msxm-row.cc.r3{grid-template-columns:repeat(3,minmax(0,1fr))}
++.msa.msa-mv.msa-cup .msxm-row.cc .msxm-btn{min-height:44px;font-size:13px;border-radius:12px}
++.msa.msa-mv.msa-cup .msxm-row.cc .msxm-btn small{display:block;font-size:11px}
++.msa.msa-mv.msa-cup .msxm-row.cc.r2 .msxm-btn{flex-direction:column;gap:2px}
++.msa.msa-mv.msa-cup .msa-side .msa-tools{flex-wrap:nowrap;gap:4px}
++.msa.msa-mv.msa-cup .msa-side .msa-tools>button{min-height:44px;font-size:11px;flex:1 1 0;min-width:0;padding:2px 0}
++.msa.msa-mv.msa-cup .msa-side .msa-tools .msa-ctlsw{flex:2;gap:3px}
++.msa.msa-mv.msa-cup .msa-side .msa-tools .msa-bgsw{flex:1.8}
++.msa.msa-mv.msa-cup .msa-sw-em{display:none}
++.msa-cup .msa-tools button:enabled:active,.msa-cup .msxm-btn:enabled:active,.msa-cup .msxm-ranges button:enabled:active,.msa-cup .msa-risk:active{transform:translateY(2px)}
++@media (max-height:500px) and (orientation:landscape){
++  .msa.msa-mv.msa-cup{align-items:stretch;max-width:none;gap:10px}
++  .msa.msa-mv.msa-cup .msa-main{height:auto;flex:1 1 0;min-height:0}
++  .msa.msa-mv.msa-cup .msa-side{flex:0 0 clamp(300px,38vw,380px);justify-content:center}
++  .msa.msa-mv.msa-cup .msa-side .msa-dc{grid-template-columns:repeat(2,minmax(0,1fr))}
++}
++.msa.msa-mv.msa-cup .msa-stage.fill{min-height:0}
++.msa.msa-mv.msa-cup .msxm-ranges button{text-align:center}
++.msa.msa-mv.msa-cup .msa-side .msa-tools>button{min-width:44px}
++.msa.msa-mv.msa-cup .msa-side .msa-tools .msa-ctlsw{min-width:80px}
++.msa.msa-mv.msa-cup .msa-side .msa-tools .msa-ctlsw b{display:none}
++.msa.msa-mv.msa-cup .msa-side .msa-tools .msa-bgsw{min-width:72px}
++.msa.msa-mv.msa-cup .msa-side .msa-dc-c{min-height:44px}
++.msa.msa-mv.msa-cup .msxm-ops .msxm-btn:disabled,.msa.msa-mv.msa-cup .msxm-ops .msxm-btn:disabled small{color:#a2a7c3}
+ /* ---- 技のランクの演出(r1115-157) ---- */
+ .msa-cut{position:absolute;inset:0;z-index:12;pointer-events:none;overflow:hidden;--k1:#fb923c;--k2:#dc2626;--k3:#fde047;animation:msaCutOut var(--cut,1000ms) linear both}
+ .msa-cut.wise{--k1:#67e8f9;--k2:#7c3aed;--k3:#e0e7ff}
+@@ -1997,6 +2048,16 @@
+ //   foe / mine … { list, rep, dist, guts, hitAt, lastMove, onOpen, danger, note, extra, attrs }(MsaDistCards に渡す。extra は見出しの右・控えの顔など)
+ //   tools … 道具の段の中身(配列なら1つ1列)。after … 道具の段の下(見返しの帯など)。overlay … 窓・判定・始まり・決着(上に重ねるだけ)
+ function MsaDistRow({ side, row, title, note }) {
++  // いまの間合いの代表技。次の行動の予告ではなく、その子の技の中での目安。
++  if (row.cupDanger) {
++    const tech = msaRepOf(row.list, row.dist, null);
++    const level = ['届かない', '低', '中', '高'][row.danger];
++    return <button type="button" className="msa-foe msa-risk" data-msa-foe data-msa-danger={row.danger}
++      aria-label={`相手の技一覧。今の危険度 ${level}${tech ? '、' + tech.name : ''}`} onClick={() => row.onOpen('all')}>
++      <span>相手の技</span><b>{tech ? '危険度 ' : ''}{level}</b>
++      {tech ? <><MsaTechName name={tech.name}/><small>命中{Math.round(row.hitAt(tech, row.dist))}%</small></> : null}
++    </button>;
++  }
+   const a = row.attrs || {};
+   return (
+     <div className={side === 'B' ? 'msa-foe' : 'msa-cardsrow'} {...(side === 'B' ? { 'data-msa-foe': '', 'data-msa-danger': row.danger || 0 } : { 'data-msa-cards': '' })} {...a}>
+@@ -2174,7 +2235,13 @@
+   const ctlSw = <MsaCtlToggle ctl={ctl} save={false} onChange={(v) => { msaCtlRunWrite(s && s.id, v); setCtl(v); }}/>;
+   const pauseBtn = <button type="button" className="msa-pause" data-msc-pause aria-label={paused ? 'つづける' : '一時停止'} onClick={() => { setPaused(v => !v); }}>{paused ? '▶' : '⏸'}</button>;
+   // 道具の段(丸いボタンの並び・MsaMatchView の tools。1つ1列)。中身は見るだけ/オート/手動で替える
+-  const tools = ended ? null : manual && !auto ? [(
++  const tools = ended ? null : manual ? [auto ? (
++    <>
++      <button type="button" className={speed === 'x4' ? 'on' : ''} onClick={() => setSpeed('x4')}>×4</button>
++      <button type="button" data-msc-hl className={speed === 'hl' ? 'on' : ''} onClick={() => setSpeed(v => v === 'hl' ? 'x1' : 'hl')}>見せ場だけ</button>
++      <button type="button" data-msc-skip onClick={skip}>飛ばす</button>
++    </>
++  ) : null, (
+     <>
+       {pauseBtn}
+       {MSA_SPEEDS.slice(0, 2).map(x => <button key={x.id} type="button" className={speed === x.id ? 'on' : ''} aria-label={`見せる速さ ${x.label}`} onClick={() => { setSpeed(x.id); }}>{x.label}</button>)}
+@@ -2187,22 +2254,22 @@
+       {MSA_SPEEDS.map(x => <button key={x.id} type="button" className={speed === x.id ? 'on' : ''} onClick={() => { setSpeed(x.id); }}>{x.label}</button>)}
+       <button type="button" data-msc-hl className={speed === 'hl' ? 'on' : ''} aria-label="見せ場(技・ダウン)だけを見る" onClick={() => { setSpeed(v => (v === 'hl' ? 'x1' : 'hl')); }}>★見せ場だけ</button>
+       <button type="button" data-msc-skip onClick={skip}>⏭ 飛ばす</button>
+-      {!manual ? <MsaBgToggle bg={bg} onChange={setBg}/> : null}
++      <MsaBgToggle bg={bg} onChange={setBg}/>
+     </>
+-  ), manual ? <>{ctlSw}<MsaBgToggle bg={bg} onChange={setBg}/></> : null];
++  )];
+   return (
+-    <MsaMatchView className="msc-wrap" mode={manual ? (auto ? 'auto' : 'manual') : 'watch'} attrs={{ 'data-msc-match': '', 'data-msa-pos': pos }}
++    <MsaMatchView className={manual ? 'msc-wrap msa-cup' : 'msc-wrap'} fit={!manual} mode={manual ? (auto ? 'auto' : 'manual') : 'watch'} attrs={{ 'data-msc-match': '', 'data-msa-pos': pos }}
+       head={<><b className="msc-ttl">{info.title} {MSC_STARS(info.star)}</b>{info.buffs ? <i className="msc-buff">✨ 特別な1話</i> : null}</>}
+-      foe={foeOn ? { list: itemsB, rep: msaRepIds(itemsB, null), dist: f.d, guts: f.g.B, lastMove: lastTechOf('B'), hitAt: hitAtB, danger: foeDanger, onOpen: (d) => setFoeSheet(d) } : null}
++      foe={foeOn ? { cupDanger: manual, list: itemsB, rep: msaRepIds(itemsB, null), dist: f.d, guts: f.g.B, lastMove: lastTechOf('B'), hitAt: hitAtB, danger: foeDanger, onOpen: (d) => setFoeSheet(d) } : null}
+       stage={<MsaStage log={log} frames={frames} pos={pos} teams={stageTeams} venueImg={msaVenueBg(info.venue, bg)} ended={ended} win={result ? result.winner : null} introTitle={info.title} speedF={(MSA_SPEEDS.find(x => x.id === speed) || MSA_SPEEDS[0]).f} fill wide liveGuts={liveGuts} pauseSkillSe={paused} motionKindOf={monsucMotionKind} onEndGo={ended ? () => setEndTap(1) : null} roundMax={rLimit} endSub={judgeIdx >= 0 ? `${(log[judgeIdx] || {}).limit || rLimit}ラウンドで決着つかず・判定${won ? '勝ち' : '負け'}` : ''}/>}
+       say={call ? <div key={`call-${call.at}`} className={`msa-call ${call.k}`} data-msa-call={call.k}>🎙 {call.t}</div> : sayNow}
+       mine={cardsOn ? { list: itemsA, rep: msaRepIds(itemsA, null), dist: f.d, guts: f.g.A, lastMove: lastTechOf('A'), hitAt: hitAtA, note: '命中はガッツで上下(▲▼)', onOpen: (d) => setTechSheet(d) } : null}
+-      controls={<><div ref={barRef}>{showBar ? <MsxManualBar opt={mm.pending} onPick={pick} onAuto={goAuto} busy={busy} look="c"/> : null}</div>
++      controls={<><div ref={barRef}>{showBar ? <MsxManualBar quick opt={mm.pending} onPick={pick} onAuto={goAuto} busy={busy} look="c"/> : null}</div>
+         {manual && !auto && busy && !ended && !showBar ? <div className="msa-wait">{e.side === 'B' ? '相手の番…' : ' '}</div> : null}</>}
+       tools={tools}
+       overlay={<>
+         {judgeIdx >= 0 && pos >= judgeIdx && !judgeOk ? <MsaJudge row={log[judgeIdx]} names={{ A: nm('A'), B: nm('B') }} onGo={() => setJudgeOk(true)}/> : null}
+-        {foeSheet != null && itemsB && typeof MsaTechSheet === 'function' ? <MsaTechSheet title={`${nm('B')}(相手)の${AMBW_DIST[foeSheet]}の技`} list={itemsB} d={foeSheet} dist={f.d} rep={msaRepIds(itemsB, null)} hitAt={hitAtB} onClose={() => setFoeSheet(null)}/> : null}
++        {foeSheet != null && itemsB && typeof MsaTechSheet === 'function' ? <MsaTechSheet title={foeSheet === 'all' ? `${nm('B')}（相手）の技` : `${nm('B')}(相手)の${AMBW_DIST[foeSheet]}の技`} list={itemsB} d={foeSheet === 'all' ? null : foeSheet} dist={f.d} rep={msaRepIds(itemsB, null)} hitAt={hitAtB} onClose={() => setFoeSheet(null)}/> : null}
+         {techSheet != null && itemsA && typeof MsaTechSheet === 'function' ? <MsaTechSheet title={`${nm('A')} の${AMBW_DIST[techSheet]}の技`} list={itemsA} d={techSheet} dist={f.d} rep={msaRepIds(itemsA, null)} hitAt={hitAtA} onClose={() => setTechSheet(null)}/> : null}
+       </>}/>
+   );
+--- a/monster-hero/src/parts/56-monhero-success-manual.jsx
++++ b/monster-hero/src/parts/56-monhero-success-manual.jsx
+@@ -415,7 +415,7 @@
+ //   onRep(d, id) … 一覧の「☆ 代表にする」を押したとき(保存は呼ぶ側。β は mh_assistant_masmon_battle_v1・モンサクはモンサク側)
+ //   title … 一覧の見出しに出す名前/sheetInit … 最初から開いておく一覧(検査用: 0〜3 か 'all')
+ const msxTechItems = (opt) => (opt && Array.isArray(opt.tech) ? opt.tech : []).map((t) => ({ ...t, id: t.key, hit: Number.isFinite(t.p) ? t.p : 0, power: Number.isFinite(t.power) ? t.power : 1 }));
+-function MsxManualBar({ opt, onPick, onAuto, busy, rep = null, onRep = null, title = '', sheetInit = null, look = '' }) {
++function MsxManualBar({ quick = false, opt, onPick, onAuto, busy, rep = null, onRep = null, title = '', sheetInit = null, look = '' }) {
+   const [sheet, setSheet] = useState(sheetInit);
+   const barRef = React.useRef(null);
+   useEffect(() => {
+@@ -450,6 +450,14 @@
+   const maStep = !busy && sd != null && Array.isArray(opt.moveAtk) && Math.abs(sd - opt.dist) === 1 ? sd - opt.dist : 0;
+   const maOf = (t) => (maStep ? opt.moveAtk.find((x) => x.step === maStep && x.key === t.id) || null : null);
+   const maPct = (v) => Math.round((Number(v) || 0) * 100);
++  // モンサクの手元。複数の技が届くときは、ガッツ不足の技も含めて候補を見せてから選ぶ。
++  const ready = quick ? items.filter(t => t.reach && t.ok) : [];
++  const best = quick ? msaRepOf(ready.length ? ready : items, opt.dist, hintId) : null;
++  const distName = MSX_MANUAL_DIST[opt.dist];
++  const aim = best && Number.isInteger(best.moveTo) ? MSX_MANUAL_DIST[best.moveTo] : distName;
++  const steps = quick && !best && Array.isArray(opt.moveAtk) ? [...new Set(opt.moveAtk.filter(x => x.ok).map(x => x.to))] : [];
++  const step = steps.length === 1 ? steps[0] : null;
++  const action = step != null ? MSX_MANUAL_DIST[step] + 'への移動攻撃を選ぶ' : !best ? distName + 'には届かない' : reachN > 1 ? '技を選ぶ' : best.name;
+   return (
+     <div ref={barRef} className={`msxm${busy ? ' busy' : ''}${look === 'c' ? ' c' : ''}`} data-msxm="act"><style>{MSX_MANUAL_CSS}</style>
+       <div className="msxm-top">
+@@ -458,6 +466,31 @@
+         <div className="msxm-g"><i style={{ width: `${Math.max(0, Math.min(100, opt.guts))}%` }}/></div>
+         <b>ガッツ {Math.round(opt.guts)}</b>
+       </div>
++      {quick ? <>
++        <div className="msxm-hand">
++          <PlateButton tone="orange" data-msxm-ready={best ? best.id : ''} disabled={busy || (step == null && (!best || (!best.ok && reachN === 1)))}
++            onClick={() => { if (step != null) setSheet(step); else if (reachN > 1) setSheet(opt.dist); else if (best && best.ok) go({ type: 'tech', key: best.id }); }}>
++            <b>{busy ? '演出中' : action}{!busy && best ? reachN > 1 ? `（${reachN}）` : `　命中${Math.round(best.hit)}%` : ''}</b>
++            <small>{busy ? '次の手を待っています' : step != null ? '相手の次の手のあとに攻撃' : !best ? '移動して間合いを変える' :
++              reachN > 1 ? `${distName}で使える技 ${ready.length} / ${reachN}` :
++              best.ok ? `ガッツ ${opt.guts} → ${opt.guts - best.guts}　間合い ${distName} → ${aim}` : `ガッツ あと${best.need}`}</small>
++          </PlateButton>
++          <PlateButton thin data-msxm-all disabled={busy || !items.length} onClick={() => setSheet('all')}>全部の技</PlateButton>
++        </div>
++        <div className="msxm-ranges" data-msa-dc="manual">
++          {MSX_MANUAL_DIST.map((name, d) => {
++            const t = msaRepOf(items, d, ids[d]);
++            const now = opt.dist === d;
++            const move = t && Array.isArray(opt.moveAtk) && opt.moveAtk.find(x => x.to === d && x.key === t.id);
++            return <button type="button" className={now ? 'now' : ''} key={name} data-msa-dc-card={d} data-msa-dc-rep={t ? t.id : ''}
++              disabled={busy || !t} onClick={() => setSheet(d)}>
++              {name}{now ? '・今' : move ? '・移動攻撃' : ''}
++              <small>{!t ? '技なし' : now ? `命中${Math.round(hitAt(t, d))}%` : move ? `命中${Math.round(move.p)}%` : '届く技'}</small>
++              {t && now ? <small>ガッツ−{t.guts}</small> : null}
++            </button>;
++          })}
++        </div>
++      </> : (
+       <div className="msxm-sec">
+         <div className="msxm-h" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 6 }}>
+           <span>{look === 'c' ? <>自分の技<small className="msxm-hn" style={{ marginLeft: 6, fontSize: 11, fontWeight: 400, color: '#cbd5e1' }}>{Array.isArray(opt.moveAtk) ? '隣の間合いの枠は移動攻撃' : '命中はガッツで上下(▲▼)'}</small></> : `⚔ 攻撃${reachN ? '(技のカードを押して選ぶ)' : '(この間合いの技なし)'}${Array.isArray(opt.moveAtk) ? '・隣の枠は移動攻撃' : ''}`}</span>
+@@ -465,13 +498,14 @@
+         </div>
+         <MsaDistCards list={items} rep={ids} dist={opt.dist} guts={opt.guts} hitAt={hitAt} hintId={hintId} busy={busy} onOpen={(d) => setSheet(d)} dataSide="manual" look={look === 'c' ? '' : look}/>
+       </div>
++      )}
+       {sheetOn ? (
+         <MsaTechSheet title={`${title ? `${title} の` : ''}${sd == null ? `技(${items.length})` : `${MSX_MANUAL_DIST[sd]}の技`}`} list={items} d={sd} dist={opt.dist} rep={ids} hintId={hintId}
+           onUse={useHere ? (t) => { setSheet(null); go({ type: 'tech', key: t.id }); } : maStep ? (t) => { setSheet(null); go({ type: 'moveAtk', step: maStep, key: t.id }); } : null}
+           usable={maStep ? (t) => !!(maOf(t) && maOf(t).ok) : (t) => t.ok}
+           useNote={maStep ? (t) => { const m = maOf(t); return !m ? '' : m.need > 0 ? `(あと${m.need})` : '(相手の手のあと)'; } : (t) => (!t.reach ? '(いまは届かない)' : `(あと${t.need})`)}
+           hitAt={maStep ? (t, dd) => { const m = maOf(t); return m ? m.p : hitAt(t, dd); } : hitAt}
+-          gutsOf={maStep ? (t) => { const m = maOf(t); return m ? `移動${m.moveGuts}＋技${m.techGuts}` : t.guts; } : null}
++          gutsOf={maStep ? (t) => { const m = maOf(t); return m ? `移動${m.moveGuts}＋技${m.techGuts}${quick && m.ok ? `（${opt.guts}→${opt.guts - m.guts}）` : ''}` : t.guts; } : quick ? (t) => t.ok ? `${t.guts}（${opt.guts}→${opt.guts - t.guts}）` : t.guts : null}
+           noteText={maStep ? `移動攻撃: ${MSX_MANUAL_DIST[sd]}へ動いてから撃つ(威力${maPct(opt.moveAtkPow)}%・命中−${maPct(opt.moveAtkHit)})` : null}
+           onRep={onRep && sd != null ? (d, id) => onRep(d, id) : null} onClose={() => setSheet(null)} host="manual"/>
+       ) : null}
+@@ -485,12 +519,12 @@
+           <div className="msxm-ops" data-msxm-ops>
+             <div className="msxm-row cc r3">
+               {back ? <button type="button" data-msxm-move={back.step} className={`msxm-btn ${isHint(back) ? 'hint' : ''}`} disabled={!back.ok || busy} onClick={() => go({ type: 'move', step: back.step })}>◀ 後退<small>{mvSub(back)}</small></button> : <span/>}
+-              <button type="button" data-msxm-blow={near ? '' : 'far'} className={`msxm-btn ${near && isHint(opt.blow) ? 'hint' : ''}`} disabled={!near || !opt.blow.ok || busy} onClick={() => { if (near) go({ type: 'blow' }); }}>💨 吹き飛ばし<small>{!near ? '零の間合いだけ' : opt.blow.wait ? '相手の手のあと' : `遠へ・ガッツ−${opt.blow.guts}`}</small></button>
++              <button type="button" data-msxm-blow={near ? '' : 'far'} className={`msxm-btn ${near && isHint(opt.blow) ? 'hint' : ''}`} disabled={!near || !opt.blow.ok || busy} onClick={() => { if (near) go({ type: 'blow' }); }}>{quick ? '吹き飛ばし' : '💨 吹き飛ばし'}<small>{!near ? '零の間合いだけ' : opt.blow.wait ? '相手の手のあと' : `遠へ・ガッツ−${opt.blow.guts}`}</small></button>
+               {fwd ? <button type="button" data-msxm-move={fwd.step} className={`msxm-btn ${isHint(fwd) ? 'hint' : ''}`} disabled={!fwd.ok || busy} onClick={() => go({ type: 'move', step: fwd.step })}>前進 ▶<small>{mvSub(fwd)}</small></button> : <span/>}
+             </div>
+             <div className="msxm-row cc r2">
+-              <button type="button" className={`msxm-btn ${isHint(opt.guard) ? 'hint' : ''}`} disabled={busy} onClick={() => go({ type: 'guard' })}>🛡 ガード<small>次の番まで守る</small></button>
+-              <button type="button" className={`msxm-btn ${isHint(opt.charge) ? 'hint' : ''}`} disabled={!opt.charge.ok || busy} onClick={() => go({ type: 'charge' })}>💪 ためる<small>{opt.charge.ok && Number.isFinite(opt.charge.add) ? `ガッツ +${opt.charge.add}` : opt.charge.ok ? 'ガッツ回復' : 'ためられない'}</small></button>
++              <button type="button" className={`msxm-btn ${isHint(opt.guard) ? 'hint' : ''}`} disabled={busy} onClick={() => go({ type: 'guard' })}>{quick ? 'ガード' : '🛡 ガード'}<small>次の番まで守る</small></button>
++              <button type="button" className={`msxm-btn ${isHint(opt.charge) ? 'hint' : ''}`} disabled={!opt.charge.ok || busy} onClick={() => go({ type: 'charge' })}>{quick ? 'ためる' : '💪 ためる'}<small>{opt.charge.ok && Number.isFinite(opt.charge.add) ? `ガッツ +${opt.charge.add}` : opt.charge.ok ? 'ガッツ回復' : 'ためられない'}</small></button>
+             </div>
+           </div>
+         );
+--- a/monster-hero/data/help.js
++++ b/monster-hero/data/help.js
+@@ -3858,7 +3858,7 @@
+             'ヒーローズファイナル: 最後の期の残り3ターンで、1回戦・準決勝・決勝を月に1戦ずつ戦います。1戦勝つたびに能力ポイントが +120 もらえます',
+           ] },
+           { t:'note', title:'能力ポイント', text:'大会に勝つともらえるポイントです(★の大会ごとに +30・+60・+90・+120。ヒーローズファイナルは1回戦・準決勝・決勝のそれぞれで +120)。ためておける数に上限はありません。引退までに、好きな能力へ振れます。「技の熟練」のタブでは、10ポイントで、覚えている技の熟練を +1(0〜100)できます(熟練が上がると、その技の威力と命中が少し上がります)。振り分けの画面では、1・5・10・100・MAX の刻み(使うポイントの合計。10P なら合計10ポイントぶん)を選べて、＋/−を押し続けると続けて増減できます。−はその能力に振った分だけを戻し、ほかの能力に振った分はそのまま残ります。「まとめて」で振ったあとも、−で能力ごとに戻せます(育成中も、育成完了の前も同じです)。' },
+-          { t:'note', title:'技のカードと操作', text:'試合の画面では、相手の技と自分の技が、どちらも零・近・中・遠の4つの枠に1つずつ並びます。縦の画面は上に相手の技・まん中に試合の場・下に自分の技、横の画面は左に自分の技・まん中に場・右に相手の技です。枠には、その間合いで1番当たると痛い技(命中×威力が1番大きい技)が出て、技名・命中・ガッツ・ダメージの段が見られます(相手の枠は技名・命中・ダメージ)。枠を押すと、その間合いで使えるほかの技も中身つきで見られます。いまの間合いの枠は光ります。相手の枠は、その間合いの相手の技が強いほど強く光るので、いまの間合いが危ないかどうかが分かります。使った技には、次に技を出すまで白い点線の印が付きます。自分で操作する試合では、自分の枠を押して技を選び、下の段の「◀ 後退」「💨 吹き飛ばし」「前進 ▶」で動き、その下の「🛡 ガード」「💪 ためる」で守る・ガッツをためます。「💨 吹き飛ばし」は零の間合いのときだけ押せます。試合の下の「オート」の切り替えを入にすると、残りをオートに任せられます。' },
++          { t:'note', title:'技のカードと操作', text:'手動の試合で、今の間合いに届く技が1つなら、技名のボタンでそのまま攻撃します。ガッツと間合いがどう変わるかも分かります。候補が複数あるときは「技を選ぶ」で一覧から選びます。零・近・中・遠の枠では間合いごとの技を、「全部の技」では全ての技を確認できます。相手の技の危険度は、その相手の技の中で命中と威力を掛け合わせた値がどのくらい高いかの目安です。次の手を予告するものではありません。「相手の技」で一覧を開けます。後退・前進で動き、零では吹き飛ばしも使えます。ガードで守る、ためるでガッツを回復する、下のオートで任せることもできます。' },
+           { t:'note', title:'試合の場の見え方', text:'2体の離れぐあいで、場の見え方が変わります。遠では2体が場の両はしに小さく立ち、中・近と詰めるほど、カメラが寄ったようにモンスターも背景も大きくなります。零では2体が触れ合う近さです。場の下には零・近・中・遠の字がいつも出ていて、いまの間合いが光ります。間合いを詰めたり離れたりしたときは、動いたモンスターだけが歩き、相手はその場に残ります。技を出すときは、技を出したモンスターに寄って見せます。' },
+           { t:'note', title:'技の演出', text:'技は覚えやすさのランク(1〜5)が高いほど派手になります。ランク3から構えのあいだに集中線が走り、ランク4は技名の帯のカットイン、ランク5は全画面のカットイン(モンスターの絵と技名)のあと背景が変わって大爆発が起きます。当たったときの光と音は、打撃・斬撃・炎・雷・魔法・闇・水・光など技ごとに変わり、強い技ほど音が厚く長く響きます。画面全体は光らず、相手のまわりが技の色に光ります。KO の瞬間には重い一撃、勝ったときにはファンファーレが鳴ります。設定の「画面の揺れ」を「揺らさない」にすると、画面は揺れません。速さ×2ではカットインが短くなり、×4ではカットインを省きます。見た目だけの演出で、ダメージや当たりやすさは変わりません。「マスモンで対戦」の試合も同じです。大会では全モンスターが技ごとの動きで攻撃します。モッチーの「ローリンモッチ」は転がって体当たりし、「枝垂ざくら」は花びらが上から降り、「宵闇ざくら」は足元から舞い上がります。' },
+           { t:'note', title:'試合の背景', text:'試合は石造りの闘技場で戦います。会場ごとに昼の闘技場・夕方の闘技場・夜の溶岩の闘技場・雲の上の闘技場と景色が変わります。試合の下のボタン「背景を替える」を押すと、観客席と芝のスタジアムに切り替えられます(選んだ方は次の試合でも使われます)。' },
