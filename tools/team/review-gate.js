@@ -14,11 +14,21 @@
 // ・Edge Function(supabase/functions/)だけの変更は、マージしても本番が変わらない(本番は配ったときの固定の版を読む)ので、
 //   確かめるのは配り直しのとき。マージは止めない。
 // ・迷う変更は「要る」に倒す(壊すと戻せないため)。この道具は検査の代わりではない。検査はこれまでどおり全部通す。
-// ・終了コードはいつも 0(判定を出すだけで、公開を止めない)。
+// ・「要る」「要らない」は終了コード 0。差分を判定できないときだけ 1 で止める。
 'use strict';
 const fs = require('fs');
 const path = require('path');
-const { ROOT, PARTS, DATA, GENERATED, git, cut } = require('./lib');
+const { spawnSync } = require('child_process');
+const { ROOT, PARTS, DATA, GENERATED, cut } = require('./lib');
+
+// lib.git は失敗時も空文字を返す。ここで「差分なし」と誤ると ship が確認を飛ばしてしまう。
+function git(args) {
+  const r = spawnSync('git', args, { cwd: ROOT, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+  if (r.error) throw r.error;
+  if (r.status === 0) return r.stdout;
+  if (args[0] === 'grep' && r.status === 1 && !r.stderr.trim()) return ''; // 該当なし
+  throw new Error(`git ${args[0]} に失敗しました (${r.status ?? r.signal}) ${cut(r.stderr.trim(), 200)}`);
+}
 
 const SAVE_FILES = [PARTS + '25-storage.jsx', DATA + 'mhsave-backup.js'];
 const KEY_RE = /['"`](mh_[A-Za-z0-9_]+)/g;
@@ -33,9 +43,11 @@ const FLAG_FILE = PARTS + '17-release-changelog-login-missions.jsx';
 const FLAG_LINE_RE = /^\s*[A-Za-z]\w*:\s*true\s*,|_RELEASE\w*\s*=\s*true\b/;
 
 function baseRef(arg) {
-  if (arg) return arg;
-  const mb = git(['merge-base', 'HEAD', 'origin/main']).trim();
-  return mb || 'HEAD';
+  const ref = arg === undefined
+    ? git(['merge-base', 'HEAD', 'origin/main']).trim()
+    : git(['rev-parse', '--verify', '--end-of-options', `${arg}^{commit}`]).trim();
+  if (!ref) throw new Error('比較する版が見つかりません');
+  return ref;
 }
 
 function judge({ base } = {}) {
@@ -68,7 +80,7 @@ function judge({ base } = {}) {
     }
   }
   for (const f of files.filter(f => names.get(f) === 'A' && f.startsWith(PARTS) && f.endsWith('.jsx'))) {
-    try { for (const line of fs.readFileSync(path.join(ROOT, f), 'utf8').split('\n')) added.push([f, line]); } catch (e) { /* 読めなければ見ない */ }
+    for (const line of fs.readFileSync(path.join(ROOT, f), 'utf8').split('\n')) added.push([f, line]);
   }
 
   // ① 保存データ
@@ -133,7 +145,14 @@ function main() {
   const argv = process.argv.slice(2);
   const i = argv.indexOf('--base');
   let r;
-  try { r = judge({ base: i >= 0 ? argv[i + 1] : undefined }); } catch (e) { console.log('ミハリ確認: 判定できませんでした(' + (e && e.message) + ')。迷うときは「要る」として窓口へ'); return; }
+  try {
+    if (i >= 0 && !argv[i + 1]) throw new Error('--base に比較する版を指定してください');
+    r = judge({ base: i >= 0 ? argv[i + 1] : undefined });
+  } catch (e) {
+    console.error(`ミハリ確認: 判定できませんでした(${e.message})。「要る」として窓口へ`);
+    process.exitCode = 1;
+    return;
+  }
   console.log(argv.includes('--json') ? JSON.stringify(r, null, 1) : format(r));
   if (!argv.includes('--json')) { const c = compareLine(); if (c) console.log(c); }
 }

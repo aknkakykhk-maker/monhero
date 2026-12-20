@@ -40,9 +40,9 @@ function prProblems(pr, checks, now, staleMin = STALE_MIN) {
   const days = Math.floor(minutesAgo(pr.created_at, now) / 1440);
   if (days >= 1) return [{ w: 1, old: true, t: `古い PR ${days} 日` }];
   if (pr.mergeable === false || pr.mergeable_state === 'dirty') why.push({ w: 3, t: 'ぶつかり(作った会話へ: node tools/ctx.js ship をもう一度)' });
-  const kensa = /ミハリ確認: 要る|ミハリ待ち/.test(`${pr.title}\n${pr.body || ''}`);
+  const kensa = /ミハリ確認: 要る|ミハリ(?:確認)?待ち|ミハリ「マージの前に必須」/.test(`${pr.title}\n${pr.body || ''}`);
   const idle = minutesAgo(pr.updated_at, now);
-  if (kensa) why.push({ w: idle >= staleMin ? 3 : 1, t: `ミハリ待ち ${idle} 分(ミハリへ回したか・OK が出たなら作った会話へ ship --gate-ok)` });
+  if (kensa) why.push({ w: idle >= staleMin ? 3 : 1, t: `ミハリ待ち ${idle} 分(PRの無更新時間。依頼先・対象の版と OK を照合)` });
   else if (idle >= staleMin) why.push({ w: 2, t: `動きなし ${idle} 分(作った会話が止まっていないか)` });
   const ng = (checks || []).filter(c => c.status === 'completed' && !['success', 'skipped', 'neutral', 'cancelled'].includes(c.conclusion));
   if (ng.length) why.push({ w: 2, t: `CI が NG: ${cut(ng.map(c => c.name).join('・'), 50)}` });
