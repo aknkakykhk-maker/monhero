@@ -1,0 +1,24 @@
+--- a/monster-hero/data/rhythm-mode.js
++++ b/monster-hero/data/rhythm-mode.js
+@@ -105534,7 +105534,8 @@
+   // 色・形の別設定と3D表示は元の描き方を優先。古い端末も従来の描画へ戻す。
+   const nightDefault=SHAPE==='STANDARD'&&RHYTHM_NOTE_COLORS===RHYTHM_NOTE_PALETTES.STANDARD&&
+     typeof Path2D!=='undefined'&&typeof Path2D.prototype.roundRect==='function';
+-  const nightOn=()=>nightDefault&&!floor3d&&!case3&&!sky3dWanted;
++  const nightGroundOn=()=>nightDefault&&!floor3d&&!case3;
++  const nightOn=()=>nightGroundOn()&&!sky3dWanted;
+   // 星渡りの夜。板と星の描き置きは既存の sprites と同じ寿命。実寸・当たり判定は元の値を使う。
+   const nightArt=(()=>{
+    const pairs=new Map();
+@@ -105986,7 +105987,10 @@
+     const finale=note._mhCharge===2&&!failed,finW=finale&&(Number(note.subLaneWidth)||2)<=4?2.6:1,finH=finale?1.9:1;
+     const w=geo.head.w*sizeMul*finW,h=HEAD_H*HEAD_THICK*depthScale*sizeMul*finH,cx=geo.head.cx,cy=geo.head.cy,radius=(wide?7:style.radius)*sizeMul;
+     const x=cx-w/2,y=cy-h/2;
+-    if(nightOn()&&!failed&&!monster&&!note._mhCharge&&!note._rhythmNodePlate&&!isSkyPlate(note)){
++    // 空中だけの立体設定で、地上専用ノーツは従来の描き方へ戻さない。
++    // 空中区間を含むスライド・空中ノーツは、今までの立体設定を優先する。
++    const groundOnly=!(note.skyHeight>0||opts.skySlideRgb);
++    if((groundOnly?nightGroundOn():nightOn())&&!failed&&!monster&&!note._mhCharge&&!note._rhythmNodePlate&&!isSkyPlate(note)){
+       const kind=rhythmNoteIsNodeBand(note)?'CHAIN':rhythmNoteVisualType(note);
+       nightArt.head(ctx,note,kind,style,cx,cy,w,h,opts);
+       ctx.globalAlpha=alpha;

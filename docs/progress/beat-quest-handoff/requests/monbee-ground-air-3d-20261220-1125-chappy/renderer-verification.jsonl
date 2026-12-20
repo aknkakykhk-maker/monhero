@@ -1,0 +1,6 @@
+{"k":"base","cfg":{"renderer":"WebGL","settings":"standard","sky3d":true,"expectBackend":"webgl"},"res":{"w":844,"h":390,"angle":90,"backend":"webgl","sky3d":true,"groundNight":0,"airCube":1,"airOld":0,"airTube":1},"err":[]}
+{"k":"base","cfg":{"renderer":"WebGL","settings":"custom","sky3d":true,"expectBackend":"webgl"},"res":{"w":844,"h":390,"angle":90,"backend":"webgl","sky3d":true,"groundNight":0,"airCube":1,"airOld":0,"airTube":1},"err":[]}
+{"k":"base","cfg":{"renderer":"Canvas","settings":"standard","sky3d":true,"expectBackend":"2d"},"res":{"w":844,"h":390,"angle":90,"backend":"2d","sky3d":false,"groundNight":0,"airCube":0,"airOld":1,"airTube":0},"err":[]}
+{"k":"changed","cfg":{"renderer":"WebGL","settings":"standard","sky3d":true,"expectBackend":"webgl"},"res":{"w":844,"h":390,"angle":90,"backend":"webgl","sky3d":true,"groundNight":1,"airCube":1,"airOld":0,"airTube":1},"err":[]}
+{"k":"changed","cfg":{"renderer":"WebGL","settings":"custom","sky3d":true,"expectBackend":"webgl"},"res":{"w":844,"h":390,"angle":90,"backend":"webgl","sky3d":true,"groundNight":0,"airCube":1,"airOld":0,"airTube":1},"err":[]}
+{"k":"changed","cfg":{"renderer":"Canvas","settings":"standard","sky3d":true,"expectBackend":"2d"},"res":{"w":844,"h":390,"angle":90,"backend":"2d","sky3d":false,"groundNight":1,"airCube":0,"airOld":1,"airTube":0},"err":[]}

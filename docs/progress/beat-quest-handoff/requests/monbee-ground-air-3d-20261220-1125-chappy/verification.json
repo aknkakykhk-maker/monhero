@@ -1,0 +1,653 @@
+{
+  "scope": "Chromium isolated RhythmTapTest; iPhone-like viewport, no real player data or runtime writes to production, autoplay track the kiosk beat HELL 21 seconds",
+  "source": "7cd365384c19a5ce04fce1b69aa2861641372e1c",
+  "note": "Hashes in the visual pair match. Other cold boot pairs report equal score/tick counters, but capture hashes include ephemeral live fields and are not claimed to be bitwise identical.",
+  "cases": [
+    {
+      "profile": "forced-canvas",
+      "before": {
+        "errors": [],
+        "r": {
+          "rect": {
+            "left": 0,
+            "top": 0,
+            "right": 844,
+            "bottom": 390,
+            "width": 844,
+            "height": 390,
+            "x": 0,
+            "y": 0
+          },
+          "glass": true,
+          "lineBg": "linear-gradient(rgb(149, 255, 255), rgb(255, 255, 255) 36%, rgb(255, 255, 255) 59%, rgb(76, 223, 255))",
+          "fill": "url(\"#mhNightGroundFloor\")",
+          "night": true,
+          "sky": true,
+          "skyPos": "absolute",
+          "frame": "matrix(0, 1, -1, 0, 390, 0)",
+          "angle": 90,
+          "quality": "false",
+          "notes": {
+            "Ground": 1305,
+            "airPlateOld": 202
+          },
+          "renderer": {
+            "backend": "2d",
+            "sky3d": false
+          },
+          "domNotes": false,
+          "canvasNotes": true,
+          "icon": 0,
+          "choice": "NONE"
+        },
+        "chartHash": "5aed6b7693e7c523",
+        "resultHash": "d3ca84cf5b057f3c",
+        "score": {
+          "rules": true,
+          "just": 45,
+          "miss": 2,
+          "total": 394,
+          "combo": 5,
+          "maxCombo": 51,
+          "score": 67766
+        },
+        "counters": {
+          "Ground": 6884,
+          "airPlateOld": 1547,
+          "Air": 1002
+        }
+      },
+      "after": {
+        "errors": [],
+        "r": {
+          "rect": {
+            "left": 0,
+            "top": 0,
+            "right": 844,
+            "bottom": 390,
+            "width": 844,
+            "height": 390,
+            "x": 0,
+            "y": 0
+          },
+          "glass": true,
+          "lineBg": "linear-gradient(rgb(149, 255, 255), rgb(255, 255, 255) 36%, rgb(255, 255, 255) 59%, rgb(76, 223, 255))",
+          "fill": "url(\"#mhNightGroundFloor\")",
+          "night": true,
+          "sky": true,
+          "skyPos": "absolute",
+          "frame": "matrix(0, 1, -1, 0, 390, 0)",
+          "angle": 90,
+          "quality": "false",
+          "notes": {
+            "Ground": 1305,
+            "GroundNew": 1305,
+            "airPlateOld": 202
+          },
+          "renderer": {
+            "backend": "2d",
+            "sky3d": false
+          },
+          "domNotes": false,
+          "canvasNotes": true,
+          "icon": 0,
+          "choice": "NONE"
+        },
+        "chartHash": "f3ee0b84660a9ea4",
+        "resultHash": "df13a4d18c2a0133",
+        "score": {
+          "rules": true,
+          "just": 45,
+          "miss": 2,
+          "total": 394,
+          "combo": 5,
+          "maxCombo": 51,
+          "score": 67766
+        },
+        "counters": {
+          "Ground": 6884,
+          "GroundNew": 6884,
+          "airPlateOld": 1547,
+          "Air": 1002
+        }
+      },
+      "scoresAndCountersMatch": true,
+      "errors": []
+    },
+    {
+      "profile": "native",
+      "before": {
+        "errors": [],
+        "r": {
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 844,
+            "height": 390,
+            "top": 0,
+            "right": 844,
+            "bottom": 390,
+            "left": 0
+          },
+          "glass": true,
+          "lineBg": "linear-gradient(rgb(149, 255, 255), rgb(255, 255, 255) 36%, rgb(255, 255, 255) 59%, rgb(76, 223, 255))",
+          "fill": "url(\"#mhNightGroundFloor\")",
+          "night": true,
+          "sky": true,
+          "skyPos": "absolute",
+          "frame": "none",
+          "angle": 0,
+          "quality": "false",
+          "notes": {
+            "Ground": 1305,
+            "airPlateOld": 202
+          },
+          "renderer": {
+            "backend": "2d",
+            "sky3d": false
+          },
+          "domNotes": false,
+          "canvasNotes": true,
+          "icon": 0,
+          "choice": "NONE"
+        },
+        "chartHash": "5343c83fc3d68c0c",
+        "resultHash": "22d577e8bbba62d4",
+        "score": {
+          "rules": true,
+          "just": 45,
+          "miss": 2,
+          "total": 394,
+          "combo": 5,
+          "maxCombo": 51,
+          "score": 67766
+        },
+        "counters": {
+          "Ground": 6884,
+          "airPlateOld": 1547,
+          "Air": 1002
+        }
+      },
+      "after": {
+        "errors": [],
+        "r": {
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 844,
+            "height": 390,
+            "top": 0,
+            "right": 844,
+            "bottom": 390,
+            "left": 0
+          },
+          "glass": true,
+          "lineBg": "linear-gradient(rgb(149, 255, 255), rgb(255, 255, 255) 36%, rgb(255, 255, 255) 59%, rgb(76, 223, 255))",
+          "fill": "url(\"#mhNightGroundFloor\")",
+          "night": true,
+          "sky": true,
+          "skyPos": "absolute",
+          "frame": "none",
+          "angle": 0,
+          "quality": "false",
+          "notes": {
+            "Ground": 1305,
+            "GroundNew": 1305,
+            "airPlateOld": 202
+          },
+          "renderer": {
+            "backend": "2d",
+            "sky3d": false
+          },
+          "domNotes": false,
+          "canvasNotes": true,
+          "icon": 0,
+          "choice": "NONE"
+        },
+        "chartHash": "f3ee0b84660a9ea4",
+        "resultHash": "df13a4d18c2a0133",
+        "score": {
+          "rules": true,
+          "just": 45,
+          "miss": 2,
+          "total": 394,
+          "combo": 5,
+          "maxCombo": 51,
+          "score": 67766
+        },
+        "counters": {
+          "Ground": 6884,
+          "GroundNew": 6884,
+          "airPlateOld": 1547,
+          "Air": 1002
+        }
+      },
+      "scoresAndCountersMatch": true,
+      "errors": []
+    },
+    {
+      "profile": "portrait",
+      "before": {
+        "errors": [],
+        "r": {
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 390,
+            "height": 844,
+            "top": 0,
+            "right": 390,
+            "bottom": 844,
+            "left": 0
+          },
+          "glass": true,
+          "lineBg": "linear-gradient(rgb(149, 255, 255), rgb(255, 255, 255) 36%, rgb(255, 255, 255) 59%, rgb(76, 223, 255))",
+          "fill": "url(\"#mhNightGroundFloor\")",
+          "night": true,
+          "sky": true,
+          "skyPos": "absolute",
+          "frame": "none",
+          "angle": 0,
+          "quality": "false",
+          "notes": {
+            "Ground": 1305,
+            "airPlateOld": 202
+          },
+          "renderer": {
+            "backend": "2d",
+            "sky3d": false
+          },
+          "domNotes": false,
+          "canvasNotes": true,
+          "icon": 0,
+          "choice": "NONE"
+        },
+        "chartHash": "5343c83fc3d68c0c",
+        "resultHash": "22d577e8bbba62d4",
+        "score": {
+          "rules": true,
+          "just": 45,
+          "miss": 2,
+          "total": 394,
+          "combo": 5,
+          "maxCombo": 51,
+          "score": 67766
+        },
+        "counters": {
+          "Ground": 6884,
+          "airPlateOld": 1547,
+          "Air": 1002
+        }
+      },
+      "after": {
+        "errors": [],
+        "r": {
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 390,
+            "height": 844,
+            "top": 0,
+            "right": 390,
+            "bottom": 844,
+            "left": 0
+          },
+          "glass": true,
+          "lineBg": "linear-gradient(rgb(149, 255, 255), rgb(255, 255, 255) 36%, rgb(255, 255, 255) 59%, rgb(76, 223, 255))",
+          "fill": "url(\"#mhNightGroundFloor\")",
+          "night": true,
+          "sky": true,
+          "skyPos": "absolute",
+          "frame": "none",
+          "angle": 0,
+          "quality": "false",
+          "notes": {
+            "Ground": 1305,
+            "GroundNew": 1305,
+            "airPlateOld": 202
+          },
+          "renderer": {
+            "backend": "2d",
+            "sky3d": false
+          },
+          "domNotes": false,
+          "canvasNotes": true,
+          "icon": 0,
+          "choice": "NONE"
+        },
+        "chartHash": "f3ee0b84660a9ea4",
+        "resultHash": "df13a4d18c2a0133",
+        "score": {
+          "rules": true,
+          "just": 45,
+          "miss": 2,
+          "total": 394,
+          "combo": 5,
+          "maxCombo": 51,
+          "score": 67766
+        },
+        "counters": {
+          "Ground": 6884,
+          "GroundNew": 6884,
+          "airPlateOld": 1547,
+          "Air": 1002
+        }
+      },
+      "scoresAndCountersMatch": true,
+      "errors": []
+    },
+    {
+      "profile": "custom",
+      "before": {
+        "errors": [],
+        "r": {
+          "rect": {
+            "left": 0,
+            "top": 0,
+            "right": 844,
+            "bottom": 390,
+            "width": 844,
+            "height": 390,
+            "x": 0,
+            "y": 0
+          },
+          "glass": true,
+          "lineBg": "linear-gradient(rgb(149, 255, 255), rgb(255, 255, 255) 36%, rgb(255, 255, 255) 59%, rgb(76, 223, 255))",
+          "fill": "url(\"#mhNightGroundFloor\")",
+          "night": true,
+          "sky": true,
+          "skyPos": "absolute",
+          "frame": "matrix(0, 1, -1, 0, 390, 0)",
+          "angle": 90,
+          "quality": "false",
+          "notes": {
+            "Ground": 1305,
+            "airPlateOld": 202
+          },
+          "renderer": {
+            "backend": "2d",
+            "sky3d": false
+          },
+          "domNotes": false,
+          "canvasNotes": true,
+          "icon": 0,
+          "choice": "NONE"
+        },
+        "chartHash": "5343c83fc3d68c0c",
+        "resultHash": "22d577e8bbba62d4",
+        "score": {
+          "rules": true,
+          "just": 45,
+          "miss": 2,
+          "total": 394,
+          "combo": 5,
+          "maxCombo": 51,
+          "score": 67766
+        },
+        "counters": {
+          "Ground": 6884,
+          "airPlateOld": 1547,
+          "Air": 1002
+        }
+      },
+      "after": {
+        "errors": [],
+        "r": {
+          "rect": {
+            "left": 0,
+            "top": 0,
+            "right": 844,
+            "bottom": 390,
+            "width": 844,
+            "height": 390,
+            "x": 0,
+            "y": 0
+          },
+          "glass": true,
+          "lineBg": "linear-gradient(rgb(149, 255, 255), rgb(255, 255, 255) 36%, rgb(255, 255, 255) 59%, rgb(76, 223, 255))",
+          "fill": "url(\"#mhNightGroundFloor\")",
+          "night": true,
+          "sky": true,
+          "skyPos": "absolute",
+          "frame": "matrix(0, 1, -1, 0, 390, 0)",
+          "angle": 90,
+          "quality": "false",
+          "notes": {
+            "Ground": 1305,
+            "airPlateOld": 202
+          },
+          "renderer": {
+            "backend": "2d",
+            "sky3d": false
+          },
+          "domNotes": false,
+          "canvasNotes": true,
+          "icon": 0,
+          "choice": "NONE"
+        },
+        "chartHash": "f3ee0b84660a9ea4",
+        "resultHash": "df13a4d18c2a0133",
+        "score": {
+          "rules": true,
+          "just": 45,
+          "miss": 2,
+          "total": 394,
+          "combo": 5,
+          "maxCombo": 51,
+          "score": 67766
+        },
+        "counters": {
+          "Ground": 6884,
+          "airPlateOld": 1547,
+          "Air": 1002
+        }
+      },
+      "scoresAndCountersMatch": true,
+      "errors": []
+    },
+    {
+      "profile": "dom",
+      "before": {
+        "errors": [],
+        "r": {
+          "rect": {
+            "left": 0,
+            "top": 0,
+            "right": 844,
+            "bottom": 390,
+            "width": 844,
+            "height": 390,
+            "x": 0,
+            "y": 0
+          },
+          "glass": true,
+          "lineBg": "linear-gradient(rgb(149, 255, 255), rgb(255, 255, 255) 36%, rgb(255, 255, 255) 59%, rgb(76, 223, 255))",
+          "fill": "url(\"#mhNightGroundFloor\")",
+          "night": true,
+          "sky": true,
+          "skyPos": "absolute",
+          "frame": "matrix(0, 1, -1, 0, 390, 0)",
+          "angle": 90,
+          "quality": "false",
+          "renderer": {
+            "backend": "2d",
+            "sky3d": false
+          },
+          "domNotes": true,
+          "canvasNotes": false,
+          "icon": 0,
+          "choice": "NONE"
+        },
+        "chartHash": "18e303bc55686c6a",
+        "resultHash": "708e78eb56542b58",
+        "score": {
+          "rules": true,
+          "just": 45,
+          "miss": 2,
+          "total": 394,
+          "combo": 5,
+          "maxCombo": 51,
+          "score": 66790
+        }
+      },
+      "after": {
+        "errors": [],
+        "r": {
+          "rect": {
+            "left": 0,
+            "top": 0,
+            "right": 844,
+            "bottom": 390,
+            "width": 844,
+            "height": 390,
+            "x": 0,
+            "y": 0
+          },
+          "glass": true,
+          "lineBg": "linear-gradient(rgb(149, 255, 255), rgb(255, 255, 255) 36%, rgb(255, 255, 255) 59%, rgb(76, 223, 255))",
+          "fill": "url(\"#mhNightGroundFloor\")",
+          "night": true,
+          "sky": true,
+          "skyPos": "absolute",
+          "frame": "matrix(0, 1, -1, 0, 390, 0)",
+          "angle": 90,
+          "quality": "false",
+          "renderer": {
+            "backend": "2d",
+            "sky3d": false
+          },
+          "domNotes": true,
+          "canvasNotes": false,
+          "icon": 0,
+          "choice": "NONE"
+        },
+        "chartHash": "e143a94c22060251",
+        "resultHash": "16da255797eaa78e",
+        "score": {
+          "rules": true,
+          "just": 45,
+          "miss": 2,
+          "total": 394,
+          "combo": 5,
+          "maxCombo": 51,
+          "score": 66790
+        }
+      },
+      "scoresAndCountersMatch": true,
+      "errors": []
+    },
+    {
+      "profile": "visual",
+      "before": {
+        "errors": [],
+        "r": {
+          "rect": {
+            "left": 0,
+            "top": 0,
+            "right": 844,
+            "bottom": 390,
+            "width": 844,
+            "height": 390,
+            "x": 0,
+            "y": 0
+          },
+          "glass": true,
+          "lineBg": "linear-gradient(rgb(149, 255, 255), rgb(255, 255, 255) 36%, rgb(255, 255, 255) 59%, rgb(76, 223, 255))",
+          "fill": "url(\"#mhNightGroundFloor\")",
+          "night": true,
+          "sky": true,
+          "skyPos": "absolute",
+          "frame": "matrix(0, 1, -1, 0, 390, 0)",
+          "angle": 90,
+          "quality": "false",
+          "notes": {
+            "Ground": 2284,
+            "airPlateOld": 1390,
+            "Air": 102
+          },
+          "renderer": {
+            "backend": "2d",
+            "sky3d": false
+          },
+          "domNotes": false,
+          "canvasNotes": true,
+          "icon": 0,
+          "choice": "NONE"
+        },
+        "chartHash": "f3ee0b84660a9ea4",
+        "resultHash": "df13a4d18c2a0133",
+        "score": {
+          "rules": true,
+          "just": 45,
+          "miss": 2,
+          "total": 394,
+          "combo": 5,
+          "maxCombo": 51,
+          "score": 67766
+        },
+        "counters": {
+          "Ground": 6884,
+          "airPlateOld": 1547,
+          "Air": 1002
+        }
+      },
+      "after": {
+        "errors": [],
+        "r": {
+          "rect": {
+            "left": 0,
+            "top": 0,
+            "right": 844,
+            "bottom": 390,
+            "width": 844,
+            "height": 390,
+            "x": 0,
+            "y": 0
+          },
+          "glass": true,
+          "lineBg": "linear-gradient(rgb(149, 255, 255), rgb(255, 255, 255) 36%, rgb(255, 255, 255) 59%, rgb(76, 223, 255))",
+          "fill": "url(\"#mhNightGroundFloor\")",
+          "night": true,
+          "sky": true,
+          "skyPos": "absolute",
+          "frame": "matrix(0, 1, -1, 0, 390, 0)",
+          "angle": 90,
+          "quality": "false",
+          "notes": {
+            "Ground": 2284,
+            "GroundNew": 2284,
+            "airPlateOld": 1390,
+            "Air": 102
+          },
+          "renderer": {
+            "backend": "2d",
+            "sky3d": false
+          },
+          "domNotes": false,
+          "canvasNotes": true,
+          "icon": 0,
+          "choice": "NONE"
+        },
+        "chartHash": "f3ee0b84660a9ea4",
+        "resultHash": "df13a4d18c2a0133",
+        "score": {
+          "rules": true,
+          "just": 45,
+          "miss": 2,
+          "total": 394,
+          "combo": 5,
+          "maxCombo": 51,
+          "score": 67766
+        },
+        "counters": {
+          "Ground": 6884,
+          "GroundNew": 6884,
+          "airPlateOld": 1547,
+          "Air": 1002
+        }
+      },
+      "scoresAndCountersMatch": true,
+      "errors": []
+    }
+  ]
+}
