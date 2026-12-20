@@ -1,0 +1,43 @@
+{
+  "source": "4bb983e54d635dd9ac17c5e7e91dca9fa2caa5f3",
+  "all": 7,
+  "cases": [
+    {
+      "name": "positive ordinary storage persists",
+      "write": true,
+      "strictRead": 15
+    },
+    {
+      "name": "quota: ordinary read can observe in-memory grant not stored on disk",
+      "write": false,
+      "ordinary": 15,
+      "inspect": 10
+    },
+    {
+      "name": "specific value fails while canary works",
+      "write": false
+    },
+    {
+      "name": "preview returns true but writes nothing",
+      "write": true,
+      "persisted": false
+    },
+    {
+      "name": "accepted first key and failing second is not atomic",
+      "balance": 15,
+      "receipt": null
+    },
+    {
+      "name": "later unrelated success erases health evidence for earlier partial failure",
+      "healthFailures": 0,
+      "receipt": null
+    },
+    {
+      "name": "throwing primary with successful local fallback is not proof of authoritative primary read",
+      "write": true,
+      "local": 15,
+      "primaryRead": 10
+    }
+  ],
+  "scope": "Actual storeGet/storeSet in fresh Node VM per case; all storage is fictional; no device/production claims."
+}

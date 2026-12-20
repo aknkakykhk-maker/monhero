@@ -1,0 +1,211 @@
+--- a/monster-hero/src/parts/60-app.jsx
++++ b/monster-hero/src/parts/60-app.jsx
+@@ -135,7 +135,7 @@
+     } catch (_) { /* 守りが落ちても、画面の切り替えは今までどおり通す */ }
+     return false;
+   };
+-  const setGameState = (next) => { if (stopStrayGameState(next)) return; gameStateNowRef.current = next; runBackgroundAllowedRef.current = isBackgroundRunScreen(next); if (typeof MH_SCREEN_TRAIL !== 'undefined') MH_SCREEN_TRAIL.push('gs', `${next}<${gameStateCaller()}`); setGameStateRaw(next); };
++  const setGameState = (next) => { if (stopStrayGameState(next)) return; if (typeof BEAT_QUEST_ENCOUNTER_INTENT_ENABLED!=='undefined' && BEAT_QUEST_ENCOUNTER_INTENT_ENABLED) BQ_ENCOUNTER.route(gameStateNowRef.current,next); gameStateNowRef.current = next; runBackgroundAllowedRef.current = isBackgroundRunScreen(next); if (typeof MH_SCREEN_TRAIL !== 'undefined') MH_SCREEN_TRAIL.push('gs', `${next}<${gameStateCaller()}`); setGameStateRaw(next); };
+   const [debugThrowScreenError, setDebugThrowScreenError] = useState(false); // デバッグ設定から画面エラーの受け止めを試すためだけの印
+   const debugMenuRootRef = useRef(null); // デバッグメニューの名前で絞り込む欄が、どの範囲を探すか(2026-10-27)
+   const [battleMenuTab, setBattleMenuTab] = useState('difficulty');
+@@ -15317,7 +15317,13 @@
+     await saveMissionProgress('battle');
+     await saveMissionProgress('win');
+     setWaveHistory(prev => [...prev, { wave, roundScore: finalRoundScore, totalScore: score + finalRoundScore, ...(extremeRun?{xpGain:waveXpGainInMode(wave, xpMultiplier*xmasBattleBonusRateAt(Date.now()), runMode)}:{xpGain: waveXpGainInMode(wave, scoreMultiplier*xmasBattleBonusRateAt(Date.now()), runMode)}), goldGain: waveGoldGainInMode(wave, goldMultiplier*xmasBattleBonusRateAt(Date.now()), runMode) }]);   // 表示の経験値・ダイヤもクリスマスの1.5倍をそろえる(配る量と同じ)
+-    setTimeout(()=>{setDefeatFx(null); if(runGenerationRef.current!==defeatGeneration)return; advanceRunStage('WAVE_RESULT');},battleMs(defeatFxOn?1600:500));
++    const onWaveResult=()=>{setDefeatFx(null); if(runGenerationRef.current!==defeatGeneration)return; advanceRunStage('WAVE_RESULT');};
++    const delay=battleMs(defeatFxOn?1600:500);
++    if(typeof BEAT_QUEST_ENCOUNTER_INTENT_ENABLED!=='undefined' && BEAT_QUEST_ENCOUNTER_INTENT_ENABLED && isQuickMode(runMode) && autoRepeatRef.current && BEAT_QUEST_ENCOUNTER_PORT.host?.trackWaveTimer){
++      const ticket=BEAT_QUEST_ENCOUNTER_PORT.host.trackWaveTimer(defeatGeneration);
++      try { setTimeout(()=>{try{onWaveResult();}finally{ticket.release();}},delay); }
++      catch(error){ticket.release();throw error;}
++    }else setTimeout(onWaveResult,delay);
+     return true;
+   };
+ 
+@@ -23048,7 +23054,7 @@
+         {gameState==='RHYTHM_HUB'&&(<RhythmBeatHubScreen onBack={()=>setGameState('RHYTHM_MODE_SELECT')}
+           onQuest={()=>setGameState('RHYTHM_QUEST')} onDungeon={()=>setGameState('RHYTHM_DUNGEON')} onEndless={()=>setGameState('RHYTHM_ENDLESS')}/>)}
+         {gameState==='RHYTHM_QUEST'&&(<BeatQuestScreen onBack={()=>setGameState('RHYTHM_HUB')}
+-          onPlay={(song,difficulty,config)=>{if(rhythmSettings.quietDuringPlay)RHYTHM_QUIET_MODE.enter();setRhythmPlay({song,difficulty,from:'quest',dungeon:config});setGameState('RHYTHM_PLAY');}}/>)}
++          onPlay={(song,difficulty,config)=>{if(rhythmSettings.quietDuringPlay)RHYTHM_QUIET_MODE.enter();setRhythmPlay({song,difficulty,from:'quest',dungeon:config});if (typeof BEAT_QUEST_ENCOUNTER_INTENT_ENABLED!=='undefined' && BEAT_QUEST_ENCOUNTER_INTENT_ENABLED && config?.quest?.turn) BQ_ENCOUNTER.chart();setGameState('RHYTHM_PLAY');}}/>)}
+         {(gameState==='RHYTHM_MULTI'||gameState==='RHYTHM_MODE_SELECT')&&<RhythmMultiScreen key={gameState} profile={{name:breederName,level:breederLevel.level,icon:breederIcon,frame:profileFrameId}} resolveIconUrl={resolveIconUrl} masuMons={masuMons} masuPicker={{entries:unifiedMonsterEntriesSingleType.filter(e=>e.type==='masu'),renderSortFilterBar:renderMonsterSortFilterBar,renderCardBody:renderMonsterCardBody,cardClass:MONSTER_CARD_CLASS,cardStyle:MONSTER_CARD_STYLE}} buddyTickets={ownedItemCount(ownedItems, RHYTHM_BUDDY_TICKET_ITEM_ID)} onUseBuddyTicket={consumeBuddyTicket} onRefundBuddyTicket={refundBuddyTicket} onOpenMasuBeat={()=>openMasuBeat(gameState)} guideAssistantId={selectedAssistantId} sessionAssistants={rhythmAssistSessionEnabled()&&typeof assistantsUnlockedFrom==='function'?assistantsUnlockedFrom(rhythmEventStorySeen).filter(who=>who.id!=='momosuke'||momosukeIntroSeenFlag):[]} songs={rhythmDemoSongs(RHYTHM_SONGS)} difficultiesOf={song=>rhythmDemoDifficulties(song,RHYTHM_PLAY_DIFFICULTIES)} difficultyList={rhythmDemoDifficultyList(RHYTHM_PLAY_DIFFICULTIES)} bestRecords={rhythmBestRecords} onPreviewSong={setRhythmMultiPreviewSongId}
+           onUserGesture={()=>{/* 全画面と画面ロック防止は、指で押した直後しか許されない。準備完了を押したこの場で頼んでおく(ひとりのときの「決定」と同じ) */if(rhythmSettings.quietDuringPlay)RHYTHM_QUIET_MODE.enter();}}
+           multiLook={rhythmSettings.multiLook||'LIGHT'}
+--- a/monster-hero/src/parts/80-screen-rhythm-quest.jsx
++++ b/monster-hero/src/parts/80-screen-rhythm-quest.jsx
+@@ -209,6 +209,79 @@
+     return raw === null ? null : (JSON.parse(raw) ?? undefined);
+   } catch (_) { return undefined; }
+ };
++// Candidate: no storage, no award, no UI. Wallet receives a bare intent, never a paid result.
++// The host may install the acquire routine only after ALL legacy writers are instrumented.
++// Lease must synchronously stop new Quick work; drained() must await every pre-existing child.
++// A clean receipt must attest to the same run and generation until release, not a timer delay.
++const makeBqEncounterBoundary = ({ enabled, provider, nextId }) => {
++  const mark = Symbol('bqEncounter');
++  let view=0, waiting=null, current=null, chartExpected=false, insideChart=false;
++  const finals=new WeakMap();
++  const safe=(f, fallback=false)=>{try{return f();}catch{return fallback;}};
++  const release=t=>{if(t&&!t.closed){t.closed=true;safe(()=>t.lease?.release());}};
++  const forget=(all=false)=>{++view; if(waiting)waiting.invalid=true;
++    if(all && current){release(current);current=null;}};
++  const stamp=()=> enabled() ? view : null;
++  const begin=async (stamp0,kind,update,form)=>{
++    if(stamp0===null)return update(form);
++    if(stamp0!==view||waiting)return false;
++    const p=safe(provider,null);
++    if(!p || p.coverageComplete!==true || !safe(()=>p.hasActiveRun()===true))return update(form);
++    const t={kind,host:p,offer:p.offerIntent?.bind(p),closed:false,id:null,lease:null}; waiting=t;
++    const valid=()=>waiting===t&&!t.invalid&&!t.closed&&view===stamp0&&safe(provider,null)===p&&safe(()=>t.lease.current()===true);
++    try{
++      t.lease=p.acquire(kind); if(!t.lease||!valid())return false;
++      const clean=await t.lease.drained();
++      if(clean!==true||!valid())return false;
++      t.id=nextId(); if(typeof t.id!=='string'||!t.id||typeof t.lease.runId!=='string'||!t.lease.runId)return false;
++      let made=null;
++      const ok=await update(s=>{
++        if(!valid() || s.entryRead!=='ready' || s.tavernPending || (s.battle&&!s.battle.over))return null;
++        const v=form(s); if(!v?.battle?.run)return null;
++        made={...v,battle:{...v.battle,run:{...v.battle.run,[mark]:t}}};return made;
++      });
++      if(ok!==true||!made)return false;
++      // The gameplay save cannot be undone after its callback has run. Report its TRUE result,
++      // suppress only background entitlement if navigation changed while the save was in flight.
++      if(!valid())return true;
++      if(current)release(current); current=t; ++view;return true;
++    } catch{return false;} finally{if(waiting===t)waiting=null;if(current!==t)release(t);}
++  };
++  const confirmed=(b,l,storyMark)=>{
++    const t=b?.run?.[mark]; if(!t||t!==current||t.closed||!b.run.ended||!b.over)return null;
++    const kind=b.run.story?'story':b.run.train?'training':null;
++    if(!kind||t.kind!==kind||!l||finals.get(l)?.run?.[mark]!==t||l[kind==='story'?'story':'train']!==b.run[kind==='story'?'story':'train'])return null;
++    if(kind==='story'&&l.won===true&&storyMark===undefined)return null;
++    const eligible=b.over==='win'&&l.won===true&&((kind==='story'&&storyMark===true)||kind==='training')&&safe(provider,null)===t.host&&safe(()=>t.lease.current()===true);
++    const intent=eligible?Object.freeze({battleId:t.id,quickRunId:t.lease.runId,kind,loops:1}):null;
++    current=null;
++    try{if(intent)safe(()=>t.offer(intent));}finally{release(t);}return intent;
++  };
++  const observeUpdate=async(update,form)=>{
++    let result=null;
++    const ok=await update(s=>{result=form(s);return result;});
++    if(ok===true&&result?.battle?.run?.[mark]&&result.last){finals.set(result.last,result.battle);confirmed(result.battle,result.last);}
++    return ok;
++  };
++  const chart=()=>{chartExpected=true;};
++  const route=(from,to)=>{
++    if(from===to)return;
++    if(from==='RHYTHM_QUEST'&&to==='RHYTHM_PLAY'&&chartExpected){chartExpected=false;insideChart=true;forget(false);return;}
++    chartExpected=false;
++    if(from==='RHYTHM_PLAY'&&insideChart&&to==='RHYTHM_QUEST'){insideChart=false;return;}
++    if(from==='RHYTHM_QUEST'||insideChart){insideChart=false;forget(true);}
++  };
++  return {stamp,begin,observeUpdate,forget,confirmed,route,chart};
++};
++
++
++const BEAT_QUEST_ENCOUNTER_INTENT_ENABLED = false;
++// Reserved port, no real-wallet or live-Quick implementation until the independent safety gates pass.
++const BEAT_QUEST_ENCOUNTER_PORT = { host: null };
++const BQ_ENCOUNTER = makeBqEncounterBoundary({enabled:()=>BEAT_QUEST_ENCOUNTER_INTENT_ENABLED,
++  provider:()=>BEAT_QUEST_ENCOUNTER_PORT.host,nextId:()=>globalThis.crypto.randomUUID()});
++const bqEncounterTurnUpdate=fn=>BEAT_QUEST_ENCOUNTER_INTENT_ENABLED
++  ? BQ_ENCOUNTER.observeUpdate(f=>BEAT_QUEST_STORE.update(f),fn) : BEAT_QUEST_STORE.update(fn);
+ const BEAT_QUEST_STORE = (() => {
+   let state = { storyEquipRaw: undefined, entryRead: 'reading', trainDaily: null, tavern: null, tavernBroken: false, tavernPending: false, starter: null, party: beatQuestNormalizeParty(null), best: beatQuestNormalizeBest(null), rank: beatQuestNormalizeRank(null), gear: { items: [] }, loadout: {}, ui: beatQuestNormalizeUi(null), codex: beatQuestNormalizeCodex(null), mats: beatQuestNormalizeMats(null), weekly: null, forge: null, last: null, battle: null, ...beatQuestWeaponState(null, null, null, null) };
+   let loaded = false, tavernReload = false;
+@@ -405,7 +478,7 @@
+ //   (ボス戦の最後の番が「ためる」でも遠征が終わる・r1212-002 点検係の指摘)
+ const beatQuestTurnRest = async () => {
+   let acted = false;
+-  await BEAT_QUEST_STORE.update((s) => {
++  await bqEncounterTurnUpdate((s) => {
+     if (!s.battle || s.battle.over) return null;
+     const now = beatQuestTurnNow(s.battle);
+     if (!now || now.who !== 'ally') return null;
+@@ -417,7 +490,7 @@
+ // 防ぐ番の「何もしない」(社長 12/14・モンヒロバトルの緊急回復と同じ考え方)。譜面なしで、全員の体力とガッツを戻してから敵の攻撃を防御なしで受ける
+ const beatQuestTurnIdle = async () => {
+   let acted = false;
+-  await BEAT_QUEST_STORE.update((s) => {
++  await bqEncounterTurnUpdate((s) => {
+     if (!s.battle || s.battle.over) return null;
+     const now = beatQuestTurnNow(s.battle);
+     if (!now || now.who !== 'foe') return null;
+@@ -601,11 +674,11 @@
+   const next = beatQuestNormalizeUi({ ...s.ui, ...(patch && patch.sort ? { sort: patch.sort } : {}), seen });
+   return JSON.stringify(next) === JSON.stringify(s.ui) ? null : { ui: next };
+ });
+-const beatQuestTurnClose = () => BEAT_QUEST_STORE.update(() => ({ battle: null }));
++const beatQuestTurnClose = () => { if (BEAT_QUEST_ENCOUNTER_INTENT_ENABLED) BQ_ENCOUNTER.forget(true); return BEAT_QUEST_STORE.update(() => ({ battle: null })); };
+ // 1つの技の短い譜面を終えたとき(本体の onComplete から)。成績で戦いを進め、勝ち負けが決まったら経験値と今週の最大ダメージを覚える
+ const beatQuestTurnDone = async (result, quest) => {
+   if (!quest || !quest.turn) return;
+-  await BEAT_QUEST_STORE.update((s) => {
++  await bqEncounterTurnUpdate((s) => {
+     if (!s.battle || s.battle.over) return null;
+     // 成績は技の型で数え方が変わる(精密・会心)。敵の番はふつうの数え方
+     const now = beatQuestTurnNow(s.battle);
+@@ -1125,11 +1198,12 @@
+   return { total, down: short ? (won ? total : 0) : Math.min(total, run.step + (won ? 1 : 0)) };
+ };
+ const beatQuestStoryBegin = async (no, tier, skip = false, previous = null, replayStory = false) => {
++  const stamp = BQ_ENCOUNTER.stamp();
+   const boss = beatQuestStoryBossOf(no); if (!boss) return false;
+   const p = await beatQuestStoryLoad();
+   if (!p) return false;
+   const starter = BEAT_QUEST_STORE.get().starter;
+-  const go = (direct = false) => BEAT_QUEST_STORE.update((s) => {
++  const go = (direct = false) => BQ_ENCOUNTER.begin(stamp,'story',fn=>BEAT_QUEST_STORE.update(fn),(s) => {
+     if (previous) {
+       if (s.battle !== previous || !previous.over || !previous.run?.ended || previous.run.story !== no) return null;
+       if (beatQuestStoryEndingFirst(previous) || (previous.run.drop?.length && !previous.run.dropTaken)) return null;
+@@ -1197,8 +1271,15 @@
+   const mark = () => beatQuestStoryMark('cleared', no).catch(() => null);
+   void mark().then((saved) => saved || mark()).then((saved) => {
+     // 結果と地図にだけ残す。次の戦いが始まっていれば古い通知を出さない。
+-    if (result) void BEAT_QUEST_STORE.update((s) => s.last === result
+-      ? { last: { ...result, storySaving: false, storySaveFailed: !saved } } : null);
++    if (result) {
++      let committedBattle=null;
++      void BEAT_QUEST_STORE.update((s) => {
++        if(s.last!==result)return null;
++        committedBattle=s.battle;
++        return {last:{...result,storySaving:false,storySaveFailed:!saved}};
++      }).then(ok=>{if(ok===true && BEAT_QUEST_ENCOUNTER_INTENT_ENABLED)
++        BQ_ENCOUNTER.confirmed(committedBattle,result,!!saved);});
++    }
+     if (play) beatQuestPlayStory(beatQuestStoryIdOf(no, 'end'), null);
+     if (typeof window !== 'undefined') window.dispatchEvent(new Event('mh-beat-quest-story'));
+   });
+@@ -1374,10 +1455,11 @@
+     speed: Math.min(beatQuestSpeedOf(sp, lv), (source?.speed || Infinity)) };
+ };
+ const beatQuestTrainBegin = async (spot, tier, lv, target, retrySeed = null) => {
++  const stamp = BQ_ENCOUNTER.stamp();
+   const p = await beatQuestStoryLoad();
+   if (!beatQuestTrainLevels(p, spot).includes(lv)) return false;
+   const focus = beatQuestTrainFocusKey(target);
+-  return BEAT_QUEST_STORE.update((s) => {
++  return BQ_ENCOUNTER.begin(stamp,'training',fn=>BEAT_QUEST_STORE.update(fn),(s) => {
+     if (s.battle && !s.battle.over) return null;
+     if (retrySeed !== null && (!s.battle || !s.battle.run || s.battle.run.seed !== retrySeed || ((s.battle.run.drop || []).length && !s.battle.run.dropTaken))) return null;
+     const ch = beatQuestTrainChapter(spot);
+@@ -3975,6 +4057,7 @@
+   </>
+ );
+ const BeatQuestScreenMain = ({ onBack, onPlay }) => {
++  React.useLayoutEffect(()=>()=>{if(BEAT_QUEST_ENCOUNTER_INTENT_ENABLED)BQ_ENCOUNTER.forget(false);},[]);
+   const wide = useBeatQuestWide();
+   const st = useBeatQuestStore(true);
+   // 遠征の最後の場面(倒した番の「撃破!」)を見終えたら、結果の画面へ進める(39-beat-quest-battle.jsx の beatQuestSceneDue)
+@@ -4019,7 +4102,7 @@
+   const firstMode = openAt === 'first';
+   const firstBegun = React.useRef(false);
+   const firstHad = React.useRef(false); const [firstAgain, setFirstAgain] = React.useState(false); // 負けて戦いを閉じた(もう一度挑むを出す)
+-  const back = () => { if (firstMode && !(story && story.cleared.includes(1))) BEAT_QUEST_FIRST_LEFT.v = true; onBack(); };
++  const back = () => { if(BEAT_QUEST_ENCOUNTER_INTENT_ENABLED)BQ_ENCOUNTER.forget(true); if (firstMode && !(story && story.cleared.includes(1))) BEAT_QUEST_FIRST_LEFT.v = true; onBack(); };
+   React.useEffect(() => {
+     if (!firstMode || !story || st.battle || st.entryRead !== 'ready' || st.tavernPending) return;
+     if (story.cleared.includes(1)) { onBack(); return; }

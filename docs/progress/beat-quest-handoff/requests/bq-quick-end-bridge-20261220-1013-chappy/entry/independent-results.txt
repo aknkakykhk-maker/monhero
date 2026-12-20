@@ -1,0 +1,27 @@
+✔ annotated candidate builds on pinned app; legacy WAVE reserve occurs before real setTimeout, releases after callback not returned Promise (9.529988ms)
+✔ story and training success each offer one only, exact run, no paid status (9.203431ms)
+✔ story dialogue returns true before actual go; old callback after back does not start a fight (2.373934ms)
+✔ deferred wave holds real training spend; concurrent second button rejected (2.276168ms)
+✔ unmount while draining prevents real training spend (1.600109ms)
+✔ back while draining prevents real training spend (1.901369ms)
+✔ changedRun while draining prevents real training spend (2.351466ms)
+✔ back during store queue before callback prevents training spend (3.69072ms)
+✔ explicit close cancels pending reward without affecting existing results (3.132707ms)
+✔ loss/nonterminal win never emit (7.906745ms)
+✔ store refused training entry, final turn, story mark retried but failed, result update failed (8.040966ms)
+✔ switched quick run before final gets no credit; old marks cannot complete a new run (4.427631ms)
+✔ unaudited producer coverage, missing port, OFF, no live run: ordinary training opens and no Quick side effects (9.603419ms)
+✔ no host hold can award unauthenticated story results / weekly boss / forged battle (2.193686ms)
+✔ actual no-chart foe idle victory route reaches identical terminal observer (2.703466ms)
+✔ continuation: real beatQuestRunNext carries same in-memory ticket without serialization (3.689288ms)
+✔ back AFTER store computed patch: committed game reports success, spend once; never credits abandoned Quick (2.649116ms)
+✔ rebound host cannot receive old session, even with same run string (2.255097ms)
+✔ explicit quest chart roundtrip preserves active encounter, but going home from chart cancels (3.527777ms)
+ℹ tests 19
+ℹ suites 0
+ℹ pass 19
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 312.040915

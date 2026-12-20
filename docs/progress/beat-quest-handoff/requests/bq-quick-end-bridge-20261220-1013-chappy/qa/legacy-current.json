@@ -1,0 +1,61 @@
+{
+  "legacyAwardWriteAttempts": 8,
+  "allReturnPositiveDespiteInjectedFailure": true,
+  "failures": [
+    {
+      "failureOn": "mh_breeder_xp",
+      "returnedLoops": 1,
+      "staleKeys": [
+        "mh_breeder_xp"
+      ]
+    },
+    {
+      "failureOn": "mh_breeder_points",
+      "returnedLoops": 1,
+      "staleKeys": [
+        "mh_breeder_points"
+      ]
+    },
+    {
+      "failureOn": "mh_breeder_points_granted",
+      "returnedLoops": 1,
+      "staleKeys": [
+        "mh_breeder_points_granted"
+      ]
+    },
+    {
+      "failureOn": "mh_gold",
+      "returnedLoops": 1,
+      "staleKeys": [
+        "mh_gold"
+      ]
+    },
+    {
+      "failureOn": "mh_masu_mons",
+      "returnedLoops": 1,
+      "staleKeys": [
+        "mh_masu_mons"
+      ]
+    },
+    {
+      "failureOn": "mh_owned_items",
+      "returnedLoops": 1,
+      "staleKeys": []
+    },
+    {
+      "failureOn": "mh_owned_items",
+      "returnedLoops": 1,
+      "staleKeys": [
+        "mh_owned_items"
+      ]
+    },
+    {
+      "failureOn": "fixture_quick_clear",
+      "returnedLoops": 1,
+      "staleKeys": [
+        "fixture_quick_clear"
+      ]
+    }
+  ],
+  "scope": "synthetic VM; demonstrates original helper cannot ensure durable new award, not a player incident"
+}
