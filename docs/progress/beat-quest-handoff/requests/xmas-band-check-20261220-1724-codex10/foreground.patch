@@ -1,14 +1,13 @@
 --- a/tools/novel/xmas-text-wrap-browser-check.js
 +++ b/tools/novel/xmas-text-wrap-browser-check.js
-@@ -220,9 +220,21 @@
+@@ -220,9 +220,20 @@
        //   帯は札を左右に送る作り(r1126-088 追記3)で、ひとりでに次の札へ進む。見えていない札は枠の外に置かれるので、
        //   クリスマスの札を表(点の「N枚目を見る」)に出してから測る(裏の札を「はみ出し」と数えない)
-+      // 初回案内が前面に残ると、帯の点も札も押せない。先に案内の「閉じる」を押す。
++      // 特別編の初回案内はレイドの後、遅れて出ることもある。点や札を押すときに前にいたら先に閉じる。
 +      const guide = page.locator('[data-xmas-special-home-guide]');
-+      if (await guide.isVisible()) {
++      await page.addLocatorHandler(guide, async () => {
 +        await guide.getByRole('button', { name: '閉じる', exact: true }).click({ timeout: 5000 });
-+        await guide.waitFor({ state: 'hidden', timeout: 5000 });
-+      }
++      });
 +      // 表示中の札にも点を押す。homeBandGo(0) で自動送りが20秒止まり、scan の待ち時間に裏へ動かない。
 +      // 札が1枚なら点も自動送りもない。
        const bandAt = await page.evaluate(() => [...document.querySelectorAll('.mh-home-band-slide')].findIndex((el) => el.hasAttribute('data-home-xmas-entry-strip')));
