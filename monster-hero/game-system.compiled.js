@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: ea8544eae4aad941
+// source-sha256: c8cffcd91b47b355
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -47521,6 +47521,12 @@ const RhythmSongSelect = ({
   const [loopFits, setLoopFits] = React.useState(true);
   const loopEnabled = rows.length >= 2 && loopFits;
   const listRef = React.useRef(null);
+  const mainBlockRef = React.useRef(null);
+  const layoutTop = el => {
+    let y = 0;
+    for (let n = el; n; n = n.offsetParent) y += n.offsetTop + (n.offsetParent?.clientTop || 0);
+    return y;
+  };
   const rowsKey = rows.map(row => row.entry.songId).join('|');
   React.useEffect(() => {
     const el = listRef.current;
@@ -47528,12 +47534,11 @@ const RhythmSongSelect = ({
     const measure = () => {
       const node = listRef.current;
       if (!node || !node.clientHeight) return;
-      const ul = node.querySelector('ul');
-      if (!ul) return;
-      const looped = node.getAttribute('data-rhythm-song-loop') === '1';
+      const main = mainBlockRef.current;
+      if (!main || !main.offsetHeight) return;
       const cs = typeof getComputedStyle === 'function' ? getComputedStyle(node) : null;
       const pad = cs ? (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0) : 0;
-      const one = ul.offsetHeight / (looped ? 3 : 1),
+      const one = main.offsetHeight,
         room = node.clientHeight - pad;
       setLoopFits(prev => prev ? one > room - 4 : one > room + 2);
     };
@@ -47558,7 +47563,11 @@ const RhythmSongSelect = ({
     const el = listRef.current;
     if (el && typeof onListScrollTop === 'function') onListScrollTop(el.scrollTop);
   };
-  const blockHeight = el => Math.max(1, Math.round(el.scrollHeight / 3));
+  const blockHeight = () => {
+    const main = mainBlockRef.current,
+      prev = main?.previousElementSibling;
+    return prev ? Math.max(1, layoutTop(main) - layoutTop(prev)) : 0;
+  };
   React.useEffect(() => {
     const el = listRef.current;
     if (!el) return;
@@ -47576,14 +47585,12 @@ const RhythmSongSelect = ({
       if (loopReadyRef.current) return;
       const saved = restoreTopRef.current;
       restoreTopRef.current = null;
-      node.scrollTop = saved != null && saved > 0 && saved < node.scrollHeight ? saved : blockHeight(node);
+      const block = blockHeight();
+      if (!block) return;
+      node.scrollTop = saved != null && saved > 0 && saved < node.scrollHeight ? saved : block;
       if (scrollToSelected && (saved == null || saved <= 0)) {
         const row = node.querySelector('[data-rhythm-song-row][aria-pressed="true"]');
-        if (row) {
-          const nb = node.getBoundingClientRect(),
-            rb = row.getBoundingClientRect();
-          node.scrollTop += Math.round(rb.top - nb.top - (node.clientHeight - rb.height) / 2);
-        }
+        if (row) node.scrollTop = Math.round(layoutTop(row) - layoutTop(node) - node.clientTop - (node.clientHeight - row.offsetHeight) / 2);
       }
       loopReadyRef.current = true;
       updateShadowLive();
@@ -47603,24 +47610,22 @@ const RhythmSongSelect = ({
       loopReadyRef.current = false;
     };
   }, [loopEnabled, rows.length, state.sort, state.desc]);
-  const mainBlockRef = React.useRef(null);
   const [mainBlockH, setMainBlockH] = React.useState(0);
   const [shadowLive, setShadowLive] = React.useState('11');
   const updateShadowLive = () => {
     const el = listRef.current,
       main = mainBlockRef.current;
     if (!el || !main) return;
-    const lr = el.getBoundingClientRect(),
-      mr = main.getBoundingClientRect();
+    const start = layoutTop(main) - layoutTop(el) - el.clientTop - el.scrollTop;
     const near = Math.max(1200, el.clientHeight * 2);
-    const next = `${mr.top > lr.top - near ? 1 : 0}${mr.bottom < lr.bottom + near ? 1 : 0}`;
+    const next = `${start > -near ? 1 : 0}${start + main.offsetHeight < el.clientHeight + near ? 1 : 0}`;
     setShadowLive(old => old === next ? old : next);
   };
   React.useEffect(() => {
     const el = mainBlockRef.current;
     if (!el || !loopEnabled || typeof ResizeObserver !== 'function') return undefined;
     const measure = () => {
-      const h = Math.round(el.getBoundingClientRect().height);
+      const h = el.offsetHeight;
       setMainBlockH(old => Math.abs(old - h) >= 1 ? h : old);
       updateShadowLive();
     };
@@ -47649,7 +47654,7 @@ const RhythmSongSelect = ({
     settleRef.current = setTimeout(() => {
       const node = listRef.current;
       if (!node || !loopReadyRef.current) return;
-      const block = blockHeight(node);
+      const block = blockHeight();
       if (block <= 0) return;
       const top = node.scrollTop;
       if (top < block * 0.5 || top > block * 1.5) {
@@ -48027,6 +48032,9 @@ const RhythmSongSelect = ({
     onScroll: handleListScroll,
     "data-rhythm-song-list": true,
     "data-rhythm-song-loop": loopEnabled ? '1' : '0',
+    style: {
+      overflowAnchor: 'none'
+    },
     className: `min-h-0 min-w-0 flex-1 overflow-y-auto mh-scroll px-2 py-2${spot('songList')}`
   }, list.length === 0 ? React.createElement("p", {
     style: JA_WRAP_STYLE,
