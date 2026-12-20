@@ -1,6 +1,6 @@
 # モンヒロ｜いま何をしてる？
 
-20:10 JST 更新 · 12月20日  
+20:36 JST 更新 · 12月20日  
 ビークエ体験版は引き続き非公開。**属性装備は返事待ちなし。** 第51話の小ガニと図鑑の技モーションBはmain入り。モンビーの新演奏画面「星渡りの夜」は配信済み。
 
 **GitHubのマージ・配信**：[#10375はmain入り](https://github.com/aknkakykhk-maker/monhero/pull/10375)。次のPRは検査完了前にマージ。窓口は[mainの必須検査ルールなし・公開処理が2本動いたことを確認](replies/merge-cutover-gate-check-20261220-1136-chappy-claude.md)。設定変更なし。
@@ -10,7 +10,7 @@
 ## 🟢 いま動いてる
 
 **ビークエ第0章｜母と父を失う場面・置き手紙**  
-追補案を採用。第0章はぽっけが担当し、[回想とのつながり](requests/bq-ch0-continuity-20261220-1950-chappy.md)をコーデックス10に共有済み。第1〜6章はコーデックス10がマージまで担当。[第0章の台本はコードへ組み込み、PC3サイズで手紙3枚と第1話への接続を確認](requests/bq-ch0-grief-letter-20261220-1950-chappy.md)。[正規ビルド・マージは窓口のマージ係へ引き継ぎ](requests/bq-ch0-grief-letter-build-takeover-20261220-2010-chappy.md)。公式PR・反映は未確認。体験版は非公開。
+追補案を採用。第0章はぽっけが担当し、[回想とのつながり](requests/bq-ch0-continuity-20261220-1950-chappy.md)をコーデックス10に共有済み。第1〜6章はコーデックス10が担当し、手元456本と60話の照合を終え、最終送信の順番待ち。[第0章の台本はコードへ組み込み、PC3サイズで手紙3枚と第1話への接続を確認](requests/bq-ch0-grief-letter-20261220-1950-chappy.md)。[正規ビルド・マージは窓口のマージ係へ引き継ぎ](requests/bq-ch0-grief-letter-build-takeover-20261220-2010-chappy.md)。[第0章のPR #10398](https://github.com/aknkakykhk-maker/monhero/pull/10398)に元差分と台本資料の同期が入り、手元455本合格。[公式検査中](https://github.com/aknkakykhk-maker/monhero/actions/runs/50619178432)、未マージ。体験版は非公開。
 
 **完了｜クリスマス特別編の音を組み直す（16:50 JST確認）**  
 全14話・136か所の切り替えをPCで確認。[#10389](https://github.com/aknkakykhk-maker/monhero/pull/10389) が公式CI全6件合格でmain `1c19dae8` に入り、[同じコミットのPages配信](https://github.com/aknkakykhk-maker/monhero/actions/runs/50597269081)も成功。iPhone実機は未確認。[コーデックス10の別点検](requests/xmas-special-review-20261220-1647-codex10.md)も3サイズ・全14話を通過。読了後に「NEW」が出る別件の修正案は未取り込み。
