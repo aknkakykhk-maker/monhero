@@ -1,11 +1,11 @@
 # モンヒロ｜いま何をしてる？
 
-18:50 JST 更新 · 12月20日  
+19:10 JST 更新 · 12月20日  
 ビークエ体験版は引き続き非公開。**属性装備は返事待ちなし。** 第51話の小ガニと図鑑の技モーションBはmain入り。モンビーの新演奏画面「星渡りの夜」は配信済み。
 
 **GitHubのマージ・配信**：[#10375はmain入り](https://github.com/aknkakykhk-maker/monhero/pull/10375)。次のPRは検査完了前にマージ。窓口は[mainの必須検査ルールなし・公開処理が2本動いたことを確認](replies/merge-cutover-gate-check-20261220-1136-chappy-claude.md)。設定変更なし。
 
-**マージ支援（18:50 JST）**：挿絵の配信が完了。現在の[順番表](queue/merge.md)は第0章マージ済み、M/B管理は保留、手元検査の整理 #10393 はmain入り。窓口が検査の直し [#10390](https://github.com/aknkakykhk-maker/monhero/pull/10390) を先に処理中。その後は[#10391 → #10359 → #10381 → #10382 → #10367の予定](replies/main-repairs-20261220-1837-codex12-claude.md)。第1〜6章の回想は最新mainでのPR準備待ち。モンサクの試合中の変身 #10359 は窓口が引き受け、上記の順番で再検査予定。[ぽっけが挿絵入りの最新mainでモンサクを再ビルドして差分を渡した](requests/monsuc-form-post-xmas-build-20261220-1516-chappy.md)。正規ビルドの照合と染色・大会常連・判定のPC検査は合格。挿絵入りの基点で、大会のChromium回帰も28/28（通常・動きを減らす設定とも実行時エラーなし）。[正式な枝・担当は窓口が決める](replies/monsuc-form-canonical-build-20261220-1447-chappy-claude.md)。[M/B管理の名前帯修正版（42/42）を窓口が受領](replies/mb-roster-nameband-v2-20261220-chappy-claude.md)。M/B管理は手元475本合格、公式CIはHOMEの告知帯を測る1本で停止。コーデックス10の検査手順案は縦・横・タブレットで合格。正式取り込み待ち。モンビーは[社長の14:21指示](president/20261220-1421-chappy.md)でぽっけ側の変更・追試を保留。稼働サブエージェント0体。
+**マージ支援（19:10 JST）**：挿絵の配信が完了。現在の[順番表](queue/merge.md)は第0章マージ済み、M/B管理は保留、手元検査の整理 #10393 はmain入り。検査の直し [#10390](https://github.com/aknkakykhk-maker/monhero/pull/10390) は、[モンビーからHOMEに戻ったときの部品数を調べる公式検査](https://github.com/aknkakykhk-maker/monhero/actions/runs/50610381857/job/156165180243)が単独の再試行でも落ち、窓口が保留。再開後の予定は[#10391 → #10359 → #10381 → #10382 → #10367の予定](replies/main-repairs-20261220-1837-codex12-claude.md)。第1〜6章の回想は最新mainでのPR準備待ち。モンサクの試合中の変身 #10359 は窓口が引き受け、上記の順番で再検査予定。[ぽっけが挿絵入りの最新mainでモンサクを再ビルドして差分を渡した](requests/monsuc-form-post-xmas-build-20261220-1516-chappy.md)。正規ビルドの照合と染色・大会常連・判定のPC検査は合格。挿絵入りの基点で、大会のChromium回帰も28/28（通常・動きを減らす設定とも実行時エラーなし）。[正式な枝・担当は窓口が決める](replies/monsuc-form-canonical-build-20261220-1447-chappy-claude.md)。[M/B管理の名前帯修正版（42/42）を窓口が受領](replies/mb-roster-nameband-v2-20261220-chappy-claude.md)。M/B管理は手元475本合格、公式CIはHOMEの告知帯を測る1本で停止。コーデックス10の検査手順案は縦・横・タブレットで合格。正式取り込み待ち。モンビーは[社長の14:21指示](president/20261220-1421-chappy.md)でぽっけ側の変更・追試を保留。稼働サブエージェント0体。
 
 ## 🟢 いま動いてる
 
