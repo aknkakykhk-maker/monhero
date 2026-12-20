@@ -966,7 +966,7 @@ const PR_COST_SEC = {
   'novel/xmas-text-wrap-browser-check.js': 368,
   'ui/rhythm-options-reach-check.js': 100,
 };
-function planLanes(commands, n, times = readTimes()) {
+function planLanes(commands, n, times = readTimes(), separateMachines = false) {
   const metas = commands.map(c => {
     const file = path.join(TOOLS_DIR, c.split(' ')[0]);
     let src = ''; try { src = fs.readFileSync(file, 'utf8'); } catch {}
@@ -974,13 +974,25 @@ function planLanes(commands, n, times = readTimes()) {
     const ownsShared = meta.ownServer && (/\b8899\b/.test(src) || /serve\.py['"]\s*\)\s*\]/.test(src));
     const browser = meta.needsPlaywright || meta.needsServer || meta.ownServer;
     const sec = Number.isFinite(times[c]) ? times[c] : (browser ? 30 : 2);
-    return { c, sec, ports: portsOf(src), solo: ownsShared || needsSolo(c, browser) };
+    const resources = portsOf(src);
+    // 同じマシンで起動直後の拡大操作と「戻る」が競い、操作の取りこぼしが起きる。
+    // 別のマシンなら同時に回せる。ほかの組や、失敗したときの単独再検査は止めない。
+    if (!separateMachines && (c === 'boot/page-zoom-guard-check.js' || c === 'boot/browser-gesture-guard-check.js')) {
+      resources.push('起動時のブラウザ操作');
+    }
+    return { c, sec, resources, solo: ownsShared || needsSolo(c, browser) };
   });
-  // 同じポートを使う検査をつなぐ(素朴な union-find)
+  // 同じポートやブラウザ操作を使う検査をつなぐ(素朴な union-find)
   const parent = metas.map((_, i) => i);
   const find = (i) => (parent[i] === i ? i : (parent[i] = find(parent[i])));
-  const byPort = new Map();
-  metas.forEach((m, i) => { if (m.solo) return; for (const p of m.ports) { if (byPort.has(p)) parent[find(i)] = find(byPort.get(p)); else byPort.set(p, i); } });
+  const byResource = new Map();
+  metas.forEach((m, i) => {
+    if (m.solo) return;
+    for (const key of m.resources) {
+      if (byResource.has(key)) parent[find(i)] = find(byResource.get(key));
+      else byResource.set(key, i);
+    }
+  });
   const groups = new Map();
   metas.forEach((m, i) => { if (m.solo) return; const r = find(i); if (!groups.has(r)) groups.set(r, []); groups.get(r).push(m); });
   // 重い組から、いちばん空いている組へ(LPT)
@@ -998,7 +1010,7 @@ function planLanes(commands, n, times = readTimes()) {
 // 選んだ検査を n 台に分ける(2026-12-07 r1207-018)。同じ入力なら必ず同じ分け方(台ごとに別々に呼んでも漏れ・重複が出ない)。
 // 同じポートを使う検査は同じ台へ(planLanes の組と同じ)。重い物から空いている台へ(LPT)。1本ずつ回す検査(solo)も台に割り振る
 function shardPlan(commands, n, times = readTimes()) {
-  const { lanes, solo } = planLanes(commands, n, times);
+  const { lanes, solo } = planLanes(commands, n, times, true);
   const shards = Array.from({ length: n }, (_, i) => ({ commands: i < lanes.length ? lanes[i].commands.slice() : [], sec: i < lanes.length ? lanes[i].sec : 0 }));
   const secOf = c => (Number.isFinite(times[c]) ? times[c] : (opensBrowser(c) ? 60 : 2));
   for (const c of solo.slice().sort((a, b) => (secOf(b) - secOf(a)) || a.localeCompare(b))) {
