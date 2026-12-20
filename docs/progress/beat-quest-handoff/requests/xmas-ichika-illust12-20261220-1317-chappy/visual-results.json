@@ -1,0 +1,1195 @@
+{
+  "pin": "b3f80e06c598333bcb3f1a6a0552af40ac7558d8",
+  "fixture": "actual story component; synthetic bookmarked position; muted audio; localhost-only",
+  "scriptSha256": "ba1954e3b54f615ce7fd5c634dc2ac0d8b5dfeacb0402c13defe814379036c48",
+  "out": [
+    {
+      "no": "01",
+      "viewport": [
+        390,
+        844
+      ],
+      "startDisplayed": true,
+      "endExcluded": true,
+      "prevRestored": true,
+      "hideRestored": true,
+      "width": 1672,
+      "height": 941,
+      "fit": "contain",
+      "image": [
+        0,
+        0,
+        390,
+        708.953125
+      ],
+      "visibleArt": [
+        390,
+        219.49162679425837
+      ],
+      "paper": [
+        10,
+        706,
+        370,
+        128
+      ],
+      "text": "▼物陰から、淡い色の耳先がわずかに覗いた。",
+      "scrollWidth": 390,
+      "at": 167
+    },
+    {
+      "no": "02",
+      "viewport": [
+        390,
+        844
+      ],
+      "startDisplayed": true,
+      "endExcluded": true,
+      "prevRestored": true,
+      "hideRestored": true,
+      "width": 1672,
+      "height": 941,
+      "fit": "contain",
+      "image": [
+        0,
+        0,
+        390,
+        708.953125
+      ],
+      "visibleArt": [
+        390,
+        219.49162679425837
+      ],
+      "paper": [
+        10,
+        706,
+        370,
+        128
+      ],
+      "text": "▼二人は撮れた写真を覗き込んだ。",
+      "scrollWidth": 390,
+      "at": 323
+    },
+    {
+      "no": "03",
+      "viewport": [
+        390,
+        844
+      ],
+      "startDisplayed": true,
+      "endExcluded": true,
+      "prevRestored": true,
+      "hideRestored": true,
+      "width": 1672,
+      "height": 941,
+      "fit": "contain",
+      "image": [
+        0,
+        0,
+        390,
+        708.953125
+      ],
+      "visibleArt": [
+        390,
+        219.49162679425837
+      ],
+      "paper": [
+        10,
+        706,
+        370,
+        128
+      ],
+      "text": "▼試しにどちらの飾りも付けずにいると、二体はそれぞれの飾りを持ったまま、じっと二人を見上げていた。",
+      "scrollWidth": 390,
+      "at": 20
+    },
+    {
+      "no": "04",
+      "viewport": [
+        390,
+        844
+      ],
+      "startDisplayed": true,
+      "endExcluded": true,
+      "prevRestored": true,
+      "hideRestored": true,
+      "width": 1672,
+      "height": 941,
+      "fit": "contain",
+      "image": [
+        0,
+        0,
+        390,
+        708.953125
+      ],
+      "visibleArt": [
+        390,
+        219.49162679425837
+      ],
+      "paper": [
+        10,
+        706,
+        370,
+        128
+      ],
+      "text": "▼青い翼を大きく広げた天使。",
+      "scrollWidth": 390,
+      "at": 103
+    },
+    {
+      "no": "05",
+      "viewport": [
+        390,
+        844
+      ],
+      "startDisplayed": true,
+      "endExcluded": true,
+      "prevRestored": true,
+      "hideRestored": true,
+      "width": 1672,
+      "height": 941,
+      "fit": "contain",
+      "image": [
+        0,
+        0,
+        390,
+        708.953125
+      ],
+      "visibleArt": [
+        390,
+        219.49162679425837
+      ],
+      "paper": [
+        10,
+        706,
+        370,
+        128
+      ],
+      "text": "▼うさぎがえるびんを見上げた。",
+      "scrollWidth": 390,
+      "at": 280
+    },
+    {
+      "no": "06",
+      "viewport": [
+        390,
+        844
+      ],
+      "startDisplayed": true,
+      "endExcluded": true,
+      "prevRestored": true,
+      "hideRestored": true,
+      "width": 1672,
+      "height": 941,
+      "fit": "contain",
+      "image": [
+        0,
+        0,
+        390,
+        708.953125
+      ],
+      "visibleArt": [
+        390,
+        219.49162679425837
+      ],
+      "paper": [
+        10,
+        706,
+        370,
+        128
+      ],
+      "text": "▼慌てて小さな箱をくわえ、その背中を追いかけた。",
+      "scrollWidth": 390,
+      "at": 24
+    },
+    {
+      "no": "07",
+      "viewport": [
+        390,
+        844
+      ],
+      "startDisplayed": true,
+      "endExcluded": true,
+      "prevRestored": true,
+      "hideRestored": true,
+      "width": 1672,
+      "height": 941,
+      "fit": "contain",
+      "image": [
+        0,
+        0,
+        390,
+        708.953125
+      ],
+      "visibleArt": [
+        390,
+        219.49162679425837
+      ],
+      "paper": [
+        10,
+        706,
+        370,
+        128
+      ],
+      "text": "▼前足をそっと乗せてみる。",
+      "scrollWidth": 390,
+      "at": 70
+    },
+    {
+      "no": "08",
+      "viewport": [
+        390,
+        844
+      ],
+      "startDisplayed": true,
+      "endExcluded": true,
+      "prevRestored": true,
+      "hideRestored": true,
+      "width": 1672,
+      "height": 941,
+      "fit": "contain",
+      "image": [
+        0,
+        0,
+        390,
+        708.953125
+      ],
+      "visibleArt": [
+        390,
+        219.49162679425837
+      ],
+      "paper": [
+        10,
+        706,
+        370,
+        128
+      ],
+      "text": "▼隣では、スエゾーも美味しそうにクッキーを食べている。",
+      "scrollWidth": 390,
+      "at": 141
+    },
+    {
+      "no": "09",
+      "viewport": [
+        390,
+        844
+      ],
+      "startDisplayed": true,
+      "endExcluded": true,
+      "prevRestored": true,
+      "hideRestored": true,
+      "width": 1672,
+      "height": 941,
+      "fit": "contain",
+      "image": [
+        0,
+        0,
+        390,
+        708.953125
+      ],
+      "visibleArt": [
+        390,
+        219.49162679425837
+      ],
+      "paper": [
+        10,
+        706,
+        370,
+        128
+      ],
+      "text": "▼ドリーミィがこちらを向き、楽しそうに声を上げた。",
+      "scrollWidth": 390,
+      "at": 273
+    },
+    {
+      "no": "10",
+      "viewport": [
+        390,
+        844
+      ],
+      "startDisplayed": true,
+      "endExcluded": true,
+      "prevRestored": true,
+      "hideRestored": true,
+      "width": 1672,
+      "height": 941,
+      "fit": "contain",
+      "image": [
+        0,
+        0,
+        390,
+        708.953125
+      ],
+      "visibleArt": [
+        390,
+        219.49162679425837
+      ],
+      "paper": [
+        10,
+        706,
+        370,
+        128
+      ],
+      "text": "▼白衣が近づいてくる。",
+      "scrollWidth": 390,
+      "at": 39
+    },
+    {
+      "no": "11",
+      "viewport": [
+        390,
+        844
+      ],
+      "startDisplayed": true,
+      "endExcluded": true,
+      "prevRestored": true,
+      "hideRestored": true,
+      "width": 1672,
+      "height": 941,
+      "fit": "contain",
+      "image": [
+        0,
+        0,
+        390,
+        708.953125
+      ],
+      "visibleArt": [
+        390,
+        219.49162679425837
+      ],
+      "paper": [
+        10,
+        706,
+        370,
+        128
+      ],
+      "text": "▼遠くの空に、赤や紫の色が混じった煙が立ち上っていた。",
+      "scrollWidth": 390,
+      "at": 111
+    },
+    {
+      "no": "12",
+      "viewport": [
+        390,
+        844
+      ],
+      "startDisplayed": true,
+      "endExcluded": true,
+      "prevRestored": true,
+      "hideRestored": true,
+      "width": 1672,
+      "height": 941,
+      "fit": "contain",
+      "image": [
+        0,
+        0,
+        390,
+        708.953125
+      ],
+      "visibleArt": [
+        390,
+        219.49162679425837
+      ],
+      "paper": [
+        10,
+        706,
+        370,
+        128
+      ],
+      "text": "▼みゅあがそっと抱き上げてくれた。",
+      "scrollWidth": 390,
+      "at": 47
+    },
+    {
+      "no": "01",
+      "viewport": [
+        320,
+        568
+      ],
+      "startDisplayed": true,
+      "endExcluded": true,
+      "prevRestored": true,
+      "hideRestored": true,
+      "width": 1672,
+      "height": 941,
+      "fit": "contain",
+      "image": [
+        0,
+        0,
+        320,
+        477.109375
+      ],
+      "visibleArt": [
+        320,
+        180.0956937799043
+      ],
+      "paper": [
+        10,
+        430,
+        300,
+        128
+      ],
+      "text": "▼物陰から、淡い色の耳先がわずかに覗いた。",
+      "scrollWidth": 320,
+      "at": 167
+    },
+    {
+      "no": "02",
+      "viewport": [
+        320,
+        568
+      ],
+      "startDisplayed": true,
+      "endExcluded": true,
+      "prevRestored": true,
+      "hideRestored": true,
+      "width": 1672,
+      "height": 941,
+      "fit": "contain",
+      "image": [
+        0,
+        0,
+        320,
+        477.109375
+      ],
+      "visibleArt": [
+        320,
+        180.0956937799043
+      ],
+      "paper": [
+        10,
+        430,
+        300,
+        128
+      ],
+      "text": "▼二人は撮れた写真を覗き込んだ。",
+      "scrollWidth": 320,
+      "at": 323
+    },
+    {
+      "no": "03",
+      "viewport": [
+        320,
+        568
+      ],
+      "startDisplayed": true,
+      "endExcluded": true,
+      "prevRestored": true,
+      "hideRestored": true,
+      "width": 1672,
+      "height": 941,
+      "fit": "contain",
+      "image": [
+        0,
+        0,
+        320,
+        477.109375
+      ],
+      "visibleArt": [
+        320,
+        180.0956937799043
+      ],
+      "paper": [
+        10,
+        430,
+        300,
+        128
+      ],
+      "text": "▼試しにどちらの飾りも付けずにいると、二体はそれぞれの飾りを持ったまま、じっと二人を見上げていた。",
+      "scrollWidth": 320,
+      "at": 20
+    },
+    {
+      "no": "04",
+      "viewport": [
+        320,
+        568
+      ],
+      "startDisplayed": true,
+      "endExcluded": true,
+      "prevRestored": true,
+      "hideRestored": true,
+      "width": 1672,
+      "height": 941,
+      "fit": "contain",
+      "image": [
+        0,
+        0,
+        320,
+        477.109375
+      ],
+      "visibleArt": [
+        320,
+        180.0956937799043
+      ],
+      "paper": [
+        10,
+        430,
+        300,
+        128
+      ],
+      "text": "▼青い翼を大きく広げた天使。",
+      "scrollWidth": 320,
+      "at": 103
+    },
+    {
+      "no": "05",
+      "viewport": [
+        320,
+        568
+      ],
+      "startDisplayed": true,
+      "endExcluded": true,
+      "prevRestored": true,
+      "hideRestored": true,
+      "width": 1672,
+      "height": 941,
+      "fit": "contain",
+      "image": [
+        0,
+        0,
+        320,
+        477.109375
+      ],
+      "visibleArt": [
+        320,
+        180.0956937799043
+      ],
+      "paper": [
+        10,
+        430,
+        300,
+        128
+      ],
+      "text": "▼うさぎがえるびんを見上げた。",
+      "scrollWidth": 320,
+      "at": 280
+    },
+    {
+      "no": "06",
+      "viewport": [
+        320,
+        568
+      ],
+      "startDisplayed": true,
+      "endExcluded": true,
+      "prevRestored": true,
+      "hideRestored": true,
+      "width": 1672,
+      "height": 941,
+      "fit": "contain",
+      "image": [
+        0,
+        0,
+        320,
+        477.109375
+      ],
+      "visibleArt": [
+        320,
+        180.0956937799043
+      ],
+      "paper": [
+        10,
+        430,
+        300,
+        128
+      ],
+      "text": "▼慌てて小さな箱をくわえ、その背中を追いかけた。",
+      "scrollWidth": 320,
+      "at": 24
+    },
+    {
+      "no": "07",
+      "viewport": [
+        320,
+        568
+      ],
+      "startDisplayed": true,
+      "endExcluded": true,
+      "prevRestored": true,
+      "hideRestored": true,
+      "width": 1672,
+      "height": 941,
+      "fit": "contain",
+      "image": [
+        0,
+        0,
+        320,
+        477.109375
+      ],
+      "visibleArt": [
+        320,
+        180.0956937799043
+      ],
+      "paper": [
+        10,
+        430,
+        300,
+        128
+      ],
+      "text": "▼前足をそっと乗せてみる。",
+      "scrollWidth": 320,
+      "at": 70
+    },
+    {
+      "no": "08",
+      "viewport": [
+        320,
+        568
+      ],
+      "startDisplayed": true,
+      "endExcluded": true,
+      "prevRestored": true,
+      "hideRestored": true,
+      "width": 1672,
+      "height": 941,
+      "fit": "contain",
+      "image": [
+        0,
+        0,
+        320,
+        477.109375
+      ],
+      "visibleArt": [
+        320,
+        180.0956937799043
+      ],
+      "paper": [
+        10,
+        430,
+        300,
+        128
+      ],
+      "text": "▼隣では、スエゾーも美味しそうにクッキーを食べている。",
+      "scrollWidth": 320,
+      "at": 141
+    },
+    {
+      "no": "09",
+      "viewport": [
+        320,
+        568
+      ],
+      "startDisplayed": true,
+      "endExcluded": true,
+      "prevRestored": true,
+      "hideRestored": true,
+      "width": 1672,
+      "height": 941,
+      "fit": "contain",
+      "image": [
+        0,
+        0,
+        320,
+        477.109375
+      ],
+      "visibleArt": [
+        320,
+        180.0956937799043
+      ],
+      "paper": [
+        10,
+        430,
+        300,
+        128
+      ],
+      "text": "▼ドリーミィがこちらを向き、楽しそうに声を上げた。",
+      "scrollWidth": 320,
+      "at": 273
+    },
+    {
+      "no": "10",
+      "viewport": [
+        320,
+        568
+      ],
+      "startDisplayed": true,
+      "endExcluded": true,
+      "prevRestored": true,
+      "hideRestored": true,
+      "width": 1672,
+      "height": 941,
+      "fit": "contain",
+      "image": [
+        0,
+        0,
+        320,
+        477.109375
+      ],
+      "visibleArt": [
+        320,
+        180.0956937799043
+      ],
+      "paper": [
+        10,
+        430,
+        300,
+        128
+      ],
+      "text": "▼白衣が近づいてくる。",
+      "scrollWidth": 320,
+      "at": 39
+    },
+    {
+      "no": "11",
+      "viewport": [
+        320,
+        568
+      ],
+      "startDisplayed": true,
+      "endExcluded": true,
+      "prevRestored": true,
+      "hideRestored": true,
+      "width": 1672,
+      "height": 941,
+      "fit": "contain",
+      "image": [
+        0,
+        0,
+        320,
+        477.109375
+      ],
+      "visibleArt": [
+        320,
+        180.0956937799043
+      ],
+      "paper": [
+        10,
+        430,
+        300,
+        128
+      ],
+      "text": "▼遠くの空に、赤や紫の色が混じった煙が立ち上っていた。",
+      "scrollWidth": 320,
+      "at": 111
+    },
+    {
+      "no": "12",
+      "viewport": [
+        320,
+        568
+      ],
+      "startDisplayed": true,
+      "endExcluded": true,
+      "prevRestored": true,
+      "hideRestored": true,
+      "width": 1672,
+      "height": 941,
+      "fit": "contain",
+      "image": [
+        0,
+        0,
+        320,
+        477.109375
+      ],
+      "visibleArt": [
+        320,
+        180.0956937799043
+      ],
+      "paper": [
+        10,
+        430,
+        300,
+        128
+      ],
+      "text": "▼みゅあがそっと抱き上げてくれた。",
+      "scrollWidth": 320,
+      "at": 47
+    },
+    {
+      "no": "01",
+      "viewport": [
+        844,
+        390
+      ],
+      "startDisplayed": true,
+      "endExcluded": true,
+      "prevRestored": true,
+      "hideRestored": true,
+      "width": 1672,
+      "height": 941,
+      "fit": "contain",
+      "image": [
+        0,
+        0,
+        844,
+        327.59375
+      ],
+      "visibleArt": [
+        582.0794367693943,
+        327.59375
+      ],
+      "paper": [
+        52,
+        296,
+        740,
+        84
+      ],
+      "text": "▼物陰から、淡い色の耳先がわずかに覗いた。",
+      "scrollWidth": 844,
+      "at": 167
+    },
+    {
+      "no": "02",
+      "viewport": [
+        844,
+        390
+      ],
+      "startDisplayed": true,
+      "endExcluded": true,
+      "prevRestored": true,
+      "hideRestored": true,
+      "width": 1672,
+      "height": 941,
+      "fit": "contain",
+      "image": [
+        0,
+        0,
+        844,
+        327.59375
+      ],
+      "visibleArt": [
+        582.0794367693943,
+        327.59375
+      ],
+      "paper": [
+        52,
+        296,
+        740,
+        84
+      ],
+      "text": "▼二人は撮れた写真を覗き込んだ。",
+      "scrollWidth": 844,
+      "at": 323
+    },
+    {
+      "no": "03",
+      "viewport": [
+        844,
+        390
+      ],
+      "startDisplayed": true,
+      "endExcluded": true,
+      "prevRestored": true,
+      "hideRestored": true,
+      "width": 1672,
+      "height": 941,
+      "fit": "contain",
+      "image": [
+        0,
+        0,
+        844,
+        327.59375
+      ],
+      "visibleArt": [
+        582.0794367693943,
+        327.59375
+      ],
+      "paper": [
+        52,
+        296,
+        740,
+        84
+      ],
+      "text": "▼試しにどちらの飾りも付けずにいると、二体はそれぞれの飾りを持ったまま、じっと二人を見上げていた。",
+      "scrollWidth": 844,
+      "at": 20
+    },
+    {
+      "no": "04",
+      "viewport": [
+        844,
+        390
+      ],
+      "startDisplayed": true,
+      "endExcluded": true,
+      "prevRestored": true,
+      "hideRestored": true,
+      "width": 1672,
+      "height": 941,
+      "fit": "contain",
+      "image": [
+        0,
+        0,
+        844,
+        327.59375
+      ],
+      "visibleArt": [
+        582.0794367693943,
+        327.59375
+      ],
+      "paper": [
+        52,
+        296,
+        740,
+        84
+      ],
+      "text": "▼青い翼を大きく広げた天使。",
+      "scrollWidth": 844,
+      "at": 103
+    },
+    {
+      "no": "05",
+      "viewport": [
+        844,
+        390
+      ],
+      "startDisplayed": true,
+      "endExcluded": true,
+      "prevRestored": true,
+      "hideRestored": true,
+      "width": 1672,
+      "height": 941,
+      "fit": "contain",
+      "image": [
+        0,
+        0,
+        844,
+        327.59375
+      ],
+      "visibleArt": [
+        582.0794367693943,
+        327.59375
+      ],
+      "paper": [
+        52,
+        296,
+        740,
+        84
+      ],
+      "text": "▼うさぎがえるびんを見上げた。",
+      "scrollWidth": 844,
+      "at": 280
+    },
+    {
+      "no": "06",
+      "viewport": [
+        844,
+        390
+      ],
+      "startDisplayed": true,
+      "endExcluded": true,
+      "prevRestored": true,
+      "hideRestored": true,
+      "width": 1672,
+      "height": 941,
+      "fit": "contain",
+      "image": [
+        0,
+        0,
+        844,
+        327.59375
+      ],
+      "visibleArt": [
+        582.0794367693943,
+        327.59375
+      ],
+      "paper": [
+        52,
+        296,
+        740,
+        84
+      ],
+      "text": "▼慌てて小さな箱をくわえ、その背中を追いかけた。",
+      "scrollWidth": 844,
+      "at": 24
+    },
+    {
+      "no": "07",
+      "viewport": [
+        844,
+        390
+      ],
+      "startDisplayed": true,
+      "endExcluded": true,
+      "prevRestored": true,
+      "hideRestored": true,
+      "width": 1672,
+      "height": 941,
+      "fit": "contain",
+      "image": [
+        0,
+        0,
+        844,
+        327.59375
+      ],
+      "visibleArt": [
+        582.0794367693943,
+        327.59375
+      ],
+      "paper": [
+        52,
+        296,
+        740,
+        84
+      ],
+      "text": "▼前足をそっと乗せてみる。",
+      "scrollWidth": 844,
+      "at": 70
+    },
+    {
+      "no": "08",
+      "viewport": [
+        844,
+        390
+      ],
+      "startDisplayed": true,
+      "endExcluded": true,
+      "prevRestored": true,
+      "hideRestored": true,
+      "width": 1672,
+      "height": 941,
+      "fit": "contain",
+      "image": [
+        0,
+        0,
+        844,
+        327.59375
+      ],
+      "visibleArt": [
+        582.0794367693943,
+        327.59375
+      ],
+      "paper": [
+        52,
+        296,
+        740,
+        84
+      ],
+      "text": "▼隣では、スエゾーも美味しそうにクッキーを食べている。",
+      "scrollWidth": 844,
+      "at": 141
+    },
+    {
+      "no": "09",
+      "viewport": [
+        844,
+        390
+      ],
+      "startDisplayed": true,
+      "endExcluded": true,
+      "prevRestored": true,
+      "hideRestored": true,
+      "width": 1672,
+      "height": 941,
+      "fit": "contain",
+      "image": [
+        0,
+        0,
+        844,
+        327.59375
+      ],
+      "visibleArt": [
+        582.0794367693943,
+        327.59375
+      ],
+      "paper": [
+        52,
+        296,
+        740,
+        84
+      ],
+      "text": "▼ドリーミィがこちらを向き、楽しそうに声を上げた。",
+      "scrollWidth": 844,
+      "at": 273
+    },
+    {
+      "no": "10",
+      "viewport": [
+        844,
+        390
+      ],
+      "startDisplayed": true,
+      "endExcluded": true,
+      "prevRestored": true,
+      "hideRestored": true,
+      "width": 1672,
+      "height": 941,
+      "fit": "contain",
+      "image": [
+        0,
+        0,
+        844,
+        327.59375
+      ],
+      "visibleArt": [
+        582.0794367693943,
+        327.59375
+      ],
+      "paper": [
+        52,
+        296,
+        740,
+        84
+      ],
+      "text": "▼白衣が近づいてくる。",
+      "scrollWidth": 844,
+      "at": 39
+    },
+    {
+      "no": "11",
+      "viewport": [
+        844,
+        390
+      ],
+      "startDisplayed": true,
+      "endExcluded": true,
+      "prevRestored": true,
+      "hideRestored": true,
+      "width": 1672,
+      "height": 941,
+      "fit": "contain",
+      "image": [
+        0,
+        0,
+        844,
+        327.59375
+      ],
+      "visibleArt": [
+        582.0794367693943,
+        327.59375
+      ],
+      "paper": [
+        52,
+        296,
+        740,
+        84
+      ],
+      "text": "▼遠くの空に、赤や紫の色が混じった煙が立ち上っていた。",
+      "scrollWidth": 844,
+      "at": 111
+    },
+    {
+      "no": "12",
+      "viewport": [
+        844,
+        390
+      ],
+      "startDisplayed": true,
+      "endExcluded": true,
+      "prevRestored": true,
+      "hideRestored": true,
+      "width": 1672,
+      "height": 941,
+      "fit": "contain",
+      "image": [
+        0,
+        0,
+        844,
+        327.59375
+      ],
+      "visibleArt": [
+        582.0794367693943,
+        327.59375
+      ],
+      "paper": [
+        52,
+        296,
+        740,
+        84
+      ],
+      "text": "▼みゅあがそっと抱き上げてくれた。",
+      "scrollWidth": 844,
+      "at": 47
+    }
+  ]
+}
