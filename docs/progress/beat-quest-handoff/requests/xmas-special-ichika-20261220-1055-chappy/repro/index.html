@@ -1,0 +1,8 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="/tailwind.css"><link rel="stylesheet" href="/qa/index.css"><script src="/vendor/react.production.min.js"></script><script src="/vendor/react-dom.production.min.js"></script></head><body><div id="game-root"></div><script>
+const {useState,useRef,useEffect,useCallback}=React;
+const q=new URLSearchParams(location.search);let synthetic={last:+(q.get('ep')||2)-1,chapter:+(q.get('ep')||2)-1,line:+(q.get('row')||216),thoughts:q.get('thoughts')!=='off'};
+window.proof={writes:[],audio:[]};const storeGet=async(k,d)=>k==='mh_xmas_special_2026_v1'?synthetic:d;
+const storeSet=async(k,v)=>{proof.writes.push([k,v]);synthetic=v;return true};const hasWinStorage=()=>false;
+const assistantFullBodyImageOf=(id,mood)=>'images/assistant/'+id.replace('_santa','')+'_'+mood+'.webp';
+const Audio_={currentBgmKey:()=>null,stopBGM:()=>{},playBGM:()=>{},fadeToBGM:async(key)=>{proof.audio.push(key)},fadeOutBGM:async()=>{},fgPlaySeFile:async()=>null};
+</script>__BUNDLE__<script>ReactDOM.createRoot(document.getElementById('game-root')).render(React.createElement(XmasSpecial,{onClose:()=>{}}))</script></body></html>

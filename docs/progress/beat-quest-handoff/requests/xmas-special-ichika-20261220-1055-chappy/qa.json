@@ -1,0 +1,206 @@
+{
+  "base": "7cd365384c19a5ce04fce1b69aa2861641372e1c",
+  "sample": "Existing g01.webp resized to 960w WebP, test route only; not in patch.",
+  "scope": "Post-#10347 XmasSpecial; React18, real script/cover/navigation/art. Local synthetic bookmark and silent audio adapter. PC Chromium only.",
+  "checks": 45,
+  "passed": [
+    "表紙で先読みなし base missing 320 216",
+    "表紙で先読みなし next missing 320 216",
+    "表紙で先読みなし next available 320 216",
+    "320x568 欠損時元と全ピクセル一致",
+    "320x568 候補1件だけ読む",
+    "320x568 本文・保存・音の呼出は元と同じ",
+    "320x568 本文 全体が切れない",
+    "320x568 戻るが絵を隠さない",
+    "320x568 絵だけ 全体が切れない",
+    "320x568 連続4段落で読込は1回",
+    "320x568 範囲を出ると通常画面",
+    "表紙で先読みなし base missing 390 216",
+    "表紙で先読みなし next missing 390 216",
+    "表紙で先読みなし next available 390 216",
+    "390x844 欠損時元と全ピクセル一致",
+    "390x844 候補1件だけ読む",
+    "390x844 本文・保存・音の呼出は元と同じ",
+    "390x844 本文 全体が切れない",
+    "390x844 戻るが絵を隠さない",
+    "390x844 絵だけ 全体が切れない",
+    "390x844 連続4段落で読込は1回",
+    "390x844 範囲を出ると通常画面",
+    "表紙で先読みなし base missing 844 216",
+    "表紙で先読みなし next missing 844 216",
+    "表紙で先読みなし next available 844 216",
+    "844x390 欠損時元と全ピクセル一致",
+    "844x390 候補1件だけ読む",
+    "844x390 本文・保存・音の呼出は元と同じ",
+    "844x390 本文 全体が切れない",
+    "844x390 戻るが絵を隠さない",
+    "844x390 絵だけ 全体が切れない",
+    "844x390 連続4段落で読込は1回",
+    "844x390 範囲を出ると通常画面",
+    "表紙で先読みなし next broken 390 216",
+    "broken 216 破損/範囲外/公式CGは通常",
+    "表紙で先読みなし next missing 390 215",
+    "missing 215 破損/範囲外/公式CGは通常",
+    "表紙で先読みなし next missing 390 79",
+    "missing 79 破損/範囲外/公式CGは通常",
+    "表紙で先読みなし next late 390 219",
+    "読込中は通常のまま",
+    "遅延した画像は次の場面に出ない",
+    "表紙で先読みなし next available 390 216",
+    "心の声OFFでも元台本の段落",
+    "画面例外なし"
+  ],
+  "details": [
+    {
+      "hashBefore": "c1cca1988a5f10f4",
+      "hashMissing": "c1cca1988a5f10f4",
+      "size": [
+        320,
+        568
+      ],
+      "img": {
+        "x": 10,
+        "y": 176.625,
+        "w": 300,
+        "h": 168.75
+      },
+      "fit": "contain",
+      "overflow": false,
+      "paper": {
+        "x": 10,
+        "y": 430,
+        "w": 300,
+        "h": 128,
+        "b": 558,
+        "r": 310
+      },
+      "prev": {
+        "x": 0,
+        "y": 56,
+        "w": 46,
+        "h": 44,
+        "b": 100,
+        "r": 46
+      }
+    },
+    {
+      "hashBefore": "c1cca1988a5f10f4",
+      "hashMissing": "c1cca1988a5f10f4",
+      "size": [
+        320,
+        568
+      ],
+      "img": {
+        "x": 10,
+        "y": 197.625,
+        "w": 300,
+        "h": 168.75
+      },
+      "fit": "contain",
+      "overflow": false,
+      "paper": null,
+      "prev": null
+    },
+    {
+      "hashBefore": "ad6e8d21bdf2d4e7",
+      "hashMissing": "ad6e8d21bdf2d4e7",
+      "size": [
+        390,
+        844
+      ],
+      "img": {
+        "x": 10,
+        "y": 294.9375,
+        "w": 370,
+        "h": 208.125
+      },
+      "fit": "contain",
+      "overflow": false,
+      "paper": {
+        "x": 10,
+        "y": 706,
+        "w": 370,
+        "h": 128,
+        "b": 834,
+        "r": 380
+      },
+      "prev": {
+        "x": 0,
+        "y": 56,
+        "w": 46,
+        "h": 44,
+        "b": 100,
+        "r": 46
+      }
+    },
+    {
+      "hashBefore": "ad6e8d21bdf2d4e7",
+      "hashMissing": "ad6e8d21bdf2d4e7",
+      "size": [
+        390,
+        844
+      ],
+      "img": {
+        "x": 10,
+        "y": 315.9375,
+        "w": 370,
+        "h": 208.125
+      },
+      "fit": "contain",
+      "overflow": false,
+      "paper": null,
+      "prev": null
+    },
+    {
+      "hashBefore": "0a5791a2384fcb14",
+      "hashMissing": "0a5791a2384fcb14",
+      "size": [
+        844,
+        390
+      ],
+      "img": {
+        "x": 17.731770833333343,
+        "y": 108,
+        "w": 469.3333333333333,
+        "h": 264
+      },
+      "fit": "contain",
+      "overflow": false,
+      "paper": {
+        "x": 510.796875,
+        "y": 172,
+        "w": 323.203125,
+        "h": 100,
+        "b": 272,
+        "r": 834
+      },
+      "prev": {
+        "x": 0,
+        "y": 56,
+        "w": 46,
+        "h": 44,
+        "b": 100,
+        "r": 46
+      }
+    },
+    {
+      "hashBefore": "0a5791a2384fcb14",
+      "hashMissing": "0a5791a2384fcb14",
+      "size": [
+        844,
+        390
+      ],
+      "img": {
+        "x": 89.5555555555556,
+        "y": 6.000000000000028,
+        "w": 664.8888888888888,
+        "h": 373.99999999999994
+      },
+      "fit": "contain",
+      "overflow": false,
+      "paper": null,
+      "prev": null
+    }
+  ],
+  "errors": []
+}

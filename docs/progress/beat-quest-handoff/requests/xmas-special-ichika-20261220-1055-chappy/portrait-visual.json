@@ -1,0 +1,1401 @@
+{
+  "base": "7cd365384c19a5ce04fce1b69aa2861641372e1c",
+  "cases": [
+    {
+      "file": "Suezo-ep1-r32-390x844.png",
+      "n": 1,
+      "i": 32,
+      "width": 390,
+      "height": 844,
+      "paper": [
+        10,
+        706,
+        380,
+        834
+      ],
+      "header": [
+        0,
+        0,
+        390,
+        64
+      ],
+      "text": "▼\nその後ろでは、スエゾーが大きな目をきょろきょろと動かしている。",
+      "guests": [
+        {
+          "id": "Suezo",
+          "box": [
+            12,
+            89,
+            378,
+            686
+          ],
+          "path": "images/monsters/suezo.png?v=979846ef01a1",
+          "natural": [
+            1159,
+            1159
+          ],
+          "fit": "contain"
+        }
+      ],
+      "broken": [],
+      "overflow": false
+    },
+    {
+      "file": "Golem-ep1-r38-390x844.png",
+      "n": 1,
+      "i": 38,
+      "width": 390,
+      "height": 844,
+      "paper": [
+        10,
+        706,
+        380,
+        834
+      ],
+      "header": [
+        0,
+        0,
+        390,
+        64
+      ],
+      "text": "▼\nそこへ、外からゴーレムを連れたききが戻ってきた。",
+      "guests": [
+        {
+          "id": "Golem",
+          "box": [
+            12,
+            89,
+            378,
+            686
+          ],
+          "path": "images/monsters/golem.png?v=8106dff84f6b",
+          "natural": [
+            1066,
+            1066
+          ],
+          "fit": "contain"
+        }
+      ],
+      "broken": [],
+      "overflow": false
+    },
+    {
+      "file": "Illumine-ep1-r115-390x844.png",
+      "n": 1,
+      "i": 115,
+      "width": 390,
+      "height": 844,
+      "paper": [
+        10,
+        706,
+        380,
+        834
+      ],
+      "header": [
+        0,
+        0,
+        390,
+        64
+      ],
+      "text": "▼\nきゅうこがイルミネとドリーミィを伴い、何やら準備をしていた。",
+      "guests": [
+        {
+          "id": "Illumine",
+          "box": [
+            12,
+            89,
+            193,
+            686
+          ],
+          "path": "images/monsters/illumine.png?v=856c3192a848",
+          "natural": [
+            792,
+            916
+          ],
+          "fit": "contain"
+        },
+        {
+          "id": "Dreamy",
+          "box": [
+            197,
+            89,
+            378,
+            686
+          ],
+          "path": "images/monsters/dreamy.png?v=14e1f738cec9",
+          "natural": [
+            640,
+            916
+          ],
+          "fit": "contain"
+        }
+      ],
+      "broken": [],
+      "overflow": false
+    },
+    {
+      "file": "Dreamy-ep1-r119-390x844.png",
+      "n": 1,
+      "i": 119,
+      "width": 390,
+      "height": 844,
+      "paper": [
+        10,
+        706,
+        380,
+        834
+      ],
+      "header": [
+        0,
+        0,
+        390,
+        64
+      ],
+      "text": "▼\nきゅうこ\n「おっと、ここまで！」",
+      "guests": [
+        {
+          "id": "Illumine",
+          "box": [
+            12,
+            389,
+            193,
+            686
+          ],
+          "path": "images/monsters/illumine.png?v=856c3192a848",
+          "natural": [
+            792,
+            916
+          ],
+          "fit": "contain"
+        },
+        {
+          "id": "Dreamy",
+          "box": [
+            197,
+            389,
+            378,
+            686
+          ],
+          "path": "images/monsters/dreamy.png?v=14e1f738cec9",
+          "natural": [
+            640,
+            916
+          ],
+          "fit": "contain"
+        }
+      ],
+      "broken": [],
+      "overflow": false
+    },
+    {
+      "file": "Metalner-ep2-r26-390x844.png",
+      "n": 2,
+      "i": 26,
+      "width": 390,
+      "height": 844,
+      "paper": [
+        10,
+        706,
+        380,
+        834
+      ],
+      "header": [
+        0,
+        0,
+        390,
+        64
+      ],
+      "text": "▼\nそこには、小さな雪玉と、その雪玉から妙に距離を取って立つメタルナーの姿があった。",
+      "guests": [
+        {
+          "id": "Metalner",
+          "box": [
+            197,
+            89,
+            378,
+            686
+          ],
+          "path": "images/monsters/metalner.png?v=a975f4a4dee2",
+          "natural": [
+            576,
+            915
+          ],
+          "fit": "contain"
+        }
+      ],
+      "broken": [],
+      "overflow": false
+    },
+    {
+      "file": "Iblis-ep3-r2-390x844.png",
+      "n": 3,
+      "i": 2,
+      "width": 390,
+      "height": 844,
+      "paper": [
+        10,
+        706,
+        380,
+        834
+      ],
+      "header": [
+        0,
+        0,
+        390,
+        64
+      ],
+      "text": "▼\nその足元では、イブリースが小さな羊の飾りを抱えている。",
+      "guests": [
+        {
+          "id": "Iblis",
+          "box": [
+            197,
+            89,
+            378,
+            686
+          ],
+          "path": "images/monsters/iblis.png?v=c3ce989b339d",
+          "natural": [
+            570,
+            570
+          ],
+          "fit": "contain"
+        }
+      ],
+      "broken": [],
+      "overflow": false
+    },
+    {
+      "file": "Ark-ep3-r6-390x844.png",
+      "n": 3,
+      "i": 6,
+      "width": 390,
+      "height": 844,
+      "paper": [
+        10,
+        706,
+        380,
+        834
+      ],
+      "header": [
+        0,
+        0,
+        390,
+        64
+      ],
+      "text": "▼\nどこからともなく青いたぬきが飛び出してきた。",
+      "guests": [
+        {
+          "id": "Iblis",
+          "box": [
+            12,
+            389,
+            193,
+            686
+          ],
+          "path": "images/monsters/iblis.png?v=c3ce989b339d",
+          "natural": [
+            570,
+            570
+          ],
+          "fit": "contain"
+        },
+        {
+          "id": "Ark",
+          "box": [
+            197,
+            389,
+            378,
+            686
+          ],
+          "path": "images/monsters/ark.png?v=a9dce68b24d4",
+          "natural": [
+            1024,
+            1024
+          ],
+          "fit": "contain"
+        }
+      ],
+      "broken": [],
+      "overflow": false
+    },
+    {
+      "file": "Dino-ep9-r180-390x844.png",
+      "n": 9,
+      "i": 180,
+      "width": 390,
+      "height": 844,
+      "paper": [
+        10,
+        706,
+        380,
+        834
+      ],
+      "header": [
+        0,
+        0,
+        390,
+        64
+      ],
+      "text": "▼\nイッサ博士\n「ディノ！？」",
+      "guests": [
+        {
+          "id": "Dino",
+          "box": [
+            197,
+            389,
+            378,
+            686
+          ],
+          "path": "images/monsters/dino.png?v=ac797293f479",
+          "natural": [
+            760,
+            916
+          ],
+          "fit": "contain"
+        }
+      ],
+      "broken": [],
+      "overflow": false
+    },
+    {
+      "file": "Orihime-ep10-r49-390x844.png",
+      "n": 10,
+      "i": 49,
+      "width": 390,
+      "height": 844,
+      "paper": [
+        10,
+        706,
+        380,
+        834
+      ],
+      "header": [
+        0,
+        0,
+        390,
+        64
+      ],
+      "text": "▼\nソラシド\n「オリヒメ！　ここは炸裂気泡陣です！」",
+      "guests": [
+        {
+          "id": "Orihime",
+          "box": [
+            12,
+            389,
+            193,
+            686
+          ],
+          "path": "images/monsters/orihime.png?v=86ff26c44dcb",
+          "natural": [
+            795,
+            916
+          ],
+          "fit": "contain"
+        },
+        {
+          "id": "Dino",
+          "box": [
+            197,
+            389,
+            378,
+            686
+          ],
+          "path": "images/monsters/dino.png?v=ac797293f479",
+          "natural": [
+            760,
+            916
+          ],
+          "fit": "contain"
+        }
+      ],
+      "broken": [],
+      "overflow": false
+    },
+    {
+      "file": "KenshiMocchi-ep10-r51-390x844.png",
+      "n": 10,
+      "i": 51,
+      "width": 390,
+      "height": 844,
+      "paper": [
+        10,
+        706,
+        380,
+        834
+      ],
+      "header": [
+        0,
+        0,
+        390,
+        64
+      ],
+      "text": "▼\nあつ\n「キリモチ！　エアリアルもっちゃんだ！」",
+      "guests": [
+        {
+          "id": "KenshiMocchi",
+          "box": [
+            12,
+            389,
+            193,
+            686
+          ],
+          "path": "images/monsters/kenshi-mocchi.png?v=63509132e701",
+          "natural": [
+            1254,
+            1254
+          ],
+          "fit": "contain"
+        },
+        {
+          "id": "Dino",
+          "box": [
+            197,
+            389,
+            378,
+            686
+          ],
+          "path": "images/monsters/dino.png?v=ac797293f479",
+          "natural": [
+            760,
+            916
+          ],
+          "fit": "contain"
+        }
+      ],
+      "broken": [],
+      "overflow": false
+    },
+    {
+      "file": "Suezo-ep1-r32-844x390.png",
+      "n": 1,
+      "i": 32,
+      "width": 844,
+      "height": 390,
+      "paper": [
+        52,
+        296,
+        792,
+        380
+      ],
+      "header": [
+        0,
+        0,
+        844,
+        64
+      ],
+      "text": "▼\nその後ろでは、スエゾーが大きな目をきょろきょろと動かしている。",
+      "guests": [
+        {
+          "id": "Suezo",
+          "box": [
+            69,
+            67,
+            775,
+            280
+          ],
+          "path": "images/monsters/suezo.png?v=979846ef01a1",
+          "natural": [
+            1159,
+            1159
+          ],
+          "fit": "contain"
+        }
+      ],
+      "broken": [],
+      "overflow": false
+    },
+    {
+      "file": "Golem-ep1-r38-844x390.png",
+      "n": 1,
+      "i": 38,
+      "width": 844,
+      "height": 390,
+      "paper": [
+        52,
+        296,
+        792,
+        380
+      ],
+      "header": [
+        0,
+        0,
+        844,
+        64
+      ],
+      "text": "▼\nそこへ、外からゴーレムを連れたききが戻ってきた。",
+      "guests": [
+        {
+          "id": "Golem",
+          "box": [
+            69,
+            67,
+            775,
+            280
+          ],
+          "path": "images/monsters/golem.png?v=8106dff84f6b",
+          "natural": [
+            1066,
+            1066
+          ],
+          "fit": "contain"
+        }
+      ],
+      "broken": [],
+      "overflow": false
+    },
+    {
+      "file": "Illumine-ep1-r115-844x390.png",
+      "n": 1,
+      "i": 115,
+      "width": 844,
+      "height": 390,
+      "paper": [
+        52,
+        296,
+        792,
+        380
+      ],
+      "header": [
+        0,
+        0,
+        844,
+        64
+      ],
+      "text": "▼\nきゅうこがイルミネとドリーミィを伴い、何やら準備をしていた。",
+      "guests": [
+        {
+          "id": "Illumine",
+          "box": [
+            69,
+            67,
+            420,
+            280
+          ],
+          "path": "images/monsters/illumine.png?v=856c3192a848",
+          "natural": [
+            792,
+            916
+          ],
+          "fit": "contain"
+        },
+        {
+          "id": "Dreamy",
+          "box": [
+            424,
+            67,
+            775,
+            280
+          ],
+          "path": "images/monsters/dreamy.png?v=14e1f738cec9",
+          "natural": [
+            640,
+            916
+          ],
+          "fit": "contain"
+        }
+      ],
+      "broken": [],
+      "overflow": false
+    },
+    {
+      "file": "Dreamy-ep1-r119-844x390.png",
+      "n": 1,
+      "i": 119,
+      "width": 844,
+      "height": 390,
+      "paper": [
+        52,
+        296,
+        792,
+        380
+      ],
+      "header": [
+        0,
+        0,
+        844,
+        64
+      ],
+      "text": "▼\nきゅうこ\n「おっと、ここまで！」",
+      "guests": [
+        {
+          "id": "Illumine",
+          "box": [
+            306,
+            67,
+            538,
+            280
+          ],
+          "path": "images/monsters/illumine.png?v=856c3192a848",
+          "natural": [
+            792,
+            916
+          ],
+          "fit": "contain"
+        },
+        {
+          "id": "Dreamy",
+          "box": [
+            542,
+            67,
+            775,
+            280
+          ],
+          "path": "images/monsters/dreamy.png?v=14e1f738cec9",
+          "natural": [
+            640,
+            916
+          ],
+          "fit": "contain"
+        }
+      ],
+      "broken": [],
+      "overflow": false
+    },
+    {
+      "file": "Metalner-ep2-r26-844x390.png",
+      "n": 2,
+      "i": 26,
+      "width": 844,
+      "height": 390,
+      "paper": [
+        52,
+        296,
+        792,
+        380
+      ],
+      "header": [
+        0,
+        0,
+        844,
+        64
+      ],
+      "text": "▼\nそこには、小さな雪玉と、その雪玉から妙に距離を取って立つメタルナーの姿があった。",
+      "guests": [
+        {
+          "id": "Metalner",
+          "box": [
+            424,
+            67,
+            775,
+            280
+          ],
+          "path": "images/monsters/metalner.png?v=a975f4a4dee2",
+          "natural": [
+            576,
+            915
+          ],
+          "fit": "contain"
+        }
+      ],
+      "broken": [],
+      "overflow": false
+    },
+    {
+      "file": "Iblis-ep3-r2-844x390.png",
+      "n": 3,
+      "i": 2,
+      "width": 844,
+      "height": 390,
+      "paper": [
+        52,
+        296,
+        792,
+        380
+      ],
+      "header": [
+        0,
+        0,
+        844,
+        64
+      ],
+      "text": "▼\nその足元では、イブリースが小さな羊の飾りを抱えている。",
+      "guests": [
+        {
+          "id": "Iblis",
+          "box": [
+            424,
+            67,
+            775,
+            280
+          ],
+          "path": "images/monsters/iblis.png?v=c3ce989b339d",
+          "natural": [
+            570,
+            570
+          ],
+          "fit": "contain"
+        }
+      ],
+      "broken": [],
+      "overflow": false
+    },
+    {
+      "file": "Ark-ep3-r6-844x390.png",
+      "n": 3,
+      "i": 6,
+      "width": 844,
+      "height": 390,
+      "paper": [
+        52,
+        296,
+        792,
+        380
+      ],
+      "header": [
+        0,
+        0,
+        844,
+        64
+      ],
+      "text": "▼\nどこからともなく青いたぬきが飛び出してきた。",
+      "guests": [
+        {
+          "id": "Iblis",
+          "box": [
+            306,
+            67,
+            538,
+            280
+          ],
+          "path": "images/monsters/iblis.png?v=c3ce989b339d",
+          "natural": [
+            570,
+            570
+          ],
+          "fit": "contain"
+        },
+        {
+          "id": "Ark",
+          "box": [
+            542,
+            67,
+            775,
+            280
+          ],
+          "path": "images/monsters/ark.png?v=a9dce68b24d4",
+          "natural": [
+            1024,
+            1024
+          ],
+          "fit": "contain"
+        }
+      ],
+      "broken": [],
+      "overflow": false
+    },
+    {
+      "file": "Dino-ep9-r180-844x390.png",
+      "n": 9,
+      "i": 180,
+      "width": 844,
+      "height": 390,
+      "paper": [
+        52,
+        296,
+        792,
+        380
+      ],
+      "header": [
+        0,
+        0,
+        844,
+        64
+      ],
+      "text": "▼\nイッサ博士\n「ディノ！？」",
+      "guests": [
+        {
+          "id": "Dino",
+          "box": [
+            542,
+            67,
+            775,
+            280
+          ],
+          "path": "images/monsters/dino.png?v=ac797293f479",
+          "natural": [
+            760,
+            916
+          ],
+          "fit": "contain"
+        }
+      ],
+      "broken": [],
+      "overflow": false
+    },
+    {
+      "file": "Orihime-ep10-r49-844x390.png",
+      "n": 10,
+      "i": 49,
+      "width": 844,
+      "height": 390,
+      "paper": [
+        52,
+        296,
+        792,
+        380
+      ],
+      "header": [
+        0,
+        0,
+        844,
+        64
+      ],
+      "text": "▼\nソラシド\n「オリヒメ！　ここは炸裂気泡陣です！」",
+      "guests": [
+        {
+          "id": "Orihime",
+          "box": [
+            306,
+            67,
+            538,
+            280
+          ],
+          "path": "images/monsters/orihime.png?v=86ff26c44dcb",
+          "natural": [
+            795,
+            916
+          ],
+          "fit": "contain"
+        },
+        {
+          "id": "Dino",
+          "box": [
+            542,
+            67,
+            775,
+            280
+          ],
+          "path": "images/monsters/dino.png?v=ac797293f479",
+          "natural": [
+            760,
+            916
+          ],
+          "fit": "contain"
+        }
+      ],
+      "broken": [],
+      "overflow": false
+    },
+    {
+      "file": "KenshiMocchi-ep10-r51-844x390.png",
+      "n": 10,
+      "i": 51,
+      "width": 844,
+      "height": 390,
+      "paper": [
+        52,
+        296,
+        792,
+        380
+      ],
+      "header": [
+        0,
+        0,
+        844,
+        64
+      ],
+      "text": "▼\nあつ\n「キリモチ！　エアリアルもっちゃんだ！」",
+      "guests": [
+        {
+          "id": "KenshiMocchi",
+          "box": [
+            306,
+            67,
+            538,
+            280
+          ],
+          "path": "images/monsters/kenshi-mocchi.png?v=63509132e701",
+          "natural": [
+            1254,
+            1254
+          ],
+          "fit": "contain"
+        },
+        {
+          "id": "Dino",
+          "box": [
+            542,
+            67,
+            775,
+            280
+          ],
+          "path": "images/monsters/dino.png?v=ac797293f479",
+          "natural": [
+            760,
+            916
+          ],
+          "fit": "contain"
+        }
+      ],
+      "broken": [],
+      "overflow": false
+    },
+    {
+      "file": "Suezo-ep1-r32-320x568.png",
+      "n": 1,
+      "i": 32,
+      "width": 320,
+      "height": 568,
+      "paper": [
+        10,
+        430,
+        310,
+        558
+      ],
+      "header": [
+        0,
+        0,
+        320,
+        64
+      ],
+      "text": "▼\nその後ろでは、スエゾーが大きな目をきょろきょろと動かしている。",
+      "guests": [
+        {
+          "id": "Suezo",
+          "box": [
+            12,
+            81,
+            308,
+            410
+          ],
+          "path": "images/monsters/suezo.png?v=979846ef01a1",
+          "natural": [
+            1159,
+            1159
+          ],
+          "fit": "contain"
+        }
+      ],
+      "broken": [],
+      "overflow": false
+    },
+    {
+      "file": "Golem-ep1-r38-320x568.png",
+      "n": 1,
+      "i": 38,
+      "width": 320,
+      "height": 568,
+      "paper": [
+        10,
+        430,
+        310,
+        558
+      ],
+      "header": [
+        0,
+        0,
+        320,
+        64
+      ],
+      "text": "▼\nそこへ、外からゴーレムを連れたききが戻ってきた。",
+      "guests": [
+        {
+          "id": "Golem",
+          "box": [
+            12,
+            81,
+            308,
+            410
+          ],
+          "path": "images/monsters/golem.png?v=8106dff84f6b",
+          "natural": [
+            1066,
+            1066
+          ],
+          "fit": "contain"
+        }
+      ],
+      "broken": [],
+      "overflow": false
+    },
+    {
+      "file": "Illumine-ep1-r115-320x568.png",
+      "n": 1,
+      "i": 115,
+      "width": 320,
+      "height": 568,
+      "paper": [
+        10,
+        430,
+        310,
+        558
+      ],
+      "header": [
+        0,
+        0,
+        320,
+        64
+      ],
+      "text": "▼\nきゅうこがイルミネとドリーミィを伴い、何やら準備をしていた。",
+      "guests": [
+        {
+          "id": "Illumine",
+          "box": [
+            12,
+            81,
+            158,
+            410
+          ],
+          "path": "images/monsters/illumine.png?v=856c3192a848",
+          "natural": [
+            792,
+            916
+          ],
+          "fit": "contain"
+        },
+        {
+          "id": "Dreamy",
+          "box": [
+            162,
+            81,
+            308,
+            410
+          ],
+          "path": "images/monsters/dreamy.png?v=14e1f738cec9",
+          "natural": [
+            640,
+            916
+          ],
+          "fit": "contain"
+        }
+      ],
+      "broken": [],
+      "overflow": false
+    },
+    {
+      "file": "Dreamy-ep1-r119-320x568.png",
+      "n": 1,
+      "i": 119,
+      "width": 320,
+      "height": 568,
+      "paper": [
+        10,
+        430,
+        310,
+        558
+      ],
+      "header": [
+        0,
+        0,
+        320,
+        64
+      ],
+      "text": "▼\nきゅうこ\n「おっと、ここまで！」",
+      "guests": [
+        {
+          "id": "Illumine",
+          "box": [
+            12,
+            247,
+            158,
+            410
+          ],
+          "path": "images/monsters/illumine.png?v=856c3192a848",
+          "natural": [
+            792,
+            916
+          ],
+          "fit": "contain"
+        },
+        {
+          "id": "Dreamy",
+          "box": [
+            162,
+            247,
+            308,
+            410
+          ],
+          "path": "images/monsters/dreamy.png?v=14e1f738cec9",
+          "natural": [
+            640,
+            916
+          ],
+          "fit": "contain"
+        }
+      ],
+      "broken": [],
+      "overflow": false
+    },
+    {
+      "file": "Metalner-ep2-r26-320x568.png",
+      "n": 2,
+      "i": 26,
+      "width": 320,
+      "height": 568,
+      "paper": [
+        10,
+        430,
+        310,
+        558
+      ],
+      "header": [
+        0,
+        0,
+        320,
+        64
+      ],
+      "text": "▼\nそこには、小さな雪玉と、その雪玉から妙に距離を取って立つメタルナーの姿があった。",
+      "guests": [
+        {
+          "id": "Metalner",
+          "box": [
+            162,
+            81,
+            308,
+            410
+          ],
+          "path": "images/monsters/metalner.png?v=a975f4a4dee2",
+          "natural": [
+            576,
+            915
+          ],
+          "fit": "contain"
+        }
+      ],
+      "broken": [],
+      "overflow": false
+    },
+    {
+      "file": "Iblis-ep3-r2-320x568.png",
+      "n": 3,
+      "i": 2,
+      "width": 320,
+      "height": 568,
+      "paper": [
+        10,
+        430,
+        310,
+        558
+      ],
+      "header": [
+        0,
+        0,
+        320,
+        64
+      ],
+      "text": "▼\nその足元では、イブリースが小さな羊の飾りを抱えている。",
+      "guests": [
+        {
+          "id": "Iblis",
+          "box": [
+            162,
+            81,
+            308,
+            410
+          ],
+          "path": "images/monsters/iblis.png?v=c3ce989b339d",
+          "natural": [
+            570,
+            570
+          ],
+          "fit": "contain"
+        }
+      ],
+      "broken": [],
+      "overflow": false
+    },
+    {
+      "file": "Ark-ep3-r6-320x568.png",
+      "n": 3,
+      "i": 6,
+      "width": 320,
+      "height": 568,
+      "paper": [
+        10,
+        430,
+        310,
+        558
+      ],
+      "header": [
+        0,
+        0,
+        320,
+        64
+      ],
+      "text": "▼\nどこからともなく青いたぬきが飛び出してきた。",
+      "guests": [
+        {
+          "id": "Iblis",
+          "box": [
+            12,
+            247,
+            158,
+            410
+          ],
+          "path": "images/monsters/iblis.png?v=c3ce989b339d",
+          "natural": [
+            570,
+            570
+          ],
+          "fit": "contain"
+        },
+        {
+          "id": "Ark",
+          "box": [
+            162,
+            247,
+            308,
+            410
+          ],
+          "path": "images/monsters/ark.png?v=a9dce68b24d4",
+          "natural": [
+            1024,
+            1024
+          ],
+          "fit": "contain"
+        }
+      ],
+      "broken": [],
+      "overflow": false
+    },
+    {
+      "file": "Dino-ep9-r180-320x568.png",
+      "n": 9,
+      "i": 180,
+      "width": 320,
+      "height": 568,
+      "paper": [
+        10,
+        430,
+        310,
+        558
+      ],
+      "header": [
+        0,
+        0,
+        320,
+        64
+      ],
+      "text": "▼\nイッサ博士\n「ディノ！？」",
+      "guests": [
+        {
+          "id": "Dino",
+          "box": [
+            162,
+            247,
+            308,
+            410
+          ],
+          "path": "images/monsters/dino.png?v=ac797293f479",
+          "natural": [
+            760,
+            916
+          ],
+          "fit": "contain"
+        }
+      ],
+      "broken": [],
+      "overflow": false
+    },
+    {
+      "file": "Orihime-ep10-r49-320x568.png",
+      "n": 10,
+      "i": 49,
+      "width": 320,
+      "height": 568,
+      "paper": [
+        10,
+        430,
+        310,
+        558
+      ],
+      "header": [
+        0,
+        0,
+        320,
+        64
+      ],
+      "text": "▼\nソラシド\n「オリヒメ！　ここは炸裂気泡陣です！」",
+      "guests": [
+        {
+          "id": "Orihime",
+          "box": [
+            12,
+            247,
+            158,
+            410
+          ],
+          "path": "images/monsters/orihime.png?v=86ff26c44dcb",
+          "natural": [
+            795,
+            916
+          ],
+          "fit": "contain"
+        },
+        {
+          "id": "Dino",
+          "box": [
+            162,
+            247,
+            308,
+            410
+          ],
+          "path": "images/monsters/dino.png?v=ac797293f479",
+          "natural": [
+            760,
+            916
+          ],
+          "fit": "contain"
+        }
+      ],
+      "broken": [],
+      "overflow": false
+    },
+    {
+      "file": "KenshiMocchi-ep10-r51-320x568.png",
+      "n": 10,
+      "i": 51,
+      "width": 320,
+      "height": 568,
+      "paper": [
+        10,
+        430,
+        310,
+        558
+      ],
+      "header": [
+        0,
+        0,
+        320,
+        64
+      ],
+      "text": "▼\nあつ\n「キリモチ！　エアリアルもっちゃんだ！」",
+      "guests": [
+        {
+          "id": "KenshiMocchi",
+          "box": [
+            12,
+            247,
+            158,
+            410
+          ],
+          "path": "images/monsters/kenshi-mocchi.png?v=63509132e701",
+          "natural": [
+            1254,
+            1254
+          ],
+          "fit": "contain"
+        },
+        {
+          "id": "Dino",
+          "box": [
+            162,
+            247,
+            308,
+            410
+          ],
+          "path": "images/monsters/dino.png?v=ac797293f479",
+          "natural": [
+            760,
+            916
+          ],
+          "fit": "contain"
+        }
+      ],
+      "broken": [],
+      "overflow": false
+    }
+  ],
+  "errors": []
+}

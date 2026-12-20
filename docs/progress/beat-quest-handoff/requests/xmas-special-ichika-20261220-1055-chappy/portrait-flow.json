@@ -1,0 +1,27 @@
+{
+  "boundaries": 87,
+  "flow": [
+    {
+      "width": 390,
+      "height": 844,
+      "hideAndRestore": true,
+      "tapStageAdvances": true,
+      "prevRestores": true
+    },
+    {
+      "width": 844,
+      "height": 390,
+      "hideAndRestore": true,
+      "tapStageAdvances": true,
+      "prevRestores": true
+    },
+    {
+      "width": 320,
+      "height": 568,
+      "hideAndRestore": true,
+      "tapStageAdvances": true,
+      "prevRestores": true
+    }
+  ],
+  "errors": []
+}

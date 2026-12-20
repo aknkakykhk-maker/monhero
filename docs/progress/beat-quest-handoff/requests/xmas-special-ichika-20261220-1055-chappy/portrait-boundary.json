@@ -1,0 +1,120 @@
+{
+  "episodes": 14,
+  "rows": 4282,
+  "spans": 117,
+  "species": [
+    "Suezo",
+    "Golem",
+    "Illumine",
+    "Dreamy",
+    "Metalner",
+    "Iblis",
+    "Ark",
+    "Dino",
+    "Orihime",
+    "KenshiMocchi"
+  ],
+  "tests": 87,
+  "eligible": 1374,
+  "cgSuppressed": 72,
+  "actual": [
+    {
+      "ep": 1,
+      "pages": 191,
+      "spans": 3,
+      "rendered": 62,
+      "cgSuppress": 0
+    },
+    {
+      "ep": 2,
+      "pages": 329,
+      "spans": 5,
+      "rendered": 84,
+      "cgSuppress": 0
+    },
+    {
+      "ep": 3,
+      "pages": 313,
+      "spans": 8,
+      "rendered": 161,
+      "cgSuppress": 0
+    },
+    {
+      "ep": 4,
+      "pages": 371,
+      "spans": 4,
+      "rendered": 244,
+      "cgSuppress": 9
+    },
+    {
+      "ep": 5,
+      "pages": 386,
+      "spans": 1,
+      "rendered": 5,
+      "cgSuppress": 0
+    },
+    {
+      "ep": 6,
+      "pages": 431,
+      "spans": 8,
+      "rendered": 46,
+      "cgSuppress": 25
+    },
+    {
+      "ep": 7,
+      "pages": 252,
+      "spans": 11,
+      "rendered": 112,
+      "cgSuppress": 2
+    },
+    {
+      "ep": 8,
+      "pages": 346,
+      "spans": 5,
+      "rendered": 58,
+      "cgSuppress": 0
+    },
+    {
+      "ep": 9,
+      "pages": 339,
+      "spans": 7,
+      "rendered": 75,
+      "cgSuppress": 0
+    },
+    {
+      "ep": 10,
+      "pages": 354,
+      "spans": 20,
+      "rendered": 163,
+      "cgSuppress": 0
+    },
+    {
+      "ep": 11,
+      "pages": 334,
+      "spans": 28,
+      "rendered": 193,
+      "cgSuppress": 8
+    },
+    {
+      "ep": 12,
+      "pages": 277,
+      "spans": 7,
+      "rendered": 73,
+      "cgSuppress": 0
+    },
+    {
+      "ep": 13,
+      "pages": 127,
+      "spans": 4,
+      "rendered": 39,
+      "cgSuppress": 18
+    },
+    {
+      "ep": 14,
+      "pages": 232,
+      "spans": 6,
+      "rendered": 59,
+      "cgSuppress": 10
+    }
+  ]
+}
