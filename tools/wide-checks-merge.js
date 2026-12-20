@@ -92,6 +92,7 @@ function merge(shards, expectTotal) {
     at: new Date().toISOString(),
     areas: [...new Set([].concat(...shards.map(s => s.areas || [])))],
     totalSec: Math.max(0, ...shards.map(s => s.totalSec || 0)),
+    complete: problems.length === 0,
     onMain: shards.every(s => s.onMain === true),
     shards: total,
     shardSec: [...byIndex.keys()].sort((a, b) => a - b).map(i => Math.round(byIndex.get(i).totalSec || 0)),
