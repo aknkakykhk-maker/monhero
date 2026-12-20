@@ -276,12 +276,12 @@ const msaKindIcon = (t) => (t && t.kind === 'pow' ? '🏋️' : '📖');
 // look='a' … 案A(2列×2段・技の絵・性能の2行。モンサクの試合)。無ければ今までの4列の札
 const MSA_DC_HIT_MEMO = {};
 function MsaDistCards({ list, rep, dist = null, guts = null, hitAt = null, lastMove = null, hintId = null, onOpen = null, busy = false, dataSide = '', look = '' }) {
-  // モンサクの試合は自分と相手の札が同時に更新される。各列で自分の技名だけを測る。
+  // モンサク・マスモン対戦の試合は自分と相手の札が同時に更新される。各列で自分の技名だけを測る(マスモン対戦はコーデックス7の差分)。
   // 画面回転・フォント読み込み・一覧を開いた時の全体調整は従来どおり。
   const cardsRef = React.useRef(null);
   useEffect(() => {
     const row = cardsRef.current;
-    msaFitTechNames(row && row.closest('[data-msc-match]') ? row : document);
+    msaFitTechNames(row && row.closest('[data-msc-match], [data-ambb-match]') ? row : document);
   });
   const ids = Array.isArray(rep) && rep.length === 4 ? rep : msaRepIds(list, null);
   // 2026-11-20 バ-48: 命中%が番ごとに変わる理由が分からない → 前に出した値より上がった/下がったを ▲▼ で出す(同じ技のあいだだけ・理由はガッツ)

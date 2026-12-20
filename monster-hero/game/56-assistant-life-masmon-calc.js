@@ -6501,9 +6501,6 @@ function AssistantMasmonBattleBeta({
       }
     }))));
   };
-  useEffect(() => {
-    if (typeof msaFitTechNames === 'function') msaFitTechNames();
-  });
   const manualNow = !!(battle && battle.match && !battle.match.done() && pos >= battle.r.log.length - 1 && phase === 'watch');
   useEffect(() => {
     if (!manualNow) return;
@@ -6853,7 +6850,7 @@ function AssistantMasmonBattleBeta({
       return '';
     };
     const recent = [];
-    for (let k = pos - 1; k >= 1 && recent.length < 3; k--) {
+    for (let k = pos - 1; !review && k >= 1 && recent.length < 3; k--) {
       const t = lineOf(log[k]);
       if (t) recent.unshift({
         k,
@@ -6862,7 +6859,7 @@ function AssistantMasmonBattleBeta({
         r: log[k].r
       });
     }
-    const actor = e.side ? typeof ASSISTANT_LIST !== 'undefined' && ASSISTANT_LIST.find(a => a.id === (e.side === 'A' ? battle.teamA : battle.teamB).assistantId) : null;
+    const actor = !review && e.side ? typeof ASSISTANT_LIST !== 'undefined' && ASSISTANT_LIST.find(a => a.id === (e.side === 'A' ? battle.teamA : battle.teamB).assistantId) : null;
     const kos = log.map((x, k) => x.ev === 'ko' ? {
       k,
       side: x.side
@@ -6879,22 +6876,22 @@ function AssistantMasmonBattleBeta({
         ko: log.filter(x => x.ev === 'ko' && x.side !== side).length
       };
     };
-    const sa = stat('A'),
-      sb = stat('B');
+    const sa = review && stat('A'),
+      sb = review && stat('B');
     const foeName = battle.pvp ? `${battle.pvp.foeName}の${nameOf(battle.teamB.assistantId)}` : nameOf(battle.teamB.assistantId);
-    const gains = battle.units.map(u => ({
+    const gains = review && battle.units.map(u => ({
       u,
       g: typeof amgCareGainOf === 'function' ? amgCareGainOf(u.entry) : {
         total: 0
       }
     }));
     const bestStat = ifs && ifs.best;
-    const stars = ambbStarsOf(log, 'A', battle.teamA.members.length),
-      mvp = ambbMvpOf(stars),
+    const stars = (review || finish) && ambbStarsOf(log, 'A', battle.teamA.members.length),
+      mvp = stars ? ambbMvpOf(stars) : -1,
       mvpM = battle.teamA.members[mvp] || null;
     const venue = typeof msaVenueBg === 'function' ? msaVenueBg('cup', bg) : typeof MSC_VENUE_IMG !== 'undefined' ? MSC_VENUE_IMG.cup : null;
     let call = null;
-    for (let k = pos; k >= Math.max(1, pos - 2) && !call; k--) {
+    for (let k = pos; !review && k >= Math.max(1, pos - 2) && !call; k--) {
       const c = msaCallOf(log, battle.frames, k, battle.maxHp, who);
       if (c) call = {
         ...c,
