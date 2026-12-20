@@ -14,10 +14,14 @@ const { REPO_ROOT } = require('./harness');
 
 // JSTの「YYYY-MM-DD HH:MM」を作る(実行環境のタイムゾーンに依存しないよう明示的に変換する)
 function nowJst() {
+  // 配信版の照合では入力の時刻を再現する。指定のない通常のビルドは実行時刻を使う。
+  const epoch = process.env.MH_SITE_SOURCE_DATE_EPOCH;
+  if (epoch !== undefined && !/^[1-9]\d*$/.test(epoch)) throw Error('配信時刻が不正です');
+  const date = epoch === undefined ? new Date() : new Date(Number(epoch) * 1000);
   const p = new Intl.DateTimeFormat('sv-SE', {
     timeZone: 'Asia/Tokyo', year: 'numeric', month: '2-digit', day: '2-digit',
     hour: '2-digit', minute: '2-digit', hour12: false,
-  }).formatToParts(new Date()).reduce((a, x) => (a[x.type] = x.value, a), {});
+  }).formatToParts(date).reduce((a, x) => (a[x.type] = x.value, a), {});
   return `${p.year}-${p.month}-${p.day} ${p.hour}:${p.minute}`;
 }
 

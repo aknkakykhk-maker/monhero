@@ -5631,6 +5631,10 @@ function RhythmWatchLaneRoad({
   const artRef = React.useRef(null);
   const waitingRef = React.useRef(false);
   const settings = React.useMemo(() => rhythmWatchSettings(), []);
+  const eclipse = rhythmEclipseOn(settings);
+  const moving = eclipse && rhythmEclipseCanMove(settings);
+  const skyChart = React.useMemo(() => eclipse && rhythmChartHasSky(chart?.notes), [chart, eclipse]);
+  const [skyPlane, setSkyPlane] = React.useState(null);
   const hud = React.useMemo(() => rhythmCreateHud(), []);
   const stageLevel = typeof rhythmFxStageLevel === 'function' ? rhythmFxStageLevel(settings, rhythmStageLevel(settings)) : 'SIMPLE';
   const artSrc = stageLevel !== 'SIMPLE' && song && typeof rhythmSongArtSrc === 'function' ? rhythmSongArtSrc(song) : '';
@@ -5669,7 +5673,8 @@ function RhythmWatchLaneRoad({
       renderer = rhythmBuildCanvasRenderer();
       renderer.attach(noteCv, {
         webgl: false,
-        gpuBand: false
+        gpuBand: false,
+        eclipse
       });
       if (renderer.ready === false || !noteCv.getContext) throw new Error('no-renderer');
     } catch (_) {
@@ -5680,6 +5685,21 @@ function RhythmWatchLaneRoad({
       return undefined;
     }
     const notes = chart.notes;
+    const camera = moving ? rhythmEclipseCamera(notes) : null;
+    const skyNotes = [];
+    let skyCover = null;
+    const keepSky = {
+      base: RHYTHM_SKY_LIFT.base,
+      ratio: RHYTHM_SKY_LIFT.ratio,
+      line: RHYTHM_JUDGMENT_LINE_Y.ratio,
+      rise: RHYTHM_SKY_RISE_MODE.id,
+      color: RHYTHM_SKY_SLIDE_COLOR_MODE.id
+    };
+    if (skyChart) {
+      RHYTHM_SKY_RISE_MODE.set(settings.skyRiseType);
+      RHYTHM_SKY_SLIDE_COLOR_MODE.set(settings.skySlideColor);
+      RHYTHM_SKY_LIFT.set(wide);
+    }
     const travelMs = rhythmTravelMsForSpeed(settings.noteSpeed);
     const keepScroll = {
       points: RHYTHM_SCROLL.points,
@@ -5739,6 +5759,11 @@ function RhythmWatchLaneRoad({
           hitY: lineRect.top + lineRect.height - areaRect.top
         };
         RHYTHM_JUDGMENT_LINE_Y.set((lineRect.top - areaRect.top + lineRect.height / 2) / areaRect.height);
+        if (skyChart) {
+          const plane = rhythmSkyPlane(eclipse);
+          setSkyPlane(plane);
+          skyCover = rhythmSkyCoverShape(plane);
+        }
         fxCv.width = Math.round(w * 2);
         fxCv.height = Math.round(h * 2);
         const layout = rhythmJudgmentBandLayout(travel, travelMs);
@@ -5765,10 +5790,11 @@ function RhythmWatchLaneRoad({
       if (prevVis !== null && (vis < prevVis - 2000 || vis > prevVis + 4000)) fired.clear();
       const jm = v.judged[v.focus] || null;
       const rect = travel.rect;
+      if (camera && pos.known) camera.draw(host, vis, rect);
       const ready = renderer.begin(rect, {
         nowMs: performance.now(),
         effect: settings.effectAmount,
-        lightweight: false,
+        lightweight: settings.lightweightMode,
         maxDpr: 2,
         sizeScale: (Number(settings.noteSize) || 100) / 100,
         ...rhythmFxRenderOptions(settings)
@@ -5801,6 +5827,7 @@ function RhythmWatchLaneRoad({
                 widthRatio: at.width * (rhythmNoteIsWide(n) ? 2 : 1),
                 judgment: RHYTHM_WATCH_JUDGMENT_VIEW[code].id,
                 monster: !!rhythmNoteMonsterSlot(n),
+                sky: skyChart && rhythmNoteSkyHeight(n) > 0,
                 ...extra
               });
             } catch (_) {}
@@ -5836,7 +5863,7 @@ function RhythmWatchLaneRoad({
           const depthScale = Math.round((0.56 + geo.scale * 0.44) * 100) / 100;
           const brightness = Math.round((0.72 + geo.scale * 0.28) * 100) / 100;
           const passedUnknown = code < 0 && vis > n.timeMs + 80;
-          renderer.drawNote(n, geo, {
+          const options = {
             failed: miss || failedTrail,
             monster: !!rhythmNoteMonsterSlot(n),
             wide: rhythmNoteIsWide(n),
@@ -5847,7 +5874,17 @@ function RhythmWatchLaneRoad({
             pop: clearing ? Math.min(1, (vis - clearAt) / RHYTHM_CLEAR_FLASH_MS) : null,
             depthScale,
             brightness
-          });
+          };
+          if (skyCover && rhythmNoteIsSky(n)) skyNotes.push({
+            n,
+            geo,
+            options
+          });else renderer.drawNote(n, geo, options);
+        }
+        if (skyCover) {
+          renderer.drawSkyCover(skyCover);
+          for (const note of skyNotes) renderer.drawNote(note.n, note.geo, note.options);
+          skyNotes.length = 0;
         }
       }
       prevVis = vis;
@@ -5883,6 +5920,14 @@ function RhythmWatchLaneRoad({
     return () => {
       alive = false;
       cancelAnimationFrame(raf);
+      camera?.clear();
+      RHYTHM_JUDGMENT_LINE_Y.ratio = keepSky.line;
+      if (skyChart) {
+        RHYTHM_SKY_LIFT.base = keepSky.base;
+        RHYTHM_SKY_LIFT.ratio = keepSky.ratio;
+        RHYTHM_SKY_RISE_MODE.set(keepSky.rise);
+        RHYTHM_SKY_SLIDE_COLOR_MODE.set(keepSky.color);
+      }
       try {
         renderer.release();
       } catch (_) {}
@@ -5895,14 +5940,17 @@ function RhythmWatchLaneRoad({
       RHYTHM_PROJECTION_CAMERA.reset();
       if (waitingRef.current && onWaiting) onWaiting(false);
     };
-  }, [chart, wide]);
+  }, [chart, wide, eclipse, moving, skyChart, settings]);
   const light = settings.lightweightMode || settings.effectAmount === 'MINIMAL';
   return React.createElement("div", _extends({
     ref: hostRef,
     "data-rhythm-watch-lane": true,
     "data-rhythm-watch-lane-road": true,
     "data-rhythm-play-area": true,
-    "data-rhythm-lightweight": "false",
+    "data-rhythm-eclipse": eclipse ? '1' : undefined,
+    "data-eclipse-move": moving ? '1' : undefined,
+    "data-rhythm-watch-stars": settings.stageTheme === 'STARS' ? '1' : undefined,
+    "data-rhythm-lightweight": settings.lightweightMode ? 'true' : 'false',
     "data-rhythm-effect": settings.effectAmount,
     "data-rhythm-judgment-fx": settings.judgmentFx === true && !light ? '1' : undefined
   }, rhythmFxAttrs(settings), {
@@ -5940,7 +5988,7 @@ function RhythmWatchLaneRoad({
   }, (_, index) => React.createElement("i", {
     key: index,
     "data-rhythm-sublane-boundary": ""
-  }))), stageLevel !== 'SIMPLE' && React.createElement("div", {
+  }))), rhythmMoonBackdrop(settings) && React.createElement(RhythmMoonBackdrop, null), stageLevel !== 'SIMPLE' && React.createElement("div", {
     "data-rhythm-stage": stageLevel,
     "data-stage-tier": "0",
     "aria-hidden": "true",
@@ -5950,7 +5998,12 @@ function RhythmWatchLaneRoad({
     "data-rhythm-stage-art": true,
     width: artSize,
     height: artSize
-  })), React.createElement(RhythmHudCombo, {
+  })), rhythmStageThemeActive(settings) && React.createElement(RhythmGrandStage, {
+    settings: settings
+  }), skyChart && skyPlane && React.createElement(RhythmSkyStage, {
+    plane: skyPlane,
+    still: light
+  }), React.createElement(RhythmHudCombo, {
     hud: hud,
     settings: settings,
     assistOn: false,
