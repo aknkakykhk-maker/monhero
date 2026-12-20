@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: cecc7340e92195f7
+// source-sha256: 25ce51d5d3010cf8
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -375172,6 +375172,64 @@ function DebugTrialsPanel({
   })));
 }
 if (typeof ASSISTANT_LIFE_LINKS !== 'undefined' && ASSISTANT_LIFE_LINKS) ASSISTANT_LIFE_LINKS.marketPerkToday = assistantMarketPerkToday;
+const BATTLE_LOG_LIMIT = 60;
+function makeBattleLogStore() {
+  const items = new Array(BATTLE_LOG_LIMIT),
+    listeners = new Set();
+  let next = 0,
+    count = 0,
+    snapshot = null;
+  const changed = () => {
+    snapshot = null;
+    listeners.forEach(fn => fn());
+  };
+  return {
+    append(entry) {
+      items[next] = entry;
+      next = (next + 1) % BATTLE_LOG_LIMIT;
+      count = Math.min(BATTLE_LOG_LIMIT, count + 1);
+      changed();
+    },
+    clear() {
+      if (!count) return;
+      items.fill(undefined);
+      next = count = 0;
+      changed();
+    },
+    get() {
+      if (!snapshot) {
+        const first = (next - count + BATTLE_LOG_LIMIT) % BATTLE_LOG_LIMIT;
+        snapshot = Array.from({
+          length: count
+        }, (_, i) => items[(first + i) % BATTLE_LOG_LIMIT]);
+      }
+      return snapshot;
+    },
+    subscribe(fn) {
+      listeners.add(fn);
+      return () => listeners.delete(fn);
+    }
+  };
+}
+function BattleLogEntries({
+  store
+}) {
+  const battleLog = React.useSyncExternalStore(store.subscribe, store.get);
+  return React.createElement("div", {
+    "data-battle-log-list": true,
+    ref: el => {
+      if (el) el.scrollTop = el.scrollHeight;
+    },
+    className: "flex-1 min-h-0 overflow-y-auto mh-scroll px-4 py-3"
+  }, battleLog.length === 0 ? React.createElement("p", {
+    className: "mt-6 text-center text-[11px] font-black text-slate-500"
+  }, "まだ記録がありません。カードを使うとここに残ります。") : React.createElement("ol", {
+    className: "mx-auto flex w-full max-w-md flex-col gap-1"
+  }, battleLog.map(line => React.createElement("li", {
+    key: line.id,
+    className: `rounded-lg border px-3 py-1.5 text-[11px] font-black leading-snug ${BATTLE_LOG_TONE_STYLE[line.tone] || BATTLE_LOG_TONE_STYLE.default}`
+  }, line.text))));
+}
 function MonsterHeroGame() {
   const [gameState, setGameStateRaw] = useState('HOME');
   const isRhythmScreen = state => typeof state === 'string' && state.startsWith('RHYTHM_');
@@ -376197,7 +376255,7 @@ function MonsterHeroGame() {
   const [showHeroInfo, setShowHeroInfo] = useState(false);
   const [battleCardArtDebug, setBattleCardArtDebug] = useState(() => BATTLE_CARD_ART_DEBUG.on);
   const [showSoulBattleEffects, setShowSoulBattleEffects] = useState(false);
-  const [battleLog, setBattleLog] = useState([]);
+  const [battleLogStore] = useState(makeBattleLogStore);
   const [showBattleLog, setShowBattleLog] = useState(false);
   const battleLogSeqRef = useRef(0);
   const [showQuitConfirm, setShowQuitConfirm] = useState(false);
@@ -391292,17 +391350,17 @@ function MonsterHeroGame() {
     const finished = !!quickRunProgress.finished;
     const resting = !finished && !isQuickAnywhereRunScreen(gameState);
     const paused = !finished && !resting && !quickAnywhereBackgroundRun;
-    const pending = finished ? {
+    const pending = !quickAnywhereDetail || finished ? {
       xp: 0,
       gold: 0
     } : quickRunPendingRewards();
     const gold = Math.floor(quickRunProgress.gold + pending.gold),
       xp = Math.floor(quickRunProgress.xp + pending.xp);
-    const diffLabel = (DIFFICULTY_SETTINGS[difficulty] || quickDifficultySetting(difficulty) || {}).label || '';
+    const diffLabel = quickAnywhereDetail && (DIFFICULTY_SETTINGS[difficulty] || quickDifficultySetting(difficulty) || {}).label || '';
     const label = finished ? quickRunProgress.reason === 'defeat' ? '😢 負け' : '⏹ 停止' : resting || paused ? `⏸ ${quickRunProgress.loops}周目` : `🔁 ${quickRunProgress.loops}周目`;
     const subLabel = finished ? '' : `W${wave}/10${resting ? '・休み' : ''}`;
     const state = finished ? 'finished' : resting ? 'resting' : paused ? 'paused' : 'live';
-    const info = {
+    const info = quickAnywhereDetail && {
       wave,
       loops: quickRunProgress.loops,
       finished,
@@ -391776,7 +391834,6 @@ function MonsterHeroGame() {
   };
   const applyTurnDamageReduction = useCallback((damage, slotIdx = null) => damage > 0 ? Math.max(1, Math.floor(damage * getTurnBuff('takenDamageMult', 1.0) * tacticsSlotRate(isTacticsMode(runMode) ? turnBuffs.bySlot : null, slotIdx, 'takenDamageMult', 1.0) * (isTacticsMode(runMode) ? tacticsExPartyTakenMultNow() * tacticsExMultiBuffNow(slotIdx).taken * tacticsExPartyBuffNow().taken * kyubiTakenMultAt(slotIdx) : 1) * cookieEffectNow().takenMult) * kyukoTakenMultAt(slotIdx) * orihimeTakenMultAt(slotIdx)) : 0, [turnBuffs, runMode]);
   const getPredictedDamage = useCallback(intent => applyTurnDamageReduction(getIncomingDamageBeforeTurnReduction(intent)), [getIncomingDamageBeforeTurnReduction, applyTurnDamageReduction]);
-  const BATTLE_LOG_LIMIT = 60;
   const battleActorName = slotIdx => slots[slotIdx]?.masuName || slots[slotIdx]?.name || '味方';
   const battleLogLineFromPopup = (text, side) => {
     const raw = String(text ?? '').trim();
@@ -391800,22 +391857,25 @@ function MonsterHeroGame() {
       text: line,
       tone: tone || battleLogToneOf(line)
     };
-    setBattleLog(prev => [...prev, entry].slice(-BATTLE_LOG_LIMIT));
+    battleLogStore.append(entry);
   };
   const addPopup = (text, side, color, log, slot) => {
     const id = Date.now() + Math.random();
-    const slotOf = slot !== undefined ? slot : popupSlotRef.current;
-    const popupSlot = isTacticsMode(runMode) && side !== 'enemy' && Number.isInteger(slotOf) ? slotOf : null;
-    const fx = side === 'enemy' && !isEnemyDamagePopupText(text);
-    setPopups(prev => [...prev, {
-      id,
-      text,
-      side,
-      color,
-      slot: popupSlot,
-      fx
-    }]);
-    setTimeout(() => setPopups(p => p.filter(x => x.id !== id)), battleMs(2500));
+    const hiddenQuick = autoRepeatRef.current && isQuickMode(runMode) && runBackgroundAllowedRef.current && gameStateNowRef.current !== 'BATTLE';
+    if (!hiddenQuick) {
+      const slotOf = slot !== undefined ? slot : popupSlotRef.current;
+      const popupSlot = isTacticsMode(runMode) && side !== 'enemy' && Number.isInteger(slotOf) ? slotOf : null;
+      const fx = side === 'enemy' && !isEnemyDamagePopupText(text);
+      setPopups(prev => [...prev, {
+        id,
+        text,
+        side,
+        color,
+        slot: popupSlot,
+        fx
+      }]);
+      setTimeout(() => setPopups(p => p.filter(x => x.id !== id)), battleMs(2500));
+    }
     if (log !== false) pushBattleLog(typeof log === 'string' ? log : battleLogLineFromPopup(text, side));
   };
   const [luckBanners, setLuckBanners] = useState([]);
@@ -396485,7 +396545,7 @@ function MonsterHeroGame() {
     setEnemyIntent(firstIntent);
     reserveEnemyNextIntent(getNextEnemyAction(newEnemy, distAfterIntent(firstIntent, dist), firstIntent, actionState()));
     if (w === 1) {
-      setBattleLog([]);
+      battleLogStore.clear();
       battleLogSeqRef.current = 0;
     }
     pushBattleLog(isRaidJackMode(runMode) ? `── ${battleModeInfo(runMode).short}：${newEnemy.name} ──` : `── WAVE ${w}：${newEnemy.name} ──`, 'turn');
@@ -415190,20 +415250,9 @@ function MonsterHeroGame() {
     }, jaWrap(`古い順・1番下が最新（最大${BATTLE_LOG_LIMIT}件）`))), React.createElement("button", {
       onClick: () => setShowBattleLog(false),
       className: "min-h-[44px] shrink-0 whitespace-nowrap rounded-full bg-white/10 px-5 text-[11px] text-white active:scale-90"
-    }, "閉じる")), React.createElement("div", {
-      "data-battle-log-list": true,
-      ref: el => {
-        if (el) el.scrollTop = el.scrollHeight;
-      },
-      className: "flex-1 min-h-0 overflow-y-auto mh-scroll px-4 py-3"
-    }, battleLog.length === 0 ? React.createElement("p", {
-      className: "mt-6 text-center text-[11px] font-black text-slate-500"
-    }, "まだ記録がありません。カードを使うとここに残ります。") : React.createElement("ol", {
-      className: "mx-auto flex w-full max-w-md flex-col gap-1"
-    }, battleLog.map(line => React.createElement("li", {
-      key: line.id,
-      className: `rounded-lg border px-3 py-1.5 text-[11px] font-black leading-snug ${BATTLE_LOG_TONE_STYLE[line.tone] || BATTLE_LOG_TONE_STYLE.default}`
-    }, line.text))))), showDeckInfo && React.createElement("div", {
+    }, "閉じる")), React.createElement(BattleLogEntries, {
+      store: battleLogStore
+    })), showDeckInfo && React.createElement("div", {
       className: "fixed inset-0 p-4 flex flex-col",
       style: {
         position: 'fixed',
