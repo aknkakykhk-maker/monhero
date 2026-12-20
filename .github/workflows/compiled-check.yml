@@ -32,7 +32,24 @@ jobs:
     if: github.event_name != 'schedule' && github.event_name != 'workflow_dispatch'
     runs-on: ubuntu-latest
     steps:
+      # 再生成の入力を先に用意し、残りの取得を再生成と並行する。照合は全件取得後。
       - uses: actions/checkout@v4
+        with:
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /.gitignore
+            /index.html
+            /monster-hero/src/
+            /monster-hero/data/*.js
+            /monster-hero/game-system.compiled.js
+            /monster-hero/tailwind.css
+            /monster-hero/rhythm-charts/
+            /tools/*.js
+            /tools/*.json
+            /tools/theme/
+            /tools/mode/*.js
+            /tools/mode/song-files/
+            /tools/repo/complete-checkout.sh
       - name: Require update banner stamp for shipped changes
         shell: bash
         run: |
@@ -68,7 +85,10 @@ jobs:
       # 段2で記録をやめたあとは、ここで作った物をそのまま配る。その前に「CI の機械でも同じ物ができる」を毎回実証しておく。
       - name: Rebuild the generated files from scratch and compare with the committed ones
         run: |
+          bash tools/repo/complete-checkout.sh &
+          all_files=$!
           node tools/build.js --materialize --force
+          wait "$all_files"
           if ! git diff --quiet -- monster-hero/src/game-system.jsx monster-hero/game-system.compiled.js monster-hero/tailwind.css; then
             echo "NG: この機械で作り直した生成物が、記録済みの物と違います(node tools/build.js を忘れた・道具の版がずれた)"
             git diff --stat -- monster-hero/src/game-system.jsx monster-hero/game-system.compiled.js monster-hero/tailwind.css
@@ -222,6 +242,13 @@ jobs:
         with:
           fetch-depth: 0
           filter: blob:none
+          # 依存関係の準備を先に始め、検査前に全ファイルをそろえる。
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /.gitignore
+            /tools/package.json
+            /tools/package-lock.json
+            /tools/repo/complete-checkout.sh
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -239,6 +266,8 @@ jobs:
       - name: Install tool dependencies with the browser
         working-directory: tools
         run: |
+          bash repo/complete-checkout.sh &
+          all_files=$!
           npm ci --no-audit --no-fund
           if ls ~/apt-debs/*.deb >/dev/null 2>&1; then sudo cp ~/apt-debs/*.deb /var/cache/apt/archives/; fi
           npx playwright install --with-deps chromium
@@ -249,6 +278,7 @@ jobs:
           sudo apt-get install -y --no-install-recommends fonts-ipafont-gothic fonts-wqy-zenhei python3-numpy >/dev/null
           python3 -c "import numpy; print('numpy', numpy.__version__)"
           mkdir -p ~/apt-debs && cp /var/cache/apt/archives/*.deb ~/apt-debs/ 2>/dev/null || true
+          wait "$all_files"
       - name: 新曲の音量検査に使う ffmpeg を確認
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
@@ -332,6 +362,13 @@ jobs:
         with:
           fetch-depth: 0
           filter: blob:none
+          # 依存関係の準備を先に始め、検査前に全ファイルをそろえる。
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /.gitignore
+            /tools/package.json
+            /tools/package-lock.json
+            /tools/repo/complete-checkout.sh
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -348,6 +385,8 @@ jobs:
       - name: Install tool dependencies with the browser
         working-directory: tools
         run: |
+          bash repo/complete-checkout.sh &
+          all_files=$!
           npm ci --no-audit --no-fund
           if ls ~/apt-debs/*.deb >/dev/null 2>&1; then sudo cp ~/apt-debs/*.deb /var/cache/apt/archives/; fi
           npx playwright install --with-deps chromium
@@ -357,6 +396,7 @@ jobs:
           sudo apt-get install -y --no-install-recommends fonts-ipafont-gothic fonts-wqy-zenhei python3-numpy >/dev/null
           python3 -c "import numpy; print('numpy', numpy.__version__)"
           mkdir -p ~/apt-debs && cp /var/cache/apt/archives/*.deb ~/apt-debs/ 2>/dev/null || true
+          wait "$all_files"
       - name: Run this shard of all checks
         run: node tools/run-checks.js --area all --fresh --parallel 2 --shard ${{ matrix.shard }}/4 --json wide-checks-shard-${{ matrix.shard }}.json
       - name: Keep the shard results
