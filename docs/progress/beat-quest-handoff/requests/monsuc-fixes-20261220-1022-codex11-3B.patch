@@ -1,0 +1,173 @@
+--- a/monster-hero/src/parts/56-monhero-success-css.jsx
++++ b/monster-hero/src/parts/56-monhero-success-css.jsx
+@@ -1290,6 +1290,54 @@
+ .msx.land .v-ft{position:sticky;bottom:0;z-index:3}
+ .msx .v-inp{padding-top:0;padding-bottom:0}.msx .v-inp input{min-height:44px;align-self:stretch}
+ .msx .v-ft,.msx.land .v-ft{height:auto;min-height:48px;padding-top:2px;padding-bottom:2px}
++/* 育成中の道。選択とアニメは残し、短い画面でも行動を選べる高さを守る */
++.msx .msx-road{flex:1;min-width:0;text-align:center;line-height:1.2}
++.msx .rd-goal{font-size:13px;color:#fff}
++.msx .rd-goal b{color:#ffe09b;margin-left:4px}
++.msx .rd-track{display:flex;position:relative;margin-top:4px}
++.msx .rd-track:before{content:"";height:2px;position:absolute;top:4px;left:10%;right:10%;background:#847397}
++.msx .rd-track span{flex:1;color:#cbc6e9;font-size:10px;font-weight:900;position:relative;white-space:nowrap}
++.msx .rd-track span:before{content:"";display:block;width:10px;height:10px;border:2px solid #a09cbd;border-radius:50%;background:#312648;margin:0 auto 2px}
++.msx .rd-track .passed:before{background:#ffbb58;border-color:#ffc163}
++.msx .rd-track [aria-current]{color:#ffe6ac}
++.msx .rd-track [aria-current]:before{border-color:#fff3d4;box-shadow:0 0 0 2px #d97706}
++.msx .rd-field>.v-scene.home{flex:1 1 0;min-height:96px;--mb:22%}
++.msx .rd-field .rd-aid{position:absolute;bottom:1%;left:1%;height:92%;width:49%;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 4px 3px #20113955);pointer-events:none}
++.msx .rd-field .v-scene.home .msx-roam{left:48%;right:3%;bottom:3%;animation-name:msx-rd-walk}
++@keyframes msx-rd-walk{0%,100%{transform:translateX(0)}14%,40%{transform:translateX(7%)}60%,86%{transform:translateX(-7%)}}
++.msx .rd-field .v-scene.home .msx-roam .mon{height:min(56%,39cqw);max-width:84%}
++.msx .rd-field .v-scene.home .msx-roam .v-nm{bottom:2%;max-width:95%;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
++.msx .rd-field .v-under button{min-height:44px}
++.msx .rd-field .v-party.row{min-width:0;gap:3px}
++.msx .rd-field .v-party.row small{font-size:10px;white-space:nowrap}
++.msx .rd-field .v-party.row .v-pf{flex:1 1 0;min-width:0;max-width:30px}
++.msx .rd-field .v-party.row .v-pf img{width:100%;height:auto;aspect-ratio:1}
++.msx .rd-field .v-p{min-height:48px}
++.msx .rd-field .v-b3{font-size:11px}
++.msx .rd-field .v-act .v-p.main{white-space:normal}
++@media (max-height:680px){
++  .msx .rd-field .v-band{padding:4px 6px;margin-top:3px}
++  .msx .rd-field .v-b2{margin-top:3px}
++  .msx .rd-field .v-b3{gap:7px;margin-top:3px;font-size:10px}
++  .msx .rd-field .v-under,.msx .rd-field .v-act,.msx .rd-field .v-sayrow{margin-top:4px}
++  .msx .rd-field .v-act .v-p{height:auto;padding:3px;min-height:48px}
++  .msx .rd-field .v-act .v-p .e{display:none}
++  .msx .rd-field .v-act .v-p small{font-size:10px}
++  .msx .rd-field .v-sayrow .bub{font-size:11px;line-height:1.35}
++}
++.msx.land .v-body.rd-field{grid-template-columns:minmax(0,42%) minmax(0,1fr);grid-template-rows:min-content 1fr min-content min-content min-content}
++.msx.land .rd-field>.v-sayrow{grid-column:1;grid-row:1}
++.msx.land .rd-field>.v-scene.home{grid-column:1;grid-row:2/-1}
++.msx.land .rd-field>.v-band{grid-row:1/3}
++.msx.land .rd-field>.v-band .v-b2{display:flex;gap:6px}
++.msx.land .rd-field>.v-band .v-ga{flex:1;min-width:0}
++.msx.land .rd-field>.v-band .v-lw{display:none}
++.msx .rd-track{display:grid;grid-template-columns:1.3fr 1.3fr 1fr .8fr .8fr}
++.msx .rd-track:before{left:12%;right:8%}
++.msx .rd-field .v-under .v-bagb{min-width:44px}
++.msx.land .rd-field>.v-band{display:flex;flex-direction:column;justify-content:space-evenly}
++.msx.land .rd-field .v-under .v-bagb{margin-top:0}
++
+ /* 助手の物語。絵の上に本文を重ねない。短い画面では本文・選択・結果だけを縦に送れる */
+ .msx .v-body>.msx-reader{display:flex;flex-direction:column;flex:1 1 0;min-height:0;gap:6px}
+ .msx .msx-reader .v-hd{padding:4px 0 0;min-height:48px}
+--- a/monster-hero/src/parts/56-monhero-success-main.jsx
++++ b/monster-hero/src/parts/56-monhero-success-main.jsx
+@@ -132,7 +132,19 @@
+ const msxBandMem = { id: null, loy: 0, pop: 0, dl: 0, dp: 0, tl: 0, tp: 0 };
+ const MSX_BAND_DELTA_MS = 2600;
+ // hpFrom / stFrom … 休む・遊ぶ・通院の結果で、体力・ストレスの棒を前の値から伸び縮みさせる(2026-11-14 社長「休んだときのゲージの変動がない」)
+-function MsxBand({ s, v, ev, use = 0, stAdd = 0, hpFrom = null, stFrom = null, gainTag = true }) {
++// 期の最終月は大会当日。ファイナルだけは3か月目から本番になる。
++function MsxRoad({ period, turn, today }) {
++  const left = today ? 0 : Math.max(0, period.key === 'final' ? 3 - period.at : period.left - 1);
++  const month = msxCalendar(turn + left).month;
++  const names = ['デビュー', 'ジュニア', 'ミドル', 'プロ', '最後'];
++  return <div className="msx-road" data-msx-road={left}>
++    <div className="rd-goal">{left ? `${month}月の本番まで` : '今日は本番'} {left ? <b>あと{left}回</b> : null}</div>
++    <div className="rd-track">{names.map((name, i) => <span key={name} className={i <= period.index ? 'passed' : ''}
++      aria-current={i === period.index ? 'step' : undefined}>{name}</span>)}</div>
++  </div>;
++}
++
++function MsxBand({ s, v, ev, road = false, today = false, use = 0, stAdd = 0, hpFrom = null, stFrom = null, gainTag = true }) {
+   const [stOpen, setStOpen] = useState(false); // 総合力の札を押すと6つの能力の窓(育-215: トレーニング以外の画面で今の能力を確かめられなかった)
+   const cal = msxCalendar(s.turn);
+   const max = Math.max(1, s.hpMax); const hp = Math.max(0, Math.min(max, s.hp));
+@@ -155,7 +167,7 @@
+     <div className="v-band" data-msx-turn={s.turn}>
+       <div className="v-b1">
+         {/* 最後の期は参考(taikai-entry 175)どおり「HF進出」の札と、ヒーローズファイナルの日なら「当日」・その前は「あと◯ターン」(3ターン目から1戦ずつ) */}
+-        {v.period.key === 'final' ? (
++        {road ? <MsxRoad period={v.period} turn={s.turn} today={today}/> : v.period.key === 'final' ? (
+           <div className="v-turn hf" data-msx-hfband={v.period.at >= 3 ? 'day' : 3 - v.period.at}><span className="ph hf">HF進出<small>{cal.year}年目 {cal.month}月</small></span>
+             <div className="n">{v.period.at >= 3 && s.over ? <b className="hfday">終了</b> : v.period.at >= 3 ? <b className="hfday" data-msx-hfround>大会の日</b> : <>あと<b>{3 - v.period.at}</b>ターン</>}</div></div>
+         ) : (
+@@ -267,7 +279,7 @@
+   );
+ }
+ // 編成の7体の一覧の窓(育成中のメインの編成の列を押すと開く)。顔・名前・役と得意・親密度の棒(友情タッグの線つき)を1体1行で
+-function MsxPartySheet({ s, tagAt, onClose }) {
++function MsxPartySheet({ s, tagAt, onClose, withStats = false }) {
+   const bar = (b) => (<span className="pbar"><i style={{ width: `${Math.max(0, Math.min(100, b))}%` }}/><em style={{ left: `${Math.max(0, Math.min(100, tagAt))}%` }}/></span>);
+   const row = (key, face, name, subTx, b) => (<div key={key} className={`msx-pty-r${b >= tagAt ? ' tag' : ''}`} data-msx-party-row>
+     <span className="fc">{face}</span>
+@@ -276,7 +288,8 @@
+   return (
+     <div className="msx-ov msx-fade" data-msx-party onClick={onClose}>
+       <div className="msx-sheet msx-dt msx-pty" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true">
+-        <h3>編成の7体</h3>
++        <h3>{withStats ? '能力・素質と編成' : '編成の7体'}</h3>
++        {withStats ? <MsxStRow who={s} stats={s.stats}/> : null}
+         <div className="msx-note">親密度が{tagAt}以上になると、いっしょにトレーニングしたときに友情タッグが起きる(棒の白い線)</div>
+         <div className="msx-dt-body">
+           {s.team.map((m, i) => row(i, <MsxMonFace species={m.species} colors={m.colors}/>, msxMemberName(m),
+@@ -861,7 +874,7 @@
+   };
+
+   const phase = run.phase;
+-  let body = null; let foot = null; let subPanel = false;
++  let field = false; let body = null; let foot = null; let subPanel = false;
+   // はじめたばかりの育成は、1ターン目のはじめの出来事を立ててからメインへ(描いている途中で保存を書き換えないよう、あとで1回だけ)
+   // 期のはじめの控え run.ki(期の区切りの演出で、期のあいだに増えた賞金と総合力を出す)もここで1回だけ取る
+   // 育成の始まり: シナリオの始まりの場面(56-monsuc-intro.jsx)→ 1ターン目。部品が無いときはすぐ1ターン目へ
+@@ -1186,15 +1199,17 @@
+     const sayL = polTxt ? { t: polTxt, e: 'normal' } : preOn ? line('turn.cup.before', `ついに今日は ${preName}だね! 準備ができたら「大会」へ行こう`, { cup: preName }) : omenK ? line(omenK === 2 ? 'turn.awake.omen2' : 'turn.awake.omen', omenK === 2 ? 'あれ…また体が光ってる？ 虹色だ…' : 'あれ？ 体がうっすら光ってない…？')
+       : pkI.state === 'soon' && pkI.in >= 2 && !yosu && !s.cond ? line('turn.peak.soon', 'もうすぐ伸びどきが来そうだよ！') : yosu ? line(s.yosu.sabori ? 'turn.mood.sabori' : 'turn.mood.utsu', 'ようすが気になるね…') : s.cond ? line(`turn.cond.${s.cond.kind === 'away' ? 'runaway' : s.cond.kind === 'ill' ? 'sick' : 'injury'}.in`, '今日は休ませてあげよ') : line(msxStartScene(s), '今月はどうする?');
+     const cal = msxCalendar(s.turn); const scn = msxSceneBg(s.turn);
++    field = true;
+     const low = s.hp < s.hpMax * 0.3;
+     const bag = Object.keys(s.bag || {}).filter((k) => s.bag[k] > 0);
+     body = (<>
+-      <MsxBand s={s} v={v} ev={ev}/>
++      <MsxBand s={s} v={v} ev={ev} road today={preOn || can.includes('retry')}/>
+       {typeof MsxAidStrip === 'function' ? <MsxAidStrip s={s} v={v}/> : null}
+       <MsxSay aid={s.aid} ex={omenK ? (sayL.e || 'surprise') : yosu || low ? 'troubled' : (sayL.e || 'happy')} text={sayL.t}/>
+       <div className={`v-scene home${lookAid ? ' lk-sc' : ''}`}>
+         {typeof MsxAidName === 'function' ? <MsxAidName s={s}/> : null}
+         <img className="bg" src={scn.bg} alt=""/><div className="sh"/>
++        <img className="rd-aid" alt={msxAidName(s.aid)} src={msxArcFullBody(s.aid, yosu || low ? 'troubled' : sayL.e || 'happy')}/>
+         <div className="msx-roam" data-msx-roam><div className="msx-roam-h"><div className="msx-roam-f"><div className="gr"/><MsxMonArt run={run} className={`mon${low ? ' low' : ''}`} live/></div></div>{/* 名札は歩く層に入れて足元に付いて行く(跳ね・向きの反転は受けない・育-244) */}<span className="v-nm">{run.nick}</span></div>
+         <div className="v-chips"><span className="v-chip">{MSX_SEASON[cal.season]}・{scn.time}</span>
+           {/* ヒーローズファイナルの間・期末の大会の当日は、上の帯と大会のボタン・吹き出しに出るので、場面の札は出さない(r1119-033 育-49・再点検 バ-01) */}
+@@ -1210,12 +1225,11 @@
+       {/* 編成・持ち物・詳細は風景の下にまとめる(2026-11-16 UI改修: 風景に重ねず、下の帯でいつも同じ場所に) */}
+       <div className="v-under">
+         {/* 編成の顔は列ぜんたいを1つのボタンにして、7体の一覧の窓を開く(1体ずつだと 44px に届かない・r1119-069 育-136・162・164・176・182・203・218・229) */}
+-        <button type="button" className="v-party row v-party-btn" onClick={() => setPartyOpen(true)} aria-label="編成の7体を見る" data-msx-party-open><small>編成</small>{s.team.map((m, i) => <MsxPf key={i} m={m} bond={s.bond[i]} tagAt={tagAt}/>)}<MsxPf aid={s.aid} bond={s.aidBond} tagAt={tagAt}/><i className="go" aria-hidden="true">▸</i></button>
++        <button type="button" className="v-party row v-party-btn" onClick={() => setPartyOpen(true)} aria-label="能力・素質と編成の7体を見る" data-msx-party-open><small>能力・素質<br/>編成</small>{s.team.map((m, i) => <MsxPf key={i} m={m} bond={s.bond[i]} tagAt={tagAt}/>)}<MsxPf aid={s.aid} bond={s.aidBond} tagAt={tagAt}/><i className="go" aria-hidden="true">▸</i></button>
+         <button type="button" className="v-bagb st" onClick={() => setSub('bag')}>🎒<small>持ち物</small>{bag.length ? <i>{bag.length}</i> : null}</button>
+         <button type="button" className="v-bagb st" data-msx-detail-open onClick={() => { setDetailTech(null); setDetail(true); }}>🔍<small>詳しく</small></button>
+       </div>
+-      {partyOpen ? <MsxPartySheet s={s} tagAt={tagAt} onClose={() => setPartyOpen(false)}/> : null}
+-      <MsxStRow who={s} stats={s.stats}/>
++      {partyOpen ? <MsxPartySheet s={s} tagAt={tagAt} withStats onClose={() => setPartyOpen(false)}/> : null}
+       {preOn ? (
+         <div className="v-act v-act-pre" style={{ gridTemplateColumns: '1fr 1.5fr' }} data-msx-pre-main>
+           <button type="button" className="v-p" onClick={() => setSub('stats')}><div className="e">📊</div>能力{s.pts ? <small className="pt" data-msx-pts>能力P <b>{s.pts}</b></small> : <small>技・型・編成</small>}</button>
+@@ -1256,8 +1270,8 @@
+       {(detail || sheet) && !subPanel ? <MsxHd back="戻る" onBack={() => (detail ? setDetail(false) : setSheet(null))} sub={`${msxAidName(s.aid)}編`}/>
+         : (sub === 'train' || sub === 'care') && phase === 'main' && !run.out ? <MsxHd back="戻る" onBack={() => { setSub('main'); setSel(null); }} sub={sub === 'train' ? 'トレーニング' : '休む・遊ぶ'}/>
+         : subPanel ? <MsxHd back="戻る" onBack={() => (sub === 'stats' && msxPtDraftN > 0 ? setAskLeave(true) : setSub('main'))} sub={sub === 'bag' ? '持ち物' : '能力'}/>
+-        : phase === 'story' ? null : <MsxHd back="中断" onBack={onPause} sub={`${msxAidName(s.aid)}編`}/>}
+-      <div className={phase === 'story' ? 'v-body one' : 'v-body'}>{body}</div>
++        : phase === 'story' ? null : <MsxHd back="中断" onBack={onPause} sub={`${msxAidName(s.aid)}編`} right={field ? `${msxCalendar(s.turn).year}年目 ${msxCalendar(s.turn).month}月` : null}/>}
++      <div className={field && !subPanel ? 'v-body rd-field' : phase === 'story' ? 'v-body one' : 'v-body'}>{body}</div>
+       {foot}
+       {askLeave ? <div className="msx-ov msx-fade" data-msx-leave-ask><div className="msx-sheet">
+         <div style={{ fontSize: 13, fontWeight: 900, lineHeight: 1.6 }}>決定していない振り分けがあります。戻ると、その分は消えます(能力ポイントは減りません)</div>
+--- a/monster-hero/data/help.js
++++ b/monster-hero/data/help.js
+@@ -3638,7 +3638,7 @@
+         blocks: [
+           { t:'p', text:'育成は最大46ターンです。1ターンは1か月にあたります。期の長さは、助手やモンスターによって変わりません。' },
+           { t:'kv', rows:[['デビュー期','5ターン'],['ジュニア期','12ターン'],['ミドル期','12ターン'],['プロ期','12ターン'],['最後の期','5ターン(ヒーローズファイナル)']] },
+-          { t:'p', text:'残りのターンは、画面の上の帯に「この期の残り◯ターン」として1か所だけ出ます。期の終わりの大会の前のターンには、場面に「このあと期末の大会」の案内が出ます。' },
++          { t:'p', text:'育成画面の上の道で、今の期と本番までに行動できる回数が分かります。大会当日は回数に含めません。育成中の子の下の「能力・素質 編成」で、6つの能力、素質と仲間の親密度を確認できます。' },
+           { t:'list', items:[
+             'デビュー期の終わりに「デビュー戦」があります。ターンは使いません',
+             'ジュニア・ミドル・プロ期の終わりにも、ターンを使わない大会があります',
