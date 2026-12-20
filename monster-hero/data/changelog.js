@@ -162,7 +162,7 @@ const CHANGELOG = [
     ],
   },
   {
-    date: "2026-12-20 14:52", seenAliases:['update-1cl8om5','update-1au6ca0'], type:'update', group:'rhythm', title:'演奏画面を選べるようにし、長い曲の動作を軽くしました', status:'new',
+    date: "2026-12-20 17:22", seenAliases:['update-1cl8om5','update-1au6ca0'], type:'update', group:'rhythm', title:'演奏画面に「月蝕」が加わり、長い曲の動作も軽くなりました', status:'new',
     items:[
       '■演奏画面「月蝕」',
       'モンヒロビートの「軽さ・演出」で「背景」を開くと、ステージに「月蝕」を選べます。月明かりの下で空中のノーツが道に影を落とします。',

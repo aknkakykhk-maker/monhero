@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "id": "cbb4d226724e",
-  "packs": {"beat":{"bytes":412189432,"count":299},"battle":{"bytes":533770960,"count":3182},"card":{"bytes":38085297,"count":1046},"all":{"bytes":984045689,"count":4527},"core":{"bytes":52943825,"count":102}},
+  "id": "d1c3f5938650",
+  "packs": {"beat":{"bytes":412189432,"count":299},"battle":{"bytes":533770960,"count":3182},"card":{"bytes":38085297,"count":1046},"all":{"bytes":984045689,"count":4527},"core":{"bytes":52943831,"count":102}},
   "files": {
     "audio/bgm-4u-hitasura.mp3": {"v":"f4fb42472438","size":1446380,"pack":"beat"},
     "audio/bgm-against-my-own-shadow.mp3": {"v":"b43d691d4773","size":2833344,"pack":"beat"},
@@ -4530,7 +4530,7 @@
     "images/xmas-special-2026/t02.webp": {"v":"2ff58063de94","size":581644,"pack":"battle"},
     "images/xmas-special-2026/weak.webp": {"v":"6cb1143101f1","size":38110,"pack":"battle"},
     "images/xmas-special-2026/worry.webp": {"v":"2dbddce98222","size":46924,"pack":"battle"},
-    "tailwind.css": {"v":"63db3a51efb1","size":324534,"pack":"core"},
+    "tailwind.css": {"v":"02e028cb12fc","size":324534,"pack":"core"},
     "vendor/react.production.min.js": {"v":"18","size":10751,"pack":"core"},
     "vendor/react-dom.production.min.js": {"v":"18","size":131835,"pack":"core"},
     "data/images/images-ally.js": {"v":"997d0240f771","size":134793,"pack":"core"},
@@ -4546,7 +4546,7 @@
     "data/rhythm-result-replay-remount.js": {"v":"381554180360","size":5743,"pack":"core"},
     "data/rhythm-event.js": {"v":"fa2e491f87b3","size":110670,"pack":"core"},
     "data/rhythm-lyrics.js": {"v":"05644fa66ce6","size":51196,"pack":"core"},
-    "data/changelog.js": {"v":"92e86d31d797","size":2323013,"pack":"core"},
+    "data/changelog.js": {"v":"27491ad5254c","size":2323019,"pack":"core"},
     "data/help.js": {"v":"939f65afc6d8","size":1144987,"pack":"core"},
     "data/mhsave-backup.js": {"v":"7845a4fd261f","size":16120,"pack":"core"},
     "data/rhythm-step3-release.js": {"v":"ae1d7f73f23a","size":8517,"pack":"core"},
