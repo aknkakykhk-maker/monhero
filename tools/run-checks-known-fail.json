@@ -1,6 +1,6 @@
 {
  "_説明": "main でも元から落ちている検査。run-checks.js は、ここに載った検査が「控えと同じ行」で落ちたときだけ【元から: main でも落ちる】と印を付け、終わりのコードに数えない。控えに無い行で落ちたら今までどおり NG。lines は失敗を名指しする行の控え(数字は比べない)。作り直し: main で node tools/run-checks.js --refresh-known-fail(載っている物を回し直す。--area/--script で足す・--from <main の結果.json> で回さずに作る)。手で書き足さない",
- "updatedAt": "2026-12-09",
+ "updatedAt": "2026-12-20",
  "checks": {
   "assistant/assistant-life-home-layout-check.js": {
    "since": "2026-12-04",
@@ -24,6 +24,13 @@
    "lines": [
     "NG: [幅320] ⑤ 家の小さな掲示板の文が、言葉の途中で切れない — {\"n\":1,\"cut\":1,\"text\":\"22:18 ききが ピクシーを 好きになってきたみたい\"}",
     "NG 1 件"
+   ]
+  },
+  "ranking/profile-frame-browser-check.js": {
+   "since": "2026-12-20",
+   "why": "main でも落ちる(--refresh-known-fail で main の結果から載せた・担当の部で直す)",
+   "lines": [
+    "NG  小さいランキングアイコンでも枠が見え(1.4px以上出る)、枠ごと外側の四角に収まる — 四角44px・アイコン37px/+2.02 四角44px・アイコン37px/+2.02"
    ]
   }
  }
