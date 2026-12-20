@@ -342,6 +342,13 @@ for (const d of loadDepts()) {
       seeing({ ...run, status: 'in_progress' }).includes('検査は未完了'), '⑨ patrol: 検査の前後で待ちを分ける');
     for (const diff of [{ head_sha: 'b'.repeat(40) }, { head_branch: 'work/c' }, { pull_requests: [{ number: 9 }] }, { updated_at: null }])
       ok(seeing({ ...run, ...diff }).includes('検査は未確認'), '⑨ patrol: 別のPR・先端・不明な時刻の結果を採用しない');
+    const dateOnly = row('b', '処理中').replace(' 15:30', '') + row('c', '準備済み');
+    const partial = read(dateOnly, [{ number: 12, head: { sha: run.head_sha } }], { workflow_runs: [run] });
+    ok(partial.active?.readyMin === null && partial.active.updatedMin === 5 &&
+      /準備時刻不明[\s\S]*検査終了から7分[\s\S]*次 担当c/.test(print(partial)),
+      '⑨ patrol: 準備日だけの行でも時刻を推測せず、処理中のPRと次の担当を示す');
+    for (const invalid of [dateOnly.replace('12-05', '02-30'), dateOnly.replace(' 16:55', '')])
+      ok(print(read(invalid, [])).includes('要確認'), '⑨ patrol: 存在しない日や更新時刻の欠落は知らせる');
     for (const invalid of [row('b', '処理中') + row('c', '処理中'), wait + wait, row('b', '不明'), wait.replace('15:30', '25:30')])
       ok(print(read(invalid, [])).includes('要確認'), '⑨ patrol: 順番が確かめられない時は先頭を示さない');
   }
