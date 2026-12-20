@@ -1,0 +1,49 @@
+diff --git a/monster-hero/src/parts/79-screen-xmas-event.jsx b/monster-hero/src/parts/79-screen-xmas-event.jsx
+index 07a30a06..6f74f937 100644
+--- a/monster-hero/src/parts/79-screen-xmas-event.jsx
++++ b/monster-hero/src/parts/79-screen-xmas-event.jsx
+@@ -356,4 +356,6 @@ const XmasStoryTab = ({ onSpecialBgm, version = 0, allOpen = false, fightWays =
+   const [specialNew, setSpecialNew] = useState(null);
+   const previousBookmark = useRef(null);
++  // 今回、本文を開いたいちばん先の話。エピソードゼロは読了後も先頭のしおりに戻る。
++  const highestOpenedPart = useRef(-1);
+   useEffect(() => {
+     if (special || !XMAS_SPECIAL_OPEN || (!allOpen && Date.now() < Date.parse(RAID_XMAS_EVENT.startAt))) return;
+@@ -362,5 +364,6 @@ const XmasStoryTab = ({ onSpecialBgm, version = 0, allOpen = false, fightWays =
+       if (!alive) return;
+       // 実際にこの画面から読んで last が進んだ時だけ。先頭のしおりだけでは、初読と読み返しは識別できない。
+-      if (previousBookmark.current && b.last > previousBookmark.current.last && b.chapter === b.last && b.line === 0) setSpecialNew(b.last);
++      if (previousBookmark.current && b.last > previousBookmark.current.last && b.last > highestOpenedPart.current &&
++          b.chapter === b.last && b.line === 0) setSpecialNew(b.last);
+       previousBookmark.current = b; setSpecialBookmark(b);
+     }).catch(() => { if (alive) setSpecialBookmark(null); });
+@@ -405,8 +408,10 @@ const XmasStoryTab = ({ onSpecialBgm, version = 0, allOpen = false, fightWays =
+     void xmasStoryMarkSeen(c.id).then((p) => setProgress(p));
+   };
+-  if (XMAS_SPECIAL_OPEN && !preMain && special) return <XmasSpecial onSpecialBgm={onSpecialBgm} onClose={()=>setSpecial(false)}/>;
++  if (XMAS_SPECIAL_OPEN && !preMain && special) return <XmasSpecial onSpecialBgm={onSpecialBgm}
++    onPartOpen={ch=>{ highestOpenedPart.current = Math.max(highestOpenedPart.current,ch); }}
++    onClose={()=>setSpecial(false)}/>;
+   return (
+     <div data-xmas-story className="space-y-3">
+-      {XMAS_SPECIAL_OPEN && !preMain && <XmasSpecialEntryCard bookmark={specialBookmark} newPart={specialNew} onOpen={()=>{ setSpecialNew(null); setSpecial(true); }}/>}
++      {XMAS_SPECIAL_OPEN && !preMain && <XmasSpecialEntryCard bookmark={specialBookmark} newPart={specialNew} onOpen={()=>{ highestOpenedPart.current=-1; setSpecialNew(null); setSpecial(true); }}/>}
+       {!preMain && (
+         <section data-xmas-novel-entry>
+diff --git a/monster-hero/src/parts/79-xmas-special.jsx b/monster-hero/src/parts/79-xmas-special.jsx
+index 0b0bb29d..96406a2d 100644
+--- a/monster-hero/src/parts/79-xmas-special.jsx
++++ b/monster-hero/src/parts/79-xmas-special.jsx
+@@ -117,5 +117,5 @@ function xmasForm(n,i) {
+   return n<5 || (n===5 && i<353) || n===14 || (n===12 && i>=35 && i<133) ? 'halo' : 'flowers';
+ }
+-const XmasSpecial = ({onClose,onSpecialBgm}) => {
++const XmasSpecial = ({onClose,onSpecialBgm,onPartOpen}) => {
+   const [book,setBook] = useState(null);
+   const [progress,setProgress] = useState(xmasRestore);
+@@ -170,4 +170,5 @@ const XmasSpecial = ({onClose,onSpecialBgm}) => {
+     if (start>=pages.length) start=0;
+     while (start<pages.length-1 && !xmasVisible(pages[start],ch+1,progress)) start++;
++    onPartOpen?.(ch);
+     save({chapter:ch,line:start});
+     setReading(true);setIndex(false);setHide(false);

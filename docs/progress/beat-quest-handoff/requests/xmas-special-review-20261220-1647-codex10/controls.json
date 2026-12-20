@@ -1,0 +1,1002 @@
+{
+ "320": {
+  "chromium": {
+   "errors": [],
+   "http": [],
+   "play": [
+    "home-guide",
+    "home-tab"
+   ],
+   "screenNames": [
+    "00-guide",
+    "01-entry",
+    "02-cover",
+    "03-index",
+    "04-open",
+    "05-view",
+    "06-text",
+    "07-resume",
+    "08-event",
+    "09-resume-entry",
+    "09-resume-cover",
+    "10-restored"
+   ]
+  },
+  "webkit": {
+   "errors": [],
+   "http": [],
+   "play": [
+    "home-guide",
+    "home-tab"
+   ],
+   "screenNames": [
+    "00-guide",
+    "01-entry",
+    "02-cover",
+    "03-index",
+    "04-open",
+    "05-view",
+    "06-text",
+    "07-resume",
+    "08-event",
+    "09-resume-entry",
+    "09-resume-cover",
+    "10-restored"
+   ]
+  },
+  "recovery": {
+   "errors": [],
+   "http": [
+    [
+     404,
+     "images/xmas-special-2026/ichika/ep01-r0017.webp"
+    ],
+    [
+     503,
+     "data/xmas-special-2026.json"
+    ]
+   ],
+   "play": [
+    "home-guide",
+    "quota warning and old bookmark",
+    "recovery on next tap",
+    "art toggle via center 33 seats=2",
+    "guest stage tap advances",
+    "previous restores guest",
+    "art toggle via center 116 seats=3",
+    "off resuming 136 skips to 139",
+    "off reverse 139 to 135",
+    "on first read 135 to 136 to 139",
+    "on reverse 139 to 136",
+    "503 then reopen keeps bookmark",
+    "simulated optional slot 17, picture, previous 16",
+    "simulated slot 17 to 21 unload"
+   ],
+   "screenNames": [
+    "00-guide",
+    "01-entry",
+    "02-cover",
+    "edge-quota",
+    "edge-cast",
+    "edge-cast-art",
+    "edge-three",
+    "edge-three-art",
+    "edge-thought-on",
+    "edge-thought-off",
+    "edge-fetch",
+    "edge-slot-local-only"
+   ]
+  },
+  "walk": {
+   "errors": [],
+   "http": [
+    [
+     404,
+     "images/xmas-special-2026/ichika/ep01-r0017.webp"
+    ],
+    [
+     404,
+     "images/xmas-special-2026/ichika/ep02-r0216.webp"
+    ],
+    [
+     404,
+     "images/xmas-special-2026/ichika/ep03-r0268.webp"
+    ],
+    [
+     404,
+     "images/xmas-special-2026/ichika/ep04-r0085.webp"
+    ],
+    [
+     404,
+     "images/xmas-special-2026/ichika/ep05-r0343.webp"
+    ],
+    [
+     404,
+     "images/xmas-special-2026/ichika/ep06-r0104.webp"
+    ],
+    [
+     404,
+     "images/xmas-special-2026/ichika/ep07-r0167.webp"
+    ],
+    [
+     404,
+     "images/xmas-special-2026/ichika/ep08-r0332.webp"
+    ],
+    [
+     404,
+     "images/xmas-special-2026/ichika/ep09-r0030.webp"
+    ],
+    [
+     404,
+     "images/xmas-special-2026/ichika/ep10-r0243.webp"
+    ],
+    [
+     404,
+     "images/xmas-special-2026/ichika/ep11-r0152.webp"
+    ],
+    [
+     404,
+     "images/xmas-special-2026/ichika/ep12-r0200.webp"
+    ],
+    [
+     404,
+     "images/xmas-special-2026/ichika/ep13-r0106.webp"
+    ],
+    [
+     404,
+     "images/xmas-special-2026/ichika/ep14-r0053.webp"
+    ],
+    [
+     404,
+     "images/xmas-special-2026/ichika/ep01-r0017.webp"
+    ],
+    [
+     404,
+     "images/xmas-special-2026/ichika/ep02-r0216.webp"
+    ],
+    [
+     404,
+     "images/xmas-special-2026/ichika/ep07-r0167.webp"
+    ]
+   ],
+   "play": [
+    "home-guide",
+    "revealed 1/137",
+    "revealed 1/138",
+    "revealed 2/177",
+    "revealed 2/224",
+    "revealed 3/114",
+    "revealed 7/203",
+    "revealed 7/204"
+   ],
+   "entry": [
+    {
+     "n": 14,
+     "before": {
+      "last": 13,
+      "chapter": 13,
+      "line": 0,
+      "thoughts": true
+     },
+     "t": "NEW\n光の輪に花が咲くまで\nエピローグまで読了\n物語を進める",
+     "newPart": "エピソードゼロが新しく開きました",
+     "bgm": "melo_kiss_mystery"
+    }
+   ],
+   "screenNames": [
+    "00-guide",
+    "01-entry",
+    "02-cover",
+    "ep01-000",
+    "ep01-017",
+    "ep01-017-art",
+    "ep01-026",
+    "ep01-140",
+    "ep01-167",
+    "ep01-190",
+    "ep02-000",
+    "ep02-079",
+    "ep02-323",
+    "ep02-328",
+    "ep03-000",
+    "ep03-020",
+    "ep03-103",
+    "ep03-280",
+    "ep03-312",
+    "ep04-000",
+    "ep04-024",
+    "ep04-070",
+    "ep04-141",
+    "ep04-273",
+    "ep04-370",
+    "ep05-000",
+    "ep05-039",
+    "ep05-111",
+    "ep05-362",
+    "ep05-385",
+    "ep06-000",
+    "ep06-047",
+    "ep06-047-art",
+    "ep06-149",
+    "ep06-371",
+    "ep06-430",
+    "ep07-000-cover",
+    "ep07-000",
+    "ep07-251",
+    "ep08-000",
+    "ep08-332",
+    "ep08-345",
+    "ep09-000",
+    "ep09-210",
+    "ep09-338",
+    "ep10-000",
+    "ep10-243",
+    "ep10-353",
+    "ep11-000",
+    "ep11-247",
+    "ep11-247-art",
+    "ep11-273",
+    "ep11-333",
+    "ep12-000",
+    "ep12-036",
+    "ep12-115",
+    "ep12-139",
+    "ep12-276",
+    "ep13-000-cover",
+    "ep13-000",
+    "ep13-078",
+    "ep13-078-art",
+    "ep13-126",
+    "ep14-000-cover",
+    "ep14-000",
+    "ep14-038",
+    "ep14-038-art",
+    "ep14-116",
+    "ep14-146",
+    "ep14-231",
+    "direct-event-14",
+    "end-cover",
+    "end-index",
+    "end-index-last",
+    "ep01-137-thought",
+    "ep01-138-thought",
+    "ep02-177-thought",
+    "ep02-224-thought",
+    "ep03-114-thought",
+    "ep07-203-thought",
+    "ep07-204-thought",
+    "end-replay",
+    "end-event"
+   ]
+  },
+  "NEW": {
+   "current-unlocked": {
+    "stamp": "13",
+    "entry": {
+     "t": "NEW\n光の輪に花が咲くまで\nエピローグまで読了\n物語を進める",
+     "newPart": "エピソードゼロが新しく開きました",
+     "bgm": "melo_kiss_mystery"
+    },
+    "saved": {
+     "last": 13,
+     "chapter": 13,
+     "line": 0,
+     "thoughts": true
+    }
+   },
+   "proposal-unlocked": {
+    "stamp": "13",
+    "entry": {
+     "t": "NEW\n光の輪に花が咲くまで\nエピローグまで読了\n物語を進める",
+     "newPart": "エピソードゼロが新しく開きました",
+     "bgm": "melo_kiss_mystery"
+    },
+    "saved": {
+     "last": 13,
+     "chapter": 13,
+     "line": 0,
+     "thoughts": true
+    }
+   },
+   "current-first": {
+    "stamp": "first",
+    "entry": {
+     "t": "NEW\n光の輪に花が咲くまで\nエピローグまで読了\n物語を進める",
+     "newPart": "エピソードゼロが新しく開きました",
+     "bgm": "melo_kiss_mystery"
+    },
+    "saved": {
+     "last": 13,
+     "chapter": 13,
+     "line": 0,
+     "thoughts": true
+    }
+   },
+   "proposal-first": {
+    "stamp": "first",
+    "entry": {
+     "t": "光の輪に花が咲くまで\nエピローグまで読了\n物語を進める",
+     "newPart": null,
+     "bgm": "melo_kiss_mystery"
+    },
+    "saved": {
+     "last": 13,
+     "chapter": 13,
+     "line": 0,
+     "thoughts": true
+    }
+   },
+   "current-finished": {
+    "stamp": "14",
+    "entry": {
+     "t": "NEW\n光の輪に花が咲くまで\nエピローグまで読了\n物語を進める",
+     "newPart": "エピソードゼロが新しく開きました",
+     "bgm": "melo_kiss_mystery"
+    },
+    "saved": {
+     "last": 13,
+     "chapter": 13,
+     "line": 0,
+     "thoughts": true
+    }
+   },
+   "proposal-finished": {
+    "stamp": "14",
+    "entry": {
+     "t": "光の輪に花が咲くまで\nエピローグまで読了\n物語を進める",
+     "newPart": null,
+     "bgm": "melo_kiss_mystery"
+    },
+    "saved": {
+     "last": 13,
+     "chapter": 13,
+     "line": 0,
+     "thoughts": true
+    }
+   }
+  }
+ },
+ "390": {
+  "chromium": {
+   "errors": [],
+   "http": [],
+   "play": [
+    "home-guide",
+    "home-tab"
+   ],
+   "screenNames": [
+    "00-guide",
+    "01-entry",
+    "02-cover",
+    "03-index",
+    "04-open",
+    "05-view",
+    "06-text",
+    "07-resume",
+    "08-event",
+    "09-resume-entry",
+    "09-resume-cover",
+    "10-restored"
+   ]
+  },
+  "webkit": {
+   "errors": [],
+   "http": [],
+   "play": [
+    "home-guide",
+    "home-tab"
+   ],
+   "screenNames": [
+    "00-guide",
+    "01-entry",
+    "02-cover",
+    "03-index",
+    "04-open",
+    "05-view",
+    "06-text",
+    "07-resume",
+    "08-event",
+    "09-resume-entry",
+    "09-resume-cover",
+    "10-restored"
+   ]
+  },
+  "recovery": {
+   "errors": [],
+   "http": [
+    [
+     404,
+     "images/xmas-special-2026/ichika/ep01-r0017.webp"
+    ],
+    [
+     503,
+     "data/xmas-special-2026.json"
+    ]
+   ],
+   "play": [
+    "home-guide",
+    "quota warning and old bookmark",
+    "recovery on next tap",
+    "art toggle via center 33 seats=2",
+    "guest stage tap advances",
+    "previous restores guest",
+    "art toggle via center 116 seats=3",
+    "off resuming 136 skips to 139",
+    "off reverse 139 to 135",
+    "on first read 135 to 136 to 139",
+    "on reverse 139 to 136",
+    "503 then reopen keeps bookmark",
+    "simulated optional slot 17, picture, previous 16",
+    "simulated slot 17 to 21 unload"
+   ],
+   "screenNames": [
+    "00-guide",
+    "01-entry",
+    "02-cover",
+    "edge-quota",
+    "edge-cast",
+    "edge-cast-art",
+    "edge-three",
+    "edge-three-art",
+    "edge-thought-on",
+    "edge-thought-off",
+    "edge-fetch",
+    "edge-slot-local-only"
+   ]
+  },
+  "walk": {
+   "errors": [],
+   "http": [
+    [
+     404,
+     "images/xmas-special-2026/ichika/ep01-r0017.webp"
+    ],
+    [
+     404,
+     "images/xmas-special-2026/ichika/ep02-r0216.webp"
+    ],
+    [
+     404,
+     "images/xmas-special-2026/ichika/ep03-r0268.webp"
+    ],
+    [
+     404,
+     "images/xmas-special-2026/ichika/ep04-r0085.webp"
+    ],
+    [
+     404,
+     "images/xmas-special-2026/ichika/ep05-r0343.webp"
+    ],
+    [
+     404,
+     "images/xmas-special-2026/ichika/ep06-r0104.webp"
+    ],
+    [
+     404,
+     "images/xmas-special-2026/ichika/ep07-r0167.webp"
+    ],
+    [
+     404,
+     "images/xmas-special-2026/ichika/ep08-r0332.webp"
+    ],
+    [
+     404,
+     "images/xmas-special-2026/ichika/ep09-r0030.webp"
+    ],
+    [
+     404,
+     "images/xmas-special-2026/ichika/ep10-r0243.webp"
+    ],
+    [
+     404,
+     "images/xmas-special-2026/ichika/ep11-r0152.webp"
+    ],
+    [
+     404,
+     "images/xmas-special-2026/ichika/ep12-r0200.webp"
+    ],
+    [
+     404,
+     "images/xmas-special-2026/ichika/ep13-r0106.webp"
+    ],
+    [
+     404,
+     "images/xmas-special-2026/ichika/ep14-r0053.webp"
+    ],
+    [
+     404,
+     "images/xmas-special-2026/ichika/ep01-r0017.webp"
+    ],
+    [
+     404,
+     "images/xmas-special-2026/ichika/ep02-r0216.webp"
+    ],
+    [
+     404,
+     "images/xmas-special-2026/ichika/ep07-r0167.webp"
+    ]
+   ],
+   "play": [
+    "home-guide",
+    "revealed 1/137",
+    "revealed 1/138",
+    "revealed 2/177",
+    "revealed 2/224",
+    "revealed 3/114",
+    "revealed 7/203",
+    "revealed 7/204"
+   ],
+   "entry": [
+    {
+     "n": 13,
+     "before": {
+      "last": 13,
+      "chapter": 13,
+      "line": 0,
+      "thoughts": true
+     },
+     "t": "NEW\n光の輪に花が咲くまで\nエピローグまで読了\n物語を進める",
+     "newPart": "エピソードゼロが新しく開きました",
+     "bgm": "melo_kiss_mystery"
+    },
+    {
+     "n": 14,
+     "before": {
+      "last": 13,
+      "chapter": 13,
+      "line": 0,
+      "thoughts": true
+     },
+     "t": "光の輪に花が咲くまで\nエピローグまで読了\n物語を進める",
+     "newPart": null,
+     "bgm": "melo_kiss_mystery"
+    }
+   ],
+   "screenNames": [
+    "00-guide",
+    "01-entry",
+    "02-cover",
+    "ep01-000",
+    "ep01-017",
+    "ep01-017-art",
+    "ep01-026",
+    "ep01-140",
+    "ep01-167",
+    "ep01-190",
+    "ep02-000",
+    "ep02-079",
+    "ep02-323",
+    "ep02-328",
+    "ep03-000",
+    "ep03-020",
+    "ep03-103",
+    "ep03-280",
+    "ep03-312",
+    "ep04-000",
+    "ep04-024",
+    "ep04-070",
+    "ep04-141",
+    "ep04-273",
+    "ep04-370",
+    "ep05-000",
+    "ep05-039",
+    "ep05-111",
+    "ep05-362",
+    "ep05-385",
+    "ep06-000",
+    "ep06-047",
+    "ep06-047-art",
+    "ep06-149",
+    "ep06-371",
+    "ep06-430",
+    "ep07-000-cover",
+    "ep07-000",
+    "ep07-251",
+    "ep08-000",
+    "ep08-332",
+    "ep08-345",
+    "ep09-000",
+    "ep09-210",
+    "ep09-338",
+    "ep10-000",
+    "ep10-243",
+    "ep10-353",
+    "ep11-000",
+    "ep11-247",
+    "ep11-247-art",
+    "ep11-273",
+    "ep11-333",
+    "ep12-000",
+    "ep12-036",
+    "ep12-115",
+    "ep12-139",
+    "ep12-276",
+    "ep13-000-cover",
+    "ep13-000",
+    "ep13-078",
+    "ep13-078-art",
+    "ep13-126",
+    "direct-event-13",
+    "ep14-000-cover",
+    "ep14-000",
+    "ep14-038",
+    "ep14-038-art",
+    "ep14-116",
+    "ep14-146",
+    "ep14-231",
+    "direct-event-14",
+    "end-cover",
+    "end-index",
+    "end-index-last",
+    "ep01-137-thought",
+    "ep01-138-thought",
+    "ep02-177-thought",
+    "ep02-224-thought",
+    "ep03-114-thought",
+    "ep07-203-thought",
+    "ep07-204-thought",
+    "end-replay",
+    "end-event"
+   ]
+  },
+  "NEW": {
+   "current-unlocked": {
+    "stamp": "13",
+    "entry": {
+     "t": "NEW\n光の輪に花が咲くまで\nエピローグまで読了\n物語を進める",
+     "newPart": "エピソードゼロが新しく開きました",
+     "bgm": "melo_kiss_mystery"
+    },
+    "saved": {
+     "last": 13,
+     "chapter": 13,
+     "line": 0,
+     "thoughts": true
+    }
+   },
+   "current-first": {
+    "stamp": "first",
+    "entry": {
+     "t": "NEW\n光の輪に花が咲くまで\nエピローグまで読了\n物語を進める",
+     "newPart": "エピソードゼロが新しく開きました",
+     "bgm": "melo_kiss_mystery"
+    },
+    "saved": {
+     "last": 13,
+     "chapter": 13,
+     "line": 0,
+     "thoughts": true
+    }
+   },
+   "current-finished": {
+    "stamp": "14",
+    "entry": {
+     "t": "NEW\n光の輪に花が咲くまで\nエピローグまで読了\n物語を進める",
+     "newPart": "エピソードゼロが新しく開きました",
+     "bgm": "melo_kiss_mystery"
+    },
+    "saved": {
+     "last": 13,
+     "chapter": 13,
+     "line": 0,
+     "thoughts": true
+    }
+   }
+  }
+ },
+ "844": {
+  "chromium": {
+   "errors": [],
+   "http": [],
+   "play": [
+    "home-guide",
+    "home-tab"
+   ],
+   "screenNames": [
+    "00-guide",
+    "01-entry",
+    "02-cover",
+    "03-index",
+    "04-open",
+    "05-view",
+    "06-text",
+    "07-resume",
+    "08-event",
+    "09-resume-entry",
+    "09-resume-cover",
+    "10-restored"
+   ]
+  },
+  "webkit": {
+   "errors": [],
+   "http": [],
+   "play": [
+    "home-guide",
+    "home-tab"
+   ],
+   "screenNames": [
+    "00-guide",
+    "01-entry",
+    "02-cover",
+    "03-index",
+    "04-open",
+    "05-view",
+    "06-text",
+    "07-resume",
+    "08-event",
+    "09-resume-entry",
+    "09-resume-cover",
+    "10-restored"
+   ]
+  },
+  "recovery": {
+   "errors": [],
+   "http": [
+    [
+     404,
+     "images/xmas-special-2026/ichika/ep01-r0017.webp"
+    ],
+    [
+     503,
+     "data/xmas-special-2026.json"
+    ]
+   ],
+   "play": [
+    "home-guide",
+    "quota warning and old bookmark",
+    "recovery on next tap",
+    "art toggle via center 33 seats=2",
+    "guest stage tap advances",
+    "previous restores guest",
+    "art toggle via center 116 seats=3",
+    "off resuming 136 skips to 139",
+    "off reverse 139 to 135",
+    "on first read 135 to 136 to 139",
+    "on reverse 139 to 136",
+    "503 then reopen keeps bookmark",
+    "simulated optional slot 17, picture, previous 16",
+    "simulated slot 17 to 21 unload"
+   ],
+   "screenNames": [
+    "00-guide",
+    "01-entry",
+    "02-cover",
+    "edge-quota",
+    "edge-cast",
+    "edge-cast-art",
+    "edge-three",
+    "edge-three-art",
+    "edge-thought-on",
+    "edge-thought-off",
+    "edge-fetch",
+    "edge-slot-local-only"
+   ]
+  },
+  "walk": {
+   "errors": [],
+   "http": [
+    [
+     404,
+     "images/xmas-special-2026/ichika/ep01-r0017.webp"
+    ],
+    [
+     404,
+     "images/xmas-special-2026/ichika/ep02-r0216.webp"
+    ],
+    [
+     404,
+     "images/xmas-special-2026/ichika/ep03-r0268.webp"
+    ],
+    [
+     404,
+     "images/xmas-special-2026/ichika/ep04-r0085.webp"
+    ],
+    [
+     404,
+     "images/xmas-special-2026/ichika/ep05-r0343.webp"
+    ],
+    [
+     404,
+     "images/xmas-special-2026/ichika/ep06-r0104.webp"
+    ],
+    [
+     404,
+     "images/xmas-special-2026/ichika/ep07-r0167.webp"
+    ],
+    [
+     404,
+     "images/xmas-special-2026/ichika/ep08-r0332.webp"
+    ],
+    [
+     404,
+     "images/xmas-special-2026/ichika/ep09-r0030.webp"
+    ],
+    [
+     404,
+     "images/xmas-special-2026/ichika/ep10-r0243.webp"
+    ],
+    [
+     404,
+     "images/xmas-special-2026/ichika/ep11-r0152.webp"
+    ],
+    [
+     404,
+     "images/xmas-special-2026/ichika/ep12-r0200.webp"
+    ],
+    [
+     404,
+     "images/xmas-special-2026/ichika/ep13-r0106.webp"
+    ],
+    [
+     404,
+     "images/xmas-special-2026/ichika/ep14-r0053.webp"
+    ],
+    [
+     404,
+     "images/xmas-special-2026/ichika/ep01-r0017.webp"
+    ],
+    [
+     404,
+     "images/xmas-special-2026/ichika/ep02-r0216.webp"
+    ],
+    [
+     404,
+     "images/xmas-special-2026/ichika/ep07-r0167.webp"
+    ]
+   ],
+   "play": [
+    "home-guide",
+    "revealed 1/137",
+    "revealed 1/138",
+    "revealed 2/177",
+    "revealed 2/224",
+    "revealed 3/114",
+    "revealed 7/203",
+    "revealed 7/204"
+   ],
+   "entry": [
+    {
+     "n": 14,
+     "before": {
+      "last": 13,
+      "chapter": 13,
+      "line": 0,
+      "thoughts": true
+     },
+     "t": "NEW\n光の輪に花が咲くまで\nエピローグまで読了\n物語を進める",
+     "newPart": "エピソードゼロが新しく開きました",
+     "bgm": "melo_kiss_mystery"
+    }
+   ],
+   "screenNames": [
+    "00-guide",
+    "01-entry",
+    "02-cover",
+    "ep01-000",
+    "ep01-017",
+    "ep01-017-art",
+    "ep01-026",
+    "ep01-140",
+    "ep01-167",
+    "ep01-190",
+    "ep02-000",
+    "ep02-079",
+    "ep02-323",
+    "ep02-328",
+    "ep03-000",
+    "ep03-020",
+    "ep03-103",
+    "ep03-280",
+    "ep03-312",
+    "ep04-000",
+    "ep04-024",
+    "ep04-070",
+    "ep04-141",
+    "ep04-273",
+    "ep04-370",
+    "ep05-000",
+    "ep05-039",
+    "ep05-111",
+    "ep05-362",
+    "ep05-385",
+    "ep06-000",
+    "ep06-047",
+    "ep06-047-art",
+    "ep06-149",
+    "ep06-371",
+    "ep06-430",
+    "ep07-000-cover",
+    "ep07-000",
+    "ep07-251",
+    "ep08-000",
+    "ep08-332",
+    "ep08-345",
+    "ep09-000",
+    "ep09-210",
+    "ep09-338",
+    "ep10-000",
+    "ep10-243",
+    "ep10-353",
+    "ep11-000",
+    "ep11-247",
+    "ep11-247-art",
+    "ep11-273",
+    "ep11-333",
+    "ep12-000",
+    "ep12-036",
+    "ep12-115",
+    "ep12-139",
+    "ep12-276",
+    "ep13-000-cover",
+    "ep13-000",
+    "ep13-078",
+    "ep13-078-art",
+    "ep13-126",
+    "ep14-000-cover",
+    "ep14-000",
+    "ep14-038",
+    "ep14-038-art",
+    "ep14-116",
+    "ep14-146",
+    "ep14-231",
+    "direct-event-14",
+    "end-cover",
+    "end-index",
+    "end-index-last",
+    "ep01-137-thought",
+    "ep01-138-thought",
+    "ep02-177-thought",
+    "ep02-224-thought",
+    "ep03-114-thought",
+    "ep07-203-thought",
+    "ep07-204-thought",
+    "end-replay",
+    "end-event"
+   ]
+  },
+  "NEW": {
+   "current-unlocked": {
+    "stamp": "13",
+    "entry": {
+     "t": "NEW\n光の輪に花が咲くまで\nエピローグまで読了\n物語を進める",
+     "newPart": "エピソードゼロが新しく開きました",
+     "bgm": "melo_kiss_mystery"
+    },
+    "saved": {
+     "last": 13,
+     "chapter": 13,
+     "line": 0,
+     "thoughts": true
+    }
+   },
+   "current-first": {
+    "stamp": "first",
+    "entry": {
+     "t": "NEW\n光の輪に花が咲くまで\nエピローグまで読了\n物語を進める",
+     "newPart": "エピソードゼロが新しく開きました",
+     "bgm": "melo_kiss_mystery"
+    },
+    "saved": {
+     "last": 13,
+     "chapter": 13,
+     "line": 0,
+     "thoughts": true
+    }
+   },
+   "current-finished": {
+    "stamp": "14",
+    "entry": {
+     "t": "NEW\n光の輪に花が咲くまで\nエピローグまで読了\n物語を進める",
+     "newPart": "エピソードゼロが新しく開きました",
+     "bgm": "melo_kiss_mystery"
+    },
+    "saved": {
+     "last": 13,
+     "chapter": 13,
+     "line": 0,
+     "thoughts": true
+    }
+   }
+  }
+ }
+}
