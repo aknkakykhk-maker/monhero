@@ -1,0 +1,185 @@
+{
+  "width": 844,
+  "events": [
+    {
+      "name": "original-time",
+      "width": 844,
+      "ms": 49016,
+      "active": "event",
+      "hidden": "true",
+      "frame": [
+        8,
+        320
+      ],
+      "card": [
+        -304,
+        8
+      ],
+      "moving": 0,
+      "texts": 2,
+      "issues": [
+        "横 HOMEの帯: 画面の外にはみ出し「聖夜の名」",
+        "横 HOMEの帯: 画面の外にはみ出し「開催中 」"
+      ]
+    },
+    {
+      "name": "centered",
+      "width": 844,
+      "ms": 50682,
+      "active": "xmas",
+      "hidden": "false",
+      "frame": [
+        8,
+        320
+      ],
+      "card": [
+        8,
+        320
+      ],
+      "moving": 0,
+      "texts": 2,
+      "issues": []
+    },
+    {
+      "name": "immediately-before",
+      "width": 844,
+      "ms": 56777,
+      "active": "xmas",
+      "hidden": "false",
+      "frame": [
+        8,
+        320
+      ],
+      "card": [
+        8,
+        320
+      ],
+      "moving": 0,
+      "texts": 2,
+      "issues": []
+    },
+    {
+      "name": "during-auto",
+      "width": 844,
+      "ms": 57034,
+      "active": "event",
+      "hidden": "true",
+      "frame": [
+        8,
+        320
+      ],
+      "card": [
+        -217,
+        95
+      ],
+      "moving": 1,
+      "texts": 2,
+      "issues": [
+        "横 HOMEの帯: 画面の外にはみ出し「聖夜の名」",
+        "横 HOMEの帯: 画面の外にはみ出し「開催中 」"
+      ]
+    },
+    {
+      "name": "hidden",
+      "width": 844,
+      "ms": 57476,
+      "active": "event",
+      "hidden": "true",
+      "frame": [
+        8,
+        320
+      ],
+      "card": [
+        -304,
+        8
+      ],
+      "moving": 0,
+      "texts": 2,
+      "issues": [
+        "横 HOMEの帯: 画面の外にはみ出し「聖夜の名」",
+        "横 HOMEの帯: 画面の外にはみ出し「開催中 」"
+      ]
+    },
+    {
+      "name": "second-centered",
+      "width": 844,
+      "ms": 64610,
+      "active": "xmas",
+      "hidden": "false",
+      "frame": [
+        8,
+        320
+      ],
+      "card": [
+        8,
+        320
+      ],
+      "moving": 0,
+      "texts": 2,
+      "issues": []
+    },
+    {
+      "name": "before-pin",
+      "width": 844,
+      "ms": 70415,
+      "active": "xmas",
+      "hidden": "false",
+      "frame": [
+        8,
+        320
+      ],
+      "card": [
+        8,
+        320
+      ],
+      "moving": 0,
+      "texts": 2,
+      "issues": []
+    },
+    {
+      "name": "pinned",
+      "width": 844,
+      "ms": 71453,
+      "active": "xmas",
+      "hidden": "false",
+      "frame": [
+        8,
+        320
+      ],
+      "card": [
+        8,
+        320
+      ],
+      "moving": 0,
+      "texts": 2,
+      "issues": []
+    },
+    {
+      "name": "next-interval",
+      "width": 844,
+      "ms": 78425,
+      "active": "xmas",
+      "hidden": "false",
+      "frame": [
+        8,
+        320
+      ],
+      "card": [
+        8,
+        320
+      ],
+      "moving": 0,
+      "texts": 2,
+      "issues": []
+    }
+  ],
+  "errors": [],
+  "slides": [
+    "xmas",
+    "other"
+  ],
+  "guideVisible": false,
+  "originalGuard": true,
+  "reproduced": true,
+  "pinPass": true
+}
