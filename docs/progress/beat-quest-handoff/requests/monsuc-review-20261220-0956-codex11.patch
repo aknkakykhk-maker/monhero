@@ -1,0 +1,27 @@
+diff --git a/monster-hero/src/parts/56-monhero-success-css.jsx b/monster-hero/src/parts/56-monhero-success-css.jsx
+--- a/monster-hero/src/parts/56-monhero-success-css.jsx
++++ b/monster-hero/src/parts/56-monhero-success-css.jsx
+@@ -501,6 +501,23 @@
+ .msx .v-body.p1.few .v-p1art{flex:1 1 0;min-height:110px}
+ .msx .v-body.p1.few .v-p1info{flex:none}
+ .msx.land .v-body.p1.few .v-p1main{flex:1 1 0}
++/* 1段目・12体以下でも、選んだ子の名前と能力が下の決定ボタンに隠れないようにする。
++   縦の残りが足りないときは、ほかの一覧と同じく候補の中だけを送る。 */
++.msx:not(.land) .v-body.p1.few>.v-p1main{flex:0 1 auto}
++.msx:not(.land) .v-body.p1.few .v-p1main>.v-gridw{flex:0 1 auto;overflow-y:auto}
++.msx:not(.land) .v-body.p1.few>.v-p1sel{flex:1 0 auto}
++@media (max-height:700px){
++  /* 低い縦は13体以上と同じ左右配置。詳細の押せる範囲は共通の44pxを使う。 */
++  .msx:not(.land) .v-body.p1.few>.v-p1sel{flex-direction:row;align-items:center}
++  .msx:not(.land) .v-body.p1.few .v-p1art{flex:0 0 31%;align-self:stretch}
++  .msx:not(.land) .v-body.p1.few .v-p1info{flex:1}
++  .msx:not(.land) .v-body.p1.few .v-p1hd .nm{font-size:16px}
++  .msx:not(.land) .v-body.p1.few .v-p1st b{font-size:13px}
++}
++/* 320×568 では5列のまま候補7体の名前まで2段を収める。小の札は約47px幅。 */
++@media (max-height:620px){
++  .msx.s320 .v-body.p1.few .mcd-grid.s{padding:4px 16px;gap:4px 8px}
++}
+ .msx .v-sum .v-sumsub{display:block;font-size:10.5px;font-weight:700;color:#cbd5e1}
+ .msx .v-s6det{margin-top:2px}.msx .v-s6det>summary{display:flex;align-items:center;min-height:44px;cursor:pointer;color:#7dd3fc;font-size:12px;font-weight:900}.msx .v-s6det .v-s6row{display:flex;justify-content:space-between;gap:8px;font-size:12px;font-weight:800;padding:2px 0;border-top:1px solid #3b3566}.msx .v-s6det .v-s6row b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ .msx button.v-sum{min-height:44px;width:100%;text-align:left;font:inherit}
