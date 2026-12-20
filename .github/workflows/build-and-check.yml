@@ -1,9 +1,9 @@
 # モバイル(iPhone等)から作業したときに、ビルドと検査を代わりに回すためのワークフロー。
 #
 # 【なぜ要るか】
-# 手元にNode環境が無い状態でGitHubのWeb UIから game-system.jsx を直接編集すると、
+# 手元にNode環境が無い状態でGitHubのWeb UIから parts や原稿を編集すると、
 # 配信用の game-system.compiled.js が古いままになる。compiled-check.yml の
-# `node tools/build.js --check` はそれを必ず落とすので、そのままではmainへ入れられない。
+# `node tools/build.js --check` はそれを必ず落とすので、配信前の検証に使う。
 #
 # これまではその穴を埋めるために、変更のたびに使い捨てのワークフロー
 # (*-once.yml / _tmp_*.yml など)を新しく作って push で起動していた。
@@ -51,6 +51,9 @@ jobs:
           exit 1
 
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          filter: blob:none
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -61,11 +64,15 @@ jobs:
         working-directory: tools
         run: npm ci --omit=optional
 
-      # 配信用JSを作り直す。編集元(game-system.jsx)だけを変えたコミットでも、
+      # 配信用JSを作り直す。編集元だけを変えたコミットでも、
       # ここで生成物が追いつく。BUILD_DATE / version.json / 更新履歴日時 /
       # data/*.jsキャッシュキー / BOOT_SIZESも同じ正規ビルドで同期する。
       - name: Build the shipped bundle
-        run: node tools/build.js
+        run: |
+          node tools/build.js --from-parts
+          node tools/site-release.js "$RUNNER_TEMP/manual.site"
+          node tools/build.js --materialize --force
+          node tools/site-proof.js compare "$RUNNER_TEMP/manual.site"
 
       - name: Verify the committed compiled output after build
         run: node tools/build.js --check

@@ -337,6 +337,10 @@ function changedFiles(base) {
   // 浅い clone で origin/main が古いと分かれ目が無く、コミット済みの変更が黙って0件になる(2026-12-04 r1204-047 で見つけた)
   if (base && !run(['merge-base', base, 'HEAD']).length) console.log(`※ ${base} との分かれ目が見つからない(コミット済みの変更を数えられない)。先に  git fetch origin main  を`);
   if (base) for (const f of run(['diff', '--name-only', `${base}...HEAD`])) out.add(f.trim());
+  // 編集元の差に、実際に配る版の差を必ず追加する。基点を作れないときは選定を中止する。
+  const from = base ? run(['merge-base',base,'HEAD'])[0] : 'HEAD';
+  if (!from) throw Error('比較元の履歴を取得してください');
+  for (const f of require('./site-revision').differences(from)) out.add(f);
   return [...out].filter(Boolean);
 }
 
@@ -377,11 +381,10 @@ function stampOnlyFiles(files, base) {
     .replace(/("(?:game-system\.compiled\.js|tailwind\.css)":\s*\{[^}]*"size":)\d+/g, '$1N').trim();
   for (const f of files) {
     if (!STAMP_FILES_RE.test(f)) continue;
-    if (git(['cat-file', '-e', `${from}:${f}`]).status !== 0) continue;
-    const r = git(['diff', '-U0', '--no-color', from, '--', f]);
-    if (r.status !== 0) continue;
+    const lines = require('./site-revision').diffLines(from,f);
+    if (!lines) continue;
     const minus = [], plus = [];
-    for (const l of r.stdout.split('\n')) {
+    for (const l of lines) {
       if (/^(---|\+\+\+) /.test(l)) continue;
       if (l.startsWith('-')) minus.push(norm(l.slice(1))); else if (l.startsWith('+')) plus.push(norm(l.slice(1)));
     }
@@ -751,7 +754,11 @@ function treeKey(base) {
     const tree = git(['write-tree'], env).stdout.trim();
     try { fs.unlinkSync(idx); } catch {}
     const mb = git(['merge-base', base || 'origin/main', 'HEAD']);
-    return tree ? `${tree}:${(mb.status === 0 && mb.stdout.trim().slice(0, 12)) || '-'}` : '';
+    const site = require('node:crypto').createHash('sha256');
+    for (const f of require('./site-revision').generatedFiles(REPO_ROOT)) {
+      site.update(f).update(fs.readFileSync(path.join(REPO_ROOT,f)));
+    }
+    return tree ? `${tree}:${(mb.status === 0 && mb.stdout.trim().slice(0, 12)) || '-'}:${site.digest('hex')}` : '';
   } catch { return ''; }
 }
 function readPassed(key) {
@@ -1122,10 +1129,9 @@ function printKnownSummary(results, allBad, known, opts) {
   if (waitedForSlotSec >= 5) console.log(`(ブラウザの検査は、メモリの空きを待って合わせて ${Math.round(waitedForSlotSec)} 秒待った)`);
 }
 
-// 大きい生成物3つが手元に無いとき(clone した直後・main が記録をやめたあと)は、検査の前に1回作る(2026-12-09 r1209-005 ②)。
-// 在るときは何もしない(古いかどうかは必須の検査 build.js --check が今までどおり見る)。計画を出すだけ(--plan)のときは作らない
+// 取り寄せた直後は検査の前に一度組み立てる。変更に応じた検査選びにも配信物を使う。
 function ensureGeneratedFiles() {
-  const need = ['monster-hero/src/game-system.jsx', 'monster-hero/game-system.compiled.js', 'monster-hero/tailwind.css']
+  const need = require('./site-proof').fixed
     .filter((f) => !fs.existsSync(path.join(__dirname, '..', f)));
   if (!need.length) return;
   console.log(`生成物が手元に無いので作ります(${need.map((f) => path.basename(f)).join('・')}): node tools/build.js --materialize`);
@@ -1135,7 +1141,7 @@ function ensureGeneratedFiles() {
 
 async function main() {
   const opts = parseArgs(process.argv.slice(2));
-  if (!opts.plan) ensureGeneratedFiles();
+  if (!opts.plan || opts.changed) ensureGeneratedFiles();
   const areas = discoverAreas();
 
   if (opts.measureAlways) { measureAlways(areas); return; }

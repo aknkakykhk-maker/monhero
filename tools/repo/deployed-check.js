@@ -14,17 +14,17 @@
 // 読むだけで、何も書かない。
 'use strict';
 const crypto = require('crypto');
-const path = require('path');
-const { execFileSync } = require('child_process');
-
-const ROOT = path.resolve(__dirname, '..', '..');
 const SITE = 'https://aknkakykhk-maker.github.io/monhero/monster-hero/';
 const args = process.argv.slice(2);
 const val = (f, d) => { const i = args.indexOf(f); return i >= 0 && args[i + 1] ? args[i + 1] : d; };
 const REF = val('--ref', 'origin/main');
 const WAIT_MIN = Number(val('--wait', '0')) || 0;
 
-const show = (file) => execFileSync('git', ['show', `${REF}:${file}`], { cwd: ROOT, maxBuffer: 1 << 28 }).toString();
+const show = (file) => {
+  const data = require('../site-revision').revision(REF).get(file);
+  if (!data) throw Error('基点に見つかりません '+file);
+  return data.toString();
+};
 const get = async (name) => {
   const r = await fetch(`${SITE}${name}${name.includes('?') ? '&' : '?'}_=${Date.now()}`, { cache: 'no-store' });
   if (!r.ok) throw new Error(`${name} を取れない(${r.status})`);

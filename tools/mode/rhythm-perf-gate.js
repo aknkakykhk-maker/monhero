@@ -74,15 +74,16 @@ const PLAY_FILES = [
 const isPlayFile = (f) => PLAY_FILES.some(re => re.test(f));
 
 const git = (...a) => { const r = spawnSync('git', a, { cwd: ROOT, encoding: 'utf8', maxBuffer: 1 << 28 }); return { ok: r.status === 0, out: (r.stdout || '').trim(), err: r.stderr || '' }; };
-const gitBuf = (...a) => spawnSync('git', a, { cwd: ROOT, maxBuffer: 1 << 30 });
+const site = require('../site-revision');
 
 // index.html の変更のうち、作り直しで毎回変わる行(?v= の番号・SIZES・GAME_BUILD・作った日時)だけの違いは演奏に関係しないので数えない
 function playChanges(base) {
-  const names = git('diff', '--name-only', base, '--').out.split('\n').filter(Boolean)
-    .concat(git('ls-files', '--others', '--exclude-standard').out.split('\n').filter(Boolean));
+  const names = site.differences(base);
   const files = [...new Set(names)].filter(isPlayFile).filter(f => {
     if (f !== 'monster-hero/index.html') return true;
-    const d = git('diff', '-U0', base, '--', f).out.split('\n').filter(l => /^[+-][^+-]/.test(l));
+    const lines = site.diffLines(base,f);
+    if (!lines) return true;
+    const d = lines.filter(l => /^[+-][^+-]/.test(l));
     return d.some(l => !/[?&]v=[0-9a-f]+|var SIZES = |GAME_BUILD = |__mhBuildDate = /.test(l));
   });
   return dropDataOnly(base, files);
@@ -95,7 +96,7 @@ function dropDataOnly(base, files) {
   const code = files.filter(f => /\.jsx?$/.test(f));
   if (!code.length) return files;
   const read = (f) => { try { return fs.readFileSync(path.join(ROOT, f), 'utf8'); } catch { return null; } };
-  const show = (f) => { const r = gitBuf('show', `${base}:${f}`); return r.status === 0 ? r.stdout.toString('utf8') : null; };
+  const show = (f) => { const r = site.revision(base).get(f); return r ? r.toString('utf8') : null; };
   // プログラムから名前で使われているかは、演奏画面以外の parts の本文も数える(設定値をほかの画面が使っていれば設定値として扱う)
   const partsDir = path.join(ROOT, 'monster-hero/src/parts');
   const others = fs.existsSync(partsDir) ? fs.readdirSync(partsDir).map(n => `monster-hero/src/parts/${n}`).filter(f => /\.jsx$/.test(f) && !isPlayFile(f)).map(read).filter(Boolean) : [];
@@ -112,15 +113,15 @@ function overlayFor(ref) {
   if (!ref) return null;
   if (!git('rev-parse', '--verify', `${ref}^{commit}`).ok) throw new Error(`版 ${ref} が見つかりません(git fetch が要るかもしれません)`);
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rhythm-perf-gate-'));
-  const changed = git('diff', '--name-only', ref, '--', 'monster-hero').out.split('\n').filter(Boolean)
-    .concat(git('ls-files', '--others', '--exclude-standard', '--', 'monster-hero').out.split('\n').filter(Boolean));
+  const previous = site.revision(ref);
+  const changed = site.differences(ref);
   const missing = new Set();
   for (const f of new Set(changed)) {
-    const r = gitBuf('show', `${ref}:${f}`);
-    if (r.status !== 0) { missing.add(f); continue; }
-    const out = path.join(dir, f); fs.mkdirSync(path.dirname(out), { recursive: true }); fs.writeFileSync(out, r.stdout);
+    const data = previous.get(f);
+    if (!data) { missing.add(f); continue; }
+    const out = path.join(dir, f); fs.mkdirSync(path.dirname(out), { recursive: true }); fs.writeFileSync(out, data);
   }
-  return { ref, dir, missing, files: changed.length };
+  return { ref, dir, missing, previous, files: changed.length };
 }
 
 const req = (m) => { try { return require(path.join(ROOT, 'tools/node_modules', m)); } catch { return require(m); } };
@@ -169,7 +170,7 @@ async function measure({ song, diff, overlay, cpu, burn }) {
       const m = u.match(/^https:\/\/sky\.test\/(.*)$/);
       if (m) {
         const rel = decodeURIComponent(m[1].split('?')[0]);
-        if (overlay && overlay.missing.has(rel)) return route.fulfill({ status: 404, body: '' });
+        if (overlay && (overlay.missing.has(rel) || !overlay.previous.has(rel))) return route.fulfill({ status: 404, body: '' });
         const o = overlay ? path.join(overlay.dir, rel) : null;
         const f = o && fs.existsSync(o) ? o : path.join(ROOT, rel);
         if (!(f.startsWith(ROOT) || (o && f.startsWith(overlay.dir))) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) return route.fulfill({ status: 404, body: '' });

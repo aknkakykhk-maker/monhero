@@ -6,7 +6,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const {createHash} = require('node:crypto');
-const {execFileSync} = require('node:child_process');
+const {execFileSync,spawnSync} = require('node:child_process');
 const clock = require('./site-time');
 const {generated, fixed} = require('./site-proof');
 const root = path.resolve(__dirname,'..');
@@ -120,4 +120,18 @@ function differences(ref) {
   }
   return [...changed].sort();
 }
-module.exports = {revision,differences,generatedFiles};
+function diffLines(ref,f) {
+  assert.ok(generated(f),'自動生成したファイルだけを指定してください');
+  const prev = revision(ref).get(f);
+  if (!prev || !fs.existsSync(path.join(root,f))) return null;
+  const temp = fs.mkdtempSync(path.join(os.tmpdir(),'mh-compare-'));
+  try {
+    const before = path.join(temp,'before');
+    fs.writeFileSync(before,prev);
+    const r = spawnSync('git',['diff','--no-index','--no-color','-U0','--',before,f],
+      {cwd:root,encoding:'utf8',maxBuffer:64<<20});
+    assert.ok(r.status===0 || r.status===1,'生成物の差分を取得できません '+f);
+    return r.stdout.split('\n');
+  } finally { fs.rmSync(temp,{recursive:true,force:true}); }
+}
+module.exports = {revision,differences,generatedFiles,diffLines};
