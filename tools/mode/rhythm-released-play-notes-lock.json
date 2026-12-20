@@ -2400,6 +2400,36 @@
    "notes": "4a7eb7afd0879ca8",
    "mirror": "bab86de3102ed349",
    "assist": "7cd35ad120f03d2e"
+  },
+  "paranoia_revolution/easy": {
+   "notes": "40a70d057ab15789",
+   "mirror": "35a1ec8f44999f8b",
+   "assist": "40a70d057ab15789"
+  },
+  "paranoia_revolution/normal": {
+   "notes": "8f6c187413e05110",
+   "mirror": "9e6bf1a6c377cf7a",
+   "assist": "2f5ee0e38b9a8ae8"
+  },
+  "paranoia_revolution/hard": {
+   "notes": "b3b122ea6ecfd013",
+   "mirror": "750549495a4b18aa",
+   "assist": "75b9f61db69ae1a3"
+  },
+  "paranoia_revolution/expert": {
+   "notes": "3f01260abdcfd74c",
+   "mirror": "b02d64696f0ea274",
+   "assist": "63b05e77231c0b67"
+  },
+  "paranoia_revolution/master": {
+   "notes": "946b0161d65fafeb",
+   "mirror": "d41db23176f0f980",
+   "assist": "1b3154af0343be5e"
+  },
+  "paranoia_revolution/hell": {
+   "notes": "3a0f743d4b46d69d",
+   "mirror": "8a9269e9089531d7",
+   "assist": "c8e4d1e795d55d05"
   }
  },
  "history": [
@@ -2452,6 +2482,11 @@
    "at": "2026-11-20 20:42",
    "reason": "社長の判断(r1119-041): Rebellion short HELL 0:32.9 の HOLD を位置だけ直す",
    "changedCount": 145
+  },
+  {
+   "at": "2026-12-20 11:18",
+   "reason": "新曲 PARANOiA Revolution の追加",
+   "changedCount": 6
   }
  ]
 }
