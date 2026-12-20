@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 327f9d0834fbf833
+// source-sha256: 09733dd4042d032a
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -7430,6 +7430,85 @@ const rhythmBestRecordsWithLegacyMarks = (current, legacy) => {
   return now;
 };
 const rhythmBestShowsLegacy = (songId, difficultyId) => RHYTHM_BEST_LEGACY_SHOWN.has(`${songId}|${difficultyId}`);
+const RHYTHM_DUNGEON_BARE_BEST_KEY = 'mh_rhythm_dungeon_bare_best_v1';
+const RHYTHM_DUNGEON_BARE_SHOWN = new Set();
+const rhythmDungeonBareChartTag = (songId, difficultyId) => {
+  const tag = typeof rhythmChartResetTag === 'function' ? rhythmChartResetTag(songId, difficultyId) : '';
+  return typeof tag === 'string' ? tag : '';
+};
+const normalizeRhythmDungeonBareBest = value => {
+  const source = value && typeof value === 'object' && !Array.isArray(value) ? value : {};
+  const out = {
+    v1: {},
+    v2: {}
+  };
+  for (const ver of ['v1', 'v2']) {
+    const songs = source[ver] && typeof source[ver] === 'object' && !Array.isArray(source[ver]) ? source[ver] : {};
+    for (const [songId, byDiff] of Object.entries(songs)) {
+      if (!songId || songId.length > 80 || !byDiff || typeof byDiff !== 'object' || Array.isArray(byDiff)) continue;
+      for (const [diff, rec] of Object.entries(byDiff)) {
+        if (!/^[A-Z][A-Z0-9_]{0,23}$/.test(diff) || !rec || typeof rec !== 'object' || Array.isArray(rec)) continue;
+        const n = normalizeRhythmBestRecord(rec);
+        if (!n.played) continue;
+        (out[ver][songId] || (out[ver][songId] = {}))[diff] = {
+          ...n,
+          chart: typeof rec.chart === 'string' ? rec.chart.slice(0, 40) : ''
+        };
+      }
+    }
+  }
+  return out;
+};
+const rhythmDungeonBareBestMerge = (store, version, songId, difficultyId, bare) => {
+  const next = normalizeRhythmDungeonBareBest(store);
+  if (!bare || typeof bare !== 'object' || typeof songId !== 'string' || typeof difficultyId !== 'string') return next;
+  const ver = version === 2 ? 'v2' : 'v1',
+    tag = rhythmDungeonBareChartTag(songId, difficultyId);
+  const prev = next[ver]?.[songId]?.[difficultyId];
+  const base = prev && prev.chart === tag ? prev : null;
+  (next[ver][songId] || (next[ver][songId] = {}))[difficultyId] = {
+    ...mergeRhythmBestRecord(base, bare),
+    chart: tag
+  };
+  return next;
+};
+const rhythmBestRecordsWithDungeonBare = (records, store, version) => {
+  const now = normalizeRhythmBestRecords(records),
+    bare = normalizeRhythmDungeonBareBest(store)[version === 2 ? 'v2' : 'v1'];
+  RHYTHM_DUNGEON_BARE_SHOWN.clear();
+  for (const songId of Object.keys(now)) {
+    for (const diff of Object.keys(now[songId] || {})) {
+      const a = now[songId][diff],
+        b = bare?.[songId]?.[diff];
+      if (!a || !b || b.chart !== rhythmDungeonBareChartTag(songId, diff)) continue;
+      const marks = {
+        played: true,
+        clear: a.clear || b.clear === true,
+        fullCombo: a.fullCombo || b.fullCombo === true,
+        allExcellent: a.allExcellent || b.allExcellent === true,
+        allMarvelous: a.allMarvelous || b.allMarvelous === true
+      };
+      if (Number(b.bestScore) > Number(a.bestScore)) {
+        const {
+          chart,
+          ...rec
+        } = b;
+        now[songId][diff] = {
+          ...rec,
+          ...marks,
+          maxCombo: Math.max(Number(a.maxCombo) || 0, Number(b.maxCombo) || 0)
+        };
+        RHYTHM_DUNGEON_BARE_SHOWN.add(`${songId}|${diff}`);
+        RHYTHM_BEST_LEGACY_SHOWN.delete(`${songId}|${diff}`);
+      } else now[songId][diff] = {
+        ...a,
+        ...marks
+      };
+    }
+  }
+  return now;
+};
+const rhythmBestShowsDungeon = (songId, difficultyId) => RHYTHM_DUNGEON_BARE_SHOWN.has(`${songId}|${difficultyId}`);
 const RHYTHM_RANKING_PENDING_KEY = 'mh_rhythm_rank_pending_v1';
 const RHYTHM_RANKING_PENDING_MAX = 20;
 const RHYTHM_EFFECT_LEVELS = Object.freeze(['NORMAL', 'LOW', 'LIGHT', 'MINIMAL']);
@@ -38745,8 +38824,23 @@ const saveRhythmBestRecord = async (records, songId, difficultyId, value, versio
 const loadRhythmBestRecordsOf = async version => rhythmBestRecordsWithChartResets(normalizeRhythmBestRecords(await storeGet(version === 2 ? RHYTHM_BEST_RECORDS_V2_KEY : RHYTHM_BEST_RECORDS_KEY, {}, false)), await storeGet(RHYTHM_BEST_CHART_RESET_KEY, {}, false));
 const loadRhythmBestRecordsNow = async () => {
   const legacy = await loadRhythmBestRecordsOf(1);
-  if (!(typeof rhythmTickRulesActive === 'function' && rhythmTickRulesActive())) return legacy;
-  return rhythmBestRecordsWithChartResets(rhythmBestRecordsWithLegacyMarks(await loadRhythmBestRecordsOf(2), legacy), await storeGet(RHYTHM_BEST_CHART_RESET_KEY, {}, false));
+  const tick = typeof rhythmTickRulesActive === 'function' && rhythmTickRulesActive();
+  const shown = !tick ? legacy : rhythmBestRecordsWithChartResets(rhythmBestRecordsWithLegacyMarks(await loadRhythmBestRecordsOf(2), legacy), await storeGet(RHYTHM_BEST_CHART_RESET_KEY, {}, false));
+  if (typeof rhythmBestRecordsWithDungeonBare !== 'function') return shown;
+  let bare = null;
+  try {
+    bare = await storeGet(RHYTHM_DUNGEON_BARE_BEST_KEY, null, false);
+  } catch (_) {
+    bare = null;
+  }
+  return rhythmBestRecordsWithDungeonBare(shown, bare, tick ? 2 : 1);
+};
+const saveRhythmDungeonBareBest = async (songId, difficultyId, bare, version = 1) => {
+  const song = RHYTHM_SONGS.find(item => item.songId === songId);
+  if (!song || !rhythmSongDifficultyDefs(song).some(item => item.id === difficultyId)) return loadRhythmBestRecordsNow();
+  const store = await storeGet(RHYTHM_DUNGEON_BARE_BEST_KEY, null, false);
+  await storeSet(RHYTHM_DUNGEON_BARE_BEST_KEY, rhythmDungeonBareBestMerge(store, version, songId, difficultyId, bare), false);
+  return loadRhythmBestRecordsNow();
 };
 const RHYTHM_ACHIEVEMENT_GRANTERS = {};
 const rhythmAchievementEligible = (songId, difficultyId) => {
@@ -48160,7 +48254,10 @@ const RhythmSongSelect = ({
   }, "ベスト", best && difficulty && rhythmBestShowsLegacy(song.songId, difficulty.id) && React.createElement("span", {
     "data-rhythm-demo-legacy-best": true,
     className: "ml-1 rounded bg-slate-500/30 px-1 tracking-normal text-slate-200"
-  }, "旧"), best && best.played && !best.clear && React.createElement("span", {
+  }, "旧"), best && difficulty && typeof rhythmBestShowsDungeon === 'function' && rhythmBestShowsDungeon(song.songId, difficulty.id) && React.createElement("span", {
+    "data-rhythm-demo-dungeon-best": true,
+    className: "ml-1 rounded bg-violet-500/30 px-1 tracking-normal text-violet-100"
+  }, "ダンジョン"), best && best.played && !best.clear && React.createElement("span", {
     "data-rhythm-demo-uncleared": true,
     className: "ml-1 tracking-normal text-rose-300"
   }, "未クリア")), React.createElement("b", {
@@ -55964,6 +56061,14 @@ const RhythmTapTest = ({
       cancelAnimationFrame(id);
     };
   }, [lineAdjustSetting, settings.judgmentLineHeight, measureTravel]);
+  const bareScoreArgs = run => ({
+    tickRules: !!run.tickRules,
+    tickJust: run.tickJust,
+    nodeLoss: Number(run.nodeLoss) || 0,
+    tickTotal: run.tickTotal ?? (run.tickTotal = rhythmComboTickTotal(run.notes)),
+    totalNotes: chart.totalNotes,
+    maxScore: difficulty.maxScore
+  });
   const tickScoreOf = run => Math.floor(rhythmCalculateScoreTicks({
     judgments: run.counts,
     maxCombo: run.maxCombo,
@@ -55990,6 +56095,7 @@ const RhythmTapTest = ({
     if (judgment) {
       const rest = ticks.length - okNow() - dropNow();
       if (rest > 0) {
+        if (run.bare && note._rhythmBareJ) rhythmDungeonBareRest(run.bare, rest, judgment, note._rhythmBareJ, rhythmNoteIsNodeBand(note));
         if (judgment === 'BAD' || judgment === 'MISS') note._rhythmComboDrop = dropNow() + rest;else note._rhythmComboOk = okNow() + rest;
         if (rhythmNoteIsNodeBand(note)) for (let i = 0; i < rest; i++) rhythmNodeGradePush(note, judgment === 'BAD' || judgment === 'MISS' ? 'MISS' : judgment);
       }
@@ -56044,6 +56150,7 @@ const RhythmTapTest = ({
     if (!(ok > 0) && !(drop > 0)) return 0;
     note._rhythmComboSeenOk = okNow();
     note._rhythmComboSeenDrop = dropNow();
+    if (run.bare) rhythmDungeonBareTicks(run.bare, ok, drop, drop > 0 && rhythmItazuraKeepsCombo(run.abilities, 'MISS', run.audio?.songTimeMs?.() ?? 0));
     if (drop > 0) {
       run.tickMiss += drop;
       if (run.tickRules) hudRef.current.set({
@@ -56080,6 +56187,7 @@ const RhythmTapTest = ({
     const _judgeT0 = RHYTHM_PERF.enabled && typeof performance !== 'undefined' ? performance.now() : 0;
     const run = runRef.current;
     if (!run || run.finished || run.paused || note.done) return;
+    const bareRaw = judgment;
     {
       const dg = dungeonRef.current;
       if (dg && dg.judgeLift > 0 && typeof rhythmDungeonLiftJudgment === 'function') judgment = rhythmDungeonLiftJudgment(judgment, dg.judgeLift);
@@ -56093,6 +56201,7 @@ const RhythmTapTest = ({
       deltaMs = 0;
       judgment = 'MARVELOUS';
     }
+    if (run.bare) note._rhythmBareJ = bareRaw;
     comboTicksRef.current(note, judgment);
     if (rhythmHisshiUpgrades(run.abilities, judgment, run.audio?.songTimeMs?.() ?? 0)) judgment = 'MARVELOUS';
     {
@@ -56328,6 +56437,11 @@ const RhythmTapTest = ({
         if (canvasNotes && !settings.lightweightMode) RHYTHM_CANVAS_RENDERER.pushEdgeRun(tier);
       }
     }
+    if (run.bare) rhythmDungeonBareJudge(run.bare, bareRaw, {
+      abilities: run.abilities,
+      songTimeMs,
+      scoreNow: () => rhythmDungeonBareScore(run.bare, bareScoreArgs(run))
+    });
     const lifeBefore = run.life;
     run.life = tutorial || calibrating ? RHYTHM_LIFE_MAX : rhythmLifeAfterWithMonsterAbilities(run.life, judgment, run.abilities, songTimeMs);
     if (!tutorial && !calibrating && dungeonRef.current && typeof rhythmDungeonScaleLife === 'function') run.life = rhythmDungeonScaleLife(lifeBefore, run.life, dungeonRef.current.damageScale, dungeonRef.current.noHeal === true);
@@ -56638,10 +56752,24 @@ const RhythmTapTest = ({
         } : {}),
         ...(dungeonBuddyShareRef.current > 0 ? {
           dungeonBuddyShare: dungeonBuddyShareRef.current
+        } : {}),
+        ...(run.bare ? {
+          dungeonBare: rhythmDungeonBareResult(run.bare, bareScoreArgs(run), {
+            tickMiss: run.tickMiss,
+            nodeBelow: {
+              marv: run.nodeBelowMarv,
+              exc: run.nodeBelowExc
+            },
+            nodeJudgments: nodeJudgments || null,
+            scoreVersion: run.tickRules ? 2 : 1
+          })
+        } : run.bareOff && run.bareOff !== 'on' ? {
+          dungeonBareOff: run.bareOff
         } : {})
       } : {})
     };
     const noBest = assistOn || !!dungeonRef.current;
+    if (result.dungeonBare) result.dungeonBareNew = result.dungeonBare.score > (Number(run.startBestScore) || 0);
     const isNewRecord = !noBest && score > run.startBestScore;
     const merged = noBest ? normalizeRhythmBestRecord(run.startBest) : mergeRhythmBestRecord(run.startBest, result);
     if (!debugPlay && !tutorial && !calibrating && !assistOn) rhythmPlayLogSend({
@@ -57952,12 +58080,19 @@ const RhythmTapTest = ({
     RHYTHM_TIMING_DIAG.reset();
     RHYTHM_TIMING_DIAG.meta(audio.info?.());
     RHYTHM_TOUCH_BRIDGE.reset();
+    const bareOff = !tutorial && !calibrating && !debugPlay && typeof rhythmDungeonBareOn === 'function' ? rhythmDungeonBareOn(dungeonRef.current, {
+      assist: assistOn,
+      buddyLane: dungeonRef.current && Number.isInteger(dungeonRef.current.buddyLane) ? dungeonRef.current.buddyLane : null,
+      chartCurses: dungeonChartCurses
+    }) : '';
     const tickRules = rhythmTickRulesActive();
     rhythmFloatingNotesClear();
     runRef.current = {
       audio,
       heroSeed: Math.random(),
       tickRules,
+      bare: bareOff === 'on' ? rhythmDungeonBareStart() : null,
+      bareOff,
       notes: makeRuntimeNotes(tickRules),
       tickJust: 0,
       tickMiss: 0,
@@ -59539,7 +59674,10 @@ const RhythmTapTest = ({
           return null;
         }
       })(),
-      healedInPlay: runRef.current && runRef.current.dgHealed || 0
+      healedInPlay: runRef.current && runRef.current.dgHealed || 0,
+      bare: result.dungeonBare || null,
+      bareNew: result.dungeonBareNew === true,
+      bareOff: result.dungeonBareOff || ''
     }), !tutorialProp && !(dungeon && !dungeon.quest) && !(result.isNewRecord && Number(result.bestScore) === Number(result.score)) && React.createElement("div", {
       className: "mt-1 flex items-baseline justify-between gap-2 border-t border-white/10 pt-1 text-[11px] font-black"
     }, React.createElement("span", {
@@ -79428,9 +79566,132 @@ const rhythmDungeonGainReasons = (dg, run, judgment, chainDone = false) => {
   });
   return out;
 };
+const rhythmDungeonBareOn = (dungeon, {
+  assist = false,
+  buddyLane = null,
+  chartCurses = ''
+} = {}) => {
+  if (!dungeon || dungeon.quest) return '';
+  if (assist) return 'assist';
+  if (buddyLane !== null && buddyLane !== undefined) return 'buddy';
+  if (String(chartCurses || '').split(',').includes('onehand')) return 'onehand';
+  return 'on';
+};
+const rhythmDungeonBareStart = () => ({
+  counts: Object.fromEntries(RHYTHM_JUDGMENT_IDS.map(id => [id, 0])),
+  combo: 0,
+  maxCombo: 0,
+  life: typeof RHYTHM_LIFE_MAX === 'number' ? RHYTHM_LIFE_MAX : 1000,
+  depleted: false,
+  lockedScore: 0,
+  tickPtsLess: 0,
+  tickMissMore: 0,
+  conv: 0,
+  nodeConv: 0
+});
+const rhythmDungeonBareBad = j => j === 'BAD' || j === 'MISS';
+const rhythmDungeonBareTickPts = (j, node) => {
+  if (rhythmDungeonBareBad(j)) return 0;
+  if (!node) return 1;
+  const rate = RHYTHM_JUDGMENTS.find(item => item.id === j)?.scoreRate;
+  return Number.isFinite(rate) ? rate : 1;
+};
+const rhythmDungeonBareRest = (bare, rest, main, raw, node = false) => {
+  if (!bare || !(rest > 0) || !raw || raw === main) return;
+  bare.tickPtsLess += rest * (rhythmDungeonBareTickPts(main, node) - rhythmDungeonBareTickPts(raw, node));
+  if (!rhythmDungeonBareBad(main) && rhythmDungeonBareBad(raw)) {
+    bare.tickMissMore += rest;
+    bare.conv += rest;
+  }
+  if (node) bare.nodeConv += rest;
+};
+const rhythmDungeonBareTicks = (bare, ok, drop, keep = false) => {
+  if (!bare) return;
+  const c = bare.conv;
+  bare.conv = 0;
+  const o = ok - c,
+    d = drop + c;
+  if (d > 0 && !(bare.combo > 0 && keep)) bare.combo = 0;
+  if (o > 0) {
+    bare.combo += o;
+    bare.maxCombo = Math.max(bare.maxCombo, bare.combo);
+  }
+};
+const rhythmDungeonBareJudge = (bare, raw, {
+  abilities = null,
+  songTimeMs = 0,
+  scoreNow = () => 0
+} = {}) => {
+  if (!bare || !raw) return;
+  let j = raw;
+  if (typeof rhythmHisshiUpgrades === 'function' && rhythmHisshiUpgrades(abilities, j, songTimeMs)) j = 'MARVELOUS';
+  let next = rhythmComboAfter(bare.combo, j);
+  if (next === 0 && bare.combo > 0 && typeof rhythmItazuraKeepsCombo === 'function' && rhythmItazuraKeepsCombo(abilities, j, songTimeMs)) next = bare.combo;
+  bare.combo = next;
+  bare.maxCombo = Math.max(bare.maxCombo, next);
+  if (Object.prototype.hasOwnProperty.call(bare.counts, j)) bare.counts[j]++;
+  if (!bare.depleted) {
+    bare.life = typeof rhythmLifeAfterWithMonsterAbilities === 'function' ? rhythmLifeAfterWithMonsterAbilities(bare.life, j, abilities, songTimeMs) : bare.life;
+    if (!(bare.life > 0)) {
+      bare.life = 0;
+      bare.depleted = true;
+      bare.lockedScore = Math.max(0, Math.floor(Number(scoreNow()) || 0));
+    }
+  }
+};
+const rhythmDungeonBareScore = (bare, o) => {
+  if (!bare || !o) return 0;
+  const base = {
+    judgments: bare.counts,
+    maxCombo: bare.maxCombo,
+    totalNotes: o.totalNotes,
+    maxScore: o.maxScore
+  };
+  if (o.tickRules) return Math.floor(rhythmCalculateScoreTicks({
+    ...base,
+    tickJust: (Number(o.tickJust) || 0) - (Number(o.nodeLoss) || 0) - bare.tickPtsLess,
+    tickTotal: Number(o.tickTotal) || 0
+  }));
+  return Math.floor(rhythmCalculateScore(base));
+};
+const rhythmDungeonBareResult = (bare, o, {
+  tickMiss = 0,
+  nodeBelow = null,
+  nodeJudgments = null,
+  scoreVersion = 1
+} = {}) => {
+  if (!bare || !o) return null;
+  const score = bare.depleted ? bare.lockedScore : rhythmDungeonBareScore(bare, o);
+  const ach = rhythmResultAchievements(bare.counts, o.totalNotes, o.tickRules ? (Number(tickMiss) || 0) + bare.tickMissMore : 0, nodeBelow);
+  return {
+    score: Math.max(0, score),
+    judgments: {
+      ...bare.counts
+    },
+    maxCombo: bare.maxCombo,
+    cleared: !bare.depleted,
+    fullCombo: ach.fullCombo,
+    allExcellent: ach.allExcellent,
+    allMarvelous: ach.allMarvelous,
+    ...(nodeJudgments && bare.nodeConv === 0 ? {
+      nodeJudgments
+    } : {}),
+    ...(scoreVersion === 2 ? {
+      scoreVersion: 2
+    } : {})
+  };
+};
+const RHYTHM_DUNGEON_BARE_OFF_TEXT = Object.freeze({
+  onehand: '「片手だけ」の階はいつものベストに残りません',
+  buddy: '助手と叩いた階はいつものベストに残りません',
+  assist: 'アシストモードはいつものベストに残りません'
+});
 function RhythmDungeonResultScore({
   info,
-  healedInPlay = 0
+  healedInPlay = 0,
+  bare = null,
+  bareNew = false,
+  bareOff = ''
 }) {
   if (!info) return null;
   const healed = Math.max(0, Math.round(Number(healedInPlay) || 0));
@@ -79455,7 +79716,24 @@ function RhythmDungeonResultScore({
     key: p.id,
     "data-rhythm-dungeon-score-part": p.id,
     className: "whitespace-nowrap text-amber-200/90"
-  }, p.label, " ", rhythmDungeonRateText(p.rate)))), (lifeText || healed > 0 || info.slain) && React.createElement("p", {
+  }, p.label, " ", rhythmDungeonRateText(p.rate)))), bare && Number.isFinite(Number(bare.score)) && React.createElement("div", {
+    "data-rhythm-dungeon-bare": true,
+    "data-bare-score": bare.score,
+    "data-bare-new": bareNew ? '1' : '0',
+    className: "mt-0.5 flex flex-wrap items-baseline justify-between gap-x-2 text-[10px] font-bold text-sky-100"
+  }, React.createElement("span", {
+    className: "whitespace-nowrap"
+  }, "装備・強化なしの点"), React.createElement("span", {
+    className: "ml-auto flex shrink-0 items-baseline gap-1"
+  }, bareNew && React.createElement("b", {
+    "data-rhythm-dungeon-bare-new": true,
+    className: "rounded-full bg-amber-400 px-1.5 py-px text-[9px] font-black leading-none text-slate-950"
+  }, "BEST 更新"), React.createElement("b", {
+    className: "tabular-nums text-[11px] text-sky-50"
+  }, Math.max(0, Math.floor(Number(bare.score))).toLocaleString()))), !bare && RHYTHM_DUNGEON_BARE_OFF_TEXT[bareOff] && React.createElement("p", {
+    "data-rhythm-dungeon-bare-off": bareOff,
+    className: "mt-0.5 text-[10px] font-bold text-slate-400"
+  }, RHYTHM_DUNGEON_BARE_OFF_TEXT[bareOff]), (lifeText || healed > 0 || info.slain) && React.createElement("p", {
     "data-rhythm-dungeon-result-life": true,
     className: "mt-0.5 flex flex-wrap gap-x-2 text-[10px] font-bold leading-snug text-emerald-200"
   }, healed > 0 && React.createElement("span", {
@@ -406985,6 +407263,17 @@ function MonsterHeroGame() {
               try {
                 setRhythmClearTotal(await addRhythmClearTotal());
               } catch {}
+            }
+          }
+          if (result?.dungeonBare && result?.assist !== true && typeof saveRhythmDungeonBareBest === 'function') {
+            try {
+              const records = await saveRhythmDungeonBareBest(rhythmPlay.song.songId, rhythmPlay.difficulty.id, result.dungeonBare, result.dungeonBare.scoreVersion === 2 ? 2 : 1);
+              setRhythmBestRecords(records);
+              void recordRhythmAchievements(records, {
+                initialRecords: rhythmBestRecords
+              });
+            } catch (e) {
+              console.error('[rhythm-dungeon] bare best save failed:', e && e.message ? e.message : e);
             }
           }
           if (typeof rhythmDungeonFinishFloor === 'function') await rhythmDungeonFinishFloor(result);

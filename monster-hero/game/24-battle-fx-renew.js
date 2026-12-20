@@ -2356,8 +2356,23 @@ const saveRhythmBestRecord = async (records, songId, difficultyId, value, versio
 const loadRhythmBestRecordsOf = async version => rhythmBestRecordsWithChartResets(normalizeRhythmBestRecords(await storeGet(version === 2 ? RHYTHM_BEST_RECORDS_V2_KEY : RHYTHM_BEST_RECORDS_KEY, {}, false)), await storeGet(RHYTHM_BEST_CHART_RESET_KEY, {}, false));
 const loadRhythmBestRecordsNow = async () => {
   const legacy = await loadRhythmBestRecordsOf(1);
-  if (!(typeof rhythmTickRulesActive === 'function' && rhythmTickRulesActive())) return legacy;
-  return rhythmBestRecordsWithChartResets(rhythmBestRecordsWithLegacyMarks(await loadRhythmBestRecordsOf(2), legacy), await storeGet(RHYTHM_BEST_CHART_RESET_KEY, {}, false));
+  const tick = typeof rhythmTickRulesActive === 'function' && rhythmTickRulesActive();
+  const shown = !tick ? legacy : rhythmBestRecordsWithChartResets(rhythmBestRecordsWithLegacyMarks(await loadRhythmBestRecordsOf(2), legacy), await storeGet(RHYTHM_BEST_CHART_RESET_KEY, {}, false));
+  if (typeof rhythmBestRecordsWithDungeonBare !== 'function') return shown;
+  let bare = null;
+  try {
+    bare = await storeGet(RHYTHM_DUNGEON_BARE_BEST_KEY, null, false);
+  } catch (_) {
+    bare = null;
+  }
+  return rhythmBestRecordsWithDungeonBare(shown, bare, tick ? 2 : 1);
+};
+const saveRhythmDungeonBareBest = async (songId, difficultyId, bare, version = 1) => {
+  const song = RHYTHM_SONGS.find(item => item.songId === songId);
+  if (!song || !rhythmSongDifficultyDefs(song).some(item => item.id === difficultyId)) return loadRhythmBestRecordsNow();
+  const store = await storeGet(RHYTHM_DUNGEON_BARE_BEST_KEY, null, false);
+  await storeSet(RHYTHM_DUNGEON_BARE_BEST_KEY, rhythmDungeonBareBestMerge(store, version, songId, difficultyId, bare), false);
+  return loadRhythmBestRecordsNow();
 };
 const RHYTHM_ACHIEVEMENT_GRANTERS = {};
 const rhythmAchievementEligible = (songId, difficultyId) => {

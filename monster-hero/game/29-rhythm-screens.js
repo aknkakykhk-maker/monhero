@@ -3524,7 +3524,10 @@ const RhythmSongSelect = ({
   }, "ベスト", best && difficulty && rhythmBestShowsLegacy(song.songId, difficulty.id) && React.createElement("span", {
     "data-rhythm-demo-legacy-best": true,
     className: "ml-1 rounded bg-slate-500/30 px-1 tracking-normal text-slate-200"
-  }, "旧"), best && best.played && !best.clear && React.createElement("span", {
+  }, "旧"), best && difficulty && typeof rhythmBestShowsDungeon === 'function' && rhythmBestShowsDungeon(song.songId, difficulty.id) && React.createElement("span", {
+    "data-rhythm-demo-dungeon-best": true,
+    className: "ml-1 rounded bg-violet-500/30 px-1 tracking-normal text-violet-100"
+  }, "ダンジョン"), best && best.played && !best.clear && React.createElement("span", {
     "data-rhythm-demo-uncleared": true,
     className: "ml-1 tracking-normal text-rose-300"
   }, "未クリア")), React.createElement("b", {
