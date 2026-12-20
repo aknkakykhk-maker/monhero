@@ -112,7 +112,24 @@ const loadReleaseFlags = () => {
 // 実データから作る表(t:'data')のうち、ブラウザなしで作れるものは行を本文に入れる(2026-10-22 社長「こういう質問とかにもおしゃべりで答えられたらいいね」)。
 // 行を作るのはゲームと同じ関数(32-tactics-units.jsx の tacticsHateHelpRows)。ほかの表は今までどおり入れない
 let game = null;
+// クリスマスイベントのボーナスの表(2026-12-19)。行を作るのはゲームと同じ関数(82-card-event-bonus.jsx の xmasEventBonusHelpRows)。
+// 数字はビートの5倍(data/rhythm-event.js)・レイドの期間とバトルの倍(35-raid-xmas.jsx)・カードの倍(82)の定数から出る(書き写さない)
+let xmasBonus = null;
+const loadXmasBonus = () => {
+  if (xmasBonus) return xmasBonus;
+  const { pickConst } = require('./playbot/sim/load-game');
+  const ctx = vm.createContext({ console, Math, Date, JSON, Object, Array, String, Number });
+  vm.runInContext(fs.readFileSync(path.join(DATA, 'rhythm-event.js'), 'utf8'), ctx, { filename: 'rhythm-event.js' });
+  const raid = fs.readFileSync(path.join(PARTS, '35-raid-xmas.jsx'), 'utf8');
+  const card = fs.readFileSync(path.join(PARTS, '82-card-event-bonus.jsx'), 'utf8');
+  const code = [pickConst(raid, 'RAID_XMAS_EVENT'), pickConst(raid, 'XMAS_BATTLE_BONUS_RATE'),
+    ...['CARD_EVENT_BONUS', 'EVENT_BONUS_WEEK', 'eventBonusTimeLabel', 'eventBonusPeriodLabel', 'xmasEventBonusHelpRows'].map(n => pickConst(card, n))].join('\n');
+  vm.runInContext(`${code}\n;globalThis.__x = { rows: xmasEventBonusHelpRows(), title: RAID_XMAS_EVENT.title };`, ctx, { filename: 'xmas-bonus' });
+  xmasBonus = ctx.__x;
+  return xmasBonus;
+};
 const dataBlockText = (id) => {
+  if (id === 'xmasEventBonuses') return loadXmasBonus().rows.map(r => `${r[0]}: ${r[1]}`).join('\n');
   if (!/^tacticsHate/.test(String(id))) return '';
   if (!game) game = require('./playbot/sim/load-game').loadGame();
   const rows = typeof game.tacticsHateHelpRows === 'function' ? game.tacticsHateHelpRows(id) : [];
@@ -223,6 +240,17 @@ const buildDigest = () => {
   // ゲームのデータ(ALL_PLAYER_MONSTERS・MONSTER_LINEAGE_MAP・MONSTER_DEX_DESCRIPTIONS・タイプの表)から機械で作る(書き写さない)。
   // 入れるのは図鑑に並ぶモンスター(debugOnly でないもの)だけ。案の段階のモンスターは ALL_PLAYER_MONSTERS に入っていないので出ない。
   // 能力の数字(ライフ・ちからなど)と敵のことは入れない。タイプは公開の印(tacticsHate)が立っているときだけ
+  // ---- イベントの期間と倍率(2026-12-19 社長「クリスマスイベントの経験値・ダイヤは何倍？」に答えられなかった) ----
+  // 項目の本文は質問の言葉で選ばれたときしか渡らず、長い項目は途中で切れるので、毎回渡す部分へ入れる。
+  // 開催中・予告・終了は、中継役が毎回付ける「いまの日時」と期間を比べて助手が言う(ここは期間だけ持つ)
+  if (flags.raidXmas === true) {
+    const xb = loadXmasBonus();
+    glossary.push('', `イベントの期間と倍率。本当なのはここに書いてあることだけ:`,
+      `■クリスマスイベント『${xb.title}』`, ...xb.rows.map(r => `・${r[0]}: ${r[1]}`),
+      '決まり: イベントの倍率・期間・どこで見られるかを聞かれたら、この表で答える。書いていない倍率(7倍など)や報酬を作らない。'
+      + '開催中か、まだ始まっていない(予告)か、終わったかは、<system-reminder> の「いまの日時」と期間を比べて言う。いまの日時が無いときは期間をそのまま伝える。'
+      + 'お話を読んでいなくてもボーナスはかかる。物語の中身・犯人・まだ出ていない敵やお話はネタバレなので言わない。');
+  }
   const mons = loadMonsters();
   if (mons.length) {
     glossary.push('', '味方モンスター(図鑑に並んでいるもの)。名前・血統・タイプ・固有技・図鑑の説明は、ここに書いてあることだけが本当:',
