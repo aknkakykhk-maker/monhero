@@ -1,0 +1,149 @@
+diff --git a/docs/progress/beat-quest-story-2026-12-11/ch1-script.md b/docs/progress/beat-quest-story-2026-12-11/ch1-script.md
+index 0827e00eeac0ada9f375a3ac047da634253b0e47..dd3280765027437f26577a2f741aba45650125b0 100644
+--- a/docs/progress/beat-quest-story-2026-12-11/ch1-script.md
++++ b/docs/progress/beat-quest-story-2026-12-11/ch1-script.md
+@@ -550,5 +550,8 @@
+ { bg:'bq0_mua_room', band:true, memory:true, figOut:true, bq0Se:['bellFar'], fxText:'朝。鐘のあと、戸の向こうの足音が止まる', holdMs:2500 },
+ { who:'bq0_young_mua', e:'normal', memory:true, figOut:true, t:'……まだだよ。もう一回、起こして？' },
++{ band:true, fxText:'お父さんが階段を三段おりた。また鼻歌が近づいてくる。しまいのひと音だけ、そっと小さく', memory:true, figOut:true, holdMs:3000 },
++{ who:'bq0_young_mua', e:'happy', memory:true, figOut:true, t:'ふふっ。そこからやり直すんだ！' },
+ { bg:'none', who:'mua', e:'normal', t:'歌の旅に出たっきり、帰ってきてないけど。階段の音、いまも思い出せるんだ' },
++{ who:'mua', e:'normal', t:'でね、{name}が起きないと、あたしも三段だけ戻っちゃうんだ' },
+ { who:'mua', e:'troubled', t:'……あ、しんみりしちゃった。なし！ 今のなしｗ' },
+ { who:'mua', e:'happy', t:'だから、鐘を鳴らしに行くの。……また、合図で起こしに行けるようにね' },
+diff --git a/docs/progress/beat-quest-story-2026-12-11/ch2-script.md b/docs/progress/beat-quest-story-2026-12-11/ch2-script.md
+index df86a7fa22adca1d07152100a37541d83d0534e7..29cb376ebae6afd9e327fd8659d76667685c0ef3 100644
+--- a/docs/progress/beat-quest-story-2026-12-11/ch2-script.md
++++ b/docs/progress/beat-quest-story-2026-12-11/ch2-script.md
+@@ -486,6 +486,8 @@
+ { who:'mua', e:'normal', t:'むー♪ ……あれ、ここ、声がよくのびる' },
+ { band:true, fxText:'木のタクトが、みゅあの鼻歌の終わりに合わせて、小さな輪を描いた。だれも気づかなかった', holdMs:2500 },
+-{ bg:'bq0_mua_room', band:true, memory:true, figOut:true, fxText:'お父さんの手が、布団の端をそっと持ち上げた', holdMs:2500 },
++{ bg:'bq0_mua_room', band:true, memory:true, figOut:true, fxText:'お父さんが布団をかけ直す。みゅあはその袖をつまんだ', holdMs:2500 },
+ { who:'bq0_young_mua', e:'normal', memory:true, figOut:true, t:'誕生日も、来てくれるよね？' },
++{ band:true, fxText:'お父さんの声。「誕生日には、ずっと消えない歌を聞かせてあげる」', memory:true, figOut:true, holdMs:3000 },
++{ band:true, fxText:'つまんでいたのは、お父さんの袖だったのに。目が覚めたら、布団の端を握っていた', memory:true, figOut:true, holdMs:2500 },
+ { bg:'<undersea_hall・仮>', band:true, fxText:'みゅあは、肩からずれた上着を引き上げた', holdMs:2000 },
+ { who:'atsu', e:'troubled', t:'……向こうのガラスに黒い線貼ってるの、だれ？' },
+diff --git a/docs/progress/beat-quest-story-2026-12-11/ch3-script.md b/docs/progress/beat-quest-story-2026-12-11/ch3-script.md
+index 75b8df3813b20c6191d2c62dc6f849be7201977b..9ca5fde5eb5b5e2dd32962c53b6d3e897b975515 100644
+--- a/docs/progress/beat-quest-story-2026-12-11/ch3-script.md
++++ b/docs/progress/beat-quest-story-2026-12-11/ch3-script.md
+@@ -507,4 +507,5 @@
+ { who:'mua', e:'excited', t:'あはっ、鼻、真っ赤ぢゃん🤣ｗ' },
+ { band:true, fxText:'隊長は鼻を押さえて、船へ駆けだした。帽子の中で鈴が跳ねる。音を吸い上げる黒い五本の線が空へ伸びた', holdMs:3000 },
++{ who:'npc_minion_boss', e:'normal', t:'歌が消えんように、ひとつ残らずしまっておけとの仰せだ！' },
+ { who:'takt', e:'normal', t:'いけません！ あの線が雲まで届くと、島の歌が持っていかれます' },
+ ```
+@@ -538,5 +539,7 @@
+ { band:true, fxText:'帽子が飛んだ。ピン、と黒い線が切れる。宙に跳ねた鈴を受け止めたのは、赤い手のひらだった', holdMs:2500 },
+ { who:'npc_minion_boss', e:'troubled', t:'お、覚えておけ！ ……そこの船、待ってくれえ！' },
+-{ bg:'bq_town_shop', band:true, memory:true, figOut:true, fxText:'道具屋で、もちまるが鍵束を掛け釘に戻した', holdMs:2500 },
++{ bg:'bq_town_shop', who:'bq0_mochimaru', e:'normal', fxText:'道具屋で、もちまるが鍵束を掛け釘に戻した', memory:true, figOut:true, holdMs:2500, t:'外に出た人が帰ってこられるように、鍵はかけないっちー' },
++{ band:true, fxText:'お父さんは、両手にパンを抱えて帰ると、ひじで戸を、とん、とん。みゅあはいつも、ひじで返す', memory:true, figOut:true, holdMs:2500 },
++{ band:true, fxText:'その朝は、みゅあのほうから、とん、とん。もちまるも耳を戸につけた', memory:true, figOut:true, holdMs:2500 },
+ { who:'bq0_young_mua', e:'normal', memory:true, figOut:true, t:'だったら、お父さんも、帰ってきたら入れるね' },
+ { bg:'<island_quay・仮>', who:'mua', e:'happy', t:'パンドラ、ナイス〜！ ね、その鈴、みんなの箱に戻そっか' },
+diff --git a/docs/progress/beat-quest-story-2026-12-11/father-memories/README.md b/docs/progress/beat-quest-story-2026-12-11/father-memories/README.md
+index 0c2b9897b75d1e8c465530de35a3f7d976138dad..bfca39d77a0c0da3867c5e92e16cbd577e964f85 100644
+--- a/docs/progress/beat-quest-story-2026-12-11/father-memories/README.md
++++ b/docs/progress/beat-quest-story-2026-12-11/father-memories/README.md
+@@ -1,3 +1,33 @@
+-# みゅあとお父さんの回想(第1・2章の2場面)
++# みゅあとお父さんの回想　現行の第1〜6章
++
++第0章の「起こしに来る」と「ずっと消えない歌を聞かせてあげる」。同じ誕生日に、みゅあはお父さんを、お父さんは消えない歌を思っている。二人がすれ違った夜のことは、旅の途中で少しずつ思い出す。下の表は作り手向けで、第7章以降の内容を含む。
++
++## 冒険のどこから思い出し、どこへ戻るか
++
++| 場面 | 思い出すきっかけと家族の一場面 | 今に戻ったときの動き | 後から意味が分かるところ |
++|---|---|---|---|
++| 第0章「朝の鐘が鳴ったら」 | 歌う前の母の笑いを残したくて、紙に穴があくまで書き直す。みゅあは明日も歌いに来ると言い、父は「今のも、とっておきたかったなあ」と答える | 前夜、父は木のタクトを城の鐘楼に置く。戸をたたけずに町を出る。やがて、みゅあが主人公の戸をたたく | 第1章で王がタクトを渡す。第7章でタクトが来歴を語る。父が胸にしまった紙の題はまだ見せない |
++| 第1章9話「前夜祭」終わり | 宿への帰り道。朝の合図の話から、娘の「もう一回」に階段を三段おりて、起こし直す父。近づく鼻歌は最後の音だけ小さい | 主人公を起こすみゅあも、三段だけ戻ってしまう | 第7章10話でタクトが「同じところで声が小さくなる」と聞き取る。父の顔は出さず、既存の遠い鐘を一度 |
++| 第2章8話「潮がひらく道」終わり | 鼻歌の終わりに木のタクトが小さな輪を描く。前夜につまんだ父の袖。目覚めた手に残ったのは布団の端 | 上着を肩まで引き上げる。あつがガラスの黒い線を見つける | 「ずっと消えない歌」が第4章の声に重なる。第11章で、もう一つの約束を思い出す |
++| 第3章8話「受け取りの印」始まりと終わり | 隊長は「歌が消えんように、ひとつ残らずしまっておけ」。鈴を受け止めた手から道具屋の鍵束へ。パンで両手がふさがった父との合図は、ひじで二度。今朝は娘から戸をたたき、もちまるも耳をつける | 鈴を返そうと伸ばした手にパンドラが身をすくめる。みゅあは謝る | しまって守る人と、帰ってこられるように戸を開けておく二人。隊長の言う命令の主はここで名指ししない |
++| 第4章7話「火の中の羽根」ボス前 | 鎖の引っ張り合いから、綱の戻りを待つ父の指へ。小さな輪が止まったときだけ、一緒に引いた | 今度はみゅあが仲間に「ちょっとずつでいい」と伝える | 輪は第2章のタクトと同じ。父の声は出さず、10話で影の「歌は消えない。この私が預かっているかぎり。」を初めて聞く |
++| 第5章9話「ほんとの声」終わり | 風で窓が開き、窓辺の父を思い出す。母の歌の最後の音符に「みゅあ」。歌い終えると、父はその横に笑顔を描く | 今度はみゅあが、どの窓であつが歌っていたか覚えている | 第0章の「お母さん」と笑い声を、父が娘に返す。これは広場の歌。第11章の未完成の誕生日の曲とは別の楽譜 |
++| 第6章5話「砂の下の歌」始まり | みゅあともちまるの足裏に低い「むー♪」。鐘が鳴り終わっても、手を鐘に当てたまま通りを見る父。「……まだ聞いてるの？」 | みゅあも目を閉じて待つ。砂の下から返るかすかな響きにタクトがまた小さな輪を描く | 第2章で娘の鼻歌に反応した動きがもう一度。第7章の証言までタクトは理由を口にしない |
++
++## 答えを明かす場面はそのまま
++
++- **第7章10話**　かつての鐘守りの話とタクトの証言を受け、みゅあが「……お父さん、なの？」と尋ねる。前の章で断定しない。
++- **第10章10話**　デュラハンの証言で、あの夜、歌を消したくなかった父が何に手を伸ばしたか分かる。父が書いた紙と黒い譜面を一緒にしない。
++- **第11章7話**　「みゅあの誕生日の朝の鐘」という題で、本当は起こしに来てほしかった朝へ戻る。最後の小節の空白も書き直した跡も残す。
++
++もちまるは物語でみゅあと過ごす相棒。プレイヤーが連れて行くマスモンの選択、編成、戦闘に条件を足さない。回想は既存の絵・音と色調を使う。新しい絵、録音、選択肢、報酬は不要。
++
++第1〜3章の該当箇所は同じ階層の台本にも記載。第4〜6章は `monster-hero/data/assistants.js` の `BEAT_QUEST_STORY_CH4` 〜 `CH6` に反映。受け取り時の台本と以下の旧写真は制作時点の記録として残す。
++
++---
++
++## 初回実装時の記録（以下は改稿前）
++
++### みゅあとお父さんの回想(第1・2章の2場面)
+
+ 台本: ♪ぽっけ♪の案 `requests/bq-father-memories-20261218-1458.md`(枝 chappy/beat-quest-handoff・社長 OK 済み)。社長 12/18 の選択「第1・2章の2つを先に」。鼻歌は「むー♪」のまま。
+diff --git a/monster-hero/data/assistants.js b/monster-hero/data/assistants.js
+index 7874190a4db78ee5a0e298520378b264ad65ee57..6c39863a14808891fa8526d249b97c917fcca91a 100644
+--- a/monster-hero/data/assistants.js
++++ b/monster-hero/data/assistants.js
+@@ -14448,5 +14448,8 @@ const BEAT_QUEST_STORY_CH1 = Object.freeze({
+         { band:true, bg:"bq0_mua_room", fxText:"朝。鐘のあと、戸の向こうの足音が止まる", memory:true, figOut:true, bq0Se:["bellFar"], holdMs:2500 },
+         { who:"bq0_young_mua", e:"normal", memory:true, figOut:true, t:"……まだだよ。もう一回、起こして？" },
++        { band:true, fxText:"お父さんが階段を三段おりた。また鼻歌が近づいてくる。しまいのひと音だけ、そっと小さく", memory:true, figOut:true, holdMs:3000 },
++        { who:"bq0_young_mua", e:"happy", memory:true, figOut:true, t:"ふふっ。そこからやり直すんだ！" },
+         { bg:"none", who:"mua", e:"normal", t:"お父さん、歌の旅に出たっきり、帰ってきてないけど。階段の音、いまも思い出せるんだ" },
++        { who:"mua", e:"normal", t:"でね、{name}が起きないと、あたしも三段だけ戻っちゃうんだ" },
+         { who:"mua", e:"troubled", t:"……あ、しんみりしちゃった。なし！ 今のなしｗ" },
+         { who:"mua", e:"happy", t:"だから、鐘を鳴らしに行くの。……また、合図で起こしに行けるようにね" },
+@@ -14793,6 +14796,8 @@ const BEAT_QUEST_STORY_CH2 = Object.freeze({
+         { who:"mua", e:"normal", t:"むー♪ ……あれ、ここ、声がよくのびる" },
+         { band:true, fxText:"木のタクトが、みゅあの鼻歌の終わりに合わせて、小さな輪を描いた。だれも気づかなかった", holdMs:2500 },
+-        { band:true, bg:"bq0_mua_room", fxText:"お父さんの手が、布団の端をそっと持ち上げた", memory:true, figOut:true, holdMs:2500 },
++        { band:true, bg:"bq0_mua_room", fxText:"お父さんが布団をかけ直す。みゅあはその袖をつまんだ", memory:true, figOut:true, holdMs:2500 },
+         { who:"bq0_young_mua", e:"normal", memory:true, figOut:true, t:"誕生日も、来てくれるよね？" },
++        { band:true, fxText:"お父さんの声。「誕生日には、ずっと消えない歌を聞かせてあげる」", memory:true, figOut:true, holdMs:3000 },
++        { band:true, fxText:"つまんでいたのは、お父さんの袖だったのに。目が覚めたら、布団の端を握っていた", memory:true, figOut:true, holdMs:2500 },
+         { band:true, bg:"<undersea_hall・仮>", fxText:"みゅあは、肩からずれた上着を引き上げた", holdMs:2000 },
+         { who:"atsu", e:"troubled", t:"……向こうのガラスに黒い線貼ってるの、だれ？" },
+@@ -15197,4 +15202,5 @@ const BEAT_QUEST_STORY_CH3 = Object.freeze({
+         { who:"mua", e:"excited", t:"あはっ、鼻、真っ赤ぢゃん🤣ｗ" },
+         { band:true, fxText:"隊長は鼻を押さえて、船へ駆けだした。帽子の中で鈴が跳ねる。音を吸い上げる黒い五本の線が空へ伸びた", holdMs:3000 },
++        { who:"npc_minion_boss", e:"normal", t:"歌が消えんように、ひとつ残らずしまっておけとの仰せだ！" },
+         { who:"takt", e:"normal", t:"いけません！ あの線が雲まで届くと、島の歌が持っていかれます" },
+       ],
+@@ -15216,5 +15222,7 @@ const BEAT_QUEST_STORY_CH3 = Object.freeze({
+         { band:true, fxText:"帽子が飛んだ。ピン、と黒い線が切れる。赤い手のひらが鈴を受け止めた。みゅあともちまるが、顔を見合わせる", holdMs:2500 },
+         { who:"npc_minion_boss", e:"troubled", t:"お、覚えておけ！ ……そこの船、待ってくれえ！" },
+-        { band:true, bg:"bq_town_shop", fxText:"道具屋で、もちまるが鍵束を掛け釘に戻した", memory:true, figOut:true, holdMs:2500 },
++        { bg:"bq_town_shop", who:"bq0_mochimaru", e:"normal", fxText:"道具屋で、もちまるが鍵束を掛け釘に戻した", memory:true, figOut:true, holdMs:2500, t:"外に出た人が帰ってこられるように、鍵はかけないっちー" },
++        { band:true, fxText:"お父さんは、両手にパンを抱えて帰ると、ひじで戸を、とん、とん。みゅあはいつも、ひじで返す", memory:true, figOut:true, holdMs:2500 },
++        { band:true, fxText:"その朝は、みゅあのほうから、とん、とん。もちまるも耳を戸につけた", memory:true, figOut:true, holdMs:2500 },
+         { who:"bq0_young_mua", e:"normal", memory:true, figOut:true, t:"だったら、お父さんも、帰ってきたら入れるね" },
+         { bg:"<island_quay・仮>", who:"mua", e:"happy", t:"パンドラ、ナイス〜！ ね、その鈴、みんなの箱に戻そっか" },
+@@ -15588,6 +15596,7 @@ const BEAT_QUEST_STORY_CH4 = Object.freeze({
+         { who:"mua", e:"troubled", t:"{name}、引っぱりっこはやめよ。あいつの足元をゆるめたら、鎖が戻る！" },
+         { who:"sorashido", e:"troubled", t:"外れたら押さえますねー。綱を手に巻かないでください。" },
+-        { band:true, bg:"bq0_bell_tower", fxText:"鐘楼。お父さんは、逃げる綱をみゅあの手からいったん離した。", memory:true, figOut:true, holdMs:2500 },
+-        { who:"bq0_young_mua", e:"normal", memory:true, figOut:true, t:"いっぺんに引かないの？" },
++        { bg:"bq0_bell_tower", who:"bq0_young_mua", e:"normal", fxText:"あの朝の鐘楼。お父さんは、逃げる綱をみゅあの手からいったん離した。", memory:true, figOut:true, holdMs:2500, t:"いっぺんに引かないの？" },
++        { band:true, fxText:"お父さんの指が、戻ってくる綱を追って、小さな輪を描いた。", memory:true, figOut:true, holdMs:2500 },
++        { band:true, fxText:"指が止まった。そこで、ふたりでそっと引いた。今度は、綱が逃げない。", memory:true, figOut:true, holdMs:2500 },
+         { bg:"<belcanto_chains・仮>", who:"mua", e:"normal", t:"ちょっとずつでいい。風が戻ってきたら、そこで止まる。" },
+       ],
+@@ -16049,5 +16058,7 @@ const BEAT_QUEST_STORY_CH5 = Object.freeze({
+         { band:true, bg:"<forest_garden・仮>", frame:"game", frameLabel:"ビートクエスト", fxText:"本物の風が、宿の窓を外へ押した。", holdMs:2500 },
+         { band:true, bg:"bq0_mua_room", fxText:"窓辺にいたお父さんは口をはさまず、お母さんが差し出した手のほうを見た。", memory:true, figOut:true, bq0Se:["whistle"], holdMs:2500 },
++        { band:true, fxText:"お父さんが楽譜を傾けた。お母さんの歌の、最後の音符の上に、小さく「みゅあ」と書いてある。", memory:true, figOut:true, holdMs:2500 },
+         { bg:"bq0_mother_song", who:"bq0_young_mua", e:"normal", memory:true, figOut:true, t:"そこ、あたしが歌うところだよ" },
++        { band:true, fxText:"みゅあが歌い終わると、お父さんは「みゅあ」の横に、にっこり笑った顔を描き足した。", memory:true, figOut:true, holdMs:2500 },
+         { bg:"<forest_garden・仮>", who:"mua", e:"normal", t:"今度はさ、みんなで帰れる方を先に覚えとこ。" },
+         { who:"mua", e:"happy", t:"あそこの窓、あつが最初に歌ってたとこね♪" },
+@@ -16276,4 +16287,7 @@ const BEAT_QUEST_STORY_CH6 = Object.freeze({
+         { band:true, fxText:"低い「むー♪」が一度だけ、靴の裏をかすめた。みゅあともちまるが、同時につま先を上げた。", holdMs:2500 },
+         { band:true, bg:"bq0_bell_tower", memory:true, figOut:true, fxText:"みゅあは、朝の鐘を思い出した。お父さんが綱を引くと、ごおん。低い音が屋根を渡って、窓ガラスがぶるると鳴った。", holdMs:4100 },
++        { band:true, fxText:"鐘の音がやんでも、お父さんは鐘に手を当てたまま、通りを見下ろしていた。", memory:true, figOut:true, holdMs:2500 },
++        { who:"bq0_young_mua", e:"normal", memory:true, figOut:true, t:"……まだ聞いてるの？" },
++        { band:true, bg:"<sand_ridge・仮>", fxText:"みゅあも目を閉じて待った。砂の下から返るかすかな響きに、タクトの先が小さな輪を描いた。", holdMs:3000 },
+         { who:"mua", e:"normal", t:"……砂って、こんなふうにも音を返すんだね。", bg:"<sand_ridge・仮>" },
+       ],

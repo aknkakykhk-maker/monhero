@@ -1,0 +1,103 @@
+diff --git a/docs/progress/beat-quest-story-2026-12-11/ch0-script.md b/docs/progress/beat-quest-story-2026-12-11/ch0-script.md
+index 8412167fcc95ef53d7117603e998c127a35e6d7a..fdb18683f360ec37a6e4e9be33acd5c7f5fa8dd8 100644
+--- a/docs/progress/beat-quest-story-2026-12-11/ch0-script.md
++++ b/docs/progress/beat-quest-story-2026-12-11/ch0-script.md
+@@ -17,4 +17,5 @@
+ { who:'bq0_mochimaru', e:'happy', t:'パン屋さんのつづき、ぼくも歌うっちー♪' },
+ { who:'bq0_young_mua', e:'happy', t:'じゃ、さいごはふたりでね！' },
++{ bg:'bq0_bell_tower', band:true, fxText:'鐘の前に、お父さんはいつも木のタクトを振って、鼻歌をひと節。しまいのひと音だけ、うんと小さくなる' },
+ { bg:'bq0_bell_tower', band:true, fxText:'城の鐘楼で、お父さんが綱を引く。ごおん。低い音が屋根を渡って、窓ガラスがぶるると鳴った' },
+ { bg:'bq0_mua_room', who:'bq0_father', e:'normal', t:'おはよう、みゅあ。今日はもう起きてるかな？' },
+@@ -29,5 +30,5 @@
+
+ ```
+-{ bg:'bq0_mother_song', band:true, fxText:'夕方。広場で歌い手のお母さんが、最後の一音の手前で、みゅあに片方の手を差し出した' },
++{ bg:'bq0_mother_song', band:true, fxText:'夕方の広場。歌い手のお母さんは、ふふっと笑ってから歌いだす。最後の一音の手前で、みゅあに手を差し出した' },
+ { who:'bq0_young_mua', e:'surprise', t:'え、あたしのとこ？　……ラー！' },
+ { who:'bq0_mother', e:'happy', t:'そこ。よく届いたね。広場のいちばん後ろの人も振り向いたよ' },
+@@ -48,10 +49,38 @@
+ ```
+
++### お父さんの楽譜｜消しゴムのあと
++
++```
++{ bg:'bq0_bell_tower', band:true, fxText:'次の朝。お父さんはタクトを振った。鼻歌が出てこない。もう一度、振ってみた' },
++{ band:true, fxText:'その朝も、次の朝も、鐘はいつもどおりに鳴った。鼻歌だけが戻ってこなかった' },
++{ bg:'bq_inn_room', band:true, fxText:'夜になると、お父さんは鐘楼の下の部屋で、お母さんの歌を書いては消した。何晩も、何晩も' },
++{ who:'bq0_mochimaru', e:'normal', fxText:'みゅあともちまるが、夜食を届けに来た', t:'あれ？　楽譜の向こうに、お父さんの指が見えるっちー' },
++{ who:'bq0_young_mua', e:'normal', fxText:'消しゴムで薄くなった紙に、小さな穴があいていた。そのすぐ上に、四文字', t:'あっ。「お母さん」って、ほんとに書いてくれたんだ' },
++{ who:'bq0_father', e:'normal', t:'歌いだす前に、ちょっと笑うだろう。……あそこも、書いておきたくてね' },
++{ band:true, fxText:'みゅあは、ふふっと笑ってから歌った。階段のいちばん上で、もちまるが両手を振った' },
++{ who:'bq0_father', e:'normal', fxText:'お父さんは、鉛筆を置いたまま聞いていた', t:'……歌は、鳴りやむと消えてしまうんだね' },
++{ who:'bq0_young_mua', e:'normal', t:'じゃあ、あたし、あしたも歌いに来るよ' },
++{ who:'bq0_father', e:'normal', fxText:'お父さんの指が、紙の穴をそっとふさいだ', t:'うん。……今のも、とっておきたかったなあ' },
++```
++
++### 誕生日の前の晩｜ふたつの約束
++
++```
++{ bg:'monhero_night', band:true, fxText:'誕生日の前の晩、みゅあは布団を窓のほうへ少し引いた。今度こそ、鐘の鳴りはじめから聞きたい' },
++{ who:'bq0_young_mua', e:'normal', fxText:'お父さんが肩まで布団をかけ直すと、みゅあが袖をつまんだ', t:'誕生日も、来てくれるよね？' },
++{ who:'bq0_father', e:'normal', t:'誕生日には、ずっと消えない歌を聞かせてあげる' },
++{ who:'bq0_young_mua', e:'troubled', t:'……歌もだけど、お父さんもだよ？' },
++{ band:true, fxText:'みゅあの指がほどけるまで、お父さんは枕元に座っていた' },
++{ band:true, fxText:'夜ふけ。ふと目を覚ましたみゅあともちまるが、窓から顔を出した。城の鐘楼にだけ、まだ灯りがついていた' },
++{ bg:'bq_inn_room', band:true, fxText:'お父さんは、鐘楼のいつもの譜面台に木のタクトを置いた。書きかけの紙を胸にしまい、灯りを吹き消した' },
++{ bg:'monhero_night', band:true, fxText:'家の前で一度、足を止めた。戸をたたきかけて、そっと手のひらを当てた。それから、お父さんは町を出た' },
++```
++
+ ### 誕生日の朝｜待っていたのは
+
+ ```
+-{ bg:'bq0_birthday_door', band:true, fxText:'誕生日の前の晩、みゅあは布団を窓のほうへ少し引いた。今度こそ、鐘の鳴りはじめから聞きたい' },
+-{ band:true, fxText:'朝日が枕の端に届いた。鐘は鳴らない。いつもならもう聞こえる、階段を上ってくる足音もしない' },
++{ bg:'bq0_mua_room', band:true, fxText:'朝日が枕の端に届いた。鐘は鳴らない。いつもならもう聞こえる、階段を上ってくる足音もしない' },
+ { who:'bq0_young_mua', e:'normal', t:'……今日はね、一回で起きてあげるのに' },
++{ bg:'bq0_bell_tower', band:true, fxText:'城の鐘楼。朝日に照らされた譜面台には、お父さんのタクトだけが残っていた' },
+ { bg:'bq_town_shop', who:'bq0_mochimaru', e:'normal', fxText:'道具屋で、もちまるは鍵束をいつもの掛け釘に戻した', t:'外に出た人が帰ってこられるように、鍵はかけないっちー' },
+ { bg:'bq0_birthday_door', who:'bq0_mochimaru', e:'normal', fxText:'もちまるが、戸口まで来て、みゅあのとなりに腰を下ろした', t:'ココア、持ってきたっちー。寒いと手がかじかむっちー' },
+diff --git a/monster-hero/data/assistants.js b/monster-hero/data/assistants.js
+index 2039a2f6492b6f079b2f9f3e97590dde2900c8de..7874190a4db78ee5a0e298520378b264ad65ee57 100644
+--- a/monster-hero/data/assistants.js
++++ b/monster-hero/data/assistants.js
+@@ -14030,4 +14030,5 @@ const BEAT_QUEST_STORY_PROLOGUE = Object.freeze([
+   { who:'bq0_mochimaru', e:'happy', t:'パン屋さんのつづき、ぼくも歌うっちー♪', bq0People:['bq0_mochimaru','bq0_young_mua'] },
+   { who:'bq0_young_mua', e:'happy', t:'じゃ、さいごはふたりでね！' },
++  { bg:'bq0_bell_tower', band:true, fxText:'鐘の前に、お父さんはいつも木のタクトを振って、鼻歌をひと節。しまいのひと音だけ、うんと小さくなる', bq0People:['bq0_father'] },
+   { bg:'bq0_bell_tower', band:true, fxText:'城の鐘楼で、お父さんが綱を引く。ごおん。低い音が屋根を渡って、窓ガラスがぶるると鳴った', bq0Se:["bell","glass"], bq0People:["bq0_father"], bq0Motion:"bell", bq0Sfx:'ごおん……', holdMs:950 },
+   { bg:'bq0_mua_room', who:'bq0_father', e:'normal', t:'おはよう、みゅあ。今日はもう起きてるかな？', bq0Amb:"bq0Room", bq0Se:["knock"], bq0People:["bq0_father","bq0_young_mua"] },
+@@ -14037,5 +14038,5 @@ const BEAT_QUEST_STORY_PROLOGUE = Object.freeze([
+   { who:'bq0_young_mua', e:'excited', t:'ね、あたしの誕生日も、お父さんが来てくれる？' },
+   { who:'bq0_father', e:'normal', t:'うん。誕生日の朝は、いちばんきれいな鐘を鳴らして、起こしに来るよ' },
+-  { bg:'bq0_mother_song', band:true, fxText:'夕方。広場で歌い手のお母さんが、最後の一音の手前で、みゅあに片方の手を差し出した', bgm:"__silence_bgm__", bq0Amb:"bq0Out", bq0Se:["sing"], bq0People:["bq0_mother","bq0_young_mua"], holdMs:3900 },
++  { bg:'bq0_mother_song', band:true, fxText:'夕方の広場。歌い手のお母さんは、ふふっと笑ってから歌いだす。最後の一音の手前で、みゅあに手を差し出した', bgm:"__silence_bgm__", bq0Amb:"bq0Out", bq0Se:["sing"], bq0People:["bq0_mother","bq0_young_mua"], holdMs:3900 },
+   { who:'bq0_young_mua', e:'surprise', t:'え、あたしのとこ？　……ラー！', bgm:"close_to_your_heart_alt" },
+   { who:'bq0_mother', e:'happy', t:'そこ。よく届いたね。広場のいちばん後ろの人も振り向いたよ' },
+@@ -14054,7 +14055,25 @@ const BEAT_QUEST_STORY_PROLOGUE = Object.freeze([
+   { who:'bq0_young_mua', e:'troubled', fxText:'最後の一音の手前で、みゅあは布団のほうを見た', t:'……ここだよ。手、出してよ' },
+   { band:true, fxText:'もちまるは自分の椅子を、みゅあのとなりにぴたりとつけた。ふたりで日が暮れるまで座っていた', bq0People:['bq0_mochimaru','bq0_young_mua'] },
+-  { bg:'bq0_birthday_door', band:true, fxText:'誕生日の前の晩、みゅあは布団を窓のほうへ少し引いた。今度こそ、鐘の鳴りはじめから聞きたい', bgm:"melo_erfolg_piano", bq0Se:["cloth"] },
+-  { band:true, fxText:'朝日が枕の端に届いた。鐘は鳴らない。いつもならもう聞こえる、階段を上ってくる足音もしない' },
++  { bg:'bq0_bell_tower', band:true, fxText:'次の朝。お父さんはタクトを振った。鼻歌が出てこない。もう一度、振ってみた', bq0Amb:"bq0Out", bq0People:['bq0_father'] },
++  { band:true, fxText:'その朝も、次の朝も、鐘はいつもどおりに鳴った。鼻歌だけが戻ってこなかった' },
++  { bg:'bq_inn_room', band:true, fxText:'夜になると、お父さんは鐘楼の下の部屋で、お母さんの歌を書いては消した。何晩も、何晩も', bq0Amb:"bq0Room", figOut:true },
++  { who:'bq0_mochimaru', e:'normal', fxText:'みゅあともちまるが、夜食を届けに来た', t:'あれ？　楽譜の向こうに、お父さんの指が見えるっちー', bq0People:['bq0_mochimaru','bq0_young_mua'] },
++  { who:'bq0_young_mua', e:'normal', fxText:'消しゴムで薄くなった紙に、小さな穴があいていた。そのすぐ上に、四文字', t:'あっ。「お母さん」って、ほんとに書いてくれたんだ', bq0People:['bq0_father','bq0_young_mua'] },
++  { who:'bq0_father', e:'normal', t:'歌いだす前に、ちょっと笑うだろう。……あそこも、書いておきたくてね' },
++  { band:true, fxText:'みゅあは、ふふっと笑ってから歌った。階段のいちばん上で、もちまるが両手を振った', bq0People:['bq0_mochimaru','bq0_young_mua'] },
++  { who:'bq0_father', e:'normal', fxText:'お父さんは、鉛筆を置いたまま聞いていた', t:'……歌は、鳴りやむと消えてしまうんだね', bq0People:['bq0_father','bq0_young_mua'] },
++  { who:'bq0_young_mua', e:'normal', t:'じゃあ、あたし、あしたも歌いに来るよ' },
++  { who:'bq0_father', e:'normal', fxText:'お父さんの指が、紙の穴をそっとふさいだ', t:'うん。……今のも、とっておきたかったなあ' },
++  { bg:'monhero_night', band:true, fxText:'誕生日の前の晩、みゅあは布団を窓のほうへ少し引いた。今度こそ、鐘の鳴りはじめから聞きたい', bgm:"melo_erfolg_piano", bq0Amb:"bq0Room", bq0Se:["cloth"], figOut:true },
++  { who:'bq0_young_mua', e:'normal', fxText:'お父さんが肩まで布団をかけ直すと、みゅあが袖をつまんだ', t:'誕生日も、来てくれるよね？', figOut:true },
++  { who:'bq0_father', e:'normal', t:'誕生日には、ずっと消えない歌を聞かせてあげる', figOut:true },
++  { who:'bq0_young_mua', e:'troubled', t:'……歌もだけど、お父さんもだよ？', figOut:true },
++  { band:true, fxText:'みゅあの指がほどけるまで、お父さんは枕元に座っていた', figOut:true },
++  { band:true, fxText:'夜ふけ。ふと目を覚ましたみゅあともちまるが、窓から顔を出した。城の鐘楼にだけ、まだ灯りがついていた', figOut:true },
++  { bg:'bq_inn_room', band:true, fxText:'お父さんは、鐘楼のいつもの譜面台に木のタクトを置いた。書きかけの紙を胸にしまい、灯りを吹き消した', figOut:true },
++  { bg:'monhero_night', band:true, fxText:'家の前で一度、足を止めた。戸をたたきかけて、そっと手のひらを当てた。それから、お父さんは町を出た', figOut:true },
++  { bg:'bq0_mua_room', band:true, fxText:'朝日が枕の端に届いた。鐘は鳴らない。いつもならもう聞こえる、階段を上ってくる足音もしない', bq0People:['bq0_mochimaru','bq0_young_mua'] },
+   { who:'bq0_young_mua', e:'normal', t:'……今日はね、一回で起きてあげるのに' },
++  { bg:'bq0_bell_tower', band:true, fxText:'城の鐘楼。朝日に照らされた譜面台には、お父さんのタクトだけが残っていた', figOut:true },
+   { bg:'bq_town_shop', who:'bq0_mochimaru', e:'normal', fxText:'道具屋で、もちまるは鍵束をいつもの掛け釘に戻した', t:'外に出た人が帰ってこられるように、鍵はかけないっちー' },
+   { bg:'bq0_birthday_door', who:'bq0_mochimaru', e:'normal', fxText:'もちまるが、戸口まで来て、みゅあのとなりに腰を下ろした', t:'ココア、持ってきたっちー。寒いと手がかじかむっちー', bq0People:['bq0_mochimaru','bq0_young_mua'] },
