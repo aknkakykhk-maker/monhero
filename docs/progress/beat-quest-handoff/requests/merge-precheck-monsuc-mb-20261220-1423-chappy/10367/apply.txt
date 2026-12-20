@@ -1,0 +1,7 @@
+Checking patch monster-hero/src/parts/59-screen-masu-mons.jsx...
+Checking patch monster-hero/src/parts/60-app.jsx...
+Hunk #1 succeeded at 3466 (offset 44 lines).
+Hunk #2 succeeded at 3513 (offset 44 lines).
+Hunk #3 succeeded at 9254 (offset 44 lines).
+Hunk #4 succeeded at 24134 (offset 49 lines).
+Hunk #5 succeeded at 24243 (offset 49 lines).

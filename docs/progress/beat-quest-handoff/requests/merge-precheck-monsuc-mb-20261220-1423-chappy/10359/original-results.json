@@ -1,0 +1,27 @@
+{
+  "selectionCases": 26,
+  "starts": [
+    {
+      "ev": "start",
+      "src": "/fixture-before.webp",
+      "flashCount": 1
+    },
+    {
+      "ev": "guard",
+      "src": "/fixture-before.webp",
+      "flashCount": 2
+    },
+    {
+      "ev": "charge",
+      "src": "/fixture-before.webp",
+      "flashCount": 3
+    },
+    {
+      "ev": "tech",
+      "src": "/fixture-Floriel.webp",
+      "flashCount": 4
+    }
+  ],
+  "falseFlashes": 2,
+  "scope": "Exact rebased MsaFighter and main form helpers; fixture art/dye wrapper, no full arena."
+}
