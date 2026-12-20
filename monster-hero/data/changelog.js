@@ -35,6 +35,12 @@
 // 迷ったら「公開初日に遊ぶ人がこれを読んで意味が分かるか」で決める。
 const CHANGELOG = [
   {
+    date: "2026-12-21 06:57", type:'update', group:'other', title:'特別編の第7話〜第12話とエピソードゼロに挿絵が入りました', status:'new',
+    items:[
+      'クリスマス特別編『光の輪に花が咲くまで』の第7話〜第12話とエピソードゼロに、新しい挿絵が19枚入りました。お話の場面に合わせて大きく出ます。',
+    ],
+  },
+  {
     date: "2026-12-20 20:19", type:'update', group:'success', status:'new', releaseFlag:'monsucBeta3', helpId:'success-rank',
     title:'モンヒロサクセス β4　育てたモンスターと次の大会へ',
     assistantNotice:{ id:'update_notice_monsuc_beta4_v1', type:'content' },

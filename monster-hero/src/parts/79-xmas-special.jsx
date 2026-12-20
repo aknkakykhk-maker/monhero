@@ -45,6 +45,25 @@ const xmasArtFiles = {
   ichika10: 'images/xmas-special-2026/ichika/illust-10.webp',
   ichika11: 'images/xmas-special-2026/ichika/illust-11.webp',
   ichika12: 'images/xmas-special-2026/ichika/illust-12.webp',
+  ichika13: 'images/xmas-special-2026/ichika/illust-13.webp',
+  ichika14: 'images/xmas-special-2026/ichika/illust-14.webp',
+  ichika15: 'images/xmas-special-2026/ichika/illust-15.webp',
+  ichika16: 'images/xmas-special-2026/ichika/illust-16.webp',
+  ichika17: 'images/xmas-special-2026/ichika/illust-17.webp',
+  ichika18: 'images/xmas-special-2026/ichika/illust-18.webp',
+  ichika19: 'images/xmas-special-2026/ichika/illust-19.webp',
+  ichika20: 'images/xmas-special-2026/ichika/illust-20.webp',
+  ichika21: 'images/xmas-special-2026/ichika/illust-21.webp',
+  ichika22: 'images/xmas-special-2026/ichika/illust-22.webp',
+  ichika23: 'images/xmas-special-2026/ichika/illust-23.webp',
+  ichika24: 'images/xmas-special-2026/ichika/illust-24.webp',
+  ichika25: 'images/xmas-special-2026/ichika/illust-25.webp',
+  ichika26: 'images/xmas-special-2026/ichika/illust-26.webp',
+  ichika27: 'images/xmas-special-2026/ichika/illust-27.webp',
+  ichika28: 'images/xmas-special-2026/ichika/illust-28.webp',
+  ichika29: 'images/xmas-special-2026/ichika/illust-29.webp',
+  ichika30: 'images/xmas-special-2026/ichika/illust-30.webp',
+  ichika31: 'images/xmas-special-2026/ichika/illust-31.webp',
 };
 const xmasArt = name => xmasArtFiles[name];
 // 絵の縦横比を保ったまま、縦画面にも横画面にも場面の目印を残す。
@@ -94,6 +113,13 @@ const xmasIchikaCgCuts = {
   4:[[24,34,'ichika06'],[70,84,'ichika07'],[141,153,'ichika08'],[273,284,'ichika09']],
   5:[[39,48,'ichika10'],[111,121,'ichika11']],
   6:[[47,51,'ichika12']],
+  7:[[231,239,'ichika13']],
+  8:[[268,275,'ichika14'],[340,345,'ichika15']],
+  9:[[72,77,'ichika16'],[176,185,'ichika17'],[269,278,'ichika18'],[293,300,'ichika19']],
+  10:[[43,46,'ichika20'],[46,49,'ichika21'],[49,51,'ichika22'],[51,53,'ichika23'],[204,210,'ichika24'],[212,231,'ichika25'],[346,352,'ichika26']],
+  11:[[49,81,'ichika27'],[127,132,'ichika28'],[132,142,'ichika29']],
+  12:[[249,276,'ichika30']],
+  14:[[28,31,'ichika31']],
 };
 // いちかさんの任意挿絵。番号は台本の元の段落（0始まり）。ファイルを置いた場面だけで読む。
 const xmasIchikaSlots = [
