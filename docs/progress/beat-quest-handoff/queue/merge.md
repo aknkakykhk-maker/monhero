@@ -36,7 +36,6 @@
 | queue-patrol-20261220-codex12 | コーデックス12 | codex-12-queue-patrol | dde905a8558dc03274629b016bbc8e6e71836827 | 2026-12-20 22:06 | 2026-12-21 00:10 | マージ済み | [#10408](https://github.com/aknkakykhk-maker/monhero/pull/10408) | 実行50641293816全体・必須6件・配信比較成功。 main 84061c89f0836bbf0d3f3a9433f0858cb675dc3c |
 | xmas-band-check-20261220-1724-codex10 | マージ係(クロード・窓口の指示で引受・元はコーデックス10) | claude/xmas-band-check-1220 | 868791f4fee44296e0c8a79d31ac3e9f2f51020a | 2026-12-20 22:20 | 2026-12-20 22:36 | マージ済み | [#10406](https://github.com/aknkakykhk-maker/monhero/pull/10406) | 検査6件合格・main dba4c8abac4b626e3e968a16055c7d75374d651e |
 | bq-ch0-grief-letter-20261220-1950-chappy | マージ係(クロード・窓口の指示で引受・元はぽっけ) | claude/bq-ch0-grief-letter-1220 | a5759ef1dca7cde75292d02f6890cc108d57eab4 | 2026-12-20 20:28 | 2026-12-20 22:53 | マージ済み | [#10398](https://github.com/aknkakykhk-maker/monhero/pull/10398) | 検査6件合格・main 7244145583eef80129a55470fe9f6a6c85ccf97f |
-| parallel-build-check-20261220-codex12 | コーデックス12 | codex-12-compile-parallel | ae3b1f4c3f526d38911aa1685bdd2cfa79ecd03f | 2026-12-20 20:46 | 2026-12-21 00:15 | 保留 | 未作成 | 0:12の返事を受け月蝕 #10396 に譲る。送信停止・自動マージなし。最新main 72441455と照合。手元389件・3幅差0、4検査別々の失敗を検出。ミハリ不要。 |
 | ci-prepare-checkout-20261220-codex12 | コーデックス12 | codex-12-checkout-overlap | 6e8b5fed4ec5c8a8f71d29281c74a2e359efb4b2 | 2026-12-20 21:05 | 2026-12-21 00:15 | 保留 | 未作成 | 0:12の返事を受け月蝕 #10396 に譲る。送信停止・自動マージなし。main #10398の公開後に376件合格・3幅差0。全48633ファイル一致、欠落・生成差の検知OK。ミハリ不要。 |
 | masmon-lists-light-20261220-0251-codex1 | マージ係(クロード・窓口の指示で引受・元はケイリョウくん) | claude/lighten-masmon-lists | 73129aedbdbc298e86f35a3f5875c8c3c18fc714 | 2026-12-20 16:25 | 2026-12-20 23:11 | マージ済み | [#10367](https://github.com/aknkakykhk-maker/monhero/pull/10367) | 検査6件合格・main d0c89263c6e1767d18d6eeda2a19a87901b61961 |
 | pr-10403-long-song-chunk-check | マージ係(クロード・マルチくんの依頼で引受) | claude/beat-main-checks-1220 | da5ca128a3f5843e9b7a7179a0f0a73905de42cb | 2026-12-20 23:16 | 2026-12-20 23:27 | マージ済み | [#10403](https://github.com/aknkakykhk-maker/monhero/pull/10403) | 検査6件合格・main 62c87951f86a8c468de20e46ae7bd9826d6511ad |
@@ -65,6 +64,7 @@
 | merge-stamp-20261220-codex12 | コーデックス12 | codex-12-merge-stamp | 3464973a24a2d418e91bbeacfb2036888b4c2956 | 2026-12-20 22:20 | 2026-12-21 08:03 | 準備済み | 未作成 | 06:42の返事で再開。配信物の中身が同じときの時刻を維持。手元348本合格。順番で最新mainに合わせ再検査。クリスマス優先。 |
 | prefetch-playtime-20261220-codex12 | コーデックス12 | codex-12-prefetch-playtime | b4c7b6962e91eaa685a6f66d4e671dd8bbed1210 | 2026-12-20 20:37 | 2026-12-21 08:03 | 準備済み | 未作成 | 06:42の返事で再開。事前取得中の時間を検査。PR後に最終先端のミハリ確認待ちで保留へ。手元416本合格。順番で最新mainに合わせ再検査。クリスマス優先。 |
 | hook-input-20261220-codex12 | コーデックス12 | codex-12-hook-input | 8f285cffd7f1cffb8e5f89c789e7f4817ecc30f5 | 2026-12-20 22:55 | 2026-12-21 08:03 | 準備済み | 未作成 | 06:42の返事で再開。フックの入力待ち解消。手元392本合格。順番で最新mainに合わせ再検査。クリスマス優先。 |
+| parallel-build-check-20261220-codex12 | コーデックス12 | codex-12-compile-parallel | ae3b1f4c3f526d38911aa1685bdd2cfa79ecd03f | 2026-12-20 20:46 | 2026-12-21 08:03 | 準備済み | 未作成 | 06:42の返事で再開。ビルド内の4検査を並行。手元389本合格。順番で最新mainに合わせ再検査。クリスマス優先。 |
 
 ## 12月22日朝の切り替えに備えた控え（コーデックス12）
 
