@@ -21,3 +21,4 @@
 | bq-ch0-20261220-1600 | コーデックス10 | codex/bq-ch0-20261220-codex10 | 2c49eac8cbb0dce741c7bcb25b4a8cc68a26c814 | 2026-12-20 16:30 | 2026-12-20 16:57 | 準備済み | [#10386](https://github.com/aknkakykhk-maker/monhero/pull/10386) | 特別編 #10389 反映後も手元460本合格。#10367の後、第0章→回想の順 |
 | bq-father-memories-20261220-1620 | コーデックス10 | codex/bq-father-memories-20261220-codex10 | 3fb24b19c0279b8ef44daca36f3e21e7b7904103 | 2026-12-20 16:37 | 2026-12-20 16:57 | 準備済み | 未作成 | 特別編 #10389 反映後も手元460本合格。#10367の後、第0章→回想の順 |
 | main-repairs-20261220-codex12 | コーデックス12 | codex-12-main-repairs | 9aeb9ef56ddb8b8e5d19bb67b6808662a251693e | 2026-12-20 17:03 | 2026-12-20 17:03 | 準備済み | 未作成 | 1645b ①② mainの失敗を表示・修正依頼。手元400本全件OK、gate不要。先行後に最新化 |
+| beyond-falling-sky-20261220 | テンポくん(クロード・ビート部) | claude/song-beyond-the-falling-sky | 7badaa67cc3f2ddbfab9a68e09b2cf9cdd95a1cc | 2026-12-20 17:09 | 2026-12-20 17:09 | 準備済み | 未作成 | 新曲 Beyond the Falling Sky。値段(ビートP500)に触れるのでミハリ確認が要る(マージの前)。手元の近い検査469本OK |
