@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: a3a98b57996a296a
+// source-sha256: c8cffcd91b47b355
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -25498,6 +25498,8 @@ const helpDataRows = id => {
         const support = def.supportKey && TACTICS_EX_SKILLS[def.supportKey] ? tacticsExDefOf(def.supportKey) : null;
         return support ? [rowOf(def, '(勇者のとき)'), rowOf(support, '(供モンのとき)')] : [rowOf(def, '')];
       });
+    case 'xmasEventBonuses':
+      return typeof xmasEventBonusHelpRows === 'function' ? xmasEventBonusHelpRows() : [];
     case 'tacticsHateGains':
     case 'tacticsHateTypes':
     case 'tacticsHateOdds':
@@ -25741,6 +25743,7 @@ const HELP_DATA_TITLES = {
   raidJackTiersA: 'レイドバトルのジャック(段階別の共有ライフ)',
   raidJackTiersB: 'グランドスラムのジャック(段階別のライフ)',
   tacticsExSkills: 'タクティクスバトルのEXスキル',
+  xmasEventBonuses: 'クリスマスイベントのボーナス(倍率と期間)',
   tacticsHateGains: '🔥(ヘイト)の増え方',
   tacticsHateTypes: 'タイプ別の🔥',
   tacticsHateOdds: '狙われやすさの目安',
@@ -47518,6 +47521,12 @@ const RhythmSongSelect = ({
   const [loopFits, setLoopFits] = React.useState(true);
   const loopEnabled = rows.length >= 2 && loopFits;
   const listRef = React.useRef(null);
+  const mainBlockRef = React.useRef(null);
+  const layoutTop = el => {
+    let y = 0;
+    for (let n = el; n; n = n.offsetParent) y += n.offsetTop + (n.offsetParent?.clientTop || 0);
+    return y;
+  };
   const rowsKey = rows.map(row => row.entry.songId).join('|');
   React.useEffect(() => {
     const el = listRef.current;
@@ -47525,12 +47534,11 @@ const RhythmSongSelect = ({
     const measure = () => {
       const node = listRef.current;
       if (!node || !node.clientHeight) return;
-      const ul = node.querySelector('ul');
-      if (!ul) return;
-      const looped = node.getAttribute('data-rhythm-song-loop') === '1';
+      const main = mainBlockRef.current;
+      if (!main || !main.offsetHeight) return;
       const cs = typeof getComputedStyle === 'function' ? getComputedStyle(node) : null;
       const pad = cs ? (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0) : 0;
-      const one = ul.offsetHeight / (looped ? 3 : 1),
+      const one = main.offsetHeight,
         room = node.clientHeight - pad;
       setLoopFits(prev => prev ? one > room - 4 : one > room + 2);
     };
@@ -47555,7 +47563,11 @@ const RhythmSongSelect = ({
     const el = listRef.current;
     if (el && typeof onListScrollTop === 'function') onListScrollTop(el.scrollTop);
   };
-  const blockHeight = el => Math.max(1, Math.round(el.scrollHeight / 3));
+  const blockHeight = () => {
+    const main = mainBlockRef.current,
+      prev = main?.previousElementSibling;
+    return prev ? Math.max(1, layoutTop(main) - layoutTop(prev)) : 0;
+  };
   React.useEffect(() => {
     const el = listRef.current;
     if (!el) return;
@@ -47573,14 +47585,12 @@ const RhythmSongSelect = ({
       if (loopReadyRef.current) return;
       const saved = restoreTopRef.current;
       restoreTopRef.current = null;
-      node.scrollTop = saved != null && saved > 0 && saved < node.scrollHeight ? saved : blockHeight(node);
+      const block = blockHeight();
+      if (!block) return;
+      node.scrollTop = saved != null && saved > 0 && saved < node.scrollHeight ? saved : block;
       if (scrollToSelected && (saved == null || saved <= 0)) {
         const row = node.querySelector('[data-rhythm-song-row][aria-pressed="true"]');
-        if (row) {
-          const nb = node.getBoundingClientRect(),
-            rb = row.getBoundingClientRect();
-          node.scrollTop += Math.round(rb.top - nb.top - (node.clientHeight - rb.height) / 2);
-        }
+        if (row) node.scrollTop = Math.round(layoutTop(row) - layoutTop(node) - node.clientTop - (node.clientHeight - row.offsetHeight) / 2);
       }
       loopReadyRef.current = true;
       updateShadowLive();
@@ -47600,24 +47610,22 @@ const RhythmSongSelect = ({
       loopReadyRef.current = false;
     };
   }, [loopEnabled, rows.length, state.sort, state.desc]);
-  const mainBlockRef = React.useRef(null);
   const [mainBlockH, setMainBlockH] = React.useState(0);
   const [shadowLive, setShadowLive] = React.useState('11');
   const updateShadowLive = () => {
     const el = listRef.current,
       main = mainBlockRef.current;
     if (!el || !main) return;
-    const lr = el.getBoundingClientRect(),
-      mr = main.getBoundingClientRect();
+    const start = layoutTop(main) - layoutTop(el) - el.clientTop - el.scrollTop;
     const near = Math.max(1200, el.clientHeight * 2);
-    const next = `${mr.top > lr.top - near ? 1 : 0}${mr.bottom < lr.bottom + near ? 1 : 0}`;
+    const next = `${start > -near ? 1 : 0}${start + main.offsetHeight < el.clientHeight + near ? 1 : 0}`;
     setShadowLive(old => old === next ? old : next);
   };
   React.useEffect(() => {
     const el = mainBlockRef.current;
     if (!el || !loopEnabled || typeof ResizeObserver !== 'function') return undefined;
     const measure = () => {
-      const h = Math.round(el.getBoundingClientRect().height);
+      const h = el.offsetHeight;
       setMainBlockH(old => Math.abs(old - h) >= 1 ? h : old);
       updateShadowLive();
     };
@@ -47646,7 +47654,7 @@ const RhythmSongSelect = ({
     settleRef.current = setTimeout(() => {
       const node = listRef.current;
       if (!node || !loopReadyRef.current) return;
-      const block = blockHeight(node);
+      const block = blockHeight();
       if (block <= 0) return;
       const top = node.scrollTop;
       if (top < block * 0.5 || top > block * 1.5) {
@@ -48024,6 +48032,9 @@ const RhythmSongSelect = ({
     onScroll: handleListScroll,
     "data-rhythm-song-list": true,
     "data-rhythm-song-loop": loopEnabled ? '1' : '0',
+    style: {
+      overflowAnchor: 'none'
+    },
     className: `min-h-0 min-w-0 flex-1 overflow-y-auto mh-scroll px-2 py-2${spot('songList')}`
   }, list.length === 0 ? React.createElement("p", {
     style: JA_WRAP_STYLE,
@@ -341980,6 +341991,33 @@ const cardEventBonusMult = (nowMs = Date.now()) => cardEventBonusOn(nowMs) ? CAR
 const cardEventBonusApply = (n, ev = 1) => {
   const v = Number.isFinite(n) ? n : 0;
   return Number.isFinite(ev) && ev > 1 && v > 0 ? Math.round(v * ev) : v;
+};
+const EVENT_BONUS_WEEK = ['日', '月', '火', '水', '木', '金', '土'];
+const eventBonusTimeLabel = (iso, minusMin = 0) => {
+  const ms = Date.parse(iso);
+  if (!Number.isFinite(ms)) return '';
+  const d = new Date(ms - minusMin * 60000 + 9 * 3600000);
+  return `${d.getUTCMonth() + 1}/${d.getUTCDate()}(${EVENT_BONUS_WEEK[d.getUTCDay()]}) ${d.getUTCHours()}:${String(d.getUTCMinutes()).padStart(2, '0')}`;
+};
+const eventBonusPeriodLabel = (startAt, endAt) => `${eventBonusTimeLabel(startAt)} 〜 ${eventBonusTimeLabel(endAt, 1)}`;
+const xmasEventBonusHelpRows = () => {
+  const ev = typeof RAID_XMAS_EVENT !== 'undefined' ? RAID_XMAS_EVENT : null;
+  if (!ev) return [];
+  const rows = [['期間', `${new Date(Date.parse(ev.startAt) + 9 * 3600000).getUTCFullYear()}/${eventBonusPeriodLabel(ev.startAt, ev.endAt)}`]];
+  const camps = typeof RHYTHM_EVENT_POINT_CAMPAIGNS !== 'undefined' && Array.isArray(RHYTHM_EVENT_POINT_CAMPAIGNS) ? RHYTHM_EVENT_POINT_CAMPAIGNS : [];
+  const beat = camps.find(c => c && c.id === 'xmas_2026');
+  if (beat && Number(beat.boost) > 0) {
+    const loop = Number(beat.loopBoost) > 0 ? Number(beat.loopBoost) : null;
+    rows.push(['モンヒロビート', `ビートP${loop === Number(beat.boost) ? 'とクイック周回の周回数' : ''}が${beat.boost}倍(${eventBonusPeriodLabel(beat.startAt, beat.endAt)})`]);
+  }
+  if (typeof CARD_EVENT_BONUS !== 'undefined' && CARD_EVENT_BONUS && Number(CARD_EVENT_BONUS.mult) > 1) {
+    rows.push(['MFバトルカード', `対戦のビートP・カードランクの経験値・クイック周回が${CARD_EVENT_BONUS.mult}倍(期間中)`]);
+  }
+  if (typeof XMAS_BATTLE_BONUS_RATE !== 'undefined' && Number(XMAS_BATTLE_BONUS_RATE) > 1) {
+    rows.push(['モンヒロバトル', `経験値とダイヤが${XMAS_BATTLE_BONUS_RATE}倍(期間中)`]);
+  }
+  rows.push(['見られる場所', 'HOMEの「聖夜の名探偵」の「ボーナス」タブと、ヘルプのクリスマスイベントの頁']);
+  return rows;
 };
 const CARD_TOUR_SINGLE_MAX = 9;
 const CARD_TOUR_GROUP_SIZE = 5;

@@ -6,6 +6,7 @@
 // ④ まとめる道具が、漏れ・重複・台の欠け・失敗を NG にし、全部揃って通ったら通す
 // ⑤ compiled-check.yml の広い検査が --shard を使い、まとめの仕事(wide-checks)を持つ・on: の条件は変えていない
 // ⑥ 変更と関係のない失敗を分ける(r1207-012 追記3): 夜の全検査で同じ落ち方 → 元から / ほかの PR 3 本以上 → 不安定 / それ以外は新しく落ちた
+// ⑦ build で always の全件を一度ずつ分担する。単独実行が必要なら従来の直列に戻す
 const fs = require('fs');
 const path = require('path');
 const rc = require('./run-checks');
@@ -67,6 +68,21 @@ for (const n of [1, 2, 3, 4, 5, 8]) {
   ck('分け方: 自分の枝は数えない(2 本だけ → 新しく落ちた)', classify([ng('g-check.js', 'x')], { recent, branch: 'z' }, now).fresh.length === 1);
   ck('分け方: 24 時間より前の PR は数えない', classify([ng('h-check.js', 'x')], { recent: recent.concat([{ branch: 'old2', at: '2026-12-06T00:00:00Z', ng: ['h-check.js'] }, { branch: 'old3', at: '2026-12-06T00:00:00Z', ng: ['h-check.js'] }]) }, now).fresh.length === 1);
   ck('分け方: 材料が無ければ今までどおり全部数える', classify([ng('a-check.js', '壊れた')], null, now).fresh.length === 1);
+}
+// ⑦ 同じ機械で分ける always は単独実行が必要な検査と並走させない
+{
+  const { plan } = require('./ci-always');
+  const always = areas.get('always');
+  const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  for (const n of [1, 2, 3, 4]) {
+    const groups = plan(always, n);
+    ck(`build: always を漏れ・重複なく分担する(${n}組)`, same(groups.flat().sort(), [...always].sort()) && new Set(always).size === always.length);
+    ck(`build: 各組の担当は --area always --shard と同じ(${n}組)`, groups.length === 1 ? same(groups[0], always) : same(groups, rc.shardPlan(always, n).map(s => s.commands)));
+  }
+  const solo = rc.planLanes(all, 2).solo[0];
+  const mixed = [...new Set([always[0], solo])];
+  ck('build: 単独実行が必要なら元の順で全件を直列実行', !!solo && same(plan(mixed, 2), [mixed]));
+  ck('build: 夜の全検査で always 一式を二重に呼ばない', !areas.get('ci').some(c => c.startsWith('ci-always.js')));
 }
 // ⑤ ワークフロー
 {
