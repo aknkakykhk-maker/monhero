@@ -1,0 +1,10 @@
+    await page.addInitScript(()=>{
+      window.playback=[];
+      const real=AudioBufferSourceNode.prototype.start;
+      AudioBufferSourceNode.prototype.start=function(...args){
+        const result=real.apply(this,args);
+        const step=document.querySelector('[data-event-story]')?.dataset.storyStep;
+        if(step!==undefined && this.buffer && this.buffer.duration>0.25)playback.push([Number(step),this.buffer.duration,...args]);
+        return result
+      }
+    });

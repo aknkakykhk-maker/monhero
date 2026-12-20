@@ -1,0 +1,38 @@
+    const offset=await page.evaluate(()=>beatQuestLiveStoryOf('bq_ch1_ep1_prologue').script.findIndex(l=>l.fxText?.startsWith('第0章')));
+    await page.evaluate(()=>{
+      window.cues=[];
+      for(const k of ['playBeatQuestPrologueVocal','nvAmbient','fgPlaySeFile']){
+        const real=Audio_[k];
+        Audio_[k]=function(...args){cues.push([Number(document.querySelector('[data-event-story]')?.dataset.storyStep),k,typeof args[0]==='string'?args[0]:'']);return real.apply(this,args)};
+      }
+    });
+    const trace=[];
+    for(let i=0;i<210;i++){
+      await page.waitForTimeout(150);
+      const step=await page.evaluate(()=>Number(document.querySelector('[data-event-story]')?.dataset.storyStep));
+      const id=step-offset+1;
+      if(id>64)break;
+      if(id>0&&trace.at(-1)?.id!==id){
+        const data=await page.evaluate(async duration=>{
+          const peak=[],se=[],amb=[];
+          const start=performance.now();
+          do{
+            const high=Audio_.diagnose().level;
+            se.push(Audio_.nvMeter('se')||0);amb.push(Audio_.nvMeter('amb')||0);
+            peak.push(high);
+            await new Promise(r=>setTimeout(r,50))
+          }while(performance.now()-start<duration);
+          return {key:Audio_.currentBgmKey(),on:Audio_.isEnabled(),context:Audio_.isContextRunning(),se:Math.max(...se),amb:Math.max(...amb),ambient:Audio_.novelOutLevels().ambient.kind,starts:playback.splice(0),peak:Math.max(...peak),end:Math.max(...peak.slice(-4)),cues:cues.splice(0)}
+        },id===13?4000:([2,6,30,39,45,46,47,54,56,57,59,60,61,62,63,64].includes(id)?1700:220));
+        trace.push({id,...data});if([2,6,13,14,21,29,30,31,39,45,46,47,54,56,57,58,59,60,61,62,63,64].includes(id))console.log(id,JSON.stringify(data));
+      }
+      await page.evaluate(()=>document.querySelector('[data-story-buttons] button:last-child')?.click());
+    }
+    fs.writeFileSync((process.env.OUT||'../father')+'/audio.json', JSON.stringify(trace,null,2));
+    check('全64行',trace.length===64);
+    check('広場の一節が再生された',trace[12]?.peak>0&&trace[12]?.cues.some(c=>c[1]==='playBeatQuestPrologueVocal'));
+    check('町の窓と笛が再生された',[57,59].every(n=>trace[n-1]?.starts.length>0&&trace[n-1].cues.some(c=>c[1]==='fgPlaySeFile')));
+    check('最後の窓から知らせと章末まで無音',trace.slice(60).every(r=>r.end===0&&r.ambient==='none'&&!r.key&&!r.amb));
+    check('前の晩に去る足音は1回',trace[45]?.cues.filter(c=>c[1]==='fgPlaySeFile').length===1);
+    check('誕生日の朝に鐘も足音も鳴らさない',trace.slice(46,53).every(x=>!x.cues.some(c=>c[1]==='fgPlaySeFile')));
+    check('画面エラーなし',errors.length===0);

@@ -1,0 +1,55 @@
+    const out=(process.env.OUT||'../father/shots')+'/'+W;
+    // 結合物を作らずに調べる時も、編集元の夜色だけそのまま読み込める。完成版では使わない。
+    if(process.env.SOURCE_CSS){
+      const css=fs.readFileSync(path.join(ROOT,'monster-hero/src/parts/70-bootstrap.jsx'),'utf8').split('\n').filter(l=>l.includes('[data-bq0-motion="night"]')).join('\n');
+      if(!css)throw Error('missing night css');
+      await page.addStyleTag({content:css});
+    }
+    fs.mkdirSync(out,{recursive:true});
+    const rows=await page.evaluate(()=>BEAT_QUEST_STORY_PROLOGUE);
+    const offset=await page.evaluate(()=>beatQuestLiveStoryOf('bq_ch1_ep1_prologue').script.findIndex(l=>l.fxText?.startsWith('第0章')));
+    const pages=[], issues=[];
+    await page.waitForTimeout(1000);
+    for(let k=0;k<240;k++){
+      await page.waitForTimeout(220);
+      const st=await page.evaluate(()=>{
+        const r=document.querySelector('[data-event-story]'); if(!r)return null;
+        const box=r.querySelector('[data-story-sheet]');
+        const rects=Array.from(r.querySelectorAll('[data-bq0-prose-text],[data-story-line-box]>span:last-child,[data-story-buttons] button:last-child'),el=>{
+          let q=el.getBoundingClientRect(), p=el.parentElement.getBoundingClientRect();
+          const b=[q.left,q.top,q.right,q.bottom].map(Math.round);
+          return {b,text:el.innerText,clipped:q.bottom>innerHeight+2||q.left<-2||q.right>innerWidth+2||q.top<-2||q.bottom>p.bottom+3||q.right>p.right+3||el.scrollHeight>el.clientHeight+2}
+        }).filter(x=>x.b[2]>0);
+        return {step:+r.dataset.storyStep,active:r.hasAttribute('data-bq0-active'),night:r.dataset.bq0Motion==='night',tint:r.querySelector('[data-story-bg]')?getComputedStyle(r.querySelector('[data-story-bg]'),'::after').backgroundImage:'',actors:[...r.querySelectorAll('[data-story-figure-id],[data-story-monster]')].map(x=>x.dataset.storyMonster||x.dataset.storyFigureId),bg:r.querySelector('[data-story-bg]')?.dataset.storyBg,rects,missing:[...r.querySelectorAll('img')].filter(x=>x.complete&&!x.naturalWidth).map(x=>x.src),text:box?.innerText};
+      });
+      if(!st){console.log("missing story");break;}
+      const i=st.step-offset;
+      if(i>rows.length){check("第1話へ",st.text.includes("起きて")||st.text.includes("検査"));break}
+      if(st.active){
+        const id=i+1;
+        if(!pages.some(p=>p.id===id&&p.text===st.text)){
+          if(st.rects.some(r=>r.clipped)||st.missing.length)issues.push({id,items:st.rects.filter(r=>r.clipped),missing:st.missing});
+          pages.push({...st,id});
+          if(id>=5&&id<=rows.length){
+            await page.waitForTimeout(280);await page.screenshot({path:out+'/'+id+'-'+pages.length+'.png'});
+          }
+        }
+      }
+      await page.evaluate(()=>document.querySelector('[data-story-buttons] button:last-child')?.click());
+    }
+    const clean=s=>s.replace(/\s+/g,'');
+    for(let i=0;i<rows.length;i++){
+      const pp=pages.filter(p=>p.id===i+1);
+      if(!pp.length){issues.push({missingRow:i+1});continue}
+      if(pp.some(p=>p.night!== (rows[i].bq0Motion==='night')))issues.push({motion:i+1});
+      if(pp.some(p=>p.night&&!p.tint.includes('rgb(255, 240, 167)')&&!p.tint.includes('rgba(8, 15, 56')))issues.push({night:i+1,css:pp[0].tint});
+      if(rows[i].figOut&&pp.some(p=>p.actors.length))issues.push({shouldHide:i+1,actors:pp[0].actors});
+      if(i+1>=46&&pp.some(p=>p.actors.some(a=>a.includes('father'))))issues.push({lingeringFather:i+1});
+      const row=rows[i];
+      if(row.fxText&&!row.bandBig&&!row.fxText.includes('{name}')&&!clean(pp[0].text).includes(clean(row.fxText))) issues.push({id:i+1,missingProse:row.fxText,shown:pp[0].text});
+      if(row.t&&!clean(pp.map(p=>p.rects.filter(r=>r.text!=='次へ').at(-1)?.text||'').join('')).includes(clean(row.t)))issues.push({id:i+1,missingLine:row.t,shown:pp.map(p=>p.text)});
+    }
+    fs.writeFileSync(out+'/log.json',JSON.stringify({pages,issues,errors},null,2));
+    console.log('rows',rows.length,'pages',pages.length,'issues',issues.length,JSON.stringify(issues.slice(0,3)));
+    check('本文と台詞、枠、画像',!issues.length);
+    check('画面エラーなし',!errors.length,JSON.stringify(errors.slice(0,2)));
