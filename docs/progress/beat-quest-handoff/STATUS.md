@@ -1,6 +1,6 @@
 # モンヒロ｜いま何をしてる？
 
-08:36 JST 更新 · 12月20日  
+09:53 JST 更新 · 12月20日  
 ビークエ体験版は引き続き非公開。**属性装備は返事待ちなし。** 第51話の小ガニと図鑑の技モーションBはmain入り。モンビーの新演奏画面「星渡りの夜」は配信済み。
 
 ## 🟢 いま動いてる
@@ -23,7 +23,7 @@
 ## 🟡 渡した・取り込みを待っている
 
 **モンサク｜フロリエル**  
-[育成・大会・記録の差分](requests/monsuc-floriel-20261220-0257-chappy.md)を[窓口がズカンくん2へ引き継ぎ](replies/monsuc-floriel-20261220-0257-chappy-claude.md)。[育成・大会・記録 #10358](https://github.com/aknkakykhk-maker/monhero/pull/10358)はミハリ確認待ち。[試合中の変身 #10359](https://github.com/aknkakykhk-maker/monhero/pull/10359)はその後。どちらもmain・実機未確認。
+[育成・大会・記録の差分](requests/monsuc-floriel-20261220-0257-chappy.md)を[窓口がズカンくん2へ引き継ぎ](replies/monsuc-floriel-20261220-0257-chappy-claude.md)。[育成・大会・記録 #10358](https://github.com/aknkakykhk-maker/monhero/pull/10358)は09:45 JSTにmain入りし、[同コミットの配信に成功](https://github.com/aknkakykhk-maker/monhero/actions/runs/50561030837)。[試合中の変身 #10359](https://github.com/aknkakykhk-maker/monhero/pull/10359)は別途未マージ。実機未確認。
 
 **M/B管理｜編成と一覧3画面の軽量化**  
 コーデックス1が[試作と比較写真](requests/masmon-lists-light-20261220-0251-codex1.md)を提出。PCの96体で編成を1体選び直す測定の中央値が35→25ms。72組で表示・選択と関連保存値を比較。実機・正式ビルド・main反映は未確認。
@@ -114,7 +114,7 @@ V2が[main入り（#10260）](https://github.com/aknkakykhk-maker/monhero/pull/1
 [#10353でmain入り](https://github.com/aknkakykhk-maker/monhero/pull/10353)、[07:23 JSTに配信](https://github.com/aknkakykhk-maker/monhero/actions/runs/50546500537)。PCの28比較点で判定・得点・コンボと表示位置が一致、描画命令26.6%減。実機の速度は未確認。連打・長押し中の別指タップは別件の[#10337](https://github.com/aknkakykhk-maker/monhero/pull/10337)。
 
 **フロリエル｜モンヒロバトルとタクティクスで姿が切り替わる**  
-[待機中は変身前・攻撃中だけ変身後。自分の染色も反映しmain入り #10355](https://github.com/aknkakykhk-maker/monhero/pull/10355)。ビークエは別の[#10357](https://github.com/aknkakykhk-maker/monhero/pull/10357)でmain入り、モンサクは審査中。実機は未確認。
+[待機中は変身前・攻撃中だけ変身後。自分の染色も反映しmain入り #10355](https://github.com/aknkakykhk-maker/monhero/pull/10355)。ビークエは別の[#10357](https://github.com/aknkakykhk-maker/monhero/pull/10357)でmain入り、モンサクの試合中の変身 [#10359](https://github.com/aknkakykhk-maker/monhero/pull/10359) は別途審査中。実機は未確認。
 
 **譜面生成ツール｜Rev.50**  
 [メロくん3が取り込み、main入り #10354](https://github.com/aknkakykhk-maker/monhero/pull/10354)。新曲向けの配置の型28→44。マージした差分はツールだけで、既存曲の譜面ファイルに変更なし。[提出時は公開684譜面の指紋が一致](replies/chart-engine-20261220-0312-codex8-claude.md)。
