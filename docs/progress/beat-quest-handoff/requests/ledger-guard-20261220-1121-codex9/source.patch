@@ -1,0 +1,99 @@
+diff --git a/tools/team/ship.js b/tools/team/ship.js
+index 3aa100b56..1faeccc95 100644
+--- a/tools/team/ship.js
++++ b/tools/team/ship.js
+@@ -128,10 +128,44 @@ function refusalKind(text) {
+ }
+
+ // ---- 送る(時間切れ・通信の失敗はやり直す) --------------------------------
++// #10369・#10370: 台帳だけが先に入り、後続の公開まで止まった。
++// 通常の ship・--done・競合後の再送でも、送る前に確認する。表の自動修正はしない。
++function makeLedgerCheck(head, diff, runNode, missing) {
++  let checked;
++  return (branch, full = false) => {
++    const sha = head(branch);
++    if (checked === sha) return sha; // --ledger で確認済みの同じコミット
++    if (!full) {
++      const d = diff('diff', '--name-only', '--no-renames', 'origin/main...HEAD', '--', ...LEDGER_FILES);
++      if (!d.ok) stop('台帳と追跡表の変更を確認できません');
++      full = !!d.out;
++    }
++    if (full) {
++      for (const chk of ['tools/team/requests-check.js', 'tools/team/decision-lock-check.js']) {
++        const r = runNode(chk, [], { timeout: 5 * 60000 });
++        if (!r.ok) stop(`${chk} が NG。枝 ${branch} の変更を確認してください。送信していません。\n${tail(r.out + '\n' + r.err, 10)}`);
++      }
++    } else {
++      // main から引き継いだ取り込み漏れも、無関係な枝の表に勝手に足さない。
++      const n = missing();
++      if (n) stop(`台帳の ${n} 件が追跡表にありません。窓口で表を同期し、最新 main を取り込んでください`);
++    }
++    if (head(branch) !== sha) stop('台帳の検査中に送る版が変わりました');
++    checked = sha;
++    return sha;
++  };
++}
++const checkLedger = makeLedgerCheck(localHead, git, node, () => {
++  const R = require('./requests');
++  return R.missing(R.load()).length;
++});
++
+ function push(branch) {
++  const verified = checkLedger(branch);
+   let last = '';
+   for (let i = 0; i < 5; i++) {
+     if (i) { say(`  送り直し ${i} 回目(${2 ** i} 秒待ち)`); sleep(2 ** i); }
++    if (i && localHead(branch) !== verified) stop('再送の待ち時間に送る版が変わりました');
+     const r = run('git', ['push', '-u', 'origin', branch], { timeout: 180000 });
+     if (r.ok) return;
+     last = r.timedOut ? '時間切れ(180秒)' : tail(r.err, 4);
+@@ -197,10 +231,7 @@ function main() {
+       if (!c.ok) stop(`コミットできません。\n${tail(c.out + c.err, 6)}`);
+       say(`コミット: ${o.title}(${files.length} ファイル)`);
+     }
+-    for (const chk of ['tools/team/requests-check.js', 'tools/team/decision-lock-check.js']) {
+-      const r = node(chk, [], { timeout: 5 * 60000 });
+-      if (!r.ok) stop(`${chk} が NG(コミットは枝 ${branch} に残っています。直してもう一度 ship --ledger)。\n${tail(r.out + '\n' + r.err, 10)}`);
+-    }
++    checkLedger(branch, true);
+   } else if (dirty.length) {
+     stop(`未コミットの変更があります(先にコミットする。検査が書き換えた関係のないファイルは git checkout -- <ファイル> で戻す)。\n  ${dirty.slice(0, 8).join('\n  ')}${dirty.length > 8 ? `\n  ほか ${dirty.length - 8} 件` : ''}`);
+   }
+@@ -454,4 +485,4 @@ if (require.main === module) {
+     throw e;
+   }
+ }
+-module.exports = { parse, badAddedLines, ledgerTitle, refusalKind, isLedgerFile, statusFiles, wideChecksVerdict, checkPrCi, waitForTurn };
++module.exports = { makeLedgerCheck, parse, badAddedLines, ledgerTitle, refusalKind, isLedgerFile, statusFiles, wideChecksVerdict, checkPrCi, waitForTurn };
+diff --git a/tools/team/team-tools-check.js b/tools/team/team-tools-check.js
+index d8f6c76b7..9adf444df 100644
+--- a/tools/team/team-tools-check.js
++++ b/tools/team/team-tools-check.js
+@@ -156,6 +156,27 @@ for (const d of loadDepts()) {
+     ok(head.status === 0 && typeof JSON.parse(head.stdout).mergeNeed === 'boolean', '⑨ gate: --base HEAD で手元の差分を判定できること');
+   }
+   const ship = require('./ship');
++  {
++    let sha = 'a', d = { ok: true, out: 'tools/team/requests.json' }, n = 0, fail = '';
++    const calls = [];
++    const verify = ship.makeLedgerCheck(() => sha, () => d, file => {
++      calls.push(file);
++      return { ok: file !== fail, out: '', err: '' };
++    }, () => n);
++    const stops = () => { try { verify('work'); return false; } catch (e) { if (e.constructor.name !== 'Stop') throw e; return true; } };
++    verify('work', true); verify('work');
++    ok(calls.join(',') === 'tools/team/requests-check.js,tools/team/decision-lock-check.js', '⑨ 同じ版の台帳検査を重ねない');
++    sha = 'b'; fail = 'tools/team/requests-check.js';
++    ok(stops() && stops(), '⑨ 通常の送信でも追跡表が不整合なら止め、失敗を合格として覚えない');
++    fail = 'tools/team/decision-lock-check.js';
++    ok(stops(), '⑨ 錠の失敗でも止まる');
++    fail = ''; verify('work');
++    sha = 'c'; d = { ok: false, out: '' };
++    ok(stops(), '⑨ 取り込み後に差分を取得できなければ止まる');
++    d.ok = true; n = 1;
++    ok(stops(), '⑨ main 側の追跡表への取り込み漏れも再送前に止める');
++    n = 0; verify('work');
++  }
+   {
+     const rejected = args => {
+       try { ship.parse(args); return false; }
