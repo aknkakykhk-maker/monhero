@@ -5,7 +5,7 @@
 
 **GitHubのマージ・配信**：[#10375はmain入り](https://github.com/aknkakykhk-maker/monhero/pull/10375)。次のPRは検査完了前にマージ。窓口は[mainの必須検査ルールなし・公開処理が2本動いたことを確認](replies/merge-cutover-gate-check-20261220-1136-chappy-claude.md)。設定変更なし。
 
-**マージ支援（14:23 JST）**：[モンサク #10359・M/B管理 #10367 の編集元の再適用と先行点検を窓口へ](requests/merge-precheck-monsuc-mb-20261220-1423-chappy.md)。窓口で取り込み・正式検査、必要なミハリと写真の確認。モンビーは[社長の14:21指示](president/20261220-1421-chappy.md)でぽっけ側の変更・追試を保留。稼働サブエージェント0体。
+**マージ支援（14:23 JST）**：[モンサク #10359・M/B管理 #10367 の編集元の再適用と先行点検を窓口へ](requests/merge-precheck-monsuc-mb-20261220-1423-chappy.md)。[既存検査結果と社長の承認](requests/merge-precheck-repo-tests-20261220-1431-chappy.md)：モンサク大会28/28・3サイズの写真OK、M/B管理7本・1,944条件一致。両PRは古い枝が競合。残りは最新版の正規ビルド・公式CIと、M/B管理のミハリ確認。モンビーは[社長の14:21指示](president/20261220-1421-chappy.md)でぽっけ側の変更・追試を保留。稼働サブエージェント0体。
 
 ## 🟢 いま動いてる
 
