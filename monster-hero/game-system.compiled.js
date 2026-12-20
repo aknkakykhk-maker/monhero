@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: c769f3d81f49a270
+// source-sha256: 4a0f6cfa20e9fd91
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -106768,6 +106768,9 @@ function GiftBoxScreen({
     }, g.claimedAt ? `受取日時: ${new Date(g.claimedAt).toLocaleString('ja-JP')}` : `受取期限: ${g.expiresAt ? new Date(g.expiresAt).toLocaleString('ja-JP') : '期限なし'}`));
   })));
 }
+const InventoryItemDescription = ({
+  text
+}) => React.useMemo(() => helpWrap(text), [text]);
 function ItemInventoryScreen({
   ownedItems,
   onBack,
@@ -106818,7 +106821,9 @@ function ItemInventoryScreen({
     className: "shrink-0 rounded-full bg-slate-950/60 px-2.5 py-0.5 text-[11px] font-black tabular-nums text-teal-300"
   }, "所持数: ", ownedItems[item.id])), React.createElement("div", {
     className: "text-[10px] text-slate-400 leading-relaxed mt-1"
-  }, helpWrap(typeof assistantLifeItemDesc === 'function' ? assistantLifeItemDesc(item) : item.desc))), item.usage === 'battleSkip' ? React.createElement("div", {
+  }, React.createElement(InventoryItemDescription, {
+    text: typeof assistantLifeItemDesc === 'function' ? assistantLifeItemDesc(item) : item.desc
+  }))), item.usage === 'battleSkip' ? React.createElement("div", {
     className: usageNoteClass
   }, "バトルの", React.createElement("br", null), DIFFICULTY_SETTINGS[item.skipDifficulty]?.label, React.createElement("br", null), "スキップで使用") : item.usage === 'breakthrough' ? React.createElement("div", {
     className: usageNoteClass
@@ -107028,6 +107033,8 @@ function BreederMarketScreen({
   const diamondItems = marketItems.filter(item => item.type === activeDiamondTab && item.type !== 'icon' && item.currency !== 'psyche');
   const breederPointItems = (() => {
     const icons = marketItems.filter(item => item.type === 'icon');
+    const iconById = new Map();
+    for (const icon of icons) if (!iconById.has(icon.id)) iconById.set(icon.id, icon);
     const seen = new Set();
     const out = [];
     icons.forEach(item => {
@@ -107038,7 +107045,7 @@ function BreederMarketScreen({
       }
       if (seen.has(group.id)) return;
       seen.add(group.id);
-      const members = group.memberIds.map(id => icons.find(m => m.id === id)).filter(Boolean);
+      const members = group.memberIds.map(id => iconById.get(id)).filter(Boolean);
       out.push({
         ...members[0],
         name: `${group.name}のアイコン`,
@@ -357367,9 +357374,9 @@ const cardPackDisplayRows = (db, pack, rows) => {
     const i = list.indexOf(key);
     return i < 0 ? list.length : i;
   };
-  const numberOrder = (a, b) => String(a).localeCompare(String(b), 'en', {
+  const numberOrder = new Intl.Collator('en', {
     numeric: true
-  });
+  }).compare;
   const keyed = rows.map(row => {
     const m = db.monsters[row.no];
     if (m) return {
@@ -357917,6 +357924,8 @@ const CardShopPacks = ({
   useEffect(() => {
     if (typeof cardTacticsLoad === 'function') void cardTacticsLoad().then(d => setTickets(d.tactics.tickets)).catch(() => {});
   }, []);
+  const speciesLabels = React.useMemo(() => CARD_PACKS.map(pack => cardPackSpeciesLabel(db, pack)), [db]);
+  const progress = React.useMemo(() => collection && CARD_PACKS.map(pack => cardPackProgress(db, pack, collection)), [db, collection]);
   return React.createElement("div", {
     "data-card-shop-packs": true,
     className: "space-y-2 pb-2"
@@ -357924,7 +357933,7 @@ const CardShopPacks = ({
     "data-card-shop-tickets": true,
     className: "rounded-xl border border-amber-300/50 bg-amber-500/10 px-2.5 py-1.5 text-[12px] font-black text-amber-100",
     style: JA_WRAP_STYLE
-  }, jaWrap(`カードパック券 ${tickets}枚。1枚で、どの弾も1パック開けられます(戦術カードのパックにも使えます)`)), CARD_PACKS.map(pack => React.createElement("div", {
+  }, jaWrap(`カードパック券 ${tickets}枚。1枚で、どの弾も1パック開けられます(戦術カードのパックにも使えます)`)), CARD_PACKS.map((pack, i) => React.createElement("div", {
     key: pack.id,
     "data-card-shop-pack": pack.id,
     className: SCREEN_PANEL_CLASS,
@@ -357945,8 +357954,8 @@ const CardShopPacks = ({
   }, pack.name), React.createElement("div", {
     "data-card-shop-pack-species": true,
     className: "text-[11px] font-black text-amber-100"
-  }, cardPackSpeciesLabel(db, pack)), collection && (() => {
-    const pg = cardPackProgress(db, pack, collection);
+  }, speciesLabels[i]), collection && (() => {
+    const pg = progress[i];
     const done = pg.tech === 0 && pg.mon === 0;
     const text = done ? '✅ コンプ済み・回す必要なし' : pg.tech === 0 ? `✅ 技カード コンプ済み・あとモンスター${pg.mon}体` : `技カード あと${pg.tech}枚${pg.mon > 0 ? `・モンスター あと${pg.mon}体` : '・モンスターはそろっています'}`;
     return React.createElement("div", {
