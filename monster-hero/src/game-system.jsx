@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 85ea9160778d9bac
+// generated-sha256: caeb4bcc4b68e778
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -95695,6 +95695,22 @@ html.mh-lite-fx .mh-nv-vision .blur { -webkit-backdrop-filter: none !important; 
 html.mh-lite-fx .mh-nv-body-dim { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; background-color: rgba(0,0,0,.45); }
 `;
 const XMAS_EVENT_CSS = `
+.mh-fl-entry {display:block;width:100%;overflow:hidden;isolation:isolate;text-align:left;border:1px solid #ba995c;border-radius:12px;background:#142238;color:#fff3da;box-shadow:0 3px 0 #614b2f}
+.mh-fl-entry:active {transform:translateY(2px);box-shadow:0 1px 0 #614b2f}
+.mh-fl-entry-art {display:block;position:relative;background:#142238;min-width:0}
+.mh-fl-entry-art img {display:block;width:100%;height:auto;aspect-ratio:2/1;object-fit:contain}
+.mh-fl-new {position:absolute;right:8px;top:8px;background:#872730;color:#fff4da;border:1px solid #e8c67c;border-radius:4px;padding:2px 8px;font-size:11px;line-height:1.4}
+.mh-fl-entry-foot {display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px 10px;min-height:60px;border-top:1px solid #806948}
+.mh-fl-entry-detail {display:block;min-width:0;line-height:1.4}
+.mh-fl-entry-detail small,.mh-fl-entry-detail strong {display:block}
+.mh-fl-entry-detail small {font-size:11px;color:#e0c78f}.mh-fl-entry-detail strong {font-size:13px;color:#fff0db}
+.mh-fl-entry-go {display:inline-flex;flex:none;align-items:center;justify-content:center;gap:4px;min-height:44px;padding:0 12px;font-size:14px;font-weight:900;border-radius:8px;color:#fff2df;background:#932931;border:1px solid #dbad76;box-shadow:0 2px 0 #541f23}
+@media (orientation:landscape) and (max-height:520px) {
+  .mh-fl-entry {display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:center}
+  .mh-fl-entry-foot {display:grid;align-content:center;justify-content:center;border-top:none;gap:12px}
+  .mh-fl-entry-detail strong {font-size:16px}
+}
+
 .mh-xmas-shell { position: relative; isolation: isolate; background: radial-gradient(120% 60% at 50% 0%, #17305f 0%, #0b1733 45%, #060b1c 100%); }
 /* 雪は層ごと transform で動かす(background-position を動かすと画面全体を毎コマ描き直す・r1210-002 追記)。
    左へ40px・上へ260px広げ、模様の原点を background-position で戻す。見える雪の位置は前と同じ */
@@ -95900,10 +95916,48 @@ const XmasStoryRecord = ({ save }) => {
   );
 };
 
+
+const XMAS_SPECIAL_ENTRY_ART = 'images/events/xmas-special-2026-notice-wide.jpg';
+const XMAS_SPECIAL_ENTRY_TITLE = '光の輪に花が咲くまで';
+const xmasSpecialPartName = n => n < 12 ? `第${n + 1}話` : n === 12 ? 'エピローグ' : 'エピソードゼロ';
+// last は読了数ではなく「開いたいちばん先の話」。過去の読み返し、最終話読了と先頭ページを取り違えない。
+function xmasSpecialEntryProgress(b) {
+  if (!b) return 'しおりを確認中';
+  if (b.last === 0) return b.line > 0 ? '第1話を読書中' : '第1話から';
+  return b.last === 13 ? 'エピローグまで読了' : `第${b.last}話まで読了`;
+}
+function XmasSpecialEntryCard({ bookmark, newPart, onOpen }) {
+  return <button type="button" data-xmas-special-entry onClick={onOpen} className="mh-fl-entry" aria-label={`特別編　${XMAS_SPECIAL_ENTRY_TITLE}　${xmasSpecialEntryProgress(bookmark)}　物語を進める`}>
+    <span className="mh-fl-entry-art">
+      <img src={XMAS_SPECIAL_ENTRY_ART} alt={XMAS_SPECIAL_ENTRY_TITLE} width="1000" height="500"/>
+      {newPart != null && <b className="mh-fl-new" aria-label={`${xmasSpecialPartName(newPart)}が新しく開きました`}>NEW</b>}
+    </span>
+    <span className="mh-fl-entry-foot">
+      <span className="mh-fl-entry-detail"><strong>{XMAS_SPECIAL_ENTRY_TITLE}</strong><small>{xmasSpecialEntryProgress(bookmark)}</small></span>
+      <span className="mh-fl-entry-go">物語を進める<ChevronRight size={16}/></span>
+    </span>
+  </button>;
+}
+
 const XmasStoryTab = ({ version = 0, allOpen = false, fightWays = [], onRead, onFight }) => {
   const [progress, setProgress] = useState(null);
   const [sel, setSel] = useState(null);
   const [special,setSpecial] = useState(false);
+  const [specialBookmark, setSpecialBookmark] = useState(null);
+  const [specialNew, setSpecialNew] = useState(null);
+  const previousBookmark = useRef(null);
+  useEffect(() => {
+    if (special || !XMAS_SPECIAL_OPEN || (!allOpen && Date.now() < Date.parse(RAID_XMAS_EVENT.startAt))) return;
+    let alive = true;
+    xmasReadBookmark().then(b => {
+      if (!alive) return;
+      // 実際にこの画面から読んで last が進んだ時だけ。先頭のしおりだけでは、初読と読み返しは識別できない。
+      if (previousBookmark.current && b.last > previousBookmark.current.last && b.chapter === b.last && b.line === 0) setSpecialNew(b.last);
+      previousBookmark.current = b; setSpecialBookmark(b);
+    }).catch(() => { if (alive) setSpecialBookmark(null); });
+    return () => { alive = false; };
+  }, [special, version, allOpen]);
+
   const [novelSave, setNovelSave] = useState(null);
   const nowMs = Date.now();
   useEffect(() => {
@@ -95944,7 +95998,7 @@ const XmasStoryTab = ({ version = 0, allOpen = false, fightWays = [], onRead, on
   if (XMAS_SPECIAL_OPEN && !preMain && special) return <XmasSpecial onClose={()=>setSpecial(false)}/>;
   return (
     <div data-xmas-story className="space-y-3">
-      {XMAS_SPECIAL_OPEN && !preMain && <button className="mh-xmas-frame w-full py-3 font-bold text-amber-50" onClick={()=>setSpecial(true)}>特別編　光の輪に花が咲くまで</button>}
+      {XMAS_SPECIAL_OPEN && !preMain && <XmasSpecialEntryCard bookmark={specialBookmark} newPart={specialNew} onOpen={()=>{ setSpecialNew(null); setSpecial(true); }}/>}
       {!preMain && (
         <section data-xmas-novel-entry>
           <button type="button" data-xmas-novel-open disabled={!novelOpen} onClick={() => { if (novelOpen) openXmasNovel({ force: allOpen }); }}
@@ -96208,6 +96262,57 @@ const XMAS_HOME_ENTRY_CSS = `
   [data-home-xmas-entry-strip]:has(~ [data-home-event-strip]) { top: calc(102px + env(safe-area-inset-top)); }
 }
 `;
+
+const XMAS_SPECIAL_HOME_NOTICE = 'xmas_special_2026_home_v1';
+// 既存の更新案内の既読配列に、この案内そのものの既読だけを足す。登録型の起動通知は
+// 初心者・あふれた通知を表示しなくても既読にするため使用しない。しおりを見て既読にもしない。
+let xmasSpecialGuideWriting = Promise.resolve();
+function XmasSpecialHomeGuide({ onOpen }) {
+  const [phase, setPhase] = useState('checking');
+  const [routeError, setRouteError] = useState(false);
+  const done = useRef(false);
+  useEffect(() => {
+    let alive = true, timer;
+    (async () => {
+      await xmasSpecialGuideWriting;
+      const ids = normalizeSeenUpdateNoticeIds(await storeGet(UPDATE_NOTICE_SEEN_KEY, [], false));
+      if (!alive || ids.includes(XMAS_SPECIAL_HOME_NOTICE)) return;
+      // ホームの他の窓は先。まだ閉じられていない時だけ、閉じるのを待つ。
+      const reveal = () => {
+        if (!alive) return;
+        if (document.querySelector('.mh-msheet,[role="dialog"][aria-modal="true"],dialog[open]')) { timer = setTimeout(reveal, 450); return; }
+        setPhase('open');
+      };
+      timer = setTimeout(reveal, 250);
+    })().catch(() => {});
+    return () => { alive = false; clearTimeout(timer); };
+  }, []);
+  const finish = async go => {
+    if (done.current) return;
+    done.current = true;
+    if (go) {
+      let opened = false;
+      try { opened = await onOpen(); } catch (_) {}
+      if (!opened) { done.current = false; setRouteError(true); return; }
+    }
+    setPhase('done');
+    xmasSpecialGuideWriting = xmasSpecialGuideWriting.then(async () => {
+      const ids = normalizeSeenUpdateNoticeIds(await storeGet(UPDATE_NOTICE_SEEN_KEY, [], false));
+      if (!ids.includes(XMAS_SPECIAL_HOME_NOTICE)) await storeSet(UPDATE_NOTICE_SEEN_KEY, [...ids, XMAS_SPECIAL_HOME_NOTICE], false);
+    }).catch(() => {});
+  };
+  if (phase !== 'open') return null;
+  return <ModalSheet title="クリスマス特別編" label={XMAS_SPECIAL_ENTRY_TITLE} onClose={() => finish(false)}
+    dataProps={{'data-xmas-special-home-guide':'1'}}
+    footer={<div className="flex w-full gap-2"><PlateButton thin className="flex-1" onClick={() => finish(false)}>閉じる</PlateButton><PlateButton className="flex-1" onClick={() => finish(true)}>物語へ</PlateButton></div>}>
+    <img src={XMAS_SPECIAL_ENTRY_ART} width="1000" height="500" alt={XMAS_SPECIAL_ENTRY_TITLE}
+      style={{display:'block', width:'100%', height:'auto', maxHeight:'32dvh', objectFit:'contain', borderRadius:8}}/>
+    <p className="mt-2 text-[14px] font-black" style={JA_LABEL_STYLE}>{XMAS_SPECIAL_ENTRY_TITLE}</p>
+    <p className="text-[13px] font-bold leading-relaxed" style={JA_LABEL_STYLE}>イベントの「物語」から、しおりの続きも読めます。</p>
+    {routeError && <p role="alert" className="text-[12px]">開けませんでした。もう一度お試しください。</p>}
+  </ModalSheet>;
+}
+
 const HomeXmasEventEntry = ({ onOpen, preOpen = false }) => {
   useEffect(() => {
     if (typeof document === 'undefined' || document.getElementById('mh-xmas-home-entry-css')) return;
@@ -196946,12 +197051,13 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
   //   tab: 開くタブ。イベントの札は「物語」、ボスとレイドの確認画面は「レイド」
   const openRaidXmas = async (force = false, tab = 'raid') => {
     // 11/28 10:00(序章が開く)からはページを開ける。レイド・ボーナスのタブは 11/28 10:00 まで「から」と出す(台帳 r1126-014)
-    if (!RELEASE_FLAGS.raidXmas && !raidJackDebugForce && force !== true && !xmasEventPageOpenAt(Date.now())) return;
+    if (!RELEASE_FLAGS.raidXmas && !raidJackDebugForce && force !== true && !xmasEventPageOpenAt(Date.now())) return false;
     raidEvRef.current = 'xmas'; setRaidEv('xmas');
     raidJackReturnTierRef.current = 0;
     setXmasEventTab(XMAS_EVENT_TABS.some((t) => t.id === tab) ? tab : 'raid');
     setRhythmEventPoints(await loadRhythmEventPoints());
     setGameState('RAID_JACK');
+    return true;
   };
   // ひとりで進める物語(イベントページの「物語」タブ)。話は選んで読む(自動では流さない)。
   //   読む話は、最後まで読む(飛ばしても)と「読んだ」。戦う話は、お話を読んだだけでは進まず、勝つと completeXmasStoryChapter で進む
@@ -203849,6 +203955,12 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
           updateGuideDetail={updateGuideDetail} openUpdateGuideDetail={openUpdateGuideDetail} dismissUpdateGuideAll={dismissUpdateGuideAll}
         />
       )}
+
+
+      {gameState==='HOME' && XMAS_SPECIAL_OPEN && RELEASE_FLAGS.raidXmas===true && raidXmasWindowAt(Date.now())==='open'
+        && !quickGuideBusy && !quickGuideActive && !rhythmEventStoryPending && !successScreenOpen && !rhythmHellGuide && !xmasNovelOpen
+        && !onboardingPreview && !(RELEASE_FLAGS.friends===true && friendRequestInfo.count>0 && friendNoticeDismissed!==(friendRequestInfo.ids||[]).join(','))
+        && <XmasSpecialHomeGuide onOpen={()=>openRaidXmas(false,'story')}/>}
 
       {/* フレンド申請が届いているとき、起動して最初にHOMEへ来たところで助手が知らせる。
           閉じたら、同じ申請の組み合わせではこの起動のあいだ出さない(保存はしない。次の起動でまだ届いたままなら、また知らせる) */}

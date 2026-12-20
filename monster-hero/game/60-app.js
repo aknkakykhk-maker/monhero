@@ -22578,13 +22578,14 @@ function MonsterHeroGame() {
     setGameState('RAID_JACK');
   };
   const openRaidXmas = async (force = false, tab = 'raid') => {
-    if (!RELEASE_FLAGS.raidXmas && !raidJackDebugForce && force !== true && !xmasEventPageOpenAt(Date.now())) return;
+    if (!RELEASE_FLAGS.raidXmas && !raidJackDebugForce && force !== true && !xmasEventPageOpenAt(Date.now())) return false;
     raidEvRef.current = 'xmas';
     setRaidEv('xmas');
     raidJackReturnTierRef.current = 0;
     setXmasEventTab(XMAS_EVENT_TABS.some(t => t.id === tab) ? tab : 'raid');
     setRhythmEventPoints(await loadRhythmEventPoints());
     setGameState('RAID_JACK');
+    return true;
   };
   const openXmasStoryChapter = chapter => {
     if (!chapter || !chapter.scriptId) return;
@@ -37547,6 +37548,8 @@ function MonsterHeroGame() {
       updateGuideDetail: updateGuideDetail,
       openUpdateGuideDetail: openUpdateGuideDetail,
       dismissUpdateGuideAll: dismissUpdateGuideAll
+    }), gameState === 'HOME' && XMAS_SPECIAL_OPEN && RELEASE_FLAGS.raidXmas === true && raidXmasWindowAt(Date.now()) === 'open' && !quickGuideBusy && !quickGuideActive && !rhythmEventStoryPending && !successScreenOpen && !rhythmHellGuide && !xmasNovelOpen && !onboardingPreview && !(RELEASE_FLAGS.friends === true && friendRequestInfo.count > 0 && friendNoticeDismissed !== (friendRequestInfo.ids || []).join(',')) && React.createElement(XmasSpecialHomeGuide, {
+      onOpen: () => openRaidXmas(false, 'story')
     }), bootPhase === 'GAME' && gameState === 'HOME' && onboarded && tutorialStep == null && kikiIntroStep == null && momosukeIntroStep == null && !eventReplay && !rhythmEventStoryPending && updateGuideQueue.length === 0 && RELEASE_FLAGS.friends === true && friendRequestInfo.count > 0 && friendNoticeDismissed !== (friendRequestInfo.ids || []).join(',') && React.createElement(HomeFriendRequestNotice, {
       activeAssistant: activeAssistant,
       count: friendRequestInfo.count,
