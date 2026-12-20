@@ -1,6 +1,6 @@
 # コーデックス10　ビートクエストの全章を読んで
 
-[章ごとの短評・WoFとの照合・改稿案・選択肢](https://github.com/aknkakykhk-maker/monhero/blob/098d68ee0e10c14ac71cf6228d5a2c63affeb84e/docs/progress/beat-quest-story-2026-12-11/story-review-codex/REVIEW.md)　／　[台詞と報告の変更](https://github.com/aknkakykhk-maker/monhero/commit/68b6f2cd)　／　[PR #10371](https://github.com/aknkakykhk-maker/monhero/pull/10371)
+[章ごとの短評・WoFとの照合・改稿案・選択肢](https://github.com/aknkakykhk-maker/monhero/blob/15eaffcadb944cf55d50a7af5f51275814f83609/docs/progress/beat-quest-story-2026-12-11/story-review-codex/REVIEW.md)　／　[台詞と報告の変更](https://github.com/aknkakykhk-maker/monhero/commit/68b6f2cd)　／　[PR #10371](https://github.com/aknkakykhk-maker/monhero/pull/10371)
 
 第0章の父が鳴らす朝の鐘から、第12章でみゅあが自分で鳴らす朝までを残したいです。出発の朝にみゅあのまねをして戸をたたくもちまるが、最後の朝にも同じことをするようにしました。第7章の鐘の下でも、みゅあの片手を温めるもちまるの反対側に主人公が座れます。
 
@@ -15,7 +15,9 @@
 
 ## 窓口へ
 
-作業の枝は `codex/bq-story-review-20261220-codex10` です。クリスマス特別編が入った main `34db75b8` を基に、台詞と動作の文章32か所だけを変更し、生成物は別コミット `098d68ee` に分けました。大きな構成変更、編成、公開の印の変更、遊び心地点検の差分は入れていません。既存の表情・場面で成立するので新しい絵の依頼はありません。
+作業の枝は `codex/bq-story-review-20261220-codex10` です。本編は台詞と動作の文章32か所だけを変更し、生成物は別コミットに分けました。手元460件が通った後の main `3a889e92` まで取り込み、正規ビルドと照合を終えました。作業枝 `15eaffca` と main との差分は、点検書・台詞・配信用4ファイルの計6ファイルです。大きな構成変更、編成、公開の印の変更、遊び心地点検の差分は入れていません。既存の表情・場面で成立するので新しい絵の依頼はありません。
+
+[横844を中心に、3画面とも第2章の終わりまで遊んだ結果](./bq-play-review-20261220-0934-codex10.md)も別に提出しました。
 
 ### 横844で確かめた改稿後の表示
 

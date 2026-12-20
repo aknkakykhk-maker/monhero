@@ -1,0 +1,13 @@
+--- a/monster-hero/src/parts/39-beat-quest-battle.jsx
++++ b/monster-hero/src/parts/39-beat-quest-battle.jsx
+@@ -2532,5 +2532,9 @@
+           <h3 data-beat-quest-over>{b.foe.name} 撃破!</h3>
+           <p className="mhqb-num">{run.dropTaken && beatQuestDropName(run.dropTaken) ? `${beatQuestDropName(run.dropTaken)}を手に入れた・` : ''}経験値 +{run.gained}・次の戦いの前にライフが少し戻る</p>
+-          <PlateButton data-beat-quest-next onClick={() => { void beatQuestRunAdvance(); }}>次の戦いへ ▶</PlateButton>
++          <PlateButton data-beat-quest-next onClick={() => { void beatQuestRunAdvance(); }}>
++            {Number.isInteger(run.story) && run.story >= 1 && run.story <= 20 && !run.train && !run.cond && run.foes?.length === 3
++              ? (run.step === 0 ? '次の戦いへ（2/3）' : run.step === 1 && run.foes[2]?.kind === 'boss' ? '山場へ（3/3）' : '次の戦いへ')
++              : '次の戦いへ'} ▶
++          </PlateButton>
+         </>) : b.over ? (<>
+           <h3 data-beat-quest-over>{b.over === 'win' ? `${b.foe.name} 撃破! ${run && run.train ? '修行完了' : 'クエストクリア'}` : b.over === 'time' ? `${b.foe.name}に逃げられた(${BEAT_QUEST_BOSS_ROUNDS}ターン)` : `パーティが倒れた(${run ? run.step + 1 : 1}戦目)`}</h3>
