@@ -1,0 +1,1345 @@
+{
+ "W": 390,
+ "H": 844,
+ "volumes": {
+  "bgmVolumePct": 38,
+  "seVolumePct": 0,
+  "ctxState": "running",
+  "toneState": "running",
+  "gains": {
+   "bgm": 0.008250970393419266,
+   "se": 0,
+   "amb": null,
+   "clock": null
+  }
+ },
+ "length": 65,
+ "release": false,
+ "elapsed": 68293,
+ "errors": [],
+ "trace": [
+  {
+   "id": 1,
+   "active": true,
+   "seVolumePct": 0,
+   "seGain": 0,
+   "key": "original_home",
+   "ambient": "none",
+   "peak": 0.0004237429238855839,
+   "end": 0.0004237429238855839,
+   "effect": 0,
+   "air": 0,
+   "starts": [
+    {
+     "step": 14,
+     "duration": 20.521451247165533,
+     "args": [
+      18.571133786848073,
+      0
+     ]
+    },
+    {
+     "step": 14,
+     "duration": 21.167981859410432,
+     "args": [
+      38.50659863945578,
+      0.5659960500363646
+     ]
+    }
+   ],
+   "cues": []
+  },
+  {
+   "id": 2,
+   "active": true,
+   "seVolumePct": 0,
+   "seGain": 0,
+   "key": "original_home",
+   "ambient": "bq0Out",
+   "peak": 0.004331383854150772,
+   "end": 0.003763957181945443,
+   "effect": 0,
+   "air": 0,
+   "starts": [
+    {
+     "step": 15,
+     "duration": 3.3030839002267576,
+     "args": [
+      18.54244897959184,
+      0,
+      null
+     ]
+    },
+    {
+     "step": 15,
+     "duration": 56.99891156462585,
+     "args": [
+      18.861723356009072,
+      52.357783365761826,
+      null
+     ]
+    },
+    {
+     "step": 15,
+     "duration": 2.2381632653061225,
+     "args": [
+      18.882040816326533,
+      0,
+      null
+     ]
+    }
+   ],
+   "cues": [
+    {
+     "step": 15,
+     "k": "nvAmbient",
+     "asset": "none"
+    },
+    {
+     "step": 15,
+     "k": "nvAmbient",
+     "asset": "bq0Out"
+    },
+    {
+     "step": 15,
+     "k": "fgPlaySeFile",
+     "asset": "audio/se-xmas-door-creak.mp3"
+    },
+    {
+     "step": 15,
+     "k": "fgPlaySeFile",
+     "asset": "audio/se-xmas-steps-wood.mp3"
+    }
+   ]
+  },
+  {
+   "id": 3,
+   "active": true,
+   "seVolumePct": 0,
+   "seGain": 0,
+   "key": "original_home",
+   "ambient": "bq0Out",
+   "peak": 0.002581212902441621,
+   "end": 0.002581212902441621,
+   "effect": 0,
+   "air": 0,
+   "starts": [],
+   "cues": []
+  },
+  {
+   "id": 4,
+   "active": true,
+   "seVolumePct": 0,
+   "seGain": 0,
+   "key": "original_home",
+   "ambient": "bq0Out",
+   "peak": 0.004696225747466087,
+   "end": 0.003272935515269637,
+   "effect": 0,
+   "air": 0,
+   "starts": [],
+   "cues": []
+  },
+  {
+   "id": 5,
+   "active": true,
+   "seVolumePct": 0,
+   "seGain": 0,
+   "key": "original_home",
+   "ambient": "bq0Out",
+   "peak": 0.002618195489048958,
+   "end": 0.0025724272709339857,
+   "effect": 0,
+   "air": 0,
+   "starts": [],
+   "cues": []
+  },
+  {
+   "id": 6,
+   "active": true,
+   "seVolumePct": 0,
+   "seGain": 0,
+   "key": "original_home",
+   "ambient": "bq0Out",
+   "peak": 0.003939636517316103,
+   "end": 0.0033048479817807674,
+   "effect": 0,
+   "air": 0,
+   "starts": [
+    {
+     "step": 19,
+     "duration": 6.465124716553288,
+     "args": [
+      21.49138321995465,
+      0,
+      null
+     ]
+    },
+    {
+     "step": 19,
+     "duration": 2,
+     "args": [
+      21.620362811791384,
+      0.8361429534852505,
+      null
+     ]
+    },
+    {
+     "step": 19,
+     "duration": 2,
+     "args": [
+      21.640362811791384,
+      1.1170714206062256,
+      null
+     ]
+    }
+   ],
+   "cues": [
+    {
+     "step": 19,
+     "k": "fgPlaySeFile",
+     "asset": "audio/se-xmas-bell-toll-omen.mp3"
+    },
+    {
+     "step": 19,
+     "k": "glass",
+     "asset": "knockGlass"
+    }
+   ]
+  },
+  {
+   "id": 7,
+   "active": true,
+   "seVolumePct": 0,
+   "seGain": 0,
+   "key": "original_home",
+   "ambient": "bq0Room",
+   "peak": 0.003913785330951214,
+   "end": 0.003913785330951214,
+   "effect": 0,
+   "air": 0,
+   "starts": [
+    {
+     "step": 20,
+     "duration": 1.349637188208617,
+     "args": [
+      23.131292517006806,
+      0,
+      null
+     ]
+    },
+    {
+     "step": 20,
+     "duration": 56.99891156462585,
+     "args": [
+      23.44185941043084,
+      29.58850533071145,
+      null
+     ]
+    }
+   ],
+   "cues": [
+    {
+     "step": 20,
+     "k": "nvAmbient",
+     "asset": "none"
+    },
+    {
+     "step": 20,
+     "k": "nvAmbient",
+     "asset": "bq0Room"
+    },
+    {
+     "step": 20,
+     "k": "fgPlaySeFile",
+     "asset": "audio/se-xmas-knock-wood-2.mp3"
+    }
+   ]
+  },
+  {
+   "id": 8,
+   "active": true,
+   "seVolumePct": 0,
+   "seGain": 0,
+   "key": "original_home",
+   "ambient": "bq0Room",
+   "peak": 0.0036413329653441906,
+   "end": 0.0028204682748764753,
+   "effect": 0,
+   "air": 0,
+   "starts": [
+    {
+     "step": 21,
+     "duration": 5,
+     "args": [
+      24.211020408163268,
+      3.5635692802714387,
+      null
+     ]
+    },
+    {
+     "step": 21,
+     "duration": 5,
+     "args": [
+      24.35102040816327,
+      0.08244248769382496,
+      null
+     ]
+    }
+   ],
+   "cues": [
+    {
+     "step": 21,
+     "k": "nvRustle",
+     "asset": null
+    }
+   ]
+  },
+  {
+   "id": 9,
+   "active": true,
+   "seVolumePct": 0,
+   "seGain": 0,
+   "key": "original_home",
+   "ambient": "bq0Room",
+   "peak": 0.002409682609140873,
+   "end": 0.002409682609140873,
+   "effect": 0,
+   "air": 0,
+   "starts": [],
+   "cues": []
+  },
+  {
+   "id": 10,
+   "active": true,
+   "seVolumePct": 0,
+   "seGain": 0,
+   "key": "original_home",
+   "ambient": "bq0Room",
+   "peak": 0.0026245967019349337,
+   "end": 0.0026245967019349337,
+   "effect": 0,
+   "air": 0,
+   "starts": [],
+   "cues": []
+  },
+  {
+   "id": 11,
+   "active": true,
+   "seVolumePct": 0,
+   "seGain": 0,
+   "key": "original_home",
+   "ambient": "bq0Room",
+   "peak": 0.0027838200330734253,
+   "end": 0.0027838200330734253,
+   "effect": 0,
+   "air": 0,
+   "starts": [],
+   "cues": []
+  },
+  {
+   "id": 12,
+   "active": true,
+   "seVolumePct": 0,
+   "seGain": 0,
+   "key": "original_home",
+   "ambient": "bq0Room",
+   "peak": 0.003917170688509941,
+   "end": 0.0038993714842945337,
+   "effect": 0,
+   "air": 0,
+   "starts": [],
+   "cues": []
+  },
+  {
+   "id": 13,
+   "active": true,
+   "seVolumePct": 0,
+   "seGain": 0,
+   "key": null,
+   "ambient": "bq0Out",
+   "peak": 0.005165514070540667,
+   "end": 0,
+   "effect": 0,
+   "air": 0,
+   "starts": [
+    {
+     "step": 26,
+     "duration": 4.199977324263038,
+     "args": [
+      27.260226757369615,
+      0.30799999999999983,
+      3.830000000000002
+     ]
+    },
+    {
+     "step": 26,
+     "duration": 56.99891156462585,
+     "args": [
+      27.142539682539685,
+      9.638850095682717,
+      null
+     ]
+    }
+   ],
+   "cues": [
+    {
+     "step": 26,
+     "k": "nvAmbient",
+     "asset": "none"
+    },
+    {
+     "step": 26,
+     "k": "nvAmbient",
+     "asset": "bq0Out"
+    },
+    {
+     "step": 26,
+     "k": "playBeatQuestPrologueVocal",
+     "asset": null
+    }
+   ]
+  },
+  {
+   "id": 14,
+   "active": true,
+   "seVolumePct": 0,
+   "seGain": 0,
+   "key": "close_to_your_heart_alt",
+   "ambient": "bq0Out",
+   "peak": 0.0019922840874642134,
+   "end": 0.001279311953112483,
+   "effect": 0,
+   "air": 0,
+   "starts": [
+    {
+     "step": 27,
+     "duration": 20.37657596371882,
+     "args": [
+      31.70201814058957,
+      0
+     ]
+    },
+    {
+     "step": 27,
+     "duration": 20.845714285714287,
+     "args": [
+      51.65063492063492,
+      0.4079591836734693
+     ]
+    }
+   ],
+   "cues": []
+  },
+  {
+   "id": 15,
+   "active": true,
+   "seVolumePct": 0,
+   "seGain": 0,
+   "key": "close_to_your_heart_alt",
+   "ambient": "bq0Out",
+   "peak": 0.0015684851678088307,
+   "end": 0.0015684851678088307,
+   "effect": 0,
+   "air": 0,
+   "starts": [],
+   "cues": []
+  },
+  {
+   "id": 16,
+   "active": true,
+   "seVolumePct": 0,
+   "seGain": 0,
+   "key": "close_to_your_heart_alt",
+   "ambient": "bq0Room",
+   "peak": 0.0018784464336931705,
+   "end": 0.0018784464336931705,
+   "effect": 0,
+   "air": 0,
+   "starts": [
+    {
+     "step": 29,
+     "duration": 56.99891156462585,
+     "args": [
+      33.24068027210885,
+      5.656680223747405,
+      null
+     ]
+    }
+   ],
+   "cues": [
+    {
+     "step": 29,
+     "k": "nvAmbient",
+     "asset": "none"
+    },
+    {
+     "step": 29,
+     "k": "nvAmbient",
+     "asset": "bq0Room"
+    }
+   ]
+  },
+  {
+   "id": 17,
+   "active": true,
+   "seVolumePct": 0,
+   "seGain": 0,
+   "key": "close_to_your_heart_alt",
+   "ambient": "bq0Room",
+   "peak": 0.0016631894977763295,
+   "end": 0.0016631894977763295,
+   "effect": 0,
+   "air": 0,
+   "starts": [],
+   "cues": []
+  },
+  {
+   "id": 18,
+   "active": true,
+   "seVolumePct": 0,
+   "seGain": 0,
+   "key": "close_to_your_heart_alt",
+   "ambient": "bq0Room",
+   "peak": 0.002740786876529455,
+   "end": 0.002740786876529455,
+   "effect": 0,
+   "air": 0,
+   "starts": [],
+   "cues": []
+  },
+  {
+   "id": 19,
+   "active": true,
+   "seVolumePct": 0,
+   "seGain": 0,
+   "key": "close_to_your_heart_alt",
+   "ambient": "bq0Room",
+   "peak": 0.0038632755167782307,
+   "end": 0.0038632755167782307,
+   "effect": 0,
+   "air": 0,
+   "starts": [],
+   "cues": []
+  },
+  {
+   "id": 20,
+   "active": true,
+   "seVolumePct": 0,
+   "seGain": 0,
+   "key": "close_to_your_heart_alt",
+   "ambient": "bq0Room",
+   "peak": 0.00453204195946455,
+   "end": 0.00453204195946455,
+   "effect": 0,
+   "air": 0,
+   "starts": [],
+   "cues": []
+  },
+  {
+   "id": 21,
+   "active": true,
+   "seVolumePct": 0,
+   "seGain": 0,
+   "key": "close_to_your_heart_alt",
+   "ambient": "bq0Room",
+   "peak": 0.0049088578671216965,
+   "end": 0.0029853698797523975,
+   "effect": 0,
+   "air": 0,
+   "starts": [],
+   "cues": []
+  },
+  {
+   "id": 22,
+   "active": true,
+   "seVolumePct": 0,
+   "seGain": 0,
+   "key": "close_to_your_heart_alt",
+   "ambient": "bq0Room",
+   "peak": 0.0027523397002369165,
+   "end": 0.0026435735635459423,
+   "effect": 0,
+   "air": 0,
+   "starts": [],
+   "cues": []
+  },
+  {
+   "id": 23,
+   "active": true,
+   "seVolumePct": 0,
+   "seGain": 0,
+   "key": "close_to_your_heart_alt",
+   "ambient": "bq0Room",
+   "peak": 0.0021676900796592236,
+   "end": 0.0021676900796592236,
+   "effect": 0,
+   "air": 0,
+   "starts": [],
+   "cues": []
+  },
+  {
+   "id": 24,
+   "active": true,
+   "seVolumePct": 0,
+   "seGain": 0,
+   "key": "close_to_your_heart_alt",
+   "ambient": "bq0Room",
+   "peak": 0.003175019519403577,
+   "end": 0.002619295846670866,
+   "effect": 0,
+   "air": 0,
+   "starts": [],
+   "cues": []
+  },
+  {
+   "id": 25,
+   "active": true,
+   "seVolumePct": 0,
+   "seGain": 0,
+   "key": "close_to_your_heart_alt",
+   "ambient": "bq0Room",
+   "peak": 0.0034832898527383804,
+   "end": 0.0034832898527383804,
+   "effect": 0,
+   "air": 0,
+   "starts": [],
+   "cues": []
+  },
+  {
+   "id": 26,
+   "active": true,
+   "seVolumePct": 0,
+   "seGain": 0,
+   "key": "close_to_your_heart_alt",
+   "ambient": "bq0Room",
+   "peak": 0.0038368653040379286,
+   "end": 0.0038368653040379286,
+   "effect": 0,
+   "air": 0,
+   "starts": [],
+   "cues": []
+  },
+  {
+   "id": 27,
+   "active": true,
+   "seVolumePct": 0,
+   "seGain": 0,
+   "key": "close_to_your_heart_alt",
+   "ambient": "bq0Room",
+   "peak": 0.00476456992328167,
+   "end": 0.00476456992328167,
+   "effect": 0,
+   "air": 0,
+   "starts": [],
+   "cues": []
+  },
+  {
+   "id": 28,
+   "active": true,
+   "seVolumePct": 0,
+   "seGain": 0,
+   "key": "close_to_your_heart_alt",
+   "ambient": "bq0Room",
+   "peak": 0.006973728537559509,
+   "end": 0.004140194039791822,
+   "effect": 0,
+   "air": 0,
+   "starts": [],
+   "cues": []
+  },
+  {
+   "id": 29,
+   "active": true,
+   "seVolumePct": 0,
+   "seGain": 0,
+   "key": "close_to_your_heart_alt",
+   "ambient": "bq0Room",
+   "peak": 0.0046236272901296616,
+   "end": 0.0046236272901296616,
+   "effect": 0,
+   "air": 0,
+   "starts": [],
+   "cues": []
+  },
+  {
+   "id": 30,
+   "active": true,
+   "seVolumePct": 0,
+   "seGain": 0,
+   "key": "close_to_your_heart_alt",
+   "ambient": "bq0Out",
+   "peak": 0.0050999741069972515,
+   "end": 0.003914278000593185,
+   "effect": 0,
+   "air": 0,
+   "starts": [
+    {
+     "step": 43,
+     "duration": 56.99891156462585,
+     "args": [
+      40.83070294784581,
+      38.405723264738604,
+      null
+     ]
+    }
+   ],
+   "cues": [
+    {
+     "step": 43,
+     "k": "nvAmbient",
+     "asset": "none"
+    },
+    {
+     "step": 43,
+     "k": "nvAmbient",
+     "asset": "bq0Out"
+    }
+   ]
+  },
+  {
+   "id": 31,
+   "active": true,
+   "seVolumePct": 0,
+   "seGain": 0,
+   "key": "close_to_your_heart_alt",
+   "ambient": "bq0Out",
+   "peak": 0.005141276400536299,
+   "end": 0.005114365369081497,
+   "effect": 0,
+   "air": 0,
+   "starts": [],
+   "cues": []
+  },
+  {
+   "id": 32,
+   "active": true,
+   "seVolumePct": 0,
+   "seGain": 0,
+   "key": "close_to_your_heart_alt",
+   "ambient": "bq0Room",
+   "peak": 0.004988647066056728,
+   "end": 0.003405286930501461,
+   "effect": 0,
+   "air": 0,
+   "starts": [
+    {
+     "step": 45,
+     "duration": 56.99891156462585,
+     "args": [
+      43.25138321995465,
+      17.461986216851123,
+      null
+     ]
+    }
+   ],
+   "cues": [
+    {
+     "step": 45,
+     "k": "nvAmbient",
+     "asset": "none"
+    },
+    {
+     "step": 45,
+     "k": "nvAmbient",
+     "asset": "bq0Room"
+    }
+   ]
+  },
+  {
+   "id": 33,
+   "active": true,
+   "seVolumePct": 0,
+   "seGain": 0,
+   "key": "close_to_your_heart_alt",
+   "ambient": "bq0Room",
+   "peak": 0.005396943539381027,
+   "end": 0.005269639194011688,
+   "effect": 0,
+   "air": 0,
+   "starts": [],
+   "cues": []
+  },
+  {
+   "id": 34,
+   "active": true,
+   "seVolumePct": 0,
+   "seGain": 0,
+   "key": "close_to_your_heart_alt",
+   "ambient": "bq0Room",
+   "peak": 0.004021567292511463,
+   "end": 0.0028949652332812548,
+   "effect": 0,
+   "air": 0,
+   "starts": [],
+   "cues": []
+  },
+  {
+   "id": 35,
+   "active": true,
+   "seVolumePct": 0,
+   "seGain": 0,
+   "key": "close_to_your_heart_alt",
+   "ambient": "bq0Room",
+   "peak": 0.0054741110652685165,
+   "end": 0.0054741110652685165,
+   "effect": 0,
+   "air": 0,
+   "starts": [],
+   "cues": []
+  },
+  {
+   "id": 36,
+   "active": true,
+   "seVolumePct": 0,
+   "seGain": 0,
+   "key": "close_to_your_heart_alt",
+   "ambient": "bq0Room",
+   "peak": 0.005253439303487539,
+   "end": 0.005253439303487539,
+   "effect": 0,
+   "air": 0,
+   "starts": [],
+   "cues": []
+  },
+  {
+   "id": 37,
+   "active": true,
+   "seVolumePct": 0,
+   "seGain": 0,
+   "key": "close_to_your_heart_alt",
+   "ambient": "bq0Room",
+   "peak": 0.006163368001580238,
+   "end": 0.006163368001580238,
+   "effect": 0,
+   "air": 0,
+   "starts": [],
+   "cues": []
+  },
+  {
+   "id": 38,
+   "active": true,
+   "seVolumePct": 0,
+   "seGain": 0,
+   "key": "close_to_your_heart_alt",
+   "ambient": "bq0Room",
+   "peak": 0.0046406276524066925,
+   "end": 0.0046406276524066925,
+   "effect": 0,
+   "air": 0,
+   "starts": [],
+   "cues": []
+  },
+  {
+   "id": 39,
+   "active": true,
+   "seVolumePct": 0,
+   "seGain": 0,
+   "key": "close_to_your_heart_alt",
+   "ambient": "bq0Room",
+   "peak": 0.005047207232564688,
+   "end": 0.005047207232564688,
+   "effect": 0,
+   "air": 0,
+   "starts": [],
+   "cues": []
+  },
+  {
+   "id": 40,
+   "active": true,
+   "seVolumePct": 0,
+   "seGain": 0,
+   "key": "melo_erfolg_piano",
+   "ambient": "bq0Room",
+   "peak": 0.0032676123082637787,
+   "end": 0,
+   "effect": 0,
+   "air": 0,
+   "starts": [
+    {
+     "step": 53,
+     "duration": 5,
+     "args": [
+      47.58190476190477,
+      0.6561354680907489,
+      null
+     ]
+    },
+    {
+     "step": 53,
+     "duration": 5,
+     "args": [
+      47.72190476190477,
+      1.6337292502716765,
+      null
+     ]
+    },
+    {
+     "step": 53,
+     "duration": 20.427755102040816,
+     "args": [
+      48.5509977324263,
+      0
+     ]
+    },
+    {
+     "step": 53,
+     "duration": 20.845714285714287,
+     "args": [
+      68.55079365079365,
+      0.4079591836734693
+     ]
+    }
+   ],
+   "cues": [
+    {
+     "step": 53,
+     "k": "nvRustle",
+     "asset": null
+    }
+   ]
+  },
+  {
+   "id": 41,
+   "active": true,
+   "seVolumePct": 0,
+   "seGain": 0,
+   "key": "melo_erfolg_piano",
+   "ambient": "bq0Room",
+   "peak": 0,
+   "end": 0,
+   "effect": 0,
+   "air": 0,
+   "starts": [],
+   "cues": []
+  },
+  {
+   "id": 42,
+   "active": true,
+   "seVolumePct": 0,
+   "seGain": 0,
+   "key": "melo_erfolg_piano",
+   "ambient": "bq0Room",
+   "peak": 0,
+   "end": 0,
+   "effect": 0,
+   "air": 0,
+   "starts": [],
+   "cues": []
+  },
+  {
+   "id": 43,
+   "active": true,
+   "seVolumePct": 0,
+   "seGain": 0,
+   "key": "melo_erfolg_piano",
+   "ambient": "bq0Room",
+   "peak": 0.0017404623795300722,
+   "end": 0.0014549318002536893,
+   "effect": 0,
+   "air": 0,
+   "starts": [],
+   "cues": []
+  },
+  {
+   "id": 44,
+   "active": true,
+   "seVolumePct": 0,
+   "seGain": 0,
+   "key": "melo_erfolg_piano",
+   "ambient": "bq0Room",
+   "peak": 0.00036098601412959397,
+   "end": 0.0002738501934800297,
+   "effect": 0,
+   "air": 0,
+   "starts": [],
+   "cues": []
+  },
+  {
+   "id": 45,
+   "active": true,
+   "seVolumePct": 0,
+   "seGain": 0,
+   "key": "melo_erfolg_piano",
+   "ambient": "bq0Room",
+   "peak": 0.0010310749057680368,
+   "end": 0.0010310749057680368,
+   "effect": 0,
+   "air": 0,
+   "starts": [],
+   "cues": []
+  },
+  {
+   "id": 46,
+   "active": true,
+   "seVolumePct": 0,
+   "seGain": 0,
+   "key": "melo_erfolg_piano",
+   "ambient": "bq0Room",
+   "peak": 0.0017943326383829117,
+   "end": 0.001447987975552678,
+   "effect": 0,
+   "air": 0,
+   "starts": [],
+   "cues": []
+  },
+  {
+   "id": 47,
+   "active": true,
+   "seVolumePct": 0,
+   "seGain": 0,
+   "key": "melo_erfolg_piano",
+   "ambient": "bq0Room",
+   "peak": 0.0028823562897741795,
+   "end": 0.0009566121734678745,
+   "effect": 0,
+   "air": 0,
+   "starts": [],
+   "cues": []
+  },
+  {
+   "id": 48,
+   "active": true,
+   "seVolumePct": 0,
+   "seGain": 0,
+   "key": "melo_erfolg_piano",
+   "ambient": "bq0Room",
+   "peak": 0.001915916334837675,
+   "end": 0.0005370218423195183,
+   "effect": 0,
+   "air": 0,
+   "starts": [],
+   "cues": []
+  },
+  {
+   "id": 49,
+   "active": true,
+   "seVolumePct": 0,
+   "seGain": 0,
+   "key": "melo_erfolg_piano",
+   "ambient": "bq0Room",
+   "peak": 0.0027266775723546743,
+   "end": 0.0005168985808268189,
+   "effect": 0,
+   "air": 0,
+   "starts": [],
+   "cues": []
+  },
+  {
+   "id": 50,
+   "active": true,
+   "seVolumePct": 0,
+   "seGain": 0,
+   "key": "melo_erfolg_piano",
+   "ambient": "bq0Room",
+   "peak": 0.002784557407721877,
+   "end": 0.0005594268441200256,
+   "effect": 0,
+   "air": 0,
+   "starts": [],
+   "cues": []
+  },
+  {
+   "id": 51,
+   "active": true,
+   "seVolumePct": 0,
+   "seGain": 0,
+   "key": "melo_erfolg_piano",
+   "ambient": "bq0Room",
+   "peak": 0.00017377280164510012,
+   "end": 0.000156496767885983,
+   "effect": 0,
+   "air": 0,
+   "starts": [],
+   "cues": []
+  },
+  {
+   "id": 52,
+   "active": true,
+   "seVolumePct": 0,
+   "seGain": 0,
+   "key": "melo_erfolg_piano",
+   "ambient": "bq0Room",
+   "peak": 0.00044497480848804116,
+   "end": 0.00044497480848804116,
+   "effect": 0,
+   "air": 0,
+   "starts": [],
+   "cues": []
+  },
+  {
+   "id": 53,
+   "active": true,
+   "seVolumePct": 0,
+   "seGain": 0,
+   "key": "melo_erfolg_piano",
+   "ambient": "bq0Room",
+   "peak": 0.0002312645228812471,
+   "end": 0.0002312645228812471,
+   "effect": 0,
+   "air": 0,
+   "starts": [],
+   "cues": []
+  },
+  {
+   "id": 54,
+   "active": true,
+   "seVolumePct": 0,
+   "seGain": 0,
+   "key": "melo_erfolg_piano",
+   "ambient": "bq0Room",
+   "peak": 0.0041405558586120605,
+   "end": 0.0041405558586120605,
+   "effect": 0,
+   "air": 0,
+   "starts": [],
+   "cues": []
+  },
+  {
+   "id": 55,
+   "active": true,
+   "seVolumePct": 0,
+   "seGain": 0,
+   "key": "melo_erfolg_piano",
+   "ambient": "bq0Out",
+   "peak": 0.007142739370465279,
+   "end": 0.006092419847846031,
+   "effect": 0,
+   "air": 0,
+   "starts": [
+    {
+     "step": 68,
+     "duration": 3.3030839002267576,
+     "args": [
+      61.71124716553288,
+      0,
+      null
+     ]
+    },
+    {
+     "step": 68,
+     "duration": 56.99891156462585,
+     "args": [
+      61.972471655328796,
+      54.23039383448722,
+      null
+     ]
+    },
+    {
+     "step": 68,
+     "duration": 2.2381632653061225,
+     "args": [
+      62.05083900226757,
+      0,
+      null
+     ]
+    }
+   ],
+   "cues": [
+    {
+     "step": 68,
+     "k": "nvAmbient",
+     "asset": "none"
+    },
+    {
+     "step": 68,
+     "k": "nvAmbient",
+     "asset": "bq0Out"
+    },
+    {
+     "step": 68,
+     "k": "fgPlaySeFile",
+     "asset": "audio/se-xmas-door-creak.mp3"
+    },
+    {
+     "step": 68,
+     "k": "fgPlaySeFile",
+     "asset": "audio/se-xmas-steps-wood.mp3"
+    }
+   ]
+  },
+  {
+   "id": 56,
+   "active": true,
+   "seVolumePct": 0,
+   "seGain": 0,
+   "key": "melo_erfolg_piano",
+   "ambient": "bq0Out",
+   "peak": 0.004413196817040443,
+   "end": 0.0018972107209265232,
+   "effect": 0,
+   "air": 0,
+   "starts": [],
+   "cues": []
+  },
+  {
+   "id": 57,
+   "active": true,
+   "seVolumePct": 0,
+   "seGain": 0,
+   "key": null,
+   "ambient": "bq0Out",
+   "peak": 0,
+   "end": 0,
+   "effect": 0,
+   "air": 0,
+   "starts": [],
+   "cues": []
+  },
+  {
+   "id": 58,
+   "active": true,
+   "seVolumePct": 0,
+   "seGain": 0,
+   "key": null,
+   "ambient": "bq0Out",
+   "peak": 0,
+   "end": 0,
+   "effect": 0,
+   "air": 0,
+   "starts": [
+    {
+     "step": 71,
+     "duration": 3.3030839002267576,
+     "args": [
+      67.03151927437641,
+      0,
+      null
+     ]
+    }
+   ],
+   "cues": [
+    {
+     "step": 71,
+     "k": "fgPlaySeFile",
+     "asset": "audio/se-xmas-door-creak.mp3"
+    }
+   ]
+  },
+  {
+   "id": 59,
+   "active": true,
+   "seVolumePct": 0,
+   "seGain": 0,
+   "key": null,
+   "ambient": "bq0Out",
+   "peak": 0,
+   "end": 0,
+   "effect": 0,
+   "air": 0,
+   "starts": [],
+   "cues": []
+  },
+  {
+   "id": 60,
+   "active": true,
+   "seVolumePct": 0,
+   "seGain": 0,
+   "key": null,
+   "ambient": "bq0Out",
+   "peak": 0,
+   "end": 0,
+   "effect": 0,
+   "air": 0,
+   "starts": [
+    {
+     "step": 73,
+     "duration": 4.235306122448979,
+     "args": [
+      69.95142857142856,
+      0,
+      null
+     ]
+    }
+   ],
+   "cues": [
+    {
+     "step": 73,
+     "k": "fgPlaySeFile",
+     "asset": "audio/se-xmas-wind-whistle.mp3"
+    }
+   ]
+  },
+  {
+   "id": 61,
+   "active": true,
+   "seVolumePct": 0,
+   "seGain": 0,
+   "key": null,
+   "ambient": "bq0Out",
+   "peak": 0,
+   "end": 0,
+   "effect": 0,
+   "air": 0,
+   "starts": [],
+   "cues": []
+  },
+  {
+   "id": 62,
+   "active": true,
+   "seVolumePct": 0,
+   "seGain": 0,
+   "key": null,
+   "ambient": "none",
+   "peak": 0,
+   "end": 0,
+   "effect": 0,
+   "air": 0,
+   "starts": [],
+   "cues": [
+    {
+     "step": 75,
+     "k": "nvAmbient",
+     "asset": "none"
+    },
+    {
+     "step": 75,
+     "k": "nvAmbient",
+     "asset": "none"
+    }
+   ]
+  },
+  {
+   "id": 63,
+   "active": true,
+   "seVolumePct": 0,
+   "seGain": 0,
+   "key": null,
+   "ambient": "none",
+   "peak": 0,
+   "end": 0,
+   "effect": 0,
+   "air": 0,
+   "starts": [],
+   "cues": []
+  },
+  {
+   "id": 64,
+   "active": true,
+   "seVolumePct": 0,
+   "seGain": 0,
+   "key": null,
+   "ambient": "none",
+   "peak": 0,
+   "end": 0,
+   "effect": 0,
+   "air": 0,
+   "starts": [],
+   "cues": []
+  },
+  {
+   "id": 65,
+   "active": true,
+   "seVolumePct": 0,
+   "seGain": 0,
+   "key": null,
+   "ambient": "none",
+   "peak": 0,
+   "end": 0,
+   "effect": 0,
+   "air": 0,
+   "starts": [],
+   "cues": []
+  }
+ ]
+}
