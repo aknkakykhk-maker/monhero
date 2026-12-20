@@ -16,6 +16,41 @@ const config = fs.readFileSync(path.resolve(__dirname, '../../monster-hero/src/p
 const {play,watch,copy,grand,moon,choices} = vm.runInContext(config.slice(0,config.indexOf('const emptyRhythmBestRecord')) + `
   ;({play:normalizeRhythmSettings, watch:normalizeRhythmViewOptions, copy:rhythmViewOptionsFromPlay,grand:rhythmStageThemeActive,moon:rhythmMoonBackdrop,choices:rhythmStageChoices})
 `,context);
+// 同じ音の出口で、鑑賞の入・切と音量が演奏と混ざらないことを、発音と実際の利得で確かめる。
+{
+  const se=vm.runInContext('RHYTHM_NOTE_SE_RUNTIME',context);
+  let saved=play({noteSeType:'CLASSIC',noteSeVolume:70}),gain=0;
+  context.localStorage={getItem:key=>{assert.equal(key,'mh_rhythm_settings_v1');return JSON.stringify(saved);}};
+  const param={setValueAtTime(){},exponentialRampToValueAtTime(){}};
+  context.window={AudioContext:class{
+    currentTime=0;
+    createOscillator(){return {frequency:param,connect(){},start(){},stop(){}};}
+    createGain(){return {gain:{...param,setValueAtTime:v=>{gain=v;}},connect(){}};}
+  }};
+  assert.equal(se.play(),true);
+  const normal=gain;
+  assert.ok(normal>0);
+  const mute=se.bindListenSettings(watch({...saved,noteSeEnabled:false}));
+  assert.equal(se.play(),false);
+  assert.equal(se.playClear(),false);
+  const quieter=se.bindListenSettings(watch({...saved,noteSeVolume:20}));
+  mute(); // 前の画面の後片付けが遅れても、今の鑑賞が優先
+  assert.equal(se.play(),true);
+  assert.ok(gain>0&&gain<normal);
+  quieter();
+  assert.equal(se.play(),true);
+  assert.equal(gain,normal);
+  saved={...saved,noteSeEnabled:false};
+  const unbind=se.bindListenSettings(watch({...saved,noteSeEnabled:true}));
+  assert.equal(se.play(),true);
+  context.window.__mhAudioEnabled=false;
+  assert.equal(se.play(),false);
+  context.window.__mhAudioEnabled=true;
+  unbind();
+  assert.equal(se.play(),false);
+  delete context.localStorage;
+  delete context.window;
+}
 for(const normalize of [play,watch,copy]){
   for (const laneStyle of [undefined,null,'',false,'unknown',{}]) {
     const s=normalize({laneStyle,noteSpeed:10});
@@ -155,4 +190,4 @@ for(const [width,height] of [[844,390],[390,844],[1366,768],[1920,480]]){
   assert.equal(view.unpoint(x,y).clientY,y);
 }
 assert.equal(JSON.stringify(note),snapshot);
-console.log('OK  月蝕の既定値、空中と地上の色、左右の手の設定、折り返す帯、傾き、地上と空中の指の位置');
+console.log('OK  演奏と鑑賞の叩く音、月蝕の既定値、空中と地上の色、左右の手の設定、折り返す帯、傾き、地上と空中の指の位置');

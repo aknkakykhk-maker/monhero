@@ -3820,6 +3820,9 @@ const RhythmTapTest = ({
   const lineHeightOverride = lineAdjust && Number.isFinite(Number(lineAdjust.ground)) ? Number(lineAdjust.ground) : null;
   const [effectCap, setEffectCap] = useState(() => rhythmAutoEffectMemory.level);
   const listenView = listenMode && lineAdjust.viewOptions ? lineAdjust.viewOptions : null;
+  React.useLayoutEffect(() => {
+    if (listenView) return RHYTHM_NOTE_SE_RUNTIME.bindListenSettings(listenView);
+  }, [listenView]);
   const listenViewPatchRef = useRef(null);
   listenViewPatchRef.current = listenMode && typeof lineAdjust.onViewPatch === 'function' ? lineAdjust.onViewPatch : null;
   const [listenJudge, setListenJudge] = useState(() => listenView ? listenView.judgmentTextDisplay !== false : rhythmListenFlagRead(RHYTHM_LISTEN_JUDGE_KEY, settingsIn));

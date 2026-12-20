@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: ccb585d0eaf4de71
+// generated-sha256: d604234e84c4d8a2
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -32948,6 +32948,9 @@ const RhythmTapTest=({song,difficulty,settings:settingsIn,bestRecord,monsterEntr
   // 判定とコンボは別々に入/切する(2026-11-24 r1119-162)。覚え先は新しいキー(前のまとめたキーは読むだけ)
   // 鑑賞専用のオプション(r1211-032)があるときは、その値(判定の文字・コンボ数)から始め、入/切を押したらそちらへ書く(前のキーにも今までどおり書く)
   const listenView=listenMode&&lineAdjust.viewOptions?lineAdjust.viewOptions:null;
+  React.useLayoutEffect(()=>{
+    if(listenView)return RHYTHM_NOTE_SE_RUNTIME.bindListenSettings(listenView);
+  },[listenView]);
   const listenViewPatchRef=useRef(null);listenViewPatchRef.current=listenMode&&typeof lineAdjust.onViewPatch==='function'?lineAdjust.onViewPatch:null;
   const [listenJudge,setListenJudge]=useState(()=>listenView?listenView.judgmentTextDisplay!==false:rhythmListenFlagRead(RHYTHM_LISTEN_JUDGE_KEY,settingsIn));
   const [listenCombo,setListenCombo]=useState(()=>listenView?listenView.comboDisplay!==false:rhythmListenFlagRead(RHYTHM_LISTEN_COMBO_KEY,settingsIn));

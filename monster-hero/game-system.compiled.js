@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 6c1ba08243311b6c
+// source-sha256: 511db074d540eb4e
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -54633,6 +54633,9 @@ const RhythmTapTest = ({
   const lineHeightOverride = lineAdjust && Number.isFinite(Number(lineAdjust.ground)) ? Number(lineAdjust.ground) : null;
   const [effectCap, setEffectCap] = useState(() => rhythmAutoEffectMemory.level);
   const listenView = listenMode && lineAdjust.viewOptions ? lineAdjust.viewOptions : null;
+  React.useLayoutEffect(() => {
+    if (listenView) return RHYTHM_NOTE_SE_RUNTIME.bindListenSettings(listenView);
+  }, [listenView]);
   const listenViewPatchRef = useRef(null);
   listenViewPatchRef.current = listenMode && typeof lineAdjust.onViewPatch === 'function' ? lineAdjust.onViewPatch : null;
   const [listenJudge, setListenJudge] = useState(() => listenView ? listenView.judgmentTextDisplay !== false : rhythmListenFlagRead(RHYTHM_LISTEN_JUDGE_KEY, settingsIn));

@@ -3166,7 +3166,15 @@ const RHYTHM_NOTE_SE_RUNTIME=(()=>{
       emptyEnabled:typeof value?.noteSeEmptyEnabled==='boolean'?value.noteSeEmptyEnabled:true,
     };
   };
+  // 鑑賞中は、その画面の「叩く音」を使う。演奏の保存値や読み込み済みの値には触れない。
+  let listenSettings=null;
+  const bindListenSettings=value=>{
+    const current=settingsFrom(value);
+    listenSettings=current;
+    return ()=>{if(listenSettings===current)listenSettings=null;};
+  };
   const readSettings=()=>{
+    if(listenSettings)return listenSettings;
     if(typeof localStorage==='undefined')return cachedSettings;
     let raw=null;
     try{raw=localStorage.getItem('mh_rhythm_settings_v1');}catch{return cachedSettings;}
@@ -3785,7 +3793,7 @@ const RHYTHM_NOTE_SE_RUNTIME=(()=>{
     });
     return true;
   };
-  return {warm,wake,prepare,play,playClear,playAccent,playFlick,playMonster,playSky,playTick,preview,playEmpty,beginInputGroup,markInputGroupHandled,recentNoteSe,endInputGroup,playFullCombo,playNewRecord,playResultCount,playCue,holdSync,holdStopAll,_holdVoiceCount:()=>holdVoices.size,_readSettings:readSettings};
+  return {warm,wake,prepare,bindListenSettings,play,playClear,playAccent,playFlick,playMonster,playSky,playTick,preview,playEmpty,beginInputGroup,markInputGroupHandled,recentNoteSe,endInputGroup,playFullCombo,playNewRecord,playResultCount,playCue,holdSync,holdStopAll,_holdVoiceCount:()=>holdVoices.size,_readSettings:readSettings};
 })();
 
 // 途中追従判定(暫定値。実機確認のうえで調整する)。
