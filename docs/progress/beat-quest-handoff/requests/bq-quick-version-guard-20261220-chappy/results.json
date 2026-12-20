@@ -1,0 +1,33 @@
+{
+  "passed": 27,
+  "cases": [
+    "not moved: payouts refused",
+    "writer first: pre-cutover buy commits",
+    "cutover second accepts completed old write",
+    "preserves old accepted spend at boundary",
+    "real rollout without clean evidence remains off",
+    "reserved old pickup existed before migration",
+    "cutover first succeeds",
+    "queued old pickup rejected on lock acquisition",
+    "late old buy before effects",
+    "late old pickup before effects",
+    "old UI does not grant buy/pickup; reload prompt",
+    "old rejected actions did not mutate anything",
+    "new active build after reload can buy",
+    "new active build after reload can pick up",
+    "only new operations applied",
+    "known-empty-origin control remains production OFF",
+    "repeat cutover cannot reset generation or state",
+    "unguarded legacy preflight starts empty",
+    "a named lock did not stop a pre-guard writer",
+    "new snapshot does not merge old raw values",
+    "pre-guard traffic keeps payout off",
+    "no lock support fails closed",
+    "no lock does not change balance",
+    "failed local commit does not acknowledge buy",
+    "quota failure did not mutate record",
+    "corrupt record cannot approve cutover",
+    "corrupt record cannot approve payout"
+  ],
+  "productionPayout": false
+}
