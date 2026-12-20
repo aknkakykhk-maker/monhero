@@ -88,10 +88,11 @@ const CHANGELOG = [
     ],
   },
   {
-    date: "2026-12-20 05:24", type:'update', group:'success', title:'モンヒロサクセスでフロリエルを育てられるようになりました', status:'new', helpId:'success-start',
+    date: "2026-12-20 19:06", seenAliases:['update-1wvyemx'], type:'update', group:'success', title:'モンヒロサクセスでフロリエルを育てられるようになりました', status:'new', helpId:'success-start',
     items:[
       'フロリエルを持っていれば、育てるモンスターに選んで育成を始められます。',
       '大会ではフロリエルの技の名前・動き・効果音で戦います。',
+      '大会の試合では、待っている間は雪うさぎの姿で、技を撃つときだけ変身します。',
       '育て終えたフロリエルは、ほかのモンスターと同じようにマスモンボックスや記録に残ります。',
       '染色はモンヒロサクセスの6つの部位までです。',
     ],
