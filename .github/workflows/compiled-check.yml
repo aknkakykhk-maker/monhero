@@ -196,11 +196,26 @@ jobs:
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 150
+    permissions:
+      contents: read
+      issues: read
     strategy:
       fail-fast: false
       matrix:
         shard: [1, 2, 3, 4]
     steps:
+      # 先に読み取り専用で一覧を取得し、PR のコードには認証情報を渡さない。
+      - name: 比較用に main の修正依頼を取得
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -o pipefail
+          file="$RUNNER_TEMP/main-repairs.json"
+          if gh api --paginate "repos/$GITHUB_REPOSITORY/issues?creator=github-actions%5Bbot%5D&state=open&per_page=100" | jq -s 'add // []' > "$file.tmp"; then
+            mv "$file.tmp" "$file"
+          else
+            echo "::warning::main の修正依頼を取得できません。検査は従来どおり実行します。"
+          fi
       # 取ってくる段が毎回 5〜13 分かかっていた(全部の枝の、全部の履歴の中身)。2026-12-08 r1207-012 追記3 社長の選択で短くする:
       # 履歴(コミットと木)は今までどおり全部取り、ファイルの中身(blob)は使うときだけ取る(git log・古い版を読む検査もそのまま動く)
       - uses: actions/checkout@v4
@@ -219,7 +234,7 @@ jobs:
           path: |
             ~/.cache/ms-playwright
             ~/apt-debs
-          key: pw-apt-${{ runner.os }}-${{ hashFiles('tools/package-lock.json') }}
+          key: pw-apt-${{ runner.os }}-ffmpeg-${{ hashFiles('tools/package-lock.json') }}
           restore-keys: pw-apt-${{ runner.os }}-
       - name: Install tool dependencies with the browser
         working-directory: tools
@@ -231,18 +246,17 @@ jobs:
           sudo mkdir -p /opt/pw-browsers
           sudo ln -sf "$(node -e "console.log(require('playwright').chromium.executablePath())")" /opt/pw-browsers/chromium
           # python3-numpy: 絵の縁の検査(assistant/art-edge-check.py など python の道具)が使う。無いと import で落ちていた(2026-12-09 #9378)
-          sudo apt-get install -y --no-install-recommends fonts-ipafont-gothic fonts-wqy-zenhei python3-numpy >/dev/null
+          sudo apt-get install -y --no-install-recommends fonts-ipafont-gothic fonts-wqy-zenhei python3-numpy ffmpeg >/dev/null
           python3 -c "import numpy; print('numpy', numpy.__version__)"
           mkdir -p ~/apt-debs && cp /var/cache/apt/archives/*.deb ~/apt-debs/ 2>/dev/null || true
-      - name: 新曲の音量検査に使う ffmpeg を確認
-        env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+      # 音量検査は新曲以外のPRと夜間でも選ばれる。配分前にすべての台で確かめる。
+      - name: 音量検査に使う ffmpeg を確認
         run: |
-          if ! git diff --quiet "$BASE_SHA"...HEAD -- monster-hero/data/rhythm-mode.js monster-hero/rhythm-charts; then
-            command -v ffmpeg || sudo apt-get install -y --no-install-recommends ffmpeg
-            ffmpeg -version
-          fi
+          command -v ffmpeg
+          ffmpeg -version
       - name: Run this shard of the checks the change selects
+        env:
+          MH_MAIN_REPAIRS_FILE: ${{ runner.temp }}/main-repairs.json
         run: node tools/run-checks.js --changed --full --fresh --base "${{ github.event.pull_request.base.sha }}" --shard ${{ matrix.shard }}/4 --json wide-checks-shard-${{ matrix.shard }}.json
       - name: Keep the shard results
         if: always()
@@ -372,7 +386,7 @@ jobs:
           path: |
             ~/.cache/ms-playwright
             ~/apt-debs
-          key: pw-apt-${{ runner.os }}-${{ hashFiles('tools/package-lock.json') }}
+          key: pw-apt-${{ runner.os }}-ffmpeg-${{ hashFiles('tools/package-lock.json') }}
           restore-keys: pw-apt-${{ runner.os }}-
       - name: Install tool dependencies with the browser
         working-directory: tools
@@ -383,9 +397,14 @@ jobs:
           sudo mkdir -p /opt/pw-browsers
           sudo ln -sf "$(node -e "console.log(require('playwright').chromium.executablePath())")" /opt/pw-browsers/chromium
           # python3-numpy: 絵の縁の検査(assistant/art-edge-check.py など python の道具)が使う。無いと import で落ちていた(2026-12-09 #9378)
-          sudo apt-get install -y --no-install-recommends fonts-ipafont-gothic fonts-wqy-zenhei python3-numpy >/dev/null
+          sudo apt-get install -y --no-install-recommends fonts-ipafont-gothic fonts-wqy-zenhei python3-numpy ffmpeg >/dev/null
           python3 -c "import numpy; print('numpy', numpy.__version__)"
           mkdir -p ~/apt-debs && cp /var/cache/apt/archives/*.deb ~/apt-debs/ 2>/dev/null || true
+      # 音量検査は新曲以外のPRと夜間でも選ばれる。配分前にすべての台で確かめる。
+      - name: 音量検査に使う ffmpeg を確認
+        run: |
+          command -v ffmpeg
+          ffmpeg -version
       - name: Run this shard of all checks
         run: node tools/run-checks.js --area all --fresh --parallel 2 --shard ${{ matrix.shard }}/4 --json wide-checks-shard-${{ matrix.shard }}.json
       - name: Keep the shard results

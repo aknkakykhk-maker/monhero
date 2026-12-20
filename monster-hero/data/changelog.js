@@ -35,6 +35,13 @@
 // 迷ったら「公開初日に遊ぶ人がこれを読んで意味が分かるか」で決める。
 const CHANGELOG = [
   {
+    date: "2026-12-20 17:31", type:'fix', group:'masu', title:'変身前のフロリエルの染め分けを直しました', status:'new', helpId:'dye',
+    items:[
+      '耳と翼、リボンと前髪の境目に、隣の色がはみ出すところを直しました。光の輪の下側もリボンと同じ色に染まります。',
+      'すでに染めているフロリエルにも反映されます。染め直す必要はありません。',
+    ],
+  },
+  {
     // 特別編の音と表情(コーデックスの試作 xmas-special-sound-20261220-0154・xmas-special-expression-20261220-0211)。事件簿の決まりどおり中身は細かく書かない
     date: "2026-12-20 15:25", seenAliases:['update-1q2u5iv'], type:'update', group:'event', title:'『光の輪に花が咲くまで』の音の演出を調整しました', status:'new',
     items:[
