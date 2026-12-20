@@ -2,6 +2,7 @@
 'use strict';
 const assert = require('node:assert/strict');
 const { loadRuntimeSongs } = require('./rhythm-chart-level');
+const { measureEclipse, eclipseSummary } = require('./rhythm-eclipse-report');
 const { countsOf } = require('./rhythm-chart-hand-rules');
 const { charts } = require('./rhythm-chart-hand-rules-baseline.json');
 
@@ -23,7 +24,8 @@ function checkSong(runtime, id) {
       assert.ok(charts[key],key+' 手の決まりの控えがありません');
       for (const [rule,n] of Object.entries(counts)) assert.ok(n<=(charts[key][rule]||0),key+' '+rule+' '+n);
     }
-    console.log('OK '+key+' '+notes.length+' ノーツ');
+    const eclipse=measureEclipse(runtime, chart, song.playDurationMs);
+    console.log('OK '+key+' '+notes.length+' ノーツ　'+eclipseSummary(eclipse));
   }
 }
 

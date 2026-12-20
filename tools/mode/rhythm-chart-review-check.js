@@ -31,6 +31,11 @@ const track='rose_short',dir=fs.mkdtempSync(path.join(os.tmpdir(),'mh-review-'))
 try{
   const g=run('rhythm-chart-v3-generate.js',['--write','--output-dir',dir]),f=run('rhythm-chart-v2-step7-autofix.js',['--source','v3','--input-dir',dir,'--write','--output-dir',dir]);
   ok('生成と自動修正が通る',g.status===0&&f.status===0,String(g.stderr||f.stderr||'').slice(-200));
+  const inspected=run('rhythm-chart-review.js',['--dir',dir,'--json']);
+  const report=inspected.status===0?JSON.parse(inspected.stdout):{};
+  ok('下書きの点検で5難易度の月蝕を自動計測し、地上のMASTERでも傾く',
+    R.DIFFS.slice(0,5).every(d=>report[d]?.eclipse?.movingMs>=0)&&report.MASTER.eclipse.visibleMs>0,
+    inspected.stderr||JSON.stringify(report.MASTER?.eclipse));
   const shape=()=>JSON.stringify(R.DIFFS.slice(0,5).map(d=>JSON.parse(fs.readFileSync(path.join(dir,`rose-short-v3-fixed-${d.toLowerCase()}.json`),'utf8')).notes.map(n=>[n.grid,n.type,n.subLaneWidth,n.durationGrids||0]).sort((a,b)=>a[0]-b[0]||String(a).localeCompare(String(b)))));
   const shape0=shape(),m=run('rhythm-chart-flow-fix.js',['--dir',dir,'--mode','must','--write']);
   const a=R.reviewOf(R.loadAuthoring(track,{dir}));

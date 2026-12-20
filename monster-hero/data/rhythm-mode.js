@@ -105087,12 +105087,14 @@ const RHYTHM_PREPARE_KEY='mh_rhythm_prepare_v1';
 const rhythmPreparePreference=()=>{try{if(typeof localStorage==='undefined')return '';const v=localStorage.getItem(RHYTHM_PREPARE_KEY);return v==='on'||v==='off'?v:'';}catch{return '';}};
 const rhythmPrepareSetPreference=value=>{const next=value==='on'||value==='off'?value:'';try{if(typeof localStorage!=='undefined'){if(next)localStorage.setItem(RHYTHM_PREPARE_KEY,next);else localStorage.removeItem(RHYTHM_PREPARE_KEY);}}catch{}return next;};
 const rhythmPrepareActive=()=>rhythmPreparePreference()!=='off';
-// 演奏・鑑賞に共通の描画方式。背景の絵とは独立。設定に値がない場合も月蝕で始める。
+// 演奏・鑑賞に共通の描画方式。背景の絵とは独立。
+// 端末の「動きを減らす」は未設定のときの初期値にだけ反映する。選び直したらその値を使う。
+const RHYTHM_INITIAL_LANE_STYLE=typeof window!=='undefined'&&window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches
+  ?'ECLIPSE_STILL':'ECLIPSE';
 const RHYTHM_ECLIPSE_ART='images/rhythm-look/eclipse.webp?v=249e95fcef39';
 const rhythmEclipseOn=settings=>settings?.laneStyle!=='CLASSIC';
-// 「見てみる」と演奏、設定の説明で固定条件をそろえる。
-const rhythmEclipseCanMove=settings=>rhythmEclipseOn(settings)&&settings?.laneStyle!=='ECLIPSE_STILL'&&!settings?.lightweightMode&&
-  settings?.effectAmount!=='MINIMAL'&&!(typeof window!=='undefined'&&window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
+// 演奏・鑑賞・観戦で共通。軽量モードや演出量を変えても選んだ描画方式を守る。
+const rhythmEclipseCanMove=settings=>rhythmEclipseOn(settings)&&settings?.laneStyle!=='ECLIPSE_STILL';
 // 白い芯の始点・終点と同じ時刻に、板と指元の光も切り替える。帯の境界は通常の±45msのまま。
 // 画像は地上と空中の2色だけを焼き置きし、移行中の色を際限なく覚えない。
 const rhythmEclipseSlideKind=(note,ms,hand)=>{
@@ -105112,7 +105114,8 @@ const rhythmTraceSlideQuad=(pen,l0,r0,y0,l1,r1,y1,align)=>{
 // 月蝕。指が左右へ移る長いスライドに合わせて、譜面ごとにカメラの傾きを作る。
 // 50ms 刻みで前後をならしておく。時刻だけで決まるため一時停止や鑑賞の早送りでも同じ角度。
 // 地上・空中・帯・光は同じ行列。X と画面中央の高さは不変。HUD とサイドのマスモンは動かさない。
-const rhythmEclipseCamera=notes=>{
+// 傾きの計算は新曲の譜面点検でも使う。描画する要素や端末の設定は持たない。
+const rhythmEclipseSlopeFor=notes=>{
   const slides=(notes||[]).filter(n=>n.type==='SLIDE'&&n.endTimeMs>n.timeMs&&n.slidePoints?.length);
   if(!slides.length)return null;
   const hasSky=rhythmChartHasSky(notes);
@@ -105139,6 +105142,16 @@ const rhythmEclipseCamera=notes=>{
       if(k>=0&&k<target.length)curve[i]+=target[k]/Math.max(1,weight[k])*(8-Math.abs(j))/64;
     }
   }
+  return (t,rect,ground,lift)=>{
+    const k=Math.max(0,t/step),i=Math.floor(k),v=(curve[i]||0)*(1-k+i)+(curve[i+1]||0)*(k-i);
+    const sky=ground-(hasSky?lift:0);
+    const limit=Math.max(0,Math.min(.051,1-ground-.015,sky-.015));
+    return Math.round(v*Math.min(.065,limit*2*rect.height/rect.width)*10000)/10000;
+  };
+};
+const rhythmEclipseCamera=notes=>{
+  const slopeAt=rhythmEclipseSlopeFor(notes);
+  if(!slopeAt)return null;
   // 演奏面全体に継承されるCSS変数を毎コマ変更すると、静止中のHUDやマスモンまで
   // スタイルを計算し直す。動くレイヤーだけ覚え、合成用のtransformだけを変える。
   const selector='[data-rhythm-lane-svg],[data-eclipse-air],[data-rhythm-note-canvas],[data-rhythm-hit-layer],[data-rhythm-lane-cover],[data-rhythm-judgment-band]';
@@ -105154,10 +105167,7 @@ const rhythmEclipseCamera=notes=>{
     draw(area,t,rect){
       if(!area||!(rect?.width>0&&rect.height>0))return;
       centerX=rect.left+rect.width/2;
-      const k=Math.max(0,t/step),i=Math.floor(k),v=(curve[i]||0)*(1-k+i)+(curve[i+1]||0)*(k-i);
-      const ground=RHYTHM_JUDGMENT_LINE_Y.ratio,sky=ground-(hasSky?RHYTHM_SKY_LIFT.ratio:0);
-      const limit=Math.max(0,Math.min(.051,1-ground-.015,sky-.015));
-      const a=Math.round(v*Math.min(.065,limit*2*rect.height/rect.width)*10000)/10000;
+      const a=slopeAt(t,rect,RHYTHM_JUDGMENT_LINE_Y.ratio,RHYTHM_SKY_LIFT.ratio);
       if(root!==area||count!==area.childElementCount||planes.some(el=>!el.isConnected)){
         root=area;count=area.childElementCount;
         planes=Array.from(area.querySelectorAll(selector));
