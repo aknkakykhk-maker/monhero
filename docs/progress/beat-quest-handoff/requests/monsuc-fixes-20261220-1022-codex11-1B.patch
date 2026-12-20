@@ -160,7 +160,7 @@ index 4c2cdf4..ed66b37 100644
  .msx .v-ft{height:auto;min-height:52px;padding-top:4px;padding-bottom:4px}
  .msx .v-ft button{min-height:44px}
 diff --git a/monster-hero/src/parts/56-monhero-success-main.jsx b/monster-hero/src/parts/56-monhero-success-main.jsx
-index 1445577..3fdb1e6 100644
+index 1445577..d5451f8 100644
 --- a/monster-hero/src/parts/56-monhero-success-main.jsx
 +++ b/monster-hero/src/parts/56-monhero-success-main.jsx
 @@ -774,7 +774,7 @@ function MsxPlay({ run, setRun, onPause, onQuit, callNameOf, bondLvOf, debug, on
@@ -192,7 +192,7 @@ index 1445577..3fdb1e6 100644
        {foot}
        {askLeave ? <div className="msx-ov msx-fade" data-msx-leave-ask><div className="msx-sheet">
          <div style={{ fontSize: 13, fontWeight: 900, lineHeight: 1.6 }}>決定していない振り分けがあります。戻ると、その分は消えます(能力ポイントは減りません)</div>
-@@ -1546,7 +1546,76 @@ function MsxPlayMergeRow({ pp, s }) {
+@@ -1546,7 +1546,75 @@ function MsxPlayMergeRow({ pp, s }) {
      {ly ? <span>🤝 忠誠 <b className={ly > 0 ? 'pu' : 'pn'}>{sg(ly)}</b></span> : null}
    </div>);
  }
@@ -215,7 +215,6 @@ index 1445577..3fdb1e6 100644
 +  const move = (to) => {
 +    if (to > index && typeof SuccessSound !== 'undefined') {
 +      if (aid === 'mua' && ep === 3 && to === 1) SuccessSound.sfx('sparkle');
-+      if (aid === 'kiki' && ep === 1 && to === 4) SuccessSound.sfx('hit');
 +      if (aid === 'atsu' && ep === 1 && to === 2) SuccessSound.sfx('step');
 +    }
 +    setIndex(to);
@@ -270,7 +269,7 @@ index 1445577..3fdb1e6 100644
    const { SUC } = msxSuc;
    const s = run.s;
    const se = msxSuc.script;
-@@ -1558,7 +1627,20 @@ function MsxEvent({ run, setRun, v, ev, ctx, bondLv, onDone }) {
+@@ -1558,7 +1626,20 @@ function MsxEvent({ run, setRun, v, ev, ctx, bondLv, onDone }) {
    // 図鑑の id(56-monsuc-dex.jsx): 助手のお話は story.<助手>.ep1〜4 / special、ほかは表の id
    const seenId = isStory ? `story.${s.aid}.${o.ep === 'special' ? 'special' : `ep${o.ep}`}` : view ? view.id : null;
    const [info, setInfo] = useState(null); // 「ℹ」で開いている選択肢
@@ -292,7 +291,7 @@ index 1445577..3fdb1e6 100644
    const isUniq = !isStory && !!view && view.kind === 'uniq'; // 助手の固有イベント(56-monhero-success-arc.jsx・data/monhero-success-arc.js)
    const scene = isStory ? (se && se.SCENE ? se.SCENE.story(s.aid, o.ep) : `scn.${s.aid}.ep${o.ep}`) : view && view.lines;
    // 拾い物・おすそわけ(ev.daily.find / ev.team.kin・r1113-037): もらう物の名前を台本の {item} へ。もらったかは芯の印 gift_<種類> がこのターンか
-@@ -1574,16 +1656,20 @@ function MsxEvent({ run, setRun, v, ev, ctx, bondLv, onDone }) {
+@@ -1574,16 +1655,21 @@ function MsxEvent({ run, setRun, v, ev, ctx, bondLv, onDone }) {
    const partyNarr = guestLines.length ? ((evOf(`${view.id}.party`) || { lines: [] }).lines.filter((l) => l.who === 'narr')) : [];
    const main = guestLines.length && partyNarr.length ? { ...main0, lines: [...partyNarr, ...guestLines, ...main0.lines.filter((l) => l.who !== 'narr')] } : main0;
    const santa = !isStory && !!view && /^ev\.season\.xmas[123]$/.test(view.id); // クリスマスは助手が出る(サンタ服のある助手はサンタ服・無い助手はいつもの絵。msxSantaBody)
@@ -306,6 +305,7 @@ index 1445577..3fdb1e6 100644
 +      locked.current = true;
        const r = SUC.storyStep(s, c); if (!r.out || !r.out.ok) { onDone(run); return; }
 +      if (choices.length && typeof msxSeenMark === 'function') msxSeenMark(seenId, c);
++      if (s.aid === 'kiki' && r.out.ep === 1 && typeof SuccessSound !== 'undefined') SuccessSound.sfx('hit');
 +      if (r.out.ep === 'special') { onDone({ ...run, s: r.state }); return; }
        const tail = r.out.ep === 4 && r.out.end ? `${scene}.${r.out.end}` : `${scene}.${c}`;
        setRun({ ...run, s: r.state, out: { ...o, picked: { scenes: [tail], before: s.stats, delta: r.out.delta || null, branch: !!r.out.branch, ...(r.out.ax3 || r.out.ax3End ? { ax3: 1, axc: c, ...(r.out.ax3End ? { ax3End: r.out.ax3End } : {}) } : {}), ...(s.ar3 === 1 ? { arc: c } : {}), hp0: s.hp, st0: s.stress, ...gfxSnap(s) } } }); // r1115-056: 動いた数・結末の分かれ道も出す

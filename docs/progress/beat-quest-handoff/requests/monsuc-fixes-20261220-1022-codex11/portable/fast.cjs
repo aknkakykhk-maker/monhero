@@ -297,9 +297,13 @@ async function runCase({
         const button = opts()[expectedChoices.findIndex(c => c.c === ch)];
         const bb = button.getBoundingClientRect();
         if (!button.contains(document.elementFromPoint(bb.x + bb.width / 2, bb.y + bb.height / 2))) notes.push('opt needs scroll ' + l.id);
+        const rock = aid === 'kiki' && ep === 1;
+        if (rock) assert(window.rockHits === 0, 'impact before choice');
         click(button);
+        if (rock) assert(window.rockHits === 1, 'impact at choice');
       } else if (!last || before) next();
     }
+    if (aid === 'kiki' && ep === 1) assert(window.rockHits === 1, 'impact repeated');
     await msxSaveWait();
     const save = JSON.parse(localStorage.getItem('mh_monsuc_run_v1'));
     for (const k of ['turn', 'stats', 'storyEnd', 'astory', 'ax3', 'aidBond', 'hp', 'stress']) assert(JSON.stringify(save.s[k]) === JSON.stringify(expected[k]), 'save ' + k + ' got ' + JSON.stringify(save.s[k]) + ' wanted ' + JSON.stringify(expected[k]));
@@ -349,6 +353,13 @@ async function main() {
     const origin = 'http://127.0.0.1:' + app.address().port;
     for (const w of [390, 320, 844]) {
       const p = await openStory(browser, origin, w);
+      await p.evaluate(() => {
+        const play = SuccessSound.sfx;
+        SuccessSound.sfx = function(key, ...args) {
+          if (key === 'hit') window.rockHits++;
+          return play.call(this, key, ...args);
+        };
+      });
       const retry = w !== 320;
       if (retry) await p.route(new URL('/monster-hero/data/monhero-success-script-atsu.js', p.url()).href, async r => {
         await new Promise(ok => setTimeout(ok, 280));
@@ -358,6 +369,7 @@ async function main() {
       });
       const rows = [];
       for (const aid of ['mua', 'atsu', 'kiki']) for (const ep of [1, 2, 3, 4, 'special']) for (const ch of ep === 'special' ? ['a'] : ['a', 'b']) {
+        await p.evaluate(() => { window.rockHits = 0; });
         const r = await p.evaluate(runCase, {
           aid,
           ep,
