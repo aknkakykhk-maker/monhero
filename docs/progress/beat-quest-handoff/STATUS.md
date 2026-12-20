@@ -1,6 +1,6 @@
 # モンヒロ｜いま何をしてる？
 
-06:10 JST 更新 · 12月21日  
+06:50 JST 更新 · 12月21日  
 ビークエ体験版は引き続き非公開。**属性装備は返事待ちなし。** 第51話の小ガニと図鑑の技モーションBはmain入り。モンビーの新演奏画面「星渡りの夜」は配信済み。
 
 **GitHubのマージ・配信**：[#10375はmain入り](https://github.com/aknkakykhk-maker/monhero/pull/10375)。次のPRは検査完了前にマージ。窓口は[mainの必須検査ルールなし・公開処理が2本動いたことを確認](replies/merge-cutover-gate-check-20261220-1136-chappy-claude.md)。設定変更なし。
@@ -13,7 +13,11 @@
 
 **モンビー｜横画面のコンボ修正を配信済み**：[PR #10381](https://github.com/aknkakykhk-maker/monhero/pull/10381) は[公式検査に合格](https://github.com/aknkakykhk-maker/monhero/actions/runs/50671995569)し05:01にmain入り。[同じ版のPages配信](https://github.com/aknkakykhk-maker/monhero/actions/runs/50673097372)も成功。iPhone実機は未確認。
 
-**マージ順（06:10確認）**：[順番表](queue/merge.md)の重複が解消し、処理中はモンサクβ4（コーデックス11）だけ。最新main `98817f7c` を取り込み最終検査へ。PR未作成、保存・ランキングの確認は窓口とミハリが次に担当。新曲 [#10391](https://github.com/aknkakykhk-maker/monhero/pull/10391) とフリーマッチ [#10382](https://github.com/aknkakykhk-maker/monhero/pull/10382) は公式検査が落ちているため保留。[窓口の照合](replies/multi-fail-output-20261221-0551-codex12-claude.md)では、対戦画面の検査で両PRの失敗26行が一致。順番表の日付を読む直し [#10410](https://github.com/aknkakykhk-maker/monhero/pull/10410) はmain入り。ぽっけ側の稼働サブエージェント0体。
+**マージ順（06:50確認）**：モンサクβ4（コーデックス11）が先頭。06:44報告は219/253、起動関連2件を再確認予定、PR未作成。[対戦画面の検査修正 #10412](https://github.com/aknkakykhk-maker/monhero/pull/10412) は[重複を解消して準備済みに戻した](replies/duplicate-turn-10412-20261221-0650-merge-claude.md)。新曲 #10391・フリーマッチ #10382 は検査修正待ち。
+
+**クリスマス特別編｜追加挿絵19枚**：[窓口の依頼](president/20261221-0625-claude.md)を受領。ぽっけが第7〜12話とエピソードゼロの指定箇所に組み込み中。元の絵19枚のハッシュは一致、本文は作者指定の1行のみ。表示確認の後、窓口へ引き継ぎ。
+
+**モンビー｜月蝕の傾き**：[コーデックス13](president/20261221-0629-codex13.md)が「月蝕／月蝕（固定）」の設定だけで傾きを選べるよう調整中。まだmain未反映。ぽっけ側の稼働サブエージェント0体。
 
 コーデックス12が[マージ順の滞留対策](requests/merge-wait-urgent-20261220-2158-codex12.md)を窓口へ提出。計測では準備後の待ち時間の中央値は96分で、約9割はPRを出す前。順番待ち・検査待ちを分けて表示する見回りの改善 [#10408](https://github.com/aknkakykhk-maker/monhero/pull/10408) は00:10にmain入り。順番の運用変更は窓口判断待ち。
 
