@@ -28,6 +28,23 @@ const check = (name, ok, detail = '') => {
 };
 const has = (needle) => source.includes(needle);
 
+// セリフごとに本体を読み直さず、先頭が合う位置でだけ全文を照合する。
+// includes と同じく UTF-16 の位置を使う。絵文字や正規表現の記号もそのまま比べる。
+function containsAnyLine(text, lines) {
+  if (lines.some(line => typeof line !== 'string' || !line)) return lines.some(line => text.includes(line));
+  const byFirst = new Map();
+  for (const line of lines) {
+    const first = line.charCodeAt(0);
+    if (!byFirst.has(first)) byFirst.set(first, []);
+    byFirst.get(first).push(line);
+  }
+  for (let i = 0; i < text.length; i++) {
+    const candidates = byFirst.get(text.charCodeAt(i));
+    if (candidates && candidates.some(line => text.startsWith(line, i))) return true;
+  }
+  return false;
+}
+
 // --- ① 助手の定義 ---
 const ctx = {};
 vm.createContext(ctx);
@@ -244,7 +261,7 @@ check('チュートリアルの台本はデータで持つ', (() => {
 check('チュートリアルの本文をJSXへ直接書いていない', (() => {
   const c = {}; require('vm').createContext(c);
   require('vm').runInContext(assistantsSrc + ';globalThis.__t=ASSISTANT_TUTORIAL;', c);
-  return c.__t.every(p => !source.includes(p.t));
+  return !containsAnyLine(source, c.__t.map(p => p.t));
 })());
 // はじめての設定(名前・アイコン)から、そのまま村の案内へ続く1本の流れにする
 check('はじめての設定のセリフもデータで持つ', (() => {
@@ -488,7 +505,7 @@ check('ほかの画面は scene を渡すだけで使える', /const sceneDef = 
 // 直に書くと、直すときに全画面を探し回ることになる。data/assistants.js に集約しておく
 check('セリフをJSXへ直接書いていない', (() => {
   const texts = SCENES.flatMap(([, s]) => allLines(s).map(l => l.t));
-  return texts.every(t => !source.includes(t));
+  return !containsAnyLine(source, texts);
 })());
 check('画像のパスをJSXへ直接書いていない', !/images\/assistant\//.test(source));
 // HOME の作り直し(2026-11-17)で、吹き出しは上の帯の下に流れで置く形(position:relative)になった。
