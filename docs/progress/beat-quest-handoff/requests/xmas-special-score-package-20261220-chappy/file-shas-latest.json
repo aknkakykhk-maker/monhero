@@ -1,0 +1,62 @@
+{
+  "monster-hero/asset-manifest.json": {
+    "before": "c9accb83230342adf22cb46656429b40b7e4f00b",
+    "after": "86bb6e483c5f78c288ca76d40b8a3d1ee0b2b89f"
+  },
+  "monster-hero/data/assistant-chat-digest.json": {
+    "before": "5825d6e328a1c8fd90ad18f42da85e819a78f09a",
+    "after": "1cf33f661f77f0ff3e8edea168f473ed8c906486"
+  },
+  "monster-hero/data/changelog.js": {
+    "before": "cbfedac6d005d6016fb88c50b2bde56b10c05a0d",
+    "after": "0431649b32c510fbb4e17c160a7aa1fc681b0abb"
+  },
+  "monster-hero/data/help.js": {
+    "before": "18bf2f09e6461b91cc9082674abcef12f0d5555e",
+    "after": "4c6ed677b46c4774ce2a125f127bd51b49bf5a6b"
+  },
+  "monster-hero/game-system.compiled.js": {
+    "before": "5c3b4ca870ed20ab95ecb2b5a53729701ac4ce7d",
+    "after": "856bc1e9588e0033bfc3634c6eaaf006d4388b57"
+  },
+  "monster-hero/game/10-core.js": {
+    "before": "92a76cf83c2f6e8f7935842ed744bc60044b1399",
+    "after": "27d089266bce06cc896293ce77115ebceab5ed49"
+  },
+  "monster-hero/game/60-app.js": {
+    "before": "7f1065c5367f0e95b3d1e46303536215703efdd4",
+    "after": "749d77c1c4825476cc254086facf6b8f483e9e69"
+  },
+  "monster-hero/game/80-screen-rhythm-assistant-session.js": {
+    "before": "888807eb78918b8924082df77565e63e1e5d2e48",
+    "after": "32d8c45699c4aa11ccb38f92654ed848dc15e342"
+  },
+  "monster-hero/index.html": {
+    "before": "28863dd2126d424448af4176e14a997ebd39d85b",
+    "after": "a436419bbf2847226c01e8b20a7d52b45dfe3b8f"
+  },
+  "monster-hero/src/game-system.jsx": {
+    "before": "fc6a46bc7f22a71f2e5649e0403f966044ac0edc",
+    "after": "9eb8757a122a733acf969abf42c456b19842b27f"
+  },
+  "monster-hero/src/parts/60-app.jsx": {
+    "before": "28a28d95d46f3a8490b8510dc2013b908b33bc7d",
+    "after": "8a97f59846fabde159b64a27af3746ee12fb187b"
+  },
+  "monster-hero/src/parts/79-screen-xmas-event.jsx": {
+    "before": "fda7679cbaea98d00bc5bae1b19e262b1b233fab",
+    "after": "07a30a06515504a963678f0e7bf37d7fa33358fb"
+  },
+  "monster-hero/src/parts/79-xmas-special.jsx": {
+    "before": "73383a90ab7ff15df0091dc9f61139838423bccb",
+    "after": "0b0bb29d239bed50df4b4f94c775d4f3d275b27f"
+  },
+  "monster-hero/tailwind.css": {
+    "before": "dcfcdb8aafe12fa02d55add26677e4daec43be2d",
+    "after": "4c4180678c0894be445c0bdc1fb644d348e0ee88"
+  },
+  "monster-hero/version.json": {
+    "before": "a0fb831b20abd06c02f0d29caee7df3140b7f8eb",
+    "after": "4156c449e0d38a650511a11d96d8942c2f2fd170"
+  }
+}
