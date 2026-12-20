@@ -1,0 +1,15 @@
+diff --git a/tools/run-checks.js b/tools/run-checks.js
+index e50718058..8d8036f7d 100644
+--- a/tools/run-checks.js
++++ b/tools/run-checks.js
+@@ -909,6 +909,10 @@ const TIMING_SENSITIVE_RE = /(perf|fps|budget|timing|latency|jank|sync|frame-rat
+ // PR 4台の分担にだけ使う。選定・夜だけに回す閾値・手元の上限が参照する readTimes は変更しない。
+ // 2026-12-17〜19 の広い検査8回で3回以上を測れた60秒以上の検査。中央値(偶数時は上側)。
+ const PR_COST_SEC = {
++  // #10347 の先行3回(50553964954・50557887718・50559490783)の中央値。重い画面検査を別々の台へ分担。
++  'battle/quick-anywhere-xmas-novel-browser-check.js': 185,
++  'novel/xmas-novel-body-box-check.js': 165,
++  'novel/xmas-novel-check.js': 382,
+   'battle/xmas-flow-browser-check.js': 159,
+   'boot/ja-wrap-lines-check.js': 93,
+   'boot/story-sheet-buttons-browser-check.js': 76,
