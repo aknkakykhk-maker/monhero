@@ -462,7 +462,11 @@
   "the_city_beneath_the_comets_full/MASTER/landscape": 0,
   "the_city_beneath_the_comets_full/MASTER/portrait": 0,
   "the_city_beneath_the_comets_full/HELL/landscape": 0,
-  "the_city_beneath_the_comets_full/HELL/portrait": 0
+  "the_city_beneath_the_comets_full/HELL/portrait": 0,
+  "paranoia_revolution/MASTER/landscape": 0,
+  "paranoia_revolution/MASTER/portrait": 0,
+  "paranoia_revolution/HELL/landscape": 0,
+  "paranoia_revolution/HELL/portrait": 0
  },
  "history": [
   {
@@ -563,6 +567,11 @@
   {
    "at": "2026-12-19T12:12",
    "reason": "新曲 The City Beneath the Comets のフル版を公開 台帳「r1219-009」",
+   "changed": 4
+  },
+  {
+   "at": "2026-12-20T02:12",
+   "reason": "新曲 PARANOiA Revolution。長押し中の交差・縦横の押せない配置がいずれも0件",
    "changed": 4
   }
  ]

@@ -501,6 +501,11 @@
   "nnrt/hard": "18bc198823cfe8cb",
   "nnrt/expert": "5fb8573312472045",
   "nnrt/master": "f033b161755770d6",
+  "paranoia_revolution/easy": "4d5dfd5b06349da2",
+  "paranoia_revolution/normal": "b152bde7417affc8",
+  "paranoia_revolution/hard": "9db46d461b44f1d1",
+  "paranoia_revolution/expert": "4ba7de0c282e7c91",
+  "paranoia_revolution/master": "8addc5b72042262b",
   "thunderbolt/easy": "397d90f9e6b5e712",
   "thunderbolt/normal": "f594e03b226fa09c",
   "thunderbolt/hard": "358962210da2ba42",
@@ -671,6 +676,7 @@
   "reason_short/hell": "79458291511f0fe4",
   "three_y_three_s/hell": "86de881618dc56b8",
   "nnrt/hell": "5446bdca1c24e527",
+  "paranoia_revolution/hell": "f0cf6790195efcd3",
   "thunderbolt/hell": "54a701515fc12099",
   "almagest/hell": "0132e625ec91f87f",
   "coconatsu/hell": "ef4af8f23c93b73b",
@@ -1793,6 +1799,18 @@
    "reason": "新曲 The City Beneath the Comets のフル版を公開 台帳「r1219-009」(HELL のスライドの始まりを0.5刻みへ)",
    "changed": [
     "the_city_beneath_the_comets_full/hell"
+   ]
+  },
+  {
+   "at": "2026-12-20 11:11",
+   "reason": "新曲 PARANOiA Revolution の6譜面を追加",
+   "changed": [
+    "paranoia_revolution/easy",
+    "paranoia_revolution/normal",
+    "paranoia_revolution/hard",
+    "paranoia_revolution/expert",
+    "paranoia_revolution/master",
+    "paranoia_revolution/hell"
    ]
   }
  ]

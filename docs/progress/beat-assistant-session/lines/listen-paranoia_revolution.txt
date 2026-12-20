@@ -1,0 +1,8 @@
+listen:paranoia_revolution | mua excited 1:01でドンって来るとこ、まぢアガるぢゃん！ みんなで合わせよー♪
+listen:paranoia_revolution | kiki normal 最後の音がすうっと消えていくところ、もう少し聴いていたくなりまつね
+listen:paranoia_revolution | momosuke excited いちばん盛り上がるのは1:01！ ももの見せ場、ちゃんと見ててよね♡
+listen:paranoia_revolution | dra normal 2分もかからん決戦だな。静かになってもおではまだ剣をしまわんぞ
+listen:paranoia_revolution | atsu happy てか、最後の一発みんなでぴったり決めたいね笑
+listen:paranoia_revolution | kyuko happy 0:45でちょっと落ち着くから、1:01で戻ってくる音がぐっと強く聞こえるんだよね〜
+listen:paranoia_revolution | sorashido normal 0:45からいちばんの山まであと16秒。ここで力をためるぜ・・・！
+listen:paranoia_revolution | erubin normal 終わりのほうでふっと静かになるね。そこで一緒に肩の力を抜こうかな

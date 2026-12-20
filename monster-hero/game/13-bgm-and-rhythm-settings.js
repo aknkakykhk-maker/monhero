@@ -432,6 +432,13 @@ const BGM_TRACKS = [{
   gain: 1,
   loop: true
 }, {
+  id: 'melo_paranoia_revolution',
+  name: 'PARANOiA Revolution',
+  creator: 'CLIMAX of MAXX 360',
+  src: 'audio/bgm-paranoia-revolution.mp3',
+  gain: 1,
+  loop: true
+}, {
   id: 'melo_nnrt',
   name: 'NNRT',
   creator: 'オリジナル',
@@ -1132,6 +1139,7 @@ const RHYTHM_SONG_GENRE_TAGS = Object.freeze({
   three_y_three_s: Object.freeze(['boss']),
   humanoid: Object.freeze(['boss']),
   freedom_dive: Object.freeze(['boss']),
+  paranoia_revolution: Object.freeze(['boss']),
   nnrt: Object.freeze(['boss']),
   anima: Object.freeze(['boss']),
   thunderbolt: Object.freeze(['boss']),
