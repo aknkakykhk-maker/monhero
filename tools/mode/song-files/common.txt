@@ -16984,7 +16984,7 @@ const rhythmBuildCanvasRenderer=()=>{
     let {top,side}=sceneColors(style);
     if(sky&&!o.failed){const L=RHYTHM_SKY_LOOK.box;top=L.fill;side=L.frontFill;}
     else if(o.eclipseKind&&!o.failed)top=side=HOLD_SPARK_TINT[o.eclipseKind];
-    scene.slab({x:raw.x,y:raw.y,w,lift:raw.lift},{top,side,failed:o.failed,alpha,h:h*(sky?1.42:1.3),thick:sky?.46:.42,glow:o.failed||glowLevel==='WEAK'?0:o.pressed?.75:.5,press:o.pressed?.7:0});
+    scene.slab({x:raw.x,y:raw.y,w,lift:raw.lift},{top,side,failed:o.failed,alpha,h:sky&&geo.head&&!o.failed?(d=>(d.faceH+d.thick)*1.02*grow)(skyBoxDims(geo.head,o)):h*1.62,thick:sky?.44:.40,glow:o.failed||glowLevel==='WEAK'?0:o.pressed?.75:.5,press:o.pressed?.7:0});
     if(o.pop===null&&!o.failed&&rhythmNoteVisualType(note)==='FLICK')late.push(()=>{
       ctx.globalAlpha=alpha;
       if(sky)drawSkyFlickMark(note,geo.head,o);
