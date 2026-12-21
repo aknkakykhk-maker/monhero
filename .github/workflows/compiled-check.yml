@@ -207,6 +207,7 @@ jobs:
     permissions:
       contents: read
       issues: read
+      actions: read
     strategy:
       fail-fast: false
       matrix:
@@ -224,6 +225,27 @@ jobs:
           else
             echo "::warning::main の修正依頼を取得できません。検査は従来どおり実行します。"
           fi
+      # 台を均等に分けるため、直近の回で検査1本ごとにかかった時間を読む(分け方は tools/ci/check-times.js)。
+      # 4台が必ず同じ回を選ぶよう、この PR の更新の10分前までの結果に限る(やり直しても変わらない)。fork の結果は使わない。
+      # 1台だけ欠けると分け方が食い違うので、取れないときはここで止める(失敗した仕事だけやり直せば直る)。
+      - name: 直近の検査の時間を取得
+        env:
+          GH_TOKEN: ${{ github.token }}
+          UPDATED: ${{ github.event.pull_request.updated_at }}
+        shell: bash
+        run: |
+          dir="$RUNNER_TEMP/check-times"; mkdir -p "$dir"
+          again() { for wait in 2 5 10 20; do "$@" && return; sleep "$wait"; done; "$@"; }
+          list() { gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=wide-checks&per_page=100" > "$dir.list"; }
+          again list
+          jq -r --arg at "$UPDATED" '($at | fromdate - 600) as $until | [.artifacts[]
+            | select((.created_at | fromdate) < $until and (.expired | not) and .workflow_run.head_repository_id == .workflow_run.repository_id)]
+            | sort_by(.created_at, .id) | reverse | .[:15][].id' "$dir.list" > "$dir.ids"
+          one() { gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$1/zip" > "$dir/$1.zip" && unzip -p "$dir/$1.zip" wide-checks.json > "$dir/$1.json" && rm "$dir/$1.zip"; }
+          export -f again one; export dir
+          xargs -P 5 -I{} bash -c 'again one {}' < "$dir.ids"
+          echo "読んだ回: $(ls "$dir" | wc -l) / 選んだ回: $(wc -l < "$dir.ids") / $(sha256sum "$dir.ids" | cut -c1-12)"
+          test "$(ls "$dir" | wc -l)" = "$(wc -l < "$dir.ids")"
       # 取ってくる段が毎回 5〜13 分かかっていた(全部の枝の、全部の履歴の中身)。2026-12-08 r1207-012 追記3 社長の選択で短くする:
       # 履歴(コミットと木)は今までどおり全部取り、ファイルの中身(blob)は使うときだけ取る(git log・古い版を読む検査もそのまま動く)
       - uses: actions/checkout@v4
@@ -285,6 +307,7 @@ jobs:
       - name: Run this shard of the checks the change selects
         env:
           MH_MAIN_REPAIRS_FILE: ${{ runner.temp }}/main-repairs.json
+          MH_CHECK_TIMES_DIR: ${{ runner.temp }}/check-times
         run: node tools/run-checks.js --changed --full --fresh --base "${{ github.event.pull_request.base.sha }}" --shard ${{ matrix.shard }}/4 --json wide-checks-shard-${{ matrix.shard }}.json
       - name: Keep the shard results
         if: always()
