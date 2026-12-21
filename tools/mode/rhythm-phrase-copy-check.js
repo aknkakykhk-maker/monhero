@@ -17,7 +17,7 @@
 // を確かめる。写し率の物差しは品質レポート(rhythm-chart-quality-report.js の phraseEcho)と同じものを使う。
 'use strict';
 const fs=require('fs'),path=require('path'),os=require('os');
-const {spawnSync}=require('child_process');
+const {spawn}=require('child_process');
 const ROOT=path.resolve(__dirname,'..','..');
 const {CHART_ENGINE_NAME,chartRevisionLabel,CHART_REVISION_LEGACY,CHART_REVISION_LATEST,chartRevisionOf,chartRevisionForRegistry}=require('./rhythm-chart-v3-revision.js');
 const {reportFor}=require('./rhythm-chart-quality-report.js');
@@ -68,23 +68,29 @@ const registry=JSON.parse(fs.readFileSync(path.join(ROOT,'tools/mode/authoring/r
 // 繰り返しの区切りがある曲。区切りのはっきりした曲・4小節の輪が続く曲・途中で終わる曲を混ぜる
 const tracks=(arg('--tracks','nothing_without_you,4u_hitasura,dullahan,kindan_no_resistance')||'').split(',').filter(Boolean);
 const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'phrase-copy-'));
-const generate=(trackId,extra=[])=>{
+// 生成は曲ごとに互いに関係しないので、数本ずつ並べて回す(2026-12-21・CI で 600秒を越えて時間切れになっていた。比べる曲と判定は同じ)
+const generateAsync=(trackId,extra=[])=>new Promise(resolve=>{
   const dir=path.join(tmp,`${trackId}${extra.length?'-'+extra.join('-'):''}`);
   fs.mkdirSync(dir,{recursive:true});
-  const run=spawnSync(process.execPath,[path.join(ROOT,'tools/mode/rhythm-chart-v3-generate.js'),
-    '--track',trackId,...extra,'--write','--output-dir',dir],{cwd:ROOT,encoding:'utf8',maxBuffer:1<<26});
-  if(run.status!==0){console.error((run.stderr||'').split('\n').slice(0,6).join('\n'));return null;}
-  return {dir,stdout:run.stdout};
-};
+  const child=spawn(process.execPath,[path.join(ROOT,'tools/mode/rhythm-chart-v3-generate.js'),
+    '--track',trackId,...extra,'--write','--output-dir',dir],{cwd:ROOT});
+  let stdout='',stderr='';child.stdout.on('data',d=>{stdout+=d;});child.stderr.on('data',d=>{stderr+=d;});
+  child.on('close',code=>{if(code!==0){console.error(stderr.split('\n').slice(0,6).join('\n'));resolve(null);}else resolve({dir,stdout});});
+});
+const JOBS=Math.max(1,Math.min(4,Number(process.env.PHRASE_COPY_JOBS)||Math.min(3,os.cpus().length)));
+const generateMany=async list=>{const out=new Array(list.length);let next=0;
+  await Promise.all(Array.from({length:Math.min(JOBS,list.length)},async()=>{while(next<list.length){const i=next++;out[i]=await generateAsync(...list[i]);}}));
+  return out;};
 const readShapes=(dir,trackId)=>DIFFICULTIES.map(difficulty=>{
   const file=path.join(dir,`${trackId.replace(/_/g,'-')}-v3-chart-${difficulty.toLowerCase()}.json`);
   return fs.existsSync(file)?JSON.parse(fs.readFileSync(file,'utf8')):null;
 }).filter(Boolean);
 const mean=list=>list.length?list.reduce((a,b)=>a+b,0)/list.length:0;
-try{
+(async()=>{try{
   const echo=[];
-  for(const trackId of tracks){
-    const latest=generate(trackId);
+  const made=await generateMany(tracks.map(trackId=>[trackId]));
+  for(const [ti,trackId] of tracks.entries()){
+    const latest=made[ti];
     ok(`${trackId}: 最新リビジョンで生成できる`,!!latest);
     if(!latest)continue;
     ok(`${trackId}: Rev.${CHART_REVISION_LATEST} と表示する`,new RegExp(`譜面の作り方: MHB CHART ENGINE Rev\\.${CHART_REVISION_LATEST}（`).test(latest.stdout));
@@ -110,23 +116,11 @@ try{
   }
   // 写し率は曲をまたいだ平均で見る(区切りの短い曲では1曲ごとの揺れが大きい)
   ok('フレーズの写し率が 0.2 以上',mean(echo)>=.2,mean(echo).toFixed(3));
-  // ── 5. クロス(端に寄ったHOLDを内側へ寄せて置く) ──────────────────────────
-  // 1曲ごとには増減があるので、公開中の全曲の合計で見る
-  {
-    const {RELEASED_TRACKS}=require('./rhythm-runtime-notes.js');
-    const crossTotal={EXPERT:0,MASTER:0};
-    for(const trackId of Object.values(RELEASED_TRACKS))for(const difficulty of ['EXPERT','MASTER']){
-      const made=generate(trackId,['--difficulty',difficulty]);
-      if(!made)continue;
-      const file=path.join(made.dir,`${trackId.replace(/_/g,'-')}-v3-chart-${difficulty.toLowerCase()}.json`);
-      crossTotal[difficulty]+=JSON.parse(fs.readFileSync(file,'utf8')).notes.filter(note=>note.cross===true).length;
-    }
-    ok('MASTERのクロスがEXPERTより多い(公開中の全曲の合計)',crossTotal.MASTER>crossTotal.EXPERT,
-      `EXPERT ${crossTotal.EXPERT} / MASTER ${crossTotal.MASTER}`);
-  }
+  // ── 5. クロス(公開中の全曲の合計)は rhythm-chart-cross-total-check.js へ分けた(2026-12-21・時間切れを分けて解く) ──
 }finally{
   fs.rmSync(tmp,{recursive:true,force:true});
 }
 
 console.log(failed?`\n✗ ${failed}件NG`:'\n✓ 譜面の作り方のリビジョンと、フレーズの写しは期待どおり');
 process.exit(failed?1:0);
+})();
