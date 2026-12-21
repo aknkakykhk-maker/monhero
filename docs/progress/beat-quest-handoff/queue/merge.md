@@ -93,7 +93,7 @@
 | ci-prepare-checkout-20261220-codex12 | コーデックス12(検査: 検査係3) | claude/c12-checkout-overlap-1221 | 7f85463c0e6c66c56c56645fe58821c32171eaec | 2026-12-20 21:05 | 2026-12-22 01:17 | 検査中 | [#10457](https://github.com/aknkakykhk-maker/monhero/pull/10457) | 社長のCI高速化優先依頼。検査係3が main dfb6e3fd の上で build と検査 全部合格・YAML 確認済み・PR 作成。CI 待ち(通ったら「準備済み」)。元の枝 codex-12-checkout-overlap-v2 |
 | parallel-build-check-20261220-codex12 | コーデックス12(検査: 検査係3) | claude/c12-compile-parallel-1221 | cbe6c6c0035f3d8bd0a8e48a35504843f18f7f2d | 2026-12-20 20:46 | 2026-12-22 01:17 | 検査中 | [#10458](https://github.com/aknkakykhk-maker/monhero/pull/10458) | 社長のCI高速化優先依頼。検査係3が main dfb6e3fd の上で build と検査 全部合格・YAML 確認済み・PR 作成。CI 待ち(通ったら「準備済み」)。元の枝 codex-12-compile-parallel-v2 |
 | monbee-eclipse-layers-20261222-0051-codex13 | コーデックス13 | codex/monbee-eclipse-layers-20261222-codex13 | 4a502e33f1a28a88a0f6c9e1eb98d0d8b126d36c | 2026-12-22 01:05 | 2026-12-22 01:05 | 準備済み | 未作成 | 月蝕の背景・同時押し・連続プレイを軽量化。曲別化後の共通処理。視点と描画範囲の後に1コミットだけを検査係1・マージ係2へ。[引き継ぎ](../requests/monbee-eclipse-layers-20261222-0051-codex13.md) |
-| main-red-xmas-wrap-art-20261221-naoshi | ナオシ係(クロード・本社・main の赤い検査の直し・マージ係2の依頼) | claude/fix-wait-checks | 139d59bf2f3edd541eee9ff77c6b822ca71ac78a | 2026-12-22 01:21 | 2026-12-22 01:21 | 準備済み | 未作成 | xmas-text-wrap の時間切れ(お知らせの段を分けた)・assistant-art-scenes の開けない(特別編の案内を既読の種へ)。手元 432本 OK |
+| main-red-xmas-wrap-art-20261221-naoshi | ナオシ係(クロード・本社・main の赤い検査の直し・マージ係2の依頼) | claude/fix-wait-checks | 718e6f678a6613be7f5e00f9c4c89b18eccd0fd9 | 2026-12-22 01:21 | 2026-12-22 01:21 | 準備済み | [#10459](https://github.com/aknkakykhk-maker/monhero/pull/10459) | xmas-text-wrap の時間切れ(お知らせの段を分けた)・assistant-art-scenes の開けない(特別編の案内を既読の種へ)。手元 432本 OK |
 
 ## 12月22日朝の切り替えに備えた控え（コーデックス12）
 
