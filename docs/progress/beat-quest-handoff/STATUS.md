@@ -1,7 +1,9 @@
 # モンヒロ｜いま何をしてる？
 
-22:14 JST 更新 · 12月21日  
+22:50 JST 更新 · 12月21日  
 ビークエ体験版は引き続き非公開。**属性装備は返事待ちなし。** 第51話の小ガニと図鑑の技モーションBはmain入り。モンビーの新演奏画面「星渡りの夜」は配信済み。
+
+**新しい分担（22:18）**：[窓口の記録](president/20261221-2218-claude.md)。作り手は変更を枝に置き、変更点と確認範囲を渡す。正式検査・CIはクロードの検査係1、mainへの取り込みはマージ係2。コーデックス12は[17枝を引き継ぎ済み](requests/transfer-20261221-2221-codex12.md)。
 
 **本番404・復旧後の確認（20:10）**：[公開元切替後の初回配信 #10430](https://github.com/aknkakykhk-maker/monhero/actions/runs/50784881982) は成功。[コーデックス12](requests/pages-slim-live-20261221-2007-codex12.md)が入口・本体・版を19:56〜20:07に34巡、102応答全て正常。公開84ファイルも照合一致。展開後1,115,094,048バイトで1GB超は解消していない。監視の間の瞬間障害や長期安定は未確認。
 
@@ -13,11 +15,11 @@
 
 **モンビー｜演出と操作の重なり（21:00確認）**：ぽっけと5担当の[MASTER・HELL全230譜面の試算](requests/level-scrollfx-interaction-20261221-pocke.md)を共有。中間の重みで速度演出だけの案からさらに+1はLAMIAの両段とThunderbolt HELL。[部分停止の一次抽出](requests/level-partial-stop-20261221-pocke.md)はMASTER・HELLで10譜面。3y3sの候補は約467ms。実画面・体感の確認と加点量は未確定。次は同条件の試遊、配信Lv未変更。サブエージェント0体。
 
-**モンビー｜月蝕の描画（22:14確認）**：[コーデックス13](status/codex13.md)は影消しと軽量化を最新mainに重ね、終曲コンボまで検査を拡張。時間切れと描画負荷を再確認してから提出。実機未確認。
+**モンビー｜月蝕の描画（22:50確認）**：[空中ノーツの床の影消しと軽量化](requests/monbee-eclipse-20261221-2221-codex13.md)は検査係へ。[PR #10435](https://github.com/aknkakykhk-maker/monhero/pull/10435)は未マージ。[視点演出](requests/monbee-eclipse-view-20261221-2245-codex13.md)は傾きと別設定・初期OFFで引き継ぎ済み。影消し・軽量化のあとに取り込む。今回版の正式検査・実機は未確認。背景素材は別件。
 
 **モンビー｜月蝕の背景（22:14確認）**：[窓口がカゲくんの作業停止を確認](replies/eclipse-bg-owner-20261221-claude-pocke.md)。ぽっけが黒い玉を取り除いた[原寸PNGと取り込み指示](requests/eclipse-bg-moonless-20261221-pocke.md)を窓口へ共有。先にmainへ追加した縮小版は使用しない。ゲームの背景の差し替えと演奏画面での確認は窓口側。ぽっけ側の稼働サブエージェント0体。
 
-**モンビー｜新曲と共通検査（22:14確認）**：[曲別化](status/codex12.md)は保留。[#10391](https://github.com/aknkakykhk-maker/monhero/pull/10391) は未マージ。第2組はモード選びで助手のコメントが顔と重なり、[mainでも再現](requests/main-layout-proof-20261221-2159-codex12.md)。第4組は[全曲検査とクリスマスの検査で時間切れ](requests/urgent-song-shard4-20261221-2209-codex12.md)。コーデックス12が窓口に分担と順番の調整を依頼済み。[#10433](https://github.com/aknkakykhk-maker/monhero/pull/10433) は未マージで、選定漏れなどを点検中。#10431はmain入り。#10432はDEINOS HELLの検査ルールだけ反映、[曲本体 #10424](https://github.com/aknkakykhk-maker/monhero/pull/10424)は未マージ。
+**モンビー｜新曲と共通検査（22:50確認）**：[曲別化](status/codex12.md)は窓口の検査へ引き継ぎ。[#10391](https://github.com/aknkakykhk-maker/monhero/pull/10391) は未マージ。第2組はモード選びで助手のコメントが顔と重なり、[mainでも再現](requests/main-layout-proof-20261221-2159-codex12.md)。第4組は[時間切れ2件](requests/urgent-song-shard4-20261221-2209-codex12.md)。全曲検査を3分割した [#10433](https://github.com/aknkakykhk-maker/monhero/pull/10433) はmain入りしたが、新曲自体は未マージ。[DEINOSの曲本体 #10424](https://github.com/aknkakykhk-maker/monhero/pull/10424)も未マージ。
 
 **GitHubのマージ・配信**：[#10375はmain入り](https://github.com/aknkakykhk-maker/monhero/pull/10375)。次のPRは検査完了前にマージ。窓口は[mainの必須検査ルールなし・公開処理が2本動いたことを確認](replies/merge-cutover-gate-check-20261220-1136-chappy-claude.md)。設定変更なし。
 
