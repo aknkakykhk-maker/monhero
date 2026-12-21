@@ -26,10 +26,10 @@ def comps(a, th, small):  # つながった塊に分ける(1/4 の大きさで�
         if len(L) >= small: out.append(L)
     return sorted(out, key=len, reverse=True)
 # 基準点: c=絵のまん中 b=下の真ん中(根もと・切っ先) k=いちばん明るい芯
-KIND = {'fb': 'bcbc', 'fh': 'kccc', 'bb': 'cbkc', 'bh': 'kkcc', 'ib': 'bckc', 'ih': 'kccc', 'wb': 'bcbc', 'wh': 'bbcc', 'pb': 'bcbc', 'ph': 'kkcc', 'yb': 'kcbc', 'yh': 'kccc'}
+KIND = {'fb': 'bcbc', 'fh': 'kccc', 'bb': 'cbkc', 'bh': 'kkcc', 'ib': 'bckc', 'ih': 'kccc', 'wb': 'bcbc', 'wh': 'bbcc', 'pb': 'bcbc', 'ph': 'kkcc', 'yb': 'kcbc', 'yh': 'kccc', 'db': 'bccc', 'dh': 'kccc', 'mb': 'cccc', 'mh': 'kkcc', 'sb': 'cccc', 'sh': 'kkcc', 'kb': 'cccc', 'kh': 'kccc'}
 # 飛び散るかけらを1つずつに分けるマス: 名前・個数
-SPLIT = {('fh', 2): ('rk', 6), ('ph', 3): ('pt', 4), ('yh', 2): ('ys', 6)}
-for pre, f in (('fb', 'fire-body'), ('fh', 'fire-hit'), ('bb', 'bolt-body'), ('bh', 'bolt-hit'), ('ib', 'ice-body'), ('ih', 'ice-hit'), ('wb', 'water-body'), ('wh', 'water-hit'), ('pb', 'leaf-body'), ('ph', 'leaf-hit'), ('yb', 'light-body'), ('yh', 'light-hit')):
+SPLIT = {('fh', 2): ('rk', 6), ('ph', 3): ('pt', 4), ('yh', 2): ('ys', 6), ('sh', 2): ('ss', 3)}
+for pre, f in (('fb', 'fire-body'), ('fh', 'fire-hit'), ('bb', 'bolt-body'), ('bh', 'bolt-hit'), ('ib', 'ice-body'), ('ih', 'ice-hit'), ('wb', 'water-body'), ('wh', 'water-hit'), ('pb', 'leaf-body'), ('ph', 'leaf-hit'), ('yb', 'light-body'), ('yh', 'light-hit'), ('db', 'dark-body'), ('dh', 'dark-hit'), ('mb', 'magic-body'), ('mh', 'magic-hit'), ('sb', 'slash-body'), ('sh', 'slash-hit'), ('kb', 'strike-body'), ('kh', 'strike-hit')):
     if not os.path.exists(os.path.join(SRC, f + '.png')): continue
     A = Image.open(os.path.join(SRC, f + '.png')).convert('RGBA'); H = A.width // 2
     for q in range(4):
@@ -41,11 +41,12 @@ for pre, f in (('fb', 'fire-body'), ('fh', 'fire-hit'), ('bb', 'bolt-body'), ('b
         else: bx = box(a, 90, 0, H, H); piv = ((bx[0] + bx[2]) / 2 - x0, (bx[1] + bx[3]) / 2 - y0)
         if (pre, q) == ('fb', 1): piv = (133, 147)  # 渦の目
         save(f'{pre}{q}', c, piv)
+        if (pre, q) == ('kb', 2): P['kb2'] = [213, 202]  # 割れた地面の輪のまん中
         if (pre, q) == ('ib', 2): P['ib2'] = [143, 415]  # 棘の根もと
-        if (pre, q) in (('ih', 2), ('ph', 2)):  # 斜め4方向の大きなかけら: 真ん中を除いた扇形で切る
+        if (pre, q) in (('ih', 2), ('ph', 2), ('dh', 2), ('mh', 2), ('kh', 2)):  # 斜め4方向の大きなかけら: 真ん中を除いた扇形で切る
             yy, xx = np.mgrid[:H, :H]; bx = box(a, 90, 0, H, H); cx0, cy0 = (bx[0] + bx[2]) / 2, (bx[1] + bx[3]) / 2; rr = np.hypot(xx - cx0, yy - cy0)
             for i, dg in enumerate((-45, 45, 135, -135)):
-                df = np.abs((np.degrees(np.arctan2(yy - cy0, xx - cx0)) - dg + 180) % 360 - 180); m = n.copy(); m[..., 3] = a * np.clip((27 - df) / 3, 0, 1) * np.clip((rr - (78 if pre == 'ih' else 118)) / 26, 0, 1); b = box(m[..., 3], 40, 6, H, H); p = Image.fromarray(m).crop(b); nm = ('is' if pre == 'ih' else 'ps') + str(i)
+                df = np.abs((np.degrees(np.arctan2(yy - cy0, xx - cx0)) - dg + 180) % 360 - 180); m = n.copy(); m[..., 3] = a * np.clip((27 - df) / 3, 0, 1) * np.clip((rr - {'ih': 78, 'ph': 118, 'dh': 62, 'mh': 92, 'kh': 96}[pre]) / 26, 0, 1); b = box(m[..., 3], 40, 6, H, H); p = Image.fromarray(m).crop(b); nm = pre[0] + 's' + str(i)
                 save(nm, p, (p.width / 2, p.height / 2)); P[nm].append(round(float(np.radians(dg)), 3))
         if (pre, q) in SPLIT:
             name, cnt = SPLIT[(pre, q)]; C = comps(np.where(n[..., :3].max(axis=2) > 60, a, 0) if pre == 'yh' else a, 110 if pre == 'yh' else 60, 2)  # 黒い影はつなぎ目に数えない
