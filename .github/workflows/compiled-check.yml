@@ -36,6 +36,16 @@ jobs:
         with:
           fetch-depth: 0
           filter: blob:none
+          # 道具の準備と同時に残りを取り寄せる。検査が読まない制作資料は外す(広い検査の台と同じ一覧)
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /.gitattributes
+            /.gitignore
+            /tools/.gitignore
+            /tools/package.json
+            /tools/package-lock.json
+            /tools/repo/complete-checkout.sh
+            /tools/repo/ci-materials.txt
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -43,19 +53,21 @@ jobs:
           cache-dependency-path: tools/package-lock.json
       - name: Install locked tool dependencies
         working-directory: tools
-        run: npm ci --omit=optional
+        run: |
+          bash repo/complete-checkout.sh tools/repo/ci-materials.txt &
+          all_files=$!
+          trap 'wait "$all_files"' EXIT
+          npm ci --omit=optional
+          trap - EXIT
+          wait "$all_files"
       # 版はテスト対象の履歴から決める。一覧を残してから独立に再生成し、公開直前にも照合。
-      - name: 編集元から配信物を作り、配信の変更と更新のお知らせの版を照合
+      # 今の版は2か所で別々に1から作り、生成物を全件照合する(前は同じ場所で本体と CSS だけを強制作成していた)
+      - name: 編集元から配信物を2回作って照合し、配信の変更と更新のお知らせの版を照合
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
         run: |
           test -n "$BASE_SHA"
-          node tools/build.js --from-parts
-          node tools/site-release.js "$RUNNER_TEMP/release.site" "$BASE_SHA"
-      - name: 連結した本体・変換したJS・CSSを強制作成して全配信ファイルと照合
-        run: |
-          node tools/build.js --materialize --force
-          node tools/site-proof.js compare "$RUNNER_TEMP/release.site"
+          node tools/site-release.js build "$RUNNER_TEMP/release.site" "$BASE_SHA"
       - name: 配信物の照合後に正規版・実行環境とソースの検査を並行する
         shell: bash
         run: |
@@ -145,8 +157,11 @@ jobs:
           node tools/ranking/pending-resend-check.js
           node tools/mode/rhythm-keyframe-blur-check.js
           node tools/mode/quick-extreme-special-rules-check.js
-          # いつも回す検査は同じ機械で最大4組に分け、各組の直列実行の判定をそのまま使う
-          node tools/ci-always.js 4
+      # いつも回す検査。PR では広い検査の4台が全件を回し、wide-checks が欠けと失敗を同じ厳しさで見る(--strict-always)。
+      # 同じ物を build でも回すと1分以上の二度手間なので、main に入ったときだけここで回す。
+      - name: いつも回す検査
+        if: github.event_name == 'push'
+        run: node tools/ci-always.js 4
       # 譜面の道具（手のモデル・押せるかの判定・自動修正）を触ったときだけ重い検査を回す。
       # 毎回だと35秒×毎コミット。実際にこの6ファイルが変わるのは3か月で数回しかない。
       # 逆に、ここを回していなかったせいで #1369（1本の指の叩き直しに下限を入れた）の
@@ -297,8 +312,15 @@ jobs:
           command -v ffmpeg
           ffmpeg -version
       - name: この台で配信対象を組み立て、照合表を作成
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: |
+          node tools/site-revision.js early "$BASE_SHA" > "$RUNNER_TEMP/base.log" 2>&1 &
+          base=$!
           node tools/build.js --from-parts --for-checks
+          # 作れなかったときは、検査を選ぶ段と同じ理由で止まる
+          wait "$base" || { cat "$RUNNER_TEMP/base.log"; exit 1; }
+          grep '比べる元' "$RUNNER_TEMP/base.log"
           node tools/site-release.js site-${{ matrix.shard }}.site
       - name: Run this shard of the checks the change selects
         env:
@@ -377,13 +399,14 @@ jobs:
       actions: read
     steps:
       - uses: actions/checkout@v4
-        # 集計はこの3本と成果物だけを読む。build と検査4台はこれまでどおり全ファイルで検査。
+        # 集計はこの4本と成果物だけを読む。build と検査4台はこれまでどおり全ファイルで検査。
         with:
           sparse-checkout-cone-mode: false
           sparse-checkout: |
             /tools/wide-checks-history.js
             /tools/wide-checks-merge.js
             /tools/site-shards.js
+            /tools/run-checks-always.json
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -402,7 +425,7 @@ jobs:
         run: node tools/wide-checks-history.js history.json
         continue-on-error: true
       - name: Merge and verify
-        run: node tools/wide-checks-merge.js shard-results wide-checks.json 4 --history history.json
+        run: node tools/wide-checks-merge.js shard-results wide-checks.json 4 --history history.json --strict-always
       - name: 配信物の照合表を4台分突き合わせる
         if: always()
         run: node tools/site-shards.js shard-results

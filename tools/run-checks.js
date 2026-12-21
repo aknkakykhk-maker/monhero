@@ -480,7 +480,8 @@ function planForChanges(files, areas, wide, limit, depIndex, hunks) {
   for (const c of required) { if (!reasons.has(c)) reasons.set(c, 'ゲーム本体を触った（CLAUDE.md ⑥ の必須検査）'); kind.set(c, 'required'); }
   // いつも回す短い検査(上限の数には入れない)。生成物だけの変更では足さない
   const measured = readTimes();
-  if (files.some(f => !GENERATED_RE.test(f))) for (const c of areas.get('always') || []) {
+  // 道具の版の表(package-lock.json)は生成物の扱いだが、変わると検査の動きが変わるので、いつもの検査は回す
+  if (files.some(f => !GENERATED_RE.test(f) || f === 'tools/package-lock.json')) for (const c of areas.get('always') || []) {
     if (required.includes(c)) continue;
     required.push(c);
     // 変更した検査自身・画面を絞った決まりを「いつも」で上書きしない。

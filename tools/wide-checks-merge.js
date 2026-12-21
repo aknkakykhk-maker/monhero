@@ -32,7 +32,8 @@ function sameAsNightly(r, n) {
   return allowed.size > 0 && lines.length > 0 && lines.every(l => allowed.has(l));
 }
 // history: { nightly: { at, onMain, results }, recent: [{ branch, at, ng: [command] }], branch } / now: 比べる時刻(ミリ秒)
-function classify(bad, history, now) {
+// strict: いつも回す短い検査。PR では build で二重に回さなくなった分、ここで落ちたら「元から」「不安定」に入れず必ず数える(build と同じ厳しさ)
+function classify(bad, history, now, strict = new Set()) {
   const out = { mainFail: [], flaky: [], fresh: [] };
   const h = history || {};
   const nightly = h.nightly && h.nightly.onMain && Array.isArray(h.nightly.results) && (now - Date.parse(h.nightly.at)) <= NIGHTLY_MAX_HOURS * 3600e3 ? new Map(h.nightly.results.map(r => [r.command, r])) : null;
@@ -42,7 +43,8 @@ function classify(bad, history, now) {
     for (const c of x.ng || []) { if (!branches.has(c)) branches.set(c, new Set()); branches.get(c).add(x.branch); }
   }
   for (const r of bad) {
-    if (nightly && sameAsNightly(r, nightly.get(r.command))) out.mainFail.push(r);
+    if (strict.has(r.command)) out.fresh.push(r);
+    else if (nightly && sameAsNightly(r, nightly.get(r.command))) out.mainFail.push(r);
     else if ((branches.get(r.command) || new Set()).size >= FLAKY_MIN_BRANCHES) { r.flakyBranches = branches.get(r.command).size; out.flaky.push(r); }
     else out.fresh.push(r);
   }
@@ -102,17 +104,30 @@ function merge(shards, expectTotal) {
   return { merged, problems, bad };
 }
 
+// いつも回す短い検査が、1本でもどの台でも回っていなければ問題にする
+function missingAlways(merged, strict) {
+  const ran = new Set(merged.results.map(r => r.command));
+  return [...strict].filter(c => !ran.has(c)).map(c => `漏れ: いつも回す検査 ${c} が回っていない`);
+}
+
 function main() {
   const argv = process.argv.slice(2);
   const hi = argv.indexOf('--history');
   const historyFile = hi >= 0 ? argv.splice(hi, 2)[1] : '';
+  const ai = argv.indexOf('--strict-always'), always = ai >= 0;
+  if (always) argv.splice(ai, 1);
   const [dir, out, totalArg] = argv;
   if (!dir || !out) { console.error('使い方: node tools/wide-checks-merge.js <台ごとの結果の場所> <出力先> [台数]'); process.exit(2); }
   const shards = fs.existsSync(dir) ? findJsons(dir).map(f => JSON.parse(fs.readFileSync(f, 'utf8'))) : [];
   const { merged, problems, bad: allBad } = merge(shards, Number(totalArg) || 0);
   let history = null;
   if (historyFile) { try { history = JSON.parse(fs.readFileSync(historyFile, 'utf8')); } catch (e) { console.log(`(夜の全検査・ほかの PR の結果を読めなかった: ${e.message}。今までどおり分けずに数える)`); } }
-  const cls = classify(allBad, history, Date.now());
+  let strict = new Set();
+  if (always) {
+    strict = new Set(JSON.parse(fs.readFileSync(path.join(__dirname, 'run-checks-always.json'), 'utf8')).checks);
+    problems.push(...missingAlways(merged, strict));
+  }
+  const cls = classify(allBad, history, Date.now(), strict);
   const bad = cls.fresh;
   for (const r of cls.mainFail) r.mainFail = true;
   for (const r of cls.flaky) r.flaky = true;
@@ -129,5 +144,5 @@ function main() {
   console.log(`結果を書き出した: ${out}`);
   process.exit(problems.length || bad.length ? 1 : 0);
 }
-module.exports = { merge, classify, sameAsNightly };
+module.exports = { missingAlways, merge, classify, sameAsNightly };
 if (require.main === module) main();
