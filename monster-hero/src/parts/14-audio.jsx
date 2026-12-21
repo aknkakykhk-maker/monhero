@@ -428,6 +428,14 @@ const Audio_ = (() => {
     const key = AUDIO_CACHE_KEYS[url];
     return key ? `${url}?v=${key}` : url;
   };
+  // 音源の中身を取る口(ここだけ)。先に Supabase の置き場(13-audio-source.jsx)、だめなら今までどおり GitHub Pages の同じファイル
+  const fetchAudioBytes = async (url, signal) => {
+    const far = typeof MH_AUDIO_NET !== 'undefined' ? await MH_AUDIO_NET.fetchBytes(url, AUDIO_CACHE_KEYS[url]) : null;
+    if (far) return far;
+    const res = await fetch(audioUrlWithKey(url), { cache: 'force-cache', signal });
+    if (!res.ok) throw new Error(`audio fetch failed: ${res.status}`);
+    return res.arrayBuffer();
+  };
   // 本編の音量の目盛り(0〜100 の1刻み)→ 口の大きさ。事件簿の音量と同じ聞こえ方の曲線(2026-11-30 社長「音量システムベースは本編採用して」・台帳 r1130)。
   //   大きさ = (目盛り/100) の k 乗。効果音・ボタンの音・お知らせの動画は 3乗、曲(ジングルも)は 4乗。小さい側が細かく効き、1 はほぼ無音。
   //   100 は前と同じ大きさ(効果音 1・曲 0.55)、50 も前とほぼ同じ(効果音 -18dB・曲 -24dB)。保存の値(mh_se_volume・mh_bgm_volume の 0〜100)はそのまま読む
@@ -612,10 +620,7 @@ const Audio_ = (() => {
     // 長い曲(LONG_SONG_SEC より長い mp3)は丸ごと広げない(スマホのメモリで広げ切れない)。
     // 中身を取ってきた時点で見分けて断り、区切って鳴らす側(演奏は startRhythmTrack、BGM は startBgmLong)へ回す。
     // 先読み(preloadBGM・prepareBGM)が長い曲を丸ごと広げてしまうこともこれで無くなる(2026-11-23 r1119-134)
-    const request = (data ? Promise.resolve(data) : ((longSongBytes.has(url) || (sceneBgm && bgmLongBytes.has(url))) ? Promise.resolve(null) : fetch(audioUrlWithKey(url), { cache: 'force-cache' }).then((res) => {
-      if (!res.ok) throw new Error(`audio fetch failed: ${res.status}`);
-      return res.arrayBuffer();
-    }))).then((bytes) => {
+    const request = (data ? Promise.resolve(data) : ((longSongBytes.has(url) || (sceneBgm && bgmLongBytes.has(url))) ? Promise.resolve(null) : fetchAudioBytes(url))).then((bytes) => {
       const known = longSongBytes.get(url) || (sceneBgm ? bgmLongBytes.get(url) : null);
       if (known) throw longSongError(known);
       // MP3 の最小ビットレートは 8 kbps。フレームごとの切り捨てを含めても秒に 900 バイト以上。
@@ -977,9 +982,7 @@ const Audio_ = (() => {
     const play = async () => {
       if (!ctx || !track || !bgmGain || !active()) return;
       try {
-        const res = await fetch(audioUrlWithKey(track.src), { cache: 'force-cache', signal: cancel.signal });
-        if (!res.ok || !active()) return;
-        const bytes = new Uint8Array(await res.arrayBuffer());
+        const bytes = new Uint8Array(await fetchAudioBytes(track.src, cancel.signal));
         if (!active()) return;
         const map = parseMp3Frames(bytes); if (!map) return;
         const from = 17.90, to = 21.73, frameSec = map.spf / map.sr;
@@ -1032,9 +1035,7 @@ const Audio_ = (() => {
   const fetchSongBytes = async (url, longSec = rhythmLongSec()) => {
     const hit = longSongBytes.get(url) || (longSec < rhythmLongSec() ? forcedSongBytes.get(url) : null); if (hit) return hit;
     const scene = reuseSceneLong(url, longSec); if (scene) return scene;
-    const res = await fetch(audioUrlWithKey(url), { cache: 'force-cache' });
-    if (!res.ok) throw new Error(`audio fetch failed: ${res.status}`);
-    return longEntryOf(url, new Uint8Array(await res.arrayBuffer()), longSec);
+    return longEntryOf(url, new Uint8Array(await fetchAudioBytes(url)), longSec);
   };
   // 2つの音の波形を突き合わせ、b[j] が a[j+L] に当たる L(サンプル・小数)を探す。L0 の前後 R だけ見る
   // 作業用の配列は使い回す(2026-11-28 r1126-100「ワルキューレの原曲がかくつく」)。演奏中も約20秒ごとにつなぎ目を合わせるので、

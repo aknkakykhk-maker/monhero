@@ -21,6 +21,10 @@
       "pure": true
     },
     {
+      "file": "13-audio-source.jsx",
+      "role": "音源の読み先(MH_AUDIO_NET)。Supabase の置き場 game-audio を先に読み、だめなら GitHub Pages。読み先の切り替えは MH_AUDIO_SOURCE.mode の1か所。資料 docs/spec/AUDIO_STORAGE.md"
+    },
+    {
       "file": "14-audio.jsx",
       "role": "Audio_(BGM・ジングル・SE・AudioContext の復帰。音の唯一の入口)"
     },

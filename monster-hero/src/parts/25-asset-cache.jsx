@@ -80,6 +80,10 @@ const ASSET_CACHE = (() => {
   const absKey = (path, v) => new URL(keyOf(encodeURI(path), v), window.location.href).href;
   const stripVersion = (src) => String(src || '').split('?')[0];
 
+  // 1つ取ってくる。音源は Supabase の置き場から先に(13-audio-source.jsx。使わないとき・だめなときは null)、それ以外は今までどおり
+  const fetchFile = async (path, v) => (path.startsWith('audio/') && await MH_AUDIO_NET.fetchResponse(path, v))
+    || fetch(keyOf(encodeURI(path), v), { headers: { 'x-mh-prefetch': '1' } });
+
   const ensureManifest = () => {
     if (manifest) return Promise.resolve(manifest);
     if (!manifestPromise) {
@@ -186,7 +190,7 @@ const ASSET_CACHE = (() => {
       while (!j.cancel && !j.error && next < todo.length) {
         const [path, f] = todo[next++];
         try {
-          const res = await fetch(keyOf(encodeURI(path), f.v), { headers: { 'x-mh-prefetch': '1' } });
+          const res = await fetchFile(path, f.v);
           if (!res.ok) throw new Error(`HTTP ${res.status}`);
           await cache.put(absKey(path, f.v), res);
           j.bytesDone += f.size;
@@ -259,7 +263,7 @@ const ASSET_CACHE = (() => {
         if (await cache.match(absKey(path, f.v))) continue;
         if (autoSpent + f.size > budget) { autoQueue.length = 0; break; }
         try {
-          const res = await fetch(keyOf(encodeURI(path), f.v), { headers: { 'x-mh-prefetch': '1' } });
+          const res = await fetchFile(path, f.v);
           if (res.ok) { await cache.put(absKey(path, f.v), res); autoSpent += f.size; }
         } catch (e) { break; }
         // 1つずつ、間をあけて取る(通信を占有しない)

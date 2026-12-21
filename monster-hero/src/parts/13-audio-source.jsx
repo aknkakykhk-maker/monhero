@@ -1,0 +1,149 @@
+// ==== 音源の読み先(MH_AUDIO_NET) ====
+//
+// 音源(audio/*.mp3)を Supabase の置き場(公開バケット game-audio)から先に読み、だめなら GitHub Pages の同じファイルへ戻る。
+// 説明の正本: docs/spec/AUDIO_STORAGE.md(2026-12-22 社長「すーぱーべーすのほうがいいかも」。GitHub Pages の公開物は1GBまで)
+//
+// 【決めごと】
+// ・どこから読むかは MH_AUDIO_SOURCE.mode の1か所: 'pages'(今までどおり) / 'trial'(trial の曲だけ Supabase) / 'supabase'(全部)
+// ・置き場の名前は中身の印(sha256 の先頭12桁)。読んだ中身も同じ印かを確かめ、違えば使わない(=曲と判定の時刻はずれない)
+// ・端末にためる場所と鍵(mh-assets-v1・「パス?v=印」)は事前ダウンロード(sw.js・25-asset-cache.jsx)と同じ。
+//   もう持っている人は取り直さず、ここで読んだ物も2回目から通信しない
+// ・本番の公開先でだけ使う。手元・検査では今までどおり同じ場所から読む(検査のたびに読み出しの量を使わない)
+// ・読んだ数だけを知らせる(だれが・どの端末かは送らない)。返事が「止める」なら、そのあとは GitHub Pages から読む
+// ・保存データ(mh_*)・ランキングには触れない
+const MH_AUDIO_SOURCE = Object.freeze({
+  mode: 'pages',
+  trial: Object.freeze(['audio/bgm-monster-hero-theme.mp3']),
+  host: 'aknkakykhk-maker.github.io',
+  base: 'https://zrzevudkbgtxlbvmuziy.supabase.co/storage/v1/object/public/game-audio/v1/',
+  report: 'https://zrzevudkbgtxlbvmuziy.supabase.co/rest/v1/rpc/game_audio_report',
+  headMs: 4000,     // 返事が来るまで待つ長さ
+  stallMs: 6000,    // 途中で中身が届かなくなってから待つ長さ
+  restMs: 600000,   // つながらなかったあと、Supabase を試さずに休む長さ
+  reportMs: 5000,   // 読んだ数をまとめて知らせるまでの長さ
+});
+
+const MH_AUDIO_NET = (() => {
+  const KEY_RE = /^[0-9a-f]{12}$/;
+  const running = new Map();    // 印 → { job, users }。選曲時の前もって落としと演奏の読み込みが重なっても1回だけ取る
+  const badKeys = new Set();    // 中身の印が違った物・置き場にまだ無い物(この起動のあいだは試さない)
+  let restUntil = 0, serverOff = false;
+  const stats = { far: 0, cached: 0, fail: 0, last: '' };
+
+  // 検査は window.__mhAudioSourceTest で読み先を差し替える
+  const setting = () => (typeof window !== 'undefined' && window.__mhAudioSourceTest ? { ...MH_AUDIO_SOURCE, ...window.__mhAudioSourceTest } : MH_AUDIO_SOURCE);
+  const wants = (cfg, path, key) => {
+    if (cfg.mode !== 'supabase' && !(cfg.mode === 'trial' && cfg.trial.includes(path))) return false;
+    if (typeof path !== 'string' || !path.startsWith('audio/') || !KEY_RE.test(key || '')) return false;
+    if (typeof window === 'undefined' || typeof fetch !== 'function' || typeof AbortController !== 'function') return false;
+    if (window.location.hostname !== cfg.host) return false;
+    return !!(window.crypto && window.crypto.subtle); // 中身を確かめられない端末では使わない
+  };
+
+  // ---- 端末の置き場(事前ダウンロードと同じ場所・同じ鍵) ----
+  const localKey = (path, key) => new URL(`${encodeURI(path)}?v=${key}`, window.location.href).href;
+  const localCache = async () => {
+    try {
+      if (typeof ASSET_CACHE === 'undefined' || !ASSET_CACHE.enabled || !ASSET_CACHE.supported) return null;
+      return await window.caches.open(ASSET_CACHE_NAME);
+    } catch (e) { return null; }
+  };
+  const asResponse = (bytes) => new Response(bytes, { status: 200, headers: { 'Content-Type': 'audio/mpeg', 'Content-Length': String(bytes.byteLength) } });
+
+  // ---- 読んだ数の知らせ(まとめて1回) ----
+  let okKeys = [], ngReasons = [], reportTimer = null;
+  const sendReport = async () => {
+    reportTimer = null;
+    const p_ok = okKeys.splice(0, 200), p_ng = ngReasons.splice(0, 200);
+    if (!p_ok.length && !p_ng.length) return;
+    try {
+      const res = await fetch(setting().report, { method: 'POST', headers: SB_HEADERS, body: JSON.stringify({ p_ok, p_ng }) });
+      if (res.ok && (await res.json()) === false) serverOff = true;
+    } catch (e) { /* 数えられなくても、音は鳴る */ }
+    if (okKeys.length || ngReasons.length) queueReport();
+  };
+  const queueReport = () => { if (!reportTimer) reportTimer = setTimeout(sendReport, setting().reportMs); };
+
+  // ---- Supabase から読む ----
+  const digestKey = async (bytes) => {
+    const d = new Uint8Array(await window.crypto.subtle.digest('SHA-256', bytes), 0, 6);
+    return Array.from(d, (b) => b.toString(16).padStart(2, '0')).join('');
+  };
+  const failure = (reason, onlyThis = false) => { const e = new Error(`audio source: ${reason}`); e.reason = reason; e.onlyThis = onlyThis; return e; };
+  const download = async (cfg, key) => {
+    const abort = new AbortController();
+    let timer = null, timedOut = false;
+    const arm = (ms) => { clearTimeout(timer); timer = setTimeout(() => { timedOut = true; abort.abort(); }, ms); };
+    try {
+      arm(cfg.headMs);
+      // 余計な見出しは付けない(付けると、別の場所からの読み込みの下調べ(OPTIONS)が1往復増える)
+      const res = await fetch(`${cfg.base}${key}.mp3`, { cache: 'force-cache', credentials: 'omit', signal: abort.signal });
+      if (!res.ok) throw failure('http', res.status === 400 || res.status === 404); // 置き場に無い物は 400 で返る
+      arm(cfg.stallMs);
+      let bytes;
+      if (res.body && res.body.getReader) {
+        const reader = res.body.getReader(), parts = [];
+        let size = 0;
+        for (;;) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          arm(cfg.stallMs);
+          parts.push(value); size += value.byteLength;
+        }
+        const all = new Uint8Array(size);
+        let at = 0;
+        for (const part of parts) { all.set(part, at); at += part.byteLength; }
+        bytes = all.buffer;
+      } else bytes = await res.arrayBuffer();
+      clearTimeout(timer);
+      if ((await digestKey(bytes)) !== key) throw failure('hash', true);
+      return bytes;
+    } catch (e) {
+      throw (e && e.reason) ? e : failure(timedOut ? 'timeout' : 'net');
+    } finally { clearTimeout(timer); }
+  };
+
+  const load = async (cfg, path, key) => {
+    const cache = await localCache();
+    if (cache) {
+      try { const hit = await cache.match(localKey(path, key)); if (hit) { const bytes = await hit.arrayBuffer(); stats.cached++; stats.last = 'cache'; return bytes; } } catch (e) {}
+    }
+    if (serverOff || badKeys.has(key) || Date.now() < restUntil) return null;
+    try {
+      const bytes = await download(cfg, key);
+      stats.far++; stats.last = 'supabase';
+      okKeys.push(key); queueReport();
+      // ためるのは待たない(容量いっぱいなどで失敗しても、音は鳴らす)
+      if (cache) cache.put(localKey(path, key), asResponse(bytes)).catch(() => {});
+      return bytes;
+    } catch (e) {
+      stats.fail++; stats.last = e.reason;
+      const offline = typeof navigator !== 'undefined' && navigator.onLine === false;
+      if (e.onlyThis) badKeys.add(key); // その曲だけ。ほかの曲は休ませない
+      else if (!offline) restUntil = Date.now() + cfg.restMs;
+      if (!offline) { ngReasons.push(e.reason); queueReport(); }
+      return null;
+    }
+  };
+
+  // 中身(ArrayBuffer)を返す。null なら、呼んだ側が今までどおり GitHub Pages から読む
+  const fetchBytes = async (path, key) => {
+    const cfg = setting();
+    if (!wants(cfg, path, key)) return null;
+    let entry = running.get(key);
+    if (!entry) {
+      entry = { users: 0, job: load(cfg, path, key).finally(() => running.delete(key)) };
+      running.set(key, entry);
+    }
+    entry.users++;
+    const bytes = await entry.job;
+    // 音に戻す処理(decodeAudioData)は渡した中身を空にするので、何人かで分けるときは写しを渡す
+    return bytes && entry.users > 1 ? bytes.slice(0) : bytes;
+  };
+  // 事前ダウンロード用。ためる形(Response)で返す
+  const fetchResponse = async (path, key) => {
+    const bytes = await fetchBytes(path, key);
+    return bytes ? asResponse(bytes) : null;
+  };
+  return { fetchBytes, fetchResponse, stats: () => ({ ...stats, serverOff, resting: Date.now() < restUntil }) };
+})();
