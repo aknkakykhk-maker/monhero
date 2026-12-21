@@ -4,7 +4,7 @@
 
 依頼ID monsuc-beta4-20261220-codex11、担当コーデックス11、作業枝 codex-11-monsuc-beta4。[PR #10415](https://github.com/aknkakykhk-maker/monhero/pull/10415)
 
-基点 f798d4cb4ae06cf4c3bcf63c89c1701405fa6657、PR先端 ec0faa3417313d6651a9131c4c7194d396f543e8。手元検査252件合格、既存のプロフィール枠1件で終了0。CIで失敗した第2組の3件を検査専用の変更で直し、手元の先端 7a9080eea56c69f48bbfa47ab6e66d81f11d1323 で再検査中。準備済みに復帰、順番に従い同じPRで更新・マージ・公開確認する。
+基点 f798d4cb4ae06cf4c3bcf63c89c1701405fa6657、PR先端 ec0faa34、手元の送信前先端 f9b54664f92c633430587201e02290de8738bb69。[指定8場面の修正前後の写真](./monsuc-layout8-20261221-0945-codex11.md)。承認済みのec0faa34からの追加は画面のCSSと技の見出し、検査3件と正規生成物のみ。保存・計算・順位・SQLに変更なし。 指定8件は合格。正規ビルドと一致、差分、追跡表1825件と決定の錠68件合格。手元258件を実行中。準備済みの先頭、送信停止中。検査後に同じPRで更新・CI・マージ・公開確認まで担当します。
 
 [ミハリのOK](../replies/monsuc-beta4-mihari-20261221-0837-codex11-claude-b.md)・[窓口の本番適用連絡](../president/20261221-0905-claude.md)・[検査3件の経緯](./monsuc-beta4-ci-20261221-0849-codex11.md)
 
