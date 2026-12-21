@@ -1,10 +1,16 @@
 # モンヒロサクセス β4｜引き継ぎと公開手順
 
-【担当が進行中】同じPR #10415を更新。ミハリOK・本番SQL適用済み。二重適用不要。
+【完了】β4をマージ・公開済み。次の担当なし。新しい作業は社長の再開の合図まで停止。
 
 依頼ID monsuc-beta4-20261220-codex11、担当コーデックス11、作業枝 codex-11-monsuc-beta4。[PR #10415](https://github.com/aknkakykhk-maker/monhero/pull/10415)
 
-基点 f798d4cb4ae06cf4c3bcf63c89c1701405fa6657、先端 f9b54664f92c633430587201e02290de8738bb69。手元の変更検査は258件中257件合格、既知のプロフィール枠1件。時間切れ・省略・欠落なしで終了0。モンサク12件はすべて合格。 [指定8場面の修正前後の写真](./monsuc-layout8-20261221-0945-codex11.md)。承認済みのec0faa34からの追加は画面のCSSと技の見出し、検査3件と正規生成物のみ。保存・計算・順位・SQLに変更なし。 最新mainと合流済み、[GitHubの検査](https://github.com/aknkakykhk-maker/monhero/actions/runs/50712906667)を実行中。必須6件と全体の成功後にマージ・公開確認まで担当します。
+社長の決定「いま入れてから止める」で、[11:29の連絡](../president/20261221-1129-claude.md)のとおり窓口が11:28に[main df4b181a](https://github.com/aknkakykhk-maker/monhero/commit/df4b181a610db2ee4838e44ed11417735c1413b6)へマージしたことをGitHubで確認。リモートの作業枝は削除済み。順番表はマージ済みに更新（6c3729ad）。
+
+[GitHubの必須6件・配信比較・実行全体](https://github.com/aknkakykhk-maker/monhero/actions/runs/50712906667)が成功。基点 f798d4cb4ae06cf4c3bcf63c89c1701405fa6657、先端 f9b54664f92c633430587201e02290de8738bb69。手元の変更検査は258件中257件合格、既知のプロフィール枠1件。時間切れ・省略・欠落なしで終了0。モンサク12件はすべて合格。 マージしたmainと検査済みのファイル一式は同じ（Gitのツリー bbe26ba4ea96280d075932c3cd54252bb213d400）。[GitHub Pagesの実際の公開ステップ](https://github.com/aknkakykhk-maker/monhero/actions/runs/50714563882)の成功を確認し、[配信先のversion.json](https://aknkakykhk-maker.github.io/monhero/monster-hero/version.json) は 2026-12-21 09:59 で手元と一致。
+
+[指定8場面の修正前後の写真](./monsuc-layout8-20261221-0945-codex11.md)。承認済みのec0faa34からの追加は画面のCSSと技の見出し、検査3件と正規生成物のみ。保存・計算・順位・SQLに変更なし。 [当初の点検と試作](./monsuc-review-20261220-0956-codex11.md) と [通しの点検・差分](./monsuc-fixes-20261220-1022-codex11.md)。Chromiumで画面サイズを変えて確認。実機は未確認。
+
+[幅320の追加2件](./monsuc-s320-20261221-1127-codex11.md)。幅320の貸し出し詳細（S2FT）で「技の見方」の下端が「アシスト」に当たる件は、通常と文字1.3倍で再現。修正候補 ee3a1851 は手元のみ。マージ版に含まれず、修正後の操作確認は未実施。新規作業は社長の合図まで停止。SQLは適用済みのまま。
 
 [ミハリのOK](../replies/monsuc-beta4-mihari-20261221-0837-codex11-claude-b.md)・[窓口の本番適用連絡](../president/20261221-0905-claude.md)・[検査3件の経緯](./monsuc-beta4-ci-20261221-0849-codex11.md)
 
