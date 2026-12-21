@@ -898,7 +898,8 @@ body:has(.mh-home-refresh) button[data-quick-anywhere][data-screen="HOME"]{displ
  /* 切り欠きは入力面だけで避ける。絵の picture とモンスターの地面は広場全幅のまま。 */
  .mh-home-refresh .mh-hr-page{padding-left:var(--mh-sa-left,0px);padding-right:var(--mh-sa-right,0px)}
  .mh-home-refresh .mh-hr-board.mh-home-dock{position:absolute;right:calc(8px + var(--mh-sa-right,0px));bottom:0;width:min(520px,calc((100% - var(--mh-sa-left,0px) - var(--mh-sa-right,0px)) * .61));margin:0 0 6px;padding-top:7px}
- .mh-home-refresh .mh-hr-news{width:min(39%,320px);max-height:calc(100cqh - 129px);margin-bottom:4px}
+ /* 幅の狭い横画面でも、左のイベント帯と右の入口に余白を残す。 */
+ .mh-home-refresh .mh-hr-news{width:min(35%,320px);max-height:calc(100cqh - 129px);margin-bottom:4px}
  .mh-home-refresh .mh-hr-header-actions{justify-content:flex-start;max-width:125px}
  .mh-home-refresh .mh-hr-rewards .mh-hr-reward{height:44px}
 }
