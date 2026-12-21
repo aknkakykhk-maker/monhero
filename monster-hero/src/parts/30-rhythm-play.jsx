@@ -619,7 +619,11 @@ function rhythmSkyPlane(eclipse){
   // 曲線の道なら各点、直線の道なら四隅で十分。地上の板にだけ重ねる透明な面。
   const cover=eclipse?(RHYTHM_PROJECTION_CURVE===1&&RHYTHM_SKY_RISE_MODE.id!=='C'?[pts[0],last]:pts):null;
   const pane=cover?[...cover.flatMap(p=>[p.l,p.y]),...cover.slice().reverse().flatMap(p=>[p.r,p.y])]:null;
-  return {eclipse,depth,sides,pane,floor:[...floorL,...floorR].join(' '),poly:[...left,...right].join(' '),leftEdge:left.join(' '),rightEdge:pts.map(p=>`${f(p.r)},${f(p.y)}`).join(' '),dividers,front:{l:last.l,r:last.r,y:last.y,gy:last.gy,
+  // 空中の道より下に続く透明な面を毎コマ合成しない。曲がる道も側面の下端まで含め、
+  // 目盛り(1.93)と太線(9px)のぶんを残す。傾き・視点はこの面全体を後から動かす。
+  const airHeight=eclipse?Math.min(100,Math.ceil(8+pts.reduce((bottom,p)=>
+    Math.max(bottom,p.y,p.y+slope*(p.gy-p.y)),last.y+2))):100;
+  return {eclipse,depth,sides,pane,airHeight,floor:[...floorL,...floorR].join(' '),poly:[...left,...right].join(' '),leftEdge:left.join(' '),rightEdge:pts.map(p=>`${f(p.r)},${f(p.y)}`).join(' '),dividers,front:{l:last.l,r:last.r,y:last.y,gy:last.gy,
       // 空中の判定線の高さで見えている道(地面)の左右の端。線の長さはここに合わせる(2026-10-11 社長: マスモンにかからないように)
       roadL:rhythmProjectBoundary(0,Math.max(0,last.y/100))*100,roadR:rhythmProjectBoundary(RHYTHM_LANE_COUNT,Math.max(0,last.y/100))*100},
     markers:Array.from({length:RHYTHM_LANE_COUNT+1},(_,k)=>rhythmProjectBoundary(k,last.gy/100)*100),
@@ -640,10 +644,12 @@ function RhythmSkyStage({plane,still=false}){
   // 空中の判定線の左右の端。'sky'(見やすさの案)は空中の道の手前の端=空中のノーツが着く幅。'road'(いま)は地上の道の幅+左右の余白
   const skyLineX=rhythmSkyLineX(plane);
   // 判定線を上へ動かしたときも、手前の縁を奥行き用のマスクで消さない。
-  const eclipseFadeEnd=Math.min(28,Math.max(1,fr.y*.8));
+  // 高さと viewBox を同じ比率で縮め、奥のぼかしの位置は画面全体に対する割合のまま保つ。
+  const airHeight=plane.airHeight||100;
+  const eclipseFadeEnd=Math.min(28,Math.max(1,fr.y*.8))*100/airHeight;
   const eclipseFade=plane.eclipse?'linear-gradient(transparent,#0007 '+(eclipseFadeEnd*.46)+'%,#000 '+eclipseFadeEnd+'%)':undefined;
-  if(plane.eclipse)return <svg data-rhythm-sky-stage="" data-eclipse-air="" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"
-    style={{position:'absolute',inset:0,width:'100%',height:'100%',pointerEvents:'none',overflow:'visible',zIndex:2,maskImage:eclipseFade,WebkitMaskImage:eclipseFade}}>
+  if(plane.eclipse)return <svg data-rhythm-sky-stage="" data-eclipse-air="" viewBox={'0 0 100 '+airHeight} preserveAspectRatio="none" aria-hidden="true"
+    style={{position:'absolute',inset:'0 0 auto',width:'100%',height:airHeight+'%',pointerEvents:'none',overflow:'visible',zIndex:2,maskImage:eclipseFade,WebkitMaskImage:eclipseFade}}>
     {/* 中央は透かし、ガラスの厚さは手前の断面と両脇で見せる。判定線の上には短い横線を増やさない。 */}
     <defs><linearGradient id="mhEclipseGlass" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stopColor="#103572" stopOpacity="0"/>
