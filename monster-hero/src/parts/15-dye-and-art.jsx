@@ -2426,7 +2426,9 @@ const effectVisual = (type) => EFFECT_VISUALS[type] || EFFECT_VISUAL_DEFAULT;
 // 札の小さな丸(64px 以下)に出す絵が、モンスターの立ち絵そのもの(1000px 前後)なら、小さい版(MONSTER_THUMBS)にする
 //   (2026-12-10 r1210-002 戦いの手札の 26px の丸に立ち絵がそのまま展開されていた)。立ち絵でない絵はそのまま
 let _monsterIdByImgUrl = null;
-const cardIconDrawUrl = (icon, sizePx) => {
+const cardIconDrawUrl = (rawIcon, sizePx) => {
+  // 前の記録に古い道筋(助手の顔アイコンの .PNG)が残っていても、今の絵で出す(2026-12-22)
+  const icon = typeof assistantArtFile === 'function' ? assistantArtFile(rawIcon) : rawIcon;
   if (!(Number(sizePx) <= 64) || typeof MONSTER_THUMBS !== 'object' || !MONSTER_THUMBS) return icon;
   if (!_monsterIdByImgUrl) {
     _monsterIdByImgUrl = new Map();
