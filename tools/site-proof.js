@@ -14,11 +14,25 @@ const outputs = [
   'src/game-system.jsx', 'game-system.compiled.js', 'tailwind.css', 'version.json',
   'index.html', 'asset-manifest.json', 'data/assistant-chat-digest.json'
 ];
-if (fs.existsSync(path.join(__dirname, 'mode/song-files/build.js'))) {
-  outputs.push('data/rhythm-mode.js', 'data/rhythm-list.js');
+function fixedFor(dir) {
+  const extra = fs.existsSync(path.join(dir,'tools/mode/song-files/build.js'))
+    ? ['data/rhythm-mode.js','data/rhythm-list.js'] : [];
+  return [...outputs,...extra].map(f=>game+f);
 }
-const generated = name => chunks.test(name) || outputs.some(f => name === game + f);
+const fixed = fixedFor(root);
+const generated = name => chunks.test(name) || fixed.includes(name);
 function source(input) {
+  return normalize(input,true);
+}
+// 移行前の2つの版だけを比べる。変更がない場合は、現在の印がまだ無い古いHTMLもそのまま統合できる。
+function migrationSources(head,base) {
+  if (head===base) return [head,base];
+  const pair=[head,base];
+  // 曲数の埋め込みを始める前の版。片方だけ印がない場合は通常どおり止める。
+  const counts=pair.some(html=>html.includes('mh-rhythm-counts'));
+  return pair.map(html=>normalize(html,counts));
+}
+function normalize(input,counts) {
   function replaceOne(text, re, replacement) {
     assert.equal((text.match(re) || []).length, 1, 'HTML の印が不明です ' + re);
     return text.replace(re, replacement);
@@ -29,9 +43,12 @@ function source(input) {
   text = replaceOne(text, /^var GAME_BUILD = '[a-f0-9]{12}';$/gm, "var GAME_BUILD = '000000000000';");
   text = replaceOne(text, /^window\.__mhBuildDate = '\d{4}-\d\d-\d\d \d\d:\d\d';$/gm,
     "window.__mhBuildDate = '0000-00-00 00:00';");
-  text = replaceOne(text, /\n<script id="mh-rhythm-counts">[\s\S]*?<\/script>/g, '');
-  return text.replace(/(<script src="data\/[^"?]+\.js\?v=|<link rel="stylesheet" href="tailwind\.css\?v=)[0-9a-f]{12}"/g,
+  if (counts) text = replaceOne(text, /\n<script id="mh-rhythm-counts">[\s\S]*?<\/script>/g, '');
+  text = text.replace(/(<script src="data\/[^"?]+\.js\?v=|<link rel="stylesheet" href="tailwind\.css\?v=)[0-9a-f]{12}"/g,
     (_, prefix) => prefix + '000000000000"');
+  const styles = html => html.match(/<style[^>]*>[\s\S]*?<\/style>/g);
+  assert.deepEqual(styles(text),styles(input),'編集元と配信するHTMLの装飾が違います');
+  return text;
 }
 function listSite(dir) {
   function walk(rel) {
@@ -63,7 +80,6 @@ function build() {
   assert.ok(/^[1-9]\d*$/.test(epoch), '版の時刻を秒で指定してください');
   const date = new Date(Number(epoch)*1000);
   const jst = new Date(date.valueOf()+9*3600000).toISOString().slice(0,16).replace('T',' ');
-  fs.writeFileSync(html,read(template),{flag:'wx'});
   run(['tools/build.js','--from-parts']);
   run(['tools/build.js','--check']);
   assert.equal(source(read(html)),read(template),'手書きHTMLと生成部分の切り分けが違います');
@@ -86,9 +102,10 @@ async function main([task,file,dir='.']) {
     const names = new Set([...Object.keys(old.files),...Object.keys(actual.files)]);
     const diff = [...names].filter(f=>JSON.stringify(old.files[f])!==JSON.stringify(actual.files[f]));
     if (diff.length) throw Error('追加・消失・内容違い '+diff.length+' 件 '+diff.slice(0,12).join(' / '));
+    for (const key of ['bytes','derived','count']) assert.equal(actual[key],old[key],'照合表の集計が違います '+key);
   }
   console.log('照合表',createHash('sha256').update(JSON.stringify(actual)).digest('hex'));
   console.log('対象',Object.keys(actual.files).length,'件',actual.bytes,'バイト / 生成物',actual.count,'件',actual.derived,'バイト');
 }
-module.exports = {source, generated, digest};
+module.exports = {source, migrationSources, generated, digest, fixed, fixedFor, chunks, listSite};
 if (require.main === module) main(process.argv.slice(2)).catch(e=>{console.error(e);process.exitCode=1;});

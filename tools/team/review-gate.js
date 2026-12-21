@@ -57,6 +57,10 @@ function judge({ base } = {}) {
     const p = l.split('\t'); names.set(p[p.length - 1], p[0][0]);
   }
   for (const f of git(['ls-files', '--others', '--exclude-standard']).split('\n').filter(Boolean)) names.set(f, 'A');
+  // 配信時に初めて組み立てるデータも、以前と同じく保存・送信・公開の印を確認する。
+  const site = require('../site-revision');
+  const derived = site.differences(ref).filter(f=>require('../site-proof').generated(f));
+  for (const f of derived) if (!names.has(f)) names.set(f,'M');
   const files = [...names.keys()].filter(f => !GENERATED.test(f));
   const save = [], rank = [], feature = [], edge = [], flagOff = [];
   let final = false;
@@ -77,6 +81,20 @@ function judge({ base } = {}) {
       if (l.startsWith('+++ ')) { cur = l.slice(6); continue; }
       if (l.startsWith('--- ') || l.startsWith('@@')) continue;
       if (l[0] === '+') added.push([cur, l.slice(1)]); else if (l[0] === '-') removed.push([cur, l.slice(1)]);
+    }
+  }
+  for (const f of derived.filter(f=>f.startsWith(DATA) && f.endsWith('.js'))) {
+    const lines = site.diffLines(ref,f);
+    if (lines) {
+      for (const l of lines) {
+        if (l.startsWith('+++ ') || l.startsWith('--- ')) continue;
+        if (l[0]==='+') added.push([f,l.slice(1)]);
+        if (l[0]==='-') removed.push([f,l.slice(1)]);
+      }
+    } else {
+      const before = site.revision(ref).get(f);
+      const text = before || fs.readFileSync(path.join(ROOT,f));
+      for (const l of text.toString().split('\n')) (before ? removed : added).push([f,l]);
     }
   }
   for (const f of files.filter(f => names.get(f) === 'A' && f.startsWith(PARTS) && f.endsWith('.jsx'))) {
