@@ -256,7 +256,10 @@ const RhythmViewOptionsSheet = ({
     suffix: '%'
   }), React.createElement("h4", {
     className: head
-  }, "見た目"), seg('laneStyle', '描画方式', RHYTHM_LANE_STYLE_CHOICES), seg('stageTheme', '背景の絵', stageChoices, stageChoices.some(([id]) => id === v.stageTheme) ? v.stageTheme : 'NONE'), seg('notePalette', 'ノーツの色', RHYTHM_NOTE_PALETTE_CHOICES), seg('noteShape', 'ノーツの形', RHYTHM_NOTE_SHAPE_CHOICES), num('noteSize', 'ノーツの大きさ', 80, 120, 5, 5, 10, {
+  }, "見た目"), seg('laneStyle', '描画方式', RHYTHM_LANE_STYLE_CHOICES), React.createElement("p", {
+    className: sub,
+    style: JA_WRAP_STYLE
+  }, jaWrap('「月蝕」は長いスライドに合わせて道が傾きます。止めるときは「月蝕（固定）」を選んでください。')), seg('stageTheme', '背景の絵', stageChoices, stageChoices.some(([id]) => id === v.stageTheme) ? v.stageTheme : 'NONE'), seg('notePalette', 'ノーツの色', RHYTHM_NOTE_PALETTE_CHOICES), seg('noteShape', 'ノーツの形', RHYTHM_NOTE_SHAPE_CHOICES), num('noteSize', 'ノーツの大きさ', 80, 120, 5, 5, 10, {
     suffix: '%'
   }), seg('laneGlow', 'レーンの光', RHYTHM_LANE_GLOW_LABELS), seg('stageEffect', '背景の演出', RHYTHM_STAGE_EFFECT_LABELS), seg('stageBright', '背景・MVの明るさ', RHYTHM_VIEW_BRIGHT_CHOICES, bright, id => setFx('stageBright', id)), React.createElement("p", {
     className: `${sub} mt-1`,
@@ -919,10 +922,7 @@ const RhythmOptions = ({
     }
   }, jaWrap(sub)) : null));
   const toggle = (key, text = '出す') => lamp(key, text, '', true);
-  const choiceHint = (key, id) => {
-    if (key === 'laneStyle' && id === 'ECLIPSE' && !rhythmEclipseCanMove(draft)) return '今の設定では道は傾きません';
-    return RHYTHM_OPTION_CHOICE_HINTS[key]?.[id];
-  };
+  const choiceHint = (key, id) => RHYTHM_OPTION_CHOICE_HINTS[key]?.[id];
   const segments = (key, items, onPick = null, selected = draft[key]) => React.createElement("div", {
     "data-rhythm-option-segments": key
   }, React.createElement("div", {
@@ -1599,7 +1599,7 @@ const RhythmOptions = ({
     className: favHead
   }, "まとめて決める"), React.createElement("div", {
     className: wide ? `mt-1 ${grid}` : `mt-3 ${grid}`
-  }, field('描画方式', segments('laneStyle', RHYTHM_LANE_STYLE_CHOICES), '標準の「月蝕」は、光と影で地上と空中を描き分けます。「月蝕（固定）」なら視点を止められます。軽量モードや演出量「最小」でも視点は固定です。「クラシック」で以前の見た目に戻せます。判定やスコアは同じです。', {
+  }, field('描画方式', segments('laneStyle', RHYTHM_LANE_STYLE_CHOICES), '「月蝕」は光と影で地上と空中を描き分け、長いスライドに合わせて道が傾きます。軽量モードや演出の自動調整でも傾きは残ります。「月蝕（固定）」なら光と影を残して視点を止められます。「クラシック」で以前の見た目に戻せます。判定やスコアは同じです。', {
     wideFull: true
   }), field('見た目のおまかせ', React.createElement("div", {
     "data-rhythm-look-presets": true
@@ -2327,7 +2327,8 @@ const useRhythmFitText = (ref, {
   maxPx,
   minPx,
   lines = 2,
-  maxH = 0
+  maxH = 0,
+  tighten = false
 }) => {
   const [fit, setFit] = React.useState({
     px: maxPx,
@@ -2349,6 +2350,8 @@ const useRhythmFitText = (ref, {
       el.style.webkitLineClamp = keep.clamp;
       el.style.display = keep.display;
     };
+    const spacing = el.style.letterSpacing;
+    if (tighten && spacing) el.style.letterSpacing = '';
     el.style.webkitLineClamp = 'unset';
     el.style.display = 'block';
     const fits = (px, n) => {
@@ -2370,14 +2373,29 @@ const useRhythmFitText = (ref, {
         }
       }
     }
+    if (!found && tighten && lines > 1) {
+      for (const gap of ['-0.02em', '-0.04em', '-0.05em']) {
+        el.style.letterSpacing = gap;
+        if (fits(minPx, lines)) {
+          found = {
+            px: minPx,
+            lines,
+            clip: false,
+            gap
+          };
+          break;
+        }
+      }
+    }
+    if (tighten) el.style.letterSpacing = spacing;
     restore();
     const next = found || {
       px: minPx,
       lines: Math.max(1, lines),
       clip: true
     };
-    setFit(prev => prev.px === next.px && prev.lines === next.lines && prev.clip === next.clip ? prev : next);
-  }, [ref, maxPx, minPx, lines, maxH]);
+    setFit(prev => prev.px === next.px && prev.lines === next.lines && prev.clip === next.clip && prev.gap === next.gap ? prev : next);
+  }, [ref, maxPx, minPx, lines, maxH, tighten]);
   React.useLayoutEffect(() => {
     measure();
   }, [measure, text]);
@@ -2401,6 +2419,7 @@ const useRhythmFitText = (ref, {
     whiteSpace: fit.lines === 1 ? 'nowrap' : 'normal',
     overflow: 'hidden'
   };
+  if (fit.gap) style.letterSpacing = fit.gap;
   if (fit.clip) {
     if (fit.lines === 1) style.textOverflow = 'ellipsis';else {
       style.display = '-webkit-box';

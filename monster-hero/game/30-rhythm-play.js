@@ -3015,7 +3015,8 @@ const RhythmListenSongTitle = ({
     text,
     maxPx: isLandscape ? 13 : 14,
     minPx: 9,
-    lines: 2
+    lines: 2,
+    tighten: true
   });
   return React.createElement("div", {
     "data-rhythm-listen-songbox": true,
@@ -4036,8 +4037,7 @@ const RhythmTapTest = ({
   RHYTHM_ROAD_WIDTH.set(orientationIsLandscape() ? RHYTHM_ROAD_WIDTHS[settings.roadWidth] || 1 : 1);
   const eclipse = !listenMv && !questBack && rhythmEclipseOn(settings);
   const moonBackdrop = !listenMv && !questBack && rhythmMoonBackdrop(settings);
-  const [eclipseStillByLoad, setEclipseStillByLoad] = useState(false);
-  const eclipseMove = eclipse && !eclipseStillByLoad && canvasNotes && !calibrating && (!lineAdjust || previewHands) && rhythmEclipseCanMove(settings) && !(settings.autoEffectDown !== false && effectCap > 0);
+  const eclipseMove = eclipse && canvasNotes && !calibrating && (!lineAdjust || previewHands) && rhythmEclipseCanMove(settingsBase);
   const eclipseCam = useMemo(() => eclipseMove ? rhythmEclipseCamera(chart?.notes) : null, [eclipseMove, chart]);
   const eclipseCamRef = useRef(null);
   eclipseCamRef.current = eclipseCam;
@@ -6381,15 +6381,9 @@ const RhythmTapTest = ({
             lateBurst = rhythmTouchFixOn('lateInputEffectDown') && lateNow - (ae.late || 0) >= RHYTHM_TOUCH_FIX_LATE_BURST;
           ae.late = lateNow;
           if (ae.settle > 0) ae.settle--;else if (!qualityFirst && (ae.frames >= RHYTHM_AUTO_QUALITY_MIN_FRAMES && ae.slow / ae.frames > RHYTHM_AUTO_QUALITY_SLOW_RATIO || lateBurst)) {
-            const capped = stepEffectCapRef.current(),
-              stopCamera = !capped && !!eclipseCamRef.current;
-            if (stopCamera) {
-              setEclipseStillByLoad(true);
-              setEffectCapNotice(v => v + 1);
-            }
-            if (capped || stopCamera) {
+            if (stepEffectCapRef.current()) {
               ae.settle = 1;
-              RHYTHM_PERF.autoStep(lateBurst ? '演出(タッチの遅れ)' : '演出', stopCamera ? '月蝕の傾き' : RHYTHM_AUTO_EFFECT_STEP_LABELS[rhythmAutoEffectMemory.level - 1] || '', ae.slow, ae.frames);
+              RHYTHM_PERF.autoStep(lateBurst ? '演出(タッチの遅れ)' : '演出', RHYTHM_AUTO_EFFECT_STEP_LABELS[rhythmAutoEffectMemory.level - 1] || '', ae.slow, ae.frames);
             }
           }
           ae.start = frameNowMs;
