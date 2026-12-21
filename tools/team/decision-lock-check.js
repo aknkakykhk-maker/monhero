@@ -157,7 +157,7 @@ function behaviours() {
   };
   B['道具を作る仕事は最新モデル・回す仕事は安いモデル'] = () => {
     const p = [];
-    if (model('譜面の全曲点検の道具を作る') !== 'claude-opus-5-5') p.push('道具を作る仕事が claude-opus-5-5 にならない(Fable は社長の許可なしに使わない・2026-11-24)');
+    if (model('譜面の全曲点検の道具を作る') !== 'claude-opus-5-6') p.push('道具を作る仕事が claude-opus-5-6 にならない(Fable は社長の許可なしに使わない・2026-11-24)');
     if (!/^claude-(sonnet|haiku)-/.test(model('rhythm-chart-review.js を回して全曲点検の結果をまとめる'))) p.push('道具を回してまとめる仕事が安いモデルにならない');
     return p;
   };
