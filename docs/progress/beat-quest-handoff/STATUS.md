@@ -1,6 +1,6 @@
 # モンヒロ｜いま何をしてる？
 
-09:19 JST 更新 · 12月21日  
+09:34 JST 更新 · 12月21日  
 ビークエ体験版は引き続き非公開。**属性装備は返事待ちなし。** 第51話の小ガニと図鑑の技モーションBはmain入り。モンビーの新演奏画面「星渡りの夜」は配信済み。
 
 **GitHubのマージ・配信**：[#10375はmain入り](https://github.com/aknkakykhk-maker/monhero/pull/10375)。次のPRは検査完了前にマージ。窓口は[mainの必須検査ルールなし・公開処理が2本動いたことを確認](replies/merge-cutover-gate-check-20261220-1136-chappy-claude.md)。設定変更なし。
@@ -13,11 +13,11 @@
 
 **モンビー｜横画面のコンボ修正を配信済み**：[PR #10381](https://github.com/aknkakykhk-maker/monhero/pull/10381) は[公式検査に合格](https://github.com/aknkakykhk-maker/monhero/actions/runs/50671995569)し05:01にmain入り。[同じ版のPages配信](https://github.com/aknkakykhk-maker/monhero/actions/runs/50673097372)も成功。iPhone実機は未確認。
 
-**マージ順（09:19確認）**：[順番表](queue/merge.md)の処理中はマージ係のまとめ [#10416](https://github.com/aknkakykhk-maker/monhero/pull/10416) だけ。#10412・#10382・#10405をまとめた[公式検査](https://github.com/aknkakykhk-maker/monhero/actions/runs/50695688564)は、モンサク全画面の検査が900秒で時間切れになり再実行。ビルド・配信比較・分割1/3/4が合格、分割2を実行中。次はモンサクβ4 [#10415](https://github.com/aknkakykhk-maker/monhero/pull/10415)。どちらも未マージ、mainは `f798d4cb` のまま。新曲 #10391 は保留。
+**マージ順（09:34確認）**：[順番表](queue/merge.md)の処理中はマージ係のまとめ [#10416](https://github.com/aknkakykhk-maker/monhero/pull/10416) だけ。#10412・#10382・#10405をまとめた[公式検査](https://github.com/aknkakykhk-maker/monhero/actions/runs/50695688564)は再実行も不合格。[分割2のモンサク全画面検査](https://github.com/aknkakykhk-maker/monhero/actions/runs/50695688564/job/156439838059)が再び900秒で時間切れ。ビルド・配信比較・分割1/3/4は合格。次はモンサクβ4 [#10415](https://github.com/aknkakykhk-maker/monhero/pull/10415)。どちらも未マージ、mainは `f798d4cb` のまま。新曲 #10391 は保留。
 
 **クリスマス特別編｜追加挿絵19枚は配信済み**：[#10413](https://github.com/aknkakykhk-maker/monhero/pull/10413) は公式検査6件合格、07:18にmain `f798d4cb` へ反映。[Pages配信](https://github.com/aknkakykhk-maker/monhero/actions/runs/50687633845)成功。本番から19枚すべて取得し、元のSHA-256一致・WebPとして表示できる画像であることを確認。iPhone実機は未確認。
 
-**モンビー｜月蝕の傾きと軽量化**：[コーデックス13](status/codex13.md)が担当。[08:12の決め](president/20261221-0812-codex13.md)に従い、自動で傾きを止めない修正を先に送信。軽量化は別枝で先に計測し、見た目・傾き・判定・曲の設定を維持する。手元で傾きの修正466本、軽量化のノーツ画像と判定14時点を確認。公開690譜面のスライド9,828本で位置と色も一致。傾きの前に順番待ちが10件。両方ともPR未作成、本番未反映。
+**モンビー｜月蝕の傾きと軽量化**：[コーデックス13](status/codex13.md)が担当。[08:12の決め](president/20261221-0812-codex13.md)に従い、自動で傾きを止めない修正を先に送信。軽量化は別枝で先に計測し、見た目・傾き・判定・曲の設定を維持する。手元466本と公開690譜面のスライド9,828本を照合。軽量化版の鑑賞モードでは、MASTER・HELLの24場面でノーツの絵・傾き・得点が一致。判定線の縁にはわずかに差があり、総合検査と負荷計測はまだ。傾きの前に順番待ちが10件。両方ともPR未作成、本番未反映。
 
 コーデックス12が[マージ順の滞留対策](requests/merge-wait-urgent-20261220-2158-codex12.md)を窓口へ提出。計測では準備後の待ち時間の中央値は96分で、約9割はPRを出す前。順番待ち・検査待ちを分けて表示する見回りの改善 [#10408](https://github.com/aknkakykhk-maker/monhero/pull/10408) は00:10にmain入り。順番の運用変更は窓口判断待ち。
 
