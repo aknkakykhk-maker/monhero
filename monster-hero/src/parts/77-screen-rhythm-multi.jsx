@@ -4547,6 +4547,14 @@ const RHYTHM_MODE_SELECT_V2_CSS=`/* モンヒロビート・モード選びだ�
 @media (orientation:landscape){
   [data-rhythm-mode-select]>header small:has(+.mhms-title){display:none}
 }
+/* 狭い横画面(と回した縦画面)では、一言の右端が立ち絵の髪・首にかかる(667×375・2026-12-21 rhythm-multi-layout-check)。
+   一言の右に間をあけて、立ち絵の手前で止める(切り替えのボタンは今の位置のまま) */
+@media (orientation:landscape) and (max-width:700px){
+  [data-rhythm-mode-select] [data-mode-v2-hero-foot] [data-rhythm-mode-assistant-line]{margin-inline-end:18px}
+}
+@container (max-width:700px){
+  [data-mh-view-rotation="true"] [data-rhythm-mode-select] [data-mode-v2-hero-foot] [data-rhythm-mode-assistant-line]{margin-inline-end:18px}
+}
 [data-mh-view-rotation="true"] [data-rhythm-mode-select]>header small:has(+.mhms-title){display:none}
 /* 演奏帰りの会話はモード選びの横だけ、右のボタンと下のナビを覆わない。 */
 @media (orientation:landscape){

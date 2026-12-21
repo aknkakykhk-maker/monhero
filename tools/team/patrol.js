@@ -4,6 +4,7 @@
 //   node tools/ctx.js patrol            … 一覧(手を打つ物だけ。何も無ければ「止まりなし」の1行+数)
 //   node tools/ctx.js patrol --json     … 機械向け
 //   node tools/ctx.js patrol --queue    … 最終送信の順番と先頭のPRだけを確認
+//   node tools/ctx.js patrol --hour     … 直近1時間の取り込みと待ち時間を確認
 //   node tools/ctx.js patrol --stale 15 … 「止まっている」とみなす分(既定 15 分。開いたまま動きのない PR)
 //
 // 【なぜあるか】(2026-12-05 台帳 r1205-046)
@@ -103,6 +104,11 @@ function collect() {
   const slug = (spawnSync('git', ['remote', 'get-url', 'origin'], { cwd: ROOT, encoding: 'utf8' }).stdout.match(/github\.com[:/]([^/]+\/[^/.\s]+)/) || [])[1];
   const out = { ok: !!slug, prs: [], main: [], todo: '', sync: '', today: null };
   if (!slug) return out;
+  if (argv.includes('--hour')) {
+    try { out.hour = require('./merge-hour').collect(gh, slug, now); }
+    catch (e) { out.hour = { error: e.message }; }
+    return out;
+  }
   out.queue = queue.collect(gh, slug, now);
   if (argv.includes('--queue')) return out;
 
@@ -189,7 +195,12 @@ function format(o) {
   return L.join('\n');
 }
 
-if (require.main === module) {
+if (require.main === module && argv.includes('--hour')) {
+  const hour = collect().hour || { error: 'origin のリポジトリを確認してください' };
+  if (hour.error) process.exitCode = 1;
+  console.log(argv.includes('--json') ? JSON.stringify(hour, null, 1)
+    : hour.error || require('./merge-hour').format(hour));
+} else if (require.main === module) {
   const o = collect();
   const only = argv.includes('--queue');
   const q = o.queue || { error: 'origin のリポジトリを確認してください' };

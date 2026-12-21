@@ -23,6 +23,17 @@ const mhErrorTimeText = (at) => {
     return `${d.getMonth() + 1}/${d.getDate()} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
   } catch (e) { return ''; }
 };
+// 初めての演奏を開くとき、譜面を取得する間は直前の画面を残す。
+// 決定時の音声の準備はそのまま行い、演奏中の描き直しは遅らせない。
+function MhScreenContent({ screen, children }) {
+  const playing = screen === 'RHYTHM_PLAY';
+  const ready = React.useDeferredValue(playing);
+  const previous = React.useRef(children);
+  const shown = playing && !ready ? previous.current : children;
+  React.useLayoutEffect(() => { previous.current = shown; }, [shown]);
+  return <React.Suspense fallback={null}>{shown}</React.Suspense>;
+}
+
 class MhErrorBoundary extends React.Component {
   constructor(props) { super(props); this.state = { error: null, screen: props.screen, at: 0, part: '' }; }
   static getDerivedStateFromError(error) { return { error: error || new Error('unknown'), at: Date.now() }; }
@@ -40,13 +51,17 @@ class MhErrorBoundary extends React.Component {
     } catch (e) {}
   }
   render() {
-    if (!this.state.error) return this.props.children;
+    if (!this.state.error) {
+      // 曲別の譜面の取得を待つ間は画面の初期化を保留する。失敗は従来のエラー画面で扱う。
+      return this.props.screen === 'root' ? this.props.children :
+        <MhScreenContent screen={this.props.screen}>{this.props.children}</MhScreenContent>;
+    }
     const detail = String(this.state.error && (this.state.error.stack || this.state.error.message) || this.state.error);
     // 遊ぶ人がそのまま伝えられる短い3行(r1206-026)。たたまずに見出しの下へ出す。送信はしない
     const message = String((this.state.error && this.state.error.message) || this.state.error || '').replace(/\s+/g, ' ').trim().slice(0, 80) || '(文面なし)';
     const where = [this.props.screen || 'root', this.state.part].filter(Boolean).join(' / ');
     const when = mhErrorTimeText(this.state.at || Date.now());
-    const recover = () => { this.setState({ error: null, part: '' }); try { this.props.onRecover && this.props.onRecover(); } catch (e) {} };
+    const recover = () => { this.state.error?.retryChart?.(); this.setState({ error: null, part: '' }); try { this.props.onRecover && this.props.onRecover(); } catch (e) {} };
     const reload = () => { try { window.location.reload(); } catch (e) {} };
     return (
       <main data-screen-error className="h-full w-full bg-slate-950 text-white flex flex-col items-center justify-center gap-4 p-6 text-center" style={{minHeight:'var(--mh-vh)',boxSizing:'border-box'}}>
