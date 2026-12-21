@@ -50,10 +50,12 @@ const replaceBlock = (source, body) => {
 
 const source = fs.readFileSync(PART, 'utf8');
 const { text, count } = buildBlock();
-const next = replaceBlock(source, text);
+const allKeys = replaceBlock(source, text);
+const tracks = require('./mode/song-files/tracks');
+const extra = tracks.audioRows(tracks.additions());
 
 if (process.argv.includes('--check')) {
-  if (next !== source) {
+  if (allKeys !== tracks.audio(source,extra)) {
     console.error('NG: 音源のキャッシュキーが古いです。node tools/build.js を実行してください');
     console.error('  (音源を差し替えたのにキーがそのままだと、端末に古い音が残り続けます)');
     process.exit(1);
@@ -62,6 +64,8 @@ if (process.argv.includes('--check')) {
   process.exit(0);
 }
 
+// 全音源の印を作り、曲別ファイルから加える分だけを外して手書きの部品へ戻す。
+const next = tracks.audio(allKeys,extra,true);
 const changed = next !== source;
 if (changed) fs.writeFileSync(PART, next);
 module.exports = { changed, count };

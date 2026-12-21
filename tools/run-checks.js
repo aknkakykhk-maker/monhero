@@ -133,6 +133,7 @@ function alwaysChecks() {
   catch { return []; }
 }
 const FORCE_CHECKS = [
+  { re: /^monster-hero\/data\/rhythm-mode\.js$/, checks: ['mode/rhythm-song-files-check.js','mode/rhythm-song-addition-check.js','mode/rhythm-play-smoke-check.js'], why: '一覧と曲別の譜面を全曲版と照合し、1曲追加も検証' },
   // ボタン・タブ・札の字に絵文字を入れない(2026-12-05 社長「下のタブの表示が絵文字も文字数に含めてるから見た目が悪い」)。元から有る物は一覧で見送り、新しく足した物だけ止める
   { re: /^monster-hero\/src\/parts\/.*\.jsx$|^tools\/ui\/ui-emoji-label-(check|scan)\.js$|^tools\/ui\/ui-emoji-label-known\.json$/, checks: ['ui/ui-emoji-label-check.js'], why: 'ボタン・タブ・札の字に新しく絵文字を足していないか(ui-rules §0b)' },
   // チャッピー(外部AI)に絵を作らせるプロンプト(2026-11-29 社長「忘れないようなちゃんとルール化しといて」)。手本の GitHub リンク・main へコミット・クロードへの引き継ぎの3つ
@@ -411,6 +412,11 @@ function nightlyOnly(picked, kind, times) {
 }
 // 上限で切ったぶんは必ず本数を出す（黙って減らすと「全部通した」と読めてしまう）。
 function planForChanges(files, areas, wide, limit, depIndex, hunks) {
+  // 正本を分けても、従来の全曲版に結び付いた検査（錠・実際の読み手など）をそのまま選ぶ。
+  const fullSongFile = 'monster-hero/data/rhythm-mode.js';
+  if (!files.includes(fullSongFile) && files.some(f => /^(monster-hero\/(rhythm-charts\/|data\/rhythm-list\.js$)|tools\/mode\/song-files\/)/.test(f))) {
+    files = files.concat(fullSongFile);
+  }
   const core = files.some(f => !GENERATED_RE.test(f) && CORE_RE.test(f));
   const reasons = new Map();      // 検査 -> なぜ選ばれたか
   const rank = new Map();         // 検査 -> 当たった語の大まかさ（小さいほど的確）
