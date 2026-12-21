@@ -765,7 +765,7 @@ function MonsterHeroGame() {
   // 自前で画面を回しているときは、押した場所も箱も「回す前」でそろえないと
   // 波紋が見当違いの場所に出る(見た目だけの飾りだが、ずれると壊れて見える)
   const ripplePoint = (e) => {
-    const p = RHYTHM_VIEW_ROTATION.point(e.clientX, e.clientY);
+    const p = RHYTHM_VIEW_ROTATION.framePoint(e.clientX, e.clientY);
     const rect = RHYTHM_VIEW_ROTATION.rectOf(e.currentTarget);
     return rect ? { x: p.x - rect.left, y: p.y - rect.top, clientX: p.x, clientY: p.y } : null;
   };
@@ -3466,14 +3466,18 @@ function MonsterHeroGame() {
   // mon は総合力の計算に使うモンスター。省略時は masu / base から自動で決める。
   // info / sub は undefined なら既定(絆Lv・強化P)、null を渡すと空欄になる。
   // big = 絵を 64px に(M/B管理の一覧。絵を札の主役にする・2026-12-06 r1206-006)
-  const renderMonsterCardBody = ({ masu=null, base, mon=undefined, info=undefined, sub=undefined, status=null, extra=null, badge=null, nameBand=false, big=false }) => {
+  // M/B管理の3一覧だけは、並べ替えに使った同じ個体の総合力・絆Lvを受け取る。
+  // ほかの画面は今までどおりその場で計算。mon の指定（null で総合力を隠す場合も）が最優先。
+  const renderMonsterCardBody = ({ masu=null, base, listEntry=null, mon=undefined, info=undefined, sub=undefined, status=null, extra=null, badge=null, nameBand=false, big=false }) => {
     if (!base) return null;
     const fused = (masu?.fusionHistory || []).length > 0;
-    const power = mon !== undefined ? (mon ? monsterPowerOf(mon) : null) : (masu ? masuPowerOf(masu) : monsterPowerOf(base));
+    const power = mon !== undefined ? (mon ? monsterPowerOf(mon) : null)
+      : listEntry ? listEntry.power : (masu ? masuPowerOf(masu) : monsterPowerOf(base));
+    const progress = listEntry && masu ? normalizeMasuProgression(masu) : null;
     const iconSrc = base.iconUrl || base.imgUrl || '';
     // 48px の丸い枠なので小さい版を出す(見た目は同じ・展開する大きさが約1/25)。染めている子は元の絵のまま(2026-10-27 社長の決定)
     const smallIconSrc = monsterSmallIconUrl(base);
-    const unusedTranscendPoints = masu ? normalizeMasuProgression(masu).transcendPoints : 0;
+    const unusedTranscendPoints = masu ? (progress ?? normalizeMasuProgression(masu)).transcendPoints : 0;
     return (<>
       <div className="relative shrink-0" style={{isolation:'isolate'}}>
         <div className={`${big?'mh-mb-art w-16 h-16 rounded-full overflow-hidden shrink-0':MONSTER_CARD_ICON_CLASS} border ${masu?(fused?'border-amber-400 ring-1 ring-amber-400':'border-pink-400/40'):'border-white/10'}`}>
@@ -3509,13 +3513,16 @@ function MonsterHeroGame() {
             style={{minWidth:'17px',textAlign:'center'}}>{unusedTranscendPoints}</span>
         )}
         {masu&&<RebirthStars count={masu.rebirthCount} className="mh-rebirth-stars-overlay"/>}
-        {masu&&<TranscendenceBadge transcended={normalizeMasuProgression(masu).transcended} soulRankStage={normalizeMasuProgression(masu).soulRankStage} small/>}
+        {masu&&<TranscendenceBadge transcended={progress?.transcended ?? normalizeMasuProgression(masu).transcended} soulRankStage={progress?.soulRankStage ?? normalizeMasuProgression(masu).soulRankStage} small/>}
         {badge}
-        {masu&&<SoulRankAura soulRankStage={normalizeMasuProgression(masu).soulRankStage} className="is-small"/>}
+        {masu&&<SoulRankAura soulRankStage={progress?.soulRankStage ?? normalizeMasuProgression(masu).soulRankStage} className="is-small"/>}
       </div>
       {monsterCardName(masu?masu.name:base.name, nameBand?'text-white':(masu?'text-pink-200':'text-white'), nameBand)}
       {monsterCardInfo(
-        info!==undefined?info:(masu?monsterCardBond(masuBondLevelInfo(masu), normalizeMasuProgression(masu).levelCap):null),
+        info!==undefined ? info : (masu ? monsterCardBond(
+          listEntry ? { level: listEntry.bondLevel } : masuBondLevelInfo(masu),
+          progress?.levelCap ?? normalizeMasuProgression(masu).levelCap
+        ) : null),
         monsterCardSub(sub!==undefined?sub:null))}
       {monsterCardPower(power)}
       {monsterCardStatus(status)}
@@ -9270,15 +9277,48 @@ function MonsterHeroGame() {
   // 血統は data/lineages.js が正本で、ここでは baseId から引くだけ(個体側へは持たせない)
   const monsterEntryMatchesLineage = (e) => monsterLineageFilter === 'all'
     || monsterLineageOf(e.baseId).main.id === monsterLineageFilter;
+  // 一覧と編成で、総合力や絆Lvまで求め直すのは持ち物・編成の確定値が変わったときだけ。
+  // 選び直しでは選択印だけを差し替え、その後に「編成中」の並べ替え・絞り込みをかける。
+  const monsterListEntries = useMemo(
+    () => buildUnifiedMonsterEntries(unlockedMonsterIds, masuMons, monsterRosterIds),
+    [unlockedMonsterIds, masuMons, monsterRosterIds]
+  );
+  const draftMonsterEntries = useMemo(() => {
+    if (draftMonsterRoster === monsterRosterIds) return monsterListEntries;
+    const selected = new Set(draftMonsterRoster);
+    return monsterListEntries.map(e => {
+      const active = selected.has(e.entryId);
+      return e.active === active ? e : { ...e, active };
+    });
+  }, [monsterListEntries, monsterRosterIds, draftMonsterRoster]);
+  // 編成のチェックは札の外。選び直しても中身は同じなので、画面を閉じるまで使い回す。
+  // 絞り込んだときに画面外の札まで作らない。「編成中」の条件であとから現れた札だけその場で描く。
+  const renderRosterBody = e => e.type === 'base'
+    ? renderMonsterCardBody({
+        base: e.base, listEntry: e, big: true,
+        info: <div className="text-[11px] text-slate-400 font-bold text-center leading-none">ベースモン</div>,
+      })
+    : renderMonsterCardBody({ masu: e.masu, base: e.base, listEntry: e, big: true });
+  const rosterOpen = gameState === 'ROSTER' && rosterTab === 'monster';
+  const rosterBodies = useMemo(() => {
+    if (!rosterOpen) return null;
+    const bodies = new Map();
+    for (const e of monsterListEntries) {
+      if (monsterEntryMatchesLineage(e) && monsterEntryMatchesDisplayFlags(e, monsterDisplayFlags)) {
+        bodies.set(e.masu || e.base, renderRosterBody(e));
+      }
+    }
+    return bodies;
+  }, [rosterOpen, monsterListEntries, monsterDisplayFlags, monsterLineageFilter, lockedMasuIds, rebirthLockedMasuIds]);
   const unifiedMonsterEntriesSingleType = useMemo(
-    () => sortMonsterEntries(buildUnifiedMonsterEntries(unlockedMonsterIds, masuMons, monsterRosterIds))
+    () => sortMonsterEntries(monsterListEntries)
       .filter(e => monsterEntryMatchesDisplayFlags(e, monsterDisplayFlags, { ignoreTypeFlags: true }) && monsterEntryMatchesLineage(e)),
-    [unlockedMonsterIds, masuMons, monsterRosterIds, monsterSortKey, monsterSortDir, monsterDisplayFlags, monsterLineageFilter]
+    [monsterListEntries, monsterSortKey, monsterSortDir, monsterDisplayFlags, monsterLineageFilter]
   );
   const unifiedMonsterEntriesDraft = useMemo(
-    () => sortMonsterEntries(buildUnifiedMonsterEntries(unlockedMonsterIds, masuMons, draftMonsterRoster))
+    () => sortMonsterEntries(draftMonsterEntries)
       .filter(e => monsterEntryMatchesDisplayFlags(e, monsterDisplayFlags) && monsterEntryMatchesLineage(e)),
-    [unlockedMonsterIds, masuMons, draftMonsterRoster, monsterSortKey, monsterSortDir, monsterDisplayFlags, monsterLineageFilter]
+    [draftMonsterEntries, monsterSortKey, monsterSortDir, monsterDisplayFlags, monsterLineageFilter]
   );
   // ソート/表示設定の起動バー(編成/ベースモン一覧/マスモン一覧で使い回す)。
   // 以前は横スクロールの小さいチップを並べていたがタップしづらいという指摘を受け、
@@ -24117,24 +24157,18 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
                                   1行(約22px)使っていたので角のチェックへ移した。合体の副を選ぶ画面と同じ形
                                   (2026-09-07・ユーザー指摘「1枚目 まだ窮屈」) */}
                             <button type="button" aria-pressed={selected} onClick={()=>toggleDraftMonster(e.entryId)} style={MONSTER_CARD_STYLE} className={MB_CARD_CLASS}>
-                              {renderMonsterCardBody({
-                                base: m, big: true,
-                                info: <div className="text-[11px] text-slate-400 font-bold text-center leading-none">ベースモン</div>,
-                              })}
+                              {rosterBodies.get(e.masu || e.base) || renderRosterBody(e)}
                               {selected&&<span className="mh-mb-check" aria-hidden="true"><Check size={12} strokeWidth={4}/></span>}
                             </button>
                             <button type="button" onClick={(ev)=>{ev.stopPropagation(); setRosterDetailMon(m);}} aria-label={`${m.name}の詳細`} className="mh-hit-expand mh-mb-info absolute top-1 right-1 z-10 w-7 h-7 rounded-full flex items-center justify-center"><Info size={13}/></button>
                           </div>
                         );
                       }
-                      const masu = e.masu, base = e.base, selected = e.active;
+                      const masu = e.masu, selected = e.active;
                       return (
                         <div key={e.key} className="relative">
                           <button type="button" aria-pressed={selected} onClick={()=>toggleDraftMonster(e.entryId)} style={MONSTER_CARD_STYLE} className={`${MB_CARD_CLASS} is-masu`}>
-                            {renderMonsterCardBody({
-                              masu, base, big: true,
-                              /* 「マスモン」の桃の札は外した(右上の詳細の丸と重なる)。マスモンは桃のふちと絆の行・Lvの札で分かる */
-                            })}
+                            {rosterBodies.get(e.masu || e.base) || renderRosterBody(e)}
                             {selected&&<span className="mh-mb-check" aria-hidden="true"><Check size={12} strokeWidth={4}/></span>}
                           </button>
                           <button type="button" onClick={(ev)=>{ev.stopPropagation(); setMasuMonDetail(masu);}} aria-label={`${masu.name}の詳細`} className="mh-hit-expand mh-mb-info absolute top-1 right-1 z-10 w-7 h-7 rounded-full flex items-center justify-center"><Info size={13}/></button>
@@ -24232,24 +24266,32 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
             <MbBand plate={<span>解放済み <b>{unlockedMonsterIds.length}</b>体</span>}/>
             {renderMonsterSortFilterBar({ singleType: true })}
             <div className={SCREEN_LIST_CLASS}>
-              {unifiedMonsterEntriesSingleType.filter(e=>e.type==='base').length===0&&<ScreenEmpty emoji="🔍" lines={[jaWrap('表示するベースモンがいません。'),<span style={JA_LABEL_STYLE}>{jaWrap('上の「表示」「種族」で絞り込みを見直してください。')}</span>]}/>}
-              {/* 「編成中」の行は、編成中の子が1体でもいるときだけ全部の札に取る(札の高さをそろえる・誰もいないのに空の行を残さない) */}
-              {(()=>{const baseEntries=unifiedMonsterEntriesSingleType.filter(e=>e.type==='base');const baseAnyActive=monsterDisplayFlags.active&&baseEntries.some(e=>e.active);return(
-              <div className="grid grid-cols-3 gap-2 pb-4">
-                {baseEntries.map(e=>{
-                  const m = e.base;
-                  const masuCount = masuMons.filter(ms=>ms.baseId===m.id).length;
-                  return (
-                    <button key={e.key} type="button" onClick={()=>setRosterDetailMon(m)} aria-label={`${m.name}の詳細`} style={MONSTER_CARD_STYLE} className={`${MB_CARD_CLASS} is-tap`}>
-                      {renderMonsterCardBody({
-                        base: m, big: true,
-                        info: <div className={`text-[11px] font-bold text-center leading-none whitespace-nowrap ${masuCount>0?'text-pink-300':'text-slate-500'}`}>{masuCount>0?`マスモン ${masuCount}体`:'マスモン —'}</div>,
-                        status: baseAnyActive?<span className={`text-[11px] font-black leading-none ${e.active?'text-indigo-200':'invisible'}`}>編成中</span>:null,
-                      })}
-                    </button>
-                  );
-                })}
-              </div>);})()}
+              {(()=>{
+                const baseEntries = unifiedMonsterEntriesSingleType.filter(e=>e.type==='base');
+                // 絞り込みで隠れている子も含め、手持ち全員を一度だけ種別に数える。
+                const counts = new Map();
+                for (const ms of masuMons) counts.set(ms.baseId, (counts.get(ms.baseId) || 0) + 1);
+                /* 「編成中」の行は、編成中の子が1体でもいるときだけ全部の札に取る(札の高さをそろえる・誰もいないのに空の行を残さない) */
+                const baseAnyActive = monsterDisplayFlags.active && baseEntries.some(e=>e.active);
+                return (<>
+                  {baseEntries.length===0&&<ScreenEmpty emoji="🔍" lines={[jaWrap('表示するベースモンがいません。'),<span style={JA_LABEL_STYLE}>{jaWrap('上の「表示」「種族」で絞り込みを見直してください。')}</span>]}/>}
+                  <div className="grid grid-cols-3 gap-2 pb-4">
+                    {baseEntries.map(e=>{
+                      const m = e.base;
+                      const masuCount = counts.get(m.id) || 0;
+                      return (
+                        <button key={e.key} type="button" onClick={()=>setRosterDetailMon(m)} aria-label={`${m.name}の詳細`} style={MONSTER_CARD_STYLE} className={`${MB_CARD_CLASS} is-tap`}>
+                          {renderMonsterCardBody({
+                            base: m, listEntry: e, big: true,
+                            info: <div className={`text-[11px] font-bold text-center leading-none whitespace-nowrap ${masuCount>0?'text-pink-300':'text-slate-500'}`}>{masuCount>0?`マスモン ${masuCount}体`:'マスモン —'}</div>,
+                            status: baseAnyActive?<span className={`text-[11px] font-black leading-none ${e.active?'text-indigo-200':'invisible'}`}>編成中</span>:null,
+                          })}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </>);
+              })()}
             </div>
           </div>
         )}
