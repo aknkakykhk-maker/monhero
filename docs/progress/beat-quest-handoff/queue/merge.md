@@ -110,6 +110,7 @@
 | deinos-phainein-20261222 | 検査係5(クロード・窓口の依頼・作りはテンポくん2) | claude/deinos-phainein-song | 4e2cbd9a426d0ed87f27626cc7296a8813955205 | 2026-12-22 07:44 | 2026-12-22 07:54 | 保留 | [#10424](https://github.com/aknkakykhk-maker/monhero/pull/10424) | ボス曲 DEINOS PHAINEIN。曲ごとのファイルへ組み直し済み(ノーツは全難易度で一致)・CI 全成功(wide-checks の2番は回し直しで成功)。★保留の理由: 値段に触れるのでこの版のミハリ OK 待ち・社長に見てもらうかは窓口が決める。窓口の指示があるまで入れない。入れる時は更新履歴の日時を直す【2026-12-22 07:54 検査係5: ミハリOK(7b2fc2a4)・社長「OKが出たら公開」。main 取り込みと更新履歴の日時直し(手元454本OK)。CI 待ち。CI 成功で準備済みにし、窓口の指示どおり #10472 のすぐあと(#10472 は 07:49 に入った)】 |
 | night-news-20261222-shikumi | シクミくん（本社） | claude/night-news-1222 | a93b9ab7a1cfb662a3713a7e18d494c59a359faa | 2026-12-22 07:50 | 2026-12-22 07:50 | 準備済み | [#10481](https://github.com/aknkakykhk-maker/monhero/pull/10481) | 全CI成功。ミハリ不要。読むだけの道具。公開・ymlは触らない |
 | karui-art-unpublish-1222 | カルイくん | claude/karui-art-unpublish | dcf824c3b59f5a13cf4063eb7cceb78e496655cc | 2026-12-22 08:06 | 2026-12-22 08:06 | 準備済み | [#10482](https://github.com/aknkakykhk-maker/monhero/pull/10482) | 公開物を軽くするA(-76.6MB)。CI6件成功・gate要らない・窓口OK済み。マージはマージ係4へ |
+| audio-storage-20261222-ongaku | オンガクくん(クロード・開発部)・受け手はマージ係4 | claude/audio-storage-supabase | fee24fff883e0a11343e053a8c9e646ce8d8c0b0 | 2026-12-22 08:13 | 2026-12-22 08:13 | 準備済み | [#10476](https://github.com/aknkakykhk-maker/monhero/pull/10476) | 手元458本・実行50918465942 全体と必須6件合格・ミハリOK(fee24fff)。音源の読み先の印は pages のまま。SQL 00・01 は本番に反映済み |
 
 ## 12月22日朝の切り替えに備えた控え（コーデックス12）
 
