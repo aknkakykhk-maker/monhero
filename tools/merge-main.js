@@ -35,7 +35,10 @@ const BASE = valueOf('--base', 'origin/main');
 const CHANGELOG = 'monster-hero/data/changelog.js';
 const CORE = 'monster-hero/src/parts/10-core.jsx';
 // build.js が parts・data から作り直すファイル。ぶつかっても main 側を取ればよい
+const SONG_FULL = 'monster-hero/data/rhythm-mode.js';
+const SONG_LIST = 'monster-hero/data/rhythm-list.js';
 const GENERATED = [
+  SONG_FULL, SONG_LIST,
   'monster-hero/src/game-system.jsx',
   'monster-hero/game-system.compiled.js',
   'monster-hero/version.json',
@@ -77,6 +80,9 @@ function withoutStamps(text) {
           return 'var GAME_CHUNKS = <generated>;';
       } catch { /* JSON の外に処理があれば丸ごと比較する */ }
     }
+    // 譜面件数表の1行は、変数・件数・版・照合値だけが違うときに限り作り直せる。
+    if (/^\}\)\(\[(?:[A-Za-z_$][\w$]*Notes,\d+,)*[A-Za-z_$][\w$]*Notes,\d+\],"data\/rhythm-list\.js\?v=[0-9a-f]{12}",-?\d+,function fingerprint\(rows\) \{$/.test(line))
+      return '})([<generated counts>],"data/rhythm-list.js",function fingerprint(rows) {';
     return line
       .replace(/^  var SIZES = \{"[\w./-]+":\d+(?:,"[\w./-]+":\d+)*\}; \/\* BOOT_SIZES \*\/$/, s => s.replace(/:\d+/g, ':#'))
       .replace(/^var GAME_BUILD = '[a-f0-9]{12}';$/, 'var GAME_BUILD = <generated>;')
@@ -184,7 +190,23 @@ function dropGeneratedIfIgnored() {
   }
 }
 // 生成物のぶつかりを解く。main に在れば main 側を取る(あとで作り直す)。main が消していれば記録を外す
+// 移行前の枝で直接編集された譜面は捨てない。両方の全曲版が自動生成物と確認できるときだけ解く。
+function songPairGenerated(full, list) {
+  const digest = require('node:crypto').createHash('sha256').update(full).digest('hex');
+  return list.split('\n',2)[1] === '// 全曲版 sha256 ' + digest;
+}
+function assertSongPair(rev) {
+  const blob = file => spawnSync('git', ['show', rev + ':' + file],
+    {cwd:ROOT,encoding:'utf8',maxBuffer:32*1024*1024});
+  const full = blob(SONG_FULL), list = blob(SONG_LIST);
+  if (full.status !== 0 || list.status !== 0 || !songPairGenerated(full.stdout,list.stdout))
+    stop(rev + ' は曲別化の前、または全曲版に直接の変更があります。譜面を曲別の正本と照合してください。');
+}
 function takeGenerated(f) {
+  if (f === SONG_FULL || f === SONG_LIST) {
+    assertSongPair('HEAD');
+    assertSongPair('MERGE_HEAD');
+  }
   const theirs = git('checkout', '--theirs', '--', f);
   if (theirs.ok) { git('add', '--', f); return; }
   git('rm', '--cached', '-q', '--ignore-unmatch', '--', f);
@@ -271,4 +293,4 @@ function main() {
 }
 
 if (require.main === module) main();
-module.exports = { isGenerated, mergeStampedHtml };
+module.exports = { isGenerated, mergeStampedHtml, songPairGenerated };

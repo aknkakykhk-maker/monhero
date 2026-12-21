@@ -12,3 +12,5 @@ tools/image/upscale-anime/.venv/
 /monster-hero/src/game-system.jsx
 /monster-hero/tailwind.css
 /monster-hero/game/[0-9][0-9]-*.js
+/monster-hero/data/rhythm-mode.js
+/monster-hero/data/rhythm-list.js
