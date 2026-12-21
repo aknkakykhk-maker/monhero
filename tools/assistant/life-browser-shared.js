@@ -102,13 +102,20 @@ const homeDockProblems = (page) => page.evaluate(() => {
     else { const fr = R(dot); if (fr.left < f.left - 2 || fr.right > f.right + 2 || fr.top < f.top - 2 || fr.bottom > f.bottom + 2) ng.push(`${k}の点: バッジからはみ出す`); if (fr.width < 10 || fr.width > 70) ng.push(`${k}の点: 大きさがおかしい(${Math.round(fr.width)})`); }
   }
   const parts = [];
+  // HOME刷新のニュース枠は本文だけ送る。枠から外れている部分は表示されず、他のボタンを塞がない。
+  const visiblePart = (el) => {
+    if(!vis(el))return null;
+    const q=R(el), scroll=el.closest('.mh-home-refresh .mh-hr-news');if(!scroll||!['auto','scroll'].includes(getComputedStyle(scroll).overflowY))return q;
+    const m=R(scroll),r={left:Math.max(q.left,m.left),right:Math.min(q.right,m.right),top:Math.max(q.top,m.top),bottom:Math.min(q.bottom,m.bottom)};
+    return r.left<r.right&&r.top<r.bottom?r:null;
+  };
   const strip = document.querySelector('.mh-home-event-strip'); if (vis(strip)) parts.push({ c: '細バナー', r: R(strip) });
   // 2026-11-27 r1126-073: ミッション・ギフトなどはメニュー☰の中。閉じているメニューの中(目に見えない・読み上げだけに残す)は数えない
   for (const e of document.querySelectorAll('.mh-home-side-btn')) if (vis(e) && !e.closest('.mh-home-menu:not(.is-open)')) parts.push({ c: 'メニューの中のボタン', r: R(e) });
-  const band = document.querySelector('.mh-home-band'); if (vis(band)) parts.push({ c: 'イベントの帯', r: R(band) });
+  const band = document.querySelector('.mh-home-band'); if (visiblePart(band)) parts.push({ c: 'イベントの帯', r: visiblePart(band) });
   const menuBtn = document.querySelector('.mh-home-menu-btn'); if (vis(menuBtn)) parts.push({ c: 'メニュー', r: R(menuBtn) });
-  const fold = document.querySelector('.mh-home-assistant-fold'); if (vis(fold)) parts.push({ c: '助手の顔', r: R(fold) });
-  const bubble = document.querySelector('.mh-home-assistant'); if (vis(bubble)) parts.push({ c: '吹き出し', r: R(bubble) });
+  const fold = document.querySelector('.mh-home-assistant-fold'); if (visiblePart(fold)) parts.push({ c: '助手の顔', r: visiblePart(fold) });
+  const bubble = document.querySelector('.mh-home-assistant'); if (visiblePart(bubble)) parts.push({ c: '吹き出し', r: visiblePart(bubble) });
   const player = document.querySelector('.mh-home-player'); if (vis(player)) parts.push({ c: '上の帯', r: R(player) });
   for (const p of parts) {
     if (p.r.left < -1 || p.r.right > W + 1 || p.r.top < -1 || p.r.bottom > H + 1) ng.push(`${p.c}が画面の外`);
@@ -116,7 +123,7 @@ const homeDockProblems = (page) => page.evaluate(() => {
   }
   for (let i = 0; i < parts.length; i++) for (let j = i + 1; j < parts.length; j++) if (hit(parts[i].r, parts[j].r)) ng.push(`${parts[i].c}×${parts[j].c}`);
   // 吹き出しと、イベントのときだけ HOME に出る部品(ジャック・食事・案内の帯)も重ならない(2026-11-20 assistant-check の静的な位置の確かめを、ここで測る形にした)
-  if (vis(bubble)) for (const [sel, c] of [['.mh-home-raid-jack-img', 'ジャック'], ['.mh-home-meal', '食事'], ['.mh-home-tour-banner', '案内の帯']]) for (const e of document.querySelectorAll(sel)) if (vis(e) && hit(R(bubble), R(e))) ng.push(`吹き出し×${c}`);
+  if (visiblePart(bubble)) for (const [sel, c] of [['.mh-home-raid-jack-img', 'ジャック'], ['.mh-home-meal', '食事'], ['.mh-home-tour-banner', '案内の帯']]) for (const e of document.querySelectorAll(sel)) if (vis(e) && hit(visiblePart(bubble), R(e))) ng.push(`吹き出し×${c}`);
   for (const box of document.querySelectorAll('[data-assistant-life-home-faces]')) {
     const k = box.getAttribute('data-assistant-life-home-faces'); const f = R(box);
     for (const p of parts) if (hit(f, p.r)) ng.push(`${k}のバッジ×${p.c}`);

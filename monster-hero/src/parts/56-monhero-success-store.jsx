@@ -639,7 +639,7 @@ const MSX_HOME_CSS = `
 @container (min-width:700px) and (min-height:560px){.mh-home-success{gap:2px;padding:7px 5px 8px;border-radius:18px;max-width:128px}.mh-home-success .pic{max-width:120px;border-radius:13px}.mh-home-success .txt{gap:2px;height:calc(8.5px*1.15 + 2px + 9px*1.1)}.mh-home-success .nm{font-size:8.5px}.mh-home-success .sb{font-size:9px}}
 @container (min-width:950px) and (min-height:560px){.mh-home-success .nm{font-size:10.5px}.mh-home-success .sb{font-size:10px}.mh-home-success .txt{height:calc(10.5px*1.15 + 2px + 10px*1.1)}}
 `;
-function MonheroSuccessHomeEntry({ callNameOf, bondLvOf, onOpenChange }) {
+function MonheroSuccessHomeEntry({ callNameOf, bondLvOf, onOpenChange, onHomeRefreshNavigate = null }) {
   const [open, setOpen] = useState(false);
   useEffect(() => { try { if (onOpenChange) onOpenChange(open); } catch (e) {} }, [open]);
   if (!msxReleased()) return null;
@@ -657,7 +657,8 @@ function MonheroSuccessHomeEntry({ callNameOf, bondLvOf, onOpenChange }) {
         <span className="txt"><span className="nm">モンヒロサクセス</span><span className="sb">育成</span></span>
       </button>
       <MonheroSuccessFarmMeal entryOpen={open}/>
-      {open && <MonheroSuccessScreen onClose={() => setOpen(false)} callNameOf={callNameOf} bondLvOf={bondLvOf}/>}
+      {open && <MonheroSuccessScreen onClose={() => setOpen(false)} callNameOf={callNameOf} bondLvOf={bondLvOf}
+        onHomeRefreshNavigate={typeof onHomeRefreshNavigate === 'function' ? (place) => { setOpen(false); onHomeRefreshNavigate(place); } : null}/>}
     </>
   );
 }

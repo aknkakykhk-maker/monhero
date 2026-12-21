@@ -1,0 +1,45 @@
+// 広場と各入口の共通5タブ。画面移動の可否と既存処理はAppに委ねる。
+// この部品では遷移先を保管せず、周回、所持、セーブに触れない。
+const HOME_REFRESH_NAV_ITEMS = Object.freeze([
+  { id: 'manage', label: 'M/B管理', icon: 'mb' },
+  { id: 'market', label: 'マーケット', icon: 'market' },
+  { id: 'home', label: 'ホーム', icon: 'home' },
+  { id: 'temple', label: '神殿', icon: 'temple' },
+  { id: 'life', label: '助手ライフ', icon: 'assistant' },
+]);
+const HOME_REFRESH_NAV_CSS = `
+.mh-home-refresh-nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));isolation:isolate;gap:2px;flex:none;width:100%;box-sizing:border-box;min-height:50px;padding:3px 5px 1px;border-top:1px solid var(--mh-gold,#d8bb76);background:var(--mh-home-refresh-nav-bg,#263e33);color:var(--mh-home-refresh-nav-text,#f4ecd6)}
+.mh-home-refresh-nav button{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:33px 12px;gap:4px;align-content:center;justify-items:center;min-width:0;min-height:53px;padding:0 1px 1px;border:1px solid transparent;border-radius:8px;background:transparent;color:inherit;line-height:1;cursor:pointer}
+.mh-home-refresh-nav button span{white-space:nowrap;font-size:11px;font-weight:800;line-height:12px}
+.mh-home-refresh-nav button img{display:block;align-self:end;width:46px;height:33px;max-width:100%;object-fit:contain;object-position:center bottom;pointer-events:none}
+.mh-home-refresh-nav button[aria-current=page]{border-color:var(--mh-gold,#d8bb76);background:#50634a}
+.mh-home-refresh-nav button:active:not(:disabled){transform:translateY(1px);background:#45553f}
+.mh-home-refresh-nav button:focus-visible{outline:2px solid var(--mh-gold,#d8bb76);outline-offset:-2px}
+.mh-home-refresh-nav button:disabled{opacity:.55;cursor:default}
+/* Centered full-width docks only add any part of the horizontal safe inset their parent has not already reserved.
+   The padded management, battle and rhythm shells, and the MonSuc portal, already own their insets. */
+@media(orientation:landscape){
+  .mh-home-refresh-nav:not(.mh-screen-shell > *):not([data-battle-system-select] > *):not([data-rhythm-mode-select] > *):not(.msx-wrap *){
+    padding-left:max(5px,calc(5px + var(--mh-sa-left,0px) - (100vw - 100%)/2));
+    padding-right:max(5px,calc(5px + var(--mh-sa-right,0px) - (100vw - 100%)/2));
+  }
+}
+@media(max-width:355px),(orientation:landscape) and (max-height:450px){.mh-home-refresh-nav button{min-height:45px;grid-template-rows:27px 11px}.mh-home-refresh-nav button span{font-size:10px;line-height:11px}.mh-home-refresh-nav button img{width:38px;height:27px}}
+`;
+function HomeRefreshNav({ active = null, onNavigate = null, disabledIds = [], className = '', homeSpotClass = null }) {
+  if (typeof onNavigate !== 'function') return null;
+  return <nav data-home-refresh-nav className={`mh-home-refresh-nav ${className}`} aria-label="共通メニュー">
+    <style>{HOME_REFRESH_NAV_CSS}</style>
+    {HOME_REFRESH_NAV_ITEMS.map(({ id, icon, label }) => (
+      <button key={id} type="button" data-home-refresh-destination={id} aria-current={active === id ? 'page' : undefined}
+        data-home-fac={active === 'home' && id !== 'home' ? (id === 'manage' ? 'management' : id) : undefined}
+        data-home-assistant-life={active === 'home' && id === 'life' ? '' : undefined}
+        className={active === 'home' && id !== 'home' && typeof homeSpotClass === 'function' ? homeSpotClass(id === 'manage' ? 'management' : id) : undefined}
+        disabled={disabledIds.includes(id) || (id === 'life' && typeof assistantLifeEnabled === 'function' && !assistantLifeEnabled())}
+        onClick={() => { if (active !== id) onNavigate(id); }}>
+        <img src={`images/home-refresh/nav/${icon}.webp`} width="46" height="33" alt="" aria-hidden="true" draggable={false}/>
+        <span>{label}</span>
+      </button>
+    ))}
+  </nav>;
+}

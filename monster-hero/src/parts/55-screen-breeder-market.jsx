@@ -364,7 +364,7 @@ function BreederMarketScreen({
           いちばん使うダイヤショップ(大きい板・ダイヤの印)→ 交換所(小さい板)。
           ダイヤショップの板の絵は、ゲームでダイヤを表す決まった印 💎(所持ダイヤと同じ)。円盤石は中の品の絵なので板には使わない(2026-12-06 社長 r1206-003 追記1)。所持は板の一言に1行で出す。
           板の字は短くし、正式な名前は aria-label に渡す(読み上げ・検査・撮る道具はそれで探す)。押した先は前と同じ。部品は 41-place-ui.jsx */}
-      {!marketSection&&<PlaceHero src="images/home/market-scene.webp" pos="50% 42%" className="short w-full max-w-md mx-auto" data-market-hero/>}
+      {!marketSection&&<PlaceHero src="images/home-refresh/scenes/market.webp" pos="59% 70%" className="short w-full max-w-md mx-auto" style={{minHeight:'clamp(128px, 43vw, 164px)'}} data-market-hero/>}
       {!marketSection&&(()=>{
         // 所持数は9桁(1億)から縮めて出す(N5)。細かい数は各ショップの中の大きな欄で見られる
         const shops=[
