@@ -23,6 +23,7 @@ const HOME_REFRESH_BATTLE_CSS = `
 [data-home-refresh-battle-entry] .mhbs-sys-tile{min-height:52px}
 [data-home-refresh-battle-entry] .mhbs-sys-tile.is-main{min-height:62px}
 [data-home-refresh-battle-entry] .mhbs-sys-info{min-height:44px}
+@media(orientation:portrait) and (max-height:700px){.mhbr-battle-guide-art{height:clamp(112px,22dvh,154px)}} /* 小さい縦でも3つのモードとランキングが1画面に入る */
 @media(orientation:landscape){
  [data-home-refresh-battle-entry]>.mhbr-battle-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);align-items:start;gap:5px}
  .mhbr-battle-guide{min-width:0;max-height:none;padding:6px 8px}

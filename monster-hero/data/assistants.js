@@ -972,6 +972,11 @@ const assistantFullBodyImageOf = (name, expression = 'happy') => {
   const dir = ASSISTANT_FULLBODY_VIEW.has(name) ? 'fullbody-view' : 'fullbody';
   return assistantArtFile(`images/assistant/${dir}/${name}${Array.isArray(exprs) && exprs.includes(expression) ? `__${expression}` : ''}.png`);
 };
+// HOME の入口・お知らせ・助手ライフの家で決まって使う絵(2026-12-22 ホーム刷新)。着替えても替えない、ふだんの服の絵
+const ASSISTANT_ENTRY_ART = Object.freeze({
+  mua: 'images/assistant/fullbody/mua.webp', sorashido: 'images/assistant/fullbody/sorashido.webp',
+  momosukeFace: 'images/assistant/face/momosuke_normal.PNG', draFace: 'images/assistant/face/dra_normal.PNG',
+});
 // その助手が(いま着ている服で)全身画を持っていれば絵の置き場所を返す。服の全身画が無いときは null(今の立ち絵へ)
 const assistantFullBodyImage = (who, expression = 'happy') => {
   if (!who || !who.id) return null;

@@ -42,7 +42,7 @@ function AssistantLifeHouseTyped({ land = false, life, ids, metSet, look, rooms,
     <div style={{ display: 'flex', gap: 8, alignItems: 'stretch', flex: 'none' }} data-assistant-life-house-head>
       <div style={{ flex: 1, minWidth: 0 }}>{reward}</div>
       {showHouseGuide && <figure data-assistant-life-home-guide style={{ display: 'grid', justifyItems: 'center', alignContent: 'center', flex: '0 0 48px', margin: 0 }}>
-        <img src="images/assistant/face/momosuke_normal.PNG" alt="" decoding="async" draggable={false} style={{ width: 40, height: 40, objectFit: 'contain' }} />
+        <img src={ASSISTANT_ENTRY_ART.momosukeFace} alt="" decoding="async" draggable={false} style={{ width: 40, height: 40, objectFit: 'contain' }} />
         <figcaption style={{ fontSize: 10, lineHeight: 1.15, whiteSpace: 'nowrap' }}>ももすけ</figcaption>
       </figure>}
       {profileList && <PlateButton thin data-assistant-life-house-profile aria-label="助手の紹介を見る" onClick={() => setOpenProfile(true)} style={{ flex: 'none', width: 64, minHeight: 0, alignSelf: 'stretch', padding: 0 }}>紹介</PlateButton>}

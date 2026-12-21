@@ -3307,7 +3307,7 @@ const CARD_REFRESH_ENTRY_CSS = `
 @media(orientation:landscape){.mh-cr-table{width:44%;height:auto;min-height:0;flex:0 0 44%;align-self:stretch}.mh-cr-backs{max-height:155px}}
 `;
 const CardRefreshTable = ({ showArt }) => {
-  const person = 'images/assistant/fullbody/sorashido.webp';
+  const person = ASSISTANT_ENTRY_ART.sorashido;
   return <figure className="mh-cr-table" data-card-refresh-table aria-label="カード対戦卓">
     <figcaption>カード対戦卓</figcaption>
     <span className="mh-cr-backs" aria-hidden="true"><img src={CARD_BACK_IMG('l')} alt="" width="480" height="672" draggable={false}/><img src={CARD_BACK_IMG('l')} alt="" width="480" height="672" draggable={false}/></span>

@@ -409,7 +409,7 @@ function ProfileScreen({
         </div>
         {/* いちばんの記録(案B)。保存済みの記録を読むだけ */}
         {refreshTop && profileStats}
-        {refreshTop && <h2 className="mhpr-section">いちばんの記録</h2>}
+        {refreshTop && <h2 className="mhpr-section">1番の記録</h2>}
         {onboarded&&!onboardingPreview&&<ProfileHighlights highScores={highScores} rhythmAchRows={rhythmAchRows} assistantBonds={assistantBonds} assistantChoices={assistantChoices}/>}
         </div>
         <div className="min-w-0">

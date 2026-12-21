@@ -4129,7 +4129,7 @@ function RhythmWatchRoomList({ songs = [], friendIds = null, resolveIconUrl = nu
 }
 // 観戦の画面は部屋の画面とは別の層(body)に出す。部屋の画面はそのまま下で動く
 // モード選びの静止意匠。この画面以外ではスタイルを挿さない。
-const RHYTHM_MODE_SELECT_V2_CSS=`/* モンヒロビートのモード選びのみ。部屋・曲えらび・演奏には使わない。 */
+const RHYTHM_MODE_SELECT_V2_CSS=`/* モンヒロビートのモード選びのみ。部屋・曲選び・演奏には使わない。 */
 [data-rhythm-mode-select].mhms-stage{
   --mode-ink:#f8f3ff;
   --mode-muted:#ccbfdd;
@@ -5578,7 +5578,7 @@ function RhythmMultiScreenBody({ profile, songs, difficultiesOf, difficultyList,
               {ms.multi && ms.onDungeon && ms.onHub && typeof RhythmBeatHubTile === 'function' ? <RhythmBeatHubTile onHub={ms.onHub} /> : null}
               {/* ソロ: いつもの曲えらびへ */}
               <div data-mode-v2-solo-stage>
-                <button data-rhythm-mode-solo type="button" onClick={ms.onSolo} aria-label="ソロライブ：曲をえらぶ"
+                <button data-rhythm-mode-solo type="button" onClick={ms.onSolo} aria-label="ソロライブ：曲を選ぶ"
                   className="mhms-card mhms-in text-left active:scale-[.99]" style={{ animationDelay: '.05s' }}>
                   <span className="mhbr-stage" aria-hidden="true">
                     <img className="mhbr-scene" src="images/home-refresh/scenes/beat.webp" alt="" draggable={false}/>
@@ -5589,7 +5589,7 @@ function RhythmMultiScreenBody({ profile, songs, difficultiesOf, difficultyList,
                     </>}
                   </span>
                   <span className="mhbr-entry-line">
-                    <span data-mode-v2-hero-copy><b className="block">ソロライブ</b><small className="block">ひとりで、好きな曲を演奏</small></span>
+                    <span data-mode-v2-hero-copy><b className="block">ソロライブ</b><small className="block">{jaWrap('ひとりで、好きな曲を演奏')}</small></span>
                     <span aria-hidden="true" className="mhbr-entry-arrow">›</span>
                   </span>
                 </button>

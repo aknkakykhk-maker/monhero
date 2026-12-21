@@ -859,7 +859,7 @@ body:has(.mh-home-refresh) button[data-quick-anywhere][data-screen="HOME"] > spa
 .mh-home-refresh .mh-hr-board .mh-home-success .pic{background:#536646 url('images/home-refresh/cards/success.webp') center/cover no-repeat;inset:4px 4px 46px}
 .mh-home-refresh .mh-hr-board .mh-home-success .pic>img{visibility:hidden}
 /* 上は左にみゅあ・右にβ札、右下にイヴリース。βの文字/従来の公開条件には触れない。 */
-.mh-home-refresh .mh-hr-board .mh-home-success::before{content:'';position:absolute;z-index:1;pointer-events:none;inset:-7px 5px 51px;background:url('images/assistant/fullbody/mua.webp') 16% 100% / auto 100% no-repeat,url('images/monsters/iblis.png') 95% calc(100% + 8px) / auto min(78%,calc(100% - 21px)) no-repeat}
+.mh-home-refresh .mh-hr-board .mh-home-success::before{content:'';position:absolute;z-index:1;pointer-events:none;inset:-7px 5px 51px;background:url('${ASSISTANT_ENTRY_ART.mua}') 16% 100% / auto 100% no-repeat,url('images/monsters/iblis.png') 95% calc(100% + 8px) / auto min(78%,calc(100% - 21px)) no-repeat}
 .mh-home-refresh .mh-hr-board .mh-home-success > .rb{display:flex!important;align-items:center;left:auto!important;right:5px;top:5px!important;padding:1px 5px!important;font-size:9px!important;line-height:12px!important;animation:none}
 .mh-home-refresh .mh-hr-board .mh-home-success > .rb::before,.mh-home-refresh .mh-hr-board .mh-home-success > .rb::after,.mh-home-refresh .mh-hr-board .mh-home-success > .rb .mh-home-event-badge-shine::after{display:none}
 .mh-home-refresh .mh-hr-sign-pair{display:flex;position:absolute;z-index:2;pointer-events:none;inset:-7px 5px 33px;align-items:end;justify-content:center;gap:0;overflow:visible}
@@ -921,6 +921,11 @@ body:has(.mh-home-refresh) button[data-quick-anywhere][data-screen="HOME"] > spa
 .mh-home-refresh [data-home-raid-jack-wrap]{z-index:2!important}
 .mh-home-refresh .mh-hr-board,.mh-home-refresh .mh-hr-board>div{pointer-events:none}
 .mh-home-refresh .mh-hr-board button{pointer-events:auto}
+/* 案内(チュートリアル)が指す所は、入っている段ごと暗幕より前に出して光らせる */
+.mh-home-refresh :is(.mh-hr-header,.mh-hr-news,.mh-hr-board,.mh-hr-nav):has(.is-tutorial-spot){z-index:90001;overflow:visible}
+.mh-home-refresh :is(.mh-hr-sign,.mh-hr-reward,.mh-home-refresh-nav button).is-tutorial-spot{position:relative;border-color:#fce7f3;border-radius:10px;filter:brightness(1.5) saturate(1.15);box-shadow:0 0 0 4px #f472b6,0 0 0 10px #f472b655,0 0 46px 12px #f472b6cc;animation:mhTutorialSpot 1.35s ease-in-out infinite}
+.mh-home-refresh :is(.mh-hr-sign,.mh-hr-reward,.mh-home-refresh-nav button).is-tutorial-spot::before{content:'▼';position:absolute;left:50%;bottom:100%;margin-bottom:5px;transform:translateX(-50%);color:#fbcfe8;font-size:22px;line-height:1;text-shadow:0 0 10px #f472b6;pointer-events:none}
+@media(prefers-reduced-motion:reduce){.mh-home-refresh .is-tutorial-spot{animation:none!important}}
 @container(max-aspect-ratio:1) and (max-width:400px) and (max-height:720px){
  .mh-home-refresh [data-home-raid-jack-wrap]{left:56%!important;top:48%!important}
 }
@@ -935,7 +940,7 @@ body:has(.mh-home-refresh) button[data-quick-anywhere][data-screen="HOME"] > spa
 @container(min-aspect-ratio:1.2) and (max-height:600px) and (max-width:740px){
  .mh-home-refresh [data-home-raid-jack-wrap]{left:calc(100% - min(520px,61%) + 174px)!important;transform:translate(-50%,-50%) scale(.7)!important}
 }
-/* いちばん低い横(568×320 など): 縦2段の札が見出しの下に隠れるので横に並べる。レイドは置く所が無いので、イベントの帯から入ってもらう */
+/* 最も低い横(568×320 など): 縦2段の札が見出しの下に隠れるので横に並べる。レイドは置く所が無いので、イベントの帯から入ってもらう */
 @container(min-aspect-ratio:1.2) and (max-height:350px){
  .mh-home-refresh .mh-hr-board .mh-hr-stories{display:flex;gap:4px;justify-self:start}
  .mh-home-refresh .mh-hr-board .mh-hr-rewards{display:flex;gap:0;justify-self:end}
@@ -974,7 +979,7 @@ const HOME_REFRESH_ART = Object.freeze({
   rhythm: { scene: 'images/home-refresh/cards/beat.webp', heroes: ['images/home-refresh/characters/kyuko-beat.webp', 'images/monsters/illumine.png'] },
   battle: { scene: 'images/home-refresh/cards/battle.webp', heroes: ['images/home-refresh/characters/kiki-battle.webp', 'images/home-refresh/characters/battle-foe.webp'] },
   case: { scene: 'images/home-refresh/cards/case.webp', heroes: ['images/home-refresh/characters/sorashido-case.webp'] },
-  card: { scene: 'images/home-refresh/cards/card.webp', heroes: ['images/card-battle/l/back.jpg', 'images/assistant/fullbody/sorashido.webp'] },
+  card: { scene: 'images/home-refresh/cards/card.webp', heroes: ['images/card-battle/l/back.jpg', ASSISTANT_ENTRY_ART.sorashido] },
 });
 function HomeRefreshSign({ kind, name, label, sub, short = false, spot = '', children, ...button }) {
   const art = HOME_REFRESH_ART[kind];

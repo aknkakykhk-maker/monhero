@@ -31,7 +31,7 @@ function HomeRefreshNav({ active = null, onNavigate = null, disabledIds = [], cl
   return <nav data-home-refresh-nav className={`mh-home-refresh-nav ${className}`} aria-label="共通メニュー">
     <style>{HOME_REFRESH_NAV_CSS}</style>
     {HOME_REFRESH_NAV_ITEMS.map(({ id, icon, label }) => (
-      <button key={id} type="button" data-home-refresh-destination={id} aria-current={active === id ? 'page' : undefined}
+      <button key={id} type="button" data-home-refresh-destination={id} aria-label={label} aria-current={active === id ? 'page' : undefined}
         data-home-fac={active === 'home' && id !== 'home' ? (id === 'manage' ? 'management' : id) : undefined}
         data-home-assistant-life={active === 'home' && id === 'life' ? '' : undefined}
         className={active === 'home' && id !== 'home' && typeof homeSpotClass === 'function' ? homeSpotClass(id === 'manage' ? 'management' : id) : undefined}

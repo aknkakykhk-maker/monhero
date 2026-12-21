@@ -115,14 +115,11 @@ const check = (name, ok, detail = '') => { results.push({ name, ok, detail }); c
   await page.waitForFunction(() => !!document.querySelector('.mh-home-scene'), { timeout: 30000 }).catch(() => {});
 
   // --- 更新履歴 ---
-  // ★更新履歴はメニュー☰の中(台帳 r1126-073)。閉じたメニューの中のボタンは押せないので、先に☰を開く。
-  //   未読の印はメニュー☰の赤い数字(合計)と、メニューの中の行の赤い数字(r1126-074 小5。数が分からないときだけ「!」)
-  const menuBtn = page.locator('[data-home-menu-btn]').first();
-  check('メニュー☰に未読の数が出ている', /メニュー\(\d+件\)/.test(String(await menuBtn.getAttribute('aria-label').catch(() => '') || '')));
-  if (await menuBtn.count()) { await menuBtn.click({ timeout: 10000 }).catch(() => {}); await page.waitForTimeout(400); }
-  const changelogBtn = page.locator('.mh-home-menu.is-open .mh-home-update').first();
-  const hasBtn = await changelogBtn.count() > 0;
-  check('メニュー☰を開くと更新履歴ボタンがある', hasBtn);
+  // ★2026-12-22 ホーム刷新: メニュー☰は無くなり、「お知らせ」(更新履歴)と「設定」は HOME の右上にいつも出ている。未読の数はボタンの上の赤い数字
+  const changelogBtn = page.locator('.mh-hr-header-actions .mh-home-update').first();
+  const hasBtn = await changelogBtn.isVisible().catch(() => false);
+  check('HOMEの右上にお知らせ(更新履歴)のボタンが見えている', hasBtn);
+  check('お知らせのボタンに未読の数が出ている', /^(\d+|99\+)$/.test(String(await changelogBtn.locator('[data-changelog-entry-count]').first().innerText({ timeout: 5000 }).catch(() => '')).trim()));
   if (hasBtn) {
     // ★本文から 'NEW' を探す書き方は、印の見た目を変えたときに空振りしていた
     check('未読の印が出ている',
@@ -130,7 +127,7 @@ const check = (name, ok, detail = '') => { results.push({ name, ok, detail }); c
     await changelogBtn.click({ timeout: 10000 });
     await page.waitForTimeout(700);
     const open = await bodyText();
-    check('更新履歴が開く', open.includes('更新履歴'));
+    check('お知らせ(更新履歴)が開く', (await page.locator('.mh-title-dialog--changelog h3').first().innerText({ timeout: 5000 }).catch(() => '')).trim() === 'お知らせ');
     check('更新情報タブの内容が出る', open.includes('大型アップデート'));
     const issueTab = page.getByRole('button', { name: '不具合情報' }).first();
     if (await issueTab.count()) {
@@ -149,7 +146,7 @@ const check = (name, ok, detail = '') => { results.push({ name, ok, detail }); c
     // ★窓の下の「閉じる」(.mh-dialog-close・60-app.jsx の closeChangelog)。前の「×の絵だけのボタン」はもう無い
     await page.locator('.mh-title-modal .mh-dialog-close').filter({ hasText: '閉じる' }).first().click({ timeout: 10000 }).catch(() => {});
     await page.waitForTimeout(600);
-    check('更新履歴を閉じられる', !(await page.locator('.mh-title-modal').filter({ hasText: '更新履歴' }).count()));
+    check('更新履歴を閉じられる', !(await page.locator('.mh-title-dialog--changelog').count()));
     // 既読になったか(再度開かずstorageで確認)
     // ★既読は「日時1つ」から「タブごとのID一覧」へ変わった(mh_changelog_seen_ids_<タブ>)。
     //   旧キー mh_changelog_seen は移行のために読むだけで、もう書かれない
@@ -162,12 +159,8 @@ const check = (name, ok, detail = '') => { results.push({ name, ok, detail }); c
 
   // --- 音量: 初期状態がオン(SE/BGMとも1)で、オフ→オンでも1に戻る ---
   // ★音量設定は設定画面の中にある。HOMEの「設定」を開いてからでないと見つからない
-  //   「設定」もメニュー☰の中(台帳 r1126-073)。閉じたメニューの中は押せないので、先に☰を開く
-  if (!(await page.locator('.mh-home-menu.is-open').count())) {
-    await page.locator('[data-home-menu-btn]').first().click({ timeout: 10000 }).catch(() => {});
-    await page.waitForTimeout(400);
-  }
-  const settingsBtn = page.locator('.mh-home-menu.is-open .mh-home-settings').first();
+  //   「設定」は HOME の右上にいつも出ている(2026-12-22 ホーム刷新)
+  const settingsBtn = page.locator('.mh-hr-header-actions .mh-home-settings').first();
   if (await settingsBtn.count()) { await settingsBtn.click({ timeout: 10000 }).catch(() => {}); await page.waitForTimeout(700); }
   const audioBtn = page.locator('button').filter({ hasText: '音量設定' }).first();
   if (await audioBtn.count()) {
@@ -211,7 +204,7 @@ const check = (name, ok, detail = '') => { results.push({ name, ok, detail }); c
       beforeVols.length === 2 && JSON.stringify(beforeVols) === JSON.stringify(afterVols),
       `${JSON.stringify(beforeVols)}→${JSON.stringify(afterVols)}`);
     void muteBtn;
-  } else check('音量設定を開ける', false, `ボタンが見つからない(メニュー☰ ${await page.locator('.mh-home-menu.is-open').count()}・設定 ${await settingsBtn.count()}・HOME ${await page.locator('.mh-home-scene').count()})`);
+  } else check('音量設定を開ける', false, `ボタンが見つからない(設定 ${await settingsBtn.count()}・HOME ${await page.locator('.mh-home-scene').count()})`);
 
   await page.screenshot({ path: path.join(TOOLS_DIR, 'out', 'feature-check.png'), fullPage: false });
 

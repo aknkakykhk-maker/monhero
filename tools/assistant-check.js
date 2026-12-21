@@ -330,8 +330,11 @@ check('どこを指しているかが分かるように矢印を出す',
   has("content:'▼'") && has('@keyframes mhTutorialArrow'));
 check('施設以外(ミッション・ギフト・みゅあ・設定)も光る',
   has('.mh-home-mission.is-tutorial-spot,.mh-home-gift.is-tutorial-spot,.mh-home-assistant.is-tutorial-spot,.mh-home-settings.is-tutorial-spot{')
-    // 2026-11-27 r1126-073: 設定はメニュー☰の中の行(mh-home-side-btn mh-home-settings)。案内が指すときはメニューを開いておく
-    && has('mh-home-settings${spotClass(\'settings\')}`}') && has('React.useEffect(()=>{if(homeMenuSpot)setHomeMenuOpen(true);},[homeMenuSpot]);'));
+    // 2026-12-22 ホーム刷新: メニュー☰は無くなり、設定は右上にいつも出ている。入口・ミッション・ギフト・下の共通タブも光り、入っている段ごと暗幕より前に出す
+    && has('mh-home-settings${spotClass(\'settings\')}`}') && !has('setHomeMenuOpen')
+    && has('mh-hr-reward${spotClass(\'reward\')}`}') && has('spot={spotClass(\'battle\')}') && has('homeSpotClass={spotClass}')
+    && has('.mh-home-refresh :is(.mh-hr-header,.mh-hr-news,.mh-hr-board,.mh-hr-nav):has(.is-tutorial-spot){z-index:90001;')
+    && has('.mh-home-refresh :is(.mh-hr-sign,.mh-hr-reward,.mh-home-refresh-nav button).is-tutorial-spot{'));
 check('場所を指すページでは暗幕を薄くする',
   has("backgroundColor:page.spot?'rgba(2,6,23,0.74)':'rgba(2,6,23,0.92)'"));
 check('光らせる場所もデータで持つ', (() => {

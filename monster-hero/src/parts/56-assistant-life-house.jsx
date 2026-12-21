@@ -1818,8 +1818,9 @@ function AssistantLifeHouse({ metIds, onReplay, peerItems = null, onUseItem = nu
             <div className="door" style={{ left: 0, animation: `mhlDoorL ${intro === 'long' ? '.5s' : '.35s'} ease-in ${intro === 'long' ? '.35s' : '0s'} both` }}/>
             <div className="door" style={{ right: 0, animation: `mhlDoorR ${intro === 'long' ? '.5s' : '.35s'} ease-in ${intro === 'long' ? '.35s' : '0s'} both` }}/>
           </button>)}
+        {/* 背の低い画面(横・小さい縦)では、家のタブと2段になって中の字が切れるので、共通タブは出さない(左上の「戻る」で HOME へ) */}
         {showSharedHomeNav && <>
-          <style>{`.mhl-page[data-home-refresh-life]{padding-bottom:calc(58px + var(--mh-sa-bottom,0px))}.mhl-page>.mhl-shared-home-nav{position:absolute;inset:auto 0 0;z-index:12;padding-bottom:calc(1px + var(--mh-sa-bottom,0px))}@media(max-width:355px),(orientation:landscape) and (max-height:450px){.mhl-page[data-home-refresh-life]{padding-bottom:calc(50px + var(--mh-sa-bottom,0px))}}`}</style>
+          <style>{`.mhl-page[data-home-refresh-life]{--mhl-shared-nav:58px;padding-bottom:calc(var(--mhl-shared-nav) + var(--mh-sa-bottom,0px))}.mhl-page[data-home-refresh-life]>.alu{bottom:calc(var(--mhl-shared-nav) + var(--mh-sa-bottom,0px));--alu-sab:0px}.mhl-page>.mhl-shared-home-nav{position:absolute;inset:auto 0 0;z-index:12;padding-bottom:calc(1px + var(--mh-sa-bottom,0px))}@media(max-width:355px),(orientation:landscape) and (max-height:450px){.mhl-page[data-home-refresh-life]{--mhl-shared-nav:50px}}@media(max-height:600px){.mhl-page[data-home-refresh-life]{padding-bottom:0}.mhl-page[data-home-refresh-life]>.alu{bottom:0;--alu-sab:var(--mh-sa-bottom,0px)}.mhl-page>.mhl-shared-home-nav{display:none}}`}</style>
           <HomeRefreshNav active="life" className="mhl-shared-home-nav" onNavigate={onHomeRefreshNavigate}/>
         </>}
       </div>

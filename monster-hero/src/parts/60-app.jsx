@@ -13947,7 +13947,7 @@ function MonsterHeroGame() {
   const openHomeManagement = () => { addAssistantBond('management'); setManagementTab('monster'); setGameState('MB_MANAGEMENT'); };
   const openHomeMarket = async () => {
     addAssistantBond('market'); setMarketExchangeError('');
-    setRhythmEventPoints(await loadRhythmEventPoints()); setGameState('BREEDER_MARKET');
+    setRhythmEventPoints(await loadRhythmEventPoints());setGameState('BREEDER_MARKET');
   };
   const openHomeTemple = () => { addAssistantBond('temple'); setGameState('TEMPLE'); };
   const openHomeCasebook = () => { if (homeRefreshEnabled && !xmasNovelOpen && !(runStageRef.current != null && !quickAnywhereKeepsRun())) setGameState('CASE_RECORDS'); };
@@ -20702,7 +20702,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
               <image href="images/home-refresh/ui/notices-stand.webp" width="428" height="315"/>
             </g>
             <image href="images/home-refresh/ui/notices-stand.webp" width="428" height="315" clipPath="url(#mh-notice-board-only)"/>
-            <image href="images/assistant/face/dra_normal.PNG" x="12" y="87" width="162" height="162"/>
+            <image href={ASSISTANT_ENTRY_ART.draFace} x="12" y="87" width="162" height="162"/>
           </svg>
         </div>}
         <div className="mh-changelog-tabs">{[{key:'update',label:'更新情報'},{key:'event',label:'イベント'},{key:'issue',label:'不具合情報'}].map(t=><button key={t.key} type="button" aria-pressed={changelogTab===t.key} onClick={()=>selectChangelogTab(t.key)} className={changelogTab===t.key?'active':''}>{t.label}{changelogUnread[t.key]&&(t.key==='event'
@@ -22105,9 +22105,9 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
                     const sysSpot=sys.id===BATTLE_SYSTEM_CLASSIC?battleTutorialSpotClass('systemClassic')
                       :sys.id===BATTLE_SYSTEM_TACTICS?battleTutorialSpotClass('systemTactics')
                       :sys.id===BATTLE_SYSTEM_QUICK?battleTutorialSpotClass('systemQuick'):'';
-                    const look=tileLook[sys.id]||tileLook[BATTLE_SYSTEM_CLASSIC];
                     const big=sys.id===BATTLE_SYSTEM_CLASSIC;
                     const evolution=refreshBattleEntrance&&sys.id===BATTLE_SYSTEM_TACTICS&&beta;
+                    const look={...(tileLook[sys.id]||tileLook[BATTLE_SYSTEM_CLASSIC]),...(evolution?{sub:'クラシックの進化版（β）'}:null)};
                     // ★札は「選ぶ」板と、右の「？ ルール(詳しいルール)」の小ボタンの2つでできている。準備中でも中身は読める
                     return (
                     <div key={sys.id} data-battle-system-card={sys.id} className={`relative${sysSpot}`}>
@@ -22120,7 +22120,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
                           {soon&&<span className="shrink-0 rounded-lg border border-black/30 bg-black/15 px-1.5 py-0.5 text-[10px] font-black">準備中</span>}
                           {beta&&<span data-battle-system-beta className={evolution?'sr-only':'shrink-0 rounded-lg bg-slate-950/85 px-1.5 py-0.5 text-[10px] font-black text-amber-200'}>β版</span>}
                           {!soon&&!beta&&sys.id===BATTLE_SYSTEM_TACTICS&&!TACTICS_MODE_PUBLIC_RELEASE&&<span className="shrink-0 rounded-lg bg-slate-950/85 px-1 py-0.5 text-[10px] font-black text-amber-300">DEBUG</span>}</span>}
-                        sub={evolution?'クラシックの進化版（β）':look.sub}/>
+                        sub={look.sub}/>
                       <ChipButton data-battle-system-info={sys.id} disabled={!!battleTutorial} onClick={()=>setModeInfoId(sys.id)}
                         aria-label={`${sys.label}の詳しいルール`}
                         icon={<GameIcon mark="?" size={16}/>}
@@ -23822,7 +23822,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
           quickRun={cardQuickRunView()}
           quickAutoReady={autoQuickRunConfigured(autoSettings)} onSettings={(settings)=>setCardQuickAutoStart(!!(settings&&settings.quickAutoStart))} onOpenMarket={()=>{setCardMarketEntry(true);setMarketExchangeError('');void loadCardShop();setGameState('BREEDER_MARKET');}}
           topAssistant={cardTopAssistant}
-          onHomeRefreshNavigate={gameState==='CARD_TOP'&&cardOrigin==='home'&&!cardRaidChallenge?onHomeRefreshNavigate:null}
+          onHomeRefreshNavigate={cardOrigin==='home'&&!cardRaidChallenge?onHomeRefreshNavigate:null}
           cupItems={{main:cardCupMainItems,gift:cardCupGiftAdd,have:()=>({gold,ownedItems,beatPoints:rhythmEventPoints})}}
           bgmPreview={{toggle:toggleBgmPreview,stop:()=>{Audio_.stopPreview();setPreviewTrackId(null);},playing:previewTrackId}}
           /* ランキングへ送るのは公開してから(台帳 #3513「公開前は、デバッグの人の記録も送らない」)。デバッグの合言葉を入れた端末でも、HOME の入口から遊んだ分は送る(2026-10-26 社長「ふつうの入口の対戦はのせる」)。デバッグ設定の入口からの対戦は 84 の debug(cardOrigin==='debug')で外す */

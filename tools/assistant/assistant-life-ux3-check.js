@@ -132,9 +132,8 @@ const MIX = { groups: [{ ids: ['mua', 'kiki'], doing: 'snack', place: 'cafe' }, 
     const page = await open(v, null);
     const noSwitch = await page.locator('[data-assistant-life-ui-switch]').count() === 0;
     await page.locator('[data-assistant-life-close]').first().click(); await page.waitForTimeout(500);
-    // HOME の作り直し(r1126-073)から、設定はメニュー☰の中の行。閉じたメニューの行は押せないので、先にメニューを開く
-    if (!(await page.locator('.mh-home-menu.is-open').count())) { await page.locator('[data-home-menu-btn]').first().click({ timeout: 10000 }).catch(() => {}); await page.waitForTimeout(400); }
-    await page.locator('.mh-home-menu.is-open .mh-home-settings, .mh-home-settings').first().click({ timeout: 8000 }); await page.waitForTimeout(700);
+    // 設定は HOME の右上にいつも出ている(2026-12-22 ホーム刷新)
+    await page.locator('.mh-home-settings').first().click({ timeout: 8000 }); await page.waitForTimeout(700);
     const row = page.locator('[data-assistant-life-ui-setting]');
     await row.scrollIntoViewIfNeeded().catch(() => {});
     const before = await page.evaluate(() => ({ newOn: (document.querySelector('[data-assistant-life-ui-setting-pick="new"]') || { getAttribute: () => null }).getAttribute('aria-pressed'), saved: localStorage.getItem('mh_assistant_life_ui_v2'),

@@ -61,9 +61,10 @@ check('HOME: ジャックの吹き出しは、どの幅でもかぼちゃの上(
   check('N5 大きな所持数の縮め方(8桁まではそのまま・端は切り捨て)', ok, got);
 }
 check('N5 HOME の財布・プロフィールの所持数・マーケットの入口の札は縮めた数で出す(押すと細かい数)',
-  // 2026-11-27 r1126-073: ブリーダーP はメニュー☰の中(縮めた数のまま)
-  home.includes("<CompactCount value={gold} style=") && home.includes("<CompactCount value={breederPoints}")
-  && P('56-screen-profile.jsx').includes('<CompactCount value={gold} className=') && P('55-screen-breeder-market.jsx').includes('所持 ${compactCount(gold)}'));
+  // 2026-12-22 ホーム刷新: HOME は HomeRefreshAmount(縮めた数・押すと同じ枠で正確な数)。プロフィールの上のページだけは、いつも正確な数を全部出す
+  home.includes('<HomeRefreshAmount value={gold} ') && home.includes('<HomeRefreshAmount value={breederPoints} ')
+  && home.includes('const short = compactCount(value);') && home.includes('const visible = expanded ? exact : short;') && home.includes('data-compact-count={exact}')
+  && P('56-screen-profile.jsx').includes("if (!refreshTop) return <CompactCount value={amount} className=") && P('56-screen-profile.jsx').includes("exactAmount('diamonds', gold)") && P('56-screen-profile.jsx').includes("exactAmount('breeder-points', breederPoints)") && P('55-screen-breeder-market.jsx').includes('所持 ${compactCount(gold)}'));
 
 const multi = P('77-screen-rhythm-multi.jsx');
 check('M5 マルチの部屋: 縦向きは下の欄を枠のすぐ下へ(mt-auto は横向きだけ)・高さの上限 70%',
