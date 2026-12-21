@@ -56,6 +56,8 @@ jobs:
         run: |
           node tools/build.js --materialize --force
           node tools/site-proof.js compare "$RUNNER_TEMP/release.site"
+      - name: 検査から本番の Supabase への通信を止める
+        run: bash tools/ci/block-production.sh
       - name: 配信物の照合後に正規版・実行環境とソースの検査を並行する
         shell: bash
         run: |
@@ -269,6 +271,8 @@ jobs:
           mkdir -p ~/apt-debs && cp /var/cache/apt/archives/*.deb ~/apt-debs/ 2>/dev/null || true
           trap - EXIT
           wait "$all_files"
+      - name: 検査から本番の Supabase への通信を止める
+        run: bash tools/ci/block-production.sh
       # 音量検査は新曲以外のPRと夜間でも選ばれる。配分前にすべての台で確かめる。
       - name: 音量検査に使う ffmpeg を確認
         run: |
@@ -281,7 +285,11 @@ jobs:
       - name: Run this shard of the checks the change selects
         env:
           MH_MAIN_REPAIRS_FILE: ${{ runner.temp }}/main-repairs.json
+          MH_PRODUCTION_LOG: ${{ runner.temp }}/stopped-production.log
         run: node tools/run-checks.js --changed --full --fresh --base "${{ github.event.pull_request.base.sha }}" --shard ${{ matrix.shard }}/4 --json wide-checks-shard-${{ matrix.shard }}.json
+      - name: 本番へ出る前に止めた通信の数
+        if: always()
+        run: node tools/ci/stopped-summary.js "$RUNNER_TEMP/stopped-production.log"
       - name: Keep the shard results
         if: always()
         uses: actions/upload-artifact@v4
@@ -337,6 +345,8 @@ jobs:
           npx playwright install --with-deps chromium
           sudo mkdir -p /opt/pw-browsers
           sudo ln -sf "$(node -e "console.log(require('playwright').chromium.executablePath())")" /opt/pw-browsers/chromium
+      - name: 検査から本番の Supabase への通信を止める
+        run: bash tools/ci/block-production.sh
       - name: 比較の元を作成
         run: node tools/build.js --from-parts
       - name: 生成物を除く編集元から配信版を再現して照合
@@ -448,6 +458,8 @@ jobs:
           mkdir -p ~/apt-debs && cp /var/cache/apt/archives/*.deb ~/apt-debs/ 2>/dev/null || true
           trap - EXIT
           wait "$all_files"
+      - name: 検査から本番の Supabase への通信を止める
+        run: bash tools/ci/block-production.sh
       # 音量検査は新曲以外のPRと夜間でも選ばれる。配分前にすべての台で確かめる。
       - name: 音量検査に使う ffmpeg を確認
         run: |
@@ -467,7 +479,12 @@ jobs:
           node tools/build.js --from-parts --for-checks
           node tools/site-release.js site-${{ matrix.shard }}.site
       - name: Run this shard of all checks
+        env:
+          MH_PRODUCTION_LOG: ${{ runner.temp }}/stopped-production.log
         run: node tools/run-checks.js --area all --fresh --parallel 2 --shard ${{ matrix.shard }}/4 --json wide-checks-shard-${{ matrix.shard }}.json
+      - name: 本番へ出る前に止めた通信の数
+        if: always()
+        run: node tools/ci/stopped-summary.js "$RUNNER_TEMP/stopped-production.log"
       - name: Keep the shard results
         if: always()
         uses: actions/upload-artifact@v4
@@ -534,6 +551,8 @@ jobs:
           sudo mkdir -p /opt/pw-browsers
           sudo ln -sf "$(node -e "console.log(require('playwright').chromium.executablePath())")" /opt/pw-browsers/chromium
           sudo apt-get install -y --no-install-recommends fonts-ipafont-gothic fonts-wqy-zenhei >/dev/null
+      - name: 検査から本番の Supabase への通信を止める
+        run: bash tools/ci/block-production.sh
       - name: 比較する現行版を同じ日時で作成
         run: |
           node tools/build.js --from-parts
