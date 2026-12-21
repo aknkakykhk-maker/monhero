@@ -24,7 +24,7 @@
 //   node tools/ctx.js dept [部]              … 部署別の手引き（受け持つファイル・入口の関数・検査・決まり）
 //   node tools/ctx.js decisions <部>         … 社長の決めごと台帳から、進め方と自分の部に関わる行だけ
 //   node tools/ctx.js gate                   … いまの変更にミハリ(検査部)の確認が要るかを判定
-//   node tools/ctx.js nightly [--start]      … 夜の検査の様子 / 手で起こす(定時が動かなかった朝に)
+//   node tools/ctx.js nightly [--new|--start] … 夜の検査の様子 / 前の夜から新しく落ちた物だけ / 手で起こす(定時が動かなかった朝に)
 //   node tools/ctx.js handoff <部> [--write] … 会話を替えるときの引き継ぎメモの下書き
 //   node tools/ctx.js still <絵…> [--screen 語] … 窓口の止め絵の点検（空きの帯を測る・拡大の切り出し・参考と台帳の行）
 //   node tools/ctx.js asked <語>             … 社長に聞く前に、その語の決めごとを台帳から引く（もう決まっていれば聞かない）
@@ -588,6 +588,7 @@ function nightlyLine(verbose) {
 // 夜の検査の様子 / 手で起こす(--start。compiled-check.yml の workflow_dispatch・2026-12-08 r1207-012 追記3 社長の選択「3-B」)
 // 定時(2:17)が GitHub に落とされたとき、窓口が朝に起こす。動くのは夜の検査の仕事だけ(公開は動かない)
 function cmdNightly(argv) {
+  if (argv.includes('--new')) { try { require('./ci/night-news').main(argv); } catch (e) { console.log('NG: 夜の結果を読めません: ' + String(e.message).slice(0, 200)); process.exitCode = 1; } return; }
   if (argv.includes('--start')) {
     const r = spawnSync('gh', ['api', '-X', 'POST', 'repos/aknkakykhk-maker/monhero/actions/workflows/compiled-check.yml/dispatches', '-f', 'ref=main'], { cwd: ROOT, encoding: 'utf8', timeout: 30000 });
     if (r.status !== 0) { console.log(`NG: 夜の検査を起こせません: ${(r.stderr || r.stdout || '').trim().slice(0, 200)}`); process.exitCode = 1; return; }
