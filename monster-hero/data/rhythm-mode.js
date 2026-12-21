@@ -105986,7 +105986,7 @@ const rhythmCreateGpuSky3d=(gl,host)=>{
 //   ・グラデーションは画素ごとに計算する(頂点の色をつなぐだけだと、途中の色の段が消える)
 //   ・ふちのギザギザは、GPU のアンチエイリアス(antialias:true)でならす
 // 【iPhone で WebGL の画面が消えたとき】(裏へ回したときなど)描き込みを止め、戻ったら作り直す。
-const rhythmCreateGL2D=canvas=>{
+const rhythmCreateGL2D=(canvas,groupUploads=false)=>{
   if(!canvas||typeof canvas.getContext!=='function')return null;
   const attrs={alpha:true,antialias:true,premultipliedAlpha:true,stencil:true,preserveDrawingBuffer:false,depth:false};
   let gl=null;
@@ -106031,10 +106031,14 @@ const rhythmCreateGL2D=canvas=>{
   const BLOOM_COPY_FS='precision mediump float;varying vec2 vUv;uniform sampler2D uSrc;uniform float uGain;void main(){gl_FragColor=texture2D(uSrc,vUv)*uGain;}';
   // GPU へ送った値の覚え(2026-09-26)。同じ値を毎回送り直さない(スマホのブラウザは命令1回ごとの手間が大きい)。
   // 作り直したとき(init)は忘れて、次の描画で全部送り直す
-  let sentM0=[NaN,NaN,NaN],sentM1=[NaN,NaN,NaN],sentViewW=NaN,sentViewH=NaN,sentAlpha=NaN,sentMode=NaN,sentColor=[NaN,NaN,NaN,NaN],sentTex=null,sentStencil=NaN,sentComp='';
+  const sentM0=[NaN,NaN,NaN],sentM1=[NaN,NaN,NaN];
+  let sentViewW=NaN,sentViewH=NaN,sentAlpha=NaN,sentMode=NaN,sentColor=null,sentStops=null,sentTex=null,sentStencil=NaN,sentComp='';
   // 重ね方(2026-09-26)。'lighter' は色だけ足し、透明さはふつうに重ねる(下の画面にも光が足されるように見える)
   let comp='source-over';
-  const resetSent=()=>{sentM0=[NaN,NaN,NaN];sentM1=[NaN,NaN,NaN];sentViewW=sentViewH=sentAlpha=sentMode=sentStencil=NaN;sentColor=[NaN,NaN,NaN,NaN];sentTex=null;sentComp='';};
+  const resetSent=()=>{
+    sentM0.fill(NaN);sentM1.fill(NaN);sentViewW=sentViewH=sentAlpha=sentMode=sentStencil=NaN;
+    sentColor=sentStops=sentTex=null;sentComp='';
+  };
   // 三角形へ分けるとき、重なりうる分け方(逃げ道の扇)を使ったか。使ったときだけステンシルで「1画素1度」を守る
   let triOverlap=false;
   const compile=(type,src)=>{const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(s)||'shader');return s;};
@@ -106057,7 +106061,7 @@ const rhythmCreateGL2D=canvas=>{
     bandApi=null;bandTried=false;plateApi=null;plateTried=false;foreignEnd=null;sky3dApi=null;sky3dTried=false;
   };
   try{init();}catch(e){return null;}
-  canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();lost=true;},false);
+  canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();lost=true;discardPending();bloomList.length=0;},false);
   canvas.addEventListener('webglcontextrestored',()=>{try{init();lost=false;}catch(e){lost=true;}},false);
   // 色の文字列 → [r,g,b,a](0〜1)。同じ文字列は覚えておく
   const colorCache=new Map();
@@ -106086,21 +106090,30 @@ const rhythmCreateGL2D=canvas=>{
   // 1回ぶんの描画を GPU へ頼む。data の [from,to) の頂点を、渡された状態(位置の変換 mm・透明度 aa・重ね方 cc)で描く
   // GPU の状態(位置の変換・画面の大きさ・透明度・塗り方・重ね方・色/グラデーション/絵・ステンシル)を、描く前に合わせる
   const applyState=(mode,paint,texture,needStencil,mm,aa,cc)=>{
-    syncView();
-    if(mm[0]!==sentM0[0]||mm[2]!==sentM0[1]||mm[4]!==sentM0[2]){gl.uniform3f(loc.uM0,mm[0],mm[2],mm[4]);sentM0=[mm[0],mm[2],mm[4]];}
-    if(mm[1]!==sentM1[0]||mm[3]!==sentM1[1]||mm[5]!==sentM1[2]){gl.uniform3f(loc.uM1,mm[1],mm[3],mm[5]);sentM1=[mm[1],mm[3],mm[5]];}
+    if(mm[0]!==sentM0[0]||mm[2]!==sentM0[1]||mm[4]!==sentM0[2]){gl.uniform3f(loc.uM0,mm[0],mm[2],mm[4]);sentM0[0]=mm[0];sentM0[1]=mm[2];sentM0[2]=mm[4];}
+    if(mm[1]!==sentM1[0]||mm[3]!==sentM1[1]||mm[5]!==sentM1[2]){gl.uniform3f(loc.uM1,mm[1],mm[3],mm[5]);sentM1[0]=mm[1];sentM1[1]=mm[3];sentM1[2]=mm[5];}
     if(viewW!==sentViewW||viewH!==sentViewH){gl.uniform2f(loc.uView,viewW,viewH);sentViewW=viewW;sentViewH=viewH;}
     const a=Math.max(0,Math.min(1,aa));if(a!==sentAlpha){gl.uniform1f(loc.uAlpha,a);sentAlpha=a;}
     if(mode!==sentMode){gl.uniform1i(loc.uMode,mode);sentMode=mode;}
     // source-atop … いま描いてある所(ノーツ)の上にだけ重ねる(色は濃さを掛けた形なので 結果=重ねる色×下の濃さ+下×(1-重ねる濃さ)。濃さは下のまま)。r1119-165 の空中の面と線の重ね直しで使う
     if(cc!==sentComp){if(cc==='lighter')gl.blendFuncSeparate(gl.ONE,gl.ONE,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);else if(cc==='source-atop')gl.blendFunc(gl.DST_ALPHA,gl.ONE_MINUS_SRC_ALPHA);else gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);sentComp=cc;}
-    if(mode===0){const c=parseColor(paint);if(c[0]!==sentColor[0]||c[1]!==sentColor[1]||c[2]!==sentColor[2]||c[3]!==sentColor[3]){gl.uniform4f(loc.uColor,c[0],c[1],c[2],c[3]);sentColor=c.slice();}}
+    if(mode===0){
+      const c=parseColor(paint);
+      if(!sentColor||c[0]!==sentColor[0]||c[1]!==sentColor[1]||c[2]!==sentColor[2]||c[3]!==sentColor[3]){
+        gl.uniform4f(loc.uColor,c[0],c[1],c[2],c[3]);sentColor=c;
+      }
+    }
     else if(mode===1){
       // 同じ押し込みや段の色を使い回す間は、毎回の配列の複製・並べ直しを避ける。
       const stops=paint.sorted||(paint.sorted=paint.stops.slice().sort((a,b)=>a[0]-b[0]).slice(0,6));
-      const cs=gradColors,ts=gradTimes;cs.fill(0);ts.fill(0);
-      stops.forEach(([t,color],i)=>{const c=parseColor(color);cs.set(c,i*4);ts[i]=t;});
-      gl.uniform2f(loc.uG0,paint.x0,paint.y0);gl.uniform2f(loc.uG1,paint.x1,paint.y1);gl.uniform4fv(loc.uStopC,cs);gl.uniform1fv(loc.uStopT,ts);gl.uniform1i(loc.uStops,Math.max(1,stops.length));
+      gl.uniform2f(loc.uG0,paint.x0,paint.y0);gl.uniform2f(loc.uG1,paint.x1,paint.y1);
+      // addColorStop は sorted を破棄するので、色が変わったときは必ず送り直す。
+      if(stops!==sentStops){
+        const cs=gradColors,ts=gradTimes;cs.fill(0);ts.fill(0);
+        for(let i=0;i<stops.length;i++){cs.set(parseColor(stops[i][1]),i*4);ts[i]=stops[i][0];}
+        gl.uniform4fv(loc.uStopC,cs);gl.uniform1fv(loc.uStopT,ts);gl.uniform1i(loc.uStops,Math.max(1,stops.length));
+        sentStops=stops;
+      }
     }else if(mode===2){if(texture!==sentTex){gl.bindTexture(gl.TEXTURE_2D,texture);sentTex=texture;}}
     // 同じ画素を1度しか塗らない(1回ごとに違う番号をステンシルへ書く。255回で消して数え直す)。
     // ★三角形が重ならない描画(絵の貼り付け・1つの形の塗り)では要らないので、その間は「いつも通す」にしておく
@@ -106116,44 +106129,64 @@ const rhythmCreateGL2D=canvas=>{
     gl.vertexAttribPointer(0,2,gl.FLOAT,false,16,0);gl.vertexAttribPointer(1,2,gl.FLOAT,false,16,8);resetSent();};
   // 板の部品が自分のシェーダーを結び付けたままなら、GL2D へ戻してもらう(GL2D・帯・ブルームが描く前に必ず呼ぶ)
   const releaseForeign=()=>{if(foreignEnd){const f=foreignEnd;foreignEnd=null;f();}};
-  const issue=(from,to,mode,paint,texture,needStencil,mm,aa,cc)=>{
-    const count=to-from;
-    if(lost||!prog||!(count>0))return;
+  // 月蝕では板と光の絵・濃さが交互に替わる。順番と重ね方を保ち、連続する頂点だけを一緒に送る。
+  // 絵や濃さも同じときは従来どおり描画も1回。ステンシル・グラデーションはその場で描き切る。
+  const runs=[];
+  let runCount=0,n=0,pendQueued=false;
+  const discardPending=()=>{
+    // 再利用する記録に、描き終えた絵・色・変換を抱えない。
+    for(let i=0;i<runCount;i++){const r=runs[i];r.texture=r.paint=r.m=null;}
+    runCount=0;n=0;
+  };
+  const submit=end=>{
+    if(!runCount||lost||!prog)return;
     releaseForeign();
-    applyState(mode,paint,texture,needStencil,mm,aa,cc);
-    // にじむ光(ブルーム)が入っているときは、足し算で描いた光だけを覚えておき、フレームの終わりに小さな画像へ描き直す
-    if(bloomOn&&cc==='lighter')bloomList.push({verts:data.slice(from*4,to*4),mode,paint,texture,mm,aa});
-    // 入れ物(buf)は1つだけなので、準備のときに結び付けたまま使う
-    // ★塗るたびに新しい入れ物を用意して渡す(bufferData)。1つの入れ物へ上書きして使い回す形(bufferSubData)にすると、
+    syncView();
+    // ★送るたびに新しい入れ物を用意する(bufferData)。1つの入れ物へ上書きして使い回す形(bufferSubData)にすると、
     //   iPhone の Safari(WebGL を Metal で動かしている)では、まだ終わっていない前の描画が上書き後の形を使ってしまい、
     //   前のフレームの帯の形が別の場所に描かれて残像のように見えた(2026-09-26・実機「ノーツ数が多い曲の
     //   ホールドで、ノーツラインが残像になる」「Canvas では起きない」「今までは起きてなかった」)。
     //   テスト環境(CPU で描く GPU)では起きないので、使い回しに戻さない。rhythm-webgl-notes-check.js が見張る
-    gl.bufferData(gl.ARRAY_BUFFER,data.subarray(from*4,to*4),gl.STREAM_DRAW);
-    gl.drawArrays(gl.TRIANGLES,0,count);
+    gl.bufferData(gl.ARRAY_BUFFER,data.subarray(0,end*4),gl.STREAM_DRAW);
+    let from=0;
+    for(let i=0;i<runCount;i++){
+      const r=runs[i],to=r.end;
+      applyState(r.mode,r.paint,r.texture,r.stencil,r.m,r.alpha,r.comp);
+      // ブルームには足し算で描く部分の頂点だけを残す。
+      if(bloomOn&&r.comp==='lighter')bloomList.push({verts:data.slice(from*4,to*4),mode:r.mode,paint:r.paint,texture:r.texture,mm:r.m,aa:r.alpha});
+      gl.drawArrays(gl.TRIANGLES,from,to-from);
+      from=to;
+    }
   };
-  // 描く回数をまとめる(2026-09-26・ユーザー指示「見た目の向上＋軽量化」の4)。続けて同じ状態で描くもの(同じ絵の貼り付け・
-  // 同じ色の塗り。重なりを防ぐステンシルを使わないもの)は、GPU へ頼むのを待って1回にまとめる。光の3分割の絵などが1回になる。
-  // ★待っている分は、状態が変わる前・画面を消す前・絵を捨てる前・その場の処理の終わり(マイクロタスク)に必ず描き切る。
-  // ★入れ物は毎回新しく用意する(bufferData)ままにする。上書きの使い回しは iPhone で残像になった(上の issue の説明)
-  let pend=null,pendQueued=false;
-  const flushPending=()=>{if(pend){const p=pend;pend=null;issue(0,n,p.mode,p.paint,p.texture,false,p.m,p.alpha,p.comp);}n=0;};
+  const flushPending=()=>{if(runCount){submit(n);discardPending();}};
   const queuePending=()=>{if(pendQueued)return;pendQueued=true;const run=()=>{pendQueued=false;flushPending();};if(typeof queueMicrotask==='function')queueMicrotask(run);else Promise.resolve().then(run);};
   const sameM=(a,b)=>a===b||(a[0]===b[0]&&a[1]===b[1]&&a[2]===b[2]&&a[3]===b[3]&&a[4]===b[4]&&a[5]===b[5]);
   // 描く1回ぶん。頂点は data の [start,n) に積んである(その前 [0,start) は待っている分)
   const flush=(start,mode,paint,texture,needStencil=true)=>{
-    if(lost||!prog){n=0;pend=null;return;}
-    if(!(n>start)){if(!pend)n=0;return;}
+    if(lost||!prog){discardPending();return;}
+    if(!(n>start))return;
     const mergeable=!fillStencil&&!needStencil&&(mode===0||mode===2),paintKey=mode===0?paint:null,a=alpha;
-    if(pend){
-      if(mergeable&&pend.mode===mode&&pend.texture===texture&&pend.paint===paintKey&&pend.alpha===a&&pend.comp===comp&&sameM(pend.m,m))return;
-      const p=pend;pend=null;issue(0,start,p.mode,p.paint,p.texture,false,p.m,p.alpha,p.comp);
-      data.copyWithin(0,start*4,n*4);n-=start;start=0;
+    if(runCount){
+      const last=runs[runCount-1];
+      if(mergeable&&last.mode===mode&&last.texture===texture&&last.paint===paintKey&&last.alpha===a&&last.comp===comp&&sameM(last.m,m)){
+        last.end=n;
+        if(groupUploads&&n>=4096)flushPending();
+        return;
+      }
+      if(!groupUploads){
+        // クラシックは元の転送の区切りを維持する。
+        const count=n-start;
+        submit(start);discardPending();
+        data.copyWithin(0,start*4,(start+count)*4);n=count;
+      }
     }
-    if(mergeable){pend={mode,paint:paintKey,texture,alpha:a,comp,m};queuePending();return;}
-    issue(start,n,mode,paint,texture,needStencil,m,a,comp);n=0;
+    const r=runs[runCount]||(runs[runCount]={});
+    runCount++;r.end=n;r.mode=mode;r.paint=paint;r.texture=texture;r.stencil=needStencil;
+    r.alpha=a;r.comp=comp;r.m=m;
+    // 細かい光が続く場合も待つ量を制限する。帯や板の別シェーダーへ渡す前にも必ず flush する。
+    if(!mergeable||runCount>=64||(groupUploads&&n>=4096))flushPending();
+    else queuePending();
   };
-  let n=0;
   // 三角形1つ。作業用の配列を作らず、じかに書き込む(毎フレーム数千回呼ばれるため)
   const tri=(x1,y1,x2,y2,x3,y3)=>{ensure((n+3)*4);const o=n*4;
     data[o]=x1;data[o+1]=y1;data[o+2]=0;data[o+3]=0;data[o+4]=x2;data[o+5]=y2;data[o+6]=0;data[o+7]=0;data[o+8]=x3;data[o+9]=y3;data[o+10]=0;data[o+11]=0;n+=3;};
@@ -106258,9 +106291,10 @@ const rhythmCreateGL2D=canvas=>{
     // 重ね方。'lighter'(足し算)だけ受け付け、それ以外はふつうの重ね方(source-over)にする
     get globalCompositeOperation(){return comp;},set globalCompositeOperation(v){comp=v==='lighter'||v==='source-atop'?v:'source-over';},
     imageSmoothingEnabled:true,imageSmoothingQuality:'low',
-    save(){stack.push([m.slice(),alpha,fillStyle,strokeStyle,lineWidth,lineJoin,lineCap,comp]);},
+    // m は変更のたびに丸ごと置き換える。待っている描画と退避先は同じ行列を参照できる。
+    save(){stack.push([m,alpha,fillStyle,strokeStyle,lineWidth,lineJoin,lineCap,comp]);},
     restore(){const s=stack.pop();if(s)[m,alpha,fillStyle,strokeStyle,lineWidth,lineJoin,lineCap,comp]=s;},
-    setTransform(a,b,c,d,e,f){m=[a,b,c,d,e,f];},
+    setTransform(a,b,c,d,e,f){if(m[0]!==a||m[1]!==b||m[2]!==c||m[3]!==d||m[4]!==e||m[5]!==f)m=[a,b,c,d,e,f];},
     transform(a,b,c,d,e,f){const o=m;m=[o[0]*a+o[2]*b,o[1]*a+o[3]*b,o[0]*c+o[2]*d,o[1]*c+o[3]*d,o[0]*e+o[2]*f+o[4],o[1]*e+o[3]*f+o[5]];},
     translate(x,y){this.transform(1,0,0,1,x,y);},scale(x,y){this.transform(x,0,0,y,0,0);},
     rotate(a){const c=Math.cos(a),s=Math.sin(a);this.transform(c,s,-s,c,0,0);},
@@ -106270,7 +106304,7 @@ const rhythmCreateGL2D=canvas=>{
       const full=x<=0&&y<=0&&(x+w)*m[0]>=viewW-1&&(y+h)*m[3]>=viewH-1;
       gl.clearColor(0,0,0,0);gl.clearStencil(0);
       // 全面を消すなら、待っている描画は描かずに捨ててよい(どうせ消える)。一部だけ消すときは先に描き切る
-      if(full){pend=null;n=0;bloomList.length=0;gl.clear(gl.COLOR_BUFFER_BIT|gl.STENCIL_BUFFER_BIT);stencilRef=0;return;}
+      if(full){discardPending();bloomList.length=0;gl.clear(gl.COLOR_BUFFER_BIT|gl.STENCIL_BUFFER_BIT);stencilRef=0;return;}
       flushPending();
       const sx=Math.round(x*m[0]+m[4]),sy=Math.round(y*m[3]+m[5]),sw=Math.round(w*m[0]),sh=Math.round(h*m[3]);
       gl.enable(gl.SCISSOR_TEST);gl.scissor(sx,viewH-sy-sh,sw,sh);gl.clear(gl.COLOR_BUFFER_BIT);gl.disable(gl.SCISSOR_TEST);
@@ -106337,17 +106371,23 @@ const rhythmCreateGL2D=canvas=>{
     },
     fillRect(x,y,w,h){if(lost||!(w>0)||!(h>0))return;const start=n;quad(x,y,x+w,y,x+w,y+h,x,y+h);const paint=fillStyle;flush(start,paint&&typeof paint==='object'&&paint.stops?1:0,paint,false);},
     createLinearGradient(x0,y0,x1,y1){const g={x0,y0,x1,y1,stops:[],sorted:null,addColorStop(t,color){this.sorted=null;this.stops.push([Math.max(0,Math.min(1,Number(t)||0)),color]);}};return g;},
-    drawImage(source,...args){
+    drawImage(source,sx,sy,sw,sh,dx,dy,dw,dh){
       if(lost||!source)return;
       const entry=textureOf(source);if(!entry)return;
-      let sx=0,sy=0,sw=entry.w,sh=entry.h,dx,dy,dw,dh;
-      if(args.length===2){[dx,dy]=args;dw=entry.w;dh=entry.h;}
-      else if(args.length===4){[dx,dy,dw,dh]=args;}
-      else if(args.length>=8){[sx,sy,sw,sh,dx,dy,dw,dh]=args;}else return;
+      if(arguments.length===3||arguments.length===5){
+        dx=sx;dy=sy;dw=arguments.length===3?entry.w:sw;dh=arguments.length===3?entry.h:sh;
+        sx=sy=0;sw=entry.w;sh=entry.h;
+      }else if(arguments.length<9)return;
       if(!(dw>0)||!(dh>0))return;
       const u0=sx/entry.w,v0=sy/entry.h,u1=(sx+sw)/entry.w,v1=(sy+sh)/entry.h;
-      const start=n;ensure((n+6)*4);
-      data.set([dx,dy,u0,v0,dx+dw,dy,u1,v0,dx+dw,dy+dh,u1,v1,dx,dy,u0,v0,dx+dw,dy+dh,u1,v1,dx,dy+dh,u0,v1],start*4);n=start+6;
+      // 三分割の光や細かな火花ごとに引数配列と24個の数の配列を作らない。
+      const start=n,o=n*4,x1=dx+dw,y1=dy+dh;ensure(o+24);
+      data[o]=dx;data[o+1]=dy;data[o+2]=u0;data[o+3]=v0;
+      data[o+4]=x1;data[o+5]=dy;data[o+6]=u1;data[o+7]=v0;
+      data[o+8]=x1;data[o+9]=y1;data[o+10]=u1;data[o+11]=v1;
+      data[o+12]=dx;data[o+13]=dy;data[o+14]=u0;data[o+15]=v0;
+      data[o+16]=x1;data[o+17]=y1;data[o+18]=u1;data[o+19]=v1;
+      data[o+20]=dx;data[o+21]=y1;data[o+22]=u0;data[o+23]=v1;n=start+6;
       flush(start,2,null,entry.tex,false);
     },
     // 焼き直した画像(同じ canvas を描き直したもの)を GPU へ渡し直す
@@ -106403,8 +106443,9 @@ const rhythmCreateGL2D=canvas=>{
         // ④ で塗る範囲(画面の画素)。光を描いた範囲に、ぼかしが届く幅を足したところだけ。
         //   その外はぼかした画像が0なので、足し算で重ねても何も変わらない(2026-09-27・見た目は同じ)。
         //   届く幅 = ぼかしの一番外の読み取り(3.23×広がり)+ 線形補間と小さな画像の画素のまるめのぶん(4)を、小さな画像の倍率で戻したもの
-        let bx0=Infinity,by0=Infinity,bx1=-Infinity,by1=-Infinity;
+        let bx0=Infinity,by0=Infinity,bx1=-Infinity,by1=-Infinity,glowFloats=0;
         for(const item of bloomList){const m=item.mm,v=item.verts;
+          glowFloats+=v.length;
           for(let i=0;i<v.length;i+=4){const x=v[i],y=v[i+1],px=m[0]*x+m[2]*y+m[4],py=m[1]*x+m[3]*y+m[5];
             if(px<bx0)bx0=px;if(px>bx1)bx1=px;if(py<by0)by0=py;if(py>by1)by1=py;}}
         const reach=Math.ceil((3.2307692308*BLOOM_SPREAD+4)*BLOOM_DOWN);
@@ -106412,9 +106453,21 @@ const rhythmCreateGL2D=canvas=>{
         // ① 光だけを小さな画像 A へ描き直す(位置は画面と同じ計算。映す先が小さいだけ)
         gl.bindFramebuffer(gl.FRAMEBUFFER,bloom.fbo[0]);gl.viewport(0,0,bw,bh);gl.disable(gl.STENCIL_TEST);
         gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);
+        // 本体の描画は冒頭で送り切っている。光が手元の配列に収まれば、にじみ用も1回で送る。
+        // 大きな演出が重なっても、このためだけに画面の配列を拡張しない。
+        const packed=groupUploads&&bloomList.length>1&&glowFloats<=data.length;
+        if(packed){
+          let offset=0;
+          for(const item of bloomList){data.set(item.verts,offset);offset+=item.verts.length;}
+          gl.bufferData(gl.ARRAY_BUFFER,data.subarray(0,glowFloats),gl.STREAM_DRAW);
+        }
+        let first=0;
         for(const item of bloomList){
           applyState(item.mode,item.paint,item.texture,false,item.mm,item.aa,'lighter');
-          gl.bufferData(gl.ARRAY_BUFFER,item.verts,gl.STREAM_DRAW);gl.drawArrays(gl.TRIANGLES,0,item.verts.length/4);
+          if(!packed)gl.bufferData(gl.ARRAY_BUFFER,item.verts,gl.STREAM_DRAW);
+          const count=item.verts.length/4;
+          gl.drawArrays(gl.TRIANGLES,first,count);
+          if(packed)first+=count;
         }
         // ② 横にぼかして B へ、③ 縦にぼかして A へ
         gl.useProgram(bloom.prog);gl.bindBuffer(gl.ARRAY_BUFFER,bloom.quad);
@@ -106478,7 +106531,7 @@ const rhythmCreateGL2D=canvas=>{
       }
       return sky3dApi;
     },
-    dispose(){pend=null;n=0;foreignEnd=null;gpuTimer.dispose();if(sky3dApi){try{sky3dApi.dispose();}catch(e){}sky3dApi=null;}if(bandApi){try{bandApi.dispose();}catch(e){}bandApi=null;}if(plateApi){try{plateApi.dispose();}catch(e){}plateApi=null;}try{const lose=gl.getExtension('WEBGL_lose_context');if(lose)lose.loseContext();}catch(e){}},
+    dispose(){discardPending();bloomList.length=0;foreignEnd=null;gpuTimer.dispose();if(sky3dApi){try{sky3dApi.dispose();}catch(e){}sky3dApi=null;}if(bandApi){try{bandApi.dispose();}catch(e){}bandApi=null;}if(plateApi){try{plateApi.dispose();}catch(e){}plateApi=null;}try{const lose=gl.getExtension('WEBGL_lose_context');if(lose)lose.loseContext();}catch(e){}},
   };
   return ctx;
 };
@@ -109268,7 +109321,7 @@ const rhythmBuildCanvasRenderer=()=>{
       eclipseTapStyle=eclipse?readSkyTapStyle():null;
       eclipseTheme=eclipse?rhythmSkyTheme():null;
       trails.length=0;lastVisual=null;skyTint=underRim=null;
-      {const f=rhythmFloor3dPreference();floor3d=f==='on'||f==='on2'||f==='on3';floor3d2=f==='on2';floor3d3=f==='on3';sky3dWanted=f&&f!=='a3d'?false:RHYTHM_SKY_NOTE_LOOK.id==='3d';case3=f==='c3'||f==='c3b';skySeen=false;}sparkSprites=rhythmHitSparkActive();{spriteHold();const sig=[eclipse,floor3d,floor3d2,floor3d3,case3,sky3dWanted,sparkSprites].join(',');if(sig!==spriteSig){spriteSig=sig;sprites.clear();}}canvas=next||null;backend='2d';ctx=null;gpuBandWanted=!!options.gpuBand&&!floor3d2&&!floor3d3&&!sky3dWanted;hitArea=null;skyHitArea=null;hitSlots.fill(null);pendingClear=false;blank=true;if(canvas&&options.webgl){ctx=rhythmCreateGL2D(canvas);if(ctx)backend='webgl';}if(canvas&&!ctx){try{ctx=canvas.getContext('2d');}catch(e){ctx=null;}}
+      {const f=rhythmFloor3dPreference();floor3d=f==='on'||f==='on2'||f==='on3';floor3d2=f==='on2';floor3d3=f==='on3';sky3dWanted=f&&f!=='a3d'?false:RHYTHM_SKY_NOTE_LOOK.id==='3d';case3=f==='c3'||f==='c3b';skySeen=false;}sparkSprites=rhythmHitSparkActive();{spriteHold();const sig=[eclipse,floor3d,floor3d2,floor3d3,case3,sky3dWanted,sparkSprites].join(',');if(sig!==spriteSig){spriteSig=sig;sprites.clear();}}canvas=next||null;backend='2d';ctx=null;gpuBandWanted=!!options.gpuBand&&!floor3d2&&!floor3d3&&!sky3dWanted;hitArea=null;skyHitArea=null;hitSlots.fill(null);pendingClear=false;blank=true;if(canvas&&options.webgl){ctx=rhythmCreateGL2D(canvas,eclipse);if(ctx)backend='webgl';}if(canvas&&!ctx){try{ctx=canvas.getContext('2d');}catch(e){ctx=null;}}
       // 段階A: 3Dの部品(シェーダー)は演奏前のここで作っておく(曲の最初のコマで組み立てない)
       if(sky3dWanted&&backend==='webgl'&&ctx)void ctx.sky3d;},
     get backend(){return backend;},

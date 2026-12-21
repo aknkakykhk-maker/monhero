@@ -35,6 +35,14 @@
 // 迷ったら「公開初日に遊ぶ人がこれを読んで意味が分かるか」で決める。
 const CHANGELOG = [
   {
+    date: "2026-12-22 00:12", type:'update', group:'rhythm', title:'モンヒロビートの「月蝕」で連打やスライドが重なる場面の描き方を見直しました', status:'new', helpId:'rhythm-options',
+    items:[
+      '「月蝕」と「月蝕（固定）」で、空中の道を描く範囲を縁と目盛りの下までに絞りました。',
+      'WebGLでは、ノーツと叩いたときの光をまとめて描くようにしました。光の重なり方や「にじむ光」の設定はそのままです。',
+      '道の傾きや視点演出、ノーツを叩くタイミングは変わりません。',
+    ],
+  },
+  {
     date: "2026-12-21 23:11", seenAliases:['update-1bjb7o7','update-cxl5eg'], type:'update', group:'rhythm', title:'モンヒロビートの「月蝕」で道の奥行きと手元の光を見直し、視点演出を選べるようにしました', status:'new', helpId:'rhythm-options',
     items:[
       '■空中の道と手元の光',
