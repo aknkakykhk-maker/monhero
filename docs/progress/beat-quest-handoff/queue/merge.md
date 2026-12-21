@@ -42,7 +42,6 @@
 | pr-10390-beat-checks-fix | マージ係(クロード・窓口の指示で引受) | claude/beat-checks-fix-1220 | 687738dfcb4b48cc160c616e6d91c193873e536d | 2026-12-20 18:41 | 2026-12-21 03:35 | マージ済み | [#10390](https://github.com/aknkakykhk-maker/monhero/pull/10390) | main 4263a799。CI 6件とも成功 |
 | queue-date-20261221-codex12 | コーデックス12 | codex-12-queue-date | dcb18e54b4f7a42d3f0bf0150e05865cd9fa445b | 2026-12-21 04:31 | 2026-12-21 06:06 | マージ済み | [#10410](https://github.com/aknkakykhk-maker/monhero/pull/10410) | 最新mainを再取得、最終版で実行全体と必須6件・配信照合成功、取り込み確認。 main 98817f7c34f6e5efed7fbac406e517857358225d |
 | pr-10381-monbee-combo-landscape | マージ係(クロード・窓口の指示で引受・持ち主なし) | claude/monbee-combo-landscape-1797739697 | ed380c8d12aa0df9e695c3c42abdc82f5dc86014 | 2026-12-20 20:36 | 2026-12-21 05:01 | マージ済み | [#10381](https://github.com/aknkakykhk-maker/monhero/pull/10381) | main 1b788100。CI 6件とも成功 |
-| beyond-falling-sky-20261220 | マージ係(クロード・窓口の指示でテンポくんから引受) | claude/song-beyond-the-falling-sky | e9fb65fae77578f70f4c59a3041a672de7721b7f | 2026-12-20 | 2026-12-21 05:49 | 保留 | [#10391](https://github.com/aknkakykhk-maker/monhero/pull/10391) | CI は rhythm-multi-layout と rhythm-gpu-band(kimimachi 3場面)だけ NG。どちらも main でも NG(元から)。マルチくんの直し待ち |
 | dungeon-week-20261221-codex12 | コーデックス12 | codex-12-dungeon-week | 9f68dbe8b680422f8fa9d72719f9051aa959058f | 2026-12-21 05:19 | 2026-12-21 09:11 | 保留 | 未作成 | 窓口の09:12の依頼で #10415 に先を譲る。未送信、PRなし、自動マージなし。#10415 が入ったら末尾で再開。 |
 | monsuc-beta4-20261220-codex11 | コーデックス11 | codex-11-monsuc-beta4 | f9b54664f92c633430587201e02290de8738bb69 | 2026-12-21 08:57 | 2026-12-21 11:15 | 処理中 | [#10415](https://github.com/aknkakykhk-maker/monhero/pull/10415) | PR #10415 先端f9b54664を送信。手元終了0、承認済みの保存・計算・SQL変更なし。本番SQL適用済み。GitHubの検査を確認中、自動マージ停止。 |
 | merge-turn-20261221-codex12 | コーデックス12 | codex-12-merge-turn | c45f320a102b505c80494792d4e87751c69f61d5 | 2026-12-21 05:29 | 2026-12-21 07:29 | 準備済み | 未作成 | main f798d4cbと合わせ、381件・3幅差0。不正な遷移50通り、引数等14通りを停止。 |
@@ -67,6 +66,7 @@
 | checks-history-parallel-20261220-codex12 | コーデックス12 | codex-12-history-parallel | 3bfe9e391a2d600faa7e87f688441947f7f7f8bc | 2026-12-20 20:17 | 2026-12-21 08:41 | 保留 | [#10405](https://github.com/aknkakykhk-maker/monhero/pull/10405) | まとめ #10416(merge-batch-1221-01)に入れた。単独では送らない |
 | temple-coverage-20261221-codex12 | コーデックス12 | codex-12-temple-coverage | 533b127910d3528fdb88eb7dcde0368c1972281d | 2026-12-21 11:14 | 2026-12-21 11:14 | 準備済み | 未作成 | 神殿を全3画面開き12項目、入口1つ欠落でNG。手元411件合格・3幅差0。ゲーム変更なし。送信停止中。 |
 | merge-batch-1221-01 | マージ係(クロード・社長の決め「まとめて入れる」) | claude/merge-batch-1221-01 | 18c30723403a540d58da753c27cd5366b72011d8 | 2026-12-21 08:37 | 2026-12-21 11:19 | 保留 | [#10416](https://github.com/aknkakykhk-maker/monhero/pull/10416) | success-layout の NG 直し待ち(#10415 の後)。社長の選択でコーデックス13の月蝕の続き2つ(傾き・軽量化)を先に譲る。その2つが入ってから進める |
+| beyond-falling-sky-20261220 | マージ係(クロード・窓口の指示でテンポくんから引受) | claude/song-beyond-the-falling-sky | e9fb65fae77578f70f4c59a3041a672de7721b7f | 2026-12-20 | 2026-12-21 11:19 | 保留 | [#10391](https://github.com/aknkakykhk-maker/monhero/pull/10391) | gpu-band の直し待ち。社長の選択でコーデックス13の月蝕の続き2つ(傾き・軽量化)を先に譲る |
 
 ## 12月22日朝の切り替えに備えた控え（コーデックス12）
 
