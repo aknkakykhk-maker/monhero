@@ -75,6 +75,12 @@ const HELP_CATEGORIES = [
         ],
       },
       {
+        id: 'casebook', emoji: '📖', title: 'モンヒロ事件簿',
+        blocks: [
+          {t:'p',text:'HOMEの「モンヒロ事件簿」から事件資料室を開き、読みたい事件を選びます。開催中のイベントから読む作品は、事件資料室に表示される案内から進めます。'},
+        ],
+      },
+      {
         id: 'onboarding', emoji: '🔰', title: '初めての設定',
         assistant: '最初に名前とアイコンを決めよ♪ あとからプロフィールで変えられるから気楽でOK！',
         assistantBy:{ atsu:'最初に名前とアイコン決めよ！ あとでプロフィールから変えられるから気楽でいいよ笑', kiki:'最初に名前とアイコンを決めましょう。あとからプロフィールで変えられますから、気楽にどうぞ♪♪', momosuke:'最初に名前とアイコン決めよ♡ あとからプロフィールで変えられるから、気楽でOKw', dra:'最初に名前とアイコンを決めるんだ。あとからプロフィールで変えられるから、気楽でいいよ', kyuko:'最初に名前とアイコンを決めよう。あとからプロフィールで変えられるから、気楽でおけ！', sorashido:'最初に名前とアイコンを決めましょう。あとからプロフィールで変えられるので、気楽で大丈夫です笑', erubin:'最初に名前とアイコンを決めようね。あとからプロフィールで変えられるから、気楽でいいよw' },
@@ -4023,6 +4029,7 @@ const HELP_CATEGORIES = [
 // 値に null を入れると「ヘルプの対象外」という意思表示になる(理由をコメントで残すこと)。
 const HELP_SCREEN_COVERAGE = {
   HOME:             'home/roster',
+  CASE_RECORDS:     'basics/casebook',
   BATTLE_MENU:      'basics/difficulty',
   // モンヒロバトルの入口。どのバトルで遊ぶかをここで選ぶ(2026-09-20)
   BATTLE_SYSTEM_SELECT:     'basics/battle-modes',
