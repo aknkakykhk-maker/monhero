@@ -93,4 +93,4 @@ function format(q) {
   return lines.join('\n');
 }
 
-module.exports = { inspect, collect, format };
+module.exports = { inspect, collect, format, source, readyMinutes };

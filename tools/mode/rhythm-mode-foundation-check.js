@@ -52,7 +52,7 @@ if(logic){const c={...dataValues,RHYTHM_SONGS:D.RHYTHM_SONGS,RHYTHM_DIFFICULTIES
   check('未プレイのsongId×難易度を生成',D.RHYTHM_DIFFICULTIES.every(x=>all[song.songId][x.id].bestScore===0));
 }
 const index=read('monster-hero/index.html');
-const rhythmScript=index.indexOf('<script src="data/rhythm-mode.js?');
+const rhythmScript=index.indexOf('<script src="data/rhythm-list.js?');
 // 本体を動かすのは index.html の runGame(切れ端をつないだもの・丸ごとの本体のどちらも。2026-12-11)
 const gameScript=index.indexOf('function runGame(');
 check('データファイルを本体より先に読み込む',rhythmScript>0&&gameScript>rhythmScript);
