@@ -105,6 +105,7 @@
 | monbee-crash-start-gl-20261222 | オチナイくん2(クロード・ビート部)・受け手はマージ係4 | claude/beat-crash-start-gl-1797889306 | 9b5a719bc1101052c8d4d8ef832c0b8096265327 | 2026-12-22 07:32 | 2026-12-22 07:32 | 処理中 | [#10472](https://github.com/aknkakykhk-maker/monhero/pull/10472) | 落ちる件の直し(窓口の指示でいちばん先)。ミハリ OK は b78542ac(その後は検査ファイル1本だけ)。main 840bde2f を取り込んで CI 待ち |
 | ledger-10480-20261222 | 窓口(統括部長モンヒロくん)・受け手はマージ係4 | claude/ledger-r1222-010 | 21983c5f27252f2076accd137b9ebd5739ebaca5 | 2026-12-22 07:38 | 2026-12-22 07:38 | 準備済み | [#10480](https://github.com/aknkakykhk-maker/monhero/pull/10480) | 台帳だけ。急がない。#10472 のあと、CI 全件成功してから |
 | merge-batch-20261222-shikumi | シクミくん（本社） | claude/merge-batch-1222 | 222a70d4dcfcde7b8d9250ae4527af7748d46d14 | 2026-12-22 07:39 | 2026-12-22 07:39 | 準備済み | [#10477](https://github.com/aknkakykhk-maker/monhero/pull/10477) | 全CI成功（先端 222a70d4）。ミハリ不要。道具と手引き1節だけで、公開・yml は触らない |
+| monbee-eclipse-right-edge-20261222 | 検査係6(クロード・本社・窓口の指示) | claude/eclipse-backdrop-right-edge | 2d42d803f60f38df9b2b344c72ed9394fd3cc30d | 2026-12-22 07:39 | 2026-12-22 07:39 | 準備済み | [#10473](https://github.com/aknkakykhk-maker/monhero/pull/10473) | 月蝕の背景の右端が約6%欠ける直し(本番の不具合)。CI 全件成功(6件)・手元449本合格・ミハリ不要・社長は前後の写真で OK。順番が来たら最新 main を取り込んで CI を取り直す |
 
 ## 12月22日朝の切り替えに備えた控え（コーデックス12）
 
