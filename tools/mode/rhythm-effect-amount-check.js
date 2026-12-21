@@ -108,16 +108,26 @@ ok('「最大」ではどれも止まっていない',
       const ATTRS=['data-rhythm-effect','data-fx-judge-flow','data-fx-judge-line-pulse','data-fx-combo-bounce','data-fx-burst','data-fx-flash'];
       const keep=[main,area].map(el=>ATTRS.map(a=>el.getAttribute(a)));
       text.setAttribute('data-judgment','MARVELOUS');
-      const out={};
-      for(const level of ['NORMAL','LOW','LIGHT','MINIMAL']){
-        for(const el of [main,area])for(const a of ATTRS)el.setAttribute(a,level);
-        const lineStyle=getComputedStyle(line),textStyle=getComputedStyle(text);
-        out[level]={
-          line:lineStyle.animationName,
-          text:textStyle.animationName,
-          blurs:(textStyle.filter.match(/drop-shadow/g)||[]).length,
-        };
-      }
+      // 2026-12-21 既定の描画方式が「月蝕」になった(#10396)。月蝕は判定線を自前で描き、脈打ちを段に関係なく止める。
+      //   段の差はこれまでの道(クラシック)で測り、月蝕は「標準」で動き続けるものが無いことを別に見る
+      const eclipseKeep=area.getAttribute('data-rhythm-eclipse');
+      const measureAll=()=>{const out={};
+        for(const level of ['NORMAL','LOW','LIGHT','MINIMAL']){
+          for(const el of [main,area])for(const a of ATTRS)el.setAttribute(a,level);
+          const lineStyle=getComputedStyle(line),textStyle=getComputedStyle(text);
+          out[level]={
+            line:lineStyle.animationName,
+            text:textStyle.animationName,
+            blurs:(textStyle.filter.match(/drop-shadow/g)||[]).length,
+          };
+        }
+        return out;};
+      area.setAttribute('data-rhythm-eclipse','1');
+      const eclipseOut=measureAll();
+      area.removeAttribute('data-rhythm-eclipse');
+      const out=measureAll();
+      out.eclipse=eclipseOut;
+      if(eclipseKeep===null)area.removeAttribute('data-rhythm-eclipse');else area.setAttribute('data-rhythm-eclipse',eclipseKeep);
       [main,area].forEach((el,i)=>ATTRS.forEach((a,j)=>{const v=keep[i][j];if(v===null)el.removeAttribute(a);else el.setAttribute(a,v);}));
       text.removeAttribute('data-judgment');
       return out;
@@ -138,6 +148,10 @@ ok('「最大」ではどれも止まっていない',
     ok('「標準」は「多め」より動きが少ない',moving('LIGHT')<moving('LOW'),
       `多め ${moving('LOW')} → 標準 ${moving('LIGHT')}`);
     ok('「標準」では動き続けるものが残っていない',moving('LIGHT')===0);
+    const eMoving=level=>(measured.eclipse[level].line!=='none'?1:0)+(measured.eclipse[level].text!=='none'?1:0);
+    ok('月蝕でも「標準」では動き続けるものが残っていない',eMoving('LIGHT')===0&&eMoving('MINIMAL')===0,
+      `月蝕 最大 ${eMoving('NORMAL')} → 多め ${eMoving('LOW')} → 標準 ${eMoving('LIGHT')}`);
+    ok('月蝕でも「標準」のぼかしは「最大」より少ない',measured.eclipse.LIGHT.blurs<measured.eclipse.NORMAL.blurs);
     // 2026-09-13の指摘そのもの。「標準」が「最大」とほとんど同じでは意味がない
     ok('「標準」のぼかしは「最大」より少ない',measured.LIGHT.blurs<measured.NORMAL.blurs,
       `最大 ${measured.NORMAL.blurs}枚 → 標準 ${measured.LIGHT.blurs}枚`);

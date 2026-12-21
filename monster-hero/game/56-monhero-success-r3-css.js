@@ -392,13 +392,13 @@ const MSX_R3_CSS = `
 .msx .r3-done-t .t i{font-style:normal;font-size:10px;font-weight:700;color:#cbd5e1;white-space:nowrap}
 .msx .r3-done .bx{margin-top:7px;padding-top:6px;border-top:1px dashed #3b3566;text-align:center;font-size:12px;font-weight:700;color:#e2e8f0;white-space:nowrap}
 .msx .r3-done .bx b{font-size:15px;color:#f9a8d4}
-.msx .v-ft.r3-done-ft{height:52px}
+.msx .v-ft.r3-done-ft{height:auto;min-height:64px}
 .msx .v-ft.r3-done-ft button,.msx .v-ft.r3-done-ft button.go{flex:1 1 0;height:40px;padding:0 4px;font-size:13px;display:flex;align-items:center;justify-content:center;overflow:hidden}
 .msx .v-ft.r3-done-ft button:not(.go){background:#2b3348;border:1px solid #475569;color:#e2e8f0}
 .msx.s320 .r3-done-band b{font-size:28px}
 .msx.s320 .r3-done-t .t{height:58px}.msx.s320 .r3-done-t .t b{font-size:19px}.msx.s320 .r3-done-t .t.gd b{font-size:24px}.msx.s320 .r3-done-t .t.gd .st{font-size:14px}.msx.s320 .r3-done-t .t.rk.w b{font-size:13px}
 .msx.s320 .v-ft.r3-done-ft button,.msx.s320 .v-ft.r3-done-ft button.go{font-size:12px}
-.msx.land .r3-done-band b{font-size:26px}.msx.land .r3-done-t .t{height:56px}.msx.land .r3-done-t .t b{font-size:19px}.msx.land .r3-done-t .t.gd b{font-size:24px}.msx.land .v-ft.r3-done-ft{height:44px}.msx.land .v-ft.r3-done-ft button,.msx.land .v-ft.r3-done-ft button.go{height:34px}
+.msx.land .r3-done-band b{font-size:26px}.msx.land .r3-done-t .t{height:56px}.msx.land .r3-done-t .t b{font-size:19px}.msx.land .r3-done-t .t.gd b{font-size:24px}.msx.land .v-ft.r3-done-ft{height:auto}.msx.land .v-ft.r3-done-ft button,.msx.land .v-ft.r3-done-ft button.go{height:34px}
 /* アシスト能力を取る画面(2026-12-06 r1206-014 案A): 上にポイントの帯と取った物の枠 → 押した1つの大きな札 → 色つきの4つのタブ → 3列の升。
    縦は1列に積み、升だけが送れる。横持ちは左にポイントと大きな札・右にタブと升 */
 .msx .r3 .ap{flex:1 1 0;min-height:0;display:flex;flex-direction:column;gap:6px;margin-top:6px}
@@ -824,6 +824,9 @@ const msxR3BoxMonOf = (run, s, ev, assists, parent) => ({
   paid: true,
   over: s.over || 'done',
   assists: msxR3AssistsToSave(assists),
+  ...(s.rankBeta === 4 ? {
+    rankBeta: 4
+  } : {}),
   ...(typeof run.scn === 'string' && /^[a-z]{1,16}$/.test(run.scn) ? {
     scn: run.scn
   } : {}),
@@ -862,6 +865,13 @@ const msxBest3Norm = raw => (Array.isArray(raw) ? raw : []).filter(e => msxR3Obj
   at: Number.isFinite(e.at) ? e.at : 0
 })).filter((e, i, a) => a.findIndex(x => x.id === e.id) === i).sort((a, b) => b.power - a.power || a.at - b.at).slice(0, 3);
 const msxBest3Add = (list, e) => msxBest3Norm([...msxBest3Norm(list).filter(x => x.id !== e.id), e]);
+const msxR3BestOf = (meta, beta4) => {
+  const group = beta4 ? meta && meta.beta4 : meta;
+  return {
+    best: msxR3Obj(group && group.best) ? group.best : {},
+    best3: msxBest3Norm(group && group.best3)
+  };
+};
 const msxR3Retire = async (run, s, ev, assists, debug) => {
   const box = await msxR3ReadBox();
   let meta = await msxR3ReadMeta();
@@ -881,17 +891,19 @@ const msxR3Retire = async (run, s, ev, assists, debug) => {
   if (!metaDone) {
     meta = msxR3AddWon(meta, s);
     meta.retired += 1;
-    const best = msxR3Obj(meta.best[s.species]) ? meta.best[s.species] : null;
-    if (!best || !(best.power >= ev.power)) meta.best = {
-      ...meta.best,
+    const beta4 = s.rankBeta === 4;
+    const group = msxR3BestOf(meta, beta4);
+    const best = group.best[s.species];
+    if (!msxR3Obj(best) || !(best.power >= ev.power)) group.best = {
+      ...group.best,
       [s.species]: {
         power: ev.power,
         rank: ev.rank,
         id: run.id
       }
     };
-    const best3Prev = msxBest3Norm(meta.best3);
-    meta.best3 = msxBest3Add(best3Prev, {
+    const prev = group.best3;
+    group.best3 = msxBest3Add(prev, {
       id: run.id,
       power: ev.power,
       rank: ev.rank,
@@ -899,10 +911,14 @@ const msxR3Retire = async (run, s, ev, assists, debug) => {
       nick: run.nick || '',
       at: Date.now()
     });
+    if (beta4) meta.beta4 = {
+      ...(msxR3Obj(meta.beta4) ? meta.beta4 : {}),
+      ...group
+    };else Object.assign(meta, group);
     best3 = {
-      prev: best3Prev,
-      next: meta.best3,
-      place: meta.best3.findIndex(e => e.id === run.id),
+      prev,
+      next: group.best3,
+      place: group.best3.findIndex(e => e.id === run.id),
       power: ev.power
     };
     meta.titles = Array.from(new Set([...(meta.titles || []), ...(Array.isArray(s.titles) ? s.titles : [])])).slice(0, 200);
@@ -1022,7 +1038,7 @@ const msxR3RankRow = (run, s, ev, debug) => {
     power: ev.power,
     grade: ev.rank,
     gradeLabel: msxR3Grade(ev.power).label,
-    engine_version: msxSuc && msxSuc.core ? msxSuc.core.VERSION : null,
+    engine_version: s.v || 1,
     over: s.over || 'done',
     debug: !!debug
   };
@@ -1038,6 +1054,7 @@ const msxR3RankSend = async (run, s, ev, debug) => {
       debug: !!debug,
       runId: run.id
     });
+    if (s.rankBeta === 4 || s.rankInvalid === 1) return null;
     if (typeof window !== 'undefined' && typeof window.MONSUC_RANK_SEND === 'function') {
       window.MONSUC_RANK_SEND(msxR3RankRow(run, s, ev, debug));
       return null;
@@ -1072,12 +1089,23 @@ const msxR3TitleName = t => {
     return t;
   }
 };
+const msxR3RecordKey = (R, beta4) => beta4 ? 'mh_monsuc_record_beta4_v1' : R.KEY;
+const msxR3ReadBook = async beta4 => {
+  const R = msxR3T().record;
+  if (!R) return null;
+  const [meta, raw] = await Promise.all([storeGet(MSX_KEYS.meta, null), storeGet(msxR3RecordKey(R, beta4), null)]);
+  return {
+    ...R.parse(raw),
+    best3: msxR3BestOf(meta, beta4).best3
+  };
+};
 const msxR3AddRecord = async (run, s, ev, titles, gen) => {
   const R = msxR3T().record;
   if (!R) return false;
+  const key = msxR3RecordKey(R, s.rankBeta === 4);
   let raw = null;
   try {
-    raw = await storeGet(R.KEY, null);
+    raw = await storeGet(key, null);
   } catch (e) {
     return 'fail';
   }
@@ -1101,7 +1129,7 @@ const msxR3AddRecord = async (run, s, ev, titles, gen) => {
   if (!r || !r.added) return false;
   let w = false;
   try {
-    w = await storeSet(R.KEY, r.book);
+    w = await storeSet(key, r.book);
   } catch (e) {
     w = false;
   }
@@ -4561,16 +4589,14 @@ function MsxR3Retire({
     let alive = true;
     (async () => {
       try {
-        if (typeof monsucRankFlush === 'function') await monsucRankFlush();
+        if (typeof monsucRankFlush === 'function') await monsucRankFlush(s.rankBeta);
         if (!alive) return;
-        const st = typeof monsucRankStatusOf === 'function' ? await monsucRankStatusOf(run.id) : null;
+        const st = typeof monsucRankStatusOf === 'function' ? await monsucRankStatusOf(run.id, s.rankBeta) : null;
         if (!alive || st !== 'sent') return;
         let place = null;
-        if (typeof monsucRankRead === 'function') {
-          const d = await monsucRankRead({
-            beta: s.rankBeta === 3 ? 3 : s.rankBeta === 2 ? 2 : 1
-          });
-          if (d && d.mine) place = d.mine.place;
+        if (typeof monsucRankReadRun === 'function') {
+          const row = await monsucRankReadRun(run.id, s.rankBeta || 1);
+          if (row) place = row.place;
         }
         if (alive) setRankFix({
           ok: true,
@@ -5323,7 +5349,7 @@ function MsxR3Retire({
       "data-msx-r3-done": true
     }, React.createElement("div", {
       className: "nm"
-    }, React.createElement("b", null, nm), sp ? React.createElement("small", null, sp) : null), React.createElement("div", {
+    }, React.createElement("b", null, nm), sp && sp !== nm ? React.createElement("small", null, sp) : null), React.createElement("div", {
       className: `r3-done-t${rk ? '' : ' two'}`
     }, React.createElement("div", {
       className: "t gd"
@@ -5334,7 +5360,7 @@ function MsxR3Retire({
     }, React.createElement("small", null, "総合力"), React.createElement("b", null, msxFmt(ev.power))), rk ? React.createElement("div", {
       className: `t rk${rk.w ? ' w' : ''}`,
       "data-msx-r3-done-rank": true
-    }, React.createElement("small", null, "🏆 ランキング"), React.createElement("b", null, rk.v), rk.s ? React.createElement("i", null, rk.s) : null) : null), React.createElement("div", {
+    }, React.createElement("small", null, "β", s.rankBeta || 1, " ランキング"), React.createElement("b", null, rk.v), rk.s ? React.createElement("i", null, rk.s) : null) : null), React.createElement("div", {
       className: "bx"
     }, "🐾 マスモンボックス ", React.createElement("b", null, box ? box.mons.length : '…'), " / ", box ? box.cap : '…', "体")), React.createElement(MsxSay, {
       aid: ws.aid,
@@ -6164,669 +6190,3 @@ const msxOmaDigest = (scenes, max = 8) => {
   const keep = new Set(pri.slice(0, max));
   return list.filter(x => keep.has(x));
 };
-const MSX_OMA_KEY = 'mh_monsuc_omakase_v1';
-const MSX_OMA_FREE = 1;
-const MSX_OMA_TICKET_MAX = 99;
-const MSX_OMA_TICKET_OFFER = Object.freeze({
-  id: 'monsuc_omakaseTicket',
-  itemId: 'omakaseTicket',
-  cost: 5000,
-  kind: 'monsuc'
-});
-const msxOmaToday = () => typeof jstDayKey4 === 'function' ? jstDayKey4() : new Date(Date.now() + 5 * 3600000).toISOString().slice(0, 10);
-const msxOmaNorm = raw => {
-  const o = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
-  const n = v => Number.isFinite(Number(v)) ? Math.max(0, Math.floor(Number(v))) : 0;
-  const lp = o.last && typeof o.last === 'object' && !Array.isArray(o.last) ? o.last : null;
-  const last = lp && ['atk', 'def', 'bal', 'custom'].includes(lp.policy) ? {
-    policy: lp.policy,
-    plan: msxOmaPlanNorm(lp.plan)
-  } : null;
-  const pd = o.pending && typeof o.pending === 'object' && !Array.isArray(o.pending) && ['free', 'ticket'].includes(o.pending.via) && typeof o.pending.runId === 'string' ? {
-    via: o.pending.via,
-    runId: o.pending.runId.slice(0, 64),
-    day: typeof o.pending.day === 'string' ? o.pending.day.slice(0, 12) : '',
-    at: n(o.pending.at)
-  } : null;
-  return {
-    ...o,
-    v: 1,
-    day: typeof o.day === 'string' ? o.day.slice(0, 12) : '',
-    used: n(o.used),
-    tickets: Math.min(MSX_OMA_TICKET_MAX, n(o.tickets)),
-    last,
-    pending: pd
-  };
-};
-const msxOmaLeft = o => {
-  const x = msxOmaNorm(o);
-  const free = x.day === msxOmaToday() ? Math.max(0, MSX_OMA_FREE - x.used) : MSX_OMA_FREE;
-  return {
-    free,
-    tickets: x.tickets,
-    total: free + x.tickets
-  };
-};
-const msxOmaRead = async () => {
-  try {
-    return msxOmaNorm(await storeGet(MSX_OMA_KEY, null));
-  } catch (e) {
-    return msxOmaNorm(null);
-  }
-};
-const msxOmaRefunded = (o, via, day) => via === 'free' ? {
-  ...o,
-  used: o.day === day ? Math.max(0, o.used - 1) : o.used
-} : {
-  ...o,
-  tickets: Math.min(MSX_OMA_TICKET_MAX, o.tickets + 1)
-};
-const msxOmaRunning = new Set();
-const msxOmaSettle = async () => {
-  const cur = await msxOmaRead();
-  const p = cur.pending;
-  if (!p) return cur;
-  if (msxOmaRunning.has(p.runId)) return cur;
-  let done = false;
-  try {
-    const run = await storeGet(MSX_KEYS.run, null);
-    if (run && run.id === p.runId) done = true;
-  } catch (e) {
-    return cur;
-  }
-  if (!done) {
-    try {
-      const g = typeof msxRunGoneList === 'function' ? await msxRunGoneList() : [];
-      if (g.includes(p.runId)) done = true;
-    } catch (e) {
-      return cur;
-    }
-  }
-  const next = done ? {
-    ...cur,
-    pending: null
-  } : {
-    ...msxOmaRefunded(cur, p.via, p.day),
-    pending: null
-  };
-  try {
-    if ((await storeSet(MSX_OMA_KEY, next)) === false) return cur;
-  } catch (e) {
-    return cur;
-  }
-  return msxOmaNorm(next);
-};
-const msxOmaDone = async runId => {
-  msxOmaRunning.delete(runId);
-  const cur = await msxOmaRead();
-  if (!cur.pending || cur.pending.runId !== runId) return;
-  try {
-    await storeSet(MSX_OMA_KEY, {
-      ...cur,
-      pending: null
-    });
-  } catch (e) {}
-};
-const msxOmaUse = async (oma, runId) => {
-  const before = await msxOmaSettle();
-  const left = msxOmaLeft(before);
-  const today = msxOmaToday();
-  let next = null;
-  let via = null;
-  if (left.free > 0) {
-    via = 'free';
-    next = {
-      ...before,
-      day: today,
-      used: (before.day === today ? before.used : 0) + 1
-    };
-  } else if (left.tickets > 0) {
-    via = 'ticket';
-    next = {
-      ...before,
-      tickets: before.tickets - 1
-    };
-  }
-  if (!next) return {
-    ok: false,
-    reason: 'none'
-  };
-  next.pending = {
-    via,
-    runId: String(runId || ''),
-    day: today,
-    at: Date.now()
-  };
-  msxOmaRunning.add(next.pending.runId);
-  if (oma && typeof oma === 'object') next.last = {
-    policy: ['atk', 'def', 'bal', 'custom'].includes(oma.policy) ? oma.policy : 'custom',
-    plan: msxOmaPlanNorm(oma.plan)
-  };
-  try {
-    const r = await storeSet(MSX_OMA_KEY, next);
-    if (r === false) return {
-      ok: false,
-      reason: 'save'
-    };
-  } catch (e) {
-    return {
-      ok: false,
-      reason: 'save'
-    };
-  }
-  return {
-    ok: true,
-    via,
-    before,
-    runId: String(runId || ''),
-    day: today
-  };
-};
-const msxOmaUndo = async use => {
-  if (!use || !use.ok) return;
-  msxOmaRunning.delete(use.runId);
-  const cur = await msxOmaRead();
-  if (!cur.pending || cur.pending.runId !== use.runId) return;
-  const next = {
-    ...msxOmaRefunded(cur, use.via, use.day),
-    pending: null
-  };
-  try {
-    await storeSet(MSX_OMA_KEY, next);
-  } catch (e) {}
-};
-const msxOmaTicketBuy = async (quantity = 1) => {
-  if (typeof monsucShopOpen === 'function' && !monsucShopOpen()) return {
-    ok: false,
-    reason: 'soon'
-  };
-  const q = Math.max(1, Math.min(99, Math.floor(Number(quantity) || 1)));
-  const cost = MSX_OMA_TICKET_OFFER.cost * q;
-  const beforePoints = await loadRhythmEventPoints();
-  const stored = await storeGet(MSX_OMA_KEY, null, false);
-  const cur = msxOmaNorm(stored);
-  if (cur.tickets + q > MSX_OMA_TICKET_MAX) return {
-    ok: false,
-    reason: 'omaMax',
-    eventPoints: beforePoints
-  };
-  if (!(beforePoints >= cost)) return {
-    ok: false,
-    reason: 'points',
-    eventPoints: beforePoints,
-    cost
-  };
-  const next = {
-    ...cur,
-    tickets: cur.tickets + q
-  };
-  const nextPoints = beforePoints - cost;
-  const saved = await saveStoredValuesOrRollback([{
-    key: RHYTHM_EVENT_POINTS_KEY,
-    before: beforePoints,
-    next: nextPoints
-  }, {
-    key: MSX_OMA_KEY,
-    before: stored,
-    next
-  }], storeGet, storeSet);
-  if (!saved) return {
-    ok: false,
-    reason: 'save',
-    eventPoints: beforePoints
-  };
-  return {
-    ok: true,
-    eventPoints: nextPoints,
-    cost,
-    have: next.tickets
-  };
-};
-const msxOmaNormRun = raw => {
-  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return undefined;
-  const policy = ['atk', 'def', 'bal', 'custom'].includes(raw.policy) ? raw.policy : 'bal';
-  const scenes = (Array.isArray(raw.scenes) ? raw.scenes : []).filter(x => x && typeof x === 'object' && typeof x.k === 'string').slice(0, 12).map(x => ({
-    k: String(x.k).slice(0, 8),
-    turn: Number.isFinite(Number(x.turn)) ? Math.max(1, Math.min(99, Math.floor(Number(x.turn)))) : 1,
-    ...(typeof x.name === 'string' ? {
-      name: x.name.slice(0, 40)
-    } : {}),
-    ...(typeof x.stat === 'string' ? {
-      stat: x.stat.slice(0, 8)
-    } : {}),
-    ...(x.won === true ? {
-      won: true
-    } : {}),
-    ...(typeof x.kind === 'string' ? {
-      kind: x.kind.slice(0, 12)
-    } : {}),
-    ...(Number.isFinite(Number(x.round)) ? {
-      round: Number(x.round)
-    } : {}),
-    ...(typeof x.foe === 'string' ? {
-      foe: x.foe.slice(0, 24)
-    } : {})
-  }));
-  return {
-    policy,
-    scenes,
-    seen: raw.seen === true
-  };
-};
-const msxOmaRunAll = async (SUC, s0, oma, nick) => {
-  let engine = null;
-  try {
-    const a = await Promise.all([msxR3LoadEngine(), typeof msxR3LoadTables === 'function' ? msxR3LoadTables() : null]);
-    engine = a[0];
-  } catch (e) {
-    engine = null;
-  }
-  if (!engine) return null;
-  const own = typeof SUC.techsOf === 'function' ? SUC.techsOf(s0.species) || [] : [];
-  const r = msxOmaPlay(SUC, s0, {
-    policy: oma && oma.policy,
-    plan: oma && oma.plan,
-    fight: s => msxR3Fight(engine, SUC, {
-      s,
-      nick: nick || ''
-    }),
-    cupName: b => typeof msxR3BattleName === 'function' ? msxR3BattleName(SUC, b) : '大会',
-    techName: id => {
-      const t = own.find(x => x && x.id === id);
-      return t && t.name ? t.name : String(id);
-    }
-  });
-  return {
-    s: r.s,
-    scenes: msxOmaDigest(r.scenes)
-  };
-};
-const MSX_OMA_CSS = `
-.msx .oma-btn{margin-top:6px;width:100%;min-height:48px;border-radius:14px;border:1px solid #7dd3fc;background:#0c4a6e;color:#e0f2fe;font-size:14px;font-weight:900;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:2px;text-align:center}
-.msx .oma-btn small{font-size:10.5px;font-weight:700;color:#bae6fd}
-.msx .oma-btn:disabled{opacity:.55}
-.msx .oma-pol{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0}
-.msx .oma-pol button{min-height:64px;border-radius:12px;border:1px solid #3b3566;background:#1e1a36;color:#fff;font-weight:900;font-size:13px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-align:center}
-.msx .oma-pol button.sel{border-color:#fde047;box-shadow:0 0 0 1px #fde047 inset}
-.msx .oma-pol button i{font-style:normal;font-size:20px}
-.msx .oma-desc{font-size:11.5px;line-height:1.6;color:#e2e8f0;min-height:36px}
-.msx .oma-left{font-size:11px;color:#bae6fd;line-height:1.6}
-.msx .oma-card{background:#1e1a36;border:1px solid #fde047;border-radius:14px;padding:8px;text-align:center}
-.msx .oma-card .w{font-size:10.5px;color:#cbd5e1}
-.msx .oma-card b{display:block;font-size:15px;font-weight:900;margin-top:2px;word-break:auto-phrase}
-.msx .oma-stamp{paint-order:stroke fill}
-.msx .oma-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0}
-.msx .oma-tabs button{min-height:44px;border-radius:12px;border:1px solid #3b3566;background:#1e1a36;color:#cbd5e1;font-weight:900;font-size:12.5px;display:flex;align-items:center;justify-content:center;text-align:center}
-.msx .oma-tabs button.sel{background:#4c1d95;color:#fff;border-color:#c4b5fd}
-.msx .oma-sec{margin-top:8px;font-size:12px;font-weight:900;color:#fde68a}
-.msx .oma-sec small{display:block;font-size:10.5px;font-weight:700;color:#cbd5e1}
-.msx .oma-ord{display:flex;flex-direction:column;gap:4px;margin-top:4px}
-.msx .oma-ord .r{display:flex;align-items:center;gap:6px;background:#1e1a36;border:1px solid #3b3566;border-radius:10px;padding:2px 4px 2px 8px;font-size:12px;font-weight:900;color:#fff}
-.msx .oma-ord .r .n{width:18px;color:#fde047;text-align:center}
-.msx .oma-ord .r .nm{flex:1}
-.msx .oma-ord.even .r{opacity:.5}
-.msx .oma-ord .r button{width:44px;height:36px;border-radius:8px;border:1px solid #3b3566;background:#2e2752;color:#fff;font-size:14px;display:flex;align-items:center;justify-content:center}
-.msx .oma-ord .r button:disabled{opacity:.3}
-.msx .oma-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
-.msx .oma-chips button{min-height:40px;padding:2px 10px;border-radius:999px;border:1px solid #3b3566;background:#1e1a36;color:#e2e8f0;font-size:11.5px;font-weight:800;display:flex;align-items:center;justify-content:center;text-align:center;flex-direction:column;line-height:1.25}
-.msx .oma-chips button small{font-size:10px;font-weight:700;color:#94a3b8}
-.msx .oma-chips button.sel{border-color:#fde047;background:#3f3a12;color:#fff}
-.msx .oma-chips button:disabled{opacity:.4}
-.msx .oma-dots{display:flex;justify-content:center;gap:5px;margin:6px 0 0}
-.msx .oma-dots i{width:7px;height:7px;border-radius:50%;background:#3b3566}
-.msx .oma-dots i.on{background:#fde047}
-`;
-function MsxOmaStartBtn({
-  onGo,
-  species,
-  SUC
-}) {
-  const [left, setLeft] = useState(null);
-  const [open, setOpen] = useState(false);
-  const [mode, setMode] = useState('easy');
-  const [pol, setPol] = useState('bal');
-  const [plan, setPlan] = useState(() => msxOmaPlanNorm(msxOmaPolicy('bal').plan));
-  const inited = useRef(false);
-  useEffect(() => {
-    let alive = true;
-    msxOmaSettle().then(o => {
-      if (!alive) return;
-      setLeft(msxOmaLeft(o));
-      if (!inited.current && o.last) {
-        inited.current = true;
-        setPol(o.last.policy);
-        setPlan(o.last.policy === 'custom' ? o.last.plan : msxOmaPlanNorm(msxOmaPolicy(o.last.policy).plan));
-        if (o.last.policy === 'custom') setMode('detail');
-      }
-    });
-    return () => {
-      alive = false;
-    };
-  }, [open]);
-  const none = !!left && left.total <= 0;
-  const techs = useMemo(() => {
-    try {
-      return (SUC && typeof SUC.techsOf === 'function' ? SUC.techsOf(species) || [] : []).filter(x => x && x.id && !(x.learn || {}).start);
-    } catch (e) {
-      return [];
-    }
-  }, [SUC, species]);
-  const pickEasy = id => {
-    setPol(id);
-    setPlan(msxOmaPlanNorm(msxOmaPolicy(id).plan));
-  };
-  const edit = f => {
-    setPol('custom');
-    setPlan(p => msxOmaPlanNorm(f(JSON.parse(JSON.stringify(p)))));
-  };
-  const move = (i, d) => edit(p => {
-    const j = i + d;
-    const o = p.order;
-    [o[i], o[j]] = [o[j], o[i]];
-    p.even = false;
-    return p;
-  });
-  const p = pol === 'custom' ? null : msxOmaPolicy(pol);
-  const planTechs = plan.techs.filter(id => techs.some(x => x.id === id));
-  const goPlan = {
-    ...plan,
-    techs: planTechs
-  };
-  return React.createElement(React.Fragment, null, React.createElement("style", null, MSX_OMA_CSS), React.createElement("button", {
-    type: "button",
-    className: "oma-btn",
-    disabled: !left || none,
-    onClick: () => setOpen(true),
-    "data-msx-oma-open": true
-  }, React.createElement("span", null, "🤖 おまかせ育成"), React.createElement("small", null, !left ? '読み込んでいます…' : none ? '今日の分は使いました(朝4時に戻ります)' : `今日の無料 あと${left.free}回・おまかせ育成券 ${left.tickets}枚`)), open ? React.createElement("div", {
-    className: "msx-ov msx-fade",
-    "data-msx-oma-sheet": true
-  }, React.createElement("div", {
-    className: "msx-sheet",
-    style: {
-      maxHeight: '92%',
-      overflowY: 'auto'
-    }
-  }, React.createElement("div", {
-    style: {
-      fontSize: 14,
-      fontWeight: 900
-    }
-  }, "🤖 おまかせ育成"), React.createElement("div", {
-    className: "oma-desc",
-    style: JA_WRAP_STYLE
-  }, jaWrap('この編成で、助手が最後まで育てます。大会・トレーニング・修行もします。強さは自分で育てたときの6割くらいです。終わったら名場面を見て、いつもどおり引退へ進みます')), React.createElement("div", {
-    className: "oma-tabs",
-    role: "tablist"
-  }, React.createElement("button", {
-    type: "button",
-    role: "tab",
-    "aria-selected": mode === 'easy',
-    className: mode === 'easy' ? 'sel' : '',
-    onClick: () => setMode('easy'),
-    "data-msx-oma-mode": "easy"
-  }, "簡易方針"), React.createElement("button", {
-    type: "button",
-    role: "tab",
-    "aria-selected": mode === 'detail',
-    className: mode === 'detail' ? 'sel' : '',
-    onClick: () => setMode('detail'),
-    "data-msx-oma-mode": "detail"
-  }, "詳細方針")), mode === 'easy' ? React.createElement(React.Fragment, null, React.createElement("div", {
-    className: "oma-pol",
-    role: "radiogroup",
-    "aria-label": "簡易方針"
-  }, MSX_OMA_POLICIES.map(x => React.createElement("button", {
-    key: x.id,
-    type: "button",
-    role: "radio",
-    "aria-checked": pol === x.id,
-    className: pol === x.id ? 'sel' : '',
-    onClick: () => pickEasy(x.id),
-    "data-msx-oma-pol": x.id
-  }, React.createElement("i", {
-    "aria-hidden": "true"
-  }, cardIconNode(x.icon, 16)), x.name))), React.createElement("div", {
-    className: "oma-desc",
-    style: JA_WRAP_STYLE
-  }, jaWrap(p ? `${p.desc}。詳細方針で中身を細かく変えられます` : '詳細方針で決めた中身で育てます。簡易方針を選ぶと、その中身に置きかわります'))) : React.createElement("div", {
-    "data-msx-oma-detail": true
-  }, React.createElement("div", {
-    className: "oma-sec"
-  }, "① 伸ばす能力の順番", React.createElement("small", null, "上ほど多くトレーニングします")), React.createElement("div", {
-    className: "oma-chips"
-  }, React.createElement("button", {
-    type: "button",
-    className: plan.even ? 'sel' : '',
-    "aria-pressed": plan.even,
-    onClick: () => edit(q => {
-      q.even = !q.even;
-      return q;
-    }),
-    "data-msx-oma-even": true
-  }, "まんべんなく伸ばす")), React.createElement("div", {
-    className: `oma-ord${plan.even ? ' even' : ''}`
-  }, plan.order.map((k, i) => React.createElement("div", {
-    key: k,
-    className: "r",
-    "data-msx-oma-ord": k
-  }, React.createElement("span", {
-    className: "n"
-  }, i + 1), React.createElement("span", {
-    className: "nm"
-  }, `${MSX_STAT_ICON[k]} ${MSX_STAT_NAME[k]}`), React.createElement("button", {
-    type: "button",
-    "aria-label": `${MSX_STAT_NAME[k]}を上へ`,
-    disabled: i === 0,
-    onClick: () => move(i, -1)
-  }, "▲"), React.createElement("button", {
-    type: "button",
-    "aria-label": `${MSX_STAT_NAME[k]}を下へ`,
-    disabled: i === 5,
-    onClick: () => move(i, 1)
-  }, "▼")))), React.createElement("div", {
-    className: "oma-sec"
-  }, "② 出る大会", React.createElement("small", null, "期末の大会とヒーローズファイナルには、いつも出ます")), React.createElement("div", {
-    className: "oma-chips"
-  }, MSX_OMA_CUP_KINDS.map(c => React.createElement("button", {
-    key: c.id,
-    type: "button",
-    "aria-pressed": plan.cups[c.id],
-    className: plan.cups[c.id] ? 'sel' : '',
-    onClick: () => edit(q => {
-      q.cups[c.id] = !q.cups[c.id];
-      return q;
-    }),
-    "data-msx-oma-cup": c.id
-  }, `${plan.cups[c.id] ? '出る' : '出ない'}・${c.name}`, React.createElement("small", null, c.desc)))), React.createElement("div", {
-    className: "oma-sec"
-  }, "③ 休む目安", React.createElement("small", null, "体力がこれより減ったら休みます")), React.createElement("div", {
-    className: "oma-chips",
-    role: "radiogroup"
-  }, MSX_OMA_RESTS.map(r => React.createElement("button", {
-    key: r,
-    type: "button",
-    role: "radio",
-    "aria-checked": plan.rest === r,
-    className: plan.rest === r ? 'sel' : '',
-    onClick: () => edit(q => {
-      q.rest = r;
-      return q;
-    }),
-    "data-msx-oma-rest": r
-  }, `体力 ${r / 10}割`))), React.createElement("div", {
-    className: "oma-sec"
-  }, "④ 覚えたい技", React.createElement("small", null, `${MSX_OMA_TECH_MAX}つまで。修行で優先して覚えさせます(覚えられないこともあります)`)), React.createElement("div", {
-    className: "oma-chips"
-  }, techs.length ? techs.map(x => {
-    const on = planTechs.includes(x.id);
-    return React.createElement("button", {
-      key: x.id,
-      type: "button",
-      "aria-pressed": on,
-      className: on ? 'sel' : '',
-      disabled: !on && planTechs.length >= MSX_OMA_TECH_MAX,
-      onClick: () => edit(q => {
-        q.techs = on ? planTechs.filter(y => y !== x.id) : [...planTechs, x.id];
-        return q;
-      }),
-      "data-msx-oma-tech": x.id
-    }, on ? `${planTechs.indexOf(x.id) + 1}. ${x.name}` : x.name);
-  }) : React.createElement("span", {
-    className: "oma-desc"
-  }, "選べる技はありません"))), React.createElement("div", {
-    className: "oma-left",
-    style: {
-      marginTop: 8
-    }
-  }, left ? left.free > 0 ? `今日の無料の1回を使います(券 ${left.tickets}枚はそのまま)` : `おまかせ育成券を1枚使います(残り ${left.tickets}枚)` : ''), React.createElement("button", {
-    type: "button",
-    className: "msx-btn go",
-    disabled: !left || none,
-    onClick: () => {
-      setOpen(false);
-      onGo({
-        policy: pol,
-        plan: goPlan
-      });
-    },
-    "data-msx-oma-go": true
-  }, p ? `${p.name}でおまかせ育成 ▶` : '詳細方針でおまかせ育成 ▶'), React.createElement("button", {
-    type: "button",
-    className: "msx-btn sub",
-    onClick: () => setOpen(false)
-  }, "閉じる"))) : null);
-}
-const msxOmaSceneText = x => {
-  if (x.k === 'cup') return {
-    stamp: x.won ? '優勝!' : '敗退',
-    text: `${x.name || '大会'}${x.won ? 'で優勝した!' : 'で負けてしまった'}`,
-    ng: !x.won
-  };
-  if (x.k === 'tech') return {
-    stamp: '技を覚えた',
-    text: `「${x.name || '新しい技'}」を覚えた!`
-  };
-  if (x.k === 'awake') return {
-    stamp: x.kind === 2 ? '超覚醒!' : '覚醒!',
-    text: x.kind === 2 ? '超覚醒して、ひと回り強くなった!' : '覚醒して、ひと回り強くなった!'
-  };
-  if (x.k === 'great') return {
-    stamp: '大成功',
-    text: `${typeof MSX_STAT_NAME !== 'undefined' && MSX_STAT_NAME[x.stat] || ''}のトレーニングで大成功!`
-  };
-  return {
-    stamp: '',
-    text: ''
-  };
-};
-function MsxOmaDigest({
-  run,
-  onDone
-}) {
-  const s = run.s;
-  const oma = run.omakase || {
-    scenes: [],
-    policy: 'bal'
-  };
-  const scenes = Array.isArray(oma.scenes) ? oma.scenes : [];
-  const [i, setI] = useState(0);
-  const last = i >= scenes.length;
-  const SUC = msxSuc && msxSuc.SUC;
-  const ev = SUC ? SUC.evaluate(s) : null;
-  const x = last ? null : scenes[i];
-  const t = x ? msxOmaSceneText(x) : null;
-  const cal = msxCalendar(x ? x.turn : Math.min(s.turn, msxSuc.core.TOTAL_TURNS));
-  const pol = oma.policy === 'custom' ? {
-    icon: '📝',
-    name: '詳細'
-  } : msxOmaPolicy(oma.policy);
-  const body = React.createElement(React.Fragment, null, React.createElement("style", null, MSX_OMA_CSS), React.createElement("div", {
-    className: "v-h"
-  }, "🤖 おまかせ育成の名場面", React.createElement("small", null, `${pol.icon} ${pol.name}の方針で育てた ${run.nick || msxMonName(s.species)}`)), React.createElement("div", {
-    className: "v-scene r3-mscene",
-    style: {
-      flex: '1 1 0',
-      minHeight: 220
-    },
-    "data-msx-oma-digest": true
-  }, React.createElement("img", {
-    className: "bg",
-    src: msxSceneBg(x ? x.turn : Math.min(s.turn, msxSuc.core.TOTAL_TURNS)).bg,
-    alt: ""
-  }), React.createElement("div", {
-    className: "sh"
-  }), React.createElement("div", {
-    className: "gr",
-    style: {
-      bottom: 'calc(6% - 5px)',
-      width: '40%'
-    }
-  }), React.createElement(MsxMonArt, {
-    run: run,
-    className: "mon",
-    style: {
-      bottom: '6%',
-      height: '70%'
-    },
-    live: true,
-    noPeak: true
-  }), React.createElement("div", {
-    key: i,
-    className: `v-stamp msx-pop oma-stamp${t && t.ng ? ' ng' : ''}`,
-    style: {
-      top: '5%',
-      fontSize: 36
-    }
-  }, t ? t.stamp : '育成完了!')), x ? React.createElement("div", {
-    className: "oma-card",
-    key: `c${i}`
-  }, React.createElement("span", {
-    className: "w"
-  }, `${cal.year}年目 ${cal.month}月`), React.createElement("b", {
-    style: JA_WRAP_STYLE
-  }, jaWrap(t.text))) : React.createElement("div", {
-    className: "oma-card"
-  }, React.createElement("span", {
-    className: "w"
-  }, "育成の評価"), ev ? React.createElement("div", {
-    className: "v-num",
-    style: {
-      marginTop: 2
-    }
-  }, React.createElement("small", null, "総合力"), React.createElement("b", null, msxFmt(ev.power)), React.createElement("small", {
-    "data-msx-oma-grade": true
-  }, `評価 ${ev.grade ? ev.grade.label : ev.rank}`)) : null), React.createElement("div", {
-    className: "oma-dots",
-    "aria-hidden": "true"
-  }, scenes.map((_, k) => React.createElement("i", {
-    key: k,
-    className: k <= i ? 'on' : ''
-  })), React.createElement("i", {
-    className: last ? 'on' : ''
-  })), scenes.length === 0 && !x ? React.createElement("div", {
-    className: "msx-note",
-    style: {
-      textAlign: 'center'
-    }
-  }, "大きな出来事はありませんでした") : null);
-  const foot = React.createElement("div", {
-    className: "v-ft"
-  }, !last ? React.createElement("button", {
-    type: "button",
-    onClick: () => setI(scenes.length),
-    "data-msx-oma-skip": true
-  }, "とばす ⏭") : null, React.createElement("button", {
-    type: "button",
-    className: "go",
-    onClick: () => last ? onDone() : setI(i + 1),
-    "data-msx-oma-next": true
-  }, last ? '育成の結果へ ▶' : '次へ ▶'));
-  return React.createElement(MsxR3Frame, {
-    run: run,
-    back: null,
-    body: body,
-    foot: foot,
-    right: `${Math.min(i + 1, scenes.length + 1)} / ${scenes.length + 1}`
-  });
-}
