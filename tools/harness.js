@@ -33,7 +33,8 @@ function readPartsManifest() {
 // parts を順に連結した本文(ヘッダ無し)。末尾は必ず改行1つにそろえる
 function assembleParts() {
   return readPartsManifest().map((name) => {
-    const body = fs.readFileSync(path.join(PARTS_DIR, name), 'utf8').replace(/\n*$/, '\n');
+    const input = fs.readFileSync(path.join(PARTS_DIR, name), 'utf8');
+    const body = require('./mode/song-files/tracks').part(name,input).replace(/\n*$/, '\n');
     return `${partMark(name)}\n${body}`;
   }).join('\n');
 }
@@ -124,7 +125,9 @@ function syncPartsAndGameSystem({ dryRun = false, fromParts = false } = {}) {
   const jsxChanged = bodyHash !== current.hash;
   if (partsChanged && !jsxChanged) { write(); return { action: 'assembled', reason: 'parts が変わった' }; }
   if (jsxChanged && !partsChanged) {
-    const pieces = splitBodyIntoParts(current.body);
+    // 連結時だけ追加した音源は部品に戻さない。全件を検証し終えるまで書き込まない。
+    const pieces = Array.from(splitBodyIntoParts(current.body), ([name, content]) =>
+      [name, require('./mode/song-files/tracks').part(name,content,true)]);
     if (!dryRun) {
       for (const [name, content] of pieces) fs.writeFileSync(path.join(PARTS_DIR, name), content);
       fs.writeFileSync(GAME_SYSTEM, generatedHeader(sha16(assembleParts())) + assembleParts());

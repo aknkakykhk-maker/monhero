@@ -1,0 +1,56 @@
+// 選んだ譜面を初めて使う描画でだけ取得。React が同じ Promise を待ち、取得後に描画をやり直す。
+// 読めないときは空の譜面を渡さず、既存の画面エラーの入口へ返す。
+const mhSongFiles = new Map();
+const mhSongChartPath = id => mhSongVersions[id] ? 'rhythm-charts/' + id + '.js' : null;
+const mhRegisterSong = (id, parts, meta) => {
+  const item = mhSongFiles.get(id);
+  if (!item || !item.script || item.script !== document.currentScript || item.parts) return;
+  item.parts = Object.freeze(meta ? Object.fromEntries(Object.entries(parts).map(
+    ([diff,fn]) => [mhSongNoteName(id,diff),fn])) : parts);
+};
+const mhSongPart = (id, name) => Object.assign((...args) => {
+  let item = mhSongFiles.get(id);
+  if (!item) {
+    const script = document.createElement('script');
+    const [version, integrity] = mhSongVersions[id];
+    script.src = mhSongChartPath(id) + '?v=' + version;
+    script.integrity = 'sha256-' + integrity;
+    item = { script };
+    mhSongFiles.set(id, item);
+    item.ready = new Promise(resolve => {
+      const finish = () => {
+        script.remove();
+        script.onload = script.onerror = null;
+        item.script = null;
+        if (!item.parts) {
+          // React が同じ描画を再試行しても通信を繰り返さず、画面の「戻る」で再取得できるようにする。
+          item.error = new Error('譜面を読み込めませんでした (' + id + ')');
+          item.error.retryChart = () => mhSongFiles.delete(id);
+        }
+        resolve();
+      };
+      script.onload = script.onerror = finish;
+      document.head.appendChild(script);
+    });
+  }
+  if (item.error) throw item.error;
+  if (!item.parts) throw item.ready;
+  return item.parts[name](...args);
+}, {partName:name});
+// 起動時にノーツからスクロール表を作っていた譜面。表と件数はビルド時の同じ関数から取得する。
+const mhDeferredFx = (chart, make) => {
+  const name = mhChartLazyOf(chart).build.partName;
+  const { totalNotes, extra } = mhSongEffects[name];
+  return mhChart(chart.level, mhLazyDerived(() => make().notes, () => totalNotes),
+    chart.durationMs, chart.laneCount, extra);
+};
+
+// 一覧から来た同じ譜面だけに使う。練習用などで加工した譜面は元の式で数える。
+let mhSongOrigins;
+const mhListedTicks = (song,chart,diff) => {
+  const id=song?.songId, row=mhSongCounts[id];
+  if (!row || !chart) return;
+  if (!mhSongOrigins) mhSongOrigins=new Map([...RHYTHM_SONGS,...RHYTHM_PROTO_SONGS].map(s=>[s.songId,s.difficulties]));
+  if (mhSongOrigins.get(id)?.[diff]!==chart) return;
+  return (row.before && !rhythmChartSwitchDone() ? row.before : row)[diff]?.[1];
+};

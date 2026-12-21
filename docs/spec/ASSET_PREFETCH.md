@@ -15,11 +15,11 @@
 
 ## 仕組み
 
-1. **一覧** — `asset-manifest.json` に、音源(`audio/*.mp3`)と画像(`images/**`・`data/images/*.jpg`)を1件ずつ
+1. **一覧** — `asset-manifest.json` に、曲別の譜面(`rhythm-charts/*.js`)・音源(`audio/*.mp3`)・画像(`images/**`・`data/images/*.jpg`)を1件ずつ
    `{ v: 中身の sha256 先頭12桁, size, pack }` で載せる。`v` は画像の `?v=`(stamp-version.js)・音源の `?v=`
    (stamp-audio-keys.js)と同じ計算なので、ゲームが使う URL とそのまま合う。
 2. **まとまり** — データから機械的に決める。
-   - `beat`(モンヒロビート): `rhythm-mode.js` の `bgmTrackId` → BGM 一覧の `src` の音源、`images/song-art/`、`images/rhythm-look/`
+   - `beat`(モンヒロビート): `rhythm-mode.js` の `bgmTrackId` → BGM 一覧の `src` の音源、`rhythm-charts/` の譜面、`images/song-art/`、`images/rhythm-look/`
    - `battle`(バトル): それ以外の音源と画像(バトル・HOME の BGM、モンスター、敵、演出、助手、アイコン、背景)
    - `card`(バトルカード): MFバトルカードのカードの絵 `images/card-battle/`(小さい版 `s` と大きい版 `l`。2026-10-25 社長「両方入れる」・約26MB)。
      **公開の印 `RELEASE_FLAGS.cardBattle` が false のあいだは、遊ぶ人には設定に出さず、「全部」にも自動ダウンロードにも入れない。**
@@ -86,7 +86,12 @@
 ## 自動の前もって落とし(画面の名前は「自動ダウンロード」)
 
 - 対象: よく使う画面の画像(`data/images/` `images/ui/` `images/monster-icons/`)と、
-  曲えらびで選んだ曲・遊んだ曲(最近12曲。音源とジャケット)。
+  曲えらびで選んだ曲・遊んだ曲(最近12曲。譜面、音源、ジャケットの順で同じ容量枠に数える)。
+- 起動時に実行する曲データは `data/rhythm-list.js` だけ。自動ダウンロードが有効なら、
+  選曲画面で最初に選択中の曲も、これまでと同じ選曲記録を使い、譜面まで保管する。
+  起動45秒後に始まる最近の曲の自動取得でも同じファイルを使う。
+- 譜面は演奏に必要になったときに実行する。保管と演奏は同じ `rhythm-charts/<曲ID>.js?v=<v>` を使う。
+  演奏時は一覧の版とファイル全体のハッシュを照合する。通信を切って遊ぶには、先に必要な曲を入れておく。
 - 1つずつ、0.6秒あけて取る。次のときは止める: まとめてダウンロード中 / 演奏の準備中・演奏中 /
   画面が裏 / 通信の節約モード / 2G。
 - 1回の起動で落とす上限: Wi-Fi・有線 200MB、モバイル回線 8MB、わからない端末(iPhone は回線の種類を
