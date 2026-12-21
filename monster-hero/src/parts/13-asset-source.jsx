@@ -58,18 +58,20 @@ const MH_ASSET_NET = (() => {
   const asResponse = (bytes, kind) => new Response(bytes, { status: 200, headers: { 'Content-Type': kind.type, 'Content-Length': String(bytes.byteLength) } });
 
   // ---- 読んだ数の知らせ(まとめて。1回40本までは、サーバーの受け取る上限と同じ) ----
-  let okNames = [], ngReasons = [], reportTimer = null;
-  const sendReport = async () => {
-    reportTimer = null;
+  // 開いて最初に使うとき1回、何も読んでいなくても聞く(もう止まっているのに、開くたびに読んでしまわないように)
+  let okNames = [], ngReasons = [], reportTimer = null, asked = false;
+  const sendReport = async (ask = false) => {
+    clearTimeout(reportTimer); reportTimer = null;
     const p_ok = okNames.splice(0, 40), p_ng = ngReasons.splice(0, 40);
-    if (!p_ok.length && !p_ng.length) return;
+    if (!ask && !p_ok.length && !p_ng.length) return;
     try {
-      const res = await fetch(setting().report, { method: 'POST', headers: SB_HEADERS, body: JSON.stringify({ p_ok, p_ng }) });
+      const res = await fetch(setting().report, { method: 'POST', headers: SB_HEADERS, body: JSON.stringify({ p_ok, p_ng }), keepalive: true });
       if (res.ok && (await res.json()) === false) serverOff = true;
     } catch (e) { /* 数えられなくても、音は鳴る */ }
     if (okNames.length || ngReasons.length) queueReport();
   };
   const queueReport = () => { if (!reportTimer) reportTimer = setTimeout(sendReport, setting().reportMs); };
+  if (typeof window !== 'undefined' && window.addEventListener) window.addEventListener('pagehide', () => { sendReport(); }); // 閉じる前に、まだの分を知らせる
 
   // ---- Supabase から読む ----
   const digestKey = async (bytes) => {
@@ -138,6 +140,7 @@ const MH_ASSET_NET = (() => {
   const fetchBytes = async (path, key) => {
     const cfg = setting();
     if (!wants(cfg, path, key)) return null;
+    if (!asked) { asked = true; sendReport(true); }
     let entry = running.get(key);
     if (!entry) {
       entry = { users: 0, job: load(cfg, path, key).finally(() => running.delete(key)) };

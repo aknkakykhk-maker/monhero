@@ -1,4 +1,5 @@
 -- 音源(あとで絵・動画も)の置き場(公開バケット game-assets)と、読み出しの量の見張り。資料: docs/spec/ASSET_STORAGE.md
+-- 名前が古い版(game-audio)を先に流してある所では、00_FROM_GAME_AUDIO.sql を先に流す
 -- 足すだけ。cloud-saves・ランキング・セーブデータの表と権限には触れない。何度流しても同じ結果になる
 begin;
 
@@ -18,8 +19,8 @@ create table if not exists public.game_asset_reads (
 create table if not exists public.game_asset_state (
   id boolean primary key default true check (id),
   on_air boolean not null default true,        -- false にすると、ゲームは次に知らせたあと GitHub Pages へ戻る
-  limit_gb numeric not null default 200,       -- 直近31日の読み出しがここまで来たら自動で戻る(250GB の8割)
-  day_limit_gb numeric not null default 20     -- 1日に足す量の天井。ここまで来たら、その日だけ戻る(嘘の知らせを続けても、31日の上限までは10日かかる)
+  limit_gb numeric not null default 100,       -- 直近31日の読み出しがここまで来たら自動で戻る(組織全体の枠 250GB の4割。残りはランキングなど、ほかの読み出しと数え漏れの分)
+  day_limit_gb numeric not null default 10     -- 1日に足す量の天井。ここまで来たら、その日だけ戻る(嘘の知らせを続けても、31日の上限までは10日かかる)
 );
 insert into public.game_asset_state (id) values (true) on conflict (id) do nothing;
 alter table public.game_asset_reads enable row level security;

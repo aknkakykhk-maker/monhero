@@ -200,9 +200,8 @@ async function gameSide() {
     farMode = 'ok'; reportReply = 'false';
     const c6 = await browser.newContext();
     page = await open(c6);
-    await read(page, small[1]); await page.waitForTimeout(800); far.length = 0;
-    const off = await read(page, small[2]);
-    check('「止める」の返事が来たら、そのあとは置き場から読まない', off.sha === null && far.length === 0);
+    const off = await read(page, small[1]);
+    check('もう止まっているときは、開いて最初に聞いた返事で置き場から読まなくなる', off.sha === null && far.length === 0);
     reportReply = 'true';
     await c6.close();
     check('画面のエラーが無い', errors.length === 0, errors.slice(0, 2).join(' / '));
