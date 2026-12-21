@@ -56,15 +56,42 @@ jobs:
         run: |
           node tools/build.js --materialize --force
           node tools/site-proof.js compare "$RUNNER_TEMP/release.site"
-      - name: Verify the compiled output is canonical
-        run: node tools/build.js --check
-      - name: Verify the compiled runtime
-        run: node tools/compiled-runtime-check.js
-      - name: Check source syntax and references
+      - name: 配信物の照合後に正規版・実行環境とソースの検査を並行する
+        shell: bash
         run: |
-          node tools/conflict-marker-check.js
-          node tools/check-syntax.js
-          node tools/undefined-reference-check.js
+          # 強制再生成と全件の照合が済んだ同じ版を読む。実行環境は正規版の確認後に調べる。
+          (
+            set -e
+            node tools/build.js --check
+            node tools/compiled-runtime-check.js
+          ) &
+          canonical=$!
+          (
+            node tools/conflict-marker-check.js
+          ) &
+          markers=$!
+          (
+            node tools/check-syntax.js
+          ) &
+          syntax=$!
+          (
+            node tools/undefined-reference-check.js
+          ) &
+          references=$!
+
+          # 先に失敗した組があっても残りの結果をすべて受け取る。
+          failed=0
+          wait_for_check() {
+            if ! wait "$1"; then
+              echo "::error::$2 の検査に失敗しました"
+              failed=1
+            fi
+          }
+          wait_for_check "$canonical" "正規版・実行環境"
+          wait_for_check "$markers" "競合の印"
+          wait_for_check "$syntax" "構文"
+          wait_for_check "$references" "未定義の参照"
+          exit "$failed"
       # CLAUDE.md は会話のたびに全文が読み込まれるので、大きさがそのまま恒久コストになる。
       # 小さく保ちつつ、短くする作業で守るべき一文が落ちていないかを見る。
       - name: Check the rules index
@@ -199,6 +226,15 @@ jobs:
         with:
           fetch-depth: 0
           filter: blob:none
+          # 依存関係の準備だけを先に始め、全素材がそろってから配信物を作る。
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /.gitattributes
+            /.gitignore
+            /tools/.gitignore
+            /tools/package.json
+            /tools/package-lock.json
+            /tools/repo/complete-checkout.sh
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -216,6 +252,9 @@ jobs:
       - name: Install tool dependencies with the browser
         working-directory: tools
         run: |
+          bash repo/complete-checkout.sh &
+          all_files=$!
+          trap 'wait "$all_files"' EXIT
           npm ci --no-audit --no-fund
           if ls ~/apt-debs/*.deb >/dev/null 2>&1; then sudo cp ~/apt-debs/*.deb /var/cache/apt/archives/; fi
           npx playwright install --with-deps chromium
@@ -226,6 +265,8 @@ jobs:
           sudo apt-get install -y --no-install-recommends fonts-ipafont-gothic fonts-wqy-zenhei python3-numpy ffmpeg >/dev/null
           python3 -c "import numpy; print('numpy', numpy.__version__)"
           mkdir -p ~/apt-debs && cp /var/cache/apt/archives/*.deb ~/apt-debs/ 2>/dev/null || true
+          trap - EXIT
+          wait "$all_files"
       # 音量検査は新曲以外のPRと夜間でも選ばれる。配分前にすべての台で確かめる。
       - name: 音量検査に使う ffmpeg を確認
         run: |
@@ -365,6 +406,15 @@ jobs:
         with:
           fetch-depth: 0
           filter: blob:none
+          # 依存関係の準備だけを先に始め、全素材がそろってから配信物を作る。
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /.gitattributes
+            /.gitignore
+            /tools/.gitignore
+            /tools/package.json
+            /tools/package-lock.json
+            /tools/repo/complete-checkout.sh
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -382,6 +432,9 @@ jobs:
       - name: Install tool dependencies with the browser
         working-directory: tools
         run: |
+          bash repo/complete-checkout.sh &
+          all_files=$!
+          trap 'wait "$all_files"' EXIT
           npm ci --no-audit --no-fund
           if ls ~/apt-debs/*.deb >/dev/null 2>&1; then sudo cp ~/apt-debs/*.deb /var/cache/apt/archives/; fi
           npx playwright install --with-deps chromium
@@ -391,6 +444,8 @@ jobs:
           sudo apt-get install -y --no-install-recommends fonts-ipafont-gothic fonts-wqy-zenhei python3-numpy ffmpeg >/dev/null
           python3 -c "import numpy; print('numpy', numpy.__version__)"
           mkdir -p ~/apt-debs && cp /var/cache/apt/archives/*.deb ~/apt-debs/ 2>/dev/null || true
+          trap - EXIT
+          wait "$all_files"
       # 音量検査は新曲以外のPRと夜間でも選ばれる。配分前にすべての台で確かめる。
       - name: 音量検査に使う ffmpeg を確認
         run: |

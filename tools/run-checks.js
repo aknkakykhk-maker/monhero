@@ -852,6 +852,23 @@ const KNOWN_MARK = '【元から: main でも落ちる】';
 // 失敗を名指しする行(控え用。色を外し、同じ行は1つに)。結果の json に入れておくと、出力の末尾で切れた行も控えにできる
 const failLinesOf = out => [...new Set(String(out || '').split('\n').filter(l => FAIL_LINE_RE.test(l)).map(l => l.replace(/\x1b\[[0-9;]*m/g, '').trim()).filter(Boolean))].slice(0, 80);
 
+// 並列実行の output は末尾6000文字だけ。切り詰める前に拾った失敗行を先に見る。
+// 表示専用。控えや判定に使う元の結果は書き換えない。
+function failureText(r) {
+  const lines = String(r.output || '').trim().split('\n').filter(l => l.trim());
+  const saved = Array.isArray(r.failLines) && r.failLines.length;
+  const core = saved ? r.failLines : lines.filter(l => FAIL_LINE_RE.test(l));
+  const show = core.length ? core.slice(0, 10) : lines.slice(-8);
+  const text = show.map(l => '    ' + (l.length > 200 ? l.slice(0, 200) + ' …' : l));
+  if (core.length > 10) {
+    const more = saved && core.length >= 80 ? '少なくとも ' : '';
+    text.push('    … ほか ' + more + (core.length - 10) + ' 行（全部見るなら  node tools/' + r.command + '）');
+  } else if (!core.length) {
+    text.push('    （失敗を名指しする行が見つからないので末尾を出しています: node tools/' + r.command + '）');
+  }
+  return text.join('\n');
+}
+
 // ---- 元から落ちる一覧を main の結果から作り直す(2026-12-05 r1205-033) ----
 //   node tools/run-checks.js --refresh-known-fail                     … 一覧に載っている検査を main の中身で回し直し、通った物は外し、落ち方の控えを今のものに
 //   node tools/run-checks.js --refresh-known-fail --area mode,boot    … 加えてその領域も回し、main で落ちる物を足す(--script a,b でも)
@@ -1133,12 +1150,9 @@ async function runParallel(commands, opts, wanted) {
   for (const r of allBad) if (knownFailOf(r, known)) r.knownFail = true;
   const bad = allBad.filter(r => !r.knownFail);
   printKnownSummary(results, allBad, known, opts);
-  const FAIL_LINE = /(^|\s)(NG|FAIL|失敗|不一致|エラー|Error|Cannot|undefined|✗|❌)/;
   for (const r of bad.slice(0, 8)) {
     console.log(`\n--- ${r.status}: ${r.command}`);
-    const lines = String(r.output || '').trim().split('\n').filter(l => l.trim());
-    const core = lines.filter(l => FAIL_LINE.test(l));
-    console.log((core.length ? core.slice(0, 10) : lines.slice(-8)).map(l => '    ' + (l.length > 200 ? l.slice(0, 200) + ' …' : l)).join('\n'));
+    console.log(failureText(r));
   }
   if (bad.length > 8) console.log(`\n… ほか ${bad.length - 8} 本が失敗しています（1本ずつ見るなら  node tools/run-checks.js --script <名前>）`);
   if (longNotRetried.length) console.log(`\n5分を超える検査なので1本での回し直しはしていない(確かめるなら  node tools/run-checks.js --script <名前>): ${longNotRetried.join(' / ')}`);
@@ -1341,17 +1355,9 @@ async function main() {
   for (const r of allBad) if (knownFailOf(r, known)) r.knownFail = true;
   const bad = allBad.filter(r => !r.knownFail);
   printKnownSummary(results, allBad, known, opts);
-  // 失敗の中身は「最後の8行」ではなく、失敗をじかに言っている行を拾う。
-  // 検査によっては原因が途中に出て、最後は集計だけということがあるため。
-  const FAIL_LINE = /(^|\s)(NG|FAIL|失敗|不一致|エラー|Error|Cannot|undefined|✗|❌)/;
   for (const r of bad.slice(0, 5)) {
     console.log(`\n--- ${r.status}: ${r.command}`);
-    const lines = String(r.output || '').trim().split('\n').filter(l => l.trim());
-    const core = lines.filter(l => FAIL_LINE.test(l));
-    const show = core.length ? core.slice(0, 10) : lines.slice(-8);
-    console.log(show.map(l => '    ' + (l.length > 200 ? l.slice(0, 200) + ' …' : l)).join('\n'));
-    if (core.length > 10) console.log(`    … ほか ${core.length - 10} 行（全部見るなら  node tools/${r.command}）`);
-    else if (!core.length) console.log(`    （失敗を名指しする行が見つからないので末尾を出しています: node tools/${r.command}）`);
+    console.log(failureText(r));
   }
   if (bad.length > 5) console.log(`\n… ほか ${bad.length - 5} 本が失敗しています（1本ずつ見るなら  node tools/run-checks.js --script <名前>）`);
   if (opts.json) {
@@ -1371,5 +1377,5 @@ function printGate(opts) {
 }
 
 // 選び方を見張る検査(run-checks-select-check.js)から読み込めるようにする。直接打ったときだけ回す
-module.exports = { buildShardTimes, executionTimes, localTimes, nightlyOnly, NIGHTLY_ONLY_SEC, shardPlan, isBroadForceRule, opensBrowser, splitLocal, failLinesOf, PROTECT_RE, stampOnlyFiles, knownFailOf, normFailLine, readKnownFail, treeKey, changedHunks, planForChanges, planLanes, portsOf, scriptMeta, discoverAreas, FORCE_CHECKS, REQUIRED, GENERATED_RE, alwaysChecks };
+module.exports = { buildShardTimes, executionTimes, localTimes, nightlyOnly, NIGHTLY_ONLY_SEC, shardPlan, isBroadForceRule, opensBrowser, splitLocal, failLinesOf, failureText, PROTECT_RE, stampOnlyFiles, knownFailOf, normFailLine, readKnownFail, treeKey, changedHunks, planForChanges, planLanes, portsOf, scriptMeta, discoverAreas, FORCE_CHECKS, REQUIRED, GENERATED_RE, alwaysChecks };
 if (require.main === module) main().catch(e => { console.error('NG: run-checks 自体が失敗:', e && e.stack || e); process.exit(2); });
