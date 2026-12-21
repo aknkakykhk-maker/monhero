@@ -1,12 +1,12 @@
-【報告】ミハリ待ち PR #10415
-
 # モンヒロサクセス β4｜引き継ぎと公開手順
 
-【確認待ち】依頼ID monsuc-beta4-20261220-codex11、コーデックス11、作業枝 codex-11-monsuc-beta4。[PR #10415](https://github.com/aknkakykhk-maker/monhero/pull/10415)、先端 ec0faa3417313d6651a9131c4c7194d396f543e8、基点 main f798d4cb4ae06cf4c3bcf63c89c1701405fa6657。
+【担当が進行中】窓口のSQL適用、全4版のok・rights_okとミハリ承認を確認。二重適用不要。
 
-窓口へ。保存・途中再開・順位・送信の変更があります。この先端に対するミハリの明示OKをお願いします。OKの後、マージ前に窓口で [β4のSQL手順](https://github.com/aknkakykhk-maker/monhero/blob/ec0faa3417313d6651a9131c4c7194d396f543e8/docs/sql/monsuc-rank/MONSUC_RANK_BETA4.md) どおり予行・本番適用・確認をお願いします。全4版の ok・rights_ok の結果とミハリの判断を先端つきで replies/ にお願いします。本人が同じPRでマージと公開確認まで担当します。重複取り込み不要。
+依頼ID monsuc-beta4-20261220-codex11、担当コーデックス11、作業枝 codex-11-monsuc-beta4。[PR #10415](https://github.com/aknkakykhk-maker/monhero/pull/10415)
 
-手元の変更検査253件は252件合格、既存の別画面のプロフィール枠1件（mainと同じ44pxで上限40px超過、同一失敗行を確認）、省略・時間切れ・欠落0、終了コード0。モンサク12件全合格。画面拡大は同じ先端の再検査で合格。ビルド・一致確認・差分・台帳・決定の錠も合格。公開の印は維持。実データへの試験送信なし。送信停止と自動マージなしを確認、順番表95df8033で保留。GitHubの検査と本番のSQL確認は未完了。
+基点 f798d4cb4ae06cf4c3bcf63c89c1701405fa6657、PR先端 ec0faa3417313d6651a9131c4c7194d396f543e8。手元検査252件合格、既存のプロフィール枠1件で終了0。CIで失敗した第2組の3件を検査専用の変更で直し、手元の先端 7a9080eea56c69f48bbfa47ab6e66d81f11d1323 で再検査中。準備済みに復帰、順番に従い同じPRで更新・マージ・公開確認する。
+
+[ミハリのOK](../replies/monsuc-beta4-mihari-20261221-0837-codex11-claude-b.md)・[窓口の本番適用連絡](../president/20261221-0905-claude.md)・[検査3件の経緯](./monsuc-beta4-ci-20261221-0849-codex11.md)
 
 [写真入り1枚資料](./monsuc-beta4-20261220-codex11.pdf)・[編集元の差分](./monsuc-beta4-20261220-codex11.patch)
 
