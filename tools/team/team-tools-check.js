@@ -368,6 +368,20 @@ for (const d of loadDepts()) {
       '⑨ patrol: main の最新検査が正常でも未解決の検査と演奏の重さが見えること');
     ok(msg.includes('#72 夜の集計') && msg.includes('コメントで担当を確認') && msg.includes('#73 ビルド') && msg.includes('担当 team'),
       '⑨ patrol: 担当なしとコメント・割り当て済みを区別すること');
+    const open = [
+      { number: 101, title: '確認（#71）', body: null },
+      { number: 102, title: '対応', body: 'tools/mode/abc-check.js と abc-check' },
+      { number: 103, title: '別件 #710', body: 'xxx-abc-check.js abc-check-extra 別/repo#71' },
+      { number: 104, title: 'abc-check', body: '#71 の検査' }
+    ];
+    const linked = pat.openRepairs(() => [rows[0]], now, open);
+    const links = linked[0].mentions;
+    ok(links.map(l => l.pr).join(',') === '101,102,104' && links[0].byNumber && !links[1].byNumber &&
+      links[1].checks.join() === 'abc-check' && links[2].byNumber && links[2].checks.length === 1,
+      '⑨ patrol: 依頼番号か検査名が一致するPRだけを一度ずつ拾うこと');
+    ok(report(linked).includes('#101（依頼番号） #102（abc-check）') && !linked[0].owners.length &&
+      report(linked).includes('依頼前に担当を確認') && msg.includes('PRとの照合は未確認'),
+      '⑨ patrol: 関連PRを担当と扱わず、取得できないときは未確認とすること');
     const other = { ...rows[0], user: { login: 'other' } };
     const later = pat.openRepairs(p => p.endsWith('page=1') ? Array(100).fill(other) : [rows[0]], now);
     ok(later?.length === 1 && later[0].number === 71, '⑨ patrol: 2ページ目の自動の修正依頼を拾うこと');

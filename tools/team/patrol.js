@@ -51,9 +51,27 @@ function prProblems(pr, checks, now, staleMin = STALE_MIN) {
   return why;
 }
 
+// 題や本文に番号・検査名が出た PR は、重複して頼む前に確認する候補。
+// 原因を調べただけの PR もあるので、担当者や解決済みの印には使わない。
+function repairMentions(pulls, number, failures) {
+  if (!Array.isArray(pulls)) return null;
+  const names = new Set(failures.map(f => f.command.split('/').pop())
+    .filter(s => /^[a-zA-Z0-9_-]+-check\.js$/.test(s)).map(s => s.slice(0, -3)));
+  const issue = new RegExp('(?:^|[^a-zA-Z0-9_./#-])#' + number + '(?![a-zA-Z0-9_])');
+  const mentions = [];
+  for (const p of pulls) {
+    const text = [p.title, p.body].join('\n');
+    const words = new Set(text.match(/[a-zA-Z0-9_-]+/g));
+    const checks = [...names].filter(n => words.has(n));
+    const byNumber = issue.test(text);
+    if (checks.length || byNumber) mentions.push({ pr: p.number, byNumber, checks });
+  }
+  return mentions;
+}
+
 // 最新の main が成功しても、その前の夜に拾った未解決の検査は残る。
 // 検査結果に「元から」と出すのと同じ修正依頼を読む。種類ごとに同じページを取り直さない。
-function openRepairs(get, now) {
+function openRepairs(get, now, pulls) {
   const { findOpen } = require('../main-failures');
   const pages = new Map();
   const read = path => {
@@ -73,7 +91,8 @@ function openRepairs(get, now) {
       if (!Number.isFinite(min) || !Array.isArray(state.failures) || !Number.isInteger(item.comments))
         throw Error('修正依頼の形式が違います');
       result.push({ number, name, min, count: state.failures.length + Number(!!state.perf),
-        comments: item.comments, owners: item.assignees.map(a => a.login) });
+        comments: item.comments, owners: item.assignees.map(a => a.login),
+        mentions: repairMentions(pulls, number, state.failures) });
     }
     return result;
   } catch { return null; }
@@ -87,9 +106,10 @@ function collect() {
   out.queue = queue.collect(gh, slug, now);
   if (argv.includes('--queue')) return out;
 
-  out.repairs = openRepairs(path => gh('repos/' + slug + '/' + path), now);
   // A 開いている PR
-  const open = gh(`repos/${slug}/pulls?state=open&per_page=50`) || [];
+  const pulls = gh(`repos/${slug}/pulls?state=open&per_page=50`);
+  out.repairs = openRepairs(path => gh('repos/' + slug + '/' + path), now, pulls);
+  const open = pulls || [];
   for (const p of open.slice(0, 30)) {
     const full = gh(`repos/${slug}/pulls/${p.number}`) || p; // mergeable は1本ずつでないと出ない
     const checks = (gh(`repos/${slug}/commits/${p.head.sha}/check-runs?per_page=30`) || {}).check_runs || [];
@@ -149,8 +169,14 @@ function format(o) {
     L.push('## B main の未解決の修正依頼（担当と修正PRを確認）');
     for (const r of o.repairs) {
       const owner = r.owners.length ? '担当 ' + r.owners.join('、') :
-        r.comments ? 'コメントで担当を確認' : '担当・コメントなし。担当を決める';
+        r.comments ? 'コメントで担当を確認' : '担当・コメントなし。依頼前に担当を確認';
       L.push(`- #${r.number} ${r.name} ${r.count}件、初回から${r.min}分。${owner}`);
+      if (r.mentions === null) L.push('  開いているPRとの照合は未確認');
+      if (r.mentions?.length) {
+        const refs = r.mentions.map(m => '#' + m.pr + '（' + (m.checks.join('、') || '依頼番号') + '）');
+        L.push('  依頼前に確認するPR　' + refs.slice(0, 6).join(' ') +
+          (refs.length > 6 ? ` ほか${refs.length - 6}件（--json）` : ''));
+      }
     }
   }
   if (o.sync) L.push(`## C 追跡表\n- ${o.sync}\n  → node tools/ctx.js ship --ledger(取り込みもまとめてやる)`);
