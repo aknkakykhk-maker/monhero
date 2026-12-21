@@ -6,6 +6,7 @@
 //                                                             2026-10-14「クイックでオート無限やってたら気付いたらホームに戻ってた」の調べ。HOMEへ戻っていないかも記録する)
 //   node tools/memory-soak.js --mode rhythm --songs 6         モンヒロビートを6曲続けて演奏する(曲ごとにページを読み直す)
 //   node tools/memory-soak.js --mode rhythm --songs 10 --stay 読み直さずに10曲続ける(人と同じ遊び方。たまり続ける物はこちらで出る)
+//   … --lowmem を足すと、音を iPhone・Android と同じく区切って鳴らす(この Chromium はパソコンと名乗り、曲を丸ごと解くため)
 //   node tools/memory-soak.js --mode idle   --minutes 10      HOMEで放っておく(ゲームが勝手に増やしていないか)
 //   … --infra-every <回> で Chromium の中の内訳(memory-infra・プロセスごとの部品の大きさ)を取る間隔(既定 20 回ごと・はじめと終わりは必ず)
 //   … --snapshot-at 10,40 --snapshot-dir <フォルダ> で、その分を過ぎたときのページのメモリの写しを書き出す(比べるのは tools/heap-snapshot-diff.js)
@@ -33,6 +34,9 @@ const REPEAT = args.includes('--repeat');
 // --stay(音ゲー): 曲のあいだにページを読み直さず、画面のボタンで HOME へ戻って次の曲へ(人が続けて遊ぶのと同じ。
 //   2026-12-21 社長「4〜5曲に1回は落ちた」の調べ。読み直すと持ち続けている物が毎回消えて、たまる物が測れない)
 const STAY = args.includes('--stay');
+// --lowmem: 音を iPhone・Android と同じ「区切って鳴らす道」に通す(14-audio.jsx の __mhForceLowMemAudio。2026-12-21)。
+//   ブラウザがパソコンと名乗るとき(この Chromium)は丸ごと解く道を通るので、iPhone の音の持ち方を測るときは付ける
+const LOWMEM = args.includes('--lowmem');
 const PORT = Number(process.env.PORT || 8899);
 const PAGE_URL = process.env.SMOKE_URL || `http://localhost:${PORT}/monster-hero/index.html`;
 
@@ -53,6 +57,7 @@ const makeRand = (seed) => { let t = seed >>> 0; return () => { t += 0x6D2B79F5;
   // decodeAudioData が返した AudioBuffer の 長さ×チャンネル×4バイト を足し、曲ごとの大きさも控える
   // --churn: 画面の部品(要素)を作っては捨てる量を、部品の種類(タグ＋最初のクラス)ごとに数える(2026-10-26・blink_gc の跡地が増える元を探す)。
   // 生きている部品が増えなくても、たくさん作って捨てると Chromium の置き場の跡地が増える。測るたびに数え直す
+  if (LOWMEM) await s.context.addInitScript(() => { window.__mhForceLowMemAudio = true; });
   const CHURN = args.includes('--churn');
   if (CHURN) await s.context.addInitScript(() => {
     window.__churn = { add: new Map(), del: new Map(), adds: 0, dels: 0 };
