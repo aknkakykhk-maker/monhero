@@ -1,8 +1,8 @@
 // ===== モンヒロサクセスの「見た出来事」・選択肢の詳細ボタン・イベント図鑑(2026-11-13 社長「この形で作る」) =====
-// 保存: mh_monsuc_event_seen_v1 = { v:1, ch:{ 選択肢id: 1 }, ev:{ 出来事id: 1 }, ends?:{ 'story.助手.ep4.good' など: 1 } }(育成をまたぐ・足すだけ)
+// 保存: 新しいキー mh_monsuc_event_seen_v1 = { v:1, ch:{ 選択肢id: 1 }, ev:{ 出来事id: 1 } }(育成をまたぐ・足すだけ。ほかのキーは触らない)
 //   出来事id … ランダムイベント・固有イベントは表の id(ev.daily.nut / scn.mua.uq.*)/ 助手のお話 story.<助手>.ep1〜4・story.<助手>.special /
 //              イッサ博士 issa / 覚醒 aw.awake・超覚醒 aw.super。選択肢id = 出来事id + '.' + 選択肢(a・b・c、博士は stat など)
-//   msxSeenMark(evId, c, end) … 見た・選んだ・第4話の結末を書く(読み込み中なら読んでから足す。書けなくても遊びは止めない)
+//   msxSeenMark(evId, c) … 見た・選んだを書く(読み終わる前に呼ばれても、読んでから足す。書けなくても遊びは止めない)
 //   MsxChoiceInfo        … 選択肢の札の「ℹ」で開く効果の行(芯の表から自動。まだ選んだことのない選択肢は「？？？」)
 //   MsxDex               … イベント図鑑(上に全体の ◯/◯・タブで種類ごと。見たものは題と中身を読める・まだは題も「？？？」)
 // 公開の印は持たない(モンサクの画面の中からだけ呼ぶ)。
@@ -10,17 +10,10 @@
 const MSX_SEEN_KEY = 'mh_monsuc_event_seen_v1';
 const MSX_SEEN_MAX = 4000;
 const msxSeenId = (k) => typeof k === 'string' && k.length > 0 && k.length <= 72 && /^[A-Za-z0-9._-]+$/.test(k);
-const msxSeenEndId = (k) => msxSeenId(k) && /^story\.[A-Za-z0-9_-]+\.ep4\.(good|bitter)$/.test(k);
 const msxSeenNorm = (raw) => {
   const o = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
   const map = (m) => { const out = {}; if (m && typeof m === 'object' && !Array.isArray(m)) Object.keys(m).slice(0, MSX_SEEN_MAX).forEach((k) => { if (msxSeenId(k) && m[k]) out[k] = 1; }); return out; };
-  const ends = {};
-  if (o.ends && typeof o.ends === 'object' && !Array.isArray(o.ends)) {
-    Object.keys(o.ends).slice(0, MSX_SEEN_MAX).forEach((k) => {
-      if (msxSeenEndId(k) && o.ends[k] === 1) ends[k] = 1;
-    });
-  }
-  return { ...o, v: 1, ch: map(o.ch), ev: map(o.ev), ends };
+  return { v: 1, ch: map(o.ch), ev: map(o.ev) };
 };
 let msxSeenCache = null; let msxSeenLoading = null; const msxSeenSubs = new Set();
 const msxSeenNotify = () => msxSeenSubs.forEach((f) => { try { f((n) => n + 1); } catch (e) { /* 消えた画面 */ } });
@@ -30,22 +23,14 @@ const msxSeenLoad = () => {
     .catch(() => null).then((raw) => { msxSeenCache = msxSeenNorm(raw); msxSeenNotify(); return msxSeenCache; });
   return msxSeenLoading;
 };
-let msxSeenWriting = Promise.resolve();
-const msxSeenMark = (evId, c = null, end = null) => {
+const msxSeenMark = (evId, c = null) => {
   if (!msxSeenId(evId)) return;
-  if (!msxSeenCache) { msxSeenLoad().then(() => msxSeenMark(evId, c, end)); return; }
+  if (!msxSeenCache) { msxSeenLoad().then(() => msxSeenMark(evId, c)); return; }
   const chId = c != null && c !== '' ? `${evId}.${c}` : null;
   const addEv = !msxSeenCache.ev[evId]; const addCh = chId && msxSeenId(chId) && !msxSeenCache.ch[chId];
-  const endId = end === 'good' || end === 'bitter' ? `${evId}.${end}` : null;
-  const addEnd = msxSeenEndId(endId) && !msxSeenCache.ends[endId];
-  if (!addEv && !addCh && !addEnd) return;
-  const next = { ...msxSeenCache };
-  if (addEv) next.ev = { ...next.ev, [evId]: 1 };
-  if (addCh) next.ch = { ...next.ch, [chId]: 1 };
-  if (addEnd) next.ends = { ...next.ends, [endId]: 1 };
-  msxSeenCache = next;
-  // 非同期の保存先でも「話を開いた」の遅い書き込みで結末を巻き戻さない。
-  if (typeof storeSet === 'function') msxSeenWriting = msxSeenWriting.then(() => storeSet(MSX_SEEN_KEY, next)).catch(() => {});
+  if (!addEv && !addCh) return;
+  msxSeenCache = { v: 1, ev: addEv ? { ...msxSeenCache.ev, [evId]: 1 } : msxSeenCache.ev, ch: addCh ? { ...msxSeenCache.ch, [chId]: 1 } : msxSeenCache.ch };
+  try { if (typeof storeSet === 'function') Promise.resolve(storeSet(MSX_SEEN_KEY, msxSeenCache)).catch(() => {}); } catch (e) { /* 書けなくても遊びは止めない */ }
   msxSeenNotify();
 };
 const useMsxSeen = () => {
@@ -156,30 +141,6 @@ const msxDexList = () => {
   return out;
 };
 
-// 旧記録の第4話の a/b は結末を表さない。特別な1話の既読だけは同じ助手で
-// good を迎えた証拠になる (storyDue)。読み返しても既読や育成状態に書き込まない。
-function MsxDexEnding({ open, seen, se, scene, ctx, who }) {
-  const [picked, setPicked] = React.useState(null);
-  const labels = { good: 'いい結末', bitter: 'ほろ苦い結末' };
-  const available = Object.keys(labels).filter((k) => seen.ends[`${open.id}.${k}`] ||
-    (k === 'good' && seen.ev[`story.${open.aid}.special`]));
-  const active = available.includes(picked) ? picked : available[0];
-  if (!active) return <div className="ln" data-msx-dex-missing>結末の記録がないため、ここまで読めます。</div>;
-  let ending = null;
-  try { if (se && typeof se.event === 'function') ending = se.event(`${scene}.${active}`, ctx); } catch (e) { /* 台本を読めないときも冒頭を残す */ }
-  return <>
-    {available.length > 1 ? <div className="mdx-tabs mdx-ends" role="group" aria-label="第4話の結末">
-      {available.map((k) => <button key={k} type="button" className={active === k ? 'on' : ''}
-        aria-pressed={active === k} onClick={() => setPicked(k)} data-msx-dex-end={k}>{labels[k]}</button>)}
-    </div> : <div className="ln msx-dex-picked">{labels[active]}</div>}
-    <div aria-live="polite" data-msx-dex-ending={active}>
-      {ending && ending.lines.length ? ending.lines.map((l) => <div key={l.id} className="ln">
-        {who(l) ? <span className="who">{who(l)}</span> : null}{who(l) ? `「${l.t}」` : l.t}
-      </div>) : <div className="ln">結末を読み込めません。もう一度開いてください。</div>}
-    </div>
-  </>;
-}
-
 function MsxDex({ aid = 'mua', nick = '', onClose }) {
   msxDexEnsureCss();
   const seen = useMsxSeen();
@@ -203,12 +164,7 @@ function MsxDex({ aid = 'mua', nick = '', onClose }) {
   let cont = null; try { cont = open && chosen && se && typeof se.event === 'function' && !open.awake && open.id !== 'issa' ? se.event(`${scene}.${chosen}`, c2) : null; } catch (e) { cont = null; }
   const aw = open && open.awake && typeof msxPickLine === 'function' ? msxPickLine({ ...c2 }, scene, { bondLv: 10 }) : null;
   const who = (l) => (l.who === 'narr' ? null : l.who === 'issa' ? 'イッサ博士' : l.who === 'mon' ? (nick || 'モンスター') : (typeof msxAidName === 'function' ? msxAidName(l.who) : l.who));
-  const chOf = (x) => {
-    if (x.ep != null) return ev0 && Array.isArray(ev0.choices) ? ev0.choices.map((ch) => ch.c) : [];
-    const E = msxSuc && msxSuc.SUC && msxSuc.SUC.events;
-    const e = E && E.BY_ID ? E.BY_ID[x.id] : null;
-    return e && e.ch && (e.ch.a || e.ch.b) ? Object.keys(e.ch) : x.id === 'issa' && typeof MSX_ISSA_KEYS !== 'undefined' ? MSX_ISSA_KEYS.map((k) => k.key) : [];
-  };
+  const chOf = (x) => { const E = msxSuc && msxSuc.SUC && msxSuc.SUC.events; const e = E && E.BY_ID ? E.BY_ID[x.id] : null; return e && e.ch && (e.ch.a || e.ch.b) ? Object.keys(e.ch) : x.ep ? ['a', 'b'] : x.id === 'issa' && typeof MSX_ISSA_KEYS !== 'undefined' ? MSX_ISSA_KEYS.map((k) => k.key) : []; };
   // 2026-11-20 社長「見た目悪い」: 種類は 4つ×2段の札(読む間は隠す)、助手は顔の大きい別の見た目の列、一覧は 読んだ・まだ・準備中 を見分ける形に(閉じるは ModalSheet)
   const aidOpen = (a) => (typeof msxBetaAidOk !== 'function' || msxBetaAidOk(a) || a === aid); // 遊べる助手(β はみゅあだけ・56-monsuc-beta.jsx)。いま育てている助手(デバッグの試しの「きき」など)も読める
   const eps = msxSuc && msxSuc.SUC && msxSuc.SUC.ASTORY ? msxSuc.SUC.ASTORY.eps : [];
@@ -236,9 +192,7 @@ function MsxDex({ aid = 'mua', nick = '', onClose }) {
             {chosen && cont ? <><div className="ln msx-dex-picked" data-msx-dex-picked={chosen}>▶ {(ev0 && ev0.choices ? (ev0.choices.find((x) => x.c === chosen) || {}).t : '') || '選んだ'}</div>
               {cont.lines.slice(0, 8).map((l, i) => <div key={`c${i}`} className="ln">{who(l) ? <span className="who">{who(l)}</span> : null}{who(l) ? `「${l.t}」` : l.t}</div>)}
               {ev0 && Array.isArray(ev0.after) ? ev0.after.slice(0, 4).map((l, i) => <div key={`a${i}`} className="ln">{who(l) ? <span className="who">{who(l)}</span> : null}{who(l) ? `「${l.t}」` : l.t}</div>) : null}</> : null}
-            {chosen && cont ? null : ev0 ? ev0.lines.map((l, i) => <div key={i} className="ln">{who(l) ? <span className="who">{who(l)}</span> : null}{who(l) ? `「${l.t}」` : l.t}</div>) : null}
-            {open.ep && !(ev0 && ev0.lines.length) ? <div className="ln">お話を読み込めません。もう一度開いてください。</div> : null}
-            {open.ep === 4 && ev0 && ev0.lines.length > 0 ? <MsxDexEnding key={open.id} open={open} seen={seen} se={se} scene={scene} ctx={c2} who={who}/> : null}
+            {chosen && cont ? null : ev0 ? ev0.lines.slice(0, 8).map((l, i) => <div key={i} className="ln">{who(l) ? <span className="who">{who(l)}</span> : null}{who(l) ? `「${l.t}」` : l.t}</div>) : null}
             {chosen && cont ? null : chOf(open).length ? <div className="chs">{chOf(open).map((c) => { const t = ev0 && ev0.choices ? (ev0.choices.find((x) => x.c === c) || {}).t : open.id === 'issa' ? ((MSX_ISSA_KEYS.find((k) => k.key === c) || {}).name || c) : c; const known = Boolean(seen.ch[`${open.id}.${c}`]); return (
               <div key={c} className={`ch${known && ev0 && ev0.choices && open.id !== 'issa' ? ' tap mhg-tap' : ''}`} {...(known && ev0 && ev0.choices && open.id !== 'issa' ? { role: 'button', tabIndex: 0, onClick: () => setChosen(c), 'data-msx-dex-ch': c } : {})}><b>{known ? t : '？？？'}</b><span>{known ? (open.id === 'issa' ? (() => { const k = MSX_ISSA_KEYS.find((x) => x.key === c) || {}; return `⭕ ${k.ok} / ❌ ${k.ng}`; })() : open.ep != null ? 'お話の続きが変わる' : msxChoiceLines(msxEvChoice(open.id, c)).join(' / ')) : 'まだ選んだことがない'}</span></div>); })}</div> : null}
             {chOf(open).length && /\+\d+〜\d+/.test(String(msxChoiceNoteSrc(open, ev0, chOf))) ? <div className="msx-note" style={{ fontSize: 10 }}>{MSX_FX_NOTE}</div> : null}
@@ -271,10 +225,6 @@ const MSX_DEX_CSS = `
 /* 分類の札は薄い板・選んだ札は押し込まれて黄(ui-rules §3-3。絵文字と橙のぼかしはやめた・r1205-045) */
 .mdx .mdx-tabs button{min-height:48px;justify-content:center;border:1px solid #55618a;border-radius:12px;margin:0 0 3px;background:#2a3350;color:#e2e8f0;padding:3px 2px;box-shadow:0 3px 0 #0c1020}
 .mdx .mdx-tabs button.on{border:2px solid #fde047;background:#151b30;color:#fde047;transform:translateY(3px);box-shadow:inset 0 2px 0 #0008}.mdx .mdx-tabs button.on small{color:#fde047}
-.mdx .mdx-tabs.mdx-ends{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
-.mdx .mdx-ends button{font-size:13px;line-height:1.4}
-.mdx .mdx-read .ln{font-size:13px;line-height:1.6;overflow-wrap:anywhere}
-.mdx .mdx-read .h{font-size:16px}
 .mdx .mdx-tabs button .i{font-size:15px}.mdx .mdx-tabs button small{font-size:11px;color:#cbd5e1}
 /* キャラは顔を小さくして1行に全員(一覧に高さを回す) */
 .mdx .mdx-aids{gap:2px}

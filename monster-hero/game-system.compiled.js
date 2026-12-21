@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 0366aed7dbfeb8bd
+// source-sha256: 88edb9b3f9ad86a1
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -13877,25 +13877,6 @@ const Audio_ = (() => {
     setBackgroundSeQuiet
   };
 })();
-const msxStoryMusic = (aid, ep, index = 0) => {
-  if (ep === 4) return index === 0 ? 'storyPause' : 'storyPiano';
-  if (aid === 'mua') {
-    if (ep === 2) return index === 0 ? 'storyProfile' : index < 3 ? 'storyPause' : 'storyPiano';
-    if (ep === 3 && index >= 2) return 'storyPiano';
-    if (ep === 'special' && index >= 3) return 'storyPiano';
-  }
-  if (aid === 'atsu') {
-    if (ep === 2 && index < 2) return 'storyPause';
-    if (ep === 3 && index >= 3 || ep === 'special') return 'storyPiano';
-  }
-  if (aid === 'kiki') {
-    if (ep === 1 && index < 2) return 'storyPause';
-    if (ep === 2) return index < 2 ? 'storyPause' : 'storyPiano';
-    if (ep === 3) return index < 1 ? 'storyPause' : 'storyPiano';
-    if (ep === 'special') return index < 3 ? 'storyPause' : 'storyPiano';
-  }
-  return 'storyProfile';
-};
 const SuccessSound = (() => {
   let active = false;
   let epoch = 0;
@@ -13952,15 +13933,6 @@ const SuccessSound = (() => {
   const bgm = (sceneId, season) => {
     const a = audio();
     if (!a || !active || !tableOk()) return null;
-    if (sceneOf(sceneId)?.silence) {
-      clearLater();
-      onceKey = null;
-      try {
-        if (curBgm !== '' || a.currentBgmKey?.()) a.stopBGM();
-      } catch (e) {}
-      curBgm = '';
-      return null;
-    }
     const key = successSoundBgm(sceneId, season);
     if (!key || !knownTrack(key)) return null;
     let now = key;
@@ -285209,35 +285181,14 @@ const monsucLossWhy = (log, meName) => {
     } else if (e.side === 'B' && e.ev === 'tech' && e.hit && e.name) foe[e.name] = (foe[e.name] || 0) + 1;
   }
   const me = meName || 'こちら';
-  if (sulk >= 2 && sulk / Math.max(1, acts) >= 0.15) return {
-    why: me + 'が指示を聞かず、' + sulk + '回も技を出せませんでした。',
-    tip: '練習の後にほめたり、しかったりして、忠誠度を上げて'
-  };
-  if (stuck >= 2 && stuck / Math.max(1, acts) >= 0.15) return {
-    why: '技が届く間合いへ移動するのに、' + stuck + '回も番を使いました。',
-    tip: '修行で、ほかの間合いにも届く技を覚えて'
-  };
+  if (sulk >= 2 && sulk / Math.max(1, acts) >= 0.15) return `${me}が 意味不明な行動で、${sulk}回 技を出さなかった(忠誠が低いと 言うことを聞かない)`;
+  if (stuck >= 2 && stuck / Math.max(1, acts) >= 0.15) return `技の届く間合いへ動くのに ${stuck}回 番を使って、そのあいだ 技を撃てなかった`;
   const foeAll = Object.values(foe).reduce((x, y) => x + y, 0);
-  if (foeAll > 0 && foeAll <= 5) return {
-    why: '相手の重い攻撃を' + foeAll + '回受けました。',
-    tip: 'ライフや丈夫さを伸ばして'
-  };
-  if (tries <= 2) return {
-    why: '攻撃できたのは' + tries + '回でした。',
-    tip: '少ないガッツで出せる技を選んで'
-  };
-  if (hits / tries < 0.45) return {
-    why: tries + '回の攻撃のうち、当たったのは' + hits + '回。',
-    tip: '命中を伸ばして'
-  };
+  if (foeAll > 0 && foeAll <= 5) return `相手の技が重く、${foeAll}回 受けただけで 倒れた`;
+  if (tries <= 2) return `技を ${tries}回しか 撃てなかった`;
+  if (hits / tries < 0.45) return `技が ${tries}回中 ${hits}回しか 当たらなかった`;
   const top = Object.entries(foe).sort((a, b) => b[1] - a[1])[0];
-  return top ? {
-    why: '相手の「' + top[0] + '」を' + top[1] + '回受けました。',
-    tip: '回避を伸ばして'
-  } : {
-    why: 'あと少しの差でした。',
-    tip: '得意な技に合わせて、ちからやかしこさを伸ばして'
-  };
+  return top ? `相手の「${top[0]}」を ${top[1]}回 受けたのが 大きかった` : 'あと少しの 差だった';
 };
 const monsucReachOf = techs => [0, 1, 2, 3].map(d => (Array.isArray(techs) ? techs : []).some(t => t && Array.isArray(t.dist) && t.dist.includes(d)));
 const MSC_VENUE_IMG = Object.freeze({
@@ -285707,6 +285658,8 @@ const MSC_CSS = `
 .msc-fc b{font-size:15px;font-weight:900;color:#fff;white-space:nowrap}
 .msc-fc .p.easy{border-color:#fde047}.msc-fc .p.easy b,.msc-fc .p.good b{color:#fde047}.msc-fc .p.hard b{color:#fb923c}.msc-fc .p.none b{color:#f87171}
 .msc-fc b.r{display:flex;gap:2px}.msc-fc b.r i{font-style:normal;font-size:11px;width:19px;height:19px;border-radius:5px;display:grid;place-items:center;background:#1e293b;color:#64748b}.msc-fc b.r i.y{background:#fde047;color:#3b2a05}
+.msc-why{display:flex;gap:8px;align-items:center;padding:8px 10px;border-radius:12px;background:#2a1530;border:1.5px solid #be123c;color:#fff;font-size:12.5px;font-weight:800}
+.msc-why b{flex:0 0 auto;font-size:11px;padding:2px 7px;border-radius:99px;background:#be123c;color:#fff;white-space:nowrap}
 .msc-hint img{width:32px;height:32px;border-radius:50%;object-fit:cover;flex:0 0 auto}
 .msc-hint em{font-style:normal;color:#fde047}
 .msc-stage{position:relative;border-radius:16px;overflow:hidden;background:#2a2147 center/cover no-repeat}
@@ -285731,16 +285684,23 @@ const MSC_CSS = `
 @keyframes msc-fade{from{opacity:0;transform:scale(1.3)}}
 .msc-hero{position:relative;flex:1 1 auto;min-height:330px;border-radius:16px;overflow:hidden;background:#3b2a52 center/cover no-repeat}
 .msc-rays{position:absolute;inset:-40%;background:repeating-conic-gradient(from 0deg,rgba(253,224,71,.38) 0 9deg,rgba(253,186,116,.08) 9deg 18deg);animation:msc-spin 14s linear infinite}
+.msc-hero.lose .msc-rays{display:none}
+.msc-hero.lose::before{content:'';position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(15,23,42,.78),rgba(15,23,42,.9));-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)} /* バ-03: 観客席の点に字が埋もれる → 暗く・ぼかす */
 @keyframes msc-spin{to{transform:rotate(360deg)}}
 .msc-hero .big{position:absolute;z-index:3;left:0;right:0;top:14px;text-align:center;font-size:54px;font-weight:900;letter-spacing:.06em;animation:msc-fade .5s ease-out both}
 .msc-hero.win .big{color:#fde047;-webkit-text-stroke:2px #9a3412;text-shadow:0 5px 0 #7c2d12,0 0 22px rgba(251,191,36,.85)}
+.msc-hero.lose .big{left:50%;right:auto;width:max-content;max-width:92%;color:#fff;-webkit-text-stroke:2px #0f172a;paint-order:stroke fill;text-shadow:0 4px 0 #0f172a,0 0 14px rgba(0,0,0,.9);font-size:46px;background:rgba(2,6,23,.72);border-radius:14px;padding:0 16px 4px;animation:msc-lose-drop .7s cubic-bezier(.3,1.5,.6,1) both}
+@keyframes msc-lose-drop{from{opacity:0;transform:translate(-50%,-60px) rotate(0)}to{opacity:1;transform:translate(-50%,0) rotate(-4deg)}}
+.msc-hero.lose .sub{top:92px}
 .msc-hero .sub{position:absolute;z-index:3;left:8px;right:8px;top:84px;text-align:center;font-size:13px;font-weight:900;color:#fff;text-shadow:0 2px 3px rgba(0,0,0,.8)}
 .msc-hero .sub .nw{display:inline-block;white-space:nowrap}
 .msc-hero .who{position:absolute;z-index:2;left:50%;bottom:58px;transform:translateX(-50%);width:62%;height:56%;display:flex;align-items:flex-end;justify-content:center}
 .msc-hero .who img{max-width:100%;max-height:100%;object-fit:contain;filter:drop-shadow(0 8px 8px rgba(0,0,0,.5))}
 .msc-hero.win .who{height:46%}
 .msc-hero.win .who img{animation:msc-hop 1.1s ease-in-out infinite}
+.msc-hero.lose .who img{filter:grayscale(.75) brightness(.72) drop-shadow(0 8px 8px rgba(0,0,0,.5));transform-origin:50% 100%;animation:msc-droop 1.1s ease-out .2s both} /* バ-03: しょんぼり(うなだれて沈む) */
 @keyframes msc-droop{from{transform:none}to{transform:translateY(7%) rotate(-7deg) scaleY(.93)}}
+@media (prefers-reduced-motion:reduce){.msc-hero.lose .who img,.msc-hero.lose .big{animation:none}.msc-hero.lose .who img{transform:translateY(7%) rotate(-7deg) scaleY(.93)}.msc-hero.lose .big{transform:translate(-50%,0) rotate(-4deg)}}
 @keyframes msc-hop{0%,100%{transform:translateY(0)}45%{transform:translateY(-14px)}}
 /* 優勝の画面(2026-11-14 社長): 勝ったモンスターを大きく・明るく、字と帯に隠れない所へ。上から 優勝! → モンスター → 大会の帯 → ライバルの帯 と縦に並べて重ねない */
 .msc-hero.hi{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 8px 10px}
@@ -285766,34 +285726,20 @@ const MSC_CSS = `
 .msc-pops b{font-size:22px;font-weight:900;color:#fff;-webkit-text-stroke:1.5px #7c2d12;paint-order:stroke fill;text-shadow:0 3px 0 #7c2d12,0 0 12px rgba(251,191,36,.9);background:rgba(15,12,34,.55);border-radius:10px;padding:1px 8px;white-space:nowrap;animation:msc-pop-in .5s cubic-bezier(.3,1.6,.6,1) both}
 @keyframes msc-pop-in{from{opacity:0;transform:translateX(-30px) scale(.4)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.msc-pops b{animation:none}}
-/* 敗戦後。会場の上には相手だけ。理由と、いま押せる選択肢は手元にまとめる */
-.msc-root[data-msc-phase="lose"]{padding-top:calc(8px + env(safe-area-inset-top))}
-.msc-wrap.msc-defeat{font-weight:800;font-size:14px;line-height:1.5;overflow-wrap:anywhere}
-.msc-defeat .msc-venue-name{text-align:center;color:#fde68a;font-size:16px}
-.msc-defeat .msc-hero.lose{min-height:104px;flex:1}
-.msc-defeat .msc-hero.lose .who{width:78%;bottom:8%;height:calc(92% - 32px);align-items:center}
-.msc-defeat .who img{transform-origin:50% 100%}
-@media (prefers-reduced-motion:no-preference){.msc-defeat .who img{animation:msc-droop .85s ease-out both}}
-.msc-defeat .msc-foe-name{position:absolute;z-index:3;left:8px;top:6px;max-width:calc(100% - 16px);padding:4px 10px;border-radius:9px;color:#ffebad;background:rgba(21,15,43,.92)}
-.msc-again{display:flex;flex-direction:column;gap:9px;justify-content:center;min-width:0}
-.msc-why{padding:13px 15px;border-radius:14px;border:2px solid #fb923c;background:#fff9eb;color:#201938}
-.msc-why b{display:block;font-size:17px;color:#9a3412}
-.msc-advice{display:flex;align-items:center;gap:8px}
-.msc-advice img{width:64px;height:64px;object-fit:cover;border-radius:12px;flex:none}
-.msc-advice b{display:block;color:#fde68a;font-size:13px}
-.msc-sand-note{display:flex;gap:6px;align-items:center;justify-content:center;text-align:center;font-size:13px}
-.msc-sand-note img{width:23px;height:23px;object-fit:contain}
-.msc-defeat .msc-pick.thin{min-height:48px}
-.msc-defeat .msc-pick small{display:block;font-size:12px;margin-top:4px;font-weight:700}
-@media (max-height:630px){
-  .msc-wrap.msc-defeat,.msc-again{gap:6px}
-  .msc-why{padding:7px 11px}
-  .msc-advice img{width:48px;height:48px}
-}
-@media (orientation:landscape) and (min-width:640px) and (max-height:520px){
-  .msc-wrap.msc-defeat{max-width:880px;display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,1.12fr);grid-template-rows:auto 1fr;column-gap:12px}
-  .msc-defeat .msc-again{grid-column:2;grid-row:1/3}
-}
+.msc-again{border-radius:16px;background:rgba(15,12,34,.92);border:1.5px solid #3f3a6b;padding:10px;display:flex;flex-direction:column;gap:7px}
+.msc-again h3{margin:0;text-align:center;font-size:15px;font-weight:900}
+.msc-again p{margin:0;text-align:center;font-size:11.5px;color:#cbd5e1}
+.msc-again p em{font-style:normal;color:#fde047;font-weight:900}
+.msc-pick{display:flex;align-items:center;gap:8px;border:0;border-radius:12px;padding:9px 10px;color:#fff;font-weight:900;font-size:14px;text-align:left;cursor:pointer;min-height:48px}
+.msc-pick img{width:30px;height:30px;object-fit:contain;flex:0 0 auto}
+.msc-pick small{display:block;font-size:12px;font-weight:700;opacity:.95}
+.msc-pick>span{flex:1;min-width:0}
+.msc-pick .n{flex:0 0 auto;font-size:20px;font-weight:900;line-height:1;padding:4px 8px;border-radius:10px;background:rgba(0,0,0,.28)} /* バ-43: 持っている数は右端に大きく */
+.msc-pick .n small{display:inline;font-size:11px;margin-right:1px}
+.msc-pick.sand{background:linear-gradient(90deg,#ea580c,#f59e0b)}
+.msc-pick.rain{background:linear-gradient(90deg,#be185d,#6d28d9,#2563eb)}
+.msc-pick.quit{background:#334155;justify-content:center;font-size:13px}
+.msc-pick:disabled{background:#475569;color:#fff;cursor:default;opacity:1}.msc-pick:disabled img{filter:grayscale(1);opacity:.7}.msc-pick:disabled small{color:#e2e8f0} /* バ-44: 押せない札も字は読めるまま・理由を1行 */
 .msc-cut{position:relative;flex:1 1 auto;min-height:380px;border-radius:16px;overflow:hidden;background:#3b2a52 center/cover no-repeat}
 .msc-cut .word{position:absolute;z-index:3;left:0;right:0;top:20px;text-align:center;font-size:56px;font-weight:900;color:#fde047;-webkit-text-stroke:2px #9a3412;text-shadow:0 5px 0 #7c2d12,0 0 22px rgba(251,191,36,.9);animation:msc-fade .45s ease-out both}
 .msc-cut .sub{position:absolute;z-index:3;left:8px;right:8px;top:94px;text-align:center;font-size:13px;font-weight:900;text-shadow:0 2px 3px rgba(0,0,0,.85)}
@@ -286648,39 +286594,35 @@ function MonsucCupLose({
   info,
   match,
   onRematch,
-  onGiveUp
+  onGiveUp,
+  onSkipAnim
 }) {
   const o = info.opp || {};
   const b = s.battle || {};
-  const max = mscNum(suc.REMATCH && suc.REMATCH.max, 3);
-  const left = Math.max(0, max - mscNum(s.rematchUsed));
+  const left = Math.max(0, mscNum(suc.REMATCH && suc.REMATCH.max, 3) - mscNum(s.rematchUsed));
   const has = k => mscNum(s.items && s.items[k]);
   const can = k => typeof suc.canRematch === 'function' ? suc.canRematch(s, k) : has(k) > 0 && left > 0;
-  const choices = ['sand', 'rainbow'].filter(can);
   const summit = b.kind === 'summit';
-  const debut = b.kind === 'debut';
-  const last = debut && mscNum(s.debutLoss) >= 2;
-  const prize = !summit && (info.star >= 2 || b.sys === 'scatsu');
-  const period = b.kind === 'cup' && typeof suc.periodOf === 'function' && suc.periodOf(s.turn);
-  const nextCup = period && (period.key === 'final' ? period.at >= 3 : period.left === 1 && suc.FORCED[period.key]);
-  const next = summit ? '結末へ' : last ? '育成を終了' : debut ? '育成を続けて再挑戦' : nextCup ? prize ? 'ごほうびを受け取って次の大会へ' : '次の大会へ' : prize ? 'ごほうびを受け取って育成へ' : '育成を続ける';
   const coach = mscAssistant(s.aid);
-  const loss = monsucLossWhy(match && match.r && match.r.log, info.meName);
-  const tip = loss ? loss.tip : '得意な間合いで戦って';
-  const advice = (summit || last ? '次の育成では、' : '') + tip + (s.aid === 'mua' ? 'みませんか？' : s.aid === 'atsu' ? 'みようぜ！' : 'みよう！');
+  const why = (() => {
+    if (!match || !match.r) return '';
+    const t = match.r.log.filter(x => x.ev === 'tech' && x.side === 'B' && x.hit);
+    return t.length ? `${t[t.length - 1].name}が 効いてたね…` : 'あと少しだったね…';
+  })();
+  const lossWhy = match && match.r ? monsucLossWhy(match.r.log, info.meName) : null;
   return React.createElement("div", {
-    className: "msc-wrap msc-defeat",
+    className: "msc-wrap",
     "data-msc-lose": true
   }, React.createElement("div", {
-    className: "msc-venue-name"
-  }, info.title, "\u3000", MSC_STARS(info.star)), React.createElement("div", {
     className: "msc-hero lose",
     style: {
       backgroundImage: `url(${MSC_VENUE_IMG[info.venue] || MSC_VENUE_IMG.cup})`
     }
   }, React.createElement("div", {
-    className: "msc-foe-name"
-  }, o.name || mscMonName(o.species), "に敗北"), React.createElement("div", {
+    className: "big"
+  }, "負けた…"), React.createElement("div", {
+    className: "sub"
+  }, info.title, " ", MSC_STARS(info.star), "・", o.name || mscMonName(o.species), " に 負け"), React.createElement("div", {
     className: "who"
   }, (() => {
     const im = React.createElement(MscMyMon, {
@@ -286692,46 +286634,53 @@ function MonsucCupLose({
       src: mscMonImg(s.species),
       calm: typeof msxAwCalm === 'function' && msxAwCalm()
     }) : im;
-  })())), React.createElement("div", {
-    className: "msc-again"
-  }, React.createElement("div", {
-    className: "msc-why"
-  }, React.createElement("b", null, summit ? 'ヒーローズファイナル敗退' : last ? 'デビュー戦で3敗' : prize ? '準優勝' : '試合結果'), loss && React.createElement("span", {
-    "data-msc-loss-why": true,
+  })())), lossWhy ? React.createElement("div", {
+    className: "msc-why",
+    "data-msc-loss-why": true
+  }, React.createElement("b", null, "負けたわけ"), React.createElement("span", {
     style: typeof JA_LABEL_STYLE !== 'undefined' ? JA_LABEL_STYLE : undefined
-  }, typeof jaWrap === 'function' ? jaWrap(loss.why) : loss.why)), React.createElement("div", {
-    className: "msc-advice"
+  }, typeof jaWrap === 'function' ? jaWrap(lossWhy) : lossWhy)) : null, React.createElement("div", {
+    className: "msc-again"
+  }, React.createElement("h3", null, "時をもどして、やり直す?"), React.createElement("p", null, "やり直せるのは 1回の育成で", mscNum(suc.REMATCH && suc.REMATCH.max, 3), "回まで・", React.createElement("em", null, "残り ", left, "/", mscNum(suc.REMATCH && suc.REMATCH.max, 3))), React.createElement("button", {
+    className: "msc-pick sand",
+    "data-msc-rematch": "sand",
+    disabled: !can('sand'),
+    onClick: () => onRematch('sand')
+  }, React.createElement("img", {
+    src: "images/success/items/hourglass.png",
+    alt: ""
+  }), React.createElement("span", null, "時渡りの砂時計で やり直す", React.createElement("small", null, can('sand') ? '同じ相手と もう1度' : mscRematchNg(left, has('sand')))), React.createElement("b", {
+    className: "n",
+    "aria-label": `持っている数 ${has('sand')}`
+  }, React.createElement("small", null, "×"), has('sand'))), React.createElement("button", {
+    className: "msc-pick rain",
+    "data-msc-rematch": "rainbow",
+    disabled: !can('rainbow'),
+    onClick: () => onRematch('rainbow')
+  }, React.createElement("img", {
+    src: "images/success/items/hourglass-rainbow.png",
+    alt: ""
+  }), React.createElement("span", null, "虹の時渡りの砂時計で 相手を変えて やり直す", React.createElement("small", null, !can('rainbow') ? mscRematchNg(left, has('rainbow')) : info.rival ? '同じライバルと もう1度' : 'ちがう相手と 戦える')), React.createElement("b", {
+    className: "n",
+    "aria-label": `持っている数 ${has('rainbow')}`
+  }, React.createElement("small", null, "×"), has('rainbow'))), React.createElement("button", {
+    className: "msc-pick quit",
+    "data-msc-giveup": true,
+    onClick: onGiveUp
+  }, summit ? 'あきらめる(ヒーローズファイナルは ここまで)' : info.star >= 2 ? 'あきらめる(準優勝の ごほうびを もらう)' : 'あきらめる')), React.createElement("div", {
+    className: "msc-talk"
   }, React.createElement("img", {
     src: mscFace(s.aid, 'sad'),
     alt: ""
-  }), React.createElement("div", null, coach && React.createElement("b", null, coach.name), advice)), React.createElement("div", {
-    className: "msc-sand-note"
-  }, choices.length ? React.createElement("span", null, "この育成での再戦\u3000残り ", left, "/", max, "回") : React.createElement(React.Fragment, null, React.createElement("img", {
-    src: "images/success/items/hourglass.png",
-    alt: ""
-  }), left <= 0 ? 'この育成での再戦は上限に達しました' : '砂時計がないため再戦できません')), choices.map(k => {
-    const rainbow = k === 'rainbow';
-    const icon = React.createElement(GameIcon, {
-      src: rainbow ? 'images/success/items/hourglass-rainbow.png' : 'images/success/items/hourglass.png',
-      size: 28
-    });
-    return React.createElement(PlateButton, {
-      thin: true,
-      wide: true,
-      icon: icon,
-      key: k,
-      className: "msc-pick",
-      "data-msc-rematch": k,
-      onClick: () => onRematch(k)
-    }, !rainbow ? '同じ相手と再戦' : info.rival ? '同じライバルと再戦' : '相手を引き直して再戦', React.createElement("small", null, rainbow ? '虹の' : '', "時渡りの砂時計を1個使う（所持", has(k), "個）"));
-  }), React.createElement(PlateButton, {
-    wide: true,
-    tone: "orange",
-    className: "fit",
-    "data-msc-giveup": true,
-    onClick: onGiveUp
-  }, next, " ▶")));
+  }), React.createElement("p", null, coach ? React.createElement("b", {
+    style: {
+      display: 'block',
+      fontSize: 11,
+      color: '#b45309'
+    }
+  }, coach.name) : null, "「おしかった! ", why, " もう1回 いく?」")));
 }
+const mscRematchNg = (left, n) => left <= 0 ? '今回の育成では もう使えない(やり直しは使い切った)' : n <= 0 ? '持っていないので 使えない' : '今は 使えない';
 function MonsucCupShow(props) {
   const {
     s
@@ -292817,8 +292766,6 @@ function MsxBest3({
   run
 }) {
   msxB3EnsureCss();
-  const beta4 = !!(run && run.s && run.s.rankBeta === 4);
-  const [book, setBook] = React.useState(false);
   const calm = msxB3Calm();
   const MSX_B3_ROW = msxB3Row();
   const [go, setGo] = React.useState(calm);
@@ -292887,20 +292834,15 @@ function MsxBest3({
     }
   }), React.createElement("div", {
     className: "v-stamp msx-pop msx-b3-hero",
+    style: {
+      top: '6%'
+    },
     "data-msx-best3-hero": true
   }, run.nick || msxMonName(run.s.species), React.createElement("small", null, "総合力 ", React.createElement("b", {
     "data-msx-best3-count": true
   }, fmt(cnt))))) : null, React.createElement("div", {
-    className: "v-h msx-b3-head"
-  }, React.createElement("div", null, "自分だけのベスト3", React.createElement("small", null, beta4 ? 'β4' : 'β1〜3', "・総合力の上位3体")), React.createElement(PlateButton, {
-    thin: true,
-    "data-msx-record-open": true,
-    "aria-haspopup": "dialog",
-    onClick: () => setBook(true)
-  }, "記録帳")), book ? React.createElement(MsxRecordBook, {
-    beta4: beta4,
-    onClose: () => setBook(false)
-  }) : null, React.createElement("div", {
+    className: "v-h"
+  }, "🏆 自分だけのベスト3", React.createElement("small", null, "これまでに育てたモンスターの、総合力の上位3つ")), React.createElement("div", {
     className: `msx-b3${go ? ' go' : ''}${calm ? ' calm' : ''}`,
     "data-msx-best3": inIt ? b.place + 1 : 0,
     style: {
@@ -292958,76 +292900,7 @@ function MsxBest3({
     text: inIt ? first ? '「はじめての記録! ここから記録を伸ばしていこうね!」' : b.place === 0 ? '「自己ベスト更新! いちばん強いモンスターが生まれたね!」' : `「ベスト3に入ったよ! ${b.place + 1}番目!」` : '「次はベスト3をめざそ!」'
   }) : null);
 }
-function MsxRecordBook({
-  beta4,
-  onClose
-}) {
-  const [current, setCurrent] = React.useState(beta4);
-  return React.createElement(ModalSheet, {
-    key: String(current),
-    title: "育成の記録帳",
-    onClose: onClose,
-    bodyClassName: "msx-book",
-    dataProps: {
-      'data-msx-record': current ? '4' : 'previous'
-    }
-  }, React.createElement(SegSwitch, {
-    "aria-label": "記録の版",
-    items: [{
-      id: true,
-      label: 'β4'
-    }, {
-      id: false,
-      label: 'β1〜3'
-    }],
-    value: current,
-    onChange: setCurrent
-  }), React.createElement(MsxBookEntries, {
-    beta4: current
-  }));
-}
-function MsxBookEntries({
-  beta4
-}) {
-  const [data, setData] = React.useState(undefined);
-  const [count, setCount] = React.useState(20);
-  React.useEffect(() => {
-    let alive = true;
-    msxR3ReadBook(beta4).then(v => {
-      if (alive) setData(v);
-    }, () => {
-      if (alive) setData(null);
-    });
-    return () => {
-      alive = false;
-    };
-  }, [beta4]);
-  if (!data) return React.createElement("p", {
-    role: "status"
-  }, data === undefined ? '読み込んでいます…' : '記録を読み込めませんでした。');
-  const row = (e, mark) => React.createElement("div", {
-    key: e.id,
-    className: "msx-book-entry"
-  }, React.createElement("small", null, mark), React.createElement("span", null, e.nick || msxMonName(e.species)), React.createElement("b", null, e.rank), React.createElement("strong", null, msxFmt(e.power)));
-  return React.createElement(React.Fragment, null, React.createElement("h4", null, "総合力ベスト3"), data.best3.length ? data.best3.map((e, i) => row(e, i + 1 + '位')) : React.createElement("p", null, "まだ記録がありません。"), React.createElement("h4", null, "育成履歴 ・ 計", msxFmt(data.total), "体"), data.list.length ? React.createElement("p", null, "新しい順に", data.list.length, "件まで表示") : React.createElement("p", null, "育成が終わったモンスターがここに並びます。"), data.list.slice(0, count).map((e, i) => row(e, msxFmt(data.total - i))), data.list.length > count ? React.createElement(PlateButton, {
-    thin: true,
-    wide: true,
-    onClick: () => setCount(count + 20)
-  }, "続きを見る") : null);
-}
 const MSX_B3_CSS = `
-.msx .msx-b3-head{display:flex;justify-content:space-between;align-items:center;gap:4px}
-.msx .msx-b3-head button.mhg-plate,.msx-book button.mhg-plate{min-height:44px;font-size:13px;flex:none}
-.msx-book{font-size:13px;font-variant-numeric:tabular-nums}
-.msx-book .mhg-seg{width:100%}
-.msx-book h4{margin:12px 0 4px;font-size:16px}
-.msx-book p{color:#cbd5e1;margin:4px 0 8px}
-.msx-book-entry{display:grid;align-items:center;grid-template-columns:auto 1fr 3em auto;gap:8px;padding:8px 0;border-bottom:1px solid #475569}
-.msx-book-entry small{min-width:3em;font-size:11px;color:#cbd5e1}
-.msx-book-entry span{overflow-wrap:anywhere}
-.msx-book-entry b{text-align:center;color:#a5f3fc}
-.msx-book-entry strong{min-width:4em;text-align:right;color:#fde047}
-.msx-book button.mhg-plate{margin-top:8px}
 .msx-b3{position:relative;margin:4px 0 6px;overflow:hidden;flex:none} /* 縦の並びの中で縮ませない(3行が必ず入る) */
 .msx-b3 .slot{position:absolute;left:0;right:0;border-radius:12px;border:1.5px dashed #47556988;display:flex;align-items:center;gap:8px;padding:0 10px}
 .msx-b3 .slot .none{flex:1;text-align:center;color:#94a3b8;font-size:12px;font-weight:800}
@@ -293038,13 +292911,7 @@ const MSX_B3_CSS = `
 .msx-b3 .pl.p1{background:linear-gradient(#fde68a,#d97706);color:#422006}.msx-b3 .pl.p2{background:linear-gradient(#f1f5f9,#94a3b8);color:#1e293b}.msx-b3 .pl.p3{background:linear-gradient(#fdba74,#b45309);color:#431407}
 .msx-b3 .row img{width:40px;height:min(40px,100%);object-fit:contain;flex:0 0 auto}
 .msx-b3 .row .nm{flex:1;min-width:0;font-size:13px;font-weight:900;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.msx [data-msx-best3-scene]{container:msx-best / size}
-.msx .v-stamp.msx-b3-hero{top:4%;font-size:28px;color:#fff;-webkit-text-stroke:0;background:#0f172acc;padding:6px 16px;border-radius:0;transform:none;text-shadow:0 2px 0 #000,0 0 6px #000}.msx .msx-b3-hero small{color:#fff;transform:none}.msx .msx-b3-hero small b{color:#fde047;font-size:1.2em}
-/* 低い場面では名前と総合力の帯で顔を隠さないよう横に並べる */
-@container msx-best (max-height:360px){
-  .msx .v-scene[data-msx-best3-scene] .mon,.msx .v-scene[data-msx-best3-scene] .gr{left:74%;max-width:50%}
-  .msx .v-stamp.msx-b3-hero{top:0;bottom:0;right:51%;height:max-content;margin:auto 0;padding:10px 4px;font-size:clamp(15px,5.2cqw,24px);white-space:normal;overflow-wrap:anywhere}
-}
+.msx .v-stamp.msx-b3-hero{font-size:28px;color:#fff;-webkit-text-stroke:0;background:#0f172acc;padding:6px 16px;border-radius:0;transform:none;text-shadow:0 2px 0 #000,0 0 6px #000}.msx .msx-b3-hero small{color:#fff}.msx .msx-b3-hero small b{color:#fde047;font-size:1.2em}
 .msx-b3 .row .nm small{display:inline-block;margin-left:6px;padding:1px 6px;border-radius:8px;background:#fde047;color:#422006;font-size:10px}
 .msx-b3 .row .rk{font-size:13px;font-weight:900;color:#a5f3fc;min-width:26px;text-align:center}
 .msx-b3 .row .pw{font-size:16px;font-weight:900;color:#fde047;min-width:62px;text-align:center}
@@ -294140,7 +294007,6 @@ const msxIsEnsureCss = () => {
 const MSX_SEEN_KEY = 'mh_monsuc_event_seen_v1';
 const MSX_SEEN_MAX = 4000;
 const msxSeenId = k => typeof k === 'string' && k.length > 0 && k.length <= 72 && /^[A-Za-z0-9._-]+$/.test(k);
-const msxSeenEndId = k => msxSeenId(k) && /^story\.[A-Za-z0-9_-]+\.ep4\.(good|bitter)$/.test(k);
 const msxSeenNorm = raw => {
   const o = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
   const map = m => {
@@ -294150,18 +294016,10 @@ const msxSeenNorm = raw => {
     });
     return out;
   };
-  const ends = {};
-  if (o.ends && typeof o.ends === 'object' && !Array.isArray(o.ends)) {
-    Object.keys(o.ends).slice(0, MSX_SEEN_MAX).forEach(k => {
-      if (msxSeenEndId(k) && o.ends[k] === 1) ends[k] = 1;
-    });
-  }
   return {
-    ...o,
     v: 1,
     ch: map(o.ch),
-    ev: map(o.ev),
-    ends
+    ev: map(o.ev)
   };
 };
 let msxSeenCache = null;
@@ -294181,36 +294039,30 @@ const msxSeenLoad = () => {
   });
   return msxSeenLoading;
 };
-let msxSeenWriting = Promise.resolve();
-const msxSeenMark = (evId, c = null, end = null) => {
+const msxSeenMark = (evId, c = null) => {
   if (!msxSeenId(evId)) return;
   if (!msxSeenCache) {
-    msxSeenLoad().then(() => msxSeenMark(evId, c, end));
+    msxSeenLoad().then(() => msxSeenMark(evId, c));
     return;
   }
   const chId = c != null && c !== '' ? `${evId}.${c}` : null;
   const addEv = !msxSeenCache.ev[evId];
   const addCh = chId && msxSeenId(chId) && !msxSeenCache.ch[chId];
-  const endId = end === 'good' || end === 'bitter' ? `${evId}.${end}` : null;
-  const addEnd = msxSeenEndId(endId) && !msxSeenCache.ends[endId];
-  if (!addEv && !addCh && !addEnd) return;
-  const next = {
-    ...msxSeenCache
+  if (!addEv && !addCh) return;
+  msxSeenCache = {
+    v: 1,
+    ev: addEv ? {
+      ...msxSeenCache.ev,
+      [evId]: 1
+    } : msxSeenCache.ev,
+    ch: addCh ? {
+      ...msxSeenCache.ch,
+      [chId]: 1
+    } : msxSeenCache.ch
   };
-  if (addEv) next.ev = {
-    ...next.ev,
-    [evId]: 1
-  };
-  if (addCh) next.ch = {
-    ...next.ch,
-    [chId]: 1
-  };
-  if (addEnd) next.ends = {
-    ...next.ends,
-    [endId]: 1
-  };
-  msxSeenCache = next;
-  if (typeof storeSet === 'function') msxSeenWriting = msxSeenWriting.then(() => storeSet(MSX_SEEN_KEY, next)).catch(() => {});
+  try {
+    if (typeof storeSet === 'function') Promise.resolve(storeSet(MSX_SEEN_KEY, msxSeenCache)).catch(() => {});
+  } catch (e) {}
   msxSeenNotify();
 };
 const useMsxSeen = () => {
@@ -294507,54 +294359,6 @@ const msxDexList = () => {
   });
   return out;
 };
-function MsxDexEnding({
-  open,
-  seen,
-  se,
-  scene,
-  ctx,
-  who
-}) {
-  const [picked, setPicked] = React.useState(null);
-  const labels = {
-    good: 'いい結末',
-    bitter: 'ほろ苦い結末'
-  };
-  const available = Object.keys(labels).filter(k => seen.ends[`${open.id}.${k}`] || k === 'good' && seen.ev[`story.${open.aid}.special`]);
-  const active = available.includes(picked) ? picked : available[0];
-  if (!active) return React.createElement("div", {
-    className: "ln",
-    "data-msx-dex-missing": true
-  }, "結末の記録がないため、ここまで読めます。");
-  let ending = null;
-  try {
-    if (se && typeof se.event === 'function') ending = se.event(`${scene}.${active}`, ctx);
-  } catch (e) {}
-  return React.createElement(React.Fragment, null, available.length > 1 ? React.createElement("div", {
-    className: "mdx-tabs mdx-ends",
-    role: "group",
-    "aria-label": "第4話の結末"
-  }, available.map(k => React.createElement("button", {
-    key: k,
-    type: "button",
-    className: active === k ? 'on' : '',
-    "aria-pressed": active === k,
-    onClick: () => setPicked(k),
-    "data-msx-dex-end": k
-  }, labels[k]))) : React.createElement("div", {
-    className: "ln msx-dex-picked"
-  }, labels[active]), React.createElement("div", {
-    "aria-live": "polite",
-    "data-msx-dex-ending": active
-  }, ending && ending.lines.length ? ending.lines.map(l => React.createElement("div", {
-    key: l.id,
-    className: "ln"
-  }, who(l) ? React.createElement("span", {
-    className: "who"
-  }, who(l)) : null, who(l) ? `「${l.t}」` : l.t)) : React.createElement("div", {
-    className: "ln"
-  }, "結末を読み込めません。もう一度開いてください。")));
-}
 function MsxDex({
   aid = 'mua',
   nick = '',
@@ -294620,10 +294424,9 @@ function MsxDex({
   }) : null;
   const who = l => l.who === 'narr' ? null : l.who === 'issa' ? 'イッサ博士' : l.who === 'mon' ? nick || 'モンスター' : typeof msxAidName === 'function' ? msxAidName(l.who) : l.who;
   const chOf = x => {
-    if (x.ep != null) return ev0 && Array.isArray(ev0.choices) ? ev0.choices.map(ch => ch.c) : [];
     const E = msxSuc && msxSuc.SUC && msxSuc.SUC.events;
     const e = E && E.BY_ID ? E.BY_ID[x.id] : null;
-    return e && e.ch && (e.ch.a || e.ch.b) ? Object.keys(e.ch) : x.id === 'issa' && typeof MSX_ISSA_KEYS !== 'undefined' ? MSX_ISSA_KEYS.map(k => k.key) : [];
+    return e && e.ch && (e.ch.a || e.ch.b) ? Object.keys(e.ch) : x.ep ? ['a', 'b'] : x.id === 'issa' && typeof MSX_ISSA_KEYS !== 'undefined' ? MSX_ISSA_KEYS.map(k => k.key) : [];
   };
   const aidOpen = a => typeof msxBetaAidOk !== 'function' || msxBetaAidOk(a) || a === aid;
   const eps = msxSuc && msxSuc.SUC && msxSuc.SUC.ASTORY ? msxSuc.SUC.ASTORY.eps : [];
@@ -294729,22 +294532,12 @@ function MsxDex({
       className: "ln"
     }, who(l) ? React.createElement("span", {
       className: "who"
-    }, who(l)) : null, who(l) ? `「${l.t}」` : l.t)) : null) : null, chosen && cont ? null : ev0 ? ev0.lines.map((l, i) => React.createElement("div", {
+    }, who(l)) : null, who(l) ? `「${l.t}」` : l.t)) : null) : null, chosen && cont ? null : ev0 ? ev0.lines.slice(0, 8).map((l, i) => React.createElement("div", {
       key: i,
       className: "ln"
     }, who(l) ? React.createElement("span", {
       className: "who"
-    }, who(l)) : null, who(l) ? `「${l.t}」` : l.t)) : null, open.ep && !(ev0 && ev0.lines.length) ? React.createElement("div", {
-      className: "ln"
-    }, "お話を読み込めません。もう一度開いてください。") : null, open.ep === 4 && ev0 && ev0.lines.length > 0 ? React.createElement(MsxDexEnding, {
-      key: open.id,
-      open: open,
-      seen: seen,
-      se: se,
-      scene: scene,
-      ctx: c2,
-      who: who
-    }) : null, chosen && cont ? null : chOf(open).length ? React.createElement("div", {
+    }, who(l)) : null, who(l) ? `「${l.t}」` : l.t)) : null, chosen && cont ? null : chOf(open).length ? React.createElement("div", {
       className: "chs"
     }, chOf(open).map(c => {
       const t = ev0 && ev0.choices ? (ev0.choices.find(x => x.c === c) || {}).t : open.id === 'issa' ? (MSX_ISSA_KEYS.find(k => k.key === c) || {}).name || c : c;
@@ -294810,10 +294603,6 @@ const MSX_DEX_CSS = `
 /* 分類の札は薄い板・選んだ札は押し込まれて黄(ui-rules §3-3。絵文字と橙のぼかしはやめた・r1205-045) */
 .mdx .mdx-tabs button{min-height:48px;justify-content:center;border:1px solid #55618a;border-radius:12px;margin:0 0 3px;background:#2a3350;color:#e2e8f0;padding:3px 2px;box-shadow:0 3px 0 #0c1020}
 .mdx .mdx-tabs button.on{border:2px solid #fde047;background:#151b30;color:#fde047;transform:translateY(3px);box-shadow:inset 0 2px 0 #0008}.mdx .mdx-tabs button.on small{color:#fde047}
-.mdx .mdx-tabs.mdx-ends{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
-.mdx .mdx-ends button{font-size:13px;line-height:1.4}
-.mdx .mdx-read .ln{font-size:13px;line-height:1.6;overflow-wrap:anywhere}
-.mdx .mdx-read .h{font-size:16px}
 .mdx .mdx-tabs button .i{font-size:15px}.mdx .mdx-tabs button small{font-size:11px;color:#cbd5e1}
 /* キャラは顔を小さくして1行に全員(一覧に高さを回す) */
 .mdx .mdx-aids{gap:2px}
@@ -295239,9 +295028,8 @@ const msxBeta3Rel = () => {
     return false;
   }
 };
-const msxBeta4Rel = () => msxBeta3Rel();
 const msxBeta3On = (dbg = false) => msxBeta3Rel() || dbg === true && msxDbgKikiRead();
-const msxRunIsB3 = run => !!(run && run.s && (run.s.rankBeta === 3 || run.s.rankBeta === 4));
+const msxRunIsB3 = run => !!(run && run.s && run.s.rankBeta === 3);
 const msxBetaAidOk = (aid, dbg = false) => MSX_BETA_AIDS.includes(aid) || MSX_BETA3_AIDS.includes(aid) && msxBeta3On(dbg);
 const MSX_WEAR_LACK = Object.freeze({
   sorashido_hosei_v1: Object.freeze(['sleep']),
@@ -295475,10 +295263,10 @@ function MsxBetaMark() {
   return React.createElement("span", {
     className: "msx-beta-mk",
     "data-msx-beta-mark": true
-  }, msxBeta4Rel() ? 'β4' : 'β');
+  }, "β");
 }
 const MSX_BETA_CSS = `
-.msx .msx-beta-mk{display:inline-block;margin-left:5px;padding:0 6px;border-radius:6px;background:#9d174d;color:#fff;font-size:12px;font-weight:900;line-height:18px;vertical-align:2px;letter-spacing:0}
+.msx .msx-beta-mk{display:inline-block;margin-left:5px;padding:0 6px;border-radius:6px;background:#f472b6;color:#fff;font-size:11px;font-weight:900;line-height:17px;vertical-align:2px;letter-spacing:0}
 .msx .msx-beta-ov{z-index:60;align-items:flex-end;padding:14px 12px 22px;background:#0b092073}
 /* ストーリー選択の説明は「ストーリー詳細」のボタンを指すので、箱を上に出し、ボタンを光らせる(箱の下に隠れていた。r1119-033 窓-13) */
 .msx .msx-beta-ov[data-msx-beta="scn"]{align-items:flex-start;padding-top:calc(14px + var(--mh-sa-top,0px))}
@@ -307814,11 +307602,6 @@ const MSX_CSS = `
 .msx.land .v-p1bar>.v-tabs button{padding:4px 10px}
 .msx.land .v-p1bar>.msx-pt{flex:1 1 0;margin-top:0;flex-wrap:nowrap}
 .msx.land .v-p1bar .msx-pt-c{display:none}
-/* 小さい横画面では検索と並べ替えに1行使う。分類と同じ行では検索欄がアイコンより細くなる。 */
-@container (max-width:760px){
-  .msx.land .v-body.p1 .v-p1bar{flex-wrap:wrap}
-  .msx.land .v-body.p1 .v-p1bar>.v-tabs{flex:1 1 100%}
-}
 .msx.land .v-p1lg{display:none}
 .msx .v-p1grow .v .w{white-space:nowrap}
 .msx .v-body.p1.few .v-p1main{flex:none}
@@ -307828,23 +307611,6 @@ const MSX_CSS = `
 .msx .v-body.p1.few .v-p1art{flex:1 1 0;min-height:110px}
 .msx .v-body.p1.few .v-p1info{flex:none}
 .msx.land .v-body.p1.few .v-p1main{flex:1 1 0}
-/* 1段目・12体以下でも、選んだモンスターの名前と能力が下の決定ボタンに隠れないようにする。
-   縦の残りが足りないときは、ほかの一覧と同じく候補の中だけを送る。 */
-.msx:not(.land) .v-body.p1.few>.v-p1main{flex:0 1 auto}
-.msx:not(.land) .v-body.p1.few .v-p1main>.v-gridw{flex:0 1 auto;overflow-y:auto}
-.msx:not(.land) .v-body.p1.few>.v-p1sel{flex:1 0 auto}
-@media (max-height:700px){
-  /* 低い縦は13体以上と同じ左右配置。詳細の押せる範囲は共通の44pxを使う。 */
-  .msx:not(.land) .v-body.p1.few>.v-p1sel{flex-direction:row;align-items:center}
-  .msx:not(.land) .v-body.p1.few .v-p1art{flex:0 0 31%;align-self:stretch}
-  .msx:not(.land) .v-body.p1.few .v-p1info{flex:1}
-  .msx:not(.land) .v-body.p1.few .v-p1hd .nm{font-size:16px}
-  .msx:not(.land) .v-body.p1.few .v-p1st b{font-size:13px}
-}
-/* 320×568 では5列のまま候補7体の名前まで2段を収める。小の札は約47px幅。 */
-@media (max-height:620px){
-  .msx.s320 .v-body.p1.few .mcd-grid.s{padding:4px 16px;gap:4px 8px}
-}
 .msx .v-sum .v-sumsub{display:block;font-size:10.5px;font-weight:700;color:#cbd5e1}
 .msx .v-s6det{margin-top:2px}.msx .v-s6det>summary{display:flex;align-items:center;min-height:44px;cursor:pointer;color:#7dd3fc;font-size:12px;font-weight:900}.msx .v-s6det .v-s6row{display:flex;justify-content:space-between;gap:8px;font-size:12px;font-weight:800;padding:2px 0;border-top:1px solid #3b3566}.msx .v-s6det .v-s6row b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .msx button.v-sum{min-height:44px;width:100%;text-align:left;font:inherit}
@@ -307858,8 +307624,7 @@ const MSX_CSS = `
 .msx.land .v-body.one{display:flex}
 .msx.land .v-body.lg3{grid-template-rows:min-content min-content minmax(0,1fr)}
 .msx.land .v-body.lg3>.v-lmain{display:flex;flex-direction:column;grid-row:3;min-height:0;overflow-y:auto;gap:0}
-.msx .v-body.lg3>.v-lmain>*{flex:none} /* 縦でも確認欄を縮めず、内訳を開いたら本体ごとスクロール */
-.msx .v-body.lg3>.v-lmain>.v-big{min-height:44px}
+.msx.land .v-body.lg3>.v-lmain>*{flex:none}
 .msx.land .v-body.lg3>.v-lmain>.v-card{max-height:none!important;overflow:visible!important}
 .msx.land .v-body.lg3>.v-scene{min-height:0}
 .msx.land .v-body.lg3>.v-lmain>.v-big{position:sticky;bottom:0;z-index:2;flex:none}
@@ -308633,99 +308398,8 @@ const MSX_CSS = `
 /* 横画面・大きい文字で中身が縦にあふれるときは、本体の中で送れるようにする(下のボタンは貼りつけて残す) */
 .msx.land .v-body,.msx.s320 .v-body{overflow-y:auto;overscroll-behavior:contain}
 .msx.land .v-ft{position:sticky;bottom:0;z-index:3}
-/* イッサ博士の選択肢は決定ボタンの上でスクロールさせる。札の下端で決定が押されるのを防ぐ。 */
-.msx.land .v-body:has(>.msx-is-six){grid-template-rows:max-content minmax(88px,1fr) max-content}
-.msx.land .v-body>.msx-is-six{min-height:0;overflow-y:auto;overscroll-behavior:contain;align-content:start;grid-auto-rows:max-content}
-.msx.land .msx-is-six+.v-ft{position:static}
 .msx .v-inp{padding-top:0;padding-bottom:0}.msx .v-inp input{min-height:44px;align-self:stretch}
 .msx .v-ft,.msx.land .v-ft{height:auto;min-height:48px;padding-top:2px;padding-bottom:2px}
-/* 育成中の道。選択とアニメは残し、短い画面でも行動を選べる高さを守る */
-.msx .msx-road{flex:1;min-width:0;text-align:center;line-height:1.2}
-.msx .rd-goal{font-size:13px;color:#fff}
-.msx .rd-goal b{color:#ffe09b;margin-left:4px}
-.msx .rd-track{display:flex;position:relative;margin-top:4px}
-.msx .rd-track:before{content:"";height:2px;position:absolute;top:4px;left:10%;right:10%;background:#847397}
-.msx .rd-track span{flex:1;color:#cbc6e9;font-size:10px;font-weight:900;position:relative;white-space:nowrap}
-.msx .rd-track span:before{content:"";display:block;width:10px;height:10px;border:2px solid #a09cbd;border-radius:50%;background:#312648;margin:0 auto 2px}
-.msx .rd-track .passed:before{background:#ffbb58;border-color:#ffc163}
-.msx .rd-track [aria-current]{color:#ffe6ac}
-.msx .rd-track [aria-current]:before{border-color:#fff3d4;box-shadow:0 0 0 2px #d97706}
-.msx .rd-field>.v-scene.home{flex:1 1 0;min-height:96px;--mb:22%}
-.msx .rd-field .rd-aid{position:absolute;bottom:1%;left:1%;height:92%;width:49%;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 4px 3px #20113955);pointer-events:none}
-.msx .rd-field .v-scene.home .msx-roam{left:48%;right:3%;bottom:3%;animation-name:msx-rd-walk}
-@keyframes msx-rd-walk{0%,100%{transform:translateX(0)}14%,40%{transform:translateX(7%)}60%,86%{transform:translateX(-7%)}}
-.msx .rd-field .v-scene.home .msx-roam .mon{height:min(56%,39cqw);max-width:84%}
-.msx .rd-field .v-scene.home .msx-roam .v-nm{bottom:2%;max-width:95%;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.msx .rd-field .v-scene.home .v-chips:has([data-msx-cup-soon]){display:grid;grid-template-columns:auto auto;justify-items:end;right:7px;top:4px}
-.msx .rd-field .v-chips:has([data-msx-cup-soon])>:nth-child(n+3){grid-column:1/-1}
-.msx .rd-field .v-chip.hot{color:#37132c}
-.msx .rd-field .v-under button{min-height:44px}
-.msx .rd-field .v-party.row{min-width:0;gap:3px}
-.msx .rd-field .v-party.row small{font-size:10px;white-space:nowrap}
-.msx .rd-field .v-party.row .v-pf{flex:1 1 0;min-width:0;max-width:30px}
-.msx .rd-field .v-party.row .v-pf img{width:100%;height:auto;aspect-ratio:1}
-.msx .rd-field .v-p{min-height:48px}
-.msx .rd-field .v-b3{font-size:11px}
-.msx .rd-field .v-act .v-p.main{white-space:normal}
-@media (max-height:680px){
-  .msx .rd-field .v-band{padding:4px 6px;margin-top:3px}
-  .msx .rd-field .v-b2{margin-top:3px}
-  .msx .rd-field .v-b3{gap:7px;margin-top:3px;font-size:10px}
-  .msx .rd-field .v-under,.msx .rd-field .v-act,.msx .rd-field .v-sayrow{margin-top:4px}
-  .msx .rd-field .v-act .v-p{height:auto;padding:3px;min-height:48px}
-  .msx .rd-field .v-act .v-p .e{display:none}
-  .msx .rd-field .v-act .v-p small{font-size:10px}
-  .msx .rd-field .v-sayrow .bub{font-size:11px;line-height:1.35}
-}
-.msx.land .v-body.rd-field{grid-template-columns:minmax(0,42%) minmax(0,1fr);grid-template-rows:min-content 1fr min-content min-content min-content}
-.msx.land .rd-field>.v-sayrow{grid-column:1;grid-row:1}
-.msx.land .rd-field>.v-scene.home{grid-column:1;grid-row:2/-1}
-.msx.land .rd-field>.v-band{grid-row:1/3}
-.msx.land .rd-field>.v-band .v-b2{display:flex;gap:6px}
-.msx.land .rd-field>.v-band .v-ga{flex:1;min-width:0}
-.msx.land .rd-field>.v-band .v-lw{display:none}
-.msx .rd-track{display:grid;grid-template-columns:1.3fr 1.3fr 1fr .8fr .8fr}
-.msx .rd-track:before{left:12%;right:8%}
-.msx .rd-field .v-under .v-bagb{min-width:44px}
-.msx.land .rd-field>.v-band{display:flex;flex-direction:column;justify-content:space-evenly}
-.msx.land .rd-field .v-under .v-bagb{margin-top:0}
-
-/* 助手の物語。絵の上に本文を重ねない。短い画面では本文・選択・結果だけを縦に送れる */
-.msx .v-body>.msx-reader{display:flex;flex-direction:column;flex:1 1 0;min-height:0;gap:6px}
-.msx .msx-reader .v-hd{padding:4px 0 0;min-height:48px}
-.msx .msx-reader .v-hd .ti{color:#ffe29c;text-align:center;font-size:16px}
-.msx .msx-reader .v-hd .rt{background:none;padding:0}
-.msx .msx-reader .v-hd button{min-height:44px;min-width:64px;font-size:13px;padding:4px 8px}
-.msx .msx-reader .v-hd .rt button{background:#2b3348;color:#fff;border:1px solid #656389;border-radius:12px}
-.msx .mr-stage{flex:1 1 0;min-height:0;display:flex;flex-direction:column;gap:4px}
-.msx .mr-art{position:relative;flex:1 1 0;min-height:0;border-radius:14px;overflow:hidden;background:#161730}
-.msx .mr-art img{pointer-events:none}
-.msx .mr-back{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.msx .mr-mon,.msx .mr-aid{position:absolute;object-fit:contain;filter:drop-shadow(0 4px 4px #24123355)}
-.msx .mr-mon{left:1%;width:38%;height:46%;bottom:12%}
-.msx .mr-aid{right:-2%;width:72%;height:96%;bottom:1%;object-position:center bottom}
-.msx .mr-place{position:absolute;left:8px;top:8px;background:#161126e6;color:#ffe29c;border-radius:8px;font-size:13px;padding:4px 10px}
-.msx .mr-page{display:flex;flex-direction:column;min-height:0;max-height:68%;gap:4px}
-.msx .mr-scroll{min-height:0;overflow-y:auto;overscroll-behavior:contain;overflow-wrap:anywhere}
-.msx .mr-talk{background:#fffaed;border:2px solid #fb923c;border-radius:14px;padding:10px 14px;min-height:110px;font-size:16px;color:#211c41;line-height:1.55;text-align:left}
-.msx .mr-name{display:flex;align-items:center;justify-content:space-between;font-size:16px;font-weight:900;gap:8px;margin-bottom:4px;color:#912d0b}
-.msx .mr-name small{font-size:11px;color:#754226;white-space:nowrap}
-.msx .mr-warn,.msx .mr-page .v-ft b{font-size:13px;font-weight:900;color:#ffe29c;text-align:center}
-.msx .mr-warn{margin-top:6px}
-.msx .mr-page .v-ft{padding:0;min-height:54px;gap:6px;background:none;border:0}
-.msx .mr-page .v-ft button{border-radius:12px;font-size:13px;border:1px solid #656389;color:#fff}
-.msx .mr-page .v-ft button.go{min-height:50px;color:#301500;font-size:16px;background:linear-gradient(#ffbc64,#ff9d3c);border-color:#ffe4af}
-.msx .mr-page .v-ft b{flex:2}
-.msx .mr-page .v-opts .v-opt{font-size:13px;min-height:48px}
-.msx .mr-page .v-opts .msx-info{min-height:48px}
-.msx.land .mr-stage{flex-direction:row;gap:10px}
-.msx.land .mr-page{flex:1.1 1 0;max-height:none;min-width:0;justify-content:center}
-.msx.land .mr-scroll{flex:1}
-.msx.land .mr-talk,.msx.s320 .mr-talk{min-height:0;font-size:13px;padding:8px 12px}
-.msx.land .mr-name,.msx.s320 .mr-name{font-size:13px}
-.msx.s320 .msx-reader .v-hd .ti{font-size:13px}
-@media (prefers-reduced-motion:no-preference){.msx .mr-talk{animation:msx-read-in .16s ease-out}}
-@keyframes msx-read-in{from{opacity:.55;transform:translateY(3px)}to{opacity:1;transform:none}}
 /* 下の帯のボタンも見た目で44px(2026-11-14 点検「押しにくい」) */
 .msx .v-ft{height:auto;min-height:52px;padding-top:4px;padding-bottom:4px}
 .msx .v-ft button{min-height:44px}
@@ -308772,15 +308446,10 @@ const MSX_CSS = `
 .msx .v-hm-cont .t{font-size:21px;font-weight:900;white-space:nowrap}
 .msx .v-hm-cont .d{font-size:12.5px;font-weight:900;max-width:100%;overflow-wrap:anywhere;text-align:center}
 .msx .v-hm-cont .d2{font-size:11px;font-weight:800;color:#fff7ed;max-width:100%;overflow-wrap:anywhere;text-align:center}
-.msx[data-msx-view="home"] .v-hd .rt{padding:0;background:none}
-.msx[data-msx-view="home"] .v-hd .ti{font-size:13px;text-align:center;color:#fde68a}
-.msx[data-msx-view="home"] .v-hd button{min-height:44px}
-.msx .v-hm-lead{margin-top:6px;font-size:13px;font-weight:900;text-align:center;line-height:1.45}
-.msx .v-hm-lead div{background:#fffaed;color:#211c41;border:2px solid #fb923c;border-radius:14px;text-align:left;padding:8px 12px;margin-bottom:4px}
-.msx .v-hm-lead b{display:block;font-size:16px;color:#912d0b;margin-bottom:4px}
-.msx .v-hm-start{margin-top:6px}
-.msx .v-hm .v-hm-tiles .mhg-plate.thin{padding:0 4px;gap:4px}
-.msx .v-hm .v-hm-tiles .mhg-gain{font-size:11px;color:#fde68a}
+.msx .v-hm-lead{margin-top:8px;font-size:12.5px;font-weight:900;text-align:center;line-height:1.45}
+.msx .v-hm-lead small{display:block;font-size:10.5px;font-weight:700;color:#cbd5e1}
+.msx .v-hm-new{display:block;width:100%;min-height:44px;margin-top:7px;border-radius:99px;padding:8px 10px;font-size:14px;font-weight:900;text-align:center;background:#1e1a36;border:1.5px solid #f9a8d4;color:#fff;white-space:normal}
+.msx .v-big.v-hm-new{font-size:18px;padding:14px 10px;border:0;background:linear-gradient(90deg,#f472b6,#fb923c)}
 .msx .v-hm-tiles.t4{grid-auto-flow:row;grid-template-columns:1fr 1fr}
 .msx .msx-bm-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
 .msx .msx-bm{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:0;border-radius:14px;padding:8px 4px;background:#1e1a36;border:1.5px solid #64748b;border-bottom-width:3px;line-height:1.25;text-align:center}
@@ -308789,8 +308458,12 @@ const MSX_CSS = `
 .msx .msx-bm b{font-size:12px;font-weight:900;max-width:100%;word-break:keep-all}
 .msx .msx-bm small{font-size:10px;font-weight:800;color:#fde68a}
 .msx .v-hm-tiles{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:7px;margin-top:8px}
+.msx .v-hm-tile{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:62px;min-width:0;border-radius:14px;padding:5px 3px;background:#1e1a36;border:1.5px solid #64748b;border-bottom-width:3px;line-height:1.2}
+.msx .v-hm-tile .e{font-size:22px;line-height:1.1}
+.msx .v-hm-tile b{font-size:11.5px;font-weight:900;max-width:100%;overflow-wrap:anywhere;text-align:center}
+.msx .v-hm-tile small{font-size:10px;font-weight:800;color:#fde047}
 .msx.land .v-hm .v-hm-cont{margin-top:5px}
-.msx.s320 .v-hm-cont .t{font-size:16px}
+.msx.s320 .v-hm-cont .t{font-size:18px}.msx.s320 .v-hm-tile{min-height:54px}.msx.s320 .v-hm-tile .e{font-size:19px}
 /* トレーニングを選ぶ画面: スライドで替わったとき、場面の中身が少し横に流れる(左へスライド=右から入る) */
 @keyframes msxSwL{from{transform:translateX(22px);opacity:.55}to{transform:none;opacity:1}}
 @keyframes msxSwR{from{transform:translateX(-22px);opacity:.55}to{transform:none;opacity:1}}
@@ -308850,6 +308523,8 @@ const MSX_CSS = `
 .msx .v-sl .ic{max-width:100%;white-space:normal;word-break:keep-all;overflow-wrap:anywhere}
 .msx .v-sl{display:flex;flex-direction:column;align-items:center;justify-content:center}
 .msx .v-heat .hi{display:block;font-size:16px;line-height:1.15;margin-bottom:1px}
+/* r1114-065: 札の中の言葉は語の切れ目でだけ折る */
+.msx .v-hm-tile b{word-break:keep-all;overflow-wrap:normal}
 /* 下のボタンの列・タブの字は、上下左右ともボタンの真ん中(r1115-066) */
 .msx .v-ft button,.msx .v-ft span,.msx .v-tabs button,.msx .v-tabs span{display:flex!important;align-items:center;justify-content:center;text-align:center}
 /* 編成の選ぶ画面(全画面)・フレンドの一覧・おまかせ/効果一覧(r1115-096・参考 team-select-2026-11-15)。ボタンの中の字は上下左右とも真ん中(r1115-066)・タブと絞り込みは横に流さず画面の幅に収める(r1115-094 の縦揺れも起きない) */
@@ -309012,21 +308687,6 @@ const MSX_CSS = `
 .msx .msx-tp-bar .msx-pt-q{flex:1 1 0;min-width:60px;height:44px;padding:0 6px}
 .msx .msx-tp-bar .msx-pt-s select,.msx .msx-tp-bar .msx-tp-sel select{height:44px;max-width:76px;font-size:11.5px}
 .msx .msx-tp-bar .msx-pt-r{height:44px;padding:0 6px}
-.msx .msx-tp-diff{padding:4px 8px;border-top:1px solid #55618a;background:#0f172a;color:#cbd5e1;text-align:center;font-size:11px}
-.msx .msx-tp-diff b{color:#fff;font-size:13px}
-.msx .msx-tp-diff>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 6px;margin:4px 0}
-.msx .msx-tp-diff span{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:0 4px;line-height:1.25}
-.msx .msx-tp-diff .tp-rise{color:#86efac}
-.msx .msx-tp-diff .tp-fall{color:#fda4af}
-.msx.land .msx-tp{display:grid;grid-template-columns:48% minmax(0,1fr);grid-template-rows:auto auto repeat(5,min-content) minmax(0,1fr) auto auto;overflow-y:auto}
-.msx.land .msx-tp>*{grid-column:1}
- .msx.land .msx-tp>.msx-tp-tabs{grid-column:2;grid-row:1}
-.msx.land .msx-tp>.msx-tp-bar{grid-column:2;grid-row:2}
-.msx.land .msx-tp>.msx-tp-list{grid-column:2;grid-row:3/-1}
-.msx.land .msx-tp>.msx-tp-ft{grid-row:10}
-.msx.land .msx-tp>.msx-tp-diff{grid-row:9}
-.msx .msx-tp-diff strong{white-space:nowrap}
-@media (max-width:359px){.msx .msx-tp-diff span{flex-direction:column}}
 .msx .msx-tp-ft button{flex:1 1 0;height:40px}.msx .msx-tp-ft button.go{flex:1.5 1 0}
 /* ④段2: 2/6「編成の6体」(共通の型の中の札・3列×2段)と、下の帯の3つのボタン(おまかせ・効果一覧・この編成でいく) */
 .msx .msx-team6c{flex:none;margin-top:4px}
@@ -309191,37 +308851,6 @@ const MSX_CSS = `
 .msx-md>.msx-md-ti{line-height:1.15}
 .msx .msx-sheet h3.msx-md-ti{margin:0 0 2px}
 .msx-md-st{margin:0}
-}
-/* 本番前の確認。共通の窓は .msx の外に開く。 */
-.msx.msx .v-ft>button.mhg-plate.msx-cupcheck{flex:0 1 auto;min-height:44px;margin:0 0 2px;border-width:1px;padding:0 8px;font-size:13px;box-shadow:0 2px 0 var(--pl-under)}
-.msx.msx .v-ft>button.mhg-plate.msx-cupcheck:enabled:active{transform:translateY(2px);box-shadow:none}
-.msx.msx .v-ft>button.mhg-plate.msx-cupcheck>span{gap:8px;overflow:visible}
-.msx-cupcheck b,.msx-cup-plan .most b,.msx-cup-plan .saved b{color:#fde047}
-[data-msx-cup-plan] .mh-msheet-hd h3{font-size:16px}
-[data-msx-cup-plan] .mh-msheet-ft .mhg-plate{flex:1 1 0;min-height:48px;margin-bottom:4px;padding:0 4px}
-.msx-cup-plan{font-size:13px;font-weight:700;line-height:1.5;font-variant-numeric:tabular-nums}
-.msx-cup-plan .opponent{display:grid;grid-template-columns:2fr minmax(0,3fr);align-items:center;gap:8px}
-.msx-cup-plan .opponent img{width:100%;height:clamp(120px,20vh,176px);object-fit:contain;object-position:center bottom}
-.msx-cup-plan small{display:block;font-size:11px;color:var(--mh-muted,#cbd5e1)}
-.msx-cup-plan .name{display:block;font-size:16px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:8px}
-.msx-cup-plan .reach{display:grid;grid-template-columns:repeat(4,1fr);text-align:center;background:var(--mh-surface,#1e1a36);border-radius:12px;margin-top:4px;padding:4px 0}
-.msx-cup-plan .reach b{display:block;font-size:16px}
-.msx-cup-plan table{width:100%;border-collapse:collapse;margin:12px 0;text-align:right;white-space:nowrap}
-.msx-cup-plan th,.msx-cup-plan td{padding:4px;border-bottom:1px solid var(--mh-border,#3b3566)}
-.msx-cup-plan thead{color:var(--mh-muted,#cbd5e1);font-size:11px}
-.msx-cup-plan th:first-child{text-align:left}
-.msx-cup-plan .saved{display:flex;align-items:center;justify-content:space-between;gap:4px;padding:4px 8px;background:var(--mh-surface,#1e1a36);border-radius:12px}
-.msx-cup-plan .saved b{font-size:20px;font-weight:900;white-space:nowrap}
-@media(max-width:355px){
-  .msx.msx .v-ft>button.mhg-plate.msx-cupcheck{font-size:11px;padding:0 4px}
-  .msx.msx .v-ft>button.mhg-plate.msx-cupcheck>span{gap:4px}
-  [data-msx-cup-plan] .mh-msheet-hd h3,[data-msx-cup-plan] .mh-msheet-ft .mhg-plate{font-size:13px}
-  .msx-cup-plan .saved b{font-size:16px}
-}
-@media(max-height:460px) and (min-width:600px){
-  .msx-cup-plan{display:grid;grid-template-columns:1fr 1fr;gap:8px 16px;align-items:center}
-  .msx-cup-plan .opponent{grid-row:1/3}
-  .msx-cup-plan table{margin:0}
 }
 /* 2026-12-05 ゲームらしいボタンの形(台帳 r1205-044・ui-rules §3)。トレーニングを選ぶ画面の下の列: 判子の札(StampToggle)+ 橙の厚い板(PlateButton)。
    下の列の丸い帯のボタンの決まり(.msx .v-ft button / span)が部品の中まで効くので、ここで部品の形に戻す(.msx.msx で強さを上げる) */
@@ -309411,13 +309040,12 @@ const msxLoadScript = (src, globalName) => new Promise(res => {
     res(null);
     return;
   }
-  const staleCore = globalName === 'MONHERO_SUCCESS' && window[globalName] && !(window[globalName].VERSION >= 10);
-  if (window[globalName] && !staleCore) {
+  if (window[globalName]) {
     res(window[globalName]);
     return;
   }
   const s = document.createElement('script');
-  s.src = staleCore ? src + '?retry=beta4' : src;
+  s.src = src;
   s.onload = () => res(window[globalName] || null);
   s.onerror = () => res(null);
   document.head.appendChild(s);
@@ -309451,7 +309079,7 @@ const msxLoad = () => {
   if (msxSuc) return Promise.resolve(msxSuc);
   if (!msxLoading) {
     msxLoading = Promise.all([msxLoadScript(MSX_CORE_SRC, 'MONHERO_SUCCESS'), msxLoadScript(MSX_SCRIPT_SRC, 'MONHERO_SUCCESS_SCRIPT_ENGINE'), msxLoadConstScript(MSX_REGULARS_SRC, msxRegularsOk), msxLoadScript(MSX_SCENES_SRC, 'successHomeScene'), msxLoadScript(MSX_EVENTS_SRC, 'MONHERO_SUCCESS_EVENTS'), msxLoadScript(MSX_ASSIST_SRC, 'MONHERO_SUCCESS_ASSIST'), msxLoadScript(MSX_ARC_SRC, 'MONHERO_SUCCESS_ARC')]).then(([core, script, regOk]) => {
-      if (!core || typeof core.create !== 'function' || typeof msxBeta4Rel === 'function' && msxBeta4Rel() && !(core.VERSION >= 10)) {
+      if (!core || typeof core.create !== 'function') {
         msxLoading = null;
         return null;
       }
@@ -311687,7 +311315,7 @@ function MsxMonDetail({
     }, "適性が高い間合いほど、その間合いの技がよく当たる")) : null, all.length ? React.createElement("div", {
       className: "msx-md-cap msx-md-tcap",
       "data-msx-md-tcap": true
-    }, "技", React.createElement("small", null, Array.isArray(known) ? '覚えた技' : '最初の技', " ", all.filter(has).length, "/", all.length), React.createElement("button", {
+    }, "技", React.createElement("small", null, Array.isArray(known) ? '覚えた技' : '初めから使える技', " ", all.filter(has).length, "/", all.length), React.createElement("button", {
       type: "button",
       className: "msx-md-legb",
       "aria-expanded": legOpen,
@@ -312560,23 +312188,19 @@ function MsxStart({
     const o = unlocked.filter(id => id !== species);
     return o.length ? o : [species];
   }, [unlocked, species]);
-  const fill = (slots, loan, at) => {
+  const team = useMemo(() => {
     let ai = 0;
-    return slots.slice(0, 6).map((t, i) => loan && i === at ? {
-      friend: loan
+    return teamSlotsSt.slice(0, 6).map((t, i) => friend && i === friendAt ? {
+      friend
     } : t || {
       base: autoBases[ai++ % autoBases.length],
       auto: true
     });
-  };
-  const team = useMemo(() => fill(teamSlotsSt, friend, friendAt), [teamSlotsSt, autoBases, friend, friendAt]);
+  }, [teamSlotsSt, autoBases, friend, friendAt]);
   const fitPrev = useMemo(() => (typeof msxBeta3Rel === 'function' && msxBeta3Rel() || debug === true && typeof msxDbgFitRead === 'function' && msxDbgFitRead()) && typeof SUC.aptTop3 === 'function' ? {
-    apt: SUC.aptTop3(species),
-    ...(typeof msxBeta4Rel === 'function' && msxBeta4Rel() ? {
-      rankBeta: 4
-    } : {})
+    apt: SUC.aptTop3(species)
   } : null, [SUC, species, debug]);
-  const membersOf = filled => filled.map(t => {
+  const members = useMemo(() => team.map(t => {
     const src = t.friend ? t.friend : msxTeamSrc(t, box, species, data.assist);
     const m = SUC.memberOf(src, fitPrev);
     return {
@@ -312587,8 +312211,7 @@ function MsxStart({
       friend: t.friend ? t.friend.friend : null,
       auto: !!t.auto
     };
-  });
-  const members = useMemo(() => membersOf(team), [team, box, SUC, species, data.assist, fitPrev]);
+  }), [team, box, SUC, species, data.assist, fitPrev]);
   const openLend = async () => {
     if (typeof monsucLendFriends !== 'function') return;
     setLendList('loading');
@@ -312970,24 +312593,23 @@ function MsxStart({
     }));
     go = 'このモンスターにする ▶';
   } else if (step === 1) {
-    const withSlot = (cur, i, v) => {
-      const n = cur.slice();
-      if (v && v.box) {
-        const at = n.findIndex(t => t && t.box === v.box);
-        if (at >= 0) n[at] = null;
-      }
-      if (v && v.assist) {
-        const at = n.findIndex(t => t && t.assist === v.assist);
-        if (at >= 0) n[at] = null;
-      }
-      n[i] = v;
-      return n;
-    };
-    const previewSlot = v => membersOf(fill(withSlot(teamSlotsSt, slotPick, v), slotPick === friendAt ? null : friend, friendAt));
-    const previewFriend = m => membersOf(fill(m ? withSlot(teamSlotsSt, friendOpen, null) : teamSlotsSt, m, friendOpen));
     const putSlot = (i, v) => {
-      if (friend && i === friendAt) setFriend(null);
-      setTeamSlotsSt(cur => withSlot(cur, i, v));
+      if (friend && i === friendAt) {
+        setFriend(null);
+      }
+      setTeamSlotsSt(cur => {
+        const n = cur.slice();
+        if (v && v.box) {
+          const at = n.findIndex(t => t && t.box === v.box);
+          if (at >= 0) n[at] = null;
+        }
+        if (v && v.assist) {
+          const at = n.findIndex(t => t && t.assist === v.assist);
+          if (at >= 0) n[at] = null;
+        }
+        n[i] = v;
+        return n;
+      });
     };
     const putFriend = (i, m) => {
       if (!m) {
@@ -312996,7 +312618,11 @@ function MsxStart({
       }
       setFriend(m);
       setFriendAt(i);
-      setTeamSlotsSt(cur => withSlot(cur, i, null));
+      setTeamSlotsSt(cur => {
+        const n = cur.slice();
+        n[i] = null;
+        return n;
+      });
     };
     const lendOn = typeof MsxFriendPick === 'function' && typeof monsucLendFriends === 'function';
     const openSlot = i => friend && i === friendAt && lendOn ? setFriendOpen(i) : setSlotPick(i);
@@ -313117,8 +312743,6 @@ function MsxStart({
     }, "効果一覧"));
     go = 'この編成でいく ▶';
     if (slotPick != null && typeof MsxTeamPick === 'function') full = React.createElement(MsxTeamPick, {
-      preview: previewSlot,
-      fit: fitPrev,
       idx: slotPick,
       slots: teamSlotsSt,
       members: members,
@@ -313157,8 +312781,6 @@ function MsxStart({
       onClose: () => setSlotPick(null)
     }));
     if (friendOpen !== false && friendOpen != null) full = React.createElement(MsxFriendPick, {
-      preview: previewFriend,
-      fit: fitPrev,
       idx: friendOpen,
       friendAt: friend ? friendAt : null,
       lendList: lendList,
@@ -313715,7 +313337,7 @@ function MsxStart({
       className: "k"
     }, "初めの能力に足す分"), React.createElement("span", null, Object.keys(startAdd).length ? React.createElement(React.Fragment, null, Object.entries(startAdd).map(([k, v]) => `${MSX_STAT_NAME[k]} +${v}`).join('・'), React.createElement("small", {
       className: "v-sumsub"
-    }, `${fitPrev && fitPrev.rankBeta === 4 ? '各アシモンの最高能力は、相性を反映して250を超えた分を半分にし、その値の1/25を足します' : '編成の6体それぞれの、1番高い能力の 1/25 を、その能力に足します'}${startMul > 1 ? `(受け継ぎ草で ×${startMul})` : ""}`), React.createElement("details", {
+    }, `編成の6体それぞれの、1番高い能力の 1/25 を、その能力に足します${startMul > 1 ? `(受け継ぎ草で ×${startMul})` : ""}`), React.createElement("details", {
       className: "v-s6det"
     }, React.createElement("summary", null, "内訳を見る"), members.map((m, i) => m.startAdd && m.startAdd.v > 0 ? React.createElement("span", {
       key: i,
@@ -314062,28 +313684,7 @@ const msxTpAssistIcons = (AT, mem) => {
     key: a.id
   }, cardIconNode(AT.BY_ID[a.id].icon, 13))), as.length > 4 ? React.createElement("small", null, "+", as.length - 4) : null) : null;
 };
-function MsxTeamDiff({
-  before,
-  after
-}) {
-  const total = (team, k) => Math.round(team.reduce((n, m) => n + (m.bonus[k] || 0), 0) * 10) / 10;
-  return React.createElement("div", {
-    className: "msx-tp-diff",
-    "data-msx-tp-diff": true,
-    "aria-live": "polite"
-  }, React.createElement("b", null, "6体の得意補正(%)\u3000今 → 変更後"), React.createElement("div", null, MSX_STATS.map(k => {
-    const a = total(before, k);
-    const b = total(after, k);
-    return React.createElement("span", {
-      key: k,
-      "data-msx-tp-diff-stat": k,
-      className: a < b ? 'tp-rise' : a > b ? 'tp-fall' : ''
-    }, MSX_STAT_NAME[k], " ", React.createElement("strong", null, a === b ? a : `${a}→${b}`));
-  })), "練習に集まった仲間の分だけ有効");
-}
 function MsxTeamPick({
-  preview,
-  fit,
   idx,
   slots,
   members,
@@ -314108,7 +313709,7 @@ function MsxTeamPick({
   const [look, setLook] = useState(null);
   const memOf = slot => {
     try {
-      return SUC.memberOf(msxTeamSrc(slot, box, own, assistData), fit);
+      return SUC.memberOf(msxTeamSrc(slot, box, own, assistData));
     } catch (e) {
       return null;
     }
@@ -314161,13 +313762,12 @@ function MsxTeamPick({
     }[sort];
     const sorted = f.sort(by);
     return rev ? sorted.reverse() : sorted;
-  }, [lists, tab, sort, only, q, rev, fit]);
+  }, [lists, tab, sort, only, q, rev]);
   const candItem = cand ? items.find(x => msxTpSame(x.slot, cand)) || [...lists.box, ...lists.memo, ...lists.base].map(x => ({
     ...x,
     mem: memOf(x.slot)
   })).find(x => msxTpSame(x.slot, cand)) || null : null;
-  const changed = preview ? preview(cand) : null;
-  const view = slots.map((s, i) => i === idx ? cand : cand && (cand.box || cand.assist) && msxTpSame(s, cand) ? null : s);
+  const view = slots.map((s, i) => i === idx ? cand : msxTpSame(s, cand) ? null : s);
   const raisedN = view.filter(s => s && (s.box || s.assist)).length;
   const otherIdx = slot => view.findIndex((s, i) => i !== idx && msxTpSame(s, slot));
   const markOf = x => {
@@ -314215,12 +313815,12 @@ function MsxTeamPick({
     "data-msx-tp-team": true
   }, view.map((s, i) => {
     const fr = frOf(i);
-    const mm = changed ? changed[i] : fr ? members[i] : s ? memOf(s) : Array.isArray(members) && members[i] || null;
+    const mm = fr ? members[i] : s ? memOf(s) : Array.isArray(members) && members[i] || null;
     const rec = s && !fr ? recOf(s) : null;
     return (React.createElement("div", {
         key: i,
         className: `msx-tp-tm${i === idx ? ' on' : ''}${mm ? '' : ' em'}`,
-        "aria-label": fr ? 'フレンド' : mm ? mm.name : curName(s, i)
+        "aria-label": fr ? 'フレンド' : curName(s, i)
       }, React.createElement(MonsucMonCard, {
         m: mm ? msxTpCardM(rec, mm) : null,
         size: "s",
@@ -314318,10 +313918,7 @@ function MsxTeamPick({
     });
   })) : React.createElement("div", {
     className: "msx-tp-none"
-  }, tab === 'box' && !raised.length ? 'マスモンボックスはまだ空です。育て終えたモンスターが入ります' : q.trim() ? '検索に当てはまるモンスターがいません' : '当てはまるモンスターがいません')), changed ? React.createElement(MsxTeamDiff, {
-    before: members,
-    after: changed
-  }) : null, React.createElement("div", {
+  }, tab === 'box' && !raised.length ? 'マスモンボックスはまだ空です。育て終えたモンスターが入ります' : q.trim() ? '検索に当てはまるモンスターがいません' : '当てはまるモンスターがいません')), React.createElement("div", {
     className: "v-ft msx-tp-ft"
   }, React.createElement("button", {
     type: "button",
@@ -314349,8 +313946,6 @@ function MsxTeamPick({
   }) : null);
 }
 function MsxFriendPick({
-  preview,
-  fit,
   idx = 5,
   friendAt = null,
   lendList,
@@ -314384,7 +313979,7 @@ function MsxFriendPick({
     }
     const mem = m ? (() => {
       try {
-        return SUC.memberOf(m, fit);
+        return SUC.memberOf(m);
       } catch (e) {
         return null;
       }
@@ -314410,7 +314005,6 @@ function MsxFriendPick({
   const list = listF.slice().sort(fby);
   if (frev) list.reverse();
   const candX = cand ? list0.find(x => x.row.friendId === cand) || null : null;
-  const changed = preview && cand !== curId && (!cand || candX && candX.m) ? preview(cand ? candX.m : null) : members;
   const asIcons = mem => msxTpAssistIcons(AT, mem);
   const seenOf = row => {
     const t = row.lastSeenAt && typeof friendsLastSeenText === 'function' ? friendsLastSeenText(row.lastSeenAt, Date.now()) : null;
@@ -314435,7 +314029,7 @@ function MsxFriendPick({
   }, "← 戻る"), React.createElement("b", null, idx + 1, "枠目を選ぶ"), React.createElement("small", null, rows.length ? `貸し出し中のフレンド ${rows.length}人` : 'フレンドのモンスター')), React.createElement("div", {
     className: "msx-tp-team",
     "data-msx-tp-team": true
-  }, changed.map((mm, i) => React.createElement("div", {
+  }, members.map((mm, i) => React.createElement("div", {
     key: i,
     className: `msx-tp-tm${i === idx ? ' on' : ''}${mm ? '' : ' em'}`
   }, React.createElement(MonsucMonCard, {
@@ -314530,10 +314124,7 @@ function MsxFriendPick({
       },
       onClick: m ? () => setCand(on ? null : row.friendId) : null
     });
-  }))), preview ? React.createElement(MsxTeamDiff, {
-    before: members,
-    after: changed
-  }) : null, candX ? React.createElement("div", {
+  }))), candX ? React.createElement("div", {
     className: "msx-tp-note",
     "data-msx-fp-who": true
   }, candX.row.name || 'フレンド', "さんの", candX.row.lend && candX.row.lend.name || '', seenOf(candX.row) ? `・${seenOf(candX.row)}` : '') : null, React.createElement("div", {
@@ -315234,33 +314825,10 @@ const msxBandMem = {
   tp: 0
 };
 const MSX_BAND_DELTA_MS = 2600;
-function MsxRoad({
-  period,
-  turn,
-  today
-}) {
-  const left = today ? 0 : period.key === 'final' ? Math.max(1, 4 - period.at) : period.left;
-  const month = msxCalendar(turn + Math.max(0, left - 1)).month;
-  const names = ['デビュー', 'ジュニア', 'ミドル', 'プロ', '最後'];
-  return React.createElement("div", {
-    className: "msx-road",
-    "data-msx-road": left
-  }, React.createElement("div", {
-    className: "rd-goal"
-  }, left ? `${month}月の本番まで` : '今日は本番', " ", left ? React.createElement("b", null, "あと", left, "回") : null), React.createElement("div", {
-    className: "rd-track"
-  }, names.map((name, i) => React.createElement("span", {
-    key: name,
-    className: i <= period.index ? 'passed' : '',
-    "aria-current": i === period.index ? 'step' : undefined
-  }, name))));
-}
 function MsxBand({
   s,
   v,
   ev,
-  road = false,
-  today = false,
   use = 0,
   stAdd = 0,
   hpFrom = null,
@@ -315312,11 +314880,7 @@ function MsxBand({
     "data-msx-turn": s.turn
   }, React.createElement("div", {
     className: "v-b1"
-  }, road ? React.createElement(MsxRoad, {
-    period: v.period,
-    turn: s.turn,
-    today: today
-  }) : v.period.key === 'final' ? React.createElement("div", {
+  }, v.period.key === 'final' ? React.createElement("div", {
     className: "v-turn hf",
     "data-msx-hfband": v.period.at >= 3 ? 'day' : 3 - v.period.at
   }, React.createElement("span", {
@@ -315596,8 +315160,7 @@ function MsxStRow({
 function MsxPartySheet({
   s,
   tagAt,
-  onClose,
-  withStats = false
+  onClose
 }) {
   const bar = b => React.createElement("span", {
     className: "pbar"
@@ -315634,10 +315197,7 @@ function MsxPartySheet({
     onClick: e => e.stopPropagation(),
     role: "dialog",
     "aria-modal": "true"
-  }, React.createElement("h3", null, withStats ? '能力・素質と編成' : '編成の7体'), withStats ? React.createElement(MsxStRow, {
-    who: s,
-    stats: s.stats
-  }) : null, React.createElement("div", {
+  }, React.createElement("h3", null, "編成の7体"), React.createElement("div", {
     className: "msx-note"
   }, "親密度が", tagAt, "以上になると、いっしょにトレーニングしたときに友情タッグが起きる(棒の白い線)"), React.createElement("div", {
     className: "msx-dt-body"
@@ -316067,7 +315627,6 @@ function MonheroSuccessScreen({
       rivals = [];
     }
     const b3 = typeof msxBeta3Rel === 'function' && msxBeta3Rel();
-    const b4 = b3 && typeof msxBeta4Rel === 'function' && msxBeta4Rel();
     const fitOn = b3 || !!debug && msxDbgFitRead();
     const uk3On = b3 || !!debug && msxDbgUk3Read();
     const mua05On = b3 && cfg.aid === 'mua' || !!debug && msxDbgMua05Read();
@@ -316117,9 +315676,7 @@ function MonheroSuccessScreen({
       ...(ax3On ? {
         aidSkill3: true
       } : {}),
-      ...(b4 ? {
-        rankBeta4: true
-      } : b3 ? {
+      ...(b3 ? {
         rankBeta3: true
       } : {})
     });
@@ -316269,10 +315826,6 @@ function MonheroSuccessScreen({
       setView('home');
     }
   });
-  const betaCtx = {
-    callName: callNameOf ? callNameOf('mua') : '',
-    bond: Math.max(1, Number(bondLvOf && bondLvOf('mua')) || 1)
-  };
   let content = null;
   if (view === 'loading' || view === 'fail') content = React.createElement(React.Fragment, null, React.createElement(MsxHd, {
     back: "HOMEへ戻る",
@@ -316313,7 +315866,6 @@ function MonheroSuccessScreen({
       setLoadTry(t => t + 1);
     }
   }, "もう1度読み込む"))));else if (view === 'home') content = React.createElement(MsxHome, {
-    guideCtx: betaCtx,
     data: data,
     run: run,
     debug: debug,
@@ -316363,6 +315915,10 @@ function MonheroSuccessScreen({
     debug: debug,
     onSub: setPlaySub
   });
+  const betaCtx = {
+    callName: callNameOf ? callNameOf('mua') : '',
+    bond: Math.max(1, Number(bondLvOf && bondLvOf('mua')) || 1)
+  };
   let betaKeys = null;
   if (view === 'home' && data) {
     const raisedMons = data.box.mons.filter(m => m && m.raised);
@@ -316525,7 +316081,6 @@ function MsxHomeDeco({
   }))));
 }
 function MsxHome({
-  guideCtx,
   data,
   run,
   debug,
@@ -316542,9 +316097,9 @@ function MsxHome({
   const s = run && run.s;
   const v = s && !s.over ? SUC.peek(s) : null;
   const [dex, setDex] = useState(false);
-  const [guide, setGuide] = useState(false);
   const tiles = [onBase ? {
     key: 'bm',
+    e: '🌱',
     name: 'ベースモン',
     sub: `${(data.unlocked || []).length}体`,
     on: onBase,
@@ -316553,6 +316108,7 @@ function MsxHome({
     }
   } : null, onBox ? {
     key: 'box',
+    e: '📦',
     name: 'マスモンボックス',
     sub: `${data.box.mons.length}/${data.box.cap}`,
     on: onBox,
@@ -316561,11 +316117,13 @@ function MsxHome({
     }
   } : null, typeof MonsucRankScreen === 'function' ? {
     key: 'rank',
+    e: '🏆',
     name: 'ランキング',
     on: onRank,
     attr: {}
   } : null, typeof MsxDex === 'function' ? {
     key: 'dex',
+    e: '📖',
     name: 'イベント図鑑',
     on: () => setDex(true),
     attr: {
@@ -316579,18 +316137,8 @@ function MsxHome({
   }) : null, React.createElement(MsxHd, {
     back: "HOMEへ戻る",
     onBack: onClose,
-    sub: "モンサクルーム",
-    right: typeof MsxBetaTalk === 'function' ? React.createElement(PlateButton, {
-      thin: true,
-      onClick: () => setGuide(true),
-      "data-msx-home-guide": true
-    }, "初回案内") : null
-  }), guide && typeof MsxBetaTalk === 'function' ? React.createElement(MsxBetaTalk, {
-    keys: ['open'],
-    ctx: guideCtx,
-    always: true,
-    onDone: () => setGuide(false)
-  }) : null, React.createElement("div", {
+    sub: "モンサクルーム"
+  }), React.createElement("div", {
     className: "v-body v-hm"
   }, React.createElement("div", {
     className: "v-scene hm"
@@ -316621,32 +316169,27 @@ function MsxHome({
     "data-msx-home-cont": true
   }, React.createElement("span", {
     className: "t"
-  }, s.over ? '▶ 結果を見る' : '▶ 続きから', typeof msxBeta4Rel === 'function' && msxBeta4Rel() ? React.createElement("small", {
-    "data-msx-run-beta": true
-  }, "\u3000β", s.rankBeta || 1) : null), React.createElement("span", {
+  }, s.over ? '▶ 結果を見る' : '▶ 続きから'), React.createElement("span", {
     className: "d"
   }, run.nick, "(", msxMonName(s.species), ")・", msxAidName(s.aid), "編"), React.createElement("span", {
     className: "d2"
   }, s.over ? 'この育成は終わりました(引退の続きから)' : `${v.period.name}・残り${v.period.left}ターン`)) : React.createElement("div", {
-    className: "v-hm-lead",
-    "data-msx-home-goal": true
-  }, React.createElement("div", null, React.createElement("b", null, "まずは12月のデビュー戦へ"), "体力に気をつけて、得意な力を伸ばそう。"), "全46ターン\u3000約8〜15分\u3000途中で中断できます"), React.createElement(PlateButton, {
-    tone: "orange",
-    wide: true,
-    thin: !!s,
-    className: "v-hm-start",
+    className: "v-hm-lead"
+  }, "育てるモンスターを選んで、46ターンの育成を始めよう", React.createElement("small", null, "編成の6体が集まったトレーニングほど、よく伸びる")), React.createElement("button", {
+    type: "button",
+    className: s ? 'v-hm-new' : 'v-big v-hm-new',
     onClick: onNew,
     "data-msx-home-new": true
-  }, "新しく育成を始める ▶"), tiles.length ? React.createElement("div", {
-    className: "v-hm-tiles t4"
-  }, tiles.map(t => React.createElement(PlateButton, _extends({
-    thin: true,
+  }, "🌱 新しく育成を始める"), tiles.length ? React.createElement("div", {
+    className: `v-hm-tiles${tiles.length > 3 ? ' t4' : ''}`
+  }, tiles.map(t => React.createElement("button", _extends({
     key: t.key,
+    type: "button",
+    className: "v-hm-tile",
     onClick: t.on
-  }, t.attr, {
-    "aria-label": t.name,
-    gain: t.sub
-  }), t.key === 'box' ? 'ボックス' : t.name))) : null, debug && React.createElement("div", {
+  }, t.attr), React.createElement("span", {
+    className: "e"
+  }, t.e), React.createElement("b", null, t.name === 'マスモンボックス' ? React.createElement(React.Fragment, null, "マスモン", React.createElement("wbr", null), "ボックス") : t.name), t.sub ? React.createElement("small", null, t.sub) : null))) : null, debug && React.createElement("div", {
     className: "v-card",
     style: {
       borderColor: '#a3e63566'
@@ -316751,8 +316294,7 @@ function MsxPlay({
   const lookAid = typeof msxAidLookAid === 'function' ? msxAidLookAid(run, debug) : null;
   const v = useMemo(() => SUC.peek(s), [s]);
   const ev = useMemo(() => SUC.evaluate(s), [s]);
-  const [panel, setSub] = useState('main');
-  const sub = panel === 'cupStats' ? 'stats' : panel;
+  const [sub, setSub] = useState('main');
   const [partyOpen, setPartyOpen] = useState(false);
   const [tevAt, setTevAt] = useState({
     k: '',
@@ -316800,7 +316342,7 @@ function MsxPlay({
   const actOn = run.phase === 'result' && actAt === s.turn && typeof MsxTrainAct === 'function';
   const kiOn = run.phase === 'turn' && typeof MsxKiShow === 'function' && v.period && v.period.at === 1 && v.period.index > 0 && kiAt !== s.turn;
   const childSound = typeof MsxR3 === 'function' && (run.phase === 'battle' && !preOn || run.phase === 'over' || !!s.over || sub === 'cup' || sub === 'shugyo');
-  const soundId = run.phase === 'story' || childSound ? null : actOn ? 'training' : kiOn ? 'kiShow' : run.phase === 'awake' && run.out && run.out.fire && typeof MsxAwakeShow === 'function' ? 'awakeShow' : run.phase === 'awake' && run.out && run.out.fire ? run.out.fire.kind === 2 ? 'trainGreat' : 'trainLvUp' : run.phase === 'result' && run.out && MSX_REST_SOUND[run.out.kind] ? MSX_REST_SOUND[run.out.kind] : run.phase === 'result' && run.out && run.out.result ? typeof msxTfxResSound === 'function' && msxTfxResSound(run.out) || MSX_RES_SOUND[run.out.result] : run.phase === 'issa' ? 'issa' : s.over === 'gameover' ? 'gameOver' : 'main';
+  const soundId = childSound ? null : actOn ? 'training' : kiOn ? 'kiShow' : run.phase === 'awake' && run.out && run.out.fire && typeof MsxAwakeShow === 'function' ? 'awakeShow' : run.phase === 'awake' && run.out && run.out.fire ? run.out.fire.kind === 2 ? 'trainGreat' : 'trainLvUp' : run.phase === 'result' && run.out && MSX_REST_SOUND[run.out.kind] ? MSX_REST_SOUND[run.out.kind] : run.phase === 'result' && run.out && run.out.result ? typeof msxTfxResSound === 'function' && msxTfxResSound(run.out) || MSX_RES_SOUND[run.out.result] : run.phase === 'issa' ? 'issa' : s.over === 'gameover' ? 'gameOver' : 'main';
   msxUseScene(soundId, {
     season: msxCalendar(s.turn).season
   });
@@ -317070,7 +316612,6 @@ function MsxPlay({
     });
   };
   const phase = run.phase;
-  let field = false;
   let body = null;
   let foot = null;
   let subPanel = false;
@@ -317497,7 +317038,6 @@ function MsxPlay({
   } else if (phase === 'event' && run.out && run.out.ev || phase === 'story' && run.out && run.out.ep != null) {
     body = React.createElement(MsxEvent, {
       run: run,
-      onPause: onPause,
       setRun: setRun,
       v: v,
       ev: ev,
@@ -318363,15 +317903,12 @@ function MsxPlay({
     }) : omenK ? line(omenK === 2 ? 'turn.awake.omen2' : 'turn.awake.omen', omenK === 2 ? 'あれ…また体が光ってる？ 虹色だ…' : 'あれ？ 体がうっすら光ってない…？') : pkI.state === 'soon' && pkI.in >= 2 && !yosu && !s.cond ? line('turn.peak.soon', 'もうすぐ伸びどきが来そうだよ！') : yosu ? line(s.yosu.sabori ? 'turn.mood.sabori' : 'turn.mood.utsu', 'ようすが気になるね…') : s.cond ? line(`turn.cond.${s.cond.kind === 'away' ? 'runaway' : s.cond.kind === 'ill' ? 'sick' : 'injury'}.in`, '今日は休ませてあげよ') : line(msxStartScene(s), '今月はどうする?');
     const cal = msxCalendar(s.turn);
     const scn = msxSceneBg(s.turn);
-    field = true;
     const low = s.hp < s.hpMax * 0.3;
     const bag = Object.keys(s.bag || {}).filter(k => s.bag[k] > 0);
     body = React.createElement(React.Fragment, null, React.createElement(MsxBand, {
       s: s,
       v: v,
-      ev: ev,
-      road: true,
-      today: preOn || can.includes('retry')
+      ev: ev
     }), typeof MsxAidStrip === 'function' ? React.createElement(MsxAidStrip, {
       s: s,
       v: v
@@ -318389,10 +317926,6 @@ function MsxPlay({
       alt: ""
     }), React.createElement("div", {
       className: "sh"
-    }), React.createElement("img", {
-      className: "rd-aid",
-      alt: msxAidName(s.aid),
-      src: msxArcFullBody(s.aid, yosu || low ? 'troubled' : sayL.e || 'happy')
     }), React.createElement("div", {
       className: "msx-roam",
       "data-msx-roam": true
@@ -318441,9 +317974,9 @@ function MsxPlay({
       type: "button",
       className: "v-party row v-party-btn",
       onClick: () => setPartyOpen(true),
-      "aria-label": "能力・素質と編成の7体を見る",
+      "aria-label": "編成の7体を見る",
       "data-msx-party-open": true
-    }, React.createElement("small", null, "能力・素質", React.createElement("br", null), "編成"), s.team.map((m, i) => React.createElement(MsxPf, {
+    }, React.createElement("small", null, "編成"), s.team.map((m, i) => React.createElement(MsxPf, {
       key: i,
       m: m,
       bond: s.bond[i],
@@ -318470,9 +318003,11 @@ function MsxPlay({
     }, "🔍", React.createElement("small", null, "詳しく"))), partyOpen ? React.createElement(MsxPartySheet, {
       s: s,
       tagAt: tagAt,
-      withStats: true,
       onClose: () => setPartyOpen(false)
-    }) : null, preOn ? React.createElement("div", {
+    }) : null, React.createElement(MsxStRow, {
+      who: s,
+      stats: s.stats
+    }), preOn ? React.createElement("div", {
       className: "v-act v-act-pre",
       style: {
         gridTemplateColumns: '1fr 1.5fr'
@@ -318600,12 +318135,7 @@ function MsxPlay({
     }, React.createElement("button", {
       type: "button",
       onClick: () => setSheet('log')
-    }, "📖 記録"), React.createElement(MsxCupCheck, {
-      SUC: SUC,
-      s: s,
-      preOn: preOn,
-      onPoints: () => setSub('cupStats')
-    }), React.createElement("button", {
+    }, "📖 記録"), React.createElement("button", {
       type: "button",
       onClick: () => setSheet('menu')
     }, "☰ メニュー"));
@@ -318617,7 +318147,6 @@ function MsxPlay({
       onClose: () => setSub('main')
     });
     if (sub === 'stats') body = React.createElement(MsxStats, {
-      returnOnCommit: panel === 'cupStats',
       run: run,
       setRun: setRun,
       v: v,
@@ -318648,13 +318177,12 @@ function MsxPlay({
     back: "戻る",
     onBack: () => sub === 'stats' && msxPtDraftN > 0 ? setAskLeave(true) : setSub('main'),
     sub: sub === 'bag' ? '持ち物' : '能力'
-  }) : phase === 'story' ? null : React.createElement(MsxHd, {
+  }) : React.createElement(MsxHd, {
     back: "中断",
     onBack: onPause,
-    sub: `${msxAidName(s.aid)}編`,
-    right: field ? `${msxCalendar(s.turn).year}年目 ${msxCalendar(s.turn).month}月` : null
+    sub: `${msxAidName(s.aid)}編`
   }), React.createElement("div", {
-    className: field && !subPanel ? 'v-body rd-field' : phase === 'story' ? 'v-body one' : 'v-body'
+    className: "v-body"
   }, body), foot, askLeave ? React.createElement("div", {
     className: "msx-ov msx-fade",
     "data-msx-leave-ask": true
@@ -319172,111 +318700,7 @@ function MsxMasteryRows({
   }, "まだ覚えている技がない"));
 }
 let msxPtDraftN = 0;
-const msxCupCheckOf = (SUC, s, preOn) => {
-  if (s.over || s.debutLoss && !s.debutWon) return null;
-  if (s.battle) return preOn ? s : null;
-  const p = SUC.periodOf(s.turn);
-  const final = p.key === 'final';
-  const left = final ? Math.max(0, 3 - p.at) : p.left - 1;
-  if (left > 1 || !final && !SUC.FORCED[p.key]) return null;
-  const battle = final ? {
-    kind: 'summit',
-    round: Math.max(0, p.at - 3)
-  } : {
-    kind: p.key,
-    round: 0
-  };
-  return {
-    ...s,
-    turn: s.turn + left,
-    battle
-  };
-};
-const msxCupPreview = (SUC, at) => {
-  const foe = SUC.opponents(at)[0];
-  if (!foe) return null;
-  const all = SUC.techsOf(foe.species);
-  const picked = (foe.techIds || []).map(id => all.find(t => t.id === id)).filter(Boolean);
-  const techs = picked.length ? picked : all.slice(0, Math.max(1, foe.techs || 2));
-  const reach = [0, 1, 2, 3].map(d => techs.filter(t => (t.dist || []).includes(d)).length);
-  const rows = [true, false].map(won => {
-    const {
-      state,
-      out
-    } = SUC.settle(at, won);
-    return {
-      won,
-      prize: out.prize,
-      pts: state.pts - at.pts,
-      beat: out.beat || 0
-    };
-  });
-  return {
-    foe,
-    reach,
-    rows
-  };
-};
-function MsxCupCheck({
-  SUC,
-  s,
-  preOn,
-  onPoints
-}) {
-  const [open, setOpen] = useState(false);
-  const at = msxCupCheckOf(SUC, s, preOn);
-  if (!at) return null;
-  const data = open ? msxCupPreview(SUC, at) : null;
-  const close = () => setOpen(false);
-  const when = msxCalendar(at.turn).month + '月';
-  const title = msxR3BattleName(SUC, at.battle);
-  return React.createElement(React.Fragment, null, React.createElement(PlateButton, {
-    thin: true,
-    className: "msx-cupcheck",
-    "data-msx-cupcheck": at.turn,
-    onClick: () => setOpen(true),
-    "aria-haspopup": "dialog"
-  }, when, "の本番", s.pts ? React.createElement("b", null, "未使用 ", msxFmt(s.pts), "P") : null), data ? React.createElement(ModalSheet, {
-    title: title,
-    onClose: close,
-    dataProps: {
-      'data-msx-cup-plan': at.battle.kind
-    },
-    bodyClassName: "msx-cup-plan",
-    footer: React.createElement(React.Fragment, null, React.createElement(PlateButton, {
-      thin: true,
-      "data-mh-back": true,
-      onClick: close
-    }, "閉じる"), React.createElement(PlateButton, {
-      tone: "orange",
-      "data-msx-cup-points": true,
-      onClick: () => {
-        close();
-        onPoints();
-      }
-    }, s.pts ? '振り分ける' : '能力を見る', " ▶"))
-  }, React.createElement("div", {
-    className: "opponent"
-  }, React.createElement("img", {
-    src: msxMonImg(data.foe.species),
-    alt: msxMonName(data.foe.species)
-  }), React.createElement("div", null, React.createElement("small", null, when, "の対戦相手"), React.createElement("b", {
-    className: "name"
-  }, data.foe.name || msxMonName(data.foe.species)), React.createElement("small", null, "間合いごとの技の数"), React.createElement("div", {
-    className: "reach"
-  }, ['零', '近', '中', '遠'].map((d, i) => React.createElement("div", {
-    key: d,
-    className: data.reach[i] && data.reach[i] === Math.max(...data.reach) ? 'most' : ''
-  }, d, React.createElement("b", null, data.reach[i])))))), React.createElement("table", {
-    "aria-label": "今の状態での報酬の見込み"
-  }, React.createElement("thead", null, React.createElement("tr", null, React.createElement("th", null, "見込み"), React.createElement("th", null, "賞金"), React.createElement("th", null, "能力P"), React.createElement("th", null, "ビートP"))), React.createElement("tbody", null, data.rows.map(r => React.createElement("tr", {
-    key: String(r.won)
-  }, React.createElement("th", null, r.won ? '勝利' : '敗退'), React.createElement("td", null, msxFmt(r.prize), "G"), React.createElement("td", null, msxFmt(r.pts)), React.createElement("td", null, msxFmt(r.beat)))))), React.createElement("div", {
-    className: "saved"
-  }, "未使用の能力ポイント", React.createElement("b", null, msxFmt(s.pts), "P"))) : null);
-}
 function MsxStats({
-  returnOnCommit = false,
   run,
   setRun,
   v,
@@ -319451,7 +318875,6 @@ function MsxStats({
       s: ws
     });
     setDraft([]);
-    if (returnOnCommit) onClose();
   };
   const used = s.pts - ws.pts;
   const lineOf = SUC.PTS && SUC.PTS.line ? SUC.PTS.line[SUC.periodOf(s.turn).key] : null;
@@ -319785,127 +319208,7 @@ function MsxPlayMergeRow({
     className: ly > 0 ? 'pu' : 'pn'
   }, sg(ly))) : null);
 }
-function MsxStoryReader({
-  run,
-  head,
-  who,
-  lines,
-  start,
-  actions,
-  onNext,
-  onPause
-}) {
-  const {
-    aid,
-    turn
-  } = run.s;
-  const {
-    ep,
-    picked
-  } = run.out;
-  const [index, setIndex] = useState(start);
-  const [art, setArt] = useState(false);
-  const line = lines[index];
-  const last = index >= lines.length - 1;
-  const asking = !picked && ep !== 4 && ep !== 'special';
-  const speaker = who(line);
-  const expr = lines.slice(0, index + 1).reverse().find(l => l.e && l.who === aid);
-  const ex = expr ? expr.e : 'normal';
-  const figure = typeof msxArcFullBody === 'function' ? msxArcFullBody(aid, ex) : msxBody(aid, ex);
-  const [place, bg, light] = msxStoryPlace(aid, ep, index, turn);
-  msxUseScene(msxStoryMusic(aid, ep, index));
-  const move = to => {
-    if (to > index && typeof SuccessSound !== 'undefined') {
-      if (aid === 'mua' && ep === 3 && to === 1) SuccessSound.sfx('sparkle');
-      if (aid === 'atsu' && ep === 1 && to === 2) SuccessSound.sfx('step');
-    }
-    setIndex(to);
-  };
-  return React.createElement("div", {
-    className: `msx-reader${art ? ' art' : ''}`,
-    "data-msx-reader": true
-  }, React.createElement(MsxHd, {
-    back: "中断",
-    onBack: onPause,
-    title: React.createElement("span", {
-      "data-msx-ev-title": true
-    }, head),
-    right: React.createElement("button", {
-      type: "button",
-      "data-msx-art": true,
-      "aria-pressed": art,
-      onClick: () => setArt(!art)
-    }, art ? '文を戻す' : '絵だけ')
-  }), React.createElement("div", {
-    className: "mr-stage"
-  }, React.createElement("div", {
-    className: "mr-art"
-  }, React.createElement("img", {
-    className: "mr-back",
-    src: bg,
-    alt: ""
-  }), light ? React.createElement("div", {
-    style: {
-      position: 'absolute',
-      inset: 0,
-      background: light
-    }
-  }) : null, React.createElement(MsxMonArt, {
-    run: run,
-    className: "mr-mon",
-    noPeak: true
-  }), React.createElement("img", {
-    className: "mr-aid",
-    src: figure,
-    alt: msxAidName(aid),
-    "data-msx-expression": ex
-  }), !art && place ? React.createElement("b", {
-    className: "mr-place"
-  }, place) : null), !art ? React.createElement("div", {
-    className: "mr-page"
-  }, React.createElement("div", {
-    className: "mr-scroll",
-    key: index
-  }, React.createElement("div", {
-    className: "mr-talk",
-    "aria-live": "polite",
-    "aria-atomic": "true"
-  }, React.createElement("div", {
-    className: "mr-name"
-  }, speaker || place || head, React.createElement("small", null, index + 1, " / ", Math.max(1, lines.length))), React.createElement("div", {
-    "data-msx-line": true
-  }, line.t)), last && picked ? actions : null, last && asking ? React.createElement(React.Fragment, null, ep === 3 ? React.createElement("div", {
-    className: "mr-warn",
-    "data-msx-story-choice": true
-  }, "この選択で第4話の結末が変わります") : null, actions) : null), React.createElement("div", {
-    className: "v-ft"
-  }, React.createElement("button", {
-    type: "button",
-    "data-msx-prev": true,
-    disabled: !index,
-    onClick: () => move(index - 1)
-  }, "← 前へ"), last && asking ? React.createElement("b", null, "返事を選んでね") : React.createElement("button", {
-    type: "button",
-    "data-msx-next": true,
-    className: "go",
-    onClick: () => last ? onNext() : move(index + 1)
-  }, last ? picked || ep === 'special' ? '育成へ' : '続きを見る' : '次へ ▶'))) : null));
-}
-function msxStoryPlace(aid, ep, index, turn) {
-  const home = 'images/success/scenes/home-';
-  if (ep === 4) return ['プロ期の大会', 'images/success/arena/arena-hero.png'];
-  if (aid === 'mua') {
-    if (ep === 1) return ['朝の町', 'images/story-bg/bq0_town_morning.jpg'];
-    if (ep === 2) return index === 0 ? ['朝の広場', home + 'summer-day.png'] : ['夕方の芝生', home + 'summer-evening.png'];
-    if (ep === 'special') return ['思い出の丘', 'images/story-bg/bq_windmill_hill.jpg', 'linear-gradient(#8b447990,#ff932545,#502c5540)'];
-  }
-  if (aid === 'kiki' && ep === 1) return ['夜明け前の岩場', 'images/story-bg/bq_great_rock.jpg', 'linear-gradient(#11163bce,#50205473,#1b193992)'];
-  if (aid === 'atsu' && ep === 1) return ['誰もいない会場', 'images/success/arena/arena-hero.png'];
-  if (aid === 'atsu' && ep === 2 && index > 0 || ep === 'special') return ['夜のひととき', 'images/story-bg/bq2_bg_inn_room_night.jpg'];
-  return [null, msxSceneBg(turn).bg];
-}
 function MsxEvent({
-  onPause,
   run,
   setRun,
   v,
@@ -319926,23 +319229,9 @@ function MsxEvent({
   const ppLand = !!pp && (msxLayout() === 'land' || typeof window !== 'undefined' && window.innerHeight < 640);
   const seenId = isStory ? `story.${s.aid}.${o.ep === 'special' ? 'special' : `ep${o.ep}`}` : view ? view.id : null;
   const [info, setInfo] = useState(null);
-  const locked = React.useRef(false);
-  const [retry, setRetry] = useState(0);
-  const [waiting, setWaiting] = useState(isStory);
-  const storyEnd = isStory && o.ep === 4 && o.picked ? s.storyEnd : null;
-  const ready = !isStory || !!(se && se.ready(s.aid));
   useEffect(() => {
-    if (!ready) {
-      let alive = true;
-      msxScriptLoad(s.aid).then(() => {
-        if (alive) setWaiting(false);
-      });
-      return () => {
-        alive = false;
-      };
-    }
-    if (seenId && typeof msxSeenMark === 'function') msxSeenMark(seenId, null, storyEnd);
-  }, [ready, s.aid, seenId, storyEnd, retry]);
+    if (seenId && typeof msxSeenMark === 'function') msxSeenMark(seenId);
+  }, [seenId]);
   const isUniq = !isStory && !!view && view.kind === 'uniq';
   const scene = isStory ? se && se.SCENE ? se.SCENE.story(s.aid, o.ep) : `scn.${s.aid}.ep${o.ep}` : view && view.lines;
   const giftItem = view && view.item ? msxItemView(view.item) : null;
@@ -319992,26 +319281,22 @@ function MsxEvent({
     lines: [...partyNarr, ...guestLines, ...main0.lines.filter(l => l.who !== 'narr')]
   } : main0;
   const santa = !isStory && !!view && /^ev\.season\.xmas[123]$/.test(view.id);
-  const choices = isStory ? main.choices : view && view.choices ? view.choices.map(ch => ({
+  const choices = isStory ? main.choices.length ? main.choices : [{
+    c: 'a',
+    t: 'いっしょにがんばる'
+  }, {
+    c: 'b',
+    t: 'ゆっくりいこう'
+  }] : view && view.choices ? view.choices.map(ch => ({
     ...ch,
     t: (main.choices.find(x => x.c === ch.c) || {}).t || ch.c
   })) : [];
   const choose = c => {
+    if (seenId && c && typeof msxSeenMark === 'function') msxSeenMark(seenId, c);
     if (isStory) {
-      if (locked.current || picked) return;
-      locked.current = true;
       const r = SUC.storyStep(s, c);
       if (!r.out || !r.out.ok) {
         onDone(run);
-        return;
-      }
-      if (choices.length && typeof msxSeenMark === 'function') msxSeenMark(seenId, c);
-      if (s.aid === 'kiki' && r.out.ep === 1 && typeof SuccessSound !== 'undefined') SuccessSound.sfx('hit');
-      if (r.out.ep === 'special') {
-        onDone({
-          ...run,
-          s: r.state
-        });
         return;
       }
       const tail = r.out.ep === 4 && r.out.end ? `${scene}.${r.out.end}` : `${scene}.${c}`;
@@ -320043,7 +319328,6 @@ function MsxEvent({
       });
       return;
     }
-    if (seenId && c && typeof msxSeenMark === 'function') msxSeenMark(seenId, c);
     const r = SUC.events.pick(s, c);
     if (!r.out || !r.out.ok) return;
     setRun({
@@ -320085,120 +319369,6 @@ function MsxEvent({
   const head = isStory ? `${msxAidName(s.aid)}のお話 ${o.ep === 'special' ? '特別な1話' : `第${o.ep}話`}` : isUniq ? `${msxAidName(s.aid)}の${view.title ? `「${view.title}」` : 'お話'}` : view && view.id === 'ev.self.anniv' ? '初めての育成記念日' : pp ? '🎈 遊びのイベント' : view && view.head || main.label || '育成イベント';
   const cheerIdx = view && Number.isInteger(view.cheer) ? view.cheer : null;
   const who = l => l.who === 'narr' ? null : l.who === 'issa' ? 'イッサ博士' : l.who === 'mon' ? run.nick : msxAidName(l.who);
-  const actions = picked ? React.createElement(React.Fragment, null, ppLand ? React.createElement(MsxPlayMergeRow, {
-    pp: pp,
-    s: s
-  }) : null, pp && !ppLand && typeof MsxGaugeFx === 'function' ? React.createElement(MsxGaugeFx, {
-    key: `gfx-${s.turn}-${picked.scenes.join('|')}`,
-    items: msxGfxItemsOf(picked, s)
-  }) : null, Object.keys(ups).length ? React.createElement(MsxStRow, {
-    who: s,
-    stats: s.stats,
-    ups: ups
-  }) : null, (!pp || ppLand) && typeof MsxGaugeFx === 'function' ? React.createElement(MsxGaugeFx, {
-    key: `gfx-${s.turn}-${picked.scenes.join('|')}`,
-    items: msxGfxItemsOf(picked, s).filter(x => !ppLand || x.k !== 'hp' && x.k !== 'stress' && x.k !== 'ama' && x.k !== 'loyal')
-  }) : null, typeof MsxEvResult === 'function' && (!isStory || picked.delta) ? React.createElement(MsxEvResult, {
-    delta: picked.delta,
-    hasStats: Object.keys(ups).length > 0,
-    skip: typeof MsxGaugeFx === 'function' ? msxGfxItemsOf(picked, s).filter(x => Math.round(x.from) !== Math.round(x.to)).map(x => x.k) : null
-  }) : null, isStory && Number.isInteger(o.ep) && o.ep < 4 && SUC.ASTORY && SUC.ASTORY.eps[o.ep] ? React.createElement(MsxEvNext, {
-    text: `第${o.ep + 1}話は ${Math.max(SUC.ASTORY.eps[o.ep].turn, s.turn + 1)}ターン目`
-  }) : null, isStory && picked.ax3 && typeof MsxAxStory === 'function' ? React.createElement(MsxAxStory, {
-    s: s,
-    picked: picked,
-    ep: o.ep,
-    ctx: ctx
-  }) : null, isStory && s.ar3 === 1 && typeof MsxArrStory === 'function' ? React.createElement(MsxArrStory, {
-    s: s,
-    picked: picked,
-    ep: o.ep,
-    ctx: ctx
-  }) : null, isStory && picked.branch ? React.createElement("div", {
-    className: "v-log",
-    "data-msx-story-branch": true
-  }, "🔀 この選び方で、", React.createElement("b", {
-    className: "ga"
-  }, "最後のお話(第4話)の結末"), "が変わる") : null, gotGift ? React.createElement("div", {
-    className: "v-log",
-    "data-msx-ev-gift": true
-  }, msxItemIco(giftItem), " ", React.createElement("b", {
-    className: "gu"
-  }, giftItem.name), " を手に入れた!(🎒持ち物に入った)", React.createElement("br", null), React.createElement("small", null, giftItem.desc)) : null, picked.apt ? React.createElement("div", {
-    className: "v-log",
-    "data-msx-ev-apt": true
-  }, "📏 「", ['零', '近', '中', '遠'][picked.apt.dist], "」の間合い適性が ", React.createElement("b", {
-    className: "ga"
-  }, picked.apt.from, " → ", picked.apt.grade), " に上がった!") : null) : choices.length ? React.createElement("div", {
-    className: "v-opts"
-  }, choices.map(ch => typeof MsxChoiceInfo === 'function' && seenId ? React.createElement(React.Fragment, {
-    key: ch.c
-  }, React.createElement("div", {
-    className: "msx-optrow"
-  }, React.createElement("button", {
-    type: "button",
-    className: "v-opt",
-    disabled: ch.ok === false,
-    onClick: () => choose(ch.c)
-  }, React.createElement("span", {
-    style: JA_LABEL_STYLE
-  }, jaWrap(ch.t)), ch.ok === false && ch.need ? React.createElement("small", {
-    "data-msx-ch-need": true
-  }, msxChNeedText(ch.need)) : MSX_LOOK[ch.look] ? React.createElement("small", null, MSX_LOOK[ch.look]) : null), React.createElement("button", {
-    type: "button",
-    className: `msx-info sym info${info === ch.c ? ' on' : ''}`,
-    "aria-label": "詳細",
-    onClick: () => setInfo(info === ch.c ? null : ch.c),
-    "data-msx-info": ch.c
-  })), React.createElement(MsxChoiceInfo, {
-    evId: seenId,
-    c: ch.c,
-    open: info === ch.c
-  })) : React.createElement("button", {
-    type: "button",
-    key: ch.c,
-    className: "v-opt",
-    disabled: ch.ok === false,
-    onClick: () => choose(ch.c)
-  }, React.createElement("span", {
-    style: JA_LABEL_STYLE
-  }, jaWrap(ch.t)), ch.ok === false && ch.need ? React.createElement("small", {
-    "data-msx-ch-need": true
-  }, msxChNeedText(ch.need)) : MSX_LOOK[ch.look] ? React.createElement("small", null, MSX_LOOK[ch.look]) : null))) : null;
-  if (isStory) {
-    if (!ready || !main.lines.length || !picked && o.ep !== 4 && o.ep !== 'special' && !choices.length) {
-      return React.createElement(React.Fragment, null, React.createElement(MsxHd, {
-        back: "中断",
-        onBack: onPause,
-        title: head
-      }), React.createElement("div", {
-        className: "v-log",
-        role: "status"
-      }, !ready && waiting ? 'お話を読み込んでいます…' : 'お話を読み込めませんでした。'), !ready && waiting ? null : React.createElement("div", {
-        className: "v-ft"
-      }, React.createElement("button", {
-        type: "button",
-        className: "go",
-        onClick: () => {
-          setWaiting(true);
-          setRetry(n => n + 1);
-        }
-      }, "もう一度読み込む")));
-    }
-    const lines = picked ? [...main.lines, ...afterLines, ...main.after] : main.lines;
-    const start = picked ? Math.min(main.lines.length, Math.max(0, lines.length - 1)) : 0;
-    return React.createElement(MsxStoryReader, {
-      key: `${seenId}-${!!picked}`,
-      run: run,
-      head: head,
-      who: who,
-      lines: lines,
-      start: start,
-      actions: actions,
-      onPause: onPause,
-      onNext: () => picked ? onDone(run) : choose('a')
-    });
-  }
   return React.createElement(React.Fragment, null, picked && Number.isFinite(picked.hp0) ? React.createElement(MsxBand, {
     s: s,
     v: v,
@@ -320278,7 +319448,7 @@ function MsxEvent({
       objectFit: 'contain',
       objectPosition: 'right bottom'
     }
-  }) : isUniq || view && view.id === 'ev.self.anniv' ? React.createElement("img", {
+  }) : isStory || isUniq || view && view.id === 'ev.self.anniv' ? React.createElement("img", {
     src: msxBody(s.aid, 'happy'),
     alt: "",
     style: {
@@ -320290,11 +319460,20 @@ function MsxEvent({
       objectFit: 'contain',
       objectPosition: 'right bottom'
     }
-  }) : null, view && view.id === 'ev.self.peakin' && !picked ? React.createElement("div", {
+  }) : null, isStory && !picked ? React.createElement("div", {
+    className: "msx-ev-tc",
+    "aria-hidden": "true",
+    "data-msx-ev-title": true
+  }, React.createElement("small", null, msxAidName(s.aid), "のお話"), React.createElement("b", null, o.ep === 'special' ? '特別な1話' : `第${o.ep}話`)) : null, view && view.id === 'ev.self.peakin' && !picked ? React.createElement("div", {
     className: "msx-peak-card msx-pop",
     "data-msx-peak-start": true
   }, "🔥 ピークが始まった!") : null, (() => {
     const an = msxAidName(s.aid);
+    if (isStory) return React.createElement(MsxEvHead, {
+      kind: "story",
+      label: `メインストーリー ${o.ep === 'special' ? '特別な1話' : `第${o.ep}話`}`,
+      title: `${an}のお話`
+    });
     if (isUniq) {
       const arc = globalThis.MONHERO_SUCCESS_ARC && globalThis.MONHERO_SUCCESS_ARC.ARC && globalThis.MONHERO_SUCCESS_ARC.ARC[s.aid];
       const n = arc && Array.isArray(arc.uniq) ? arc.uniq.findIndex(u => u.id === view.id) + 1 : 0;
@@ -320319,7 +319498,51 @@ function MsxEvent({
     key: i
   }, who(l) ? React.createElement("span", {
     className: "who"
-  }, who(l)) : null, who(l) ? `「${l.t}」` : l.t)) : React.createElement("div", null, picked ? '…' : 'なにか起きそうだ…'))), actions, picked || !choices.length ? React.createElement("div", {
+  }, who(l)) : null, who(l) ? `「${l.t}」` : l.t)) : React.createElement("div", null, picked ? '…' : 'なにか起きそうだ…'))), picked ? React.createElement(React.Fragment, null, ppLand ? React.createElement(MsxPlayMergeRow, {
+    pp: pp,
+    s: s
+  }) : null, pp && !ppLand && typeof MsxGaugeFx === 'function' ? React.createElement(MsxGaugeFx, {
+    key: `gfx-${s.turn}-${picked.scenes.join('|')}`,
+    items: msxGfxItemsOf(picked, s)
+  }) : null, Object.keys(ups).length ? React.createElement(MsxStRow, {
+    who: s,
+    stats: s.stats,
+    ups: ups
+  }) : null, (!pp || ppLand) && typeof MsxGaugeFx === 'function' ? React.createElement(MsxGaugeFx, {
+    key: `gfx-${s.turn}-${picked.scenes.join('|')}`,
+    items: msxGfxItemsOf(picked, s).filter(x => !ppLand || x.k !== 'hp' && x.k !== 'stress' && x.k !== 'ama' && x.k !== 'loyal')
+  }) : null, typeof MsxEvResult === 'function' && (!isStory || picked.delta) ? React.createElement(MsxEvResult, {
+    delta: picked.delta,
+    hasStats: Object.keys(ups).length > 0,
+    skip: typeof MsxGaugeFx === 'function' ? msxGfxItemsOf(picked, s).filter(x => Math.round(x.from) !== Math.round(x.to)).map(x => x.k) : null
+  }) : null, isStory && Number.isInteger(o.ep) && o.ep < 4 && SUC.ASTORY && SUC.ASTORY.eps[o.ep] ? React.createElement(MsxEvNext, {
+    text: `第${o.ep + 1}話は ${Math.max(SUC.ASTORY.eps[o.ep].turn, s.turn + 1)}ターン目`
+  }) : null, isStory && picked.ax3 && typeof MsxAxStory === 'function' ? React.createElement(MsxAxStory, {
+    s: s,
+    picked: picked,
+    ep: o.ep,
+    ctx: ctx
+  }) : null, isStory && s.ar3 === 1 && typeof MsxArrStory === 'function' ? React.createElement(MsxArrStory, {
+    s: s,
+    picked: picked,
+    ep: o.ep,
+    ctx: ctx
+  }) : null, isStory && picked.branch ? React.createElement("div", {
+    className: "v-log",
+    "data-msx-story-branch": true
+  }, "🔀 この選び方で、", React.createElement("b", {
+    className: "ga"
+  }, "最後のお話(第4話)の結末"), "が変わる") : null, gotGift ? React.createElement("div", {
+    className: "v-log",
+    "data-msx-ev-gift": true
+  }, msxItemIco(giftItem), " ", React.createElement("b", {
+    className: "gu"
+  }, giftItem.name), " を手に入れた!(🎒持ち物に入った)", React.createElement("br", null), React.createElement("small", null, giftItem.desc)) : null, picked.apt ? React.createElement("div", {
+    className: "v-log",
+    "data-msx-ev-apt": true
+  }, "📏 「", ['零', '近', '中', '遠'][picked.apt.dist], "」の間合い適性が ", React.createElement("b", {
+    className: "ga"
+  }, picked.apt.from, " → ", picked.apt.grade), " に上がった!") : null, React.createElement("div", {
     className: "v-ft",
     style: {
       marginTop: 6
@@ -320327,8 +319550,52 @@ function MsxEvent({
   }, React.createElement("button", {
     type: "button",
     className: "go",
-    onClick: () => picked ? onDone(run) : choose(null)
-  }, "次へ ▶")) : null);
+    onClick: () => onDone(run)
+  }, "次へ ▶"))) : choices.length ? React.createElement("div", {
+    className: "v-opts"
+  }, choices.map(ch => typeof MsxChoiceInfo === 'function' && seenId ? React.createElement(React.Fragment, {
+    key: ch.c
+  }, React.createElement("div", {
+    className: "msx-optrow"
+  }, React.createElement("button", {
+    type: "button",
+    className: "v-opt",
+    disabled: ch.ok === false,
+    onClick: () => choose(ch.c)
+  }, React.createElement("span", {
+    style: JA_LABEL_STYLE
+  }, jaWrap(ch.t)), ch.ok === false && ch.need ? React.createElement("small", {
+    "data-msx-ch-need": true
+  }, msxChNeedText(ch.need)) : MSX_LOOK[ch.look] ? React.createElement("small", null, MSX_LOOK[ch.look]) : null), React.createElement("button", {
+    type: "button",
+    className: `msx-info sym info${info === ch.c ? ' on' : ''}`,
+    "aria-label": "詳細",
+    onClick: () => setInfo(info === ch.c ? null : ch.c),
+    "data-msx-info": ch.c
+  })), React.createElement(MsxChoiceInfo, {
+    evId: seenId,
+    c: ch.c,
+    open: info === ch.c
+  })) : React.createElement("button", {
+    type: "button",
+    key: ch.c,
+    className: "v-opt",
+    disabled: ch.ok === false,
+    onClick: () => choose(ch.c)
+  }, React.createElement("span", {
+    style: JA_LABEL_STYLE
+  }, jaWrap(ch.t)), ch.ok === false && ch.need ? React.createElement("small", {
+    "data-msx-ch-need": true
+  }, msxChNeedText(ch.need)) : MSX_LOOK[ch.look] ? React.createElement("small", null, MSX_LOOK[ch.look]) : null))) : React.createElement("div", {
+    className: "v-ft",
+    style: {
+      marginTop: 6
+    }
+  }, React.createElement("button", {
+    type: "button",
+    className: "go",
+    onClick: () => isStory ? choose('a') : choose(null)
+  }, "次へ ▶")));
 }
 const MSX_R3_CSS = `
 .msx .r3 .q-say{display:flex;gap:8px;align-items:center;margin-top:5px}
@@ -320724,13 +319991,13 @@ const MSX_R3_CSS = `
 .msx .r3-done-t .t i{font-style:normal;font-size:10px;font-weight:700;color:#cbd5e1;white-space:nowrap}
 .msx .r3-done .bx{margin-top:7px;padding-top:6px;border-top:1px dashed #3b3566;text-align:center;font-size:12px;font-weight:700;color:#e2e8f0;white-space:nowrap}
 .msx .r3-done .bx b{font-size:15px;color:#f9a8d4}
-.msx .v-ft.r3-done-ft{height:auto;min-height:64px}
+.msx .v-ft.r3-done-ft{height:52px}
 .msx .v-ft.r3-done-ft button,.msx .v-ft.r3-done-ft button.go{flex:1 1 0;height:40px;padding:0 4px;font-size:13px;display:flex;align-items:center;justify-content:center;overflow:hidden}
 .msx .v-ft.r3-done-ft button:not(.go){background:#2b3348;border:1px solid #475569;color:#e2e8f0}
 .msx.s320 .r3-done-band b{font-size:28px}
 .msx.s320 .r3-done-t .t{height:58px}.msx.s320 .r3-done-t .t b{font-size:19px}.msx.s320 .r3-done-t .t.gd b{font-size:24px}.msx.s320 .r3-done-t .t.gd .st{font-size:14px}.msx.s320 .r3-done-t .t.rk.w b{font-size:13px}
 .msx.s320 .v-ft.r3-done-ft button,.msx.s320 .v-ft.r3-done-ft button.go{font-size:12px}
-.msx.land .r3-done-band b{font-size:26px}.msx.land .r3-done-t .t{height:56px}.msx.land .r3-done-t .t b{font-size:19px}.msx.land .r3-done-t .t.gd b{font-size:24px}.msx.land .v-ft.r3-done-ft{height:auto}.msx.land .v-ft.r3-done-ft button,.msx.land .v-ft.r3-done-ft button.go{height:34px}
+.msx.land .r3-done-band b{font-size:26px}.msx.land .r3-done-t .t{height:56px}.msx.land .r3-done-t .t b{font-size:19px}.msx.land .r3-done-t .t.gd b{font-size:24px}.msx.land .v-ft.r3-done-ft{height:44px}.msx.land .v-ft.r3-done-ft button,.msx.land .v-ft.r3-done-ft button.go{height:34px}
 /* アシスト能力を取る画面(2026-12-06 r1206-014 案A): 上にポイントの帯と取った物の枠 → 押した1つの大きな札 → 色つきの4つのタブ → 3列の升。
    縦は1列に積み、升だけが送れる。横持ちは左にポイントと大きな札・右にタブと升 */
 .msx .r3 .ap{flex:1 1 0;min-height:0;display:flex;flex-direction:column;gap:6px;margin-top:6px}
@@ -321156,9 +320423,6 @@ const msxR3BoxMonOf = (run, s, ev, assists, parent) => ({
   paid: true,
   over: s.over || 'done',
   assists: msxR3AssistsToSave(assists),
-  ...(s.rankBeta === 4 ? {
-    rankBeta: 4
-  } : {}),
   ...(typeof run.scn === 'string' && /^[a-z]{1,16}$/.test(run.scn) ? {
     scn: run.scn
   } : {}),
@@ -321197,13 +320461,6 @@ const msxBest3Norm = raw => (Array.isArray(raw) ? raw : []).filter(e => msxR3Obj
   at: Number.isFinite(e.at) ? e.at : 0
 })).filter((e, i, a) => a.findIndex(x => x.id === e.id) === i).sort((a, b) => b.power - a.power || a.at - b.at).slice(0, 3);
 const msxBest3Add = (list, e) => msxBest3Norm([...msxBest3Norm(list).filter(x => x.id !== e.id), e]);
-const msxR3BestOf = (meta, beta4) => {
-  const group = beta4 ? meta && meta.beta4 : meta;
-  return {
-    best: msxR3Obj(group && group.best) ? group.best : {},
-    best3: msxBest3Norm(group && group.best3)
-  };
-};
 const msxR3Retire = async (run, s, ev, assists, debug) => {
   const box = await msxR3ReadBox();
   let meta = await msxR3ReadMeta();
@@ -321223,36 +320480,33 @@ const msxR3Retire = async (run, s, ev, assists, debug) => {
   if (!metaDone) {
     meta = msxR3AddWon(meta, s);
     meta.retired += 1;
-    const beta4 = s.rankBeta === 4;
-    const group = msxR3BestOf(meta, beta4);
-    const best = group.best[s.species];
-    if (!msxR3Obj(best) || !(best.power >= ev.power)) group.best = {
-      ...group.best,
+    const b4 = s.rankBeta === 4;
+    const best = msxR3Obj(meta.best[s.species]) ? meta.best[s.species] : null;
+    if (!b4 && (!best || !(best.power >= ev.power))) meta.best = {
+      ...meta.best,
       [s.species]: {
         power: ev.power,
         rank: ev.rank,
         id: run.id
       }
     };
-    const prev = group.best3;
-    group.best3 = msxBest3Add(prev, {
-      id: run.id,
-      power: ev.power,
-      rank: ev.rank,
-      species: s.species,
-      nick: run.nick || '',
-      at: Date.now()
-    });
-    if (beta4) meta.beta4 = {
-      ...(msxR3Obj(meta.beta4) ? meta.beta4 : {}),
-      ...group
-    };else Object.assign(meta, group);
-    best3 = {
-      prev,
-      next: group.best3,
-      place: group.best3.findIndex(e => e.id === run.id),
-      power: ev.power
-    };
+    const best3Prev = msxBest3Norm(meta.best3);
+    if (!b4) {
+      meta.best3 = msxBest3Add(best3Prev, {
+        id: run.id,
+        power: ev.power,
+        rank: ev.rank,
+        species: s.species,
+        nick: run.nick || '',
+        at: Date.now()
+      });
+      best3 = {
+        prev: best3Prev,
+        next: meta.best3,
+        place: meta.best3.findIndex(e => e.id === run.id),
+        power: ev.power
+      };
+    }
     meta.titles = Array.from(new Set([...(meta.titles || []), ...(Array.isArray(s.titles) ? s.titles : [])])).slice(0, 200);
     const seed = ids0 || box.mons.filter(m => m.raised !== false && typeof m.id === 'string').map(m => m.id);
     meta.retiredIds = Array.from(new Set([...seed, run.id])).slice(-300);
@@ -321370,7 +320624,7 @@ const msxR3RankRow = (run, s, ev, debug) => {
     power: ev.power,
     grade: ev.rank,
     gradeLabel: msxR3Grade(ev.power).label,
-    engine_version: s.v || 1,
+    engine_version: msxSuc && msxSuc.core ? msxSuc.core.VERSION : null,
     over: s.over || 'done',
     debug: !!debug
   };
@@ -321386,7 +320640,6 @@ const msxR3RankSend = async (run, s, ev, debug) => {
       debug: !!debug,
       runId: run.id
     });
-    if (s.rankBeta === 4 || s.rankInvalid === 1) return null;
     if (typeof window !== 'undefined' && typeof window.MONSUC_RANK_SEND === 'function') {
       window.MONSUC_RANK_SEND(msxR3RankRow(run, s, ev, debug));
       return null;
@@ -321421,23 +320674,12 @@ const msxR3TitleName = t => {
     return t;
   }
 };
-const msxR3RecordKey = (R, beta4) => beta4 ? 'mh_monsuc_record_beta4_v1' : R.KEY;
-const msxR3ReadBook = async beta4 => {
-  const R = msxR3T().record;
-  if (!R) return null;
-  const [meta, raw] = await Promise.all([storeGet(MSX_KEYS.meta, null), storeGet(msxR3RecordKey(R, beta4), null)]);
-  return {
-    ...R.parse(raw),
-    best3: msxR3BestOf(meta, beta4).best3
-  };
-};
 const msxR3AddRecord = async (run, s, ev, titles, gen) => {
   const R = msxR3T().record;
   if (!R) return false;
-  const key = msxR3RecordKey(R, s.rankBeta === 4);
   let raw = null;
   try {
-    raw = await storeGet(key, null);
+    raw = await storeGet(R.KEY, null);
   } catch (e) {
     return 'fail';
   }
@@ -321461,7 +320703,7 @@ const msxR3AddRecord = async (run, s, ev, titles, gen) => {
   if (!r || !r.added) return false;
   let w = false;
   try {
-    w = await storeSet(key, r.book);
+    w = await storeSet(R.KEY, r.book);
   } catch (e) {
     w = false;
   }
@@ -324921,14 +324163,16 @@ function MsxR3Retire({
     let alive = true;
     (async () => {
       try {
-        if (typeof monsucRankFlush === 'function') await monsucRankFlush(s.rankBeta);
+        if (typeof monsucRankFlush === 'function') await monsucRankFlush();
         if (!alive) return;
-        const st = typeof monsucRankStatusOf === 'function' ? await monsucRankStatusOf(run.id, s.rankBeta) : null;
+        const st = typeof monsucRankStatusOf === 'function' ? await monsucRankStatusOf(run.id) : null;
         if (!alive || st !== 'sent') return;
         let place = null;
-        if (typeof monsucRankReadRun === 'function') {
-          const row = await monsucRankReadRun(run.id, s.rankBeta || 1);
-          if (row) place = row.place;
+        if (typeof monsucRankRead === 'function') {
+          const d = await monsucRankRead({
+            beta: s.rankBeta === 3 ? 3 : s.rankBeta === 2 ? 2 : 1
+          });
+          if (d && d.mine) place = d.mine.place;
         }
         if (alive) setRankFix({
           ok: true,
@@ -325681,7 +324925,7 @@ function MsxR3Retire({
       "data-msx-r3-done": true
     }, React.createElement("div", {
       className: "nm"
-    }, React.createElement("b", null, nm), sp && sp !== nm ? React.createElement("small", null, sp) : null), React.createElement("div", {
+    }, React.createElement("b", null, nm), sp ? React.createElement("small", null, sp) : null), React.createElement("div", {
       className: `r3-done-t${rk ? '' : ' two'}`
     }, React.createElement("div", {
       className: "t gd"
@@ -325692,7 +324936,7 @@ function MsxR3Retire({
     }, React.createElement("small", null, "総合力"), React.createElement("b", null, msxFmt(ev.power))), rk ? React.createElement("div", {
       className: `t rk${rk.w ? ' w' : ''}`,
       "data-msx-r3-done-rank": true
-    }, React.createElement("small", null, "β", s.rankBeta || 1, " ランキング"), React.createElement("b", null, rk.v), rk.s ? React.createElement("i", null, rk.s) : null) : null), React.createElement("div", {
+    }, React.createElement("small", null, "🏆 ランキング"), React.createElement("b", null, rk.v), rk.s ? React.createElement("i", null, rk.s) : null) : null), React.createElement("div", {
       className: "bx"
     }, "🐾 マスモンボックス ", React.createElement("b", null, box ? box.mons.length : '…'), " / ", box ? box.cap : '…', "体")), React.createElement(MsxSay, {
       aid: ws.aid,
@@ -327504,12 +326748,10 @@ function MsxR3Box({
   const [low, setLow] = useState('tech');
   const [techSel, setTechSel] = useState(null);
   const [rankSt, setRankSt] = useState(null);
-  const cur = box && sel ? box.mons.find(m => m.id === sel) : null;
-  const rankBeta = cur && cur.rankBeta === 4 ? 4 : undefined;
   useEffect(() => {
     if (page !== 'detail' || !sel || typeof monsucRankStatusOf !== 'function') return undefined;
     let alive = true;
-    monsucRankStatusOf(sel, rankBeta).then(st => {
+    monsucRankStatusOf(sel).then(st => {
       if (alive) setRankSt({
         id: sel,
         st
@@ -327518,7 +326760,7 @@ function MsxR3Box({
     return () => {
       alive = false;
     };
-  }, [page, sel, rankBeta]);
+  }, [page, sel]);
   useEffect(() => {
     let alive = true;
     msxR3ReadBox().then(b => {
@@ -327558,6 +326800,7 @@ function MsxR3Box({
     setFav(n);
     storeSet(MSX_MM_FAV_KEY, n).catch(() => {});
   };
+  const cur = box && sel ? box.mons.find(m => m.id === sel) : null;
   const lendOn = typeof monsucLendSet === 'function';
   const lendId = meta && typeof meta.lend === 'string' ? meta.lend : null;
   const teamIds = runOn !== false && meta && Array.isArray(meta.team) ? meta.team.filter(t => t && typeof t.box === 'string').map(t => t.box) : [];
@@ -328139,7 +327382,7 @@ function MsxR3Box({
       onClick: () => setByeAsk(null)
     }, "やめる"))) : null, page === 'detail' && cur && typeof MsxMonDetail === 'function' ? (() => {
       const lock = byeLock(cur);
-      const more = detailInfo(cur, [lendId === cur.id ? ['フレンド', '🤝 貸し出し中'] : null, cur.raised !== false && rankSt && rankSt.id === cur.id && rankSt.st ? ['ランキング', (rankBeta === 4 ? 'β4・' : '') + (rankSt.st === 'sent' ? '登録済み' : '登録待ち')] : null]);
+      const more = detailInfo(cur, [lendId === cur.id ? ['フレンド', '🤝 貸し出し中'] : null, cur.raised !== false && rankSt && rankSt.id === cur.id && rankSt.st ? ['ランキング', rankSt.st === 'sent' ? '登録済み' : '登録待ち'] : null]);
       return React.createElement(MsxMonDetail, _extends({}, detailBase(cur), {
         sub: `Lv.${Math.round(Number(cur.lv) || 1)}・${msxMonName(cur.species)}`,
         pick: cur.raised === false && SUC && typeof SUC.techPickNorm === 'function' ? (() => {
@@ -328999,34 +328242,9 @@ const MSX_ARC_CSS = `
 .msx .r3 .arc-foe small{display:block;font-size:10px;color:#fbcfe8;font-weight:800}
 .msx .r3 .arc-foe .why{margin-top:3px;font-size:10.5px;color:#fde047;font-weight:900;white-space:nowrap;line-height:1.3}
 .msx .r3 .arc-foe .why small{display:block;font-size:10px;color:#e2e8f0;font-weight:800}
-/* 会話の高さを絵と分離。横は本文だけを送る。 */
-.msx .arc-book{display:flex;flex-direction:column;flex:1 1 0;min-height:0;padding:4px 10px 8px;gap:6px}
-.msx .arc-nav{display:grid;grid-template-columns:76px 1fr 76px;gap:6px;align-items:center;text-align:center;color:#ffe29c;font-size:16px}
-.msx .arc-nav b{grid-column:2}
-.msx .arc-nav button{min-height:44px;background:#2b3348;color:#fff;font-size:13px;font-weight:900;border-radius:12px;border:1px solid #656389;box-shadow:0 2px 0 #0b0920}
-.msx .arc-nav button:disabled{visibility:hidden}
-.msx .arc-stage{display:flex;flex-direction:column;flex:1 1 0;min-height:0;gap:6px}
-.msx .arc-picture{position:relative;flex:1 1 0;min-height:0;overflow:hidden;border-radius:14px;display:flex;flex-direction:column;background:#1e1a36}
-.msx .arc-bg{position:absolute;inset:0;height:100%;width:100%;object-fit:cover}
-.msx .arc-picture h2{position:relative;flex:none;color:#ffedb8;background:#191432d9;text-align:center;font-size:20px;line-height:1.4;font-weight:900;padding:8px;margin:0}
-.msx .arc-picture h2 small{font-size:13px;margin-left:8px;white-space:nowrap}
-.msx .arc-pair{flex:1 1 0;min-height:0;position:relative}
-.msx .arc-child,.msx .arc-helper{position:absolute;object-fit:contain;filter:drop-shadow(0 4px 4px #10092366)}
-.msx .arc-helper{height:94%;width:62%;right:1%;bottom:3%;object-position:center}
-.msx .arc-child{z-index:1;left:1%;bottom:21%;height:54%;width:46%}
-.msx [data-msx-arc-end="bad"] .arc-child,.msx [data-msx-arc-party] .arc-child{bottom:7%;object-position:center bottom}
-.msx .arc-text{display:flex;flex-direction:column;gap:6px;flex:none;max-height:52%}
-.msx .arc-dialog{min-height:0;height:146px;overflow-y:auto;overflow-wrap:anywhere;overscroll-behavior:contain;text-align:left;color:#211c41;background:#fffaed;border:2px solid #fb923c;border-radius:14px;padding:8px 12px;font-weight:700;font-size:16px;line-height:1.5}
-.msx .arc-dialog b{display:flex;justify-content:space-between;align-items:center;font-weight:900;color:#912d0b;margin-bottom:4px}
-.msx .arc-dialog small{font-size:11px;white-space:nowrap}
-.msx .arc-text button{text-align:center;flex:none;min-height:50px;border:1px solid #ffe4af;background:linear-gradient(#ffbc64,#ff9d3c);color:#301500;font-size:16px;font-weight:900;box-shadow:0 3px 0 #9a3412;border-radius:12px}
-.msx .arc-book button:active{transform:translateY(2px);box-shadow:none}
-.msx.s320 .arc-dialog{height:130px;font-size:13px}
-.msx.land .arc-stage{flex-direction:row}
-.msx.land .arc-text{flex:1 1 0;max-height:none;min-width:0}
-.msx.land .arc-dialog{flex:1 1 0;height:auto}
-@media(prefers-reduced-motion:no-preference){.msx .arc-pair{animation:arcIn .32s ease-out both}}
-@keyframes arcIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.msx .r3 .arc-party{position:absolute;left:0;right:0;top:20%;text-align:center}
+.msx .r3 .arc-party b{display:inline-block;background:linear-gradient(90deg,#f472b6,#fb923c);border-radius:99px;padding:6px 18px;font-size:20px;font-weight:900;color:#fff;box-shadow:0 0 20px #fb923c99}
+.msx .r3 .arc-party small{display:block;margin-top:6px;font-size:12px;font-weight:900;color:#fde047;text-shadow:0 1px 0 #000}
 .msx .r3 .arc-petal{position:absolute;top:-12%;font-size:20px;animation:arcFall linear infinite;pointer-events:none}
 @keyframes arcFall{0%{transform:translateY(0) rotate(0)}100%{transform:translateY(130vh) rotate(540deg)}}
 .msx .r3 .arc-photo{position:absolute;left:50%;top:6%;width:72%;transform:translateX(-50%) rotate(-3deg);background:#fff;padding:8px 8px 26px;border-radius:4px;box-shadow:0 10px 30px #000a;animation:arcPhoto 1.2s ease-out both}
@@ -329036,6 +328254,9 @@ const MSX_ARC_CSS = `
 @keyframes arcPhoto{0%{opacity:0;transform:translateX(-50%) scale(1.4) rotate(6deg)}60%{opacity:1}100%{opacity:1;transform:translateX(-50%) scale(1) rotate(-3deg)}}
 .msx .r3 .arc-flash{position:absolute;inset:0;background:#fff;animation:arcFlash .9s ease-out both;pointer-events:none}
 @keyframes arcFlash{0%{opacity:.95}100%{opacity:0}}
+.msx .r3 .arc-end{position:absolute;left:0;right:0;top:5%;text-align:center;font-size:30px;font-weight:900;letter-spacing:.08em;color:#fde047;-webkit-text-stroke:1.5px #9a3412;text-shadow:0 3px 0 #9a3412,0 0 22px #fb923c}
+.msx .r3 .arc-end.bad{color:#bfdbfe;-webkit-text-stroke:1.5px #1e3a8a;text-shadow:0 3px 0 #1e3a8a,0 0 18px #60a5fa}
+.msx .r3 .arc-end small{display:block;font-size:12px;letter-spacing:0;-webkit-text-stroke:0;color:#fff;text-shadow:0 1px 0 #000;margin-top:4px}
 .msx .arc-out{display:none}
 .msx.land .v-body>.v-talk.arc-out{display:block;position:relative;left:auto;right:auto;bottom:auto;margin-top:16px;grid-column:2}
 .msx.land .v-scene .v-talk.arc-in{display:none}
@@ -329256,99 +328477,6 @@ function MsxArcPick({
     onDone: onDone
   });
 }
-function MsxArcBook({
-  run,
-  lines,
-  fallback,
-  title,
-  bg,
-  memory,
-  end,
-  party,
-  bonus,
-  doneText = '次へ ▶',
-  onDone
-}) {
-  const aid = run.s.aid;
-  const [page, setPage] = useState(0);
-  const [art, setArt] = useState(false);
-  const all = lines.length ? lines : [{
-    who: aid,
-    t: fallback
-  }];
-  const pages = memory ? [memory, ...all] : all;
-  const i = Math.min(page, pages.length - 1);
-  const line = pages[i];
-  const past = memory && i === 0;
-  const speech = line.who === 'narr' ? null : line.who === 'mon' ? run.nick : msxAidName(line.who);
-  const ex = line.e || (pages.slice(0, i).reverse().find(l => l !== memory && l.who === aid && l.e) || {}).e || (end === 'bad' ? 'troubled' : 'happy');
-  const last = i === pages.length - 1;
-  return React.createElement("section", {
-    className: `arc-book${art ? ' art' : ''}`,
-    "data-msx-arc-talk": true,
-    "data-msx-arc-end": end,
-    "data-msx-arc-party": party
-  }, React.createElement("style", null, MSX_ARC_CSS), React.createElement("div", {
-    className: "arc-nav"
-  }, art ? null : React.createElement("button", {
-    type: "button",
-    "data-mh-back": i === 0 ? 'off' : '',
-    "data-msx-arc-prev": true,
-    disabled: i === 0,
-    onClick: () => setPage(i - 1)
-  }, "前へ"), React.createElement("b", null, msxAidName(aid), "編"), React.createElement("button", {
-    type: "button",
-    "data-msx-arc-art": true,
-    "aria-pressed": art,
-    onClick: () => setArt(!art)
-  }, art ? '文を戻す' : '絵だけ')), React.createElement("div", {
-    className: "arc-stage"
-  }, React.createElement("div", {
-    className: "arc-picture"
-  }, React.createElement("img", {
-    className: "arc-bg",
-    src: past ? memory.bg : bg,
-    alt: ""
-  }), !art && React.createElement("h2", null, past ? 'あの日の約束' : title, party && React.createElement("small", null, "全能力 +", bonus)), React.createElement("div", {
-    className: "arc-pair"
-  }, React.createElement(MsxMonArt, {
-    run: run,
-    className: "arc-child",
-    noPeak: true
-  }), React.createElement("img", {
-    className: "arc-helper",
-    src: msxArcFullBody(aid, ex),
-    alt: msxAidName(aid)
-  }))), !art && React.createElement("div", {
-    className: "arc-text"
-  }, React.createElement("div", {
-    className: "arc-dialog",
-    key: i,
-    "aria-live": "polite",
-    "aria-atomic": "true"
-  }, React.createElement("b", null, speech || (end === 'bad' ? '帰り道' : end ? '表彰台' : title), React.createElement("small", null, i + 1, " / ", pages.length)), React.createElement("div", {
-    "data-msx-arc-line": true
-  }, line.t)), React.createElement("button", {
-    type: "button",
-    "data-msx-arc-next": true,
-    onClick: () => last ? onDone() : setPage(i + 1)
-  }, last ? doneText : '次へ ▶'))));
-}
-const msxArcMemory = (s, ctx, bondLv) => {
-  if (!s.astory || !(s.astory.ep >= 1)) return null;
-  const opening = msxArcLines(`scn.${s.aid}.ep1`, ctx, bondLv).filter(l => l.who === s.aid);
-  const start = {
-    mua: [opening[0], 'images/story-bg/bq0_town_morning.jpg'],
-    atsu: [opening[1], 'images/success/arena/arena-hero.png'],
-    kiki: [opening[1], 'images/story-bg/bq_great_rock.jpg']
-  }[s.aid];
-  if (!start || !start[0]) return null;
-  const bg = typeof msxStoryPlace === 'function' ? msxStoryPlace(s.aid, 1, 0, 3)[1] : start[1];
-  return {
-    ...start[0],
-    bg
-  };
-};
 function MsxArcAfter({
   run,
   v,
@@ -329366,10 +328494,15 @@ function MsxArcAfter({
   useSuccessSceneAfterOnce(msxArcEndingScene(s), {
     season: msxCalendar(s.turn).season
   });
-  return React.createElement(MsxArcBook, {
+  return React.createElement(MsxArcTalk, {
     run: run,
+    v: v,
+    ev: ev,
+    onPause: onPause,
+    aid: s.aid,
     lines: lines,
-    title: after.won ? '試合のあとで' : 'くやしい夜',
+    head: after.won ? '試合のあとで' : 'くやしい夜',
+    dark: !after.won,
     bg: after.won ? 'images/success/scenes/venue-summit.png' : 'images/story-bg/monhero_plaza_evening.jpg',
     fallback: after.won ? '勝ったね！' : 'おつかれさま…',
     onDone: onDone
@@ -329529,16 +328662,22 @@ function MsxArcEnding({
   const E = MSX_ARC_END[kind] || MSX_ARC_END.good;
   if (step === 0) {
     const lines = msxArcLines(`scn.${s.aid}.end.${kind}`, ctx, bondLv);
-    const memory = kind === 'super' ? null : msxArcMemory(s, ctx, bondLv);
-    return React.createElement(MsxArcBook, {
+    const top = React.createElement("div", {
+      className: `arc-end ${kind === 'bad' ? 'bad' : ''}`,
+      "data-msx-arc-end": kind
+    }, E.name, React.createElement("small", null, msxAidName(s.aid), "編・", E.sub));
+    return React.createElement(MsxArcTalk, {
       run: run,
+      v: v,
+      ev: ev,
+      onPause: onPause,
+      aid: s.aid,
       lines: lines,
       bg: E.bg,
-      end: kind,
-      title: E.name,
-      memory: memory,
+      dark: kind === 'bad',
+      top: top,
       fallback: "ここまで、ほんとにおつかれさま！",
-      doneText: parties.length ? kind === 'bad' ? 'おつかれさま会へ ▶' : 'お祝いへ ▶' : '引退へ ▶',
+      doneText: parties.length ? '🎉 お祝いへ ▶' : '引退へ ▶',
       onDone: goNext
     });
   }
@@ -329546,17 +328685,22 @@ function MsxArcEnding({
     const i = step - 1;
     const n = parties[i];
     const lines = msxArcLines(`scn.${s.aid}.party.${kind}${i + 1}`, ctx, bondLv);
-    const title = (MSX_ARC_PARTY[kind] || [])[i] || 'お祝い';
-    return React.createElement(MsxArcBook, {
-      key: step,
+    const top = React.createElement("div", {
+      className: "arc-party",
+      "data-msx-arc-party": `${kind}${i + 1}`
+    }, React.createElement("b", null, "🎉 ", (MSX_ARC_PARTY[kind] || [])[i] || 'お祝い'), React.createElement("small", null, "全能力 +", n));
+    return React.createElement(MsxArcTalk, {
+      key: `p${step}`,
       run: run,
+      v: v,
+      ev: ev,
+      onPause: onPause,
+      aid: s.aid,
       lines: lines,
-      title: title,
-      bonus: n,
-      party: `${kind}${i + 1}`,
       bg: "images/story-bg/monhero_plaza_evening.jpg",
-      fallback: kind === 'bad' ? 'おつかれさま！' : 'おめでとう！',
-      doneText: step < parties.length ? '次のお祝い ▶' : kind === 'super' ? '記念写真へ ▶' : '引退へ ▶',
+      top: top,
+      fallback: "おめでとう！",
+      doneText: step < parties.length ? '🎉 次のお祝い ▶' : kind === 'super' ? '📸 さいごに ▶' : '引退へ ▶',
       onDone: goNext
     });
   }
@@ -330497,7 +329641,6 @@ const msxTechItems = opt => (opt && Array.isArray(opt.tech) ? opt.tech : []).map
   power: Number.isFinite(t.power) ? t.power : 1
 }));
 function MsxManualBar({
-  quick = false,
   opt,
   onPick,
   onAuto,
@@ -330548,13 +329691,6 @@ function MsxManualBar({
   const maStep = !busy && sd != null && Array.isArray(opt.moveAtk) && Math.abs(sd - opt.dist) === 1 ? sd - opt.dist : 0;
   const maOf = t => maStep ? opt.moveAtk.find(x => x.step === maStep && x.key === t.id) || null : null;
   const maPct = v => Math.round((Number(v) || 0) * 100);
-  const ready = quick ? items.filter(t => t.reach && t.ok) : [];
-  const best = quick ? msaRepOf(ready.length ? ready : items, opt.dist, hintId) : null;
-  const distName = MSX_MANUAL_DIST[opt.dist];
-  const aim = best && Number.isInteger(best.moveTo) ? MSX_MANUAL_DIST[best.moveTo] : distName;
-  const steps = quick && !best && Array.isArray(opt.moveAtk) ? [...new Set(opt.moveAtk.filter(x => x.ok).map(x => x.to))] : [];
-  const step = steps.length === 1 ? steps[0] : null;
-  const action = step != null ? MSX_MANUAL_DIST[step] + 'への移動攻撃を選ぶ' : !best ? distName + 'には届かない' : reachN > 1 ? '技を選ぶ' : best.name;
   return React.createElement("div", {
     ref: barRef,
     className: `msxm${busy ? ' busy' : ''}${look === 'c' ? ' c' : ''}`,
@@ -330567,40 +329703,7 @@ function MsxManualBar({
     style: {
       width: `${Math.max(0, Math.min(100, opt.guts))}%`
     }
-  })), React.createElement("b", null, "ガッツ ", Math.round(opt.guts))), quick ? React.createElement(React.Fragment, null, React.createElement("div", {
-    className: "msxm-hand"
-  }, React.createElement(PlateButton, {
-    tone: "orange",
-    "data-msxm-ready": best ? best.id : '',
-    disabled: busy || step == null && (!best || !best.ok && reachN === 1),
-    onClick: () => {
-      if (step != null) setSheet(step);else if (reachN > 1) setSheet(opt.dist);else if (best && best.ok) go({
-        type: 'tech',
-        key: best.id
-      });
-    }
-  }, React.createElement("b", null, busy ? '演出中' : action, !busy && best ? reachN > 1 ? `（${reachN}）` : `　命中${Math.round(best.hit)}%` : ''), React.createElement("small", null, busy ? '次の手を待っています' : step != null ? '相手の次の手のあとに攻撃' : !best ? '移動して間合いを変える' : reachN > 1 ? `${distName}で使える技 ${ready.length} / ${reachN}` : best.ok ? `ガッツ ${opt.guts} → ${opt.guts - best.guts}　間合い ${distName} → ${aim}` : `ガッツ あと${best.need}`)), React.createElement(PlateButton, {
-    thin: true,
-    "data-msxm-all": true,
-    disabled: busy || !items.length,
-    onClick: () => setSheet('all')
-  }, "全部の技")), React.createElement("div", {
-    className: "msxm-ranges",
-    "data-msa-dc": "manual"
-  }, MSX_MANUAL_DIST.map((name, d) => {
-    const t = msaRepOf(items, d, ids[d]);
-    const now = opt.dist === d;
-    const move = t && Array.isArray(opt.moveAtk) && opt.moveAtk.find(x => x.to === d && x.key === t.id);
-    return React.createElement("button", {
-      type: "button",
-      className: now ? 'now' : '',
-      key: name,
-      "data-msa-dc-card": d,
-      "data-msa-dc-rep": t ? t.id : '',
-      disabled: busy || !t,
-      onClick: () => setSheet(d)
-    }, name, now ? '・今' : move ? '・移動攻撃' : '', React.createElement("small", null, !t ? '技なし' : now ? `命中${Math.round(hitAt(t, d))}%` : move ? `命中${Math.round(move.p)}%` : '届く技'), t && now ? React.createElement("small", null, "ガッツ−", t.guts) : null);
-  }))) : React.createElement("div", {
+  })), React.createElement("b", null, "ガッツ ", Math.round(opt.guts))), React.createElement("div", {
     className: "msxm-sec"
   }, React.createElement("div", {
     className: "msxm-h",
@@ -330666,8 +329769,8 @@ function MsxManualBar({
     } : hitAt,
     gutsOf: maStep ? t => {
       const m = maOf(t);
-      return m ? `移動${m.moveGuts}＋技${m.techGuts}${quick && m.ok ? `（${opt.guts}→${opt.guts - m.guts}）` : ''}` : t.guts;
-    } : quick ? t => t.ok ? `${t.guts}（${opt.guts}→${opt.guts - t.guts}）` : t.guts : null,
+      return m ? `移動${m.moveGuts}＋技${m.techGuts}` : t.guts;
+    } : null,
     noteText: maStep ? `移動攻撃: ${MSX_MANUAL_DIST[sd]}へ動いてから撃つ(威力${maPct(opt.moveAtkPow)}%・命中−${maPct(opt.moveAtkHit)})` : null,
     onRep: onRep && sd != null ? (d, id) => onRep(d, id) : null,
     onClose: () => setSheet(null),
@@ -330701,7 +329804,7 @@ function MsxManualBar({
           type: 'blow'
         });
       }
-    }, quick ? '吹き飛ばし' : '💨 吹き飛ばし', React.createElement("small", null, !near ? '零の間合いだけ' : opt.blow.wait ? '相手の手のあと' : `遠へ・ガッツ−${opt.blow.guts}`)), fwd ? React.createElement("button", {
+    }, "💨 吹き飛ばし", React.createElement("small", null, !near ? '零の間合いだけ' : opt.blow.wait ? '相手の手のあと' : `遠へ・ガッツ−${opt.blow.guts}`)), fwd ? React.createElement("button", {
       type: "button",
       "data-msxm-move": fwd.step,
       className: `msxm-btn ${isHint(fwd) ? 'hint' : ''}`,
@@ -330719,14 +329822,14 @@ function MsxManualBar({
       onClick: () => go({
         type: 'guard'
       })
-    }, quick ? 'ガード' : '🛡 ガード', React.createElement("small", null, "次の番まで守る")), React.createElement("button", {
+    }, "🛡 ガード", React.createElement("small", null, "次の番まで守る")), React.createElement("button", {
       type: "button",
       className: `msxm-btn ${isHint(opt.charge) ? 'hint' : ''}`,
       disabled: !opt.charge.ok || busy,
       onClick: () => go({
         type: 'charge'
       })
-    }, quick ? 'ためる' : '💪 ためる', React.createElement("small", null, opt.charge.ok && Number.isFinite(opt.charge.add) ? `ガッツ +${opt.charge.add}` : opt.charge.ok ? 'ガッツ回復' : 'ためられない'))));
+    }, "💪 ためる", React.createElement("small", null, opt.charge.ok && Number.isFinite(opt.charge.add) ? `ガッツ +${opt.charge.add}` : opt.charge.ok ? 'ガッツ回復' : 'ためられない'))));
   })() : React.createElement("div", {
     className: "msxm-sec"
   }, React.createElement("div", {
@@ -331317,57 +330420,6 @@ const MSA_CSS = `
 .msa-stage.fill .msa-f img.msa-img{max-width:140px;max-height:166px}
 .msa-stage.fill .msa-f .msa-shadow{width:80px;margin-left:-40px}
 @media (max-height:420px) and (orientation:landscape){.msa-stage{height:180px}.msa-f{height:100px}.msa-f img.msa-img{max-height:92px}}
-/* モンサクの試合だけ。道具と操作を先に確保し、場は残りの高さ。助手対戦・見返しには適用しない */
-.msc-root[data-msc-phase=match]:has(.msa-cup){padding-top:calc(8px + env(safe-area-inset-top))}
-.msa.msa-mv.msa-cup{height:100%;min-height:0;gap:6px}
-.msa.msa-mv.msa-cup .msa-main{position:relative;top:auto;padding:0;display:flex;flex-direction:column;flex:1 1 0;min-height:240px;gap:4px;background:none}
-.msa.msa-mv.msa-cup .msa-topline,.msa.msa-mv.msa-cup .msa-main .msa-say{margin:0;flex:none}
-.msa.msa-mv.msa-cup .msa-main>.msa-stagebox{flex:1 1 0;height:auto;min-height:160px}
-.msa.msa-mv.msa-cup .msa-risk{order:1;display:flex;gap:6px;justify-content:center;align-items:center;font-size:11px;min-height:44px;border-radius:12px;padding:4px 6px;border:1px solid #956078;color:#fff;background:#381b2e;box-shadow:0 2px 0 #160913}
-.msa-cup .msa-risk b{color:#fde68a;font-size:13px;white-space:nowrap}
-.msa-cup .msa-risk span:first-child,.msa-cup .msa-risk small{white-space:nowrap;font-size:11px}
-.msa-cup .msa-risk .msa-tn{font-size:13px;font-weight:900;overflow-wrap:anywhere}
-.msa-cup .msa-risk .msa-tn-s{white-space:normal}
-.msa-cup .msa-risk[data-msa-danger="3"]{background:#66142a;border-color:#fb7185;box-shadow:inset 0 0 0 1px #fb7185}
-.msa-cup .msa-risk[data-msa-danger="2"]{border-color:#fb7185}
-.msa-cup .msa-risk[data-msa-danger="0"]{background:#1d2336;border-color:#475569}
-.msa.msa-mv.msa-cup .msa-side{display:flex;flex-direction:column;flex:none;gap:6px;min-width:0}
-.msa.msa-mv.msa-cup .msxm.c{background:none;border:none;padding:0}
-.msa-cup .msxm-hand{display:grid;grid-template-columns:minmax(0,1fr) 80px;gap:6px;align-items:stretch}
-.msa-cup .msxm-hand button.mhg-plate{font-size:13px;min-height:50px;padding:4px;line-height:1.25;min-width:0}
-.msa-cup .msxm-hand button.mhg-plate>span{white-space:normal;overflow-wrap:anywhere}
-.msa-cup .msxm-hand b,.msa-cup .msxm-hand small{display:block}
-.msa-cup .msxm-hand small{font-size:11px;margin-top:2px}
-.msa-cup .msxm-ranges{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-top:6px}
-.msa-cup .msxm-ranges button{min-width:0;min-height:44px;border-radius:8px;line-height:1.2;font-size:11px;background:#272341;border:1px solid #72699c;color:#fff;font-weight:900}
-.msa-cup .msxm-ranges button.now{border:2px solid #fde047;color:#fde68a}
-.msa-cup .msxm-ranges button:disabled:not(.now){color:#a8b1ca;background:#161624;border-color:#423c5c}
-.msa-cup .msxm-ranges small{display:block;font-size:10px}
-.msa.msa-mv.msa-cup .msxm-row.cc{margin-top:4px}
-.msa.msa-mv.msa-cup .msxm-row.cc.r3{grid-template-columns:repeat(3,minmax(0,1fr))}
-.msa.msa-mv.msa-cup .msxm-row.cc .msxm-btn{min-height:44px;font-size:13px;border-radius:12px}
-.msa.msa-mv.msa-cup .msxm-row.cc .msxm-btn small{display:block;font-size:11px}
-.msa.msa-mv.msa-cup .msxm-row.cc.r2 .msxm-btn{flex-direction:column;gap:2px}
-.msa.msa-mv.msa-cup .msa-side .msa-tools{flex-wrap:nowrap;gap:4px}
-.msa.msa-mv.msa-cup .msa-side .msa-tools>button{min-height:44px;font-size:11px;flex:1 1 0;min-width:0;padding:2px 0}
-.msa.msa-mv.msa-cup .msa-side .msa-tools .msa-ctlsw{flex:2;gap:3px}
-.msa.msa-mv.msa-cup .msa-side .msa-tools .msa-bgsw{flex:1.8}
-.msa.msa-mv.msa-cup .msa-sw-em{display:none}
-.msa-cup .msa-tools button:enabled:active,.msa-cup .msxm-btn:enabled:active,.msa-cup .msxm-ranges button:enabled:active,.msa-cup .msa-risk:active{transform:translateY(2px)}
-@media (max-height:500px) and (orientation:landscape){
-  .msa.msa-mv.msa-cup{align-items:stretch;max-width:none;gap:10px}
-  .msa.msa-mv.msa-cup .msa-main{height:auto;flex:1 1 0;min-height:0}
-  .msa.msa-mv.msa-cup .msa-side{flex:0 0 clamp(300px,38vw,380px);justify-content:center}
-  .msa.msa-mv.msa-cup .msa-side .msa-dc{grid-template-columns:repeat(2,minmax(0,1fr))}
-}
-.msa.msa-mv.msa-cup .msa-stage.fill{min-height:0}
-.msa.msa-mv.msa-cup .msxm-ranges button{text-align:center}
-.msa.msa-mv.msa-cup .msa-side .msa-tools>button{min-width:44px}
-.msa.msa-mv.msa-cup .msa-side .msa-tools .msa-ctlsw{min-width:80px}
-.msa.msa-mv.msa-cup .msa-side .msa-tools .msa-ctlsw b{display:none}
-.msa.msa-mv.msa-cup .msa-side .msa-tools .msa-bgsw{min-width:72px}
-.msa.msa-mv.msa-cup .msa-side .msa-dc-c{min-height:44px}
-.msa.msa-mv.msa-cup .msxm-ops .msxm-btn:disabled,.msa.msa-mv.msa-cup .msxm-ops .msxm-btn:disabled small{color:#a2a7c3}
 /* ---- 技のランクの演出(r1115-157) ---- */
 .msa-cut{position:absolute;inset:0;z-index:12;pointer-events:none;overflow:hidden;--k1:#fb923c;--k2:#dc2626;--k3:#fde047;animation:msaCutOut var(--cut,1000ms) linear both}
 .msa-cut.wise{--k1:#67e8f9;--k2:#7c3aed;--k3:#e0e7ff}
@@ -334328,20 +333380,6 @@ function MsaDistRow({
   title,
   note
 }) {
-  if (row.cupDanger) {
-    const tech = msaRepOf(row.list, row.dist, null);
-    const level = ['届かない', '低', '中', '高'][row.danger];
-    return React.createElement("button", {
-      type: "button",
-      className: "msa-foe msa-risk",
-      "data-msa-foe": true,
-      "data-msa-danger": row.danger,
-      "aria-label": `相手の技一覧。今の危険度 ${level}${tech ? '、' + tech.name : ''}`,
-      onClick: () => row.onOpen('all')
-    }, React.createElement("span", null, "相手の技"), React.createElement("b", null, tech ? '危険度 ' : '', level), tech ? React.createElement(React.Fragment, null, React.createElement(MsaTechName, {
-      name: tech.name
-    }), React.createElement("small", null, "命中", Math.round(row.hitAt(tech, row.dist)), "%")) : null);
-  }
   const a = row.attrs || {};
   return React.createElement("div", _extends({
     className: side === 'B' ? 'msa-foe' : 'msa-cardsrow'
@@ -334693,20 +333731,7 @@ function MonsucArena({
       setPaused(v => !v);
     }
   }, paused ? '▶' : '⏸');
-  const tools = ended ? null : manual ? [auto ? React.createElement(React.Fragment, null, React.createElement("button", {
-    type: "button",
-    className: speed === 'x4' ? 'on' : '',
-    onClick: () => setSpeed('x4')
-  }, "×4"), React.createElement("button", {
-    type: "button",
-    "data-msc-hl": true,
-    className: speed === 'hl' ? 'on' : '',
-    onClick: () => setSpeed(v => v === 'hl' ? 'x1' : 'hl')
-  }, "見せ場だけ"), React.createElement("button", {
-    type: "button",
-    "data-msc-skip": true,
-    onClick: skip
-  }, "飛ばす")) : null, React.createElement(React.Fragment, null, pauseBtn, MSA_SPEEDS.slice(0, 2).map(x => React.createElement("button", {
+  const tools = ended ? null : manual && !auto ? [React.createElement(React.Fragment, null, pauseBtn, MSA_SPEEDS.slice(0, 2).map(x => React.createElement("button", {
     key: x.id,
     type: "button",
     className: speed === x.id ? 'on' : '',
@@ -334736,13 +333761,15 @@ function MonsucArena({
     type: "button",
     "data-msc-skip": true,
     onClick: skip
-  }, "⏭ 飛ばす"), React.createElement(MsaBgToggle, {
+  }, "⏭ 飛ばす"), !manual ? React.createElement(MsaBgToggle, {
     bg: bg,
     onChange: setBg
-  }))];
+  }) : null), manual ? React.createElement(React.Fragment, null, ctlSw, React.createElement(MsaBgToggle, {
+    bg: bg,
+    onChange: setBg
+  })) : null];
   return React.createElement(MsaMatchView, {
-    className: manual ? 'msc-wrap msa-cup' : 'msc-wrap',
-    fit: !manual,
+    className: "msc-wrap",
     mode: manual ? auto ? 'auto' : 'manual' : 'watch',
     attrs: {
       'data-msc-match': '',
@@ -334754,7 +333781,6 @@ function MonsucArena({
       className: "msc-buff"
     }, "✨ 特別な1話") : null),
     foe: foeOn ? {
-      cupDanger: manual,
       list: itemsB,
       rep: msaRepIds(itemsB, null),
       dist: f.d,
@@ -334801,7 +333827,6 @@ function MonsucArena({
     controls: React.createElement(React.Fragment, null, React.createElement("div", {
       ref: barRef
     }, showBar ? React.createElement(MsxManualBar, {
-      quick: true,
       opt: mm.pending,
       onPick: pick,
       onAuto: goAuto,
@@ -334819,9 +333844,9 @@ function MonsucArena({
       },
       onGo: () => setJudgeOk(true)
     }) : null, foeSheet != null && itemsB && typeof MsaTechSheet === 'function' ? React.createElement(MsaTechSheet, {
-      title: foeSheet === 'all' ? `${nm('B')}（相手）の技` : `${nm('B')}(相手)の${AMBW_DIST[foeSheet]}の技`,
+      title: `${nm('B')}(相手)の${AMBW_DIST[foeSheet]}の技`,
       list: itemsB,
-      d: foeSheet === 'all' ? null : foeSheet,
+      d: foeSheet,
       dist: f.d,
       rep: msaRepIds(itemsB, null),
       hitAt: hitAtB,
@@ -335138,8 +334163,6 @@ const MONSUC_RANK_SENT_KEY = 'mh_monsuc_rank_sent_v1';
 const MONSUC_RANK_QUEUE_KEY = 'mh_monsuc_rank_queue_v1';
 const MONSUC_RANK_PENDING_KEY = 'mh_monsuc_rank_pending_v1';
 const MONSUC_RANK_MIGRATED_KEY = 'mh_monsuc_rank_pending_migrated_v1';
-const MONSUC_RANK_PENDING_B4_KEY = 'mh_monsuc_rank_pending_beta4_v1';
-const MONSUC_RANK_SENT_B4_KEY = 'mh_monsuc_rank_sent_beta4_v1';
 const MONSUC_RANK_PENDING_MAX = 50;
 const MONSUC_RANK_SENT_MAX = 50;
 const MONSUC_RANK_QUEUE_MAX = 5;
@@ -335190,9 +334213,9 @@ const monsucRankLineageName = id => {
   const l = typeof MONSTER_LINEAGES !== 'undefined' && MONSTER_LINEAGES ? MONSTER_LINEAGES[id] : null;
   return l && l.name ? l.name : '？？？';
 };
-const monsucRankVersionOk = (beta, version) => {
-  if (beta === 4) return Number.isInteger(version) && version >= 10 && version <= 1000;
-  return [1, 2, 3].includes(beta) && Number.isInteger(version) && version >= 1 && version <= 9;
+const monsucRankEngineVersion = () => {
+  const S = typeof globalThis !== 'undefined' && globalThis ? globalThis['MONHERO_SUCCESS'] : null;
+  return S && Number.isInteger(S.VERSION) ? S.VERSION : 1;
 };
 const monsucRankMonOf = species => {
   if (typeof species !== 'string' || typeof ALL_PLAYER_MONSTERS === 'undefined' || !ALL_PLAYER_MONSTERS || typeof ALL_PLAYER_MONSTERS !== 'object') return null;
@@ -335240,21 +334263,19 @@ const monsucRankSentHas = (sentList, rawId) => {
   const t = monsucRankTailOf(rawId);
   return sentList.some(id => typeof id === 'string' && id.endsWith(`-${t}`));
 };
-const monsucRankSentKey = beta => beta === 4 ? MONSUC_RANK_SENT_B4_KEY : MONSUC_RANK_SENT_KEY;
-const monsucRankPendingKey = beta => beta === 4 ? MONSUC_RANK_PENDING_B4_KEY : MONSUC_RANK_PENDING_KEY;
-const monsucRankSentList = async beta => {
+const monsucRankSentList = async () => {
   try {
-    const v = await storeGet(monsucRankSentKey(beta), [], false);
+    const v = await storeGet(MONSUC_RANK_SENT_KEY, [], false);
     return Array.isArray(v) ? v.filter(x => typeof x === 'string').slice(-MONSUC_RANK_SENT_MAX) : [];
   } catch (_) {
     return [];
   }
 };
-const monsucRankMarkSent = async (runId, beta) => {
-  const list = await monsucRankSentList(beta);
+const monsucRankMarkSent = async runId => {
+  const list = await monsucRankSentList();
   if (list.includes(runId)) return;
   try {
-    await storeSet(monsucRankSentKey(beta), list.concat([runId]).slice(-MONSUC_RANK_SENT_MAX), false);
+    await storeSet(MONSUC_RANK_SENT_KEY, list.concat([runId]).slice(-MONSUC_RANK_SENT_MAX), false);
   } catch (_) {}
 };
 const monsucRankQueue = async () => {
@@ -335270,24 +334291,24 @@ const monsucRankQueueSave = async list => {
     await storeSet(MONSUC_RANK_QUEUE_KEY, list.slice(-MONSUC_RANK_QUEUE_MAX), false);
   } catch (_) {}
 };
-const monsucRankPendingList = async beta => {
+const monsucRankPendingList = async () => {
   try {
-    const v = await storeGet(monsucRankPendingKey(beta), [], false);
-    return Array.isArray(v) ? v.filter(x => x && typeof x === 'object' && typeof x.raw_id === 'string' && (!x.run_id || typeof x.run_id === 'string') && beta === 4 === (x.rank_beta === 4) && monsucRankVersionOk(x.rank_beta === undefined ? 1 : x.rank_beta, x.engine_version === undefined ? 1 : x.engine_version)).slice(-MONSUC_RANK_PENDING_MAX) : [];
+    const v = await storeGet(MONSUC_RANK_PENDING_KEY, [], false);
+    return Array.isArray(v) ? v.filter(x => x && typeof x === 'object' && typeof x.raw_id === 'string').slice(-MONSUC_RANK_PENDING_MAX) : [];
   } catch (_) {
     return [];
   }
 };
-const monsucRankPendingSave = async (list, beta) => {
+const monsucRankPendingSave = async list => {
   try {
-    await storeSet(monsucRankPendingKey(beta), list.slice(-MONSUC_RANK_PENDING_MAX), false);
+    await storeSet(MONSUC_RANK_PENDING_KEY, list.slice(-MONSUC_RANK_PENDING_MAX), false);
   } catch (_) {}
 };
-const monsucRankPendingDrop = async (rawId, beta) => {
+const monsucRankPendingDrop = async rawId => {
   const t = monsucRankTailOf(rawId);
-  const list = await monsucRankPendingList(beta);
+  const list = await monsucRankPendingList();
   const next = list.filter(x => monsucRankTailOf(x.raw_id) !== t);
-  if (next.length !== list.length) await monsucRankPendingSave(next, beta);
+  if (next.length !== list.length) await monsucRankPendingSave(next);
 };
 let monsucRankMigratedCache = false;
 const monsucRankMigrate = async () => {
@@ -335316,16 +334337,13 @@ const monsucRankMigrate = async () => {
 };
 const monsucRankPendingCount = async () => {
   await monsucRankMigrate();
-  return (await monsucRankPendingList()).length + (await monsucRankPendingList(4)).length;
+  return (await monsucRankPendingList()).length;
 };
-const monsucRankStatusOf = async (rawId, beta) => {
-  if (beta !== 4) await monsucRankMigrate();
+const monsucRankStatusOf = async rawId => {
+  if (monsucRankSentHas(await monsucRankSentList(), rawId)) return 'sent';
+  await monsucRankMigrate();
   const t = monsucRankTailOf(rawId);
-  for (const group of beta == null ? [1, 4] : [beta]) {
-    if (monsucRankSentHas(await monsucRankSentList(group), rawId)) return 'sent';
-    if ((await monsucRankPendingList(group)).some(x => monsucRankTailOf(x.raw_id) === t)) return 'pending';
-  }
-  return null;
+  return (await monsucRankPendingList()).some(x => monsucRankTailOf(x.raw_id) === t) ? 'pending' : null;
 };
 const MONSUC_RANK_B2_AIDS = Object.freeze(['mua']);
 const monsucRankB3Ok = run => {
@@ -335337,8 +334355,8 @@ const monsucRankB3Ok = run => {
   return false;
 };
 const monsucRankB3Rel = () => typeof msxBeta3Rel === 'function' && msxBeta3Rel();
-const monsucRankBetaNow = () => typeof msxBeta4Rel === 'function' && msxBeta4Rel() ? 4 : monsucRankB3Rel() ? 3 : 2;
-const monsucRankBetaTabs = () => [4, 3, 2, 1].slice(4 - monsucRankBetaNow());
+const monsucRankBetaNow = () => monsucRankB3Rel() ? 3 : 2;
+const monsucRankBetaTabs = () => monsucRankB3Rel() ? [3, 2, 1] : [2, 1];
 const MONSUC_RANK_APT = ['G', 'F', 'E', 'D', 'C', 'B', 'A', 'S', 'S+', 'SS', 'SS+', 'M'];
 const monsucRankRowOf = ({
   owner,
@@ -335348,13 +334366,11 @@ const monsucRankRowOf = ({
   colors,
   userName
 }) => {
-  if (!run || typeof run !== 'object' || run.rankInvalid === 1) return null;
+  if (!run || typeof run !== 'object') return null;
   if (!['done', 'lost'].includes(run.over) && run.retired !== true) return null;
   if (run.over === 'gameover') return null;
-  const beta = run.rankBeta === undefined ? 1 : run.rankBeta;
-  const version = run.v === undefined ? 1 : run.v;
-  if (!monsucRankVersionOk(beta, version)) return null;
-  if (beta === 3 || beta === 4) {
+  if (run.rankBeta === 4) return null;
+  if (run.rankBeta === 3) {
     if (!monsucRankB3Ok(run)) return null;
   } else {
     if (run.afit !== undefined) return null;
@@ -335401,8 +334417,8 @@ const monsucRankRowOf = ({
     lv: monsucRankClamp(Math.round(monsucRankNum(e.lv !== undefined ? e.lv : run.lv, 1)), 1, 99),
     loyal: monsucRankClamp(Math.round(monsucRankNum(e.loyal)), 0, 100),
     pop: monsucRankClamp(Math.round(monsucRankNum(e.pop !== undefined ? e.pop : run.pop)), 0, 100),
-    engine_version: version,
-    rank_beta: beta,
+    engine_version: monsucRankEngineVersion(),
+    rank_beta: run.rankBeta === 3 ? 3 : run.rankBeta === 2 ? 2 : 1,
     coach: typeof run.aid === 'string' && /^[a-z]{1,16}$/.test(run.aid) ? run.aid : null
   };
 };
@@ -335410,8 +334426,7 @@ const monsucRankPost = async (owner, key, row) => {
   const ac = typeof AbortController === 'function' ? new AbortController() : null;
   const timer = ac ? setTimeout(() => ac.abort(), MONSUC_RANK_TIMEOUT_MS) : null;
   try {
-    const rpc = row.rank_beta === 4 ? 'monsuc_rank_submit_beta4' : row.rank_beta === 3 ? 'monsuc_rank_submit_beta3' : row.rank_beta === 2 ? 'monsuc_rank_submit_beta2' : 'monsuc_rank_submit';
-    const r = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${rpc}`, {
+    const r = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${row.rank_beta === 3 ? 'monsuc_rank_submit_beta3' : row.rank_beta === 2 ? 'monsuc_rank_submit_beta2' : 'monsuc_rank_submit'}`, {
       method: 'POST',
       headers: SB_HEADERS,
       body: JSON.stringify({
@@ -335456,8 +334471,8 @@ const monsucRankSendPending = async (me, entry) => {
   if (!row.run_id) row.run_id = monsucRankRunId(me.owner, entry.raw_id);
   const r = await monsucRankPost(me.owner, me.key, row);
   if (r.ok) {
-    await monsucRankMarkSent(row.run_id, row.rank_beta);
-    await monsucRankPendingDrop(entry.raw_id, row.rank_beta);
+    await monsucRankMarkSent(row.run_id);
+    await monsucRankPendingDrop(entry.raw_id);
     return {
       ok: true,
       power: r.power,
@@ -335467,7 +334482,7 @@ const monsucRankSendPending = async (me, entry) => {
       lineage: row.lineage
     };
   }
-  if (['bad', 'over_cap', 'locked'].includes(r.reason)) await monsucRankPendingDrop(entry.raw_id, row.rank_beta);
+  if (['bad', 'over_cap', 'locked'].includes(r.reason)) await monsucRankPendingDrop(entry.raw_id);
   return {
     ok: false,
     reason: r.reason || 'network'
@@ -335508,14 +334523,13 @@ const monsucRankSubmit = async ({
       ok: false,
       reason: 'skip'
     };
-    const beta = draft.rank_beta;
-    if (beta !== 4) await monsucRankMigrate();
+    await monsucRankMigrate();
     const rawId = String(run.id);
-    if (monsucRankSentHas(await monsucRankSentList(beta), rawId)) return {
+    if (monsucRankSentHas(await monsucRankSentList(), rawId)) return {
       ok: false,
       reason: 'skip'
     };
-    const pending = await monsucRankPendingList(beta);
+    const pending = await monsucRankPendingList();
     let entry = pending.find(x => monsucRankTailOf(x.raw_id) === monsucRankTailOf(rawId));
     if (!entry) {
       entry = {
@@ -335523,7 +334537,7 @@ const monsucRankSubmit = async ({
         run_id: null,
         raw_id: rawId
       };
-      await monsucRankPendingSave(pending.concat([entry]), beta);
+      await monsucRankPendingSave(pending.concat([entry]));
     }
     const me = typeof masmonPvpSelf === 'function' ? await masmonPvpSelf(true) : null;
     if (!me) return {
@@ -335549,53 +334563,57 @@ const monsucRankSubmit = async ({
     };
   }
 };
-const monsucRankFlush = async preferredBeta => {
+const monsucRankFlush = async () => {
   try {
     if (!monsucRankOn()) return {
       ok: false,
       reason: 'off'
     };
     await monsucRankMigrate();
-    let me = null;
-    for (const group of preferredBeta === 4 ? [4, 1] : [1, 4]) {
-      const pending = await monsucRankPendingList(group);
-      if (!pending.length) continue;
-      const sent = await monsucRankSentList(group);
-      const rest = pending.filter(x => !(x.run_id && sent.includes(x.run_id)) && !monsucRankSentHas(sent, x.raw_id));
-      let changed = rest.length !== pending.length;
-      if (!me && rest.length && typeof masmonPvpSelf === 'function') me = await masmonPvpSelf(true);
-      let target = null;
-      if (me) {
-        for (const e of rest) {
-          if (e.run_id && !e.run_id.startsWith(`${me.owner}-`)) {
-            if (!e.held) {
-              e.held = true;
-              changed = true;
-            }
-            continue;
-          }
-          target = e;
-          break;
-        }
-      }
-      if (changed) await monsucRankPendingSave(rest, group);
-      if (!rest.length) continue;
-      if (!me) break;
-      if (!target) continue;
-      const r = await monsucRankSendPending(me, target);
-      return {
-        ...r,
-        left: await monsucRankPendingCount()
-      };
-    }
-    const left = await monsucRankPendingCount();
-    return left ? {
-      ok: false,
-      reason: 'no_id',
-      left
-    } : {
+    let pending = await monsucRankPendingList();
+    if (pending.length === 0) return {
       ok: true,
       left: 0
+    };
+    const sent = await monsucRankSentList();
+    const rest = pending.filter(x => !(x.run_id && sent.includes(x.run_id)) && !monsucRankSentHas(sent, x.raw_id));
+    if (rest.length !== pending.length) {
+      await monsucRankPendingSave(rest);
+      pending = rest;
+    }
+    if (pending.length === 0) return {
+      ok: true,
+      left: 0
+    };
+    const me = typeof masmonPvpSelf === 'function' ? await masmonPvpSelf(true) : null;
+    if (!me) return {
+      ok: false,
+      reason: 'no_id',
+      left: pending.length
+    };
+    let target = null;
+    let marked = false;
+    for (const e of pending) {
+      if (e.run_id && !e.run_id.startsWith(`${me.owner}-`)) {
+        if (!e.held) {
+          e.held = true;
+          marked = true;
+        }
+        continue;
+      }
+      target = e;
+      break;
+    }
+    if (marked) await monsucRankPendingSave(pending);
+    if (!target) return {
+      ok: false,
+      reason: 'no_id',
+      left: pending.length
+    };
+    const r = await monsucRankSendPending(me, target);
+    return {
+      ...r,
+      left: (await monsucRankPendingList()).length
     };
   } catch (_) {
     return {
@@ -335639,13 +334657,13 @@ const monsucRankViewOf = (lineage, beta) => {
   const lin = typeof lineage === 'string' && /^[A-Za-z_]{1,32}$/.test(lineage) ? lineage : null;
   return {
     lin,
-    view: (lin ? 'monsuc_rank_lineage' : 'monsuc_rank_all') + (beta === 4 ? '_beta4' : beta === 3 ? '_beta3' : beta === 2 ? '_beta2' : ''),
+    view: (lin ? 'monsuc_rank_lineage' : 'monsuc_rank_all') + (beta === 3 ? '_beta3' : beta === 2 ? '_beta2' : ''),
     where: lin ? `&lineage=eq.${lin}` : '',
     limit: lin ? MONSUC_RANK_LIMIT_LINEAGE : MONSUC_RANK_LIMIT_ALL
   };
 };
 const monsucRankReadTop = async ({
-  beta = monsucRankBetaNow(),
+  beta = 2,
   lineage = null
 } = {}) => {
   const {
@@ -335659,7 +334677,7 @@ const monsucRankReadTop = async ({
     if (top) break;
   }
   if (!top) return null;
-  const sent = (await monsucRankSentList(beta)).filter(id => /^[A-Za-z0-9_-]{1,64}-[A-Za-z0-9]{6,32}$/.test(id));
+  const sent = (await monsucRankSentList()).filter(id => /^[A-Za-z0-9_-]{1,64}-[A-Za-z0-9]{6,32}$/.test(id));
   return {
     rows: top.rows,
     total: top.total,
@@ -335667,7 +334685,7 @@ const monsucRankReadTop = async ({
   };
 };
 const monsucRankReadMine = async ({
-  beta = monsucRankBetaNow(),
+  beta = 2,
   lineage = null,
   sent = []
 } = {}) => {
@@ -335684,15 +334702,8 @@ const monsucRankReadMine = async ({
   }
   return m && m.rows[0] ? m.rows[0] : null;
 };
-const monsucRankReadRun = async (rawId, beta) => {
-  const sent = (await monsucRankSentList(beta)).filter(id => monsucRankSentHas([id], rawId));
-  return monsucRankReadMine({
-    beta,
-    sent
-  });
-};
 const monsucRankRead = async ({
-  beta = monsucRankBetaNow(),
+  beta = 2,
   lineage = null
 } = {}) => {
   const top = await monsucRankReadTop({
@@ -336273,7 +335284,7 @@ function MonsucRankScreen({
     className: "text-yellow-300 font-black"
   }, mine.place, "位")) : null), pendLeft > 0 && React.createElement("div", {
     className: "text-[11px] font-black text-amber-300 mt-1"
-  }, "全ての版で登録待ち ", pendLeft, "件")), React.createElement("div", {
+  }, "登録待ち ", pendLeft, "件")), React.createElement("div", {
     ref: listRef,
     className: "flex-1 overflow-y-auto px-3 py-2 space-y-1.5"
   }, !on && React.createElement("div", {
@@ -336305,7 +335316,7 @@ function MonsucRankScreen({
     className: "block text-[16px] font-black text-white"
   }, "まだだれも載っていません"), React.createElement("span", {
     className: "block text-[13px] font-bold text-slate-300"
-  }, beta === monsucRankBetaNow() ? '育て終えると、ここに載ります' : `β${beta}で始めた育成の記録です`)), on && !loading && failed && data && React.createElement("div", {
+  }, "育て終えると、ここに載ります")), on && !loading && failed && data && React.createElement("div", {
     className: "flex items-center justify-center gap-2 rounded-xl border border-amber-400/50 bg-amber-900/30 px-3 py-2 text-[12px] font-bold text-amber-200"
   }, "新しい順位を読めませんでした", React.createElement("button", {
     type: "button",
@@ -336328,7 +335339,7 @@ function MonsucRankScreen({
   }, React.createElement("ul", {
     className: "space-y-2 text-[13px] font-bold leading-relaxed text-slate-100",
     style: typeof JA_LABEL_STYLE !== 'undefined' ? JA_LABEL_STYLE : undefined
-  }, React.createElement("li", null, "育て終えたモンスターが、育てたときの総合力で並びます"), monsucRankBetaNow() === 4 && React.createElement("li", null, "β4から、編成の仲間の高い能力が次の育成に与える効果が緩やかになりました。順位は育成を始めた版ごとに分かれます。以前の記録はβ3・β2・β1で見られます。"), React.createElement("li", null, "育てたモンスターごとに全部載ります(同じ人が何体でも)"), React.createElement("li", null, "助手マスモンのランキングとは別です"), React.createElement("li", null, "血統は、モンスターの種類のまとまりです"))), lineagePickerOpen && React.createElement(MonsucRankLineageSheet, {
+  }, React.createElement("li", null, "育て終えたモンスターが、育てたときの総合力で並びます"), React.createElement("li", null, "育てたモンスターごとに全部載ります(同じ人が何体でも)"), React.createElement("li", null, "助手マスモンのランキングとは別です"), React.createElement("li", null, "血統は、モンスターの種類のまとまりです"))), lineagePickerOpen && React.createElement(MonsucRankLineageSheet, {
     lineages: lineages,
     tab: tab,
     lineage: lineage,
