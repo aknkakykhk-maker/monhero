@@ -35,6 +35,19 @@
 // 迷ったら「公開初日に遊ぶ人がこれを読んで意味が分かるか」で決める。
 const CHANGELOG = [
   {
+    date: "2026-12-22 06:30", type:'content', group:'rhythm', status:'new',
+    title:'新曲「Beyond the Falling Sky」を追加しました',
+    image:'images/song-art/beyond-the-falling-sky.jpg?v=6e4c6cd9203c',
+    items:[
+      'モンヒロビートに「Beyond the Falling Sky」（4分59秒）を追加しました。',
+      '静かな始まりから少しずつ速さを増していく曲です。後半のいちばん強い山ではCHAIN SLIDEも流れてきます。',
+      'レベルは EASY Lv.9 ／ NORMAL Lv.12 ／ HARD Lv.17 ／ EXPERT Lv.25 ／ MASTER Lv.32 ／ HELL Lv.39 です。',
+      'ノーツ数は 573 ／ 665 ／ 903 ／ 1082 ／ 1240 ／ 1212 です。',
+      '曲選びかビートP交換所の「曲」から、ビートP500で購入できます。',
+    ],
+    assistantNotice:{ id:'update_notice_beyond_the_falling_sky_v1', type:'content' },
+  },
+  {
     date: "2026-12-22 04:10", type:'update', group:'rhythm', title:'モンヒロビートの「月蝕」でレーンの光や同時押しの描画を軽くしました', status:'new', helpId:'rhythm-options',
     items:[
       '「月蝕」と「月蝕（固定）」で、背景や押したレーンの光を描く範囲を絞りました。光の強さや指を離したときの消え方はそのままです。',
@@ -49,19 +62,6 @@ const CHANGELOG = [
       'WebGLではノーツと叩いたときの光をまとめて描き、画面の外に出た絵や光の届かない場所のぼかしを省くようにしました。',
       '視点が動く場面で、スライドの帯のつなぎ目を二度計算する手間を省きました。道の傾きや視点の動き、叩くタイミングは変わりません。',
     ],
-  },
-  {
-    date: "2026-12-22 01:43", type:'content', group:'rhythm', status:'new',
-    title:'新曲「Beyond the Falling Sky」を追加しました',
-    image:'images/song-art/beyond-the-falling-sky.jpg?v=6e4c6cd9203c',
-    items:[
-      'モンヒロビートに「Beyond the Falling Sky」（4分59秒）を追加しました。',
-      '静かな始まりから少しずつ速さを増していく曲です。後半のいちばん強い山ではCHAIN SLIDEも流れてきます。',
-      'レベルは EASY Lv.9 ／ NORMAL Lv.12 ／ HARD Lv.17 ／ EXPERT Lv.25 ／ MASTER Lv.32 ／ HELL Lv.39 です。',
-      'ノーツ数は 573 ／ 665 ／ 903 ／ 1082 ／ 1240 ／ 1212 です。',
-      '曲選びかビートP交換所の「曲」から、ビートP500で購入できます。',
-    ],
-    assistantNotice:{ id:'update_notice_beyond_the_falling_sky_v1', type:'content' },
   },
   {
     date: "2026-12-21 23:11", seenAliases:['update-1bjb7o7','update-cxl5eg'], type:'update', group:'rhythm', title:'モンヒロビートの「月蝕」で道の奥行きと手元の光を見直し、視点演出を選べるようにしました', status:'new', helpId:'rhythm-options',
