@@ -14679,7 +14679,7 @@ const rhythmPrepareActive=()=>rhythmPreparePreference()!=='off';
 // 端末の「動きを減らす」は未設定のときの初期値にだけ反映する。選び直したらその値を使う。
 const RHYTHM_INITIAL_LANE_STYLE=typeof window!=='undefined'&&window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches
   ?'ECLIPSE_STILL':'ECLIPSE';
-const RHYTHM_ECLIPSE_ART='images/rhythm-look/eclipse.webp?v=249e95fcef39';
+const RHYTHM_ECLIPSE_ART='images/rhythm-look/eclipse.webp?v=e609b905544a';
 const rhythmEclipseOn=settings=>settings?.laneStyle!=='CLASSIC';
 // 演奏・鑑賞・観戦で共通。軽量モードや演出量を変えても選んだ描画方式を守る。
 const rhythmEclipseCanMove=settings=>rhythmEclipseOn(settings)&&settings?.laneStyle!=='ECLIPSE_STILL';
