@@ -11,6 +11,24 @@
 - 演出を測る検査: https://github.com/aknkakykhk-maker/monhero/blob/main/tools/mode/rhythm-scroll-fx-check.js
 - 曲と譜面のデータ: monster-hero/data/rhythm-mode.js(約8.6MB。全部読まず、要る曲だけ取り出す)
 
+■先に、譜面に関わる決まりと道具を全部学んでください(社長「譜面関係の全てのデータを学習させて」)
+読む順番のおすすめ。全部 main の物です(開けなかったら、そう言ってください)。
+1. 譜面の道具の決まり: https://github.com/aknkakykhk-maker/monhero/blob/main/tools/mode/CLAUDE.md
+2. 新曲の手順(譜面の作り方・難易度の割り振り・Lv. の狙い方・手の決まり・流れの速さ 6-3・チェインスライド): https://github.com/aknkakykhk-maker/monhero/blob/main/.claude/skills/rhythm-song-add/SKILL.md
+3. 譜面を描く道具の地図: https://github.com/aknkakykhk-maker/monhero/blob/main/tools/mode/CHART_DRAWERS.md
+4. 譜面の生成ツールの歩み(Rev.38 など・前後の比べの絵つき): https://github.com/aknkakykhk-maker/monhero/blob/main/docs/progress/beat-chart-tools/README.md ・ https://github.com/aknkakykhk-maker/monhero/blob/main/docs/progress/beat-chart-tools/REV38.md ・ https://github.com/aknkakykhk-maker/monhero/blob/main/docs/progress/beat-chart-tools/REV38-HELL.md ・ https://github.com/aknkakykhk-maker/monhero/blob/main/docs/progress/beat-chart-tools/NEXT-PLAN.md
+5. 手の決まり(指が届くか・持ち替え・交差): https://github.com/aknkakykhk-maker/monhero/blob/main/tools/mode/rhythm-chart-hand-rules.js
+6. 譜面の点検(社長が「理不尽」と言った物を見つける): https://github.com/aknkakykhk-maker/monhero/blob/main/tools/mode/rhythm-chart-audit.js
+7. Lv. の計算: https://github.com/aknkakykhk-maker/monhero/blob/main/tools/mode/rhythm-chart-level.js ・ https://github.com/aknkakykhk-maker/monhero/blob/main/tools/mode/rhythm-hell-level.js ・ https://github.com/aknkakykhk-maker/monhero/blob/main/tools/mode/rhythm-level-combined-report.js
+8. 流れの速さの演出の良い例・悪い例: https://github.com/aknkakykhk-maker/monhero/blob/main/docs/progress/beat/scroll-fx-good-bad-2026-12-05/README.md ・ 検査 https://github.com/aknkakykhk-maker/monhero/blob/main/tools/mode/rhythm-scroll-fx-check.js
+9. 社長の決めごと(ビート部・譜面に関わる行を窓口が抜き出した物):
+   - ビート部の決めごと: https://github.com/aknkakykhk-maker/monhero/blob/chappy/beat-quest-handoff/docs/progress/beat-quest-handoff/requests/level-scrollfx-learn-20261221/beat-decisions.md
+   - 台帳から「譜面・ノーツ・HELL・Lv.・流れ・スライド・長押し・空中」を含む行の全部: https://github.com/aknkakykhk-maker/monhero/blob/chappy/beat-quest-handoff/docs/progress/beat-quest-handoff/requests/level-scrollfx-learn-20261221/chart-decisions-all.md
+10. 曲と譜面のデータ: monster-hero/data/rhythm-mode.js(約8.6MB)。全部は読まず、比べたい曲だけ取り出す。手本の6曲とボス曲は必ず見る。
+11. 前にぽっけが作った DEINOS PHAINEIN の読み取りと HELL 試作: https://github.com/aknkakykhk-maker/monhero/blob/chappy/beat-quest-handoff/docs/progress/beat-quest-handoff/requests/deinos-phainein-reference-20261221-pocke.md ・ https://github.com/aknkakykhk-maker/monhero/blob/chappy/beat-quest-handoff/docs/progress/beat-quest-handoff/requests/deinos-phainein-pocke-hell91-confirmed-20261221-1633.md
+
+学んだあと、案の頭に「学んだ物の一覧と、案に効いた決めごと(台帳の行の番号)」を書いてください。
+
 ■案に入れてほしいこと
 1. 何を数えるか: 止まる・戻る・一気に来る・だんだん変わる、のそれぞれで「目で読む難しさ」をどう数にするか(例: 演出の最中・直後0.3秒に叩くノーツの数と、その時の流れの倍率)。理不尽な演出(決まりの外)を高く数えて得をさせない作りにする。
 2. どこに足すか: 今の S(速さ・密度)・C(段取り)のどちらに、どの重みで足すか。地上5段と HELL の両方。
