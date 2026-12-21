@@ -62,10 +62,10 @@
 | parallel-build-check-20261220-codex12 | コーデックス12 | codex-12-compile-parallel | ae3b1f4c3f526d38911aa1685bdd2cfa79ecd03f | 2026-12-20 20:46 | 2026-12-21 08:03 | 準備済み | 未作成 | 06:42の返事で再開。ビルド内の4検査を並行。手元389本合格。順番で最新mainに合わせ再検査。クリスマス優先。 |
 | ci-prepare-checkout-20261220-codex12 | コーデックス12 | codex-12-checkout-overlap | 6e8b5fed4ec5c8a8f71d29281c74a2e359efb4b2 | 2026-12-20 21:05 | 2026-12-21 08:03 | 準備済み | 未作成 | 06:42の返事で再開。残りのファイルの取得と準備を並行。手元376本合格。順番で最新mainに合わせ再検査。クリスマス優先。 |
 | pr-weighted-shards-20261220-codex12 | コーデックス12 | codex-12-shard-time | d4872c13f7a3a8e9a577be923dc652e02532a683 | 2026-12-20 21:22 | 2026-12-21 08:03 | 準備済み | 未作成 | 06:42の返事で再開。4台の分担を所要時間に合わせる。手元377本合格。順番で最新mainに合わせ再検査。クリスマス優先。 |
-| merge-batch-1221-01 | マージ係(クロード・社長の決め「まとめて入れる」) | claude/merge-batch-1221-01 | 18c30723403a540d58da753c27cd5366b72011d8 | 2026-12-21 08:37 | 2026-12-21 08:37 | 処理中 | [#10416](https://github.com/aknkakykhk-maker/monhero/pull/10416) | まとめ1回目: #10412・#10382・#10405。手元453本(NG2本は同時実行の揺れと手元だけ)。CI待ち |
 | pr-10412-mode-layout-check | マージ係(クロード・窓口の指示) | claude/beat-main-layout-fix-1221 | 8db973af24311ce423129a58f61c0d9791690a0c | 2026-12-21 06:47 | 2026-12-21 08:41 | 保留 | [#10412](https://github.com/aknkakykhk-maker/monhero/pull/10412) | まとめ #10416(merge-batch-1221-01)に入れた。単独では送らない |
 | pr-10382-beat-free-people | マージ係(クロード・窓口の指示で引受) | claude/beat-free-people-1220 | 570dad9d31aea71310e3bf61e0566a776d84629d | 2026-12-20 20:53 | 2026-12-21 08:41 | 保留 | [#10382](https://github.com/aknkakykhk-maker/monhero/pull/10382) | まとめ #10416(merge-batch-1221-01)に入れた。単独では送らない |
 | checks-history-parallel-20261220-codex12 | コーデックス12 | codex-12-history-parallel | 3bfe9e391a2d600faa7e87f688441947f7f7f8bc | 2026-12-20 20:17 | 2026-12-21 08:41 | 保留 | [#10405](https://github.com/aknkakykhk-maker/monhero/pull/10405) | まとめ #10416(merge-batch-1221-01)に入れた。単独では送らない |
+| merge-batch-1221-01 | マージ係(クロード・社長の決め「まとめて入れる」) | claude/merge-batch-1221-01 | 18c30723403a540d58da753c27cd5366b72011d8 | 2026-12-21 08:37 | 2026-12-21 09:36 | 保留 | [#10416](https://github.com/aknkakykhk-maker/monhero/pull/10416) | CI 5/6 成功。success-layout が main でも NG8件・903秒で必ず時間切れ。直し待ち(窓口へ判断を上げた)。処理中を空ける |
 
 ## 12月22日朝の切り替えに備えた控え（コーデックス12）
 
