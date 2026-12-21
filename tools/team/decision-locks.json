@@ -325,7 +325,7 @@
       "検査": [
         {
           "file": "tools/team/team-tools-check.js",
-          "ことば": "立ち上がりで読む量は 60KB 未満"
+          "ことば": "立ち上がりで読む量は 40KB 未満"
         },
         {
           "file": "tools/rules-index-check.js",

@@ -13,13 +13,15 @@
 // 【なぜあるか】(2026-12-22 台帳 r1222-008)
 // 同じ仕事を2つの会話がやっていた(1日に3回)・会話を替えたのに止めた会話へ知らせが行き続けた・「社長の合図待ち」の思い込みで
 // 準備済みの物が何時間も止まった。main のファイルだと PR が入るまでほかの会話から見えないので、引き継ぎの枝に置く。
-// 書き込みは GitHub の「読んだ時の版と同じときだけ書ける」形(sha つき PUT)。先に誰かが書いていたら、読み直して確かめ直す。
+// 書き込みは通常の早送り push だけ。先に誰かが書いていたら push が断られるので、読み直して確かめ直す。
 'use strict';
 const { spawnSync } = require('child_process');
-const { loadRouting } = require('./lib');
+const fs = require('fs');
+const path = require('path');
+const { ROOT, loadRouting } = require('./lib');
 
-const REPO = process.env.MH_BOARD_REPO || 'aknkakykhk-maker/monhero';
 const BRANCH = process.env.MH_BOARD_BRANCH || 'chappy/beat-quest-handoff';
+// 検査だけが使う: MH_BOARD_BRANCH・MH_BOARD_REMOTE・MH_BOARD_DIR(ふだんは付けない)
 const FILE = 'docs/progress/beat-quest-handoff/board.json';
 const EMPTY = () => ({ 役: {}, 仕事: [] });
 const SAME = 0.6; // 題の似ている割合がこれ以上なら「同じ仕事かもしれない」
@@ -86,28 +88,46 @@ function line(j) {
   return `${j['番号']} [${j['状態']}] ${j.id ? j.id + ' ' : ''}${j['仕事']}(${j['担当']}・${j['更新']})${w}`;
 }
 
-// GitHub とのやりとり。put は、読んだ時の sha と違えば 'conflict' を返す
-function github() {
-  const call = (args, input) => { const r = spawnSync('gh', ['api', ...args], { encoding: 'utf8', input, timeout: 60000, maxBuffer: 16 * 1024 * 1024 }); return { ok: r.status === 0, out: r.stdout || '', err: `${r.stderr || ''}${r.error ? r.error.message : ''}` }; };
-  const route = `repos/${REPO}/contents/${FILE}`;
+// 引き継ぎの枝とのやりとり。作業中のリポジトリには触らず、tools/out/ の小さな置き場で、表のファイルだけを差し替えたコミットを作って
+// 通常の早送り push をする(強制 push はしない)。put は、読んだあとに誰かが枝へ push していたら 'conflict' を返す
+function handoffBranch() {
+  const dir = process.env.MH_BOARD_DIR || path.join(ROOT, 'tools', 'out', 'board.git');
+  const ref = `refs/board/p${process.pid}`;
+  const git = (args, opt = {}) => { const r = spawnSync('git', ['--git-dir', dir, ...args], { encoding: 'utf8', timeout: 60000, maxBuffer: 16 * 1024 * 1024, ...opt }); return { ok: r.status === 0, out: String(r.stdout || '').trim(), err: `${r.stderr || ''}${r.error ? r.error.message : ''}`.trim().slice(0, 300) }; };
+  const must = (args, opt) => { const r = git(args, opt); if (!r.ok) throw new Stop(`受け持ちの表の git が止まりました(${args[0]}): ${r.err}`); return r.out; };
+  const url = () => { if (process.env.MH_BOARD_REMOTE) return process.env.MH_BOARD_REMOTE; const r = spawnSync('git', ['remote', 'get-url', 'origin'], { cwd: ROOT, encoding: 'utf8' }); if (r.status !== 0) throw new Stop('origin の場所が分かりません'); return r.stdout.trim(); };
   return {
     get() {
-      const r = call([`${route}?ref=${encodeURIComponent(BRANCH)}`]);
-      if (r.ok) { const f = JSON.parse(r.out); return { sha: f.sha, table: JSON.parse(Buffer.from(f.content, 'base64').toString('utf8')) }; }
-      if (/HTTP 404/.test(r.err)) {
-        // 「表がまだ無い」と「枝が読めない」を分ける(読めないのに空の表で上書きしない)
-        if (!call([`repos/${REPO}/branches/${encodeURIComponent(BRANCH)}`]).ok) throw new Stop(`引き継ぎの枝 ${BRANCH} が読めません`);
-        return { sha: '', table: EMPTY() };
+      // 初めての置き場作り。同時に作り始めても壊れないように、何度打っても同じになる命令だけを使う
+      if (!git(['config', 'remote.origin.url']).out) { fs.mkdirSync(path.dirname(dir), { recursive: true }); git(['init', '-q', '--bare', dir]); git(['config', 'remote.origin.url', url()]); }
+      // 同じ箱の中で2つ同時に打つと、置き場の鍵を取り合って断られる。その時だけ少し待って打ち直す
+      let got;
+      for (let i = 0; i < 6; i++) {
+        got = git(['fetch', '-q', '--depth=1', '--filter=blob:none', 'origin', `+refs/heads/${BRANCH}:${ref}`]);
+        if (got.ok || !/shallow file has changed|shallow\.lock|\.lock'|cannot lock ref|could not lock config|does not appear to be a git repository|not a git repository/i.test(got.err)) break;
+        Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 300 + 200 * i);
       }
-      throw new Stop(`受け持ちの表を取り寄せられません: ${r.err.trim().slice(0, 200)}`);
+      if (!got.ok) throw new Stop(`引き継ぎの枝 ${BRANCH} を取り寄せられません: ${got.err}`);
+      const sha = must(['rev-parse', ref]);
+      git(['update-ref', '-d', ref]);
+      // 「表がまだ無い」は枝の一覧で確かめる(読めなかったのに空の表で上書きしない)
+      if (!must(['ls-tree', '--name-only', sha, '--', FILE])) return { sha, table: EMPTY() };
+      try { return { sha, table: JSON.parse(must(['show', `${sha}:${FILE}`])) }; } catch (e) { if (e instanceof Stop) throw e; throw new Stop('受け持ちの表が JSON として読めません(窓口へ)'); }
     },
     put(table, sha, message) {
-      const body = { message, branch: BRANCH, content: Buffer.from(JSON.stringify(table, null, 1) + '\n').toString('base64') };
-      if (sha) body.sha = sha;
-      const r = call(['-X', 'PUT', route, '--input', '-'], JSON.stringify(body));
-      if (r.ok) return 'ok';
-      if (/HTTP (409|422)/.test(r.err)) return 'conflict';
-      throw new Stop(`受け持ちの表に書けません: ${r.err.trim().slice(0, 200)}`);
+      const env = { ...process.env, GIT_INDEX_FILE: path.join(dir, `index-${process.pid}`) };
+      for (const k of ['AUTHOR', 'COMMITTER']) { env[`GIT_${k}_NAME`] = env[`GIT_${k}_NAME`] || 'monhero board'; env[`GIT_${k}_EMAIL`] = env[`GIT_${k}_EMAIL`] || 'noreply@anthropic.com'; }
+      try {
+        must(['read-tree', sha], { env });
+        const blob = must(['hash-object', '-w', '--stdin'], { input: JSON.stringify(table, null, 1) + '\n' });
+        must(['update-index', '--add', '--cacheinfo', `100644,${blob},${FILE}`], { env });
+        const tree = must(['write-tree', '--missing-ok'], { env });
+        const commit = must(['commit-tree', tree, '-p', sha, '-m', message], { env });
+        const r = git(['push', '-q', 'origin', `${commit}:refs/heads/${BRANCH}`]);
+        if (r.ok) return 'ok';
+        if (/non-fast-forward|fetch first|stale info|cannot lock ref|failed to update ref/i.test(r.err)) return 'conflict';
+        throw new Stop(`受け持ちの表を push できません: ${r.err}`);
+      } finally { fs.rmSync(env.GIT_INDEX_FILE, { force: true }); }
     },
   };
 }
@@ -145,7 +165,7 @@ function parse(argv) {
   return { pos, o };
 }
 
-function run(cmd, argv, io = github()) {
+function run(cmd, argv, io = handoffBranch()) {
   const { pos, o } = parse(argv);
   if (cmd === 'who' && pos[0] === 'set') return change(io, 'role', { role: pos[1], session: pos[2], name: o.name }, o);
   if (cmd === 'who') {

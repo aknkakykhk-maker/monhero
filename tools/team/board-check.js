@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// 受け持ちの表の道具(board.js)が、同じ仕事の二重取り・待つ相手の無い止め・競合での上書きを止めるかを確かめる。GitHub にはつながない。
+// 受け持ちの表の道具(board.js)が、同じ仕事の二重取り・待つ相手の無い止め・競合での上書きを止めるかを確かめる。GitHub にはつながず、手元に作った偽の枝へ本当に push する。
 //   node tools/team/board-check.js
 'use strict';
 const B = require('./board');
@@ -62,5 +62,32 @@ ok(stops(() => B.run('who', ['set', '検査係', 'けんさ'], r)) && stops(() =
 ok(B.run('who', ['窓口'], { get: () => { throw new Error('つながない'); } }).includes(require('./lib').loadRouting()['窓口の会話']), '窓口は手元の routing.json から答えること');
 ok(stops(() => B.run('who', ['いない役'], r), /まだ表にありません/), '無い役は、ある役を並べて止まること');
 
+// 本当の git で: 手元の偽の origin に、2つの会話が同時に書く。どちらも残り、枝のほかのファイルは変わらない
+const fs = require('fs'), os = require('os'), path = require('path');
+const { spawnSync, spawn } = require('child_process');
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'mh-board-'));
+const sh = (args, opt) => { const r = spawnSync('git', args, { cwd: tmp, encoding: 'utf8', ...opt }); if (r.status !== 0) throw new Error(`git ${args[0]}: ${r.stderr}`); return r.stdout.trim(); };
+const origin = path.join(tmp, 'origin.git'), seed = path.join(tmp, 'seed');
+sh(['init', '-q', '--bare', origin]); sh(['-C', origin, 'config', 'uploadpack.allowFilter', 'true']); sh(['init', '-q', seed]);
+fs.writeFileSync(path.join(seed, 'ほかの資料.md'), 'そのまま\n');
+sh(['-C', seed, 'add', '-A']); sh(['-C', seed, '-c', 'user.name=t', '-c', 'user.email=t@example.com', '-c', 'commit.gpgsign=false', 'commit', '-q', '-m', 'はじめ']);
+sh(['-C', seed, 'push', '-q', origin, 'HEAD:refs/heads/handoff']);
+const env = { ...process.env, MH_BOARD_BRANCH: 'handoff', MH_BOARD_REMOTE: `file://${origin}`, MH_BOARD_DIR: path.join(tmp, 'board.git') };
+const go = (...a) => new Promise(done => { const c = spawn('node', [path.join(__dirname, 'board.js'), ...a], { env }); let o = ''; c.stdout.on('data', d => { o += d; }); c.stderr.on('data', d => { o += d; }); c.on('close', code => done({ code, o })); });
+(async () => {
+  const both = await Promise.all([go('take', '夜の検査の直し', '--as', 'a'), go('take', '更新履歴の文の直し', '--as', 'b')]);
+  ok(both.every(x => x.code === 0), `同時の別の仕事が、どちらも書けること: ${both.map(x => x.o).join(' / ')}`);
+  const rival = await Promise.all([go('take', '地図の縮みを直す', '--as', 'c'), go('take', '地図の縮みを直す', '--as', 'd')]);
+  ok(rival.filter(x => x.code === 0).length === 1, `同時の同じ仕事は、1つだけが取れること: ${rival.map(x => x.o).join(' / ')}`);
+  const names = sh(['-C', origin, '-c', 'core.quotepath=off', 'ls-tree', '-r', '--name-only', 'handoff']).split('\n');
+  ok(names.length === 2 && names.includes('ほかの資料.md'), '枝のほかのファイルが消えないこと');
+  ok(JSON.parse(sh(['-C', origin, 'show', 'handoff:docs/progress/beat-quest-handoff/board.json']))['仕事'].length === 3, '書いた仕事が全部残ること');
+  env.MH_BOARD_BRANCH = 'nai';
+  ok((await go('take', '無い枝', '--as', 'e')).code === 1, '枝が読めないときは、空の表を作らず止まること');
+  fs.rmSync(tmp, { recursive: true, force: true });
+  finish();
+})().catch(e => { console.error('NG: 検査そのものが動きません: ' + e.message); process.exit(1); });
+function finish() {
 if (problems.length) { console.error(`NG: 受け持ちの表の道具に ${problems.length} 件の問題`); for (const p of problems) console.error('  - ' + p); process.exit(1); }
 console.log('OK: 受け持ちの表(二重取り・待つ相手の無い止め・同時の書き込み・役の引き直し)');
+}

@@ -153,7 +153,7 @@
 | 表は PNG で見せる | 台帳・手引き | 残す | 社長の決め | フック hq-table-as-image | docs/rules/DECISIONS_NOW.md |
 | 止め絵の5つの点検 | REQUEST_TRACKING・手引き | 残す | 社長の決め | still | docs/depts/hq.md |
 | カゲあつくんに先に見てもらう | 台帳・手引き | 聞く | 今も動いているか分からない。答えが出るまで残す | 人 | docs/rules/DECISIONS_NOW.md |
-| 同時に進める仕事は3〜5つ | 台帳・手引き | 聞く | 今は10以上の会話が動いている。答えが出るまで残す | 人 | docs/rules/DECISIONS_NOW.md |
+| 同時に進める仕事は3〜5つ | 台帳・手引き | 聞く | 最近はもっと多くの会話が動いているように見える。答えが出るまで残す | 人 | docs/rules/DECISIONS_NOW.md |
 | 20時を過ぎたら数を減らす | 台帳・手引き | 聞く | 「モンサクを優先」は β4 の取り下げで外した。数を減らす方は答えが出るまで残す | 人 | docs/rules/DECISIONS_NOW.md |
 | 残り作業のページ | 台帳 | 聞く | 今も見ているか分からない。答えが出るまで残す | 人 | docs/rules/DECISIONS_NOW.md |
 | 「β公開待ち」の置き場 | 台帳 | やめる | β4 を取り下げた(r1221-001) | — | — |
