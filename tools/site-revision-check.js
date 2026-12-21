@@ -5,7 +5,7 @@ const fs=require('node:fs');
 const path=require('node:path');
 const os=require('node:os');
 const {execFileSync}=require('node:child_process');
-const {source}=require('./site-proof');
+const {source,migrationSources}=require('./site-proof');
 const {compare}=require('./site-shards');
 const temp=fs.mkdtempSync(path.join(os.tmpdir(),'mh-site-test-'));
 const dir=path.join(temp,'repo');
@@ -47,6 +47,14 @@ try {
   assert.throws(()=>source(html.replace('>1</script>','><style>html{}</style></script>')),/装飾/);
   const template=source(html);
   assert.ok(template.includes('color:white') && !template.includes('012345'));
+  const legacy=html.replace('\n<script id="mh-rhythm-counts">1</script>','');
+  const earlier=legacy.replace('var GAME_CHUNKS = [["a"]];','');
+  assert.deepEqual(migrationSources(earlier,earlier),[earlier,earlier]);
+  assert.deepEqual(migrationSources(legacy.replace('white','blue'),legacy),
+    [template.replace('white','blue'),template]);
+  assert.throws(()=>source(legacy),/印が不明/);
+  assert.throws(()=>migrationSources(legacy,html),/印が不明/);
+  assert.throws(()=>migrationSources(earlier,legacy),/印が不明/);
   assert.throws(()=>source(html+html));
   assert.throws(()=>source(html.replace('GAME_CHUNKS','?')));
   assert.throws(()=>clock.fromStamp('2026-02-31 13:00'));

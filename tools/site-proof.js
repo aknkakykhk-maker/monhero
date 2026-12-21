@@ -22,6 +22,17 @@ function fixedFor(dir) {
 const fixed = fixedFor(root);
 const generated = name => chunks.test(name) || fixed.includes(name);
 function source(input) {
+  return normalize(input,true);
+}
+// 移行前の2つの版だけを比べる。変更がない場合は、現在の印がまだ無い古いHTMLもそのまま統合できる。
+function migrationSources(head,base) {
+  if (head===base) return [head,base];
+  const pair=[head,base];
+  // 曲数の埋め込みを始める前の版。片方だけ印がない場合は通常どおり止める。
+  const counts=pair.some(html=>html.includes('mh-rhythm-counts'));
+  return pair.map(html=>normalize(html,counts));
+}
+function normalize(input,counts) {
   function replaceOne(text, re, replacement) {
     assert.equal((text.match(re) || []).length, 1, 'HTML の印が不明です ' + re);
     return text.replace(re, replacement);
@@ -32,7 +43,7 @@ function source(input) {
   text = replaceOne(text, /^var GAME_BUILD = '[a-f0-9]{12}';$/gm, "var GAME_BUILD = '000000000000';");
   text = replaceOne(text, /^window\.__mhBuildDate = '\d{4}-\d\d-\d\d \d\d:\d\d';$/gm,
     "window.__mhBuildDate = '0000-00-00 00:00';");
-  text = replaceOne(text, /\n<script id="mh-rhythm-counts">[\s\S]*?<\/script>/g, '');
+  if (counts) text = replaceOne(text, /\n<script id="mh-rhythm-counts">[\s\S]*?<\/script>/g, '');
   text = text.replace(/(<script src="data\/[^"?]+\.js\?v=|<link rel="stylesheet" href="tailwind\.css\?v=)[0-9a-f]{12}"/g,
     (_, prefix) => prefix + '000000000000"');
   const styles = html => html.match(/<style[^>]*>[\s\S]*?<\/style>/g);
@@ -96,5 +107,5 @@ async function main([task,file,dir='.']) {
   console.log('照合表',createHash('sha256').update(JSON.stringify(actual)).digest('hex'));
   console.log('対象',Object.keys(actual.files).length,'件',actual.bytes,'バイト / 生成物',actual.count,'件',actual.derived,'バイト');
 }
-module.exports = {source, generated, digest, fixed, fixedFor, chunks, listSite};
+module.exports = {source, migrationSources, generated, digest, fixed, fixedFor, chunks, listSite};
 if (require.main === module) main(process.argv.slice(2)).catch(e=>{console.error(e);process.exitCode=1;});

@@ -4,17 +4,17 @@ const fs = require('node:fs');
 const path = require('node:path');
 const {execFileSync,spawnSync} = require('node:child_process');
 const assert = require('node:assert/strict');
-const {source} = require('./site-proof');
+const {migrationSources} = require('./site-proof');
 const git = (...args) => execFileSync('git',args,{encoding:'utf8',maxBuffer:8<<20});
 const sha = ref => git('rev-parse','--verify','--end-of-options',ref+'^{commit}').trim();
-const old = ref => source(git('show',ref+':monster-hero/index.html'));
+const old = ref => git('show',ref+':monster-hero/index.html');
 function propose(main='origin/main') {
   const head = sha('HEAD'), incoming = sha(main);
   const base = git('merge-base',head,incoming).trim();
   const template = 'tools/site-source.html';
   assert.ok(!git('ls-tree',head,'--',template),'移行済みの枝です');
   assert.ok(!git('status','--porcelain'),'先に未記録の変更を確認してください');
-  const inputs = [old(head),old(base),git('show',incoming+':'+template)];
+  const inputs = [...migrationSources(old(head),old(base)),git('show',incoming+':'+template)];
   fs.mkdirSync('tools/out',{recursive:true});
   const dir=fs.mkdtempSync('tools/out/site-migrate-');
   const paths = ['作業枝','共通の版','取り込み先'].map((name,i)=>{
