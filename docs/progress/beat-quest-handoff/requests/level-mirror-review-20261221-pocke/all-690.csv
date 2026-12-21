@@ -1,0 +1,691 @@
+曲名,難易度,現表示Lv,前回の順序補正試算Lv,順序と左右補正を入れた試算Lv,現表示との差,前回試算との差,固定理由,曲内順序保留,旧A案は別,曲ID
+MF × ICHIKA MIX,EASY,7,7,7,0,0,,false,7,mf_ichika_mix
+MF × ICHIKA MIX,NORMAL,9,9,9,0,0,,false,9,mf_ichika_mix
+MF × ICHIKA MIX,HARD,14,13,14,0,1,,false,14,mf_ichika_mix
+MF × ICHIKA MIX,EXPERT,21,21,22,1,1,,false,21,mf_ichika_mix
+MF × ICHIKA MIX,MASTER,26,26,26,0,0,,false,26,mf_ichika_mix
+MF × ICHIKA MIX,HELL,38,38,38,0,0,LEVEL_OVERRIDES（現行の固定指定 38）；明示固定,false,38,mf_ichika_mix
+Monster Hero,EASY,8,8,8,0,0,,false,8,monster_hero
+Monster Hero,NORMAL,9,9,9,0,0,,false,9,monster_hero
+Monster Hero,HARD,15,15,15,0,0,,false,15,monster_hero
+Monster Hero,EXPERT,21,21,21,0,0,,false,21,monster_hero
+Monster Hero,MASTER,26,26,26,0,0,,false,26,monster_hero
+Monster Hero,HELL,51,51,51,0,0,,false,51,monster_hero
+Monster Hero -Another-,EASY,8,8,8,0,0,,false,8,monster_hero_another
+Monster Hero -Another-,NORMAL,9,9,9,0,0,,false,9,monster_hero_another
+Monster Hero -Another-,HARD,14,14,14,0,0,,false,14,monster_hero_another
+Monster Hero -Another-,EXPERT,21,21,21,0,0,,false,21,monster_hero_another
+Monster Hero -Another-,MASTER,26,26,26,0,0,,false,26,monster_hero_another
+Monster Hero -Another-,HELL,43,43,43,0,0,,false,43,monster_hero_another
+SIX ÉTERNEL ドパガキリミックス,EASY,7,7,7,0,0,,false,7,six_eternel_remix
+SIX ÉTERNEL ドパガキリミックス,NORMAL,8,8,8,0,0,,false,8,six_eternel_remix
+SIX ÉTERNEL ドパガキリミックス,HARD,14,14,14,0,0,,false,14,six_eternel_remix
+SIX ÉTERNEL ドパガキリミックス,EXPERT,20,21,21,1,0,,false,20,six_eternel_remix
+SIX ÉTERNEL ドパガキリミックス,MASTER,24,24,24,0,0,,false,24,six_eternel_remix
+SIX ÉTERNEL ドパガキリミックス,HELL,46,46,46,0,0,LEVEL_OVERRIDES（現行の固定指定 46）；明示固定,false,46,six_eternel_remix
+Stay With Me ～Locked Fate～,EASY,6,6,6,0,0,,false,6,stay_with_me
+Stay With Me ～Locked Fate～,NORMAL,7,7,7,0,0,,false,7,stay_with_me
+Stay With Me ～Locked Fate～,HARD,12,12,12,0,0,,false,12,stay_with_me
+Stay With Me ～Locked Fate～,EXPERT,19,19,19,0,0,,false,19,stay_with_me
+Stay With Me ～Locked Fate～,MASTER,21,21,21,0,0,,false,21,stay_with_me
+Stay With Me ～Locked Fate～,HELL,50,50,50,0,0,LEVEL_OVERRIDES（現行の固定指定 50）；明示固定,false,50,stay_with_me
+綺季一閃 ～花雪に舞う詠姫～,EASY,8,8,8,0,0,,false,8,kiki_issen
+綺季一閃 ～花雪に舞う詠姫～,NORMAL,10,10,10,0,0,,false,10,kiki_issen
+綺季一閃 ～花雪に舞う詠姫～,HARD,16,16,16,0,0,,false,16,kiki_issen
+綺季一閃 ～花雪に舞う詠姫～,EXPERT,25,25,25,0,0,,false,25,kiki_issen
+綺季一閃 ～花雪に舞う詠姫～,MASTER,31,31,31,0,0,,false,31,kiki_issen
+綺季一閃 ～花雪に舞う詠姫～,HELL,48,48,48,0,0,,false,48,kiki_issen
+風がそよぐ場所,EASY,4,4,4,0,0,,false,4,kaze_ga_soyogu
+風がそよぐ場所,NORMAL,5,5,5,0,0,,false,5,kaze_ga_soyogu
+風がそよぐ場所,HARD,7,7,7,0,0,,false,7,kaze_ga_soyogu
+風がそよぐ場所,EXPERT,11,11,11,0,0,,false,11,kaze_ga_soyogu
+風がそよぐ場所,MASTER,17,17,18,1,1,,false,17,kaze_ga_soyogu
+風がそよぐ場所,HELL,20,19,20,0,1,,false,20,kaze_ga_soyogu
+Close To Your Heart,EASY,6,7,7,1,0,,false,6,close_to_your_heart
+Close To Your Heart,NORMAL,8,8,8,0,0,,false,8,close_to_your_heart
+Close To Your Heart,HARD,11,11,11,0,0,,false,11,close_to_your_heart
+Close To Your Heart,EXPERT,20,20,20,0,0,,false,20,close_to_your_heart
+Close To Your Heart,MASTER,22,22,22,0,0,LEVEL_OVERRIDES（現行の固定指定 22）；明示固定,false,22,close_to_your_heart
+Close To Your Heart,HELL,37,37,37,0,0,,false,37,close_to_your_heart
+綺季一閃 ～花雪に舞う詠姫～ battle remix,EASY,7,7,7,0,0,,false,7,eiki_boss_remix
+綺季一閃 ～花雪に舞う詠姫～ battle remix,NORMAL,9,9,9,0,0,,false,9,eiki_boss_remix
+綺季一閃 ～花雪に舞う詠姫～ battle remix,HARD,16,16,16,0,0,,false,16,eiki_boss_remix
+綺季一閃 ～花雪に舞う詠姫～ battle remix,EXPERT,24,24,25,1,1,,false,24,eiki_boss_remix
+綺季一閃 ～花雪に舞う詠姫～ battle remix,MASTER,30,30,30,0,0,,false,30,eiki_boss_remix
+綺季一閃 ～花雪に舞う詠姫～ battle remix,HELL,49,48,48,-1,0,,false,49,eiki_boss_remix
+Stay With Me ～Locked Fate～ remix,EASY,6,6,6,0,0,,false,6,pandora_boss_remix
+Stay With Me ～Locked Fate～ remix,NORMAL,8,8,8,0,0,,false,8,pandora_boss_remix
+Stay With Me ～Locked Fate～ remix,HARD,12,12,12,0,0,,false,12,pandora_boss_remix
+Stay With Me ～Locked Fate～ remix,EXPERT,20,20,20,0,0,,false,20,pandora_boss_remix
+Stay With Me ～Locked Fate～ remix,MASTER,27,27,27,0,0,,false,27,pandora_boss_remix
+Stay With Me ～Locked Fate～ remix,HELL,38,38,38,0,0,,false,38,pandora_boss_remix
+SIX ÉTERNEL ―愛はひとつじゃない―,EASY,10,10,10,0,0,,false,10,six_eternel_beat
+SIX ÉTERNEL ―愛はひとつじゃない―,NORMAL,14,14,14,0,0,,false,14,six_eternel_beat
+SIX ÉTERNEL ―愛はひとつじゃない―,HARD,22,22,22,0,0,,false,22,six_eternel_beat
+SIX ÉTERNEL ―愛はひとつじゃない―,EXPERT,32,32,32,0,0,,false,32,six_eternel_beat
+SIX ÉTERNEL ―愛はひとつじゃない―,MASTER,39,39,39,0,0,,false,39,six_eternel_beat
+SIX ÉTERNEL ―愛はひとつじゃない―,HELL,62,62,62,0,0,,false,62,six_eternel_beat
+デュラハンテーマ,EASY,7,7,7,0,0,,false,7,dullahan
+デュラハンテーマ,NORMAL,9,9,9,0,0,,false,9,dullahan
+デュラハンテーマ,HARD,12,12,13,1,1,,false,12,dullahan
+デュラハンテーマ,EXPERT,16,16,17,1,1,,false,16,dullahan
+デュラハンテーマ,MASTER,24,24,24,0,0,,false,24,dullahan
+デュラハンテーマ,HELL,58,57,57,-1,0,,false,58,dullahan
+呪われた騎士の時計仕掛け,EASY,7,7,7,0,0,,false,7,dullahan_clockwork
+呪われた騎士の時計仕掛け,NORMAL,8,8,8,0,0,,false,8,dullahan_clockwork
+呪われた騎士の時計仕掛け,HARD,11,11,11,0,0,,false,11,dullahan_clockwork
+呪われた騎士の時計仕掛け,EXPERT,17,17,17,0,0,,false,17,dullahan_clockwork
+呪われた騎士の時計仕掛け,MASTER,24,24,24,0,0,,false,24,dullahan_clockwork
+呪われた騎士の時計仕掛け,HELL,40,40,40,0,0,,false,40,dullahan_clockwork
+トリコ,EASY,5,5,5,0,0,,false,5,toriko
+トリコ,NORMAL,6,6,6,0,0,,false,6,toriko
+トリコ,HARD,9,9,9,0,0,,false,9,toriko
+トリコ,EXPERT,15,15,15,0,0,,false,15,toriko
+トリコ,MASTER,20,20,20,0,0,,false,20,toriko
+トリコ,HELL,32,32,32,0,0,LEVEL_OVERRIDES（現行の固定指定 32）；明示固定,false,32,toriko
+4U ～ひたすら～,EASY,6,6,6,0,0,,false,6,4u_hitasura
+4U ～ひたすら～,NORMAL,8,8,8,0,0,,false,8,4u_hitasura
+4U ～ひたすら～,HARD,9,9,9,0,0,,false,9,4u_hitasura
+4U ～ひたすら～,EXPERT,15,15,15,0,0,,false,15,4u_hitasura
+4U ～ひたすら～,MASTER,24,24,24,0,0,,false,24,4u_hitasura
+4U ～ひたすら～,HELL,32,32,32,0,0,,false,32,4u_hitasura
+禁断のレジスタンス,EASY,8,8,8,0,0,,false,8,kindan_no_resistance
+禁断のレジスタンス,NORMAL,10,10,10,0,0,,false,10,kindan_no_resistance
+禁断のレジスタンス,HARD,16,16,16,0,0,,false,16,kindan_no_resistance
+禁断のレジスタンス,EXPERT,22,22,22,0,0,,false,22,kindan_no_resistance
+禁断のレジスタンス,MASTER,27,27,28,1,1,,false,27,kindan_no_resistance
+禁断のレジスタンス,HELL,55,55,55,0,0,,false,55,kindan_no_resistance
+crossing field,EASY,8,8,8,0,0,,false,8,crossing_field
+crossing field,NORMAL,10,10,10,0,0,,false,10,crossing_field
+crossing field,HARD,15,15,15,0,0,,false,15,crossing_field
+crossing field,EXPERT,25,25,25,0,0,,false,25,crossing_field
+crossing field,MASTER,32,32,32,0,0,,false,32,crossing_field
+crossing field,HELL,55,55,55,0,0,,false,55,crossing_field
+Nothing Without You,EASY,7,7,7,0,0,,false,7,nothing_without_you
+Nothing Without You,NORMAL,8,8,8,0,0,,false,8,nothing_without_you
+Nothing Without You,HARD,12,12,12,0,0,,false,12,nothing_without_you
+Nothing Without You,EXPERT,18,18,18,0,0,,false,18,nothing_without_you
+Nothing Without You,MASTER,24,24,24,0,0,,false,24,nothing_without_you
+Nothing Without You,HELL,45,44,45,0,1,,false,45,nothing_without_you
+FREEDOM DiVE↓,EASY,16,16,16,0,0,,false,16,freedom_dive
+FREEDOM DiVE↓,NORMAL,24,24,24,0,0,,false,24,freedom_dive
+FREEDOM DiVE↓,HARD,27,27,27,0,0,,false,27,freedom_dive
+FREEDOM DiVE↓,EXPERT,36,37,37,1,0,,false,36,freedom_dive
+FREEDOM DiVE↓,MASTER,39,39,39,0,0,LEVEL_OVERRIDES（現行の固定指定 39）；明示固定,false,39,freedom_dive
+FREEDOM DiVE↓,HELL,71,71,71,0,0,,false,71,freedom_dive
+The City Beneath the Comets short ver.,EASY,10,10,10,0,0,,false,10,the_city_beneath_the_comets
+The City Beneath the Comets short ver.,NORMAL,12,12,12,0,0,,false,12,the_city_beneath_the_comets
+The City Beneath the Comets short ver.,HARD,23,23,23,0,0,,false,23,the_city_beneath_the_comets
+The City Beneath the Comets short ver.,EXPERT,30,30,30,0,0,,false,30,the_city_beneath_the_comets
+The City Beneath the Comets short ver.,MASTER,41,42,41,0,-1,,false,41,the_city_beneath_the_comets
+The City Beneath the Comets short ver.,HELL,59,59,59,0,0,,false,59,the_city_beneath_the_comets
+もう一つの世界へ,EASY,8,8,8,0,0,,false,8,mou_hitotsu_no_sekai_e
+もう一つの世界へ,NORMAL,10,10,10,0,0,,false,10,mou_hitotsu_no_sekai_e
+もう一つの世界へ,HARD,14,14,14,0,0,,false,14,mou_hitotsu_no_sekai_e
+もう一つの世界へ,EXPERT,21,21,21,0,0,,false,21,mou_hitotsu_no_sekai_e
+もう一つの世界へ,MASTER,26,26,26,0,0,,false,26,mou_hitotsu_no_sekai_e
+もう一つの世界へ,HELL,43,43,43,0,0,,false,43,mou_hitotsu_no_sekai_e
+戦場の疾風,EASY,8,8,8,0,0,,false,8,senjou_no_shippuu
+戦場の疾風,NORMAL,9,9,9,0,0,,false,9,senjou_no_shippuu
+戦場の疾風,HARD,14,14,14,0,0,,false,14,senjou_no_shippuu
+戦場の疾風,EXPERT,26,26,26,0,0,,false,26,senjou_no_shippuu
+戦場の疾風,MASTER,30,30,30,0,0,,false,30,senjou_no_shippuu
+戦場の疾風,HELL,47,47,47,0,0,,false,47,senjou_no_shippuu
+魔窟の旋律,EASY,8,8,8,0,0,,false,8,makutsu_no_senritsu
+魔窟の旋律,NORMAL,10,10,10,0,0,,false,10,makutsu_no_senritsu
+魔窟の旋律,HARD,19,18,18,-1,0,,false,19,makutsu_no_senritsu
+魔窟の旋律,EXPERT,23,23,23,0,0,,false,23,makutsu_no_senritsu
+魔窟の旋律,MASTER,27,27,27,0,0,,false,27,makutsu_no_senritsu
+魔窟の旋律,HELL,38,38,38,0,0,,false,38,makutsu_no_senritsu
+only my railgun,EASY,7,7,7,0,0,,false,7,only_my_railgun
+only my railgun,NORMAL,9,9,9,0,0,,false,9,only_my_railgun
+only my railgun,HARD,14,14,14,0,0,,false,14,only_my_railgun
+only my railgun,EXPERT,20,20,20,0,0,,false,20,only_my_railgun
+only my railgun,MASTER,22,22,22,0,0,LEVEL_OVERRIDES（現行の固定指定 22）；明示固定,false,22,only_my_railgun
+only my railgun,HELL,38,39,39,1,0,,false,38,only_my_railgun
+ビッグブリッヂの死闘,EASY,9,9,9,0,0,,false,9,big_bridge_no_shitou
+ビッグブリッヂの死闘,NORMAL,12,12,12,0,0,,false,12,big_bridge_no_shitou
+ビッグブリッヂの死闘,HARD,18,18,18,0,0,,false,18,big_bridge_no_shitou
+ビッグブリッヂの死闘,EXPERT,26,26,26,0,0,,false,26,big_bridge_no_shitou
+ビッグブリッヂの死闘,MASTER,33,33,33,0,0,,false,33,big_bridge_no_shitou
+ビッグブリッヂの死闘,HELL,63,63,63,0,0,,false,63,big_bridge_no_shitou
+Rising Hope,EASY,8,8,8,0,0,,false,8,rising_hope
+Rising Hope,NORMAL,11,11,11,0,0,,false,11,rising_hope
+Rising Hope,HARD,17,17,16,-1,-1,,false,17,rising_hope
+Rising Hope,EXPERT,24,24,24,0,0,,false,24,rising_hope
+Rising Hope,MASTER,32,32,31,-1,-1,,false,32,rising_hope
+Rising Hope,HELL,57,57,57,0,0,,false,57,rising_hope
+ハルカ,EASY,9,9,9,0,0,,false,9,haruka
+ハルカ,NORMAL,10,10,10,0,0,,false,10,haruka
+ハルカ,HARD,18,18,18,0,0,,false,18,haruka
+ハルカ,EXPERT,29,29,29,0,0,,false,29,haruka
+ハルカ,MASTER,36,36,36,0,0,,false,36,haruka
+ハルカ,HELL,61,61,61,0,0,,false,61,haruka
+Stay With Me ～Locked Fate～ short ver.,EASY,8,8,8,0,0,,false,8,stay_with_me_short
+Stay With Me ～Locked Fate～ short ver.,NORMAL,10,10,10,0,0,,false,10,stay_with_me_short
+Stay With Me ～Locked Fate～ short ver.,HARD,16,16,16,0,0,,false,16,stay_with_me_short
+Stay With Me ～Locked Fate～ short ver.,EXPERT,21,21,21,0,0,,false,21,stay_with_me_short
+Stay With Me ～Locked Fate～ short ver.,MASTER,32,32,32,0,0,,false,32,stay_with_me_short
+Stay With Me ～Locked Fate～ short ver.,HELL,47,47,47,0,0,LEVEL_OVERRIDES（現行の固定指定 47）；明示固定,false,47,stay_with_me_short
+綺季一閃 ～花雪に舞う詠姫～ short ver.,EASY,9,9,9,0,0,,false,9,kiki_issen_short
+綺季一閃 ～花雪に舞う詠姫～ short ver.,NORMAL,10,10,10,0,0,,false,10,kiki_issen_short
+綺季一閃 ～花雪に舞う詠姫～ short ver.,HARD,17,17,17,0,0,,false,17,kiki_issen_short
+綺季一閃 ～花雪に舞う詠姫～ short ver.,EXPERT,25,25,25,0,0,,false,25,kiki_issen_short
+綺季一閃 ～花雪に舞う詠姫～ short ver.,MASTER,28,28,28,0,0,,false,28,kiki_issen_short
+綺季一閃 ～花雪に舞う詠姫～ short ver.,HELL,45,45,45,0,0,LEVEL_OVERRIDES（現行の固定指定 45）；明示固定,false,45,kiki_issen_short
+Crazy Party Night ～ぱんぷきんの逆襲～,EASY,7,7,7,0,0,,false,7,crazy_party_night
+Crazy Party Night ～ぱんぷきんの逆襲～,NORMAL,8,8,8,0,0,,false,8,crazy_party_night
+Crazy Party Night ～ぱんぷきんの逆襲～,HARD,11,11,11,0,0,,false,11,crazy_party_night
+Crazy Party Night ～ぱんぷきんの逆襲～,EXPERT,20,20,21,1,1,,false,20,crazy_party_night
+Crazy Party Night ～ぱんぷきんの逆襲～,MASTER,29,29,29,0,0,,false,29,crazy_party_night
+Crazy Party Night ～ぱんぷきんの逆襲～,HELL,42,41,42,0,1,,false,42,crazy_party_night
+Crazy Party Night ～ぱんぷきんの逆襲～ full ver.,EASY,7,7,7,0,0,,false,7,crazy_party_night_full
+Crazy Party Night ～ぱんぷきんの逆襲～ full ver.,NORMAL,8,8,8,0,0,,false,8,crazy_party_night_full
+Crazy Party Night ～ぱんぷきんの逆襲～ full ver.,HARD,13,13,13,0,0,,false,13,crazy_party_night_full
+Crazy Party Night ～ぱんぷきんの逆襲～ full ver.,EXPERT,20,20,20,0,0,,false,20,crazy_party_night_full
+Crazy Party Night ～ぱんぷきんの逆襲～ full ver.,MASTER,28,28,28,0,0,,false,28,crazy_party_night_full
+Crazy Party Night ～ぱんぷきんの逆襲～ full ver.,HELL,41,40,41,0,1,,false,41,crazy_party_night_full
+Emerald Rush,EASY,6,6,6,0,0,,false,6,emerald_rush
+Emerald Rush,NORMAL,8,8,8,0,0,,false,8,emerald_rush
+Emerald Rush,HARD,13,13,13,0,0,,false,13,emerald_rush
+Emerald Rush,EXPERT,20,20,20,0,0,,false,20,emerald_rush
+Emerald Rush,MASTER,28,28,28,0,0,,false,28,emerald_rush
+Emerald Rush,HELL,43,43,43,0,0,,false,43,emerald_rush
+Monster,EASY,6,6,6,0,0,,false,6,monster
+Monster,NORMAL,7,7,7,0,0,,false,7,monster
+Monster,HARD,10,10,10,0,0,,false,10,monster
+Monster,EXPERT,19,19,19,0,0,,false,19,monster
+Monster,MASTER,25,25,26,1,1,,false,25,monster
+Monster,HELL,34,34,34,0,0,,false,34,monster
+Monster short ver.,EASY,6,6,6,0,0,,false,6,monster_short
+Monster short ver.,NORMAL,7,7,7,0,0,,false,7,monster_short
+Monster short ver.,HARD,9,9,9,0,0,,false,9,monster_short
+Monster short ver.,EXPERT,16,16,16,0,0,,false,16,monster_short
+Monster short ver.,MASTER,22,22,22,0,0,,false,22,monster_short
+Monster short ver.,HELL,34,34,34,0,0,,false,34,monster_short
+Wrath of the Thorn King 「茨の王の怒り」,EASY,5,5,5,0,0,,false,5,wrath_of_the_thorn_king
+Wrath of the Thorn King 「茨の王の怒り」,NORMAL,7,7,7,0,0,,false,7,wrath_of_the_thorn_king
+Wrath of the Thorn King 「茨の王の怒り」,HARD,9,9,9,0,0,,false,9,wrath_of_the_thorn_king
+Wrath of the Thorn King 「茨の王の怒り」,EXPERT,17,17,17,0,0,,false,17,wrath_of_the_thorn_king
+Wrath of the Thorn King 「茨の王の怒り」,MASTER,23,23,23,0,0,,false,23,wrath_of_the_thorn_king
+Wrath of the Thorn King 「茨の王の怒り」,HELL,34,34,35,1,1,,false,34,wrath_of_the_thorn_king
+ANiMA,EASY,9,9,9,0,0,,false,9,anima
+ANiMA,NORMAL,10,11,10,0,-1,,false,10,anima
+ANiMA,HARD,18,18,18,0,0,,false,18,anima
+ANiMA,EXPERT,26,26,26,0,0,,false,26,anima
+ANiMA,MASTER,39,39,39,0,0,LEVEL_OVERRIDES（現行の固定指定 39）；明示固定,false,39,anima
+ANiMA,HELL,57,57,57,0,0,,false,57,anima
+Journey,EASY,7,7,7,0,0,,false,7,journey
+Journey,NORMAL,10,10,10,0,0,,false,10,journey
+Journey,HARD,15,15,15,0,0,,false,15,journey
+Journey,EXPERT,31,31,31,0,0,LEVEL_OVERRIDES（現行の固定指定 31）；明示固定,false,31,journey
+Journey,MASTER,37,37,37,0,0,,false,37,journey
+Journey,HELL,51,51,51,0,0,,false,51,journey
+Sheriruth,EASY,8,8,8,0,0,,false,9,sheriruth
+Sheriruth,NORMAL,14,14,14,0,0,,false,14,sheriruth
+Sheriruth,HARD,24,24,24,0,0,,false,24,sheriruth
+Sheriruth,EXPERT,34,34,34,0,0,,false,35,sheriruth
+Sheriruth,MASTER,40,40,40,0,0,LEVEL_OVERRIDES（現行の固定指定 40）；明示固定,false,40,sheriruth
+Sheriruth,HELL,51,51,51,0,0,,false,52,sheriruth
+Against My Own Shadow,EASY,7,7,7,0,0,,false,7,against_my_own_shadow
+Against My Own Shadow,NORMAL,9,9,9,0,0,,false,9,against_my_own_shadow
+Against My Own Shadow,HARD,12,12,12,0,0,,false,12,against_my_own_shadow
+Against My Own Shadow,EXPERT,22,22,22,0,0,LEVEL_OVERRIDES（現行の固定指定 22）；明示固定,false,22,against_my_own_shadow
+Against My Own Shadow,MASTER,30,30,30,0,0,,false,30,against_my_own_shadow
+Against My Own Shadow,HELL,49,49,49,0,0,,false,49,against_my_own_shadow
+Grievous Lady,EASY,12,12,12,0,0,,false,12,grievous_lady
+Grievous Lady,NORMAL,16,16,16,0,0,,false,16,grievous_lady
+Grievous Lady,HARD,23,23,23,0,0,,false,24,grievous_lady
+Grievous Lady,EXPERT,36,36,36,0,0,,false,36,grievous_lady
+Grievous Lady,MASTER,43,43,43,0,0,LEVEL_OVERRIDES（現行の固定指定 43）；明示固定,false,43,grievous_lady
+Grievous Lady,HELL,64,65,64,0,-1,,false,64,grievous_lady
+ROSE,EASY,5,5,5,0,0,,false,5,rose
+ROSE,NORMAL,7,7,7,0,0,,false,7,rose
+ROSE,HARD,10,10,10,0,0,,false,10,rose
+ROSE,EXPERT,20,20,20,0,0,,false,20,rose
+ROSE,MASTER,32,32,32,0,0,,false,32,rose
+ROSE,HELL,51,51,51,0,0,,false,51,rose
+ROSE short ver.,EASY,5,5,5,0,0,,false,5,rose_short
+ROSE short ver.,NORMAL,6,6,6,0,0,,false,6,rose_short
+ROSE short ver.,HARD,10,10,10,0,0,,false,10,rose_short
+ROSE short ver.,EXPERT,17,17,18,1,1,,false,17,rose_short
+ROSE short ver.,MASTER,28,28,28,0,0,LEVEL_OVERRIDES（現行の固定指定 28）；明示固定,false,28,rose_short
+ROSE short ver.,HELL,49,49,49,0,0,,false,49,rose_short
+SAD SONG,EASY,8,8,8,0,0,,false,8,sad_song
+SAD SONG,NORMAL,9,9,9,0,0,,false,9,sad_song
+SAD SONG,HARD,15,15,15,0,0,,false,15,sad_song
+SAD SONG,EXPERT,23,23,23,0,0,,false,23,sad_song
+SAD SONG,MASTER,28,28,28,0,0,,false,28,sad_song
+SAD SONG,HELL,45,45,45,0,0,LEVEL_OVERRIDES（現行の固定指定 45）；明示固定,false,45,sad_song
+SAD SONG short ver.,EASY,9,9,9,0,0,,false,9,sad_song_short
+SAD SONG short ver.,NORMAL,10,10,10,0,0,,false,10,sad_song_short
+SAD SONG short ver.,HARD,17,17,17,0,0,,false,17,sad_song_short
+SAD SONG short ver.,EXPERT,26,26,26,0,0,,false,26,sad_song_short
+SAD SONG short ver.,MASTER,29,29,29,0,0,,false,29,sad_song_short
+SAD SONG short ver.,HELL,45,45,45,0,0,,false,45,sad_song_short
+"Toward the Stars, Paradise or Truth short ver.",EASY,7,7,7,0,0,,false,7,toward_the_stars_short
+"Toward the Stars, Paradise or Truth short ver.",NORMAL,8,8,8,0,0,,false,8,toward_the_stars_short
+"Toward the Stars, Paradise or Truth short ver.",HARD,15,15,15,0,0,,false,15,toward_the_stars_short
+"Toward the Stars, Paradise or Truth short ver.",EXPERT,23,23,23,0,0,,false,23,toward_the_stars_short
+"Toward the Stars, Paradise or Truth short ver.",MASTER,38,38,38,0,0,,false,38,toward_the_stars_short
+"Toward the Stars, Paradise or Truth short ver.",HELL,50,51,51,1,0,,false,50,toward_the_stars_short
+BLACK SHOUT,EASY,9,9,9,0,0,,false,9,black_shout
+BLACK SHOUT,NORMAL,13,13,13,0,0,,false,13,black_shout
+BLACK SHOUT,HARD,16,16,16,0,0,,false,16,black_shout
+BLACK SHOUT,EXPERT,27,27,27,0,0,,false,27,black_shout
+BLACK SHOUT,MASTER,33,33,33,0,0,,false,33,black_shout
+BLACK SHOUT,HELL,60,59,59,-1,0,,false,60,black_shout
+light player,EASY,8,8,8,0,0,,false,8,light_player
+light player,NORMAL,9,9,9,0,0,,false,9,light_player
+light player,HARD,14,14,14,0,0,,false,14,light_player
+light player,EXPERT,21,21,21,0,0,,false,21,light_player
+light player,MASTER,31,31,31,0,0,,false,31,light_player
+light player,HELL,53,53,53,0,0,,false,53,light_player
+light player short ver.,EASY,8,8,8,0,0,,false,8,light_player_short
+light player short ver.,NORMAL,9,9,9,0,0,,false,9,light_player_short
+light player short ver.,HARD,14,14,14,0,0,,false,14,light_player_short
+light player short ver.,EXPERT,22,22,22,0,0,,false,22,light_player_short
+light player short ver.,MASTER,27,27,27,0,0,,false,27,light_player_short
+light player short ver.,HELL,51,51,52,1,1,,false,51,light_player_short
+月が満ちる前に,EASY,9,9,9,0,0,,false,9,tsuki_ga_michiru_mae_ni
+月が満ちる前に,NORMAL,11,11,11,0,0,,false,11,tsuki_ga_michiru_mae_ni
+月が満ちる前に,HARD,16,16,16,0,0,,false,16,tsuki_ga_michiru_mae_ni
+月が満ちる前に,EXPERT,25,25,25,0,0,,false,25,tsuki_ga_michiru_mae_ni
+月が満ちる前に,MASTER,31,31,31,0,0,,false,31,tsuki_ga_michiru_mae_ni
+月が満ちる前に,HELL,64,64,64,0,0,,false,64,tsuki_ga_michiru_mae_ni
+月が満ちる前に short ver.,EASY,10,10,10,0,0,,false,10,tsuki_ga_michiru_mae_ni_short
+月が満ちる前に short ver.,NORMAL,12,12,12,0,0,,false,12,tsuki_ga_michiru_mae_ni_short
+月が満ちる前に short ver.,HARD,17,17,17,0,0,,false,17,tsuki_ga_michiru_mae_ni_short
+月が満ちる前に short ver.,EXPERT,24,24,24,0,0,,false,24,tsuki_ga_michiru_mae_ni_short
+月が満ちる前に short ver.,MASTER,34,34,34,0,0,,false,34,tsuki_ga_michiru_mae_ni_short
+月が満ちる前に short ver.,HELL,65,65,65,0,0,,false,65,tsuki_ga_michiru_mae_ni_short
+Rebellion ～Beyond the Lock～,EASY,9,9,9,0,0,,false,9,rebellion
+Rebellion ～Beyond the Lock～,NORMAL,11,11,10,-1,-1,,false,11,rebellion
+Rebellion ～Beyond the Lock～,HARD,17,17,17,0,0,,false,17,rebellion
+Rebellion ～Beyond the Lock～,EXPERT,25,25,25,0,0,,false,25,rebellion
+Rebellion ～Beyond the Lock～,MASTER,45,45,46,1,1,,false,45,rebellion
+Rebellion ～Beyond the Lock～,HELL,49,49,50,1,1,,false,49,rebellion
+Rebellion ～Beyond the Lock～ short ver.,EASY,8,8,8,0,0,,false,8,rebellion_short
+Rebellion ～Beyond the Lock～ short ver.,NORMAL,11,11,11,0,0,,false,11,rebellion_short
+Rebellion ～Beyond the Lock～ short ver.,HARD,18,18,18,0,0,,false,18,rebellion_short
+Rebellion ～Beyond the Lock～ short ver.,EXPERT,28,28,28,0,0,,false,28,rebellion_short
+Rebellion ～Beyond the Lock～ short ver.,MASTER,43,43,43,0,0,,false,43,rebellion_short
+Rebellion ～Beyond the Lock～ short ver.,HELL,51,51,51,0,0,,false,51,rebellion_short
+"Altar of the World Tree, Beneath the White Night",EASY,7,7,7,0,0,,false,7,altar_world_tree
+"Altar of the World Tree, Beneath the White Night",NORMAL,9,9,9,0,0,,false,9,altar_world_tree
+"Altar of the World Tree, Beneath the White Night",HARD,14,14,14,0,0,,false,14,altar_world_tree
+"Altar of the World Tree, Beneath the White Night",EXPERT,22,22,22,0,0,,false,22,altar_world_tree
+"Altar of the World Tree, Beneath the White Night",MASTER,27,27,27,0,0,,false,27,altar_world_tree
+"Altar of the World Tree, Beneath the White Night",HELL,47,47,47,0,0,,false,47,altar_world_tree
+"Altar of the World Tree, Beneath the White Night short ver.",EASY,8,8,8,0,0,,false,8,altar_world_tree_short
+"Altar of the World Tree, Beneath the White Night short ver.",NORMAL,10,10,10,0,0,,false,10,altar_world_tree_short
+"Altar of the World Tree, Beneath the White Night short ver.",HARD,15,15,15,0,0,,false,15,altar_world_tree_short
+"Altar of the World Tree, Beneath the White Night short ver.",EXPERT,24,24,24,0,0,,false,24,altar_world_tree_short
+"Altar of the World Tree, Beneath the White Night short ver.",MASTER,29,29,29,0,0,,false,29,altar_world_tree_short
+"Altar of the World Tree, Beneath the White Night short ver.",HELL,53,53,53,0,0,,false,53,altar_world_tree_short
+Evans,EASY,10,10,10,0,0,,false,10,evans
+Evans,NORMAL,12,12,12,0,0,,false,12,evans
+Evans,HARD,21,21,21,0,0,,false,22,evans
+Evans,EXPERT,27,27,27,0,0,,false,28,evans
+Evans,MASTER,43,43,43,0,0,,false,44,evans
+Evans,HELL,51,51,51,0,0,,false,52,evans
+ヒューマノイド,EASY,12,12,12,0,0,LEVEL_OVERRIDES（現行の固定指定 12）；明示固定,false,12,humanoid
+ヒューマノイド,NORMAL,19,19,19,0,0,LEVEL_OVERRIDES（現行の固定指定 19）；明示固定,false,19,humanoid
+ヒューマノイド,HARD,25,25,25,0,0,LEVEL_OVERRIDES（現行の固定指定 25）；明示固定,false,25,humanoid
+ヒューマノイド,EXPERT,30,30,30,0,0,LEVEL_OVERRIDES（現行の固定指定 30）；明示固定,false,30,humanoid
+ヒューマノイド,MASTER,48,48,48,0,0,LEVEL_OVERRIDES（現行の固定指定 48）；明示固定,false,48,humanoid
+ヒューマノイド,HELL,75,75,76,1,1,,false,75,humanoid
+LAMIA,EASY,13,13,13,0,0,,false,14,lamia
+LAMIA,NORMAL,19,19,19,0,0,,false,20,lamia
+LAMIA,HARD,24,24,24,0,0,,false,26,lamia
+LAMIA,EXPERT,32,32,33,1,1,,false,35,lamia
+LAMIA,MASTER,49,49,50,1,1,,false,52,lamia
+LAMIA,HELL,77,77,77,0,0,,false,79,lamia
+サウダージ,EASY,6,6,6,0,0,,false,6,saudade
+サウダージ,NORMAL,7,7,7,0,0,,false,7,saudade
+サウダージ,HARD,12,12,12,0,0,,false,12,saudade
+サウダージ,EXPERT,19,19,19,0,0,,false,19,saudade
+サウダージ,MASTER,29,29,29,0,0,,false,29,saudade
+サウダージ,HELL,37,37,37,0,0,,false,37,saudade
+サウダージ short ver.,EASY,7,7,6,-1,-1,,false,7,saudade_short
+サウダージ short ver.,NORMAL,8,8,8,0,0,,false,8,saudade_short
+サウダージ short ver.,HARD,10,10,10,0,0,,false,10,saudade_short
+サウダージ short ver.,EXPERT,19,19,19,0,0,,false,19,saudade_short
+サウダージ short ver.,MASTER,29,29,30,1,1,,false,29,saudade_short
+サウダージ short ver.,HELL,36,36,36,0,0,,false,36,saudade_short
+メガロバニア サンズ戦,EASY,12,12,12,0,0,,false,12,megalovania_sans
+メガロバニア サンズ戦,NORMAL,15,15,15,0,0,,false,15,megalovania_sans
+メガロバニア サンズ戦,HARD,20,20,20,0,0,,false,20,megalovania_sans
+メガロバニア サンズ戦,EXPERT,27,27,27,0,0,,false,27,megalovania_sans
+メガロバニア サンズ戦,MASTER,41,41,41,0,0,,false,41,megalovania_sans
+メガロバニア サンズ戦,HELL,74,74,74,0,0,,false,74,megalovania_sans
+MEGALOVANIA 大乱闘スマッシュブラザーズver,EASY,7,7,7,0,0,,false,7,megalovania_smash
+MEGALOVANIA 大乱闘スマッシュブラザーズver,NORMAL,8,8,8,0,0,,false,8,megalovania_smash
+MEGALOVANIA 大乱闘スマッシュブラザーズver,HARD,14,14,14,0,0,,false,14,megalovania_smash
+MEGALOVANIA 大乱闘スマッシュブラザーズver,EXPERT,20,20,20,0,0,,false,20,megalovania_smash
+MEGALOVANIA 大乱闘スマッシュブラザーズver,MASTER,27,27,27,0,0,,false,27,megalovania_smash
+MEGALOVANIA 大乱闘スマッシュブラザーズver,HELL,40,41,41,1,0,,false,40,megalovania_smash
+departure!,EASY,5,5,5,0,0,,true,5,departure
+departure!,NORMAL,6,6,6,0,0,,true,6,departure
+departure!,HARD,9,9,9,0,0,,true,9,departure
+departure!,EXPERT,17,17,17,0,0,,true,17,departure
+departure!,MASTER,22,22,22,0,0,,true,22,departure
+departure!,HELL,32,32,32,0,0,,true,32,departure
+departure! short ver.,EASY,6,6,6,0,0,,false,6,departure_short
+departure! short ver.,NORMAL,7,7,7,0,0,,false,7,departure_short
+departure! short ver.,HARD,11,11,11,0,0,,false,11,departure_short
+departure! short ver.,EXPERT,16,16,16,0,0,,false,16,departure_short
+departure! short ver.,MASTER,24,24,24,0,0,,false,24,departure_short
+departure! short ver.,HELL,29,29,29,0,0,,false,29,departure_short
+RPG,EASY,8,8,8,0,0,,false,8,rpg
+RPG,NORMAL,9,9,9,0,0,,false,9,rpg
+RPG,HARD,13,13,13,0,0,,false,13,rpg
+RPG,EXPERT,22,22,22,0,0,,false,22,rpg
+RPG,MASTER,27,27,27,0,0,,false,27,rpg
+RPG,HELL,46,47,47,1,0,,false,46,rpg
+RPG short ver.,EASY,7,7,7,0,0,,false,7,rpg_short
+RPG short ver.,NORMAL,10,10,10,0,0,,false,10,rpg_short
+RPG short ver.,HARD,14,14,14,0,0,,false,14,rpg_short
+RPG short ver.,EXPERT,22,22,22,0,0,,false,22,rpg_short
+RPG short ver.,MASTER,32,32,32,0,0,,false,32,rpg_short
+RPG short ver.,HELL,46,45,45,-1,0,,false,46,rpg_short
+Midnight Studio,EASY,7,7,7,0,0,,false,7,midnight_studio
+Midnight Studio,NORMAL,8,8,8,0,0,,false,8,midnight_studio
+Midnight Studio,HARD,13,13,13,0,0,,false,13,midnight_studio
+Midnight Studio,EXPERT,22,23,23,1,0,,false,22,midnight_studio
+Midnight Studio,MASTER,28,28,28,0,0,,false,28,midnight_studio
+Midnight Studio,HELL,46,46,47,1,1,,false,46,midnight_studio
+Midnight Studio short ver.,EASY,6,6,6,0,0,,false,6,midnight_studio_short
+Midnight Studio short ver.,NORMAL,8,8,8,0,0,,false,8,midnight_studio_short
+Midnight Studio short ver.,HARD,11,11,11,0,0,,false,11,midnight_studio_short
+Midnight Studio short ver.,EXPERT,22,22,22,0,0,,false,22,midnight_studio_short
+Midnight Studio short ver.,MASTER,26,26,26,0,0,,false,26,midnight_studio_short
+Midnight Studio short ver.,HELL,37,37,37,0,0,,false,37,midnight_studio_short
+Hopes and Dreams,EASY,8,8,8,0,0,,false,8,hopes_and_dreams
+Hopes and Dreams,NORMAL,9,9,9,0,0,,false,9,hopes_and_dreams
+Hopes and Dreams,HARD,14,14,14,0,0,,false,14,hopes_and_dreams
+Hopes and Dreams,EXPERT,22,22,22,0,0,,false,22,hopes_and_dreams
+Hopes and Dreams,MASTER,25,25,25,0,0,,false,25,hopes_and_dreams
+Hopes and Dreams,HELL,41,41,41,0,0,,false,41,hopes_and_dreams
+Hopes and Dreams short ver.,EASY,7,7,7,0,0,,false,7,hopes_and_dreams_short
+Hopes and Dreams short ver.,NORMAL,9,9,9,0,0,,false,9,hopes_and_dreams_short
+Hopes and Dreams short ver.,HARD,13,12,13,0,1,,false,13,hopes_and_dreams_short
+Hopes and Dreams short ver.,EXPERT,22,22,22,0,0,,false,22,hopes_and_dreams_short
+Hopes and Dreams short ver.,MASTER,27,27,27,0,0,,false,27,hopes_and_dreams_short
+Hopes and Dreams short ver.,HELL,42,42,42,0,0,,false,42,hopes_and_dreams_short
+Sparkling Pink Overture,EASY,13,13,13,0,0,,false,13,sparkling_pink_overture
+Sparkling Pink Overture,NORMAL,16,16,17,1,1,,false,16,sparkling_pink_overture
+Sparkling Pink Overture,HARD,24,24,24,0,0,,false,24,sparkling_pink_overture
+Sparkling Pink Overture,EXPERT,30,30,30,0,0,,false,30,sparkling_pink_overture
+Sparkling Pink Overture,MASTER,39,39,39,0,0,,false,39,sparkling_pink_overture
+Sparkling Pink Overture,HELL,51,52,52,1,0,,false,51,sparkling_pink_overture
+僕たちのページは晴れ模様,EASY,9,9,9,0,0,,false,9,seasons_of_a_little_plaza
+僕たちのページは晴れ模様,NORMAL,11,11,11,0,0,,false,11,seasons_of_a_little_plaza
+僕たちのページは晴れ模様,HARD,13,13,14,1,1,,false,13,seasons_of_a_little_plaza
+僕たちのページは晴れ模様,EXPERT,24,24,24,0,0,,false,24,seasons_of_a_little_plaza
+僕たちのページは晴れ模様,MASTER,29,29,29,0,0,,false,29,seasons_of_a_little_plaza
+僕たちのページは晴れ模様,HELL,44,44,44,0,0,LEVEL_OVERRIDES（現行の固定指定 44）；明示固定,false,44,seasons_of_a_little_plaza
+英雄の証 戦闘版,EASY,6,6,6,0,0,,false,6,eiyuu_no_akashi
+英雄の証 戦闘版,NORMAL,7,7,7,0,0,,false,7,eiyuu_no_akashi
+英雄の証 戦闘版,HARD,9,9,9,0,0,,false,9,eiyuu_no_akashi
+英雄の証 戦闘版,EXPERT,17,17,17,0,0,,false,17,eiyuu_no_akashi
+英雄の証 戦闘版,MASTER,21,21,21,0,0,,false,21,eiyuu_no_akashi
+英雄の証 戦闘版,HELL,30,30,31,1,1,,false,30,eiyuu_no_akashi
+英雄の証 ミラクル☆ミルクティ版,EASY,9,9,9,0,0,,false,9,eiyuu_no_akashi_milktea
+英雄の証 ミラクル☆ミルクティ版,NORMAL,10,10,10,0,0,,false,10,eiyuu_no_akashi_milktea
+英雄の証 ミラクル☆ミルクティ版,HARD,18,18,18,0,0,,false,18,eiyuu_no_akashi_milktea
+英雄の証 ミラクル☆ミルクティ版,EXPERT,29,29,29,0,0,,false,29,eiyuu_no_akashi_milktea
+英雄の証 ミラクル☆ミルクティ版,MASTER,33,33,34,1,1,,false,33,eiyuu_no_akashi_milktea
+英雄の証 ミラクル☆ミルクティ版,HELL,52,52,52,0,0,,false,52,eiyuu_no_akashi_milktea
+グルメレース 64 ver.,EASY,10,10,10,0,0,,false,10,gourmet_race_64
+グルメレース 64 ver.,NORMAL,14,14,13,-1,-1,,false,14,gourmet_race_64
+グルメレース 64 ver.,HARD,18,18,18,0,0,,false,18,gourmet_race_64
+グルメレース 64 ver.,EXPERT,26,26,26,0,0,,false,26,gourmet_race_64
+グルメレース 64 ver.,MASTER,32,32,32,0,0,,false,32,gourmet_race_64
+グルメレース 64 ver.,HELL,67,67,67,0,0,,false,67,gourmet_race_64
+グルメレース DX ver.,EASY,7,7,7,0,0,,false,7,gourmet_race_dx
+グルメレース DX ver.,NORMAL,9,9,9,0,0,,false,9,gourmet_race_dx
+グルメレース DX ver.,HARD,13,13,13,0,0,,false,13,gourmet_race_dx
+グルメレース DX ver.,EXPERT,22,22,22,0,0,,false,22,gourmet_race_dx
+グルメレース DX ver.,MASTER,29,29,29,0,0,,false,29,gourmet_race_dx
+グルメレース DX ver.,HELL,38,38,38,0,0,,false,38,gourmet_race_dx
+Dr.WILY STAGE 1 ロックマン2版,EASY,11,11,11,0,0,,false,11,dr_wily_stage_1
+Dr.WILY STAGE 1 ロックマン2版,NORMAL,14,14,14,0,0,,false,14,dr_wily_stage_1
+Dr.WILY STAGE 1 ロックマン2版,HARD,22,22,22,0,0,,false,22,dr_wily_stage_1
+Dr.WILY STAGE 1 ロックマン2版,EXPERT,32,32,33,1,1,,false,32,dr_wily_stage_1
+Dr.WILY STAGE 1 ロックマン2版,MASTER,43,43,43,0,0,,false,43,dr_wily_stage_1
+Dr.WILY STAGE 1 ロックマン2版,HELL,76,76,76,0,0,,false,76,dr_wily_stage_1
+Dr.WILY STAGE 1 おっくせんまん版,EASY,10,10,10,0,0,,false,10,dr_wily_stage_1_okkussenman
+Dr.WILY STAGE 1 おっくせんまん版,NORMAL,14,14,14,0,0,,false,14,dr_wily_stage_1_okkussenman
+Dr.WILY STAGE 1 おっくせんまん版,HARD,21,21,21,0,0,,false,21,dr_wily_stage_1_okkussenman
+Dr.WILY STAGE 1 おっくせんまん版,EXPERT,32,32,32,0,0,,false,32,dr_wily_stage_1_okkussenman
+Dr.WILY STAGE 1 おっくせんまん版,MASTER,47,47,47,0,0,,false,47,dr_wily_stage_1_okkussenman
+Dr.WILY STAGE 1 おっくせんまん版,HELL,66,66,66,0,0,,false,66,dr_wily_stage_1_okkussenman
+Erfolg,EASY,9,9,9,0,0,,false,9,erfolg
+Erfolg,NORMAL,10,10,10,0,0,,false,10,erfolg
+Erfolg,HARD,19,19,19,0,0,,false,19,erfolg
+Erfolg,EXPERT,34,34,34,0,0,,false,34,erfolg
+Erfolg,MASTER,40,40,40,0,0,,false,40,erfolg
+Erfolg,HELL,58,58,58,0,0,,false,58,erfolg
+Erfolg ピアノ ver.,EASY,7,7,7,0,0,,false,7,erfolg_piano
+Erfolg ピアノ ver.,NORMAL,8,8,8,0,0,,false,8,erfolg_piano
+Erfolg ピアノ ver.,HARD,13,13,13,0,0,,false,13,erfolg_piano
+Erfolg ピアノ ver.,EXPERT,22,22,22,0,0,,false,22,erfolg_piano
+Erfolg ピアノ ver.,MASTER,26,26,26,0,0,,false,26,erfolg_piano
+Erfolg ピアノ ver.,HELL,38,39,39,1,0,,false,38,erfolg_piano
+天翔る翼,EASY,10,10,10,0,0,,false,10,amakakeru_tsubasa
+天翔る翼,NORMAL,13,13,13,0,0,,false,13,amakakeru_tsubasa
+天翔る翼,HARD,22,22,22,0,0,,false,22,amakakeru_tsubasa
+天翔る翼,EXPERT,32,32,32,0,0,,false,32,amakakeru_tsubasa
+天翔る翼,MASTER,46,46,46,0,0,,false,46,amakakeru_tsubasa
+天翔る翼,HELL,66,66,66,0,0,,false,66,amakakeru_tsubasa
+Beyond the Same Sky,EASY,8,8,8,0,0,,false,8,beyond_the_same_sky
+Beyond the Same Sky,NORMAL,9,9,9,0,0,,false,9,beyond_the_same_sky
+Beyond the Same Sky,HARD,14,14,14,0,0,,false,14,beyond_the_same_sky
+Beyond the Same Sky,EXPERT,26,26,27,1,1,,false,26,beyond_the_same_sky
+Beyond the Same Sky,MASTER,37,37,37,0,0,,false,37,beyond_the_same_sky
+Beyond the Same Sky,HELL,54,54,54,0,0,,false,54,beyond_the_same_sky
+Beyond the Same Sky short ver.,EASY,7,7,7,0,0,,false,7,beyond_the_same_sky_short
+Beyond the Same Sky short ver.,NORMAL,9,9,9,0,0,,false,9,beyond_the_same_sky_short
+Beyond the Same Sky short ver.,HARD,16,16,16,0,0,,false,16,beyond_the_same_sky_short
+Beyond the Same Sky short ver.,EXPERT,24,24,24,0,0,,false,24,beyond_the_same_sky_short
+Beyond the Same Sky short ver.,MASTER,35,35,35,0,0,,false,35,beyond_the_same_sky_short
+Beyond the Same Sky short ver.,HELL,62,62,62,0,0,,false,62,beyond_the_same_sky_short
+Desert Crown,EASY,6,6,6,0,0,,false,6,desert_crown
+Desert Crown,NORMAL,7,7,7,0,0,,false,7,desert_crown
+Desert Crown,HARD,9,9,9,0,0,,false,9,desert_crown
+Desert Crown,EXPERT,20,20,20,0,0,,false,20,desert_crown
+Desert Crown,MASTER,31,30,30,-1,0,,false,31,desert_crown
+Desert Crown,HELL,36,37,37,1,0,,false,36,desert_crown
+ワルキューレ,EASY,11,11,11,0,0,,false,11,walkure
+ワルキューレ,NORMAL,14,14,14,0,0,,false,14,walkure
+ワルキューレ,HARD,25,25,25,0,0,,false,25,walkure
+ワルキューレ,EXPERT,34,34,35,1,1,,false,34,walkure
+ワルキューレ,MASTER,48,48,48,0,0,,false,48,walkure
+ワルキューレ,HELL,60,60,60,0,0,,false,60,walkure
+ワルキューレ short ver.,EASY,11,11,11,0,0,,false,11,walkure_short
+ワルキューレ short ver.,NORMAL,14,14,15,1,1,,false,14,walkure_short
+ワルキューレ short ver.,HARD,24,24,24,0,0,,false,24,walkure_short
+ワルキューレ short ver.,EXPERT,30,30,30,0,0,,false,30,walkure_short
+ワルキューレ short ver.,MASTER,48,47,48,0,1,,false,48,walkure_short
+ワルキューレ short ver.,HELL,49,49,49,0,0,,false,49,walkure_short
+BRAND NEW SKY,EASY,8,8,8,0,0,,false,8,brand_new_sky
+BRAND NEW SKY,NORMAL,9,9,9,0,0,,false,9,brand_new_sky
+BRAND NEW SKY,HARD,16,16,16,0,0,,false,16,brand_new_sky
+BRAND NEW SKY,EXPERT,25,25,25,0,0,,false,25,brand_new_sky
+BRAND NEW SKY,MASTER,35,35,35,0,0,,false,35,brand_new_sky
+BRAND NEW SKY,HELL,45,45,45,0,0,,false,45,brand_new_sky
+きみ待ち♡ループ,EASY,6,6,6,0,0,,false,6,kimimachi_loop
+きみ待ち♡ループ,NORMAL,7,7,7,0,0,,false,7,kimimachi_loop
+きみ待ち♡ループ,HARD,14,14,14,0,0,,false,14,kimimachi_loop
+きみ待ち♡ループ,EXPERT,21,21,21,0,0,,false,21,kimimachi_loop
+きみ待ち♡ループ,MASTER,26,26,26,0,0,,false,26,kimimachi_loop
+きみ待ち♡ループ,HELL,39,39,39,0,0,,false,39,kimimachi_loop
+全部必殺技でつ( `･ω･),EASY,9,9,9,0,0,,false,9,zenbu_hissatsuwaza
+全部必殺技でつ( `･ω･),NORMAL,12,12,12,0,0,,false,12,zenbu_hissatsuwaza
+全部必殺技でつ( `･ω･),HARD,20,20,20,0,0,,false,20,zenbu_hissatsuwaza
+全部必殺技でつ( `･ω･),EXPERT,29,29,29,0,0,,false,29,zenbu_hissatsuwaza
+全部必殺技でつ( `･ω･),MASTER,42,43,43,1,0,,false,42,zenbu_hissatsuwaza
+全部必殺技でつ( `･ω･),HELL,75,74,74,-1,0,,false,75,zenbu_hissatsuwaza
+Kissからはじまるミステリー,EASY,6,6,6,0,0,,false,6,kiss_mystery
+Kissからはじまるミステリー,NORMAL,7,7,7,0,0,,false,7,kiss_mystery
+Kissからはじまるミステリー,HARD,10,10,10,0,0,,false,10,kiss_mystery
+Kissからはじまるミステリー,EXPERT,19,19,20,1,1,,false,19,kiss_mystery
+Kissからはじまるミステリー,MASTER,29,29,29,0,0,,false,29,kiss_mystery
+Kissからはじまるミステリー,HELL,43,43,43,0,0,,false,43,kiss_mystery
+Kissからはじまるミステリー short ver.,EASY,6,6,6,0,0,,false,6,kiss_mystery_short
+Kissからはじまるミステリー short ver.,NORMAL,8,8,8,0,0,,false,8,kiss_mystery_short
+Kissからはじまるミステリー short ver.,HARD,10,10,10,0,0,,false,10,kiss_mystery_short
+Kissからはじまるミステリー short ver.,EXPERT,19,20,20,1,0,,false,19,kiss_mystery_short
+Kissからはじまるミステリー short ver.,MASTER,28,29,29,1,0,,false,28,kiss_mystery_short
+Kissからはじまるミステリー short ver.,HELL,43,43,44,1,1,,false,43,kiss_mystery_short
+Dear Santa,EASY,10,10,10,0,0,,false,10,dear_santa
+Dear Santa,NORMAL,12,12,12,0,0,,false,12,dear_santa
+Dear Santa,HARD,21,21,21,0,0,,false,21,dear_santa
+Dear Santa,EXPERT,30,30,30,0,0,,false,30,dear_santa
+Dear Santa,MASTER,39,39,39,0,0,,false,39,dear_santa
+Dear Santa,HELL,61,61,61,0,0,,false,61,dear_santa
+Dear Santa short ver.,EASY,10,10,10,0,0,,false,10,dear_santa_short
+Dear Santa short ver.,NORMAL,12,12,12,0,0,,false,12,dear_santa_short
+Dear Santa short ver.,HARD,23,23,23,0,0,,false,23,dear_santa_short
+Dear Santa short ver.,EXPERT,29,29,29,0,0,,false,29,dear_santa_short
+Dear Santa short ver.,MASTER,40,40,40,0,0,,false,40,dear_santa_short
+Dear Santa short ver.,HELL,56,56,56,0,0,,false,56,dear_santa_short
+winter fall,EASY,8,8,8,0,0,,false,8,winter_fall
+winter fall,NORMAL,10,10,10,0,0,,false,10,winter_fall
+winter fall,HARD,15,15,15,0,0,,false,15,winter_fall
+winter fall,EXPERT,28,28,28,0,0,,false,28,winter_fall
+winter fall,MASTER,33,33,33,0,0,,false,33,winter_fall
+winter fall,HELL,45,45,45,0,0,,false,45,winter_fall
+winter fall short ver.,EASY,7,7,7,0,0,,false,7,winter_fall_short
+winter fall short ver.,NORMAL,9,9,9,0,0,,false,9,winter_fall_short
+winter fall short ver.,HARD,13,13,13,0,0,,false,13,winter_fall_short
+winter fall short ver.,EXPERT,26,26,26,0,0,,false,26,winter_fall_short
+winter fall short ver.,MASTER,32,32,33,1,1,,false,32,winter_fall_short
+winter fall short ver.,HELL,41,41,41,0,0,,false,41,winter_fall_short
+3y3s,EASY,12,12,12,0,0,,false,13,three_y_three_s
+3y3s,NORMAL,16,16,16,0,0,,false,17,three_y_three_s
+3y3s,HARD,22,22,22,0,0,,false,24,three_y_three_s
+3y3s,EXPERT,34,34,34,0,0,,false,36,three_y_three_s
+3y3s,MASTER,47,47,47,0,0,,false,49,three_y_three_s
+3y3s,HELL,75,75,75,0,0,企画意図 r1126-110 追記2（LAMIA並み）,false,77,three_y_three_s
+Battle #5,EASY,8,8,8,0,0,,false,8,battle_5
+Battle #5,NORMAL,9,9,9,0,0,,false,9,battle_5
+Battle #5,HARD,15,15,15,0,0,,false,15,battle_5
+Battle #5,EXPERT,26,26,26,0,0,,false,26,battle_5
+Battle #5,MASTER,33,33,33,0,0,,false,33,battle_5
+Battle #5,HELL,51,51,51,0,0,,false,51,battle_5
+Battle #5,EASY,8,8,8,0,0,,false,8,battle_5_short
+Battle #5,NORMAL,9,9,9,0,0,,false,9,battle_5_short
+Battle #5,HARD,15,15,15,0,0,,false,15,battle_5_short
+Battle #5,EXPERT,26,26,26,0,0,,false,26,battle_5_short
+Battle #5,MASTER,32,32,32,0,0,,false,32,battle_5_short
+Battle #5,HELL,50,50,50,0,0,,false,50,battle_5_short
+Glass Crown,EASY,8,8,8,0,0,,false,8,glass_crown
+Glass Crown,NORMAL,11,11,11,0,0,,false,11,glass_crown
+Glass Crown,HARD,17,17,17,0,0,,false,17,glass_crown
+Glass Crown,EXPERT,32,33,33,1,0,,false,32,glass_crown
+Glass Crown,MASTER,43,43,43,0,0,,false,43,glass_crown
+Glass Crown,HELL,69,69,69,0,0,,false,69,glass_crown
+Glass Crown short ver.,EASY,9,9,9,0,0,,false,9,glass_crown_short
+Glass Crown short ver.,NORMAL,11,11,11,0,0,,false,11,glass_crown_short
+Glass Crown short ver.,HARD,15,15,15,0,0,,false,15,glass_crown_short
+Glass Crown short ver.,EXPERT,29,29,29,0,0,,false,29,glass_crown_short
+Glass Crown short ver.,MASTER,41,41,41,0,0,,false,41,glass_crown_short
+Glass Crown short ver.,HELL,58,59,59,1,0,,false,58,glass_crown_short
+Reason,EASY,11,11,11,0,0,,false,11,reason
+Reason,NORMAL,14,14,14,0,0,,false,14,reason
+Reason,HARD,23,23,23,0,0,,false,23,reason
+Reason,EXPERT,41,41,42,1,1,,false,41,reason
+Reason,MASTER,52,52,52,0,0,,false,52,reason
+Reason,HELL,75,75,75,0,0,,false,75,reason
+Reason short ver.,EASY,10,10,10,0,0,,false,10,reason_short
+Reason short ver.,NORMAL,13,13,13,0,0,,false,13,reason_short
+Reason short ver.,HARD,19,19,19,0,0,,false,19,reason_short
+Reason short ver.,EXPERT,40,40,40,0,0,,false,40,reason_short
+Reason short ver.,MASTER,50,50,51,1,1,,false,50,reason_short
+Reason short ver.,HELL,73,73,73,0,0,,false,73,reason_short
+NNRT,EASY,12,12,12,0,0,,false,13,nnrt
+NNRT,NORMAL,14,14,14,0,0,,false,15,nnrt
+NNRT,HARD,21,21,21,0,0,,false,23,nnrt
+NNRT,EXPERT,33,33,34,1,1,,false,35,nnrt
+NNRT,MASTER,50,51,51,1,0,,false,53,nnrt
+NNRT,HELL,77,77,77,0,0,,false,80,nnrt
+Thunderbolt,EASY,9,9,10,1,1,,false,10,thunderbolt
+Thunderbolt,NORMAL,12,12,12,0,0,,false,12,thunderbolt
+Thunderbolt,HARD,18,18,18,0,0,,false,18,thunderbolt
+Thunderbolt,EXPERT,27,27,27,0,0,,false,27,thunderbolt
+Thunderbolt,MASTER,38,38,39,1,1,,false,39,thunderbolt
+Thunderbolt,HELL,61,61,61,0,0,,false,61,thunderbolt
+Almagest,EASY,11,11,11,0,0,,false,12,almagest
+Almagest,NORMAL,15,15,15,0,0,,false,16,almagest
+Almagest,HARD,22,22,22,0,0,,false,22,almagest
+Almagest,EXPERT,37,37,37,0,0,,false,38,almagest
+Almagest,MASTER,51,51,51,0,0,,false,52,almagest
+Almagest,HELL,71,71,71,0,0,,false,72,almagest
+ココ☆ナツ,EASY,10,10,10,0,0,,false,10,coconatsu
+ココ☆ナツ,NORMAL,11,11,11,0,0,,false,12,coconatsu
+ココ☆ナツ,HARD,15,15,15,0,0,,false,15,coconatsu
+ココ☆ナツ,EXPERT,25,25,25,0,0,,false,25,coconatsu
+ココ☆ナツ,MASTER,29,29,29,0,0,,false,29,coconatsu
+ココ☆ナツ,HELL,38,38,39,1,1,,false,39,coconatsu
+Sweet trap or spicy bullet,EASY,8,8,8,0,0,,false,8,sweet_trap
+Sweet trap or spicy bullet,NORMAL,10,10,10,0,0,,false,10,sweet_trap
+Sweet trap or spicy bullet,HARD,14,14,14,0,0,,false,14,sweet_trap
+Sweet trap or spicy bullet,EXPERT,24,24,24,0,0,,false,24,sweet_trap
+Sweet trap or spicy bullet,MASTER,31,31,31,0,0,,false,31,sweet_trap
+Sweet trap or spicy bullet,HELL,40,40,40,0,0,,false,40,sweet_trap
+Sweet trap or spicy bullet short ver.,EASY,8,8,8,0,0,,false,8,sweet_trap_short
+Sweet trap or spicy bullet short ver.,NORMAL,10,10,10,0,0,,false,10,sweet_trap_short
+Sweet trap or spicy bullet short ver.,HARD,15,15,15,0,0,,false,15,sweet_trap_short
+Sweet trap or spicy bullet short ver.,EXPERT,23,23,23,0,0,,false,23,sweet_trap_short
+Sweet trap or spicy bullet short ver.,MASTER,32,32,32,0,0,,false,32,sweet_trap_short
+Sweet trap or spicy bullet short ver.,HELL,40,40,40,0,0,,false,40,sweet_trap_short
+ネジは1本,EASY,7,7,7,0,0,,false,7,neji_wa_ippon
+ネジは1本,NORMAL,9,9,9,0,0,,false,9,neji_wa_ippon
+ネジは1本,HARD,15,15,15,0,0,,false,15,neji_wa_ippon
+ネジは1本,EXPERT,22,22,22,0,0,,false,22,neji_wa_ippon
+ネジは1本,MASTER,33,33,32,-1,-1,,false,33,neji_wa_ippon
+ネジは1本,HELL,43,43,44,1,1,,false,43,neji_wa_ippon
+だって、すきだもん…,EASY,8,8,8,0,0,,false,8,datte_sukidamon
+だって、すきだもん…,NORMAL,9,9,9,0,0,,false,9,datte_sukidamon
+だって、すきだもん…,HARD,16,16,16,0,0,,false,16,datte_sukidamon
+だって、すきだもん…,EXPERT,25,25,25,0,0,,false,25,datte_sukidamon
+だって、すきだもん…,MASTER,32,32,32,0,0,,false,32,datte_sukidamon
+だって、すきだもん…,HELL,42,43,43,1,0,,false,42,datte_sukidamon
+「またね」のあとで,EASY,6,6,6,0,0,,false,6,matane_no_atode
+「またね」のあとで,NORMAL,7,7,7,0,0,,false,7,matane_no_atode
+「またね」のあとで,HARD,12,12,12,0,0,,false,12,matane_no_atode
+「またね」のあとで,EXPERT,19,19,19,0,0,,false,19,matane_no_atode
+「またね」のあとで,MASTER,27,27,27,0,0,,false,27,matane_no_atode
+「またね」のあとで,HELL,35,36,35,0,-1,,false,35,matane_no_atode
+MAKE ROOM,EASY,8,8,8,0,0,,false,8,make_room
+MAKE ROOM,NORMAL,10,10,10,0,0,,false,10,make_room
+MAKE ROOM,HARD,17,17,17,0,0,,false,17,make_room
+MAKE ROOM,EXPERT,25,25,25,0,0,,false,25,make_room
+MAKE ROOM,MASTER,31,31,32,1,1,,false,31,make_room
+MAKE ROOM,HELL,44,44,44,0,0,,false,44,make_room
+MŪ：偽りの凱歌,EASY,13,13,13,0,0,,false,15,mu_itsuwari_no_gaika
+MŪ：偽りの凱歌,NORMAL,19,19,19,0,0,,false,21,mu_itsuwari_no_gaika
+MŪ：偽りの凱歌,HARD,25,25,25,0,0,,false,27,mu_itsuwari_no_gaika
+MŪ：偽りの凱歌,EXPERT,36,36,37,1,1,,false,38,mu_itsuwari_no_gaika
+MŪ：偽りの凱歌,MASTER,49,49,49,0,0,,false,51,mu_itsuwari_no_gaika
+MŪ：偽りの凱歌,HELL,80,80,80,0,0,LEVEL_OVERRIDES（現行の固定指定 80）；明示固定,false,80,mu_itsuwari_no_gaika
+the kiosk beat,EASY,8,8,8,0,0,,false,8,the_kiosk_beat
+the kiosk beat,NORMAL,11,11,11,0,0,,false,11,the_kiosk_beat
+the kiosk beat,HARD,17,17,17,0,0,,false,17,the_kiosk_beat
+the kiosk beat,EXPERT,27,27,27,0,0,,false,27,the_kiosk_beat
+the kiosk beat,MASTER,36,36,36,0,0,,false,36,the_kiosk_beat
+the kiosk beat,HELL,47,47,47,0,0,,false,47,the_kiosk_beat
+The City Beneath the Comets,EASY,10,10,10,0,0,,false,10,the_city_beneath_the_comets_full
+The City Beneath the Comets,NORMAL,12,12,12,0,0,,false,12,the_city_beneath_the_comets_full
+The City Beneath the Comets,HARD,22,22,22,0,0,,false,22,the_city_beneath_the_comets_full
+The City Beneath the Comets,EXPERT,35,35,36,1,1,,false,35,the_city_beneath_the_comets_full
+The City Beneath the Comets,MASTER,48,48,48,0,0,,false,48,the_city_beneath_the_comets_full
+The City Beneath the Comets,HELL,62,62,62,0,0,,false,62,the_city_beneath_the_comets_full
+PARANOiA Revolution,EASY,12,12,12,0,0,,false,14,paranoia_revolution
+PARANOiA Revolution,NORMAL,16,16,16,0,0,,false,18,paranoia_revolution
+PARANOiA Revolution,HARD,26,26,27,1,1,,false,29,paranoia_revolution
+PARANOiA Revolution,EXPERT,36,36,36,0,0,,false,38,paranoia_revolution
+PARANOiA Revolution,MASTER,50,50,50,0,0,,false,53,paranoia_revolution
+PARANOiA Revolution,HELL,83,83,83,0,0,,false,86,paranoia_revolution
