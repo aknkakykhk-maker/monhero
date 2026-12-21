@@ -75,7 +75,7 @@
 | floriel-rest-form-20261221-zukan5 | ズカンくん5(クロード・モンスター部) | claude/floriel-before-lists-1797823367 | 599a74db590974fee1f2e18c247df163d10ef543 | 2026-12-21 12:56 | 2026-12-21 16:10 | マージ済み | #10426 → main 3bc5dab835 | 社長 12/21「全部ちゃんと変身前に直して」。手元477本合格・gate ミハリ不要。染色マスクは触らない |
 | delivery-hour-20261221-codex12 | コーデックス12 | codex-12-delivery-hour | 8cc64e2addc9b1e1cdd683239c7098071d6c3a03 | 2026-12-21 12:41 | 2026-12-21 14:51 | 保留 | 未作成 | 窓口14:52の前倒しで月蝕の次を生成物切り替えに譲る。毎時集計は切り替え後の最新mainで再検査して再開。PR未作成、送信停止済み。 |
 | monbee-crash-soak-20261221-ochinai | オチナイくん(クロード・ビート部) | claude/beat-crash-soak-1797813286 | 69eb027cb71c79b57eb839da51818fc6542da709 | 2026-12-21 14:02 | 2026-12-21 14:02 | 保留 | 未作成 | 調べの道具 tools/memory-soak.js に --stay(読み直さず続けて遊ぶ)と --lowmem(iPhone と同じく音を区切る)を足すだけ。ゲーム本体・保存・ランキングは変えない。手元の検査 390本合格・ミハリ不要。報告のあと担当の会話が止まるため保留(順番を詰まらせない)。窓口が再開を頼んだら末尾へ移して準備済みに戻す |
-| main-red-dex-shape-20261221-naoshi | ナオシ係(クロード・本社・main の赤い検査の直し・窓口の指示で最優先) | claude/fix-note-dex-shape | c82476c7cf73c03173bcbf84c0e44c737a1a9e22 | 2026-12-21 18:08 | 2026-12-21 18:08 | 処理中 | 未作成 | #10414 の rhythm-note-dex-check と rhythm-slide-shape-variety-check(#10424 などを止めている)。手元 run-checks --changed 434本・生成器まわり42本 OK |
+| main-red-dex-shape-20261221-naoshi | ナオシ係(クロード・本社・main の赤い検査の直し・窓口の指示で最優先) | claude/fix-note-dex-shape | c82476c7cf73c03173bcbf84c0e44c737a1a9e22 | 2026-12-21 18:08 | 2026-12-21 18:08 | 処理中 | [#10427](https://github.com/aknkakykhk-maker/monhero/pull/10427) | #10414 の rhythm-note-dex-check と rhythm-slide-shape-variety-check(#10424 などを止めている)。手元 run-checks --changed 434本・生成器まわり42本 OK |
 
 ## 12月22日朝の切り替えに備えた控え（コーデックス12）
 
