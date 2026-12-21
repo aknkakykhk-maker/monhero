@@ -69,6 +69,8 @@ const msxNameGuard = (raw) => {
   if (typeof ASSISTANT_CALLNAME_PERSONAL_RE !== 'undefined' && ASSISTANT_CALLNAME_PERSONAL_RE.test(t)) return null;
   return t;
 };
+// 染める画面の絵: モンサクの染めは変身後の色(6色まで)なので、変身前の姿がある子(フロリエル)は変身後の絵(ふだんの絵 imgUrl は変身前)
+const msxDyeImg = (id) => (typeof monsterAfterArtUrl === 'function' && monsterAfterArtUrl(id)) || msxMonImg(id);
 const msxAptOf = (sp) => {
   if (typeof msxSuc !== 'undefined' && msxSuc && msxSuc.SUC && typeof msxSuc.SUC.aptStr === 'function') return msxSuc.SUC.aptStr(sp).split(''); // 芯の育ちやすさと同じ表示
   const a = typeof AMG_APT !== 'undefined' && AMG_APT && typeof AMG_APT[sp] === 'string' && AMG_APT[sp].length === 6 ? AMG_APT[sp] : 'CCCCCC'; return a.split(''); };
@@ -710,9 +712,10 @@ function MsxStart({ data, SUC, onCancel, onStart, bondLvOf, callNameOf, onOpenSh
     <div className={`v-scene${sm ? ' sm' : ''}`}>
       <img className="bg" src={msxSceneBg(1).bg} alt=""/><div className="sh"/>
       <div className="gr" style={{ bottom: `calc(${style.mb} - 5px)` }}/>
+      {/* 名前と染色の画面だけで使う。染めるのは変身後の色なので、変身前の姿がある子(フロリエル)も変身後の絵で見せる */}
       {colors.some(Boolean) && typeof DyedMonsterImage === 'function'
-        ? <span className="mon" style={{ bottom: style.mb, height: style.h }}><DyedMonsterImage baseId={species} src={msxMonImg(species)} masuColors={colors} alt="" draggable={false} style={{ width: '100%', height: '100%', objectFit: 'contain' }}/></span>
-        : <img className="mon" src={msxMonImg(species)} alt="" style={{ bottom: style.mb, height: style.h }}/>}
+        ? <span className="mon" style={{ bottom: style.mb, height: style.h }}><DyedMonsterImage baseId={species} src={msxDyeImg(species)} masuColors={colors} alt="" draggable={false} style={{ width: '100%', height: '100%', objectFit: 'contain' }}/></span>
+        : <img className="mon" src={msxDyeImg(species)} alt="" style={{ bottom: style.mb, height: style.h }}/>}
       {inner}
     </div>
   );

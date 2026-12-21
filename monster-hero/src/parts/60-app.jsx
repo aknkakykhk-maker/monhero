@@ -24891,9 +24891,9 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
           const dyeForm = monsterHasBeforeForm(masu.baseId) && dyeTargetForm==='before' ? 'before' : 'after';
           const colorsOfForm = (f) => f==='before' ? normalizeMasuColorsBefore(masu.colorsBefore) : getMasuColors(masu);
           const curColors = colorsOfForm(dyeForm);
-          const dyeSrc = dyeForm==='before' ? monsterBeforeArtUrl(masu.baseId) : (base.imgUrl||base.iconUrl);
+          const dyeSrc = dyeForm==='before' ? monsterBeforeArtUrl(masu.baseId) : (monsterAfterArtUrl(masu.baseId)||base.imgUrl||base.iconUrl);
           const regionCount = dyeRegionCountForArt(masu.baseId, dyeSrc);
-          const regionCountOf = (f) => dyeRegionCountForArt(masu.baseId, f==='before' ? monsterBeforeArtUrl(masu.baseId) : (base.imgUrl||base.iconUrl));
+          const regionCountOf = (f) => dyeRegionCountForArt(masu.baseId, f==='before' ? monsterBeforeArtUrl(masu.baseId) : (monsterAfterArtUrl(masu.baseId)||base.imgUrl||base.iconUrl));
           const regionLabels = ['①','②','③'];
           const noChange = Array.from({length:regionCount},(_,i)=>(dyePreviewColors[i]||null)===(curColors[i]||null)).every(Boolean);
           const hasAnyColor = dyePreviewColors.some(Boolean);
@@ -24941,7 +24941,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
           const previewColors = sourceColors.map((c, i) => i === idx ? withColorAlpha(previewColorId, colorAlphaOf(c)) : c);
           // 丸い見本の絵: 本番の染色で変身前を染めているときは変身前の絵。ほかは今までどおり iconUrl(それが変身前の絵の子は変身後の絵)
           const pickerSrc = !base ? '' : (mode==='production' && dyeTargetForm==='before' && monsterHasBeforeForm(masu.baseId)) ? monsterBeforeArtUrl(masu.baseId)
-            : isMonsterBeforeArt(masu.baseId, base.iconUrl) ? (base.imgUrl||base.iconUrl) : base.iconUrl;
+            : isMonsterBeforeArt(masu.baseId, base.iconUrl) ? (monsterAfterArtUrl(masu.baseId)||base.imgUrl||base.iconUrl) : base.iconUrl;
           return (
             <div className="fixed inset-0 flex items-center justify-center p-4" style={{position:'fixed',inset:0,backgroundColor:'rgba(0,0,0,0.94)',zIndex:32000}}>
               <div className="bg-slate-900 border-2 border-fuchsia-500 rounded-3xl p-5 w-full max-w-xs max-h-full overflow-y-auto mh-scroll flex flex-col gap-3 shadow-2xl">
