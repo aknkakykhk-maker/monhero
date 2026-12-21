@@ -1,9 +1,8 @@
 # モバイル(iPhone等)から作業したときに、ビルドと検査を代わりに回すためのワークフロー。
 #
 # 【なぜ要るか】
-# 手元にNode環境が無い状態でGitHubのWeb UIから parts や原稿を編集すると、
-# 配信用の game-system.compiled.js が古いままになる。compiled-check.yml の
-# `node tools/build.js --check` はそれを必ず落とすので、配信前の検証に使う。
+# Web UI から parts や原稿を変更した場合も、作業枝で配信版を作り、検査できる。
+# 自動生成した配信物は記録しない。編集元が書き換わったら、担当が確認して再送する。
 #
 # これまではその穴を埋めるために、変更のたびに使い捨てのワークフロー
 # (*-once.yml / _tmp_*.yml など)を新しく作って push で起動していた。
@@ -32,7 +31,7 @@ on:
         default: true
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   # 同じブランチへ二重に走らせない。あとから押したほうを優先する
@@ -64,9 +63,7 @@ jobs:
         working-directory: tools
         run: npm ci --omit=optional
 
-      # 配信用JSを作り直す。編集元だけを変えたコミットでも、
-      # ここで生成物が追いつく。BUILD_DATE / version.json / 更新履歴日時 /
-      # data/*.jsキャッシュキー / BOOT_SIZESも同じ正規ビルドで同期する。
+      # 初回の組み立て、独立した再生成、全件照合の順に実行する。
       - name: Build the shipped bundle
         run: |
           node tools/build.js --from-parts
@@ -74,7 +71,7 @@ jobs:
           node tools/build.js --materialize --force
           node tools/site-proof.js compare "$RUNNER_TEMP/manual.site"
 
-      - name: Verify the committed compiled output after build
+      - name: Verify the compiled output after build
         run: node tools/build.js --check
       - name: Verify the compiled runtime
         run: node tools/compiled-runtime-check.js
@@ -91,16 +88,13 @@ jobs:
           node tools/boot/data-cache-key-check.js
           node tools/mode/rhythm-mode-note-perspective-check.js
 
-      # 生成物に差分が出たときだけコミットする。差分が無ければ何もしない
-      - name: Commit the rebuilt output
-        if: inputs.commit
+      # 従来の入力欄の設定にかかわらず、配信物は記録しない。
+      - name: 編集元に変更がないか確認
         run: |
-          if git diff --quiet; then
-            echo "ビルド結果に差分はありません。コミットしません。"
-            exit 0
+          git status --porcelain --untracked-files=all > "$RUNNER_TEMP/build-changes"
+          if test -s "$RUNNER_TEMP/build-changes"; then
+            cat "$RUNNER_TEMP/build-changes"
+            echo "編集元に変更があります。手元で内容を確認してください。"
+            exit 1
           fi
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A
-          git commit -m "build: 配信用JSを再生成（ビルドと検査の手動実行）"
-          git push
+          echo "検査が完了しました。自動生成した配信物はコミットしません。"
