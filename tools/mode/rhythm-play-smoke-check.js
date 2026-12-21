@@ -26,7 +26,11 @@ const EXPECT={
   let playwright;
   try{playwright=require(path.join(ROOT,'tools/node_modules/playwright'));}
   catch{try{playwright=require('playwright');}catch{console.log('SKIP: playwright が入っていないので実測できません');process.exit(0);}}
+  // ブラウザからの要求と、実際に通信した回数を分ける。自動保管済みの譜面は演奏時に再送しない。
+  const transfers=[];
+  const isSongFile=file=>/\/(?:data\/rhythm-(?:list|mode)\.js|rhythm-charts\/.*\.js)$/.test(file);
   const server=http.createServer((req,res)=>{const rel=decodeURIComponent(req.url.split('?')[0]).replace(/^\/+/,''),file=path.join(ROOT,rel);
+    if(isSongFile(rel))transfers.push(req.url);
     if(!file.startsWith(ROOT)||!fs.existsSync(file)||fs.statSync(file).isDirectory()){res.writeHead(404);res.end();return;}
     res.writeHead(200,{'Content-Type':MIME[path.extname(file).toLowerCase()]||'application/octet-stream'});fs.createReadStream(file).pipe(res);});
   await new Promise(r=>server.listen(PORT,r));
@@ -40,6 +44,16 @@ const EXPECT={
     for(const preset of presets){
       const expect=EXPECT[preset.id];if(!expect)continue;
       const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFactor:2,hasTouch:true,isMobile:true});
+      transfers.length=0;
+      const songFiles=[],prefetched=[];
+      let chart;
+      page.on('request',request=>{
+        const url=new URL(request.url());
+        if(!isSongFile(url.pathname))return;
+        const storing=request.resourceType()==='fetch'&&request.headers()['x-mh-prefetch']==='1';
+        (storing?prefetched:songFiles).push(url.pathname+url.search);
+      });
+      const listOnly=files=>files.length===1&&files[0].split('?')[0]==='/monster-hero/data/rhythm-list.js';
       const errors=[];page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='error'&&/screen-error|Cannot access|is not defined|is not a function/.test(m.text()))errors.push(m.text().slice(0,200));});
       await page.addInitScript(values=>{
         const put=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
@@ -60,6 +74,8 @@ const EXPECT={
         await page.getByRole('button',{name:'トップ画面へ進む'}).click({timeout:30000});
         await page.waitForFunction(()=>!!document.querySelector('main.mh-home-scene'),{timeout:40000});
         for(let i=0;i<6;i++){if(!(await clickText('受け取る|閉じる|OK|閉じる')))break;await page.waitForTimeout(250);}
+        check('起動時に通信したのは一覧1回だけ',listOnly(transfers)&&listOnly(songFiles)&&!prefetched.length&&
+          await page.evaluate(()=>mhSongFiles.size===0),transfers.join(' / '));
         await page.evaluate(() => document.querySelector('[data-home-fac="rhythm"]')?.click());
         // 入るとまずモードえらび(2026-10-03)。出ていたらソロライブを押して曲えらびへ
         await page.waitForSelector('[data-rhythm-mode-solo],[data-rhythm-demo-start],[data-rhythm-demo-home]',{timeout:30000}).catch(()=>{});await page.evaluate(()=>document.querySelector('[data-rhythm-mode-solo]')?.click());
@@ -67,6 +83,24 @@ const EXPECT={
         await page.waitForSelector('[data-rhythm-mode-solo],[data-rhythm-demo-start],[data-rhythm-demo-home]',{timeout:30000}).catch(()=>{});await page.evaluate(()=>document.querySelector('[data-rhythm-mode-solo]')?.click());
         await page.waitForSelector('[data-rhythm-demo-start]',{timeout:30000});
         for(let i=0;i<5;i++){if(!(await clickText('^確認$|受け取る|閉じる|OK|閉じる')))break;await page.waitForTimeout(300);}
+        const selected=await page.evaluate(()=>{
+          const id=document.querySelector('[data-rhythm-song-row][aria-pressed="true"]')?.dataset.rhythmSongRow;
+          const recent=JSON.parse(localStorage.getItem('mh_asset_prefetch_v1')||'{}').songs;
+          return {id,last:recent?.[0],version:mhSongVersions[id]?.[0]};
+        });
+        check('選択中の曲が直近の記録と一致',selected.id&&selected.id===selected.last&&selected.version,JSON.stringify(selected));
+        chart='/monster-hero/rhythm-charts/'+selected.id+'.js?v='+selected.version;
+        // 1回は自動保管の完了後に演奏。他のおまかせはすぐ演奏して、どちらも選択中の1曲だけと確かめる。
+        if(preset.id==='LIGHT'){
+          const end=Date.now()+30000;
+          let stored=false;
+          do{
+            stored=await page.evaluate(async url=>!!(await (await caches.open('mh-assets-v1')).match(url)),chart);
+            if(!stored)await page.waitForTimeout(200);
+          }while(!stored&&Date.now()<end);
+          check('自動取得で選択中の譜面を1回保管',stored&&prefetched.length===1&&prefetched[0]===chart,prefetched.join(' / '));
+        }
+        check('演奏前に実行するのは一覧だけ',listOnly(songFiles)&&await page.evaluate(()=>mhSongFiles.size===0),songFiles.join(' / '));
         await page.evaluate(()=>document.querySelector('[data-rhythm-demo-start]').click());
         await page.waitForSelector('[data-rhythm-play-area]',{timeout:30000});opened=true;
         await page.waitForFunction(()=>/0:0[3-9]\//.test(document.querySelector('[data-rhythm-song-clock]')?.textContent||''),{timeout:60000,polling:200});
@@ -77,6 +111,10 @@ const EXPECT={
           road:!!q('[data-rhythm-road-haze]'),roadCss:q('[data-rhythm-road-haze]')?getComputedStyle(q('[data-rhythm-road-haze]')).position:'',climax:!!q('[data-rhythm-climax]'),canvas:!!q('[data-rhythm-note-canvas]'),score:!!q('[data-rhythm-score]'),life:!!q('[data-rhythm-life-value]'),
           judgmentText:!!q('[data-rhythm-judgment-text]'),songDim:q('[data-rhythm-hud-songline]')?.dataset.hudSongDim==='1',clock:q('[data-rhythm-song-clock]')?.textContent||''};}):null;
       const tag=`「${preset.label}」`;
+      check(`${tag} 自動保管は選択中の1曲まで`,prefetched.length<=1&&prefetched.every(url=>url===chart),prefetched.join(' / '));
+      check(`${tag} 一覧と選択中の譜面を各1回だけ通信`,transfers.length===2&&transfers[1]===chart,transfers.join(' / '));
+      check(`${tag} 演奏中も実行した譜面は選択中の1曲だけ`,songFiles.length===2&&songFiles[1]===chart&&
+        await page.evaluate(()=>mhSongFiles.size===1),songFiles.join(' / '));
       check(`${tag} 演奏画面が開いて曲が進む`,!!seen&&/0:0[5-9]|0:1\d/.test(seen.clock),seen?seen.clock.slice(0,9):'開けない');
       check(`${tag} ページでエラーが起きていない`,!errors.length,errors.join(' / ').slice(0,300));
       if(!seen){await page.close();continue;}

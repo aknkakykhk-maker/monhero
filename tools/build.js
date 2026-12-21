@@ -2,9 +2,8 @@
 //
 //   node build.js          … 変換して書き出す
 //   node build.js --check  … 書き出さず、compiled が最新かどうかだけ確認する(古ければ終了コード1)
-//   node build.js --from-parts … parts を正として game-system.jsx を作り直す(両方が変わって止まったとき用)
-//   node build.js --materialize … 大きい生成物3つ(game-system.jsx・game-system.compiled.js・tailwind.css)だけを作る。版の印は進めない
-//                                 (clone した直後・CI 用。--force を付けると、最新に見えても必ず作り直す)
+//   node build.js --from-parts または --materialize … 編集元から配信物を作る
+//   node build.js --materialize --force … 配信物を作ったあとに本体とCSSだけを再生成して照合する
 //
 // 編集元は monster-hero/src/parts/*.jsx(parts.json の順)。game-system.jsx はそれを連結した生成物で、
 // compiled はさらにそれを変換したもの。詳しくは tools/harness.js の PARTS_DIR まわりのコメント。
@@ -23,6 +22,18 @@
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
+const site = require('./site-proof');
+const clock = require('./site-time');
+const template = path.join(__dirname,'site-source.html');
+const html = path.join(__dirname,'../monster-hero/index.html');
+const missing = site.fixed.filter(f => !fs.existsSync(path.join(__dirname,'..',f)));
+if (process.argv.includes('--for-checks')) {
+  if (process.argv.slice(2).join(' ') !== '--from-parts --for-checks') throw Error('検査用の初回だけ --from-parts --for-checks と指定してください');
+  require('./site-revision').prepareChecks();
+  process.exit(0);
+}
+const check = process.argv.includes('--check');
+if (check && missing.length) throw Error('配信物がありません。node tools/build.js で作成してください ' + missing.join(' / '));
 const { REPO_ROOT, GAME_SYSTEM, transformGameSystem, syncPartsAndGameSystem, assembleParts, splitGeneratedFile } = require('./harness');
 
 const OUT_FILE = path.join(REPO_ROOT, 'monster-hero', 'game-system.compiled.js');
@@ -59,6 +70,10 @@ function buildFileContents(hash, code) {
 }
 
 if (process.argv.includes('--check')) {
+  if (site.source(fs.readFileSync(html,'utf8')) !== fs.readFileSync(template,'utf8')) {
+    throw Error('配信用HTMLと編集元 tools/site-source.html が一致しません');
+  }
+  require('./mode/song-files/build').run({ check: true });
   require('./mode/rhythm-count-table').run({ check: true });
   // 編集元(parts)と連結生成物(game-system.jsx)が一致しているかを先に見る。
   // parts だけ直して build.js を忘れると、ここで止まる(compiled の --check と同じ考え方)
@@ -148,36 +163,21 @@ if (process.argv.includes('--check')) {
   process.exit(0);
 }
 
-// まず編集元(parts)と game-system.jsx をそろえる。parts が変わっていれば連結し直し、
-// game-system.jsx が直接編集されていれば parts へ書き戻す(両方が別々に変わっていれば止まる)
-// 大きい生成物3つだけを作る(2026-12-09 r1209-005 ②)。
-// 版の日時・キャッシュキー・一覧(index.html・version.json・asset-manifest.json など小さい印)には触れない。
-// 印は parts・data と一緒に記録されているので、ここで作った3つが印と合うかは --check が見る。
-// 3つは parts と道具の版(tools/package-lock.json)から決まるので、だれが作っても同じ物になる(CI が毎回確かめている)。
-if (process.argv.includes('--materialize')) {
-  const force = process.argv.includes('--force');
-  const made = [];
-  const sync = syncPartsAndGameSystem({ fromParts: force || !fs.existsSync(GAME_SYSTEM) });
-  if (sync.action !== 'none') made.push('game-system.jsx');
-  {
-    const tw = require('./build-tailwind');
-    const r = force || !fs.existsSync(tw.OUT) ? tw.buildTailwindForce() : tw.buildTailwindIfNeeded();
-    if (r.missingTool) { console.error('NG: tailwind.css を作れません。tailwindcss が入っていません(cd tools && npm ci)'); process.exit(1); }
-    if (r.changed) made.push('tailwind.css');
-  }
-  {
-    const hash = sourceHash();
-    if (force || readEmbeddedHash() !== hash) {
-      fs.writeFileSync(OUT_FILE, buildFileContents(hash, transformGameSystem({ forRelease: true })));
-      made.push('game-system.compiled.js');
-    }
-  }
-  console.log(made.length ? `作りました: ${made.join(' / ')}(版の印は進めていません)` : '3つとも最新でした(作り直しなし)');
+// 全体の組み立てとは別に、先に作った本体・変換結果・CSSを印に頼らず作り直す。
+if (process.argv.includes('--materialize') && process.argv.includes('--force') && !missing.length) {
+  syncPartsAndGameSystem({fromParts:true});
+  const result = require('./build-tailwind').buildTailwindForce();
+  if (result.missingTool) throw Error('tailwind.css を作れません。cd tools && npm ci を実行してください');
+  fs.writeFileSync(OUT_FILE, buildFileContents(sourceHash(), transformGameSystem({forRelease:true})));
+  console.log('本体・CSS・変換結果を作り直しました。配信日時はそのままです');
   process.exit(0);
 }
 
 {
-  const sync = syncPartsAndGameSystem({ fromParts: process.argv.includes('--from-parts') });
+  // 配信物に残っている前の枝の内容を、編集元に書き戻さない。
+  process.env.MH_SITE_SOURCE_DATE_EPOCH = String(clock.worktree());
+  fs.copyFileSync(template,html);
+  const sync = syncPartsAndGameSystem({ fromParts: true });
   if (sync.action !== 'none') console.log(`parts と game-system.jsx をそろえました: ${sync.action}(${sync.reason})`);
 }
 
@@ -193,6 +193,20 @@ if (process.argv.includes('--materialize')) {
   }
 }
 
+// モンスターの小さい版を作る(元の立ち絵が変わったときだけ作り直す)。一覧を images-ally.js に書くので、
+// ?v= を打つ stamp-version と、事前ダウンロードの一覧(asset-manifest)より前に置く(2026-10-27 オート無限周回のメモリ対策)
+{
+  const { spawnSync } = require('child_process');
+  const t = spawnSync(process.execPath, [path.join(__dirname, 'image', 'make-monster-thumbs.js')], { encoding: 'utf8' });
+  if (t.status !== 0) { process.stderr.write(t.stderr || t.stdout || ''); process.exit(1); }
+  // 曲えらびのジャケットの小さい版も同じ所で作る(一覧を曲の共通部分に書く。2026-12-05 r1205-039)
+  const t2 = spawnSync(process.execPath, [path.join(__dirname, 'image', 'make-song-art-thumbs.js')], { encoding: 'utf8' });
+  if (t2.status !== 0) { process.stderr.write(t2.stderr || t2.stdout || ''); process.exit(1); }
+}
+
+// 曲別の正本・ジャケットから起動用一覧と検査用の全曲版を作る。CSS の入力もこの版にそろえる。
+require('./mode/song-files/build').run();
+
 // 見た目のCSS(tailwind.css)を、いまのソースから作り直す。
 // 中身が変わっていなければ何もしない(作るのに7秒かかるため)。
 // stamp-version はこのファイルのキャッシュキーを打つので、必ずその前に行う。
@@ -206,17 +220,6 @@ if (process.argv.includes('--materialize')) {
   console.log(r.changed
     ? `tailwind.css を作り直しました(${Math.round(r.size / 1024)} KB / ${r.fingerprint})`
     : `tailwind.css は最新でした(${r.fingerprint})`);
-}
-
-// モンスターの小さい版を作る(元の立ち絵が変わったときだけ作り直す)。一覧を images-ally.js に書くので、
-// ?v= を打つ stamp-version と、事前ダウンロードの一覧(asset-manifest)より前に置く(2026-10-27 オート無限周回のメモリ対策)
-{
-  const { spawnSync } = require('child_process');
-  const t = spawnSync(process.execPath, [path.join(__dirname, 'image', 'make-monster-thumbs.js')], { encoding: 'utf8' });
-  if (t.status !== 0) { process.stderr.write(t.stderr || t.stdout || ''); process.exit(1); }
-  // 曲えらびのジャケットの小さい版も同じ所で作る(一覧を data/rhythm-mode.js に書く。2026-12-05 r1205-039)
-  const t2 = spawnSync(process.execPath, [path.join(__dirname, 'image', 'make-song-art-thumbs.js')], { encoding: 'utf8' });
-  if (t2.status !== 0) { process.stderr.write(t2.stderr || t2.stdout || ''); process.exit(1); }
 }
 
 // 助手とおしゃべりの材料(ヘルプの中身・助手の人柄)を、いまの data/help.js・data/assistants.js から作り直す。

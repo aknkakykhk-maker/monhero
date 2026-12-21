@@ -38,7 +38,7 @@ ChatGPT・Codex・Claude Code のどれで作業しても、ここは同じ手�
 - **変更のたびに新しいymlを作らない。** 「1回だけパッチを当てる」ための使い捨てワークフロー
   (`*-once.yml` / `_tmp_*.yml` / `apply-*.yml` など)を追加しない。
 - ワークフローが失敗したら、別名のymlを作り直さない。同じワークフローを直すか、押し直す。
-- ワークフロー自身に `git commit` と `git push` をさせるのは `build-and-check.yml` の生成物コミットだけにする。
+- PR・手動・公開のビルドでは、作った配信物をコミットしたり作業枝に書き戻したりしない。
   例外: `compiled-check.yml` の `tidy-branches` は、main に含まれた枝と、`.github/branch-delete-list.tsv` に載せた枝(頭のコミットが一覧の印と同じ物だけ)を消すためだけに push(削除)する(社長 2026-12-03。一覧は中身を見て「消してよい」と決めた枝を載せ、消し終えたら次の PR で空にする。2026-12-03 の一度きりの枝の片づけ `branch-cleanup-once.yml` も社長の許可による例外で、使ったあと取り除いた)。
   `on: push` で起動して自分でpushする構成は、起動が連鎖して回数が読めなくなるため作らない。
 - **既存の2つのワークフローの `on:` 条件を一時的に書き換えて使わない。** 新しいymlを作らずに
@@ -56,10 +56,9 @@ ChatGPT・Codex・Claude Code のどれで作業しても、ここは同じ手�
 
 ### モバイルから編集するとき
 
-- Web UIでソースだけを編集すると、配信用の `game-system.compiled.js` が古いまま残る。
-  そのままではCIの `node tools/build.js --check` で必ず落ちる。
-- そのときは Actions → **ビルドと検査（手動実行）** → Run workflow を、対象の作業ブランチで実行する。
-  生成物の再生成とコミットまで自動で行う。新しいワークフローを書く必要はない。
+- Web UIでは編集元を変更する。ゲームのHTMLは `tools/site-source.html`、画面の部品は `monster-hero/src/parts/` にある。
+- Actions → **ビルドと検査（手動実行）** → Run workflow から対象の作業枝で組み立てと検査を実行できる。
+  従来の「コミットする」欄の設定にかかわらず、作業枝には書き戻さない。通常のPRの検査もすべて行う。
 - ビルドと検査が必要な変更は、Node環境を持つ Claude Code で行ってもよい。
 
 ### ブランチ
@@ -85,7 +84,7 @@ ChatGPT・Codex・Claude Code のどれで作業しても、ここは同じ手�
 1. **並行して準備する。** 最新の main から自分の作業枝を用意し、正規のビルドと手元の検査を済ませる。実装中は順番を取らない。権限や環境が足りない場合はできた所まで進め、引き継ぎ枝の `requests/` に依頼ID・担当・基点と先端のSHA・枝やPR・差分・検査結果・未確認事項を「引受待ち」として残す。引受人は続きを担当する。
 2. **最終送信だけ順番を取る。** 別の作業場所で `chappy/beat-quest-handoff` の `docs/progress/beat-quest-handoff/queue/merge.md` を取得。自分の依頼がなければ末尾に「準備済み」で1行追加し、通常の早送りpushで確定する。拒否されたら再取得して順番と重複を確認する。強制pushは禁止。先頭の担当だけが「処理中」に更新し、再取得して処理中が自分の1件だけと確認する。**ship は順番表を自動で読まない。** 後続はほかの実装・検査を続ける。
 3. **送る版を確定する。** 先頭で `node tools/merge-main.js` を実行。生成物は `node tools/build.js` で作り直し、手書きの競合は担当が解く。文書だけの変更で配信日時を進めない。最終版で `node tools/build.js --check`、`git diff --check`、`node tools/run-checks.js --changed`、指定の検査、`node tools/ctx.js gate` を通す。同じ版の合格済みの手元検査は重ねず、版が変わったら必要な検査と承認を取り直す。
-4. **担当がPRを送る。** 順番を再確認し、`node tools/ctx.js ship "題" --no-merge` で同じ枝のPRを作成・更新する。表の先端SHAとPR番号を更新する。保存・ランキングなど事前確認対象は最終版に対するミハリの明示OKが必要。CLAUDE.md ⑦⑪を守り、公開の印は変更せず BEAT_QUEST_RELEASE は false のまま。確認待ち・修正待ちでは送信処理と自動マージが停止したことを確認し、「保留」にして次に譲る。復帰は同じ行を末尾へ移す。不在の担当から勝手に引き取らず、窓口がPRと作業停止を確かめる。
+4. **担当がPRを送る。** 順番を取った後に先端が変われば再検査し、送信前に [merge-turn.js の refresh](docs/rules/PATROL.md) で自分の行の先端を更新する。表を手で更新したときは `--queue-owner "表の担当名"` を付ける。順番を再確認し、`node tools/ctx.js ship "題" --no-merge` で同じ枝のPRを作成・更新する。表の先端SHAとPR番号を更新する。保存・ランキングなど事前確認対象は最終版に対するミハリの明示OKが必要。CLAUDE.md ⑦⑪を守り、公開の印は変更せず BEAT_QUEST_RELEASE は false のまま。確認待ち・修正待ちでは送信処理と自動マージが停止したことを確認し、「保留」にして次に譲る。復帰は同じ行を末尾へ移す。不在の担当から勝手に引き取らず、窓口がPRと作業停止を確かめる。
 5. **最新の結果でマージする。** 順番と必要な承認を確認し、最新mainを含む同じPRの最終SHAに対して、最新の compiled-check.yml 全体と build・wide-checks-shard (1)〜(4)・wide-checks の6件すべてが `success` の場合だけ進める。失敗・未完了・欠落・中断・スキップ・不明なら止める。main の必須6件と最新化の保護が有効なら同じ枝で ship を使う。保護が未設定の間も同じ条件を守り、直前にGitHubでmainと先端・全検査を照合し、先端SHAを指定してマージする。main が進んだら手順3に戻る。直接push・保護の迂回は禁止。マージ確認後すぐ表を「マージ済み」にして次に譲り、公開確認は別に続ける。
 
 台帳は決定ごとに記録担当を1人に絞る。重複と最新の番号を確認して `node tools/ctx.js record`、`node tools/ctx.js todo sync` で追跡表も同期する。既存番号を振り直さず、追跡表のIDと本文・担当を照合する。台帳の行頭番号で追跡表を更新しない。`node tools/team/requests-check.js` と `node tools/team/decision-lock-check.js` を通し、表と台帳を同じ順番・同じPRで届ける。
@@ -101,28 +100,22 @@ ChatGPT・Codex・Claude Code のどれで作業しても、ここは同じ手�
 > 来るので、「報告して止まってよい場面」に見えてしまうのが原因。見えるだけで、そうではない。
 > 放置されたPRは、次に誰かが気づくまでmainへ入らない。
 
-**まず起きないようにする。** PRを作る直前に `node tools/merge-main.js` で main を取り込んでおく。
-これだけでほとんど起きなくなる（残るのは、その数十秒の間に別の作業がマージしたときだけ）。
-
-**起きたときの手順も同じ道具。** ぶつかるのはほぼ毎回**ビルドの生成物**で、中身の競合ではない。
-セッションを2つ同時に走らせていると、直している場所がまったく別でも必ずぶつかる。
-手で直すと、ぶつかりの印(`<<<<<<<` など)が残ったままコミットしたり、更新履歴の閉じ括弧を落としたりする
-(2026-10-23 に両方起きた)ので、**手で `checkout --theirs` しない。道具に任せる。**
+**順番が来たら** `node tools/merge-main.js` で最新の main を取り込む。
+手書きの原稿や更新履歴がぶつかったら両方の内容を確認する。片方のファイルで上書きしない。
+移行前の枝は先に [旧方式の作業枝に取り込む場合](docs/rules/SITE_BUILD.md) を読む。
 
 ```
-node tools/merge-main.js            # fetch → merge → 生成物は main 側を取って build.js で作り直す → 確かめてコミット
-# 止まったら(parts・data の中身の競合): 知らされたファイルを手で直して git add し、
+node tools/merge-main.js            # 取り込み → 再生成 → 検査 → コミット
+# 止まったら、編集元の競合を解いて git add し、
 node tools/merge-main.js --continue
 # やめるなら git merge --abort
 ```
 
 道具がやること(`tools/merge-main.js` の冒頭に全部書いてある):
 
-- 生成物(game-system.jsx・game-system.compiled.js・version.json・tailwind.css・asset-manifest.json・
-  assistant-chat-digest.json)は main 側を取り、最後に `node tools/build.js` で parts・data から作り直す
-- `index.html` は手で書く CSS も入っているので、丸ごと main 側は取らない。ぶつかりが build.js の書き込む数値
-  (読み込むファイルの大きさ・`GAME_BUILD`・`?v=`)の行だけのときに限ってこちら側を取り、ほかは止まる
-  (2026-10-24。以前は丸ごと main 側を取っていて、ぶつかっていないこちらの CSS まで消えた)
+- ゲーム側の HTML の正本は `tools/site-source.html`。手書きの CSS・処理の競合は担当が両方を確認して解く。
+- 取り寄せたあとは `node tools/build.js` で配信物を作り直す。自動生成する本体・CSS・ゲーム側の HTML・版などは記録しない。
+  旧方式の枝との統合は [配信物の移行手順](docs/rules/SITE_BUILD.md) で原稿を照合し、先端で再検査する。
 - `10-core.jsx` は、ぶつかりが `BUILD_DATE` の1行だけのときに限ってこちら側を取る(build.js が付け直す)
 - 更新履歴(`data/changelog.js`)は、こちらが先頭に足した項目を、main 側の並びの日時の合う所へ差し込む。
   main 側の並びは動かさない。こちらが先頭以外も書き換えていたら止まる(両方の項目を残し、新しい順に並べる)

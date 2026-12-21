@@ -33,18 +33,26 @@ function snapshot(report, run, perf) {
   return { ...run, at: report.at, failures, perf };
 }
 
+function findRepair(kind, items) {
+  for (const item of items) {
+    if (item.pull_request || item.user.login !== 'github-actions[bot]' || !item.body?.startsWith(marker)) continue;
+    const end = item.body.indexOf(' -->');
+    if (end < 0) continue;
+    const state = JSON.parse(item.body.slice(marker.length, end));
+    if (state.kind === kind) return { number: item.number, state };
+  }
+  return null;
+}
 function findOpen(kind, request = api) {
   for (let page = 1; ; page++) {
     const items = request('issues?creator=github-actions%5Bbot%5D&state=open&per_page=100&page=' + page);
-    for (const item of items) {
-      if (item.pull_request || item.user.login !== 'github-actions[bot]' || !item.body?.startsWith(marker)) continue;
-      const end = item.body.indexOf(' -->');
-      if (end < 0) continue;
-      const state = JSON.parse(item.body.slice(marker.length, end));
-      if (state.kind === kind) return { number: item.number, state };
-    }
-    if (items.length < 100) return null;
+    const match = findRepair(kind, items);
+    if (match || items.length < 100) return match;
   }
+}
+
+function forDisplay(file = process.env.MH_MAIN_REPAIRS_FILE) {
+  return file ? findRepair('nightly', JSON.parse(fs.readFileSync(file, 'utf8'))) : findOpen('nightly');
 }
 
 function render(state) {
@@ -96,7 +104,7 @@ function describe(bad, source, now = Date.now()) {
 function printFailures(bad, opts, failLinesOf) {
   if (!bad.length || opts.lane || (process.env.GITHUB_ACTIONS && process.env.GITHUB_EVENT_NAME !== 'pull_request')) return;
   try {
-    const lines = describe(bad.map(r => ({ ...r, failLines: r.failLines || failLinesOf(r.output) })), findOpen('nightly'));
+    const lines = describe(bad.map(r => ({ ...r, failLines: r.failLines || failLinesOf(r.output) })), forDisplay());
     for (const line of lines) console.log(line);
   } catch { console.log('main の修正依頼との比較はできませんでした（合否に影響なし）'); }
 }
@@ -117,5 +125,5 @@ function main(env) {
   sync({ ...run, kind: 'collection', failures: state ? [] : [{ command: 'nightly-checks 集計の確認', status: 'NG' }] });
 }
 
-module.exports = { signature, snapshot, findOpen, render, sync, describe, printFailures };
+module.exports = { signature, snapshot, findOpen, forDisplay, render, sync, describe, printFailures };
 if (require.main === module) main(process.env);

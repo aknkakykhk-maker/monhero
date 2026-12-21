@@ -190,6 +190,8 @@ const monsucRankRowOf = ({ owner, run, ev, name, colors, userName }) => {
   if (!run || typeof run !== 'object') return null;
   if (!['done', 'lost'].includes(run.over) && run.retired !== true) return null; // まだ終わっていない・デビュー戦のゲームオーバーは送らない
   if (run.over === 'gameover') return null;
+  // β4(取り下げた版・2026-12-21)で始めた育成(rankBeta 4)はどの枠へも送らない(β1 の枠へ混ざらないように)
+  if (run.rankBeta === 4) return null;
   // β3 の育成(rankBeta 3・β3 の公開のあとに始めた育成・r1204-044)は、β3 の中身がそろっているときだけ β3 の枠へ送る。下の「試しの印」の止めは通らない
   if (run.rankBeta === 3) { if (!monsucRankB3Ok(run)) return null; }
   else {

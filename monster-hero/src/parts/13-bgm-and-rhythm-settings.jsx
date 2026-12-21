@@ -704,10 +704,19 @@ const rhythmLookPresetOf = settings => (RHYTHM_LOOK_PRESETS.find(preset=>Object.
 const RHYTHM_NOTE_PALETTE_CHOICES = Object.freeze([['STANDARD','標準'],['PASTEL','パステル'],['NEON','ネオン'],['CLEAR','見分けやすい']]);
 // ノーツの形(2026-11-07 社長「ノーツの形も何種類か作って選べるようにしたい」)。id は data/rhythm-mode.js の RHYTHM_NOTE_SHAPE_IDS と同じ
 const RHYTHM_NOTE_SHAPE_CHOICES = Object.freeze([['STANDARD','標準'],['ROUND','まる'],['DIAMOND','ひし形'],['CHEVRON','Vの字'],['HOLLOW','中抜き'],['PIXEL','ドット'],['GEM','宝石'],['PAW','肉球']]);
-// 記念ステージ(B5)。本オープンの印(rhythmGrandOpen)が立つまで、選ぶところを出さず、選んであっても描かない
-const RHYTHM_STAGE_THEME_CHOICES = Object.freeze([['NONE','いつもの背景'],['GRAND_OPEN','本オープン記念']]);
+// 描画方式は道とノーツの見せ方。背景の絵・演出量や描画エンジンの設定とは別に選べる。
+const RHYTHM_LANE_STYLE_CHOICES = Object.freeze([
+  ['ECLIPSE','月蝕'],['ECLIPSE_STILL','月蝕（固定）'],['CLASSIC','クラシック'],
+]);
+// 本オープン記念だけは公開の印が立つまで表示しない。ほかの設定を保存しても記念ステージの選択は残す。
+const RHYTHM_STAGE_THEME_CHOICES = Object.freeze([
+  ['NONE','おまかせ'],['MOONLIGHT','月夜の聖堂'],['STARS','星渡りの夜'],['GRAND_OPEN','本オープン記念'],
+]);
 const rhythmStageThemeActive = (settings) => settings?.stageTheme === 'GRAND_OPEN'
   && typeof RELEASE_FLAGS !== 'undefined' && RELEASE_FLAGS.rhythmGrandOpen === true;
+const rhythmStageChoices = () => RHYTHM_STAGE_THEME_CHOICES.filter(([id])=>id!=='GRAND_OPEN'||rhythmStageThemeActive({stageTheme:id}));
+const rhythmMoonBackdrop = settings => !rhythmStageThemeActive(settings) &&
+  (settings?.stageTheme==='MOONLIGHT'||(settings?.stageTheme!=='STARS'&&rhythmEclipseOn(settings)));
 const RHYTHM_STAGE_EFFECT_LABELS = Object.freeze([['LIVE','ライブ'],['VIVID','派手'],['CALM','控えめ'],['SIMPLE','シンプル']]);
 // ===== 他の音ゲーから取り入れた表示(2026-09-24・ユーザー指示「他の音ゲーを学習して取り入れるとこを取り入れて / 設定でいじれるように」) =====
 // レーンカバー(beatmania IIDX・SOUND VOLTEX の SUDDEN)。レーンの奥を何%隠すか。0で出さない
@@ -859,8 +868,10 @@ const DEFAULT_RHYTHM_SETTINGS = Object.freeze({
   // 演出を1つずつ選ぶ設定(2026-11-01)。おまかせ以外を選んだ項目だけ入る
   fx:Object.freeze({}),
   // ノーツの色の組と記念ステージ(2026-11-07 本オープンの目玉 B5・社長「4つとも入れる」)。新しい項目なので、保存値に無い人はいまの見た目で補う。
-  //   notePalette … RHYTHM_NOTE_PALETTES(data/rhythm-mode.js)の id / stageTheme … NONE(いまの背景)か GRAND_OPEN(本オープン記念ステージ)
-  notePalette:'STANDARD', stageTheme:'NONE',
+  //   notePalette … RHYTHM_NOTE_PALETTES(data/rhythm-mode.js)の id / stageTheme … RHYTHM_STAGE_THEME_CHOICES の id。既定は NONE
+  // 視点演出は道の傾きと別に選ぶ。従来の保存値では演奏・鑑賞のどちらも切。
+  eclipseView:false,
+  notePalette:'STANDARD', laneStyle:typeof RHYTHM_INITIAL_LANE_STYLE==='undefined'?'ECLIPSE':RHYTHM_INITIAL_LANE_STYLE, stageTheme:'NONE',
   // ノーツの形(2026-11-07)。新しい項目なので、保存値に無い人はいまの形(STANDARD)で補う
   noteShape:'STANDARD',
   // みんなで対戦のライブでは、演出を「軽さ優先」にそろえる(2026-10-03・ユーザー指示「マルチは演出量をデフォで下げたほうがいい」)。
@@ -1006,6 +1017,7 @@ const RHYTHM_FX_GROUP_ICONS = Object.freeze({stage:'🌌',road:'🛣',note:'🎵
 // 長い説明は「?」で開く。ここは「選ぶのに要る一言」だけ(全角20字くらいまで・題の言い直しをしない)。
 // 名前が自分で分かる項目(判定文字表示など)には書かない。
 const RHYTHM_OPTION_HINTS = Object.freeze({
+  '視点演出':'道を見る高さと奥の向きが変わる',
   'ノーツの速さ':'流れる見た目の速さ。判定は同じ',
   'タイミング調整':'叩いた時と判定のずれを直す',
   'ノーツサイズ':'見た目の大きさだけ。判定は同じ',
@@ -1053,6 +1065,8 @@ const RHYTHM_OPTION_CHOICE_HINTS = Object.freeze({
   frameRateMode:{POWER_SAVE:'毎秒60回ほど。熱くなりにくく電池長持ち',DEVICE:'画面の速さのまま。なめらかだが熱くなりやすい'},
   renderQuality:{AUTO:'「高」で始め、詰まったら自動で下げる',HIGH:'1番細かい(既定)',STANDARD:'少し粗く描いて負担を減らす',SAVE:'さらに粗く。1番熱くなりにくい'},
   noteDrawMode:{AUTO:'GPU があれば WebGL、無ければ Canvas',STANDARD:'CPU で描く。どの端末でも同じ動き',LIGHT:'GPU で描く。光の輝き方が変わる'},
+  laneStyle:{ECLIPSE:'標準。長いスライドに合わせて道が傾く',ECLIPSE_STILL:'月蝕の立体感を保って道の傾きを止める',CLASSIC:'これまでの道とノーツで遊ぶ'},
+  stageTheme:{NONE:'描画方式に合わせる',MOONLIGHT:'月明かりの差す聖堂',STARS:'星の流れる夜空と浮島',GRAND_OPEN:'金色の光と紙吹雪'},
   stageEffect:{LIVE:'ライト・レーザー・ペンライト。1番重い',VIVID:'ジャケットを敷いて拍で光る',CALM:'ジャケットと拍の光だけ',SIMPLE:'これまでの見た目(既定)'},
   timingDisplay:{STANDARD:'早い・遅いだけ',MS:'ずれをmsの数字でも出す',METER:'数字＋判定ラインの上にメーター'},
   tapLight:{AUTO:'演出量に合わせる',ALWAYS:'軽量モードでもこの光だけ出す'},
@@ -1222,6 +1236,10 @@ const normalizeRhythmSettings = value => {
     // 演出を1つずつ(2026-11-01)。無い・壊れた値は全部「おまかせ」
     fx:normalizeRhythmFx(source.fx),
     notePalette:RHYTHM_NOTE_PALETTE_CHOICES.some(([id])=>id===source.notePalette)?source.notePalette:DEFAULT_RHYTHM_SETTINGS.notePalette,
+    // 試遊版だけは、描画方式と背景を一緒に保存していた。設定を開き直しても選択を上書きしない。
+    eclipseView:bool('eclipseView'),
+    laneStyle:RHYTHM_LANE_STYLE_CHOICES.some(([id])=>id===source.laneStyle)?source.laneStyle:
+      source.laneStyle==null&&source.stageTheme==='ECLIPSE_STILL'?'ECLIPSE_STILL':DEFAULT_RHYTHM_SETTINGS.laneStyle,
     stageTheme:RHYTHM_STAGE_THEME_CHOICES.some(([id])=>id===source.stageTheme)?source.stageTheme:DEFAULT_RHYTHM_SETTINGS.stageTheme,
     noteShape:RHYTHM_NOTE_SHAPE_CHOICES.some(([id])=>id===source.noteShape)?source.noteShape:DEFAULT_RHYTHM_SETTINGS.noteShape,
   };

@@ -14,10 +14,14 @@ const { REPO_ROOT } = require('./harness');
 
 // JSTの「YYYY-MM-DD HH:MM」を作る(実行環境のタイムゾーンに依存しないよう明示的に変換する)
 function nowJst() {
+  // 配信版の照合では入力の時刻を再現する。指定のない通常のビルドは実行時刻を使う。
+  const epoch = process.env.MH_SITE_SOURCE_DATE_EPOCH;
+  if (epoch !== undefined && !/^[1-9]\d*$/.test(epoch)) throw Error('配信時刻が不正です');
+  const date = epoch === undefined ? new Date() : new Date(Number(epoch) * 1000);
   const p = new Intl.DateTimeFormat('sv-SE', {
     timeZone: 'Asia/Tokyo', year: 'numeric', month: '2-digit', day: '2-digit',
     hour: '2-digit', minute: '2-digit', hour12: false,
-  }).formatToParts(new Date()).reduce((a, x) => (a[x.type] = x.value, a), {});
+  }).formatToParts(date).reduce((a, x) => (a[x.type] = x.value, a), {});
   return `${p.year}-${p.month}-${p.day} ${p.hour}:${p.minute}`;
 }
 
@@ -92,6 +96,7 @@ const IMAGE_HOST_FILES = [
   'data/breeder.js',
   // 曲えらびのジャケット(images/song-art/…)もここから参照している
   'data/rhythm-mode.js',
+  'data/rhythm-list.js',
   // イベントの告知画像(images/events/…)
   'data/rhythm-event.js',
   'data/changelog.js',
@@ -110,16 +115,7 @@ for (const rel of IMAGE_HOST_FILES) {
   const hostPath = path.join(REPO_ROOT, 'monster-hero', rel);
   if (!fs.existsSync(hostPath)) continue;
   const before = fs.readFileSync(hostPath, 'utf8');
-  const after = before.replace(/(["'])((?:images\/[^"'?]+\.(?:png|jpe?g|webp|PNG))|(?:movies\/[^"'?]+\.(?:mp4|webm)))(?:\?v=[0-9a-f]*)?\1/g, (match, quote, imgRel) => {
-    const imgPath = path.join(REPO_ROOT, 'monster-hero', imgRel);
-    if (!fs.existsSync(imgPath)) {
-      console.error(`NG: ${rel} が参照している ${imgRel} が見つかりませんでした`);
-      process.exit(1);
-    }
-    imageCount++;
-    const h = crypto.createHash('sha256').update(fs.readFileSync(imgPath)).digest('hex').slice(0, 12);
-    return `${quote}${imgRel}?v=${h}${quote}`;
-  });
+  const after = require('./image/stamp-host')(before, rel, () => imageCount++);
   if (after !== before) { fs.writeFileSync(hostPath, after); imageChanged++; }
 }
 

@@ -17,7 +17,7 @@
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { spawnSync } = require('child_process');
+const checkChild = require('./check-child');
 const { ROOT, loadDepts, loadRouting } = require('./lib');
 const { pick } = require('./model-pick');
 const { build } = require('./newsession');
@@ -30,30 +30,30 @@ const model = (text, o) => pick(text, o).kind.model;
 
 // ①
 const CASES = [
-  ['更新履歴の固定の札の題を変える', 'claude-sonnet-5-5'],
-  ['技名をもっと太く・札が左寄せに見える', 'claude-sonnet-5-5'],
-  ['iPhone で助手が縦に伸びるのを直して', 'claude-sonnet-5-5'],
-  ['助手ライフ新UI STEP5 を段取りどおりに実装して', 'claude-opus-5-5'], // 2026-11-19 社長「軽微なもの以外は opus」
+  ['更新履歴の固定の札の題を変える', 'claude-sonnet-5-6'],
+  ['技名をもっと太く・札が左寄せに見える', 'claude-sonnet-5-6'],
+  ['iPhone で助手が縦に伸びるのを直して', 'claude-sonnet-5-6'],
+  ['助手ライフ新UI STEP5 を段取りどおりに実装して', 'claude-opus-5-6'], // 2026-11-19 社長「軽微なもの以外は opus」
   ['毎晩の判定の異変の報告を読んで一覧にする', 'claude-haiku-5-5'],
-  ['オート∞で1時間に95MB増える件の原因を突き止める', 'claude-opus-5-5'],
-  ['新しい遊び方の設計の案を出す', 'claude-opus-5-5'],
-  ['新機能の公開前の最終確認', 'claude-opus-5-5'],
+  ['オート∞で1時間に95MB増える件の原因を突き止める', 'claude-opus-5-6'],
+  ['新しい遊び方の設計の案を出す', 'claude-opus-5-6'],
+  ['新機能の公開前の最終確認', 'claude-opus-5-6'],
   // 迷ったら上(当たる語が無い=分からない仕事は、安いモデルに回さない)
-  ['なんでもない頼み', 'claude-opus-5-5'],
-  ['文言を直しつつ原因を調べる', 'claude-opus-5-5'],
+  ['なんでもない頼み', 'claude-opus-5-6'],
+  ['文言を直しつつ原因を調べる', 'claude-opus-5-6'],
   // 道具を作る・強化するのは最新モデル(1回)、できた道具を回してまとめるのは安いモデル(2026-11-11 社長)
-  ['譜面の全曲点検の道具を作る', 'claude-opus-5-5'],
-  ['rhythm-chart-review.js を回して全曲点検の結果をまとめる', 'claude-sonnet-5-5'],
-  ['全譜面の MISS になる所を洗い出してまとめる', 'claude-sonnet-5-5'],
+  ['譜面の全曲点検の道具を作る', 'claude-opus-5-6'],
+  ['rhythm-chart-review.js を回して全曲点検の結果をまとめる', 'claude-sonnet-5-6'],
+  ['全譜面の MISS になる所を洗い出してまとめる', 'claude-sonnet-5-6'],
 ];
 for (const [text, want] of CASES) { const got = model(text); ok(got === want, `① 「${text}」は ${want} のはずが ${got}`); }
-ok(model('モンスターノーツのかくつきを直す', { failed: 2 }) === 'claude-opus-5-5', '① 2回直して直らない不具合も claude-opus-5-5(Fable は社長の許可なしに使わない・2026-11-24)');
+ok(model('モンスターノーツのかくつきを直す', { failed: 2 }) === 'claude-opus-5-6', '① 2回直して直らない不具合も claude-opus-5-6(Fable は社長の許可なしに使わない・2026-11-24)');
 ok(loadRouting()['種類'].every(k => !/fable/.test(k.model)), '① 表に claude-fable-5-2 が無い(社長の許可なしに使わない・2026-11-24)');
 ok(model('モンスターノーツのかくつきを直す', { failed: 1 }) !== 'claude-fable-5-2', '① 1回目の直しでは claude-fable-5-2 を使わない');
 // ②
 for (const text of ['ランキングの文言を直して', '保存データの題を変える', 'SQL を足す小さな直し', 'mh_foo の色を変える', '移行の誤字']) {
   const got = model(text);
-  ok(['claude-opus-5-5', 'claude-fable-5-2'].includes(got), `② 「${text}」は壊すと戻せない所なので opus 以上のはずが ${got}`);
+  ok(['claude-opus-5-6', 'claude-fable-5-2'].includes(got), `② 「${text}」は壊すと戻せない所なので opus 以上のはずが ${got}`);
 }
 const R = loadRouting();
 ok(R['種類'].every(k => /^claude-(haiku|sonnet|opus|fable)-\d/.test(k.model)), '① 表のモデルの名前の形');
@@ -63,7 +63,7 @@ const limit = R['区切り'];
 ok(hook.message({ prompts: limit['やりとり'] - 1, merges: 0 }, limit) === '', '③ 目安の前は黙る');
 // 部署には要約(/compact)を勧めない。要約は窓口の会話だけ(台帳 2026-11-11・2026-11-12 社長「ここ以外は要約しないんじゃないの？」)
 for (const k of [1, 20, 25, 39, 40, 50, 60]) for (const m of [0, 3, 5, 9]) { const t = hook.message({ prompts: k, merges: m }, limit); ok(!/要約\(\/compact\)を?[かけ頼]|--compact/.test(t) || /要約\(\/compact\)は頼まない/.test(t), `③ 部署の知らせで要約を勧めない(やりとり${k}・公開${m})`); }
-{ const r = spawnSync('node', [path.join(__dirname, 'handoff.js'), 'assistant-life', '--compact'], { encoding: 'utf8' }); ok(r.status !== 0 && /要約は窓口だけ/.test(r.stderr), '③ handoff <部> --compact は NG で止まる(部署は要約しない)'); }
+{ const r = checkChild('node', [path.join(__dirname, 'handoff.js'), 'assistant-life', '--compact']); ok(r.status !== 0 && /要約は窓口だけ/.test(r.stderr), '③ handoff <部> --compact は NG で止まる(部署は要約しない)'); }
 ok(/## マージしていない自分の枝/.test(require('./handoff').draft(require('./lib').findDept('hq'))), '③ 引き継ぎメモに「マージしていない自分の枝」が入る');
 ok(/会話がとても長い/.test(hook.message({ prompts: limit['やりとり'], merges: 0 }, limit)), '③ 2段目: 替える目安に届いたら引き継ぎメモを知らせる');
 ok(/作業の途中では替えない/.test(hook.message({ prompts: limit['やりとり'], merges: 0 }, limit)), '③ 2段目でも作業の途中では替えさせない');
@@ -82,7 +82,7 @@ fs.writeFileSync(tr, lines.join('\n'));
 const n = hook.count(tr);
 ok(n.prompts === 3 && n.merges === 3, `③ 数え方: やりとり3・公開3 のはずが ${JSON.stringify(n)}(道具の結果は数えない)`);
 for (const input of ['', 'こわれた入力', JSON.stringify({ transcript_path: '/無い/場所' }), JSON.stringify({ transcript_path: tr })]) {
-  const r = spawnSync('node', [path.join(__dirname, '..', 'hooks', 'session-length-nudge.js')], { input, encoding: 'utf8' });
+  const r = checkChild('node', [path.join(__dirname, '..', 'hooks', 'session-length-nudge.js')], { input });
   ok(r.status === 0, `③ フックはどんな入力でも終了コード 0(止めない)のはずが ${r.status}`);
 }
 fs.rmSync(tmp, { recursive: true, force: true });
@@ -147,7 +147,7 @@ for (const d of loadDepts()) {
   // 比較できない時に「変更なし」で通さない。Git の参照先だけを子プロセスに閉じて変える。
   {
     const gatePath = path.join(ROOT, 'tools', 'team', 'review-gate.js');
-    const runGate = (args, env = process.env) => spawnSync(process.execPath, [gatePath, '--json', ...args], { cwd: ROOT, encoding: 'utf8', env });
+    const runGate = (args, env = process.env) => checkChild(process.execPath, [gatePath, '--json', ...args], { cwd: ROOT, env });
     const noBase = runGate([], { ...process.env, GIT_DIR: gatePath });
     ok(noBase.status === 1 && /git merge-base/.test(noBase.stderr) && !noBase.stdout, '⑨ gate: 分かれ目を取得できなければ止まること');
     const bad = runGate(['--base', 'refs/heads/invalid..ref']);
@@ -169,8 +169,8 @@ for (const d of loadDepts()) {
       ship.parse(['題', '--no-merge']).flags.has('--no-merge'), '⑨ ship: 不明な指定や単独の --dry は進めないこと');
     // 本当のリポジトリを操作できない環境で、ctx の共通オプションで停止指定が消えないか確認する。
     const ctx = path.join(ROOT, 'tools', 'ctx.js');
-    const r = spawnSync(process.execPath, [ctx, 'ship', '--max', '--no-merge'],
-      { cwd: ROOT, encoding: 'utf8', env: { ...process.env, GIT_DIR: ctx } });
+    const r = checkChild(process.execPath, [ctx, 'ship', '--max', '--no-merge'],
+      { cwd: ROOT, env: { ...process.env, GIT_DIR: ctx } });
     ok(r.status === 1 && /NG\(ship\).*--max/.test(r.stderr), '⑨ ctx: ship のオプションはすべて ship に渡すこと');
   }
   {
@@ -315,6 +315,110 @@ for (const d of loadDepts()) {
 
   const pat = require('./patrol');
   const now = Date.parse('2026-12-05T08:00:00Z');
+  {
+    const queue = require('./merge-queue');
+    const header = '| 依頼ID | 担当 | 作業枝 | 先端SHA | 準備日時 | 更新日時 | 状態 | PR | 記録 |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- |\n';
+    const row = (id, state) => '| ' + id + ' | 担当' + id + ' | work/' + id + ' | ' + 'a'.repeat(40) +
+      ' | 2026-12-05 15:30 | 2026-12-05 16:55 | ' + state + ' | 未作成 |  |\n';
+    const read = (rows, prs, runs) => queue.collect(route => route.includes('/contents/')
+      ? { encoding: 'base64', content: Buffer.from(header + rows).toString('base64') }
+      : route.endsWith('head=org%3Awork%2Fb') ? prs
+      : route.endsWith('event=pull_request&head_sha=' + 'a'.repeat(40) + '&per_page=1') ? runs : null, 'org/repo', now);
+    const done = row('a', 'マージ済み') + row('p', '保留') + row('z', '取下げ');
+    const wait = row('b', '準備済み') + row('c', '準備済み');
+    const sending = row('b', '処理中');
+    const recorded = sending.replace('未作成', '[#12](https://github.com/org/repo/pull/12)');
+    const allowed = (rows, number, who = { owner: '担当b', id: 'b' }) => {
+      const file = { encoding: 'base64', content: Buffer.from(header + rows).toString('base64') };
+      try {
+        queue.checkTurn(url => url.endsWith('/queue/merge.md?ref=chappy%2Fbeat-quest-handoff') && rows && file,
+          'org/repo', 'work/b', 'a'.repeat(40), number, who);
+        return true;
+      } catch { return false; }
+    };
+    ok(allowed(done + sending) && allowed(recorded, 12) && !allowed(recorded, 11) && !allowed(sending, 12) &&
+      !allowed(recorded) && !allowed('') && !allowed(wait) && !allowed(row('c', '処理中')) &&
+      !allowed(sending + row('c', '処理中')) && !allowed(sending.replace('a'.repeat(40), 'b'.repeat(40))),
+      '⑨ ship: 順番表にある唯一の処理中の枝・先端・PRが今回と同じときだけ送れること');
+    ok(!allowed(sending, null, null) && !allowed(sending, null, { owner: '担当c' }) &&
+      !allowed(sending, null, { owner: '担当b', id: 'a' }) && allowed(sending, null, { owner: '担当b' }) &&
+      !allowed(sending.replace('未作成', '作成中')) && !allowed(sending + row('b', '保留')) &&
+      !allowed(recorded + row('c', '保留').replace('未作成', '[#12](https://github.com/org/repo/pull/12)'), 12),
+      '⑨ ship: 本人と依頼を確認し、重複や作成中の表記は停止');
+    ok(ship.parse(['題', '--queue-owner', '担当b']).val['--queue-owner'] === '担当b', '⑨ ship: 手で順番を記録した担当');
+    const receipt = text => {
+      try { return ship.turnReceipt('work/b', 'a'.repeat(40), () => text); } catch { return null; }
+    };
+    const own = { id: 'b', owner: '担当b', ref: 'work/b', sha: 'a'.repeat(40) };
+    ok(receipt(JSON.stringify(own))?.owner === own.owner && !receipt('') && !receipt('null') &&
+      ['ref', 'sha', 'owner', 'id'].every(key => !receipt(JSON.stringify({ ...own, [key]: '' }))),
+      '⑨ ship: 同じ枝と先端で順番を確認した本人の控えが必要');
+    const q = read(done + wait, []);
+    const print = queue => pat.format({ ok: true, prs: [], main: [], queue });
+    ok(q.waiting.length === 2 && q.waiting[0].readyMin === 90 && q.lastMergeMin === 5 &&
+      /処理中0件[\s\S]*先頭 担当b[\s\S]*開いているPRなし[\s\S]*次 担当c/.test(print(q)) &&
+      !print(q).includes('止まりなし'), '⑨ patrol: PR作成前の待ちと最後のマージからの時間を混同しない');
+    const busy = read(row('b', '処理中') + row('c', '準備済み'), [{ number: 12, head: { sha: 'b'.repeat(40) }, auto_merge: {} }]);
+    ok(/処理中1件[\s\S]*#12 表と先端が違う 自動マージあり[\s\S]*次 担当c/.test(print(busy)), '⑨ patrol: 表の書き戻し前でも実際のPRを照合する');
+    ok(print(read(done, [])).includes('止まりなし'), '⑨ patrol: 保留・取下げ・完了は順番待ちに入れない');
+    ok(print(read(wait, null)).includes('PRの取得に失敗'), '⑨ patrol: 通信失敗をPRなしと取り違えない');
+    const run = { head_sha: 'a'.repeat(40), head_branch: 'work/b', pull_requests: [{ number: 12 }],
+      status: 'completed', conclusion: 'success', updated_at: '2026-12-05T07:53:00Z' };
+    const seeing = r => print(read(row('b', '処理中'), [{ number: 12, head: { sha: run.head_sha } }], { workflow_runs: [r] }));
+    ok(seeing(run).includes('検査終了から7分（success）') && seeing({ ...run, conclusion: 'failure' }).includes('検査終了から7分（failure）') &&
+      seeing({ ...run, status: 'in_progress' }).includes('検査は未完了'), '⑨ patrol: 検査の前後で待ちを分ける');
+    for (const diff of [{ head_sha: 'b'.repeat(40) }, { head_branch: 'work/c' }, { pull_requests: [{ number: 9 }] }, { updated_at: null }])
+      ok(seeing({ ...run, ...diff }).includes('検査は未確認'), '⑨ patrol: 別のPR・先端・不明な時刻の結果を採用しない');
+    const dateOnly = row('b', '処理中').replace(' 15:30', '') + row('c', '準備済み');
+    const partial = read(dateOnly, [{ number: 12, head: { sha: run.head_sha } }], { workflow_runs: [run] });
+    ok(partial.active?.readyMin === null && partial.active.updatedMin === 5 &&
+      /準備時刻不明[\s\S]*検査終了から7分[\s\S]*次 担当c/.test(print(partial)),
+      '⑨ patrol: 準備日だけの行でも時刻を推測せず、処理中のPRと次の担当を示す');
+    for (const invalid of [dateOnly.replace('12-05', '02-30'), dateOnly.replace(' 16:55', '')])
+      ok(print(read(invalid, [])).includes('要確認'), '⑨ patrol: 存在しない日や更新時刻の欠落は知らせる');
+    for (const invalid of [row('b', '処理中') + row('c', '処理中'), wait + wait, row('b', '不明'), wait.replace('15:30', '25:30')])
+      ok(print(read(invalid, [])).includes('要確認'), '⑨ patrol: 順番が確かめられない時は先頭を示さない');
+  }
+  {
+    const { render } = require('../main-failures');
+    const make = (kind, number) => ({ number, user: { login: 'github-actions[bot]' }, comments: 0, assignees: [],
+      ...render({ kind, id: 1, sha: '0'.repeat(40), since: '2026-12-05T07:20:00Z',
+        failures: [{ command: 'mode/abc-check.js', status: 'NG' }], perf: kind === 'nightly' }) });
+    const rows = [make('nightly', 71), { ...make('collection', 72), comments: 1 },
+      { ...make('build', 73), assignees: [{ login: 'team' }] }];
+    const report = repairs => pat.format({ ok: true, prs: [], main: [], repairs });
+    let calls = 0;
+    const repairs = pat.openRepairs(() => { calls++; return rows; }, now);
+    const msg = report(repairs);
+    ok(calls === 1 && repairs?.length === 3, '⑨ patrol: 3種類の修正依頼を同じページから一度で取ること');
+    ok(msg.includes('#71 夜の検査 2件、初回から40分') && msg.includes('担当・コメントなし') && !msg.includes('止まりなし'),
+      '⑨ patrol: main の最新検査が正常でも未解決の検査と演奏の重さが見えること');
+    ok(msg.includes('#72 夜の集計') && msg.includes('コメントで担当を確認') && msg.includes('#73 ビルド') && msg.includes('担当 team'),
+      '⑨ patrol: 担当なしとコメント・割り当て済みを区別すること');
+    const open = [
+      { number: 101, title: '確認（#71）', body: null },
+      { number: 102, title: '対応', body: 'tools/mode/abc-check.js と abc-check' },
+      { number: 103, title: '別件 #710', body: 'xxx-abc-check.js abc-check-extra 別/repo#71' },
+      { number: 104, title: 'abc-check', body: '#71 の検査' }
+    ];
+    const linked = pat.openRepairs(() => [rows[0]], now, open);
+    const links = linked[0].mentions;
+    ok(links.map(l => l.pr).join(',') === '101,102,104' && links[0].byNumber && !links[1].byNumber &&
+      links[1].checks.join() === 'abc-check' && links[2].byNumber && links[2].checks.length === 1,
+      '⑨ patrol: 依頼番号か検査名が一致するPRだけを一度ずつ拾うこと');
+    ok(report(linked).includes('#101（依頼番号） #102（abc-check）') && !linked[0].owners.length &&
+      report(linked).includes('依頼前に担当を確認') && msg.includes('PRとの照合は未確認'),
+      '⑨ patrol: 関連PRを担当と扱わず、取得できないときは未確認とすること');
+    const other = { ...rows[0], user: { login: 'other' } };
+    const later = pat.openRepairs(p => p.endsWith('page=1') ? Array(100).fill(other) : [rows[0]], now);
+    ok(later?.length === 1 && later[0].number === 71, '⑨ patrol: 2ページ目の自動の修正依頼を拾うこと');
+    ok(report(pat.openRepairs(() => [other, { ...rows[0], pull_request: {} }], now)).includes('止まりなし'),
+      '⑨ patrol: ほかの発行者とPRを数えないこと');
+    for (const bad of [null, { message: '取得失敗' }, [{ ...rows[0], comments: undefined }]]) {
+      const m = report(pat.openRepairs(() => bad, now));
+      ok(m.includes('修正依頼を取得できません') && !m.includes('止まりなし'), '⑨ patrol: 取得失敗を0件と表示しないこと');
+    }
+  }
   const pr = (o) => ({ title: 'モンサク: 直し', body: '', created_at: '2026-12-05T07:00:00Z', updated_at: '2026-12-05T07:55:00Z', mergeable: true, mergeable_state: 'clean', ...o });
   ok(pat.prProblems(pr({}), [], now, 15).length === 0, '⑨ patrol: 動いている PR は出さないこと');
   ok(/ぶつかり/.test((pat.prProblems(pr({ mergeable: false, mergeable_state: 'dirty' }), [], now, 15)[0] || {}).t || ''), '⑨ patrol: ぶつかりを出すこと');
@@ -329,7 +433,7 @@ for (const d of loadDepts()) {
 
   // gate の「要る」は2つ(r1205-049): 印を切って先にマージ可 / マージの前に必須
   const G = require('./review-gate');
-  const g0 = { files: 3, need: true, save: [], rank: [], feature: [], edge: [], model: 'claude-opus-5-5', final: true };
+  const g0 = { files: 3, need: true, save: [], rank: [], feature: [], edge: [], model: 'claude-opus-5-6', final: true };
   const post = G.format({ ...g0, mergeNeed: false, postNeed: true, flagOff: ['新しい部品を足している: x.jsx'] });
   const pre = G.format({ ...g0, mergeNeed: true, postNeed: false, save: ['新しい保存キー mh_x'], feature: ['新しい部品を足している: x.jsx'], flagOff: [] });
   ok(/印を切って先にマージ可/.test(post) && !/マージの前に必須/.test(post.split('\n')[0]), '⑨ gate: 新しい部品だけなら「印を切って先にマージ可」と出すこと');

@@ -402,7 +402,10 @@ const serve=()=>new Promise(resolve=>{
   // 2026-10-12 社長の判断(#2793): 2D でも canvas 版の光を既定に(rhythmCanvasHitsActive)。WebGL のときはいつも canvas
   check('WebGL で描けたとき・canvas 版の光が入のときに光を canvas へ回す(それ以外は DOM 版の部品のまま)',
     game.includes("RHYTHM_CANVAS_RENDERER.enableHits(RHYTHM_CANVAS_RENDERER.backend==='webgl'||rhythmCanvasHitsActive()?playAreaRef.current:null);")
-    &&/const rhythmSpawnHitEffect=[^\n]*\n[\s\S]{0,400}RHYTHM_CANVAS_RENDERER\.hitsFor\(area\)/.test(source));
+    &&(/const rhythmSpawnHitEffect=[^\n]*\n[\s\S]{0,400}RHYTHM_CANVAS_RENDERER\.hitsFor\(area\)/.test(source)
+      // 2026-12-22 月蝕の観戦: 観戦の専用の描き手(viewer)が無いときは演奏面の描き手(RHYTHM_CANVAS_RENDERER)へ回す。
+      // 別名 painter を通しても、光の行き先を決めるのが RHYTHM_CANVAS_RENDERER の hitsFor(area) であることは変わらない
+      ||/const rhythmSpawnHitEffect=[^\n]*,viewer=null\)=>\{[\s\S]{0,600}const painter=viewer\|\|\(typeof RHYTHM_CANVAS_RENDERER!=='undefined'\?RHYTHM_CANVAS_RENDERER:null\);[\s\S]{0,200}painter\.hitsFor\(area\)/.test(source)));
   // 描き始め(begin) → 叩いたときの光(drawHits) → ノーツ(drawNote) の順。間に道の演出(drawRoadFx。光より下)が入ってよい
   {const begin=game.indexOf('RHYTHM_CANVAS_RENDERER.begin('),hits=game.indexOf('if(canvasReady)RHYTHM_CANVAS_RENDERER.drawHits(travel.hitY);'),note=game.indexOf('RHYTHM_CANVAS_RENDERER.drawNote(');
   check('光はノーツより先に描く(光の層はノーツの canvas の下)',begin>=0&&hits>begin&&note>hits);}
