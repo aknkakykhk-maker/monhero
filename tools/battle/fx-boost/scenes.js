@@ -27,4 +27,8 @@ const floriel = [
   { id: 'fu-now', sc: { ...U, v: 'now' } }, { id: 'fu-A', sc: { ...U, v: 'after', el: 'florA', move: 'dash', wind: 560, I: 680, stop: 110, k: 1.45, len: 2150 } }, { id: 'fu-B', sc: { ...U, v: 'after', el: 'florB', art: 'floriel-skill-u8', move: 'cast', wind: 520, I: 660, stop: 90, k: 1.45, len: 2250 } },
   ...['A', 'B'].flatMap((v) => [false, true].map((dye) => ({ id: `ft-${v}${dye ? '-dye' : ''}`, sc: { ...N, v, form: true, dye } }))),
 ];
-module.exports = { plans, skills, floriel };
+// v3: 作り方から変えた3つ(炎・雷・フロリエル)。前の見本は k1-after・p2-1・fu-B、いまは k1-now・now-1・fu-now を使う
+const v3 = [
+  { id: 'v3-fire', sc: { ...skills[1], v: 'v3', fx2: 'fire' } }, { id: 'v3-thunder', sc: { ...S2, v: 'v3', fx2: 'thunder', crit: true } }, { id: 'v3-ice', sc: { ...U, v: 'v3', fx2: 'icebloom' } },
+];
+module.exports = { plans, skills, floriel, v3 };

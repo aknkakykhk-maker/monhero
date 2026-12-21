@@ -24,7 +24,7 @@
       const st = document.createElement('style'); st.textContent = '#fb-cv{position:absolute;left:0;top:0;width:390px;height:844px;pointer-events:none;z-index:9000}#fb-num{position:absolute;z-index:9100;pointer-events:none;white-space:nowrap;font-weight:900;line-height:1;-webkit-text-stroke:.17em rgba(6,8,20,.96);paint-order:stroke;will-change:transform}.fb-noko [data-enemy-defeat-fx]>*:not(.mh-defeat){display:none!important}';
       document.head.appendChild(st);
       await Promise.all(Object.keys(BATTLE_FX_RENEW_SHEETS).filter((k) => /^floriel/.test(k)).map(async (k) => { this.imgs[k] = await load(BATTLE_FX_RENEW_SHEETS[k].src); }));
-      await this.bakeFloriel();
+      await this.bakeFloriel(); if (window.FX2) await window.FX2.load();
     },
     // フロリエルの2つの姿を、染めていない物と染めた物で用意する。染めは本物の染色の部品(DyedMonsterImage)に描かせた絵をそのまま使う
     async bakeFloriel() {
@@ -52,7 +52,7 @@
       const sh = document.createElement('div'); sh.style.cssText = `position:absolute;inset:-60px;z-index:8999;pointer-events:none;opacity:0;will-change:opacity;background:radial-gradient(circle at ${G.E.x + 60}px ${G.E.y + 60}px,rgba(4,5,20,.35) 40px,rgb(4,5,20) 212px)`; cam.appendChild(sh); el.shade = sh; // 暗くする幕は CSS の1枚(canvas に毎コマ塗ると重い)
       const cv = document.createElement('canvas'); cv.id = 'fb-cv'; const d = sc.res || window.devicePixelRatio || 1; cv.width = W * d; cv.height = H * d; cam.appendChild(cv); el.ctx = cv.getContext('2d'); el.dpr = d;
       const num = document.createElement('div'); num.id = 'fb-num'; cam.appendChild(num); el.num = num;
-      F.floArt = sc.art ? { im: this.imgs[sc.art] } : null; this.plan = sc.form ? planForm(sc) : sc.v === 'now' ? planNow(sc) : planNew(sc);
+      F.floArt = sc.art ? { im: this.imgs[sc.art] } : null; this.plan = sc.fx2 ? window.FX2.plan(sc, { el, G, img: (k) => this.imgs[k], setHp: (v) => this.setHp(v) }) : sc.form ? planForm(sc) : sc.v === 'now' ? planNow(sc) : planNew(sc);
       return { len: this.plan.len, se: this.plan.se, next: this.plan.next, hit: this.plan.hit, number: this.plan.number };
     },
     setHp(v, instant) { const max = 382; el.hpT.firstChild.nodeValue = String(v); if (instant) el.hpB.style.transition = 'none'; else el.hpB.style.transition = ''; el.hpB.style.transform = `scaleX(${v / max})`; if (instant) { el.hpB.getBoundingClientRect(); } },
@@ -196,7 +196,7 @@
       // 当たりの一拍: 芯の星(白でなく技の色)と短い集中線
       if (t >= I && t < I + stop + 20) { if (!rich && sc.el === 'slash') { F.add(() => F.star(E.x, E.y, 12, 120, 6, .2, col[1], seed)); F.star(E.x, E.y, 8, 70, 6, .2, col[0], seed); } else F.FLASH[sc.el](E.x, E.y, Math.min(k, 1.35) * .82, seed); if (cam1 || (big3 && (ko || sc.unique))) F.speedLines(E.x, E.y, seed + 2, sc.power > 1 ? 34 : 20, sc.power > 1 ? 150 : 175, cam1 ? '#e2e8f0' : col[1], cam1 ? .5 : .75); }
       // 会心の印
-      if (sc.crit && t >= I && t < koAt + 160) screen(() => { const p = prog(t, I, 110), z = 1 - prog(t, koAt, 160); c.save(); c.globalAlpha = z; c.translate(E.x + 92, E.y + 66); c.rotate(-.14); const s = lerp(2.2, 1, out3(p)); c.scale(s, s); c.font = 'italic 900 34px "Noto Sans CJK JP",sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round'; c.lineWidth = 9; c.strokeStyle = '#1c0a02'; c.strokeText('会心!', 0, 0); c.fillStyle = '#fde047'; c.fillText('会心!', 0, 0); c.restore(); });
+      if (sc.crit && t >= I && t < koAt + 160) screen(() => { const p = prog(t, I, 110), z = 1 - prog(t, koAt, 160); c.save(); c.globalAlpha = z; c.translate(E.x + 62, E.y + 98); c.rotate(-.14); const s = lerp(2.2, 1, out3(p)); c.scale(s, s); c.font = 'italic 900 27px "Noto Sans CJK JP",sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round'; c.lineWidth = 9; c.strokeStyle = '#1c0a02'; c.strokeText('CRITICAL!', 0, 0); c.fillStyle = '#fde047'; c.fillText('CRITICAL!', 0, 0); c.restore(); });
       // とどめ
       if (ko && t >= koAt - (big3 ? 420 : 0)) { const q = t - koAt;
         if (big3) { // 斬り裂く線が画面を横切る → 割れて砕ける → 「撃破」
