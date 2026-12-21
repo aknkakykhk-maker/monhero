@@ -1,0 +1,45 @@
+#!/usr/bin/env node
+// 劣化なしの webp に替えた絵を見張る(tools/image/png-to-webp.js・2026-12-22)。
+//   ① 替え終わったフォルダ(DONE_DIRS)に、替えられる png が入っていない(新しい絵も同じ決まり)
+//   ② 配る webp の画素が、替えた時に控えた元の png の画素の指紋(png-to-webp.json)と全部同じ(透明な所の色も)
+//   ③ ゲームのコード・データに、もう無い png の道筋が残っていない
+//   ④ 名前を組み立てて読む話し手(ビートクエストのイチーカ)の、全部の表情の顔と全身の絵がある
+'use strict';
+const fs = require('fs'), path = require('path');
+const REPO = path.resolve(__dirname, '..', '..'), GAME = path.join(REPO, 'monster-hero');
+const { DONE_DIRS, pngsIn, special, readLedger, pixelHash } = require('./png-to-webp');
+const sharp = require(path.join(REPO, 'tools', 'node_modules', 'sharp'));
+let ng = 0;
+const check = (name, ok, detail = '') => { console.log(`${ok ? 'OK' : 'NG'}: ${name}${detail ? ` — ${detail}` : ''}`); if (!ok) ng++; };
+const walk = dir => !fs.existsSync(dir) ? [] : fs.readdirSync(dir, { withFileTypes: true }).flatMap(e => e.isDirectory() ? walk(path.join(dir, e.name)) : [path.join(dir, e.name)]);
+(async () => {
+  const left = pngsIn(DONE_DIRS).filter(f => !special(fs.readFileSync(f))).map(f => path.relative(GAME, f));
+  check('webp にしたフォルダに png が無い', !left.length, left.length ? `${left.slice(0, 5).join(' / ')} → node tools/image/png-to-webp.js <フォルダ> --write` : DONE_DIRS.join('・'));
+
+  const ledger = Object.entries(readLedger()), bad = [];
+  let next = 0;
+  await Promise.all([0, 1, 2].map(async () => {
+    while (next < ledger.length) {
+      const [rel, want] = ledger[next++], webp = path.join(GAME, rel.replace(/\.png$/i, '.webp'));
+      if (!fs.existsSync(webp)) { bad.push(rel + '(webp が無い)'); continue; }
+      const got = await sharp(webp, { limitInputPixels: false }).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+      if (pixelHash(got) !== want) bad.push(rel);
+    }
+  }));
+  check('元の png と画素が全部同じ', ledger.length > 0 && !bad.length, bad.length ? `${bad.slice(0, 5).join(' / ')}(絵を差し替えた時は、新しい png を置いて png-to-webp.js --write)` : `${ledger.length}枚`);
+
+  const gone = [];
+  const re = new RegExp(`(?:${DONE_DIRS.join('|')})/[A-Za-z0-9_/.-]+?\\.png(?![A-Za-z0-9_])`, 'gi');
+  for (const f of [...walk(path.join(GAME, 'src', 'parts')), ...walk(path.join(GAME, 'data')), path.join(REPO, 'tools', 'site-source.html')]) {
+    if (!/\.(jsx?|html)$/.test(f)) continue;
+    for (const m of fs.readFileSync(f, 'utf8').matchAll(re)) if (!fs.existsSync(path.join(GAME, m[0]))) gone.push(`${path.relative(GAME, f)}: ${m[0]}`);
+  }
+  check('もう無い png の道筋が残っていない', !gone.length, gone.slice(0, 5).join(' / '));
+  const ctx = {}; require('vm').createContext(ctx);
+  require('vm').runInContext(`${fs.readFileSync(path.join(GAME, 'data', 'assistants.js'), 'utf8')}
+globalThis.__p=(()=>{const w=STORY_GUEST_SPEAKERS.find(x=>x.id==='ichika_bq');return !w?[]:[w.image,...w.expressions.flatMap(e=>[assistantFaceImage(w,e),assistantFullImage(w,e)])]})();`, ctx);
+  const paths = [...ctx.__p], lost = paths.filter(r => !fs.existsSync(path.join(GAME, r.split('?')[0])));
+  check('名前を組み立てて読む絵(イチーカの顔と全身)がある', paths.length > 10 && !lost.length, lost.length ? lost.slice(0, 5).join(' / ') : `${paths.length}枚`);
+  console.log(ng ? `\n${ng}件のNGがあります` : '\nすべてOK');
+  process.exitCode = ng ? 1 : 0;
+})();

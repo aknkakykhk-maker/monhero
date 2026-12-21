@@ -24,6 +24,7 @@
 !/tools/art-sources/music-library/**/*.*
 !/tools/art-sources/new-monsters-2026-10-22/**/*.*
 !/tools/art-sources/new-monsters-2026-10-24/**/*.*
+!/tools/art-sources/png-originals/**/*.*
 !/tools/art-sources/promo/**/*.*
 !/tools/art-sources/song-audio/**/*.*
 !/tools/art-sources/se-library/**/*.wav

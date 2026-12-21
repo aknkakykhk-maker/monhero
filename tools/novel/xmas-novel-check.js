@@ -289,7 +289,7 @@ if (!SAMPLE_MODE) {
   if (R) {
     const ids = Object.values(R.XMAS_NOVEL_PAST_FIGURES);
     ids.forEach((id) => {
-      ['full', 'face'].forEach((k) => { const f = path.join(ROOT, 'monster-hero/images/story-guests', `${id}_${k}.png`); if (!fs.existsSync(f)) fail(`12年前の人の絵が無い: ${path.relative(ROOT, f)}`); });
+      ['full', 'face'].forEach((k) => { const f = path.join(ROOT, 'monster-hero/images/story-guests', `${id}_${k}.webp`); if (!fs.existsSync(f)) fail(`12年前の人の絵が無い: ${path.relative(ROOT, f)}`); });
       if (!eng.includes(`id: '${id}'`)) fail(`12年前の人 ${id} が人物の表(XMAS_NOVEL_SPEAKERS_EXTRA)に無い`);
     });
     let shown = 0;

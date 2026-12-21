@@ -95,8 +95,7 @@ const SEED = () => {
 
   // ② 前の道筋で取りに来た時
   const old = [...fs.readdirSync(path.join(GAME, 'images', 'assistant', 'fullbody')).map(f => 'images/assistant/fullbody/' + f).filter(isUnpublishedArt)];
-  const keep = path.join(ROOT, 'tools', 'art-sources', 'png-originals');
-  (function walk(d) { if (fs.existsSync(d)) for (const e of fs.readdirSync(d, { withFileTypes: true })) { const f = path.join(d, e.name); if (e.isDirectory()) walk(f); else if (/\.png$/i.test(f)) old.push(path.relative(keep, f).split(path.sep).join('/')); } })(keep);
+  old.push(...Object.keys(require('./png-to-webp').readLedger()));
   const p2 = await open('allow');
   await p2.goto(base + 'privacy.html');
   await p2.evaluate(async () => { await navigator.serviceWorker.register('sw.js'); if (!navigator.serviceWorker.controller) await new Promise(r => navigator.serviceWorker.addEventListener('controllerchange', r, { once: true })); });

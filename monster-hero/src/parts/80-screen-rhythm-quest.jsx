@@ -3068,7 +3068,7 @@ const RhythmBeatHubScreen = ({ onBack, onQuest, onDungeon, onEndless }) => {
       {hubIntro ? (
         <div data-rhythm-hub-intro className="mhbh-intro" role="dialog" aria-label="ビートクエストの入口">
           <div className="box">
-            <div className="hd"><img src="images/story-guests/takt_face.png" alt="" draggable={false} /><b>タクト</b></div>
+            <div className="hd"><img src="images/story-guests/takt_face.webp" alt="" draggable={false} /><b>タクト</b></div>
             <p>ここがビートクエストの入口です。</p>
             <p>次の話に進むなら「物語」へ。装備を変えたいときは「装備工房」へ。</p>
             {!beatQuestNoGear() && (q.gear.items.length > 0 || q.weapons?.items?.length > 0)
