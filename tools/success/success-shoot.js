@@ -603,6 +603,12 @@ const makeRun = async (kind) => {
                 const c = getComputedStyle(a); if (c.overflowY === 'visible' && c.overflowX === 'visible') continue;
                 const q = a.getBoundingClientRect(); r.top = Math.max(r.top, q.top); r.bottom = Math.min(r.bottom, q.bottom); r.left = Math.max(r.left, q.left); r.right = Math.min(r.right, q.right);
               }
+              // 横画面の下の帯(.v-ft)は送り箱の中に貼りつけてある(position:sticky)ので、上の送り箱の切り取りでは除けない。
+              //   帯の裏に隠れているだけの所も、上と同じく押せる所ではないので数えない(2026-12-21 イッサ博士の札・横667)
+              for (const ft of document.querySelectorAll('.msx .v-ft')) {
+                if (ft.contains(el) || getComputedStyle(ft).position !== 'sticky') continue;
+                const f = ft.getBoundingClientRect(); if (f.left < r.right && f.right > r.left && f.top < r.bottom && f.top > r.top) r.bottom = Math.min(r.bottom, f.top);
+              }
               r.width = r.right - r.left; r.height = r.bottom - r.top; if (!vis(r)) continue;
               // 真ん中が押せるボタンだけを見る(窓の裏に隠れたボタンは数えない)
               const mid = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
