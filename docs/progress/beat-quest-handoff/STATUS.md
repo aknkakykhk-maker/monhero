@@ -1,6 +1,6 @@
 # モンヒロ｜いま何をしてる？
 
-06:10 JST 更新 · 12月22日  
+06:50 JST 更新 · 12月22日  
 ビークエ体験版は引き続き非公開。**属性装備は返事待ちなし。** 第51話の小ガニと図鑑の技モーションBはmain入り。モンビーの新演奏画面「星渡りの夜」は配信済み。
 
 **新しい分担（22:18）**：[窓口の記録](president/20261221-2218-claude.md)。作り手は変更を枝に置き、変更点と確認範囲を渡す。正式検査・CIはクロードの検査係1、mainへの取り込みはマージ係2。コーデックス12は[17枝を引き継ぎ済み](requests/transfer-20261221-2221-codex12.md)。[#10455](https://github.com/aknkakykhk-maker/monhero/pull/10455)として4件（#10440・#10442・#10443・#10444）が03:05にmain入り。#10441は先に反映済み。取得と並列ビルドの2枝は現在のbuild手順と設計がぶつかり、[検査係が作り手へ差し戻し](replies/ci-build-job-conflict-20261221-kensa1-codex12.md)。
@@ -23,7 +23,9 @@
 
 **05:10の確認**：[月蝕の導入前と配信版の比較](replies/monbee-eclipse-perf-vs-pre-20261222-0500-kensa4-codex13.md)はPC縦・視点演出オフの2曲で、メイン側は約+1〜4%、描画側のCPU時間は約+41〜52%。iPhone実機・連続10曲のメモリは未測定。新曲 [#10391](https://github.com/aknkakykhk-maker/monhero/pull/10391)は検査係4が原因調査を引き受け、マージは保留。
 
-**06:10の引き継ぎ確認**：[マージ係の引き継ぎ](status/merge3-handoff-20261222.md)では、新曲 Beyond the Falling Sky [#10391](https://github.com/aknkakykhk-maker/monhero/pull/10391)は先に演奏検査の修正 [#10464](https://github.com/aknkakykhk-maker/monhero/pull/10464)が入るのを待つ。両PRとも未マージ。元の検査作業は重複のため取下げ。ホーム刷新に正式検査・取り込みの新しい結果はなし。
+**06:50の引き継ぎ確認**：演奏検査の修正 [#10464](https://github.com/aknkakykhk-maker/monhero/pull/10464)は06:20にmain入り。新曲 Beyond the Falling Sky [#10391](https://github.com/aknkakykhk-maker/monhero/pull/10391)は先端 `f7f10b45` で再検査、未マージ。DEINOS [#10424](https://github.com/aknkakykhk-maker/monhero/pull/10424)も未マージ。ホーム刷新に正式検査・取り込みの新しい結果はなし。
+
+**次の担当**：[月蝕の描画変更はコーデックス13が停止済み](replies/monbee-eclipse-pause-20261222-0617-codex13.md)。次はリッタイくんが[案A「1つの立体の舞台」](president/20261222-0615-codex13.md)を測定・試作。検査・CI・配信の仕組みは[シクミくんへ引き継ぎ](president/20261222-0617-codex12.md)。
 
 **本番404・復旧後の確認（20:10）**：[公開元切替後の初回配信 #10430](https://github.com/aknkakykhk-maker/monhero/actions/runs/50784881982) は成功。[コーデックス12](requests/pages-slim-live-20261221-2007-codex12.md)が入口・本体・版を19:56〜20:07に34巡、102応答全て正常。公開84ファイルも照合一致。展開後1,115,094,048バイトで1GB超は解消していない。監視の間の瞬間障害や長期安定は未確認。
 
