@@ -1,0 +1,122 @@
+{
+  "version": 1,
+  "pinnedMain": "e0f7f44b3aa7cbe2e300a0fb629afa23b995f66a",
+  "charts": [
+    {
+      "songId": "sheriruth",
+      "difficulty": "MASTER",
+      "noteCount": 642,
+      "peakMs": [
+        80000,
+        84000
+      ],
+      "controlMs": [
+        74000,
+        78000
+      ],
+      "targetRanges": [
+        [
+          402,
+          407
+        ]
+      ],
+      "controlRanges": [
+        [
+          366,
+          375
+        ],
+        [
+          377,
+          377
+        ],
+        [
+          379,
+          385
+        ]
+      ]
+    },
+    {
+      "songId": "grievous_lady",
+      "difficulty": "MASTER",
+      "noteCount": 636,
+      "peakMs": [
+        131000,
+        135000
+      ],
+      "controlMs": [
+        62000,
+        66000
+      ],
+      "targetRanges": [
+        [
+          625,
+          626
+        ]
+      ],
+      "controlRanges": [
+        [
+          275,
+          291
+        ],
+        [
+          293,
+          301
+        ]
+      ]
+    },
+    {
+      "songId": "lamia",
+      "difficulty": "MASTER",
+      "noteCount": 797,
+      "peakMs": [
+        99000,
+        103000
+      ],
+      "controlMs": [
+        85000,
+        89000
+      ],
+      "targetRanges": [
+        [
+          610,
+          618
+        ],
+        [
+          622,
+          636
+        ]
+      ],
+      "controlRanges": [
+        [
+          528,
+          553
+        ]
+      ]
+    },
+    {
+      "songId": "nnrt",
+      "difficulty": "MASTER",
+      "noteCount": 683,
+      "peakMs": [
+        119000,
+        123000
+      ],
+      "controlMs": [
+        34000,
+        38000
+      ],
+      "targetRanges": [
+        [
+          612,
+          647
+        ]
+      ],
+      "controlRanges": [
+        [
+          121,
+          154
+        ]
+      ]
+    }
+  ]
+}
