@@ -190,6 +190,24 @@ const ok = (cond, msg) => { console.log(`${cond ? 'OK' : 'NG'}: ${msg}`); if (!c
       ok(!errors.length, `⑩ 実行時エラーなし${errors.length ? `(${errors[0].slice(0, 120)})` : ''}`);
       await ctx.close();
     }
+    // ⑪ 演奏画面に入ってから8秒だけの細かい足あと(2026-12-22 社長「プレイ中落ちる原因究明とその直しも進めたい」)
+    {
+      const beat = now - 60000;
+      const { ctx, page, errors, toHome } = await boot({ v: 1, open: true, screen: 'RHYTHM_PLAY', mode: '', since: now - 600000, beat, mem: 60, trail: '390x797@3;600 RHYTHM_PLAY n524 i4 c0.7', hb: { f: beat, i: beat, g: 5, lt: 0, ln: 0, v: 'v', n: '4g' } });
+      await page.addInitScript(([b]) => { if (sessionStorage.getItem('__hbSeeded')) return; sessionStorage.setItem('__hbSeeded', '1'); const r = indexedDB.open('mh_crash_hb_v1', 1); r.onupgradeneeded = () => r.result.createObjectStore('hb'); r.onsuccess = () => { r.result.transaction('hb', 'readwrite').objectStore('hb').put({ w: b + 1000, m: b + 1000, s: 'h152 x4 0,0.3,0.7' }, 'k'); }; }, [beat]);
+      await toHome();
+      const tr = await page.evaluate(() => { const l = JSON.parse(localStorage.getItem('mh_crash_log_v1') || '[]'); return l[0] ? String(l[0].trail) : ''; });
+      ok(/;wk0 wb1 st h152 x4 0,0\.3,0\.7$/.test(tr), `⑪ 始まりの細かい足あとが次の起動で足あとの後ろに付く(${tr.slice(-60)})`);
+      const readDb = () => page.evaluate(() => new Promise((res) => { const r = indexedDB.open('mh_crash_hb_v1', 1); r.onsuccess = () => { const q = r.result.transaction('hb').objectStore('hb').get('k'); q.onsuccess = () => res(q.result || null); }; r.onerror = () => res(null); }));
+      await page.evaluate(() => CRASH_WATCH.note('RHYTHM_PLAY', ''));
+      await page.waitForTimeout(1000); const a = await readDb();
+      ok(a && /^h\d+ x\d+ 0,0\.3,0\.7$/.test(a.s) && Date.now() - a.w < 900, `⑪ 演奏画面に入ったら、3秒ごとの書き込みを待たずに刻む(${JSON.stringify(a)})`);
+      await page.evaluate(() => CRASH_WATCH.note('HOME', ''));
+      await page.waitForTimeout(3600); const b = await readDb();
+      ok(b && !b.s, `⑪ 演奏画面を出たら消える(${JSON.stringify(b)})`);
+      ok(!errors.length, `⑪ 実行時エラーなし${errors.length ? `(${errors[0].slice(0, 120)})` : ''}`);
+      await ctx.close();
+    }
     // ④
     for (const bad of ['{こわれた', '"文字"', JSON.stringify({ open: true, beat: 'x' }), JSON.stringify([1, 2])]) {
       const { ctx, page, errors, toHome } = await boot(bad);
