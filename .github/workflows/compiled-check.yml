@@ -317,6 +317,7 @@ jobs:
             /index.html
             /monster-hero/
             /tools/**/*.js
+            /tools/ci/block-production.sh
             /tools/**/*.cjs
             /tools/**/*.mjs
             /tools/**/*.json

@@ -45,6 +45,9 @@ const jobs = yml.split(/\n(?=  [a-z][\w-]*:\n)/).slice(1).filter(j => /node tool
 const late = jobs.filter(j => { const at = j.indexOf('bash tools/ci/block-production.sh'), run = j.replace(/^\s*#.*$/gm, m => ' '.repeat(m.length)).search(/node tools\/(?:[\w/-]*-check|run-checks|site-proof-trial)\.js/); return at < 0 || (run >= 0 && at > run); }).map(j => j.trim().split(':')[0]);
 assert.ok(jobs.length >= 5, '検査を回す仕事を見つけられない');
 assert.deepEqual(late, [], '検査の前に本番への通信を止めていない仕事');
+// 一部だけを取り寄せる仕事では、止める道具そのものも取り寄せる(後から全部を取り寄せる仕事は、complete-checkout.sh が受け持つ)
+const bare = jobs.filter(j => /sparse-checkout: \|/.test(j) && !j.includes('complete-checkout.sh') && !j.includes('/tools/ci/block-production.sh')).map(j => j.trim().split(':')[0]);
+assert.deepEqual(bare, [], '止める道具を取り寄せていない仕事');
 console.log(`OK: CI の検査を回す仕事 ${jobs.length} つは、どれも検査の前に本番への通信を止める`);
 
 // ③ 本番とつながってよい検査は、名前と理由がある物だけ
