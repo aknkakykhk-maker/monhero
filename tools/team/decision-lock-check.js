@@ -139,6 +139,14 @@ function behaviours() {
     for (const p of [1, 40, 200]) for (const m of [0, 5, 30]) if (hook.message({ prompts: p, merges: m, compacts: 0 }, limit, { hq: true }) !== '') return ['窓口の会話に、要約の問いや「替える」の知らせが出る(r1218-010 自動の要約に任せる・聞かない)'];
     return [];
   };
+  B['見た目のファイルに触れると gate が写真を求める'] = () => {
+    const { lookLine, LOOK_FILE_RE } = require('./review-gate');
+    const p = [];
+    for (const f of ['monster-hero/src/parts/69-screen-home.jsx', 'monster-hero/images/a/b.webp', 'tools/site-source.html', 'monster-hero/data/help.js']) if (!LOOK_FILE_RE.test(f)) p.push(`gate が見た目のファイルと見ない: ${f}`);
+    for (const f of ['tools/team/ship.js', 'docs/a.md', 'monster-hero/data/rhythm-mode.js', 'monster-hero/index.html']) if (LOOK_FILE_RE.test(f)) p.push(`gate が見た目と関わりの無いファイルで写真を求める: ${f}`);
+    if (!/前後の写真を窓口へ/.test(lookLine({ look: ['x.jsx'] })) || !/写真は要らない/.test(lookLine({ look: [] }))) p.push('gate の見た目の行が決めごとと違う');
+    return p;
+  };
   B['handoff --compact は止まる'] = () => {
     const r = run('tools/team/handoff.js', ['dev', '--compact']);
     return r.status !== 0 && /要約は窓口だけ/.test(r.stderr || '') ? [] : ['node tools/ctx.js handoff <部> --compact が NG で止まらない(部署に要約の指示文を出してしまう)'];

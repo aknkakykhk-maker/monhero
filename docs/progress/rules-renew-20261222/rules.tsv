@@ -29,8 +29,8 @@ README・PROJECT_CONTEXT・DEVELOPMENT・KNOWN_ISSUES・tools/README を最初�
 社長が用意した絵・素材はそのまま使う	スキル・台帳	残す	社長の決め	rules-index-check	AGENTS.md	そのまま使う(描き直さない・縮めない)
 2回直して駄目なら窓口へ	CLAUDE ⑪・依頼文・MODEL_ROUTING	まとめる	3か所	人	CLAUDE.md	2回直して直らないとき
 不具合は同じ種類を洗い出して検査まで	台帳 r1207-012	残す	社長の決め	人	docs/rules/DECISIONS_NOW.md	同じ種類の所を全部洗い出した一覧
-モンヒロビートの直しは先に社長に聞く	台帳 r1119-036	残す	社長の決め(聞く)	人	docs/rules/DECISIONS_NOW.md	モンヒロビートの直しは、勝手に直さず
-モンサクの画面は公開前に止め絵を見せる	台帳 r1208-008	残す	社長の決め	人	docs/rules/DECISIONS_NOW.md	モンサクの画面を変える直しは
+モンヒロビートの直しは先に社長に聞く	台帳 r1119-036	変える	社長の返事: 遊び方・判定・見た目が変わる物だけ聞く	人	docs/rules/DECISIONS_NOW.md	遊び方・判定・見た目が変わる直しだけ
+モンサクの画面は公開前に止め絵を見せる	台帳 r1208-008	まとめる	全部の画面の決めに含まれた	gate	docs/rules/DECISIONS_NOW.md	小さい直しも全部、公開(マージ)の前に
 待って会話を終えない	PATROL・依頼文	残す	12/5 に50分止まった	フック no-idle-wait	docs/rules/PATROL.md	待って会話を終えない
 部はサブエージェントを使わない	台帳・依頼文	残す	社長の決め	フック no-subagent-in-dept	docs/rules/DECISIONS_NOW.md	サブエージェントを使わず
 作業はリポジトリの中だけ	台帳・依頼文	残す	社長に許可の画面が出る	錠	docs/rules/DECISIONS_NOW.md	作業はリポジトリの中だけでする
@@ -45,9 +45,9 @@ README・PROJECT_CONTEXT・DEVELOPMENT・KNOWN_ISSUES・tools/README を最初�
 正式名称(モンヒロビート)	同上	まとめる	同上	rules-index-check	CLAUDE.md	画面に出す名前は正式名称
 デバッグ・道具だけの変更は載せない	同上・SCOPE	まとめる	同上	rules-index-check	CLAUDE.md	どちらにも載せない
 助手の告知は大きい追加だけ	CHANGELOG_HELP・スキル	まとめる	スキルに1か所	assistant-update-notice-check	.claude/skills/changelog-help-update/SKILL.md	大きい追加には助手の告知を付ける
-お知らせの文は公開前に窓口が見る	スキル 8・台帳 11/7	残す	社長の決め。スキルの中の「聞かずに最後まで」と食い違っていたのを直した(聞く)	人	.claude/skills/changelog-help-update/SKILL.md	返事が来るまでマージしない
+お知らせの文は公開前に窓口が見る	スキル 8・台帳 11/7	残す	社長の返事: 今のまま。スキルの中の「聞かずに最後まで」と食い違っていたのを直した	人	.claude/skills/changelog-help-update/SKILL.md	返事が来るまでマージしない
 画面を作る前に ui-rules	CLAUDE・手引き	残す	社長の決め 12/5	人	CLAUDE.md	`ui-rules` スキル
-見た目が変わる仕上げは公開前に社長へ	台帳 11/13・手引き	残す	社長の決め(聞く)	人	docs/rules/DECISIONS_NOW.md	公開の前に必ず社長に止め絵を見せて
+見た目が変わる物は公開前に社長へ	台帳 11/13・11/20・手引き	変える	社長の返事「全部見る」。小さい直しも前後の写真を見せる。11/20 の「待たずに公開」はやめ	gate・錠	docs/rules/DECISIONS_NOW.md	小さい直しも全部、公開(マージ)の前に
 画面の文は漢字で	台帳・依頼文	残す	社長の決め	ui-kanji-check	docs/rules/DECISIONS_NOW.md	漢字で書ける所は漢字に
 撮り比べの違いを見る	depts/README・BUILD_CHECKS	残す	直していない画面の崩れを止める	visual-compare-check	docs/rules/BUILD_CHECKS.md	撮り比べ
 ## ビルドと検査
@@ -100,7 +100,7 @@ Fable は社長の許可なしに使わない	MODEL_ROUTING・台帳	残す	hq�
 配信中の譜面・解析を作り直さない	SCOPE・mode/CLAUDE・手引き	まとめる	本文は tools/mode/CLAUDE.md	rhythm-released-chart-lock-check	tools/mode/CLAUDE.md	--reanalyze
 イベント対象曲は開催中に触らない	RHYTHM_EVENT・data/CLAUDE・手引き	まとめる	本文は data/CLAUDE.md	rhythm-chart-switch-check	monster-hero/data/CLAUDE.md	開催中に触らない
 音量は -14 LUFS / -1 dBTP	ASSETS・images と audio の CLAUDE・スキル	まとめる	同じ本文を images 側にも置いていた	rhythm-loudness-check	monster-hero/audio/CLAUDE.md	-14 LUFS
-ジャケット 512×512・音源 128kbps にそろえる	images と audio の CLAUDE・ASSETS	やめる	11/15 の社長の決め「画質・音質を下げない」と逆の表が残っていた	rules-index-check	monster-hero/images/CLAUDE.md	画質を下げない
+ジャケット 512×512・音源 128kbps にそろえる	images と audio の CLAUDE・ASSETS	変える	11/15「画質・音質を下げない」と逆の表をやめ、下げずに軽い形式で入れる、に(公開物は1GBまで)	rules-index-check	monster-hero/images/CLAUDE.md	下げずに軽い形式で入れる
 顔アイコンは A〜D の案で選んでもらう	NEW_DEPT_BRIEF・ASSETS・手引き	残す	社長の決め	人	monster-hero/images/CLAUDE.md	A〜D の案
 モンサクは REF-MAP の実物を見てから	手引き(4部)	残す	社長の決め。窓口の手引きからは外した(作らないため)	錠	docs/depts/dev.md	REF-MAP.md でその画面の行を引き
 呼び方・用語・助手の足し方・譜面の作り方・検査の中身	CALL_NAMES・TERMS・ASSISTANT_ADD・CHART_ENGINE・BUILD_CHECKS	残す	必要なときだけ開く本文。立ち上がりでは読まない	それぞれの検査	docs/rules/README.md	CALL_NAMES.md
@@ -109,12 +109,12 @@ Fable は社長の許可なしに使わない	MODEL_ROUTING・台帳	残す	hq�
 聞く前に台帳を引く	台帳・手引き	残す	社長の決め	requests-check	docs/rules/DECISIONS_NOW.md	社長に聞く前に
 表は PNG で見せる	台帳・手引き	残す	社長の決め	フック hq-table-as-image	docs/rules/DECISIONS_NOW.md	表は画像(PNG)で見せる
 止め絵の5つの点検	REQUEST_TRACKING・手引き	残す	社長の決め	still	docs/depts/hq.md	5つを見る
-カゲあつくんに先に見てもらう	台帳・手引き	聞く	今も動いているか分からない。答えが出るまで残す	人	docs/rules/DECISIONS_NOW.md	カゲあつくんに見てもらう
-同時に進める仕事は3〜5つ	台帳・手引き	聞く	最近はもっと多くの会話が動いているように見える。答えが出るまで残す	人	docs/rules/DECISIONS_NOW.md	同時に進める仕事は3〜5つ
-20時を過ぎたら数を減らす	台帳・手引き	聞く	「モンサクを優先」は β4 の取り下げで外した。数を減らす方は答えが出るまで残す	人	docs/rules/DECISIONS_NOW.md	20時を過ぎたら
-残り作業のページ	台帳	聞く	今も見ているか分からない。答えが出るまで残す	人	docs/rules/DECISIONS_NOW.md	モンヒロ 残り作業
+カゲあつくんに先に見てもらう	台帳・手引き	やめる	社長の返事	—	—	—
+同時に進める仕事は3〜5つ	台帳・手引き	やめる	社長の返事: 数の決まりはやめ、窓口が CI の混み具合と使用量を見て決める	—	—	—
+20時を過ぎたら数を減らす	台帳・手引き	やめる	社長の返事	—	—	—
+残り作業のページ	台帳	やめる	社長の返事: 更新をやめる(ページは消さない)	—	—	—
 「β公開待ち」の置き場	台帳	やめる	β4 を取り下げた(r1221-001)	—	—	—
 見回りは1本・動きが無ければ止める	台帳・PATROL	残す	社長の決め	人	docs/rules/DECISIONS_NOW.md	見回りは部に仕事をやらせている間だけ
-手を動かす作業は原則チャッピーへ	台帳 r1217-012	聞く	12/18・12/21・12/22 の決めで変わったように見える。1枚には「見た目はぽっけへ」だけを載せた	人	docs/rules/DECISIONS_NOW.md	見た目の作り・直しはぽっけへ
+手を動かす作業は原則チャッピーへ	台帳 r1217-012	変える	社長の返事: 見た目の絵と素材はぽっけ、作るだけの仕事はコーデックスにも	人	docs/rules/DECISIONS_NOW.md	見た目の絵と素材はぽっけ
 外の AI の分担と確かめ	台帳(7行)	まとめる	7行を6行に。呼び名と受け持ちは今の物だけ	人	docs/rules/DECISIONS_NOW.md	外の AI に向く仕事は
 配り直しは固定の版で・配ったあと 400 を確かめる	EDGE_REDEPLOY	残す	jsdelivr で落ちた	rules-index-check	docs/rules/EDGE_REDEPLOY.md	400 `bad_request`
