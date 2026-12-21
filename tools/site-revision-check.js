@@ -105,6 +105,33 @@ try {
   fs.unlinkSync(name(clock.version));
   fs.mkdirSync(name('tools/out/site-revisions/'+head),{recursive:true});
   assert.throws(prepareChecks,/既に控え/);
+  // 比べる元の使い回しは、組み立てに使う物が1つも違わないときだけ。印の版が今の先端と違えば使わない。
+  const revisionFile=name('tools/site-revision.js');
+  const reuse=sha=>JSON.parse(execFileSync(process.execPath,['-e','console.log(JSON.stringify(require('+
+    JSON.stringify(revisionFile)+').reusable('+JSON.stringify(sha)+')))'],{cwd:dir,encoding:'utf8'}));
+  const prepare=sha=>{
+    fs.mkdirSync(name('tools/out/site-revisions/'+sha),{recursive:true});
+    write('tools/out/site-revisions/prepared',sha+'\n');
+  };
+  assert.equal(reuse(head),null);
+  write('memo.md','文書だけ');
+  const memo=commit('文書だけ',start+1000);
+  prepare(memo);
+  assert.equal(reuse(head).sha,memo);
+  write('tools/other-check.js','検査を直す');
+  const tool=commit('道具を直す',start+1100);
+  assert.equal(reuse(head),null,'古い印');
+  prepare(tool);
+  assert.equal(reuse(memo),null,'道具の違い');
+  write('monster-hero/input.js','4');
+  const input=commit('データを直す',start+1200);
+  prepare(input);
+  assert.equal(reuse(tool),null,'編集元の違い');
+  // 中身を元に戻しても、版の時刻が違えば使わない
+  write('monster-hero/input.js','2');
+  const back=commit('戻す',start+1300);
+  prepare(back);
+  assert.equal(reuse(tool),null,'時刻の違い');
   const hash='0'.repeat(64);
   const table=JSON.stringify({count:3,bytes:9,derived:8,files:{'index.html':[1,hash],'monster-hero/version.json':[2,hash],
     'monster-hero/index.html':[3,hash],'monster-hero/asset-manifest.json':[3,hash]}});
