@@ -277,7 +277,6 @@ const RELEASED_MARKERS=Object.freeze({
   three_y_three_s:'three-y-three-s-v3',
   nnrt:'nnrt-v3',
   paranoia_revolution:'paranoia-revolution-v3',
-  beyond_the_falling_sky:'beyond-the-falling-sky-v3',
   thunderbolt:'thunderbolt-v3',
   almagest:'almagest-v3',
   coconatsu:'coconatsu-v3',
@@ -292,6 +291,7 @@ const RELEASED_MARKERS=Object.freeze({
   zenbu_hissatsuwaza:'zenbu-hissatsuwaza-v3',
   megalovania_sans:'megalovania-sans-v3',
   megalovania_smash:'megalovania-smash-v3',
+  beyond_the_falling_sky:'beyond-the-falling-sky-v3',
 });
 
 // 曲id → 音源の一覧(tools/mode/authoring/rhythm-song-registry.json)のid。
@@ -399,7 +399,6 @@ const RELEASED_TRACKS=Object.freeze({
   three_y_three_s:'three_y_three_s',
   nnrt:'nnrt',
   paranoia_revolution:'paranoia_revolution',
-  beyond_the_falling_sky:'beyond_the_falling_sky',
   thunderbolt:'thunderbolt',
   almagest:'almagest',
   coconatsu:'coconatsu',
@@ -414,6 +413,7 @@ const RELEASED_TRACKS=Object.freeze({
   zenbu_hissatsuwaza:'zenbu_hissatsuwaza',
   megalovania_sans:'megalovania_sans',
   megalovania_smash:'megalovania_smash',
+  beyond_the_falling_sky:'beyond_the_falling_sky',
 });
 
 module.exports={SLIDE_EASE_CODES,FLICK_DIR_CODES,heldSpan,HOLD_SHIFT_SUB,ROOT,RUNTIME,FINGER_GAP_SUB,loadRuntime,makeSpanAt,usableSpan,maxSeparation,

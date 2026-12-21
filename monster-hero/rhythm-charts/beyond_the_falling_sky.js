@@ -1448,11 +1448,6 @@ HELL:(t,h,f,s,T,F,S)=>[
   "order": 20261222014142,
   "displayName": "Beyond the Falling Sky",
   "bgmTrackId": "melo_beyond_the_falling_sky",
-  "audio": {
-    "src": "audio/bgm-beyond-the-falling-sky.mp3",
-    "creator": "",
-    "gain": 1
-  },
   "artwork": "images/song-art/beyond-the-falling-sky.jpg",
   "durationMs": 299467,
   "beats": [
