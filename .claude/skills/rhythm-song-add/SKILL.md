@@ -27,7 +27,7 @@ description: Add a new song to モンヒロビート (the rhythm-game mode of �
 > ここ以外では聞き返さない(ジャケット加工・音量そろえ・マーカー登録・更新履歴は聞かずに進める)。
 
 - **名前は5か所で綴りが違う**(songId / 音源の一覧のid / BGMのtrack id / 譜面のマーカー名 / ファイル名)。
-  `tools/mode/rhythm-runtime-notes.js` の `RELEASED_MARKERS` と `RELEASED_TRACKS` への1行を忘れない
+  新曲では `monster-hero/rhythm-charts/<songId>.js` から対応表ができる。[曲ファイルの作り方](../../../tools/mode/song-files/README.md) を参照
 - **ヘルプは触らない**(`{t:'data'}` が実データから作る)。更新履歴へ1件書き、
   `assistantNotice:{id:'update_notice_◯◯_v1',type:'content'}` を付ける
 - **お知らせにジャケットの絵を付ける。** 項目へ `image:'images/song-art/◯◯.jpg'` を1行
@@ -37,7 +37,7 @@ description: Add a new song to モンヒロビート (the rhythm-game mode of �
 - **レベルとノーツ数は行を分ける**(`レベルは …` と `ノーツ数は …` の2行)
 - よその作品の曲は、更新履歴へ `link:{url,label}` を書けば相手のページへのボタンが出る
   (**https だけ通る**関門 `changelogSafeLink` を経由する)。**宣伝の文面は教えてもらった事実だけで書く**。
-  作者名は `BGM_TRACKS` の `creator` へ入れる
+  作者名は曲ファイルの `audio.creator` へ入れる（`BGM_TRACKS` に自動反映）
 - **最初のノーツは2秒より後にする**(2026-10-11 社長の決定。既存曲はいちばん早くて1.8秒)。早いと、始まった瞬間に
   ノーツが道の途中から出る(Grievous Lady で起きた。最初のノーツが0.31秒)。ゲームの始まり方は変えない。
   早いときは**音源の頭に無音を足して譜面ごとずらす**(ノーツは省かない)。WAV の段階で `-af "adelay=2000|2000"` を通してから
@@ -203,7 +203,7 @@ node -e "require('./tools/node_modules/sharp')('<元絵>')
 
 **歌詞カード(裏ジャケット)が届いたら、同じ時に登録する**(2026-12-07「ネジは1本」で抜けた・r1207-007)。
 大きさはそのまま JPEG にして `monster-hero/images/song-lyrics/<songId>-1.jpg` に置き(切る・縮める・塗るは禁止)、
-`data/rhythm-mode.js` の `RHYTHM_SONG_LYRIC_CARDS` に `<songId>:Object.freeze(['images/song-lyrics/<songId>-1.jpg?v=000000000000'])` を足す
+曲ファイルに `"lyricCards":["images/song-lyrics/<songId>-1.jpg"]` を足す
 (`?v=` は `tools/build.js` が書き直す)。`node tools/mode/rhythm-lyric-cards-check.js` を通す。
 
 ---
@@ -218,12 +218,10 @@ node -e "require('./tools/node_modules/sharp')('<元絵>')
 | 譜面のマーカー（`RELEASED_MARKERS` / `// <…-notes>`） | `-` 区切り＋`-v3` | `freedom-dive-v3` |
 | ファイル名 | `-` 区切り | `bgm-freedom-dive.mp3` / `freedom-dive.jpg` |
 
-`tools/mode/rhythm-runtime-notes.js` の `RELEASED_MARKERS` と `RELEASED_TRACKS` への
-**1行ずつを書き忘れると、検査だけが静かに対象外になる**（落ちないので気づけない）。
-
-`monster-hero/data/rhythm-mode.js` の `RHYTHM_SONG_BEATS` にも1行足す（道の演出の拍の線が使う）。
+新曲の `RELEASED_MARKERS` と `RELEASED_TRACKS` は曲ファイルから作る。音源IDが曲IDと異なる場合は `trackId` に書く。
+曲ファイルの `beats` が `RHYTHM_SONG_BEATS` に入る（道の演出の拍の線が使う）。
 値は解析ファイルの `timing` の `[beatMs, beatZeroMs, beatsPerBar]`。`node tools/mode/rhythm-song-beats-check.js` が抜けと写し間違いを見つける。
-続けて `node tools/mode/rhythm-song-climax.js --write` を打つ（盛り上がる区間の表 `RHYTHM_SONG_CLIMAX`。オプション「盛り上がりの光」が使う）。
+§6 で入れ物を作ってから `node tools/mode/rhythm-song-climax.js --write` を打つ（盛り上がる区間の表 `RHYTHM_SONG_CLIMAX`。オプション「盛り上がりの光」が使う）。
 抜けると `node tools/mode/rhythm-climax-fx-check.js` が落ちる。
 
 ---
@@ -303,9 +301,10 @@ done
 
 ジャケットは元の曲のものを使い回す（`artwork` に同じ絵）。`displayName` は元の曲と同じにして、`subtitle` に「～◯◯～ short ver.」と書く。
 
-**既存の曲の別の版（short ver.・remix・-Another- など）を足したら、`RHYTHM_SONG_VERSION_GROUPS`（`data/rhythm-mode.js`）のその曲の組の末尾へ `['<songId>','short ver.']` を1行足す**（2026-10-03）。
+**既存の曲の別の版（short ver.・remix・-Another- など）を足したら、曲ファイルに `"version":{"original":"元の曲ID","label":"short ver."}` を書く**。
+`RHYTHM_SONG_VERSION_GROUPS` のその組の末尾に入る（2026-10-03）。
 曲えらびでは版がまとめて1行になり、難易度ボタンの上で切り替わる。組に入れ忘れると別の行に並び、`node tools/mode/rhythm-song-version-check.js`
-（表示名が同じ公開曲が同じ組に入っているか）が落ちる。`RHYTHM_DEMO_SONG_IDS` には今までどおり末尾へ足す（公開の範囲・ランキング送信はこちら）。
+（表示名が同じ公開曲が同じ組に入っているか）が落ちる。`RHYTHM_DEMO_SONG_IDS` にはビルドが末尾へ足す（公開の範囲・ランキング送信はこちら）。
 
 ### 全編から short ver. を切り出す(2026-10-18・ROSE)
 
@@ -324,21 +323,20 @@ done
 
 ## 6. 入れ物を作って譜面を流し込む
 
-`monster-hero/data/rhythm-mode.js` へ次を書く（既存曲の隣に、同じ形で）。
-
-1. `const <NAME>_DURATION_MS=<解析のdurationMs>;`
-2. 5難易度ぶんの空のノーツ入れ物（`// <…-v3-easy-notes>` と閉じタグだけ）
-3. `const <name>Charts=Object.freeze({EASY:mhChart(1,…), …});`
-4. `RHYTHM_SONG_ENTRIES` へ1件（`songId` / `displayName` / `bgmTrackId` / `artwork` / `difficulties`）
-5. レベル表（`<rhythm-chart-levels>` の内側）へ仮の行
-6. `RHYTHM_DEMO_SONG_IDS` の**末尾**へ songId
-
-さらに `rhythm-runtime-notes.js` へ2行、`13-bgm-and-rhythm-settings.jsx` の `BGM_TRACKS` へ1行。
+[曲ファイルの作り方](../../../tools/mode/song-files/README.md) に沿って曲情報を一時ファイルに用意する。
+曲情報・音源・拍・5難易度と HELL の入れ物・曲順は `monster-hero/rhythm-charts/<songId>.js` の1ファイルで管理する。
+`data/rhythm-mode.js` は従来の譜面作成ツールと検査用の全曲版。書き出したら、ビルドの前に必ず対象曲に戻す。
 
 ```bash
+node tools/mode/song-files/author.js new <songId> <曲情報のJSON>
 node tools/mode/rhythm-chart-v3-pipeline.js --track <track_id> --release
+node tools/mode/rhythm-song-climax.js --write
 node tools/mode/rhythm-chart-level.js --write
+node tools/mode/song-files/author.js collect <songId>
+node tools/build.js
 ```
+
+全曲版にほかの曲の変更が混じったときは `collect` が止まる。正本の差分を先に調べ、既存曲の中身は変えない。
 
 **通したら必ず点検する**(2026-11-11・MHB CHART ENGINE Rev.37):
 
@@ -393,15 +391,13 @@ CHAIN SLIDE の決めごと(台帳 r1209-017 とその追記)どおりの帯を�
 本文は `docs/rules/CHART_ENGINE.md`(曲の解析から一から作る・交差は上下に分ける・押さえている帯の中に置かない・
 引き出し R1〜R5 は曲に合うときだけ)。手本は Against My Own Shadow と ROSE。
 
-1. `data/rhythm-mode.js` に、5難易度の入れ物の後ろへ HELL の入れ物を1つ足す
-   (`const <name>HellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[ // <…-v3-hell-notes> … ],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);` と
-   `const <name>HellChart=mhChart(1,<name>HellNotes,<NAME>_DURATION_MS,6);`)
-2. `RHYTHM_HELL_CHARTS` に `<songId>:<name>HellChart` を足す(曲えらびに HELL が出る)。
-   `RHYTHM_PROTO_SONGS` に `<songId>_hell_debug` の枠を足す(`rhythm-hell-mix.js --write` がこの枠で Lv. を測る)
-3. `tools/mode/rhythm-hell-mix.js` の `SONGS` に1行(`marker`・`zero`=拍の頭・`beat`=1拍のms・`levelRe`・`source:'audio'`・
-   `crosses:'auto'`・`crossUpper:'mover'`・`crossDepth:-1`・`variant`・**`precision:true`**=空中を曲の盛り上がりで回し、速い持ち替えを下ろす・2026-11-11)。`drawers` は書かない(=引き出しを使う。使う/使わないと理由は道具が出す)
+1. §6 の曲情報の `levels` に `"HELL":1` を含めて入れ物を作る。
+2. `RHYTHM_HELL_CHARTS` と `RHYTHM_PROTO_SONGS` の `<songId>_hell_debug` は自動で付く。
+3. `rhythm-hell-mix.js` の `SONGS` は `beats` と `hell` の内容から作る。標準は
+   `source:'audio'`・`crosses:'auto'`・`crossUpper:'mover'`・`crossDepth:-1`・**`precision:true`**（2026-11-11）。
+   比べる `variant` や曲に固有の設定は曲ファイルの `hell` に書く。`drawers` は書かない。
 4. `variant` を 0〜3 で比べ、**モンスター4個・水平クロス0・帯の中0**を満たすうち、横持ちの「交差」「届きにくい」が少ないものを選ぶ
-   (ROSE は激しさ中間で、全編 1・short 3)。**歯ごたえ(`chartIntensity`・`challengeFactor`)を変えたら比べ直す**(同じ variant でもモンスターが4個から2個に減った)。`node tools/mode/rhythm-hell-mix.js --song <曲> --write` で書く(Lv. も書く)
+   (ROSE は激しさ中間で、全編 1・short 3)。**歯ごたえ(`chartIntensity`・`challengeFactor`)を変えたら比べ直す**(同じ variant でもモンスターが4個から2個に減った)。`node tools/mode/rhythm-hell-mix.js --song <曲> --write` で書く(Lv. も書く)。書いたら `node tools/mode/song-files/author.js collect <曲>` でその曲に戻す
 
 5. **空中・地上は指を離した位置へ**(2026-10-21 社長「見分けづらいってのが相当難易度高い」): `rhythm-hell-mix.js` が、重なって見える近いレーンへ
    短い間に高さの違うノーツが来る所(見分けにくい所)の空中のタップを、自動で地上へ下ろす。**山場にも残さず0件にする**
@@ -554,7 +550,7 @@ assistantNotice: { id:'update_notice_<slug>_v1', type:'content' },
 
 | やること | どこ |
 | --- | --- |
-| 作者名を入れる | `BGM_TRACKS` の `creator:'<作者名>'`（オリジナルは `'オリジナル'`） |
+| 作者名を入れる | 曲情報の `audio.creator`（`BGM_TRACKS` に反映）（オリジナルは `'オリジナル'`） |
 | お知らせにリンクを出す | 更新履歴の `link:{url,label}` |
 | ジャケットを大きくしたときに紹介を出す | 曲データの `credit:{text,link:{url,label}}` |
 
@@ -639,7 +635,7 @@ node tools/mode/rhythm-released-chart-lock-check.js --update --reason "新曲 <�
 git diff -- monster-hero/index.html | grep -E "^[-+].*SIZES"
 ```
 
-1曲あたり `data/rhythm-mode.js` が 50KB ほど増えるのは正しい。
+`SIZES` に入るのは起動用の `data/rhythm-list.js`。全曲版の `data/rhythm-mode.js` と曲別の `rhythm-charts/*.js` は入らない。
 **mp3 とジャケットが `SIZES` に入っていたら入れ方を間違えている**（開いたときに読む側にあるのが正しい）。
 
 ### NG が出たときの切り分け

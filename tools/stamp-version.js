@@ -96,6 +96,7 @@ const IMAGE_HOST_FILES = [
   'data/breeder.js',
   // 曲えらびのジャケット(images/song-art/…)もここから参照している
   'data/rhythm-mode.js',
+  'data/rhythm-list.js',
   // イベントの告知画像(images/events/…)
   'data/rhythm-event.js',
   'data/changelog.js',
@@ -114,16 +115,7 @@ for (const rel of IMAGE_HOST_FILES) {
   const hostPath = path.join(REPO_ROOT, 'monster-hero', rel);
   if (!fs.existsSync(hostPath)) continue;
   const before = fs.readFileSync(hostPath, 'utf8');
-  const after = before.replace(/(["'])((?:images\/[^"'?]+\.(?:png|jpe?g|webp|PNG))|(?:movies\/[^"'?]+\.(?:mp4|webm)))(?:\?v=[0-9a-f]*)?\1/g, (match, quote, imgRel) => {
-    const imgPath = path.join(REPO_ROOT, 'monster-hero', imgRel);
-    if (!fs.existsSync(imgPath)) {
-      console.error(`NG: ${rel} が参照している ${imgRel} が見つかりませんでした`);
-      process.exit(1);
-    }
-    imageCount++;
-    const h = crypto.createHash('sha256').update(fs.readFileSync(imgPath)).digest('hex').slice(0, 12);
-    return `${quote}${imgRel}?v=${h}${quote}`;
-  });
+  const after = require('./image/stamp-host')(before, rel, () => imageCount++);
   if (after !== before) { fs.writeFileSync(hostPath, after); imageChanged++; }
 }
 
