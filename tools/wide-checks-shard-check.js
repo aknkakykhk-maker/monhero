@@ -43,6 +43,31 @@ for (const n of [1, 2, 3, 4, 5, 8]) {
   const tot = sums.reduce((a, b) => a + b, 0), biggest = Math.max(...sample.map(sec));
   ck(`4台の重さが偏らない(最長 ${Math.round(Math.max(...sums))}秒・全体の1/4 は ${Math.round(tot / 4)}秒)`, Math.max(...sums) <= Math.max(tot / 4 * 2, biggest * 1.5 + tot / 4), sums.join(' '));
 }
+// 長い検査の小分け: 台に分けても、検査の中に書いた分を全部1回ずつ回す
+{
+  const { expand, namesIn, fillTimes, pick } = require('./ci/parts');
+  const whole = all.filter(c => !c.includes(' ') && fs.existsSync(path.join(__dirname, c)) && namesIn(fs.readFileSync(path.join(__dirname, c), 'utf8')).length > 1);
+  const e = expand(all), split = rc.shardPlan(e, 4, fillTimes(e, times), true).flatMap(sh => sh.commands);
+  ck(`長い検査 ${whole.length} 本を小分けにしても、全部の分が1回ずつ台に入る`, whole.length > 0 && same([...split].sort(), [...e].sort()) && new Set(e).size === e.length
+    && whole.every(c => !e.includes(c) && namesIn(fs.readFileSync(path.join(__dirname, c), 'utf8')).every(n => e.includes(`${c} --part ${n}`))) && all.filter(c => !whole.includes(c)).every(c => e.includes(c)));
+  ck('小分けの名前なしなら全部を見る・知らない名前は止める', same(pick(['a', 'b'], []), ['a', 'b']) && same(pick(['a', 'b'], ['--part', 'b']), ['b'])
+    && (() => { try { pick(['a'], ['--part', 'x']); return false; } catch { return true; } })());
+  ck('元から落ちる一覧にある検査は分けない', same(expand([whole[0]], new Set(whole)), [whole[0]]));
+}
+// 直近の実績から分ける。古い表に無い重い検査も、初めから別の台へ行く
+{
+  const { fromResults } = require('./ci/check-times');
+  const row = (command, sec, status = 'OK') => ({ command, sec, status });
+  const t = fromResults([{ results: [row('a', 10), row('b', 300), row('c', 5, 'NG')] }, { results: [row('a', 30), row('a', 20), row('b', 0, 'SKIP')] }, {}, null]);
+  ck('実績は、通った回の真ん中の値だけを使う', same(t, { a: 20, b: 300 }));
+  const names = all.filter(c => !rc.planLanes([c], 2, {}).solo.length && !(c in times)).slice(0, 8);
+  const heavy = Object.fromEntries(names.map((c, i) => [c, i < 4 ? 300 : 1]));
+  const split = rc.shardPlan(names, 4, heavy, true);
+  ck('実績で重いと分かった4本は4台に分かれる', names.length === 8 && split.every(sh => sh.commands.filter(c => heavy[c] === 300).length === 1));
+  const step = fs.readFileSync(path.join(__dirname, '../.github/workflows/compiled-check.yml'), 'utf8').split('  wide-checks-shard:')[1].split('  site-compare:')[0];
+  ck('4台が同じ回を選ぶ(やり直しても変わらない時刻で区切り、欠けたら止める)',
+    /UPDATED: \$\{\{ github\.event\.pull_request\.updated_at \}\}/.test(step) && /head_repository_id == \.workflow_run\.repository_id/.test(step) && /test "\$\(ls "\$dir" \| wc -l\)" = /.test(step));
+}
 // 単独実行と、ゲームに差がない撮り比べ。割り振る重さだけを変え、検査はすべて残す。
 {
   const audio = 'audio/rhythm-loudness-check.js', visual = 'browser/visual-compare-check.js';

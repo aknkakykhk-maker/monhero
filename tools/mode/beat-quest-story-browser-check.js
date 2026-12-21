@@ -12,7 +12,9 @@
 const http = require('http'), path = require('path'), fs = require('fs'), vm = require('vm');
 const seeds = require(path.resolve(__dirname, '..', 'boot/quiet-boot-seed'));
 const ROOT = path.resolve(__dirname, '..', '..');
-const PORT = 8961;
+let PORT = 0; // 空いているポートを使う(話を分けて同時に回すため)
+// CI では10話を3つに分けて別の台で回す。手で打つときは全話
+const parts = require('../ci/parts').pick(['a', 'b', 'c']);
 const W = Number(process.env.SHOT_W) || 390, H = Number(process.env.SHOT_H) || 844;
 const SHOT_DIR = process.env.SHOT_DIR ? path.resolve(process.env.SHOT_DIR) : '';
 let failed = 0;
@@ -21,7 +23,7 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
 const serve = () => new Promise((r) => { const s = http.createServer((req, res) => {
   const f = path.join(ROOT, decodeURIComponent(req.url.split('?')[0]));
   if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); res.end(); return; }
-  res.writeHead(200, { 'Content-Type': TYPES[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(res); }); s.listen(PORT, () => r(s)); });
+  res.writeHead(200, { 'Content-Type': TYPES[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(res); }); s.listen(0, () => { PORT = s.address().port; r(s); }); });
 
 // 台本の表を本体から読む(行の番号を書き写さない)
 const asSrc = fs.readFileSync(path.join(ROOT, 'monster-hero/data/assistants.js'), 'utf8');
@@ -135,10 +137,11 @@ const SHOTS = CHN > 1 ? [
       raw: (/\{[a-zA-Z_]+\}|<あなた>/.exec(r.innerText || '') || [])[0] || '' };
     });
     const next = () => page.evaluate(() => { const b = [...document.querySelectorAll('[data-event-story] [data-story-buttons] button')].find((x) => x.textContent.trim() === '次へ'); if (b) b.click(); else document.querySelector('[data-event-story] [data-story-sheet]')?.click(); });
-    for (const no of EPS) {
+    let listed = false;
+    for (const no of EPS.filter((_, i) => parts.includes('abc'[i % 3]))) {
       const script = box.scriptOf(no);
       const { ok, n } = await openEpisode(no);
-      if (no === 1) check(`回想の「ビートクエスト」に第${CHN}章の10話が並ぶ`, n === EPS.length, `${n}話`);
+      if (!listed) { listed = true; check(`回想の「ビートクエスト」に第${CHN}章の10話が並ぶ`, n === EPS.length, `${n}話`); }
       check(`第${no}話を回想から開ける`, ok);
       if (!ok) { await page.keyboard.press('Escape').catch(() => {}); continue; }
       await page.waitForTimeout(700);
