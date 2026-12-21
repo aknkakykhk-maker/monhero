@@ -118,9 +118,10 @@ const seed = () => {
     check('神殿を開ける', onTemple);
 
     const sizes = [];
-    for (const [label, pattern] of [['限界突破', '限界突破'], ['転生', '^転生'], ['寄付', '寄付']]) {
+    const screens = [['限界突破', '限界突破'], ['転生', '^転生'], ['寄付', '寄付']];
+    for (const [label, pattern] of screens) {
       const opened = await clickText(pattern);
-      if (!opened) { console.log(`（${label}の入口が見つからないので飛ばす）`); continue; }
+      if (!opened) { check(`${label}: 神殿から一覧を開ける`, false); continue; }
       await page.waitForTimeout(1400);
       await dismissOverlays();
       const measured = await cards();
@@ -140,16 +141,14 @@ const seed = () => {
       if (note) {
         check(`${label}: 説明が1行にたたまれている`, note.height <= 70, `${note.height}px「${note.text}」`);
       }
-      // 神殿へ戻る
-      await page.evaluate(() => {
-        const b = [...document.querySelectorAll('button')].find(x => (x.innerText || '').trim() === '' && x.querySelector('svg'));
-        b?.click();
-      });
+      // 戻るボタンには表示名がある。アイコンだけの別のボタンを押さない。
+      await page.locator('button[aria-label="神殿へ戻る"]').click();
       await page.waitForTimeout(1200);
       await dismissOverlays();
     }
 
     // ★画面をまたいでも同じ大きさか
+    check('対象の一覧をすべて実測した', sizes.length === screens.length, sizes.map(s => s.label).join(' / '));
     if (sizes.length >= 2) {
       check('どの画面も同じカードを通っている',
         sizes.every((s) => s.shells === s.count && s.count > 0),
