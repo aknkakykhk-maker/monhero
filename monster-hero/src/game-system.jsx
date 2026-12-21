@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 64f5d99fd0c54e6d
+// generated-sha256: 8f4e58ae1e89b195
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -142349,6 +142349,10 @@ const MSX_CSS = `
 .msx .v-scene .mon{position:absolute;left:50%;transform:translateX(-50%);height:44%;aspect-ratio:1;object-fit:contain;bottom:var(--mb,25%);filter:drop-shadow(0 8px 5px #0009)}
 .msx .v-scene .gr{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(var(--mb,25%) - 5px);width:30%;height:5%;border-radius:50%;background:radial-gradient(ellipse,#000a 0,#0000 70%)}
 .msx .v-chips{position:absolute;right:7px;top:7px;display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+/* 2026-12-21: iPhone の縦(390×664)では風景の枠が低く、札が枠の下へはみ出して編成・持ち物のボタンに重なった。札は枠の中に収め、入りきらない分は札の列の中で送る。
+   背の低い画面では札の小さい説明行を隠して1行にする(札の名前と残りターンは残る) */
+.msx .v-chips{max-height:calc(100% - 14px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}
+@media (max-height:700px){.msx .v-scene .v-chips .v-chip-sub{display:none}}
 .msx .v-chip{background:#0f0d24d0;border:1px solid #ffffff33;border-radius:99px;padding:2px 9px;font-size:10.5px;font-weight:900;white-space:nowrap}
 .msx .v-chip.hot{background:linear-gradient(90deg,#f472b6,#fb923c);border-color:#0000;box-shadow:0 2px 6px #0006}
 .msx .v-chip.bad{background:#7f1d1d;border-color:#fca5a5;color:#fee2e2}
@@ -142673,6 +142677,9 @@ const MSX_CSS = `
 .msx.land .v-p1bar>.v-tabs button{padding:4px 10px}
 .msx.land .v-p1bar>.msx-pt{flex:1 1 0;margin-top:0;flex-wrap:nowrap}
 .msx.land .v-p1bar .msx-pt-c{display:none}
+/* 2026-12-21: 横667 では検索欄がタブと並べ替えの間で 40px まで縮み、押せる大きさ(44px)に届かなかった。検索欄は 64px を下限にし、並べ替えは短い表示(⇅)にして縮めない */
+.msx.land .v-p1bar .msx-pt-q{min-width:64px}
+.msx.land .v-p1bar .msx-pt-s{flex:none}
 .msx.land .v-p1lg{display:none}
 .msx .v-p1grow .v .w{white-space:nowrap}
 .msx .v-body.p1.few .v-p1main{flex:none}
@@ -142826,6 +142833,8 @@ const MSX_CSS = `
 .msx .v-ix{background:#1e1a36;border:1.5px solid #64748b;border-bottom-width:3px;border-radius:13px;padding:5px 7px 5px;font-size:12.5px;font-weight:900;line-height:1.3;min-width:0;position:relative}
 .msx .v-ix .ok,.msx .v-ix .ng{display:block;font-size:10px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .msx .v-ix .ok{color:#86efac}.msx .v-ix .ng{color:#fca5a5}
+/* 2026-12-21: 大きい文字(1.3倍)では「❌ 全能力 −10・サボりグセ」が1行に入らず「…」で切れた。切らずに空白の所で2行に折る */
+.msx .v-ix .ok,.msx .v-ix .ng{white-space:normal;word-break:keep-all;overflow:visible;text-overflow:clip;line-height:1.25}
 .msx .v-ix .pr{display:block;font-size:10px;color:#cbd5e1;font-weight:900;white-space:nowrap}
 .msx .v-ix .pr i{display:inline-block;width:6px;height:6px;border-radius:50%;background:#334155;margin-left:2px}.msx .v-ix .pr i.on{background:#fde047}
 .msx .v-ix.sel{border-color:#fde047;background:#3b2f0b;box-shadow:0 0 12px #fde04777}
@@ -143916,6 +143925,8 @@ const MSX_CSS = `
 @container msxcm (max-height:231px){.msx .v-cmi.n7 .v-cm.msx-dsc .tx{display:contents}.msx .v-cmi.n7 .v-cm.msx-dsc .tx .r1{display:flex!important;justify-content:center;margin:0 0 -10px;order:-1;position:relative;z-index:1}.msx .v-cmi.n7 .v-cm.msx-dsc .tx .r1>b{display:none}.msx .v-cmi.n7 .v-cm.msx-dsc .tx .r1 [data-msx-dsc-badge]{position:static!important;transform:none!important;margin:0;font-size:8px;line-height:11px;padding-top:0;padding-bottom:0}.msx .v-cmi.n7 .v-cm .afl small .w{display:inline!important;position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}}
 @container msxcm (max-height:264px){.msx .v-cmi.n8 .v-cm.msx-dsc .tx{display:contents}.msx .v-cmi.n8 .v-cm.msx-dsc .tx .r1{display:flex!important;justify-content:center;margin:0 0 -10px;order:-1;position:relative;z-index:1}.msx .v-cmi.n8 .v-cm.msx-dsc .tx .r1>b{display:none}.msx .v-cmi.n8 .v-cm.msx-dsc .tx .r1 [data-msx-dsc-badge]{position:static!important;transform:none!important;margin:0;font-size:8px;line-height:11px;padding-top:0;padding-bottom:0}.msx .v-cmi.n8 .v-cm .afl small .w{display:inline!important;position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}}
 .msx .v-body:has(>.v-scene[data-msx-train-swipe]){overflow-y:auto;overscroll-behavior:contain}
+/* 2026-12-21: 幅320 では「ⓘ 技の見方」(高さ26px)のすぐ下にアシストのタブがあり、タブの押せる範囲(44px)が上へ6px出て、技の見方の下の端に重なっていた。タブの上を 8px 空ける */
+@container (max-width: 359px){.msx-md-low>.msx-md-btabs{margin-top:8px}}
 @container (max-width: 359px){.msx-md-tcap{min-height:26px}.msx .msx-md-tcap .msx-md-legb{min-height:26px}.msx-md-tw .msx-md-tg{grid-template-columns:repeat(4,44px)}.msx .msx-md-tw .msx-md-tg .tc,.msx-md-tw .msx-md-tg .no{width:44px}} /* 押せる札は 44px(41px だと押しにくい・2026-12-08) */
 @container (min-height: 600px){
 .msx .msx-md .msx-dt-close{margin-top:6px;padding:7px}
@@ -145143,7 +145154,7 @@ function MsxMonDetail({ species, name, art, st, apt, type, peak, grades, known, 
                 {/* 並びは技の升目の列と同じ 遠→中→近→零(前は零→遠で向きが逆だった。育-141) */}<div className="msx-dt-dist">{MSX_DIST_NAMES.map((d, i) => [d, i]).reverse().map(([d, i]) => <div key={d}><span>{d}</span><b>{grades ? grades[i] : '—'}</b></div>)}</div>
                 <div className="msx-note" style={{ marginTop: 4 }}>適性が高い間合いほど、その間合いの技がよく当たる</div></div>) : null}
               {/* 「技 覚えた技 N/M」と「ⓘ 技の見方」は能力の枠の下に置き、技の欄の上の1行を無くす(2026-12-04 社長の配置案)。技の見方を押すと下の段は技のタブへ */}
-              {all.length ? <div className="msx-md-cap msx-md-tcap" data-msx-md-tcap>技<small>{Array.isArray(known) ? '覚えた技' : '初めから使える技'} {all.filter(has).length}/{all.length}</small>
+              {all.length ? <div className="msx-md-cap msx-md-tcap" data-msx-md-tcap>技<small>{/* 入りきらないときは「初めから / 使える技 2/20」で折り、数だけが次の行へ落ちないようにする(2026-12-21) */}{Array.isArray(known) ? '覚えた技' : <>初めから<wbr/>使える技</>}{'\u00a0'}{all.filter(has).length}/{all.length}</small>
                 <button type="button" className="msx-md-legb" aria-expanded={legOpen} onClick={() => { setLegOpen(!legOpen); setBtab('tech'); }} data-msx-detail-legend-open>{legOpen ? '▲ 閉じる' : 'ⓘ 技の見方'}</button></div> : null}
             </div>
           </div>
@@ -145582,7 +145593,7 @@ function MsxStart({ data, SUC, onCancel, onStart, bondLvOf, callNameOf, onOpenSh
         <button type="button" className={tab === 'base' ? 'on' : ''} onClick={() => { setTab('base'); if (pick.box && unlocked.length) setPick({ base: unlocked.includes(lastBase.current) ? lastBase.current : unlocked[0] }); }}>🌱 ベースモン {unlocked.length}</button>
         <button type="button" className={tab === 'fuse' ? 'on' : ''} data-msx-tab-fuse onClick={() => { setTab('fuse'); if (!pick.box && unraised.length) { lastBase.current = pick.base || lastBase.current; setPick({ box: unraised[0].id }); } }}>🧬 合体<i className="v-p1lg">で生まれたモンスター</i> {unraised.length}</button>
       </div>
-      {typeof MsxPickTools === 'function' && !few ? <MsxPickTools q={pickQ} onQ={setPickQ} sorts={[['std', '標準'], ['name', '名前'], ['species', '種族']]} sort={pickSort} onSort={setPickSort} rev={pickRev} onRev={setPickRev} count={list.length} total={listAll.length}/> : null}
+      {typeof MsxPickTools === 'function' && !few ? <MsxPickTools compact q={pickQ} onQ={setPickQ} sorts={[['std', '標準'], ['name', '名前'], ['species', '種族']]} sort={pickSort} onSort={setPickSort} rev={pickRev} onRev={setPickRev} count={list.length} total={listAll.length}/> : null}
       </div>
       <div className="v-gridw" data-msx-pick-list>
         {/* 札は④の共通の型(MonsucMonCard の小・MonsucCardGrid の5列。docs/spec/MONSUC_UI.md の 8)。独自の大きさの顔アイコンは作らない */}

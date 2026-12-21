@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 641723e39945719b
+// source-sha256: fdbd081c4c625f9c
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -307370,6 +307370,10 @@ const MSX_CSS = `
 .msx .v-scene .mon{position:absolute;left:50%;transform:translateX(-50%);height:44%;aspect-ratio:1;object-fit:contain;bottom:var(--mb,25%);filter:drop-shadow(0 8px 5px #0009)}
 .msx .v-scene .gr{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(var(--mb,25%) - 5px);width:30%;height:5%;border-radius:50%;background:radial-gradient(ellipse,#000a 0,#0000 70%)}
 .msx .v-chips{position:absolute;right:7px;top:7px;display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+/* 2026-12-21: iPhone の縦(390×664)では風景の枠が低く、札が枠の下へはみ出して編成・持ち物のボタンに重なった。札は枠の中に収め、入りきらない分は札の列の中で送る。
+   背の低い画面では札の小さい説明行を隠して1行にする(札の名前と残りターンは残る) */
+.msx .v-chips{max-height:calc(100% - 14px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}
+@media (max-height:700px){.msx .v-scene .v-chips .v-chip-sub{display:none}}
 .msx .v-chip{background:#0f0d24d0;border:1px solid #ffffff33;border-radius:99px;padding:2px 9px;font-size:10.5px;font-weight:900;white-space:nowrap}
 .msx .v-chip.hot{background:linear-gradient(90deg,#f472b6,#fb923c);border-color:#0000;box-shadow:0 2px 6px #0006}
 .msx .v-chip.bad{background:#7f1d1d;border-color:#fca5a5;color:#fee2e2}
@@ -307694,6 +307698,9 @@ const MSX_CSS = `
 .msx.land .v-p1bar>.v-tabs button{padding:4px 10px}
 .msx.land .v-p1bar>.msx-pt{flex:1 1 0;margin-top:0;flex-wrap:nowrap}
 .msx.land .v-p1bar .msx-pt-c{display:none}
+/* 2026-12-21: 横667 では検索欄がタブと並べ替えの間で 40px まで縮み、押せる大きさ(44px)に届かなかった。検索欄は 64px を下限にし、並べ替えは短い表示(⇅)にして縮めない */
+.msx.land .v-p1bar .msx-pt-q{min-width:64px}
+.msx.land .v-p1bar .msx-pt-s{flex:none}
 .msx.land .v-p1lg{display:none}
 .msx .v-p1grow .v .w{white-space:nowrap}
 .msx .v-body.p1.few .v-p1main{flex:none}
@@ -307847,6 +307854,8 @@ const MSX_CSS = `
 .msx .v-ix{background:#1e1a36;border:1.5px solid #64748b;border-bottom-width:3px;border-radius:13px;padding:5px 7px 5px;font-size:12.5px;font-weight:900;line-height:1.3;min-width:0;position:relative}
 .msx .v-ix .ok,.msx .v-ix .ng{display:block;font-size:10px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .msx .v-ix .ok{color:#86efac}.msx .v-ix .ng{color:#fca5a5}
+/* 2026-12-21: 大きい文字(1.3倍)では「❌ 全能力 −10・サボりグセ」が1行に入らず「…」で切れた。切らずに空白の所で2行に折る */
+.msx .v-ix .ok,.msx .v-ix .ng{white-space:normal;word-break:keep-all;overflow:visible;text-overflow:clip;line-height:1.25}
 .msx .v-ix .pr{display:block;font-size:10px;color:#cbd5e1;font-weight:900;white-space:nowrap}
 .msx .v-ix .pr i{display:inline-block;width:6px;height:6px;border-radius:50%;background:#334155;margin-left:2px}.msx .v-ix .pr i.on{background:#fde047}
 .msx .v-ix.sel{border-color:#fde047;background:#3b2f0b;box-shadow:0 0 12px #fde04777}
@@ -308937,6 +308946,8 @@ const MSX_CSS = `
 @container msxcm (max-height:231px){.msx .v-cmi.n7 .v-cm.msx-dsc .tx{display:contents}.msx .v-cmi.n7 .v-cm.msx-dsc .tx .r1{display:flex!important;justify-content:center;margin:0 0 -10px;order:-1;position:relative;z-index:1}.msx .v-cmi.n7 .v-cm.msx-dsc .tx .r1>b{display:none}.msx .v-cmi.n7 .v-cm.msx-dsc .tx .r1 [data-msx-dsc-badge]{position:static!important;transform:none!important;margin:0;font-size:8px;line-height:11px;padding-top:0;padding-bottom:0}.msx .v-cmi.n7 .v-cm .afl small .w{display:inline!important;position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}}
 @container msxcm (max-height:264px){.msx .v-cmi.n8 .v-cm.msx-dsc .tx{display:contents}.msx .v-cmi.n8 .v-cm.msx-dsc .tx .r1{display:flex!important;justify-content:center;margin:0 0 -10px;order:-1;position:relative;z-index:1}.msx .v-cmi.n8 .v-cm.msx-dsc .tx .r1>b{display:none}.msx .v-cmi.n8 .v-cm.msx-dsc .tx .r1 [data-msx-dsc-badge]{position:static!important;transform:none!important;margin:0;font-size:8px;line-height:11px;padding-top:0;padding-bottom:0}.msx .v-cmi.n8 .v-cm .afl small .w{display:inline!important;position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}}
 .msx .v-body:has(>.v-scene[data-msx-train-swipe]){overflow-y:auto;overscroll-behavior:contain}
+/* 2026-12-21: 幅320 では「ⓘ 技の見方」(高さ26px)のすぐ下にアシストのタブがあり、タブの押せる範囲(44px)が上へ6px出て、技の見方の下の端に重なっていた。タブの上を 8px 空ける */
+@container (max-width: 359px){.msx-md-low>.msx-md-btabs{margin-top:8px}}
 @container (max-width: 359px){.msx-md-tcap{min-height:26px}.msx .msx-md-tcap .msx-md-legb{min-height:26px}.msx-md-tw .msx-md-tg{grid-template-columns:repeat(4,44px)}.msx .msx-md-tw .msx-md-tg .tc,.msx-md-tw .msx-md-tg .no{width:44px}} /* 押せる札は 44px(41px だと押しにくい・2026-12-08) */
 @container (min-height: 600px){
 .msx .msx-md .msx-dt-close{margin-top:6px;padding:7px}
@@ -311407,7 +311418,7 @@ function MsxMonDetail({
     }, "適性が高い間合いほど、その間合いの技がよく当たる")) : null, all.length ? React.createElement("div", {
       className: "msx-md-cap msx-md-tcap",
       "data-msx-md-tcap": true
-    }, "技", React.createElement("small", null, Array.isArray(known) ? '覚えた技' : '初めから使える技', " ", all.filter(has).length, "/", all.length), React.createElement("button", {
+    }, "技", React.createElement("small", null, Array.isArray(known) ? '覚えた技' : React.createElement(React.Fragment, null, "初めから", React.createElement("wbr", null), "使える技"), '\u00a0', all.filter(has).length, "/", all.length), React.createElement("button", {
       type: "button",
       className: "msx-md-legb",
       "aria-expanded": legOpen,
@@ -312559,6 +312570,7 @@ function MsxStart({
     }, "🧬 合体", React.createElement("i", {
       className: "v-p1lg"
     }, "で生まれたモンスター"), " ", unraised.length)), typeof MsxPickTools === 'function' && !few ? React.createElement(MsxPickTools, {
+      compact: true,
       q: pickQ,
       onQ: setPickQ,
       sorts: [['std', '標準'], ['name', '名前'], ['species', '種族']],

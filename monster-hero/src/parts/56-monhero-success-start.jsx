@@ -296,7 +296,7 @@ function MsxMonDetail({ species, name, art, st, apt, type, peak, grades, known, 
                 {/* 並びは技の升目の列と同じ 遠→中→近→零(前は零→遠で向きが逆だった。育-141) */}<div className="msx-dt-dist">{MSX_DIST_NAMES.map((d, i) => [d, i]).reverse().map(([d, i]) => <div key={d}><span>{d}</span><b>{grades ? grades[i] : '—'}</b></div>)}</div>
                 <div className="msx-note" style={{ marginTop: 4 }}>適性が高い間合いほど、その間合いの技がよく当たる</div></div>) : null}
               {/* 「技 覚えた技 N/M」と「ⓘ 技の見方」は能力の枠の下に置き、技の欄の上の1行を無くす(2026-12-04 社長の配置案)。技の見方を押すと下の段は技のタブへ */}
-              {all.length ? <div className="msx-md-cap msx-md-tcap" data-msx-md-tcap>技<small>{Array.isArray(known) ? '覚えた技' : '初めから使える技'} {all.filter(has).length}/{all.length}</small>
+              {all.length ? <div className="msx-md-cap msx-md-tcap" data-msx-md-tcap>技<small>{/* 入りきらないときは「初めから / 使える技 2/20」で折り、数だけが次の行へ落ちないようにする(2026-12-21) */}{Array.isArray(known) ? '覚えた技' : <>初めから<wbr/>使える技</>}{'\u00a0'}{all.filter(has).length}/{all.length}</small>
                 <button type="button" className="msx-md-legb" aria-expanded={legOpen} onClick={() => { setLegOpen(!legOpen); setBtab('tech'); }} data-msx-detail-legend-open>{legOpen ? '▲ 閉じる' : 'ⓘ 技の見方'}</button></div> : null}
             </div>
           </div>
@@ -735,7 +735,7 @@ function MsxStart({ data, SUC, onCancel, onStart, bondLvOf, callNameOf, onOpenSh
         <button type="button" className={tab === 'base' ? 'on' : ''} onClick={() => { setTab('base'); if (pick.box && unlocked.length) setPick({ base: unlocked.includes(lastBase.current) ? lastBase.current : unlocked[0] }); }}>🌱 ベースモン {unlocked.length}</button>
         <button type="button" className={tab === 'fuse' ? 'on' : ''} data-msx-tab-fuse onClick={() => { setTab('fuse'); if (!pick.box && unraised.length) { lastBase.current = pick.base || lastBase.current; setPick({ box: unraised[0].id }); } }}>🧬 合体<i className="v-p1lg">で生まれたモンスター</i> {unraised.length}</button>
       </div>
-      {typeof MsxPickTools === 'function' && !few ? <MsxPickTools q={pickQ} onQ={setPickQ} sorts={[['std', '標準'], ['name', '名前'], ['species', '種族']]} sort={pickSort} onSort={setPickSort} rev={pickRev} onRev={setPickRev} count={list.length} total={listAll.length}/> : null}
+      {typeof MsxPickTools === 'function' && !few ? <MsxPickTools compact q={pickQ} onQ={setPickQ} sorts={[['std', '標準'], ['name', '名前'], ['species', '種族']]} sort={pickSort} onSort={setPickSort} rev={pickRev} onRev={setPickRev} count={list.length} total={listAll.length}/> : null}
       </div>
       <div className="v-gridw" data-msx-pick-list>
         {/* 札は④の共通の型(MonsucMonCard の小・MonsucCardGrid の5列。docs/spec/MONSUC_UI.md の 8)。独自の大きさの顔アイコンは作らない */}
