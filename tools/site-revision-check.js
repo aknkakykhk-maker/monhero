@@ -97,8 +97,9 @@ try {
   fs.unlinkSync(name(clock.version));
   fs.mkdirSync(name('tools/out/site-revisions/'+head),{recursive:true});
   assert.throws(prepareChecks,/既に控え/);
-  const table=JSON.stringify({count:3,bytes:9,files:{'index.html':[1],'monster-hero/version.json':[2],
-    'monster-hero/index.html':[3],'monster-hero/asset-manifest.json':[3]}});
+  const hash='0'.repeat(64);
+  const table=JSON.stringify({count:3,bytes:9,derived:8,files:{'index.html':[1,hash],'monster-hero/version.json':[2,hash],
+    'monster-hero/index.html':[3,hash],'monster-hero/asset-manifest.json':[3,hash]}});
   for(let i=1;i<=3;i++) write('site-'+i+'.site',table);
   assert.throws(()=>compare(dir,4),/各台/);
   write('site-4.site',table);
@@ -107,6 +108,17 @@ try {
   assert.throws(()=>compare(dir,4),/配信物の差/);
   write('site-2.site','{}');
   assert.throws(()=>compare(dir,4),/配信一覧/);
+  // 全台が同じ壊れた表を出しても、一致だけで通さない。
+  for (const broken of [
+    table.replace(hash,''),
+    table.replace('[1,','[-1,'),
+    table.replace('"bytes":9','"bytes":8'),
+    table.replace('"derived":8','"derived":10'),
+    table.replace('"count":3','"count":5')
+  ]) {
+    for(let i=1;i<=4;i++) write('site-'+i+'.site',broken);
+    assert.throws(()=>compare(dir,4),/配信一覧/);
+  }
   console.log('OK: 更新時刻、浅い取得、手書きHTML、配信照合の欠落・不一致');
 } finally {
   fs.rmSync(temp,{recursive:true,force:true});
