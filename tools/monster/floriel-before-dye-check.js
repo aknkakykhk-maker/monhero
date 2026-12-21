@@ -137,17 +137,19 @@ const AFTER_URL = 'images/monsters/floriel.png?v=2';
   } else console.log('SKIP: canvas がないので変身前のマスクの画素は未検査');
 }
 // 戦いの盤面の札だけの表示の倍率(2026-12-19 社長「フロリエルなんか小さくない？」)。フロリエルだけ・印の内側・battleArt の所だけ
-check('戦いの札の倍率はフロリエルだけ(公開の印の内側)', /const MONSTER_BATTLE_ART_SCALE = Object\.freeze\(\{\s*\.\.\.\(typeof FLORIEL_OPEN !== 'undefined' && FLORIEL_OPEN \? \{ Floriel: Object\.freeze\(\{ scale: [\d.]+, tx: [-\d.]+, ty: [-\d.]+ \}\) \} : \{\}\),\s*\}\);/.test(dye));
+// 2026-12-21 ふだんの絵(imgUrl)を変身前にしたので、倍率は変身後の絵(<id>:after)にだけ掛ける
+check('戦いの札の倍率はフロリエルの変身後だけ(公開の印の内側)', /const MONSTER_BATTLE_ART_SCALE = Object\.freeze\(\{[^]*?\.\.\.\(typeof FLORIEL_OPEN !== 'undefined' && FLORIEL_OPEN \? \{ 'Floriel:after': Object\.freeze\(\{ scale: [\d.]+, tx: [-\d.]+, ty: [-\d.]+ \}\) \} : \{\}\),\s*\}\);/.test(dye));
 check('戦いの札の倍率は battleArt の時だけ(図鑑・一覧は今までどおり)', dye.includes('const shownScale = (!debugMaskPlacement && battleArt && monsterBattleArtScaleOf(baseId, src)) || artScale;'));
 // バトル中は変身前の姿・攻撃の動きの間だけ変身後(2026-12-20 社長)。染めた色は絵で選ばれる(変身前の絵には変身前の色)
 {
   const battle = read('monster-hero/src/parts/71-screen-battle.jsx');
   check('盤面の札は攻撃中だけ変身後の絵(monsterBattleFormSrc)', battle.includes('const slotSrc = s ? monsterBattleFormSrc(s.id, s.imgUrl, isAnimating) : \'\';') && !battle.includes('src={s.imgUrl}'));
   check('姿が変わったら短く光る(formFlash・key で付け直す)', (battle.match(/key=\{slotSrc\} formFlash=\{slotHasForms\}/g) || []).length === 6 && read('monster-hero/src/parts/70-bootstrap.jsx').includes('@keyframes mhFormFlash'));
-  check('変身前の絵は戦い用の縮めた版(<id>:before)を使う', dye.includes("table[`${baseId}:before`]") && read('monster-hero/data/images/images-ally.js').includes('"Floriel:before": "images/monster-battle/floriel-base.png'));
+  // 2026-12-21 ふだんの絵(imgUrl)が変身前。戦い用の縮めた版は、変身前が <id>・変身後が <id>:after
+  check('戦い用の縮めた版: 変身前は <id>・変身後は <id>:after', dye.includes('`${baseId}:after`') && read('monster-hero/data/images/images-ally.js').includes('"Floriel:after": "images/monster-battle/floriel-after.png'));
 }
 // 図鑑の色見本は図鑑の絵(変身後)にそろえる
-check('図鑑の色見本の丸い絵は変身後', dex.includes('isMonsterBeforeArt(mon.id, mon.iconUrl) ? (mon.imgUrl || mon.iconUrl)'));
+check('図鑑の色見本の丸い絵は変身後', dex.includes('isMonsterBeforeArt(mon.id, mon.iconUrl) ? (monsterAfterArtUrl(mon.id) || mon.imgUrl || mon.iconUrl)'));
 
 console.log(ng ? `\nNG ${ng}件` : '\nすべてOK');
 process.exit(ng ? 1 : 0);
