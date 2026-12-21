@@ -182,14 +182,12 @@ function MsxR3Box({ onClose, fromMb = false }) {
   const [low, setLow] = useState('tech'); // 詳細の下のタブ tech / assist / info
   const [techSel, setTechSel] = useState(null);
   const [rankSt, setRankSt] = useState(null); // 詳細を開いている子のランキング登録の状態 { id, st: 'sent' | 'pending' | null }
-  const cur = box && sel ? box.mons.find((m) => m.id === sel) : null;
-  const rankBeta = cur && cur.rankBeta === 4 ? 4 : undefined;
   useEffect(() => {
     if (page !== 'detail' || !sel || typeof monsucRankStatusOf !== 'function') return undefined;
     let alive = true;
-    monsucRankStatusOf(sel, rankBeta).then((st) => { if (alive) setRankSt({ id: sel, st }); }).catch(() => {});
+    monsucRankStatusOf(sel).then((st) => { if (alive) setRankSt({ id: sel, st }); }).catch(() => {});
     return () => { alive = false; };
-  }, [page, sel, rankBeta]);
+  }, [page, sel]);
   useEffect(() => {
     let alive = true;
     msxR3ReadBox().then((b) => { if (alive) setBox(b); });
@@ -207,6 +205,7 @@ function MsxR3Box({ onClose, fromMb = false }) {
   }, []);
   const setView = (v) => { const n = msxMmNormView(v); setViewState(n); storeSet(MSX_MM_VIEW_KEY, n).catch(() => {}); };
   const toggleFav = (id) => { const n = fav.includes(id) ? fav.filter((x) => x !== id) : [...fav, id]; setFav(n); storeSet(MSX_MM_FAV_KEY, n).catch(() => {}); };
+  const cur = box && sel ? box.mons.find((m) => m.id === sel) : null;
   const lendOn = typeof monsucLendSet === 'function';
   const lendId = meta && typeof meta.lend === 'string' ? meta.lend : null;
   // 合体に使えないのは「いま進行中の育成の編成」の子だけ(B-6)。meta.team は次の育成の初期値なので、育成していないときは固定しない。
@@ -405,7 +404,7 @@ function MsxR3Box({ onClose, fromMb = false }) {
         const lock = byeLock(cur);
         const more = detailInfo(cur, [
           lendId === cur.id ? ['フレンド', '🤝 貸し出し中'] : null,
-          cur.raised !== false && rankSt && rankSt.id === cur.id && rankSt.st ? ['ランキング', (rankBeta === 4 ? 'β4・' : '') + (rankSt.st === 'sent' ? '登録済み' : '登録待ち')] : null,
+          cur.raised !== false && rankSt && rankSt.id === cur.id && rankSt.st ? ['ランキング', rankSt.st === 'sent' ? '登録済み' : '登録待ち'] : null,
         ]);
         return (<MsxMonDetail {...detailBase(cur)} sub={`Lv.${Math.round(Number(cur.lv) || 1)}・${msxMonName(cur.species)}`}
           pick={cur.raised === false && SUC && typeof SUC.techPickNorm === 'function' ? (() => { const sel = SUC.techPickNorm(tpAll && tpAll.mon ? tpAll.mon[cur.id] : null, cur.species); return { sel, locked: () => false, onPick: async (c, id) => { const next = { ...sel, [c]: id }; setTpAll((t0) => { const t = t0 || msxNormTechPick(null); return { ...t, mon: { ...t.mon, [cur.id]: next } }; }); try { setTpAll(await msxWriteTechPick('mon', cur.id, next)); } catch (e) {} } }; })() : null}

@@ -3905,7 +3905,13 @@ function slidePathFor(reserved,startLane,width,P,onset){
   // reach(実際の移動量)で見ると、音の動きが小さくて reach が縮んだときに中心まで動いてしまい、
   // 同時に流れてくるTAPとの隙間が変わる(品質レポートの「押せる」が3譜面で下がった)。
   // 上限で見れば、移動量が変わっても中心は動かない。
-  const centerLane=Math.max(reachMax/2,Math.min(LANES-1-reachMax/2,startLane));
+  let centerLane=Math.max(reachMax/2,Math.min(LANES-1-reachMax/2,startLane));
+  // Rev.51(2026-12-21): 音が片側へ大きく動くと、道の端(0〜LANES-1)からはみ出した分が削られて振れ幅が縮み、
+  // 「指を止めたままでも通るSLIDE」になっていた(Rev.50 で始まりが端寄りになる場面が増え、rhythm-slide-shape-variety-check が 52%→53% で落ちた)。
+  // はみ出すときだけ道すじ全体を内側へ寄せて、書いたつもりの移動量(reach)を残す。両側へはみ出すときは寄せない
+  {const r0=(heights[0]-lo)/range,minRaw=centerLane+(0-r0)*reach,maxRaw=centerLane+(1-r0)*reach;
+    if(maxRaw>LANES-1&&minRaw>=0)centerLane-=Math.min(maxRaw-(LANES-1),minRaw);
+    else if(minRaw<0&&maxRaw<=LANES-1)centerLane+=Math.min(-minRaw,LANES-1-maxRaw);}
   const laneAt=height=>{
     const ratio=(height-lo)/range;      // 0〜1
     const lane=centerLane+(ratio-(heights[0]-lo)/range)*reach;

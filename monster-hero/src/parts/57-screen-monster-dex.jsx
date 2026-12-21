@@ -113,7 +113,7 @@ const DexMasuColorSheet = ({ masuMons, mon, value, onSelect, onClose }) => {
     </button>
   );
   // 見本の色は図鑑の立ち絵(変身後)に塗る色なので、変身前の姿がある子(フロリエル)も丸い絵は変身後にそろえる(並べた色の丸と絵の色が合うように)
-  const faceSrc = typeof isMonsterBeforeArt === 'function' && isMonsterBeforeArt(mon.id, mon.iconUrl) ? (mon.imgUrl || mon.iconUrl) : (mon.iconUrl || mon.imgUrl);
+  const faceSrc = typeof isMonsterBeforeArt === 'function' && isMonsterBeforeArt(mon.id, mon.iconUrl) ? (monsterAfterArtUrl(mon.id) || mon.imgUrl || mon.iconUrl) : (mon.iconUrl || mon.imgUrl);
   const face = (colors, alt) => <DyedMonsterImage baseId={mon.id} src={faceSrc} alt={alt} masuColors={dexHasColors(colors) ? colors : []} draggable={false} className="w-full h-full object-cover"/>;
   const pick = (key) => { Audio_.se.tap(); onSelect(key); onClose(); };
   return (
@@ -429,7 +429,7 @@ function MonsterDexDetailScreen({ dexMonsterId, dexTab, unlockedMonsterIds, masu
       const unlocked=status==='owned';
       const hasForms=typeof monsterHasBeforeForm==='function'&&monsterHasBeforeForm(mon.id)&&!!mon.imgUrl;
       const formNow=hasForms?dexForm:'after';
-      const formSrc=hasForms&&formNow==='before'?(monsterBeforeArtUrl(mon.id)||null):null;
+      const formSrc=hasForms?(formNow==='before'?(monsterBeforeArtUrl(mon.id)||null):(monsterAfterArtUrl(mon.id)||null)):null; // ふだんの絵(imgUrl)は変身前なので、変身後は formAfterImgUrl
       const {main,sub}=dexEntryLineageOf(mon);
       const category=dexEntryCategoryOf(mon);
       const categoryClass=category==='rare'?'bg-amber-600 text-white':category==='pure'?'bg-emerald-700 text-white':'bg-indigo-700 text-white';
