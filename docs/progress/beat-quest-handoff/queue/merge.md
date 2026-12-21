@@ -94,7 +94,7 @@
 | parallel-build-check-20261220-codex12 | コーデックス12(検査: 検査係3) | claude/c12-compile-parallel-1221 | cbe6c6c0035f3d8bd0a8e48a35504843f18f7f2d | 2026-12-20 20:46 | 2026-12-22 01:17 | 検査中 | [#10458](https://github.com/aknkakykhk-maker/monhero/pull/10458) | 社長のCI高速化優先依頼。検査係3が main dfb6e3fd の上で build と検査 全部合格・YAML 確認済み・PR 作成。CI 待ち(通ったら「準備済み」)。元の枝 codex-12-compile-parallel-v2 |
 | monbee-eclipse-layers-20261222-0051-codex13 | コーデックス13 | codex/monbee-eclipse-layers-20261222-codex13 | 4a502e33f1a28a88a0f6c9e1eb98d0d8b126d36c | 2026-12-22 01:05 | 2026-12-22 01:05 | 準備済み | 未作成 | 月蝕の背景・同時押し・連続プレイを軽量化。曲別化後の共通処理。視点と描画範囲の後に1コミットだけを検査係1・マージ係2へ。[引き継ぎ](../requests/monbee-eclipse-layers-20261222-0051-codex13.md) |
 | main-red-xmas-wrap-art-20261221-naoshi | ナオシ係(クロード・本社・main の赤い検査の直し・マージ係2の依頼) | claude/fix-wait-checks | 718e6f678a6613be7f5e00f9c4c89b18eccd0fd9 | 2026-12-22 01:21 | 2026-12-22 01:21 | 準備済み | [#10459](https://github.com/aknkakykhk-maker/monhero/pull/10459) | xmas-text-wrap の時間切れ(お知らせの段を分けた)・assistant-art-scenes の開けない(特別編の案内を既読の種へ)。手元 432本 OK |
-| handoff-naoshi-20261222 | ナオシ係(クロード・本社・会話を替える前の引き継ぎメモ・文書だけ) | claude/handoff-naoshi-1222 | e00f5b10edf9236ca7141039eba726d1393c0ad8 | 2026-12-22 01:25 | 2026-12-22 01:25 | 準備済み | 未作成 | docs/progress/handoff/hq-2026-12-22.md だけ。マージ係3に入れてもらう |
+| handoff-naoshi-20261222 | ナオシ係(クロード・本社・会話を替える前の引き継ぎメモ・文書だけ) | claude/handoff-naoshi-1222 | e00f5b10edf9236ca7141039eba726d1393c0ad8 | 2026-12-22 01:25 | 2026-12-22 01:25 | 準備済み | [#10460](https://github.com/aknkakykhk-maker/monhero/pull/10460) | docs/progress/handoff/hq-2026-12-22.md だけ。マージ係3に入れてもらう |
 
 ## 12月22日朝の切り替えに備えた控え（コーデックス12）
 
