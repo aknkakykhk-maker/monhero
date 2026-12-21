@@ -980,12 +980,10 @@ function MsxR3Box({
   const [low, setLow] = useState('tech');
   const [techSel, setTechSel] = useState(null);
   const [rankSt, setRankSt] = useState(null);
-  const cur = box && sel ? box.mons.find(m => m.id === sel) : null;
-  const rankBeta = cur && cur.rankBeta === 4 ? 4 : undefined;
   useEffect(() => {
     if (page !== 'detail' || !sel || typeof monsucRankStatusOf !== 'function') return undefined;
     let alive = true;
-    monsucRankStatusOf(sel, rankBeta).then(st => {
+    monsucRankStatusOf(sel).then(st => {
       if (alive) setRankSt({
         id: sel,
         st
@@ -994,7 +992,7 @@ function MsxR3Box({
     return () => {
       alive = false;
     };
-  }, [page, sel, rankBeta]);
+  }, [page, sel]);
   useEffect(() => {
     let alive = true;
     msxR3ReadBox().then(b => {
@@ -1034,6 +1032,7 @@ function MsxR3Box({
     setFav(n);
     storeSet(MSX_MM_FAV_KEY, n).catch(() => {});
   };
+  const cur = box && sel ? box.mons.find(m => m.id === sel) : null;
   const lendOn = typeof monsucLendSet === 'function';
   const lendId = meta && typeof meta.lend === 'string' ? meta.lend : null;
   const teamIds = runOn !== false && meta && Array.isArray(meta.team) ? meta.team.filter(t => t && typeof t.box === 'string').map(t => t.box) : [];
@@ -1615,7 +1614,7 @@ function MsxR3Box({
       onClick: () => setByeAsk(null)
     }, "やめる"))) : null, page === 'detail' && cur && typeof MsxMonDetail === 'function' ? (() => {
       const lock = byeLock(cur);
-      const more = detailInfo(cur, [lendId === cur.id ? ['フレンド', '🤝 貸し出し中'] : null, cur.raised !== false && rankSt && rankSt.id === cur.id && rankSt.st ? ['ランキング', (rankBeta === 4 ? 'β4・' : '') + (rankSt.st === 'sent' ? '登録済み' : '登録待ち')] : null]);
+      const more = detailInfo(cur, [lendId === cur.id ? ['フレンド', '🤝 貸し出し中'] : null, cur.raised !== false && rankSt && rankSt.id === cur.id && rankSt.st ? ['ランキング', rankSt.st === 'sent' ? '登録済み' : '登録待ち'] : null]);
       return React.createElement(MsxMonDetail, _extends({}, detailBase(cur), {
         sub: `Lv.${Math.round(Number(cur.lv) || 1)}・${msxMonName(cur.species)}`,
         pick: cur.raised === false && SUC && typeof SUC.techPickNorm === 'function' ? (() => {
@@ -2475,34 +2474,9 @@ const MSX_ARC_CSS = `
 .msx .r3 .arc-foe small{display:block;font-size:10px;color:#fbcfe8;font-weight:800}
 .msx .r3 .arc-foe .why{margin-top:3px;font-size:10.5px;color:#fde047;font-weight:900;white-space:nowrap;line-height:1.3}
 .msx .r3 .arc-foe .why small{display:block;font-size:10px;color:#e2e8f0;font-weight:800}
-/* 会話の高さを絵と分離。横は本文だけを送る。 */
-.msx .arc-book{display:flex;flex-direction:column;flex:1 1 0;min-height:0;padding:4px 10px 8px;gap:6px}
-.msx .arc-nav{display:grid;grid-template-columns:76px 1fr 76px;gap:6px;align-items:center;text-align:center;color:#ffe29c;font-size:16px}
-.msx .arc-nav b{grid-column:2}
-.msx .arc-nav button{min-height:44px;background:#2b3348;color:#fff;font-size:13px;font-weight:900;border-radius:12px;border:1px solid #656389;box-shadow:0 2px 0 #0b0920}
-.msx .arc-nav button:disabled{visibility:hidden}
-.msx .arc-stage{display:flex;flex-direction:column;flex:1 1 0;min-height:0;gap:6px}
-.msx .arc-picture{position:relative;flex:1 1 0;min-height:0;overflow:hidden;border-radius:14px;display:flex;flex-direction:column;background:#1e1a36}
-.msx .arc-bg{position:absolute;inset:0;height:100%;width:100%;object-fit:cover}
-.msx .arc-picture h2{position:relative;flex:none;color:#ffedb8;background:#191432d9;text-align:center;font-size:20px;line-height:1.4;font-weight:900;padding:8px;margin:0}
-.msx .arc-picture h2 small{font-size:13px;margin-left:8px;white-space:nowrap}
-.msx .arc-pair{flex:1 1 0;min-height:0;position:relative}
-.msx .arc-child,.msx .arc-helper{position:absolute;object-fit:contain;filter:drop-shadow(0 4px 4px #10092366)}
-.msx .arc-helper{height:94%;width:62%;right:1%;bottom:3%;object-position:center}
-.msx .arc-child{z-index:1;left:1%;bottom:21%;height:54%;width:46%}
-.msx [data-msx-arc-end="bad"] .arc-child,.msx [data-msx-arc-party] .arc-child{bottom:7%;object-position:center bottom}
-.msx .arc-text{display:flex;flex-direction:column;gap:6px;flex:none;max-height:52%}
-.msx .arc-dialog{min-height:0;height:146px;overflow-y:auto;overflow-wrap:anywhere;overscroll-behavior:contain;text-align:left;color:#211c41;background:#fffaed;border:2px solid #fb923c;border-radius:14px;padding:8px 12px;font-weight:700;font-size:16px;line-height:1.5}
-.msx .arc-dialog b{display:flex;justify-content:space-between;align-items:center;font-weight:900;color:#912d0b;margin-bottom:4px}
-.msx .arc-dialog small{font-size:11px;white-space:nowrap}
-.msx .arc-text button{text-align:center;flex:none;min-height:50px;border:1px solid #ffe4af;background:linear-gradient(#ffbc64,#ff9d3c);color:#301500;font-size:16px;font-weight:900;box-shadow:0 3px 0 #9a3412;border-radius:12px}
-.msx .arc-book button:active{transform:translateY(2px);box-shadow:none}
-.msx.s320 .arc-dialog{height:130px;font-size:13px}
-.msx.land .arc-stage{flex-direction:row}
-.msx.land .arc-text{flex:1 1 0;max-height:none;min-width:0}
-.msx.land .arc-dialog{flex:1 1 0;height:auto}
-@media(prefers-reduced-motion:no-preference){.msx .arc-pair{animation:arcIn .32s ease-out both}}
-@keyframes arcIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.msx .r3 .arc-party{position:absolute;left:0;right:0;top:20%;text-align:center}
+.msx .r3 .arc-party b{display:inline-block;background:linear-gradient(90deg,#f472b6,#fb923c);border-radius:99px;padding:6px 18px;font-size:20px;font-weight:900;color:#fff;box-shadow:0 0 20px #fb923c99}
+.msx .r3 .arc-party small{display:block;margin-top:6px;font-size:12px;font-weight:900;color:#fde047;text-shadow:0 1px 0 #000}
 .msx .r3 .arc-petal{position:absolute;top:-12%;font-size:20px;animation:arcFall linear infinite;pointer-events:none}
 @keyframes arcFall{0%{transform:translateY(0) rotate(0)}100%{transform:translateY(130vh) rotate(540deg)}}
 .msx .r3 .arc-photo{position:absolute;left:50%;top:6%;width:72%;transform:translateX(-50%) rotate(-3deg);background:#fff;padding:8px 8px 26px;border-radius:4px;box-shadow:0 10px 30px #000a;animation:arcPhoto 1.2s ease-out both}
@@ -2512,6 +2486,9 @@ const MSX_ARC_CSS = `
 @keyframes arcPhoto{0%{opacity:0;transform:translateX(-50%) scale(1.4) rotate(6deg)}60%{opacity:1}100%{opacity:1;transform:translateX(-50%) scale(1) rotate(-3deg)}}
 .msx .r3 .arc-flash{position:absolute;inset:0;background:#fff;animation:arcFlash .9s ease-out both;pointer-events:none}
 @keyframes arcFlash{0%{opacity:.95}100%{opacity:0}}
+.msx .r3 .arc-end{position:absolute;left:0;right:0;top:5%;text-align:center;font-size:30px;font-weight:900;letter-spacing:.08em;color:#fde047;-webkit-text-stroke:1.5px #9a3412;text-shadow:0 3px 0 #9a3412,0 0 22px #fb923c}
+.msx .r3 .arc-end.bad{color:#bfdbfe;-webkit-text-stroke:1.5px #1e3a8a;text-shadow:0 3px 0 #1e3a8a,0 0 18px #60a5fa}
+.msx .r3 .arc-end small{display:block;font-size:12px;letter-spacing:0;-webkit-text-stroke:0;color:#fff;text-shadow:0 1px 0 #000;margin-top:4px}
 .msx .arc-out{display:none}
 .msx.land .v-body>.v-talk.arc-out{display:block;position:relative;left:auto;right:auto;bottom:auto;margin-top:16px;grid-column:2}
 .msx.land .v-scene .v-talk.arc-in{display:none}
@@ -2732,99 +2709,6 @@ function MsxArcPick({
     onDone: onDone
   });
 }
-function MsxArcBook({
-  run,
-  lines,
-  fallback,
-  title,
-  bg,
-  memory,
-  end,
-  party,
-  bonus,
-  doneText = '次へ ▶',
-  onDone
-}) {
-  const aid = run.s.aid;
-  const [page, setPage] = useState(0);
-  const [art, setArt] = useState(false);
-  const all = lines.length ? lines : [{
-    who: aid,
-    t: fallback
-  }];
-  const pages = memory ? [memory, ...all] : all;
-  const i = Math.min(page, pages.length - 1);
-  const line = pages[i];
-  const past = memory && i === 0;
-  const speech = line.who === 'narr' ? null : line.who === 'mon' ? run.nick : msxAidName(line.who);
-  const ex = line.e || (pages.slice(0, i).reverse().find(l => l !== memory && l.who === aid && l.e) || {}).e || (end === 'bad' ? 'troubled' : 'happy');
-  const last = i === pages.length - 1;
-  return React.createElement("section", {
-    className: `arc-book${art ? ' art' : ''}`,
-    "data-msx-arc-talk": true,
-    "data-msx-arc-end": end,
-    "data-msx-arc-party": party
-  }, React.createElement("style", null, MSX_ARC_CSS), React.createElement("div", {
-    className: "arc-nav"
-  }, art ? null : React.createElement("button", {
-    type: "button",
-    "data-mh-back": i === 0 ? 'off' : '',
-    "data-msx-arc-prev": true,
-    disabled: i === 0,
-    onClick: () => setPage(i - 1)
-  }, "前へ"), React.createElement("b", null, msxAidName(aid), "編"), React.createElement("button", {
-    type: "button",
-    "data-msx-arc-art": true,
-    "aria-pressed": art,
-    onClick: () => setArt(!art)
-  }, art ? '文を戻す' : '絵だけ')), React.createElement("div", {
-    className: "arc-stage"
-  }, React.createElement("div", {
-    className: "arc-picture"
-  }, React.createElement("img", {
-    className: "arc-bg",
-    src: past ? memory.bg : bg,
-    alt: ""
-  }), !art && React.createElement("h2", null, past ? 'あの日の約束' : title, party && React.createElement("small", null, "全能力 +", bonus)), React.createElement("div", {
-    className: "arc-pair"
-  }, React.createElement(MsxMonArt, {
-    run: run,
-    className: "arc-child",
-    noPeak: true
-  }), React.createElement("img", {
-    className: "arc-helper",
-    src: msxArcFullBody(aid, ex),
-    alt: msxAidName(aid)
-  }))), !art && React.createElement("div", {
-    className: "arc-text"
-  }, React.createElement("div", {
-    className: "arc-dialog",
-    key: i,
-    "aria-live": "polite",
-    "aria-atomic": "true"
-  }, React.createElement("b", null, speech || (end === 'bad' ? '帰り道' : end ? '表彰台' : title), React.createElement("small", null, i + 1, " / ", pages.length)), React.createElement("div", {
-    "data-msx-arc-line": true
-  }, line.t)), React.createElement("button", {
-    type: "button",
-    "data-msx-arc-next": true,
-    onClick: () => last ? onDone() : setPage(i + 1)
-  }, last ? doneText : '次へ ▶'))));
-}
-const msxArcMemory = (s, ctx, bondLv) => {
-  if (!s.astory || !(s.astory.ep >= 1)) return null;
-  const opening = msxArcLines(`scn.${s.aid}.ep1`, ctx, bondLv).filter(l => l.who === s.aid);
-  const start = {
-    mua: [opening[0], 'images/story-bg/bq0_town_morning.jpg'],
-    atsu: [opening[1], 'images/success/arena/arena-hero.png'],
-    kiki: [opening[1], 'images/story-bg/bq_great_rock.jpg']
-  }[s.aid];
-  if (!start || !start[0]) return null;
-  const bg = typeof msxStoryPlace === 'function' ? msxStoryPlace(s.aid, 1, 0, 3)[1] : start[1];
-  return {
-    ...start[0],
-    bg
-  };
-};
 function MsxArcAfter({
   run,
   v,
@@ -2842,10 +2726,15 @@ function MsxArcAfter({
   useSuccessSceneAfterOnce(msxArcEndingScene(s), {
     season: msxCalendar(s.turn).season
   });
-  return React.createElement(MsxArcBook, {
+  return React.createElement(MsxArcTalk, {
     run: run,
+    v: v,
+    ev: ev,
+    onPause: onPause,
+    aid: s.aid,
     lines: lines,
-    title: after.won ? '試合のあとで' : 'くやしい夜',
+    head: after.won ? '試合のあとで' : 'くやしい夜',
+    dark: !after.won,
     bg: after.won ? 'images/success/scenes/venue-summit.png' : 'images/story-bg/monhero_plaza_evening.jpg',
     fallback: after.won ? '勝ったね！' : 'おつかれさま…',
     onDone: onDone
@@ -3005,16 +2894,22 @@ function MsxArcEnding({
   const E = MSX_ARC_END[kind] || MSX_ARC_END.good;
   if (step === 0) {
     const lines = msxArcLines(`scn.${s.aid}.end.${kind}`, ctx, bondLv);
-    const memory = kind === 'super' ? null : msxArcMemory(s, ctx, bondLv);
-    return React.createElement(MsxArcBook, {
+    const top = React.createElement("div", {
+      className: `arc-end ${kind === 'bad' ? 'bad' : ''}`,
+      "data-msx-arc-end": kind
+    }, E.name, React.createElement("small", null, msxAidName(s.aid), "編・", E.sub));
+    return React.createElement(MsxArcTalk, {
       run: run,
+      v: v,
+      ev: ev,
+      onPause: onPause,
+      aid: s.aid,
       lines: lines,
       bg: E.bg,
-      end: kind,
-      title: E.name,
-      memory: memory,
+      dark: kind === 'bad',
+      top: top,
       fallback: "ここまで、ほんとにおつかれさま！",
-      doneText: parties.length ? kind === 'bad' ? 'おつかれさま会へ ▶' : 'お祝いへ ▶' : '引退へ ▶',
+      doneText: parties.length ? '🎉 お祝いへ ▶' : '引退へ ▶',
       onDone: goNext
     });
   }
@@ -3022,17 +2917,22 @@ function MsxArcEnding({
     const i = step - 1;
     const n = parties[i];
     const lines = msxArcLines(`scn.${s.aid}.party.${kind}${i + 1}`, ctx, bondLv);
-    const title = (MSX_ARC_PARTY[kind] || [])[i] || 'お祝い';
-    return React.createElement(MsxArcBook, {
-      key: step,
+    const top = React.createElement("div", {
+      className: "arc-party",
+      "data-msx-arc-party": `${kind}${i + 1}`
+    }, React.createElement("b", null, "🎉 ", (MSX_ARC_PARTY[kind] || [])[i] || 'お祝い'), React.createElement("small", null, "全能力 +", n));
+    return React.createElement(MsxArcTalk, {
+      key: `p${step}`,
       run: run,
+      v: v,
+      ev: ev,
+      onPause: onPause,
+      aid: s.aid,
       lines: lines,
-      title: title,
-      bonus: n,
-      party: `${kind}${i + 1}`,
       bg: "images/story-bg/monhero_plaza_evening.jpg",
-      fallback: kind === 'bad' ? 'おつかれさま！' : 'おめでとう！',
-      doneText: step < parties.length ? '次のお祝い ▶' : kind === 'super' ? '記念写真へ ▶' : '引退へ ▶',
+      top: top,
+      fallback: "おめでとう！",
+      doneText: step < parties.length ? '🎉 次のお祝い ▶' : kind === 'super' ? '📸 さいごに ▶' : '引退へ ▶',
       onDone: goNext
     });
   }
@@ -3973,7 +3873,6 @@ const msxTechItems = opt => (opt && Array.isArray(opt.tech) ? opt.tech : []).map
   power: Number.isFinite(t.power) ? t.power : 1
 }));
 function MsxManualBar({
-  quick = false,
   opt,
   onPick,
   onAuto,
@@ -4024,13 +3923,6 @@ function MsxManualBar({
   const maStep = !busy && sd != null && Array.isArray(opt.moveAtk) && Math.abs(sd - opt.dist) === 1 ? sd - opt.dist : 0;
   const maOf = t => maStep ? opt.moveAtk.find(x => x.step === maStep && x.key === t.id) || null : null;
   const maPct = v => Math.round((Number(v) || 0) * 100);
-  const ready = quick ? items.filter(t => t.reach && t.ok) : [];
-  const best = quick ? msaRepOf(ready.length ? ready : items, opt.dist, hintId) : null;
-  const distName = MSX_MANUAL_DIST[opt.dist];
-  const aim = best && Number.isInteger(best.moveTo) ? MSX_MANUAL_DIST[best.moveTo] : distName;
-  const steps = quick && !best && Array.isArray(opt.moveAtk) ? [...new Set(opt.moveAtk.filter(x => x.ok).map(x => x.to))] : [];
-  const step = steps.length === 1 ? steps[0] : null;
-  const action = step != null ? MSX_MANUAL_DIST[step] + 'への移動攻撃を選ぶ' : !best ? distName + 'には届かない' : reachN > 1 ? '技を選ぶ' : best.name;
   return React.createElement("div", {
     ref: barRef,
     className: `msxm${busy ? ' busy' : ''}${look === 'c' ? ' c' : ''}`,
@@ -4043,40 +3935,7 @@ function MsxManualBar({
     style: {
       width: `${Math.max(0, Math.min(100, opt.guts))}%`
     }
-  })), React.createElement("b", null, "ガッツ ", Math.round(opt.guts))), quick ? React.createElement(React.Fragment, null, React.createElement("div", {
-    className: "msxm-hand"
-  }, React.createElement(PlateButton, {
-    tone: "orange",
-    "data-msxm-ready": best ? best.id : '',
-    disabled: busy || step == null && (!best || !best.ok && reachN === 1),
-    onClick: () => {
-      if (step != null) setSheet(step);else if (reachN > 1) setSheet(opt.dist);else if (best && best.ok) go({
-        type: 'tech',
-        key: best.id
-      });
-    }
-  }, React.createElement("b", null, busy ? '演出中' : action, !busy && best ? reachN > 1 ? `（${reachN}）` : `　命中${Math.round(best.hit)}%` : ''), React.createElement("small", null, busy ? '次の手を待っています' : step != null ? '相手の次の手のあとに攻撃' : !best ? '移動して間合いを変える' : reachN > 1 ? `${distName}で使える技 ${ready.length} / ${reachN}` : best.ok ? `ガッツ ${opt.guts} → ${opt.guts - best.guts}　間合い ${distName} → ${aim}` : `ガッツ あと${best.need}`)), React.createElement(PlateButton, {
-    thin: true,
-    "data-msxm-all": true,
-    disabled: busy || !items.length,
-    onClick: () => setSheet('all')
-  }, "全部の技")), React.createElement("div", {
-    className: "msxm-ranges",
-    "data-msa-dc": "manual"
-  }, MSX_MANUAL_DIST.map((name, d) => {
-    const t = msaRepOf(items, d, ids[d]);
-    const now = opt.dist === d;
-    const move = t && Array.isArray(opt.moveAtk) && opt.moveAtk.find(x => x.to === d && x.key === t.id);
-    return React.createElement("button", {
-      type: "button",
-      className: now ? 'now' : '',
-      key: name,
-      "data-msa-dc-card": d,
-      "data-msa-dc-rep": t ? t.id : '',
-      disabled: busy || !t,
-      onClick: () => setSheet(d)
-    }, name, now ? '・今' : move ? '・移動攻撃' : '', React.createElement("small", null, !t ? '技なし' : now ? `命中${Math.round(hitAt(t, d))}%` : move ? `命中${Math.round(move.p)}%` : '届く技'), t && now ? React.createElement("small", null, "ガッツ−", t.guts) : null);
-  }))) : React.createElement("div", {
+  })), React.createElement("b", null, "ガッツ ", Math.round(opt.guts))), React.createElement("div", {
     className: "msxm-sec"
   }, React.createElement("div", {
     className: "msxm-h",
@@ -4142,8 +4001,8 @@ function MsxManualBar({
     } : hitAt,
     gutsOf: maStep ? t => {
       const m = maOf(t);
-      return m ? `移動${m.moveGuts}＋技${m.techGuts}${quick && m.ok ? `（${opt.guts}→${opt.guts - m.guts}）` : ''}` : t.guts;
-    } : quick ? t => t.ok ? `${t.guts}（${opt.guts}→${opt.guts - t.guts}）` : t.guts : null,
+      return m ? `移動${m.moveGuts}＋技${m.techGuts}` : t.guts;
+    } : null,
     noteText: maStep ? `移動攻撃: ${MSX_MANUAL_DIST[sd]}へ動いてから撃つ(威力${maPct(opt.moveAtkPow)}%・命中−${maPct(opt.moveAtkHit)})` : null,
     onRep: onRep && sd != null ? (d, id) => onRep(d, id) : null,
     onClose: () => setSheet(null),
@@ -4177,7 +4036,7 @@ function MsxManualBar({
           type: 'blow'
         });
       }
-    }, quick ? '吹き飛ばし' : '💨 吹き飛ばし', React.createElement("small", null, !near ? '零の間合いだけ' : opt.blow.wait ? '相手の手のあと' : `遠へ・ガッツ−${opt.blow.guts}`)), fwd ? React.createElement("button", {
+    }, "💨 吹き飛ばし", React.createElement("small", null, !near ? '零の間合いだけ' : opt.blow.wait ? '相手の手のあと' : `遠へ・ガッツ−${opt.blow.guts}`)), fwd ? React.createElement("button", {
       type: "button",
       "data-msxm-move": fwd.step,
       className: `msxm-btn ${isHint(fwd) ? 'hint' : ''}`,
@@ -4195,14 +4054,14 @@ function MsxManualBar({
       onClick: () => go({
         type: 'guard'
       })
-    }, quick ? 'ガード' : '🛡 ガード', React.createElement("small", null, "次の番まで守る")), React.createElement("button", {
+    }, "🛡 ガード", React.createElement("small", null, "次の番まで守る")), React.createElement("button", {
       type: "button",
       className: `msxm-btn ${isHint(opt.charge) ? 'hint' : ''}`,
       disabled: !opt.charge.ok || busy,
       onClick: () => go({
         type: 'charge'
       })
-    }, quick ? 'ためる' : '💪 ためる', React.createElement("small", null, opt.charge.ok && Number.isFinite(opt.charge.add) ? `ガッツ +${opt.charge.add}` : opt.charge.ok ? 'ガッツ回復' : 'ためられない'))));
+    }, "💪 ためる", React.createElement("small", null, opt.charge.ok && Number.isFinite(opt.charge.add) ? `ガッツ +${opt.charge.add}` : opt.charge.ok ? 'ガッツ回復' : 'ためられない'))));
   })() : React.createElement("div", {
     className: "msxm-sec"
   }, React.createElement("div", {

@@ -105,13 +105,12 @@ const msxLoadScript = (src, globalName) => new Promise(res => {
     res(null);
     return;
   }
-  const staleCore = globalName === 'MONHERO_SUCCESS' && window[globalName] && !(window[globalName].VERSION >= 10);
-  if (window[globalName] && !staleCore) {
+  if (window[globalName]) {
     res(window[globalName]);
     return;
   }
   const s = document.createElement('script');
-  s.src = staleCore ? src + '?retry=beta4' : src;
+  s.src = src;
   s.onload = () => res(window[globalName] || null);
   s.onerror = () => res(null);
   document.head.appendChild(s);
@@ -145,7 +144,7 @@ const msxLoad = () => {
   if (msxSuc) return Promise.resolve(msxSuc);
   if (!msxLoading) {
     msxLoading = Promise.all([msxLoadScript(MSX_CORE_SRC, 'MONHERO_SUCCESS'), msxLoadScript(MSX_SCRIPT_SRC, 'MONHERO_SUCCESS_SCRIPT_ENGINE'), msxLoadConstScript(MSX_REGULARS_SRC, msxRegularsOk), msxLoadScript(MSX_SCENES_SRC, 'successHomeScene'), msxLoadScript(MSX_EVENTS_SRC, 'MONHERO_SUCCESS_EVENTS'), msxLoadScript(MSX_ASSIST_SRC, 'MONHERO_SUCCESS_ASSIST'), msxLoadScript(MSX_ARC_SRC, 'MONHERO_SUCCESS_ARC')]).then(([core, script, regOk]) => {
-      if (!core || typeof core.create !== 'function' || typeof msxBeta4Rel === 'function' && msxBeta4Rel() && !(core.VERSION >= 10)) {
+      if (!core || typeof core.create !== 'function') {
         msxLoading = null;
         return null;
       }
@@ -2381,7 +2380,7 @@ function MsxMonDetail({
     }, "適性が高い間合いほど、その間合いの技がよく当たる")) : null, all.length ? React.createElement("div", {
       className: "msx-md-cap msx-md-tcap",
       "data-msx-md-tcap": true
-    }, "技", React.createElement("small", null, Array.isArray(known) ? '覚えた技' : '最初の技', " ", all.filter(has).length, "/", all.length), React.createElement("button", {
+    }, "技", React.createElement("small", null, Array.isArray(known) ? '覚えた技' : '初めから使える技', " ", all.filter(has).length, "/", all.length), React.createElement("button", {
       type: "button",
       className: "msx-md-legb",
       "aria-expanded": legOpen,
@@ -3254,23 +3253,19 @@ function MsxStart({
     const o = unlocked.filter(id => id !== species);
     return o.length ? o : [species];
   }, [unlocked, species]);
-  const fill = (slots, loan, at) => {
+  const team = useMemo(() => {
     let ai = 0;
-    return slots.slice(0, 6).map((t, i) => loan && i === at ? {
-      friend: loan
+    return teamSlotsSt.slice(0, 6).map((t, i) => friend && i === friendAt ? {
+      friend
     } : t || {
       base: autoBases[ai++ % autoBases.length],
       auto: true
     });
-  };
-  const team = useMemo(() => fill(teamSlotsSt, friend, friendAt), [teamSlotsSt, autoBases, friend, friendAt]);
+  }, [teamSlotsSt, autoBases, friend, friendAt]);
   const fitPrev = useMemo(() => (typeof msxBeta3Rel === 'function' && msxBeta3Rel() || debug === true && typeof msxDbgFitRead === 'function' && msxDbgFitRead()) && typeof SUC.aptTop3 === 'function' ? {
-    apt: SUC.aptTop3(species),
-    ...(typeof msxBeta4Rel === 'function' && msxBeta4Rel() ? {
-      rankBeta: 4
-    } : {})
+    apt: SUC.aptTop3(species)
   } : null, [SUC, species, debug]);
-  const membersOf = filled => filled.map(t => {
+  const members = useMemo(() => team.map(t => {
     const src = t.friend ? t.friend : msxTeamSrc(t, box, species, data.assist);
     const m = SUC.memberOf(src, fitPrev);
     return {
@@ -3281,8 +3276,7 @@ function MsxStart({
       friend: t.friend ? t.friend.friend : null,
       auto: !!t.auto
     };
-  });
-  const members = useMemo(() => membersOf(team), [team, box, SUC, species, data.assist, fitPrev]);
+  }), [team, box, SUC, species, data.assist, fitPrev]);
   const openLend = async () => {
     if (typeof monsucLendFriends !== 'function') return;
     setLendList('loading');
@@ -3664,24 +3658,23 @@ function MsxStart({
     }));
     go = 'このモンスターにする ▶';
   } else if (step === 1) {
-    const withSlot = (cur, i, v) => {
-      const n = cur.slice();
-      if (v && v.box) {
-        const at = n.findIndex(t => t && t.box === v.box);
-        if (at >= 0) n[at] = null;
-      }
-      if (v && v.assist) {
-        const at = n.findIndex(t => t && t.assist === v.assist);
-        if (at >= 0) n[at] = null;
-      }
-      n[i] = v;
-      return n;
-    };
-    const previewSlot = v => membersOf(fill(withSlot(teamSlotsSt, slotPick, v), slotPick === friendAt ? null : friend, friendAt));
-    const previewFriend = m => membersOf(fill(m ? withSlot(teamSlotsSt, friendOpen, null) : teamSlotsSt, m, friendOpen));
     const putSlot = (i, v) => {
-      if (friend && i === friendAt) setFriend(null);
-      setTeamSlotsSt(cur => withSlot(cur, i, v));
+      if (friend && i === friendAt) {
+        setFriend(null);
+      }
+      setTeamSlotsSt(cur => {
+        const n = cur.slice();
+        if (v && v.box) {
+          const at = n.findIndex(t => t && t.box === v.box);
+          if (at >= 0) n[at] = null;
+        }
+        if (v && v.assist) {
+          const at = n.findIndex(t => t && t.assist === v.assist);
+          if (at >= 0) n[at] = null;
+        }
+        n[i] = v;
+        return n;
+      });
     };
     const putFriend = (i, m) => {
       if (!m) {
@@ -3690,7 +3683,11 @@ function MsxStart({
       }
       setFriend(m);
       setFriendAt(i);
-      setTeamSlotsSt(cur => withSlot(cur, i, null));
+      setTeamSlotsSt(cur => {
+        const n = cur.slice();
+        n[i] = null;
+        return n;
+      });
     };
     const lendOn = typeof MsxFriendPick === 'function' && typeof monsucLendFriends === 'function';
     const openSlot = i => friend && i === friendAt && lendOn ? setFriendOpen(i) : setSlotPick(i);
@@ -3811,8 +3808,6 @@ function MsxStart({
     }, "効果一覧"));
     go = 'この編成でいく ▶';
     if (slotPick != null && typeof MsxTeamPick === 'function') full = React.createElement(MsxTeamPick, {
-      preview: previewSlot,
-      fit: fitPrev,
       idx: slotPick,
       slots: teamSlotsSt,
       members: members,
@@ -3851,8 +3846,6 @@ function MsxStart({
       onClose: () => setSlotPick(null)
     }));
     if (friendOpen !== false && friendOpen != null) full = React.createElement(MsxFriendPick, {
-      preview: previewFriend,
-      fit: fitPrev,
       idx: friendOpen,
       friendAt: friend ? friendAt : null,
       lendList: lendList,
@@ -4409,7 +4402,7 @@ function MsxStart({
       className: "k"
     }, "初めの能力に足す分"), React.createElement("span", null, Object.keys(startAdd).length ? React.createElement(React.Fragment, null, Object.entries(startAdd).map(([k, v]) => `${MSX_STAT_NAME[k]} +${v}`).join('・'), React.createElement("small", {
       className: "v-sumsub"
-    }, `${fitPrev && fitPrev.rankBeta === 4 ? '各アシモンの最高能力は、相性を反映して250を超えた分を半分にし、その値の1/25を足します' : '編成の6体それぞれの、1番高い能力の 1/25 を、その能力に足します'}${startMul > 1 ? `(受け継ぎ草で ×${startMul})` : ""}`), React.createElement("details", {
+    }, `編成の6体それぞれの、1番高い能力の 1/25 を、その能力に足します${startMul > 1 ? `(受け継ぎ草で ×${startMul})` : ""}`), React.createElement("details", {
       className: "v-s6det"
     }, React.createElement("summary", null, "内訳を見る"), members.map((m, i) => m.startAdd && m.startAdd.v > 0 ? React.createElement("span", {
       key: i,
@@ -4756,28 +4749,7 @@ const msxTpAssistIcons = (AT, mem) => {
     key: a.id
   }, cardIconNode(AT.BY_ID[a.id].icon, 13))), as.length > 4 ? React.createElement("small", null, "+", as.length - 4) : null) : null;
 };
-function MsxTeamDiff({
-  before,
-  after
-}) {
-  const total = (team, k) => Math.round(team.reduce((n, m) => n + (m.bonus[k] || 0), 0) * 10) / 10;
-  return React.createElement("div", {
-    className: "msx-tp-diff",
-    "data-msx-tp-diff": true,
-    "aria-live": "polite"
-  }, React.createElement("b", null, "6体の得意補正(%)\u3000今 → 変更後"), React.createElement("div", null, MSX_STATS.map(k => {
-    const a = total(before, k);
-    const b = total(after, k);
-    return React.createElement("span", {
-      key: k,
-      "data-msx-tp-diff-stat": k,
-      className: a < b ? 'tp-rise' : a > b ? 'tp-fall' : ''
-    }, MSX_STAT_NAME[k], " ", React.createElement("strong", null, a === b ? a : `${a}→${b}`));
-  })), "練習に集まった仲間の分だけ有効");
-}
 function MsxTeamPick({
-  preview,
-  fit,
   idx,
   slots,
   members,
@@ -4802,7 +4774,7 @@ function MsxTeamPick({
   const [look, setLook] = useState(null);
   const memOf = slot => {
     try {
-      return SUC.memberOf(msxTeamSrc(slot, box, own, assistData), fit);
+      return SUC.memberOf(msxTeamSrc(slot, box, own, assistData));
     } catch (e) {
       return null;
     }
@@ -4855,13 +4827,12 @@ function MsxTeamPick({
     }[sort];
     const sorted = f.sort(by);
     return rev ? sorted.reverse() : sorted;
-  }, [lists, tab, sort, only, q, rev, fit]);
+  }, [lists, tab, sort, only, q, rev]);
   const candItem = cand ? items.find(x => msxTpSame(x.slot, cand)) || [...lists.box, ...lists.memo, ...lists.base].map(x => ({
     ...x,
     mem: memOf(x.slot)
   })).find(x => msxTpSame(x.slot, cand)) || null : null;
-  const changed = preview ? preview(cand) : null;
-  const view = slots.map((s, i) => i === idx ? cand : cand && (cand.box || cand.assist) && msxTpSame(s, cand) ? null : s);
+  const view = slots.map((s, i) => i === idx ? cand : msxTpSame(s, cand) ? null : s);
   const raisedN = view.filter(s => s && (s.box || s.assist)).length;
   const otherIdx = slot => view.findIndex((s, i) => i !== idx && msxTpSame(s, slot));
   const markOf = x => {
@@ -4909,12 +4880,12 @@ function MsxTeamPick({
     "data-msx-tp-team": true
   }, view.map((s, i) => {
     const fr = frOf(i);
-    const mm = changed ? changed[i] : fr ? members[i] : s ? memOf(s) : Array.isArray(members) && members[i] || null;
+    const mm = fr ? members[i] : s ? memOf(s) : Array.isArray(members) && members[i] || null;
     const rec = s && !fr ? recOf(s) : null;
     return (React.createElement("div", {
         key: i,
         className: `msx-tp-tm${i === idx ? ' on' : ''}${mm ? '' : ' em'}`,
-        "aria-label": fr ? 'フレンド' : mm ? mm.name : curName(s, i)
+        "aria-label": fr ? 'フレンド' : curName(s, i)
       }, React.createElement(MonsucMonCard, {
         m: mm ? msxTpCardM(rec, mm) : null,
         size: "s",
@@ -5012,10 +4983,7 @@ function MsxTeamPick({
     });
   })) : React.createElement("div", {
     className: "msx-tp-none"
-  }, tab === 'box' && !raised.length ? 'マスモンボックスはまだ空です。育て終えたモンスターが入ります' : q.trim() ? '検索に当てはまるモンスターがいません' : '当てはまるモンスターがいません')), changed ? React.createElement(MsxTeamDiff, {
-    before: members,
-    after: changed
-  }) : null, React.createElement("div", {
+  }, tab === 'box' && !raised.length ? 'マスモンボックスはまだ空です。育て終えたモンスターが入ります' : q.trim() ? '検索に当てはまるモンスターがいません' : '当てはまるモンスターがいません')), React.createElement("div", {
     className: "v-ft msx-tp-ft"
   }, React.createElement("button", {
     type: "button",
@@ -5043,8 +5011,6 @@ function MsxTeamPick({
   }) : null);
 }
 function MsxFriendPick({
-  preview,
-  fit,
   idx = 5,
   friendAt = null,
   lendList,
@@ -5078,7 +5044,7 @@ function MsxFriendPick({
     }
     const mem = m ? (() => {
       try {
-        return SUC.memberOf(m, fit);
+        return SUC.memberOf(m);
       } catch (e) {
         return null;
       }
@@ -5104,7 +5070,6 @@ function MsxFriendPick({
   const list = listF.slice().sort(fby);
   if (frev) list.reverse();
   const candX = cand ? list0.find(x => x.row.friendId === cand) || null : null;
-  const changed = preview && cand !== curId && (!cand || candX && candX.m) ? preview(cand ? candX.m : null) : members;
   const asIcons = mem => msxTpAssistIcons(AT, mem);
   const seenOf = row => {
     const t = row.lastSeenAt && typeof friendsLastSeenText === 'function' ? friendsLastSeenText(row.lastSeenAt, Date.now()) : null;
@@ -5129,7 +5094,7 @@ function MsxFriendPick({
   }, "← 戻る"), React.createElement("b", null, idx + 1, "枠目を選ぶ"), React.createElement("small", null, rows.length ? `貸し出し中のフレンド ${rows.length}人` : 'フレンドのモンスター')), React.createElement("div", {
     className: "msx-tp-team",
     "data-msx-tp-team": true
-  }, changed.map((mm, i) => React.createElement("div", {
+  }, members.map((mm, i) => React.createElement("div", {
     key: i,
     className: `msx-tp-tm${i === idx ? ' on' : ''}${mm ? '' : ' em'}`
   }, React.createElement(MonsucMonCard, {
@@ -5224,10 +5189,7 @@ function MsxFriendPick({
       },
       onClick: m ? () => setCand(on ? null : row.friendId) : null
     });
-  }))), preview ? React.createElement(MsxTeamDiff, {
-    before: members,
-    after: changed
-  }) : null, candX ? React.createElement("div", {
+  }))), candX ? React.createElement("div", {
     className: "msx-tp-note",
     "data-msx-fp-who": true
   }, candX.row.name || 'フレンド', "さんの", candX.row.lend && candX.row.lend.name || '', seenOf(candX.row) ? `・${seenOf(candX.row)}` : '') : null, React.createElement("div", {
