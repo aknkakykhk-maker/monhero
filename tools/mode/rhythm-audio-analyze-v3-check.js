@@ -15,6 +15,7 @@
 //   ・音の高さの線が暴れない（オクターブの取り違えが残っていない）
 'use strict';
 const fs=require('fs');
+const os=require('os');
 const path=require('path');
 const crypto=require('crypto');
 const {spawnSync}=require('child_process');
@@ -92,26 +93,44 @@ const dsp=require('./rhythm-audio-dsp.js');
 }
 
 // --- 実際に解析を通して結果を見る ---
-const run=(...args)=>spawnSync(process.execPath,[path.join(ROOT,'tools/mode/rhythm-audio-analyze-v3.js'),...args],
-  {cwd:ROOT,encoding:'utf8',maxBuffer:64*1024*1024});
-const outFile=path.join(ROOT,'tools/mode/authoring/monster-hero-theme-v3-audio.json');
-const before=fs.existsSync(outFile)?fs.readFileSync(outFile,'utf8'):null;
-const first=run('--write');
-check('解析を実行できる',first.status===0,(first.stderr||'').split('\n')[0]);
-if(first.status!==0){
-  console.log(`\n${failed+1}件のNGがあります`);
+// 同時に走る譜面検査が読む資料を、解析中の一瞬も書き換えない。
+const audioFile='monster-hero-theme-v3-audio.json';
+const readShared=(name)=>{
+  const file=path.join(ROOT,'tools/mode/authoring',name);
+  return fs.existsSync(file)?fs.readFileSync(file,'utf8'):null;
+};
+const before=readShared(audioFile);
+const registryBefore=readShared('rhythm-song-registry.json');
+function analyzeTwice(){
+  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'rhythm-audio-v3-'));
+  const out=path.join(dir,audioFile);
+  const run=()=>spawnSync(process.execPath,[path.join(ROOT,'tools/mode/rhythm-audio-analyze-v3.js'),'--write','--output-dir',dir],
+    {cwd:ROOT,encoding:'utf8',maxBuffer:64*1024*1024});
+  const hash=data=>crypto.createHash('sha256').update(data).digest('hex');
+  try{
+    const first=run();
+    check('解析を実行できる',first.status===0,(first.stderr||'').split('\n')[0]);
+    if(first.status!==0)return null;
+    const data=fs.readFileSync(out);
+    const firstHash=hash(data);
+    fs.unlinkSync(out);
+    const second=run();
+    const secondHash=second.status===0?hash(fs.readFileSync(out)):'';
+    check('2回走らせても1バイトも変わらない（決定的）',second.status===0&&firstHash===secondHash,
+      `${firstHash.slice(0,12)} / ${secondHash.slice(0,12)}`);
+    return data.toString('utf8');
+  }finally{
+    fs.rmSync(dir,{recursive:true,force:true});
+  }
+}
+const generated=analyzeTwice();
+check('ほかの検査が読む解析資料を変更しない',readShared(audioFile)===before);
+check('検査では曲の一覧に登録しない',readShared('rhythm-song-registry.json')===registryBefore);
+if(generated===null){
+  console.log(`\n${failed}件のNGがあります`);
   process.exit(1);
 }
-const firstHash=crypto.createHash('sha256').update(fs.readFileSync(outFile)).digest('hex');
-const second=run('--write');
-const secondHash=crypto.createHash('sha256').update(fs.readFileSync(outFile)).digest('hex');
-check('2回走らせても1バイトも変わらない（決定的）',second.status===0&&firstHash===secondHash,
-  `${firstHash.slice(0,12)} / ${secondHash.slice(0,12)}`);
-if(before!==null&&before!==fs.readFileSync(outFile,'utf8')){
-  // 検査が成果物を書き換えたままにしない
-  fs.writeFileSync(outFile,before);
-}
-const report=JSON.parse(before!==null?before:fs.readFileSync(outFile,'utf8'));
+const report=JSON.parse(before??generated);
 
 check('出力の型が決めたとおり',report.analysisType==='rhythm-audio-v3'&&report.schemaVersion===2
   &&Array.isArray(report.onsets)&&Array.isArray(report.pitchCurve)&&Array.isArray(report.sustains)
