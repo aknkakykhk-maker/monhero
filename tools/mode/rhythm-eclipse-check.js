@@ -165,11 +165,14 @@ assert.equal(kind(many,2000,'R'),'SKY_G');
   const colors={ground:'10,61,170',air:'255,42,115'};
   for(const ground of ['10,61,170','208,84,0','10,61,170']){
     colors.ground=ground;
-    for(const k of [0,.13,.5,.87,1]){
+    for(const k of [0,.13,.13,.5,.5,.87,1,0]){
       const g=ground.split(',').map(Number),a=colors.air.split(',').map(Number);
       assert.equal(mix(colors,k),g.map((v,i)=>Math.round(v+(a[i]-v)*k)).join(','));
     }
   }
+  assert.equal(mix(colors,1),'255,42,115');
+  colors.air='213,130,97';
+  assert.equal(mix(colors,1),'213,130,97');
   assert.equal(mix({rgb:'90,21,8'},.36),'90,21,8');
 }
 // 長いスライドも、節の直前・ちょうど・直後に先頭からたどった場合と同じ四角を描く。

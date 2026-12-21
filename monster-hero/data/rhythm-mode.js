@@ -1470,14 +1470,17 @@ const rhythmSkySlideAirK=(spans,t)=>{let d=-Infinity;for(const [a,b] of spans){c
   const x=Math.max(0,Math.min(1,.5+d/(2*RHYTHM_SKY_COLOR_BLEND_MS)));return x*x*(3-2*x);};
 // 昇降の色を何度も混ぜるので、今の2色だけ数に直しておく。配色を変えたら即座に読み直す。
 const rhythmSkySlideMixRgb=(()=>{
-  let ground,air,g,a;
+  let ground,air,g,a,lastK,lastColor;
   return (A,k)=>{
     const from=String(A.ground||A.rgb),to=String(A.air||A.rgb);
     if(from!==ground||to!==air){
       ground=from;air=to;
       g=from.split(',').map(Number);a=to.split(',').map(Number);
-    }
-    return g.map((x,i)=>Math.round(x+(a[i]-x)*k)).join(',');
+    }else if(k===lastK)return lastColor;
+    // 隣り合う面の終点と始点は同じ色。最後の1色だけ使い回す。
+    lastColor=g.map((x,i)=>Math.round(x+(a[i]-x)*k)).join(',');
+    lastK=k;
+    return lastColor;
   };
 })();
 // スライドの点のレーンの平均が真ん中(RHYTHM_SKY_LOOK.arc.centerLane)より左なら 'L'・そうでなければ 'R' の1つだけで決める
