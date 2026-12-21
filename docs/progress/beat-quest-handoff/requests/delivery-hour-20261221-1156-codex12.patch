@@ -1,0 +1,230 @@
+diff --git a/docs/rules/PATROL.md b/docs/rules/PATROL.md
+index d5eefaed..ed351f2a 100644
+--- a/docs/rules/PATROL.md
++++ b/docs/rules/PATROL.md
+@@ -54,6 +54,10 @@ node tools/ctx.js patrol
+ 
+ 最終送信の順番が残っていれば、PR作成前でも先頭の担当・次の担当・準備からの時間を先に表示します。
+ 順番だけなら `node tools/ctx.js patrol --queue`、全員を機械で読むなら `--queue --json`。
++毎時の確認は `node tools/ctx.js patrol --hour`。直近1時間のmain取り込み、待ちと保留、直近20件の所要時間を表示します。
++準備からの時間は表の枝・先端・PRが一致し、作成前の準備日時が分単位で分かる分だけを集計します。保留中の時間も含みます。
++追加の検査はPR作成から取り込みまでに始まった同じ枝の実行番号を数え、各PRの最初の1回を引きます。取得できなければ未確認です。
++`--hour --json` の中央値と遅い1割の境目は秒、`Min` で終わる値は分。順番や承認は変更しません。
+ 「準備から」は順番表の準備日時からの経過です。先頭に立った時間とは区別します。
+ 処理中の先端とPRが一致した時は、同じPRの検査が終わってからの経過も表示します。必要な承認や各検査の合否は別に確かめます。
+ 処理中が0件なら先頭に確認し、応答がない時は窓口が送信・自動マージの停止を確認して引き継ぎを判断します。
+diff --git a/tools/team/merge-hour-check.js b/tools/team/merge-hour-check.js
+new file mode 100644
+index 00000000..b5da475c
+--- /dev/null
++++ b/tools/team/merge-hour-check.js
+@@ -0,0 +1,42 @@
++'use strict';
++// GitHubへは接続せず、PRの取得順と取り込み順がずれた時の見回りを確かめる。
++const assert = require('node:assert/strict');
++const h = require('./merge-hour');
++const now = Date.parse('2026-01-02T00:00:00+09:00');
++const ago = s => new Date(now - s * 1000).toISOString();
++const sha = 'b'.repeat(40);
++const header = '| 依頼ID | 担当 | 作業枝 | 先端SHA | 準備日時 | 更新日時 | 状態 | PR | 記録 |\n| --- | --- |';
++const line = (n, state, ready = '2026-01-01 22:00') =>
++  `| id${n} | 担当 | b${n} | ${sha} | ${ready} | 2026-01-01 23:59 | ${state} | [#${n}](url) | 済 |`;
++const table = [header, line(1, 'マージ済み'), line(2, 'マージ済み', '2026-01-01 23:59'),
++  line(3, '準備済み', '2026-01-01'), line(4, '準備済み'), line(5, '保留')].join('\n');
++const pull = (n, sec) => ({ number: n, head: { ref: 'b' + n, sha }, created_at: ago(sec + n),
++  merged_at: ago(sec), updated_at: ago(sec) });
++const prs = [pull(2, 3600), { ...pull(3, 5), merged_at: null }, pull(1, 20)];
++const run = (id, sec) => ({ id, head_sha: sha, created_at: ago(sec), head_branch: 'b1', run_attempt: 2 });
++const runs = [run(3, 20), run(1, 30), run(2, 21), run(4, 10)];
++function get(route) {
++  if (route.includes('/contents/')) return { content: Buffer.from(table).toString('base64'), encoding: 'base64' };
++  if (route.includes('/pulls?')) return prs;
++  if (route.includes('/actions/')) return { total_count: runs.length, workflow_runs: runs };
++  throw Error(route);
++}
++const summary = h.collect(get, 'owner/name', now);
++assert.deepEqual(summary.mergedHour, [1]); // 1時間ちょうどは前の枠
++assert.deepEqual(summary.fromPr, { n: 2, median: 1.5, p90: 2 });
++assert.deepEqual(summary.fromReady, { n: 1, median: 7180, p90: 7180 });
++assert.deepEqual(summary.attempts, { matched: 1, extra: 1 }); // 同じ番号の再実行や範囲外の記録を足さない
++assert.deepEqual([summary.next, summary.waiting, summary.undated, summary.oldestMin, summary.held], ['id3', 2, 1, 120, 1]);
++assert.match(h.format(summary), /処理中が空いて/);
++assert.match(h.format(h.summary(table, [], now)), /1時間取り込みなし/);
++assert.doesNotMatch(h.format(h.summary(table.replace('準備済み', '処理中'), [], now)), /処理中が空いて/);
++assert.equal(h.summary(table.replace(sha, 'a'.repeat(40)), h.recent(() => prs, now), now).fromReady.n, 0);
++assert.deepEqual(h.times(Array.from({ length: 20 }, (_, i) => 20 - i)), { n: 20, median: 10.5, p90: 18 });
++const pages = Array.from({ length: 100 }, (_, n) => ({ ...pull(101 + n, n + 1), updated_at: ago(1) }));
++assert.equal(h.recent(route => route.endsWith('page=1') ? pages : [pull(1, 1)], now).length, 101);
++assert.throws(() => h.recent(() => pages, now), /並び/);
++assert.throws(() => h.collect(() => null, 'owner/name', now), /順番表/);
++assert.throws(() => h.recent(() => null, now), /取得/);
++assert.equal(h.attempts(() => null, h.recent(() => prs, now)), null);
++assert.equal(h.attempts(() => ({ total_count: 5, workflow_runs: runs }), h.recent(() => prs, now)), null);
++console.log('OK: 直近の取り込み件数・待ち時間・記録の欠落と重複を確認');
+diff --git a/tools/team/merge-hour.js b/tools/team/merge-hour.js
+new file mode 100644
+index 00000000..20c2e024
+--- /dev/null
++++ b/tools/team/merge-hour.js
+@@ -0,0 +1,113 @@
++'use strict';
++// 窓口の毎時の見回り用。件数と経過時間を調べるだけで、順番・合否を変更しない。
++const queue = require('./merge-queue');
++const hour = 3600000;
++function times(seconds) {
++  const a = seconds.slice().sort((x, y) => x - y);
++  const n = a.length;
++  if (!n) return { n };
++  return { n, median: (a[Math.floor((n - 1) / 2)] + a[Math.floor(n / 2)]) / 2, p90: a[Math.ceil(.9 * n) - 1] };
++}
++function stamp(s) {
++  const t = Date.parse(s);
++  if (!Number.isFinite(t)) throw Error('GitHubの日時を読めません');
++  return t;
++}
++// 更新順で100件ずつ取得。閉じただけのPRや、後から編集された古いPRを飛ばす。
++function recent(read, now) {
++  const seen = new Set(), merged = [];
++  for (let page = 1; page <= 5; page++) {
++    const rows = read(`pulls?base=main&state=closed&sort=updated&direction=desc&per_page=100&page=${page}`);
++    if (!Array.isArray(rows)) throw Error('取り込みの記録を取得できません');
++    for (const p of rows) {
++      if (seen.has(p.number)) throw Error('取得中にPRの並びが変わりました。もう一度確認してください');
++      seen.add(p.number);
++      if (!p.merged_at) continue;
++      const start = stamp(p.created_at), end = stamp(p.merged_at);
++      if (!p.head?.ref || !p.head.sha || end < start) throw Error('PRの時刻か先端を確認してください');
++      if (end <= now) merged.push({ number: p.number, head: p.head, start, end });
++    }
++    merged.sort((a, b) => b.end - a.end);
++    if (rows.length < 100 || (merged.length >= 20 &&
++        stamp(rows.at(-1).updated_at) < Math.min(merged[19].end, now - hour))) return merged;
++  }
++  throw Error('直近20件と1時間分を確定できません');
++}
++function summary(text, merged, now) {
++  const q = queue.inspect(text, now);
++  const rows = text.split(/\r?\n/).filter(l => l.startsWith('| ')).map(l => l.split(' | '));
++  const sample = merged.slice(0, 20);
++  const prepared = [];
++  for (const p of sample) {
++    const matched = rows.filter(a => a[6] === 'マージ済み' && a[2] === p.head.ref &&
++      a[3] === p.head.sha && a[7]?.startsWith(`[#${p.number}](`));
++    if (matched.length !== 1) continue;
++    const date = matched[0][4];
++    // 分単位の記録。日付だけ、PR後の登録、違う枝や版は推定しない。
++    if (queue.readyMinutes(date, now) === null) continue;
++    const start = stamp(date.replace(' ', 'T') + ':00+09:00');
++    if (start <= p.start) prepared.push(Math.round((p.end - start) / 1000));
++  }
++  const ages = q.waiting.map(r => r.readyMin).filter(Number.isFinite);
++  return {
++    active: q.active?.id || null, next: q.waiting[0]?.id || null,
++    waiting: q.waiting.length, oldestMin: ages.length ? Math.max(...ages) : null,
++    undated: q.waiting.length - ages.length, held: rows.filter(a => a[6] === '保留').length,
++    mergedHour: merged.filter(p => p.end > now - hour).map(p => p.number),
++    fromPr: times(sample.map(p => (p.end - p.start) / 1000)), fromReady: times(prepared)
++  };
++}
++// PRの作成から取り込みまでに始まった実行を識別する。同じ実行番号でのやり直しは数えない。
++// 枝が再利用されていれば時刻で分ける。取り切れない時は回数を推定しない。
++function attempts(read, sample) {
++  if (!sample.length) return { matched: 0, extra: 0 };
++  const since = new Date(Math.min(...sample.map(p => p.start))).toISOString();
++  const route = 'actions/workflows/compiled-check.yml/runs?event=pull_request&created=' + encodeURIComponent('>=' + since);
++  const runs = new Map();
++  for (let page = 1; page <= 5; page++) {
++    const data = read(`${route}&per_page=100&page=${page}`);
++    if (!Array.isArray(data?.workflow_runs) || !Number.isInteger(data.total_count) || data.total_count > 500) return null;
++    for (const r of data.workflow_runs) runs.set(r.id, r);
++    if (runs.size === data.total_count) {
++      let matched = 0, extra = 0;
++      for (const p of sample) {
++        const hits = [...runs.values()].filter(r => r.head_branch === p.head.ref &&
++          stamp(r.created_at) >= p.start && stamp(r.created_at) <= p.end);
++        if (!hits.some(r => r.head_sha === p.head.sha)) continue;
++        matched++;
++        extra += hits.length - 1;
++      }
++      return { matched, extra };
++    }
++    if (data.workflow_runs.length < 100) return null;
++  }
++  return null;
++}
++function collect(gh, slug, now) {
++  const read = route => gh('repos/' + slug + '/' + route);
++  const f = read(queue.source);
++  if (f?.encoding !== 'base64' || !f.content) throw Error('順番表を取得できません');
++  const merged = recent(read, now);
++  const result = summary(Buffer.from(f.content, 'base64').toString('utf8'), merged, now);
++  result.attempts = attempts(read, merged.slice(0, 20));
++  return result;
++}
++function format(x) {
++  const min = s => Math.round(s / 6) / 10 + '分';
++  const describe = v => v.n ? `${v.n}件の中央値${min(v.median)}、遅い1割の境目${min(v.p90)}` : '該当記録なし';
++  const out = [
++    `直近1時間にmainへ ${x.mergedHour.length}件 ${x.mergedHour.map(n => '#' + n).join(' ')}`.trim(),
++    `処理中 ${x.active || 'なし'}、次 ${x.next || 'なし'}。準備済み${x.waiting}件、保留${x.held}件`,
++    `直近のPR作成から取り込みまで ${describe(x.fromPr)}`,
++    `うち準備日時から取り込みまで ${describe(x.fromReady)}（順番待ちと再確認を含む）`
++  ];
++  const a = x.attempts;
++  out.push(a?.matched ? '実行記録を照合した' + a.matched + '件で追加の検査' + a.extra + '回（別の実行番号だけ）' : '追加の検査回数は未確認');
++  if (x.waiting) {
++    out.push(`準備済みで最も古い記録 ${x.oldestMin === null ? '不明' : x.oldestMin + '分前'}（時刻不明${x.undated}件）`);
++    if (!x.active) out.push('処理中が空いています。先頭の担当に状況を確認してください');
++    if (!x.mergedHour.length) out.push('待ちがあり1時間取り込みなし。検査・再確認・順番を切り分けてください');
++  }
++  return out.join('\n');
++}
++module.exports = { times, recent, summary, attempts, collect, format };
+diff --git a/tools/team/merge-queue.js b/tools/team/merge-queue.js
+index 0aaf82e3..44e3710e 100644
+--- a/tools/team/merge-queue.js
++++ b/tools/team/merge-queue.js
+@@ -93,4 +93,4 @@ function format(q) {
+   return lines.join('\n');
+ }
+ 
+-module.exports = { inspect, collect, format };
++module.exports = { inspect, collect, format, source, readyMinutes };
+diff --git a/tools/team/patrol.js b/tools/team/patrol.js
+index 23752118..d9a69918 100644
+--- a/tools/team/patrol.js
++++ b/tools/team/patrol.js
+@@ -4,6 +4,7 @@
+ //   node tools/ctx.js patrol            … 一覧(手を打つ物だけ。何も無ければ「止まりなし」の1行+数)
+ //   node tools/ctx.js patrol --json     … 機械向け
+ //   node tools/ctx.js patrol --queue    … 最終送信の順番と先頭のPRだけを確認
++//   node tools/ctx.js patrol --hour     … 直近1時間の取り込みと待ち時間を確認
+ //   node tools/ctx.js patrol --stale 15 … 「止まっている」とみなす分(既定 15 分。開いたまま動きのない PR)
+ //
+ // 【なぜあるか】(2026-12-05 台帳 r1205-046)
+@@ -56,6 +57,11 @@ function collect() {
+   const slug = (spawnSync('git', ['remote', 'get-url', 'origin'], { cwd: ROOT, encoding: 'utf8' }).stdout.match(/github\.com[:/]([^/]+\/[^/.\s]+)/) || [])[1];
+   const out = { ok: !!slug, prs: [], main: [], todo: '', sync: '', today: null };
+   if (!slug) return out;
++  if (argv.includes('--hour')) {
++    try { out.hour = require('./merge-hour').collect(gh, slug, now); }
++    catch (e) { out.hour = { error: e.message }; }
++    return out;
++  }
+   out.queue = queue.collect(gh, slug, now);
+   if (argv.includes('--queue')) return out;
+ 
+@@ -125,7 +131,12 @@ function format(o) {
+   return L.join('\n');
+ }
+ 
+-if (require.main === module) {
++if (require.main === module && argv.includes('--hour')) {
++  const hour = collect().hour || { error: 'origin のリポジトリを確認してください' };
++  if (hour.error) process.exitCode = 1;
++  console.log(argv.includes('--json') ? JSON.stringify(hour, null, 1)
++    : hour.error || require('./merge-hour').format(hour));
++} else if (require.main === module) {
+   const o = collect();
+   const only = argv.includes('--queue');
+   const q = o.queue || { error: 'origin のリポジトリを確認してください' };
