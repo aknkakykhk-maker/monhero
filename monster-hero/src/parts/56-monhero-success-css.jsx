@@ -1313,7 +1313,7 @@ const MSX_CSS = `
 .msx.land .v-ft{position:sticky;bottom:0;z-index:3}
 /* イッサ博士の選択肢は決定ボタンの上でスクロールさせる。札の下端で決定が押されるのを防ぐ。 */
 .msx.land .v-body:has(>.msx-is-six){grid-template-rows:max-content minmax(88px,1fr) max-content}
-.msx.land .v-body>.msx-is-six{min-height:0;overflow-y:auto;overscroll-behavior:contain;align-content:start}
+.msx.land .v-body>.msx-is-six{min-height:0;overflow-y:auto;overscroll-behavior:contain;align-content:start;grid-auto-rows:max-content}
 .msx.land .msx-is-six+.v-ft{position:static}
 .msx .v-inp{padding-top:0;padding-bottom:0}.msx .v-inp input{min-height:44px;align-self:stretch}
 .msx .v-ft,.msx.land .v-ft{height:auto;min-height:48px;padding-top:2px;padding-bottom:2px}
