@@ -92,6 +92,7 @@
 | monbee-eclipse-projection-20261222-0023-codex13 | コーデックス13 | codex/monbee-eclipse-projection-20261222-codex13 | e1fe54818f8f991767c7ba7dd479ac1a7fdf7130 | 2026-12-22 00:33 | 2026-12-22 00:33 | 準備済み | 未作成 | 月蝕の視点と描画範囲の軽量化。前のWebGL版の後、この1コミットを検査係1・マージ係2へ。[引き継ぎ](../requests/monbee-eclipse-projection-20261222-0023-codex13.md) |
 | ci-prepare-checkout-20261220-codex12 | コーデックス12(検査: 検査係1) | codex-12-checkout-overlap-v2 | 7f85463c0e6c66c56c56645fe58821c32171eaec | 2026-12-20 21:05 | 2026-12-22 01:03 | 準備済み | 未作成 | 社長のCI高速化優先依頼。差し戻しをmain dfb6e3fdから作り直し、旧枝に代えてこの枝を送信。広い検査・夜間の取得と環境準備を並行。検査係1へ引受待ち（requests/ci-speed-20261222-0103-codex12.md）。 |
 | parallel-build-check-20261220-codex12 | コーデックス12(検査: 検査係1) | codex-12-compile-parallel-v2 | cbe6c6c0035f3d8bd0a8e48a35504843f18f7f2d | 2026-12-20 20:46 | 2026-12-22 01:03 | 準備済み | 未作成 | 社長のCI高速化優先依頼。差し戻しをmain dfb6e3fdから作り直し、旧枝に代えてこの枝を送信。配信照合後に検査を4組で並行。検査係1へ引受待ち（requests/ci-speed-20261222-0103-codex12.md）。 |
+| monbee-eclipse-layers-20261222-0051-codex13 | コーデックス13 | codex/monbee-eclipse-layers-20261222-codex13 | 4a502e33f1a28a88a0f6c9e1eb98d0d8b126d36c | 2026-12-22 01:05 | 2026-12-22 01:05 | 準備済み | 未作成 | 月蝕の背景・同時押し・連続プレイを軽量化。曲別化後の共通処理。視点と描画範囲の後に1コミットだけを検査係1・マージ係2へ。[引き継ぎ](../requests/monbee-eclipse-layers-20261222-0051-codex13.md) |
 
 ## 12月22日朝の切り替えに備えた控え（コーデックス12）
 
