@@ -199,6 +199,15 @@ jobs:
         with:
           fetch-depth: 0
           filter: blob:none
+          # 依存関係の準備だけを先に始め、全素材がそろってから配信物を作る。
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /.gitattributes
+            /.gitignore
+            /tools/.gitignore
+            /tools/package.json
+            /tools/package-lock.json
+            /tools/repo/complete-checkout.sh
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -216,6 +225,9 @@ jobs:
       - name: Install tool dependencies with the browser
         working-directory: tools
         run: |
+          bash repo/complete-checkout.sh &
+          all_files=$!
+          trap 'wait "$all_files"' EXIT
           npm ci --no-audit --no-fund
           if ls ~/apt-debs/*.deb >/dev/null 2>&1; then sudo cp ~/apt-debs/*.deb /var/cache/apt/archives/; fi
           npx playwright install --with-deps chromium
@@ -226,6 +238,8 @@ jobs:
           sudo apt-get install -y --no-install-recommends fonts-ipafont-gothic fonts-wqy-zenhei python3-numpy ffmpeg >/dev/null
           python3 -c "import numpy; print('numpy', numpy.__version__)"
           mkdir -p ~/apt-debs && cp /var/cache/apt/archives/*.deb ~/apt-debs/ 2>/dev/null || true
+          trap - EXIT
+          wait "$all_files"
       # 音量検査は新曲以外のPRと夜間でも選ばれる。配分前にすべての台で確かめる。
       - name: 音量検査に使う ffmpeg を確認
         run: |
@@ -365,6 +379,15 @@ jobs:
         with:
           fetch-depth: 0
           filter: blob:none
+          # 依存関係の準備だけを先に始め、全素材がそろってから配信物を作る。
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /.gitattributes
+            /.gitignore
+            /tools/.gitignore
+            /tools/package.json
+            /tools/package-lock.json
+            /tools/repo/complete-checkout.sh
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -382,6 +405,9 @@ jobs:
       - name: Install tool dependencies with the browser
         working-directory: tools
         run: |
+          bash repo/complete-checkout.sh &
+          all_files=$!
+          trap 'wait "$all_files"' EXIT
           npm ci --no-audit --no-fund
           if ls ~/apt-debs/*.deb >/dev/null 2>&1; then sudo cp ~/apt-debs/*.deb /var/cache/apt/archives/; fi
           npx playwright install --with-deps chromium
@@ -391,6 +417,8 @@ jobs:
           sudo apt-get install -y --no-install-recommends fonts-ipafont-gothic fonts-wqy-zenhei python3-numpy ffmpeg >/dev/null
           python3 -c "import numpy; print('numpy', numpy.__version__)"
           mkdir -p ~/apt-debs && cp /var/cache/apt/archives/*.deb ~/apt-debs/ 2>/dev/null || true
+          trap - EXIT
+          wait "$all_files"
       # 音量検査は新曲以外のPRと夜間でも選ばれる。配分前にすべての台で確かめる。
       - name: 音量検査に使う ffmpeg を確認
         run: |
