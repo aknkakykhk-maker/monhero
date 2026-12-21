@@ -3125,7 +3125,7 @@
    "chainSlide": true,
    "chainShapes": true,
    "audio": "monster-hero/audio/bgm-deinos-phainein.mp3",
-   "chartRevision": 51,
+   "chartRevision": 52,
    "audioSha256": "91c296b58f93d593d3cdf51d025a7b017c4a041c797dc468bc389a8fa110ba9a",
    "durationMs": 168986,
    "analyzedTiming": {

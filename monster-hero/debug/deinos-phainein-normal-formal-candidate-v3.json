@@ -4,15 +4,15 @@
  "trackId": "deinos_phainein",
  "difficulty": "NORMAL",
  "candidateVersion": 3,
- "chartRevision": 51,
+ "chartRevision": 52,
  "laneCount": 6,
  "develop": {
   "bars": [
    7,
    13,
+   26,
    33,
    34,
-   55,
    60,
    98,
    99,

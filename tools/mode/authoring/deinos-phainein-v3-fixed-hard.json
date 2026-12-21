@@ -4,15 +4,15 @@
  "trackId": "deinos_phainein",
  "difficulty": "HARD",
  "candidateVersion": "v3",
- "chartRevision": 51,
+ "chartRevision": 52,
  "laneCount": 6,
  "develop": {
   "bars": [
    7,
    13,
+   26,
    33,
    34,
-   55,
    60,
    98,
    99,
@@ -3911,7 +3911,7 @@
   {
    "type": "SLIDE",
    "grid": 224,
-   "lane": 4,
+   "lane": 3,
    "subLaneWidth": 3,
    "sourceStrength": 1,
    "sourcePeakOffsetMs": 0.93,
@@ -3920,12 +3920,12 @@
    "slidePoints": [
     {
      "grid": 224,
-     "lane": 4,
+     "lane": 3,
      "subLaneWidth": 4
     },
     {
      "grid": 227,
-     "lane": 4,
+     "lane": 3,
      "subLaneWidth": 3
     },
     {
@@ -3935,21 +3935,21 @@
     },
     {
      "grid": 230,
-     "lane": 5,
+     "lane": 4.5,
      "subLaneWidth": 2
     },
     {
      "grid": 231,
-     "lane": 5,
+     "lane": 4.5,
      "subLaneWidth": 2
     },
     {
      "grid": 232,
-     "lane": 5,
+     "lane": 4.5,
      "subLaneWidth": 2
     }
    ],
-   "endLane": 5
+   "endLane": 4.5
   },
   {
    "type": "TAP",
@@ -9359,7 +9359,7 @@
    "G": 2,
    "H": 0
   },
-  "gate": "品質の6軸の合計 595.0→595.0"
+  "gate": "品質の6軸の合計 593.0→593.0"
  },
  "step7": {
   "source": "v3",

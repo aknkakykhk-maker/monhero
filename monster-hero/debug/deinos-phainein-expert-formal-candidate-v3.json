@@ -4,15 +4,15 @@
  "trackId": "deinos_phainein",
  "difficulty": "EXPERT",
  "candidateVersion": 3,
- "chartRevision": 51,
+ "chartRevision": 52,
  "laneCount": 6,
  "develop": {
   "bars": [
    7,
    13,
+   26,
    33,
    34,
-   55,
    60,
    98,
    99,
@@ -5630,7 +5630,7 @@
   {
    "type": "SLIDE",
    "grid": 264,
-   "lane": 4,
+   "lane": 3,
    "subLaneWidth": 3,
    "sourceStrength": 0.75,
    "sourcePeakOffsetMs": 10.7,
@@ -5639,31 +5639,31 @@
    "slidePoints": [
     {
      "grid": 264,
-     "lane": 4,
+     "lane": 3,
      "subLaneWidth": 4
     },
     {
      "grid": 265,
-     "lane": 4,
+     "lane": 3,
      "subLaneWidth": 4
     },
     {
      "grid": 266,
-     "lane": 4,
+     "lane": 3,
      "subLaneWidth": 3
     },
     {
      "grid": 269,
-     "lane": 4,
+     "lane": 3,
      "subLaneWidth": 3
     },
     {
      "grid": 272,
-     "lane": 4,
+     "lane": 3,
      "subLaneWidth": 2
     }
    ],
-   "endLane": 4
+   "endLane": 3
   },
   {
    "type": "HOLD",
@@ -5891,7 +5891,7 @@
   {
    "type": "SLIDE",
    "grid": 333,
-   "lane": 4,
+   "lane": 3.5,
    "subLaneWidth": 3,
    "sourceStrength": 0.44,
    "sourcePeakOffsetMs": -13.24,
@@ -5900,12 +5900,12 @@
    "slidePoints": [
     {
      "grid": 333,
-     "lane": 4,
+     "lane": 3.5,
      "subLaneWidth": 4
     },
     {
      "grid": 334,
-     "lane": 4.5,
+     "lane": 4,
      "subLaneWidth": 4
     },
     {
@@ -5915,21 +5915,21 @@
     },
     {
      "grid": 337,
-     "lane": 4,
+     "lane": 3.5,
      "subLaneWidth": 3
     },
     {
      "grid": 338,
-     "lane": 3.5,
+     "lane": 3,
      "subLaneWidth": 3
     },
     {
      "grid": 340,
-     "lane": 3.5,
+     "lane": 3,
      "subLaneWidth": 2
     }
    ],
-   "endLane": 3.5
+   "endLane": 3
   },
   {
    "type": "TAP",
@@ -6003,7 +6003,7 @@
     },
     {
      "grid": 359,
-     "lane": 0,
+     "lane": 0.5,
      "subLaneWidth": 3
     },
     {
@@ -6018,14 +6018,13 @@
     },
     {
      "grid": 363,
-     "lane": 0.5,
+     "lane": 1,
      "subLaneWidth": 2
     },
     {
      "grid": 365,
      "lane": 1.5,
-     "subLaneWidth": 3,
-     "ease": "out"
+     "subLaneWidth": 3
     },
     {
      "grid": 367,
@@ -6034,16 +6033,16 @@
     },
     {
      "grid": 368,
-     "lane": 2,
+     "lane": 2.5,
      "subLaneWidth": 4
     },
     {
      "grid": 369,
-     "lane": 2,
+     "lane": 2.5,
      "subLaneWidth": 4
     }
    ],
-   "endLane": 2
+   "endLane": 2.5
   },
   {
    "type": "TAP",
@@ -8175,7 +8174,7 @@
   {
    "type": "SLIDE",
    "grid": 912,
-   "lane": 1.5,
+   "lane": 2,
    "subLaneWidth": 3,
    "sourceStrength": 0.58,
    "sourcePeakOffsetMs": -16.58,
@@ -8184,19 +8183,19 @@
    "slidePoints": [
     {
      "grid": 912,
-     "lane": 1.5,
+     "lane": 2,
      "subLaneWidth": 4
     },
     {
      "grid": 913,
-     "lane": 0.5,
-     "subLaneWidth": 4,
-     "ease": "out"
+     "lane": 1,
+     "subLaneWidth": 4
     },
     {
      "grid": 915,
-     "lane": 0,
-     "subLaneWidth": 3
+     "lane": 0.5,
+     "subLaneWidth": 3,
+     "ease": "out"
     },
     {
      "grid": 917,
@@ -8454,7 +8453,7 @@
   {
    "type": "SLIDE",
    "grid": 998,
-   "lane": 4,
+   "lane": 3,
    "subLaneWidth": 3,
    "sourceStrength": 1,
    "sourcePeakOffsetMs": -14.77,
@@ -8463,26 +8462,26 @@
    "slidePoints": [
     {
      "grid": 998,
-     "lane": 4,
+     "lane": 3,
      "subLaneWidth": 4
     },
     {
      "grid": 999,
-     "lane": 4,
+     "lane": 3,
      "subLaneWidth": 4
     },
     {
      "grid": 1001,
-     "lane": 4,
+     "lane": 3,
      "subLaneWidth": 3
     },
     {
      "grid": 1004,
-     "lane": 4,
+     "lane": 3,
      "subLaneWidth": 2
     }
    ],
-   "endLane": 4
+   "endLane": 3
   },
   {
    "type": "TAP",
@@ -12324,7 +12323,7 @@
   {
    "type": "SLIDE",
    "grid": 2008,
-   "lane": 4,
+   "lane": 3,
    "subLaneWidth": 3,
    "sourceStrength": 0.43,
    "sourcePeakOffsetMs": 16,
@@ -12333,49 +12332,49 @@
    "slidePoints": [
     {
      "grid": 2008,
-     "lane": 4,
+     "lane": 3,
      "subLaneWidth": 4
     },
     {
      "grid": 2010,
-     "lane": 4,
+     "lane": 3,
      "subLaneWidth": 4
     },
     {
      "grid": 2013,
-     "lane": 4,
+     "lane": 3,
      "subLaneWidth": 3
     },
     {
      "grid": 2018,
-     "lane": 4,
+     "lane": 3,
      "subLaneWidth": 3
     },
     {
      "grid": 2024,
-     "lane": 4,
+     "lane": 3,
      "subLaneWidth": 2
     }
    ],
-   "endLane": 4
+   "endLane": 3
   },
   {
    "type": "SLIDE",
    "grid": 2008,
    "durationGrids": 24,
-   "lane": 2,
-   "endLane": 1,
+   "lane": 1,
+   "endLane": 0,
    "subLaneWidth": 2,
    "slidePoints": [
     {
      "grid": 2008,
-     "lane": 2,
+     "lane": 1,
      "subLaneWidth": 2,
      "ease": "inout"
     },
     {
      "grid": 2032,
-     "lane": 1,
+     "lane": 0,
      "subLaneWidth": 2
     }
    ],
@@ -12405,8 +12404,8 @@
   {
    "type": "TAP",
    "grid": 2034,
-   "lane": 2,
-   "subLane": 4,
+   "lane": 1,
+   "subLane": 3,
    "subLaneWidth": 1,
    "sourceStrength": 0.43,
    "sourcePeakOffsetMs": 19.15,
@@ -12581,16 +12580,16 @@
  ],
  "step7": {
   "source": "v3",
-  "fixCount": 15,
+  "fixCount": 16,
   "passes": 1,
   "before": {
    "impossible": 1,
-   "strained": 14,
+   "strained": 15,
    "reach": 0,
    "hardJumps": 5,
    "overSteps": 0,
-   "spread": 137,
-   "cost": 12137
+   "spread": 140,
+   "cost": 12240
   },
   "after": {
    "impossible": 0,
@@ -12598,8 +12597,8 @@
    "reach": 0,
    "hardJumps": 4,
    "overSteps": 0,
-   "spread": 143,
-   "cost": 623
+   "spread": 146,
+   "cost": 626
   },
   "weights": {
    "impossible": 10000,
@@ -12618,10 +12617,10 @@
     "type": "TAP",
     "move": "サブレーン7→2",
     "pass": 1,
-    "costBefore": 12137,
-    "costAfter": 2017,
+    "costBefore": 12240,
+    "costAfter": 2120,
     "impossibleAfter": 0,
-    "strainedAfter": 14
+    "strainedAfter": 15
    },
    {
     "grid": 161,
@@ -12630,10 +12629,10 @@
     "type": "HOLD",
     "move": "サブレーン3→5",
     "pass": 1,
-    "costBefore": 2017,
-    "costAfter": 1918,
+    "costBefore": 2120,
+    "costAfter": 2021,
     "impossibleAfter": 0,
-    "strainedAfter": 13
+    "strainedAfter": 14
    },
    {
     "grid": 206,
@@ -12642,10 +12641,10 @@
     "type": "HOLD",
     "move": "サブレーン0→1",
     "pass": 1,
-    "costBefore": 1918,
-    "costAfter": 1818,
+    "costBefore": 2021,
+    "costAfter": 1921,
     "impossibleAfter": 0,
-    "strainedAfter": 12
+    "strainedAfter": 13
    },
    {
     "grid": 223,
@@ -12654,10 +12653,10 @@
     "type": "TAP",
     "move": "サブレーン7→6",
     "pass": 1,
-    "costBefore": 1818,
-    "costAfter": 1719,
+    "costBefore": 1921,
+    "costAfter": 1822,
     "impossibleAfter": 0,
-    "strainedAfter": 11
+    "strainedAfter": 12
    },
    {
     "grid": 755,
@@ -12666,10 +12665,10 @@
     "type": "TAP",
     "move": "サブレーン3→4",
     "pass": 1,
-    "costBefore": 1719,
-    "costAfter": 1620,
+    "costBefore": 1822,
+    "costAfter": 1723,
     "impossibleAfter": 0,
-    "strainedAfter": 10
+    "strainedAfter": 11
    },
    {
     "grid": 754,
@@ -12678,10 +12677,10 @@
     "type": "TAP",
     "move": "サブレーン5→4",
     "pass": 1,
-    "costBefore": 1620,
-    "costAfter": 1520,
+    "costBefore": 1723,
+    "costAfter": 1623,
     "impossibleAfter": 0,
-    "strainedAfter": 9
+    "strainedAfter": 10
    },
    {
     "grid": 760,
@@ -12690,10 +12689,10 @@
     "type": "TAP",
     "move": "サブレーン3→4",
     "pass": 1,
-    "costBefore": 1520,
-    "costAfter": 1420,
+    "costBefore": 1623,
+    "costAfter": 1523,
     "impossibleAfter": 0,
-    "strainedAfter": 8
+    "strainedAfter": 9
    },
    {
     "grid": 761,
@@ -12702,10 +12701,10 @@
     "type": "TAP",
     "move": "サブレーン5→6",
     "pass": 1,
-    "costBefore": 1420,
-    "costAfter": 1320,
+    "costBefore": 1523,
+    "costAfter": 1423,
     "impossibleAfter": 0,
-    "strainedAfter": 7
+    "strainedAfter": 8
    },
    {
     "grid": 1254,
@@ -12714,10 +12713,10 @@
     "type": "TAP",
     "move": "サブレーン7→5",
     "pass": 1,
-    "costBefore": 1320,
-    "costAfter": 1221,
+    "costBefore": 1423,
+    "costAfter": 1324,
     "impossibleAfter": 0,
-    "strainedAfter": 6
+    "strainedAfter": 7
    },
    {
     "grid": 1316,
@@ -12726,10 +12725,10 @@
     "type": "TAP",
     "move": "サブレーン7→6",
     "pass": 1,
-    "costBefore": 1221,
-    "costAfter": 1121,
+    "costBefore": 1324,
+    "costAfter": 1224,
     "impossibleAfter": 0,
-    "strainedAfter": 5
+    "strainedAfter": 6
    },
    {
     "grid": 1364,
@@ -12738,10 +12737,10 @@
     "type": "TAP",
     "move": "サブレーン3→4",
     "pass": 1,
-    "costBefore": 1121,
-    "costAfter": 1022,
+    "costBefore": 1224,
+    "costAfter": 1125,
     "impossibleAfter": 0,
-    "strainedAfter": 4
+    "strainedAfter": 5
    },
    {
     "grid": 1659,
@@ -12750,10 +12749,10 @@
     "type": "TAP",
     "move": "サブレーン9→8",
     "pass": 1,
-    "costBefore": 1022,
-    "costAfter": 922,
+    "costBefore": 1125,
+    "costAfter": 1025,
     "impossibleAfter": 0,
-    "strainedAfter": 3
+    "strainedAfter": 4
    },
    {
     "grid": 1916,
@@ -12762,10 +12761,10 @@
     "type": "TAP",
     "move": "サブレーン7→5",
     "pass": 1,
-    "costBefore": 922,
-    "costAfter": 823,
+    "costBefore": 1025,
+    "costAfter": 926,
     "impossibleAfter": 0,
-    "strainedAfter": 2
+    "strainedAfter": 3
    },
    {
     "grid": 1947,
@@ -12774,8 +12773,20 @@
     "type": "TAP",
     "move": "サブレーン5→4",
     "pass": 1,
-    "costBefore": 823,
-    "costAfter": 723,
+    "costBefore": 926,
+    "costAfter": 826,
+    "impossibleAfter": 0,
+    "strainedAfter": 2
+   },
+   {
+    "grid": 2034,
+    "bar": 127,
+    "timeMs": 162797,
+    "type": "TAP",
+    "move": "サブレーン4→3",
+    "pass": 1,
+    "costBefore": 826,
+    "costAfter": 726,
     "impossibleAfter": 0,
     "strainedAfter": 1
    },
@@ -12786,8 +12797,8 @@
     "type": "TAP",
     "move": "サブレーン5→4",
     "pass": 1,
-    "costBefore": 723,
-    "costAfter": 623,
+    "costBefore": 726,
+    "costAfter": 626,
     "impossibleAfter": 0,
     "strainedAfter": 0
    }

@@ -9,7 +9,7 @@
 - テンポ: 189.98 BPM・4拍子・拍の頭 2201ms(候補 95 / 142.5 / 190 で ±43ms の乗りが 65% / 77% / 100%)
 - ジャケット: 社長の `jacket.jpg`(512×512)を描き直さず JPEG に。作者名はジャケットの表記「Blacklolita vs Juggernaut.」
 - ボス曲の印 `boss`(流れの速さの演出は無し)・ビートP500
-- 譜面: MHB CHART ENGINE Rev.51
+- 譜面: MHB CHART ENGINE Rev.52
 
 ## 譜面の数字
 
@@ -17,7 +17,7 @@
 - NORMAL: Lv.12・433ノーツ・4秒の最多17
 - HARD: Lv.19・569ノーツ・4秒の最多24・CHAIN SLIDE 1本
 - EXPERT: Lv.29・713ノーツ・4秒の最多27・CHAIN SLIDE 5本
-- MASTER: Lv.39・787ノーツ・4秒の最多30・CHAIN SLIDE 8本
+- MASTER: Lv.39・782ノーツ・4秒の最多28・CHAIN SLIDE 8本
 - HELL: Lv.81・1,213ノーツ(空中372)・1秒の最多13・4秒の最多41・同時押し41組・CHAIN SLIDE 8本(ぽっけ版を土台に・社長「ぽっけ版を信じて、音の無い所も残して」)
 
 ### ボス曲・今の最難との比べ
@@ -89,7 +89,7 @@
 ## 参考にした所・しなかった所
 
 **参考にした**
-- EXPERT・MASTER・HELL の量の配り方を参考の曲線に寄せた(譜面生成ツールの「参考譜面の量の曲線」`refDensity`・Rev.51)。ぽっけの曲線との相関(8秒ごと・最後の6秒を除く): EXPERT 0.58・MASTER 0.36(使わない HARD は −0.22)
+- EXPERT・MASTER・HELL の量の配り方を参考の曲線に寄せた(譜面生成ツールの「参考譜面の量の曲線」`refDensity`・Rev.52)。ぽっけの曲線との相関(8秒ごと・最後の6秒を除く): EXPERT 0.58・MASTER 0.36(使わない HARD は −0.22)
 - HELL はぽっけ版を土台にし、細かく拾い直した音に合わせた(社長「ぽっけのでいい」「もっとテンポよく音はある」)。休みは参考で軽い区間に作った
 - CHAIN SLIDE: 社長「もっと増やしたい」で、曲の一覧に `chainSlideScale:1.5`(1分あたりの量を1.5倍・1曲の上限は変えない)。EXPERT 3→5本・MASTER 6→8本(どちらも上限)。
   置いた所: 言葉の並び(word_run)とサビの頭(chorus_head)。MASTER は 0:58・1:04・1:09・1:17・1:25・2:06・2:22・2:36
@@ -109,7 +109,7 @@
     items:[
       'モンヒロビートにボス曲「DEINOS PHAINEIN」(2分49秒)を追加しました。ビートP500で買えます。',
       'レベルは EASY Lv.9 ／ NORMAL Lv.12 ／ HARD Lv.19 ／ EXPERT Lv.29 ／ MASTER Lv.39 ／ HELL Lv.81 です。',
-      'ノーツ数は 358 ／ 433 ／ 569 ／ 713 ／ 787 ／ 1213 です。',
+      'ノーツ数は 358 ／ 433 ／ 569 ／ 713 ／ 782 ／ 1213 です。',
       'CHAIN SLIDE もたっぷり入っています。',
     ],
     assistantNotice: { id:'update_notice_deinos_phainein_v1', type:'content' },

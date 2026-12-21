@@ -4,15 +4,15 @@
  "trackId": "deinos_phainein",
  "difficulty": "EXPERT",
  "candidateVersion": "v3",
- "chartRevision": 51,
+ "chartRevision": 52,
  "laneCount": 6,
  "develop": {
   "bars": [
    7,
    13,
+   26,
    33,
    34,
-   55,
    60,
    98,
    99,
@@ -5630,7 +5630,7 @@
   {
    "type": "SLIDE",
    "grid": 264,
-   "lane": 4,
+   "lane": 3,
    "subLaneWidth": 3,
    "sourceStrength": 0.75,
    "sourcePeakOffsetMs": 10.7,
@@ -5639,31 +5639,31 @@
    "slidePoints": [
     {
      "grid": 264,
-     "lane": 4,
+     "lane": 3,
      "subLaneWidth": 4
     },
     {
      "grid": 265,
-     "lane": 4,
+     "lane": 3,
      "subLaneWidth": 4
     },
     {
      "grid": 266,
-     "lane": 4,
+     "lane": 3,
      "subLaneWidth": 3
     },
     {
      "grid": 269,
-     "lane": 4,
+     "lane": 3,
      "subLaneWidth": 3
     },
     {
      "grid": 272,
-     "lane": 4,
+     "lane": 3,
      "subLaneWidth": 2
     }
    ],
-   "endLane": 4
+   "endLane": 3
   },
   {
    "type": "HOLD",
@@ -5891,7 +5891,7 @@
   {
    "type": "SLIDE",
    "grid": 333,
-   "lane": 4,
+   "lane": 3.5,
    "subLaneWidth": 3,
    "sourceStrength": 0.44,
    "sourcePeakOffsetMs": -13.24,
@@ -5900,12 +5900,12 @@
    "slidePoints": [
     {
      "grid": 333,
-     "lane": 4,
+     "lane": 3.5,
      "subLaneWidth": 4
     },
     {
      "grid": 334,
-     "lane": 4.5,
+     "lane": 4,
      "subLaneWidth": 4
     },
     {
@@ -5915,21 +5915,21 @@
     },
     {
      "grid": 337,
-     "lane": 4,
+     "lane": 3.5,
      "subLaneWidth": 3
     },
     {
      "grid": 338,
-     "lane": 3.5,
+     "lane": 3,
      "subLaneWidth": 3
     },
     {
      "grid": 340,
-     "lane": 3.5,
+     "lane": 3,
      "subLaneWidth": 2
     }
    ],
-   "endLane": 3.5
+   "endLane": 3
   },
   {
    "type": "TAP",
@@ -6003,7 +6003,7 @@
     },
     {
      "grid": 359,
-     "lane": 0,
+     "lane": 0.5,
      "subLaneWidth": 3
     },
     {
@@ -6018,14 +6018,13 @@
     },
     {
      "grid": 363,
-     "lane": 0.5,
+     "lane": 1,
      "subLaneWidth": 2
     },
     {
      "grid": 365,
      "lane": 1.5,
-     "subLaneWidth": 3,
-     "ease": "out"
+     "subLaneWidth": 3
     },
     {
      "grid": 367,
@@ -6034,16 +6033,16 @@
     },
     {
      "grid": 368,
-     "lane": 2,
+     "lane": 2.5,
      "subLaneWidth": 4
     },
     {
      "grid": 369,
-     "lane": 2,
+     "lane": 2.5,
      "subLaneWidth": 4
     }
    ],
-   "endLane": 2
+   "endLane": 2.5
   },
   {
    "type": "TAP",
@@ -8176,7 +8175,7 @@
   {
    "type": "SLIDE",
    "grid": 912,
-   "lane": 1.5,
+   "lane": 2,
    "subLaneWidth": 3,
    "sourceStrength": 0.58,
    "sourcePeakOffsetMs": -16.58,
@@ -8185,19 +8184,19 @@
    "slidePoints": [
     {
      "grid": 912,
-     "lane": 1.5,
+     "lane": 2,
      "subLaneWidth": 4
     },
     {
      "grid": 913,
-     "lane": 0.5,
-     "subLaneWidth": 4,
-     "ease": "out"
+     "lane": 1,
+     "subLaneWidth": 4
     },
     {
      "grid": 915,
-     "lane": 0,
-     "subLaneWidth": 3
+     "lane": 0.5,
+     "subLaneWidth": 3,
+     "ease": "out"
     },
     {
      "grid": 917,
@@ -8455,7 +8454,7 @@
   {
    "type": "SLIDE",
    "grid": 998,
-   "lane": 4,
+   "lane": 3,
    "subLaneWidth": 3,
    "sourceStrength": 1,
    "sourcePeakOffsetMs": -14.77,
@@ -8464,26 +8463,26 @@
    "slidePoints": [
     {
      "grid": 998,
-     "lane": 4,
+     "lane": 3,
      "subLaneWidth": 4
     },
     {
      "grid": 999,
-     "lane": 4,
+     "lane": 3,
      "subLaneWidth": 4
     },
     {
      "grid": 1001,
-     "lane": 4,
+     "lane": 3,
      "subLaneWidth": 3
     },
     {
      "grid": 1004,
-     "lane": 4,
+     "lane": 3,
      "subLaneWidth": 2
     }
    ],
-   "endLane": 4
+   "endLane": 3
   },
   {
    "type": "TAP",
@@ -12326,7 +12325,7 @@
   {
    "type": "SLIDE",
    "grid": 2008,
-   "lane": 4,
+   "lane": 3,
    "subLaneWidth": 3,
    "sourceStrength": 0.43,
    "sourcePeakOffsetMs": 16,
@@ -12335,49 +12334,49 @@
    "slidePoints": [
     {
      "grid": 2008,
-     "lane": 4,
+     "lane": 3,
      "subLaneWidth": 4
     },
     {
      "grid": 2010,
-     "lane": 4,
+     "lane": 3,
      "subLaneWidth": 4
     },
     {
      "grid": 2013,
-     "lane": 4,
+     "lane": 3,
      "subLaneWidth": 3
     },
     {
      "grid": 2018,
-     "lane": 4,
+     "lane": 3,
      "subLaneWidth": 3
     },
     {
      "grid": 2024,
-     "lane": 4,
+     "lane": 3,
      "subLaneWidth": 2
     }
    ],
-   "endLane": 4
+   "endLane": 3
   },
   {
    "type": "SLIDE",
    "grid": 2008,
    "durationGrids": 24,
-   "lane": 2,
-   "endLane": 1,
+   "lane": 1,
+   "endLane": 0,
    "subLaneWidth": 2,
    "slidePoints": [
     {
      "grid": 2008,
-     "lane": 2,
+     "lane": 1,
      "subLaneWidth": 2,
      "ease": "inout"
     },
     {
      "grid": 2032,
-     "lane": 1,
+     "lane": 0,
      "subLaneWidth": 2
     }
    ],

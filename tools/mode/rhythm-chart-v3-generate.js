@@ -52,7 +52,7 @@ let FLOW_ON=process.argv.includes('--flow')&&!process.argv.includes('--no-flow')
 //   強さは2つ: true=順をそろえるだけ(静かな区切りが、もっと盛り上がる区切りより重い所を直す) / 'strong'=谷もはっきり(静かな区切りを、盛り上がりに見合う量まで軽くする)。
 //   --energy-spread strong / 曲の一覧の energySpread:'strong'
 let ENERGY_SPREAD_ON=process.argv.includes('--energy-spread')&&!process.argv.includes('--no-energy-spread')?(arg('--energy-spread')==='strong'?'strong':true):false;
-// 参考譜面の量の曲線(2026-12-21・Rev.51・引き出し R6 の参考譜面版)。既定は切。曲の一覧に refDensity:[[開始ms,終わりms,1秒あたりの量],…] を書いた曲だけ(--no-ref-density で切る)。
+// 参考譜面の量の曲線(2026-12-21・Rev.52・引き出し R6 の参考譜面版)。既定は切。曲の一覧に refDensity:[[開始ms,終わりms,1秒あたりの量],…] を書いた曲だけ(--no-ref-density で切る)。
 //   書くと R6 は盛り上がりの順ではなく、その曲線の形へ量を配る(曲全体のノーツ数は変えない)。energySpread より優先
 //   refDensityDifficulties:['EXPERT','MASTER','HELL'] のように書くと、その難易度だけ(ほかは energySpread の決まりどおり)
 let REF_DENSITY=null;
