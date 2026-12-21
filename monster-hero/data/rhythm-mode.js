@@ -106571,12 +106571,14 @@ const RHYTHM_PREPARE_KEY='mh_rhythm_prepare_v1';
 const rhythmPreparePreference=()=>{try{if(typeof localStorage==='undefined')return '';const v=localStorage.getItem(RHYTHM_PREPARE_KEY);return v==='on'||v==='off'?v:'';}catch{return '';}};
 const rhythmPrepareSetPreference=value=>{const next=value==='on'||value==='off'?value:'';try{if(typeof localStorage!=='undefined'){if(next)localStorage.setItem(RHYTHM_PREPARE_KEY,next);else localStorage.removeItem(RHYTHM_PREPARE_KEY);}}catch{}return next;};
 const rhythmPrepareActive=()=>rhythmPreparePreference()!=='off';
-// 演奏・鑑賞に共通の描画方式。背景の絵とは独立。設定に値がない場合も月蝕で始める。
+// 演奏・鑑賞に共通の描画方式。背景の絵とは独立。
+// 端末の「動きを減らす」は未設定のときの初期値にだけ反映する。選び直したらその値を使う。
+const RHYTHM_INITIAL_LANE_STYLE=typeof window!=='undefined'&&window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches
+  ?'ECLIPSE_STILL':'ECLIPSE';
 const RHYTHM_ECLIPSE_ART='images/rhythm-look/eclipse.webp?v=249e95fcef39';
 const rhythmEclipseOn=settings=>settings?.laneStyle!=='CLASSIC';
-// 「見てみる」と演奏、設定の説明で固定条件をそろえる。
-const rhythmEclipseCanMove=settings=>rhythmEclipseOn(settings)&&settings?.laneStyle!=='ECLIPSE_STILL'&&!settings?.lightweightMode&&
-  settings?.effectAmount!=='MINIMAL'&&!(typeof window!=='undefined'&&window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
+// 演奏・鑑賞・観戦で共通。軽量モードや演出量を変えても選んだ描画方式を守る。
+const rhythmEclipseCanMove=settings=>rhythmEclipseOn(settings)&&settings?.laneStyle!=='ECLIPSE_STILL';
 // 白い芯の始点・終点と同じ時刻に、板と指元の光も切り替える。帯の境界は通常の±45msのまま。
 // 画像は地上と空中の2色だけを焼き置きし、移行中の色を際限なく覚えない。
 const rhythmEclipseSlideKind=(note,ms,hand)=>{
@@ -106596,7 +106598,8 @@ const rhythmTraceSlideQuad=(pen,l0,r0,y0,l1,r1,y1,align)=>{
 // 月蝕。指が左右へ移る長いスライドに合わせて、譜面ごとにカメラの傾きを作る。
 // 50ms 刻みで前後をならしておく。時刻だけで決まるため一時停止や鑑賞の早送りでも同じ角度。
 // 地上・空中・帯・光は同じ行列。X と画面中央の高さは不変。HUD とサイドのマスモンは動かさない。
-const rhythmEclipseCamera=notes=>{
+// 傾きの計算は新曲の譜面点検でも使う。描画する要素や端末の設定は持たない。
+const rhythmEclipseSlopeFor=notes=>{
   const slides=(notes||[]).filter(n=>n.type==='SLIDE'&&n.endTimeMs>n.timeMs&&n.slidePoints?.length);
   if(!slides.length)return null;
   const hasSky=rhythmChartHasSky(notes);
@@ -106623,6 +106626,16 @@ const rhythmEclipseCamera=notes=>{
       if(k>=0&&k<target.length)curve[i]+=target[k]/Math.max(1,weight[k])*(8-Math.abs(j))/64;
     }
   }
+  return (t,rect,ground,lift)=>{
+    const k=Math.max(0,t/step),i=Math.floor(k),v=(curve[i]||0)*(1-k+i)+(curve[i+1]||0)*(k-i);
+    const sky=ground-(hasSky?lift:0);
+    const limit=Math.max(0,Math.min(.051,1-ground-.015,sky-.015));
+    return Math.round(v*Math.min(.065,limit*2*rect.height/rect.width)*10000)/10000;
+  };
+};
+const rhythmEclipseCamera=notes=>{
+  const slopeAt=rhythmEclipseSlopeFor(notes);
+  if(!slopeAt)return null;
   // 演奏面全体に継承されるCSS変数を毎コマ変更すると、静止中のHUDやマスモンまで
   // スタイルを計算し直す。動くレイヤーだけ覚え、合成用のtransformだけを変える。
   const selector='[data-rhythm-lane-svg],[data-eclipse-air],[data-rhythm-note-canvas],[data-rhythm-hit-layer],[data-rhythm-lane-cover],[data-rhythm-judgment-band]';
@@ -106638,10 +106651,7 @@ const rhythmEclipseCamera=notes=>{
     draw(area,t,rect){
       if(!area||!(rect?.width>0&&rect.height>0))return;
       centerX=rect.left+rect.width/2;
-      const k=Math.max(0,t/step),i=Math.floor(k),v=(curve[i]||0)*(1-k+i)+(curve[i+1]||0)*(k-i);
-      const ground=RHYTHM_JUDGMENT_LINE_Y.ratio,sky=ground-(hasSky?RHYTHM_SKY_LIFT.ratio:0);
-      const limit=Math.max(0,Math.min(.051,1-ground-.015,sky-.015));
-      const a=Math.round(v*Math.min(.065,limit*2*rect.height/rect.width)*10000)/10000;
+      const a=slopeAt(t,rect,RHYTHM_JUDGMENT_LINE_Y.ratio,RHYTHM_SKY_LIFT.ratio);
       if(root!==area||count!==area.childElementCount||planes.some(el=>!el.isConnected)){
         root=area;count=area.childElementCount;
         planes=Array.from(area.querySelectorAll(selector));
@@ -106900,7 +106910,10 @@ const rhythmCreateGpuSlideBand=(gl,host)=>{
   };
   // 頂点の並びの指定は、入れ物が変わったときだけし直す(スマホのブラウザは命令1回ごとの手間が大きい)
   let pointed=null;
-  const draw=(buffer,from,to)=>{if(to-from>=3){if(pointed!==buffer){pointers(buffer);pointed=buffer;}gl.drawArrays(gl.TRIANGLE_STRIP,from,to-from);}};
+  // 毎コマ作る分(dynBuf)は、いまの位置で切った所から作ってあるので、塗り側で時刻を見て捨て直さない(uTrimmed=1)。
+  // 画素の中心だけで切り直すと、切り口に掛かったなめらかさの1行が丸ごと抜け、今の 2D と食い違っていた(2026-12-21 kimimachi_loop_hell_debug HELL・抜け0.32%)
+  let passTrim=0;
+  const draw=(buffer,from,to)=>{if(to-from>=3){if(pointed!==buffer){pointers(buffer);pointed=buffer;}u1f('uTrimmed',buffer===dynBuf?1:passTrim);gl.drawArrays(gl.TRIANGLE_STRIP,from,to-from);}};
   // 塗るたびに変わる値も、前と同じなら送らない
   const sent={};
   const u1f=(name,v)=>{if(sent[name]!==v){gl.uniform1f(U[name],v);sent[name]=v;}};
@@ -106982,7 +106995,7 @@ const rhythmCreateGpuSlideBand=(gl,host)=>{
       const e=cur.e;
       const mode=o.mode|0;if(sent.uMode!==mode){gl.uniform1i(U.uMode,mode);sent.uMode=mode;}
       u1f('uHw',Number(o.hw)||0);u4f('uColor',rgba(o.color||'rgba(0,0,0,0)'));if(o.color2)u4f('uColor2',rgba(o.color2));
-      u1f('uAlpha',Number.isFinite(Number(o.alpha))?Math.max(0,Math.min(1,Number(o.alpha))):1);u1f('uGround',o.ground?1:0);u1f('uMinHw',Number(o.minHw)||0);u1f('uCore',o.core?1:0);u1f('uZ',o.z?1:0);u1f('uGlass',o.glass?1:0);u1f('uTrimmed',o.trimmed?1:0);
+      u1f('uAlpha',Number.isFinite(Number(o.alpha))?Math.max(0,Math.min(1,Number(o.alpha))):1);u1f('uGround',o.ground?1:0);u1f('uMinHw',Number(o.minHw)||0);u1f('uCore',o.core?1:0);u1f('uZ',o.z?1:0);u1f('uGlass',o.glass?1:0);passTrim=o.trimmed?1:0;
       if(mode===5){u1f('uG0',Number(o.g0)||0);u1f('uG1',Number(o.g1)||0);}if(mode===6)u1f('uPhase',Number(o.phase)||0);
       if(mode===8||mode===7||mode===9){const spans=Array.isArray(o.spans)?o.spans:[],now=cur.u.tnow+e.t0,n=(mode===7||mode===9)&&!rhythmSlideSkyCoreSpansUsable(spans)?0:Math.min(8,spans.length),buf=edgeSpanBuf;buf.fill(0);
         for(let i=0;i<n;i++){buf[i*2]=spans[i][0]-now;buf[i*2+1]=spans[i][1]-now;}gl.uniform2fv(U.uEdgeT,buf);gl.uniform1i(U.uEdgeN,n);}
@@ -109412,14 +109425,16 @@ const rhythmBuildCanvasRenderer=()=>{
         for(const [a,b] of spans){if(b<=t0||a>=t1)continue;const k0=Math.max(0,(a-t0)/(t1-t0)),k1=Math.min(1,(b-t0)/(t1-t0)),at=k=>[q.l0+(q.l1-q.l0)*k,q.r0+(q.r1-q.r0)*k,q.y0+(q.y1-q.y0)*k];
           const [l0,r0,y0]=at(k0),[l1,r1,y1]=at(k1);pieces.push({l0,r0,y0,l1,r1,y1});}});
       else pieces.push(...air);
-      ctx.beginPath();pieces.forEach(q=>{const x0=(q.l0+q.r0)/2,x1=(q.l1+q.r1)/2;rhythmTraceSlideQuad(ctx,x0-ch,x0+ch,q.y0,x1-ch,x1+ch,q.y1,eclipse);});
+      ctx.beginPath();pieces.forEach(q=>{const x0=(q.l0+q.r0)/2,x1=(q.l1+q.r1)/2;rhythmTraceSlideQuad(ctx,x0-ch,x0+ch,q.y0,x1-ch,x1+ch,q.y1,true);}); // 向きはいつもそろえる(折り返しの重なりで打ち消し合わない・下の暗い塗りと同じ)
       ctx.fill();glowEnd();
     }
     // 指が帯から外れている間(slideOff)は、帯・縁・芯をまとめて暗くする(見た目だけ。地上のスライドと同じ RHYTHM_SLIDE_DIM)
     if(opts.slideOff){
       ctx.globalAlpha=alpha;ctx.fillStyle=`rgba(${RHYTHM_SLIDE_DIM.rgb},${RHYTHM_SLIDE_DIM.alpha})`;ctx.beginPath();
+      // 区切りの向きはいつもそろえる(月蝕でなくても)。上がって戻る形で向きが逆の区切りが重なると、1つの道の塗り(nonzero)で打ち消し合い、
+      // 重なりだけ暗くならなかった(GPU の帯・今の WebGL は重なりも1回暗くする。2026-12-21 rhythm-gpu-band-check の winter_fall_hell_debug HELL)
       quads.forEach(q=>{const [l0,r0]=widen(q.l0,q.r0),[l1,r1]=widen(q.l1,q.r1);
-        rhythmTraceSlideQuad(ctx,l0,r0,q.y0,l1,r1,q.y1,eclipse);});
+        rhythmTraceSlideQuad(ctx,l0,r0,q.y0,l1,r1,q.y1,true);});
       ctx.fill();
     }
     ctx.globalAlpha=1;

@@ -816,7 +816,7 @@ const DEFAULT_RHYTHM_SETTINGS = Object.freeze({
   fx:Object.freeze({}),
   // ノーツの色の組と記念ステージ(2026-11-07 本オープンの目玉 B5・社長「4つとも入れる」)。新しい項目なので、保存値に無い人はいまの見た目で補う。
   //   notePalette … RHYTHM_NOTE_PALETTES(data/rhythm-mode.js)の id / stageTheme … RHYTHM_STAGE_THEME_CHOICES の id。既定は NONE
-  notePalette:'STANDARD', laneStyle:'ECLIPSE', stageTheme:'NONE',
+  notePalette:'STANDARD', laneStyle:typeof RHYTHM_INITIAL_LANE_STYLE==='undefined'?'ECLIPSE':RHYTHM_INITIAL_LANE_STYLE, stageTheme:'NONE',
   // ノーツの形(2026-11-07)。新しい項目なので、保存値に無い人はいまの形(STANDARD)で補う
   noteShape:'STANDARD',
   // みんなで対戦のライブでは、演出を「軽さ優先」にそろえる(2026-10-03・ユーザー指示「マルチは演出量をデフォで下げたほうがいい」)。

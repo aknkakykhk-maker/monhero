@@ -1813,7 +1813,8 @@
       if (!speciesList.includes(raw.species)) return null;
       const base = newRun({ id: raw.id, species: raw.species, aid: raw.aid, team: Array.isArray(raw.team) ? raw.team : [], type: Number.isInteger(raw.type) ? raw.type : undefined, ...(raw.afit === 1 ? { assistFit: true } : {}), ...(raw.uk3 === 1 ? { uketsugu3: true } : {}), ...(raw.hp3 === 1 ? { hpAssist3: true } : {}), ...(raw.mh05 === 1 ? { muaHalf: true } : {}), ...(raw.ax3 && typeof raw.ax3 === 'object' && !Array.isArray(raw.ax3) ? { aidSkill3: true } : {}), ...(raw.ar3 === 1 ? { atsuArrange3: true } : {}) }); // uk3 も始めたときのまま読み直す(r1119-005) // afit は始めたときのまま読み直す(途中で設定を変えても変わらない)
       const out = clone(base);
-      out.rankBeta = raw.rankBeta === 3 ? 3 : raw.rankBeta === 2 ? 2 : 1; // 更新前に始めた育成はβ1。β3 の公開(r1204-044)より前に始めた育成は保存のまま(β2 は β2 のまま)
+      // β4(2026-12-21 に一旦取り下げ・r1221-001)で始めた育成は 4 のまま持つ。ランキングへ送らない・今の版の自己ベストを書き換えない判定がこの印を使う
+      out.rankBeta = raw.rankBeta === 4 ? 4 : raw.rankBeta === 3 ? 3 : raw.rankBeta === 2 ? 2 : 1; // 更新前に始めた育成はβ1。β3 の公開(r1204-044)より前に始めた育成は保存のまま(β2 は β2 のまま)
       const n = (v, d, lo, hi) => (Number.isFinite(Number(v)) && v !== null && v !== '' ? clamp(Number(v), lo, hi) : d);
       out.turn = Math.round(n(raw.turn, 1, 1, TOTAL_TURNS + 1));
       // 能力の上限アップ: 保存の cap がある育成だけ 999 を超えて読む(無い古い育成は 999 のまま)
