@@ -32,4 +32,7 @@ const v3 = [
   { id: 'v3-fire', sc: { ...skills[1], v: 'v3', fx2: 'fire' } }, { id: 'v3-thunder', sc: { ...S2, v: 'v3', fx2: 'thunder', crit: true } }, { id: 'v3-ice', sc: { ...U, v: 'v3', fx2: 'icebloom' } },
   { id: 'v3-form', sc: { ...N, v: 'v3', fx2: 'form', scene: true, dmg: 0, hp1: 382 } }, { id: 'v3-form-dye', sc: { ...N, v: 'v3', fx2: 'form', scene: true, dye: true, dmg: 0, hp1: 382 } },
 ];
-module.exports = { plans, skills, floriel, v3 };
+// 変身から攻撃、元の姿に戻るまで(その場で流れる形。右下に時計)
+const FB = { v: 'v3', big: true, clock: true, inplace: true }, NO = { ...N, ...FB, fx2: 'gust' }, SP = { ...U, ...FB, fx2: 'icebloom' };
+const flow = [ { id: 'fl-n0', sc: { ...N, v: 'now', clock: true } }, { id: 'fl-u0', sc: { ...U, v: 'now', clock: true } }, { id: 'fl-n', sc: NO }, { id: 'fl-u', sc: SP }, { id: 'fl-nx2', sc: { ...NO, speed: 2 } }, { id: 'fl-ux2', sc: { ...SP, speed: 2 } }, { id: 'fl-dye', sc: { ...SP, dye: true } } ];
+module.exports = { plans, skills, floriel, v3, flow };

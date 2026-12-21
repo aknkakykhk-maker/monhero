@@ -56,8 +56,8 @@
       return { len: this.plan.len, se: this.plan.se, next: this.plan.next, hit: this.plan.hit, number: this.plan.number };
     },
     setHp(v, instant) { const max = 382; el.hpT.firstChild.nodeValue = String(v); if (instant) el.hpB.style.transition = 'none'; else el.hpB.style.transition = ''; el.hpB.style.transform = `scaleX(${v / max})`; if (instant) { el.hpB.getBoundingClientRect(); } },
-    seek(t) {
-      const p = this.plan;
+    seek(t0) {
+      const p = this.plan, sp = S.speed || 1, t = t0 < LEAD ? t0 : LEAD + (t0 - LEAD) * sp; if (S.clock) { let k = q('#fb-clock'); if (!k) { k = document.createElement('div'); k.id = 'fb-clock'; k.style.cssText = 'position:fixed;right:8px;bottom:8px;z-index:99999;background:rgba(0,0,0,.78);color:#fde68a;font:900 17px "Noto Sans CJK JP",sans-serif;padding:4px 10px;border-radius:8px;font-variant-numeric:tabular-nums'; document.body.appendChild(k); } k.style.display = 'block'; const e = p.end ? (p.end - LEAD) / sp / 1000 : 0, now = Math.max(0, t0 - LEAD) / 1000; k.textContent = e ? `${Math.min(e, now).toFixed(1)}秒 / 全体 ${e.toFixed(1)}秒` : `${now.toFixed(1)}秒`; } else if (q('#fb-clock')) q('#fb-clock').style.display = 'none';
       while (p.ev && fired < p.ev.length && p.ev[fired][0] <= t) { p.ev[fired][1](); fired++; }
       this.anim(t); if (p.draw) p.draw(t - LEAD);
     },

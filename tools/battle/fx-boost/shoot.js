@@ -5,11 +5,11 @@
 'use strict';
 const fs = require('fs'), path = require('path');
 const { serve, loadPlaywright } = require('../lib/tactics-battle-page');
-const { plans, skills, floriel, v3 } = require('./scenes');
+const { plans, skills, floriel, v3, flow } = require('./scenes');
 const ROOT = path.resolve(__dirname, '../../..');
 const [, , mode, out] = process.argv, opt = (k, d) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : d; };
 const FPS = Number(opt('--fps', 30)), ONLY = opt('--only', null), WORK = Number(opt('--jobs', 4)), DPR = Number(opt('--dpr', 2));
-const jobs = (mode === 'v3' ? v3 : mode === 'floriel' ? floriel : mode === 'plans' ? plans.flatMap((p) => p.scenes.map((s, i) => ({ id: `${p.id}-${i}`, sc: s }))) : skills.flatMap((s, i) => [{ id: `k${i}-now`, sc: { ...s, v: 'now' } }, { id: `k${i}-after`, sc: { ...s, v: 'after' } }])).filter((j) => !ONLY || ONLY.split(',').some((o) => j.id.startsWith(o)));
+const jobs = (mode === 'flow' ? flow : mode === 'v3' ? v3 : mode === 'floriel' ? floriel : mode === 'plans' ? plans.flatMap((p) => p.scenes.map((s, i) => ({ id: `${p.id}-${i}`, sc: s }))) : skills.flatMap((s, i) => [{ id: `k${i}-now`, sc: { ...s, v: 'now' } }, { id: `k${i}-after`, sc: { ...s, v: 'after' } }])).filter((j) => !ONLY || ONLY.split(',').some((o) => j.id.startsWith(o)));
 async function openStage(browser, dpr = DPR, clock = true) {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: dpr });
   const page = await ctx.newPage(); page.on('pageerror', (e) => console.log('ERR', String(e).slice(0, 300)));
@@ -32,8 +32,8 @@ if (require.main === module) (async () => {
     for (let j; (j = queue.shift());) {
       const dir = path.join(out, j.id); fs.rmSync(dir, { recursive: true, force: true }); fs.mkdirSync(dir, { recursive: true });
       const info = await page.evaluate((s) => window.__stage.open(s), j.sc); await page.clock.runFor(1);
-      const n = Math.round(info.len / 1000 * FPS);
-      for (let f = 0; f < n; f++) { await page.evaluate((t) => window.__stage.seek(t), f * 1000 / FPS); await page.clock.runFor(Math.round((f + 1) * 1000 / FPS) - Math.round(f * 1000 / FPS)); await page.evaluate((t) => window.__stage.anim(t), f * 1000 / FPS); await page.screenshot({ path: path.join(dir, String(f).padStart(5, '0') + '.jpg'), type: 'jpeg', quality: 90 }); }
+      const sp = j.sc.speed || 1; if (sp !== 1) { info.len = 300 + (info.len - 300) / sp; info.se = info.se.map(([t, x, g]) => [300 + (t - 300) / sp, x, g]); } const n = Math.round(info.len / 1000 * FPS);
+      for (let f = 0; f < n; f++) { await page.evaluate((t) => window.__stage.seek(t), f * 1000 / FPS); await page.clock.runFor(Math.round((f + 1) * 1000 / FPS) - Math.round(f * 1000 / FPS)); await page.evaluate(([t, k]) => window.__stage.anim(t < 300 ? t : 300 + (t - 300) * k), [f * 1000 / FPS, sp]); await page.screenshot({ path: path.join(dir, String(f).padStart(5, '0') + '.jpg'), type: 'jpeg', quality: 90 }); }
       fs.writeFileSync(path.join(out, `${j.id}.json`), JSON.stringify({ ...info, n, skill: j.sc.skill, tag: j.sc.tag })); console.log(j.id, n, info.hit, info.number, Math.round(info.next));
     }
   }));
