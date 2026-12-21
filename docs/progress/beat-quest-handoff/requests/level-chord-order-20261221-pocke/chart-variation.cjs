@@ -17,7 +17,8 @@ function validated(input,exactFixture=false){
    !/^[a-f0-9]{40}$/i.test(input.source.chartBlob)||!Array.isArray(input.rows)||input.rows.length!==rowCount)
    throw Error('要: version=1、main SHA、chartBlob SHA、690行');
  const seen=new Map(),group=new Map();let nA=0;
- for(const r of input.rows){
+ for(const sourceRow of input.rows){
+   const r=isRecord(sourceRow)?{...sourceRow}:sourceRow;
    if(!isRecord(r)||!isTechnicalTag(r.songId)||!isText(r.title)||!DIFF.includes(r.difficulty)||!validLv(r.currentDisplayed)||
     !validRaw(r.oldRaw)||(!exactFixture&&!validRaw(r.newRaw)))throw Error('不正な譜面行: '+(r?.songId??'?')+'/'+(r?.difficulty??'?'));
    if(seen.has(id(r)))throw Error('譜面行が重複: '+id(r));seen.set(id(r),r);
@@ -90,7 +91,7 @@ function compute(input,fixture){
      const priorAPreview=q.priorAPreview??null,combinedARaw=q.combinedARaw??null;
      const combinedAUnguarded=combinedARaw===null?null:lvl(q.currentDisplayed+lvl(combinedARaw)-oldRounded);
      const oldV4Raw=q.oldV4Raw??null,newV4Raw=q.newV4Raw??null;
-     return {songId,title:q.title,difficulty:q.difficulty,currentDisplayed:q.currentDisplayed,freezeReason,
+     return {songId,title:q.title,difficulty:q.difficulty,displayFormula:q.formula??null,noteHeads:q.notes??null,exactChordGroups:q.exactChords??null,currentDisplayed:q.currentDisplayed,freezeReason,
        oldRaw:q.oldRaw,oldRounded,newRaw:q.newRaw,newRounded,modelRoundDelta:newRounded-oldRounded,currentDisplayOffset:q.currentDisplayed-oldRounded,
        primaryUnguarded,primaryUnguardedDelta:primaryUnguarded-q.currentDisplayed,
        primaryAfterPins:freezeReason?q.currentDisplayed:primaryUnguarded,
