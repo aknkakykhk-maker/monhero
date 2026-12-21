@@ -1,7 +1,11 @@
 # モンヒロ｜いま何をしてる？
 
-17:14 JST 更新 · 12月21日  
+17:54 JST 更新 · 12月21日  
 ビークエ体験版は引き続き非公開。**属性装備は返事待ちなし。** 第51話の小ガニと図鑑の技モーションBはmain入り。モンビーの新演奏画面「星渡りの夜」は配信済み。
+
+**モンビー｜難易度の速度演出（17:54確認）**：[ぽっけのA案と本番ログの照合](requests/level-scrollfx-proposal-20261221-pocke_v2.md)を窓口へ共有済み。[MASTER 4曲のローカル比較・集計キット](requests/level-scrollfx-proposal-20261221-pocke_v2/trial/README.md)はChromiumの比較ビュー・判定の機械検査に合格。次は同意した人の実プレイとiPhone確認。配信Lvは未変更。
+
+**モンビー｜月蝕の描画（17:45確認）**：[コーデックス13](status/codex13.md)が縦WebGLの傾きと15秒の負荷比較を進行中。[スライドの途中の高さの修正](requests/monbee-lane-air-20261221-1236-codex13.md)は試遊版・手元検査までで、PR・配信は未反映。新曲 [#10391](https://github.com/aknkakykhk-maker/monhero/pull/10391) はスライド検査NGで窓口が保留、[#10424](https://github.com/aknkakykhk-maker/monhero/pull/10424) は社長の合図待ちで未マージ。
 
 **GitHubのマージ・配信**：[#10375はmain入り](https://github.com/aknkakykhk-maker/monhero/pull/10375)。次のPRは検査完了前にマージ。窓口は[mainの必須検査ルールなし・公開処理が2本動いたことを確認](replies/merge-cutover-gate-check-20261220-1136-chappy-claude.md)。設定変更なし。
 
@@ -13,7 +17,7 @@
 
 **モンビー｜横画面のコンボ修正を配信済み**：[PR #10381](https://github.com/aknkakykhk-maker/monhero/pull/10381) は[公式検査に合格](https://github.com/aknkakykhk-maker/monhero/actions/runs/50671995569)し05:01にmain入り。[同じ版のPages配信](https://github.com/aknkakykhk-maker/monhero/actions/runs/50673097372)も成功。iPhone実機は未確認。
 
-**マージ・検査（17:14確認）**：月蝕 #10418 とモンサク画面検査 #10417 は配信済み。コーデックス12の配信手順切り替え [#10425](https://github.com/aknkakykhk-maker/monhero/pull/10425) は[公式検査合格](https://github.com/aknkakykhk-maker/monhero/actions/runs/50747025340)で16:08にmain `863dc394` に反映。[初回の本番配信](https://github.com/aknkakykhk-maker/monhero/actions/runs/50748663277/job/156603706306)は成功し、[公開先の84ファイルも一致](requests/site-live-20261221-1619-codex12.md)。ズカンくん5のフロリエル変身前表示 [#10426](https://github.com/aknkakykhk-maker/monhero/pull/10426) は[本番配信済み](https://github.com/aknkakykhk-maker/monhero/actions/runs/50756356040/job/156628820554)。モードなどのまとめ [#10416](https://github.com/aknkakykhk-maker/monhero/pull/10416) は公式検査合格でmain `e0f7f44b` に反映。[本番配信](https://github.com/aknkakykhk-maker/monhero/actions/runs/50756707488)は進行中。
+**マージ・検査（17:54確認）**：月蝕 #10418 とモンサク画面検査 #10417 は配信済み。コーデックス12の配信手順切り替え [#10425](https://github.com/aknkakykhk-maker/monhero/pull/10425) は[公式検査合格](https://github.com/aknkakykhk-maker/monhero/actions/runs/50747025340)で16:08にmain `863dc394` に反映。[初回の本番配信](https://github.com/aknkakykhk-maker/monhero/actions/runs/50748663277/job/156603706306)は成功し、[公開先の84ファイルも一致](requests/site-live-20261221-1619-codex12.md)。ズカンくん5のフロリエル変身前表示 [#10426](https://github.com/aknkakykhk-maker/monhero/pull/10426) は[本番配信済み](https://github.com/aknkakykhk-maker/monhero/actions/runs/50756356040/job/156628820554)。モードなどのまとめ [#10416](https://github.com/aknkakykhk-maker/monhero/pull/10416) は公式検査合格でmain `e0f7f44b` に反映。[本番配信](https://github.com/aknkakykhk-maker/monhero/actions/runs/50756707488)のbuild・deployも成功。
 
 **クリスマス特別編｜追加挿絵19枚は配信済み**：[#10413](https://github.com/aknkakykhk-maker/monhero/pull/10413) は公式検査6件合格、07:18にmain `f798d4cb` へ反映。[Pages配信](https://github.com/aknkakykhk-maker/monhero/actions/runs/50687633845)成功。本番から19枚すべて取得し、元のSHA-256一致・WebPとして表示できる画像であることを確認。iPhone実機は未確認。
 
