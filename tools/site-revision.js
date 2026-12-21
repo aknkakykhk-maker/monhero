@@ -1,0 +1,188 @@
+// 旧版は記録済みの配信物を読む。移行後はそのコミットの入力・道具・日時で別に作る。
+// 画面の撮り比べ、差分での検査選び、夜間の比較、公開の確認が同じ版を参照する。
+'use strict';
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const {createHash} = require('node:crypto');
+const {execFileSync,spawnSync} = require('node:child_process');
+const clock = require('./site-time');
+const {generated,fixed,fixedFor} = require('./site-proof');
+const root = path.resolve(__dirname,'..');
+const output = path.join(__dirname,'out','site-revisions');
+const runtime = ['index.html','monster-hero'];
+const list = s => s.toString().split('\0').filter(Boolean);
+const git = (args,opts) => execFileSync('git',args,{cwd:root,maxBuffer:256<<20,...opts});
+const read = (dir,f) => fs.readFileSync(path.join(dir,f));
+const sum = data => createHash('sha256').update(data).digest('hex');
+const revisions = new Map();
+
+// インデックスを共有せず、配信に必要なファイルだけ取り出す。作業中の画像などを上書きしない。
+function checkout(sha,dir,index) {
+  const env = {...process.env,GIT_INDEX_FILE:index};
+  git(['read-tree',sha],{env});
+  const entries = list(git(['ls-files','-sz','--',...runtime,'tools','supabase'],{env}));
+  const files = [];
+  for (const row of entries) {
+    const name = row.slice(row.indexOf('\t')+1);
+    if (name.startsWith('tools/') && !/\.(?:[cm]?js|json|txt|py|css|html)$/.test(name)) continue;
+    assert.match(row,/^100(?:644|755) [a-f0-9]+ 0\t/,'通常ファイルでない入力 '+name);
+    files.push(name);
+  }
+  git(['checkout-index','--prefix='+dir+path.sep,'--stdin','-z'],{env,input:files.join('\0')+'\0'});
+  return files;
+}
+function buildVerified(sha,dir) {
+  const env = {...process.env,MH_SITE_SOURCE_DATE_EPOCH:String(clock.at(sha))};
+  execFileSync(process.execPath,['tools/site-proof.js','build'],{cwd:dir,env,stdio:['ignore','pipe','inherit']});
+}
+function buildAt(sha,dir,index) {
+  const names = checkout(sha,dir,index);
+  const tools = path.join(dir,'tools');
+  if (read(dir,'tools/package-lock.json').equals(read(root,'tools/package-lock.json'))) {
+    fs.symlinkSync(path.join(root,'tools/node_modules'),path.join(tools,'node_modules'),'junction');
+  } else {
+    execFileSync('npm',['ci','--omit=optional','--ignore-scripts','--no-audit','--no-fund'],{cwd:tools});
+  }
+  buildVerified(sha,dir);
+  // 古い版を作るときも、編集元が書き換わっていたら比較に使わない。
+  git(['--work-tree='+dir,'diff','--exit-code','--quiet',sha,'--',...clock.inputs],{
+    env:{...process.env,GIT_INDEX_FILE:index}
+  });
+  return names;
+}
+function generatedFiles(dir) {
+  const chunks = fs.readdirSync(path.join(dir,'monster-hero/game')).map(f=>'monster-hero/game/'+f);
+  assert.ok(chunks.length && chunks.every(generated),'分割したJSの一覧が不正です');
+  return [...fixedFor(dir),...chunks].sort();
+}
+const manifest = 'generated.json';
+// 別の場所で再現した版と、取り出した直後の検査用の版は同じ手順で控えを残す。
+// 出力とは独立したコピー。検査があとで出力を変えても基点に影響しない。
+function remember(sha,dir,names) {
+  const dest = path.join(output,sha);
+  fs.mkdirSync(output,{recursive:true});
+  const stage = fs.mkdtempSync(path.join(output,'stage-'));
+  try {
+    const files = {};
+    for (const f of generatedFiles(dir)) {
+      if (names.has(f)) continue; // 例: 曲別化する前の全曲版は正本
+      const data = read(dir,f);
+      files[f] = sum(data);
+      fs.mkdirSync(path.dirname(path.join(stage,f)),{recursive:true});
+      fs.writeFileSync(path.join(stage,f),data);
+    }
+    fs.writeFileSync(path.join(stage,manifest),JSON.stringify({sha,files}));
+    try { fs.renameSync(stage,dest); }
+    catch (e) { if (!['ENOTEMPTY','EEXIST'].includes(e.code)) throw e; }
+  } finally { fs.rmSync(stage,{recursive:true,force:true}); }
+}
+function snapshot(sha) {
+  const dest = path.join(output,sha);
+  if (!fs.existsSync(dest)) {
+    const temp = fs.mkdtempSync(path.join(os.tmpdir(),'mh-inputs-'));
+    try {
+      const dir = path.join(temp,'src');
+      fs.mkdirSync(dir);
+      const names = new Set(buildAt(sha,dir,path.join(temp,'index')));
+      remember(sha,dir,names);
+    } finally { fs.rmSync(temp,{recursive:true,force:true}); }
+  }
+  const data = JSON.parse(read(dest,manifest));
+  assert.equal(data.sha,sha,'基点の版が違います');
+  for (const [f,hash] of Object.entries(data.files)) {
+    assert.ok(generated(f),'不正な生成物名 '+f);
+    assert.equal(sum(read(dest,f)),hash,'基点の生成物の破損 '+f);
+  }
+  return {dir:dest,files:new Set(Object.keys(data.files))};
+}
+function revision(ref) {
+  const sha = clock.commit(ref);
+  if (revisions.has(sha)) return revisions.get(sha);
+  const tracked = new Set(list(git(['ls-tree','-rz','--name-only',sha,'--',...runtime])));
+  const previous = clock.tracked(sha,clock.template) ? snapshot(sha) : {files:new Set()};
+  const has = f => tracked.has(f) || previous.files.has(f);
+  const get = f => {
+    if (previous.files.has(f)) return read(previous.dir,f);
+    if (tracked.has(f)) return git(['show',sha+':'+f]);
+    return false;
+  };
+  const split = clock.tracked(sha,'tools/mode/song-files/build.js');
+  for (const f of fixed) {
+    if (!split && f==='monster-hero/data/rhythm-list.js') continue;
+    assert.ok(has(f),'基点に配信ファイルがありません '+f+' '+sha);
+  }
+  const html = get('monster-hero/index.html').toString();
+  const line = html.match(/^var GAME_CHUNKS = (\[.*\]);$/m);
+  if (previous.files.size) assert.ok(line,'基点に分割したJSの表がありません');
+  if (line) for (const [chunk] of JSON.parse(line[1])) assert.ok(has('monster-hero/'+chunk),'基点の分割JSの不足 '+chunk);
+  const result = {sha,get,has,tracked,files:previous.files};
+  revisions.set(sha,result);
+  return result;
+}
+// 手書き部分と、作ったあとの実際の差の和集合。旧方式の追跡解除だけは画面の変更ではない。
+function differences(ref,otherRef) {
+  const base = revision(ref);
+  const other = otherRef ? revision(otherRef) : null;
+  const changed = new Set([
+    ...list(git(['diff','--no-renames','--name-only','-z',base.sha,...(other ? [other.sha] : []),'--',...runtime])),
+    ...(other ? [] : list(git(['ls-files','--others','--exclude-standard','-z','--',...runtime])))
+  ]);
+  const outputs = rev => [...rev.files,...[...rev.tracked].filter(generated)];
+  const both = new Set([...outputs(base),...(other ? outputs(other) : generatedFiles(root))]);
+  for (const f of both) {
+    const old = base.get(f);
+    const now = other ? other.get(f) : fs.existsSync(path.join(root,f)) && read(root,f);
+    if (old && now && old.equals(now)) changed.delete(f);
+    else changed.add(f);
+  }
+  return [...changed].sort();
+}
+function diffLines(ref,f) {
+  assert.ok(generated(f),'自動生成したファイルだけを指定してください');
+  const prev = revision(ref).get(f);
+  if (!prev || !fs.existsSync(path.join(root,f))) return null;
+  const temp = fs.mkdtempSync(path.join(os.tmpdir(),'mh-compare-'));
+  try {
+    const before = path.join(temp,'before');
+    fs.writeFileSync(before,prev);
+    const r = spawnSync('git',['diff','--no-index','--no-color','-U0','--',before,f],
+      {cwd:root,encoding:'utf8',maxBuffer:64<<20});
+    assert.ok(r.status===0 || r.status===1,'生成物の差分を取得できません '+f);
+    return r.stdout.split('\n');
+  } finally { fs.rmSync(temp,{recursive:true,force:true}); }
+}
+function readAt(ref,f) {
+  const sha=clock.commit(ref);
+  if (clock.tracked(sha,f)) return git(['show',sha+':'+f]);
+  const data = revision(sha).get(f);
+  if (!data) throw Error('比較元にありません '+sha+' '+f);
+  return data;
+}
+// 装飾の検査は style 要素だけを読む。本文は編集元と同じことを組み立て時にも確かめる。
+function htmlSourceAt(ref) {
+  const sha = clock.commit(ref);
+  const file = clock.tracked(sha,clock.template) ? clock.template : 'monster-hero/index.html';
+  return git(['show',sha+':'+file]).toString();
+}
+// 広い検査のまっさらな作業場所専用。普段の作業中の内容は控えに昇格させない。
+function prepareChecks() {
+  const sha = clock.commit('HEAD');
+  const input = [...runtime,'tools','supabase'];
+  const clean = () => {
+    assert.equal(clock.commit('HEAD'),sha,'組み立て中に先端が変わりました');
+    git(['diff','--exit-code','--quiet',sha,'--',...input]);
+    assert.equal(git(['ls-files','--others','--exclude-standard','-z','--',...input]).length,0,'未記録の入力があります');
+  };
+  clean();
+  assert.ok(clock.tracked(sha,clock.template),'移行前の版です');
+  assert.ok(!fs.existsSync(path.join(output,sha)),'既に控えがあります');
+  assert.ok([...fixed,'monster-hero/game'].every(f=>!fs.existsSync(path.join(root,f))),'前の出力が残っています');
+  buildVerified(sha,root); // 編集元からの生成と正規ビルドの照合
+  require('./site-release').verifyInputs();
+  clean();
+  remember(sha,root,new Set());
+  console.log('検査前の配信物を比較用にも保管',sha);
+}
+module.exports = {prepareChecks,revision,differences,generatedFiles,diffLines,readAt,htmlSourceAt};
