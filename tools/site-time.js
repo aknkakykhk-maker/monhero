@@ -7,7 +7,9 @@ const assert = require('node:assert/strict');
 const root = path.resolve(__dirname, '..');
 const template = 'tools/site-source.html';
 const version = 'monster-hero/version.json';
-const inputs = ['index.html', 'monster-hero', template];
+// Tailwind の設定とテーマも CSS の生成元。どちらかだけを直しても配信内容が変わる。
+const styles = ['tools/build-tailwind.js', 'tools/theme/halloween-theme-css.js'];
+const inputs = ['index.html', 'monster-hero', template, ...styles];
 const git = (...args) => execFileSync('git', args, {cwd:root, stdio:'pipe', encoding:'utf8', maxBuffer:64<<20}).trim();
 const commit = ref => git('rev-parse','--verify','--end-of-options',ref+'^{commit}');
 const tracked = (sha, file) => git('ls-tree','--name-only',sha,'--',file) === file;

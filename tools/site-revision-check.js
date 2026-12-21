@@ -72,6 +72,13 @@ try {
   assert.equal(clock.at(shipped),start+600);
   write('tools/doc.md','別の資料');
   assert.equal(clock.at(commit('資料のみ',start+700)),start+600);
+  fs.mkdirSync(name('tools/theme'));
+  write('tools/theme/halloween-theme-css.js','色の変換');
+  assert.equal(clock.at(commit('テーマだけ',start+730)),start+730);
+  write('tools/build-tailwind.js','設定');
+  assert.equal(clock.at(commit('CSS設定だけ',start+750)),start+750);
+  write('tools/other-check.js','検査');
+  assert.equal(clock.at(commit('検査だけ',start+780)),start+750);
   write(clock.template,template.replace('white','blue'));
   assert.equal(clock.at(commit('HTML',start+800)),start+800);
   write('index.html','別の入口');
