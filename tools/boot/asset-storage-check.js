@@ -1,4 +1,4 @@
-// 音源を Supabase の置き場(公開バケット game-audio)から読む道と、写す側(audio-sync)を確かめる。資料: docs/spec/AUDIO_STORAGE.md
+// 音源を Supabase の置き場(公開バケット game-assets)から読む道と、写す側(asset-sync)を確かめる。資料: docs/spec/ASSET_STORAGE.md
 //   ① 写す側: 取り込み元が固定・呼ぶ人は mode しか選べない・印の違う物は置かない・1回の量の上限・置いた物は写し直さない
 //   ② ゲーム(実ブラウザ・置き場は別の番号の口で真似る): 1回目は置き場から・2回目は通信0・中身は1バイトも違わない・
 //      もう持っている人は取り直さない・404/返事なし/途中で止まる/印が違う ときは同じ場所(GitHub Pages)へ戻る・どちらもだめでも固まらない
@@ -20,13 +20,13 @@ const bytesOf = (p) => fs.readFileSync(path.join(GAME, p));
 const sha = (b) => createHash('sha256').update(b).digest('hex');
 
 async function syncSide() {
-  console.log('① 写す側(audio-sync)');
-  const core = await import(pathToFileURL(path.join(ROOT, 'supabase/functions/audio-sync/core.js')).href);
-  const files = core.audioFiles(manifest);
+  console.log('① 写す側(asset-sync)');
+  const core = await import(pathToFileURL(path.join(ROOT, 'supabase/functions/asset-sync/core.js')).href);
+  const files = core.assetFiles(manifest);
   const all = Object.keys(manifest.files).filter((p) => p.startsWith('audio/'));
   check('一覧の音源が全部、写す対象に入る', new Set(all.map((p) => manifest.files[p].v)).size === files.length, `${all.length}本`);
-  check('形の合わない道筋・大きさは使わない', core.audioFiles({ files: { 'audio/../x.mp3': { v: 'a'.repeat(12), size: 1 }, 'images/a.png': { v: 'a'.repeat(12), size: 1 }, 'audio/a.mp3': { v: '../../etc', size: 1 }, 'audio/b.mp3': { v: 'b'.repeat(12), size: 1e9 } } }).length === 0);
-  check('ゲームと写す側で、試しの1曲が同じ', core.TRIAL === TRIAL && fs.readFileSync(path.join(GAME, 'src/parts/13-audio-source.jsx'), 'utf8').includes(`trial: Object.freeze(['${TRIAL}'])`));
+  check('形の合わない道筋・大きさは使わない', core.assetFiles({ files: { 'audio/../x.mp3': { v: 'a'.repeat(12), size: 1 }, 'images/a.png': { v: 'a'.repeat(12), size: 1 }, 'audio/a.mp3': { v: '../../etc', size: 1 }, 'audio/b.mp3': { v: 'b'.repeat(12), size: 1e9 } } }).length === 0);
+  check('ゲームと写す側で、試しの1曲が同じ', core.TRIAL === TRIAL && fs.readFileSync(path.join(GAME, 'src/parts/13-asset-source.jsx'), 'utf8').includes(`trial: Object.freeze(['${TRIAL}'])`));
   const store = new Map(), asked = [];
   let broken = null;
   const fetchImpl = async (url) => {
@@ -35,7 +35,7 @@ async function syncSide() {
     const p = decodeURI(url.slice(core.RAW.length));
     return new Response(broken === p ? Buffer.from('broken') : bytesOf(p));
   };
-  const deps = { fetchImpl, publicBase: 'https://example.invalid/', list: async (o, n) => [...store].slice(o, o + n).map(([name, size]) => ({ name, size })), upload: async (name, b) => { store.set(name, b.byteLength); } };
+  const deps = { fetchImpl, publicBase: 'https://example.invalid/', list: async (o, n) => [...store].slice(o, o + n).map(([name, size]) => ({ name, size })), upload: async (f, b) => { store.set(f.name, b.byteLength); } };
   const run = async (mode, more = {}) => (await core.runSync({ ...deps, mode, ...more })).json;
   check('mode が決まった3つ以外なら断り、何も取りに行かない', (await core.runSync({ ...deps, mode: 'https://x' })).status === 400 && asked.length === 0);
   const c = await run('check');
@@ -52,8 +52,8 @@ async function syncSide() {
   const before = asked.length; await run('all');
   check('そろったあとは一覧を見るだけ(写し直さない)', asked.length === before + 1);
   check('取りに行く先は、このリポジトリの main の monster-hero/ だけ', asked.every((u) => u.startsWith('https://raw.githubusercontent.com/aknkakykhk-maker/monhero/main/monster-hero/')));
-  const serve = fs.readFileSync(path.join(ROOT, 'supabase/functions/audio-sync/serve.js'), 'utf8');
-  check('入口: 合言葉を照らしてから写す・本文から読むのは mode だけ', serve.indexOf('audio_sync_token_ok') < serve.indexOf('runSync({') && [...serve.matchAll(/body\.(\w+)/g)].every((m) => m[1] === 'mode'));
+  const serve = fs.readFileSync(path.join(ROOT, 'supabase/functions/asset-sync/serve.js'), 'utf8');
+  check('入口: 合言葉を照らしてから写す・本文から読むのは mode だけ', serve.indexOf('asset_sync_token_ok') < serve.indexOf('runSync({') && [...serve.matchAll(/body\.(\w+)/g)].every((m) => m[1] === 'mode'));
 }
 
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.css': 'text/css', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.mp3': 'audio/mpeg', '.mp4': 'video/mp4' };
@@ -98,15 +98,15 @@ async function gameSide() {
   const open = async (context, more = {}) => {
     const page = await context.newPage();
     page.on('pageerror', (e) => errors.push(String(e)));
-    if (more) await page.addInitScript((t) => { window.__mhAudioSourceTest = t; }, { ...test, ...more });
+    if (more) await page.addInitScript((t) => { window.__mhAssetSourceTest = t; }, { ...test, ...more });
     await page.goto(`${base}index.html`, { waitUntil: 'load' });
-    await page.waitForFunction(() => typeof MH_AUDIO_NET !== 'undefined' && typeof ASSET_CACHE !== 'undefined' && navigator.serviceWorker.controller, null, { timeout: 90000 });
+    await page.waitForFunction(() => typeof MH_ASSET_NET !== 'undefined' && typeof ASSET_CACHE !== 'undefined' && navigator.serviceWorker.controller, null, { timeout: 90000 });
     await page.waitForTimeout(1500); // 起動のときに鳴らす曲を読み終える
     near.length = 0; far.length = 0;
     return page;
   };
   const read = (page, p) => page.evaluate(async ([src, key]) => {
-    const t = performance.now(), b = await MH_AUDIO_NET.fetchBytes(src, key), ms = performance.now() - t;
+    const t = performance.now(), b = await MH_ASSET_NET.fetchBytes(src, key), ms = performance.now() - t;
     if (!b) return { ms, sha: null };
     const d = new Uint8Array(await crypto.subtle.digest('SHA-256', b));
     return { ms, sha: Array.from(d, (x) => x.toString(16).padStart(2, '0')).join('') };
@@ -129,14 +129,14 @@ async function gameSide() {
     check('1回目: 演奏の曲を置き場から1回だけ読んで鳴らせる', r.got === true && far.length === 1 && far[0].method === 'GET' && near.length === 0, `置き場 ${far.length}・同じ場所 ${near.length}・${r.ms}ms`);
     check('読んだ物が端末にたまる(事前ダウンロードと同じ鍵)', await cached(page, TRIAL));
     await page.waitForTimeout(500);
-    check('読んだ数を、曲の印だけで知らせる', reports.some((x) => x.p_ok.includes(manifest.files[TRIAL].v)) && reports.every((x) => Object.keys(x).sort().join() === 'p_ng,p_ok'));
+    check('読んだ数を、曲の印だけで知らせる', reports.some((x) => x.p_ok.includes(`${manifest.files[TRIAL].v}.mp3`)) && reports.every((x) => Object.keys(x).sort().join() === 'p_ng,p_ok'));
     await page.close(); page = await open(c1);
     r = await play(page, song);
     check('2回目(開き直したあと): 通信0', r.got === true && far.length + near.length === 0, `置き場 ${far.length}・同じ場所 ${near.length}・${r.ms}ms`);
     check('中身は1バイトも違わない', (await read(page, TRIAL)).sha === sha(bytesOf(TRIAL)));
     if (JP) check('日本語の名前の音源も読める', (await read(page, JP)).sha === sha(bytesOf(JP)) && far.length === 1 && await cached(page, JP));
     far.length = 0;
-    const two = await page.evaluate(async ([p, k]) => { const [a, b] = await Promise.all([MH_AUDIO_NET.fetchBytes(p, k), MH_AUDIO_NET.fetchBytes(p, k)]); return a !== b && a.byteLength === b.byteLength; }, [small[3], manifest.files[small[3]].v]);
+    const two = await page.evaluate(async ([p, k]) => { const [a, b] = await Promise.all([MH_ASSET_NET.fetchBytes(p, k), MH_ASSET_NET.fetchBytes(p, k)]); return a !== b && a.byteLength === b.byteLength; }, [small[3], manifest.files[small[3]].v]);
     check('同時に2か所から頼まれても取るのは1回で、別々の写しを渡す', two && far.length === 1);
     await c1.close();
 
@@ -186,6 +186,17 @@ async function gameSide() {
     check('つながらなかったあとは休み、曲ごとに待たせない', far.length === 1 && rest.sha === null && rest.ms < 300, `試した数 ${far.length}・2曲目の待ち ${Math.round(rest.ms)}ms`);
     await c5.close();
 
+    // まとめて読んだときの知らせは、サーバーが受け取る上限(40本)で分ける
+    farMode = 'ok'; reports.length = 0;
+    const c7 = await browser.newContext();
+    page = await open(c7);
+    reports.length = 0;
+    const many = Object.keys(manifest.files).filter((p) => p.startsWith('audio/se-')).slice(0, 60);
+    await page.evaluate((list) => Promise.all(list.map(([p, v]) => MH_ASSET_NET.fetchBytes(p, v))), many.map((p) => [p, manifest.files[p].v]));
+    await page.waitForTimeout(1200);
+    check('知らせは1回40本までに分け、数は落とさない', reports.every((x) => x.p_ok.length <= 40) && reports.flatMap((x) => x.p_ok).length === many.length, `${many.length}本を${reports.length}回`);
+    await c7.close();
+
     farMode = 'ok'; reportReply = 'false';
     const c6 = await browser.newContext();
     page = await open(c6);
@@ -199,7 +210,7 @@ async function gameSide() {
 }
 
 (async () => {
-  const src = fs.readFileSync(path.join(GAME, 'src/parts/13-audio-source.jsx'), 'utf8');
+  const src = fs.readFileSync(path.join(GAME, 'src/parts/13-asset-source.jsx'), 'utf8');
   check('読み先の切り替えは1か所で、決まった3つのどれか', (src.match(/^\s*mode: '(pages|trial|supabase)',$/gm) || []).length === 1);
   await syncSide();
   await gameSide();

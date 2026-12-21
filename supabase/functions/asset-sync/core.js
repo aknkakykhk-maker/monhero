@@ -1,4 +1,4 @@
-// 音源を写す中身。通信と置き場は外から渡す(検査 tools/audio/audio-storage-check.js が偽物で動かす)。
+// 音源を写す中身。通信と置き場は外から渡す(検査 tools/boot/asset-storage-check.js が偽物で動かす)。
 //
 // ・取り込み元はこのリポジトリの main の monster-hero/ だけ(下の RAW)。呼ぶ人は mode しか選べない
 //     check … 何も書かず、足りない物を数える。試しの1曲が外からどう読めるかも見る
@@ -6,7 +6,9 @@
 //     all   … 足りない物を写す。1回の呼び出しで BATCH_BYTES までで、残りの数を返す(何回か呼ぶ)
 // ・置き場の名前は中身の印(sha256 の先頭12桁).mp3。一覧(asset-manifest.json)の印・大きさと中身が合った物だけ置く。
 //   中身が変われば別の名前になるので、置いた物を書き換えない(大きさの違う壊れた物だけ置き直す)。古い物は消さず、数だけ返す
-export const BUCKET = "game-audio";
+// 写してよい種類。絵・動画へ広げるときは、ここと置き場の allowed_mime_types とゲームの MH_ASSET_KINDS に足す
+export const KINDS = [{ re: /^audio\/[^/\\]+\.mp3$/, ext: "mp3", type: "audio/mpeg" }];
+export const BUCKET = "game-assets";
 export const FOLDER = "v1";
 export const RAW = "https://raw.githubusercontent.com/aknkakykhk-maker/monhero/main/monster-hero/";
 export const TRIAL = "audio/bgm-monster-hero-theme.mp3";
@@ -22,13 +24,15 @@ const hashKey = async (bytes) => {
   return Array.from(d, (b) => b.toString(16).padStart(2, "0")).join("");
 };
 
-// 一覧から、写す音源だけを取り出す(形の合わない行は使わない)
-export function audioFiles(manifest) {
+// 一覧から、写す種類の物だけを取り出す(形の合わない行は使わない)
+export function assetFiles(manifest) {
   const byName = new Map();
   for (const [path, f] of Object.entries((manifest && manifest.files) || {})) {
-    if (!/^audio\/[^/\\]+\.mp3$/.test(path) || !f || !/^[0-9a-f]{12}$/.test(f.v)) continue;
+    const kind = KINDS.find((k) => k.re.test(path));
+    if (!kind || !f || !/^[0-9a-f]{12}$/.test(f.v)) continue;
     if (!Number.isInteger(f.size) || f.size <= 0 || f.size > MAX_FILE) continue;
-    byName.set(`${f.v}.mp3`, { path, name: `${f.v}.mp3`, v: f.v, size: f.size });
+    const name = `${f.v}.${kind.ext}`;
+    byName.set(name, { path, name, type: kind.type, v: f.v, size: f.size });
   }
   return [...byName.values()];
 }
@@ -61,7 +65,7 @@ export async function runSync({ mode, fetchImpl, list, upload, publicBase, now =
   const started = now();
   const res = await fetchImpl(`${RAW}asset-manifest.json`);
   if (!res.ok) return { status: 502, json: { ok: false, error: "manifest" } };
-  const files = audioFiles(await res.json());
+  const files = assetFiles(await res.json());
   if (!files.length) return { status: 502, json: { ok: false, error: "manifest" } };
   const have = await listAll(list);
   const missing = files.filter((f) => have.get(f.name) !== f.size);
@@ -86,7 +90,7 @@ export async function runSync({ mode, fetchImpl, list, upload, publicBase, now =
       if (!got.ok) throw new Error("fetch");
       const bytes = await got.arrayBuffer();
       if (bytes.byteLength !== f.size || (await hashKey(bytes)) !== f.v) throw new Error("hash");
-      await upload(f.name, bytes, have.has(f.name));
+      await upload(f, bytes, have.has(f.name));
       added++; addedBytes += f.size;
     } catch (e) { failed.push({ path: f.path, reason: String(e && e.message) }); }
   }

@@ -428,9 +428,9 @@ const Audio_ = (() => {
     const key = AUDIO_CACHE_KEYS[url];
     return key ? `${url}?v=${key}` : url;
   };
-  // 音源の中身を取る口(ここだけ)。先に Supabase の置き場(13-audio-source.jsx)、だめなら今までどおり GitHub Pages の同じファイル
+  // 音源の中身を取る口(ここだけ)。先に Supabase の置き場(13-asset-source.jsx)、だめなら今までどおり GitHub Pages の同じファイル
   const fetchAudioBytes = async (url, signal) => {
-    const far = typeof MH_AUDIO_NET !== 'undefined' ? await MH_AUDIO_NET.fetchBytes(url, AUDIO_CACHE_KEYS[url]) : null;
+    const far = typeof MH_ASSET_NET !== 'undefined' ? await MH_ASSET_NET.fetchBytes(url, AUDIO_CACHE_KEYS[url]) : null;
     if (far) return far;
     const res = await fetch(audioUrlWithKey(url), { cache: 'force-cache', signal });
     if (!res.ok) throw new Error(`audio fetch failed: ${res.status}`);

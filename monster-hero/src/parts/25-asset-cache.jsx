@@ -80,8 +80,8 @@ const ASSET_CACHE = (() => {
   const absKey = (path, v) => new URL(keyOf(encodeURI(path), v), window.location.href).href;
   const stripVersion = (src) => String(src || '').split('?')[0];
 
-  // 1つ取ってくる。音源は Supabase の置き場から先に(13-audio-source.jsx。使わないとき・だめなときは null)、それ以外は今までどおり
-  const fetchFile = async (path, v) => (path.startsWith('audio/') && await MH_AUDIO_NET.fetchResponse(path, v))
+  // 1つ取ってくる。置き場に置いた種類(いまは音源)は Supabase の置き場から先に(13-asset-source.jsx。使わないとき・だめなときは null)、それ以外は今までどおり
+  const fetchFile = async (path, v) => (await MH_ASSET_NET.fetchResponse(path, v))
     || fetch(keyOf(encodeURI(path), v), { headers: { 'x-mh-prefetch': '1' } });
 
   const ensureManifest = () => {
