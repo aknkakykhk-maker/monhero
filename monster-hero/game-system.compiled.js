@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 9c8627dc6b321f9b
+// source-sha256: 6b33f374b9058934
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -307801,6 +307801,11 @@ const MSX_CSS = `
 .msx.land .v-p1bar>.v-tabs button{padding:4px 10px}
 .msx.land .v-p1bar>.msx-pt{flex:1 1 0;margin-top:0;flex-wrap:nowrap}
 .msx.land .v-p1bar .msx-pt-c{display:none}
+/* 小さい横画面では検索と並べ替えに1行使う。分類と同じ行では検索欄がアイコンより細くなる。 */
+@container (max-width:760px){
+  .msx.land .v-body.p1 .v-p1bar{flex-wrap:wrap}
+  .msx.land .v-body.p1 .v-p1bar>.v-tabs{flex:1 1 100%}
+}
 .msx.land .v-p1lg{display:none}
 .msx .v-p1grow .v .w{white-space:nowrap}
 .msx .v-body.p1.few .v-p1main{flex:none}
@@ -308615,6 +308620,10 @@ const MSX_CSS = `
 /* 横画面・大きい文字で中身が縦にあふれるときは、本体の中で送れるようにする(下のボタンは貼りつけて残す) */
 .msx.land .v-body,.msx.s320 .v-body{overflow-y:auto;overscroll-behavior:contain}
 .msx.land .v-ft{position:sticky;bottom:0;z-index:3}
+/* イッサ博士の選択肢は決定ボタンの上でスクロールさせる。札の下端で決定が押されるのを防ぐ。 */
+.msx.land .v-body:has(>.msx-is-six){grid-template-rows:max-content minmax(88px,1fr) max-content}
+.msx.land .v-body>.msx-is-six{min-height:0;overflow-y:auto;overscroll-behavior:contain;align-content:start}
+.msx.land .msx-is-six+.v-ft{position:static}
 .msx .v-inp{padding-top:0;padding-bottom:0}.msx .v-inp input{min-height:44px;align-self:stretch}
 .msx .v-ft,.msx.land .v-ft{height:auto;min-height:48px;padding-top:2px;padding-bottom:2px}
 /* 育成中の道。選択とアニメは残し、短い画面でも行動を選べる高さを守る */
@@ -311665,7 +311674,7 @@ function MsxMonDetail({
     }, "適性が高い間合いほど、その間合いの技がよく当たる")) : null, all.length ? React.createElement("div", {
       className: "msx-md-cap msx-md-tcap",
       "data-msx-md-tcap": true
-    }, "技", React.createElement("small", null, Array.isArray(known) ? '覚えた技' : '初めから使える技', " ", all.filter(has).length, "/", all.length), React.createElement("button", {
+    }, "技", React.createElement("small", null, Array.isArray(known) ? '覚えた技' : '最初の技', " ", all.filter(has).length, "/", all.length), React.createElement("button", {
       type: "button",
       className: "msx-md-legb",
       "aria-expanded": legOpen,
