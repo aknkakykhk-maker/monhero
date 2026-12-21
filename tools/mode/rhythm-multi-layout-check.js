@@ -116,7 +116,7 @@ const overflowing = (page, rootSel) => page.evaluate((sel) => {
 
     // ===== ① モードえらび =====
     // 回転(端末は縦のまま、アプリが画面を90度回して横長に描く)も測る。向きの指定が縦画面のほうへ効くので、崩れ方が違う
-    for (const [w, h, rotated] of [[390, 844], [375, 667], [844, 390], [667, 375], [750, 370], [390, 716, true], [375, 667, true]]) {
+    for (const [w, h, rotated] of [[390, 844], [375, 667], [844, 390], [667, 375], [750, 370], [390, 716, true], [375, 667, true], [320, 568]]) {
       await A.setViewportSize({ width: w, height: h });
       await A.evaluate((on) => RHYTHM_VIEW_ROTATION.set(on ? 90 : 0), !!rotated);
       await A.waitForTimeout(rotated ? 900 : 500);
@@ -164,7 +164,27 @@ const overflowing = (page, rootSel) => page.evaluate((sel) => {
       });
       check(`モード選び ${rotated ? `回転(${w}×${h})` : `${w}×${h}`}: 助手の吹き出しがソロライブの板の中に出る`, line);
       // ★立ち絵とコメントは重ならない(コメントは絵の下に出る。2026-10-04・ユーザー指摘「助手コメントが助手に被ってる」)
-      const apart = await A.evaluate(() => {
+      // 立ち姿は一言の表情で変わる(開くたびに抽選)ので、全助手の、モード選びで出る表情を1枚ずつ差し替えて全部測る(2026-12-22)
+      const poses = await A.evaluate(() => {
+        const art = document.querySelector('[data-mode-v2-hero-stand]');
+        if (!art) return [];
+        const found = new Set([art.getAttribute('src')]);
+        for (const who of ASSISTANTS) for (let i = 0; i < 300; i++) { const l = pickAssistantLine('rhythmModeSelect', null, 10, who.id); if (l) found.add(assistantFullImage(who, l.e || 'happy')); }
+        return [...found];
+      });
+      const overlaps = [];
+      // 「練習中」の助手の顔は時刻で出たり出なかったりして、板の上の余白が変わる。両方の状態を作って測る
+      for (const visitors of [false, true]) {
+      await A.evaluate((on) => {
+        const stage = document.querySelector('[data-mode-v2-solo-stage]'); if (!stage) return;
+        stage.querySelectorAll('[data-check-visitors]').forEach((el) => el.remove());
+        stage.querySelectorAll('[data-mode-v2-hero-visitors],[data-check-hidden]').forEach((el) => { el.removeAttribute('data-mode-v2-hero-visitors'); el.setAttribute('data-check-hidden', ''); el.style.display = 'none'; });
+        if (on) { const el = document.createElement('div'); el.setAttribute('data-mode-v2-hero-visitors', ''); el.setAttribute('data-check-visitors', ''); el.style.visibility = 'hidden'; stage.appendChild(el); }
+      }, visitors);
+      await A.waitForTimeout(150);
+      for (const pose of poses.length ? poses : [null]) {
+      if (pose) await A.evaluate(async (src) => { const art = document.querySelector('[data-mode-v2-hero-stand]'); if (!art) return; art.src = src; try { await art.decode(); } catch (_) {} await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); }, pose);
+      const apartOne = await A.evaluate(() => {
         const art = document.querySelector('[data-mode-v2-hero-stand]');
         const bubble = document.querySelector('[data-rhythm-mode-assistant-line]');
         if (!art || !bubble) return '(絵かコメントが無い)';
@@ -186,7 +206,8 @@ const overflowing = (page, rootSel) => page.evaluate((sel) => {
           // object-fit:contain/cover の置き方を考えて、画像の画素を絵の箱の中の位置へ写す
           const sc = fit === 'cover' ? Math.max(a0.width / W, a0.height / H) : fit === 'fill' ? null : Math.min(a0.width / W, a0.height / H);
           const sx = sc == null ? a0.width / W : sc, sy = sc == null ? a0.height / H : sc;
-          const ox = a0.left + (a0.width - W * sx) / 2, oy = a0.top + (a0.height - H * sy) / 2;
+          const [px0, py0] = getComputedStyle(art).objectPosition.split(' ').map((v) => (v.endsWith('%') ? parseFloat(v) / 100 : 0.5));
+          const ox = a0.left + (a0.width - W * sx) * px0, oy = a0.top + (a0.height - H * sy) * py0;
           // #10280(社長の直し)は「足元は一言の吹き出しの後ろに入る」作り。長い台詞では一言が手やスカートにもかかるが、それも #10280 の作りどおり
           //   (2026-12-21 窓口の判断・社長に朝確かめる。変えるなら別の PR)。顔は隠さないこと:
           //   見えている画素の上端〜下端を絵の高さとして、一言にかかる画素が上から FACE_TO 割(顔)より下だけにあるかを見る
@@ -203,6 +224,16 @@ const overflowing = (page, rootSel) => page.evaluate((sel) => {
           return from >= FACE_TO ? '' : `コメントが絵の顔にかかっている(絵の上から ${Math.round(from * 100)}% の所から・画素 ${hit} 点)`;
         } catch (e) { return `コメントが絵に重なっている(重なり ${Math.round(w)}×${Math.round(h)}px・画素は読めない)`; }
       });
+      if (apartOne) overlaps.push(`${String(pose).split('/').pop().split('?')[0]}${visitors ? '(練習中あり)' : ''}: ${apartOne}`);
+      }
+      }
+      // 作った状態を元に戻す
+      await A.evaluate(() => {
+        const stage = document.querySelector('[data-mode-v2-solo-stage]'); if (!stage) return;
+        stage.querySelectorAll('[data-check-visitors]').forEach((el) => el.remove());
+        stage.querySelectorAll('[data-check-hidden]').forEach((el) => { el.removeAttribute('data-check-hidden'); el.setAttribute('data-mode-v2-hero-visitors', ''); el.style.display = ''; });
+      });
+      const apart = overlaps.length ? `${overlaps.length}/${poses.length * 2}通り — ${overlaps.slice(0, 3).join(' / ')}` : '';
       check(`モード選び ${rotated ? `回転(${w}×${h})` : `${w}×${h}`}: 助手のコメントが立ち絵の顔に重ならない`, apart === '', apart);
     }
     // 回転は、端末が縦の大きさのうちに戻す(横の大きさで戻すと、戻ったことにならないことがある)

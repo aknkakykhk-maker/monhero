@@ -35,6 +35,12 @@
 // 迷ったら「公開初日に遊ぶ人がこれを読んで意味が分かるか」で決める。
 const CHANGELOG = [
   {
+    date: "2026-12-22 08:21", type:'fix', group:'rhythm', title:'モンヒロビートのモード選びで、助手の顔が一言に隠れないようになりました', status:'new',
+    items:[
+      '画面の幅が狭いときや横向きで、長い一言が出ると、助手の立ち絵の顔にかかることがありました。顔が隠れないように、立ち絵の位置を合わせます。',
+    ],
+  },
+  {
     date: "2026-12-22 06:51", seenAliases:['update-5v9jol'], type:'update', group:'rhythm', title:'モンヒロビートを続けて遊ぶときのメモリと「月蝕」の描画を軽くしました', status:'new', helpId:'rhythm-options',
     items:[
       '■曲を続けて遊ぶとき',

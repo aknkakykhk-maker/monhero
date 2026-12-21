@@ -3367,6 +3367,77 @@ const rhythmModeStandFacePlace = (face, box, natH) => {
     top: `max(calc(min(${F} * ${eyeK.toFixed(4)}, 100cqh - ${F} * ${(1 + R.lowBelow).toFixed(2)}) - ${F} * ${(eyeI / faceI).toFixed(4)}), calc(100cqh - ${F} * ${(1 / faceI).toFixed(4)}))` };
 };
 const RHYTHM_MODE_CQ_OK = typeof window !== 'undefined' && !!window.CSS && typeof window.CSS.supports === 'function' && window.CSS.supports('width', '1cqh');
+// モード選びのソロライブの板の立ち絵。一言が長いと板が縦に伸びて立ち絵も大きくなり、ポーズによっては吹き出しが顔にかかる
+//   (幅の狭い画面。2026-12-22 rhythm-multi-layout-check)。かかるときだけ、足りない分だけ上へ寄せる(頭が切れる分は少し縮める)。
+//   足元は今までどおり吹き出しの後ろ(#10280)。顔＝見えている絵の上から40%(検査と同じ決め方)
+const RHYTHM_MODE_HERO_FACE = 0.4;
+const RHYTHM_MODE_HERO_INK = new Map(); // 絵ごとの「見えている部分の上端・下端」(絵の高さを1とした位置)
+const rhythmModeHeroInk = (img) => {
+  const key = img.currentSrc || img.src;
+  if (RHYTHM_MODE_HERO_INK.has(key)) return RHYTHM_MODE_HERO_INK.get(key);
+  let ink = null;
+  try {
+    const h = 200, w = Math.max(1, Math.round(h * img.naturalWidth / img.naturalHeight));
+    const canvas = document.createElement('canvas'); canvas.width = w; canvas.height = h;
+    const g = canvas.getContext('2d'); g.drawImage(img, 0, 0, w, h);
+    const d = g.getImageData(0, 0, w, h).data;
+    let top = -1, bottom = -1;
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (d[(y * w + x) * 4 + 3] > 24) { if (top < 0) top = y; bottom = y + 1; break; }
+    if (top >= 0) ink = [top / h, bottom / h];
+  } catch (_) { /* 画素が読めないときは寄せない(今までの置き方のまま) */ }
+  RHYTHM_MODE_HERO_INK.set(key, ink);
+  return ink;
+};
+// 板の中の位置(offset をたどるので、画面を回していても向きが変わらない)
+const rhythmModeHeroBox = (el, stage) => {
+  let left = 0, top = 0;
+  for (let e = el; e && e !== stage; e = e.offsetParent) { left += e.offsetLeft; top += e.offsetTop; }
+  return { left, top, width: el.offsetWidth, height: el.offsetHeight };
+};
+const rhythmModeHeroFit = (img) => {
+  const stage = img && img.closest('[data-mode-v2-solo-stage]');
+  if (!stage) return;
+  ['top', 'bottom', 'height', 'width', 'max-width', 'mask-image', '-webkit-mask-image'].forEach((k) => img.style.removeProperty(k));
+  const line = stage.querySelector('[data-rhythm-mode-assistant-line]');
+  if (!line || !img.complete || !img.naturalHeight) return;
+  const ink = rhythmModeHeroInk(img);
+  if (!ink) return;
+  const box = rhythmModeHeroBox(img, stage), say = rhythmModeHeroBox(line, stage);
+  const scale = Math.min(box.width / img.naturalWidth, box.height / img.naturalHeight); // object-fit:contain・右下寄せ
+  const w = img.naturalWidth * scale, h = img.naturalHeight * scale;
+  if (say.left + say.width <= box.left + box.width - w) return; // 吹き出しが絵まで届いていない
+  const inkTop = box.top + box.height - h + ink[0] * h, inkH = (ink[1] - ink[0]) * h;
+  const need = inkTop + RHYTHM_MODE_HERO_FACE * inkH - (say.top - 2);
+  if (need <= 0) return;
+  const head = 6; // 頭の上に残す余白
+  const parentTop = box.top - img.offsetTop;
+  img.style.bottom = 'auto';
+  // 寄せると絵の下端(体の切れ目)が板の中に出るので、下の端だけぼかす
+  ['mask-image', '-webkit-mask-image'].forEach((k) => img.style.setProperty(k, 'linear-gradient(to bottom, #000 calc(100% - 28px), transparent)'));
+  if (need <= inkTop - head) {
+    img.style.top = `${box.top - parentTop - need}px`;
+    img.style.height = `${box.height}px`;
+    return;
+  }
+  const k = Math.max(0.6, Math.min(1, (say.top - 2 - head) / (RHYTHM_MODE_HERO_FACE * inkH)));
+  img.style.top = `${head - ink[0] * h * k - parentTop}px`;
+  img.style.height = `${h * k}px`;
+  img.style.width = `${w * k}px`;
+  img.style.maxWidth = 'none';
+};
+function RhythmModeHeroStand({ src }) {
+  const ref = React.useRef(null);
+  // 一言の出し入れ・差し替えでも測り直すので、描くたびに合わせる
+  React.useLayoutEffect(() => { rhythmModeHeroFit(ref.current); });
+  React.useLayoutEffect(() => {
+    const img = ref.current, stage = img && img.closest('[data-mode-v2-solo-stage]');
+    if (!stage || typeof ResizeObserver !== 'function') return undefined;
+    const observer = new ResizeObserver(() => rhythmModeHeroFit(img));
+    observer.observe(stage);
+    return () => observer.disconnect();
+  }, []);
+  return <img ref={ref} data-mode-v2-hero-stand data-rhythm-mode-assistant-art src={src} alt="" draggable={false} onLoad={(e) => rhythmModeHeroFit(e.currentTarget)}/>;
+}
 function ModeSelectAssistantPanel({ assistant, showArt, showComment, onToggle, artCorner = null }) {
   // 絵の縦横の比(読み込んでから分かる)。分かるまでは、いつもの幅で出す
   const [artRatio, setArtRatio] = React.useState(null);
@@ -5526,7 +5597,7 @@ function RhythmMultiScreenBody({ profile, songs, difficultiesOf, difficultyList,
                   <span aria-hidden="true" className="mode-hero-target">›</span>
                   <span data-mode-v2-hero-copy><b className="block font-black leading-tight">ソロライブ</b><small className="block font-black leading-tight">ひとりで好きな曲を演奏</small></span>
                   {ms.assistant && ms.showArt && ms.assistant.image
-                    ? <img data-mode-v2-hero-stand data-rhythm-mode-assistant-art src={ms.assistant.image} alt="" draggable={false} /> : null}
+                    ? <RhythmModeHeroStand src={ms.assistant.image}/> : null}
                 </button>
                 {ms.multi && beatAssistants.length > 0 && ms.assistant && ms.showArt && (
                   <div data-mode-v2-hero-visitors data-rhythm-beat-art-corner>
