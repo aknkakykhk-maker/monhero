@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 78fcba4d5f7c3cfa
+// generated-sha256: 04a412c43c7e1fc3
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -5895,7 +5895,7 @@ const DEFAULT_RHYTHM_SETTINGS = Object.freeze({
   fx:Object.freeze({}),
   // ノーツの色の組と記念ステージ(2026-11-07 本オープンの目玉 B5・社長「4つとも入れる」)。新しい項目なので、保存値に無い人はいまの見た目で補う。
   //   notePalette … RHYTHM_NOTE_PALETTES(data/rhythm-mode.js)の id / stageTheme … RHYTHM_STAGE_THEME_CHOICES の id。既定は NONE
-  notePalette:'STANDARD', laneStyle:'ECLIPSE', stageTheme:'NONE',
+  notePalette:'STANDARD', laneStyle:typeof RHYTHM_INITIAL_LANE_STYLE==='undefined'?'ECLIPSE':RHYTHM_INITIAL_LANE_STYLE, stageTheme:'NONE',
   // ノーツの形(2026-11-07)。新しい項目なので、保存値に無い人はいまの形(STANDARD)で補う
   noteShape:'STANDARD',
   // みんなで対戦のライブでは、演出を「軽さ優先」にそろえる(2026-10-03・ユーザー指示「マルチは演出量をデフォで下げたほうがいい」)。
@@ -23666,7 +23666,7 @@ const SB_WRITE_RPCS = Object.freeze(['card_battle_pvp_report', 'rhythm_beat_rank
   // 個人杯のごほうび・参加費・主催仲間(99-card-cup-prize。2026-10-31)
   'card_cup_deposit', 'card_cup_join_pay', 'card_cup_claim', 'card_cup_prize_set', 'card_cup_cohost_invite', 'card_cup_cohost_answer', 'card_cup_cohost_remove',
   // モンサクのランキング・事件簿のランキング(2026-12-05 r1205-006: 撮影の道具の試しの記録が β2 のランキングに80件入っていた)
-  'monsuc_rank_submit', 'monsuc_rank_submit_beta2', 'monsuc_rank_submit_beta3', 'xmas_novel_rank_submit',
+  'monsuc_rank_submit', 'monsuc_rank_submit_beta2', 'monsuc_rank_submit_beta3', 'monsuc_rank_submit_beta4', 'xmas_novel_rank_submit',
   // クラウドに預ける「比べて書く」(2026-12-11 r1211-014・26-cloud-auth.jsx)
   'cloud_save_put', 'cloud_save_forget', 'cloud_handoff_put', 'cloud_handoff_take',
   // ビートクエストのランキング(2026-12-12 ビート部・supabase/migrations/202612120001_beat_quest_rank.sql)
@@ -27824,6 +27824,7 @@ const RhythmViewOptionsSheet=({value,onChange,onClose,onCopyPlay=null,closeLabel
     {v.noteSeEnabled!==false&&num('noteSeVolume','叩く音の音量',0,RHYTHM_NOTE_SE_VOLUME_MAX,1,1,10,{suffix:'%'})}
     <h4 className={head}>見た目</h4>
     {seg('laneStyle','描画方式',RHYTHM_LANE_STYLE_CHOICES)}
+    <p className={sub} style={JA_WRAP_STYLE}>{jaWrap('「月蝕」は長いスライドに合わせて道が傾きます。止めるときは「月蝕（固定）」を選んでください。')}</p>
     {seg('stageTheme','背景の絵',stageChoices,stageChoices.some(([id])=>id===v.stageTheme)?v.stageTheme:'NONE')}
     {seg('notePalette','ノーツの色',RHYTHM_NOTE_PALETTE_CHOICES)}
     {seg('noteShape','ノーツの形',RHYTHM_NOTE_SHAPE_CHOICES)}
@@ -28396,10 +28397,7 @@ const RhythmOptions=({value,onSave,onBack,onCalibrate=null,onLineAdjust=null,cal
   const toggle=(key,text='出す')=>lamp(key,text,'',true);
   // onPick … 選んだ直後に呼ぶ(タップ音の種類は、選んだその場で鳴らして聞き比べられるようにする)
   // 6つ(タップ音のセット)は3つずつ2段。5つ並べると1つだけ次の段へこぼれる
-  const choiceHint=(key,id)=>{
-    if(key==='laneStyle'&&id==='ECLIPSE'&&!rhythmEclipseCanMove(draft))return '今の設定では道は傾きません';
-    return RHYTHM_OPTION_CHOICE_HINTS[key]?.[id];
-  };
+  const choiceHint=(key,id)=>RHYTHM_OPTION_CHOICE_HINTS[key]?.[id];
   const segments=(key,items,onPick=null,selected=draft[key])=><div data-rhythm-option-segments={key}><div className={`grid ${items.length===4&&items.some(([,text])=>String(text).length>=4)?'grid-cols-2 [&>button:nth-child(2n)]:border-r-0 [&>button:nth-child(-n+2)]:border-b [&>button:nth-child(-n+2)]:border-b-white/10':items.length===6?'grid-cols-3 [&>button:nth-child(3n)]:border-r-0 [&>button:nth-child(-n+3)]:border-b [&>button:nth-child(-n+3)]:border-b-white/10':items.length===8?'grid-cols-4 [&>button:nth-child(4n)]:border-r-0 [&>button:nth-child(-n+4)]:border-b [&>button:nth-child(-n+4)]:border-b-white/10':items.length>=5?'grid-cols-5':items.length>=4?'grid-cols-4':items.length===2?'grid-cols-2':'grid-cols-3'} overflow-hidden rounded-xl border border-[#55618a]`}>{items.map(([id,text])=><button type="button" key={id} data-rhythm-option-choice={`${key}:${id}`} aria-pressed={selected===id} onClick={()=>{set(key,id);if(onPick)onPick(id);}} className={`break-keep border-r border-white/10 ${items.length>=5?'px-0 tracking-tight':'px-1'} text-[11px] font-black leading-tight last:border-r-0 ${wide?'min-h-[38px]':'min-h-[44px]'} ${selected===id?'bg-[#151b30] text-[#fde047] shadow-[inset_0_0_0_2px_#fde047,inset_0_3px_0_rgba(0,0,0,.45)]':'bg-[#2a3350] text-slate-200'}`}>{text}</button>)}</div>{choiceHint(key,selected)&&<p data-rhythm-option-choice-hint={key} className="mt-1.5 text-[11px] font-bold leading-snug text-amber-100/90" style={JA_WRAP_STYLE}>{jaWrap(choiceHint(key,selected))}</p>}</div>;
   // HELL の設定の選び方(segments と同じ見た目で、下書き hellDraft を書き換える)
   const hellSegments=(name,items)=><div className={`grid ${items.length===2?'grid-cols-2':'grid-cols-3'} overflow-hidden rounded-xl border border-[#55618a]`}>{items.map(([id,text])=><button type="button" key={id} data-rhythm-option-choice={`hell-${name}:${id}`} aria-pressed={hellDraft[name]===id} onClick={()=>{setHellDraft(cur=>({...cur,[name]:id}));setMessage('');}} className={`border-r border-white/10 px-1 text-[11px] font-black leading-tight last:border-r-0 ${wide?'min-h-[38px]':'min-h-[44px]'} ${hellDraft[name]===id?'bg-[#151b30] text-[#fde047] shadow-[inset_0_0_0_2px_#fde047,inset_0_3px_0_rgba(0,0,0,.45)]':'bg-[#2a3350] text-slate-200'}`}>{text}</button>)}</div>;
@@ -28736,7 +28734,7 @@ const RhythmOptions=({value,onSave,onBack,onCalibrate=null,onLineAdjust=null,cal
 {!wide&&<h3 className={favHead}>まとめて決める</h3>}
 <div className={wide?`mt-1 ${grid}`:`mt-3 ${grid}`}>
 {field('描画方式',segments('laneStyle',RHYTHM_LANE_STYLE_CHOICES),
-              '標準の「月蝕」は、光と影で地上と空中を描き分けます。「月蝕（固定）」なら視点を止められます。軽量モードや演出量「最小」でも視点は固定です。「クラシック」で以前の見た目に戻せます。判定やスコアは同じです。',{wideFull:true})}
+              '「月蝕」は光と影で地上と空中を描き分け、長いスライドに合わせて道が傾きます。軽量モードや演出の自動調整でも傾きは残ります。「月蝕（固定）」なら光と影を残して視点を止められます。「クラシック」で以前の見た目に戻せます。判定やスコアは同じです。',{wideFull:true})}
 {/* 見た目のおまかせ(2026-09-27)。見た目の設定が増えたので、1回押せばまとめて切り替わるようにする。細かい調整はこの下でできる */}
 {field('見た目のおまかせ',<div data-rhythm-look-presets>
               {/* 見本の絵(その見た目で演奏しているところ)を押して選ぶ。押す前に見比べられる。横向きは高さが足りないので絵を出さない */}
@@ -29157,13 +29155,15 @@ const RhythmLyricZoomView=({src,onClose,label='歌詞カード'})=>{
 //   ① 1行のまま maxPx → minPx まで1pxずつ小さくする / ② 入らなければ lines 行まで折る(また maxPx から小さくする)
 //   ③ それでも入らないときだけ、最後の行を「…」にする(本当に収まらないとき)
 // 測り直すのは、文字・置き場所の幅・高さが変わったとき。字の大きさは要素の style に直に入れる(描き直しを待たない)
-const useRhythmFitText=(ref,{text,maxPx,minPx,lines=2,maxH=0})=>{
+const useRhythmFitText=(ref,{text,maxPx,minPx,lines=2,maxH=0,tighten=false})=>{
   const [fit,setFit]=React.useState({px:maxPx,lines:1,clip:false});
   const measure=React.useCallback(()=>{
     const el=ref.current;
     if(!el||!el.clientWidth)return;
     const keep={fontSize:el.style.fontSize,whiteSpace:el.style.whiteSpace,clamp:el.style.webkitLineClamp,display:el.style.display};
     const restore=()=>{el.style.fontSize=keep.fontSize;el.style.whiteSpace=keep.whiteSpace;el.style.webkitLineClamp=keep.clamp;el.style.display=keep.display;};
+    const spacing=el.style.letterSpacing;
+    if(tighten&&spacing)el.style.letterSpacing='';
     el.style.webkitLineClamp='unset';el.style.display='block';
     const fits=(px,n)=>{
       el.style.fontSize=`${px}px`;
@@ -29175,10 +29175,19 @@ const useRhythmFitText=(ref,{text,maxPx,minPx,lines=2,maxH=0})=>{
     for(let n=1;n<=Math.max(1,lines)&&!found;n++){
       for(let px=maxPx;px>=minPx;px--){if(fits(px,n)){found={px,lines:n,clip:false};break;}}
     }
+    // 鑑賞の長い曲名が最小の字でも2行に収まらないときだけ、字の間を少し詰める。
+    // 曲や幅が変わったときは上で間隔を戻してから測り、収まる曲の字は変えない。
+    if(!found&&tighten&&lines>1){
+      for(const gap of ['-0.02em','-0.04em','-0.05em']){
+        el.style.letterSpacing=gap;
+        if(fits(minPx,lines)){found={px:minPx,lines,clip:false,gap};break;}
+      }
+    }
+    if(tighten)el.style.letterSpacing=spacing;
     restore();
     const next=found||{px:minPx,lines:Math.max(1,lines),clip:true};
-    setFit(prev=>prev.px===next.px&&prev.lines===next.lines&&prev.clip===next.clip?prev:next);
-  },[ref,maxPx,minPx,lines,maxH]);
+    setFit(prev=>prev.px===next.px&&prev.lines===next.lines&&prev.clip===next.clip&&prev.gap===next.gap?prev:next);
+  },[ref,maxPx,minPx,lines,maxH,tighten]);
   React.useLayoutEffect(()=>{measure();},[measure,text]);
   useEffect(()=>{
     const el=ref.current;
@@ -29191,6 +29200,7 @@ const useRhythmFitText=(ref,{text,maxPx,minPx,lines=2,maxH=0})=>{
     return()=>ro.disconnect();
   },[measure]);
   const style={fontSize:`${fit.px}px`,whiteSpace:fit.lines===1?'nowrap':'normal',overflow:'hidden'};
+  if(fit.gap)style.letterSpacing=fit.gap;
   if(fit.clip){
     if(fit.lines===1)style.textOverflow='ellipsis';
     else{style.display='-webkit-box';style.WebkitBoxOrient='vertical';style.WebkitLineClamp=String(fit.lines);}
@@ -32625,7 +32635,7 @@ const rhythmListenFlagWrite=(key,on)=>{try{if(typeof localStorage!=='undefined')
 const RhythmListenSongTitle=({song,difficulty,isLandscape,mv=null})=>{
   const ref=React.useRef(null);
   const text=`♪ ${rhythmSongFullName(song)}`;
-  const {fit,style}=useRhythmFitText(ref,{text,maxPx:isLandscape?13:14,minPx:9,lines:2});
+  const {fit,style}=useRhythmFitText(ref,{text,maxPx:isLandscape?13:14,minPx:9,lines:2,tighten:true});
   return <div data-rhythm-listen-songbox className="flex min-w-0 flex-1 flex-col items-start gap-1">
     <div ref={ref} data-rhythm-hud-song data-rhythm-listen-title-fit={fit.clip?'clip':`${fit.px}px/${fit.lines}`} className="block w-full min-w-0 font-black text-slate-100"
       style={{...style,lineHeight:'1.25',textShadow:'0 1px 4px rgba(2,6,23,.92)'}}>{text}</div>
@@ -33092,10 +33102,8 @@ const RhythmTapTest=({song,difficulty,settings:settingsIn,bestRecord,monsterEntr
   // 道とノーツは描画方式で、背景の絵は別の選択で決める。MVやクエスト専用の画面はそのまま。
   const eclipse=!listenMv&&!questBack&&rhythmEclipseOn(settings);
   const moonBackdrop=!listenMv&&!questBack&&rhythmMoonBackdrop(settings);
-  // 軽量・最小・動きを減らす設定・判定調整中は静止。端末が演出の自動調整に入った場合も傾きを外す。
-  const [eclipseStillByLoad,setEclipseStillByLoad]=useState(false);
-  const eclipseMove=eclipse&&!eclipseStillByLoad&&canvasNotes&&!calibrating&&(!lineAdjust||previewHands)&&
-    rhythmEclipseCanMove(settings)&&!(settings.autoEffectDown!==false&&effectCap>0);
+  // 自動調整の前の描画方式を使う。判定位置を合わせる画面は静止し、鑑賞・見本は演奏とそろえる。
+  const eclipseMove=eclipse&&canvasNotes&&!calibrating&&(!lineAdjust||previewHands)&&rhythmEclipseCanMove(settingsBase);
   const eclipseCam=useMemo(()=>eclipseMove?rhythmEclipseCamera(chart?.notes):null,[eclipseMove,chart]);
   const eclipseCamRef=useRef(null);eclipseCamRef.current=eclipseCam;
   React.useLayoutEffect(()=>eclipseCam?RHYTHM_VIEW_ROTATION.bindLaneCamera(eclipseCam):undefined,[eclipseCam]);
@@ -34388,13 +34396,9 @@ if(settingsLiveRef.current.autoEffectDown!==false&&stepEffectCapRef.current){con
     const lateNow=RHYTHM_TOUCH_BRIDGE.lateCount(),lateBurst=rhythmTouchFixOn('lateInputEffectDown')&&lateNow-(ae.late||0)>=RHYTHM_TOUCH_FIX_LATE_BURST;ae.late=lateNow;
     if(ae.settle>0)ae.settle--;
     else if(!qualityFirst&&((ae.frames>=RHYTHM_AUTO_QUALITY_MIN_FRAMES&&ae.slow/ae.frames>RHYTHM_AUTO_QUALITY_SLOW_RATIO)||lateBurst)){
-      // 標準の演出は最初から光などが切れていて、下げる段が残っていない。
-      // この場合も月蝕の傾きはこの演奏だけ止める。次の曲へ持ち越す段は変えない。
-      const capped=stepEffectCapRef.current(),stopCamera=!capped&&!!eclipseCamRef.current;
-      if(stopCamera){setEclipseStillByLoad(true);setEffectCapNotice(v=>v+1);}
-      if(capped||stopCamera){
+      if(stepEffectCapRef.current()){
         ae.settle=1;
-        RHYTHM_PERF.autoStep(lateBurst?'演出(タッチの遅れ)':'演出',stopCamera?'月蝕の傾き':RHYTHM_AUTO_EFFECT_STEP_LABELS[rhythmAutoEffectMemory.level-1]||'',ae.slow,ae.frames);
+        RHYTHM_PERF.autoStep(lateBurst?'演出(タッチの遅れ)':'演出',RHYTHM_AUTO_EFFECT_STEP_LABELS[rhythmAutoEffectMemory.level-1]||'',ae.slow,ae.frames);
       }
     }
     ae.start=frameNowMs;ae.frames=0;ae.slow=0;}}
@@ -95230,6 +95234,7 @@ const XmasSpecial = ({onClose,onSpecialBgm}) => {
   const n = chapter+1;
   const rows = book?.[chapter][1];
   const i = rows && line<rows.length ? line : 0;
+  const clearPortraits=!rows || i===rows.length-1 || xmasPortraitSceneStarts[n]?.includes(i) || !xmasVisible(rows[i],n,progress);
   const [body,who,scene,,se] = rows?.[i] || [];
   const cg = xmasCuts[n]?.find(([a,b])=>i>=a && i<=b)?.[2]
     || xmasIchikaCgCuts[n]?.find(([a,b])=>i>=a && i<b)?.[2];
@@ -95291,43 +95296,79 @@ const XmasSpecial = ({onClose,onSpecialBgm}) => {
       .fl-choices{display:grid;gap:10px;width:min(90%,340px);flex-shrink:0;text-align:center}
       .fl-frame{position:absolute;inset:0;overflow:hidden;z-index:-1}
       .fl-frame>img{width:100%;height:100%;object-fit:cover}
-      .fl-actor{position:absolute;bottom:17%;height:67%;aspect-ratio:2/3;left:48%;transform:translateX(-50%)}
-      .fl-actor>img,.fl-pet img{position:absolute;width:100%;height:100%;object-fit:contain}
-      .fl-pet{position:absolute;width:min(60vw,42vh);aspect-ratio:1;bottom:21%;right:-3%}
-      /* 立ち絵が増える段落だけ、本文と見出しの残りの高さを舞台に渡す。本文は元のボタンのまま。 */
+      /* 縦横とも一段の舞台。透過枠ではなく、絵の足元を同じ床の奥行に合わせる。 */
       .fl-cast-frame{display:contents}
       .fl-cast-frame>img{position:absolute;inset:0;z-index:-1}
-      .fl-guest-stage{pointer-events:none;display:grid;position:relative;isolation:isolate;flex:1;min-height:0;min-width:0;
-        width:100%;max-width:860px;align-self:center;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);
-        gap:2px 4px;padding:clamp(12px,3vh,30px) 2px 20px}
-      .fl-guest-stage[data-seats="1"]{grid-template-columns:1fr}
-      .fl-seat{min-width:0;min-height:0;position:relative;display:grid;place-items:center;container-type:size}
-      .fl-guest img{position:absolute;inset:0;width:100%!important;height:100%!important;object-fit:contain;object-position:center bottom;display:block;transform:none!important}
-      .fl-seat>.fl-actor,.fl-seat>.fl-pet{position:relative;inset:auto!important;transform:none!important;max-width:100%;max-height:100%}
-      .fl-seat>.fl-actor{width:100%;width:min(100cqw,66.667cqh);height:auto;aspect-ratio:2/3}
-      .fl-seat>.fl-pet{width:100%;width:min(100cqw,100cqh);height:auto;aspect-ratio:1}
-      .fl-seat>.fl-actor>img,.fl-seat>.fl-pet>img{inset:0}
+      .fl-guest-stage{pointer-events:none;display:flex;justify-content:center;position:relative;isolation:isolate;flex:1;min-height:0;min-width:0;
+        width:100%;max-width:780px;align-self:center;gap:clamp(0px,1vw,10px);padding:clamp(26px,6vh,58px) 3% var(--floor-gap,22px)}
+      .fl-guest-stage[data-floor="open"]{--floor-gap:17px}
+      .fl-guest-stage[data-floor="room"]{--floor-gap:13px}
+      .fl-guest-stage[data-floor="room"][data-seats="1"]{padding-right:24%}
+      .fl-guest-stage[data-floor="dining"][data-seats="1"]{padding-left:22%}
+      .fl-seat{min-width:0;min-height:0;height:100%;position:relative;flex:0 1 var(--slot,152px);container-type:size}
+      .fl-seat-human{--slot:224px}
+      .fl-seat-rabbit{--slot:140px}
+      .fl-seat-rabbit.fl-seat-grown{--slot:208px}
+      .fl-seat:nth-child(even){--depth:clamp(3px,1vh,9px)}
+      .fl-guest-stage[data-carry="mua"]>.fl-seat-human{--slot:156px}
+      .fl-guest-stage[data-carry="mua"]>.fl-seat-rabbit{--slot:44px;--rise:min(43cqh,132px);z-index:1}
+      .fl-guest-stage[data-carry="mua"]>.fl-seat-rabbit>.fl-figure{left:-34px;--size:78px;width:min(78px,23vmin,max(0px,100cqh - var(--rise,0px) - var(--depth,0px)))}
+      .fl-guest-stage[data-carry="golem"]{display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr)}
+      .fl-guest-stage[data-carry="golem"]>.fl-seat{grid-area:1/1}
+      .fl-guest-stage[data-carry="golem"]>.fl-guest>.fl-figure{--size:min(54vmin,204px)}
+      .fl-guest-stage[data-carry="golem"]>.fl-seat-human,.fl-guest-stage[data-carry="golem"]>.fl-seat-rabbit{--rise:min(65cqh,32vmin,122px);z-index:1}
+      .fl-guest-stage[data-carry="golem"]>.fl-seat-human>.fl-figure{left:calc(50% - 10vmin);--size:clamp(28px,9vmin,42px)}
+      .fl-guest-stage[data-carry="golem"]>.fl-seat-rabbit>.fl-figure{left:calc(50% + 10vmin);--size:clamp(40px,13vmin,54px)}
+      .fl-seat[data-ground="free"]{--rise:8cqh}
+      .fl-seat[data-ground="held"]{--rise:25cqh}
+      .fl-seat[data-ground="table"]{--rise:min(55cqh,clamp(48px,calc(46vh - 128px),265px))}
+      .fl-seat[data-ground="table"]>.fl-figure{--size:104px}
+      .fl-seat[data-ground="chair"]{--rise:clamp(28px,10vh,84px)}
+      .fl-seat[data-ground="lap"]{--rise:23cqh}
+      .fl-seat[data-ground="soar"]{--rise:min(68cqh,36vmin,175px);z-index:1}
+      .fl-seat>.fl-figure{position:absolute;left:50%;bottom:calc(var(--depth,0px) + var(--rise,0px));aspect-ratio:var(--ar,1);
+        width:min(100cqw,var(--size,100cqw),calc(max(0px,100cqh - var(--rise,0px) - var(--depth,0px))*var(--ar,1)));
+        transform:translate(-50%,var(--foot,0%))}
+      .fl-seat-human>.fl-figure{--ar:.666667;--foot:1%}
+      .fl-seat-rabbit>.fl-figure{--size:132px;--foot:5.8%}
+      .fl-seat-grown>.fl-figure{--ar:.666667;--size:176px;--foot:1%}
+      .fl-seat-dra>.fl-figure{--ar:1;--size:clamp(58px,19vmin,116px);--foot:7%}
+      .fl-seat[data-ground="held"]>.fl-figure{--size:100px}
+      .fl-actor>img,.fl-pet>img,.fl-guest-art img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center bottom;display:block}
+      .fl-actor>img:not(:first-child){inset:auto}
+      .fl-guest-art img{width:100%!important;height:100%!important;transform:none!important}
+      .fl-seat[data-ground="floor"]::before{content:"";position:absolute;bottom:calc(var(--depth,0px) - 6px);left:50%;
+        width:min(66%,84px);height:12px;transform:translateX(-50%);background:radial-gradient(ellipse,#080d1760,transparent 70%);pointer-events:none}
       .mh-flower .fl-cast-frame~button.fl-page,.mh-flower .fl-cast-frame~button.fl-page:active{flex:none;position:static;transform:none;overflow:visible}
       .fl-cast-frame~.fl-page:before{content:"";position:absolute;inset:0}
-      @media(orientation:portrait){
-        .fl-guest-stage[data-seats="3"]>.fl-seat:first-child{grid-column:span 2}
-      }
       @media(orientation:landscape){
-        .fl-guest-stage{grid-auto-flow:column;grid-template-columns:none;grid-auto-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);padding:3px min(7vw,60px) 16px}
+        .fl-frame>.fl-story-bg{object-position:var(--floor-frame,50% 94%)}
+        .fl-guest-stage{gap:clamp(12px,3vw,30px);padding-top:28px}
+        .fl-seat[data-ground="table"]{--rise:min(50cqh,22vh,86px)}
+        .fl-guest-stage[data-floor="room"][data-seats="1"]{padding-right:30%}
       }
-      @media(prefers-reduced-motion:no-preference){.fl-guest>img,.fl-guest>span{animation:flIn .2s ease-out}}
+      @media(orientation:portrait){
+        .fl-frame>.fl-story-bg{object-position:var(--portrait-frame,50% 50%)}
+        /* 手前の床が本文に隠れる背景だけ、立ち絵とは別に画角を床側へ寄せる。 */
+        .fl-frame>.fl-story-bg[data-floor="room"],.fl-frame>.fl-story-bg[data-floor="dining"],.fl-frame>.fl-story-bg[data-floor="hall"]{
+          height:calc(100% - var(--floor-pan,0px));mask-image:linear-gradient(#000 92%,transparent)
+        }
+        .fl-story-bg[data-floor="room"]{--floor-pan:clamp(64px,15vh,132px)}
+        .fl-story-bg[data-floor="dining"]{--floor-pan:clamp(28px,8vh,66px)}
+        .fl-story-bg[data-floor="hall"]{--floor-pan:clamp(14px,4vh,34px)}
+      }
+      @media(prefers-reduced-motion:no-preference){.fl-guest-art>img,.fl-guest-art>span{animation:flIn .2s ease-out}}
       .mh-flower .fl-page{flex:1;min-height:0;display:flex;align-items:end;justify-content:center;padding:0;background:none;border:0;box-shadow:none;transform:none}
       .fl-paper{width:min(100%,740px);background:linear-gradient(110deg,#101c38f7,#172f52ef);border:2px solid var(--ink,#94aed1);box-shadow:0 4px 10px #03061c88;border-radius:16px;padding:14px 18px;text-align:left;font-size:clamp(15px,4.2vw,18px);line-height:1.65;min-height:128px;text-shadow:0 1px 2px #000}
       .fl-paper b{display:table;color:#10162a;background:var(--ink);padding:2px 14px;border-radius:16px;font-size:13px;margin:-28px 0 9px;box-shadow:0 2px 4px #131d38}
       .fl-paper small{float:right;color:#ffdf9a}
       @media(orientation:landscape){
         .fl-cover{flex-direction:row;gap:14px}.fl-cover>img{width:63%;max-height:100%}.fl-choices{width:32%;gap:6px}
-        .fl-pet{right:18%;bottom:23%;width:52vh}.fl-actor{height:80%;left:40%;bottom:14%}
         .fl-paper{min-height:84px;padding:12px 16px;font-size:16px;line-height:1.5}
       }
     `}</style>
     {unsaved && <div role="alert">この端末にしおりを保存できません</div>}
-    {!hide && <header>
+    {(!hide || (!cg && !showInsert)) && <header aria-hidden={hide||undefined} style={hide?{visibility:'hidden'}:undefined}>
       <button onClick={()=>reading ? setReading(false) : index ? setIndex(false) : onClose()}>← {reading||index?'表紙':'イベント'}へ</button>
       {reading ? <>
         <span>{book[chapter][0].split('「')[0]}</span>
@@ -95351,12 +95392,13 @@ const XmasSpecial = ({onClose,onSpecialBgm}) => {
           </>}
         </div>
       </div> : <>
-        {!showInsert && <XmasIllustration {...{n,i,scene,who,body,cg,hide}}/>}
+        {!showInsert && <XmasIllustration {...{n,i,scene,who,body,cg,hide,clearPortraits}}/>}
         <button className={'fl-page'+(showInsert?' fl-has-insert'+(hide?' fl-insert-only':''):'')} aria-label={hide?'文章に戻る':'次へ'} onClick={()=>hide?setHide(false):move(1)}>
           {insertFile && <span key={insertFile} className="fl-insert-sheet" style={showInsert?undefined:{display:'none'}}>
             <img ref={bindInsertImage} src={insertFile} alt="" decoding="async" onLoad={onInsertLoad}/>
           </span>}
-          {!hide && <span className="fl-paper" key={i} style={{'--ink':who.includes('心の声')?'#ade5ff':who==='みゅあ'?'#ffbdd7':who?'#fdd78a':'#97b6d6'}}>
+          {/* 通常場面は絵だけ見る時も本文の高さを残し、立ち絵の足を床から動かさない。CG・挿絵の全画面表示は従来どおり。 */}
+          {(!hide || (!cg && !showInsert)) && <span className="fl-paper" key={i} aria-hidden={hide||undefined} style={{visibility:hide?'hidden':undefined,'--ink':who.includes('心の声')?'#ade5ff':who==='みゅあ'?'#ffbdd7':who?'#fdd78a':'#97b6d6'}}>
             <small>{i===rows.length-1?'表紙へ':'▼'}</small>
             {who && <b>{who.replace('*','')}</b>}{body}
           </span>}
@@ -95588,24 +95630,79 @@ const xmasSpecialDraArt=(costume,mood)=>{
 const xmasGuestSpans = [null,
   [[32,37,"Suezo"],[38,82,"Golem"],[115,125,"Illumine,Dreamy"]], // 1
   [[26,55,"Metalner"],[76,78,"Metalner"],[119,136,"Metalner"],[268,293,"Metalner"],[314,320,"Metalner"]], // 2
-  [[2,5,"Iblis"],[6,65,"Iblis,Ark"],[76,99,"Ark,Iblis"],[198,203,"Ark,Iblis"],[204,238,"Iblis"],[243,268,"Ark,Iblis"],[278,278,"Iblis"],[291,295,"Iblis"]], // 3
+  [[2,5,"Iblis"],[6,65,"Iblis,Ark"],[76,99,"Ark,Iblis"],[198,203,"Ark,Iblis"],[204,238,"Iblis"],[243,268,"Ark,Iblis"]], // 3
   [[85,152,"Suezo"],[161,245,"Golem"],[253,283,"Illumine,Dreamy"],[284,352,"Illumine,Dreamy"]], // 4
   [[12,16,"Iblis"]], // 5
   [[19,26,"Metalner"],[117,120,"Iblis"],[154,181,"Iblis"],[183,192,"Metalner,Iblis"],[238,240,"Golem"],[395,399,"Iblis"],[417,426,"Iblis"],[427,429,"Iblis,Metalner"]], // 6
-  [[7,16,"Metalner"],[17,17,"Iblis,Metalner"],[18,24,"Metalner"],[29,36,"Suezo"],[41,42,"Suezo"],[60,60,"Suezo"],[62,72,"Illumine,Dreamy"],[105,148,"Illumine,Dreamy"],[166,167,"Iblis"],[194,215,"Iblis"],[245,250,"Iblis"]], // 7
+  [[7,16,"Metalner"],[17,17,"Iblis,Metalner"],[18,24,"Metalner"],[29,36,"Suezo"],[41,42,"Suezo"],[60,60,"Suezo"],[62,69,"Illumine,Dreamy"],[105,148,"Illumine,Dreamy"],[166,167,"Iblis"],[194,215,"Iblis"],[245,250,"Iblis"]], // 7
   [[8,17,"Iblis"],[106,137,"Iblis"],[225,230,"Iblis"],[244,247,"Iblis"],[307,312,"Iblis"]], // 8
   [[77,81,"Iblis"],[82,94,"Iblis"],[96,105,"Iblis"],[140,147,"Iblis"],[180,184,"Dino"],[190,210,"Dino"],[282,294,"Dino"]], // 9
   [[4,23,"Dino"],[36,42,"Dino"],[43,45,"Illumine,Dino"],[46,48,"Metalner,Dino"],[49,50,"Orihime,Dino"],[51,53,"KenshiMocchi,Dino"],[79,80,"Ark"],[82,86,"Illumine,Dino"],[87,105,"KenshiMocchi,Dino"],[106,112,"Dino"],[113,117,"KenshiMocchi,Dino"],[118,122,"Dino"],[123,123,"Illumine,Dino"],[124,125,"Orihime,Dino"],[133,192,"Dino"],[196,203,"Golem,Dino"],[204,211,"Golem,Suezo"],[323,323,"Orihime"],[325,325,"KenshiMocchi"],[326,326,"Metalner,Illumine"]], // 10
   [[10,19,"Dino"],[35,38,"Dino,KenshiMocchi"],[39,39,"Illumine,Orihime"],[40,40,"Golem"],[52,57,"Illumine"],[58,64,"Metalner"],[65,65,"KenshiMocchi,Dino"],[66,72,"Golem"],[121,131,"Golem,Dino"],[132,144,"Suezo,Dino"],[145,148,"Suezo,Dino"],[149,154,"Dino"],[155,162,"Golem,Dino"],[163,177,"Dino"],[179,182,"Dino"],[183,185,"KenshiMocchi,Dino"],[191,198,"Dino"],[204,218,"Illumine,Dino"],[219,224,"Orihime,Dino"],[225,241,"Dino"],[250,252,"Illumine,Dino"],[253,258,"Orihime,Dino"],[259,279,"Dino"],[280,286,"Dino"],[287,288,"KenshiMocchi,Dino"],[289,290,"Illumine,Dino"],[291,302,"Dino"],[303,303,"KenshiMocchi"]], // 11
-  [[62,75,"Ark"],[169,203,"Iblis"],[214,216,"Metalner"],[217,225,"Dino"],[234,236,"Golem"],[245,246,"Iblis"],[269,275,"Iblis"]], // 12
-  [[16,18,"Iblis"],[34,36,"Iblis"],[75,112,"Iblis"],[113,125,"Iblis"]], // 13
+  [[62,73,"Ark"],[169,203,"Iblis"],[214,216,"Metalner"],[217,225,"Dino"],[234,236,"Golem"],[245,246,"Iblis"],[269,275,"Iblis"]], // 12
+  [[75,112,"Iblis"],[113,125,"Iblis"]], // 13
   [[2,30,"Ark"],[31,43,"Ark"],[47,53,"Ark"],[54,60,"Ark"],[97,100,"Ark"],[101,109,"Ark"]], // 14
 ];
 function xmasGuestIds(n,i) {
   const span=xmasGuestSpans[n]?.find(([start,end])=>start<=i && i<=end);
   return span?span[2].split(','):[];
 }
-function XmasIllustration({n,i,scene,who,body,cg,hide}) {
+// 正式脚本【場面】の直後に表示する本文番号（0始まり）。同じ名前の場面も別カット。
+const xmasPortraitSceneStarts = [null,
+  [0,11,96,128], // 1
+  [0,16], // 2
+  [0,66,240,270,302], // 3
+  [0,9,45,84,153,247,284,353,362], // 4
+  [0,81,145,191,226,260,283,294], // 5
+  [0,51,59,144,193,379], // 6
+  [0,29,68,103,156,171,216,223,230,239], // 7
+  [0,32,105,146,231,248,307,313,322], // 8
+  [0,28,56,77,82,95,106,125,151,211,319], // 9
+  [0,57,81,212], // 10
+  [0], // 11
+  [0,35,62,74,85,99,140,161,205,247], // 12
+  [0,11,73], // 13
+  [0,31,44,61,74,80,97,101,114,146,158,190,206,220], // 14
+];
+// 画面上に本人がいる区間（両端含む）。呼び声・伝聞・窓の向こうだけでは登場させない。
+// これは在場の制限。ここでも元の表示キュー・姿・表情はそのまま使う。
+const xmasRabbitOnScene = [null,
+  [[0,10],[128,189]], // 1
+  [[18,327]], // 2
+  [[68,239],[270,301],[306,311]], // 3
+  [[0,361]], // 4
+  [[0,144],[260,282],[294,384]], // 5
+  [[0,429]], // 6
+  [[0,69],[105,250]], // 7
+  [[0,306],[308,308],[313,344]], // 8
+  [[28,76],[151,337]], // 9
+  [[0,352]], // 10
+  [[0,332]], // 11
+  [[0,275]], // 12
+  [[73,125]], // 13
+  [[3,230]], // 14
+];
+// 画面外からの台詞や追跡の声。本文・台詞表示は変えず、話者を目の前に立たせない。
+const xmasOffscreenSpeaker = {
+  1:[141],2:[12],3:[284,285,293],14:[66,70,190,199,208,210,213],
+};
+// 白いふちではなく、既存画像の不透明部分の下端から測った割合。浮く姿は床に影を置かない。
+const xmasGuestFoot = {
+  Ark:[1,20.7], Iblis:[1,21.4], Golem:[1,9.9], Suezo:[1,10.7], KenshiMocchi:[1,4.5],
+  Metalner:[.63,0], Dino:[.83,0], Dreamy:[.70,0], Illumine:[.86,0], Orihime:[.87,0],
+};
+function xmasRabbitGround(n,i) {
+  if (n===4 && i>=194 && i<242) return 'held'; // ゴーレムの手から肩へ
+  if ((n===5 && i>=354 && i<385) || (n===6 && i>=51 && i<84) ||
+      (n===8 && i>=194 && i<231) || (n===12 && i>=3 && i<35)) return 'held';
+  if (n===7 && i>=173 && i<216) return 'lap';
+  if (n===6 && i>=163 && i<193) return 'chair';
+  if ((n===9 && i>=61 && i<77) || (n===14 && i>=158 && i<190)) return 'table'; // 処置台
+  if (n===11 && i>=262 && i<=263) return 'soar'; // ディノの頭上に回る
+  if (n===11 && (i>=11 && i<=13 || i>=45 && i<=48 || i>=265 && i<280)) return 'free';
+  return 'floor';
+}
+function XmasIllustration({n,i,scene,who,body,cg,hide,clearPortraits}) {
   const costume=(n===6 && i>=18)||n===7;
   const cast={'みゅあ':'mua','あつ':'atsu','きき':'kiki','きゅうこ':'kyuko','ソラシド':'sorashido','ももすけ':'momosuke','えるびん':'erubin','ドラ':'dra'};
   const gesture=xmasSpecialGestures[n]?.[i];
@@ -95613,7 +95710,7 @@ function XmasIllustration({n,i,scene,who,body,cg,hide}) {
   const moods=xmasSpecialExpressions[n] || {};
   const mood=gesture?.[1] || (id && Object.keys(moods).find(key=>moods[key].includes(i))) || 'normal';
   // ホームの着替えに関係なく、物語で指定された服の全身画を使う。
-  const actor=who==='イッサ博士'?'images/success/issa-hakase.png':
+  const actor=clearPortraits || xmasOffscreenSpeaker[n]?.includes(i)?null:who==='イッサ博士'?'images/success/issa-hakase.png':
     // ドラは全身画の表が無いので、助手の記録(絵の置き場・名前の頭)から立ち絵を組み立てる(パスを直書きしない)
     id==='dra'?xmasSpecialDraArt(costume,mood):
     id?assistantFullBodyImageOf(id+(costume?'_santa':''),mood):null;
@@ -95628,29 +95725,51 @@ function XmasIllustration({n,i,scene,who,body,cg,hide}) {
   const form=n===11 && i===247?'sword':xmasForm(n,i);
   const small=form==='halo'||form==='flowers';
   const face=small && xmasSpecialRabbitFaces[n]?.find(([start,end])=>i>=start && i<=end)?.[2];
-  const rabbit=who.includes('心の声')||/うさぎ|みゅアーク/.test(body)||
+  const rabbitCue=who.includes('心の声')||/うさぎ|みゅアーク/.test(body)||
     (n===1?(i<11||i>=150):n===9?(i<77||i>=151&&i<211):n===13?i>=73:n!==10||i>210);
+  const rabbit=!clearPortraits && rabbitCue && xmasRabbitOnScene[n]?.some(([start,end])=>start<=i && i<=end);
   // この台本に出るのは固定のNPC。所持一覧から同じ種族を探して別個体の色を借りない。
-  const guests=cg?[]:xmasGuestIds(n,i).map(sp=>ALL_PLAYER_MONSTERS[sp]||UPCOMING_MONSTER_DRAFTS[sp]).filter(mon=>mon?.imgUrl);
-  const onStage=guests.length>0;
-  const Stage=onStage?'div':React.Fragment, Seat=onStage?'div':React.Fragment;
+  const guests=cg || clearPortraits?[]:xmasGuestIds(n,i).map(sp=>ALL_PLAYER_MONSTERS[sp]||UPCOMING_MONSTER_DRAFTS[sp]).filter(mon=>mon?.imgUrl);
   const seats=guests.length+Number(!!actor)+Number(rabbit);
-  const seatProps=onStage?{className:'fl-seat'}:{};
+  const onStage=!cg && seats>0;
+  const floor=bg==='dark_void'?'void':bg==='xmas_guest_room'?'room':bg==='xmas_dining'?'dining':
+    /snowfield|mountain_road|plaza/.test(bg)?'open':bg==='lab'?'lab':'hall';
+  const backdropStyle={
+    '--portrait-frame':floor==='dining'?'86% 50%':floor==='room'?'43% 50%':objectPosition,
+    '--floor-frame':floor==='room'?'50% 100%':floor==='dining'?'58% 100%':
+      floor==='lab'?(/処置室/.test(scene)?'56.6% 48%':(objectPosition?.split(' ')[0] || '50%')+' 80%'):undefined,
+    filter:'brightness(.77)',
+  };
+  const actorGround=floor==='void'||id==='dra'?'free':id==='kiki'&&n===4&&i>=222&&i<242?'held':'floor';
+  const rabbitGround=floor==='void'?'free':xmasRabbitGround(n,i);
+  const carrier=rabbit && rabbitGround==='held' && (
+    actor && id==='mua'?'mua':n===4 && guests[0]?.id==='Golem'?'golem':undefined
+  ) || undefined;
   return <div className={onStage?'fl-frame fl-cast-frame':'fl-frame'}>
     {cg && !hide && <div className="fl-glow" style={{backgroundImage:'url('+xmasArt(cg)+')'}}/>}
     {cg?<img key={cg} src={xmasArt(cg)} alt="" style={{objectFit:'contain',height:hide?'100%':'84%',filter:n===7?'saturate(.58)':'none'}}/>:<>
-      <img src={background} alt="" style={{objectPosition,filter:'brightness(.77)'}}/>
-      <Stage {...(onStage?{className:'fl-guest-stage','data-seats':seats}:{})}>
-      {actor && <Seat {...seatProps}><div className="fl-actor" style={{left:rabbit?'34%':'50%'}}>
-        <img src={actor} alt=""/>
-        {bracelet&&<img src={xmasArt('bracelet')} alt="" style={xmasSpecialBraceletStyle(costume,mood)}/>}
-      </div></Seat>}
-      {rabbit && <Seat {...seatProps}><div className={small?'fl-pet':'fl-actor'} style={actor?{left:'72%',transform:'translateX(-50%)'}:{left:'50%',transform:'translateX(-50%)'}}>
-        <img key={form} src={xmasArt(form)} alt=""/>
-        {small && face && <XmasSpecialRabbitFace face={face}/>}
-      </div></Seat>}
-      {guests.map(mon=><div key={mon.id} className="fl-seat fl-guest" data-xmas-guest={mon.id}><DexMonsterArt mon={mon} alt={mon.name}/></div>)}
-      </Stage>
+      <img className="fl-story-bg" data-floor={floor} src={background} alt="" style={backdropStyle}/>
+      {onStage && <div className="fl-guest-stage" data-seats={seats} data-floor={floor} data-carry={carrier}>
+        {actor && <div className={'fl-seat fl-seat-human'+(id==='dra'?' fl-seat-dra':'')} data-ground={actorGround}>
+          <div className="fl-figure fl-actor">
+            <img src={actor} alt=""/>
+            {bracelet&&<img src={xmasArt('bracelet')} alt="" style={xmasSpecialBraceletStyle(costume,mood)}/>}
+          </div>
+        </div>}
+        {rabbit && <div className={'fl-seat fl-seat-rabbit'+(small?'':' fl-seat-grown')} data-ground={rabbitGround}>
+          <div className={'fl-figure '+(small?'fl-pet':'fl-actor')} style={form==='sword'?{'--foot':'2.1%'}:undefined}>
+            <img key={form} src={xmasArt(form)} alt=""/>
+            {small && face && <XmasSpecialRabbitFace face={face}/>}
+          </div>
+        </div>}
+        {guests.map(mon=>{
+          const [ar,foot]=xmasGuestFoot[mon.id]||[1,0];
+          const ground=floor==='void' || /^(Illumine|Orihime)$/.test(mon.id)?'free':'floor';
+          return <div key={mon.id} className="fl-seat fl-guest" data-xmas-guest={mon.id} data-ground={ground}>
+            <div className="fl-figure fl-guest-art" style={{'--ar':ar,'--foot':foot+'%'}}><DexMonsterArt mon={mon} alt={mon.name}/></div>
+          </div>;
+        })}
+      </div>}
     </>}
   </div>;
 }
@@ -142286,6 +142405,10 @@ const MSX_CSS = `
 .msx .v-scene .mon{position:absolute;left:50%;transform:translateX(-50%);height:44%;aspect-ratio:1;object-fit:contain;bottom:var(--mb,25%);filter:drop-shadow(0 8px 5px #0009)}
 .msx .v-scene .gr{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(var(--mb,25%) - 5px);width:30%;height:5%;border-radius:50%;background:radial-gradient(ellipse,#000a 0,#0000 70%)}
 .msx .v-chips{position:absolute;right:7px;top:7px;display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+/* 2026-12-21: iPhone の縦(390×664)では風景の枠が低く、札が枠の下へはみ出して編成・持ち物のボタンに重なった。札は枠の中に収め、入りきらない分は札の列の中で送る。
+   背の低い画面では札の小さい説明行を隠して1行にする(札の名前と残りターンは残る) */
+.msx .v-chips{max-height:calc(100% - 14px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}
+@media (max-height:700px){.msx .v-scene .v-chips .v-chip-sub{display:none}}
 .msx .v-chip{background:#0f0d24d0;border:1px solid #ffffff33;border-radius:99px;padding:2px 9px;font-size:10.5px;font-weight:900;white-space:nowrap}
 .msx .v-chip.hot{background:linear-gradient(90deg,#f472b6,#fb923c);border-color:#0000;box-shadow:0 2px 6px #0006}
 .msx .v-chip.bad{background:#7f1d1d;border-color:#fca5a5;color:#fee2e2}
@@ -142610,6 +142733,9 @@ const MSX_CSS = `
 .msx.land .v-p1bar>.v-tabs button{padding:4px 10px}
 .msx.land .v-p1bar>.msx-pt{flex:1 1 0;margin-top:0;flex-wrap:nowrap}
 .msx.land .v-p1bar .msx-pt-c{display:none}
+/* 2026-12-21: 横667 では検索欄がタブと並べ替えの間で 40px まで縮み、押せる大きさ(44px)に届かなかった。検索欄は 64px を下限にし、並べ替えは短い表示(⇅)にして縮めない */
+.msx.land .v-p1bar .msx-pt-q{min-width:64px}
+.msx.land .v-p1bar .msx-pt-s{flex:none}
 .msx.land .v-p1lg{display:none}
 .msx .v-p1grow .v .w{white-space:nowrap}
 .msx .v-body.p1.few .v-p1main{flex:none}
@@ -142763,6 +142889,8 @@ const MSX_CSS = `
 .msx .v-ix{background:#1e1a36;border:1.5px solid #64748b;border-bottom-width:3px;border-radius:13px;padding:5px 7px 5px;font-size:12.5px;font-weight:900;line-height:1.3;min-width:0;position:relative}
 .msx .v-ix .ok,.msx .v-ix .ng{display:block;font-size:10px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .msx .v-ix .ok{color:#86efac}.msx .v-ix .ng{color:#fca5a5}
+/* 2026-12-21: 大きい文字(1.3倍)では「❌ 全能力 −10・サボりグセ」が1行に入らず「…」で切れた。切らずに空白の所で2行に折る */
+.msx .v-ix .ok,.msx .v-ix .ng{white-space:normal;word-break:keep-all;overflow:visible;text-overflow:clip;line-height:1.25}
 .msx .v-ix .pr{display:block;font-size:10px;color:#cbd5e1;font-weight:900;white-space:nowrap}
 .msx .v-ix .pr i{display:inline-block;width:6px;height:6px;border-radius:50%;background:#334155;margin-left:2px}.msx .v-ix .pr i.on{background:#fde047}
 .msx .v-ix.sel{border-color:#fde047;background:#3b2f0b;box-shadow:0 0 12px #fde04777}
@@ -143853,6 +143981,8 @@ const MSX_CSS = `
 @container msxcm (max-height:231px){.msx .v-cmi.n7 .v-cm.msx-dsc .tx{display:contents}.msx .v-cmi.n7 .v-cm.msx-dsc .tx .r1{display:flex!important;justify-content:center;margin:0 0 -10px;order:-1;position:relative;z-index:1}.msx .v-cmi.n7 .v-cm.msx-dsc .tx .r1>b{display:none}.msx .v-cmi.n7 .v-cm.msx-dsc .tx .r1 [data-msx-dsc-badge]{position:static!important;transform:none!important;margin:0;font-size:8px;line-height:11px;padding-top:0;padding-bottom:0}.msx .v-cmi.n7 .v-cm .afl small .w{display:inline!important;position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}}
 @container msxcm (max-height:264px){.msx .v-cmi.n8 .v-cm.msx-dsc .tx{display:contents}.msx .v-cmi.n8 .v-cm.msx-dsc .tx .r1{display:flex!important;justify-content:center;margin:0 0 -10px;order:-1;position:relative;z-index:1}.msx .v-cmi.n8 .v-cm.msx-dsc .tx .r1>b{display:none}.msx .v-cmi.n8 .v-cm.msx-dsc .tx .r1 [data-msx-dsc-badge]{position:static!important;transform:none!important;margin:0;font-size:8px;line-height:11px;padding-top:0;padding-bottom:0}.msx .v-cmi.n8 .v-cm .afl small .w{display:inline!important;position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}}
 .msx .v-body:has(>.v-scene[data-msx-train-swipe]){overflow-y:auto;overscroll-behavior:contain}
+/* 2026-12-21: 幅320 では「ⓘ 技の見方」(高さ26px)のすぐ下にアシストのタブがあり、タブの押せる範囲(44px)が上へ6px出て、技の見方の下の端に重なっていた。タブの上を 8px 空ける */
+@container (max-width: 359px){.msx-md-low>.msx-md-btabs{margin-top:8px}}
 @container (max-width: 359px){.msx-md-tcap{min-height:26px}.msx .msx-md-tcap .msx-md-legb{min-height:26px}.msx-md-tw .msx-md-tg{grid-template-columns:repeat(4,44px)}.msx .msx-md-tw .msx-md-tg .tc,.msx-md-tw .msx-md-tg .no{width:44px}} /* 押せる札は 44px(41px だと押しにくい・2026-12-08) */
 @container (min-height: 600px){
 .msx .msx-md .msx-dt-close{margin-top:6px;padding:7px}
@@ -145080,7 +145210,7 @@ function MsxMonDetail({ species, name, art, st, apt, type, peak, grades, known, 
                 {/* 並びは技の升目の列と同じ 遠→中→近→零(前は零→遠で向きが逆だった。育-141) */}<div className="msx-dt-dist">{MSX_DIST_NAMES.map((d, i) => [d, i]).reverse().map(([d, i]) => <div key={d}><span>{d}</span><b>{grades ? grades[i] : '—'}</b></div>)}</div>
                 <div className="msx-note" style={{ marginTop: 4 }}>適性が高い間合いほど、その間合いの技がよく当たる</div></div>) : null}
               {/* 「技 覚えた技 N/M」と「ⓘ 技の見方」は能力の枠の下に置き、技の欄の上の1行を無くす(2026-12-04 社長の配置案)。技の見方を押すと下の段は技のタブへ */}
-              {all.length ? <div className="msx-md-cap msx-md-tcap" data-msx-md-tcap>技<small>{Array.isArray(known) ? '覚えた技' : '初めから使える技'} {all.filter(has).length}/{all.length}</small>
+              {all.length ? <div className="msx-md-cap msx-md-tcap" data-msx-md-tcap>技<small>{/* 入りきらないときは「初めから / 使える技 2/20」で折り、数だけが次の行へ落ちないようにする(2026-12-21) */}{Array.isArray(known) ? '覚えた技' : <>初めから<wbr/>使える技</>}{'\u00a0'}{all.filter(has).length}/{all.length}</small>
                 <button type="button" className="msx-md-legb" aria-expanded={legOpen} onClick={() => { setLegOpen(!legOpen); setBtab('tech'); }} data-msx-detail-legend-open>{legOpen ? '▲ 閉じる' : 'ⓘ 技の見方'}</button></div> : null}
             </div>
           </div>
@@ -145519,7 +145649,7 @@ function MsxStart({ data, SUC, onCancel, onStart, bondLvOf, callNameOf, onOpenSh
         <button type="button" className={tab === 'base' ? 'on' : ''} onClick={() => { setTab('base'); if (pick.box && unlocked.length) setPick({ base: unlocked.includes(lastBase.current) ? lastBase.current : unlocked[0] }); }}>🌱 ベースモン {unlocked.length}</button>
         <button type="button" className={tab === 'fuse' ? 'on' : ''} data-msx-tab-fuse onClick={() => { setTab('fuse'); if (!pick.box && unraised.length) { lastBase.current = pick.base || lastBase.current; setPick({ box: unraised[0].id }); } }}>🧬 合体<i className="v-p1lg">で生まれたモンスター</i> {unraised.length}</button>
       </div>
-      {typeof MsxPickTools === 'function' && !few ? <MsxPickTools q={pickQ} onQ={setPickQ} sorts={[['std', '標準'], ['name', '名前'], ['species', '種族']]} sort={pickSort} onSort={setPickSort} rev={pickRev} onRev={setPickRev} count={list.length} total={listAll.length}/> : null}
+      {typeof MsxPickTools === 'function' && !few ? <MsxPickTools compact q={pickQ} onQ={setPickQ} sorts={[['std', '標準'], ['name', '名前'], ['species', '種族']]} sort={pickSort} onSort={setPickSort} rev={pickRev} onRev={setPickRev} count={list.length} total={listAll.length}/> : null}
       </div>
       <div className="v-gridw" data-msx-pick-list>
         {/* 札は④の共通の型(MonsucMonCard の小・MonsucCardGrid の5列。docs/spec/MONSUC_UI.md の 8)。独自の大きさの顔アイコンは作らない */}
@@ -148509,12 +148639,16 @@ const msxR3Retire = async (run, s, ev, assists, debug) => {
   if (!metaDone) {
     meta = msxR3AddWon(meta, s);
     meta.retired += 1;
+    // β4(取り下げた版・2026-12-21)で始めた育成(rankBeta 4)は、今の版の自己ベスト(best・best3)を上書きしない。引退・図鑑はふだんどおり
+    const b4 = s.rankBeta === 4;
     const best = msxR3Obj(meta.best[s.species]) ? meta.best[s.species] : null;
-    if (!best || !(best.power >= ev.power)) meta.best = { ...meta.best, [s.species]: { power: ev.power, rank: ev.rank, id: run.id } };
+    if (!b4 && (!best || !(best.power >= ev.power))) meta.best = { ...meta.best, [s.species]: { power: ev.power, rank: ev.rank, id: run.id } };
     // 自分だけのベスト3(2026-11-13 社長 r1113-057②)。種に関係なく総合力の上位3つ。meta に best3 を足すだけ(既存の best は種ごとのまま)
     const best3Prev = msxBest3Norm(meta.best3);
+    if (!b4) {
     meta.best3 = msxBest3Add(best3Prev, { id: run.id, power: ev.power, rank: ev.rank, species: s.species, nick: run.nick || '', at: Date.now() });
     best3 = { prev: best3Prev, next: meta.best3, place: meta.best3.findIndex((e) => e.id === run.id), power: ev.power };
+    }
     meta.titles = Array.from(new Set([...(meta.titles || []), ...(Array.isArray(s.titles) ? s.titles : [])])).slice(0, 200);
     const seed = ids0 || box.mons.filter((m) => m.raised !== false && typeof m.id === 'string').map((m) => m.id);
     meta.retiredIds = Array.from(new Set([...seed, run.id])).slice(-300);
@@ -155022,6 +155156,8 @@ const monsucRankRowOf = ({ owner, run, ev, name, colors, userName }) => {
   if (!run || typeof run !== 'object') return null;
   if (!['done', 'lost'].includes(run.over) && run.retired !== true) return null; // まだ終わっていない・デビュー戦のゲームオーバーは送らない
   if (run.over === 'gameover') return null;
+  // β4(取り下げた版・2026-12-21)で始めた育成(rankBeta 4)はどの枠へも送らない(β1 の枠へ混ざらないように)
+  if (run.rankBeta === 4) return null;
   // β3 の育成(rankBeta 3・β3 の公開のあとに始めた育成・r1204-044)は、β3 の中身がそろっているときだけ β3 の枠へ送る。下の「試しの印」の止めは通らない
   if (run.rankBeta === 3) { if (!monsucRankB3Ok(run)) return null; }
   else {

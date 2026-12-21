@@ -2380,7 +2380,7 @@ function MsxMonDetail({
     }, "適性が高い間合いほど、その間合いの技がよく当たる")) : null, all.length ? React.createElement("div", {
       className: "msx-md-cap msx-md-tcap",
       "data-msx-md-tcap": true
-    }, "技", React.createElement("small", null, Array.isArray(known) ? '覚えた技' : '初めから使える技', " ", all.filter(has).length, "/", all.length), React.createElement("button", {
+    }, "技", React.createElement("small", null, Array.isArray(known) ? '覚えた技' : React.createElement(React.Fragment, null, "初めから", React.createElement("wbr", null), "使える技"), '\u00a0', all.filter(has).length, "/", all.length), React.createElement("button", {
       type: "button",
       className: "msx-md-legb",
       "aria-expanded": legOpen,
@@ -3532,6 +3532,7 @@ function MsxStart({
     }, "🧬 合体", React.createElement("i", {
       className: "v-p1lg"
     }, "で生まれたモンスター"), " ", unraised.length)), typeof MsxPickTools === 'function' && !few ? React.createElement(MsxPickTools, {
+      compact: true,
       q: pickQ,
       onQ: setPickQ,
       sorts: [['std', '標準'], ['name', '名前'], ['species', '種族']],
