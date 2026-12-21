@@ -16,11 +16,11 @@
 ## 公開の道具 `ship`
 
 ```
-node tools/ctx.js ship "<PR の題>"                 コミット済みの枝を公開まで
+node tools/ctx.js ship "<PR の題>"                 表に記録済みのPRを公開まで
 node tools/ctx.js ship "<題>" --wait-deploy        本番の公開(Actions)が終わるまで見る(裏で回す)
-node tools/ctx.js ship "<題>" --no-merge           PR まで(社長の止め絵待ちなど)
+node tools/ctx.js ship "<題>" --no-merge           初回はここまで。作成後に link で記録
 node tools/ctx.js ship --gate-ok "<OK の出どころ>"  ミハリ待ちで止まっていた PR を、OK のあとにマージ
-node tools/ctx.js ship --ledger                    窓口: 台帳・追跡表・錠・引き継ぎメモを1本で公開
+node tools/ctx.js ship --ledger                    窓口用。台帳・追跡表・錠・引き継ぎメモを1本で準備
 ```
 
 - 演奏画面のファイル(モンヒロビート)が変わるときは、送る前に main と手元の重さを比べ、NG なら止まる(1時間ほど・この ship は裏で回す。[`RHYTHM_PERF_GATE.md`](RHYTHM_PERF_GATE.md))
@@ -40,7 +40,7 @@ node tools/ctx.js ship --ledger                    窓口: 台帳・追跡表・
 node tools/ctx.js record "開発部(場面・社長の言葉): 決めたこと"     台帳に1行(番号・日付・形は道具が付ける)
 node tools/ctx.js record --add r1205-034 "進め方(…): …"          その番号の追記
 node tools/ctx.js todo set <id> 完了 --pr <番号>                  追跡表(今までどおり)
-node tools/ctx.js ship --ledger                                  ↑をまとめて1本で公開(todo sync・検査2本・PR・マージ)
+node tools/ctx.js ship --ledger                                  ↑をまとめて1本で準備(todo sync・検査2本)。送信前に下記の順番を確認
 ```
 
 **`ship --ledger` を打つのは「新しい会話を作る前」(その会話が決めごとを main から読む)と「見回りのたび」だけ。** 1行ごとに PR を作らない。
@@ -88,12 +88,19 @@ node tools/team/merge-turn.js 操作 依頼ID 担当 "記録"
 | --- | --- |
 | `ready` | 手元の準備が済んだら末尾に登録。既に準備済みなら同じ行の先端と記録を更新 |
 | `take` | 先頭に来たら処理中に変更。ほかが処理中なら停止 |
-| `link` | 最新のmainを取り込み、検査を通し、`node tools/ctx.js ship "題" --no-merge` で送信した後に先端とPR番号を記録 |
+| `refresh` | 処理中に最新のmainを取り込むなどして先端が変わったら、再検査後、送信前に自分の先端を更新 |
+| `link` | `node tools/ctx.js ship "題" --no-merge` で送信した後に先端とPR番号を記録 |
 | `hold` | 確認待ちや直しで譲る時。送信と自動マージが止まったことを確認してから `--stopped` を付ける |
 | `resume` | 保留を解く時。同じ行を末尾に戻す |
 | `done` | マージを確認した直後。手元の作業枝を切り替える前に記録。公開の確認は続ける |
 
-既存PRの続きが手元だけにある場合、`ready`・`take`・`hold`・`resume` では `--pr 番号 --before-push GitHub上のPRの先端SHA` を指定できます。PRの先端が手元の版の祖先である場合だけ「送信前」と記録します。`link` と `done` では同じ先端が必要です。
+既存PRの続きが手元だけにある場合、`ready`・`take`・`refresh`・`hold`・`resume` では `--pr 番号 --before-push GitHub上のPRの先端SHA` を指定できます。PRの先端が手元の版の祖先である場合だけ「送信前」と記録します。`link` と `done` では同じ先端が必要です。
+
+`take`・`refresh`・`link` の書き込みが成功したときだけ、担当・依頼ID・枝・先端を同じ作業場所の `tools/out/merge-turn.json` に控えます。手作業で表を更新したときは `ship` に `--queue-owner "表の担当名"` を付けます。送信・再送・PR作成・マージの直前に毎回最新の表を読み、処理中1件、本人、枝、先端、PRの一致を確認します。PR欄は初回は「未作成」、作成後は番号とリンクを入れます。「作成中」や取得不能では止まります。順番は変更しません。
+
+初回は必ず `--no-merge` で送り、作成したPRを記録した後に検査とマージへ進みます。`--done` による追跡表のコミットなどで先端を更新したときも、再検査後に `refresh` で表を合わせてから送ります。
+
+台帳も送る前に同じ確認をします。`ship --ledger` の途中で初めて枝ができたときは、手元のコミットと検査を終えたところで止まります。自分の行を登録し、順番が来てから同じ枝で `ship --ledger --no-merge` を再開し、作ったPRを `link` で記録します。`--dry` は従来どおり手元の確認だけです。
 
 更新時に競合したら自動で書き直しません。`node tools/ctx.js patrol --queue` と引き継ぎ枝の順番表を読み直し、自分の行を確認します。先頭の担当が不在なら窓口に知らせます。
 

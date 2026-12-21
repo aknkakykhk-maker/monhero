@@ -48,16 +48,22 @@ function readTable(gh, slug) {
 }
 
 // 送る直前には表を毎回取り直す。順番を変えたり、古い版を自動的に書き換えたりしない。
-function checkTurn(gh, slug, branch, sha, number) {
+function checkTurn(gh, slug, branch, sha, number, who) {
   const text = readTable(gh, slug);
   const { active } = inspect(text, Date.now());
   const rows = text.split(/\r?\n/).filter(l => l.trimStart().startsWith('|'));
   if (!rows.every(l => l.startsWith('| ') && l.endsWith(' |') && l.split(' | ').length === 9))
     throw Error('順番表の行の形を確認してください');
   if (!active || active.branch !== branch) throw Error('自分の作業枝だけが処理中のときに送信してください');
-  if (active.sha !== sha) throw Error('順番表と手元の先端が違います。最新版の検査と表の更新を確認してください');
+  if (!who?.owner || active.owner !== who.owner || (who.id && who.id !== active.id))
+    throw Error('順番表と自分の担当・依頼IDが一致しません');
+  const matches = rows.slice(2).map(l => l.split(' | ')).filter(r => r[0] === '| ' + active.id ||
+    r[2] === branch || (number && /^\[?#(\d+)\b/.exec(r[7])?.[1] === String(number)));
+  if (matches.length !== 1) throw Error('依頼ID・作業枝・PRの重複を確認してください');
+  if (active.sha !== sha) throw Error('順番表と手元の先端が違います。最新版の検査後、merge-turn.js refresh で先端を更新してください');
   const pr = number ? '[#' + number + '](https://github.com/' + slug + '/pull/' + number + ')' : '未作成';
-  if (active.pr !== pr) throw Error('順番表と作業枝のPR番号が違います。送信を止めて確認してください');
+  if (active.pr !== pr) throw Error('順番表と作業枝のPR番号が違います。PR作成後は merge-turn.js link で確認してください');
+  return { owner: active.owner, id: active.id };
 }
 
 function collect(gh, slug, now) {
