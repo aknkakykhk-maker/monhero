@@ -1,0 +1,47 @@
+#!/usr/bin/env node
+// 演奏画面の「どの層が何 ms 重いか」を、層を1つずつ消した・固めた版で測る(rhythm-perf-gate.js の測り方をそのまま使う作業用の道具)。
+//   node tools/mode/rhythm-layer-ablation.js --variants pre,now,nomask --runs 3 --to 50000 --json out.json [--shots dir] [--raster 1]
+//   版の順番は1巡ごとに逆さにして、時間とともに数が上がるずれを打ち消す。ゲームの中身は変えない(測るブラウザの中だけ CSS を足す)。
+'use strict';
+const fs = require('fs'), path = require('path');
+const gate = require('./rhythm-perf-gate');
+const arg = (n, d) => { const i = process.argv.indexOf(`--${n}`); return i >= 0 ? process.argv[i + 1] : d; };
+const PLANES = '[data-rhythm-lane-svg],[data-eclipse-air],[data-rhythm-note-canvas],[data-rhythm-hit-layer],[data-rhythm-lane-cover],[data-rhythm-judgment-band]';
+const LINE = '[data-rhythm-judgment-line]::before,[data-rhythm-judgment-line]::after';
+const X = '!important', hide = s => `${s}{display:none${X}}`;
+const nomask = `[data-rhythm-lane-svg],[data-eclipse-air],[data-eclipse-backdrop]::before{mask-image:none${X};-webkit-mask-image:none${X}}`;
+const still = `${PLANES},${LINE},[data-eclipse-scene]{transform:none${X};will-change:auto${X}}`;
+const VARIANTS = {
+  pre: { ref: arg('pre', 'pre-eclipse'), note: '月蝕の導入前' },
+  now: { css: '', note: 'いまの月蝕' },
+  nomask: { css: nomask, note: 'マスクだけ外す' },
+  still: { css: still, note: '変形を止める' },
+  still_nomask: { css: nomask + still, note: '変形とマスクを両方やめる' },
+  nobg: { css: hide('[data-eclipse-backdrop]'), note: '背景の絵を消す' },
+  nostars: { css: hide('[data-eclipse-backdrop]::before'), note: '背景の星(マスク付き)だけ消す' },
+  noshade: { css: hide('[data-eclipse-backdrop]::after'), note: '背景の上下の影だけ消す' },
+  noair: { css: hide('[data-eclipse-air]'), note: '空中の道を消す' },
+  noroad: { css: hide('[data-rhythm-lane-svg]'), note: '地上の道を消す' },
+  noline: { css: `[data-rhythm-judgment-line]::before,[data-rhythm-judgment-line]::after{content:none${X}}`, note: '判定線の光と目盛りを消す' },
+  nohit: { css: hide('[data-rhythm-hit-layer]'), note: 'ヒットの層を消す' },
+  nocanvas: { css: hide('[data-rhythm-note-canvas]'), note: 'ノーツの板を消す' },
+  bare: { css: hide('[data-eclipse-backdrop],[data-eclipse-air],[data-rhythm-lane-svg],[data-rhythm-hit-layer],[data-rhythm-judgment-band]') + `[data-rhythm-judgment-line]::before,[data-rhythm-judgment-line]::after{content:none${X}}`, note: '月蝕の層を全部消す(ノーツの板だけ残す=案Aの下限)' },
+};
+(async () => {
+  const names = arg('variants', 'pre,now').split(','), runs = +arg('runs', 2), [song, diff] = arg('song', 'almagest:HELL').split(':');
+  const res = Object.fromEntries(names.map(n => [n, []])), overlays = {};
+  for (const n of names) { const v = VARIANTS[n]; if (!v) throw new Error('版が無い: ' + n); if (v.ref && !overlays[v.ref]) overlays[v.ref] = gate.overlayFor(v.ref); }
+  const shots = arg('shots', ''); if (shots) fs.mkdirSync(shots, { recursive: true });
+  try {
+    for (let i = 0; i < runs; i++) for (const n of (i % 2 ? names.slice().reverse() : names)) {
+      const v = VARIANTS[n];
+      const r = await gate.measure({ song, diff, cpu: 1, burn: 0, overlay: v.ref ? overlays[v.ref] : null, css: v.css, shot: shots && !i ? path.join(shots, n + '.png') : null });
+      res[n].push(r);
+      console.log(`${i + 1} ${n}: メイン ${r.mainMsPerFrame.toFixed(2)} 描く側 ${r.gpuMsPerFrame.toFixed(2)} 重いコマ ${r.heavy} コマ数 ${r.frames} ミス ${r.miss} ${r.errors.join('|')}`);
+      if (arg('json')) fs.writeFileSync(arg('json'), JSON.stringify(res));
+    }
+  } finally { for (const o of Object.values(overlays)) fs.rmSync(o.dir, { recursive: true, force: true }); }
+  const m = (n, k) => gate.median(res[n].map(r => r[k])), b = names.includes('now') ? 'now' : names[0];
+  console.log('| 版 | メイン | 描く側 | 描く側の差(' + b + ' から) | 幅 |');
+  for (const n of names) { const g = res[n].map(r => r.gpuMsPerFrame); console.log(`| ${VARIANTS[n].note} | ${m(n, 'mainMsPerFrame').toFixed(2)} | ${m(n, 'gpuMsPerFrame').toFixed(2)} | ${(m(n, 'gpuMsPerFrame') - m(b, 'gpuMsPerFrame')).toFixed(2)} | ${Math.min(...g).toFixed(2)}〜${Math.max(...g).toFixed(2)} |`); }
+})().catch(e => { console.error('✗', e.message); process.exit(1); });

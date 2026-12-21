@@ -154,7 +154,9 @@ async function waitQuiet() {
   console.log(`  ※5分待っても混んだまま(${os.loadavg()[0].toFixed(1)})。数が乱れているかもしれない`);
 }
 
-async function measure({ song, diff, overlay, cpu, burn }) {
+// css/init … 作業用(tools/mode/rhythm-layer-ablation.js が層を1つずつ消した版を測る)。ふだんの比べでは渡さない
+// shot … 測り終わりに写真を残す(消した層が本当に消えているかの確かめ用)
+async function measure({ song, diff, overlay, cpu, burn, css, init, shot }) {
   await waitQuiet();
   const { chromium } = req('playwright');
   const { createFakeSupabase } = require(path.join(ROOT, 'tools/playbot/lib/fake-supabase.js'));
@@ -187,6 +189,7 @@ async function measure({ song, diff, overlay, cpu, burn }) {
     await context.addInitScript(seed(song));
     await context.addInitScript(require('../boot/quiet-boot-seed').eventStorySeed()); // 手で書いた既読のあとに共通の種(新しいお話が先に流れない)
     if (burn > 0) await context.addInitScript(`(() => { const loop = () => { const t = performance.now(); while (performance.now() - t < ${burn}) {} requestAnimationFrame(loop); }; requestAnimationFrame(loop); })()`);
+    if (init) await context.addInitScript(init);
     const page = await context.newPage();
     const cdp = await context.newCDPSession(page);
     const errors = []; page.on('pageerror', (e) => errors.push(String(e).slice(0, 200)));
@@ -210,6 +213,7 @@ async function measure({ song, diff, overlay, cpu, burn }) {
     if (!(await clickText('^(▶\\s*)?決定$'))) throw new Error(`曲を始められなかった(${song} ${diff})`);
     await page.waitForFunction(() => !!document.querySelector('[data-rhythm-play-area]') && window.__mhTestHooks?.rhythmNotes?.(), null, { timeout: 60000, polling: 100 });
     const notes = await page.evaluate(() => window.__mhTestHooks.rhythmNotes().length);
+    if (css) await page.addStyleTag({ content: css });
     // 1コマごとの間隔(曲の時刻が進んでいる間だけ)
     await page.evaluate(() => {
       window.__ft = []; let last = performance.now();
@@ -237,6 +241,7 @@ async function measure({ song, diff, overlay, cpu, burn }) {
       lastS = s;
     }
     const m1 = await metric(), p1 = procCpu(bpid);
+    if (shot) await page.screenshot({ path: shot });
     const drawCalls = await page.evaluate(() => (window.__dc || {}).n || 0);
     const backend = await page.evaluate(() => document.querySelector('[data-rhythm-note-backend]')?.dataset.rhythmNoteBackend || '?');
     if (cpu > 1) await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 });
@@ -319,5 +324,5 @@ async function main() {
   return ng.length ? 1 : 0;
 }
 
-module.exports = { playChanges, isPlayFile, PLAY_FILES, DEFAULT_SONGS, DATA_ONLY_LOG };
+module.exports = { measure, overlayFor, median, playChanges, isPlayFile, PLAY_FILES, DEFAULT_SONGS, DATA_ONLY_LOG };
 if (require.main === module) main().then(c => process.exit(c), e => { console.error(`✗ 演奏の重さの比べ: 測れませんでした — ${e && e.message || e}`); process.exit(2); });
