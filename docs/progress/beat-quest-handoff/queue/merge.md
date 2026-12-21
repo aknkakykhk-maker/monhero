@@ -76,6 +76,7 @@
 | delivery-hour-20261221-codex12 | コーデックス12 | codex-12-delivery-hour | 8cc64e2addc9b1e1cdd683239c7098071d6c3a03 | 2026-12-21 12:41 | 2026-12-21 14:51 | 保留 | 未作成 | 窓口14:52の前倒しで月蝕の次を生成物切り替えに譲る。毎時集計は切り替え後の最新mainで再検査して再開。PR未作成、送信停止済み。 |
 | monbee-crash-soak-20261221-ochinai | オチナイくん(クロード・ビート部) | claude/beat-crash-soak-1797813286 | 69eb027cb71c79b57eb839da51818fc6542da709 | 2026-12-21 14:02 | 2026-12-21 14:02 | 保留 | 未作成 | 調べの道具 tools/memory-soak.js に --stay(読み直さず続けて遊ぶ)と --lowmem(iPhone と同じく音を区切る)を足すだけ。ゲーム本体・保存・ランキングは変えない。手元の検査 390本合格・ミハリ不要。報告のあと担当の会話が止まるため保留(順番を詰まらせない)。窓口が再開を頼んだら末尾へ移して準備済みに戻す |
 | main-red-dex-shape-20261221-naoshi | ナオシ係(クロード・本社・main の赤い検査の直し・窓口の指示で最優先) | claude/fix-note-dex-shape | c82476c7cf73c03173bcbf84c0e44c737a1a9e22 | 2026-12-21 18:08 | 2026-12-21 18:21 | マージ済み | [#10427](https://github.com/aknkakykhk-maker/monhero/pull/10427) | マージ先 0bd4cc86e903a9fcfa53571f8796deb87424233c。rhythm-note-dex-check・rhythm-slide-shape-variety-check を直した。CI 6件 success |
+| main-red-multi-spectate-20261221-naoshi | ナオシ係(クロード・本社・main の赤い検査の直し・窓口の指示) | claude/fix-multi-spectate | 4915b56642b2c891cec8e8749ee1ca7e807f2aff | 2026-12-21 18:54 | 2026-12-21 18:54 | 準備済み | 未作成 | rhythm-multi-spectate-start-check の mid1(助手を呼ぶのが早すぎて false)。手元 run-checks --changed 424本 OK・検査 38項目 OK |
 
 ## 12月22日朝の切り替えに備えた控え（コーデックス12）
 
