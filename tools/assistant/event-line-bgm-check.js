@@ -16,7 +16,7 @@ const read = (rel) => fs.readFileSync(path.join(root, rel), 'utf8');
 let failed = 0;
 const check = (name, ok, detail = '') => { console.log(`${ok ? 'OK' : 'NG'}: ${name}${detail ? ` — ${detail}` : ''}`); if (!ok) failed++; };
 
-const bgm = read('monster-hero/src/parts/13-bgm-and-rhythm-settings.jsx');
+const bgm = require('../mode/song-files/tracks').settings(read('monster-hero/src/parts/13-bgm-and-rhythm-settings.jsx'));
 const ctx = {};
 vm.createContext(ctx);
 const tracksSrc = bgm.slice(bgm.indexOf('const BGM_TRACKS = ['), bgm.indexOf('];', bgm.indexOf('const BGM_TRACKS = [')) + 2);
@@ -40,7 +40,7 @@ const assistants = read('monster-hero/data/assistants.js');
 const writtenAll = [...assistants.matchAll(/\bbgm:'([^']+)'/g)].map((m) => m[1]);
 const written = writtenAll.filter((id) => id !== 'default');
 {
-  const bgmSrc = fs.readFileSync(path.join(root, 'monster-hero/src/parts/13-bgm-and-rhythm-settings.jsx'), 'utf8');
+  const bgmSrc = require('../mode/song-files/tracks').settings(fs.readFileSync(path.join(root, 'monster-hero/src/parts/13-bgm-and-rhythm-settings.jsx'), 'utf8'));
   check("⑥ bgm:'default' で会話イベントの曲へ戻せる(eventScriptBgmAt が 'default' を読む)", /if \(id === 'default'\) found = null;/.test(bgmSrc));
 }
 // ★咲かせて！ハナウタ・ノート(2026-11-22 社長「新曲3曲を演出でうまく使って」)は、まだ main に入っていない新曲の曲名も先に書いてある。
