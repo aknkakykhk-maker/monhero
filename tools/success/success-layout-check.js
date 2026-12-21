@@ -10,17 +10,20 @@
 //   実物だけが失敗の数に入る。切り分けは最大 MAX_RETRY 組・RETRY_BUDGET_MS までで、残りは「未切り分け」として失敗に数える。
 //   --no-retry で切り分けを止める(最初の NG がそのまま失敗になる)。
 // 低並列モード: --jobs N(または LAYOUT_JOBS=N)で同時に回す組の数を絞る。--jobs 1 で1組ずつ(遅いが一番軽い)。
-// 2本に分けた(2026-12-21): 4組を1本で回すと、CI の1台で約900秒かかり、検査1本の上限(900秒)で時間切れになった。
-//   見る物は減らさず、前半2組(縦390・大きい文字・横844)をこのファイル、後半2組(横667・幅320・iPhone)を
-//   success-layout-small-check.js が回す。2本は別の検査なので、CI の分担で別の台へ振られる。中身はこのファイルの run() を共有する。
+// 4本に分けた(2026-12-21): 4組を1本で回すと、CI の1台で約900秒かかり、検査1本の上限(900秒)で時間切れになった。2本でも手元で約810秒と
+//   上限ぎりぎりだったので、余裕(上限の8割)を持たせて1組ずつにした。見る物は減らさない。下の HALVES のとおり、このファイルと
+//   success-layout-land/small/ip-check.js が1組ずつ回す。別の検査なので CI の分担で別の台へ振られる。中身はこのファイルの run() を共有する。
 'use strict';
 const { spawn } = require('child_process');
 const path = require('path');
 // 大きさの名札('base' は縦390)を、時間が同じくらいになるよう4組に分ける。ポートはほかの検査と重ならない 19871〜19874
 const ALL_GROUPS = [['base', 'big'], ['land', 'landbig'], ['land667', 's320'], ['s320big', 'ip']]; // ip: iPhone の縦 390×664(2026-11-14 編成の7体目が切れた)
+// 4組を1組ずつ4本の検査に分ける(ポートはそれぞれ重ならない。再実行は retryPort から +0〜7 と +20〜23 を使う)
 const HALVES = {
-  main: { groups: ALL_GROUPS.slice(0, 2), basePort: 19871, retryPort: 19881 },
-  small: { groups: ALL_GROUPS.slice(2), basePort: 19721, retryPort: 19731 }, // success-layout-small-check.js(ポートは前半と重ならない)
+  main: { groups: [ALL_GROUPS[0]], basePort: 19871, retryPort: 19881 },   // このファイル: 縦390・大きい文字
+  land: { groups: [ALL_GROUPS[1]], basePort: 19761, retryPort: 19771 },   // success-layout-land-check.js: 横844・横の大きい文字
+  small: { groups: [ALL_GROUPS[2]], basePort: 19721, retryPort: 19731 },  // success-layout-small-check.js: 横667・幅320
+  ip: { groups: [ALL_GROUPS[3]], basePort: 19801, retryPort: 19811 },     // success-layout-ip-check.js: 幅320の大きい文字・iPhone の縦
 };
 let GROUPS = HALVES.main.groups;
 let BASE_PORT = HALVES.main.basePort;
@@ -63,7 +66,7 @@ const run = async (half) => {
   ({ groups: GROUPS, basePort: BASE_PORT, retryPort: RETRY_PORT } = HALVES[half]);
   // SHOT_QUICK=1 は縦390だけ(前半のファイルで回す。後半は何もしない)
   const groups = process.env.SHOT_QUICK ? (half === 'main' ? [['base']] : []) : GROUPS;
-  if (!groups.length) { console.log('SKIP: SHOT_QUICK=1 では後半(横667・幅320・iPhone)を回さない'); process.exit(0); }
+  if (!groups.length) { console.log('SKIP: SHOT_QUICK=1 では縦390 だけを回す(このファイル)'); process.exit(0); }
   const rs = await runPool(groups, (g, i) => runShoot(g, BASE_PORT + i));
   const lines = rs.flatMap((r) => r.out.split('\n'));
   const skip = lines.filter((l) => l.startsWith('SKIP'));
