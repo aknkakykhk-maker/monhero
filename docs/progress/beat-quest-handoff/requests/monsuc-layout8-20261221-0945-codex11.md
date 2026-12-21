@@ -22,3 +22,9 @@
 | I1B | ![I1B-land667 修正前](./monsuc-layout8-20261221-0945-codex11/I1B-land667-before.png) | ![I1B-land667 修正後](./monsuc-layout8-20261221-0945-codex11/I1B-land667-after.png) |
 | I1VR | ![I1VR-land667 修正前](./monsuc-layout8-20261221-0945-codex11/I1VR-land667-before.png) | ![I1VR-land667 修正後](./monsuc-layout8-20261221-0945-codex11/I1VR-land667-after.png) |
 | I1BR | ![I1BR-land667 修正前](./monsuc-layout8-20261221-0945-codex11/I1BR-land667-before.png) | ![I1BR-land667 修正後](./monsuc-layout8-20261221-0945-codex11/I1BR-land667-after.png) |
+
+## 最下段まで選び直せることを確認
+
+横667の通常のイッサ博士（I1）で、札の登場が終わるのを待ち、6枚それぞれが見えるようにスクロールした。成功と失敗の説明が枠に収まり、上下端の3px内側でその札を指すことを確認。下端を順に押すと「ステータスアップ」から「何もしない」まで6回とも決定ボタンの表示が選んだ札に変わり、決定には進まなかった。
+
+![一覧の下端で「何もしない」を選んだところ](./monsuc-layout8-20261221-0945-codex11/I1-bottom.png)
