@@ -34,7 +34,7 @@ const v3 = [
 ];
 // 変身から攻撃、元の姿に戻るまで(その場で流れる形。右下に時計)
 const FB = { v: 'v3', big: true, clock: true, inplace: true }, NO = { ...N, ...FB, fx2: 'gust' }, SP = { ...U, ...FB, fx2: 'icebloom' };
-const flow = [ { id: 'fl-n0', sc: { ...N, v: 'now', clock: true } }, { id: 'fl-u0', sc: { ...U, v: 'now', clock: true } }, { id: 'fl-n', sc: NO }, { id: 'fl-u', sc: SP }, { id: 'fl-nx2', sc: { ...NO, speed: 2 } }, { id: 'fl-ux2', sc: { ...SP, speed: 2 } }, { id: 'fl-dye', sc: { ...SP, dye: true } } ];
+const flow = [ { id: 'fl-n0', sc: { ...N, v: 'now', clock: true } }, { id: 'fl-u0', sc: { ...U, v: 'now', clock: true } }, { id: 'fl-n', sc: NO }, { id: 'fl-u', sc: SP }, { id: 'fl-nx2', sc: { ...NO, speed: 2 } }, { id: 'fl-ux2', sc: { ...SP, speed: 2 } }, { id: 'fl-dye', sc: { ...SP, dye: true } }, { id: 'fl-ndye', sc: { ...NO, dye: true } } ];
 // 炎と雷の2回目: ぽっけの絵(炎2枚・雷2枚)を主役にした物。並べる相手は v3-fire・v3-thunder
 const v4 = [{ id: 'v4-fire', sc: { ...skills[1], v: 'v3', fx2: 'fire2' } }, { id: 'v4-thunder', sc: { ...S2, v: 'v3', fx2: 'thunder2', crit: true } }];
 module.exports = { plans, skills, floriel, v3, flow, v4 };
