@@ -415,7 +415,7 @@ function useMsxManualMatch(engine, input, choices, key) {
 //   onRep(d, id) … 一覧の「☆ 代表にする」を押したとき(保存は呼ぶ側。β は mh_assistant_masmon_battle_v1・モンサクはモンサク側)
 //   title … 一覧の見出しに出す名前/sheetInit … 最初から開いておく一覧(検査用: 0〜3 か 'all')
 const msxTechItems = (opt) => (opt && Array.isArray(opt.tech) ? opt.tech : []).map((t) => ({ ...t, id: t.key, hit: Number.isFinite(t.p) ? t.p : 0, power: Number.isFinite(t.power) ? t.power : 1 }));
-function MsxManualBar({ opt, onPick, onAuto, busy, rep = null, onRep = null, title = '', sheetInit = null, look = '' }) {
+function MsxManualBar({ quick = false, opt, onPick, onAuto, busy, rep = null, onRep = null, title = '', sheetInit = null, look = '' }) {
   const [sheet, setSheet] = useState(sheetInit);
   const barRef = React.useRef(null);
   useEffect(() => {
@@ -450,6 +450,14 @@ function MsxManualBar({ opt, onPick, onAuto, busy, rep = null, onRep = null, tit
   const maStep = !busy && sd != null && Array.isArray(opt.moveAtk) && Math.abs(sd - opt.dist) === 1 ? sd - opt.dist : 0;
   const maOf = (t) => (maStep ? opt.moveAtk.find((x) => x.step === maStep && x.key === t.id) || null : null);
   const maPct = (v) => Math.round((Number(v) || 0) * 100);
+  // モンサクの手元。複数の技が届くときは、ガッツ不足の技も含めて候補を見せてから選ぶ。
+  const ready = quick ? items.filter(t => t.reach && t.ok) : [];
+  const best = quick ? msaRepOf(ready.length ? ready : items, opt.dist, hintId) : null;
+  const distName = MSX_MANUAL_DIST[opt.dist];
+  const aim = best && Number.isInteger(best.moveTo) ? MSX_MANUAL_DIST[best.moveTo] : distName;
+  const steps = quick && !best && Array.isArray(opt.moveAtk) ? [...new Set(opt.moveAtk.filter(x => x.ok).map(x => x.to))] : [];
+  const step = steps.length === 1 ? steps[0] : null;
+  const action = step != null ? MSX_MANUAL_DIST[step] + 'への移動攻撃を選ぶ' : !best ? distName + 'には届かない' : reachN > 1 ? '技を選ぶ' : best.name;
   return (
     <div ref={barRef} className={`msxm${busy ? ' busy' : ''}${look === 'c' ? ' c' : ''}`} data-msxm="act"><style>{MSX_MANUAL_CSS}</style>
       <div className="msxm-top">
@@ -458,6 +466,31 @@ function MsxManualBar({ opt, onPick, onAuto, busy, rep = null, onRep = null, tit
         <div className="msxm-g"><i style={{ width: `${Math.max(0, Math.min(100, opt.guts))}%` }}/></div>
         <b>ガッツ {Math.round(opt.guts)}</b>
       </div>
+      {quick ? <>
+        <div className="msxm-hand">
+          <PlateButton tone="orange" data-msxm-ready={best ? best.id : ''} disabled={busy || (step == null && (!best || (!best.ok && reachN === 1)))}
+            onClick={() => { if (step != null) setSheet(step); else if (reachN > 1) setSheet(opt.dist); else if (best && best.ok) go({ type: 'tech', key: best.id }); }}>
+            <b>{busy ? '演出中' : action}{!busy && best ? reachN > 1 ? `（${reachN}）` : `　命中${Math.round(best.hit)}%` : ''}</b>
+            <small>{busy ? '次の手を待っています' : step != null ? '相手の次の手のあとに攻撃' : !best ? '移動して間合いを変える' :
+              reachN > 1 ? `${distName}で使える技 ${ready.length} / ${reachN}` :
+              best.ok ? `ガッツ ${opt.guts} → ${opt.guts - best.guts}　間合い ${distName} → ${aim}` : `ガッツ あと${best.need}`}</small>
+          </PlateButton>
+          <PlateButton thin data-msxm-all disabled={busy || !items.length} onClick={() => setSheet('all')}>全部の技</PlateButton>
+        </div>
+        <div className="msxm-ranges" data-msa-dc="manual">
+          {MSX_MANUAL_DIST.map((name, d) => {
+            const t = msaRepOf(items, d, ids[d]);
+            const now = opt.dist === d;
+            const move = t && Array.isArray(opt.moveAtk) && opt.moveAtk.find(x => x.to === d && x.key === t.id);
+            return <button type="button" className={now ? 'now' : ''} key={name} data-msa-dc-card={d} data-msa-dc-rep={t ? t.id : ''}
+              disabled={busy || !t} onClick={() => setSheet(d)}>
+              {name}{now ? '・今' : move ? '・移動攻撃' : ''}
+              <small>{!t ? '技なし' : now ? `命中${Math.round(hitAt(t, d))}%` : move ? `命中${Math.round(move.p)}%` : '届く技'}</small>
+              {t && now ? <small>ガッツ−{t.guts}</small> : null}
+            </button>;
+          })}
+        </div>
+      </> : (
       <div className="msxm-sec">
         <div className="msxm-h" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 6 }}>
           <span>{look === 'c' ? <>自分の技<small className="msxm-hn" style={{ marginLeft: 6, fontSize: 11, fontWeight: 400, color: '#cbd5e1' }}>{Array.isArray(opt.moveAtk) ? '隣の間合いの枠は移動攻撃' : '命中はガッツで上下(▲▼)'}</small></> : `⚔ 攻撃${reachN ? '(技のカードを押して選ぶ)' : '(この間合いの技なし)'}${Array.isArray(opt.moveAtk) ? '・隣の枠は移動攻撃' : ''}`}</span>
@@ -465,13 +498,14 @@ function MsxManualBar({ opt, onPick, onAuto, busy, rep = null, onRep = null, tit
         </div>
         <MsaDistCards list={items} rep={ids} dist={opt.dist} guts={opt.guts} hitAt={hitAt} hintId={hintId} busy={busy} onOpen={(d) => setSheet(d)} dataSide="manual" look={look === 'c' ? '' : look}/>
       </div>
+      )}
       {sheetOn ? (
         <MsaTechSheet title={`${title ? `${title} の` : ''}${sd == null ? `技(${items.length})` : `${MSX_MANUAL_DIST[sd]}の技`}`} list={items} d={sd} dist={opt.dist} rep={ids} hintId={hintId}
           onUse={useHere ? (t) => { setSheet(null); go({ type: 'tech', key: t.id }); } : maStep ? (t) => { setSheet(null); go({ type: 'moveAtk', step: maStep, key: t.id }); } : null}
           usable={maStep ? (t) => !!(maOf(t) && maOf(t).ok) : (t) => t.ok}
           useNote={maStep ? (t) => { const m = maOf(t); return !m ? '' : m.need > 0 ? `(あと${m.need})` : '(相手の手のあと)'; } : (t) => (!t.reach ? '(いまは届かない)' : `(あと${t.need})`)}
           hitAt={maStep ? (t, dd) => { const m = maOf(t); return m ? m.p : hitAt(t, dd); } : hitAt}
-          gutsOf={maStep ? (t) => { const m = maOf(t); return m ? `移動${m.moveGuts}＋技${m.techGuts}` : t.guts; } : null}
+          gutsOf={maStep ? (t) => { const m = maOf(t); return m ? `移動${m.moveGuts}＋技${m.techGuts}${quick && m.ok ? `（${opt.guts}→${opt.guts - m.guts}）` : ''}` : t.guts; } : quick ? (t) => t.ok ? `${t.guts}（${opt.guts}→${opt.guts - t.guts}）` : t.guts : null}
           noteText={maStep ? `移動攻撃: ${MSX_MANUAL_DIST[sd]}へ動いてから撃つ(威力${maPct(opt.moveAtkPow)}%・命中−${maPct(opt.moveAtkHit)})` : null}
           onRep={onRep && sd != null ? (d, id) => onRep(d, id) : null} onClose={() => setSheet(null)} host="manual"/>
       ) : null}
@@ -485,12 +519,12 @@ function MsxManualBar({ opt, onPick, onAuto, busy, rep = null, onRep = null, tit
           <div className="msxm-ops" data-msxm-ops>
             <div className="msxm-row cc r3">
               {back ? <button type="button" data-msxm-move={back.step} className={`msxm-btn ${isHint(back) ? 'hint' : ''}`} disabled={!back.ok || busy} onClick={() => go({ type: 'move', step: back.step })}>◀ 後退<small>{mvSub(back)}</small></button> : <span/>}
-              <button type="button" data-msxm-blow={near ? '' : 'far'} className={`msxm-btn ${near && isHint(opt.blow) ? 'hint' : ''}`} disabled={!near || !opt.blow.ok || busy} onClick={() => { if (near) go({ type: 'blow' }); }}>💨 吹き飛ばし<small>{!near ? '零の間合いだけ' : opt.blow.wait ? '相手の手のあと' : `遠へ・ガッツ−${opt.blow.guts}`}</small></button>
+              <button type="button" data-msxm-blow={near ? '' : 'far'} className={`msxm-btn ${near && isHint(opt.blow) ? 'hint' : ''}`} disabled={!near || !opt.blow.ok || busy} onClick={() => { if (near) go({ type: 'blow' }); }}>{quick ? '吹き飛ばし' : '💨 吹き飛ばし'}<small>{!near ? '零の間合いだけ' : opt.blow.wait ? '相手の手のあと' : `遠へ・ガッツ−${opt.blow.guts}`}</small></button>
               {fwd ? <button type="button" data-msxm-move={fwd.step} className={`msxm-btn ${isHint(fwd) ? 'hint' : ''}`} disabled={!fwd.ok || busy} onClick={() => go({ type: 'move', step: fwd.step })}>前進 ▶<small>{mvSub(fwd)}</small></button> : <span/>}
             </div>
             <div className="msxm-row cc r2">
-              <button type="button" className={`msxm-btn ${isHint(opt.guard) ? 'hint' : ''}`} disabled={busy} onClick={() => go({ type: 'guard' })}>🛡 ガード<small>次の番まで守る</small></button>
-              <button type="button" className={`msxm-btn ${isHint(opt.charge) ? 'hint' : ''}`} disabled={!opt.charge.ok || busy} onClick={() => go({ type: 'charge' })}>💪 ためる<small>{opt.charge.ok && Number.isFinite(opt.charge.add) ? `ガッツ +${opt.charge.add}` : opt.charge.ok ? 'ガッツ回復' : 'ためられない'}</small></button>
+              <button type="button" className={`msxm-btn ${isHint(opt.guard) ? 'hint' : ''}`} disabled={busy} onClick={() => go({ type: 'guard' })}>{quick ? 'ガード' : '🛡 ガード'}<small>次の番まで守る</small></button>
+              <button type="button" className={`msxm-btn ${isHint(opt.charge) ? 'hint' : ''}`} disabled={!opt.charge.ok || busy} onClick={() => go({ type: 'charge' })}>{quick ? 'ためる' : '💪 ためる'}<small>{opt.charge.ok && Number.isFinite(opt.charge.add) ? `ガッツ +${opt.charge.add}` : opt.charge.ok ? 'ガッツ回復' : 'ためられない'}</small></button>
             </div>
           </div>
         );
