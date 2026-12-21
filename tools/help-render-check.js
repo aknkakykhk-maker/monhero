@@ -234,8 +234,8 @@ check('難易度は実データの全段階が本文に出る', dataRows('diffic
 const withBubble = render({ helpCatId: 'battle', helpTopicId: 'distance' });
 check('助手の名前が吹き出しに出る', text(withBubble).includes('みゅあ'));
 check('助手のセリフが出る', text(withBubble).includes(helpTopicById('battle','distance').assistant));
-// 表情ごとの顔アイコン(images/assistant/face/myua_<表情>.PNG)が使われる
-check('助手の画像が表情つきで出る', /images\/assistant\/face\/myua_[a-z]+\.PNG/.test(withBubble), (withBubble.match(/images\/assistant\/face\/myua_[a-z]+\.PNG/)||['見つからず'])[0]);
+// 表情ごとの顔アイコン(images/assistant/face/myua_<表情>.webp)が使われる
+check('助手の画像が表情つきで出る', /images\/assistant\/face\/myua_[a-z]+\.webp/.test(withBubble), (withBubble.match(/images\/assistant\/face\/myua_[a-z]+\.webp/)||['見つからず'])[0]);
 // 押せることは「タップで詳しく」の字でなく、押せる札の形(角の印・下の影)で分からせる(r1205-045)
 check('吹き出しは詳細を開けることが分かる', withBubble.includes('data-bubble-tap') && withBubble.includes('mhg-tap') && !text(withBubble).includes('タップで詳しく') && withBubble.includes('aria-label="みゅあの説明を開く"'));
 const hubBubble = text(render({}));

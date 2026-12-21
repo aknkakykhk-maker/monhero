@@ -25647,7 +25647,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
           const cell=(costume)=>{
             const owned=!costume||ownedAssistantCostumes.includes(costume.id);
             const selected=costume?(worn&&worn.id===costume.id):!worn;
-            const src=costume?faceOf(costume):(assistantTempImage(who,'normal')||`${who.imageDir}/face/${who.imagePrefix}_normal.PNG`);
+            const src=costume?faceOf(costume):(assistantTempImage(who,'normal')||(typeof assistantArtFile==='function'?assistantArtFile(`${who.imageDir}/face/${who.imagePrefix}_normal.PNG`):`${who.imageDir}/face/${who.imagePrefix}_normal.PNG`));
             return (
               <button key={costume?costume.id:'original'} data-assistant-costume-option={costume?costume.id:'original'} data-assistant-costume-locked={owned?'no':'yes'}
                 onClick={()=>{ if(owned){ wearAssistantCostume(who.id, costume?costume.id:null); setCostumeLockedInfo(null); } else setCostumeLockedInfo(costume.id); }}

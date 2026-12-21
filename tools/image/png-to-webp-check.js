@@ -2,8 +2,8 @@
 // 劣化なしの webp に替えた絵を見張る(tools/image/png-to-webp.js・2026-12-22)。
 //   ① 替え終わったフォルダ(DONE_DIRS)に、替えられる png が入っていない(新しい絵も同じ決まり)
 //   ② 配る webp の画素が、替えた時に控えた元の png の画素の指紋(png-to-webp.json)と全部同じ(透明な所の色も)
-//   ③ ゲームのコード・データに、もう無い png の道筋が残っていない
-//   ④ 名前を組み立てて読む話し手(ビートクエストのイチーカ)の、全部の表情の顔と全身の絵がある
+//   ③ ゲームのコード・データに、もう無い png の道筋が残っていない(`…/face/${表情}.PNG` のように組み立てる書き方も)
+//   ④ 名前を組み立てて読む絵(助手とビートクエストのイチーカ)の、全部の表情の顔と全身がある
 'use strict';
 const fs = require('fs'), path = require('path');
 const REPO = path.resolve(__dirname, '..', '..'), GAME = path.join(REPO, 'monster-hero');
@@ -30,16 +30,19 @@ const walk = dir => !fs.existsSync(dir) ? [] : fs.readdirSync(dir, { withFileTyp
 
   const gone = [];
   const re = new RegExp(`(?:${DONE_DIRS.join('|')})/[A-Za-z0-9_/.-]+?\\.png(?![A-Za-z0-9_])`, 'gi');
+  const built = new RegExp(`(?:${DONE_DIRS.join('|')})/[^\`\\n]*\\$\\{[^\`\\n]*\\.png(?=\`)`, 'gi');
   for (const f of [...walk(path.join(GAME, 'src', 'parts')), ...walk(path.join(GAME, 'data')), path.join(REPO, 'tools', 'site-source.html')]) {
     if (!/\.(jsx?|html)$/.test(f)) continue;
-    for (const m of fs.readFileSync(f, 'utf8').matchAll(re)) if (!fs.existsSync(path.join(GAME, m[0]))) gone.push(`${path.relative(GAME, f)}: ${m[0]}`);
+    const text = fs.readFileSync(f, 'utf8').replace(/^[ \t]*\/\/.*$/gm, '');
+    for (const m of text.matchAll(re)) if (!fs.existsSync(path.join(GAME, m[0]))) gone.push(`${path.relative(GAME, f)}: ${m[0]}`);
+    for (const m of text.matchAll(built)) gone.push(`${path.relative(GAME, f)}: ${m[0]}`);
   }
   check('もう無い png の道筋が残っていない', !gone.length, gone.slice(0, 5).join(' / '));
   const ctx = {}; require('vm').createContext(ctx);
   require('vm').runInContext(`${fs.readFileSync(path.join(GAME, 'data', 'assistants.js'), 'utf8')}
-globalThis.__p=(()=>{const w=STORY_GUEST_SPEAKERS.find(x=>x.id==='ichika_bq');return !w?[]:[w.image,...w.expressions.flatMap(e=>[assistantFaceImage(w,e),assistantFullImage(w,e)])]})();`, ctx);
+globalThis.__p=[...ASSISTANTS,...STORY_GUEST_SPEAKERS.filter(x=>x.id==='ichika_bq')].filter(w=>w.imagePrefix).flatMap(w=>[w.image,...w.expressions.flatMap(e=>[assistantFaceImage(w,e),assistantFullImage(w,e)])]).filter(Boolean);`, ctx);
   const paths = [...ctx.__p], lost = paths.filter(r => !fs.existsSync(path.join(GAME, r.split('?')[0])));
-  check('名前を組み立てて読む絵(イチーカの顔と全身)がある', paths.length > 10 && !lost.length, lost.length ? lost.slice(0, 5).join(' / ') : `${paths.length}枚`);
+  check('名前を組み立てて読む絵(助手とイチーカの顔と全身)がある', paths.length > 100 && !lost.length, lost.length ? lost.slice(0, 5).join(' / ') : `${paths.length}枚`);
   console.log(ng ? `\n${ng}件のNGがあります` : '\nすべてOK');
   process.exitCode = ng ? 1 : 0;
 })();
