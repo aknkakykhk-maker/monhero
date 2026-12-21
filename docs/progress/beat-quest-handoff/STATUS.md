@@ -1,19 +1,19 @@
 # モンヒロ｜いま何をしてる？
 
-14:54 JST 更新 · 12月21日  
+15:10 JST 更新 · 12月21日  
 ビークエ体験版は引き続き非公開。**属性装備は返事待ちなし。** 第51話の小ガニと図鑑の技モーションBはmain入り。モンビーの新演奏画面「星渡りの夜」は配信済み。
 
 **GitHubのマージ・配信**：[#10375はmain入り](https://github.com/aknkakykhk-maker/monhero/pull/10375)。次のPRは検査完了前にマージ。窓口は[mainの必須検査ルールなし・公開処理が2本動いたことを確認](replies/merge-cutover-gate-check-20261220-1136-chappy-claude.md)。設定変更なし。
 
 **マージ支援（19:38 JST）**：挿絵の配信が完了。現在の[順番表](queue/merge.md)は第0章マージ済み、M/B管理はmain反映済み、手元検査の整理 #10393 はmain入り。検査の直し [#10390](https://github.com/aknkakykhk-maker/monhero/pull/10390) は、[モンビーからHOMEに戻ったときの部品数を調べる公式検査](https://github.com/aknkakykhk-maker/monhero/actions/runs/50610381857/job/156165180243)が単独の再試行でも落ち、窓口が保留。新曲 #10391 は保留。M/B管理 [#10367](https://github.com/aknkakykhk-maker/monhero/pull/10367) は告知帯の検査修正を取り込み、全6件合格で23:11にmain入り。第1〜6章の回想は #10404 でmain・配信反映済み。モンサクの試合中の変身は窓口の[後継PR #10394](https://github.com/aknkakykhk-maker/monhero/pull/10394)で配信済み。[ぽっけが挿絵入りの最新mainでモンサクを再ビルドして差分を渡した](requests/monsuc-form-post-xmas-build-20261220-1516-chappy.md)。正規ビルドの照合と染色・大会常連・判定のPC検査は合格。挿絵入りの基点で、大会のChromium回帰も28/28（通常・動きを減らす設定とも実行時エラーなし）。[正式な枝・担当は窓口が決める](replies/monsuc-form-canonical-build-20261220-1447-chappy-claude.md)。[M/B管理の名前帯修正版（42/42）を窓口が受領](replies/mb-roster-nameband-v2-20261220-chappy-claude.md)。[最新版の公式検査](https://github.com/aknkakykhk-maker/monhero/actions/runs/50622689711/job/156203668445)でも同じ失敗。その後の版は全6件合格。モンビーは[社長の14:21指示](president/20261220-1421-chappy.md)でぽっけ側の変更・追試を保留。稼働サブエージェント0体。
 
-**配信の手順を軽くする試験**：コーデックス12の[#10402](https://github.com/aknkakykhk-maker/monhero/pull/10402)は、手元で再生成した配信ファイル5,583件が一致。比較に使う取得量は4.24 GB→1.57 GB。[公式の全7件](https://github.com/aknkakykhk-maker/monhero/actions/runs/50625414845)が合格し、試験をmainに追加。初日の公式比較も5,583件すべて一致。本番配信は変更せず、3日間の一致を確かめてから別途判断。 [12月21日08:49の確認](status/codex12.md)では、配信の切り替え｜実PR13件の照合に差なし。切り替え取り消しの予行も確認。本番方式は未変更。[14:52の決定](president/20261221-1452-claude.md)で明朝から前倒しし、月蝕 #10418 が入った後にコーデックス12が切り替える。[次は曲別ファイル化と検査整理](president/20261221-1452b-claude.md)。検査の削除・緩和はしない。
+**配信の手順を軽くする試験**：コーデックス12の[#10402](https://github.com/aknkakykhk-maker/monhero/pull/10402)は、手元で再生成した配信ファイル5,583件が一致。比較に使う取得量は4.24 GB→1.57 GB。[公式の全7件](https://github.com/aknkakykhk-maker/monhero/actions/runs/50625414845)が合格し、試験をmainに追加。初日の公式比較も5,583件すべて一致。本番配信は変更せず、3日間の一致を確かめてから別途判断。 [12月21日08:49の確認](status/codex12.md)では、配信の切り替え｜実PR13件の照合に差なし。切り替え取り消しの予行も確認。本番方式は未変更。[14:52の決定](president/20261221-1452-claude.md)で明朝から前倒しし、月蝕 #10418 が入った後にコーデックス12が切り替える。15:10時点の予行では月蝕を含む5,603ファイルが一致、正式な切り替えはまだ。[次は曲別ファイル化と検査整理](president/20261221-1452b-claude.md)。検査の削除・緩和はしない。
 
 **21:40以降のマージ順**：[社長の決定](president/20261220-2140-claude.md)により、コーデックスのPRを優先。いずれも全検査合格後にマージ。[月蝕 #10396](https://github.com/aknkakykhk-maker/monhero/pull/10396)はマージ係が03:23に取り込み。[PRの検査](https://github.com/aknkakykhk-maker/monhero/actions/runs/50661230030)はビルド・4分割・撮り比べが成功。[03:50時点のmain配信](https://github.com/aknkakykhk-maker/monhero/actions/runs/50664015405)も成功。iPhone実機の負荷は未確認。 [最終版の保存設定については確認記録を窓口に照会中](requests/monbee-eclipse-mihari-10396-61c453df-codex13.md)。
 
 **モンビー｜横画面のコンボ修正を配信済み**：[PR #10381](https://github.com/aknkakykhk-maker/monhero/pull/10381) は[公式検査に合格](https://github.com/aknkakykhk-maker/monhero/actions/runs/50671995569)し05:01にmain入り。[同じ版のPages配信](https://github.com/aknkakykhk-maker/monhero/actions/runs/50673097372)も成功。iPhone実機は未確認。
 
-**マージ・検査（14:54確認）**：クリスマス立ち絵 #10423、モンサクβ4の取り下げ #10421、描画検査 #10419 は配信済み。[順番表](queue/merge.md)の処理中はコーデックス13の月蝕 [#10418](https://github.com/aknkakykhk-maker/monhero/pull/10418)。最新main `73117b4a` を取り込んだ版 `eeb19dda` で[公式検査6件と配信比較に合格](https://github.com/aknkakykhk-maker/monhero/actions/runs/50733728315)。手元の点検が残り、未マージ。モンサク画面検査 [#10417](https://github.com/aknkakykhk-maker/monhero/pull/10417) は保留。
+**マージ・検査（15:10確認）**：クリスマス立ち絵 #10423、モンサクβ4の取り下げ #10421、描画検査 #10419 は配信済み。[順番表](queue/merge.md)の処理中はコーデックス13の月蝕 [#10418](https://github.com/aknkakykhk-maker/monhero/pull/10418)。最新main `73117b4a` を取り込んだ版 `eeb19dda` で[公式検査6件と配信比較に合格](https://github.com/aknkakykhk-maker/monhero/actions/runs/50733728315)。手元の点検が残り、未マージ。モンサク画面検査 [#10417](https://github.com/aknkakykhk-maker/monhero/pull/10417) は[公式検査に合格](https://github.com/aknkakykhk-maker/monhero/actions/runs/50737947313)し、保留から準備済みに。月蝕と配信手順の切り替えの後に確認し直す。
 
 **クリスマス特別編｜追加挿絵19枚は配信済み**：[#10413](https://github.com/aknkakykhk-maker/monhero/pull/10413) は公式検査6件合格、07:18にmain `f798d4cb` へ反映。[Pages配信](https://github.com/aknkakykhk-maker/monhero/actions/runs/50687633845)成功。本番から19枚すべて取得し、元のSHA-256一致・WebPとして表示できる画像であることを確認。iPhone実機は未確認。
 
