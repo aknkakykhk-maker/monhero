@@ -175,6 +175,17 @@ const pending = { ...next, op: 'ready', pr: prior, beforePush: info.sha };
 const preparedPr = apply(base, pending);
 assert(preparedPr.includes('送信前。現在のPRの先端 ' + info.sha));
 const tookPr = apply(preparedPr, { ...pending, op: 'take' });
+// 順番を取った後の取り込み直し。登録した本人の行だけ送信前の先端に合わせる。
+const refreshed = apply(active, { op: 'refresh', sha: head.sha });
+assert(refreshed.includes(head.sha) && refreshed.includes('処理中 | 未作成'));
+assert.equal(apply(refreshed, next), linked);
+assert.equal(apply(active, { ...pending, op: 'refresh' }), tookPr);
+reject(base, { op: 'refresh' });
+reject(active, { op: 'refresh', owner: '別の担当' });
+reject(active, { op: 'refresh', sha: 'd'.repeat(40) });
+reject(active, { ...pending, op: 'refresh', beforePush: undefined });
+reject(active, { ...pending, op: 'refresh', beforePush: 'd'.repeat(40) });
+reject(held, { op: 'refresh', sha: head.sha });
 const linkedPr = apply(tookPr, next);
 assert(linkedPr.includes('処理中 | [#10405]') && !linkedPr.includes('送信前'));
 for (const extra of [{ beforePush: undefined }, { beforePush: 'd'.repeat(40) }, { sha: info.sha }, { pr: undefined }, { isAncestor: () => false }, {
