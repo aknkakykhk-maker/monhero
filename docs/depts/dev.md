@@ -16,7 +16,7 @@ node tools/ctx.js brief               いまの状態
 - `monster-hero/src/parts/10-core.jsx`
 - `monster-hero/src/parts/11-masu-progression.jsx`
 - `monster-hero/src/parts/12-training.jsx`
-- `monster-hero/src/parts/13-asset-source.jsx`
+- `monster-hero/src/parts/13-asset-*`
 - `monster-hero/src/parts/16-*`
 - `monster-hero/src/parts/17-*`
 - `monster-hero/src/parts/18-*`
@@ -66,7 +66,6 @@ node tools/ctx.js brief               いまの状態
 - `tools/changelog/*`
 - `tools/run/*`
 - `tools/repo/*`
-- `supabase/functions/asset-sync/*`
 
 ## 入口の関数
 
