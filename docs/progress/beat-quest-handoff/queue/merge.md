@@ -104,6 +104,7 @@
 | monbee-start-mem-tools-20261222 | オチナイくん2(クロード・ビート部) | claude/beat-start-mem-tools | 2886a6fc14e261bc3feb76dfd91006ab81e7c21a | 2026-12-22 07:25 | 2026-12-22 07:25 | 準備済み | [#10471](https://github.com/aknkakykhk-maker/monhero/pull/10471) | 測る道具だけ・ゲームは変わらない。CI の必須6件と全体成功(先端 2886a6fc)。ミハリ不要。保留の monbee-crash-soak-20261221-ochinai の memory-soak.js を含む |
 | monbee-crash-start-gl-20261222 | オチナイくん2(クロード・ビート部)・受け手はマージ係4 | claude/beat-crash-start-gl-1797889306 | 9b5a719bc1101052c8d4d8ef832c0b8096265327 | 2026-12-22 07:32 | 2026-12-22 07:32 | 処理中 | [#10472](https://github.com/aknkakykhk-maker/monhero/pull/10472) | 落ちる件の直し(窓口の指示でいちばん先)。ミハリ OK は b78542ac(その後は検査ファイル1本だけ)。main 840bde2f を取り込んで CI 待ち |
 | ledger-10480-20261222 | 窓口(統括部長モンヒロくん)・受け手はマージ係4 | claude/ledger-r1222-010 | 21983c5f27252f2076accd137b9ebd5739ebaca5 | 2026-12-22 07:38 | 2026-12-22 07:38 | 準備済み | [#10480](https://github.com/aknkakykhk-maker/monhero/pull/10480) | 台帳だけ。急がない。#10472 のあと、CI 全件成功してから |
+| merge-batch-20261222-shikumi | シクミくん（本社） | claude/merge-batch-1222 | 222a70d4dcfcde7b8d9250ae4527af7748d46d14 | 2026-12-22 07:39 | 2026-12-22 07:39 | 準備済み | [#10477](https://github.com/aknkakykhk-maker/monhero/pull/10477) | 全CI成功（先端 222a70d4）。ミハリ不要。道具と手引き1節だけで、公開・yml は触らない |
 
 ## 12月22日朝の切り替えに備えた控え（コーデックス12）
 
