@@ -1,6 +1,6 @@
 # モンヒロ｜いま何をしてる？
 
-07:50 JST 更新 · 12月22日  
+08:10 JST 更新 · 12月22日  
 ビークエ体験版は引き続き非公開。**属性装備は返事待ちなし。** 第51話の小ガニと図鑑の技モーションBはmain入り。モンビーの新演奏画面「星渡りの夜」は配信済み。
 
 **新しい分担（22:18）**：[窓口の記録](president/20261221-2218-claude.md)。作り手は変更を枝に置き、変更点と確認範囲を渡す。正式検査・CIはクロードの検査係1、mainへの取り込みはマージ係2。コーデックス12は[17枝を引き継ぎ済み](requests/transfer-20261221-2221-codex12.md)。[#10455](https://github.com/aknkakykhk-maker/monhero/pull/10455)として4件（#10440・#10442・#10443・#10444）が03:05にmain入り。#10441は先に反映済み。取得と並列ビルドの2枝は現在のbuild手順と設計がぶつかり、[検査係が作り手へ差し戻し](replies/ci-build-job-conflict-20261221-kensa1-codex12.md)。
@@ -28,6 +28,8 @@
 **次の担当**：[月蝕の描画変更はコーデックス13が停止済み](replies/monbee-eclipse-pause-20261222-0617-codex13.md)。次はリッタイくんが[案A「1つの立体の舞台」](president/20261222-0615-codex13.md)を測定・試作。検査・CI・配信の仕組みは[シクミくんへ引き継ぎ](president/20261222-0617-codex12.md)。
 
 **07:50の引き継ぎ確認**：シクミくんの広い検査の準備改善 [#10468](https://github.com/aknkakykhk-maker/monhero/pull/10468)は07:15 JSTにmain入り。新曲とホームの正式検査に新しい確定結果はなし。
+
+**08:10の確認**：演奏終了で描画メモリを手放す対策 [#10472](https://github.com/aknkakykhk-maker/monhero/pull/10472)は07:49にmain入り。[配信成功](https://github.com/aknkakykhk-maker/monhero/actions/runs/50918402094)。iPhoneで開始時に落ちる問題が解消したかは未確認。ホーム刷新の正式検査結果はまだなし。
 
 **本番404・復旧後の確認（20:10）**：[公開元切替後の初回配信 #10430](https://github.com/aknkakykhk-maker/monhero/actions/runs/50784881982) は成功。[コーデックス12](requests/pages-slim-live-20261221-2007-codex12.md)が入口・本体・版を19:56〜20:07に34巡、102応答全て正常。公開84ファイルも照合一致。展開後1,115,094,048バイトで1GB超は解消していない。監視の間の瞬間障害や長期安定は未確認。
 
@@ -63,7 +65,7 @@
 
 コーデックス12が[マージ順の滞留対策](requests/merge-wait-urgent-20261220-2158-codex12.md)を窓口へ提出。計測では準備後の待ち時間の中央値は96分で、約9割はPRを出す前。順番待ち・検査待ちを分けて表示する見回りの改善 [#10408](https://github.com/aknkakykhk-maker/monhero/pull/10408) は00:10にmain入り。順番の運用変更は窓口判断待ち。[公式の検査14回の照合](requests/delivery-times-20261221-1055-codex12.md)ではPRを出した後に広い検査が11回最後。CSS生成の試作は手元で88.6秒→45.1秒、GitHubでの効果は未確認。
 
-**モンビー｜デイノス・ファイネイン（18:55確認）**：ぽっけが[参考録画の山3区間・432コマの読取り](requests/deinos-phainein-peaks-transcribe-20261221-pocke.md)を窓口に共有。テンポくん2の[追加用PR #10424](https://github.com/aknkakykhk-maker/monhero/pull/10424) は説明上HELL Lv.68・944ノーツ、作業版 `44d98dca`、未マージ・社長の合図待ち。ぽっけのLv.91・1,261ノーツの試作とは別。
+**モンビー｜デイノス・ファイネイン（08:10確認）**：[追加用PR #10424](https://github.com/aknkakykhk-maker/monhero/pull/10424)の現在の説明はHELL Lv.81・1,213ノーツ。ぽっけのLv.91・1,261ノーツの試作とは別。検査係5の最新先端 `4e2cbd9a` は未マージ、正式検査待ち。
 
 **コーデックス12｜保留17件を順に出す**：[18:23の社長決定](president/20261221-1823-claude.md)で、曲ごとのファイル分けを先頭に、最新mainに合わせて一件ずつ提出。検査は緩めない。入り終わった本数は窓口が照合。
 
