@@ -12,7 +12,7 @@
 // ・元のジャケットは消さない・変えない。小さい版は images/song-art-thumbs/<同じ名前>.jpg に別に置く
 // ・使ってよいのは一覧の小さい札(48px)だけ。選んだ曲の欄・拡大・演奏の始まり・お知らせは元のまま
 // ・元が小さければ(短い辺が 288 未満)作らない(縮める意味が無い)
-// ・一覧は data/rhythm-mode.js の <song-art-thumbs> の間に書く。?v= は stamp-version.js が中身から打つ
+// ・一覧は tools/mode/song-files/common.txt の <song-art-thumbs> の間に書く。?v= は stamp-version.js が中身から打つ
 // ・作り直すのは、元のジャケットの中身が変わったときだけ(tools/image/song-art-thumbs.json に元の指紋を控える)
 const fs = require('fs');
 const path = require('path');
@@ -20,7 +20,7 @@ const crypto = require('crypto');
 
 const REPO = path.resolve(__dirname, '..', '..');
 const GAME = path.join(REPO, 'monster-hero');
-const DATA = path.join(GAME, 'data', 'rhythm-mode.js');
+const {sourceFile:DATA, sources} = require('../mode/song-files/build');
 const OUT_DIR = path.join(GAME, 'images', 'song-art-thumbs');
 const STATE = path.join(__dirname, 'song-art-thumbs.json');
 const THUMB_SIDE = 192;
@@ -49,7 +49,7 @@ function writeBlock(text, block) {
   const a = text.indexOf(BEGIN), b = text.indexOf(END);
   if (a >= 0 && b > a) return text.slice(0, a) + block + text.slice(b + END.length);
   const at = text.indexOf(ANCHOR);
-  if (at < 0) throw new Error('data/rhythm-mode.js に rhythmSongArtSrc が見つかりません');
+  if (at < 0) throw new Error('tools/mode/song-files/common.txt に rhythmSongArtSrc が見つかりません');
   return text.slice(0, at) + block + '\n' + text.slice(at);
 }
 
@@ -61,7 +61,7 @@ async function run({ check = false } = {}) {
   let made = 0;
   let sharp = null; // null=まだ読んでいない / false=読めない
   const data = fs.readFileSync(DATA, 'utf8');
-  for (const rel of artSources(data)) {
+  for (const rel of artSources(sources())) {
     const src = path.join(GAME, rel);
     if (!fs.existsSync(src)) { problems.push(`ジャケットが見つかりません(${rel})`); continue; }
     const buf = fs.readFileSync(src);
@@ -94,7 +94,7 @@ async function run({ check = false } = {}) {
   const current = data.indexOf(BEGIN) >= 0 ? strip(data.slice(data.indexOf(BEGIN), data.indexOf(END) + END.length)) : '';
   const block = blockOf(entries);
   if (check) {
-    if (current !== block) problems.push('data/rhythm-mode.js の RHYTHM_SONG_ART_THUMBS が今のジャケットと合っていません');
+    if (current !== block) problems.push('tools/mode/song-files/common.txt の RHYTHM_SONG_ART_THUMBS が今のジャケットと合っていません');
     return { ok: problems.length === 0, problems, count: entries.length, made };
   }
   if (current !== block) fs.writeFileSync(DATA, writeBlock(data, block));

@@ -174,11 +174,29 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(serveCode(event, req, url, path));
     return;
   }
-  if (disabled || !path || !/^(audio|images|data\/images)\/.+\.(mp3|png|jpe?g|webp)$/i.test(path)) return;
-  event.respondWith(serveAsset(event, req, url, path));
+  // 譜面は曲の音源と一緒に「ビート」「全部」の置き場へ。版が違えば使わない。
+  if (disabled || !path) return;
+  const chart = /^rhythm-charts\/[a-z0-9_]+\.js$/.test(path) && url.searchParams.get('v') && !url.searchParams.has('retry');
+  if (!chart && !/^(audio|images|data\/images)\/.+\.(mp3|png|jpe?g|webp)$/i.test(path)) return;
+  event.respondWith(serveAsset(event, req, url, path, chart));
 });
 
-async function serveAsset(event, req, url, path) {
+// ダウンロードの途中で版が切り替わり、同じ名前に別の譜面が入った場合も、
+// その1曲だけを取り直せるようにする。実行時は script.integrity で全体も照合する。
+async function chartMatches(res, version) {
+  const digest = await crypto.subtle.digest('SHA-256', await res.clone().arrayBuffer());
+  return Array.from(new Uint8Array(digest, 0, 6), b => b.toString(16).padStart(2, '0')).join('') === version;
+}
+
+// 事前取得ではページ側が応答を保管する。版違いを取得済みにせず、次も配信元に取りに行く。
+async function fetchAsset(req, chart, version) {
+  if (!chart) return fetch(req);
+  const res = await fetch(req, { cache: 'no-store' });
+  if (res.ok && !await chartMatches(res, version)) return Response.error();
+  return res;
+}
+
+async function serveAsset(event, req, url, path, chart) {
   if (!manifest) { try { await ensureStored(); } catch (e) {} }
   const v = url.searchParams.get('v');
   // ?v= の無い取得は、開いたばかりのページの一覧がそろうのを少しだけ待つ(古い一覧で古い絵を返さないため)。
@@ -186,16 +204,19 @@ async function serveAsset(event, req, url, path) {
   if (!v) await waitRefresh(1200);
   const entry = manifest && manifest.files[path];
   // 一覧に無い・版が一覧と違う → ためない。ふつうに取りに行く
-  if (!entry || (v && v !== entry.v)) return fetch(req);
+  if (!entry || (v && v !== entry.v)) return fetchAsset(req, chart, v);
   const key = cacheKey(path, entry.v);
   let cache = null;
   try {
     cache = await caches.open(CACHE_NAME);
     const hit = await cache.match(key);
-    if (hit) return hit;
+    if (hit) {
+      if (!chart || await chartMatches(hit, v)) return hit;
+      await cache.delete(key);
+    }
   } catch (e) { cache = null; }
   // 版つきの URL で取りに行く(GitHub Pages は ?v= を無視して同じファイルを返し、ブラウザの古いキャッシュには当たらない)
-  const res = await fetch(v ? req : new Request(key, { credentials: 'same-origin' }));
+  const res = await fetchAsset(v ? req : new Request(key, { credentials: 'same-origin' }), chart, v);
   // 事前ダウンロードの画面が自分でためる取得(x-mh-prefetch)は、ここでは二重にためない
   if (cache && res.ok && res.status === 200 && res.type === 'basic' && !req.headers.has('x-mh-prefetch')) {
     // ためるのは返したあと(待ってから返すと、絵や音が出るのが遅れる)

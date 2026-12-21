@@ -7,7 +7,7 @@ const crypto = require('node:crypto');
 const dir = path.resolve(__dirname, '../../monster-hero');
 const marker = '<script id="mh-rhythm-counts">';
 const block = /<script id="mh-rhythm-counts">[\s\S]*?<\/script>/g;
-const anchor = /<script src="data\/rhythm-mode\.js\?v=([0-9a-f]{12})"[^>]*><\/script>/g;
+const anchor = /<script src="data\/rhythm-list\.js\?v=([0-9a-f]{12})"[^>]*><\/script>/g;
 
 // 版の入れ替わり中に同じ URL で別の中身が返っても、混在に気付けるようにする。
 // 長さ・呼び出しの数の目安・表の件数を比較。正確な件数はビルド時に実体で検査する。
@@ -66,19 +66,29 @@ function collect(source) {
 function scriptFor(table, key) {
   // 変数名と整数だけを埋め込む。未定義の名前や未対応環境では既存の遅延計算へ戻る。
   return 'try{(' + prime.toString() + ')([' + table.fields.join(',') +
-    '],"data/rhythm-mode.js?v=' + key + '",' + table.hash + ',' + fingerprint.toString() +
+    '],"data/rhythm-list.js?v=' + key + '",' + table.hash + ',' + fingerprint.toString() +
     ')}catch(e){/* 件数の先読みは任意 */}';
 }
 
-function render(html, source) {
-  const key = crypto.createHash('sha256').update(source).digest('hex').slice(0, 12);
+// 全曲版の実体との一致を検査した上で、一覧側の読み込み関数にも同じ件数を結びつける。
+function forList(table, list) {
+  const ctx = vm.createContext({});
+  new vm.Script(list, {filename:'rhythm-list.js'}).runInContext(ctx);
+  const rows = vm.runInContext('['+table.fields.join(',')+']',ctx);
+  for (let i=0;i<rows.length;i+=2) {
+    if (rows[i].build.partName !== table.fields[i]) throw Error('件数表の譜面が違います '+table.fields[i]);
+  }
+  return {...table,hash:fingerprint(rows)};
+}
+function render(html, source, list = fs.readFileSync(path.join(dir, 'data/rhythm-list.js'),'utf8')) {
+  const key = crypto.createHash('sha256').update(list).digest('hex').slice(0, 12);
   const matches = [...html.matchAll(anchor)];
-  if (matches.length !== 1 || matches[0][1] !== key) throw new Error('rhythm-mode.js の参照先・版が不一致です');
+  if (matches.length !== 1 || matches[0][1] !== key) throw new Error('rhythm-list.js の参照先・版が不一致です');
   const at = matches[0].index + matches[0][0].length;
   const slots = [...html.matchAll(block)];
   if (slots.length > 1 || html.split(marker).length - 1 !== slots.length ||
       (slots.length && slots[0].index !== at + 1)) throw new Error('件数表の位置・数が不正です');
-  const code = scriptFor(collect(source), key);
+  const code = scriptFor(forList(collect(source),list), key);
   const end = slots.length ? slots[0].index + slots[0][0].length : at;
   return html.slice(0, at) + '\n' + marker + code + '</script>' + html.slice(end);
 }
