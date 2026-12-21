@@ -73,7 +73,7 @@
 - EASY〜HARD: 参考は最上位の譜面なので、いつもの割り振りのまま
 - 点検の「盛り上がりとの合い方」が EXPERT・MASTER で帯の外(※): 音の盛り上がりより参考の曲線に寄せたため(依頼の狙いどおり)
 
-見本動画(字幕つき): `deinos-phainein-master.mp4`(MASTER 通し・地上5段を作り直したので撮り直し中)・`deinos-phainein-hell.mp4`(HELL 2:18〜2:48)
+見本動画(字幕つき): `deinos-phainein-master.mp4`(MASTER 通し)・`deinos-phainein-hell.mp4`(HELL 2:18〜2:48)
 
 ## 更新履歴の文案(公開するときに `monster-hero/data/changelog.js` の先頭へ。日時はそのときの実時刻)
 
