@@ -50,14 +50,21 @@ const LIMIT={avg:1.5,missing:.003,extra:.003,overBase:.3,bigOver:200};
   let browser;
   try{
     browser=await playwright.chromium.launch({executablePath:'/opt/pw-browsers/chromium'});
-    const page=await browser.newPage({viewport:{width:900,height:900},deviceScaleFactor:2});
-    const errors=[];page.on('pageerror',e=>errors.push(String(e)));
-    await page.route('**/probe.html',route=>route.fulfill({status:200,contentType:'text/html; charset=utf-8',body:PAGE}));
-    await page.goto(`http://localhost:${PORT}/probe.html`,{waitUntil:'networkidle'});
-    const ready=await page.evaluate(()=>typeof RHYTHM_CANVAS_RENDERER==='object'&&typeof rhythmCreateGpuSlideBand==='function'&&typeof rhythmCreateGL2D==='function');
+    // 譜面ごとの描き比べは互いに関係しないので、ページを数枚開いて並べて回す(2026-12-21。1枚で順に回すと全曲で約12分かかり、
+    // CI の上限(600秒)を越えて時間切れになっていた。比べる譜面・場面・判定は変えない)。GPU_BAND_PAGES=<枚数> で変えられる(既定3)
+    const errors=[];
+    const openPage=async()=>{
+      const pg=await browser.newPage({viewport:{width:900,height:900},deviceScaleFactor:2});
+      pg.on('pageerror',e=>errors.push(String(e)));
+      await pg.route('**/probe.html',route=>route.fulfill({status:200,contentType:'text/html; charset=utf-8',body:PAGE}));
+      await pg.goto(`http://localhost:${PORT}/probe.html`,{waitUntil:'networkidle'});
+      const ok=await pg.evaluate(()=>typeof RHYTHM_CANVAS_RENDERER==='object'&&typeof rhythmCreateGpuSlideBand==='function'&&typeof rhythmCreateGL2D==='function');
+      if(ok)await pg.evaluate(([extra,only])=>{window.__EXTRA_SONGS=extra;window.__GPU_BAND_ONLY=only;},[EXTRA,process.env.GPU_BAND_ONLY||'']);
+      return {pg,ok};
+    };
+    const first=await openPage(),page=first.pg,ready=first.ok;
     check('帯を GPU に置く部品と canvas の描画部品が使える',ready);
     if(!ready)throw new Error('部品が無い');
-    await page.evaluate(([extra,only])=>{window.__EXTRA_SONGS=extra;window.__GPU_BAND_ONLY=only;},[EXTRA,process.env.GPU_BAND_ONLY||'']);
     // 譜面の一覧(曲・難易度)
     const charts=await page.evaluate(only=>{
       const list=[];
@@ -69,9 +76,12 @@ const LIMIT={avg:1.5,missing:.003,extra:.003,overBase:.3,bigOver:200};
     check('比べる譜面がある(この確認が空振りしていない)',charts.length>0);
     const SIZES=[{w:844,h:390},{w:390,h:700}];
     const totals={frames:0,slides:0,gpuSlides:0,lines:0,worst:{avg:0,missing:0,extra:0,where:''},worstB:{avg:0,where:''},overBase:{d:-1,where:''},bigOver:{d:-1e9,where:''},bad:[],stops:0,sky:0};
-    for(let ci=0;ci<charts.length;ci++){
-      const c=charts[ci];
-      const r=await page.evaluate(({c,ci,SIZES,QUICK,DUMP})=>{
+    const PAGES=Math.max(1,Math.min(8,Number(process.env.GPU_BAND_PAGES)||3));
+    const pages=[page];
+    for(let i=1;i<Math.min(PAGES,charts.length);i++){const o=await openPage();if(!o.ok)throw new Error('部品が無い(並べて回すページ)');pages.push(o.pg);}
+    const chartResults=new Array(charts.length);let nextChart=0,doneCharts=0;
+    await Promise.all(pages.map(async pg=>{while(nextChart<charts.length){const ci=nextChart++,c=charts[ci];
+      chartResults[ci]=await pg.evaluate(({c,ci,SIZES,QUICK,DUMP})=>{
         const song=[...(window.__EXTRA_SONGS||[]),...RHYTHM_SONGS,...(typeof RHYTHM_PROTO_SONGS!=='undefined'?RHYTHM_PROTO_SONGS:[])].find(s=>s.songId===c.songId);
         const chart=song.difficulties[c.id];
         // 演奏画面と同じく、スライドには描く点の並びと区切りの線の時刻を焼き込んでおく(30-rhythm-play.jsx の makeRuntimeNotes と同じ。
@@ -142,10 +152,15 @@ const LIMIT={avg:1.5,missing:.003,extra:.003,overBase:.3,bigOver:200};
           if(diffWith){for(let i=0;i<data.length;i+=4){let d=0;for(let k=0;k<4;k++)d=Math.max(d,Math.abs(data[i+k]-diffWith[i+k]));img.data[i]=Math.min(255,d*4);img.data[i+1]=d>24?255:0;img.data[i+2]=0;img.data[i+3]=255;}}
           else{for(let i=0;i<data.length;i+=4){const a=data[i+3]/255;img.data[i]=data[i]+(1-a)*11;img.data[i+1]=data[i+1]+(1-a)*18;img.data[i+2]=data[i+2]+(1-a)*36;img.data[i+3]=255;}}
           x.putImageData(img,0,0);return s.toDataURL('image/png');};
-        const out=results.map((r,i)=>({t:Math.round(frames[i].t),variant:frames[i].variant,n:r.n,CA:cmp(r.A,r.C),BA:cmp(r.A,r.B),CB:cmp(r.B,r.C),
+        // (新しい描き方と今の WebGL の比べ CB は、判定にも表示にも使っていなかったので計算しない・2026-12-21)
+        const out=results.map((r,i)=>({t:Math.round(frames[i].t),variant:frames[i].variant,n:r.n,CA:cmp(r.A,r.C),BA:cmp(r.A,r.B),
           dump:DUMP?{A:toUrl(r.A),B:toUrl(r.B),C:toUrl(r.C),D:toUrl(r.C,r.A)}:null}));
         return {backend,gpuReady,size,travelMs,frames:out,stops:stops.length,sky:rhythmChartHasSky(notes)};
       },{c,ci,SIZES,QUICK,DUMP:!!DUMP});
+      doneCharts++;process.stdout.write(`\r      ${doneCharts}/${charts.length} ${c.songId} ${c.id}                    `);}}));
+    process.stdout.write('\n');
+    for(let ci=0;ci<charts.length;ci++){
+      const c=charts[ci],r=chartResults[ci];
       if(r.backend!=='webgl'||!r.gpuReady){check(`${c.songId} ${c.id}: WebGL と帯の部品が使える`,false,`${r.backend} / ${r.gpuReady}`);continue;}
       if(r.stops)totals.stops++;if(r.sky)totals.sky++;
       for(const f of r.frames){
@@ -160,9 +175,7 @@ const LIMIT={avg:1.5,missing:.003,extra:.003,overBase:.3,bigOver:200};
         const bad=f.CA.avg>=Math.max(LIMIT.avg,f.BA.avg+LIMIT.overBase)||f.CA.missing>=LIMIT.missing||f.CA.extra>=LIMIT.extra||over>=LIMIT.overBase||bigOver>=LIMIT.bigOver;
         if(bad)totals.bad.push(`${where} 平均${f.CA.avg.toFixed(3)}(今のWebGL ${f.BA.avg.toFixed(3)})・抜け${(f.CA.missing*100).toFixed(2)}%・余計${(f.CA.extra*100).toFixed(2)}%・大きく違う画素 +${bigOver}`);
       }
-      process.stdout.write(`\r      ${ci+1}/${charts.length} ${c.songId} ${c.id}                    `);
     }
-    process.stdout.write('\n');
     console.log(`      場面 ${totals.frames}・描いたスライド ${totals.slides}(うち GPU で描いた ${totals.gpuSlides})・区切りの線 ${totals.lines}本・止まる演出の譜面 ${totals.stops}・空中のある譜面 ${totals.sky}`);
     console.log(`      新しい描き方と今の 2D の差: 平均の最大 ${totals.worst.avg.toFixed(3)}/255(${totals.worst.where})・抜けの最大 ${(totals.worst.missing*100).toFixed(3)}%・余計の最大 ${(totals.worst.extra*100).toFixed(3)}%`);
     console.log(`      (参考)今の WebGL と今の 2D の差: 平均の最大 ${totals.worstB.avg.toFixed(3)}/255(${totals.worstB.where})`);

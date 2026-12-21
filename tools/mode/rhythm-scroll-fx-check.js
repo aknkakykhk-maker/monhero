@@ -243,6 +243,12 @@ const HELL_MODEL=Object.freeze({
   restPerMin:3,      // 1秒以上ノーツの無い休みが1分に3回以上(手本 3.2・7.9 / Thunderbolt 0・Almagest 1.3)
   // 演出の数・最中のノーツの数では縛らない(2026-12-05 追記4 社長「演出が多いのが悪いんじゃなくて演出自体にわるいのがまざってる」)。演出1つずつは ⑧ が見る
 });
+// ⑨ を当てない HELL(社長が名前を挙げて決めた物だけ・理由を必ず書く)。数字は毎回出して見えるままにする。
+//    deinos_phainein: 2026-12-21 社長「85を目指して」「ぽっけ版を信じて音の無い所も残して」。参考譜面(Inscribed 12)に沿った平らに濃い作りで、
+//    山と休みを手本2曲に寄せると Lv.61 まで下がるため、この曲の HELL だけ ⑨ を当てない(窓口の会話で社長が決定・台帳 r1221)。
+const HELL_MODEL_EXCEPTIONS=Object.freeze({
+  deinos_phainein:'2026-12-21 社長: ボス曲 DEINOS PHAINEIN の HELL は参考譜面に沿って Lv.85 を目指す(山と休みは手本に寄せない)',
+});
 function hellModelJudge(c){
   const n=c.notes.map(x=>Number(x.timeMs)).filter(Number.isFinite).sort((a,b)=>a-b);
   const first=n[0],last=n[n.length-1],sec=(last-first)/1000;
@@ -270,6 +276,7 @@ function hellModelJudge(c){
   for(const [id,c] of Object.entries(R.hell||{})){
     if(!c||!Array.isArray(c.notes)||c.notes.length<50||locked.has(`${id}/hell`))continue;
     fresh++;const j=hellModelJudge(c);
+    if(HELL_MODEL_EXCEPTIONS[id]){ok(`⑨ ${id} HELL は社長の決めで ⑨ を当てない(${HELL_MODEL_EXCEPTIONS[id]})`,true);console.log(`   ⑨ ${id} HELL(例外): 山${j.ratio.toFixed(2)} 休み${j.restPerMin.toFixed(1)}/分 ${j.errs.join(' / ')}`);continue;}
     ok(`⑨ ${id} HELL(作っている新曲): 手本の2曲に寄せた密度の山と休み`,!j.errs.length,j.errs.join(' / '));
   }
   const show=(id,j)=>`${id} 山${j.ratio.toFixed(2)} 休み${j.restPerMin.toFixed(1)}/分 演出${j.places}か所 最中${j.fxNotes}個`;
