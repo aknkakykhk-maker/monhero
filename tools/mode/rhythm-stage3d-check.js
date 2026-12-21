@@ -45,5 +45,9 @@ for (const [W, H] of [[390, 844], [844, 390], [320, 568]]) for (const type of ['
   }
 }
 // 既定は切。デバッグの印だけで入る
-assert.match(stage, /getItem\(RHYTHM_STAGE3D_KEY\)==='on'\?'on':''/);
+{
+  const at = v => vm.runInNewContext(stage.slice(stage.indexOf('const RHYTHM_STAGE3D_KEY'), stage.indexOf('// 重さの段')) + ';rhythmStage3dPreference()', { localStorage: { getItem: () => v } });
+  for (const v of [null, '', 'off', '1', 'ON']) assert.equal(at(v), '', '既定は切');
+  assert.equal(at('on'), 'on');
+}
 console.log(`✓ 立体の舞台の位置: いまの投影と一致(${n}点・ずれ 0.02px 以内・判定線はカメラと傾きによらず同じ)`);

@@ -12,9 +12,12 @@
 //   画面の位置は x = 中央 + X・s、y = 消える点 + Y・s と書ける。カメラが動くときは q = 1 − y/判定線 に比例してずらす
 //   (rhythmEclipseProjection と同じ式)。判定線では q=0 なので、どれだけ動いても判定線の位置は変わらない。
 const RHYTHM_STAGE3D_KEY='mh_rhythm_stage3d_proto_v1';
-const rhythmStage3dPreference=()=>{try{return typeof localStorage!=='undefined'&&localStorage.getItem(RHYTHM_STAGE3D_KEY)==='on'?'on':'';}catch{return '';}};
+const rhythmStage3dPreference=()=>{try{return typeof localStorage!=='undefined'&&['on','mid','low'].includes(localStorage.getItem(RHYTHM_STAGE3D_KEY))?localStorage.getItem(RHYTHM_STAGE3D_KEY):'';}catch{return '';}};
+// 重さの段。on=強(細かさ2倍・結晶と粒が多い)/ mid=中(1.5倍・少なめ)/ low=弱(1.5倍・結晶と床の映り込みなし)。
+// 演出量「少なめ」は中、「最小」・軽量モードは弱へ、自動で下がる
+const rhythmStage3dTier=(pref,settings)=>{const weak=settings.effectAmount==='MINIMAL'||settings.lightweightMode?0:settings.effectAmount==='LOW'?1:2;return Math.min(weak,pref==='low'?0:pref==='mid'?1:2);};
 const rhythmStage3dSetPreference=value=>{
-  const next=value==='on'?'on':'';
+  const next=['on','mid','low'].includes(value)?value:'';
   try{if(typeof localStorage!=='undefined'){if(next)localStorage.setItem(RHYTHM_STAGE3D_KEY,next);else localStorage.removeItem(RHYTHM_STAGE3D_KEY);}}catch{}
   return next;
 };
@@ -143,11 +146,11 @@ const rhythmCreateStage3d=(gl,host)=>{
     'float jw=abs(vAt.x)/7.5+abs(vAt.y+0.05)/0.78;c=mix(c,vTop.rgb*0.25,step(0.5,up)*smoothstep(1.35,1.15,jw)*vSh);c=mix(c,vec3(1.0),step(0.5,up)*smoothstep(1.0,0.80,jw)*vSh);'+
     'c+=vLit*(0.25+0.45*up);c=mix(c,vec3(1.0),vSide.a*0.42);gl_FragColor=vec4(min(c,vec3(1.0))*vTop.a,vTop.a);}';
   // 板のまわりの光(足し算)。板の並びをそのまま使い、床に寝た楕円の光を置く
-  const HALO_VS='attribute vec4 aBase;attribute vec4 aI0;attribute vec4 aI1;attribute vec4 aI2;attribute vec4 aI3;'+CAMERA+'varying vec2 vP;varying vec4 vC;varying float vA;varying float vK;varying vec4 vHalf;varying vec3 vEdge;varying vec2 vPx;'+
-    'void main(){float pad=aI1.x*1.35;vK=aI1.w*aI2.a;vHalf=vec4(aI0.z,aI1.x*0.5,pad,aI2.a);vEdge=mix(aI2.rgb,vec3(1.0),aI1.w>0.5?0.90:0.35);vPx=vec2(aBase.x*(aI0.z+pad),aBase.y*pad);float y=aI0.y+aBase.y*pad;float k=scaleAt(y)/scaleAt(aI0.y);float x=uView.x*0.5+(aI0.x-uView.x*0.5+aBase.x*(aI0.z+pad))*k;'+
+  const HALO_VS='attribute vec4 aBase;attribute vec4 aI0;attribute vec4 aI1;attribute vec4 aI2;attribute vec4 aI3;'+CAMERA+'varying vec2 vP;varying vec4 vC;varying float vA;varying float vK;varying vec4 vHalf;varying vec3 vEdge;varying vec2 vPx;varying vec3 vSkew;'+
+    'void main(){float pad=aI1.x*1.35;vK=aI1.w*aI2.a;vHalf=vec4(aI0.z,aI1.x*0.5,pad,aI2.a);vEdge=mix(aI2.rgb,vec3(1.0),aI1.w>0.5?0.90:0.35);vPx=vec2(aBase.x*(aI0.z+pad),aBase.y*pad);float dk=(1.0-uView.w)/(uView.y*scaleAt(aI0.y));vSkew=vec3(dk,(aI0.x-uView.x*0.5)*dk,aI1.x*aI1.y);float y=aI0.y+aBase.y*pad;float x=aI0.x+aBase.x*(aI0.z+pad);float k=1.0;'+
     'vP=vec2(aBase.x*(aI0.z+pad)/pad,aBase.y);vA=aI0.z/pad;vC=vec4(aI3.rgb,aI1.z*aI2.a*(0.45+0.95*scaleAt(aI0.y)));gl_Position=place(x,y,aI0.w*k,0.003);}';
-  const HALO_FS=PRECISION+'uniform float uDpr;varying vec2 vP;varying vec4 vC;varying float vA;varying float vK;varying vec4 vHalf;varying vec3 vEdge;varying vec2 vPx;void main(){float dx=max(0.0,abs(vP.x)-vA);float d=length(vec2(dx,vP.y));float a=max(0.0,1.0-d);vec4 o=vec4(vC.rgb*vC.a*a*a,min(0.50,a*1.1)*vK);'+
-    'float g=vK>0.0?1.45:0.55;float rad=min(vHalf.y*0.62,vHalf.x*0.5);vec2 q=abs(vPx)-vec2(vHalf.x+g,vHalf.y+g)+rad+g*0.5;float sd=length(max(q,0.0))+min(max(q.x,q.y),0.0)-rad-g*0.5;float e=clamp(0.5-sd*uDpr,0.0,1.0)*vHalf.w;gl_FragColor=o*(1.0-e)+vec4(vEdge*e,e);}';
+  const HALO_FS=PRECISION+'uniform float uDpr;varying vec2 vP;varying vec4 vC;varying float vA;varying float vK;varying vec4 vHalf;varying vec3 vEdge;varying vec2 vPx;varying vec3 vSkew;void main(){float dx=max(0.0,abs(vP.x)-vA);float d=length(vec2(dx,vP.y));float a=max(0.0,1.0-d);vec4 o=vec4(vC.rgb*vC.a*a*a,min(0.50,a*1.1)*vK);'+
+    'float g=vK>0.0?1.45:0.55;float rad=min(vHalf.y*0.62,vHalf.x*0.5);float gy=min(vPx.y+vSkew.z,vHalf.y);vec2 q=abs(vec2(vPx.x-vSkew.y*gy,vPx.y))-vec2(vHalf.x*(1.0+vSkew.x*gy)+g,vHalf.y+g)+rad+g*0.5;float sd=length(max(q,0.0))+min(max(q.x,q.y),0.0)-rad-g*0.5;float e=clamp(0.5-sd*uDpr,0.0,1.0)*vHalf.w;gl_FragColor=o*(1.0-e)+vec4(vEdge*e,e);}';
 
   // ── 光の帯(スライド・ホールド) ──
   //   aA=(速さの表の位置, 時刻, 中心のレーン, 半分の幅)  aB=(高さ, 空中の色の割合, 左右±1, 断面 0=上の角 1=下の角)  aC=(中心の曲がり, 高さの傾き, 使わない)
@@ -231,7 +234,7 @@ const rhythmCreateStage3d=(gl,host)=>{
     mark();grid(0,0,farYs,12);
     // 縁の土手: 内側の斜面 → 上の平らな面 → 外へ下がる斜面。外を向いた垂直の壁はカメラから見えないので作らない
     for(const side of [-1,1]){
-      const at=o=>side<0?-o:LANES+o,profile=[[at(0),0,0],[at(.02),.075,1],[at(.075),.075,2],[at(.20),.0,3]];
+      const at=o=>side<0?-o:LANES+o,profile=[[at(-.02),0,0],[at(.02),.075,1],[at(.075),.075,2],[at(.20),.0,3]];
       for(let i=0;i+1<profile.length;i++)strip(profile[i],profile[i+1],0,1,ys);
     }
     mark();
@@ -572,8 +575,9 @@ const rhythmCreateStage3d=(gl,host)=>{
     line(){
       const line=lineRatio,half=W*rhythmProjectionScale(line)/2;
       addSlab(W/2,line*H,half,0,7.6,.40,1.15,GOLD_TOP,GOLD_SIDE,1,.25);
-      for(let i=0;i<=LANES;i++)addSlab(W*rhythmProjectBoundary(i,line),line*H+.4,1.5,0,10.5,.5,0,GOLD_TOP,GOLD_SIDE,1,0);
       flushSlabs(false);
+      for(let i=0;i<=LANES;i++){const x=W*rhythmProjectBoundary(i,line);addFx(x,line*H,0,3,7.5,9,0,0,[1,.80,.42],.95);addFx(x,line*H,0,0,3.6,4.6,0,0,GOLD_TOP,1);}
+      flushFx(false);
     },
     // 帯1本。描けたら true
     ribbon(note,g,o){
@@ -616,8 +620,8 @@ const rhythmCreateStage3d=(gl,host)=>{
       layerAir=true;open();depth(true,false);drawRoad(2,3);
       const line=lineRatio,half=W*rhythmProjectionScale(line)/2,lift=RHYTHM_SKY_LIFT.ratio*H;
       addSlab(W/2,line*H,half,lift,7.2,.45,.85,SKY_TOP,SKY_SIDE,1,0);
-      for(let i=0;i<=LANES;i++)addSlab(W*rhythmProjectBoundary(i,line),line*H,2.2,lift,15,.35,0,WHITE,SKY_SIDE,1,0);
       flushSlabs(false);
+      for(let i=0;i<=LANES;i++){const x=W*rhythmProjectBoundary(i,line);addFx(x,line*H,lift,3,8,11,0,0,[.35,.92,1],.95);addFx(x,line*H,lift,0,3.8,5.4,0,0,WHITE,1);}
       for(let i=0;i<airFx.length;i+=2)drawHit(airFx[i],airFx[i+1]);airFx.length=0;flushFx(false);
     },
     get inAir(){return layerAir;},

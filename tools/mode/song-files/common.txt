@@ -19452,7 +19452,7 @@ const rhythmBuildCanvasRenderer=()=>{
       if(scene&&scene.ready){
         ctx.setTilt(options.slope);touch();late.length=0;
         scene.begin({w:cssW,h:cssH,dpr,now:frameNow,projection:eclipseProjection,slope:options.slope,band:options.band,hits:hitSlots,quiet:effect==='MINIMAL'||lightweight,
-          songMs:options.visualTime,power:options.power,beat:options.beat,finale:options.finale,quality:effect==='MINIMAL'||lightweight?0:effect==='LOW'?1:2});
+          songMs:options.visualTime,power:options.power,beat:options.beat,finale:options.finale,quality:options.tier});
         ctx.setTransform(dpr,0,0,dpr,0,0);
       }
       return true;

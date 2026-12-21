@@ -2047,10 +2047,10 @@ const RhythmTapTest=({song,difficulty,settings:settingsIn,bestRecord,monsterEntr
   const eclipseView=eclipseStage&&rhythmEclipseViewOn(settingsBase);
   // 1つの立体の舞台(試作・30-rhythm-stage3d.jsx)。デバッグの印が入で、月蝕の背景・WebGL のときだけ。準備できなければいまの描き方のまま
   const [stage3dFailed,setStage3dFailed]=useState(false);
-  const stage3dAsked=useState(()=>rhythmStage3dPreference()==='on'&&canvasNotes&&rhythmWebglNotesActive(settings.noteDrawMode))[0];
+  const stage3dPref=useState(()=>canvasNotes&&rhythmWebglNotesActive(settings.noteDrawMode)?rhythmStage3dPreference():'')[0],stage3dAsked=!!stage3dPref;
   const [stage3dReady,setStage3dReady]=useState(false);
   const stage3dWant=stage3dAsked&&eclipseStage&&moonBackdrop&&!stage3dFailed;
-  const stage3d=stage3dWant&&stage3dReady;
+  const stage3d=stage3dWant&&stage3dReady,stage3dTier=rhythmStage3dTier(stage3dPref,settings);
   const eclipseCam=useMemo(()=>eclipseMove||eclipseView||stage3d?
     rhythmEclipseCamera(chart?.notes,{tilt:eclipseMove,view:eclipseView||(stage3d&&eclipseMove),dom:!stage3d}):null,[eclipseMove,eclipseView,stage3d,chart]);
   const eclipseCamRef=useRef(null);eclipseCamRef.current=eclipseCam;
@@ -2111,7 +2111,8 @@ const RhythmTapTest=({song,difficulty,settings:settingsIn,bestRecord,monsterEntr
   const [heatCapped,setHeatCapped]=useState(()=>rhythmHeatCappedNow());
   const heatCappedRef=useRef(heatCapped);heatCappedRef.current=heatCapped;
   const rhythmHeatCappedAtStartRef=useRef(heatCapped);
-  const noteCanvasMaxDpr=Math.min(settings.effectAmount==='MINIMAL'?2:RHYTHM_NOTE_CANVAS_MAX_DPR,rhythmRenderQualityCap(renderQualityNow,RHYTHM_NOTE_CANVAS_MAX_DPR),heatCapped?RHYTHM_HEAT_DPR_CAP:RHYTHM_NOTE_CANVAS_MAX_DPR);
+  const noteCanvasMaxDpr=Math.min(settings.effectAmount==='MINIMAL'?2:RHYTHM_NOTE_CANVAS_MAX_DPR,rhythmRenderQualityCap(renderQualityNow,RHYTHM_NOTE_CANVAS_MAX_DPR),heatCapped?RHYTHM_HEAT_DPR_CAP:RHYTHM_NOTE_CANVAS_MAX_DPR,stage3dWant&&stage3dTier<2?1.5:RHYTHM_NOTE_CANVAS_MAX_DPR);
+  const stage3dTierRef=useRef(2);stage3dTierRef.current=stage3dTier;
   // 毎フレームの処理は作り直さないので、いまの値はここから読む(「自動」で曲の途中に変わるため)
   const noteCanvasMaxDprRef=useRef(noteCanvasMaxDpr);noteCanvasMaxDprRef.current=noteCanvasMaxDpr;
   const noteCanvasRef=useRef(null);
@@ -2797,7 +2798,7 @@ const sceneMood=(run,t)=>{
   const grid=roadFxRef.current;let beat=null;
   if(grid){const phase=(t-rhythmBeatZeroAt(grid,t))/grid.beatMs,index=Math.floor(phase);if(index>=0)beat={ms:grid.beatMs,since:(phase-index)*grid.beatMs,bar:index%grid.bar===0};}
   if(run._sceneEndMs===undefined)run._sceneEndMs=run.notes.reduce((m,n)=>Math.max(m,rhythmReleaseTargetMs(n)||0),0);
-  return {beat,power:rhythmSongClimaxAt(song.songId,t),finale:(t-run._sceneEndMs-60)/2200};
+  return {tier:stage3dTierRef.current,beat,power:rhythmSongClimaxAt(song.songId,t),finale:(t-run._sceneEndMs-60)/2200};
 };
 // 立体の舞台(試作)で判定の帯を床に描くための値 [上端, 高さ, 帯の中の判定線の位置](演奏エリアの高さに対する割合)
 const sceneBandRef=useRef({key:null,value:[0,0,.5]});
@@ -4126,7 +4127,7 @@ const inputEnds=inputs=>{const run=runRef.current;if(!run||run.finished||run.pau
     if(!canvasNotes||frameRef.current!==null)return;
     const run=runRef.current;if(run&&(run.paused||run.finished))return;
     const travel=measureTravel();if(!travel||!travel.ready)return;
-    if(!RHYTHM_CANVAS_RENDERER.begin(travel.rect,{band:sceneBandOf(travel),nowMs:typeof performance!=='undefined'?performance.now():0,effect:settings.effectAmount,lightweight:settings.lightweightMode,maxDpr:noteCanvasMaxDprRef.current,sizeScale:settings.noteSize/100,...rhythmFxRenderOptions(settings)}))return;
+    if(!RHYTHM_CANVAS_RENDERER.begin(travel.rect,{band:sceneBandOf(travel),tier:stage3dTierRef.current,nowMs:typeof performance!=='undefined'?performance.now():0,effect:settings.effectAmount,lightweight:settings.lightweightMode,maxDpr:noteCanvasMaxDprRef.current,sizeScale:settings.noteSize/100,...rhythmFxRenderOptions(settings)}))return;
     if(RHYTHM_STAGE_CANVAS.on)RHYTHM_STAGE_CANVAS.draw(typeof performance!=='undefined'?performance.now():0,{glow:settings.laneGlow==='NONE'?0:settings.laneGlow==='LOW'?.35:1,lightweight:settings.lightweightMode===true,traceMask:0,idle:true});
     RHYTHM_CANVAS_RENDERER.drawHits(travel.hitY);if(RHYTHM_CANVAS_RENDERER.sceneReady&&skyCoverRef.current)RHYTHM_CANVAS_RENDERER.drawSkyCover(skyCoverRef.current);RHYTHM_CANVAS_RENDERER.end();
   };
