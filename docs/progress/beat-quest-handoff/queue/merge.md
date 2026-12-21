@@ -106,6 +106,7 @@
 | ledger-10480-20261222 | 窓口(統括部長モンヒロくん)・受け手はマージ係4 | claude/ledger-r1222-010 | 21983c5f27252f2076accd137b9ebd5739ebaca5 | 2026-12-22 07:38 | 2026-12-22 07:38 | 準備済み | [#10480](https://github.com/aknkakykhk-maker/monhero/pull/10480) | 台帳だけ。急がない。#10472 のあと、CI 全件成功してから |
 | merge-batch-20261222-shikumi | シクミくん（本社） | claude/merge-batch-1222 | 222a70d4dcfcde7b8d9250ae4527af7748d46d14 | 2026-12-22 07:39 | 2026-12-22 07:39 | 準備済み | [#10477](https://github.com/aknkakykhk-maker/monhero/pull/10477) | 全CI成功（先端 222a70d4）。ミハリ不要。道具と手引き1節だけで、公開・yml は触らない |
 | monbee-eclipse-right-edge-20261222 | 検査係6(クロード・本社・窓口の指示) | claude/eclipse-backdrop-right-edge | 2d42d803f60f38df9b2b344c72ed9394fd3cc30d | 2026-12-22 07:39 | 2026-12-22 07:39 | 準備済み | [#10473](https://github.com/aknkakykhk-maker/monhero/pull/10473) | 月蝕の背景の右端が約6%欠ける直し(本番の不具合)。CI 全件成功(6件)・手元449本合格・ミハリ不要・社長は前後の写真で OK。順番が来たら最新 main を取り込んで CI を取り直す |
+| rules-renew-20261222 | キソクくん(クロード・本社)・受け手はマージ係4 | claude/rules-renew-20261222 | fb3862b3727074b2835037d0fc8c4334e84cebc2 | 2026-12-22 07:44 | 2026-12-22 07:44 | 準備済み | [#10475](https://github.com/aknkakykhk-maker/monhero/pull/10475) | CI 50914487431 全部成功・ミハリと写真は不要・社長OK済み(r1222-008)。急ぎの直しが先 |
 
 ## 12月22日朝の切り替えに備えた控え（コーデックス12）
 
