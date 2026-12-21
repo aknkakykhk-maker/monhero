@@ -66,8 +66,8 @@
 | beyond-falling-sky-20261220 | マージ係(クロード・窓口の指示でテンポくんから引受) | claude/song-beyond-the-falling-sky | e9fb65fae77578f70f4c59a3041a672de7721b7f | 2026-12-20 | 2026-12-21 11:19 | 保留 | [#10391](https://github.com/aknkakykhk-maker/monhero/pull/10391) | gpu-band の直し待ち。社長の選択でコーデックス13の月蝕の続き2つ(傾き・軽量化)を先に譲る |
 | dungeon-week-20261221-codex12 | コーデックス12 | codex-12-dungeon-week | 9f68dbe8b680422f8fa9d72719f9051aa959058f | 2026-12-21 05:19 | 2026-12-21 11:35 | 保留 | 未作成 | 未送信・自動マージなし。#10415 後の再確認待ち。自分の次の1件ずつ末尾復帰。 窓口の指示どおり #10415 後に末尾へ復帰。手元388件・59項目・3幅差ゼロ。最新mainと再検査してPR後にミハリ最終確認。 |
 | success-layout-split-1221 | マージ係(窓口の指示・main の赤い検査の直し) | claude/success-layout-split-1221 | 6d148123ce5145ec3bf55d7bf8a1040f641eb9fb | 2026-12-21 11:37 | 2026-12-21 11:37 | 準備済み | [#10417](https://github.com/aknkakykhk-maker/monhero/pull/10417) | success-layout を2本に分けて900秒に収める。検査は減らさない。CI 待ち |
-| checks-history-parallel-20261220-codex12 | マージ係(窓口の指示で単独で入れる) | codex-12-history-parallel | ef20ae05127f8e776ced75d78e3e15194ecfb6f9 | 2026-12-20 20:17 | 2026-12-21 11:37 | 処理中 | [#10405](https://github.com/aknkakykhk-maker/monhero/pull/10405) | main df4b181a を取り込み。手元392本合格・ミハリ不要。窓口の判断で先に通す。CI 待ち |
 | merge-turn-20261221-codex12 | コーデックス12 | codex-12-merge-turn | fa23c4b33815045423b46046b537f129cd8b32c4 | 2026-12-21 05:29 | 2026-12-21 11:38 | 準備済み | 未作成 | 手元381件と3幅差0。PRが出ている#10405と#10417の後に末尾で復帰。最新mainで再検査。 |
+| checks-history-parallel-20261220-codex12 | マージ係(窓口の指示で単独で入れる) | codex-12-history-parallel | ef20ae05127f8e776ced75d78e3e15194ecfb6f9 | 2026-12-20 20:17 | 2026-12-21 11:41 | マージ済み | [#10405](https://github.com/aknkakykhk-maker/monhero/pull/10405) | main 3a619584c771dc8f5d4ac27d8b1bb67b1ff9c4be。CI 6件とも成功 |
 
 ## 12月22日朝の切り替えに備えた控え（コーデックス12）
 
