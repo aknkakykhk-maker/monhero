@@ -23,7 +23,7 @@ const GEAR = { loot: [{ uid: 'fxshot01', base: 'tiger_claw', rarity: 'R', affixe
     const rel = decodeURIComponent(req.url.split('?')[0]).replace(/^\/+/, ''), f = path.join(ROOT, rel);
     if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); res.end(); return; }
     res.writeHead(200, { 'Content-Type': MIME[path.extname(f)] || 'application/octet-stream' });
-    if (rel === 'monster-hero/data/rhythm-mode.js') { const t = fs.readFileSync(f, 'utf8'); patched = t.includes(LIFE_DELTA_FROM); res.end(t.replace(LIFE_DELTA_FROM, 'BAD:0, MISS:0')); return; }
+    if (rel === 'monster-hero/data/rhythm-list.js') { const t = fs.readFileSync(f, 'utf8'); patched = t.includes(LIFE_DELTA_FROM); res.end(t.replace(LIFE_DELTA_FROM, 'BAD:0, MISS:0')); return; }
     fs.createReadStream(f).pipe(res);
   }).listen(0, () => r(s)); });
   const url = `http://localhost:${server.address().port}/monster-hero/index.html`;
