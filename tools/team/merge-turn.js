@@ -130,8 +130,16 @@ function main(args) {
   const ref = git('branch', '--show-current'), sha = git('rev-parse', 'HEAD');
   requireThat(ref && !git('status', '--porcelain'), '作業枝でコミットを確認してください');
   const isAncestor = (a, b) => { git('merge-base', '--is-ancestor', a, b); return true; };
-  const read = path => JSON.parse(cmd('gh', ['api', path]));
-  const put = (path, payload) => JSON.parse(cmd('gh', ['api', '-X', 'PUT', path, '--input', '-'], JSON.stringify(payload)));
+  // 順番表だけは git で読み書きする(GitHub の contents への書き込みが断られる環境がある)。PR は今までどおり gh で読む
+  const store = require('./handoff-file').handoffFile({ url: git('remote', 'get-url', 'origin'), branch, file });
+  const table = path => path.startsWith('repos/' + slug + '/contents/');
+  const read = path => {
+    if (!table(path)) return JSON.parse(cmd('gh', ['api', path]));
+    const f = store.get();
+    return { encoding: 'base64', content: Buffer.from(f.text).toString('base64'), sha: f.sha };
+  };
+  const put = (path, payload) => ({ content: { path: file },
+    commit: { sha: store.put(Buffer.from(payload.content, 'base64').toString('utf8'), payload.sha, payload.message) } });
   const result = applyTurn(read, write ? put : null, { ...info, slug, ref, sha, isAncestor });
   // 同じ作業場所で送るときに担当を再入力せず照合できるよう、確認した本人の控えだけを残す。
   if (write && ['take', 'refresh', 'link'].includes(info.op)) {
