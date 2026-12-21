@@ -78,6 +78,7 @@
 | main-red-dex-shape-20261221-naoshi | ナオシ係(クロード・本社・main の赤い検査の直し・窓口の指示で最優先) | claude/fix-note-dex-shape | c82476c7cf73c03173bcbf84c0e44c737a1a9e22 | 2026-12-21 18:08 | 2026-12-21 18:21 | マージ済み | [#10427](https://github.com/aknkakykhk-maker/monhero/pull/10427) | マージ先 0bd4cc86e903a9fcfa53571f8796deb87424233c。rhythm-note-dex-check・rhythm-slide-shape-variety-check を直した。CI 6件 success |
 | main-red-multi-spectate-20261221-naoshi | ナオシ係(クロード・本社・main の赤い検査の直し・窓口の指示) | claude/fix-multi-spectate | 4915b56642b2c891cec8e8749ee1ca7e807f2aff | 2026-12-21 18:54 | 2026-12-21 19:08 | マージ済み | [#10428](https://github.com/aknkakykhk-maker/monhero/pull/10428) | マージ先 abf394698f705d8e6ac8beb6835e97ead9ef0a39。rhythm-multi-spectate-start-check の mid1 を直した。CI 6件 success |
 | pages-slim-20261221-naoshi | ナオシ係(クロード・本社・本番 404 の緊急・窓口の指示) | claude/pages-slim | 100b7acf7c027870d6c314a0d33000249ff9f888 | 2026-12-21 19:36 | 2026-12-21 19:55 | マージ済み | [#10430](https://github.com/aknkakykhk-maker/monhero/pull/10430) | マージ先 c7146bd3f812746023be4b40233f7b42bcefa0a1。公開物から src と読まれない debug の JSON を外した(約1.115GB)・台帳 r1221-003。CI 全件 success |
+| main-red-phrase-copy-20261221-naoshi | ナオシ係(クロード・本社・main の赤い検査の直し・窓口の指示で引取。コーデックス12の phrase-jobs の件) | claude/split-phrase-copy | 1189fb76011db0ef8e956b7c49efd005cd53103a | 2026-12-21 20:31 | 2026-12-21 20:31 | 処理中 | 未作成 | rhythm-phrase-copy-check の時間切れ。5章を rhythm-chart-cross-total-check へ分けて並べて回す(約9分→5秒+約3分)。手元 431本 OK |
 
 ## 12月22日朝の切り替えに備えた控え（コーデックス12）
 
