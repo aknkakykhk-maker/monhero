@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // モンヒロサクセスの点検を1コマンドで束ねて回し、結果を1枚に要約する(2026-11-16)。
 //   node tools/success/success-suite.js                  … 芯の3つ(soak・芯・sim)→ 画面通し → レイアウト の順に全部(15〜20分ほど)
-//   node tools/success/success-suite.js --only soak,sim  … 名前を並べたものだけ(soak / core / sim / screen / layout)
+//   node tools/success/success-suite.js --only soak,sim  … 名前を並べたものだけ(soak / core / sim / screen / layout / layout-small)
 //   node tools/success/success-suite.js --skip layout    … 名前のものを除く(短く済ませたいとき)
 //   node tools/success/success-suite.js --quick          … レイアウトを縦390だけにする(SHOT_QUICK=1)
 // 1つずつ順に回す(同時に回すと、ブラウザのポートと機械の負荷がぶつかる)。各検査の出力はそのまま出し、最後に要約を出す。
@@ -18,6 +18,7 @@ const CHECKS = [
   { id: 'sim', name: '試算の形', file: 'success-sim-check.js' },
   { id: 'screen', name: '画面の通し', file: 'success-screen-browser-check.js' },
   { id: 'layout', name: '画面の並び', file: 'success-layout-check.js' },
+  { id: 'layout-small', name: '画面の並び(横667・幅320・iPhone)', file: 'success-layout-small-check.js' },
 ];
 const args = process.argv.slice(2);
 const argVal = (name) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : null; };
@@ -28,7 +29,7 @@ const targets = CHECKS.filter((c) => (!only.length || only.includes(c.id)) && !s
 
 const runOne = (c) => new Promise((resolve) => {
   const env = { ...process.env };
-  if (quick && c.id === 'layout') env.SHOT_QUICK = '1';
+  if (quick && c.id.startsWith('layout')) env.SHOT_QUICK = '1';
   const started = Date.now();
   console.log(`\n===== ${c.name}(${c.file}) =====`);
   const child = spawn(process.execPath, [path.join(DIR, c.file)], { env });
@@ -47,7 +48,7 @@ const runOne = (c) => new Promise((resolve) => {
 });
 
 (async () => {
-  if (!targets.length) { console.log('回す検査がありません(--only / --skip の名前を確認: soak core sim screen layout)'); process.exit(1); }
+  if (!targets.length) { console.log('回す検査がありません(--only / --skip の名前を確認: soak core sim screen layout layout-small)'); process.exit(1); }
   const results = [];
   for (const c of targets) results.push(await runOne(c));
   const mark = { ok: '✓', ng: '✗', env: '△' };

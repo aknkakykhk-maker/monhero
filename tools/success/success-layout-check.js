@@ -10,13 +10,21 @@
 //   実物だけが失敗の数に入る。切り分けは最大 MAX_RETRY 組・RETRY_BUDGET_MS までで、残りは「未切り分け」として失敗に数える。
 //   --no-retry で切り分けを止める(最初の NG がそのまま失敗になる)。
 // 低並列モード: --jobs N(または LAYOUT_JOBS=N)で同時に回す組の数を絞る。--jobs 1 で1組ずつ(遅いが一番軽い)。
+// 2本に分けた(2026-12-21): 4組を1本で回すと、CI の1台で約900秒かかり、検査1本の上限(900秒)で時間切れになった。
+//   見る物は減らさず、前半2組(縦390・大きい文字・横844)をこのファイル、後半2組(横667・幅320・iPhone)を
+//   success-layout-small-check.js が回す。2本は別の検査なので、CI の分担で別の台へ振られる。中身はこのファイルの run() を共有する。
 'use strict';
 const { spawn } = require('child_process');
 const path = require('path');
 // 大きさの名札('base' は縦390)を、時間が同じくらいになるよう4組に分ける。ポートはほかの検査と重ならない 19871〜19874
-const GROUPS = [['base', 'big'], ['land', 'landbig'], ['land667', 's320'], ['s320big', 'ip']]; // ip: iPhone の縦 390×664(2026-11-14 編成の7体目が切れた)
-const BASE_PORT = 19871;
-const RETRY_PORT = 19881; // 単独再実行用(最初の実行と重ならない)
+const ALL_GROUPS = [['base', 'big'], ['land', 'landbig'], ['land667', 's320'], ['s320big', 'ip']]; // ip: iPhone の縦 390×664(2026-11-14 編成の7体目が切れた)
+const HALVES = {
+  main: { groups: ALL_GROUPS.slice(0, 2), basePort: 19871, retryPort: 19881 },
+  small: { groups: ALL_GROUPS.slice(2), basePort: 19721, retryPort: 19731 }, // success-layout-small-check.js(ポートは前半と重ならない)
+};
+let GROUPS = HALVES.main.groups;
+let BASE_PORT = HALVES.main.basePort;
+let RETRY_PORT = HALVES.main.retryPort; // 単独再実行用(最初の実行と重ならない)
 const MAX_RETRY = 12;
 const RETRY_BUDGET_MS = 240000;
 
@@ -51,8 +59,11 @@ const parseNg = (line) => {
   return m ? { scene: m[1], size: m[2] || 'base', key: line.split(' — ')[0] } : null;
 };
 
-(async () => {
-  const groups = process.env.SHOT_QUICK ? [['base']] : GROUPS;
+const run = async (half) => {
+  ({ groups: GROUPS, basePort: BASE_PORT, retryPort: RETRY_PORT } = HALVES[half]);
+  // SHOT_QUICK=1 は縦390だけ(前半のファイルで回す。後半は何もしない)
+  const groups = process.env.SHOT_QUICK ? (half === 'main' ? [['base']] : []) : GROUPS;
+  if (!groups.length) { console.log('SKIP: SHOT_QUICK=1 では後半(横667・幅320・iPhone)を回さない'); process.exit(0); }
   const rs = await runPool(groups, (g, i) => runShoot(g, BASE_PORT + i));
   const lines = rs.flatMap((r) => r.out.split('\n'));
   const skip = lines.filter((l) => l.startsWith('SKIP'));
@@ -105,4 +116,7 @@ const parseNg = (line) => {
   unknown.slice(0, 20).forEach((l) => console.log(`未切り分け ${l.slice(0, 200)}`));
   flake.slice(0, 20).forEach((l) => console.log(`flake ${l.slice(0, 200)}`));
   process.exit(real.length || unknown.length || crashed ? 1 : 0);
-})().catch((e) => { console.error(e); process.exit(1); });
+};
+
+module.exports = { run, ALL_GROUPS, HALVES };
+if (require.main === module) run('main').catch((e) => { console.error(e); process.exit(1); });
