@@ -379,6 +379,46 @@ for (const d of loadDepts()) {
     for (const invalid of [row('b', '処理中') + row('c', '処理中'), wait + wait, row('b', '不明'), wait.replace('15:30', '25:30')])
       ok(print(read(invalid, [])).includes('要確認'), '⑨ patrol: 順番が確かめられない時は先頭を示さない');
   }
+  {
+    const { render } = require('../main-failures');
+    const make = (kind, number) => ({ number, user: { login: 'github-actions[bot]' }, comments: 0, assignees: [],
+      ...render({ kind, id: 1, sha: '0'.repeat(40), since: '2026-12-05T07:20:00Z',
+        failures: [{ command: 'mode/abc-check.js', status: 'NG' }], perf: kind === 'nightly' }) });
+    const rows = [make('nightly', 71), { ...make('collection', 72), comments: 1 },
+      { ...make('build', 73), assignees: [{ login: 'team' }] }];
+    const report = repairs => pat.format({ ok: true, prs: [], main: [], repairs });
+    let calls = 0;
+    const repairs = pat.openRepairs(() => { calls++; return rows; }, now);
+    const msg = report(repairs);
+    ok(calls === 1 && repairs?.length === 3, '⑨ patrol: 3種類の修正依頼を同じページから一度で取ること');
+    ok(msg.includes('#71 夜の検査 2件、初回から40分') && msg.includes('担当・コメントなし') && !msg.includes('止まりなし'),
+      '⑨ patrol: main の最新検査が正常でも未解決の検査と演奏の重さが見えること');
+    ok(msg.includes('#72 夜の集計') && msg.includes('コメントで担当を確認') && msg.includes('#73 ビルド') && msg.includes('担当 team'),
+      '⑨ patrol: 担当なしとコメント・割り当て済みを区別すること');
+    const open = [
+      { number: 101, title: '確認（#71）', body: null },
+      { number: 102, title: '対応', body: 'tools/mode/abc-check.js と abc-check' },
+      { number: 103, title: '別件 #710', body: 'xxx-abc-check.js abc-check-extra 別/repo#71' },
+      { number: 104, title: 'abc-check', body: '#71 の検査' }
+    ];
+    const linked = pat.openRepairs(() => [rows[0]], now, open);
+    const links = linked[0].mentions;
+    ok(links.map(l => l.pr).join(',') === '101,102,104' && links[0].byNumber && !links[1].byNumber &&
+      links[1].checks.join() === 'abc-check' && links[2].byNumber && links[2].checks.length === 1,
+      '⑨ patrol: 依頼番号か検査名が一致するPRだけを一度ずつ拾うこと');
+    ok(report(linked).includes('#101（依頼番号） #102（abc-check）') && !linked[0].owners.length &&
+      report(linked).includes('依頼前に担当を確認') && msg.includes('PRとの照合は未確認'),
+      '⑨ patrol: 関連PRを担当と扱わず、取得できないときは未確認とすること');
+    const other = { ...rows[0], user: { login: 'other' } };
+    const later = pat.openRepairs(p => p.endsWith('page=1') ? Array(100).fill(other) : [rows[0]], now);
+    ok(later?.length === 1 && later[0].number === 71, '⑨ patrol: 2ページ目の自動の修正依頼を拾うこと');
+    ok(report(pat.openRepairs(() => [other, { ...rows[0], pull_request: {} }], now)).includes('止まりなし'),
+      '⑨ patrol: ほかの発行者とPRを数えないこと');
+    for (const bad of [null, { message: '取得失敗' }, [{ ...rows[0], comments: undefined }]]) {
+      const m = report(pat.openRepairs(() => bad, now));
+      ok(m.includes('修正依頼を取得できません') && !m.includes('止まりなし'), '⑨ patrol: 取得失敗を0件と表示しないこと');
+    }
+  }
   const pr = (o) => ({ title: 'モンサク: 直し', body: '', created_at: '2026-12-05T07:00:00Z', updated_at: '2026-12-05T07:55:00Z', mergeable: true, mergeable_state: 'clean', ...o });
   ok(pat.prProblems(pr({}), [], now, 15).length === 0, '⑨ patrol: 動いている PR は出さないこと');
   ok(/ぶつかり/.test((pat.prProblems(pr({ mergeable: false, mergeable_state: 'dirty' }), [], now, 15)[0] || {}).t || ''), '⑨ patrol: ぶつかりを出すこと');
