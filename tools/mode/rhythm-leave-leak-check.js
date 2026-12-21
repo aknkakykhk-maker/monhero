@@ -114,6 +114,13 @@ const mime = (f) => ({ '.js': 'application/javascript', '.html': 'text/html', '.
       const c = await count();
       after.push(c);
       console.log(`  ${k}回目: 曲えらび ${show(sel)} / 演奏中 ${show(play)}${played ? '' : '(曲が進まなかった)'} / HOME ${show(c)}`);
+      // 2026-12-20: CI でだけ HOME に約1,300個(曲の一覧の1組ぶん)が残る。手元では出ないので、どこに残っているかを出す(合否は変えない)
+      if (c.nodes > base.nodes + NODE_SLACK) console.log(`    残りの手がかり: ${await page.evaluate(() => {
+        const rows = document.querySelectorAll('[data-rhythm-song-row]').length;
+        const big = [...document.querySelectorAll('body *')].filter((e) => e.children.length >= 30).slice(0, 6)
+          .map((e) => `${e.tagName.toLowerCase()}${[...e.attributes].filter((x) => x.name.startsWith('data-')).slice(0, 2).map((x) => `[${x.name}]`).join('')}.${String(e.className || '').slice(0, 30)}:${e.querySelectorAll('*').length}`);
+        return `画面の中の曲の行 ${rows}・画面の中の部品 ${document.querySelectorAll('*').length} / 子の多い部品 ${big.join(' | ')}`;
+      })}`);
       check(`${k}回目: HOME へ戻れた`, home);
       check(`${k}回目: 演奏が始まった`, played);
     }

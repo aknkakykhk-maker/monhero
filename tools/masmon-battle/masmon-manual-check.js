@@ -21,6 +21,18 @@ const check = (label, ok, info = '') => { console.log(`${ok ? 'OK' : 'NG'}: ${la
 const { engine, catalog } = load();
 const STYLE_IDS = Object.keys(engine.STYLES);
 
+// ①の控えを作ったときの抽選順を保存する。種が増えると同じ乱数でも選ばれる子が変わる。
+// ここで固定するのは抽選だけ。戦うときの技・能力・計算は全試合で現在のものを使う。
+const GOLDEN_SPECIES = Object.freeze([
+  'Ark', 'Dreamy', 'Eiki', 'Ghost', 'Golem', 'Ham', 'Iblis', 'Illumine', 'KenshiMocchi', 'Kuromy',
+  'Kyubi', 'MelWhip', 'Melody', 'Mia', 'Mitarashi', 'Mocchi', 'Monol', 'Oboro', 'Orihime', 'Pandora',
+  'Pixie', 'Plant', 'Snegurochka', 'Spooky', 'Suezo', 'Tiger', 'Undine', 'Yaobikuni', 'Yggdrasil', 'Zan',
+]);
+const missing = GOLDEN_SPECIES.filter(id => !Object.hasOwn(catalog.species, id));
+if (GOLDEN_SPECIES.length !== 30 || new Set(GOLDEN_SPECIES).size !== 30 || missing.length) {
+  throw new Error(`① 控えの30種に過不足・重複あり。今の技表にない種 ${missing.join(',')}`);
+}
+
 // いろいろな形の試合(1〜3体・忠誠と人気・作戦・交代の早さ・つまみ・trace・buffs)
 const autoInput = (i) => {
   const rng = engine.makeRng(`golden-${i}`);
@@ -28,7 +40,10 @@ const autoInput = (i) => {
   const extra = i % 3 === 1 ? { loy: 20 + (i % 80), pop: i % 100 } : {};
   const team = (k) => ({ assistantId: STYLE_IDS[(i + k) % 8], tactics: (i * 7 + k * 13) % 101,
     plan: [undefined, 'attack', 'guard', 'range', 'big'][(i + k) % 5], swapPace: [undefined, 'early', 'late'][(i + k) % 3],
-    members: Array.from({ length: size }, () => ({ ...makeUnit(engine, catalog, rng), ...extra })) });
+    members: Array.from({ length: size }, () => {
+      const species = GOLDEN_SPECIES[Math.floor(rng() * GOLDEN_SPECIES.length)];
+      return { ...makeUnit(engine, catalog, rng, { species }), ...extra };
+    }) });
   return { seed: `golden-${i}`, catalog, teamA: team(0), teamB: team(3), balance: ['A', 'B', 'C'][i % 3], trace: i % 4 === 0,
     ...(i % 5 === 0 ? { buffs: { A: { guts: 10, hit1: 0.1, crit: 0.1, missCut: 0.3, eva: 0.05, noSulk: i % 2 === 0 } } } : {}) };
 };
@@ -46,6 +61,7 @@ if (process.argv.includes('--write')) {
 // ① オートの結果は控えと同じ
 {
   const g = JSON.parse(fs.readFileSync(GOLDEN, 'utf8'));
+  if (g.n !== GOLD_N || g.digests.length !== GOLD_N) throw new Error(`① 控えは${GOLD_N}戦必要`);
   let ok = 0; const bad = [];
   for (let i = 0; i < g.n; i++) { const r = engine.simulate(autoInput(i)); if (`${r.digest}${r.winner}${r.rounds}` === g.digests[i]) ok++; else if (bad.length < 3) bad.push(i); }
   check(`① オート(simulate)の結果が控えと全部同じ(${g.n}戦・1〜3体・忠誠/人気・作戦・つまみ・trace・buffs)`, ok === g.n,
@@ -71,6 +87,26 @@ const playRandom = (m, seed, stopAt = -1) => {
   }
   return { n, rejected, bad };
 };
+
+// ①の控えに含まれないフロリエルで現行の全種と対戦し、選んだ手で再生できるか確認する。
+{
+  const ids = Object.keys(catalog.species);
+  if (!ids.includes('Floriel')) throw new Error('フロリエルが対戦の技表にいません');
+  const bad = [];
+  for (const id of ids) {
+    const seed = `Floriel-vs-${id}`;
+    const rng = engine.makeRng(seed);
+    const team = species => ({ members: [makeUnit(engine, catalog, rng, { species })] });
+    const inp = { seed, catalog, teamA: team('Floriel'), teamB: team(id), control: { A: 'human' } };
+    const m = engine.createMatch(inp);
+    const { A, B } = m.view().teams;
+    const { n } = playRandom(m, seed);
+    const rp = engine.replay(inp, m.choices());
+    if (A.units[0].species !== 'Floriel' || B.units[0].species !== id || !n || !m.done()
+        || !rp.ok || !rp.match.done() || rp.match.result().digest !== m.result().digest) bad.push(id);
+  }
+  check(`フロリエル対全${ids.length}種の自分操作と再生`, !bad.length, bad.join(','));
+}
 
 // ② 自分で操作しない createMatch = simulate
 {

@@ -5,6 +5,7 @@
 //
 // bgm … 場面に入ったときに流す曲。null / 書かない = 今の曲をそのまま続ける(トレーニングの結果などは曲を替えない)
 // bgmBySeason … 住む場所のように季節で曲を替える場面(spring/summer/autumn/winter)
+// silence … true の場面では曲を止める。bgm の省略だけなら今の曲を続ける
 // mean … 場面に入ったときに1回鳴らす効果音の「意味」(下の SUCCESS_SFX の id)。null = 鳴らさない。
 //        効果音の名前(fgSe)は場面に直接書かない。音を替えるときは意味の表で替える(2026-11-19 r1119 ①音・点検 Q-1-9)
 // afterJingle … 勝ち・負けのジングルが鳴っている途中なら、鳴り終わってから曲を替え、効果音は鳴らさない(ジングルを切らない・点検 Q-1-6)
@@ -14,6 +15,10 @@
   const SUCCESS_SOUND_SCENES = Object.freeze([
     // メイン(住む場所)。2026-11-13 社長の「モンサク ホームBGM」(original_home_2)に4季節とも替えた。季節で曲を替えたいときはここを戻す(前: 春 original_home / 夏 ichika_home / 秋 original_profile / 冬 original_enhance)
     { id: 'main', name: 'メイン(住む場所)', bgmBySeason: { spring: 'original_home_2', summer: 'original_home_2', autumn: 'original_home_2', winter: 'original_home_2' }, mean: null },
+    // 助手のお話。事件簿で使う歌なしの2曲と、言葉を待つ間の無音。
+    { id: 'storyProfile', name: '助手のお話・日常', bgm: 'original_profile', mean: null },
+    { id: 'storyPause', name: '助手のお話・静けさ', silence: true, mean: null },
+    { id: 'storyPiano', name: '助手のお話・打ち明け話', bgm: 'melo_erfolg_piano', mean: null },
     // トレーニング全体(2026-11-14 社長の「モンサク トレーニングBGM」)。画面に入ってから抜けるまでこの曲。結果の効果音は下の4種が鳴らす
     { id: 'training', name: 'トレーニング', bgm: 'monsuc_training', mean: null },
     // 休む(2026-11-14 社長の「モンサク 休養BGM」)。休むを選んだ場面のあいだこの曲(遊ぶ・通院の曲は決まっていない)

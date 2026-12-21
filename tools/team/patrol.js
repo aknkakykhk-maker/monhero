@@ -3,6 +3,7 @@
 //
 //   node tools/ctx.js patrol            … 一覧(手を打つ物だけ。何も無ければ「止まりなし」の1行+数)
 //   node tools/ctx.js patrol --json     … 機械向け
+//   node tools/ctx.js patrol --queue    … 最終送信の順番と先頭のPRだけを確認
 //   node tools/ctx.js patrol --stale 15 … 「止まっている」とみなす分(既定 15 分。開いたまま動きのない PR)
 //
 // 【なぜあるか】(2026-12-05 台帳 r1205-046)
@@ -18,6 +19,7 @@
 'use strict';
 const { spawnSync } = require('child_process');
 const { ROOT, cut } = require('./lib');
+const queue = require('./merge-queue');
 
 const argv = process.argv.slice(2);
 const num = (n, d) => { const i = argv.indexOf(n); return i >= 0 ? Number(argv[i + 1]) || d : d; };
@@ -54,6 +56,8 @@ function collect() {
   const slug = (spawnSync('git', ['remote', 'get-url', 'origin'], { cwd: ROOT, encoding: 'utf8' }).stdout.match(/github\.com[:/]([^/]+\/[^/.\s]+)/) || [])[1];
   const out = { ok: !!slug, prs: [], main: [], todo: '', sync: '', today: null };
   if (!slug) return out;
+  out.queue = queue.collect(gh, slug, now);
+  if (argv.includes('--queue')) return out;
 
   // A 開いている PR
   const open = gh(`repos/${slug}/pulls?state=open&per_page=50`) || [];
@@ -103,6 +107,8 @@ function collect() {
 function format(o) {
   if (!o.ok) return '見回り: GitHub に届きません(gh api が使えない)。会話の見回り(list_sessions)だけ行う';
   const L = [];
+  const pending = o.queue && (o.queue.error || o.queue.active || o.queue.waiting.length);
+  if (pending) L.push(queue.format(o.queue));
   const old = o.prs.filter(p => p.why.some(x => x.old));
   const act = o.prs.filter(p => p.w > 0 && !old.includes(p));
   L.push(`# 見回り  開いている PR ${o.prs.length} 本(手を打つ ${act.length})・main の CI ${o.main.length ? 'NG ' + o.main.length : 'OK'}`);
@@ -115,12 +121,15 @@ function format(o) {
     const k = o.today.kinds; const paper = (k['台帳'] || 0) + (k['追跡表'] || 0) + (k['引き継ぎメモ'] || 0);
     L.push(`## D 今日の PR ${o.today.total} 本(改修 ${k['改修'] || 0}・資料 ${k['資料'] || 0}・台帳まわり ${paper})${paper > 15 && paper > o.today.total / 3 ? ' ← 台帳まわりが多い。台帳は溜めて ship --ledger で1本に・完了は部の ship --done に' : ''}`);
   }
-  if (!act.length && !o.main.length && !o.sync) L.push('止まりなし(PR・main の CI・追跡表の取り込み)。会話の止まりは list_sessions で(docs/rules/PATROL.md)');
+  if (!act.length && !o.main.length && !o.sync && !pending) L.push('止まりなし(PR・main の CI・追跡表の取り込み)。会話の止まりは list_sessions で(docs/rules/PATROL.md)');
   return L.join('\n');
 }
 
 if (require.main === module) {
   const o = collect();
-  console.log(argv.includes('--json') ? JSON.stringify(o, null, 1) : format(o));
+  const only = argv.includes('--queue');
+  const q = o.queue || { error: 'origin のリポジトリを確認してください' };
+  if (only && (q.error || q.pulls === null)) process.exitCode = 1;
+  console.log(argv.includes('--json') ? JSON.stringify(only ? q : o, null, 1) : only ? queue.format(q) : format(o));
 }
 module.exports = { prProblems, format, kindOf };

@@ -12,6 +12,27 @@
 //   ・サクセスの画面にいるあいだ、裏の周回(クイック)のバトルの効果音は止める(setBackgroundSeQuiet)。
 //     60-app.jsx の同じ印の effect に successScreenOpen も足すこと(回2・回3。足さないと別の画面の都合で印が外れる)
 // =====================================================================
+// 助手のお話。台本の地の文を含めて0行目から数える。選択後は本編の行数を渡し、曲を冒頭に巻き戻さない。
+const msxStoryMusic = (aid, ep, index = 0) => {
+  if (ep === 4) return index === 0 ? 'storyPause' : 'storyPiano'; // 思い出の舞台から、言葉を交わす場面へ
+  if (aid === 'mua') {
+    if (ep === 2) return index === 0 ? 'storyProfile' : index < 3 ? 'storyPause' : 'storyPiano'; // 座りこむ → 謝る
+    if (ep === 3 && index >= 2) return 'storyPiano'; // お守りを渡す手がふるえる
+    if (ep === 'special' && index >= 3) return 'storyPiano'; // 丘で成長を振り返る
+  }
+  if (aid === 'atsu') {
+    if (ep === 2 && index < 2) return 'storyPause'; // 格上の相手を研究する夜
+    if ((ep === 3 && index >= 3) || ep === 'special') return 'storyPiano'; // 遠くの会場、決勝前夜
+  }
+  if (aid === 'kiki') {
+    if (ep === 1 && index < 2) return 'storyPause'; // 夜明け前の岩場
+    if (ep === 2) return index < 2 ? 'storyPause' : 'storyPiano'; // 救急箱を開ける
+    if (ep === 3) return index < 1 ? 'storyPause' : 'storyPiano'; // 昔の大会の話
+    if (ep === 'special') return index < 3 ? 'storyPause' : 'storyPiano'; // スプーンの音だけが響く
+  }
+  return 'storyProfile';
+};
+
 const SuccessSound = (() => {
   let active = false;      // 画面に入っていて、まだ離れていない
   let epoch = 0;           // 入り直すたびに進める。古い呼び出し(待たせた効果音)を捨てる
@@ -57,6 +78,14 @@ const SuccessSound = (() => {
   // 場面の曲を流す(曲を替えない場面・同じ曲が鳴っているときは何もしない)。消音・音量0は Audio_.playBGM が見る
   const bgm = (sceneId, season) => {
     const a = audio(); if (!a || !active || !tableOk()) return null;
+    if (sceneOf(sceneId)?.silence) {
+      clearLater();
+      onceKey = null;
+      // null は「まだ曲に触れていない」。無音から直接離れても、入る前の曲へ戻す。
+      try { if (curBgm !== '' || a.currentBgmKey?.()) a.stopBGM(); } catch (e) {}
+      curBgm = '';
+      return null;
+    }
     const key = successSoundBgm(sceneId, season);
     if (!key || !knownTrack(key)) return null;
     // 覚えている曲と、実際に流れている曲(Audio_ の currentBgmKey)が食い違っていたら、同じ場面でも鳴らし直す(r1115-048)

@@ -381,7 +381,8 @@ jobs:
           cache: npm
           cache-dependency-path: tools/package-lock.json
       - name: Restore the browser and its system packages
-        uses: actions/cache@v4
+        id: browser_cache
+        uses: actions/cache/restore@v4
         with:
           path: |
             ~/.cache/ms-playwright
@@ -405,6 +406,15 @@ jobs:
         run: |
           command -v ffmpeg
           ffmpeg -version
+      # 準備が済んだ時点で main の1台が保存する。後の検査が落ちても別のPRが再利用できる。
+      - name: 準備できたブラウザと部品を次の検査用に保存
+        if: github.ref == 'refs/heads/main' && matrix.shard == 1 && steps.browser_cache.outputs.cache-hit != 'true' && steps.browser_cache.outputs.cache-primary-key != ''
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            ~/.cache/ms-playwright
+            ~/apt-debs
+          key: ${{ steps.browser_cache.outputs.cache-primary-key }}
       - name: Run this shard of all checks
         run: node tools/run-checks.js --area all --fresh --parallel 2 --shard ${{ matrix.shard }}/4 --json wide-checks-shard-${{ matrix.shard }}.json
       - name: Keep the shard results

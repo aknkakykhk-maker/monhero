@@ -64,6 +64,7 @@ function MasuMonsScreen({
         masu,
         base,
         nameBand: true,
+        listEntry: e,
         big: true,
         status: anyActive ? React.createElement("span", {
           className: `text-[11px] font-black leading-none ${e.active ? 'text-indigo-200' : 'invisible'}`
