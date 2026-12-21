@@ -161,17 +161,17 @@ const rhythmCreateStage3d=(gl,host)=>{
     'void main(){if(vA.z<0.0)discard;float k=vB.x;vec4 c=mix(uGround,uAir,k);float in_=vA.y-abs(vA.x);float side=vB.y;'+
     // 帯の傾きで明るさが変わる。流れる光のうねり(位置は動かさない)
     'vec3 n=normalize(vN);float d=clamp(dot(n,normalize(vec3(-0.35,0.86,0.42))),0.0,1.0);float wave=0.5+0.5*sin(vA.z*0.011+uTime*0.0052+vA.x/max(1.0,vA.w)*1.7);'+
-    'vec3 col=c.rgb*(0.55+0.62*d)+vec3(1.0)*0.16*wave*wave*(0.35+0.65*k);float x=vA.x/max(0.5,vA.y);'+
-    'col+=vec3(1.0)*0.20*smoothstep(0.30,0.0,abs(x+0.52));col*=1.0-0.30*smoothstep(0.35,1.0,x)*(1.0-k*0.4);float a=c.a;'+
+    'vec3 col=c.rgb*c.rgb*0.30+c.rgb*(0.30+0.66*d)+c.rgb*0.28*wave*wave;float x=vA.x/max(0.5,vA.y);'+
+    'col+=vec3(1.0)*0.13*smoothstep(0.22,0.0,abs(x+0.55));col*=1.0-0.30*smoothstep(0.35,1.0,x)*(1.0-k*0.4);float a=c.a;'+
     // 縁の光(幅は画面で一定)と、空中の白い芯
     'float rim=clamp(2.2-in_,0.0,1.0);col=mix(col,mix(vec3(0.80,0.90,1.0),vec3(1.0,0.93,0.98),k),rim*0.85);a=max(a,rim*0.95);'+
     'float core=clamp(uState.y-abs(vA.x),0.0,1.0)*k;col=mix(col,vec3(1.0),core*0.9);a=max(a,core*0.95);'+
     // 側面(厚み)は濃い色から下の光る縁へ
     'if(side>0.001){vec3 under=c.rgb*(0.30+0.32*side);col=mix(col,under,step(0.02,side));col=mix(col,c.rgb*1.25,smoothstep(0.80,1.0,side));a=0.92;}'+
-    'float flow=pow(0.5+0.5*sin(vA.z*0.0235-uTime*0.0125+sin(x*2.4+vA.z*0.004)*1.3),6.0)*(1.0-x*x);col+=mix(vec3(0.55,0.80,1.0),vec3(1.0,0.80,0.95),k)*flow*0.42;'+
+    'float flow=pow(0.5+0.5*sin(vA.z*0.0235-uTime*0.0125+sin(x*2.4+vA.z*0.004)*1.3),6.0)*(1.0-x*x);col+=mix(vec3(0.45,0.78,1.0),vec3(1.0,0.62,0.86),k)*flow*0.50;'+
     // 押さえている間だけ、手元から奥へ光の玉がさかのぼる(離すと uState.x が 0 になって切れる)
-    'float climb=fract(vA.z/420.0-uTime/360.0);float up_=uState.x*pow(climb,5.0)*exp(-vA.z/900.0)*(1.0-0.6*x*x);col=mix(col,vec3(1.0),up_*0.9);a=min(1.0,a+up_*0.4);'+
-    'col+=vLit*0.5;float head=uState.x*exp(-max(0.0,vA.z)/260.0);col=mix(col,vec3(1.0),head*0.55);a=min(1.0,a+head*0.25);'+
+    'float climb=fract(vA.z/420.0-uTime/360.0);float up_=uState.x*pow(climb,5.0)*exp(-vA.z/900.0)*(1.0-0.6*x*x);col=mix(col,vec3(1.0),up_*0.75);a=min(1.0,a+up_*0.4);'+
+    'col+=vLit*0.22;float head=uState.x*exp(-max(0.0,vA.z)/260.0);col=mix(col,vec3(1.0),head*0.30);a=min(1.0,a+head*0.25);'+
     'col*=1.0-uState.z*0.55;a*=uState.w*clamp(0.25+vY*5.0,0.0,1.0);gl_FragColor=vec4(min(col,vec3(1.0))*a,a);}';
 
   // ── 光の部品(粒・輪・柱・星・波)。1回の命令でまとめて置く。どれも足し算 ──
@@ -467,14 +467,15 @@ const rhythmCreateStage3d=(gl,host)=>{
     const points=slide?(note._rhythmSlideRenderPoints||rhythmSlidePoints(note)):rhythmNoteHasHoldPoints(note)?note.holdPoints:[];
     for(const p of points){const t=Number(p.timeMs);if(t>t0&&t<t1)times.add(t);}
     // 色の変わり目は細かく。ほかは曲がりがなめらかに見える刻み
-    if(byTime)for(const [a,b] of spans)for(const t of [a,b])for(let d=-45;d<=45;d+=15)if(t+d>t0&&t+d<t1)times.add(t+d);
+    if(byTime)for(const [a,b] of spans)for(const t of [a,b])for(let d=-110;d<=110;d+=22)if(t+d>t0&&t+d<t1)times.add(t+d);
+    const airMix=(list_,t)=>{let d=-Infinity;for(const [a,b] of list_)d=Math.max(d,Math.min(t-a,b-t));const x=Math.max(0,Math.min(1,.5+d/220));return x*x*(3-2*x);};
     const step=Math.max(slide?24:60,(t1-t0)/700);for(let t=t0+step;t<t1;t+=step)times.add(t);
     const list=[...times].sort((a,b)=>a-b),road_=RHYTHM_ROAD_WIDTH.factor,rows=[];
     for(const t of list){
       let c,hb,sky=0;
       if(slide){const w=rhythmSlideWidthAt(note,t);c=rhythmSlideFittedLane(Number(rhythmSlideExpectedLane(note,t))||0,w)+.5;hb=w/4*RHYTHM_BODY_WIDTH_RATIO;sky=rhythmSlideSkyAt(note,t);}
       else{const span=rhythmNoteVisualSpan(note,note.lane,1,t);c=((span.center-.5)/road_+.5)*LANES;hb=span.width/road_*LANES*RHYTHM_BODY_WIDTH_RATIO/2;}
-      const mix=!slide||!rhythmSlideHasSky(note)?0:byTime?rhythmSkySlideAirK(spans,t):sky>.05?1:0;
+      const mix=!slide||!rhythmSlideHasSky(note)?0:byTime?airMix(spans,t):sky>.05?1:0;
       rows.push([rhythmScrollPos(t,note.scrollGroup)-s0,t-t0,c,hb,sky,mix]);
     }
     const slopes=rows.map((r,i)=>{const a=rows[Math.max(0,i-1)],b=rows[Math.min(rows.length-1,i+1)],dt=Math.max(1,b[1]-a[1])/1000;return [Math.max(-2,Math.min(2,(b[2]-a[2])/dt*.16)),Math.max(-2,Math.min(2,(b[4]-a[4])/dt*.55))];});

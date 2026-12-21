@@ -24,6 +24,7 @@ const VARIANTS = {
   bare_flat: { get css() { return VARIANTS.bare.css + VARIANTS.flat.css; }, note: '月蝕の層を全部消し、ノーツの板の変形も止める(案Aに近い形)' },
   pre: { ref: arg('pre', 'pre-eclipse'), note: '月蝕の導入前' },
   now: { css: '', note: 'いまの月蝕' },
+  proto: { css: '', init: `localStorage.setItem('mh_rhythm_stage3d_proto_v1','on')`, note: '立体の舞台(試作)' },
   nomask: { css: nomask, note: 'マスクだけ外す' },
   still: { css: still, note: '変形を止める' },
   still_nomask: { css: nomask + still, note: '変形とマスクを両方やめる' },
@@ -45,7 +46,7 @@ const VARIANTS = {
   try {
     for (let i = 0; i < runs; i++) for (const n of (i % 2 ? names.slice().reverse() : names)) {
       const v = VARIANTS[n];
-      const r = await gate.measure({ song, diff, cpu: 1, burn: 0, overlay: v.ref ? overlays[v.ref] : null, css: v.css, shot: shots && !i ? path.join(shots, n + '.png') : null });
+      const r = await gate.measure({ song, diff, cpu: 1, burn: 0, overlay: v.ref ? overlays[v.ref] : null, css: v.css, init: v.init, shot: shots && !i ? path.join(shots, n + '.png') : null });
       res[n].push(r);
       console.log(`${i + 1} ${n}: メイン ${r.mainMsPerFrame.toFixed(2)} 描く側 ${r.gpuMsPerFrame.toFixed(2)} 重いコマ ${r.heavy} コマ数 ${r.frames} ミス ${r.miss} ${r.errors.join('|')}`);
       if (arg('json')) fs.writeFileSync(arg('json'), JSON.stringify(res));

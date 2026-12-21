@@ -16988,7 +16988,7 @@ const rhythmBuildCanvasRenderer=()=>{
     if(o.pop===null&&!o.failed&&rhythmNoteVisualType(note)==='FLICK')late.push(()=>{
       ctx.globalAlpha=alpha;
       if(sky)drawSkyFlickMark(note,geo.head,o);
-      else drawHeadArrow(note,false,geo.head.cx,w,geo.head.cy-h*.65,size,o.depthScale||1);
+      else drawHeadArrow(note,false,geo.head.cx,w,geo.head.cy-h*.95,size,o.depthScale||1);
     });
   };
   const sceneBand=(note,geo,o)=>{
