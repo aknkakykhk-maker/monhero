@@ -27,6 +27,8 @@ const RHYTHM_STAGE3D_CSS=`
 const rhythmCreateStage3d=(gl,host)=>{
   const inst=gl.getExtension('ANGLE_instanced_arrays');
   if(!inst||RHYTHM_PROJECTION_CURVE!==1)return null;
+  // 重さの切り分け用(測る道具だけが入れる)。ふだんは空
+  const skip=String((typeof window!=='undefined'&&window.__mhStage3dSkip)||'');
   const LIGHTS=6,RIBBON_STRIDE=11,SLAB_STRIDE=16,LANES=RHYTHM_LANE_COUNT;
   // ── どのシェーダーも同じ行列・同じカメラを通す ──
   //   uCam … (ずれX, ずれY, 奥行きの動き, 1/判定線の高さpx)  uView … (幅, 高さ, 傾き, 奥の縮み)  uRoad … (道の幅の倍率, 空中の持ち上げpx/地上y, 上がり方B=1, 判定線px)
@@ -335,7 +337,7 @@ const rhythmCreateStage3d=(gl,host)=>{
   }
   // ── 背景 ──
   const drawBackdrop=()=>{
-    const entry=art&&host.texture(art);if(!entry)return;
+    const entry=art&&host.texture(art);if(!entry||skip.includes('bg'))return;
     use(bg,1);gl.bindBuffer(gl.ARRAY_BUFFER,quadBuf);gl.vertexAttribPointer(0,2,gl.FLOAT,false,8,0);
     // 絵の置き方は、いまの [data-eclipse-scene] と同じ(枠の112%×110%へ cover・上と左右の真ん中でそろえる)。傾きに合わせて回して横へずらす
     const bw=W*1.12,bh=H*1.10,k=Math.max(bw/entry.w,bh/entry.h),iw=entry.w*k,ih=entry.h*k;
@@ -354,6 +356,7 @@ const rhythmCreateStage3d=(gl,host)=>{
     gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
   };
   const drawRoad=(from,to)=>{
+    if(skip.includes('road'+from))return;
     use(road,2);gl.bindBuffer(gl.ARRAY_BUFFER,roadBuf);
     gl.vertexAttribPointer(0,4,gl.FLOAT,false,24,0);gl.vertexAttribPointer(1,2,gl.FLOAT,false,24,16);
     gl.uniform4f(road.u.uBand,band[0],band[1],band[2],0);gl.uniform4f(road.u.uLine,lineRatio,0,0,0);gl.uniform1f(road.u.uWet,quality>0&&skyTex?.20:0);gl.uniform4fv(road.u.uMood,mood);gl.uniform4fv(road.u.uRun,run);
@@ -373,7 +376,7 @@ const rhythmCreateStage3d=(gl,host)=>{
   };
   let order=[],sorted=new Float32Array(SLAB_STRIDE*96);
   const flushSlabs=(test=true)=>{
-    if(!slabN)return;
+    if(!slabN)return;if(skip.includes('slab')){slabN=0;return;}
     // 奥から順に並べる(半透明のふちが正しく重なるように)
     order.length=slabN;for(let i=0;i<slabN;i++)order[i]=i;
     if(slabN>1)order.sort((a,b)=>slabs[a*SLAB_STRIDE+1]-slabs[b*SLAB_STRIDE+1]);
@@ -433,7 +436,7 @@ const rhythmCreateStage3d=(gl,host)=>{
   };
   // 宙に浮く結晶と粒。曲の時刻だけで決まるので、止めても巻き戻しても同じ絵になる
   const drawFloat=()=>{
-    if(quality===0)return;
+    if(quality===0||skip.includes('float'))return;
     const tall=Math.min(1,H/W*.62);
     const n=quality===2?16:9,d=new Float32Array(n*8),items=[];
     for(let i=0;i<n;i++){

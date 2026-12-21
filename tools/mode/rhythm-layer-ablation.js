@@ -25,6 +25,7 @@ const VARIANTS = {
   pre: { ref: arg('pre', 'pre-eclipse'), note: '月蝕の導入前' },
   now: { css: '', note: 'いまの月蝕' },
   proto: { css: '', init: `localStorage.setItem('mh_rhythm_stage3d_proto_v1','on')`, note: '立体の舞台(試作)' },
+  ...Object.fromEntries([['bg', '背景'], ['road0', '手前の路面'], ['road1', '奥の路面と縁'], ['road2', '空中の面'], ['float', '結晶・粒・光の筋'], ['slab', '板と判定線'], ['noaa', 'ふちのならし'], ['all', '舞台の部品を全部']].map(([k, n]) => ['p_' + k, { css: '', init: `localStorage.setItem('mh_rhythm_stage3d_proto_v1','on');window.__mhStage3dSkip='${k === 'all' ? 'bg road0 road1 road2 float slab' : k}'`, note: '試作から ' + n + ' を外す' }])),
   nomask: { css: nomask, note: 'マスクだけ外す' },
   still: { css: still, note: '変形を止める' },
   still_nomask: { css: nomask + still, note: '変形とマスクを両方やめる' },

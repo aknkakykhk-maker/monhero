@@ -15610,7 +15610,7 @@ const rhythmCreateGpuSky3d=(gl,host)=>{
 const rhythmCreateGL2D=(canvas,groupUploads=false,withDepth=false)=>{
   if(!canvas||typeof canvas.getContext!=='function')return null;
   // 立体の舞台(試作)は背景まで描くので、透けない板にする(下の画面と混ぜ直さない)
-  const attrs={alpha:!withDepth,antialias:true,premultipliedAlpha:true,stencil:true,preserveDrawingBuffer:false,depth:withDepth};
+  const attrs={alpha:!withDepth,antialias:!(withDepth&&typeof window!=='undefined'&&/noaa/.test(window.__mhStage3dSkip||'')),premultipliedAlpha:true,stencil:true,preserveDrawingBuffer:false,depth:withDepth};
   let gl=null;
   try{gl=canvas.getContext('webgl',attrs)||canvas.getContext('experimental-webgl',attrs);}catch(e){gl=null;}
   if(!gl)return null;
