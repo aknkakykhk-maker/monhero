@@ -15609,7 +15609,8 @@ const rhythmCreateGpuSky3d=(gl,host)=>{
 // 【iPhone で WebGL の画面が消えたとき】(裏へ回したときなど)描き込みを止め、戻ったら作り直す。
 const rhythmCreateGL2D=(canvas,groupUploads=false,withDepth=false)=>{
   if(!canvas||typeof canvas.getContext!=='function')return null;
-  const attrs={alpha:true,antialias:true,premultipliedAlpha:true,stencil:true,preserveDrawingBuffer:false,depth:withDepth};
+  // 立体の舞台(試作)は背景まで描くので、透けない板にする(下の画面と混ぜ直さない)
+  const attrs={alpha:!withDepth,antialias:true,premultipliedAlpha:true,stencil:true,preserveDrawingBuffer:false,depth:withDepth};
   let gl=null;
   try{gl=canvas.getContext('webgl',attrs)||canvas.getContext('experimental-webgl',attrs);}catch(e){gl=null;}
   if(!gl)return null;

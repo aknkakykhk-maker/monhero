@@ -144,6 +144,8 @@ const NORASTER = `(() => {
   const p2 = CanvasRenderingContext2D.prototype;
   ['drawImage', 'fill', 'stroke', 'fillRect', 'strokeRect', 'fillText', 'strokeText'].forEach(k => { const o = p2[k]; p2[k] = function () { C.n++; if (this.canvas && this.canvas.isConnected) return; return o.apply(this, arguments); }; });
   [window.WebGLRenderingContext, window.WebGL2RenderingContext].forEach(G => { if (!G) return; ['drawArrays', 'drawElements', 'drawArraysInstanced', 'drawElementsInstanced'].forEach(k => { const o = G.prototype[k]; if (o) G.prototype[k] = function () { C.n++; }; }); });
+  // WebGL1 の「まとめて置く」命令は拡張の側にあるので、同じように空にする(2026-12-22。数え漏れると、その版だけ実際に描いてしまう)
+  if (window.WebGLRenderingContext) { const p = WebGLRenderingContext.prototype, get = p.getExtension; p.getExtension = function (n) { const e = get.call(this, n); if (e && n === 'ANGLE_instanced_arrays' && !e.__counted) { e.__counted = true; ['drawArraysInstancedANGLE', 'drawElementsInstancedANGLE'].forEach(k => { const o = e[k]; e[k] = function () { C.n++; }; }); } return e; }; }
 })()`;
 
 // 機械が混んでいる(ほかの検査・撮影が同時に回っている)と数が乱れて誤って止まる(2026-12-05 に同じ版どうしで +22% が出た)。
@@ -185,7 +187,7 @@ async function measure({ song, diff, overlay, cpu, burn, css, init, shot }) {
       return route.abort();
     });
     await context.addInitScript(() => { window.__mhSupabaseStubbed = true; });
-    await context.addInitScript(RASTER ? NORASTER.replace("if (this.canvas && this.canvas.isConnected) return; ", '').replace('function () { C.n++; }', 'function () { C.n++; return o.apply(this, arguments); }') : NORASTER);
+    await context.addInitScript(RASTER ? NORASTER.replace("if (this.canvas && this.canvas.isConnected) return; ", '').split('function () { C.n++; }').join('function () { C.n++; return o.apply(this, arguments); }') : NORASTER);
     await context.addInitScript(seed(song));
     await context.addInitScript(require('../boot/quiet-boot-seed').eventStorySeed()); // 手で書いた既読のあとに共通の種(新しいお話が先に流れない)
     if (burn > 0) await context.addInitScript(`(() => { const loop = () => { const t = performance.now(); while (performance.now() - t < ${burn}) {} requestAnimationFrame(loop); }; requestAnimationFrame(loop); })()`);
