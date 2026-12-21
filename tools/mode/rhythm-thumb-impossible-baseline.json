@@ -469,8 +469,8 @@
   "paranoia_revolution/HELL/portrait": 0,
   "deinos_phainein/MASTER/landscape": 0,
   "deinos_phainein/MASTER/portrait": 0,
-  "deinos_phainein/HELL/landscape": 0,
-  "deinos_phainein/HELL/portrait": 0
+  "deinos_phainein/HELL/landscape": 1,
+  "deinos_phainein/HELL/portrait": 2
  },
  "history": [
   {
@@ -582,6 +582,11 @@
    "at": "2026-12-21T14:47",
    "reason": "新曲 DEINOS PHAINEIN の行だけを足す(ほかの曲の行は変えない)",
    "changed": 4
+  },
+  {
+   "at": "2026-12-21T21:04",
+   "reason": "新曲 DEINOS PHAINEIN の HELL(ぽっけ版)の 1:43・2:02 を控えに入れる。台帳 r1221-004(社長「押せないとかはなさそうだった」・新曲の行だけ)",
+   "changed": 2
   }
  ]
 }
