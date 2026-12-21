@@ -1640,7 +1640,7 @@ const DEFAULT_RHYTHM_SETTINGS = Object.freeze({
   lightweightMode: false,
   fx: Object.freeze({}),
   notePalette: 'STANDARD',
-  laneStyle: 'ECLIPSE',
+  laneStyle: typeof RHYTHM_INITIAL_LANE_STYLE === 'undefined' ? 'ECLIPSE' : RHYTHM_INITIAL_LANE_STYLE,
   stageTheme: 'NONE',
   noteShape: 'STANDARD',
   multiLightLook: true,
