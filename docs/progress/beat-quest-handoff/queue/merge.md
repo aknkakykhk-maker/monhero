@@ -66,6 +66,7 @@
 | pr-10382-beat-free-people | マージ係(クロード・窓口の指示で引受) | claude/beat-free-people-1220 | 570dad9d31aea71310e3bf61e0566a776d84629d | 2026-12-20 20:53 | 2026-12-21 08:41 | 保留 | [#10382](https://github.com/aknkakykhk-maker/monhero/pull/10382) | まとめ #10416(merge-batch-1221-01)に入れた。単独では送らない |
 | checks-history-parallel-20261220-codex12 | コーデックス12 | codex-12-history-parallel | 3bfe9e391a2d600faa7e87f688441947f7f7f8bc | 2026-12-20 20:17 | 2026-12-21 08:41 | 保留 | [#10405](https://github.com/aknkakykhk-maker/monhero/pull/10405) | まとめ #10416(merge-batch-1221-01)に入れた。単独では送らない |
 | merge-batch-1221-01 | マージ係(クロード・社長の決め「まとめて入れる」) | claude/merge-batch-1221-01 | 18c30723403a540d58da753c27cd5366b72011d8 | 2026-12-21 08:37 | 2026-12-21 09:36 | 保留 | [#10416](https://github.com/aknkakykhk-maker/monhero/pull/10416) | CI 5/6 成功。success-layout が main でも NG8件・903秒で必ず時間切れ。直し待ち(窓口へ判断を上げた)。処理中を空ける |
+| temple-coverage-20261221-codex12 | コーデックス12 | codex-12-temple-coverage | 533b127910d3528fdb88eb7dcde0368c1972281d | 2026-12-21 11:14 | 2026-12-21 11:14 | 準備済み | 未作成 | 神殿を全3画面開き12項目、入口1つ欠落でNG。手元411件合格・3幅差0。ゲーム変更なし。送信停止中。 |
 
 ## 12月22日朝の切り替えに備えた控え（コーデックス12）
 
