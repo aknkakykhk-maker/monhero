@@ -121,7 +121,7 @@ async function measureOnce(browser, port, songId, tone) {
     const cdp = await ctx.newCDPSession(p);
     await cdp.send('Emulation.setCPUThrottlingRate', { rate: RATE });
     await p.evaluate(() => { window.__pf.on = true; document.querySelector('[data-rhythm-demo-start]').click(); });
-    await p.waitForFunction(() => !!document.querySelector('[data-rhythm-play-area]') && (window.__mhTestHooks.rhythmNotes() || []).length > 0, null, { timeout: 90000 });
+    await p.waitForFunction(() => !!document.querySelector('[data-rhythm-play-area]') && ((window.__mhTestHooks && window.__mhTestHooks.rhythmNotes ? window.__mhTestHooks.rhythmNotes() : null) || []).length > 0, null, { timeout: 90000 });
     await p.evaluate(installPlayer, { ...installArgs({ rand: Math.random }), sigma: 4, missRate: 0, dropRate: 0, lateRate: 0 });
     await p.waitForFunction((ms) => { const s = window.__pf.song; return s.length && s[s.length - 1][1] >= ms; }, SEC * 1000, { timeout: (SEC + 60) * 1000, polling: 500 });
     const r = await p.evaluate(() => ({ song: window.__pf.song, pre: window.__pf.pre }));

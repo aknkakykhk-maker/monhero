@@ -38,7 +38,9 @@ const openDebugSelect=async(page)=>{
   await clickText('^ヘルプ');await page.waitForTimeout(900);
   await clickText('💊');await page.waitForTimeout(1200);
   await page.evaluate(()=>{const s=[...document.querySelectorAll('summary')].find(x=>/モンヒロビート/.test(x.textContent));if(s)s.click();});await page.waitForTimeout(500);
-  await page.evaluate(()=>document.querySelector('[data-debug-rhythm-mode]')?.click());await page.waitForTimeout(1500);
+  await page.evaluate(()=>document.querySelector('[data-debug-rhythm-mode]')?.click());
+  // 押すと記録などを読んでから画面が替わる。曲を曲ごとのファイルに分けた(#10434)あとは1.5秒では足りないことがあるので、出るまで待つ(2026-12-21)
+  await page.waitForSelector('[data-rhythm-debug-select-open]',{timeout:30000}).catch(()=>{});await page.waitForTimeout(300);
   const opened=await page.evaluate(()=>{const b=document.querySelector('[data-rhythm-debug-select-open]');if(b)b.click();return !!b;});
   await page.waitForTimeout(1200);
   return opened;

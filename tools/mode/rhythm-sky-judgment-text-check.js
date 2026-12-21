@@ -36,7 +36,9 @@ const SECONDS=Number(process.argv[2]||30);
     await clickText('^ヘルプ');await page.waitForTimeout(900);
     await clickText('💊');await page.waitForTimeout(1200);
     await page.evaluate(()=>{const s=[...document.querySelectorAll('summary')].find(x=>/モンヒロビート/.test(x.textContent));if(s)s.click();});await page.waitForTimeout(500);
-    await page.evaluate(()=>document.querySelector('[data-debug-rhythm-mode]')?.click());await page.waitForTimeout(1500);
+    await page.evaluate(()=>document.querySelector('[data-debug-rhythm-mode]')?.click());
+    // 押すと記録などを読んでから画面が替わる。曲を曲ごとのファイルに分けた(#10434)あとは1.5秒では足りないことがあるので、出るまで待つ(2026-12-21)
+    await page.waitForSelector('[data-rhythm-debug-select-open]',{timeout:30000}).catch(()=>{});await page.waitForTimeout(300);
     const diff=await page.evaluate((id)=>{const song=RHYTHM_PROTO_SONGS.find(s=>s.songId===id);return Object.keys(song.difficulties).find(k=>{const n=song.difficulties[k]&&song.difficulties[k].notes;return Array.isArray(n)&&n.some(x=>rhythmNoteIsSky(x));});},id);
     const started=await page.evaluate(([id,diff])=>{const b=document.querySelector(`[data-rhythm-proto-song="${id}"] [data-rhythm-proto-start="${diff}"]`);if(b)b.click();return !!b;},[id,diff]);
     if(!started){console.log(id,'NG 始められない');bad++;await page.close();continue;}

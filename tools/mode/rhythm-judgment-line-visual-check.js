@@ -176,8 +176,10 @@ const measureOne=async(browser,v,songIds,chart)=>{
     await probe.waitForFunction(()=>typeof RHYTHM_SONGS!=='undefined'&&RHYTHM_SONGS.length>0,undefined,{timeout:90000});
     const songIds=await probe.evaluate(()=>RHYTHM_SONGS.map(s=>s.songId));
     // 撮る譜面: Monster Hero の HARD。はじめの「前後 300ms にほかのノーツが無い地上の TAP」を撮る
-    const chart=await probe.evaluate(()=>{const s=RHYTHM_SONGS.find(x=>x.songId==='monster_hero')||RHYTHM_SONGS[0];const diff='HARD',ns=[...s.difficulties[diff].notes].sort((a,b)=>a.timeMs-b.timeMs);
-      const t=ns.find((n,i)=>n.type==='TAP'&&!(rhythmNoteSkyHeight(n)>0)&&n.timeMs>1500&&ns.every((m,j)=>j===i||Math.abs(m.timeMs-n.timeMs)>300));return {songId:s.songId,name:s.displayName,diff,targetMs:t.timeMs};});
+    // 譜面は曲ごとのファイルから初めて使うときに読み込み、読み終わるまでは Promise を投げる(#10434 の曲別化)。投げられたら待って読み直す
+    const chart=await probe.evaluate(async()=>{const pick=()=>{const s=RHYTHM_SONGS.find(x=>x.songId==='monster_hero')||RHYTHM_SONGS[0];const diff='HARD',ns=[...s.difficulties[diff].notes].sort((a,b)=>a.timeMs-b.timeMs);
+      const t=ns.find((n,i)=>n.type==='TAP'&&!(rhythmNoteSkyHeight(n)>0)&&n.timeMs>1500&&ns.every((m,j)=>j===i||Math.abs(m.timeMs-n.timeMs)>300));return {songId:s.songId,name:s.displayName,diff,targetMs:t.timeMs};};
+      for(let i=0;i<20;i++){try{return pick();}catch(e){if(e&&typeof e.then==='function'){await e;continue;}throw e;}}throw new Error('譜面を読み込めない');});
     await probe.close();
     console.log(`撮る譜面: ${chart.name} ${chart.diff} の ${(chart.targetMs/1000).toFixed(2)}秒の TAP`);
     for(const v of LIST){
