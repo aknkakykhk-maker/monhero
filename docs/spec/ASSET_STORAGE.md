@@ -11,7 +11,7 @@ GitHub Pages の公開物は1GBまで(このとき 1,048MB)。音楽と効果音
 | 写す側 | Edge Function `asset-sync`(`supabase/functions/asset-sync/`)。このリポジトリの main の `monster-hero/` だけから、`asset-manifest.json` の印・大きさと合った物だけを置く |
 | 読む側 | `13-asset-source.jsx` の `MH_ASSET_NET`。音を取る口は `14-audio.jsx` の `fetchAudioBytes` と `25-asset-cache.jsx` の `fetchFile` の2つだけ |
 | 見張り | 表 `game_asset_reads`(1日の数と量)・`game_asset_state`(止め札と上限)・関数 `game_asset_report` |
-| SQL | `docs/sql/game-assets/`(00 古い名前の片づけ・01 置き場と見張り・02 定期に写す・99 戻し方) |
+| SQL | `docs/sql/game-assets/`(00 古い名前の片づけ・01 置き場と見張り・02 定期に写す・03 直近1時間の本当の読み出し・99 戻し方) |
 | 検査 | `node tools/boot/asset-storage-check.js` |
 
 - 名前が中身の印なので、中身が変われば別の名前になる。古い控えを読むことが無い(ブラウザの控えは1年)
@@ -40,7 +40,7 @@ GitHub Pages へ戻るとき: 返事が4秒来ない・途中で6秒止まる・
 - 知らせる口は誰でも呼べるので、1回40本まで・同じ物は1つに数える・1日に足す量は 10GB まで、で守る。それでも、嘘の知らせで
   「その日は戻る」を起こすことはできる(10日続ければ31日の線にも届く)。Pages が残っている間は、起きても音は鳴る
 - **この線で守れない物: 公開の置き場を、ゲームを通さず直接読む読み出し。** 止めるには置き場を閉じる(下の「止め方」②)。
-  使用量を前もって知らせる設定は公式資料に見つからず、メールが来るのは枠を超えたとき。だから Usage の画面を見て気づく
+  直近1時間の本当の読み出しは `03_HOURLY_LOG.sql`(直接の分も入る・`query_logs` で流す)で見る。使用量を前もって知らせる設定は公式資料に見つからず、メールが来るのは枠を超えたとき。だから Usage の画面を見て気づく
 - 数は「ゲームが読み終えたあとに知らせた分」。知らせる前に閉じた分や、ゲームを通さない直接の読み出しは入らない。Supabase の Usage の画面と、全曲へ切り替えた週は毎日・そのあとは週に1回比べる
 
 ```sql
@@ -79,8 +79,9 @@ select count(*) as plays, count(distinct device_key) as devices, count(distinct 
 
 ## 止め方
 
-`docs/sql/game-assets/99_ROLLBACK.sql`。①止め札(ゲームが次に知らせたあとから戻る)②置き場を閉じる(すぐ。控えが消えるまで最大1分ほど)。
-どちらもゲームの公開はいらない。公開で戻すなら `mode: 'pages'`。
+`docs/sql/game-assets/99_ROLLBACK.sql`。①止め札(ゲームが次に知らせたあとから戻る)②置き場を閉じる。
+どちらもゲームの公開はいらない。閉じたあとも CDN の控えから返り続けないかは、段階1で確かめる(公式資料に書いてあるのは、
+物を替えた・消したときに控えが最大60秒で消えることだけ)。返り続けるなら、置き場の物を消す止め方を足す。公開で戻すなら `mode: 'pages'`。
 
 ## iPhone で試してもらうこと(段階1のあと・試しの曲は「Monster Hero」)
 
