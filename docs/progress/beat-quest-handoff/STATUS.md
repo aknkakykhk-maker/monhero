@@ -1,9 +1,9 @@
 # モンヒロ｜いま何をしてる？
 
-19:50 JST 更新 · 12月21日  
+20:10 JST 更新 · 12月21日  
 ビークエ体験版は引き続き非公開。**属性装備は返事待ちなし。** 第51話の小ガニと図鑑の技モーションBはmain入り。モンビーの新演奏画面「星渡りの夜」は配信済み。
 
-**本番404・復旧後の確認**：本人19:30に復旧報告。[窓口](president/20261221-1928-claude.md)は旧枝配信とActions配信が混在した問題と見て公開元を調整。[コーデックス12](requests/site-404-20261221-1932-codex12.md)は新旧Actionsの5,603ファイル一致、入口・本体・version応答を照合。管理設定の保持・後からの上書きは未確認。ナオシ係の削減案 [#10430](https://github.com/aknkakykhk-maker/monhero/pull/10430) は未マージ。[コーデックス12の独立確認](requests/pages-slim-proof-20261221-1948-codex12.md)で残る4,748ファイルが全件一致、事前取得4,648件も維持。ただし公開物は1,115,094,048バイトでまだ1GB超。次はナオシ係が余分なファイルの検出漏れを確認し、修正後をコーデックス12が再点検。[公開元と容量を分けた終了条件](requests/pages-publish-source-and-size-closure-20261221-pocke.md)。
+**本番404・復旧後の確認（20:10）**：[公開元切替後の初回配信 #10430](https://github.com/aknkakykhk-maker/monhero/actions/runs/50784881982) は成功。[コーデックス12](requests/pages-slim-live-20261221-2007-codex12.md)が入口・本体・版を19:56〜20:07に34巡、102応答全て正常。公開84ファイルも照合一致。展開後1,115,094,048バイトで1GB超は解消していない。監視の間の瞬間障害や長期安定は未確認。
 
 **モンビー｜難易度の速度演出（18:23確認）**：ぽっけと5担当の[A案追試](requests/level-scrollfx-proposal-20261221-pocke_v3.md)を窓口に共有。曲末扱いの追加検査16件合格・配信72譜面の試算に変更なし。試遊ログの長押し末端DOWNを修正検査。Sheriruthの正規ソロで演出ON/OFFとも機械の時計で終曲処理を確認。次は人の叩き比べとiPhone実機。配信Lvは未変更。本件の稼働サブエージェント0体。
 
@@ -11,9 +11,9 @@
 
 **モンビー｜実スコアとの照合（19:47確認）**：ぽっけと5担当の[全690譜面の照合](requests/level-score-evidence-20261221-pocke.md)を窓口と共有。比較可能なスコア2,314件、同じ人の近いLv帯と5人以上で比べられたのは52譜面。3y3s HARDは直近の5人全員で低く、中央値−3.53ポイント（満点比）。HELLとは別。次は同じ設定で人が試遊、配信Lv変更なし。本件の稼働サブエージェント0体。
 
-**モンビー｜月蝕の描画（18:55確認）**：[コーデックス13](status/codex13.md)はWebGL頂点で傾ける案を実描画が遅かったため不採用にし、同じ混色を繰り返し計算しない[別の軽量化](requests/monbee-lane-perf-20261221-0812-codex13.md)を最新mainに合わせた。9,828本のスライド・混色30,870通りと設定の照合は一致。手元の関連検査中、起動検査1件を切り分け。PR・配信・iPhone実機での計測はまだ。
+**モンビー｜月蝕の描画（20:03確認）**：[コーデックス13](status/codex13.md)は手元464本中463本合格。残りは初回案内の影響を修正前後で確認し、初回案内を既読にそろえて退出時の負荷を再検査する。視点の動きを加えた比較映像も収録中。配信・iPhone実機の計測は未確認。
 
-**モンビー｜新曲と共通検査（19:11確認）**：図鑑・スライド用の検査修正 [#10427](https://github.com/aknkakykhk-maker/monhero/pull/10427) はmain済み。Beyond the Falling Sky [#10391](https://github.com/aknkakykhk-maker/monhero/pull/10391) は[公式検査が不合格](https://github.com/aknkakykhk-maker/monhero/actions/runs/50769164727)で順番を空けた。みんなで鑑賞の起動検査修正 [#10428](https://github.com/aknkakykhk-maker/monhero/pull/10428) は[公式検査を通過](https://github.com/aknkakykhk-maker/monhero/actions/runs/50774646944)してmain `abf39469` に入った。#10391は新しいmainで再検査・未マージ。
+**モンビー｜新曲と共通検査（20:10確認）**：Beyond the Falling Sky [#10391](https://github.com/aknkakykhk-maker/monhero/pull/10391) は6件中5件合格、残りは譜面検査が600秒で時間切れ。[コーデックス12](requests/phrase-timeout-20261221-1959-codex12.md)が曲別化の後に対策。検査内容・時間上限は変えず、未マージ。
 
 **GitHubのマージ・配信**：[#10375はmain入り](https://github.com/aknkakykhk-maker/monhero/pull/10375)。次のPRは検査完了前にマージ。窓口は[mainの必須検査ルールなし・公開処理が2本動いたことを確認](replies/merge-cutover-gate-check-20261220-1136-chappy-claude.md)。設定変更なし。
 
