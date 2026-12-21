@@ -19,9 +19,13 @@
   const point = (x, y) => `${(Number(x) * 1000).toFixed(3)},${(Number(y) * 1000).toFixed(3)}`;
   // 上端・下端の2点だけで結ぶとprojectionの曲線から外れ、中間の高さでレーン枠だけが
   // ノーツより外側へ膨らむ。rhythm-mode.js と同じ刻みでサンプルして曲線へ沿わせる。
-  const edgePoints = boundary => rhythmProjectionEdgeRatios().map(y => point(rhythmProjectBoundary(boundary, y), y));
-  const spanPoints = (leftBoundary, rightBoundary) => [...edgePoints(rightBoundary), ...edgePoints(leftBoundary).reverse()].join(' ');
-  const lanePoints = lane => spanPoints(lane, lane + 1);
+  const edgePoints = (boundary, end=1) => {
+    const pts = rhythmProjectionEdgeRatios().map(y => point(rhythmProjectBoundary(boundary, y), y));
+    if(end>1)pts.push(point(rhythmProjectBoundary(boundary,1)*end-rhythmProjectBoundary(boundary,0)*(end-1),end));
+    return pts;
+  };
+  const spanPoints = (leftBoundary, rightBoundary, end) => [...edgePoints(rightBoundary,end), ...edgePoints(leftBoundary,end).reverse()].join(' ');
+  const lanePoints = (lane,end) => spanPoints(lane, lane + 1,end);
   // 演奏面の大きさに合わせて描く、星渡りの夜の背景。
   function starNightSky(w,h) {
     const landscape=w>h
@@ -345,16 +349,23 @@
   };
   // 判定の座標を動かさず、既存のSVGの端と同じ点を通るガラスの縁を追加。
   function mountEclipseLanes(ground){
+    const end=ground.hasAttribute('data-eclipse-extended')?RHYTHM_ECLIPSE_ROAD_END:1;
     const defs=ground.querySelector('defs');
     const glass=svgEl('linearGradient',{id:'mhEclipseRoad',x1:0,x2:0,y1:0,y2:1});
     for(const [offset,color,opacity] of [[0,'#493471',.36],[.28,'#292052',.79],[.78,'#130f30',.96],[1,'#0c0a22',1]]){
       glass.appendChild(svgEl('stop',{offset,'stop-color':color,'stop-opacity':opacity}));
     }
     defs.appendChild(glass);
+    if(end>1){
+      // 延長するのは手前だけ。奥の色と透明度が変わらないように元の下端を基準にする。
+      for(const g of [glass,defs.querySelector('#rhythmLaneSvgFill'),defs.querySelector('#rhythmLaneSvgPressed')]){
+        g.setAttribute('gradientUnits','userSpaceOnUse');g.setAttribute('y2','1000');
+      }
+    }
     const trim=svgEl('g',{'data-eclipse-rim':'','pointer-events':'none'});
     for(const [lane,color] of [[0,'#54eaff'],[RHYTHM_LANE_COUNT,'#ff74cd']]){
       for(const [offset,width,tint,opacity] of [[.13,11,'#080b26',.85],[.16,1,'#ffdc94',.94],[0,6,color,.3],[0,2,color,1]]){
-        const points=edgePoints(lane+(lane?offset:-offset)).join(' ');
+        const points=edgePoints(lane+(lane?offset:-offset),end).join(' ');
         trim.appendChild(svgEl('polyline',{points,fill:'none',stroke:tint,'stroke-opacity':opacity,'stroke-width':width,'vector-effect':'non-scaling-stroke'}));
       }
     }
@@ -502,6 +513,8 @@
         -webkit-mask-image:linear-gradient(transparent,#0007 13%,#000 28%);mask-image:linear-gradient(transparent,#0007 13%,#000 28%)}
       [data-eclipse-move] :is([data-rhythm-lane-svg],[data-eclipse-air],[data-rhythm-note-canvas],[data-rhythm-hit-layer],[data-rhythm-lane-cover],[data-rhythm-judgment-band]){
         transform-origin:50% 50%}
+      [data-eclipse-view] :is([data-eclipse-air],[data-rhythm-lane-press-layer],[data-rhythm-lane-cover]){transform-origin:0 0}
+      [data-eclipse-view] :is([data-rhythm-lane-svg],[data-eclipse-air]){will-change:transform}
       [data-eclipse-move] [data-eclipse-scene],[data-eclipse-move] :is([data-rhythm-lane-svg],[data-eclipse-air],[data-rhythm-note-canvas]){will-change:transform}
       /* 動く月蝕だけ、判定線の光と目盛りを描き直さずに傾けられるようにする。
          位置を測る親の箱や、下にある判定の帯はそのまま。 */
@@ -581,11 +594,13 @@
     const active = new Set(Array.from(area.querySelectorAll('[data-rhythm-lane][data-pressed="true"]')).map(el => Number(el.dataset.rhythmLane)));
     area.querySelectorAll('[data-rhythm-svg-press]').forEach(el => el.setAttribute('opacity', active.has(Number(el.dataset.rhythmSvgPress)) ? '1' : '0'));
   };
+  const sameRoad = (area,svg) => svg.dataset.roadFactor===String(roadFactor())&&
+    svg.hasAttribute('data-eclipse-extended')===area.hasAttribute('data-eclipse-view');
   const mount = area => {
     if (!area) return;
     const existing = area.querySelector(':scope > [data-rhythm-lane-svg]');
     // 道の幅の倍率(横向きの道の幅)が作ったときと違えば、作り直す(古い幅のレーンが残らないように)
-    if (existing && existing.dataset.roadFactor !== String(roadFactor())) existing.remove();
+    if (existing && !sameRoad(area,existing)) existing.remove();
     else if (existing) {
       currentArea = area;
       currentSvg = existing;
@@ -594,6 +609,16 @@
     const svg = svgEl('svg', { viewBox:'0 0 1000 1000', preserveAspectRatio:'none', 'aria-hidden':'true' });
     svg.dataset.rhythmLaneSvg = '';
     svg.dataset.roadFactor = String(roadFactor());
+    const end=area.hasAttribute('data-eclipse-view')?RHYTHM_ECLIPSE_ROAD_END:1;
+    if(end>1){
+      // 1枚のまま手前側の余白を広げる。通常の画面の左上を行列の原点にする。
+      const pad=(end-1)/2+.06,width=1+pad*2;
+      svg.dataset.eclipseExtended='';
+      svg.setAttribute('viewBox',[-pad*1000,0,width*1000,end*1000].join(' '));
+      const fade='linear-gradient(transparent,#0007 '+(13/end)+'%,#000 '+(28/end)+'%)';
+      Object.assign(svg.style,{left:(-100*pad)+'%',width:(100*width)+'%',height:(100*end)+'%',
+        transformOrigin:(100*pad/width)+'% 0',maskImage:fade,webkitMaskImage:fade});
+    }
 
     const defs = svgEl('defs');
     // 道はほぼ黒の半透明(2026-09-27・ユーザー指示「背景よりレーンやノーツ演出を重視」「全部やって」)。
@@ -623,13 +648,13 @@
     svg.appendChild(defs);
 
     svg.appendChild(svgEl('polygon', {
-      points:spanPoints(0, RHYTHM_LANE_COUNT),
+      points:spanPoints(0, RHYTHM_LANE_COUNT,end),
       fill:'#000000', 'fill-opacity':'.5'
     }));
 
     for (let lane = 0; lane < RHYTHM_LANE_COUNT; lane++) {
-      svg.appendChild(svgEl('polygon', { points:lanePoints(lane), fill:'url(#rhythmLaneSvgFill)', 'fill-opacity':'.8' }));
-      const press = svgEl('polygon', { points:lanePoints(lane), fill:'url(#rhythmLaneSvgPressed)', opacity:'0' });
+      svg.appendChild(svgEl('polygon', { points:lanePoints(lane,end), fill:'url(#rhythmLaneSvgFill)', 'fill-opacity':'.8' }));
+      const press = svgEl('polygon', { points:lanePoints(lane,end), fill:'url(#rhythmLaneSvgPressed)', opacity:'0' });
       press.dataset.rhythmSvgPress = String(lane);
       press.style.transition = 'opacity 55ms linear';
       svg.appendChild(press);
@@ -641,9 +666,9 @@
     for (let boundary = 0; boundary <= RHYTHM_LANE_COUNT; boundary++) {
       const outer = boundary === 0 || boundary === RHYTHM_LANE_COUNT;
       // 外のふちは、白い線の下に水色の太い線を薄く敷いてにじませる(ぼかしは使わない。SVG は一度描けば動かない)
-      if (outer) svg.appendChild(svgEl('polyline', { points:edgePoints(boundary).join(' '), fill:'none', stroke:'#a5f3fc', 'stroke-opacity':'.28', 'stroke-width':'9' }));
+      if (outer) svg.appendChild(svgEl('polyline', { points:edgePoints(boundary,end).join(' '), fill:'none', stroke:'#a5f3fc', 'stroke-opacity':'.28', 'stroke-width':'9' }));
       svg.appendChild(svgEl('polyline', {
-        points:edgePoints(boundary).join(' '), fill:'none',
+        points:edgePoints(boundary,end).join(' '), fill:'none',
         stroke:outer ? '#ffffff' : 'url(#rhythmLaneSvgDivider)',
         'stroke-opacity':'1',
         'stroke-width':outer ? '3.2' : '1.4',
@@ -679,8 +704,10 @@
     syncPressed(area);
     if (!observedAreas.has(area)) {
       observedAreas.add(area);
-      new MutationObserver(sync => { if (sync.some(m => m.type === 'attributes')) syncPressed(area); })
-        .observe(area, { attributes:true, subtree:true, attributeFilter:['data-pressed'] });
+      new MutationObserver(sync => {
+        if(sync.some(m=>m.target===area&&m.attributeName==='data-eclipse-view')&&area.isConnected)mount(area);
+        else if(sync.some(m=>m.attributeName==='data-pressed'))syncPressed(area);
+      }).observe(area, { attributes:true, subtree:true, attributeFilter:['data-pressed','data-eclipse-view'] });
     }
   };
   const scan = () => {
@@ -696,7 +723,7 @@
   };
   // 演奏画面が道の幅の倍率を変えたときに呼ぶ(横向きの道の幅)。いまのレーンを外して作り直す
   window.rhythmLaneSvgRefresh = () => {
-    if (currentSvg && currentSvg.isConnected && currentSvg.dataset.roadFactor === String(roadFactor())) return false;
+    if (currentSvg && currentSvg.isConnected && currentArea && sameRoad(currentArea,currentSvg)) return false;
     if (currentSvg) currentSvg.remove();
     currentSvg = null; currentArea = null;
     scan();

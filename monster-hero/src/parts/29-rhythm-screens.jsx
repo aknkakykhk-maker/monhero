@@ -184,7 +184,7 @@ const RhythmViewOptionsSheet=({value,onChange,onClose,onCopyPlay=null,closeLabel
       </div>
     </div>;
   };
-  const lamp=(key,label)=><LampToggle data-rhythm-view-lamp={key} on={v[key]!==false} onChange={on=>set(key,on)} label={label}/>;
+  const lamp=(key,label,enabled=v[key]!==false)=><LampToggle data-rhythm-view-lamp={key} on={enabled} onChange={on=>set(key,on)} label={label}/>;
   const seg=(key,label,items,pick=null,put=null)=><div data-rhythm-view-seg={key} className="py-1.5">
     <p className="mb-1 text-[13px] font-black text-slate-100">{label}</p>
     {/* 4つまでは1段、それより多いときは4つずつの段に折る(320幅でも字が切れない) */}
@@ -217,7 +217,11 @@ const RhythmViewOptionsSheet=({value,onChange,onClose,onCopyPlay=null,closeLabel
     {v.noteSeEnabled!==false&&num('noteSeVolume','叩く音の音量',0,RHYTHM_NOTE_SE_VOLUME_MAX,1,1,10,{suffix:'%'})}
     <h4 className={head}>見た目</h4>
     {seg('laneStyle','描画方式',RHYTHM_LANE_STYLE_CHOICES)}
-    <p className={sub} style={JA_WRAP_STYLE}>{jaWrap('「月蝕」は長いスライドに合わせて道が傾きます。止めるときは「月蝕（固定）」を選んでください。')}</p>
+    <p className={sub} style={JA_WRAP_STYLE}>{jaWrap('「月蝕」は長いスライドに合わせて道が傾きます。傾きを止めるときは「月蝕（固定）」を選んでください。')}</p>
+    {v.laneStyle!=='CLASSIC'&&<div className="py-1.5">
+      {lamp('eclipseView','視点演出',v.eclipseView===true)}
+      <p className={sub} style={JA_WRAP_STYLE}>{jaWrap('道を見る高さや奥の向きが変わります。「月蝕（固定）」でも使えます。')}</p>
+    </div>}
     {seg('stageTheme','背景の絵',stageChoices,stageChoices.some(([id])=>id===v.stageTheme)?v.stageTheme:'NONE')}
     {seg('notePalette','ノーツの色',RHYTHM_NOTE_PALETTE_CHOICES)}
     {seg('noteShape','ノーツの形',RHYTHM_NOTE_SHAPE_CHOICES)}
@@ -1127,7 +1131,9 @@ const RhythmOptions=({value,onSave,onBack,onCalibrate=null,onLineAdjust=null,cal
 {!wide&&<h3 className={favHead}>まとめて決める</h3>}
 <div className={wide?`mt-1 ${grid}`:`mt-3 ${grid}`}>
 {field('描画方式',segments('laneStyle',RHYTHM_LANE_STYLE_CHOICES),
-              '「月蝕」は長いスライドに合わせて道が傾きます。空中のノーツは側面に光が当たり、真下の地上に影を落としません。軽量モードや演出の自動調整でも傾きは残ります。「月蝕（固定）」なら立体感を保ったまま視点を止められます。「クラシック」で以前の見た目に戻せます。判定やスコアは同じです。',{wideFull:true})}
+              '「月蝕」は長いスライドに合わせて道が傾きます。空中のノーツは側面に光が当たり、真下の地上に影を落としません。軽量モードや演出の自動調整でも傾きは残ります。「月蝕（固定）」で傾きを止められます。視点演出は別に選べます。「クラシック」で以前の見た目に戻せます。判定やスコアは同じです。',{wideFull:true})}
+{draft.laneStyle!=='CLASSIC'&&field('視点演出',toggle('eclipseView'),
+              'スライドの動きに合わせて、道を上から見下ろしたり、低い位置から見たり、奥を左右に振ったりします。最初は「切」です。「月蝕（固定）」で視点演出も切ると、道も視点も動きません。')}
 {/* 見た目のおまかせ(2026-09-27)。見た目の設定が増えたので、1回押せばまとめて切り替わるようにする。細かい調整はこの下でできる */}
 {field('見た目のおまかせ',<div data-rhythm-look-presets>
               {/* 見本の絵(その見た目で演奏しているところ)を押して選ぶ。押す前に見比べられる。横向きは高さが足りないので絵を出さない */}

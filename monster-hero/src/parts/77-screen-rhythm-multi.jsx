@@ -3647,6 +3647,9 @@ function RhythmWatchLaneRoad({ chart, song = null, wide = false, onWaiting, onFa
   // 観戦者自身の見た目を使う。演奏者の判定や時刻、入力座標には触れない。
   const eclipse = rhythmEclipseOn(settings);
   const moving = eclipse && rhythmEclipseCanMove(settings);
+  const viewing = eclipse && rhythmEclipseViewOn(settings);
+  const camera = React.useMemo(() => moving || viewing
+    ? rhythmEclipseCamera(chart?.notes, { tilt: moving, view: viewing }) : null, [chart, moving, viewing]);
   const skyChart = React.useMemo(() => eclipse && rhythmChartHasSky(chart?.notes), [chart, eclipse]);
   const [skyPlane, setSkyPlane] = React.useState(null);
   // 道・判定ライン・判定の帯・背景・コンボ・判定の文字・ライフは、プレイ画面と同じ部品・同じ CSS。見る側の値(hud)だけ観戦の知らせから入れる
@@ -3676,7 +3679,6 @@ function RhythmWatchLaneRoad({ chart, song = null, wide = false, onWaiting, onFa
       if (renderer.ready === false || !noteCv.getContext) throw new Error('no-renderer');
     } catch (_) { try { if (renderer) renderer.release(); } catch (__) { /* 何もしない */ } onFail(); return undefined; }
     const notes = chart.notes;
-    const camera = moving ? rhythmEclipseCamera(notes) : null;
     const skyNotes = [];
     let skyCover = null;
     const keepSky = { base: RHYTHM_SKY_LIFT.base, ratio: RHYTHM_SKY_LIFT.ratio, line: RHYTHM_JUDGMENT_LINE_Y.ratio,
@@ -3734,7 +3736,8 @@ function RhythmWatchLaneRoad({ chart, song = null, wide = false, onWaiting, onFa
       const jm = v.judged[v.focus] || null;
       const rect = travel.rect;
       if (camera && pos.known) camera.draw(host, vis, rect);
-      const ready = renderer.begin(rect, { hasSky: !eclipse || skyChart, nowMs: performance.now(), effect: settings.effectAmount, lightweight: settings.lightweightMode, maxDpr: 2, sizeScale: (Number(settings.noteSize) || 100) / 100, ...rhythmFxRenderOptions(settings) });
+      const eclipseProjection = camera?.projection;
+      const ready = renderer.begin(rect, { hasSky: !eclipse || skyChart, eclipseProjection, nowMs: performance.now(), effect: settings.effectAmount, lightweight: settings.lightweightMode, maxDpr: 2, sizeScale: (Number(settings.noteSize) || 100) / 100, ...rhythmFxRenderOptions(settings) });
       let shown = null;
       if (ready && pos.known) {
         const horizon = vis + travelMs * (hasTable ? 4 : 1.2);
@@ -3783,7 +3786,7 @@ function RhythmWatchLaneRoad({ chart, song = null, wide = false, onWaiting, onFa
           const releaseProgress = 1 - (rhythmScrollPos(relMs, n.scrollGroup) - sNow(n.scrollGroup)) / travelMs;
           const releaseYpx = Math.round(travel.spawnY + rhythmProjectTravelProgress(releaseProgress) * travel.travelPx);
           const bodyPx = Math.max(0, yPx - releaseYpx);
-          const geo = rhythmNoteCanvasGeometry(n, yPx, n.lane, rect, noteH, hasBody ? releaseYpx : null, { chartNowMs: vis, visualTime: vis, travelMs, spawnY: travel.spawnY, travelPx: travel.travelPx, gpu: false, eclipse }, hasBody ? bodyPx : 0);
+          const geo = rhythmNoteCanvasGeometry(n, yPx, n.lane, rect, noteH, hasBody ? releaseYpx : null, { chartNowMs: vis, visualTime: vis, travelMs, spawnY: travel.spawnY, travelPx: travel.travelPx, gpu: false, eclipse, eclipseProjection }, hasBody ? bodyPx : 0);
           const depthScale = Math.round((0.56 + geo.scale * 0.44) * 100) / 100;
           const brightness = Math.round((0.72 + geo.scale * 0.28) * 100) / 100;
           const passedUnknown = code < 0 && vis > n.timeMs + 80;
@@ -3833,11 +3836,11 @@ function RhythmWatchLaneRoad({ chart, song = null, wide = false, onWaiting, onFa
       RHYTHM_ROAD_WIDTH.reset(); RHYTHM_PROJECTION_CAMERA.reset();
       if (waitingRef.current && onWaiting) onWaiting(false);
     };
-  }, [chart, wide, eclipse, moving, skyChart, settings]);
+  }, [chart, wide, eclipse, camera, skyChart, settings]);
   const light = settings.lightweightMode || settings.effectAmount === 'MINIMAL';
   return (
     <div ref={hostRef} data-rhythm-watch-lane data-rhythm-watch-lane-road data-rhythm-play-area
-      data-rhythm-eclipse={eclipse ? '1' : undefined} data-eclipse-move={moving ? '1' : undefined}
+      data-rhythm-eclipse={eclipse ? '1' : undefined} data-eclipse-move={moving ? '1' : undefined} data-eclipse-view={camera?.hasView ? '1' : undefined}
       data-rhythm-watch-stars={settings.stageTheme === 'STARS' ? '1' : undefined} data-rhythm-lightweight={settings.lightweightMode ? 'true' : 'false'} data-rhythm-effect={settings.effectAmount}
       data-rhythm-judgment-fx={settings.judgmentFx === true && !light ? '1' : undefined} {...rhythmFxAttrs(settings)}
       className="absolute inset-0" style={{ position: 'absolute', overflow: 'hidden', touchAction: 'none', '--rhythm-note-size-scale': settings.noteSize / 100, '--mh-judgment-line-bottom': lineBottom, filter: settings.effectAmount === 'MINIMAL' ? 'saturate(.78)' : settings.effectAmount === 'LOW' ? 'saturate(.92)' : 'none' }}>

@@ -175,8 +175,19 @@ const RHYTHM_STAGE_CANVAS=(()=>{
           // その段の高さで切った台形(左の境目を上から下へ、右の境目を下から上へ)
           const ys=[y0];for(let k=Math.floor(y0*steps+1e-9)+1;k/steps<y1-1e-9;k++)ys.push(k/steps);ys.push(y1);
           ctx.beginPath();
-          for(let k=0;k<ys.length;k++){const x=edgeX(left,steps,ys[k])*w,y=ys[k]*h;if(k===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);}
-          for(let k=ys.length-1;k>=0;k--)ctx.lineTo(edgeX(right,steps,ys[k])*w,ys[k]*h);
+          if(stage.eclipseProjection){
+            // 押し続けた光も手前まで。各段の境の点は共通にして継ぎ目を作らない。
+            if(y1===1)ys.push(RHYTHM_ECLIPSE_ROAD_END);
+            const point=(edge,t,first)=>{
+              const x=t>1?edge[steps]*t-edge[0]*(t-1):edgeX(edge,steps,t);
+              stage.eclipseProjection.vertex(ctx,x*w,t*h,first);
+            };
+            for(let k=0;k<ys.length;k++)point(left,ys[k],k===0);
+            for(let k=ys.length-1;k>=0;k--)point(right,ys[k],false);
+          }else{
+            for(let k=0;k<ys.length;k++){const x=edgeX(left,steps,ys[k])*w,y=ys[k]*h;if(k===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);}
+            for(let k=ys.length-1;k>=0;k--)ctx.lineTo(edgeX(right,steps,ys[k])*w,ys[k]*h);
+          }
           ctx.closePath();ctx.fillStyle=grad;ctx.fill();
         }
         drawn+=j-i+1;i=j;

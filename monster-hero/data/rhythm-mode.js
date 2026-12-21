@@ -104648,6 +104648,7 @@ const rhythmSlideCheckpointLines=(note,chartNowMs,travel,rect,noteHalfHeight=Num
     // 持ち上げは上端より上も1次の式で延ばす(rhythmSkyLiftRatio)。上端で切った yRatio を渡すと GPU の帯と食い違う
     const lift=rhythmSlideHasSky(note)?rhythmSkyLiftPx(rect,Math.min(1,y/rect.height))*rhythmSlideSkyAt(note,at):0;
     lines.push(timesOverride?{x1:rect.width*span.center-half,x2:rect.width*span.center+half,y:y-lift,t:at}:{x1:rect.width*span.center-half,x2:rect.width*span.center+half,y:y-lift});
+    if(travel.eclipseProjection)travel.eclipseProjection.row(lines[lines.length-1],'x1','x2','y',y);
   }
   return lines;
 };
@@ -104910,7 +104911,7 @@ const rhythmSlideSegmentQuads=(note,chartNowMs,travel,rect,noteHalfHeight=Number
   const quads=[];
   const startPoint=now>start?{timeMs:now,lane:rhythmSlideExpectedLane(note,now)}:source[0];
   let fromPoint=startPoint,from=project(startPoint),winBottom=-Infinity;
-  for(let index=Math.max(1,firstIndex);index<source.length;index++){
+  segments:for(let index=Math.max(1,firstIndex);index<source.length;index++){
     const toPoint=source[index],fromTime=Number(fromPoint.timeMs),toTime=Number(toPoint.timeMs),spanMs=toTime-fromTime;
     // 曲線の区間(ease)は刻みを倍にして、曲がりが折れ線に見えないようにする。直線の区間は今までどおり
     const baseSteps=rhythmSlideSegmentEase(note,source[index-1])==='linear'?RHYTHM_SLIDE_SEGMENT_STEPS:RHYTHM_SLIDE_SEGMENT_STEPS*2;
@@ -104926,18 +104927,19 @@ const rhythmSlideSegmentQuads=(note,chartNowMs,travel,rect,noteHalfHeight=Number
       // 地上だけのスライドは、奥へ行くほど上へ上がる一方なので、区切りがまるごと画面の上から RHYTHM_SLIDE_OFFSCREEN_PX より外へ出たら、
       // そこから先も全部見えない。作らずに終える(2026-10-10 社長「Sheriruth だけカクカク」: 10秒・90点のスライドを毎コマ全部作っていた)。
       // 見えている所の形は変わらない(押さえたときの光・流れる光も判定ライン寄りの範囲しか使わない)。空中のあるスライドは上の farPos で切る
-      if(!hasSky&&from.y<-RHYTHM_SLIDE_OFFSCREEN_PX&&to.y<-RHYTHM_SLIDE_OFFSCREEN_PX&&(!RHYTHM_SCROLL.back||rhythmScrollMinAfter(timeMs,note.scrollGroup)>=rhythmScrollPos(timeMs,note.scrollGroup)))return quads;
+      if(!hasSky&&from.y<-RHYTHM_SLIDE_OFFSCREEN_PX&&to.y<-RHYTHM_SLIDE_OFFSCREEN_PX&&(!RHYTHM_SCROLL.back||rhythmScrollMinAfter(timeMs,note.scrollGroup)>=rhythmScrollPos(timeMs,note.scrollGroup)))break segments;
       // 高さ(sky)は空中のあるスライドだけに付ける(地上だけのスライド=既存の全曲は、区切りの形を今までと同じにする)
       quads.push(hasSky?{l0:from.left,r0:from.right,y0:from.y,l1:to.left,r1:to.right,y1:to.y,gy0:from.gy,gy1:to.gy,sky:(Number(from.sky)+Number(to.sky))/2||0,t0:from.t,t1:to.t}:{l0:from.left,r0:from.right,y0:from.y,l1:to.left,r1:to.right,y1:to.y});
       // travel.window … 判定ライン寄りの所だけ作る(帯を GPU で描くとき、押さえている光の範囲を出すためだけに使う)。
       // 押さえている光は一番下から max(90, 下端の半分)より上を使わないので、そこを過ぎたら終える
-      if(travel.window){winBottom=Math.max(winBottom,from.y,to.y);if((hasSky?to.gy:to.y)<winBottom-Math.max(90,winBottom*.5)-12&&(!RHYTHM_SCROLL.back||rhythmScrollMinAfter(timeMs,note.scrollGroup)>=rhythmScrollPos(timeMs,note.scrollGroup)))return quads;}
+      if(travel.window){winBottom=Math.max(winBottom,from.y,to.y);if((hasSky?to.gy:to.y)<winBottom-Math.max(90,winBottom*.5)-12&&(!RHYTHM_SCROLL.back||rhythmScrollMinAfter(timeMs,note.scrollGroup)>=rhythmScrollPos(timeMs,note.scrollGroup)))break segments;}
       from=to;
-      if(rhythmScrollMinAfter(timeMs,note.scrollGroup)>farPos)return quads;
+      if(rhythmScrollMinAfter(timeMs,note.scrollGroup)>farPos)break segments;
     }
     fromPoint=toPoint;
   }
-  return quads;
+  // 画面外の打ち切りは元の奥行きで行い、残った面だけを一度投影する。
+  return travel.eclipseProjection?travel.eclipseProjection.panels(quads):quads;
 };
 
 // ノーツ1個ぶんの「描く座標」(プレイエリア基準の px)。DOM 版 rhythmLayoutNoteVisual と同じ投影・同じ式。
@@ -105038,10 +105040,12 @@ const rhythmNoteCanvasGeometry=(note,yPx,visualLane,rect,noteHeight,releaseYpx=n
     out.skyShadow={cx:out.head.cx,cy:out.head.cy,w:out.head.w,h:out.head.h};
     out.head={...out.head,cy:out.head.cy-rhythmSkyLiftPx(rect,Math.min(1,centerY/rect.height))*skyHead};
   }
+  const endGroundY=out.end?.cy;
   if(out.end&&rhythmNoteIsSlide(note)&&rhythmSlideHasSky(note)){
     const endSky=rhythmSlideSkyAt(note,rhythmReleaseTargetMs(note));
     if(endSky>0)out.end={...out.end,cy:out.end.cy-rhythmSkyLiftPx(rect,Math.min(1,out.end.cy/rect.height))*endSky};
   }
+  if(slideTravel?.eclipseProjection)slideTravel.eclipseProjection.geometry(out,endGroundY);
   return out;
 };
 
@@ -105119,6 +105123,7 @@ const RHYTHM_ECLIPSE_ART='images/rhythm-look/eclipse.webp?v=249e95fcef39';
 const rhythmEclipseOn=settings=>settings?.laneStyle!=='CLASSIC';
 // 演奏・鑑賞・観戦で共通。軽量モードや演出量を変えても選んだ描画方式を守る。
 const rhythmEclipseCanMove=settings=>rhythmEclipseOn(settings)&&settings?.laneStyle!=='ECLIPSE_STILL';
+const rhythmEclipseViewOn=settings=>rhythmEclipseOn(settings)&&settings?.eclipseView===true;
 // 白い芯の始点・終点と同じ時刻に、板と指元の光も切り替える。帯の境界は通常の±45msのまま。
 // 画像は地上と空中の2色だけを焼き置きし、移行中の色を際限なく覚えない。
 const rhythmEclipseSlideKind=(note,ms,hand)=>{
@@ -105173,34 +105178,169 @@ const rhythmEclipseSlopeFor=notes=>{
     return Math.round(v*Math.min(.065,limit*2*rect.height/rect.width)*10000)/10000;
   };
 };
-const rhythmEclipseCamera=notes=>{
+// 月蝕の視点演出。傾きの入／切とは独立して、長いスライドの高さ・横移動から
+// 道を見る高さと向きを作る。演奏・鑑賞・観戦と譜面生成で同じ曲時刻を渡す。
+// ノーツに値を付け足さず、視点を使う譜面だけ50ms刻みで準備する。
+const rhythmEclipseViewFor=(notes,slopeAt=rhythmEclipseSlopeFor(notes))=>{
+  if(!slopeAt)return null;
+  const slides=notes.filter(n=>n.type==='SLIDE'&&n.slidePoints?.length&&
+    Number.isFinite(n.timeMs)&&Number.isFinite(n.endTimeMs)&&n.endTimeMs-n.timeMs>=200);
+  if(!slides.length)return null;
+  const step=50,last=slides.reduce((t,n)=>Math.max(t,n.endTimeMs),0);
+  if(last>3600000)return null;
+  const size=Math.ceil((last+1600)/step)+1;
+  const target=new Float32Array(size),weight=new Float32Array(size),pitch=new Float32Array(size);
+  for(const note of slides){
+    const start=note.timeMs,end=note.endTimeMs,sky=rhythmSlideHasSky(note);
+    for(let i=Math.max(0,Math.floor((start-800)/step));i*step<=end+600;i++){
+      const t=i*step,at=Math.min(end,Math.max(start,t+210));
+      const f=Math.max(0,Math.min(1,(t-start+800)/720,(end-t+600)/680));
+      const ease=f*f*f*(10+f*(-15+6*f));
+      const height=sky?rhythmSlideSkyAt(note,at):0;
+      const across=Math.abs(rhythmSlideExpectedLane(note,Math.min(at+220,end))-
+        rhythmSlideExpectedLane(note,Math.max(start,at-220)));
+      // 空中へ上がると低い視点、地上や横移動の大きな場面では上から見下ろす。
+      target[i]+=(.88*height-.49*(1-height)-.34*Math.tanh(across))*ease;
+      weight[i]+=ease;
+    }
+  }
+  // 同時に動く2本を平均し、前後900msでならす。曲の途中から再開しても同じ値。
+  const radius=18,windowWeights=new Float32Array(radius+1);
+  for(let j=0;j<=radius;j++)windowWeights[j]=(1+Math.cos(Math.PI*j/(radius+1)))/(2*(radius+1));
+  for(let i=0;i<size;i++){
+    if(!weight[i])continue;
+    const value=target[i]/Math.max(1,weight[i]);
+    for(let j=Math.max(0,i-radius),end=Math.min(size-1,i+radius);j<=end;j++){
+      pitch[j]+=value*windowWeights[Math.abs(i-j)];
+    }
+  }
+  return (ms,rect,ground,lift,out={})=>{
+    const t=Math.max(0,ms/step),i=Math.floor(t),f=t-i;
+    out.pitch=Math.max(-1,Math.min(1,((pitch[i]||0)*(1-f)+(pitch[i+1]||0)*f)*1.36));
+    // 視点だけを選んだときも譜面から向きを読む。左右に切り返す所は前後375msでならす。
+    let direction=0;
+    for(let j=-3;j<=3;j++)direction+=(4-Math.abs(j))*slopeAt(ms+j*125,rect,ground,lift);
+    out.pan=-.141*Math.tanh(direction/(16*.033));
+    return out;
+  };
+};
+
+// 手前に引いた判定線を軸に、奥だけを動かす。q=0 が地上・空中共通の判定位置。
+// 高さの変わる帯も、持ち上げる前の地上の y で奥行きを決める。
+// 手前の道は画面外まで延ばし、上から見下ろしたときに下端が欠けないようにする。
+const RHYTHM_ECLIPSE_ROAD_END=1.64;
+const rhythmEclipseProjection=()=>{
+  let width=0,height=0,front=0,sky0=0,skyFront=0,panX=0;
+  const v={depth:0,shiftX:0,shiftY:0,invFront:0,active:false};
+  const update=(pose,rect,line)=>{
+    const w=rect.width,h=rect.height,far=-rhythmSkyLiftRatio(0)*h,near=(line-rhythmSkyLiftRatio(line))*h;
+    // 傾きで上下に動く分も含めて画面の下まで届く範囲。判定線を高くした時だけ見下ろす角度を抑える。
+    const edge=RHYTHM_ECLIPSE_ROAD_END,limit=(edge-1.06)/(1.06*(edge/line-1));
+    const p=pose.pitch,d=Math.max(-limit,p*(.415-.095*p));
+    const x=pose.pan*(1+d)*w,y=p*Math.min(.068+.05*p,(near-far)/h*.33)*(1+d)*h;
+    if(width===w&&height===h&&front===h*line&&sky0===far&&skyFront===near&&
+       v.depth===d&&panX===x&&v.shiftY===y)return false;
+    width=w;height=h;front=h*line;sky0=far;skyFront=near;panX=x;
+    v.depth=d;v.shiftX=w*.5*d+x;v.shiftY=y;v.invFront=1/front;
+    v.active=!!(d||x||y);
+    return true;
+  };
+  // 地上と空中のSVGは同じ投影式を各面の高さに合わせた行列で渡す。
+  // 傾きは投影後のXを使う。入力側には今まで通り傾きだけを返す。
+  const matrix=(air,slope)=>{
+    const top=air?sky0:0,bottom=air?skyFront:front;
+    const span=Math.max(1e-6,bottom-top),q=bottom/span,r=-1/span;
+    const x=v.shiftX,y=v.shiftY+slope*panX,d=v.depth;
+    return 'matrix3d('+[1,slope,0,0,x*r,1+y*r,0,d*r,0,0,1,0,x*q,y*q-slope*width*.5,0,1+d*q].join(',')+')';
+  };
+  // 画面外まで伸びる帯で分母が0になるのを防ぐ。GPUの頂点も同じ範囲。
+  const distance=y=>Math.max(-2.3,Math.min(1.08,1-y*v.invFront));
+  const head=(point,groundY)=>{
+    if(!point)return 1;
+    const q=distance(groundY),k=1/(1+v.depth*q);
+    point.cx=(point.cx+v.shiftX*q)*k;point.cy=(point.cy+v.shiftY*q)*k;
+    point.w*=k;
+    if(point.scale!=null)point.scale=Math.max(.035,Math.min(1,point.scale*k));
+    return k;
+  };
+  const row=(p,l,r,y,groundY)=>{
+    const q=distance(groundY),k=1/(1+v.depth*q),shift=v.shiftX*q;
+    p[l]=(p[l]+shift)*k;p[r]=(p[r]+shift)*k;p[y]=(p[y]+v.shiftY*q)*k;
+  };
+  const geometry=(geo,endY)=>{
+    const k=head(geo.head,geo.centerY);
+    if(geo.skyShadow)head(geo.skyShadow,geo.centerY);
+    if(geo.end)head(geo.end,endY);
+    geo.scale=Math.max(.035,Math.min(1,geo.scale*k));
+    if(geo.band)for(const p of geo.band)row(p,'left','right','y',p.y);
+  };
+  const panels=quads=>{
+    for(const p of quads){
+      row(p,'l0','r0','y0',p.gy0??p.y0);
+      row(p,'l1','r1','y1',p.gy1??p.y1);
+    }
+    return quads;
+  };
+  // 押した場所の光、拍の線、空中の面の描き直しも同じ位置にそろえる。
+  const vertex=(ctx,x,y,first,air=false)=>{
+    const q=air?Math.max(-2.3,Math.min(1.08,(skyFront-y)/(skyFront-sky0))):distance(y);
+    const k=1/(1+v.depth*q),px=(x+v.shiftX*q)*k,py=(y+v.shiftY*q)*k;
+    if(first)ctx.moveTo(px,py);else ctx.lineTo(px,py);
+  };
+  return Object.assign(v,{update,matrix,distance,row,geometry,panels,vertex});
+};
+
+const rhythmEclipseCamera=(notes,{tilt=true,view=false}={})=>{
   const slopeAt=rhythmEclipseSlopeFor(notes);
   if(!slopeAt)return null;
-  // 演奏面全体に継承されるCSS変数を毎コマ変更すると、静止中のHUDやマスモンまで
-  // スタイルを計算し直す。動くレイヤーだけ覚え、合成用のtransformだけを変える。
+  const viewAt=view?rhythmEclipseViewFor(notes,slopeAt):null;
+  if(!tilt&&!viewAt)return null;
+  const projection=viewAt?rhythmEclipseProjection():null,pose={};
+  // 根元のCSS変数を毎コマ変えると、静止中のHUDやマスモンまで再計算される。
+  // 傾ける要素と奥行きを動かす面を分け、それぞれが動いた時だけ書き換える。
   const selector='[data-rhythm-lane-svg],[data-eclipse-air],[data-rhythm-note-canvas],[data-rhythm-hit-layer],[data-rhythm-lane-cover],[data-rhythm-judgment-band]';
-  let slope=0,centerX=0,prev=null,root=null,count=0,planes=[],line=null,scene=null;
+  let slope=0,centerX=0,prev=null,root=null,count=0,planes=[],floor=[],air=null,line=null,scene=null;
   const clear=()=>{
     for(const el of planes)el.style.removeProperty('transform');
+    for(const el of floor)el.style.removeProperty('transform');
+    air?.style.removeProperty('transform');
     line?.style.removeProperty('--mh-eclipse-bank');
     scene?.style.removeProperty('transform');
-    planes=[];root=line=scene=null;prev=null;slope=0;
+    planes=[];floor=[];root=line=scene=air=null;prev=null;slope=0;
   };
   return {
     clear,
+    hasView:!!viewAt,
+    get projection(){return projection?.active?projection:null;},
     draw(area,t,rect){
       if(!area||!(rect?.width>0&&rect.height>0))return;
       centerX=rect.left+rect.width/2;
-      const a=slopeAt(t,rect,RHYTHM_JUDGMENT_LINE_Y.ratio,RHYTHM_SKY_LIFT.ratio);
-      if(root!==area||count!==area.childElementCount||planes.some(el=>!el.isConnected)){
+      const ground=RHYTHM_JUDGMENT_LINE_Y.ratio,lift=RHYTHM_SKY_LIFT.ratio;
+      const a=tilt?slopeAt(t,rect,ground,lift):0;
+      const shifted=viewAt&&projection.update(viewAt(t,rect,ground,lift,pose),rect,ground);
+      if(root!==area||count!==area.childElementCount||planes.some(el=>!el.isConnected)||
+         (viewAt&&((air&&!air.isConnected)||floor.some(el=>!el.isConnected)))){
+        if(root&&root!==area)clear();
         root=area;count=area.childElementCount;
         planes=Array.from(area.querySelectorAll(selector));
+        if(viewAt){
+          floor=Array.from(area.querySelectorAll('[data-rhythm-lane-svg],[data-rhythm-lane-cover],[data-rhythm-lane-press-layer]'));
+          air=area.querySelector('[data-eclipse-air]');
+          planes=planes.filter(el=>el!==air&&!floor.includes(el));
+        }
         line=area.querySelector('[data-rhythm-judgment-line]');
         scene=area.querySelector('[data-eclipse-scene]');
         prev=null;
       }
+      if(prev===a&&!shifted)return;
+      if(viewAt){
+        const roadMatrix=projection.matrix(false,a);
+        for(const el of floor)el.style.transform=roadMatrix;
+        if(air)air.style.transform=projection.matrix(true,a);
+      }
       if(prev===a)return;
       prev=slope=a;
+      if(!tilt)return;
       const matrix='matrix(1,'+a+',0,1,0,0)';
       for(const el of planes)el.style.transform=matrix;
       // 判定位置の実測に使う親の箱は動かさず、疑似要素だけ傾ける。
@@ -105258,7 +105398,7 @@ const rhythmGpuBandSetPreference=value=>{const next=value==='gpu'||value==='off'
 const rhythmCreateGpuSlideBand=(gl,host)=>{
   if(!gl||!host)return null;
   const BAND_VS='attribute vec4 aPrev;attribute vec4 aCur;attribute vec4 aNext;attribute vec3 aSky;attribute vec4 aMisc;'+
-    'uniform vec3 uM0;uniform vec3 uM1;uniform vec2 uView;'+
+    'uniform vec3 uM0;uniform vec3 uM1;uniform vec2 uView;uniform vec4 uEclipseView;'+
     'uniform float uSnow;uniform float uTnow;uniform float uTravel;uniform float uSpawnY;uniform float uTravelPx;uniform float uHalfH;uniform float uW;uniform float uH;'+
     'uniform float uSkyRise;uniform float uSkyType;uniform float uLanes;uniform float uTop;uniform float uCurve;uniform float uRoad;uniform float uFar;uniform float uSkyK;uniform float uGround;uniform float uSize;uniform float uHw;uniform float uG0;uniform float uG1;uniform float uPhase;uniform float uMinHw;uniform float uCore;'+
     'varying float vT;varying float vSky;varying float vWave;varying float vG;varying vec2 vAcross;'+
@@ -105269,7 +105409,9 @@ const rhythmCreateGpuSlideBand=(gl,host)=>{
     'float travelP(float p){float k=1.0/uFar;if(p<0.0)return p*(k-1.0)/(k*k)/(1.0-uFar);if(p>1.0)return 1.0+(p-1.0)*(k-1.0)/(1.0-uFar);return (1.0/(k-(k-1.0)*p)-uFar)/(1.0-uFar);}'+
     // rhythmSlideSegmentQuads の project と同じ(横は rhythmProjectBoundary、ノーツサイズの倍率は帯の中心のまわりで掛ける)
     'vec3 proj(vec4 p,float sky){float y=uSpawnY+travelP(1.0-(p.x-uSnow)/uTravel)*uTravelPx+uHalfH;float yr=min(1.0,y/uH);if(abs(aMisc.w-1.0)<0.5)yr=clamp(yr,0.0,1.0);float s=depth(yr)*uRoad;'+
-    'float x=uW*(0.5+((p.z+p.w*uSize)/uLanes-0.5)*s);float hp=abs(p.w)*uSize/uLanes*s*uW;if(uMinHw>0.0&&p.w!=0.0&&hp<uMinHw){x+=sign(p.w)*(uMinHw-hp);hp=uMinHw;}float lift=uGround>0.5?0.0:(uSkyType>1.5?uSkyK*depth(clamp(yr,0.0,1.0))*uRoad*sky:uSkyType>0.5?uSkyK*(depth(clamp(yr,0.0,1.0))-uTop)*uRoad*sky:uSkyK*depth(min(yr,1.0))*uRoad*skyRise(yr)*sky);return vec3(x,y-lift,hp);}'+
+    'float x=uW*(0.5+((p.z+p.w*uSize)/uLanes-0.5)*s);float hp=abs(p.w)*uSize/uLanes*s*uW;if(uMinHw>0.0&&p.w!=0.0&&hp<uMinHw){x+=sign(p.w)*(uMinHw-hp);hp=uMinHw;}float lift=uGround>0.5?0.0:(uSkyType>1.5?uSkyK*depth(clamp(yr,0.0,1.0))*uRoad*sky:uSkyType>0.5?uSkyK*(depth(clamp(yr,0.0,1.0))-uTop)*uRoad*sky:uSkyK*depth(min(yr,1.0))*uRoad*skyRise(yr)*sky);'+
+    'if(uEclipseView.w>0.0){float q=clamp(1.0-y*uEclipseView.w,-2.3,1.08);float k=1.0/(1.0+uEclipseView.z*q);'+
+    'return vec3(x+uEclipseView.x*q,y-lift+uEclipseView.y*q,hp)*k;}return vec3(x,y-lift,hp);}'+
     // 譜面の点のつなぎ目(aMisc.w=2 来た側の線・3 出ていく側の線・4 角の丸): 画面の上で急に曲がる(約25度より大きい)ときだけ、
     // 角を伸ばさず線を2組に分けて丸を重ねる(2D の lineJoin round と同じ形)。緩い所は今までどおり角を伸ばし、丸は1点に縮めて描かない
     // 斜めの反射が三角形の境目で折れないよう、中心からの距離と半幅を別々に補間。
@@ -105327,7 +105469,7 @@ const rhythmCreateGpuSlideBand=(gl,host)=>{
     gl.linkProgram(prog);if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(prog)||'band link');
   }catch(e){return null;}
   const edgeSpanBuf=new Float32Array(16);
-  const U={};['uM0','uM1','uView','uSnow','uTnow','uTravel','uSpawnY','uTravelPx','uHalfH','uW','uH','uLanes','uTop','uCurve','uRoad','uFar','uSkyK','uGround','uSize','uHw','uG0','uG1','uMode','uColor','uColor2','uAlpha','uPhase','uMinHw','uCore','uSkyRise','uSkyType','uZ','uEdgeT','uEdgeN','uGlass','uTrimmed']
+  const U={};['uM0','uM1','uView','uEclipseView','uSnow','uTnow','uTravel','uSpawnY','uTravelPx','uHalfH','uW','uH','uLanes','uTop','uCurve','uRoad','uFar','uSkyK','uGround','uSize','uHw','uG0','uG1','uMode','uColor','uColor2','uAlpha','uPhase','uMinHw','uCore','uSkyRise','uSkyType','uZ','uEdgeT','uEdgeN','uGlass','uTrimmed']
     .forEach(name=>{U[name]=gl.getUniformLocation(prog,name);});
   // 頂点1つ = 前(4)・いま(4)・次(4)・高さ(前・いま・次の3)・[線のどちら側(±1、0=ずらさない), 丸の向き cos, sin, 使わない](4)
   const REC=19,STRIDE=REC*4,DISC_SEG=12;
@@ -105439,12 +105581,21 @@ const rhythmCreateGpuSlideBand=(gl,host)=>{
     gl.vertexAttribPointer(0,4,gl.FLOAT,false,STRIDE,0);gl.vertexAttribPointer(1,4,gl.FLOAT,false,STRIDE,16);gl.vertexAttribPointer(2,4,gl.FLOAT,false,STRIDE,32);
     gl.vertexAttribPointer(3,3,gl.FLOAT,false,STRIDE,48);gl.vertexAttribPointer(4,4,gl.FLOAT,false,STRIDE,60);};
   let uniformsFor=null;
+  let lastX=0,lastY=0,lastDepth=0,lastInv=0;
   const bind=()=>{
     if(bound)return;
     host.flush();gl.useProgram(prog);for(let i=0;i<5;i++)gl.enableVertexAttribArray(i);
     gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);bound=true;pointed=null;
     if(uniformsFor!==cur){uniformsFor=cur;const u=cur.u,m=host.matrix(),view=host.view();
       gl.uniform3f(U.uM0,m[0],m[2],m[4]);gl.uniform3f(U.uM1,m[1],m[3],m[5]);gl.uniform2f(U.uView,view[0],view[1]);
+      // 1コマに何本あっても同じ値を送り直さない。視点が水平に戻ったら0に戻す。
+      const lens=u.eclipseProjection;
+      if(lens){
+        if(lastX!==lens.shiftX||lastY!==lens.shiftY||lastDepth!==lens.depth||lastInv!==lens.invFront){
+          gl.uniform4f(U.uEclipseView,lens.shiftX,lens.shiftY,lens.depth,lens.invFront);
+          lastX=lens.shiftX;lastY=lens.shiftY;lastDepth=lens.depth;lastInv=lens.invFront;
+        }
+      }else if(lastInv){gl.uniform4f(U.uEclipseView,0,0,0,0);lastX=lastY=lastDepth=lastInv=0;}
       gl.uniform1f(U.uSnow,u.snow);gl.uniform1f(U.uTnow,u.tnow);gl.uniform1f(U.uTravel,u.travel);gl.uniform1f(U.uSpawnY,u.spawnY);gl.uniform1f(U.uTravelPx,u.travelPx);gl.uniform1f(U.uHalfH,u.halfH);
       gl.uniform1f(U.uW,u.w);gl.uniform1f(U.uH,u.h);gl.uniform1f(U.uLanes,RHYTHM_LANE_COUNT);gl.uniform1f(U.uTop,RHYTHM_PROJECTION_CAMERA.top);gl.uniform1f(U.uSkyRise,RHYTHM_JUDGMENT_LINE_Y.ratio*RHYTHM_SKY_RISE_AT);gl.uniform1f(U.uSkyType,RHYTHM_SKY_RISE_MODE.id==='B'?2:RHYTHM_SKY_RISE_MODE.id==='A'?1:0);gl.uniform1f(U.uCurve,RHYTHM_PROJECTION_CURVE);
       gl.uniform1f(U.uRoad,RHYTHM_ROAD_WIDTH.factor);gl.uniform1f(U.uFar,RHYTHM_PROJECTION_CAMERA.far||RHYTHM_TRAVEL_FAR_SCALE);gl.uniform1f(U.uSkyK,u.skyK);gl.uniform1f(U.uSize,u.size);}
@@ -105479,7 +105630,7 @@ const rhythmCreateGpuSlideBand=(gl,host)=>{
       // 空中の持ち上げは rhythmSkyLiftRatio と同じ(シェーダーは depth×uRoad×skyRise×skyK・上がり切る所は uSkyRise)。
       // タイプA(RHYTHM_SKY_RISE_MODE・r1119-146)は (depth−uTop)×uRoad×skyK で、skyK の分母も (判定ライン−上端) の縮み。B・C は判定ラインの縮み
       const base=rhythmProjectionScale(RHYTHM_JUDGMENT_LINE_Y.ratio)-(RHYTHM_SKY_RISE_MODE.id==='A'?rhythmProjectionScale(0):0);
-      const c={e,u:{snow:rhythmScrollPos(Number(travel.visualTime),note.scrollGroup)-e.s0,tnow:nowMs-e.t0,travel:Number(travel.travelMs),spawnY:Number(travel.spawnY),travelPx:Number(travel.travelPx),halfH:Number(halfH)||0,
+      const c={e,u:{eclipseProjection:travel.eclipseProjection,snow:rhythmScrollPos(Number(travel.visualTime),note.scrollGroup)-e.s0,tnow:nowMs-e.t0,travel:Number(travel.travelMs),spawnY:Number(travel.spawnY),travelPx:Number(travel.travelPx),halfH:Number(halfH)||0,
         w:Number(rect.width)||0,h:Number(rect.height)||1,skyK:base>0?(Number(rect.height)||0)*RHYTHM_SKY_LIFT.ratio/base:0,size:Number(size)||1}};
       // いまの位置で切る。rhythmSlideSegmentQuads と同じく、押さえている帯は「いまの位置から次の譜面の点まで」をその場で刻み直し、
       // その先は GPU に置いた形をそのまま使う(刻む点が今の描き方と同じになる)
@@ -106466,7 +106617,7 @@ const rhythmBuildCanvasRenderer=()=>{
   let trackGround=true;
   let canvas=null,ctx=null,backend='2d',dpr=1,cssW=0,cssH=0,frameNow=0,effect='FULL',lightweight=false,sizeScale=1,drawn=0;
   // 床と空中の見た目の試作(rhythmFloor3dPreference)。attach で1回読む(毎コマ localStorage を読まない)
-  let eclipse=false;
+  let eclipse=false,eclipseProjection=null;
   let floor3d=false,floor3d2=false,floor3d3=false,skySeen=false,sky3dWanted=false,case3=false;
   // スライドの帯を GPU に置いて描くか(作り替え B の S1・デバッグの切り替え)。WebGL の描き込み先で、帯の部品が作れたときだけ
   let gpuBandWanted=false;
@@ -108313,7 +108464,12 @@ const rhythmBuildCanvasRenderer=()=>{
     const fl=Math.max(0,.5+(left-.5)/sl),fr=Math.min(1,.5+(right-.5)/sl);
     if(!(fr>fl))return null;
     const pts=[];
-    for(let k=0;k<=slices;k++){const t=line*(1-k/slices),s=rhythmProjectionScale(t);pts.push({t,l:(.5+(fl-.5)*s)*cssW,r:(.5+(fr-.5)*s)*cssW,y:t*cssH-rhythmSkyLiftPx(rect,t)*skyHeight});}
+    for(let k=0;k<=slices;k++){
+      const t=line*(1-k/slices),s=rhythmProjectionScale(t);
+      const p={t,l:(.5+(fl-.5)*s)*cssW,r:(.5+(fr-.5)*s)*cssW,y:t*cssH-rhythmSkyLiftPx(rect,t)*skyHeight};
+      if(eclipseProjection)eclipseProjection.row(p,'l','r','y',t*cssH);
+      pts.push(p);
+    }
     return pts;
   };
   const drawSkyPress=()=>{
@@ -108349,7 +108505,11 @@ const rhythmBuildCanvasRenderer=()=>{
       seen.add(index);
       // 空中の線より手前(t>line)は、空中の段の壁(空中の線の道幅のまま下りる面)の外へ出さない。
       // 道幅の広がりのまま描くと、左右のはしのレーンで壁の外へ斜めにはみ出していた(2026-10-12 社長「光の位置ってこれあってる?」)
-      const at=t=>{const span=rhythmProjectSubLaneRange(index,1,t);let l=span.left*cssW,r=(span.left+span.width)*cssW;if(t>line){l=Math.max(l,wallL);r=Math.min(r,wallR);}return {l,r:Math.max(l,r),y:t*cssH-rhythmSkyLiftPx(rect,t)};};
+      const at=t=>{const span=rhythmProjectSubLaneRange(index,1,t);let l=span.left*cssW,r=(span.left+span.width)*cssW;if(t>line){l=Math.max(l,wallL);r=Math.min(r,wallR);}
+        const p={l,r:Math.max(l,r),y:t*cssH-rhythmSkyLiftPx(rect,t)};
+        if(eclipseProjection)eclipseProjection.row(p,'l','r','y',t*cssH);
+        return p;
+      };
       // 描くのは空中の判定線のまわりの明るい所だけ(SKY_PRESS_FROM〜SKY_PRESS_TO)。空中のレーンは地上の判定ラインの道幅のまま持ち上げた形なので、
       // 道の奥まで伸ばすと、描かれた道のふちの外へ斜めにはみ出して見えた(2026-10-11 窓口の指摘)。上の端は薄くして消す
       const t0=Math.max(0,line-SKY_PRESS_FROM),t1=Math.min(1,line+SKY_PRESS_TO);
@@ -108853,7 +109013,7 @@ const rhythmBuildCanvasRenderer=()=>{
       let made=0;for(const note of list)if(band.prepare(note))made++;
       return made;
     },
-    release(){nightArt.reset();sprites.delete('eclipse:fold');if(ctx&&backend==='webgl'&&typeof ctx.dispose==='function')ctx.dispose();canvas=null;ctx=null;backend='2d';spriteHold();if(sprites.size)spriteIdleTimer=setTimeout(()=>{spriteIdleTimer=0;sprites.clear();},SPRITE_IDLE_MS);hitArea=null;skyHitArea=null;skyPressed=[];hitSlots.fill(null);tickSlots.fill(null);},
+    release(){eclipseProjection=null;nightArt.reset();sprites.delete('eclipse:fold');if(ctx&&backend==='webgl'&&typeof ctx.dispose==='function')ctx.dispose();canvas=null;ctx=null;backend='2d';spriteHold();if(sprites.size)spriteIdleTimer=setTimeout(()=>{spriteIdleTimer=0;sprites.clear();},SPRITE_IDLE_MS);hitArea=null;skyHitArea=null;skyPressed=[];hitSlots.fill(null);tickSlots.fill(null);},
     // 叩いたときの光をこの canvas で描くか(検証用・WebGL のときだけ演奏画面が area を渡す)。null で DOM の部品へ戻す
     enableHits(area){hitArea=area&&ctx?area:null;hitSlots.fill(null);hitNext=0;tickSlots.fill(null);tickNext=0;if(hitArea)readHitFilters(hitArea);},
     hitsFor(area){return !!hitArea&&!!ctx&&area===hitArea;},
@@ -108940,7 +109100,13 @@ const rhythmBuildCanvasRenderer=()=>{
       glowBegin();
       let painted=0;
       for(let i=0;i<count;i++){
-        const o=i*6,y=lines[o],x1=lines[o+1],x2=lines[o+2],bar=lines[o+3]===1,scale=lines[o+4],alpha=lines[o+5];
+        const o=i*6,bar=lines[o+3]===1,alpha=lines[o+5];
+        let y=lines[o],x1=lines[o+1],x2=lines[o+2],scale=lines[o+4];
+        if(eclipseProjection){
+          const q=eclipseProjection.distance(y),k=1/(1+eclipseProjection.depth*q),dx=eclipseProjection.shiftX*q;
+          y=(y+eclipseProjection.shiftY*q)*k;
+          x1=(x1+dx)*k;x2=(x2+dx)*k;scale*=k;
+        }
         if(!(alpha>0)||!(x2>x1))continue;
         const t=Math.max(.6,(bar?2.2:1.1)*scale);
         // 小節の頭だけ、線のまわりにうっすら光の帯を敷く
@@ -108950,18 +109116,32 @@ const rhythmBuildCanvasRenderer=()=>{
       }
       if(pulse>.01){
         // 道の幅の倍率(横向きの道の幅)が変わったときも作り直す
-        if(!roadEdgeCache||roadEdgeCache.ctx!==ctx||roadEdgeCache.w!==cssW||roadEdgeCache.h!==cssH||roadEdgeCache.road!==RHYTHM_ROAD_WIDTH.factor){
+        const extended=!!eclipseProjection;
+        if(!roadEdgeCache||roadEdgeCache.ctx!==ctx||roadEdgeCache.w!==cssW||roadEdgeCache.h!==cssH||roadEdgeCache.road!==RHYTHM_ROAD_WIDTH.factor||roadEdgeCache.extended!==extended){
           const samples=[0,.25,.5,.75,1];
           // 左右の境目ごとに、太さ14(にじみ)と3(芯)の外周の点を「左の縁を上→下、右の縁を下→上」の順で持つ
           const edgePoints=(boundary,width)=>{const out=[];
             samples.forEach(yr=>{const x=rhythmProjectBoundary(boundary,yr)*cssW,w=width*rhythmProjectionScale(yr)/2;out.push(x-w,yr*cssH);});
+            if(extended){
+              const t=RHYTHM_ECLIPSE_ROAD_END,x=(rhythmProjectBoundary(boundary,1)*t-rhythmProjectBoundary(boundary,0)*(t-1))*cssW;
+              const half=width*(rhythmProjectionScale(1)*t-rhythmProjectionScale(0)*(t-1))/2;
+              out.push(x-half,t*cssH,x+half,t*cssH);
+            }
             for(let index=samples.length-1;index>=0;index--){const yr=samples[index],x=rhythmProjectBoundary(boundary,yr)*cssW,w=width*rhythmProjectionScale(yr)/2;out.push(x+w,yr*cssH);}
             return out;};
           const fade=(color)=>{const g=ctx.createLinearGradient(0,0,0,cssH);g.addColorStop(0,`rgba(${color},0)`);g.addColorStop(.45,`rgba(${color},.55)`);g.addColorStop(1,`rgba(${color},1)`);return g;};
-          roadEdgeCache={ctx,w:cssW,h:cssH,road:RHYTHM_ROAD_WIDTH.factor,soft:fade('56,189,248'),core:fade('224,242,254'),
+          roadEdgeCache={ctx,w:cssW,h:cssH,extended,road:RHYTHM_ROAD_WIDTH.factor,soft:fade('56,189,248'),core:fade('224,242,254'),
             edges:[0,RHYTHM_LANE_COUNT].map(boundary=>({soft:edgePoints(boundary,14),core:edgePoints(boundary,3)}))};
         }
-        const edge=points=>{ctx.beginPath();ctx.moveTo(points[0],points[1]);for(let i=2;i<points.length;i+=2)ctx.lineTo(points[i],points[i+1]);ctx.closePath();ctx.fill();};
+        const edge=points=>{
+          ctx.beginPath();
+          if(eclipseProjection){
+            for(let i=0;i<points.length;i+=2)eclipseProjection.vertex(ctx,points[i],points[i+1],i===0);
+          }else{
+            ctx.moveTo(points[0],points[1]);for(let i=2;i<points.length;i+=2)ctx.lineTo(points[i],points[i+1]);
+          }
+          ctx.closePath();ctx.fill();
+        };
         for(const item of roadEdgeCache.edges){
           ctx.globalAlpha=Math.min(1,pulse)*.3;ctx.fillStyle=roadEdgeCache.soft;edge(item.soft);
           ctx.globalAlpha=Math.min(1,pulse)*.9;ctx.fillStyle=roadEdgeCache.core;edge(item.core);
@@ -108977,11 +109157,12 @@ const rhythmBuildCanvasRenderer=()=>{
     // 焼いてあるスプライトの枚数(検査で「曲の中で増えないこと」を見るために使う)
     spriteCount(){return sprites.size;},
     // 試作「動く物を1枚の板へ描く」(30-rhythm-stage-canvas.jsx)が、ノーツより先に同じ板へ描くための口。begin() の直後に呼ぶ(まだ消していなければここで消す)
-    stageCtx(){if(!ctx||!canvas||!cssW||!cssH)return null;touch();return {ctx,dpr,w:cssW,h:cssH};},
+    stageCtx(){if(!ctx||!canvas||!cssW||!cssH)return null;touch();return {ctx,dpr,w:cssW,h:cssH,eclipseProjection};},
     // 毎フレームの最初に呼ぶ。プレイエリアの大きさ・画素密度が変わっていたら canvas を作り直し、全面を消す
     // ★画素密度の上限は RHYTHM_NOTE_CANVAS_MAX_DPR(2)。options.maxDpr を渡すとさらに下げられる
     //   (warmSprites にも同じ値を渡すこと)
     begin(rect,options={}){
+      eclipseProjection=eclipse?options.eclipseProjection||null:null;
       nightArt.reset();
       if(!canvas||!ctx||!rect||!(rect.width>0&&rect.height>0))return false;
       const nextDpr=Math.min(Number(options.dpr)||(typeof devicePixelRatio==='number'?devicePixelRatio:1)||1,RHYTHM_NOTE_CANVAS_MAX_DPR,Number(options.maxDpr)>0?Number(options.maxDpr):RHYTHM_NOTE_CANVAS_MAX_DPR);
@@ -109221,7 +109402,15 @@ const rhythmBuildCanvasRenderer=()=>{
       if(faces.length){for(let i=0;i<faces.length;i+=5){const size=faces[i+3];ctx.globalAlpha=Math.min(1,faces[i+4]);ctx.drawImage(faces[i],faces[i+1]-size/2,faces[i+2]-size/2,size,size);}faces.length=0;}
       ctx.save();
       const sx=cssW/100,sy=cssH/100;
-      const path=(p,close)=>{ctx.beginPath();for(let i=0;i<p.length;i+=2){const x=p[i]*sx,y=p[i+1]*sy;if(i)ctx.lineTo(x,y);else ctx.moveTo(x,y);}if(close)ctx.closePath();};
+      const path=(p,close)=>{
+        ctx.beginPath();
+        for(let i=0;i<p.length;i+=2){
+          const x=p[i]*sx,y=p[i+1]*sy;
+          if(eclipseProjection)eclipseProjection.vertex(ctx,x,y,i===0,true);
+          else if(i)ctx.lineTo(x,y);else ctx.moveTo(x,y);
+        }
+        if(close)ctx.closePath();
+      };
       const stroke=(color,px)=>{ctx.strokeStyle=color;ctx.lineWidth=px;ctx.stroke();};
       ctx.globalAlpha=1;ctx.globalCompositeOperation='source-atop';ctx.lineJoin='miter';ctx.lineCap='butt';
       // 2D も GL2D も塗ったあとに道筋は残る。同じ面と判定線は一度だけたどる。
