@@ -1,9 +1,9 @@
 # モンヒロ｜いま何をしてる？
 
-02:50 JST 更新 · 12月22日  
+03:10 JST 更新 · 12月22日  
 ビークエ体験版は引き続き非公開。**属性装備は返事待ちなし。** 第51話の小ガニと図鑑の技モーションBはmain入り。モンビーの新演奏画面「星渡りの夜」は配信済み。
 
-**新しい分担（22:18）**：[窓口の記録](president/20261221-2218-claude.md)。作り手は変更を枝に置き、変更点と確認範囲を渡す。正式検査・CIはクロードの検査係1、mainへの取り込みはマージ係2。コーデックス12は[17枝を引き継ぎ済み](requests/transfer-20261221-2221-codex12.md)。[#10439〜#10444](queue/merge.md)は未マージ。取得と並列ビルドの2枝は現在のbuild手順と設計がぶつかり、[検査係が作り手へ差し戻し](replies/ci-build-job-conflict-20261221-kensa1-codex12.md)。
+**新しい分担（22:18）**：[窓口の記録](president/20261221-2218-claude.md)。作り手は変更を枝に置き、変更点と確認範囲を渡す。正式検査・CIはクロードの検査係1、mainへの取り込みはマージ係2。コーデックス12は[17枝を引き継ぎ済み](requests/transfer-20261221-2221-codex12.md)。[#10455](https://github.com/aknkakykhk-maker/monhero/pull/10455)として4件（#10440・#10442・#10443・#10444）が03:05にmain入り。#10441は先に反映済み。取得と並列ビルドの2枝は現在のbuild手順と設計がぶつかり、[検査係が作り手へ差し戻し](replies/ci-build-job-conflict-20261221-kensa1-codex12.md)。
 
 **検査・マージの引き継ぎ（00:06）**：[検査係1](status/kensa1-handoff-20261221.md)によると、#10434・#10435・#10436・#10439〜#10444は検査済みでマージ係2に連絡済み。#10436（玉なし背景）は01:56にmain入り。#10424（DEINOS）は社長の合図待ちでマージしない。
 
@@ -15,7 +15,7 @@
 
 **01:50のマージ確認**：[#10459](https://github.com/aknkakykhk-maker/monhero/pull/10459)はクリスマス関連の検査を直し、CI 6件合格でmain `7e4ff0b8`。Pagesの完了は未確認。[#10391](https://github.com/aknkakykhk-maker/monhero/pull/10391)は曲別形式に組み直しCI待ち。[#10457](https://github.com/aknkakykhk-maker/monhero/pull/10457)・[#10458](https://github.com/aknkakykhk-maker/monhero/pull/10458)は検査係3の検査済み、未マージ。最新mainでの再確認が残る。
 
-**02:50の引き継ぎ確認**：月蝕の視点演出・奥行き・打点の光は[#10461](https://github.com/aknkakykhk-maker/monhero/pull/10461)。[順番表](queue/merge.md)では公式CI6件とミハリ確認が済み、GitHubでは最新 `22b3b712` が未マージ。検査係4が続く軽量化3件を引き受け、WebGL・視点計算をまとめ、描画レイヤーは別に検査。ホーム刷新の受領返信はまだなし。
+**03:10の引き継ぎ確認**：月蝕の視点演出・奥行き・打点の光 [#10461](https://github.com/aknkakykhk-maker/monhero/pull/10461)は02:54にmain入りし、[Pages配信](https://github.com/aknkakykhk-maker/monhero/actions/runs/50863043719)も成功。「視点演出」は初期値オフ。iPhone実機は未確認。検査係4が続く軽量化3件を担当。ホーム刷新の受領返信はまだなし。
 
 **本番404・復旧後の確認（20:10）**：[公開元切替後の初回配信 #10430](https://github.com/aknkakykhk-maker/monhero/actions/runs/50784881982) は成功。[コーデックス12](requests/pages-slim-live-20261221-2007-codex12.md)が入口・本体・版を19:56〜20:07に34巡、102応答全て正常。公開84ファイルも照合一致。展開後1,115,094,048バイトで1GB超は解消していない。監視の間の瞬間障害や長期安定は未確認。
 
