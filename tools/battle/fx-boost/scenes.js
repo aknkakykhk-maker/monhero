@@ -37,4 +37,7 @@ const FB = { v: 'v3', big: true, clock: true, inplace: true }, NO = { ...N, ...F
 const flow = [ { id: 'fl-n0', sc: { ...N, v: 'now', clock: true } }, { id: 'fl-u0', sc: { ...U, v: 'now', clock: true } }, { id: 'fl-n', sc: NO }, { id: 'fl-u', sc: SP }, { id: 'fl-nx2', sc: { ...NO, speed: 2 } }, { id: 'fl-ux2', sc: { ...SP, speed: 2 } }, { id: 'fl-dye', sc: { ...SP, dye: true } }, { id: 'fl-ndye', sc: { ...NO, dye: true } } ];
 // 炎と雷の2回目: ぽっけの絵(炎2枚・雷2枚)を主役にした物。並べる相手は v3-fire・v3-thunder
 const v4 = [{ id: 'v4-fire', sc: { ...skills[1], v: 'v3', fx2: 'fire2' } }, { id: 'v4-thunder', sc: { ...S2, v: 'v3', fx2: 'thunder2', crit: true } }];
-module.exports = { plans, skills, floriel, v3, flow, v4 };
+// 残りの属性。炎(v4-fire)と同じ舞台で並べる
+const el = (id, mon, file, name, skill, fx2, o) => ({ id, sc: sk(mon, file, name, skill, { v: 'v3', fx2, power: 1, ...o }) });
+const elems = [ v4[0], el('el-ice', 'Snegurochka', 'snegurochka', 'スネグーラチカ', 'アイスコフィン', 'ice2', { unique: true, el: 'ice', dmg: 236, hp1: 146 }), el('el-water', 'Undine', 'undine', 'ウンディーネ', 'アクアウェイブ', 'water2', { el: 'water', dmg: 84, hp1: 298 }), el('el-leaf', 'Plant', 'plant', 'プラント', '葉っぱブレード', 'leaf2', { unique: true, el: 'leaf', dmg: 208, hp1: 174 }), el('el-light', 'Ark', 'ark', 'アーク', '裁きの光よ下れ', 'light2', { unique: true, el: 'holy', dmg: 262, hp1: 120 }) ];
+module.exports = { plans, skills, floriel, v3, flow, v4, elems };
