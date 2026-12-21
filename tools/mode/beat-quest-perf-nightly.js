@@ -34,13 +34,11 @@ const WATCH = ['monster-hero/src/parts/39-beat-quest', 'monster-hero/src/parts/8
   'monster-hero/src/parts/28-rhythm-', 'monster-hero/src/parts/29-rhythm-', 'monster-hero/src/parts/33-rhythm-', 'monster-hero/src/parts/14-audio',
   'monster-hero/data/rhythm-mode.js', 'monster-hero/index.html'];
 
-const git = (args, opts = {}) => spawnSync('git', args, { cwd: ROOT, encoding: opts.buffer ? 'buffer' : 'utf8', maxBuffer: 1 << 30 });
 
 // 2つの版で、見張るファイルのうち変わった物
+const site = require('../site-revision');
 function questChanges(base, head = null) {
-  const r = git(['diff', '--name-only', base, ...(head ? [head] : []), '--', 'monster-hero/src/parts', 'monster-hero/data/rhythm-mode.js', 'monster-hero/index.html']);
-  if (r.status !== 0) return null;
-  return r.stdout.split('\n').filter((f) => f && WATCH.some((w) => f.startsWith(w)));
+  return site.differences(base,head).filter(f=>WATCH.some(w=>f.startsWith(w)));
 }
 
 // 比べる元の版の配るフォルダを作る: 作業ツリーの monster-hero を写し(ハードリンク)、元と違うファイルだけ git から取り出して置き換える
@@ -48,18 +46,14 @@ function makeBaseRoot(base) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'mh-quest-nightly-'));
   const cp = spawnSync('cp', ['-al', path.join(ROOT, 'monster-hero'), path.join(dir, 'monster-hero')]);
   if (cp.status !== 0) throw new Error(`写せない: ${String(cp.stderr).slice(0, 200)}`);
-  const diff = git(['diff', '--name-status', '--no-renames', base, '--', 'monster-hero']);
-  if (diff.status !== 0) throw new Error(`版の違いが取れない: ${String(diff.stderr).slice(0, 200)}`);
-  // 作業ツリーにだけある(まだコミットしていない)変更も元へ戻す
-  const lines = diff.stdout.split('\n').filter(Boolean);
+  const previous = site.revision(base);
   let n = 0;
-  for (const line of lines) {
-    const [st, f] = line.split('\t'); const dst = path.join(dir, f);
-    try { fs.rmSync(dst, { force: true }); } catch (e) { /* 無い */ } // リンクを切ってから書く(元の作業ツリーを書き換えない)
-    if (st === 'A') { n += 1; continue; } // 元の版に無いファイル
-    const body = git(['show', `${base}:${f}`], { buffer: true });
-    if (body.status !== 0) throw new Error(`取り出せない: ${f}`);
-    fs.mkdirSync(path.dirname(dst), { recursive: true }); fs.writeFileSync(dst, body.stdout); n += 1;
+  for (const f of site.differences(base).filter(f=>f.startsWith('monster-hero/'))) {
+    const dst = path.join(dir, f);
+    fs.rmSync(dst, {force:true}); // 必ずリンクを切ってから書く
+    const body = previous.get(f);
+    if (!body) { n += 1; continue; }
+    fs.mkdirSync(path.dirname(dst), { recursive: true }); fs.writeFileSync(dst,body); n += 1;
   }
   return { dir, n };
 }

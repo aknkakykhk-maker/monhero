@@ -202,7 +202,18 @@ if(critical.length&&force){
   console.log('  ✓ 音源解析からの重い警告は無し');
 }
 
+// 出荷判定と切り離した目安。月蝕のために音符を足したり、配置を変えたりしない。
+const {measureEclipse,eclipseSummary}=require('./rhythm-eclipse-report.js');
+function reportEclipse(runtime,song){
+  const {toRuntimeChart}=require('./rhythm-chart-review.js');
+  console.log('月蝕の傾き（'+(song?song.songId+'・反映後':'下書き')+'、横844×390、判定ラインは下から20%）');
+  for(const d of DIFFICULTIES){
+    const chart=song?song.difficulties[d]:toRuntimeChart(charts[d],audio);
+    console.log('  '+d.padEnd(7)+' '+eclipseSummary(measureEclipse(runtime,chart,song?.playDurationMs)));
+  }
+}
 if(!release){
+  reportEclipse(require('./rhythm-chart-level.js').loadRuntimeSongs());
   console.log(write?'\n（--release を付けると、ランタイム（Monster Hero 候補v3）へ反映します）'
     :'\n（--write で設計資料、--release でランタイムまで反映します）');
   process.exit(0);
@@ -332,6 +343,11 @@ console.log(`  ランタイム: ${path.relative(ROOT,RUNTIME)}（<${markerPrefix
   console.log(`  ${fix.status===0?'✓':'✗'} 配信データの物差しでそろえる（rhythm-overlap-reach-fix.js --write --song・この曲だけ）`);
   for(const line of summary)console.log(`    ${line.trim()}`);
   if(fix.status!==0){console.error((fix.stderr||fix.stdout||'').trim().split('\n').slice(-5).join('\n'));process.exit(1);}
+  // 後処理で動いたノーツも含め、書き込み後のゲームデータを読み直す。
+  const runtime=require('./rhythm-chart-level.js').loadRuntimeSongs();
+  const songs=runtime.RHYTHM_SONGS.filter(s=>songIds.includes(s.songId));
+  if(songs.length)for(const song of songs)reportEclipse(runtime,song);
+  else reportEclipse(runtime);
 }
 console.log(`\n遊べる形にしました。デバッグ画面の曲選択に ${trackId} の曲が出ます。`);
 console.log('※ この後は node tools/build.js を実行してください（配信用JSへ反映するため）。');

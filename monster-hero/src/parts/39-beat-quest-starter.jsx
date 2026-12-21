@@ -427,7 +427,8 @@ const BeatQuestLookFlow = ({ opts, onEnd }) => {
   // 知らない段・染めの部品が無いときは飛ばす(描いている途中で state を変えない)
   const skipStep = step !== 'name' && (step !== 'dye' || typeof DyeTabbedSheet !== 'function');
   React.useEffect(() => { if (skipStep) next(); }, [skipStep, i]);
-  const src = ((typeof ALL_PLAYER_MONSTERS !== 'undefined' && ALL_PLAYER_MONSTERS[m.sp]) || {}).imgUrl || '';
+  // 染めるのは変身後の色(ビートクエストの look.colors)なので、変身前の姿がある子も変身後の絵で染める
+  const src = (typeof monsterAfterArtUrl === 'function' ? monsterAfterArtUrl(m.sp) : '') || ((typeof ALL_PLAYER_MONSTERS !== 'undefined' && ALL_PLAYER_MONSTERS[m.sp]) || {}).imgUrl || '';
   const lead = opts.lead ? <div className="hd"><img src="images/story-guests/takt_face.png" alt="" draggable={false} /><p><i>タクト</i>{beatQuestLookChunks(opts.lead)}</p></div> : null;
   if (step === 'name') {
     return (

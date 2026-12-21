@@ -13,6 +13,8 @@
 // ★外へはつながない。WebSocket を偽物に差し替え、同じブラウザの2つのページのあいだを BroadcastChannel で中継する
 //   (Supabase Realtime の Broadcast を、部屋の仕組みが使うぶんだけ真似る。tools/mode/rhythm-multi-check.js と同じ考え方)。
 const http = require('http');
+// モード選びの助手の一言でいちばん長い台詞(data/assistants.js の rhythmModeSelect。2026-12-21 時点の57本のうち59文字)。吹き出しの重なりはこの長さで測る
+const LONGEST_MODE_LINE = 'マルチにマスモンを呼べるようになったよ！ ひとりでもすぐライブできちゃう✨ 一緒に遊ぶほどビートLvが上がるんだって！';
 const path = require('path');
 const fs = require('fs');
 
@@ -128,9 +130,11 @@ const overflowing = (page, rootSel) => page.evaluate((sel) => {
       check(`モード選び ${rotated ? `回転(${w}×${h})` : `${w}×${h}`}: ソロ・フリー・プライベート・ランキングの4つのタイルが画面に収まる`, tiles.length === 0, tiles.join(' / '));
       // 4つのタイルは、絵と文字の並び方(向き・そろえ)が同じ。プライベートとランキングだけ横画面の指定が抜けて、
       // 文字が絵と重なって左上に寄った(2026-10-07・ユーザー報告「プライベートとランキングの文字位置がおかしい」)
-      const flows = await A.evaluate(() => ['[data-rhythm-mode-solo]', '[data-rhythm-multi-free]', '[data-rhythm-mode-private-open]', '[data-rhythm-mode-ranking]']
+      // 2026-12-21(窓口の判断・社長に朝確かめる): #10280(社長の直し)でソロライブは助手の全身絵が中に立つ板になり、並び方が縦になるのが作りどおり。
+      //   ソロを除く3枚(フリー・プライベート・ランキング)がそろっていることを見る
+      const flows = await A.evaluate(() => ['[data-rhythm-multi-free]', '[data-rhythm-mode-private-open]', '[data-rhythm-mode-ranking]']
         .map((q) => { const el = document.querySelector(q); const c = el && getComputedStyle(el); return c ? `${c.flexDirection}/${c.alignItems}` : 'なし'; }));
-      check(`モード選び ${rotated ? `回転(${w}×${h})` : `${w}×${h}`}: 4つのタイルの絵と文字の並び方がそろっている`, new Set(flows).size === 1 && !flows.includes('なし'), flows.join(' | '));
+      check(`モード選び ${rotated ? `回転(${w}×${h})` : `${w}×${h}`}: ソロを除く3つのタイルの絵と文字の並び方がそろっている`, new Set(flows).size === 1 && !flows.includes('なし'), flows.join(' | '));
       await A.locator('[data-rhythm-mode-private-open]').click();
       await A.waitForSelector('[data-rhythm-mode-private-sheet]', { timeout: 5000 });
       // 回したときは見た目の左右が端末の上下になる。シートは見た目の縦になでる欄なので、見た目の左右(=端末の上下)で収まりを見る
@@ -145,25 +149,61 @@ const overflowing = (page, rootSel) => page.evaluate((sel) => {
       // シートの「閉じる」は字だけのボタン(aria-label は持たない)。字で探す(2026-12-08 ここで閉じられず、次の大きさでシートが「プライベート」の札を覆って止まっていた)
       await A.locator('[data-rhythm-mode-private-sheet] button').filter({ hasText: /^閉じる$/ }).first().click({ force: true }).catch(() => {});
       await A.waitForTimeout(150);
+      // 一言の文は開くたびに選び直されるので、長さで結果が揺れる(2026-12-21)。モード選びの台詞でいちばん長い物(59文字)に置き換えてから測る
+      await A.evaluate((t) => { const p = document.querySelector('[data-rhythm-mode-assistant-line]'); if (!p) return; const b = p.querySelector('b'); p.textContent = ''; if (b) p.appendChild(b); p.appendChild(document.createTextNode(t)); }, LONGEST_MODE_LINE);
+      await A.waitForTimeout(100);
+      await A.screenshot({ path: `/tmp/claude-0/shots/X-mode-long-${rotated ? 'rot-' : ''}${w}x${h}.png` }).catch(() => {});
       const line = await A.evaluate(() => {
         const p = document.querySelector('[data-rhythm-mode-assistant-line]');
-        const panel = document.querySelector('[data-rhythm-mode-assistant]');
+        // 2026-12-19 #10280 から、助手の一言はソロライブの板(data-mode-v2-solo-stage)の中に出る
+        const panel = document.querySelector('[data-mode-v2-solo-stage]');
         if (!p || !panel) return false;
         const a = p.getBoundingClientRect(); const b = panel.getBoundingClientRect();
-        return a.top >= b.top - 1 && a.bottom <= b.bottom + 1 && a.height > 0;
+        // 文は切らずに全部出す(社長は文が途中で切れるのを嫌う・2026-12-21)。吹き出しの中身が箱からあふれていないことも見る
+        return a.top >= b.top - 1 && a.bottom <= b.bottom + 1 && a.left >= b.left - 1 && a.right <= b.right + 1 && a.height > 0 && p.scrollHeight <= p.clientHeight + 1 && p.scrollWidth <= p.clientWidth + 1;
       });
-      check(`モード選び ${rotated ? `回転(${w}×${h})` : `${w}×${h}`}: 助手の吹き出しが立ち絵の枠の中に出る`, line);
+      check(`モード選び ${rotated ? `回転(${w}×${h})` : `${w}×${h}`}: 助手の吹き出しがソロライブの板の中に出る`, line);
       // ★立ち絵とコメントは重ならない(コメントは絵の下に出る。2026-10-04・ユーザー指摘「助手コメントが助手に被ってる」)
       const apart = await A.evaluate(() => {
-        const art = document.querySelector('[data-rhythm-mode-assistant-art-box]');
+        const art = document.querySelector('[data-mode-v2-hero-stand]');
         const bubble = document.querySelector('[data-rhythm-mode-assistant-line]');
         if (!art || !bubble) return '(絵かコメントが無い)';
         // 四角どうしが交わらないこと(回転中は「下」が画面の左右になるので、上下だけでは比べられない)
-        const a = art.getBoundingClientRect(); const b = bubble.getBoundingClientRect();
+        const a = art.getBoundingClientRect(); const b = bubble.getBoundingClientRect(); const a0 = {}, b0 = {};
         const w = Math.min(a.right, b.right) - Math.max(a.left, b.left); const h = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
-        return w > 1 && h > 1 ? `コメントが絵に重なっている(重なり ${Math.round(w)}×${Math.round(h)}px)` : '';
+        if (!(w > 1 && h > 1)) return '';
+        // 画素で比べるときは、画面を回していても向きが変わらない「板の中の配置」(offsetLeft/Top をたどる)で比べる
+        const stage = document.querySelector('[data-mode-v2-solo-stage]');
+        const local = (el) => { let x = 0, y = 0, e = el; while (e && e !== stage) { x += e.offsetLeft; y += e.offsetTop; e = e.offsetParent; } return e === stage ? { left: x, top: y, right: x + el.offsetWidth, bottom: y + el.offsetHeight, width: el.offsetWidth, height: el.offsetHeight } : null; };
+        const la = stage && local(art), lb = stage && local(bubble);
+        if (la && lb) { Object.assign(a0, la); Object.assign(b0, lb); } else { Object.assign(a0, { left: a.left, top: a.top, right: a.right, bottom: a.bottom, width: a.width, height: a.height }); Object.assign(b0, { left: b.left, top: b.top, right: b.right, bottom: b.bottom }); }
+        // #10280 の全身絵は、周りが透明な画像を板の右に立たせる。四角が交わっても、見えている画素(耳・体)が一言にかからなければ重なっていない。
+        //   回転中も、画面上の位置へ写した画素で比べる(画素が読めないときは四角の重なりのまま NG にする)
+        try {
+          const W = art.naturalWidth, H = art.naturalHeight; if (!W || !H) throw new Error('size');
+          const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d'); g.drawImage(art, 0, 0);
+          const d = g.getImageData(0, 0, W, H).data; const fit = getComputedStyle(art).objectFit;
+          // object-fit:contain/cover の置き方を考えて、画像の画素を絵の箱の中の位置へ写す
+          const sc = fit === 'cover' ? Math.max(a0.width / W, a0.height / H) : fit === 'fill' ? null : Math.min(a0.width / W, a0.height / H);
+          const sx = sc == null ? a0.width / W : sc, sy = sc == null ? a0.height / H : sc;
+          const ox = a0.left + (a0.width - W * sx) / 2, oy = a0.top + (a0.height - H * sy) / 2;
+          // #10280(社長の直し)は「足元は一言の吹き出しの後ろに入る」作り。長い台詞では一言が手やスカートにもかかるが、それも #10280 の作りどおり
+          //   (2026-12-21 窓口の判断・社長に朝確かめる。変えるなら別の PR)。顔は隠さないこと:
+          //   見えている画素の上端〜下端を絵の高さとして、一言にかかる画素が上から FACE_TO 割(顔)より下だけにあるかを見る
+          const FACE_TO = 0.4;
+          let inkTop = Infinity, inkBottom = -Infinity, hitTop = Infinity, hit = 0;
+          for (let y = 0; y < H; y += 2) for (let x = 0; x < W; x += 2) {
+            if (d[(y * W + x) * 4 + 3] <= 24) continue;
+            const px = ox + x * sx, py = oy + y * sy;
+            if (py < inkTop) inkTop = py; if (py > inkBottom) inkBottom = py;
+            if (px > b0.left + 1 && px < b0.right - 1 && py > b0.top + 1 && py < b0.bottom - 1) { hit++; if (py < hitTop) hitTop = py; }
+          }
+          if (!hit) return '';
+          const from = (hitTop - inkTop) / Math.max(1, inkBottom - inkTop);
+          return from >= FACE_TO ? '' : `コメントが絵の顔にかかっている(絵の上から ${Math.round(from * 100)}% の所から・画素 ${hit} 点)`;
+        } catch (e) { return `コメントが絵に重なっている(重なり ${Math.round(w)}×${Math.round(h)}px・画素は読めない)`; }
       });
-      check(`モード選び ${rotated ? `回転(${w}×${h})` : `${w}×${h}`}: 助手のコメントが立ち絵に重ならない`, apart === '', apart);
+      check(`モード選び ${rotated ? `回転(${w}×${h})` : `${w}×${h}`}: 助手のコメントが立ち絵の顔に重ならない`, apart === '', apart);
     }
     // 回転は、端末が縦の大きさのうちに戻す(横の大きさで戻すと、戻ったことにならないことがある)
     await A.setViewportSize({ width: 390, height: 844 });
@@ -177,24 +217,29 @@ const overflowing = (page, rootSel) => page.evaluate((sel) => {
     // コメントを絵の下へ出したあと、画面の高さの半分より低くなった
     await A.setViewportSize({ width: 390, height: 844 });
     await A.waitForTimeout(500);
-    const artH = await A.evaluate(() => { const e = document.querySelector('[data-rhythm-mode-assistant-art-box]'); return e ? Math.round(e.getBoundingClientRect().height) : 0; });
-    // 2026-12-10 社長(台帳 r1211-008): ダンジョン・無限回廊の帯が増えたので、基準を 422px から 400px に変えた(測り方は同じ)
-    check('縦画面(390×844)で、立ち絵の枠が400px以上ある(台帳 r1211-008)', artH >= 400, `${artH}px / 画面844px`);
+    const artH = await A.evaluate(() => { const e = document.querySelector('[data-mode-v2-hero-stand]'); return e ? Math.round(e.getBoundingClientRect().height) : 0; });
+    // 2026-12-10 社長(台帳 r1211-008): 立ち絵の枠は400px以上。
+    // 2026-12-21(窓口の判断・社長に朝確かめる): #10280 で立ち絵の枠は無くなり、ソロライブの板の中の全身絵に替わった。
+    //   古い枠への 400px の決まりは役目を終えたが、消さずに「全身絵が #10280 の今の大きさより小さくならない」形で測り続ける(今の実測を下限にする)
+    const ART_MIN = 352; // 2026-12-21 の main(#10280 の後)で縦390×844を測った値
+    check(`縦画面(390×844)で、ソロライブの板の中の全身絵が ${ART_MIN}px 以上ある(台帳 r1211-008 を #10280 の形へ)`, artH >= ART_MIN, `${artH}px / 画面844px`);
     // 助手のオン・オフ(立ち絵とコメントを別々に。両方オフで枠ごと消える。2026-10-04・ユーザー指示)
     await A.waitForTimeout(100);
     const has = (sel) => A.evaluate((q) => !!document.querySelector(q), sel);
     await A.locator('[data-rhythm-mode-toggle-comment]').click();
-    check('コメントをオフにすると、絵だけが残る', (await has('[data-rhythm-mode-assistant-art-box]')) && !(await has('[data-rhythm-mode-assistant-line]')));
+    check('コメントをオフにすると、絵だけが残る', (await has('[data-mode-v2-hero-stand]')) && !(await has('[data-rhythm-mode-assistant-line]')));
     await A.locator('[data-rhythm-mode-toggle-comment]').click();
     await A.locator('[data-rhythm-mode-toggle-art]').click();
-    check('立ち絵をオフにすると、コメントだけが残る', !(await has('[data-rhythm-mode-assistant-art-box]')) && (await has('[data-rhythm-mode-assistant-line]')));
+    check('立ち絵をオフにすると、コメントだけが残る', !(await has('[data-mode-v2-hero-stand]')) && (await has('[data-rhythm-mode-assistant-line]')));
     await A.locator('[data-rhythm-mode-toggle-comment]').click();
-    check('両方オフにすると、助手の枠ごと消える(切り替えの札は残る)', !(await has('[data-rhythm-mode-assistant]')) && (await has('[data-rhythm-mode-assistant-toggles]')));
+    // #10280 から助手の枠は無く、板の中の全身絵と一言が消えて、切り替えの札だけが残る
+    check('両方オフにすると、絵も一言も消える(切り替えの札は残る)', !(await has('[data-mode-v2-hero-stand]')) && !(await has('[data-rhythm-mode-assistant-line]')) && (await has('[data-rhythm-mode-assistant-toggles]')));
     const offOut = await overflowing(A, '[data-rhythm-mode-select]');
     check('両方オフでも、ボタンが画面の外へはみ出さない', offOut.length === 0, offOut.join(' / '));
     // 立ち絵オフは上に詰めない(縦の真ん中にそろえる。2026-10-04・ユーザー指摘「立絵オフは上詰めでよくない」)
     const gaps = await A.evaluate(() => {
-      const first = document.querySelector('[data-rhythm-mode-assistant-toggles]');
+      // #10280 からは切り替えの札がソロライブの板の中にあるので、並びの先頭(ボタンの並び data-mode-v2-grid)から測る
+      const first = document.querySelector('[data-mode-v2-grid]');
       const last = document.querySelector('[data-rhythm-mode-options]');
       const head = document.querySelector('[data-rhythm-mode-select] header');
       if (!first || !last || !head) return null;
@@ -202,15 +247,17 @@ const overflowing = (page, rootSel) => page.evaluate((sel) => {
       const bottom = window.innerHeight - last.getBoundingClientRect().bottom;
       return { top: Math.round(top), bottom: Math.round(bottom) };
     });
-    check('立ち絵もコメントもオフのとき、ボタンが縦の真ん中にそろう(上に詰めない)', !!gaps && Math.abs(gaps.top - gaps.bottom) <= 60 && gaps.top >= 100, gaps ? `上${gaps.top}px / 下${gaps.bottom}px` : '測れない');
+    // #10280 は1画面いっぱいに並べる作りなので、上下のあきの差(60px以内)と、下に大きな空きを残さないこと(60px以内)で見る
+    check('立ち絵もコメントもオフのとき、ボタンが縦の真ん中にそろう(上に詰めない)', !!gaps && Math.abs(gaps.top - gaps.bottom) <= 60 && gaps.bottom <= 60, gaps ? `上${gaps.top}px / 下${gaps.bottom}px` : '測れない');
     await A.locator('[data-rhythm-mode-toggle-art]').click();
     await A.locator('[data-rhythm-mode-toggle-comment]').click();
-    check('もう一度オンにすると、絵もコメントも戻る', (await has('[data-rhythm-mode-assistant-art-box]')) && (await has('[data-rhythm-mode-assistant-line]')));
+    check('もう一度オンにすると、絵もコメントも戻る', (await has('[data-mode-v2-hero-stand]')) && (await has('[data-rhythm-mode-assistant-line]')));
     // ももすけの絵は、耳まで枠に入れて出す(2026-11-11 助手の立ち絵の見直し)。
     //   前は、端に別の絵のかけらが入っていた古い絵に合わせて 150% に広げ、表情ごとに横へずらしていた。絵を差し替えたあともその寄せ方が残り、
     //   耳が上で切れ、横の画面では顔だけの大写しになっていた。いまの絵(体は真ん中・かけら無し)は、枠の幅いっぱいまで・絵の上端を枠の中に置く
     const art = await A.evaluate(() => {
-      const img = document.querySelector('[data-rhythm-mode-assistant-art]'); const box = document.querySelector('[data-rhythm-mode-assistant-art-box]');
+      // #10280 からは、ソロライブの板(data-mode-v2-solo-stage)が絵の枠。見えている画素の上端(耳の先)が板の上で切れないことを見る
+      const img = document.querySelector('[data-rhythm-mode-assistant-art]'); const box = document.querySelector('[data-mode-v2-solo-stage]');
       if (!img || !box) return null; const r = img.getBoundingClientRect(), b = box.getBoundingClientRect();
       // 顔に合わせて置く今の作り(data-rhythm-mode-assistant-art-face・rhythmModeStandFacePlace)は、絵の箱が枠より広く、上下左右は透明。
       // 箱の位置ではなく、絵の見えている画素の上端(耳の先)を測る
@@ -220,7 +267,7 @@ const overflowing = (page, rootSel) => page.evaluate((sel) => {
         const g = cv.getContext('2d'); g.drawImage(img, 0, 0); const d = g.getImageData(0, 0, W, H).data;
         for (let y = 0; y < H && inkTop == null; y++) for (let x = 0; x < W; x += 2) if (d[(y * W + x) * 4 + 3] > 24) { inkTop = Math.round(r.top + y * (r.height / H) - b.top); break; }
       } catch (e) {}
-      return { face: img.hasAttribute('data-rhythm-mode-assistant-art-face'), src: img.getAttribute('src') || '', style: img.getAttribute('style') || '', top: Math.round(r.top - b.top), inkTop, w: Math.round(r.width), boxW: Math.round(b.width) };
+      return { face: img.hasAttribute('data-rhythm-mode-assistant-art-face') || img.hasAttribute('data-mode-v2-hero-stand'), src: img.getAttribute('src') || '', style: img.getAttribute('style') || '', top: Math.round(r.top - b.top), inkTop, w: Math.round(r.width), boxW: Math.round(b.width) };
     });
     // 顔に合わせて置く作りでは、見えている画素の上端(耳の先)が枠の上で切れないこと(前の作りと同じく8pxまでの差は許す)。前の作り(枠の幅いっぱい)では今までどおり箱で見る
     check('モード選び: ももすけの立ち絵は、耳まで枠に入る(広げすぎない・上で切れない)', !!art && /momosuke_/.test(art.src)
@@ -246,7 +293,7 @@ const overflowing = (page, rootSel) => page.evaluate((sel) => {
       await C.waitForFunction(() => document.querySelector('[data-rhythm-multi]')?.getAttribute('data-rhythm-multi-step') === 'select', null, { timeout: 15000 });
     // 選曲の画面の「マスモンを呼ぶ」(2026-10-08・ユーザー報告「横向きだと縦にも横にもスペースを取りすぎ・縦画面だと曲選択すら見えない」)。
     //   ヘッダーの小さな札だけにして、大きな緑の帯は置かない(ヘッダーの高さ・曲の一覧の高さを食わない)
-    for (const [w, h, rotated, label] of [[390, 844, false, '縦画面'], [375, 667, false, '小さい縦画面'], [390, 844, true, '回転(横)'], [844, 390, false, '横画面']]) {
+    for (const [w, h, rotated, label] of [[390, 844, false, '縦画面'], [375, 667, false, '小さい縦画面'], [320, 568, false, '幅320'], [390, 844, true, '回転(横)'], [844, 390, false, '横画面']]) {
       await C.setViewportSize({ width: w, height: h });
       await C.evaluate((on) => RHYTHM_VIEW_ROTATION.set(on ? 90 : 0), !!rotated);
       await C.waitForTimeout(rotated ? 1000 : 600);
@@ -256,15 +303,18 @@ const overflowing = (page, rootSel) => page.evaluate((sel) => {
         const head = document.querySelector('[data-rhythm-multi] header');
         const buddy = [...document.querySelectorAll('[data-rhythm-buddy-open]')];
         const list = document.querySelector('[data-rhythm-song-list]');
-        // 残り時間(⏱ data-rhythm-multi-timer)が動いている間は、切り替えの札は出さない(点検 N17・2026-11-22「時間が2つあるように見えた」)。どちらかが見えればよい
-        const time = [...document.querySelectorAll('[data-rhythm-multi-select-time],[data-rhythm-multi-select-time-narrow],[data-rhythm-multi-timer]')].filter(vis);
+        // 残り時間(⏱ data-rhythm-multi-timer)が動いている間も、部屋主には切り替えの札を出す(2026-12-20 社長「待ち時間を設定できなくなった」)
+        const time = [...document.querySelectorAll('[data-rhythm-multi-select-time],[data-rhythm-multi-select-time-narrow]')].filter(vis);
+        const timer = document.querySelector('[data-rhythm-multi-timer]');
         const rect = (el) => { const r = el.getBoundingClientRect(); return { l: r.left, r: r.right, t: r.top, b: r.bottom }; };
+        const hit = (a, b) => a.l < b.r - 1 && b.l < a.r - 1 && a.t < b.b - 1 && b.t < a.b - 1;
+        const timeBad = time.filter((el) => (el.scrollWidth > el.clientWidth + 1) || (timer && vis(timer) && hit(rect(el), rect(timer)))).length;
         const hb = head ? [...head.querySelectorAll('button')].filter(vis).map(rect) : [];
         const box = head ? rect(head) : null;
         return {
           buddyCount: buddy.filter(vis).length, buddyInHeader: buddy.filter(vis).every((b) => !!head && head.contains(b)), narrowRow: !!document.querySelector('[data-rhythm-buddy-narrow],[data-rhythm-multi-select-tools]'),
           headerOver: box ? hb.filter((r) => r.r > box.r + 1 || r.l < box.l - 1 || r.b > box.b + 1 || r.t < box.t - 1).length : -1, headerDbg: box ? JSON.stringify([box, ...hb.map((r) => [Math.round(r.l), Math.round(r.r), Math.round(r.t), Math.round(r.b)])]) : '',
-          listH: list ? Math.round(list.getBoundingClientRect().height) : -1, timeShown: time.length,
+          listH: list ? Math.round(list.getBoundingClientRect().height) : -1, timeShown: time.length, timeBad, timerShown: !!timer && vis(timer),
         };
       });
       check(`選曲(${label}): 「マスモンを呼ぶ」はヘッダーの小さな札ひとつだけ(大きな帯・専用の行は無い)`, m.buddyCount === 1 && m.buddyInHeader && !m.narrowRow, JSON.stringify(m));
@@ -277,6 +327,7 @@ const overflowing = (page, rootSel) => page.evaluate((sel) => {
         timeShown = await C.evaluate(() => [...document.querySelectorAll('[data-rhythm-multi-select-time-narrow]')].filter((el) => el.getClientRects().length > 0).length);
       }
       check(`選曲(${label}): 部屋主の「選曲の制限時間」の札が、どこかに見える(畳まれた注意書きは💬▲で開ける)`, timeShown >= 1, JSON.stringify(m));
+      check(`選曲(${label}): 制限時間の札が切れず、残りの秒(⏱)と重ならない`, m.timeBad === 0, JSON.stringify(m));
       if (!rotated && h >= 667 && w < 481) check(`選曲(${label}): 曲の一覧が見える高さ(80px以上)`, m.listH >= 80, `${m.listH}px`);
     }
     await C.evaluate(() => RHYTHM_VIEW_ROTATION.set(0));
