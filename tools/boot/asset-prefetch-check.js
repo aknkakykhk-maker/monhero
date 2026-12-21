@@ -53,8 +53,9 @@ console.log('① 一覧とコードの形');
   const r = require('../build-asset-manifest').run({ check: true });
   check('asset-manifest.json がいまの音源・画像と合っている', r.ok, r.reason || '');
   const sw = fs.readFileSync(path.join(GAME, 'sw.js'), 'utf8');
-  check('SW が respondWith するのは audio/ images/ data/images/ の音源・画像(拡張子つき)と、本体・データの JS・CSS だけ',
-    sw.includes("/^(audio|images|data\\/images)\\/.+\\.(mp3|png|jpe?g|webp)$/i.test(path)) return;") && (sw.match(/respondWith\(/g) || []).length === 2
+  check('SW が respondWith するのは audio/ images/ data/images/ の音源・画像(拡張子つき)、版つきの曲別譜面と、本体・データの JS・CSS だけ',
+    sw.includes("const chart = /^rhythm-charts\\/[a-z0-9_]+\\.js$/.test(path) && url.searchParams.get('v') && !url.searchParams.has('retry');")
+      && sw.includes("if (!chart && !/^(audio|images|data\\/images)\\/.+\\.(mp3|png|jpe?g|webp)$/i.test(path)) return;") && (sw.match(/respondWith\(/g) || []).length === 2
       && /if \(path && CODE_PATH_RE\.test\(path\)\)/.test(sw));
   check('本体・データは ?v= 付き・retry なしのときだけ受け持ち、止め札(CODE_CACHE_OFF)と切で素通しになる',
     /if \(disabled \|\| CODE_CACHE_OFF \|\| !url\.searchParams\.get\('v'\) \|\| url\.searchParams\.has\('retry'\)\) return;/.test(sw)
@@ -189,6 +190,18 @@ const waitFor = async (page, fn, arg, timeout = 120000) => page.waitForFunction(
     check('デバッグ端末には「バトルカード」が出て、「全部」にもカードの絵が入る', cardDebug.shown === 'beat,battle,card,all' && cardDebug.card > 400 && cardDebug.all === cardGate.nonCard + cardGate.cardCount && cardDebug.card >= cardGate.cardCount, JSON.stringify(cardDebug));
 
     console.log('③ ダウンロード・取り消し・消す');
+    // 配信の切り替わりで、同じ長さの古い譜面が届いた場合は成功にしない。
+    const chartPath = 'monster-hero/rhythm-charts/evans.js';
+    const wrong = fs.readFileSync(path.join(ROOT, chartPath));
+    wrong[0] ^= 1;
+    overrides.set(chartPath, wrong);
+    try {
+      const rejected = await page.evaluate(async () => {
+        const url = 'rhythm-charts/evans.js?v=' + mhSongVersions.evans[0];
+        return fetch(url, { headers: { 'x-mh-prefetch': '1' } }).then(r => !r.ok, () => true);
+      });
+      check('事前取得の譜面が版と異なれば取得済みにしない', rejected);
+    } finally { overrides.delete(chartPath); }
     const battleBefore = (await status()).packs.battle.haveCount; // 遊んでいる画面が使った絵は SW が入れる(作りどおり)
     const t0 = Date.now();
     await page.evaluate(() => { ASSET_CACHE.download('beat'); });
@@ -198,6 +211,32 @@ const waitFor = async (page, fn, arg, timeout = 120000) => page.waitForFunction(
     check('モンヒロビートを落とすと全部が端末に入る', st.packs.beat.haveCount === st.packs.beat.count && st.packs.beat.count > 0,
       `${st.packs.beat.haveCount}/${st.packs.beat.count}件 ${(Date.now() - t0) / 1000}秒`);
     check('モンヒロビートを落としても、バトルの件数は変わらない(まとまりが混ざらない)', st.packs.battle.haveCount === battleBefore, `${battleBefore}→${st.packs.battle.haveCount}件`);
+    // 一度も遊んでいない曲の譜面も、事前ダウンロードだけで取得できること。
+    const playNotes = id => page.evaluate(async id => {
+      const song = RHYTHM_SONGS.find(s => s.songId === id);
+      const count = () => song.difficulties.EASY.notes.length;
+      try { return count(); } catch (waiting) {
+        if (typeof waiting?.then !== 'function') throw waiting;
+        await waiting;
+        return count();
+      }
+    }, id);
+    check('演奏するまではダウンロードした譜面を実行しない', await page.evaluate(() => mhSongFiles.size === 0));
+    await context.setOffline(true);
+    try {
+      const notes = await playNotes('monster_hero');
+      check('通信なしで選んだ1曲の譜面を使える', notes > 0 && await page.evaluate(() =>
+        mhSongFiles.size === 1 && mhSongFiles.has('monster_hero')));
+    } finally { await context.setOffline(false); }
+    // 更新の境目で保管した内容が違っても、名前と大きさだけで古い譜面を使わない。
+    await page.evaluate(async () => {
+      const cache = await caches.open('mh-assets-v1');
+      const url = new URL('rhythm-charts/evans.js?v=' + mhSongVersions.evans[0], location.href);
+      const bytes = new Uint8Array(await (await cache.match(url)).arrayBuffer());
+      bytes[0] ^= 1;
+      await cache.put(url, new Response(bytes, { headers: { 'Content-Type': 'text/javascript' } }));
+    });
+    check('内容が一致しない譜面だけを取り直して演奏できる', await playNotes('evans') > 0);
     await page.evaluate(() => { ASSET_CACHE.download('battle'); });
     await waitFor(page, () => ASSET_CACHE.job && ASSET_CACHE.job.done >= 5);
     await page.evaluate(() => ASSET_CACHE.cancel());
@@ -271,6 +310,19 @@ const waitFor = async (page, fn, arg, timeout = 120000) => page.waitForFunction(
       check('1段目の保存値(enabled:false・印なし)で開くと入になり、自動ダウンロードも「する」', st2.enabled && st2.auto, JSON.stringify(st2));
       await waitFor(p2, () => navigator.serviceWorker.getRegistration().then(r => !!r));
       check('そのとき SW が登録される', true);
+      // 譜面を開く前に通信を切っても困らないよう、選曲だけで演奏と同じ版を取る。
+      await waitFor(p2, () => !!navigator.serviceWorker.controller);
+      await Promise.all([
+        p2.waitForResponse(r => r.url().includes('/rhythm-charts/sheriruth.js?') && r.ok()),
+        p2.evaluate(() => ASSET_CACHE.noteSong('sheriruth')),
+      ]);
+      await waitFor(p2, () => !ASSET_CACHE.autoBusy);
+      check('自動取得する譜面は選んだ1曲だけで演奏まで実行しない', await p2.evaluate(async () => {
+        const cache = await caches.open('mh-assets-v1');
+        const url = new URL('rhythm-charts/sheriruth.js?v=' + mhSongVersions.sheriruth[0], location.href);
+        const charts = (await cache.keys()).filter(req => req.url.includes('/rhythm-charts/'));
+        return charts.length === 1 && charts[0].url === url.href && mhSongFiles.size === 0;
+      }));
       // 本人が切にしたら、開き直しても切のまま
       await p2.evaluate(() => ASSET_CACHE.setEnabled(false));
       await p2.reload({ waitUntil: 'load' });
