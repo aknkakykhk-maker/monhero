@@ -43,6 +43,21 @@ for (const n of [1, 2, 3, 4, 5, 8]) {
   const tot = sums.reduce((a, b) => a + b, 0), biggest = Math.max(...sample.map(sec));
   ck(`4台の重さが偏らない(最長 ${Math.round(Math.max(...sums))}秒・全体の1/4 は ${Math.round(tot / 4)}秒)`, Math.max(...sums) <= Math.max(tot / 4 * 2, biggest * 1.5 + tot / 4), sums.join(' '));
 }
+// PR の build で回さなくなった「いつも回す検査」: 1本でも欠けたら止め、落ちたら「元から」「不安定」に逃がさない
+{
+  const { missingAlways } = require('./wide-checks-merge');
+  const always = new Set(areas.get('always')), one = [...always][0], now = Date.now(), at = new Date(now).toISOString();
+  const history = { branch: 'x', nightly: { at, onMain: true, results: [{ command: one, status: 'TIMEOUT' }] }, recent: ['a', 'b', 'c'].map(branch => ({ branch, at, ng: [one] })) };
+  const bad = () => [{ command: one, status: 'TIMEOUT' }];
+  ck('いつも回す検査の失敗は、夜や他の PR で落ちていても数える', classify(bad(), history, now).fresh.length === 0 && classify(bad(), history, now, always).fresh.length === 1);
+  const results = [...always].map(command => ({ command, status: 'OK' }));
+  ck('いつも回す検査が1本でも欠けたら止める', missingAlways({ results }, always).length === 0 && missingAlways({ results: results.slice(1) }, always).length === 1);
+  const picked = files => new Set(rc.planForChanges(files, areas, false, 60).picked);
+  ck('文書だけ・道具の版だけの変更でも、いつも回す検査は全部選ぶ', [['docs/x.md'], ['tools/package-lock.json']].every(f => { const p = picked(f); return [...always].every(c => p.has(c)); }));
+  const flow = fs.readFileSync(path.join(__dirname, '../.github/workflows/compiled-check.yml'), 'utf8');
+  ck('PR のまとめは --strict-always を使い、main に入った回の build はいつもの検査を回す', /wide-checks-merge\.js shard-results wide-checks\.json 4 .*--strict-always/.test(flow)
+    && /if: github\.event_name == 'push'\n\s+run: node tools\/ci-always\.js 4/.test(flow));
+}
 // 長い検査の小分け: 台に分けても、検査の中に書いた分を全部1回ずつ回す
 {
   const { expand, namesIn, fillTimes, pick } = require('./ci/parts');
