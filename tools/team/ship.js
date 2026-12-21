@@ -6,10 +6,11 @@
 //   node tools/ctx.js ship "<題>" --done r1205-043,r1205-044 … マージの直前に追跡表を 完了 にして同じ PR に入れる(窓口の「追跡表だけの PR」を無くす)
 //   node tools/ctx.js ship "<題>" --body-file <ファイル>      … PR の本文(無ければコミットの件名の並び)
 //   node tools/ctx.js ship "<題>" --gate-ok "<ミハリの OK の出どころ>"  … gate が「要る」の PR を、ミハリの OK のあとにマージする
+//   表を手動で更新した場合は --queue-owner "表の担当名" を付ける。
 //   node tools/ctx.js ship "<題>" --no-merge                 … PR を作る所まで(社長の止め絵待ちなど)
 //   node tools/ctx.js ship "<題>" --wait-deploy [分]          … マージのあと、本番の公開(Actions)が終わるまで待って結果を出す(既定20分)
 //   node tools/ctx.js ship --ledger --dry                    … 窓口: 何をコミットするか・題だけ出す(枝・コミット・公開はしない)
-//   node tools/ctx.js ship --ledger ["<題>"]                 … 窓口: 台帳・追跡表・錠・引き継ぎメモの未コミットの変更を、枝を作って1本で公開(題は番号から作る)
+//   node tools/ctx.js ship --ledger ["<題>"]                 … 窓口: 台帳・追跡表・錠・引き継ぎメモの変更を1本で準備。初回も自分の行を登録し、順番を確認して送る
 //
 // 【なぜあるか】(2026-12-05 社長「止まってるとか最近多くない？時間たっても全然進まない」・台帳 r1205-046)
 // 公開は「取り込み → 送る → PR → マージ → 断られたら取り込み直し → 同期」を会話が1手ずつ打っていた。その間に
@@ -71,7 +72,7 @@ const tail = (s, n = 12) => String(s || '').split('\n').slice(-n).join('\n');
 
 // ---- 引数 -------------------------------------------------------------
 function parse(argv) {
-  const VAL = ['--done', '--body-file', '--gate-ok', '--after-pr'];
+  const VAL = ['--queue-owner', '--done', '--body-file', '--gate-ok', '--after-pr'];
   const o = { title: '', flags: new Set(), val: {} };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
@@ -128,10 +129,21 @@ function refusalKind(text) {
 }
 
 // ---- 送る(時間切れ・通信の失敗はやり直す) --------------------------------
-function push(branch) {
+// 同じ作業場所の控えは、順番を取った枝・先端と一致するときだけ使う。
+function turnReceipt(branch, sha, read = fs.readFileSync) {
+  let who;
+  try { who = JSON.parse(read(path.join(__dirname, '../out/merge-turn.json'), 'utf8')); }
+  catch { stop('送信前に merge-turn.js で順番を確認してください。手で表を更新した場合は --queue-owner "担当" が必要です'); }
+  if (who?.ref !== branch || who.sha !== sha || !who.owner || !who.id)
+    stop('作業枝と順番を取った版が違います。最新の検査後、処理中の自分の行を merge-turn.js refresh で更新してください');
+  return who;
+}
+
+function push(branch, confirmTurn) {
   let last = '';
   for (let i = 0; i < 5; i++) {
     if (i) { say(`  送り直し ${i} 回目(${2 ** i} 秒待ち)`); sleep(2 ** i); }
+    confirmTurn();
     const r = run('git', ['push', '-u', 'origin', branch], { timeout: 180000 });
     if (r.ok) return;
     last = r.timedOut ? '時間切れ(180秒)' : tail(r.err, 4);
@@ -257,18 +269,29 @@ function main() {
   if (needKensa && approved && (localHead(branch) !== before || pr?.head.sha !== before))
     stop('確認後に版が変わったか、確認対象のPRがありません。--no-merge で送り、ミハリにその版の確認を頼んでください');
   const mayMerge = !o.flags.has('--no-merge') && (!needKensa || approved);
+  // 送信の途中で担当が交代しても、先に動いた処理が後任の控えを使わないようにする。
+  let who = o.val['--queue-owner'] ? { owner: o.val['--queue-owner'] } : null;
+  const confirmTurn = () => {
+    const sha = localHead(branch);
+    if (!who) who = turnReceipt(branch, sha);
+    try { who = require('./merge-queue').checkTurn(readGitHub, slug, branch, sha, pr?.number, who); }
+    catch (e) { stop('最終送信の順番を確認できません。' + e.message); }
+    if (localHead(branch) !== sha) stop('順番の確認中に手元の版が変わりました');
+  };
 
   perfNote();
-  say(`② 送る(${branch})`); push(branch);
+  say(`② 送る(${branch})`); push(branch, confirmTurn);
 
   // PR(開いている物があれば使う)
   if (!pr) {
     let body = o.val['--body-file'] ? fs.readFileSync(path.resolve(ROOT, o.val['--body-file']), 'utf8') : git('log', '--reverse', '--format=- %s', 'origin/main..HEAD').out.split('\n').filter(l => !/^- origin\/main を取り込む/.test(l)).slice(0, 20).join('\n');
     if (needKensa || postKensa) body += `\n\n${gateText}`;
+    confirmTurn();
     const c = gh([`repos/${slug}/pulls`, '-f', `title=${o.title}`, '-f', `head=${branch}`, '-f', 'base=main', '-f', `body=${body}`]);
     if (!c.ok || !c.json || !c.json.number) stop(`PR を作れません。\n${tail(c.text, 6)}`);
     pr = c.json;
-    say(`③ PR #${pr.number} を作りました`);
+    say(`③ PR #${pr.number} を作りました。merge-turn.js link で自分の行に記録してください`);
+    if (mayMerge) confirmTurn();
   } else say(`③ PR #${pr.number}(開いている物を使う)`);
   const n = pr.number;
 
@@ -285,7 +308,7 @@ function main() {
     if (dirtyFiles('tools/team/requests.json').length) {
       if (!git('add', '--', 'tools/team/requests.json').ok ||
           !git('commit', '-m', `追跡表: ${o.val['--done'].replace(/,/g, '・')} 完了(#${n})`).ok) stop('追跡表をコミットできません');
-      push(branch);
+      push(branch, confirmTurn);
       say(`  追跡表: ${o.val['--done']} → 完了(#${n})`);
     }
   }
@@ -313,11 +336,12 @@ function main() {
       const after = gate.judge({});
       if (needKensa || after.mergeNeed)
         stop('取り込み後の版でミハリの確認が必要です。ship --no-merge で更新し、再確認を頼んでください。');
-      push(branch);
+      push(branch, confirmTurn);
       if (after.postNeed) { postKensa = true; gateText = gate.format(after); }
       continue;
     }
     if (state !== 'ok') stop('CI の結果が分かりません');
+    confirmTurn();
     const m = gh(['-X', 'PUT', `repos/${slug}/pulls/${n}/merge`, '-f', 'merge_method=squash', '-f', `sha=${sha}`]);
     if (m.ok && m.json && m.json.merged) { merged = m.json; mergedHead = sha; break; }
     if (refusalKind(m.text) !== 'retry') stop(`GitHub がマージを断りました(ぶつかり以外の理由)。PR #${n} は開いたまま。\n${tail(m.text, 6)}\n→ 同じ命令を繰り返さず、この文を報告に書いて窓口へ`);
@@ -465,4 +489,4 @@ if (require.main === module) {
     throw e;
   }
 }
-module.exports = { parse, badAddedLines, ledgerTitle, refusalKind, isLedgerFile, statusFiles, wideChecksVerdict, checkPrCi, waitForTurn };
+module.exports = { turnReceipt, parse, badAddedLines, ledgerTitle, refusalKind, isLedgerFile, statusFiles, wideChecksVerdict, checkPrCi, waitForTurn };

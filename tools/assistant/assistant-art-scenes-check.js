@@ -183,6 +183,9 @@ const notes = [];
         if (cur !== id) { await page.evaluate((x) => localStorage.setItem('mh_assistant_selected_v1', JSON.stringify(x)), id); await boot(); }
         if (want('home')) await take('home', id);
         if (want('rhythm')) {
+          // 起動し直した直後は、CI が重いと HOME が出そろうのが遅れる。見えてから押す(2026-12-21・#10391 の CI。
+          //   押せなかった本当の原因はクリスマス特別編の案内が遅れて出てボタンを覆ったことで、quiet-boot-seed.js の既読に足して直した)
+          await page.locator('[data-home-fac="rhythm"]').waitFor({ state: 'visible', timeout: 30000 });
           await page.locator('[data-home-fac="rhythm"]').click({ timeout: 10000 });
           await page.getByRole('button', { name: '戻る' }).first().waitFor({ timeout: 15000 });
           await turn(); await take('rhythm', id, { settle: 900 });
