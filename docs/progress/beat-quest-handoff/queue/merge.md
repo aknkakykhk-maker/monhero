@@ -80,6 +80,7 @@
 | main-red-phrase-copy-20261221-naoshi | ナオシ係(クロード・本社・main の赤い検査の直し・窓口の指示で引取。コーデックス12の phrase-jobs の件) | claude/split-phrase-copy | 1189fb76011db0ef8e956b7c49efd005cd53103a | 2026-12-21 20:31 | 2026-12-21 20:45 | マージ済み | [#10431](https://github.com/aknkakykhk-maker/monhero/pull/10431) | マージ先 9596a15712899cbdb7104f6ea5a08630203c3a31。rhythm-phrase-copy-check の時間切れを分けて直した。CI 全件 success |
 | song-loading-20261221-codex12 | コーデックス12 | codex-12-song-split | 5196d199c77796e2ca69f4ca0c474778ca8d742a | 2026-12-21 20:46 | 2026-12-21 20:51 | 処理中 | 未作成 | 送信前。最新main 9596a157 を取り込み、全曲と保存と3幅が一致。手元の再検査中。自動マージなし。 |
 | beyond-falling-sky-20261220 | マージ係2(クロード・窓口の指示でテンポくんから引受) | claude/song-beyond-the-falling-sky | e1fcfb89ca10b2a4ed6573a7bc182b055c9b277c | 2026-12-20 | 2026-12-21 20:46 | 準備済み | [#10391](https://github.com/aknkakykhk-maker/monhero/pull/10391) | コーデックス12の曲ごとのファイル分け(処理中)の後に、分けた形へ取り込み直す(社長 1452b)。誤って処理中にしたのを戻した。|
+| deinos-hell-exceptions-20261221-hq | マージ係2(窓口が出した PR・窓口の指示) | claude/deinos-hell-exceptions | 4ae4deb4b9053624931845b87472678853d8efe7 | 2026-12-21 21:09 | 2026-12-21 21:09 | 準備済み | [#10432](https://github.com/aknkakykhk-maker/monhero/pull/10432) | 台帳 r1221-004・ミハリ不要・手元428本OK。#10424 より先に要る。song-loading は PR 未作成のため窓口の指示で先に通す(処理中は song-loading のまま)。CI 待ち |
 
 ## 12月22日朝の切り替えに備えた控え（コーデックス12）
 
