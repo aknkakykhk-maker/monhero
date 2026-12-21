@@ -56,7 +56,8 @@ function beatAudioSet() {
   const partsDir = path.join(GAME_DIR, 'src', 'parts');
   const srcById = new Map();
   for (const name of fs.readdirSync(partsDir).filter(n => n.endsWith('.jsx'))) {
-    const text = fs.readFileSync(path.join(partsDir, name), 'utf8');
+    // 連結時だけ加える曲の音源も同じ方法でパックに含める。
+    const text = require('./mode/song-files/tracks').part(name,fs.readFileSync(path.join(partsDir, name), 'utf8'));
     for (const m of text.matchAll(/\{\s*id\s*:\s*'([^']+)'[^{}\n]*?\bsrc\s*:\s*'(audio\/[^'?]+\.mp3)'/g)) {
       if (!srcById.has(m[1])) srcById.set(m[1], m[2]);
     }
@@ -98,9 +99,10 @@ function buildManifest() {
     ...walk(path.join(GAME_DIR, 'images')),
     ...walk(path.join(GAME_DIR, 'data', 'images')),
   ].filter(f => IMAGE_RE.test(f));
-  for (const full of [...audio, ...images].sort()) {
+  const charts = walk(path.join(GAME_DIR, 'rhythm-charts')).filter(f => f.endsWith('.js'));
+  for (const full of [...audio, ...images, ...charts].sort()) {
     const r = rel(full);
-    const isBeat = beat.set.has(r) || r.startsWith('images/song-art/') || r.startsWith('images/song-art-thumbs/') || r.startsWith('images/rhythm-look/');
+    const isBeat = r.startsWith('rhythm-charts/') || beat.set.has(r) || r.startsWith('images/song-art/') || r.startsWith('images/song-art-thumbs/') || r.startsWith('images/rhythm-look/');
     const isCard = r.startsWith('images/card-battle/');
     files[r] = { v: hashOf(full), size: fs.statSync(full).size, pack: isCard ? 'card' : isBeat ? 'beat' : 'battle' };
   }

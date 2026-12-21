@@ -56,7 +56,7 @@ if(args.includes('--shapes')){
 }
 
 const rt=L.loadRuntimeSongs();
-const genreSrc=fs.readFileSync(path.join(ROOT,'monster-hero/src/parts/13-bgm-and-rhythm-settings.jsx'),'utf8');
+const genreSrc=require('./song-files/tracks').settings(fs.readFileSync(path.join(ROOT,'monster-hero/src/parts/13-bgm-and-rhythm-settings.jsx'),'utf8'));
 const genreBlock=(genreSrc.match(/const RHYTHM_SONG_GENRE_TAGS = Object\.freeze\(\{([\s\S]*?)\n\}\);/)||[])[1]||'';
 const BOSS=new Set([...genreBlock.matchAll(/^\s*'?([A-Za-z0-9_]+)'?:\s*Object\.freeze\(\[[^\]]*'boss'/gm)].map(m=>m[1]));
 

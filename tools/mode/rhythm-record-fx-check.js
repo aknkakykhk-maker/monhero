@@ -77,7 +77,7 @@ check('演出量「最小」・軽量モードで動きを止める規則は、�
     const rel = decodeURIComponent(req.url.split('?')[0]).replace(/^\/+/, ''), file = path.join(ROOT, rel);
     if (!file.startsWith(ROOT) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) { res.writeHead(404); res.end(); return; }
     res.writeHead(200, { 'Content-Type': MIME[path.extname(file).toLowerCase()] || 'application/octet-stream' });
-    if (rel === 'monster-hero/data/rhythm-mode.js') {
+    if (rel === 'monster-hero/data/rhythm-list.js') {
       const text = fs.readFileSync(file, 'utf8');
       patched = text.includes(LIFE_DELTA_FROM);
       res.end(text.replace(LIFE_DELTA_FROM, 'BAD:0, MISS:0'));

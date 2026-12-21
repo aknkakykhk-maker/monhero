@@ -280,7 +280,11 @@ const ASSET_CACHE = (() => {
     const song = songs.find(s => s && s.songId === songId);
     if (!song) return [];
     const track = typeof BGM_TRACK_BY_ID !== 'undefined' ? BGM_TRACK_BY_ID[song.bgmTrackId] : null;
-    return [track && track.src, stripVersion(song.artwork)].filter(Boolean);
+    const paths = [track && track.src, stripVersion(song.artwork)].filter(Boolean);
+    // 選曲時と最近の曲の自動取得で、音源より先に譜面を同じ容量枠で取る。演奏まで実行しない。
+    const chart = typeof mhSongChartPath === 'function' && mhSongChartPath(songId);
+    if (paths.length && chart) paths.unshift(chart);
+    return paths;
   };
   // 曲えらびで選んだ曲・遊んだ曲を覚えて、前もって落とす
   const noteSong = (songId, { front = true } = {}) => {

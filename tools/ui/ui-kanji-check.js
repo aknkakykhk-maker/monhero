@@ -28,13 +28,32 @@ if (args[0] === '--fix') {
 }
 const list = args.includes('--list');
 const found = [];
-for (const f of targetFiles()) {
+// 従来の全曲版は targetFiles の外。移した共通部分・生成した一覧には、元の案内4件と
+// CSS コメント1件の原文が1回ずつ残ることと、新たな当たりがないことの両方を求める。
+const rhythmText = [
+  ['えらんで','おつかれさま。あとは曲をえらんで遊んでみてください。'],
+  ['はじめて','はじめての HELL は「'],
+  ['はじめて','はじめての人向け。TAPが中心で、押す場所も大きく動きません。'],
+  ['いちばん','空中のノーツが入る、いちばん上の難易度。その曲の MASTER をクリアすると開きます。'],
+  ['わかる','d471ef6a1b4372ea'],
+];
+const common = 'tools/mode/song-files/common.txt';
+for (const f of [...targetFiles(),common]) {
   if (PENDING.some(re => re.test(f))) continue;
-  for (const it of scanFile(f)) {
+  const hits = scanFile(f);
+  const rhythm = f === common || f === 'monster-hero/data/rhythm-list.js';
+  const actual = [];
+  for (const it of hits) {
     for (const h of it.hits) {
       if (NAME_PENDING.test(h.h)) continue;
-      found.push(`${f.replace('monster-hero/', '')}:${it.line} 「${h.h}」→「${h.k}」 … ${it.text.replace(/\s+/g, ' ').slice(Math.max(0, h.at - 8), h.at + h.h.length + 8)}`);
+      if (rhythm) {
+        const text = it.text.length < 100 ? it.text : require('node:crypto').createHash('sha256').update(it.text).digest('hex').slice(0,16);
+        actual.push([h.h,text]);
+      } else found.push(`${f.replace('monster-hero/', '')}:${it.line} 「${h.h}」→「${h.k}」 … ${it.text.replace(/\s+/g, ' ').slice(Math.max(0, h.at - 8), h.at + h.h.length + 8)}`);
     }
+  }
+  if (rhythm && JSON.stringify(actual) !== JSON.stringify(rhythmText)) {
+    found.push(f + ' 元の案内・CSSの表記と違います ' + JSON.stringify(actual));
   }
 }
 if (found.length) {

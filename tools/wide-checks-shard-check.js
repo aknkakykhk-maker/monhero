@@ -11,6 +11,7 @@ const fs = require('fs');
 const path = require('path');
 const rc = require('./run-checks');
 const { merge, classify } = require('./wide-checks-merge');
+const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 let failed = 0;
 const ck = (name, ok, detail) => { console.log(`${ok ? 'OK' : 'NG'}: ${name}${ok || !detail ? '' : `\n    ${detail}`}`); if (!ok) failed++; };
 
@@ -20,6 +21,13 @@ for (const [, list] of areas) for (const c of list) if (!all.includes(c)) all.pu
 const sample = all.filter((_, i) => i % 2 === 0); // 偶数番目だけ(広い選び方の見本)
 const times = JSON.parse(fs.readFileSync(path.join(__dirname, 'run-checks-times.json'), 'utf8')).times || {};
 
+{
+  const pair = ['boot/browser-gesture-guard-check.js', 'boot/page-zoom-guard-check.js'];
+  const { lanes, solo } = rc.planLanes(pair, 2);
+  ck('同じマシンでは起動時の操作2件を同じ組で回し、単独再検査の対象に残す',
+    !solo.length && lanes.some(l => l.commands.length === 2 && pair.every(c => l.commands.includes(c))));
+  ck('別のマシンでは起動時の操作を同時に回せる', rc.shardPlan(pair, 2).every(sh => sh.commands.length === 1));
+}
 for (const n of [1, 2, 3, 4, 5, 8]) {
   const a = rc.shardPlan(sample, n), b = rc.shardPlan(sample, n);
   const flat = [].concat(...a.map(s => s.commands));
@@ -34,6 +42,24 @@ for (const n of [1, 2, 3, 4, 5, 8]) {
   const sums = sh.map(s => s.commands.reduce((a, c) => a + sec(c), 0));
   const tot = sums.reduce((a, b) => a + b, 0), biggest = Math.max(...sample.map(sec));
   ck(`4台の重さが偏らない(最長 ${Math.round(Math.max(...sums))}秒・全体の1/4 は ${Math.round(tot / 4)}秒)`, Math.max(...sums) <= Math.max(tot / 4 * 2, biggest * 1.5 + tot / 4), sums.join(' '));
+}
+// 単独実行と、ゲームに差がない撮り比べ。割り振る重さだけを変え、検査はすべて残す。
+{
+  const audio = 'audio/rhythm-loudness-check.js', visual = 'browser/visual-compare-check.js';
+  const small = ['boot-flow-check.js', 'check-syntax.js', 'compiled-runtime-check.js', 'rules-index-check.js'];
+  const costs = { [audio]: 100, [visual]: 720, ...Object.fromEntries(small.map(c => [c, 45])) };
+  const t = rc.executionTimes(['tools/browser/visual-compare-check.js'], costs);
+  ck('画面の変更なしは実行見込みだけ短くする', t[visual] === 1 && costs[visual] === 720);
+  ck('画面の変更ありは撮影時間を見込む', rc.executionTimes(['monster-hero/index.html'], costs)[visual] === 720);
+  const input = [visual, audio, ...small], split = rc.shardPlan(input, 2, t, true);
+  ck('単独の重い検査を通常の分担の後に積み増さない', split.some(sh => sh.commands.length === 1 && sh.commands[0] === audio));
+  ck('台の中では従来どおり単独実行する', same(rc.planLanes(input, 4, t).solo, [audio]));
+  ck('見込みを変えても全件を重複なく実行', same(split.flatMap(sh => sh.commands).sort(), [...input].sort()));
+  for (const n of [1, 2, 4]) {
+    const run = () => rc.shardPlan(sample, n, times, true).map(sh => sh.commands);
+    const a = run();
+    ck('PRの'+n+'台の分担は再現でき、漏れも重複もなし', same(a, run()) && same(a.flat().sort(), [...sample].sort()));
+  }
 }
 // ④ まとめる道具
 {
@@ -73,7 +99,15 @@ for (const n of [1, 2, 3, 4, 5, 8]) {
 {
   const { plan } = require('./ci-always');
   const always = areas.get('always');
-  const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  const basis = { 'changelog/same-day-genre-check.js': 0.3, 'image/monster-image-quality-check.js': 7.2 };
+  const weights = rc.buildShardTimes(always, basis, true);
+  ck('build: 一式の時だけ分担用の時間にし、元の見積もりを変えない',
+    weights['changelog/same-day-genre-check.js'] === 15.2 && weights['image/monster-image-quality-check.js'] === 0 &&
+    basis['changelog/same-day-genre-check.js'] === 0.3 && rc.buildShardTimes(all, basis, true) === basis &&
+    rc.buildShardTimes(always.slice(1), basis, true) === basis && rc.buildShardTimes(always, basis, false) === basis);
+  ck('build: 指定した分担時間は上書きせず、0秒の検査も含めてすべて担当に割り当てる',
+    same(rc.shardPlan(always, 4, basis).map(s => s.commands), rc.planLanes(always, 4, basis).lanes.map(l => l.commands)) &&
+    same(rc.shardPlan(always, 4).flatMap(s => s.commands).sort(), [...always].sort()));
   for (const n of [1, 2, 3, 4]) {
     const groups = plan(always, n);
     ck(`build: always を漏れ・重複なく分担する(${n}組)`, same(groups.flat().sort(), [...always].sort()) && new Set(always).size === always.length);
