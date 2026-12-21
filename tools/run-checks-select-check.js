@@ -57,6 +57,16 @@ for (const [c, src] of sources) {
   let m;
   while ((m = re.exec(src))) if (fs.existsSync(path.join(ROOT, 'monster-hero', m[1]))) addUser(`monster-hero/${m[1]}`, c);
 }
+// 曲別化後も全曲版に結び付いた検査をすべて選ぶ。重いものをどこで回すかはこの後で決める。
+{
+  const full = 'monster-hero/data/rhythm-mode.js';
+  const expected = new Set([...users.get(full),...rc.FORCE_CHECKS.filter(r=>r.re.test(full)).flatMap(r=>r.checks)]);
+  for (const f of ['monster-hero/rhythm-charts/example.js','monster-hero/data/rhythm-list.js','tools/mode/song-files/common.txt']) {
+    const selected = new Set(rc.planForChanges([f],areas,false,40,idx).picked);
+    const missing = [...expected].filter(c=>!selected.has(c));
+    ck(f+' は全曲版の検査 '+expected.size+' 本を引き継ぐ', !missing.length,missing.join(', '));
+  }
+}
 let pairs = 0;
 const misses = [];
 for (const [f, cs] of users) {

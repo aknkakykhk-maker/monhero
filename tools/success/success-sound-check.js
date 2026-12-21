@@ -22,7 +22,7 @@ const ng = (m) => problems.push(m);
 
 const data = require(path.join(root, 'monster-hero/data/success-sounds.js'));
 const audioSrc = read('monster-hero/src/parts/14-audio.jsx');
-const bgmSrc = read('monster-hero/src/parts/13-bgm-and-rhythm-settings.jsx');
+const bgmSrc = require('../mode/song-files/tracks').settings(read('monster-hero/src/parts/13-bgm-and-rhythm-settings.jsx'));
 const partSrc = read('monster-hero/src/parts/14-success-sound.jsx');
 
 const REQUIRED = ['main', 'training', 'rest', 'play', 'hospital', 'menu', 'cupPre', 'trainGreat', 'trainOk', 'trainFail', 'trainSkip', 'scold', 'praise', 'trainLvUp', 'ascetic',
