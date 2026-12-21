@@ -439,6 +439,12 @@ const BGM_TRACKS = [{
   gain: 1,
   loop: true
 }, {
+  id: 'melo_deinos_phainein',
+  name: 'DEINOS PHAINEIN',
+  src: 'audio/bgm-deinos-phainein.mp3',
+  gain: 1,
+  loop: true
+}, {
   id: 'melo_nnrt',
   name: 'NNRT',
   creator: 'オリジナル',

@@ -3119,6 +3119,22 @@
     "subdivisionsPerBeat": 4,
     "source": "command"
    }
+  },
+  "deinos_phainein": {
+   "flowPlacement": true,
+   "chainSlide": true,
+   "chainShapes": true,
+   "audio": "monster-hero/audio/bgm-deinos-phainein.mp3",
+   "chartRevision": 50,
+   "audioSha256": "91c296b58f93d593d3cdf51d025a7b017c4a041c797dc468bc389a8fa110ba9a",
+   "durationMs": 168986,
+   "analyzedTiming": {
+    "bpm": 189.98,
+    "beatZeroMs": 2201,
+    "beatsPerBar": 4,
+    "subdivisionsPerBeat": 4,
+    "source": "command"
+   }
   }
  }
 }
