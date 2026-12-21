@@ -113,7 +113,7 @@
 | audio-storage-20261222-ongaku | オンガクくん(クロード・開発部)・受け手はマージ係4 | claude/audio-storage-supabase | fee24fff883e0a11343e053a8c9e646ce8d8c0b0 | 2026-12-22 08:13 | 2026-12-22 08:13 | 準備済み | [#10476](https://github.com/aknkakykhk-maker/monhero/pull/10476) | 手元458本・実行50918465942 全体と必須6件合格・ミハリOK(fee24fff)。音源の読み先の印は pages のまま。SQL 00・01 は本番に反映済み |
 | battle-fx-boost-1-20261222 | ジンくん(クロード・バトル部)・受け手はマージ係4 | claude/battle-fx-boost-1-parts | 8f8dc2863322b8cb77a67a62f594a3cae54da339 | 2026-12-22 08:22 | 2026-12-22 08:22 | 準備済み | [#10485](https://github.com/aknkakykhk-maker/monhero/pull/10485) | 技の演出の強化の共通の部品。公開の印は切で、どの画面からも呼ばない。手元480本・CI 6件全部成功。ミハリは印を入れる PR でまとめて受ける(窓口の判断)。更新履歴・社長の写真は不要 |
 | mode-hero-face-20261222-naoshi2 | ナオシ係2(クロード・本社・main の赤い検査の直し・窓口の依頼) | claude/fix-mode-hero-face | 6f7dac8e7af92fed77f8f4646d66b470ced99910 | 2026-12-22 08:36 | 2026-12-22 08:36 | 保留 | [#10486](https://github.com/aknkakykhk-maker/monhero/pull/10486) | 社長の OK 待ち(見た目が変わる)。#10391 を止めている rhythm-multi-layout-check の直し。手元 run-checks --changed 454本 OK・ミハリ不要。写真は status/naoshi2-mode-hero-20261222/。自分ではマージしない |
-| deploy-always-20261222-shikumi | シクミくん（本社） | claude/deploy-always-1222 | 1eb33881b887a158d202ffbd2ab6add77ea11c20 | 2026-12-22 08:49 | 2026-12-22 08:49 | 準備済み | [#10487](https://github.com/aknkakykhk-maker/monhero/pull/10487) | 【急ぎ】公開が飛ばされる不具合の直し。全CI成功。ミハリ不要。単独で入れる |
+| deploy-always-20261222-shikumi | シクミくん（本社） | claude/deploy-always-1222 | 1eb33881b887a158d202ffbd2ab6add77ea11c20 | 2026-12-22 08:49 | 2026-12-22 08:52 | 処理中 | [#10487](https://github.com/aknkakykhk-maker/monhero/pull/10487) | 【急ぎ】公開が飛ばされる不具合の直し。全CI成功。ミハリ不要。単独で入れる【08:52 マージ係5: 窓口の指示: #10424 の CI が赤のため、こちらを先に単独で入れる】 |
 
 ## 12月22日朝の切り替えに備えた控え（コーデックス12）
 
