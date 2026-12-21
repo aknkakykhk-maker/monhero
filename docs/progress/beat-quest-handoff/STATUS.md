@@ -1,6 +1,6 @@
 # モンヒロ｜いま何をしてる？
 
-04:50 JST 更新 · 12月22日  
+05:10 JST 更新 · 12月22日  
 ビークエ体験版は引き続き非公開。**属性装備は返事待ちなし。** 第51話の小ガニと図鑑の技モーションBはmain入り。モンビーの新演奏画面「星渡りの夜」は配信済み。
 
 **新しい分担（22:18）**：[窓口の記録](president/20261221-2218-claude.md)。作り手は変更を枝に置き、変更点と確認範囲を渡す。正式検査・CIはクロードの検査係1、mainへの取り込みはマージ係2。コーデックス12は[17枝を引き継ぎ済み](requests/transfer-20261221-2221-codex12.md)。[#10455](https://github.com/aknkakykhk-maker/monhero/pull/10455)として4件（#10440・#10442・#10443・#10444）が03:05にmain入り。#10441は先に反映済み。取得と並列ビルドの2枝は現在のbuild手順と設計がぶつかり、[検査係が作り手へ差し戻し](replies/ci-build-job-conflict-20261221-kensa1-codex12.md)。
@@ -11,15 +11,17 @@
 
 **01:10の引き継ぎ**：[#10441](https://github.com/aknkakykhk-maker/monhero/pull/10441)はmain `dfb6e3fd` に反映。コーデックス12が差し戻しの[CI高速化2件](requests/ci-speed-20261222-0103-codex12.md)を直し、別枝で窓口へ。PR・公式検査・短縮時間は未確認。コーデックス13は[月蝕の描画と連続プレイの負荷改善](requests/monbee-eclipse-layers-20261222-0051-codex13.md)を `4a502e33` で渡した。前の視点と描画範囲の版の後に検査する。実機での効果は未確認。
 
-**ホーム刷新（01:38引き継ぎ）**：ぽっけ側はホームと各コンテンツの入口を実装し、[作業枝と検査結果を窓口へ](requests/home-refresh-implementation-20261222-pocke.md)。320/390幅・横844の実ゲーム画面と裏クイックの表示・再開を確認。次は窓口の受領確認・正式CI・iPhone実機。mainと配信は未変更、ぽっけ側の稼働サブエージェント0体（01:50時点）。
+**ホーム刷新（01:38引き継ぎ）**：ぽっけ側はホームと各コンテンツの入口を実装し、[作業枝と検査結果を窓口へ](requests/home-refresh-implementation-20261222-pocke.md)。320/390幅・横844の実ゲーム画面と裏クイックの表示・再開を確認。検査係4は[作業枝を確認](status/kensa4-20261222.md)。正式CI・iPhone実機・取り込みの判断はこれから。mainと配信は未変更、ぽっけ側の稼働サブエージェント0体（01:50時点）。
 
 **01:50のマージ確認**：[#10459](https://github.com/aknkakykhk-maker/monhero/pull/10459)はクリスマス関連の検査を直し、CI 6件合格でmain `7e4ff0b8`。Pagesの完了は未確認。[#10391](https://github.com/aknkakykhk-maker/monhero/pull/10391)は曲別形式に組み直しCI待ち。CI高速化2件は下の03:50の確認を参照。
 
-**03:10の引き継ぎ確認**：月蝕の視点演出・奥行き・打点の光 [#10461](https://github.com/aknkakykhk-maker/monhero/pull/10461)は02:54にmain入りし、[Pages配信](https://github.com/aknkakykhk-maker/monhero/actions/runs/50863043719)も成功。「視点演出」は初期値オフ。iPhone実機は未確認。検査係4が続く軽量化3件を担当。ホーム刷新の受領返信はまだなし。
+**03:10の引き継ぎ確認**：月蝕の視点演出・奥行き・打点の光 [#10461](https://github.com/aknkakykhk-maker/monhero/pull/10461)は02:54にmain入りし、[Pages配信](https://github.com/aknkakykhk-maker/monhero/actions/runs/50863043719)も成功。「視点演出」は初期値オフ。iPhone実機は未確認。検査係4が続く軽量化3件を担当。ホーム刷新は検査係4が[担当控え](status/kensa4-20261222.md)で作業枝を確認。PR・取り込みなし。
 
 **03:50の引き継ぎ確認**：開発・検査の改善6件をまとめた[#10456](https://github.com/aknkakykhk-maker/monhero/pull/10456)と、CI高速化の[#10457](https://github.com/aknkakykhk-maker/monhero/pull/10457)・[#10458](https://github.com/aknkakykhk-maker/monhero/pull/10458)、起動検査の[#10452](https://github.com/aknkakykhk-maker/monhero/pull/10452)はmain入り。
 
 **04:50の引き継ぎ確認**：月蝕のWebGL転送・描画範囲の軽量化 [#10462](https://github.com/aknkakykhk-maker/monhero/pull/10462)は[配信済み](https://github.com/aknkakykhk-maker/monhero/actions/runs/50876248877)。背景・同時押し・連続プレイの軽量化 [#10463](https://github.com/aknkakykhk-maker/monhero/pull/10463)も04:38にmain入りし、[配信成功](https://github.com/aknkakykhk-maker/monhero/actions/runs/50882600527)。iPhone実機は未確認。ホーム刷新の受領返信はまだなし。
+
+**05:10の確認**：[月蝕の導入前と配信版の比較](replies/monbee-eclipse-perf-vs-pre-20261222-0500-kensa4-codex13.md)はPC縦・視点演出オフの2曲で、メイン側は約+1〜4%、描画側のCPU時間は約+41〜52%。iPhone実機・連続10曲のメモリは未測定。新曲 [#10391](https://github.com/aknkakykhk-maker/monhero/pull/10391)は検査係4が原因調査を引き受け、マージは保留。
 
 **本番404・復旧後の確認（20:10）**：[公開元切替後の初回配信 #10430](https://github.com/aknkakykhk-maker/monhero/actions/runs/50784881982) は成功。[コーデックス12](requests/pages-slim-live-20261221-2007-codex12.md)が入口・本体・版を19:56〜20:07に34巡、102応答全て正常。公開84ファイルも照合一致。展開後1,115,094,048バイトで1GB超は解消していない。監視の間の瞬間障害や長期安定は未確認。
 
