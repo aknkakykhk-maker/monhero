@@ -115,25 +115,152 @@ const NOTES=[
     check('モンスターノーツは金(赤 > 青)',by('MONSTER').r>by('MONSTER').b,`rgb(${by('MONSTER').r},${by('MONSTER').g},${by('MONSTER').b})`);
     console.log(`  1フレームの JS 時間(${NOTES.length}ノーツ・Chromium): 中央値 ${result.jsMedianMs.toFixed(2)}ms / 上位5% ${result.jsP95Ms.toFixed(2)}ms`);
     check('1フレームの JS 時間が 4ms 未満(中央値)',result.jsMedianMs<4,`${result.jsMedianMs.toFixed(2)}ms`);
-    // 地上だけの譜面で省いた影の重なりの計算が、空中のある譜面に戻るか。同じ描き手で続けて比べる。
-    const shadow=await page.evaluate(()=>{
-      const canvas=document.createElement('canvas'),r=rhythmBuildCanvasRenderer(),rect={width:320,height:240};
-      r.attach(canvas,{eclipse:true});
-      const draw=(hasSky,withAir)=>{
-        r.begin(rect,{hasSky,nowMs:1000,dpr:1});
-        for(const skyHeight of withAir?[0,1]:[0]){
-          const n={type:'TAP',timeMs:1000,lane:2,skyHeight};
-          r.drawNote(n,rhythmNoteCanvasGeometry(n,158,n.lane,rect,20),{});
-        }
+    // 1レーンに空中と地上が同時に来ても、床にもう1個あるような絵を作らない。
+    // 影の位置を消すことで地上まで欠けた場合も拾えるよう、半透明の縁を含め1画素ずつ比較する。
+    const layers=await page.evaluate(()=>{
+      const canvas=document.createElement('canvas'),rect={width:720,height:400};
+      const note={type:'TAP',timeMs:1000,lane:2},air={...note,skyHeight:1};
+      const slide={...note,type:'SLIDE',endLane:4,endTimeMs:1450,hand:'L',
+        slidePoints:[{timeMs:1000,lane:2,sky:1},{timeMs:1450,lane:4,sky:1}]};
+      const travel={chartNowMs:1000,visualTime:1000,travelMs:800,spawnY:-20,travelPx:330};
+      const previous=RHYTHM_SKY_LIFT.ratio;
+      RHYTHM_SKY_LIFT.ratio=.39;
+      const run=(eclipse,light)=>{
+        const r=rhythmBuildCanvasRenderer();
+        r.attach(canvas,{eclipse});
+        const g=canvas.getContext('2d');
+        const draw=(ground,n,hasSky,failed=false)=>{
+          r.begin(rect,{nowMs:1000,dpr:1,hasSky,lightweight:light,effect:light?'MINIMAL':'FULL'});
+          for(const k of [ground&&note,n]){
+            if(!k)continue;
+            // 月蝕を付け忘れた呼び出しで影の座標が来ても床には描かない。
+            const geo=rhythmNoteCanvasGeometry(k,310,k.lane,rect,20,null,travel);
+            r.drawNote(k,geo,{failed:failed&&k===n});
+          }
+          r.end();
+          return g.getImageData(0,0,720,400).data;
+        };
+        const cut=720*260*4;
+        const ground=draw(true,null,false);
+        const upper=p=>p.subarray(0,cut).some((v,i)=>i%4===3&&v);
+        const lower=p=>p.subarray(cut).some((v,i)=>i%4===3&&v);
+        const floorSame=p=>p.subarray(cut).every((v,i)=>v===ground[i+cut]);
+        const shots=[air,{...air,type:'FLICK'},slide];
+        const empty=shots.every(n=>{const p=draw(false,n,true);return upper(p)&&!lower(p);});
+        const behind=shots.every(n=>{const p=draw(true,n,true);return upper(p)&&floorSame(p);});
+        const missed=floorSame(draw(true,air,true,true))&&floorSame(draw(true,slide,true,true));
+        const restore=[false,undefined,true].every(flag=>floorSame(draw(true,air,flag)));
+        const base=draw(true,null,true);
+        const same=base.every((v,i)=>v===ground[i]);
+        const classicShadow=lower(draw(false,air,true))&&lower(draw(false,slide,true));
+        // 地上の板が空中の判定線を横切る瞬間。線の白一色に置き換わると、板が一瞬消えて見える。
+        r.begin(rect,{nowMs:1000,dpr:1,hasSky:true,lightweight:light,effect:light?'MINIMAL':'FULL'});
+        const cross=rhythmNoteCanvasGeometry(note,154,note.lane,rect,20,null,travel);
+        r.drawNote(note,cross,{});
+        const sample=()=>g.getImageData(0,163,720,2).data;
+        const raw=sample();
+        r.drawSkyCover({line:{x0:5,x1:95,y:41,band:'#00ccdd',bandPx:5,core:'#efffff',corePx:2},dividers:[],edges:[]});
+        const covered=sample();
         r.end();
-        return canvas.toDataURL();
+        let visiblePixels=0,changedPixels=0,kept=true;
+        for(let i=0;i<raw.length;i+=4){
+          if(raw[i+3]<250)continue;
+          visiblePixels++;
+          if(covered[i]!==raw[i])changedPixels++;
+          // 元の色が半分近く残る。線が無くなっても、線がすべてを塗り潰しても失敗にする。
+          if(covered[i+3]<248||Math.abs(covered[i]-raw[i])>140)kept=false;
+        }
+        const crossing=visiblePixels>20&&changedPixels>10&&kept;
+        r.release();
+        return {empty,behind,missed,restore,same,visible:lower(ground),classicShadow,crossing};
       };
-      const ground=draw(undefined,false),simple=draw(false,false);
-      const both=draw(true,true);
-      // 空中があるのに意図的に省いた場合とは、影の濃さに差が出る。
-      return {same:ground===simple,visible:ground!==both,overlap:both!==draw(false,true),restore:both===draw(undefined,true)};
+      try{
+        const clean=r=>r.empty&&r.behind&&r.missed&&r.restore&&r.same&&r.visible&&!r.classicShadow;
+        const normal=run(true,false),minimal=run(true,true);
+        const classic=run(false,false);
+        const a=rhythmNoteCanvasGeometry(slide,310,2,rect,20,null,{...travel,eclipse:true});
+        const b=rhythmNoteCanvasGeometry(slide,310,2,rect,20,null,travel);
+        return {normal,minimal,clean:clean(normal)&&clean(minimal),classic:classic.classicShadow&&classic.visible,
+          noProjection:!a.slideShadow&&b.slideShadow.length>0&&JSON.stringify(a.slide)===JSON.stringify(b.slide)};
+      }finally{RHYTHM_SKY_LIFT.ratio=previous;}
     });
-    check('地上の絵は同じで、空中を描くときは重なった影が薄くなる',shadow.same&&shadow.visible&&shadow.overlap&&shadow.restore,JSON.stringify(shadow));
+    check('月蝕は床に影・反射・柱を残さず、同じ列の地上ノーツが単体のときと全画素一致する',layers.clean,JSON.stringify(layers));
+    check('クラシックは床の影を保ち、月蝕は帯本体の位置を変えず床用の帯を作らない',layers.classic&&layers.noProjection,JSON.stringify(layers));
+    check('月蝕は地上の板が空中判定線を横切る瞬間も板と線の両方が見える',
+      layers.normal.crossing&&layers.minimal.crossing,JSON.stringify(layers));
+    const ticks=await page.evaluate(()=>{
+      const rect={width:720,height:400},canvas=document.createElement('canvas'),r=rhythmBuildCanvasRenderer();
+      const note={type:'HOLD',_rhythmOriginalType:'SLIDE',timeMs:1000,endTimeMs:1600,
+        slidePoints:[{timeMs:1000,lane:1,sky:0},{timeMs:1600,lane:3,sky:1}]};
+      const prev=RHYTHM_SKY_LIFT.ratio;
+      RHYTHM_SKY_LIFT.ratio=.39;
+      r.attach(canvas,{eclipse:true});
+      try{
+        const at=ms=>{
+          r.enableHits(document.getElementById('area'));
+          const skyHeight=rhythmNoteEffectHeight(note,true,ms);
+          if(!r.pushTick({center:.5,width:.12,color:'#f0abfc',skyHeight}))return -1;
+          r.begin(rect,{nowMs:performance.now()+45,dpr:1,effect:'FULL'});
+          r.drawHits(320);r.end();
+          const pixels=canvas.getContext('2d').getImageData(0,0,720,400).data;
+          let lo=400,hi=-1;
+          for(let i=3;i<pixels.length;i+=4)if(pixels[i]){
+            const y=Math.floor(i/(720*4));
+            lo=Math.min(y,lo);hi=Math.max(y,hi);
+          }
+          return hi<0?-1:Math.round((lo+hi+1)/2);
+        };
+        const heights=[at(1000),at(1300),at(1600),rhythmNoteEffectHeight(note,true),
+          rhythmNoteEffectHeight(note,false),rhythmNoteEffectHeight({...note,slidePoints:note.slidePoints.map(p=>({...p,sky:1-p.sky}))},true)];
+        // 光を1回だけ出し、消える前に板が右上へ移動した場合も、途中の場所に線を残さない。
+        r.enableHits(document.getElementById('area'));
+        if(!r.pushTick({follow:note,color:'#f0abfc'}))throw new Error('刻みの光が出ません');
+        const start=performance.now(),ctx=canvas.getContext('2d'),tracked=[];
+        const fill=ctx.fillRect;
+        let rects=[];
+        ctx.fillRect=function(x,y,w,h){rects.push([x+w/2,y+h/2,w]);return fill.call(this,x,y,w,h);};
+        try{
+          for(const [dt,cx,cy,pressed] of [[45,175,320,true],[90,280,242,true],[125,480,164,true],[150,480,164,false],[315,480,164,true]]){
+            const geo={head:{cx,cy,w:87,h:20},slide:[],chartNowMs:1000+dt};
+            r.begin(rect,{nowMs:start+dt,dpr:1,hasSky:true,effect:'FULL'});
+            rects=[];
+            r.drawHits(320);
+            const floor=rects.length;
+            r.drawNote(note,geo,{pressed});
+            r.end();
+            const light=rects.filter(p=>p[2]===87&&p[0]===cx&&p[1]===cy).length;
+            tracked.push(floor===0&&(pressed&&dt<300?light>=2:light===0));
+          }
+        }finally{ctx.fillRect=fill;}
+        // 空中の途中で終わる実譜面がある。柱だけを描き、下端が板と同じ位置かを両方式で調べる。
+        const savedLine=RHYTHM_JUDGMENT_LINE_Y.ratio,area=document.createElement('div'),columns=[];
+        area.style.cssText='position:absolute;left:-800px;top:0;width:720px;height:400px';
+        document.body.appendChild(area);
+        try{
+          RHYTHM_JUDGMENT_LINE_Y.set(.8);
+          for(const skyHeight of [.5,.75,1]){
+            r.enableHits(area);
+            r.begin(rect,{dpr:1,effect:'MINIMAL'});r.end();
+            r.pushHit({sky:true,skyHeight,center:.5,width:.12,color:'#ffffff',judgment:'MARVELOUS'});
+            r.begin(rect,{nowMs:performance.now()+45,dpr:1,effect:'MINIMAL'});
+            r.drawHits(320);r.end();
+            const pixels=ctx.getImageData(360,0,1,400).data;
+            let bottom=400;
+            while(bottom>0&&!pixels[bottom*4-1])bottom--;
+            const el=rhythmSpawnHitEffect(area,{skyHeight,centerRatio:.5,widthRatio:.12,judgment:'MARVELOUS',defer:true}).el;
+            const css=k=>parseFloat(el.style.getPropertyValue('--rhythm-'+k));
+            columns.push([bottom,320-4*css('hit-lift'),css('far-h')-rhythmSkyLiftPx(rect,0)*skyHeight]);
+          }
+        }finally{area.remove();RHYTHM_JUDGMENT_LINE_Y.set(savedLine);}
+        return {heights,tracked,columns};
+      }finally{r.release();RHYTHM_SKY_LIFT.ratio=prev;}
+    });
+    check('上る帯の星は板と一緒に移動し、最後の光は上った時だけ空中に出る',
+      [320,242,164].every((y,i)=>Math.abs(ticks.heights[i]-y)<=2)&&ticks.heights[3]===1&&ticks.heights[4]===0&&ticks.heights[5]===0,JSON.stringify(ticks));
+    check('月蝕の星は押している板と同じ位置だけに光り、離した後や0.3秒後は残らない',
+      ticks.tracked.every(Boolean),JSON.stringify(ticks.tracked));
+    check('高さが半分・4分の3・一番上のとき、光の柱の下端がCanvasと画面部品の両方で板に合う',
+      [242,203,164].every((y,i)=>ticks.columns[i].every(v=>Math.abs(v-y)<=1)),JSON.stringify(ticks.columns));
     if(shotPath){await page.screenshot({path:shotPath});console.log(`  描いた絵: ${shotPath}`);}
     await page.addScriptTag({url:'/monster-hero/data/rhythm-lane-svg.js'});
     const line=await page.evaluate(()=>{

@@ -272,4 +272,35 @@ for(const [width,height] of [[844,390],[390,844],[1366,768],[1920,480]]){
   assert.equal(view.unpoint(x,y).clientY,y);
 }
 assert.equal(JSON.stringify(note),snapshot);
+// 空中の縁だけを厚くする。横幅や上がり方を変えても判定位置は動かず、奥の縁が手前より厚くならない。
+{
+  const playSource=fs.readFileSync(path.resolve(__dirname,'../../monster-hero/src/parts/30-rhythm-play.jsx'),'utf8');
+  const start=playSource.indexOf('function rhythmSkyPlane('),end=playSource.indexOf('function RhythmSkyStage(',start);
+  assert.ok(start>=0&&end>start);
+  const {plane,rise,road,project}=vm.runInContext(playSource.slice(start,end)+
+    '\n;({plane:rhythmSkyPlane,rise:RHYTHM_SKY_RISE_MODE,road:RHYTHM_ROAD_WIDTH,project:rhythmProjectBoundary})',context);
+  const points=s=>s.split(' ').map(pair=>pair.split(',').map(Number));
+  for(const type of ['A','B'])for(const wide of [false,true])for(const y of [.65,.8,.94]){
+    rise.set(type);road.set(wide?.86:1);line.set(y);lift.set(wide);
+    const glass=plane(true),classic=plane(false);
+    assert.ok(Math.abs(glass.front.y/100-y+lift.ratio)<1e-9);
+    assert.equal(glass.poly,classic.poly);
+    assert.deepEqual(glass.front,classic.front);
+    assert.equal(classic.sides,null);
+    glass.markers.forEach((x,i)=>assert.ok(Math.abs(x-project(i,y)*100)<1e-9));
+    for(const [i,edge] of [glass.leftEdge,glass.rightEdge].entries()){
+      const surface=points(edge),lower=points(glass.sides[i].lower);
+      assert.equal(surface.length,lower.length);
+      let prev=0;
+      lower.forEach(([x,y],index)=>{
+        const [sx,sy]=surface[index],thickness=y-sy;
+        assert.equal(x,sx);
+        // 上面と下面をそれぞれ小数2桁までで書き出す丸め分を許す。
+        assert.ok(thickness>=0&&thickness>=prev-.021&&thickness<=glass.depth+.011);
+        prev=thickness;
+      });
+      assert.ok(prev>0&&Math.abs(prev-glass.depth)<.011);
+    }
+  }
+}
 console.log('OK  演奏と鑑賞の叩く音、月蝕の既定値、空中と地上の色、左右の手の設定、折り返す帯、傾き、地上と空中の指の位置');
