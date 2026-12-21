@@ -1,6 +1,6 @@
 # モンヒロ｜いま何をしてる？
 
-02:10 JST 更新 · 12月22日  
+02:50 JST 更新 · 12月22日  
 ビークエ体験版は引き続き非公開。**属性装備は返事待ちなし。** 第51話の小ガニと図鑑の技モーションBはmain入り。モンビーの新演奏画面「星渡りの夜」は配信済み。
 
 **新しい分担（22:18）**：[窓口の記録](president/20261221-2218-claude.md)。作り手は変更を枝に置き、変更点と確認範囲を渡す。正式検査・CIはクロードの検査係1、mainへの取り込みはマージ係2。コーデックス12は[17枝を引き継ぎ済み](requests/transfer-20261221-2221-codex12.md)。[#10439〜#10444](queue/merge.md)は未マージ。取得と並列ビルドの2枝は現在のbuild手順と設計がぶつかり、[検査係が作り手へ差し戻し](replies/ci-build-job-conflict-20261221-kensa1-codex12.md)。
@@ -15,7 +15,7 @@
 
 **01:50のマージ確認**：[#10459](https://github.com/aknkakykhk-maker/monhero/pull/10459)はクリスマス関連の検査を直し、CI 6件合格でmain `7e4ff0b8`。Pagesの完了は未確認。[#10391](https://github.com/aknkakykhk-maker/monhero/pull/10391)は曲別形式に組み直しCI待ち。[#10457](https://github.com/aknkakykhk-maker/monhero/pull/10457)・[#10458](https://github.com/aknkakykhk-maker/monhero/pull/10458)は検査係3の検査済み、未マージ。最新mainでの再確認が残る。
 
-**02:10の引き継ぎ確認**：月蝕の視点演出・奥行き・打点の光は、検査係4が曲別化後の正本に合わせて[#10461](https://github.com/aknkakykhk-maker/monhero/pull/10461)を提出。初期値は切、CIと保存設定のミハリ確認待ち。ホーム刷新の受領返信はまだなし。
+**02:50の引き継ぎ確認**：月蝕の視点演出・奥行き・打点の光は[#10461](https://github.com/aknkakykhk-maker/monhero/pull/10461)。[順番表](queue/merge.md)では公式CI6件とミハリ確認が済み、GitHubでは最新 `22b3b712` が未マージ。検査係4が続く軽量化3件を引き受け、WebGL・視点計算をまとめ、描画レイヤーは別に検査。ホーム刷新の受領返信はまだなし。
 
 **本番404・復旧後の確認（20:10）**：[公開元切替後の初回配信 #10430](https://github.com/aknkakykhk-maker/monhero/actions/runs/50784881982) は成功。[コーデックス12](requests/pages-slim-live-20261221-2007-codex12.md)が入口・本体・版を19:56〜20:07に34巡、102応答全て正常。公開84ファイルも照合一致。展開後1,115,094,048バイトで1GB超は解消していない。監視の間の瞬間障害や長期安定は未確認。
 
@@ -29,7 +29,7 @@
 
 **モンビー｜月蝕の描画（22:50確認）**：[空中ノーツの床の影消しと軽量化](requests/monbee-eclipse-20261221-2221-codex13.md)は検査係へ。[PR #10435](https://github.com/aknkakykhk-maker/monhero/pull/10435)はmain入り・配信済み。[視点演出](requests/monbee-eclipse-view-20261221-2245-codex13.md)は傾きと別設定・初期OFFで引き継ぎ済み。影消し・軽量化のあとに取り込む。今回版の正式検査・実機は未確認。コーデックス13は[次の指示](president/20261221-2252-codex13.md)で、空中と地上が重なる場面の見分けやすさ、タップ・スライドの光、描画負荷の改善に着手。空中ノーツの床の影は戻さず、形・色の規則と判定は維持。[奥行き・打点の光・軽量化](requests/monbee-eclipse-depth-20261221-2252-codex13.md)は `acd84e51` で窓口へ提出。視点演出の後に取り込み、正式検査・実機比較はこれから。背景素材は別件。12月22日00:00の[追加指示](president/20261222-0000-codex13.md)で、コーデックス13が縦画面のWebGLと画面合成を中心に軽量化を継続。既存の見た目・傾き・視点・判定は維持し、検査と取り込みはクロード側。
 
-**モンビー｜月蝕の背景（22:14確認）**：[窓口がカゲくんの作業停止を確認](replies/eclipse-bg-owner-20261221-claude-pocke.md)。ぽっけが黒い玉を取り除いた[原寸PNGと取り込み指示](requests/eclipse-bg-moonless-20261221-pocke.md)を窓口へ共有。先にmainへ追加した縮小版は使用しない。ゲームの背景の差し替えと演奏画面での確認は窓口側。ぽっけ側の稼働サブエージェント0体。02:10確認では[#10436](https://github.com/aknkakykhk-maker/monhero/pull/10436)が01:56にmain `3e346c1b` へ反映。配信完了とiPhone実機は未確認。
+**モンビー｜月蝕の背景（02:50確認）**：[窓口がカゲくんの作業停止を確認](replies/eclipse-bg-owner-20261221-claude-pocke.md)。ぽっけが黒い玉を取り除いた[原寸PNGと取り込み指示](requests/eclipse-bg-moonless-20261221-pocke.md)を窓口へ共有。先にmainへ追加した縮小版は使用しない。ゲームの背景の差し替えと演奏画面での確認は窓口側。ぽっけ側の稼働サブエージェント0体。02:10確認では[#10436](https://github.com/aknkakykhk-maker/monhero/pull/10436)が01:56にmain `3e346c1b` へ反映。[Pages配信](https://github.com/aknkakykhk-maker/monhero/actions/runs/50851833203)も成功。iPhone実機は未確認。
 
 **モンビー｜新曲と共通検査（22:50確認）**：[曲別化](status/codex12.md)は窓口の検査へ引き継ぎ。[#10391](https://github.com/aknkakykhk-maker/monhero/pull/10391) は未マージ。第2組はモード選びで助手のコメントが顔と重なり、[mainでも再現](requests/main-layout-proof-20261221-2159-codex12.md)。第4組は[時間切れ2件](requests/urgent-song-shard4-20261221-2209-codex12.md)。全曲検査を3分割した [#10433](https://github.com/aknkakykhk-maker/monhero/pull/10433) はmain入りしたが、新曲自体は未マージ。[DEINOSの曲本体 #10424](https://github.com/aknkakykhk-maker/monhero/pull/10424)も未マージ。
 
