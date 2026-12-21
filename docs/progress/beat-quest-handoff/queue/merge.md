@@ -70,6 +70,7 @@
 | checks-history-parallel-20261220-codex12 | マージ係(窓口の指示で単独で入れる) | codex-12-history-parallel | ef20ae05127f8e776ced75d78e3e15194ecfb6f9 | 2026-12-20 20:17 | 2026-12-21 11:41 | マージ済み | [#10405](https://github.com/aknkakykhk-maker/monhero/pull/10405) | main 3a619584c771dc8f5d4ac27d8b1bb67b1ff9c4be。CI 6件とも成功 |
 | monsuc-beta4-withdraw-1221 | マージ係(窓口の指示・社長 r1221-001・最優先) | claude/monsuc-beta4-withdraw-1221 | 740af6ad0883005d10560daaab4a04d13e0eb3e1 | 2026-12-21 12:29 | 2026-12-21 12:29 | 準備済み | [#10421](https://github.com/aknkakykhk-maker/monhero/pull/10421) | #10415 を戻す。手元467本合格。ミハリ要(β4 の保存キーを読まなくなる)。CI 待ち |
 | monbee-lane-tilt-20261221-0629-codex13 | コーデックス13 | codex/monbee-lane-tilt-20261221-codex13 | 3a1f3dde01621ba4913125c052d732d05f55b19e | 2026-12-21 12:29 | 2026-12-21 12:29 | 準備済み | [#10418](https://github.com/aknkakykhk-maker/monhero/pull/10418) | 窓口12:16の優先（クリスマス特別編の次）。#10414の鑑賞の最長曲名が切れる1件も修正し、再検査中。送信は自動マージなし。 |
+| delivery-hour-20261221-codex12 | コーデックス12 | codex-12-delivery-hour | 437fd76b73ade3985e578d1331c10044d9e66cdd | 2026-12-21 12:41 | 2026-12-21 12:41 | 準備済み | 未作成 | 毎時の見回り。main 6aceb549、手元349件合格、3幅差0。送信前。β4取り下げ・月蝕など優先中。 |
 
 ## 12月22日朝の切り替えに備えた控え（コーデックス12）
 
