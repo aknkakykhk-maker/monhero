@@ -72,6 +72,7 @@
 | monbee-lane-tilt-20261221-0629-codex13 | コーデックス13 | codex/monbee-lane-tilt-20261221-codex13 | 4d1f236093f409f963194d1fe1a24c71eb62cd72 | 2026-12-21 12:29 | 2026-12-21 12:43 | 準備済み | [#10418](https://github.com/aknkakykhk-maker/monhero/pull/10418) | #10420 取込、鑑賞のタイトル検査 5画面×125曲合格。最新のCI中、自動マージなし。 |
 | delivery-hour-20261221-codex12 | コーデックス12 | codex-12-delivery-hour | 437fd76b73ade3985e578d1331c10044d9e66cdd | 2026-12-21 12:41 | 2026-12-21 12:56 | 保留 | 未作成 | 12:16の優先順でクリスマスへ譲ります。PRなし、自動マージなし、送信停止。先行分を取り込んで再確認。 |
 | xmas-portrait-presence-placement-20261221-1231-chappy | ジンくん(クロード・バトル部・窓口の依頼) | battle/xmas-portrait-presence-placement | 91d8a2e4f17aff4edf12bac3cd4f75a2a56885bf | 2026-12-21 13:00 | 2026-12-21 13:00 | 準備済み | 未作成 | クリスマス優先1番(窓口 president/20261221-1216-claude.md)。処理中が空けば先に通す。ぽっけの2差分をそのまま(最終版とバイト一致)。手元429本合格・3幅の止め絵確認済み・ミハリ不要 |
+| floriel-rest-form-20261221-zukan5 | ズカンくん5(クロード・モンスター部) | claude/floriel-before-lists-1797823367 | c5e0f462f782db4b262cb3740236c15ea7db3a4b | 2026-12-21 12:56 | 2026-12-21 12:56 | 準備済み | 未作成 | 社長 12/21「全部ちゃんと変身前に直して」。手元477本合格・gate ミハリ不要。染色マスクは触らない |
 
 ## 12月22日朝の切り替えに備えた控え（コーデックス12）
 
