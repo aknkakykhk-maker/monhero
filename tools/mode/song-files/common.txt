@@ -15609,8 +15609,9 @@ const rhythmCreateGpuSky3d=(gl,host)=>{
 // 【iPhone で WebGL の画面が消えたとき】(裏へ回したときなど)描き込みを止め、戻ったら作り直す。
 const rhythmCreateGL2D=(canvas,groupUploads=false,withDepth=false)=>{
   if(!canvas||typeof canvas.getContext!=='function')return null;
-  // 立体の舞台(試作)は背景まで描くので、透けない板にする(下の画面と混ぜ直さない)
-  const attrs={alpha:!withDepth,antialias:!(withDepth&&typeof window!=='undefined'&&/noaa/.test(window.__mhStage3dSkip||'')),premultipliedAlpha:true,stencil:true,preserveDrawingBuffer:false,depth:withDepth};
+  // 立体の舞台(試作)は背景まで描くので、透けない板にする(下の画面と混ぜ直さない)。ふちはシェーダーでならすので、
+  // 端末のならし(antialias)は使わない(重さの約2割と、面のメモリの大半を占めていた)
+  const attrs={alpha:!withDepth,antialias:!withDepth||(typeof window!=='undefined'&&/withaa/.test(window.__mhStage3dSkip||'')),premultipliedAlpha:true,stencil:true,preserveDrawingBuffer:false,depth:withDepth};
   let gl=null;
   try{gl=canvas.getContext('webgl',attrs)||canvas.getContext('experimental-webgl',attrs);}catch(e){gl=null;}
   if(!gl)return null;
@@ -19450,7 +19451,7 @@ const rhythmBuildCanvasRenderer=()=>{
       if(typeof ctx.setBloom==='function')ctx.setBloom(!!options.bloom&&additiveGlow&&effect!=='MINIMAL'&&!lightweight);
       if(scene&&scene.ready){
         ctx.setTilt(options.slope);touch();late.length=0;
-        scene.begin({w:cssW,h:cssH,now:frameNow,projection:eclipseProjection,slope:options.slope,band:options.band,hits:hitSlots,quiet:effect==='MINIMAL'||lightweight,
+        scene.begin({w:cssW,h:cssH,dpr,now:frameNow,projection:eclipseProjection,slope:options.slope,band:options.band,hits:hitSlots,quiet:effect==='MINIMAL'||lightweight,
           songMs:options.visualTime,power:options.power,beat:options.beat,finale:options.finale,quality:effect==='MINIMAL'||lightweight?0:effect==='LOW'?1:2});
         ctx.setTransform(dpr,0,0,dpr,0,0);
       }
