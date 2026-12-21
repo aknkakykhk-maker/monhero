@@ -107931,14 +107931,16 @@ const rhythmBuildCanvasRenderer=()=>{
         for(const [a,b] of spans){if(b<=t0||a>=t1)continue;const k0=Math.max(0,(a-t0)/(t1-t0)),k1=Math.min(1,(b-t0)/(t1-t0)),at=k=>[q.l0+(q.l1-q.l0)*k,q.r0+(q.r1-q.r0)*k,q.y0+(q.y1-q.y0)*k];
           const [l0,r0,y0]=at(k0),[l1,r1,y1]=at(k1);pieces.push({l0,r0,y0,l1,r1,y1});}});
       else pieces.push(...air);
-      ctx.beginPath();pieces.forEach(q=>{const x0=(q.l0+q.r0)/2,x1=(q.l1+q.r1)/2;rhythmTraceSlideQuad(ctx,x0-ch,x0+ch,q.y0,x1-ch,x1+ch,q.y1,eclipse);});
+      ctx.beginPath();pieces.forEach(q=>{const x0=(q.l0+q.r0)/2,x1=(q.l1+q.r1)/2;rhythmTraceSlideQuad(ctx,x0-ch,x0+ch,q.y0,x1-ch,x1+ch,q.y1,true);}); // 向きはいつもそろえる(折り返しの重なりで打ち消し合わない・下の暗い塗りと同じ)
       ctx.fill();glowEnd();
     }
     // 指が帯から外れている間(slideOff)は、帯・縁・芯をまとめて暗くする(見た目だけ。地上のスライドと同じ RHYTHM_SLIDE_DIM)
     if(opts.slideOff){
       ctx.globalAlpha=alpha;ctx.fillStyle=`rgba(${RHYTHM_SLIDE_DIM.rgb},${RHYTHM_SLIDE_DIM.alpha})`;ctx.beginPath();
+      // 区切りの向きはいつもそろえる(月蝕でなくても)。上がって戻る形で向きが逆の区切りが重なると、1つの道の塗り(nonzero)で打ち消し合い、
+      // 重なりだけ暗くならなかった(GPU の帯・今の WebGL は重なりも1回暗くする。2026-12-21 rhythm-gpu-band-check の winter_fall_hell_debug HELL)
       quads.forEach(q=>{const [l0,r0]=widen(q.l0,q.r0),[l1,r1]=widen(q.l1,q.r1);
-        rhythmTraceSlideQuad(ctx,l0,r0,q.y0,l1,r1,q.y1,eclipse);});
+        rhythmTraceSlideQuad(ctx,l0,r0,q.y0,l1,r1,q.y1,true);});
       ctx.fill();
     }
     ctx.globalAlpha=1;
