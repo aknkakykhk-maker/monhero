@@ -39,7 +39,10 @@ check('ホールドの印は判定に使う数(checkpointPassed)を動かさな�
 check('印を増やすのは evaluateCheckpoints だけ',(data.match(/_rhythmTicks=/g)||[]).length===1);
 
 // 演奏画面: 光は canvas・はねは animate・最小と軽量では見た目を出さない
-const i=play.indexOf('RHYTHM_NOTE_SE_RUNTIME.holdSync(heldNotes);'),block=play.slice(i,i+2200);
+// 空中の帯を追う光の処理が増えても、コンボのはねまで含めて刻みの処理全体を調べる。
+const i=play.indexOf('RHYTHM_NOTE_SE_RUNTIME.holdSync(heldNotes);'),end=play.indexOf('run.notesReady=true;',i);
+check('演奏画面の刻みの処理を最後まで読める',i>=0&&end>i);
+const block=i>=0&&end>i?play.slice(i,end):'';
 check('曲がりの多い帯でも、1本につき決まった間隔に1回までにまとめる',/if\(frameNowMs-\(Number\(note\._rhythmTickFxAt\)\|\|-1e9\)<RHYTHM_HOLD_TICK_FX_GAP_MS\)continue;/.test(block)&&/const RHYTHM_HOLD_TICK_FX_GAP_MS=100;/.test(data));
 check('刻みごとの音は設定「刻みの音の大きさ」しだい(既定0=鳴らさない。2026-10-17 社長「ださい」→「設定でいじれるように」)',/RHYTHM_NOTE_SE_RUNTIME\.playTick\(slide\)/.test(block)&&/noteSeTickVolume:0,/.test(read('monster-hero/src/parts/13-bgm-and-rhythm-settings.jsx'))&&/!\(settings\.tickVolume>0\)/.test(data));
 check('軽量モードでは光とはねを出さない・演出量「最小」では弱い形',/if\(settings\.lightweightMode\)continue;\n  const weak=settings\.effectAmount==='MINIMAL';/.test(block));

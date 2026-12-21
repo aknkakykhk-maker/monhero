@@ -143,21 +143,30 @@ ok('4時: 壊れていたら片付けない(null)', stale({ v: 1 }, 'd2', after)
 // 保存の窓口を動かす(メモリ)
 const run = async () => {
   const S = ctx.STORE;
+  // 保存の窓口だけに日本時間の時計を渡す。実行日が月曜の朝でも、日替わりと週替わりを両方通す。
+  const openAt = async (day, nowMs) => {
+    ctx.__day = day;
+    ctx.Date = class extends Date { static now() { return nowMs; } };
+    await S.load(); await S.update(() => null);
+  };
+  const tueStart = Date.parse('2026-12-22T03:30:00+09:00');
+  const tueOpen = Date.parse('2026-12-22T04:30:00+09:00');
   const item = { uid: 'uone1', base: 'mochi_band', rarity: 'N', affixes: [] };
-  const live = { ...m3, startedAt: Date.now() - 3600e3, day: 'd1', v2: true, floor: 2, cleared: 1, loot: [item], gear: {}, doors: [], played: 1 };
+  const live = { ...m3, startedAt: tueStart, day: 'd1', v2: true, floor: 2, cleared: 1, loot: [item], gear: {}, doors: [], played: 1 };
   disk.mh_rhythm_dungeon_run_v1 = JSON.stringify(live);
-  ctx.__day = 'd1';
-  await S.load(); await S.update(() => null);
+  await openAt('d1', tueStart);
   ok('窓口: 同じ日に開き直すと続きから(潜りが残る)', !!S.get().run && S.get().run.floor === 2 && S.get().run.total === 3);
   // 4時をまたいで開き直す
-  ctx.__day = 'd2'; writes.length = 0;
-  await S.load(); await S.update(() => null);
+  writes.length = 0;
+  await openAt('d2', tueOpen);
   const st = S.get();
   const gearNow = JSON.parse(disk.mh_rhythm_dungeon_gear_v1 || 'null') || st.gear;
   ok('窓口: 4時を越えたら帰還したことにして、拾った物を持ち帰る', st.run === null && st.last && st.last.stale === true && gearNow.items.some((x) => x.uid === 'uone1'));
   const iHome = writes.indexOf('mh_rhythm_dungeon_home_v1'); const iRun = writes.lastIndexOf('mh_rhythm_dungeon_run_v1'); const iGear = writes.indexOf('mh_rhythm_dungeon_gear_v1');
   ok('窓口: 書く順は 拾った物 → 持ち帰りの印 → 潜りを消す', iGear >= 0 && iHome > iGear && iRun > iHome, writes.join(' '));
   ok('窓口: 新しい形の回の自己ベストは新しいキー(前の mh_rhythm_dungeon_best_v1 には書かない)', writes.includes('mh_rhythm_dungeon_best_short_v1') && !writes.includes('mh_rhythm_dungeon_best_v1'));
+  const firstRuns = JSON.parse(disk.mh_rhythm_dungeon_best_short_v1).middle.runs;
+  ok('窓口: 火曜4時をまたいだ中級は1回と数える', firstRuns === 1);
   // 消す前に止まった(潜りが残ったまま)場合: 持ち帰りの印があれば二重に持ち帰らない
   disk.mh_rhythm_dungeon_run_v1 = JSON.stringify(live);
   const gearBefore = disk.mh_rhythm_dungeon_gear_v1;
@@ -177,25 +186,24 @@ const run = async () => {
   // 前の記録は消さず上書きせず読まない
   disk.mh_rhythm_dungeon_best_v1 = JSON.stringify({ hell: { depth: 7, score: 9, week: '2026-12-14', weekDepth: 7, weekScore: 9, runs: 2, clears: 0 } });
   const oldBest = disk.mh_rhythm_dungeon_best_v1;
-  ctx.__day = 'd3';
-  disk.mh_rhythm_dungeon_run_v1 = JSON.stringify({ ...newRun('hell', Date.now(), 'd3'), total: 5 });
-  await S.load(); await S.update(() => null);
+  const wedStart = Date.parse('2026-12-23T03:30:00+09:00');
+  disk.mh_rhythm_dungeon_run_v1 = JSON.stringify({ ...newRun('hell', wedStart, 'd3'), total: 5 });
+  await openAt('d3', wedStart);
   await S.update((s) => (s.run ? ctx.close(s, g('rhythmDungeonAfterFloor')({ ...s.run, floor: 5, cleared: 4 }, { score: 5, cleared: true }, 800, null).state) : null));
   ok('自己ベスト: 前の形の記録(HELL 最深 B7/10)は消さず上書きしない', disk.mh_rhythm_dungeon_best_v1 === oldBest);
   const b2 = JSON.parse(disk.mh_rhythm_dungeon_best_short_v1);
   ok('自己ベスト: 新しい形の HELL 踏破は新しいキーへ(最深 5・踏破 1)', b2.hell.depth === 5 && b2.hell.clears === 1);
   // ミハリの添え書き c(12/17): 前の日の潜りの片付けが、記録を書いたあと・持ち帰りの印の前で止まった → 次に開いてもう一度片付けても回数は増えない
-  const liveC = { ...newRun('middle', Date.now() - 7200e3, 'd3'), total: 3, v2: true, floor: 2, cleared: 1, loot: [], gear: {}, doors: [], played: 1 };
+  const liveC = { ...newRun('middle', wedStart, 'd3'), total: 3, v2: true, floor: 2, cleared: 1, loot: [], gear: {}, doors: [], played: 1 };
   disk.mh_rhythm_dungeon_run_v1 = JSON.stringify(liveC);
-  ctx.__day = 'd4';
-  await S.load(); await S.update(() => null);
+  await openAt('d4', Date.parse('2026-12-23T04:30:00+09:00'));
   const runs1 = JSON.parse(disk.mh_rhythm_dungeon_best_short_v1).middle.runs;
   const homeAfter = JSON.parse(disk.mh_rhythm_dungeon_home_v1);
   disk.mh_rhythm_dungeon_run_v1 = JSON.stringify(liveC);              // 潜りが消える前に止まった
   disk.mh_rhythm_dungeon_home_v1 = JSON.stringify(homeAfter.filter((x) => x !== `middle:${liveC.startedAt}`)); // 持ち帰りの印も書く前に止まった
   await S.load(); await S.update(() => null);
   const runs2 = JSON.parse(disk.mh_rhythm_dungeon_best_short_v1).middle.runs;
-  ok('窓口: 片付けが途中で止まって二度片付けても、回数(runs)は1回分', runs1 >= 1 && runs2 === runs1 && S.get().run === null, `${runs1} → ${runs2}`);
+  ok('窓口: 片付けが途中で止まって二度片付けても、回数(runs)は1回分', runs1 === firstRuns + 1 && runs2 === runs1 && S.get().run === null, `${runs1} → ${runs2}`);
   // ミハリの添え書き a(12/17): 読めなかった時は「読めた」ことにせず、前の日の潜りを片付けない・何も書かない
   disk.mh_rhythm_dungeon_run_v1 = JSON.stringify({ ...liveC, startedAt: liveC.startedAt + 1 });
   ctx.__day = 'd5'; writes.length = 0; ctx.__failRead = true;
@@ -204,6 +212,36 @@ const run = async () => {
   ctx.__failRead = false;
   await S.load(); await S.update(() => null);
   ok('窓口: 読めるようになったら、次の load でもう一度読んで片付ける', S.get().run === null && writes.includes('mh_rhythm_dungeon_home_v1'), writes.join(' '));
+
+  // 無限回廊は通常なら送信する。送信先はメモリだけ。月曜は拾った物だけ持ち帰り、記録と送信は増やさない。
+  const sent = [];
+  S.setSubmitter((s) => sent.push(s.last.startedAt));
+  const endless = (nowMs) => ({ ...newRun('endless', nowMs, '前日', true), floor: 2, cleared: 1, played: 1, score: 125 });
+  disk.mh_rhythm_dungeon_run_v1 = JSON.stringify(endless(tueStart));
+  await openAt('当日', tueOpen);
+  ok('窓口: 火曜4時をまたいだ無限回廊は記録して1回送る', S.get().best.endless.runs === 1 && sent.length === 1 && sent[0] === tueStart);
+  const monStart = Date.parse('2026-12-28T03:30:00+09:00');
+  const monOpen = Date.parse('2026-12-28T04:30:00+09:00');
+  const weekly = { ...endless(monStart), loot: [{ ...item, uid: 'uweek1' }] };
+  const beforeWeek = { ...disk };
+  disk.mh_rhythm_dungeon_run_v1 = JSON.stringify(weekly);
+  await openAt('前日', monStart);
+  ok('窓口: 月曜4時の前なら続きを遊べる', S.get().run && S.get().run.startedAt === monStart);
+  writes.length = 0;
+  await openAt('当日', monOpen);
+  const last = S.get().last;
+  ok('窓口: 月曜4時をまたいだ無限回廊は記録・回数を変えない', last && last.startedAt === monStart && last.stale && last.crossed && S.get().run === null
+    && ['mh_rhythm_dungeon_best_v1', 'mh_rhythm_dungeon_best_short_v1'].every((k) => beforeWeek[k] === disk[k] && !writes.includes(k)));
+  ok('窓口: 週をまたいだ回は週間ランキングに送らない', sent.length === 1);
+  const gear = JSON.parse(disk.mh_rhythm_dungeon_gear_v1);
+  ok('窓口: 週をまたいでも拾った物を持ち帰り、持ち帰りの印を残す', gear.items.filter((x) => x.uid === 'uweek1').length === 1
+    && JSON.parse(disk.mh_rhythm_dungeon_home_v1).includes(`endless:${monStart}`));
+  disk.mh_rhythm_dungeon_run_v1 = JSON.stringify(weekly);
+  disk.mh_rhythm_dungeon_gear_v1 = JSON.stringify({ ...gear, items: gear.items.filter((x) => x.uid !== 'uweek1') });
+  writes.length = 0;
+  await openAt('当日', monOpen);
+  ok('窓口: 週替わりの片付けをやり直しても二重に持ち帰らず、送信もしない', S.get().run === null && sent.length === 1
+    && !writes.includes('mh_rhythm_dungeon_gear_v1') && !S.get().gear.items.some((x) => x.uid === 'uweek1'));
 };
 
 // ===== 9: ランキングと入口 =====
