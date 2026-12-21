@@ -13951,7 +13951,6 @@ function MonsterHeroGame() {
   };
   const openHomeTemple = () => { addAssistantBond('temple'); setGameState('TEMPLE'); };
   const openHomeCasebook = () => { if (homeRefreshEnabled && !xmasNovelOpen && !(runStageRef.current != null && !quickAnywhereKeepsRun())) setGameState('CASE_RECORDS'); };
-  const homeRefreshNavReady = homeRefreshEnabled && !(runStageRef.current != null && !quickAnywhereKeepsRun());
   const handleHomeRefreshNav = async (id) => {
     if (!homeRefreshEnabled || homeRefreshRoutingRef.current || xmasNovelOpen || (runStageRef.current != null && !quickAnywhereKeepsRun())) return;
     if (!['manage', 'market', 'home', 'temple', 'life'].includes(id)) return;
@@ -13979,12 +13978,14 @@ function MonsterHeroGame() {
       // ネットから所持の表示を取り直せなかったとき、遷移先を作らず元の画面(または元の出口)に留める。
     } finally { homeRefreshRoutingRef.current = false; }
   };
-  const onHomeRefreshNavigate = homeRefreshNavReady ? handleHomeRefreshNav : null;
 
   // ===== 助手ライフの上の裏クイック(2026-11-08 社長「助手ライフ画面でも裏クイックほしい」) =====
   // 締める: exitRhythmSongSelect と同じく、報酬を入れて(リザルトは見せない)から片付ける。
   // 見ている画面はそのまま(HOME・プロフィール・アイテムの上で閉じたらそこに残る。交換所へ飛んだならそのまま交換所)
   const assistantLifeSettlingRef = useRef(false);
+  // quickAnywhereKeepsRun reads the settling ref on a live run; evaluate only after its initialization.
+  const homeRefreshNavReady = homeRefreshEnabled && !(runStageRef.current != null && !quickAnywhereKeepsRun());
+  const onHomeRefreshNavigate = homeRefreshNavReady ? handleHomeRefreshNav : null;
   const settleAssistantLifeRun = async () => {
     if (assistantLifeSettlingRef.current) return;
     assistantLifeSettlingRef.current = true;
