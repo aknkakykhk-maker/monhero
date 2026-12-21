@@ -1,15 +1,15 @@
 # モンヒロ｜いま何をしてる？
 
-18:55 JST 更新 · 12月21日  
+19:11 JST 更新 · 12月21日  
 ビークエ体験版は引き続き非公開。**属性装備は返事待ちなし。** 第51話の小ガニと図鑑の技モーションBはmain入り。モンビーの新演奏画面「星渡りの夜」は配信済み。
 
 **モンビー｜難易度の速度演出（18:23確認）**：ぽっけと5担当の[A案追試](requests/level-scrollfx-proposal-20261221-pocke_v3.md)を窓口に共有。曲末扱いの追加検査16件合格・配信72譜面の試算に変更なし。試遊ログの長押し末端DOWNを修正検査。Sheriruthの正規ソロで演出ON/OFFとも機械の時計で終曲処理を確認。次は人の叩き比べとiPhone実機。配信Lvは未変更。本件の稼働サブエージェント0体。
 
-**モンビー｜難易度の全体見直し（19:02確認）**：[115曲・690譜面を上下両方向で点検](requests/level-bidirectional-audit-20261221-pocke.md)。同時押し順を統一した[全曲試算](requests/level-chord-order-20261221-pocke.md)は＋1が22、−1が14、据え置き654。元譜面・速度演出A・配信Lvは未変更。体感を調べる優先4譜面の試遊はまだ。同じ手の移動、左右反転の検証は別枠。
+**モンビー｜難易度の全体見直し（19:02確認）**：[115曲・690譜面を上下両方向で点検](requests/level-bidirectional-audit-20261221-pocke.md)。同時押し順を統一した[全曲試算](requests/level-chord-order-20261221-pocke.md)は＋1が22、−1が14、据え置き654。元譜面・速度演出A・配信Lvは未変更。体感を調べる優先4譜面の試遊はまだ。左右反転では診断差が出る譜面が増えたため、本番採用は保留。同じ手の移動と左右差の補正は別枠。
 
 **モンビー｜月蝕の描画（18:55確認）**：[コーデックス13](status/codex13.md)はWebGL頂点で傾ける案を実描画が遅かったため不採用にし、同じ混色を繰り返し計算しない[別の軽量化](requests/monbee-lane-perf-20261221-0812-codex13.md)を最新mainに合わせた。9,828本のスライド・混色30,870通りと設定の照合は一致。手元の関連検査中、起動検査1件を切り分け。PR・配信・iPhone実機での計測はまだ。
 
-**モンビー｜新曲を止めていた検査（18:55確認）**：図鑑の空中レーンとスライドの端の検査修正 [#10427](https://github.com/aknkakykhk-maker/monhero/pull/10427) は公式6件合格で18:21にmain入り。Beyond the Falling Sky [#10391](https://github.com/aknkakykhk-maker/monhero/pull/10391) は新しいmainを取り込み、手元451本合格で[公式検査](https://github.com/aknkakykhk-maker/monhero/actions/runs/50769164727)中。みんなで鑑賞の起動検査修正 [#10428](https://github.com/aknkakykhk-maker/monhero/pull/10428) も次の枠へ準備済み。いずれも未マージ。
+**モンビー｜新曲と共通検査（19:11確認）**：図鑑・スライド用の検査修正 [#10427](https://github.com/aknkakykhk-maker/monhero/pull/10427) はmain済み。Beyond the Falling Sky [#10391](https://github.com/aknkakykhk-maker/monhero/pull/10391) は[公式検査が不合格](https://github.com/aknkakykhk-maker/monhero/actions/runs/50769164727)で順番を空けた。みんなで鑑賞の起動検査修正 [#10428](https://github.com/aknkakykhk-maker/monhero/pull/10428) は[公式検査を通過](https://github.com/aknkakykhk-maker/monhero/actions/runs/50774646944)してmain `abf39469` に入った。#10391は新しいmainで再検査・未マージ。
 
 **GitHubのマージ・配信**：[#10375はmain入り](https://github.com/aknkakykhk-maker/monhero/pull/10375)。次のPRは検査完了前にマージ。窓口は[mainの必須検査ルールなし・公開処理が2本動いたことを確認](replies/merge-cutover-gate-check-20261220-1136-chappy-claude.md)。設定変更なし。
 
