@@ -58,6 +58,31 @@ for (const n of [1, 2, 3, 4, 5, 8]) {
   ck('PR のまとめは --strict-always を使い、main に入った回の build はいつもの検査を回す', /wide-checks-merge\.js shard-results wide-checks\.json 4 .*--strict-always/.test(flow)
     && /if: github\.event_name == 'push'\n\s+run: node tools\/ci-always\.js 4/.test(flow));
 }
+// 文書だけの変更は2台で回す。休みの印がそろわない・台が欠けた・ほかの変更が混ざったときは止めるか4台に戻す
+{
+  const { splitIdle } = require('./wide-checks-merge');
+  const os = require('os'), { execFileSync } = require('child_process');
+  const { running } = require('./site-shards');
+  const r = (index, total) => ({ shard: { index, total, planned: ['a', 'b'], assigned: index === 1 ? ['a'] : ['b'] }, results: [{ command: index === 1 ? 'a' : 'b', status: 'OK' }] });
+  const idle = (index, of) => ({ idle: { index, of } });
+  const see = list => { const x = splitIdle(list, 4); return [...x.problems, ...merge(x.ran, x.total).problems]; };
+  ck('2台で回し、残り2台が休みの印を出したら通す', see([r(1, 2), r(2, 2), idle(3, 2), idle(4, 2)]).length === 0);
+  ck('休みの印が欠けた・食い違う・回すはずの台が無いときは止める', [[r(1, 2), r(2, 2), idle(3, 2)], [r(1, 2), r(2, 2)], [r(1, 2), idle(3, 2), idle(4, 2)], [r(1, 2), idle(2, 2), idle(3, 2), idle(4, 2)],
+    [r(1, 2), r(2, 2), idle(3, 2), idle(4, 3)], [idle(1, 0), idle(2, 0), idle(3, 0), idle(4, 0)]].every(list => see(list).length > 0));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'mh-shards-'));
+  try {
+    const run = (...a) => execFileSync('git', ['-c', 'user.name=試験', '-c', 'user.email=test@example.invalid', ...a], { cwd: dir, encoding: 'utf8', stdio: 'pipe' }).trim();
+    const count = base => execFileSync('bash', [path.join(__dirname, 'ci/shard-count.sh'), base], { cwd: dir, encoding: 'utf8' }).trim();
+    run('init', '-q'); fs.writeFileSync(path.join(dir, 'a'), '1'); run('add', '-A'); run('commit', '-qm', '元'); const base = run('rev-parse', 'HEAD');
+    const after = files => { run('checkout', '-q', '--detach', base); for (const f of files) { fs.mkdirSync(path.dirname(path.join(dir, f)), { recursive: true }); fs.writeFileSync(path.join(dir, f), 'x'); } run('add', '-A'); run('commit', '-qm', '変更'); return count(base); };
+    ck('文書・台帳だけなら2台', after(['docs/progress/handoff/メモ.md', 'tools/team/requests.json', 'AGENTS.md']) === '2');
+    ck('ほかの変更が1つでもあれば4台・分からないときも4台', [['docs/a.md', 'tools/x.js'], ['monster-hero/data/help.js'], ['docs/sql/a.sql'], ['docs/sql/a.md'], ['.github/workflows/a.yml'], ['docs/a.js'], ['docs/a b.md', 'docs/c.py']].every(f => after(f) === '4')
+      && count('0'.repeat(40)) === '4' && count('HEAD') === '4');
+    const put = (i, o) => fs.writeFileSync(path.join(dir, `wide-checks-shard-${i}.json`), JSON.stringify(o));
+    put(1, {}); put(2, {}); put(3, idle(3, 2)); put(4, idle(4, 2));
+    ck('配信物の照合も、回した台の数で見る', running(dir, 4) === 2 && (() => { put(4, {}); try { running(dir, 4); return false; } catch { return true; } })());
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+}
 // 長い検査の小分け: 台に分けても、検査の中に書いた分を全部1回ずつ回す
 {
   const { expand, namesIn, fillTimes, pick } = require('./ci/parts');

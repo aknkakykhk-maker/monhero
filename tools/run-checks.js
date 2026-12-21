@@ -1173,7 +1173,7 @@ async function runParallel(commands, opts, wanted) {
     console.log(`\n結果を書き出した: ${opts.json}`);
   }
   try { fs.rmSync(tmp, { recursive: true, force: true }); } catch {}
-  if (opts.changed) { printGate(opts); printWhere(opts); }
+  if (opts.changed && !opts.shard) { printGate(opts); printWhere(opts); } // CI の台では要否を見ないので出さない(1台20秒かかっていた)
   process.exit(bad.length ? 1 : 0);
 }
 
@@ -1373,7 +1373,7 @@ async function main() {
   }
   // 確認の段数(2026-11-11): ミハリ(検査部)の確認が要る変更かを、変えたファイルと差分から出す。
   // 出すだけで、検査の結果・終了コードは変えない(tools/team/review-gate.js)
-  if (opts.changed) { printGate(opts); printWhere(opts); }
+  if (opts.changed && !opts.shard) { printGate(opts); printWhere(opts); } // CI の台では要否を見ないので出さない(1台20秒かかっていた)
   process.exit(bad.length ? 1 : 0);
 }
 

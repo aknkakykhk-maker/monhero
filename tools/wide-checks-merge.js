@@ -63,6 +63,16 @@ function findJsons(dir) {
   return out.sort();
 }
 
+// 文書だけの変更では、使わない台が「休み」の印だけを出す(tools/ci/shard-count.sh)。回した台と休んだ台で、決まった台数がちょうどそろうかを見る
+function splitIdle(shards, expectTotal) {
+  const idle = shards.filter(s => s.idle).map(s => s.idle), ran = shards.filter(s => !s.idle);
+  if (!idle.length) return { ran, total: expectTotal, problems: [] };
+  const of = idle[0].of;
+  const want = Array.from({ length: Math.max(0, expectTotal - of) }, (_, i) => of + 1 + i);
+  const ok = Number.isInteger(of) && of >= 1 && idle.every(x => x.of === of) && JSON.stringify(idle.map(x => x.index).sort((a, b) => a - b)) === JSON.stringify(want);
+  return { ran, total: ok ? of : expectTotal, problems: ok ? [] : [`休みの台の印が合わない(${JSON.stringify(idle)})`] };
+}
+
 // 台ごとの結果(配列)から、まとめた結果と問題点を作る。道具の検査(wide-checks-shard-check.js)からも使う
 function merge(shards, expectTotal) {
   const problems = [];
@@ -119,7 +129,9 @@ function main() {
   const [dir, out, totalArg] = argv;
   if (!dir || !out) { console.error('使い方: node tools/wide-checks-merge.js <台ごとの結果の場所> <出力先> [台数]'); process.exit(2); }
   const shards = fs.existsSync(dir) ? findJsons(dir).map(f => JSON.parse(fs.readFileSync(f, 'utf8'))) : [];
-  const { merged, problems, bad: allBad } = merge(shards, Number(totalArg) || 0);
+  const { ran, total, problems: idleProblems } = splitIdle(shards, Number(totalArg) || 0);
+  const { merged, problems, bad: allBad } = merge(ran, total);
+  problems.push(...idleProblems);
   let history = null;
   if (historyFile) { try { history = JSON.parse(fs.readFileSync(historyFile, 'utf8')); } catch (e) { console.log(`(夜の全検査・ほかの PR の結果を読めなかった: ${e.message}。今までどおり分けずに数える)`); } }
   let strict = new Set();
@@ -144,5 +156,5 @@ function main() {
   console.log(`結果を書き出した: ${out}`);
   process.exit(problems.length || bad.length ? 1 : 0);
 }
-module.exports = { missingAlways, merge, classify, sameAsNightly };
+module.exports = { splitIdle, missingAlways, merge, classify, sameAsNightly };
 if (require.main === module) main();
