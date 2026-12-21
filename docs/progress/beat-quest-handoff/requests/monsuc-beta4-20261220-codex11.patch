@@ -908,10 +908,22 @@ index d4b24949..081fc8ed 100644
        </>}/>
    );
 diff --git a/monster-hero/src/parts/56-monhero-success-css.jsx b/monster-hero/src/parts/56-monhero-success-css.jsx
-index 4c2cdf47..24e1bb78 100644
+index 4c2cdf47..b68136e0 100644
 --- a/monster-hero/src/parts/56-monhero-success-css.jsx
 +++ b/monster-hero/src/parts/56-monhero-success-css.jsx
-@@ -501,6 +501,23 @@ const MSX_CSS = `
+@@ -492,6 +492,11 @@ const MSX_CSS = `
+ .msx.land .v-p1bar>.v-tabs button{padding:4px 10px}
+ .msx.land .v-p1bar>.msx-pt{flex:1 1 0;margin-top:0;flex-wrap:nowrap}
+ .msx.land .v-p1bar .msx-pt-c{display:none}
++/* 小さい横画面では検索と並べ替えに1行使う。分類と同じ行では検索欄がアイコンより細くなる。 */
++@container (max-width:760px){
++  .msx.land .v-body.p1 .v-p1bar{flex-wrap:wrap}
++  .msx.land .v-body.p1 .v-p1bar>.v-tabs{flex:1 1 100%}
++}
+ .msx.land .v-p1lg{display:none}
+ .msx .v-p1grow .v .w{white-space:nowrap}
+ .msx .v-body.p1.few .v-p1main{flex:none}
+@@ -501,6 +506,23 @@ const MSX_CSS = `
  .msx .v-body.p1.few .v-p1art{flex:1 1 0;min-height:110px}
  .msx .v-body.p1.few .v-p1info{flex:none}
  .msx.land .v-body.p1.few .v-p1main{flex:1 1 0}
@@ -935,7 +947,7 @@ index 4c2cdf47..24e1bb78 100644
  .msx .v-sum .v-sumsub{display:block;font-size:10.5px;font-weight:700;color:#cbd5e1}
  .msx .v-s6det{margin-top:2px}.msx .v-s6det>summary{display:flex;align-items:center;min-height:44px;cursor:pointer;color:#7dd3fc;font-size:12px;font-weight:900}.msx .v-s6det .v-s6row{display:flex;justify-content:space-between;gap:8px;font-size:12px;font-weight:800;padding:2px 0;border-top:1px solid #3b3566}.msx .v-s6det .v-s6row b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
  .msx button.v-sum{min-height:44px;width:100%;text-align:left;font:inherit}
-@@ -514,7 +531,8 @@ const MSX_CSS = `
+@@ -514,7 +536,8 @@ const MSX_CSS = `
  .msx.land .v-body.one{display:flex}
  .msx.land .v-body.lg3{grid-template-rows:min-content min-content minmax(0,1fr)}
  .msx.land .v-body.lg3>.v-lmain{display:flex;flex-direction:column;grid-row:3;min-height:0;overflow-y:auto;gap:0}
@@ -945,8 +957,14 @@ index 4c2cdf47..24e1bb78 100644
  .msx.land .v-body.lg3>.v-lmain>.v-card{max-height:none!important;overflow:visible!important}
  .msx.land .v-body.lg3>.v-scene{min-height:0}
  .msx.land .v-body.lg3>.v-lmain>.v-big{position:sticky;bottom:0;z-index:2;flex:none}
-@@ -1290,6 +1308,93 @@ const MSX_CSS = `
+@@ -1288,8 +1311,99 @@ const MSX_CSS = `
+ /* 横画面・大きい文字で中身が縦にあふれるときは、本体の中で送れるようにする(下のボタンは貼りつけて残す) */
+ .msx.land .v-body,.msx.s320 .v-body{overflow-y:auto;overscroll-behavior:contain}
  .msx.land .v-ft{position:sticky;bottom:0;z-index:3}
++/* イッサ博士の選択肢は決定ボタンの上でスクロールさせる。札の下端で決定が押されるのを防ぐ。 */
++.msx.land .v-body:has(>.msx-is-six){grid-template-rows:max-content minmax(88px,1fr) max-content}
++.msx.land .v-body>.msx-is-six{min-height:0;overflow-y:auto;overscroll-behavior:contain;align-content:start;grid-auto-rows:max-content}
++.msx.land .msx-is-six+.v-ft{position:static}
  .msx .v-inp{padding-top:0;padding-bottom:0}.msx .v-inp input{min-height:44px;align-self:stretch}
  .msx .v-ft,.msx.land .v-ft{height:auto;min-height:48px;padding-top:2px;padding-bottom:2px}
 +/* 育成中の道。選択とアニメは残し、短い画面でも行動を選べる高さを守る */
@@ -1039,7 +1057,7 @@ index 4c2cdf47..24e1bb78 100644
  /* 下の帯のボタンも見た目で44px(2026-11-14 点検「押しにくい」) */
  .msx .v-ft{height:auto;min-height:52px;padding-top:4px;padding-bottom:4px}
  .msx .v-ft button{min-height:44px}
-@@ -1336,10 +1441,15 @@ const MSX_CSS = `
+@@ -1336,10 +1450,15 @@ const MSX_CSS = `
  .msx .v-hm-cont .t{font-size:21px;font-weight:900;white-space:nowrap}
  .msx .v-hm-cont .d{font-size:12.5px;font-weight:900;max-width:100%;overflow-wrap:anywhere;text-align:center}
  .msx .v-hm-cont .d2{font-size:11px;font-weight:800;color:#fff7ed;max-width:100%;overflow-wrap:anywhere;text-align:center}
@@ -1059,7 +1077,7 @@ index 4c2cdf47..24e1bb78 100644
  .msx .v-hm-tiles.t4{grid-auto-flow:row;grid-template-columns:1fr 1fr}
  .msx .msx-bm-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
  .msx .msx-bm{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:0;border-radius:14px;padding:8px 4px;background:#1e1a36;border:1.5px solid #64748b;border-bottom-width:3px;line-height:1.25;text-align:center}
-@@ -1348,12 +1458,8 @@ const MSX_CSS = `
+@@ -1348,12 +1467,8 @@ const MSX_CSS = `
  .msx .msx-bm b{font-size:12px;font-weight:900;max-width:100%;word-break:keep-all}
  .msx .msx-bm small{font-size:10px;font-weight:800;color:#fde68a}
  .msx .v-hm-tiles{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:7px;margin-top:8px}
@@ -1073,7 +1091,7 @@ index 4c2cdf47..24e1bb78 100644
  /* トレーニングを選ぶ画面: スライドで替わったとき、場面の中身が少し横に流れる(左へスライド=右から入る) */
  @keyframes msxSwL{from{transform:translateX(22px);opacity:.55}to{transform:none;opacity:1}}
  @keyframes msxSwR{from{transform:translateX(-22px);opacity:.55}to{transform:none;opacity:1}}
-@@ -1413,8 +1519,6 @@ const MSX_CSS = `
+@@ -1413,8 +1528,6 @@ const MSX_CSS = `
  .msx .v-sl .ic{max-width:100%;white-space:normal;word-break:keep-all;overflow-wrap:anywhere}
  .msx .v-sl{display:flex;flex-direction:column;align-items:center;justify-content:center}
  .msx .v-heat .hi{display:block;font-size:16px;line-height:1.15;margin-bottom:1px}
@@ -1082,7 +1100,7 @@ index 4c2cdf47..24e1bb78 100644
  /* 下のボタンの列・タブの字は、上下左右ともボタンの真ん中(r1115-066) */
  .msx .v-ft button,.msx .v-ft span,.msx .v-tabs button,.msx .v-tabs span{display:flex!important;align-items:center;justify-content:center;text-align:center}
  /* 編成の選ぶ画面(全画面)・フレンドの一覧・おまかせ/効果一覧(r1115-096・参考 team-select-2026-11-15)。ボタンの中の字は上下左右とも真ん中(r1115-066)・タブと絞り込みは横に流さず画面の幅に収める(r1115-094 の縦揺れも起きない) */
-@@ -1577,6 +1681,21 @@ const MSX_CSS = `
+@@ -1577,6 +1690,21 @@ const MSX_CSS = `
  .msx .msx-tp-bar .msx-pt-q{flex:1 1 0;min-width:60px;height:44px;padding:0 6px}
  .msx .msx-tp-bar .msx-pt-s select,.msx .msx-tp-bar .msx-tp-sel select{height:44px;max-width:76px;font-size:11.5px}
  .msx .msx-tp-bar .msx-pt-r{height:44px;padding:0 6px}
@@ -1104,7 +1122,7 @@ index 4c2cdf47..24e1bb78 100644
  .msx .msx-tp-ft button{flex:1 1 0;height:40px}.msx .msx-tp-ft button.go{flex:1.5 1 0}
  /* ④段2: 2/6「編成の6体」(共通の型の中の札・3列×2段)と、下の帯の3つのボタン(おまかせ・効果一覧・この編成でいく) */
  .msx .msx-team6c{flex:none;margin-top:4px}
-@@ -1742,6 +1861,37 @@ const MSX_CSS = `
+@@ -1742,6 +1870,37 @@ const MSX_CSS = `
  .msx .msx-sheet h3.msx-md-ti{margin:0 0 2px}
  .msx-md-st{margin:0}
  }
@@ -2166,9 +2184,18 @@ index fc9f51fa..8d2a2ff5 100644
  };
  
 diff --git a/monster-hero/src/parts/56-monhero-success-start.jsx b/monster-hero/src/parts/56-monhero-success-start.jsx
-index 6b2d411d..919c2c11 100644
+index 6b2d411d..ed381158 100644
 --- a/monster-hero/src/parts/56-monhero-success-start.jsx
 +++ b/monster-hero/src/parts/56-monhero-success-start.jsx
+@@ -296,7 +296,7 @@ function MsxMonDetail({ species, name, art, st, apt, type, peak, grades, known,
+                 {/* 並びは技の升目の列と同じ 遠→中→近→零(前は零→遠で向きが逆だった。育-141) */}<div className="msx-dt-dist">{MSX_DIST_NAMES.map((d, i) => [d, i]).reverse().map(([d, i]) => <div key={d}><span>{d}</span><b>{grades ? grades[i] : '—'}</b></div>)}</div>
+                 <div className="msx-note" style={{ marginTop: 4 }}>適性が高い間合いほど、その間合いの技がよく当たる</div></div>) : null}
+               {/* 「技 覚えた技 N/M」と「ⓘ 技の見方」は能力の枠の下に置き、技の欄の上の1行を無くす(2026-12-04 社長の配置案)。技の見方を押すと下の段は技のタブへ */}
+-              {all.length ? <div className="msx-md-cap msx-md-tcap" data-msx-md-tcap>技<small>{Array.isArray(known) ? '覚えた技' : '初めから使える技'} {all.filter(has).length}/{all.length}</small>
++              {all.length ? <div className="msx-md-cap msx-md-tcap" data-msx-md-tcap>技<small>{Array.isArray(known) ? '覚えた技' : '最初の技'} {all.filter(has).length}/{all.length}</small>
+                 <button type="button" className="msx-md-legb" aria-expanded={legOpen} onClick={() => { setLegOpen(!legOpen); setBtab('tech'); }} data-msx-detail-legend-open>{legOpen ? '▲ 閉じる' : 'ⓘ 技の見方'}</button></div> : null}
+             </div>
+           </div>
 @@ -638,13 +638,19 @@ function MsxStart({ data, SUC, onCancel, onStart, bondLvOf, callNameOf, onOpenSh
    const [friendAt, setFriendAt] = useState(5);
    const [lendList, setLendList] = useState(null); // null | 'loading' | { ok, rows, reason }
@@ -3143,6 +3170,141 @@ index 902c601f..8a1da682 100644
  check('③ 差し替えた検査(true)は全部通す', !blocked(true, true, T('card_battle_ranks_v2'), 'POST') && !blocked(true, true, T('rpc/card_battle_pvp_report'), 'POST'));
  check('③ 表の名前を並べたときは、並べた物だけ通す', !blocked(true, ['card_battle_ranks'], T('card_battle_ranks_v2'), 'POST') && blocked(true, ['card_battle_ranks'], T('breeder_profiles'), 'POST')
    && !blocked(true, ['card_battle_pvp_report'], T('rpc/card_battle_pvp_report'), 'POST') && blocked(true, ['bond_levels'], T('rpc/card_battle_pvp_report'), 'POST'));
+diff --git a/tools/masmon-battle/masmon-manual-check.js b/tools/masmon-battle/masmon-manual-check.js
+index fb5151ba..0d291e3c 100644
+--- a/tools/masmon-battle/masmon-manual-check.js
++++ b/tools/masmon-battle/masmon-manual-check.js
+@@ -21,6 +21,18 @@ const check = (label, ok, info = '') => { console.log(`${ok ? 'OK' : 'NG'}: ${la
+ const { engine, catalog } = load();
+ const STYLE_IDS = Object.keys(engine.STYLES);
+ 
++// ①の控えを作ったときの抽選順を保存する。種が増えると同じ乱数でも選ばれる子が変わる。
++// ここで固定するのは抽選だけ。戦うときの技・能力・計算は全試合で現在のものを使う。
++const GOLDEN_SPECIES = Object.freeze([
++  'Ark', 'Dreamy', 'Eiki', 'Ghost', 'Golem', 'Ham', 'Iblis', 'Illumine', 'KenshiMocchi', 'Kuromy',
++  'Kyubi', 'MelWhip', 'Melody', 'Mia', 'Mitarashi', 'Mocchi', 'Monol', 'Oboro', 'Orihime', 'Pandora',
++  'Pixie', 'Plant', 'Snegurochka', 'Spooky', 'Suezo', 'Tiger', 'Undine', 'Yaobikuni', 'Yggdrasil', 'Zan',
++]);
++const missing = GOLDEN_SPECIES.filter(id => !Object.hasOwn(catalog.species, id));
++if (GOLDEN_SPECIES.length !== 30 || new Set(GOLDEN_SPECIES).size !== 30 || missing.length) {
++  throw new Error(`① 控えの30種に過不足・重複あり。今の技表にない種 ${missing.join(',')}`);
++}
++
+ // いろいろな形の試合(1〜3体・忠誠と人気・作戦・交代の早さ・つまみ・trace・buffs)
+ const autoInput = (i) => {
+   const rng = engine.makeRng(`golden-${i}`);
+@@ -28,7 +40,10 @@ const autoInput = (i) => {
+   const extra = i % 3 === 1 ? { loy: 20 + (i % 80), pop: i % 100 } : {};
+   const team = (k) => ({ assistantId: STYLE_IDS[(i + k) % 8], tactics: (i * 7 + k * 13) % 101,
+     plan: [undefined, 'attack', 'guard', 'range', 'big'][(i + k) % 5], swapPace: [undefined, 'early', 'late'][(i + k) % 3],
+-    members: Array.from({ length: size }, () => ({ ...makeUnit(engine, catalog, rng), ...extra })) });
++    members: Array.from({ length: size }, () => {
++      const species = GOLDEN_SPECIES[Math.floor(rng() * GOLDEN_SPECIES.length)];
++      return { ...makeUnit(engine, catalog, rng, { species }), ...extra };
++    }) });
+   return { seed: `golden-${i}`, catalog, teamA: team(0), teamB: team(3), balance: ['A', 'B', 'C'][i % 3], trace: i % 4 === 0,
+     ...(i % 5 === 0 ? { buffs: { A: { guts: 10, hit1: 0.1, crit: 0.1, missCut: 0.3, eva: 0.05, noSulk: i % 2 === 0 } } } : {}) };
+ };
+@@ -46,6 +61,7 @@ if (process.argv.includes('--write')) {
+ // ① オートの結果は控えと同じ
+ {
+   const g = JSON.parse(fs.readFileSync(GOLDEN, 'utf8'));
++  if (g.n !== GOLD_N || g.digests.length !== GOLD_N) throw new Error(`① 控えは${GOLD_N}戦必要`);
+   let ok = 0; const bad = [];
+   for (let i = 0; i < g.n; i++) { const r = engine.simulate(autoInput(i)); if (`${r.digest}${r.winner}${r.rounds}` === g.digests[i]) ok++; else if (bad.length < 3) bad.push(i); }
+   check(`① オート(simulate)の結果が控えと全部同じ(${g.n}戦・1〜3体・忠誠/人気・作戦・つまみ・trace・buffs)`, ok === g.n,
+@@ -72,6 +88,26 @@ const playRandom = (m, seed, stopAt = -1) => {
+   return { n, rejected, bad };
+ };
+ 
++// ①の控えに含まれないフロリエルで現行の全種と対戦し、選んだ手で再生できるか確認する。
++{
++  const ids = Object.keys(catalog.species);
++  if (!ids.includes('Floriel')) throw new Error('フロリエルが対戦の技表にいません');
++  const bad = [];
++  for (const id of ids) {
++    const seed = `Floriel-vs-${id}`;
++    const rng = engine.makeRng(seed);
++    const team = species => ({ members: [makeUnit(engine, catalog, rng, { species })] });
++    const inp = { seed, catalog, teamA: team('Floriel'), teamB: team(id), control: { A: 'human' } };
++    const m = engine.createMatch(inp);
++    const { A, B } = m.view().teams;
++    const { n } = playRandom(m, seed);
++    const rp = engine.replay(inp, m.choices());
++    if (A.units[0].species !== 'Floriel' || B.units[0].species !== id || !n || !m.done()
++        || !rp.ok || !rp.match.done() || rp.match.result().digest !== m.result().digest) bad.push(id);
++  }
++  check(`フロリエル対全${ids.length}種の自分操作と再生`, !bad.length, bad.join(','));
++}
++
+ // ② 自分で操作しない createMatch = simulate
+ {
+   let ok = 0; const N = 200;
+diff --git a/tools/mode/raid-jack-screen-browser-check.js b/tools/mode/raid-jack-screen-browser-check.js
+index 673c82cf..e3162754 100644
+--- a/tools/mode/raid-jack-screen-browser-check.js
++++ b/tools/mode/raid-jack-screen-browser-check.js
+@@ -19,8 +19,8 @@ const http = require('http');
+ const path = require('path');
+ const fs = require('fs');
+ 
+-// イベントの「閉幕とお礼」は終了の時刻に自動で流れる。既読にしておかないと会話で止まる
+-const { eventStorySeed } = require(path.resolve(__dirname, '..', 'boot/quiet-boot-seed'));
++// 初回の物語・更新のお知らせ・ログイン報酬を既読にして、ジャックの前に重ならないようにする。
++const { quietBootSeed, updateNoticeSeed, loginBonusDoneSeed } = require(path.resolve(__dirname, '..', 'boot/quiet-boot-seed'));
+ 
+ const root = path.resolve(__dirname, '..', '..');
+ const PORT = 8993;
+@@ -83,7 +83,9 @@ const check = (name, ok, detail = '') => { console.log(`${ok ? 'OK' : 'NG'}: ${n
+       localStorage.setItem('mh_unlocked_monsters', JSON.stringify(['Mocchi', 'Mitarashi', 'Pixie', 'Mia', 'Pandora', 'Suezo']));
+       localStorage.setItem('mh_rhythm_event_points_v1', JSON.stringify(250));
+     });
+-    await page.addInitScript(eventStorySeed());
++    await page.addInitScript(quietBootSeed());
++    await page.addInitScript(updateNoticeSeed());
++    await page.addInitScript(loginBonusDoneSeed());
+     const posts = [];
+     let bossDown = false;   // true にすると、大王(段階5)まで倒された状態の合計を返す
+     // 通信を差し替えたので、ゲーム側の「自動操作では書き込まない」止めを外す(26-supabase.jsx)
+@@ -444,7 +446,7 @@ const check = (name, ok, detail = '') => { console.log(`${ok ? 'OK' : 'NG'}: ${n
+     check('画面が横にはみ出さない', size.s <= size.c + 1, `${size.s} / ${size.c}`);
+     check('実行時エラーが出ない', errors.length === 0, errors.slice(0, 3).join(' | '));
+   } catch (error) {
+-    check('検査の実行', false, String(error && error.message || error).slice(0, 500));
++    check('検査の実行', false, String(error && error.message || error).slice(0, 1600));
+   } finally {
+     if (browser) await browser.close();
+     server.close();
+diff --git a/tools/mode/rhythm-start-sequence-check.js b/tools/mode/rhythm-start-sequence-check.js
+index ebada043..6a95a862 100644
+--- a/tools/mode/rhythm-start-sequence-check.js
++++ b/tools/mode/rhythm-start-sequence-check.js
+@@ -83,6 +83,8 @@ const serve=()=>new Promise(r=>{const s=http.createServer((req,res)=>{
+ 
+     // --- ② カウントダウン ---
+     // 曲えらびを押した直後から見張る。カウントダウンが出ているあいだは曲が鳴っていないこと
++    // 曲の読み込みと開幕演出を待つ時間を、4つの表示を調べる時間に含めない。
++    await page.waitForSelector('[data-rhythm-countdown-step]', {state:'attached', timeout:30000});
+     const seen=new Set();
+     let sawCountdownBeforeNotes=null;
+     for(let i=0;i<70;i++){
+@@ -112,9 +114,14 @@ const serve=()=>new Promise(r=>{const s=http.createServer((req,res)=>{
+       const area=document.querySelector('[data-rhythm-play-area]');
+       if(!el||!area)return null;
+       const r=el.getBoundingClientRect(),a=area.getBoundingClientRect(),cs=getComputedStyle(el);
++      // 月蝕だけは透明な本体の ::before に線を描く。クラシックは本体の色を検査し続ける。
++      const eclipse=!!el.closest('[data-rhythm-eclipse]');
++      const ink=eclipse?getComputedStyle(el,'::before'):cs;
++      const drawn=s=>s.display!=='none'&&s.visibility==='visible'&&Number(s.opacity)>0;
++      const generated=!eclipse||(!['none','normal'].includes(ink.content)&&parseFloat(ink.width)>0&&parseFloat(ink.height)>=1);
+       return {h:r.height,w:r.width,top:r.top,areaTop:a.top,areaH:a.height,
+-        bg:cs.backgroundImage!=='none'||cs.backgroundColor!=='rgba(0, 0, 0, 0)',
+-        visible:cs.display!=='none'&&cs.visibility!=='hidden'&&Number(cs.opacity)>0};
++        bg:ink.backgroundImage!=='none'||ink.backgroundColor!=='rgba(0, 0, 0, 0)',
++        visible:drawn(cs)&&drawn(ink)&&generated};
+     });
+     if(!line){
+       const dbg=await page.evaluate(()=>({
 diff --git a/tools/run-checks-known-fail.json b/tools/run-checks-known-fail.json
 index bf4a5642..b56c2bf7 100644
 --- a/tools/run-checks-known-fail.json
