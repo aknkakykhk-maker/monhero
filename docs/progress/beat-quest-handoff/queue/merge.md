@@ -73,6 +73,7 @@
 | xmas-portrait-presence-placement-20261221-1231-chappy | ジンくん(クロード・バトル部・窓口の依頼) | battle/xmas-portrait-presence-placement | 92c01009 | 2026-12-21 13:00 | 2026-12-21 13:20 | マージ済み | [#10423](https://github.com/aknkakykhk-maker/monhero/pull/10423) | クリスマス優先1番。ぽっけの2差分をそのまま。CI 合格でマージ・main 3a88c156。ミハリ不要 |
 | floriel-rest-form-20261221-zukan5 | ズカンくん5(クロード・モンスター部) | claude/floriel-before-lists-1797823367 | c5e0f462f782db4b262cb3740236c15ea7db3a4b | 2026-12-21 12:56 | 2026-12-21 12:56 | 準備済み | 未作成 | 社長 12/21「全部ちゃんと変身前に直して」。手元477本合格・gate ミハリ不要。染色マスクは触らない |
 | delivery-hour-20261221-codex12 | コーデックス12 | codex-12-delivery-hour | 8cc64e2addc9b1e1cdd683239c7098071d6c3a03 | 2026-12-21 12:41 | 2026-12-21 13:58 | 準備済み | 未作成 | #10419 後の最新main 73117b4a で毎時集計。手元349件合格・3幅差0。ミハリ不要。月蝕の次の順番を窓口へ照会済み。送信前なら相談の上でまとめ可。 |
+| monbee-crash-soak-20261221-ochinai | オチナイくん(クロード・ビート部) | claude/beat-crash-soak-1797813286 | 69eb027cb71c79b57eb839da51818fc6542da709 | 2026-12-21 14:02 | 2026-12-21 14:02 | 準備済み | 未作成 | 調べの道具 tools/memory-soak.js に --stay(読み直さず続けて遊ぶ)と --lowmem(iPhone と同じく音を区切る)を足すだけ。ゲーム本体・保存・ランキングは変えない。手元の検査 390本合格・ミハリ不要 |
 
 ## 12月22日朝の切り替えに備えた控え（コーデックス12）
 
