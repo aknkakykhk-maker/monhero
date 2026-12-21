@@ -56,15 +56,42 @@ jobs:
         run: |
           node tools/build.js --materialize --force
           node tools/site-proof.js compare "$RUNNER_TEMP/release.site"
-      - name: Verify the compiled output is canonical
-        run: node tools/build.js --check
-      - name: Verify the compiled runtime
-        run: node tools/compiled-runtime-check.js
-      - name: Check source syntax and references
+      - name: 配信物の照合後に正規版・実行環境とソースの検査を並行する
+        shell: bash
         run: |
-          node tools/conflict-marker-check.js
-          node tools/check-syntax.js
-          node tools/undefined-reference-check.js
+          # 強制再生成と全件の照合が済んだ同じ版を読む。実行環境は正規版の確認後に調べる。
+          (
+            set -e
+            node tools/build.js --check
+            node tools/compiled-runtime-check.js
+          ) &
+          canonical=$!
+          (
+            node tools/conflict-marker-check.js
+          ) &
+          markers=$!
+          (
+            node tools/check-syntax.js
+          ) &
+          syntax=$!
+          (
+            node tools/undefined-reference-check.js
+          ) &
+          references=$!
+
+          # 先に失敗した組があっても残りの結果をすべて受け取る。
+          failed=0
+          wait_for_check() {
+            if ! wait "$1"; then
+              echo "::error::$2 の検査に失敗しました"
+              failed=1
+            fi
+          }
+          wait_for_check "$canonical" "正規版・実行環境"
+          wait_for_check "$markers" "競合の印"
+          wait_for_check "$syntax" "構文"
+          wait_for_check "$references" "未定義の参照"
+          exit "$failed"
       # CLAUDE.md は会話のたびに全文が読み込まれるので、大きさがそのまま恒久コストになる。
       # 小さく保ちつつ、短くする作業で守るべき一文が落ちていないかを見る。
       - name: Check the rules index
