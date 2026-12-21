@@ -150,3 +150,13 @@ assert.throws(()=>tracks(withGenre.replaceAll('boss','other'),tagged),/直接/);
 assert.throws(()=>tracks(oldGenre,new Map([['old_song',{genreTags:['boss']}]])),/重複/);
 assert.throws(()=>tracks(oldGenre,new Map([[id,{genreTags:['boss','boss']}]])),/重複/);
 console.log('OK: ボス曲のジャンルを曲別ファイルから連結し、他の曲の印を保つ');
+
+// 難易度が違う別版と画像が共通でも縮小版の登録は1枚。小さい元画像は対象外。
+const artSong = {...meta, artwork:'images/song-art/4-chart-file-test.jpg', thumbHash:'1234567890ab'};
+const otherArt = {...artSong, order:order+1};
+const artPath = 'images/song-art-thumbs/4-chart-file-test.jpg';
+const artTable = extend(common,new Map([[id,artSong],['other_art',otherArt]]));
+assert.equal(artTable.split(artPath).length,2);
+assert.ok(!extend(common,new Map([[id,{...artSong,thumbHash:'-'+artSong.thumbHash}]])).includes(artPath));
+assert.throws(()=>extend(common,new Map([[id,{...artSong,thumbHash:'x'}]])),/指紋/);
+console.log('OK: 新曲のジャケットの登録、重複の統合、小さい画像の除外');

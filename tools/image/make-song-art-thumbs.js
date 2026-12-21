@@ -12,8 +12,8 @@
 // ・元のジャケットは消さない・変えない。小さい版は images/song-art-thumbs/<同じ名前>.jpg に別に置く
 // ・使ってよいのは一覧の小さい札(48px)だけ。選んだ曲の欄・拡大・演奏の始まり・お知らせは元のまま
 // ・元が小さければ(短い辺が 288 未満)作らない(縮める意味が無い)
-// ・一覧は tools/mode/song-files/common.txt の <song-art-thumbs> の間に書く。?v= は stamp-version.js が中身から打つ
-// ・作り直すのは、元のジャケットの中身が変わったときだけ(tools/image/song-art-thumbs.json に元の指紋を控える)
+// ・旧曲の一覧は tools/mode/song-files/common.txt に書き、新曲の分は一覧生成時に加える。?v= は stamp-version.js が中身から打つ
+// ・作り直すのは、元のジャケットの中身が変わったときだけ(元の指紋は旧曲では song-art-thumbs.json、新曲では曲の thumbHash に控える)
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
@@ -66,10 +66,11 @@ async function run({ check = false } = {}) {
   const { additions, parts } = readSongs();
   const legacy = new Set(artSources(data));
   const fresh = new Map();
-  for (const [id, meta] of additions) {
+  for (const [id, meta] of [...additions].sort((a,b) => a[1].order - b[1].order)) {
     if (!meta.artwork || legacy.has(meta.artwork)) continue;
     const key = 'images/song-art-thumbs/' + path.basename(meta.artwork);
     fresh.set(id,key);
+    // 短辺288未満のため縮小しなかった元画像は「-」付きで記録する。
     if (meta.thumbHash) state[key] = meta.thumbHash;
   }
   const expanded = extend(data,additions);
@@ -110,16 +111,19 @@ async function run({ check = false } = {}) {
   const strip = (t) => t.replace(/(images\/song-art-thumbs\/[^"?]+)\?v=[0-9a-f]*/g, '$1');
   const current = data.indexOf(BEGIN) >= 0 ? strip(data.slice(data.indexOf(BEGIN), data.indexOf(END) + END.length)) : '';
   const newKeys = new Set(fresh.values());
-  const block = blockOf(entries.filter(e=>!newKeys.has(e.thumb)));
+  const oldRows = entries.filter(e=>!newKeys.has(e.thumb));
+  const block = blockOf(oldRows);
   if (check) {
     const actual = strip(expanded.slice(expanded.indexOf(BEGIN), expanded.indexOf(END)+END.length));
-    const rows = text => text.split('\n').sort().join('\n');
-    if (rows(actual) !== rows(blockOf(entries))) problems.push('追加曲のジャケット一覧が一致しません');
+    const byThumb = new Map(entries.map(e=>[e.thumb,e]));
+    const newRows = Array.from(newKeys,key=>byThumb.get(key)).filter(Boolean);
+    if (actual !== blockOf(oldRows.concat(newRows))) problems.push('追加曲のジャケット一覧が一致しません');
   }
+  if (problems.length && !check) return { ok:false, problems, count:entries.length, made };
   let changed = false;
   for (const [id,meta] of additions) {
-    const thumbHash = next[fresh.get(id)];
-    if (thumbHash === meta.thumbHash || problems.length) continue;
+    const thumbHash = fresh.has(id) ? next[fresh.get(id)] : undefined;
+    if (thumbHash === meta.thumbHash) continue;
     if (check) { problems.push(id+' のジャケットの指紋が一致しません'); continue; }
     const { format } = require('../mode/song-files/author');
     const file = path.join(GAME,'rhythm-charts',id+'.js');
