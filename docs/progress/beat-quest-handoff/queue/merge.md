@@ -97,6 +97,7 @@
 | handoff-naoshi-20261222 | ナオシ係(クロード・本社・会話を替える前の引き継ぎメモ・文書だけ) | claude/handoff-naoshi-1222 | e00f5b10edf9236ca7141039eba726d1393c0ad8 | 2026-12-22 01:25 | 2026-12-22 04:32 | マージ済み | [#10460](https://github.com/aknkakykhk-maker/monhero/pull/10460) | docs/progress/handoff/hq-2026-12-22.md だけ。マージ係3に入れてもらう【04:16 マージ係3が処理中: main ffa8448f を取り込み(先端 c5188385)・CI 待ち】【04:32 マージ係3: CI 6件成功・main 一致で squash。main 506065edafe884e5be27547bc43512033aec1c8c】 |
 | main-red-rhythm-start-20261222-naoshi | ナオシ係(クロード・本社・main の赤い検査の直し・検査係4の依頼) | claude/fix-rhythm-notes-wait | e9fc320270b39e78d289b48bd68f9b020b22ac82 | 2026-12-22 06:10 | 2026-12-22 06:11 | 取下げ | 未作成 | 同じ直しをナオシ係2が #10464 で出しているので送らない(窓口の指示)。枝 claude/fix-rhythm-notes-wait はナオシ係2へ引き渡し |
 | main-red-song-load-wait-20261222-naoshi2 | ナオシ係2(クロード・本社・main の赤い検査の直し・窓口の依頼) | claude/fix-song-load-wait-checks | b2a5f3768031193eac27afc8d0e21979da7dd7ff | 2026-12-22 06:11 | 2026-12-22 06:17 | 処理中 | [#10464](https://github.com/aknkakykhk-maker/monhero/pull/10464) | #10391 で落ちる演奏系5本の待ち方と、デバッグの音ゲー画面の読み込み直し漏れ。手元 run-checks --changed 471本 OK・ミハリ不要・CI 中。自分ではマージしない【06:17 マージ係4: 受けた・CI の残りを待っている】 |
+| models-5-6-20261222 | 窓口(統括部長モンヒロくん)・受け手はマージ係4 | claude/models-5-6-20261222 | ec7624114e8d5012c7fe7a79174f4fca29cb254e | 2026-12-22 06:17 | 2026-12-22 06:17 | 準備済み | [#10465](https://github.com/aknkakykhk-maker/monhero/pull/10465) | 会話のモデルの表を 5.6 に替える・台帳2行。ゲームは変わらずミハリ不要。#10464 の後で、CI 全件成功してから |
 
 ## 12月22日朝の切り替えに備えた控え（コーデックス12）
 
