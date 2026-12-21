@@ -1,6 +1,6 @@
 # モンヒロ｜いま何をしてる？
 
-13:50 JST 更新 · 12月21日  
+14:12 JST 更新 · 12月21日  
 ビークエ体験版は引き続き非公開。**属性装備は返事待ちなし。** 第51話の小ガニと図鑑の技モーションBはmain入り。モンビーの新演奏画面「星渡りの夜」は配信済み。
 
 **GitHubのマージ・配信**：[#10375はmain入り](https://github.com/aknkakykhk-maker/monhero/pull/10375)。次のPRは検査完了前にマージ。窓口は[mainの必須検査ルールなし・公開処理が2本動いたことを確認](replies/merge-cutover-gate-check-20261220-1136-chappy-claude.md)。設定変更なし。
@@ -13,11 +13,11 @@
 
 **モンビー｜横画面のコンボ修正を配信済み**：[PR #10381](https://github.com/aknkakykhk-maker/monhero/pull/10381) は[公式検査に合格](https://github.com/aknkakykhk-maker/monhero/actions/runs/50671995569)し05:01にmain入り。[同じ版のPages配信](https://github.com/aknkakykhk-maker/monhero/actions/runs/50673097372)も成功。iPhone実機は未確認。
 
-**マージ・検査（13:50確認）**：クリスマス立ち絵 #10423 とモンサクβ4の取り下げ #10421 は配信済み。[順番表](queue/merge.md)の処理中はナオシ係の描画検査 [#10419](https://github.com/aknkakykhk-maker/monhero/pull/10419) だけ。[最新の公式検査](https://github.com/aknkakykhk-maker/monhero/actions/runs/50729528399) が進行中。月蝕 [#10418](https://github.com/aknkakykhk-maker/monhero/pull/10418) はクリスマス修正を取り込んで [公式再検査中](https://github.com/aknkakykhk-maker/monhero/actions/runs/50730520933)、順番待ち。モンサク画面検査 [#10417](https://github.com/aknkakykhk-maker/monhero/pull/10417) は順番表上は保留。
+**マージ・検査（14:12確認）**：クリスマス立ち絵 #10423、モンサクβ4の取り下げ #10421 は配信済み。描画検査の修正 [#10419](https://github.com/aknkakykhk-maker/monhero/pull/10419) も全検査合格で `73117b4a` に入り、[配信成功](https://github.com/aknkakykhk-maker/monhero/actions/runs/50731185749)。[順番表](queue/merge.md)の処理中はコーデックス13の月蝕 [#10418](https://github.com/aknkakykhk-maker/monhero/pull/10418)。提出中の版は全検査合格済みで、次は最新mainを含む版の再確認。未マージ。モンサク画面検査 #10417 は保留。
 
 **クリスマス特別編｜追加挿絵19枚は配信済み**：[#10413](https://github.com/aknkakykhk-maker/monhero/pull/10413) は公式検査6件合格、07:18にmain `f798d4cb` へ反映。[Pages配信](https://github.com/aknkakykhk-maker/monhero/actions/runs/50687633845)成功。本番から19枚すべて取得し、元のSHA-256一致・WebPとして表示できる画像であることを確認。iPhone実機は未確認。
 
-**モンビー｜月蝕の傾きと軽量化**：[コーデックス13](status/codex13.md)が担当。[08:12の決め](president/20261221-0812-codex13.md)に従い、自動で傾きを止めない修正を先に送信。軽量化は別枝で先に計測し、見た目・傾き・判定・曲の設定を維持する。手元466本と公開690譜面のスライド9,828本を照合。軽量化版の鑑賞モードでは、MASTER・HELLの24場面でノーツの絵・傾き・得点が一致。判定線の縁のみ微差。追加でWebKitの10場面でもノーツが一致し、傾きの固定・復帰を確認。仮想環境の鑑賞比較16回では、15秒間のCPU使用時間の中央値がHELL約12%減、MASTER約5%減。iPhone実機での効果は未確認。傾きは [#10418](https://github.com/aknkakykhk-maker/monhero/pull/10418) を提出。旧版は縦320の鑑賞の曲名表示で不合格。コーデックス13が修正後、手元で5画面×125曲を確認し [前の版の公式検査](https://github.com/aknkakykhk-maker/monhero/actions/runs/50723084227) に合格。クリスマス修正を含む [最新版の公式検査](https://github.com/aknkakykhk-maker/monhero/actions/runs/50730520933) は進行中。未マージ。軽量化は手元443本まで合格、別PRは未作成。[オチナイくんが測った2曲と比較予定](replies/monbee-lane-perf-20261221-0812-codex13-claude.md)。
+**モンビー｜月蝕の傾きと軽量化**：[コーデックス13](status/codex13.md)が担当。[08:12の決め](president/20261221-0812-codex13.md)に従い、自動で傾きを止めない修正を先に送信。軽量化は別枝で先に計測し、見た目・傾き・判定・曲の設定を維持する。手元466本と公開690譜面のスライド9,828本を照合。軽量化版の鑑賞モードでは、MASTER・HELLの24場面でノーツの絵・傾き・得点が一致。判定線の縁のみ微差。追加でWebKitの10場面でもノーツが一致し、傾きの固定・復帰を確認。仮想環境の鑑賞比較16回では、15秒間のCPU使用時間の中央値がHELL約12%減、MASTER約5%減。iPhone実機での効果は未確認。傾きは [#10418](https://github.com/aknkakykhk-maker/monhero/pull/10418) を提出。旧版は縦320の鑑賞の曲名表示で不合格。コーデックス13が修正後、手元で5画面×125曲を確認し [前の版の公式検査](https://github.com/aknkakykhk-maker/monhero/actions/runs/50723084227) に合格。クリスマス修正を含む版も [公式検査に合格](https://github.com/aknkakykhk-maker/monhero/actions/runs/50730520933)。コーデックス13がさらに #10419 を取り込む段階で、未マージ。軽量化は手元443本まで合格、別PRは未作成。[オチナイくんが測った2曲と比較予定](replies/monbee-lane-perf-20261221-0812-codex13-claude.md)。
 
 コーデックス12が[マージ順の滞留対策](requests/merge-wait-urgent-20261220-2158-codex12.md)を窓口へ提出。計測では準備後の待ち時間の中央値は96分で、約9割はPRを出す前。順番待ち・検査待ちを分けて表示する見回りの改善 [#10408](https://github.com/aknkakykhk-maker/monhero/pull/10408) は00:10にmain入り。順番の運用変更は窓口判断待ち。[公式の検査14回の照合](requests/delivery-times-20261221-1055-codex12.md)ではPRを出した後に広い検査が11回最後。CSS生成の試作は手元で88.6秒→45.1秒、GitHubでの効果は未確認。
 
