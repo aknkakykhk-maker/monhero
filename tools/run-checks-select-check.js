@@ -139,6 +139,15 @@ ck('run-checks-deps.js を変えたら、この検査が選ばれる', own);
   ck('時間と本数の枠を外せば、変えた画面と結びつかない重い検査のほかは全部手元になる', full.ci.every(c => plan.kind.get(c) === 'token' || broadForce(c)), full.ci.filter(c => !(plan.kind.get(c) === 'token' || broadForce(c))).join(', '));
   const lines = rc.failLinesOf('OK: よい\n\x1b[31mNG: 悪い 3 件\x1b[0m\nNG: 悪い 3 件\n');
   ck('落ち方の控えの行を取り出す(色を外し、同じ行は1つ)', lines.length === 1 && lines[0] === 'NG: 悪い 3 件', JSON.stringify(lines));
+  const long = Array.from({ length: 26 }, (_, i) => 'NG: 場面' + (i + 1)).join('\n') + '\n' + 'OK: 正常\n'.repeat(1200);
+  const saved = { command: 'x/a-check.js', output: long.slice(-6000), failLines: rc.failLinesOf(long) };
+  const message = rc.failureText(saved);
+  ck('並列で失敗の行が末尾6000文字から消えても、元の行と残りの数が見える',
+    message.includes('NG: 場面1\n') && message.includes('NG: 場面10\n') && message.includes('ほか 16 行') &&
+    !message.includes('OK:') && saved.failLines.length === 26);
+  ck('控えがない時は出力の失敗行、時間切れなどで失敗行がなければ末尾を表示',
+    rc.failureText({ output: 'NG: 最初\nOK: 最後' }).trim() === 'NG: 最初' &&
+    rc.failureText({ command: saved.command, output: '実行中の場面', failLines: [] }).includes('実行中の場面'));
 }
 
 // ⑧ ブラウザの検査は、変えた画面・部品と結びつくときだけ手元(2026-12-06 社長「最近検査にめちゃくちゃ時間掛かってるけど全部必要なやつ？」)。
