@@ -69,6 +69,7 @@
 | success-layout-split-1221 | マージ係(窓口の指示・main の赤い検査の直し) | claude/success-layout-split-1221 | b8c5dbb04a51030aaebc6f9ca98f7086875eaa8c | 2026-12-21 11:38 | 2026-12-21 12:06 | 保留 | [#10417](https://github.com/aknkakykhk-maker/monhero/pull/10417) | CI 4/6。後半 863秒で NG 61件、前半 900秒で時間切れ。#10415 後の main でモンサクの画面の NG が増え、再確認の分だけ延びる。画面の直し待ち(窓口へ)。処理中を空ける |
 | merge-turn-20261221-codex12 | コーデックス12 | codex-12-merge-turn | 74f0ae180e7b179426d0a2d1f6127867b41bdec6 | 2026-12-21 05:29 | 2026-12-21 12:28 | 処理中 | [#10420](https://github.com/aknkakykhk-maker/monhero/pull/10420) | 手元381件・3幅差0。GitHub検査中、自動マージなし。 |
 | checks-history-parallel-20261220-codex12 | マージ係(窓口の指示で単独で入れる) | codex-12-history-parallel | ef20ae05127f8e776ced75d78e3e15194ecfb6f9 | 2026-12-20 20:17 | 2026-12-21 11:41 | マージ済み | [#10405](https://github.com/aknkakykhk-maker/monhero/pull/10405) | main 3a619584c771dc8f5d4ac27d8b1bb67b1ff9c4be。CI 6件とも成功 |
+| monsuc-beta4-withdraw-1221 | マージ係(窓口の指示・社長 r1221-001・最優先) | claude/monsuc-beta4-withdraw-1221 | 740af6ad0883005d10560daaab4a04d13e0eb3e1 | 2026-12-21 12:29 | 2026-12-21 12:29 | 準備済み | [#10421](https://github.com/aknkakykhk-maker/monhero/pull/10421) | #10415 を戻す。手元467本合格。ミハリ要(β4 の保存キーを読まなくなる)。CI 待ち |
 
 ## 12月22日朝の切り替えに備えた控え（コーデックス12）
 
