@@ -95,8 +95,6 @@ const BGM_TRACKS = [
   { id:'melo_reason_short', name:'Reason short ver.', creator:'オリジナル', src:'audio/bgm-reason-short.mp3', gain:1, loop:true },
   { id:'melo_three_y_three_s', name:'3y3s', creator:'オリジナル', src:'audio/bgm-three-y-three-s.mp3', gain:1, loop:true },
   { id:'melo_paranoia_revolution', name:'PARANOiA Revolution', creator:'CLIMAX of MAXX 360', src:'audio/bgm-paranoia-revolution.mp3', gain:1, loop:true },
-  // Beyond the Falling Sky(2026-12-20 社長)。作曲者は分からないので出さない(窓口)。元の音源(mp3・48kHz)とジャケットは tools/art-sources/song-audio/beyond_the_falling_sky/
-  { id:'melo_beyond_the_falling_sky', name:'Beyond the Falling Sky', creator:'', src:'audio/bgm-beyond-the-falling-sky.mp3', gain:1, loop:true },
   // NNRT(2026-12-04 社長・台帳 r1204-036・ボス曲)。頭に2秒の無音を足した版。元の音源(mp3)は tools/art-sources/song-audio/nnrt/
   { id:'melo_nnrt', name:'NNRT', creator:'オリジナル', src:'audio/bgm-nnrt.mp3', gain:1, loop:true },
   // Thunderbolt・Almagest(2026-12-05 社長・台帳 r1205-001・ボス曲)。Thunderbolt は頭に1秒の無音を足した版・Almagest は元のまま。元の音源(mp3)は tools/art-sources/song-audio/<曲>/
@@ -1009,7 +1007,7 @@ const RHYTHM_OPTION_CHOICE_HINTS = Object.freeze({
   frameRateMode:{POWER_SAVE:'毎秒60回ほど。熱くなりにくく電池長持ち',DEVICE:'画面の速さのまま。なめらかだが熱くなりやすい'},
   renderQuality:{AUTO:'「高」で始め、詰まったら自動で下げる',HIGH:'1番細かい(既定)',STANDARD:'少し粗く描いて負担を減らす',SAVE:'さらに粗く。1番熱くなりにくい'},
   noteDrawMode:{AUTO:'GPU があれば WebGL、無ければ Canvas',STANDARD:'CPU で描く。どの端末でも同じ動き',LIGHT:'GPU で描く。光の輝き方が変わる'},
-  laneStyle:{ECLIPSE:'標準。長いスライドに合わせて道が傾く',ECLIPSE_STILL:'月蝕の光と影を残して視点を固定',CLASSIC:'これまでの道とノーツで遊ぶ'},
+  laneStyle:{ECLIPSE:'標準。長いスライドに合わせて道が傾く',ECLIPSE_STILL:'月蝕の立体感を保って視点を固定',CLASSIC:'これまでの道とノーツで遊ぶ'},
   stageTheme:{NONE:'描画方式に合わせる',MOONLIGHT:'月明かりの差す聖堂',STARS:'星の流れる夜空と浮島',GRAND_OPEN:'金色の光と紙吹雪'},
   stageEffect:{LIVE:'ライト・レーザー・ペンライト。1番重い',VIVID:'ジャケットを敷いて拍で光る',CALM:'ジャケットと拍の光だけ',SIMPLE:'これまでの見た目(既定)'},
   timingDisplay:{STANDARD:'早い・遅いだけ',MS:'ずれをmsの数字でも出す',METER:'数字＋判定ラインの上にメーター'},

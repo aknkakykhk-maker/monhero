@@ -16,7 +16,7 @@ let failed=0;
 const ok=(name,cond,detail='')=>{console.log(`${cond?'OK':'NG'}: ${name}${detail?` — ${detail}`:''}`);if(!cond)failed++;};
 
 // BGM の一覧は parts の配列の書き方のまま切り出して動かす(生成物の game-system.jsx は開かない)
-const parts=read('monster-hero/src/parts/13-bgm-and-rhythm-settings.jsx');
+const parts=require('../mode/song-files/tracks').settings(read('monster-hero/src/parts/13-bgm-and-rhythm-settings.jsx'));
 const start=parts.indexOf('const BGM_TRACKS = [');
 const end=start<0?-1:parts.indexOf('\n];',start);
 let tracks=[];

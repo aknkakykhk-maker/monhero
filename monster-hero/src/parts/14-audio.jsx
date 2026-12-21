@@ -158,7 +158,6 @@ const Audio_ = (() => {
     "audio/bgm-battle-5.mp3": "a911ffe142ba",
     "audio/bgm-battle-ichika.mp3": "ca746d1d2ba6",
     "audio/bgm-battle.mp3": "a1e6f8499e9e",
-    "audio/bgm-beyond-the-falling-sky.mp3": "91e048c11230",
     "audio/bgm-beyond-the-same-sky-short.mp3": "fc0c43a87755",
     "audio/bgm-beyond-the-same-sky.mp3": "4719843e73e2",
     "audio/bgm-big-bridge-no-shitou.mp3": "a36d408f3389",

@@ -73,6 +73,7 @@ if (process.argv.includes('--check')) {
   if (site.source(fs.readFileSync(html,'utf8')) !== fs.readFileSync(template,'utf8')) {
     throw Error('配信用HTMLと編集元 tools/site-source.html が一致しません');
   }
+  require('./mode/song-files/build').run({ check: true });
   require('./mode/rhythm-count-table').run({ check: true });
   // 編集元(parts)と連結生成物(game-system.jsx)が一致しているかを先に見る。
   // parts だけ直して build.js を忘れると、ここで止まる(compiled の --check と同じ考え方)
@@ -192,6 +193,20 @@ if (process.argv.includes('--materialize') && process.argv.includes('--force') &
   }
 }
 
+// モンスターの小さい版を作る(元の立ち絵が変わったときだけ作り直す)。一覧を images-ally.js に書くので、
+// ?v= を打つ stamp-version と、事前ダウンロードの一覧(asset-manifest)より前に置く(2026-10-27 オート無限周回のメモリ対策)
+{
+  const { spawnSync } = require('child_process');
+  const t = spawnSync(process.execPath, [path.join(__dirname, 'image', 'make-monster-thumbs.js')], { encoding: 'utf8' });
+  if (t.status !== 0) { process.stderr.write(t.stderr || t.stdout || ''); process.exit(1); }
+  // 曲えらびのジャケットの小さい版も同じ所で作る(一覧を曲の共通部分に書く。2026-12-05 r1205-039)
+  const t2 = spawnSync(process.execPath, [path.join(__dirname, 'image', 'make-song-art-thumbs.js')], { encoding: 'utf8' });
+  if (t2.status !== 0) { process.stderr.write(t2.stderr || t2.stdout || ''); process.exit(1); }
+}
+
+// 曲別の正本・ジャケットから起動用一覧と検査用の全曲版を作る。CSS の入力もこの版にそろえる。
+require('./mode/song-files/build').run();
+
 // 見た目のCSS(tailwind.css)を、いまのソースから作り直す。
 // 中身が変わっていなければ何もしない(作るのに7秒かかるため)。
 // stamp-version はこのファイルのキャッシュキーを打つので、必ずその前に行う。
@@ -205,17 +220,6 @@ if (process.argv.includes('--materialize') && process.argv.includes('--force') &
   console.log(r.changed
     ? `tailwind.css を作り直しました(${Math.round(r.size / 1024)} KB / ${r.fingerprint})`
     : `tailwind.css は最新でした(${r.fingerprint})`);
-}
-
-// モンスターの小さい版を作る(元の立ち絵が変わったときだけ作り直す)。一覧を images-ally.js に書くので、
-// ?v= を打つ stamp-version と、事前ダウンロードの一覧(asset-manifest)より前に置く(2026-10-27 オート無限周回のメモリ対策)
-{
-  const { spawnSync } = require('child_process');
-  const t = spawnSync(process.execPath, [path.join(__dirname, 'image', 'make-monster-thumbs.js')], { encoding: 'utf8' });
-  if (t.status !== 0) { process.stderr.write(t.stderr || t.stdout || ''); process.exit(1); }
-  // 曲えらびのジャケットの小さい版も同じ所で作る(一覧を data/rhythm-mode.js に書く。2026-12-05 r1205-039)
-  const t2 = spawnSync(process.execPath, [path.join(__dirname, 'image', 'make-song-art-thumbs.js')], { encoding: 'utf8' });
-  if (t2.status !== 0) { process.stderr.write(t2.stderr || t2.stdout || ''); process.exit(1); }
 }
 
 // 助手とおしゃべりの材料(ヘルプの中身・助手の人柄)を、いまの data/help.js・data/assistants.js から作り直す。

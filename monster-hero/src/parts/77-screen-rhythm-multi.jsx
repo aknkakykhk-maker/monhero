@@ -3734,7 +3734,7 @@ function RhythmWatchLaneRoad({ chart, song = null, wide = false, onWaiting, onFa
       const jm = v.judged[v.focus] || null;
       const rect = travel.rect;
       if (camera && pos.known) camera.draw(host, vis, rect);
-      const ready = renderer.begin(rect, { nowMs: performance.now(), effect: settings.effectAmount, lightweight: settings.lightweightMode, maxDpr: 2, sizeScale: (Number(settings.noteSize) || 100) / 100, ...rhythmFxRenderOptions(settings) });
+      const ready = renderer.begin(rect, { hasSky: !eclipse || skyChart, nowMs: performance.now(), effect: settings.effectAmount, lightweight: settings.lightweightMode, maxDpr: 2, sizeScale: (Number(settings.noteSize) || 100) / 100, ...rhythmFxRenderOptions(settings) });
       let shown = null;
       if (ready && pos.known) {
         const horizon = vis + travelMs * (hasTable ? 4 : 1.2);
@@ -3756,8 +3756,15 @@ function RhythmWatchLaneRoad({ chart, song = null, wide = false, onWaiting, onFa
             if (fired.has(key)) return;
             fired.add(key);
             try {
-              const at = rhythmProjectLane(Number(n.lane) || 0, travel.hitY / h);
-              rhythmSpawnHitEffect(host, { centerRatio: at.center, widthRatio: at.width * (rhythmNoteIsWide(n) ? 2 : 1), judgment: RHYTHM_WATCH_JUDGMENT_VIEW[code].id, monster: !!rhythmNoteMonsterSlot(n), sky: skyChart && rhythmNoteSkyHeight(n) > 0, ...extra });
+              const atMs = extra.finish ? relMs : n.timeMs;
+              const y = travel.hitY / h;
+              const air = skyChart && (rhythmNoteSkyHeight(n) > 0 || rhythmSlideHasSky(n));
+              // 空中の板は譜面の幅を投影済み。幅広のときも光をもう一度2倍にしない。
+              const at = !air ? rhythmProjectLane(Number(n.lane) || 0, y)
+                : rhythmNoteIsSlide(n) ? rhythmProjectSlideSpan(extra.finish ? rhythmReleaseLane(n) : n.lane, n, y, atMs)
+                : rhythmNoteVisualSpan(n, n.lane, y, atMs);
+              const widthRatio = !air && rhythmNoteIsWide(n) ? at.width * 2 : at.width;
+              rhythmSpawnHitEffect(host, { centerRatio: at.center, widthRatio, judgment: RHYTHM_WATCH_JUDGMENT_VIEW[code].id, monster: !!rhythmNoteMonsterSlot(n), skyHeight: air ? rhythmNoteEffectHeight(n, true, atMs) : 0, ...extra });
             } catch (_) { /* 光が出せなくても流れは止めない */ }
           };
           if (hit && vis >= n.timeMs && vis - n.timeMs < 300) spawnHit(`${i}s`, { flick: n.type === 'FLICK' ? (n.flickDir === 'left' || n.flickDir === 'right' ? n.flickDir : 'up') : '' });
@@ -3776,7 +3783,7 @@ function RhythmWatchLaneRoad({ chart, song = null, wide = false, onWaiting, onFa
           const releaseProgress = 1 - (rhythmScrollPos(relMs, n.scrollGroup) - sNow(n.scrollGroup)) / travelMs;
           const releaseYpx = Math.round(travel.spawnY + rhythmProjectTravelProgress(releaseProgress) * travel.travelPx);
           const bodyPx = Math.max(0, yPx - releaseYpx);
-          const geo = rhythmNoteCanvasGeometry(n, yPx, n.lane, rect, noteH, hasBody ? releaseYpx : null, { chartNowMs: vis, visualTime: vis, travelMs, spawnY: travel.spawnY, travelPx: travel.travelPx, gpu: false }, hasBody ? bodyPx : 0);
+          const geo = rhythmNoteCanvasGeometry(n, yPx, n.lane, rect, noteH, hasBody ? releaseYpx : null, { chartNowMs: vis, visualTime: vis, travelMs, spawnY: travel.spawnY, travelPx: travel.travelPx, gpu: false, eclipse }, hasBody ? bodyPx : 0);
           const depthScale = Math.round((0.56 + geo.scale * 0.44) * 100) / 100;
           const brightness = Math.round((0.72 + geo.scale * 0.28) * 100) / 100;
           const passedUnknown = code < 0 && vis > n.timeMs + 80;
