@@ -1515,7 +1515,7 @@ const rhythmListenFlagWrite=(key,on)=>{try{if(typeof localStorage!=='undefined')
 const RhythmListenSongTitle=({song,difficulty,isLandscape,mv=null})=>{
   const ref=React.useRef(null);
   const text=`♪ ${rhythmSongFullName(song)}`;
-  const {fit,style}=useRhythmFitText(ref,{text,maxPx:isLandscape?13:14,minPx:9,lines:2});
+  const {fit,style}=useRhythmFitText(ref,{text,maxPx:isLandscape?13:14,minPx:9,lines:2,tighten:true});
   return <div data-rhythm-listen-songbox className="flex min-w-0 flex-1 flex-col items-start gap-1">
     <div ref={ref} data-rhythm-hud-song data-rhythm-listen-title-fit={fit.clip?'clip':`${fit.px}px/${fit.lines}`} className="block w-full min-w-0 font-black text-slate-100"
       style={{...style,lineHeight:'1.25',textShadow:'0 1px 4px rgba(2,6,23,.92)'}}>{text}</div>
@@ -1982,10 +1982,8 @@ const RhythmTapTest=({song,difficulty,settings:settingsIn,bestRecord,monsterEntr
   // 道とノーツは描画方式で、背景の絵は別の選択で決める。MVやクエスト専用の画面はそのまま。
   const eclipse=!listenMv&&!questBack&&rhythmEclipseOn(settings);
   const moonBackdrop=!listenMv&&!questBack&&rhythmMoonBackdrop(settings);
-  // 軽量・最小・動きを減らす設定・判定調整中は静止。端末が演出の自動調整に入った場合も傾きを外す。
-  const [eclipseStillByLoad,setEclipseStillByLoad]=useState(false);
-  const eclipseMove=eclipse&&!eclipseStillByLoad&&canvasNotes&&!calibrating&&(!lineAdjust||previewHands)&&
-    rhythmEclipseCanMove(settings)&&!(settings.autoEffectDown!==false&&effectCap>0);
+  // 自動調整の前の描画方式を使う。判定位置を合わせる画面は静止し、鑑賞・見本は演奏とそろえる。
+  const eclipseMove=eclipse&&canvasNotes&&!calibrating&&(!lineAdjust||previewHands)&&rhythmEclipseCanMove(settingsBase);
   const eclipseCam=useMemo(()=>eclipseMove?rhythmEclipseCamera(chart?.notes):null,[eclipseMove,chart]);
   const eclipseCamRef=useRef(null);eclipseCamRef.current=eclipseCam;
   React.useLayoutEffect(()=>eclipseCam?RHYTHM_VIEW_ROTATION.bindLaneCamera(eclipseCam):undefined,[eclipseCam]);
@@ -3278,13 +3276,9 @@ if(settingsLiveRef.current.autoEffectDown!==false&&stepEffectCapRef.current){con
     const lateNow=RHYTHM_TOUCH_BRIDGE.lateCount(),lateBurst=rhythmTouchFixOn('lateInputEffectDown')&&lateNow-(ae.late||0)>=RHYTHM_TOUCH_FIX_LATE_BURST;ae.late=lateNow;
     if(ae.settle>0)ae.settle--;
     else if(!qualityFirst&&((ae.frames>=RHYTHM_AUTO_QUALITY_MIN_FRAMES&&ae.slow/ae.frames>RHYTHM_AUTO_QUALITY_SLOW_RATIO)||lateBurst)){
-      // 標準の演出は最初から光などが切れていて、下げる段が残っていない。
-      // この場合も月蝕の傾きはこの演奏だけ止める。次の曲へ持ち越す段は変えない。
-      const capped=stepEffectCapRef.current(),stopCamera=!capped&&!!eclipseCamRef.current;
-      if(stopCamera){setEclipseStillByLoad(true);setEffectCapNotice(v=>v+1);}
-      if(capped||stopCamera){
+      if(stepEffectCapRef.current()){
         ae.settle=1;
-        RHYTHM_PERF.autoStep(lateBurst?'演出(タッチの遅れ)':'演出',stopCamera?'月蝕の傾き':RHYTHM_AUTO_EFFECT_STEP_LABELS[rhythmAutoEffectMemory.level-1]||'',ae.slow,ae.frames);
+        RHYTHM_PERF.autoStep(lateBurst?'演出(タッチの遅れ)':'演出',RHYTHM_AUTO_EFFECT_STEP_LABELS[rhythmAutoEffectMemory.level-1]||'',ae.slow,ae.frames);
       }
     }
     ae.start=frameNowMs;ae.frames=0;ae.slow=0;}}
