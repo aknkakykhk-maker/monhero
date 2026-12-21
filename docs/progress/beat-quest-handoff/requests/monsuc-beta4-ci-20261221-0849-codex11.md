@@ -1,4 +1,8 @@
-# 【担当が進行中】モンサクβ4 #10415、共通検査3件の切り分けと直しの担当
+# 【完了】モンサクβ4 #10415 共通検査3件
+
+対象は先端 f9b54664f92c633430587201e02290de8738bb69。[GitHubの再検査](https://github.com/aknkakykhk-maker/monhero/actions/runs/50712906667)で第2組を含む4組、ビルド、集計、配信比較、実行全体が成功しました。社長の決定「いま入れてから止める」で、[11:29の連絡](../president/20261221-1129-claude.md)のとおり窓口が11:28に[main df4b181a](https://github.com/aknkakykhk-maker/monhero/commit/df4b181a610db2ee4838e44ed11417735c1413b6)へマージしたことをGitHubで確認。リモートの作業枝は削除済み。順番表はマージ済みに更新（6c3729ad）。 3件は本PRで直りました。ナオシ係による重複作業は不要です。既存のプロフィール枠は別件で残っています。
+
+## 初回失敗時の記録
 
 同じ依頼 monsuc-beta4-20261220-codex11、コーデックス11、作業枝 codex-11-monsuc-beta4。基点 f798d4cb4ae06cf4c3bcf63c89c1701405fa6657、先端 ec0faa3417313d6651a9131c4c7194d396f543e8。[PR #10415](https://github.com/aknkakykhk-maker/monhero/pull/10415) の [第2組](https://github.com/aknkakykhk-maker/monhero/actions/runs/50695622673/job/156432604752) が失敗。ビルド・第1・3・4組と配信比較は合格。全体は失敗、順番表で保留。ミハリと本番SQLの確認は別途依頼済み。
 
