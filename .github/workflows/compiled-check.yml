@@ -151,9 +151,8 @@ jobs:
           # 配るのは index.html と monster-hero/ だけ。ゲームが読む画像・音は
           # 必ず monster-hero/ の下に置くこと。tools/ から1枚ずつコピーする方式は
           # 書き足し忘れに気づけず、実際にパンドラの染色マスクが本番だけ404になった。
-          mkdir _site
-          cp index.html _site/
-          cp -a monster-hero _site/
+          # 写すのは配る物の一覧(site-proof.js の listSite)だけ。編集元 src/ と読まれない debug の JSON は配らない(公開物を 1GB の上限より小さくする)
+          node tools/site-proof.js stage _site
           node tools/site-proof.js compare "$RUNNER_TEMP/release.site" _site
       - name: Upload GitHub Pages artifact
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'

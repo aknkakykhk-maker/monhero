@@ -16,7 +16,9 @@ function verifyInputs() {
   assert.equal(unexpected.length,0,'生成物が記録されています '+unexpected.slice(0,5).join(' / '));
   assert.ok(git('ls-files','--',clock.template).trim(),'手書きHTMLがありません');
   // 未登録の素材が混ざると、普段の git diff だけでは見つからない。
-  const expected = new Set([...tracked,...generatedFiles(root)]);
+  // 公開しない物(src・読まれない debug の JSON)は、配信の一覧と同じく数えない
+  const {unpublished} = require('./site-proof');
+  const expected = new Set([...tracked,...generatedFiles(root)].filter(f=>!unpublished(f)));
   const actual = require('./site-proof').listSite(root);
   const extra = actual.filter(f=>!expected.delete(f));
   assert.ok(!expected.size && !extra.length,'配信の過不足 '+[...expected,...extra].slice(0,8).join(' / '));
