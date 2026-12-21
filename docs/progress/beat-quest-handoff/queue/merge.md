@@ -82,7 +82,7 @@
 | beyond-falling-sky-20261220 | マージ係2(クロード・窓口の指示でテンポくんから引受) | claude/song-beyond-the-falling-sky | a4b40321d2 | 2026-12-20 | 2026-12-21 21:51 | 処理中 | [#10391](https://github.com/aknkakykhk-maker/monhero/pull/10391) | 曲の分け(song-loading)は保留で PR が21:50までに出なかったので #10391 を先に(窓口の判断)。最新 main f2700354 に取り込み済み・CI 待ち |
 | deinos-hell-exceptions-20261221-hq | マージ係2(窓口が出した PR・窓口の指示) | claude/deinos-hell-exceptions | 4ae4deb4b9053624931845b87472678853d8efe7 | 2026-12-21 21:09 | 2026-12-21 21:24 | マージ済み | [#10432](https://github.com/aknkakykhk-maker/monhero/pull/10432) | main f270035439cf0007590138fed1d326a7e02c700d。CI 全件成功・ミハリ不要 |
 | beat-lane-shade-20261221 | カゲくん(クロード・ビート部) | claude/beat-lane-underlay | 80f5cc021f14336b1d9c3d7bae257c8fcd702cd1 | 2026-12-21 21:50 | 2026-12-21 21:50 | 取下げ | 未作成 | 窓口の指示で取りやめ(黒い円は背景の絵の直しとして、ぽっけへ回す)。PRは作っていない |
-| main-red-cross-total-20261221-naoshi | ナオシ係(クロード・本社・main の赤い検査の直し) | claude/split-cross-total | 9972be6470a241c9cf9da88dc1bc1ca339bc7127 | 2026-12-21 21:51 | 2026-12-21 21:51 | 準備済み | 未作成 | #10431 で分けたクロスの検査が CI で時間切れ → 3組に分けた(各1〜2分・組ごとに判定で厳しくなる)。手元 430本 OK |
+| main-red-cross-total-20261221-naoshi | ナオシ係(クロード・本社・main の赤い検査の直し) | claude/split-cross-total | 9972be6470a241c9cf9da88dc1bc1ca339bc7127 | 2026-12-21 21:51 | 2026-12-21 21:51 | 準備済み | [#10433](https://github.com/aknkakykhk-maker/monhero/pull/10433) | #10431 で分けたクロスの検査が CI で時間切れ → 3組に分けた(各1〜2分・組ごとに判定で厳しくなる)。手元 430本 OK |
 
 ## 12月22日朝の切り替えに備えた控え（コーデックス12）
 
