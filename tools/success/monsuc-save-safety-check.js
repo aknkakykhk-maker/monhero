@@ -254,6 +254,17 @@ const checkRetire = async () => {
     env.store[META] = { v: 1, retired: 1, best: {} }; env.store[BOX] = { v: 1, cap: 100, mons: Array.from({ length: 100 }, (_, i) => ({ id: `m${i}`, species: 'Mocchi' })), memory: [] };
     const r = await R.msxR3Retire(run, s, ev, [], false);
     ok(r.full && env.store[META].retired === 1, 'a: 保存枠がいっぱいなら成績も書かない'); }
+  // β4(2026-12-21 一旦取り下げ・r1221-001)で始めた途中の育成: 芯で開き直しても rankBeta 4 のまま。引退させても今の版の best・best3 を書き換えない
+  { const { load } = require('./load.js'); const SUC = (load().SUC || load());
+    const b4 = { ...SUC.newRun({ id: 'b4', species: 'Mocchi', aid: 'kiki', team: [] }), rankBeta: 4, afit: 1 };
+    const back = SUC.restore(JSON.parse(JSON.stringify(b4)));
+    ok(back && back.rankBeta === 4, `a: β4 の途中の育成を開き直しても rankBeta 4 のまま(${back && back.rankBeta})`);
+    const env = makeEnv(); const R = makeRetire(env, { n: 0 });
+    const best0 = { Mocchi: { power: 3000, rank: 'E', id: 'old' } }; const best30 = [{ id: 'old', power: 3000, rank: 'E', species: 'Mocchi', nick: '', at: 1 }];
+    env.store[META] = { v: 1, retired: 2, best: clone(best0), best3: clone(best30) };
+    const r = await R.msxR3Retire({ ...run, id: 'b4' }, { ...s, rankBeta: back.rankBeta }, ev, [], false);
+    ok(r.ok && env.store[META].retired === 3, 'a: β4 の育成も引退はふだんどおり数える');
+    ok(JSON.stringify(env.store[META].best) === JSON.stringify(best0) && JSON.stringify(env.store[META].best3) === JSON.stringify(best30), 'a: β4 の育成の引退は、今の版の best・best3 を書き換えない'); }
 };
 
 (async () => {

@@ -18,34 +18,9 @@ const MSX_ARC_CSS = `
 .msx .r3 .arc-foe small{display:block;font-size:10px;color:#fbcfe8;font-weight:800}
 .msx .r3 .arc-foe .why{margin-top:3px;font-size:10.5px;color:#fde047;font-weight:900;white-space:nowrap;line-height:1.3}
 .msx .r3 .arc-foe .why small{display:block;font-size:10px;color:#e2e8f0;font-weight:800}
-/* 会話の高さを絵と分離。横は本文だけを送る。 */
-.msx .arc-book{display:flex;flex-direction:column;flex:1 1 0;min-height:0;padding:4px 10px 8px;gap:6px}
-.msx .arc-nav{display:grid;grid-template-columns:76px 1fr 76px;gap:6px;align-items:center;text-align:center;color:#ffe29c;font-size:16px}
-.msx .arc-nav b{grid-column:2}
-.msx .arc-nav button{min-height:44px;background:#2b3348;color:#fff;font-size:13px;font-weight:900;border-radius:12px;border:1px solid #656389;box-shadow:0 2px 0 #0b0920}
-.msx .arc-nav button:disabled{visibility:hidden}
-.msx .arc-stage{display:flex;flex-direction:column;flex:1 1 0;min-height:0;gap:6px}
-.msx .arc-picture{position:relative;flex:1 1 0;min-height:0;overflow:hidden;border-radius:14px;display:flex;flex-direction:column;background:#1e1a36}
-.msx .arc-bg{position:absolute;inset:0;height:100%;width:100%;object-fit:cover}
-.msx .arc-picture h2{position:relative;flex:none;color:#ffedb8;background:#191432d9;text-align:center;font-size:20px;line-height:1.4;font-weight:900;padding:8px;margin:0}
-.msx .arc-picture h2 small{font-size:13px;margin-left:8px;white-space:nowrap}
-.msx .arc-pair{flex:1 1 0;min-height:0;position:relative}
-.msx .arc-child,.msx .arc-helper{position:absolute;object-fit:contain;filter:drop-shadow(0 4px 4px #10092366)}
-.msx .arc-helper{height:94%;width:62%;right:1%;bottom:3%;object-position:center}
-.msx .arc-child{z-index:1;left:1%;bottom:21%;height:54%;width:46%}
-.msx [data-msx-arc-end="bad"] .arc-child,.msx [data-msx-arc-party] .arc-child{bottom:7%;object-position:center bottom}
-.msx .arc-text{display:flex;flex-direction:column;gap:6px;flex:none;max-height:52%}
-.msx .arc-dialog{min-height:0;height:146px;overflow-y:auto;overflow-wrap:anywhere;overscroll-behavior:contain;text-align:left;color:#211c41;background:#fffaed;border:2px solid #fb923c;border-radius:14px;padding:8px 12px;font-weight:700;font-size:16px;line-height:1.5}
-.msx .arc-dialog b{display:flex;justify-content:space-between;align-items:center;font-weight:900;color:#912d0b;margin-bottom:4px}
-.msx .arc-dialog small{font-size:11px;white-space:nowrap}
-.msx .arc-text button{text-align:center;flex:none;min-height:50px;border:1px solid #ffe4af;background:linear-gradient(#ffbc64,#ff9d3c);color:#301500;font-size:16px;font-weight:900;box-shadow:0 3px 0 #9a3412;border-radius:12px}
-.msx .arc-book button:active{transform:translateY(2px);box-shadow:none}
-.msx.s320 .arc-dialog{height:130px;font-size:13px}
-.msx.land .arc-stage{flex-direction:row}
-.msx.land .arc-text{flex:1 1 0;max-height:none;min-width:0}
-.msx.land .arc-dialog{flex:1 1 0;height:auto}
-@media(prefers-reduced-motion:no-preference){.msx .arc-pair{animation:arcIn .32s ease-out both}}
-@keyframes arcIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.msx .r3 .arc-party{position:absolute;left:0;right:0;top:20%;text-align:center}
+.msx .r3 .arc-party b{display:inline-block;background:linear-gradient(90deg,#f472b6,#fb923c);border-radius:99px;padding:6px 18px;font-size:20px;font-weight:900;color:#fff;box-shadow:0 0 20px #fb923c99}
+.msx .r3 .arc-party small{display:block;margin-top:6px;font-size:12px;font-weight:900;color:#fde047;text-shadow:0 1px 0 #000}
 .msx .r3 .arc-petal{position:absolute;top:-12%;font-size:20px;animation:arcFall linear infinite;pointer-events:none}
 @keyframes arcFall{0%{transform:translateY(0) rotate(0)}100%{transform:translateY(130vh) rotate(540deg)}}
 .msx .r3 .arc-photo{position:absolute;left:50%;top:6%;width:72%;transform:translateX(-50%) rotate(-3deg);background:#fff;padding:8px 8px 26px;border-radius:4px;box-shadow:0 10px 30px #000a;animation:arcPhoto 1.2s ease-out both}
@@ -55,6 +30,9 @@ const MSX_ARC_CSS = `
 @keyframes arcPhoto{0%{opacity:0;transform:translateX(-50%) scale(1.4) rotate(6deg)}60%{opacity:1}100%{opacity:1;transform:translateX(-50%) scale(1) rotate(-3deg)}}
 .msx .r3 .arc-flash{position:absolute;inset:0;background:#fff;animation:arcFlash .9s ease-out both;pointer-events:none}
 @keyframes arcFlash{0%{opacity:.95}100%{opacity:0}}
+.msx .r3 .arc-end{position:absolute;left:0;right:0;top:5%;text-align:center;font-size:30px;font-weight:900;letter-spacing:.08em;color:#fde047;-webkit-text-stroke:1.5px #9a3412;text-shadow:0 3px 0 #9a3412,0 0 22px #fb923c}
+.msx .r3 .arc-end.bad{color:#bfdbfe;-webkit-text-stroke:1.5px #1e3a8a;text-shadow:0 3px 0 #1e3a8a,0 0 18px #60a5fa}
+.msx .r3 .arc-end small{display:block;font-size:12px;letter-spacing:0;-webkit-text-stroke:0;color:#fff;text-shadow:0 1px 0 #000;margin-top:4px}
 .msx .arc-out{display:none}
 .msx.land .v-body>.v-talk.arc-out{display:block;position:relative;left:auto;right:auto;bottom:auto;margin-top:16px;grid-column:2}
 .msx.land .v-scene .v-talk.arc-in{display:none}
@@ -130,68 +108,12 @@ function MsxArcPick({ run, v, ev, onPause, ctx, bondLv, opp, round, onDone }) {
     bg="images/success/scenes/venue-summit.png" top={top} fallback={`${foe}と戦うよ。いってらっしゃい！`} doneText="⚔ 試合へ" onDone={onDone}/>;
 }
 
-// 試合後の会話、表彰・帰り道とお祝い。戻れるのは同じ場面の中だけ。
-// 負けたときも最初の約束を見返す。超グッドは台本に回想と専用の記念写真がある。
-function MsxArcBook({ run, lines, fallback, title, bg, memory, end, party, bonus, doneText = '次へ ▶', onDone }) {
-  const aid = run.s.aid;
-  const [page, setPage] = useState(0);
-  const [art, setArt] = useState(false);
-  const all = lines.length ? lines : [{ who: aid, t: fallback }];
-  const pages = memory ? [memory, ...all] : all;
-  const i = Math.min(page, pages.length - 1);
-  const line = pages[i];
-  const past = memory && i === 0;
-  const speech = line.who === 'narr' ? null : line.who === 'mon' ? run.nick : msxAidName(line.who);
-  const ex = line.e || (pages.slice(0, i).reverse().find(l => l !== memory && l.who === aid && l.e) || {}).e ||
-    (end === 'bad' ? 'troubled' : 'happy');
-  const last = i === pages.length - 1;
-  return <section className={`arc-book${art ? ' art' : ''}`} data-msx-arc-talk data-msx-arc-end={end} data-msx-arc-party={party}>
-    <style>{MSX_ARC_CSS}</style>
-    <div className="arc-nav">
-      {art ? null : <button type="button" data-mh-back={i === 0 ? 'off' : ''} data-msx-arc-prev disabled={i === 0} onClick={() => setPage(i - 1)}>前へ</button>}
-      <b>{msxAidName(aid)}編</b>
-      <button type="button" data-msx-arc-art aria-pressed={art} onClick={() => setArt(!art)}>{art ? '文を戻す' : '絵だけ'}</button>
-    </div>
-    <div className="arc-stage">
-      <div className="arc-picture">
-        <img className="arc-bg" src={past ? memory.bg : bg} alt=""/>
-        {!art && <h2>{past ? 'あの日の約束' : title}{party && <small>全能力 +{bonus}</small>}</h2>}
-        <div className="arc-pair">
-          <MsxMonArt run={run} className="arc-child" noPeak/>
-          <img className="arc-helper" src={msxArcFullBody(aid, ex)} alt={msxAidName(aid)}/>
-        </div>
-      </div>
-      {!art && <div className="arc-text">
-        <div className="arc-dialog" key={i} aria-live="polite" aria-atomic="true">
-          <b>{speech || (end === 'bad' ? '帰り道' : end ? '表彰台' : title)}<small>{i + 1} / {pages.length}</small></b>
-          <div data-msx-arc-line>{line.t}</div>
-        </div>
-        <button type="button" data-msx-arc-next onClick={() => last ? onDone() : setPage(i + 1)}>{last ? doneText : '次へ ▶'}</button>
-      </div>}
-    </div>
-  </section>;
-}
-
-// 第1話で実際に聞いた台詞を台本の仲良し度別の表現で読む。台本が無い旧データでは差し込まない。
-const msxArcMemory = (s, ctx, bondLv) => {
-  if (!s.astory || !(s.astory.ep >= 1)) return null;
-  const opening = msxArcLines(`scn.${s.aid}.ep1`, ctx, bondLv).filter(l => l.who === s.aid);
-  const start = {
-    mua: [opening[0], 'images/story-bg/bq0_town_morning.jpg'],
-    atsu: [opening[1], 'images/success/arena/arena-hero.png'],
-    kiki: [opening[1], 'images/story-bg/bq_great_rock.jpg'],
-  }[s.aid];
-  if (!start || !start[0]) return null;
-  const bg = typeof msxStoryPlace === 'function' ? msxStoryPlace(s.aid, 1, 0, 3)[1] : start[1];
-  return { ...start[0], bg };
-};
-
 // ヒーローズファイナル: 試合のあとの掛け合い
 function MsxArcAfter({ run, v, ev, onPause, ctx, bondLv, after, onDone }) {
   const s = run.s;
   const lines = msxArcScene(msxSuc.SUC, s.aid, after.round, after.pick, after.won ? 'win' : 'lose', ctx, bondLv, { rival: after.foe });
   useSuccessSceneAfterOnce(msxArcEndingScene(s), { season: msxCalendar(s.turn).season }); // 最後の試合のあとならエンディングの曲へ(r1115-091)
-  return <MsxArcBook run={run} lines={lines} title={after.won ? '試合のあとで' : 'くやしい夜'}
+  return <MsxArcTalk run={run} v={v} ev={ev} onPause={onPause} aid={s.aid} lines={lines} head={after.won ? '試合のあとで' : 'くやしい夜'} dark={!after.won}
     bg={after.won ? 'images/success/scenes/venue-summit.png' : 'images/story-bg/monhero_plaza_evening.jpg'} fallback={after.won ? '勝ったね！' : 'おつかれさま…'} onDone={onDone}/>;
 }
 
@@ -242,17 +164,15 @@ function MsxArcEnding({ run, setRun, v, ev, onPause, ctx, bondLv }) {
   const E = MSX_ARC_END[kind] || MSX_ARC_END.good;
   if (step === 0) {
     const lines = msxArcLines(`scn.${s.aid}.end.${kind}`, ctx, bondLv);
-    const memory = kind === 'super' ? null : msxArcMemory(s, ctx, bondLv);
-    return <MsxArcBook run={run} lines={lines} bg={E.bg} end={kind} title={E.name} memory={memory}
-      fallback="ここまで、ほんとにおつかれさま！" doneText={parties.length ? (kind === 'bad' ? 'おつかれさま会へ ▶' : 'お祝いへ ▶') : '引退へ ▶'} onDone={goNext}/>;
+    const top = <div className={`arc-end ${kind === 'bad' ? 'bad' : ''}`} data-msx-arc-end={kind}>{E.name}<small>{msxAidName(s.aid)}編・{E.sub}</small></div>;
+    return <MsxArcTalk run={run} v={v} ev={ev} onPause={onPause} aid={s.aid} lines={lines} bg={E.bg} dark={kind === 'bad'} top={top} fallback="ここまで、ほんとにおつかれさま！" doneText={parties.length ? '🎉 お祝いへ ▶' : '引退へ ▶'} onDone={goNext}/>;
   }
   if (step <= parties.length) {
     const i = step - 1; const n = parties[i];
     const lines = msxArcLines(`scn.${s.aid}.party.${kind}${i + 1}`, ctx, bondLv);
-    const title = (MSX_ARC_PARTY[kind] || [])[i] || 'お祝い';
-    return <MsxArcBook key={step} run={run} lines={lines} title={title} bonus={n} party={`${kind}${i + 1}`}
-      bg="images/story-bg/monhero_plaza_evening.jpg" fallback={kind === 'bad' ? 'おつかれさま！' : 'おめでとう！'}
-      doneText={step < parties.length ? '次のお祝い ▶' : kind === 'super' ? '記念写真へ ▶' : '引退へ ▶'} onDone={goNext}/>;
+    const top = <div className="arc-party" data-msx-arc-party={`${kind}${i + 1}`}><b>🎉 {(MSX_ARC_PARTY[kind] || [])[i] || 'お祝い'}</b><small>全能力 +{n}</small></div>;
+    return <MsxArcTalk key={`p${step}`} run={run} v={v} ev={ev} onPause={onPause} aid={s.aid} lines={lines} bg="images/story-bg/monhero_plaza_evening.jpg" top={top}
+      fallback="おめでとう！" doneText={step < parties.length ? '🎉 次のお祝い ▶' : kind === 'super' ? '📸 さいごに ▶' : '引退へ ▶'} onDone={goNext}/>;
   }
   return <MsxArcSpecial run={run} v={v} ev={ev} onPause={onPause} ctx={ctx} bondLv={bondLv} onDone={finish}/>;
 }
