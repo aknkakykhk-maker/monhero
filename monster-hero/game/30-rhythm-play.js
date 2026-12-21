@@ -3015,7 +3015,8 @@ const RhythmListenSongTitle = ({
     text,
     maxPx: isLandscape ? 13 : 14,
     minPx: 9,
-    lines: 2
+    lines: 2,
+    tighten: true
   });
   return React.createElement("div", {
     "data-rhythm-listen-songbox": true,

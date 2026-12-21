@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 70f8577d103675f6
+// generated-sha256: 930d5854bdd2ed08
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -29184,13 +29184,15 @@ const RhythmLyricZoomView=({src,onClose,label='歌詞カード'})=>{
 //   ① 1行のまま maxPx → minPx まで1pxずつ小さくする / ② 入らなければ lines 行まで折る(また maxPx から小さくする)
 //   ③ それでも入らないときだけ、最後の行を「…」にする(本当に収まらないとき)
 // 測り直すのは、文字・置き場所の幅・高さが変わったとき。字の大きさは要素の style に直に入れる(描き直しを待たない)
-const useRhythmFitText=(ref,{text,maxPx,minPx,lines=2,maxH=0})=>{
+const useRhythmFitText=(ref,{text,maxPx,minPx,lines=2,maxH=0,tighten=false})=>{
   const [fit,setFit]=React.useState({px:maxPx,lines:1,clip:false});
   const measure=React.useCallback(()=>{
     const el=ref.current;
     if(!el||!el.clientWidth)return;
     const keep={fontSize:el.style.fontSize,whiteSpace:el.style.whiteSpace,clamp:el.style.webkitLineClamp,display:el.style.display};
     const restore=()=>{el.style.fontSize=keep.fontSize;el.style.whiteSpace=keep.whiteSpace;el.style.webkitLineClamp=keep.clamp;el.style.display=keep.display;};
+    const spacing=el.style.letterSpacing;
+    if(tighten&&spacing)el.style.letterSpacing='';
     el.style.webkitLineClamp='unset';el.style.display='block';
     const fits=(px,n)=>{
       el.style.fontSize=`${px}px`;
@@ -29202,10 +29204,19 @@ const useRhythmFitText=(ref,{text,maxPx,minPx,lines=2,maxH=0})=>{
     for(let n=1;n<=Math.max(1,lines)&&!found;n++){
       for(let px=maxPx;px>=minPx;px--){if(fits(px,n)){found={px,lines:n,clip:false};break;}}
     }
+    // 鑑賞の長い曲名が最小の字でも2行に収まらないときだけ、字の間を少し詰める。
+    // 曲や幅が変わったときは上で間隔を戻してから測り、収まる曲の字は変えない。
+    if(!found&&tighten&&lines>1){
+      for(const gap of ['-0.02em','-0.04em','-0.05em']){
+        el.style.letterSpacing=gap;
+        if(fits(minPx,lines)){found={px:minPx,lines,clip:false,gap};break;}
+      }
+    }
+    if(tighten)el.style.letterSpacing=spacing;
     restore();
     const next=found||{px:minPx,lines:Math.max(1,lines),clip:true};
-    setFit(prev=>prev.px===next.px&&prev.lines===next.lines&&prev.clip===next.clip?prev:next);
-  },[ref,maxPx,minPx,lines,maxH]);
+    setFit(prev=>prev.px===next.px&&prev.lines===next.lines&&prev.clip===next.clip&&prev.gap===next.gap?prev:next);
+  },[ref,maxPx,minPx,lines,maxH,tighten]);
   React.useLayoutEffect(()=>{measure();},[measure,text]);
   useEffect(()=>{
     const el=ref.current;
@@ -29218,6 +29229,7 @@ const useRhythmFitText=(ref,{text,maxPx,minPx,lines=2,maxH=0})=>{
     return()=>ro.disconnect();
   },[measure]);
   const style={fontSize:`${fit.px}px`,whiteSpace:fit.lines===1?'nowrap':'normal',overflow:'hidden'};
+  if(fit.gap)style.letterSpacing=fit.gap;
   if(fit.clip){
     if(fit.lines===1)style.textOverflow='ellipsis';
     else{style.display='-webkit-box';style.WebkitBoxOrient='vertical';style.WebkitLineClamp=String(fit.lines);}
@@ -32652,7 +32664,7 @@ const rhythmListenFlagWrite=(key,on)=>{try{if(typeof localStorage!=='undefined')
 const RhythmListenSongTitle=({song,difficulty,isLandscape,mv=null})=>{
   const ref=React.useRef(null);
   const text=`♪ ${rhythmSongFullName(song)}`;
-  const {fit,style}=useRhythmFitText(ref,{text,maxPx:isLandscape?13:14,minPx:9,lines:2});
+  const {fit,style}=useRhythmFitText(ref,{text,maxPx:isLandscape?13:14,minPx:9,lines:2,tighten:true});
   return <div data-rhythm-listen-songbox className="flex min-w-0 flex-1 flex-col items-start gap-1">
     <div ref={ref} data-rhythm-hud-song data-rhythm-listen-title-fit={fit.clip?'clip':`${fit.px}px/${fit.lines}`} className="block w-full min-w-0 font-black text-slate-100"
       style={{...style,lineHeight:'1.25',textShadow:'0 1px 4px rgba(2,6,23,.92)'}}>{text}</div>

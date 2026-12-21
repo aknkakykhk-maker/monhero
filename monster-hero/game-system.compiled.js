@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 9f51ed6c3617895f
+// source-sha256: 0366aed7dbfeb8bd
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -47009,7 +47009,8 @@ const useRhythmFitText = (ref, {
   maxPx,
   minPx,
   lines = 2,
-  maxH = 0
+  maxH = 0,
+  tighten = false
 }) => {
   const [fit, setFit] = React.useState({
     px: maxPx,
@@ -47031,6 +47032,8 @@ const useRhythmFitText = (ref, {
       el.style.webkitLineClamp = keep.clamp;
       el.style.display = keep.display;
     };
+    const spacing = el.style.letterSpacing;
+    if (tighten && spacing) el.style.letterSpacing = '';
     el.style.webkitLineClamp = 'unset';
     el.style.display = 'block';
     const fits = (px, n) => {
@@ -47052,14 +47055,29 @@ const useRhythmFitText = (ref, {
         }
       }
     }
+    if (!found && tighten && lines > 1) {
+      for (const gap of ['-0.02em', '-0.04em', '-0.05em']) {
+        el.style.letterSpacing = gap;
+        if (fits(minPx, lines)) {
+          found = {
+            px: minPx,
+            lines,
+            clip: false,
+            gap
+          };
+          break;
+        }
+      }
+    }
+    if (tighten) el.style.letterSpacing = spacing;
     restore();
     const next = found || {
       px: minPx,
       lines: Math.max(1, lines),
       clip: true
     };
-    setFit(prev => prev.px === next.px && prev.lines === next.lines && prev.clip === next.clip ? prev : next);
-  }, [ref, maxPx, minPx, lines, maxH]);
+    setFit(prev => prev.px === next.px && prev.lines === next.lines && prev.clip === next.clip && prev.gap === next.gap ? prev : next);
+  }, [ref, maxPx, minPx, lines, maxH, tighten]);
   React.useLayoutEffect(() => {
     measure();
   }, [measure, text]);
@@ -47083,6 +47101,7 @@ const useRhythmFitText = (ref, {
     whiteSpace: fit.lines === 1 ? 'nowrap' : 'normal',
     overflow: 'hidden'
   };
+  if (fit.gap) style.letterSpacing = fit.gap;
   if (fit.clip) {
     if (fit.lines === 1) style.textOverflow = 'ellipsis';else {
       style.display = '-webkit-box';
@@ -53856,7 +53875,8 @@ const RhythmListenSongTitle = ({
     text,
     maxPx: isLandscape ? 13 : 14,
     minPx: 9,
-    lines: 2
+    lines: 2,
+    tighten: true
   });
   return React.createElement("div", {
     "data-rhythm-listen-songbox": true,
