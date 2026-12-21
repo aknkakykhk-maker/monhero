@@ -224,8 +224,35 @@ jobs:
       matrix:
         shard: [1, 2, 3, 4]
     steps:
+      # 取ってくる段が毎回 5〜13 分かかっていた(全部の枝の、全部の履歴の中身)。2026-12-08 r1207-012 追記3 社長の選択で短くする:
+      # 履歴(コミットと木)は今までどおり全部取り、ファイルの中身(blob)は使うときだけ取る(git log・古い版を読む検査もそのまま動く)
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          filter: blob:none
+          # 依存関係の準備だけを先に始め、全素材がそろってから配信物を作る。
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /.gitattributes
+            /.gitignore
+            /tools/.gitignore
+            /tools/package.json
+            /tools/package-lock.json
+            /tools/repo/complete-checkout.sh
+            /tools/repo/ci-materials.txt
+            /tools/ci/shard-count.sh
+      # 文書と台帳だけの変更は2台で足りる(3・4台目は準備もせずに終わり、ほかの PR と公開に台を空ける)
+      - name: 使う台の数を決める
+        id: size
+        run: |
+          total="$(bash tools/ci/shard-count.sh "${{ github.event.pull_request.base.sha }}")"
+          echo "この PR は ${total} 台で回す(ここは ${{ matrix.shard }} 台目)"
+          echo "total=$total" >> "$GITHUB_OUTPUT"
+          if [ "${{ matrix.shard }}" -le "$total" ]; then echo "run=yes" >> "$GITHUB_OUTPUT"
+          else printf '{"idle":{"index":%s,"of":%s}}\n' "${{ matrix.shard }}" "$total" > wide-checks-shard-${{ matrix.shard }}.json; fi
       # 先に読み取り専用で一覧を取得し、PR のコードには認証情報を渡さない。
       - name: 比較用に main の修正依頼を取得
+        if: steps.size.outputs.run == 'yes'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -240,6 +267,7 @@ jobs:
       # 4台が必ず同じ回を選ぶよう、この PR の更新の10分前までの結果に限る(やり直しても変わらない)。fork の結果は使わない。
       # 1台だけ欠けると分け方が食い違うので、取れないときはここで止める(失敗した仕事だけやり直せば直る)。
       - name: 直近の検査の時間を取得
+        if: steps.size.outputs.run == 'yes'
         env:
           GH_TOKEN: ${{ github.token }}
           UPDATED: ${{ github.event.pull_request.updated_at }}
@@ -257,29 +285,15 @@ jobs:
           xargs -P 5 -I{} bash -c 'again one {}' < "$dir.ids"
           echo "読んだ回: $(ls "$dir" | wc -l) / 選んだ回: $(wc -l < "$dir.ids") / $(sha256sum "$dir.ids" | cut -c1-12)"
           test "$(ls "$dir" | wc -l)" = "$(wc -l < "$dir.ids")"
-      # 取ってくる段が毎回 5〜13 分かかっていた(全部の枝の、全部の履歴の中身)。2026-12-08 r1207-012 追記3 社長の選択で短くする:
-      # 履歴(コミットと木)は今までどおり全部取り、ファイルの中身(blob)は使うときだけ取る(git log・古い版を読む検査もそのまま動く)
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-          filter: blob:none
-          # 依存関係の準備だけを先に始め、全素材がそろってから配信物を作る。
-          sparse-checkout-cone-mode: false
-          sparse-checkout: |
-            /.gitattributes
-            /.gitignore
-            /tools/.gitignore
-            /tools/package.json
-            /tools/package-lock.json
-            /tools/repo/complete-checkout.sh
-            /tools/repo/ci-materials.txt
       - uses: actions/setup-node@v4
+        if: steps.size.outputs.run == 'yes'
         with:
           node-version: 22
           cache: npm
           cache-dependency-path: tools/package-lock.json
       # ブラウザと、それを動かす部品(apt)を残しておく(無いと取り寄せに 8〜12 分かかっていた・r1207-012 追記3)
       - name: Restore the browser and its system packages
+        if: steps.size.outputs.run == 'yes'
         uses: actions/cache@v4
         with:
           path: |
@@ -288,6 +302,7 @@ jobs:
           key: pw-apt-${{ runner.os }}-ffmpeg-${{ hashFiles('tools/package-lock.json') }}
           restore-keys: pw-apt-${{ runner.os }}-
       - name: Install tool dependencies with the browser
+        if: steps.size.outputs.run == 'yes'
         working-directory: tools
         run: |
           # 検査が読まない制作資料(約3.4GB)は取り寄せない。外す物の一覧は ci-materials.txt、見張りは repo/ci-materials-check.js
@@ -308,10 +323,12 @@ jobs:
           wait "$all_files"
       # 音量検査は新曲以外のPRと夜間でも選ばれる。配分前にすべての台で確かめる。
       - name: 音量検査に使う ffmpeg を確認
+        if: steps.size.outputs.run == 'yes'
         run: |
           command -v ffmpeg
           ffmpeg -version
       - name: この台で配信対象を組み立て、照合表を作成
+        if: steps.size.outputs.run == 'yes'
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: |
@@ -323,10 +340,11 @@ jobs:
           grep '比べる元' "$RUNNER_TEMP/base.log"
           node tools/site-release.js site-${{ matrix.shard }}.site
       - name: Run this shard of the checks the change selects
+        if: steps.size.outputs.run == 'yes'
         env:
           MH_MAIN_REPAIRS_FILE: ${{ runner.temp }}/main-repairs.json
           MH_CHECK_TIMES_DIR: ${{ runner.temp }}/check-times
-        run: node tools/run-checks.js --changed --full --fresh --base "${{ github.event.pull_request.base.sha }}" --shard ${{ matrix.shard }}/4 --json wide-checks-shard-${{ matrix.shard }}.json
+        run: node tools/run-checks.js --changed --full --fresh --base "${{ github.event.pull_request.base.sha }}" --shard ${{ matrix.shard }}/${{ steps.size.outputs.total }} --json wide-checks-shard-${{ matrix.shard }}.json
       - name: Keep the shard results
         if: always()
         uses: actions/upload-artifact@v4
