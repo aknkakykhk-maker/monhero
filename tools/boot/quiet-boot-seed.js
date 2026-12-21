@@ -142,7 +142,11 @@ const oneTimeNoticeSeed = () => ({ content: ONE_TIME_NOTICE_SCRIPT });
 // ★告知のidは更新履歴から読む(検査へ書き写すと、次の告知でまた止まる)
 const updateNoticeIds = () => {
   const changelog = fs.readFileSync(path.resolve(__dirname, '..', '..', 'monster-hero/data/changelog.js'), 'utf8');
-  return [...new Set(changelog.match(/update_notice_[A-Za-z0-9_]+/g) || [])];
+  // HOME に出る特別な案内の既読も同じ印に入る(クリスマス特別編の案内 XMAS_SPECIAL_HOME_NOTICE・79-screen-xmas-event.jsx)。
+  //   更新履歴に id が無いので本体から読む。漏れていると、重い時に遅れて出た案内が HOME のボタンを覆って検査が押せずに止まった
+  //   (2026-12-21 assistant-art-scenes-check の「HOME mua: 開けなかった」・#10391 の CI)
+  const homeNotices = [...partsSource().matchAll(/const [A-Z0-9_]+_HOME_NOTICE = '([^']+)'/g)].map((m) => m[1]);
+  return [...new Set([...(changelog.match(/update_notice_[A-Za-z0-9_]+/g) || []), ...homeNotices])];
 };
 const updateNoticeKey = () => {
   const src = fs.readFileSync(path.resolve(__dirname, '..', '..', 'monster-hero/src/parts/20-market-notices-help.jsx'), 'utf8');
