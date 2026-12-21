@@ -14,10 +14,10 @@
 'use strict';
 const { execFileSync } = require('node:child_process');
 const path = require('node:path');
+const { prCi } = require('./pr-ci');
 const { inspect, source } = require('./merge-queue');
 const ROOT = path.resolve(__dirname, '../..');
 const SLUG = 'aknkakykhk-maker/monhero';
-const CHECKS = ['build', 'wide-checks', ...[1, 2, 3, 4].map(n => `wide-checks-shard (${n})`)];
 const MAX = 5;
 // 1本ずつ入れる物
 const ALONE = [
@@ -66,9 +66,8 @@ function load(number, listed) {
   if (p.head.repo?.full_name !== SLUG || p.base.ref !== 'main') return { ...it, why: 'この場所の main 向けの PR ではない' };
   if (p.draft) return { ...it, why: '下書き' };
   if (listed && listed !== sha) return { ...it, why: '順番表の先端と違う' };
-  const runs = gh(`repos/${SLUG}/commits/${sha}/check-runs?per_page=100&filter=latest`).check_runs;
-  const bad = CHECKS.filter(name => { const r = runs.filter(x => x.name === name); return r.length !== 1 || r[0].conclusion !== 'success'; });
-  if (bad.length) return { ...it, why: `CI が全部成功していない: ${bad.join('・')}` };
+  const bad = prCi(gh, SLUG, sha);
+  if (bad) return { ...it, why: bad };
   git(['fetch', '-q', 'origin', sha]);
   const base = git(['merge-base', 'origin/main', sha]);
   return { ...it, ok: true, files: git(['diff', '--name-only', '--no-renames', '-z', base, sha]).split('\0').filter(Boolean) };

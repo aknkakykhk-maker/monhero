@@ -112,9 +112,12 @@ function parse(args) {
 }
 
 function main(args) {
+  // 受け取りの絵だけで main が進んだときに、通った CI の結果で入れてよいかを確かめる(--merge で通す)
+  if (args[0] === 'still') return require('./merge-still').main(args.slice(1));
   if (args.includes('--help') || args.includes('-h')) {
     console.log('node tools/team/merge-turn.js 操作 依頼ID 担当 記録 [--pr 番号] [--before-push PRの先端SHA] [--stopped] [--write]');
     console.log('ready 登録・準備の更新 / take 先頭を取る / refresh 送信前に先端を更新 / link PRを記録 / hold 停止して保留 / resume 末尾で再開 / done マージ済み');
+    console.log('still PR番号 [--merge] 受け取りの絵だけで main が進んだとき、通った CI の結果で入れてよいか確かめる(条件は merge-still.js)');
     console.log('--write のない時は確認だけ。PRの送信・検査・マージは行いません。');
     return;
   }
