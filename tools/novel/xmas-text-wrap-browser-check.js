@@ -21,7 +21,8 @@ void DATA_FILES;
 const http = require('http'), path = require('path'), fs = require('fs');
 const seeds = require(path.resolve(__dirname, '..', 'boot/quiet-boot-seed'));
 const ROOT = path.resolve(__dirname, '..', '..');
-const PORT = 8979;
+// 助手のお知らせの段は xmas-notice-wrap-browser-check.js が別のポートで回す(NV_PORT・2026-12-21)
+const PORT = Number(process.env.NV_PORT) || 8979;
 const VERBOSE = !!process.env.NV_WRAP_VERBOSE;
 const ONLY = process.env.NV_ONLY || '';
 // SHOT_DIR=<フォルダ> で、画面ごとに最初の1枚を撮る(直す前と後を並べる用)
@@ -324,6 +325,9 @@ const SCAN = () => {
       await ctx.close();
       }
       // ⑧ 助手のお知らせ(クリスマスのころの告知)。1件ずつ「まだ見ていない」にして HOME を開き、ページをめくりながら見る
+      //   お知らせ1件ごとに起動し直すので重い(全体の約2/3)。2026-12-21 から xmas-notice-wrap-browser-check.js(NV_NOTICE_ONLY=1)へ分けた
+      //   (1本で CI の 600秒を越えて時間切れ)。画面の文字の検査だけで回すときは見ない
+      if (process.env.NV_NOTICE_ONLY)
       for (const nid of NOTICE_IDS) {
         const c2 = await browser.newContext({ viewport: vp.viewport, hasTouch: true, isMobile: true, deviceScaleFactor: 1 });
         const p2 = await c2.newPage();

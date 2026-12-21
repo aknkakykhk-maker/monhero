@@ -206,7 +206,7 @@ if(critical.length&&force){
 const {measureEclipse,eclipseSummary}=require('./rhythm-eclipse-report.js');
 function reportEclipse(runtime,song){
   const {toRuntimeChart}=require('./rhythm-chart-review.js');
-  console.log('月蝕の傾き（'+(song?song.songId+'・反映後':'下書き')+'、横844×390、判定ラインは下から20%）');
+  console.log('月蝕の傾きと視点演出の目安（'+(song?song.songId+'・反映後':'下書き')+'、横844×390、判定ラインは下から20%）');
   for(const d of DIFFICULTIES){
     const chart=song?song.difficulties[d]:toRuntimeChart(charts[d],audio);
     console.log('  '+d.padEnd(7)+' '+eclipseSummary(measureEclipse(runtime,chart,song?.playDurationMs)));

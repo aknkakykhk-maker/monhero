@@ -8,7 +8,7 @@
 //  ③ まとまりのダウンロードで、全部が端末に入る。取り消すと途中で止まる。端末から消すと0件になる
 //  ④ アップデートの真似(絵を1枚差し替え、一覧の版を変える)で、古い版が消え、新しい中身が返る
 //  ⑤ OFFで SW が外れ、ためたものが消える
-//  ⑥ 保存データ(mh_* のうち事前ダウンロード専用キー以外)は最初から最後まで1文字も変わらない
+//  ⑥ 遊んだ時間の定期保存を端末分と合計で照合。ほかの保存値は従来どおり1文字ずつ比べる
 //
 // 配信は自前(ポート 8933。共有の 8899 とぶつけない)。差し替えの真似をするため、特定のパスだけ中身を入れ替えられる。
 const path = require('path');
@@ -21,6 +21,28 @@ const GAME = path.join(ROOT, 'monster-hero');
 const PORT = 8933;
 const BASE = `http://localhost:${PORT}/monster-hero/`;
 const OWN_KEY = 'mh_asset_prefetch_v1';
+const DEVICE_KEY = 'mhdev_playtime_device_v1';
+const TIME_KEY = 'mh_playtime_v1';
+const PLAYTIME_TICK_MS = 15000;
+
+// 定期保存は開き直すだけの対照でも発生する。発生の有無に関係なく必ず両方の記録を調べる。
+function playtimeChange(before, after, elapsed) {
+  const read = save => {
+    const values = new Map(JSON.parse(save));
+    return [JSON.parse(values.get(DEVICE_KEY)), JSON.parse(values.get(TIME_KEY))];
+  };
+  const [a, t] = read(before), [b, u] = read(after);
+  const ms = x => Number.isSafeInteger(x) && x >= 0;
+  const delta = b.ownMs - a.ownMs;
+  return {
+    device: typeof a.deviceId === 'string' && a.deviceId.length > 0 && ms(a.baseMs) && !!a.since && a.since === t.since &&
+      JSON.stringify({ ...a, ownMs: b.ownMs }) === JSON.stringify(b),
+    bounded: ms(a.ownMs) && ms(b.ownMs) && ms(delta) && elapsed >= 0 && delta <= elapsed + PLAYTIME_TICK_MS,
+    total: ms(t.totalMs) && ms(u.totalMs) && u.since === t.since && u.totalMs - t.totalMs === delta &&
+      (delta !== 0 || JSON.stringify(t) === JSON.stringify(u)),
+    delta
+  };
+}
 
 const results = [];
 const check = (name, ok, detail = '') => { results.push(!!ok); console.log(`  ${ok ? 'OK' : 'NG'}  ${name}${detail ? ' — ' + detail : ''}`); };
@@ -75,7 +97,13 @@ const waitFor = async (page, fn, arg, timeout = 120000) => page.waitForFunction(
 (async () => {
   const server = await serve();
   const browser = await chromium.launch(fs.existsSync('/opt/pw-browsers/chromium') ? { executablePath: '/opt/pw-browsers/chromium' } : {});
-  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'allow' });
+  // 初回の「数え始めた日」の確定を操作中の変化に混ぜず、既に時間の記録がある端末を使う。
+  // ダウンロードの設定は従来どおり初期値。端末IDはゲーム自身が作る。
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'allow',
+    storageState: { cookies: [], origins: [{ origin: new URL(BASE).origin, localStorage: [
+      { name: TIME_KEY, value: JSON.stringify({ totalMs: 5000, since: '2026-01-01' }) }
+    ] }] }
+  });
   const page = await context.newPage();
   const errors = [];
   page.on('pageerror', e => errors.push(String(e)));
@@ -98,6 +126,9 @@ const waitFor = async (page, fn, arg, timeout = 120000) => page.waitForFunction(
     const control1 = await snapshotSave();
     const diffKeys = (x, y) => { const a = new Map(JSON.parse(x)), b = new Map(JSON.parse(y)); return [...new Set([...a.keys(), ...b.keys()])].filter(k => a.get(k) !== b.get(k)); };
     const selfWritten = new Set(diffKeys(control0, control1));
+    selfWritten.delete(DEVICE_KEY);
+    selfWritten.delete(TIME_KEY);
+    const started = Date.now();
     const save0 = await snapshotSave();
 
     console.log('② ONで登録・ゲーム本体には手を出さない');
@@ -304,7 +335,13 @@ const waitFor = async (page, fn, arg, timeout = 120000) => page.waitForFunction(
 
     console.log('⑥ 保存データ');
     const save1 = await snapshotSave();
-    const diff = diffKeys(save0, save1).filter(k => !selfWritten.has(k));
+    const elapsed = Date.now() - started;
+    const time = playtimeChange(save0, save1, elapsed);
+    check('端末ID・元の時間・数え始めた日など、端末分の時間以外は同じ', time.device);
+    check('端末分の増加は経過時間に計測間隔1回を足した範囲内', time.bounded, `増加${time.delta}ms / 経過${elapsed}ms`);
+    check('合計の増加が端末分の増加と同じ', time.total);
+    const validTime = time.device && time.bounded && time.total;
+    const diff = diffKeys(save0, save1).filter(k => !selfWritten.has(k) && !(validTime && (k === DEVICE_KEY || k === TIME_KEY)));
     check('保存データ(事前ダウンロード専用キー・ゲームがひとりでに書くキー以外)が1文字も変わっていない', diff.length === 0,
       diff.length ? diff.join(',') : `ゲームがひとりでに書くキー: ${[...selfWritten].join(',') || 'なし'}`);
     check('ページで例外が出ていない', errors.length === 0, errors.slice(0, 2).join(' / '));

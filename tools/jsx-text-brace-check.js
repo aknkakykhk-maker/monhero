@@ -9,7 +9,7 @@
 const fs = require('fs');
 const path = require('path');
 const parser = require('@babel/parser');
-const traverse = require('@babel/traverse').default;
+const { traverseFast } = require('@babel/core').types;
 
 const root = path.resolve(__dirname, '..');
 const file = path.join(root, 'monster-hero/src/game-system.jsx');
@@ -21,15 +21,17 @@ const ast = parser.parse(source, {
 });
 
 const findings = [];
-traverse(ast, {
-  JSXText(p) {
-    const raw = p.node.value;
-    if (!/[{}]/.test(raw)) return;
-    const line = p.node.loc.start.line;
-    // その行の中身を、どこがおかしいか分かる形で残す
-    const around = source.split('\n')[line - 1].trim().slice(0, 120);
-    findings.push({ line, text: raw.trim().slice(0, 40), around });
-  },
+let sourceLines;
+// JSX の文字とその位置だけを読む。変数の宣言・参照情報は組み立てない。
+traverseFast(ast, node => {
+  if (node.type !== 'JSXText') return;
+  const raw = node.value;
+  if (!/[{}]/.test(raw)) return;
+  const line = node.loc.start.line;
+  // その行の中身を、どこがおかしいか分かる形で残す
+  sourceLines ??= source.split('\n');
+  const around = sourceLines[line - 1].trim().slice(0, 120);
+  findings.push({ line, text: raw.trim().slice(0, 40), around });
 });
 
 if (findings.length === 0) {
