@@ -152,6 +152,10 @@
 
 ## マージするとき(社長の合図のあと)にやること
 
-1. 上の文案を `changelog.js` の先頭へ(日時は `TZ=Asia/Tokyo date '+%Y-%m-%d %H:%M'`)。`node tools/changelog/song-art-notice-check.js`
-2. 公開の控えへ入れる: `rhythm-released-chart-lock-check.js` / `rhythm-released-play-notes-lock-check.js` / `rhythm-released-audio-lock-check.js` を `--update --reason "新曲 DEINOS PHAINEIN を公開"`。手の決まりの控えの HELL の行もこのとき入る
+1. 更新履歴はこの枝の `changelog.js` に入っている。日時を入れる時刻に直す(`TZ=Asia/Tokyo date '+%Y-%m-%d %H:%M'`)。`node tools/changelog/song-art-notice-check.js`
+2. 公開の控え: 譜面の控え(`rhythm-released-chart-lock.json`)は 2026-12-22 に6譜面ぶん入れた(合図の前に譜面を直すときは `--update` をやり直す)。遊ばれる形と音源の控え(`play-notes`・`audio`)は入れていない(`--update` すると、控えに無いほかの曲までまとめて入るため)
 3. ミハリ確認(値段=保存データに関わるので `gate` が「要る」)
+
+## 最新の main への合わせ直し(2026-12-22・検査係5)
+
+#10434 で譜面が曲ごとのファイルに分かれたので、この曲は `monster-hero/rhythm-charts/deinos_phainein.js` へ移した。譜面は作り直さず、目印の内側の行をそのまま移した。移す前と後で、全難易度(HELL を含む)のノーツの全項目・Lv.・拍・見せ場が一致し、ほかの曲は main のまま。
