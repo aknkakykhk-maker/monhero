@@ -72,8 +72,9 @@ async function main() {
     for (const d of ok) {
       const rel = path.relative(GAME, d.file).split(path.sep).join('/'), to = rel.replace(/\.png$/i, '.webp');
       const dst = path.join(GAME, to), keep = path.join(KEEP, rel);
-      if (fs.existsSync(dst)) throw Error('同じ名前の webp がもうあります ' + to);
-      if (fs.existsSync(keep) && !fs.readFileSync(keep).equals(fs.readFileSync(d.file))) throw Error('違う中身の元の絵がもうあります ' + keep);
+      // 絵の差し替え: 前にこの道具で替えた絵なら置き換える。前の元の png は、画素の指紋を付けた名前で残す
+      if (fs.existsSync(dst) && !ledger[rel]) throw Error('この道具で作っていない webp がもうあります ' + to);
+      if (fs.existsSync(keep) && !fs.readFileSync(keep).equals(fs.readFileSync(d.file))) fs.renameSync(keep, keep.replace(/(\.png)$/i, `.${ledger[rel] || 'old'}$1`));
       fs.writeFileSync(dst, d.out);
       fs.mkdirSync(path.dirname(keep), { recursive: true });
       fs.renameSync(d.file, keep);

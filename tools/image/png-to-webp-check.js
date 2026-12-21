@@ -2,7 +2,7 @@
 // 劣化なしの webp に替えた絵を見張る(tools/image/png-to-webp.js・2026-12-22)。
 //   ① 替え終わったフォルダ(DONE_DIRS)に、替えられる png が入っていない(新しい絵も同じ決まり)
 //   ② 配る webp の画素が、替えた時に控えた元の png の画素の指紋(png-to-webp.json)と全部同じ(透明な所の色も)
-//   ③ ゲームのコード・データに、もう無い png の道筋が残っていない(`…/face/${表情}.PNG` のように組み立てる書き方も)
+//   ③ ゲームのコード・データに、もう無い png の道筋が残っていない(`…/face/${表情}.PNG` のように組み立てる書き方も。assistantArtFile を通す物は webp に替わるので数えない)
 //   ④ 名前を組み立てて読む絵(助手とビートクエストのイチーカ)の、全部の表情の顔と全身がある
 'use strict';
 const fs = require('fs'), path = require('path');
@@ -30,7 +30,7 @@ const walk = dir => !fs.existsSync(dir) ? [] : fs.readdirSync(dir, { withFileTyp
 
   const gone = [];
   const re = new RegExp(`(?:${DONE_DIRS.join('|')})/[A-Za-z0-9_/.-]+?\\.png(?![A-Za-z0-9_])`, 'gi');
-  const built = new RegExp(`(?:${DONE_DIRS.join('|')})/[^\`\\n]*\\$\\{[^\`\\n]*\\.png(?=\`)`, 'gi');
+  const built = new RegExp(`(?<!assistantArtFile\\(\`)(?:${DONE_DIRS.join('|')})/[^\`\\n]*\\$\\{[^\`\\n]*\\.png(?=\`)`, 'gi');
   for (const f of [...walk(path.join(GAME, 'src', 'parts')), ...walk(path.join(GAME, 'data')), path.join(REPO, 'tools', 'site-source.html')]) {
     if (!/\.(jsx?|html)$/.test(f)) continue;
     const text = fs.readFileSync(f, 'utf8').replace(/^[ \t]*\/\/.*$/gm, '');
