@@ -35,6 +35,19 @@
 // 迷ったら「公開初日に遊ぶ人がこれを読んで意味が分かるか」で決める。
 const CHANGELOG = [
   {
+    date: "2026-12-21 23:00", type:'content', group:'rhythm', status:'new',
+    title:'ボス曲「DEINOS PHAINEIN」を追加しました',
+    image:'images/song-art/deinos-phainein.jpg?v=7f2d4667598f',
+    items:[
+      'モンヒロビートに「DEINOS PHAINEIN」（Blacklolita vs Juggernaut.）を追加しました。',
+      '鳴り止まない連打の中に、CHAIN SLIDE と空中のスライドが次々と流れてきます。',
+      'レベルは EASY Lv.9 ／ NORMAL Lv.12 ／ HARD Lv.19 ／ EXPERT Lv.29 ／ MASTER Lv.39 ／ HELL Lv.81 です。',
+      'ノーツ数は 358 ／ 433 ／ 569 ／ 713 ／ 782 ／ 1213 です。',
+      '曲選びの「ボス曲」かビートP交換所の「曲」から、ビートP500で購入できます。',
+    ],
+    assistantNotice:{ id:'update_notice_deinos_phainein_v1', type:'content' },
+  },
+  {
     date: "2026-12-21 12:53", type:'fix', group:'other', title:'特別編で、その場にいる人だけが床に立って出るようになりました', status:'new',
     items:[
       'クリスマス特別編『光の輪に花が咲くまで』で、その場にいない人の立ち絵が残らなくなり、立ち絵が背景の床や台に合わせて立つようになりました。',
