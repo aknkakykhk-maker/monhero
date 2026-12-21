@@ -89,6 +89,7 @@
 | monbee-lane-camera-20261221-1528-codex13 | コーデックス13 | codex/monbee-lane-camera-20261221-codex13 | 6896c8b952cf82ec8ec6ade7a8cf048880996759 | 2026-12-21 22:45 | 2026-12-21 22:45 | 準備済み | 未作成 | 月蝕の視点演出・譜面生成。影消しと軽量化の後に、この1コミットを検査係1・マージ係2へ。[引き継ぎ](../requests/monbee-eclipse-view-20261221-2245-codex13.md) |
 | main-red-multi-layout-20261221-naoshi | ナオシ係(クロード・本社・main の赤い検査の直し・マージ係2の依頼) | claude/fix-multi-layout-face | c97160cfc95deb4b6a704c27b28ba47436e1b1e7 | 2026-12-21 22:54 | 2026-12-21 23:05 | マージ済み | [#10438](https://github.com/aknkakykhk-maker/monhero/pull/10438) | マージ先 9672017127e8eafc0890f3a10fcf0816b1fb1266。モード選びの一言が狭い横画面で立ち絵の顔にかかるのを直した。CI 全件 success |
 | eclipse-bg-moved-20261221-pocke | 検査係2(クロード・ぽっけの絵を取り込み) | claude/eclipse-bg-pocke-1221 | (作業中) | 2026-12-21 22:56 | 2026-12-21 22:56 | 検査中 | 未作成 | ぽっけの tools/art-sources/rhythm-look/received/eclipse-moon-moved-20261221.png を eclipse.webp へ。更新履歴は 06:38 の月蝕の項目へまとめる |
+| monbee-eclipse-depth-20261221-2252-codex13 | コーデックス13 | codex/monbee-eclipse-depth-20261221-codex13 | acd84e51cb9c501a66b1fe737b6db112b0504bc7 | 2026-12-21 23:13 | 2026-12-21 23:13 | 準備済み | 未作成 | 月蝕の奥行き・タップとスライドの光・軽量化。視点演出の後、この1コミットを検査係1・マージ係2へ。[引き継ぎ](../requests/monbee-eclipse-depth-20261221-2252-codex13.md) |
 
 ## 12月22日朝の切り替えに備えた控え（コーデックス12）
 
