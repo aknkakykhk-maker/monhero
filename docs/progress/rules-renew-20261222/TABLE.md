@@ -158,5 +158,6 @@
 | 残り作業のページ | 台帳 | 聞く | 今も見ているか分からない。答えが出るまで残す | 人 | docs/rules/DECISIONS_NOW.md |
 | 「β公開待ち」の置き場 | 台帳 | やめる | β4 を取り下げた(r1221-001) | — | — |
 | 見回りは1本・動きが無ければ止める | 台帳・PATROL | 残す | 社長の決め | 人 | docs/rules/DECISIONS_NOW.md |
+| 手を動かす作業は原則チャッピーへ | 台帳 r1217-012 | 聞く | 12/18・12/21・12/22 の決めで変わったように見える。1枚には「見た目はぽっけへ」だけを載せた | 人 | docs/rules/DECISIONS_NOW.md |
 | 外の AI の分担と確かめ | 台帳(7行) | まとめる | 7行を6行に。呼び名と受け持ちは今の物だけ | 人 | docs/rules/DECISIONS_NOW.md |
 | 配り直しは固定の版で・配ったあと 400 を確かめる | EDGE_REDEPLOY | 残す | jsdelivr で落ちた | rules-index-check | docs/rules/EDGE_REDEPLOY.md |
