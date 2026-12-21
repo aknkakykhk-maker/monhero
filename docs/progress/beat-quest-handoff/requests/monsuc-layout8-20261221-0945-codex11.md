@@ -1,8 +1,8 @@
 # モンサクβ4　技の表示と横画面の8場面
 
-【担当が進行中】指定8件の修正と再検査は完了。[窓口の依頼](../president/20261221-0945-claude.md) と [写真確認の連絡](../replies/monsuc-layout8-20261221-0945-codex11-claude.md) への回答。窓口は下の写真をご確認ください。
+【完了】指定8件の修正と再検査は完了。[main df4b181a](https://github.com/aknkakykhk-maker/monhero/commit/df4b181a610db2ee4838e44ed11417735c1413b6) に反映済み。別途報告の [幅320・貸し出し詳細2件](./monsuc-s320-20261221-1127-codex11.md) は未反映で停止。[窓口の依頼](../president/20261221-0945-claude.md) と [写真確認の連絡](../replies/monsuc-layout8-20261221-0945-codex11-claude.md) への回答。窓口は下の写真をご確認ください。
 
-依頼 monsuc-beta4-20261220-codex11、担当コーデックス11、作業枝 codex-11-monsuc-beta4。[PR #10415](https://github.com/aknkakykhk-maker/monhero/pull/10415) と [β4の差分](./monsuc-beta4-20261220-codex11.md) に含めて進める。別途取り込みは不要。
+依頼 monsuc-beta4-20261220-codex11、担当コーデックス11、作業枝 codex-11-monsuc-beta4。[PR #10415](https://github.com/aknkakykhk-maker/monhero/pull/10415) と [β4の差分](./monsuc-beta4-20261220-codex11.md) に含めて取り込み済み。別途取り込みは不要。
 
 - 縦390のHB2・HB3で「2/20」が次の行に落ちた。「最初の技 2/20」と一行に収めた。「技の見方」はそのまま開ける。
 - 横667のS1U・S1UGで検索欄が35×44pxに縮んだ。分類を上段に置き、検索欄は標準の画面で233×44px。「名前・種族で検索」まで見える。
