@@ -22,8 +22,7 @@
 (function (root) {
   'use strict';
 
-  const VERSION = 10; // β4 から編成の上積みを調整。計算を変えたら上げる(ランキングの行に残る)。
-  const LEGACY_VERSION = 9; // β1〜3 は従来の計算。9 = 覚醒・超覚醒(2026-11-13)/8 = 修行の作り直し(技のランク1〜5・仕上がりで率・技ごとの外した回数・超修行。2026-11-13)/7 = 間合い適性を育成中に上げる(修行のくじ・間合いの自慢の大会・出来事。2026-11-13)/6 = 助手1人分のストーリー(固有イベント・相手えらび・エンディングとお祝い・2026-11-13)/2 = アシスト能力を第2版の表(段1〜5・数字)で効かせる(2026-11-12)/3 = 第2版のトレーニングに効く11種を足す/4 = いるだけ型(体力・ようす・編成の7つ)を足す/5 = いるだけ型(大会・出来事の8つ)を足す(2026-11-12)
+  const VERSION = 9;   // 計算を変えたら上げる(ランキングの行に残る)。9 = 覚醒・超覚醒(2026-11-13)/8 = 修行の作り直し(技のランク1〜5・仕上がりで率・技ごとの外した回数・超修行。2026-11-13)/7 = 間合い適性を育成中に上げる(修行のくじ・間合いの自慢の大会・出来事。2026-11-13)/6 = 助手1人分のストーリー(固有イベント・相手えらび・エンディングとお祝い・2026-11-13)/2 = アシスト能力を第2版の表(段1〜5・数字)で効かせる(2026-11-12)/3 = 第2版のトレーニングに効く11種を足す/4 = いるだけ型(体力・ようす・編成の7つ)を足す/5 = いるだけ型(大会・出来事の8つ)を足す(2026-11-12)
   const KEYS = ['life', 'pow', 'wise', 'hit', 'eva', 'tough'];
   const STAT_NAMES = Object.freeze({ life: 'ライフ', pow: 'ちから', wise: 'かしこさ', hit: '命中', eva: '回避', tough: '丈夫さ' });
   const STAT_MAX = 999;
@@ -244,9 +243,14 @@
   const LIN_APT_STAT = Object.freeze(['pow', 'hit', 'eva', 'wise']); // 距離適性を上げられないときに代わりに中アップする能力(零・近・中・遠)
   const LOTTERY = Object.freeze([{ key: 'self', p: 0.4 }, { key: 'rest', p: 0.25 }, { key: 'talk', p: 0.15 }, { key: 'tip', p: 0.1 }, { key: 'pal', p: 0.1 }]);
   const START_STAT_DIV = 25; // はじめの能力 = 1位の値 ÷ 25
-  // アシモンの相性。β3 は 999 を超える分を育てる種の得意3能力だけ 75% で数える(r1204-030)。
-  // β4 はその後、250 を超える分だけ半分にする(r1220-008)。元の子の能力・段・アシストは共通。
-  const FIT4_AT = 250;
+  // アシモン(編成の子)の効き方「相性(厳しめ)+ 合ったときの効き ×0.75」(r1126-109 追記4・6・7・8・10。β3 へ向けたバランス調整の試し・2026-11-29 クラフト)
+  //   編成の子の能力が次の子へ効く ①上限アップ ②トレーニングの能力の補正 ③はじめに受け継ぐ能力 の3か所で、
+  //   999 までは今のまま。999 を超えた分は「育てる子の得意な3能力(種の素質の上位3つ)」のときだけ ×0.85 で効く(ほかの能力は 999 で数える)。
+  //   6体すべてが得意と合う編成だけ1代の掛け算が 6×20%×0.85≈1.02 で伸び続け、回すだけはゆるやかに伸びる。天井・薄れは付けない(追記6・8)。
+  //   子の能力・表示・記録はそのまま(数え方だけ)。保存は増やさない。
+  //   ★既定は切: newRun に assistFit: true を渡したときだけ入り、そのときだけ育成に afit を持たせる。
+  //     渡さなければ育成の中身は今と1点も違わない(tools/success/monsuc-fit-check.js が前の芯と同じ種で突き合わせる)。
+  //     いまはデバッグの入口(デバッグ設定)からだけ入る。afit を持つ育成はランキングへ送らない(56-monsuc-rank.jsx)
   const FIT_AT = 999;
   // 体力のアシスト β3 の試し(2026-12-04 社長「効果を弱めた全てある状態で8とか12にするのは？」→ ②実際の育成の平均で −8 の版):
   //   回復を6体そろえると休まずに回り続けた(1回 −0.4・休み 0.1回)ので、💧トレ後回復・🩹体力消費ダウンの効き目そのものを ×0.28 にする
@@ -298,14 +302,10 @@
   const dscTech = (s, key) => { const d = dscOf(s); if (!d) return 0; return (dscTechKey(s, d.i) === key ? d.tk : 0) + (d.d2 && dscTechKey(s, d.d2.i) === key ? d.d2.tk : 0); };
   const dscMate = (s, i) => { const d = dscOf(s); if (!d || i === d.i) return 0; const t = dscTech(s, 'tough'); return t ? t * DSC_TECH.tough.mate : 0; };
   const ax3Pick = (s, ep) => { const a = ax3Of(s); return a && typeof a.c === 'string' ? a.c.charAt(ep - 1) : ''; }; // その話で選んだ 'a' / 'b'(見ていない・切 → '')
-  const FIT_MUL = 0.75;
-  // fit は相性なしなら null。編成の予測と実際の開始・練習・上限・修行で同じ値を渡す。
+  const FIT_MUL = 0.75; // 得意と合ったときの 999 超えの効き(r1126-109 追記10 で 0.85 → r1204-030 追記1 社長が 0.75 に。β3 の育成 afit の中だけで効く)
+  // fit … null(切)か { apt: 育てる子の得意な3能力 }
   const fitOf = (f) => (f && typeof f === 'object' && Array.isArray(f.apt) ? f : null);
-  const fitEff = (v, k, fit) => {
-    if (!fit) return v;
-    const x = v > FIT_AT ? FIT_AT + (fit.apt.includes(k) ? (v - FIT_AT) * FIT_MUL : 0) : v;
-    return fit.rankBeta === 4 && x > FIT4_AT ? FIT4_AT + (x - FIT4_AT) / 2 : x;
-  };
+  const fitEff = (v, k, fit) => (fit === null || !(v > FIT_AT) ? v : FIT_AT + (fit.apt.includes(k) ? (v - FIT_AT) * FIT_MUL : 0));
 
   // ---- アシスト能力(ASSIST §1・§3) ----
   // 第1版(9種類・3段)+ 試合型5つ。create に第2版の表(deps.assist = MONHERO_SUCCESS_ASSIST)が渡されたら、
@@ -1012,10 +1012,8 @@
       // 空いた枠はベースモン。育てる子と同じ種は避ける(育てる子自身が編成にいるように見え、自分との出来事が起きていた・2026-11-14)。途中の育成は team が6体そろっているので変わらない
       const fill = speciesList.filter(x => x !== species); let fi = 0;
       while (raw.length < TEAM_SIZE) { raw.push({ kind: 'base', species: fill.length ? fill[fi % fill.length] : species }); fi += 1; }
-      // 計算とランキングは育成を始めた版に固定する。既存の相性の試しは β4 にしない。
-      const rankBeta = src.rankBeta4 === true ? 4 : src.rankBeta3 === true ? 3 : 2;
-      const afit = rankBeta === 4 || src.assistFit === true;
-      const fit = afit ? { apt: aptTop3(species), rankBeta } : null;
+      const afit = src.assistFit === true; // アシモンの効き方「相性(厳しめ)」(既定は切。入のときだけ育成に afit を残す)
+      const fit = afit ? { apt: aptTop3(species) } : null;
       const team = raw.map(m => memberOf(m, fit));
       const typeIdx = Number.isInteger(src.type) ? clamp(src.type, 0, 5) : speciesType(species); // 種族の決まった型(くじはやめた・2026-11-14)
       // 合体で生まれたモンスターから始めるときは、合体で受け継いだ上乗せ込みの能力(保存枠の st)から始める(2026-11-14 社長・台帳 #6108)。無い・壊れているときは種族のはじめの値
@@ -1035,8 +1033,9 @@
       const hn = stayLv(team, 'hitonatsu');
       const stayT = (id) => stayNumT(team, id);
       const sk = stayT('shoki'); if (sk) KEYS.forEach(k => { stats[k] = clamp(stats[k] + sk, 0, cap[k]); }); // 🌅初期ステータスアップ
+      // rankBeta … ランキングの枠(1=β1・2=β2・3=β3)。β3 の公開(RELEASE_FLAGS.monsucBeta3・r1204-044)のあとに β3 の中身で始めた育成だけ、画面が rankBeta3: true を渡して 3 になる
       return {
-        v: rankBeta === 4 ? VERSION : LEGACY_VERSION, rankBeta, id, species, aid, type: typeIdx, turn: 1, stats, cap, hpMax, hp: hpMax, stress: 0, carry, bag, good, issaForce, issaSure: false, itemTurn: 0,
+        v: VERSION, rankBeta: src.rankBeta3 === true ? 3 : 2, id, species, aid, type: typeIdx, turn: 1, stats, cap, hpMax, hp: hpMax, stress: 0, carry, bag, good, issaForce, issaSure: false, itemTurn: 0,
         ama: LOYAL.start[0], fear: LOYAL.start[1], pol: polOfBond(LOYAL.start[0], LOYAL.start[1]), pp: 0, pop: 0, pts: 0, ptsLost: 0, lv: 1, xp: 0,
         team, bond: team.map(m => m.bond0), story: team.map(() => 0), aidBond: clamp(aidLv * BOND.aidPerLv + (hn ? aOf('hitonatsu', 'start', hn) : 0), 0, BOND.aidStartMax), // 途中の育成は restore が保存の aidBond で上書きするので変わらない
         ...(src.techPick && typeof src.techPick === 'object' ? { techPick: techPickNorm(src.techPick, species) } : {}),
@@ -1247,7 +1246,9 @@
     const learnable = (s, course) => techsOf(s.species).filter(t => canLearn(s, t)).map(t => ({ id: t.id, name: t.name, role: t.role, power: t.power, rank: techRank(t), miss: techMissOf(s, t.id), rate: r2(techRate(s, t, { course })), superRate: r2(techRate(s, t, { course, super: true })) }));
     const learnTech = (s, id, from) => { s.techs.push(id); s.mastery[id] = 0; if (from && !techById(s.species, id) && techById(from, id)) s.techFrom = { ...(s.techFrom && typeof s.techFrom === 'object' ? s.techFrom : {}), [id]: from }; };
     // 修行で上がる決まった数値(①行き先の基礎 + ②編成の得意。③の倍率はかける前)。画面の見通しにも使う
-    const shugyoFitOf = (s) => (s && s.afit === 1 ? { apt: aptTop3(s.species), rankBeta: s.rankBeta } : null);
+    // β3 の育成(afit)では、修行の「編成の得意」の分も アシモンの効き方「相性(厳しめ)×0.75」と同じ数え方にする(r1204-003 案1・社長が選択)。
+    //   切の育成(afit が無い)は fit = null で、今と1点も違わない
+    const shugyoFitOf = (s) => (s && s.afit === 1 ? { apt: aptTop3(s.species) } : null);
     const shugyoGainOf = (s, course) => {
       const F = SHUGYO.fixed; const o = Object.fromEntries(KEYS.map(k => [k, 0])); const fit = shugyoFitOf(s);
       ((SHUGYO.courses[course] || SHUGYO.courses.fire).stages || []).forEach(pair => pair.forEach(k => { o[k] += F.base; }));
@@ -1810,20 +1811,9 @@
     const restore = (raw) => {
       if (!raw || typeof raw !== 'object' || Array.isArray(raw) || typeof raw.id !== 'string') return null;
       if (!speciesList.includes(raw.species)) return null;
-      // 編成の補正を作り直す段階で保存の版を渡す。後から版だけ戻すと旧計算の練習補正が混ざる。
-      const rankBeta = [2, 3, 4].includes(raw.rankBeta) ? raw.rankBeta : 1;
-      const base = newRun({
-        id: raw.id, species: raw.species, aid: raw.aid, team: Array.isArray(raw.team) ? raw.team : [],
-        type: Number.isInteger(raw.type) ? raw.type : undefined,
-        rankBeta4: rankBeta === 4, rankBeta3: rankBeta === 3,
-        assistFit: raw.afit === 1, uketsugu3: raw.uk3 === 1, hpAssist3: raw.hp3 === 1, muaHalf: raw.mh05 === 1,
-        aidSkill3: !!raw.ax3 && typeof raw.ax3 === 'object' && !Array.isArray(raw.ax3), atsuArrange3: raw.ar3 === 1,
-      });
+      const base = newRun({ id: raw.id, species: raw.species, aid: raw.aid, team: Array.isArray(raw.team) ? raw.team : [], type: Number.isInteger(raw.type) ? raw.type : undefined, ...(raw.afit === 1 ? { assistFit: true } : {}), ...(raw.uk3 === 1 ? { uketsugu3: true } : {}), ...(raw.hp3 === 1 ? { hpAssist3: true } : {}), ...(raw.mh05 === 1 ? { muaHalf: true } : {}), ...(raw.ax3 && typeof raw.ax3 === 'object' && !Array.isArray(raw.ax3) ? { aidSkill3: true } : {}), ...(raw.ar3 === 1 ? { atsuArrange3: true } : {}) }); // uk3 も始めたときのまま読み直す(r1119-005) // afit は始めたときのまま読み直す(途中で設定を変えても変わらない)
       const out = clone(base);
-      out.rankBeta = rankBeta;
-      // β4 は相性の印が欠けても β4 の計算を続ける。版の矛盾を直した記録は再保存後も送信対象にしない。
-      const invalid = rankBeta === 4 ? raw.v !== VERSION || raw.afit !== 1 : raw.v > LEGACY_VERSION;
-      if (invalid || raw.rankInvalid === 1) out.rankInvalid = 1;
+      out.rankBeta = raw.rankBeta === 3 ? 3 : raw.rankBeta === 2 ? 2 : 1; // 更新前に始めた育成はβ1。β3 の公開(r1204-044)より前に始めた育成は保存のまま(β2 は β2 のまま)
       const n = (v, d, lo, hi) => (Number.isFinite(Number(v)) && v !== null && v !== '' ? clamp(Number(v), lo, hi) : d);
       out.turn = Math.round(n(raw.turn, 1, 1, TOTAL_TURNS + 1));
       // 能力の上限アップ: 保存の cap がある育成だけ 999 を超えて読む(無い古い育成は 999 のまま)
@@ -2677,7 +2667,7 @@
 
     return Object.freeze({
       events: EV,
-      VERSION, FIT_AT, FIT_MUL, FIT4_AT, fitEff, aptTop3, STORY, KEYS, STAT_NAMES, STAT_MAX, PERIODS, TOTAL_TURNS, FORCED, SUMMIT, SUMMIT_PTS, BASE, RESULTS, RATE, REST, PLAY, CLINIC, COND, LOYAL, GATHER, FAV_BY_RANK, BOND, STORY, LOTTERY,
+      VERSION, FIT_AT, FIT_MUL, fitEff, aptTop3, STORY, KEYS, STAT_NAMES, STAT_MAX, PERIODS, TOTAL_TURNS, FORCED, SUMMIT, SUMMIT_PTS, BASE, RESULTS, RATE, REST, PLAY, CLINIC, COND, LOYAL, GATHER, FAV_BY_RANK, BOND, STORY, LOTTERY,
       polOfBond, POL_BANDS, CUP_PTS, techRate, techBoostConds, CAP_UP, STAT_ABS, statCapOf, capOfTeam, capTopOf, capRateOf, powerOverOf, techAptAdd, techCellOf, techCells, techPickNorm, techPickLocked, setTechPick, GROW_BY_SPECIES, speciesType, aptStr, gatherChanceOf, normStats, ASSISTS, ISSA, PTS, XP, SHUGYO, TECH_POWER, MASTERY, POP_TURN_MULT, techRowsOf, techPowerOfRows, powerOf, techBoostOf, techUseOf, ITEMS, ITEM_FX: Object.freeze({ fruit: FRUIT_MULT, pop: POP_TURN_MULT, elixir: ELIXIR_ADD }), GOOD, CARRY_MAX, useItem, FAME_V, FAME_SCALE, TICKET_BASE, TRAIN_LV, trainLvOf, REMATCH, canRematch, rematch, canSkip, battleKey, cupPrizeOf, SMILE_MAX, PRIZE, BEAT_PRIZE, beatOfPrize, BEAT_END, beatOfEnd, MEALS, meal, mealSkip, MEAL_SKIP_FEAR, mealOpts, MEAL_PICK, MEAL_WATCH_MULT, ticketsOfPrize, TECH_MAX, techsOf, canLearn, techRate, learnable, techRank, shugyoQ, superLeft, techMissOf, techCanon, canonTechList, shugyoLeft, shugyoHpOf, shugyoHpShort, shugyoPartsOf, shugyoPartsFit, shugyoMulOf, teachFrom, teachSelf, UK3, uk3Gate, techOfRun, techsOfRun, BENCH: BENCH_USE, STAR_MULT, TAG_POWER, BOND_START, RANK_ADD, TRAIN_COMBO, AIDS, speciesList, shugyoGainOf, EX_CUPS, EX_BY_SYS, cupItemsOf, CUP_REWARD, FAME_RANK, FAME_RANK_MAX, rankStepOf, rankNameOf, rankNeedG, rankTicketsOf, FOUR_DONE, fourWinsOf, forecastOf, ELIXIR_ADD, FRUIT_MULT,
       rngOf, periodOf, aptMult, initStats, memberOf, memberEffect, newRun, gatherOf, cardMult, peek, failRateOf, sabRateOf, greatRateOf,
       AX3, ax3Can, ax3Of, ax3Pick, atsuT, TRAIN_COMBO_B3, trainComboOf, comboOf,
