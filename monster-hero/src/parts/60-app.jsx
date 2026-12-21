@@ -12,7 +12,7 @@ const HOME_REFRESH_FACILITY_ART_CSS = `
 @media(max-width:355px){.mh-refresh-facility-front>p{padding-inline:6px}.mh-refresh-facility-front>p b{font-size:13px}}
 `;
 const HomeRefreshFacilityHero = ({ temple = false }) => (
-  <PlaceHero src={`images/home-refresh/scenes/${temple ? 'temple' : 'management'}.webp`} pos={temple ? '56% 57%' : '50% 55%'}
+  <PlaceHero src={temple ? 'images/home-refresh/scenes/temple.webp' : 'images/home-refresh/scenes/management.webp'} pos={temple ? '56% 57%' : '50% 55%'}
     className="mh-refresh-facility-art short w-full max-w-md mx-auto" {...(temple ? { 'data-temple-hero': '' } : { 'data-mb-hero': '' })}>
     <style>{HOME_REFRESH_FACILITY_ART_CSS}</style>
     <span className="mh-refresh-facility-front">
@@ -21447,7 +21447,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
           const faceImg = (id) => <img src={`images/monster-icons/face/${id}.png`} alt="" draggable={false}/>;
           const showBeat = RELEASE_FLAGS.rhythmMulti===true;
           const showMonsucBox = typeof msxOpenBox==='function'&&typeof msxReleased==='function'&&msxReleased();
-          return (
+          return (<>
           <div data-mh-screen className={SCREEN_SHELL_CLASS}>
             <ScreenHead title="M/B管理" accent="text-indigo-300" onBack={returnToHome} backLabel="HOMEへ戻る"/>
             <div className="shrink-0 w-full max-w-md mx-auto mb-2"><AssistantBubble scene="mbManagement" compact/></div>
@@ -21474,8 +21474,10 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
                 {managementLink('small','navy',null,'AUTO設定','AUTO設定','方針と供モン',openAutoSettings)}
               </PlaceRow>
             </div>
-            <HomeRefreshNav active="manage" onNavigate={onHomeRefreshNavigate}/>
-          </div>);
+          </div>
+          {/* 共通タブは画面の骨組みの外に置く(中に置くと、横画面で左の列の途中に割り込む) */}
+          <HomeRefreshNav active="manage" onNavigate={onHomeRefreshNavigate}/>
+          </>);
         })()}
 
         {/* モンスター図鑑(一覧): 図鑑登録数・主血統でのしぼりこみ・アイコン一覧。
@@ -21597,7 +21599,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
           const templeLink = (shape, pic, label, desc, onClick, rest = {}) => (
             <PlaceTile tone="stone" shape={shape} pic={pic} label={label} sub={desc} onClick={onClick} {...rest} className={`mh-temple-menu-card ${rest.className||''}`}/>
           );
-          return (
+          return (<>
           <div data-mh-screen className={SCREEN_SHELL_CLASS}>
             {/* 2026-12-06 r1206-003 社長「神殿は1画面に収まるようにしてほしい」: 絵は残りの高さいっぱい(short = 縮む・上限は高さの 40%)にし、
                 板の一覧は中身の高さ(flex-initial)にして、縦に送らずに全部見えるようにした。
@@ -21621,8 +21623,10 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
                 {templeLink('small',null,'寄付','手放してお礼',()=>{resetDonationFlow();setGameState('MASU_DONATION');})}
               </PlaceRow>
             </div>
-            <HomeRefreshNav active="temple" onNavigate={onHomeRefreshNavigate}/>
-          </div>);
+          </div>
+          {/* 共通タブは画面の骨組みの外に置く(中に置くと、横画面で左の列の途中に割り込む) */}
+          <HomeRefreshNav active="temple" onNavigate={onHomeRefreshNavigate}/>
+          </>);
         })()}
 
         {gameState==='MASU_REGENERATION'&&(

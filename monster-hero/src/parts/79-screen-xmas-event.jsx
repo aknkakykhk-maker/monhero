@@ -751,13 +751,14 @@ const HomeXmasEventEntry = ({ onOpen, preOpen = false }) => {
 // イベントの「特別編」「レイド」「序章」には手を加えない。
 const HOME_REFRESH_CASE_CSS = `
 .mh-case-landing{background:#1c2925;color:#f3e9ca;min-height:0;overflow:hidden}
-.mh-case-landing .mh-case-scroll{min-height:0;flex:1;overflow:auto;padding:12px 16px}
+.mh-case-landing .mh-case-scroll{min-height:0;flex:1;overflow:auto;padding:0 0 12px}
 .mh-case-landing .mh-case-view{width:100%;max-width:580px;margin:0 auto;display:grid;gap:12px}
-.mh-case-landing .mh-case-banner{position:relative;isolation:isolate;display:flex;align-items:flex-end;margin:0;height:clamp(130px,29dvh,260px);border:1px solid #aa9660;border-radius:16px;overflow:hidden;background:#292c21 url(images/home-refresh/scenes/case.webp) center 51%/cover no-repeat}
+.mh-case-landing .mh-case-banner{position:relative;isolation:isolate;display:flex;align-items:flex-end;margin:0;height:clamp(130px,29dvh,260px);border:1px solid #aa9660;border-radius:16px;overflow:hidden;background:#292c21 url('images/home-refresh/scenes/case.webp') center 51%/cover no-repeat}
 .mh-case-landing .mh-case-banner img{position:absolute;right:8%;bottom:3%;width:40%;height:90%;object-fit:contain;object-position:bottom right}
 .mh-case-landing .mh-case-banner figcaption{z-index:1;position:relative;max-width:60%;margin:8px;padding:8px 12px;border-radius:8px;background:#1f3028ed;font-family:serif}
 .mh-case-landing .mh-case-banner strong{font-size:20px;font-weight:900}.mh-case-landing .mh-case-banner span{display:block;font:700 11px/1.5 sans-serif}
-.mh-case-landing .mh-case-row{display:grid;grid-template-columns:20px minmax(0,1fr) 16px;align-items:center;gap:8px;min-height:64px;width:100%;padding:8px 12px;border:1px solid #a08b56;border-radius:12px;background:#3a3e2e;color:#f3e9ca;text-align:left;box-shadow:0 2px #101b18}
+.mh-case-landing .mh-case-row{display:grid;grid-template-columns:44px minmax(0,1fr) 16px;align-items:center;gap:8px;min-height:64px;width:100%;padding:8px 12px;border:1px solid #a08b56;border-radius:12px;background:#3a3e2e;color:#f3e9ca;text-align:left;box-shadow:0 2px #101b18}
+.mh-case-landing .mh-case-row>img{width:44px;height:44px;object-fit:cover;border-radius:8px}
 .mh-case-landing .mh-case-row:active{transform:translateY(1px);box-shadow:none}
 .mh-case-landing .mh-case-row b{display:block;font-size:16px}.mh-case-landing .mh-case-row small{display:block;font-size:11px}
 .mh-case-landing .mh-case-detail{border:1px solid #a08b56;border-radius:12px;background:#343a2e;padding:12px}
@@ -786,7 +787,7 @@ function HomeRefreshCaseScreen({ onClose, onHomeRefreshNavigate = null }) {
     if (opened) setReading(true);
     else reload();
   };
-  return <div data-mh-screen data-home-refresh-case={selected ? 'file' : 'shelf'} className="mh-case-landing flex h-full min-h-0 flex-1 flex-col">
+  return <><div data-mh-screen data-home-refresh-case={selected ? 'file' : 'shelf'} className="mh-case-landing flex h-full min-h-0 flex-1 flex-col p-4 pb-0">
     <style>{HOME_REFRESH_CASE_CSS}</style>
     <ScreenHead title={title} onBack={selected ? () => { setSelected(false); } : onClose}
       backLabel={selected ? '事件資料室へ戻る' : 'ホームへ戻る'}/>
@@ -809,6 +810,8 @@ function HomeRefreshCaseScreen({ onClose, onHomeRefreshNavigate = null }) {
         </>}
       </div>
     </div>
+  </div>
+    {/* 骨組みの外に置く(中だと横画面で左の列に割り込む) */}
     {!reading && <HomeRefreshNav onNavigate={onHomeRefreshNavigate}/>}
-  </div>;
+  </>;
 }

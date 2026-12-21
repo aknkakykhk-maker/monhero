@@ -803,7 +803,10 @@ const HOME_REFRESH_CSS = `
 .mh-home-refresh .mh-hr-ribbon .mh-tod-clock{position:static;display:flex;min-height:44px;min-width:67px;justify-content:center;align-items:center;gap:4px;padding:0 6px;border:var(--hr-border);border-radius:6px;background:var(--hr-panel);box-shadow:var(--hr-shadow);color:#fff3d5;font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap}
 body:has(.mh-home-refresh) button[data-quick-anywhere][data-screen="HOME"]{display:flex;flex-direction:row;gap:6px;max-width:168px;min-height:44px!important;justify-content:center;border-radius:6px;white-space:nowrap;line-height:1}
 body:has(.mh-home-refresh) button[data-quick-anywhere][data-screen="HOME"] > span{line-height:16px;overflow:visible}
-.mh-home-refresh .mh-hr-header{position:relative;z-index:5;pointer-events:auto;display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,.88fr) minmax(0,1.11fr);gap:6px;align-items:start;margin:2px 10px 0;flex:none}
+/* 見出しの枠は升の余りまで広がるので、枠そのものは押せなくする(横画面でミッションの札を覆って押せなくしていた) */
+.mh-home-refresh .mh-hr-header,.mh-home-refresh .mh-hr-values,.mh-home-refresh .mh-hr-header-actions{pointer-events:none}
+.mh-home-refresh .mh-hr-header button{pointer-events:auto}
+.mh-home-refresh .mh-hr-header{position:relative;z-index:5;display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,.88fr) minmax(0,1.11fr);gap:6px;align-items:start;margin:2px 10px 0;flex:none}
 .mh-home-refresh .mh-hr-header .mh-home-player{padding:4px 4px;gap:6px;width:100%;height:54px;background:var(--hr-panel);border:var(--hr-border);border-radius:10px;box-shadow:var(--hr-shadow);backdrop-filter:none}
 .mh-home-refresh .mh-hr-header .mh-home-avatar{flex:0 0 30px;width:30px;height:30px;margin:0}
 /* 名前は既存設定の10文字。旧HOMEの1行クリップとクランプを使わず、和字も2行の行間ごと描く。 */
@@ -827,8 +830,8 @@ body:has(.mh-home-refresh) button[data-quick-anywhere][data-screen="HOME"] > spa
 .mh-home-refresh .mh-hr-news{position:relative;z-index:5;display:grid;gap:2px;flex:none;margin:-44px 10px 5px;width:calc(100% - 136px)}
 .mh-home-refresh .mh-hr-news>.mh-home-assistant,.mh-home-refresh .mh-hr-news>.mh-home-assistant-fold{position:relative;inset:auto;margin:0;min-width:0;max-width:100%;z-index:auto}
 .mh-home-refresh .mh-hr-news>.mh-home-band{position:relative;inset:auto;margin:3px 0 1px;width:100%;min-width:0}
-.mh-home-refresh .mh-hr-news .mh-home-band-view{width:100%;height:auto;min-height:58px}
-.mh-home-refresh .mh-hr-news .mh-home-band-slide{min-height:58px}
+/* 帯の中の札は高さ100%で描くので、枠の高さは必ず決めておく(auto だと札が4pxに潰れて、開催中のイベントへ入れなくなる) */
+.mh-home-refresh .mh-hr-news .mh-home-band-view{width:100%;height:58px}
 .mh-home-refresh .mh-hr-board.mh-home-dock{position:relative;inset:auto;z-index:3;min-width:0;display:grid;flex:none;grid-template-columns:minmax(0,1.13fr) minmax(0,1.13fr) minmax(0,1.58fr);grid-template-rows:auto auto;gap:10px var(--hr-gap);margin:auto 8px 6px;padding:27px 0 0;background:none;box-shadow:none}
 .mh-home-refresh .mh-hr-board.mh-home-dock::before{display:none}
 .mh-home-refresh .mh-hr-board:not(:has([data-home-monhero-success])){grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -893,16 +896,55 @@ body:has(.mh-home-refresh) button[data-quick-anywhere][data-screen="HOME"] > spa
 .mh-home-refresh .mh-hr-reward{width:58px}
 .mh-home-refresh button.mh-hr-money--bp{min-height:44px}
 /* 長い助手コメントや開催中の帯が、狭い縦画面の遊び口を下へ押し出さない。文は省略せず、この領域内で送れる。 */
-.mh-home-refresh .mh-hr-news{flex:0 1 auto;min-height:0;max-height:clamp(80px,18cqh,148px);overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;overscroll-behavior:contain}
-.mh-home-refresh .mh-hr-news>.mh-home-assistant{width:100%}
+.mh-home-refresh .mh-hr-news{flex:0 1 auto;min-height:0;max-height:clamp(136px,18cqh,152px);overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;overscroll-behavior:contain}
+/* 吹き出しは「設定」に届かせない。下には「隠す」の小ボタンのぶんを空ける(イベントの帯に隠れて押せなくなっていた) */
+.mh-home-refresh .mh-hr-news>.mh-home-assistant{width:calc(100% - 18px)!important;padding-bottom:26px}
+.mh-home-refresh .mh-hr-news>.mh-home-assistant:has(.mh-home-peer-mark){padding-bottom:42px}
+.mh-home-refresh .mh-hr-news .mh-home-assistant-hide{top:calc(100% - 26px)}
+.mh-home-refresh .mh-hr-news .mh-home-assistant:has(.mh-home-peer-mark) .mh-home-assistant-hide{top:calc(100% - 42px)}
+.mh-home-refresh .mh-hr-news .mh-home-peer-mark{top:calc(100% - 40px)}
+/* 助手の吹き出しを出しているあいだは、イベントの帯を上に置く(長い台詞で帯が下へ押し出されて見えなくなるため) */
+.mh-home-refresh .mh-hr-news:has(>.mh-home-assistant){max-height:clamp(170px,22cqh,196px)}
+.mh-home-refresh .mh-hr-news:has(>.mh-home-assistant)>.mh-home-band{order:-1;margin:0 0 3px;width:calc(100% - 18px)}
+/* 広い画面では右の「設定・お知らせ」の列まで届かせない(タブレットで「設定」にかぶって押せなかった) */
+@container(min-width:500px){.mh-home-refresh .mh-hr-news{width:61%}.mh-home-refresh .mh-hr-news:has(>.mh-home-assistant)>:is(.mh-home-assistant,.mh-home-band){width:100%!important}}
 @container(min-aspect-ratio:1.2) and (max-height:600px){
  /* 切り欠きは入力面だけで避ける。絵の picture とモンスターの地面は広場全幅のまま。 */
  .mh-home-refresh .mh-hr-page{padding-left:var(--mh-sa-left,0px);padding-right:var(--mh-sa-right,0px)}
  .mh-home-refresh .mh-hr-board.mh-home-dock{position:absolute;right:calc(8px + var(--mh-sa-right,0px));bottom:0;width:min(520px,calc((100% - var(--mh-sa-left,0px) - var(--mh-sa-right,0px)) * .61));margin:0 0 6px;padding-top:7px}
  /* 幅の狭い横画面でも、左のイベント帯と右の入口に余白を残す。 */
- .mh-home-refresh .mh-hr-news{width:min(35%,320px);max-height:calc(100cqh - 129px);margin-bottom:4px}
+ .mh-home-refresh .mh-hr-news,.mh-home-refresh .mh-hr-news:has(>.mh-home-assistant){width:min(35%,320px);max-height:calc(100cqh - 129px);margin-bottom:4px}
  .mh-home-refresh .mh-hr-header-actions{justify-content:flex-start;max-width:125px}
  .mh-home-refresh .mh-hr-rewards .mh-hr-reward{height:44px}
+}
+/* レイドの絵と帯は、押す札(事件簿・バトルカード・設定など)より後ろ。横と小さい縦では、札の無い所へ寄せて縮める */
+.mh-home-refresh [data-home-raid-jack-wrap]{z-index:2!important}
+.mh-home-refresh .mh-hr-board,.mh-home-refresh .mh-hr-board>div{pointer-events:none}
+.mh-home-refresh .mh-hr-board button{pointer-events:auto}
+@container(max-aspect-ratio:1) and (max-width:400px) and (max-height:720px){
+ .mh-home-refresh [data-home-raid-jack-wrap]{left:56%!important;top:48%!important}
+}
+@container(max-width:350px) and (max-height:620px){
+ .mh-home-refresh [data-home-raid-jack-wrap]{left:80%!important;top:42%!important;width:172px!important;transform:translate(-50%,-50%) scale(.68)!important}
+}
+@container(min-aspect-ratio:1.2) and (max-height:600px){
+ .mh-home-refresh .mh-hr-board .mh-hr-stories,.mh-home-refresh .mh-hr-board .mh-hr-rewards{gap:5px}
+ .mh-home-refresh .mh-hr-sign--small{height:46px}
+ .mh-home-refresh [data-home-raid-jack-wrap]{left:calc(100% - min(520px,61%) + 183px)!important;top:46%!important;width:190px!important;transform:translate(-50%,-50%) scale(.8)!important}
+}
+@container(min-aspect-ratio:1.2) and (max-height:600px) and (max-width:740px){
+ .mh-home-refresh [data-home-raid-jack-wrap]{left:calc(100% - min(520px,61%) + 174px)!important;transform:translate(-50%,-50%) scale(.7)!important}
+}
+/* いちばん低い横(568×320 など): 縦2段の札が見出しの下に隠れるので横に並べる。レイドは置く所が無いので、イベントの帯から入ってもらう */
+@container(min-aspect-ratio:1.2) and (max-height:350px){
+ .mh-home-refresh .mh-hr-board .mh-hr-stories{display:flex;gap:4px;justify-self:start}
+ .mh-home-refresh .mh-hr-board .mh-hr-rewards{display:flex;gap:0;justify-self:end}
+ .mh-home-refresh .mh-hr-stories .mh-hr-sign--small{width:70px}
+ .mh-home-refresh .mh-hr-stories .mh-hr-sign-title b{font-size:10px}
+ .mh-home-refresh .mh-hr-stories .mh-hr-sign-title small{display:none}
+ .mh-home-refresh .mh-hr-rewards .mh-hr-reward{width:50px;min-width:50px}
+ .mh-home-refresh .mh-hr-header-actions{max-width:92px}
+ .mh-home-refresh [data-home-raid-jack-wrap]{display:none}
 }
 `;
 

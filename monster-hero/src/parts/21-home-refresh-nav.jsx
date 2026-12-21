@@ -1,11 +1,11 @@
 // 広場と各入口の共通5タブ。画面移動の可否と既存処理はAppに委ねる。
 // この部品では遷移先を保管せず、周回、所持、セーブに触れない。
 const HOME_REFRESH_NAV_ITEMS = Object.freeze([
-  { id: 'manage', label: 'M/B管理', icon: 'mb' },
-  { id: 'market', label: 'マーケット', icon: 'market' },
-  { id: 'home', label: 'ホーム', icon: 'home' },
-  { id: 'temple', label: '神殿', icon: 'temple' },
-  { id: 'life', label: '助手ライフ', icon: 'assistant' },
+  { id: 'manage', label: 'M/B管理', icon: 'images/home-refresh/nav/mb.webp' },
+  { id: 'market', label: 'マーケット', icon: 'images/home-refresh/nav/market.webp' },
+  { id: 'home', label: 'ホーム', icon: 'images/home-refresh/nav/home.webp' },
+  { id: 'temple', label: '神殿', icon: 'images/home-refresh/nav/temple.webp' },
+  { id: 'life', label: '助手ライフ', icon: 'images/home-refresh/nav/assistant.webp' },
 ]);
 const HOME_REFRESH_NAV_CSS = `
 .mh-home-refresh-nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));isolation:isolate;gap:2px;flex:none;width:100%;box-sizing:border-box;min-height:50px;padding:3px 5px 1px;border-top:1px solid var(--mh-gold,#d8bb76);background:var(--mh-home-refresh-nav-bg,#263e33);color:var(--mh-home-refresh-nav-text,#f4ecd6)}
@@ -37,7 +37,7 @@ function HomeRefreshNav({ active = null, onNavigate = null, disabledIds = [], cl
         className={active === 'home' && id !== 'home' && typeof homeSpotClass === 'function' ? homeSpotClass(id === 'manage' ? 'management' : id) : undefined}
         disabled={disabledIds.includes(id) || (id === 'life' && typeof assistantLifeEnabled === 'function' && !assistantLifeEnabled())}
         onClick={() => { if (active !== id) onNavigate(id); }}>
-        <img src={`images/home-refresh/nav/${icon}.webp`} width="46" height="33" alt="" aria-hidden="true" draggable={false}/>
+        <img src={icon} width="46" height="33" alt="" aria-hidden="true" draggable={false}/>
         <span>{label}</span>
       </button>
     ))}

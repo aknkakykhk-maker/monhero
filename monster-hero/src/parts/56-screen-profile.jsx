@@ -250,7 +250,9 @@ const PROFILE_HOME_REFRESH_CSS = `
 [data-profile-refresh] [data-profile-highlights]{gap:5px;background:none;border:0;border-radius:0}
 [data-profile-refresh] [data-profile-door="records"],[data-profile-refresh] [data-profile-door="assistant"]{background:#294357;border-color:#738085;border-radius:9px}
 [data-profile-refresh] button:focus-visible{outline:2px solid #e5b761;outline-offset:2px}
+[data-profile-refresh] [data-profile-stats]>div,[data-profile-refresh] [data-profile-highlights]>div{border-width:1px!important} /* divide-x が右のふちを消す */
 @media(max-width:355px){[data-profile-refresh] .mhpr-identity{min-height:93px}
+ [data-profile-refresh] .mhpr-summary{padding-top:0;padding-bottom:12px}[data-profile-refresh] .mhpr-level{margin-top:-4px}
  [data-profile-refresh] [data-profile-stats]>div>span:first-child{font-size:10px}}
 `;
 const profileFullNumber = (value) => {

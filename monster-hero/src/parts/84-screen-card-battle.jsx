@@ -3291,7 +3291,7 @@ const CardAutoTicketSheet = ({ info, tickets, busy = false, onUse, onClose }) =>
 const CARD_REFRESH_ENTRY_CSS = `
 [data-card-refresh]{background:#17312b;color:#f3e8c9}
 [data-card-refresh] header{background:#142923}
-.mh-cr-table{position:relative;isolation:isolate;flex:none;min-height:160px;height:clamp(168px,33dvh,330px);overflow:hidden;margin:0;background:#254338 url(images/home-refresh/scenes/card.webp) 55% 56%/cover no-repeat;border-bottom:1px solid #a28c55}
+.mh-cr-table{position:relative;isolation:isolate;flex:none;min-height:160px;height:clamp(168px,33dvh,330px);overflow:hidden;margin:0;background:#254338 url('images/home-refresh/scenes/card.webp') 55% 56%/cover no-repeat;border-bottom:1px solid #a28c55}
 .mh-cr-table::after{content:"";position:absolute;z-index:-1;inset:auto 0 0;height:32%;background:linear-gradient(transparent,#142923cf)}
 .mh-cr-table figcaption{position:absolute;z-index:3;left:12px;top:12px;padding:4px 8px;background:#19362c;color:#f3e8c9;border:1px solid #a28c55;border-radius:8px;font-size:11px;font-weight:800}
 .mh-cr-backs{position:absolute;z-index:2;left:5%;bottom:12%;height:64%;width:39%;display:flex;align-items:flex-end}
@@ -5013,7 +5013,7 @@ const CardBattleScreen = ({ screen, onNavigate, onExit, onHomeRefreshNavigate = 
           : <ModeSelectAssistantPanel assistant={topAssistantShown} showArt={assist.modeSelectArt} showComment={assist.modeSelectComment} onToggle={toggleAssist}/>}
         {/* カードランクの札(2026-10-29 社長「立ち絵を小さくしない」→ 立ち絵の箱の右上の空いている所に重ねるだけ)。
             縦の画面で立ち絵が出ているときだけここ。横の画面・立ち絵なしのときは上の帯(題の横)に出す */}
-        {rankXp !== null && assistShown && assist.modeSelectArt && <CardRankChip xp={rankXp} onOpen={() => setRankOpen(true)} cls="absolute right-4 top-3 z-10 landscape:hidden"/>}
+        {rankXp !== null && assistShown && assist.modeSelectArt && <CardRankChip xp={rankXp} onOpen={() => setRankOpen(true)} cls={`absolute z-10 landscape:hidden ${refreshCardTop ? 'left-[106px] top-2' : 'right-4 top-3'}`}/>}
         <div data-card-top-menu className="shrink-0 space-y-2 p-3 landscape:flex landscape:min-h-0 landscape:flex-1 landscape:shrink landscape:flex-col landscape:overflow-y-auto landscape:py-2 landscape:[&>*:first-child]:mt-auto landscape:[&>*:last-child]:mb-auto [@media(orientation:landscape)_and_(max-height:360px)]:space-y-1.5">
           {refreshCardTop && topAssistant && <ModeSelectAssistToggles assistant={topAssistant} showArt={assist.modeSelectArt} showComment={assist.modeSelectComment} onToggle={toggleAssist} cls="justify-end" withLabel/>}
           {!refreshCardTop && !assistShown && topAssistant && <ModeSelectAssistToggles assistant={topAssistant} showArt={assist.modeSelectArt} showComment={assist.modeSelectComment} onToggle={toggleAssist} cls="justify-end" withLabel/>}

@@ -78,9 +78,20 @@ async function checkCurrentHomeShape(page,label) {
       const frame=el.parentElement.getBoundingClientRect(), range=new Range();range.selectNodeContents(el);const q=range.getBoundingClientRect();return {text:el.textContent,inside:q.left>=frame.left-1&&q.right<=frame.right+1,font:parseFloat(getComputedStyle(el).fontSize)};
     });
     const tabs=[...root.querySelectorAll('nav[data-home-refresh-nav] button')].map(el=>({id:el.dataset.homeRefreshDestination,current:el.getAttribute('aria-current'),height:el.getBoundingClientRect().height}));
+    // 見えていても、上に別の枠がかぶさっていれば押せない(横画面でミッションの札が見出しの透明な枠に覆われていた)。まんなかを実際に当てて確かめる
+    const covered=[...root.querySelectorAll('.mh-hr-header button,.mh-hr-board button,.mh-hr-nav button,.mh-hr-news .mh-home-band-view')].filter(el=>{
+      const q=el.getBoundingClientRect();if(q.width<2||q.height<2)return false;
+      const at=document.elementFromPoint(q.left+q.width/2,q.top+q.height*.7);return !at||!(el===at||el.contains(at)||at.closest('[data-assistant-life-home-faces]'));
+    }).map(el=>el.getAttribute('aria-label')||el.dataset.homeFac||el.className);
+    // イベントの札が高さ0近くに潰れると、開催中のイベントへ入れない
+    const bandShort=[...root.querySelectorAll('.mh-hr-news .mh-home-band-slide>button')].map(el=>Math.round(el.getBoundingClientRect().height)).filter(h=>h<44);
+    // 押せる絵(レイド)の帯が、札にかからない
+    const raid=r('[data-home-raid-jack-title]')&&$('[data-home-raid-jack-title]').parentElement.getBoundingClientRect();
+    const raidHit=raid?[...root.querySelectorAll('.mh-hr-header button,.mh-hr-board button,.mh-hr-news .mh-home-band-view')].filter(el=>{const q=el.getBoundingClientRect();return Math.min(q.right,raid.right)-Math.max(q.left,raid.left)>2&&Math.min(q.bottom,raid.bottom)-Math.max(q.top,raid.top)>2;}).map(el=>el.getAttribute('aria-label')||el.className):[];
     const shape=scene.width/scene.height;
     const expected=shape>1.2?'is-wide':shape>=.75?'is-square':'is-tall';
     return {
+      covered,bandShort,raidHit,
       art:!!background&&background.naturalWidth>0&&picture.classList.contains(expected)&&style.objectFit==='cover'&&style.objectPosition==='50% 50%'&&Math.abs(img.width-scene.width)<=1&&Math.abs(img.height-scene.height)<=1,
       artDetail:[expected,background?.getAttribute('src'),style?.objectFit,style?.objectPosition],
       size:!!rhythm&&!!battle&&Math.abs(rhythm.bottom-battle.bottom)<=2&&Math.abs(rhythm.width-battle.width)<=2&&(!success||(success.width>=rhythm.width*1.2&&success.height>rhythm.height&&Math.abs(success.bottom-battle.bottom)<=2)),
@@ -99,6 +110,9 @@ async function checkCurrentHomeShape(page,label) {
   check(`  ${label}遊びの3札は下端を揃え、モンサクが出ていれば大きい`,real.size);
   check(`  ${label}左は事件簿→カード、右はミッション→ギフト、外端揃え`,real.left&&real.right&&real.before);
   check(`  ${label}広場の入口・共通タブに44pxの操作域、札の字が収まる`,real.footer&&real.touches&&real.caption,real.captions);
+  check(`  ${label}見えている札・共通タブは全部押せる(上に何もかぶらない)`,!real.covered.length,real.covered.join(' / '));
+  check(`  ${label}イベントの札が潰れていない(高さ44px以上)`,!real.bandShort.length,real.bandShort.join(' / '));
+  check(`  ${label}レイドの帯が札にかからない`,!real.raidHit.length,real.raidHit.join(' / '));
   check(`  ${label}共通5タブの順番と現在地、時計が裏クイックと同じ最上段`,real.tabs&&real.clock);
 }
 

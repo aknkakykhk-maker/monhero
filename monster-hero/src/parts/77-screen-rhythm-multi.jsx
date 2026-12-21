@@ -4638,7 +4638,8 @@ const RHYTHM_MODE_SELECT_V2_CSS=`/* モンヒロビートのモード選びの�
 .mhbr-refit .mhbr-subtitle{display:block;margin-top:3px;color:#cabddd;font-size:11px;font-weight:700;line-height:1.2}
 [data-rhythm-mode-select].mhbr-refit [data-mode-v2-solo-stage],
 [data-rhythm-mode-select].mhbr-refit [data-mode-v2-solo-stage]:has([data-mode-v2-hero-visitors]){
-  position:relative;padding:0;min-height:0;max-height:none;display:flex;flex:0 0 auto;justify-content:flex-start;gap:5px
+  /* 上の縦画面の決まり(flex:1 1 0・min-height)のほうが強く、小さい縦で「ソロライブ」の字の段が切れて消えた */
+  position:relative;padding:0;min-height:0!important;max-height:none!important;display:flex;flex:0 0 auto!important;justify-content:flex-start;gap:5px
 }
 [data-rhythm-mode-select].mhbr-refit [data-mode-v2-solo-stage]>[data-rhythm-mode-solo]{
   position:relative;inset:auto;width:100%;height:auto;min-height:0!important;display:block!important;
@@ -4677,6 +4678,7 @@ const RHYTHM_MODE_SELECT_V2_CSS=`/* モンヒロビートのモード選びの�
 [data-rhythm-mode-select].mhbr-refit [data-mode-v2-group="solo-side"] .mhms-card:not([data-rhythm-mode-hub]){
   background:#343041!important;box-shadow:inset 0 0 0 1px #6a5a69,inset 0 -3px #241f30!important
 }
+@media(max-width:355px){.mhbr-refit .mhbr-name{left:auto;right:6px}} /* 小さい縦では名札がきゅうこの髪にかかる */
 @media(orientation:landscape){
  .mhbr-refit .mhbr-stage{height:clamp(76px,32dvh,145px)}
  .mhbr-refit .mhbr-entry-line{min-height:50px}
