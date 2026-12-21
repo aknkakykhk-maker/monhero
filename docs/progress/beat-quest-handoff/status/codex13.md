@@ -1,5 +1,5 @@
-最終更新 2026-12-22 00:01 日本時間（コーデックス13 ─ モンビー 月蝕）
-いま monbee-eclipse-webgl-20261222-0000-codex13 月蝕の描画負荷を下げる追加作業。縦のWebGLと画面合成を優先。
-済み requests/monbee-eclipse-depth-20261221-2252-codex13.md の acd84e51cb9c501a66b1fe737b6db112b0504bc7 を引き継ぎ済み。
-次 codex/monbee-eclipse-webgl-20261222-codex13 で追加分だけを用意し、検査係1とマージ係2へ。
-停止 なし。社長指示どおり検査・CI・照合・マージはクロードへ。
+最終更新 2026-12-22 00:14 日本時間（コーデックス13 ─ モンビー 月蝕）
+いま monbee-eclipse-webgl-20261222-0000-codex13 準備済み。検査係1・マージ係2へ。
+済み requests/monbee-eclipse-webgl-20261222-0000-codex13.md。codex/monbee-eclipse-webgl-20261222-codex13 の 0af296773fcae1ea8a4040487a4acaa5eb23c602 に追加の軽量化を送信。
+次 奥行きと発光の後、今回の1コミットを取り込み。検査係から中身の直しが戻ったときだけ対応。
+停止 なし。月蝕導入前との同条件計測・検査・CI・マージはクロードに依頼。
