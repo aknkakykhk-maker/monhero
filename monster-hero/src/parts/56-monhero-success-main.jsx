@@ -132,19 +132,7 @@ const msxLwNow = (s) => { const l = msxLwList(s); const t = Number(s && s.turn) 
 const msxBandMem = { id: null, loy: 0, pop: 0, dl: 0, dp: 0, tl: 0, tp: 0 };
 const MSX_BAND_DELTA_MS = 2600;
 // hpFrom / stFrom … 休む・遊ぶ・通院の結果で、体力・ストレスの棒を前の値から伸び縮みさせる(2026-11-14 社長「休んだときのゲージの変動がない」)
-// 大会の月にも1回行動できる。最後の期は3か月目から毎月本番。受付に進んだ後は0回。
-function MsxRoad({ period, turn, today }) {
-  const left = today ? 0 : period.key === 'final' ? Math.max(1, 4 - period.at) : period.left;
-  const month = msxCalendar(turn + Math.max(0, left - 1)).month;
-  const names = ['デビュー', 'ジュニア', 'ミドル', 'プロ', '最後'];
-  return <div className="msx-road" data-msx-road={left}>
-    <div className="rd-goal">{left ? `${month}月の本番まで` : '今日は本番'} {left ? <b>あと{left}回</b> : null}</div>
-    <div className="rd-track">{names.map((name, i) => <span key={name} className={i <= period.index ? 'passed' : ''}
-      aria-current={i === period.index ? 'step' : undefined}>{name}</span>)}</div>
-  </div>;
-}
-
-function MsxBand({ s, v, ev, road = false, today = false, use = 0, stAdd = 0, hpFrom = null, stFrom = null, gainTag = true }) {
+function MsxBand({ s, v, ev, use = 0, stAdd = 0, hpFrom = null, stFrom = null, gainTag = true }) {
   const [stOpen, setStOpen] = useState(false); // 総合力の札を押すと6つの能力の窓(育-215: トレーニング以外の画面で今の能力を確かめられなかった)
   const cal = msxCalendar(s.turn);
   const max = Math.max(1, s.hpMax); const hp = Math.max(0, Math.min(max, s.hp));
@@ -167,7 +155,7 @@ function MsxBand({ s, v, ev, road = false, today = false, use = 0, stAdd = 0, hp
     <div className="v-band" data-msx-turn={s.turn}>
       <div className="v-b1">
         {/* 最後の期は参考(taikai-entry 175)どおり「HF進出」の札と、ヒーローズファイナルの日なら「当日」・その前は「あと◯ターン」(3ターン目から1戦ずつ) */}
-        {road ? <MsxRoad period={v.period} turn={s.turn} today={today}/> : v.period.key === 'final' ? (
+        {v.period.key === 'final' ? (
           <div className="v-turn hf" data-msx-hfband={v.period.at >= 3 ? 'day' : 3 - v.period.at}><span className="ph hf">HF進出<small>{cal.year}年目 {cal.month}月</small></span>
             <div className="n">{v.period.at >= 3 && s.over ? <b className="hfday">終了</b> : v.period.at >= 3 ? <b className="hfday" data-msx-hfround>大会の日</b> : <>あと<b>{3 - v.period.at}</b>ターン</>}</div></div>
         ) : (
@@ -279,7 +267,7 @@ function MsxStRow({ stats, ups, main, preview = false, who = null }) {
   );
 }
 // 編成の7体の一覧の窓(育成中のメインの編成の列を押すと開く)。顔・名前・役と得意・親密度の棒(友情タッグの線つき)を1体1行で
-function MsxPartySheet({ s, tagAt, onClose, withStats = false }) {
+function MsxPartySheet({ s, tagAt, onClose }) {
   const bar = (b) => (<span className="pbar"><i style={{ width: `${Math.max(0, Math.min(100, b))}%` }}/><em style={{ left: `${Math.max(0, Math.min(100, tagAt))}%` }}/></span>);
   const row = (key, face, name, subTx, b) => (<div key={key} className={`msx-pty-r${b >= tagAt ? ' tag' : ''}`} data-msx-party-row>
     <span className="fc">{face}</span>
@@ -288,8 +276,7 @@ function MsxPartySheet({ s, tagAt, onClose, withStats = false }) {
   return (
     <div className="msx-ov msx-fade" data-msx-party onClick={onClose}>
       <div className="msx-sheet msx-dt msx-pty" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true">
-        <h3>{withStats ? '能力・素質と編成' : '編成の7体'}</h3>
-        {withStats ? <MsxStRow who={s} stats={s.stats}/> : null}
+        <h3>編成の7体</h3>
         <div className="msx-note">親密度が{tagAt}以上になると、いっしょにトレーニングしたときに友情タッグが起きる(棒の白い線)</div>
         <div className="msx-dt-body">
           {s.team.map((m, i) => row(i, <MsxMonFace species={m.species} colors={m.colors}/>, msxMemberName(m),
@@ -479,17 +466,16 @@ function MonheroSuccessScreen({ onClose, callNameOf, bondLvOf, debug = false, st
     const bag = {}; cfg.items.filter((k) => MSX_ITEM_BY_ID[k] && MSX_ITEM_BY_ID[k].when === 'both').forEach((k) => { bag[k] = 1; });
     const fromMon = cfg.from && typeof cfg.from.box === 'string' ? data.box.mons.find((m) => m.id === cfg.from.box && !m.raised) || null : null; // 未育成の子だけ(育て終えた能力から始まる道を本体でも塞ぐ) // 合体円盤石(未育成)から始めるなら、継いだ間合い適性の段数を写す
     let rivals = []; try { rivals = typeof msxRivalsBuild === 'function' ? await msxRivalsBuild(SUC, cfg.aid) : []; } catch (_) { rivals = []; } // この育成のライバル(r1115-202)
-    // 新しい育成だけ β4。助手・技・体力など β3 で追加した仕組みも使う。
+    // β3 の公開(RELEASE_FLAGS.monsucBeta3・r1204-044): 真なら、新しい育成はみんな β3 の中身ぜんぶで始め、β3 のランキング(rankBeta 3)へ送る。
     //   偽のあいだは今までどおり、デバッグの入口の切替ごとの試し(ランキングへは送らない)
     const b3 = typeof msxBeta3Rel === 'function' && msxBeta3Rel();
-    const b4 = b3 && typeof msxBeta4Rel === 'function' && msxBeta4Rel();
     const fitOn = b3 || (!!debug && msxDbgFitRead()); // アシモンの効き方「相性(厳しめ)」(β3)
     const uk3On = b3 || (!!debug && msxDbgUk3Read()); // 「受け継ぐもの」β3
     const mua05On = (b3 && cfg.aid === 'mua') || (!!debug && msxDbgMua05Read()); // みゅあの褒め「甘えと恐れが0.5ずつ」β3(みゅあの特色・r1204-003 追記4)
     const hp3On = b3 || (!!debug && msxDbgHp3Read()); // 体力のアシスト β3
     const arr3On = cfg.aid === 'atsu' && (b3 || (!!debug && typeof msxDbgKikiRead === 'function' && msxDbgKikiRead())); // あつ流アレンジ(あつの育成だけ)
     const ax3On = b3 || (!!debug && typeof msxDbgKikiRead === 'function' && msxDbgKikiRead()); // みゅあ「キラキラ声援」・きき「一撃入魂」(芯の ax3)
-    const s = SUC.newRun({ id, rivals, species: cfg.species, ...(cfg.techPick && typeof cfg.techPick === 'object' ? { techPick: cfg.techPick } : {}), aid: cfg.aid, team: cfg.team, aidBondLv: cfg.aidBondLv, carry, bag, ...(fromMon && Array.isArray(fromMon.aptBase) ? { aptBase: fromMon.aptBase } : {}), ...(fromMon && Number.isInteger(fromMon.gt) ? { type: fromMon.gt } : {}), ...(fromMon && fromMon.st && typeof fromMon.st === 'object' ? { startSt: fromMon.st } : {}), wonBefore: Array.isArray(data.meta.wonCups) ? data.meta.wonCups : [], ...(fitOn ? { assistFit: true } : {}) , ...(hp3On ? { hpAssist3: true } : {}), ...(arr3On ? { atsuArrange3: true, ...(Number.isInteger(cfg.disciple) ? { disciple: cfg.disciple } : {}) } : {}), ...(uk3On ? { uketsugu3: true } : {}), ...(mua05On ? { muaHalf: true } : {}), ...(ax3On ? { aidSkill3: true } : {}), ...(b4 ? { rankBeta4: true } : b3 ? { rankBeta3: true } : {}) });
+    const s = SUC.newRun({ id, rivals, species: cfg.species, ...(cfg.techPick && typeof cfg.techPick === 'object' ? { techPick: cfg.techPick } : {}), aid: cfg.aid, team: cfg.team, aidBondLv: cfg.aidBondLv, carry, bag, ...(fromMon && Array.isArray(fromMon.aptBase) ? { aptBase: fromMon.aptBase } : {}), ...(fromMon && Number.isInteger(fromMon.gt) ? { type: fromMon.gt } : {}), ...(fromMon && fromMon.st && typeof fromMon.st === 'object' ? { startSt: fromMon.st } : {}), wonBefore: Array.isArray(data.meta.wonCups) ? data.meta.wonCups : [], ...(fitOn ? { assistFit: true } : {}) , ...(hp3On ? { hpAssist3: true } : {}), ...(arr3On ? { atsuArrange3: true, ...(Number.isInteger(cfg.disciple) ? { disciple: cfg.disciple } : {}) } : {}), ...(uk3On ? { uketsugu3: true } : {}), ...(mua05On ? { muaHalf: true } : {}), ...(ax3On ? { aidSkill3: true } : {}), ...(b3 ? { rankBeta3: true } : {}) });
     // 育成を始めたときの助手の服を固定する(β3 の切替が入のときだけ・r1204-003 追記6。mh_assistant_costume_worn_v1 は読むだけ)
     const wear = (b3 || (!!debug && msxDbgKikiRead())) && typeof msxWearAtStart === 'function' ? msxWearAtStart(cfg.aid) : null;
     let r = { v: 1, id, s, ...(wear ? { wear } : {}), scn: typeof msxScenarioId === 'function' ? msxScenarioId(cfg.scn) : 'hero', nick: cfg.nick, colors: cfg.colors, from: cfg.from, items: cfg.items, used: 0, phase: typeof MsxBirth === 'function' ? 'birth' : 'begin', out: null, log: [], startAt: Date.now() };
@@ -529,7 +515,6 @@ function MonheroSuccessScreen({ onClose, callNameOf, bondLvOf, debug = false, st
     setRunLoaded(null); setView('home');
   } });
 
-  const betaCtx = { callName: callNameOf ? callNameOf('mua') : '', bond: Math.max(1, Number(bondLvOf && bondLvOf('mua')) || 1) };
   let content = null;
   // タイトル(2026-11-16 UI改修): 入口を押したら、まずロゴと背景のあるタイトルを見せ、その同じ画面で育成データを読み込む。
   //   準備中も「閉じる」で閉じられ、失敗したらその場で「もう一度読み込む」ができる
@@ -545,7 +530,7 @@ function MonheroSuccessScreen({ onClose, callNameOf, bondLvOf, debug = false, st
           <button type="button" className="msx-btn go" style={{ marginTop: 10 }} onClick={() => { setView('loading'); setLoadTry((t) => t + 1); }}>もう1度読み込む</button></div>}
     </div>
   </>);
-  else if (view === 'home') content = <MsxHome guideCtx={betaCtx} data={data} run={run} debug={debug} onClose={onClose} onBase={typeof MsxBaseMons === 'function' ? () => setView('basemon') : null} onBox={typeof MsxR3Box === 'function' ? () => setView('box') : null} onContinue={() => setView('play')} onNew={() => (run && !run.s.over ? setAsk({ text: '途中の育成があります。新しく始めると、いまの育成はなくなります', yes: '新しく始める', onYes: () => setView('start') }) : setView('start'))} setMeta={setMeta} onWipe={quit} onRank={() => setView('rank')}/>;
+  else if (view === 'home') content = <MsxHome data={data} run={run} debug={debug} onClose={onClose} onBase={typeof MsxBaseMons === 'function' ? () => setView('basemon') : null} onBox={typeof MsxR3Box === 'function' ? () => setView('box') : null} onContinue={() => setView('play')} onNew={() => (run && !run.s.over ? setAsk({ text: '途中の育成があります。新しく始めると、いまの育成はなくなります', yes: '新しく始める', onYes: () => setView('start') }) : setView('start'))} setMeta={setMeta} onWipe={quit} onRank={() => setView('rank')}/>;
   else if (view === 'start') content = <MsxStart data={data} SUC={msxSuc.SUC} onCancel={() => setView('home')} onStart={startRun} bondLvOf={bondLvOf} callNameOf={callNameOf} onOpenShop={() => setCarryShop(true)} debug={!!debug}/>;
   else if (view === 'basemon' && typeof MsxBaseMons === 'function') content = <MsxBaseMons data={data} onClose={() => setView('home')}/>;
   else if (view === 'box' && typeof MsxR3Box === 'function') content = <MsxR3Box onClose={startView === 'box' ? onClose : toHome} fromMb={startView === 'box'}/>;
@@ -553,6 +538,7 @@ function MonheroSuccessScreen({ onClose, callNameOf, bondLvOf, debug = false, st
   else if (view === 'play' && run && run.omakase && !run.omakase.seen && typeof MsxOmaDigest === 'function') content = <MsxOmaDigest run={run} onDone={() => setRun({ ...run, omakase: { ...run.omakase, seen: true } })}/>;
   else if (view === 'play' && run) content = <MsxPlay run={run} setRun={setRun} onPause={toHome} onQuit={quit} callNameOf={callNameOf} bondLvOf={bondLvOf} debug={debug} onSub={setPlaySub}/>;
   // β版(56-monsuc-beta.jsx): はじめて開いたときの話・はじめての育成を終えたときの話・育成中の最初の1回だけのみゅあの説明
+  const betaCtx = { callName: callNameOf ? callNameOf('mua') : '', bond: Math.max(1, Number(bondLvOf && bondLvOf('mua')) || 1) };
   let betaKeys = null;
   if (view === 'home' && data) {
     const raisedMons = data.box.mons.filter((m) => m && m.raised);
@@ -632,25 +618,22 @@ function MsxHomeDeco({ data }) {
 
 // ---- はじめの画面(題字ロゴ・続きから・新しく始める・保存枠/ランキング/図鑑の札・デバッグの道具) ----
 // 途中の育成があるときは「▶ 続きから」をいちばん大きく、無いときは「新しく育成をはじめる」をいちばん大きく(2026-11-14 社長の選んだ案)
-function MsxHome({ guideCtx, data, run, debug, onClose, onContinue, onNew, setMeta, onWipe, onRank, onBox, onBase }) {
+function MsxHome({ data, run, debug, onClose, onContinue, onNew, setMeta, onWipe, onRank, onBox, onBase }) {
   const SUC = msxSuc.SUC;
   const s = run && run.s;
   const v = s && !s.over ? SUC.peek(s) : null;
   const [dex, setDex] = useState(false);
-  const [guide, setGuide] = useState(false);
   const tiles = [
-    onBase ? { key: 'bm', name: 'ベースモン', sub: `${(data.unlocked || []).length}体`, on: onBase, attr: { 'data-msx-home-basemon': true } } : null,
-    onBox ? { key: 'box', name: 'マスモンボックス', sub: `${data.box.mons.length}/${data.box.cap}`, on: onBox, attr: { 'data-msx-r3-openbox': true } } : null,
-    typeof MonsucRankScreen === 'function' ? { key: 'rank', name: 'ランキング', on: onRank, attr: {} } : null,
-    typeof MsxDex === 'function' ? { key: 'dex', name: 'イベント図鑑', on: () => setDex(true), attr: { 'data-msx-dex-home': true } } : null,
+    onBase ? { key: 'bm', e: '🌱', name: 'ベースモン', sub: `${(data.unlocked || []).length}体`, on: onBase, attr: { 'data-msx-home-basemon': true } } : null,
+    onBox ? { key: 'box', e: '📦', name: 'マスモンボックス', sub: `${data.box.mons.length}/${data.box.cap}`, on: onBox, attr: { 'data-msx-r3-openbox': true } } : null,
+    typeof MonsucRankScreen === 'function' ? { key: 'rank', e: '🏆', name: 'ランキング', on: onRank, attr: {} } : null,
+    typeof MsxDex === 'function' ? { key: 'dex', e: '📖', name: 'イベント図鑑', on: () => setDex(true), attr: { 'data-msx-dex-home': true } } : null,
   ].filter(Boolean);
   return (
     <>
       {dex && typeof MsxDex === 'function' ? <MsxDex aid={s ? s.aid : 'mua'} nick={run ? run.nick : ''} onClose={() => setDex(false)}/> : null}
       {/* モンサクの最初の画面の名前は「モンサクルーム」(ゲーム全体の HOME と言い分ける。r1119-049 窓-33) */}
-      <MsxHd back="HOMEへ戻る" onBack={onClose} sub="モンサクルーム"
-        right={typeof MsxBetaTalk === 'function' ? <PlateButton thin onClick={() => setGuide(true)} data-msx-home-guide>初回案内</PlateButton> : null}/>
-      {guide && typeof MsxBetaTalk === 'function' ? <MsxBetaTalk keys={['open']} ctx={guideCtx} always onDone={() => setGuide(false)}/> : null}
+      <MsxHd back="HOMEへ戻る" onBack={onClose} sub="モンサクルーム"/>
       <div className="v-body v-hm">
         <div className="v-scene hm">
           <img className="bg" src={msxSceneBg(s ? s.turn : 1).bg} alt=""/><div className="sh"/>
@@ -659,20 +642,15 @@ function MsxHome({ guideCtx, data, run, debug, onClose, onContinue, onNew, setMe
         </div>
         {s ? (
           <button type="button" className="v-hm-cont" onClick={onContinue} data-msx-home-cont>
-            <span className="t">{s.over ? '▶ 結果を見る' : '▶ 続きから'}{typeof msxBeta4Rel === 'function' && msxBeta4Rel() ? <small data-msx-run-beta>　β{s.rankBeta || 1}</small> : null}</span>
+            <span className="t">{s.over ? '▶ 結果を見る' : '▶ 続きから'}</span>
             <span className="d">{run.nick}({msxMonName(s.species)})・{msxAidName(s.aid)}編</span>
             <span className="d2">{s.over ? 'この育成は終わりました(引退の続きから)' : `${v.period.name}・残り${v.period.left}ターン`}</span>
           </button>
-        ) : <div className="v-hm-lead" data-msx-home-goal>
-          <div><b>まずは12月のデビュー戦へ</b>体力に気をつけて、得意な力を伸ばそう。</div>
-          全46ターン　約8〜15分　途中で中断できます
-        </div>}
-        <PlateButton tone="orange" wide thin={!!s} className="v-hm-start" onClick={onNew} data-msx-home-new>新しく育成を始める ▶</PlateButton>
+        ) : <div className="v-hm-lead">育てるモンスターを選んで、46ターンの育成を始めよう<small>編成の6体が集まったトレーニングほど、よく伸びる</small></div>}
+        <button type="button" className={s ? 'v-hm-new' : 'v-big v-hm-new'} onClick={onNew} data-msx-home-new>🌱 新しく育成を始める</button>
         {tiles.length ? (
-          <div className="v-hm-tiles t4">
-            {tiles.map((t) => <PlateButton thin key={t.key} onClick={t.on} {...t.attr} aria-label={t.name} gain={t.sub}>
-              {t.key === 'box' ? 'ボックス' : t.name}
-            </PlateButton>)}
+          <div className={`v-hm-tiles${tiles.length > 3 ? ' t4' : ''}`}>
+            {tiles.map((t) => <button key={t.key} type="button" className="v-hm-tile" onClick={t.on} {...t.attr}><span className="e">{t.e}</span><b>{t.name === 'マスモンボックス' ? <>マスモン<wbr/>ボックス</> : t.name}</b>{t.sub ? <small>{t.sub}</small> : null}</button>)}
           </div>
         ) : null}
         {debug && (
@@ -750,8 +728,7 @@ function MsxPlay({ run, setRun, onPause, onQuit, callNameOf, bondLvOf, debug, on
   const lookAid = typeof msxAidLookAid === 'function' ? msxAidLookAid(run, debug) : null; // 助手ごとの見た目(β3 の試し・56-monsuc-aidlook.jsx)
   const v = useMemo(() => SUC.peek(s), [s]);
   const ev = useMemo(() => SUC.evaluate(s), [s]);
-  const [panel, setSub] = useState('main');
-  const sub = panel === 'cupStats' ? 'stats' : panel;
+  const [sub, setSub] = useState('main');
   const [partyOpen, setPartyOpen] = useState(false); // 編成の列を押すと、7体の一覧の窓(r1119-069 育-136ほか)
   const [tevAt, setTevAt] = useState({ k: '', i: 0 }); // 編成の子のイベントの拍の位置(56-monsuc-tevent.jsx・6つの拍。-1 = 飛ばして結果だけ)。保存しない
   const [askLeave, setAskLeave] = useState(false); // 能力の画面で、決定していない振り分けがあるまま戻るとき(r1115-202 L8)
@@ -797,7 +774,7 @@ function MsxPlay({ run, setRun, onPause, onQuit, callNameOf, bondLvOf, debug, on
   // 大会(試合)・修行・決着・引退は、その画面(56-monhero-success-r3-*.jsx)が自分で場面の音を鳴らす。ここで main を鳴らすと後から上書きするので何もしない
   const childSound = typeof MsxR3 === 'function' && ((run.phase === 'battle' && !preOn) || run.phase === 'over' || !!s.over || sub === 'cup' || sub === 'shugyo');
   // トレーニングを選ぶ画面は育成中の曲のまま。「◯◯をする」を押して動きが始まってからトレーニングの曲(2026-11-14 社長)。結果の場面は曲を替えないので、メインへ戻るまで続く
-  const soundId = run.phase === 'story' || childSound ? null : actOn ? 'training' : kiOn ? 'kiShow' : run.phase === 'awake' && run.out && run.out.fire && typeof MsxAwakeShow === 'function' ? 'awakeShow' : run.phase === 'awake' && run.out && run.out.fire ? (run.out.fire.kind === 2 ? 'trainGreat' : 'trainLvUp') : run.phase === 'result' && run.out && MSX_REST_SOUND[run.out.kind] ? MSX_REST_SOUND[run.out.kind] : run.phase === 'result' && run.out && run.out.result ? ((typeof msxTfxResSound === 'function' && msxTfxResSound(run.out)) || MSX_RES_SOUND[run.out.result]) : run.phase === 'issa' ? 'issa' : s.over === 'gameover' ? 'gameOver' : 'main';
+  const soundId = childSound ? null : actOn ? 'training' : kiOn ? 'kiShow' : run.phase === 'awake' && run.out && run.out.fire && typeof MsxAwakeShow === 'function' ? 'awakeShow' : run.phase === 'awake' && run.out && run.out.fire ? (run.out.fire.kind === 2 ? 'trainGreat' : 'trainLvUp') : run.phase === 'result' && run.out && MSX_REST_SOUND[run.out.kind] ? MSX_REST_SOUND[run.out.kind] : run.phase === 'result' && run.out && run.out.result ? ((typeof msxTfxResSound === 'function' && msxTfxResSound(run.out)) || MSX_RES_SOUND[run.out.result]) : run.phase === 'issa' ? 'issa' : s.over === 'gameover' ? 'gameOver' : 'main';
   msxUseScene(soundId, { season: msxCalendar(s.turn).season });
   // 演出のあいだは「fx」と知らせて、説明の窓を出さない(結果が出てから出す)
   useEffect(() => { if (onSub) onSub(actOn || kiOn ? 'fx' : sub); }, [sub, actOn, kiOn]);
@@ -884,7 +861,7 @@ function MsxPlay({ run, setRun, onPause, onQuit, callNameOf, bondLvOf, debug, on
   };
 
   const phase = run.phase;
-  let field = false; let body = null; let foot = null; let subPanel = false;
+  let body = null; let foot = null; let subPanel = false;
   // はじめたばかりの育成は、1ターン目のはじめの出来事を立ててからメインへ(描いている途中で保存を書き換えないよう、あとで1回だけ)
   // 期のはじめの控え run.ki(期の区切りの演出で、期のあいだに増えた賞金と総合力を出す)もここで1回だけ取る
   // 育成の始まり: シナリオの始まりの場面(56-monsuc-intro.jsx)→ 1ターン目。部品が無いときはすぐ1ターン目へ
@@ -986,7 +963,7 @@ function MsxPlay({ run, setRun, onPause, onQuit, callNameOf, bondLvOf, debug, on
   }
   // ---- 出来事(ランダムイベント・助手の連続イベント) ----
   else if ((phase === 'event' && run.out && run.out.ev) || (phase === 'story' && run.out && run.out.ep != null)) {
-    body = <MsxEvent run={run} onPause={onPause} setRun={setRun} v={v} ev={ev} ctx={ctx} bondLv={bondLv}
+    body = <MsxEvent run={run} setRun={setRun} v={v} ev={ev} ctx={ctx} bondLv={bondLv}
       onDone={(r) => { const slot = run.phase === 'event' ? run.out.slot : 'story'; const next = { ...r, out: null }; if (slot === 'after') afterIssa(next); else if (slot === 'story') toMain(next, true); else setRun({ ...next, phase: 'main' }); }}/>;
   }
   // ---- 叱る/褒める ----
@@ -1209,17 +1186,15 @@ function MsxPlay({ run, setRun, onPause, onQuit, callNameOf, bondLvOf, debug, on
     const sayL = polTxt ? { t: polTxt, e: 'normal' } : preOn ? line('turn.cup.before', `ついに今日は ${preName}だね! 準備ができたら「大会」へ行こう`, { cup: preName }) : omenK ? line(omenK === 2 ? 'turn.awake.omen2' : 'turn.awake.omen', omenK === 2 ? 'あれ…また体が光ってる？ 虹色だ…' : 'あれ？ 体がうっすら光ってない…？')
       : pkI.state === 'soon' && pkI.in >= 2 && !yosu && !s.cond ? line('turn.peak.soon', 'もうすぐ伸びどきが来そうだよ！') : yosu ? line(s.yosu.sabori ? 'turn.mood.sabori' : 'turn.mood.utsu', 'ようすが気になるね…') : s.cond ? line(`turn.cond.${s.cond.kind === 'away' ? 'runaway' : s.cond.kind === 'ill' ? 'sick' : 'injury'}.in`, '今日は休ませてあげよ') : line(msxStartScene(s), '今月はどうする?');
     const cal = msxCalendar(s.turn); const scn = msxSceneBg(s.turn);
-    field = true;
     const low = s.hp < s.hpMax * 0.3;
     const bag = Object.keys(s.bag || {}).filter((k) => s.bag[k] > 0);
     body = (<>
-      <MsxBand s={s} v={v} ev={ev} road today={preOn || can.includes('retry')}/>
+      <MsxBand s={s} v={v} ev={ev}/>
       {typeof MsxAidStrip === 'function' ? <MsxAidStrip s={s} v={v}/> : null}
       <MsxSay aid={s.aid} ex={omenK ? (sayL.e || 'surprise') : yosu || low ? 'troubled' : (sayL.e || 'happy')} text={sayL.t}/>
       <div className={`v-scene home${lookAid ? ' lk-sc' : ''}`}>
         {typeof MsxAidName === 'function' ? <MsxAidName s={s}/> : null}
         <img className="bg" src={scn.bg} alt=""/><div className="sh"/>
-        <img className="rd-aid" alt={msxAidName(s.aid)} src={msxArcFullBody(s.aid, yosu || low ? 'troubled' : sayL.e || 'happy')}/>
         <div className="msx-roam" data-msx-roam><div className="msx-roam-h"><div className="msx-roam-f"><div className="gr"/><MsxMonArt run={run} className={`mon${low ? ' low' : ''}`} live/></div></div>{/* 名札は歩く層に入れて足元に付いて行く(跳ね・向きの反転は受けない・育-244) */}<span className="v-nm">{run.nick}</span></div>
         <div className="v-chips"><span className="v-chip">{MSX_SEASON[cal.season]}・{scn.time}</span>
           {/* ヒーローズファイナルの間・期末の大会の当日は、上の帯と大会のボタン・吹き出しに出るので、場面の札は出さない(r1119-033 育-49・再点検 バ-01) */}
@@ -1235,11 +1210,12 @@ function MsxPlay({ run, setRun, onPause, onQuit, callNameOf, bondLvOf, debug, on
       {/* 編成・持ち物・詳細は風景の下にまとめる(2026-11-16 UI改修: 風景に重ねず、下の帯でいつも同じ場所に) */}
       <div className="v-under">
         {/* 編成の顔は列ぜんたいを1つのボタンにして、7体の一覧の窓を開く(1体ずつだと 44px に届かない・r1119-069 育-136・162・164・176・182・203・218・229) */}
-        <button type="button" className="v-party row v-party-btn" onClick={() => setPartyOpen(true)} aria-label="能力・素質と編成の7体を見る" data-msx-party-open><small>能力・素質<br/>編成</small>{s.team.map((m, i) => <MsxPf key={i} m={m} bond={s.bond[i]} tagAt={tagAt}/>)}<MsxPf aid={s.aid} bond={s.aidBond} tagAt={tagAt}/><i className="go" aria-hidden="true">▸</i></button>
+        <button type="button" className="v-party row v-party-btn" onClick={() => setPartyOpen(true)} aria-label="編成の7体を見る" data-msx-party-open><small>編成</small>{s.team.map((m, i) => <MsxPf key={i} m={m} bond={s.bond[i]} tagAt={tagAt}/>)}<MsxPf aid={s.aid} bond={s.aidBond} tagAt={tagAt}/><i className="go" aria-hidden="true">▸</i></button>
         <button type="button" className="v-bagb st" onClick={() => setSub('bag')}>🎒<small>持ち物</small>{bag.length ? <i>{bag.length}</i> : null}</button>
         <button type="button" className="v-bagb st" data-msx-detail-open onClick={() => { setDetailTech(null); setDetail(true); }}>🔍<small>詳しく</small></button>
       </div>
-      {partyOpen ? <MsxPartySheet s={s} tagAt={tagAt} withStats onClose={() => setPartyOpen(false)}/> : null}
+      {partyOpen ? <MsxPartySheet s={s} tagAt={tagAt} onClose={() => setPartyOpen(false)}/> : null}
+      <MsxStRow who={s} stats={s.stats}/>
       {preOn ? (
         <div className="v-act v-act-pre" style={{ gridTemplateColumns: '1fr 1.5fr' }} data-msx-pre-main>
           <button type="button" className="v-p" onClick={() => setSub('stats')}><div className="e">📊</div>能力{s.pts ? <small className="pt" data-msx-pts>能力P <b>{s.pts}</b></small> : <small>技・型・編成</small>}</button>
@@ -1266,9 +1242,9 @@ function MsxPlay({ run, setRun, onPause, onQuit, callNameOf, bondLvOf, debug, on
         </div>
       </>)}
     </>);
-    foot = <div className="v-ft">{/* 中断は左上の1つ(2026-11-19 r1119-013 ⑥ Q-4-5・M-7。下の帯にも同じ中断があった) */}<button type="button" onClick={() => setSheet('log')}>📖 記録</button><MsxCupCheck SUC={SUC} s={s} preOn={preOn} onPoints={() => setSub('cupStats')}/><button type="button" onClick={() => setSheet('menu')}>☰ メニュー</button></div>;
+    foot = <div className="v-ft">{/* 中断は左上の1つ(2026-11-19 r1119-013 ⑥ Q-4-5・M-7。下の帯にも同じ中断があった) */}<button type="button" onClick={() => setSheet('log')}>📖 記録</button><button type="button" onClick={() => setSheet('menu')}>☰ メニュー</button></div>;
     if (sub === 'bag') body = <MsxBag run={run} setRun={setRun} v={v} ev={ev} onClose={() => setSub('main')}/>;
-    if (sub === 'stats') body = <MsxStats returnOnCommit={panel === 'cupStats'} run={run} setRun={setRun} v={v} ev={ev} onClose={() => setSub('main')} onOpenTech={(id) => { setDetailTech(id); setDetail(true); }}/>;
+    if (sub === 'stats') body = <MsxStats run={run} setRun={setRun} v={v} ev={ev} onClose={() => setSub('main')} onOpenTech={(id) => { setDetailTech(id); setDetail(true); }}/>;
     // 持ち物・能力を開いている間は、左上が「← 戻る」(パネルを閉じる)。下の帯は出さず、中身を下まで使う(2026-11-19 r1119-013 ⑥ M-2・M-3・M-7)。
     //   前は左上の「← 中断」が押せるままで、パネルを閉じるつもりで押すと確認なしに育成から出た。下にも「← 戻る」があり出口が2つだった
     if (sub === 'bag' || sub === 'stats') { foot = null; subPanel = true; }
@@ -1280,8 +1256,8 @@ function MsxPlay({ run, setRun, onPause, onQuit, callNameOf, bondLvOf, debug, on
       {(detail || sheet) && !subPanel ? <MsxHd back="戻る" onBack={() => (detail ? setDetail(false) : setSheet(null))} sub={`${msxAidName(s.aid)}編`}/>
         : (sub === 'train' || sub === 'care') && phase === 'main' && !run.out ? <MsxHd back="戻る" onBack={() => { setSub('main'); setSel(null); }} sub={sub === 'train' ? 'トレーニング' : '休む・遊ぶ'}/>
         : subPanel ? <MsxHd back="戻る" onBack={() => (sub === 'stats' && msxPtDraftN > 0 ? setAskLeave(true) : setSub('main'))} sub={sub === 'bag' ? '持ち物' : '能力'}/>
-        : phase === 'story' ? null : <MsxHd back="中断" onBack={onPause} sub={`${msxAidName(s.aid)}編`} right={field ? `${msxCalendar(s.turn).year}年目 ${msxCalendar(s.turn).month}月` : null}/>}
-      <div className={field && !subPanel ? 'v-body rd-field' : phase === 'story' ? 'v-body one' : 'v-body'}>{body}</div>
+        : <MsxHd back="中断" onBack={onPause} sub={`${msxAidName(s.aid)}編`}/>}
+      <div className="v-body">{body}</div>
       {foot}
       {askLeave ? <div className="msx-ov msx-fade" data-msx-leave-ask><div className="msx-sheet">
         <div style={{ fontSize: 13, fontWeight: 900, lineHeight: 1.6 }}>決定していない振り分けがあります。戻ると、その分は消えます(能力ポイントは減りません)</div>
@@ -1438,64 +1414,7 @@ function MsxMasteryRows({ SUC, s, ws, techs, addOf, plus, minus }) {
 
 // ---- 能力(能力ポイントを振る・忠誠と方針・編成の親密度) ----
 let msxPtDraftN = 0; // 能力の画面の、決定していない振り分けの数(戻るときに聞くため。画面の外から見る)
-// 大会前の確認。1か月前から当日の受付まで。大会がすでに立っていればその相手を優先する。
-const msxCupCheckOf = (SUC, s, preOn) => {
-  if (s.over || s.debutLoss && !s.debutWon) return null;
-  if (s.battle) return preOn ? s : null;
-  const p = SUC.periodOf(s.turn);
-  const final = p.key === 'final';
-  const left = final ? Math.max(0, 3 - p.at) : p.left - 1;
-  if (left > 1 || (!final && !SUC.FORCED[p.key])) return null;
-  const battle = final ? { kind: 'summit', round: Math.max(0, p.at - 3) } : { kind: p.key, round: 0 };
-  return { ...s, turn: s.turn + left, battle };
-};
-// 本番の対戦相手・賞金・ポイント。settle は複製した状態だけを計算。保存、試合進行、報酬の受け取りはしない。
-const msxCupPreview = (SUC, at) => {
-  const foe = SUC.opponents(at)[0];
-  if (!foe) return null;
-  const all = SUC.techsOf(foe.species);
-  const picked = (foe.techIds || []).map((id) => all.find((t) => t.id === id)).filter(Boolean);
-  const techs = picked.length ? picked : all.slice(0, Math.max(1, foe.techs || 2));
-  const reach = [0, 1, 2, 3].map((d) => techs.filter((t) => (t.dist || []).includes(d)).length);
-  const rows = [true, false].map((won) => {
-    const { state, out } = SUC.settle(at, won);
-    return { won, prize: out.prize, pts: state.pts - at.pts, beat: out.beat || 0 };
-  });
-  return { foe, reach, rows };
-};
-function MsxCupCheck({ SUC, s, preOn, onPoints }) {
-  const [open, setOpen] = useState(false);
-  const at = msxCupCheckOf(SUC, s, preOn);
-  if (!at) return null;
-  const data = open ? msxCupPreview(SUC, at) : null;
-  const close = () => setOpen(false);
-  const when = msxCalendar(at.turn).month + '月';
-  const title = msxR3BattleName(SUC, at.battle);
-  return <>
-    <PlateButton thin className="msx-cupcheck" data-msx-cupcheck={at.turn} onClick={() => setOpen(true)} aria-haspopup="dialog">
-      {when}の本番{s.pts ? <b>未使用 {msxFmt(s.pts)}P</b> : null}
-    </PlateButton>
-    {data ? <ModalSheet title={title} onClose={close} dataProps={{ 'data-msx-cup-plan': at.battle.kind }} bodyClassName="msx-cup-plan"
-      footer={<><PlateButton thin data-mh-back onClick={close}>閉じる</PlateButton>
-        <PlateButton tone="orange" data-msx-cup-points onClick={() => { close(); onPoints(); }}>{s.pts ? '振り分ける' : '能力を見る'} ▶</PlateButton></>}>
-      <div className="opponent">
-        <img src={msxMonImg(data.foe.species)} alt={msxMonName(data.foe.species)}/>
-        <div><small>{when}の対戦相手</small><b className="name">{data.foe.name || msxMonName(data.foe.species)}</b>
-          <small>間合いごとの技の数</small>
-          <div className="reach">{['零', '近', '中', '遠'].map((d, i) => <div key={d} className={data.reach[i] && data.reach[i] === Math.max(...data.reach) ? 'most' : ''}>{d}<b>{data.reach[i]}</b></div>)}</div>
-        </div>
-      </div>
-      <table aria-label="今の状態での報酬の見込み">
-        <thead><tr><th>見込み</th><th>賞金</th><th>能力P</th><th>ビートP</th></tr></thead>
-        <tbody>{data.rows.map((r) => <tr key={String(r.won)}><th>{r.won ? '勝利' : '敗退'}</th>
-          <td>{msxFmt(r.prize)}G</td><td>{msxFmt(r.pts)}</td><td>{msxFmt(r.beat)}</td></tr>)}</tbody>
-      </table>
-      <div className="saved">未使用の能力ポイント<b>{msxFmt(s.pts)}P</b></div>
-    </ModalSheet> : null}
-  </>;
-}
-
-function MsxStats({ returnOnCommit = false, run, setRun, v, ev, onClose, onOpenTech = null }) {
+function MsxStats({ run, setRun, v, ev, onClose, onOpenTech = null }) {
   // 育成中の「能力」: いじる物・育成中だけの物(能力ポイント・技・型・忠誠度と方針・編成の親密度)。能力の棒や図鑑は「くわしく」へ(2026-11-14 社長「役割で分ける」)
   const { SUC } = msxSuc;
   const s = run.s;
@@ -1539,7 +1458,7 @@ function MsxStats({ returnOnCommit = false, run, setRun, v, ev, onClose, onOpenT
   // まとめて振りのプリセットは引退前の能力ポイント(E3)と共通(周回点検 第2回 中-5): 全部=1位の能力へ全部 / おまかせ=弱いところ順 / バランス=順ぐり
   const autoTop = () => { const k0 = (ev.top && ev.top[0]) || 'pow'; let w = replay(draft); const list = draft.slice(); while (w.pts > 0) { const r = SUC.spendPts(w, k0, 1); if (!r.out.ok) break; w = r.state; list.push(k0); } setDraft(list); };
   const autoBal = () => { let w = replay(draft); const list = draft.slice(); let moved = true; while (moved && w.pts > 0) { moved = false; for (const k of MSX_STATS) { const r = SUC.spendPts(w, k, 1); if (r.out.ok) { w = r.state; list.push(k); moved = true; } } } setDraft(list); };
-  const commit = () => { if (!draft.length) return; setRun({ ...run, s: ws }); setDraft([]); if (returnOnCommit) onClose(); };
+  const commit = () => { if (!draft.length) return; setRun({ ...run, s: ws }); setDraft([]); };
   const used = s.pts - ws.pts;
   const lineOf = SUC.PTS && SUC.PTS.line ? SUC.PTS.line[SUC.periodOf(s.turn).key] : null;
   const own = typeof SUC.techsOf === 'function' ? SUC.techsOf(s.species) : [];
@@ -1627,75 +1546,7 @@ function MsxPlayMergeRow({ pp, s }) {
     {ly ? <span>🤝 忠誠 <b className={ly > 0 ? 'pu' : 'pn'}>{sg(ly)}</b></span> : null}
   </div>);
 }
-// 助手のお話だけを一言ずつ読む。選んだあとは同じ回の冒頭に戻れても、選び直しや二重の受け取りはできない。
-function MsxStoryReader({ run, head, who, lines, start, actions, onNext, onPause }) {
-  const { aid, turn } = run.s;
-  const { ep, picked } = run.out;
-  const [index, setIndex] = useState(start);
-  const [art, setArt] = useState(false);
-  const line = lines[index];
-  const last = index >= lines.length - 1;
-  const asking = !picked && ep !== 4 && ep !== 'special';
-  const speaker = who(line);
-  const expr = lines.slice(0, index + 1).reverse().find(l => l.e && l.who === aid);
-  const ex = expr ? expr.e : 'normal';
-  const figure = typeof msxArcFullBody === 'function' ? msxArcFullBody(aid, ex) : msxBody(aid, ex);
-  const [place, bg, light] = msxStoryPlace(aid, ep, index, turn);
-  msxUseScene(msxStoryMusic(aid, ep, index));
-  const move = (to) => {
-    if (to > index && typeof SuccessSound !== 'undefined') {
-      if (aid === 'mua' && ep === 3 && to === 1) SuccessSound.sfx('sparkle');
-      if (aid === 'atsu' && ep === 1 && to === 2) SuccessSound.sfx('step');
-    }
-    setIndex(to);
-  };
-  return <div className={`msx-reader${art ? ' art' : ''}`} data-msx-reader>
-    <MsxHd back="中断" onBack={onPause} title={<span data-msx-ev-title>{head}</span>}
-      right={<button type="button" data-msx-art aria-pressed={art} onClick={() => setArt(!art)}>{art ? '文を戻す' : '絵だけ'}</button>}/>
-    <div className="mr-stage">
-      <div className="mr-art">
-        <img className="mr-back" src={bg} alt=""/>{light ? <div style={{ position: 'absolute', inset: 0, background: light }}/> : null}
-        <MsxMonArt run={run} className="mr-mon" noPeak/>
-        <img className="mr-aid" src={figure} alt={msxAidName(aid)} data-msx-expression={ex}/>
-        {!art && place ? <b className="mr-place">{place}</b> : null}
-      </div>
-      {!art ? <div className="mr-page">
-        <div className="mr-scroll" key={index}>
-          <div className="mr-talk" aria-live="polite" aria-atomic="true">
-            <div className="mr-name">{speaker || place || head}<small>{index + 1} / {Math.max(1, lines.length)}</small></div>
-            <div data-msx-line>{line.t}</div>
-          </div>
-          {last && picked ? actions : null}
-          {last && asking ? <>
-            {ep === 3 ? <div className="mr-warn" data-msx-story-choice>この選択で第4話の結末が変わります</div> : null}
-            {actions}
-          </> : null}
-        </div>
-        <div className="v-ft">
-          <button type="button" data-msx-prev disabled={!index} onClick={() => move(index - 1)}>← 前へ</button>
-          {last && asking ? <b>返事を選んでね</b> :
-            <button type="button" data-msx-next className="go" onClick={() => last ? onNext() : move(index + 1)}>
-              {last ? picked || ep === 'special' ? '育成へ' : '続きを見る' : '次へ ▶'}
-            </button>}
-        </div>
-      </div> : null}
-    </div>
-  </div>;
-}
-function msxStoryPlace(aid, ep, index, turn) {
-  const home = 'images/success/scenes/home-';
-  if (ep === 4) return ['プロ期の大会', 'images/success/arena/arena-hero.png'];
-  if (aid === 'mua') {
-    if (ep === 1) return ['朝の町', 'images/story-bg/bq0_town_morning.jpg'];
-    if (ep === 2) return index === 0 ? ['朝の広場', home + 'summer-day.png'] : ['夕方の芝生', home + 'summer-evening.png'];
-    if (ep === 'special') return ['思い出の丘', 'images/story-bg/bq_windmill_hill.jpg', 'linear-gradient(#8b447990,#ff932545,#502c5540)'];
-  }
-  if (aid === 'kiki' && ep === 1) return ['夜明け前の岩場', 'images/story-bg/bq_great_rock.jpg', 'linear-gradient(#11163bce,#50205473,#1b193992)'];
-  if (aid === 'atsu' && ep === 1) return ['誰もいない会場', 'images/success/arena/arena-hero.png'];
-  if ((aid === 'atsu' && ep === 2 && index > 0) || ep === 'special') return ['夜のひととき', 'images/story-bg/bq2_bg_inn_room_night.jpg'];
-  return [null, msxSceneBg(turn).bg];
-}
-function MsxEvent({ onPause, run, setRun, v, ev, ctx, bondLv, onDone }) {
+function MsxEvent({ run, setRun, v, ev, ctx, bondLv, onDone }) {
   const { SUC } = msxSuc;
   const s = run.s;
   const se = msxSuc.script;
@@ -1707,20 +1558,7 @@ function MsxEvent({ onPause, run, setRun, v, ev, ctx, bondLv, onDone }) {
   // 図鑑の id(56-monsuc-dex.jsx): 助手のお話は story.<助手>.ep1〜4 / special、ほかは表の id
   const seenId = isStory ? `story.${s.aid}.${o.ep === 'special' ? 'special' : `ep${o.ep}`}` : view ? view.id : null;
   const [info, setInfo] = useState(null); // 「ℹ」で開いている選択肢
-  const locked = React.useRef(false);
-  const [retry, setRetry] = useState(0);
-  const [waiting, setWaiting] = useState(isStory);
-  const storyEnd = isStory && o.ep === 4 && o.picked ? s.storyEnd : null;
-  // 読み込み前に仮の返事を選べたり、未読のお話が図鑑に残ったりしないようにする。
-  const ready = !isStory || !!(se && se.ready(s.aid));
-  useEffect(() => {
-    if (!ready) {
-      let alive = true;
-      msxScriptLoad(s.aid).then(() => { if (alive) setWaiting(false); });
-      return () => { alive = false; };
-    }
-    if (seenId && typeof msxSeenMark === 'function') msxSeenMark(seenId, null, storyEnd);
-  }, [ready, s.aid, seenId, storyEnd, retry]);
+  useEffect(() => { if (seenId && typeof msxSeenMark === 'function') msxSeenMark(seenId); }, [seenId]);
   const isUniq = !isStory && !!view && view.kind === 'uniq'; // 助手の固有イベント(56-monhero-success-arc.jsx・data/monhero-success-arc.js)
   const scene = isStory ? (se && se.SCENE ? se.SCENE.story(s.aid, o.ep) : `scn.${s.aid}.ep${o.ep}`) : view && view.lines;
   // 拾い物・おすそわけ(ev.daily.find / ev.team.kin・r1113-037): もらう物の名前を台本の {item} へ。もらったかは芯の印 gift_<種類> がこのターンか
@@ -1736,21 +1574,16 @@ function MsxEvent({ onPause, run, setRun, v, ev, ctx, bondLv, onDone }) {
   const partyNarr = guestLines.length ? ((evOf(`${view.id}.party`) || { lines: [] }).lines.filter((l) => l.who === 'narr')) : [];
   const main = guestLines.length && partyNarr.length ? { ...main0, lines: [...partyNarr, ...guestLines, ...main0.lines.filter((l) => l.who !== 'narr')] } : main0;
   const santa = !isStory && !!view && /^ev\.season\.xmas[123]$/.test(view.id); // クリスマスは助手が出る(サンタ服のある助手はサンタ服・無い助手はいつもの絵。msxSantaBody)
-  const choices = isStory ? main.choices
+  const choices = isStory ? (main.choices.length ? main.choices : [{ c: 'a', t: 'いっしょにがんばる' }, { c: 'b', t: 'ゆっくりいこう' }])
     : (view && view.choices ? view.choices.map((ch) => ({ ...ch, t: (main.choices.find((x) => x.c === ch.c) || {}).t || ch.c })) : []);
   const choose = (c) => {
+    if (seenId && c && typeof msxSeenMark === 'function') msxSeenMark(seenId, c);
     if (isStory) {
-      if (locked.current || picked) return;
-      locked.current = true;
       const r = SUC.storyStep(s, c); if (!r.out || !r.out.ok) { onDone(run); return; }
-      if (choices.length && typeof msxSeenMark === 'function') msxSeenMark(seenId, c);
-      if (s.aid === 'kiki' && r.out.ep === 1 && typeof SuccessSound !== 'undefined') SuccessSound.sfx('hit');
-      if (r.out.ep === 'special') { onDone({ ...run, s: r.state }); return; }
       const tail = r.out.ep === 4 && r.out.end ? `${scene}.${r.out.end}` : `${scene}.${c}`;
       setRun({ ...run, s: r.state, out: { ...o, picked: { scenes: [tail], before: s.stats, delta: r.out.delta || null, branch: !!r.out.branch, ...(r.out.ax3 || r.out.ax3End ? { ax3: 1, axc: c, ...(r.out.ax3End ? { ax3End: r.out.ax3End } : {}) } : {}), ...(s.ar3 === 1 ? { arc: c } : {}), hp0: s.hp, st0: s.stress, ...gfxSnap(s) } } }); // r1115-056: 動いた数・結末の分かれ道も出す
       return;
     }
-    if (seenId && c && typeof msxSeenMark === 'function') msxSeenMark(seenId, c);
     const r = SUC.events.pick(s, c); if (!r.out || !r.out.ok) return;
     setRun({ ...run, s: r.state, out: { ...o, picked: { scenes: [r.out.next || (view && view.id ? `${view.id}.res` : null), r.out.scene].filter(Boolean), before: s.stats, hp0: pp ? pp.hp0 : s.hp, st0: pp ? pp.st0 : s.stress, ...gfxSnap(s), ...(pp && Number.isFinite(pp.ama0) ? { ama0: pp.ama0, ...(Number.isFinite(pp.loy0) ? { loy0: pp.loy0 } : {}) } : {}), /* 遊びの分の甘え・忠誠も、遊ぶ前から数える(ミハリ #9364) */ res: r.out.res, delta: r.out.delta || null, apt: r.out.delta && r.out.delta.apt ? r.out.delta.apt : null } } });
   };
@@ -1761,7 +1594,28 @@ function MsxEvent({ onPause, run, setRun, v, ev, ctx, bondLv, onDone }) {
   const head = isStory ? `${msxAidName(s.aid)}のお話 ${o.ep === 'special' ? '特別な1話' : `第${o.ep}話`}` : isUniq ? `${msxAidName(s.aid)}の${view.title ? `「${view.title}」` : 'お話'}` : view && view.id === 'ev.self.anniv' ? '初めての育成記念日' : pp ? '🎈 遊びのイベント' : (view && view.head) || main.label || '育成イベント';
   const cheerIdx = view && Number.isInteger(view.cheer) ? view.cheer : null;
   const who = (l) => (l.who === 'narr' ? null : l.who === 'issa' ? 'イッサ博士' : l.who === 'mon' ? run.nick : msxAidName(l.who));
-  const actions = picked ? (<>
+  return (<>
+    {picked && Number.isFinite(picked.hp0) ? <MsxBand s={s} v={v} ev={ev} hpFrom={picked.hp0} stFrom={picked.st0} gainTag={typeof MsxGaugeFx !== 'function'}/> : pp ? <MsxBand s={{ ...s, hp: pp.hp0, stress: pp.st0 }} v={v} ev={ev}/> : <MsxBand s={s} v={v} ev={ev}/>}
+    <div className="v-scene" style={{ flex: '1 1 0' }}>
+      <img className="bg" src={msxSceneBg(s.turn).bg} alt=""/><div className="sh"/>
+      <div className="gr" style={{ left: '30%', bottom: 'calc(30% - 5px)' }}/>
+      <MsxMonArt run={run} className="mon" style={{ left: '30%', bottom: '30%', height: '17%' }} live/>
+      {cheerIdx != null && s.team[cheerIdx] ? (Array.isArray(s.team[cheerIdx].colors) && s.team[cheerIdx].colors.some(Boolean) && typeof DyedMonsterImage === 'function' ? <DyedMonsterImage baseId={s.team[cheerIdx].species} src={msxMonImg(s.team[cheerIdx].species)} masuColors={s.team[cheerIdx].colors} alt="" draggable={false} className="mon" style={{ left: '70%', bottom: '30%', height: '36%' }}/> : <img className="mon" src={msxMonImg(s.team[cheerIdx].species)} alt="" style={{ left: '70%', bottom: '30%', height: '36%' }}/>)
+        : santa ? <img src={typeof msxSantaBody === 'function' ? msxSantaBody(s.aid, 'happy') : msxBody(s.aid, 'happy')} alt="" data-msx-ev-santa={typeof MSX_SANTA_ART_AIDS !== 'undefined' && MSX_SANTA_ART_AIDS.includes(s.aid) ? 'santa' : 'normal'} style={{ position: 'absolute', right: '-3%', bottom: '17%', height: '88%', width: '56%', objectFit: 'contain', objectPosition: 'right bottom' }}/>
+        : isStory || isUniq || (view && view.id === 'ev.self.anniv') ? <img src={msxBody(s.aid, 'happy')} alt="" style={{ position: 'absolute', right: '-3%', bottom: '17%', height: '88%', width: '56%', objectFit: 'contain', objectPosition: 'right bottom' }}/> : null}
+      {isStory && !picked ? <div className="msx-ev-tc" aria-hidden="true" data-msx-ev-title><small>{msxAidName(s.aid)}のお話</small><b>{o.ep === 'special' ? '特別な1話' : `第${o.ep}話`}</b></div> : null}
+      {view && view.id === 'ev.self.peakin' && !picked ? <div className="msx-peak-card msx-pop" data-msx-peak-start>🔥 ピークが始まった!</div> : null}
+      {(() => { // 見出しの共通の型(段2): 種類の帯の色と番号・題
+        const an = msxAidName(s.aid);
+        if (isStory) return <MsxEvHead kind="story" label={`メインストーリー ${o.ep === 'special' ? '特別な1話' : `第${o.ep}話`}`} title={`${an}のお話`}/>;
+        if (isUniq) { const arc = globalThis.MONHERO_SUCCESS_ARC && globalThis.MONHERO_SUCCESS_ARC.ARC && globalThis.MONHERO_SUCCESS_ARC.ARC[s.aid]; const n = arc && Array.isArray(arc.uniq) ? arc.uniq.findIndex((u) => u.id === view.id) + 1 : 0;
+          return <MsxEvHead kind="days" label={`${an}の日々${n > 0 ? ` その${n}` : ''}`} title={view.title ? `「${view.title}」` : 'お話'}/>; }
+        const k = view && view.kind === 'team' ? 'team' : view && view.kind === 'cup' ? 'cup' : 'ikusei';
+        return <MsxEvHead kind={k} title={head} {...(pp ? { label: head } : {})}/>; // 遊びの出来事は「育成イベント」の小見出しを出さない(r1209-001 ②)
+      })()}
+      <div className="v-talk" {...(guestLines.length ? { 'data-msx-ev-guests': guests.join(' ') } : {})}>{shown.length ? shown.map((l, i) => <div key={i}>{who(l) ? <span className="who">{who(l)}</span> : null}{who(l) ? `「${l.t}」` : l.t}</div>) : <div>{picked ? '…' : 'なにか起きそうだ…'}</div>}</div>
+    </div>
+    {picked ? (<>
       {ppLand ? <MsxPlayMergeRow pp={pp} s={s}/> : null}
       {pp && !ppLand && typeof MsxGaugeFx === 'function' ? <MsxGaugeFx key={`gfx-${s.turn}-${picked.scenes.join('|')}`} items={msxGfxItemsOf(picked, s)}/> : null}
       {Object.keys(ups).length ? <MsxStRow who={s} stats={s.stats} ups={ups}/> : null}
@@ -1773,48 +1627,15 @@ function MsxEvent({ onPause, run, setRun, v, ev, ctx, bondLv, onDone }) {
       {isStory && picked.branch ? <div className="v-log" data-msx-story-branch>🔀 この選び方で、<b className="ga">最後のお話(第4話)の結末</b>が変わる</div> : null}
       {gotGift ? <div className="v-log" data-msx-ev-gift>{msxItemIco(giftItem)} <b className="gu">{giftItem.name}</b> を手に入れた!(🎒持ち物に入った)<br/><small>{giftItem.desc}</small></div> : null}
       {picked.apt ? <div className="v-log" data-msx-ev-apt>📏 「{['零', '近', '中', '遠'][picked.apt.dist]}」の間合い適性が <b className="ga">{picked.apt.from} → {picked.apt.grade}</b> に上がった!</div> : null}
+      <div className="v-ft" style={{ marginTop: 6 }}><button type="button" className="go" onClick={() => onDone(run)}>次へ ▶</button></div>
     </>) : choices.length ? (
       <div className="v-opts">{choices.map((ch) => (typeof MsxChoiceInfo === 'function' && seenId ? <React.Fragment key={ch.c}>
         <div className="msx-optrow"><button type="button" className="v-opt" disabled={ch.ok === false} onClick={() => choose(ch.c)}><span style={JA_LABEL_STYLE}>{jaWrap(ch.t)}</span>{ch.ok === false && ch.need ? <small data-msx-ch-need>{msxChNeedText(ch.need)}</small> : MSX_LOOK[ch.look] ? <small>{MSX_LOOK[ch.look]}</small> : null}</button>
           <button type="button" className={`msx-info sym info${info === ch.c ? ' on' : ''}`} aria-label="詳細" onClick={() => setInfo(info === ch.c ? null : ch.c)} data-msx-info={ch.c}/></div>
         <MsxChoiceInfo evId={seenId} c={ch.c} open={info === ch.c}/></React.Fragment>
         : <button type="button" key={ch.c} className="v-opt" disabled={ch.ok === false} onClick={() => choose(ch.c)}><span style={JA_LABEL_STYLE}>{jaWrap(ch.t)}</span>{ch.ok === false && ch.need ? <small data-msx-ch-need>{msxChNeedText(ch.need)}</small> : MSX_LOOK[ch.look] ? <small>{MSX_LOOK[ch.look]}</small> : null}</button>))}</div>
-    ) : null;
-  if (isStory) {
-    if (!ready || !main.lines.length || (!picked && o.ep !== 4 && o.ep !== 'special' && !choices.length)) {
-      return <>
-        <MsxHd back="中断" onBack={onPause} title={head}/>
-        <div className="v-log" role="status">{!ready && waiting ? 'お話を読み込んでいます…' : 'お話を読み込めませんでした。'}</div>
-        {!ready && waiting ? null : <div className="v-ft"><button type="button" className="go" onClick={() => {
-          setWaiting(true); setRetry(n => n + 1);
-        }}>もう一度読み込む</button></div>}
-      </>;
-    }
-    const lines = picked ? [...main.lines, ...afterLines, ...main.after] : main.lines;
-    const start = picked ? Math.min(main.lines.length, Math.max(0, lines.length - 1)) : 0;
-    return <MsxStoryReader key={`${seenId}-${!!picked}`} run={run} head={head} who={who} lines={lines} start={start}
-      actions={actions} onPause={onPause} onNext={() => picked ? onDone(run) : choose('a')}/>;
-  }
-  return (<>
-    {picked && Number.isFinite(picked.hp0) ? <MsxBand s={s} v={v} ev={ev} hpFrom={picked.hp0} stFrom={picked.st0} gainTag={typeof MsxGaugeFx !== 'function'}/> : pp ? <MsxBand s={{ ...s, hp: pp.hp0, stress: pp.st0 }} v={v} ev={ev}/> : <MsxBand s={s} v={v} ev={ev}/>}
-    <div className="v-scene" style={{ flex: '1 1 0' }}>
-      <img className="bg" src={msxSceneBg(s.turn).bg} alt=""/><div className="sh"/>
-      <div className="gr" style={{ left: '30%', bottom: 'calc(30% - 5px)' }}/>
-      <MsxMonArt run={run} className="mon" style={{ left: '30%', bottom: '30%', height: '17%' }} live/>
-      {cheerIdx != null && s.team[cheerIdx] ? (Array.isArray(s.team[cheerIdx].colors) && s.team[cheerIdx].colors.some(Boolean) && typeof DyedMonsterImage === 'function' ? <DyedMonsterImage baseId={s.team[cheerIdx].species} src={msxMonImg(s.team[cheerIdx].species)} masuColors={s.team[cheerIdx].colors} alt="" draggable={false} className="mon" style={{ left: '70%', bottom: '30%', height: '36%' }}/> : <img className="mon" src={msxMonImg(s.team[cheerIdx].species)} alt="" style={{ left: '70%', bottom: '30%', height: '36%' }}/>)
-        : santa ? <img src={typeof msxSantaBody === 'function' ? msxSantaBody(s.aid, 'happy') : msxBody(s.aid, 'happy')} alt="" data-msx-ev-santa={typeof MSX_SANTA_ART_AIDS !== 'undefined' && MSX_SANTA_ART_AIDS.includes(s.aid) ? 'santa' : 'normal'} style={{ position: 'absolute', right: '-3%', bottom: '17%', height: '88%', width: '56%', objectFit: 'contain', objectPosition: 'right bottom' }}/>
-        : isUniq || (view && view.id === 'ev.self.anniv') ? <img src={msxBody(s.aid, 'happy')} alt="" style={{ position: 'absolute', right: '-3%', bottom: '17%', height: '88%', width: '56%', objectFit: 'contain', objectPosition: 'right bottom' }}/> : null}
-      {view && view.id === 'ev.self.peakin' && !picked ? <div className="msx-peak-card msx-pop" data-msx-peak-start>🔥 ピークが始まった!</div> : null}
-      {(() => { // 見出しの共通の型(段2): 種類の帯の色と番号・題
-        const an = msxAidName(s.aid);
-        if (isUniq) { const arc = globalThis.MONHERO_SUCCESS_ARC && globalThis.MONHERO_SUCCESS_ARC.ARC && globalThis.MONHERO_SUCCESS_ARC.ARC[s.aid]; const n = arc && Array.isArray(arc.uniq) ? arc.uniq.findIndex((u) => u.id === view.id) + 1 : 0;
-          return <MsxEvHead kind="days" label={`${an}の日々${n > 0 ? ` その${n}` : ''}`} title={view.title ? `「${view.title}」` : 'お話'}/>; }
-        const k = view && view.kind === 'team' ? 'team' : view && view.kind === 'cup' ? 'cup' : 'ikusei';
-        return <MsxEvHead kind={k} title={head} {...(pp ? { label: head } : {})}/>; // 遊びの出来事は「育成イベント」の小見出しを出さない(r1209-001 ②)
-      })()}
-      <div className="v-talk" {...(guestLines.length ? { 'data-msx-ev-guests': guests.join(' ') } : {})}>{shown.length ? shown.map((l, i) => <div key={i}>{who(l) ? <span className="who">{who(l)}</span> : null}{who(l) ? `「${l.t}」` : l.t}</div>) : <div>{picked ? '…' : 'なにか起きそうだ…'}</div>}</div>
-    </div>
-    {actions}
-    {picked || !choices.length ? <div className="v-ft" style={{ marginTop: 6 }}><button type="button" className="go" onClick={() => picked ? onDone(run) : choose(null)}>次へ ▶</button></div> : null}
+    ) : (
+      <div className="v-ft" style={{ marginTop: 6 }}><button type="button" className="go" onClick={() => (isStory ? choose('a') : choose(null))}>次へ ▶</button></div>
+    )}
   </>);
 }

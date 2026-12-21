@@ -142,23 +142,7 @@ const msxTpAssistIcons = (AT, mem) => { const as = AT && mem && Array.isArray(me
   return as.length ? <span className="msx-fp-as" data-msx-card-assists={as.length}>{as.slice(0, 4).map((a) => <i key={a.id}>{cardIconNode(AT.BY_ID[a.id].icon, 13)}</i>)}{as.length > 4 ? <small>+{as.length - 4}</small> : null}</span> : null; };
 
 // 選ぶ画面(全画面)。idx … 押した枠 / slots … いまの6枠(null は空き) / members … 編成の6体(芯の memberOf の結果)
-// 札の得意補正の合計を比べる。実際の練習には、その場に集まった子の分だけが付く。
-// 図鑑や保存用の値を使い回さず、決定時と同じ相性・空き枠の扱いで比べる。
-function MsxTeamDiff({ before, after }) {
-  const total = (team, k) => Math.round(team.reduce((n, m) => n + (m.bonus[k] || 0), 0) * 10) / 10;
-  return <div className="msx-tp-diff" data-msx-tp-diff aria-live="polite">
-    <b>6体の得意補正(%)　今 → 変更後</b>
-    <div>{MSX_STATS.map((k) => {
-      const a = total(before, k); const b = total(after, k);
-      return <span key={k} data-msx-tp-diff-stat={k} className={a < b ? 'tp-rise' : a > b ? 'tp-fall' : ''}>
-        {MSX_STAT_NAME[k]} <strong>{a === b ? a : `${a}→${b}`}</strong>
-      </span>;
-    })}</div>
-    練習に集まった仲間の分だけ有効
-  </div>;
-}
-
-function MsxTeamPick({ preview, fit, idx, slots, members, own, unlocked, raised, stock, SUC, box, assistData, friendAt = null, onFriend = null, onDone, onClose }) {
+function MsxTeamPick({ idx, slots, members, own, unlocked, raised, stock, SUC, box, assistData, friendAt = null, onFriend = null, onDone, onClose }) {
   const [tab, setTab] = useState(raised.length ? 'box' : stock.length ? 'memo' : 'base');
   const [sort, setSort] = useState('power');
   const [q, setQ] = useState(''); // 名前・種族の検索(表示だけの絞り込み。選択は個体で持つので、隠れても外れない)
@@ -166,7 +150,7 @@ function MsxTeamPick({ preview, fit, idx, slots, members, own, unlocked, raised,
   const [only, setOnly] = useState('all'); // 得意な能力で絞る
   const [cand, setCand] = useState(slots[idx] || null);
   const [look, setLook] = useState(null);
-  const memOf = (slot) => { try { return SUC.memberOf(msxTeamSrc(slot, box, own, assistData), fit); } catch (e) { return null; } };
+  const memOf = (slot) => { try { return SUC.memberOf(msxTeamSrc(slot, box, own, assistData)); } catch (e) { return null; } };
   const lists = useMemo(() => ({
     box: raised.map((m, i) => ({ key: m.id, kind: 'box', i, rec: m, species: m.species, slot: { box: m.id } })),
     memo: stock.map((m, i) => ({ key: m.id, kind: 'memo', i, rec: m, species: m.species, slot: { assist: m.id } })),
@@ -185,12 +169,11 @@ function MsxTeamPick({ preview, fit, idx, slots, members, own, unlocked, raised,
     }[sort];
     const sorted = f.sort(by); // f はこの場で作った並びだけ。元の並び・保存データは並べ替えない
     return rev ? sorted.reverse() : sorted;
-  }, [lists, tab, sort, only, q, rev, fit]);
+  }, [lists, tab, sort, only, q, rev]);
   // 選んでいる候補の詳細用(いまのタブの並びにあればそれ、無ければ全タブから探して mem を付け直す。詳細 MsxTpDetail がそのまま使う)
   const candItem = cand ? (items.find((x) => msxTpSame(x.slot, cand)) || [...lists.box, ...lists.memo, ...lists.base].map((x) => ({ ...x, mem: memOf(x.slot) })).find((x) => msxTpSame(x.slot, cand)) || null) : null;
   // いまの枠に選んでいる物を入れたときの6枠(上の段・印に使う)
-  const changed = preview ? preview(cand) : null;
-  const view = slots.map((s, i) => (i === idx ? cand : cand && (cand.box || cand.assist) && msxTpSame(s, cand) ? null : s)); // ほかの枠から移す子は、元の枠を空けて見せる(決定で putSlot が同じように動かす)
+  const view = slots.map((s, i) => (i === idx ? cand : msxTpSame(s, cand) ? null : s)); // ほかの枠から移す子は、元の枠を空けて見せる(決定で putSlot が同じように動かす)
   const raisedN = view.filter((s) => s && (s.box || s.assist)).length;
   const otherIdx = (slot) => view.findIndex((s, i) => i !== idx && msxTpSame(s, slot));
   const markOf = (x) => {
@@ -210,9 +193,9 @@ function MsxTeamPick({ preview, fit, idx, slots, members, own, unlocked, raised,
       <div className="msx-tp">
         {/* 戻るはほかの画面と同じ左上の「← 戻る」1つ(下の帯は「外す」「決定」だけ。r1119-033 窓-45・53) */}
         <div className="msx-tp-hd"><button type="button" className="bk" onClick={onClose} data-mh-back data-msx-tp-back>← 戻る</button><b>{idx + 1}枠目を選ぶ</b><small>{tab === 'base' ? '選んで「効果・詳細」で中身を見る' : `自分のモンスター ${raisedN}/6体`}</small></div>
-        <div className="msx-tp-team" data-msx-tp-team>{view.map((s, i) => { const fr = frOf(i); const mm = changed ? changed[i] : fr ? members[i] : s ? memOf(s) : (Array.isArray(members) && members[i]) || null; const rec = s && !fr ? recOf(s) : null; return (
+        <div className="msx-tp-team" data-msx-tp-team>{view.map((s, i) => { const fr = frOf(i); const mm = fr ? members[i] : s ? memOf(s) : (Array.isArray(members) && members[i]) || null; const rec = s && !fr ? recOf(s) : null; return (
           // 枠が空のときは、実際に編成に入る既定のモンスター(members)を写す(数字だけで今の編成が見えなかった・育-235)
-          <div key={i} className={`msx-tp-tm${i === idx ? ' on' : ''}${mm ? '' : ' em'}`} aria-label={fr ? 'フレンド' : mm ? mm.name : curName(s, i)}>
+          <div key={i} className={`msx-tp-tm${i === idx ? ' on' : ''}${mm ? '' : ' em'}`} aria-label={fr ? 'フレンド' : curName(s, i)}>
             <MonsucMonCard m={mm ? msxTpCardM(rec, mm) : null} size="s" empty={String(i + 1)} on={i === idx && !!mm}/>{fr ? <b className="fr">🤝</b> : null}</div>); })}</div>
         <div className="msx-tp-tabs" data-msx-tp-tabs>{tabs.map(([k, name, n]) => <button type="button" key={k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)} data-msx-tp-tab={k}>{name}<small>{n}</small></button>)}
           {onFriend ? <button type="button" className="fr" onClick={onFriend} data-msx-tp-tab="friend">🤝 フレンド<small>{friendAt != null && friendAt !== idx ? `${friendAt + 1}枠目にいる` : '1体まで'}</small></button> : null}</div>
@@ -233,7 +216,6 @@ function MsxTeamPick({ preview, fit, idx, slots, members, own, unlocked, raised,
               onClick={() => setCand(on ? null : x.slot)}/>); })}</MonsucCardGrid>
             : <div className="msx-tp-none">{tab === 'box' && !raised.length ? 'マスモンボックスはまだ空です。育て終えたモンスターが入ります' : q.trim() ? '検索に当てはまるモンスターがいません' : '当てはまるモンスターがいません'}</div>}
         </div>
-        {changed ? <MsxTeamDiff before={members} after={changed}/> : null}
         <div className="v-ft msx-tp-ft">
           <button type="button" onClick={() => setCand(null)} disabled={!cand} className={cand ? '' : 'off'} data-msx-tp-clear>外す</button>
           {/* 下のボタンの数と並びはいつも同じ。選ぶまでは灰色(育-233・237) */}
@@ -247,7 +229,7 @@ function MsxTeamPick({ preview, fit, idx, slots, members, own, unlocked, raised,
 }
 
 // フレンドの貸し出しの一覧(全画面)。参考04
-function MsxFriendPick({ preview, fit, idx = 5, friendAt = null, lendList, onLoad, friend, members, SUC, onPick, onOwn, onClose }) {
+function MsxFriendPick({ idx = 5, friendAt = null, lendList, onLoad, friend, members, SUC, onPick, onOwn, onClose }) {
   // 2026-11-20 社長「フレンドの所はいじってない? 同じ作りにできないの?」: 自分のモンスターを選ぶ画面(MsxTeamPick)と同じ作りにする。
   //   上に編成の6枠・タブ(フレンドのタブが選ばれた形)・検索の段・同じ札(MonsucMonCard)の並び・下の 戻る/外す/効果・詳細/決定。
   //   札の下の帯に、その子のアシスト効果の印を並べる。詳細は自分の子と同じ MsxTpDetail(アシスト詳細 → 技・素質)を通す
@@ -263,7 +245,7 @@ function MsxFriendPick({ preview, fit, idx = 5, friendAt = null, lendList, onLoa
   const others = members.filter((m, i) => m && !m.friend && i !== idx);
   const rows = lendList && lendList !== 'loading' && lendList.ok ? lendList.rows : [];
   const list0 = rows.map((row) => { let m = null; try { m = typeof monsucLendMember === 'function' ? monsucLendMember(row, SUC) : null; } catch (e) { m = null; }
-    const mem = m ? (() => { try { return SUC.memberOf(m, fit); } catch (e) { return null; } })() : null;
+    const mem = m ? (() => { try { return SUC.memberOf(m); } catch (e) { return null; } })() : null;
     // 貸し出しに入っていたのに、端末の確かめ(能力に比べて大きすぎる)で外れたアシスト効果の数
     const sent = row.lend && Array.isArray(row.lend.assists) ? row.lend.assists.length : 0;
     const dropped = Math.max(0, sent - (m && Array.isArray(m.assists) ? m.assists.length : 0));
@@ -279,7 +261,6 @@ function MsxFriendPick({ preview, fit, idx = 5, friendAt = null, lendList, onLoa
   const list = listF.slice().sort(fby); // 写しを並べ替える(元の並びは変えない)
   if (frev) list.reverse();
   const candX = cand ? list0.find((x) => x.row.friendId === cand) || null : null;
-  const changed = preview && cand !== curId && (!cand || (candX && candX.m)) ? preview(cand ? candX.m : null) : members;
   const asIcons = (mem) => msxTpAssistIcons(AT, mem);
   const seenOf = (row) => { const t = row.lastSeenAt && typeof friendsLastSeenText === 'function' ? friendsLastSeenText(row.lastSeenAt, Date.now()) : null; if (t) return t;
     const d = row.lend && row.lend.updatedAt ? Math.floor(Math.max(0, Date.now() - row.lend.updatedAt) / 86400000) : null; return d != null ? `貸し出し更新 ${d === 0 ? '今日' : `${d}日前`}` : ''; };
@@ -288,7 +269,7 @@ function MsxFriendPick({ preview, fit, idx = 5, friendAt = null, lendList, onLoa
     <div className="msx-ov msx-fade msx-tp-ov" data-msx-friend-pick>
       <div className="msx-tp">
         <div className="msx-tp-hd"><button type="button" className="bk" onClick={onClose} data-mh-back data-msx-fp-back>← 戻る</button><b>{idx + 1}枠目を選ぶ</b><small>{rows.length ? `貸し出し中のフレンド ${rows.length}人` : 'フレンドのモンスター'}</small></div>
-        <div className="msx-tp-team" data-msx-tp-team>{changed.map((mm, i) => (
+        <div className="msx-tp-team" data-msx-tp-team>{members.map((mm, i) => (
           <div key={i} className={`msx-tp-tm${i === idx ? ' on' : ''}${mm ? '' : ' em'}`}><MonsucMonCard m={mm ? msxTpCardM(null, mm) : null} size="s" empty={String(i + 1)} on={i === idx && !!mm}/>{mm && mm.friend ? <b className="fr">🤝</b> : null}</div>))}</div>
         <div className="msx-tp-tabs" data-msx-tp-tabs>
           <button type="button" onClick={onOwn} data-msx-fp-own>自分のモンスター<small>ボックス・ベースモン</small></button>
@@ -308,7 +289,6 @@ function MsxFriendPick({ preview, fit, idx = 5, friendAt = null, lendList, onLoa
                 num={mem ? msxFmt(mem.power) : ''}
                 attrs={{ 'data-msx-fp-row': row.friendId }} onClick={m ? () => setCand(on ? null : row.friendId) : null}/>); })}</MonsucCardGrid>}
         </div>
-        {preview ? <MsxTeamDiff before={members} after={changed}/> : null}
         {candX ? <div className="msx-tp-note" data-msx-fp-who>{candX.row.name || 'フレンド'}さんの{(candX.row.lend && candX.row.lend.name) || ''}{seenOf(candX.row) ? `・${seenOf(candX.row)}` : ''}</div> : null}
         <div className="v-ft msx-tp-ft">
           <button type="button" onClick={() => setCand(null)} disabled={!cand} className={cand ? '' : 'off'} data-msx-fp-clear>外す</button>
