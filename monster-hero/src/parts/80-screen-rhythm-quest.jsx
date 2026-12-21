@@ -2376,9 +2376,13 @@ const beatQuestArtKey = (kind, sp, colors, cssPx, before = false) => `${kind}${b
 const beatQuestBakeArt = (kind, sp, colors, cssPx, before = false) => {
   const mon = typeof ALL_PLAYER_MONSTERS === 'object' && ALL_PLAYER_MONSTERS ? ALL_PLAYER_MONSTERS[sp] : null;
   if (!mon || !mon.imgUrl || typeof document === 'undefined' || typeof _bakeDyedMonsterCanvasRaw !== 'function') return Promise.resolve(null);
-  const beforeSrc = before && kind === 'body' ? beatQuestBeforeSrc(sp) : '';
-  if (before && !beforeSrc) return Promise.resolve(null);
-  const key = beatQuestArtKey(kind, sp, colors, cssPx, !!beforeSrc);
+  // 変身前の姿がある子(フロリエル)は、ふだんの絵(imgUrl)が変身前。変身後(攻撃の間)だけ formAfterImgUrl を焼く。
+  //   変身前の絵には変身前の色として付けて渡す(染めの部品は変身前の絵に付けてある色だけを使う・_dyeColorsForArt)
+  const hasForms = !!beatQuestBeforeSrc(sp);
+  if (before && !hasForms) return Promise.resolve(null);
+  const artSrc = kind === 'body' && hasForms && !before ? monsterAfterArtUrl(sp, mon.imgUrl) : mon.imgUrl;
+  const dyeOf = (cs) => (hasForms && (before || kind === 'face') ? withMonsterBeforeColors([], cs) : cs);
+  const key = beatQuestArtKey(kind, sp, colors, cssPx, before);
   const hit = beatQuestArtCache.get(key);
   if (hit) { beatQuestArtCache.delete(key); beatQuestArtCache.set(key, hit); return hit; }
   const side = Number(key.split('|')[2]);
@@ -2393,7 +2397,7 @@ const beatQuestBakeArt = (kind, sp, colors, cssPx, before = false) => {
       const cw = (crop[2] - crop[0]) * w, ch = (crop[3] - crop[1]) * h;
       // 全身を焼く大きさ(長い辺): 顔の範囲の短い辺が side になるだけ。大きくても 1024 まで
       const px = Math.min(1024, Math.ceil(side * Math.max(w, h) / Math.max(1, Math.min(cw, ch))));
-      const full = await _bakeDyedMonsterCanvasRaw({ baseId: sp, src: mon.imgUrl, masuColors: cs, loadedBase: img }, px);
+      const full = await _bakeDyedMonsterCanvasRaw({ baseId: sp, src: mon.imgUrl, masuColors: dyeOf(cs), loadedBase: img }, px);
       if (!full) return null;
       const k = px / Math.max(w, h), ox = (px - w * k) / 2, oy = (px - h * k) / 2;
       const out = document.createElement('canvas'); out.width = side; out.height = side;
@@ -2402,10 +2406,7 @@ const beatQuestBakeArt = (kind, sp, colors, cssPx, before = false) => {
       try { full.width = 0; full.height = 0; } catch (e) {}
       return ctx ? beatQuestCanvasUrl(out) : null;
     }
-    // 変身前の絵は、変身前の色として付けて渡す(染めの部品は変身前の絵に付けてある色だけを使う・_dyeColorsForArt)
-    const full = typeof bakeDyedMonsterCanvas === 'function' ? await bakeDyedMonsterCanvas(beforeSrc
-      ? { baseId: sp, src: beforeSrc, masuColors: withMonsterBeforeColors([], cs) }
-      : { baseId: sp, src: mon.imgUrl, masuColors: cs }, side) : null;
+    const full = typeof bakeDyedMonsterCanvas === 'function' ? await bakeDyedMonsterCanvas({ baseId: sp, src: artSrc, masuColors: dyeOf(cs) }, side) : null;
     return full ? beatQuestCanvasUrl(full) : null;
   };
   const p = beatQuestArtQueue.then(job).catch(() => null);
@@ -2531,10 +2532,11 @@ const beatQuestFormFlash = (img) => {
   try { img.animate([{ filter: 'brightness(2.4) saturate(0.4)' }, { filter: 'brightness(1) saturate(1)' }], { duration: 320, easing: 'ease-out' }); } catch (e) {}
 };
 // 焼いた絵を出す <img>。焼けるまでは、染めていない子は元の顔(全身)の絵、染めた子は空の枠(染めていない色を一瞬も見せない)
-// form … 'before' なら変身前の姿(変身前の姿がある子だけ・全身だけ)。formFlash … 姿が出たときに一瞬光る
+// form … 'after' なら変身後の姿(変身前の姿がある子だけ・全身だけ・攻撃の間)。それ以外(一覧・待機・顔)は変身前(2026-12-21 社長「全部ちゃんと変身前に直して」)。
+// formFlash … 姿が出たときに一瞬光る
 const BeatQuestBakedArt = ({ kind, m, size, className, style, centered, mirrored, form = null, formFlash = false }) => {
   const sp = m ? m.sp : '';
-  const before = kind === 'body' && form === 'before' && !!beatQuestBeforeSrc(sp);
+  const before = !!beatQuestBeforeSrc(sp) && !(kind === 'body' && form === 'after');
   const beforeColors = useBeatQuestBeforeColors(m, before);
   const colors = before ? (beforeColors || []) : (m && Array.isArray(m.colors) ? m.colors : []);
   const key = beatQuestArtKey(kind, sp, colors, size, before);
@@ -2549,7 +2551,7 @@ const BeatQuestBakedArt = ({ kind, m, size, className, style, centered, mirrored
   }, [key, waiting]);
   const dyed = waiting || colors.some(Boolean);
   const url = got.key === key ? got.url : beatQuestArtDone.get(key);
-  const fallback = url === null || !dyed ? (kind === 'face' ? beatQuestFaceSrc(sp) : before ? beatQuestBeforeSrc(sp) : beatQuestStandSrc(sp)) : '';
+  const fallback = url === null || !dyed ? (kind === 'face' ? beatQuestFaceSrc(sp) : before ? beatQuestBeforeSrc(sp) : beatQuestBeforeSrc(sp) ? monsterAfterArtUrl(sp, beatQuestStandSrc(sp)) : beatQuestStandSrc(sp)) : '';
   const src = url || fallback;
   const imgRef = React.useRef(null);
   const flashed = React.useRef('');

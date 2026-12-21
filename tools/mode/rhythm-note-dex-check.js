@@ -99,7 +99,8 @@ const serve=()=>new Promise(r=>{const s=http.createServer((req,res)=>{
           const title=await page.evaluate(()=>document.querySelector('[data-rhythm-tutorial-title]').textContent.trim());
           // 叩かないので、流れてきたノーツは判定ラインを過ぎて MISS になる(判定の文字が出る=本物の演奏の仕組みで流れて判定された)
           const judged=await page.waitForFunction(()=>[...document.querySelectorAll('[data-rhythm-judgment-display],[data-rhythm-sky-judgment-display]')].some(x=>/MISS/.test(x.textContent||'')),{timeout:20000}).then(()=>true).catch(()=>false);
-          const skyShown=await page.evaluate(()=>!!document.querySelector('[data-rhythm-sky-lane-look],[data-rhythm-sky-flow],[data-rhythm-sky-lift]'));
+          // 月蝕の描き方(既定)では空の道は [data-rhythm-sky-stage][data-eclipse-air] の面(polygon)で描かれ、下の3つの印は付かない(2026-12-21・夜の検査 #10414)
+          const skyShown=await page.evaluate(()=>!!document.querySelector('[data-rhythm-sky-lane-look],[data-rhythm-sky-flow],[data-rhythm-sky-lift],[data-rhythm-sky-stage][data-eclipse-air] polygon'));
           if(SHOTS&&(id==='tap'||id==='skySlide'||id==='monster'))await page.screenshot({path:path.join(SHOTS,`play-${id}.png`)});
           await page.waitForSelector('[data-rhythm-result-actions]',{timeout:30000});
           await page.evaluate(()=>{const b=[...document.querySelectorAll('[data-rhythm-result-actions] button')];b[b.length-1].click();});

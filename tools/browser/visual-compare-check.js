@@ -63,10 +63,12 @@ const baseRev = () => opt('--base') || gitText(['merge-base', 'origin/main', 'HE
 // 画面に出る物(配るファイル)だけを見る。src/ は配らない(配るのは build.js が作った game-system.compiled.js)
 // ビルドの日時(build.js が毎回書き換える)だけの差は、画面の差に数えない。撮るときも両方の版で同じ日時にそろえる
 const BUILD_DATE_RE = /window\.__mhBuildDate = '[^']*'/;
+const site = require('../site-revision');
 const sameButBuildDate = (base, f) => {
-  try { const a = git(['show', `${base}:${f}`]).toString(), b = fs.readFileSync(path.join(ROOT, f), 'utf8'); return a.replace(BUILD_DATE_RE, '') === b.replace(BUILD_DATE_RE, ''); } catch (e) { return false; }
+  const a = site.revision(base).get(f), b = fs.readFileSync(path.join(ROOT,f),'utf8');
+  return a && a.toString().replace(BUILD_DATE_RE, '') === b.replace(BUILD_DATE_RE, '');
 };
-const servedDiff = (base) => gitText(['diff', '--name-only', '--no-renames', base, '--', 'monster-hero']).split('\n').filter(Boolean)
+const servedDiff = (base) => site.differences(base).filter(f=>f.startsWith('monster-hero/'))
   .filter((f) => !/^monster-hero\/(src|audio|debug)\//.test(f) && f !== 'monster-hero/version.json')
   .filter((f) => !(f === 'monster-hero/index.html' && sameButBuildDate(base, f)));
 const fingerprint = (base, files) => {
