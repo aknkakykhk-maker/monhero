@@ -441,6 +441,7 @@ const BGM_TRACKS = [{
 }, {
   id: 'melo_deinos_phainein',
   name: 'DEINOS PHAINEIN',
+  creator: 'Blacklolita vs Juggernaut.',
   src: 'audio/bgm-deinos-phainein.mp3',
   gain: 1,
   loop: true
@@ -1146,6 +1147,7 @@ const RHYTHM_SONG_GENRE_TAGS = Object.freeze({
   humanoid: Object.freeze(['boss']),
   freedom_dive: Object.freeze(['boss']),
   paranoia_revolution: Object.freeze(['boss']),
+  deinos_phainein: Object.freeze(['boss']),
   nnrt: Object.freeze(['boss']),
   anima: Object.freeze(['boss']),
   thunderbolt: Object.freeze(['boss']),

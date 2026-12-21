@@ -177,6 +177,9 @@
 //        帯の担当・直前の和音・空中の重なりを再確認し、山場を除いて孤立した地上の2打だけ交互に近づける。
 //        地上の90ms未満の連なりをまとめて見て、単打の横位置だけで左右交互に近づける。
 //        flowPlacement のある曲で、強弱・旋律の山と谷・山場・フィルに合う相対レーンの形を増やす。
+//   51 … 参考譜面の量の曲線(2026-12-21・DEINOS PHAINEIN・引き出し R6 の参考譜面版・rhythm-chart-drawers.js の chooseRefDensitySpread)。
+//        曲の一覧に refDensity(参考の動画から読んだ時刻ごとの量)を書いた曲だけ、4小節ごとの量をその曲線の形へ配る(曲全体のノーツ数は変えない)。
+//        書いていない曲は Rev.50 と1音も同じ。配信中の譜面は変えていない
 //   30〜 … 作法の重みを遊んだ感想(譜面メモ)から学び直したリビジョン。rhythm-chart-learn.js --write が
 //        tools/mode/authoring/chart-knowledge-weights.json へ書き足すと、自動でここが最新リビジョンになる。
 //        遊んだ記録から学ぶ調整値(tools/mode/authoring/chart-play-tuning.json)も同じ番号の並びへ書き足す。
@@ -188,7 +191,7 @@ const CHART_ENGINE_NAME='MHB CHART ENGINE';
 const chartRevisionLabel=revision=>`${CHART_ENGINE_NAME} Rev.${revision}`;
 const CHART_REVISION_LEGACY=1;
 // 作り方(コード)を改良した最新のリビジョン。改良を足したらここを上げる
-const CHART_REVISION_CODE_LATEST=50;
+const CHART_REVISION_CODE_LATEST=51;
 // 最新リビジョンは、作法の重みを書き足したリビジョンまで自動で上がる(学び直すたびに新しいリビジョンになる)
 const {latestKnowledgeRevision}=require('./rhythm-chart-knowledge.js');
 const {latestPlayTuningRevision}=require('./rhythm-chart-play-tuning.js');

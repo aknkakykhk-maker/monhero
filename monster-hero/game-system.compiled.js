@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 253d0c1ff11b27a5
+// source-sha256: 7c1e760078d0bcd2
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -6628,6 +6628,7 @@ const BGM_TRACKS = [{
 }, {
   id: 'melo_deinos_phainein',
   name: 'DEINOS PHAINEIN',
+  creator: 'Blacklolita vs Juggernaut.',
   src: 'audio/bgm-deinos-phainein.mp3',
   gain: 1,
   loop: true
@@ -7333,6 +7334,7 @@ const RHYTHM_SONG_GENRE_TAGS = Object.freeze({
   humanoid: Object.freeze(['boss']),
   freedom_dive: Object.freeze(['boss']),
   paranoia_revolution: Object.freeze(['boss']),
+  deinos_phainein: Object.freeze(['boss']),
   nnrt: Object.freeze(['boss']),
   anima: Object.freeze(['boss']),
   thunderbolt: Object.freeze(['boss']),

@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 16c46dd6c666998e
+// generated-sha256: f3fb90538f149be6
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -5176,7 +5176,7 @@ const BGM_TRACKS = [
   { id:'melo_reason_short', name:'Reason short ver.', creator:'オリジナル', src:'audio/bgm-reason-short.mp3', gain:1, loop:true },
   { id:'melo_three_y_three_s', name:'3y3s', creator:'オリジナル', src:'audio/bgm-three-y-three-s.mp3', gain:1, loop:true },
   { id:'melo_paranoia_revolution', name:'PARANOiA Revolution', creator:'CLIMAX of MAXX 360', src:'audio/bgm-paranoia-revolution.mp3', gain:1, loop:true },
-  { id:'melo_deinos_phainein', name:'DEINOS PHAINEIN', src:'audio/bgm-deinos-phainein.mp3', gain:1, loop:true },
+  { id:'melo_deinos_phainein', name:'DEINOS PHAINEIN', creator:'Blacklolita vs Juggernaut.', src:'audio/bgm-deinos-phainein.mp3', gain:1, loop:true },
   // NNRT(2026-12-04 社長・台帳 r1204-036・ボス曲)。頭に2秒の無音を足した版。元の音源(mp3)は tools/art-sources/song-audio/nnrt/
   { id:'melo_nnrt', name:'NNRT', creator:'オリジナル', src:'audio/bgm-nnrt.mp3', gain:1, loop:true },
   // Thunderbolt・Almagest(2026-12-05 社長・台帳 r1205-001・ボス曲)。Thunderbolt は頭に1秒の無音を足した版・Almagest は元のまま。元の音源(mp3)は tools/art-sources/song-audio/<曲>/
@@ -5392,6 +5392,7 @@ const RHYTHM_SONG_GENRE_TAGS = Object.freeze({
   humanoid:        Object.freeze(['boss']),
   freedom_dive:    Object.freeze(['boss']),
   paranoia_revolution: Object.freeze(['boss']),
+  deinos_phainein: Object.freeze(['boss']),
   nnrt:            Object.freeze(['boss']),
   anima:           Object.freeze(['boss']),
   thunderbolt:     Object.freeze(['boss']),

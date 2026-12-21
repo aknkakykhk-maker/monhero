@@ -52,6 +52,10 @@ let FLOW_ON=process.argv.includes('--flow')&&!process.argv.includes('--no-flow')
 //   強さは2つ: true=順をそろえるだけ(静かな区切りが、もっと盛り上がる区切りより重い所を直す) / 'strong'=谷もはっきり(静かな区切りを、盛り上がりに見合う量まで軽くする)。
 //   --energy-spread strong / 曲の一覧の energySpread:'strong'
 let ENERGY_SPREAD_ON=process.argv.includes('--energy-spread')&&!process.argv.includes('--no-energy-spread')?(arg('--energy-spread')==='strong'?'strong':true):false;
+// 参考譜面の量の曲線(2026-12-21・Rev.51・引き出し R6 の参考譜面版)。既定は切。曲の一覧に refDensity:[[開始ms,終わりms,1秒あたりの量],…] を書いた曲だけ(--no-ref-density で切る)。
+//   書くと R6 は盛り上がりの順ではなく、その曲線の形へ量を配る(曲全体のノーツ数は変えない)。energySpread より優先
+//   refDensityDifficulties:['EXPERT','MASTER','HELL'] のように書くと、その難易度だけ(ほかは energySpread の決まりどおり)
+let REF_DENSITY=null;
 // 参考の型(2026-12-10・Rev.46・rhythm-chart-ref-shapes.js)。既定は切。曲の一覧に refShapes(true か型の id の並び)を書いた曲か、--ref-shapes を付けたときだけ効く
 let REF_SHAPES_ON=process.argv.includes('--ref-shapes')&&!process.argv.includes('--no-ref-shapes')?true:false;
 // CHAIN SLIDE を聞かせ所に置く(2026-12-10・Rev.47・rhythm-chart-chain-slide.js)。既定は切。曲の一覧に chainSlide(true か難易度の並び)を書いた曲か、
@@ -544,6 +548,7 @@ let registryEntry=null;
     if(entry&&entry.chainSlide&&!process.argv.includes('--no-chain-slide')&&!CHAIN_SLIDE_ON)CHAIN_SLIDE_ON=require('./rhythm-chart-chain-slide.js').chainSlideOption(entry.chainSlide);
     if(entry&&entry.chainShapes&&!process.argv.includes('--no-chain-shapes')&&!CHAIN_SHAPES)CHAIN_SHAPES=require('./rhythm-chart-chain-shapes.js').chainShapesOption(entry.chainShapes);
     if(entry&&(entry.energySpread===true||entry.energySpread==='strong')&&!process.argv.includes('--no-energy-spread')&&!ENERGY_SPREAD_ON)ENERGY_SPREAD_ON=entry.energySpread;
+    if(entry&&Array.isArray(entry.refDensity)&&entry.refDensity.length&&!process.argv.includes('--no-ref-density'))REF_DENSITY=entry.refDensity.filter(r=>Array.isArray(r)&&r.length>=3&&r.every(Number.isFinite)).map(r=>r.map(Number));
   }
 }
 // 譜面の作り方のリビジョン(rhythm-chart-v3-revision.js)。2026-10-12 から最新リビジョンだけを作る
@@ -1380,7 +1385,7 @@ const buildChart=(difficulty,options={})=>{
   //   (options.energySpread・下の「難易度ごとに作る」所)。取り分だけ見て直しても、置ける数は音の数・長押しの本数で決まり、実際の密度は直らなかった。
   //   軽くする区切りには小節ごとの上限(1回目に置いた数 × 倍率)も掛ける。R2 はこのあとの形を見て要るぶんだけ足す
   const energySpread=options.energySpread||{id:'R6',use:false,reason:ENERGY_SPREAD_ON?'1回目(実際の密度を測る回)':'既定は切(曲の一覧の energySpread か --energy-spread で使う)'};
-  if(ENERGY_SPREAD_ON&&options.energySpread)notice.push(`引き出し ${drawers.drawerLine(energySpread)}`);
+  if((ENERGY_SPREAD_ON||REF_DENSITY)&&options.energySpread)notice.push(`引き出し ${drawers.drawerLine(energySpread)}`);
   const energyCap=new Map();
   if(energySpread.use)for(let bar=minBar;bar<=maxBar;bar++){
     const barScale=drawers.energySpreadBarScale(energySpread,bar);
@@ -4169,7 +4174,15 @@ for(const difficulty of targets){
   };
   let result=buildToTarget();
   // 引き出し R6: いま作った譜面の実際の密度(区切りごと)を測り、盛り上がりの順になっていない所があれば配り直して作り直す
-  if(ENERGY_SPREAD_ON&&drawersOn){
+  if(REF_DENSITY&&drawersOn&&(!Array.isArray(registryEntry&&registryEntry.refDensityDifficulties)||registryEntry.refDensityDifficulties.includes(difficulty))){
+    const barCounts=new Map();
+    for(const note of result.notes){const bar=Math.floor(note.grid/BAR);barCounts.set(bar,(barCounts.get(bar)||0)+1);}
+    const realizedRate=(fromMs,toMs)=>{let sum=0;for(const [bar,count] of barCounts){const at=gridTimeMs(bar*BAR);if(at>=fromMs&&at<toMs)sum+=count;}return sum/Math.max(.001,(toMs-fromMs)/1000);};
+    const bars=[...barCounts.keys()];
+    const spread=drawers.chooseRefDensitySpread(REF_DENSITY,{weightRate:realizedRate,barStartMs:bar=>gridTimeMs(bar*BAR),firstBar:Math.min(...bars),lastBar:Math.max(...bars)});
+    if(spread.use)result=buildToTarget({energySpread:spread,energyBarCounts:barCounts});
+    else{result.notice.push(`引き出し ${drawers.drawerLine(spread)}`);result.energySpread=spread;}
+  }else if(ENERGY_SPREAD_ON&&drawersOn){
     const barCounts=new Map();
     for(const note of result.notes){const bar=Math.floor(note.grid/BAR);barCounts.set(bar,(barCounts.get(bar)||0)+1);}
     const realizedRate=(fromMs,toMs)=>{let sum=0;for(const [bar,count] of barCounts){const at=gridTimeMs(bar*BAR);if(at>=fromMs&&at<toMs)sum+=count;}return sum/Math.max(.001,(toMs-fromMs)/1000);};
