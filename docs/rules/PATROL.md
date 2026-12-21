@@ -127,6 +127,12 @@ node tools/team/merge-batch.js --make          # まとめの枝と PR を作る
 - **まとめた PR の CI が全部成功してから、squash ではなく merge で入れる**(道具が打つ命令を出す)。元の PR も GitHub が自動でマージ済みにする
 - 赤になったら入れずに閉じ、元の PR を今までどおり1本ずつ入れる。順番表は元の PR の行を「マージ済み」にする
 
+### 受け取りの絵だけで main が進んだとき(`merge-still`・マージ係)
+
+`node tools/team/merge-still.js <PR番号>` が OK なら、通った CI の結果をそのまま使って入れてよい(マージの命令も出る)。
+使えるのは、main の進んだ分が1つ残らず、CI の台が取り寄せない制作資料(`tools/repo/ci-materials.txt` で外した物。
+`tools/art-sources/<名前>/received/` の絵・音・動画など)のときだけ。1つでも外れたら、今までどおり取り込んで CI を取り直す。
+
 ### 見回りの定期の仕事の文(案。定期の仕事は窓口が持つ。書き換えは窓口が決める)
 
 ```
