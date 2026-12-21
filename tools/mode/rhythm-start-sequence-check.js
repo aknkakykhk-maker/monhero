@@ -83,6 +83,8 @@ const serve=()=>new Promise(r=>{const s=http.createServer((req,res)=>{
 
     // --- ② カウントダウン ---
     // 曲えらびを押した直後から見張る。カウントダウンが出ているあいだは曲が鳴っていないこと
+    // 曲の読み込みと開幕演出を待つ時間を、4つの表示を調べる時間に含めない。
+    await page.waitForSelector('[data-rhythm-countdown-step]', {state:'attached', timeout:30000});
     const seen=new Set();
     let sawCountdownBeforeNotes=null;
     for(let i=0;i<70;i++){
@@ -112,9 +114,14 @@ const serve=()=>new Promise(r=>{const s=http.createServer((req,res)=>{
       const area=document.querySelector('[data-rhythm-play-area]');
       if(!el||!area)return null;
       const r=el.getBoundingClientRect(),a=area.getBoundingClientRect(),cs=getComputedStyle(el);
+      // 月蝕だけは透明な本体の ::before に線を描く。クラシックは本体の色を検査し続ける。
+      const eclipse=!!el.closest('[data-rhythm-eclipse]');
+      const ink=eclipse?getComputedStyle(el,'::before'):cs;
+      const drawn=s=>s.display!=='none'&&s.visibility==='visible'&&Number(s.opacity)>0;
+      const generated=!eclipse||(!['none','normal'].includes(ink.content)&&parseFloat(ink.width)>0&&parseFloat(ink.height)>=1);
       return {h:r.height,w:r.width,top:r.top,areaTop:a.top,areaH:a.height,
-        bg:cs.backgroundImage!=='none'||cs.backgroundColor!=='rgba(0, 0, 0, 0)',
-        visible:cs.display!=='none'&&cs.visibility!=='hidden'&&Number(cs.opacity)>0};
+        bg:ink.backgroundImage!=='none'||ink.backgroundColor!=='rgba(0, 0, 0, 0)',
+        visible:drawn(cs)&&drawn(ink)&&generated};
     });
     if(!line){
       const dbg=await page.evaluate(()=>({

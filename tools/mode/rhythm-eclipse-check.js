@@ -13,9 +13,12 @@ const {on,moves,kind,mode,camera,core,lift,line,view,traceQuad} = vm.runInNewCon
 `, context);
 // 演奏・鑑賞それぞれの正規化と、古い設定からの移行。実際の選択肢と既定値を読む。
 const config = fs.readFileSync(path.resolve(__dirname, '../../monster-hero/src/parts/13-bgm-and-rhythm-settings.jsx'), 'utf8');
-const {play,watch,copy,grand,moon,choices} = vm.runInContext(config.slice(0,config.indexOf('const emptyRhythmBestRecord')) + `
-  ;({play:normalizeRhythmSettings, watch:normalizeRhythmViewOptions, copy:rhythmViewOptionsFromPlay,grand:rhythmStageThemeActive,moon:rhythmMoonBackdrop,choices:rhythmStageChoices})
-`,context);
+const readSettings = config.slice(0,config.indexOf('const emptyRhythmBestRecord')) + `
+  ;({play:normalizeRhythmSettings, watch:normalizeRhythmViewOptions, copy:rhythmViewOptionsFromPlay,
+     grand:rhythmStageThemeActive,moon:rhythmMoonBackdrop,choices:rhythmStageChoices,
+     cap:rhythmCapEffects,steps:RHYTHM_AUTO_EFFECT_STEPS.length})
+`;
+const {play,watch,copy,grand,moon,choices,cap,steps} = vm.runInContext(readSettings,context);
 // 同じ音の出口で、鑑賞の入・切と音量が演奏と混ざらないことを、発音と実際の利得で確かめる。
 {
   const se=vm.runInContext('RHYTHM_NOTE_SE_RUNTIME',context);
@@ -72,8 +75,15 @@ for(const normalize of [play,watch,copy]){
       assert.equal(s.stageEffect,'LIVE');
       assert.equal(on(s),laneStyle!=='CLASSIC');
       assert.equal(moves(s),laneStyle==='ECLIPSE');
-      assert.equal(moves({...s,lightweightMode:true}),false);
-      assert.equal(moves({...s,effectAmount:'MINIMAL'}),false);
+      // 前の曲の負荷調整を引き継いでも、選んだ方式だけで傾きが決まる。
+      for(const opts of [{},{lightweightMode:true},{effectAmount:'MINIMAL'},{lightweightMode:true,effectAmount:'MINIMAL'}]){
+        for(let level=0;level<=steps;level++){
+          const adjusted=cap({...s,...opts,autoEffectDown:true},level);
+          assert.equal(moves(adjusted),laneStyle==='ECLIPSE');
+          assert.equal(adjusted.laneStyle,laneStyle);
+          if(level===steps)assert.equal(adjusted.stageEffect,'SIMPLE');
+        }
+      }
       for(const flag of [false,true]){
         context.RELEASE_FLAGS={rhythmGrandOpen:flag};
         assert.equal(choices().some(([id])=>id==='GRAND_OPEN'),flag);
@@ -87,9 +97,21 @@ for(const normalize of [play,watch,copy]){
   }
 }
 delete context.RELEASE_FLAGS;
-context.window={matchMedia:()=>({matches:true})};
-assert.equal(moves(play({laneStyle:'ECLIPSE'})),false);
-delete context.window;
+// 「動きを減らす」は未設定のときに固定を選ぶ。明示的な選択は演奏・鑑賞の両方で有効。
+{
+  const device={window:{matchMedia:q=>({matches:q==='(prefers-reduced-motion: reduce)'})}};
+  const reduced=vm.runInNewContext(src+'\n'+readSettings,device);
+  const canMove=vm.runInContext('rhythmEclipseCanMove',device);
+  for(const normalize of [reduced.play,reduced.watch,reduced.copy]){
+    assert.equal(normalize({}).laneStyle,'ECLIPSE_STILL');
+    assert.equal(canMove(normalize({})),false);
+    for(const laneStyle of ['ECLIPSE','ECLIPSE_STILL','CLASSIC']){
+      const settings=normalize({laneStyle,lightweightMode:true,effectAmount:'MINIMAL'});
+      assert.equal(settings.laneStyle,laneStyle);
+      assert.equal(canMove(settings),laneStyle==='ECLIPSE');
+    }
+  }
+}
 
 // 折り返す帯の共通部分で、色・反射・芯・指が外れたときの暗さが抜けない。
 // どちらの面も同じ向きで閉じ、従来の背景ではこれまでの頂点順を維持する。
@@ -138,6 +160,35 @@ assert.equal(kind(many,1500,'L'),'SKY_A');
 assert.equal(kind(many,2000,'R'),'SKY_G');
 
 assert.equal(camera([{type:'TAP',timeMs:1000}]),null);
+// 作成時の秒数を実際の描画と照合。左右で相殺する同時スライド・短い帯・曲の途中で切れる版も含む。
+{
+  const {measureEclipse,eclipseSummary}=require('./rhythm-eclipse-report.js');
+  const runtime=vm.runInContext('({eclipseSlopeFor:rhythmEclipseSlopeFor})',context);
+  const rect={left:0,width:844,height:390};
+  line.set(.8);lift.set(true);
+  const area={querySelectorAll:()=>[],querySelector:()=>null};
+  const ground=slide([0,0,0,0]);
+  const mirror={...ground,slidePoints:ground.slidePoints.map(p=>({...p,lane:5-p.lane}))};
+  const none={movingMs:0,visibleMs:0,firstMs:null,firstVisibleMs:null,peakDegrees:0,peakMs:null};
+  for(const notes of [[],[{type:'TAP',timeMs:200}],[{...ground,endTimeMs:1199}],[ground,mirror]]){
+    const m=measureEclipse(runtime,{notes,durationMs:4000});
+    assert.deepEqual(m,none);
+    assert.match(eclipseSummary(m),/傾きなし/);
+  }
+  for(const n of [ground,note])for(const durationMs of [1200,4500]){
+    const cam=camera([n]),m=measureEclipse(runtime,{notes:[n],durationMs:5000},durationMs);
+    const angles=Array.from({length:durationMs},(_,t)=>{
+      cam.draw(area,t,rect);
+      return Math.atan(Math.abs(cam.tilt))*180/Math.PI;
+    });
+    const peak=Math.max(...angles);
+    assert.ok(m.visibleMs>0 && m.visibleMs<=m.movingMs && m.movingMs<durationMs);
+    assert.deepEqual(m,{movingMs:angles.filter(a=>a>0).length,visibleMs:angles.filter(a=>a>=.5).length,
+      firstMs:angles.findIndex(a=>a>0),firstVisibleMs:angles.findIndex(a=>a>=.5),
+      peakDegrees:Number(peak.toFixed(4)),peakMs:angles.indexOf(peak)});
+    assert.match(eclipseSummary(m),/0\.5°以上.*最大/);
+  }
+}
 for(const [width,height] of [[844,390],[390,844],[1366,768],[1920,480]]){
   const rect={left:13,top:17,width,height};
   line.set(.8);lift.set(width>height);
