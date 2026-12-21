@@ -17,9 +17,9 @@
 **窓口の毎時の確認**　まず次の目安で始めます。
 
 - 最古の待ち30分超か待ち3件以上なら、新規着手を絞り次の担当を確定。
-- 待ちありで処理中0か全合格後5分なら本人に確認。10分無応答なら窓口が送信停止を確認して交代。
+- 待ちがあるのに処理中0が5分続くか、全合格から5分経てば本人に確認。10分無応答なら窓口が送信停止を確認して交代。
 - 同じ失敗2回かmainの失敗で10分担当なしならナオシ係へ。影響する仕事だけ保留し、検査は全て維持。
 - 直近1時間の完了をPR数と依頼数で数え、待ちありで0なら原因を確認。直近20件の準備から完了の中央値・遅い1割・再送数で効果を判断。
 
 [相談](../president/20261221-1150-claude.md)・[宛先訂正](../president/20261221-1200-claude.md)・[順番の履歴](https://github.com/aknkakykhk-maker/monhero/commits/chappy/beat-quest-handoff/docs/progress/beat-quest-handoff/queue/merge.md)・[検査履歴](https://github.com/aknkakykhk-maker/monhero/actions/workflows/compiled-check.yml?query=event%3Apull_request)  
-delivery-flow-20261221-codex12 回答完了。次は窓口の運用判断。順番の補助 codex-12-merge-turn は手元381件合格、PR未作成。
+delivery-flow-20261221-codex12 回答完了。次は窓口の運用判断。[毎時の集計の差分](delivery-hour-20261221-1156-codex12.patch) は codex-12-delivery-hour、基点 3a619584、先端 59eb8591。手元348件合格、3幅差0。反映後は `node tools/ctx.js patrol --hour`。PR未作成、送信は私が順番どおり行います。
