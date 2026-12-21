@@ -79,7 +79,7 @@
 | pages-slim-20261221-naoshi | ナオシ係(クロード・本社・本番 404 の緊急・窓口の指示) | claude/pages-slim | 100b7acf7c027870d6c314a0d33000249ff9f888 | 2026-12-21 19:36 | 2026-12-21 19:55 | マージ済み | [#10430](https://github.com/aknkakykhk-maker/monhero/pull/10430) | マージ先 c7146bd3f812746023be4b40233f7b42bcefa0a1。公開物から src と読まれない debug の JSON を外した(約1.115GB)・台帳 r1221-003。CI 全件 success |
 | main-red-phrase-copy-20261221-naoshi | ナオシ係(クロード・本社・main の赤い検査の直し・窓口の指示で引取。コーデックス12の phrase-jobs の件) | claude/split-phrase-copy | 1189fb76011db0ef8e956b7c49efd005cd53103a | 2026-12-21 20:31 | 2026-12-21 20:45 | マージ済み | [#10431](https://github.com/aknkakykhk-maker/monhero/pull/10431) | マージ先 9596a15712899cbdb7104f6ea5a08630203c3a31。rhythm-phrase-copy-check の時間切れを分けて直した。CI 全件 success |
 | song-loading-20261221-codex12 | コーデックス12 | codex-12-song-split | 85773cfb13a106880ae9d6f0379230ac0bc51f23 | 2026-12-21 20:46 | 2026-12-21 20:46 | 処理中 | 未作成 | 送信前。最新mainを取り込み確認中。自動マージなし、PR送信後ミハリ確認必須。 |
-| beyond-falling-sky-20261220 | マージ係2(クロード・窓口の指示でテンポくんから引受) | claude/song-beyond-the-falling-sky | e1fcfb89ca10b2a4ed6573a7bc182b055c9b277c | 2026-12-20 | 2026-12-21 20:46 | 処理中 | [#10391](https://github.com/aknkakykhk-maker/monhero/pull/10391) | #10431(検査の分け直し)の後の最新 main 9596a157 に取り込み直し中。|
+| beyond-falling-sky-20261220 | マージ係2(クロード・窓口の指示でテンポくんから引受) | claude/song-beyond-the-falling-sky | e1fcfb89ca10b2a4ed6573a7bc182b055c9b277c | 2026-12-20 | 2026-12-21 20:46 | 準備済み | [#10391](https://github.com/aknkakykhk-maker/monhero/pull/10391) | コーデックス12の曲ごとのファイル分け(処理中)の後に、分けた形へ取り込み直す(社長 1452b)。誤って処理中にしたのを戻した。|
 
 ## 12月22日朝の切り替えに備えた控え（コーデックス12）
 
