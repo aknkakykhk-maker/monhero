@@ -1,0 +1,125 @@
+『光の輪に花が咲くまで』立ち絵修正（未公開、編集元1ファイルのみ）
+
+基点: aknkakykhk-maker/monhero main 3a619584c771dc8f5d4ac27d8b1bb67b1ff9c4be
+修正後の 79-xmas-special.jsx の Git blob: 45227f61384bf1c3b4af373bb88daab9461f6056
+目的: フロリエルがいない別室・不在の話題・話末に、立ち絵を再描画しない。96の正式場面の先頭と全14編の最終行では登場者全員を非表示にする。表示してよい区間でも、既存の表情・姿・出演タイミングを保つ。
+変更しないもの: 本文、CG/挿絵の範囲と画像、立ち絵画像、音、保存、ランキング。
+適用: 基点または対象ファイルに競合のない最新mainから新しい作業枝を作る。リポジトリのルートで以下を実行（このファイルを別の場所に置く場合はパスを読み替え）。
+  git apply --check floriel-portrait-fix.patch
+  git apply floriel-portrait-fix.patch
+  node tools/xmas-special-check.js
+通常のビルド/CI・端末確認・公開作業は別。パッチは本番への反映や公開をしない。
+
+diff --git a/monster-hero/src/parts/79-xmas-special.jsx b/monster-hero/src/parts/79-xmas-special.jsx
+index 7870612..45227f6 100644
+--- a/monster-hero/src/parts/79-xmas-special.jsx
++++ b/monster-hero/src/parts/79-xmas-special.jsx
+@@ -179,6 +179,7 @@ const XmasSpecial = ({onClose,onSpecialBgm}) => {
+   const n = chapter+1;
+   const rows = book?.[chapter][1];
+   const i = rows && line<rows.length ? line : 0;
++  const clearPortraits=!rows || i===rows.length-1 || xmasPortraitSceneStarts[n]?.includes(i) || !xmasVisible(rows[i],n,progress);
+   const [body,who,scene,,se] = rows?.[i] || [];
+   const cg = xmasCuts[n]?.find(([a,b])=>i>=a && i<=b)?.[2]
+     || xmasIchikaCgCuts[n]?.find(([a,b])=>i>=a && i<b)?.[2];
+@@ -300,7 +301,7 @@ const XmasSpecial = ({onClose,onSpecialBgm}) => {
+           </>}
+         </div>
+       </div> : <>
+-        {!showInsert && <XmasIllustration {...{n,i,scene,who,body,cg,hide}}/>}
++        {!showInsert && <XmasIllustration {...{n,i,scene,who,body,cg,hide,clearPortraits}}/>}
+         <button className={'fl-page'+(showInsert?' fl-has-insert'+(hide?' fl-insert-only':''):'')} aria-label={hide?'文章に戻る':'次へ'} onClick={()=>hide?setHide(false):move(1)}>
+           {insertFile && <span key={insertFile} className="fl-insert-sheet" style={showInsert?undefined:{display:'none'}}>
+             <img ref={bindInsertImage} src={insertFile} alt="" decoding="async" onLoad={onInsertLoad}/>
+@@ -537,24 +538,63 @@ const xmasSpecialDraArt=(costume,mood)=>{
+ const xmasGuestSpans = [null,
+   [[32,37,"Suezo"],[38,82,"Golem"],[115,125,"Illumine,Dreamy"]], // 1
+   [[26,55,"Metalner"],[76,78,"Metalner"],[119,136,"Metalner"],[268,293,"Metalner"],[314,320,"Metalner"]], // 2
+-  [[2,5,"Iblis"],[6,65,"Iblis,Ark"],[76,99,"Ark,Iblis"],[198,203,"Ark,Iblis"],[204,238,"Iblis"],[243,268,"Ark,Iblis"],[278,278,"Iblis"],[291,295,"Iblis"]], // 3
++  [[2,5,"Iblis"],[6,65,"Iblis,Ark"],[76,99,"Ark,Iblis"],[198,203,"Ark,Iblis"],[204,238,"Iblis"],[243,268,"Ark,Iblis"]], // 3
+   [[85,152,"Suezo"],[161,245,"Golem"],[253,283,"Illumine,Dreamy"],[284,352,"Illumine,Dreamy"]], // 4
+   [[12,16,"Iblis"]], // 5
+   [[19,26,"Metalner"],[117,120,"Iblis"],[154,181,"Iblis"],[183,192,"Metalner,Iblis"],[238,240,"Golem"],[395,399,"Iblis"],[417,426,"Iblis"],[427,429,"Iblis,Metalner"]], // 6
+-  [[7,16,"Metalner"],[17,17,"Iblis,Metalner"],[18,24,"Metalner"],[29,36,"Suezo"],[41,42,"Suezo"],[60,60,"Suezo"],[62,72,"Illumine,Dreamy"],[105,148,"Illumine,Dreamy"],[166,167,"Iblis"],[194,215,"Iblis"],[245,250,"Iblis"]], // 7
++  [[7,16,"Metalner"],[17,17,"Iblis,Metalner"],[18,24,"Metalner"],[29,36,"Suezo"],[41,42,"Suezo"],[60,60,"Suezo"],[62,69,"Illumine,Dreamy"],[105,148,"Illumine,Dreamy"],[166,167,"Iblis"],[194,215,"Iblis"],[245,250,"Iblis"]], // 7
+   [[8,17,"Iblis"],[106,137,"Iblis"],[225,230,"Iblis"],[244,247,"Iblis"],[307,312,"Iblis"]], // 8
+   [[77,81,"Iblis"],[82,94,"Iblis"],[96,105,"Iblis"],[140,147,"Iblis"],[180,184,"Dino"],[190,210,"Dino"],[282,294,"Dino"]], // 9
+   [[4,23,"Dino"],[36,42,"Dino"],[43,45,"Illumine,Dino"],[46,48,"Metalner,Dino"],[49,50,"Orihime,Dino"],[51,53,"KenshiMocchi,Dino"],[79,80,"Ark"],[82,86,"Illumine,Dino"],[87,105,"KenshiMocchi,Dino"],[106,112,"Dino"],[113,117,"KenshiMocchi,Dino"],[118,122,"Dino"],[123,123,"Illumine,Dino"],[124,125,"Orihime,Dino"],[133,192,"Dino"],[196,203,"Golem,Dino"],[204,211,"Golem,Suezo"],[323,323,"Orihime"],[325,325,"KenshiMocchi"],[326,326,"Metalner,Illumine"]], // 10
+   [[10,19,"Dino"],[35,38,"Dino,KenshiMocchi"],[39,39,"Illumine,Orihime"],[40,40,"Golem"],[52,57,"Illumine"],[58,64,"Metalner"],[65,65,"KenshiMocchi,Dino"],[66,72,"Golem"],[121,131,"Golem,Dino"],[132,144,"Suezo,Dino"],[145,148,"Suezo,Dino"],[149,154,"Dino"],[155,162,"Golem,Dino"],[163,177,"Dino"],[179,182,"Dino"],[183,185,"KenshiMocchi,Dino"],[191,198,"Dino"],[204,218,"Illumine,Dino"],[219,224,"Orihime,Dino"],[225,241,"Dino"],[250,252,"Illumine,Dino"],[253,258,"Orihime,Dino"],[259,279,"Dino"],[280,286,"Dino"],[287,288,"KenshiMocchi,Dino"],[289,290,"Illumine,Dino"],[291,302,"Dino"],[303,303,"KenshiMocchi"]], // 11
+-  [[62,75,"Ark"],[169,203,"Iblis"],[214,216,"Metalner"],[217,225,"Dino"],[234,236,"Golem"],[245,246,"Iblis"],[269,275,"Iblis"]], // 12
+-  [[16,18,"Iblis"],[34,36,"Iblis"],[75,112,"Iblis"],[113,125,"Iblis"]], // 13
++  [[62,73,"Ark"],[169,203,"Iblis"],[214,216,"Metalner"],[217,225,"Dino"],[234,236,"Golem"],[245,246,"Iblis"],[269,275,"Iblis"]], // 12
++  [[75,112,"Iblis"],[113,125,"Iblis"]], // 13
+   [[2,30,"Ark"],[31,43,"Ark"],[47,53,"Ark"],[54,60,"Ark"],[97,100,"Ark"],[101,109,"Ark"]], // 14
+ ];
+ function xmasGuestIds(n,i) {
+   const span=xmasGuestSpans[n]?.find(([start,end])=>start<=i && i<=end);
+   return span?span[2].split(','):[];
+ }
+-function XmasIllustration({n,i,scene,who,body,cg,hide}) {
++// 正式脚本【場面】の直後に表示する本文番号（0始まり）。同じ名前の場面も別カット。
++const xmasPortraitSceneStarts = [null,
++  [0,11,96,128], // 1
++  [0,16], // 2
++  [0,66,240,270,302], // 3
++  [0,9,45,84,153,247,284,353,362], // 4
++  [0,81,145,191,226,260,283,294], // 5
++  [0,51,59,144,193,379], // 6
++  [0,29,68,103,156,171,216,223,230,239], // 7
++  [0,32,105,146,231,248,307,313,322], // 8
++  [0,28,56,77,82,95,106,125,151,211,319], // 9
++  [0,57,81,212], // 10
++  [0], // 11
++  [0,35,62,74,85,99,140,161,205,247], // 12
++  [0,11,73], // 13
++  [0,31,44,61,74,80,97,101,114,146,158,190,206,220], // 14
++];
++// 画面上に本人がいる区間（両端含む）。呼び声・伝聞・窓の向こうだけでは登場させない。
++// これは在場の制限。ここでも元の表示キュー・姿・表情はそのまま使う。
++const xmasRabbitOnScene = [null,
++  [[0,10],[128,189]], // 1
++  [[18,327]], // 2
++  [[68,239],[270,301],[306,311]], // 3
++  [[0,361]], // 4
++  [[0,144],[260,282],[294,384]], // 5
++  [[0,429]], // 6
++  [[0,69],[105,250]], // 7
++  [[0,306],[308,308],[313,344]], // 8
++  [[28,76],[151,337]], // 9
++  [[0,352]], // 10
++  [[0,332]], // 11
++  [[0,275]], // 12
++  [[73,125]], // 13
++  [[3,230]], // 14
++];
++// 画面外からの台詞や追跡の声。本文・台詞表示は変えず、話者を目の前に立たせない。
++const xmasOffscreenSpeaker = {
++  1:[141],2:[12],3:[284,285,293],14:[66,70,190,199,208,210,213],
++};
++function XmasIllustration({n,i,scene,who,body,cg,hide,clearPortraits}) {
+   const costume=(n===6 && i>=18)||n===7;
+   const cast={'みゅあ':'mua','あつ':'atsu','きき':'kiki','きゅうこ':'kyuko','ソラシド':'sorashido','ももすけ':'momosuke','えるびん':'erubin','ドラ':'dra'};
+   const gesture=xmasSpecialGestures[n]?.[i];
+@@ -562,7 +602,7 @@ function XmasIllustration({n,i,scene,who,body,cg,hide}) {
+   const moods=xmasSpecialExpressions[n] || {};
+   const mood=gesture?.[1] || (id && Object.keys(moods).find(key=>moods[key].includes(i))) || 'normal';
+   // ホームの着替えに関係なく、物語で指定された服の全身画を使う。
+-  const actor=who==='イッサ博士'?'images/success/issa-hakase.png':
++  const actor=clearPortraits || xmasOffscreenSpeaker[n]?.includes(i)?null:who==='イッサ博士'?'images/success/issa-hakase.png':
+     // ドラは全身画の表が無いので、助手の記録(絵の置き場・名前の頭)から立ち絵を組み立てる(パスを直書きしない)
+     id==='dra'?xmasSpecialDraArt(costume,mood):
+     id?assistantFullBodyImageOf(id+(costume?'_santa':''),mood):null;
+@@ -577,10 +617,11 @@ function XmasIllustration({n,i,scene,who,body,cg,hide}) {
+   const form=n===11 && i===247?'sword':xmasForm(n,i);
+   const small=form==='halo'||form==='flowers';
+   const face=small && xmasSpecialRabbitFaces[n]?.find(([start,end])=>i>=start && i<=end)?.[2];
+-  const rabbit=who.includes('心の声')||/うさぎ|みゅアーク/.test(body)||
++  const rabbitCue=who.includes('心の声')||/うさぎ|みゅアーク/.test(body)||
+     (n===1?(i<11||i>=150):n===9?(i<77||i>=151&&i<211):n===13?i>=73:n!==10||i>210);
++  const rabbit=!clearPortraits && rabbitCue && xmasRabbitOnScene[n]?.some(([start,end])=>start<=i && i<=end);
+   // この台本に出るのは固定のNPC。所持一覧から同じ種族を探して別個体の色を借りない。
+-  const guests=cg?[]:xmasGuestIds(n,i).map(sp=>ALL_PLAYER_MONSTERS[sp]||UPCOMING_MONSTER_DRAFTS[sp]).filter(mon=>mon?.imgUrl);
++  const guests=cg || clearPortraits?[]:xmasGuestIds(n,i).map(sp=>ALL_PLAYER_MONSTERS[sp]||UPCOMING_MONSTER_DRAFTS[sp]).filter(mon=>mon?.imgUrl);
+   const onStage=guests.length>0;
+   const Stage=onStage?'div':React.Fragment, Seat=onStage?'div':React.Fragment;
+   const seats=guests.length+Number(!!actor)+Number(rabbit);
