@@ -134,3 +134,26 @@ main `1ce9bcca198e38092be99b45472953dc343291e8` の時点で開いているPRは
   `claude/assistant-stage2-tsumugi`　`4d8989c8d154065ec97ac8c114feb1687293703a`
 - #4910　クロード（ナカヨシ7の依頼・受け手は窓口に確認）、表の外  
   `claude/kotoba-stage2`　`47886b223dac20c0a75f19518f1eced49cf3c18f`
+
+## 12月21日 先行する #10417 の合流直後・生成物切り替えの直前記録（2026-12-21 15:41 日本時間、コーデックス12）
+
+main `117f2ed9399e81e0559c63db58dc17c203250ba6` の時点で開いているPRは9件です。切り替えのための控えで、順番・担当・承認は変更しません。移行前の先端を残し、新版の検査と必要なミハリ確認を同じPRで取り直します。
+
+- #10424　クロード（PRに社長の合図待ち、窓口で担当を確認）、表の外  
+  `claude/deinos-phainein-song`　`7a285ab1d482ebd48eb1ed9b731b455d201ceab4`
+- #10416　マージ係、保留  
+  `claude/merge-batch-1221-01`　`18c30723403a540d58da753c27cd5366b72011d8`
+- #10412　マージ係、保留  
+  `claude/beat-main-layout-fix-1221`　`8db973af24311ce423129a58f61c0d9791690a0c`
+- #10391　マージ係、保留  
+  `claude/song-beyond-the-falling-sky`　`e9fb65fae77578f70f4c59a3041a672de7721b7f`
+- #10382　マージ係、保留  
+  `claude/beat-free-people-1220`　`570dad9d31aea71310e3bf61e0566a776d84629d`
+- #10309　ランクくん2（19日19時07分の窓口の返事）、表の外  
+  `claude/bq-story-normalize-120`　`c3dbcc5f63ff370655a836214fa2b16a90ce74a2`
+- #10207　ビート部・クロード（PR記載）、表の外  
+  `claude/beat-dungeon-bare-best-1797608130`　`8cff96285a8885ece47a4438c02029efff83c6c7`
+- #4912　クロード（ナカヨシ7の依頼・受け手は窓口に確認）、表の外  
+  `claude/assistant-stage2-tsumugi`　`4d8989c8d154065ec97ac8c114feb1687293703a`
+- #4910　クロード（ナカヨシ7の依頼・受け手は窓口に確認）、表の外  
+  `claude/kotoba-stage2`　`47886b223dac20c0a75f19518f1eced49cf3c18f`
