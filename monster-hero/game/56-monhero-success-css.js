@@ -648,6 +648,8 @@ const MSX_CSS = `
 .msx .v-ix{background:#1e1a36;border:1.5px solid #64748b;border-bottom-width:3px;border-radius:13px;padding:5px 7px 5px;font-size:12.5px;font-weight:900;line-height:1.3;min-width:0;position:relative}
 .msx .v-ix .ok,.msx .v-ix .ng{display:block;font-size:10px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .msx .v-ix .ok{color:#86efac}.msx .v-ix .ng{color:#fca5a5}
+/* 2026-12-21: 大きい文字(1.3倍)では「❌ 全能力 −10・サボりグセ」が1行に入らず「…」で切れた。切らずに空白の所で2行に折る */
+.msx .v-ix .ok,.msx .v-ix .ng{white-space:normal;word-break:keep-all;overflow:visible;text-overflow:clip;line-height:1.25}
 .msx .v-ix .pr{display:block;font-size:10px;color:#cbd5e1;font-weight:900;white-space:nowrap}
 .msx .v-ix .pr i{display:inline-block;width:6px;height:6px;border-radius:50%;background:#334155;margin-left:2px}.msx .v-ix .pr i.on{background:#fde047}
 .msx .v-ix.sel{border-color:#fde047;background:#3b2f0b;box-shadow:0 0 12px #fde04777}
