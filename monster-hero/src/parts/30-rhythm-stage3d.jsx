@@ -89,13 +89,13 @@ const rhythmCreateStage3d=(gl,host)=>{
     // 判定の帯(GOOD の幅)と、判定線のまわりの金の光
     'float by=(y-uBand.x)/max(0.001,uBand.y);if(by>0.0&&by<1.0){float m=uBand.z;float t=by<m?by/m:(1.0-by)/(1.0-m);c.rgb+=mix(vec3(0.404,0.91,0.976)*0.10,vec3(0.851,0.275,0.937)*0.17,t)*smoothstep(0.0,0.5,t);}'+
     'float dl=(y-uLine.x)*uView.y;c.rgb+=vec3(1.0,0.72,0.33)*0.34*exp(-abs(dl)/11.0);'+
-    'c.rgb+=lit(vec3(lane,vW.y,0.0),1.0)*(0.42+0.35*odd);c.a*=fade;}'+
+    'c.rgb+=vec3(0.20,0.80,1.0)*exp(-max(0.0,lane)*3.4)*0.42+vec3(1.0,0.34,0.72)*exp(-max(0.0,'+LANES+'.0-lane)*3.4)*0.42;c.rgb+=lit(vec3(lane,vW.y,0.0),1.0)*(0.42+0.35*odd);c.a*=fade;}'+
     'else if(vKind.x<1.5){'+
     // 1 地上の縁の壁(左=青・右=桃)。内側の面・上の面・外側の面で明るさが違う
-    'vec3 neon=lane<3.0?vec3(0.33,0.918,1.0):vec3(1.0,0.455,0.804);float t=vKind.y;vec3 n=t<1.0?mix(neon*0.55,neon*1.05,t):t<2.0?mix(vec3(1.0),neon*1.1,(t-1.0)):mix(neon*0.5,vec3(0.03,0.03,0.12),pow(t-2.0,0.45));'+
+    'vec3 neon=lane<3.0?vec3(0.33,0.918,1.0):vec3(1.0,0.455,0.804);float t=vKind.y;vec3 n=t<1.0?mix(neon*0.42,neon*1.10,t*t):t<2.0?mix(vec3(1.0),neon*1.15,smoothstep(0.10,0.75,t-1.0)):mix(neon*0.62,vec3(0.03,0.03,0.12),pow(t-2.0,0.32));'+
     'float seam=abs(fract(log(vW.y)*2.6)-0.5);if(t>0.9&&t<2.05)n=mix(n,vec3(1.0,0.93,0.73),smoothstep(0.47,0.495,seam)*0.8);'+
     'n+=(vec3(0.9)+neon*0.6)*runAt(vW.y,uRun.x)*uRun.y*0.75*step(t,2.4)+vec3(1.0,0.86,0.5)*runAt(vW.y,uRun.z)*uRun.w;n*=1.0+uMood.x*0.28;'+
-    'n+=lit(vec3(lane,vW.y,0.05),0.6)*1.15;float al=t<2.0?0.95:mix(0.9,0.0,smoothstep(2.35,3.0,t));c=vec4(n,al*fade);}'+
+    'n+=lit(vec3(lane,vW.y,0.05),0.6)*1.15;float al=t<2.0?1.0:mix(0.92,0.0,smoothstep(2.45,3.0,t));c=vec4(n,al*mix(fade,1.0,0.35));}'+
     'else if(vKind.x<2.5){'+
     // 2 空中のガラスの面
     'float g=clamp(y/uLine.x,0.0,1.0);c=g<0.55?vec4(0.063,0.24,0.44,0.13*g/0.55):g<0.91?mix(vec4(0.055,0.259,0.431,0.13),vec4(0.129,0.584,0.749,0.16),(g-0.55)/0.36):mix(vec4(0.129,0.584,0.749,0.16),vec4(0.478,0.949,1.0,0.31),(g-0.91)/0.09);'+
@@ -213,7 +213,7 @@ const rhythmCreateStage3d=(gl,host)=>{
     strip([0,0,0],[LANES,0,0],0,0,ys);
     // 縁の壁: 内側の面 → 上の面 → 外側の面(路面の厚みぶん下まで)
     for(const side of [-1,1]){
-      const at=o=>side<0?-o:LANES+o,profile=[[at(-.02),0,0],[at(.035),.16,1],[at(.125),.13,2],[at(.21),-.34,3]];
+      const at=o=>side<0?-o:LANES+o,profile=[[at(-.05),0,0],[at(.005),.17,1],[at(.085),.15,2],[at(.13),-.30,3]];
       for(let i=0;i+1<profile.length;i++)strip(profile[i],profile[i+1],0,1,ys);
     }
     mark();
@@ -376,7 +376,7 @@ const rhythmCreateStage3d=(gl,host)=>{
     slabN=0;
   };
   // ── 光の部品 ──
-  const FX_STRIDE=12;let fxData=new Float32Array(FX_STRIDE*256),fxN=0;const airFx=[];
+  const FX_STRIDE=12;let fxData=new Float32Array(FX_STRIDE*256),fxN=0;const airFx=[],airHold=[],note_=x=>Math.floor(Math.abs(x)/40)%19;
   const addFx=(x,y,lift,kind,sx,sy,rot,form,c,a)=>{
     if(!(a>.004))return;
     if((fxN+1)*FX_STRIDE>fxData.length){const next=new Float32Array(fxData.length*2);next.set(fxData);fxData=next;}
@@ -415,11 +415,12 @@ const rhythmCreateStage3d=(gl,host)=>{
   // 宙に浮く結晶と粒。曲の時刻だけで決まるので、止めても巻き戻しても同じ絵になる
   const drawFloat=()=>{
     if(quality===0)return;
+    const tall=Math.min(1,H/W*.62);
     const n=quality===2?16:9,d=new Float32Array(n*8),items=[];
     for(let i=0;i<n;i++){
       const r=j=>seeds[(i*7+j)%260],side=i%2?1:-1,z=(i/n+r(0)*.05+songMs*.0000135)%1,s=.085*Math.pow(9.5,z);
       const show=Math.min(1,z*7)*Math.min(1,(1-z)*7);
-      items.push([side*(4.7+3.4*r(1)),s,3.2+r(2)*6.4+Math.sin(songMs*.0011+i*1.7)*.22,.42+.62*r(3),songMs*.00042*(r(4)>.5?1:-1)+i,(r(5)-.5)*.9,side>0?.72+.28*r(6):.05+.25*r(6),show]);
+      items.push([side*(4.7+3.4*r(1)),s,(3.0+r(2)*6.2)*tall+Math.sin(songMs*.0011+i*1.7)*.22,.42+.62*r(3),songMs*.00042*(r(4)>.5?1:-1)+i,(r(5)-.5)*.9,side>0?.72+.28*r(6):.05+.25*r(6),show]);
     }
     items.sort((a,b)=>a[1]-b[1]).forEach((v,i)=>d.set(v,i*8));
     open();use(gem,4);gl.bindBuffer(gl.ARRAY_BUFFER,fxBuf);gl.bufferData(gl.ARRAY_BUFFER,d,gl.STREAM_DRAW);
@@ -436,7 +437,7 @@ const rhythmCreateStage3d=(gl,host)=>{
       const r=j=>seeds[(i*5+j+90)%260],z=(r(0)+songMs*(.000035+.00003*r(1))*(1+.0*power))%1,s=.075*Math.pow(16,z),unit=W*s*roadU[0]/LANES,y=H*(s-top)/(1-top);
       const lane=(r(2)-.5)*17,side=Math.abs(lane)<3.4?Math.sign(lane)*3.4+lane*.3:lane;
       const size=Math.max(1.1,unit*.045*(1+r(3))),tw=.6+.4*Math.sin(songMs*.004*(1+r(4))+i);
-      addFx(W/2+side*unit,y,(r(3)*7+.4)*unit,0,size*1.5,size*1.5,0,0,i%3?[.74,.72,1]:[1,.84,.60],Math.min(1,z*6)*Math.min(1,(1-z)*5)*tw*(.42+.5*power));
+      addFx(W/2+side*unit,y,(r(3)*7+.4)*tall*unit,0,size*1.5,size*1.5,0,0,i%3?[.74,.72,1]:[1,.84,.60],Math.min(1,z*6)*Math.min(1,(1-z)*5)*tw*(.42+.5*power));
     }
     flushFx(true);
   };
@@ -511,7 +512,7 @@ const rhythmCreateStage3d=(gl,host)=>{
       const typeB=RHYTHM_SKY_RISE_MODE.id==='B',lift=RHYTHM_SKY_LIFT.ratio*H;
       roadU[0]=RHYTHM_ROAD_WIDTH.factor;roadU[1]=typeB?lift/rhythmProjectionDepth(line):lift/(line*H);roadU[2]=typeB?1:0;roadU[3]=(cam[0]/W)*1.6+view[2]*3;
       if(o.band)band=o.band;
-      quality=o.quality??2;songMs=Number.isFinite(o.songMs)?o.songMs:songMs;fxN=0;airFx.length=0;
+      quality=o.quality??2;songMs=Number.isFinite(o.songMs)?o.songMs:songMs;fxN=0;airFx.length=airHold.length=0;
       const jumped=lastSong!==null&&Math.abs(songMs-lastSong)>900;lastSong=songMs;if(jumped)waves.length=0;
       const want=quality?Math.max(0,Math.min(1,o.power||0)):0;power=jumped?want:power+(want-power)*.045;
       finale=quality?Math.max(0,Math.min(1,o.finale||0)):0;
@@ -544,7 +545,7 @@ const rhythmCreateStage3d=(gl,host)=>{
     // 判定線(地上)。板と同じ部品で描く。中心は判定線の高さ
     line(){
       const line=lineRatio,half=W*rhythmProjectionScale(line)/2;
-      addSlab(W/2,line*H,half,0,6.4,.42,.7,GOLD_TOP,GOLD_SIDE,1,.15);
+      addSlab(W/2,line*H,half,0,7.6,.40,1.15,GOLD_TOP,GOLD_SIDE,1,.25);
       for(let i=0;i<=LANES;i++)addSlab(W*rhythmProjectBoundary(i,line),line*H+.4,1.5,0,10.5,.5,0,GOLD_TOP,GOLD_SIDE,1,0);
       flushSlabs(false);
     },
@@ -571,9 +572,17 @@ const rhythmCreateStage3d=(gl,host)=>{
       addSlab(raw.x,raw.y,raw.w/2,raw.lift,o.h,o.thick||.4,o.glow||0,c,s,o.alpha,o.press||0);
     },
     // 地上の物が終わったところ・フレームの終わりで呼ぶ。積んだ板を描き切る
-    flush(){if(!layerAir)flushFx(false);flushSlabs(true);},
+    flush(){for(const q of airHold)addFx(...q);airHold.length=0;flushFx(false);flushSlabs(true);},
     // 叩いた光(描き手の枠から、残っている間毎コマ呼ばれる)
     hit(hit,elapsed){if((hit.skyHeight??(hit.sky?1:0))>.45)airFx.push(hit,elapsed);else drawHit(hit,elapsed);},
+    // 押さえている間の手元の光。脈打つ輪・小さな星・上へ昇る火花(判定線とノーツを隠さない大きさにする)
+    hold(raw,o){
+      const x=raw.x,y=raw.y,w=raw.w*(o.size||1),c=(raw.sky||0)>.45?AIR_LIGHT:GROUND_LIGHT,p=.5+.5*Math.sin(time/95),lit=o.soft?.55:1;
+      const put=[[x,y,raw.lift,1,w*(.78+.10*p),H*.030*(.95+.2*p),0,.5,c,.62*lit],[x,y,raw.lift,1,w*(.70+(time%520)/520*.75),H*.030*(.8+(time%520)/520*1.4),0,.15,c,.6*(1-(time%520)/520)*lit],
+        [x,y+2,raw.lift,2,w*.42,H*(.085+.02*p),0,x,c,.62*lit]];
+      if(quality)for(let i=0;i<(quality===2?9:5);i++){const u=(time/430+seeds[(i*7+note_(x))%260])%1,a=(seeds[(i*3+40)%260]-.5);put.push([x+a*w*1.05+Math.sin(u*5+i)*4,y,raw.lift+u*H*.17,0,2.3+2.4*(1-u),4.2+3*(1-u),0,0,i%3?c:WHITE,(1-u)*Math.min(1,u*8)]);}
+      if((raw.sky||0)>.45||layerAir)airHold.push(...put);else for(const q of put)addFx(...q);
+    },
     // コンボの節目・フルコンボ。判定線から奥へ光の波が走る
     milestone(kind,ms){waves.push({start:performance.now(),ms:kind==='combo'?900:1500,gain:kind==='combo'?.8:1.25});if(waves.length>2)waves.shift();},
     // 空中の面と空中の判定線。地上のノーツのあと・空中のノーツの前

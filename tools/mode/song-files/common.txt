@@ -19450,7 +19450,7 @@ const rhythmBuildCanvasRenderer=()=>{
       if(scene&&scene.ready){
         ctx.setTilt(options.slope);touch();late.length=0;
         scene.begin({w:cssW,h:cssH,now:frameNow,projection:eclipseProjection,slope:options.slope,band:options.band,hits:hitSlots,quiet:effect==='MINIMAL'||lightweight,
-          songMs:options.visualTime,power:options.power,beat:options.beat,finale:options.finale,quality:effect==='MINIMAL'||lightweight?0:effect==='FULL'?2:1});
+          songMs:options.visualTime,power:options.power,beat:options.beat,finale:options.finale,quality:effect==='MINIMAL'||lightweight?0:effect==='LOW'?1:2});
         ctx.setTransform(dpr,0,0,dpr,0,0);
       }
       return true;
@@ -19649,13 +19649,16 @@ const rhythmBuildCanvasRenderer=()=>{
           const kind=o.eclipseKind?rhythmEclipseSlideKind(note,note.endTimeMs,o.skyHand):null,tint=kind?HOLD_SPARK_TINT[kind]:null,c=RHYTHM_NOTE_COLORS[rhythmNoteIsSlide(note)?'SLIDE':'HOLD'];
           scene.slab({...geo.rawEnd,w:geo.rawEnd.w*sizeScale},{top:tint||c.mid,side:tint||c.lo,failed:o.failed,alpha:o.alpha,h:9.5*(.52+geo.end.scale*.48)*sizeScale,thick:.42,glow:o.failed?0:.4});
         }else drawEndBar(note,geo,o);
-        if(holdTrace&&o.pressed&&!o.failed&&!o.slideOff&&!(eclipse&&trackOn&&note._trackOff)&&!(sceneOn&&!isSlide))this.drawHoldTrace(note,geo,o);
+        if(holdTrace&&o.pressed&&!o.failed&&!o.slideOff&&!(eclipse&&trackOn&&note._trackOff)&&!sceneOn)this.drawHoldTrace(note,geo,o);
       }
       const headOpts=o.pop===null?{...o}:{...o,alpha:o.alpha*.95*(1-easeOut(o.pop)),brightness:1};
       if(trackDim<1){headOpts.alpha=o.alpha*trackDim;headOpts.brightness=(Number(headOpts.brightness)||1)*.6;}
       // 押さえている最中の光は粒の下に敷く(粒の形は隠さない)。演出量「最小」では出さない
       // 指が帯から外れている間(slideOff)は出さない(2026-11-02 社長「外れても光が出ていて押せているように見える」)
-      if(o.pressed&&!o.slideOff&&!o.failed&&o.pop===null&&effect!=='MINIMAL'&&!(eclipse&&trackOn&&note._trackOff))drawHoldSpark(note,geo,o);
+      if(o.pressed&&!o.slideOff&&!o.failed&&o.pop===null&&effect!=='MINIMAL'&&!(eclipse&&trackOn&&note._trackOff)){
+        if(scene&&scene.ready&&geo.raw&&!o.nodeBand)scene.hold(geo.raw,{size:sizeScale,soft:lightweight});
+        else drawHoldSpark(note,geo,o);
+      }
       // 空中のノーツも、既定(plate)ではふつうの板(drawHead)で描く。旧スタイルは drawSkyTap(箱・星など)
       const skyPlate=!!(geo.skyShadow&&!isSlide&&geo.head&&isSkyPlate(note));
       // 案Z: 空中のタップ/フリックは半透明のガラスの箱(叩いて弾けるとき=popのときだけ従来の頭で描く)
