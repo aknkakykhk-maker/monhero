@@ -1,0 +1,244 @@
+// 月蝕の視点・指の座標と空中スライドの色を確認する。
+// node tools/mode/rhythm-eclipse-check.js
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+const assert = require('node:assert/strict');
+const src = fs.readFileSync(path.resolve(__dirname, '../../monster-hero/data/rhythm-mode.js'), 'utf8');
+const context = {};
+const {on,moves,kind,mode,camera,core,lift,line,view,traceQuad} = vm.runInNewContext(src + `
+  ;({on:rhythmEclipseOn, moves:rhythmEclipseCanMove, kind:rhythmEclipseSlideKind, mode:RHYTHM_SKY_SLIDE_COLOR_MODE,
+     camera:rhythmEclipseCamera, core:rhythmSlideSkyCoreSpans, lift:RHYTHM_SKY_LIFT, line:RHYTHM_JUDGMENT_LINE_Y,
+     view:RHYTHM_VIEW_ROTATION,traceQuad:rhythmTraceSlideQuad})
+`, context);
+// 演奏・鑑賞それぞれの正規化と、古い設定からの移行。実際の選択肢と既定値を読む。
+const config = fs.readFileSync(path.resolve(__dirname, '../../monster-hero/src/parts/13-bgm-and-rhythm-settings.jsx'), 'utf8');
+const readSettings = config.slice(0,config.indexOf('const emptyRhythmBestRecord')) + `
+  ;({play:normalizeRhythmSettings, watch:normalizeRhythmViewOptions, copy:rhythmViewOptionsFromPlay,
+     grand:rhythmStageThemeActive,moon:rhythmMoonBackdrop,choices:rhythmStageChoices,
+     cap:rhythmCapEffects,steps:RHYTHM_AUTO_EFFECT_STEPS.length})
+`;
+const {play,watch,copy,grand,moon,choices,cap,steps} = vm.runInContext(readSettings,context);
+// 同じ音の出口で、鑑賞の入・切と音量が演奏と混ざらないことを、発音と実際の利得で確かめる。
+{
+  const se=vm.runInContext('RHYTHM_NOTE_SE_RUNTIME',context);
+  let saved=play({noteSeType:'CLASSIC',noteSeVolume:70}),gain=0;
+  context.localStorage={getItem:key=>{assert.equal(key,'mh_rhythm_settings_v1');return JSON.stringify(saved);}};
+  const param={setValueAtTime(){},exponentialRampToValueAtTime(){}};
+  context.window={AudioContext:class{
+    currentTime=0;
+    createOscillator(){return {frequency:param,connect(){},start(){},stop(){}};}
+    createGain(){return {gain:{...param,setValueAtTime:v=>{gain=v;}},connect(){}};}
+  }};
+  assert.equal(se.play(),true);
+  const normal=gain;
+  assert.ok(normal>0);
+  const mute=se.bindListenSettings(watch({...saved,noteSeEnabled:false}));
+  assert.equal(se.play(),false);
+  assert.equal(se.playClear(),false);
+  const quieter=se.bindListenSettings(watch({...saved,noteSeVolume:20}));
+  mute(); // 前の画面の後片付けが遅れても、今の鑑賞が優先
+  assert.equal(se.play(),true);
+  assert.ok(gain>0&&gain<normal);
+  quieter();
+  assert.equal(se.play(),true);
+  assert.equal(gain,normal);
+  saved={...saved,noteSeEnabled:false};
+  const unbind=se.bindListenSettings(watch({...saved,noteSeEnabled:true}));
+  assert.equal(se.play(),true);
+  context.window.__mhAudioEnabled=false;
+  assert.equal(se.play(),false);
+  context.window.__mhAudioEnabled=true;
+  unbind();
+  assert.equal(se.play(),false);
+  delete context.localStorage;
+  delete context.window;
+}
+for(const normalize of [play,watch,copy]){
+  for (const laneStyle of [undefined,null,'',false,'unknown',{}]) {
+    const s=normalize({laneStyle,noteSpeed:10});
+    assert.equal(s.laneStyle,'ECLIPSE');
+    assert.equal(s.stageTheme,'NONE');
+    assert.ok(on(s)&&moon(s)&&moves(s));
+  }
+  assert.equal(normalize({stageTheme:'unknown'}).stageTheme,'NONE');
+  assert.equal(normalize({stageTheme:'ECLIPSE_STILL'}).laneStyle,'ECLIPSE_STILL');
+  assert.equal(normalize({stageTheme:'ECLIPSE_STILL',laneStyle:'CLASSIC'}).laneStyle,'CLASSIC');
+  for(const stageTheme of ['NONE','MOONLIGHT','STARS','GRAND_OPEN']){
+    for(const laneStyle of ['ECLIPSE','ECLIPSE_STILL','CLASSIC']){
+      const s=normalize({laneStyle,stageTheme,noteSpeed:10,notePalette:'NEON',noteShape:'ROUND',stageEffect:'LIVE'});
+      assert.equal(s.stageTheme,stageTheme);
+      assert.equal(s.laneStyle,laneStyle);
+      assert.equal(s.noteSpeed,10);
+      assert.equal(s.notePalette,'NEON');
+      assert.equal(s.noteShape,'ROUND');
+      assert.equal(s.stageEffect,'LIVE');
+      assert.equal(on(s),laneStyle!=='CLASSIC');
+      assert.equal(moves(s),laneStyle==='ECLIPSE');
+      // 前の曲の負荷調整を引き継いでも、選んだ方式だけで傾きが決まる。
+      for(const opts of [{},{lightweightMode:true},{effectAmount:'MINIMAL'},{lightweightMode:true,effectAmount:'MINIMAL'}]){
+        for(let level=0;level<=steps;level++){
+          const adjusted=cap({...s,...opts,autoEffectDown:true},level);
+          assert.equal(moves(adjusted),laneStyle==='ECLIPSE');
+          assert.equal(adjusted.laneStyle,laneStyle);
+          if(level===steps)assert.equal(adjusted.stageEffect,'SIMPLE');
+        }
+      }
+      for(const flag of [false,true]){
+        context.RELEASE_FLAGS={rhythmGrandOpen:flag};
+        assert.equal(choices().some(([id])=>id==='GRAND_OPEN'),flag);
+        assert.equal(grand(s),flag&&stageTheme==='GRAND_OPEN');
+        assert.equal(moon(s),stageTheme==='MOONLIGHT'||(on(s)&&stageTheme!=='STARS'&&!grand(s)));
+        const loaded=normalize(JSON.parse(JSON.stringify(s)));
+        assert.equal(loaded.stageTheme,stageTheme);
+        assert.equal(loaded.laneStyle,laneStyle);
+      }
+    }
+  }
+}
+delete context.RELEASE_FLAGS;
+// 「動きを減らす」は未設定のときに固定を選ぶ。明示的な選択は演奏・鑑賞の両方で有効。
+{
+  const device={window:{matchMedia:q=>({matches:q==='(prefers-reduced-motion: reduce)'})}};
+  const reduced=vm.runInNewContext(src+'\n'+readSettings,device);
+  const canMove=vm.runInContext('rhythmEclipseCanMove',device);
+  for(const normalize of [reduced.play,reduced.watch,reduced.copy]){
+    assert.equal(normalize({}).laneStyle,'ECLIPSE_STILL');
+    assert.equal(canMove(normalize({})),false);
+    for(const laneStyle of ['ECLIPSE','ECLIPSE_STILL','CLASSIC']){
+      const settings=normalize({laneStyle,lightweightMode:true,effectAmount:'MINIMAL'});
+      assert.equal(settings.laneStyle,laneStyle);
+      assert.equal(canMove(settings),laneStyle==='ECLIPSE');
+    }
+  }
+}
+
+// 折り返す帯の共通部分で、色・反射・芯・指が外れたときの暗さが抜けない。
+// どちらの面も同じ向きで閉じ、従来の背景ではこれまでの頂点順を維持する。
+function traceFace(y0,y1,align){
+  const pts=[];
+  let closed=0;
+  const add=(x,y)=>pts.push([x,y]);
+  traceQuad({moveTo:add,lineTo:add,closePath(){closed++;}},10,60,y0,16,71,y1,align);
+  assert.equal(closed,1);
+  assert.equal(pts.length,4);
+  return pts;
+}
+function winding(pts){
+  return Math.sign(pts.reduce((s,[x,y],i)=>{
+    const [nx,ny]=pts[(i+1)%pts.length];
+    return s+x*ny-y*nx;
+  },0));
+}
+const forward=traceFace(102,41,true),turn=traceFace(41,102,true);
+assert.deepEqual(forward,traceFace(102,41,false));
+assert.deepEqual(turn,[[10,41],[16,102],[71,102],[60,41]]);
+assert.deepEqual(traceFace(41,102,false),[[10,41],[60,41],[71,102],[16,102]]);
+assert.notEqual(winding(forward),0);
+assert.equal(winding(forward),winding(turn));
+assert.equal(winding(forward),-winding(traceFace(41,102,false)));
+
+function slide(heights){
+  const slidePoints=heights.map((sky,i)=>({timeMs:1000+500*i,sky,lane:i>1?4:1}));
+  return {type:'SLIDE',hand:'L',timeMs:1000,endTimeMs:slidePoints.at(-1).timeMs,slidePoints};
+}
+const note=slide([1,1,0,0,1,1]);
+const snapshot=JSON.stringify(note);
+const times=[1300,2200,3100];
+for(const hand of ['L','R']){
+  mode.set('HEIGHT');
+  assert.deepEqual(times.map(t=>kind(note,t,hand)),['SKY_A','SKY_G','SKY_A']);
+  const [[,end],[start]]=core(note);
+  assert.deepEqual([end-1,end+1,start-1,start+1].map(t=>kind(note,t,hand)),['SKY_A','SKY_G','SKY_G','SKY_A']);
+  mode.set('HAND');
+  assert.ok(times.every(t=>kind(note,t,hand)==='SKY_'+hand));
+}
+mode.set('HEIGHT');
+const many=slide(Array.from({length:21},(_,i)=>i%2));
+assert.ok(core(many).length>8);
+assert.equal(kind(many,1500,'L'),'SKY_A');
+assert.equal(kind(many,2000,'R'),'SKY_G');
+
+assert.equal(camera([{type:'TAP',timeMs:1000}]),null);
+// 作成時の秒数を実際の描画と照合。左右で相殺する同時スライド・短い帯・曲の途中で切れる版も含む。
+{
+  const {measureEclipse,eclipseSummary}=require('./rhythm-eclipse-report.js');
+  const runtime=vm.runInContext('({eclipseSlopeFor:rhythmEclipseSlopeFor})',context);
+  const rect={left:0,width:844,height:390};
+  line.set(.8);lift.set(true);
+  const area={querySelectorAll:()=>[],querySelector:()=>null};
+  const ground=slide([0,0,0,0]);
+  const mirror={...ground,slidePoints:ground.slidePoints.map(p=>({...p,lane:5-p.lane}))};
+  const none={movingMs:0,visibleMs:0,firstMs:null,firstVisibleMs:null,peakDegrees:0,peakMs:null};
+  for(const notes of [[],[{type:'TAP',timeMs:200}],[{...ground,endTimeMs:1199}],[ground,mirror]]){
+    const m=measureEclipse(runtime,{notes,durationMs:4000});
+    assert.deepEqual(m,none);
+    assert.match(eclipseSummary(m),/傾きなし/);
+  }
+  for(const n of [ground,note])for(const durationMs of [1200,4500]){
+    const cam=camera([n]),m=measureEclipse(runtime,{notes:[n],durationMs:5000},durationMs);
+    const angles=Array.from({length:durationMs},(_,t)=>{
+      cam.draw(area,t,rect);
+      return Math.atan(Math.abs(cam.tilt))*180/Math.PI;
+    });
+    const peak=Math.max(...angles);
+    assert.ok(m.visibleMs>0 && m.visibleMs<=m.movingMs && m.movingMs<durationMs);
+    assert.deepEqual(m,{movingMs:angles.filter(a=>a>0).length,visibleMs:angles.filter(a=>a>=.5).length,
+      firstMs:angles.findIndex(a=>a>0),firstVisibleMs:angles.findIndex(a=>a>=.5),
+      peakDegrees:Number(peak.toFixed(4)),peakMs:angles.indexOf(peak)});
+    assert.match(eclipseSummary(m),/0\.5°以上.*最大/);
+  }
+}
+for(const [width,height] of [[844,390],[390,844],[1366,768],[1920,480]]){
+  const rect={left:13,top:17,width,height};
+  line.set(.8);lift.set(width>height);
+  const cam=camera([note]),style=new Map();
+  const unbind=view.bindLaneCamera(cam);
+  const layer={isConnected:true,style:{removeProperty(k){delete this[k];}}};
+  const lineEl={style:{setProperty:(k,v)=>style.set(k,v),removeProperty:k=>style.delete(k)}};
+  const area={querySelectorAll:()=>[layer],querySelector:k=>k.includes('judgment-line')?lineEl:null};
+  const slope=t=>{
+    cam.draw(area,t,rect);
+    assert.equal(layer.style.transform,style.get('--mh-eclipse-bank'));
+    return Number(layer.style.transform.split(',')[1]);
+  };
+  assert.equal(slope(0),0);
+  const left=slope(1200);
+  assert.ok(left<0 && slope(3100)>0);
+  assert.equal(slope(1200),left);
+  for(let t=0;t<4500;t+=13){
+    const a=slope(t);
+    assert.ok(Math.abs(a)*width/2<=height*.052);
+    for(const ratio of [line.ratio,line.ratio-lift.ratio]){
+      for(const u of [.06,.25,.5,.75,.94]){
+        const x=rect.left+width*u,y=rect.top+ratio*height;
+        const p=view.point(x,y+a*(x-rect.left-width/2));
+        assert.equal(p.x,x);
+        assert.ok(Math.abs(p.y-y)<1e-7);
+      }
+    }
+  }
+  assert.equal(slope(5000),0);
+  const a=slope(1200),x=rect.left+width*.11,y=rect.top+height*.8;
+  const banked=y+a*(x-rect.left-width/2);
+  context.window={innerWidth:width+30,innerHeight:height+40};
+  for(const angle of [90,270,0]){
+    view.set(angle);
+    const screen=view.unpoint(x,y),frame=view.framePoint(screen.clientX,screen.clientY);
+    assert.ok(Math.abs(frame.x-x)<1e-7&&Math.abs(frame.y-banked)<1e-7);
+    const touch=view.touch({...screen,radiusX:13,radiusY:7,identifier:19});
+    assert.ok(Math.abs(touch.clientX-x)<1e-7&&Math.abs(touch.clientY-y)<1e-7);
+    assert.equal(touch.radiusX,angle?7:13);
+    assert.equal(touch.identifier,19);
+  }
+  // 画面サイズや左右の余白だけが変わる場合も中心を追従させる。
+  cam.draw(area,1200,{...rect,left:rect.left+40});
+  assert.ok(Math.abs(view.point(x+40,banked).y-y)<1e-7);
+  unbind();
+  assert.equal(layer.style.transform,undefined);
+  assert.equal(style.size,0);
+  assert.equal(view.point(x,banked).y,banked);
+  assert.equal(view.unpoint(x,y).clientY,y);
+}
+assert.equal(JSON.stringify(note),snapshot);
+console.log('OK  演奏と鑑賞の叩く音、月蝕の既定値、空中と地上の色、左右の手の設定、折り返す帯、傾き、地上と空中の指の位置');

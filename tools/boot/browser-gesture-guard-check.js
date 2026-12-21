@@ -13,6 +13,7 @@
 //   ④ 箱の中の要素にも touch-action(拡大なし)が付く。touch-action:none の所はそのまま・スクロールは止めない
 //   ⑤ 指の長押しのメニュー(contextmenu)を止める。パソコンの右クリックと入力欄はそのまま
 const http=require('http'),path=require('path'),fs=require('fs');
+const { quietBootSeed, updateNoticeSeed, loginBonusDoneSeed }=require('./quiet-boot-seed');
 const ROOT=path.resolve(__dirname,'../..'),PORT=8971;
 let failed=0;
 const ok=(name,cond,detail='')=>{console.log(`${cond?'OK':'NG'}: ${name}${detail?` — ${detail}`:''}`);if(!cond)failed++;};
@@ -37,7 +38,7 @@ const serve=()=>new Promise(r=>{const s=http.createServer((req,res)=>{
 const seed=()=>{ if (sessionStorage.getItem('s')) return; sessionStorage.setItem('s','1'); const put=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
   put('mh_breeder_name','テスト'); put('mh_breeder_icon','🐣'); put('mh_intro_done',true); put('mh_onboarded',true); put('mh_tutorial_seen_v1',true);
   put('mh_battle_tutorial_seen_v1',true); put('mh_battle_tutorial_guide_shown_v1',true); put('mh_assistant_selected_v1','mua'); put('mh_assistant_unlock_seen_v1',true);
-  put('mh_update_notice_seen_v1',true); put('mh_rhythm_tutorial_seen_v1',true); put('mh_inherited_unique_level_compensation_v1',true); put('mh_masu_level_cap_compensation_notice_seen_v1',true);
+  put('mh_rhythm_tutorial_seen_v1',true); put('mh_inherited_unique_level_compensation_v1',true); put('mh_masu_level_cap_compensation_notice_seen_v1',true);
   const seen={};['scn','prep','team','bring','turn','train','result','rest','shugyo','cup','rank','meal','match','rematch','event','awake','retire','open','firstend','start'].forEach(k=>seen[k]=1); put('mh_monsuc_beta_v1',{v:1,seen}); };
 (async()=>{
   let chromium;
@@ -54,6 +55,10 @@ const seed=()=>{ if (sessionStorage.getItem('s')) return; sessionStorage.setItem
       await page.addInitScript(()=>{window.__mhSupabaseStubbed=true;});
       await page.route(/supabase|functions\/v1/,r=>r.fulfill({status:200,contentType:'application/json',body:'[]'}));   // 本番へ書かない
       await page.addInitScript(seed);
+      // 加入のお話が前にあると、裏のボタンを開けても「戻る」はその画面に届かない。
+      await page.addInitScript(quietBootSeed());
+      await page.addInitScript(updateNoticeSeed());
+      await page.addInitScript(loginBonusDoneSeed());
       if(standalone)await page.addInitScript(()=>{Object.defineProperty(Navigator.prototype,'standalone',{configurable:true,get:()=>true});});
       await page.goto(`http://localhost:${PORT}/monster-hero/index.html`,{waitUntil:'load',timeout:60000});
       await page.waitForFunction(()=>document.body?.innerText.includes('TAP TO START'),{timeout:40000});
@@ -86,7 +91,7 @@ const seed=()=>{ if (sessionStorage.getItem('s')) return; sessionStorage.setItem
       const {ctx,page,len0,len1,head}=await openGame({standalone:false});
       ok('② ブラウザでは、今までどおり別の画面で履歴を1つ足す(戻るでゲームの外へ出ない)',head&&len1===len0+1,`履歴 ${len0} → ${len1}`);
       await page.goBack().catch(()=>{});
-      await page.waitForTimeout(900);
+      await page.locator('.mh-home-assistant,.mh-home-assistant-fold').first().waitFor({timeout:10000}).catch(()=>{});
       const r=await page.evaluate(()=>({home:!!document.querySelector('.mh-home-assistant,.mh-home-assistant-fold'),url:location.pathname}));
       ok('② ブラウザの戻るで、ゲームの HOME へ戻る(外へ出ない)',r.home&&/monster-hero\/index\.html$/.test(r.url),JSON.stringify(r));
       // ②-2 HOME の上に重ねて開く画面・窓も、戻るで閉じる(2026-11-19 r1119-013 ⑥ C-1・U-15。前はゲームの外へ出ていた)
@@ -99,6 +104,10 @@ const seed=()=>{ if (sessionStorage.getItem('s')) return; sessionStorage.setItem
         await page.evaluate(n=>{const b=[...document.querySelectorAll('button')].find(x=>(x.getAttribute('aria-label')||'')===n);if(b)b.click();},name);
         await page.waitForTimeout(1800);
         const opened=await page.evaluate(s=>!!document.querySelector(s),sel);
+        if(sel==='.msx'){
+          // モンサクの「HOMEへ戻る」が見えて、手前で押せる状態になっていることも確認。
+          await page.locator('.msx[data-msx-view="home"] .v-hd [data-mh-back]').click({trial:true,timeout:10000});
+        }
         await page.goBack().catch(()=>{});
         await page.waitForTimeout(1200);
         const after=await page.evaluate(s=>({open:!!document.querySelector(s),url:location.pathname}),sel);
