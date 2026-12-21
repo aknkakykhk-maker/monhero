@@ -38,8 +38,11 @@ const openDebugSelect=async(page)=>{
   await clickText('^ヘルプ');await page.waitForTimeout(900);
   await clickText('💊');await page.waitForTimeout(1200);
   await page.evaluate(()=>{const s=[...document.querySelectorAll('summary')].find(x=>/モンヒロビート/.test(x.textContent));if(s)s.click();});await page.waitForTimeout(500);
-  await page.evaluate(()=>document.querySelector('[data-debug-rhythm-mode]')?.click());await page.waitForTimeout(1500);
+  await page.evaluate(()=>document.querySelector('[data-debug-rhythm-mode]')?.click());
+  // 画面が出るのを待つ(時間で決め打ちしない)。出なければ下の check が NG にする
+  await page.waitForSelector('[data-rhythm-debug-select-open]',{timeout:30000}).catch(()=>{});
   const opened=await page.evaluate(()=>{const b=document.querySelector('[data-rhythm-debug-select-open]');if(b)b.click();return !!b;});
+  await page.waitForSelector('[data-rhythm-debug-select] [data-rhythm-song-row]',{timeout:30000}).catch(()=>{});
   await page.waitForTimeout(1200);
   return opened;
 };
@@ -75,6 +78,8 @@ const snapshot=page=>page.evaluate(()=>{const o={};for(let i=0;i<localStorage.le
 
     check('デバッグの「全解放の曲選びを開く」がある',await openDebugSelect(page));
     check('全解放の曲えらびが開く',await page.locator('[data-rhythm-debug-select]').count()===1);
+    const loaded=await page.evaluate(()=>mhSongFiles.size);
+    check('画面を開いただけでは曲のファイルを読まない(譜面は使うときに読む)',loaded===0,`${loaded}曲`);
     check('「デバッグ(記録しない)」の印が出ている',(await page.locator('[data-rhythm-debug-select-badge]').innerText().catch(()=>'')).includes('記録しない'));
     check('横持ちの切り替えボタンがある',await page.evaluate(()=>!!document.querySelector('[data-rhythm-debug-select] header button[aria-label*="横"],[data-rhythm-debug-select] header button[aria-label*="縦"],[data-rhythm-debug-select] header [data-rhythm-orientation]')||/[🔄]/.test(document.querySelector('[data-rhythm-debug-select] header')?.textContent||'')));
     const counts=await page.evaluate(()=>({rows:document.querySelectorAll('[data-rhythm-debug-select] [data-rhythm-song-row]').length,
