@@ -6,7 +6,7 @@
 //
 //   WORK は作業中のファイル。各版の押さえ中の交差(rhythm-held-cross.js)の秒も一緒に書き出す
 'use strict';
-const fs=require('fs'),path=require('path'),vm=require('vm'),{execFileSync}=require('child_process');
+const fs=require('fs'),path=require('path'),vm=require('vm');
 const ROOT=path.resolve(__dirname,'..','..');
 const REL='monster-hero/data/rhythm-mode.js';
 const {heldCrosses}=require('./rhythm-held-cross.js');
@@ -27,7 +27,7 @@ const songId=argOf('--song'),diff=argOf('--diff');
 const out={songId,diff,versions:[]};
 for(const r of revs){
   const [label,rev]=r.split('=');
-  const source=rev==='WORK'?fs.readFileSync(path.join(ROOT,REL),'utf8'):execFileSync('git',['show',`${rev}:${REL}`],{cwd:ROOT,maxBuffer:1<<28}).toString();
+  const source=rev==='WORK'?fs.readFileSync(path.join(ROOT,REL),'utf8'):require('../site-revision').readAt(rev,REL).toString();
   const c=chartFrom(source,songId,diff);
   const notes=JSON.parse(JSON.stringify(c.notes));
   const crosses=heldCrosses(notes).list.map(x=>x.at);
