@@ -91,6 +91,7 @@
 | hook-input-20261220-codex12 | コーデックス12(検査: 検査係1) | codex-12-hook-input | 5b64056f28aa5db1a499fc6246acdd89925536ee | 2026-12-20 22:55 | 2026-12-21 23:50 | 準備済み | [#10444](https://github.com/aknkakykhk-maker/monhero/pull/10444) | CI 全件成功・手元389本合格・ミハリ不要。基点 main 25b9b24c(検査係1) |
 | eclipse-bg-moon-moved-20261221-pocke | 検査係1(クロード・元はぽっけの絵) | claude/eclipse-bg-moon-moved | a78870b180698d4b3a0bc40fba540b68ddf7cd42 | 2026-12-21 22:50 | 2026-12-21 23:59 | 準備済み | [#10436](https://github.com/aknkakykhk-maker/monhero/pull/10436) | 玉なし版・止め絵縦横確認・台帳 r1221-005・更新履歴の文は窓口の指定どおり。CI 全件成功(main #10438 取り込み済み)・ミハリ不要(検査係1) |
 | monbee-eclipse-webgl-20261222-0000-codex13 | コーデックス13 | codex/monbee-eclipse-webgl-20261222-codex13 | 0af296773fcae1ea8a4040487a4acaa5eb23c602 | 2026-12-22 00:14 | 2026-12-22 00:14 | 準備済み | 未作成 | 月蝕のWebGL転送と空中レーンの軽量化。奥行き版の後、この1コミットを検査係1・マージ係2へ。[引き継ぎ](../requests/monbee-eclipse-webgl-20261222-0000-codex13.md) |
+| monbee-eclipse-projection-20261222-0023-codex13 | コーデックス13 | codex/monbee-eclipse-projection-20261222-codex13 | e1fe54818f8f991767c7ba7dd479ac1a7fdf7130 | 2026-12-22 00:33 | 2026-12-22 00:33 | 準備済み | 未作成 | 月蝕の視点と描画範囲の軽量化。前のWebGL版の後、この1コミットを検査係1・マージ係2へ。[引き継ぎ](../requests/monbee-eclipse-projection-20261222-0023-codex13.md) |
 
 ## 12月22日朝の切り替えに備えた控え（コーデックス12）
 
