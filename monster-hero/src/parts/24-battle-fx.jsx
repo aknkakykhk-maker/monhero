@@ -572,7 +572,7 @@ const SKILL_MOTION_SETS_MAIN = Object.freeze({
       skm('float',{c:'sky',fx:skmFx('fall','sakura',16,{h:50}),over:'bloom',burst:'petal'})],
     unique:[...SKILL_MOTION_SETS_BASE.Ark.unique.slice(0,6),
       SKILL_MOTION_SETS_BASE.Ark.unique[8],
-      skm('dash',{c:'sakura',fx:skmFx('orbit','sakura',10),over:'sword',line:'slash'}),
+      skm('dash',{c:'sakura',fx:skmFx('orbit','sakura',10),over:'sword'}),
       skm('float',{c:'ice',fx:skmFx('orbit','ring',6),over:'bloom',burst:'petal'})]
   }} : {}),
   Iblis: skmRecolor(SKILL_MOTION_SETS_BASE.Ark, 'dark'),
