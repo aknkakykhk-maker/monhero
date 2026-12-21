@@ -104939,7 +104939,8 @@ const rhythmSlideSegmentQuads=(note,chartNowMs,travel,rect,noteHalfHeight=Number
     fromPoint=toPoint;
   }
   // 画面外の打ち切りは元の奥行きで行い、残った面だけを一度投影する。
-  return travel.eclipseProjection?travel.eclipseProjection.panels(quads):quads;
+  // from=to でつないだ一続きの帯。隣の面には直前の面の終端をそのまま渡せる。
+  return travel.eclipseProjection?travel.eclipseProjection.panels(quads,true):quads;
 };
 
 // ノーツ1個ぶんの「描く座標」(プレイエリア基準の px)。DOM 版 rhythmLayoutNoteVisual と同じ投影・同じ式。
@@ -105171,12 +105172,27 @@ const rhythmEclipseSlopeFor=notes=>{
       if(k>=0&&k<target.length)curve[i]+=target[k]/Math.max(1,weight[k])*(8-Math.abs(j))/64;
     }
   }
-  return (t,rect,ground,lift)=>{
-    const k=Math.max(0,t/step),i=Math.floor(k),v=(curve[i]||0)*(1-k+i)+(curve[i+1]||0)*(k-i);
-    const sky=ground-(hasSky?lift:0);
-    const limit=Math.max(0,Math.min(.051,1-ground-.015,sky-.015));
-    return Math.round(v*Math.min(.065,limit*2*rect.height/rect.width)*10000)/10000;
+  // 視点の左右の向きにも同じ傾きを使う。画面と判定線が同じなら上限も共通。
+  let w,h,line,rise,gain;
+  const slopeAt=(t,rect,ground,lift)=>{
+    const k=Math.max(0,t/step),i=Math.floor(k),a=curve[i]||0,b=curve[i+1]||0;
+    if(!a&&!b)return 0;
+    if(w!==rect.width||h!==rect.height||line!==ground||rise!==lift){
+      w=rect.width;h=rect.height;line=ground;rise=lift;
+      const sky=ground-(hasSky?lift:0);
+      const limit=Math.max(0,Math.min(.051,1-ground-.015,sky-.015));
+      gain=Math.min(.065,limit*2*h/w);
+    }
+    return Math.round((a*(1-k+i)+b*(k-i))*gain*10000)/10000;
   };
+  // 視点を使うときだけ用意する。補間には隣の点も要るので前後に1区間余分に残す。
+  // 時刻で直接引けるため、途中からの鑑賞や巻き戻しでも小さな揺れまで残る。
+  slopeAt.motionMask=radiusMs=>{
+    const pad=Math.ceil(radiusMs/step)+1,mask=new Uint8Array(curve.length+pad);
+    for(let i=0;i<curve.length;i++)if(curve[i])mask.fill(1,Math.max(0,i-pad),i+pad+1);
+    return mask;
+  };
+  return slopeAt;
 };
 // 月蝕の視点演出。傾きの入／切とは独立して、長いスライドの高さ・横移動から
 // 道を見る高さと向きを作る。演奏・鑑賞・観戦と譜面生成で同じ曲時刻を渡す。
@@ -105214,12 +105230,17 @@ const rhythmEclipseViewFor=(notes,slopeAt=rhythmEclipseSlopeFor(notes))=>{
       pitch[j]+=value*windowWeights[Math.abs(i-j)];
     }
   }
-  return (ms,rect,ground,lift,out={})=>{
+  const panStep=125,panRadius=3,moving=slopeAt.motionMask?.(panRadius*panStep);
+  return (ms,rect,ground,lift,out={},centerSlope)=>{
     const t=Math.max(0,ms/step),i=Math.floor(t),f=t-i;
     out.pitch=Math.max(-1,Math.min(1,((pitch[i]||0)*(1-f)+(pitch[i+1]||0)*f)*1.36));
     // 視点だけを選んだときも譜面から向きを読む。左右に切り返す所は前後375msでならす。
+    if(moving&&!moving[i]){out.pan=0;return out;}
     let direction=0;
-    for(let j=-3;j<=3;j++)direction+=(4-Math.abs(j))*slopeAt(ms+j*125,rect,ground,lift);
+    for(let j=-panRadius;j<=panRadius;j++){
+      const sample=j===0&&centerSlope!==undefined?centerSlope:slopeAt(ms+j*panStep,rect,ground,lift);
+      direction+=(4-Math.abs(j))*sample;
+    }
     out.pan=-.141*Math.tanh(direction/(16*.033));
     return out;
   };
@@ -105231,17 +105252,26 @@ const rhythmEclipseViewFor=(notes,slopeAt=rhythmEclipseSlopeFor(notes))=>{
 const RHYTHM_ECLIPSE_ROAD_END=1.64;
 const rhythmEclipseProjection=()=>{
   let width=0,height=0,front=0,sky0=0,skyFront=0,panX=0;
+  let lastLine,lastLift,lastRise,lastTop,lastRoad,limit,skyLimit;
   const v={depth:0,shiftX:0,shiftY:0,invFront:0,active:false};
   const update=(pose,rect,line)=>{
-    const w=rect.width,h=rect.height,far=-rhythmSkyLiftRatio(0)*h,near=(line-rhythmSkyLiftRatio(line))*h;
-    // 傾きで上下に動く分も含めて画面の下まで届く範囲。判定線を高くした時だけ見下ろす角度を抑える。
-    const edge=RHYTHM_ECLIPSE_ROAD_END,limit=(edge-1.06)/(1.06*(edge/line-1));
+    const w=rect.width,h=rect.height,lift=RHYTHM_SKY_LIFT.ratio,rise=RHYTHM_SKY_RISE_MODE.id;
+    const top=RHYTHM_PROJECTION_CAMERA.top,road=RHYTHM_ROAD_WIDTH.factor;
+    // 画面を回した時や道の設定が変わった時だけ、空中の両端と見下ろせる範囲を取り直す。
+    const resized=width!==w||height!==h||lastLine!==line||lastLift!==lift||
+      lastRise!==rise||lastTop!==top||lastRoad!==road;
+    if(resized){
+      width=w;height=h;front=h*line;v.invFront=1/front;
+      lastLine=line;lastLift=lift;lastRise=rise;lastTop=top;lastRoad=road;
+      sky0=-rhythmSkyLiftRatio(0)*h;skyFront=(line-rhythmSkyLiftRatio(line))*h;
+      skyLimit=(skyFront-sky0)/h*.33;
+      const edge=RHYTHM_ECLIPSE_ROAD_END;
+      limit=(edge-1.06)/(1.06*(edge/line-1));
+    }else if(!v.active&&!pose.pitch&&!pose.pan)return false;
     const p=pose.pitch,d=Math.max(-limit,p*(.415-.095*p));
-    const x=pose.pan*(1+d)*w,y=p*Math.min(.068+.05*p,(near-far)/h*.33)*(1+d)*h;
-    if(width===w&&height===h&&front===h*line&&sky0===far&&skyFront===near&&
-       v.depth===d&&panX===x&&v.shiftY===y)return false;
-    width=w;height=h;front=h*line;sky0=far;skyFront=near;panX=x;
-    v.depth=d;v.shiftX=w*.5*d+x;v.shiftY=y;v.invFront=1/front;
+    const x=pose.pan*(1+d)*w,y=p*Math.min(.068+.05*p,skyLimit)*(1+d)*h;
+    if(!resized&&v.depth===d&&panX===x&&v.shiftY===y)return false;
+    panX=x;v.depth=d;v.shiftX=w*.5*d+x;v.shiftY=y;
     v.active=!!(d||x||y);
     return true;
   };
@@ -105274,10 +105304,13 @@ const rhythmEclipseProjection=()=>{
     geo.scale=Math.max(.035,Math.min(1,geo.scale*k));
     if(geo.band)for(const p of geo.band)row(p,'left','right','y',p.y);
   };
-  const panels=quads=>{
+  const panels=(quads,connected=false)=>{
+    let prev=null;
     for(const p of quads){
-      row(p,'l0','r0','y0',p.gy0??p.y0);
+      if(connected&&prev){p.l0=prev.l1;p.r0=prev.r1;p.y0=prev.y1;}
+      else row(p,'l0','r0','y0',p.gy0??p.y0);
       row(p,'l1','r1','y1',p.gy1??p.y1);
+      prev=p;
     }
     return quads;
   };
@@ -105317,7 +105350,8 @@ const rhythmEclipseCamera=(notes,{tilt=true,view=false}={})=>{
       centerX=rect.left+rect.width/2;
       const ground=RHYTHM_JUDGMENT_LINE_Y.ratio,lift=RHYTHM_SKY_LIFT.ratio;
       const a=tilt?slopeAt(t,rect,ground,lift):0;
-      const shifted=viewAt&&projection.update(viewAt(t,rect,ground,lift,pose),rect,ground);
+      // 固定の場合は 0 を渡さない。視点だけ動かすときも中央の向きは譜面から読む。
+      const shifted=viewAt&&projection.update(viewAt(t,rect,ground,lift,pose,tilt?a:undefined),rect,ground);
       if(root!==area||count!==area.childElementCount||planes.some(el=>!el.isConnected)||
          (viewAt&&((air&&!air.isConnected)||floor.some(el=>!el.isConnected)))){
         if(root&&root!==area)clear();
@@ -105336,7 +105370,8 @@ const rhythmEclipseCamera=(notes,{tilt=true,view=false}={})=>{
       if(viewAt){
         const roadMatrix=projection.matrix(false,a);
         for(const el of floor)el.style.transform=roadMatrix;
-        if(air)air.style.transform=projection.matrix(true,a);
+        // 視点が正面の区間は、地上も空中も同じ傾きだけが残る。
+        if(air)air.style.transform=projection.active?projection.matrix(true,a):roadMatrix;
       }
       if(prev===a)return;
       prev=slope=a;
@@ -106138,6 +106173,36 @@ const rhythmCreateGL2D=(canvas,groupUploads=false)=>{
     for(let i=0;i<runCount;i++){const r=runs[i];r.texture=r.paint=r.m=null;}
     runCount=0;n=0;
   };
+  // 月蝕で空中の面を重ね直すのは、既に色のある画素だけ(source-atop)。
+  // 全消去後の板・光・顔・線をすべて含む範囲を、GPU に送る座標から求める。
+  // 別の描画部品や複雑な形が混ざったら、調べ続けず従来どおり面全体を描く。
+  let wantCover=false,trackCover=false,coverL,coverT,coverR,coverB;
+  const includeRun=(r,from,to)=>{
+    const m=r.m;
+    if(m[1]!==0||m[2]!==0||!(m[0]>0&&m[3]>0)||to-from>96){
+      trackCover=false;return;
+    }
+    // 絵は6頂点のうち左上と右下だけで十分。他の小さな図形は全頂点を含める。
+    const image=r.mode===2,stride=image?24:4,opposite=image?8:0;
+    for(let i=from*4;i<to*4;i+=stride){
+      coverL=Math.min(coverL,data[i]*m[0]+m[4]);
+      coverT=Math.min(coverT,data[i+1]*m[3]+m[5]);
+      coverR=Math.max(coverR,data[i+opposite]*m[0]+m[4]);
+      coverB=Math.max(coverB,data[i+opposite+1]*m[3]+m[5]);
+    }
+  };
+  const drawCover=(from,count)=>{
+    // 縁のアンチエイリアスと座標の丸めを残す。判定線の細い断面は絞らない。
+    const l=Math.max(0,Math.floor(coverL)-2),t=Math.max(0,Math.floor(coverT)-2);
+    const r=Math.min(viewW,Math.ceil(coverR)+2),b=Math.min(viewH,Math.ceil(coverB)+2);
+    if(!(l<r&&t<b&&(r-l)*(b-t)<viewW*viewH*.6)){
+      gl.drawArrays(gl.TRIANGLES,from,count);return;
+    }
+    // applyState が必要ならステンシルを全面消去した後、この1回だけ切り取る。
+    gl.enable(gl.SCISSOR_TEST);
+    try{gl.scissor(l,viewH-b,r-l,b-t);gl.drawArrays(gl.TRIANGLES,from,count);}
+    finally{gl.disable(gl.SCISSOR_TEST);}
+  };
   const submit=end=>{
     if(!runCount||lost||!prog)return;
     releaseForeign();
@@ -106154,7 +106219,14 @@ const rhythmCreateGL2D=(canvas,groupUploads=false)=>{
       applyState(r.mode,r.paint,r.texture,r.stencil,r.m,r.alpha,r.comp);
       // ブルームには足し算で描く部分の頂点だけを残す。
       if(bloomOn&&r.comp==='lighter')bloomList.push({verts:data.slice(from*4,to*4),mode:r.mode,paint:r.paint,texture:r.texture,mm:r.m,aa:r.alpha});
-      gl.drawArrays(gl.TRIANGLES,from,to-from);
+      if(trackCover&&r.comp==='source-atop'){
+        trackCover=false;
+        if(r.mode===0&&!fillStencil)drawCover(from,to-from);
+        else gl.drawArrays(gl.TRIANGLES,from,to-from);
+      }else{
+        if(trackCover)includeRun(r,from,to);
+        gl.drawArrays(gl.TRIANGLES,from,to-from);
+      }
       from=to;
     }
   };
@@ -106298,10 +106370,13 @@ const rhythmCreateGL2D=(canvas,groupUploads=false)=>{
     transform(a,b,c,d,e,f){const o=m;m=[o[0]*a+o[2]*b,o[1]*a+o[3]*b,o[0]*c+o[2]*d,o[1]*c+o[3]*d,o[0]*e+o[2]*f+o[4],o[1]*e+o[3]*f+o[5]];},
     translate(x,y){this.transform(1,0,0,1,x,y);},scale(x,y){this.transform(x,0,0,y,0,0);},
     rotate(a){const c=Math.cos(a),s=Math.sin(a);this.transform(c,s,-s,c,0,0);},
+    prepareSkyCover(on){wantCover=groupUploads&&on;trackCover=false;},
     clearRect(x,y,w,h){
       if(lost||!prog)return;syncView();
       // 全面を消すのがふつう。一部だけのときは、はさみで切った範囲だけ消す
       const full=x<=0&&y<=0&&(x+w)*m[0]>=viewW-1&&(y+h)*m[3]>=viewH-1;
+      trackCover=full&&wantCover&&!foreignEnd;
+      if(trackCover){coverL=coverT=Infinity;coverR=coverB=-Infinity;}
       gl.clearColor(0,0,0,0);gl.clearStencil(0);
       // 全面を消すなら、待っている描画は描かずに捨ててよい(どうせ消える)。一部だけ消すときは先に描き切る
       if(full){discardPending();bloomList.length=0;gl.clear(gl.COLOR_BUFFER_BIT|gl.STENCIL_BUFFER_BIT);stencilRef=0;return;}
@@ -106373,6 +106448,19 @@ const rhythmCreateGL2D=(canvas,groupUploads=false)=>{
     createLinearGradient(x0,y0,x1,y1){const g={x0,y0,x1,y1,stops:[],sorted:null,addColorStop(t,color){this.sorted=null;this.stops.push([Math.max(0,Math.min(1,Number(t)||0)),color]);}};return g;},
     drawImage(source,sx,sy,sw,sh,dx,dy,dw,dh){
       if(lost||!source)return;
+      // 月蝕の板・火花は余白を含めた絵全体が外にある時だけ省く。
+      // 傾きは canvas 自体にかかる。ここでは canvas 内の実画素だけを使う。
+      // 回転・せん断、ステンシルの塗り分け、にじみの元になる光は従来の経路へ。
+      if(groupUploads&&!fillStencil&&!(bloomOn&&comp==='lighter')){
+        if(alpha===0)return;
+        const short=arguments.length===5;
+        if((short||arguments.length===9)&&m[1]===0&&m[2]===0&&m[0]>0&&m[3]>0){
+          const x=short?sx:dx,y=short?sy:dy,w=short?sw:dw,h=short?sh:dh;
+          if((x+w)*m[0]+m[4]<-2||(y+h)*m[3]+m[5]<-2||
+             (x*m[0]+m[4]>viewW+2&&viewW===canvas.width)||
+             (y*m[3]+m[5]>viewH+2&&viewH===canvas.height))return;
+        }
+      }
       const entry=textureOf(source);if(!entry)return;
       if(arguments.length===3||arguments.length===5){
         dx=sx;dy=sy;dw=arguments.length===3?entry.w:sw;dh=arguments.length===3?entry.h:sh;
@@ -106448,7 +106536,8 @@ const rhythmCreateGL2D=(canvas,groupUploads=false)=>{
           glowFloats+=v.length;
           for(let i=0;i<v.length;i+=4){const x=v[i],y=v[i+1],px=m[0]*x+m[2]*y+m[4],py=m[1]*x+m[3]*y+m[5];
             if(px<bx0)bx0=px;if(px>bx1)bx1=px;if(py<by0)by0=py;if(py>by1)by1=py;}}
-        const reach=Math.ceil((3.2307692308*BLOOM_SPREAD+4)*BLOOM_DOWN);
+        const radius=3.2307692308*BLOOM_SPREAD;
+        const reach=Math.ceil((radius+4)*BLOOM_DOWN);
         const sx0=Math.max(0,Math.floor(bx0-reach)),sy0=Math.max(0,Math.floor(by0-reach)),sx1=Math.min(viewW,Math.ceil(bx1+reach)),sy1=Math.min(viewH,Math.ceil(by1+reach));
         // ① 光だけを小さな画像 A へ描き直す(位置は画面と同じ計算。映す先が小さいだけ)
         gl.bindFramebuffer(gl.FRAMEBUFFER,bloom.fbo[0]);gl.viewport(0,0,bw,bh);gl.disable(gl.STENCIL_TEST);
@@ -106473,6 +106562,20 @@ const rhythmCreateGL2D=(canvas,groupUploads=false)=>{
         gl.useProgram(bloom.prog);gl.bindBuffer(gl.ARRAY_BUFFER,bloom.quad);
         gl.vertexAttribPointer(0,2,gl.FLOAT,false,16,0);gl.vertexAttribPointer(1,2,gl.FLOAT,false,16,8);
         gl.uniform1i(bloom.uSrc,0);gl.disable(gl.BLEND);
+        // 月蝕では横・縦のぼかしも最後に合成する範囲の近くだけ。A は上で毎回全面消去済み。
+        // B の前の絵を読まないように、縦ぼかしの最大距離、線形補間と mediump の丸めのぶんを
+        // さらに外側へ確保する。縮小先は切り上げなので、縦横それぞれ実際の比率で換算する。
+        const visible=sx1>sx0&&sy1>sy0;
+        let clipped=false;
+        if(groupUploads&&visible){
+          const pad=Math.ceil(radius+4+Math.max(bw,bh)/256);
+          const l=Math.max(0,Math.floor(sx0*bw/viewW)-pad),r=Math.min(bw,Math.ceil(sx1*bw/viewW)+pad);
+          const t=Math.max(0,Math.floor(sy0*bh/viewH)-pad),b=Math.min(bh,Math.ceil(sy1*bh/viewH)+pad);
+          // ほぼ全面なら切り替える手間をかけない。
+          if((r-l)*(b-t)<bw*bh*.9){
+            gl.enable(gl.SCISSOR_TEST);gl.scissor(l,bh-b,r-l,b-t);clipped=true;
+          }
+        }
         gl.bindFramebuffer(gl.FRAMEBUFFER,bloom.fbo[1]);gl.bindTexture(gl.TEXTURE_2D,bloom.tex[0]);
         gl.uniform2f(bloom.uStep,BLOOM_SPREAD/bw,0);gl.uniform1f(bloom.uGain,1);gl.drawArrays(gl.TRIANGLES,0,6);
         gl.bindFramebuffer(gl.FRAMEBUFFER,bloom.fbo[0]);gl.bindTexture(gl.TEXTURE_2D,bloom.tex[1]);
@@ -106480,11 +106583,12 @@ const rhythmCreateGL2D=(canvas,groupUploads=false)=>{
         // ④ 画面へ足し算で重ねる
         gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,viewW,viewH);gl.enable(gl.BLEND);
         gl.blendFuncSeparate(gl.ONE,gl.ONE,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
-        if(sx1>sx0&&sy1>sy0){
+        if(visible){
           gl.useProgram(bloom.copy);gl.uniform1i(bloom.copySrc,0);gl.uniform1f(bloom.copyGain,bloomGain);gl.bindTexture(gl.TEXTURE_2D,bloom.tex[0]);
-          gl.enable(gl.SCISSOR_TEST);gl.scissor(sx0,viewH-sy1,sx1-sx0,sy1-sy0);gl.drawArrays(gl.TRIANGLES,0,6);gl.disable(gl.SCISSOR_TEST);
+          if(!clipped)gl.enable(gl.SCISSOR_TEST);
+          gl.scissor(sx0,viewH-sy1,sx1-sx0,sy1-sy0);gl.drawArrays(gl.TRIANGLES,0,6);
         }
-      }catch(e){bloomOn=false;}
+      }catch(e){bloomOn=false;}finally{gl.disable(gl.SCISSOR_TEST);}
       // ふだんの描き方へ戻す(頂点の並び・入れ物・ステンシル。覚えていた状態は送り直させる)
       gl.useProgram(prog);gl.bindBuffer(gl.ARRAY_BUFFER,buf);
       gl.vertexAttribPointer(0,2,gl.FLOAT,false,16,0);gl.vertexAttribPointer(1,2,gl.FLOAT,false,16,8);
@@ -106496,7 +106600,7 @@ const rhythmCreateGL2D=(canvas,groupUploads=false)=>{
       if(lost||!prog)return null;
       if(!bandTried){bandTried=true;
         try{bandApi=rhythmCreateGpuSlideBand(gl,{
-          flush:()=>{flushPending();releaseForeign();},
+          flush:()=>{flushPending();trackCover=false;releaseForeign();},
           // 「1画素1度」の番号を1つ進める(GL2D の線と同じ数え方。255回で消して数え直す)
           nextStencil,
           // 帯を描き終えたら、GL2D の描き方(シェーダー・入れ物・頂点の並び)へ戻し、覚えていた状態は送り直させる
@@ -106514,7 +106618,7 @@ const rhythmCreateGL2D=(canvas,groupUploads=false)=>{
         try{plateApi=rhythmCreateGpuPlate(gl,{
           flush:()=>flushPending(),
           restore:restoreMain,
-          claim:end=>{foreignEnd=end;},
+          claim:end=>{trackCover=false;foreignEnd=end;},
           texture:source=>textureOf(source),
           rebind:()=>gl.bindBuffer(gl.ARRAY_BUFFER,buf),
           matrix:()=>m,view:()=>{syncView();return [viewW,viewH];},lost:()=>lost,
@@ -106526,7 +106630,7 @@ const rhythmCreateGL2D=(canvas,groupUploads=false)=>{
     get sky3d(){
       if(lost||!prog)return null;
       if(!sky3dTried){sky3dTried=true;
-        try{sky3dApi=rhythmCreateGpuSky3d(gl,{flush:()=>flushPending(),restore:restoreMain,claim:end=>{foreignEnd=end;},
+        try{sky3dApi=rhythmCreateGpuSky3d(gl,{flush:()=>flushPending(),restore:restoreMain,claim:end=>{trackCover=false;foreignEnd=end;},
           rebind:()=>gl.bindBuffer(gl.ARRAY_BUFFER,buf),matrix:()=>m,view:()=>{syncView();return [viewW,viewH];},lost:()=>lost});}catch(e){sky3dApi=null;}
       }
       return sky3dApi;
@@ -109608,6 +109712,7 @@ const rhythmBuildCanvasRenderer=()=>{
       }
       ctx.setTransform(dpr,0,0,dpr,0,0);
       pendingClear=true;groundTop=Infinity;frameGround.length=0;trackGround=!eclipse&&options.hasSky!==false;
+      if(eclipse&&ctx.prepareSkyCover)ctx.prepareSkyCover(options.hasSky===true);
       frameNow=Number(options.nowMs)||0;effect=options.effect||'FULL';motion=options.motion===true&&options.effect!=='MINIMAL'&&!options.lightweight;lightweight=!!options.lightweight;motionFlick=options.motionFlick!==undefined?options.motionFlick===true:motion;motionSlide=options.motionSlide!==undefined?options.motionSlide===true:motion;glowLevel=options.glowLevel||((effect==='MINIMAL'||lightweight)?'WEAK':'NORMAL');hitLevel=options.hitLevel||effect;hitLight=options.hitLight!==undefined?!!options.hitLight:lightweight;hitScale=Number(options.hitScale)>0?Number(options.hitScale):1;holdTrace=options.holdTrace===true;sizeScale=Number(options.sizeScale)||1;drawn=0;faces.length=0;
       // にじむ光(ブルーム)。オプションで入れた人だけ・WebGL で光を足し算で描いているときだけ。演出量「最小」と軽量モードでは使わない
       if(typeof ctx.gpuFrameBegin==='function')ctx.gpuFrameBegin();
@@ -109860,7 +109965,11 @@ const rhythmBuildCanvasRenderer=()=>{
     // このフレームでまだ何も描いていなければ何もしない(描き直さないフレームはそのまま)。2D と WebGL(rhythmCreateGL2D)で同じに描く
     drawSkyCover(cover){
       if(!ctx||!cover||pendingClear||!(cssW>0&&cssH>0))return;
-      if(eclipse&&!faces.length&&groundTop>(cover.line.y+(cover.depth||0))*cssH/100+3)return;
+      if(eclipse&&!faces.length&&groundTop>(cover.line.y+(cover.depth||0))*cssH/100+3){
+        // 面を重ねないコマは、この後の空中ノーツの範囲を集める必要もない。
+        if(ctx.prepareSkyCover)ctx.prepareSkyCover(false);
+        return;
+      }
       ctx.setTransform(dpr,0,0,dpr,0,0);
       // 地上のマスモンの顔はふだんフレームの最後(end)に描くが、空中の面の下に置くためここで先に描く
       if(faces.length){for(let i=0;i<faces.length;i+=5){const size=faces[i+3];ctx.globalAlpha=Math.min(1,faces[i+4]);ctx.drawImage(faces[i],faces[i+1]-size/2,faces[i+2]-size/2,size,size);}faces.length=0;}
