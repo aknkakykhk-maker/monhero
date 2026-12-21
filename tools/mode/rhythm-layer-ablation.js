@@ -11,7 +11,17 @@ const LINE = '[data-rhythm-judgment-line]::before,[data-rhythm-judgment-line]::a
 const X = '!important', hide = s => `${s}{display:none${X}}`;
 const nomask = `[data-rhythm-lane-svg],[data-eclipse-air],[data-eclipse-backdrop]::before{mask-image:none${X};-webkit-mask-image:none${X}}`;
 const still = `${PLANES},${LINE},[data-eclipse-scene]{transform:none${X};will-change:auto${X}}`;
+const stop = (sel, wc) => `${sel}{transform:none${X}${wc ? `;will-change:auto${X}` : ''}}`;
+const CANVAS = '[data-rhythm-note-canvas]', ROAD = '[data-rhythm-lane-svg]', AIR = '[data-eclipse-air]', SCENE = '[data-eclipse-scene]';
+const REST = `[data-rhythm-hit-layer],[data-rhythm-lane-cover],[data-rhythm-judgment-band],${LINE}`;
 const VARIANTS = {
+  flat: { css: stop(`${PLANES},${LINE},${SCENE}`), note: '変形だけ止める(層の分け方はそのまま)' },
+  f_canvas: { css: stop(CANVAS), note: 'ノーツの板の変形だけ止める' },
+  f_road: { css: stop(ROAD), note: '地上の道の変形だけ止める' },
+  f_air: { css: stop(AIR), note: '空中の道の変形だけ止める' },
+  f_scene: { css: stop(SCENE), note: '背景の絵の変形だけ止める' },
+  f_rest: { css: stop(REST), note: '判定線・帯・ヒットの層の変形だけ止める' },
+  bare_flat: { get css() { return VARIANTS.bare.css + VARIANTS.flat.css; }, note: '月蝕の層を全部消し、ノーツの板の変形も止める(案Aに近い形)' },
   pre: { ref: arg('pre', 'pre-eclipse'), note: '月蝕の導入前' },
   now: { css: '', note: 'いまの月蝕' },
   nomask: { css: nomask, note: 'マスクだけ外す' },
