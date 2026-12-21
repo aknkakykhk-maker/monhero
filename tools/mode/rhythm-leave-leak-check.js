@@ -56,6 +56,9 @@ const mime = (f) => ({ '.js': 'application/javascript', '.html': 'text/html', '.
       // この検査はビートを出入りした漏れを見るものなので、ほかの機能の一度きりの窓は見たことにする(上限は緩めない)
       put('mh_cloud_link_tip_seen_v1', true);
       put('mh_cloud_link_assistant_tip_seen_v1', true);
+      // クリスマス特別編の初回案内も、ほかの窓を待って最初の帰還時に開くと body に約130の監視が付く。
+      // 入る前と帰ったあとで条件をそろえるため、この検査用のセーブでだけ案内を既読にする。
+      put('mh_seen_update_notices_v1', ['xmas_special_2026_home_v1']);
     });
     await context.addInitScript(eventStorySeed());
     const page = await context.newPage();
