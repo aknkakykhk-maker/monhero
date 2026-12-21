@@ -1295,7 +1295,8 @@ const msaStepMs = (e, team, reduce, log, sf = 1, motionKindOf = msaMotionKind) =
 const MSA_RANK_STARS = (r) => '★'.repeat(Math.max(1, Math.min(5, r))) + '☆'.repeat(5 - Math.max(1, Math.min(5, r)));
 const msaFxImg = (member, cls) => {
   if (!member) return null;
-  const src = mscMonImg(member.species);
+  // 技のカットイン(攻撃の瞬間)なので、変身前の姿がある子(フロリエル)は変身後
+  const src = typeof monsterAfterArtUrl === 'function' ? monsterAfterArtUrl(member.species, mscMonImg(member.species)) : mscMonImg(member.species);
   return Array.isArray(member.colors) && member.colors.some(Boolean) && typeof DyedMonsterImage === 'function'
     ? <DyedMonsterImage baseId={member.species} src={src} masuColors={member.colors} alt="" draggable={false} className={cls}/>
     : <img className={cls} src={src} alt="" draggable={false}/>;
@@ -1438,7 +1439,7 @@ function MsaFighter({ side, member, x, prevX, sf = 1, e, foeX, fwPx = 96, hpNow,
   //   染めた色は絵で選ばれる(変身前の絵には色の配列に付けてある変身前の色・モンサクの染めは変身後の6色まで)。切り替わりで一瞬光る
   const formAttack = !!(e && e.ev === 'tech' && e.side === side);
   const hasForms = !!(sp && typeof monsterHasBeforeForm === 'function' && monsterHasBeforeForm(sp));
-  const src = hasForms && !formAttack ? (monsterBeforeArtUrl(sp) || mscMonImg(sp)) : mscMonImg(sp);
+  const src = !hasForms ? mscMonImg(sp) : formAttack ? monsterAfterArtUrl(sp, mscMonImg(sp)) : (monsterBeforeArtUrl(sp) || mscMonImg(sp));
   // 実際に姿が切り替わったときだけ光らせる。行ごとの演出で画像が付け直されても、同じ姿なら光らせない。
   const previousFormArt = useRef({ sp, src });
   useEffect(() => {

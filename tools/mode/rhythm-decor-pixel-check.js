@@ -27,7 +27,7 @@
 // ・相手は git から取り出す(二重管理をしない)。道具の中へ「元のCSS」を書き写さない。
 // ・落とす基準は「1画素の最大差」と「差が目に見える画素の割合」の2つ。
 //   ぼかしをグラデーションで作り直すと必ず微差は出るので、0 は求めない。
-const fs=require('fs'),path=require('path'),http=require('http'),os=require('os'),{execFileSync}=require('child_process');
+const fs=require('fs'),path=require('path'),http=require('http'),os=require('os');
 const ROOT=path.resolve(__dirname,'../..'),PORT=8987;
 const arg=(name,fallback)=>{const i=process.argv.indexOf(name);return i>=0&&process.argv[i+1]?process.argv[i+1]:fallback;};
 const BASE=arg('--base','HEAD');
@@ -72,9 +72,7 @@ html,body{margin:0;padding:0;background:#000}
   catch{try{playwright=require('playwright');}catch{console.log('SKIP: playwright が入っていないので実測できません');process.exit(0);}}
 
   const nowHtml=fs.readFileSync(path.join(ROOT,'monster-hero/index.html'),'utf8');
-  let baseHtml;
-  try{baseHtml=execFileSync('git',['show',`${BASE}:monster-hero/index.html`],{cwd:ROOT,maxBuffer:64*1024*1024,encoding:'utf8'});}
-  catch(err){console.log(`SKIP: ${BASE} の index.html を取り出せませんでした(${String(err.message).split('\n')[0]})`);process.exit(0);}
+  const baseHtml=require('../site-revision').htmlSourceAt(BASE);
 
   const nowStyle=styleOf(nowHtml),baseStyle=styleOf(baseHtml);
   check('index.html から <style> を取り出せている',nowStyle.length>1000&&baseStyle.length>1000,

@@ -246,6 +246,17 @@ function main() {
   if (bad.length) stop(`公開できません:\n${bad.slice(0, 6).map(b => `  ${b.file}: ${b.why} 「${b.line}」`).join('\n')}`);
 
   say('① main を取り込む'); mergeMain();
+  // コミットの時刻が、手元で試したときと別の分になることがある。
+  const clock = require('../site-time');
+  const version = path.join(ROOT,clock.version);
+  if (!fs.existsSync(version) || JSON.parse(fs.readFileSync(version,'utf8')).build!==clock.asJst(clock.at('HEAD'))) {
+    const b = node('tools/build.js',['--from-parts']);
+    if (!b.ok) stop('配信時刻を合わせられません '+tail(b.err||b.out,5));
+    const c = node('tools/build.js',['--check']);
+    if (!c.ok) stop('正規ビルドと一致しません '+tail(c.err||c.out,5));
+  }
+  const release = require('../site-release');
+  release.verifyBase('origin/main',release.verifyInputs());
 
   // gate(ミハリの確認が要るか。取り込んだあとに判定する)
   // 「要る」は2つ(r1205-049): マージの前に必須(needKensa)/印を切って先にマージ可(postKensa。マージしてから窓口へ知らせる)
