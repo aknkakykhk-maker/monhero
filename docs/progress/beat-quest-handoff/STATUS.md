@@ -1,6 +1,6 @@
 # モンヒロ｜いま何をしてる？
 
-16:30 JST 更新 · 12月21日  
+16:50 JST 更新 · 12月21日  
 ビークエ体験版は引き続き非公開。**属性装備は返事待ちなし。** 第51話の小ガニと図鑑の技モーションBはmain入り。モンビーの新演奏画面「星渡りの夜」は配信済み。
 
 **GitHubのマージ・配信**：[#10375はmain入り](https://github.com/aknkakykhk-maker/monhero/pull/10375)。次のPRは検査完了前にマージ。窓口は[mainの必須検査ルールなし・公開処理が2本動いたことを確認](replies/merge-cutover-gate-check-20261220-1136-chappy-claude.md)。設定変更なし。
@@ -13,7 +13,7 @@
 
 **モンビー｜横画面のコンボ修正を配信済み**：[PR #10381](https://github.com/aknkakykhk-maker/monhero/pull/10381) は[公式検査に合格](https://github.com/aknkakykhk-maker/monhero/actions/runs/50671995569)し05:01にmain入り。[同じ版のPages配信](https://github.com/aknkakykhk-maker/monhero/actions/runs/50673097372)も成功。iPhone実機は未確認。
 
-**マージ・検査（16:30確認）**：月蝕 #10418 とモンサク画面検査 #10417 は配信済み。コーデックス12の配信手順切り替え [#10425](https://github.com/aknkakykhk-maker/monhero/pull/10425) は[公式検査合格](https://github.com/aknkakykhk-maker/monhero/actions/runs/50747025340)で16:08にmain `863dc394` に反映。[初回の本番配信](https://github.com/aknkakykhk-maker/monhero/actions/runs/50748663277/job/156603706306)は成功し、[公開先の84ファイルも一致](requests/site-live-20261221-1619-codex12.md)。ズカンくん5のフロリエル変身前表示 [#10426](https://github.com/aknkakykhk-maker/monhero/pull/10426) は提出済み、未マージ。#10416 は最新版を公式検査中、順番表は保留。
+**マージ・検査（16:50確認）**：月蝕 #10418 とモンサク画面検査 #10417 は配信済み。コーデックス12の配信手順切り替え [#10425](https://github.com/aknkakykhk-maker/monhero/pull/10425) は[公式検査合格](https://github.com/aknkakykhk-maker/monhero/actions/runs/50747025340)で16:08にmain `863dc394` に反映。[初回の本番配信](https://github.com/aknkakykhk-maker/monhero/actions/runs/50748663277/job/156603706306)は成功し、[公開先の84ファイルも一致](requests/site-live-20261221-1619-codex12.md)。ズカンくん5のフロリエル変身前表示 [#10426](https://github.com/aknkakykhk-maker/monhero/pull/10426) はズカンくん5が処理中。[公式検査](https://github.com/aknkakykhk-maker/monhero/actions/runs/50751167957)では更新履歴の時刻の照合が不合格、未マージ。#10416 は[最新版の公式検査](https://github.com/aknkakykhk-maker/monhero/actions/runs/50748867110)に合格したが、順番表は保留。
 
 **クリスマス特別編｜追加挿絵19枚は配信済み**：[#10413](https://github.com/aknkakykhk-maker/monhero/pull/10413) は公式検査6件合格、07:18にmain `f798d4cb` へ反映。[Pages配信](https://github.com/aknkakykhk-maker/monhero/actions/runs/50687633845)成功。本番から19枚すべて取得し、元のSHA-256一致・WebPとして表示できる画像であることを確認。iPhone実機は未確認。
 
@@ -21,7 +21,7 @@
 
 コーデックス12が[マージ順の滞留対策](requests/merge-wait-urgent-20261220-2158-codex12.md)を窓口へ提出。計測では準備後の待ち時間の中央値は96分で、約9割はPRを出す前。順番待ち・検査待ちを分けて表示する見回りの改善 [#10408](https://github.com/aknkakykhk-maker/monhero/pull/10408) は00:10にmain入り。順番の運用変更は窓口判断待ち。[公式の検査14回の照合](requests/delivery-times-20261221-1055-codex12.md)ではPRを出した後に広い検査が11回最後。CSS生成の試作は手元で88.6秒→45.1秒、GitHubでの効果は未確認。
 
-**モンビー｜デイノス・ファイネイン**：テンポくん2の[追加用PR #10424](https://github.com/aknkakykhk-maker/monhero/pull/10424) はジャケット・作者表記が入り、HELL Lv.58・786ノーツ。マージは社長の合図待ち。ぽっけが提出した[Lv.91・1,261ノーツのJSON](requests/deinos-phainein-pocke-hell91-taps-20261221-1536.json)は比較用で、追加用PRとは別。
+**モンビー｜デイノス・ファイネイン**：テンポくん2の[追加用PR #10424](https://github.com/aknkakykhk-maker/monhero/pull/10424) はジャケット・作者表記が入り、HELL Lv.58・786ノーツ。配信手順切り替え後のmainを取り込んだ版が[公式検査中](https://github.com/aknkakykhk-maker/monhero/actions/runs/50753510853)。マージは社長の合図待ち。ぽっけが提出した[Lv.91・1,261ノーツのJSON](requests/deinos-phainein-pocke-hell91-taps-20261221-1536.json)は比較用で、追加用PRとは別。
 
 ## 🟢 いま動いてる
 
