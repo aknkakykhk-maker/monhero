@@ -105416,7 +105416,10 @@ const rhythmCreateGpuSlideBand=(gl,host)=>{
   };
   // 頂点の並びの指定は、入れ物が変わったときだけし直す(スマホのブラウザは命令1回ごとの手間が大きい)
   let pointed=null;
-  const draw=(buffer,from,to)=>{if(to-from>=3){if(pointed!==buffer){pointers(buffer);pointed=buffer;}gl.drawArrays(gl.TRIANGLE_STRIP,from,to-from);}};
+  // 毎コマ作る分(dynBuf)は、いまの位置で切った所から作ってあるので、塗り側で時刻を見て捨て直さない(uTrimmed=1)。
+  // 画素の中心だけで切り直すと、切り口に掛かったなめらかさの1行が丸ごと抜け、今の 2D と食い違っていた(2026-12-21 kimimachi_loop_hell_debug HELL・抜け0.32%)
+  let passTrim=0;
+  const draw=(buffer,from,to)=>{if(to-from>=3){if(pointed!==buffer){pointers(buffer);pointed=buffer;}u1f('uTrimmed',buffer===dynBuf?1:passTrim);gl.drawArrays(gl.TRIANGLE_STRIP,from,to-from);}};
   // 塗るたびに変わる値も、前と同じなら送らない
   const sent={};
   const u1f=(name,v)=>{if(sent[name]!==v){gl.uniform1f(U[name],v);sent[name]=v;}};
@@ -105498,7 +105501,7 @@ const rhythmCreateGpuSlideBand=(gl,host)=>{
       const e=cur.e;
       const mode=o.mode|0;if(sent.uMode!==mode){gl.uniform1i(U.uMode,mode);sent.uMode=mode;}
       u1f('uHw',Number(o.hw)||0);u4f('uColor',rgba(o.color||'rgba(0,0,0,0)'));if(o.color2)u4f('uColor2',rgba(o.color2));
-      u1f('uAlpha',Number.isFinite(Number(o.alpha))?Math.max(0,Math.min(1,Number(o.alpha))):1);u1f('uGround',o.ground?1:0);u1f('uMinHw',Number(o.minHw)||0);u1f('uCore',o.core?1:0);u1f('uZ',o.z?1:0);u1f('uGlass',o.glass?1:0);u1f('uTrimmed',o.trimmed?1:0);
+      u1f('uAlpha',Number.isFinite(Number(o.alpha))?Math.max(0,Math.min(1,Number(o.alpha))):1);u1f('uGround',o.ground?1:0);u1f('uMinHw',Number(o.minHw)||0);u1f('uCore',o.core?1:0);u1f('uZ',o.z?1:0);u1f('uGlass',o.glass?1:0);passTrim=o.trimmed?1:0;
       if(mode===5){u1f('uG0',Number(o.g0)||0);u1f('uG1',Number(o.g1)||0);}if(mode===6)u1f('uPhase',Number(o.phase)||0);
       if(mode===8||mode===7||mode===9){const spans=Array.isArray(o.spans)?o.spans:[],now=cur.u.tnow+e.t0,n=(mode===7||mode===9)&&!rhythmSlideSkyCoreSpansUsable(spans)?0:Math.min(8,spans.length),buf=edgeSpanBuf;buf.fill(0);
         for(let i=0;i<n;i++){buf[i*2]=spans[i][0]-now;buf[i*2+1]=spans[i][1]-now;}gl.uniform2fv(U.uEdgeT,buf);gl.uniform1i(U.uEdgeN,n);}
