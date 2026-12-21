@@ -350,13 +350,31 @@ async function checkCurrentHomeShape(page,label) {
         }
         // 右上の枠: 8桁でも数とラベルが1行のまま・枠とプロフィールの高さが変わらない(2026-10-13 社長「8桁で『ダイヤ』が縦に折れた」)
         const wal = await page.evaluate(() => {
+          // SVGの宝石と文字は同じ行でも上端が異なる。文字の改行は文字ノードだけで測る。
+          const textRects = el => {
+            const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+            const rects = [];
+            for (let n; (n = walk.nextNode());) {
+              if (!n.textContent.trim()) continue;
+              const r = document.createRange();
+              r.selectNodeContents(n);
+              rects.push(...[...r.getClientRects()].filter(q => q.width > 0));
+            }
+            return rects;
+          };
           const lines = el => { const r = document.createRange(); r.selectNodeContents(el); return new Set([...r.getClientRects()].map(x => Math.round(x.top))).size; };
           const newer=!!document.querySelector('.mh-home-refresh');
           const w = document.querySelector(newer?'.mh-hr-money:not(.mh-hr-money--bp)':'.mh-home-wallet'), p = document.querySelector('.mh-home-player');
           if (!w || !p) return null;
           const h0 = [w.getBoundingClientRect().height, p.getBoundingClientRect().height];
           for (const b of w.querySelectorAll(newer?'[data-hr-value]':'b')) { b.textContent = '54,065,882'; b.style.setProperty(newer?'--hr-number-len':'--len', '10'); }
-          const wrapped = [...w.querySelectorAll(newer?'[data-hr-value],[data-hr-label]':'b,small')].filter(el => { const q=el.getBoundingClientRect(),f=w.getBoundingClientRect();return lines(el)>1||q.left<f.left||q.right>f.right; }).map(el => el.textContent);
+          const wrapped = [...w.querySelectorAll(newer?'[data-hr-value],[data-hr-label]':'b,small')].filter(el => {
+            const q=el.getBoundingClientRect(), f=w.getBoundingClientRect();
+            if (!newer) return lines(el)>1||q.left<f.left||q.right>f.right;
+            const rects=textRects(el);
+            return new Set(rects.map(x => Math.round(x.top))).size !== 1
+              || [q,...rects,...[...el.querySelectorAll('svg')].map(icon => icon.getBoundingClientRect())].some(x => x.left < f.left-.5 || x.right > f.right+.5);
+          }).map(el => el.textContent);
           return { wrapped, dw: w.getBoundingClientRect().height - h0[0], dp: p.getBoundingClientRect().height - h0[1] };
         });
         check('  右上の枠が8桁でも1行のまま・高さが変わらない', !!wal && !wal.wrapped.length && Math.abs(wal.dw) < 0.5 && Math.abs(wal.dp) < 0.5,
