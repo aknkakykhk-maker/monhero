@@ -505,57 +505,6 @@ const MSA_CSS = `
 .msa-stage.fill .msa-f img.msa-img{max-width:140px;max-height:166px}
 .msa-stage.fill .msa-f .msa-shadow{width:80px;margin-left:-40px}
 @media (max-height:420px) and (orientation:landscape){.msa-stage{height:180px}.msa-f{height:100px}.msa-f img.msa-img{max-height:92px}}
-/* モンサクの試合だけ。道具と操作を先に確保し、場は残りの高さ。助手対戦・見返しには適用しない */
-.msc-root[data-msc-phase=match]:has(.msa-cup){padding-top:calc(8px + env(safe-area-inset-top))}
-.msa.msa-mv.msa-cup{height:100%;min-height:0;gap:6px}
-.msa.msa-mv.msa-cup .msa-main{position:relative;top:auto;padding:0;display:flex;flex-direction:column;flex:1 1 0;min-height:240px;gap:4px;background:none}
-.msa.msa-mv.msa-cup .msa-topline,.msa.msa-mv.msa-cup .msa-main .msa-say{margin:0;flex:none}
-.msa.msa-mv.msa-cup .msa-main>.msa-stagebox{flex:1 1 0;height:auto;min-height:160px}
-.msa.msa-mv.msa-cup .msa-risk{order:1;display:flex;gap:6px;justify-content:center;align-items:center;font-size:11px;min-height:44px;border-radius:12px;padding:4px 6px;border:1px solid #956078;color:#fff;background:#381b2e;box-shadow:0 2px 0 #160913}
-.msa-cup .msa-risk b{color:#fde68a;font-size:13px;white-space:nowrap}
-.msa-cup .msa-risk span:first-child,.msa-cup .msa-risk small{white-space:nowrap;font-size:11px}
-.msa-cup .msa-risk .msa-tn{font-size:13px;font-weight:900;overflow-wrap:anywhere}
-.msa-cup .msa-risk .msa-tn-s{white-space:normal}
-.msa-cup .msa-risk[data-msa-danger="3"]{background:#66142a;border-color:#fb7185;box-shadow:inset 0 0 0 1px #fb7185}
-.msa-cup .msa-risk[data-msa-danger="2"]{border-color:#fb7185}
-.msa-cup .msa-risk[data-msa-danger="0"]{background:#1d2336;border-color:#475569}
-.msa.msa-mv.msa-cup .msa-side{display:flex;flex-direction:column;flex:none;gap:6px;min-width:0}
-.msa.msa-mv.msa-cup .msxm.c{background:none;border:none;padding:0}
-.msa-cup .msxm-hand{display:grid;grid-template-columns:minmax(0,1fr) 80px;gap:6px;align-items:stretch}
-.msa-cup .msxm-hand button.mhg-plate{font-size:13px;min-height:50px;padding:4px;line-height:1.25;min-width:0}
-.msa-cup .msxm-hand button.mhg-plate>span{white-space:normal;overflow-wrap:anywhere}
-.msa-cup .msxm-hand b,.msa-cup .msxm-hand small{display:block}
-.msa-cup .msxm-hand small{font-size:11px;margin-top:2px}
-.msa-cup .msxm-ranges{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-top:6px}
-.msa-cup .msxm-ranges button{min-width:0;min-height:44px;border-radius:8px;line-height:1.2;font-size:11px;background:#272341;border:1px solid #72699c;color:#fff;font-weight:900}
-.msa-cup .msxm-ranges button.now{border:2px solid #fde047;color:#fde68a}
-.msa-cup .msxm-ranges button:disabled:not(.now){color:#a8b1ca;background:#161624;border-color:#423c5c}
-.msa-cup .msxm-ranges small{display:block;font-size:10px}
-.msa.msa-mv.msa-cup .msxm-row.cc{margin-top:4px}
-.msa.msa-mv.msa-cup .msxm-row.cc.r3{grid-template-columns:repeat(3,minmax(0,1fr))}
-.msa.msa-mv.msa-cup .msxm-row.cc .msxm-btn{min-height:44px;font-size:13px;border-radius:12px}
-.msa.msa-mv.msa-cup .msxm-row.cc .msxm-btn small{display:block;font-size:11px}
-.msa.msa-mv.msa-cup .msxm-row.cc.r2 .msxm-btn{flex-direction:column;gap:2px}
-.msa.msa-mv.msa-cup .msa-side .msa-tools{flex-wrap:nowrap;gap:4px}
-.msa.msa-mv.msa-cup .msa-side .msa-tools>button{min-height:44px;font-size:11px;flex:1 1 0;min-width:0;padding:2px 0}
-.msa.msa-mv.msa-cup .msa-side .msa-tools .msa-ctlsw{flex:2;gap:3px}
-.msa.msa-mv.msa-cup .msa-side .msa-tools .msa-bgsw{flex:1.8}
-.msa.msa-mv.msa-cup .msa-sw-em{display:none}
-.msa-cup .msa-tools button:enabled:active,.msa-cup .msxm-btn:enabled:active,.msa-cup .msxm-ranges button:enabled:active,.msa-cup .msa-risk:active{transform:translateY(2px)}
-@media (max-height:500px) and (orientation:landscape){
-  .msa.msa-mv.msa-cup{align-items:stretch;max-width:none;gap:10px}
-  .msa.msa-mv.msa-cup .msa-main{height:auto;flex:1 1 0;min-height:0}
-  .msa.msa-mv.msa-cup .msa-side{flex:0 0 clamp(300px,38vw,380px);justify-content:center}
-  .msa.msa-mv.msa-cup .msa-side .msa-dc{grid-template-columns:repeat(2,minmax(0,1fr))}
-}
-.msa.msa-mv.msa-cup .msa-stage.fill{min-height:0}
-.msa.msa-mv.msa-cup .msxm-ranges button{text-align:center}
-.msa.msa-mv.msa-cup .msa-side .msa-tools>button{min-width:44px}
-.msa.msa-mv.msa-cup .msa-side .msa-tools .msa-ctlsw{min-width:80px}
-.msa.msa-mv.msa-cup .msa-side .msa-tools .msa-ctlsw b{display:none}
-.msa.msa-mv.msa-cup .msa-side .msa-tools .msa-bgsw{min-width:72px}
-.msa.msa-mv.msa-cup .msa-side .msa-dc-c{min-height:44px}
-.msa.msa-mv.msa-cup .msxm-ops .msxm-btn:disabled,.msa.msa-mv.msa-cup .msxm-ops .msxm-btn:disabled small{color:#a2a7c3}
 /* ---- 技のランクの演出(r1115-157) ---- */
 .msa-cut{position:absolute;inset:0;z-index:12;pointer-events:none;overflow:hidden;--k1:#fb923c;--k2:#dc2626;--k3:#fde047;animation:msaCutOut var(--cut,1000ms) linear both}
 .msa-cut.wise{--k1:#67e8f9;--k2:#7c3aed;--k3:#e0e7ff}
@@ -3516,20 +3465,6 @@ function MsaDistRow({
   title,
   note
 }) {
-  if (row.cupDanger) {
-    const tech = msaRepOf(row.list, row.dist, null);
-    const level = ['届かない', '低', '中', '高'][row.danger];
-    return React.createElement("button", {
-      type: "button",
-      className: "msa-foe msa-risk",
-      "data-msa-foe": true,
-      "data-msa-danger": row.danger,
-      "aria-label": `相手の技一覧。今の危険度 ${level}${tech ? '、' + tech.name : ''}`,
-      onClick: () => row.onOpen('all')
-    }, React.createElement("span", null, "相手の技"), React.createElement("b", null, tech ? '危険度 ' : '', level), tech ? React.createElement(React.Fragment, null, React.createElement(MsaTechName, {
-      name: tech.name
-    }), React.createElement("small", null, "命中", Math.round(row.hitAt(tech, row.dist)), "%")) : null);
-  }
   const a = row.attrs || {};
   return React.createElement("div", _extends({
     className: side === 'B' ? 'msa-foe' : 'msa-cardsrow'
@@ -3881,20 +3816,7 @@ function MonsucArena({
       setPaused(v => !v);
     }
   }, paused ? '▶' : '⏸');
-  const tools = ended ? null : manual ? [auto ? React.createElement(React.Fragment, null, React.createElement("button", {
-    type: "button",
-    className: speed === 'x4' ? 'on' : '',
-    onClick: () => setSpeed('x4')
-  }, "×4"), React.createElement("button", {
-    type: "button",
-    "data-msc-hl": true,
-    className: speed === 'hl' ? 'on' : '',
-    onClick: () => setSpeed(v => v === 'hl' ? 'x1' : 'hl')
-  }, "見せ場だけ"), React.createElement("button", {
-    type: "button",
-    "data-msc-skip": true,
-    onClick: skip
-  }, "飛ばす")) : null, React.createElement(React.Fragment, null, pauseBtn, MSA_SPEEDS.slice(0, 2).map(x => React.createElement("button", {
+  const tools = ended ? null : manual && !auto ? [React.createElement(React.Fragment, null, pauseBtn, MSA_SPEEDS.slice(0, 2).map(x => React.createElement("button", {
     key: x.id,
     type: "button",
     className: speed === x.id ? 'on' : '',
@@ -3924,13 +3846,15 @@ function MonsucArena({
     type: "button",
     "data-msc-skip": true,
     onClick: skip
-  }, "⏭ 飛ばす"), React.createElement(MsaBgToggle, {
+  }, "⏭ 飛ばす"), !manual ? React.createElement(MsaBgToggle, {
     bg: bg,
     onChange: setBg
-  }))];
+  }) : null), manual ? React.createElement(React.Fragment, null, ctlSw, React.createElement(MsaBgToggle, {
+    bg: bg,
+    onChange: setBg
+  })) : null];
   return React.createElement(MsaMatchView, {
-    className: manual ? 'msc-wrap msa-cup' : 'msc-wrap',
-    fit: !manual,
+    className: "msc-wrap",
     mode: manual ? auto ? 'auto' : 'manual' : 'watch',
     attrs: {
       'data-msc-match': '',
@@ -3942,7 +3866,6 @@ function MonsucArena({
       className: "msc-buff"
     }, "✨ 特別な1話") : null),
     foe: foeOn ? {
-      cupDanger: manual,
       list: itemsB,
       rep: msaRepIds(itemsB, null),
       dist: f.d,
@@ -3989,7 +3912,6 @@ function MonsucArena({
     controls: React.createElement(React.Fragment, null, React.createElement("div", {
       ref: barRef
     }, showBar ? React.createElement(MsxManualBar, {
-      quick: true,
       opt: mm.pending,
       onPick: pick,
       onAuto: goAuto,
@@ -4007,9 +3929,9 @@ function MonsucArena({
       },
       onGo: () => setJudgeOk(true)
     }) : null, foeSheet != null && itemsB && typeof MsaTechSheet === 'function' ? React.createElement(MsaTechSheet, {
-      title: foeSheet === 'all' ? `${nm('B')}（相手）の技` : `${nm('B')}(相手)の${AMBW_DIST[foeSheet]}の技`,
+      title: `${nm('B')}(相手)の${AMBW_DIST[foeSheet]}の技`,
       list: itemsB,
-      d: foeSheet === 'all' ? null : foeSheet,
+      d: foeSheet,
       dist: f.d,
       rep: msaRepIds(itemsB, null),
       hitAt: hitAtB,
