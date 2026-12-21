@@ -1,0 +1,43 @@
+--- a/tools/mode/rhythm-runtime-notes.js
++++ b/tools/mode/rhythm-runtime-notes.js
+@@ -291,6 +291,7 @@
+   zenbu_hissatsuwaza:'zenbu-hissatsuwaza-v3',
+   megalovania_sans:'megalovania-sans-v3',
+   megalovania_smash:'megalovania-smash-v3',
++  ...require('./song-files/registry').readRegistry().markers,
+ });
+ 
+ // 曲id → 音源の一覧(tools/mode/authoring/rhythm-song-registry.json)のid。
+@@ -412,6 +413,7 @@
+   zenbu_hissatsuwaza:'zenbu_hissatsuwaza',
+   megalovania_sans:'megalovania_sans',
+   megalovania_smash:'megalovania_smash',
++  ...require('./song-files/registry').readRegistry().tracks,
+ });
+ 
+ module.exports={SLIDE_EASE_CODES,FLICK_DIR_CODES,heldSpan,HOLD_SHIFT_SUB,ROOT,RUNTIME,FINGER_GAP_SUB,loadRuntime,makeSpanAt,usableSpan,maxSeparation,
+--- a/tools/mode/rhythm-hell-mix.js
++++ b/tools/mode/rhythm-hell-mix.js
+@@ -179,6 +179,7 @@
+   anima:{marker:'anima-v3',zero:200,beat:326.9755,levelRe:/const animaHellChart=mhChart\((\d+),/,source:'audio',variant:0,crosses:'auto',crossUpper:'mover',crossDepth:-1},
+   journey:{marker:'journey-v3',zero:272.3,beat:468.749,levelRe:/const journeyHellChart=mhChart\((\d+),/,source:'audio',variant:0,crosses:'auto',crossUpper:'mover',crossDepth:-1},
+   toward_the_stars_short:{marker:'toward-the-stars-short-v3',zero:1390.5,beat:418.796,levelRe:/const towardTheStarsShortHellChart=mhChart\((\d+),/,source:'audio',variant:2,crosses:'auto',crossUpper:'mover',crossDepth:-1,phrases:['L','both','R','both']}};
++Object.assign(SONGS,require('./song-files/registry').readRegistry().hell);
+ // mixedWindows:[[開始ms,終わりms],…] または 'peak' … 見分けにくい形(近いレーンで高さの違うノーツが続く)を残してよい山場の区間(2026-10-21)。
+ //   'peak' はいちばん混んだ区間を1つ選ぶ。合わせて曲の長さの PEAK_SHARE(12%)まで。--peak でその場だけ 'peak' を試せる。
+ //   書かない曲は入り乱れを作らない(地上⇄空中は指を離した位置へ)。いまある曲はどれも書いていない
+--- a/tools/mode/rhythm-song-addition-check.js
++++ b/tools/mode/rhythm-song-addition-check.js
+@@ -160,3 +160,12 @@
+ assert.ok(!extend(common,new Map([[id,{...artSong,thumbHash:'-'+artSong.thumbHash}]])).includes(artPath));
+ assert.throws(()=>extend(common,new Map([[id,{...artSong,thumbHash:'x'}]])),/指紋/);
+ console.log('OK: 新曲のジャケットの登録、重複の統合、小さい画像の除外');
++
++// 追加曲がまだない版でも、検査用の1曲が譜面作成ツールの3つの表まで届くことを確認する。
++const live = require('./song-files/registry').readRegistry();
++for (const key of ['markers','tracks','hell']) live[key][id] = prepared[key][id];
++const runtime = require('./rhythm-runtime-notes');
++assert.equal(runtime.RELEASED_MARKERS[id],prepared.markers[id]);
++assert.equal(runtime.RELEASED_TRACKS[id],prepared.tracks[id]);
++assert.deepEqual(require('./rhythm-hell-mix').SONGS[id],config);
++console.log('OK: 追加曲のマーカー、音源、HELL の設定を譜面作成ツールから取得');
