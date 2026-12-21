@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "id": "4d1b86a0276e",
+  "id": "d8b507db2745",
   "packs": {"beat":{"bytes":412189432,"count":299},"battle":{"bytes":540447889,"count":3201},"card":{"bytes":38085297,"count":1046},"all":{"bytes":990722618,"count":4546},"core":{"bytes":52978349,"count":102}},
   "files": {
     "audio/bgm-4u-hitasura.mp3": {"v":"f4fb42472438","size":1446380,"pack":"beat"},
@@ -4549,7 +4549,7 @@
     "images/xmas-special-2026/t02.webp": {"v":"2ff58063de94","size":581644,"pack":"battle"},
     "images/xmas-special-2026/weak.webp": {"v":"6cb1143101f1","size":38110,"pack":"battle"},
     "images/xmas-special-2026/worry.webp": {"v":"2dbddce98222","size":46924,"pack":"battle"},
-    "tailwind.css": {"v":"3b2a71ef513f","size":324534,"pack":"core"},
+    "tailwind.css": {"v":"0f480569178a","size":324534,"pack":"core"},
     "vendor/react.production.min.js": {"v":"18","size":10751,"pack":"core"},
     "vendor/react-dom.production.min.js": {"v":"18","size":131835,"pack":"core"},
     "data/images/images-ally.js": {"v":"ee90f1ab6cdb","size":134793,"pack":"core"},
