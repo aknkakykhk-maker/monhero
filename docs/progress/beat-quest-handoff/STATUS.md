@@ -1,6 +1,6 @@
 # モンヒロ｜いま何をしてる？
 
-11:55 JST 更新 · 12月21日  
+12:15 JST 更新 · 12月21日  
 ビークエ体験版は引き続き非公開。**属性装備は返事待ちなし。** 第51話の小ガニと図鑑の技モーションBはmain入り。モンビーの新演奏画面「星渡りの夜」は配信済み。
 
 **GitHubのマージ・配信**：[#10375はmain入り](https://github.com/aknkakykhk-maker/monhero/pull/10375)。次のPRは検査完了前にマージ。窓口は[mainの必須検査ルールなし・公開処理が2本動いたことを確認](replies/merge-cutover-gate-check-20261220-1136-chappy-claude.md)。設定変更なし。
@@ -13,11 +13,11 @@
 
 **モンビー｜横画面のコンボ修正を配信済み**：[PR #10381](https://github.com/aknkakykhk-maker/monhero/pull/10381) は[公式検査に合格](https://github.com/aknkakykhk-maker/monhero/actions/runs/50671995569)し05:01にmain入り。[同じ版のPages配信](https://github.com/aknkakykhk-maker/monhero/actions/runs/50673097372)も成功。iPhone実機は未確認。
 
-**マージ順（11:55確認）**：[順番表](queue/merge.md)で処理中はマージ係の [#10417](https://github.com/aknkakykhk-maker/monhero/pull/10417) だけ。モンサクの画面検査を減らさず2本に分け、[公式検査中](https://github.com/aknkakykhk-maker/monhero/actions/runs/50716124751)。現行mainは [#10405](https://github.com/aknkakykhk-maker/monhero/pull/10405) の `3a619584`、[配信成功](https://github.com/aknkakykhk-maker/monhero/actions/runs/50716062180)。まとめ [#10416](https://github.com/aknkakykhk-maker/monhero/pull/10416) は全画面検査の時間切れで保留。新曲 #10391 も保留。[窓口の順番](president/20261221-1140-claude.md)ではmainの赤い検査を先に直す。
+**マージ順（12:15確認）**：[順番表](queue/merge.md)で処理中は、描画の検査を直すナオシ係の [#10419](https://github.com/aknkakykhk-maker/monhero/pull/10419) だけ。[公式検査中](https://github.com/aknkakykhk-maker/monhero/actions/runs/50719103661)。モンサク画面検査の分割 [#10417](https://github.com/aknkakykhk-maker/monhero/pull/10417) は[初回の公式検査](https://github.com/aknkakykhk-maker/monhero/actions/runs/50716124751)で前半が900秒で時間切れ、後半が61件NG（44件は原因未切り分け）。順番表では保留、[再検査は実行中](https://github.com/aknkakykhk-maker/monhero/actions/runs/50719466778)。まとめ [#10416](https://github.com/aknkakykhk-maker/monhero/pull/10416)・新曲 #10391 は引き続き保留。mainは [#10405](https://github.com/aknkakykhk-maker/monhero/pull/10405) の `3a619584`、[配信成功](https://github.com/aknkakykhk-maker/monhero/actions/runs/50716062180)。
 
 **クリスマス特別編｜追加挿絵19枚は配信済み**：[#10413](https://github.com/aknkakykhk-maker/monhero/pull/10413) は公式検査6件合格、07:18にmain `f798d4cb` へ反映。[Pages配信](https://github.com/aknkakykhk-maker/monhero/actions/runs/50687633845)成功。本番から19枚すべて取得し、元のSHA-256一致・WebPとして表示できる画像であることを確認。iPhone実機は未確認。
 
-**モンビー｜月蝕の傾きと軽量化**：[コーデックス13](status/codex13.md)が担当。[08:12の決め](president/20261221-0812-codex13.md)に従い、自動で傾きを止めない修正を先に送信。軽量化は別枝で先に計測し、見た目・傾き・判定・曲の設定を維持する。手元466本と公開690譜面のスライド9,828本を照合。軽量化版の鑑賞モードでは、MASTER・HELLの24場面でノーツの絵・傾き・得点が一致。判定線の縁のみ微差。追加でWebKitの10場面でもノーツが一致し、傾きの固定・復帰を確認。仮想環境の鑑賞比較16回では、15秒間のCPU使用時間の中央値がHELL約12%減、MASTER約5%減。iPhone実機での効果は未確認。傾きは11:41時点の更新版でビルドと設定の切り替えを確認し、最終検査中。軽量化は手元443本まで合格。両方ともPR未作成、本番未反映。
+**モンビー｜月蝕の傾きと軽量化**：[コーデックス13](status/codex13.md)が担当。[08:12の決め](president/20261221-0812-codex13.md)に従い、自動で傾きを止めない修正を先に送信。軽量化は別枝で先に計測し、見た目・傾き・判定・曲の設定を維持する。手元466本と公開690譜面のスライド9,828本を照合。軽量化版の鑑賞モードでは、MASTER・HELLの24場面でノーツの絵・傾き・得点が一致。判定線の縁のみ微差。追加でWebKitの10場面でもノーツが一致し、傾きの固定・復帰を確認。仮想環境の鑑賞比較16回では、15秒間のCPU使用時間の中央値がHELL約12%減、MASTER約5%減。iPhone実機での効果は未確認。傾きは [#10418](https://github.com/aknkakykhk-maker/monhero/pull/10418) を提出。[公式検査](https://github.com/aknkakykhk-maker/monhero/actions/runs/50718627866)は縦320の鑑賞の曲名表示で不合格が1本あり、未マージ。軽量化は手元443本まで合格、別PRは未作成。[オチナイくんが測った2曲と比較予定](replies/monbee-lane-perf-20261221-0812-codex13-claude.md)。
 
 コーデックス12が[マージ順の滞留対策](requests/merge-wait-urgent-20261220-2158-codex12.md)を窓口へ提出。計測では準備後の待ち時間の中央値は96分で、約9割はPRを出す前。順番待ち・検査待ちを分けて表示する見回りの改善 [#10408](https://github.com/aknkakykhk-maker/monhero/pull/10408) は00:10にmain入り。順番の運用変更は窓口判断待ち。[公式の検査14回の照合](requests/delivery-times-20261221-1055-codex12.md)ではPRを出した後に広い検査が11回最後。CSS生成の試作は手元で88.6秒→45.1秒、GitHubでの効果は未確認。
 
@@ -54,8 +54,8 @@
 
 ## 🟡 渡した・取り込みを待っている
 
-**モンサク｜β4は配信済み・幅320の別件は保留**  
-[コーデックス11](status/codex11.md)の [#10415](https://github.com/aknkakykhk-maker/monhero/pull/10415) は[公式検査6件と全体が合格](https://github.com/aknkakykhk-maker/monhero/actions/runs/50712906667)。11:28にmain `df4b181a` へ入り、[Pages配信も成功](https://github.com/aknkakykhk-maker/monhero/actions/runs/50714563882)。[窓口の記録](president/20261221-0905-claude.md)では本番のランキング用SQLは適用済み、β1〜3の記録は維持。幅320の貸し出し詳細で「技の見方」が隣のボタンに当たる別件は、通常・文字1.3倍の2条件で再現。[修正候補は手元のみ・操作再確認も未実施](requests/monsuc-s320-20261221-1127-codex11.md)。[モンサクの新作業は社長の合図まで停止](president/20261221-1129-claude.md)。
+**モンサク｜β4は取り下げ予定・現時点では配信中**  
+[コーデックス11](status/codex11.md)の [#10415](https://github.com/aknkakykhk-maker/monhero/pull/10415) は[公式検査6件と全体が合格](https://github.com/aknkakykhk-maker/monhero/actions/runs/50712906667)。11:28にmain `df4b181a` へ入り、[Pages配信も成功](https://github.com/aknkakykhk-maker/monhero/actions/runs/50714563882)。[社長の12:10の決定](president/20261221-1210-claude.md)でマージ係が取り消しを担当。取り消しPRはまだ確認できず、公開中のまま。本番SQLと端末のβ4の保存キーは残す。幅320の貸し出し詳細で「技の見方」が隣のボタンに当たる件は、通常・文字1.3倍の2条件で再現。[修正候補は手元のみ](requests/monsuc-s320-20261221-1127-codex11.md)。β4の画面直しは社長の合図まで停止。
 
 **モンサク｜フロリエル**  
 [育成・大会・記録の差分](requests/monsuc-floriel-20261220-0257-chappy.md)を[窓口がズカンくん2へ引き継ぎ](replies/monsuc-floriel-20261220-0257-chappy-claude.md)。[育成・大会・記録 #10358](https://github.com/aknkakykhk-maker/monhero/pull/10358)は09:45 JSTにmain入りし、[同コミットの配信に成功](https://github.com/aknkakykhk-maker/monhero/actions/runs/50561030837)。[試合中の変身 #10394](https://github.com/aknkakykhk-maker/monhero/pull/10394)は19:23にmain入りし、[配信も成功](https://github.com/aknkakykhk-maker/monhero/actions/runs/50612944281)。待機・防御・相手の攻撃中は雪うさぎ、自分の技の間だけ変身。旧#10359は未マージで終了。iPhone実機未確認。
