@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 7a4ea254836424b2
+// source-sha256: 1cfb9e1dac50458e
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -318430,7 +318430,15 @@ function MsxPlay({
       onClick: () => setPartyOpen(true),
       "aria-label": "能力・素質と編成の7体を見る",
       "data-msx-party-open": true
-    }, React.createElement("small", null, "能力・素質", React.createElement("br", null), "編成"), s.team.map((m, i) => React.createElement(MsxPf, {
+    }, React.createElement("small", null, React.createElement("span", {
+      style: {
+        display: 'block'
+      }
+    }, "能力・素質"), React.createElement("span", {
+      style: {
+        display: 'block'
+      }
+    }, "編成")), s.team.map((m, i) => React.createElement(MsxPf, {
       key: i,
       m: m,
       bond: s.bond[i],

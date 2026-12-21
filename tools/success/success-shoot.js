@@ -182,6 +182,9 @@ const makeRun = async (kind) => {
           const done = await page.evaluate(async (st) => {
             const btn = (re) => [...document.querySelectorAll('.msx button')].find((b) => re.test(b.innerText || '') && !b.disabled);
             const click = (re) => { const b = btn(re); if (b) b.click(); return !!b; };
+            // 絵文字で探すボタン(📊 能力・🛌 休む)。β4(#10415)から、高さの低い画面では絵文字を隠す(.rd-field .v-p .e{display:none})ので、
+            //   見えている字(innerText)では見つからない。押すボタンは同じなので、隠れた字も含めた textContent で探す(2026-12-21)
+            const clickT = (re) => { const b = [...document.querySelectorAll('.msx button')].find((x) => re.test((x.textContent || '').trim()) && !x.disabled); if (b) b.click(); return !!b; };
             if (st === 'new') return click(/新しく育成を(?:始|はじ)める/);
             if (st === 'next') return click(/▶$/);
             if (st === 'seedfuse') { // 合体で生まれた未育成のモンスターを保存枠に1体置いて開き直す(2026-11-14 合体の能力から始まる)
@@ -266,7 +269,7 @@ const makeRun = async (kind) => {
             if (st === 'cont') return click(/続きから/);
             if (st === 'bag') return click(/持ち物/);
             if (/^w\d+$/.test(st)) return true; // 待つだけ(下の待ち時間で止める。例: w350)
-            if (st === 'stats') return click(/^📊/);
+            if (st === 'stats') return clickT(/^📊/);
             if (st.startsWith('ptsup:')) { const [k, n] = st.slice(6).split('x'); const b = document.querySelector(`[data-msx-pts-row="${k}"] button[aria-label$="を上げる"]`); for (let i = 0; i < Number(n || 1); i++) if (b && !b.disabled) b.click(); return !!b; } // 能力ポイントの仮振り(r1115-044)
             if (st === 'ptsauto') return click(/おまかせで振る/);
             if (st === 'train') return click(/^💪 トレーニング/);
@@ -294,8 +297,16 @@ const makeRun = async (kind) => {
               if (b && !b.disabled) b.click(); return !!(k || b);
             }
             if (st === 'introNext') { const b = document.querySelector('[data-msx-intro-next]'); if (!b) return false; b.click(); return true; }
-            if (st === 'apt') { const r = document.querySelector('.msx [data-msx-st-toggle]'); if (!r) return false; r.click(); return true; }
-            if (st === 'rest') { if (!click(/^🛌/)) return false; await new Promise((r) => setTimeout(r, 300)); const g = document.querySelector('[data-msx-care-go]'); if (g && !g.disabled) { g.click(); return true; } return false; } // 2026-11-18 Issue #6807 UI-2: 休むも選ぶ画面から実行ボタンで確定
+            if (st === 'apt') {
+              // β4(#10415)から、育成のメインの画面には能力の表が無く、「能力・素質/編成」の列を押した窓の中にある。
+              //   メインに無いときは窓を開いて素質へ切り替え、閉じる(素質の表示は覚えていて、トレーニングの画面にも出る)(2026-12-21)
+              let r = document.querySelector('.msx [data-msx-st-toggle]'); let sheet = false;
+              if (!r) { const po = document.querySelector('.msx [data-msx-party-open]'); if (!po) return false; po.click(); sheet = true; await new Promise((q) => setTimeout(q, 300)); r = document.querySelector('.msx [data-msx-party] [data-msx-st-toggle]'); }
+              if (!r) return false; r.click();
+              if (sheet) { await new Promise((q) => setTimeout(q, 200)); const c = document.querySelector('.msx [data-msx-party-close]'); if (!c) return false; c.click(); await new Promise((q) => setTimeout(q, 300)); }
+              return true;
+            }
+            if (st === 'rest') { if (!clickT(/^🛌/)) return false; await new Promise((r) => setTimeout(r, 300)); const g = document.querySelector('[data-msx-care-go]'); if (g && !g.disabled) { g.click(); return true; } return false; } // 2026-11-18 Issue #6807 UI-2: 休むも選ぶ画面から実行ボタンで確定
             if (st === 'pow') { const b = document.querySelector('[data-msx-band-pow]'); if (!b) return false; b.click(); return true; } // 上の帯の総合力の札 → 6つの能力の窓(育-215)
             if (st === 'kitap') { const k = document.querySelector('[data-msx-ki]'); if (!k) return false; k.click(); return true; }
             if (st === 'cal' || st === 'calcup') { // 月替わりの暦(期の途中の月)を開く。calcup は前の月の大会の優勝の札も出す(育-137・194・211)

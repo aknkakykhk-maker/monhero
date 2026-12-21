@@ -3549,7 +3549,15 @@ function MsxPlay({
       onClick: () => setPartyOpen(true),
       "aria-label": "能力・素質と編成の7体を見る",
       "data-msx-party-open": true
-    }, React.createElement("small", null, "能力・素質", React.createElement("br", null), "編成"), s.team.map((m, i) => React.createElement(MsxPf, {
+    }, React.createElement("small", null, React.createElement("span", {
+      style: {
+        display: 'block'
+      }
+    }, "能力・素質"), React.createElement("span", {
+      style: {
+        display: 'block'
+      }
+    }, "編成")), s.team.map((m, i) => React.createElement(MsxPf, {
       key: i,
       m: m,
       bond: s.bond[i],

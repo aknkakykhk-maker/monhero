@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 1a6c978985fdaff6
+// generated-sha256: 30a38576b3f94a83
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -147731,7 +147731,7 @@ function MsxPlay({ run, setRun, onPause, onQuit, callNameOf, bondLvOf, debug, on
       {/* 編成・持ち物・詳細は風景の下にまとめる(2026-11-16 UI改修: 風景に重ねず、下の帯でいつも同じ場所に) */}
       <div className="v-under">
         {/* 編成の顔は列ぜんたいを1つのボタンにして、7体の一覧の窓を開く(1体ずつだと 44px に届かない・r1119-069 育-136・162・164・176・182・203・218・229) */}
-        <button type="button" className="v-party row v-party-btn" onClick={() => setPartyOpen(true)} aria-label="能力・素質と編成の7体を見る" data-msx-party-open><small>能力・素質<br/>編成</small>{s.team.map((m, i) => <MsxPf key={i} m={m} bond={s.bond[i]} tagAt={tagAt}/>)}<MsxPf aid={s.aid} bond={s.aidBond} tagAt={tagAt}/><i className="go" aria-hidden="true">▸</i></button>
+        <button type="button" className="v-party row v-party-btn" onClick={() => setPartyOpen(true)} aria-label="能力・素質と編成の7体を見る" data-msx-party-open><small>{/* わざと2行に分けた札。行ごとに別の要素にして、意図しない折り返し(最後の2字だけ落ちた)と見分ける(2026-12-21) */}<span style={{ display: 'block' }}>能力・素質</span><span style={{ display: 'block' }}>編成</span></small>{s.team.map((m, i) => <MsxPf key={i} m={m} bond={s.bond[i]} tagAt={tagAt}/>)}<MsxPf aid={s.aid} bond={s.aidBond} tagAt={tagAt}/><i className="go" aria-hidden="true">▸</i></button>
         <button type="button" className="v-bagb st" onClick={() => setSub('bag')}>🎒<small>持ち物</small>{bag.length ? <i>{bag.length}</i> : null}</button>
         <button type="button" className="v-bagb st" data-msx-detail-open onClick={() => { setDetailTech(null); setDetail(true); }}>🔍<small>詳しく</small></button>
       </div>
