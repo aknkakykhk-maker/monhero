@@ -188,7 +188,7 @@ async function chartMatches(res, version) {
   return Array.from(new Uint8Array(digest, 0, 6), b => b.toString(16).padStart(2, '0')).join('') === version;
 }
 
-// 事前取得ではページ側が応答を保管する。版違いを取得済みにせず、次も配信元に取りに行く。
+// 版違いを取得済みにせず、次も配信元に取りに行く。
 async function fetchAsset(req, chart, version) {
   if (!chart) return fetch(req);
   const res = await fetch(req, { cache: 'no-store' });
@@ -196,7 +196,20 @@ async function fetchAsset(req, chart, version) {
   return res;
 }
 
-async function serveAsset(event, req, url, path, chart) {
+// 選曲時の自動保管と演奏開始が重なっても、同版の譜面は照合・保管まで1回だけ取得する。
+// 応答の本文は1回しか読めないので、各要求へ複製を返す。失敗時も次の再試行を妨げない。
+const chartRequests = new Map();
+function serveAsset(event, req, url, path, chart) {
+  if (!chart) return loadAsset(event, req, url, path, chart);
+  const key = req.url;
+  if (!chartRequests.has(key)) {
+    const pending = loadAsset(event, req, url, path, chart).finally(() => chartRequests.delete(key));
+    chartRequests.set(key, pending);
+  }
+  return chartRequests.get(key).then(res => res.clone());
+}
+
+async function loadAsset(event, req, url, path, chart) {
   if (!manifest) { try { await ensureStored(); } catch (e) {} }
   const v = url.searchParams.get('v');
   // ?v= の無い取得は、開いたばかりのページの一覧がそろうのを少しだけ待つ(古い一覧で古い絵を返さないため)。
@@ -217,10 +230,11 @@ async function serveAsset(event, req, url, path, chart) {
   } catch (e) { cache = null; }
   // 版つきの URL で取りに行く(GitHub Pages は ?v= を無視して同じファイルを返し、ブラウザの古いキャッシュには当たらない)
   const res = await fetchAsset(v ? req : new Request(key, { credentials: 'same-origin' }), chart, v);
-  // 事前ダウンロードの画面が自分でためる取得(x-mh-prefetch)は、ここでは二重にためない
-  if (cache && res.ok && res.status === 200 && res.type === 'basic' && !req.headers.has('x-mh-prefetch')) {
-    // ためるのは返したあと(待ってから返すと、絵や音が出るのが遅れる)
-    event.waitUntil((disabled ? Promise.resolve() : cache.put(key, res.clone())).catch(() => { /* 容量いっぱいなどは、ためずに返すだけ */ }));
+  if (cache && res.ok && res.status === 200 && res.type === 'basic' && (chart || !req.headers.has('x-mh-prefetch'))) {
+    const stored = (disabled ? Promise.resolve() : cache.put(key, res.clone())).catch(() => { /* 容量いっぱいなどは、ためずに返すだけ */ });
+    // 譜面だけはページ側の保管を待つ隙間に再取得が起こる。書き終わるまで同じ処理を共有する。
+    if (chart) await stored;
+    else event.waitUntil(stored);
   }
   return res;
 }
