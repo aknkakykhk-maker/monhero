@@ -326,6 +326,33 @@ for (const d of loadDepts()) {
       : route.endsWith('event=pull_request&head_sha=' + 'a'.repeat(40) + '&per_page=1') ? runs : null, 'org/repo', now);
     const done = row('a', 'マージ済み') + row('p', '保留') + row('z', '取下げ');
     const wait = row('b', '準備済み') + row('c', '準備済み');
+    const sending = row('b', '処理中');
+    const recorded = sending.replace('未作成', '[#12](https://github.com/org/repo/pull/12)');
+    const allowed = (rows, number, who = { owner: '担当b', id: 'b' }) => {
+      const file = { encoding: 'base64', content: Buffer.from(header + rows).toString('base64') };
+      try {
+        queue.checkTurn(url => url.endsWith('/queue/merge.md?ref=chappy%2Fbeat-quest-handoff') && rows && file,
+          'org/repo', 'work/b', 'a'.repeat(40), number, who);
+        return true;
+      } catch { return false; }
+    };
+    ok(allowed(done + sending) && allowed(recorded, 12) && !allowed(recorded, 11) && !allowed(sending, 12) &&
+      !allowed(recorded) && !allowed('') && !allowed(wait) && !allowed(row('c', '処理中')) &&
+      !allowed(sending + row('c', '処理中')) && !allowed(sending.replace('a'.repeat(40), 'b'.repeat(40))),
+      '⑨ ship: 順番表にある唯一の処理中の枝・先端・PRが今回と同じときだけ送れること');
+    ok(!allowed(sending, null, null) && !allowed(sending, null, { owner: '担当c' }) &&
+      !allowed(sending, null, { owner: '担当b', id: 'a' }) && allowed(sending, null, { owner: '担当b' }) &&
+      !allowed(sending.replace('未作成', '作成中')) && !allowed(sending + row('b', '保留')) &&
+      !allowed(recorded + row('c', '保留').replace('未作成', '[#12](https://github.com/org/repo/pull/12)'), 12),
+      '⑨ ship: 本人と依頼を確認し、重複や作成中の表記は停止');
+    ok(ship.parse(['題', '--queue-owner', '担当b']).val['--queue-owner'] === '担当b', '⑨ ship: 手で順番を記録した担当');
+    const receipt = text => {
+      try { return ship.turnReceipt('work/b', 'a'.repeat(40), () => text); } catch { return null; }
+    };
+    const own = { id: 'b', owner: '担当b', ref: 'work/b', sha: 'a'.repeat(40) };
+    ok(receipt(JSON.stringify(own))?.owner === own.owner && !receipt('') && !receipt('null') &&
+      ['ref', 'sha', 'owner', 'id'].every(key => !receipt(JSON.stringify({ ...own, [key]: '' }))),
+      '⑨ ship: 同じ枝と先端で順番を確認した本人の控えが必要');
     const q = read(done + wait, []);
     const print = queue => pat.format({ ok: true, prs: [], main: [], queue });
     ok(q.waiting.length === 2 && q.waiting[0].readyMin === 90 && q.lastMergeMin === 5 &&

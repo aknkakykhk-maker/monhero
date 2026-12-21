@@ -1,5 +1,5 @@
 // 順番表の本人の1行だけを更新する。PRの送信・マージや検査はしない。
-// node tools/team/merge-turn.js <ready|take|link|hold|resume|done> <依頼ID> <担当> <記録> [--pr 番号] [--before-push PRの先端SHA] [--stopped] [--write]
+// node tools/team/merge-turn.js <ready|take|refresh|link|hold|resume|done> <依頼ID> <担当> <記録> [--pr 番号] [--before-push PRの先端SHA] [--stopped] [--write]
 'use strict';
 const { execFileSync } = require('node:child_process');
 const { inspect } = require('./merge-queue');
@@ -9,7 +9,7 @@ const requireThat = (ok, why) => { if (!ok) throw Error(why); };
 
 function transition(text, info, now = Date.now()) {
   const { op, id, owner, ref, sha, note, pr, stopped, isAncestor, beforePush } = info;
-  const next = { ready: '準備済み', take: '処理中', link: '処理中', hold: '保留', resume: '準備済み', done: 'マージ済み' };
+  const next = { ready: '準備済み', take: '処理中', refresh: '処理中', link: '処理中', hold: '保留', resume: '準備済み', done: 'マージ済み' };
   requireThat(Object.hasOwn(next, op), '操作を指定してください');
   requireThat([id, owner, ref, note].every(x => typeof x === 'string' && x && x === x.trim() && !/[|\r\n\0]/.test(x)), '依頼ID・担当・枝・記録を1行で指定してください');
   requireThat(/^[a-f0-9]{40}$/.test(sha) && ![branch, 'main', 'HEAD'].includes(ref), '作業枝で実行してください');
@@ -29,7 +29,7 @@ function transition(text, info, now = Date.now()) {
   const others = rows.filter(l => l !== found[0]).map(l => l.split(' | '));
   requireThat(!others.some(a => a[2] === ref || (pr && /^\[?#(\d+)\b/.exec(a[7])?.[1] === String(pr.number))), '作業枝またはPRの重複です');
   const same = row[3] === sha;
-  requireThat(same || (['ready', 'link', 'resume', 'hold'].includes(op) && isAncestor(row[3], sha)), '順番表と手元の先端が違います');
+  requireThat(same || (['ready', 'refresh', 'link', 'resume', 'hold'].includes(op) && isAncestor(row[3], sha)), '順番表と手元の先端が違います');
   if (op === 'ready') requireThat(row[6] === '準備済み', '登録・更新は準備済みのときだけです');
   else if (op === 'take') requireThat(!q.active && q.waiting[0]?.id === id, '処理中の担当がいるか、自分の行が先頭ではありません');
   else if (op === 'resume') requireThat(row[6] === '保留', '保留中の行だけを末尾に戻せます');
@@ -39,7 +39,7 @@ function transition(text, info, now = Date.now()) {
   requireThat(listed || row[7] === '未作成', '表のPR番号が読めません');
   // 既存PRの更新を手元だけで準備できる。前のPRが同じ作業枝の祖先の時だけ明示して記録する。
   // 送信後の記録とマージ済みの確認は必ず同じ先端で行う。
-  if (beforePush != null) requireThat(['ready', 'take', 'hold', 'resume'].includes(op) &&
+  if (beforePush != null) requireThat(['ready', 'take', 'refresh', 'hold', 'resume'].includes(op) &&
     /^[a-f0-9]{40}$/.test(beforePush) && beforePush !== sha && beforePush === pr?.head?.sha &&
     isAncestor(beforePush, sha), '送信前のPRの版と手元の履歴が一致しません');
   if (pr) {
@@ -63,7 +63,7 @@ function transition(text, info, now = Date.now()) {
   } else lines[at] = line;
   const result = lines.join('\n');
   const check = inspect(result, now);
-  if (['take', 'link'].includes(op)) requireThat(check.active?.id === id, '処理中の確認ができません');
+  if (['take', 'refresh', 'link'].includes(op)) requireThat(check.active?.id === id, '処理中の確認ができません');
   return { line, result };
 }
 function applyTurn(read, put, info, now) {
@@ -91,13 +91,13 @@ function applyTurn(read, put, info, now) {
   const actual = get().text;
   requireThat(actual.split('\n').includes(change.line), '更新後に順番が変わりました。再確認してください');
   const result = inspect(actual, now);
-  if (['take', 'link'].includes(info.op)) requireThat(result.active?.id === info.id, '処理中を確認できません');
+  if (['take', 'refresh', 'link'].includes(info.op)) requireThat(result.active?.id === info.id, '処理中を確認できません');
   return change.line;
 }
 
 function parse(args) {
   const [op, id, owner, note, ...options] = args;
-  requireThat([id, owner, note].every(v => v && !v.startsWith('--')) && ['ready','take','link','hold','resume','done'].includes(op), '操作・依頼ID・担当・記録が必要です。--write のない時は確認だけです。');
+  requireThat([id, owner, note].every(v => v && !v.startsWith('--')) && ['ready','take','refresh','link','hold','resume','done'].includes(op), '操作・依頼ID・担当・記録が必要です。--write のない時は確認だけです。');
   let write = false, stopped = false, number, beforePush;
   while (options.length) {
     const a = options.shift();
@@ -114,7 +114,7 @@ function parse(args) {
 function main(args) {
   if (args.includes('--help') || args.includes('-h')) {
     console.log('node tools/team/merge-turn.js 操作 依頼ID 担当 記録 [--pr 番号] [--before-push PRの先端SHA] [--stopped] [--write]');
-    console.log('ready 登録・準備の更新 / take 先頭を取る / link PRを記録 / hold 停止して保留 / resume 末尾で再開 / done マージ済み');
+    console.log('ready 登録・準備の更新 / take 先頭を取る / refresh 送信前に先端を更新 / link PRを記録 / hold 停止して保留 / resume 末尾で再開 / done マージ済み');
     console.log('--write のない時は確認だけ。PRの送信・検査・マージは行いません。');
     return;
   }
@@ -133,6 +133,15 @@ function main(args) {
   const read = path => JSON.parse(cmd('gh', ['api', path]));
   const put = (path, payload) => JSON.parse(cmd('gh', ['api', '-X', 'PUT', path, '--input', '-'], JSON.stringify(payload)));
   const result = applyTurn(read, write ? put : null, { ...info, slug, ref, sha, isAncestor });
+  // 同じ作業場所で送るときに担当を再入力せず照合できるよう、確認した本人の控えだけを残す。
+  if (write && ['take', 'refresh', 'link'].includes(info.op)) {
+    const fs = require('fs'), path = require('path');
+    try {
+      const dir = path.join(__dirname, '../out');
+      fs.mkdirSync(dir, { recursive: true });
+      fs.writeFileSync(path.join(dir, 'merge-turn.json'), JSON.stringify({ id: info.id, owner: info.owner, ref, sha }));
+    } catch { console.error('表は更新済みです。担当を控えられなかったため ship に --queue-owner "担当" を付けてください'); }
+  }
   console.log(write ? '更新を確認しました' : '確認だけ。変更していません', result);
 }
 module.exports = { transition, applyTurn, parse };
