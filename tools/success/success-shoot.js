@@ -128,6 +128,10 @@ const makeRun = async (kind) => {
   //   M3A = 持ち物に育成中の物を全部並べた所 / S4L = 持ちこみで升目を押した所。名前の折れは S4・M3 で全サイズ見張っている
   const OPT_IN = ['LN1', 'LN2', 'LN3', 'LN4', 'PD1', 'PD2', 'PD3', 'PD4', 'PM1', 'PM2', 'T1X', 'S0D', 'M3A', 'S4L', 'S4E', 'BF2', 'SQE', 'SQT', 'SQV', 'UK3', 'UK3N', 'TV3', 'TV3P4b']; // UK3・UK3N … 「受け継ぐもの」β3 の試しの第3話(r1119-005)・TV3・TV3P4b … 今の第3話「技を覚えた!」(まとめの札・弾ける拍で親密度の行に重ならないか)
   const SHOTS = only.length ? SHOTS_ALL.filter(([n]) => only.includes(n)) : SHOTS_ALL.filter(([n]) => !OPT_IN.includes(n));
+  // SHOT_PART=1/2 … 場面を n 組に分けた i 組目だけ撮る(順に1つおき)。success-layout-check が1つの大きさを2つの子で同時に回して、
+  //   1本の検査を上限(900秒)の8割に収めるため(2026-12-21)。全部の組を足すと、分けないときと同じ場面になる。名指し(SHOT_ONLY)のときは使わない
+  const part = /^(\d+)\/(\d+)$/.exec(process.env.SHOT_PART || '');
+  if (part && !only.length) { const [i, n] = [Number(part[1]), Number(part[2])]; for (let k = SHOTS.length - 1; k >= 0; k--) if (k % n !== i - 1) SHOTS.splice(k, 1); }
   try {
     const page0 = await browser.newPage({ viewport: { width: 390, height: 844 } });
     for (const [w, h, tag, fscale] of sizes) {

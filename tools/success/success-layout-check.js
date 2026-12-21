@@ -30,6 +30,7 @@ let BASE_PORT = HALVES.main.basePort;
 let RETRY_PORT = HALVES.main.retryPort; // 単独再実行用(最初の実行と重ならない)
 const MAX_RETRY = 12;
 const RETRY_BUDGET_MS = 240000;
+const PARTS = 2; // 1つの大きさの組を場面で分ける数(SHOT_PART)
 
 const args = process.argv.slice(2);
 const argVal = (name) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : null; };
@@ -67,7 +68,9 @@ const run = async (half) => {
   // SHOT_QUICK=1 は縦390だけ(前半のファイルで回す。後半は何もしない)
   const groups = process.env.SHOT_QUICK ? (half === 'main' ? [['base']] : []) : GROUPS;
   if (!groups.length) { console.log('SKIP: SHOT_QUICK=1 では縦390 だけを回す(このファイル)'); process.exit(0); }
-  const rs = await runPool(groups, (g, i) => runShoot(g, BASE_PORT + i));
+  // 1つの大きさの組を、場面で PARTS 個の子に分けて同時に回す(SHOT_PART)。待ち時間が主なので、同時に回しても1つずつの時間はほとんど延びない
+  const jobs = groups.flatMap((g) => Array.from({ length: PARTS }, (_, k) => ({ g, part: `${k + 1}/${PARTS}` })));
+  const rs = await runPool(jobs, (j, i) => runShoot(j.g, BASE_PORT + i, { SHOT_PART: j.part }));
   const lines = rs.flatMap((r) => r.out.split('\n'));
   const skip = lines.filter((l) => l.startsWith('SKIP'));
   const okCount = lines.filter((l) => l.startsWith('OK')).length;
@@ -79,10 +82,10 @@ const run = async (half) => {
 
   // NG の行を出さずに落ちた組(配信の失敗など)は、その組を丸ごと単独で回し直す
   let crashed = false;
-  for (let i = 0; i < groups.length; i++) {
+  for (let i = 0; i < jobs.length; i++) {
     if (rs[i].code && !rs[i].out.split('\n').some((l) => l.startsWith('NG'))) {
-      console.log(`組 ${groups[i].join('+')} の子が NG を出さずに落ちたので、単独で回し直します`);
-      const again = await runShoot(groups[i], RETRY_PORT + 20 + i);
+      console.log(`組 ${jobs[i].g.join('+')}(${jobs[i].part})の子が NG を出さずに落ちたので、単独で回し直します`);
+      const again = await runShoot(jobs[i].g, RETRY_PORT + 20 + i, { SHOT_PART: jobs[i].part });
       if (again.code && !again.out.split('\n').some((l) => l.startsWith('NG'))) crashed = true;
       ngLines = ngLines.concat(again.out.split('\n').filter(isNgItem));
     }
