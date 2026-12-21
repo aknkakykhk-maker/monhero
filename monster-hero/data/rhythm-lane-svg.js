@@ -470,6 +470,15 @@
       /* レーンの区切り線の濃さ(設定 fx・2026-11-01)。おまかせ・標準は付けない(これまでの線のまま) */
       [data-rhythm-play-area][data-fx-lane-line="DARK"] [data-lane-divider]{stroke-width:2.4}
       [data-rhythm-play-area][data-fx-lane-line="LIGHT"] [data-lane-divider]{stroke-opacity:.4}
+      /* レーンの下地の濃さ(設定 fx・2026-12-21)。なし(既定)は描かない。空中の道は地上の道と重なるので薄めにする */
+      [data-lane-shade]{display:none}
+      [data-rhythm-play-area][data-fx-lane-shade] [data-lane-shade]{display:inline}
+      [data-rhythm-play-area][data-fx-lane-shade="LIGHT"] [data-lane-shade]{fill-opacity:.3}
+      [data-rhythm-play-area][data-fx-lane-shade="NORMAL"] [data-lane-shade]{fill-opacity:.5}
+      [data-rhythm-play-area][data-fx-lane-shade="DARK"] [data-lane-shade]{fill-opacity:.72}
+      [data-rhythm-play-area][data-fx-lane-shade="LIGHT"] [data-lane-shade="sky"]{fill-opacity:.12}
+      [data-rhythm-play-area][data-fx-lane-shade="NORMAL"] [data-lane-shade="sky"]{fill-opacity:.2}
+      [data-rhythm-play-area][data-fx-lane-shade="DARK"] [data-lane-shade="sky"]{fill-opacity:.3}
       [data-rhythm-sublane-feedback]{z-index:2!important}
       [data-rhythm-note]{z-index:4}
       [data-rhythm-note]{filter:none!important}
@@ -622,6 +631,9 @@
       points:spanPoints(0, RHYTHM_LANE_COUNT),
       fill:'#000000', 'fill-opacity':'.5'
     }));
+    // レーンの下地(設定「レーンの下地の濃さ」・2026-12-21)。道と同じ形の黒。濃さは play area の data-fx-lane-shade を CSS が見る。
+    // polygon の何番目かで色を替える CSS(:first-of-type・:nth-of-type)がずれないよう path で置く。レーンの地・押した光より下
+    svg.appendChild(svgEl('path', { d:'M'+spanPoints(0, RHYTHM_LANE_COUNT).replace(' ', ' L')+'Z', fill:'#000000', 'data-lane-shade':'' }));
 
     for (let lane = 0; lane < RHYTHM_LANE_COUNT; lane++) {
       svg.appendChild(svgEl('polygon', { points:lanePoints(lane), fill:'url(#rhythmLaneSvgFill)', 'fill-opacity':'.8' }));

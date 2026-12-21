@@ -159,12 +159,14 @@ const RHYTHM_SOLO_GALLERY_CSS=`[data-rhythm-song-select]:has(>style[data-rhythm-
 // 項目は社長が選んだ4つのまとまり: ①ノーツの速さ ②画面の表示 ③音 ④見た目。変えるとその場で保存する(onChange)。
 //   mv … MV鑑賞の曲か(明るさの注に使う)・onCopyPlay … 演奏の設定を写し直す(押すと確かめてから)
 const RHYTHM_VIEW_BRIGHT_CHOICES=Object.freeze([['AUTO','100%'],['70','70%'],['40','40%']]);
+const RHYTHM_VIEW_LANE_SHADE_CHOICES=RHYTHM_FX_ITEMS.find(item=>item.key==='laneShade').options;
 const RhythmViewOptionsSheet=({value,onChange,onClose,onCopyPlay=null,closeLabel='閉じる'})=>{
   const v=value||DEFAULT_RHYTHM_SETTINGS;
   const [askCopy,setAskCopy]=useState(false);
   const set=(key,next)=>onChange({...v,[key]:next});
   const setFx=(key,next)=>{const fx={...(v.fx||{})};if(next==='AUTO')delete fx[key];else fx[key]=next;onChange({...v,fx});};
   const bright=(v.fx&&['70','40'].includes(v.fx.stageBright))?v.fx.stageBright:'AUTO';
+  const laneShade=(v.fx&&RHYTHM_VIEW_LANE_SHADE_CHOICES.some(([id])=>id===v.fx.laneShade))?v.fx.laneShade:'AUTO';
   const head='mt-3 mb-1 text-[16px] font-black text-cyan-100 first:mt-0';
   const sub='text-[11px] font-bold text-slate-400';
   const lamps='grid grid-cols-2 gap-2';
@@ -225,6 +227,8 @@ const RhythmViewOptionsSheet=({value,onChange,onClose,onCopyPlay=null,closeLabel
     {seg('laneGlow','レーンの光',RHYTHM_LANE_GLOW_LABELS)}
     {seg('stageEffect','背景の演出',RHYTHM_STAGE_EFFECT_LABELS)}
     {seg('stageBright','背景・MVの明るさ',RHYTHM_VIEW_BRIGHT_CHOICES,bright,id=>setFx('stageBright',id))}
+    {/* レーンの下地の濃さ(2026-12-21)。演奏の設定と同じ選び方。道の上だけ暗くする */}
+    {seg('laneShade','レーンの下地の濃さ',RHYTHM_VIEW_LANE_SHADE_CHOICES,laneShade,id=>setFx('laneShade',id))}
     <p className={`${sub} mt-1`} style={JA_WRAP_STYLE}>{jaWrap('MV鑑賞では明るさだけ効きます')}</p>
     {askCopy&&<ModalSheet title="演奏の設定を写しますか" onClose={()=>setAskCopy(false)} zIndex={MODAL_Z.dialog+6}
       footer={<><ModalSheetButton back onClick={()=>setAskCopy(false)}>キャンセル</ModalSheetButton><ModalSheetButton kind="go" data-rhythm-view-copy-ok onClick={()=>{setAskCopy(false);onCopyPlay();}}>写す</ModalSheetButton></>}>

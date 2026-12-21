@@ -929,6 +929,9 @@ const RHYTHM_FX_GROUPS = Object.freeze([['stage','背景'],['road','道'],['note
 const RHYTHM_FX_ITEMS = Object.freeze([
   {key:'stageBlur',group:'stage',label:'ジャケットのぼかし',weight:'m',options:[['AUTO','おまかせ'],['STRONG','強'],['WEAK','弱'],['NONE','なし']]},
   {key:'stageBright',group:'stage',label:'背景の明るさ',weight:'l',options:[['AUTO','おまかせ'],['100','100%'],['70','70%'],['40','40%']]},
+  // レーンの下地の濃さ(2026-12-21 社長「レーン上に絵があるとやっぱ見にくい」)。道の形の上にだけ暗い下地を敷く。背景の絵・演出はそのまま。
+  // 既定(AUTO)は「なし」= これまでと同じ見た目。保存は fx に laneShade を足すだけ(既存のキーは変えない)
+  {key:'laneShade',group:'stage',label:'レーンの下地の濃さ',weight:'l',options:[['AUTO','なし'],['LIGHT','うすい'],['NORMAL','ふつう'],['DARK','こい']]},
   {key:'searchlight',group:'stage',label:'サーチライト',weight:'m',options:RHYTHM_FX_ON_OFF},
   {key:'sparks',group:'stage',label:'光の粒',weight:'m',options:[['AUTO','おまかせ'],['MANY','多い'],['FEW','少ない'],['NONE','なし']]},
   {key:'laser',group:'stage',label:'レーザー',weight:'h',options:RHYTHM_FX_ON_OFF},
@@ -1017,6 +1020,7 @@ const RHYTHM_OPTION_CHOICE_HINTS = Object.freeze({
 const RHYTHM_FX_HELP = Object.freeze({
   stageBlur:'ライブ背景に敷く曲のジャケットを、どれだけぼかすかです。既定は「おまかせ」（これまでどおり「強」）。\n「なし」はジャケットをくっきり出します。判定・スコアは変わりません。',
   stageBright:'ライブ背景の明るさです。既定は「おまかせ」（これまでどおり100%）。ノーツが背景に紛れて見づらいときは下げてください。',
+  laneShade:'ノーツの通る道の上にだけ、半透明の暗い下地を敷きます。既定は「なし」（これまでどおり）。\n背景の絵や演出はそのままで、道の上だけノーツが見やすくなります。判定・スコアは変わりません。',
   searchlight:'左右から揺れるサーチライトを出すかです。既定は「おまかせ」（ライブ背景が「派手」「ライブ」で、演出量が「最小」でないときに出ます）。\n「出す」を選ぶと、ライブ背景・演出量・軽量モードに関係なく出ます。',
   sparks:'背景に舞う光の粒の量です。既定は「おまかせ」（サーチライトと同じときに出ます）。「少ない」は手前の粒だけにします。',
   laser:'「ライブ」の背景で、小節ごとに向きと色を変えて走るレーザーです。既定は「おまかせ」。\n絵を描くのが得意な専用の部分（GPU）が無い端末では出せません。1番重い演出の1つです。',
