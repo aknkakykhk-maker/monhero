@@ -278,7 +278,7 @@ const rhythmCreateStage3d=(gl,host)=>{
     quadBuf=buffer(new Float32Array([-1,-1,1,-1,-1,1,1,1]));
     const mesh=slabMesh();slabCount=mesh.length/7;slabBuf=buffer(mesh);
     instBuf=buffer(null);makeRoad();
-  }catch(e){host.restore();return null;}
+  }catch(e){host.restore();try{window.__mhStage3dError=String(e&&e.message||e).slice(0,400);}catch(_){}return null;}
   host.restore();
 
   // ── 1コマの状態 ──

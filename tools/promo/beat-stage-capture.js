@@ -145,6 +145,8 @@ const slowClock = () => {
   if (argv.includes('--node-band-steep')) await context.addInitScript(() => { window.MH_NODE_BAND_PROTO = 'steep'; });
   else if (argv.includes('--node-band')) await context.addInitScript(() => { window.MH_NODE_BAND_PROTO = true; });
   await context.addInitScript(seed(SONG));
+  // --local '<JSON>' … 撮るブラウザの保存値へそのまま入れる(文字の値だけ)。デバッグの印で出る試作を撮るとき(例: '{"mh_rhythm_stage3d_proto_v1":"on"}')
+  { const raw = JSON.parse(arg('local', '{}')); await context.addInitScript((v) => { for (const [k, x] of Object.entries(v)) localStorage.setItem(k, x); }, raw); }
   await context.addInitScript(eventStorySeed());
   const page = await context.newPage();
   const cdp = await context.newCDPSession(page);
