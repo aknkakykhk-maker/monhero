@@ -208,6 +208,7 @@ const monsucRankRowOf = ({
   if (!run || typeof run !== 'object') return null;
   if (!['done', 'lost'].includes(run.over) && run.retired !== true) return null;
   if (run.over === 'gameover') return null;
+  if (run.rankBeta === 4) return null;
   if (run.rankBeta === 3) {
     if (!monsucRankB3Ok(run)) return null;
   } else {

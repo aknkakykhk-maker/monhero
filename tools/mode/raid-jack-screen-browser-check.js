@@ -19,8 +19,8 @@ const http = require('http');
 const path = require('path');
 const fs = require('fs');
 
-// イベントの「閉幕とお礼」は終了の時刻に自動で流れる。既読にしておかないと会話で止まる
-const { eventStorySeed } = require(path.resolve(__dirname, '..', 'boot/quiet-boot-seed'));
+// 初回の物語・更新のお知らせ・ログイン報酬を既読にして、ジャックの前に重ならないようにする。
+const { quietBootSeed, updateNoticeSeed, loginBonusDoneSeed } = require(path.resolve(__dirname, '..', 'boot/quiet-boot-seed'));
 
 const root = path.resolve(__dirname, '..', '..');
 const PORT = 8993;
@@ -83,7 +83,9 @@ const check = (name, ok, detail = '') => { console.log(`${ok ? 'OK' : 'NG'}: ${n
       localStorage.setItem('mh_unlocked_monsters', JSON.stringify(['Mocchi', 'Mitarashi', 'Pixie', 'Mia', 'Pandora', 'Suezo']));
       localStorage.setItem('mh_rhythm_event_points_v1', JSON.stringify(250));
     });
-    await page.addInitScript(eventStorySeed());
+    await page.addInitScript(quietBootSeed());
+    await page.addInitScript(updateNoticeSeed());
+    await page.addInitScript(loginBonusDoneSeed());
     const posts = [];
     let bossDown = false;   // true にすると、大王(段階5)まで倒された状態の合計を返す
     // 通信を差し替えたので、ゲーム側の「自動操作では書き込まない」止めを外す(26-supabase.jsx)
@@ -444,7 +446,7 @@ const check = (name, ok, detail = '') => { console.log(`${ok ? 'OK' : 'NG'}: ${n
     check('画面が横にはみ出さない', size.s <= size.c + 1, `${size.s} / ${size.c}`);
     check('実行時エラーが出ない', errors.length === 0, errors.slice(0, 3).join(' | '));
   } catch (error) {
-    check('検査の実行', false, String(error && error.message || error).slice(0, 500));
+    check('検査の実行', false, String(error && error.message || error).slice(0, 1600));
   } finally {
     if (browser) await browser.close();
     server.close();

@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 2ca40c2df4c8004e
+// source-sha256: 7dac6d96db0124d8
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -39500,7 +39500,7 @@ const SB_HEADERS = {
   'apikey': SUPABASE_KEY,
   'Content-Type': 'application/json'
 };
-const SB_WRITE_RPCS = Object.freeze(['card_battle_pvp_report', 'rhythm_beat_rank_put', 'card_rank_put', 'card_deck_replay_put', 'card_cup_deposit', 'card_cup_join_pay', 'card_cup_claim', 'card_cup_prize_set', 'card_cup_cohost_invite', 'card_cup_cohost_answer', 'card_cup_cohost_remove', 'monsuc_rank_submit', 'monsuc_rank_submit_beta2', 'monsuc_rank_submit_beta3', 'xmas_novel_rank_submit', 'cloud_save_put', 'cloud_save_forget', 'cloud_handoff_put', 'cloud_handoff_take', 'beat_quest_rank_put']);
+const SB_WRITE_RPCS = Object.freeze(['card_battle_pvp_report', 'rhythm_beat_rank_put', 'card_rank_put', 'card_deck_replay_put', 'card_cup_deposit', 'card_cup_join_pay', 'card_cup_claim', 'card_cup_prize_set', 'card_cup_cohost_invite', 'card_cup_cohost_answer', 'card_cup_cohost_remove', 'monsuc_rank_submit', 'monsuc_rank_submit_beta2', 'monsuc_rank_submit_beta3', 'monsuc_rank_submit_beta4', 'xmas_novel_rank_submit', 'cloud_save_put', 'cloud_save_forget', 'cloud_handoff_put', 'cloud_handoff_take', 'beat_quest_rank_put']);
 const sbAutomationWriteBlocked = (url, method) => {
   try {
     if (typeof navigator === 'undefined' || navigator.webdriver !== true) return false;
@@ -163246,7 +163246,26 @@ const xmasArtFiles = {
   ichika09: 'images/xmas-special-2026/ichika/illust-09.webp',
   ichika10: 'images/xmas-special-2026/ichika/illust-10.webp',
   ichika11: 'images/xmas-special-2026/ichika/illust-11.webp',
-  ichika12: 'images/xmas-special-2026/ichika/illust-12.webp'
+  ichika12: 'images/xmas-special-2026/ichika/illust-12.webp',
+  ichika13: 'images/xmas-special-2026/ichika/illust-13.webp',
+  ichika14: 'images/xmas-special-2026/ichika/illust-14.webp',
+  ichika15: 'images/xmas-special-2026/ichika/illust-15.webp',
+  ichika16: 'images/xmas-special-2026/ichika/illust-16.webp',
+  ichika17: 'images/xmas-special-2026/ichika/illust-17.webp',
+  ichika18: 'images/xmas-special-2026/ichika/illust-18.webp',
+  ichika19: 'images/xmas-special-2026/ichika/illust-19.webp',
+  ichika20: 'images/xmas-special-2026/ichika/illust-20.webp',
+  ichika21: 'images/xmas-special-2026/ichika/illust-21.webp',
+  ichika22: 'images/xmas-special-2026/ichika/illust-22.webp',
+  ichika23: 'images/xmas-special-2026/ichika/illust-23.webp',
+  ichika24: 'images/xmas-special-2026/ichika/illust-24.webp',
+  ichika25: 'images/xmas-special-2026/ichika/illust-25.webp',
+  ichika26: 'images/xmas-special-2026/ichika/illust-26.webp',
+  ichika27: 'images/xmas-special-2026/ichika/illust-27.webp',
+  ichika28: 'images/xmas-special-2026/ichika/illust-28.webp',
+  ichika29: 'images/xmas-special-2026/ichika/illust-29.webp',
+  ichika30: 'images/xmas-special-2026/ichika/illust-30.webp',
+  ichika31: 'images/xmas-special-2026/ichika/illust-31.webp'
 };
 const xmasArt = name => xmasArtFiles[name];
 function xmasLab(scene) {
@@ -163299,7 +163318,14 @@ const xmasIchikaCgCuts = {
   3: [[20, 22, 'ichika03'], [103, 115, 'ichika04'], [280, 298, 'ichika05']],
   4: [[24, 34, 'ichika06'], [70, 84, 'ichika07'], [141, 153, 'ichika08'], [273, 284, 'ichika09']],
   5: [[39, 48, 'ichika10'], [111, 121, 'ichika11']],
-  6: [[47, 51, 'ichika12']]
+  6: [[47, 51, 'ichika12']],
+  7: [[231, 239, 'ichika13']],
+  8: [[268, 275, 'ichika14'], [340, 345, 'ichika15']],
+  9: [[72, 77, 'ichika16'], [176, 185, 'ichika17'], [269, 278, 'ichika18'], [293, 300, 'ichika19']],
+  10: [[43, 46, 'ichika20'], [46, 49, 'ichika21'], [49, 51, 'ichika22'], [51, 53, 'ichika23'], [204, 210, 'ichika24'], [212, 231, 'ichika25'], [346, 352, 'ichika26']],
+  11: [[49, 81, 'ichika27'], [127, 132, 'ichika28'], [132, 142, 'ichika29']],
+  12: [[249, 276, 'ichika30']],
+  14: [[28, 31, 'ichika31']]
 };
 const xmasIchikaSlots = [[17, 20], [216, 219], [268, 269], [85, 89], [343, 345], [104, 105], [167, 169], [332, 335], [30, 33], [243, 243], [152, 154], [200, 203], [106, 109], [53, 55]];
 function xmasIchikaFile(n, i) {
@@ -163375,6 +163401,7 @@ const XmasSpecial = ({
   const n = chapter + 1;
   const rows = book?.[chapter][1];
   const i = rows && line < rows.length ? line : 0;
+  const clearPortraits = !rows || i === rows.length - 1 || xmasPortraitSceneStarts[n]?.includes(i) || !xmasVisible(rows[i], n, progress);
   const [body, who, scene,, se] = rows?.[i] || [];
   const cg = xmasCuts[n]?.find(([a, b]) => i >= a && i <= b)?.[2] || xmasIchikaCgCuts[n]?.find(([a, b]) => i >= a && i < b)?.[2];
   const insertFile = reading && !cg ? xmasIchikaFile(n, i) : null;
@@ -163447,43 +163474,84 @@ const XmasSpecial = ({
       .fl-choices{display:grid;gap:10px;width:min(90%,340px);flex-shrink:0;text-align:center}
       .fl-frame{position:absolute;inset:0;overflow:hidden;z-index:-1}
       .fl-frame>img{width:100%;height:100%;object-fit:cover}
-      .fl-actor{position:absolute;bottom:17%;height:67%;aspect-ratio:2/3;left:48%;transform:translateX(-50%)}
-      .fl-actor>img,.fl-pet img{position:absolute;width:100%;height:100%;object-fit:contain}
-      .fl-pet{position:absolute;width:min(60vw,42vh);aspect-ratio:1;bottom:21%;right:-3%}
-      /* 立ち絵が増える段落だけ、本文と見出しの残りの高さを舞台に渡す。本文は元のボタンのまま。 */
+      /* 縦横とも一段の舞台。透過枠ではなく、絵の足元を同じ床の奥行に合わせる。 */
       .fl-cast-frame{display:contents}
       .fl-cast-frame>img{position:absolute;inset:0;z-index:-1}
-      .fl-guest-stage{pointer-events:none;display:grid;position:relative;isolation:isolate;flex:1;min-height:0;min-width:0;
-        width:100%;max-width:860px;align-self:center;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);
-        gap:2px 4px;padding:clamp(12px,3vh,30px) 2px 20px}
-      .fl-guest-stage[data-seats="1"]{grid-template-columns:1fr}
-      .fl-seat{min-width:0;min-height:0;position:relative;display:grid;place-items:center;container-type:size}
-      .fl-guest img{position:absolute;inset:0;width:100%!important;height:100%!important;object-fit:contain;object-position:center bottom;display:block;transform:none!important}
-      .fl-seat>.fl-actor,.fl-seat>.fl-pet{position:relative;inset:auto!important;transform:none!important;max-width:100%;max-height:100%}
-      .fl-seat>.fl-actor{width:100%;width:min(100cqw,66.667cqh);height:auto;aspect-ratio:2/3}
-      .fl-seat>.fl-pet{width:100%;width:min(100cqw,100cqh);height:auto;aspect-ratio:1}
-      .fl-seat>.fl-actor>img,.fl-seat>.fl-pet>img{inset:0}
+      .fl-guest-stage{pointer-events:none;display:flex;justify-content:center;position:relative;isolation:isolate;flex:1;min-height:0;min-width:0;
+        width:100%;max-width:780px;align-self:center;gap:clamp(0px,1vw,10px);padding:clamp(26px,6vh,58px) 3% var(--floor-gap,22px)}
+      .fl-guest-stage[data-floor="open"]{--floor-gap:17px}
+      .fl-guest-stage[data-floor="room"]{--floor-gap:13px}
+      .fl-guest-stage[data-floor="room"][data-seats="1"]{padding-right:24%}
+      .fl-guest-stage[data-floor="dining"][data-seats="1"]{padding-left:22%}
+      .fl-seat{min-width:0;min-height:0;height:100%;position:relative;flex:0 1 var(--slot,152px);container-type:size}
+      .fl-seat-human{--slot:224px}
+      .fl-seat-rabbit{--slot:140px}
+      .fl-seat-rabbit.fl-seat-grown{--slot:208px}
+      .fl-seat:nth-child(even){--depth:clamp(3px,1vh,9px)}
+      .fl-guest-stage[data-carry="mua"]>.fl-seat-human{--slot:156px}
+      .fl-guest-stage[data-carry="mua"]>.fl-seat-rabbit{--slot:44px;--rise:min(43cqh,132px);z-index:1}
+      .fl-guest-stage[data-carry="mua"]>.fl-seat-rabbit>.fl-figure{left:-34px;--size:78px;width:min(78px,23vmin,max(0px,100cqh - var(--rise,0px) - var(--depth,0px)))}
+      .fl-guest-stage[data-carry="golem"]{display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr)}
+      .fl-guest-stage[data-carry="golem"]>.fl-seat{grid-area:1/1}
+      .fl-guest-stage[data-carry="golem"]>.fl-guest>.fl-figure{--size:min(54vmin,204px)}
+      .fl-guest-stage[data-carry="golem"]>.fl-seat-human,.fl-guest-stage[data-carry="golem"]>.fl-seat-rabbit{--rise:min(65cqh,32vmin,122px);z-index:1}
+      .fl-guest-stage[data-carry="golem"]>.fl-seat-human>.fl-figure{left:calc(50% - 10vmin);--size:clamp(28px,9vmin,42px)}
+      .fl-guest-stage[data-carry="golem"]>.fl-seat-rabbit>.fl-figure{left:calc(50% + 10vmin);--size:clamp(40px,13vmin,54px)}
+      .fl-seat[data-ground="free"]{--rise:8cqh}
+      .fl-seat[data-ground="held"]{--rise:25cqh}
+      .fl-seat[data-ground="table"]{--rise:min(55cqh,clamp(48px,calc(46vh - 128px),265px))}
+      .fl-seat[data-ground="table"]>.fl-figure{--size:104px}
+      .fl-seat[data-ground="chair"]{--rise:clamp(28px,10vh,84px)}
+      .fl-seat[data-ground="lap"]{--rise:23cqh}
+      .fl-seat[data-ground="soar"]{--rise:min(68cqh,36vmin,175px);z-index:1}
+      .fl-seat>.fl-figure{position:absolute;left:50%;bottom:calc(var(--depth,0px) + var(--rise,0px));aspect-ratio:var(--ar,1);
+        width:min(100cqw,var(--size,100cqw),calc(max(0px,100cqh - var(--rise,0px) - var(--depth,0px))*var(--ar,1)));
+        transform:translate(-50%,var(--foot,0%))}
+      .fl-seat-human>.fl-figure{--ar:.666667;--foot:1%}
+      .fl-seat-rabbit>.fl-figure{--size:132px;--foot:5.8%}
+      .fl-seat-grown>.fl-figure{--ar:.666667;--size:176px;--foot:1%}
+      .fl-seat-dra>.fl-figure{--ar:1;--size:clamp(58px,19vmin,116px);--foot:7%}
+      .fl-seat[data-ground="held"]>.fl-figure{--size:100px}
+      .fl-actor>img,.fl-pet>img,.fl-guest-art img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center bottom;display:block}
+      .fl-actor>img:not(:first-child){inset:auto}
+      .fl-guest-art img{width:100%!important;height:100%!important;transform:none!important}
+      .fl-seat[data-ground="floor"]::before{content:"";position:absolute;bottom:calc(var(--depth,0px) - 6px);left:50%;
+        width:min(66%,84px);height:12px;transform:translateX(-50%);background:radial-gradient(ellipse,#080d1760,transparent 70%);pointer-events:none}
       .mh-flower .fl-cast-frame~button.fl-page,.mh-flower .fl-cast-frame~button.fl-page:active{flex:none;position:static;transform:none;overflow:visible}
       .fl-cast-frame~.fl-page:before{content:"";position:absolute;inset:0}
-      @media(orientation:portrait){
-        .fl-guest-stage[data-seats="3"]>.fl-seat:first-child{grid-column:span 2}
-      }
       @media(orientation:landscape){
-        .fl-guest-stage{grid-auto-flow:column;grid-template-columns:none;grid-auto-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);padding:3px min(7vw,60px) 16px}
+        .fl-frame>.fl-story-bg{object-position:var(--floor-frame,50% 94%)}
+        .fl-guest-stage{gap:clamp(12px,3vw,30px);padding-top:28px}
+        .fl-seat[data-ground="table"]{--rise:min(50cqh,22vh,86px)}
+        .fl-guest-stage[data-floor="room"][data-seats="1"]{padding-right:30%}
       }
-      @media(prefers-reduced-motion:no-preference){.fl-guest>img,.fl-guest>span{animation:flIn .2s ease-out}}
+      @media(orientation:portrait){
+        .fl-frame>.fl-story-bg{object-position:var(--portrait-frame,50% 50%)}
+        /* 手前の床が本文に隠れる背景だけ、立ち絵とは別に画角を床側へ寄せる。 */
+        .fl-frame>.fl-story-bg[data-floor="room"],.fl-frame>.fl-story-bg[data-floor="dining"],.fl-frame>.fl-story-bg[data-floor="hall"]{
+          height:calc(100% - var(--floor-pan,0px));mask-image:linear-gradient(#000 92%,transparent)
+        }
+        .fl-story-bg[data-floor="room"]{--floor-pan:clamp(64px,15vh,132px)}
+        .fl-story-bg[data-floor="dining"]{--floor-pan:clamp(28px,8vh,66px)}
+        .fl-story-bg[data-floor="hall"]{--floor-pan:clamp(14px,4vh,34px)}
+      }
+      @media(prefers-reduced-motion:no-preference){.fl-guest-art>img,.fl-guest-art>span{animation:flIn .2s ease-out}}
       .mh-flower .fl-page{flex:1;min-height:0;display:flex;align-items:end;justify-content:center;padding:0;background:none;border:0;box-shadow:none;transform:none}
       .fl-paper{width:min(100%,740px);background:linear-gradient(110deg,#101c38f7,#172f52ef);border:2px solid var(--ink,#94aed1);box-shadow:0 4px 10px #03061c88;border-radius:16px;padding:14px 18px;text-align:left;font-size:clamp(15px,4.2vw,18px);line-height:1.65;min-height:128px;text-shadow:0 1px 2px #000}
       .fl-paper b{display:table;color:#10162a;background:var(--ink);padding:2px 14px;border-radius:16px;font-size:13px;margin:-28px 0 9px;box-shadow:0 2px 4px #131d38}
       .fl-paper small{float:right;color:#ffdf9a}
       @media(orientation:landscape){
         .fl-cover{flex-direction:row;gap:14px}.fl-cover>img{width:63%;max-height:100%}.fl-choices{width:32%;gap:6px}
-        .fl-pet{right:18%;bottom:23%;width:52vh}.fl-actor{height:80%;left:40%;bottom:14%}
         .fl-paper{min-height:84px;padding:12px 16px;font-size:16px;line-height:1.5}
       }
     `), unsaved && React.createElement("div", {
     role: "alert"
-  }, "この端末にしおりを保存できません"), !hide && React.createElement("header", null, React.createElement("button", {
+  }, "この端末にしおりを保存できません"), (!hide || !cg && !showInsert) && React.createElement("header", {
+    "aria-hidden": hide || undefined,
+    style: hide ? {
+      visibility: 'hidden'
+    } : undefined
+  }, React.createElement("button", {
     onClick: () => reading ? setReading(false) : index ? setIndex(false) : onClose()
   }, "← ", reading || index ? '表紙' : 'イベント', "へ"), reading ? React.createElement(React.Fragment, null, React.createElement("span", null, book[chapter][0].split('「')[0]), i > 0 && React.createElement("button", {
     className: "fl-prev",
@@ -163531,7 +163599,8 @@ const XmasSpecial = ({
     who,
     body,
     cg,
-    hide
+    hide,
+    clearPortraits
   }), React.createElement("button", {
     className: 'fl-page' + (showInsert ? ' fl-has-insert' + (hide ? ' fl-insert-only' : '') : ''),
     "aria-label": hide ? '文章に戻る' : '次へ',
@@ -163548,10 +163617,12 @@ const XmasSpecial = ({
     alt: "",
     decoding: "async",
     onLoad: onInsertLoad
-  })), !hide && React.createElement("span", {
+  })), (!hide || !cg && !showInsert) && React.createElement("span", {
     className: "fl-paper",
     key: i,
+    "aria-hidden": hide || undefined,
     style: {
+      visibility: hide ? 'hidden' : undefined,
       '--ink': who.includes('心の声') ? '#ade5ff' : who === 'みゅあ' ? '#ffbdd7' : who ? '#fdd78a' : '#97b6d6'
     }
   }, React.createElement("small", null, i === rows.length - 1 ? '表紙へ' : '▼'), who && React.createElement("b", null, who.replace('*', '')), body))));
@@ -163740,10 +163811,40 @@ const xmasSpecialDraArt = (costume, mood) => {
   const d = typeof ASSISTANTS !== 'undefined' ? ASSISTANTS.find(a => a.id === 'dra') : null;
   return d ? assistantArtFile(`${d.imageDir}/${costume ? 'santa/' : ''}${d.imagePrefix}_${mood}.PNG`) : null;
 };
-const xmasGuestSpans = [null, [[32, 37, "Suezo"], [38, 82, "Golem"], [115, 125, "Illumine,Dreamy"]], [[26, 55, "Metalner"], [76, 78, "Metalner"], [119, 136, "Metalner"], [268, 293, "Metalner"], [314, 320, "Metalner"]], [[2, 5, "Iblis"], [6, 65, "Iblis,Ark"], [76, 99, "Ark,Iblis"], [198, 203, "Ark,Iblis"], [204, 238, "Iblis"], [243, 268, "Ark,Iblis"], [278, 278, "Iblis"], [291, 295, "Iblis"]], [[85, 152, "Suezo"], [161, 245, "Golem"], [253, 283, "Illumine,Dreamy"], [284, 352, "Illumine,Dreamy"]], [[12, 16, "Iblis"]], [[19, 26, "Metalner"], [117, 120, "Iblis"], [154, 181, "Iblis"], [183, 192, "Metalner,Iblis"], [238, 240, "Golem"], [395, 399, "Iblis"], [417, 426, "Iblis"], [427, 429, "Iblis,Metalner"]], [[7, 16, "Metalner"], [17, 17, "Iblis,Metalner"], [18, 24, "Metalner"], [29, 36, "Suezo"], [41, 42, "Suezo"], [60, 60, "Suezo"], [62, 72, "Illumine,Dreamy"], [105, 148, "Illumine,Dreamy"], [166, 167, "Iblis"], [194, 215, "Iblis"], [245, 250, "Iblis"]], [[8, 17, "Iblis"], [106, 137, "Iblis"], [225, 230, "Iblis"], [244, 247, "Iblis"], [307, 312, "Iblis"]], [[77, 81, "Iblis"], [82, 94, "Iblis"], [96, 105, "Iblis"], [140, 147, "Iblis"], [180, 184, "Dino"], [190, 210, "Dino"], [282, 294, "Dino"]], [[4, 23, "Dino"], [36, 42, "Dino"], [43, 45, "Illumine,Dino"], [46, 48, "Metalner,Dino"], [49, 50, "Orihime,Dino"], [51, 53, "KenshiMocchi,Dino"], [79, 80, "Ark"], [82, 86, "Illumine,Dino"], [87, 105, "KenshiMocchi,Dino"], [106, 112, "Dino"], [113, 117, "KenshiMocchi,Dino"], [118, 122, "Dino"], [123, 123, "Illumine,Dino"], [124, 125, "Orihime,Dino"], [133, 192, "Dino"], [196, 203, "Golem,Dino"], [204, 211, "Golem,Suezo"], [323, 323, "Orihime"], [325, 325, "KenshiMocchi"], [326, 326, "Metalner,Illumine"]], [[10, 19, "Dino"], [35, 38, "Dino,KenshiMocchi"], [39, 39, "Illumine,Orihime"], [40, 40, "Golem"], [52, 57, "Illumine"], [58, 64, "Metalner"], [65, 65, "KenshiMocchi,Dino"], [66, 72, "Golem"], [121, 131, "Golem,Dino"], [132, 144, "Suezo,Dino"], [145, 148, "Suezo,Dino"], [149, 154, "Dino"], [155, 162, "Golem,Dino"], [163, 177, "Dino"], [179, 182, "Dino"], [183, 185, "KenshiMocchi,Dino"], [191, 198, "Dino"], [204, 218, "Illumine,Dino"], [219, 224, "Orihime,Dino"], [225, 241, "Dino"], [250, 252, "Illumine,Dino"], [253, 258, "Orihime,Dino"], [259, 279, "Dino"], [280, 286, "Dino"], [287, 288, "KenshiMocchi,Dino"], [289, 290, "Illumine,Dino"], [291, 302, "Dino"], [303, 303, "KenshiMocchi"]], [[62, 75, "Ark"], [169, 203, "Iblis"], [214, 216, "Metalner"], [217, 225, "Dino"], [234, 236, "Golem"], [245, 246, "Iblis"], [269, 275, "Iblis"]], [[16, 18, "Iblis"], [34, 36, "Iblis"], [75, 112, "Iblis"], [113, 125, "Iblis"]], [[2, 30, "Ark"], [31, 43, "Ark"], [47, 53, "Ark"], [54, 60, "Ark"], [97, 100, "Ark"], [101, 109, "Ark"]]];
+const xmasGuestSpans = [null, [[32, 37, "Suezo"], [38, 82, "Golem"], [115, 125, "Illumine,Dreamy"]], [[26, 55, "Metalner"], [76, 78, "Metalner"], [119, 136, "Metalner"], [268, 293, "Metalner"], [314, 320, "Metalner"]], [[2, 5, "Iblis"], [6, 65, "Iblis,Ark"], [76, 99, "Ark,Iblis"], [198, 203, "Ark,Iblis"], [204, 238, "Iblis"], [243, 268, "Ark,Iblis"]], [[85, 152, "Suezo"], [161, 245, "Golem"], [253, 283, "Illumine,Dreamy"], [284, 352, "Illumine,Dreamy"]], [[12, 16, "Iblis"]], [[19, 26, "Metalner"], [117, 120, "Iblis"], [154, 181, "Iblis"], [183, 192, "Metalner,Iblis"], [238, 240, "Golem"], [395, 399, "Iblis"], [417, 426, "Iblis"], [427, 429, "Iblis,Metalner"]], [[7, 16, "Metalner"], [17, 17, "Iblis,Metalner"], [18, 24, "Metalner"], [29, 36, "Suezo"], [41, 42, "Suezo"], [60, 60, "Suezo"], [62, 69, "Illumine,Dreamy"], [105, 148, "Illumine,Dreamy"], [166, 167, "Iblis"], [194, 215, "Iblis"], [245, 250, "Iblis"]], [[8, 17, "Iblis"], [106, 137, "Iblis"], [225, 230, "Iblis"], [244, 247, "Iblis"], [307, 312, "Iblis"]], [[77, 81, "Iblis"], [82, 94, "Iblis"], [96, 105, "Iblis"], [140, 147, "Iblis"], [180, 184, "Dino"], [190, 210, "Dino"], [282, 294, "Dino"]], [[4, 23, "Dino"], [36, 42, "Dino"], [43, 45, "Illumine,Dino"], [46, 48, "Metalner,Dino"], [49, 50, "Orihime,Dino"], [51, 53, "KenshiMocchi,Dino"], [79, 80, "Ark"], [82, 86, "Illumine,Dino"], [87, 105, "KenshiMocchi,Dino"], [106, 112, "Dino"], [113, 117, "KenshiMocchi,Dino"], [118, 122, "Dino"], [123, 123, "Illumine,Dino"], [124, 125, "Orihime,Dino"], [133, 192, "Dino"], [196, 203, "Golem,Dino"], [204, 211, "Golem,Suezo"], [323, 323, "Orihime"], [325, 325, "KenshiMocchi"], [326, 326, "Metalner,Illumine"]], [[10, 19, "Dino"], [35, 38, "Dino,KenshiMocchi"], [39, 39, "Illumine,Orihime"], [40, 40, "Golem"], [52, 57, "Illumine"], [58, 64, "Metalner"], [65, 65, "KenshiMocchi,Dino"], [66, 72, "Golem"], [121, 131, "Golem,Dino"], [132, 144, "Suezo,Dino"], [145, 148, "Suezo,Dino"], [149, 154, "Dino"], [155, 162, "Golem,Dino"], [163, 177, "Dino"], [179, 182, "Dino"], [183, 185, "KenshiMocchi,Dino"], [191, 198, "Dino"], [204, 218, "Illumine,Dino"], [219, 224, "Orihime,Dino"], [225, 241, "Dino"], [250, 252, "Illumine,Dino"], [253, 258, "Orihime,Dino"], [259, 279, "Dino"], [280, 286, "Dino"], [287, 288, "KenshiMocchi,Dino"], [289, 290, "Illumine,Dino"], [291, 302, "Dino"], [303, 303, "KenshiMocchi"]], [[62, 73, "Ark"], [169, 203, "Iblis"], [214, 216, "Metalner"], [217, 225, "Dino"], [234, 236, "Golem"], [245, 246, "Iblis"], [269, 275, "Iblis"]], [[75, 112, "Iblis"], [113, 125, "Iblis"]], [[2, 30, "Ark"], [31, 43, "Ark"], [47, 53, "Ark"], [54, 60, "Ark"], [97, 100, "Ark"], [101, 109, "Ark"]]];
 function xmasGuestIds(n, i) {
   const span = xmasGuestSpans[n]?.find(([start, end]) => start <= i && i <= end);
   return span ? span[2].split(',') : [];
+}
+const xmasPortraitSceneStarts = [null, [0, 11, 96, 128], [0, 16], [0, 66, 240, 270, 302], [0, 9, 45, 84, 153, 247, 284, 353, 362], [0, 81, 145, 191, 226, 260, 283, 294], [0, 51, 59, 144, 193, 379], [0, 29, 68, 103, 156, 171, 216, 223, 230, 239], [0, 32, 105, 146, 231, 248, 307, 313, 322], [0, 28, 56, 77, 82, 95, 106, 125, 151, 211, 319], [0, 57, 81, 212], [0], [0, 35, 62, 74, 85, 99, 140, 161, 205, 247], [0, 11, 73], [0, 31, 44, 61, 74, 80, 97, 101, 114, 146, 158, 190, 206, 220]];
+const xmasRabbitOnScene = [null, [[0, 10], [128, 189]], [[18, 327]], [[68, 239], [270, 301], [306, 311]], [[0, 361]], [[0, 144], [260, 282], [294, 384]], [[0, 429]], [[0, 69], [105, 250]], [[0, 306], [308, 308], [313, 344]], [[28, 76], [151, 337]], [[0, 352]], [[0, 332]], [[0, 275]], [[73, 125]], [[3, 230]]];
+const xmasOffscreenSpeaker = {
+  1: [141],
+  2: [12],
+  3: [284, 285, 293],
+  14: [66, 70, 190, 199, 208, 210, 213]
+};
+const xmasGuestFoot = {
+  Ark: [1, 20.7],
+  Iblis: [1, 21.4],
+  Golem: [1, 9.9],
+  Suezo: [1, 10.7],
+  KenshiMocchi: [1, 4.5],
+  Metalner: [.63, 0],
+  Dino: [.83, 0],
+  Dreamy: [.70, 0],
+  Illumine: [.86, 0],
+  Orihime: [.87, 0]
+};
+function xmasRabbitGround(n, i) {
+  if (n === 4 && i >= 194 && i < 242) return 'held';
+  if (n === 5 && i >= 354 && i < 385 || n === 6 && i >= 51 && i < 84 || n === 8 && i >= 194 && i < 231 || n === 12 && i >= 3 && i < 35) return 'held';
+  if (n === 7 && i >= 173 && i < 216) return 'lap';
+  if (n === 6 && i >= 163 && i < 193) return 'chair';
+  if (n === 9 && i >= 61 && i < 77 || n === 14 && i >= 158 && i < 190) return 'table';
+  if (n === 11 && i >= 262 && i <= 263) return 'soar';
+  if (n === 11 && (i >= 11 && i <= 13 || i >= 45 && i <= 48 || i >= 265 && i < 280)) return 'free';
+  return 'floor';
 }
 function XmasIllustration({
   n,
@@ -163752,7 +163853,8 @@ function XmasIllustration({
   who,
   body,
   cg,
-  hide
+  hide,
+  clearPortraits
 }) {
   const costume = n === 6 && i >= 18 || n === 7;
   const cast = {
@@ -163769,22 +163871,27 @@ function XmasIllustration({
   const id = cast[who] || gesture?.[0];
   const moods = xmasSpecialExpressions[n] || {};
   const mood = gesture?.[1] || id && Object.keys(moods).find(key => moods[key].includes(i)) || 'normal';
-  const actor = who === 'イッサ博士' ? 'images/success/issa-hakase.png' : id === 'dra' ? xmasSpecialDraArt(costume, mood) : id ? assistantFullBodyImageOf(id + (costume ? '_santa' : ''), mood) : null;
+  const actor = clearPortraits || xmasOffscreenSpeaker[n]?.includes(i) ? null : who === 'イッサ博士' ? 'images/success/issa-hakase.png' : id === 'dra' ? xmasSpecialDraArt(costume, mood) : id ? assistantFullBodyImageOf(id + (costume ? '_santa' : ''), mood) : null;
   const bracelet = id === 'mua' && n >= 6 && !(n === 7 && i >= 239) && !(n === 8 && (i < 32 || i >= 231)) && !(n === 9 && i < 106);
   const bg = /意識/.test(scene) ? 'dark_void' : /屋外|研究所の外/.test(scene) ? 'xmas_snowfield_cliff' : /廊下/.test(scene) ? 'xmas_corridor_2f' : /研究所/.test(scene) ? 'lab' : /食卓/.test(scene) ? 'xmas_dining' : /みゅあの部屋/.test(scene) ? 'xmas_guest_room' : /大通り/.test(scene) ? 'monhero_plaza_evening' : /雪道/.test(scene) ? 'xmas_mountain_road' : /中庭|軒下|建物脇|物置前|玄関前/.test(scene) ? 'xmas_snowfield_dawn' : n === 1 || n === 6 || n === 7 || n === 8 && i > 230 ? 'xmas_hall_night' : 'xmas_hall_day';
   const [background, objectPosition] = bg === 'lab' ? xmasLab(scene) : ['images/story-bg/' + bg + '.jpg'];
   const form = n === 11 && i === 247 ? 'sword' : xmasForm(n, i);
   const small = form === 'halo' || form === 'flowers';
   const face = small && xmasSpecialRabbitFaces[n]?.find(([start, end]) => i >= start && i <= end)?.[2];
-  const rabbit = who.includes('心の声') || /うさぎ|みゅアーク/.test(body) || (n === 1 ? i < 11 || i >= 150 : n === 9 ? i < 77 || i >= 151 && i < 211 : n === 13 ? i >= 73 : n !== 10 || i > 210);
-  const guests = cg ? [] : xmasGuestIds(n, i).map(sp => ALL_PLAYER_MONSTERS[sp] || UPCOMING_MONSTER_DRAFTS[sp]).filter(mon => mon?.imgUrl);
-  const onStage = guests.length > 0;
-  const Stage = onStage ? 'div' : React.Fragment,
-    Seat = onStage ? 'div' : React.Fragment;
+  const rabbitCue = who.includes('心の声') || /うさぎ|みゅアーク/.test(body) || (n === 1 ? i < 11 || i >= 150 : n === 9 ? i < 77 || i >= 151 && i < 211 : n === 13 ? i >= 73 : n !== 10 || i > 210);
+  const rabbit = !clearPortraits && rabbitCue && xmasRabbitOnScene[n]?.some(([start, end]) => start <= i && i <= end);
+  const guests = cg || clearPortraits ? [] : xmasGuestIds(n, i).map(sp => ALL_PLAYER_MONSTERS[sp] || UPCOMING_MONSTER_DRAFTS[sp]).filter(mon => mon?.imgUrl);
   const seats = guests.length + Number(!!actor) + Number(rabbit);
-  const seatProps = onStage ? {
-    className: 'fl-seat'
-  } : {};
+  const onStage = !cg && seats > 0;
+  const floor = bg === 'dark_void' ? 'void' : bg === 'xmas_guest_room' ? 'room' : bg === 'xmas_dining' ? 'dining' : /snowfield|mountain_road|plaza/.test(bg) ? 'open' : bg === 'lab' ? 'lab' : 'hall';
+  const backdropStyle = {
+    '--portrait-frame': floor === 'dining' ? '86% 50%' : floor === 'room' ? '43% 50%' : objectPosition,
+    '--floor-frame': floor === 'room' ? '50% 100%' : floor === 'dining' ? '58% 100%' : floor === 'lab' ? /処置室/.test(scene) ? '56.6% 48%' : (objectPosition?.split(' ')[0] || '50%') + ' 80%' : undefined,
+    filter: 'brightness(.77)'
+  };
+  const actorGround = floor === 'void' || id === 'dra' ? 'free' : id === 'kiki' && n === 4 && i >= 222 && i < 242 ? 'held' : 'floor';
+  const rabbitGround = floor === 'void' ? 'free' : xmasRabbitGround(n, i);
+  const carrier = rabbit && rabbitGround === 'held' && (actor && id === 'mua' ? 'mua' : n === 4 && guests[0]?.id === 'Golem' ? 'golem' : undefined) || undefined;
   return React.createElement("div", {
     className: onStage ? 'fl-frame fl-cast-frame' : 'fl-frame'
   }, cg && !hide && React.createElement("div", {
@@ -163802,20 +163909,21 @@ function XmasIllustration({
       filter: n === 7 ? 'saturate(.58)' : 'none'
     }
   }) : React.createElement(React.Fragment, null, React.createElement("img", {
+    className: "fl-story-bg",
+    "data-floor": floor,
     src: background,
     alt: "",
-    style: {
-      objectPosition,
-      filter: 'brightness(.77)'
-    }
-  }), React.createElement(Stage, onStage ? {
-    className: 'fl-guest-stage',
-    'data-seats': seats
-  } : {}, actor && React.createElement(Seat, seatProps, React.createElement("div", {
-    className: "fl-actor",
-    style: {
-      left: rabbit ? '34%' : '50%'
-    }
+    style: backdropStyle
+  }), onStage && React.createElement("div", {
+    className: "fl-guest-stage",
+    "data-seats": seats,
+    "data-floor": floor,
+    "data-carry": carrier
+  }, actor && React.createElement("div", {
+    className: 'fl-seat fl-seat-human' + (id === 'dra' ? ' fl-seat-dra' : ''),
+    "data-ground": actorGround
+  }, React.createElement("div", {
+    className: "fl-figure fl-actor"
   }, React.createElement("img", {
     src: actor,
     alt: ""
@@ -163823,29 +163931,39 @@ function XmasIllustration({
     src: xmasArt('bracelet'),
     alt: "",
     style: xmasSpecialBraceletStyle(costume, mood)
-  }))), rabbit && React.createElement(Seat, seatProps, React.createElement("div", {
-    className: small ? 'fl-pet' : 'fl-actor',
-    style: actor ? {
-      left: '72%',
-      transform: 'translateX(-50%)'
-    } : {
-      left: '50%',
-      transform: 'translateX(-50%)'
-    }
+  }))), rabbit && React.createElement("div", {
+    className: 'fl-seat fl-seat-rabbit' + (small ? '' : ' fl-seat-grown'),
+    "data-ground": rabbitGround
+  }, React.createElement("div", {
+    className: 'fl-figure ' + (small ? 'fl-pet' : 'fl-actor'),
+    style: form === 'sword' ? {
+      '--foot': '2.1%'
+    } : undefined
   }, React.createElement("img", {
     key: form,
     src: xmasArt(form),
     alt: ""
   }), small && face && React.createElement(XmasSpecialRabbitFace, {
     face: face
-  }))), guests.map(mon => React.createElement("div", {
-    key: mon.id,
-    className: "fl-seat fl-guest",
-    "data-xmas-guest": mon.id
-  }, React.createElement(DexMonsterArt, {
-    mon: mon,
-    alt: mon.name
-  }))))));
+  }))), guests.map(mon => {
+    const [ar, foot] = xmasGuestFoot[mon.id] || [1, 0];
+    const ground = floor === 'void' || /^(Illumine|Orihime)$/.test(mon.id) ? 'free' : 'floor';
+    return React.createElement("div", {
+      key: mon.id,
+      className: "fl-seat fl-guest",
+      "data-xmas-guest": mon.id,
+      "data-ground": ground
+    }, React.createElement("div", {
+      className: "fl-figure fl-guest-art",
+      style: {
+        '--ar': ar,
+        '--foot': foot + '%'
+      }
+    }, React.createElement(DexMonsterArt, {
+      mon: mon,
+      alt: mon.name
+    })));
+  }))));
 }
 const xmasSpecialScore = {
   cover: "original_title",
@@ -320441,8 +320559,9 @@ const msxR3Retire = async (run, s, ev, assists, debug) => {
   if (!metaDone) {
     meta = msxR3AddWon(meta, s);
     meta.retired += 1;
+    const b4 = s.rankBeta === 4;
     const best = msxR3Obj(meta.best[s.species]) ? meta.best[s.species] : null;
-    if (!best || !(best.power >= ev.power)) meta.best = {
+    if (!b4 && (!best || !(best.power >= ev.power))) meta.best = {
       ...meta.best,
       [s.species]: {
         power: ev.power,
@@ -320451,20 +320570,22 @@ const msxR3Retire = async (run, s, ev, assists, debug) => {
       }
     };
     const best3Prev = msxBest3Norm(meta.best3);
-    meta.best3 = msxBest3Add(best3Prev, {
-      id: run.id,
-      power: ev.power,
-      rank: ev.rank,
-      species: s.species,
-      nick: run.nick || '',
-      at: Date.now()
-    });
-    best3 = {
-      prev: best3Prev,
-      next: meta.best3,
-      place: meta.best3.findIndex(e => e.id === run.id),
-      power: ev.power
-    };
+    if (!b4) {
+      meta.best3 = msxBest3Add(best3Prev, {
+        id: run.id,
+        power: ev.power,
+        rank: ev.rank,
+        species: s.species,
+        nick: run.nick || '',
+        at: Date.now()
+      });
+      best3 = {
+        prev: best3Prev,
+        next: meta.best3,
+        place: meta.best3.findIndex(e => e.id === run.id),
+        power: ev.power
+      };
+    }
     meta.titles = Array.from(new Set([...(meta.titles || []), ...(Array.isArray(s.titles) ? s.titles : [])])).slice(0, 200);
     const seed = ids0 || box.mons.filter(m => m.raised !== false && typeof m.id === 'string').map(m => m.id);
     meta.retiredIds = Array.from(new Set([...seed, run.id])).slice(-300);
@@ -334327,6 +334448,7 @@ const monsucRankRowOf = ({
   if (!run || typeof run !== 'object') return null;
   if (!['done', 'lost'].includes(run.over) && run.retired !== true) return null;
   if (run.over === 'gameover') return null;
+  if (run.rankBeta === 4) return null;
   if (run.rankBeta === 3) {
     if (!monsucRankB3Ok(run)) return null;
   } else {
