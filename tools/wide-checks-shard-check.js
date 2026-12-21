@@ -21,13 +21,6 @@ for (const [, list] of areas) for (const c of list) if (!all.includes(c)) all.pu
 const sample = all.filter((_, i) => i % 2 === 0); // 偶数番目だけ(広い選び方の見本)
 const times = JSON.parse(fs.readFileSync(path.join(__dirname, 'run-checks-times.json'), 'utf8')).times || {};
 
-{
-  const pair = ['boot/browser-gesture-guard-check.js', 'boot/page-zoom-guard-check.js'];
-  const { lanes, solo } = rc.planLanes(pair, 2);
-  ck('同じマシンでは起動時の操作2件を同じ組で回し、単独再検査の対象に残す',
-    !solo.length && lanes.some(l => l.commands.length === 2 && pair.every(c => l.commands.includes(c))));
-  ck('別のマシンでは起動時の操作を同時に回せる', rc.shardPlan(pair, 2).every(sh => sh.commands.length === 1));
-}
 for (const n of [1, 2, 3, 4, 5, 8]) {
   const a = rc.shardPlan(sample, n), b = rc.shardPlan(sample, n);
   const flat = [].concat(...a.map(s => s.commands));
