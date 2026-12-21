@@ -32,8 +32,8 @@
 
 - **編集元は `monster-hero/src/parts/*.jsx`**(`parts.json` の順に連結する)。`monster-hero/src/game-system.jsx` は
   parts を連結した生成物、`monster-hero/game-system.compiled.js` はそれを変換した配信物で、どちらも
-  **`node tools/build.js` だけで生成する**。game-system.jsx を直接編集してしまった場合も、parts 側が未変更なら
-  `build.js` が parts へ書き戻す(両方が別々に変わっていれば止まるので、`--from-parts` か parts の戻しで解決する)。
+  **`node tools/build.js` だけで生成する**。ゲーム側の HTML の編集元は `tools/site-source.html`。
+  確認には生成した `monster-hero/index.html` を使う。直接編集しても次のビルドで上書きされる。
   検査ツールは今までどおり連結後の `game-system.jsx` を読む。正規ビルド不能時は Bun や別の Babel などで代替生成せず、
   未完了として扱う。`src` だけが更新された状態を配信可能・完了扱いにせず、変更後は正規ビルドで
   生成物を同期して `node tools/build.js --check` を通す。
@@ -76,7 +76,7 @@ node tools/run-checks.js --area battle,masu     # 触った領域のフォルダ
 `npm ci` が 403 になる場合は、まずエラーになった URL と `npm config list` を記録します。
 Codex クラウドの通信ポリシーによる 403 は、レジストリ変更、認証情報の追加、Bun 等への置換で
 回避しません。依存がないため正規ビルドできない場合でも、独立して安全性を確認できる編集元の実装と
-コミットまでは行い、Codex 標準の Push / PR フローへ進めます。その PR は未同期の生成物を含むため
+コミットまでは行い、Codex 標準の Push / PR フローへ進めます。その PR は正規ビルドが未確認のため
 **配信可能・完了ではありません**。依存を利用できる環境で `node tools/build.js` を実行して生成物を同期し、
 `node tools/build.js --check` が成功してから `main` へマージします。別の変換器で生成物を作ってはいけません。
 
@@ -91,7 +91,7 @@ Codex クラウドの通信ポリシーによる 403 は、レジストリ変更
 
 1. `node tools/build.js` で日時を揃え、配信用 JavaScript を生成する。
 2. 関連テストと `node tools/build.js --check` を通す。
-3. `BUILD_DATE`、`version.json`、更新履歴の最新リリース日時が同じであることを確認する（`node tools/build.js` が自動更新するため手入力しない）。
+3. 更新のお知らせと `version.json` の日時が同じことを確認する。確定した版では配信対象を更新したコミットの時刻を使う。更新履歴の日時はビルドでは書き換わらない。
 4. `monster-hero/data/changelog.js` の先頭へ利用者向け変更内容を追記してから再度ビルドする。
    新モード、新難易度、新機能、新モンスター、マーケット新商品、重要な仕様変更は更新履歴の対象とし、
    デバッグ限定変更や内部修正は掲載しない。新モード・主要新機能・マーケット新商品には `assistantNotice` も付け、
@@ -102,15 +102,15 @@ Codex クラウドの通信ポリシーによる 403 は、レジストリ変更
    `node tools/help-guide-check.js` / `node tools/help-render-check.js` で更新漏れを検出できる。
 6. 差分を再確認し、依頼された場合にコミット、プッシュ、PR 作成を行う。
 
-GitHub Actions（`.github/workflows/compiled-check.yml`）は、**コミット済みの
-`monster-hero/game-system.compiled.js` をそのまま GitHub Pages へ配信します**。
-CI 側でビルドし直さないため、`node tools/build.js` を忘れたままコミットすると
-`node tools/build.js --check` で落ち、公開もされません（配信物とリポジトリの中身を必ず一致させるための意図的な作りです）。
+GitHub Actions（`.github/workflows/compiled-check.yml`）で編集元から配信物を作り、
+独立に作った物との照合、更新時刻、正規ビルドの検査を経て公開します。手元で動かす場合も
+取り寄せた直後に `node tools/build.js` を実行します。従来の作業枝の移行や照合の手順は
+[配信物を組み立てて検査する](docs/rules/SITE_BUILD.md) にあります。
 
 手元に Node 環境が無い状態（モバイルから GitHub の Web UI で編集した場合など）で
 `node tools/build.js` を実行できないときは、Actions の
 **ビルドと検査（手動実行）**（`.github/workflows/build-and-check.yml`）を対象の作業ブランチで
-実行してください。生成物の再生成と、CI と同じ検査、差分があればコミットまで行います。
+実行してください。配信物を組み立て、検査と全件照合を行います。生成物は記録しません。
 この用途のために使い捨てのワークフローを新しく作ることは禁止です（[`AGENTS.md`](AGENTS.md) 参照）。
 
 ## 6. Git / GitHub 運用

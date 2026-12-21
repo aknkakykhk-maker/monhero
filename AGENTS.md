@@ -38,7 +38,7 @@ ChatGPT・Codex・Claude Code のどれで作業しても、ここは同じ手�
 - **変更のたびに新しいymlを作らない。** 「1回だけパッチを当てる」ための使い捨てワークフロー
   (`*-once.yml` / `_tmp_*.yml` / `apply-*.yml` など)を追加しない。
 - ワークフローが失敗したら、別名のymlを作り直さない。同じワークフローを直すか、押し直す。
-- ワークフロー自身に `git commit` と `git push` をさせるのは `build-and-check.yml` の生成物コミットだけにする。
+- PR・手動・公開のビルドでは、作った配信物をコミットしたり作業枝に書き戻したりしない。
   例外: `compiled-check.yml` の `tidy-branches` は、main に含まれた枝と、`.github/branch-delete-list.tsv` に載せた枝(頭のコミットが一覧の印と同じ物だけ)を消すためだけに push(削除)する(社長 2026-12-03。一覧は中身を見て「消してよい」と決めた枝を載せ、消し終えたら次の PR で空にする。2026-12-03 の一度きりの枝の片づけ `branch-cleanup-once.yml` も社長の許可による例外で、使ったあと取り除いた)。
   `on: push` で起動して自分でpushする構成は、起動が連鎖して回数が読めなくなるため作らない。
 - **既存の2つのワークフローの `on:` 条件を一時的に書き換えて使わない。** 新しいymlを作らずに
@@ -56,10 +56,9 @@ ChatGPT・Codex・Claude Code のどれで作業しても、ここは同じ手�
 
 ### モバイルから編集するとき
 
-- Web UIでソースだけを編集すると、配信用の `game-system.compiled.js` が古いまま残る。
-  そのままではCIの `node tools/build.js --check` で必ず落ちる。
-- そのときは Actions → **ビルドと検査（手動実行）** → Run workflow を、対象の作業ブランチで実行する。
-  生成物の再生成とコミットまで自動で行う。新しいワークフローを書く必要はない。
+- Web UIでは編集元を変更する。ゲームのHTMLは `tools/site-source.html`、画面の部品は `monster-hero/src/parts/` にある。
+- Actions → **ビルドと検査（手動実行）** → Run workflow から対象の作業枝で組み立てと検査を実行できる。
+  従来の「コミットする」欄の設定にかかわらず、作業枝には書き戻さない。通常のPRの検査もすべて行う。
 - ビルドと検査が必要な変更は、Node環境を持つ Claude Code で行ってもよい。
 
 ### ブランチ
@@ -101,28 +100,22 @@ ChatGPT・Codex・Claude Code のどれで作業しても、ここは同じ手�
 > 来るので、「報告して止まってよい場面」に見えてしまうのが原因。見えるだけで、そうではない。
 > 放置されたPRは、次に誰かが気づくまでmainへ入らない。
 
-**まず起きないようにする。** PRを作る直前に `node tools/merge-main.js` で main を取り込んでおく。
-これだけでほとんど起きなくなる（残るのは、その数十秒の間に別の作業がマージしたときだけ）。
-
-**起きたときの手順も同じ道具。** ぶつかるのはほぼ毎回**ビルドの生成物**で、中身の競合ではない。
-セッションを2つ同時に走らせていると、直している場所がまったく別でも必ずぶつかる。
-手で直すと、ぶつかりの印(`<<<<<<<` など)が残ったままコミットしたり、更新履歴の閉じ括弧を落としたりする
-(2026-10-23 に両方起きた)ので、**手で `checkout --theirs` しない。道具に任せる。**
+**順番が来たら** `node tools/merge-main.js` で最新の main を取り込む。
+手書きの原稿や更新履歴がぶつかったら両方の内容を確認する。片方のファイルで上書きしない。
+移行前の枝は先に [旧方式の作業枝に取り込む場合](docs/rules/SITE_BUILD.md) を読む。
 
 ```
-node tools/merge-main.js            # fetch → merge → 生成物は main 側を取って build.js で作り直す → 確かめてコミット
-# 止まったら(parts・data の中身の競合): 知らされたファイルを手で直して git add し、
+node tools/merge-main.js            # 取り込み → 再生成 → 検査 → コミット
+# 止まったら、編集元の競合を解いて git add し、
 node tools/merge-main.js --continue
 # やめるなら git merge --abort
 ```
 
 道具がやること(`tools/merge-main.js` の冒頭に全部書いてある):
 
-- 生成物(game-system.jsx・game-system.compiled.js・version.json・tailwind.css・asset-manifest.json・
-  assistant-chat-digest.json)は main 側を取り、最後に `node tools/build.js` で parts・data から作り直す
-- `index.html` は手で書く CSS も入っているので、丸ごと main 側は取らない。ぶつかりが build.js の書き込む数値
-  (読み込むファイルの大きさ・`GAME_BUILD`・`?v=`)の行だけのときに限ってこちら側を取り、ほかは止まる
-  (2026-10-24。以前は丸ごと main 側を取っていて、ぶつかっていないこちらの CSS まで消えた)
+- ゲーム側の HTML の正本は `tools/site-source.html`。手書きの CSS・処理の競合は担当が両方を確認して解く。
+- 取り寄せたあとは `node tools/build.js` で配信物を作り直す。自動生成する本体・CSS・ゲーム側の HTML・版などは記録しない。
+  旧方式の枝との統合は [配信物の移行手順](docs/rules/SITE_BUILD.md) で原稿を照合し、先端で再検査する。
 - `10-core.jsx` は、ぶつかりが `BUILD_DATE` の1行だけのときに限ってこちら側を取る(build.js が付け直す)
 - 更新履歴(`data/changelog.js`)は、こちらが先頭に足した項目を、main 側の並びの日時の合う所へ差し込む。
   main 側の並びは動かさない。こちらが先頭以外も書き換えていたら止まる(両方の項目を残し、新しい順に並べる)

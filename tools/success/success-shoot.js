@@ -128,6 +128,10 @@ const makeRun = async (kind) => {
   //   M3A = 持ち物に育成中の物を全部並べた所 / S4L = 持ちこみで升目を押した所。名前の折れは S4・M3 で全サイズ見張っている
   const OPT_IN = ['LN1', 'LN2', 'LN3', 'LN4', 'PD1', 'PD2', 'PD3', 'PD4', 'PM1', 'PM2', 'T1X', 'S0D', 'M3A', 'S4L', 'S4E', 'BF2', 'SQE', 'SQT', 'SQV', 'UK3', 'UK3N', 'TV3', 'TV3P4b']; // UK3・UK3N … 「受け継ぐもの」β3 の試しの第3話(r1119-005)・TV3・TV3P4b … 今の第3話「技を覚えた!」(まとめの札・弾ける拍で親密度の行に重ならないか)
   const SHOTS = only.length ? SHOTS_ALL.filter(([n]) => only.includes(n)) : SHOTS_ALL.filter(([n]) => !OPT_IN.includes(n));
+  // SHOT_PART=1/2 … 場面を n 組に分けた i 組目だけ撮る(順に1つおき)。success-layout-check が1つの大きさを2つの子で同時に回して、
+  //   1本の検査を上限(900秒)の8割に収めるため(2026-12-21)。全部の組を足すと、分けないときと同じ場面になる。名指し(SHOT_ONLY)のときは使わない
+  const part = /^(\d+)\/(\d+)$/.exec(process.env.SHOT_PART || '');
+  if (part && !only.length) { const [i, n] = [Number(part[1]), Number(part[2])]; for (let k = SHOTS.length - 1; k >= 0; k--) if (k % n !== i - 1) SHOTS.splice(k, 1); }
   try {
     const page0 = await browser.newPage({ viewport: { width: 390, height: 844 } });
     for (const [w, h, tag, fscale] of sizes) {
@@ -208,7 +212,7 @@ const makeRun = async (kind) => {
             if (st === 'friendtab') { const b = [...document.querySelectorAll('button')].find((x) => /フレンド/.test(x.innerText || '') && /まで|体/.test(x.innerText || '')); if (b) b.click(); return !!b; } // 枠を選ぶ画面の「🤝 フレンド」のタブ
             if (st === 'tabassist') { const b = document.querySelector('[data-msx-detail-btab="assist"]'); if (b) b.click(); return true; } // 詳細の「アシスト」のタブ(無ければそのまま)
             if (st === 'tabtech') { const mo = document.querySelector('[data-msx-asd-more]'); if (mo) { mo.click(); await new Promise((ok) => setTimeout(ok, 200)); } const b = [...document.querySelectorAll('button,[role=tab]')].find((x) => (x.innerText || '').trim() === '技'); if (b) b.click(); return !!b; } // 詳細の「技」のタブ
-            if (st === 'fpdetail' || st === 'fpdetail2') { const r = document.querySelectorAll('[data-msx-fp-row]')[st === 'fpdetail2' ? 1 : 0]; if (!r) return false; if (!r.classList.contains('on') && !document.querySelector('[data-msx-fp-detail="' + r.getAttribute('data-msx-fp-row') + '"]')) r.click(); let d = null; for (let i = 0; i < 15 && !d; i++) { await new Promise((ok) => setTimeout(ok, 150)); d = document.querySelector('[data-msx-fp-detail]'); } if (d) d.click(); return !!d; } /* 札の「効果・詳細」が出るまで待つ(重いときは 150ms で出ず落ちた・2026-12-08) */ // 2 = 2人目(アシストが外れる子) // フレンドから借りる札の「効果・詳細」
+            if (st === 'fpdetail' || st === 'fpdetail2') { let r = null; for (let i = 0; i < 20 && !r; i++) { r = document.querySelectorAll('[data-msx-fp-row]')[st === 'fpdetail2' ? 1 : 0]; if (!r) await new Promise((ok) => setTimeout(ok, 150)); } /* フレンドの一覧は読み込みを待ってから出る。行が出るまで最大3秒待つ(重いときに行の前で落ちた・2026-12-21) */ if (!r) return false; if (!r.classList.contains('on') && !document.querySelector('[data-msx-fp-detail="' + r.getAttribute('data-msx-fp-row') + '"]')) r.click(); let d = null; for (let i = 0; i < 15 && !d; i++) { await new Promise((ok) => setTimeout(ok, 150)); d = document.querySelector('[data-msx-fp-detail]'); } if (d) d.click(); return !!d; } /* 札の「効果・詳細」が出るまで待つ(重いときは 150ms で出ず落ちた・2026-12-08) */ // 2 = 2人目(アシストが外れる子) // フレンドから借りる札の「効果・詳細」
             if (st === 'asdcard') { const d = document.querySelector('[data-msx-assist-detail] [data-msx-assist-card][role=button]'); if (d) d.click(); return !!d || !!document.querySelector('[data-msx-assist-detail] [data-msx-assist-card]'); } // 上限・効く場面はたたまず最初から出す(r1119-033 窓-01)。押せる札が無くても札があれば進む
             if (st === 'partyopen') { const d = document.querySelector('[data-msx-party-open]'); if (d) d.click(); return !!d; } // 編成の列を押して7体の一覧の窓(r1119-069)
             if (st === 'cmtap') { const d = document.querySelector('[data-msx-cm]'); if (d) d.click(); return !!d; }
@@ -602,6 +606,12 @@ const makeRun = async (kind) => {
               for (let a = el.parentElement; a && a !== document.body; a = a.parentElement) {
                 const c = getComputedStyle(a); if (c.overflowY === 'visible' && c.overflowX === 'visible') continue;
                 const q = a.getBoundingClientRect(); r.top = Math.max(r.top, q.top); r.bottom = Math.min(r.bottom, q.bottom); r.left = Math.max(r.left, q.left); r.right = Math.min(r.right, q.right);
+              }
+              // 横画面の下の帯(.v-ft)は送り箱の中に貼りつけてある(position:sticky)ので、上の送り箱の切り取りでは除けない。
+              //   帯の裏に隠れているだけの所も、上と同じく押せる所ではないので数えない(2026-12-21 イッサ博士の札・横667)
+              for (const ft of document.querySelectorAll('.msx .v-ft')) {
+                if (ft.contains(el) || getComputedStyle(ft).position !== 'sticky') continue;
+                const f = ft.getBoundingClientRect(); if (f.left < r.right && f.right > r.left && f.top < r.bottom && f.top > r.top) r.bottom = Math.min(r.bottom, f.top);
               }
               r.width = r.right - r.left; r.height = r.bottom - r.top; if (!vis(r)) continue;
               // 真ん中が押せるボタンだけを見る(窓の裏に隠れたボタンは数えない)

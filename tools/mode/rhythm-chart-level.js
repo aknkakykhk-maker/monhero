@@ -587,6 +587,7 @@ const loadRuntimeSongs=()=>{
     RHYTHM_PLAY_DIFFICULTIES:typeof RHYTHM_PLAY_DIFFICULTIES!=='undefined'?RHYTHM_PLAY_DIFFICULTIES:RHYTHM_DIFFICULTIES,
     RHYTHM_PROTO_SONGS:typeof RHYTHM_PROTO_SONGS!=='undefined'?RHYTHM_PROTO_SONGS:[],
     RHYTHM_HELL_CHARTS:typeof RHYTHM_HELL_CHARTS!=='undefined'?RHYTHM_HELL_CHARTS:{},
+    eclipseSlopeFor:typeof rhythmEclipseSlopeFor==='function'?rhythmEclipseSlopeFor:null,
     // 付け直す前の Lv. の控え(2026-12-10 r1210-090・判定と相棒が使う)。前の Lv. を前提に作った譜面の決まりを見る検査も使う
     chartJudgeLevel:typeof rhythmChartJudgeLevel==='function'?rhythmChartJudgeLevel:null,
     // 刻みの時刻(ゲームの rhythmChartTickCount と同じ数え方)。HELL の試作の枠(〜_hell_debug)は元の曲の拍で数える
