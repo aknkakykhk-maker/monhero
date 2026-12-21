@@ -392,13 +392,13 @@ const MSX_R3_CSS = `
 .msx .r3-done-t .t i{font-style:normal;font-size:10px;font-weight:700;color:#cbd5e1;white-space:nowrap}
 .msx .r3-done .bx{margin-top:7px;padding-top:6px;border-top:1px dashed #3b3566;text-align:center;font-size:12px;font-weight:700;color:#e2e8f0;white-space:nowrap}
 .msx .r3-done .bx b{font-size:15px;color:#f9a8d4}
-.msx .v-ft.r3-done-ft{height:auto;min-height:64px}
+.msx .v-ft.r3-done-ft{height:52px}
 .msx .v-ft.r3-done-ft button,.msx .v-ft.r3-done-ft button.go{flex:1 1 0;height:40px;padding:0 4px;font-size:13px;display:flex;align-items:center;justify-content:center;overflow:hidden}
 .msx .v-ft.r3-done-ft button:not(.go){background:#2b3348;border:1px solid #475569;color:#e2e8f0}
 .msx.s320 .r3-done-band b{font-size:28px}
 .msx.s320 .r3-done-t .t{height:58px}.msx.s320 .r3-done-t .t b{font-size:19px}.msx.s320 .r3-done-t .t.gd b{font-size:24px}.msx.s320 .r3-done-t .t.gd .st{font-size:14px}.msx.s320 .r3-done-t .t.rk.w b{font-size:13px}
 .msx.s320 .v-ft.r3-done-ft button,.msx.s320 .v-ft.r3-done-ft button.go{font-size:12px}
-.msx.land .r3-done-band b{font-size:26px}.msx.land .r3-done-t .t{height:56px}.msx.land .r3-done-t .t b{font-size:19px}.msx.land .r3-done-t .t.gd b{font-size:24px}.msx.land .v-ft.r3-done-ft{height:auto}.msx.land .v-ft.r3-done-ft button,.msx.land .v-ft.r3-done-ft button.go{height:34px}
+.msx.land .r3-done-band b{font-size:26px}.msx.land .r3-done-t .t{height:56px}.msx.land .r3-done-t .t b{font-size:19px}.msx.land .r3-done-t .t.gd b{font-size:24px}.msx.land .v-ft.r3-done-ft{height:44px}.msx.land .v-ft.r3-done-ft button,.msx.land .v-ft.r3-done-ft button.go{height:34px}
 /* アシスト能力を取る画面(2026-12-06 r1206-014 案A): 上にポイントの帯と取った物の枠 → 押した1つの大きな札 → 色つきの4つのタブ → 3列の升。
    縦は1列に積み、升だけが送れる。横持ちは左にポイントと大きな札・右にタブと升 */
 .msx .r3 .ap{flex:1 1 0;min-height:0;display:flex;flex-direction:column;gap:6px;margin-top:6px}
@@ -824,9 +824,6 @@ const msxR3BoxMonOf = (run, s, ev, assists, parent) => ({
   paid: true,
   over: s.over || 'done',
   assists: msxR3AssistsToSave(assists),
-  ...(s.rankBeta === 4 ? {
-    rankBeta: 4
-  } : {}),
   ...(typeof run.scn === 'string' && /^[a-z]{1,16}$/.test(run.scn) ? {
     scn: run.scn
   } : {}),
@@ -865,13 +862,6 @@ const msxBest3Norm = raw => (Array.isArray(raw) ? raw : []).filter(e => msxR3Obj
   at: Number.isFinite(e.at) ? e.at : 0
 })).filter((e, i, a) => a.findIndex(x => x.id === e.id) === i).sort((a, b) => b.power - a.power || a.at - b.at).slice(0, 3);
 const msxBest3Add = (list, e) => msxBest3Norm([...msxBest3Norm(list).filter(x => x.id !== e.id), e]);
-const msxR3BestOf = (meta, beta4) => {
-  const group = beta4 ? meta && meta.beta4 : meta;
-  return {
-    best: msxR3Obj(group && group.best) ? group.best : {},
-    best3: msxBest3Norm(group && group.best3)
-  };
-};
 const msxR3Retire = async (run, s, ev, assists, debug) => {
   const box = await msxR3ReadBox();
   let meta = await msxR3ReadMeta();
@@ -891,36 +881,33 @@ const msxR3Retire = async (run, s, ev, assists, debug) => {
   if (!metaDone) {
     meta = msxR3AddWon(meta, s);
     meta.retired += 1;
-    const beta4 = s.rankBeta === 4;
-    const group = msxR3BestOf(meta, beta4);
-    const best = group.best[s.species];
-    if (!msxR3Obj(best) || !(best.power >= ev.power)) group.best = {
-      ...group.best,
+    const b4 = s.rankBeta === 4;
+    const best = msxR3Obj(meta.best[s.species]) ? meta.best[s.species] : null;
+    if (!b4 && (!best || !(best.power >= ev.power))) meta.best = {
+      ...meta.best,
       [s.species]: {
         power: ev.power,
         rank: ev.rank,
         id: run.id
       }
     };
-    const prev = group.best3;
-    group.best3 = msxBest3Add(prev, {
-      id: run.id,
-      power: ev.power,
-      rank: ev.rank,
-      species: s.species,
-      nick: run.nick || '',
-      at: Date.now()
-    });
-    if (beta4) meta.beta4 = {
-      ...(msxR3Obj(meta.beta4) ? meta.beta4 : {}),
-      ...group
-    };else Object.assign(meta, group);
-    best3 = {
-      prev,
-      next: group.best3,
-      place: group.best3.findIndex(e => e.id === run.id),
-      power: ev.power
-    };
+    const best3Prev = msxBest3Norm(meta.best3);
+    if (!b4) {
+      meta.best3 = msxBest3Add(best3Prev, {
+        id: run.id,
+        power: ev.power,
+        rank: ev.rank,
+        species: s.species,
+        nick: run.nick || '',
+        at: Date.now()
+      });
+      best3 = {
+        prev: best3Prev,
+        next: meta.best3,
+        place: meta.best3.findIndex(e => e.id === run.id),
+        power: ev.power
+      };
+    }
     meta.titles = Array.from(new Set([...(meta.titles || []), ...(Array.isArray(s.titles) ? s.titles : [])])).slice(0, 200);
     const seed = ids0 || box.mons.filter(m => m.raised !== false && typeof m.id === 'string').map(m => m.id);
     meta.retiredIds = Array.from(new Set([...seed, run.id])).slice(-300);
@@ -1038,7 +1025,7 @@ const msxR3RankRow = (run, s, ev, debug) => {
     power: ev.power,
     grade: ev.rank,
     gradeLabel: msxR3Grade(ev.power).label,
-    engine_version: s.v || 1,
+    engine_version: msxSuc && msxSuc.core ? msxSuc.core.VERSION : null,
     over: s.over || 'done',
     debug: !!debug
   };
@@ -1054,7 +1041,6 @@ const msxR3RankSend = async (run, s, ev, debug) => {
       debug: !!debug,
       runId: run.id
     });
-    if (s.rankBeta === 4 || s.rankInvalid === 1) return null;
     if (typeof window !== 'undefined' && typeof window.MONSUC_RANK_SEND === 'function') {
       window.MONSUC_RANK_SEND(msxR3RankRow(run, s, ev, debug));
       return null;
@@ -1089,23 +1075,12 @@ const msxR3TitleName = t => {
     return t;
   }
 };
-const msxR3RecordKey = (R, beta4) => beta4 ? 'mh_monsuc_record_beta4_v1' : R.KEY;
-const msxR3ReadBook = async beta4 => {
-  const R = msxR3T().record;
-  if (!R) return null;
-  const [meta, raw] = await Promise.all([storeGet(MSX_KEYS.meta, null), storeGet(msxR3RecordKey(R, beta4), null)]);
-  return {
-    ...R.parse(raw),
-    best3: msxR3BestOf(meta, beta4).best3
-  };
-};
 const msxR3AddRecord = async (run, s, ev, titles, gen) => {
   const R = msxR3T().record;
   if (!R) return false;
-  const key = msxR3RecordKey(R, s.rankBeta === 4);
   let raw = null;
   try {
-    raw = await storeGet(key, null);
+    raw = await storeGet(R.KEY, null);
   } catch (e) {
     return 'fail';
   }
@@ -1129,7 +1104,7 @@ const msxR3AddRecord = async (run, s, ev, titles, gen) => {
   if (!r || !r.added) return false;
   let w = false;
   try {
-    w = await storeSet(key, r.book);
+    w = await storeSet(R.KEY, r.book);
   } catch (e) {
     w = false;
   }
@@ -4589,14 +4564,16 @@ function MsxR3Retire({
     let alive = true;
     (async () => {
       try {
-        if (typeof monsucRankFlush === 'function') await monsucRankFlush(s.rankBeta);
+        if (typeof monsucRankFlush === 'function') await monsucRankFlush();
         if (!alive) return;
-        const st = typeof monsucRankStatusOf === 'function' ? await monsucRankStatusOf(run.id, s.rankBeta) : null;
+        const st = typeof monsucRankStatusOf === 'function' ? await monsucRankStatusOf(run.id) : null;
         if (!alive || st !== 'sent') return;
         let place = null;
-        if (typeof monsucRankReadRun === 'function') {
-          const row = await monsucRankReadRun(run.id, s.rankBeta || 1);
-          if (row) place = row.place;
+        if (typeof monsucRankRead === 'function') {
+          const d = await monsucRankRead({
+            beta: s.rankBeta === 3 ? 3 : s.rankBeta === 2 ? 2 : 1
+          });
+          if (d && d.mine) place = d.mine.place;
         }
         if (alive) setRankFix({
           ok: true,
@@ -5349,7 +5326,7 @@ function MsxR3Retire({
       "data-msx-r3-done": true
     }, React.createElement("div", {
       className: "nm"
-    }, React.createElement("b", null, nm), sp && sp !== nm ? React.createElement("small", null, sp) : null), React.createElement("div", {
+    }, React.createElement("b", null, nm), sp ? React.createElement("small", null, sp) : null), React.createElement("div", {
       className: `r3-done-t${rk ? '' : ' two'}`
     }, React.createElement("div", {
       className: "t gd"
@@ -5360,7 +5337,7 @@ function MsxR3Retire({
     }, React.createElement("small", null, "総合力"), React.createElement("b", null, msxFmt(ev.power))), rk ? React.createElement("div", {
       className: `t rk${rk.w ? ' w' : ''}`,
       "data-msx-r3-done-rank": true
-    }, React.createElement("small", null, "β", s.rankBeta || 1, " ランキング"), React.createElement("b", null, rk.v), rk.s ? React.createElement("i", null, rk.s) : null) : null), React.createElement("div", {
+    }, React.createElement("small", null, "🏆 ランキング"), React.createElement("b", null, rk.v), rk.s ? React.createElement("i", null, rk.s) : null) : null), React.createElement("div", {
       className: "bx"
     }, "🐾 マスモンボックス ", React.createElement("b", null, box ? box.mons.length : '…'), " / ", box ? box.cap : '…', "体")), React.createElement(MsxSay, {
       aid: ws.aid,
