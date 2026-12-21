@@ -19274,6 +19274,7 @@ const rhythmBuildCanvasRenderer=()=>{
     // kind … 'combo'(コンボの節目)/ 'fc'・'ae'・'am'(最後の1打で FULL COMBO・ALL EXCELLENT・ALL MARVELOUS)。叩いた光と同じく、光が出ない設定(軽量・最小)では出さない
     pushEdgeRun(kind){
       if(!hitArea||hitLevel==='MINIMAL'||hitLight||!EDGE_RUN_MS[kind])return false;
+      if(scene&&scene.ready)scene.milestone(kind);
       if(edgeRuns.length>=2)edgeRuns.shift();
       edgeRuns.push({kind,ms:EDGE_RUN_MS[kind],color:kind==='combo'?'#fde68a':kind==='am'?'#ffffff':kind==='ae'?'#f0abfc':'#fde047',start:typeof performance!=='undefined'?performance.now():Date.now()});
       return true;
@@ -19321,10 +19322,11 @@ const rhythmBuildCanvasRenderer=()=>{
       for(let i=edgeRuns.length-1;i>=0;i--){touch();glowBegin();const on=drawEdgeRun(edgeRuns[i],now,hitY);glowEnd();if(on)count++;else edgeRuns.splice(i,1);}
       for(let slot=0;slot<hitSlots.length;slot++){
         const hit=hitSlots[slot];if(!hit)continue;
-        const elapsed=now-hit.start,t=elapsed/hit.ms,end=hit.plume?Math.max(hit.ms,HIT_PLUME_MS):hit.ms;
+        const elapsed=now-hit.start,t=elapsed/hit.ms,end=scene&&!hit.big?640:hit.plume?Math.max(hit.ms,HIT_PLUME_MS):hit.ms;
         if(elapsed>=end){hitSlots[slot]=null;continue;}
         touch();glowBegin();
         // 月蝕は空中・地上とも1組。クラシックの星と柱を重ねて描かない。
+        if(scene&&scene.ready&&!hit.big){glowEnd();scene.hit(hit,Math.max(0,elapsed));count++;continue;}
         if(eclipse&&!hit.big){
           drawEclipseHit(hit,Math.max(0,t),Math.max(0,elapsed));
           ctx.globalAlpha=1;glowEnd();count++;continue;
@@ -19447,7 +19449,8 @@ const rhythmBuildCanvasRenderer=()=>{
       if(typeof ctx.setBloom==='function')ctx.setBloom(!!options.bloom&&additiveGlow&&effect!=='MINIMAL'&&!lightweight);
       if(scene&&scene.ready){
         ctx.setTilt(options.slope);touch();late.length=0;
-        scene.begin({w:cssW,h:cssH,now:frameNow,projection:eclipseProjection,slope:options.slope,band:options.band,hits:hitSlots,quiet:effect==='MINIMAL'||lightweight});
+        scene.begin({w:cssW,h:cssH,now:frameNow,projection:eclipseProjection,slope:options.slope,band:options.band,hits:hitSlots,quiet:effect==='MINIMAL'||lightweight,
+          songMs:options.visualTime,power:options.power,beat:options.beat,finale:options.finale,quality:effect==='MINIMAL'||lightweight?0:effect==='FULL'?2:1});
         ctx.setTransform(dpr,0,0,dpr,0,0);
       }
       return true;

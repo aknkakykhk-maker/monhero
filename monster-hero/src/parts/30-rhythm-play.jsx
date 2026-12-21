@@ -2791,6 +2791,14 @@ const measureTravel=useCallback(()=>{
 // 何ピクセルになるかはノーツ速度(travelMs)と画面の高さで変わるので、実測から毎回出す。
 // 書き込むのは「前と違うときだけ」。位置が変わらないフレームでは何もしないので、
 // 毎フレームの塗り直しは増えない。判定・スコアには一切関与しない見た目だけの処理。
+// 立体の舞台(試作)の気分: サビの強さ・拍・曲の終わりの見せ場。見た目だけで、判定・点には使わない
+const sceneMood=(run,t)=>{
+  if(!RHYTHM_CANVAS_RENDERER.sceneReady)return null;
+  const grid=roadFxRef.current;let beat=null;
+  if(grid){const phase=(t-rhythmBeatZeroAt(grid,t))/grid.beatMs,index=Math.floor(phase);if(index>=0)beat={ms:grid.beatMs,since:(phase-index)*grid.beatMs,bar:index%grid.bar===0};}
+  if(run._sceneEndMs===undefined)run._sceneEndMs=run.notes.reduce((m,n)=>Math.max(m,rhythmReleaseTargetMs(n)||0),0);
+  return {beat,power:rhythmSongClimaxAt(song.songId,t),finale:(t-run._sceneEndMs-60)/2200};
+};
 // 立体の舞台(試作)で判定の帯を床に描くための値 [上端, 高さ, 帯の中の判定線の位置](演奏エリアの高さに対する割合)
 const sceneBandRef=useRef({key:null,value:[0,0,.5]});
 const sceneBandOf=travel=>{
@@ -3393,7 +3401,7 @@ const placeable=!!travel&&travel.ready!==false;
 if(placeable&&eclipseCamRef.current)eclipseCamRef.current.draw(playAreaRef.current,visualTime,travel.rect);
 const eclipseProjection=eclipseCamRef.current?.projection;
 // canvas で描くフレームの準備(全面を消し、大きさが変わっていれば作り直す)。DOM 版では何もしない
-const canvasReady=canvasNotes&&placeable&&RHYTHM_CANVAS_RENDERER.begin(travel.rect,{hasSky:skyChart,eclipseProjection,slope:eclipseCamRef.current?.tilt||0,band:sceneBandOf(travel),visualTime,nowMs:frameNowMs,effect:settings.effectAmount,lightweight:settings.lightweightMode,maxDpr:noteCanvasMaxDprRef.current,sizeScale:settings.noteSize/100,bloom:settingsLiveRef.current.noteBloom===true,motion:settingsLiveRef.current.noteMotionFx===true,...rhythmFxRenderOptions(settings,settingsLiveRef.current)});
+const canvasReady=canvasNotes&&placeable&&RHYTHM_CANVAS_RENDERER.begin(travel.rect,{hasSky:skyChart,eclipseProjection,slope:eclipseCamRef.current?.tilt||0,band:sceneBandOf(travel),...sceneMood(run,visualTime),visualTime,nowMs:frameNowMs,effect:settings.effectAmount,lightweight:settings.lightweightMode,maxDpr:noteCanvasMaxDprRef.current,sizeScale:settings.noteSize/100,bloom:settingsLiveRef.current.noteBloom===true,motion:settingsLiveRef.current.noteMotionFx===true,...rhythmFxRenderOptions(settings,settingsLiveRef.current)});
 // 試作「動く物を1枚の板へ描く」: 地上の押した光を、ノーツより先に同じ板へ描く(既定は切)
 if(canvasReady&&RHYTHM_STAGE_CANVAS.on)RHYTHM_STAGE_CANVAS.draw(frameNowMs,{glow:settings.laneGlow==='NONE'?0:settings.laneGlow==='LOW'?.35:1,lightweight:settings.lightweightMode===true,traceMask:holdTraceRef.current.g});
 if(canvasReady&&RHYTHM_STAGE_HUD.active)RHYTHM_STAGE_HUD.draw(frameNowMs,'under',travel.rect);
