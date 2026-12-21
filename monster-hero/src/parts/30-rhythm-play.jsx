@@ -1515,7 +1515,7 @@ const rhythmListenFlagWrite=(key,on)=>{try{if(typeof localStorage!=='undefined')
 const RhythmListenSongTitle=({song,difficulty,isLandscape,mv=null})=>{
   const ref=React.useRef(null);
   const text=`♪ ${rhythmSongFullName(song)}`;
-  const {fit,style}=useRhythmFitText(ref,{text,maxPx:isLandscape?13:14,minPx:9,lines:2});
+  const {fit,style}=useRhythmFitText(ref,{text,maxPx:isLandscape?13:14,minPx:9,lines:2,tighten:true});
   return <div data-rhythm-listen-songbox className="flex min-w-0 flex-1 flex-col items-start gap-1">
     <div ref={ref} data-rhythm-hud-song data-rhythm-listen-title-fit={fit.clip?'clip':`${fit.px}px/${fit.lines}`} className="block w-full min-w-0 font-black text-slate-100"
       style={{...style,lineHeight:'1.25',textShadow:'0 1px 4px rgba(2,6,23,.92)'}}>{text}</div>

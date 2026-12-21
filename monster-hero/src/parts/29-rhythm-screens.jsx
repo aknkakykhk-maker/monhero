@@ -1548,13 +1548,15 @@ const RhythmLyricZoomView=({src,onClose,label='歌詞カード'})=>{
 //   ① 1行のまま maxPx → minPx まで1pxずつ小さくする / ② 入らなければ lines 行まで折る(また maxPx から小さくする)
 //   ③ それでも入らないときだけ、最後の行を「…」にする(本当に収まらないとき)
 // 測り直すのは、文字・置き場所の幅・高さが変わったとき。字の大きさは要素の style に直に入れる(描き直しを待たない)
-const useRhythmFitText=(ref,{text,maxPx,minPx,lines=2,maxH=0})=>{
+const useRhythmFitText=(ref,{text,maxPx,minPx,lines=2,maxH=0,tighten=false})=>{
   const [fit,setFit]=React.useState({px:maxPx,lines:1,clip:false});
   const measure=React.useCallback(()=>{
     const el=ref.current;
     if(!el||!el.clientWidth)return;
     const keep={fontSize:el.style.fontSize,whiteSpace:el.style.whiteSpace,clamp:el.style.webkitLineClamp,display:el.style.display};
     const restore=()=>{el.style.fontSize=keep.fontSize;el.style.whiteSpace=keep.whiteSpace;el.style.webkitLineClamp=keep.clamp;el.style.display=keep.display;};
+    const spacing=el.style.letterSpacing;
+    if(tighten&&spacing)el.style.letterSpacing='';
     el.style.webkitLineClamp='unset';el.style.display='block';
     const fits=(px,n)=>{
       el.style.fontSize=`${px}px`;
@@ -1566,10 +1568,19 @@ const useRhythmFitText=(ref,{text,maxPx,minPx,lines=2,maxH=0})=>{
     for(let n=1;n<=Math.max(1,lines)&&!found;n++){
       for(let px=maxPx;px>=minPx;px--){if(fits(px,n)){found={px,lines:n,clip:false};break;}}
     }
+    // 鑑賞の長い曲名が最小の字でも2行に収まらないときだけ、字の間を少し詰める。
+    // 曲や幅が変わったときは上で間隔を戻してから測り、収まる曲の字は変えない。
+    if(!found&&tighten&&lines>1){
+      for(const gap of ['-0.02em','-0.04em','-0.05em']){
+        el.style.letterSpacing=gap;
+        if(fits(minPx,lines)){found={px:minPx,lines,clip:false,gap};break;}
+      }
+    }
+    if(tighten)el.style.letterSpacing=spacing;
     restore();
     const next=found||{px:minPx,lines:Math.max(1,lines),clip:true};
-    setFit(prev=>prev.px===next.px&&prev.lines===next.lines&&prev.clip===next.clip?prev:next);
-  },[ref,maxPx,minPx,lines,maxH]);
+    setFit(prev=>prev.px===next.px&&prev.lines===next.lines&&prev.clip===next.clip&&prev.gap===next.gap?prev:next);
+  },[ref,maxPx,minPx,lines,maxH,tighten]);
   React.useLayoutEffect(()=>{measure();},[measure,text]);
   useEffect(()=>{
     const el=ref.current;
@@ -1582,6 +1593,7 @@ const useRhythmFitText=(ref,{text,maxPx,minPx,lines=2,maxH=0})=>{
     return()=>ro.disconnect();
   },[measure]);
   const style={fontSize:`${fit.px}px`,whiteSpace:fit.lines===1?'nowrap':'normal',overflow:'hidden'};
+  if(fit.gap)style.letterSpacing=fit.gap;
   if(fit.clip){
     if(fit.lines===1)style.textOverflow='ellipsis';
     else{style.display='-webkit-box';style.WebkitBoxOrient='vertical';style.WebkitLineClamp=String(fit.lines);}

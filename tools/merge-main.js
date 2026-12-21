@@ -168,17 +168,18 @@ function resolveChangelog() {
   return null;
 }
 
-// 大きい生成物3つ(2026-12-09 r1209-005 ②)。main が記録をやめたあと(段2・.gitignore に載る)は、枝でも記録しない。
-// 「枝は直した・main は消した」のぶつかりは main 側(消す)を取り、ぶつからずに枝に残った記録も外す。ファイルそのものは手元に残す(build.js が作り直す)。
-// 見分けは「.gitignore に載っているのに記録されている」。古い merge-main.js のままの枝が3つを記録し直して main に入れてしまっても
-// (手元の模擬で、古い道具は止まらずに記録し直すと確かめた)、次にどの枝がこの道具で取り込んでも外れて、元に戻る
-const DROPPABLE_GENERATED = ['monster-hero/src/game-system.jsx', 'monster-hero/game-system.compiled.js', 'monster-hero/tailwind.css'];
+// 古い枝が生成物を再び記録した場合も、正本があることを確認して再生成する。
 const ignoredNow = (f) => git('check-ignore', '-q', '--no-index', '--', f).ok;
 const inIndex = (f) => !!git('ls-files', '-s', '--', f).out;
 function dropGeneratedIfIgnored() {
-  for (const f of DROPPABLE_GENERATED) {
+  const files = git('ls-files','--','monster-hero').out.split('\n');
+  for (const f of files.filter(require('./site-proof').generated)) {
     if (!ignoredNow(f) || !inIndex(f)) continue;
-    git('rm', '--cached', '-q', '--ignore-unmatch', '--', f);
+    // 移行前の手書き HTML と全曲版は、先に担当が中身を移し終えてから記録を外す。
+    if (f===STAMPED_HTML || f==='monster-hero/data/rhythm-mode.js') {
+      stop(f+' に編集が残っていないか docs/rules/SITE_BUILD.md に沿って確認してください');
+    }
+    if (!git('rm', '--cached', '-q', '--ignore-unmatch', '--', f).ok) stop('記録を外せません '+f);
     say(`  記録しない生成物(.gitignore に載っている・枝の記録を外した): ${f}`);
   }
 }
@@ -235,6 +236,9 @@ function main() {
   }
   const behind = git('rev-list', '--count', `HEAD..${BASE}`).out;
   if (behind === '0') { say(`OK: ${BASE} はもう取り込んであります(取り込むものなし)`); return; }
+  const current = git('cat-file','-e','HEAD:tools/site-source.html').ok;
+  const incoming = git('cat-file','-e',BASE+':tools/site-source.html').ok;
+  if (current !== incoming) stop('配信方式の移行をまたぎます。docs/rules/SITE_BUILD.md で手書きの部分を確認してください');
   say(`・取り込む: git merge ${BASE}(${behind}件)`);
   const m = git('merge', '--no-ff', '--no-commit', BASE);
   if (!m.ok && !conflicted().length) stop(`merge できませんでした: ${m.err || m.out}`);
