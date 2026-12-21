@@ -145,8 +145,5 @@ function run({check=false}={}) {
   }
   return {full,list};
 }
-function sources() {
-  return extend(read(sourceFile), readSongs().additions);
-}
-module.exports={run,readSongs,assemble,catalog,sources,sourceFile};
+module.exports={run,readSongs,assemble,catalog,sourceFile};
 if(require.main===module)run({check:process.argv.includes('--check')});

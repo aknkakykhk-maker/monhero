@@ -7,9 +7,11 @@ const {quote} = require('./additions');
 const game = path.resolve(__dirname,'../../../monster-hero');
 const begin = '  // <rhythm-song-tracks> ';
 const end = '  // </rhythm-song-tracks>\n';
+const genreStart = '  // <rhythm-song-genres> ';
+const genreEnd = '  // </rhythm-song-genres>\n';
 const digest = text => createHash('sha256').update(text).digest('hex');
 
-function render(source, additions) {
+function strip(source, begin, end) {
   const at = source.indexOf(begin);
   if (at !== -1) {
     const first = source.indexOf('\n',at), last = source.indexOf(end,first);
@@ -18,11 +20,32 @@ function render(source, additions) {
     source = source.slice(0,at)+source.slice(last+end.length);
   }
   if (source.includes(begin) || source.includes(end)) throw Error('曲別の音源一覧の印が不正です');
+  return source;
+}
+
+function render(source, additions) {
+  source = strip(strip(source,begin,end),genreStart,genreEnd);
+  const songs = [...additions].sort((a,b)=>a[1].order-b[1].order);
+  const tags = songs.filter(([,meta])=>meta.genreTags!==undefined);
+  if (tags.length) {
+    const start = source.indexOf('const RHYTHM_SONG_GENRE_TAGS = Object.freeze({');
+    const pos = source.indexOf('\n});',start);
+    if (start<0 || pos<0) throw Error('曲のジャンルの表がありません');
+    const existing = new Set([...source.slice(start,pos).matchAll(/^\s*['"]?(\w+)['"]?:/gm)].map(m=>m[1]));
+    let rows = '';
+    for (const [id,{genreTags}] of tags) {
+      if (existing.has(id) || !Array.isArray(genreTags) || !genreTags.length ||
+          new Set(genreTags).size!==genreTags.length || !genreTags.every(tag=>typeof tag==='string' && /^[a-z0-9_]+$/.test(tag)))
+        throw Error('曲のジャンルが不正・重複 '+id);
+      rows += '  '+quote(id)+': Object.freeze(['+genreTags.map(quote).join(',')+']),\n';
+    }
+    source = source.slice(0,pos+1)+genreStart+digest(rows)+'\n'+rows+genreEnd+source.slice(pos+1);
+  }
   const start = source.indexOf('const BGM_TRACKS = [');
   const pos = source.indexOf('\n];',start);
   const ids = new Set([...source.slice(start,pos).matchAll(/\bid:\s*['"]([^'"]+)['"]/g)].map(m=>m[1]));
   let rows = '';
-  for (const [id,meta] of [...additions].sort((a,b)=>a[1].order-b[1].order)) {
+  for (const [id,meta] of songs) {
     if (!meta.audio) continue;
     const {src,creator='',gain=1,name=meta.displayName} = meta.audio;
     if (ids.has(meta.bgmTrackId) || !/^audio\/[\w.-]+\.mp3$/.test(src||'') ||

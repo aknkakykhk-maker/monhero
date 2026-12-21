@@ -20,9 +20,10 @@ const crypto = require('crypto');
 
 const REPO = path.resolve(__dirname, '..', '..');
 const GAME = path.join(REPO, 'monster-hero');
-const {sourceFile:DATA, sources} = require('../mode/song-files/build');
+const {sourceFile:DATA, readSongs} = require('../mode/song-files/build');
 const OUT_DIR = path.join(GAME, 'images', 'song-art-thumbs');
 const STATE = path.join(__dirname, 'song-art-thumbs.json');
+const { extend } = require('../mode/song-files/additions');
 const THUMB_SIDE = 192;
 const BEGIN = '// <song-art-thumbs>';
 const END = '// </song-art-thumbs>';
@@ -61,7 +62,18 @@ async function run({ check = false } = {}) {
   let made = 0;
   let sharp = null; // null=まだ読んでいない / false=読めない
   const data = fs.readFileSync(DATA, 'utf8');
-  for (const rel of artSources(sources())) {
+  // 旧曲は従来の共通表を維持。追加曲の固有画像はその曲だけに指紋を持つ。
+  const { additions, parts } = readSongs();
+  const legacy = new Set(artSources(data));
+  const fresh = new Map();
+  for (const [id, meta] of additions) {
+    if (!meta.artwork || legacy.has(meta.artwork)) continue;
+    const key = 'images/song-art-thumbs/' + path.basename(meta.artwork);
+    fresh.set(id,key);
+    if (meta.thumbHash) state[key] = meta.thumbHash;
+  }
+  const expanded = extend(data,additions);
+  for (const rel of artSources(expanded)) {
     const src = path.join(GAME, rel);
     if (!fs.existsSync(src)) { problems.push(`ジャケットが見つかりません(${rel})`); continue; }
     const buf = fs.readFileSync(src);
@@ -74,13 +86,18 @@ async function run({ check = false } = {}) {
       try { sharp = require(path.join(REPO, 'tools', 'node_modules', 'sharp')); } catch (e) { sharp = false; }
     }
     if (sharp === false) {
+      if (!legacy.has(rel) && state[thumbRel] === '-'+v) { next[thumbRel] = state[thumbRel]; continue; }
+      if (!legacy.has(rel) && !state[thumbRel]) { problems.push(thumbRel+' の作成には sharp が要ります'); continue; }
       // 控えに同じジャケットの小さい版があればそれを使う。無いもの(小さい元絵・新しい絵)は作れないので、新しい絵だけ問題にする
       if (state[thumbRel] === v && fs.existsSync(thumbAbs)) { next[thumbRel] = v; entries.push({ name, thumb: thumbRel }); continue; }
       if (state[thumbRel]) problems.push(`${thumbRel} を作り直すには sharp が要ります(手元で node tools/build.js)`);
       continue;
     }
     const meta = await sharp(buf).metadata();
-    if (!meta.width || !meta.height || Math.min(meta.width, meta.height) < THUMB_SIDE * 1.5) continue;
+    if (!meta.width || !meta.height || Math.min(meta.width, meta.height) < THUMB_SIDE * 1.5) {
+      if (!legacy.has(rel)) next[thumbRel] = '-'+v;
+      continue;
+    }
     next[thumbRel] = v;
     entries.push({ name, thumb: thumbRel });
     if (state[thumbRel] === v && fs.existsSync(thumbAbs)) continue;
@@ -92,14 +109,34 @@ async function run({ check = false } = {}) {
   // 一覧の比べ合わせは ?v= を外してから(?v= は stamp-version.js が打つ)
   const strip = (t) => t.replace(/(images\/song-art-thumbs\/[^"?]+)\?v=[0-9a-f]*/g, '$1');
   const current = data.indexOf(BEGIN) >= 0 ? strip(data.slice(data.indexOf(BEGIN), data.indexOf(END) + END.length)) : '';
-  const block = blockOf(entries);
+  const newKeys = new Set(fresh.values());
+  const block = blockOf(entries.filter(e=>!newKeys.has(e.thumb)));
+  if (check) {
+    const actual = strip(expanded.slice(expanded.indexOf(BEGIN), expanded.indexOf(END)+END.length));
+    const rows = text => text.split('\n').sort().join('\n');
+    if (rows(actual) !== rows(blockOf(entries))) problems.push('追加曲のジャケット一覧が一致しません');
+  }
+  let changed = false;
+  for (const [id,meta] of additions) {
+    const thumbHash = next[fresh.get(id)];
+    if (thumbHash === meta.thumbHash || problems.length) continue;
+    if (check) { problems.push(id+' のジャケットの指紋が一致しません'); continue; }
+    const { format } = require('../mode/song-files/author');
+    const file = path.join(GAME,'rhythm-charts',id+'.js');
+    // 曲以外に触れず、譜面も元の文字列のまま。手書きの別形式なら上書きしない。
+    if (fs.readFileSync(file,'utf8') !== format(id,meta,parts))
+      throw Error('曲ファイルの自動更新ができません '+id);
+    fs.writeFileSync(file,format(id,{...meta,thumbHash},parts));
+    changed = true;
+  }
+  for (const key of newKeys) { delete state[key]; delete next[key]; }
   if (check) {
     if (current !== block) problems.push('tools/mode/song-files/common.txt の RHYTHM_SONG_ART_THUMBS が今のジャケットと合っていません');
     return { ok: problems.length === 0, problems, count: entries.length, made };
   }
   if (current !== block) fs.writeFileSync(DATA, writeBlock(data, block));
   if (JSON.stringify(state) !== JSON.stringify(next)) fs.writeFileSync(STATE, JSON.stringify(next, null, 2) + '\n');
-  return { ok: problems.length === 0, problems, count: entries.length, made, changed: made > 0 || current !== block };
+  return { ok: problems.length === 0, problems, count: entries.length, made, changed: changed || made > 0 || current !== block };
 }
 
 module.exports = { run, artSources, THUMB_SIDE };

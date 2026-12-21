@@ -59,6 +59,13 @@ function extend(common, additions) {
     let art = '';
     if (artwork) {
       if (!/^images\/song-art\/[\w.-]+\.jpe?g$/.test(artwork)) throw Error('ジャケットの場所が不正です '+id);
+      if (meta.thumbHash) {
+        if (!/^-?[a-f0-9]{12}$/.test(meta.thumbHash)) throw Error('ジャケットの指紋が不正です '+id);
+        const name = artwork.split('/').pop();
+        const row = JSON.stringify(name)+': "images/song-art-thumbs/'+name+'"';
+        if (!meta.thumbHash.startsWith('-') && !common.includes(JSON.stringify(name)+': "images/song-art-thumbs/'))
+          common = append(common,'RHYTHM_SONG_ART_THUMBS = {',row,'};');
+      }
       art = 'artwork:'+quote(artwork)+',';
     }
     if (meta.lyricCards) {
@@ -82,7 +89,9 @@ function extend(common, additions) {
       const marker = 'const RHYTHM_HELL_CHARTS=Object.freeze({';
       if (!common.includes(marker)) throw Error('HELL の表がありません');
       common = common.replace(marker,marker+key+':'+name+',');
-      const proto = 'Object.freeze({songId:'+quote(id+'_hell_debug')+','+info+"subtitle:'HELL',"+
+      const description = meta.debugDescription ? 'debugDescription:'+quote(meta.debugDescription)+',' : '';
+      const proto = 'Object.freeze({songId:'+quote(id+'_hell_debug')+',displayName:'+quote(displayName)+
+        ",subtitle:'HELL',"+description+'bgmTrackId:'+quote(bgmTrackId)+','+
         'difficulties:Object.freeze(Object.fromEntries(RHYTHM_PLAY_DIFFICULTIES.map(({id})=>'+
         "[id,rhythmChartOnRoad(id==='HELL'?"+name+':emptyRhythmChart())])))})';
       common = append(common,'RHYTHM_PROTO_SONGS',proto,']);');

@@ -7,14 +7,17 @@ const {readSongs,sourceFile,assemble,catalog} = require('./song-files/build');
 const {extend} = require('./song-files/additions');
 
 const id = '4_chart_file_test';
-const meta = {order:1,displayName:"Test's song",subtitle:'副題',bgmTrackId:'melo_chart_file_test',durationMs:5000,
+// 実際の追加曲がある状態でも、最後に入れた検証曲の順番と書き戻しを照合する。
+const {readAdditions} = require('./song-files/registry');
+const order = 1 + Math.max(0,...Array.from(readAdditions().values(),song=>song.order));
+const meta = {order,displayName:"Test's song",subtitle:'副題',debugDescription:'開発用の説明',bgmTrackId:'melo_chart_file_test',durationMs:5000,
   levels:{EASY:5,NORMAL:9,HARD:13,EXPERT:20,MASTER:25,HELL:35},beats:[500,0,4],climax:[[3000,4000,1]]};
 const fns = Object.keys(meta.levels).map((d,i)=>d+':(t,h,f,s)=>[t('+(2000+i)+',1,1)]');
 const text = "mhRegisterSong('"+id+"',{"+fns.join(',')+"},"+JSON.stringify(meta)+');';
 const file = id+'.js';
 const {versions,parts,additions} = readSongs({[file]:text});
 const common = fs.readFileSync(sourceFile,'utf8');
-const updated = extend(common,additions);
+const updated = require('../image/stamp-host')(extend(common,additions),sourceFile);
 assert.throws(()=>extend(updated,additions),/不正/);
 assert.throws(()=>extend(common,new Map([[id,{...meta,levels:{}}]])),/難易度/);
 assert.throws(()=>readSongs({'other.js':text}),/曲 ID/);
@@ -32,6 +35,7 @@ assert.equal(lazy.ids.at(-1),id);
 assert.equal(lazy.song.displayName,meta.displayName);
 assert.equal(lazy.song.bgmTrackId,meta.bgmTrackId);
 assert.equal(lazy.song.subtitle,meta.subtitle);
+assert.equal(vm.runInContext('RHYTHM_PROTO_SONGS.at(-1).debugDescription',context),meta.debugDescription);
 for (const [diff,level] of Object.entries(meta.levels)) {
   assert.equal((diff === 'HELL' ? lazy.hell : lazy.song.difficulties[diff]).level,level);
 }
@@ -112,7 +116,7 @@ console.log('OK: 別々の音源の追加を統合。手書きが異なるとき
 // 原曲に初めて別の版を足す場合と、すでに組がある場合。元の並び順に割り込まない。
 const lyricCards=['images/song-lyrics/test-1.jpg','images/song-lyrics/test-2.jpg'];
 for(const original of ['monster_hero','evans']) {
-  const withInfo = extend(common,new Map([[id,{...meta,lyricCards,version:{original,label:'別の版'}}]]));
+  const withInfo = extend(common,new Map(additions).set(id,{...meta,lyricCards,version:{original,label:'別の版'}}));
   const info = vm.runInNewContext(assemble(withInfo,parts)+';({group:rhythmSongVersionGroup("'+id+
     '"),cards:RHYTHM_SONG_LYRIC_CARDS["'+id+'"]})');
   assert.ok(info.group.some(([key])=>key===original));
@@ -135,3 +139,14 @@ assert.throws(()=>trackTools.audio(oldAudio.replace('demo.mp3','zz.mp3'),extraAu
 assert.throws(()=>trackTools.audioRows(new Map([...added,['b',{audio}]]),()=>''),/確認/);
 assert.equal(trackTools.audio(oldAudio,new Map()),oldAudio);
 console.log('OK: 曲別の音源の印は連結時だけ反映し、部品に残さない');
+
+const oldGenre = oldTracks+"const RHYTHM_SONG_GENRE_TAGS = Object.freeze({\n  old_song: Object.freeze(['boss']),\n});\n";
+const tagged = new Map([[id,{...meta,genreTags:['boss'],audio}]]);
+const withGenre = tracks(oldGenre,tagged);
+assert.deepEqual(Array.from(vm.runInNewContext(withGenre+';RHYTHM_SONG_GENRE_TAGS["'+id+'"]')),['boss']);
+assert.equal(tracks(withGenre,tagged),withGenre);
+assert.equal(tracks(withGenre,new Map()),oldGenre);
+assert.throws(()=>tracks(withGenre.replaceAll('boss','other'),tagged),/直接/);
+assert.throws(()=>tracks(oldGenre,new Map([['old_song',{genreTags:['boss']}]])),/重複/);
+assert.throws(()=>tracks(oldGenre,new Map([[id,{genreTags:['boss','boss']}]])),/重複/);
+console.log('OK: ボス曲のジャンルを曲別ファイルから連結し、他の曲の印を保つ');

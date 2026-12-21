@@ -28,6 +28,7 @@
 - `beats` の順は1拍の長さ、拍の頭、1小節の拍数です。時間はすべてミリ秒です。
 - `trackId` は解析に使うIDが曲IDと違うときに書きます。`bgmTrackId` はゲーム側の音源IDです。登録済みの音源を使うときは `audio` を省きます。
 - 歌詞カードは `"lyricCards":["images/song-lyrics/example-1.jpg"]`、副題は `"subtitle":"short ver."`、別の版のまとめ先は `"version":{"original":"元の曲ID","label":"short ver."}` です。画像の版はビルドで付きます。
+- ボス曲の印は `"genreTags":["boss"]`。HELL の開発用の説明は `"debugDescription":"説明文"` です。
 - `levels` に HELL があれば、その入れ物と確認用の枠も作ります。HELL 固有の配置の設定は `hell` にまとめます。
 
 ```sh
