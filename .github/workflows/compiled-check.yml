@@ -235,6 +235,7 @@ jobs:
             /tools/package.json
             /tools/package-lock.json
             /tools/repo/complete-checkout.sh
+            /tools/repo/ci-materials.txt
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -252,7 +253,8 @@ jobs:
       - name: Install tool dependencies with the browser
         working-directory: tools
         run: |
-          bash repo/complete-checkout.sh &
+          # 検査が読まない制作資料(約3.4GB)は取り寄せない。外す物の一覧は ci-materials.txt、見張りは repo/ci-materials-check.js
+          bash repo/complete-checkout.sh tools/repo/ci-materials.txt &
           all_files=$!
           trap 'wait "$all_files"' EXIT
           npm ci --no-audit --no-fund
