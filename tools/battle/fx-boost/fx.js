@@ -17,6 +17,8 @@
     slash: ['#fff7ed', '#fb7185', '#881337'], strike: ['#fffbeb', '#fb923c', '#9a3412'], fire: ['#fef3c7', '#f97316', '#b91c1c'],
     bolt: ['#fefce8', '#facc15', '#7c3aed'], ice: ['#f0fdff', '#67e8f9', '#1d4ed8'], water: ['#eff6ff', '#38bdf8', '#1e40af'],
     dark: ['#f5d0fe', '#a855f7', '#1e0b36'], magic: ['#fff1f9', '#f472b6', '#86198f'], holy: ['#fffef0', '#fde68a', '#b45309'],
+    // フロリエルの見本2案(花吹雪の剣舞 / 咲く氷の大輪)
+    florA: ['#ffffff', '#f9a8d4', '#7c5cd6'], florB: ['#ffffff', '#a5e8ff', '#5b6fe0'],
   };
   const rgba = (hex, a) => { const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})`; };
   let c;
@@ -106,5 +108,24 @@
   // 時間の止め: [[当たる時刻, 止める長さ]] → 絵の時刻(止まっているあいだ進まない)
   const warp = (t, stops) => { let w = t; for (const [at, len, slow = 0] of stops) { if (t > at) w -= Math.min(t - at, len) * (1 - slow); } return w; };
 
-  window.FBX = { ELEM, IMPACT, FLASH, sheets, setCtx: (x) => { c = x; }, rnd, cl, lerp, prog, live, out3, in3, back, rgba, add, poly, taper, glow, ring, crescent, slashMark, bolt, sparks, star, speedLines, sheet, charge, body, warp, TAU };
+  // ==== フロリエルの見本 ====
+  // 花びら1枚(根元 → 先)
+  const petal = (x, y, len, wid, rot, fill, line) => { c.save(); c.translate(x, y); c.rotate(rot); c.beginPath(); c.moveTo(0, 0); c.bezierCurveTo(wid, -len * .28, wid * .85, -len * .84, 0, -len); c.bezierCurveTo(-wid * .85, -len * .84, -wid, -len * .28, 0, 0); c.closePath(); c.fillStyle = fill; c.fill(); if (line) { c.lineWidth = Math.max(1.2, len * .018); c.strokeStyle = line; c.stroke(); c.beginPath(); c.moveTo(0, -len * .12); c.lineTo(0, -len * .82); c.lineWidth = Math.max(.8, len * .01); c.stroke(); } c.restore(); };
+  // 舞う花びら(風に流れて回る)。dir … 吹く向き
+  const petals = (x, y, w, n, seed, o) => { const r = rnd(seed), { v = 300, dir = null, arc = TAU, life = 800, size = 13, g = 60, cols } = o; for (let i = 0; i < n; i++) { const a = dir == null ? r() * TAU : dir + (r() - .5) * arc, sp = v * (.35 + r() * .8), L = life * (.6 + r() * .55), s = size * (.6 + r() * .8), ph = r() * 6, p = w / L; if (p <= 0 || p >= 1) continue; const T = w / 1000, k = (1 - Math.exp(-2.4 * T)) / 2.4, px = x + Math.cos(a) * sp * k + Math.sin(T * 7 + ph) * 9, py = y + Math.sin(a) * sp * k + g * T * T, flip = .35 + .65 * Math.abs(Math.cos(T * 8 + ph)); petal(px, py, s, s * .5 * flip, ph + T * 5, rgba(cols[i % cols.length], 1 - p * p)); } };
+  const flower = (x, y, R, n, wid, rot, fills, line, a = 1) => { for (let i = 0; i < n; i++) { c.save(); c.globalAlpha = a; petal(x, y, R, wid, rot + i * TAU / n, fills[i % fills.length], line); c.restore(); } };
+  // 案A 花吹雪の剣舞: 細い剣すじが風に乗って走り、花びらが斬った向きへ流れる。必殺技は五すじで星を描いてから散る
+  FLASH.florA = (x, y, k) => { add(() => taper(x - 130 * k, y + 74 * k, x + 135 * k, y - 78 * k, 3, 13 * k, '#f9a8d4')); taper(x - 118 * k, y + 67 * k, x + 128 * k, y - 74 * k, 1, 6 * k, '#fff'); flower(x, y, 44 * k, 5, 15 * k, .2, ['#fff', '#fbcfe8'], '#f472b6'); };
+  IMPACT.florA = (x, y, w, k, S) => { const big = k > 1.25, cuts = big ? 5 : 2, P = ['#ffffff', '#fbcfe8', '#f9a8d4', '#ddd6fe']; for (let i = 0; i < cuts; i++) { const q = (w - i * (big ? 62 : 90)) / 380; if (q < 0 || q >= 1) continue; if (big) { const a0 = 2.5 + i * Math.PI * 3 / 5, R = 138 * k * .8, h = out3(cl(q / .3)), f = 1 - cl((q - .45) / .55), x0 = x + Math.cos(a0) * R, y0 = y + Math.sin(a0) * R, x1 = lerp(x0, x - Math.cos(a0) * R, h), y1 = lerp(y0, y - Math.sin(a0) * R, h); taper(x1, y1, x0, y0, 17 * f, 3, rgba('#7c5cd6', .75)); add(() => taper(x1, y1, x0, y0, 10 * f, 2, '#f9a8d4')); taper(x1, y1, x0, y0, 4.5 * f, 1, '#fff'); } else slashMark(x, y, 170 * k, i ? 2.45 : .72, 9 * k, q, ['#ffffff', '#f9a8d4', '#7c5cd6']); }
+    // 風の弧
+    for (let i = 0; i < 3; i++) { const q = cl((w - i * 40) / 460); if (q > 0 && q < 1) crescent(x, y + 10, (78 + i * 26) * k, -.6 + q * 2.6 + i * 2, 1.7, 5 * k * (1 - q), 0, 1, `rgba(255,255,255,${.75 * (1 - q)})`); }
+    petals(x - 20, y + 14, w, big ? 34 : 18, S, { v: 520 * k, dir: -.5, arc: 1.7, life: 900, size: 15, g: 90, cols: P }); if (big) { const b = w - 330; if (b > 0 && b < 420) { const e = out3(b / 420); flower(x, y, 118 * e * k * .8, 5, 34 * k * e, -.0, ['rgba(251,207,232,.9)', 'rgba(255,255,255,.9)'], '#f472b6', 1 - b / 420); petals(x, y, b, 26, S + 5, { v: 560, life: 800, size: 16, cols: P }); } } };
+  // 案B 咲く氷の大輪: 敵の上で氷の花が1枚ずつ開き、止まって、花びらになって砕ける
+  FLASH.florB = (x, y, k) => { add(() => glow(x, y, 130 * k, '#a5e8ff', .7)); flower(x, y, 52 * k, 6, 15 * k, 0, ['#e0faff'], '#7dd3fc'); c.beginPath(); c.arc(x, y, 9 * k, 0, TAU); c.fillStyle = '#fde68a'; c.fill(); };
+  IMPACT.florB = (x, y, w, k, S) => { const big = k > 1.25, hold = big ? 640 : 350, L = big ? 3 : 2; if (w < hold) { const p = w / hold; add(() => glow(x, y, 150 * k, '#7dd3fc', .35)); const art = window.FBX.floArt; /* いまの4コマの絵の3コマ目を、開く・ゆっくり回るでつなぐ */ for (let j = L - 1; j >= (art ? (big ? 2 : 9) : 0); j--) { const n = 6 + (j === 2 ? 6 : 0), R = [66, 108, 142][j] * k * .86; for (let i = 0; i < n; i++) { const g = back(cl((w - (L - 1 - j) * 0 - j * (big ? 90 : 45) - i * 14) / 190)); if (g <= 0) continue; const rot = i * TAU / n + (j % 2 ? Math.PI / n : 0) + p * .12; petal(x, y, R * g, R * (j === 2 ? .2 : .3) * g, rot, ['rgba(255,240,250,.82)', 'rgba(186,236,255,.62)', 'rgba(129,160,245,.5)'][j], 'rgba(255,255,255,.9)'); } }
+      if (art) { const im = art.im, fw = im.naturalWidth / 4, g = back(cl(w / 200)), z = (big ? 250 : 320) * k * .8 * g * (1 + p * .07); c.save(); c.translate(x, y); c.rotate(big ? (1 - g) * -.9 + p * .1 : (1 - g) * .25); if (big) c.drawImage(im, fw * 2, 0, fw, im.naturalHeight, -z / 2, -z / 2, z, z); else { const u = out3(cl(w / 150)); c.beginPath(); c.rect(-z, -z, z * 2, z * 2); c.rotate(-.75); c.beginPath(); c.rect(-z, -z, z * 2 * u, z * 2); c.clip(); c.rotate(.75); c.drawImage(im, fw * 2, 0, fw, im.naturalHeight, -z / 2, -z / 2, z, z); } c.restore(); }
+      const r = rnd(S); c.fillStyle = '#fde68a'; for (let i = 0; i < (art ? 0 : 7); i++) { c.beginPath(); c.arc(x + Math.cos(i) * 8 * k * (i ? 1 : 0), y + Math.sin(i) * 8 * k * (i ? 1 : 0), 3.6 * k, 0, TAU); c.fill(); } const q = cl(w / 420); ring(x, y, lerp(20, 150, out3(q)) * k, 7 * (1 - q), '#e0faff', 1 - q); }
+    else { const v = w - hold, q = cl(v / 380); ring(x, y, lerp(40, 175, out3(q)) * k, 10 * (1 - q), '#ffffff', 1 - q); petals(x, y, v, big ? 40 : 22, S + 3, { v: 560 * k, life: 820, size: 19, g: 120, cols: ['#e0faff', '#a5e8ff', '#fbe7f5', '#a5b4fc'] }); sparks(x, y, v, 14, S + 4, { col: ['#ffffff', '#7dd3fc'], kind: 'shard', v: 480 * k, g: 500, life: 560, size: 5 }); } };
+
+  window.FBX = { petal, petals, flower, ELEM, IMPACT, FLASH, sheets, setCtx: (x) => { c = x; }, rnd, cl, lerp, prog, live, out3, in3, back, rgba, add, poly, taper, glow, ring, crescent, slashMark, bolt, sparks, star, speedLines, sheet, charge, body, warp, TAU };
 })();

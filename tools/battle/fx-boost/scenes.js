@@ -19,4 +19,12 @@ const skills = [
   sk('Snegurochka', 'snegurochka', 'スネグーラチカ', 'アイスコフィン', { tag: '必殺技・氷・凍らせて砕く', unique: true, el: 'ice', move: 'cast', power: 2, dmg: 236, hp1: 146, wind: 520, I: 640, stop: 90, k: 1.35, len: 2050, seed: 25 }),
   sk('Pixie', 'pixie', 'ピクシー', 'ギガレイ', { tag: '必殺技・魔法・光線', card: 'レイ', unique: true, el: 'magic', move: 'beam', power: 2, dmg: 251, hp1: 131, wind: 520, I: 640, stop: 100, hits: [0, 160], k: 1.3, len: 2000, seed: 26 }),
 ];
-module.exports = { plans, skills };
+// フロリエル: 技2つ(ふつうの技・必殺技)と変身シーン。A = 花吹雪の剣舞 / B = 咲く氷の大輪
+const FL = { mon: 'Floriel', file: 'floriel', file2: 'floriel-after', name: 'フロリエル', card: '花の技', hp0: 382 };
+const N = { ...FL, skill: '風花よ宵を斬り裂け', power: 1, dmg: 90, hp1: 292, seed: 31 }, U = { ...FL, skill: '幽幻なる氷華の大輪', unique: true, power: 2, dmg: 248, hp1: 134, seed: 32 };
+const floriel = [
+  { id: 'fn-now', sc: { ...N, v: 'now' } }, { id: 'fn-A', sc: { ...N, v: 'after', el: 'florA', move: 'dash', wind: 190, I: 300, stop: 70, k: 1.05, len: 1150 } }, { id: 'fn-B', sc: { ...N, v: 'after', el: 'florB', art: 'floriel-skill-n1', move: 'cast', wind: 190, I: 330, stop: 60, k: 1.05, len: 1200 } },
+  { id: 'fu-now', sc: { ...U, v: 'now' } }, { id: 'fu-A', sc: { ...U, v: 'after', el: 'florA', move: 'dash', wind: 560, I: 680, stop: 110, k: 1.45, len: 2150 } }, { id: 'fu-B', sc: { ...U, v: 'after', el: 'florB', art: 'floriel-skill-u8', move: 'cast', wind: 520, I: 660, stop: 90, k: 1.45, len: 2250 } },
+  ...['A', 'B'].flatMap((v) => [false, true].map((dye) => ({ id: `ft-${v}${dye ? '-dye' : ''}`, sc: { ...N, v, form: true, dye } }))),
+];
+module.exports = { plans, skills, floriel };
