@@ -5,6 +5,8 @@
 
 **モンビー｜難易度の速度演出（18:23確認）**：ぽっけと5担当の[A案追試](requests/level-scrollfx-proposal-20261221-pocke_v3.md)を窓口に共有。曲末扱いの追加検査16件合格・配信72譜面の試算に変更なし。試遊ログの長押し末端DOWNを修正検査。Sheriruthの正規ソロで演出ON/OFFとも機械の時計で終曲処理を確認。次は人の叩き比べとiPhone実機。配信Lvは未変更。本件の稼働サブエージェント0体。
 
+**モンビー｜難易度の全体見直し**：[115曲・690譜面を上下両方向で再点検](requests/level-bidirectional-audit-20261221-pocke.md)し窓口へ共有。上げ・下げ各2つを優先試遊に選定。同時押しのデータ内順序だけでHELLの診断値が変わる点を先に点検。速度演出のA案は別。配信Lv未変更。
+
 **モンビー｜月蝕の描画（18:08確認）**：[コーデックス13](status/codex13.md)が、空中の影と地上ノーツの見分けやすさを[上下15秒で比較](requests/monbee-lane-air-20261221-1236-codex13.md)。同じ曲時刻の900コマで得点・コンボ・判定・傾きが一致。次は縦WebGLの負荷と描画切り替えを確認。PR・配信はまだ。
 
 **モンビー｜新曲を止めていた検査（18:11確認）**：窓口のナオシ係が[#10427](https://github.com/aknkakykhk-maker/monhero/pull/10427)を提出。図鑑の検査が月蝕の空中レーンを見落とす点と、生成スライドが端で削られる点を修正。手元で434本と生成器まわり42本が合格、[公式検査](https://github.com/aknkakykhk-maker/monhero/actions/runs/50766769768)中。配信済みの譜面・検査の上限は変更なし。Beyond the Falling Sky [#10391](https://github.com/aknkakykhk-maker/monhero/pull/10391) は保留のまま。
