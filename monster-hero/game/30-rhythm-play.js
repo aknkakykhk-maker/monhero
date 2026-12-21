@@ -3008,15 +3008,22 @@ const RhythmListenSongTitle = ({
 }) => {
   const ref = React.useRef(null);
   const text = `♪ ${rhythmSongFullName(song)}`;
+  const [tight, setTight] = React.useState(false);
+  React.useLayoutEffect(() => {
+    setTight(false);
+  }, [text]);
   const {
     fit,
     style
   } = useRhythmFitText(ref, {
     text,
     maxPx: isLandscape ? 13 : 14,
-    minPx: 9,
+    minPx: tight ? 8 : 9,
     lines: 2
   });
+  React.useLayoutEffect(() => {
+    if (fit.clip && !tight) setTight(true);
+  }, [fit.clip, tight]);
   return React.createElement("div", {
     "data-rhythm-listen-songbox": true,
     className: "flex min-w-0 flex-1 flex-col items-start gap-1"

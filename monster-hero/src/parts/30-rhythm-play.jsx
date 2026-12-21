@@ -1515,7 +1515,12 @@ const rhythmListenFlagWrite=(key,on)=>{try{if(typeof localStorage!=='undefined')
 const RhythmListenSongTitle=({song,difficulty,isLandscape,mv=null})=>{
   const ref=React.useRef(null);
   const text=`♪ ${rhythmSongFullName(song)}`;
-  const {fit,style}=useRhythmFitText(ref,{text,maxPx:isLandscape?13:14,minPx:9,lines:2});
+  // 9px・2行でも「…」になる長い曲名(縦320の『Altar of the World Tree, Beneath the White Night short ver.』など)だけ、8px まで詰める。
+  //   はじめから 8px にすると、2行なら 9px で収まる曲名まで1行の 8px に縮むので、入らなかったときだけ下げる(2026-12-21)
+  const [tight,setTight]=React.useState(false);
+  React.useLayoutEffect(()=>{setTight(false);},[text]);
+  const {fit,style}=useRhythmFitText(ref,{text,maxPx:isLandscape?13:14,minPx:tight?8:9,lines:2});
+  React.useLayoutEffect(()=>{if(fit.clip&&!tight)setTight(true);},[fit.clip,tight]); // 描く前に下げ直す(測ってから描くまでの間に「…」を見せない)
   return <div data-rhythm-listen-songbox className="flex min-w-0 flex-1 flex-col items-start gap-1">
     <div ref={ref} data-rhythm-hud-song data-rhythm-listen-title-fit={fit.clip?'clip':`${fit.px}px/${fit.lines}`} className="block w-full min-w-0 font-black text-slate-100"
       style={{...style,lineHeight:'1.25',textShadow:'0 1px 4px rgba(2,6,23,.92)'}}>{text}</div>
