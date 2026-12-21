@@ -1,0 +1,22 @@
+// 見本の場面。方向の比べ(plans): 同じ味方・同じ敵・同じ技の3場面 / 技の見本(skills): 属性と動きが違う6つ
+'use strict';
+const T = { mon: 'Tiger', file: 'tiger', name: 'ライガー', seed: 11 };
+const S1 = { ...T, skill: 'ひっかき', el: 'slash', move: 'dash', power: 1, dmg: 86, hp0: 382, hp1: 296 };
+const S2 = { ...T, skill: '雷撃', unique: true, el: 'bolt', move: 'cast', power: 2, dmg: 214, hp0: 296, hp1: 82, k: 1.25 };
+const S3 = { ...T, skill: '突進', el: 'strike', move: 'dash', power: 3, dmg: 128, crit: true, ko: true, hp0: 82, hp1: 0, k: 1.15 };
+const plans = [
+  { id: 'now', title: 'いま', sub: '本番の作り(部品・待ち時間とも同じ)', scenes: [{ ...S1, v: 'now' }, { ...S2, v: 'now' }, { ...S3, v: 'now' }] },
+  { id: 'p1', title: '案1 カメラ', sub: '寄る・横すべり・当たりで一拍止める', scenes: [{ ...S1, v: 'p1', wind: 190, I: 320, stop: 90, len: 1000 }, { ...S2, v: 'p1', wind: 560, I: 720, stop: 120, hits: [0, 180], len: 1950 }, { ...S3, v: 'p1', wind: 200, I: 340, stop: 170 }] },
+  { id: 'p2', title: '案2 技の個性', sub: '属性と強さで軌跡と当たりの形を変える', scenes: [{ ...S1, v: 'p2', wind: 130, I: 240, stop: 60, k: 1.1, len: 960 }, { ...S2, v: 'p2', wind: 560, I: 660, stop: 80, hits: [0, 150, 270], k: 1.4, len: 1950 }, { ...S3, v: 'p2', wind: 140, I: 250, stop: 110, k: 1.4 }] },
+  { id: 'p3', title: '案3 とどめと会心', sub: '必殺技・会心・とどめだけ画面全体で見せる', scenes: [{ ...S1, v: 'p3', wind: 130, I: 240, stop: 50, len: 900 }, { ...S2, v: 'p3', wind: 760, I: 860, stop: 130, hits: [0, 150, 270], k: 1.5, len: 2250 }, { ...S3, v: 'p3', wind: 140, I: 250, stop: 190, slow: 420, k: 1.5 }] },
+];
+const sk = (mon, file, name, skill, o) => ({ mon, file, name, skill, hp0: 382, ...o });
+const skills = [
+  sk('Golem', 'golem', 'ゴーレム', '大パンチ', { tag: 'ふつうの技・打撃・突っこむ', el: 'strike', move: 'dash', power: 1, dmg: 92, hp1: 290, wind: 170, I: 280, stop: 80, k: 1.3, len: 1000, seed: 21 }),
+  sk('Mitarashi', 'mitarashi', 'ミタラシ', '火の粉吹雪', { tag: 'ふつうの技・炎・投げる', el: 'fire', move: 'throw', power: 1, dmg: 88, hp1: 294, wind: 150, I: 330, stop: 60, k: 1.1, len: 1150, seed: 22 }),
+  sk('Tiger', 'tiger', 'ライガー', '影撃', { tag: 'ふつうの技・闇・影から斬る', el: 'dark', move: 'dash', power: 1, dmg: 97, hp1: 285, wind: 130, I: 240, stop: 60, k: 1.1, len: 1050, seed: 23 }),
+  sk('Undine', 'undine', 'ウンディーネ', 'アクアウェイブ', { tag: 'ふつうの技・水・投げる', el: 'water', move: 'throw', power: 1, dmg: 84, hp1: 298, wind: 150, I: 330, stop: 60, k: 1.15, len: 1150, seed: 24 }),
+  sk('Snegurochka', 'snegurochka', 'スネグーラチカ', 'アイスコフィン', { tag: '必殺技・氷・凍らせて砕く', unique: true, el: 'ice', move: 'cast', power: 2, dmg: 236, hp1: 146, wind: 520, I: 640, stop: 90, k: 1.35, len: 2050, seed: 25 }),
+  sk('Pixie', 'pixie', 'ピクシー', 'ギガレイ', { tag: '必殺技・魔法・光線', card: 'レイ', unique: true, el: 'magic', move: 'beam', power: 2, dmg: 251, hp1: 131, wind: 520, I: 640, stop: 100, hits: [0, 160], k: 1.3, len: 2000, seed: 26 }),
+];
+module.exports = { plans, skills };
