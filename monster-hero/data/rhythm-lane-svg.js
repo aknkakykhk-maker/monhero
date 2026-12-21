@@ -19,9 +19,13 @@
   const point = (x, y) => `${(Number(x) * 1000).toFixed(3)},${(Number(y) * 1000).toFixed(3)}`;
   // 上端・下端の2点だけで結ぶとprojectionの曲線から外れ、中間の高さでレーン枠だけが
   // ノーツより外側へ膨らむ。rhythm-mode.js と同じ刻みでサンプルして曲線へ沿わせる。
-  const edgePoints = boundary => rhythmProjectionEdgeRatios().map(y => point(rhythmProjectBoundary(boundary, y), y));
-  const spanPoints = (leftBoundary, rightBoundary) => [...edgePoints(rightBoundary), ...edgePoints(leftBoundary).reverse()].join(' ');
-  const lanePoints = lane => spanPoints(lane, lane + 1);
+  const edgePoints = (boundary, end=1) => {
+    const pts = rhythmProjectionEdgeRatios().map(y => point(rhythmProjectBoundary(boundary, y), y));
+    if(end>1)pts.push(point(rhythmProjectBoundary(boundary,1)*end-rhythmProjectBoundary(boundary,0)*(end-1),end));
+    return pts;
+  };
+  const spanPoints = (leftBoundary, rightBoundary, end) => [...edgePoints(rightBoundary,end), ...edgePoints(leftBoundary,end).reverse()].join(' ');
+  const lanePoints = (lane,end) => spanPoints(lane, lane + 1,end);
   // 演奏面の大きさに合わせて描く、星渡りの夜の背景。
   function starNightSky(w,h) {
     const landscape=w>h
@@ -343,14 +347,81 @@
     if(unmountNight)unmountNight();
     unmountNight=null;
   };
+  // 判定の座標を動かさず、既存のSVGの端と同じ点を通るガラスの縁を追加。
+  function mountEclipseLanes(ground){
+    const end=ground.hasAttribute('data-eclipse-extended')?RHYTHM_ECLIPSE_ROAD_END:1;
+    const defs=ground.querySelector('defs');
+    const glass=svgEl('linearGradient',{id:'mhEclipseRoad',x1:0,x2:0,y1:0,y2:1});
+    for(const [offset,color,opacity] of [[0,'#493471',.36],[.28,'#292052',.79],[.78,'#130f30',.96],[1,'#0c0a22',1]]){
+      glass.appendChild(svgEl('stop',{offset,'stop-color':color,'stop-opacity':opacity}));
+    }
+    defs.appendChild(glass);
+    if(end>1){
+      // 延長するのは手前だけ。奥の色と透明度が変わらないように元の下端を基準にする。
+      for(const g of [glass,defs.querySelector('#rhythmLaneSvgFill'),defs.querySelector('#rhythmLaneSvgPressed')]){
+        g.setAttribute('gradientUnits','userSpaceOnUse');g.setAttribute('y2','1000');
+      }
+    }
+    // 路肩は同じ消失点を通す。内側に細い面取り、外側に光を受ける斜面と暗い縁を置く。
+    // 視点が動いても静止したこの1枚を動かすだけ。床にノーツの写しは置かない。
+    const trim=svgEl('g',{'data-eclipse-rim':'','pointer-events':'none'});
+    for(const [lane,color] of [[0,'#54eaff'],[RHYTHM_LANE_COUNT,'#ff74cd']]){
+      const side=lane?1:-1,at=offset=>lane+side*offset;
+      const face=(lo,hi,fill,opacity)=>trim.appendChild(svgEl('polygon',{
+        points:spanPoints(at(lo),at(hi),end),fill,'fill-opacity':opacity
+      }));
+      face(.015,.155,'#070b25',.91);
+      face(.018,.066,color,.34);
+      face(.066,.088,'#dcf5ff',.36);
+      face(-.125,0,color,.062);
+      // 一定幅の光の芯と、手前に向かって太くなる斜面は別。細いスマホ画面でも芯を残す。
+      const rail=edgePoints(lane,end).join(' ');
+      for(const [points,width,tint,opacity] of [[edgePoints(at(.155),end).join(' '),1,'#ffdc94',.9],[rail,5,color,.28],[rail,1.8,color,1]]){
+        trim.appendChild(svgEl('polyline',{points,fill:'none',stroke:tint,'stroke-opacity':opacity,'stroke-width':width,'vector-effect':'non-scaling-stroke'}));
+      }
+      // 金具は斜面をまたぐ細い斜線。線の間隔と幅が手前で広がる。
+      const joints=[];
+      for(const y of [.23,.33,.47,.65,.87]){
+        const a=point(rhythmProjectBoundary(at(.035),y),y),b=point(rhythmProjectBoundary(at(.185),y+.012*y),y+.012*y);
+        joints.push('M'+a+'L'+b);
+      }
+      trim.appendChild(svgEl('path',{d:joints.join(''),fill:'none',stroke:'#ffedbb','stroke-opacity':.83,'stroke-width':1.35,'vector-effect':'non-scaling-stroke'}));
+    }
+    ground.appendChild(trim);
+    return ()=>{trim.remove();glass.remove();};
+  }
   function mountNight(area,ground){
-    const main=area.closest('main[data-rhythm-tap-test]');
-    if(!main)return;
+    const eclipse=area.hasAttribute('data-rhythm-eclipse');
+    const moon=!!area.querySelector('[data-eclipse-scene]');
+    const main=area.closest('main[data-rhythm-tap-test]')||(area.hasAttribute('data-rhythm-watch-lane-road')?area:null);
+    if(!main||main===area&&!eclipse&&!moon&&!area.hasAttribute('data-rhythm-watch-stars'))return;
+    const removeGlass=eclipse?mountEclipseLanes(ground):null;
+    if(eclipse&&moon){unmountNight=removeGlass;return;}
     let last='',lastSky=null,lastSize='',pending=0;
     // レーンが光るたびに背景の複雑な SVG まで塗り直さないよう、静止画を一番奥の別の層にする。
     const art=document.createElement('div');
     art.setAttribute('data-rhythm-night-sky','');
     art.setAttribute('aria-hidden','true');
+    // 星渡りの夜の SVG は、data URL のままだと退出後も画像内の文書が残るブラウザがある。
+    // 画面サイズを変えたときと背景を外したときに、古い絵だけを解放する。
+    let nightUrl='';
+    const releaseSky=()=>{
+      art.style.removeProperty('background-image');
+      if(nightUrl)URL.revokeObjectURL(nightUrl);
+      nightUrl='';
+    };
+    const drawStars=frame=>{
+      if(moon||!(frame?.width>0&&frame.height>0))return;
+      const w=Math.round(frame.width),h=Math.round(frame.height),size=w+'x'+h;
+      if(size!==lastSize){
+        const sky=starNightSky(w,h);
+        releaseSky();
+        try{nightUrl=URL.createObjectURL(new Blob([sky],{type:'image/svg+xml'}));}catch{}
+        art.style.backgroundImage='url("'+(nightUrl||'data:image/svg+xml;base64,'+btoa(sky))+'")';
+        if(!art.isConnected)area.insertBefore(art,ground);
+        lastSize=size;
+      }
+    };
     const clearTrim=()=>{
       for(const layer of [ground,lastSky]){
         if(!layer)continue;
@@ -361,6 +432,7 @@
     };
     const restore=()=>{
       clearTrim();
+      releaseSky();
       art.remove();
       lastSize='';
       main.removeAttribute('data-rhythm-star-road');
@@ -372,6 +444,8 @@
       if(main.hasAttribute('data-rhythm-listen-mv-on')||main.hasAttribute('data-rhythm-quest-back')||area.querySelector('[data-rhythm-grand-stage]')){
         restore();return;
       }
+      // 月蝕の傾きは測らない。絵は傾く前の画面の大きさで一度だけ用意する。
+      if(eclipse){drawStars(rect(area));return;}
       const line=area.querySelector('[data-rhythm-judgment-line]');
       if(!line)return;
       const frame=rect(ground),hit=rect(line);
@@ -382,12 +456,7 @@
       if(key===last&&air===lastSky)return;
       clearTrim();
       last=key;lastSky=air;
-      const w=Math.round(frame.width),h=Math.round(frame.height),size=w+'x'+h;
-      if(size!==lastSize){
-        art.style.backgroundImage='url("data:image/svg+xml;base64,'+btoa(starNightSky(w,h))+'")';
-        if(!art.isConnected)area.insertBefore(art,ground);
-        lastSize=size;
-      }
+      drawStars(frame);
       main.setAttribute('data-rhythm-star-road','');
       drawNightLanes(ground,air,frame,hit);
     };
@@ -398,11 +467,12 @@
     const attributes=new MutationObserver(schedule);
     attributes.observe(main,{attributes:true,attributeFilter:['data-rhythm-listen-mv-on','data-rhythm-quest-back']});
     const line=area.querySelector('[data-rhythm-judgment-line]');
-    if(line)attributes.observe(line,{attributes:true,attributeFilter:['style']});
+    if(!eclipse&&line)attributes.observe(line,{attributes:true,attributeFilter:['style']});
     window.addEventListener('resize',schedule);
     unmountNight=()=>{
       if(pending)cancelAnimationFrame(pending);
       sizes?.disconnect();attributes.disconnect();window.removeEventListener('resize',schedule);
+      removeGlass?.();
       restore();
     };
     draw();
@@ -434,8 +504,69 @@
       @keyframes mhRhythmLaneIntro{0%{stroke-dashoffset:1;opacity:1}60%{stroke-dashoffset:0;opacity:1}100%{stroke-dashoffset:0;opacity:0}}
       [data-rhythm-play-area][data-rhythm-lightweight="true"] [data-rhythm-lane-intro],
       [data-rhythm-play-area][data-rhythm-effect="MINIMAL"] [data-rhythm-lane-intro]{display:none}
+      /* 月蝕。奥の空と手前の道は別々に動かす。 */
+      [data-rhythm-play-area][data-rhythm-eclipse]{isolation:isolate;background:#0a0920!important}
+      [data-eclipse-backdrop]{position:absolute;inset:-5% -6%;pointer-events:none;isolation:isolate;z-index:-2}
+      [data-eclipse-scene]{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 0;
+        z-index:-1;transform-origin:50% 23%;contain:strict}
+      [data-eclipse-backdrop]::after{content:"";position:absolute;inset:0;
+        background:linear-gradient(#05051df2 1%,#08081c48 18%,transparent 35%,#09061e42 76%,#0a0821ea)}
+      [data-eclipse-move] [data-eclipse-backdrop]::before{
+        content:"";position:absolute;inset:0;opacity:.77;
+        background:radial-gradient(ellipse 1.25px 2px at 17% 32%,#ffe7b5 40%,transparent),
+          radial-gradient(ellipse 1px 1.6px at 77% 65%,#a1eaff 40%,transparent),
+          radial-gradient(ellipse 1px 1px at 52% 14%,#fff1c3 40%,transparent);
+        background-size:167px 143px,139px 189px,109px 119px;
+        mask-image:linear-gradient(to right,transparent,#000 14%,transparent 45%,transparent 55%,#000 86%,transparent)}
+      /* 月蝕の背景は演奏範囲までで合成する。絵が傾く余白と星の位置は元のまま。
+         上下の陰影も以前と同じ高さのグラデーションから、中央の見える分だけ描く。 */
+      [data-rhythm-eclipse] [data-eclipse-backdrop]{inset:0;overflow:hidden;contain:paint}
+      [data-rhythm-eclipse] [data-eclipse-scene]{inset:-5% auto auto -6%;width:112%;height:110%}
+      [data-rhythm-eclipse] [data-eclipse-backdrop]::before{inset:-5% -6%}
+      [data-rhythm-eclipse] [data-eclipse-backdrop]::after{background-size:100% 110%;background-position:center;background-repeat:no-repeat}
+      [data-rhythm-eclipse] [data-rhythm-lane-svg],[data-rhythm-eclipse] [data-eclipse-air]{
+        -webkit-mask-image:linear-gradient(transparent,#0007 13%,#000 28%);mask-image:linear-gradient(transparent,#0007 13%,#000 28%)}
+      [data-eclipse-move] :is([data-rhythm-lane-svg],[data-eclipse-air],[data-rhythm-note-canvas],[data-rhythm-hit-layer],[data-rhythm-lane-cover],[data-rhythm-judgment-band]){
+        transform-origin:50% 50%}
+      [data-eclipse-view] :is([data-eclipse-air],[data-rhythm-lane-press-layer],[data-rhythm-lane-cover]){transform-origin:0 0}
+      [data-eclipse-view] :is([data-rhythm-lane-svg],[data-eclipse-air]){will-change:transform}
+      [data-eclipse-move] [data-eclipse-scene],[data-eclipse-move] :is([data-rhythm-lane-svg],[data-eclipse-air],[data-rhythm-note-canvas]){will-change:transform}
+      /* 動く月蝕だけ、判定線の光と目盛りを描き直さずに傾けられるようにする。
+         位置を測る親の箱や、下にある判定の帯はそのまま。 */
+      [data-eclipse-move] [data-rhythm-judgment-line]::before,
+      [data-eclipse-move] [data-rhythm-judgment-line]::after{will-change:transform}
+      /* 左右のマスモンの背後に空中の縁を通す。コンボ・ライフは水平のまま。 */
+      [data-rhythm-eclipse] [data-rhythm-side-monsters]{z-index:3}
+      [data-rhythm-eclipse] [data-rhythm-cutin]{z-index:4}
+      [data-rhythm-eclipse] [data-rhythm-cutin-slot]{top:12%;height:28%}
+      [data-rhythm-eclipse] [data-rhythm-cutin-band]{height:56%;top:23%;
+        background:linear-gradient(90deg,#120f38fa,#35245af5 46%,#8c598c9a 70%,transparent);
+        border-block:1px solid #ffdf97a6;mask-image:linear-gradient(to right,#000 50%,transparent)}
+      [data-rhythm-eclipse] [data-rhythm-cutin-slot][data-side="right"] [data-rhythm-cutin-band]{
+        background:linear-gradient(270deg,#120f38fa,#35245af5 46%,#8c598c9a 70%,transparent);
+        mask-image:linear-gradient(to left,#000 50%,transparent)}
+      [data-rhythm-eclipse] [data-rhythm-cutin-slot]>img{bottom:4%;height:101%}
+      [data-rhythm-eclipse] [data-rhythm-combo-box]{text-shadow:0 2px 5px #040515,0 0 10px #0b0735}
+      header[data-eclipse-hud] [data-rhythm-hud-songline][data-hud-song-dim="1"]{opacity:.8}
+      header[data-rhythm-hud][data-eclipse-hud]{text-shadow:0 1px 3px #030213,0 0 6px #060421}
+      [data-rhythm-eclipse] [data-rhythm-hit-layer]{opacity:.84}
+      [data-rhythm-eclipse] [data-rhythm-judgment-line]{background:transparent!important;box-shadow:none!important;animation:none!important}
+      [data-rhythm-eclipse] [data-rhythm-judgment-line]::before{
+        position:absolute;inset:0;content:"";height:100%;filter:none;transform:var(--mh-eclipse-bank,none);
+        transform-origin:50% 50%;background:linear-gradient(#ffe394,#fffdf4 42%,#ffd574);
+        box-shadow:0 0 3px 1px #ffbc55,0 0 14px 2px #ffb94d99}
+      [data-rhythm-eclipse] [data-rhythm-judgment-line]::after{
+        position:absolute;content:"";inset:-3px 0;pointer-events:none;transform:var(--mh-eclipse-bank,none);
+        background:repeating-linear-gradient(to right,#ffe79a 0 1.5px,transparent 1.5px 16.66667%);border-right:1.5px solid #ffe79a}
+
+      [data-rhythm-eclipse] [data-rhythm-lane-svg]>polygon:first-of-type{fill:url(#mhEclipseRoad);fill-opacity:1}
+      [data-rhythm-eclipse] [data-rhythm-lane-svg]>polygon[fill="url(#rhythmLaneSvgFill)"]{fill:#aaaaff;fill-opacity:.025}
+      [data-rhythm-eclipse] [data-rhythm-lane-svg]>polygon[fill="url(#rhythmLaneSvgFill)"]:nth-of-type(4n+2){fill-opacity:.055}
+      [data-rhythm-eclipse]:not([data-fx-lane-line]) [data-lane-divider]{stroke:#d0cbff;stroke-opacity:.37}
+      [data-rhythm-eclipse][data-rhythm-lightweight="true"] [data-rhythm-judgment-line]::before,
+      [data-rhythm-eclipse][data-rhythm-effect="MINIMAL"] [data-rhythm-judgment-line]::before{box-shadow:none!important}
       /* 星渡りの夜。演奏面だけを対象にする。 */
-      main[data-rhythm-star-road] [data-rhythm-play-area]{background:#03142b!important;isolation:isolate}
+      main[data-rhythm-star-road] [data-rhythm-play-area],[data-rhythm-watch-lane-road][data-rhythm-star-road]{background:#03142b!important;isolation:isolate}
       [data-rhythm-night-sky]{position:absolute;inset:0;pointer-events:none;z-index:-2;background-size:100% 100%;transform:translateZ(0)}
       main[data-rhythm-star-road] [data-rhythm-lane-svg]>polygon:first-of-type{fill:url(#mhNightGroundFloor);fill-opacity:1}
       main[data-rhythm-star-road] [data-rhythm-lane-svg]>polygon[fill="url(#rhythmLaneSvgFill)"]{fill:url(#mhNightGroundGlaze);fill-opacity:1}
@@ -474,15 +605,31 @@
     document.head.appendChild(style);
   };
   // 押しっぱなし中の接触幅揺れ・意図的な拡張の判定は rhythm-mode.js 側で一元管理する。
+  // サブレーンの光も data-pressed を使う。そちらの変化だけで道の SVG を塗り直さない。
+  // 画面回転などで SVG が変わったときは新しい要素を初回から同期する。
+  const eclipsePressed=new WeakMap();
   const syncPressed = area => {
+    if(area===currentArea&&currentSvg&&area.hasAttribute('data-rhythm-eclipse')){
+      let mask=0;
+      for(const el of area.querySelectorAll('[data-rhythm-lane][data-pressed="true"]'))mask|=1<<Number(el.dataset.rhythmLane);
+      if(eclipsePressed.get(currentSvg)===mask)return;
+      for(const el of currentSvg.querySelectorAll('[data-rhythm-svg-press]')){
+        const opacity=(mask&(1<<Number(el.dataset.rhythmSvgPress)))?'1':'0';
+        if(el.getAttribute('opacity')!==opacity)el.setAttribute('opacity',opacity);
+      }
+      eclipsePressed.set(currentSvg,mask);
+      return;
+    }
     const active = new Set(Array.from(area.querySelectorAll('[data-rhythm-lane][data-pressed="true"]')).map(el => Number(el.dataset.rhythmLane)));
     area.querySelectorAll('[data-rhythm-svg-press]').forEach(el => el.setAttribute('opacity', active.has(Number(el.dataset.rhythmSvgPress)) ? '1' : '0'));
   };
+  const sameRoad = (area,svg) => svg.dataset.roadFactor===String(roadFactor())&&
+    svg.hasAttribute('data-eclipse-extended')===area.hasAttribute('data-eclipse-view');
   const mount = area => {
     if (!area) return;
     const existing = area.querySelector(':scope > [data-rhythm-lane-svg]');
     // 道の幅の倍率(横向きの道の幅)が作ったときと違えば、作り直す(古い幅のレーンが残らないように)
-    if (existing && existing.dataset.roadFactor !== String(roadFactor())) existing.remove();
+    if (existing && !sameRoad(area,existing)) existing.remove();
     else if (existing) {
       currentArea = area;
       currentSvg = existing;
@@ -491,6 +638,16 @@
     const svg = svgEl('svg', { viewBox:'0 0 1000 1000', preserveAspectRatio:'none', 'aria-hidden':'true' });
     svg.dataset.rhythmLaneSvg = '';
     svg.dataset.roadFactor = String(roadFactor());
+    const end=area.hasAttribute('data-eclipse-view')?RHYTHM_ECLIPSE_ROAD_END:1;
+    if(end>1){
+      // 1枚のまま手前側の余白を広げる。通常の画面の左上を行列の原点にする。
+      const pad=(end-1)/2+.06,width=1+pad*2;
+      svg.dataset.eclipseExtended='';
+      svg.setAttribute('viewBox',[-pad*1000,0,width*1000,end*1000].join(' '));
+      const fade='linear-gradient(transparent,#0007 '+(13/end)+'%,#000 '+(28/end)+'%)';
+      Object.assign(svg.style,{left:(-100*pad)+'%',width:(100*width)+'%',height:(100*end)+'%',
+        transformOrigin:(100*pad/width)+'% 0',maskImage:fade,webkitMaskImage:fade});
+    }
 
     const defs = svgEl('defs');
     // 道はほぼ黒の半透明(2026-09-27・ユーザー指示「背景よりレーンやノーツ演出を重視」「全部やって」)。
@@ -520,13 +677,13 @@
     svg.appendChild(defs);
 
     svg.appendChild(svgEl('polygon', {
-      points:spanPoints(0, RHYTHM_LANE_COUNT),
+      points:spanPoints(0, RHYTHM_LANE_COUNT,end),
       fill:'#000000', 'fill-opacity':'.5'
     }));
 
     for (let lane = 0; lane < RHYTHM_LANE_COUNT; lane++) {
-      svg.appendChild(svgEl('polygon', { points:lanePoints(lane), fill:'url(#rhythmLaneSvgFill)', 'fill-opacity':'.8' }));
-      const press = svgEl('polygon', { points:lanePoints(lane), fill:'url(#rhythmLaneSvgPressed)', opacity:'0' });
+      svg.appendChild(svgEl('polygon', { points:lanePoints(lane,end), fill:'url(#rhythmLaneSvgFill)', 'fill-opacity':'.8' }));
+      const press = svgEl('polygon', { points:lanePoints(lane,end), fill:'url(#rhythmLaneSvgPressed)', opacity:'0' });
       press.dataset.rhythmSvgPress = String(lane);
       press.style.transition = 'opacity 55ms linear';
       svg.appendChild(press);
@@ -538,9 +695,9 @@
     for (let boundary = 0; boundary <= RHYTHM_LANE_COUNT; boundary++) {
       const outer = boundary === 0 || boundary === RHYTHM_LANE_COUNT;
       // 外のふちは、白い線の下に水色の太い線を薄く敷いてにじませる(ぼかしは使わない。SVG は一度描けば動かない)
-      if (outer) svg.appendChild(svgEl('polyline', { points:edgePoints(boundary).join(' '), fill:'none', stroke:'#a5f3fc', 'stroke-opacity':'.28', 'stroke-width':'9' }));
+      if (outer) svg.appendChild(svgEl('polyline', { points:edgePoints(boundary,end).join(' '), fill:'none', stroke:'#a5f3fc', 'stroke-opacity':'.28', 'stroke-width':'9' }));
       svg.appendChild(svgEl('polyline', {
-        points:edgePoints(boundary).join(' '), fill:'none',
+        points:edgePoints(boundary,end).join(' '), fill:'none',
         stroke:outer ? '#ffffff' : 'url(#rhythmLaneSvgDivider)',
         'stroke-opacity':'1',
         'stroke-width':outer ? '3.2' : '1.4',
@@ -576,8 +733,10 @@
     syncPressed(area);
     if (!observedAreas.has(area)) {
       observedAreas.add(area);
-      new MutationObserver(sync => { if (sync.some(m => m.type === 'attributes')) syncPressed(area); })
-        .observe(area, { attributes:true, subtree:true, attributeFilter:['data-pressed'] });
+      new MutationObserver(sync => {
+        if(sync.some(m=>m.target===area&&m.attributeName==='data-eclipse-view')&&area.isConnected)mount(area);
+        else if(sync.some(m=>m.attributeName==='data-pressed'))syncPressed(area);
+      }).observe(area, { attributes:true, subtree:true, attributeFilter:['data-pressed','data-eclipse-view'] });
     }
   };
   const scan = () => {
@@ -593,7 +752,7 @@
   };
   // 演奏画面が道の幅の倍率を変えたときに呼ぶ(横向きの道の幅)。いまのレーンを外して作り直す
   window.rhythmLaneSvgRefresh = () => {
-    if (currentSvg && currentSvg.isConnected && currentSvg.dataset.roadFactor === String(roadFactor())) return false;
+    if (currentSvg && currentSvg.isConnected && currentArea && sameRoad(currentArea,currentSvg)) return false;
     if (currentSvg) currentSvg.remove();
     currentSvg = null; currentArea = null;
     scan();

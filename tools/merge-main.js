@@ -35,7 +35,10 @@ const BASE = valueOf('--base', 'origin/main');
 const CHANGELOG = 'monster-hero/data/changelog.js';
 const CORE = 'monster-hero/src/parts/10-core.jsx';
 // build.js が parts・data から作り直すファイル。ぶつかっても main 側を取ればよい
+const SONG_FULL = 'monster-hero/data/rhythm-mode.js';
+const SONG_LIST = 'monster-hero/data/rhythm-list.js';
 const GENERATED = [
+  SONG_FULL, SONG_LIST,
   'monster-hero/src/game-system.jsx',
   'monster-hero/game-system.compiled.js',
   'monster-hero/version.json',
@@ -77,6 +80,9 @@ function withoutStamps(text) {
           return 'var GAME_CHUNKS = <generated>;';
       } catch { /* JSON の外に処理があれば丸ごと比較する */ }
     }
+    // 譜面件数表の1行は、変数・件数・版・照合値だけが違うときに限り作り直せる。
+    if (/^\}\)\(\[(?:[A-Za-z_$][\w$]*Notes,\d+,)*[A-Za-z_$][\w$]*Notes,\d+\],"data\/rhythm-list\.js\?v=[0-9a-f]{12}",-?\d+,function fingerprint\(rows\) \{$/.test(line))
+      return '})([<generated counts>],"data/rhythm-list.js",function fingerprint(rows) {';
     return line
       .replace(/^  var SIZES = \{"[\w./-]+":\d+(?:,"[\w./-]+":\d+)*\}; \/\* BOOT_SIZES \*\/$/, s => s.replace(/:\d+/g, ':#'))
       .replace(/^var GAME_BUILD = '[a-f0-9]{12}';$/, 'var GAME_BUILD = <generated>;')
@@ -168,22 +174,39 @@ function resolveChangelog() {
   return null;
 }
 
-// 大きい生成物3つ(2026-12-09 r1209-005 ②)。main が記録をやめたあと(段2・.gitignore に載る)は、枝でも記録しない。
-// 「枝は直した・main は消した」のぶつかりは main 側(消す)を取り、ぶつからずに枝に残った記録も外す。ファイルそのものは手元に残す(build.js が作り直す)。
-// 見分けは「.gitignore に載っているのに記録されている」。古い merge-main.js のままの枝が3つを記録し直して main に入れてしまっても
-// (手元の模擬で、古い道具は止まらずに記録し直すと確かめた)、次にどの枝がこの道具で取り込んでも外れて、元に戻る
-const DROPPABLE_GENERATED = ['monster-hero/src/game-system.jsx', 'monster-hero/game-system.compiled.js', 'monster-hero/tailwind.css'];
+// 古い枝が生成物を再び記録した場合も、正本があることを確認して再生成する。
 const ignoredNow = (f) => git('check-ignore', '-q', '--no-index', '--', f).ok;
 const inIndex = (f) => !!git('ls-files', '-s', '--', f).out;
 function dropGeneratedIfIgnored() {
-  for (const f of DROPPABLE_GENERATED) {
+  const files = git('ls-files','--','monster-hero').out.split('\n');
+  for (const f of files.filter(require('./site-proof').generated)) {
     if (!ignoredNow(f) || !inIndex(f)) continue;
-    git('rm', '--cached', '-q', '--ignore-unmatch', '--', f);
+    // 移行前の手書き HTML と全曲版は、先に担当が中身を移し終えてから記録を外す。
+    if (f===STAMPED_HTML || f==='monster-hero/data/rhythm-mode.js') {
+      stop(f+' に編集が残っていないか docs/rules/SITE_BUILD.md に沿って確認してください');
+    }
+    if (!git('rm', '--cached', '-q', '--ignore-unmatch', '--', f).ok) stop('記録を外せません '+f);
     say(`  記録しない生成物(.gitignore に載っている・枝の記録を外した): ${f}`);
   }
 }
 // 生成物のぶつかりを解く。main に在れば main 側を取る(あとで作り直す)。main が消していれば記録を外す
+// 移行前の枝で直接編集された譜面は捨てない。両方の全曲版が自動生成物と確認できるときだけ解く。
+function songPairGenerated(full, list) {
+  const digest = require('node:crypto').createHash('sha256').update(full).digest('hex');
+  return list.split('\n',2)[1] === '// 全曲版 sha256 ' + digest;
+}
+function assertSongPair(rev) {
+  const blob = file => spawnSync('git', ['show', rev + ':' + file],
+    {cwd:ROOT,encoding:'utf8',maxBuffer:32*1024*1024});
+  const full = blob(SONG_FULL), list = blob(SONG_LIST);
+  if (full.status !== 0 || list.status !== 0 || !songPairGenerated(full.stdout,list.stdout))
+    stop(rev + ' は曲別化の前、または全曲版に直接の変更があります。譜面を曲別の正本と照合してください。');
+}
 function takeGenerated(f) {
+  if (f === SONG_FULL || f === SONG_LIST) {
+    assertSongPair('HEAD');
+    assertSongPair('MERGE_HEAD');
+  }
   const theirs = git('checkout', '--theirs', '--', f);
   if (theirs.ok) { git('add', '--', f); return; }
   git('rm', '--cached', '-q', '--ignore-unmatch', '--', f);
@@ -235,6 +258,9 @@ function main() {
   }
   const behind = git('rev-list', '--count', `HEAD..${BASE}`).out;
   if (behind === '0') { say(`OK: ${BASE} はもう取り込んであります(取り込むものなし)`); return; }
+  const current = git('cat-file','-e','HEAD:tools/site-source.html').ok;
+  const incoming = git('cat-file','-e',BASE+':tools/site-source.html').ok;
+  if (current !== incoming) stop('配信方式の移行をまたぎます。docs/rules/SITE_BUILD.md で手書きの部分を確認してください');
   say(`・取り込む: git merge ${BASE}(${behind}件)`);
   const m = git('merge', '--no-ff', '--no-commit', BASE);
   if (!m.ok && !conflicted().length) stop(`merge できませんでした: ${m.err || m.out}`);
@@ -267,4 +293,4 @@ function main() {
 }
 
 if (require.main === module) main();
-module.exports = { isGenerated, mergeStampedHtml };
+module.exports = { isGenerated, mergeStampedHtml, songPairGenerated };

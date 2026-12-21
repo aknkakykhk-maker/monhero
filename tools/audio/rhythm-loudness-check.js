@@ -19,7 +19,7 @@
 // ITU-R BS.1770 の統合ラウドネス(LUFS)。ピークではなく「人が感じる大きさ」を測る。
 // ffmpeg の loudnorm を1回通して読むだけで、音源には触らない。
 //
-// 新曲を追加したときは手元・PRとも ffmpeg が必須。通常の環境判定は従来どおり。
+// 新曲の手元とGitHubの全検査は ffmpeg が必須。一般の手元の環境判定は従来どおり。
 'use strict';
 const fs=require('fs');
 const path=require('path');
@@ -62,7 +62,8 @@ const measure=async(ffmpeg,file)=>{
 
 const targetSong=arg('--song');
 const ffmpeg=findFfmpeg();
-if(!ffmpeg && (targetSong || process.env.MH_NEW_SONG_CHECKS==='1'))throw Error('新曲の音量検査には ffmpeg が必要です');
+if(!ffmpeg && (targetSong || process.env.MH_NEW_SONG_CHECKS==='1' || process.env.GITHUB_ACTIONS==='true'))
+  throw Error('音量検査には ffmpeg が必要です');
 if(!ffmpeg){
   console.log('--  ffmpeg が無いので飛ばす（--ffmpeg <パス> で場所を渡せます）');
   console.log('すべてOK');
@@ -75,7 +76,7 @@ this.out={RHYTHM_SONGS,RHYTHM_DEMO_SONG_IDS};`,context);
 const {RHYTHM_SONGS,RHYTHM_DEMO_SONG_IDS}=context.out;
 
 // bgmTrackId → 音源のパス（BGM_TRACKS が正本）
-const jsx=fs.readFileSync(path.join(ROOT,'monster-hero/src/parts/13-bgm-and-rhythm-settings.jsx'),'utf8');
+const jsx=require('../mode/song-files/tracks').settings(fs.readFileSync(path.join(ROOT,'monster-hero/src/parts/13-bgm-and-rhythm-settings.jsx'),'utf8'));
 const trackSrc={},trackGain={};
 for(const m of jsx.matchAll(/\{ id:'([^']+)'[^}]*?src:'([^']+)'([^}]*)\}/g)){
   trackSrc[m[1]]=m[2];

@@ -33,27 +33,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Require update banner stamp for shipped changes
-        shell: bash
-        run: |
-          if [[ "${{ github.event_name }}" == "pull_request" ]]; then
-            BASE_SHA="${{ github.event.pull_request.base.sha }}"
-          else
-            BASE_SHA="${{ github.event.before }}"
-          fi
-          git fetch --no-tags --depth=1 origin "$BASE_SHA"
-          changed="$(git diff --name-only "$BASE_SHA" "$GITHUB_SHA")"
-          shipped="$(printf '%s\n' "$changed" | grep -E '^(monster-hero/|index\.html$)' | grep -v '^monster-hero/version\.json$' || true)"
-          if [[ -z "$shipped" ]]; then
-            echo "配信対象の変更なし: 更新バナーstampは不要"
-            exit 0
-          fi
-          if ! printf '%s\n' "$changed" | grep -qx 'monster-hero/version.json'; then
-            echo "NG: 配信対象を変更したのに monster-hero/version.json が更新されていません"
-            echo "デバッグ・内部修正でも node tools/build.js を実行して更新バナー用buildを進めてください"
-            exit 1
-          fi
-          echo "OK: 配信対象の変更に更新バナー用versionが含まれています"
+        with:
+          fetch-depth: 0
+          filter: blob:none
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -62,32 +44,54 @@ jobs:
       - name: Install locked tool dependencies
         working-directory: tools
         run: npm ci --omit=optional
-      # 生成物を main に記録しない仕組みの段1(2026-12-09 r1209-005 ②・docs/progress/repo-tidy-2026-12-09/GENERATED-PLAN.md)。
-      # 大きい生成物3つ(game-system.jsx・game-system.compiled.js・tailwind.css)を、この機械でいちから作り直し、
-      # 記録済みの物と1バイトも違わないことを確かめる。違えば公開しない。
-      # 段2で記録をやめたあとは、ここで作った物をそのまま配る。その前に「CI の機械でも同じ物ができる」を毎回実証しておく。
-      - name: Rebuild the generated files from scratch and compare with the committed ones
+      # 版はテスト対象の履歴から決める。一覧を残してから独立に再生成し、公開直前にも照合。
+      - name: 編集元から配信物を作り、配信の変更と更新のお知らせの版を照合
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          test -n "$BASE_SHA"
+          node tools/build.js --from-parts
+          node tools/site-release.js "$RUNNER_TEMP/release.site" "$BASE_SHA"
+      - name: 連結した本体・変換したJS・CSSを強制作成して全配信ファイルと照合
         run: |
           node tools/build.js --materialize --force
-          if ! git diff --quiet -- monster-hero/src/game-system.jsx monster-hero/game-system.compiled.js monster-hero/tailwind.css; then
-            echo "NG: この機械で作り直した生成物が、記録済みの物と違います(node tools/build.js を忘れた・道具の版がずれた)"
-            git diff --stat -- monster-hero/src/game-system.jsx monster-hero/game-system.compiled.js monster-hero/tailwind.css
-            exit 1
-          fi
-          echo "OK: 作り直した3つは記録済みと同じ"
-      # コミット済みの配信用JSが game-system.jsx の正規ビルドと一致していることを先に確かめる。
-      # ここでビルドし直してから確認すると、build.js の実行を忘れたコミットでも必ず通ってしまい、
-      # リポジトリの中身と配信物がずれたまま気付けない(実際にそのまま公開された)。
-      # 配信するのはリポジトリの中身そのものなので、ずれていたら公開せずに落とす。
-      - name: Verify the committed compiled output is canonical
-        run: node tools/build.js --check
-      - name: Verify the compiled runtime
-        run: node tools/compiled-runtime-check.js
-      - name: Check source syntax and references
+          node tools/site-proof.js compare "$RUNNER_TEMP/release.site"
+      - name: 配信物の照合後に正規版・実行環境とソースの検査を並行する
+        shell: bash
         run: |
-          node tools/conflict-marker-check.js
-          node tools/check-syntax.js
-          node tools/undefined-reference-check.js
+          # 強制再生成と全件の照合が済んだ同じ版を読む。実行環境は正規版の確認後に調べる。
+          (
+            set -e
+            node tools/build.js --check
+            node tools/compiled-runtime-check.js
+          ) &
+          canonical=$!
+          (
+            node tools/conflict-marker-check.js
+          ) &
+          markers=$!
+          (
+            node tools/check-syntax.js
+          ) &
+          syntax=$!
+          (
+            node tools/undefined-reference-check.js
+          ) &
+          references=$!
+
+          # 先に失敗した組があっても残りの結果をすべて受け取る。
+          failed=0
+          wait_for_check() {
+            if ! wait "$1"; then
+              echo "::error::$2 の検査に失敗しました"
+              failed=1
+            fi
+          }
+          wait_for_check "$canonical" "正規版・実行環境"
+          wait_for_check "$markers" "競合の印"
+          wait_for_check "$syntax" "構文"
+          wait_for_check "$references" "未定義の参照"
+          exit "$failed"
       # CLAUDE.md は会話のたびに全文が読み込まれるので、大きさがそのまま恒久コストになる。
       # 小さく保ちつつ、短くする作業で守るべき一文が落ちていないかを見る。
       - name: Check the rules index
@@ -174,9 +178,9 @@ jobs:
           # 配るのは index.html と monster-hero/ だけ。ゲームが読む画像・音は
           # 必ず monster-hero/ の下に置くこと。tools/ から1枚ずつコピーする方式は
           # 書き足し忘れに気づけず、実際にパンドラの染色マスクが本番だけ404になった。
-          mkdir _site
-          cp index.html _site/
-          cp -a monster-hero _site/
+          # 写すのは配る物の一覧(site-proof.js の listSite)だけ。編集元 src/ と読まれない debug の JSON は配らない(公開物を 1GB の上限より小さくする)
+          node tools/site-proof.js stage _site
+          node tools/site-proof.js compare "$RUNNER_TEMP/release.site" _site
       - name: Upload GitHub Pages artifact
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         uses: actions/upload-pages-artifact@v3
@@ -196,17 +200,41 @@ jobs:
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 150
+    permissions:
+      contents: read
+      issues: read
     strategy:
       fail-fast: false
       matrix:
         shard: [1, 2, 3, 4]
     steps:
+      # 先に読み取り専用で一覧を取得し、PR のコードには認証情報を渡さない。
+      - name: 比較用に main の修正依頼を取得
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -o pipefail
+          file="$RUNNER_TEMP/main-repairs.json"
+          if gh api --paginate "repos/$GITHUB_REPOSITORY/issues?creator=github-actions%5Bbot%5D&state=open&per_page=100" | jq -s 'add // []' > "$file.tmp"; then
+            mv "$file.tmp" "$file"
+          else
+            echo "::warning::main の修正依頼を取得できません。検査は従来どおり実行します。"
+          fi
       # 取ってくる段が毎回 5〜13 分かかっていた(全部の枝の、全部の履歴の中身)。2026-12-08 r1207-012 追記3 社長の選択で短くする:
       # 履歴(コミットと木)は今までどおり全部取り、ファイルの中身(blob)は使うときだけ取る(git log・古い版を読む検査もそのまま動く)
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
           filter: blob:none
+          # 依存関係の準備だけを先に始め、全素材がそろってから配信物を作る。
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /.gitattributes
+            /.gitignore
+            /tools/.gitignore
+            /tools/package.json
+            /tools/package-lock.json
+            /tools/repo/complete-checkout.sh
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -219,11 +247,14 @@ jobs:
           path: |
             ~/.cache/ms-playwright
             ~/apt-debs
-          key: pw-apt-${{ runner.os }}-${{ hashFiles('tools/package-lock.json') }}
+          key: pw-apt-${{ runner.os }}-ffmpeg-${{ hashFiles('tools/package-lock.json') }}
           restore-keys: pw-apt-${{ runner.os }}-
       - name: Install tool dependencies with the browser
         working-directory: tools
         run: |
+          bash repo/complete-checkout.sh &
+          all_files=$!
+          trap 'wait "$all_files"' EXIT
           npm ci --no-audit --no-fund
           if ls ~/apt-debs/*.deb >/dev/null 2>&1; then sudo cp ~/apt-debs/*.deb /var/cache/apt/archives/; fi
           npx playwright install --with-deps chromium
@@ -231,27 +262,83 @@ jobs:
           sudo mkdir -p /opt/pw-browsers
           sudo ln -sf "$(node -e "console.log(require('playwright').chromium.executablePath())")" /opt/pw-browsers/chromium
           # python3-numpy: 絵の縁の検査(assistant/art-edge-check.py など python の道具)が使う。無いと import で落ちていた(2026-12-09 #9378)
-          sudo apt-get install -y --no-install-recommends fonts-ipafont-gothic fonts-wqy-zenhei python3-numpy >/dev/null
+          sudo apt-get install -y --no-install-recommends fonts-ipafont-gothic fonts-wqy-zenhei python3-numpy ffmpeg >/dev/null
           python3 -c "import numpy; print('numpy', numpy.__version__)"
           mkdir -p ~/apt-debs && cp /var/cache/apt/archives/*.deb ~/apt-debs/ 2>/dev/null || true
-      - name: 新曲の音量検査に使う ffmpeg を確認
-        env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          trap - EXIT
+          wait "$all_files"
+      # 音量検査は新曲以外のPRと夜間でも選ばれる。配分前にすべての台で確かめる。
+      - name: 音量検査に使う ffmpeg を確認
         run: |
-          if ! git diff --quiet "$BASE_SHA"...HEAD -- monster-hero/data/rhythm-mode.js monster-hero/rhythm-charts; then
-            command -v ffmpeg || sudo apt-get install -y --no-install-recommends ffmpeg
-            ffmpeg -version
-          fi
+          command -v ffmpeg
+          ffmpeg -version
+      - name: この台で配信対象を組み立て、照合表を作成
+        run: |
+          node tools/build.js --from-parts --for-checks
+          node tools/site-release.js site-${{ matrix.shard }}.site
       - name: Run this shard of the checks the change selects
+        env:
+          MH_MAIN_REPAIRS_FILE: ${{ runner.temp }}/main-repairs.json
         run: node tools/run-checks.js --changed --full --fresh --base "${{ github.event.pull_request.base.sha }}" --shard ${{ matrix.shard }}/4 --json wide-checks-shard-${{ matrix.shard }}.json
       - name: Keep the shard results
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: wide-checks-shard-${{ matrix.shard }}
-          path: wide-checks-shard-${{ matrix.shard }}.json
+          path: |
+            wide-checks-shard-${{ matrix.shard }}.json
+            site-${{ matrix.shard }}.site
           if-no-files-found: ignore
           retention-days: 14
+
+  # 段階移行の試験。通常の検査と並べ、配信版を別の場所で作り直して照合する。
+  site-compare:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /index.html
+            /monster-hero/
+            /tools/**/*.js
+            /tools/**/*.cjs
+            /tools/**/*.mjs
+            /tools/**/*.json
+            /tools/**/*.txt
+            /tools/**/*.py
+            /tools/**/*.css
+            /tools/**/*.html
+            /supabase/
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: tools/package-lock.json
+      - uses: actions/cache/restore@v4
+        with:
+          path: |
+            ~/.cache/ms-playwright
+            ~/apt-debs
+          key: pw-apt-${{ runner.os }}-${{ hashFiles('tools/package-lock.json') }}
+          restore-keys: pw-apt-${{ runner.os }}-
+      - name: 照合用の道具と描画用ブラウザを準備
+        working-directory: tools
+        run: |
+          npm ci --no-audit --no-fund
+          if ls ~/apt-debs/*.deb >/dev/null 2>&1; then sudo cp ~/apt-debs/*.deb /var/cache/apt/archives/; fi
+          npx playwright install --with-deps chromium
+          sudo mkdir -p /opt/pw-browsers
+          sudo ln -sf "$(node -e "console.log(require('playwright').chromium.executablePath())")" /opt/pw-browsers/chromium
+      - name: 比較の元を作成
+        run: node tools/build.js --from-parts
+      - name: 生成物を除く編集元から配信版を再現して照合
+        run: node tools/site-proof-trial.js "$RUNNER_TEMP/monhero-site-proof"
 
   # 台ごとの結果を1つにまとめる。落ちたとき(どの検査が落ちたか)の見え方は今と同じ。この仕事の名前 wide-checks は今までどおり
   wide-checks:
@@ -265,12 +352,13 @@ jobs:
       actions: read
     steps:
       - uses: actions/checkout@v4
-        # 集計はこの2本と成果物だけを読む。build と検査4台はこれまでどおり全ファイルで検査。
+        # 集計はこの3本と成果物だけを読む。build と検査4台はこれまでどおり全ファイルで検査。
         with:
           sparse-checkout-cone-mode: false
           sparse-checkout: |
             /tools/wide-checks-history.js
             /tools/wide-checks-merge.js
+            /tools/site-shards.js
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -290,6 +378,9 @@ jobs:
         continue-on-error: true
       - name: Merge and verify
         run: node tools/wide-checks-merge.js shard-results wide-checks.json 4 --history history.json
+      - name: 配信物の照合表を4台分突き合わせる
+        if: always()
+        run: node tools/site-shards.js shard-results
       - name: Keep the results
         if: always()
         uses: actions/upload-artifact@v4
@@ -315,31 +406,64 @@ jobs:
         with:
           fetch-depth: 0
           filter: blob:none
+          # 依存関係の準備だけを先に始め、全素材がそろってから配信物を作る。
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /.gitattributes
+            /.gitignore
+            /tools/.gitignore
+            /tools/package.json
+            /tools/package-lock.json
+            /tools/repo/complete-checkout.sh
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
           cache-dependency-path: tools/package-lock.json
       - name: Restore the browser and its system packages
-        uses: actions/cache@v4
+        id: browser_cache
+        uses: actions/cache/restore@v4
         with:
           path: |
             ~/.cache/ms-playwright
             ~/apt-debs
-          key: pw-apt-${{ runner.os }}-${{ hashFiles('tools/package-lock.json') }}
+          key: pw-apt-${{ runner.os }}-ffmpeg-${{ hashFiles('tools/package-lock.json') }}
           restore-keys: pw-apt-${{ runner.os }}-
       - name: Install tool dependencies with the browser
         working-directory: tools
         run: |
+          bash repo/complete-checkout.sh &
+          all_files=$!
+          trap 'wait "$all_files"' EXIT
           npm ci --no-audit --no-fund
           if ls ~/apt-debs/*.deb >/dev/null 2>&1; then sudo cp ~/apt-debs/*.deb /var/cache/apt/archives/; fi
           npx playwright install --with-deps chromium
           sudo mkdir -p /opt/pw-browsers
           sudo ln -sf "$(node -e "console.log(require('playwright').chromium.executablePath())")" /opt/pw-browsers/chromium
           # python3-numpy: 絵の縁の検査(assistant/art-edge-check.py など python の道具)が使う。無いと import で落ちていた(2026-12-09 #9378)
-          sudo apt-get install -y --no-install-recommends fonts-ipafont-gothic fonts-wqy-zenhei python3-numpy >/dev/null
+          sudo apt-get install -y --no-install-recommends fonts-ipafont-gothic fonts-wqy-zenhei python3-numpy ffmpeg >/dev/null
           python3 -c "import numpy; print('numpy', numpy.__version__)"
           mkdir -p ~/apt-debs && cp /var/cache/apt/archives/*.deb ~/apt-debs/ 2>/dev/null || true
+          trap - EXIT
+          wait "$all_files"
+      # 音量検査は新曲以外のPRと夜間でも選ばれる。配分前にすべての台で確かめる。
+      - name: 音量検査に使う ffmpeg を確認
+        run: |
+          command -v ffmpeg
+          ffmpeg -version
+      # 準備が済んだ時点で main の1台が保存する。後の検査が落ちても別のPRが再利用できる。
+      - name: 準備できたブラウザと部品を次の検査用に保存
+        if: github.ref == 'refs/heads/main' && matrix.shard == 1 && steps.browser_cache.outputs.cache-hit != 'true' && steps.browser_cache.outputs.cache-primary-key != ''
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            ~/.cache/ms-playwright
+            ~/apt-debs
+          key: ${{ steps.browser_cache.outputs.cache-primary-key }}
+      - name: この台で配信対象を組み立て、照合表を作成
+        run: |
+          node tools/build.js --from-parts --for-checks
+          node tools/site-release.js site-${{ matrix.shard }}.site
       - name: Run this shard of all checks
         run: node tools/run-checks.js --area all --fresh --parallel 2 --shard ${{ matrix.shard }}/4 --json wide-checks-shard-${{ matrix.shard }}.json
       - name: Keep the shard results
@@ -347,7 +471,9 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: nightly-checks-shard-${{ matrix.shard }}
-          path: wide-checks-shard-${{ matrix.shard }}.json
+          path: |
+            wide-checks-shard-${{ matrix.shard }}.json
+            site-${{ matrix.shard }}.site
           if-no-files-found: ignore
           retention-days: 14
 
@@ -371,6 +497,9 @@ jobs:
         continue-on-error: true
       - name: Merge and verify
         run: node tools/wide-checks-merge.js shard-results nightly-checks.json 4
+      - name: 配信物の照合表を4台分突き合わせる
+        if: always()
+        run: node tools/site-shards.js shard-results
       - name: Keep the results
         if: always()
         uses: actions/upload-artifact@v4
@@ -403,12 +532,19 @@ jobs:
           sudo mkdir -p /opt/pw-browsers
           sudo ln -sf "$(node -e "console.log(require('playwright').chromium.executablePath())")" /opt/pw-browsers/chromium
           sudo apt-get install -y --no-install-recommends fonts-ipafont-gothic fonts-wqy-zenhei >/dev/null
+      - name: 比較する現行版を同じ日時で作成
+        run: |
+          node tools/build.js --from-parts
+          node tools/build.js --check
       - name: Compare play-screen weight with main 24 hours ago
         shell: bash
         run: |
           BASE="$(git rev-list -1 --before='24 hours ago' HEAD)"
           [ -n "$BASE" ] || { echo "24時間前の main が見つからない: 比べは省きます"; exit 0; }
-          if ! node -e "process.exit(require('./tools/mode/rhythm-perf-gate').playChanges(process.argv[1]).length ? 0 : 3)" "$BASE"; then
+          result=0
+          node -e "process.exit(require('./tools/mode/rhythm-perf-gate').playChanges(process.argv[1]).length ? 0 : 3)" "$BASE" || result=$?
+          if [ "$result" -ne 0 ] && [ "$result" -ne 3 ]; then exit "$result"; fi
+          if [ "$result" -eq 3 ]; then
             echo "演奏の重さの比べ: 対象外(24時間で演奏画面のプログラムの変更なし・$BASE から)"; exit 0
           fi
           echo "比べる元: $(git log -1 --format='%h %cd %s' --date=iso "$BASE")"

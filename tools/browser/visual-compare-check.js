@@ -63,10 +63,12 @@ const baseRev = () => opt('--base') || gitText(['merge-base', 'origin/main', 'HE
 // 画面に出る物(配るファイル)だけを見る。src/ は配らない(配るのは build.js が作った game-system.compiled.js)
 // ビルドの日時(build.js が毎回書き換える)だけの差は、画面の差に数えない。撮るときも両方の版で同じ日時にそろえる
 const BUILD_DATE_RE = /window\.__mhBuildDate = '[^']*'/;
+const site = require('../site-revision');
 const sameButBuildDate = (base, f) => {
-  try { const a = git(['show', `${base}:${f}`]).toString(), b = fs.readFileSync(path.join(ROOT, f), 'utf8'); return a.replace(BUILD_DATE_RE, '') === b.replace(BUILD_DATE_RE, ''); } catch (e) { return false; }
+  const a = site.revision(base).get(f), b = fs.readFileSync(path.join(ROOT,f),'utf8');
+  return a && a.toString().replace(BUILD_DATE_RE, '') === b.replace(BUILD_DATE_RE, '');
 };
-const servedDiff = (base) => gitText(['diff', '--name-only', '--no-renames', base, '--', 'monster-hero']).split('\n').filter(Boolean)
+const servedDiff = (base) => site.differences(base).filter(f=>f.startsWith('monster-hero/'))
   .filter((f) => !/^monster-hero\/(src|audio|debug)\//.test(f) && f !== 'monster-hero/version.json')
   .filter((f) => !(f === 'monster-hero/index.html' && sameButBuildDate(base, f)));
 const fingerprint = (base, files) => {
@@ -122,7 +124,7 @@ const { prepareVeteran } = require('../playbot/lib/seeds');
 // ---- 2つの版を配る(作業ツリーのコピーは作らない。古い版は git から読む。tools/browser/serve-rev.js) ----
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.css': 'text/css', '.png': 'image/png', '.PNG': 'image/png',
   '.jpg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.mp3': 'audio/mpeg', '.m4a': 'audio/mp4', '.mp4': 'video/mp4', '.ico': 'image/x-icon', '.woff2': 'font/woff2' };
-// 叩かないので全部 MISS になる。ライフが0になると「失敗」の結果になるので、配る rhythm-mode.js のライフの減りだけ0にする(ja-wrap-beat-result-check.js と同じ)
+// 叩かないので全部 MISS になる。ライフが0になると「失敗」の結果になるので、配る曲一覧(旧版は rhythm-mode.js)のライフの減りだけ0にする(ja-wrap-beat-result-check.js と同じ)
 const LIFE_FROM = 'BAD:-20, MISS:-50';
 const lifePatched = { base: false, head: false };
 const makeServer = (side, rev, port) => new Promise((resolve) => {
@@ -141,7 +143,7 @@ const makeServer = (side, rev, port) => new Promise((resolve) => {
       const t = (buf || fs.readFileSync(f)).toString('utf8');
       res.writeHead(200, { 'Content-Type': type }); res.end(t.replace(BUILD_DATE_RE, "window.__mhBuildDate = '2026-01-01 00:00'")); return;
     }
-    if (r === 'monster-hero/data/rhythm-mode.js') {
+    if (r === 'monster-hero/data/rhythm-list.js' || r === 'monster-hero/data/rhythm-mode.js') {
       const t = (buf || fs.readFileSync(f)).toString('utf8');
       lifePatched[side] = t.includes(LIFE_FROM);
       res.writeHead(200, { 'Content-Type': type }); res.end(t.replace(LIFE_FROM, 'BAD:0, MISS:0')); return;
@@ -158,14 +160,44 @@ const FIXED_NOW = (() => { const jst = new Date(Date.now() + 9 * 3600e3); return
 // 曲の時計(AudioContext の currentTime)を速め、曲の頭から決まった秒で止められるようにする
 const clockInit = () => {
   const C = window.__vcClock = { speed: 1, hold: null, songWhen: null, reached: false, watch: false };
+  // 演奏時刻の補間にも同じ停止点を使う。結果へ進めるときは両方を再開する。
+  const now = performance.now.bind(performance);
+  performance.now = () => C.hold != null && C.reached ? C.stoppedAt : now();
+  let candidate = null;
+  const lastRead = new WeakMap();
   const P = (window.BaseAudioContext || window.AudioContext).prototype, d = Object.getOwnPropertyDescriptor(P, 'currentTime');
   if (d && d.get) Object.defineProperty(P, 'currentTime', { configurable: true, get() {
     const t = d.get.call(this) * C.speed;
-    if (C.hold != null && C.songWhen != null) { const cap = C.songWhen + C.hold; if (t >= cap) { C.reached = true; return cap; } }
+    if (C.watch) lastRead.set(this, t);
+    if (C.hold != null && C.songWhen != null) {
+      // 出力の遅れを引くときの丸めで 19.999999… 秒にならないよう、同じミリ秒内の1μ秒先で止める。
+      const cap = C.songWhen + C.hold + 1e-6;
+      if (t >= cap) {
+        if (!C.reached) C.stoppedAt = now();
+        C.reached = true;
+        return cap;
+      }
+    }
     return t;
   } });
   const S = window.AudioBufferSourceNode && window.AudioBufferSourceNode.prototype;
-  if (S) { const start = S.start; S.start = function (when, ...r) { try { if (C.watch && C.songWhen == null && this.buffer && this.buffer.duration > 20) C.songWhen = Number(when) || 0; } catch (e) {} return start.call(this, when, ...r); }; }
+  if (S) {
+    const start = S.start;
+    S.start = function (when, ...r) {
+      if (C.watch && this.buffer?.duration > 20) {
+        // start(0) は即時再生。14-audio.jsx が直前に読んだ時刻を基準にする。
+        const ctx = this.context;
+        candidate = { ctx, at: Math.max(Number(when) || 0, lastRead.get(ctx) ?? ctx.currentTime) };
+      }
+      return start.call(this, when, ...r);
+    };
+  }
+  // 試聴も同じ長さの音を鳴らす。本番開始の合図を受けたときだけ曲の時計を止める。
+  window.addEventListener('mh:song-play-start', () => {
+    if (!C.watch || !candidate) return;
+    C.watch = false;
+    C.songWhen = candidate.at + rhythmAudioOutputLatencyMs(candidate.ctx) / 1000;
+  });
 };
 
 const sizeOf = (tag) => SIZES.find((z) => z.tag === tag);
@@ -277,7 +309,9 @@ async function beat(side, port, scenes, tags) {
     await page.evaluate(() => document.querySelector('[data-rhythm-demo-start]').click());
     await page.waitForSelector('[data-rhythm-play-area]', { timeout: 30000 });
     // 演奏中: 曲の時計が決まった秒で止まるのを待って撮る
-    const held = await page.waitForFunction(() => window.__vcClock.reached, null, { timeout: 60000 }).then(() => true).catch(() => false);
+    const held = await page.waitForFunction((sec) => window.__vcClock.reached &&
+      window.__mhSongPlaying && !document.querySelector('[data-rhythm-counting]') &&
+      Math.round(RHYTHM_PLAY_WATCH.timeMs) === sec * 1000, BEAT_HOLD_SEC, { timeout: 60000 }).then(() => true).catch(() => false);
     if (!held) missAll(all('play'), '曲の時計を止められない(曲の鳴らし方が変わった。visual-compare-check.js の clockInit を直す)');
     else for (const sc of all('play')) for (const tag of (sc.sizes || DEFAULT_SIZES).filter((x) => tags.includes(x))) {
       if (!(await resize(tag))) { miss(side, sc, tag, '🔄横に回せない(RHYTHM_VIEW_ROTATION が無い)'); continue; }
@@ -291,9 +325,16 @@ async function beat(side, port, scenes, tags) {
     await page.evaluate(() => { const C = window.__vcClock; C.hold = null; C.speed = 30; });
     const reached = await page.waitForSelector('[data-rhythm-result-scroll]', { timeout: 120000 }).then(() => true).catch(() => false);
     if (!reached) { missAll(all('result'), '結果の画面まで来ない'); return; }
-    if (!lifePatched[side]) { missAll(all('result'), `配る rhythm-mode.js のライフの減り(${LIFE_FROM})が見つからない。書き方が変わったら LIFE_FROM を直す`); return; }
+    if (!lifePatched[side]) { missAll(all('result'), `配る曲一覧(旧版は rhythm-mode.js)のライフの減り(${LIFE_FROM})が見つからない。書き方が変わったら LIFE_FROM を直す`); return; }
     await page.waitForTimeout(3500); await closeAll();
-    for (let k = 0; k < 4; k++) { await page.mouse.click(195, 280); await page.waitForTimeout(500); } // ランクアップの大きな演出(押すと閉じる)を閉じる
+    // 表示が遅いと固定時刻の連打が演出より先に終わり、結果の代わりに同じ演出を比較してしまう。
+    // 経験値の加算を見届け、昇格した時は「押すと閉じる」になってから実際に押す。
+    await page.locator('[data-player-rank-xp-bar="beat"][data-player-rank-xp-bar-done="true"]')
+      .waitFor({ state: 'attached', timeout: 15000 });
+    if (await page.locator('[data-player-rank-up="beat"]').count()) {
+      await page.locator('[data-player-rank-up-fx="beat"][data-player-rank-up-fx-stage="done"]').click({ timeout: 15000 });
+    }
+    await page.locator('[data-player-rank-up-fx]').waitFor({ state: 'detached', timeout: 5000 });
     await page.addStyleTag({ content: FREEZE }).catch(() => {});
     for (const sc of all('result')) {
       const okState = await page.evaluate(setResultState, BEAT_STATES[sc.state] || null).catch(() => false);

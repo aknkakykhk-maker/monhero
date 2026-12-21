@@ -11,7 +11,7 @@
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { spawnSync } = require('child_process');
+const checkChild = require('../team/check-child');
 const hook = require('./session-length-nudge.js');
 const limit = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'team', 'routing.json'), 'utf8'))['区切り'];
 
@@ -65,7 +65,7 @@ const write = (name, lines) => { const p = path.join(fs.mkdtempSync(path.join(os
 // ⑥ フックを実際に起動して、標準入力から
 {
   const env = { ...process.env }; delete env.CLAUDE_CODE_REMOTE_SESSION_ID; // 窓口の会話で回しても部署の知らせ方で確かめる
-  const run = (p) => spawnSync('node', [path.join(__dirname, 'session-length-nudge.js')], { input: JSON.stringify({ transcript_path: p }), encoding: 'utf8', env });
+  const run = (p) => checkChild('node', [path.join(__dirname, 'session-length-nudge.js')], { input: JSON.stringify({ transcript_path: p }), env });
   const before = write('h.jsonl', [...many(890, (_, i) => user(`前${i}`)), ...many(222, merge)]);
   const after = write('i.jsonl', [...many(890, (_, i) => user(`前${i}`)), ...many(222, merge), boundary(), summary(), user('要約のあとの頼み')]);
   const rb = run(before), ra = run(after);

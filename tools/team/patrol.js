@@ -3,6 +3,8 @@
 //
 //   node tools/ctx.js patrol            … 一覧(手を打つ物だけ。何も無ければ「止まりなし」の1行+数)
 //   node tools/ctx.js patrol --json     … 機械向け
+//   node tools/ctx.js patrol --queue    … 最終送信の順番と先頭のPRだけを確認
+//   node tools/ctx.js patrol --hour     … 直近1時間の取り込みと待ち時間を確認
 //   node tools/ctx.js patrol --stale 15 … 「止まっている」とみなす分(既定 15 分。開いたまま動きのない PR)
 //
 // 【なぜあるか】(2026-12-05 台帳 r1205-046)
@@ -18,6 +20,7 @@
 'use strict';
 const { spawnSync } = require('child_process');
 const { ROOT, cut } = require('./lib');
+const queue = require('./merge-queue');
 
 const argv = process.argv.slice(2);
 const num = (n, d) => { const i = argv.indexOf(n); return i >= 0 ? Number(argv[i + 1]) || d : d; };
@@ -49,14 +52,70 @@ function prProblems(pr, checks, now, staleMin = STALE_MIN) {
   return why;
 }
 
+// 題や本文に番号・検査名が出た PR は、重複して頼む前に確認する候補。
+// 原因を調べただけの PR もあるので、担当者や解決済みの印には使わない。
+function repairMentions(pulls, number, failures) {
+  if (!Array.isArray(pulls)) return null;
+  const names = new Set(failures.map(f => f.command.split('/').pop())
+    .filter(s => /^[a-zA-Z0-9_-]+-check\.js$/.test(s)).map(s => s.slice(0, -3)));
+  const issue = new RegExp('(?:^|[^a-zA-Z0-9_./#-])#' + number + '(?![a-zA-Z0-9_])');
+  const mentions = [];
+  for (const p of pulls) {
+    const text = [p.title, p.body].join('\n');
+    const words = new Set(text.match(/[a-zA-Z0-9_-]+/g));
+    const checks = [...names].filter(n => words.has(n));
+    const byNumber = issue.test(text);
+    if (checks.length || byNumber) mentions.push({ pr: p.number, byNumber, checks });
+  }
+  return mentions;
+}
+
+// 最新の main が成功しても、その前の夜に拾った未解決の検査は残る。
+// 検査結果に「元から」と出すのと同じ修正依頼を読む。種類ごとに同じページを取り直さない。
+function openRepairs(get, now, pulls) {
+  const { findOpen } = require('../main-failures');
+  const pages = new Map();
+  const read = path => {
+    if (!pages.has(path)) pages.set(path, get(path));
+    const items = pages.get(path);
+    if (!Array.isArray(items)) throw Error('修正依頼を取得できません');
+    return items;
+  };
+  try {
+    const result = [];
+    for (const [kind, name] of [['build', 'ビルド'], ['collection', '夜の集計'], ['nightly', '夜の検査']]) {
+      const issue = findOpen(kind, read);
+      if (!issue) continue;
+      const { number, state } = issue;
+      const item = [...pages.values()].flat().find(i => i.number === number);
+      const min = minutesAgo(state.since, now);
+      if (!Number.isFinite(min) || !Array.isArray(state.failures) || !Number.isInteger(item.comments))
+        throw Error('修正依頼の形式が違います');
+      result.push({ number, name, min, count: state.failures.length + Number(!!state.perf),
+        comments: item.comments, owners: item.assignees.map(a => a.login),
+        mentions: repairMentions(pulls, number, state.failures) });
+    }
+    return result;
+  } catch { return null; }
+}
+
 function collect() {
   const now = Date.now();
   const slug = (spawnSync('git', ['remote', 'get-url', 'origin'], { cwd: ROOT, encoding: 'utf8' }).stdout.match(/github\.com[:/]([^/]+\/[^/.\s]+)/) || [])[1];
   const out = { ok: !!slug, prs: [], main: [], todo: '', sync: '', today: null };
   if (!slug) return out;
+  if (argv.includes('--hour')) {
+    try { out.hour = require('./merge-hour').collect(gh, slug, now); }
+    catch (e) { out.hour = { error: e.message }; }
+    return out;
+  }
+  out.queue = queue.collect(gh, slug, now);
+  if (argv.includes('--queue')) return out;
 
   // A 開いている PR
-  const open = gh(`repos/${slug}/pulls?state=open&per_page=50`) || [];
+  const pulls = gh(`repos/${slug}/pulls?state=open&per_page=50`);
+  out.repairs = openRepairs(path => gh('repos/' + slug + '/' + path), now, pulls);
+  const open = pulls || [];
   for (const p of open.slice(0, 30)) {
     const full = gh(`repos/${slug}/pulls/${p.number}`) || p; // mergeable は1本ずつでないと出ない
     const checks = (gh(`repos/${slug}/commits/${p.head.sha}/check-runs?per_page=30`) || {}).check_runs || [];
@@ -103,24 +162,49 @@ function collect() {
 function format(o) {
   if (!o.ok) return '見回り: GitHub に届きません(gh api が使えない)。会話の見回り(list_sessions)だけ行う';
   const L = [];
+  const pending = o.queue && (o.queue.error || o.queue.active || o.queue.waiting.length);
+  if (pending) L.push(queue.format(o.queue));
   const old = o.prs.filter(p => p.why.some(x => x.old));
   const act = o.prs.filter(p => p.w > 0 && !old.includes(p));
   L.push(`# 見回り  開いている PR ${o.prs.length} 本(手を打つ ${act.length})・main の CI ${o.main.length ? 'NG ' + o.main.length : 'OK'}`);
   if (act.length) { L.push('## A 開いている PR(上から)'); for (const p of act.slice(0, 8)) L.push(`- #${p.n} ${cut(p.title, 44)} [${p.branch}] 作って ${p.age} 分: ${p.why.map(x => x.t).join(' / ')}`); if (act.length > 8) L.push(`  ほか ${act.length - 8} 本(--json)`); }
   if (old.length) L.push(`- 古い PR(1日超・${old.length} 本): ${old.slice(0, 10).map(p => '#' + p.n).join(' ')} → 今の main に同じ物があるか確かめ、閉じるか main から作り直す(そのままマージしない)`);
   if (o.main.length) { L.push('## B main の CI が NG(各部の「元からか」の確かめ直しの元。先に直す)'); for (const m of o.main.slice(0, 4)) L.push(`- ${m.name}=${m.conclusion} ${m.min} 分前「${m.title}」${m.step ? ' 落ちた段: ' + cut(m.step, 70) : ''} ${m.url}`); }
+  if (o.repairs === null) L.push('main の修正依頼を取得できません。GitHub の未解決の依頼を確認してください。');
+  if (o.repairs?.length) {
+    L.push('## B main の未解決の修正依頼（担当と修正PRを確認）');
+    for (const r of o.repairs) {
+      const owner = r.owners.length ? '担当 ' + r.owners.join('、') :
+        r.comments ? 'コメントで担当を確認' : '担当・コメントなし。依頼前に担当を確認';
+      L.push(`- #${r.number} ${r.name} ${r.count}件、初回から${r.min}分。${owner}`);
+      if (r.mentions === null) L.push('  開いているPRとの照合は未確認');
+      if (r.mentions?.length) {
+        const refs = r.mentions.map(m => '#' + m.pr + '（' + (m.checks.join('、') || '依頼番号') + '）');
+        L.push('  依頼前に確認するPR　' + refs.slice(0, 6).join(' ') +
+          (refs.length > 6 ? ` ほか${refs.length - 6}件（--json）` : ''));
+      }
+    }
+  }
   if (o.sync) L.push(`## C 追跡表\n- ${o.sync}\n  → node tools/ctx.js ship --ledger(取り込みもまとめてやる)`);
   if (o.todo) L.push(`${o.sync ? '' : '## C 追跡表\n'}- ${o.todo}`);
   if (o.today) {
     const k = o.today.kinds; const paper = (k['台帳'] || 0) + (k['追跡表'] || 0) + (k['引き継ぎメモ'] || 0);
     L.push(`## D 今日の PR ${o.today.total} 本(改修 ${k['改修'] || 0}・資料 ${k['資料'] || 0}・台帳まわり ${paper})${paper > 15 && paper > o.today.total / 3 ? ' ← 台帳まわりが多い。台帳は溜めて ship --ledger で1本に・完了は部の ship --done に' : ''}`);
   }
-  if (!act.length && !o.main.length && !o.sync) L.push('止まりなし(PR・main の CI・追跡表の取り込み)。会話の止まりは list_sessions で(docs/rules/PATROL.md)');
+  if (!act.length && !o.main.length && !o.sync && !pending && o.repairs !== null && !o.repairs?.length) L.push('止まりなし(PR・main の CI・追跡表の取り込み)。会話の止まりは list_sessions で(docs/rules/PATROL.md)');
   return L.join('\n');
 }
 
-if (require.main === module) {
+if (require.main === module && argv.includes('--hour')) {
+  const hour = collect().hour || { error: 'origin のリポジトリを確認してください' };
+  if (hour.error) process.exitCode = 1;
+  console.log(argv.includes('--json') ? JSON.stringify(hour, null, 1)
+    : hour.error || require('./merge-hour').format(hour));
+} else if (require.main === module) {
   const o = collect();
-  console.log(argv.includes('--json') ? JSON.stringify(o, null, 1) : format(o));
+  const only = argv.includes('--queue');
+  const q = o.queue || { error: 'origin のリポジトリを確認してください' };
+  if (only && (q.error || q.pulls === null)) process.exitCode = 1;
+  console.log(argv.includes('--json') ? JSON.stringify(only ? q : o, null, 1) : only ? queue.format(q) : format(o));
 }
-module.exports = { prProblems, format, kindOf };
+module.exports = { prProblems, format, kindOf, openRepairs };

@@ -16,7 +16,7 @@
 'use strict';
 const fs=require('fs'),path=require('path'),vm=require('vm');
 const ROOT=path.resolve(__dirname,'../..');
-const settings=fs.readFileSync(path.join(ROOT,'monster-hero/src/parts/13-bgm-and-rhythm-settings.jsx'),'utf8');
+const settings=require('./song-files/tracks').settings(fs.readFileSync(path.join(ROOT,'monster-hero/src/parts/13-bgm-and-rhythm-settings.jsx'),'utf8'));
 const screens=fs.readFileSync(path.join(ROOT,'monster-hero/src/parts/29-rhythm-screens.jsx'),'utf8');
 let failed=0;
 const ok=(name,cond,detail='')=>{console.log(`${cond?'✓':'✗'} ${name}${detail?` — ${detail}`:''}`);if(!cond)failed++;};

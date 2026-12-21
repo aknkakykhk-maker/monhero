@@ -66,8 +66,14 @@ const seed = (songId) => `(() => {
   const picked = await page.evaluate((d) => { const b = document.querySelector(`[data-rhythm-listen-diff="${d}"]`); if (!b) return false; b.click(); return true; }, DIFF);
   if (!picked) { const have = await page.evaluate(() => [...document.querySelectorAll('[data-rhythm-listen-diff]')].map(b => b.getAttribute('data-rhythm-listen-diff')).join(',') + ' / ' + (document.querySelector('[data-rhythm-listen-panel]')?.parentElement?.innerText || '').slice(0, 80)); throw new Error(`鑑賞の難易度 ${DIFF} を選べない(選べるのは ${have})`); }
   await page.waitForTimeout(400);
-  await page.evaluate(() => document.querySelector('[data-rhythm-listen-start]')?.click());
+  // 直前の曲で演出を軽くした状態から鑑賞を開始。以前は最初のスライドの前に傾きが止まっていた。
+  await page.evaluate(() => {
+    rhythmAutoEffectMemory.level = 1;
+    document.querySelector('[data-rhythm-listen-start]')?.click();
+  });
   await page.waitForFunction(() => (window.__mhTestHooks?.rhythmSongMs?.() ?? -1) > 0, null, { timeout: 40000, polling: 100 });
+  check('演出の自動調整を引き継いでも月蝕の傾きは有効', await page.evaluate(() =>
+    rhythmAutoEffectMemory.level > 0 && !!document.querySelector('[data-rhythm-play-area][data-eclipse-move="1"]')));
   const SIZES = [[390, 844, 0, '縦390'], [320, 568, 0, '縦320'], [844, 390, 0, '横844'], [568, 320, 0, '小さい横568'], [390, 844, 90, '🔄横390']];
   const vis = () => page.evaluate(() => {
     const box = s => { const e = [...document.querySelectorAll(s)].find(x => { const r = x.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(x).visibility !== 'hidden' && getComputedStyle(x).display !== 'none'; }); if (!e) return null; const r = e.getBoundingClientRect(); return { l: r.left, t: r.top, r: r.right, b: r.bottom }; };

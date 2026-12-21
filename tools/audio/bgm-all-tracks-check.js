@@ -15,7 +15,7 @@ const path = require('path');
 
 const root = path.resolve(__dirname, '..', '..');
 const read = (f) => fs.readFileSync(path.join(root, f), 'utf8');
-const settings = read('monster-hero/src/parts/13-bgm-and-rhythm-settings.jsx');
+const settings = require('../mode/song-files/tracks').settings(read('monster-hero/src/parts/13-bgm-and-rhythm-settings.jsx'));
 const app = read('monster-hero/src/parts/60-app.jsx');
 let failed = 0;
 const check = (name, ok, detail = '') => { console.log(`${ok ? 'OK' : 'NG'}: ${name}${detail ? ` — ${detail}` : ''}`); if (!ok) failed++; };
