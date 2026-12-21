@@ -35,14 +35,7 @@
 // 迷ったら「公開初日に遊ぶ人がこれを読んで意味が分かるか」で決める。
 const CHANGELOG = [
   {
-    date: "2026-12-21 20:47", type:'fix', group:'rhythm', title:'モンヒロビートの「月蝕」で空中の影が地上のノーツに見える問題を直しました', status:'new', helpId:'rhythm-options',
-    items:[
-      '「月蝕」と「月蝕（固定）」で、空中のノーツの真下に出ていた影を消しました。同じレーンに地上のノーツが来たときも見分けやすくなります。',
-      '空中の板や帯は側面の明るさで高さを表します。スライドをなぞるときの光も、帯の高さに合わせて上下します。',
-    ],
-  },
-  {
-    date: "2026-12-21 19:09", type:'content', group:'rhythm', status:'new',
+    date: "2026-12-22 01:43", type:'content', group:'rhythm', status:'new',
     title:'新曲「Beyond the Falling Sky」を追加しました',
     image:'images/song-art/beyond-the-falling-sky.jpg?v=6e4c6cd9203c',
     items:[
@@ -53,6 +46,13 @@ const CHANGELOG = [
       '曲選びかビートP交換所の「曲」から、ビートP500で購入できます。',
     ],
     assistantNotice:{ id:'update_notice_beyond_the_falling_sky_v1', type:'content' },
+  },
+  {
+    date: "2026-12-21 20:47", type:'fix', group:'rhythm', title:'モンヒロビートの「月蝕」で空中の影が地上のノーツに見える問題を直しました', status:'new', helpId:'rhythm-options',
+    items:[
+      '「月蝕」と「月蝕（固定）」で、空中のノーツの真下に出ていた影を消しました。同じレーンに地上のノーツが来たときも見分けやすくなります。',
+      '空中の板や帯は側面の明るさで高さを表します。スライドをなぞるときの光も、帯の高さに合わせて上下します。',
+    ],
   },
   {
     date: "2026-12-21 12:53", type:'fix', group:'other', title:'特別編で、その場にいる人だけが床に立って出るようになりました', status:'new',
