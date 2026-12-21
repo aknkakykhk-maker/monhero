@@ -3264,7 +3264,8 @@
     "EXPERT": "strong",
     "MASTER": "strong",
     "HELL": "strong"
-   }
+   },
+   "chainSlideScale": 1.5
   }
  }
 }

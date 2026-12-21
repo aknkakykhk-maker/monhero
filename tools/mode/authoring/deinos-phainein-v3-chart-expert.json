@@ -441,14 +441,14 @@
   }
  },
  "level": 7,
- "noteCount": 717,
+ "noteCount": 713,
  "typeCounts": {
-  "TAP": 637,
+  "TAP": 632,
   "FLICK": 28,
-  "SLIDE": 21,
-  "HOLD": 31
+  "SLIDE": 23,
+  "HOLD": 30
  },
- "densityPerSecond": 4.39,
+ "densityPerSecond": 4.37,
  "shapes": [
   {
    "fromGrid": 0,
@@ -8304,35 +8304,33 @@
    "mirrorFlick": true
   },
   {
-   "type": "TAP",
+   "type": "SLIDE",
    "grid": 944,
-   "lane": 1,
-   "subLane": 3,
+   "lane": 0.5,
+   "subLane": 0,
    "subLaneWidth": 4,
-   "sourceStrength": 1,
-   "sourcePeakOffsetMs": -15.16,
-   "sourceCharacter": "PUNCH"
-  },
-  {
-   "type": "HOLD",
-   "grid": 948,
-   "lane": 2,
-   "subLane": 5,
-   "subLaneWidth": 4,
-   "sourceStrength": 0.5,
-   "sourcePeakOffsetMs": 13.02,
-   "sourceCharacter": "PUNCH",
-   "durationGrids": 4
-  },
-  {
-   "type": "TAP",
-   "grid": 954,
-   "lane": 3,
-   "subLane": 6,
-   "subLaneWidth": 5,
-   "sourceStrength": 1,
-   "sourcePeakOffsetMs": -20.72,
-   "sourceCharacter": "FULL"
+   "durationGrids": 10,
+   "slidePoints": [
+    {
+     "grid": 944,
+     "lane": 0.5,
+     "subLaneWidth": 4
+    },
+    {
+     "grid": 950,
+     "lane": 4.5,
+     "subLaneWidth": 4
+    },
+    {
+     "grid": 954,
+     "lane": 1.5,
+     "subLaneWidth": 4
+    }
+   ],
+   "endLane": 1.5,
+   "chainSlide": true,
+   "chainSpot": true,
+   "chainShape": "kink_shallow"
   },
   {
    "type": "FLICK",
@@ -8717,44 +8715,43 @@
    "endLane": 2
   },
   {
-   "type": "TAP",
+   "type": "SLIDE",
    "grid": 1056,
    "lane": 3,
-   "subLane": 7,
-   "subLaneWidth": 3,
-   "sourceStrength": 0.71,
-   "sourcePeakOffsetMs": -2.2,
-   "sourceCharacter": "BODY"
-  },
-  {
-   "type": "TAP",
-   "grid": 1057,
-   "lane": 3,
-   "subLane": 7,
-   "subLaneWidth": 5,
-   "sourceStrength": 0.57,
-   "sourcePeakOffsetMs": 6.85,
-   "sourceCharacter": "FULL"
-  },
-  {
-   "type": "TAP",
-   "grid": 1058,
-   "lane": 2,
    "subLane": 5,
    "subLaneWidth": 4,
-   "sourceStrength": 0.63,
-   "sourcePeakOffsetMs": -16.11,
-   "sourceCharacter": "PUNCH"
+   "durationGrids": 6,
+   "slidePoints": [
+    {
+     "grid": 1056,
+     "lane": 3,
+     "subLaneWidth": 4
+    },
+    {
+     "grid": 1059,
+     "lane": 0.5,
+     "subLaneWidth": 4
+    },
+    {
+     "grid": 1062,
+     "lane": 2.5,
+     "subLaneWidth": 4
+    }
+   ],
+   "endLane": 2.5,
+   "chainSlide": true,
+   "chainSpot": true,
+   "chainShape": "kink_tap"
   },
   {
    "type": "TAP",
-   "grid": 1062,
-   "lane": 4,
-   "subLane": 8,
-   "subLaneWidth": 4,
-   "sourceStrength": 0.74,
-   "sourcePeakOffsetMs": -27.93,
-   "sourceCharacter": "PUNCH"
+   "grid": 1059,
+   "lane": 5,
+   "subLane": 10,
+   "subLaneWidth": 2,
+   "chord": true,
+   "chainShapePart": true,
+   "chainSpot": true
   },
   {
    "type": "TAP",

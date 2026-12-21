@@ -179,6 +179,8 @@
 //        flowPlacement のある曲で、強弱・旋律の山と谷・山場・フィルに合う相対レーンの形を増やす。
 //   51 … 参考譜面の量の曲線(2026-12-21・DEINOS PHAINEIN・引き出し R6 の参考譜面版・rhythm-chart-drawers.js の chooseRefDensitySpread)。
 //        曲の一覧に refDensity(参考の動画から読んだ時刻ごとの量)を書いた曲だけ、4小節ごとの量をその曲線の形へ配る(曲全体のノーツ数は変えない)。
+//        曲の一覧に chainSlideScale(1〜3)を書いた曲だけ、CHAIN SLIDE の1分あたりの量を掛ける(1曲の上限は変えない・社長「もっと増やしたい」)。
+//        手の仕上げで動かして交差しなくなったノーツの「クロス」の印を外す(印だけ・位置は変えない)。
 //        書いていない曲は Rev.50 と1音も同じ。配信中の譜面は変えていない
 //   30〜 … 作法の重みを遊んだ感想(譜面メモ)から学び直したリビジョン。rhythm-chart-learn.js --write が
 //        tools/mode/authoring/chart-knowledge-weights.json へ書き足すと、自動でここが最新リビジョンになる。

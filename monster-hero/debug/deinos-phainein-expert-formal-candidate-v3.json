@@ -441,14 +441,14 @@
   }
  },
  "level": 7,
- "noteCount": 717,
+ "noteCount": 713,
  "typeCounts": {
-  "TAP": 637,
+  "TAP": 632,
   "FLICK": 28,
-  "SLIDE": 21,
-  "HOLD": 31
+  "SLIDE": 23,
+  "HOLD": 30
  },
- "densityPerSecond": 4.39,
+ "densityPerSecond": 4.37,
  "shapes": [
   {
    "fromGrid": 0,
@@ -8303,35 +8303,33 @@
    "mirrorFlick": true
   },
   {
-   "type": "TAP",
+   "type": "SLIDE",
    "grid": 944,
-   "lane": 1,
-   "subLane": 3,
+   "lane": 0.5,
+   "subLane": 0,
    "subLaneWidth": 4,
-   "sourceStrength": 1,
-   "sourcePeakOffsetMs": -15.16,
-   "sourceCharacter": "PUNCH"
-  },
-  {
-   "type": "HOLD",
-   "grid": 948,
-   "lane": 2,
-   "subLane": 5,
-   "subLaneWidth": 4,
-   "sourceStrength": 0.5,
-   "sourcePeakOffsetMs": 13.02,
-   "sourceCharacter": "PUNCH",
-   "durationGrids": 4
-  },
-  {
-   "type": "TAP",
-   "grid": 954,
-   "lane": 3,
-   "subLane": 6,
-   "subLaneWidth": 5,
-   "sourceStrength": 1,
-   "sourcePeakOffsetMs": -20.72,
-   "sourceCharacter": "FULL"
+   "durationGrids": 10,
+   "slidePoints": [
+    {
+     "grid": 944,
+     "lane": 0.5,
+     "subLaneWidth": 4
+    },
+    {
+     "grid": 950,
+     "lane": 4.5,
+     "subLaneWidth": 4
+    },
+    {
+     "grid": 954,
+     "lane": 1.5,
+     "subLaneWidth": 4
+    }
+   ],
+   "endLane": 1.5,
+   "chainSlide": true,
+   "chainSpot": true,
+   "chainShape": "kink_shallow"
   },
   {
    "type": "FLICK",
@@ -8716,44 +8714,43 @@
    "endLane": 2
   },
   {
-   "type": "TAP",
+   "type": "SLIDE",
    "grid": 1056,
-   "lane": 1,
-   "subLane": 3,
-   "subLaneWidth": 3,
-   "sourceStrength": 0.71,
-   "sourcePeakOffsetMs": -2.2,
-   "sourceCharacter": "BODY"
-  },
-  {
-   "type": "TAP",
-   "grid": 1057,
    "lane": 3,
-   "subLane": 7,
-   "subLaneWidth": 5,
-   "sourceStrength": 0.57,
-   "sourcePeakOffsetMs": 6.85,
-   "sourceCharacter": "FULL"
+   "subLane": 5,
+   "subLaneWidth": 4,
+   "durationGrids": 6,
+   "slidePoints": [
+    {
+     "grid": 1056,
+     "lane": 3,
+     "subLaneWidth": 4
+    },
+    {
+     "grid": 1059,
+     "lane": 0.5,
+     "subLaneWidth": 4
+    },
+    {
+     "grid": 1062,
+     "lane": 2.5,
+     "subLaneWidth": 4
+    }
+   ],
+   "endLane": 2.5,
+   "chainSlide": true,
+   "chainSpot": true,
+   "chainShape": "kink_tap"
   },
   {
    "type": "TAP",
-   "grid": 1058,
-   "lane": 0,
-   "subLane": 1,
-   "subLaneWidth": 4,
-   "sourceStrength": 0.63,
-   "sourcePeakOffsetMs": -16.11,
-   "sourceCharacter": "PUNCH"
-  },
-  {
-   "type": "TAP",
-   "grid": 1062,
-   "lane": 4,
-   "subLane": 8,
-   "subLaneWidth": 4,
-   "sourceStrength": 0.74,
-   "sourcePeakOffsetMs": -27.93,
-   "sourceCharacter": "PUNCH"
+   "grid": 1059,
+   "lane": 5,
+   "subLane": 10,
+   "subLaneWidth": 2,
+   "chord": true,
+   "chainShapePart": true,
+   "chainSpot": true
   },
   {
    "type": "TAP",
@@ -12592,8 +12589,8 @@
    "reach": 0,
    "hardJumps": 5,
    "overSteps": 0,
-   "spread": 138,
-   "cost": 12138
+   "spread": 137,
+   "cost": 12137
   },
   "after": {
    "impossible": 0,
@@ -12601,8 +12598,8 @@
    "reach": 0,
    "hardJumps": 4,
    "overSteps": 0,
-   "spread": 144,
-   "cost": 624
+   "spread": 143,
+   "cost": 623
   },
   "weights": {
    "impossible": 10000,
@@ -12621,8 +12618,8 @@
     "type": "TAP",
     "move": "サブレーン7→2",
     "pass": 1,
-    "costBefore": 12138,
-    "costAfter": 2018,
+    "costBefore": 12137,
+    "costAfter": 2017,
     "impossibleAfter": 0,
     "strainedAfter": 14
    },
@@ -12633,8 +12630,8 @@
     "type": "HOLD",
     "move": "サブレーン3→5",
     "pass": 1,
-    "costBefore": 2018,
-    "costAfter": 1919,
+    "costBefore": 2017,
+    "costAfter": 1918,
     "impossibleAfter": 0,
     "strainedAfter": 13
    },
@@ -12645,8 +12642,8 @@
     "type": "HOLD",
     "move": "サブレーン0→1",
     "pass": 1,
-    "costBefore": 1919,
-    "costAfter": 1819,
+    "costBefore": 1918,
+    "costAfter": 1818,
     "impossibleAfter": 0,
     "strainedAfter": 12
    },
@@ -12657,8 +12654,8 @@
     "type": "TAP",
     "move": "サブレーン7→6",
     "pass": 1,
-    "costBefore": 1819,
-    "costAfter": 1720,
+    "costBefore": 1818,
+    "costAfter": 1719,
     "impossibleAfter": 0,
     "strainedAfter": 11
    },
@@ -12669,8 +12666,8 @@
     "type": "TAP",
     "move": "サブレーン3→4",
     "pass": 1,
-    "costBefore": 1720,
-    "costAfter": 1621,
+    "costBefore": 1719,
+    "costAfter": 1620,
     "impossibleAfter": 0,
     "strainedAfter": 10
    },
@@ -12681,8 +12678,8 @@
     "type": "TAP",
     "move": "サブレーン5→4",
     "pass": 1,
-    "costBefore": 1621,
-    "costAfter": 1521,
+    "costBefore": 1620,
+    "costAfter": 1520,
     "impossibleAfter": 0,
     "strainedAfter": 9
    },
@@ -12693,8 +12690,8 @@
     "type": "TAP",
     "move": "サブレーン3→4",
     "pass": 1,
-    "costBefore": 1521,
-    "costAfter": 1421,
+    "costBefore": 1520,
+    "costAfter": 1420,
     "impossibleAfter": 0,
     "strainedAfter": 8
    },
@@ -12705,8 +12702,8 @@
     "type": "TAP",
     "move": "サブレーン5→6",
     "pass": 1,
-    "costBefore": 1421,
-    "costAfter": 1321,
+    "costBefore": 1420,
+    "costAfter": 1320,
     "impossibleAfter": 0,
     "strainedAfter": 7
    },
@@ -12717,8 +12714,8 @@
     "type": "TAP",
     "move": "サブレーン7→5",
     "pass": 1,
-    "costBefore": 1321,
-    "costAfter": 1222,
+    "costBefore": 1320,
+    "costAfter": 1221,
     "impossibleAfter": 0,
     "strainedAfter": 6
    },
@@ -12729,8 +12726,8 @@
     "type": "TAP",
     "move": "サブレーン7→6",
     "pass": 1,
-    "costBefore": 1222,
-    "costAfter": 1122,
+    "costBefore": 1221,
+    "costAfter": 1121,
     "impossibleAfter": 0,
     "strainedAfter": 5
    },
@@ -12741,8 +12738,8 @@
     "type": "TAP",
     "move": "サブレーン3→4",
     "pass": 1,
-    "costBefore": 1122,
-    "costAfter": 1023,
+    "costBefore": 1121,
+    "costAfter": 1022,
     "impossibleAfter": 0,
     "strainedAfter": 4
    },
@@ -12753,8 +12750,8 @@
     "type": "TAP",
     "move": "サブレーン9→8",
     "pass": 1,
-    "costBefore": 1023,
-    "costAfter": 923,
+    "costBefore": 1022,
+    "costAfter": 922,
     "impossibleAfter": 0,
     "strainedAfter": 3
    },
@@ -12765,8 +12762,8 @@
     "type": "TAP",
     "move": "サブレーン7→5",
     "pass": 1,
-    "costBefore": 923,
-    "costAfter": 824,
+    "costBefore": 922,
+    "costAfter": 823,
     "impossibleAfter": 0,
     "strainedAfter": 2
    },
@@ -12777,8 +12774,8 @@
     "type": "TAP",
     "move": "サブレーン5→4",
     "pass": 1,
-    "costBefore": 824,
-    "costAfter": 724,
+    "costBefore": 823,
+    "costAfter": 723,
     "impossibleAfter": 0,
     "strainedAfter": 1
    },
@@ -12789,8 +12786,8 @@
     "type": "TAP",
     "move": "サブレーン5→4",
     "pass": 1,
-    "costBefore": 724,
-    "costAfter": 624,
+    "costBefore": 723,
+    "costAfter": 623,
     "impossibleAfter": 0,
     "strainedAfter": 0
    }
@@ -12798,7 +12795,7 @@
  },
  "handFinish": {
   "mode": "keep-climax",
-  "moved": 106,
+  "moved": 104,
   "lastResort": {
    "actions": [
     {

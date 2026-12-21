@@ -4279,7 +4279,7 @@ if(REF_SHAPES_ON){
 if(CHAIN_SLIDE_ON){
   const {applyChainSlides}=require('./rhythm-chart-chain-slide.js');
   for(const difficulty of targets){
-    const r=results[difficulty],res=applyChainSlides(r.notes,audio,{difficulty,laneCount:SUB_LANES/2,difficulties:Array.isArray(CHAIN_SLIDE_ON)?CHAIN_SLIDE_ON:null,shapes:CHAIN_SHAPES});
+    const r=results[difficulty],res=applyChainSlides(r.notes,audio,{difficulty,laneCount:SUB_LANES/2,difficulties:Array.isArray(CHAIN_SLIDE_ON)?CHAIN_SLIDE_ON:null,scale:registryEntry&&registryEntry.chainSlideScale,shapes:CHAIN_SHAPES});
     if(!res.placed.length)continue;
     r.notes=res.notes;
     (r.notice||(r.notice=[])).push(`CHAIN SLIDE: ${res.placed.length}本(`+res.placed.map(p=>`${(gridTimeMs(p.grid)/1000).toFixed(1)}秒 ${p.kind}${p.shape?' '+p.shape:''} 横の速さ${p.speed}`).join('・')+')');
