@@ -30,5 +30,6 @@ const floriel = [
 // v3: 作り方から変えた3つ(炎・雷・フロリエル)。前の見本は k1-after・p2-1・fu-B、いまは k1-now・now-1・fu-now を使う
 const v3 = [
   { id: 'v3-fire', sc: { ...skills[1], v: 'v3', fx2: 'fire' } }, { id: 'v3-thunder', sc: { ...S2, v: 'v3', fx2: 'thunder', crit: true } }, { id: 'v3-ice', sc: { ...U, v: 'v3', fx2: 'icebloom' } },
+  { id: 'v3-form', sc: { ...N, v: 'v3', fx2: 'form', scene: true, dmg: 0, hp1: 382 } }, { id: 'v3-form-dye', sc: { ...N, v: 'v3', fx2: 'form', scene: true, dye: true, dmg: 0, hp1: 382 } },
 ];
 module.exports = { plans, skills, floriel, v3 };
