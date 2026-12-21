@@ -66,7 +66,7 @@ select count(*) as plays, count(distinct device_key) as devices, count(distinct 
 
 ## 段階
 
-1. **試し** — SQL 01 → `asset-sync` を配る → `select public.asset_sync_call('trial');` → `'check'` で外からの見え方を確かめる → `mode: 'trial'` で公開
+1. **試し** — SQL 00(本番に古い名前 `game-audio` の版があるときだけ。中身が1つでもあれば何も消さずに止まる。`01` とは分けて、1回でまとめて流す)→ SQL 01 → `asset-sync` を配る → `select public.asset_sync_call('trial');` → `'check'` で外からの見え方を確かめる → `mode: 'trial'` で公開
    - 線の確かめ(1曲の試しのあいだに): `update public.game_asset_state set limit_gb = 0;` → 端末にためていない状態で試しの曲を遊ぶと Pages から鳴り、
      `game_asset_reads` の `ok` が増えない → `update public.game_asset_state set limit_gb = 100;` で元へ
 2. **全曲** — `select public.asset_sync_call('all');` を残り0になるまで(約17回)→ SQL 02(1時間ごと)→ `mode: 'supabase'` で公開。GitHub Pages にも残す
