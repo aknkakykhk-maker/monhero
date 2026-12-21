@@ -1,0 +1,691 @@
+曲名,段,現表示Lv,採点v2開始以降・現行刻み一致の総記録数,同ブリーダーID数,同一ID・同段・±2・別曲2系列以上比較数,同ID比差pp（比較5以上のみ）,約30日・総記録数,同ブリーダーID数_30日,同一ID比較数_30日,同ID比差pp_30日（比較5以上のみ）,扱い,曲ID
+MF × ICHIKA MIX,EASY,7,0,0,0,,0,0,0,,照合条件に合う記録なし,mf_ichika_mix
+MF × ICHIKA MIX,NORMAL,9,0,0,0,,0,0,0,,照合条件に合う記録なし,mf_ichika_mix
+MF × ICHIKA MIX,HARD,14,0,0,0,,0,0,0,,照合条件に合う記録なし,mf_ichika_mix
+MF × ICHIKA MIX,EXPERT,21,0,0,0,,0,0,0,,照合条件に合う記録なし,mf_ichika_mix
+MF × ICHIKA MIX,MASTER,26,14,5,5,1.65,1,1,1,,探索（Lv確定不可）,mf_ichika_mix
+MF × ICHIKA MIX,HELL,38,33,6,4,,1,1,1,,比較不足,mf_ichika_mix
+Monster Hero,EASY,8,0,0,0,,0,0,0,,照合条件に合う記録なし,monster_hero
+Monster Hero,NORMAL,9,0,0,0,,0,0,0,,照合条件に合う記録なし,monster_hero
+Monster Hero,HARD,15,0,0,0,,0,0,0,,照合条件に合う記録なし,monster_hero
+Monster Hero,EXPERT,21,0,0,0,,0,0,0,,照合条件に合う記録なし,monster_hero
+Monster Hero,MASTER,26,3,3,3,,2,2,2,,比較不足,monster_hero
+Monster Hero,HELL,51,9,4,3,,1,1,1,,比較不足,monster_hero
+Monster Hero -Another-,EASY,8,0,0,0,,0,0,0,,照合条件に合う記録なし,monster_hero_another
+Monster Hero -Another-,NORMAL,9,0,0,0,,0,0,0,,照合条件に合う記録なし,monster_hero_another
+Monster Hero -Another-,HARD,14,3,3,3,,1,1,0,,比較不足,monster_hero_another
+Monster Hero -Another-,EXPERT,21,0,0,0,,0,0,0,,照合条件に合う記録なし,monster_hero_another
+Monster Hero -Another-,MASTER,26,3,2,2,,1,1,1,,比較不足,monster_hero_another
+Monster Hero -Another-,HELL,43,9,2,2,,1,1,1,,比較不足,monster_hero_another
+SIX ÉTERNEL ドパガキリミックス,EASY,7,0,0,0,,0,0,0,,照合条件に合う記録なし,six_eternel_remix
+SIX ÉTERNEL ドパガキリミックス,NORMAL,8,0,0,0,,0,0,0,,照合条件に合う記録なし,six_eternel_remix
+SIX ÉTERNEL ドパガキリミックス,HARD,14,1,1,1,,0,0,0,,比較不足,six_eternel_remix
+SIX ÉTERNEL ドパガキリミックス,EXPERT,20,0,0,0,,0,0,0,,照合条件に合う記録なし,six_eternel_remix
+SIX ÉTERNEL ドパガキリミックス,MASTER,24,2,2,2,,1,1,1,,比較不足,six_eternel_remix
+SIX ÉTERNEL ドパガキリミックス,HELL,46,15,2,2,,0,0,0,,比較不足,six_eternel_remix
+Stay With Me ～Locked Fate～,EASY,6,1,1,0,,1,1,0,,比較不足,stay_with_me
+Stay With Me ～Locked Fate～,NORMAL,7,0,0,0,,0,0,0,,照合条件に合う記録なし,stay_with_me
+Stay With Me ～Locked Fate～,HARD,12,0,0,0,,0,0,0,,照合条件に合う記録なし,stay_with_me
+Stay With Me ～Locked Fate～,EXPERT,19,0,0,0,,0,0,0,,照合条件に合う記録なし,stay_with_me
+Stay With Me ～Locked Fate～,MASTER,21,1,1,0,,0,0,0,,比較不足,stay_with_me
+Stay With Me ～Locked Fate～,HELL,50,17,3,3,,0,0,0,,比較不足,stay_with_me
+綺季一閃 ～花雪に舞う詠姫～,EASY,8,0,0,0,,0,0,0,,照合条件に合う記録なし,kiki_issen
+綺季一閃 ～花雪に舞う詠姫～,NORMAL,10,0,0,0,,0,0,0,,照合条件に合う記録なし,kiki_issen
+綺季一閃 ～花雪に舞う詠姫～,HARD,16,0,0,0,,0,0,0,,照合条件に合う記録なし,kiki_issen
+綺季一閃 ～花雪に舞う詠姫～,EXPERT,25,0,0,0,,0,0,0,,照合条件に合う記録なし,kiki_issen
+綺季一閃 ～花雪に舞う詠姫～,MASTER,31,1,1,1,,1,1,1,,比較不足,kiki_issen
+綺季一閃 ～花雪に舞う詠姫～,HELL,48,15,2,2,,1,1,1,,比較不足,kiki_issen
+風がそよぐ場所,EASY,4,9,2,1,,8,1,1,,比較不足,kaze_ga_soyogu
+風がそよぐ場所,NORMAL,5,0,0,0,,0,0,0,,照合条件に合う記録なし,kaze_ga_soyogu
+風がそよぐ場所,HARD,7,3,3,3,,0,0,0,,比較不足,kaze_ga_soyogu
+風がそよぐ場所,EXPERT,11,1,1,0,,0,0,0,,比較不足,kaze_ga_soyogu
+風がそよぐ場所,MASTER,17,15,5,0,,1,1,0,,比較不足,kaze_ga_soyogu
+風がそよぐ場所,HELL,20,34,8,0,,4,3,0,,比較不足,kaze_ga_soyogu
+Close To Your Heart,EASY,6,3,2,1,,2,1,1,,比較不足,close_to_your_heart
+Close To Your Heart,NORMAL,8,1,1,0,,0,0,0,,比較不足,close_to_your_heart
+Close To Your Heart,HARD,11,5,4,4,,0,0,0,,比較不足,close_to_your_heart
+Close To Your Heart,EXPERT,20,0,0,0,,0,0,0,,照合条件に合う記録なし,close_to_your_heart
+Close To Your Heart,MASTER,22,12,4,4,,1,1,1,,比較不足,close_to_your_heart
+Close To Your Heart,HELL,37,21,5,4,,1,1,1,,比較不足,close_to_your_heart
+綺季一閃 ～花雪に舞う詠姫～ battle remix,EASY,7,0,0,0,,0,0,0,,照合条件に合う記録なし,eiki_boss_remix
+綺季一閃 ～花雪に舞う詠姫～ battle remix,NORMAL,9,0,0,0,,0,0,0,,照合条件に合う記録なし,eiki_boss_remix
+綺季一閃 ～花雪に舞う詠姫～ battle remix,HARD,16,0,0,0,,0,0,0,,照合条件に合う記録なし,eiki_boss_remix
+綺季一閃 ～花雪に舞う詠姫～ battle remix,EXPERT,24,0,0,0,,0,0,0,,照合条件に合う記録なし,eiki_boss_remix
+綺季一閃 ～花雪に舞う詠姫～ battle remix,MASTER,30,3,2,2,,1,1,1,,比較不足,eiki_boss_remix
+綺季一閃 ～花雪に舞う詠姫～ battle remix,HELL,49,4,1,1,,1,1,1,,比較不足,eiki_boss_remix
+Stay With Me ～Locked Fate～ remix,EASY,6,0,0,0,,0,0,0,,照合条件に合う記録なし,pandora_boss_remix
+Stay With Me ～Locked Fate～ remix,NORMAL,8,0,0,0,,0,0,0,,照合条件に合う記録なし,pandora_boss_remix
+Stay With Me ～Locked Fate～ remix,HARD,12,0,0,0,,0,0,0,,照合条件に合う記録なし,pandora_boss_remix
+Stay With Me ～Locked Fate～ remix,EXPERT,20,0,0,0,,0,0,0,,照合条件に合う記録なし,pandora_boss_remix
+Stay With Me ～Locked Fate～ remix,MASTER,27,1,1,1,,0,0,0,,比較不足,pandora_boss_remix
+Stay With Me ～Locked Fate～ remix,HELL,38,2,1,1,,0,0,0,,比較不足,pandora_boss_remix
+SIX ÉTERNEL ―愛はひとつじゃない―,EASY,10,0,0,0,,0,0,0,,照合条件に合う記録なし,six_eternel_beat
+SIX ÉTERNEL ―愛はひとつじゃない―,NORMAL,14,0,0,0,,0,0,0,,照合条件に合う記録なし,six_eternel_beat
+SIX ÉTERNEL ―愛はひとつじゃない―,HARD,22,1,1,1,,0,0,0,,比較不足,six_eternel_beat
+SIX ÉTERNEL ―愛はひとつじゃない―,EXPERT,32,1,1,1,,0,0,0,,比較不足,six_eternel_beat
+SIX ÉTERNEL ―愛はひとつじゃない―,MASTER,39,2,2,2,,0,0,0,,比較不足,six_eternel_beat
+SIX ÉTERNEL ―愛はひとつじゃない―,HELL,62,16,2,2,,0,0,0,,比較不足,six_eternel_beat
+デュラハンテーマ,EASY,7,0,0,0,,0,0,0,,照合条件に合う記録なし,dullahan
+デュラハンテーマ,NORMAL,9,1,1,0,,0,0,0,,比較不足,dullahan
+デュラハンテーマ,HARD,12,2,2,2,,0,0,0,,比較不足,dullahan
+デュラハンテーマ,EXPERT,16,1,1,0,,0,0,0,,比較不足,dullahan
+デュラハンテーマ,MASTER,24,15,5,4,,1,1,1,,比較不足,dullahan
+デュラハンテーマ,HELL,58,17,4,3,,2,2,1,,比較不足,dullahan
+呪われた騎士の時計仕掛け,EASY,7,0,0,0,,0,0,0,,照合条件に合う記録なし,dullahan_clockwork
+呪われた騎士の時計仕掛け,NORMAL,8,0,0,0,,0,0,0,,照合条件に合う記録なし,dullahan_clockwork
+呪われた騎士の時計仕掛け,HARD,11,2,2,2,,0,0,0,,比較不足,dullahan_clockwork
+呪われた騎士の時計仕掛け,EXPERT,17,1,1,0,,0,0,0,,比較不足,dullahan_clockwork
+呪われた騎士の時計仕掛け,MASTER,24,6,2,2,,0,0,0,,比較不足,dullahan_clockwork
+呪われた騎士の時計仕掛け,HELL,40,6,2,2,,0,0,0,,比較不足,dullahan_clockwork
+トリコ,EASY,5,1,1,1,,1,1,1,,比較不足,toriko
+トリコ,NORMAL,6,0,0,0,,0,0,0,,照合条件に合う記録なし,toriko
+トリコ,HARD,9,0,0,0,,0,0,0,,照合条件に合う記録なし,toriko
+トリコ,EXPERT,15,0,0,0,,0,0,0,,照合条件に合う記録なし,toriko
+トリコ,MASTER,20,2,2,2,,1,1,1,,比較不足,toriko
+トリコ,HELL,32,52,8,5,-2.18,1,1,0,,探索（Lv確定不可）,toriko
+4U ～ひたすら～,EASY,6,0,0,0,,0,0,0,,照合条件に合う記録なし,4u_hitasura
+4U ～ひたすら～,NORMAL,8,0,0,0,,0,0,0,,照合条件に合う記録なし,4u_hitasura
+4U ～ひたすら～,HARD,9,1,1,1,,0,0,0,,比較不足,4u_hitasura
+4U ～ひたすら～,EXPERT,15,0,0,0,,0,0,0,,照合条件に合う記録なし,4u_hitasura
+4U ～ひたすら～,MASTER,24,8,4,4,,1,1,1,,比較不足,4u_hitasura
+4U ～ひたすら～,HELL,32,18,4,4,,0,0,0,,比較不足,4u_hitasura
+禁断のレジスタンス,EASY,8,0,0,0,,0,0,0,,照合条件に合う記録なし,kindan_no_resistance
+禁断のレジスタンス,NORMAL,10,0,0,0,,0,0,0,,照合条件に合う記録なし,kindan_no_resistance
+禁断のレジスタンス,HARD,16,4,4,4,,0,0,0,,比較不足,kindan_no_resistance
+禁断のレジスタンス,EXPERT,22,0,0,0,,0,0,0,,照合条件に合う記録なし,kindan_no_resistance
+禁断のレジスタンス,MASTER,27,11,6,6,-1.68,1,1,1,,探索（Lv確定不可）,kindan_no_resistance
+禁断のレジスタンス,HELL,55,10,3,3,,0,0,0,,比較不足,kindan_no_resistance
+crossing field,EASY,8,0,0,0,,0,0,0,,照合条件に合う記録なし,crossing_field
+crossing field,NORMAL,10,0,0,0,,0,0,0,,照合条件に合う記録なし,crossing_field
+crossing field,HARD,15,1,1,1,,0,0,0,,比較不足,crossing_field
+crossing field,EXPERT,25,0,0,0,,0,0,0,,照合条件に合う記録なし,crossing_field
+crossing field,MASTER,32,2,2,2,,0,0,0,,比較不足,crossing_field
+crossing field,HELL,55,11,2,2,,0,0,0,,比較不足,crossing_field
+Nothing Without You,EASY,7,0,0,0,,0,0,0,,照合条件に合う記録なし,nothing_without_you
+Nothing Without You,NORMAL,8,1,1,1,,0,0,0,,比較不足,nothing_without_you
+Nothing Without You,HARD,12,3,3,3,,0,0,0,,比較不足,nothing_without_you
+Nothing Without You,EXPERT,18,0,0,0,,0,0,0,,照合条件に合う記録なし,nothing_without_you
+Nothing Without You,MASTER,24,11,4,4,,0,0,0,,比較不足,nothing_without_you
+Nothing Without You,HELL,45,9,2,2,,1,1,1,,比較不足,nothing_without_you
+FREEDOM DiVE↓,EASY,16,0,0,0,,0,0,0,,照合条件に合う記録なし,freedom_dive
+FREEDOM DiVE↓,NORMAL,24,2,2,0,,0,0,0,,比較不足,freedom_dive
+FREEDOM DiVE↓,HARD,27,1,1,0,,0,0,0,,比較不足,freedom_dive
+FREEDOM DiVE↓,EXPERT,36,2,1,1,,1,1,0,,比較不足,freedom_dive
+FREEDOM DiVE↓,MASTER,39,5,4,4,,2,1,1,,比較不足,freedom_dive
+FREEDOM DiVE↓,HELL,71,22,2,2,,1,1,1,,比較不足,freedom_dive
+The City Beneath the Comets short ver.,EASY,10,0,0,0,,0,0,0,,照合条件に合う記録なし,the_city_beneath_the_comets
+The City Beneath the Comets short ver.,NORMAL,12,0,0,0,,0,0,0,,照合条件に合う記録なし,the_city_beneath_the_comets
+The City Beneath the Comets short ver.,HARD,23,0,0,0,,0,0,0,,照合条件に合う記録なし,the_city_beneath_the_comets
+The City Beneath the Comets short ver.,EXPERT,30,0,0,0,,0,0,0,,照合条件に合う記録なし,the_city_beneath_the_comets
+The City Beneath the Comets short ver.,MASTER,41,4,4,4,,0,0,0,,比較不足,the_city_beneath_the_comets
+The City Beneath the Comets short ver.,HELL,59,17,3,3,,1,1,1,,比較不足,the_city_beneath_the_comets
+もう一つの世界へ,EASY,8,0,0,0,,0,0,0,,照合条件に合う記録なし,mou_hitotsu_no_sekai_e
+もう一つの世界へ,NORMAL,10,0,0,0,,0,0,0,,照合条件に合う記録なし,mou_hitotsu_no_sekai_e
+もう一つの世界へ,HARD,14,0,0,0,,0,0,0,,照合条件に合う記録なし,mou_hitotsu_no_sekai_e
+もう一つの世界へ,EXPERT,21,0,0,0,,0,0,0,,照合条件に合う記録なし,mou_hitotsu_no_sekai_e
+もう一つの世界へ,MASTER,26,3,3,3,,1,1,1,,比較不足,mou_hitotsu_no_sekai_e
+もう一つの世界へ,HELL,43,10,3,2,,0,0,0,,比較不足,mou_hitotsu_no_sekai_e
+戦場の疾風,EASY,8,0,0,0,,0,0,0,,照合条件に合う記録なし,senjou_no_shippuu
+戦場の疾風,NORMAL,9,0,0,0,,0,0,0,,照合条件に合う記録なし,senjou_no_shippuu
+戦場の疾風,HARD,14,1,1,1,,0,0,0,,比較不足,senjou_no_shippuu
+戦場の疾風,EXPERT,26,0,0,0,,0,0,0,,照合条件に合う記録なし,senjou_no_shippuu
+戦場の疾風,MASTER,30,1,1,1,,0,0,0,,比較不足,senjou_no_shippuu
+戦場の疾風,HELL,47,11,1,1,,0,0,0,,比較不足,senjou_no_shippuu
+魔窟の旋律,EASY,8,0,0,0,,0,0,0,,照合条件に合う記録なし,makutsu_no_senritsu
+魔窟の旋律,NORMAL,10,0,0,0,,0,0,0,,照合条件に合う記録なし,makutsu_no_senritsu
+魔窟の旋律,HARD,19,2,2,2,,0,0,0,,比較不足,makutsu_no_senritsu
+魔窟の旋律,EXPERT,23,0,0,0,,0,0,0,,照合条件に合う記録なし,makutsu_no_senritsu
+魔窟の旋律,MASTER,27,3,3,3,,1,1,1,,比較不足,makutsu_no_senritsu
+魔窟の旋律,HELL,38,4,2,2,,0,0,0,,比較不足,makutsu_no_senritsu
+only my railgun,EASY,7,1,1,0,,0,0,0,,比較不足,only_my_railgun
+only my railgun,NORMAL,9,0,0,0,,0,0,0,,照合条件に合う記録なし,only_my_railgun
+only my railgun,HARD,14,4,4,4,,0,0,0,,比較不足,only_my_railgun
+only my railgun,EXPERT,20,0,0,0,,0,0,0,,照合条件に合う記録なし,only_my_railgun
+only my railgun,MASTER,22,8,4,3,,0,0,0,,比較不足,only_my_railgun
+only my railgun,HELL,38,7,2,2,,0,0,0,,比較不足,only_my_railgun
+ビッグブリッヂの死闘,EASY,9,0,0,0,,0,0,0,,照合条件に合う記録なし,big_bridge_no_shitou
+ビッグブリッヂの死闘,NORMAL,12,0,0,0,,0,0,0,,照合条件に合う記録なし,big_bridge_no_shitou
+ビッグブリッヂの死闘,HARD,18,3,2,2,,0,0,0,,比較不足,big_bridge_no_shitou
+ビッグブリッヂの死闘,EXPERT,26,5,2,1,,0,0,0,,比較不足,big_bridge_no_shitou
+ビッグブリッヂの死闘,MASTER,33,11,6,5,-3.25,0,0,0,,探索（Lv確定不可）,big_bridge_no_shitou
+ビッグブリッヂの死闘,HELL,63,19,3,2,,1,1,1,,比較不足,big_bridge_no_shitou
+Rising Hope,EASY,8,0,0,0,,0,0,0,,照合条件に合う記録なし,rising_hope
+Rising Hope,NORMAL,11,0,0,0,,0,0,0,,照合条件に合う記録なし,rising_hope
+Rising Hope,HARD,17,3,3,3,,0,0,0,,比較不足,rising_hope
+Rising Hope,EXPERT,24,0,0,0,,0,0,0,,照合条件に合う記録なし,rising_hope
+Rising Hope,MASTER,32,8,2,2,,0,0,0,,比較不足,rising_hope
+Rising Hope,HELL,57,12,3,3,,2,2,1,,比較不足,rising_hope
+ハルカ,EASY,9,0,0,0,,0,0,0,,照合条件に合う記録なし,haruka
+ハルカ,NORMAL,10,2,2,1,,0,0,0,,比較不足,haruka
+ハルカ,HARD,18,6,2,2,,0,0,0,,比較不足,haruka
+ハルカ,EXPERT,29,0,0,0,,0,0,0,,照合条件に合う記録なし,haruka
+ハルカ,MASTER,36,4,3,3,,1,1,1,,比較不足,haruka
+ハルカ,HELL,61,7,3,2,,0,0,0,,比較不足,haruka
+Stay With Me ～Locked Fate～ short ver.,EASY,8,0,0,0,,0,0,0,,照合条件に合う記録なし,stay_with_me_short
+Stay With Me ～Locked Fate～ short ver.,NORMAL,10,1,1,0,,0,0,0,,比較不足,stay_with_me_short
+Stay With Me ～Locked Fate～ short ver.,HARD,16,6,5,5,-3.66,0,0,0,,探索（Lv確定不可）,stay_with_me_short
+Stay With Me ～Locked Fate～ short ver.,EXPERT,21,0,0,0,,0,0,0,,照合条件に合う記録なし,stay_with_me_short
+Stay With Me ～Locked Fate～ short ver.,MASTER,32,2,2,2,,0,0,0,,比較不足,stay_with_me_short
+Stay With Me ～Locked Fate～ short ver.,HELL,47,35,3,3,,1,1,1,,比較不足,stay_with_me_short
+綺季一閃 ～花雪に舞う詠姫～ short ver.,EASY,9,0,0,0,,0,0,0,,照合条件に合う記録なし,kiki_issen_short
+綺季一閃 ～花雪に舞う詠姫～ short ver.,NORMAL,10,0,0,0,,0,0,0,,照合条件に合う記録なし,kiki_issen_short
+綺季一閃 ～花雪に舞う詠姫～ short ver.,HARD,17,0,0,0,,0,0,0,,照合条件に合う記録なし,kiki_issen_short
+綺季一閃 ～花雪に舞う詠姫～ short ver.,EXPERT,25,0,0,0,,0,0,0,,照合条件に合う記録なし,kiki_issen_short
+綺季一閃 ～花雪に舞う詠姫～ short ver.,MASTER,28,3,3,2,,0,0,0,,比較不足,kiki_issen_short
+綺季一閃 ～花雪に舞う詠姫～ short ver.,HELL,45,11,3,2,,0,0,0,,比較不足,kiki_issen_short
+Crazy Party Night ～ぱんぷきんの逆襲～,EASY,7,0,0,0,,0,0,0,,照合条件に合う記録なし,crazy_party_night
+Crazy Party Night ～ぱんぷきんの逆襲～,NORMAL,8,0,0,0,,0,0,0,,照合条件に合う記録なし,crazy_party_night
+Crazy Party Night ～ぱんぷきんの逆襲～,HARD,11,1,1,1,,0,0,0,,比較不足,crazy_party_night
+Crazy Party Night ～ぱんぷきんの逆襲～,EXPERT,20,0,0,0,,0,0,0,,照合条件に合う記録なし,crazy_party_night
+Crazy Party Night ～ぱんぷきんの逆襲～,MASTER,29,2,2,2,,0,0,0,,比較不足,crazy_party_night
+Crazy Party Night ～ぱんぷきんの逆襲～,HELL,42,4,2,2,,0,0,0,,比較不足,crazy_party_night
+Crazy Party Night ～ぱんぷきんの逆襲～ full ver.,EASY,7,1,1,0,,0,0,0,,比較不足,crazy_party_night_full
+Crazy Party Night ～ぱんぷきんの逆襲～ full ver.,NORMAL,8,0,0,0,,0,0,0,,照合条件に合う記録なし,crazy_party_night_full
+Crazy Party Night ～ぱんぷきんの逆襲～ full ver.,HARD,13,2,2,1,,0,0,0,,比較不足,crazy_party_night_full
+Crazy Party Night ～ぱんぷきんの逆襲～ full ver.,EXPERT,20,0,0,0,,0,0,0,,照合条件に合う記録なし,crazy_party_night_full
+Crazy Party Night ～ぱんぷきんの逆襲～ full ver.,MASTER,28,3,3,3,,1,1,1,,比較不足,crazy_party_night_full
+Crazy Party Night ～ぱんぷきんの逆襲～ full ver.,HELL,41,4,2,2,,0,0,0,,比較不足,crazy_party_night_full
+Emerald Rush,EASY,6,0,0,0,,0,0,0,,照合条件に合う記録なし,emerald_rush
+Emerald Rush,NORMAL,8,0,0,0,,0,0,0,,照合条件に合う記録なし,emerald_rush
+Emerald Rush,HARD,13,1,1,1,,0,0,0,,比較不足,emerald_rush
+Emerald Rush,EXPERT,20,0,0,0,,0,0,0,,照合条件に合う記録なし,emerald_rush
+Emerald Rush,MASTER,28,3,3,3,,1,1,1,,比較不足,emerald_rush
+Emerald Rush,HELL,43,9,4,3,,1,1,1,,比較不足,emerald_rush
+Monster,EASY,6,0,0,0,,0,0,0,,照合条件に合う記録なし,monster
+Monster,NORMAL,7,0,0,0,,0,0,0,,照合条件に合う記録なし,monster
+Monster,HARD,10,0,0,0,,0,0,0,,照合条件に合う記録なし,monster
+Monster,EXPERT,19,0,0,0,,0,0,0,,照合条件に合う記録なし,monster
+Monster,MASTER,25,0,0,0,,0,0,0,,照合条件に合う記録なし,monster
+Monster,HELL,34,3,1,1,,0,0,0,,比較不足,monster
+Monster short ver.,EASY,6,0,0,0,,0,0,0,,照合条件に合う記録なし,monster_short
+Monster short ver.,NORMAL,7,0,0,0,,0,0,0,,照合条件に合う記録なし,monster_short
+Monster short ver.,HARD,9,2,2,2,,0,0,0,,比較不足,monster_short
+Monster short ver.,EXPERT,16,0,0,0,,0,0,0,,照合条件に合う記録なし,monster_short
+Monster short ver.,MASTER,22,7,1,1,,0,0,0,,比較不足,monster_short
+Monster short ver.,HELL,34,0,0,0,,0,0,0,,照合条件に合う記録なし,monster_short
+Wrath of the Thorn King 「茨の王の怒り」,EASY,5,0,0,0,,0,0,0,,照合条件に合う記録なし,wrath_of_the_thorn_king
+Wrath of the Thorn King 「茨の王の怒り」,NORMAL,7,0,0,0,,0,0,0,,照合条件に合う記録なし,wrath_of_the_thorn_king
+Wrath of the Thorn King 「茨の王の怒り」,HARD,9,4,3,3,,0,0,0,,比較不足,wrath_of_the_thorn_king
+Wrath of the Thorn King 「茨の王の怒り」,EXPERT,17,0,0,0,,0,0,0,,照合条件に合う記録なし,wrath_of_the_thorn_king
+Wrath of the Thorn King 「茨の王の怒り」,MASTER,23,12,4,2,,0,0,0,,比較不足,wrath_of_the_thorn_king
+Wrath of the Thorn King 「茨の王の怒り」,HELL,34,12,4,4,,0,0,0,,比較不足,wrath_of_the_thorn_king
+ANiMA,EASY,9,0,0,0,,0,0,0,,照合条件に合う記録なし,anima
+ANiMA,NORMAL,10,0,0,0,,0,0,0,,照合条件に合う記録なし,anima
+ANiMA,HARD,18,3,3,3,,0,0,0,,比較不足,anima
+ANiMA,EXPERT,26,0,0,0,,0,0,0,,照合条件に合う記録なし,anima
+ANiMA,MASTER,39,5,2,2,,2,1,1,,比較不足,anima
+ANiMA,HELL,57,15,3,3,,0,0,0,,比較不足,anima
+Journey,EASY,7,0,0,0,,0,0,0,,照合条件に合う記録なし,journey
+Journey,NORMAL,10,0,0,0,,0,0,0,,照合条件に合う記録なし,journey
+Journey,HARD,15,2,2,2,,0,0,0,,比較不足,journey
+Journey,EXPERT,31,0,0,0,,0,0,0,,照合条件に合う記録なし,journey
+Journey,MASTER,37,3,2,2,,0,0,0,,比較不足,journey
+Journey,HELL,51,9,2,2,,0,0,0,,比較不足,journey
+Sheriruth,EASY,8,0,0,0,,0,0,0,,照合条件に合う記録なし,sheriruth
+Sheriruth,NORMAL,14,0,0,0,,0,0,0,,照合条件に合う記録なし,sheriruth
+Sheriruth,HARD,24,4,3,3,,0,0,0,,比較不足,sheriruth
+Sheriruth,EXPERT,34,5,2,1,,0,0,0,,比較不足,sheriruth
+Sheriruth,MASTER,40,15,5,4,,1,1,1,,比較不足,sheriruth
+Sheriruth,HELL,51,38,3,2,,4,1,1,,比較不足,sheriruth
+Against My Own Shadow,EASY,7,0,0,0,,0,0,0,,照合条件に合う記録なし,against_my_own_shadow
+Against My Own Shadow,NORMAL,9,0,0,0,,0,0,0,,照合条件に合う記録なし,against_my_own_shadow
+Against My Own Shadow,HARD,12,3,3,2,,1,1,0,,比較不足,against_my_own_shadow
+Against My Own Shadow,EXPERT,22,0,0,0,,0,0,0,,照合条件に合う記録なし,against_my_own_shadow
+Against My Own Shadow,MASTER,30,7,1,1,,0,0,0,,比較不足,against_my_own_shadow
+Against My Own Shadow,HELL,49,13,2,2,,1,1,1,,比較不足,against_my_own_shadow
+Grievous Lady,EASY,12,0,0,0,,0,0,0,,照合条件に合う記録なし,grievous_lady
+Grievous Lady,NORMAL,16,0,0,0,,0,0,0,,照合条件に合う記録なし,grievous_lady
+Grievous Lady,HARD,23,7,5,5,-3.08,0,0,0,,探索（Lv確定不可）,grievous_lady
+Grievous Lady,EXPERT,36,0,0,0,,0,0,0,,照合条件に合う記録なし,grievous_lady
+Grievous Lady,MASTER,43,21,6,5,-5.13,3,2,2,,探索（Lv確定不可）,grievous_lady
+Grievous Lady,HELL,64,23,2,2,,2,1,1,,比較不足,grievous_lady
+ROSE,EASY,5,0,0,0,,0,0,0,,照合条件に合う記録なし,rose
+ROSE,NORMAL,7,0,0,0,,0,0,0,,照合条件に合う記録なし,rose
+ROSE,HARD,10,0,0,0,,0,0,0,,照合条件に合う記録なし,rose
+ROSE,EXPERT,20,0,0,0,,0,0,0,,照合条件に合う記録なし,rose
+ROSE,MASTER,32,6,3,3,,3,2,2,,比較不足,rose
+ROSE,HELL,51,5,3,1,,1,1,1,,比較不足,rose
+ROSE short ver.,EASY,5,0,0,0,,0,0,0,,照合条件に合う記録なし,rose_short
+ROSE short ver.,NORMAL,6,0,0,0,,0,0,0,,照合条件に合う記録なし,rose_short
+ROSE short ver.,HARD,10,6,6,5,-0.02,0,0,0,,探索（Lv確定不可）,rose_short
+ROSE short ver.,EXPERT,17,1,1,1,,0,0,0,,比較不足,rose_short
+ROSE short ver.,MASTER,28,11,5,4,,0,0,0,,比較不足,rose_short
+ROSE short ver.,HELL,49,5,3,2,,0,0,0,,比較不足,rose_short
+SAD SONG,EASY,8,0,0,0,,0,0,0,,照合条件に合う記録なし,sad_song
+SAD SONG,NORMAL,9,1,1,0,,1,1,0,,比較不足,sad_song
+SAD SONG,HARD,15,6,6,6,-1.39,0,0,0,,探索（Lv確定不可）,sad_song
+SAD SONG,EXPERT,23,0,0,0,,0,0,0,,照合条件に合う記録なし,sad_song
+SAD SONG,MASTER,28,3,1,1,,3,1,1,,比較不足,sad_song
+SAD SONG,HELL,45,6,1,1,,0,0,0,,比較不足,sad_song
+SAD SONG short ver.,EASY,9,0,0,0,,0,0,0,,照合条件に合う記録なし,sad_song_short
+SAD SONG short ver.,NORMAL,10,1,1,1,,0,0,0,,比較不足,sad_song_short
+SAD SONG short ver.,HARD,17,2,2,2,,0,0,0,,比較不足,sad_song_short
+SAD SONG short ver.,EXPERT,26,0,0,0,,0,0,0,,照合条件に合う記録なし,sad_song_short
+SAD SONG short ver.,MASTER,29,9,4,4,,0,0,0,,比較不足,sad_song_short
+SAD SONG short ver.,HELL,45,7,3,2,,0,0,0,,比較不足,sad_song_short
+"Toward the Stars, Paradise or Truth short ver.",EASY,7,0,0,0,,0,0,0,,照合条件に合う記録なし,toward_the_stars_short
+"Toward the Stars, Paradise or Truth short ver.",NORMAL,8,0,0,0,,0,0,0,,照合条件に合う記録なし,toward_the_stars_short
+"Toward the Stars, Paradise or Truth short ver.",HARD,15,9,8,8,-0.01,0,0,0,,探索（Lv確定不可）,toward_the_stars_short
+"Toward the Stars, Paradise or Truth short ver.",EXPERT,23,13,3,1,,0,0,0,,比較不足,toward_the_stars_short
+"Toward the Stars, Paradise or Truth short ver.",MASTER,38,1,1,1,,0,0,0,,比較不足,toward_the_stars_short
+"Toward the Stars, Paradise or Truth short ver.",HELL,50,38,4,4,,3,3,3,,比較不足,toward_the_stars_short
+BLACK SHOUT,EASY,9,0,0,0,,0,0,0,,照合条件に合う記録なし,black_shout
+BLACK SHOUT,NORMAL,13,0,0,0,,0,0,0,,照合条件に合う記録なし,black_shout
+BLACK SHOUT,HARD,16,9,8,8,0.27,0,0,0,,探索（Lv確定不可）,black_shout
+BLACK SHOUT,EXPERT,27,0,0,0,,0,0,0,,照合条件に合う記録なし,black_shout
+BLACK SHOUT,MASTER,33,0,0,0,,0,0,0,,照合条件に合う記録なし,black_shout
+BLACK SHOUT,HELL,60,12,2,2,,1,1,1,,比較不足,black_shout
+light player,EASY,8,0,0,0,,0,0,0,,照合条件に合う記録なし,light_player
+light player,NORMAL,9,0,0,0,,0,0,0,,照合条件に合う記録なし,light_player
+light player,HARD,14,0,0,0,,0,0,0,,照合条件に合う記録なし,light_player
+light player,EXPERT,21,0,0,0,,0,0,0,,照合条件に合う記録なし,light_player
+light player,MASTER,31,8,4,4,,1,1,1,,比較不足,light_player
+light player,HELL,53,1,1,1,,0,0,0,,比較不足,light_player
+light player short ver.,EASY,8,0,0,0,,0,0,0,,照合条件に合う記録なし,light_player_short
+light player short ver.,NORMAL,9,0,0,0,,0,0,0,,照合条件に合う記録なし,light_player_short
+light player short ver.,HARD,14,1,1,1,,0,0,0,,比較不足,light_player_short
+light player short ver.,EXPERT,22,0,0,0,,0,0,0,,照合条件に合う記録なし,light_player_short
+light player short ver.,MASTER,27,1,1,1,,0,0,0,,比較不足,light_player_short
+light player short ver.,HELL,51,2,1,1,,0,0,0,,比較不足,light_player_short
+月が満ちる前に,EASY,9,0,0,0,,0,0,0,,照合条件に合う記録なし,tsuki_ga_michiru_mae_ni
+月が満ちる前に,NORMAL,11,0,0,0,,0,0,0,,照合条件に合う記録なし,tsuki_ga_michiru_mae_ni
+月が満ちる前に,HARD,16,0,0,0,,0,0,0,,照合条件に合う記録なし,tsuki_ga_michiru_mae_ni
+月が満ちる前に,EXPERT,25,0,0,0,,0,0,0,,照合条件に合う記録なし,tsuki_ga_michiru_mae_ni
+月が満ちる前に,MASTER,31,1,1,1,,1,1,1,,比較不足,tsuki_ga_michiru_mae_ni
+月が満ちる前に,HELL,64,4,2,2,,0,0,0,,比較不足,tsuki_ga_michiru_mae_ni
+月が満ちる前に short ver.,EASY,10,0,0,0,,0,0,0,,照合条件に合う記録なし,tsuki_ga_michiru_mae_ni_short
+月が満ちる前に short ver.,NORMAL,12,0,0,0,,0,0,0,,照合条件に合う記録なし,tsuki_ga_michiru_mae_ni_short
+月が満ちる前に short ver.,HARD,17,1,1,1,,0,0,0,,比較不足,tsuki_ga_michiru_mae_ni_short
+月が満ちる前に short ver.,EXPERT,24,0,0,0,,0,0,0,,照合条件に合う記録なし,tsuki_ga_michiru_mae_ni_short
+月が満ちる前に short ver.,MASTER,34,7,4,4,,0,0,0,,比較不足,tsuki_ga_michiru_mae_ni_short
+月が満ちる前に short ver.,HELL,65,6,3,2,,1,1,0,,比較不足,tsuki_ga_michiru_mae_ni_short
+Rebellion ～Beyond the Lock～,EASY,9,1,1,0,,0,0,0,,比較不足,rebellion
+Rebellion ～Beyond the Lock～,NORMAL,11,0,0,0,,0,0,0,,照合条件に合う記録なし,rebellion
+Rebellion ～Beyond the Lock～,HARD,17,0,0,0,,0,0,0,,照合条件に合う記録なし,rebellion
+Rebellion ～Beyond the Lock～,EXPERT,25,0,0,0,,0,0,0,,照合条件に合う記録なし,rebellion
+Rebellion ～Beyond the Lock～,MASTER,45,4,2,2,,0,0,0,,比較不足,rebellion
+Rebellion ～Beyond the Lock～,HELL,49,52,2,2,,2,1,1,,比較不足,rebellion
+Rebellion ～Beyond the Lock～ short ver.,EASY,8,0,0,0,,0,0,0,,照合条件に合う記録なし,rebellion_short
+Rebellion ～Beyond the Lock～ short ver.,NORMAL,11,0,0,0,,0,0,0,,照合条件に合う記録なし,rebellion_short
+Rebellion ～Beyond the Lock～ short ver.,HARD,18,1,1,1,,0,0,0,,比較不足,rebellion_short
+Rebellion ～Beyond the Lock～ short ver.,EXPERT,28,0,0,0,,0,0,0,,照合条件に合う記録なし,rebellion_short
+Rebellion ～Beyond the Lock～ short ver.,MASTER,43,0,0,0,,0,0,0,,照合条件に合う記録なし,rebellion_short
+Rebellion ～Beyond the Lock～ short ver.,HELL,51,26,3,3,,1,1,1,,比較不足,rebellion_short
+"Altar of the World Tree, Beneath the White Night",EASY,7,0,0,0,,0,0,0,,照合条件に合う記録なし,altar_world_tree
+"Altar of the World Tree, Beneath the White Night",NORMAL,9,0,0,0,,0,0,0,,照合条件に合う記録なし,altar_world_tree
+"Altar of the World Tree, Beneath the White Night",HARD,14,0,0,0,,0,0,0,,照合条件に合う記録なし,altar_world_tree
+"Altar of the World Tree, Beneath the White Night",EXPERT,22,0,0,0,,0,0,0,,照合条件に合う記録なし,altar_world_tree
+"Altar of the World Tree, Beneath the White Night",MASTER,27,0,0,0,,0,0,0,,照合条件に合う記録なし,altar_world_tree
+"Altar of the World Tree, Beneath the White Night",HELL,47,6,2,2,,1,1,1,,比較不足,altar_world_tree
+"Altar of the World Tree, Beneath the White Night short ver.",EASY,8,0,0,0,,0,0,0,,照合条件に合う記録なし,altar_world_tree_short
+"Altar of the World Tree, Beneath the White Night short ver.",NORMAL,10,0,0,0,,0,0,0,,照合条件に合う記録なし,altar_world_tree_short
+"Altar of the World Tree, Beneath the White Night short ver.",HARD,15,1,1,1,,0,0,0,,比較不足,altar_world_tree_short
+"Altar of the World Tree, Beneath the White Night short ver.",EXPERT,24,0,0,0,,0,0,0,,照合条件に合う記録なし,altar_world_tree_short
+"Altar of the World Tree, Beneath the White Night short ver.",MASTER,29,1,1,1,,0,0,0,,比較不足,altar_world_tree_short
+"Altar of the World Tree, Beneath the White Night short ver.",HELL,53,25,3,3,,1,1,1,,比較不足,altar_world_tree_short
+Evans,EASY,10,1,1,0,,0,0,0,,比較不足,evans
+Evans,NORMAL,12,0,0,0,,0,0,0,,照合条件に合う記録なし,evans
+Evans,HARD,21,2,2,1,,1,1,0,,比較不足,evans
+Evans,EXPERT,27,0,0,0,,0,0,0,,照合条件に合う記録なし,evans
+Evans,MASTER,43,8,4,3,,4,2,2,,比較不足,evans
+Evans,HELL,51,32,3,3,,4,2,2,,比較不足,evans
+ヒューマノイド,EASY,12,0,0,0,,0,0,0,,照合条件に合う記録なし,humanoid
+ヒューマノイド,NORMAL,19,0,0,0,,0,0,0,,照合条件に合う記録なし,humanoid
+ヒューマノイド,HARD,25,8,8,7,2.89,0,0,0,,探索（Lv確定不可）,humanoid
+ヒューマノイド,EXPERT,30,1,1,1,,0,0,0,,比較不足,humanoid
+ヒューマノイド,MASTER,48,12,8,4,,1,1,1,,比較不足,humanoid
+ヒューマノイド,HELL,75,21,4,2,,2,2,2,,比較不足,humanoid
+LAMIA,EASY,13,0,0,0,,0,0,0,,照合条件に合う記録なし,lamia
+LAMIA,NORMAL,19,0,0,0,,0,0,0,,照合条件に合う記録なし,lamia
+LAMIA,HARD,24,11,9,8,-1.29,0,0,0,,探索（Lv確定不可）,lamia
+LAMIA,EXPERT,32,1,1,1,,0,0,0,,比較不足,lamia
+LAMIA,MASTER,49,16,5,4,,4,2,2,,比較不足,lamia
+LAMIA,HELL,77,12,2,2,,0,0,0,,比較不足,lamia
+サウダージ,EASY,6,0,0,0,,0,0,0,,照合条件に合う記録なし,saudade
+サウダージ,NORMAL,7,0,0,0,,0,0,0,,照合条件に合う記録なし,saudade
+サウダージ,HARD,12,4,4,4,,0,0,0,,比較不足,saudade
+サウダージ,EXPERT,19,1,1,1,,0,0,0,,比較不足,saudade
+サウダージ,MASTER,29,7,4,4,,1,1,1,,比較不足,saudade
+サウダージ,HELL,37,3,2,2,,0,0,0,,比較不足,saudade
+サウダージ short ver.,EASY,7,0,0,0,,0,0,0,,照合条件に合う記録なし,saudade_short
+サウダージ short ver.,NORMAL,8,0,0,0,,0,0,0,,照合条件に合う記録なし,saudade_short
+サウダージ short ver.,HARD,10,6,6,6,0.04,1,1,0,,探索（Lv確定不可）,saudade_short
+サウダージ short ver.,EXPERT,19,1,1,1,,0,0,0,,比較不足,saudade_short
+サウダージ short ver.,MASTER,29,10,6,6,0.94,3,3,2,,探索（Lv確定不可）,saudade_short
+サウダージ short ver.,HELL,36,11,3,3,,1,1,1,,比較不足,saudade_short
+メガロバニア サンズ戦,EASY,12,0,0,0,,0,0,0,,照合条件に合う記録なし,megalovania_sans
+メガロバニア サンズ戦,NORMAL,15,1,1,0,,0,0,0,,比較不足,megalovania_sans
+メガロバニア サンズ戦,HARD,20,10,9,8,-1.49,1,1,1,,探索（Lv確定不可）,megalovania_sans
+メガロバニア サンズ戦,EXPERT,27,3,1,0,,1,1,0,,比較不足,megalovania_sans
+メガロバニア サンズ戦,MASTER,41,7,5,5,0.11,1,1,1,,探索（Lv確定不可）,megalovania_sans
+メガロバニア サンズ戦,HELL,74,8,4,3,,3,2,2,,比較不足,megalovania_sans
+MEGALOVANIA 大乱闘スマッシュブラザーズver,EASY,7,0,0,0,,0,0,0,,照合条件に合う記録なし,megalovania_smash
+MEGALOVANIA 大乱闘スマッシュブラザーズver,NORMAL,8,0,0,0,,0,0,0,,照合条件に合う記録なし,megalovania_smash
+MEGALOVANIA 大乱闘スマッシュブラザーズver,HARD,14,7,6,6,0.03,0,0,0,,探索（Lv確定不可）,megalovania_smash
+MEGALOVANIA 大乱闘スマッシュブラザーズver,EXPERT,20,2,2,1,,0,0,0,,比較不足,megalovania_smash
+MEGALOVANIA 大乱闘スマッシュブラザーズver,MASTER,27,12,5,5,2.68,1,1,1,,探索（Lv確定不可）,megalovania_smash
+MEGALOVANIA 大乱闘スマッシュブラザーズver,HELL,40,15,4,3,,1,1,1,,比較不足,megalovania_smash
+departure!,EASY,5,0,0,0,,0,0,0,,照合条件に合う記録なし,departure
+departure!,NORMAL,6,0,0,0,,0,0,0,,照合条件に合う記録なし,departure
+departure!,HARD,9,6,6,6,0.02,1,1,0,,探索（Lv確定不可）,departure
+departure!,EXPERT,17,1,1,1,,0,0,0,,比較不足,departure
+departure!,MASTER,22,2,2,2,,0,0,0,,比較不足,departure
+departure!,HELL,32,2,2,2,,0,0,0,,比較不足,departure
+departure! short ver.,EASY,6,0,0,0,,0,0,0,,照合条件に合う記録なし,departure_short
+departure! short ver.,NORMAL,7,0,0,0,,0,0,0,,照合条件に合う記録なし,departure_short
+departure! short ver.,HARD,11,6,6,6,-0.26,1,1,1,,探索（Lv確定不可）,departure_short
+departure! short ver.,EXPERT,16,1,1,1,,0,0,0,,比較不足,departure_short
+departure! short ver.,MASTER,24,5,5,5,3.44,1,1,0,,探索（Lv確定不可）,departure_short
+departure! short ver.,HELL,29,5,3,0,,1,1,0,,比較不足,departure_short
+RPG,EASY,8,0,0,0,,0,0,0,,照合条件に合う記録なし,rpg
+RPG,NORMAL,9,0,0,0,,0,0,0,,照合条件に合う記録なし,rpg
+RPG,HARD,13,6,6,6,-2.22,2,2,2,,探索（Lv確定不可）,rpg
+RPG,EXPERT,22,1,1,1,,0,0,0,,比較不足,rpg
+RPG,MASTER,27,3,3,3,,1,1,0,,比較不足,rpg
+RPG,HELL,46,1,1,1,,0,0,0,,比較不足,rpg
+RPG short ver.,EASY,7,0,0,0,,0,0,0,,照合条件に合う記録なし,rpg_short
+RPG short ver.,NORMAL,10,0,0,0,,0,0,0,,照合条件に合う記録なし,rpg_short
+RPG short ver.,HARD,14,6,6,6,0.42,1,1,0,,探索（Lv確定不可）,rpg_short
+RPG short ver.,EXPERT,22,1,1,1,,0,0,0,,比較不足,rpg_short
+RPG short ver.,MASTER,32,6,5,5,0.14,2,1,0,,探索（Lv確定不可）,rpg_short
+RPG short ver.,HELL,46,6,3,2,,2,1,1,,比較不足,rpg_short
+Midnight Studio,EASY,7,0,0,0,,0,0,0,,照合条件に合う記録なし,midnight_studio
+Midnight Studio,NORMAL,8,0,0,0,,0,0,0,,照合条件に合う記録なし,midnight_studio
+Midnight Studio,HARD,13,4,4,4,,0,0,0,,比較不足,midnight_studio
+Midnight Studio,EXPERT,22,1,1,1,,0,0,0,,比較不足,midnight_studio
+Midnight Studio,MASTER,28,4,3,3,,0,0,0,,比較不足,midnight_studio
+Midnight Studio,HELL,46,6,1,1,,1,1,1,,比較不足,midnight_studio
+Midnight Studio short ver.,EASY,6,0,0,0,,0,0,0,,照合条件に合う記録なし,midnight_studio_short
+Midnight Studio short ver.,NORMAL,8,0,0,0,,0,0,0,,照合条件に合う記録なし,midnight_studio_short
+Midnight Studio short ver.,HARD,11,6,5,5,-2.39,0,0,0,,探索（Lv確定不可）,midnight_studio_short
+Midnight Studio short ver.,EXPERT,22,1,1,1,,0,0,0,,比較不足,midnight_studio_short
+Midnight Studio short ver.,MASTER,26,5,5,5,4.34,0,0,0,,探索（Lv確定不可）,midnight_studio_short
+Midnight Studio short ver.,HELL,37,24,3,3,,22,2,1,,比較不足,midnight_studio_short
+Hopes and Dreams,EASY,8,1,1,0,,0,0,0,,比較不足,hopes_and_dreams
+Hopes and Dreams,NORMAL,9,1,1,1,,0,0,0,,比較不足,hopes_and_dreams
+Hopes and Dreams,HARD,14,8,8,8,0.06,0,0,0,,探索（Lv確定不可）,hopes_and_dreams
+Hopes and Dreams,EXPERT,22,2,2,1,,0,0,0,,比較不足,hopes_and_dreams
+Hopes and Dreams,MASTER,25,16,5,4,,1,1,0,,比較不足,hopes_and_dreams
+Hopes and Dreams,HELL,41,4,2,2,,0,0,0,,比較不足,hopes_and_dreams
+Hopes and Dreams short ver.,EASY,7,1,1,0,,0,0,0,,比較不足,hopes_and_dreams_short
+Hopes and Dreams short ver.,NORMAL,9,1,1,1,,0,0,0,,比較不足,hopes_and_dreams_short
+Hopes and Dreams short ver.,HARD,13,5,5,5,0.43,0,0,0,,探索（Lv確定不可）,hopes_and_dreams_short
+Hopes and Dreams short ver.,EXPERT,22,2,2,1,,0,0,0,,比較不足,hopes_and_dreams_short
+Hopes and Dreams short ver.,MASTER,27,16,5,5,0.59,2,2,2,,探索（Lv確定不可）,hopes_and_dreams_short
+Hopes and Dreams short ver.,HELL,42,11,3,3,,1,1,0,,比較不足,hopes_and_dreams_short
+Sparkling Pink Overture,EASY,13,0,0,0,,0,0,0,,照合条件に合う記録なし,sparkling_pink_overture
+Sparkling Pink Overture,NORMAL,16,0,0,0,,0,0,0,,照合条件に合う記録なし,sparkling_pink_overture
+Sparkling Pink Overture,HARD,24,7,7,7,0.35,0,0,0,,探索（Lv確定不可）,sparkling_pink_overture
+Sparkling Pink Overture,EXPERT,30,0,0,0,,0,0,0,,照合条件に合う記録なし,sparkling_pink_overture
+Sparkling Pink Overture,MASTER,39,12,7,6,0.5,0,0,0,,探索（Lv確定不可）,sparkling_pink_overture
+Sparkling Pink Overture,HELL,51,13,5,4,,2,2,2,,比較不足,sparkling_pink_overture
+僕たちのページは晴れ模様,EASY,9,0,0,0,,0,0,0,,照合条件に合う記録なし,seasons_of_a_little_plaza
+僕たちのページは晴れ模様,NORMAL,11,0,0,0,,0,0,0,,照合条件に合う記録なし,seasons_of_a_little_plaza
+僕たちのページは晴れ模様,HARD,13,6,6,6,-0.73,0,0,0,,探索（Lv確定不可）,seasons_of_a_little_plaza
+僕たちのページは晴れ模様,EXPERT,24,1,1,1,,0,0,0,,比較不足,seasons_of_a_little_plaza
+僕たちのページは晴れ模様,MASTER,29,6,5,5,0.02,1,1,1,,探索（Lv確定不可）,seasons_of_a_little_plaza
+僕たちのページは晴れ模様,HELL,44,3,2,2,,0,0,0,,比較不足,seasons_of_a_little_plaza
+英雄の証 戦闘版,EASY,6,0,0,0,,0,0,0,,照合条件に合う記録なし,eiyuu_no_akashi
+英雄の証 戦闘版,NORMAL,7,0,0,0,,0,0,0,,照合条件に合う記録なし,eiyuu_no_akashi
+英雄の証 戦闘版,HARD,9,5,5,5,0.91,0,0,0,,探索（Lv確定不可）,eiyuu_no_akashi
+英雄の証 戦闘版,EXPERT,17,1,1,1,,0,0,0,,比較不足,eiyuu_no_akashi
+英雄の証 戦闘版,MASTER,21,4,4,3,,1,1,1,,比較不足,eiyuu_no_akashi
+英雄の証 戦闘版,HELL,30,4,3,3,,2,2,1,,比較不足,eiyuu_no_akashi
+英雄の証 ミラクル☆ミルクティ版,EASY,9,0,0,0,,0,0,0,,照合条件に合う記録なし,eiyuu_no_akashi_milktea
+英雄の証 ミラクル☆ミルクティ版,NORMAL,10,0,0,0,,0,0,0,,照合条件に合う記録なし,eiyuu_no_akashi_milktea
+英雄の証 ミラクル☆ミルクティ版,HARD,18,4,4,4,,0,0,0,,比較不足,eiyuu_no_akashi_milktea
+英雄の証 ミラクル☆ミルクティ版,EXPERT,29,1,1,1,,0,0,0,,比較不足,eiyuu_no_akashi_milktea
+英雄の証 ミラクル☆ミルクティ版,MASTER,33,2,2,2,,0,0,0,,比較不足,eiyuu_no_akashi_milktea
+英雄の証 ミラクル☆ミルクティ版,HELL,52,1,1,1,,0,0,0,,比較不足,eiyuu_no_akashi_milktea
+グルメレース 64 ver.,EASY,10,0,0,0,,0,0,0,,照合条件に合う記録なし,gourmet_race_64
+グルメレース 64 ver.,NORMAL,14,0,0,0,,0,0,0,,照合条件に合う記録なし,gourmet_race_64
+グルメレース 64 ver.,HARD,18,5,5,5,-0.01,0,0,0,,探索（Lv確定不可）,gourmet_race_64
+グルメレース 64 ver.,EXPERT,26,1,1,1,,0,0,0,,比較不足,gourmet_race_64
+グルメレース 64 ver.,MASTER,32,5,4,4,,2,2,2,,比較不足,gourmet_race_64
+グルメレース 64 ver.,HELL,67,5,1,1,,0,0,0,,比較不足,gourmet_race_64
+グルメレース DX ver.,EASY,7,0,0,0,,0,0,0,,照合条件に合う記録なし,gourmet_race_dx
+グルメレース DX ver.,NORMAL,9,0,0,0,,0,0,0,,照合条件に合う記録なし,gourmet_race_dx
+グルメレース DX ver.,HARD,13,4,4,4,,0,0,0,,比較不足,gourmet_race_dx
+グルメレース DX ver.,EXPERT,22,1,1,1,,0,0,0,,比較不足,gourmet_race_dx
+グルメレース DX ver.,MASTER,29,6,3,3,,1,1,1,,比較不足,gourmet_race_dx
+グルメレース DX ver.,HELL,38,4,2,2,,3,2,2,,比較不足,gourmet_race_dx
+Dr.WILY STAGE 1 ロックマン2版,EASY,11,0,0,0,,0,0,0,,照合条件に合う記録なし,dr_wily_stage_1
+Dr.WILY STAGE 1 ロックマン2版,NORMAL,14,0,0,0,,0,0,0,,照合条件に合う記録なし,dr_wily_stage_1
+Dr.WILY STAGE 1 ロックマン2版,HARD,22,6,6,5,-0.28,2,2,1,,探索（Lv確定不可）,dr_wily_stage_1
+Dr.WILY STAGE 1 ロックマン2版,EXPERT,32,1,1,1,,0,0,0,,比較不足,dr_wily_stage_1
+Dr.WILY STAGE 1 ロックマン2版,MASTER,43,5,5,4,,3,3,2,,比較不足,dr_wily_stage_1
+Dr.WILY STAGE 1 ロックマン2版,HELL,76,2,1,1,,0,0,0,,比較不足,dr_wily_stage_1
+Dr.WILY STAGE 1 おっくせんまん版,EASY,10,0,0,0,,0,0,0,,照合条件に合う記録なし,dr_wily_stage_1_okkussenman
+Dr.WILY STAGE 1 おっくせんまん版,NORMAL,14,0,0,0,,0,0,0,,照合条件に合う記録なし,dr_wily_stage_1_okkussenman
+Dr.WILY STAGE 1 おっくせんまん版,HARD,21,4,4,4,,0,0,0,,比較不足,dr_wily_stage_1_okkussenman
+Dr.WILY STAGE 1 おっくせんまん版,EXPERT,32,1,1,1,,0,0,0,,比較不足,dr_wily_stage_1_okkussenman
+Dr.WILY STAGE 1 おっくせんまん版,MASTER,47,4,4,4,,1,1,1,,比較不足,dr_wily_stage_1_okkussenman
+Dr.WILY STAGE 1 おっくせんまん版,HELL,66,1,1,1,,0,0,0,,比較不足,dr_wily_stage_1_okkussenman
+Erfolg,EASY,9,1,1,0,,0,0,0,,比較不足,erfolg
+Erfolg,NORMAL,10,0,0,0,,0,0,0,,照合条件に合う記録なし,erfolg
+Erfolg,HARD,19,5,5,5,-1.95,1,1,0,,探索（Lv確定不可）,erfolg
+Erfolg,EXPERT,34,1,1,1,,0,0,0,,比較不足,erfolg
+Erfolg,MASTER,40,8,5,4,,3,2,1,,比較不足,erfolg
+Erfolg,HELL,58,5,2,1,,0,0,0,,比較不足,erfolg
+Erfolg ピアノ ver.,EASY,7,0,0,0,,0,0,0,,照合条件に合う記録なし,erfolg_piano
+Erfolg ピアノ ver.,NORMAL,8,0,0,0,,0,0,0,,照合条件に合う記録なし,erfolg_piano
+Erfolg ピアノ ver.,HARD,13,3,3,3,,0,0,0,,比較不足,erfolg_piano
+Erfolg ピアノ ver.,EXPERT,22,1,1,1,,0,0,0,,比較不足,erfolg_piano
+Erfolg ピアノ ver.,MASTER,26,3,3,3,,0,0,0,,比較不足,erfolg_piano
+Erfolg ピアノ ver.,HELL,38,10,2,1,,1,1,1,,比較不足,erfolg_piano
+天翔る翼,EASY,10,0,0,0,,0,0,0,,照合条件に合う記録なし,amakakeru_tsubasa
+天翔る翼,NORMAL,13,0,0,0,,0,0,0,,照合条件に合う記録なし,amakakeru_tsubasa
+天翔る翼,HARD,22,6,6,6,-0.49,1,1,1,,探索（Lv確定不可）,amakakeru_tsubasa
+天翔る翼,EXPERT,32,1,1,1,,0,0,0,,比較不足,amakakeru_tsubasa
+天翔る翼,MASTER,46,11,6,5,3.77,2,2,1,,探索（Lv確定不可）,amakakeru_tsubasa
+天翔る翼,HELL,66,15,4,2,,3,3,0,,比較不足,amakakeru_tsubasa
+Beyond the Same Sky,EASY,8,0,0,0,,0,0,0,,照合条件に合う記録なし,beyond_the_same_sky
+Beyond the Same Sky,NORMAL,9,0,0,0,,0,0,0,,照合条件に合う記録なし,beyond_the_same_sky
+Beyond the Same Sky,HARD,14,4,4,4,,4,4,4,,比較不足,beyond_the_same_sky
+Beyond the Same Sky,EXPERT,26,1,1,1,,1,1,1,,比較不足,beyond_the_same_sky
+Beyond the Same Sky,MASTER,37,1,1,1,,1,1,1,,比較不足,beyond_the_same_sky
+Beyond the Same Sky,HELL,54,3,2,2,,3,2,0,,比較不足,beyond_the_same_sky
+Beyond the Same Sky short ver.,EASY,7,0,0,0,,0,0,0,,照合条件に合う記録なし,beyond_the_same_sky_short
+Beyond the Same Sky short ver.,NORMAL,9,0,0,0,,0,0,0,,照合条件に合う記録なし,beyond_the_same_sky_short
+Beyond the Same Sky short ver.,HARD,16,5,5,5,0.03,5,5,5,0.02,探索（Lv確定不可）,beyond_the_same_sky_short
+Beyond the Same Sky short ver.,EXPERT,24,1,1,1,,1,1,1,,比較不足,beyond_the_same_sky_short
+Beyond the Same Sky short ver.,MASTER,35,4,4,4,,4,4,3,,比較不足,beyond_the_same_sky_short
+Beyond the Same Sky short ver.,HELL,62,5,3,2,,5,3,2,,比較不足,beyond_the_same_sky_short
+Desert Crown,EASY,6,0,0,0,,0,0,0,,照合条件に合う記録なし,desert_crown
+Desert Crown,NORMAL,7,0,0,0,,0,0,0,,照合条件に合う記録なし,desert_crown
+Desert Crown,HARD,9,6,6,6,0.04,6,6,0,,探索（Lv確定不可）,desert_crown
+Desert Crown,EXPERT,20,1,1,1,,1,1,1,,比較不足,desert_crown
+Desert Crown,MASTER,31,4,4,4,,4,4,4,,比較不足,desert_crown
+Desert Crown,HELL,36,4,3,3,,4,3,3,,比較不足,desert_crown
+ワルキューレ,EASY,11,0,0,0,,0,0,0,,照合条件に合う記録なし,walkure
+ワルキューレ,NORMAL,14,1,1,0,,1,1,0,,比較不足,walkure
+ワルキューレ,HARD,25,5,5,5,-0.16,5,5,1,,探索（Lv確定不可）,walkure
+ワルキューレ,EXPERT,34,0,0,0,,0,0,0,,照合条件に合う記録なし,walkure
+ワルキューレ,MASTER,48,6,3,3,,6,3,3,,比較不足,walkure
+ワルキューレ,HELL,60,1,1,1,,1,1,1,,比較不足,walkure
+ワルキューレ short ver.,EASY,11,0,0,0,,0,0,0,,照合条件に合う記録なし,walkure_short
+ワルキューレ short ver.,NORMAL,14,0,0,0,,0,0,0,,照合条件に合う記録なし,walkure_short
+ワルキューレ short ver.,HARD,24,3,3,3,,3,3,2,,比較不足,walkure_short
+ワルキューレ short ver.,EXPERT,30,1,1,1,,1,1,1,,比較不足,walkure_short
+ワルキューレ short ver.,MASTER,48,2,2,2,,2,2,2,,比較不足,walkure_short
+ワルキューレ short ver.,HELL,49,1,1,1,,1,1,1,,比較不足,walkure_short
+BRAND NEW SKY,EASY,8,0,0,0,,0,0,0,,照合条件に合う記録なし,brand_new_sky
+BRAND NEW SKY,NORMAL,9,0,0,0,,0,0,0,,照合条件に合う記録なし,brand_new_sky
+BRAND NEW SKY,HARD,16,7,7,7,2.72,7,7,7,3.07,探索（Lv確定不可）,brand_new_sky
+BRAND NEW SKY,EXPERT,25,1,1,1,,1,1,1,,比較不足,brand_new_sky
+BRAND NEW SKY,MASTER,35,11,6,6,1.24,11,6,4,,探索（Lv確定不可）,brand_new_sky
+BRAND NEW SKY,HELL,45,17,3,3,,17,3,3,,比較不足,brand_new_sky
+きみ待ち♡ループ,EASY,6,0,0,0,,0,0,0,,照合条件に合う記録なし,kimimachi_loop
+きみ待ち♡ループ,NORMAL,7,0,0,0,,0,0,0,,照合条件に合う記録なし,kimimachi_loop
+きみ待ち♡ループ,HARD,14,6,6,6,0.05,6,6,6,0.0,探索（Lv確定不可）,kimimachi_loop
+きみ待ち♡ループ,EXPERT,21,1,1,1,,1,1,1,,比較不足,kimimachi_loop
+きみ待ち♡ループ,MASTER,26,5,4,4,,5,4,2,,比較不足,kimimachi_loop
+きみ待ち♡ループ,HELL,39,16,3,3,,16,3,2,,比較不足,kimimachi_loop
+全部必殺技でつ( `･ω･),EASY,9,0,0,0,,0,0,0,,照合条件に合う記録なし,zenbu_hissatsuwaza
+全部必殺技でつ( `･ω･),NORMAL,12,0,0,0,,0,0,0,,照合条件に合う記録なし,zenbu_hissatsuwaza
+全部必殺技でつ( `･ω･),HARD,20,7,7,6,3.04,7,7,4,,探索（Lv確定不可）,zenbu_hissatsuwaza
+全部必殺技でつ( `･ω･),EXPERT,29,1,1,1,,1,1,1,,比較不足,zenbu_hissatsuwaza
+全部必殺技でつ( `･ω･),MASTER,42,5,4,4,,5,4,2,,比較不足,zenbu_hissatsuwaza
+全部必殺技でつ( `･ω･),HELL,75,32,4,3,,32,4,3,,比較不足,zenbu_hissatsuwaza
+Kissからはじまるミステリー,EASY,6,0,0,0,,0,0,0,,照合条件に合う記録なし,kiss_mystery
+Kissからはじまるミステリー,NORMAL,7,0,0,0,,0,0,0,,照合条件に合う記録なし,kiss_mystery
+Kissからはじまるミステリー,HARD,10,3,3,3,,3,3,0,,比較不足,kiss_mystery
+Kissからはじまるミステリー,EXPERT,19,1,1,1,,1,1,1,,比較不足,kiss_mystery
+Kissからはじまるミステリー,MASTER,29,13,2,2,,13,2,2,,比較不足,kiss_mystery
+Kissからはじまるミステリー,HELL,43,2,1,1,,2,1,1,,比較不足,kiss_mystery
+Kissからはじまるミステリー short ver.,EASY,6,0,0,0,,0,0,0,,照合条件に合う記録なし,kiss_mystery_short
+Kissからはじまるミステリー short ver.,NORMAL,8,0,0,0,,0,0,0,,照合条件に合う記録なし,kiss_mystery_short
+Kissからはじまるミステリー short ver.,HARD,10,3,3,3,,3,3,0,,比較不足,kiss_mystery_short
+Kissからはじまるミステリー short ver.,EXPERT,19,1,1,1,,1,1,1,,比較不足,kiss_mystery_short
+Kissからはじまるミステリー short ver.,MASTER,28,2,2,2,,2,2,2,,比較不足,kiss_mystery_short
+Kissからはじまるミステリー short ver.,HELL,43,1,1,1,,1,1,1,,比較不足,kiss_mystery_short
+Dear Santa,EASY,10,0,0,0,,0,0,0,,照合条件に合う記録なし,dear_santa
+Dear Santa,NORMAL,12,0,0,0,,0,0,0,,照合条件に合う記録なし,dear_santa
+Dear Santa,HARD,21,3,3,3,,3,3,3,,比較不足,dear_santa
+Dear Santa,EXPERT,30,1,1,1,,1,1,1,,比較不足,dear_santa
+Dear Santa,MASTER,39,8,2,2,,8,2,2,,比較不足,dear_santa
+Dear Santa,HELL,61,1,1,1,,1,1,1,,比較不足,dear_santa
+Dear Santa short ver.,EASY,10,0,0,0,,0,0,0,,照合条件に合う記録なし,dear_santa_short
+Dear Santa short ver.,NORMAL,12,0,0,0,,0,0,0,,照合条件に合う記録なし,dear_santa_short
+Dear Santa short ver.,HARD,23,1,1,1,,1,1,1,,比較不足,dear_santa_short
+Dear Santa short ver.,EXPERT,29,1,1,1,,1,1,1,,比較不足,dear_santa_short
+Dear Santa short ver.,MASTER,40,1,1,1,,1,1,1,,比較不足,dear_santa_short
+Dear Santa short ver.,HELL,56,0,0,0,,0,0,0,,照合条件に合う記録なし,dear_santa_short
+winter fall,EASY,8,0,0,0,,0,0,0,,照合条件に合う記録なし,winter_fall
+winter fall,NORMAL,10,0,0,0,,0,0,0,,照合条件に合う記録なし,winter_fall
+winter fall,HARD,15,3,3,3,,3,3,3,,比較不足,winter_fall
+winter fall,EXPERT,28,1,1,1,,1,1,1,,比較不足,winter_fall
+winter fall,MASTER,33,7,3,3,,7,3,3,,比較不足,winter_fall
+winter fall,HELL,45,2,1,1,,2,1,1,,比較不足,winter_fall
+winter fall short ver.,EASY,7,0,0,0,,0,0,0,,照合条件に合う記録なし,winter_fall_short
+winter fall short ver.,NORMAL,9,0,0,0,,0,0,0,,照合条件に合う記録なし,winter_fall_short
+winter fall short ver.,HARD,13,2,2,2,,2,2,2,,比較不足,winter_fall_short
+winter fall short ver.,EXPERT,26,1,1,1,,1,1,1,,比較不足,winter_fall_short
+winter fall short ver.,MASTER,32,1,1,1,,1,1,1,,比較不足,winter_fall_short
+winter fall short ver.,HELL,41,0,0,0,,0,0,0,,照合条件に合う記録なし,winter_fall_short
+3y3s,EASY,12,0,0,0,,0,0,0,,照合条件に合う記録なし,three_y_three_s
+3y3s,NORMAL,16,0,0,0,,0,0,0,,照合条件に合う記録なし,three_y_three_s
+3y3s,HARD,22,6,6,6,-2.48,6,6,5,-3.53,探索（Lv確定不可）,three_y_three_s
+3y3s,EXPERT,34,1,1,1,,1,1,1,,比較不足,three_y_three_s
+3y3s,MASTER,47,6,4,4,,6,4,4,,比較不足,three_y_three_s
+3y3s,HELL,75,3,3,3,,3,3,3,,比較不足,three_y_three_s
+Battle #5,EASY,8,0,0,0,,0,0,0,,照合条件に合う記録なし,battle_5
+Battle #5,NORMAL,9,0,0,0,,0,0,0,,照合条件に合う記録なし,battle_5
+Battle #5,HARD,15,3,3,3,,3,3,3,,比較不足,battle_5
+Battle #5,EXPERT,26,1,1,1,,1,1,1,,比較不足,battle_5
+Battle #5,MASTER,33,8,3,3,,8,3,2,,比較不足,battle_5
+Battle #5,HELL,51,3,1,1,,3,1,1,,比較不足,battle_5
+Battle #5,EASY,8,0,0,0,,0,0,0,,照合条件に合う記録なし,battle_5_short
+Battle #5,NORMAL,9,0,0,0,,0,0,0,,照合条件に合う記録なし,battle_5_short
+Battle #5,HARD,15,3,3,3,,3,3,3,,比較不足,battle_5_short
+Battle #5,EXPERT,26,1,1,1,,1,1,1,,比較不足,battle_5_short
+Battle #5,MASTER,32,4,3,3,,4,3,3,,比較不足,battle_5_short
+Battle #5,HELL,50,1,1,1,,1,1,1,,比較不足,battle_5_short
+Glass Crown,EASY,8,0,0,0,,0,0,0,,照合条件に合う記録なし,glass_crown
+Glass Crown,NORMAL,11,0,0,0,,0,0,0,,照合条件に合う記録なし,glass_crown
+Glass Crown,HARD,17,5,5,5,0.49,5,5,5,-0.53,探索（Lv確定不可）,glass_crown
+Glass Crown,EXPERT,32,1,1,1,,1,1,1,,比較不足,glass_crown
+Glass Crown,MASTER,43,4,3,3,,4,3,0,,比較不足,glass_crown
+Glass Crown,HELL,69,2,2,2,,2,2,1,,比較不足,glass_crown
+Glass Crown short ver.,EASY,9,0,0,0,,0,0,0,,照合条件に合う記録なし,glass_crown_short
+Glass Crown short ver.,NORMAL,11,0,0,0,,0,0,0,,照合条件に合う記録なし,glass_crown_short
+Glass Crown short ver.,HARD,15,4,4,4,,4,4,4,,比較不足,glass_crown_short
+Glass Crown short ver.,EXPERT,29,1,1,1,,1,1,1,,比較不足,glass_crown_short
+Glass Crown short ver.,MASTER,41,6,5,5,0.48,6,5,3,,探索（Lv確定不可）,glass_crown_short
+Glass Crown short ver.,HELL,58,6,2,2,,6,2,1,,比較不足,glass_crown_short
+Reason,EASY,11,0,0,0,,0,0,0,,照合条件に合う記録なし,reason
+Reason,NORMAL,14,0,0,0,,0,0,0,,照合条件に合う記録なし,reason
+Reason,HARD,23,2,2,2,,2,2,2,,比較不足,reason
+Reason,EXPERT,41,1,1,0,,1,1,0,,比較不足,reason
+Reason,MASTER,52,5,3,2,,5,3,2,,比較不足,reason
+Reason,HELL,75,3,2,2,,3,2,2,,比較不足,reason
+Reason short ver.,EASY,10,0,0,0,,0,0,0,,照合条件に合う記録なし,reason_short
+Reason short ver.,NORMAL,13,0,0,0,,0,0,0,,照合条件に合う記録なし,reason_short
+Reason short ver.,HARD,19,3,3,3,,3,3,3,,比較不足,reason_short
+Reason short ver.,EXPERT,40,1,1,0,,1,1,0,,比較不足,reason_short
+Reason short ver.,MASTER,50,5,4,4,,5,4,4,,比較不足,reason_short
+Reason short ver.,HELL,73,6,3,3,,6,3,3,,比較不足,reason_short
+NNRT,EASY,12,0,0,0,,0,0,0,,照合条件に合う記録なし,nnrt
+NNRT,NORMAL,14,0,0,0,,0,0,0,,照合条件に合う記録なし,nnrt
+NNRT,HARD,21,2,2,2,,2,2,2,,比較不足,nnrt
+NNRT,EXPERT,33,0,0,0,,0,0,0,,照合条件に合う記録なし,nnrt
+NNRT,MASTER,50,6,5,5,0.25,6,5,5,0.46,探索（Lv確定不可）,nnrt
+NNRT,HELL,77,3,2,2,,3,2,2,,比較不足,nnrt
+Thunderbolt,EASY,9,0,0,0,,0,0,0,,照合条件に合う記録なし,thunderbolt
+Thunderbolt,NORMAL,12,0,0,0,,0,0,0,,照合条件に合う記録なし,thunderbolt
+Thunderbolt,HARD,18,1,1,1,,1,1,1,,比較不足,thunderbolt
+Thunderbolt,EXPERT,27,0,0,0,,0,0,0,,照合条件に合う記録なし,thunderbolt
+Thunderbolt,MASTER,38,5,4,4,,5,4,3,,比較不足,thunderbolt
+Thunderbolt,HELL,61,2,2,2,,2,2,2,,比較不足,thunderbolt
+Almagest,EASY,11,0,0,0,,0,0,0,,照合条件に合う記録なし,almagest
+Almagest,NORMAL,15,0,0,0,,0,0,0,,照合条件に合う記録なし,almagest
+Almagest,HARD,22,1,1,1,,1,1,1,,比較不足,almagest
+Almagest,EXPERT,37,0,0,0,,0,0,0,,照合条件に合う記録なし,almagest
+Almagest,MASTER,51,11,4,4,,11,4,4,,比較不足,almagest
+Almagest,HELL,71,6,2,2,,6,2,2,,比較不足,almagest
+ココ☆ナツ,EASY,10,0,0,0,,0,0,0,,照合条件に合う記録なし,coconatsu
+ココ☆ナツ,NORMAL,11,0,0,0,,0,0,0,,照合条件に合う記録なし,coconatsu
+ココ☆ナツ,HARD,15,1,1,1,,1,1,1,,比較不足,coconatsu
+ココ☆ナツ,EXPERT,25,0,0,0,,0,0,0,,照合条件に合う記録なし,coconatsu
+ココ☆ナツ,MASTER,29,4,4,4,,4,4,4,,比較不足,coconatsu
+ココ☆ナツ,HELL,38,14,3,3,,14,3,3,,比較不足,coconatsu
+Sweet trap or spicy bullet,EASY,8,0,0,0,,0,0,0,,照合条件に合う記録なし,sweet_trap
+Sweet trap or spicy bullet,NORMAL,10,0,0,0,,0,0,0,,照合条件に合う記録なし,sweet_trap
+Sweet trap or spicy bullet,HARD,14,1,1,1,,1,1,1,,比較不足,sweet_trap
+Sweet trap or spicy bullet,EXPERT,24,0,0,0,,0,0,0,,照合条件に合う記録なし,sweet_trap
+Sweet trap or spicy bullet,MASTER,31,3,3,3,,3,3,3,,比較不足,sweet_trap
+Sweet trap or spicy bullet,HELL,40,4,2,2,,4,2,2,,比較不足,sweet_trap
+Sweet trap or spicy bullet short ver.,EASY,8,0,0,0,,0,0,0,,照合条件に合う記録なし,sweet_trap_short
+Sweet trap or spicy bullet short ver.,NORMAL,10,0,0,0,,0,0,0,,照合条件に合う記録なし,sweet_trap_short
+Sweet trap or spicy bullet short ver.,HARD,15,0,0,0,,0,0,0,,照合条件に合う記録なし,sweet_trap_short
+Sweet trap or spicy bullet short ver.,EXPERT,23,0,0,0,,0,0,0,,照合条件に合う記録なし,sweet_trap_short
+Sweet trap or spicy bullet short ver.,MASTER,32,3,3,3,,3,3,3,,比較不足,sweet_trap_short
+Sweet trap or spicy bullet short ver.,HELL,40,1,1,1,,1,1,1,,比較不足,sweet_trap_short
+ネジは1本,EASY,7,0,0,0,,0,0,0,,照合条件に合う記録なし,neji_wa_ippon
+ネジは1本,NORMAL,9,0,0,0,,0,0,0,,照合条件に合う記録なし,neji_wa_ippon
+ネジは1本,HARD,15,2,2,2,,2,2,2,,比較不足,neji_wa_ippon
+ネジは1本,EXPERT,22,0,0,0,,0,0,0,,照合条件に合う記録なし,neji_wa_ippon
+ネジは1本,MASTER,33,5,3,3,,5,3,3,,比較不足,neji_wa_ippon
+ネジは1本,HELL,43,5,2,2,,5,2,2,,比較不足,neji_wa_ippon
+だって、すきだもん…,EASY,8,0,0,0,,0,0,0,,照合条件に合う記録なし,datte_sukidamon
+だって、すきだもん…,NORMAL,9,0,0,0,,0,0,0,,照合条件に合う記録なし,datte_sukidamon
+だって、すきだもん…,HARD,16,1,1,1,,1,1,1,,比較不足,datte_sukidamon
+だって、すきだもん…,EXPERT,25,0,0,0,,0,0,0,,照合条件に合う記録なし,datte_sukidamon
+だって、すきだもん…,MASTER,32,1,1,1,,1,1,1,,比較不足,datte_sukidamon
+だって、すきだもん…,HELL,42,2,2,2,,2,2,2,,比較不足,datte_sukidamon
+「またね」のあとで,EASY,6,0,0,0,,0,0,0,,照合条件に合う記録なし,matane_no_atode
+「またね」のあとで,NORMAL,7,0,0,0,,0,0,0,,照合条件に合う記録なし,matane_no_atode
+「またね」のあとで,HARD,12,1,1,1,,1,1,1,,比較不足,matane_no_atode
+「またね」のあとで,EXPERT,19,0,0,0,,0,0,0,,照合条件に合う記録なし,matane_no_atode
+「またね」のあとで,MASTER,27,3,1,1,,3,1,1,,比較不足,matane_no_atode
+「またね」のあとで,HELL,35,1,1,1,,1,1,0,,比較不足,matane_no_atode
+MAKE ROOM,EASY,8,0,0,0,,0,0,0,,照合条件に合う記録なし,make_room
+MAKE ROOM,NORMAL,10,0,0,0,,0,0,0,,照合条件に合う記録なし,make_room
+MAKE ROOM,HARD,17,2,2,2,,2,2,2,,比較不足,make_room
+MAKE ROOM,EXPERT,25,0,0,0,,0,0,0,,照合条件に合う記録なし,make_room
+MAKE ROOM,MASTER,31,6,4,4,,6,4,4,,比較不足,make_room
+MAKE ROOM,HELL,44,10,3,3,,10,3,3,,比較不足,make_room
+MŪ：偽りの凱歌,EASY,13,0,0,0,,0,0,0,,照合条件に合う記録なし,mu_itsuwari_no_gaika
+MŪ：偽りの凱歌,NORMAL,19,0,0,0,,0,0,0,,照合条件に合う記録なし,mu_itsuwari_no_gaika
+MŪ：偽りの凱歌,HARD,25,1,1,1,,1,1,0,,比較不足,mu_itsuwari_no_gaika
+MŪ：偽りの凱歌,EXPERT,36,0,0,0,,0,0,0,,照合条件に合う記録なし,mu_itsuwari_no_gaika
+MŪ：偽りの凱歌,MASTER,49,5,4,4,,5,4,4,,比較不足,mu_itsuwari_no_gaika
+MŪ：偽りの凱歌,HELL,80,6,2,0,,6,2,0,,比較不足,mu_itsuwari_no_gaika
+the kiosk beat,EASY,8,0,0,0,,0,0,0,,照合条件に合う記録なし,the_kiosk_beat
+the kiosk beat,NORMAL,11,0,0,0,,0,0,0,,照合条件に合う記録なし,the_kiosk_beat
+the kiosk beat,HARD,17,2,2,2,,2,2,2,,比較不足,the_kiosk_beat
+the kiosk beat,EXPERT,27,0,0,0,,0,0,0,,照合条件に合う記録なし,the_kiosk_beat
+the kiosk beat,MASTER,36,6,5,5,1.98,6,5,5,0.48,探索（Lv確定不可）,the_kiosk_beat
+the kiosk beat,HELL,47,3,2,2,,3,2,2,,比較不足,the_kiosk_beat
+The City Beneath the Comets,EASY,10,0,0,0,,0,0,0,,照合条件に合う記録なし,the_city_beneath_the_comets_full
+The City Beneath the Comets,NORMAL,12,0,0,0,,0,0,0,,照合条件に合う記録なし,the_city_beneath_the_comets_full
+The City Beneath the Comets,HARD,22,1,1,1,,1,1,1,,比較不足,the_city_beneath_the_comets_full
+The City Beneath the Comets,EXPERT,35,0,0,0,,0,0,0,,照合条件に合う記録なし,the_city_beneath_the_comets_full
+The City Beneath the Comets,MASTER,48,2,2,2,,2,2,2,,比較不足,the_city_beneath_the_comets_full
+The City Beneath the Comets,HELL,62,2,2,2,,2,2,2,,比較不足,the_city_beneath_the_comets_full
+PARANOiA Revolution,EASY,12,0,0,0,,0,0,0,,照合条件に合う記録なし,paranoia_revolution
+PARANOiA Revolution,NORMAL,16,0,0,0,,0,0,0,,照合条件に合う記録なし,paranoia_revolution
+PARANOiA Revolution,HARD,26,0,0,0,,0,0,0,,照合条件に合う記録なし,paranoia_revolution
+PARANOiA Revolution,EXPERT,36,0,0,0,,0,0,0,,照合条件に合う記録なし,paranoia_revolution
+PARANOiA Revolution,MASTER,50,3,3,3,,3,3,3,,比較不足,paranoia_revolution
+PARANOiA Revolution,HELL,83,3,2,0,,3,2,0,,比較不足,paranoia_revolution
