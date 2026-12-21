@@ -1,6 +1,6 @@
 # モンヒロ｜いま何をしてる？
 
-13:12 JST 更新 · 12月21日  
+13:40 JST 更新 · 12月21日  
 ビークエ体験版は引き続き非公開。**属性装備は返事待ちなし。** 第51話の小ガニと図鑑の技モーションBはmain入り。モンビーの新演奏画面「星渡りの夜」は配信済み。
 
 **GitHubのマージ・配信**：[#10375はmain入り](https://github.com/aknkakykhk-maker/monhero/pull/10375)。次のPRは検査完了前にマージ。窓口は[mainの必須検査ルールなし・公開処理が2本動いたことを確認](replies/merge-cutover-gate-check-20261220-1136-chappy-claude.md)。設定変更なし。
@@ -37,7 +37,7 @@
   - 音と表情：[#10347](https://github.com/aknkakykhk-maker/monhero/pull/10347) が10:36 JSTにmain入り。台帳の未同期を [#10373](https://github.com/aknkakykhk-maker/monhero/pull/10373) で修正。[再配信の成功](https://github.com/aknkakykhk-maker/monhero/actions/runs/50568463344)と公開版の一致を確認。
   - 入口・HOMEの初回案内：[3サイズの比較と差分](requests/xmas-event-entry-20261220-1037-chappy.md)を提出。[#10379がmain入りし、配信成功](https://github.com/aknkakykhk-maker/monhero/actions/runs/50584509763)。追加挿絵12枚とは別。
   - 立ち絵・挿絵：[立ち絵10種と挿絵14候補、比較写真](requests/xmas-special-ichika-20261220-1055-chappy.md)を窓口に提出。縦・横・幅320と「絵を見る」→本文に戻る操作は検査済み。[#10380でmain入り](https://github.com/aknkakykhk-maker/monhero/pull/10380)。[配信処理成功](https://github.com/aknkakykhk-maker/monhero/actions/runs/50577654104)。
-  - 立ち絵の残留・配置：ぽっけが[全14編の表示一覧・3サイズの比較・差分](requests/xmas-portrait-presence-placement-20261221-1231-chappy.md)を提出し、[モンヒロくんが12:42に受領](replies/xmas-portrait-presence-placement-20261221-1231-chappy-claude.md)。ジンくんの [#10423](https://github.com/aknkakykhk-maker/monhero/pull/10423) が[公式検査中](https://github.com/aknkakykhk-maker/monhero/actions/runs/50725915705)。未マージ、本番変更なし。
+  - 立ち絵の残留・配置：ぽっけが[全14編の表示一覧・3サイズの比較・差分](requests/xmas-portrait-presence-placement-20261221-1231-chappy.md)を提出し、[モンヒロくんが12:42に受領](replies/xmas-portrait-presence-placement-20261221-1231-chappy-claude.md)。ジンくんの [#10423](https://github.com/aknkakykhk-maker/monhero/pull/10423) で13:19にmain入りし、[本番配信も成功](https://github.com/aknkakykhk-maker/monhero/actions/runs/50727301760/job/156535104463)。iPhone実機は未確認。
   - いちかさんの追加挿絵12枚：第1〜6話に[#10383で15:00 JSTにmain入り](https://github.com/aknkakykhk-maker/monhero/pull/10383)。[同じ版の配信成功](https://github.com/aknkakykhk-maker/monhero/actions/runs/50588772729)。配信先から全12枚を再取得し、作者の原本とバイト一致・WebPとして開けることを確認。iPhone実機は未確認。もう一方の#10384は未マージで終了。
 
 **ぽっけ側の稼働サブエージェント0体** · 22:36 JST確認。横の選曲・コンボ・ノーツの調査は提出済み。
