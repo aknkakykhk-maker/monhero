@@ -362,21 +362,30 @@
         g.setAttribute('gradientUnits','userSpaceOnUse');g.setAttribute('y2','1000');
       }
     }
+    // 路肩は同じ消失点を通す。内側に細い面取り、外側に光を受ける斜面と暗い縁を置く。
+    // 視点が動いても静止したこの1枚を動かすだけ。床にノーツの写しは置かない。
     const trim=svgEl('g',{'data-eclipse-rim':'','pointer-events':'none'});
     for(const [lane,color] of [[0,'#54eaff'],[RHYTHM_LANE_COUNT,'#ff74cd']]){
-      for(const [offset,width,tint,opacity] of [[.13,11,'#080b26',.85],[.16,1,'#ffdc94',.94],[0,6,color,.3],[0,2,color,1]]){
-        const points=edgePoints(lane+(lane?offset:-offset),end).join(' ');
+      const side=lane?1:-1,at=offset=>lane+side*offset;
+      const face=(lo,hi,fill,opacity)=>trim.appendChild(svgEl('polygon',{
+        points:spanPoints(at(lo),at(hi),end),fill,'fill-opacity':opacity
+      }));
+      face(.015,.155,'#070b25',.91);
+      face(.018,.066,color,.34);
+      face(.066,.088,'#dcf5ff',.36);
+      face(-.125,0,color,.062);
+      // 一定幅の光の芯と、手前に向かって太くなる斜面は別。細いスマホ画面でも芯を残す。
+      const rail=edgePoints(lane,end).join(' ');
+      for(const [points,width,tint,opacity] of [[edgePoints(at(.155),end).join(' '),1,'#ffdc94',.9],[rail,5,color,.28],[rail,1.8,color,1]]){
         trim.appendChild(svgEl('polyline',{points,fill:'none',stroke:tint,'stroke-opacity':opacity,'stroke-width':width,'vector-effect':'non-scaling-stroke'}));
       }
-    }
-    // 道の両側の小さな金具。手前ほど太く、奥では目立たせない。
-    for(const lane of [0,RHYTHM_LANE_COUNT]){
-      const sign=lane?1:-1;
+      // 金具は斜面をまたぐ細い斜線。線の間隔と幅が手前で広がる。
+      const joints=[];
       for(const y of [.23,.33,.47,.65,.87]){
-        const a=point(rhythmProjectBoundary(lane+sign*.04,y),y);
-        const b=point(rhythmProjectBoundary(lane+sign*.22,y),y);
-        trim.appendChild(svgEl('polyline',{points:a+' '+b,stroke:'#ffedbb','stroke-opacity':.8,'stroke-width':1+y,'vector-effect':'non-scaling-stroke'}));
+        const a=point(rhythmProjectBoundary(at(.035),y),y),b=point(rhythmProjectBoundary(at(.185),y+.012*y),y+.012*y);
+        joints.push('M'+a+'L'+b);
       }
+      trim.appendChild(svgEl('path',{d:joints.join(''),fill:'none',stroke:'#ffedbb','stroke-opacity':.83,'stroke-width':1.35,'vector-effect':'non-scaling-stroke'}));
     }
     ground.appendChild(trim);
     return ()=>{trim.remove();glass.remove();};

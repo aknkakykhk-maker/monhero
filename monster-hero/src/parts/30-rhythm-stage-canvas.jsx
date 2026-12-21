@@ -173,11 +173,21 @@ const RHYTHM_STAGE_CANVAS=(()=>{
           let grad=chunk._grad;
           if(!grad||chunk._ctx!==ctx||chunk._h!==h){grad=ctx.createLinearGradient(0,y0*h,0,y1*h);for(const s of chunk)grad.addColorStop((s.t-y0)/(y1-y0),css(s));chunk._grad=grad;chunk._ctx=ctx;chunk._h=h;}
           // その段の高さで切った台形(左の境目を上から下へ、右の境目を下から上へ)
-          const ys=[y0];for(let k=Math.floor(y0*steps+1e-9)+1;k/steps<y1-1e-9;k++)ys.push(k/steps);ys.push(y1);
+          // 月蝕の直線の路面は投影後も直線。各段の四隅だけで塗る。
+          // 曲線の設定なら従来通り境界をたどる。区切り位置は大きさ・視点が動いても共用。
+          const simple=stage.eclipse&&RHYTHM_PROJECTION_CURVE===1;
+          const extend=!!stage.eclipseProjection&&y1===1;
+          let ys=chunk._ys;
+          if(!ys||chunk._steps!==steps||chunk._simple!==simple||chunk._extend!==extend){
+            ys=[y0];
+            if(!simple)for(let k=Math.floor(y0*steps+1e-9)+1;k/steps<y1-1e-9;k++)ys.push(k/steps);
+            if(!extend||!simple)ys.push(y1);
+            if(extend)ys.push(RHYTHM_ECLIPSE_ROAD_END);
+            chunk._ys=ys;chunk._steps=steps;chunk._simple=simple;chunk._extend=extend;
+          }
           ctx.beginPath();
           if(stage.eclipseProjection){
             // 押し続けた光も手前まで。各段の境の点は共通にして継ぎ目を作らない。
-            if(y1===1)ys.push(RHYTHM_ECLIPSE_ROAD_END);
             const point=(edge,t,first)=>{
               const x=t>1?edge[steps]*t-edge[0]*(t-1):edgeX(edge,steps,t);
               stage.eclipseProjection.vertex(ctx,x*w,t*h,first);
