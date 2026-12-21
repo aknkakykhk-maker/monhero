@@ -21,6 +21,11 @@ function fixedFor(dir) {
 }
 const fixed = fixedFor(root);
 const generated = name => chunks.test(name) || fixed.includes(name);
+// 公開しない物(ゲームが読まない・2026-12-21 公開物が GitHub Pages の上限 1GB を超えていた)。
+// monster-hero/src/ は編集元(配るのは変換済みの JS)。debug/ の JSON はデバッグの道具が読む3件だけを配る(rhythm-chart-authoring-ui.js・rhythm-review-mode.js)
+const DEBUG_PUBLISHED = new Set(['atsu-cup-theme-easy-draft.json','atsu-cup-theme-easy-formal-candidate-v1.json','atsu-cup-theme-easy-formal-candidate-v2-review.json'].map(f=>game+'debug/'+f));
+const unpublished = name => name.startsWith(game+'src/') ||
+  (name.startsWith(game+'debug/') && name.endsWith('.json') && !DEBUG_PUBLISHED.has(name));
 function source(input) {
   return normalize(input,true);
 }
@@ -58,7 +63,7 @@ function listSite(dir) {
       return d.isDirectory() ? walk(name + '/') : [name];
     });
   }
-  return ['index.html', ...walk(game)].sort();
+  return ['index.html', ...walk(game)].filter(name => !unpublished(name)).sort();
 }
 async function digest(dir) {
   const files = {};
@@ -89,12 +94,19 @@ function build() {
 async function main([task,file,dir='.']) {
   assert.equal(process.cwd(),root,'リポジトリの最上位で実行してください');
   if (task==='build') return build();
+  // 配る物だけを配信先へ写す(公開の手順が使う)。一覧は照合表と同じ listSite
+  if (task==='stage') {
+    assert.ok(file && !fs.existsSync(path.resolve(file)),'まだ無い配信先を指定してください');
+    for (const name of listSite(root)) { const to = path.join(path.resolve(file),name); fs.mkdirSync(path.dirname(to),{recursive:true}); fs.copyFileSync(path.join(root,name),to); }
+    console.log('配る物を写しました',listSite(root).length,'件');
+    return;
+  }
   if (task==='template') {
     run(['tools/build.js','--check']);
     fs.writeFileSync(template,source(read(html)),{flag:'wx'});
     return;
   }
-  if (!['record','compare'].includes(task)||!file) throw Error('template / build / record 照合表 / compare 照合表 [配信先]');
+  if (!['record','compare'].includes(task)||!file) throw Error('template / build / stage 配信先 / record 照合表 / compare 照合表 [配信先]');
   const actual = await digest(dir);
   if (task==='record') fs.writeFileSync(file,JSON.stringify(actual)+'\n',{flag:'wx'});
   if (task==='compare') {
@@ -107,5 +119,5 @@ async function main([task,file,dir='.']) {
   console.log('照合表',createHash('sha256').update(JSON.stringify(actual)).digest('hex'));
   console.log('対象',Object.keys(actual.files).length,'件',actual.bytes,'バイト / 生成物',actual.count,'件',actual.derived,'バイト');
 }
-module.exports = {source, migrationSources, generated, digest, fixed, fixedFor, chunks, listSite};
+module.exports = {source, migrationSources, generated, digest, fixed, fixedFor, chunks, listSite, unpublished, DEBUG_PUBLISHED};
 if (require.main === module) main(process.argv.slice(2)).catch(e=>{console.error(e);process.exitCode=1;});
