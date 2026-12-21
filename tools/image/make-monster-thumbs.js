@@ -51,10 +51,12 @@ function monsterSources() {
   for (const m of ally.matchAll(/^\s*([A-Za-z0-9_]+)\s*:\s*\{\s*id\s*:\s*'([^']+)'[^\n]*?\bimgUrl\s*:\s*([A-Z0-9_]+_IMG)\b/gm)) {
     const rel = constPath.get(m[3]);
     if (rel) out.push({ id: m[2], rel });
-    // 変身前の姿の絵(X_BASE_IMG。フロリエル・2026-12-19 社長「バトル中は変身前、攻撃のときだけ変身」)。戦いの盤面用だけ作る。
-    //   一覧の名前は「<id>:before」、ファイルは <id>-base.png
-    const before = constPath.get(m[3].replace(/_IMG$/, '_BASE_IMG'));
-    if (rel && before && before !== rel) out.push({ id: `${m[2]}:before`, rel: before, before: true });
+    // 変身後の姿の絵(formAfterImgUrl:X_IMG。フロリエル・2026-12-21 社長「全部ちゃんと変身前に直して」)。
+    //   ふだんの絵(imgUrl)は変身前で、変身後は攻撃の瞬間にだけ出すので、戦いの盤面用だけ作る。一覧の名前は「<id>:after」、ファイルは <id>-after.png
+    const line = ally.slice(m.index, (ally.indexOf('\n', m.index + 1) + 1 || ally.length + 1) - 1);
+    const afterConst = (/\bformAfterImgUrl\s*:\s*([A-Z0-9_]+_IMG)\b/.exec(line) || [])[1];
+    const after = afterConst ? constPath.get(afterConst) : null;
+    if (rel && after && after !== rel) out.push({ id: `${m[2]}:after`, rel: after, before: true });
   }
   return out;
 }
@@ -91,7 +93,7 @@ async function run({ check = false } = {}) {
       if (!size || Math.min(size.w, size.h) < set.short * 1.5) continue;
       // 名前は種族の id から付ける(立ち絵には SNEGUROCHKA.PNG と snegurochka.png のように大文字小文字だけ違う別の絵があり、
       // ファイル名から付けると大文字小文字を区別しない端末でぶつかる)
-      const name = `${id.toLowerCase().replace(/:before$/, '-base')}.png`;
+      const name = `${id.toLowerCase().replace(/:after$/, '-after')}.png`;
       const thumbRel = `images/${set.dir}/${name}`;
       const thumbAbs = path.join(GAME, thumbRel);
       const v = hashOf(buf);

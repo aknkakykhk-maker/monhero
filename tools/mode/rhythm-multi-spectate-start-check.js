@@ -141,6 +141,8 @@ const VIEW = { width: 390, height: 844 };
     const code = (await A.locator('[data-rhythm-multi-room-code]').innerText()).trim();
     if (B) { await B.locator('[data-rhythm-multi-free-list-open]').click(); await B.getByRole('button', { name: '入る', exact: true }).first().click({ timeout: 20000 }); }
     // 人が1人の部屋は、助手を呼んで始める(演奏中の点を持たない助手は、観戦の行に入らない)
+    // 部屋の番号は「つなぎ中」のうちに出る。本物の画面と同じく、部屋が開いて呼べるようになってから呼ぶ(2026-12-21・番号が出た直後に呼ぶと false で止まっていた)
+    if (!B) await A.waitForFunction(() => RHYTHM_MULTI.canSummon(), null, { timeout: 20000 }).catch(() => {});
     if (!B) check(`${cs}: 助手(ソラシド)を呼べる`, await A.evaluate(() => RHYTHM_MULTI.summon({ masuId: 'as:sorashido', callId: 'chk204', name: 'ソラシド', level: 1, baseId: '', colors: [], assistantId: 'sorashido' })) === true);
     await W.locator('[data-rhythm-multi-free]').click();
     await W.evaluate(() => { const orig = Audio_.startRhythmTrack; window.__wa = []; Audio_.startRhythmTrack = async (k, v, o) => { const h = await orig(k, v, o); window.__wa.push({ k, h }); return h; }; });

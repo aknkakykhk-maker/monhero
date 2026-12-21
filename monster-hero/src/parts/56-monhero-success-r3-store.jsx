@@ -171,12 +171,16 @@ const msxR3Retire = async (run, s, ev, assists, debug) => {
   if (!metaDone) {
     meta = msxR3AddWon(meta, s);
     meta.retired += 1;
+    // β4(取り下げた版・2026-12-21)で始めた育成(rankBeta 4)は、今の版の自己ベスト(best・best3)を上書きしない。引退・図鑑はふだんどおり
+    const b4 = s.rankBeta === 4;
     const best = msxR3Obj(meta.best[s.species]) ? meta.best[s.species] : null;
-    if (!best || !(best.power >= ev.power)) meta.best = { ...meta.best, [s.species]: { power: ev.power, rank: ev.rank, id: run.id } };
+    if (!b4 && (!best || !(best.power >= ev.power))) meta.best = { ...meta.best, [s.species]: { power: ev.power, rank: ev.rank, id: run.id } };
     // 自分だけのベスト3(2026-11-13 社長 r1113-057②)。種に関係なく総合力の上位3つ。meta に best3 を足すだけ(既存の best は種ごとのまま)
     const best3Prev = msxBest3Norm(meta.best3);
+    if (!b4) {
     meta.best3 = msxBest3Add(best3Prev, { id: run.id, power: ev.power, rank: ev.rank, species: s.species, nick: run.nick || '', at: Date.now() });
     best3 = { prev: best3Prev, next: meta.best3, place: meta.best3.findIndex((e) => e.id === run.id), power: ev.power };
+    }
     meta.titles = Array.from(new Set([...(meta.titles || []), ...(Array.isArray(s.titles) ? s.titles : [])])).slice(0, 200);
     const seed = ids0 || box.mons.filter((m) => m.raised !== false && typeof m.id === 'string').map((m) => m.id);
     meta.retiredIds = Array.from(new Set([...seed, run.id])).slice(-300);

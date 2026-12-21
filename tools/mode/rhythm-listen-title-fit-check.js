@@ -105,6 +105,35 @@ const seed = (songId) => `(() => {
     const two = r.filter(x => /\/2$/.test(x.fit)).length, small = Math.min(...r.map(x => parseFloat(x.fit) || 99));
     check(`${lab}: 全${r.length}曲の曲名が幅${g.width}pxに1〜2行で収まる(2行 ${two}曲・いちばん小さい字 ${small}px)`, r.length > 0 && bad.length === 0, bad.slice(0, 5).map(x => `${x.name}(${x.fit})`).join(' / '));
   }
+  // 320pxの画面で使える幅は166px。英字が太く広い書体でも曲名を欠かさず、
+  // 同じ部品で曲や幅が変わったときは字の間隔を元に戻せること。
+  const recover = await page.evaluate(async () => {
+    const host = document.createElement('div');
+    host.style.cssText = 'position:fixed;left:0;top:0;visibility:hidden;pointer-events:none;display:flex;font-family:"DejaVu Sans",sans-serif';
+    document.body.appendChild(host);
+    const root = ReactDOM.createRoot(host);
+    const show = async (id, width) => {
+      const song = RHYTHM_SONGS.find(s => s.songId === id);
+      host.style.width = width + 'px';
+      ReactDOM.flushSync(() => root.render(React.createElement(RhythmListenSongTitle, { song, difficulty: { id: 'HELL' }, isLandscape: false })));
+      await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(r))));
+      const el = host.querySelector('[data-rhythm-hud-song]');
+      const cs = getComputedStyle(el);
+      return { fit: el.dataset.rhythmListenTitleFit, gap: el.style.letterSpacing,
+        full: el.textContent.includes(rhythmSongFullName(song)) && parseFloat(cs.fontSize) >= 9 &&
+          el.scrollWidth <= el.clientWidth + 1 && el.scrollHeight <= Math.ceil(2 * parseFloat(cs.lineHeight)) + 1 };
+    };
+    try {
+      const narrow = await show('altar_world_tree_short', 166);
+      const wide = await show('altar_world_tree_short', 390);
+      const back = await show('altar_world_tree_short', 166);
+      const short = await show('almagest', 166);
+      return [narrow, wide, back, short];
+    } finally { root.unmount(); host.remove(); }
+  });
+  check('鑑賞の長い曲名を9px以上で2行に収め、画面を広げたり曲を変えたりしたら字の間隔を戻す',
+    recover.every(x => x.full && /\/[12]$/.test(x.fit)) && !recover[1].gap && !recover[3].gap &&
+    recover[0].gap === recover[2].gap && recover[0].fit === recover[2].fit, JSON.stringify(recover));
   check('ページのエラーが出ない', errors.length === 0, errors.slice(0, 3).join(' / '));
   await context.close(); await browser.close();
   console.log(failed ? `\n${failed}件のNGがあります` : '\nすべてOK'); process.exit(failed ? 1 : 0);
