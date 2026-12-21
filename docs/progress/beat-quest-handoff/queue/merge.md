@@ -44,6 +44,7 @@
 | pr-10381-monbee-combo-landscape | マージ係(クロード・窓口の指示で引受・持ち主なし) | claude/monbee-combo-landscape-1797739697 | ed380c8d12aa0df9e695c3c42abdc82f5dc86014 | 2026-12-20 20:36 | 2026-12-21 05:01 | マージ済み | [#10381](https://github.com/aknkakykhk-maker/monhero/pull/10381) | main 1b788100。CI 6件とも成功 |
 | beyond-falling-sky-20261220 | マージ係(クロード・窓口の指示でテンポくんから引受) | claude/song-beyond-the-falling-sky | e9fb65fae77578f70f4c59a3041a672de7721b7f | 2026-12-20 | 2026-12-21 05:49 | 保留 | [#10391](https://github.com/aknkakykhk-maker/monhero/pull/10391) | CI は rhythm-multi-layout と rhythm-gpu-band(kimimachi 3場面)だけ NG。どちらも main でも NG(元から)。マルチくんの直し待ち |
 | dungeon-week-20261221-codex12 | コーデックス12 | codex-12-dungeon-week | 9f68dbe8b680422f8fa9d72719f9051aa959058f | 2026-12-21 05:19 | 2026-12-21 09:11 | 保留 | 未作成 | 窓口の09:12の依頼で #10415 に先を譲る。未送信、PRなし、自動マージなし。#10415 が入ったら末尾で再開。 |
+| monsuc-beta4-20261220-codex11 | コーデックス11 | codex-11-monsuc-beta4 | ec0faa3417313d6651a9131c4c7194d396f543e8 | 2026-12-21 08:57 | 2026-12-21 09:13 | 準備済み | [#10415](https://github.com/aknkakykhk-maker/monhero/pull/10415) | PR #10415 窓口09:12の例外指示で準備済み先頭へ。#10416の次。本番SQL適用済・ミハリOK。共通検査のみ直した手元7a9080eeを検査中、送信停止中 |
 | merge-turn-20261221-codex12 | コーデックス12 | codex-12-merge-turn | c45f320a102b505c80494792d4e87751c69f61d5 | 2026-12-21 05:29 | 2026-12-21 07:29 | 準備済み | 未作成 | main f798d4cbと合わせ、381件・3幅差0。不正な遷移50通り、引数等14通りを停止。 |
 | phrase-jobs-20261220-codex12 | コーデックス12 | codex-12-phrase-jobs | 4fc598e5de94ebd5cd039a24d578b0c215cae696 | 2026-12-20 22:35 | 2026-12-21 07:48 | 準備済み | 未作成 | 最新main f798d4cb。全曲の生成382.3秒、手元386件合格・3幅差0。今朝の修正依頼 #10414 の時間切れを解消する変更。 |
 | assistant-search-20261221-codex12 | コーデックス12 | codex-12-assistant-search | 530f6c8e46c23dbd21743f6fb019b9ea4a052fd7 | 2026-12-21 05:29 | 2026-12-21 06:57 | 準備済み | 未作成 | 全曲生成の後に復帰。main 98817f7c。手元347件・3幅差0、セリフの検索42,538通りで一致。 |
@@ -88,4 +89,3 @@
   `claude/assistant-stage2-tsumugi`　`4d8989c8d154065ec97ac8c114feb1687293703a`
 - #4910　クロード（ナカヨシ7の依頼）、順番表外、コトバ台本、以前の検査成功。受け手と取り込み可否を窓口で要確認。
   `claude/kotoba-stage2`　`47886b223dac20c0a75f19518f1eced49cf3c18f`
-| monsuc-beta4-20261220-codex11 | コーデックス11 | codex-11-monsuc-beta4 | ec0faa3417313d6651a9131c4c7194d396f543e8 | 2026-12-21 08:57 | 2026-12-21 08:57 | 準備済み | [#10415](https://github.com/aknkakykhk-maker/monhero/pull/10415) | PR #10415 ミハリOK、窓口が本番SQL全4版ok・rights_ok確認。マージ係よりまとめ1の直後の指定。検査修正と最新main確認後同じPRを更新 |
