@@ -518,6 +518,12 @@
           radial-gradient(ellipse 1px 1px at 52% 14%,#fff1c3 40%,transparent);
         background-size:167px 143px,139px 189px,109px 119px;
         mask-image:linear-gradient(to right,transparent,#000 14%,transparent 45%,transparent 55%,#000 86%,transparent)}
+      /* 月蝕の背景は演奏範囲までで合成する。絵が傾く余白と星の位置は元のまま。
+         上下の陰影も以前と同じ高さのグラデーションから、中央の見える分だけ描く。 */
+      [data-rhythm-eclipse] [data-eclipse-backdrop]{inset:0;overflow:hidden;contain:paint}
+      [data-rhythm-eclipse] [data-eclipse-scene]{inset:-5% auto auto -6%;width:112%;height:110%}
+      [data-rhythm-eclipse] [data-eclipse-backdrop]::before{inset:-5% -6%}
+      [data-rhythm-eclipse] [data-eclipse-backdrop]::after{background-size:100% 110%;background-position:center;background-repeat:no-repeat}
       [data-rhythm-eclipse] [data-rhythm-lane-svg],[data-rhythm-eclipse] [data-eclipse-air]{
         -webkit-mask-image:linear-gradient(transparent,#0007 13%,#000 28%);mask-image:linear-gradient(transparent,#0007 13%,#000 28%)}
       [data-eclipse-move] :is([data-rhythm-lane-svg],[data-eclipse-air],[data-rhythm-note-canvas],[data-rhythm-hit-layer],[data-rhythm-lane-cover],[data-rhythm-judgment-band]){
@@ -599,7 +605,21 @@
     document.head.appendChild(style);
   };
   // 押しっぱなし中の接触幅揺れ・意図的な拡張の判定は rhythm-mode.js 側で一元管理する。
+  // サブレーンの光も data-pressed を使う。そちらの変化だけで道の SVG を塗り直さない。
+  // 画面回転などで SVG が変わったときは新しい要素を初回から同期する。
+  const eclipsePressed=new WeakMap();
   const syncPressed = area => {
+    if(area===currentArea&&currentSvg&&area.hasAttribute('data-rhythm-eclipse')){
+      let mask=0;
+      for(const el of area.querySelectorAll('[data-rhythm-lane][data-pressed="true"]'))mask|=1<<Number(el.dataset.rhythmLane);
+      if(eclipsePressed.get(currentSvg)===mask)return;
+      for(const el of currentSvg.querySelectorAll('[data-rhythm-svg-press]')){
+        const opacity=(mask&(1<<Number(el.dataset.rhythmSvgPress)))?'1':'0';
+        if(el.getAttribute('opacity')!==opacity)el.setAttribute('opacity',opacity);
+      }
+      eclipsePressed.set(currentSvg,mask);
+      return;
+    }
     const active = new Set(Array.from(area.querySelectorAll('[data-rhythm-lane][data-pressed="true"]')).map(el => Number(el.dataset.rhythmLane)));
     area.querySelectorAll('[data-rhythm-svg-press]').forEach(el => el.setAttribute('opacity', active.has(Number(el.dataset.rhythmSvgPress)) ? '1' : '0'));
   };
