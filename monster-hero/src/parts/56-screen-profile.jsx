@@ -216,6 +216,47 @@ function ProfileDoors({ setPage, friendsEnabled, friendRequestCount, onOpenFrien
   );
 }
 
+// プロフィールの名刺だけ。初回設定・扉の先・友だちへの公開条件は今までのまま。
+const PROFILE_HOME_REFRESH_CSS = `
+[data-profile-refresh]{background:#152a39;color:#f2eedc}
+[data-profile-refresh] [data-profile-card]{position:relative;background:#192e42 url("images/home-refresh/scenes/profile.webp") right center/cover no-repeat;
+ border:1px solid #9a8660;border-radius:14px;color:#fff1c9;padding:9px 8px}
+[data-profile-refresh] .mhpr-identity{
+ position:relative;display:grid;grid-template-columns:minmax(51px,36%) minmax(0,1fr);align-items:center;
+ min-height:104px;aspect-ratio:504/210;width:min(100%,388px);margin-inline:auto;padding:0 5% 0 3%;gap:0;
+ background:url("images/home-refresh/ui/profile-plate.webp") center/100% 100% no-repeat
+}
+[data-profile-refresh] .mhpr-avatar{justify-self:center;width:clamp(49px,16vw,68px);height:auto;aspect-ratio:1}
+[data-profile-refresh] .mhpr-summary{min-width:0;padding:2px 6% 2px 5%;text-align:center}
+[data-profile-refresh] .mhpr-name-edit{margin-inline:auto;min-height:44px;justify-content:center;max-width:100%;gap:4px}
+[data-profile-refresh] [data-profile-name]{color:#fff9e1;font-size:clamp(14px,4.65vw,19px);line-height:1.07;overflow-wrap:anywhere}
+[data-profile-refresh] .mhpr-name-edit svg{color:#e1cc9d}
+[data-profile-refresh] .mhpr-level{display:flex;align-items:baseline;justify-content:center;gap:4px;flex-wrap:wrap;color:#f5ddb0}
+[data-profile-refresh] .mhpr-level small{color:#e1e5d2;font-size:10px;font-weight:800;white-space:nowrap;line-height:1.05}
+[data-profile-refresh] .mhpr-level strong{font-size:clamp(16px,5.9vw,26px);font-weight:900;color:#ffdd88;font-variant-numeric:tabular-nums;line-height:1.05}
+[data-profile-refresh] .mhpr-exp{max-width:388px;margin:4px auto 0;padding:4px 6px;background:#14263adc;border:1px solid #8e806c;border-radius:6px}
+[data-profile-refresh] .mhpr-exp-fill{background:#d4aa59}
+[data-profile-refresh] .mhpr-exp-value{color:#f2e3bd;text-align:center}
+[data-profile-refresh] [data-profile-stats]{grid-template-columns:1.1fr 1.1fr .8fr;gap:5px;background:none;border:0;border-radius:0}
+[data-profile-refresh] [data-profile-stats]>div,[data-profile-refresh] [data-profile-highlights]>div{min-width:0;border:1px solid #776f51;border-radius:6px;background:#20394b}
+[data-profile-refresh] [data-profile-stats]>div:nth-child(2){background:#3c3e37;border-color:#8c7957}
+[data-profile-refresh] [data-profile-stats]>div:nth-child(3){background:#263e45;border-color:#68808b}
+[data-profile-refresh] [data-profile-stats]>div>span:first-child,
+[data-profile-refresh] [data-profile-highlights]>div>small{color:#ddd8be;font-size:11px}
+[data-profile-refresh] .mhpr-exact{display:block;max-width:100%;font-size:clamp(11px,3.5vw,15px);font-weight:900;
+ color:#fff8df;line-height:1.24;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+[data-profile-refresh] .mhpr-exact.mhpr-long{font-size:11px;letter-spacing:-.02em}
+[data-profile-refresh] .mhpr-section{margin:2px 0 5px;color:#eee0bc;font-size:13px;line-height:1.2;font-weight:900}
+[data-profile-refresh] [data-profile-highlights]{gap:5px;background:none;border:0;border-radius:0}
+[data-profile-refresh] [data-profile-door="records"],[data-profile-refresh] [data-profile-door="assistant"]{background:#294357;border-color:#738085;border-radius:9px}
+[data-profile-refresh] button:focus-visible{outline:2px solid #e5b761;outline-offset:2px}
+@media(max-width:355px){[data-profile-refresh] .mhpr-identity{min-height:93px}
+ [data-profile-refresh] [data-profile-stats]>div>span:first-child{font-size:10px}}
+`;
+const profileFullNumber = (value) => {
+  const n = Number(value);
+  return (Number.isFinite(n) ? Math.floor(n) : 0).toLocaleString('ja-JP');
+};
 function ProfileScreen({
   onCardShareGo = null, // 見せる札の「バトルカードのデッキ」(95 の CardShareDeckTile)を押したとき → デッキ登録の画面へ(60-app)
   activeAssistant, assistantBond, assistantBondLevelNow, assistantBonds, assistantCallStyle, attemptCounts,
@@ -267,11 +308,43 @@ function ProfileScreen({
   }, []);
   const assistantChoices = Array.isArray(unlockedAssistants) && unlockedAssistants.length
     ? unlockedAssistants : ASSISTANT_LIST.filter(a => typeof assistantReleased !== 'function' || assistantReleased(a.id));
+  const refreshTop = page === 'top' && onboarded && !onboardingPreview;
+  const expText = `${breederLevel.xpIntoLevel.toLocaleString()} / ${breederLevel.xpForNext.toLocaleString()} XP`;
+  const expWidth = Math.max(0, Math.min(100, breederLevel.xpForNext > 0 ? breederLevel.xpIntoLevel / breederLevel.xpForNext * 100 : 100));
+  const exactAmount = (type, amount) => {
+    if (!refreshTop) return <CompactCount value={amount} className="text-[13px] font-black text-white tabular-nums"/>;
+    const text = profileFullNumber(amount);
+    return <b data-profile-amount={type} className={`mhpr-exact${text.length >= 13 ? ' mhpr-long' : ''}`}>{text}</b>;
+  };
+  const refreshedXp = <div className="mhpr-exp">
+    <div role="progressbar" aria-label="ブリーダー経験値" aria-valuemin={0} aria-valuemax={100}
+      aria-valuenow={Math.round(expWidth)} aria-valuetext={expText}
+      className="h-2 overflow-hidden rounded-full bg-black/50"><div className="mhpr-exp-fill h-full" style={{ width: `${expWidth}%` }}/></div>
+    <div className="mhpr-exp-value mt-0.5 font-mono text-[11px]">{expText}</div>
+  </div>;
+  const profileStats = (
+        <div className="mb-3 grid grid-cols-3 divide-x divide-white/10 rounded-2xl border border-white/10 bg-slate-900" data-profile-stats>
+          <div className="flex min-h-[56px] flex-col items-center justify-center px-1 py-1.5 text-center">
+            <span className="flex items-center gap-1 text-[11px] font-bold text-slate-400"><Gem size={11}/>ダイヤ</span>
+            {exactAmount('diamonds', gold)}
+          </div>
+          <div className="flex min-h-[56px] flex-col items-center justify-center px-1 py-1.5 text-center">
+            <span className="flex items-center gap-1 text-[11px] font-bold text-slate-400"><Coins size={11}/>ブリーダーP</span>
+            {exactAmount('breeder-points', breederPoints)}
+          </div>
+          <div className="flex min-h-[56px] flex-col items-center justify-center px-1 py-1.5 text-center">
+            <span className="flex items-center gap-1 text-[11px] font-bold text-slate-400"><Timer size={11}/>プレイ時間</span>
+            {/* ほかの端末でも遊んでいれば、その合計を出す(2026-10-06。この端末のぶんだけだと、端末を替えたときに減って見えた) */}
+            <span className="text-[13px] font-black text-white tabular-nums">{formatPlaytime(Math.max(playtimeView.totalMs, Number(playtimeAllDevicesMs) || 0))}</span>
+          </div>
+        </div>
+);
   // 根で safe-area を足さない(index.html の body が env(safe-area-inset-*) を持っており、
   // ここで足すとノッチぶんを二重に取る)。デバッグのプレビュー中だけ、画面の上に重なる
   // 固定の帯(60-app.jsx の data-onboarding-preview-bar)ぶんだけ下げる。
   return (
-      <div data-mh-screen className={SCREEN_SHELL_CLASS} style={onboardingPreview?{paddingTop:'3.25rem'}:undefined}>
+      <div data-mh-screen data-profile-refresh={refreshTop ? '1' : undefined} className={SCREEN_SHELL_CLASS} style={onboardingPreview?{paddingTop:'3.25rem'}:undefined}>
+        {refreshTop && <style>{PROFILE_HOME_REFRESH_CSS}</style>}
         {/* はじめての設定が終わるまでは、まだ帰る場所(HOME)が無いので戻るボタンを出さない */}
         <ScreenHead title={subPage?subPage.title:'プロフィール'} accent={subPage?subPage.accent:'text-indigo-400'} accentStyle={PROFILE_HEAD_STYLE} wrapTitle right={typeof TimeOfDayClock==='function'?<TimeOfDayClock/>:null}
           onBack={(onboarded&&!onboardingPreview)?(subPage?()=>setPage('top'):()=>{ profilePageMemo.page='top'; onBack(); }):null} backLabel={subPage?'プロフィールへ戻る':'ホームへ戻る'}/>
@@ -301,23 +374,26 @@ function ProfileScreen({
         {/* ① 名刺: アイコン・名前・Lv・XP を横に並べて、画面の高さを食わないようにする。
             アイコンを押すと選択画面、名前を押すと書き換え。フレームを選んでいるときだけ、もとから付いている紫の縁を消して二重に見せない */}
         <div className={`${SCREEN_PANEL_CLASS} mb-3`} data-profile-card>
-          <div className="flex items-center gap-3">
-            <button onClick={onOpenIconPicker} aria-label="ブリーダーアイコンを変える" className={`relative h-20 w-20 shrink-0 rounded-full bg-slate-800 border-2 flex items-center justify-center active:scale-95 ${hasProfileFrame(profileFrameId)?'border-transparent':'border-indigo-400/50'}`}>
+          <div className={refreshTop ? 'mhpr-identity' : 'flex items-center gap-3'}>
+            <button onClick={onOpenIconPicker} aria-label="ブリーダーアイコンを変える" className={`relative shrink-0 rounded-full bg-slate-800 border-2 flex items-center justify-center active:scale-95 ${refreshTop ? 'mhpr-avatar' : 'h-20 w-20'} ${hasProfileFrame(profileFrameId)?'border-transparent':'border-indigo-400/50'}`}>
               <ProfileAvatar src={resolveIconUrl(breederIcon)} id={breederIcon} frameId={profileFrameId} alt="icon" className="w-full h-full"
                 fallback={<User size={36} className="text-indigo-400"/>}
                 badge={<span className="absolute bottom-0 inset-x-0 bg-black/60 py-0.5 flex items-center justify-center"><Edit3 size={12} className="text-white"/></span>}/>
             </button>
-            <div className="min-w-0 flex-1">
-              <button onClick={()=>onOpenNameEdit(breederName)} className="flex min-h-[40px] max-w-full items-center gap-1.5 active:scale-95">
+            <div className={`min-w-0 flex-1${refreshTop ? ' mhpr-summary' : ''}`}>
+              <button onClick={()=>onOpenNameEdit(breederName)} className={`flex min-h-[40px] max-w-full items-center gap-1.5 active:scale-95${refreshTop ? ' mhpr-name-edit' : ''}`}>
                 <span data-profile-name className="min-w-0 break-words text-left text-lg font-black leading-tight text-white max-[359px]:text-base" style={JA_LABEL_STYLE}>{jaWrap(breederName)}</span><Edit3 size={13} className="shrink-0 text-slate-400"/>
               </button>
-              <div className="flex items-center gap-1.5"><Crown size={14} className="text-amber-300"/><span className="text-base font-black text-indigo-200">LV.{breederLevel.level}</span></div>
-              <div className="mt-1.5">
-                <div className="h-2 rounded-full border border-white/5 bg-black/40 overflow-hidden"><div className="h-full bg-gradient-to-r from-indigo-500 to-purple-400" style={{width:`${Math.min(100,(breederLevel.xpIntoLevel/breederLevel.xpForNext)*100)}%`}}></div></div>
-                <div className="mt-0.5 text-[10px] text-slate-400 font-mono">{breederLevel.xpIntoLevel.toLocaleString()} / {breederLevel.xpForNext.toLocaleString()} XP</div>
-              </div>
+              {refreshTop
+                ? <div className="mhpr-level"><small>ブリーダーLv</small><strong data-profile-breeder-level>{profileFullNumber(breederLevel.level)}</strong></div>
+                : <><div className="flex items-center gap-1.5"><Crown size={14} className="text-amber-300"/><span className="text-base font-black text-indigo-200">LV.{breederLevel.level}</span></div>
+                <div className="mt-1.5">
+                  <div className="h-2 rounded-full border border-white/5 bg-black/40 overflow-hidden"><div className="h-full bg-gradient-to-r from-indigo-500 to-purple-400" style={{width:`${Math.min(100,(breederLevel.xpIntoLevel/breederLevel.xpForNext)*100)}%`}}></div></div>
+                  <div className="mt-0.5 text-[10px] text-slate-400 font-mono">{expText}</div>
+                </div></>}
             </div>
           </div>
+          {refreshTop && refreshedXp}
           <ProfileTitleChip/>
           {onboarded&&!onboardingPreview&&friendsEnabled&&(
             <div className="mt-2">
@@ -330,6 +406,8 @@ function ProfileScreen({
           )}
         </div>
         {/* いちばんの記録(案B)。保存済みの記録を読むだけ */}
+        {refreshTop && profileStats}
+        {refreshTop && <h2 className="mhpr-section">いちばんの記録</h2>}
         {onboarded&&!onboardingPreview&&<ProfileHighlights highScores={highScores} rhythmAchRows={rhythmAchRows} assistantBonds={assistantBonds} assistantChoices={assistantChoices}/>}
         </div>
         <div className="min-w-0">
@@ -352,25 +430,12 @@ function ProfileScreen({
             </div>
           </section>);
         })()}
+        {refreshTop && <h2 className="mhpr-section">プロフィールの扉</h2>}
         {onboarded&&!onboardingPreview&&<ProfileDoors setPage={setPage} friendsEnabled={friendsEnabled} friendRequestCount={friendRequestCount}
           onOpenFriends={onOpenFriends} onOpenItems={onOpenItems} ownedItems={ownedItems} onOpenEventReplayList={onOpenEventReplayList} isEventReplayUnlocked={isEventReplayUnlocked} activeAssistant={activeAssistant}/>}
         {/* ③ 持ちもの。ダイヤ・ブリーダーP・プレイ時間を1行に。プレイ時間は下の「くわしい記録」を開くと、今日・遊んだ日・いちばん長かった日・数え始めた日が出る
             (これまで数えていなかったので、既存のプレイヤーは0から始まる。いつからの記録かが分からないと短すぎると誤解される) */}
-        <div className="mb-3 grid grid-cols-3 divide-x divide-white/10 rounded-2xl border border-white/10 bg-slate-900" data-profile-stats>
-          <div className="flex min-h-[56px] flex-col items-center justify-center px-1 py-1.5 text-center">
-            <span className="flex items-center gap-1 text-[11px] font-bold text-slate-400"><Gem size={11}/>ダイヤ</span>
-            <CompactCount value={gold} className="text-[13px] font-black text-white tabular-nums"/>
-          </div>
-          <div className="flex min-h-[56px] flex-col items-center justify-center px-1 py-1.5 text-center">
-            <span className="flex items-center gap-1 text-[11px] font-bold text-slate-400"><Coins size={11}/>ブリーダーP</span>
-            <CompactCount value={breederPoints} className="text-[13px] font-black text-white tabular-nums"/>
-          </div>
-          <div className="flex min-h-[56px] flex-col items-center justify-center px-1 py-1.5 text-center">
-            <span className="flex items-center gap-1 text-[11px] font-bold text-slate-400"><Timer size={11}/>プレイ時間</span>
-            {/* ほかの端末でも遊んでいれば、その合計を出す(2026-10-06。この端末のぶんだけだと、端末を替えたときに減って見えた) */}
-            <span className="text-[13px] font-black text-white tabular-nums">{formatPlaytime(Math.max(playtimeView.totalMs, Number(playtimeAllDevicesMs) || 0))}</span>
-          </div>
-        </div>
+        {!refreshTop && profileStats}
         </div></div>}
         {/* 見た目(案B の扉): 性別・アイコン・フレーム・図鑑・着替え */}
         {page==='looks'&&(

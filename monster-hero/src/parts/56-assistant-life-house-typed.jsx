@@ -37,10 +37,15 @@ function AssistantLifeHouseTyped({ land = false, life, ids, metSet, look, rooms,
     ? <AluNextReward rest={near.remain} text={`${nameOf(near.id)}の仲良し度 Lv${near.nextLv}${near.opens.length ? ` → ${near.opens.join('・')}` : ''}`} />
     : <AluNextReward rest={null} text="見る・話す・贈るで仲良し度が上がると、ごほうびが届きます" />;
   // 📖 紹介(r1119-114 社長「家の上に📖ボタン」): 次のごほうびの右に置き、押すと助手全員の紹介の一覧(前の「📖 紹介」のタブと同じ物)を窓で開く
-  const head = profileList ? (
+  const showHouseGuide = metSet.has('momosuke');
+  const head = profileList || showHouseGuide ? (
     <div style={{ display: 'flex', gap: 8, alignItems: 'stretch', flex: 'none' }} data-assistant-life-house-head>
       <div style={{ flex: 1, minWidth: 0 }}>{reward}</div>
-      <PlateButton thin data-assistant-life-house-profile aria-label="助手の紹介を見る" onClick={() => setOpenProfile(true)} style={{ flex: 'none', width: 64, minHeight: 0, alignSelf: 'stretch', padding: 0 }}>紹介</PlateButton>
+      {showHouseGuide && <figure data-assistant-life-home-guide style={{ display: 'grid', justifyItems: 'center', alignContent: 'center', flex: '0 0 48px', margin: 0 }}>
+        <img src="images/assistant/face/momosuke_normal.PNG" alt="" decoding="async" draggable={false} style={{ width: 40, height: 40, objectFit: 'contain' }} />
+        <figcaption style={{ fontSize: 10, lineHeight: 1.15, whiteSpace: 'nowrap' }}>ももすけ</figcaption>
+      </figure>}
+      {profileList && <PlateButton thin data-assistant-life-house-profile aria-label="助手の紹介を見る" onClick={() => setOpenProfile(true)} style={{ flex: 'none', width: 64, minHeight: 0, alignSelf: 'stretch', padding: 0 }}>紹介</PlateButton>}
     </div>) : reward;
   const scene = (box) => {
     const landArt = box.wide && land;
