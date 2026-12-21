@@ -76,7 +76,7 @@ this.out={RHYTHM_SONGS,RHYTHM_DEMO_SONG_IDS};`,context);
 const {RHYTHM_SONGS,RHYTHM_DEMO_SONG_IDS}=context.out;
 
 // bgmTrackId → 音源のパス（BGM_TRACKS が正本）
-const jsx=fs.readFileSync(path.join(ROOT,'monster-hero/src/parts/13-bgm-and-rhythm-settings.jsx'),'utf8');
+const jsx=require('../mode/song-files/tracks').settings(fs.readFileSync(path.join(ROOT,'monster-hero/src/parts/13-bgm-and-rhythm-settings.jsx'),'utf8'));
 const trackSrc={},trackGain={};
 for(const m of jsx.matchAll(/\{ id:'([^']+)'[^}]*?src:'([^']+)'([^}]*)\}/g)){
   trackSrc[m[1]]=m[2];
