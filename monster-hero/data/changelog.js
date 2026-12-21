@@ -35,7 +35,7 @@
 // 迷ったら「公開初日に遊ぶ人がこれを読んで意味が分かるか」で決める。
 const CHANGELOG = [
   {
-    date: "2026-12-22 03:04", type:'update', group:'rhythm', title:'モンヒロビートの「月蝕」でレーンの光や同時押しの描画を見直しました', status:'new', helpId:'rhythm-options',
+    date: "2026-12-22 04:09", type:'update', group:'rhythm', title:'モンヒロビートの「月蝕」でレーンの光や同時押しの描画を見直しました', status:'new', helpId:'rhythm-options',
     items:[
       '「月蝕」と「月蝕（固定）」で、背景や押したレーンの光を描く範囲を絞りました。光の強さや指を離したときの消え方はそのままです。',
       '同時押しが続くときは同じ見た目のノーツの絵を使い回します。次の曲には、よく使った絵を優先して残します。',
@@ -43,7 +43,7 @@ const CHANGELOG = [
     ],
   },
   {
-    date: "2026-12-22 02:57", seenAliases:['update-1ebsvc6'], type:'update', group:'rhythm', title:'モンヒロビートの「月蝕」で連打やスライドが重なる場面の描き方を見直しました', status:'new', helpId:'rhythm-options',
+    date: "2026-12-22 03:17", seenAliases:['update-1ebsvc6'], type:'update', group:'rhythm', title:'モンヒロビートの「月蝕」で連打やスライドが重なる場面の描き方を軽くしました', status:'new', helpId:'rhythm-options',
     items:[
       '「月蝕」と「月蝕（固定）」で、空中の道を描く範囲を縁と目盛りの下までに絞りました。',
       'WebGLではノーツと叩いたときの光をまとめて描き、画面の外に出た絵や光の届かない場所のぼかしを省くようにしました。',
