@@ -15,25 +15,27 @@
 
 | 難易度 | EASY | NORMAL | HARD | EXPERT | MASTER | HELL |
 | --- | --- | --- | --- | --- | --- | --- |
-| Lv. | 8 | 10 | 14 | 28 | 38 | 58 |
-| ノーツ数 | 299 | 347 | 470 | 698 | 752 | 786 |
-| 4秒の最多 | 13 | 15 | 19 | 28 | 34 | 31 |
+| Lv. | 9 | 12 | 19 | 29 | 39 | 58 |
+| ノーツ数 | 358 | 433 | 569 | 717 | 797 | 786 |
+| 4秒の最多 | 16 | 17 | 24 | 27 | 31 | 31 |
 
 ### 今のいちばん難しい譜面との比べ
 
 | 譜面 | Lv. | ノーツ数 | 1秒あたり(平均) | 1秒の最多 | 4秒の最多 |
 | --- | --- | --- | --- | --- | --- |
 | **DEINOS PHAINEIN HELL** | **58** | **786** | **4.8** | **11** | **31** |
-| DEINOS PHAINEIN MASTER | 38 | 752 | 4.6 | 12 | 34 |
+| DEINOS PHAINEIN MASTER | 39 | 797 | 4.9 | 11 | 31 |
 | PARANOiA Revolution HELL(いまの最高 Lv.) | 83 | 623 | 5.9 | 12 | 39 |
 | MŪ：偽りの凱歌 HELL | 80 | 684 | 5.9 | 13 | 43 |
 | 全部必殺技 HELL(4秒の最多がいちばん多い) | 75 | 776 | 6.7 | 14 | 52 |
 
-ノーツ数は公開中の HELL の上の方だが、密度と Lv. はいまの最難より下。数字を上げるためのノーツは足していない(窓口の訂正どおり)。
+ボス曲の並び(EXPERT 32〜37・MASTER 49〜51・HELL 77〜83)には届いていない。社長の狙い(HELL 85前後)は、ぽっけの作り直し版と比べてから決める(窓口 07:34)。数字を上げるためのノーツは足していない。
+
+地上5段は全段 `strong`(ボス曲の割り振りへ寄せる)。道具の狙い指定(EASY12/NORMAL16/HARD23/EXPERT35/MASTER50・80通り)の最良は E12/N18/H23/EX27/M39 だったが、全体を `extreme` にすると EASY・NORMAL に78msの連打・EXPERT の帯の中が出て決まりの外になるので使わなかった。
 
 ## 参考譜面の読み取り
 
-撮り直しの `reference-chart-full.mp4`(Arcaea・Inscribed 12)を使った(1本目の `reference-chart.mp4` は譜面が小さく、時刻あわせと形の確かめだけに使った)。
+撮り直しの `reference-chart-full.mp4`(Arcaea・Inscribed 12)と、ぽっけの読み取り(引き継ぎの枝 `requests/deinos-phainein-reference-20261221-pocke.md`)を使った。量の曲線はぽっけの表(区間が細かい)に曲の時刻+2秒を足した物。最後の 2:42〜2:46(49.2/秒)は長い帯の途中加点なので、直前と同じ 17.6 に抑えた(1本目の `reference-chart.mp4` は譜面が小さく、時刻あわせと形の確かめだけに使った)。
 
 - 時刻のそろえ方: 動画の音と曲の打点の並びを突き合わせ、8秒ごとの20窓すべてで「曲 = 動画 − 6.91秒」にそろった(ゲームの時刻 = 動画 − 4.91秒)
 - 読んだ物: 画面中央のコンボ数(3秒おき・57か所のうち38か所が読めた)。手で隠れた所・12fps で読めない細かい並びは読んでいない
@@ -60,9 +62,9 @@
 
 **参考にした**
 - EXPERT・MASTER・HELL の量の配り方を、上の表の曲線に寄せた。譜面生成ツールに「参考譜面の量の曲線」(曲の一覧の `refDensity`・Rev.51)を足し、
-  4小節ごとの量を曲線の形へ配る(曲全体のノーツ数は変えない)。8秒ごとの参考との相関(最後の6秒を除く): EXPERT 0.71・MASTER 0.44(曲線を使わない HARD は −0.01)
+  4小節ごとの量を曲線の形へ配る(曲全体のノーツ数は変えない)。8秒ごとのぽっけの曲線との相関(最後の6秒を除く): EXPERT 0.58・MASTER 0.30(曲線を使わない HARD は −0.22)
 - HELL の「山場で片手空中」(`peakSky`)の3区間を参考の3つの山にそろえた: 0:52.7〜0:57.8(右手)・1:45.8〜1:52.1(左手)・2:32.5〜2:37.6(右手)
-- 重さ: ボス曲・参考が最上位の難しさなので、EXPERT・HELL を `strong`、MASTER を `mild` で上げた(`chartIntensityByDifficulty`)
+- 重さ: ボス曲なので全段 `strong`(`chartIntensityByDifficulty`)
 
 **参考にしなかった(理由)**
 - ノーツの置き方そのもの: 丸写しはしない。12fps では読めない
@@ -71,7 +73,7 @@
 - EASY〜HARD: 参考は最上位の譜面なので、いつもの割り振りのまま
 - 点検の「盛り上がりとの合い方」が EXPERT・MASTER で帯の外(※): 音の盛り上がりより参考の曲線に寄せたため(依頼の狙いどおり)
 
-見本動画(字幕つき): `deinos-phainein-master.mp4`(MASTER 通し)・`deinos-phainein-hell.mp4`(HELL 2:18〜2:48)
+見本動画(字幕つき): `deinos-phainein-master.mp4`(MASTER 通し・地上5段を作り直したので撮り直し中)・`deinos-phainein-hell.mp4`(HELL 2:18〜2:48)
 
 ## 更新履歴の文案(公開するときに `monster-hero/data/changelog.js` の先頭へ。日時はそのときの実時刻)
 
@@ -81,8 +83,8 @@
     image: 'images/song-art/deinos-phainein.jpg',
     items:[
       'モンヒロビートにボス曲「DEINOS PHAINEIN」(2分49秒)を追加しました。ビートP500で買えます。',
-      'レベルは EASY Lv.8 ／ NORMAL Lv.10 ／ HARD Lv.14 ／ EXPERT Lv.28 ／ MASTER Lv.38 ／ HELL Lv.58 です。',
-      'ノーツ数は 299 ／ 347 ／ 470 ／ 698 ／ 752 ／ 786 です。',
+      'レベルは EASY Lv.9 ／ NORMAL Lv.12 ／ HARD Lv.19 ／ EXPERT Lv.29 ／ MASTER Lv.39 ／ HELL Lv.58 です。',
+      'ノーツ数は 358 ／ 433 ／ 569 ／ 717 ／ 797 ／ 786 です。',
       'CHAIN SLIDE も入っています。HELL は山場で片手が空中に上がります。',
     ],
     assistantNotice: { id:'update_notice_deinos_phainein_v1', type:'content' },

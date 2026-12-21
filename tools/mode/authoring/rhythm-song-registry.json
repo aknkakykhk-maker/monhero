@@ -3258,8 +3258,11 @@
     "HELL"
    ],
    "chartIntensityByDifficulty": {
+    "EASY": "strong",
+    "NORMAL": "strong",
+    "HARD": "strong",
     "EXPERT": "strong",
-    "MASTER": "mild",
+    "MASTER": "strong",
     "HELL": "strong"
    }
   }
