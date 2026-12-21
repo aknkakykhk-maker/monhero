@@ -802,6 +802,7 @@ const HOME_REFRESH_CSS = `
 .mh-home-refresh .mh-hr-ribbon [data-quick-anywhere-slot]{width:calc(100% - 78px);height:100%;pointer-events:none;display:block}
 .mh-home-refresh .mh-hr-ribbon .mh-tod-clock{position:static;display:flex;min-height:44px;min-width:67px;justify-content:center;align-items:center;gap:4px;padding:0 6px;border:var(--hr-border);border-radius:6px;background:var(--hr-panel);box-shadow:var(--hr-shadow);color:#fff3d5;font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap}
 body:has(.mh-home-refresh) button[data-quick-anywhere][data-screen="HOME"]{display:flex;flex-direction:row;gap:6px;max-width:168px;min-height:44px!important;justify-content:center;border-radius:6px;white-space:nowrap;line-height:1}
+body:has(.mh-home-refresh) button[data-quick-anywhere][data-screen="HOME"] > span{line-height:16px;overflow:visible}
 .mh-home-refresh .mh-hr-header{position:relative;z-index:5;pointer-events:auto;display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,.88fr) minmax(0,1.11fr);gap:6px;align-items:start;margin:2px 10px 0;flex:none}
 .mh-home-refresh .mh-hr-header .mh-home-player{padding:4px 4px;gap:6px;width:100%;height:54px;background:var(--hr-panel);border:var(--hr-border);border-radius:10px;box-shadow:var(--hr-shadow);backdrop-filter:none}
 .mh-home-refresh .mh-hr-header .mh-home-avatar{flex:0 0 30px;width:30px;height:30px;margin:0}
