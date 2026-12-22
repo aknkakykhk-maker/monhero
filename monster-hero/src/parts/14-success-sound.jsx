@@ -94,7 +94,7 @@ const SuccessSound = (() => {
     if (needActive && !active) return null;
     if (!name || !a.fgSe || typeof a.fgSe[name] !== 'function') return null;
     const my = epoch; const wasActive = active;
-    const fire = () => { if ((wasActive || needActive) && (!active || my !== epoch)) return; if (file) { seFile(file); return; } try { a.fgSe[name](); } catch (e) {} };
+    const fire = () => { if ((wasActive || needActive) && (!active || my !== epoch)) return; if (file) { seFile(file, { now: true }); return; } try { a.fgSe[name](); } catch (e) {} };
     const wait = Number(delayMs);
     if (Number.isFinite(wait) && wait > 0) { setTimeout(fire, Math.min(wait, 10000)); } else { fire(); }
     return name;
@@ -146,7 +146,7 @@ const SuccessSound = (() => {
   };
 
   // 録音の効果音ファイルを表の画面の音で鳴らす(モンサクのバトルの一新 56-monsuc-btfx.jsx・r1205-056)。音量・消音は Audio_ 側がそのまま効く
-  const seFile = (src) => { try { if (src && typeof Audio_ !== 'undefined' && Audio_ && typeof Audio_.fgPlaySeFile === 'function') Audio_.fgPlaySeFile(src); } catch (_) { return; } }; // 鳴らせなくても続ける
+  const seFile = (src, opts) => { try { if (src && typeof Audio_ !== 'undefined' && Audio_ && typeof Audio_.fgPlaySeFile === 'function') Audio_.fgPlaySeFile(src, opts); } catch (_) { return; } }; // 鳴らせなくても続ける
   // 止められる録音の効果音(止める手が要る演出 56-monsuc-aidx.jsx 用)。取り手 h は Promise で返る。鳴らせなければ null
   const seFileHandle = (src, opts) => { try { if (src && typeof Audio_ !== 'undefined' && Audio_ && typeof Audio_.fgPlaySeFile === 'function') return Promise.resolve(Audio_.fgPlaySeFile(src, opts)); } catch (_) { return Promise.resolve(null); } return Promise.resolve(null); };
   // 溜めの音などを自作する出口(ctx と out)。鳴らせなければ null
