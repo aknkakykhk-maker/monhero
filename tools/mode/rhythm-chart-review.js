@@ -19,6 +19,7 @@
 //   盛り上がり… 曲の盛り上がり(解析の小節ごとの intensity)とノーツの密度の合い方(順位の相関)。逆になっている区切りを出す
 //   息つぎ   … 1拍以上の休みが無いまま続く長さ
 //   形       … 押さえている帯の中のノーツ・スライドの太さの飛び・モンスターノーツの数
+//   月蝕     … 実際に道が傾く時間・0.5度以上の時間・最初の時刻・最大角度。譜面の合否やLv.には使わない
 //   段の差   … となりの難易度とのノーツ数・最密4秒の比(差が無い/飛びすぎ)
 // 【帯】「多い/少ない」は決め打ちの数字ではなく、公開中の譜面の同じ難易度の 5%〜95% の幅(帯)と比べる。帯の外は「※帯の外」と出す。
 //   帯は --calibrate で作り直す(曲が増えたら打つ)。帯の外=悪いではない。曲に合った狙いなら理由を残して進めてよい。
@@ -28,6 +29,7 @@ const {thumbCheck,THUMB_PROFILES,fromRuntime}=require('./rhythm-ref-tiers.js');
 const {chartLevel,loadRuntimeSongs,levelFormulaFor}=require('./rhythm-chart-level.js');
 const {tempoWarpForChart}=require('./rhythm-chart-tempo-warp.js');
 const HR=require('./rhythm-chart-hand-rules.js');
+const {measureEclipse,eclipseSummary}=require('./rhythm-eclipse-report.js');
 const {RELEASED_TRACKS}=require('./rhythm-runtime-notes.js');
 
 const AUTHORING=path.join(__dirname,'authoring');
@@ -55,7 +57,7 @@ const toRuntimeChart=(chart,audio)=>{
   };
   // src … もとの(格子の)ノーツ。位置を直す道具(rhythm-chart-flow-fix.js)が書き戻すのに使う(数えるときは見ない)
   const notes=chart.notes.map(n=>Object.defineProperty(conv(n),'src',{value:n})).sort((a,b)=>a.timeMs-b.timeMs);
-  return {notes,laneCount:chart.laneCount||6};
+  return {notes,laneCount:chart.laneCount||6,durationMs:audio.durationMs};
 };
 const loadAuthoring=(track,{dir=null,source='fixed',difficulties=DIFFS}={})=>{
   const audio=readAudio(track);if(!audio)throw new Error(`解析ファイルが無い: ${dashedOf(track)}-v3-audio.json`);
@@ -74,10 +76,13 @@ const loadReleased=(songId,{track=null,difficulties=DIFFS}={})=>{
   const rt=runtimeCache||(runtimeCache=loadRuntimeSongs());
   const song=rt.RHYTHM_SONGS.find(s=>s.songId===songId);if(!song)throw new Error(`公開中の曲に無い: ${songId}`);
   const out={};
-  for(const d of difficulties){const c=song.difficulties&&song.difficulties[d];if(c&&Array.isArray(c.notes)&&c.notes.length>=8)out[d]={notes:c.notes.slice().sort((a,b)=>a.timeMs-b.timeMs),laneCount:c.laneCount||5};}
+  for(const d of difficulties){
+    const c=d==='HELL'?(rt.RHYTHM_HELL_CHARTS[songId]||song.difficulties[d]):song.difficulties[d];
+    if(c&&Array.isArray(c.notes)&&c.notes.length>=8)out[d]={notes:c.notes.slice().sort((a,b)=>a.timeMs-b.timeMs),laneCount:c.laneCount||5,durationMs:song.playDurationMs??c.durationMs};
+  }
   if(difficulties.includes('HELL')&&!out.HELL){const proto=(rt.RHYTHM_PROTO_SONGS||[]).find(s=>s&&String(s.songId).startsWith(`${songId}_hell`));
     const c=proto&&proto.difficulties&&(proto.difficulties.HELL||Object.values(proto.difficulties)[0]);
-    if(c&&Array.isArray(c.notes)&&c.notes.length>=8)out.HELL={notes:c.notes.slice().sort((a,b)=>a.timeMs-b.timeMs),laneCount:c.laneCount||6};}
+    if(c&&Array.isArray(c.notes)&&c.notes.length>=8)out.HELL={notes:c.notes.slice().sort((a,b)=>a.timeMs-b.timeMs),laneCount:c.laneCount||6,durationMs:song.playDurationMs??c.durationMs};}
   return {audio:readAudio(track||RELEASED_TRACKS[songId]||songId),charts:out,formula:levelFormulaFor(songId)};
 };
 
@@ -201,6 +206,7 @@ const printReview=(title,byDiff,bands,{top=8}={})=>{
   for(const k of SHOW){const cells=ds.map(d=>{const m=byDiff[d],b=bands&&bands.byDifficulty[d]&&bands.byDifficulty[d][k],o=outOfBand(k,m[k],b);
       if(o)flags.push(`${d} ${LABEL[k]} ${m[k]} が帯(${b.lo}〜${b.hi})より${o}い`);return `${String(m[k]??'-')}${o?'※':''}`.padStart(8);});
     console.log(`${LABEL[k].padEnd(9,'　')} ${cells.join('')}`);}
+  for(const d of ds)if(byDiff[d].eclipse)console.log('  '+d.padEnd(7)+' '+eclipseSummary(byDiff[d].eclipse));
   // 絶対に直すもの(帯とは関係なく)
   for(const d of ds){const m=byDiff[d];if(m.impossible)flags.unshift(`${d} 横持ちの親指で押せない ${m.impossible} 件(rhythm-chart-flow-fix.js で直す)`);if(m.heldBand)flags.unshift(`${d} 押さえている帯の中 ${m.heldBand} 件`);
     if(m.widthJumps)flags.unshift(`${d} スライドの太さの飛び ${m.widthJumps} 件`);if(m.monsters!==4)flags.unshift(`${d} モンスターノーツが ${m.monsters} 個(4個ちょうどにする)`);}
@@ -292,15 +298,21 @@ if(require.main===module)(async()=>{
   if(!track&&!released){console.error('--track <曲> か --released <songId> が要る(使い方はファイルの頭)');process.exit(1);}
   const bands=readBands(),top=Number(arg('--top',8))||8,source=arg('--source','fixed'),picture=arg('--picture');
   const load=dir=>loadAuthoring(track,{dir,source});
+  // 点検の表・JSONだけで計算する。つまみ探しや全曲の帯作りには負荷を足さない。
+  const inspect=loaded=>{
+    const by=reviewOf(loaded,difficulties),rt=runtimeCache||(runtimeCache=loadRuntimeSongs());
+    for(const d of Object.keys(by))by[d].eclipse=measureEclipse(rt,loaded.charts[d]);
+    return by;
+  };
   const out={},files=[];
   if(arg('--before')&&arg('--after')){
-    const A=load(arg('--before')),B=load(arg('--after')),a=reviewOf(A,difficulties),b=reviewOf(B,difficulties);
+    const A=load(arg('--before')),B=load(arg('--after')),a=inspect(A),b=inspect(B);
     if(has('--json')){console.log(JSON.stringify({before:a,after:b}));return;}
     printReview(`${track} 前(${arg('--before')})`,a,bands,{top});printReview(`${track} 後(${arg('--after')})`,b,bands,{top});printCompare(a,b);
     if(picture)for(const d of Object.keys(b).filter(x=>a[x]))files.push(...await writePicture(path.join(picture,`${dashedOf(track)}-${d.toLowerCase()}-compare`),
       pictureSvg([{label:'前',chart:A.charts[d],metrics:a[d]},{label:'後',chart:B.charts[d],metrics:b[d]}],B.audio,`${track} ${d}  前 ${a[d].notes}ノーツ Lv.${a[d].level} → 後 ${b[d].notes}ノーツ Lv.${b[d].level}`)));
   }else{
-    const L=released?loadReleased(released,{track}):load(arg('--dir')),by=reviewOf(L,difficulties),name=released||track;
+    const L=released?loadReleased(released,{track}):load(arg('--dir')),by=inspect(L),name=released||track;
     if(!Object.keys(by).length){console.error('譜面が見つからない');process.exit(1);}
     if(has('--json')){console.log(JSON.stringify(by));return;}
     printReview(`${name}${released?'(公開中)':arg('--dir')?`(${arg('--dir')})`:''}`,by,bands,{top});

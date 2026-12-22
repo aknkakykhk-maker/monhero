@@ -1,30 +1,8 @@
-# モンスターヒーロー開発ガイド
+# モンスターヒーロー開発ガイド(実装の決まりと、過去の失敗から得た教訓の辞書)
 
-この文書は、人間と Claude・Codex・ChatGPT などの AI が共通して守る開発手順の正本です。
-ゲームの概要と構成は [`docs/PROJECT_CONTEXT.md`](docs/PROJECT_CONTEXT.md)、未解決事項は
-[`docs/KNOWN_ISSUES.md`](docs/KNOWN_ISSUES.md) を参照してください。Claude 固有の会話・公開ルールは
-[`CLAUDE.md`](CLAUDE.md) も優先して確認します。
-
-**この文書の読み方**: 初めての人は、まず [`README.md`](README.md) の1枚で全体をつかむ。
-この文書は **1〜8(基本の手順・約140行)だけ通して読む**。9 以降は、過去の失敗から得た教訓を1節ずつ足してきた辞書(約80節)なので、
-全文は読まず、関係する語で節だけ引く: `node tools/ctx.js doc DEVELOPMENT.md <語>`(見出しの一覧は `node tools/ctx.js toc DEVELOPMENT.md`)。
-
-## 1. 基本原則
-
-- ユーザーとの会話、進捗、最終報告は日本語で行う（コード、コマンド、ログは除く）。
-- 依頼範囲を越えてゲーム仕様、バランス、セーブデータ形式、画像・音声を変更しない。
-- 推測で仕様を補わず、既存コード・データ・履歴を確認する。不明点は質問または「未確認」と明記する。
-- モバイルを主対象とし、縦画面、タッチ操作、通信量、初回表示、音声の自動再生制限を考慮する。
-- 編集元は `monster-hero/src/parts/*.jsx`(`parts.json` の順につなぐ)。`monster-hero/src/game-system.jsx` と `game-system.compiled.js` は `node tools/build.js` が作る生成物なので、直接編集しない。
-- API キー、トークン、個人情報、端末固有のデータをコミットしない。
-
-## 2. 着手前チェック
-
-1. `git status --short --branch` でブランチと既存の変更を確認する。
-2. `CLAUDE.md`、本書、`docs/PROJECT_CONTEXT.md`、`docs/KNOWN_ISSUES.md` を読む。
-3. 関連コード、`tools/README.md`、直近の `git log` を調査する。
-4. 受け入れ条件、変更対象、変更しない対象、検証方法を整理する。
-5. 既存の未コミット変更は利用者の作業として扱い、無断で破棄・上書きしない。
+**全文は読まない。** 守ることの本文は [`CLAUDE.md`](CLAUDE.md)、PR と公開は [`AGENTS.md`](AGENTS.md)。
+ここは、実装・検証の細かい決まり(3〜5)と、教訓の辞書(9 以降・約80節)。関係する語で節だけ引く:
+`node tools/ctx.js doc DEVELOPMENT.md <語>`(見出しの一覧は `node tools/ctx.js toc DEVELOPMENT.md`)。
 
 ## 3. 実装ルール
 
@@ -32,8 +10,8 @@
 
 - **編集元は `monster-hero/src/parts/*.jsx`**(`parts.json` の順に連結する)。`monster-hero/src/game-system.jsx` は
   parts を連結した生成物、`monster-hero/game-system.compiled.js` はそれを変換した配信物で、どちらも
-  **`node tools/build.js` だけで生成する**。game-system.jsx を直接編集してしまった場合も、parts 側が未変更なら
-  `build.js` が parts へ書き戻す(両方が別々に変わっていれば止まるので、`--from-parts` か parts の戻しで解決する)。
+  **`node tools/build.js` だけで生成する**。ゲーム側の HTML の編集元は `tools/site-source.html`。
+  確認には生成した `monster-hero/index.html` を使う。直接編集しても次のビルドで上書きされる。
   検査ツールは今までどおり連結後の `game-system.jsx` を読む。正規ビルド不能時は Bun や別の Babel などで代替生成せず、
   未完了として扱う。`src` だけが更新された状態を配信可能・完了扱いにせず、変更後は正規ビルドで
   生成物を同期して `node tools/build.js --check` を通す。
@@ -76,7 +54,7 @@ node tools/run-checks.js --area battle,masu     # 触った領域のフォルダ
 `npm ci` が 403 になる場合は、まずエラーになった URL と `npm config list` を記録します。
 Codex クラウドの通信ポリシーによる 403 は、レジストリ変更、認証情報の追加、Bun 等への置換で
 回避しません。依存がないため正規ビルドできない場合でも、独立して安全性を確認できる編集元の実装と
-コミットまでは行い、Codex 標準の Push / PR フローへ進めます。その PR は未同期の生成物を含むため
+コミットまでは行い、Codex 標準の Push / PR フローへ進めます。その PR は正規ビルドが未確認のため
 **配信可能・完了ではありません**。依存を利用できる環境で `node tools/build.js` を実行して生成物を同期し、
 `node tools/build.js --check` が成功してから `main` へマージします。別の変換器で生成物を作ってはいけません。
 
@@ -91,55 +69,31 @@ Codex クラウドの通信ポリシーによる 403 は、レジストリ変更
 
 1. `node tools/build.js` で日時を揃え、配信用 JavaScript を生成する。
 2. 関連テストと `node tools/build.js --check` を通す。
-3. `BUILD_DATE`、`version.json`、更新履歴の最新リリース日時が同じであることを確認する（`node tools/build.js` が自動更新するため手入力しない）。
+3. 更新のお知らせと `version.json` の日時が同じことを確認する。確定した版では配信対象を更新したコミットの時刻を使う。更新履歴の日時はビルドでは書き換わらない。
 4. `monster-hero/data/changelog.js` の先頭へ利用者向け変更内容を追記してから再度ビルドする。
    新モード、新難易度、新機能、新モンスター、マーケット新商品、重要な仕様変更は更新履歴の対象とし、
    デバッグ限定変更や内部修正は掲載しない。新モード・主要新機能・マーケット新商品には `assistantNotice` も付け、
    `node tools/assistant/assistant-update-notice-check.js` で初回通知と遷移先を確認する。
-5. **`monster-hero/data/help.js` のヘルプにも同じ変更を反映する**（更新履歴だけ書いてヘルプが古いままにしない）。
-   一覧になるものは手書きせず `{ t:'data', id:'...' }` で実データから表を作り、画面を増やした場合は
-   `HELP_SCREEN_COVERAGE` にも追加する。`node tools/help-coverage-check.js` /
-   `node tools/help-guide-check.js` / `node tools/help-render-check.js` で更新漏れを検出できる。
-6. 差分を再確認し、依頼された場合にコミット、プッシュ、PR 作成を行う。
+5. ヘルプも同じ変更に合わせる（書き方は `changelog-help-update` スキル）。
+6. PR から公開までは [`AGENTS.md`](AGENTS.md)「PR とマージ」。
 
-GitHub Actions（`.github/workflows/compiled-check.yml`）は、**コミット済みの
-`monster-hero/game-system.compiled.js` をそのまま GitHub Pages へ配信します**。
-CI 側でビルドし直さないため、`node tools/build.js` を忘れたままコミットすると
-`node tools/build.js --check` で落ち、公開もされません（配信物とリポジトリの中身を必ず一致させるための意図的な作りです）。
+GitHub Actions（`.github/workflows/compiled-check.yml`）で編集元から配信物を作り、
+独立に作った物との照合、更新時刻、正規ビルドの検査を経て公開します。手元で動かす場合も
+取り寄せた直後に `node tools/build.js` を実行します。従来の作業枝の移行や照合の手順は
+[配信物を組み立てて検査する](docs/rules/SITE_BUILD.md) にあります。
 
 手元に Node 環境が無い状態（モバイルから GitHub の Web UI で編集した場合など）で
 `node tools/build.js` を実行できないときは、Actions の
 **ビルドと検査（手動実行）**（`.github/workflows/build-and-check.yml`）を対象の作業ブランチで
-実行してください。生成物の再生成と、CI と同じ検査、差分があればコミットまで行います。
+実行してください。配信物を組み立て、検査と全件照合を行います。生成物は記録しません。
 この用途のために使い捨てのワークフローを新しく作ることは禁止です（[`AGENTS.md`](AGENTS.md) 参照）。
 
-## 6. Git / GitHub 運用
+## 6. コミット
 
-- 1コミットは1つの目的に絞り、例として `docs: add AI development guides` のような命令形の件名にする。
-- `git diff --check` と `git status --short` で不要ファイルや空白エラーがないことを確認する。
-- force push、履歴改変、他者の変更の取り消しは明示的な指示なしに行わない。
-- PR には目的、主な変更、テスト結果、未確認事項、関連 Issue を記載する。
-- ユーザーの指示と `CLAUDE.md` の運用ルールに従い、検証段階と公開段階を明確に区別する。
-
-## 7. 完了条件
-
-- 受け入れ条件を満たし、対象外の仕様を変えていない。
-- 生成物とソースが一致し、必要な検証結果を記録した。
-- 新たに判明した制約や不具合を `docs/KNOWN_ISSUES.md` に反映した。
-- 変更ファイル、概要、検証コマンドと結果、残課題を日本語で報告した。
-
-## 8. 追記テンプレート
-
-新しい恒常ルールは次の形式で、この文書の適切な節へ統合してください。
-
-```markdown
-### ルール名
-
-- 対象: <!-- ファイル、機能、環境 -->
-- ルール: <!-- 必須事項 -->
-- 理由: <!-- モバイル制約、互換性、運用上の背景 -->
-- 検証: `実行コマンド` または確認手順
-```
+- 1コミットは1つの目的に絞り、件名は日本語で「どこを・どうしたか」を書く。
+- `git diff --check` と `git status --short` で、余計なファイルや空白の誤りが無いことを確かめる。
+- 新しく分かった制約や不具合は `docs/KNOWN_ISSUES.md` に足す。
+- 新しい決まりの足し方は [`docs/rules/README.md`](docs/rules/README.md)「決まりを足す・変えるとき」。
 
 ## 9. モンスター画像・円盤石・染色の標準フロー
 

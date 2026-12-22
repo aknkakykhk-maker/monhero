@@ -1,10 +1,10 @@
-// ビートP交換所の円盤石(14体・全部1,500P)とアシストカード(4枚・全部1,500P)を、実ブラウザで交換まで確かめる(2026-09-29 初版・2026-10-03 に広げた)。
+// ビートP交換所の円盤石(23体・全部1,500P)とアシストカード(4枚・全部1,500P)を、実ブラウザで交換まで確かめる(2026-09-29 初版・2026-10-03 に広げた)。
 //
 //   node tools/market/beat-point-disc-check.js
 //
 // 2026-09-28 に予告カードとして並べ(ユーザー指摘「押してもアップにならない」「詳細ボタンがない」「他のショップとあわせて」)、
 // 2026-09-29 ユーザー指示「進めて」で本体が入ったので、交換できる円盤石へ移した。
-//   ① ビートP交換所: 円盤石が2枚ある / 絵を押すと大きく見られる / 「詳細」でモンスターの詳細(能力・技)が開く
+//   ① ビートP交換所: 円盤石が23枚ある / 絵を押すと大きく見られる / 「詳細」でモンスターの詳細(能力・技)が開く
 //   ② 交換: ビートPを1,500払うとモンスターが解放され(mh_unlocked_monsters)、カードが「所持済み」になる。
 //      ビートPが足りない円盤石は交換できない。すでに持っている子は交換できない
 //   ③ ダイヤショップ: 近日追加の円盤石も、札を押すとモンスターの詳細が開く(2026-11-24 r1119-155 案B で「詳細」のボタンを札そのものに)
@@ -60,8 +60,9 @@ const serve = () => new Promise(r => { const s = http.createServer((req, res) =>
     //   2026-10-08 メロディー・クロミーを先行公開(先頭に2枚)して18枚(同じ日に取り下げ、再公開した)
     //   2026-10-23 イルミネ・ドリーミィを先行公開(先頭に2枚)して20枚
     //   2026-10-27 キュービ・オリヒメを「近日追加」(available:false)で末尾に並べて22枚(#4019)。この2枚だけは予告の札でよい
-    const DISC_IDS = ['disc_illumine','disc_dreamy','disc_melody','disc_kuromy','disc_ghost','disc_spooky','disc_yggdrasil','disc_mel_whip','disc_zan','disc_mitarashi','disc_ark','disc_iblis','disc_snegurochka','disc_undine','disc_yaobikuni','disc_plant','disc_mia','disc_pandora','disc_eiki','disc_kenshi_mocchi','disc_kyubi','disc_orihime'];
-    ok('ビートP交換所に円盤石が22枚ある(予告の札は近日追加の2枚だけ)', intoEvent && cards.join() === DISC_IDS.join()
+    //   2026-12-20 フロリエルの先行販売。以前の22枚の前に必ず1枚だけ並ぶ。
+    const DISC_IDS = ['disc_floriel','disc_illumine','disc_dreamy','disc_melody','disc_kuromy','disc_ghost','disc_spooky','disc_yggdrasil','disc_mel_whip','disc_zan','disc_mitarashi','disc_ark','disc_iblis','disc_snegurochka','disc_undine','disc_yaobikuni','disc_plant','disc_mia','disc_pandora','disc_eiki','disc_kenshi_mocchi','disc_kyubi','disc_orihime'];
+    ok('ビートP交換所に円盤石が23枚ある(予告の札は近日追加の2枚だけ)', intoEvent && cards.join() === DISC_IDS.join()
       && (await page.$$('[data-event-point-coming-soon]')).length <= 2, cards.join('・'));
     const costs = await page.$$eval('[data-event-point-disc] button[aria-label$="で交換"]', els => els.map(e => e.getAttribute('aria-label')));
     // キュービ・オリヒメは、ソラシドのお話「推しに会える夜」を見るまで近日追加で、見たあとに交換できる(2026-10-27 社長「ストーリーで同時に公開」)。
@@ -69,8 +70,9 @@ const serve = () => new Promise(r => { const s = http.createServer((req, res) =>
     const soonBuyable = await page.$$eval('[data-event-point-disc="disc_kyubi"] button[aria-label$="で交換"]:not([disabled]), [data-event-point-disc="disc_orihime"] button[aria-label$="で交換"]:not([disabled])', els => els.length);
     ok('お話を見たあとは、キュービ・オリヒメも交換できる', soonBuyable === 2, `${soonBuyable}`);
     ok('円盤石は全部1500ビートP', costs.length >= 1 && costs.every(l => /1500ビートPで交換$/.test(l)), costs.slice(0, 2).join(' / '));
-    // 見て回るのは代表の3枚(全部を開くと時間がかかる)
-    for (const id of ['disc_yggdrasil', 'disc_mel_whip', 'disc_zan']) {
+    ok('フロリエルの円盤石は1500ビートPで交換できる', (await page.$$('[data-event-point-disc="disc_floriel"] button[aria-label="フロリエルの円盤石を1500ビートPで交換"]:not([disabled])')).length === 1);
+    // 見て回るのは代表の4枚(全部を開くと時間がかかる)
+    for (const id of ['disc_floriel', 'disc_yggdrasil', 'disc_mel_whip', 'disc_zan']) {
       const zoomed = await page.evaluate(id => { const c = document.querySelector(`[data-event-point-disc="${id}"]`); const b = c && c.querySelector('button[aria-label$="を大きく見る"]'); if (!b) return null; b.click(); return b.getAttribute('aria-label'); }, id);
       await page.waitForTimeout(250);
       const zoomOpen = await page.evaluate(() => [...document.querySelectorAll('[role="dialog"]')].some(d => /の拡大|を大きく/.test(d.getAttribute('aria-label') || '')));

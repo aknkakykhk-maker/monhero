@@ -30,14 +30,19 @@ const RULES_DIR = path.join(ROOT, 'docs/rules');
 
 // 2026-09-17に 42650 → 22780 バイトへ寄せた。2026-10-09 に場面が限られる節を移して 25237 → 15528 バイト。
 // 2026-11-11 に ⑪(トークン節約の仕組み)を足したうえで 16465 → 14.5KB(部ごとの話は docs/depts/ へ)。
+// 2026-12-22 の一新(r1222-008)で 14919 → 約9.7KB。経緯は docs/history/rules/ へ、PR と公開は AGENTS.md へ、進め方の決めは DECISIONS_NOW.md へ。
 // 余白は少しだけ持たせ、また膨らむのは止める（上限を上げるのではなく、場面が限られる決まりは下の PLACES へ移す）。
-const MAX_BYTES = 15000;
+const MAX_BYTES = 10500;
+// ほかの毎回読まれる物の上限。超えたら、足す前に前の行を書き換える
+const PLACE_MAX = { agents: 10000, now: 8000 };
 
 // ルートから移した節の置き場所。サブフォルダの CLAUDE.md は、Claude Code がそのフォルダのファイルを
 // 読んだときに読み込む（2026-10-09 に tools/mode と monster-hero/data で確かめた）。
 // スキルは、ルートの場面の表から「この場面ではこのスキルを開く」とたどる。
 const PLACES = {
   root: 'CLAUDE.md',
+  agents: 'AGENTS.md',
+  now: 'docs/rules/DECISIONS_NOW.md',
   images: 'monster-hero/images/CLAUDE.md',
   audio: 'monster-hero/audio/CLAUDE.md',
   data: 'monster-hero/data/CLAUDE.md',
@@ -49,6 +54,7 @@ const PLACES = {
   routing: 'docs/rules/MODEL_ROUTING.md',
   handoff: 'docs/rules/SESSION_HANDOFF.md',
   redeploy: 'docs/rules/EDGE_REDEPLOY.md',
+  budget: 'docs/rules/CONTEXT_BUDGET.md',
   beatGuide: 'docs/depts/beat.md',
 };
 // サブフォルダの CLAUDE.md の上限（読み込まれるのはその場所を触るときだけだが、それでも膨らませない）
@@ -65,6 +71,26 @@ const MUST_KEEP = [
   ['いちいち聞かない', '③プッシュ・マージまで自動'],
   ['マージがコンフリクトで断られても、そこで止めない', '③コンフリクトで止まらない'],
   ['https://aknkakykhk-maker.github.io/monhero/', '④本番URL'],
+  ['誰の・何を待つかを書いて窓口へ必ず知らせる', '③思い込みで止めない(r1222-008)'],
+  ['先に影響範囲と復旧手段を伝えて確認を取る', '⑦破壊的な変更'],
+  ['自己ベストも上書きしない', '⑦ランキング対象外の遊び方'],
+  ['BEAT_QUEST_RELEASE', '⑧公開の印は社長の合図まで切'],
+  ['CIが赤いまま', '⑧赤いまま入れない'],
+  ['main の履歴を書き換えない', '⑧履歴'],
+  ['検査を消したり緩めたりして通さない', '⑥検査を守る'],
+  ['API キー・合言葉・個人の情報', '⑧秘密を書かない'],
+  // PR と公開(AGENTS.md)
+  ['すべて `success`', '必須6件が全部通ったときだけマージ', 'agents'],
+  ['wide-checks-shard (1)〜(4)', '必須6件の名前', 'agents'],
+  ['保護の迂回はしない', '直接 push・強制 push・迂回の禁止', 'agents'],
+  ['新しい yml を足さない', 'ワークフローは2つだけ', 'agents'],
+  ['compiled-check.yml', 'ワークフローは2つだけ', 'agents'],
+  ['build-and-check.yml', 'ワークフローは2つだけ', 'agents'],
+  ['検査と main への取り込みはクロードに渡す', 'コーデックスとぽっけは作るだけ(2026-12-21)', 'agents'],
+  ['そのまま使う(描き直さない・縮めない)', '社長が用意した絵', 'agents'],
+  ['node tools/ctx.js take', '仕事は取ってから始める(r1222-008)', 'agents'],
+  ['会話の番号を文に書き写さない', '役の名前で引く(r1222-008)', 'agents'],
+  ['数字の釣り合い・遊び方・保存の形は、自分で決めず', '案を窓口へ', 'agents'],
   // 更新履歴・ヘルプ・助手
   ['monster-hero/data/changelog.js', '⑤更新履歴の場所'],
   ['monster-hero/data/help.js', '⑤ヘルプの場所'],
@@ -97,16 +123,18 @@ const MUST_KEEP = [
   ['jsx-text-brace-check.js', '⑥検査'],
   ['render-error-check.js', '⑥検査'],
   ['image-asset-check.js', '⑥絵を差し替えたとき'],
-  ['image-asset-check.js', '⑥絵を差し替えたとき', 'images,audio'],
-  ['data/images/images-*.js', '⑥絵はパスだけ書く', 'images,audio'],
+  ['image-asset-check.js', '⑥絵を差し替えたとき', 'images'],
+  ['data/images/images-*.js', '⑥絵はパスだけ書く', 'images'],
   ['home-layout-check.js', '⑥HOMEの配置'],
   // 画像・音源
-  ['512×512', '⑥-2ジャケットの形', 'images,audio'],
-  ['-14 LUFS', '⑥-2音量', 'images,audio'],
-  ['-1 dBTP', '⑥-2真のピーク', 'images,audio'],
-  ['BGM_TRACKS', '⑥-2 gain では直せない', 'images,audio'],
-  ["force-cache", '⑥-2音源を差し替えたらビルド', 'images,audio'],
-  ['1104', '⑥-2エンコーダ遅延', 'images,audio'],
+  ['画質を下げない', '⑥-2 絵は元の大きさ・色数のまま(r1115-143)', 'images'],
+  ['音質を下げない', '⑥-2 音源は元の音質のまま(r1115-143)', 'audio'],
+  ['加工せずに残す', '⑥-2 元の音源を残す', 'audio'],
+  ['-14 LUFS', '⑥-2音量', 'audio'],
+  ['-1 dBTP', '⑥-2真のピーク', 'audio'],
+  ['BGM_TRACKS', '⑥-2 gain では直せない', 'audio'],
+  ["force-cache", '⑥-2音源を差し替えたらビルド', 'audio'],
+  ['1104', '⑥-2エンコーダ遅延', 'audio'],
   // 新曲
   ['rhythm-song-add', '⑥-3スキル'],
   ['難易度は、こちらで決めずに聞く', '⑥-3聞き返すのは難易度だけ', 'songSkill'],
@@ -150,7 +178,7 @@ const MUST_KEEP = [
   ['tools/ctx.js decisions', '台帳は絞り込んで読む'],
   ['PRESIDENT_DECISIONS.md', '社長の決めごとの台帳'],
   ['その場で台帳に1行足す', '社長が決めたら台帳へ'],
-  ['新機能・保存データ・ランキングに関わる変更だけ', '⑪ミハリの確認が要る変更'],
+  ['**新機能・保存データ・ランキングに関わる変更だけ**', '⑪ミハリの確認が要る変更'],
   ['REVIEW_GATE.md', '⑪確認の段数'],
   ['SESSION_HANDOFF.md', '⑪会話の区切り'],
   ['MODEL_ROUTING.md', '⑪モデルの使い分け'],
@@ -158,16 +186,16 @@ const MUST_KEEP = [
   ['docs/depts/', '部署別の手引き'],
   ['検査は減らさない', '⑪品質は落とさない', 'gate'],
   ['迷う変更は「要る」に倒', '⑪迷ったら確認する', 'gate'],
-  ['claude-sonnet-5-5', '⑪小さな直し・文言・検査のモデル', 'routing'],
-  ['claude-opus-5-5', '⑪設計・原因不明の不具合のモデル', 'routing'],
+  ['claude-sonnet-5-6', '⑪小さな直し・文言・検査のモデル', 'routing'],
+  ['claude-opus-5-6', '⑪設計・原因不明の不具合のモデル', 'routing'],
   ['claude-haiku-5-5', '⑪見張り・読むだけのモデル', 'routing'],
   ['claude-fable-5-2', '⑪要所だけのモデル', 'routing'],
   ['社長の許可なしでは絶対に使わない', '⑪Fable は社長の許可なしで使わない', 'routing'],
   ['社長に選択式で聞いてから', '⑪Fable が要るときは先に社長へ選択式で聞く', 'routing'],
   ['道具を作るのは最新モデル、道具を回すのは安いモデル', '⑪道具づくりと点検を分ける', 'routing'],
   ['問題の大きい順の上位だけ', '⑪道具の出力は小さく', 'routing'],
-  ['種類が分からない仕事は sonnet から始め', '⑪安いモデルは品質が落ちない仕事だけ', 'routing'],
-  ['種類が分からない仕事は sonnet から始め', '⑪安いモデルは品質が落ちない仕事だけ'],
+  ['種類が分からない仕事', '⑪分からない仕事は opus(2026-11-19 社長)', 'routing'],
+  ['品質が落ちないと分かっている仕事だけ', '⑪安いモデルの条件', 'routing'],
   ['やりかけの仕事は先に終わらせる', '⑪途中で切らない', 'handoff'],
   ['作業の途中では替えない', '⑪途中で切らない', 'handoff'],
   ['/compact', '⑪同じ仕事が続くなら要約', 'handoff'],
@@ -197,6 +225,10 @@ for (const [key, rel] of Object.entries(PLACES)) {
   if (key !== 'root' && rel.endsWith('CLAUDE.md')) {
     const b = Buffer.byteLength(placeText[key], 'utf8');
     if (b > SUB_MAX_BYTES) problems.push(`${rel} が ${b} バイトで上限 ${SUB_MAX_BYTES} を超えています（経緯・手順は docs/rules/ へ）。`);
+  }
+  if (PLACE_MAX[key]) {
+    const b = Buffer.byteLength(placeText[key], 'utf8');
+    if (b > PLACE_MAX[key]) problems.push(`${rel} が ${b} バイトで上限 ${PLACE_MAX[key]} を超えています（足す前に、前の行を書き換えられないか見る）。`);
   }
 }
 

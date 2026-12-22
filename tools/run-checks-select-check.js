@@ -57,6 +57,16 @@ for (const [c, src] of sources) {
   let m;
   while ((m = re.exec(src))) if (fs.existsSync(path.join(ROOT, 'monster-hero', m[1]))) addUser(`monster-hero/${m[1]}`, c);
 }
+// 曲別化後も全曲版に結び付いた検査をすべて選ぶ。重いものをどこで回すかはこの後で決める。
+{
+  const full = 'monster-hero/data/rhythm-mode.js';
+  const expected = new Set([...users.get(full),...rc.FORCE_CHECKS.filter(r=>r.re.test(full)).flatMap(r=>r.checks)]);
+  for (const f of ['monster-hero/rhythm-charts/example.js','monster-hero/data/rhythm-list.js','tools/mode/song-files/common.txt']) {
+    const selected = new Set(rc.planForChanges([f],areas,false,40,idx).picked);
+    const missing = [...expected].filter(c=>!selected.has(c));
+    ck(f+' は全曲版の検査 '+expected.size+' 本を引き継ぐ', !missing.length,missing.join(', '));
+  }
+}
 let pairs = 0;
 const misses = [];
 for (const [f, cs] of users) {
@@ -65,6 +75,26 @@ for (const [f, cs] of users) {
 }
 ck(`ファイルを1つ変えたとき、名指しで読む検査が選ばれる(${users.size}ファイル・${pairs}組)`, !misses.length && pairs > 500,
   misses.length ? `漏れ ${misses.length}件: ${misses.slice(0, 8).join(' / ')}` : `組が少なすぎる(${pairs})。名指しの見つけ方が壊れていないか`);
+
+// ③-2 選んだ後に「60秒を超える検査は夜だけ」で外す所まで通して、変えた部品を読む検査が1本も落ちない(2026-12-22 #10469)。
+//      選ぶ段だけを見ていて、その後で外れるのに気づけなかった
+{
+  const times = JSON.parse(fs.readFileSync(path.join(TOOLS, 'run-checks-times.json'), 'utf8')).times;
+  const left = (files) => { const p = rc.planForChanges(files, areas, false, 60, idx); const out = new Set(rc.nightlyOnly(p.picked, p.kind, times, p.reads)); return new Set(p.picked.filter(c => !out.has(c))); };
+  const lost = []; let heavy = 0;
+  for (const [f, set] of idx.direct) {
+    if (!/^monster-hero\/src\/parts\/[^/]+\.jsx$/.test(f)) continue;
+    const run = left([f]);
+    for (const c of set) { if (times[c] > rc.NIGHTLY_ONLY_SEC) heavy++; if (!run.has(c)) lost.push(`${path.basename(f)} → ${c}`); }
+  }
+  ck(`部品を変えたら、それを読む検査は長くても夜へ送らない(60秒超 ${heavy}組)`, !lost.length && heavy > 20, lost.slice(0, 8).join(' / '));
+  const play = left(['monster-hero/src/parts/30-rhythm-play.jsx']);
+  ck('30-rhythm-play.jsx を変えたら、行を照合する2本が回る', ['mode/rhythm-record-fx-check.js', 'mode/rhythm-touch-bridge-check.js'].every(c => play.has(c)));
+  ck('部品と関係のない変更では、今までどおり長い検査を夜へ送る', !left(['tools/team/lib.js']).has('mode/rhythm-touch-bridge-check.js'));
+  // 小さな道具を通して部品を読む検査も結び付く
+  const through = [...idx.direct].filter(([f]) => /src\/parts\//.test(f)).flatMap(([f, set]) => [...set].filter(c => !fs.readFileSync(path.join(TOOLS, c.split(' ')[0]), 'utf8').includes(path.basename(f))));
+  ck(`道具を通して部品を読む検査も結び付く(${through.length}組)`, through.length > 50);
+}
 
 // ④ 検査そのものを変えたら選ばれる
 const sample = ['card/card-pvp-check.js', 'playbot/sim/hate-sim-check.js', 'run-checks-select-check.js'].filter(c => all.includes(c));
@@ -129,6 +159,15 @@ ck('run-checks-deps.js を変えたら、この検査が選ばれる', own);
   ck('時間と本数の枠を外せば、変えた画面と結びつかない重い検査のほかは全部手元になる', full.ci.every(c => plan.kind.get(c) === 'token' || broadForce(c)), full.ci.filter(c => !(plan.kind.get(c) === 'token' || broadForce(c))).join(', '));
   const lines = rc.failLinesOf('OK: よい\n\x1b[31mNG: 悪い 3 件\x1b[0m\nNG: 悪い 3 件\n');
   ck('落ち方の控えの行を取り出す(色を外し、同じ行は1つ)', lines.length === 1 && lines[0] === 'NG: 悪い 3 件', JSON.stringify(lines));
+  const long = Array.from({ length: 26 }, (_, i) => 'NG: 場面' + (i + 1)).join('\n') + '\n' + 'OK: 正常\n'.repeat(1200);
+  const saved = { command: 'x/a-check.js', output: long.slice(-6000), failLines: rc.failLinesOf(long) };
+  const message = rc.failureText(saved);
+  ck('並列で失敗の行が末尾6000文字から消えても、元の行と残りの数が見える',
+    message.includes('NG: 場面1\n') && message.includes('NG: 場面10\n') && message.includes('ほか 16 行') &&
+    !message.includes('OK:') && saved.failLines.length === 26);
+  ck('控えがない時は出力の失敗行、時間切れなどで失敗行がなければ末尾を表示',
+    rc.failureText({ output: 'NG: 最初\nOK: 最後' }).trim() === 'NG: 最初' &&
+    rc.failureText({ command: saved.command, output: '実行中の場面', failLines: [] }).includes('実行中の場面'));
 }
 
 // ⑧ ブラウザの検査は、変えた画面・部品と結びつくときだけ手元(2026-12-06 社長「最近検査にめちゃくちゃ時間掛かってるけど全部必要なやつ？」)。

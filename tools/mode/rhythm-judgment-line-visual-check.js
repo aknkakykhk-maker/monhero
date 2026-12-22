@@ -23,6 +23,7 @@ require('../shared-serve'); // :8899 が無ければ立てる(単独で回した
 'use strict';
 const path=require('path'),fs=require('fs');
 const {chromium}=require(path.join(__dirname,'..','node_modules','playwright'));
+const {loadSongCharts}=require('./load-song-charts');
 
 const PAGE_URL=process.env.SMOKE_URL||'http://localhost:8899/monster-hero/index.html';
 const SHOT_DIR=process.env.SHOT_DIR||'',SHOT_SUFFIX=process.env.SHOT_SUFFIX||'';
@@ -176,6 +177,8 @@ const measureOne=async(browser,v,songIds,chart)=>{
     await probe.waitForFunction(()=>typeof RHYTHM_SONGS!=='undefined'&&RHYTHM_SONGS.length>0,undefined,{timeout:90000});
     const songIds=await probe.evaluate(()=>RHYTHM_SONGS.map(s=>s.songId));
     // 撮る譜面: Monster Hero の HARD。はじめの「前後 300ms にほかのノーツが無い地上の TAP」を撮る
+    // 中身を読む前に、その曲のファイルを読み終える(譜面は使うときに読む作り・load-song-charts.js)
+    await loadSongCharts(probe,songIds.includes('monster_hero')?'monster_hero':songIds[0]);
     const chart=await probe.evaluate(()=>{const s=RHYTHM_SONGS.find(x=>x.songId==='monster_hero')||RHYTHM_SONGS[0];const diff='HARD',ns=[...s.difficulties[diff].notes].sort((a,b)=>a.timeMs-b.timeMs);
       const t=ns.find((n,i)=>n.type==='TAP'&&!(rhythmNoteSkyHeight(n)>0)&&n.timeMs>1500&&ns.every((m,j)=>j===i||Math.abs(m.timeMs-n.timeMs)>300));return {songId:s.songId,name:s.displayName,diff,targetMs:t.timeMs};});
     await probe.close();

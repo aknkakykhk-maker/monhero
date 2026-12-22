@@ -84,7 +84,8 @@ node tools/build.js --check
 | `node ctx.js checks [語]` | **検査スクリプトを名前と説明から引く。** スクリプト自身の先頭コメントを読む。520本すべてが説明を持っていることを `rules-index-check.js` が保証しているので、ここからなら取りこぼさない（このREADMEの一覧は520本中333本ぶん）。 |
 | `node ctx.js rules [語]` | `CLAUDE.md` / `AGENTS.md` / `docs/rules/` を横断して、その語に触れている節だけを出す。 |
 | `node ctx.js diff [パス…]` | 生成物を除いた差分。素の `git diff` の代わり(`--staged` `--base <ref>` `--all`)。 |
-| `node ctx.js dept [部]` / `decisions <部>` | 部署別の手引き(`docs/depts/`)/社長の決めごと台帳から「進め方」と自分の部に関わる行だけ(台帳は300KB超。全文を開かない)。 |
+| `node ctx.js dept [部]` / `decisions <部>` | 部署別の手引き(`docs/depts/`)/いま効いている進め方の決めと、台帳から自分の部に関わる最近の行だけ(台帳は1MB超。全文を開かない)。 |
+| `node ctx.js take "<仕事>" --as <名前>` / `hold` / `done` / `who [役]` | 受け持ちの表。同じ仕事を誰かが持っていれば止まる・止めるときは誰の何を待つかが要る・役から今の会話を引く。本体 `tools/team/board.js`、検査 `tools/team/board-check.js`。 |
 | `node ctx.js gate` | いまの変更にミハリ(検査部)の確認が要るかを、変えたファイルと差分から判定(`run-checks.js --changed` の最後にも出る)。 |
 | `node ctx.js handoff <部> [--write]` / `newsession <部> "<仕事>"` / `model "<仕事>"` | 会話を替えるときの引き継ぎメモの下書き/新しい会話のモデルと依頼文/モデルだけ引く。本体は `tools/team/`(正本は `depts.json`・`routing.json`)。 |
 | `node ctx.js redeploy assistant-chat` | Edge Function の配り直しで窓口が渡す数行を作る(`tools/assistant/edge-redeploy.js`)。 |
@@ -98,9 +99,18 @@ node tools/build.js --check
 | `node run-checks.js --changed --plan` | 手元の直近14日の実測（最近3回の中央値）を時間の見積もりに使う。毎回の検査で5秒以上の物やブラウザを使う物はPRにも全件残し、手元では必須・錠・直接変更等を優先。新曲は追加IDごとの譜面と音量を手元で、全曲検査と重さの比較をPRで実行。手元ですべて実行するには `--full`。 |
 | `node ci-always.js 4` | CI の build で `run-checks.js --area always --no-server` を同じ機械で分担。どの組の失敗・検査の漏れも NG。単独実行の指定があるときは全件を直列で実行。 |
 | `wide-checks-merge.js` | CI の広い検査を4台に分けて回した結果(`run-checks.js --shard i/4 --json`)を1つの `wide-checks.json` にまとめ、台の欠け・漏れ・重複・失敗を NG にする(2026-12-07 r1207-018)。 |
+| `node site-proof-trial.js <作業場所>` | PRの広い検査と並行して、生成物を持ち込まず配信版を作り直し、現行版と全件を照合。リポジトリ外にまだ存在しないディレクトリを指定する。公開先や通常のビルドには書き込まない。 |
+| `site-proof.js` | 配信物の全ファイルのパス、長さと内容を照合する。 |
+| `site-time.js` | 変更の履歴から各台で同じ配信日時を決める。 |
+| `site-revision.js` | 以前の版の配信物を取り出し、移行後の版はその版の編集元と道具で別に作り直す。 |
+| `site-release.js` | 編集元の書き戻し、配信物の過不足と更新のお知らせの版を調べ、照合表を残す。 |
+| `site-shards.js` | PR と夜の検査で、4台の配信一覧を照合する。 |
+| `site-revision-check.js` | 更新時刻・HTML・照合表の検査。欠落や浅い履歴を検出できるかも試す。 |
+| `site-migrate.js` | [旧方式の作業枝の移行](../docs/rules/SITE_BUILD.md)で手書きHTMLの統合案を出す。 |
 | `main-failures.js` | main のビルドと夜の検査から修正依頼を GitHub Issues に起票・更新。担当部はコメントに担当と PR を残す。手元の失敗は gh で36時間以内の夜間結果と照合し、検査名と失敗行（数字を含む）が一致したときだけ表示。通信不可でも終了コード・既存の例外一覧は変えない。 |
 | `node main-failures-check.js` | 失敗の追加や時間切れを同一視しないこと、依頼の重複・回復・古い結果の扱いを外部書き込みなしで検査。 |
-| `wide-checks-history.js` | CI の広い検査のまとめの段で、夜の全検査(main)の結果と、ここ24時間のほかの PR の結果を取り寄せる(`wide-checks-merge.js --history` が「元から」「不安定」を分ける材料)。取れなくても今までどおり数える(r1207-012 追記3) |
+| `wide-checks-history.js` | CI の広い検査のまとめの段で、夜の全検査(main)の結果と、ここ24時間のほかの PR の結果を最大4件ずつ取り寄せる(`wide-checks-merge.js --history` が「元から」「不安定」を分ける材料)。取れなくても今までどおり数える(r1207-012 追記3) |
+| `node wide-checks-history-check.js` | 履歴の取得が4件以内に収まり、応答の順番が逆でも取り出せた検査の順・判定が変わらないことを確認。 |
 | `wide-checks-shard-check.js` | 広い検査を台に分けても、全台の和が選んだ全部と同じ(漏れ・重複なし)・分け方が毎回同じ・まとめの道具とワークフローが噛み合うことを見張る検査。 |
 | `node run-checks-select-check.js` | `--changed` の選び方の見張り(名指しで読む検査の漏れ・どの領域にも入らない検査・一覧に書いた検査の在り無し) |
 | `shared-serve.js` | 実ブラウザの検査の先頭で require する。:8899 の配信が無ければ立て、終わったら止める(単独で回したとき。run-checks の中では何もしない) |
@@ -111,7 +121,7 @@ node tools/build.js --check
 
 | コマンド | 内容 |
 | --- | --- |
-| `node build.js` | **まず `src/parts/*.jsx` と `game-system.jsx` をそろえ(parts が変われば連結し直し、game-system.jsx が直接編集されていれば parts へ書き戻す。両方が別々に変わっていれば止まる → `--from-parts` で parts を正にできる)、BUILD_DATE・version.json・更新履歴の最新日時を揃え、game-system.jsx を配信用JSへ変換して `monster-hero/game-system.compiled.js` を書き出す。改修したら必ず実行する。** |
+| `node build.js` | `src/parts/*.jsx` と `tools/site-source.html` などから配信物を生成。取り寄せた直後にも使う。ゲームのHTMLと連結後の本体への直接の編集は残らない。 |
 | `node build.js --check` | compiled が jsx と一致しているか、`tailwind.css` が今のソースから作られているかを確認する(古ければ終了コード1)。出荷前チェック用。 |
 | `node build-tailwind.js` | 配信用の見た目のCSS `monster-hero/tailwind.css` を作る。**中身が変わったときだけ**作り直す(`--force` で必ず、`--check` で古くないかだけ見る)。`build.js` から自動で呼ばれるので、ふつうは直接叩かなくてよい。`landscape:` を自前回転(`data-mh-view-rotation`)でも効かせる差し替えはこの設定に入っている。 |
 | `node build-assistant-chat-digest.js` | 助手とおしゃべりの中継役が読む材料 `monster-hero/data/assistant-chat-digest.json`(ヘルプの中身・助手の人柄)を、`help.js`・`assistants.js` から作る。公開の印が付いたヘルプははぶく。`build.js` が毎回呼ぶ。`--check` で古くないかだけ見る。説明は `docs/spec/ASSISTANT_CHAT.md` |

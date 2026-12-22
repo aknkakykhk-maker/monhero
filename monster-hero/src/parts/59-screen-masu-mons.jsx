@@ -39,7 +39,7 @@ function MasuMonsScreen({
                   return (
                     <button key={e.key} type="button" onClick={()=>onOpenDetail(masu)} style={MONSTER_CARD_STYLE} className={`${MB_CARD_CLASS} is-tap is-masu`}>
                       {renderMonsterCardBody({
-                        masu, base, nameBand:true, big:true,
+                        masu, base, nameBand:true, listEntry:e, big:true,
                         status: anyActive?<span className={`text-[11px] font-black leading-none ${e.active?'text-indigo-200':'invisible'}`}>編成中</span>:null,
                       })}
                     </button>

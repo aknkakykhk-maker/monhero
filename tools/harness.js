@@ -33,7 +33,8 @@ function readPartsManifest() {
 // parts を順に連結した本文(ヘッダ無し)。末尾は必ず改行1つにそろえる
 function assembleParts() {
   return readPartsManifest().map((name) => {
-    const body = fs.readFileSync(path.join(PARTS_DIR, name), 'utf8').replace(/\n*$/, '\n');
+    const input = fs.readFileSync(path.join(PARTS_DIR, name), 'utf8');
+    const body = require('./mode/song-files/tracks').part(name,input).replace(/\n*$/, '\n');
     return `${partMark(name)}\n${body}`;
   }).join('\n');
 }
@@ -124,7 +125,9 @@ function syncPartsAndGameSystem({ dryRun = false, fromParts = false } = {}) {
   const jsxChanged = bodyHash !== current.hash;
   if (partsChanged && !jsxChanged) { write(); return { action: 'assembled', reason: 'parts が変わった' }; }
   if (jsxChanged && !partsChanged) {
-    const pieces = splitBodyIntoParts(current.body);
+    // 連結時だけ追加した音源は部品に戻さない。全件を検証し終えるまで書き込まない。
+    const pieces = Array.from(splitBodyIntoParts(current.body), ([name, content]) =>
+      [name, require('./mode/song-files/tracks').part(name,content,true)]);
     if (!dryRun) {
       for (const [name, content] of pieces) fs.writeFileSync(path.join(PARTS_DIR, name), content);
       fs.writeFileSync(GAME_SYSTEM, generatedHeader(sha16(assembleParts())) + assembleParts());
@@ -164,10 +167,11 @@ function transformGameSystem({ forRelease = false } = {}) {
 // 手元では tools/out/transform-cache/ に結果を置いて使い回す。元が1文字でも変われば鍵が変わり、変換し直す。
 // 変換に失敗(構文エラー)したときは何も置かないので、毎回ちゃんと落ちる。
 // GitHub の CI(環境変数 CI)では使わない(公開の前の確かめは、毎回いちから変換する)。やめるなら MH_NO_TRANSFORM_CACHE=1
-const TRANSFORM_CACHE_DIR = path.join(__dirname, 'out', 'transform-cache');
+// 例外は PR の広い検査の台だけ(site-revision.js が置き場所を渡す)。今の版と比べる元の版を続けて作るときに、同じ中身を4回変換しない。
+const TRANSFORM_CACHE_DIR = process.env.MH_TRANSFORM_CACHE_DIR || path.join(__dirname, 'out', 'transform-cache');
 const TRANSFORM_CACHE_KEEP = 6;
 function readTransformCache(src, forRelease) {
-  if (process.env.CI || process.env.MH_NO_TRANSFORM_CACHE) return { code: null, file: null };
+  if ((process.env.CI && !process.env.MH_TRANSFORM_CACHE_DIR) || process.env.MH_NO_TRANSFORM_CACHE) return { code: null, file: null };
   try {
     const versions = ['@babel/core', '@babel/preset-react'].map((n) => require(`${n}/package.json`).version).join('/');
     const key = require('crypto').createHash('sha256').update(`v1\n${versions}\n${forRelease ? 'release' : 'check'}\n`).update(src).digest('hex').slice(0, 32);

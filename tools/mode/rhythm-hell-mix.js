@@ -115,6 +115,8 @@ const SONGS={sheriruth:{marker:'sheriruth-v3',zero:711.6-2594.75,beat:324.342,le
   reason_short:{marker:'reason-short-v3',zero:318.6,beat:326.087,levelRe:/const reasonShortHellChart=mhChart\((\d+),/,source:'audio',variant:1,hellDensity:0.9,crosses:'auto',crossUpper:'mover',crossDepth:-1,precision:true},
   three_y_three_s:{marker:'three-y-three-s-v3',zero:1010.4,beat:314.167,levelRe:/const threeYThreeSHellChart=rhythmScrollFxChart\(mhChart\((\d+),/,source:'audio',variant:0,hellDensity:0.68,crosses:'auto',crossUpper:'mover',crossDepth:-1,precision:true},
   paranoia_revolution:{marker:'paranoia-revolution-v3',zero:2489,beat:333.3333,levelRe:/const paranoiaRevolutionHellChart=rhythmScrollFxChart\(mhChart\((\d+),/,source:'audio',variant:2,hellDensity:1,phrases:['L','R','both'],peakSky:[[34489,39822,'R'],[87822,93156,'L'],[106489,107823,'L']],crosses:'auto',crossUpper:'mover',crossDepth:-1,precision:true},
+  // DEINOS PHAINEIN(2026-12-21): peakSky は社長の参考動画(別のゲームの同じ曲の譜面)でノーツが固まっていた3か所を小節の頭にそろえた物
+  deinos_phainein:{marker:'deinos-phainein-v3',zero:2201,beat:315.8227,levelRe:/const mhNew_deinos_phaineinHellChart=mhChart\((\d+),/,source:'audio',variant:3,peakSky:[[52732,57785,'R'],[105790,112107,'L'],[152532,157586,'R']],crosses:'auto',crossUpper:'mover',crossDepth:-1,precision:true},
   nnrt:{marker:'nnrt-v3',zero:1148.2,beat:297.003,levelRe:/const nnrtHellChart=rhythmScrollFxChart\(mhChart\((\d+),/,source:'audio',variant:3,hellDensity:0.76,crosses:'auto',crossUpper:'mover',crossDepth:-1,precision:true},
   thunderbolt:{marker:'thunderbolt-v3',zero:280,beat:319.142,levelRe:/const thunderboltHellChart=rhythmScrollFxChart\(mhChart\((\d+),/,source:'audio',variant:0,hellDensity:0.9,crosses:'auto',crossUpper:'mover',crossDepth:-1,precision:true},
   almagest:{marker:'almagest-v3',zero:18.6,beat:337.025,levelRe:/const almagestHellChart=rhythmScrollFxChart\(mhChart\((\d+),/,source:'audio',variant:1,hellDensity:1.2,crosses:'auto',crossUpper:'mover',crossDepth:-1,precision:true},
@@ -1033,7 +1035,8 @@ if(require.main===module){
     if(hell.levelSettle)console.log(`段変えの仕上げ: 同じ親指が1.5拍未満で段を変える ${hell.levelSettle.before}→${hell.levelSettle.after}件(空中のタップ ${hell.levelSettle.lowered}個を地上へ・残りの内訳 スライド起因${hell.levelSettle.residual.slide} 下ろせなかったタップ${hell.levelSettle.residual.blockedTap} その他${hell.levelSettle.residual.other})`);
     if(precision&&args.includes('--write')&&!conf.precision)throw new Error('--precision で書くときは、SONGS のその曲に precision:true を書いてから(作り直したとき同じ譜面になるように)');
     if(args.includes('--write')&&args.includes('--level-settle')&&!conf.levelSettle)throw new Error('--level-settle で書くときは、SONGS のその曲に levelSettle:true を書いてから(作り直したとき同じ譜面になるように)');
-    const {chartLevel}=require('./rhythm-chart-level.js');
+    const {chartLevel,loadRuntimeSongs}=require('./rhythm-chart-level.js');
+    const {measureEclipse,eclipseSummary}=require('./rhythm-eclipse-report.js');
     const lvGrid={beatMs:conf.beat,zeroMs:conf.zero};// 刻みは曲の拍で数える(合算の Lv.・2026-12-10 r1210-090)
     const rt=toRuntime(hell),level=chartLevel({notes:rt},{songId,difficulty:'HELL',grid:lvGrid}).level,mLevel=chartLevel({notes:toRuntime(before)},{songId,difficulty:'MASTER',grid:lvGrid}).level;
     const windows=[...(conf.showcase||[]),...(hell.crossWindows||[])],inWin=t=>windows.some(([a,b])=>t>=a&&t<=b);
@@ -1057,7 +1060,9 @@ if(require.main===module){
       if(res.sideHeightSwitch.length!==ss.length)console.log(`  ※ 共通の物差しでは ${res.sideHeightSwitch.length}件(ゲームの形へ写したあとで数えたため)`);}
     console.log(`Lv.${level}(MASTER Lv.${mLevel}) | 横持ち(高さの差39%・交差の区間の外) 押せない${th.count.impossible}・交差${th.count.cross}・届きにくい${th.count.reach} | 両手のシミュレート(地上だけ) 押せない${sim.impossible} | 同じ親指が1.5拍未満で段を変える ${viol.length}(Lv帯の上限 ${LEVEL_SWITCH_ALLOW(level)})`);
     if(th.count.impossible||th.count.cross||th.count.reach)console.log('  横持ち:',th.issues.filter(i=>i.kind!=='busy').slice(0,12).map(i=>`${(i.t/1000).toFixed(2)} ${i.kind} ${i.what} ${i.why}`).join(' / '));
-    if(!args.includes('--write')){console.log('※ --write を付けると HELL のマーカーの内側と Lv. だけを書く');process.exit(0);}
+    if(!args.includes('--write')){
+      console.log('HELL 下書き　'+eclipseSummary(measureEclipse(loadRuntimeSongs(),{notes:rt},audio?.durationMs)));
+      console.log('※ --write を付けると HELL のマーカーの内側と Lv. だけを書く');process.exit(0);}
     let next=source.slice(0,oldHell.from)+render(hell)+source.slice(oldHell.to);
     next=next.replace(conf.levelRe,m=>m.replace(/\(\d+,/,`(${level},`));
     // 地上の5難易度(とほかの曲)のマーカーが1バイトも変わっていないこと
@@ -1113,10 +1118,9 @@ if(require.main===module){
     if(Number.isFinite(runtimeLevel)&&runtimeLevel!==level){finalLevel=runtimeLevel;fs.writeFileSync(rt0.RUNTIME,fs.readFileSync(rt0.RUNTIME,'utf8').replace(conf.levelRe,m=>m.replace(/\(\d+,/,`(${runtimeLevel},`)));}
     // 書いた譜面をゲームに読み込んだ形で数え直し、道具の数(上の「見分けにくい所」)と食い違えば止める(2026-10-21 Journey の HELL で、
     //   同時のノーツの並び順のせいで道具の形では0・ゲームの形では2と食い違った)。見分けにくい所は rhythm-chart-hand-rules-check.js も見る
-    {const probe2=spawnSync(process.execPath,['-e',`const {loadRuntimeSongs}=require(${JSON.stringify(path.join(__dirname,'rhythm-chart-level.js'))});
-      const HR=require(${JSON.stringify(path.join(__dirname,'rhythm-chart-hand-rules.js'))});const s=(loadRuntimeSongs().RHYTHM_PROTO_SONGS||[]).find(x=>x.songId===${JSON.stringify(songId+'_hell_debug')});
-      console.log(HR.skyConfusable(s.difficulties.HELL.notes).length);`],{encoding:'utf8'});
-      const HR=require('./rhythm-chart-hand-rules.js'),inTool=HR.skyConfusable(rt).length,inGame=Number(String(probe2.stdout).trim());
+    {const runtime=loadRuntimeSongs(),s=runtime.RHYTHM_PROTO_SONGS.find(x=>x.songId===songId+'_hell_debug');
+      const HR=require('./rhythm-chart-hand-rules.js'),inTool=HR.skyConfusable(rt).length,inGame=HR.skyConfusable(s.difficulties.HELL.notes).length;
+      console.log('HELL 反映後　'+eclipseSummary(measureEclipse(runtime,s.difficulties.HELL,s.playDurationMs)));
       // 指が同じ位置に来る形を抜いて直すと減ることがあるので、増えたときだけ止める
       if(!Number.isFinite(inGame)||inGame>inTool)throw new Error(`書いた譜面をゲームの形で数え直すと、見分けにくい所が ${inGame}件(道具では ${inTool}件)。数え方か書き方がずれている`);
       console.log(`書いた譜面をゲームの形で数え直した: 見分けにくい所 ${inGame}件(道具では ${inTool}件・増えていない)`);}

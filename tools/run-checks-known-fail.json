@@ -1,6 +1,6 @@
 {
  "_説明": "main でも元から落ちている検査。run-checks.js は、ここに載った検査が「控えと同じ行」で落ちたときだけ【元から: main でも落ちる】と印を付け、終わりのコードに数えない。控えに無い行で落ちたら今までどおり NG。lines は失敗を名指しする行の控え(数字は比べない)。作り直し: main で node tools/run-checks.js --refresh-known-fail(載っている物を回し直す。--area/--script で足す・--from <main の結果.json> で回さずに作る)。手で書き足さない",
- "updatedAt": "2026-12-09",
+ "updatedAt": "2026-12-20",
  "checks": {
   "assistant/assistant-life-home-layout-check.js": {
    "since": "2026-12-04",

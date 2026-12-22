@@ -133,6 +133,9 @@ function alwaysChecks() {
   catch { return []; }
 }
 const FORCE_CHECKS = [
+  { re: /^\.github\/workflows\/compiled-check\.yml$|^tools\/repo\/live-age\.js$/, checks: ['repo/deploy-gate-check.js', 'repo/night-news-check.js'], why: '公開を飛ばす条件と、本番が古いままの知らせ' },
+  { re: /^tools\/(?!art-sources\/|out\/).+\.(js|py|cjs|mjs)$|^tools\/repo\/(ci-materials\.txt|complete-checkout\.sh)$|^\.github\/workflows\/compiled-check\.yml$/, checks: ['repo/ci-materials-check.js'], why: 'PR の検査の台が取り寄せない制作資料を、検査が読んでいないか' },
+  { re: /^monster-hero\/data\/rhythm-mode\.js$/, checks: ['mode/rhythm-song-files-check.js','mode/rhythm-song-addition-check.js','mode/rhythm-play-smoke-check.js'], why: '一覧と曲別の譜面を全曲版と照合し、1曲追加も検証' },
   // ボタン・タブ・札の字に絵文字を入れない(2026-12-05 社長「下のタブの表示が絵文字も文字数に含めてるから見た目が悪い」)。元から有る物は一覧で見送り、新しく足した物だけ止める
   { re: /^monster-hero\/src\/parts\/.*\.jsx$|^tools\/ui\/ui-emoji-label-(check|scan)\.js$|^tools\/ui\/ui-emoji-label-known\.json$/, checks: ['ui/ui-emoji-label-check.js'], why: 'ボタン・タブ・札の字に新しく絵文字を足していないか(ui-rules §0b)' },
   // チャッピー(外部AI)に絵を作らせるプロンプト(2026-11-29 社長「忘れないようなちゃんとルール化しといて」)。手本の GitHub リンク・main へコミット・クロードへの引き継ぎの3つ
@@ -337,6 +340,10 @@ function changedFiles(base) {
   // 浅い clone で origin/main が古いと分かれ目が無く、コミット済みの変更が黙って0件になる(2026-12-04 r1204-047 で見つけた)
   if (base && !run(['merge-base', base, 'HEAD']).length) console.log(`※ ${base} との分かれ目が見つからない(コミット済みの変更を数えられない)。先に  git fetch origin main  を`);
   if (base) for (const f of run(['diff', '--name-only', `${base}...HEAD`])) out.add(f.trim());
+  // 編集元の差に、実際に配る版の差を必ず追加する。基点を作れないときは選定を中止する。
+  const from = base ? run(['merge-base',base,'HEAD'])[0] : 'HEAD';
+  if (!from) throw Error('比較元の履歴を取得してください');
+  for (const f of require('./site-revision').differences(from)) out.add(f);
   return [...out].filter(Boolean);
 }
 
@@ -377,11 +384,10 @@ function stampOnlyFiles(files, base) {
     .replace(/("(?:game-system\.compiled\.js|tailwind\.css)":\s*\{[^}]*"size":)\d+/g, '$1N').trim();
   for (const f of files) {
     if (!STAMP_FILES_RE.test(f)) continue;
-    if (git(['cat-file', '-e', `${from}:${f}`]).status !== 0) continue;
-    const r = git(['diff', '-U0', '--no-color', from, '--', f]);
-    if (r.status !== 0) continue;
+    const lines = require('./site-revision').diffLines(from,f);
+    if (!lines) continue;
     const minus = [], plus = [];
-    for (const l of r.stdout.split('\n')) {
+    for (const l of lines) {
       if (/^(---|\+\+\+) /.test(l)) continue;
       if (l.startsWith('-')) minus.push(norm(l.slice(1))); else if (l.startsWith('+')) plus.push(norm(l.slice(1)));
     }
@@ -399,15 +405,22 @@ function checkTokens(command) {
 // 語が当たる検査が多いほど、その語は大まかだということなので、当たりの少ない語から順に並べる。
 // 重い検査(実測 60 秒超)は、公開(--changed)では回さず夜の全検査(--area all)だけで回す(2026-12-08 r1207-012 追記3 社長の選択「案3」)。
 // 時間の表(run-checks-times.json)で 104 本・全体の 68%。消さない(夜には全部回る)。--with-heavy で公開のときも回す。
-// 残す物(重くても公開のときに回す): 必須・いつも回す短い検査・保存データとランキングの検査(PROTECT_RE)・直したその検査自身
+// 残す物(重くても公開のときに回す): 必須・いつも回す短い検査・保存データとランキングの検査(PROTECT_RE)・直したその検査自身・
+//   変えた部品(src/parts)のファイルを読む検査。2026-12-22: #10469 が 30-rhythm-play.jsx を変えたのに、それを読む検査13本が
+//   60秒を超えるというだけで回らず、2本が赤のまま main に入った。変えた物を直に見る検査は、長くても必ず回す
 const NIGHTLY_ONLY_SEC = 60;
-function nightlyOnly(picked, kind, times) {
+function nightlyOnly(picked, kind, times, reads = new Set()) {
   const required = new Set(REQUIRED.map(c => c.replace(/ --check$/, '')));
   const always = new Set(alwaysChecks());
-  return picked.filter(c => Number.isFinite(times[c]) && times[c] > NIGHTLY_ONLY_SEC && !required.has(c) && !always.has(c) && !PROTECT_RE.test(c) && !(kind && kind.get(c) === 'self'));
+  return picked.filter(c => Number.isFinite(times[c]) && times[c] > NIGHTLY_ONLY_SEC && !required.has(c) && !always.has(c) && !PROTECT_RE.test(c) && !reads.has(c) && !(kind && kind.get(c) === 'self'));
 }
 // 上限で切ったぶんは必ず本数を出す（黙って減らすと「全部通した」と読めてしまう）。
 function planForChanges(files, areas, wide, limit, depIndex, hunks) {
+  // 正本を分けても、従来の全曲版に結び付いた検査（錠・実際の読み手など）をそのまま選ぶ。
+  const fullSongFile = 'monster-hero/data/rhythm-mode.js';
+  if (!files.includes(fullSongFile) && files.some(f => /^(monster-hero\/(rhythm-charts\/|data\/rhythm-list\.js$)|tools\/mode\/song-files\/)/.test(f))) {
+    files = files.concat(fullSongFile);
+  }
   const core = files.some(f => !GENERATED_RE.test(f) && CORE_RE.test(f));
   const reasons = new Map();      // 検査 -> なぜ選ばれたか
   const rank = new Map();         // 検査 -> 当たった語の大まかさ（小さいほど的確）
@@ -424,6 +437,7 @@ function planForChanges(files, areas, wide, limit, depIndex, hunks) {
   // 選ばれた理由の種類(2026-12-05 r1205-033: 手元で回すか CI に回すかを分けるのに使う)と、名指しで読まれたファイルの読み手の数
   const kind = new Map();
   const readers = new Map(); // 検査 -> 名指しで読むファイルのうち、読み手がいちばん少ない物の読み手の数(多いほど「広く読まれるファイル」)
+  const reads = new Set(); // 変えた部品(src/parts)のファイルを読む検査。長くても夜へ送らない
   const forcedSpecific = new Set(); // FORCE_CHECKS のうち、画面・部品を絞った決まり(どの parts でも当たる決まりではない)で選ばれた検査
   for (const f of files) {
     if (GENERATED_RE.test(f)) continue;
@@ -437,6 +451,7 @@ function planForChanges(files, areas, wide, limit, depIndex, hunks) {
       for (const c of rule.checks) { if (!reasons.has(c)) { reasons.set(c, `${rule.why}（${f}）`); rank.set(c, 0); } must.add(c); if (kind.get(c) !== 'self') kind.set(c, 'force'); if (!broad) forcedSpecific.add(c); }
     }
     const namedBy = [...((deps.named ? deps.named(f) : deps.direct.get(f)) || [])].filter(c => allChecks.includes(c));
+    if (/^monster-hero\/src\/parts\/[^/]+\.jsx$/.test(f)) for (const c of namedBy) reads.add(c);
     for (const c of namedBy) {
       if (!must.has(c)) { reasons.set(c, `このファイルを名指しで読む検査（${f}）`); rank.set(c, 0); kind.set(c, 'named'); }
       must.add(c);
@@ -470,7 +485,8 @@ function planForChanges(files, areas, wide, limit, depIndex, hunks) {
   for (const c of required) { if (!reasons.has(c)) reasons.set(c, 'ゲーム本体を触った（CLAUDE.md ⑥ の必須検査）'); kind.set(c, 'required'); }
   // いつも回す短い検査(上限の数には入れない)。生成物だけの変更では足さない
   const measured = readTimes();
-  if (files.some(f => !GENERATED_RE.test(f))) for (const c of areas.get('always') || []) {
+  // 道具の版の表(package-lock.json)は生成物の扱いだが、変わると検査の動きが変わるので、いつもの検査は回す
+  if (files.some(f => !GENERATED_RE.test(f) || f === 'tools/package-lock.json')) for (const c of areas.get('always') || []) {
     if (required.includes(c)) continue;
     required.push(c);
     // 変更した検査自身・画面を絞った決まりを「いつも」で上書きしない。
@@ -487,7 +503,7 @@ function planForChanges(files, areas, wide, limit, depIndex, hunks) {
   const picked = [...required, ...mustList, ...rest.slice(0, room)];
   for (const c of picked) identSkipped.delete(c);
   const forceBroad = new Set([...kind].filter(([c, k]) => k === 'force' && !forcedSpecific.has(c)).map(([c]) => c));
-  return { picked, reasons, core, dropped: rest.length - Math.min(room, rest.length), identSkipped: identSkipped.size, kind, readers, rank, forceBroad };
+  return { picked, reasons, core, dropped: rest.length - Math.min(room, rest.length), identSkipped: identSkipped.size, kind, readers, rank, forceBroad, reads };
 }
 
 // どの parts を変えても当たる FORCE_CHECKS の決まり(parts の半分より多くに当たる)か(2026-12-06)。
@@ -751,7 +767,11 @@ function treeKey(base) {
     const tree = git(['write-tree'], env).stdout.trim();
     try { fs.unlinkSync(idx); } catch {}
     const mb = git(['merge-base', base || 'origin/main', 'HEAD']);
-    return tree ? `${tree}:${(mb.status === 0 && mb.stdout.trim().slice(0, 12)) || '-'}` : '';
+    const site = require('node:crypto').createHash('sha256');
+    for (const f of require('./site-revision').generatedFiles(REPO_ROOT)) {
+      site.update(f).update(fs.readFileSync(path.join(REPO_ROOT,f)));
+    }
+    return tree ? `${tree}:${(mb.status === 0 && mb.stdout.trim().slice(0, 12)) || '-'}:${site.digest('hex')}` : '';
   } catch { return ''; }
 }
 function readPassed(key) {
@@ -838,6 +858,23 @@ function knownFailOf(r, known) {
 const KNOWN_MARK = '【元から: main でも落ちる】';
 // 失敗を名指しする行(控え用。色を外し、同じ行は1つに)。結果の json に入れておくと、出力の末尾で切れた行も控えにできる
 const failLinesOf = out => [...new Set(String(out || '').split('\n').filter(l => FAIL_LINE_RE.test(l)).map(l => l.replace(/\x1b\[[0-9;]*m/g, '').trim()).filter(Boolean))].slice(0, 80);
+
+// 並列実行の output は末尾6000文字だけ。切り詰める前に拾った失敗行を先に見る。
+// 表示専用。控えや判定に使う元の結果は書き換えない。
+function failureText(r) {
+  const lines = String(r.output || '').trim().split('\n').filter(l => l.trim());
+  const saved = Array.isArray(r.failLines) && r.failLines.length;
+  const core = saved ? r.failLines : lines.filter(l => FAIL_LINE_RE.test(l));
+  const show = core.length ? core.slice(0, 10) : lines.slice(-8);
+  const text = show.map(l => '    ' + (l.length > 200 ? l.slice(0, 200) + ' …' : l));
+  if (core.length > 10) {
+    const more = saved && core.length >= 80 ? '少なくとも ' : '';
+    text.push('    … ほか ' + more + (core.length - 10) + ' 行（全部見るなら  node tools/' + r.command + '）');
+  } else if (!core.length) {
+    text.push('    （失敗を名指しする行が見つからないので末尾を出しています: node tools/' + r.command + '）');
+  }
+  return text.join('\n');
+}
 
 // ---- 元から落ちる一覧を main の結果から作り直す(2026-12-05 r1205-033) ----
 //   node tools/run-checks.js --refresh-known-fail                     … 一覧に載っている検査を main の中身で回し直し、通った物は外し、落ち方の控えを今のものに
@@ -966,7 +1003,16 @@ const PR_COST_SEC = {
   'novel/xmas-text-wrap-browser-check.js': 368,
   'ui/rhythm-options-reach-check.js': 100,
 };
-function planLanes(commands, n, times = readTimes()) {
+// 検査の選択が終わった後だけ使う。ゲームに変更のない場合も撮り比べの検査を実行するが、
+// 同一版を確かめてすぐ終わる（#10401 は見込み12分に対して0.2秒）。1台を空けたままにしない。
+function executionTimes(files, times) {
+  if (files.some(f => f.startsWith('monster-hero/'))) return times;
+  return { ...times, 'browser/visual-compare-check.js': 1 };
+}
+
+// prShards: PR の台を決める時だけ、単独実行を4組すべてを使う重さで分担する。
+// separateMachines: 台ごとに別のマシンで回す時(shardPlan)。同じマシンの組だけが起動時の操作を取り合う。
+function planLanes(commands, n, times = readTimes(), prShards = false, separateMachines = false) {
   const metas = commands.map(c => {
     const file = path.join(TOOLS_DIR, c.split(' ')[0]);
     let src = ''; try { src = fs.readFileSync(file, 'utf8'); } catch {}
@@ -974,13 +1020,29 @@ function planLanes(commands, n, times = readTimes()) {
     const ownsShared = meta.ownServer && (/\b8899\b/.test(src) || /serve\.py['"]\s*\)\s*\]/.test(src));
     const browser = meta.needsPlaywright || meta.needsServer || meta.ownServer;
     const sec = Number.isFinite(times[c]) ? times[c] : (browser ? 30 : 2);
-    return { c, sec, ports: portsOf(src), solo: ownsShared || needsSolo(c, browser) };
+    const resources = portsOf(src);
+    // 同じマシンで起動直後の拡大操作と「戻る」が競い、操作の取りこぼしが起きる。
+    // 別のマシンなら同時に回せる。ほかの組や、失敗したときの単独再検査は止めない。
+    if (!separateMachines && (c === 'boot/page-zoom-guard-check.js' || c === 'boot/browser-gesture-guard-check.js')) {
+      resources.push('起動時のブラウザ操作');
+    }
+    const solo = ownsShared || needsSolo(c, browser);
+    // PR の台を決める時だけ、単独実行は4組すべてを使う重さで初めから分担する。
+    // 各台のCPU数に左右されない共通の見積もり。台内での実行順は従来どおり最後に1本ずつ。
+    if (prShards && solo) return { c, sec: sec * 4, resources: [], solo: false };
+    return { c, sec, resources, solo };
   });
-  // 同じポートを使う検査をつなぐ(素朴な union-find)
+  // 同じポートやブラウザ操作を使う検査をつなぐ(素朴な union-find)
   const parent = metas.map((_, i) => i);
   const find = (i) => (parent[i] === i ? i : (parent[i] = find(parent[i])));
-  const byPort = new Map();
-  metas.forEach((m, i) => { if (m.solo) return; for (const p of m.ports) { if (byPort.has(p)) parent[find(i)] = find(byPort.get(p)); else byPort.set(p, i); } });
+  const byResource = new Map();
+  metas.forEach((m, i) => {
+    if (m.solo) return;
+    for (const key of m.resources) {
+      if (byResource.has(key)) parent[find(i)] = find(byResource.get(key));
+      else byResource.set(key, i);
+    }
+  });
   const groups = new Map();
   metas.forEach((m, i) => { if (m.solo) return; const r = find(i); if (!groups.has(r)) groups.set(r, []); groups.get(r).push(m); });
   // 重い組から、いちばん空いている組へ(LPT)
@@ -995,10 +1057,26 @@ function planLanes(commands, n, times = readTimes()) {
   const solo = metas.filter(m => m.solo).map(m => m.c);
   return { lanes: lanes.filter(l => l.commands.length), solo, soloSec: metas.filter(m => m.solo).reduce((a, m) => a + m.sec, 0) };
 }
+// build の親(ci-always)と子(--area always --shard)が、同じ一覧を分ける時だけ使う。
+// 12月20日の8回で中央値が10秒以上の3本と、見積もりが2秒を超え全回0秒だった2本。
+// 0秒も必ず組に入れる。ここで変えるのは分担の重みだけで、実行や合否は各検査のまま。
+function buildShardTimes(commands, times = readTimes(), build = process.env.GITHUB_JOB === 'build') {
+  if (!build) return times;
+  const always = alwaysChecks();
+  if (commands.length !== always.length || commands.some((c, i) => c !== always[i])) return times;
+  return { ...times,
+    'mode/rhythm-chart-hand-rules-check.js': 29.6,
+    'changelog/same-day-genre-check.js': 15.2,
+    'mode/rhythm-scroll-fx-check.js': 14.2,
+    'mode/rhythm-song-notice-landscape-check.js': 0,
+    'image/monster-image-quality-check.js': 0,
+  };
+}
+const smallParts = (commands) => require('./ci/parts').expand(commands, new Set(Object.keys(readKnownFail())));
 // 選んだ検査を n 台に分ける(2026-12-07 r1207-018)。同じ入力なら必ず同じ分け方(台ごとに別々に呼んでも漏れ・重複が出ない)。
 // 同じポートを使う検査は同じ台へ(planLanes の組と同じ)。重い物から空いている台へ(LPT)。1本ずつ回す検査(solo)も台に割り振る
-function shardPlan(commands, n, times = readTimes()) {
-  const { lanes, solo } = planLanes(commands, n, times);
+function shardPlan(commands, n, times = buildShardTimes(commands), prShards = false) {
+  const { lanes, solo } = planLanes(commands, n, times, prShards, true);
   const shards = Array.from({ length: n }, (_, i) => ({ commands: i < lanes.length ? lanes[i].commands.slice() : [], sec: i < lanes.length ? lanes[i].sec : 0 }));
   const secOf = c => (Number.isFinite(times[c]) ? times[c] : (opensBrowser(c) ? 60 : 2));
   for (const c of solo.slice().sort((a, b) => (secOf(b) - secOf(a)) || a.localeCompare(b))) {
@@ -1080,12 +1158,9 @@ async function runParallel(commands, opts, wanted) {
   for (const r of allBad) if (knownFailOf(r, known)) r.knownFail = true;
   const bad = allBad.filter(r => !r.knownFail);
   printKnownSummary(results, allBad, known, opts);
-  const FAIL_LINE = /(^|\s)(NG|FAIL|失敗|不一致|エラー|Error|Cannot|undefined|✗|❌)/;
   for (const r of bad.slice(0, 8)) {
     console.log(`\n--- ${r.status}: ${r.command}`);
-    const lines = String(r.output || '').trim().split('\n').filter(l => l.trim());
-    const core = lines.filter(l => FAIL_LINE.test(l));
-    console.log((core.length ? core.slice(0, 10) : lines.slice(-8)).map(l => '    ' + (l.length > 200 ? l.slice(0, 200) + ' …' : l)).join('\n'));
+    console.log(failureText(r));
   }
   if (bad.length > 8) console.log(`\n… ほか ${bad.length - 8} 本が失敗しています（1本ずつ見るなら  node tools/run-checks.js --script <名前>）`);
   if (longNotRetried.length) console.log(`\n5分を超える検査なので1本での回し直しはしていない(確かめるなら  node tools/run-checks.js --script <名前>): ${longNotRetried.join(' / ')}`);
@@ -1102,7 +1177,7 @@ async function runParallel(commands, opts, wanted) {
     console.log(`\n結果を書き出した: ${opts.json}`);
   }
   try { fs.rmSync(tmp, { recursive: true, force: true }); } catch {}
-  if (opts.changed) { printGate(opts); printWhere(opts); }
+  if (opts.changed && !opts.shard) { printGate(opts); printWhere(opts); } // CI の台では要否を見ないので出さない(1台20秒かかっていた)
   process.exit(bad.length ? 1 : 0);
 }
 
@@ -1122,10 +1197,9 @@ function printKnownSummary(results, allBad, known, opts) {
   if (waitedForSlotSec >= 5) console.log(`(ブラウザの検査は、メモリの空きを待って合わせて ${Math.round(waitedForSlotSec)} 秒待った)`);
 }
 
-// 大きい生成物3つが手元に無いとき(clone した直後・main が記録をやめたあと)は、検査の前に1回作る(2026-12-09 r1209-005 ②)。
-// 在るときは何もしない(古いかどうかは必須の検査 build.js --check が今までどおり見る)。計画を出すだけ(--plan)のときは作らない
+// 取り寄せた直後は検査の前に一度組み立てる。変更に応じた検査選びにも配信物を使う。
 function ensureGeneratedFiles() {
-  const need = ['monster-hero/src/game-system.jsx', 'monster-hero/game-system.compiled.js', 'monster-hero/tailwind.css']
+  const need = require('./site-proof').fixed
     .filter((f) => !fs.existsSync(path.join(__dirname, '..', f)));
   if (!need.length) return;
   console.log(`生成物が手元に無いので作ります(${need.map((f) => path.basename(f)).join('・')}): node tools/build.js --materialize`);
@@ -1135,7 +1209,7 @@ function ensureGeneratedFiles() {
 
 async function main() {
   const opts = parseArgs(process.argv.slice(2));
-  if (!opts.plan) ensureGeneratedFiles();
+  if (!opts.plan || opts.changed) ensureGeneratedFiles();
   const areas = discoverAreas();
 
   if (opts.measureAlways) { measureAlways(areas); return; }
@@ -1147,7 +1221,7 @@ async function main() {
     const stamps = stampOnlyFiles(rawFiles, opts.base);
     const files = rawFiles.filter(f => !stamps.has(f));
     const plan = planForChanges(files, areas, opts.wide, opts.limit, null, opts.wholeFile ? null : changedHunks(files, opts.base));
-    let heavy = opts.withHeavy ? [] : nightlyOnly(plan.picked, plan.kind, readTimes());
+    let heavy = opts.withHeavy ? [] : nightlyOnly(plan.picked, plan.kind, readTimes(), plan.reads);
     if (heavy.length) { const hs = new Set(heavy); plan.picked = plan.picked.filter(c => !hs.has(c)); }
     const songPlan = require('./mode/new-song-plan');
     opts.newSongs = songPlan.additions(files, opts.base || 'origin/main');
@@ -1164,10 +1238,14 @@ async function main() {
     if (!opts.full && !opts.shard) opts.localTimes = readLocalTimes();
     const split = opts.full ? null : splitLocal(plan, opts);
     opts.where = split ? split : { local: plan.picked, ci: [], fixed: plan.picked.length };
-    const planned = opts.where.local;
+    // 台に分けるときだけ、長い検査を幅・話ごとの小分けにする(tools/ci/parts.js)。見る中身は同じ
+    const planned = opts.shard ? smallParts(opts.where.local) : opts.where.local;
     // --shard i/n: 選んだ検査を n 台に分けた i 台目だけ回す(選び方そのものは変えない・全台の和 = 選んだ全部)
-    if (opts.shard && opts.full) opts.prTimes = { ...readTimes(), ...PR_COST_SEC };
-    const picked = opts.shard ? shardPlan(planned, opts.shard.total, opts.prTimes)[opts.shard.index - 1].commands : planned;
+    // 直近の CI の実績があればそれを優先する(手で書いた表は、検査が増えると古くなる)。選び方には使わない
+    if (opts.shard && opts.full) opts.prTimes = executionTimes(rawFiles, { ...readTimes(), ...PR_COST_SEC, ...require('./ci/check-times').recentTimes() });
+    if (opts.prTimes) opts.prTimes = require('./ci/parts').fillTimes(planned, opts.prTimes);
+    if (opts.localTimes) opts.localTimes = executionTimes(rawFiles, opts.localTimes);
+    const picked = opts.shard ? shardPlan(planned, opts.shard.total, opts.prTimes, opts.full)[opts.shard.index - 1].commands : planned;
     if (opts.shard) { opts.shardInfo = { index: opts.shard.index, total: opts.shard.total, planned, assigned: picked }; console.log(`分担: ${opts.shard.index}/${opts.shard.total} 台目 → 選んだ ${planned.length} 本のうち ${picked.length} 本`); }
     console.log(`変更 ${src.length} 件（ほかに生成物 ${files.length - src.length + stamps.size} 件）→ 検査 ${plan.picked.length} 本${split && split.ci.length ? `(手元 ${picked.length} 本・GitHub の CI ${split.ci.length} 本)` : ''}`);
     if (heavy.length) console.log(`  ※ 重い検査(実測 ${NIGHTLY_ONLY_SEC} 秒超)${heavy.length} 本は公開のときは回さず、夜の全検査で回す(公開のときも回すなら --with-heavy): ${heavy.slice(0, 8).join(' / ')}${heavy.length > 8 ? ` ほか ${heavy.length - 8} 本` : ''}`);
@@ -1193,7 +1271,7 @@ async function main() {
         console.log(`\nGitHub の CI に回す検査 ${split.ci.length} 本(PR の「広い検査」ジョブが回す。手元で回すなら --full):`);
         for (const c of split.ci) console.log(`  ${c.padEnd(46)} ← ${reasons.get(c)}`);
       }
-      const times = opts.localTimes || readTimes();
+      const times = opts.prTimes || opts.localTimes || readTimes();
       const serialSec = picked.reduce((a, c) => a + (Number.isFinite(times[c]) ? times[c] : 5), 0);
       let est = `見込み(前回の実測): 1本ずつなら ${Math.round(serialSec / 60)}分`;
       if (opts.parallel > 1) { const { lanes, soloSec } = planLanes(picked, opts.parallel, opts.prTimes || opts.localTimes); est += ` / ${lanes.length}組で同時に回すと ${Math.round((Math.max(0, ...lanes.map(l => l.sec)) + soloSec) / 60)}分`; }
@@ -1227,8 +1305,8 @@ async function main() {
   }
   // --area でも --shard i/n で台に分ける(夜の検査 nightly-checks が --area all を4台で回す。2026-12-07 r1207-012)
   if (opts.shard && !opts.changed) {
-    const planned = commands.slice();
-    const mine = shardPlan(planned, opts.shard.total)[opts.shard.index - 1].commands;
+    const planned = smallParts(commands);
+    const mine = shardPlan(planned, opts.shard.total, require('./ci/parts').fillTimes(planned, buildShardTimes(planned)))[opts.shard.index - 1].commands;
     commands.splice(0, commands.length, ...mine);
     opts.shardInfo = { index: opts.shard.index, total: opts.shard.total, planned, assigned: mine };
     console.log(`分担: ${opts.shard.index}/${opts.shard.total} 台目 → ${planned.length} 本のうち ${mine.length} 本`);
@@ -1288,17 +1366,9 @@ async function main() {
   for (const r of allBad) if (knownFailOf(r, known)) r.knownFail = true;
   const bad = allBad.filter(r => !r.knownFail);
   printKnownSummary(results, allBad, known, opts);
-  // 失敗の中身は「最後の8行」ではなく、失敗をじかに言っている行を拾う。
-  // 検査によっては原因が途中に出て、最後は集計だけということがあるため。
-  const FAIL_LINE = /(^|\s)(NG|FAIL|失敗|不一致|エラー|Error|Cannot|undefined|✗|❌)/;
   for (const r of bad.slice(0, 5)) {
     console.log(`\n--- ${r.status}: ${r.command}`);
-    const lines = String(r.output || '').trim().split('\n').filter(l => l.trim());
-    const core = lines.filter(l => FAIL_LINE.test(l));
-    const show = core.length ? core.slice(0, 10) : lines.slice(-8);
-    console.log(show.map(l => '    ' + (l.length > 200 ? l.slice(0, 200) + ' …' : l)).join('\n'));
-    if (core.length > 10) console.log(`    … ほか ${core.length - 10} 行（全部見るなら  node tools/${r.command}）`);
-    else if (!core.length) console.log(`    （失敗を名指しする行が見つからないので末尾を出しています: node tools/${r.command}）`);
+    console.log(failureText(r));
   }
   if (bad.length > 5) console.log(`\n… ほか ${bad.length - 5} 本が失敗しています（1本ずつ見るなら  node tools/run-checks.js --script <名前>）`);
   if (opts.json) {
@@ -1307,7 +1377,7 @@ async function main() {
   }
   // 確認の段数(2026-11-11): ミハリ(検査部)の確認が要る変更かを、変えたファイルと差分から出す。
   // 出すだけで、検査の結果・終了コードは変えない(tools/team/review-gate.js)
-  if (opts.changed) { printGate(opts); printWhere(opts); }
+  if (opts.changed && !opts.shard) { printGate(opts); printWhere(opts); } // CI の台では要否を見ないので出さない(1台20秒かかっていた)
   process.exit(bad.length ? 1 : 0);
 }
 
@@ -1318,5 +1388,5 @@ function printGate(opts) {
 }
 
 // 選び方を見張る検査(run-checks-select-check.js)から読み込めるようにする。直接打ったときだけ回す
-module.exports = { localTimes, nightlyOnly, NIGHTLY_ONLY_SEC, shardPlan, isBroadForceRule, opensBrowser, splitLocal, failLinesOf, PROTECT_RE, stampOnlyFiles, knownFailOf, normFailLine, readKnownFail, treeKey, changedHunks, planForChanges, planLanes, portsOf, scriptMeta, discoverAreas, FORCE_CHECKS, REQUIRED, GENERATED_RE, alwaysChecks };
+module.exports = { buildShardTimes, executionTimes, localTimes, nightlyOnly, NIGHTLY_ONLY_SEC, shardPlan, isBroadForceRule, opensBrowser, splitLocal, failLinesOf, failureText, PROTECT_RE, stampOnlyFiles, knownFailOf, normFailLine, readKnownFail, treeKey, changedHunks, planForChanges, planLanes, portsOf, scriptMeta, discoverAreas, FORCE_CHECKS, REQUIRED, GENERATED_RE, alwaysChecks };
 if (require.main === module) main().catch(e => { console.error('NG: run-checks 自体が失敗:', e && e.stack || e); process.exit(2); });

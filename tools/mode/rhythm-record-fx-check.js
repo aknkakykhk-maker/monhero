@@ -52,7 +52,8 @@ check('案A: 判定の行が決まるたびの音と決まる音(playResultCount
 check('案A: 行は1行 260ms ずつ・MAX COMBO は行のあと・スコアが決まるのは MAX COMBO のあと',
   play.includes('const RHYTHM_RESULT_COUNT=Object.freeze({scoreAt:300,scoreMs:2120,janAt:2420,rowAt:300,rowStep:260,rowMs:250,comboAt:2120,comboMs:300,'));
 // ダンジョンも自己ベストに入れないので、条件は noBest=assistOn||ダンジョン にまとまった(アシストが先頭に入っていることを見る)
-check('アシストモードは更新にならない(これまでどおり記録に残らない)', /const noBest=assistOn\|\|[^;]*;const isNewRecord=!noBest&&score>run\.startBestScore;/.test(play));
+// 2つの定義は同じ行にあればよい。間に、結果の画面の札の計算が入る(2026-12-22 #10469 の「素の点」)
+check('アシストモードは更新にならない(これまでどおり記録に残らない)', /const noBest=assistOn\|\|[^;\n]*;[^\n]*?const isNewRecord=!noBest&&score>run\.startBestScore;/.test(play));
 check('全画面の重ね(data-rhythm-record-fx)はもう出さない', !play.includes('data-rhythm-record-fx') && !html.includes('data-rhythm-record-fx'));
 check('数え上げの effect は印(id)だけを依存にする(結果へ項目が足されても走り直さない)', /\},\[resultCountId\]\);/.test(play));
 check('数字は React を通さず、要素の文字を書き換えて数える(毎フレーム描き直さない)', play.includes("if(item.el.textContent!==text)item.el.textContent=text;"));
@@ -77,7 +78,7 @@ check('演出量「最小」・軽量モードで動きを止める規則は、�
     const rel = decodeURIComponent(req.url.split('?')[0]).replace(/^\/+/, ''), file = path.join(ROOT, rel);
     if (!file.startsWith(ROOT) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) { res.writeHead(404); res.end(); return; }
     res.writeHead(200, { 'Content-Type': MIME[path.extname(file).toLowerCase()] || 'application/octet-stream' });
-    if (rel === 'monster-hero/data/rhythm-mode.js') {
+    if (rel === 'monster-hero/data/rhythm-list.js') {
       const text = fs.readFileSync(file, 'utf8');
       patched = text.includes(LIFE_DELTA_FROM);
       res.end(text.replace(LIFE_DELTA_FROM, 'BAD:0, MISS:0'));

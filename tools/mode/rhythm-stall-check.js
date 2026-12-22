@@ -51,27 +51,19 @@ const toneJs = () => {
 // ---- 配る口(いまの版 / 前の版) ----
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.css': 'text/css', '.png': 'image/png', '.PNG': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.mp3': 'audio/mpeg', '.m4a': 'audio/mp4', '.woff2': 'font/woff2', '.ico': 'image/x-icon' };
 const serve = (port, baseRef) => new Promise((resolve, reject) => {
-  let changed = new Set(), added = new Set();
-  if (baseRef) {
-    changed = new Set(git('diff', '--name-only', baseRef, '--', 'monster-hero').toString().split('\n').filter(Boolean));
-    added = new Set(git('ls-files', '--others', '--exclude-standard', '--', 'monster-hero').toString().split('\n').filter(Boolean));
-  }
+  const versions = require('../browser/serve-rev');
+  const before = versions.make(ROOT,baseRef);
   const sv = http.createServer((q, s) => {
     const rel = decodeURIComponent(q.url.split('?')[0]).replace(/^\/+/, '');
     const f = path.join(ROOT, rel);
     const type = MIME[path.extname(f)] || 'application/octet-stream';
     if (!f.startsWith(ROOT + path.sep)) { s.writeHead(404); s.end(); return; }
-    if (baseRef && added.has(rel)) { s.writeHead(404); s.end(); return; }
-    if (baseRef && changed.has(rel)) {
-      let body = null; try { body = git('show', `${baseRef}:${rel}`); } catch (e) { body = null; }
-      if (!body) { s.writeHead(404); s.end(); return; }
-      s.writeHead(200, { 'Content-Type': type }); s.end(body); return;
-    }
+    if (versions.serve(before,ROOT,f,s,type)) return;
     if (!fs.existsSync(f) || fs.statSync(f).isDirectory()) { s.writeHead(404); s.end(); return; }
     s.writeHead(200, { 'Content-Type': type }); fs.createReadStream(f).pipe(s);
   });
   sv.on('error', reject);
-  sv.listen(port, () => resolve({ sv, changed: changed.size }));
+  sv.listen(port, () => resolve({ sv, changed: before ? before.changedCount : 0 }));
 });
 
 // ---- 1回測る ----
@@ -129,7 +121,8 @@ async function measureOnce(browser, port, songId, tone) {
     const cdp = await ctx.newCDPSession(p);
     await cdp.send('Emulation.setCPUThrottlingRate', { rate: RATE });
     await p.evaluate(() => { window.__pf.on = true; document.querySelector('[data-rhythm-demo-start]').click(); });
-    await p.waitForFunction(() => !!document.querySelector('[data-rhythm-play-area]') && (window.__mhTestHooks.rhythmNotes() || []).length > 0, null, { timeout: 90000 });
+    // 読み取り口は、演奏の画面が出たすぐあとに置かれる(曲のファイルを待って出る描き方では少し遅れる)。置かれるまで待つ
+    await p.waitForFunction(() => !!document.querySelector('[data-rhythm-play-area]') && (window.__mhTestHooks?.rhythmNotes?.() || []).length > 0, null, { timeout: 90000 });
     await p.evaluate(installPlayer, { ...installArgs({ rand: Math.random }), sigma: 4, missRate: 0, dropRate: 0, lateRate: 0 });
     await p.waitForFunction((ms) => { const s = window.__pf.song; return s.length && s[s.length - 1][1] >= ms; }, SEC * 1000, { timeout: (SEC + 60) * 1000, polling: 500 });
     const r = await p.evaluate(() => ({ song: window.__pf.song, pre: window.__pf.pre }));
@@ -155,7 +148,7 @@ const line = (label, runs) => { const m = sumUp(runs); return `${label}: 止ま�
   const tone = toneJs();
   if (!tone) console.log('注意: Tone.js を取れなかった(効果音なしで測る。前の版も同じ条件)');
   let baseRef = NO_BASE ? null : BASE_REF;
-  if (baseRef) { try { git('rev-parse', '--verify', '--quiet', baseRef); } catch (e) { console.log(`注意: ${baseRef} が無いので比べずに測る`); baseRef = null; } }
+  if (baseRef) git('rev-parse','--verify','--quiet',baseRef);
   const head = await serve(PORT, null);
   const base = baseRef ? await serve(BASE_PORT, baseRef) : null;
   // ★1回ごとに新しいブラウザで測る。同じブラウザを使い回すと、あとに測る側が前の回の読み解き済みの JS を使えて軽く出る

@@ -9,7 +9,9 @@
 const http = require('http'), path = require('path'), fs = require('fs');
 const seeds = require(path.resolve(__dirname, '..', 'boot/quiet-boot-seed'));
 const ROOT = path.resolve(__dirname, '..', '..');
-const PORT = 8978;
+let PORT = 0; // 空いているポートを使う(幅を分けて同時に回すため)
+// CI では幅ごとに別の台で回す。手で打つときは全部
+const parts = require('../ci/parts').pick(['w320', 'w390', 'land']);
 const SHOT_DIR = process.env.SHOT_DIR ? path.resolve(process.env.SHOT_DIR) : '';
 const NO_CHECK = !!process.env.NO_CHECK;
 let failed = 0;
@@ -18,7 +20,7 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
 const serve = () => new Promise((r) => { const s = http.createServer((req, res) => {
   const f = path.join(ROOT, decodeURIComponent(req.url.split('?')[0]));
   if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); res.end(); return; }
-  res.writeHead(200, { 'Content-Type': TYPES[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(res); }); s.listen(PORT, () => r(s)); });
+  res.writeHead(200, { 'Content-Type': TYPES[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(res); }); s.listen(0, () => { PORT = s.address().port; r(s); }); });
 
 // [行(0 始まり), 全身の絵: 'on'(話している)/'dim'(暗く残る)/'none', 名前]
 const SHOTS = [
@@ -28,7 +30,7 @@ const SHOTS = [
   [29, 'on', 'sannin'],
   [37, 'none', 'plaza'],
 ];
-const VIEWS = [['w320', 320, 568], ['w390', 390, 844], ['land', 844, 390]].filter((v) => !process.env.ONLY || process.env.ONLY.split(',').includes(v[0]));
+const VIEWS = [['w320', 320, 568], ['w390', 390, 844], ['land', 844, 390]].filter((v) => parts.includes(v[0])).filter((v) => !process.env.ONLY || process.env.ONLY.split(',').includes(v[0]));
 const TITLE = 'ネジは1本';
 
 (async () => {

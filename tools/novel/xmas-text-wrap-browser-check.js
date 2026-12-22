@@ -2,7 +2,7 @@
 // クリスマス関係の画面の文字の崩れを、本物の画面をブラウザで開いて全部数える(台帳 r1126-078。社長「文字の崩れが永遠に直らないけど人の目で見ないと無理なの？」)。
 //
 //   node tools/novel/xmas-text-wrap-browser-check.js            縦(390×844)・横(844×390)・タブレット(820×1180)で見る
-//   NV_ONLY=tate など で幅をしぼる / NV_WRAP_VERBOSE=1 で崩れを全部出す
+//   --part tate(または NV_ONLY=tate)など で幅をしぼる(CI は幅ごとに別の台で回す) / NV_WRAP_VERBOSE=1 で崩れを全部出す
 //
 // 見る画面(時計を開幕 11/28 10:05 にずらす。Supabase には触らず空の返事にする):
 //   HOME のイベントの帯 / イベントページの3タブ(物語・レイド・ボーナス) / レイドのお話(導入。HOME に着くと流れる) / 序章のお話 /
@@ -21,7 +21,9 @@ void DATA_FILES;
 const http = require('http'), path = require('path'), fs = require('fs');
 const seeds = require(path.resolve(__dirname, '..', 'boot/quiet-boot-seed'));
 const ROOT = path.resolve(__dirname, '..', '..');
-const PORT = 8979;
+// 助手のお知らせの段は xmas-notice-wrap-browser-check.js が回す(2026-12-21)。幅ごとに同時に回せるよう、空いているポートを使う
+let PORT = 0;
+const parts = require('../ci/parts').pick(['tate', 'yoko', 'tablet']);
 const VERBOSE = !!process.env.NV_WRAP_VERBOSE;
 const ONLY = process.env.NV_ONLY || '';
 // SHOT_DIR=<フォルダ> で、画面ごとに最初の1枚を撮る(直す前と後を並べる用)
@@ -32,7 +34,7 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
 const serve = () => new Promise((r) => { const s = http.createServer((req, res) => {
   const f = path.join(ROOT, decodeURIComponent(req.url.split('?')[0]));
   if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); res.end(); return; }
-  res.writeHead(200, { 'Content-Type': TYPES[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(res); }); s.listen(PORT, () => r(s)); });
+  res.writeHead(200, { 'Content-Type': TYPES[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(res); }); s.listen(0, () => { PORT = s.address().port; r(s); }); });
 const shiftClock = (iso) => ({ content: `(() => { const off = Date.parse(${JSON.stringify(iso)}) - Date.now(); const RD = Date;
   class D extends RD { constructor(...a) { if (a.length === 0) super(RD.now() + off); else super(...a); } static now() { return RD.now() + off; } }
   D.parse = RD.parse; D.UTC = RD.UTC; window.Date = D; })();` });
@@ -40,7 +42,7 @@ const VPS = [
   { label: '縦', key: 'tate', viewport: { width: 390, height: 844 } },
   { label: '横', key: 'yoko', viewport: { width: 844, height: 390 } },
   { label: 'タブレット', key: 'tablet', viewport: { width: 820, height: 1180 } },
-].filter((v) => !ONLY || v.key === ONLY);
+].filter((v) => parts.includes(v.key) && (!ONLY || v.key === ONLY));
 const OPEN = '2026-11-28T10:05:00+09:00';
 // 助手のお知らせ: クリスマスのころ(11/26 以降)の告知の id。見た印のキーは quiet-boot-seed と同じ所から読む
 const NOTICE_KEY = (fs.readFileSync(path.join(ROOT, 'monster-hero/src/parts/20-market-notices-help.jsx'), 'utf8').match(/const UPDATE_NOTICE_SEEN_KEY = '([^']+)'/) || [])[1];
@@ -219,11 +221,22 @@ const SCAN = () => {
       // ② HOME のイベントの帯
       //   帯は札を左右に送る作り(r1126-088 追記3)で、ひとりでに次の札へ進む。見えていない札は枠の外に置かれるので、
       //   クリスマスの札を表(点の「N枚目を見る」)に出してから測る(裏の札を「はみ出し」と数えない)
+      // 特別編の初回案内はレイドの後、遅れて出ることもある。点や札を押すときに前にいたら先に閉じる。
+      const guide = page.locator('[data-xmas-special-home-guide]');
+      await page.addLocatorHandler(guide, async () => {
+        await guide.getByRole('button', { name: '閉じる', exact: true }).click({ timeout: 5000 });
+      });
+      // 表示中の札にも点を押す。homeBandGo(0) で自動送りが20秒止まり、scan の待ち時間に裏へ動かない。
+      // 札が1枚なら点も自動送りもない。
       const bandAt = await page.evaluate(() => [...document.querySelectorAll('.mh-home-band-slide')].findIndex((el) => el.hasAttribute('data-home-xmas-entry-strip')));
-      if (bandAt >= 0 && (await page.locator('.mh-home-band').getAttribute('data-home-band').catch(() => '')) !== 'xmas') {
-        await page.locator(`[data-home-band-dots] button[aria-label="${bandAt + 1}枚目を見る"]`).click({ timeout: 5000 }).catch(() => {});
-        await page.waitForFunction(() => document.querySelector('.mh-home-band')?.getAttribute('data-home-band') === 'xmas', null, { timeout: 5000 }).catch(() => {});
-        await page.waitForTimeout(700); // 送りの動きが止まるまで
+      if (bandAt >= 0 && await page.locator('[data-home-band-dots]').count()) {
+        await page.locator(`[data-home-band-dots] button[aria-label="${bandAt + 1}枚目を見る"]`).click({ timeout: 5000 });
+        await page.waitForFunction(() => {
+          const slide = document.querySelector('.mh-home-band-slide[data-home-xmas-entry-strip]');
+          const frame = slide?.closest('.mh-home-band-view');
+          return slide?.getAttribute('aria-hidden') === 'false' && frame
+            && Math.abs(slide.getBoundingClientRect().left - frame.getBoundingClientRect().left) < 1;
+        }, null, { timeout: 5000 });
       }
       check(`${vp.label}: HOME の帯でクリスマスの札を表に出せた`, bandAt < 0 || (await page.locator('.mh-home-band').getAttribute('data-home-band').catch(() => '')) === 'xmas');
       await scan('[data-home-xmas-entry]', 'HOMEの帯');
@@ -313,6 +326,9 @@ const SCAN = () => {
       await ctx.close();
       }
       // ⑧ 助手のお知らせ(クリスマスのころの告知)。1件ずつ「まだ見ていない」にして HOME を開き、ページをめくりながら見る
+      //   お知らせ1件ごとに起動し直すので重い(全体の約2/3)。2026-12-21 から xmas-notice-wrap-browser-check.js(NV_NOTICE_ONLY=1)へ分けた
+      //   (1本で CI の 600秒を越えて時間切れ)。画面の文字の検査だけで回すときは見ない
+      if (process.env.NV_NOTICE_ONLY)
       for (const nid of NOTICE_IDS) {
         const c2 = await browser.newContext({ viewport: vp.viewport, hasTouch: true, isMobile: true, deviceScaleFactor: 1 });
         const p2 = await c2.newPage();
