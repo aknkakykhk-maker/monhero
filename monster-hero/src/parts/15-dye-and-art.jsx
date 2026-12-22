@@ -722,6 +722,8 @@ const MASK_ANALYSIS_MAX_SIZE = 384;
 // 表示は最大250px程度なので原寸まで上げる必要はなく、書き出しの上限(MASK_HIRES_MAX_SIZE)
 // と同じ768pxで頭打ちにする。
 const MASK_EXACT_ANALYSIS_MAX_SIZE = 768;
+// 子ごとの上限。イブリース(元絵570px)は、配信マスクに替えてもメモリが増えないように、前と同じ384pxのまま読む
+const MASK_EXACT_ANALYSIS_SIZE_OF = Object.freeze({ Iblis: 384 });
 // 境目の配分を透明度(α)に書き込んだ配信マスクを読む子(2026-12-19 フロリエル・アストラ案・公開の印の内側)。
 //   原画と同じ細かさ(縮めない)で読み、αを次のとおり読む(マスクの説明 docs/progress/beat-quest-handoff/requests/floriel-dye-astra-20261219_v2/README.md):
 //     α=0 … 染めない / α=255 … 色(RGB)の部位だけ
@@ -905,6 +907,8 @@ const EXACT_DYE_MASKS = Object.freeze({ Mocchi:MOCCHI_DYE_MASK, Yaobikuni:YAOBIK
   Undine:UNDINE_DYE_MASK, Tiger:TIGER_DYE_MASK, Suezo:SUEZO_DYE_MASK, Golem:GOLEM_DYE_MASK, Pixie:PIXIE_DYE_MASK,
   // ミーア(2026-12-22): 前は幅256の部位マップを広げて使っていて、帯の三角の模様や靴ひもが段々だった
   Mia:MIA_DYE_MASK,
+  // オボロゲソウ・イブリース(2026-12-22): 色相と四角い範囲で分けていて、花びらの先や翼の付け根がまっすぐ切れていた
+  Oboro:OBORO_DYE_MASK, Iblis:IBLIS_DYE_MASK,
   // キュービ・オリヒメ(2026-10-27・案の段階・5部位)
   Kyubi:KYUBI_DYE_MASK, Orihime:ORIHIME_DYE_MASK });
 // 絵が2枚ある種族の、絵ごとのマスク(2026-12-19 フロリエル・公開の印の内側)。[絵, その絵のマスク] を並べ、'*' はほかの絵すべて。
@@ -1052,7 +1056,7 @@ const getDyeRegionMasks = (baseId, imgUrl, debugPlacement = null) => {
           // 正式マスクは平滑化も色相の境界除外も通らない(「マスクの色を読むだけ」)ため、
           // 解析サイズを上げても重くならない。境目のズレを減らすためこちらだけ高解像度にする
           const weightedExact = !!(exactMaskUrl && !debugPlacement && MASK_EXACT_WEIGHTED_IDS[baseId] && Math.max(natW, natH) <= MASK_EXACT_WEIGHTED_MAX_SIZE);
-          const analysisMax = exactMaskUrl ? (weightedExact ? MASK_EXACT_WEIGHTED_MAX_SIZE : MASK_EXACT_ANALYSIS_MAX_SIZE) : MASK_ANALYSIS_MAX_SIZE;
+          const analysisMax = exactMaskUrl ? (weightedExact ? MASK_EXACT_WEIGHTED_MAX_SIZE : (MASK_EXACT_ANALYSIS_SIZE_OF[baseId] || MASK_EXACT_ANALYSIS_MAX_SIZE)) : MASK_ANALYSIS_MAX_SIZE;
           const scale = Math.min(1, analysisMax / Math.max(natW, natH));
           const w = Math.max(1, Math.round(natW * scale)), h = Math.max(1, Math.round(natH * scale));
           const regionDefs = _resolveRegionDefsForSize(baseId, hues, natW);
@@ -1244,6 +1248,9 @@ const MASU_COLOR_REGION_DYE = {
   // ウンディーネ: 髪も尾も影と光がどちらもいっぱいの青で塗られていて、染めると3部位とも影が消えていた。
   // luma はその部位のまんなかの明るさくらい。肌(水色)はこれより明るいので変わらない
   Undine: [{ shade: { luma: 0.38, k: 0.7, min: 0.7 } }, { shade: { luma: 0.44, k: 0.6, min: 0.7 } }, { shade: { luma: 0.94, k: 1.3, min: 0.75 } }],
+  // オボロゲソウ・剣士モッチー(肌①だけ): どの部位も明るさがいっぱいの色で塗られていて、染めると花びらの模様や体の影が消えていた
+  Oboro: [{ shade: { luma: 0.5, k: 0.45, min: 0.75 } }, { shade: { luma: 0.67, k: 0.5, min: 0.75 } }, { shade: { luma: 0.92, k: 1.5, min: 0.75 } }],
+  KenshiMocchi: [{ shade: { luma: 0.74, k: 1.3, min: 0.7 } }],
   // 近日公開予定の2体(2026-09-28・ユーザー指示「染色はこのゲームの重要な部分だから本気で仕上げて」)。
   // gloss の値は、その部位の元の絵の彩度の中央値〜上のほう(濃い所)に合わせた。濃い所は選んだ色になり、
   // 髪のハイライト・カエルのツヤ・淡い緑のドレスのように元が淡い所は淡いまま残るので、立体感が消えない
@@ -1268,13 +1275,13 @@ const MASU_COLOR_REGION_DYE = {
   Kuromy: [{ gloss: 0.56 }, {}, {}, {}, { gloss: 0.4 }],
   // イルミネ(2026-10-22・案の段階): 5部位とも元の彩度が高い(上のほう ①0.73 ②0.74 ③0.71 ④0.59 ⑤0.56)ので、上のほうに合わせて
   // 光る髪のつやと体の陰影を残す
-  Illumine: [{ gloss: 0.73 }, { gloss: 0.74 }, { gloss: 0.71 }, { gloss: 0.59 }, { gloss: 0.56 }],
+  Illumine: [{ gloss: 0.73 }, { gloss: 0.74 }, { gloss: 0.71 }, { gloss: 0.59, shade: { luma: 0.77, k: 0.6, min: 0.75 } }, { gloss: 0.56 }],
   // ドリーミィ(2026-10-22・案の段階): ①体の毛(0.17/0.31)はクリーム色の陰影を残すため上のほうに合わせる。
   // ②雲(0.15/0.22)は上のほうに合わせる。付けないと雲の縞(桃・水色・黄)が消えて1色ののっぺりした塗りになった
   // (配色の見本で確かめた。白い所は淡く残るが、雲のもこもこの形が見えるほうを選んだ)。
   // ③帽子は付けない。付けると白いてっぺんが灰色に濁って、染めると帽子が透けて見えた(2026-10-22 社長「直す」。元の絵は不透明)
   // ④玉(0.58/0.71)と⑤ピンクの飾り(0.48/0.55)は上のほうに合わせて玉のつやを残す
-  Dreamy: [{ gloss: 0.15 }, { gloss: 0.22 }, {}, { gloss: 0.71 }, { gloss: 0.55 }],
+  Dreamy: [{ gloss: 0.15, shade: { luma: 0.92, k: 0.9, min: 0.75 } }, { gloss: 0.22, shade: { luma: 0.92, k: 0.9, min: 0.75 } }, { shade: { luma: 0.92, k: 0.9, min: 0.75 } }, { gloss: 0.71, shade: { luma: 0.69, k: 0.7, min: 0.75 } }, { gloss: 0.55, shade: { luma: 0.69, k: 0.9, min: 0.75 } }],
   // キュービ(2026-10-27・案の段階): ①髪(彩度の中央値0.32・上のほう0.39)・②しっぽと耳(0.14/0.53。橙とクリームの毛)・④胸の紫・下駄・房(0.57/0.79)・
   // ⑤手袋と脚の茶(0.52/0.53)は上のほうに合わせて陰影を残す。③服の白(0.15)は付けない
   Kyubi: [{ gloss: 0.39 }, { gloss: 0.53 }, {}, { gloss: 0.79 }, { gloss: 0.53 }],
@@ -1452,7 +1459,8 @@ const _recolorInWorker = async (imgUrl, w, h, t, dye) => {
 // 染め直した絵の長い辺の上限(px)。書いていない子は元の絵の大きさのまま。
 // ミーア(2026-12-22): マスクを細かくした分(3部位で 1.1MB → 4.5MB)だけ重くならないように、染めた絵を1024×1536から768×1152にする。
 // 画面に出すときは768px(DYED_BAKE_MAX_SIDE)へ縮めて焼くので、見た目の細かさは変わらない。顔の切り取りも312pxぶん残る
-const RECOLOR_MAX_SIDE = Object.freeze({ Mia: 1152 });
+// オボロゲソウも同じ(マスク 1.7MB → 6.8MB、染めた絵 12.0MB → 6.8MB。焼く大きさと同じ768px)
+const RECOLOR_MAX_SIDE = Object.freeze({ Mia: 1152, Oboro: 768 });
 const getRecoloredImage = (imgUrl, rawColorId, baseId, regionIdx) => {
   // 濃さ(@NN)は重ねるときの透明度で表現するので、染め直した画像そのものには影響しない。
   // ここで外しておかないと、濃さを変えるたびに同じ絵をもう一度作ってしまう
