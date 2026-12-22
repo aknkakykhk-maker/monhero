@@ -2252,10 +2252,10 @@ const DyeTabbedSheet = ({ baseId, src, name, colors, onChange, onCustom, title, 
   const [region, setRegion] = useState(0);
   const regionCount = dyeRegionCountForArt(baseId, src);
   const current = Math.min(region, Math.max(0, regionCount - 1));
-  // 部位の名前(助手のマスモンの表と共用)。タブに書くのは、部位が6つ以上で名前がどれも4字までのとき(2段・1つ70px前後に収まる)
+  // 部位の名前(助手のマスモンの表と共用)。タブに書くのは、部位が5つ以上で名前がどれも4字までのとき(2段・1つ70px前後に収まる)
   const partRows = DYE_V2_ON && typeof ASSISTANT_MASMON_DYE_PARTS !== 'undefined' ? ASSISTANT_MASMON_DYE_PARTS[baseId] : null;
   const partNames = Array.isArray(partRows) && partRows.length === regionCount && !isMonsterBeforeArt(baseId, src) ? partRows.map((x) => x[0]) : null;
-  const tabNames = !!partNames && regionCount > 5 && partNames.every((n) => n.length <= 4);
+  const tabNames = !!partNames && regionCount > 4 && partNames.every((n) => n.length <= 4);
   const showForm = !!(onFormChange && monsterHasBeforeForm(baseId) && typeof SegSwitch === 'function');
   // 変身前の絵を出すときは、その色を変身前の色として付けて渡す(染めの部品は変身前の絵に付けてある色だけを使う)
   const stageColors = isMonsterBeforeArt(baseId, src) ? withMonsterBeforeColors([], colors) : colors;
@@ -2281,7 +2281,7 @@ const DyeTabbedSheet = ({ baseId, src, name, colors, onChange, onCustom, title, 
         {showForm && <SegSwitch data-dye-forms aria-label="染める姿" style={{ flexShrink: 0 }} items={DYE_FORM_ITEMS} value={form === 'before' ? 'before' : 'after'} onChange={(id) => { setRegion(0); onFormChange(id); }}/>}
         {/* 部位のタブ。6つでも縦320で読めるよう、番号と選んだ色の小さな丸だけにする(押せる高さ44px) */}
         {regionCount > 1 && (
-          // 7つ以上は4つずつ2段、名前を書く6つは3つずつ2段にする(1つの幅を56px近く残すため。ui-rules の「6つ以上は2段」)
+          // 7つ以上は4つずつ2段、名前を書く5〜6つは3つずつ2段にする(1つの幅を56px近く残すため。ui-rules の「6つ以上は2段」)
           <div data-dye-tabs role="tablist" aria-label="染める部位" className={regionCount > 6 || tabNames ? `grid ${regionCount > 6 ? 'grid-cols-4' : 'grid-cols-3'} gap-1 shrink-0` : 'flex gap-1 shrink-0'}>
             {Array.from({ length: regionCount }, (_, i) => (
               <button key={i} type="button" role="tab" aria-selected={current === i} aria-label={`染色${DYE_REGION_LABELS[i] || i + 1}${partNames ? ` ${partNames[i]}` : ''}`} onClick={() => setRegion(i)}
