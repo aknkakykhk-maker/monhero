@@ -216,7 +216,8 @@ async function mhCloudReadSlots(session) {
   const rows = res.ok ? await cloudJson(res) : null;
   if (!Array.isArray(rows)) return null;
   const out = { latest: null, before_restore: null, not_chosen: null };
-  rows.forEach(r => { if (r && CLOUD_SAVE_SLOTS.includes(r.slot)) out[r.slot] = r; });
+  // 表の決まり(RLS)で本人の行しか返らない。念のため、置き場所が本人のフォルダでない行は使わない
+  rows.forEach(r => { if (r && CLOUD_SAVE_SLOTS.includes(r.slot) && String(r.object_path || '').startsWith(`${session.user_id}/`)) out[r.slot] = r; });
   return out;
 }
 
@@ -333,7 +334,8 @@ async function mhCloudRestore(fromSlot = 'latest', backupSlot = 'before_restore'
   const row = slots && slots[fromSlot];
   if (!row) return { ok: false, reason: 'no_cloud' };
   const done = normalizeCloudRestoreDone(cloudParse(cloudLsGet(CLOUD_RESTORE_DONE_KEY)));
-  if (done && done.path === row.object_path && done.rev === Number(row.rev)) return { ok: false, reason: 'already' };
+  // 控え(選ばなかった方・復元する前)は、本人が選んで何度でも戻せる(2026-12-22 総点検8番)
+  if (fromSlot === 'latest' && done && done.path === row.object_path && done.rev === Number(row.rev)) return { ok: false, reason: 'already' };
 
   // 先に中身を落として確かめる(壊れていたら、控えも取らずに何もしない)
   const bytes = await cloudDownloadObject(session, row.object_path);
