@@ -50,6 +50,13 @@ const CHANGELOG = [
     assistantNotice:{ id:'update_notice_beyond_the_falling_sky_v1', type:'content' },
   },
   {
+    date: "2026-12-22 20:23", type:'fix', group:'rhythm', title:'ビートダンジョンで、ノーツが叩く線を過ぎてから戻ってくることがあるのを直しました', status:'new',
+    items:[
+      '「揺らぎのテンポ」「重い足音」などの仕掛けで一部の曲を演奏すると、1〜2個のノーツが先に叩く線を過ぎて見えることがありました。',
+      '叩くタイミングと譜面は変わりません。',
+    ],
+  },
+  {
     date: "2026-12-22 20:00", seenAliases:['fix-1q5iuoi','fix-555ylp'], type:'fix', group:'battle', title:'バトルで、極限の条件の表示とレイドの挑戦回数が正しくなりました', status:'new',
     items:[
       '■タクティクスの手札',
