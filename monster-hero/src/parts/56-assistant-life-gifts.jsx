@@ -524,7 +524,7 @@ function AssistantLifeBuyConfirm({ item, to, gains = [], check, give, onClose })
   return (
     <div data-assistant-life-buy-confirm={item.itemId} className="absolute inset-0 flex items-center justify-center bg-black/70 px-4" style={{ zIndex: 45 }} onClick={(ev) => { ev.stopPropagation(); if (!busy) onClose(); }}>
       <div className="max-h-full w-full max-w-sm overflow-y-auto rounded-3xl border-2 border-violet-300/70 bg-slate-900 p-3" onClick={ev => ev.stopPropagation()}>
-        <p className="text-[13px] font-black text-violet-200">{rfMark('🛒 ')}買って贈る</p>
+        <p className="text-[13px] font-black text-violet-200">{homeRefreshOn() ? <>買って贈る</> : <>🛒 買って贈る</>}</p>
         <div className="mt-1.5 flex items-center gap-2">
           <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-white/5 text-[30px]" aria-hidden="true">{rfLifeItem(item)}</span>
           <p className="min-w-0 flex-1 text-[15px] font-black leading-snug text-white" data-assistant-life-buy-name>{item.name}</p>
@@ -577,7 +577,7 @@ function AssistantLifeItemRow({ x, solo = false, have = 0, used = false, action 
   if (!g) return null;
   return (
     <div data-assistant-life-item={x.kind} className={`mt-1.5 flex items-center gap-2 rounded-2xl border bg-slate-900/85 px-2 py-1.5 ${solo ? 'border-pink-300/30' : 'border-amber-300/30'}`}>
-      <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-white/5 text-[24px]" aria-hidden="true">{rfLifeItem(x.itemId ? x : g)}</span>
+      <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-white/5 text-[24px]" aria-hidden="true">{homeRefreshOn() ? rfLifeItem(g) : x.emoji}</span>
       <div className="min-w-0 flex-1">
         <p className="text-[12.5px] font-black leading-snug text-white" style={{ wordBreak: 'keep-all', overflowWrap: 'anywhere' }}>{x.name} <span className={`whitespace-nowrap text-[11px] ${used ? 'text-slate-400' : have > 0 ? 'text-amber-200' : 'text-slate-400'}`}>{used && have > 0 ? '今日は済み' : `持ち ${have}`}</span></p>
         <p className="text-[11px] font-bold leading-snug">{!solo && <><span className="whitespace-nowrap text-orange-300">🤝 友情Lv +{g.peer}</span><span className="text-slate-300">・</span></>}<span className="whitespace-nowrap text-pink-200" data-assistant-life-item-solo-amt={solo ? '' : undefined}>💗 仲良し度 +{g.player}</span></p>
@@ -694,7 +694,7 @@ function AssistantLifeGiftSheet({ give, setGive, life, peerSt, haveOf, nameOf, o
                 className={`relative min-h-[64px] rounded-xl border px-0.5 pb-0.5 pt-1 text-center active:scale-[.97] ${on ? 'border-amber-300 bg-amber-400/20' : 'border-white/10 bg-slate-800/60'}`}>
                 <span className={`block text-[20px] leading-none ${done || n <= 0 ? 'opacity-50' : ''}`} aria-hidden="true">{rfLifeItem(x)}</span>
                 <span className={`mt-0.5 block text-[10px] font-black leading-[1.15] ${done || n <= 0 ? 'text-slate-400' : 'text-white'}`} style={{ wordBreak: 'keep-all', minHeight: '2.3em' }} data-assistant-life-give-kind-name>{assistantLifeGiftWrapName(x).map((w, i) => <React.Fragment key={i}>{i > 0 && <wbr/>}<span className="whitespace-nowrap">{w}</span></React.Fragment>)}</span>
-                <span className={`block whitespace-nowrap text-[10px] font-black leading-tight ${done ? 'text-slate-400' : n > 0 ? 'text-amber-200' : 'text-violet-300'}`}>{done ? '今日は済み' : n > 0 ? `持ち ${n}` : lifeOn && x.cost != null ? `🛒${x.cost}P` : '持ち 0'}</span>
+                <span className={`block whitespace-nowrap text-[10px] font-black leading-tight ${done ? 'text-slate-400' : n > 0 ? 'text-amber-200' : 'text-violet-300'}`}>{done ? '今日は済み' : n > 0 ? `持ち ${n}` : lifeOn && x.cost != null ? <>{rfMark('🛒')}{x.cost}P</> : '持ち 0'}</span>
                 {marks && <em className="absolute right-0.5 top-0.5 rounded-full bg-slate-950/90 px-1 text-[10px] font-black not-italic leading-[14px]">{marks}</em>}
               </button>); })}
         </div>

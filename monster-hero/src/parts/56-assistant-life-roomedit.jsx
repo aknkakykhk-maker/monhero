@@ -196,7 +196,7 @@ function AssistantLifeRoomLayoutLayer({ who, items = null, geom, front = false, 
     const list = (items || assistantLifeLayoutOf(who, st, giftSt)).filter(it => !!it.a === front);
     return (<>{list.map(it => { const f = assistantLifeFurnOf(it.k); if (!f) return null; return (
       <button key={it.k} type="button" data-assistant-life-roomview-furn={it.k} data-assistant-life-layout-item={`${it.k}:${front ? 'front' : 'back'}`} aria-label={f.name}
-        onClick={() => { if (onTip) onTip(`${f.emoji} ${f.name}`); }} style={assistantLifeLayoutStyle(it, geom)}>{f.emoji}</button>); })}</>);
+        onClick={() => { if (onTip) onTip(`${f.emoji} ${f.name}`); }} style={assistantLifeLayoutStyle(it, geom)}>{rfLifeFurnArt(f)}</button>); })}</>);
   }, [who, st, giftSt, items, front, onTip, geom.W, geom.top, geom.floorY, geom.bottom]);
 }
 // 模様替えの間、家具をつまむ所(見えない札を家具と同じ位置に、いちばん前の層へ置く。助手やマスモンの後ろの家具もつまめる)

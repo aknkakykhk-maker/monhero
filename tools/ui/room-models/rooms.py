@@ -184,8 +184,8 @@ def atsu(mode, night):
     # 宝箱(右の手前)と、上の王冠
     Cx = 2.72 if yo else 1.40; cy = -1.10; rbox(.88, .56, .42, dk, .04, loc=(Cx, cy, .25)); lid = lathe([(0, -.425), (.28, -.425), (.28, .425), (0, .425)], dk, 48, loc=(Cx, cy, .46), rot=(0, math.pi/2, 0), scale=(.82, 1, 1)); [(rbox(.09, .60, .46, g, .02, loc=(Cx+s*.30, cy, .25)), lathe([(.27, -.045), (.30, -.045), (.30, .045), (.27, .045)], g, 48, loc=(Cx+s*.30, cy, .46), rot=(0, math.pi/2, 0), scale=(.82, 1, 1))) for s in (-1, 1)]; rbox(.20, .06, .22, g, .03, loc=(Cx, cy-.30, .42)); ball(.03, mat('#2a1a14', .5), loc=(Cx, cy-.335, .41))
     puff(.52, .40, .14, rd, .5, loc=(Cx-.02, cy, .76)); crown(Cx-.02, cy, .82, g, 1.25)
-    if yo: put(items2.plant, (.10, -.32, 0), .36); lamp((-1.25, -.30, 1.05), night, .34, watt=55, col='#ffb45a')
-    else: lamp((-1.22, -.30, 1.40), night, .30, watt=55, col='#ffb45a')
+    if yo: put(items2.plant, (.10, -.32, 0), .36); lamp((-1.25, -.30, 1.05), night, .34, watt=150 if night == 2 else 55, col='#ffb45a')
+    else: lamp((-1.22, -.30, 1.40), night, .30, watt=150 if night == 2 else 55, col='#ffb45a')
     # 敷物: 赤と金の長方形
     S = 512; im = Image.new('RGB', (S, S), '#8e1a26'); d = ImageDraw.Draw(im); d.rectangle((26, 26, S-27, S-27), outline='#e0a93c', width=12); d.rectangle((58, 58, S-59, S-59), outline='#5b0f18', width=20); d.ellipse((146, 146, 366, 366), outline='#e0a93c', width=12); d.polygon([(256+math.cos(a)*(96 if i % 2 == 0 else 40), 256+math.sin(a)*(96 if i % 2 == 0 else 40)) for i, a in enumerate(np.linspace(-math.pi/2, 1.5*math.pi, 16, endpoint=False))], fill='#e0a93c')
     for q in ((96, 96), (416, 96), (96, 416), (416, 416)): d.polygon([(q[0]+x*34, q[1]+y*34) for x, y in ((0, -1), (1, 0), (0, 1), (-1, 0))], fill='#c97a32')
@@ -220,7 +220,7 @@ def desk_atsu(night):
 def bed_mua(night):
     wh = mat('#fff4ee', .42, coat=.25); pk = mat('#ff9dbd', .7, sheen=.9, bump=('weave', 40, .2)); rib = mat('#ff6f9c', .5, sheen=.7, coat=.2); g = gold('#ffcf5a', .2); ln = mat('#fffaf6', .85, sheen=.6, bump=('noise', 5, .15)); veil = mat('#ffc4d8', .8, sheen=.9, bump=('weave', 60, .1))
     # 天がい(枕元だけ): 金の輪から布が落ちる
-    tube([(-1.02+math.cos(a)*.44, .10+math.sin(a)*.40, 2.14) for a in np.linspace(0, TAU, 28, endpoint=False)], .03, g, closed=True); cloth(-1.62, -.30, .30, 2.14, veil, 9, .12, .42); cloth(-1.66, -1.36, .16, 2.12, veil, 4, .12, -.10, (.95, -1.56)); bow(rib, (-1.55, -.28, .98), .7); flagz = mat('#ff9dbd', .75, sheen=.8); [plate(circ(.10, 20), .03, flagz, .01, loc=(-1.40+i*.155, -.36, 2.08-.02*math.sin(i))) for i in range(6)]; bow(rib, (-1.02, -.42, 2.16), .9)
+    tube([(-1.02+math.cos(a)*.44, .10+math.sin(a)*.40, 2.14) for a in np.linspace(0, TAU, 28, endpoint=False)], .035, wh, closed=True); cloth(-1.62, -.30, .30, 2.14, veil, 9, .12, .42); cloth(-1.66, -1.36, .16, 2.12, veil, 4, .12, -.10, (.95, -1.56)); bow(rib, (-1.55, -.28, .98), .7); flagz = mat('#ff9dbd', .75, sheen=.8); [plate(circ(.10, 20), .03, flagz, .01, loc=(-1.40+i*.155, -.36, 2.08-.02*math.sin(i))) for i in range(6)]; bow(rib, (-1.02, -.42, 2.16), .9)
     # 台・脚・頭板・足板
     rbox(3.0, 1.10, .20, wh, .05, loc=(0, 0, .27)); [lathe([(0, 0), (.05, 0), (.085, .06), (.06, .12), (.09, .20), (0, .20)], wh, 28, loc=(x, y, 0)) for x in (-1.42, 1.42) for y in (-.46, .4)]
     puff(.24, 1.12, .92, pk, .34, loc=(-1.50, 0, .74)); [ball(.035, g, loc=(-1.50, -.565, z)) for z in (.56, .78, 1.0)]; puff(.20, 1.10, .46, pk, .36, loc=(1.50, 0, .46)); [ball(.055, g, loc=(x, -.42, z)) for x, z in ((-1.50, 1.24), (1.50, .73))]
@@ -232,8 +232,8 @@ def pillow(ln, edge, orn):
 def bed_atsu(night):
     dk = wood('#4a2416', '#7a4226'); g = gold('#e8b13a', .24); rd = mat('#a81c2a', .7, sheen=.9, bump=('weave', 40, .2)); ln = mat('#fbf3ea', .85, sheen=.5, bump=('noise', 5, .15)); ir = mat('#4a4348', .35, .85)
     # 高い頭板の柱と、赤いたれ布
-    [(rbox(.17, .17, 2.0, dk, .04, loc=(-1.50, y, 1.0)), lathe([(0, 0), (.12, 0), (.12, .04), (.05, .06)], g, 32, loc=(-1.50, y, 2.0)), ball(.10, g, loc=(-1.50, y, 2.13))) for y in (-.50,)]; rbox(.10, .96, 1.24, dk, .03, loc=(-1.50, 0, .92)); tube([(-1.50, .46, 1.98), (-.42, .46, 1.98)], .035, dk, smooth=False); ball(.06, g, loc=(-.40, .46, 1.98)); cloth(-1.44, -.52, .42, 1.99, rd, 7, .10, .46); plate(shieldpoly(.38), .05, g, .02, loc=(-1.0, .30, 1.44)); plate(shieldpoly(.31), .05, mat('#5b0f18', .4, coat=.6), .02, loc=(-1.0, .27, 1.44)); plate(star(.12, .5), .03, g, .01, loc=(-1.0, .23, 1.45))
-    rbox(3.0, 1.10, .24, dk, .04, loc=(0, 0, .26)); plate(rrect(2.5, .12, .03), .03, g, .01, holes=[rrect(2.42, .05, .02)[::-1]], loc=(0, -.56, .26)); [rbox(.18, .18, .30, dk, .03, loc=(x, y, .15)) for x in (-1.44, 1.46) for y in (-.46, .4)]; rbox(.17, 1.12, .70, dk, .04, loc=(1.50, 0, .42)); [ball(.095, g, loc=(1.50, y, .84)) for y in (-.45,)]; [ball(.03, g, loc=(-1.50, -.60, z)) for z in (.5, .9, 1.3, 1.7)]
+    [(rbox(.17, .17, 1.50, dk, .04, loc=(-1.50, y, .75)), lathe([(0, 0), (.12, 0), (.12, .04), (.05, .06)], g, 32, loc=(-1.50, y, 1.50)), ball(.10, g, loc=(-1.50, y, 1.63))) for y in (-.50,)]; rbox(.10, .96, 1.24, dk, .03, loc=(-1.50, 0, .92)); tube([(-1.50, .46, 1.46), (-.42, .46, 1.46)], .035, dk, smooth=False); ball(.06, g, loc=(-.40, .46, 1.46)); cloth(-1.44, -.52, .42, 1.47, rd, 7, .10, .46); plate(shieldpoly(.25), .05, g, .02, loc=(-.86, .30, 1.20)); plate(shieldpoly(.20), .05, mat('#5b0f18', .4, coat=.6), .02, loc=(-.86, .27, 1.20)); plate(star(.08, .5), .03, g, .01, loc=(-.86, .23, 1.21))
+    rbox(3.0, 1.10, .24, dk, .04, loc=(0, 0, .26)); plate(rrect(2.5, .12, .03), .03, g, .01, holes=[rrect(2.42, .05, .02)[::-1]], loc=(0, -.56, .26)); [rbox(.18, .18, .30, dk, .03, loc=(x, y, .15)) for x in (-1.44, 1.46) for y in (-.46, .4)]; rbox(.17, 1.12, .70, dk, .04, loc=(1.50, 0, .42)); [ball(.095, g, loc=(1.50, y, .84)) for y in (-.45,)]; [ball(.03, g, loc=(-1.50, -.60, z)) for z in (.5, .9, 1.3)]
     puff(2.84, 1.06, .24, ln, .16, loc=(0, 0, .43)); pillow(ln, rd, g)
 # 掛け布団: 枠いっぱい(横 2.0・縦 1.0)。左が顔の側。上の線は、胸・ひざ・足先がふくらむ(前の布団と同じ山)
 QX = [0, .05, .10, .22, .32, .40, .46, .54, .58, .66, .72, .75, .82, .87, .93, .97, 1.0]; QY = [.60, .72, .84, .975, .985, .93, .84, .76, .775, .865, .885, .83, .70, .70, .82, .84, .66]
