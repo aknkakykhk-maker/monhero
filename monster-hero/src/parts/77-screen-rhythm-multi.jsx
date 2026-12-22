@@ -4741,7 +4741,11 @@ const RHYTHM_MODE_SELECT_V2_CSS=`/* モンヒロビートのモード選びの�
 /* 入口刷新: 土台の画像と全身絵を分離し、操作/顔/字を重ねない。 */
 [data-rhythm-mode-select].mhbr-refit{--beat-ink:#fff5dc;background:#171a2c;color:var(--beat-ink)}
 [data-rhythm-mode-select].mhbr-refit>header{background:#191d31!important;border-bottom-color:#564b5c!important;box-shadow:none}
-.mhbr-refit .mhbr-subtitle{display:block;margin-top:3px;color:#cabddd;font-size:11px;font-weight:700;line-height:1.2}
+/* 題字の上の空きは、モンヒロバトルの頭と同じくらいに(2026-12-22 社長)。「モード選び」は題字の横に置き、そのぶんを上の余白へ回す */
+[data-rhythm-mode-select].mhbr-refit>header{padding-top:calc(12px + var(--mh-sa-top))!important;padding-bottom:6px}
+.mhbr-refit .mhbr-title-row{display:flex;align-items:baseline;gap:8px;min-width:0}
+.mhbr-refit .mhbr-title-row>.mhms-title{flex:0 1 auto;min-width:0}
+.mhbr-refit .mhbr-subtitle{flex:none;color:#cabddd;font-size:11px;font-weight:700;line-height:1.2;white-space:nowrap}
 [data-rhythm-mode-select].mhbr-refit [data-mode-v2-solo-stage],
 [data-rhythm-mode-select].mhbr-refit [data-mode-v2-solo-stage]:has([data-mode-v2-hero-visitors]){
   /* 上の縦画面の決まり(flex:1 1 0・min-height)のほうが強く、小さい縦で「ソロライブ」の字の段が切れて消えた */
@@ -5651,10 +5655,10 @@ function RhythmMultiScreenBody({ profile, songs, difficultiesOf, difficultyList,
             {ms.backgroundRun ? <span className="text-[10px] leading-tight">⏹<br />終了</span> : '←'}
           </button>
           <div className="min-w-0 flex-1 leading-none">
-            {homeRefreshOn() ? <>
+            {homeRefreshOn() ? <div className="mhbr-title-row">
             <b className="mhms-title block truncate text-lg font-black leading-tight tracking-wider">モンヒロビート</b>
             <small className="mhbr-subtitle">モード選び</small>
-            </> : <>
+            </div> : <>
             <small className="block truncate text-[8px] font-black tracking-[0.2em] text-fuchsia-300 max-[359px]:tracking-normal">MONBEAT ・ SELECT MODE</small>
             <b className="mhms-title block truncate text-lg font-black leading-tight tracking-wider">モード選び</b>
             </>}
