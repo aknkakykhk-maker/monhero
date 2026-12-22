@@ -56,7 +56,7 @@ function main() {
   try { r = buildLine(text, body, { day, add }); } catch (e) { console.error('NG: ' + e.message); process.exit(1); }
   fs.writeFileSync(FILE, text.replace(/\n*$/, '\n') + r.line + '\n');
   console.log(`台帳に足しました: ${r.id}`);
-  if (/^(窓口の)?進め方[::]|\s進め方[((:：]/.test(body)) console.log('※進め方の決めごと: tools/team/decision-locks.json に錠も足す(docs/rules/DECISION_LOCKS.md)');
+  if (/^(窓口の)?進め方[::]|\s進め方[((:：]/.test(body)) console.log('※進め方の決めごと: 同じ PR で docs/rules/DECISIONS_NOW.md の行を書き換える(新しい話なら1行足す)。括弧に番号 ' + r.id + ' を入れる。道具やフックで守れるなら錠も(docs/rules/DECISION_LOCKS.md)');
   console.log('送るのは溜めてから: node tools/ctx.js ship --ledger(追跡表への取り込み・検査・公開をまとめてやる。新しい会話を作る前には必ず)');
 }
 
