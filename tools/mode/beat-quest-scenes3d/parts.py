@@ -4,6 +4,7 @@ from kit import *
 import kit
 from mathutils import noise as NZ
 R = rng; X90 = math.pi/2; K = {}; MATS = {}
+CHIP = [.600] # しっくいのはがれの出にくさ(大きいほど少ない)
 RICH = [False] # True = 素材に欠け・ひび・しみ・木目・ふちの擦れを描き込む(第7章から。第3章の細かさに寄せる)
 def paintmat(name, rough=.85, mott=.22, mscale=1.6, fine=.16, grain=0, bump=.5, ao=.5, haze=None, warm='#8a7a86', emit=0, metal=0, trans=0, spec=.25, gscale=(1, 8, 8)):
     """色は頂点の Col。大きな色むら・細かいむら・すみの汚れ(AO)を重ねて、塗った面に見せる"""
@@ -31,12 +32,12 @@ def paintmat(name, rough=.85, mott=.22, mscale=1.6, fine=.16, grain=0, bump=.5, 
             ck = ramp(vor(ad.outputs[0], 1.9, 'DISTANCE_TO_EDGE'), .004, .020, 1, 0); ck = both(ck, ramp(noise(W, 1.3, 3).outputs['Fac'], .50, .58)); col = tint(col, both(ck, ramp(sp, 0, .001, .62, .62)), '#3c343a'); hs.append(('-', ck)); hs.append(('-', pit))
             li = both(ramp(noise(W, 4.6, 8, .4).outputs['Fac'], .60, .66), ramp(noise(W, .9, 2).outputs['Fac'], .50, .62)); col = tint(col, both(li, ramp(sp, .3, .7, .25, .6)), '#c9c8a4')
         if name == 'wall': # しっくいのはがれ・雨のしみ
-            n1 = noise(W, 1.15, 9, .35).outputs['Fac']; chip = ramp(n1, .600, .612); rim = both(ramp(n1, .585, .600), ramp(n1, .612, .600)); col = mul(col, noise(W, 5.5, 7).outputs['Fac'], .90, 1.07); st = ramp(noise(scl(W, (3.2, 3.2, .35)), 1.6, 5).outputs['Fac'], .54, .70); col = tint(col, both(st, ramp(sp, .3, .7, .10, .34)), '#8d7a68'); col = tint(col, both(chip, ramp(sp, .35, .65, .55, .85)), '#a08c78'); col = tint(col, both(rim, ramp(sp, 0, .001, .55, .55)), '#fffaf0'); hs.append(('-', chip))
+            n1 = noise(W, 1.15, 9, .35).outputs['Fac']; c0 = CHIP[0]; chip = ramp(n1, c0, c0+.012); rim = both(ramp(n1, c0-.015, c0), ramp(n1, c0+.012, c0)); col = mul(col, noise(W, 5.5, 7).outputs['Fac'], .90, 1.07); st = ramp(noise(scl(W, (3.2, 3.2, .35)), 1.6, 5).outputs['Fac'], .54, .70); col = tint(col, both(st, ramp(sp, .3, .7, .10, .34)), '#8d7a68'); col = tint(col, both(chip, ramp(sp, .35, .65, .55, .85)), '#a08c78'); col = tint(col, both(rim, ramp(sp, 0, .001, .55, .55)), '#fffaf0'); hs.append(('-', chip))
         if name in ('wood', 'bark'):
-            g1 = noise(scl(P0, (1.3, 26, 26)), 2.2, 6, .5).outputs['Fac']; ln = ramp(g1, .60, .66); col = mul(col, g1, .74, 1.14, .34, .64); col = tint(col, both(ln, ramp(sp, .3, .7, .25, .6)), '#3a2a24'); hs.append(('-', ln)); wr = ramp(noise(W, 7, 6).outputs['Fac'], .60, .70); col = tint(col, both(wr, ramp(sp, .3, .7, .04, .20)), '#e0c09a')
+            g1 = noise(scl(P0, (1.3, 26, 26)), 2.2, 6, .5).outputs['Fac']; ln = ramp(g1, .60, .66); col = mul(col, g1, .74, 1.14, .34, .64); col = tint(col, both(ln, ramp(sp, .3, .7, .25, .6)), '#3a2a24'); hs.append(('-', ln)); wr = ramp(noise(W, 7, 6).outputs['Fac'], .60, .70); col = tint(col, both(wr, ramp(sp, .3, .7, .04, .20)), '#d8a878')
         if name == 'ground': pb = ramp(vor(W, 15, 'F1'), .12, .24, 1, 0); pb = both(pb, ramp(noise(W, 2.2, 3).outputs['Fac'], .50, .62)); col = tint(col, both(pb, ramp(sp, .3, .7, .15, .5)), '#d8ccbc'); hs.append(('+', pb))
         if name in ('gold', 'metal'): ru = ramp(noise(W, 6.5, 8).outputs['Fac'], .54, .64); col = tint(col, both(ru, ramp(sp, .3, .7, .2, .6)), '#5f7a68' if name == 'gold' else '#7a5444')
-        if name in ('stone', 'wood', 'rock', 'pot', 'gold', 'metal'): col = tint(col, ramp(ge.outputs['Pointiness'], .53, .64, 0, .26), '#fff0d8'); col = tint(col, ramp(ge.outputs['Pointiness'], .485, .40, 0, .4), '#5a4640', 'MULTIPLY')
+        if name in ('stone', 'wood', 'rock', 'pot', 'gold', 'metal'): col = tint(col, ramp(ge.outputs['Pointiness'], .53, .64, 0, .26), '#fff0d8' if name != 'wood' else '#e6b98a'); col = tint(col, ramp(ge.outputs['Pointiness'], .485, .40, 0, .4), '#5a4640', 'MULTIPLY')
         tot = hs[0]
         for sg, v in hs[1:]: m = q.n('Math', operation='MULTIPLY_ADD'); q.l(v, m.inputs[0]); m.inputs[1].default_value = -.9 if sg == '-' else .8; q.l(tot, m.inputs[2]); tot = m.outputs[0]
         h = tot; bump = max(bump, .55)
@@ -450,7 +451,8 @@ def pine(x, y, z, h=2.6, lean=.5): # 風に押された低い松
     limb([(x, y, z-.2), (x+lean*.2, y, z+h*.35), (x+lean*.7, y, z+h*.7), (x+lean*1.3, y, z+h)], .12*h/2.6, .04, '#5d4c48', .06, 20, 11, .3)
     for k in range(5): t = .45+.13*k; foliage([(x+lean*(1.3*t)+R.normal(0, .10)+lean*.5*q, y+R.normal(0, .12), z+h*t+.05*q, .20*h/2.6) for q in np.linspace(-.6, 1.4, 6)], 900, .038, ('#3f5a50', '#62806a', '#93ab84'))
 def pass_(kind='storm'): # 峠の光
-    if kind == 'storm': sun((.62, .42, -.62), 3.0, '#e4e8ff', 3); sun((-.7, .25, -.35), 1.5, '#ffcf9c', 8); sun((.05, .9, -.4), 1.1, '#dcdcf0', 50); world('#5c668e', '#cdc3cf', 1.05)
+    if kind == 'storm' and RICH[0]: sun((.62, .50, -.60), 3.5, '#d4dcff', 1.2); sun((-.75, -.30, -.25), 1.2, '#ffc08c', 6); sun((.05, .9, -.4), .7, '#b8bce8', 50); world('#46528c', '#a29cc0', .95)
+    elif kind == 'storm': sun((.62, .42, -.62), 3.0, '#e4e8ff', 3); sun((-.7, .25, -.35), 1.5, '#ffcf9c', 8); sun((.05, .9, -.4), 1.1, '#dcdcf0', 50); world('#5c668e', '#cdc3cf', 1.05)
     elif kind == 'night': sun((-.45, .55, -.65), 2.2, '#b8c8ff', 1.5); sun((.05, .9, -.4), .6, '#9aa4d8', 50); world('#1e2a58', '#4a5690', .8)
     elif kind == 'dawn': sun((-.72, -.35, -.22), 4.2, '#ffc08a', 2); sun((.3, .8, -.5), 1.5, '#d8d0f0', 40); world('#7c94cc', '#ffd9b4', 1.2)
 
@@ -463,6 +465,9 @@ SHR = ('#35552f', '#6c9040', '#c6d47c')
 def shrub(x, y, z, r=.5, cols=SHR, fl=0, fc='#fffaf0', size=.055, n=None, flat=.8): # 低い茂み。葉を大きめに重ね、花をのせる
     C = [(x+R.normal(0, r*.5), y+R.normal(0, r*.38), z+r*flat*R.uniform(.12, .75), r*R.uniform(.28, .48)) for _ in range(9)]; foliage(C, n or int(5200*r*r+500), size, cols)
     for _ in range(fl): c = C[R.integers(9)]; a = R.uniform(-1.3, 1.3); flower((c[0]+math.sin(a)*c[3]*1.05, c[1]-math.cos(a)*c[3]*1.0, c[2]+c[3]*R.uniform(-.1, .85)), (math.sin(a)*.6, -.8, .55), R.uniform(.030, .046), fc)
+def broad(x, y, z, r=.4, cols=('#2f5232', '#5c8a40', '#b4cc70'), n=130, size=.12, fl=0, fc='#fffaf0'): # 大きい葉の茂み(第3章の薬草のような)
+    C = [(x+R.normal(0, r*.5), y+R.normal(0, r*.35), z+r*R.uniform(.15, .75), r*R.uniform(.35, .55)) for _ in range(8)]; foliage(C, int(n*(r/.4)**2)+30, size, cols); foliage(C, int(n*(r/.4)**2)+30, size*.6, cols)
+    for _ in range(fl): c = C[R.integers(8)]; a = R.uniform(-1.3, 1.3); flower((c[0]+math.sin(a)*c[3]*1.1, c[1]-math.cos(a)*c[3]*1.05, c[2]+c[3]*R.uniform(0, .9)), (math.sin(a)*.6, -.8, .55), R.uniform(.045, .065), fc)
 def spike(x, y, z, h=.4, col='#8f7fc0', n=9): # 穂の花(ラベンダーのような)
     for _ in range(n): a, b = x+R.normal(0, .10), y+R.normal(0, .08); H = h*R.uniform(.7, 1.15); t = np.linspace(.45, 1, 9); lx = R.normal(0, .05); foliage([(a+lx*u, b, z+H*u, .018) for u in t], 46, .014, (col, mix_hex(col, .25), mix_hex(col, .55)))
 def mix_hex(c, t): v = [int(c[i:i+2], 16) for i in (1, 3, 5)]; return '#%02x%02x%02x' % tuple(int(a+(255-a)*t) for a in v)

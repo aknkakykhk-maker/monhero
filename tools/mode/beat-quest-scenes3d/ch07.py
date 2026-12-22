@@ -1,13 +1,20 @@
 # 第7章 雷の峠。主役の素材は 六角の黒い石の柱・風に押された松・銅の輪の樋。嵐の空と宿の灯り。使い方は ch04_out.py と同じ
 from parts import *
-A = sys.argv[sys.argv.index('--')+1:]; NAME, SZ, SPP = A[0], int(A[1]), int(A[2]); WD = '#7c604c'; WL = '#a98568'; RED_ = '#b0483c'; INDIGO = '#3a4a78'; ST = ('#6d6c80', '#b8b2bc'); WHT = ('#c4c0c4', '#e6e2de', '#fbf8f0')
+A = sys.argv[sys.argv.index('--')+1:]; NAME, SZ, SPP = A[0], int(A[1]), int(A[2]); WD = '#7a5440'; WL = '#b0804e'; RED_ = '#b0483c'; INDIGO = '#3a4a78'; ST = ('#5c5a68', '#a49ca4'); WHT = ('#c4c0c4', '#e6e2de', '#fbf8f0')
 def gcol(path): # 岩まじりの山の土
     def f(x, y): n = fb((x*.5, y*.5, 0), 3); k = min(1, max(0, path(x, y)+n*.3)); g = mix('#4f5a4c', '#8a9470', min(1, max(0, .5+n*.9))); d = mix(PATH7[0], PATH7[1], min(1, max(0, .5+fb((x*1.3, y*1.3, 4), 3)*.8))); return g*(1-k)+d*k
     return f
-def land(zf, path, x0=-14, x1=14, y0=-8, y1=26, far=True):
-    terrain(zf, x0, x1, y0, y1, 220, 220, gcol(path)); [boulder(x, y, zf(x, y)+.02, R.uniform(.08, .3), BLK) for x, y in zip(R.uniform(-6, 6, 60), R.uniform(-4, 12, 60)) if path(x, y) < .1]; [tuft(x, y, zf(x, y)-.02, R.uniform(.5, 1.1), 10, ('#56684c', '#8a9a66', '#c4c898')) for x, y in zip(R.uniform(-6, 6, 190), R.uniform(-5, 11, 190)) if path(x, y) < .3]
-    if far: peaks()
-def peaks(y=70, z=-10, cols=('#5c5f7c', '#8386a2', '#b0aebf')): [rockgrid(lambda u, v, c=c: (c[0]+(u-.5)*c[1]*2, y+c[3]+4*math.sin(u*6), z+(c[2]+10)*v*max(.03, math.sin(math.pi*u)**.7*(.6+.3*abs(math.sin(u*8+c[0]))+.18*math.sin(u*19+c[0])))), 120, 50, 2.6, .10, cols, 'far') for c in ((-34, 30, 22, 0), (32, 34, 27, 6), (0, 46, 17, 26), (-70, 30, 26, 14), (74, 30, 24, 18))]
+MD = ('#3f5a3a', '#7a9450', '#c0c888'); BL2 = ('#45434e', '#777280', '#aaa2a4')
+def basalt(x, y, z, r=1.0, h=2.4, s=.32, cols=None, top=None, fall=.55, mossy=.4): columns(x, y, z, r, h, s, ('#3a3848', '#625e72', '#8c8590'), fall, mossy); GR.append((x, y, r))
+GR = [] # 石の柱のある所(草を生やさない)
+def puddle(x, y, z, r, rx=1.5, col=None): a = np.linspace(0, 6.2832, 34)[:-1]; q = R.uniform(0, 6); put('water', (np.r_[[(x, y, z)], np.c_[x+np.cos(a)*r*rx*(1+.16*np.sin(a*3+q)+.07*np.sin(a*7)), y+np.sin(a)*r*(1+.14*np.sin(a*2+1+q)), a*0+z]], [(0, i+1, (i+1) % 33+1) for i in range(33)]), '#3e4048' if col is None or NAME != 'night' else col)
+def pine(x, y, z, h=2.6, lean=.5): tree(x, y, z-.1, h*1.45, .10+.03*h, ('#2f4c3a', '#58784a', '#a4b878'), '#6d5a50', .95, 6500, .07, (lean, 0))
+def land(zf, path, x0=-14, x1=14, y0=-8, y1=26, far=True, n=2600):
+    terrain(zf, x0, x1, y0, y1, 300, 300, soil7(path)); verge(zf, path, n, y=(-5.5, 12), skip=None); crumbs(130, -3, 3, -5, 6, zf, BL2, lambda x, y: path(x, y) > .15, (.012, .05)); [boulder(x, y, zf(x, y)+.02, R.uniform(.12, .34), BL2) for x, y in zip(R.uniform(-6, 6, 26), R.uniform(-3, 11, 26)) if path(x, y) < .1]
+    for x, y in zip(R.uniform(-6, 6, 60), R.uniform(-3.2, 9, 60)):
+        if path(x, y) < -.1 and abs(x) > 1.8: (broad if R.random() < .45 else shrub)(x, y, zf(x, y)-.05, R.uniform(.26, .5), fl=int(R.integers(0, 12)), fc=('#f4eefc', '#c8b4e4', '#fff4e0')[R.integers(3)])
+    if far: hills([(-24, 50, 24, 9, 0), (26, 54, 26, 11, 0)], ('#46605a', '#6d8878', '#98a898')); peaks()
+def peaks(y=70, z=-10, cols=('#4c5068', '#74788c', '#a6a6b0')): [rockgrid(lambda u, v, c=c: (c[0]+(u-.5)*c[1]*2, y+c[3]+4*math.sin(u*6), z+(c[2]+10)*v*max(.03, math.sin(math.pi*u)**.7*(.6+.3*abs(math.sin(u*8+c[0]))+.18*math.sin(u*19+c[0])))), 190, 80, 2.2, .26, cols, 'far') for c in ((-34, 30, 22, 0), (32, 34, 27, 6), (0, 46, 17, 26), (-70, 30, 26, 14), (74, 30, 24, 18))]
 def slab(x, y, z, w, d, h=.2, rz=0, c=ST, tilt=(0, 0)): put('stone', prism(rough_poly(w, d, .05, .12), h, .035, 2), mix(c[0], c[-1], R.uniform(.1, .95)), T(x, y, z, tilt[0], tilt[1], rz), jit=.05)
 def steps(P, w=1.7, c=ST): # 上りの石段 P = [(x, y, z)…]
     for x, y, z in P: q = -w/2; 
@@ -17,13 +24,13 @@ def steps(P, w=1.7, c=ST): # 上りの石段 P = [(x, y, z)…]
 def post(x, y, z, h=1.1, r=.05): put('wood', tube([(x, y, z-.2), (x+R.normal(0, .03), y, z+h)], r, 9), WD, jit=.1)
 def ropes(P, sag=.18, col='#cdb48a'):
     for a, b in zip(P[:-1], P[1:]): t = np.linspace(0, 1, 14)[:, None]; a, b = np.array(a, float), np.array(b, float); L = a+(b-a)*t; L[:, 2] -= sag*np.sin(t[:, 0]*math.pi); put('wood', tube(L, .02, 6), col)
-def hut(M0, w=4.6, d=3.4, h=2.5, wins=(), door_=None, lit='#ffd48a', stone_=1.0, rcol=('#4f4a5c', '#8a8496')): # 峠の家: 下は黒い石積み・上は板・石を置いた板屋根
+def hut(M0, w=4.6, d=3.4, h=2.5, wins=(), door_=None, lit='#ffd48a', stone_=1.0, rcol=('#403c50', '#746e82')): # 峠の家: 下は黒い石積み・上は板・石を置いた板屋根
     M1 = M0@T(0, -d/2, 0); sd = [(M1, w), (M0@T(w/2, 0, 0, rz=X90), d), (M0@T(-w/2, 0, 0, rz=-X90), d)]
     for k, (Q, L) in enumerate(sd):
-        blocks(Q, L, stone_, BLK[1:], (.2, .46), .19, .10); x = -L/2
+        blocks(Q, L, stone_, ('#4c4a5a', '#8c8692'), (.2, .46), .19, .10); x = -L/2
         while x < L/2-.02:
             q = min(R.uniform(.17, .27), L/2-x)
-            if not (k == 0 and any(abs(x+q/2-u) < ww/2+.03 and True for u, z, ww, hh in wins) and False): put('wood', box(q-.012, .06, h-stone_, .012), mix('#6d5444', '#a07e62', R.random()), Q@T(x+q/2, 0, (h+stone_)/2, 0, R.normal(0, .004)), jit=.07)
+            if not (k == 0 and any(abs(x+q/2-u) < ww/2+.03 and True for u, z, ww, hh in wins) and False): put('wood', box(q-.012, .06, h-stone_, .012), mix('#74503a', '#b08458', R.random()), Q@T(x+q/2, 0, (h+stone_)/2, 0, R.normal(0, .004)), jit=.07)
             x += q
     for u, z, ww, hh in wins:
         W0 = M1@T(u, -.06, z); put('glow', box(ww, .03, hh, .01), lit, W0); [put('wood', box(ww+.18, .1, .085, .012), WD, W0@T(0, -.03, q*(hh/2+.03)), jit=.06) for q in (-1, 1)]; [put('wood', box(hh+.1, .1, .085, .012), WD, W0@T(q*(ww/2+.03), -.03, 0, ry=X90), jit=.06) for q in (-1, 1)]; put('wood', box(ww, .05, .035, .006), WD, W0@T(0, -.03, 0)); put('wood', box(hh, .05, .035, .006), WD, W0@T(0, -.03, 0, ry=X90))
@@ -36,9 +43,8 @@ def hut(M0, w=4.6, d=3.4, h=2.5, wins=(), door_=None, lit='#ffd48a', stone_=1.0,
         [boulder(*(M0@Vector((x, s_*(d/2+.2), ph-(d/2+.2)*math.tan(p)+.20)))[:], R.uniform(.10, .17), BLK) for x in np.arange(-w/2, w/2+.1, .62)]
     put('wood', box(w+.9, .2, .14, .02), WD, M0@T(0, 0, ph+.12), jit=.06); g = prism([(-d/2, 0), (d/2, 0), (0, d/2*math.tan(p))], w-.1); put('wood', g, '#7f6552', M0@T(-w/2+.05, 0, h, X90, 0, X90)); return M1
 # 1話 峠の入口: 石の柱のあいだを上る細い坂・目印の水差し
-MD = ('#58743c', '#93a854', '#d6da94'); BL2 = ('#4c4a50', '#7f7976', '#b4a898') # 山の草・日に焼けた岩
 def soil7(path): # 草の下地 → 土の道(わだち・小石)
-    def f(x, y): n = fb((x*.6, y*.6, 0), 4); k = min(1, max(0, (path(x, y)+n*.35-.15)*1.6)); g = mix('#4c5e34', '#87964e', min(1, max(0, .5+n*.9))); d = mix('#8d7862', '#cdb698', min(1, max(0, .52+fb((x*1.6, y*1.6, 4), 4)*.7))); return g*(1-k)+d*k
+    def f(x, y): n = fb((x*.6, y*.6, 0), 4); k = min(1, max(0, (path(x, y)+n*.35-.15)*1.6)); g = mix('#3c4c34', '#6d7e4c', min(1, max(0, .5+n*.9))); d = mix('#6d6266', '#aa9c98', min(1, max(0, .52+fb((x*1.6, y*1.6, 4), 4)*.7))); return g*(1-k)+d*k
     return f
 def verge(zf, path, n=2600, x=(-6.5, 6.5), y=(-5.5, 13), h=.2, skip=None): # 道の外を草でうめ、道のきわに丈の高い草と花
     P = []; Q = []
@@ -55,8 +61,8 @@ def drystone(P, zf, h=.42, n=2): # 道ばたの低い石積み
         while u < L[-1]-.1: w = R.uniform(.26, .52); x, y = np.interp(u+w/2, L, Q[:, 0]), np.interp(u+w/2, L, Q[:, 1]); i = min(58, np.searchsorted(L, u+w/2)); d = Q[i+1]-Q[i]; put('stone', prism(rough_poly(w*.98, R.uniform(.26, .36), .05, .1), h/n*R.uniform(.9, 1.15), .03, 2), mix(BL2[0], BL2[2], R.uniform(.25, .95)), T(x+R.normal(0, .02), y+R.normal(0, .02), zf(x, y)-.05+k*h/n, R.normal(0, .05), R.normal(0, .05), math.atan2(d[1], d[0])+R.normal(0, .06)), jit=.05); u += w
 # 1話 峠の入口: 石の柱のあいだを上る細い坂・目印の水差し
 def slope():
-    cx = lambda y: .15+.95*math.sin(y*.32+.2); zf = lambda x, y: .20*max(0, y+1)+.05*fb((x*.6, y*.6, 1), 3)+.24*max(0, abs(x-cx(y))-1.5); path = lambda x, y: 1.2-abs(x-cx(y))/(.95 if y < 1 else .72); terrain(zf, -13, 13, -8, 24, 300, 300, soil7(path)); hills([(-20, 58, 26, 13, 2), (20, 64, 30, 16, 2), (4, 84, 34, 8, 1)], ('#66806a', '#8ea286', '#b4c09c')); peaks(110, 2, ('#5f6c88', '#8490a8', '#b4b8c4'))
-    G = ((-3.7, 1.5, 1.35, 3.7), (3.9, 2.8, 1.35, 3.3), (-4.6, 5.4, 1.6, 4.9), (4.9, 7.0, 1.6, 4.6), (-2.7, 9.2, 1.2, 2.8), (3.3, 11.4, 1.2, 3.0), (-5.6, 10.6, 1.8, 5.2)); [columns(x, y, zf(x, y), r, h, .32) for x, y, r, h in G]; sk = lambda a, b: any(math.hypot(a-x, b-y) < r*.98 for x, y, r, h in G); verge(zf, path, 2900, skip=sk)
+    cx = lambda y: .15+.95*math.sin(y*.32+.2); zf = lambda x, y: .20*max(0, y+1)+.05*fb((x*.6, y*.6, 1), 3)+.24*max(0, abs(x-cx(y))-1.5); path = lambda x, y: 1.2-abs(x-cx(y))/(.95 if y < 1 else .72); terrain(zf, -13, 13, -8, 24, 300, 300, soil7(path)); hills([(-20, 58, 26, 13, 2), (20, 64, 30, 16, 2), (4, 84, 34, 8, 1)], ('#46605a', '#6d8878', '#98a898')); peaks(110, 2)
+    G = ((-3.7, 1.5, 1.35, 3.7), (3.9, 2.8, 1.35, 3.3), (-4.6, 5.4, 1.6, 4.9), (4.9, 7.0, 1.6, 4.6), (-2.7, 9.2, 1.2, 2.8), (3.3, 11.4, 1.2, 3.0), (-5.6, 10.6, 1.8, 5.2)); [basalt(x, y, zf(x, y), r, h, .32) for x, y, r, h in G]; sk = lambda a, b: any(math.hypot(a-x, b-y) < r*.98 for x, y, r, h in G); verge(zf, path, 2900, skip=sk)
     steps([(cx(y), y, zf(cx(y), y)+.05) for y in np.arange(1.0, 9.6, .80)], 1.6, ('#6e6866', '#b8ac9e')); drystone([(cx(-3.2)-1.35, -3.4, 0), (cx(-1.4)-1.3, -1.4, 0), (cx(.4)-1.3, .4, 0), (cx(2.2)-1.2, 2.2, 0), (cx(4.4)-1.2, 4.4, 0)], zf, .5, 2)
     boulder(-2.0, -1.5, zf(-2.0, -1.5)+.12, .60, BL2, (1.35, 1, .62), seed=4); boulder(-2.75, -.8, zf(-2.7, -.8)+.05, .38, BL2, seed=8); M0 = T(-2.0, -1.62, zf(-2.0, -1.5)+.47); put('pot', lathe([(.085, 0), (.14, .05), (.17, .16), (.148, .26), (.08, .34), (.07, .40), (.098, .445), (.08, .44), (.057, .38)], 40), '#c77a50', M0); a = np.linspace(-1.3, 1.3, 14); put('pot', tube(np.c_[.125+np.cos(a)*.11, a*0, .23+np.sin(a)*.14], .018, 8), '#c77a50', M0); [ring(r_, .008, z_, '#f0dcb0', 'pot', M0) for r_, z_ in ((.156, .11), (.150, .255))]
     P = [(cx(y)+1.42, y, zf(cx(y)+1.42, y)) for y in (-1.9, .3, 2.5, 4.7, 6.9)]; [post(*p, 1.05, .055) for p in P]; ropes([(a, b, c+.93) for a, b, c in P], .2)
@@ -64,10 +70,8 @@ def slope():
     ivy([(-3.2, .28, zf(-3.2, .3)), (-3.25, .26, zf(-3.2, .3)+1.3), (-3.0, .3, zf(-3.2, .3)+2.1)], 1700, .2); ivy([(3.5, 1.55, zf(3.5, 1.5)), (3.55, 1.5, zf(3.5, 1.5)+1.2)], 1200, .2)
     tree(4.7, .6, zf(4.7, .6)-.1, 6.0, .26, MD, '#7d6a58', .95, 15000, .085, (-1.3, 0)); [tree(x, y, zf(x, y)-.1, h, r, ('#3f5a3c', '#6c8a50', '#b4c480'), '#7d6a58', .9, 5200, .08, (l, 0)) for x, y, h, r, l in ((-2.3, 7.6, 3.4, .13, .4), (2.4, 9.4, 3.6, .14, -.4), (-1.6, 14, 4.0, .16, .3), (6.6, 13, 5, .2, 0))]
     crumbs(170, -1.6, 1.9, -5, 6, zf, BL2, lambda x, y: path(x, y) > .2, (.012, .05)); puddle(.55, -1.2, zf(.55, -1.2)+.006, .26, 1.7, '#5c5a5c'); puddle(-.25, .2, zf(-.25, .2)+.006, .14, 1.7, '#5c5a5c')
-    bolt([(7, 66, 37.5), (5.6, 66, 35.5), (7.6, 66, 34), (5.2, 66, 29), (6.4, 66, 27), (4.8, 66, 20)], .34); dapple(-4.6, -5.4, 6.2, 1.9, 22, 3600, .15); break_(); shoot(NAME, SZ, SPP, (0, -6.4, 1.9), 3.0, 54)
-def break_(): # 嵐の切れ間: 左前からの暖かい日と、青い影
-    sun((.60, .60, -.58), 5.2, '#fff0cc', .8); sun((-.5, .1, -.6), .8, '#c4d2f0', 40); sun((.05, .9, -.4), .7, '#dfe4f0', 50); world('#7f9cc8', '#dfe2e0', 1.0)
-def yard(): zf = lambda x, y: .05*fb((x*.6, y*.6, 1), 3)+.16*max(0, abs(x)-4.4)+.05*max(0, y-7); path = lambda x, y: 1.1-abs(x-.1*y)/3.2; land(zf, path); return zf
+    bolt([(7, 66, 37.5), (5.6, 66, 35.5), (7.6, 66, 34), (5.2, 66, 29), (6.4, 66, 27), (4.8, 66, 20)], .34); rain(300); pass_(); shoot(NAME, SZ, SPP, (0, -6.4, 1.9), 3.0, 54)
+def yard(): zf = lambda x, y: .05*fb((x*.6, y*.6, 1), 3)+.16*max(0, abs(x)-4.4)+.05*max(0, y-7); path = lambda x, y: 1.1-abs(x-.1*y)/2.3; land(zf, path); return zf
 def cushion(x, y, z, r, c): put('cloth', ball(r, 24, 14, (1.15, 1, .38)), c, T(x, y, z))
 # 2話 休みの茶屋: 裏向きののれん(無地)・縁台・大きな番傘・ぬれた敷物
 def tea():
@@ -118,7 +122,7 @@ def ravine(zb=-9, y0=.4, y1=6.6): # 手前と向こう岸のあいだの深い�
             for k in range(2): y = (a if s_ > 0 else b)+s_*k*.32+R.normal(0, .05); h = 6.75+R.uniform(-.8, .1)-k*R.uniform(.1, 1.6) if s_ > 0 else 7.3-k*R.uniform(.25, 2.2); put('stone', prism([(math.cos(q*math.pi/3)*.2, math.sin(q*math.pi/3)*.2) for q in range(6)], h, .02, 1), mix(BLK[0], BLK[1], R.uniform(0, .9)), T(x+.18*k, y, -7.1), jit=.05)
 # 4話 一本橋: 深い谷に渡した一本の丸太橋・向こう岸の白い岩・ところどころぬれた板
 def gorge():
-    zf = lambda x, y: .05*fb((x*.6, y*.6, 1), 3)+.12*max(0, abs(x)-2.6)-.02; path = lambda x, y: 1.25-abs(x)/.9; terrain(zf, -9, 9, -8, .5, 130, 80, gcol(path)); terrain(lambda x, y: zf(x, y)+.12*(y-6.4), -14, 14, 6.4, 26, 130, 100, gcol(path)); ravine(); peaks(); terrain(lambda x, y: -8+.4*fb((x*.4, y*.4, 0), 3), -20, 20, .5, 7, 60, 30, lambda x, y: L3('#8fa4b8'), 'water')
+    zf = lambda x, y: .05*fb((x*.6, y*.6, 1), 3)+.12*max(0, abs(x)-2.6)-.02; path = lambda x, y: 1.25-abs(x)/.9; zq = lambda x, y: zf(x, y)+.12*(y-6.4); terrain(zf, -9, 9, -8, .5, 200, 130, soil7(path)); terrain(zq, -14, 14, 6.4, 26, 180, 150, soil7(path)); verge(zf, path, 1500, y=(-5.4, .1)); verge(zq, path, 1500, y=(6.7, 13)); crumbs(90, -2, 2, -5, .2, zf, BL2, None, (.012, .05)); [(broad if k % 2 else shrub)(x, y, zf(x, y)-.05, q, fl=8, fc='#f4eefc') for k, (x, y, q) in enumerate(((-2.3, -.7, .42), (2.4, -1.3, .45), (-3.0, -2.2, .5), (3.3, -.2, .4), (-1.7, -.2, .28)))]; [shrub(x, y, zq(x, y)-.05, .5) for x, y in ((-1.6, 7.3), (3.9, 7.6), (-4.6, 7.5))]; hills([(-24, 50, 24, 9, 0), (26, 54, 26, 11, 0)], ('#46605a', '#6d8878', '#98a898')); ravine(); peaks(); terrain(lambda x, y: -8+.4*fb((x*.4, y*.4, 0), 3), -20, 20, .5, 7, 60, 30, lambda x, y: L3('#8fa4b8'), 'water')
     [limb([(x, -.3, .02), (x, 2.2, -.06), (x, 4.6, -.06), (x, 6.9, .05)], .13, .11, '#8a6c56', 0, 26, 14, .2) for x in (-.36, .36)]
     for i, y in enumerate(np.arange(-.15, 6.8, .235)): wet = math.sin(y*2.1) > .1; put('wood', box(1.15*R.uniform(.92, 1.06), .21, .06, .012), mix('#5d4a42', '#7a6050', R.random()) if wet else mix('#a5835f', '#cfa982', R.random()), T(R.normal(0, .02), y, .12-.05*math.sin(math.pi*max(0, min(1, y/6.8))), R.normal(0, .01), R.normal(0, .012), R.normal(0, .02)), jit=.07); (puddle(R.normal(0, .15), y, .156-.05*math.sin(math.pi*max(0, min(1, y/6.8))), .08, 3.2, '#aab4cc') if wet and i % 2 else None)
     for s_ in (-1, 1): P = [(s_*.72, y, .05) for y in (-.3, 1.9, 4.4, 6.8)]; [post(*p, 1.0, .055) for p in P]; ropes([(a, b, c+.95) for a, b, c in P], .16)
@@ -140,7 +144,7 @@ def bell_():
     P = [(x, .5, zf(x, .5)) for x in (-3.2, -1.95)]; [post(*p) for p in P]; ropes([(a, b, c+.95) for a, b, c in P]); bolt([(-15, 66, 46), (-13.4, 66, 40), (-15.6, 66, 37), (-13.6, 66, 31), (-14.6, 66, 25)], .4); rain(); pass_(); shoot(NAME, SZ, SPP, (0, -5.8, 1.7), 6.5, 55)
 # 5話 断崖の樋: 岩壁に沿う細い道と、空へ向かう樋
 def cliff():
-    zf = lambda x, y: .10*max(0, y)+.05*fb((x*.6, y*.6, 1), 3)-(9*min(1, max(0, (x-1.7-.10*y)/1.0)) if x > 1.7+.10*y else 0); path = lambda x, y: 1.3-abs(x-.2)/1.4; terrain(zf, -5, 9, -8, 22, 200, 200, gcol(path)); peaks(z=-26); terrain(lambda x, y: -15+1.2*fb((x*.05, y*.05, 2), 3), -150, 150, 18, 150, 80, 70, lambda x, y: mix('#5c6878', '#94a094', min(1, max(0, .5+fb((x*.07, y*.07, 0), 3)))), 'far')
+    zf = lambda x, y: .10*max(0, y)+.05*fb((x*.6, y*.6, 1), 3)-(9*min(1, max(0, (x-1.7-.10*y)/1.0)) if x > 1.7+.10*y else 0); path = lambda x, y: 1.3-abs(x-.2)/1.4; terrain(zf, -5, 9, -8, 22, 280, 280, soil7(path)); verge(zf, path, 1500, x=(-1.9, 2.6), y=(-5.2, 13)); [(broad if k % 2 else shrub)(x, y, zf(x, y)-.05, q, fl=8, fc='#f4eefc') for k, (x, y, q) in enumerate(((1.45, -1.2, .26), (-1.7, .9, .32), (1.6, 2.0, .28), (-1.6, 3.6, .3), (1.9, 4.9, .3), (-1.75, -2.2, .34)))]; crumbs(110, -1.2, 1.6, -5, 7, zf, BL2, None, (.012, .05)); peaks(z=-26); terrain(lambda x, y: -15+1.2*fb((x*.05, y*.05, 2), 3), -150, 150, 18, 150, 80, 70, lambda x, y: mix('#5c6878', '#94a094', min(1, max(0, .5+fb((x*.07, y*.07, 0), 3)))), 'far')
     for y in np.arange(-4, 17, .36): # 左の六角の石の壁
         for k in range(3): x = -2.3-.10*y*.0-k*.34+.35*math.sin(y*.5)+R.normal(0, .06); h = 2.2+k*1.9+1.2*math.sin(y*.37+1)+R.uniform(-.7, .7); put('stone', prism([(math.cos(q*math.pi/3)*.205, math.sin(q*math.pi/3)*.205) for q in range(6)], h+.5, .02, 2), mix(BLK[0], BLK[2] if R.random() < .2 else BLK[1], R.uniform(.05, .95)), T(x, y+.18*(k % 2), zf(-1.5, y)-.4), jit=.05); (moss(x, y, zf(-1.5, y)+h+.1, .2, 70, ('#5a6a48', '#8a9a66', '#bcc490')) if R.random() < .3 else None)
     trough([(-1.55, -3.6, 1.0), (-1.45, 0, 1.45), (-1.2, 4, 2.3), (-.9, 8, 3.8), (-.4, 12, 6.4), (.6, 16, 10.5)], .30, leg=True, zf=lambda x, y: zf(-1.2, y)); P = [(1.55+.10*y, y, zf(1.45+.10*y, y)) for y in (-2.6, .2, 3.0, 5.8, 8.6)]; [post(*p) for p in P]; ropes([(a, b, c+.95) for a, b, c in P]); [slab(R.uniform(-.8, 1.0), y, zf(0, y)-.05, .8, .6, .12, R.uniform(-.4, .4)) for y in np.arange(-3.4, 9, .7)]; [puddle(x, y, zf(x, y)+.02, r) for x, y, r in ((.6, -1.6, .3), (0, 1.2, .26))]
@@ -168,7 +172,7 @@ def flag7(x, y, z, h=3.2, w=1.5): # 風と反対、空の方へ引かれて張�
     put('cloth', (np.array(V), [(j*n+i, j*n+i+1, (j+1)*n+i+1, (j+1)*n+i) for j in range(19) for i in range(n-1)]), np.array(C))
 # 7話 稜線: 黒い旗の列・風よけの板
 def ridge():
-    cx = lambda y: .8*math.sin(y*.25+.4); zf = lambda x, y: .11*max(0, y)+.05*fb((x*.6, y*.6, 1), 3)-1.1*max(0, abs(x-cx(y))-1.9)**1.2; path = lambda x, y: 1.25-abs(x-cx(y))/.75; terrain(lambda x, y: max(zf(x, y), -12)-max(0, y-20)**2*.2, -16, 16, -8, 26, 230, 200, gcol(path)); peaks(z=-24); terrain(lambda x, y: -15+1.2*fb((x*.05, y*.05, 2), 3), -150, 150, 18, 150, 80, 70, lambda x, y: mix('#5c6878', '#94a094', min(1, max(0, .5+fb((x*.07, y*.07, 0), 3)))), 'far'); [boulder(cx(y)+s_*R.uniform(1.2, 2.2), y, zf(cx(y)+s_*1.6, y)+.05, R.uniform(.2, .55), BLK) for y in np.arange(-3.4, 14, 1.1) for s_ in (-1, 1) if R.random() < .7]; [tuft(cx(y)+R.choice([-1, 1])*R.uniform(.8, 2.2), y, zf(cx(y)+1.4, y), .9, 10, ('#56684c', '#8a9a66', '#c4c898')) for y in R.uniform(-4, 12, 90)]
+    cx = lambda y: .8*math.sin(y*.25+.4); zf = lambda x, y: .11*max(0, y)+.05*fb((x*.6, y*.6, 1), 3)-1.1*max(0, abs(x-cx(y))-1.9)**1.2; path = lambda x, y: 1.25-abs(x-cx(y))/.75; terrain(lambda x, y: max(zf(x, y), -12)-max(0, y-20)**2*.2, -16, 16, -8, 26, 300, 280, soil7(path)); verge(zf, path, 1900, x=(-3.6, 3.6), y=(-5.2, 14)); [(broad if k % 2 else shrub)(cx(y)+q*1.5, y, zf(cx(y)+q*1.5, y)-.05, .3, fl=8, fc='#c8b4e4') for k, (q, y) in enumerate(((-1, -1.6), (1, -.4), (-1, .6), (1, 3.2), (-1, 5.8), (1, 7.8)))]; peaks(z=-24); terrain(lambda x, y: -15+1.2*fb((x*.05, y*.05, 2), 3), -150, 150, 18, 150, 80, 70, lambda x, y: mix('#5c6878', '#94a094', min(1, max(0, .5+fb((x*.07, y*.07, 0), 3)))), 'far'); [boulder(cx(y)+s_*R.uniform(1.2, 2.2), y, zf(cx(y)+s_*1.6, y)+.05, R.uniform(.2, .55), BLK) for y in np.arange(-3.4, 14, 1.1) for s_ in (-1, 1) if R.random() < .7]; [tuft(cx(y)+R.choice([-1, 1])*R.uniform(.8, 2.2), y, zf(cx(y)+1.4, y), .9, 10, ('#56684c', '#8a9a66', '#c4c898')) for y in R.uniform(-4, 12, 90)]
     for y, s_, h in ((1.6, -1, 3.3), (4.6, 1, 3.4), (7.6, -1, 3.4), (10.6, 1, 3.4), (13.6, -1, 3.4)): x = cx(y)+s_*1.45; flag7(x, y, zf(x, y), h, 1.7)
     M0 = T(1.95, 1.1, zf(1.7, 1.1)-.1, 0, 0, -.35); [put('wood', box(1.25+R.uniform(-.1, .1), .21, .05, .01), mix('#6d5444', '#a07e62', R.random()), M0@T(-.75+i*.22, 0, .62, 0, X90)@T(rx=X90), jit=.08) for i in range(8)]; [put('wood', box(1.8, .07, .1, .01), WD, M0@T(0, .06, z), jit=.08) for z in (.35, .95)]; steps([(cx(y), y, zf(cx(y), y)+.03) for y in np.arange(4.2, 12, .9)], 1.3); basalt(-3.0, 4.6, zf(-2.2, 4.6)-1.0, 1.0, 2.6, .32); rain(200); pass_(); shoot(NAME, SZ, SPP, (0, -6.2, 1.8), 6.0, 55)
 # 7話 送り樋の根もと: 空へのびる太い樋・白紙の荷札の木箱
@@ -184,8 +188,8 @@ def chute():
 # 8話 黒い台: 刻みのある黒い石の台・名前のない荷札・空への線
 def dais():
     zf = lambda x, y: .05*fb((x*.6, y*.6, 1), 3)+.15*max(0, abs(x)-3.8)+.04*max(0, y-6); path = lambda x, y: 1.3-math.hypot(x/3.6, (y-3)/4.2); land(zf, path); DK = ('#2e2c3c', '#565268')
-    for k, (r, z) in enumerate(((2.5, 0), (1.95, .28), (1.4, .56))): [put('stone', prism([(math.cos(a)*r, math.sin(a)*r*.86), (math.cos(a+.5236)*r, math.sin(a+.5236)*r*.86), (math.cos(a+.5236)*r*.35, math.sin(a+.5236)*r*.3), (math.cos(a)*r*.35, math.sin(a)*r*.3)], .29, .025, 2), mix(DK[0], DK[1], R.uniform(.1, .9)), T(.1, 3.7, z), jit=.04) for a in np.arange(12)*.5236]
-    put('stone', prism([(math.cos(a)*.95, math.sin(a)*.8) for a in np.arange(6)*1.0472], .75, .04, 2), DK[0], T(.1, 3.7, .84)); put('stone', prism([(math.cos(a)*1.12, math.sin(a)*.94) for a in np.arange(6)*1.0472], .14, .03, 2), DK[1], T(.1, 3.7, 1.58)); [put('gold', box(.026, .03, .30, .004), '#c8a060', T(-.27+i*.093, 2.995, 1.22)) for i in range(9)]
+    for k, (r, z) in enumerate(((2.5, 0), (1.95, .28), (1.4, .56))): [put('cloth', prism([(math.cos(a)*r, math.sin(a)*r*.86), (math.cos(a+.5236)*r, math.sin(a+.5236)*r*.86), (math.cos(a+.5236)*r*.35, math.sin(a+.5236)*r*.3), (math.cos(a)*r*.35, math.sin(a)*r*.3)], .29, .025, 2), mix(DK[0], DK[1], R.uniform(.1, .9)), T(.1, 3.7, z), jit=.04) for a in np.arange(12)*.5236]
+    put('cloth', prism([(math.cos(a)*.95, math.sin(a)*.8) for a in np.arange(6)*1.0472], .75, .04, 2), DK[0], T(.1, 3.7, .84)); put('cloth', prism([(math.cos(a)*1.12, math.sin(a)*.94) for a in np.arange(6)*1.0472], .14, .03, 2), DK[1], T(.1, 3.7, 1.58)); [put('gold', box(.026, .03, .30, .004), '#c8a060', T(-.27+i*.093, 2.995, 1.22)) for i in range(9)]
     [put('cloth', prism([(-.075, -.15), (.075, -.15), (.075, .11), (.03, .15), (-.03, .15), (-.075, .11)], .008), '#f6ecd2', T(x, y, 1.73+.004*k, 0, 0, R.uniform(-.6, .6))) for k, (x, y) in enumerate(zip(R.uniform(-.65, .8, 16), R.uniform(3.1, 4.0, 16)))]
     for s_ in (-1, 1): put('fire', tube([(.1+s_*.3, 4.1, 1.7), (.1+s_*.5, 5.2, 5), (.1+s_*1.6, 8, 12), (.1+s_*4, 14, 24)], [.03, .025, .02, .02], 6), mix('#8fc4ff', '#8fc4ff', 0)*.55); basalt(s_*3.9, 3.4, zf(s_*3.9, 3.4), .8, 2.2, .3)
     flag7(-2.9, 5.6, zf(-2.9, 5.6), 3.5, 1.5); flag7(3.0, 6.2, zf(3, 6.2), 3.4, 1.5); [basalt(x, y, zf(x, y), r, h, .32) for x, y, r, h in ((-5.4, 7.2, 1.6, 4.4), (5.8, 7.6, 1.6, 4.6))]; [slab(x, y, zf(x, y)-.04, .8, .6, .11, R.uniform(-.3, .3), ('#565468', '#9a94a4')) for x in (-.6, .2, 1.0) for y in (-2.6, -1.9, -1.2, -.5, .2)]; point((.1, 2.6, 2.4), .4, 40, '#a8ccff'); rain(180); pass_(); shoot(NAME, SZ, SPP, (0, -5.8, 1.85), 3.0, 54)
@@ -224,5 +228,6 @@ def dawn():
     [basalt(x, y, -.2, r, h, .32) for x, y, r, h in ((-3.9, 1.2, 1.3, 3.2), (4.3, 1.4, 1.2, 2.4), (-2.6, 2.9, .8, 1.0))]; pine(3.0, 1.5, 0, 2.7, -.6); P = [(x, 1.7, zf(x, 1.6)) for x in (-1.7, -.3, 1.1, 2.4)]; [post(*p) for p in P]; ropes([(a, b, c+.95) for a, b, c in P]); [slab(x, y, zf(x, y)-.04, .85, .6, .11, R.uniform(-.3, .3)) for x, y in ((.2, -3.0), (.4, -2.2), (0, -1.4), (.4, -.6), (.2, .3))]; [tuft(x, y, zf(x, y), .9, 12, ('#56684c', '#a0a470', '#e0cc98')) for x, y in zip(R.uniform(-4, 4, 60), R.uniform(-4, 1.6, 60)) if abs(x-.3) > 1]; pass_('dawn'); area((0, -7, 3), (0, 0, .6), 3, 90, '#ffd8b8'); shoot(NAME, SZ, SPP, (0, -5.8, 2.3), -4.0, 54)
 def road(): # 地図の足もと: 黒い石のかけらと山の土
     zf = lambda x, y: .06*fb((x*.8, y*.8, 1), 3); path = lambda x, y: 1.2-abs(y+2.2-.3*math.sin(x*.7))/2.6; terrain(zf, -12, 12, -7, 14, 260, 220, gcol(path)); cobbles(-9, 9, -6, 2.6, .62, ('#6d6c80', '#a8a2ae'), zf=zf, mask=lambda x, y: fb((x*.6, y*.6, 6), 3) > .02, thick=.06); [boulder(x, y, zf(x, y), R.uniform(.05, .16), BLK) for x, y in zip(R.uniform(-7, 7, 70), R.uniform(-4.5, 5, 70))]; [tuft(x, y, zf(x, y), .7, 9, ('#56684c', '#8a9a66', '#c4c898')) for x, y in zip(R.uniform(-7, 7, 26), R.uniform(-3, 4, 26))]; pass_(); shoot(NAME, SZ, SPP, (0, -7.6, 2.6), -20, 52)
-DTL = ('slope',) # 描き込みを足した場面
-setup({'night': ('#3a4678', 14, 110, .5), 'dawn': ('#f0cfc0', 45, 190, .55), 'inn': ('#c8c0c8', 40, 90, .2)}.get(NAME, ('#b4c2d4', 24, 190, .55) if NAME in DTL else ('#a9a8c2', 13, 110, .55)), glow=1.15, rich=NAME in DTL); {'slope': slope, 'tea': tea, 'shelter': shelter, 'inn': inn, 'path': path_, 'gorge': gorge, 'bell': bell_, 'cliff': cliff, 'wood': wood, 'ridge': ridge, 'chute': chute, 'dais': dais, 'summit': summit, 'doorstep': doorstep, 'cargo': cargo, 'night': night, 'dawn': dawn, 'road': road}[NAME]()
+DTL = ('slope tea shelter inn path gorge bell cliff wood ridge chute dais summit doorstep cargo night dawn road').split() # 描き込みを足した場面
+CHIP[0] = .640
+setup({'night': ('#3a4678', 14, 110, .5), 'dawn': ('#f0cfc0', 45, 190, .55), 'inn': ('#c8c0c8', 40, 90, .2)}.get(NAME, ('#8088b0', 18, 170, .55) if NAME in DTL else ('#a9a8c2', 13, 110, .55)), glow=1.15, rich=NAME in DTL); {'slope': slope, 'tea': tea, 'shelter': shelter, 'inn': inn, 'path': path_, 'gorge': gorge, 'bell': bell_, 'cliff': cliff, 'wood': wood, 'ridge': ridge, 'chute': chute, 'dais': dais, 'summit': summit, 'doorstep': doorstep, 'cargo': cargo, 'night': night, 'dawn': dawn, 'road': road}[NAME]()

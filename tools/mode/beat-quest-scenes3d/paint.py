@@ -27,6 +27,8 @@ TG = [float(v) for v in sys.argv[6].split(',')] if len(sys.argv) > 6 else None #
 if TG:
     for _ in range(4): m = np.clip(p, 0, 1).mean(); p = np.clip(p, 1e-4, 1.3)**(np.log(TG[0])/np.log(m))
     q = np.clip(p, 0, 1); sat = ((q.max(2)-q.min(2))/(q.max(2)+1e-6)).mean(); y = p.mean(2, keepdims=True); p = y+(p-y)*np.clip(TG[1]/sat, .6, 1.5)
+CT = float(os.environ.get('CT', 0)) # 部屋: 明るい所と暗い所の差をつけ、四すみを少し落とす
+if CT: y = np.clip(p, 0, 1).mean(2, keepdims=True); m0 = y.mean(); y2 = np.clip(m0+(y-m0)*(1+CT), 0, 1)**1.0; p = p*(y2+.02)/(y+.02); vy, vx = np.mgrid[-1:1:H*1j, -1:1:W*1j]; p = p*(1-.34*CT*np.clip((vx**2*.8+vy**2)-.35, 0, 1.3))[..., None]
 g = rg.normal(0, 1, (H, W, 1)).astype(np.float32); g = cv2.GaussianBlur(g, (0, 0), .8)[..., None]; p = p*(1+.02*g/g.std()*.55); p = np.clip(p, 0, 1)
 from PIL import Image
 im = Image.fromarray((p[..., ::-1]*255+.5).astype(np.uint8)); im = im.resize((1080, 1080), Image.LANCZOS) if DT and W > 1080 else im; im.save(sys.argv[3], quality=84, method=6)
