@@ -602,16 +602,30 @@ const Audio_ = (() => {
   // sceneBgm … 場面の曲として読む(BGM_LONG_SEC より長ければ丸ごと広げず、区切って鳴らす側へ回す)
   // rhythm … モンヒロビートの試聴として読む(メモリの少ない端末では短めの曲も区切る・rhythmLongSec)
   // 音の中身を取りに行く(2026-12-22 総点検 5番)。返事が来ないまま待ち続けると、同じ音の次の取り寄せもそれに相乗りして永久に止まるので、
-  // 返事(見出し)は20秒、そのあとの中身は90秒で打ち切って失敗にする。届いている途中の遅い電波は90秒まで待つ
-  const AUDIO_REPLY_MS = 20000, AUDIO_BODY_MS = 90000;
+  // 「何も届かないまま20秒」で打ち切って失敗にする。少しずつでも届いている間は、遅い電波でも切らない(全体の時間では切らない・ミハリ2の指摘)
+  const AUDIO_STALL_MS = 20000;
   const fetchAudioBytes = async (url) => {
     const ac = typeof AbortController === 'function' ? new AbortController() : null;
-    let timer = ac ? setTimeout(() => ac.abort(), AUDIO_REPLY_MS) : 0;
+    let timer = 0;
+    const alive = () => { clearTimeout(timer); if (ac) timer = setTimeout(() => ac.abort(), AUDIO_STALL_MS); };
+    alive();
     try {
       const res = await fetch(audioUrlWithKey(url), ac ? { cache: 'force-cache', signal: ac.signal } : { cache: 'force-cache' });
       if (!res.ok) throw new Error(`audio fetch failed: ${res.status}`);
-      if (ac) { clearTimeout(timer); timer = setTimeout(() => ac.abort(), AUDIO_BODY_MS); }
-      return await res.arrayBuffer();
+      const reader = ac && res.body && typeof res.body.getReader === 'function' ? res.body.getReader() : null;
+      // 届き方を見られない端末では、中身が届き終わるまで切らずに待つ(8秒の窓から戻れる)
+      if (!reader) { clearTimeout(timer); return await res.arrayBuffer(); }
+      // 置き場は1つだけ作り、届いた分を書き足す(細切れをためてからつなぐと、終わりに2曲ぶんのメモリが要る)
+      const size = Number(res.headers && res.headers.get && res.headers.get('content-length'));
+      let buf = new Uint8Array(size > 0 ? size : 1048576), n = 0;
+      for (;;) {
+        alive();
+        const { done, value } = await reader.read();
+        if (done) break;
+        if (n + value.length > buf.length) { const more = new Uint8Array(Math.max(buf.length * 2, n + value.length)); more.set(buf.subarray(0, n)); buf = more; }
+        buf.set(value, n); n += value.length;
+      }
+      return n === buf.length ? buf.buffer : buf.slice(0, n).buffer;
     } finally { clearTimeout(timer); }
   };
   const loadBuffer = (key, data = null, sceneBgm = false, rhythm = false) => {

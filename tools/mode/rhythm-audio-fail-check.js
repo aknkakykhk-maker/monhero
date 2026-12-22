@@ -10,6 +10,7 @@
 //   ③ 返事なし: ポーズで窓が出る・押さなくても8秒で出る・音が届けば窓が閉じて自分で始まる
 //   ④ 返事なしのまま戻れる。あとから音が届いても曲は始まらない
 //   ⑤ ふつうの電波では窓が出ない
+//   ⑥ 取り寄せの打ち切りは「何も届かないまま」の時間だけ。遅くても届き続けていれば切らない(本物の関数を、遅い・止まる・返事なしのサーバーで試す)
 'use strict';
 const path = require('path'), fs = require('fs');
 const ROOT = path.resolve(__dirname, '../..');
@@ -22,7 +23,26 @@ const seed = `(() => { const put = (k, v) => { if (localStorage.getItem(k) === n
   put('mh_breeder_name', 'テスト'); put('mh_breeder_icon', 'Mocchi'); put('mh_onboarded', true); put('mh_tutorial_seen_v1', true); put('mh_battle_tutorial_seen_v1', true); put('mh_battle_tutorial_guide_shown_v1', true);
   put('mh_rhythm_tutorial_seen_v1', true); put('mh_quick_rhythm_intro_seen_v1', true); put('mh_quick_rhythm_bg_seen_v1', true); put('mh_rhythm_hell_story_seen_v1', true);
   put('mh_rhythm_owned_songs_v1', ['${SONG}', '${SONG_B}', '${SONG_C}']); window.__mhSupabaseStubbed = true; })()`;
+// ⑥ 14-audio.jsx の fetchAudioBytes を切り出し、待つ長さだけ短くして試す
+const stallCheck = () => new Promise((resolve) => {
+  const src = fs.readFileSync(path.join(ROOT, 'monster-hero/src/parts/14-audio.jsx'), 'utf8');
+  const from = src.indexOf('  const AUDIO_STALL_MS = 20000;'), to = src.indexOf('  const loadBuffer = (key', from);
+  if (from < 0 || to < 0) { ok('⑥ 取り寄せの関数を切り出せる(20秒)', false); resolve(); return; }
+  const get = new Function('audioUrlWithKey', `${src.slice(from, to).replace('20000', '250')};return fetchAudioBytes;`);
+  const data = Buffer.alloc(300000, 7); for (let i = 0; i < data.length; i += 97) data[i] = i % 251;
+  const srv = require('http').createServer((q, a) => {
+    const kind = q.url.slice(1); if (kind === 'hang') return;
+    a.writeHead(200, kind === 'nolen' ? {} : { 'content-length': data.length }); if (kind === 'nolen') { a.end(data); return; }
+    let i = 0; const t = setInterval(() => { if (kind === 'stop' && i >= 3) return; a.write(data.subarray(i * 30000, (i + 1) * 30000)); i++; if (i === 10) { clearInterval(t); a.end(); } }, 90); a.on('close', () => clearInterval(t));
+  }).listen(0, async () => {
+    const f = get((u) => `http://127.0.0.1:${srv.address().port}/${u}`), run = async (u) => { try { return Buffer.from(await f(u)).equals(data) ? '全部届いた' : '中身が違う'; } catch (e) { return '打ち切り'; } };
+    const [slow, nolen, stop, hang] = await Promise.all(['slow', 'nolen', 'stop', 'hang'].map(run));
+    ok('⑥ 遅くても届き続けていれば切らない', slow === '全部届いた', slow); ok('⑥ 大きさの分からない返事も全部受け取る', nolen === '全部届いた', nolen);
+    ok('⑥ 途中で止まった・返事が来ない時は打ち切る', stop === '打ち切り' && hang === '打ち切り', `${stop}・${hang}`); srv.closeAllConnections(); srv.close(resolve);
+  });
+});
 (async () => {
+  await stallCheck();
   const browser = await chromium.launch({ executablePath: fs.existsSync('/opt/pw-browsers/chromium') ? '/opt/pw-browsers/chromium' : undefined, args: ['--autoplay-policy=no-user-gesture-required'] });
   try {
     const context = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: SHOT ? 2 : 1 });
