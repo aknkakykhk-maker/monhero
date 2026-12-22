@@ -16925,11 +16925,11 @@ const rhythmBuildCanvasRenderer=()=>{
   // 月蝕の板を、演奏中に初めて出る前に焼く(2026-12-22)。
   // ・曲の前(準備の1コマ描きで大きさと設定が決まってから READY〜1 の間): 早く要る順に、1コマ PLATE_SLICE_MS ずつ PLATE_START_BYTES まで。
   //   横向きは板が幅広で全部だと約34MB になるので、始まりのメモリの山を増やさないよう上限を置く(縦向きはほぼ全部がこの中に収まる)
-  // ・曲の中: 残りを、要る時刻の PLATE_AHEAD_MS 前から1コマ1枚ずつ(要る瞬間に何枚も重ならない)
+  // ・曲の中: 残りを、要る時刻の PLATE_AHEAD_MS 前から PLATE_EVERY コマに1枚ずつ(要る瞬間に何枚も重ならない)。1秒前まで残っていたら毎コマ1枚
   // 画面の幅が変わったら(端末を回した)数え直す
-  const PLATE_SLICE_MS=3,PLATE_PAST_LINE=1.06,PLATE_START_BYTES=12*1024*1024,PLATE_AHEAD_MS=8000;
+  const PLATE_SLICE_MS=3,PLATE_PAST_LINE=1.06,PLATE_START_BYTES=12*1024*1024,PLATE_AHEAD_MS=8000,PLATE_EVERY=3;
   // plateBaked … 焼いた数 / plateTold … そのうち先に焼いた数。差が「出た瞬間に焼いた数」
-  let plateNotes=null,plateWidth=0,plateQueue=[],plateBytes=0,plateRaf=0,plateClock=null,plateBaked=0,plateTold=0,platePlanned=0,plateBefore=0;
+  let plateNotes=null,plateWidth=0,plateQueue=[],plateBytes=0,plateRaf=0,plateClock=null,plateFrame=0,plateBaked=0,plateTold=0,platePlanned=0,plateBefore=0;
   const nowPerf=()=>typeof performance!=='undefined'&&performance.now?performance.now():Date.now();
   const stopPlates=()=>{
     plateNotes=null;plateQueue=[];plateWidth=plateBytes=plateBaked=plateTold=platePlanned=plateBefore=0;plateClock=null;
@@ -19697,7 +19697,7 @@ const rhythmBuildCanvasRenderer=()=>{
       if(plateNotes){
         if(plateWidth!==cssW)planPlates();
         if(Number.isFinite(options.visualTime))plateClock=options.visualTime;
-        if(plateQueue.length&&plateClock!==null&&!ctx.lost&&plateQueue[0].t-plateClock<PLATE_AHEAD_MS)bakeNextPlate();
+        if(plateQueue.length&&plateClock!==null&&!ctx.lost){const left=plateQueue[0].t-plateClock;if(left<1000||(left<PLATE_AHEAD_MS&&++plateFrame%PLATE_EVERY===0))bakeNextPlate();}
       }
       return true;
     },
