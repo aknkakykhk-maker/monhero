@@ -14879,6 +14879,8 @@ const rhythmEclipseProjection=()=>{
     const x=v.shiftX,y=v.shiftY+slope*panX,d=v.depth;
     return 'matrix3d('+[1,slope,0,0,x*r,1+y*r,0,d*r,0,0,1,0,x*q,y*q-slope*width*.5,0,1+d*q].join(',')+')';
   };
+  // matrix と同じ投影を、数字のまま渡す(SINGULARITY が道ごと動かす行列と掛け合わせる)。並びは [2列目x,2列目y,2列目w,4列目x,4列目y,4列目w]
+  const box=[0,0,0,0,0,0],cells=air=>{const top=air?sky0:0,bottom=air?skyFront:front,span=Math.max(1e-6,bottom-top),q=bottom/span,r=-1/span;box[0]=v.shiftX*r;box[1]=1+v.shiftY*r;box[2]=v.depth*r;box[3]=v.shiftX*q;box[4]=v.shiftY*q;box[5]=1+v.depth*q;return box;};
   // 画面外まで伸びる帯で分母が0になるのを防ぐ。GPUの頂点も同じ範囲。
   const distance=y=>Math.max(-2.3,Math.min(1.08,1-y*v.invFront));
   const head=(point,groundY)=>{
@@ -14916,7 +14918,7 @@ const rhythmEclipseProjection=()=>{
     const k=1/(1+v.depth*q),px=(x+v.shiftX*q)*k,py=(y+v.shiftY*q)*k;
     if(first)ctx.moveTo(px,py);else ctx.lineTo(px,py);
   };
-  return Object.assign(v,{update,matrix,distance,row,geometry,panels,vertex});
+  return Object.assign(v,{cells,update,matrix,distance,row,geometry,panels,vertex});
 };
 
 const rhythmEclipseCamera=(notes,{tilt=true,view=false}={})=>{
@@ -14992,21 +14994,23 @@ const RHYTHM_SINGULARITY_LEVELS=Object.freeze({
 });
 // ノーツの速さ10(道の時間0.8秒)でも読めるようにする決まり: 1回転のあと、まっすぐな道でノーツが見えている時間 / 叩く前の0.2秒に押す場所が動いてよい量(縦・横。指1本ぶん)
 const RHYTHM_SINGULARITY_UPRIGHT_MS=450;
-const RHYTHM_SINGULARITY_PRESS=Object.freeze({ms:200,shapes:Object.freeze([Object.freeze({w:390,h:797,lift:.25,max:36}),Object.freeze({w:844,h:390,lift:.39,max:44})])});
+const RHYTHM_SINGULARITY_PRESS=Object.freeze({ms:200,shapes:Object.freeze([Object.freeze({w:390,h:797,lift:.25,max:40}),Object.freeze({w:844,h:390,lift:.39,max:50})])});
 // 姿勢: roll=傾き(度) zoom=寄り引き pitch=上から(-)⇔低い位置(+) pan=奥の左右 slope=坂(線だけ斜め) slide=横すべり(画面の幅の割合) thin=道の幅の倍率
-const RHYTHM_SINGULARITY_CHANNELS=Object.freeze(['roll','zoom','pitch','pan','slope','slide','thin']);
-const RHYTHM_SINGULARITY_HOME=Object.freeze({roll:0,zoom:1,pitch:0,pan:0,slope:0,slide:0,thin:1});
+// tall=道の高さの倍率 / 見せ場(ノーツの無い所)だけで使う: spin=回る(度) lift=上下(画面の高さの割合・下が+) fly=横へ飛ぶ(幅の割合) flip=横の裏返り(1〜-1) split=左右に割れる(0〜1) dark=背景を暗く(0〜1)
+const RHYTHM_SINGULARITY_CHANNELS=Object.freeze(['roll','zoom','pitch','pan','slope','slide','thin','tall','lift','dark']);
+const RHYTHM_SINGULARITY_TOP_ONLY=Object.freeze(['spin','fly','flip','split']);
+const RHYTHM_SINGULARITY_HOME=Object.freeze({roll:0,zoom:1,pitch:0,pan:0,slope:0,slide:0,thin:1,tall:1,lift:0,dark:0,spin:0,fly:0,flip:1,split:0});
 // 姿勢 → 画面の行列 [a,b,c,d,e,f]。判定線の両端が画面の下へ、端のレーン(地上・空中)の押す場所が画面の横へ出ないように、傾きと横すべりをなめらかに抑える
 // (縦は空中の端・横は判定線の端で効く)。lift = 空中の線の高さ(画面の高さの割合)
-const rhythmSingularitySoft=(v,cap)=>cap<=0?0:v/Math.pow(1+Math.pow(Math.abs(v)/cap,8),.125);
+const rhythmSingularitySoft=(v,cap,n=8)=>cap<=0?0:v/Math.pow(1+Math.pow(Math.abs(v)/cap,n),1/n);
 const rhythmSingularityMatrix=(p,W,H,ground,free=0,lift=RHYTHM_SKY_LIFT.ratio)=>{
-  const wide=W>H,px=W/2,py=H*(ground+(.5-ground)*free),z=p.zoom,sx=z*p.thin,half=W*(.5-rhythmProjectBoundary(0,ground))*sx,k=p.slope*(wide?.8:1);
-  const lane=half*5/6,move=rhythmSingularitySoft(p.slide*W,Math.max(0,W/2-26-lane)),room=Math.max(16,H*(1-ground)-10-Math.abs(k)*half);
-  const up=lift*H*z,far=Math.hypot(lane,up),side=W/2-12-Math.abs(move),cap=Math.min(Math.asin(Math.min(.98,room/half)),side<far?Math.max(.05,Math.atan2(up,lane)-Math.acos(side/far)):9)*180/Math.PI;
+  const wide=W>H,px=W/2,py=H*(ground+(.5-ground)*free),edge=W*(.5-rhythmProjectBoundary(0,ground)),z=rhythmSingularitySoft(p.zoom,(W/2-5)/(edge*p.thin),24),sx=z*p.thin,half=edge*sx,k=p.slope*(wide?.8:1);
+  const lane=half*5/6,move=rhythmSingularitySoft(p.slide*W,Math.max(0,W/2-5-half)),room=Math.max(16,H*(1-ground)-10-Math.abs(k)*half-Math.max(0,p.lift||0)*H);
+  const up=lift*H*z*(p.tall||1),far=Math.hypot(lane,up),side=W/2-12-Math.abs(move),cap=Math.min(Math.asin(Math.min(.98,room/half)),side<far?Math.max(.05,Math.atan2(up,lane)-Math.acos(side/far)):9)*180/Math.PI;
   const r=(rhythmSingularitySoft(p.roll*(wide?.8:1),cap)+(p.spin||0))*Math.PI/180,ca=Math.cos(r),sa=Math.sin(r);
-  // 幅(thin)→ 坂(縦へずらす)→ 回す・寄る の順
-  const a0=sx,b0=k*sx,d0=z,a=ca*a0-sa*b0,b=sa*a0+ca*b0,c=-sa*d0,d=ca*d0;
-  return [a,b,c,d,px-a*px-c*py+move,py-b*px-d*py];
+  // 幅・裏返り(thin・flip)・高さ(tall)→ 坂(縦へずらす)→ 回す・寄る → 動かす の順
+  const a0=sx*(p.flip===undefined?1:p.flip),b0=k*sx,d0=z*(p.tall||1),a=ca*a0-sa*b0,b=sa*a0+ca*b0,c=-sa*d0,d=ca*d0;
+  return [a,b,c,d,px-a*px-c*py+move+(p.fly||0)*W,py-b*px-d*py+(p.lift||0)*H];
 };
 // ---- 動きの部品 ----
 // 部品は「小節の頭〜終わり」に点を置くだけ。p(チャンネル,時刻,値)。c = {a:始まり,b:終わり,at(f):間の時刻,beat,bar,dir:±1,L:強さ,k:大きさ,sky:空中が多いか,n:小節の番号}
@@ -15025,38 +15029,225 @@ const RHYTHM_SINGULARITY_PARTS=Object.freeze({
   drop:    {name:'止まって落ちる',f:(p,c)=>{const h=c.at(.62),e=c.at(.8);p('zoom',c.at(.12),.86);p('pitch',c.at(.12),c.L.high*.95);p('roll',c.at(.12),0);p('zoom',h,.86);p('pitch',h,c.L.high*.95);p('roll',h,0);p('zoom',e,1+(c.L.push-1)*.8);p('pitch',e,c.L.low);p('zoom',c.b,1);p('pitch',c.b,c.L.low*.2);p('roll',c.b,c.dir*c.L.roll*.4*c.k);}},
   rush:    {name:'低く突っ込む',f:(p,c)=>{p('zoom',c.b,1+(c.L.push-1)*c.k);p('pitch',c.b,c.L.low*c.k);p('thin',c.b,.9);p('roll',c.at(.5),c.dir*c.L.roll*.36*c.k);p('roll',c.b,-c.dir*c.L.roll*.36*c.k);p('pan',c.b,-c.dir*c.L.pan*.8);}},
   hop:     {name:'拍ではねる',f:(p,c)=>{for(let i=0;i<c.bar;i++){const t=c.at(i/c.bar),s=(i%2?-1:1)*c.dir;p('zoom',t+20,.97);p('zoom',t+c.beat*.5,1+c.L.pulse*1.1);p('slide',t+20,-s*c.L.slide*.6*c.k);p('slide',t+c.beat*.7,s*c.L.slide*.6*c.k);p('roll',t+20,-s*c.L.roll*.2*c.k);p('roll',t+c.beat*.7,s*c.L.roll*.2*c.k);}p('zoom',c.b,.97);}},
-  stomp:   {name:'踏みしめる',f:(p,c)=>{for(let i=0;i<c.bar;i+=2){const t=c.at(i/c.bar);p('pitch',t+15,c.L.high*.3);p('pitch',t+130,c.L.low*.85);p('pitch',t+c.beat*1.7,c.L.high*.3);p('zoom',t+15,.88);p('zoom',t+130,1+c.L.pulse*1.7);p('zoom',t+c.beat*1.7,.88);}p('roll',c.b,c.dir*c.L.roll*.55*c.k);p('slope',c.b,-c.dir*c.L.slope*.4*c.k);}},
+  stomp:   {name:'踏みしめる',f:(p,c)=>{for(let i=0;i<c.bar;i+=2){const t=c.at(i/c.bar);p('pitch',t+15,c.L.high*.3);p('pitch',t+130,c.L.low*.85);p('pitch',t+c.beat*1.7,c.L.high*.3);p('zoom',t+15,.88);p('zoom',t+130,1+c.L.pulse*1.7);p('zoom',t+c.beat*1.7,.88);}p('roll',c.b,c.dir*c.L.roll*.5*c.k);p('slope',c.b,c.dir*c.L.slope*.35*c.k);}},
   gaze:    {name:'高い所から見下ろす',f:(p,c)=>{p('pitch',c.at(.6),c.L.high);p('zoom',c.at(.6),.74);p('pitch',c.b,c.L.high);p('zoom',c.b,.76);p('roll',c.b,c.dir*c.L.roll*.35*c.k);p('pan',c.b,0);p('thin',c.at(.6),1.06);p('thin',c.b,1.06);}},
   slope:   {name:'坂道',f:(p,c)=>{p('slope',c.b,c.dir*c.L.slope*c.k);p('pan',c.b,-c.dir*c.L.pan*.8*c.k);p('pitch',c.b,c.L.low*.4);}},
   slide:   {name:'横すべり',f:(p,c)=>{const m=c.at(.5);p('slide',m,c.dir*c.L.slide*c.k);p('roll',m,-c.dir*c.L.roll*.35*c.k);p('pan',m,-c.dir*c.L.pan*c.k);p('slide',c.b,-c.dir*c.L.slide*c.k);p('roll',c.b,c.dir*c.L.roll*.35*c.k);p('pan',c.b,c.dir*c.L.pan*c.k);}},
   squeeze: {name:'道が細くなって開く',f:(p,c)=>{p('thin',c.at(.5),c.L.thin);p('pitch',c.at(.5),c.L.low*.6);p('zoom',c.at(.5),1.05);p('thin',c.at(.62),c.L.thin);p('pitch',c.at(.62),c.L.low*.6);p('thin',c.b,1.08);p('pitch',c.b,c.L.high*.6);p('zoom',c.b,.92);p('roll',c.b,c.dir*c.L.roll*.25*c.k);}},
+  march:   {name:'足ぶみ',f:(p,c)=>{for(let i=0;i<c.bar;i++){const t=c.at(i/c.bar),s=(i%2?-1:1)*c.dir;p('roll',t+15,-s*c.L.roll*.42*c.k);p('roll',t+c.beat*.55,s*c.L.roll*.42*c.k);p('lift',t+15,.014);p('lift',t+c.beat*.5,-.012);p('zoom',t+15,.93);p('zoom',t+c.beat*.5,1.0);}p('lift',c.b,0);p('pitch',c.b,c.L.high*.45);}},
+  climb:   {name:'のぼる',f:(p,c)=>{p('pitch',c.at(.12),c.L.low*.95);p('zoom',c.at(.12),1.1);p('slope',c.at(.5),c.dir*c.L.slope*.5*c.k);p('pitch',c.b,c.L.high);p('zoom',c.b,.76);p('slope',c.b,0);p('roll',c.b,c.dir*c.L.roll*.3*c.k);}},
+  glitch:  {name:'瞬間ずれ',f:(p,c)=>{const q=[[.125,.7,-.5],[.375,-.8,.45],[.625,.45,.7],[.875,0,0]];let x=0,y=0;for(const [f,sx,r] of q){const t=c.at(f);p('slide',t-35,x);p('roll',t-35,y);x=sx*c.dir*c.L.slide*c.k;y=r*c.dir*c.L.roll*.8*c.k;p('slide',t+55,x);p('roll',t+55,y);}p('thin',c.at(.375),.88);p('thin',c.at(.875),1);p('zoom',c.b,.92);}},
+  twirl:   {name:'8の字',f:(p,c)=>{for(let i=1;i<=4;i++){const t=c.at(i/4),w=i/4*Math.PI*2;p('roll',t,Math.sin(w)*c.dir*c.L.roll*.62*c.k);p('slide',t,-Math.cos(w)*c.dir*c.L.slide*.75*c.k);p('zoom',t,.92+.1*Math.cos(w));p('slope',t,Math.sin(w)*c.dir*c.L.slope*.45*c.k);}}},
+  page:    {name:'ページをめくる',f:(p,c)=>{p('thin',c.at(.42),.66);p('slope',c.at(.42),c.dir*c.L.slope*.95*c.k);p('pan',c.at(.42),-c.dir*c.L.pan*c.k);p('thin',c.at(.9),1.05);p('slope',c.at(.9),-c.dir*c.L.slope*.3*c.k);p('pan',c.b,c.dir*c.L.pan*.5*c.k);p('zoom',c.b,.92);}},
+  neon:    {name:'横へ流れる',f:(p,c)=>{p('slide',c.b,c.dir*c.L.slide*1.1*c.k);p('pan',c.b,-c.dir*c.L.pan*1.35*c.k);p('pitch',c.at(.5),c.L.low*.75);p('pitch',c.b,c.L.low*.5);p('roll',c.b,c.dir*c.L.roll*.28*c.k);p('zoom',c.b,.9);}},
+  shake:   {name:'揺れが大きくなる',f:(p,c)=>{for(let i=0;i<4;i++){const s=(i%2?-1:1)*c.dir,g=.35+.22*i;p('roll',c.at((i+.62)/4),s*c.L.roll*g*c.k);p('thin',c.at((i+.62)/4),i%2?1.04:.86);}p('pitch',c.b,c.L.low*.7);p('zoom',c.b,.95);}},
+  wave:    {name:'波',f:(p,c)=>{for(let i=1;i<=4;i++){const w=(i/4)*Math.PI*2;p('roll',c.at(i/4),Math.sin(w)*c.dir*c.L.roll*.45*c.k);p('slope',c.at(i/4),Math.cos(w)*c.dir*c.L.slope*.6*c.k);p('lift',c.at(i/4),i%2?.012:-.012);}p('lift',c.b,0);p('zoom',c.b,.9);p('pitch',c.b,c.L.high*.4);}},
 });
 const ZERO=(i,c)=>i?c.L.low:0;
 // ---- 曲の性格ごとの型 ----  n: ふつうの所の部品 / c: サビの部品 / flow: ふつうの所の並べ方(phrase=2小節動いて2小節休む・long=2小節で1つをゆっくり・beat=1小節ごとに動いて止まる)
 // in: サビの入り / top: ノーツが無い所の見せ場 / k: 大きさ / pulse: 拍の寄りの強さ
 const RHYTHM_SINGULARITY_TYPES=Object.freeze({
-  rage:   Object.freeze({name:'激しい',  flow:'phrase',n:['sway','step','highlow'],         c:['sway2','step','highlow','sway','cut'],        in:'pull', top:'spin',  k:1,   pulse:1}),
-  sprint: Object.freeze({name:'疾走',    flow:'phrase',n:['bank','rush','slide'],           c:['rush','sway2','bank','slide','highlow'],      in:'dive', top:'spin',  k:.95, pulse:.8}),
-  heavy:  Object.freeze({name:'重い',    flow:'phrase',n:['pendulum','stomp','bank'],       c:['stomp','pendulum','drop','sway','stomp'],     in:'drop', top:'flip',  k:1,   pulse:1.2}),
-  calm:   Object.freeze({name:'静か',    flow:'long',  n:['drift','orbit','drift'],         c:['orbit','drift','gaze','slope','orbit'],       in:'open', top:'spiral',k:.75, pulse:.25}),
-  sorrow: Object.freeze({name:'切ない',  flow:'long',  n:['bank','drift','slope'],          c:['pendulum','gaze','orbit','sway','bank'],      in:'open', top:'spiral',k:.85, pulse:.4}),
-  eerie:  Object.freeze({name:'不気味',  flow:'beat',  n:['heart','squeeze','drift'],       c:['squeeze','cut','heart','step','pendulum'],    in:'snap', top:'flip',  k:.95, pulse:.6}),
-  divine: Object.freeze({name:'神々しい',flow:'long',  n:['gaze','orbit','slope'],          c:['gaze','sway','orbit','highlow','pendulum'],   in:'burst',top:'spiral',k:.95, pulse:.6}),
-  playful:Object.freeze({name:'遊び心',  flow:'beat',  n:['hop','slope','slide'],           c:['hop','slide','squeeze','sway2','hop'],        in:'burst',top:'spin',  k:.9,  pulse:1}),
+  rage:   Object.freeze({name:'激しい',  flow:'phrase',n:['sway','step','highlow'],         c:['sway2','step','highlow','sway','cut'],        in:'pull',  top:'spin',  big:'swing',  k:1,   pulse:1}),
+  sprint: Object.freeze({name:'疾走',    flow:'phrase',n:['bank','rush','slide'],           c:['rush','sway2','bank','slide','highlow'],      in:'dive',  top:'charge',big:'corner', k:.95, pulse:.8}),
+  heavy:  Object.freeze({name:'重い',    flow:'phrase',n:['pendulum','stomp','bank'],       c:['stomp','pendulum','drop','sway','stomp'],     in:'drop',  top:'split', big:'quake',  k:1,   pulse:1.2}),
+  calm:   Object.freeze({name:'静か',    flow:'long',  n:['drift','orbit','drift'],         c:['orbit','drift','gaze','wave','orbit'],        in:'open',  top:'spiral',big:'float',  k:.75, pulse:.25}),
+  sorrow: Object.freeze({name:'切ない',  flow:'long',  n:['bank','drift','slope'],          c:['pendulum','gaze','orbit','sway','bank'],      in:'sink',  top:'tease', big:'lean',   k:.85, pulse:.4}),
+  eerie:  Object.freeze({name:'不気味',  flow:'beat',  n:['heart','squeeze','drift'],       c:['squeeze','cut','heart','step','pendulum'],    in:'snap',  top:'freeze',big:'throb',  k:.95, pulse:.6}),
+  divine: Object.freeze({name:'神々しい',flow:'long',  n:['gaze','orbit','slope'],          c:['gaze','sway','orbit','highlow','climb'],      in:'rise',  top:'heaven',big:'ascend', k:.95, pulse:.6}),
+  playful:Object.freeze({name:'遊び心',  flow:'beat',  n:['hop','slope','slide'],           c:['hop','slide','squeeze','sway2','hop'],        in:'bounce',top:'wrap',  big:'skip',   k:.9,  pulse:1}),
+  kawaii: Object.freeze({name:'可愛い',  flow:'beat',  n:['twirl','hop','squeeze'],         c:['twirl','hop','squeeze','twirl','slide'],      in:'burst', top:'card',  big:'whirl',  k:.9,  pulse:.9}),
+  digital:Object.freeze({name:'デジタル',flow:'beat',  n:['glitch','cut','step'],           c:['glitch','step','cut','glitch','squeeze'],     in:'boot',  top:'line',  big:'stairs', k:.95, pulse:.9}),
+  city:   Object.freeze({name:'夜の街',  flow:'long',  n:['neon','orbit','bank'],           c:['neon','bank','slide','neon','highlow'],       in:'glide', top:'sweep', big:'cruise', k:.9,  pulse:.7}),
+  march:  Object.freeze({name:'行進',    flow:'phrase',n:['march','climb','march'],         c:['march','highlow','climb','march','gaze'],     in:'stand', top:'bell',  big:'parade', k:.95, pulse:1.1}),
+  fairy:  Object.freeze({name:'童話',    flow:'beat',  n:['page','wave','drift'],           c:['page','wave','hop','page','orbit'],           in:'page',  top:'book',  big:'pages',  k:.85, pulse:.6}),
+  mad:    Object.freeze({name:'狂気',    flow:'phrase',n:['shake','cut','squeeze'],         c:['shake','cut','drop','shake','step'],          in:'warp',  top:'twist', big:'frenzy', k:1,   pulse:1.1}),
 });
-const RHYTHM_SINGULARITY_SOFT=Object.freeze(['sway','bank','drift','orbit','pendulum','gaze','slope','highlow']);
+const RHYTHM_SINGULARITY_SOFT=Object.freeze(['sway','bank','drift','orbit','pendulum','gaze','slope','highlow','wave','neon','climb']);
+// ---- サビの入り(14) ----  e = {a:サビの頭,b:1小節目の終わり,q:1拍,dir,L,g:強さ}。頭の1拍前から動いてよい
+const RHYTHM_SINGULARITY_ENTERS=Object.freeze({
+  pull:  {name:'寄ってから一気に引く',f:(p,{a,b,q,dir,L,g})=>{p('zoom',a-q*.5,1+(L.push-1)*1.1*g);p('pitch',a-q*.5,L.low*.6);p('roll',a-q*.5,-dir*L.roll*.25);p('zoom',a+q*.85,1-(1-L.pull)*g);p('zoom',b,.92);p('pitch',a+q,L.high*g);p('roll',a+(b-a)/2,dir*L.roll*g);p('pan',a+(b-a)/2,dir*L.pan);p('roll',b,dir*L.roll*.75*g);}},
+  dive:  {name:'低く突っ込んでから引く',f:(p,{a,b,q,dir,L,g})=>{p('zoom',a-q*.5,1+(L.push-1)*g);p('pitch',a-q*.5,L.low);p('roll',a-q*.5,-dir*L.roll*.3);p('zoom',a+q*2,1+(L.push-1)*.5*g);p('pitch',a+q*2,L.low*.9);p('roll',a+(b-a)/2,dir*L.roll*.9*g);p('zoom',b,.86);p('pitch',b,L.high*.5*g);p('roll',b,-dir*L.roll*.6*g);}},
+  drop:  {name:'高い所で止まって落ちる',f:(p,{a,b,q,dir,L,g})=>{p('zoom',a-q*2,.78);p('pitch',a-q*2,L.high);p('roll',a-q*2,0);p('zoom',a-q*.6,.78);p('pitch',a-q*.6,L.high);p('roll',a-q*.6,0);p('zoom',a+q*.7,1+(L.push-1)*g);p('pitch',a+q*.7,L.low*g);p('roll',a+q*1.5,0);p('zoom',b,.95);p('pitch',b,0);p('roll',b,dir*L.roll*.9*g);}},
+  open:  {name:'ゆっくり開いて引く',f:(p,{a,b,dir,L,g})=>{p('zoom',a,1.04);p('pitch',a,L.low*.4);p('zoom',b,1-(1-L.pull)*.75*g);p('pitch',b,L.high*.9*g);p('roll',b,dir*L.roll*.45*g);p('pan',b,dir*L.pan*g);}},
+  sink:  {name:'傾いたまま沈んでいく',f:(p,{a,b,q,dir,L,g})=>{p('zoom',a-q,1.06);p('roll',a-q,dir*L.roll*.3);p('lift',a-q,-.01);p('zoom',b,.76);p('roll',b,dir*L.roll*1.05*g);p('pitch',a+q*1.5,L.low*.8);p('pitch',b,L.high*.7*g);p('pan',b,-dir*L.pan*1.1*g);p('lift',b,0);}},
+  snap:  {name:'カクッと歪んでから引く',f:(p,{a,b,q,dir,L,g})=>{for(const [c,x,y] of [['zoom',1,1.09],['thin',1,.8],['roll',0,-dir*L.roll*.5*g]]){p(c,a-q*1.05,x);p(c,a-q*.75,y);p(c,a-q*.1,y);}p('zoom',a+q*1.2,1-(1-L.pull)*g);p('thin',a+q*1.2,1);p('roll',a+q*1.2,dir*L.roll*.7*g);p('roll',b,dir*L.roll*.5*g);p('zoom',b,.92);}},
+  rise:  {name:'下から持ち上がって見下ろす',f:(p,{a,b,q,dir,L,g})=>{p('pitch',a-q*.8,L.low);p('zoom',a-q*.8,1.14);p('pitch',a+q*2,L.high*g);p('zoom',a+q*2,.70+.12*(1-g));p('pitch',b,L.high*.9*g);p('zoom',b,.80);p('roll',b,dir*L.roll*.4*g);p('pan',b,0);}},
+  bounce:{name:'3回はねて開く',f:(p,{a,b,q,dir,L,g})=>{p('zoom',a-q*.4,.8);for(const [f,z,x] of [[.5,1.12,.6],[1,.86,.6],[1.5,1.06,-.6],[2,.88,-.6],[2.5,1.0,.4],[3,.92,.4]]){p('zoom',a+q*f,1+(z-1)*g);p('slide',a+q*f,x*dir*L.slide*g);}p('slide',b,0);p('zoom',b,.92);p('roll',b,dir*L.roll*.5*g);}},
+  burst: {name:'細い道が一気に開く',f:(p,{a,b,q,dir,L,g})=>{p('thin',a-q*.4,L.thin);p('zoom',a-q*.4,1.06);p('pitch',a-q*.4,L.low*.6);p('thin',a+q*1.4,1.07);p('zoom',a+q*1.4,1-(1-L.pull)*.85*g);p('pitch',a+q*1.4,L.high*.9*g);p('thin',b,1);p('zoom',b,.92);p('roll',b,dir*L.roll*.6*g);}},
+  boot:  {name:'暗い中から4段で広がる',f:(p,{a,b,q,dir,L,g})=>{p('dark',a-q*1.2,0);p('dark',a-q*.7,.85);p('dark',a,.85);p('thin',a-q*.7,L.thin);let v=L.thin;for(let i=1;i<=4;i++){const t=a+q*(i*.5-.25);p('thin',t-40,v);v=L.thin+(1.06-L.thin)*i/4;p('thin',t+50,v);}p('dark',a+q*2,0);p('thin',b,1);p('zoom',a,1);p('zoom',b,.9);p('roll',b,dir*L.roll*.45*g);}},
+  glide: {name:'横から流れ込む',f:(p,{a,b,q,dir,L,g})=>{p('slide',a-q*.5,-dir*L.slide*1.1);p('pan',a-q*.5,dir*L.pan*1.5);p('pitch',a-q*.5,L.low*.7);p('slide',b,dir*L.slide*g);p('pan',b,-dir*L.pan*1.3*g);p('pitch',b,L.low*.35);p('zoom',b,.86);p('roll',b,dir*L.roll*.25*g);}},
+  stand: {name:'倒れた道が立ち上がる',f:(p,{a,b,q,dir,L,g})=>{p('tall',a-q*.9,.66);p('pitch',a-q*.9,L.low*.5);p('zoom',a-q*.9,1.1);p('tall',a+q*1.6,1.04);p('pitch',a+q*1.6,L.high*g);p('zoom',a+q*1.6,.84);p('tall',b,1);p('pitch',b,L.high*.4);p('zoom',b,.9);p('roll',b,dir*L.roll*.4*g);}},
+  page:  {name:'ページのように開く',f:(p,{a,b,q,dir,L,g})=>{p('thin',a-q*.4,.68);p('slope',a-q*.4,-dir*L.slope);p('pan',a-q*.4,dir*L.pan*1.2);p('thin',a+q*1.8,1.06);p('slope',a+q*1.8,dir*L.slope*.7*g);p('pan',a+q*1.8,-dir*L.pan);p('thin',b,1);p('slope',b,0);p('zoom',b,.88);p('pitch',b,L.high*.5*g);}},
+  warp:  {name:'ぐにゃりと裏返る',f:(p,{a,b,q,dir,L,g})=>{p('roll',a-q*.4,-dir*L.roll*g);p('slope',a-q*.4,dir*L.slope);p('thin',a-q*.4,.7);p('pitch',a-q*.4,L.low);p('roll',a+q*1.3,dir*L.roll*1.1*g);p('slope',a+q*1.3,-dir*L.slope*g);p('thin',a+q*1.3,1.06);p('pitch',a+q*1.3,L.high);p('slope',b,0);p('thin',b,1);p('zoom',b,.86);p('roll',b,-dir*L.roll*.6*g);}},
+});
+// ---- 最後のサビの大きな動き(14・3小節。ノーツはある) ----  e = {at(f):3小節の中の時刻,q,n:1小節の拍,dir,L,k}
+const RHYTHM_SINGULARITY_BIGS=Object.freeze({
+  swing: {name:'大きく左右へ振れる',f:(p,{a,at,q,b,dir,L,k})=>{p('zoom',a-q*.5,L.push);p('zoom',a+q,L.pull);p('pitch',a-q*.5,L.low*.6);p('pitch',a+q,L.high);p('roll',at(1/3),dir*L.roll*2.3*k);p('pan',at(1/3),dir*L.pan);p('roll',at(2/3),-dir*L.roll*2.3*k);p('pan',at(2/3),-dir*L.pan);p('roll',b,0);p('pan',b,0);p('zoom',b,.92);p('pitch',b,0);}},
+  corner:{name:'カーブを2つ曲がる',f:(p,{at,b,dir,L,k})=>{for(const [f,s] of [[.28,1],[.46,1],[.76,-1],[.9,-1]]){p('pan',at(f),s*dir*L.pan*1.7);p('roll',at(f),s*dir*L.roll*1.05*k);p('slide',at(f),-s*dir*L.slide*.8);}p('pitch',at(.28),L.low);p('pitch',at(.9),L.low);p('zoom',at(.28),1.06);p('zoom',at(.6),1.1);for(const c of ['pan','roll','slide','pitch'])p(c,b,0);p('zoom',b,.95);}},
+  quake: {name:'3回踏みしめる',f:(p,{at,q,b,dir,L,k})=>{for(let i=0;i<3;i++){const t=at(i/3),s=(i%2?-1:1)*dir;p('zoom',t-q*.5,.74);p('pitch',t-q*.5,L.high);p('zoom',t+q*.45,1.06+.06*i);p('pitch',t+q*.45,L.low);p('slope',t+q*.45,s*L.slope*(.5+.25*i)*k);p('roll',t+q*1.4,-s*L.roll*(.5+.3*i)*k);p('zoom',t+q*2,.9);p('pitch',t+q*2,0);}for(const c of ['slope','roll','pitch'])p(c,b,0);p('zoom',b,.95);}},
+  float: {name:'大きくただよう',f:(p,{at,b,dir,L})=>{for(const [f,r,n,z] of [[.3,1,-1.4,.68],[.65,-1,1.4,.74]]){p('roll',at(f),r*dir*L.roll*1.2);p('pan',at(f),n*dir*L.pan);p('zoom',at(f),z);p('slide',at(f),-r*dir*L.slide*.7);p('pitch',at(f),L.high*.8);}for(const c of ['roll','pan','slide','pitch'])p(c,b,0);p('zoom',b,.95);}},
+  lean:  {name:'傾いたまま長く走る',f:(p,{at,b,dir,L,k})=>{p('roll',at(.22),dir*L.roll*1.7*k);p('pan',at(.22),-dir*L.pan*1.3);p('zoom',at(.22),.78);p('roll',at(.64),dir*L.roll*1.6*k);p('pan',at(.64),-dir*L.pan*1.2);p('zoom',at(.64),.82);p('roll',at(.86),-dir*L.roll*.7*k);p('pan',at(.86),dir*L.pan*.6);p('pitch',at(.4),L.low*.6);p('pitch',b,0);p('roll',b,0);p('pan',b,0);p('zoom',b,.95);}},
+  throb: {name:'道が縮んで開くをくり返す',f:(p,{at,b,dir,L,k})=>{p('dark',at(.08),.6);p('dark',at(.88),.6);for(let i=0;i<6;i++){p('thin',at((i+.55)/6),i%2?1.05:.62);p('zoom',at((i+.55)/6),i%2?.86:1.05);p('roll',at((i+.55)/6),(i%4<2?1:-1)*dir*L.roll*.6*k);}p('thin',b,1);p('roll',b,0);p('zoom',b,.95);p('dark',b,0);}},
+  ascend:{name:'高く昇ってから降りる',f:(p,{at,b,dir,L,k})=>{p('pitch',at(.25),L.high);p('zoom',at(.25),.66);p('roll',at(.25),dir*L.roll*1.1*k);p('pitch',at(.58),L.high);p('zoom',at(.58),.68);p('roll',at(.58),-dir*L.roll*1.1*k);p('pitch',at(.82),L.low);p('zoom',at(.82),1.12);p('roll',b,0);p('pitch',b,0);p('zoom',b,.95);}},
+  skip:  {name:'左右へスキップ',f:(p,{at,q,n,b,dir,L,k})=>{const m=n*3;for(let i=0;i<m;i++){const s=(i%2?-1:1)*dir,t=at(i/m);p('slide',t+20,-s*L.slide*k);p('slide',t+q*.66,s*L.slide*k);p('roll',t+20,-s*L.roll*.38*k);p('roll',t+q*.66,s*L.roll*.38*k);p('zoom',t+20,.9);p('zoom',t+q*.5,1.05);}p('slide',b,0);p('roll',b,0);p('zoom',b,.95);}},
+  whirl: {name:'大きな8の字',f:(p,{at,b,dir,L,k})=>{for(let i=1;i<=12;i++){const w=i/12*Math.PI*4;p('roll',at(i/12),Math.sin(w)*dir*L.roll*1.05*k);p('slide',at(i/12),Math.sin(w*2)*dir*L.slide);p('zoom',at(i/12),.86+.14*Math.cos(w*2));p('slope',at(i/12),-Math.sin(w)*dir*L.slope*.6*k);}p('zoom',b,.95);}},
+  stairs:{name:'12段でカクカク回す',f:(p,{at,b,dir,L,k})=>{let v=0;for(let i=0;i<12;i++){const t=at(i/12),q=(at(1)-at(0))/12,u=[-.5,-1,-1.5,-1,-.5,0,.5,1,1.5,1,.5,0][i]*dir*L.roll*k;p('roll',t+q*.3,v);p('roll',t+q*.6,u);v=u;}p('zoom',at(.25),.8);p('zoom',at(.75),.8);p('zoom',b,.95);}},
+  cruise:{name:'端から端へ流れる',f:(p,{at,b,dir,L})=>{p('slide',at(.2),-dir*L.slide*1.1);p('pan',at(.2),dir*L.pan*1.7);p('pitch',at(.2),L.low*.9);p('slide',at(.62),dir*L.slide*1.1);p('pan',at(.62),-dir*L.pan*1.7);p('pitch',at(.75),L.low*.9);p('zoom',at(.4),.84);for(const c of ['slide','pan','pitch'])p(c,b,0);p('zoom',b,.95);}},
+  parade:{name:'足ぶみしながらのぼる',f:(p,{at,q,n,b,dir,L,k})=>{const m=n*3;for(let i=0;i<m;i++){const t=at(i/m),s=(i%2?-1:1)*dir,g=(.4+.6*i/m)*k;p('roll',t+15,-s*L.roll*g);p('roll',t+q*.6,s*L.roll*g);p('lift',t+15,.012);p('lift',t+q*.5,-.012);}p('pitch',at(.08),L.low);p('zoom',at(.08),1.1);p('pitch',at(.9),L.high);p('zoom',at(.9),.7);for(const c of ['roll','lift','pitch'])p(c,b,0);p('zoom',b,.95);}},
+  pages: {name:'3枚つづけてめくる',f:(p,{at,b,dir,L,k})=>{for(let i=0;i<3;i++){const s=(i%2?-1:1)*dir;p('thin',at((i+.4)/3),.62);p('slope',at((i+.4)/3),s*L.slope*1.1*k);p('pan',at((i+.4)/3),-s*L.pan*1.2);p('thin',at((i+.9)/3),1.06);p('slope',at((i+.9)/3),-s*L.slope*.4*k);p('pan',at((i+.9)/3),s*L.pan*.8);}for(const c of ['slope','pan'])p(c,b,0);p('thin',b,1);p('zoom',b,.95);}},
+  frenzy:{name:'狂ったように振れる',f:(p,{at,b,dir,L,k})=>{for(let i=0;i<6;i++){const s=(i%2?-1:1)*dir,f=(i+.6)/6;p('roll',at(f),s*L.roll*(.8+.26*i)*k);p('thin',at(f),i%2?1.04:.78);p('pitch',at(f),i%2?L.high:L.low);p('zoom',at(f),.95-.04*i);}p('roll',b,0);p('thin',b,1);p('pitch',b,0);p('zoom',b,1);}},
+});
+// ---- 見せ場(14・ノーツが無い所だけ) ----  e = {t(f):始まり〜終わりの中の時刻,dir,L,ms:長さ}。len=[いちばん短い長さ(ms),小節の数,いちばん長い長さ(ms)]
+const RHYTHM_SINGULARITY_TOPS=Object.freeze({
+  spin:  {name:'1回転',len:[800,1.15,2400],f:(p,{t,dir,L})=>{p('spin',t(0),0);p('spin',t(1),dir*360);p('spin',t(1)+1,0);p('pitch',t(.5),L.high*.6);p('pitch',t(1),L.low*.4);p('zoom',t(.5),L.spinZoom);p('zoom',t(1),1.1);}},
+  charge:{name:'奥へ離れて、一気に迫る',len:[800,1.5,2800],f:(p,{t,L})=>{for(const [f,z,l] of [[0,1,0],[.26,.09,-.37],[.4,.09,-.37],[.9,1.16,0]]){p('zoom',t(f),z);p('lift',t(f),l);}p('zoom',t(1),1.04);p('pitch',t(.26),L.high*.8);p('pitch',t(.9),L.low*.7);p('pitch',t(1),0);}},
+  split: {name:'道が左右に割れて、ぶつかって戻る',len:[800,1.6,2800],f:(p,{t,L})=>{p('split',t(.08),0);p('split',t(.34),1);p('split',t(.6),1);p('split',t(.8),0);p('split',t(1),0);p('zoom',t(.34),.9);p('zoom',t(.72),.9);p('zoom',t(.84),1.14);p('zoom',t(1),1);p('pitch',t(.34),L.low*.5);p('pitch',t(1),0);p('lift',t(.8),0);p('lift',t(.86),.025);p('lift',t(1),0);}},
+  spiral:{name:'遠ざかりながら、ゆっくり1回転',len:[1100,1.9,3600],f:(p,{t,dir,L})=>{p('spin',t(0),0);p('spin',t(1),dir*360);p('spin',t(1)+1,0);p('pitch',t(.5),L.high);p('pitch',t(1),L.high*.3);p('zoom',t(.5),L.spinZoom*.78);p('zoom',t(1),.95);}},
+  tease: {name:'ひっくり返る手前で戻る',len:[900,1.5,2800],f:(p,{t,dir,L})=>{p('spin',t(0),0);p('spin',t(.42),dir*156);p('spin',t(.56),dir*166);p('spin',t(.88),-dir*12);p('spin',t(1),0);p('zoom',t(.5),.66);p('zoom',t(1),1);p('pitch',t(.5),L.high*.7);p('pitch',t(1),0);}},
+  freeze:{name:'時間が止まる',len:[1000,2,3400],f:(p,{t,dir,L})=>{for(const [c,v,h] of [['roll',dir*L.roll*1.25,0],['pitch',L.high,0],['dark',.88,0]]){p(c,t(0),h);p(c,t(.1),v);p(c,t(.8),v);p(c,t(1),h);}p('zoom',t(0),1);p('zoom',t(.1),.72);for(const f of [.32,.62]){p('zoom',t(f),.72);p('zoom',t(f+.035),.78);p('zoom',t(f+.12),.72);}p('zoom',t(.8),.72);p('zoom',t(1),1);}},
+  heaven:{name:'真上へ昇って、降りてくる',len:[1000,1.8,3400],f:(p,{t,L})=>{for(const [f,l,z] of [[0,0,1],[.4,-.86,.7],[.56,-.86,.7],[1,0,1]]){p('lift',t(f),l);p('zoom',t(f),z);}p('pitch',t(.4),L.high);p('pitch',t(1),0);}},
+  wrap:  {name:'画面の外へ飛び出し、反対側から戻る',len:[800,1.4,2600],f:(p,{t,dir,L})=>{p('fly',t(0),0);p('fly',t(.42),-dir*1.2);p('fly',t(.42)+1,dir*1.2);p('fly',t(1),0);p('spin',t(0),0);p('spin',t(.42),-dir*18);p('spin',t(.42)+1,dir*18);p('spin',t(1),0);p('pitch',t(.42),L.low*.7);p('pitch',t(1),0);p('zoom',t(.42),.9);p('zoom',t(1),1);}},
+  card:  {name:'くるっと裏返って戻る',len:[800,1.3,2400],f:(p,{t,L})=>{p('flip',t(0),1);p('flip',t(.5),-1);p('flip',t(1),1);p('zoom',t(.25),.84);p('zoom',t(.5),1);p('zoom',t(.75),.84);p('zoom',t(1),1);p('pitch',t(.5),L.high*.4);p('pitch',t(1),0);}},
+  line:  {name:'1本の線になって、ぱっと開く',len:[800,1.5,2600],f:(p,{t})=>{for(const [f,x,d] of [[0,1,0],[.2,.02,.9],[.56,.02,.9],[.8,1.08,0],[1,1,0]]){p('flip',t(f),x);p('dark',t(f),d);}p('zoom',t(.2),1.1);p('zoom',t(.56),1.1);p('zoom',t(1),1);}},
+  sweep: {name:'大きく横へ流れて戻る',len:[1000,1.9,3400],f:(p,{t,dir,L})=>{p('fly',t(0),0);p('fly',t(.32),dir*.6);p('fly',t(.7),-dir*.42);p('fly',t(1),0);p('pan',t(.32),-dir*.4);p('pan',t(.7),dir*.34);p('pan',t(1),0);p('pitch',t(.5),L.low);p('pitch',t(1),0);p('zoom',t(.5),.86);p('zoom',t(1),1);}},
+  bell:  {name:'鐘のように揺れて止まる',len:[1200,2,3600],f:(p,{t,dir})=>{for(const [f,v] of [[0,0],[.16,54],[.4,-40],[.62,25],[.82,-11],[1,0]])p('spin',t(f),v*dir);p('zoom',t(.16),.74);p('zoom',t(1),1);}},
+  book:  {name:'本のように倒れて、開く',len:[800,1.5,2600],f:(p,{t,L})=>{for(const [f,v] of [[0,1],[.32,.03],[.5,.03],[.84,1.1],[1,1]])p('tall',t(f),v);p('pitch',t(.32),L.low*.8);p('pitch',t(.84),L.high*.5);p('pitch',t(1),0);p('zoom',t(.4),.9);p('zoom',t(1),1);}},
+  twist: {name:'回って、逆にも回る',len:[1500,2.2,3800],f:(p,{t,dir,L})=>{p('spin',t(0),0);p('spin',t(.46),dir*360);p('spin',t(.46)+1,0);p('spin',t(.54),0);p('spin',t(1),-dir*360);p('spin',t(1)+1,0);for(const [f,z,w] of [[.23,.66,.8],[.5,1.06,1],[.77,.66,.8],[1,1,1]]){p('zoom',t(f),z);p('thin',t(f),w);}p('pitch',t(.5),L.low*.6);p('pitch',t(1),0);}},
+});
+// 型ごとの背景の色: 今の月蝕の1枚の「明るさ」を、この帯の色に置きかえる。s=[明るさ(0〜1),色]… k=もとの色を残す割合
+// sun=黒い月の円を太陽にする[芯の色,まわりの色,強さ] / edge=上下を暗くする幕[色,上の濃さ,下の濃さ](書かなければ紺)。幕も光も絵に焼くので、演奏中は1枚動かすだけ
+const RHYTHM_SINGULARITY_LOOKS=Object.freeze({
+  rage:{k:0.16,s:[[0,'#070108'],[0.18,'#3d0714'],[0.45,'#c4242c'],[0.75,'#ff9440'],[1,'#fff0c8']]},
+  sprint:{k:0.16,s:[[0,'#02040f'],[0.2,'#0a2468'],[0.48,'#1f7dff'],[0.78,'#8fe4ff'],[1,'#f4fdff']]},
+  heavy:{k:0.1,s:[[0,'#030203'],[0.25,'#1c0f11'],[0.55,'#553034'],[0.85,'#a06a58'],[1,'#e2bd9c']]},
+  calm:{k:0.16,s:[[0,'#02100f'],[0.2,'#0c3b3e'],[0.5,'#3f9e97'],[0.8,'#aeeadb'],[1,'#f4fff9']]},
+  sorrow:{k:0.1,s:[[0,'#04060c'],[0.2,'#1a2436'],[0.5,'#495d7e'],[0.82,'#8fa3c2'],[1,'#dbe5f3']]},
+  eerie:{k:0.1,s:[[0,'#020603'],[0.2,'#10280b'],[0.48,'#3d781b'],[0.78,'#9fd84a'],[1,'#f2ffc0']]},
+  divine:{k:.08,s:[[0,'#1f0f03'],[.1,'#5b3508'],[.25,'#c98f2c'],[.43,'#f6cd68'],[.66,'#fdebb4'],[1,'#fff8e6']],sun:['#fffdf0','#ffe08a',.72],edge:['#2c1503',.74,.6]},
+  playful:{k:0.22,s:[[0,'#0b0216'],[0.2,'#43108c'],[0.48,'#a838e4'],[0.78,'#ff8bea'],[1,'#fff0ff']]},
+  kawaii:{k:0.12,s:[[0,'#4a1238'],[0.2,'#c04a86'],[0.45,'#ff93c2'],[0.75,'#ffd6e4'],[1,'#fffaf2']],edge:['#4a1238',0.5,0.6]},
+  digital:{k:0.0,s:[[0,'#000203'],[0.3,'#00161b'],[0.5,'#015a66'],[0.68,'#12e2e6'],[0.86,'#b8ffff'],[1,'#ffffff']]},
+  city:{k:0.06,s:[[0,'#03040f'],[0.22,'#131a4a'],[0.45,'#3d2f78'],[0.62,'#d2603c'],[0.8,'#ffb347'],[1,'#fff0b8']]},
+  march:{k:0.04,s:[[0,'#14040a'],[0.2,'#561424'],[0.42,'#b39a9e'],[0.7,'#f6f3f0'],[1,'#ffe7a0']],edge:['#14040a',0.62,0.7]},
+  fairy:{k:0.08,s:[[0,'#0c2a30'],[0.2,'#2f8580'],[0.44,'#ffe6ac'],[0.72,'#ffcbb6'],[1,'#ffb0cf']],edge:['#0c2a30',0.5,0.6]},
+  mad:{k:0,s:[[0,'#240006'],[0.1,'#93081a'],[0.2,'#200006'],[0.45,'#060003'],[0.6,'#8a0fa0'],[0.7,'#120016'],[1,'#f2e6ff']]}
+});
+// 1回だけ塗る。返すのは、かかった時間(ミリ秒)
+const rhythmSingularityPaint=(canvas,img,look)=>{const L=RHYTHM_SINGULARITY_LOOKS[look],W=img.naturalWidth,H=img.naturalHeight;if(!L||!W)return 0;const t0=performance.now(),g=canvas.getContext('2d',{willReadFrequently:true});canvas.width=W;canvas.height=H;g.drawImage(img,0,0);
+  try{const d=g.getImageData(0,0,W,H),q=d.data,hex=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)),st=L.s.map(([p,c])=>[p*255,hex(c)]),R=new Uint8Array(256),G=new Uint8Array(256),B=new Uint8Array(256),k=L.k;
+    for(let v=0;v<256;v++){let i=0;while(i<st.length-2&&v>st[i+1][0])i++;const a=st[i],b=st[i+1],f=Math.max(0,Math.min(1,(v-a[0])/(b[0]-a[0]||1)));R[v]=(a[1][0]+(b[1][0]-a[1][0])*f)*(1-k);G[v]=(a[1][1]+(b[1][1]-a[1][1])*f)*(1-k);B[v]=(a[1][2]+(b[1][2]-a[1][2])*f)*(1-k);}
+    for(let i=0;i<q.length;i+=4){const r=q[i],n=q[i+1],b=q[i+2],v=(r*77+n*150+b*29)>>8;q[i]=R[v]+r*k;q[i+1]=G[v]+n*k;q[i+2]=B[v]+b*k;}
+    g.putImageData(d,0,0);}catch{/* 読めない時は、元の紫のまま出す */}
+  const soft=(c,a)=>'rgba('+[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)).join(',')+','+a+')';
+  if(L.sun){ // 月の円(画面の真ん中・上から17%)を太陽にして、窓から光が差すように、下へ扇形の光を重ねる
+    const [core,halo,k]=L.sun,x=W*.5,y=H*.168;g.save();g.globalCompositeOperation='lighter';
+    for(const [r,c,a] of [[H*.5,halo,.34],[H*.27,halo,.7],[H*.145,core,1]]){const q=g.createRadialGradient(x,y,0,x,y,r);q.addColorStop(0,soft(c,a*k));q.addColorStop(.55,soft(c,a*k*.42));q.addColorStop(1,soft(c,0));g.fillStyle=q;g.fillRect(x-r,y-r,r*2,r*2);}
+    for(let i=0;i<11;i++){const w=(-.5+i/10)*Math.PI*.98+Math.PI/2+(i%2?.05:-.04),far=H*1.25,half=(i%3?.026:.05),q=g.createLinearGradient(x,y,x+Math.cos(w)*far,y+Math.sin(w)*far);q.addColorStop(0,soft(halo,.3*k));q.addColorStop(.5,soft(halo,.17*k));q.addColorStop(1,soft(halo,0));g.fillStyle=q;g.beginPath();g.moveTo(x,y);g.lineTo(x+Math.cos(w-half)*far,y+Math.sin(w-half)*far);g.lineTo(x+Math.cos(w+half)*far,y+Math.sin(w+half)*far);g.fill();}
+    g.restore();}
+  {const [c,top,low]=L.edge||['#05051d',.86,.86],q=g.createLinearGradient(0,H*.045,0,H*.955);q.addColorStop(0,soft(c,top));q.addColorStop(.17,soft(c,top*.3));q.addColorStop(.34,soft(c,0));q.addColorStop(.62,soft(c,0));q.addColorStop(.78,soft(c,low*.3));q.addColorStop(1,soft(c,low));g.fillStyle=q;g.fillRect(0,0,W,H);}
+  return performance.now()-t0;};
+// ---- 専用の見せ場(手で組んだ物)。型から作った台本の上に重ねる ----
+// bars:[[小節,小節の数,使う物,…]] 使う物: 'pose'=姿勢を並べる([[小節の頭からの拍,{姿勢}],…]) / 'in:名前'=サビの入り / 'big:名前'=大きな動き / 'part:名前'=部品(4つ目は強さ) / 'rest'=まっすぐ止まる
+// looks:[[小節,型の色,変わる長さms]] 背景の色を曲の途中で変える / end:'見せ場の名前' か [姿勢を並べる(最後のノーツからの拍)] 最後のノーツのあと
+// 時刻は小節の番号で書く(小数でもよい)。looks の1つ目も小節。'top:名前'=見せ場(ノーツの無い所だけ)。idea … 何を見せるか(資料にも使う)
+const rhythmSingularityLoop=(beats,step,f)=>{const q=[];for(let t=step;t<=beats+1e-6;t+=step)q.push([t,f(t)]);return q;};
+// 星の軌道: 2小節で1周するだ円 / 蛇のうねり: だんだん大きく / 稲妻: 3回折れて止まる / 足音: 1小節に1歩 / 一閃: 一太刀で斜めになって、ゆっくり戻る
+const RHYTHM_SINGULARITY_MOVES=Object.freeze({
+  orbit:(beats,k=1)=>rhythmSingularityLoop(beats,1,t=>{const w=t/8*Math.PI*2;return {pan:.3*Math.sin(w)*k,slide:-.07*Math.sin(w)*k,roll:9*Math.sin(w+.6)*k,zoom:.84+.14*Math.cos(w),pitch:-.75*Math.cos(w)};}),
+  snake:(beats,k=1)=>rhythmSingularityLoop(beats,1,t=>{const w=t*Math.PI/2,g=k*(.6+.5*t/beats);return {pan:.42*Math.sin(w)*g,roll:15*Math.sin(w-.7)*g,slide:-.09*Math.sin(w-.5)*g,pitch:.6*Math.cos(w)*g,zoom:.86};}),
+  bolt:(d,k=1)=>[[.55,{roll:13*d*k,slide:-.08*d*k,pan:.2*d*k,zoom:.86}],[1.5,{roll:-14*d*k,slide:.08*d*k,pan:-.24*d*k,zoom:.8}],[2.45,{roll:16*d*k,slide:-.06*d*k,pan:.28*d*k,zoom:.72,pitch:-.7}],[3.3,{roll:15*d*k,slide:-.06*d*k,pan:.28*d*k,zoom:.74,pitch:-.7}],[4,{roll:0,slide:0,pan:0,zoom:.95,pitch:0}]],
+  step1:(d,k=1)=>[[0,{zoom:.72,pitch:-1,lift:0}],[.45,{zoom:1.0+.08*k,pitch:1.35*k,lift:.02*k,roll:8*d*k}],[1.7,{zoom:.76,pitch:-.7,lift:0,roll:4*d*k}],[3.7,{zoom:.72,pitch:-1,roll:0}]],
+  slash:(d,k=1)=>[[.02,{roll:-3*d,zoom:1.08,pitch:.5,pan:0}],[.55,{roll:21*d*k,pan:.3*d*k,zoom:.68,pitch:-1}],[2.2,{roll:18*d*k,pan:.27*d*k,zoom:.7,pitch:-.9}],[3.8,{roll:0,pan:0,zoom:.92,pitch:0}]],
+  six:(n,d=1)=>[[0,{pitch:1.5,zoom:1.12,roll:0,pan:0,slide:0,slope:0}],[n,{pitch:-1,zoom:.68}],[2*n,{pitch:-.2,zoom:.9,pan:.32*d,slide:-.08*d,roll:-7*d}],[3*n,{pan:-.32*d,slide:.08*d,roll:7*d}],[4*n,{pan:0,slide:0,roll:16*d,slope:.1*d,zoom:.92}],[5*n,{roll:0,slope:0,zoom:.62,pitch:-.7}]].flatMap(([t,p])=>[[t+Math.min(1,n*.45),p],[t+n-.05,p]]),
+  fall:(beats,d,k=1)=>[[.2,{pitch:-1,zoom:.6,roll:0,dark:0}],...rhythmSingularityLoop(beats-1,2,t=>({pitch:-1+2.5*t/(beats-1),zoom:.6+.66*t/(beats-1),roll:(Math.round(t/2)%2?1:-1)*d*(6+8*t/beats)*k})),[beats,{pitch:.2,zoom:1,roll:0}]],
+});
+const RHYTHM_SINGULARITY_HAND=(()=>{const M=RHYTHM_SINGULARITY_MOVES;return Object.freeze({
+  // 綺季一閃: 最後のサビで、一太刀ごとに道が斜めに切れる(3回)。金の空が花の色に変わる
+  kiki_issen:{idea:'一太刀ごとに道が斜めに切れる。金の空が、花の色に変わる',looks:[[120,'kawaii',900],[138,'divine',1500]],bars:[
+    [116,4,'pose',[[0,{pitch:0,zoom:1,thin:1,dark:0,roll:0}],[4,{roll:-5,pitch:-.6,zoom:.86,dark:.2}],[8,{roll:5,pitch:-1,zoom:.76,dark:.4}],[14.4,{roll:0,pitch:-1,zoom:.7,dark:.65}],[15.6,{zoom:1.1,pitch:.8,dark:.3}]]],
+    [120,1,'pose',[[.02,{dark:0}],...M.slash(1)]],[121,1,'part:orbit',1],[122,1,'part:sway',1],[123,1,'rest'],[124,1,'pose',M.slash(-1)],[125,1,'part:highlow',1],[126,1,'part:sway2',1],[127,1,'rest'],
+    [128,1,'pose',M.slash(1,1.05)],[129,1,'pose',M.slash(-1,1.05)],[130,1,'pose',M.slash(1,1.1)],[131,1,'rest'],[132,3,'big:float',1],[135,1,'part:gaze',1],[136,1,'part:orbit',1],[137,1,'rest']],end:'heaven'},
+  // SIX ÉTERNEL: サビで6つの視点(見上げる・見下ろす・左・右・傾き・遠く)が順に入れ替わる。最後は倍の速さで
+  six_eternel_beat:{idea:'6つの視点が順に入れ替わる。最後のサビは倍の速さで',looks:[[162,'kawaii',900]],bars:[
+    [107,12,'pose',M.six(8)],[119,1,'rest'],[152,8,'pose',M.six(5.3,-1)],[160,2,'rest'],[162,6,'pose',M.six(4)],[168,6,'pose',M.six(4,-1)],[174,1,'rest']],end:'spiral'},
+  // Sheriruth: 道が縮むたびに傾きが裏返り、最後は狂ったように振れて、割れる
+  sheriruth:{idea:'道が縮むたびに傾きが裏返る。最後は左右に割れて終わる',looks:[[72,'eerie',700],[90,'mad',700]],bars:[
+    [72,1,'in:warp'],[73,1,'part:squeeze',1],[74,1,'part:shake',1],[75,1,'rest'],[76,1,'part:squeeze',1],[77,1,'in:warp'],[78,1,'part:shake',1.1],[79,1,'part:cut',1],[80,1,'rest'],
+    [90,1,'part:squeeze',1],[91,1,'part:shake',.9],[92,1,'part:squeeze',1.1],[93,1,'pose',[[.6,{roll:10,zoom:.74,pitch:-1,dark:.7}],[3.1,{roll:10,zoom:.74,pitch:-1,dark:.7}],[3.8,{roll:0,zoom:1.15,pitch:1.2,dark:.2}]]],[94,3,'big:frenzy',1.1],[97,1,'part:shake',1.1]],end:'split'},
+  // Grievous Lady: 光(白銀)と影(赤黒)の空が、8小節ごとに裏返って入れ替わる
+  grievous_lady:{idea:'光の空と影の空が、道がぐにゃりと裏返るたびに入れ替わる',looks:[[86,'march',350],[94,'mad',350],[102,'march',350],[110,'mad',350]],bars:[
+    [86,1,'in:warp'],[87,1,'part:sway2',1.1],[88,1,'part:highlow',1],[89,1,'part:gaze',1],[90,1,'part:sway',1.1],[91,1,'part:climb',1],[92,2,'rest'],[94,1,'in:warp'],[95,1,'part:shake',1.1],[96,1,'part:cut',1],[97,1,'part:drop',1],[98,1,'part:shake',1.1],[99,1,'part:squeeze',1],[100,2,'rest'],
+    [102,1,'in:warp'],[103,1,'part:climb',1],[104,1,'part:sway2',1.1],[105,1,'part:gaze',1],[106,1,'part:highlow',1],[107,1,'part:sway',1.1],[108,2,'rest'],[110,1,'in:warp'],[111,3,'big:frenzy',1.15],[114,1,'part:shake',1.1]],end:'twist'},
+  // Evans: 盤が目盛りごとに回るように、12段で傾いて戻る。最後は電源が落ちる
+  evans:{idea:'盤が目盛りごとに回るように、12段でカクカク傾く。最後は電源が落ちる',looks:[[70,'rage',500]],bars:[
+    [44,3,'big:stairs',1.1],[47,1,'part:glitch',1.1],[48,1,'rest'],[52,3,'big:stairs',-1.1],[55,1,'part:glitch',1.1],[56,1,'rest'],[70,3,'big:stairs',1.2],[73,1,'part:glitch',1.15],[74,3,'big:stairs',-1.2],[77,1,'rest']],end:[[.3,{thin:1,dark:0,zoom:1}],[1.4,{thin:.03,dark:.95,zoom:1.05}],[8,{thin:.02,dark:1}]]},
+  // LAMIA: 道が蛇のようにうねり、サビが進むほど大きくなる
+  lamia:{idea:'道が蛇のようにうねる。サビが進むほど大きく',looks:[[26,'eerie',600],[38,'mad',900]],bars:[
+    [26,4,'pose',M.snake(15,.8)],[30,1,'rest'],[31,4,'pose',M.snake(15,.95)],[35,1,'part:squeeze',1],[36,2,'rest'],[38,6,'pose',M.snake(23,1.12)],[44,1,'rest'],[72,4,'pose',M.snake(15,.8)],[76,1,'rest'],[92,4,'pose',M.snake(15,1)]],end:'tease'},
+  // 3y3s: なんでも3つずつ。空の色も3色
+  three_y_three_s:{idea:'3回はねて、3回まわり、空も3色に変わる',looks:[[28,'kawaii',350],[37,'digital',350],[45,'playful',350]],bars:[
+    [28,3,'big:skip',1.1],[31,1,'rest'],[32,3,'big:whirl',1],[37,3,'big:skip',-1.1],[40,1,'rest'],[41,3,'big:whirl',-1.05],[44,1,'rest'],[45,3,'big:skip',1.15],[53.05,1.35,'top:wrap'],[74.3,.95,'top:card'],[79,3,'big:skip',1.1],[82,1,'rest'],[83,3,'big:whirl',1.1],[86,1,'rest'],[87,3,'big:skip',-1.15]],end:'card'},
+  // ヒューマノイド: 電源が落ちて、再起動する。最後のサビの途中で、冷たい色が人の灯りに変わる
+  humanoid:{idea:'電源が落ちて、再起動する。冷たい色が、途中で街の灯りの色に変わる',looks:[[49,'city',1200]],bars:[
+    [36,1,'pose',[[.5,{thin:.95,dark:.15,roll:0,pitch:0}],[2,{thin:.8,dark:.6,zoom:.96}],[3.6,{thin:.6,dark:.96,zoom:.92}]]],[37,1,'in:boot'],[38,3,'big:stairs',1.1],[41,1,'part:glitch',1.1],[42,1,'part:cut',1],[43,1,'part:glitch',1.1],[44,1,'pose',[[1,{thin:.8,dark:.6,roll:0}],[3.6,{thin:.6,dark:.95,zoom:.92}]]],[45,1,'in:boot'],[46,1,'part:step',1.1],[47,1,'part:glitch',1.1],[48,1,'rest'],
+    [49,1,'in:glide'],[50,1,'part:neon',1],[51,1,'part:orbit',1],[52,3,'big:cruise',1],[55,1,'part:gaze',1],[56,1,'rest']],end:[[.3,{thin:1,dark:0,zoom:1}],[1.6,{thin:.03,dark:.95,zoom:1.05}],[8,{thin:.02,dark:1}]]},
+  // FREEDOM DiVE↓: いちばん高い所まで昇っては、4小節かけて落ちつづける。最後は画面の下へ落ちて消える
+  freedom_dive:{idea:'高い所まで昇っては、4小節かけて落ちつづける。最後は下へ落ちて消える',looks:[[88,'city',700],[124,'march',900]],bars:[
+    [67,4,'pose',[[0,{pitch:1,zoom:1.1,roll:0}],[8,{pitch:-.4,zoom:.84,roll:6}],[15,{pitch:-1,zoom:.6,roll:0,dark:.3}]]],[71,4,'pose',M.fall(16,1)],[75,1,'rest'],[84,4,'pose',[[0,{pitch:1,zoom:1.1,roll:0}],[8,{pitch:-.4,zoom:.84,roll:-6}],[15,{pitch:-1,zoom:.6,roll:0,dark:.35}]]],[88,4,'pose',M.fall(16,-1,1.15)],[92,1,'rest'],
+    [104,4,'pose',M.fall(16,1)],[120,4,'pose',[[0,{pitch:1.2,zoom:1.12,roll:0}],[8,{pitch:-.4,zoom:.84,roll:8}],[15,{pitch:-1,zoom:.58,roll:0,dark:.4}]]],[124,4,'pose',M.fall(16,1,1.25)]],end:[[.3,{zoom:1,lift:0,pitch:0}],[2,{zoom:1.12,lift:.2,pitch:1.5}],[4.5,{zoom:1.2,lift:1.1,pitch:1.5}]]},
+  // PARANOiA Revolution: 長い切れ目で、右へ左へ回りつづける。サビで空が赤黒く反転する
+  paranoia_revolution:{idea:'7秒の切れ目で、右へ左へ回りつづける。サビで空が反転する',looks:[[44,'mad',300],[56,'digital',500],[72.5,'mad',400]],bars:[
+    [45,1,'part:step',1.15],[46,1,'part:glitch',1.15],[47,1,'part:shake',1.1],[49,1,'part:step',-1.15],[51,1,'part:glitch',1.1],[64,3,'big:stairs',1.1],[72.55,2.6,'top:twist'],[75.4,1.9,'top:spin']],end:'line'},
+  // DEINOS PHAINEIN: 静かな所で巨大な足音が近づき、道が割れる。サビは踏みしめる連打
+  deinos_phainein:{idea:'静かな所で巨大な足音が近づき、道が左右に割れる',looks:[[97,'rage',700],[121,'heavy',400],[122,'rage',300]],bars:[
+    [73,1,'pose',[[0,{dark:.6}],...M.step1(1,.6)]],[74,1,'pose',M.step1(-1,.85)],[75.16,.86,'top:split'],[77,1,'in:drop'],[78,1,'part:stomp',1.1],[79,1,'part:pendulum',1],[80,1,'rest'],
+    [81,1,'pose',[[0,{dark:.6}],...M.step1(1,.6)]],[82,1,'pose',M.step1(-1,.8)],[83,1,'pose',M.step1(1,1)],[84,1,'pose',[...M.step1(-1,1.2).slice(0,3),[3.7,{zoom:.72,pitch:-1,roll:0,dark:.7}]]],[85,1,'pose',[[.1,{dark:.6,zoom:.72,pitch:-1}],[1,{dark:0,zoom:1.24,pitch:1.5}],[4,{zoom:.94,pitch:0,roll:13}]]],
+    [97,3,'big:quake',1.15],[100,1,'part:pendulum',1.1],[101,3,'big:quake',-1.15],[104,1,'rest'],[121,1,'pose',[[1.2,{roll:-9,zoom:.72,pitch:-1,dark:.86}],[3,{roll:-9,zoom:.72,pitch:-1,dark:.86}],[3.7,{roll:0,zoom:1.24,pitch:1.5,dark:.3}]]],[122,1,'part:stomp',1.2],[123,3,'big:quake',1.25],[126,1,'part:stomp',1.2]],end:'split'},
+  // NNRT: 音が落ちた所で、道が暗い底へ沈んでいく。最後のサビで底から突き上げる
+  nnrt:{idea:'音が落ちた所で、道が暗い底へ沈む。最後のサビで底から突き上げる',looks:[[43,'eerie',900],[47,'heavy',900],[99,'rage',500]],bars:[
+    [35,4,'pose',[[0,{zoom:1,pitch:0,lift:0,dark:0}],[6,{zoom:1.05,pitch:.7,lift:.012,roll:6}],[11,{zoom:1.1,pitch:1.2,lift:.02,roll:-6,dark:.25}],[15.5,{zoom:1.16,pitch:1.5,lift:.028,roll:0,dark:.45}]]],[40,1,'part:stomp',1.1],[42,1,'part:pendulum',1.1],
+    [43,4,'pose',[[1.2,{zoom:.62,pitch:-1,dark:.88,lift:0,roll:0}],[15,{zoom:.58,pitch:-1,dark:.88}]]],[47,1,'pose',[[2.4,{zoom:.95,pitch:0,dark:0}],[4,{zoom:1}]]],[95,3,'pose',[[0,{zoom:1,pitch:0,lift:0,dark:0}],[6,{zoom:1.08,pitch:1,lift:.016,roll:8}],[11.5,{zoom:1.16,pitch:1.5,lift:.028,roll:0,dark:.5}]]],[100,3,'big:quake',1.2],[103,1,'part:stomp',1.15],[104,1,'part:pendulum',1.15],[105,1,'part:stomp',1.2]],end:'charge'},
+  // ANiMA: 静かな所で空が青く澄み、最後のサビで金の光へ昇って、そのまま消える
+  anima:{idea:'静かな所で空が青く澄み、最後は金の光へ昇って消える',looks:[[52,'calm',1300],[60,'rage',700],[81,'divine',800]],bars:[
+    [52,8,'pose',[[4,{pitch:-1,zoom:.74,roll:4,dark:0}],[12,{roll:-5,pan:.15}],[20,{roll:5,pan:-.15,zoom:.8}],[28,{roll:0,pan:0,pitch:.8,zoom:1.05}],[31.4,{pitch:1.4,zoom:1.18}]]],[60,1,'in:pull'],[78,3,'pose',[[0,{pitch:0,zoom:1}],[4,{roll:8,pitch:.6,zoom:1.04,thin:.9}],[8,{roll:-9,pitch:1.1,zoom:1.1,thin:.78,dark:.3}],[11.5,{roll:0,pitch:1.5,zoom:1.18,thin:.66,dark:.6}]]],
+    [81,3,'big:ascend',1.15],[84,2,'pose',[[2,{pitch:-1,zoom:.7,roll:0,thin:1,dark:0}],[7,{pitch:-1,zoom:.68}]]]],end:'heaven'},
+  // Thunderbolt: 稲妻のように3回折れて止まる。空は赤→青→金
+  thunderbolt:{idea:'稲妻のように、道が3回折れて止まる',looks:[[68,'sprint',300],[90,'divine',300]],bars:[
+    [8,1,'pose',M.bolt(1)],[9,1,'part:sway2',1],[10,1,'pose',M.bolt(-1)],[68,1,'pose',M.bolt(1,1.1)],[69,1,'part:rush',1],[70,1,'pose',M.bolt(-1,1.1)],[71,1,'rest'],[72,1,'pose',M.bolt(1,1.15)],[73,1,'part:highlow',1],[74,1,'part:sway2',1.1],[75,1,'rest'],[76,1,'pose',M.bolt(-1,1.15)],[77,1,'pose',M.bolt(1,1.15)],
+    [89,1,'pose',[[.8,{roll:-10,zoom:.74,pitch:-1,dark:.75}],[3.1,{roll:-10,zoom:.74,pitch:-1,dark:.75}],[3.8,{roll:0,zoom:1.18,pitch:1.2,dark:.2}]]],[90,1,'pose',[[.05,{dark:0}],...M.bolt(1,1.25)]],[92,1,'pose',M.bolt(-1,1.25)],[93,1,'pose',M.bolt(1,1.25)]],end:'charge'},
+  // Almagest: 星の軌道のように、道がだ円を描いて回りつづける。静かな所は夜の空になる
+  almagest:{idea:'星の軌道のように、道がだ円を描いて回りつづける。静かな所は夜の空',looks:[[28,'sprint',1500],[37,'divine',900],[64,'sprint',1800]],bars:[
+    [12,6,'pose',M.orbit(23)],[18,1,'rest'],[19,6,'pose',M.orbit(23,-1)],[25,1,'rest'],[38,6,'pose',M.orbit(23,1.05)],[44,1,'rest'],[50,4,'pose',M.orbit(15,-.8)],[60,3,'pose',M.orbit(11,1.15)],[64,1,'rest'],[66,4,'pose',M.orbit(15,.7)]],end:'spiral'},
+  // MŪ：偽りの凱歌: 鐘と昇天で始まる金の凱歌が、サビの途中で赤黒い空に崩れる
+  mu_itsuwari_no_gaika:{idea:'鐘が鳴り、天へ昇る金の凱歌が、サビの途中で赤黒い空に崩れる',looks:[[76,'mad',1300]],bars:[
+    [11.3,2.6,'top:bell'],[60.1,2.2,'top:heaven'],[63,1,'in:rise'],[66,1,'part:gaze',1],[67,1,'part:sway',1.1],[68,1,'part:climb',1],[69,1,'part:orbit',1],[70,1,'rest'],[71,1,'part:highlow',1],[72,1,'part:sway2',1.1],[73,1,'part:gaze',1],[76,1,'in:warp'],[77,3,'big:frenzy',1.1],[80,1,'part:shake',1.1],[83,1,'part:drop',1],[84.7,1.9,'top:tease'],[87.45,1.9,'top:split']],end:'twist'},
+  // Monster Hero: サビの前に道が細く暗くなっていき、サビで一気に開く。最後のサビの直前で時間が止まり、赤い空が金に変わる
+  monster_hero:{idea:'道が細く暗くなり、サビで一気に開く。最後のサビの直前で時間が止まり、赤い空が金に変わる',looks:[[85,'divine',420]],bars:[
+    [75,4,'pose',[[0,{roll:0,zoom:1,pitch:0,thin:1,dark:0}],[2,{roll:6,zoom:1.03,pitch:.4,thin:.93,dark:.15}],[4,{roll:-7}],[6,{roll:8,zoom:1.07,pitch:.8,thin:.84,dark:.35}],[8,{roll:-9}],[10,{roll:10,zoom:1.11,pitch:1.15,thin:.75,dark:.55}],[12,{roll:-11}],[14,{roll:12,zoom:1.15,pitch:1.45,thin:.66,dark:.75}],[15.6,{roll:0,zoom:1.18,pitch:1.5,thin:.6,dark:.88}]]],
+    [79,1,'pose',[[.1,{zoom:1.18,pitch:1.5,thin:.6,dark:.88,roll:0}],[1.1,{zoom:.66,pitch:-1,thin:1.07,dark:0}],[2.2,{zoom:.72,roll:9,pan:.18}],[4,{zoom:.88,pitch:-.4,thin:1,roll:15,pan:.2}]]],
+    [80,1,'part:sway2',1.1],[81,1,'part:step',1.1],[82,1,'part:highlow',1],[83,1,'part:rush',1],
+    [84,1,'pose',[[.35,{roll:11,zoom:.72,pitch:-1,pan:-.12,dark:.82}],[1.02,{zoom:.72}],[1.25,{zoom:.77}],[1.8,{zoom:.72}],[2.02,{zoom:.72}],[2.25,{zoom:.78}],[2.8,{zoom:.72}],[3.0,{roll:11,pitch:-1,pan:-.12,dark:.82}],[3.55,{roll:0,zoom:1.24,pitch:1.5,pan:0,dark:.4,tall:.8}]]],
+    [85,1,'pose',[[.9,{zoom:.6,pitch:-1,tall:1.03,dark:0,roll:0,thin:1.05}],[2,{zoom:.62,roll:-6}],[4,{zoom:.84,pitch:-.5,tall:1,thin:1,roll:-16,pan:-.2}]]],
+    [86,1,'part:sway2',1.15],[87,1,'part:cut',1],[88,1,'part:step',1.15],[89,1,'part:rush',1.1],[90,1,'rest'],[91,1,'part:highlow',1],[92,1,'part:sway',1.1],
+    [93,1,'pose',[[1,{roll:0,zoom:1.02,pitch:.6,thin:.92}],[2.5,{zoom:1.14,pitch:1.3,thin:.74,dark:.35}],[3.6,{zoom:1.24,pitch:1.5,thin:.66,dark:.5}]]],
+    [94,3,'big:swing',1.1],[97,1,'rest'],[98,1,'part:step',1.1],[99,1,'part:sway2',1.1],[100,1,'part:highlow',1],[101,1,'part:gaze',1],[102,1,'part:orbit',1],[103,1,'rest'],
+    [104,3,'big:parade',1.1],[107,1,'part:squeeze',1]],
+    end:'heaven'},
+});})();
 // 曲 → [主の型, 副の型]。道具(曲の音の数字)が決めた物を、耳で合わない曲だけ書き直す。書いていない曲は譜面の細かさと速さから決める
-const RHYTHM_SINGULARITY_SONG_TYPES=Object.freeze({mf_ichika_mix:['playful','sprint'],monster_hero:['rage','divine'],monster_hero_another:['eerie','rage'],six_eternel_remix:['playful','rage'],stay_with_me:['sorrow','divine'],kiki_issen:['divine','sprint'],kaze_ga_soyogu:['calm','divine'],close_to_your_heart:['playful','calm'],eiki_boss_remix:['rage','divine'],pandora_boss_remix:['heavy','sorrow'],six_eternel_beat:['sorrow','sprint'],dullahan:['eerie','heavy'],dullahan_clockwork:['eerie','rage'],toriko:['playful','rage'],'4u_hitasura':['sorrow','calm'],kindan_no_resistance:['rage','sorrow'],crossing_field:['sprint','divine'],nothing_without_you:['sprint','playful'],freedom_dive:['sprint','rage'],the_city_beneath_the_comets:['divine','sprint'],mou_hitotsu_no_sekai_e:['sprint','divine'],senjou_no_shippuu:['rage','sprint'],makutsu_no_senritsu:['eerie','heavy'],only_my_railgun:['sprint','rage'],big_bridge_no_shitou:['rage','playful'],rising_hope:['sprint','rage'],haruka:['sprint','sorrow'],stay_with_me_short:['sorrow','heavy'],kiki_issen_short:['divine','sprint'],crazy_party_night:['playful','eerie'],crazy_party_night_full:['playful','eerie'],emerald_rush:['sprint','playful'],monster:['eerie','playful'],monster_short:['eerie','playful'],wrath_of_the_thorn_king:['heavy','eerie'],anima:['rage','divine'],journey:['divine','heavy'],sheriruth:['rage','eerie'],against_my_own_shadow:['heavy','sorrow'],grievous_lady:['rage','eerie'],rose:['sorrow','eerie'],rose_short:['sorrow','eerie'],sad_song:['sorrow','calm'],sad_song_short:['sorrow','calm'],toward_the_stars_short:['divine','heavy'],black_shout:['rage','heavy'],light_player:['sprint','divine'],light_player_short:['sprint','divine'],tsuki_ga_michiru_mae_ni:['sorrow','sprint'],tsuki_ga_michiru_mae_ni_short:['sorrow','sprint'],rebellion:['rage','sprint'],rebellion_short:['rage','sprint'],altar_world_tree:['divine','eerie'],altar_world_tree_short:['divine','eerie'],evans:['eerie','sprint'],humanoid:['eerie','playful'],lamia:['eerie','rage'],saudade:['sorrow','heavy'],saudade_short:['sorrow','heavy'],megalovania_sans:['playful','rage'],megalovania_smash:['rage','playful'],departure:['sprint','playful'],departure_short:['sprint','playful'],rpg:['playful','divine'],rpg_short:['playful','divine'],midnight_studio:['playful','calm'],midnight_studio_short:['playful','calm'],hopes_and_dreams:['divine','rage'],hopes_and_dreams_short:['divine','rage'],sparkling_pink_overture:['playful','sprint'],seasons_of_a_little_plaza:['calm','playful'],eiyuu_no_akashi:['divine','heavy'],eiyuu_no_akashi_milktea:['rage','playful'],gourmet_race_64:['playful','sprint'],gourmet_race_dx:['playful','sprint'],dr_wily_stage_1:['sprint','playful'],dr_wily_stage_1_okkussenman:['rage','playful'],erfolg:['sprint','heavy'],erfolg_piano:['calm','divine'],amakakeru_tsubasa:['sprint','divine'],beyond_the_same_sky:['sprint','sorrow'],beyond_the_same_sky_short:['sprint','sorrow'],desert_crown:['heavy','divine'],walkure:['rage','divine'],walkure_short:['rage','divine'],brand_new_sky:['sprint','calm'],kimimachi_loop:['playful','calm'],kiss_mystery:['calm','eerie'],kiss_mystery_short:['calm','eerie'],dear_santa:['playful','calm'],dear_santa_short:['playful','calm'],winter_fall:['sorrow','sprint'],winter_fall_short:['sorrow','sprint'],three_y_three_s:['playful','rage'],battle_5:['rage','heavy'],battle_5_short:['rage','heavy'],glass_crown:['divine','sorrow'],glass_crown_short:['divine','sorrow'],reason:['sprint','sorrow'],reason_short:['sprint','sorrow'],nnrt:['heavy','rage'],thunderbolt:['rage','sprint'],almagest:['divine','rage'],coconatsu:['playful','sprint'],sweet_trap:['playful','eerie'],sweet_trap_short:['playful','eerie'],neji_wa_ippon:['playful','heavy'],datte_sukidamon:['playful','sorrow'],matane_no_atode:['calm','sorrow'],make_room:['heavy','playful'],mu_itsuwari_no_gaika:['divine','rage'],the_kiosk_beat:['playful','sprint'],the_city_beneath_the_comets_full:['divine','calm'],paranoia_revolution:['rage','heavy'],deinos_phainein:['heavy','rage']});
-const rhythmSingularityTypeOf=(songId,beatMs,nps)=>{const v=RHYTHM_SINGULARITY_SONG_TYPES[songId];if(v)return v;return nps>5?['rage','sprint']:beatMs<340?['sprint','playful']:nps<3?['calm','sorrow']:['heavy','divine'];};
+const RHYTHM_SINGULARITY_SONG_TYPES=Object.freeze({mf_ichika_mix:['playful','sprint'],monster_hero:['rage','divine'],monster_hero_another:['eerie','digital'],six_eternel_remix:['mad','playful'],stay_with_me:['sorrow','divine'],kiki_issen:['divine','sprint'],kaze_ga_soyogu:['calm','divine'],close_to_your_heart:['playful','kawaii'],eiki_boss_remix:['rage','divine'],pandora_boss_remix:['heavy','sorrow'],six_eternel_beat:['sorrow','sprint'],dullahan:['eerie','heavy'],dullahan_clockwork:['fairy','eerie'],toriko:['playful','rage'],'4u_hitasura':['sorrow','calm'],kindan_no_resistance:['rage','sorrow'],crossing_field:['sprint','divine'],nothing_without_you:['sprint','playful'],freedom_dive:['sprint','rage'],the_city_beneath_the_comets:['divine','sprint'],mou_hitotsu_no_sekai_e:['sprint','divine'],senjou_no_shippuu:['march','rage'],makutsu_no_senritsu:['eerie','heavy'],only_my_railgun:['sprint','rage'],big_bridge_no_shitou:['rage','march'],rising_hope:['sprint','rage'],haruka:['sprint','sorrow'],stay_with_me_short:['sorrow','heavy'],kiki_issen_short:['divine','sprint'],crazy_party_night:['fairy','playful'],crazy_party_night_full:['fairy','playful'],emerald_rush:['sprint','playful'],monster:['eerie','city'],monster_short:['eerie','city'],wrath_of_the_thorn_king:['heavy','eerie'],anima:['rage','divine'],journey:['march','divine'],sheriruth:['mad','eerie'],against_my_own_shadow:['heavy','sorrow'],grievous_lady:['mad','rage'],rose:['sorrow','eerie'],rose_short:['sorrow','eerie'],sad_song:['sorrow','calm'],sad_song_short:['sorrow','calm'],toward_the_stars_short:['march','divine'],black_shout:['rage','heavy'],light_player:['sprint','divine'],light_player_short:['sprint','divine'],tsuki_ga_michiru_mae_ni:['sorrow','sprint'],tsuki_ga_michiru_mae_ni_short:['sorrow','sprint'],rebellion:['rage','sprint'],rebellion_short:['rage','sprint'],altar_world_tree:['divine','fairy'],altar_world_tree_short:['divine','fairy'],evans:['digital','mad'],humanoid:['digital','eerie'],lamia:['mad','eerie'],saudade:['sorrow','city'],saudade_short:['sorrow','city'],megalovania_sans:['mad','playful'],megalovania_smash:['mad','rage'],departure:['sprint','playful'],departure_short:['sprint','playful'],rpg:['fairy','divine'],rpg_short:['fairy','divine'],midnight_studio:['city','playful'],midnight_studio_short:['city','playful'],hopes_and_dreams:['divine','march'],hopes_and_dreams_short:['divine','march'],sparkling_pink_overture:['kawaii','playful'],seasons_of_a_little_plaza:['fairy','calm'],eiyuu_no_akashi:['march','divine'],eiyuu_no_akashi_milktea:['rage','playful'],gourmet_race_64:['playful','sprint'],gourmet_race_dx:['playful','sprint'],dr_wily_stage_1:['digital','sprint'],dr_wily_stage_1_okkussenman:['rage','playful'],erfolg:['sprint','digital'],erfolg_piano:['calm','divine'],amakakeru_tsubasa:['sprint','divine'],beyond_the_same_sky:['sprint','sorrow'],beyond_the_same_sky_short:['sprint','sorrow'],desert_crown:['march','heavy'],walkure:['rage','divine'],walkure_short:['rage','divine'],brand_new_sky:['sprint','calm'],kimimachi_loop:['kawaii','playful'],kiss_mystery:['city','calm'],kiss_mystery_short:['city','calm'],dear_santa:['kawaii','fairy'],dear_santa_short:['kawaii','fairy'],winter_fall:['sorrow','sprint'],winter_fall_short:['sorrow','sprint'],three_y_three_s:['playful','mad'],battle_5:['march','rage'],battle_5_short:['march','rage'],glass_crown:['divine','sorrow'],glass_crown_short:['divine','sorrow'],reason:['sprint','digital'],reason_short:['sprint','digital'],nnrt:['heavy','rage'],thunderbolt:['rage','sprint'],almagest:['divine','rage'],coconatsu:['kawaii','playful'],sweet_trap:['kawaii','playful'],sweet_trap_short:['kawaii','playful'],neji_wa_ippon:['digital','playful'],datte_sukidamon:['kawaii','sorrow'],matane_no_atode:['calm','fairy'],make_room:['city','heavy'],mu_itsuwari_no_gaika:['divine','rage'],the_kiosk_beat:['digital','sprint'],the_city_beneath_the_comets_full:['divine','calm'],paranoia_revolution:['digital','mad'],deinos_phainein:['heavy','rage']});
+const rhythmSingularityTypeOf=(songId,beatMs,nps)=>{try{const f=typeof localStorage!=='undefined'&&localStorage.getItem('mh_rhythm_singularity_type_v1');if(f){const l=f.split('+').filter(k=>RHYTHM_SINGULARITY_TYPES[k]);if(l.length)return [l[0],l[1]||l[0]];}}catch{}const v=RHYTHM_SINGULARITY_SONG_TYPES[songId];if(v)return v;return nps>5?['rage','sprint']:beatMs<340?['sprint','playful']:nps<3?['calm','sorrow']:['heavy','divine'];};
 const rhythmSingularityProto=()=>{try{const v=typeof localStorage!=='undefined'?localStorage.getItem('mh_rhythm_singularity_proto_v1'):'';return RHYTHM_SINGULARITY_LEVELS[v]?v:'';}catch{return '';}};
 const rhythmSingularityVal=(q,t,d)=>{let lo=0,hi=q.length-1;if(hi<0)return d;if(t<=q[0][0])return q[0][1];if(t>=q[hi][0])return q[hi][1];while(hi-lo>1){const m=(lo+hi)>>1;if(q[m][0]<=t)lo=m;else hi=m;}const a=q[lo],b=q[hi],f=(t-a[0])/(b[0]-a[0]);return a[1]+(b[1]-a[1])*f*f*(3-2*f);};
+// 拍に合わせた小さな寄り(サビで大きい)。拍の頭でふくらみ、すぐ戻る
+const rhythmSingularityPulse=(songId,grid,size,t)=>{const phase=(t-rhythmBeatZeroAt(grid,t))/grid.beatMs,since=(phase-Math.floor(phase))*grid.beatMs;return size*(typeof rhythmSongClimaxAt==='function'?rhythmSongClimaxAt(songId,t):0)*Math.exp(-since/130);};
 // 叩く直前に押す場所が動きすぎるノーツを探し、その時に効いている動きを、まず長くのばし、それでも足りなければ小さくする(台本を直接書き換える)。直した回数を返す
-const rhythmSingularityEase=(list,ch,spins)=>{
-  const G=.8,P=RHYTHM_SINGULARITY_PRESS,pose=t=>{const p={};for(const c of RHYTHM_SINGULARITY_CHANNELS)p[c]=rhythmSingularityVal(ch[c],t,RHYTHM_SINGULARITY_HOME[c]);return p;};
+const rhythmSingularityEase=(list,ch,spins,pulse=()=>0)=>{
+  const G=.8,P=RHYTHM_SINGULARITY_PRESS,pose=t=>{const p={};for(const c of RHYTHM_SINGULARITY_CHANNELS)p[c]=rhythmSingularityVal(ch[c],t,RHYTHM_SINGULARITY_HOME[c]);p.zoom*=1+pulse(t);return p;};
   const spots=[];for(const n of list){const sky=Number(n.skyHeight)>0||(n.slidePoints&&Number(n.slidePoints[0]?.sky)>0),c=n.type==='SLIDE'?Number(n.slidePoints[0].lane)+.5:(Number(n.subLane)+(Number(n.subLaneWidth)||2)/2)/2;spots.push([n.timeMs,rhythmProjectBoundary(c,G),sky?1:0]);}
   const over=([t,x,sky])=>{let worst=0;const p1=pose(t-P.ms),p2=pose(t);for(const s of P.shapes){const X=x*s.w,Y=(G-(sky?s.lift:0))*s.h,m=rhythmSingularityMatrix(p1,s.w,s.h,G,0,s.lift),n=rhythmSingularityMatrix(p2,s.w,s.h,G,0,s.lift);worst=Math.max(worst,Math.hypot((m[0]-n[0])*X+(m[2]-n[2])*Y+m[4]-n[4],(m[1]-n[1])*X+(m[3]-n[3])*Y+m[5]-n[5])/s.max);}return worst;};
-  let fixed=0;const inSpin=t=>spins.some(([a,b])=>t>a-60&&t<b+60),small={zoom:.02,roll:.6,slope:.01,slide:.004,thin:.02};
-  for(let pass=0;pass<26;pass++){let bad=0;for(const p of spots){if(inSpin(p[0])||over(p)<=1)continue;bad++;fixed++;
+  let fixed=0;const inSpin=t=>spins.some(([a,b])=>t>a-60&&t<b+60),small={zoom:.02,roll:.6,slope:.01,slide:.004,thin:.02,tall:.02,lift:.003};
+  for(let pass=0;pass<40;pass++){let bad=0;for(const p of spots){if(inSpin(p[0])||over(p)<=1)continue;bad++;fixed++;
     for(const c in small){const q=ch[c],i=q.findIndex(k=>k[0]>=p[0]-1);if(i<1)continue;for(const j of [i-1,i]){const a=q[j-1],b=q[j];if(!a||!b||b[0]<p[0]-P.ms||inSpin(b[0]))continue;if(Math.abs(b[1]-a[1])<small[c])continue;
       const next=q[j+1],room=next?next[0]-b[0]:0;if(pass<10&&room>(c==='zoom'?260:420))b[0]+=Math.min(110,room-(c==='zoom'?140:300));else b[1]=a[1]+(b[1]-a[1])*.86;}}}
     if(!bad)break;}
@@ -15075,15 +15266,15 @@ const rhythmSingularityCues=(songId,notes,levelId,chart=null)=>{
   const bars=[];for(let k=first;k<=end;k++){const a=at(k),b=at(k+1),in_=list.filter(n=>n.timeMs>=a-1&&n.timeMs<b-1),held=list.some(n=>n.timeMs<b&&endOf(n)>a);
     bars.push({k,a,b,n:in_.length,sky:in_.filter(skyOf).length,side:in_.reduce((s,n)=>s+Math.sign(laneOf(n)-3),0),chorus:climax.some(([x,y])=>(a+b)/2>=x&&(a+b)/2<y),empty:!in_.length&&!held,part:''});}
   const counts=bars.map(b=>b.n).filter(Boolean).sort((x,y)=>x-y),busy=counts[Math.floor(counts.length*.8)]||1;
-  const ch={spin:[]};for(const c of RHYTHM_SINGULARITY_CHANNELS)ch[c]=[];
+  const ch={};for(const c of [...RHYTHM_SINGULARITY_CHANNELS,...RHYTHM_SINGULARITY_TOP_ONLY])ch[c]=[];
   const put=(c,t,v)=>{const q=ch[c];while(q.length&&t<=q[q.length-1][0]+15&&q[q.length-1][0]>t+1)q.pop();if(q.length&&t<=q[q.length-1][0]+15){q[q.length-1][1]=v;return;}q.push([t,v]);};
   let seed=7;for(const c of String(songId))seed=Math.imul(seed^c.charCodeAt(0),16777619)>>>0;const hash=n=>(Math.imul(seed^Math.imul(n+1,2654435761),2246822519)>>>9)%99991;
   let dir=seed&1?1:-1;const rest=(t,only)=>{for(const c of only||RHYTHM_SINGULARITY_CHANNELS)put(c,t,RHYTHM_SINGULARITY_HOME[c]);};
   rest(at(first)-barMs);
-  // 1回転は、ノーツも押さえている帯も無い時間だけ。サビの近く・長い切れ目から順に、離して2回まで。次のノーツの 0.45秒(1拍より短ければ1拍)前に必ず終える
-  const spans=list.map(n=>[n.timeMs,endOf(n)]).sort((a,b)=>a[0]-b[0]),gaps=[];{let cur=spans[0][1];for(const [a,b] of spans){if(a-cur>=RHYTHM_SINGULARITY_UPRIGHT_MS+900)gaps.push([cur,a]);cur=Math.max(cur,b);}}
+  // 見せ場は、ノーツも押さえている帯も無い時間だけ。サビの近く・長い切れ目から順に、離して2回まで。次のノーツの 0.45秒(1拍より短ければ1拍)前に必ず終える
+  const P=RHYTHM_SINGULARITY_TOPS[T.top],spans=list.map(n=>[n.timeMs,endOf(n)]).sort((a,b)=>a[0]-b[0]),gaps=[];{let cur=spans[0][1];for(const [a,b] of spans){if(a-cur>=RHYTHM_SINGULARITY_UPRIGHT_MS+850)gaps.push([cur,a]);cur=Math.max(cur,b);}}
   const spins=[];for(const [a,b] of gaps.map(g=>[g,Math.min(...climax.map(([x])=>Math.abs((g[0]+g[1])/2-x)),1e9)/barMs-(g[1]-g[0])/barMs*2]).sort((x,y)=>x[1]-y[1]).map(x=>x[0])){
-    if(spins.length>1||a<at(first+4)||b>last-barMs||spins.some(q=>Math.abs(a-q[0])<barMs*12))continue;const stop=b-Math.ceil(RHYTHM_SINGULARITY_UPRIGHT_MS/beat-.1)*beat,len=Math.min(stop-a-beat*.1,barMs*(T.top==='spiral'?1.9:T.top==='flip'?1.4:1.15),T.top==='spiral'?3600:2400);if(len<800)continue;spins.push([stop-len,stop]);}
+    if(spins.length>1||a<at(first+4)||b>last-barMs||spins.some(q=>Math.abs(a-q[0])<barMs*12))continue;const stop=b-Math.ceil(RHYTHM_SINGULARITY_UPRIGHT_MS/beat-.1)*beat,room=stop-a-beat*.1,len=Math.min(room,barMs*P.len[1],P.len[2]);if(len<800)continue;spins.push([stop-len,stop,len<P.len[0]?'spin':T.top]);}
   const spinning=t=>spins.some(([a,b])=>t>=a-beat&&t<=b+beat*.25);
   // 流れの速さが変わる仕掛けの所では、道を動かさない(1度に動くのは1つだけ)
   const flows=((chart&&chart.scrollChanges)||[]).filter((r,i,q)=>i>0&&!(q[i-1]&&Math.abs(Number(r[r.length-1]))===Math.abs(Number(q[i-1][q[i-1].length-1]))&&r.length===2)).map(r=>Number(r[0])),busyFlow=z=>flows.length<60&&flows.some(t=>t>=z.a-60&&t<z.b-60);
@@ -15092,22 +15283,16 @@ const rhythmSingularityCues=(songId,notes,levelId,chart=null)=>{
   // その曲だけの決め手: 自分の型には無い部品を1つ、サビの後半に置く
   const own=[...new Set([...T.n,...T.c])],others=(T.flow==='long'?RHYTHM_SINGULARITY_SOFT:Object.keys(RHYTHM_SINGULARITY_PARTS)).filter(k=>!own.includes(k)),sign=others[hash(3)%others.length];
   const turn=(l,h)=>l.map((_,i)=>l[(i+h)%l.length]),cOf=[],nOf=[];
-  const play=(name,z,z2,k)=>{const P=RHYTHM_SINGULARITY_PARTS[name],a=z.a,b=(z2||z).b;z.part=name;if(z2)z2.part=name+'…';const used={};P.f((c,t,v)=>{used[c]=1;put(c,t,v);},{a,b,at:f=>a+(b-a)*f,beat,bar:grid.bar,dir,L,k:k*T.k,sky:z.sky*3>z.n,n:z.k,h:(seed%628)/100});for(const c of RHYTHM_SINGULARITY_CHANNELS)if(!used[c]&&ch[c].length&&ch[c][ch[c].length-1][1]!==RHYTHM_SINGULARITY_HOME[c])put(c,a+(b-a)*.6,RHYTHM_SINGULARITY_HOME[c]);dir=-dir;};
-  const enter=(z,g)=>{const a=z.a,q=beat;z.part='入:'+T.in;
-    if(T.in==='dive'){put('zoom',a-q*.5,1+(L.push-1)*g);put('pitch',a-q*.5,L.low);put('roll',a-q*.5,-dir*L.roll*.3);put('zoom',a+q*2,1+(L.push-1)*.5*g);put('roll',a+barMs/2,dir*L.roll*.9*g);put('zoom',z.b,.88);put('pitch',z.b,L.high*.5*g);put('roll',z.b,-dir*L.roll*.6*g);}
-    else if(T.in==='drop'){put('zoom',a-q*2,.8);put('pitch',a-q*2,L.high);put('roll',a-q*2,0);put('zoom',a-q*.6,.8);put('pitch',a-q*.6,L.high);put('roll',a-q*.6,0);put('zoom',a+q*.7,1+(L.push-1)*g);put('pitch',a+q*.7,L.low*g);put('roll',a+q*1.5,0);put('zoom',z.b,.95);put('pitch',z.b,0);put('roll',z.b,dir*L.roll*.9*g);}
-    else if(T.in==='open'){put('zoom',a,1.04);put('pitch',a,L.low*.5);put('zoom',z.b,1-(1-L.pull)*.75*g);put('pitch',z.b,L.high*.9*g);put('roll',z.b,dir*L.roll*.45*g);put('pan',z.b,dir*L.pan*g);}
-    else if(T.in==='snap'){put('zoom',a-q*1.05,1);put('zoom',a-q*.75,1.09);put('thin',a-q*1.05,1);put('thin',a-q*.75,.84);put('zoom',a-q*.1,1.09);put('thin',a-q*.1,.84);put('roll',a-q*.75,-dir*L.roll*.5*g);put('roll',a-q*.1,-dir*L.roll*.5*g);put('zoom',a+q*1.2,1-(1-L.pull)*g);put('thin',a+q*1.2,1);put('roll',a+q*1.2,dir*L.roll*.7*g);put('roll',z.b,dir*L.roll*.5*g);put('zoom',z.b,.92);}
-    else if(T.in==='burst'){put('thin',a-q*.4,L.thin*.96);put('zoom',a-q*.4,1.06);put('pitch',a-q*.4,L.low*.7);put('thin',a+q*1.4,1.06);put('zoom',a+q*1.4,1-(1-L.pull)*.85*g);put('pitch',a+q*1.4,L.high*.9*g);put('thin',z.b,1);put('zoom',z.b,.92);put('roll',z.b,dir*L.roll*.6*g);}
-    else{put('zoom',a-q*.5,1+(L.push-1)*1.15*g);put('pitch',a-q*.5,L.low*.8);put('roll',a-q*.5,-dir*L.roll*.25);put('zoom',a+q*.85,1-(1-L.pull)*g);put('zoom',z.b,.92);put('pitch',a+q,L.high*g);put('roll',a+barMs/2,dir*L.roll*g);put('pan',a+barMs/2,dir*L.pan);put('roll',z.b,dir*L.roll*.75*g);}
-    dir=-dir;};
+  // 部品・入り・大回りは同じ手順で置く。使わない姿勢は、半ばまでに元へ戻す(前の形が残って、どれも似て見えるのを防ぐ)
+  const lay=(f,e)=>{const used={};f((c,t,v)=>{used[c]=1;put(c,t,v);},e);for(const c of RHYTHM_SINGULARITY_CHANNELS)if(!used[c]&&ch[c].length&&ch[c][ch[c].length-1][1]!==RHYTHM_SINGULARITY_HOME[c])put(c,e.a+(e.b-e.a)*.6,RHYTHM_SINGULARITY_HOME[c]);dir=-dir;};
+  const enter=(z,g)=>{z.part='入:'+T.in;lay(RHYTHM_SINGULARITY_ENTERS[T.in].f,{a:z.a,b:z.b,q:beat,dir,L,g});};
+  const play=(name,z,z2,k)=>{const a=z.a,b=(z2||z).b;z.part=name;if(z2)z2.part=name+'…';lay(RHYTHM_SINGULARITY_PARTS[name].f,{a,b,at:f=>a+(b-a)*f,beat,bar:grid.bar,dir,L,k:k*T.k,sky:z.sky*3>z.n,n:z.k,h:(seed%628)/100});};
   let sec=0,secKind='',skip=0,nth=-1,blk=0;
   for(let i=0;i<bars.length;i++){const z=bars[i],prev=bars[i-1],next=bars[i+1];
     const kindNow=z.chorus?'c':'n';if(kindNow!==secKind){secKind=kindNow;sec=0;nth++;}const u=sec++;if(skip>0){skip--;continue;}if(spinning((z.a+z.b)/2)){z.part='回る';continue;}
     if(busyFlow(z)){rest(z.a+barMs*.35);rest(z.b);z.part='止(仕掛け)';continue;}
     const toChorus=(()=>{for(let c=1;c<=4;c++)if(bars[i+c]&&bars[i+c].chorus&&!z.chorus)return c;return 0;})();
-    if(orbit!==null&&z.k>=orbit&&z.k<=orbit+2){const w=z.k-orbit,big=L.roll*2.3*Math.min(1,T.k+.1);z.part='大回り';if(!w){put('zoom',z.a-beat*.5,L.push);put('zoom',z.a+beat,L.pull);put('pitch',z.a-beat*.5,L.low*.8);put('pitch',z.a+beat,L.high);}
-      put('roll',z.b,w===2?0:(w?-1:1)*dir*big);put('pan',z.b,w===2?0:(w?-1:1)*dir*L.pan);if(w===2){put('zoom',z.b,.92);put('pitch',z.b,0);}continue;}
+    if(orbit!==null&&z.k===orbit&&bars[i+2]){const e=bars[i+2];for(const w of [z,next,e])w.part='大:'+T.big;lay(RHYTHM_SINGULARITY_BIGS[T.big].f,{a:z.a,b:e.b,at:f=>z.a+(e.b-z.a)*f,q:beat,n:grid.bar,dir,L,k:T.k});skip=2;continue;}
     if(z.chorus){const step=u%8,block=Math.floor(u/8),final=z.k>=lastEnter&&u>7;if(!step)blk=hash(100+nth*17+block);
       if(!step){enter(z,u?.6:1);continue;}
       if(step>=(final?7:6)){z.part='休み';const m=step===(final?7:6)?z.a+barMs/2:z.a+barMs*.2;rest(m);rest(z.b);continue;} // 休み(拍の寄りだけが残る)
@@ -15123,41 +15308,73 @@ const rhythmSingularityCues=(songId,notes,levelId,chart=null)=>{
     z.part='休み';rest(step===2?z.a+barMs*.75:z.b);
   }
   rest(at(end+1));
-  for(const [a,b] of spins){const s=dir,m=(a+b)/2;dir=-dir;ch.spin.push([a,0],[b,s*360],[b+1,0]);
-    for(const c of RHYTHM_SINGULARITY_CHANNELS)ch[c]=ch[c].filter(q=>q[0]<a-beat*.5||q[0]>b);for(const c of ['roll','pan','slope','slide'])ch[c].push([a,0],[b,0]);
-    if(T.top==='flip'){ch.pitch.push([a,0],[m,L.low],[b,L.high*.6]);ch.zoom.push([a,1],[a+(b-a)*.3,1.02],[m,L.spinZoom*.92],[b,.92]);ch.thin.push([a,1],[m,.8],[b,1]);}
-    else if(T.top==='spiral'){ch.pitch.push([a,0],[m,L.high],[b,L.high*.3]);ch.zoom.push([a,1],[m,L.spinZoom*.78],[b,.95]);ch.thin.push([a,1],[b,1]);}
-    else{ch.pitch.push([a,0],[m,L.high*.6],[b,L.low*.6]);ch.zoom.push([a,1],[m,L.spinZoom],[b,L.push]);ch.thin.push([a,1],[b,1]);}}
+  // 手で組んだ見せ場: その小節の点を全部外してから置く(前後の半拍も空ける)
+  const hand=levelId==='strong'&&main===(RHYTHM_SINGULARITY_SONG_TYPES[songId]||[])[0]?RHYTHM_SINGULARITY_HAND[songId]:null;
+  if(hand){let done=-1;const wipe=(a,b,pre)=>{for(const c of RHYTHM_SINGULARITY_CHANNELS)ch[c]=ch[c].filter(q=>q[0]<a-pre||q[0]>b+1);};
+    for(const run of hand.bars){const [k,n,what,arg]=run,a=at(k),b=at(k+n);
+      if(what.startsWith('top:')){for(let i=spins.length-1;i>=0;i--)if(spins[i][0]<b+barMs*2&&spins[i][1]>a-barMs*2&&!spins[i][3])spins.splice(i,1);spins.push([a,b,what.slice(4),true]);for(const z of bars)if(z.a<b&&z.b>a)z.part='手:'+RHYTHM_SINGULARITY_TOPS[what.slice(4)].name;done=-1;continue;}
+      // 前の小節も手で組んだ物なら、その終わりの形を残してつなげる(サビの入りと大きな動きは半拍前から動くので、その分だけ空ける)
+      wipe(a,b,/^(in|big):/.test(what)?beat*.6:done===k?-1:beat*.45);done=k+n;for(let i=spins.length-1;i>=0;i--)if(spins[i][0]<b&&spins[i][1]>a)spins.splice(i,1);
+      // 途中に差し込むので、置く先は別の箱に取ってから混ぜる
+      const mine={};for(const c of RHYTHM_SINGULARITY_CHANNELS)mine[c]=[];const p=(c,t,v)=>mine[c].push([t,v]),e={a,b,at:f=>a+(b-a)*f,q:beat,beat,bar:grid.bar,n:grid.bar,dir,L,k:Number(arg)||1,g:1,sky:false,h:1},[kind,name]=what.split(':');if(typeof arg==='number'&&arg<0){e.k=-arg;e.dir=-dir;}
+      if(kind==='pose')for(const [o,pose] of arg)for(const c in pose)p(c,a+o*beat,pose[c]);
+      else if(kind==='in')RHYTHM_SINGULARITY_ENTERS[name].f(p,e);else if(kind==='big')RHYTHM_SINGULARITY_BIGS[name].f(p,e);else if(kind==='part')RHYTHM_SINGULARITY_PARTS[name].f(p,e);
+      if(kind!=='pose')dir=-dir;for(const z of bars)if(z.k>=k&&z.k<k+n)z.part='手:'+(kind==='pose'||kind==='rest'?kind:(kind==='part'?RHYTHM_SINGULARITY_PARTS:kind==='in'?RHYTHM_SINGULARITY_ENTERS:RHYTHM_SINGULARITY_BIGS)[name].name);
+      for(const c of RHYTHM_SINGULARITY_CHANNELS){if(!mine[c].length&&kind!=='pose')mine[c].push([a+(b-a)*(kind==='rest'?.5:.6),RHYTHM_SINGULARITY_HOME[c]],[b-beat*.5,RHYTHM_SINGULARITY_HOME[c]]);ch[c].push(...mine[c]);ch[c].sort((x,y)=>x[0]-y[0]);}}
+    if(typeof hand.end==='string'){wipe(last+beat*.1,last+barMs*4,0);const room=(Number(chart&&chart.durationMs)||last+2400)-last-200;if(room>700)spins.push([last+beat*.4,last+beat*.4+Math.min(room-beat*.4,2600),hand.end,true,true]);}
+    else if(hand.end){wipe(last+beat*.1,last+barMs*4,0);for(const [o,pose] of hand.end)for(const c in pose)ch[c].push([last+o*beat,pose[c]]);for(const c of RHYTHM_SINGULARITY_CHANNELS)ch[c].sort((x,y)=>x[0]-y[0]);}
+  }
+  spins.sort((x,y)=>x[0]-y[0]);
+  for(const [a,b,kind,,ending] of spins){const stay=ending&&({heaven:.41,charge:.27,split:.35,book:.33,line:.21})[kind],all=[...RHYTHM_SINGULARITY_CHANNELS,...RHYTHM_SINGULARITY_TOP_ONLY],used={};for(const c of all)ch[c]=(ch[c]||[]).filter(q=>q[0]<a-beat*.5||q[0]>b+2);
+    RHYTHM_SINGULARITY_TOPS[kind].f((c,t,v)=>{if(stay&&!(t<=b))return;used[c]=used[c]||[];used[c].push([t,v]);},{t:f=>stay?(f>stay?1e12:a+(b-a)*.75*f/stay):a+(b-a)*f,dir,L,ms:b-a});dir=-dir;
+    for(const c of all){const h=RHYTHM_SINGULARITY_HOME[c],q=used[c]||[];if(RHYTHM_SINGULARITY_TOP_ONLY.includes(c)&&!q.length)continue;if(!q.length||q[0][0]>a+1)ch[c].push([a,h]);ch[c].push(...q);if(!q.length||(!stay&&q[q.length-1][0]<b-1))ch[c].push([b,h]);}}
   for(const c in ch)ch[c].sort((x,y)=>x[0]-y[0]);
-  const eased=rhythmSingularityEase(list,ch,spins);
-  return {ch,grid,L,spins,bars,orbit,eased,main,sub,sign,pulse:T.pulse,style:T};
+  const eased=rhythmSingularityEase(list,ch,spins,t=>rhythmSingularityPulse(songId,grid,L.pulse*T.pulse,t));
+  const looks=[main],fades=[];for(const [t,l,ms] of (hand&&hand.looks)||[]){if(!looks.includes(l))looks.push(l);fades.push([at(t),looks.indexOf(l),ms]);}
+  return {ch,grid,L,spins,bars,orbit,eased,main,sub,sign,pulse:T.pulse,style:T,looks,fades};
 };
 const rhythmSingularityCamera=(songId,notes,levelId,chart=null)=>{
   const cues=rhythmSingularityCues(songId,notes,levelId,chart);if(!cues)return null;
   const {ch,grid,L,spins}=cues,projection=rhythmEclipseProjection(),pose={pitch:0,pan:0},idx={};
   const val=(c,t,d=0)=>{const q=ch[c];if(!q.length)return d;let i=idx[c]||0;if(i>=q.length||q[i][0]>t)i=0;while(i+1<q.length&&q[i+1][0]<=t)i++;idx[c]=i;const a=q[i],b=q[i+1];if(t<=a[0]||!b)return a[1];const f=(t-a[0])/(b[0]-a[0]);return a[1]+(b[1]-a[1])*f*f*(3-2*f);};
-  const spinAt=t=>{for(const [a,b] of spins)if(t>a&&t<b){const f=(t-a)/(b-a),e=f*f*f*(10+f*(-15+6*f));return {k:Math.sin(Math.PI*f),e};}return null;};
-  const heat=t=>(typeof rhythmSongClimaxAt==='function'?rhythmSongClimaxAt(songId,t):0);
-  let m=[1,0,0,1,0,0],inv=[1,0,0,1],left=0,top=0,root=null,count=0,planes=[],floor=[],air=null,line=null,scene=null,tilt=0,lastKey='';
-  const selector='[data-rhythm-note-canvas],[data-rhythm-hit-layer],[data-rhythm-judgment-band]';
-  const clear=()=>{for(const el of [...planes,...floor])el.style.removeProperty('transform');air?.style.removeProperty('transform');line?.style.removeProperty('--mh-eclipse-bank');scene?.style.removeProperty('transform');planes=[];floor=[];root=line=scene=air=null;lastKey='';m=[1,0,0,1,0,0];inv=[1,0,0,1];};
+  const spinAt=t=>{for(const [a,b,,,ending] of spins)if(t>a&&(t<=b||ending))return true;return false;};
+  // 左右に割れる見せ場: 道・空中・判定線の写しを1組だけ用意し、元は左半分・写しは右半分だけを見せて離す。割れていない間は写しを出さない
+  let scenes=[];const skyAt=t=>{let cur=0,prev=0,f=1;for(const [ms,i,len] of cues.fades)if(t>=ms){prev=cur;cur=i;f=Math.min(1,(t-ms)/len);}return [cur,prev,f];};
+  let halves=null;const cracks=ch.split.length>0;
+  const half=(s,W,H,ground)=>{const r=s*8*Math.PI/180,c=Math.cos(r),n=Math.sin(r),x=W*.5,y=H*ground;return [c,n,-n,c,x-c*x+n*y+s*W*.17,y-n*x-c*y+Math.abs(s)*H*.03];};
+  const dropHalves=()=>{if(!halves)return;for(const [el,,box] of halves.list){box.remove();el.style.removeProperty('clip-path');}halves=null;};
+  const makeHalves=from=>{halves={on:false,list:from.map(el=>{const box=document.createElement('div'),c=el.cloneNode(true);box.setAttribute('data-eclipse-halves','');box.style.cssText='display:contents';c.setAttribute('aria-hidden','true');c.style.visibility='hidden';box.append(c);el.after(box);return [el,c,box];})};};
+  let m=[1,0,0,1,0,0],inv=[1,0,0,1],left=0,top=0,root=null,count=0,rigs=[],floor=[],air=null,line=null,tilt=0,lastSky='',shownM=null,shownP=[9,9,9],splitWas=0;
+  // 道と一緒に動く物を2つの箱に入れて、箱だけを動かす(1つずつ動かすと、毎コマ10個ぶんの計算になる)。奥の箱=道・帯・空中・押した光(マスモンより奥) / 手前の箱=叩いた光・ノーツ・判定線
+  // ★試作では、できあがった画面の部品を箱へ移している。本体では、はじめから箱の中に書く
+  const RIGS=[['back',2,'[data-rhythm-lane-svg],[data-clear-floor],[data-rhythm-lane-cover],[data-rhythm-judgment-band],[data-eclipse-air],[data-rhythm-lane-press-layer]'],['front',5,'[data-rhythm-hit-layer],[data-rhythm-note-canvas],[data-rhythm-judgment-line]']];
+  const makeRigs=area=>{if(!area.__sgRig){area.__sgRig=true;const put=Node.prototype.insertBefore,cut=Node.prototype.removeChild;area.insertBefore=(n,ref)=>put.call(area,n,ref&&ref.parentNode!==area?(ref.closest('[data-eclipse-rig]')||null):ref);area.removeChild=n=>n.parentNode&&n.parentNode!==area?cut.call(n.parentNode,n):cut.call(area,n);}
+    return RIGS.map(([name,z,sel])=>{let b=area.querySelector(':scope > [data-eclipse-rig="'+name+'"]');if(!b){b=document.createElement('div');b.setAttribute('data-eclipse-rig',name);b.style.cssText='position:absolute;inset:0;pointer-events:none;transform-origin:0 0;will-change:transform;z-index:'+z;area.append(b);}for(const el of area.querySelectorAll(sel))if(!el.closest('[data-eclipse-rig],[data-eclipse-halves]')){el.style.removeProperty('transform');b.append(el);}return b;});};
+  const clear=()=>{dropHalves();RHYTHM_CANVAS_RENDERER.setEdgeFade?.(false);for(const el of scenes)for(const k of ['opacity','visibility','transform'])el.style.removeProperty(k);for(const el of [...rigs,...floor])el.style.removeProperty('transform');air?.style.removeProperty('transform');line?.style.removeProperty('--mh-eclipse-bank');rigs=[];floor=[];root=line=air=null;shownM=null;lastSky='';shownP=[9,9,9];m=[1,0,0,1,0,0];inv=[1,0,0,1];};
   const css=a=>'matrix('+a.map(v=>Math.round(v*1e5)/1e5).join(',')+')';
-  const with3=p=>{const [a,b,c,d,e,f]=m,col=(x,y,z,w)=>[a*x+c*y+e*w,b*x+d*y+f*w,z,w];return 'matrix3d('+[...col(...p.slice(0,4)),...col(...p.slice(4,8)),...col(...p.slice(8,12)),...col(...p.slice(12,16))].map(v=>Math.round(v*1e6)/1e6).join(',')+')';};
+  const ONE=[1,0,0,1,0,0],n3=(v,k=20)=>Math.round(v*k)/k,n6=v=>Math.round(v*1e6)/1e6,with3=(q,M=m)=>{const [a,b,c,d,e,f]=M;return 'matrix3d('+n6(a)+','+n6(b)+',0,0,'+n6(a*q[0]+c*q[1]+e*q[2])+','+n6(b*q[0]+d*q[1]+f*q[2])+',0,'+n6(q[2])+',0,0,1,0,'+n6(a*q[3]+c*q[4]+e*q[5])+','+n6(b*q[3]+d*q[4]+f*q[5])+',0,'+n6(q[5])+')';};
   return {clear,hasView:true,singular:levelId,cues,get projection(){return projection.active?projection:null;},
-    at(t){const s=spinAt(t),phase=(t-rhythmBeatZeroAt(grid,t))/grid.beatMs,since=(phase-Math.floor(phase))*grid.beatMs,p=L.pulse*cues.pulse*heat(t)*Math.exp(-since/130);
-      return {roll:val('roll',t),zoom:val('zoom',t,1)*(1+p),pitch:val('pitch',t),pan:val('pan',t),slope:val('slope',t),slide:val('slide',t),thin:val('thin',t,1),spin:s?s.e*(ch.spin.find(q=>q[0]>=t)?.[1]||360):0,free:s?s.k:0};},
+    at(t){const s=spinAt(t),spin=s?val('spin',t):0,p=rhythmSingularityPulse(songId,grid,L.pulse*cues.pulse,t);
+      return {roll:val('roll',t),zoom:val('zoom',t,1)*(1+p),pitch:val('pitch',t),pan:val('pan',t),slope:val('slope',t),slide:val('slide',t),thin:val('thin',t,1),tall:val('tall',t,1),lift:val('lift',t),dark:val('dark',t),spin,free:(1-Math.cos(spin*Math.PI/180))/2,fly:s?val('fly',t):0,flip:s?val('flip',t,1):1,split:s?val('split',t):0};},
     draw(area,t,rect){
       if(!area||!(rect?.width>0&&rect.height>0))return;const W=rect.width,H=rect.height,ground=RHYTHM_JUDGMENT_LINE_Y.ratio,p=this.at(t);
-      left=rect.left;top=rect.top;pose.pitch=p.pitch;pose.pan=p.pan;const shifted=projection.update(pose,rect,ground);
+      left=rect.left;top=rect.top;pose.pitch=Math.abs(p.pitch)<.012?0:p.pitch;pose.pan=Math.abs(p.pan)<.002?0:p.pan;const shifted=projection.update(pose,rect,ground);
       m=rhythmSingularityMatrix(p,W,H,ground,p.free);const det=m[0]*m[3]-m[1]*m[2]||1;inv=[m[3]/det,-m[1]/det,-m[2]/det,m[0]/det];tilt=Math.atan2(m[1],m[0])*.4*(p.spin?0:1);
-      if(root!==area||count!==area.childElementCount||[...planes,...floor].some(el=>!el.isConnected)||(air&&!air.isConnected)){if(root&&root!==area)clear();root=area;count=area.childElementCount;planes=Array.from(area.querySelectorAll(selector));
-        floor=Array.from(area.querySelectorAll('[data-rhythm-lane-svg],[data-rhythm-lane-cover],[data-rhythm-lane-press-layer]'));air=area.querySelector('[data-eclipse-air]');line=area.querySelector('[data-rhythm-judgment-line]');scene=area.querySelector('[data-eclipse-scene]');lastKey='';}
-      const key=css(m);if(key===lastKey&&!shifted)return;lastKey=key;
-      const v=projection,mat=isAir=>{const s=v.matrix(isAir,0);return with3(s.slice(9,-1).split(',').map(Number));},ground3=mat(false);
-      for(const el of floor)el.style.transform=ground3;if(air)air.style.transform=mat(true);
-      for(const el of planes){if(el.hasAttribute('data-rhythm-judgment-band')){const oy=parseFloat(el.style.top)||0;el.style.transformOrigin='0 0';el.style.transform=css([m[0],m[1],m[2],m[3],m[2]*oy+m[4],m[3]*oy+m[5]-oy]);}else{el.style.transformOrigin='0 0';el.style.transform=key;}}
-      const ly=H*ground,px=W/2,cx=m[0]*px+m[2]*ly+m[4]-px,cy=m[1]*px+m[3]*ly+m[5]-ly;line?.style.setProperty('--mh-eclipse-bank',css([m[0],m[1],m[2],m[3],cx,cy]));
-      if(scene){const b=(p.roll*(W>H?.72:1)*.45+p.slope*20+Math.sin(p.spin*Math.PI/360)*22*Math.sign(p.spin||1))*Math.PI/180;scene.style.transform='translate3d('+(-p.pan*26+p.slide*30)+'%,'+(p.pitch*2.2)+'%,0) rotate('+b+'rad) scale('+(1.09+Math.abs(Math.sin(b))*2.1+(1-Math.min(1,p.zoom))*.25)+')';}
+      if(root!==area||count!==area.childElementCount||rigs.some(b=>!b.isConnected)||floor.some(el=>!el.isConnected)||(air&&!air.isConnected)){if(root&&root!==area)clear();root=area;rigs=makeRigs(area);
+        floor=Array.from(rigs[0].querySelectorAll('[data-rhythm-lane-svg],[data-clear-floor],[data-rhythm-lane-cover],[data-rhythm-lane-press-layer]')).filter(el=>!el.closest('[data-eclipse-halves]'));air=rigs[0].querySelector('[data-eclipse-air]');line=rigs[1].querySelector('[data-rhythm-judgment-line]');scenes=Array.from(area.querySelectorAll('[data-eclipse-scene]'));shownM=null;lastSky='';shownP=[9,9,9];RHYTHM_CANVAS_RENDERER.setEdgeFade?.(true);
+        // 割れる見せ場の写しは1回だけ作る(元の部品が替わった時だけ作り直す)
+        if(cracks){const from=[floor.find(el=>el.hasAttribute('data-rhythm-lane-svg')),air,line].filter(Boolean);if(!halves||halves.list.length!==from.length||halves.list.some(([el,c],i)=>el!==from[i]||!c.isConnected)){dropHalves();makeHalves(from);}}
+        count=area.childElementCount;}
+      // 目に見えない小さな動き(画面の四隅で0.3px未満)では書き換えない
+      let far=9;if(shownM){far=0;for(const [x,y] of [[0,0],[W,0],[0,H],[W,H]])far=Math.max(far,Math.abs((m[0]-shownM[0])*x+(m[2]-shownM[2])*y+m[4]-shownM[4]),Math.abs((m[1]-shownM[1])*x+(m[3]-shownM[3])*y+m[5]-shownM[5]));}
+      if(far>=.3){const key=css(m);for(const b of rigs)b.style.transform=key;shownM=m;}
+      const v=projection,cracked=p.split>.002&&!!halves;
+      if(!cracked&&(splitWas||Math.abs(v.depth-shownP[0])>.0006||Math.abs(v.shiftX-shownP[1])>.25||Math.abs(v.shiftY-shownP[2])>.25)){shownP=[v.depth,v.shiftX,v.shiftY];const g=with3(v.cells(false),ONE);for(const el of floor)el.style.transform=g;if(air)air.style.transform=with3(v.cells(true),ONE);}
+      if(halves&&(cracked||splitWas)){const ly=H*ground,px=W/2;if(cracked!==halves.on){halves.on=cracked;for(const [el,c] of halves.list){const out=el===line?'-900px':'-60%';el.style.clipPath=cracked?`inset(${out} 50% ${out} ${out})`:'';c.style.clipPath=cracked?`inset(${out} ${out} ${out} 50%)`:'';c.style.visibility=cracked?'':'hidden';}if(!cracked)line?.style.removeProperty('--mh-eclipse-bank');}
+        if(cracked)for(const [el,c] of halves.list)for(const [e,s] of [[el,-1],[c,1]]){const M=half(s*p.split,W,H,ground);if(el===line)e.style.setProperty('--mh-eclipse-bank',css([M[0],M[1],M[2],M[3],M[0]*px+M[2]*ly+M[4]-px,M[1]*px+M[3]*ly+M[5]-ly]));else e.style.transform=with3(v.cells(el===air),M);}}
+      splitWas=cracked;
+      if(scenes.length){const b=(p.roll*(W>H?.72:1)*.45+p.slope*20+Math.sin(p.spin*Math.PI/360)*22*Math.sign(p.spin||1))*Math.PI/180,[cur,prev,f]=skyAt(t),lit=1-p.dark*.8,tf='translate3d('+n3(-p.pan*26+p.slide*30-p.fly*9)+'%,'+n3(p.pitch*2.2)+'%,0) rotate('+n3(b,1100)+'rad) scale('+n3(1.09+Math.abs(Math.sin(b))*2.1+(1-Math.min(1,p.zoom))*.25,700)+')',sky=tf+cur+prev+f.toFixed(3)+lit.toFixed(3);
+        if(sky!==lastSky){lastSky=sky;for(let n=0;n<scenes.length;n++){const el=scenes[n],o=n===cur?(f<1&&cur>prev?f:1):n===prev&&f<1?(cur>prev?1:1-f):0;if(!o){if(el.style.visibility!=='hidden')el.style.visibility='hidden';continue;}if(el.style.visibility)el.style.visibility='';const w=o*lit>.996?'':String(Math.round(o*lit*1000)/1000);if(el.style.opacity!==w)el.style.opacity=w;el.style.transform=tf;}}}
     },
     get tilt(){return tilt;},offsetY(){return 0;},
     toStage(p){const x=p.x-left-m[4],y=p.y-top-m[5];return {x:inv[0]*x+inv[2]*y+left,y:inv[1]*x+inv[3]*y+top};},
@@ -15914,7 +16131,7 @@ const rhythmCreateGL2D=(canvas,groupUploads=false)=>{
     const a=Math.max(0,Math.min(1,aa));if(a!==sentAlpha){gl.uniform1f(loc.uAlpha,a);sentAlpha=a;}
     if(mode!==sentMode){gl.uniform1i(loc.uMode,mode);sentMode=mode;}
     // source-atop … いま描いてある所(ノーツ)の上にだけ重ねる(色は濃さを掛けた形なので 結果=重ねる色×下の濃さ+下×(1-重ねる濃さ)。濃さは下のまま)。r1119-165 の空中の面と線の重ね直しで使う
-    if(cc!==sentComp){if(cc==='lighter')gl.blendFuncSeparate(gl.ONE,gl.ONE,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);else if(cc==='source-atop')gl.blendFunc(gl.DST_ALPHA,gl.ONE_MINUS_SRC_ALPHA);else gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);sentComp=cc;}
+    if(cc!==sentComp){if(cc==='lighter')gl.blendFuncSeparate(gl.ONE,gl.ONE,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);else if(cc==='source-atop')gl.blendFunc(gl.DST_ALPHA,gl.ONE_MINUS_SRC_ALPHA);else if(cc==='destination-out')gl.blendFunc(gl.ZERO,gl.ONE_MINUS_SRC_ALPHA);else gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);sentComp=cc;}
     if(mode===0){
       const c=parseColor(paint);
       if(!sentColor||c[0]!==sentColor[0]||c[1]!==sentColor[1]||c[2]!==sentColor[2]||c[3]!==sentColor[3]){
@@ -16144,7 +16361,7 @@ const rhythmCreateGL2D=(canvas,groupUploads=false)=>{
     get lineJoin(){return lineJoin;},set lineJoin(v){lineJoin=v;},
     get lineCap(){return lineCap;},set lineCap(v){lineCap=v;},
     // 重ね方。'lighter'(足し算)だけ受け付け、それ以外はふつうの重ね方(source-over)にする
-    get globalCompositeOperation(){return comp;},set globalCompositeOperation(v){comp=v==='lighter'||v==='source-atop'?v:'source-over';},
+    get globalCompositeOperation(){return comp;},set globalCompositeOperation(v){comp=v==='lighter'||v==='source-atop'||v==='destination-out'?v:'source-over';},
     imageSmoothingEnabled:true,imageSmoothingQuality:'low',
     // m は変更のたびに丸ごと置き換える。待っている描画と退避先は同じ行列を参照できる。
     save(){stack.push([m,alpha,fillStyle,strokeStyle,lineWidth,lineJoin,lineCap,comp]);},
@@ -19268,6 +19485,9 @@ const rhythmBuildCanvasRenderer=()=>{
     // 地上の虹色・金の柱と並べても負けないよう、同じ弾けを2回重ねて明るくする(光は足し算で重なる)
     const before=ctx.globalAlpha;drawOneHit(o,p,Y,elapsed);drawOneHit(o,p,Y,elapsed);ctx.globalAlpha=before;
   };
+  let edgeFade=false,edgeKey='',edgePaint=null;
+  const paintEdges=()=>{const key=cssW+'x'+cssH;if(key!==edgeKey||!edgePaint){edgeKey=key;const g=(x0,y0,x1,y1)=>{const q=ctx.createLinearGradient(x0,y0,x1,y1);q.addColorStop(0,'rgba(0,0,0,1)');q.addColorStop(1,'rgba(0,0,0,0)');return q;},w=cssW*.045,h=cssH*.12;edgePaint=[[g(0,0,w,0),0,0,w,cssH],[g(cssW,0,cssW-w,0),cssW-w,0,w,cssH],[g(0,cssH,0,cssH-h),0,cssH-h,cssW,h]];}
+    ctx.setTransform(dpr,0,0,dpr,0,0);ctx.globalAlpha=1;ctx.globalCompositeOperation='destination-out';for(const [f,x,y,w,h] of edgePaint){ctx.fillStyle=f;ctx.fillRect(x,y,w,h);}ctx.globalCompositeOperation='source-over';if(typeof ctx.flushPending==='function')ctx.flushPending();};
   return {
     // options.webgl … 検証用。WebGL の描き込み先(rhythmCreateGL2D)で描く。作れなければ今までどおり 2D で描く
     // options.gpuBand … スライドの帯を GPU に置いて描く(WebGL のときだけ。作れなければ今までどおり CPU で刻む)
@@ -19907,8 +20127,11 @@ const rhythmBuildCanvasRenderer=()=>{
       // WebGL で待っている描画(まとめて頼む分)を、フレームの終わりに描き切る。にじむ光はそのあとに重ねる
       if(typeof ctx.flushPending==='function')ctx.flushPending();
       if(typeof ctx.bloomFinish==='function')ctx.bloomFinish();
+      if(edgeFade)paintEdges();
       if(typeof ctx.gpuFrameEnd==='function')ctx.gpuFrameEnd();
     },
+    // SINGULARITY(試作): 板ごと動かすので、板の端で光が直線に切れて見える。左右4.5%と下12%だけを、なめらかに消す(CSS の mask は画面ぶんの重ね直しが毎コマ要る)
+    setEdgeFade(on){edgeFade=!!on;},
     clear(){faces.length=0;pendingClear=false;if(ctx&&cssW&&cssH){ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,cssW,cssH);blank=true;}},
   };
 };

@@ -551,10 +551,11 @@
       header[data-eclipse-hud] [data-rhythm-hud-songline][data-hud-song-dim="1"]{opacity:.8}
       header[data-rhythm-hud][data-eclipse-hud]{text-shadow:0 1px 3px #030213,0 0 6px #060421}
       [data-rhythm-eclipse] [data-rhythm-hit-layer]{opacity:.84}
-      /* SINGULARITY(試作): ノーツの板の端で光が切れて見えないよう、端だけなめらかに消す */
-      [data-eclipse-singular] [data-rhythm-note-canvas]{
-        -webkit-mask-image:linear-gradient(90deg,transparent,#000 4.5%,#000 95.5%,transparent),linear-gradient(#000 88%,transparent);-webkit-mask-composite:source-in;
-        mask-image:linear-gradient(90deg,transparent,#000 4.5%,#000 95.5%,transparent),linear-gradient(#000 88%,transparent);mask-composite:intersect}
+      /* SINGULARITY(試作)。判定の帯は寄り引きのたびに塗り直していたので、層のまま動かす。星の粒は背景の色と合わないので出さない */
+      [data-eclipse-singular] :is([data-rhythm-judgment-band],[data-rhythm-lane-press-layer]){will-change:transform}
+      /* 引いた時に、判定線のまわりの光が左右で縦に切れて見えないように */
+      [data-eclipse-singular] [data-rhythm-judgment-band]{-webkit-mask-image:linear-gradient(90deg,transparent 1%,#000 13%,#000 87%,transparent 99%);mask-image:linear-gradient(90deg,transparent 1%,#000 13%,#000 87%,transparent 99%)}
+      [data-eclipse-singular] [data-eclipse-backdrop]::before,[data-eclipse-singular] [data-eclipse-backdrop]::after{display:none}
       [data-rhythm-eclipse] [data-rhythm-judgment-line]{background:transparent!important;box-shadow:none!important;animation:none!important}
       [data-rhythm-eclipse] [data-rhythm-judgment-line]::before{
         position:absolute;inset:0;content:"";height:100%;filter:none;transform:var(--mh-eclipse-bank,none);

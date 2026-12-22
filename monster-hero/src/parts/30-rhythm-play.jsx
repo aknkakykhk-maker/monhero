@@ -1725,9 +1725,14 @@ const RhythmLineAdjustPanel=({adjust,onBump,isLandscape})=>{
   </div>;
 };
 // 本オープン記念ステージの紙吹雪(B5)。決まった並び(乱数を使わない)なので、毎回同じ見え方になる
-function RhythmMoonBackdrop({look=''}){
-  /* look … SINGULARITY の型(試作)。同じ絵の色違いを1枚だけ読む */
-  return <i aria-hidden="true" data-eclipse-backdrop=""><img data-eclipse-scene="" draggable={false} alt="" decoding="async" src={look?RHYTHM_ECLIPSE_ART.replace(/eclipse\.webp.*$/,`eclipse-${look}.webp`):RHYTHM_ECLIPSE_ART}/></i>;
+function RhythmMoonBackdrop({looks=null}){
+  /* looks … SINGULARITY の型の色(試作。途中で色が変わる曲は2つ以上)。同じ1枚を、曲が始まる前に1回だけ塗り替えて、ふつうの画像として置く
+     (canvas のまま動かすと、毎コマの重ね直しで1.5ミリ秒かかった)。絵は増やさない・読みこみも増えない */
+  const ref=useRef(null),key=looks?looks.join('+'):'';
+  React.useEffect(()=>{if(!key)return;let off=false;const made=[],img=new Image();img.decoding='async';
+    img.onload=async()=>{const work=document.createElement('canvas');let n=0;for(const look of key.split('+')){if(off)return;rhythmSingularityPaint(work,img,look);const blob=await new Promise(r=>work.toBlob(r,'image/jpeg',.92));if(off||!blob)return;const url=URL.createObjectURL(blob);made.push(url);const el=ref.current?.querySelectorAll('img')[n++];if(el)el.src=url;}work.width=work.height=1;};
+    img.src=RHYTHM_ECLIPSE_ART;return()=>{off=true;img.onload=null;made.forEach(u=>URL.revokeObjectURL(u));};},[key]);
+  return <i ref={ref} aria-hidden="true" data-eclipse-backdrop="">{key?key.split('+').map(look=><img key={look} alt="" draggable={false} decoding="async" data-eclipse-scene=""/>):<img data-eclipse-scene="" draggable={false} alt="" decoding="async" src={RHYTHM_ECLIPSE_ART}/>}</i>;
 }
 function RhythmGrandStage({settings}){
   return <div data-rhythm-grand-stage data-still={settings.effectAmount==='MINIMAL'||settings.lightweightMode?'1':undefined} aria-hidden="true">
@@ -4594,7 +4599,7 @@ current.missingHeld?.delete(inputKey);current.activeTouchInputs.delete(inputKey)
          ここを動かすだけで譜面も判定もそのままついてくる */
     '--mh-judgment-line-bottom':`${rhythmFiniteStep(settings.judgmentLineHeight,RHYTHM_JUDGMENT_LINE_HEIGHT_MIN,RHYTHM_JUDGMENT_LINE_HEIGHT_MAX,RHYTHM_JUDGMENT_LINE_HEIGHT_STEP,DEFAULT_RHYTHM_SETTINGS.judgmentLineHeight)}%`,filter:settings.effectAmount==='MINIMAL'?'saturate(.78)':settings.effectAmount==='LOW'?'saturate(.92)':'none'}}>{laneElements}{/* ライブ背景。いちばん奥(z-index:-1)。見た目は index.html の [data-rhythm-stage] が持つ */}
 {/* 影・星と絵を分けておき、傾けるたびにグラデーションを描き直さない。 */}
-{moonBackdrop&&<RhythmMoonBackdrop look={singular&&eclipseCam?.cues?eclipseCam.cues.main:''}/>}
+{moonBackdrop&&<RhythmMoonBackdrop looks={singular&&eclipseCam?.cues?eclipseCam.cues.looks:null}/>}
 {stageLevel!=='SIMPLE'&&<div ref={stageHostRef} data-rhythm-stage={stageLevel} data-stage-tier={String(stageTierNow)} data-stage-gl={stageGl?'1':undefined} aria-hidden="true" style={rhythmFxStageStyle(settings)}>
   {/* WebGL 版は、ジャケット・暗幕・サーチライト・光の粒をこの canvas 1枚に描く(暗幕の ::after は CSS 側で消す)。
       描き込み先を作り直すときは canvas も作り直す(1度片付けた canvas からは描き込み先を取り出せない) */}
