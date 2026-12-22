@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // 空中のノーツ(スライドの空中にある部分も)が、空中の線の「上」に描かれているかを、本物の演奏画面で確かめる(2026-12-23)。
 //
-//   node tools/mode/rhythm-sky-over-line-check.js [--root <見る版の置き場>]        MH_RISE=soft|bold で、試作の2案のどちらを見るか(既定 bold)
+//   node tools/mode/rhythm-sky-over-line-check.js [--root <見る版の置き場>]
 //
 // 【なぜ要るか】
 //   社長 12/23「なんかいまのは空中が空中レーンの上にあるけど新しいのって下にない？」。上がるスライドの坂を描いたあとに空中の線を重ね直していて、空中のスライドが線の下をくぐって見えた。
@@ -16,7 +16,7 @@ let failed = 0; const check = (name, ok, detail = '') => { console.log(`${ok ? '
 if (!fs.existsSync(path.join(ROOT, 'monster-hero/data/rhythm-mode.js'))) { console.log('✗ data/rhythm-mode.js が無い(先に node tools/build.js)'); process.exit(1); }
 let P; try { P = require('./lib/rhythm-play-session'); require(path.join(HERE, 'tools/node_modules/playwright')); } catch { console.log('SKIP playwright が無いので、演奏画面は見ない'); process.exit(0); }
 const SONG = 'kiss_mystery', FROM = 98200, FRAMES = 150, CYAN = [0, 191, 223];
-const CLEAR = { mh_rhythm_easy_view_proto_v1: 'on', mh_rhythm_rise_proto_v1: process.env.MH_RISE || 'bold' }, BEST = JSON.stringify({ [SONG]: Object.fromEntries(['EASY', 'NORMAL', 'HARD', 'EXPERT', 'MASTER', 'HELL'].map(d => [d, { bestScore: 900000, maxCombo: 10, played: true, clear: true }])) });
+const CLEAR = { mh_rhythm_easy_view_proto_v1: 'on' }, BEST = JSON.stringify({ [SONG]: Object.fromEntries(['EASY', 'NORMAL', 'HARD', 'EXPERT', 'MASTER', 'HELL'].map(d => [d, { bestScore: 900000, maxCombo: 10, played: true, clear: true }])) });
 
 async function look({ view, diff, storage }) {
   const p = await P.openPlay({ song: SONG, diff, view, from: FROM, lead: 700, raster: true, step: true, dpr: 2, root: ROOT, settings: { autoEffectDown: false, noteSpeed: 10 }, storage });

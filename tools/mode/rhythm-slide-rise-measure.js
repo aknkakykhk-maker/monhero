@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // 高さの変わるスライド(地上から空中へ上がる・下りる)の坂が、色を抜いた白黒の画面でも見分けられるかを数字で出す(2026-12-23 社長「地上から空中が色以外でわからないね」)。
 //
-//   node tools/mode/rhythm-slide-rise-measure.js --song nothing_without_you --at 130000 --sec 7 --view 縦,横 --look '{},{"mh_rhythm_rise_proto_v1":"soft"}' [--root 版] [--overlay フォルダ]
+//   node tools/mode/rhythm-slide-rise-measure.js --song nothing_without_you --at 130000 --sec 7 --view 縦,横 --look '{"mh_rhythm_easy_view_proto_v1":"off"},{}' [--root 版] [--overlay フォルダ]
 //
 // 時計を止めて同じ場面を進め(rhythm-view-shots.js と同じ仕組み)、0.1秒ごとに画面を撮る。坂の始まりと上り切り(折れ目)の少し手前と少し奥で、帯の明るさ(WCAG の相対輝度)を比べる。
 // 【数字の読み方】

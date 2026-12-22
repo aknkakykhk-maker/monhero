@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 // 見やすい視点で、地上から空中へ上がる・下りるスライドの坂が「色が無くても坂と分かり、帯はくすまない」ことを確かめる(2026-12-23)。
 //
-//   node tools/mode/rhythm-slide-rise-check.js [--root <見る版の置き場>]        MH_RISE=soft|bold で、試作の2案のどちらを見るか(既定 bold)
+//   node tools/mode/rhythm-slide-rise-check.js [--root <見る版の置き場>]
 //
 // 【なぜ要るか】
-//   社長「地上から空中が色以外でわからないね」。坂の手がかり(厚み・折れ目・台や影・重なり)は、どれか1つ抜けても画面はふつうに動くので、見た目でしか気づけない。
+//   社長「地上から空中が色以外でわからないね」。坂の手がかり(厚み・折れ目・床まで届く台・重なり)は、どれか1つ抜けても画面はふつうに動くので、見た目でしか気づけない。
 //   逆に、坂を暗くして目立たせると、帯が濁って道に沈む(社長「この綺麗さで進める」)。両方を数字で見張る。
 // 【見る物】
 //   1 坂の数え方(rhythmSlideRamps) … 同じ向きに続く分と、80ミリ秒までの平らは1つの坂。地上だけのスライドには坂が無い
@@ -33,7 +33,7 @@ same('地上だけのスライドには坂が無い', [[0, 0], [100, 0]], []);
 // 2) 3) 演奏画面。測り方は rhythm-slide-rise-measure.js と同じ物
 let M; try { M = require('./rhythm-slide-rise-measure'); require(path.join(HERE, 'tools/node_modules/playwright')); } catch (e) { console.log('SKIP playwright が無いので、演奏画面は見ない'); process.exit(failed ? 1 : 0); }
 (async () => {
-  const base = { song: 'nothing_without_you', at: 129800, sec: 8, root: ROOT }, on = { mh_rhythm_easy_view_proto_v1: 'on', mh_rhythm_rise_proto_v1: process.env.MH_RISE || 'bold' };
+  const base = { song: 'nothing_without_you', at: 129800, sec: 8, root: ROOT }, on = { mh_rhythm_easy_view_proto_v1: 'on' };
   const jobs = [['縦', '固定', { view: '縦', ls: {}, still: true }], ['縦', '坂', { view: '縦', ls: on }], ['横', '固定', { view: '横', ls: {}, still: true }], ['横', '坂', { view: '横', ls: on }], ['横', '2D', { view: '横', ls: on, draw: 'canvas' }]], got = {}; let next = 0;
   await Promise.all([0, 1, 2].map(async () => { while (next < jobs.length) { const [view, kind, o] = jobs[next++]; got[view + kind] = await M.collect({ ...base, ...o }); } }));
   const pick = (r, kind, up = true) => new Map(r.out.filter(m => m.kind === kind && m.up === up).map(m => [m.key, m]));

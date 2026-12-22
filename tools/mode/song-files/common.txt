@@ -14816,13 +14816,12 @@ const rhythmClearViewActive=()=>{
 //   light … 折れ目の光の強さ。上がる坂は折れ目の先、下がる坂は折れ目の手前が光る(白黒でも、どちら向きの坂か・どこで床に着くかが読めるように。社長 12/23「下がるのもわかるようになってる？」)。
 //     RHYTHM_SLIDE_RISE_LIGHT_MS で薄れて、いつもの色へ戻る。LAND は床に着く所の強さ、LEAVE は下がり始めの長さの倍率
 //   bevel … 帯の厚み(高さに合わせて厚くなる)。share は床までの長さに対する割合・max は手前での厚みの上限(px)・flare は外への広がり・side は右の面の暗さ・foot は下の端に沿う細い光
-//   wall・front … 坂を床まで届く台にする側面と手前の面 / shadow・shift … 床に残る影の濃さと、上がるほど道の真ん中へ離れる量 / fold … 折れ目の線の濃さ
+//   wall・front … 坂を床まで届く台にする側面と手前の面(社長の選択「はっきり」) / fold … 折れ目の線の濃さ
 const RHYTHM_SLIDE_RISE_AT=.99,RHYTHM_SLIDE_RISE_LIGHT_MS=120,RHYTHM_SLIDE_RISE_LAND=.85,RHYTHM_SLIDE_RISE_LEAVE=1.6;
-const RHYTHM_SLIDE_RISE=Object.freeze({
-  soft:Object.freeze({light:.85,bevel:Object.freeze({share:.3,max:15,flare:.75,alpha:.9,low:.75,side:.4,rgb:'250,176,224',rgb2:'150,48,140',foot:.5}),wall:null,front:0,shadow:.74,shift:.5,fold:.9}),
-  bold:Object.freeze({light:.92,bevel:Object.freeze({share:.36,max:20,flare:.8,alpha:.95,low:.85,side:.36,rgb:'255,196,232',rgb2:'150,48,140',foot:.75}),wall:Object.freeze({flare:.34,alpha:.96,low:.96,side:.42,rgb:'196,92,176',rgb2:'64,52,170'}),front:.96,shadow:0,shift:0,fold:1}),
+const RHYTHM_SLIDE_RISE=Object.freeze({light:.92,fold:1,front:.96,
+  bevel:Object.freeze({share:.36,max:20,flare:.8,alpha:.95,low:.85,side:.36,rgb:'255,196,232',rgb2:'150,48,140',foot:.75}),
+  wall:Object.freeze({flare:.34,alpha:.96,low:.96,side:.42,rgb:'196,92,176',rgb2:'64,52,170'}),
 });
-const rhythmSlideRiseLook=()=>{try{const v=typeof localStorage!=='undefined'?localStorage.getItem('mh_rhythm_rise_proto_v1')||'':'';if(v[0]==='{'){const o=JSON.parse(v),b=RHYTHM_SLIDE_RISE[o.base]||RHYTHM_SLIDE_RISE.soft;return {...b,...o,wall:o.wall?{...RHYTHM_SLIDE_RISE.bold.wall,...o.wall}:o.wall===null?null:b.wall,bevel:o.bevel===null?null:{...b.bevel,...o.bevel}};}return RHYTHM_SLIDE_RISE[v]||null;}catch(e){return null;}};
 // この演奏(鑑賞・観戦も)をどの視点で描くか。演奏画面と観戦は、設定を直に見ずにここを通す。
 //   tilt … 道が左右へ傾く / view … 道を見る高さと向きが動く / clear … 見やすい視点の手がかり(重なりと形)を付ける
 // 道が大きく動く段(SINGULARITY)は、専用の視点(data/rhythm-singularity.js)が道を動かす。使うのは clear だけで、手がかりはそのまま付く
@@ -15157,7 +15156,7 @@ const rhythmCreateGpuSlideBand=(gl,host)=>{
     'uniform vec3 uM0;uniform vec3 uM1;uniform vec2 uView;uniform vec4 uEclipseView;uniform float uAa;uniform float uFill;varying vec2 vEdge;varying float vEnd;'+
     'uniform float uSnow;uniform float uTnow;uniform float uTravel;uniform float uSpawnY;uniform float uTravelPx;uniform float uHalfH;uniform float uW;uniform float uH;'+
     'uniform float uSkyRise;uniform float uSkyType;uniform float uLanes;uniform float uTop;uniform float uCurve;uniform float uRoad;uniform float uFar;uniform float uSkyK;uniform float uGround;uniform float uSize;uniform float uHw;uniform float uG0;uniform float uG1;uniform float uPhase;uniform float uMinHw;uniform float uCore;'+
-    'varying float vT;varying float vSky;varying float vWave;varying float vG;varying vec2 vAcross;varying float vWall;uniform float uWall;uniform float uWallMax;uniform float uFlare;uniform float uTaper;uniform float uShift;'+
+    'varying float vT;varying float vSky;varying float vWave;varying float vG;varying vec2 vAcross;varying float vWall;uniform float uWall;uniform float uWallMax;uniform float uFlare;uniform float uTaper;'+
     // rhythmProjectionDepth と同じ
     'float skyRise(float y){float u=y/uSkyRise;return u>=1.0?1.0:u*(2.0-u);}'+
     'float depth(float y){y=min(1.0,y);if(y<0.0&&uCurve==1.0)return max(0.0,uTop+(1.0-uTop)*y);return uTop+(1.0-uTop)*pow(clamp(y,0.0,1.0),uCurve);}'+
@@ -15165,7 +15164,7 @@ const rhythmCreateGpuSlideBand=(gl,host)=>{
     'float travelP(float p){float k=1.0/uFar;if(p<0.0)return p*(k-1.0)/(k*k)/(1.0-uFar);if(p>1.0)return 1.0+(p-1.0)*(k-1.0)/(1.0-uFar);return (1.0/(k-(k-1.0)*p)-uFar)/(1.0-uFar);}'+
     // rhythmSlideSegmentQuads の project と同じ(横は rhythmProjectBoundary、ノーツサイズの倍率は帯の中心のまわりで掛ける)
     'vec3 proj(vec4 p,float sky){float y=uSpawnY+travelP(1.0-(p.x-uSnow)/uTravel)*uTravelPx+uHalfH;float yr=min(1.0,y/uH);if(abs(aMisc.w-1.0)<0.5)yr=clamp(yr,0.0,1.0);float s=depth(yr)*uRoad;'+
-    'float x=uW*(0.5+((p.z+p.w*uSize)/uLanes-0.5)*s);float hp=abs(p.w)*uSize/uLanes*s*uW;if(uMinHw>0.0&&p.w!=0.0&&hp<uMinHw){x+=sign(p.w)*(uMinHw-hp);hp=uMinHw;}float lift=(uSkyType>1.5?uSkyK*depth(clamp(yr,0.0,1.0))*uRoad*sky:uSkyType>0.5?uSkyK*(depth(clamp(yr,0.0,1.0))-uTop)*uRoad*sky:uSkyK*depth(min(yr,1.0))*uRoad*skyRise(yr)*sky);if(uGround>0.5){x+=lift*uShift;lift=0.0;}'+
+    'float x=uW*(0.5+((p.z+p.w*uSize)/uLanes-0.5)*s);float hp=abs(p.w)*uSize/uLanes*s*uW;if(uMinHw>0.0&&p.w!=0.0&&hp<uMinHw){x+=sign(p.w)*(uMinHw-hp);hp=uMinHw;}float lift=uGround>0.5?0.0:(uSkyType>1.5?uSkyK*depth(clamp(yr,0.0,1.0))*uRoad*sky:uSkyType>0.5?uSkyK*(depth(clamp(yr,0.0,1.0))-uTop)*uRoad*sky:uSkyK*depth(min(yr,1.0))*uRoad*skyRise(yr)*sky);'+
     'if(uEclipseView.w>0.0){float q=clamp(1.0-y*uEclipseView.w,-2.3,1.08);float k=1.0/(1.0+uEclipseView.z*q);'+
     'return vec3(x+uEclipseView.x*q,y-lift+uEclipseView.y*q,hp)*k;}return vec3(x,y-lift,hp);}'+
     // 譜面の点のつなぎ目(aMisc.w=2 来た側の線・3 出ていく側の線・4 角の丸): 画面の上で急に曲がる(約25度より大きい)ときだけ、
@@ -15196,8 +15195,8 @@ const rhythmCreateGpuSlideBand=(gl,host)=>{
     // 塗りと丸(aMisc.x=0)の色の高さは aSky.x。塗りは区切りごとに両端の平均の高さで1色(drawSlide の q.sky と同じ)にするため、区切りの両端に同じ値を置く
     'vT=aCur.y-uTnow;vSky=aMisc.x==0.0&&f<3.5?aSky.x:aSky.y;vG=abs(uG1-uG0)>1e-4?(pos.y-uG0)/(uG1-uG0):0.0;'+
     // 高さのある帯の見せ方: uWall>0 は、ふちの線の左右の頂点を「帯のふち」と「その下(床へ向かう側面の下の端)」に置く(vWall=0 が上の端・1 が下の端)。
-    // それ以外の vWall は、その場所の高さそのもの。uTaper(ミリ秒)は、先頭の板の下に側面の角が出ないよう、いまの位置へ向かって細くする長さ
-    'vWall=aSky.y;if(uWall>0.0){vec2 g=proj(aCur,0.0).xy;float far=length(g-b);float side=sign(aCur.w);vWall=aMisc.x<-0.5?1.0:0.0;vAcross=vec2(side,1.0);g.x+=side*far*uFlare;'+
+    // uTaper(ミリ秒)は、先頭の板の下に側面の角が出ないよう、いまの位置へ向かって細くする長さ
+    'vWall=0.0;if(uWall>0.0){vec2 g=proj(aCur,0.0).xy;float far=length(g-b);float side=sign(aCur.w);vWall=aMisc.x<-0.5?1.0:0.0;vAcross=vec2(side,1.0);g.x+=side*far*uFlare;'+
     'float k=far>0.5?min(uWall,uWallMax*depth(min(1.0,g.y/uH))/far):0.0;if(uTaper>0.0)k*=clamp((aCur.y-uTnow)/uTaper,0.0,1.0);pos=mix(b,g,vWall*k);vEdge=vec2(0.0,-1.0);vEnd=100.0;}'+
     'vec2 q=vec2(dot(uM0,vec3(pos,1.0)),dot(uM1,vec3(pos,1.0)));vec2 cl=q/uView*2.0-1.0;gl_Position=vec4(cl.x,-cl.y,0.0,1.0);}';
   // 塗り側。画素座標の大きな数は扱わない(GL2D と同じ理由。位置は頂点側で小さな値にしてから渡す)
@@ -15228,8 +15227,6 @@ const rhythmCreateGpuSlideBand=(gl,host)=>{
     'else if(uMode==6){if(vWave<=0.0)discard;c=vec4(243.0/255.0,232.0/255.0,1.0,vWave);}'+
     // 帯のふちから下へ向かう側面(上の端が uColor・下の端が uColor2)。左は光を受け、右は陰(空中の宝石と同じ向きの光)。uFade=1 は、高い所ほど薄くして消す。uFoot は、下の端に沿う細い光
     'else if(uMode==10){float k=1.0-vWall;c=vec4(mix(uColor2.rgb,uColor.rgb,k)*(vAcross.x>0.0?uSide:1.0),mix(uColor2.a,uColor.a,k)*(1.0-uFade*smoothstep(0.6,1.0,vSky)));c=mix(c,vec4(1.0,0.925,0.98,1.0),uFoot*(vAcross.x>0.0?0.8:1.0)*max(0.0,1.0-abs(vWall-0.9)*10.0));}'+
-    // 坂の下の床の影。床を離れる所がいちばん濃く、上がるほどふちがぼけて薄れ、上がり切ると消える
-    'else if(uMode==12){float h=clamp(vWall,0.0,1.0);float e=abs(vAcross.x)/max(vAcross.y,0.001);c=vec4(uColor.rgb,uColor.a*(1.0-smoothstep(0.86-0.5*h,1.0,e))*smoothstep(0.0,0.05,h)*(1.0-smoothstep(0.55+0.2*uFade,1.0,h)));}'+
     // 折れ目を越えた先の光。帯の色はそのままで、面の向きが変わった所だけが光を受ける
     'if(uFoldN>0){float lit=0.0;for(int i=0;i<8;i++){if(i>=uFoldN)break;float k=uFoldT[i].y;float w=1.0-(vT-uFoldT[i].x)*sign(k)/(uFoldMs*max(1.0,abs(k)));if(w>0.0&&w<=1.0)lit=max(lit,w*sqrt(w)*min(1.0,abs(k)));}lit*=uLight;c=vec4(mix(c.rgb,vec3(1.0,0.87,0.96),lit),mix(c.a,0.96,lit));}'+
     // Canvas の drawGlassBands と同じ濃さで、帯に映る光と影を重ねる。
@@ -15252,7 +15249,7 @@ const rhythmCreateGpuSlideBand=(gl,host)=>{
     gl.linkProgram(prog);if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(prog)||'band link');
   }catch(e){return null;}
   const edgeSpanBuf=new Float32Array(16),keepBuf=new Float32Array(16),foldBuf=new Float32Array(16);
-  const U={};['uM0','uM1','uView','uEclipseView','uAa','uFill','uPart','uAdd','uSnow','uTnow','uTravel','uSpawnY','uTravelPx','uHalfH','uW','uH','uLanes','uTop','uCurve','uRoad','uFar','uSkyK','uGround','uSize','uHw','uG0','uG1','uMode','uColor','uColor2','uAlpha','uPhase','uMinHw','uCore','uSkyRise','uSkyType','uZ','uEdgeT','uEdgeN','uGlass','uTrimmed','uWall','uWallMax','uFlare','uFoot','uTaper','uFade','uSide','uShift','uKeepT','uKeepN','uKeepIn','uFoldT','uFoldN','uFoldMs','uLight','uRaised']
+  const U={};['uM0','uM1','uView','uEclipseView','uAa','uFill','uPart','uAdd','uSnow','uTnow','uTravel','uSpawnY','uTravelPx','uHalfH','uW','uH','uLanes','uTop','uCurve','uRoad','uFar','uSkyK','uGround','uSize','uHw','uG0','uG1','uMode','uColor','uColor2','uAlpha','uPhase','uMinHw','uCore','uSkyRise','uSkyType','uZ','uEdgeT','uEdgeN','uGlass','uTrimmed','uWall','uWallMax','uFlare','uFoot','uTaper','uFade','uSide','uKeepT','uKeepN','uKeepIn','uFoldT','uFoldN','uFoldMs','uLight','uRaised']
     .forEach(name=>{U[name]=gl.getUniformLocation(prog,name);});
   // 頂点1つ = 前(4)・いま(4)・次(4)・高さ(前・いま・次の3)・[線のどちら側(±1、0=ずらさない), 丸の向き cos, sin, 使わない](4)
   const REC=19,STRIDE=REC*4,DISC_SEG=12;
@@ -15510,7 +15507,7 @@ const rhythmCreateGpuSlideBand=(gl,host)=>{
       const mode=o.mode|0;if(sent.uMode!==mode){gl.uniform1i(U.uMode,mode);sent.uMode=mode;}
       u1f('uFill',range==='fill'?1:0);u1f('uAdd',o.additive?1:0);u1f('uHw',Number(o.hw)||0);u4f('uColor',rgba(o.color||'rgba(0,0,0,0)'));if(o.color2)u4f('uColor2',rgba(o.color2));
       u1f('uAlpha',Number.isFinite(Number(o.alpha))?Math.max(0,Math.min(1,Number(o.alpha))):1);u1f('uGround',o.ground?1:0);u1f('uMinHw',Number(o.minHw)||0);u1f('uCore',o.core?1:0);u1f('uZ',o.z?1:0);u1f('uGlass',o.glass?1:0);passTrim=o.trimmed?1:0;
-      u1f('uWall',Number(o.wall)||0);u1f('uShift',Number(o.shift)||0);u1f('uRaised',o.raised?1:0);
+      u1f('uWall',Number(o.wall)||0);u1f('uRaised',o.raised?1:0);
       u1f('uFade',Number(o.fade)||0);
       if(o.wall){u1f('uWallMax',Number(o.wallMax)||0);u1f('uFoot',Number(o.foot)||0);u1f('uFlare',Number(o.flare)||0);u1f('uSide',Number(o.side)||0);u1f('uTaper',Number(o.taper)||0);}
       // keep … 時刻の範囲 spans の中(inside)または外だけを塗る / folds … 折れ目の [時刻,光の強さ]。どちらも8つまで
@@ -18992,16 +18989,15 @@ const rhythmBuildCanvasRenderer=()=>{
   // (帯の形は rhythmCreateGpuSlideBand が譜面の座標で一度だけ GPU に置き、毎コマは曲の位置などの値だけ渡す)
   // 押さえている光(明るさの範囲・流れる筋)は判定ライン寄りだけを使うので、その範囲だけ CPU で刻む(travel.window)
   // 高さのあるスライドを、床に着いている所(ground)・坂と途中の高さ(slope)・空中の面の上に出た所(top)の時刻の範囲に分ける(見やすい視点だけ)。
-  // 点の並びごとに1回だけ決める。all・up・down … 坂の全部・上り坂・下り坂の範囲 / lines … 線を引く折れ目 / folds … 光らせる折れ目の [時刻,強さ](山は1・谷は.5) / side … 影が離れる向き(道の左側のスライドは右へ・右側は左へ=道の真ん中へ)
+  // 点の並びごとに1回だけ決める。up・down … 上り坂・下り坂の範囲 / lines … 線を引く折れ目 / folds … 光らせる折れ目の [時刻,強さ](山は1・谷は.5)
   const riseParts=note=>{
     const ramps=rhythmSlideRamps(note);if(ramps.parts)return ramps.parts;
     const p=rhythmSlidePoints(note),raised=rhythmSlideSkySpansAbove(note,.004),top=rhythmSlideSkySpansAbove(note,RHYTHM_SLIDE_RISE_AT);
     const cut=(list,holes)=>{const out=[];for(const [a,b] of list){let from=a;for(const [q,r] of holes){if(r<=from||q>=b)continue;if(q>from)out.push([from,q]);from=r;}if(from<b)out.push([from,b]);}return out;};
-    let x=0;for(const r of ramps){const t=(r.from+r.to)/2;x+=rhythmProjectSlideSpan(rhythmSlideExpectedLane(note,t),note,1,t).center-.5;}
     const spans=list=>list.map(r=>[r.from,r.to]),lines=[];
     for(const r of ramps)for(const [t,h,other,land] of [[r.from,r.a,r.b],[r.to,r.b,r.a,r.b<r.a]]){const last=lines[lines.length-1];if(!last||t-last.t>40)lines.push({t,h,other,land:!!land});} // 上ってすぐ下る山では、折れ目の線は1本だけ
     const big=ramps.filter(r=>Math.abs(r.b-r.a)>=.4);
-    return ramps.parts={ramps,ground:cut([[Number(p[0].timeMs),Number(p[p.length-1].timeMs)]],raised),raised,slope:cut(raised,top),top,all:spans(ramps),up:spans(ramps.filter(r=>r.b>r.a)),down:spans(ramps.filter(r=>r.b<r.a)),lines,folds:big.flatMap(r=>r.b>r.a?[[r.from,.5],[r.to,1]]:[[r.from,-RHYTHM_SLIDE_RISE_LEAVE],[r.to,-RHYTHM_SLIDE_RISE_LAND]]),side:x>0?-1:1};
+    return ramps.parts={ramps,ground:cut([[Number(p[0].timeMs),Number(p[p.length-1].timeMs)]],raised),raised,slope:cut(raised,top),top,up:spans(ramps.filter(r=>r.b>r.a)),down:spans(ramps.filter(r=>r.b<r.a)),lines,folds:big.flatMap(r=>r.b>r.a?[[r.from,.5],[r.to,1]]:[[r.from,-RHYTHM_SLIDE_RISE_LEAVE],[r.to,-RHYTHM_SLIDE_RISE_LAND]])};
   };
   // GPU へ渡せるのは8つまで。多い譜面は、いま鳴っている所から先の8つに絞る
   const riseNear=(list,now,at)=>{if(list.length<=8)return list;let i=0;while(i<list.length-1&&(at==='fold'?list[i][0]+RHYTHM_SLIDE_RISE_LIGHT_MS:list[i][1])<now-60)i++;return list.slice(i,i+8);};
@@ -19084,7 +19080,7 @@ const rhythmBuildCanvasRenderer=()=>{
   };
   // 折れ目を越えた先の光(GPU の uFoldT と同じ)
   const paintRiseLight=(note,quads,alpha,minHalf)=>{
-    if(!rise.light)return;ctx.globalAlpha=alpha;
+    ctx.globalAlpha=alpha;
     const edge=(p,side)=>{const m=(p.l+p.r)/2;return m+side*Math.max(minHalf,(p.r-p.l)/2);};
     for(const [t,k] of riseParts(note).folds){const ms=RHYTHM_SLIDE_RISE_LIGHT_MS*Math.max(1,Math.abs(k));for(const points of riseLines(riseCut(note,quads,[k<0?[t-ms,t]:[t,t+ms]]))){
       ctx.fillStyle=risePaint(points,p=>p.y,p=>{const w=Math.max(0,1-Math.abs(p.t-t)/ms);return `rgba(255,222,245,${w*Math.sqrt(w)*Math.min(1,Math.abs(k))*rise.light})`;});
@@ -19096,37 +19092,30 @@ const rhythmBuildCanvasRenderer=()=>{
     if(!part)drawSlideRise2d(geo,quads,{...opts,slidePart:3},note);
     const list=part===1?parts.ground:part>1?parts.slope:parts.top;if(!riseWindow(note,list,g))return;
     if(part===2){
-      if(W)drawRiseFront(note,g,alpha);
-      ctx.globalAlpha=alpha;
+      drawRiseFront(note,g,alpha);
       for(const r of parts.ramps){
-        if(r.to<=now)continue;const up=r.b>r.a,here=up&&now>=r.from?riseFade(note,now,true):1;
-        for(const points of riseLines(riseCut(note,quads,[[r.from,r.to]],true,g.travel.eclipseProjection))){
-          if(rise.shadow){
-            const a=1-(1-rise.shadow)**.2,dx=p=>rise.shift*parts.side*(p.floor-p.y);
-            ctx.fillStyle=risePaint(points,p=>p.floor,p=>`rgba(3,1,12,${a*riseStep(0,.05,p.h)*(1-riseStep(up?.55:.75,1,p.h))})`);
-            for(const w of [1,.92,.84,.76,.68]){const at=side=>p=>[(p.l+p.r)/2+side*(p.r-p.l)/2*w+dx(p),p.floor];riseStrip(points,at(-1),at(1));}
-          }
-          if(W&&here>0){ctx.globalAlpha=alpha*here;riseSides(points,W,()=>1,3,up?null:p=>1-riseStep(.6,1,p.h));ctx.globalAlpha=alpha;}
-        }
+        if(r.to<=now)continue;const up=r.b>r.a,here=up&&now>=r.from?riseFade(note,now,true):1;if(!(here>0))continue;
+        ctx.globalAlpha=alpha*here;
+        for(const points of riseLines(riseCut(note,quads,[[r.from,r.to]],true,g.travel.eclipseProjection)))riseSides(points,W,()=>1,3,up?null:p=>1-riseStep(.6,1,p.h));
       }
       ctx.globalAlpha=1;return;
     }
     const cut=riseCut(note,quads,list,part!==1,g.travel.eclipseProjection);if(!cut.length)return;
-    if(B&&part!==1){
+    if(part!==1){
       ctx.globalAlpha=alpha;
       const reach=p=>{const lift=p.floor-p.y;return lift>.5?Math.min(B.share,B.max*rhythmProjectionDepth(Math.min(1,p.floor/g.rect.height))/lift)*Math.max(0,Math.min(1,(p.t-now)/60)):0;};
       for(const points of riseLines(cut)){
         riseSides(points,B,reach,2);
-        if(B.foot)for(const side of [-1,1]){
+        for(const side of [-1,1]){
           ctx.strokeStyle=`rgba(255,236,250,${B.foot*(side>0?.64:.8)})`;ctx.lineWidth=1.4;ctx.lineJoin='round';ctx.beginPath();
           points.forEach((p,i)=>{const lift=(p.floor-p.y)*reach(p)*.9,x=(side<0?p.l:p.r)+side*lift*B.flare;if(i)ctx.lineTo(x,p.y+lift);else ctx.moveTo(x,p.y+lift);});ctx.stroke();
         }
       }
     }
     drawSkySlideZ(cut,{...opts,riseSpans:parts.raised},note);
-    if(rise.fold&&part!==1)drawRiseFolds(note,g,alpha,part!==3);
+    if(part!==1)drawRiseFolds(note,g,alpha,part!==3);
   };
-  // opts.slidePart(高さのあるスライドだけ) … 1 床に着いている所 / 2 床に敷く物(影・台) / 3 坂 / それ以外は面の上に出た所
+  // opts.slidePart(高さのあるスライドだけ) … 1 床に着いている所 / 2 床まで届く台 / 3 坂 / それ以外は面の上に出た所
   const drawSlideGpu=(note,geo,opts)=>{
     const band=ctx.band,g=geo.slideGpu;
     if(!band)return;
@@ -19134,7 +19123,7 @@ const rhythmBuildCanvasRenderer=()=>{
     const parts=rise&&!failed&&!opts.nodeBand&&opts.skySlideRgb&&skyZOn()&&rhythmSlideHasSky(note)?riseParts(note):null,part=parts?opts.slidePart|0:0;
     if(parts&&!part)drawSlideGpu(note,geo,{...opts,slidePart:3}); // 空中のスライドは、坂の途中も空中の線の上に乗る(社長 12/23)。坂を先に、上に出た所をあとに
     const win=parts?riseWindow(note,part===1?parts.ground:part>1?parts.slope:parts.top,g):null;if(parts&&!win)return;
-    if(part===2&&rise.wall)drawRiseFront(note,g,alpha);
+    if(part===2)drawRiseFront(note,g,alpha);
     if(!band.slide(note,g.travel,g.rect,g.halfH,sizeScale,win))return;
     // 案3(2026-10-16): 空中スライドを、白い芯から手の色がにじむ半透明の光の帯にする。GPU の帯の描き方のまま(社長「GPU から外すと重い」)。
     //   2D の描き方(drawSkySlideZ の case3)と同じ考え: 手の色の薄い塗り・外へにじむ縁・手の色の芯(足し算)・白い芯(足し算)
@@ -19154,18 +19143,15 @@ const rhythmBuildCanvasRenderer=()=>{
       if(parts){
         const now=Number(g.travel.chartNowMs),W=rise.wall,B=rise.bevel;
         if(part===2){
-          if(rise.shadow)for(const [at,fade] of [[parts.up,0],[parts.down,1]])if(at.length)band.pass('fill',{mode:12,ground:true,z:false,shift:rise.shift*parts.side,fade,color:`rgba(3,1,12,${rise.shadow})`,alpha,stencil:false,keep:{spans:riseNear(at,now),inside:true}});
-          if(W){
-            // 先頭がいる上がる坂の台は、手前の面と同じ早さで側面も薄れる。下がる坂の台は、高い端(手前の端)だけを滑らかに消す
-            const wall=(at,fade,a)=>{if(at.length&&a>0)band.pass('edges',{mode:10,wall:1,wallMax:1e4,flare:W.flare,side:W.side,fade,color:`rgba(${W.rgb},${W.alpha})`,color2:`rgba(${W.rgb2},${W.low})`,alpha:alpha*a,stencil:false,keep:{spans:at,inside:true}});};
-            const on=s=>now>=s[0]&&now<s[1],up=parts.up.find(on);
-            wall(riseNear(up?parts.up.filter(s=>s!==up):parts.up,now),0,1);wall(riseNear(parts.down,now),1,1);
-            if(up)wall([up],0,riseFade(note,now,true));
-          }
+          // 先頭がいる上がる坂の台は、手前の面と同じ早さで側面も薄れる。下がる坂の台は、高い端(手前の端)だけを滑らかに消す
+          const wall=(at,fade,a)=>{if(at.length&&a>0)band.pass('edges',{mode:10,wall:1,wallMax:1e4,flare:W.flare,side:W.side,fade,color:`rgba(${W.rgb},${W.alpha})`,color2:`rgba(${W.rgb2},${W.low})`,alpha:alpha*a,stencil:false,keep:{spans:at,inside:true}});};
+          const on=s=>now>=s[0]&&now<s[1],up=parts.up.find(on);
+          wall(riseNear(up?parts.up.filter(s=>s!==up):parts.up,now),0,1);wall(riseNear(parts.down,now),1,1);
+          if(up)wall([up],0,riseFade(note,now,true));
           band.done();return;
         }
         const keep=part===1?{spans:riseNear(parts.raised,now),inside:false}:{spans:riseNear(part===3?parts.slope:parts.top,now),inside:true},core=riseNear(parts.raised,now),lit={light:rise.light,folds:riseNear(parts.folds,now,'fold')};
-        if(B&&part!==1)band.pass('edges',{mode:10,wall:B.share,wallMax:B.max,flare:B.flare,side:B.side,foot:B.foot,taper:60,color:`rgba(${B.rgb},${B.alpha})`,color2:`rgba(${B.rgb2},${B.low})`,alpha,stencil:false,keep});
+        if(part!==1)band.pass('edges',{mode:10,wall:B.share,wallMax:B.max,flare:B.flare,side:B.side,foot:B.foot,taper:60,color:`rgba(${B.rgb},${B.alpha})`,color2:`rgba(${B.rgb2},${B.low})`,alpha,stencil:false,keep});
         const face=rhythmSkySlideByHand()?{mode:0,color:`rgba(${handRgb},${A.alpha})`}:{mode:9,color:`rgba(${A.ground||handRgb},${A.alpha})`,color2:`rgba(${A.air||handRgb},${A.alpha})`,spans:core};
         band.pass('fill',{...face,glass:glassShine(),raised:part!==1,trimmed:eclipse,alpha,minHw:A.minHalfWidthPx,stencil:true,keep,...lit});
         if(part!==1){
@@ -19174,7 +19160,7 @@ const rhythmBuildCanvasRenderer=()=>{
         }
         if(dim)band.pass('fill',{mode:0,color:`rgba(${RHYTHM_SLIDE_DIM.rgb},${RHYTHM_SLIDE_DIM.alpha})`,alpha,minHw:A.minHalfWidthPx,stencil:true,trimmed:eclipse,keep});
         band.done();
-        if(rise.fold&&part!==1)drawRiseFolds(note,g,alpha,part!==3);
+        if(part!==1)drawRiseFolds(note,g,alpha,part!==3);
         return;
       }
       if(rhythmSkySlideByHand())band.pass('fill',{mode:0,glass:glassShine(),trimmed:eclipse,color:`rgba(${handRgb},${A.alpha})`,alpha,minHw:A.minHalfWidthPx,stencil:true});
@@ -20101,7 +20087,7 @@ const rhythmBuildCanvasRenderer=()=>{
     // options.webgl … 検証用。WebGL の描き込み先(rhythmCreateGL2D)で描く。作れなければ今までどおり 2D で描く
     // options.gpuBand … スライドの帯を GPU に置いて描く(WebGL のときだけ。作れなければ今までどおり CPU で刻む)
     attach(next,options={}){
-      eclipse=options.eclipse===true;solid=eclipse&&options.clearView===true;rise=solid?rhythmSlideRiseLook():null;
+      eclipse=options.eclipse===true;solid=eclipse&&options.clearView===true;rise=solid?RHYTHM_SLIDE_RISE:null;
       eclipseTapStyle=eclipse?readSkyTapStyle():null;
       eclipseTheme=eclipse?rhythmSkyTheme():null;
       trails.length=0;lastVisual=null;skyTint=skyFront=null;

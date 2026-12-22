@@ -3979,7 +3979,7 @@ function RhythmWatchLaneRoad({ chart, song = null, diffId = '', wide = false, on
         }
         // そのコマに届いた光を奥へ敷き、地上の板 → ガラスと空中の線 → 空中の手元の光 → 空中の板の順で重ねる。
         if (canvasHits && allowHits) renderer.drawHits(travel.hitY);
-        // 高さの変わるスライドが床に敷く影と台は、地上のノーツより先に(見やすい視点。演奏の輪と同じ順番)
+        // 高さの変わるスライドの、床まで届く台は、地上のノーツより先に(見やすい視点。演奏の輪と同じ順番)
         if (skyCover) for (let i = 0; i < skyNotes.length; i += 3) if (renderer.splitsSlide(skyNotes[i])) renderer.drawSlideLow(skyNotes[i], skyNotes[i + 1], { ...skyNotes[i + 2], slidePart: 2 });
         for (let i = 0; i < groundNotes.length; i += 3) {
           if (groundNotes[i + 2].slidePart) renderer.drawSlideLow(groundNotes[i], groundNotes[i + 1], groundNotes[i + 2]);
