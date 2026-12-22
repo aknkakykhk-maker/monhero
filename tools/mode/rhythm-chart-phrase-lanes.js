@@ -16,8 +16,24 @@ const fs=require('fs'),path=require('path');
 const {shapeOf}=require('./rhythm-chart-yardstick.js');
 const BEAM=140,USE_SPAN=24;   // USE_SPAN … 置き場所の片寄りを見る長さ(ノーツ数)
 const WEIGHTS=Object.freeze({contour:.75,contourFlat:.45,height:.09,drumPlace:.16,named:.3,stair:-.75,trillLong:.45,repeat:.3,alternate:.4,run:.5,spread:.34,wide:.16,size:.15,center:.2,cross:1.6,keep:.03,zone:.55,jump:.9,stay:.3});
-// 左右の動きの大きさ(--move small|now|big)。2026-12-22 社長「3曲とも右」で now を基準にした。曲ごとに変えたいと言われたときだけ使う
-const MOVES=Object.freeze({small:{wide:0,size:0,spread:.12,center:0,small:.35},now:{},big:{wide:.42,size:.42,spread:.5,center:.4}});
+// 左右の動きの大きさ。0=小さい / 1=基準(2026-12-22 社長が動画で選んだ大きさ) / 2=大きい。社長「曲によってかわるじゃだめなの？」→ 曲と場面で自動に決める
+//   ・曲と難易度: ノーツの間隔の中央値で決める(詰まった譜面は手が忙しいので小さめ、ゆったりした譜面は大きめ)
+//   ・場面: 静かな所は小さめ、盛り上がる所は大きめ。前後4小節でならし、急に切り替わらせない
+//   ・EASY・NORMAL は基準より小さめまで、HARD は基準まで。人が決めるときは --move 0〜2(small/now/big でもよい)。場面の強弱はそのまま付く
+const MOVE_POINTS=Object.freeze([{wide:0,size:0,spread:.12,center:0,small:.35},{wide:.16,size:.15,spread:.34,center:.2,small:0},{wide:.42,size:.42,spread:.5,center:.4,small:0}]);
+const MOVE_NAMES=Object.freeze({small:0,now:1,big:2}),MOVE_CAP=Object.freeze([.7,.8,1.1,2,2,2]);
+const moveWeights=m=>{const i=Math.min(1,Math.floor(m)),r=m-i,p=MOVE_POINTS[i],q=MOVE_POINTS[i+1];return Object.fromEntries(Object.keys(p).map(k=>[k,p[k]+(q[k]-p[k])*r]));};
+const planMove=(groups,gridMs,bar,level,fixed)=>{
+  const gaps=groups.slice(1).map((g,i)=>(g.grid-groups[i].grid)*gridMs).filter(v=>v<900).sort((a,b)=>a-b),gap=gaps[gaps.length>>1]||200;
+  // 上限のある段は、場面の強弱が消えないよう、上限より少し下を基準にする
+  const cap=MOVE_CAP[level]??2,base=Math.min(cap-(cap<2?.3:0),fixed!=null?fixed:Math.max(.45,Math.min(1.35,1+(gap-165)/300)));
+  const e=new Map(groups.map(g=>[Math.floor(g.grid/bar),g.energy])),bars=[...e.keys()].sort((a,b)=>a-b),smooth=new Map(bars.map(b=>{let s=0,w=0;for(const c of bars){const k=5-Math.abs(c-b);if(k>0){s+=k*e.get(c);w+=k;}}return [b,s/w];}));
+  const order=[...smooth.values()].sort((a,b)=>a-b),rank=v=>order.length>1?order.filter(x=>x<v).length/(order.length-1):.5;
+  const at=new Map(bars.map(b=>[b,Math.max(.1,Math.min(cap,base+.9*(rank(smooth.get(b))-.5)))]));
+  // 1小節で0.25より大きく変わらないようにならす
+  for(let i=1;i<bars.length;i++){const p=at.get(bars[i-1]),v=at.get(bars[i]);at.set(bars[i],Math.max(p-.25,Math.min(p+.25,v)));}
+  return {base,gapMs:Math.round(gap),at};
+};
 const FIXED_FLAGS=['chord','heldPair','monsterSlot','mirrorFlick','doubleSlide','chordRun','refShape','chainSpot'];
 const isBand=n=>n.type==='HOLD'||n.type==='SLIDE';
 
@@ -42,9 +58,9 @@ const straightenHolds=(notes,audio)=>{
 // 押さえ・スライドを、道のりのあいだ反対側まで伸ばす手で取らせない(直前のノーツをどちらに置くかで、取る手が決まってしまう)
 const bandReach=(n,hand)=>{if(!isBand(n))return 0;const xs=n.type==='SLIDE'?n.slidePoints.map(p=>p.lane+.5):[centerOf(n)],over=Math.max(0,...xs.map(x=>hand==='L'?x-3.7:2.3-x));return over*2.2;};
 
-const relane=(chart,audio,layers=null,{move='now'}={})=>{
-  if(!MOVES[move])throw new Error(`--move は ${Object.keys(MOVES).join(' / ')}`);
-  const W={...WEIGHTS,small:0,...MOVES[move]};
+const relane=(chart,audio,layers=null,{move='auto'}={})=>{
+  const fixed=move==='auto'?null:move in MOVE_NAMES?MOVE_NAMES[move]:Number(move);if(fixed!=null&&!(fixed>=0&&fixed<=2))throw new Error('--move は auto か 0〜2(small / now / big)');
+  let W={...WEIGHTS};
   const t=audio.timing,gridMs=t.gridMs||t.beatMs/t.subdivisionsPerBeat,beat=t.beatMs,BAR=t.subdivisionsPerBeat*t.beatsPerBar;
   const level=['EASY','NORMAL','HARD','EXPERT','MASTER','HELL'].indexOf(chart.difficulty),half=level>=2;
   const maxStep=Number(chart.policy&&chart.policy.maxLaneStep)||3;
@@ -54,12 +70,15 @@ const relane=(chart,audio,layers=null,{move='now'}={})=>{
   const straightened=straightenHolds(notes,audio);
   const groups=[];for(const n of notes){const g=groups[groups.length-1];if(g&&g.grid===n.grid)g.notes.push(n);else groups.push({grid:n.grid,notes:[n]});}
   for(const g of groups){const n=g.notes[0];
-    g.free=g.notes.length===1&&(n.type==='TAP'||n.type==='FLICK'||(n.type==='HOLD'&&!n.holdPoints&&!n.glideSlide))&&!FIXED_FLAGS.some(f=>n[f]);
+    g.free=g.notes.length===1&&(n.type==='TAP'||n.type==='FLICK'||(n.type==='HOLD'&&!n.holdPoints&&!n.glideSlide)||(n.type==='SLIDE'&&!n.sweep&&!n.chainSlide))&&!FIXED_FLAGS.some(f=>n[f]);
+    // もう1本の帯と重なるスライドは動かさない(2本で1つの形。片方だけ動かすと、帯の上を帯が通る)
+    if(g.free&&n.type==='SLIDE'&&notes.some(b=>b!==n&&isBand(b)&&b.grid<=n.grid+n.durationGrids&&b.grid+b.durationGrids>=n.grid))g.free=false;
     const o=onset.get(g.grid),p=pitch.get(g.grid),l=perc.get(g.grid);
     g.midi=o&&o.pitchHz>0&&!(l&&l.percussiveShare>.72)?12*Math.log2(o.pitchHz/440)+69:null;g.height=p?p.height:null;
     g.drum=g.midi==null&&l?(l.drums.includes('snare')?'snare':l.drums.includes('kick')?'kick':null):null;
     g.held=notes.filter(b=>isBand(b)&&b.grid<g.grid&&b.grid+b.durationGrids>=g.grid);}
   {const e=new Map((audio.structure&&audio.structure.bars||[]).map(b=>[b.bar,b.intensity])),max=Math.max(.01,...e.values());for(const g of groups)g.energy=(e.get(Math.floor(g.grid/BAR))||0)/max;}
+  const plan=planMove(groups,gridMs,BAR,level,fixed);
   // 同じリズムの小節(前にある、いちばん似た小節)。位置の7割以上が同じなら、そこの動きを手本にする
   const bars=new Map();groups.forEach((g,i)=>{const b=Math.floor(g.grid/BAR);if(!bars.has(b))bars.set(b,new Map());bars.get(b).set(((g.grid%BAR)+BAR)%BAR,i);});
   const model=new Map();for(const [b,m] of bars){if(m.size<3)continue;let best=null;
@@ -78,6 +97,7 @@ const relane=(chart,audio,layers=null,{move='now'}={})=>{
     const near=busyBand||T-ot.t<500;if(near){const ox=busyBand?busyBand.x:ot.x,gap=h==='L'?ox-x:x-ox;if(gap<0)c+=W.cross-gap*.8;else if(gap<.75&&(busyBand||T-ot.t<130))c+=.5;}
     return c;};
   groups.forEach((g,gi)=>{const T=g.grid*gridMs,prev=groups[gi-1],dt=prev?T-prev.grid*gridMs:1e6,fast=dt<=beat/2+4,next=[];
+    W={...WEIGHTS,...moveWeights(plan.at.get(Math.floor(g.grid/BAR)))};
     const bar=Math.floor(g.grid/BAR),pos=((g.grid%BAR)+BAR)%BAR,src=model.has(bar)?bars.get(model.get(bar)):null;
     const sj=src&&src.has(pos)?src.get(pos):null,sp=src&&prev&&Math.floor(prev.grid/BAR)===bar&&src.has(((prev.grid%BAR)+BAR)%BAR)?src.get(((prev.grid%BAR)+BAR)%BAR):null;
     for(const s of beam){
@@ -103,7 +123,7 @@ const relane=(chart,audio,layers=null,{move='now'}={})=>{
         n.xs=fast?[...s.xs.slice(-7),x]:[x];
         for(const [h,hx,ht] of assign){n[h]={x:hx,t:ht};}
         n.cost=s.cost+c;next.push(n);};
-      const heldBy=g.held.map(b=>{const q=xAt(b,g.grid),h=b.handOf||(q.x<3?'L':'R');return {...q,h:s.bands&&s.bands[b.grid]||h,b};});
+      const heldBy=g.held.map(b=>{const q=xAt(b,g.grid),v=s.bands&&s.bands[b.grid],x=v&&b.type==='SLIDE'?(v.mirror<0?6-q.x:q.x)+v.shift:v&&b.type==='HOLD'?v.x:q.x;return {x,h2:q.h,h:v?v.h:x<3?'L':'R',b};});
       if(!g.free){
         const xs=g.notes.map(centerOf),order=g.notes.map((n,i)=>[n,xs[i]]).sort((a,b)=>a[1]-b[1]);
         const done=(n)=>isBand(n)?[n.type==='SLIDE'?n.slidePoints[n.slidePoints.length-1].lane+.5:centerOf(n),(n.grid+n.durationGrids)*gridMs]:[centerOf(n),T];
@@ -111,8 +131,18 @@ const relane=(chart,audio,layers=null,{move='now'}={})=>{
         else for(const h of ['L','R']){const ob=heldBy.find(b=>b.h!==h);push(xs,[[h,...done(order[0][0])]],handCost(s,h,xs[0],g,ob)+(s.hand===h&&fast?W.alternate:0)+bandReach(order[0][0],h),null);}
         continue;}
       const n=g.notes[0];
+      if(n.type==='SLIDE'){const pts=n.slidePoints;
+        for(const mirror of [1,-1])for(const shift of [0,-1,1,-2,2]){const f=x=>(mirror<0?6-x:x)+shift,xs=pts.map(p=>f(p.lane+.5)),hs=pts.map(p=>(p.subLaneWidth||2)/4);
+          if(xs.some((x,i)=>x-hs[i]<-.01||x+hs[i]>6.01))continue;const x=xs[0];let base=.12*Math.abs(shift)+(mirror<0?.1:0);
+          // 押さえている間に来る、動かさないノーツの上は通らない
+          for(const o of groups){if(o.grid<=g.grid||o.grid>n.grid+n.durationGrids||o.free)continue;const q=xAt(n,o.grid),y=f(q.x);for(const m of o.notes)if(Math.abs(centerOf(m)-y)<q.h+(m.subLaneWidth||2)/4+.1)base+=9;}
+          for(const b of heldBy)if(xs.some(v=>Math.abs(v-b.x)<b.h2+.6))base+=9;
+          for(const h of ['L','R']){const ob=heldBy.find(b=>b.h!==h);if(heldBy.some(b=>b.h===h))continue;const over=Math.max(0,...xs.map(v=>h==='L'?v-3.7:2.3-v)),len=next.length;
+            push([x],[[h,xs[xs.length-1],(n.grid+n.durationGrids)*gridMs]],base+handCost(s,h,x,g,ob)+over*2.2+(s.hand===h&&fast?W.alternate:0),null);
+            const q=next[len];q.hand=h;q.run=1;q.bands={...s.bands,[n.grid]:{mirror,shift,h}};}}
+        continue;}
       for(const sub of cand(n)){const x=(sub+n.subLaneWidth/2)/2;let base=W.keep*Math.abs(x-centerOf(n));
-        for(const b of heldBy){const lap=b.h+0;if(Math.abs(x-b.x)<n.subLaneWidth/4+(xAt(b.b,g.grid).h)+.1)base+=9;}
+        for(const b of heldBy){if(Math.abs(x-b.x)<n.subLaneWidth/4+b.h2+.1)base+=9;}
         if(g.height!=null&&g.midi!=null)base+=W.height*Math.abs(x-(.9+4.2*g.height));
         if(g.drum&&s.place[g.drum]!=null)base+=W.drumPlace*Math.min(2,Math.abs(x-s.place[g.drum]));
         if(level<=1)base+=.06*Math.abs(x-3);
@@ -122,18 +152,21 @@ const relane=(chart,audio,layers=null,{move='now'}={})=>{
           // 片手で隣へ流す(なで)のは、間が110ms以上あれば叩きやすいので軽くする
           const same=s.hand===h,slide=same&&dt>=110&&s.x!=null&&Math.abs(x-s.x)<=1.05&&Math.abs(x-s.x)>.3;if(same&&fast)c+=W.alternate*(slide?.35:1)+(s.run>=3?W.run:0);
           const len=next.length;push([x],[[h,x,isBand(n)?(n.grid+n.durationGrids)*gridMs:T]],c,sub);
-          const q=next[len];q.hand=h;q.run=same?s.run+1:1;if(g.drum)q.place={...s.place,[g.drum]:x};}}
+          const q=next[len];q.hand=h;q.run=same?s.run+1:1;if(isBand(n))q.bands={...s.bands,[n.grid]:{h,x}};if(g.drum)q.place={...s.place,[g.drum]:x};}}
     }
     // 同じ位置・同じ手で終わる並びは、いちばん安い物だけ残す(似た並びで枠が埋まらないように)
     next.sort((a,b)=>a.cost-b.cost);const seen=new Map(),keep=[];
     for(const n of next){const key=`${n.L.x}|${n.R.x}|${n.hand}`;const k=seen.get(key)||0;if(k>=2)continue;seen.set(key,k+1);keep.push(n);if(keep.length>=BEAM)break;}
     beam=keep;});
-  let s=beam[0],moved=0;const cost=s.cost;
-  for(;s&&s.i>=0;s=s.prev){const g=groups[s.i];if(!g.free||s.subLane==null)continue;const n=g.notes[0];if(n.subLane!==s.subLane){moved++;n.subLane=s.subLane;n.lane=Math.floor(s.subLane/2);if(n.flickDir&&n.flickDir!=='up')delete n.flickDir;}}
-  chart.phraseLanes={version:2,straightened,moved,free:groups.filter(g=>g.free).length,models:model.size,cost:Math.round(cost*10)/10};
+  let s=beam[0],moved=0,movedSlides=0;const cost=s.cost;
+  for(;s&&s.i>=0;s=s.prev){const g=groups[s.i];if(!g.free)continue;const n=g.notes[0];
+    if(n.type==='SLIDE'){const v=s.bands&&s.bands[n.grid];if(v&&(v.mirror<0||v.shift)){movedSlides++;for(const p of n.slidePoints)p.lane=(v.mirror<0?5-p.lane:p.lane)+v.shift;n.lane=n.slidePoints[0].lane;n.endLane=n.slidePoints[n.slidePoints.length-1].lane;}continue;}
+    if(s.subLane==null)continue;if(n.subLane!==s.subLane){moved++;n.subLane=s.subLane;n.lane=Math.floor(s.subLane/2);if(n.flickDir&&n.flickDir!=='up')delete n.flickDir;}}
+  {const v=[...plan.at.values()],r=x=>Math.round(x*100)/100;chart.moveSize={auto:fixed==null,base:r(plan.base),gapMs:plan.gapMs,min:r(Math.min(...v)),max:r(Math.max(...v)),byBar:Object.fromEntries([...plan.at].map(([k,x])=>[k,r(x)]))};}
+  chart.phraseLanes={version:3,movedSlides,straightened,moved,free:groups.filter(g=>g.free).length,models:model.size,cost:Math.round(cost*10)/10};
   return chart;
 };
-module.exports={relane,WEIGHTS,MOVES};
+module.exports={relane,WEIGHTS,planMove,moveWeights};
 
 if(require.main===module){
   const arg=(n,f=null)=>{const i=process.argv.indexOf(n);return i>=0?process.argv[i+1]:f;};
@@ -142,6 +175,6 @@ if(require.main===module){
   const read=f=>JSON.parse(fs.readFileSync(f,'utf8')),audio=read(path.join(from,`${dashed}-v3-audio.json`)),lf=path.join(from,`${dashed}-v3-layers.json`),layers=fs.existsSync(lf)?read(lf):null;
   if(!audio.stems)console.log('※ 分けた音を書き足していない解析です(音の上下が当たりにくい)');
   for(const d of arg('--difficulty','EASY,NORMAL,HARD,EXPERT,MASTER').split(',')){const file=path.join(dir,`${dashed}-v3-${arg('--source','fixed')}-${d.toLowerCase()}.json`);if(!fs.existsSync(file))continue;
-    const chart=relane(read(file),audio,layers,{move:arg('--move','now')});console.log(`${d}: 動かせる ${chart.phraseLanes.free}・動かした ${chart.phraseLanes.moved}・手本のある小節 ${chart.phraseLanes.models}`);
+    const chart=relane(read(file),audio,layers,{move:arg('--move','auto')});console.log(`${d}: 動かせる ${chart.phraseLanes.free}・動かした ${chart.phraseLanes.moved}・手本のある小節 ${chart.phraseLanes.models}・動きの大きさ ${chart.moveSize.min}〜${chart.moveSize.max}(曲の基準 ${chart.moveSize.base}・ノーツの間隔 ${chart.moveSize.gapMs}ms)`);
     if(process.argv.includes('--write'))fs.writeFileSync(file,JSON.stringify(chart,null,1));}
 }

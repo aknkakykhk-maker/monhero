@@ -94,6 +94,9 @@ const PORT=Number(argOf('--port',9411));
   await page.waitForSelector('[data-rhythm-play-area]',{timeout:30000}).catch(async e=>{const f=path.join(OUT,NAME+'-fail.png');await page.screenshot({path:f});console.error('演奏が始まらない。画面の写し:',f);throw e;});
   await page.waitForFunction(()=>!!window.__mhSong,null,{timeout:30000});
   await page.waitForFunction(sec=>{const s=window.__mhSong;return s&&(s.ctx.currentTime-s.t)>=sec-0.6;},from,{timeout:(from+60)*1000,polling:50});
+  // 曲の頭から撮るとき、題の絵や「3・2・1」の間に時計を止めると、自動演奏だけが先に進んでしまう(2026-12-22 通しの動画の最初が全部 MISS になった)。
+  //   ゲームの画面の曲の時間が進み始めるのを待ってから止める
+  await page.waitForFunction(sec=>{const m=/(\d+):(\d\d)\s*\/\s*\d+:\d\d/.exec((document.querySelector('[data-rhythm-play-area]')?.closest('body')||document.body).innerText);return !!m&&Number(m[1])*60+Number(m[2])>=Math.max(1,Math.floor(sec));},from,{timeout:(from+90)*1000,polling:30});
   await page.evaluate(sec=>window.__mhFreezeSong(sec),from);
   await page.addStyleTag({content:'[data-rhythm-life],[data-rhythm-life-down-slam],[data-rhythm-down-vignette]{visibility:hidden!important}'});
   await page.waitForTimeout(800);
@@ -132,11 +135,17 @@ const PORT=Number(argOf('--port',9411));
       requestAnimationFrame(step);};
     requestAnimationFrame(step);
   },[from,SONG,DIFF]);
+  // 自動演奏が外れていないかを、画面のコンボで見張る(切れた回数と、いちばん大きいコンボ)
+  await page.evaluate(()=>{window.__mhCombo={max:0,breaks:[],last:0};const read=()=>{const el=document.querySelector('[data-rhythm-combo]'),v=el?Number((/\d+/.exec(el.innerText||'')||[0])[0]):0,c=window.__mhCombo;
+    if(v<c.last&&!(v===0&&!el&&c.last<2))c.breaks.push([c.last,v,Math.round((window.__mhFrozen.song*1000+performance.now()-window.__mhFrozen.p0))]);c.last=v;c.max=Math.max(c.max,v);requestAnimationFrame(read);};requestAnimationFrame(read);});
   const cdp=await page.context().newCDPSession(page);
   const advance=ms=>new Promise(res=>{cdp.once('Emulation.virtualTimeBudgetExpired',res);cdp.send('Emulation.setVirtualTimePolicy',{policy:'advance',budget:ms});});
   const frames=Math.round((to-from)*FPS),dir=path.join(TMP,`clip-${from}`);fs.mkdirSync(dir,{recursive:true});
   for(let k=0;k<frames;k++){await advance(1000/FPS);await page.screenshot({path:path.join(dir,String(k).padStart(5,'0')+'.png')});
     if(k%100===0)process.stdout.write(`  ${from}秒〜: ${k}/${frames}\n`);}
+  const combo=await page.evaluate(()=>window.__mhCombo),expect=sample.notes.filter(n=>n.timeMs>=from*1000&&n.timeMs<to*1000).length;
+  console.log(`自動演奏 ${from}〜${to}秒: いちばん大きいコンボ ${combo.max}(ノーツ ${expect})・途中で切れた ${combo.breaks.length}回${combo.breaks.length?' '+JSON.stringify(combo.breaks.slice(0,6)):''}`);
+  if(combo.breaks.length||combo.max<expect*.8){console.error('✗ 自動演奏が外れている。この動画は見せない');process.exitCode=2;}
   await cdp.send('Emulation.setVirtualTimePolicy',{policy:'advance'}).catch(()=>{});
   await page.close();
   const mp4=path.join(TMP,`clip-${from}.mp4`);

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // 新しい作り方で、1曲ぶんの見本の譜面(5難易度)を1つの命令で作る(2026-12-22・見本の段階)。
 //
-//   node tools/mode/chart-make-v2.js --track <曲> --work <作業フォルダ> --stems-home <setup.sh で用意した場所> [--settings '{"MASTER だけの設定など":…}'] [--from <段>]
+//   node tools/mode/chart-make-v2.js --track <曲> --work <作業フォルダ> --stems-home <setup.sh で用意した場所> [--settings '{"MASTER だけの設定など":…}'] [--move auto|0〜2] [--from <段>]
 //
 // 段: stems(楽器ごとに分ける) → merge(解析へ書き足す) → generate(作る) → fix(自動修正) → lanes(句の動きで置き直す) → finish(手の仕上げ) → review(数字)
 // 書き出しは作業フォルダだけ。ゲームのデータ・配信中の譜面・既存の解析には何も書かない。先に、いつもの解析(rhythm-audio-analyze-v3.js・layers)が要る。
@@ -16,13 +16,20 @@ const song=JSON.parse(fs.readFileSync(path.join(__dirname,'authoring/rhythm-song
 if(!song){console.error(`曲の一覧に無い: ${track}`);process.exit(1);}
 for(const d of [inDir,outDir,path.dirname(stems)])fs.mkdirSync(d,{recursive:true});
 const settings=arg('--settings');if(settings)JSON.parse(settings);
+// 盛り上がりに合わせて量を配る。もとの解析の小節の盛り上がりから4小節ずつの曲線を作り、生成器の「量の曲線」(refDensity)へ渡す。
+//   3曲で試して、MASTER の盛り上がりと量の合い方が 0.61→0.67・0.66→0.69・0.46→0.65 になった(2026-12-22)。人が refDensity を渡したときはそちらを使う
+const CURVE=1.2;
+const withCurve=()=>{const own=settings?JSON.parse(settings):{};if(own.refDensity||song.refDensity)return own;
+  const bars=JSON.parse(fs.readFileSync(path.join(inDir,`${dashed}-v3-audio.json`),'utf8')).structure.bars,curve=[];
+  for(let i=0;i<bars.length;i+=4){const g=bars.slice(i,i+4),e=g.reduce((s,b)=>s+b.intensity,0)/g.length;curve.push([g[0].startMs,g[g.length-1].endMs,Math.round(100*(1-CURVE/2+CURVE*e))/10]);}
+  return {refDensity:curve,refDensityDifficulties:['HARD','EXPERT','MASTER'],...own};};
 const node=process.execPath,STEPS=[
   ['stems','楽器ごとに分ける',()=>{if(!home)throw new Error('--stems-home が要る(tools/mode/stems/setup.sh で用意)');return [path.join(home,'venv/bin/python'),[T('stems/stems.py'),'--audio',path.join(ROOT,song.audio),'--out',stems,'--work',path.join(work,'stems',dashed),'--pitch-model',path.join(home,'bp/basic_pitch/saved_models/icassp_2022/nmp.onnx')]];}],
   ['merge','解析へ書き足す',()=>[node,[T('stems/merge.js'),'--track',track,'--stems',stems,'--out',inDir]]],
-  ['generate','譜面を作る',()=>[node,[T('rhythm-chart-v3-generate.js'),'--track',track,'--input-dir',inDir,'--output-dir',outDir,'--write','--flow','--chain-slide','--chain-shapes','all',...(settings?['--song-settings',settings]:[])]]],
+  ['generate','譜面を作る',()=>[node,[T('rhythm-chart-v3-generate.js'),'--track',track,'--input-dir',inDir,'--output-dir',outDir,'--write','--flow','--chain-slide','--chain-shapes','all','--song-settings',JSON.stringify(withCurve())]]],
   // 自動修正は「押せない所が残った」ときも 1 で終わる。残りは手の仕上げが直すので、最後の点検で見る
   ['fix','自動修正',()=>[node,[T('rhythm-chart-v2-step7-autofix.js'),'--track',track,'--source','v3','--input-dir',outDir,'--output-dir',outDir,'--write'],true]],
-  ['lanes','句の動きで置き直す',()=>[node,[T('rhythm-chart-phrase-lanes.js'),'--track',track,'--dir',outDir,'--analysis',inDir,'--write']]],
+  ['lanes','句の動きで置き直す',()=>[node,[T('rhythm-chart-phrase-lanes.js'),'--track',track,'--dir',outDir,'--analysis',inDir,'--move',arg('--move','auto'),'--write'],false,true]],
   ['finish','手の仕上げ',()=>[node,[T('rhythm-chart-flow-fix.js'),'--track',track,'--dir',outDir,'--mode','must','--write']]],
   ['review','数字を出す',()=>[node,[T('rhythm-chart-yardstick.js'),'--stems',path.dirname(stems),'--dir',outDir,'--tracks',track,'--difficulty','EASY,NORMAL,HARD,EXPERT,MASTER'],false,true]]];
 const from=arg('--from','stems'),at=STEPS.findIndex(s=>s[0]===from);if(at<0){console.error(`段の名前: ${STEPS.map(s=>s[0]).join(' / ')}`);process.exit(1);}
