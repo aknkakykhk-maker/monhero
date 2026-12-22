@@ -17,7 +17,7 @@ const LIST = [
   ['case-scene', '@home-refresh/case-scene.webp', 104], ['card-scene', '@home-refresh/card-scene.webp', 104],
   ['sorashido', 'assistant/fullbody-view/sorashido.webp', 170],
   ['nav-mb', '@home-refresh/nav/mb.webp', 96], ['nav-market', '@home-refresh/nav/market.webp', 96], ['nav-home', '@home-refresh/nav/home.webp', 96], ['nav-temple', '@home-refresh/nav/temple.webp', 96], ['nav-assistant', '@home-refresh/nav/assistant.webp', 96],
-  ['arena', 'home-refresh/scenes/battle.webp', 427], ['arena-card', 'home-refresh/scenes/battle.webp', 280], // 闘技場: 入口の舞台 / 難易度・モードの札
+  ['arena', '@home-refresh/battle-arena.webp', 427], ['arena-card', '@home-refresh/battle-arena.webp', 280], // 闘技場: 入口の舞台 / 難易度・モードの札
   ['mission', '@home-refresh/mission.webp', 96], ['gift', '@home-refresh/gift.webp', 96],
 ];
 (async () => {
