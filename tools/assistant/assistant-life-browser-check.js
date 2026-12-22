@@ -94,7 +94,9 @@ const standProblems = async (page, combos, label) => {
       return assistantLifeGroupKey(g);
     }, ids);
     await page.waitForTimeout(150);
-    await page.locator(`[data-assistant-life-watch="${key}"]`).click({ timeout: 3000 }).catch(() => {});
+    // 場面が出るまで待ってから測る(決まった 0.7秒だけだと、混んだ CI の台で開く前に測って「開かない」になった・2026-12-23)。10秒待っても出なければ、本当に開かないとして落とす
+    await page.locator(`[data-assistant-life-watch="${key}"]`).click({ timeout: 10000 }).catch(() => {});
+    await page.waitForSelector('[data-assistant-life-scene]', { timeout: 10000 }).catch(() => {});
     await page.waitForTimeout(700);
     const m = await page.evaluate(() => {
       const sc = document.querySelector('[data-assistant-life-scene]'); if (!sc) return null; const H = sc.getBoundingClientRect().height;
