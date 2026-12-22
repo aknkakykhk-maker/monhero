@@ -3,7 +3,7 @@
 窓口(統括部長モンヒロくん)が新しい部署を作るときに、最初に読んでもらう決まり。役目は依頼文に書く。
 
 **2026-11-11 から、依頼文は `node tools/ctx.js newsession <部> "<仕事>"` が作る**(モデルも一緒に出る。
-[`MODEL_ROUTING.md`](MODEL_ROUTING.md)・[`SESSION_HANDOFF.md`](SESSION_HANDOFF.md))。下の文を依頼文に貼り直さない
+[`MODEL_ROUTING.md`](../../rules/MODEL_ROUTING.md)・[`SESSION_HANDOFF.md`](../../rules/SESSION_HANDOFF.md))。下の文を依頼文に貼り直さない
 (毎回同じ長い文を送らないため)。下は、その依頼文が指している決まりの本文として残す。
 
 あなたはモンスターヒーロー(ブラウザのカードバトルゲーム。リポジトリ aknkakykhk-maker/monhero、本番 https://aknkakykhk-maker.github.io/monhero/)の新しい部署です。窓口(統括部長モンヒロくん、session_0113GBaCCe57vnmvsZ6f3TFr)から仕事を受け、社長(ユーザー)の代わりに作業します。

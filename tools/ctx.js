@@ -22,7 +22,9 @@
 //
 // 部・会話・モデル・確認の段数（tools/team/ の道具へ渡す。使い方は各コマンドの頭のコメント）
 //   node tools/ctx.js dept [部]              … 部署別の手引き（受け持つファイル・入口の関数・検査・決まり）
-//   node tools/ctx.js decisions <部>         … 社長の決めごと台帳から、進め方と自分の部に関わる行だけ
+//   node tools/ctx.js decisions <部>         … いま効いている進め方の決め(docs/rules/DECISIONS_NOW.md)と、台帳から自分の部に関わる最近の行
+//   node tools/ctx.js take "<仕事>" --as <名前> … 仕事を取る(似た仕事を誰かが持っていれば止まる)。hold / resume / done・一覧は take --list
+//   node tools/ctx.js who [役]               … 役(窓口・検査係・マージ係・ミハリ…)の今の会話。替えたら who set <役> <session>
 //   node tools/ctx.js gate                   … いまの変更にミハリ(検査部)の確認が要るかを判定
 //   node tools/ctx.js live                    … 本番が main に追い付いているか(30分以上古ければ⚠)
 //   node tools/ctx.js nightly [--new|--start] … 夜の検査の様子 / 前の夜から新しく落ちた物だけ / 手で起こす(定時が動かなかった朝に)
@@ -699,6 +701,7 @@ function main() {
     // 部・会話・モデル・確認の段数(tools/team/ の道具へ渡すだけ。2026-11-11 トークン節約の仕組み)
     case 'dept': return cmdTeam('team/dept-guide.js', rest);
     case 'decisions': return cmdTeam('team/decisions.js', rest);
+    case 'take': case 'hold': case 'resume': case 'done': case 'who': return cmdTeam('team/board.js', [sub, ...rest]);
     case 'stale-branches': return cmdTeam('team/stale-branches.js', rest);
     case 'handoff': return cmdTeam('team/handoff.js', rest);
     case 'todo': return cmdTeam('team/requests.js', rest);

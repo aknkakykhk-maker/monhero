@@ -1,8 +1,8 @@
 # モンヒロビートのイベント（詳細）
 
-> ルート [`CLAUDE.md`](../../CLAUDE.md) から切り出した詳細。**守ることの本文は CLAUDE.md が正本**で、
+> ルート [`CLAUDE.md`](../../../CLAUDE.md) から切り出した詳細。**守ることの本文は CLAUDE.md が正本**で、
 > ここには経緯・失敗例・具体的な手順を置いている。CLAUDE.md は毎回すべて読み込まれるため、
-> 読まなくても困らない部分をここへ寄せている（CLAUDE.md ⑨ / [`CONTEXT_BUDGET.md`](CONTEXT_BUDGET.md)）。
+> 読まなくても困らない部分をここへ寄せている（CLAUDE.md ⑨ / [`CONTEXT_BUDGET.md`](../../rules/CONTEXT_BUDGET.md)）。
 >
 > 探すときは `node tools/ctx.js rules <語>` を使うと、必要な節だけが出る。
 
@@ -11,7 +11,7 @@
 2026-09-11にユーザーがそう指示した(「今後イベントはこの形式になると思うから記録に残しといてね」)。
 週末ゲリラ杯(初開催)で作った形が雛形になっている。
 
-手順の実体は [`docs/spec/RHYTHM_EVENT_PLAYBOOK.md`](../spec/RHYTHM_EVENT_PLAYBOOK.md) にまとめてある。
+手順の実体は [`docs/spec/RHYTHM_EVENT_PLAYBOOK.md`](../../spec/RHYTHM_EVENT_PLAYBOOK.md) にまとめてある。
 **イベントを足すときは必ずそちらを開いてから始める。** とくに引っかかりやすい3点だけ、ここにも書いておく。
 
 - **足すのは `data/rhythm-event.js` へ1件だけ。** 画面のコードもSQLも触らない。
@@ -41,7 +41,7 @@
   総ノーツ数とレベルだけが変わり、スコアの計算とズレる
 - 旧譜面は消さない。切り替わったあとの更新で消す
 - `node tools/mode/rhythm-chart-switch-check.js` を通す。
-  中身は [`docs/spec/RHYTHM_MODE.md`](../spec/RHYTHM_MODE.md)
+  中身は [`docs/spec/RHYTHM_MODE.md`](../../spec/RHYTHM_MODE.md)
   「イベントの終わりと同時に譜面を入れ替える」
 
 **フラグ1つを外すだけでも「譜面が変わる」。** 2026-09-18、終点フリックの置き場所が悪い箇所から

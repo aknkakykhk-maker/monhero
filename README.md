@@ -10,8 +10,8 @@ GitHub Pages から `https://aknkakykhk-maker.github.io/monhero/` として公�
 | だれ | 読む順 |
 | --- | --- |
 | Claude の部の会話 | [`CLAUDE.md`](CLAUDE.md)(自動で読まれる) → `node tools/ctx.js dept <自分の部>` → `node tools/ctx.js decisions <自分の部>` |
-| Codex・ほかの AI | [`AGENTS.md`](AGENTS.md) → [`docs/codex/START_NEW_CODEX_CHAT.md`](docs/codex/START_NEW_CODEX_CHAT.md) → [`DEVELOPMENT.md`](DEVELOPMENT.md) の 1〜8 |
-| 人 | この1枚 → [`docs/PROJECT_CONTEXT.md`](docs/PROJECT_CONTEXT.md)(ゲームの前提) → [`DEVELOPMENT.md`](DEVELOPMENT.md) の 1〜8 |
+| コーデックス・ぽっけ・ほかの AI | [`AGENTS.md`](AGENTS.md) → [`CLAUDE.md`](CLAUDE.md) → 触る部の手引き([`docs/depts/`](docs/depts/README.md)) |
+| 人 | この1枚 → [`docs/PROJECT_CONTEXT.md`](docs/PROJECT_CONTEXT.md)(ゲームの前提) |
 
 部の一覧と受け持ちは [`docs/depts/README.md`](docs/depts/README.md)。
 
@@ -67,12 +67,13 @@ node tools/ctx.js ship "<PR の題>"     # ⑥ main の取り込み → 送る �
 | --- | --- |
 | 関数や定数はどこにあるか | `node tools/ctx.js find <語>` / 本体だけ読む `read <名前>` / 使っている場所 `refs <名前>` |
 | 運用の決まり・経緯 | `node tools/ctx.js rules <語>` |
-| 社長が決めたこと | `node tools/ctx.js decisions <部>`(台帳は大きいので全文を開かない) |
+| 社長が決めたこと | いま効いている進め方と部の最近の行 `node tools/ctx.js decisions <部>` / 語で引く `asked <語>`(台帳は開かない) |
 | 社長の頼みの残り | `node tools/ctx.js todo <部>` |
 | どの検査があるか | `node tools/ctx.js checks <語>` / 検査の決まりは [`docs/rules/BUILD_CHECKS.md`](docs/rules/BUILD_CHECKS.md) |
 | 差分を見る | `node tools/ctx.js diff`(素の `git diff` は生成物で数MB流れるので打たない) |
 | ブランチ・PR・Actions の決まり | [`AGENTS.md`](AGENTS.md) |
 | 過去の失敗から得た教訓 | `node tools/ctx.js doc DEVELOPMENT.md <語>`(9 以降は辞書。全文は読まない) |
+| 同じ仕事を誰かがしていないか・役の今の会話 | `node tools/ctx.js take --list` / `who [役]` |
 | 会話が長くなった | `node tools/ctx.js handoff <部> --write`([`docs/rules/SESSION_HANDOFF.md`](docs/rules/SESSION_HANDOFF.md)) |
 
 大きいファイル(生成物・`60-app.jsx`・`data/changelog.js`・台帳など)は全文を開かない。一覧は [`CLAUDE.md`](CLAUDE.md) の⑨。

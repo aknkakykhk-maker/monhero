@@ -11,7 +11,7 @@
 //   ④ 新しい会話の依頼文: 部の手引き・decisions・gate・報告先が入り、台帳の全文を読ませない。短い(5.5KB 未満。うち追跡表の完了でない頼みが6行まで・2026-11-14)
 //   ⑤ 台帳の絞り込み: どの部も 30KB 未満(台帳そのものは 300KB 超)・「進め方」が全部入る
 //   ⑥ 部の手引き: どの部も 1枚 5KB 未満
-//   ⑦ 新しい会話の立ち上がりで読む量が、どの部も 60KB 未満
+//   ⑦ 新しい会話の立ち上がりで読む量が、どの部も 40KB 未満
 //   ⑨ 公開(ship)・見回り(patrol)・台帳(record)の道具と「待って終えない」フック(no-idle-wait.js): 止める物だけ止め、動いている物は止めない
 'use strict';
 const fs = require('fs');
@@ -105,7 +105,7 @@ for (const d of loadDepts()) {
   if (fs.existsSync(guide)) ok(fs.statSync(guide).size < 5000, `⑥ docs/depts/${d.id}.md は 5KB 未満のはずが ${fs.statSync(guide).size}`);
 }
 
-// ⑦ 新しい会話の立ち上がりで読む量(CLAUDE.md + 部の手引き + 決めごとの絞り込み + 依頼文)が、どの部も 60KB 未満
+// ⑦ 新しい会話の立ち上がりで読む量(CLAUDE.md + 部の手引き + 決めごとの絞り込み + 依頼文)が、どの部も 40KB 未満
 //    (仕組みの前は CLAUDE.md 16KB + 台帳 320KB + 申し送り 4KB = 約340KB)
 const claudeMd = fs.statSync(path.join(ROOT, 'CLAUDE.md')).size;
 let maxBoot = 0;
@@ -113,7 +113,7 @@ for (const d of loadDepts()) {
   const c = collect(d, {});
   const boot = claudeMd + fs.statSync(path.join(ROOT, 'docs', 'depts', `${d.id}.md`)).size + Buffer.byteLength([...c.how, ...c.undated, ...c.recent].join('\n')) + Buffer.byteLength(build(d, '表示のずれを直す', {}).prompt);
   maxBoot = Math.max(maxBoot, boot);
-  ok(boot < 60000, `⑦ ${d.id}: 立ち上がりで読む量は 60KB 未満のはずが ${boot}`);
+  ok(boot < 40000, `⑦ ${d.id}: 立ち上がりで読む量は 40KB 未満のはずが ${boot}`); // 2026-12-22 r1222-008 の一新で 60KB → 40KB
 }
 
 // ⑧ 公開前の判定(gate)が、既存のキーの値に項目を足す変更を見落とさない(2026-11-13 ミハリ6: #5866 の aptUp)
