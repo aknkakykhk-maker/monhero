@@ -52,7 +52,7 @@ const CPS_STRIP_H = 9;
 const cpsStripEdge = (a, b) => cpsEdge(a, b).map((q) => { const [x, y] = q.split(' '); return `${x} ${(parseFloat(y) / CPS_STRIP_H * 100).toFixed(1)}%`; });
 const cpsStripClip = (a, b) => (b - a < 0.2 ? CPS_NONE : `polygon(${a}% 0,${b}% 0,${cpsStripEdge(a, b).reverse().join(',')})`);
 const CPS_SCRAPS = Object.freeze([44]);
-const CPS_FAN = Object.freeze([-2, 2, -1, 1, 0]);
+const CPS_FAN = Object.freeze([-1.7, 1.7, 0]);
 const CardPackBag = ({ pack, art, ratio = 1.631, width, best, onCutStart, onCut, cutting }) => {
   const root = useRef(null), veil = useRef(null), loose = useRef(null), held = useRef(null), body = useRef(null), tip = useRef(null), leak = useRef(null), scraps = useRef(null);
   const st = useRef({ p: 0, drag: null, raf: 0, busy: false, started: false });
@@ -61,9 +61,11 @@ const CardPackBag = ({ pack, art, ratio = 1.631, width, best, onCutStart, onCut,
   const picture = (alt) => (img ? <img src={img} alt={alt} draggable={false}/> : art);
   const paint = (p) => {
     st.current.p = p; const x = p * 100;
-    if (body.current) body.current.style.clipPath = p > 0 ? cpsBodyClip : 'none';
-    if (held.current) held.current.style.clipPath = p > 0 ? cpsStripClip(x, 100) : CPS_NONE;
-    if (loose.current) { loose.current.style.clipPath = cpsStripClip(0, x); loose.current.style.transformOrigin = `${x}% ${(CPS_CUT_Y / CPS_STRIP_H * 100).toFixed(0)}%`; loose.current.style.transform = `rotate(${(p * 13).toFixed(2)}deg)`; }
+    // 帯の切り抜きは2コマに1回だけ替える(光と先の玉は毎コマ動く)。袋の形は、切り始めと戻した時だけ
+    const turn = st.current.n = (st.current.n || 0) + 1, trim = turn % 2 === 0 || p === 0 || p === 1, clip = p > 0 ? cpsBodyClip : 'none';
+    if (body.current && st.current.clip !== clip) { st.current.clip = clip; body.current.style.clipPath = clip; }
+    if (trim && held.current) held.current.style.clipPath = p > 0 ? cpsStripClip(x, 100) : CPS_NONE;
+    if (trim && loose.current) { loose.current.style.clipPath = cpsStripClip(0, x); loose.current.style.transformOrigin = `${x}% ${(CPS_CUT_Y / CPS_STRIP_H * 100).toFixed(0)}%`; loose.current.style.transform = `rotate(${(p * 13).toFixed(2)}deg)`; }
     if (tip.current) { tip.current.style.transform = `translateX(${(p * width).toFixed(1)}px) scale(${(0.8 + p * 0.9).toFixed(2)})`; tip.current.style.opacity = p > 0.01 && p < 0.99 ? 1 : 0; }
     // 切った幅だけ光が漏れ、切るほど高く明るくなる
     if (leak.current) { leak.current.style.transform = `scale(${p.toFixed(3)},${(0.12 + p * p * 0.88).toFixed(3)})`; leak.current.style.opacity = Math.min(1, p * 1.5); }
@@ -94,19 +96,18 @@ const CardPackBag = ({ pack, art, ratio = 1.631, width, best, onCutStart, onCut,
       style={{ width, height: Math.round(width * ratio) }} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onClick={(e) => { if (e.detail === 0) finish(); }}>
       {live && <i ref={veil} className="cps-veil"/>}
       <span className="cps-bag-3d">
-        {live && best !== 'normal' && <i className="cps-omen"/>}
-        {cutting && <span className="cps-column"/>}
-        {live && <span ref={leak} className="cps-leak"/>}
-        {cutting && <span className="cps-fan">{CPS_FAN.map((k) => <img key={k} src={CARD_BACK_IMG()} alt="" draggable={false} style={{ '--k': k }}/>)}</span>}
-        <span ref={body} className="cps-bag-body">{picture(pack ? pack.name : '')}{live && img && <i className="cps-foil" style={{ WebkitMaskImage: `url("${img}")`, maskImage: `url("${img}")` }}/>}</span>
+        {live && !cutting && best !== 'normal' && <i className="cps-omen"/>}
+        {live && <span className="cps-column"/>}
+        {live && !cutting && <span ref={leak} className="cps-leak"/>}
+        {live && <span className="cps-fan">{CPS_FAN.map((k) => <img key={k} src={CARD_BACK_IMG()} alt="" draggable={false} style={{ '--k': k }}/>)}</span>}
+        <span ref={body} className="cps-bag-body">{picture(pack ? pack.name : '')}{live && !cutting && img && <i className="cps-foil"/>}</span>
         {live && <span ref={held} className="cps-strip" style={{ clipPath: CPS_NONE }}><span>{picture('')}</span></span>}
         {live && <span className={cutting ? 'cps-strip-fly' : 'cps-strip-hold'}><span ref={loose} className="cps-strip" style={{ clipPath: CPS_NONE }}><span>{picture('')}</span></span></span>}
         {live && <i ref={tip} className="cps-tip"/>}
         {live && <span ref={scraps} className="cps-scraps" aria-hidden="true">{CPS_SCRAPS.map((at) => <span key={at} style={{ left: `${at}%` }}>{[0, 1, 2, 3].map((i) => <i key={i} style={{ ...scrapBg, backgroundPosition: `${at + i * 7}% 2%`, left: [-26, 8, 30, -6][i], top: [-6, -30, 4, -52][i], transform: `rotate(${i * 67}deg) scale(${[1, 1.35, 0.85, 1.1][i]})` }}/>)}</span>)}</span>}
         {!cutting && <i className="cps-guide"/>}
       </span>
-      {cutting && <i className="cps-ring small" data-tone={best}/>}
-      {cutting && <i className="cps-burst" data-tone={best}/>}
+      {live && best !== 'normal' && <i className="cps-burst" data-tone={best}/>}
     </button>
   );
 };
@@ -188,7 +189,7 @@ const CardPackOpenStone = ({ db, result, onDone }) => {
   const bagW = box.h ? Math.floor(Math.min(box.w * 0.64, 262, (box.h - 84) / ratio)) : 220;
 
   const toTable = () => { setPhase('table'); cpsSe('card'); };
-  const onCut = () => { setPhase('cut'); playAt(CPS_SOUND.cutDone); if (full) { cardPackQuake(listRef.current, best === 'alt' ? 3 : best === 'kira' ? 2 : 1); cardPackBuzz(best === 'normal' ? 20 : [30, 40, 30]); if (best !== 'normal') playAt(CPS_SOUND.cutDoneRare); } later(toTable, reduce ? 120 : fx ? 1120 : 620); };
+  const onCut = () => { setPhase('cut'); playAt(CPS_SOUND.cutDone); if (full) { cardPackBuzz(best === 'normal' ? 20 : [30, 40, 30]); if (best !== 'normal') playAt(CPS_SOUND.cutDoneRare); } later(toTable, reduce ? 120 : fx ? 1120 : 620); };
   // 扇から1枚ずつ配る
   React.useLayoutEffect(() => {
     if (phase !== 'table' || reduce || !gridRef.current) return;
@@ -257,7 +258,7 @@ const CardPackOpenStone = ({ db, result, onDone }) => {
       <div ref={listRef} className="cps-main">
         {box.h > 0 && (phase === 'bag' || phase === 'cut') && (
           <div key={pi} className="cps-altar" style={{ '--bh': `${Math.round(bagW * ratio)}px` }} data-best={phase === 'cut' ? showBest : 'normal'}>
-            <CardPackSeal tone={phase === 'cut' ? showBest : 'normal'} lit={phase === 'cut'} ms={500} />
+            <CardPackSeal/>
             <CardPackBag pack={pack} art={box3} ratio={ratio} width={bagW} best={showBest} cutting={phase === 'cut'} onCutStart={() => playAt(CPS_SOUND.cutStart)} onCut={onCut}/>
           </div>
         )}
@@ -506,11 +507,13 @@ html[data-mh-refresh] .mh-screen-shell.cps.cps>.mh-screen-head.mh-screen-head{ba
 .cps-bag-3d{transform-style:flat;transform:rotateX(var(--rx)) rotateY(var(--ry));transition:transform .16s ease-out;will-change:transform}
 .cps-altar::after{content:"";position:absolute;left:50%;top:calc(50% + var(--bh)/2 + 4px);width:62%;height:20px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(closest-side,#000c,#0000)}
 .cps-bag[data-cut="0"]:not([data-held]) .cps-bag-3d{animation:cpsSway 4.2s ease-in-out infinite}
+/* 切れたら傾きは要らないので、立体の重ね(1枚の大きな面に描き直す)をやめる */
+.cps-bag[data-cut="1"] .cps-bag-3d{transform:none;will-change:auto;transition:none}
 .cps-bag[data-held] .cps-bag-3d{transform:rotateX(var(--rx)) rotateY(var(--ry)) scale(.985,1.006)}
 @keyframes cpsSway{0%,100%{transform:rotateY(-7deg) rotateZ(-.7deg)}50%{transform:rotateY(7deg) rotateZ(.7deg) translateY(-5px)}}
 .cps-bag img{pointer-events:none}.cps-bag:not(.box) .cps-bag-body>img{width:100%;height:100%;object-fit:fill}
 /* 銀紙のしわと照り: 袋の形に切り抜いて重ねる。傾きに合わせて流れる */
-.cps-foil{pointer-events:none;-webkit-mask-size:100% 100%;mask-size:100% 100%;background:var(--rf-st,none) 0 0/170px;opacity:.5;overflow:hidden}
+.cps-foil{pointer-events:none;background:var(--rf-st,none) 0 0/170px;opacity:.5;overflow:hidden}
 .cps-foil::before{content:"";position:absolute;top:0;bottom:0;left:-30%;width:62%;background:linear-gradient(102deg,#fff0 20%,#ffffff73 44%,#ffffffcc 50%,#ffffff59 56%,#fff0 80%);transform:translateX(calc((100 - var(--sx))*1.6%));transition:transform .16s ease-out;will-change:transform}
 .cps-bag[data-cut="0"]:not([data-held]) .cps-foil::before{animation:cpsSheen 1.1s ease-in-out .2s both}
 @keyframes cpsSheen{from{transform:translateX(-70%)}to{transform:translateX(200%)}}
@@ -520,19 +523,28 @@ html[data-mh-refresh] .mh-screen-shell.cps.cps>.mh-screen-head.mh-screen-head{ba
 .cps-tip{position:absolute;left:0;top:${CPS_CUT_Y}%;width:14px;height:14px;margin:-7px;border-radius:50%;opacity:0;background:radial-gradient(#fff 22%,#ffe08a 45%,#fff0 72%);z-index:3}
 /* 切れ目の光: 切った幅だけ、切るほど高く */
 .cps-leak{position:absolute;left:-26%;bottom:${100 - CPS_CUT_Y - 1}%;width:152%;height:96%;transform-origin:17% 100%;transform:scale(0);opacity:0;pointer-events:none;background:repeating-conic-gradient(from -84deg at 50% 100%,#fff 0 4deg,#ffd34da6 4deg 7deg,#ffb52e40 7deg 14deg),#ffc83d8c;-webkit-mask:radial-gradient(50% 100% at 50% 100%,#000 22%,#000c 48%,#0000 98%);mask:radial-gradient(50% 100% at 50% 100%,#000 22%,#000c 48%,#0000 98%);clip-path:polygon(18% 100%,82% 100%,100% 46%,100% 0,0 0,0 46%)}
-.cps-veil{position:absolute;left:-60vw;right:-60vw;top:-70vh;bottom:-70vh;opacity:0;background:radial-gradient(60vmin 60vmin at 50% 40%,#02040a66,#02040ae6);pointer-events:none}
-.cps-bag[data-cut="1"] .cps-veil{transition:opacity .5s .25s;opacity:0!important}
+.cps-veil{position:absolute;left:calc(50% - 51vw);right:calc(50% - 51vw);top:calc(50% - 51vh);bottom:calc(50% - 51vh);opacity:0;background:radial-gradient(60vmin 60vmin at 50% 40%,#02040a66,#02040ae6);pointer-events:none}
+.cps-bag[data-cut="1"] .cps-veil{transition:opacity .3s .1s;opacity:0!important}
 /* 良いカードがある袋は、持っている間だけ、ふちが金に光ってふるえる(キラとレアキラは同じ色。どちらかは切るまで分からない) */
 .cps-omen{position:absolute;inset:2%;border-radius:12px;opacity:0;pointer-events:none;box-shadow:0 0 14px 7px #ffe08a,0 0 44px 20px #ffb52ecc}
 .cps-bag[data-held]:not([data-best="normal"]) .cps-omen{animation:cpsOn .35s ease-out forwards}
 .cps-bag[data-held]:not([data-best="normal"]) .cps-bag-body{animation:cpsTremble .16s linear infinite}
 @keyframes cpsTremble{25%{transform:translate(1.4px,-1px) rotate(.35deg)}75%{transform:translate(-1.4px,1px) rotate(-.35deg)}}
-.cps-burst{position:absolute;left:50%;top:${CPS_CUT_Y}%;width:70vmax;height:70vmax;margin:-35vmax;border-radius:50%;pointer-events:none;background:radial-gradient(closest-side,#fffbe6,#ffe08acc 26%,#ffb52e80 56%,#ffb52e00);animation:cpsWash .8s ease-out both}
+.cps-burst{position:absolute;left:50%;top:${CPS_CUT_Y}%;width:min(100vw,52vmax);aspect-ratio:1;translate:-50% -50%;border-radius:50%;pointer-events:none;background:radial-gradient(closest-side,#fffbe6,#ffe08acc 26%,#ffb52e80 56%,#ffb52e00);animation:cpsWash .62s ease-out both}
+/* 大きさの変わる光は、層を固定して塗り直しを止める(固定しないと、切った直後の1秒で400回近く塗り直していた)。円盤と破片は、ぼけるので固定しない */
+/* 幕は独立した層に(しないと、濃さが変わるたびに画面全体を塗り直す) */
+.cps-veil{will-change:opacity}
+.cps-foil.cps-foil{inset:.6% 1.6%;width:auto;height:auto}
+:is(.cps-column,.cps-burst,.cps-leak,.cps-tip,.cps-fan img,.cps-bag-body,.cps-strip-fly,.cps-scraps>span,.cps-wash,.cps-floor,.cps-bits>span,.cps-rain>span){will-change:transform,opacity}
+/* 柱・束・広がる光は、さわった時に用意だけして、切れるまで見せない(切れた瞬間に絵を用意するとコマが抜ける) */
+.cps-bag[data-cut="0"] :is(.cps-column,.cps-fan,.cps-fan img),.cps-bag[data-cut="0"]>.cps-burst{animation:none!important;opacity:.004}
+/* 切れた瞬間に全部を重ねない: 柱 → 広がる光 の順に、少しずつずらす(同時だと、切った直後がいちばん重かった) */
+.cps-burst.cps-burst{animation-delay:.16s}
 .cps-burst[data-tone="alt"]{background:radial-gradient(closest-side,#fff,#ffb3e6cc 26%,#8fcbff99 52%,#cf96ff4d 74%,#cf96ff00)}
 .cps-bag[data-cut="1"] .cps-leak{transition:opacity .3s .1s;opacity:0!important}
-.cps-column{position:absolute;left:-14%;right:-14%;bottom:${100 - CPS_CUT_Y - 4}%;height:92vh;transform-origin:50% 100%;pointer-events:none;clip-path:polygon(17% 100%,83% 100%,100% 78%,100% 0,0 0,0 78%);background:linear-gradient(0deg,#fffdf0,#ffe9b8b3 26%,#ffd76a00 88%);-webkit-mask:linear-gradient(90deg,#0000,#000 34%,#000 66%,#0000);mask:linear-gradient(90deg,#0000,#000 34%,#000 66%,#0000);animation:cpsColumn 1.05s cubic-bezier(.15,.7,.3,1) both}
-.cps-bag[data-best="kira"] .cps-column{background:linear-gradient(0deg,#fff6d2,#ffc83de6 28%,#ffb72e00 92%)}
-.cps-bag[data-best="alt"] .cps-column{background:linear-gradient(0deg,#ffffffeb,#fff0 30%),linear-gradient(90deg,${CPS_PRISM.join(',')});-webkit-mask:radial-gradient(50% 100% at 50% 100%,#000 40%,#0000 98%);mask:radial-gradient(50% 100% at 50% 100%,#000 40%,#0000 98%)}
+.cps-column{position:absolute;left:-14%;right:-14%;bottom:${100 - CPS_CUT_Y - 4}%;height:62vh;transform-origin:50% 100%;pointer-events:none;background:radial-gradient(48% 98% at 50% 100%,#fffdf0,#ffe9b8b3 34%,#ffd76a59 64%,#ffd76a00);animation:cpsColumn .74s cubic-bezier(.15,.7,.3,1) both}
+.cps-bag[data-best="kira"] .cps-column{background:radial-gradient(48% 98% at 50% 100%,#fff6d2,#ffc83de6 34%,#ffb72e73 66%,#ffb72e00)}
+.cps-bag[data-best="alt"] .cps-column{background:radial-gradient(18% 80% at 50% 100%,#fff,#fff0),radial-gradient(22% 92% at 28% 100%,#ff8a8ae6,#ff8a8a00),radial-gradient(22% 96% at 42% 100%,#ffd75ee6,#ffd75e00),radial-gradient(22% 96% at 58% 100%,#74bdffe6,#74bdff00),radial-gradient(22% 92% at 72% 100%,#cf96ffe6,#cf96ff00)}
 @keyframes cpsColumn{0%{transform:scale(.3,.05);opacity:0}14%{transform:scale(1.15,1);opacity:1}55%{transform:scale(.9,1);opacity:.85}100%{transform:scale(.25,1);opacity:0}}
 .cps-scraps{position:absolute;left:0;right:0;top:${CPS_CUT_Y}%;height:0;z-index:3;pointer-events:none}
 .cps-scraps>span{position:absolute;opacity:0}.cps-scraps i{position:absolute;width:9px;height:7px;background-size:900% auto;clip-path:polygon(0 20%,60% 0,100% 55%,35% 100%)}
@@ -548,7 +560,6 @@ html[data-mh-refresh] .mh-screen-shell.cps.cps>.mh-screen-head.mh-screen-head{ba
 @keyframes cpsFan2{0%{transform:translateY(6%) scale(.96);animation-timing-function:cubic-bezier(.1,.75,.3,1)}26%{transform:translateY(-62%) scale(.9);animation-timing-function:cubic-bezier(.3,.6,.3,1)}34%{transform:translateY(-57%) scale(.9);animation-timing-function:cubic-bezier(.15,.8,.25,1.15)}58%{transform:translate(calc(var(--k)*9%),-42%) rotate(calc(var(--k)*15deg)) scale(.92)}86%{transform:translate(calc(var(--k)*9%),-40%) rotate(calc(var(--k)*15deg)) scale(.92);animation-timing-function:ease-in}100%{transform:translate(calc(var(--k)*5%),-14%) rotate(calc(var(--k)*11deg)) scale(.7)}}
 .cps-bag[data-cut="1"] .cps-bag-body{animation:cpsDrop .62s linear forwards}
 @keyframes cpsDrop{0%{transform:none}9%{transform:translateY(3%) scale(1.05,.95)}24%{transform:translateY(-1%) scale(.98,1.02)}42%{transform:none;opacity:1;animation-timing-function:cubic-bezier(.55,0,.8,.5)}80%{opacity:1}100%{transform:translateY(125%) rotate(8deg);opacity:0}}
-.cps-ring.small{--seal:300px;top:${CPS_CUT_Y}%;animation-delay:.05s}
 /* 並び */
 .cps-altar .cps-seal{--seal:min(112vw,470px)}
 .cps-main>.cps-seal{--seal:min(94vw,390px,64vh)}

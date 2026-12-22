@@ -36,6 +36,10 @@
 | 効果音 | 効果音の口 seBus(響き reverb 経由を含む) | se.special |  |
 | 効果音 | 効果音の口 seBus | se.guard |  |
 | 効果音 | 効果音の口 seBus | se.card |  |
+| 効果音 | 効果音の口 seBus | se.packRustle |  |
+| 効果音 | 効果音の口 seBus | se.packCut |  |
+| 効果音 | 効果音の口 seBus(響き reverb 経由を含む) | se.packSlide |  |
+| 効果音 | 効果音の口 seBus(響き reverb 経由を含む) | se.packCharge |  |
 | 効果音 | 効果音の口 seBus(響き reverb 経由を含む) | se.crit |  |
 | 効果音 | 効果音の口 seBus(響き reverb 経由を含む) | se.zanSlash |  |
 | 効果音 | 効果音の口 seBus(響き reverb 経由を含む) | se.heal |  |
