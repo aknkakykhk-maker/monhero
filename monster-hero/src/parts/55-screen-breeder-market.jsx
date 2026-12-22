@@ -235,7 +235,7 @@ function BreederMarketScreen({
     // 買えた瞬間の音を、確かめている間に先に読む。円盤石は祭壇の演出の音(43-rite-fx.jsx・ギシキくん)
     if(typeof rewardFxOn!=='function'||!rewardFxOn()) return;
     if(!next.rebirth) rewardFxWarm('buy');
-    else if(typeof riteWarmSounds==='function') riteWarmSounds('MASU_REGENERATION');
+    else if(typeof riteWarmSounds === 'function') riteWarmSounds('MASU_REGENERATION');
     else rewardFxWarm('special');
   };
   const closeSheet = () => { if(!sheetPending) setSheet(null); };
