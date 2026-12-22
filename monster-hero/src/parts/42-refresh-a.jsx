@@ -19,7 +19,7 @@ ${RF_H} [data-screen-theme-picker] .mh-theme-chips>button{min-height:50px;paddin
 ${RF_H} [data-screen-theme-picker] .mh-theme-chips>button[aria-pressed="true"]{border-width:3px;color:#fff3c4;background:${rfStone('#5e8274', 30, 20, RF_GOLD)};box-shadow:0 0 0 1px #0a0d0c,0 3px 0 1px #6b4a14;text-shadow:0 1px 1px #000,0 0 8px #ffd96a99}
 @media(orientation:landscape) and (max-height:520px){${RF_H} [data-screen-theme-picker] .mh-theme-chips[data-screen-theme-chips]>button{min-height:44px;font-size:11px;letter-spacing:-.07em}}
 ${RF_H} [data-screen-theme-picker] .mh-theme-chips>button:active{transform:translateY(2px)}
-.mhr-seal{display:inline-flex;flex:none;width:44px;height:44px;align-items:center;justify-content:center;border-radius:50%;background:url("images/disc-icons/stone-base.png") 50% 50%/116% no-repeat;box-shadow:inset 0 0 0 20px #0b151275,0 0 0 1.5px #e0ad45,0 2px 3px #000a}
+.mhr-seal{display:inline-flex;flex:none;width:44px;height:44px;align-items:center;justify-content:center;border-radius:50%;background:url("images/home-refresh/ui/disc.webp") 50% 50%/102% no-repeat;box-shadow:inset 0 0 0 20px #0b151275,0 0 0 1.5px #e0ad45,0 2px 3px #000a}
 /* ---- 古い形の窓 ---- */
 ${RF_H} .mh-title-modal{background:#050d0aeb}
 ${RF_H} .mh-title-dialog{border:3px solid transparent;border-radius:16px;background:linear-gradient(#14231ef0,#101c18f0) padding-box,var(--rf-st) 0 0/240px padding-box,linear-gradient(#2d4a40,#2d4a40) padding-box,${RF_GOLD};color:#fff6dc;box-shadow:0 0 0 2px #0a0d0c,0 16px 40px #000c}

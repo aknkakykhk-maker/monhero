@@ -66,6 +66,15 @@ const raidXmasAddDamage = async (input) => {
   const res = { way: source, outcome: 'sent', damage, defeated: false, opened: false, kind, tierIndex, tierName: tier.name,
     lifeBefore: null, lifeLeft: null, lifeMax: tier.hp, afterBoss: false, eventId, hitId, detail: i.detail && typeof i.detail === 'object' ? i.detail : null };
   if (!source || (kind === 'b' && source !== 'battle')) return { ...res, outcome: 'invalid' };
+  // 倒したかが先に分かっている時(バトル)は、通信の前に再送待ちへ残す。結果をすぐ出すので、読み込みを待つあいだに閉じても記録が消えないように(2026-12-22 総点検123番)。
+  // 下でもう一度、正しい中身で書き直す。同じ hitId はサーバーが二重に数えない
+  if (damage > 0 && typeof i.defeated === 'boolean' && eventId === RAID_XMAS_EVENT.id) {
+    try {
+      const [early] = raidJackNormalizePending([{ hitId, kind, tier: tierIndex + 1, damage, defeated: i.defeated, source }]);
+      const st = await raidXmasLoadState();
+      if (early && !st.pending.some((p) => p.hitId === hitId)) { st.pending = [...st.pending, early].slice(-30); await raidXmasSaveState(st); }
+    } catch (e) { /* 残せなくても送る */ }
+  }
   // いまの共有ライフ(A だけ)。最後の段階を倒したあとは共有ライフが無限なので、倒した扱いにしない
   if (kind === 'a') {
     const totals = await raidXmasFetchTotals(eventId);
@@ -96,7 +105,7 @@ const raidXmasAddDamage = async (input) => {
       // ★送る前に、倒した印・累計・再送待ちを端末へ残す(2026-12-22 総点検 81番)。送っている途中で閉じても、次に開いたときに送り直せる。
       //   同じ hitId はサーバーが二重に数えない(on_conflict=hit_id・ignore-duplicates)ので、途中まで届いていても増えない
       const [queued] = raidJackNormalizePending([hit]);
-      if (queued && !next.pending.some((p) => p.hitId === queued.hitId)) next.pending = [...next.pending, queued].slice(-30);
+      if (queued) next.pending = [...next.pending.filter((p) => p.hitId !== queued.hitId), queued].slice(-30);
       const kept = await raidXmasSaveState(next);
       const sent = await raidJackSubmitHit(next, hit, await ensureBreederId(), eventId);
       outcome = sent.outcome;

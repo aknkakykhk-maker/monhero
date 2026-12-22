@@ -51,11 +51,11 @@ ${RF_H} [data-mb-entry] .mhp-tile.big b{font-size:17px}
 ${RF_H} [data-mb-entry] .mhp-tile.big .mhp-tile-pic{flex:1 1 auto;width:100%;height:auto;padding:0;background:none;box-shadow:none;overflow:visible}
 .mhrc-trio{display:flex;align-items:flex-end;justify-content:center;width:100%}
 .mhrc-trio>i{position:relative;isolation:isolate;display:block;width:50px;height:50px;margin:0 -3px}.mhrc-trio>i:nth-child(2){order:-1}.mhrc-trio>i:first-child{z-index:2;width:64px;height:64px}
-.mhrc-trio>i::before{content:"";position:absolute;z-index:-1;inset:0;border-radius:50%;background:url("images/disc-icons/stone-base.png") 50% 50%/116% no-repeat;box-shadow:0 0 0 1.5px #e0ad45,0 3px 4px #000a}
+.mhrc-trio>i::before{content:"";position:absolute;z-index:-1;inset:0;border-radius:50%;background:url("images/home-refresh/ui/disc.webp") 50% 50%/102% no-repeat;box-shadow:0 0 0 1.5px #e0ad45,0 3px 4px #000a}
 .mhrc-trio .mhrc-mon{width:100%;height:100%;filter:drop-shadow(0 2px 1px #000a)}
 .mhrc-rowmons{display:grid;grid-template-columns:repeat(4,1fr);width:100%;padding:3px 4px;border-radius:9px;background:${RF_POLISH};box-shadow:inset 0 2px 4px #000,0 0 0 1px #6f857a}
 .mhrc-rowmons>.mhrc-mon{width:100%;max-width:36px;aspect-ratio:1;margin:0 auto}
-.mhrc-seal{display:flex;flex:none;width:38px;height:38px;align-items:center;justify-content:center;border-radius:50%;background:url("images/disc-icons/stone-base.png") 50% 50%/116% no-repeat;box-shadow:inset 0 0 0 19px #0b15126b,0 0 0 1.5px #e0ad45,0 2px 3px #000a}
+.mhrc-seal{display:flex;flex:none;width:38px;height:38px;align-items:center;justify-content:center;border-radius:50%;background:url("images/home-refresh/ui/disc.webp") 50% 50%/102% no-repeat;box-shadow:inset 0 0 0 19px #0b15126b,0 0 0 1.5px #e0ad45,0 2px 3px #000a}
 ${RF_H} [data-mb-entry] .mhp-tile.small.wood{justify-content:flex-start;gap:8px;min-height:54px;padding:4px 6px 4px 7px;text-align:left;background-image:${'linear-gradient(180deg,#ffffff2e,#fff0 24%,#0000 58%,#00000061),var(--rf-st,none),linear-gradient(#3f5d52,#3f5d52)'},var(--st-gold)}
 ${RF_H} [data-mb-entry] .mhp-tile.small.wood .mhp-tile-text{align-items:flex-start}
 ${RF_H} [data-mb-entry] .mhp-tile.small .mhp-tile-pic{width:auto;height:auto;background:none;box-shadow:none;overflow:visible}
@@ -89,7 +89,7 @@ ${RF_H} [data-dex-section]>div:first-child>[data-dex-status-tag]{border:0;paddin
 ${RF_H} [data-dex-section]:not([data-dex-section="owned"])>div:first-child>[data-dex-status-tag]{color:#cbd8d0}
 ${RF_H} [data-dex-section]>div:first-child>span:last-child{background:#e0ad4559}
 ${RF_H} [data-dex-entry].mh-mb-card{--g:#d9b45c;isolation:isolate;min-height:0;gap:3px;opacity:1;overflow:visible}
-${RF_H} [data-dex-entry].mh-mb-card::before{content:"";position:absolute;z-index:-1;left:50%;top:7px;width:88px;height:88px;margin-left:-44px;border-radius:50%;background:url("images/disc-icons/stone-base.png") 50% 50%/116% no-repeat;box-shadow:0 0 0 2px var(--g),0 4px 5px 1px #000a}
+${RF_H} [data-dex-entry].mh-mb-card::before{content:"";position:absolute;z-index:-1;left:50%;top:7px;width:88px;height:88px;margin-left:-44px;border-radius:50%;background:url("images/home-refresh/ui/disc.webp") 50% 50%/102% no-repeat;box-shadow:0 0 0 2px var(--g),0 4px 5px 1px #000a}
 ${RF_H} [data-dex-entry]>span:first-child{width:94px;height:94px;border:0;border-radius:0;background:none!important;overflow:visible;filter:drop-shadow(0 3px 2px #000a)}
 ${RF_H} [data-dex-entry]>span:first-child>img{padding:2%!important}
 ${RF_H} [data-dex-entry]>div{color:#fff6dc;font-size:12px;text-shadow:0 1px 2px #000,0 0 3px #000}
@@ -108,7 +108,7 @@ ${RF_H} .mh-mb-box [data-party-set-edit-toggle]{border:2px solid transparent;col
 ${RF_H} .mh-mb-box .border-t{border-color:#e0ad4540;padding-top:8px;margin-top:8px}
 ${RF_H} [data-mb-team]{gap:6px 4px}
 ${RF_H} [data-mb-team]>button{isolation:isolate;width:48px;height:48px;border:0;border-radius:50%;overflow:visible}
-${RF_H} [data-mb-team]>button::before{content:"";position:absolute;z-index:-1;inset:3px 1px -1px 3px;border-radius:50%;background:url("images/disc-icons/stone-base.png") 50% 50%/116% no-repeat;box-shadow:0 0 0 1.5px #e0ad45,0 2px 3px #000}
+${RF_H} [data-mb-team]>button::before{content:"";position:absolute;z-index:-1;inset:3px 1px -1px 3px;border-radius:50%;background:url("images/home-refresh/ui/disc.webp") 50% 50%/102% no-repeat;box-shadow:0 0 0 1.5px #e0ad45,0 2px 3px #000}
 ${RF_H} [data-mb-team]:not([data-mb-team="assist"])>button :is(img,canvas){object-fit:contain!important;scale:1.18;filter:drop-shadow(0 2px 1px #000a)}
 ${RF_H} [data-mb-team="assist"]{min-width:0;justify-content:space-between;gap:4px;overflow:visible}
 ${RF_H} [data-mb-team="assist"]>button{position:relative;flex:0 1 44px;width:auto;min-width:0;height:auto;aspect-ratio:1;background:none!important}
@@ -144,7 +144,7 @@ ${RF_H} [data-auto-settings-section="policy"] .grid>button>span:nth-child(3){mar
 ${RF_H} [data-auto-settings-section="policy"] .grid>button[aria-pressed="true"]{border:3px solid transparent;color:#fff6dc;background:var(--rc1);box-shadow:0 0 0 1.5px #0a0d0c,0 3px 0 1.5px #5a3d12;text-shadow:0 1px 2px #000}
 ${RF_H} [data-auto-settings-section="policy"] .grid>button[aria-pressed="true"]>span:nth-child(2){color:#ffe9a0;text-shadow:0 0 7px #ffb52e,0 -1px 1px #000}
 .mhrc-stand{position:relative;isolation:isolate;display:flex;width:76px;height:76px;align-items:center;justify-content:center}
-.mhrc-stand::before{content:"";position:absolute;z-index:-1;inset:3px;border-radius:50%;background:url("images/disc-icons/stone-base.png") 50% 50%/116% no-repeat;box-shadow:0 0 0 2px #e0ad45,0 3px 4px #000a}
+.mhrc-stand::before{content:"";position:absolute;z-index:-1;inset:3px;border-radius:50%;background:url("images/home-refresh/ui/disc.webp") 50% 50%/102% no-repeat;box-shadow:0 0 0 2px #e0ad45,0 3px 4px #000a}
 .mhrc-stand>.mhrc-mon{width:100%;height:100%;filter:drop-shadow(0 3px 2px #000a)}
 .mhrc-stand[data-empty]::before{filter:brightness(.55);box-shadow:0 0 0 2px #6f857a}.mhrc-stand[data-empty]>.mh-mark{color:#9fb0a6!important;opacity:.7}
 ${RF_H} [data-mb-auto-ally]{display:grid;grid-template-columns:76px minmax(0,1fr);gap:4px 10px}
@@ -158,7 +158,7 @@ ${RF_H} [data-masu-beat]:not([data-monbeat-buddy-look]) .mh-mb-plate-ink :is(p,s
 ${RF_H} [data-masu-beat]:not([data-monbeat-buddy-look]) .mh-mb-plate-ink b{color:#ffd96a!important}
 ${RF_H} [data-masu-beat]:not([data-monbeat-buddy-look]) [data-rhythm-buddy-row]{padding:3px 12px 5px 6px}
 ${RF_H} [data-masu-beat]:not([data-monbeat-buddy-look]) [data-rhythm-buddy-row]>button>:first-child{position:relative;isolation:isolate;width:62px!important;height:62px!important;border:0!important;border-radius:0!important;background:none!important;overflow:visible!important;box-shadow:none!important}
-${RF_H} [data-masu-beat]:not([data-monbeat-buddy-look]) [data-rhythm-buddy-row]>button>:first-child::before{content:"";position:absolute;z-index:-1;inset:2px;border-radius:50%;background:url("images/disc-icons/stone-base.png") 50% 50%/116% no-repeat;box-shadow:0 0 0 2px #8fce62,0 3px 4px #000a}
+${RF_H} [data-masu-beat]:not([data-monbeat-buddy-look]) [data-rhythm-buddy-row]>button>:first-child::before{content:"";position:absolute;z-index:-1;inset:2px;border-radius:50%;background:url("images/home-refresh/ui/disc.webp") 50% 50%/102% no-repeat;box-shadow:0 0 0 2px #8fce62,0 3px 4px #000a}
 ${RF_H} [data-masu-beat]:not([data-monbeat-buddy-look]) [data-rhythm-buddy-row]>button>:first-child :is(img,canvas){object-fit:contain!important;filter:drop-shadow(0 2px 1px #000a)}
 ${RF_H} [data-masu-beat]:not([data-monbeat-buddy-look]) [data-rhythm-buddy-row] b{color:#fff6dc;${RF_CARVE}}
 ${RF_H} [data-masu-beat]:not([data-monbeat-buddy-look]) [data-rhythm-buddy-row] small{color:#d5ded4;text-shadow:0 1px 2px #000}
@@ -168,7 +168,7 @@ ${RF_H} [data-masu-beat]:not([data-monbeat-buddy-look])>.mb-2 button{border:2px 
 html[data-mh-refresh] .mhrc-beatlv>small{font-size:10px;font-weight:700;color:#c8e6a4!important}html[data-mh-refresh] .mhrc-beatlv>b{margin-top:2px;font-size:20px;font-weight:900;color:#ffd96a!important}
 /* ==== 図鑑の詳細: 大きい円盤石の前に立たせ、下は磨いた石の記録 ==== */
 ${RF_H} [data-dex-art]{isolation:isolate}
-${RF_H} [data-dex-art]::before{content:"";position:absolute;z-index:-1;left:50%;top:50%;height:104%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:url("images/disc-icons/stone-base.png") 50% 50%/116% no-repeat;box-shadow:0 0 0 3px #e0ad45,0 0 0 5px #0a0d0c,0 0 26px 6px #ffcf7a38,0 8px 12px 2px #000a}
+${RF_H} [data-dex-art]::before{content:"";position:absolute;z-index:-1;left:50%;top:50%;height:104%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:url("images/home-refresh/ui/disc.webp") 50% 50%/102% no-repeat;box-shadow:0 0 0 3px #e0ad45,0 0 0 5px #0a0d0c,0 0 26px 6px #ffcf7a38,0 8px 12px 2px #000a}
 @media(orientation:portrait) and (min-height:700px){${RF_H} [data-dex-stage]{height:clamp(212px,28dvh,232px)}${RF_H} [data-dex-art]{height:clamp(180px,24dvh,196px)!important}}
 ${RF_H} [data-dex-side]{position:relative;z-index:1}
 ${RF_H} [data-dex-side]>button{border:2px solid transparent;color:#fff6dc;background:var(--rc0);box-shadow:0 0 0 1.5px #0a0d0c,0 3px 0 1.5px #3b2a12;${RF_CARVE}}
@@ -192,7 +192,7 @@ ${RF_H} [data-dex-try-dye] [data-dex-try-apply]{border:2px solid transparent;col
 ${RF_H} [data-dex-color-choice]{border:2px solid transparent;border-radius:12px;background:${RF_POLISH} padding-box,${RF_IRON}}
 ${RF_H} [data-dex-color-choice][aria-pressed="true"]{border-width:3px;background:var(--rc1)}
 ${RF_H} [data-rfc-teach]{gap:8px;padding:14px 16px}
-${RF_H} [data-rfc-teach]>div:first-child{isolation:isolate;position:relative;display:flex;width:132px;height:132px;margin:4px 0 0;align-items:center;justify-content:center;border-radius:50%;background:url("images/disc-icons/stone-base.png") 50% 50%/116% no-repeat;box-shadow:0 0 0 3px #e0ad45,0 0 0 4.5px #0a0d0c,0 6px 8px #000a}
+${RF_H} [data-rfc-teach]>div:first-child{isolation:isolate;position:relative;display:flex;width:132px;height:132px;margin:4px 0 0;align-items:center;justify-content:center;border-radius:50%;background:url("images/home-refresh/ui/disc.webp") 50% 50%/102% no-repeat;box-shadow:0 0 0 3px #e0ad45,0 0 0 4.5px #0a0d0c,0 6px 8px #000a}
 ${RF_H} [data-rfc-teach]>div:first-child>*{width:118px!important;height:118px!important}
 ${RF_H} [data-rfc-teach]>h3{margin:2px 0 4px;color:#fff3cf;${RF_CARVE}}
 ${RF_H} [data-rfc-teach]>div:nth-of-type(n+2){margin:0}
@@ -203,7 +203,7 @@ ${RF_H} [data-rfc-teach]>.space-y-2 .text-slate-300{color:#fff6dc;font-size:13px
 ${RF_H} [data-rfc-window]{border-radius:16px!important;padding:12px!important}
 ${RF_H} [data-rfc-window]>div:first-child{display:grid;grid-template-columns:128px minmax(0,1fr);align-items:center;gap:6px 12px;margin:-12px -12px 0;padding:12px 12px 9px;border-bottom:2px solid #e0ad45;border-radius:13px 13px 0 0;background:radial-gradient(150px 120px at 74px 74px,#7ba48f8c,#0000),${rfStone('#2f5247', 60, 0, '#0000')}}
 ${RF_H} [data-rfc-window]>div:first-child>div:first-child{grid-row:1/3;width:124px;height:124px}
-${RF_H} [data-rfc-window]>div:first-child>div:first-child::before{content:"";position:absolute;z-index:-1;inset:3px;border-radius:50%;background:url("images/disc-icons/stone-base.png") 50% 50%/116% no-repeat;box-shadow:0 0 0 2.5px #e0ad45,0 0 0 4px #0a0d0c,0 6px 8px #000b}
+${RF_H} [data-rfc-window]>div:first-child>div:first-child::before{content:"";position:absolute;z-index:-1;inset:3px;border-radius:50%;background:url("images/home-refresh/ui/disc.webp") 50% 50%/102% no-repeat;box-shadow:0 0 0 2.5px #e0ad45,0 0 0 4px #0a0d0c,0 6px 8px #000b}
 ${RF_H} [data-rfc-window]>div:first-child>div:first-child>.rounded-full:first-child{width:124px;height:124px;border:0;border-radius:0;overflow:visible;box-shadow:none;filter:drop-shadow(0 4px 2px #000a)}
 ${RF_H} [data-rfc-window]>div:first-child>div:first-child>.rounded-full:first-child :is(img,canvas){object-fit:contain!important}
 ${RF_H} [data-rfc-window]>div:first-child{position:relative}

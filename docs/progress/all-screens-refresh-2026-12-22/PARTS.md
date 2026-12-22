@@ -49,6 +49,14 @@ CSS の変数: `--st-skin`(石の模様)・`--st-gold`・`--st-edge`・`--st-thi
 - **モンサクは木のまま**。`.mhg-*` に決まりを書くときは `${RF_NM}`(`:not(.msx *)`)を付ける。窓は `.rf` が付いた物だけ
 - ビルドは1回 40〜70 秒かかる。見た目の試しは、CSS を撮る時だけ足して確かめ、決まってから1回ビルドする
 
+## 円盤石(2026-12-22 社長・必ず守る)
+
+**円盤石として見せる物は、必ずゲームの円盤石(茶色の石に竜の紋。`images/disc-icons/disc-stone-base.PNG`)を使う。別の紋の円盤を新しく描かない。**
+
+- 敷き方: `background:url("images/home-refresh/ui/disc.webp") 50% 50%/102% no-repeat;border-radius:50%`。これは `disc-stone-base.PNG` の写し(264px・`tools/image/home-refresh-disc.js`)。前に書いていた `images/disc-icons/stone-base.png` … `/116%` は、これに替える
+- 印を載せる時: `rfSealOn(印, 色, 置き場所)`。円盤石の上に光る印を重ねる(前の `rfSeal` だけの「輪と刻みの紋」はやめた)
+- 色を青や緑に替えた円盤石は作らない。ただの飾りの石(帯・ボタン・紋の無い丸い台)は、今のままでよい
+
 ## 品物の絵(`ItemSeal`・2026-12-22 社長「物ごとにちゃんと作りこんで」)
 
 絵の無い品物は、立体で作り込んだ道具の絵で出す(`41-item-marks.jsx`・全部は `A6-items-all.webp`)。
