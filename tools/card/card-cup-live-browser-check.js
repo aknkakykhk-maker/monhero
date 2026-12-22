@@ -91,13 +91,31 @@ const NAMES = ['ねこまる', 'ハム次郎', 'もちお', 'ゆうき', 'こん
     const T = (sel) => page.locator(`#__cup ${sel}`);
     const text = async () => (await page.locator('#__cup').innerText()).replace(/\s+/g, ' ');
 
+    // 杯の画面は、出たあとに自分の番号が読めると杯を読み直し、短い間だけ「読み込んでいます」に戻る。
+    //   その間に読むと中身が無い。押す物が出ていて、読み込みに戻らず、字が 0.8 秒変わらなくなるまで待って、その字を返す
+    const settled = async (sel) => {
+      await page.waitForFunction((q) => {
+        const root = document.getElementById('__cup');
+        const text = root ? root.innerText : '';
+        const w = window.__settle && window.__settle.q === q && window.__settle.root === root ? window.__settle : (window.__settle = { q, root, text: null, at: 0 });
+        if (!root || !root.querySelector(q) || /読み込んで/.test(text)) { w.text = null; return false; }
+        const flat = text.replace(/\d+/g, '0'); // 残り時間の数字は動くので、数字の違いは見ない
+        if (w.text !== flat) { w.text = flat; w.at = performance.now(); return false; }
+        return performance.now() - w.at >= 800;
+      }, sel, { timeout: 15000, polling: 50 }).catch(() => {});
+      return text();
+    };
+    // 関数が呼ばれるまで待つ(呼ばれなければ 15 秒で諦め、次の確かめが落ちる)
+    const called = async (fn, more = 0) => {
+      for (let i = 0; i < 150 && calls.filter((c) => c.fn === fn).length <= more; i++) await page.waitForTimeout(100);
+      return calls.filter((c) => c.fn === fn).length > more;
+    };
+
     // ① 始まる前・集合していない → 集合する
     await mount();
     // 自分の番号が読めたところで杯の様子を読み直すので、読み直しが終わってから見る
     await page.waitForFunction(() => /集合 \d+\/5人/.test(document.getElementById('__cup')?.innerText || ''), null, { timeout: 15000 }).catch(() => {});
-    await page.waitForTimeout(1200);
-    await T('[data-card-cup-live-here]').waitFor({ timeout: 15000 });
-    let s = await text();
+    let s = await settled('[data-card-cup-live-here]');
     check('① 始まる前: 時刻・集合の人数・「来られない人は登録デッキが代わりに戦う」', /に始まります/.test(s) && /集合 1\/5人/.test(s) && /登録デッキが代わりに自動で戦います/.test(s), s.slice(0, 200));
     check('① 10分前を過ぎていれば「集合する」が押せる', await T('[data-card-cup-live-checkin]').isEnabled());
     await shot(page, '1-集合');
@@ -115,20 +133,16 @@ const NAMES = ['ねこまる', 'ハム次郎', 'もちお', 'ゆうき', 'こん
     await mount();
     await T('[data-card-cup-live-start]').waitFor({ timeout: 15000 });
     await T('[data-card-cup-live-start]').click();
-    await page.waitForTimeout(800);
-    check('③ 主催で全員そろえば「全員そろったので始める」→ 始める関数', calls.some((c) => c.fn === 'card_cup_live_start'));
+    check('③ 主催で全員そろえば「全員そろったので始める」→ 始める関数', await called('card_cup_live_start'));
     // ④ 時刻を過ぎて始まっていない → 開いた端末が自分で始める
     S.host = false; S.allHere = false; S.st = 'late'; S.start = now - 60000;
     const before = calls.filter((c) => c.fn === 'card_cup_live_start').length;
     await mount();
-    await page.waitForFunction((n) => true, before);
-    await page.waitForTimeout(1500);
-    check('④ 時刻を過ぎたら、開いた端末が始める関数を呼ぶ', calls.filter((c) => c.fn === 'card_cup_live_start').length > before);
+    check('④ 時刻を過ぎたら、開いた端末が始める関数を呼ぶ', await called('card_cup_live_start', before));
     // ⑤ 開催中: 自分の次の試合(相手が来ていない)
     S.st = 'running'; S.ready = true;
     await mount();
-    await T('[data-card-cup-live-next]').waitFor({ timeout: 15000 });
-    s = await text();
+    s = await settled('[data-card-cup-live-next]');
     check('⑤ 開催中: 次の試合・相手の名前・「来ていません」・相手の登録デッキと戦う', /あなたの次の試合: 準決勝|あなたの次の試合: 1回戦/.test(s) && /相手: ハム次郎/.test(s) && /来ていません/.test(s) && /相手の登録デッキと戦います/.test(s), s.slice(0, 260));
     check('⑤ 試合の画面ができるまで「試合へ」は押せない', !(await T('[data-card-cup-live-play]').isEnabled()));
     check('⑤ 開催中の山の表が出る', await T('[data-card-cup-bracket]').count() === 1);
