@@ -719,6 +719,8 @@ const MASK_ANALYSIS_MAX_SIZE = 384;
 // 表示は最大250px程度なので原寸まで上げる必要はなく、書き出しの上限(MASK_HIRES_MAX_SIZE)
 // と同じ768pxで頭打ちにする。
 const MASK_EXACT_ANALYSIS_MAX_SIZE = 768;
+// 子ごとの上限。イブリース(元絵570px)は、配信マスクに替えてもメモリが増えないように、前と同じ384pxのまま読む
+const MASK_EXACT_ANALYSIS_SIZE_OF = Object.freeze({ Iblis: 384 });
 // 境目の配分を透明度(α)に書き込んだ配信マスクを読む子(2026-12-19 フロリエル・アストラ案・公開の印の内側)。
 //   原画と同じ細かさ(縮めない)で読み、αを次のとおり読む(マスクの説明 docs/progress/beat-quest-handoff/requests/floriel-dye-astra-20261219_v2/README.md):
 //     α=0 … 染めない / α=255 … 色(RGB)の部位だけ
@@ -902,6 +904,8 @@ const EXACT_DYE_MASKS = Object.freeze({ Mocchi:MOCCHI_DYE_MASK, Yaobikuni:YAOBIK
   Undine:UNDINE_DYE_MASK, Tiger:TIGER_DYE_MASK, Suezo:SUEZO_DYE_MASK, Golem:GOLEM_DYE_MASK, Pixie:PIXIE_DYE_MASK,
   // ミーア(2026-12-22): 前は幅256の部位マップを広げて使っていて、帯の三角の模様や靴ひもが段々だった
   Mia:MIA_DYE_MASK,
+  // オボロゲソウ・イブリース(2026-12-22): 色相と四角い範囲で分けていて、花びらの先や翼の付け根がまっすぐ切れていた
+  Oboro:OBORO_DYE_MASK, Iblis:IBLIS_DYE_MASK,
   // キュービ・オリヒメ(2026-10-27・案の段階・5部位)
   Kyubi:KYUBI_DYE_MASK, Orihime:ORIHIME_DYE_MASK });
 // 絵が2枚ある種族の、絵ごとのマスク(2026-12-19 フロリエル・公開の印の内側)。[絵, その絵のマスク] を並べ、'*' はほかの絵すべて。
@@ -1050,7 +1054,7 @@ const getDyeRegionMasks = (baseId, imgUrl, debugPlacement = null) => {
           // 正式マスクは平滑化も色相の境界除外も通らない(「マスクの色を読むだけ」)ため、
           // 解析サイズを上げても重くならない。境目のズレを減らすためこちらだけ高解像度にする
           const weightedExact = !!(exactMaskUrl && !debugPlacement && MASK_EXACT_WEIGHTED_IDS[baseId] && Math.max(natW, natH) <= MASK_EXACT_WEIGHTED_MAX_SIZE);
-          const analysisMax = exactMaskUrl ? (weightedExact ? MASK_EXACT_WEIGHTED_MAX_SIZE : MASK_EXACT_ANALYSIS_MAX_SIZE) : MASK_ANALYSIS_MAX_SIZE;
+          const analysisMax = exactMaskUrl ? (weightedExact ? MASK_EXACT_WEIGHTED_MAX_SIZE : (MASK_EXACT_ANALYSIS_SIZE_OF[baseId] || MASK_EXACT_ANALYSIS_MAX_SIZE)) : MASK_ANALYSIS_MAX_SIZE;
           const scale = Math.min(1, analysisMax / Math.max(natW, natH));
           const w = Math.max(1, Math.round(natW * scale)), h = Math.max(1, Math.round(natH * scale));
           const regionDefs = _resolveRegionDefsForSize(baseId, hues, natW);
@@ -1226,59 +1230,69 @@ const getDyeRegionMasks = (baseId, imgUrl, debugPlacement = null) => {
 // 元の彩度に比例させる塗りは「元が白い＝染めても白い」になるので、白を基準色にした部位
 // (アークの染色②は元の彩度が0.008しかない)は明度しか変わらず、暗い色を選んだときだけ
 // 変化して見える＝「黒しか入らない」状態になっていた。白い部位は比例させず狙った彩度で塗る。
+//
+// ★濃さ100%では、どの子のどの部位も選んだ色がいちばん濃く出るようにする(2026-12-22 社長「基本マックス濃くして自分で調整できるようにして」)。
+//   薄くしたい人は濃さのつまみで下げる。マスクや sat で薄めない。gloss の値は「その部位の下から3〜4割め」の彩度にして、面のほとんどが
+//   100%になるようにする(つやの所も GLOSS_FLOOR の6割までは染まる)。影・模様は shade で残す
 const MASU_COLOR_REGION_DYE = {
   // フロリエル: ①〜③(髪・翼・耳 / 毛・耳・翼)は淡い色なので、元の彩度に合わせたつやで階調を残す。④⑤は白と濃い色が混ざるのでつや無し
-  ...(typeof FLORIEL_OPEN !== 'undefined' && FLORIEL_OPEN ? { Floriel: [{ gloss: 0.3 }, { gloss: 0.3 }, { gloss: 0.3 }, {}, {}, {}, {}] } : {}),
+  ...(typeof FLORIEL_OPEN !== 'undefined' && FLORIEL_OPEN ? { Floriel: [{ gloss: 0.22, shade: { luma: 0.9, k: 0.9, min: 0.75 } }, { gloss: 0.16, shade: { luma: 0.87, k: 0.9, min: 0.75 } }, { gloss: 0.31, shade: { luma: 0.6, k: 0.9, min: 0.75 } }, {}, {}, {}, {}] } : {}),
   // アークは3部位とも色が乗りすぎて重く見えたため、sat で全体を控えめにしている。
   // とくに染色①は面積がいちばん広く、少し色が乗るだけで重く見えるので大きく下げてある
   // (染め上がりの彩度で 0.75 → 0.48 → 0.25 と二段階で薄くした)。
   // 染色②は白い部分なので比例させず(gloss なし)、そのぶん sat を強めに下げる。
-  Ark: [{ gloss: 1.0, sat: 0.45 }, { sat: 0.72 }, { gloss: 0.45, sat: 0.85 }],
-  Tiger: { gloss: true },
+  Ark: [{ gloss: 0.7, shade: { luma: 0.6, k: 0.9, min: 0.75 } }, {}, { gloss: 0.28, shade: { luma: 0.95, k: 0.9, min: 0.75 } }],
+  Tiger: [{ gloss: 0.48 }, {}, { gloss: 0.6 }],
   // モッチー: 体とくちばしは、影が「明るさは同じで色だけ濃い」塗りなので、明るさだけを残す染め方では影が消えていた
   // (黒・白で染めると、体の明るさの幅が 11.6 → 0.8 / 0.3)。shade で、元の色が濃い所を暗くして影を残す。
   // from はその部位のいちばん広い所の彩度(体 0.18・くちばし 0.44)より少し上なので、広い面の色は変わらない
-  Mocchi: [{ gloss: 0.22, shade: { from: 0.19, k: 1.1, min: 0.7 } }, { gloss: 0.22 }, { gloss: 0.22, shade: { from: 0.45, k: 1.2, min: 0.75 } }],
+  Mocchi: [{ gloss: 0.18, shade: { from: 0.19, k: 1.1, min: 0.7 } }, { gloss: 0.22 }, { gloss: 0.22, shade: { from: 0.45, k: 1.2, min: 0.75 } }],
   // ウンディーネ: 髪も尾も影と光がどちらもいっぱいの青で塗られていて、染めると3部位とも影が消えていた。
   // luma はその部位のまんなかの明るさくらい。肌(水色)はこれより明るいので変わらない
   Undine: [{ shade: { luma: 0.38, k: 0.7, min: 0.7 } }, { shade: { luma: 0.44, k: 0.6, min: 0.7 } }, { shade: { luma: 0.94, k: 1.3, min: 0.75 } }],
+  // エイキ(8部位): ⑤袖と衣の桜の模様・②刀身の光・③鎧のつやは、地と模様の明るさが同じで色だけ違う絵なので、染めると無地になっていた。
+  // 地は濃く沈め、桜は少し明るく淡く残す(2026-12-22 社長「染めても模様を残す」)
+  Eiki: [{}, { gloss: 0.1, shade: { luma: 0.97, k: 1.0, min: 0.72 } }, { shade: { luma: 0.95, k: 0.8, min: 0.75 } }, {}, { gloss: 0.3, shade: { luma: 0.95, k: 1.1, min: 0.7 } }, {}, {}, {}],
+  // オボロゲソウ・剣士モッチー(肌①だけ): どの部位も明るさがいっぱいの色で塗られていて、染めると花びらの模様や体の影が消えていた
+  Oboro: [{ shade: { luma: 0.5, k: 0.45, min: 0.75 } }, { shade: { luma: 0.67, k: 0.5, min: 0.75 } }, { shade: { luma: 0.92, k: 1.5, min: 0.75 } }],
+  KenshiMocchi: [{ shade: { luma: 0.74, k: 1.3, min: 0.7 } }],
   // 近日公開予定の2体(2026-09-28・ユーザー指示「染色はこのゲームの重要な部分だから本気で仕上げて」)。
   // gloss の値は、その部位の元の絵の彩度の中央値〜上のほう(濃い所)に合わせた。濃い所は選んだ色になり、
   // 髪のハイライト・カエルのツヤ・淡い緑のドレスのように元が淡い所は淡いまま残るので、立体感が消えない
   // (gloss なしだと、青や紫に染めたとき髪がべったり1色になっていた)。
   // メルホイップ(5部位): ①イチゴと②服・傘は元が濃い(中央値0.90/0.88)。⑤髪は白いつやが多い(中央値0.38)ので
   // 0.7 にして、つやを残す。③フリル・白い線と④ケーキは元がほぼ白で、比例させると色が乗らないので gloss を付けない
-  Yggdrasil: [{ gloss: 0.9 }, { gloss: 0.93 }, { gloss: 0.72 }],
-  MelWhip: [{ gloss: 0.9 }, { gloss: 0.9 }, {}, {}, { gloss: 0.7 }],
+  Yggdrasil: [{ gloss: 0.4 }, { gloss: 0.9 }, { gloss: 0.5 }],
+  MelWhip: [{ gloss: 0.8 }, { gloss: 0.3 }, {}, {}, { gloss: 0.2 }],
   // ゴースト: ①帽子は暗い紺(彩度の中央値0.35・上のほう0.42)、③リボンは濃い赤(0.89)。
   // ②体はほぼ白に近いクリーム(0.20)で、比例させると色が乗らないので gloss を付けない
-  Ghost: [{ gloss: 0.42 }, {}, { gloss: 0.9 }],
+  Ghost: [{ gloss: 0.3 }, {}, { gloss: 0.86 }],
   // スプーキー: ①帽子・服(彩度の中央値0.92)と③かぼちゃの顔(0.78)は濃い。②手・しっぽはほぼ白(0.17)なので付けない。
   // ④リボンと胸元の飾りは淡いクリーム(0.36・上のほう0.51)なので、上のほうに合わせて淡い所を淡いまま残す。
   // ⑤しっぽの先の枝は茶色の木(0.60)
-  Spooky: [{ gloss: 0.92 }, {}, { gloss: 0.78 }, { gloss: 0.51 }, { gloss: 0.6 }],
+  Spooky: [{ gloss: 0.87 }, {}, { gloss: 0.76 }, { gloss: 0.25 }, { gloss: 0.55 }],
   // メロディー: ①淡いピンク(彩度の中央値0.23・上のほう0.33)、②頭巾(0.46/0.49)、④象の青(0.37/0.46)、⑤耳の黄(0.42)は
   // 上のほうに合わせて淡い所を淡いまま残す。③白い所はほぼ白(0.06)なので gloss を付けない
-  Melody: [{ gloss: 0.33 }, { gloss: 0.49 }, {}, { gloss: 0.46 }, { gloss: 0.42 }],
+  Melody: [{ gloss: 0.23, shade: { luma: 0.83, k: 0.9, min: 0.75 } }, { gloss: 0.45, shade: { luma: 0.68, k: 0.9, min: 0.75 } }, {}, { gloss: 0.35, shade: { luma: 0.78, k: 0.9, min: 0.75 } }, { gloss: 0.4 }],
   // クロミー: ①傘のピンク(彩度の中央値0.37・上のほう0.56)と⑤生き物の紫(0.36/0.40)は上のほうに合わせる。
   // ②フリルは白いひだとクリーム色の影が混ざっていて、gloss を付けると白いひだに色が乗らず白い筋が残ったので付けない。
   // ③黒い帽子(0.15)と④白い所(0.04)も元の彩度がほぼ無いので付けない
-  Kuromy: [{ gloss: 0.56 }, {}, {}, {}, { gloss: 0.4 }],
+  Kuromy: [{ gloss: 0.22 }, {}, {}, {}, { gloss: 0.32 }],
   // イルミネ(2026-10-22・案の段階): 5部位とも元の彩度が高い(上のほう ①0.73 ②0.74 ③0.71 ④0.59 ⑤0.56)ので、上のほうに合わせて
   // 光る髪のつやと体の陰影を残す
-  Illumine: [{ gloss: 0.73 }, { gloss: 0.74 }, { gloss: 0.71 }, { gloss: 0.59 }, { gloss: 0.56 }],
+  Illumine: [{ gloss: 0.57 }, { gloss: 0.6 }, { gloss: 0.45 }, { gloss: 0.36, shade: { luma: 0.77, k: 0.6, min: 0.75 } }, { gloss: 0.38 }],
   // ドリーミィ(2026-10-22・案の段階): ①体の毛(0.17/0.31)はクリーム色の陰影を残すため上のほうに合わせる。
   // ②雲(0.15/0.22)は上のほうに合わせる。付けないと雲の縞(桃・水色・黄)が消えて1色ののっぺりした塗りになった
   // (配色の見本で確かめた。白い所は淡く残るが、雲のもこもこの形が見えるほうを選んだ)。
   // ③帽子は付けない。付けると白いてっぺんが灰色に濁って、染めると帽子が透けて見えた(2026-10-22 社長「直す」。元の絵は不透明)
   // ④玉(0.58/0.71)と⑤ピンクの飾り(0.48/0.55)は上のほうに合わせて玉のつやを残す
-  Dreamy: [{ gloss: 0.15 }, { gloss: 0.22 }, {}, { gloss: 0.71 }, { gloss: 0.55 }],
+  Dreamy: [{ gloss: 0.08, shade: { luma: 0.92, k: 0.9, min: 0.75 } }, { gloss: 0.08, shade: { luma: 0.92, k: 0.9, min: 0.75 } }, { shade: { luma: 0.92, k: 0.9, min: 0.75 } }, { gloss: 0.42, shade: { luma: 0.69, k: 0.7, min: 0.75 } }, { gloss: 0.42, shade: { luma: 0.69, k: 0.9, min: 0.75 } }],
   // キュービ(2026-10-27・案の段階): ①髪(彩度の中央値0.32・上のほう0.39)・②しっぽと耳(0.14/0.53。橙とクリームの毛)・④胸の紫・下駄・房(0.57/0.79)・
   // ⑤手袋と脚の茶(0.52/0.53)は上のほうに合わせて陰影を残す。③服の白(0.15)は付けない
-  Kyubi: [{ gloss: 0.39 }, { gloss: 0.53 }, {}, { gloss: 0.79 }, { gloss: 0.53 }],
+  Kyubi: [{ gloss: 0.27 }, { gloss: 0.13, shade: { luma: 0.92, k: 0.9, min: 0.75 } }, {}, { gloss: 0.45 }, { gloss: 0.49 }],
   // オリヒメ(2026-10-27・案の段階): ①髪(0.43/0.51)・③着物(0.26/0.44)・④羽織(0.49/0.55)・⑤手袋と靴下(0.44/0.49)は上のほう。
   // ②しっぽと羽衣は淡い(0.18/0.25)が、ドリーミィの雲と同じく付けないと桃・水色・黄の縞が消えて1色になるので上のほうに合わせる
-  Orihime: [{ gloss: 0.51 }, { gloss: 0.25 }, { gloss: 0.44 }, { gloss: 0.55 }, { gloss: 0.49 }],
+  Orihime: [{ gloss: 0.2 }, { gloss: 0.14, shade: { luma: 0.9, k: 0.9, min: 0.75 } }, { gloss: 0.19, shade: { luma: 0.88, k: 0.9, min: 0.75 } }, { gloss: 0.38 }, { gloss: 0.43 }],
 };
 const _NO_REGION_DYE = { gloss: false, sat: 1 };
 // 指定した部位に効く染め方の設定を返す(配列でなければ全部位に同じ設定が効く)
@@ -1321,7 +1335,7 @@ const _recolorPixels = (data, t, gloss, sat, shade) => {
       ? Math.max(0, 1 - (data[i] * 0.299 + data[i+1] * 0.587 + data[i+2] * 0.114) / 255 / shade.luma)
       : Math.max(0, ss - shade.from)));
     const newV = t.vMin + (t.vMax - t.vMin) * vv * dim;
-    const newS = gloss ? targetS * Math.min(1, ss / satRef) : targetS;
+    const newS = gloss ? targetS * Math.max(0.6, Math.min(1, ss / satRef)) : targetS; // 0.6 = GLOSS_FLOOR(つやの所の下限)
     const [r, g, b] = _hsvToRgb(t.h, newS, newV);
     data[i] = r; data[i+1] = g; data[i+2] = b;
   }
@@ -1397,23 +1411,33 @@ const _dyeRecolorWorkerGet = () => {
       `const _rgbToHsv = ${_rgbToHsv.toString()};`,
       `const _hsvToRgb = ${_hsvToRgb.toString()};`,
       `const _recolorPixels = ${_recolorPixels.toString()};`,
+// 元の絵の画素は、同じ絵の部位を続けて染めるあいだだけ持つ(部位の数だけ読み直さない)。使い終わって1.5秒で放す
+      'let _src = { key: "", p: null }, _timer = 0;',
+      'const _loadSrc = async (url, w, h) => {',
+      '  const res = await fetch(url);',
+      '  if (!res.ok) throw new Error("load");',
+      '  const bmp = await createImageBitmap(await res.blob());',
+      '  const canvas = new OffscreenCanvas(w, h);',
+      '  const ctx = canvas.getContext("2d");',
+      '  ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high";',
+      '  ctx.drawImage(bmp, 0, 0, w, h);',
+      '  if (bmp.close) bmp.close();',
+      '  return ctx.getImageData(0, 0, w, h).data;',
+      '};',
       'self.onmessage = async (e) => {',
       '  const { id, url, w, h, t, gloss, sat, shade } = e.data;',
+      '  const key = url + "|" + w + "x" + h;',
       '  try {',
-      '    const res = await fetch(url);',
-      '    if (!res.ok) throw new Error("load");',
-      '    const bmp = await createImageBitmap(await res.blob());',
-      '    const canvas = new OffscreenCanvas(w, h);',
-      '    const ctx = canvas.getContext("2d");',
-      '    ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high";',
-      '    ctx.drawImage(bmp, 0, 0, w, h);',
-      '    if (bmp.close) bmp.close();',
-      '    const imgData = ctx.getImageData(0, 0, w, h);',
+      '    clearTimeout(_timer);',
+      '    if (_src.key !== key) _src = { key, p: _loadSrc(url, w, h) };',
+      '    const imgData = new ImageData(new Uint8ClampedArray(await _src.p), w, h);',
       '    _recolorPixels(imgData.data, t, gloss, sat, shade);',
-      '    ctx.putImageData(imgData, 0, 0);',
+      '    const canvas = new OffscreenCanvas(w, h);',
+      '    canvas.getContext("2d").putImageData(imgData, 0, 0);',
       '    const blob = await canvas.convertToBlob({ type: "image/png" });',
       '    self.postMessage({ id, blob });',
-      '  } catch (err) { self.postMessage({ id, blob: null }); }',
+      '  } catch (err) { if (_src.key === key) _src = { key: "", p: null }; self.postMessage({ id, blob: null }); }',
+      '  clearTimeout(_timer); _timer = setTimeout(() => { _src = { key: "", p: null }; }, 1500);',
       '};',
     ].join('\n');
     const url = window.URL.createObjectURL(new window.Blob([code], { type: 'text/javascript' }));
@@ -1451,7 +1475,8 @@ const _recolorInWorker = async (imgUrl, w, h, t, dye) => {
 // ミーア(2026-12-22): マスクを細かくした分(3部位で 1.1MB → 4.5MB)だけ重くならないように、染めた絵を1024×1536から768×1152にする。
 // 画面に出すときは768px(DYED_BAKE_MAX_SIDE)へ縮めて焼くので、見た目の細かさは変わらない。顔の切り取りも312pxぶん残る
 // エイキ(8部位): 1024×1218から、焼く大きさと同じ646×768へ
-const RECOLOR_MAX_SIDE = Object.freeze({ Mia: 1152, Eiki: 768 });
+// オボロゲソウも同じ(マスク 1.7MB → 6.8MB、染めた絵 12.0MB → 6.8MB。焼く大きさと同じ768px)
+const RECOLOR_MAX_SIDE = Object.freeze({ Mia: 1152, Eiki: 768, Oboro: 768 });
 const getRecoloredImage = (imgUrl, rawColorId, baseId, regionIdx) => {
   // 濃さ(@NN)は重ねるときの透明度で表現するので、染め直した画像そのものには影響しない。
   // ここで外しておかないと、濃さを変えるたびに同じ絵をもう一度作ってしまう

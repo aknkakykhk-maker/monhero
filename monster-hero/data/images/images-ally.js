@@ -118,6 +118,7 @@ const GOLEM_IMG = "images/monsters/golem.png?v=8106dff84f6b";
 const GOLEM_DYE_MASK = "images/monsters/golem-dye-mask.PNG?v=b6b1cf1c4bf0";
 const MONOL_IMG = "images/monsters/monol.png?v=64e141b7fbb1";
 const OBORO_IMG = "images/monsters/oboro.png?v=b9f9b77e528d";
+const OBORO_DYE_MASK = "images/monsters/oboro-dye-mask.PNG?v=beae9d959f14";
 const PLANT_IMG = "images/monsters/plant.PNG?v=398cacbadab3";
 const PLANT_DYE_MASK = "images/monsters/plant-dye-mask.PNG?v=cad1fda53cf2";
 const ZAN_IMG = "images/monsters/zan.png?v=0f19757037c8";
@@ -131,6 +132,7 @@ const FLORIEL_BASE_DYE_MASK = "images/monsters/floriel-base-dye-mask.PNG?v=5ffd1
 const FLORIEL_DYE_MASK = "images/monsters/floriel-dye-mask.PNG?v=a9ae4e879f70";
 const ARK_IMG = "images/monsters/ark.png?v=a9dce68b24d4";
 const IBLIS_IMG = "images/monsters/iblis.png?v=c3ce989b339d";
+const IBLIS_DYE_MASK = "images/monsters/iblis-dye-mask.PNG?v=22fabb33dca0";
 const SNEGUROCHKA_IMG = "images/monsters/snegurochka.png?v=9843be5ed231";
 // 2026年8月に追加した人魚2体。いただいた立ち絵をそのまま使い、丸いアイコンでの見え方は
 // 画像を作り直さず MARKET_PROFILE_ICON_STYLES の scale/x/y で寄せている
@@ -142,7 +144,7 @@ const YAOBIKUNI_DYE_MASK = "images/monsters/yaobikuni-dye-mask2.PNG?v=c4c739ed5b
 // 染色マスクは承認済みマスクの範囲そのままで、色だけリポジトリ仕様(赤=①/緑=②/青=③)へ
 // 置き換えたもの(tools/image/convert-dye-mask.js)。形は1画素も描き直していない
 const EIKI_IMG = "images/monsters/eiki.png?v=0105e40f8d1a";
-const EIKI_DYE_MASK = "images/monsters/eiki-dye-mask.PNG?v=b2e1a6b06e62";
+const EIKI_DYE_MASK = "images/monsters/eiki-dye-mask.PNG?v=40e1b72852ea";
 // 2026年9月に追加準備中のレア「剣士モッチー」(モッチー×？？？)。正式実装まではデバッグ専用。
 // 染色は5部位で、承認済みマスクの色分けがそのままリポジトリ仕様に合っている
 // (赤=①肌 / 緑=②コート・ブーツ / 青=③髪 / 黄=④左手の剣 / マゼンタ=⑤右手の剣)。
@@ -151,7 +153,7 @@ const EIKI_DYE_MASK = "images/monsters/eiki-dye-mask.PNG?v=b2e1a6b06e62";
 // どの画素がどの染色になるかは1画素も変わらず、色数が減ったぶん953KB→37KBになっている。
 // 描き直していない原本は tools/art-sources/dye-masks/kenshi-mocchi-dye-mask.PNG に置いてある
 const KENSHI_MOCCHI_IMG = "images/monsters/kenshi-mocchi.png?v=63509132e701";
-const KENSHI_MOCCHI_DYE_MASK = "images/monsters/kenshi-mocchi-dye-mask.PNG?v=25a6a1282265";
+const KENSHI_MOCCHI_DYE_MASK = "images/monsters/kenshi-mocchi-dye-mask.PNG?v=f592cda0dbc2";
 // 2026年9月に近日公開予定として絵だけ先に入れた2体(2026-09-28)。能力値・技はまだ決まっていないので
 // ALL_PLAYER_MONSTERS には入れていない。マーケットとビートP交換所には近日公開(available:false)で並ぶ。
 //   ユグドラシル … 新しい血統(ユグドラシル×ユグドラシル)
@@ -181,8 +183,8 @@ const KUROMY_DYE_MASK = "images/monsters/kuromy-dye-mask.PNG?v=7e06f8e564b2";
 // イルミネ・ドリーミィ(2026-10-22・案の段階・イルミネ×イルミネ / イルミネ×ニャー)。
 // 元絵は tools/art-sources/new-monsters-2026-10-22/。透明な余白を切って高さ916pxへ縮め、256色へ減色(グラデーションの段が出ないよう誤差拡散)
 const ILLUMINE_IMG = "images/monsters/illumine.png?v=856c3192a848";
-const ILLUMINE_DYE_MASK = "images/monsters/illumine-dye-mask.PNG?v=ecdc51013525";
-const DREAMY_DYE_MASK = "images/monsters/dreamy-dye-mask.PNG?v=c6419eaba43c";
+const ILLUMINE_DYE_MASK = "images/monsters/illumine-dye-mask.PNG?v=9ed531f2b6e6";
+const DREAMY_DYE_MASK = "images/monsters/dreamy-dye-mask.PNG?v=5de86e0241a2";
 const DREAMY_IMG = "images/monsters/dreamy.png?v=14e1f738cec9";
 // 新しい16種(2026-10-24・まだ味方には入れていない)。ファイル名はカードの種族名(data/card-battle-cards.js の species)。
 // 元絵は tools/art-sources/new-monsters-2026-10-24/。透明な余白を切って高さ916pxへ縮め、256色へ減色。
@@ -798,7 +800,7 @@ const ART_CONTENT_BOXES = {
   "monsters/dreamy-dye-mask.PNG": [0, 0, 1, 0.999, 0.699],
   "monsters/dreamy.png": [0, 0, 1, 1, 0.699],
   "monsters/durahan.png": [0, 0, 1, 1, 0.757],
-  "monsters/eiki-dye-mask.PNG": [0.001, 0.004, 1, 1, 0.841],
+  "monsters/eiki-dye-mask.PNG": [0, 0, 1, 1, 0.841],
   "monsters/eiki.png": [0, 0, 1, 1, 0.841],
   "monsters/floriel-base-dye-mask.PNG": [0.032, 0.048, 0.968, 0.942, 1],
   "monsters/floriel-base.png": [0.032, 0.048, 0.968, 0.942, 1],
@@ -811,12 +813,13 @@ const ART_CONTENT_BOXES = {
   "monsters/golem.png": [0.129, 0.053, 0.873, 0.902, 1],
   "monsters/ham.png": [0.242, 0.053, 0.758, 0.946, 1],
   "monsters/henger.png": [0, 0, 1, 1, 1.171],
+  "monsters/iblis-dye-mask.PNG": [0.054, 0.165, 0.904, 0.788, 1],
   "monsters/iblis.png": [0.054, 0.053, 0.904, 0.788, 1],
   "monsters/illumine-dye-mask.PNG": [0, 0, 1, 1, 0.865],
   "monsters/illumine.png": [0, 0, 1, 1, 0.865],
   "monsters/jell.png": [0, 0, 1, 1, 0.787],
   "monsters/joker.png": [0, 0, 1, 1, 0.933],
-  "monsters/kenshi-mocchi-dye-mask.PNG": [0.123, 0.053, 0.872, 0.951, 1],
+  "monsters/kenshi-mocchi-dye-mask.PNG": [0.122, 0.053, 0.877, 0.951, 1],
   "monsters/kenshi-mocchi.png": [0.121, 0.049, 0.88, 0.957, 1],
   "monsters/kuromy-dye-mask.PNG": [0, 0, 1, 1, 0.62],
   "monsters/kuromy.png": [0, 0, 1, 1, 0.62],
@@ -838,6 +841,7 @@ const ART_CONTENT_BOXES = {
   "monsters/mocchi.png": [0.183, 0.051, 0.827, 0.933, 1],
   "monsters/monol.png": [0.205, 0.045, 0.795, 0.954, 1],
   "monsters/naga.png": [0, 0, 1, 1, 1.061],
+  "monsters/oboro-dye-mask.PNG": [0.045, 0.082, 0.955, 0.918, 1],
   "monsters/oboro.png": [0.045, 0.082, 0.955, 0.918, 1],
   "monsters/orihime-dye-mask.PNG": [0.174, 0, 1, 1, 0.868],
   "monsters/orihime.png": [0, 0, 1, 1, 0.868],
@@ -1696,7 +1700,7 @@ const ART_BODY_CENTERS = {
   "monsters/dreamy-dye-mask.PNG": [0.427, 0.512, 0.006, 0, 0.81, 1],
   "monsters/dreamy.png": [0.436, 0.459, 0.006, 0, 0.81, 1],
   "monsters/durahan.png": [0.4, 0.481, 0, 0.113, 0.917, 1],
-  "monsters/eiki-dye-mask.PNG": [0.498, 0.543, 0, 0.051, 0.999, 1],
+  "monsters/eiki-dye-mask.PNG": [0.497, 0.528, 0.013, 0.177, 0.997, 1],
   "monsters/eiki.png": [0.497, 0.514, 0.018, 0.049, 0.996, 0.939],
   "monsters/floriel-base-dye-mask.PNG": [0.499, 0.641, 0.045, 0.216, 0.955, 0.921],
   "monsters/floriel-base.png": [0.499, 0.58, 0.045, 0.216, 0.955, 0.921],
@@ -1709,12 +1713,13 @@ const ART_BODY_CENTERS = {
   "monsters/golem.png": [0.501, 0.417, 0.132, 0.153, 0.872, 0.901],
   "monsters/ham.png": [0.512, 0.604, 0.244, 0.119, 0.76, 0.948],
   "monsters/henger.png": [0.5, 0.421, 0.028, 0, 0.972, 0.767],
+  "monsters/iblis-dye-mask.PNG": [0.475, 0.535, 0.085, 0.193, 0.869, 0.79],
   "monsters/iblis.png": [0.511, 0.493, 0.164, 0.197, 0.824, 0.774],
   "monsters/illumine-dye-mask.PNG": [0.498, 0.494, 0.053, 0.096, 0.952, 0.854],
   "monsters/illumine.png": [0.498, 0.493, 0.053, 0.096, 0.952, 0.85],
   "monsters/jell.png": [0.501, 0.692, 0.01, 0, 0.98, 1],
   "monsters/joker.png": [0.516, 0.553, 0.136, 0.215, 0.895, 0.94],
-  "monsters/kenshi-mocchi-dye-mask.PNG": [0.495, 0.53, 0.207, 0.074, 0.868, 0.951],
+  "monsters/kenshi-mocchi-dye-mask.PNG": [0.499, 0.538, 0.124, 0.069, 0.876, 0.951],
   "monsters/kenshi-mocchi.png": [0.499, 0.504, 0.185, 0.077, 0.811, 0.861],
   "monsters/kuromy-dye-mask.PNG": [0.521, 0.564, 0.028, 0.025, 1, 1],
   "monsters/kuromy.png": [0.531, 0.646, 0.037, 0.019, 1, 1],
@@ -1736,6 +1741,7 @@ const ART_BODY_CENTERS = {
   "monsters/mocchi.png": [0.502, 0.481, 0.198, 0.048, 0.81, 0.906],
   "monsters/monol.png": [0.499, 0.501, 0.201, 0.042, 0.799, 0.958],
   "monsters/naga.png": [0.502, 0.625, 0.055, 0.023, 0.945, 1],
+  "monsters/oboro-dye-mask.PNG": [0.514, 0.542, 0.072, 0.097, 0.945, 0.895],
   "monsters/oboro.png": [0.508, 0.614, 0.072, 0.109, 0.941, 0.887],
   "monsters/orihime-dye-mask.PNG": [0.6, 0.506, 0.192, 0.083, 0.981, 0.921],
   "monsters/orihime.png": [0.571, 0.48, 0.223, 0.077, 0.94, 0.894],
