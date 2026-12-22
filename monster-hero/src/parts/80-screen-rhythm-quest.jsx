@@ -3582,6 +3582,7 @@ const BeatQuestRunResult = ({ st, story, firstMode, onMap, onGear }) => {
   // 今週のボスは4ラウンドのダメージ競争なので、倒し切れなくても(time)勝ちの形で出す。負けはパーティが倒れたときだけ
   const won = b.over === 'win' || (kind === 'boss' && b.over === 'time');
   const count = beatQuestResultFoeCount(run, won);
+  React.useEffect(() => { beatQuestOverSe(b, won); return () => { if (typeof SeKit !== 'undefined') SeKit.stop('bq'); }; }, []); // 勝ち負けの音(1つの戦いで1回)
   const ep = kind === 'story' ? beatQuestStoryEpisode(run.story) : null;
   const spot = kind === 'train' ? beatQuestTrainSpot(run.train) : null;
   // 地図から出てボスを倒して戻るまでの1回は、画面では「クエスト」と呼ぶ(2026-12-14 社長・docs/rules/TERMS.md。コードの名前の run・遠征は変えない)

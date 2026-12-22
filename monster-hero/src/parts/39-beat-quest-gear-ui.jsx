@@ -1060,6 +1060,25 @@ const BeatQuestGearDetail = ({ st, it, m, gc = null, gcByUid = null, onClose, on
   );
 };
 
+// 強化の音(窓口 12/22・音は社長OK済み)。結果が決まるたびに鳴らさず、押して1回目と、指を離した時の最後の1回だけ。+6 からの賭けは成功と失敗で鳴らし分ける
+//   返す物: down … 押した時 / up … 離した時・続けて鍛えるのが止まった時
+const useBeatQuestForgeSe = (st, uid, plus) => {
+  const n = (st.forge && st.forge.n) || 0;
+  const v = React.useRef({ n, down: false, count: 0, rest: false });
+  const play = (name) => { if (typeof SeKit !== 'undefined') SeKit.play(name, { scope: 'bq' }); };
+  React.useEffect(() => { if (typeof SeKit === 'undefined') return undefined; SeKit.load(['rt-enh-line', 'rt-enh', 'su-fail']); return () => SeKit.stop('bq'); }, []);
+  React.useEffect(() => {
+    const c = v.current, f = st.forge;
+    if (!f || n <= c.n) return;
+    c.n = n;
+    if (f.uid !== uid || (f.result !== 'ok' && f.result !== 'fail')) return;
+    if (f.result === 'fail') { c.rest = false; play('su-fail'); return; }
+    if (plus > 5) { c.rest = false; play('rt-enh'); return; } // plus は決まったあとの数
+    c.count += 1;
+    if (c.count > 1 && c.down) c.rest = true; else play('rt-enh-line');
+  }, [n]);
+  return { down: () => { Object.assign(v.current, { down: true, count: 0, rest: false }); }, up: () => { const c = v.current; c.down = false; if (c.rest) { c.rest = false; play('rt-enh-line'); } } };
+};
 // 鍛冶場(強化 +1〜+10)。数字は BEAT_QUEST_FORGE の表から読む。+5 までは押しっぱなしで続けて鍛える
 const BeatQuestGearForge = ({ st, it, story, onBack }) => {
   const b = BEAT_QUEST_GEAR_BY_ID[it.base], rarity = bqgRealRarity(it), r = BEAT_QUEST_RARITY_BY_ID[rarity], armorTier = bqgArmorTier(it);
@@ -1074,13 +1093,15 @@ const BeatQuestGearForge = ({ st, it, story, onBack }) => {
   const [shown, setShown] = React.useState(0); // 見せ終えた結果の通し番号(画面を開いた時の古い結果は出さない)
   React.useEffect(() => { setShown((st.forge && st.forge.n) || 0); }, []);
   const hold = React.useRef(0);
+  const se = useBeatQuestForgeSe(st, it.uid, plus);
   const stop = () => { if (hold.current) { clearInterval(hold.current); hold.current = 0; } };
+  const lift = () => { stop(); se.up(); };
   React.useEffect(() => stop, []);
   const ok = can && !max && !lack;
   const live = React.useRef({}); live.current = { ok, plus };
   const press = () => { // 1回鍛える。+5 までは押している間つづける(賭けになる +6 からは1回ずつ)
-    if (!ok) return; void beatQuestEnhanceGear(it.uid);
-    if (plus < 4) { stop(); hold.current = setInterval(() => { const c = live.current; if (!c.ok || c.plus >= 5) { stop(); return; } void beatQuestEnhanceGear(it.uid); }, 420); }
+    if (!ok) return; se.down(); void beatQuestEnhanceGear(it.uid);
+    if (plus < 4) { stop(); hold.current = setInterval(() => { const c = live.current; if (!c.ok || c.plus >= 5) { lift(); return; } void beatQuestEnhanceGear(it.uid); }, 420); }
   };
   const result = flash && flash.n > shown ? flash.result : '';
   const [mode, setMode] = React.useState('plus'); // plus 強化 / star 進化 / limit 限界突破
@@ -1170,7 +1191,7 @@ const BeatQuestGearForge = ({ st, it, story, onBack }) => {
         </div>
       </div>
       <div className="mhqg-ft">
-        {mode === 'plus' ? <PlateButton data-beat-quest-gear-enhance disabled={!ok || armorLocked} onPointerDown={press} onPointerUp={stop} onPointerLeave={stop} onPointerCancel={stop} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (ok) void beatQuestEnhanceGear(it.uid); } }}>強化する</PlateButton>
+        {mode === 'plus' ? <PlateButton data-beat-quest-gear-enhance disabled={!ok || armorLocked} onPointerDown={press} onPointerUp={lift} onPointerLeave={lift} onPointerCancel={lift} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (ok) void beatQuestEnhanceGear(it.uid); } }}>強化する</PlateButton>
           : mode === 'star' ? <PlateButton data-beat-quest-gear-evolve disabled={!evOk || armorLocked} onClick={() => void beatQuestEvolveGear(it.uid)}>進化する</PlateButton>
             : mode === 'limit' ? <PlateButton data-beat-quest-gear-limit disabled={!!it.lb || !fodder} onClick={() => void beatQuestLimitGear(it.uid)}>限界突破する</PlateButton>
               : mode === 'inherit' ? <PlateButton data-beat-quest-gear-inherit disabled={!inhOk} onClick={() => { void beatQuestInheritGear(donor.uid, give, it.uid); setDonorUid(''); setGiveId(''); }}>継承する</PlateButton>
@@ -1199,13 +1220,15 @@ const BeatQuestWeaponForge = ({ st, w, story, onBack, backLabel = '持ち物へ'
   const [shown, setShown] = React.useState(0);
   React.useEffect(() => { setShown((st.forge && st.forge.n) || 0); }, []);
   const hold = React.useRef(0);
+  const se = useBeatQuestForgeSe(st, w.uid, plus);
   const stop = () => { if (hold.current) { clearInterval(hold.current); hold.current = 0; } };
+  const lift = () => { stop(); se.up(); };
   React.useEffect(() => stop, []);
   const ok = !max && !lack && !!st.wok;
   const live = React.useRef({}); live.current = { ok, plus };
   const press = () => {
-    if (!ok) return; void beatQuestEnhanceWeapon(w.uid);
-    if (plus < 4) { stop(); hold.current = setInterval(() => { const c = live.current; if (!c.ok || c.plus >= 5) { stop(); return; } void beatQuestEnhanceWeapon(w.uid); }, 420); }
+    if (!ok) return; se.down(); void beatQuestEnhanceWeapon(w.uid);
+    if (plus < 4) { stop(); hold.current = setInterval(() => { const c = live.current; if (!c.ok || c.plus >= 5) { lift(); return; } void beatQuestEnhanceWeapon(w.uid); }, 420); }
   };
   // 結果の札は、そのタブで起きた結果だけ(タブを替えたら消す・窓口 12/16)
   const result0 = flash && flash.n > shown ? flash.result : '';
@@ -1264,7 +1287,7 @@ const BeatQuestWeaponForge = ({ st, w, story, onBack, backLabel = '持ち物へ'
         </div>
       </div>
       <div className="mhqg-ft">
-        {mode === 'plus' ? <PlateButton data-beat-quest-wforge-enhance disabled={!ok} onPointerDown={press} onPointerUp={stop} onPointerLeave={stop} onPointerCancel={stop} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (ok) void beatQuestEnhanceWeapon(w.uid); } }}>強化する</PlateButton>
+        {mode === 'plus' ? <PlateButton data-beat-quest-wforge-enhance disabled={!ok} onPointerDown={press} onPointerUp={lift} onPointerLeave={lift} onPointerCancel={lift} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (ok) void beatQuestEnhanceWeapon(w.uid); } }}>強化する</PlateButton>
           : <PlateButton data-beat-quest-wforge-evolve disabled={!evOk} onClick={() => void beatQuestEvolveWeapon(w.uid)}>進化する</PlateButton>}
       </div>
     </div>
@@ -1280,6 +1303,10 @@ const BeatQuestGearFuse = ({ st, onBack }) => {
   const [picks, setPicks] = React.useState([]);
   const [shown, setShown] = React.useState(0);
   React.useEffect(() => { setShown((st.forge && st.forge.n) || 0); }, []);
+  // 新しい装備が決まった(保存できた)時だけ鳴らす。開いた時に残っている前の結果では鳴らさない
+  const fuseSeen = React.useRef((st.forge && st.forge.n) || 0);
+  React.useEffect(() => { if (typeof SeKit === 'undefined') return undefined; SeKit.load(['su-fuse-light']); return () => SeKit.stop('bq'); }, []);
+  React.useEffect(() => { const f = st.forge; if (!f || f.n <= fuseSeen.current) return; fuseSeen.current = f.n; if (f.result === 'fuse' && typeof SeKit !== 'undefined') SeKit.play('su-fuse-light', { scope: 'bq' }); }, [st.forge && st.forge.n]);
   const worn = new Set(Object.values(beatQuestWornLoadout(st)).flatMap((v) => Object.values(v)));
   const pool = st.gear.items.filter((it) => it.rarity === rar && !it.lock && !worn.has(it.uid));
   const byUid = new Map(st.gear.items.map((it) => [it.uid, it]));

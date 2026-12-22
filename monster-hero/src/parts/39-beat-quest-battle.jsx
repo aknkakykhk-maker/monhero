@@ -541,6 +541,17 @@ const BeatQuestFinishMark = ({ mark, superHit }) => {
     <path className="mark-tip" d="M151 57L154 63L163 61L157 67L160 72L153 69L147 73L149 67L143 64L150 63Z"/>
   </svg>;
 };
+// 戦いの終わりの音(窓口 12/22・音は社長OK済み)。続いている戦いを画面で見てから終わった時だけ、1つの戦いで1回鳴らす(開き直しただけでは鳴らさない)。
+//   途中の札は戦いの画面、最後の勝ち負けは結果の画面(BeatQuestRunResult)に出るので、両方がここを呼ぶ。won … 結果の画面が「勝ち」の形で出すか(今週のボスは時間切れも勝ちの形)
+const BEAT_QUEST_OVER_SE = { open: '', names: ['su-success', 'su-gather', 'su-win', 'su-levelup', 'su-lose'] };
+const beatQuestOverSe = (b, won = !!b && b.over === 'win') => {
+  if (!b || typeof SeKit === 'undefined') return;
+  const run = b.run, key = `${run ? run.seed : ''}|${run ? run.step : 0}`;
+  if (!b.over) { if (BEAT_QUEST_OVER_SE.open !== key) SeKit.load(BEAT_QUEST_OVER_SE.names); BEAT_QUEST_OVER_SE.open = key; return; }
+  if (BEAT_QUEST_OVER_SE.open !== key || (run && run.nextPhase)) return; // 姿を変えて続く戦いは、まだ終わりではない
+  BEAT_QUEST_OVER_SE.open = '';
+  SeKit.play(!won ? 'su-lose' : b.foe.kind === 'mimic' ? 'su-gather' : run && !run.ended ? 'su-success' : run && run.train ? 'su-levelup' : 'su-win', { scope: 'bq' });
+};
 const beatQuestSceneKey = (b) => `${b.run ? b.run.seed : ''}|${b.run ? b.run.step : 0}|${b.log.length}${Number.isInteger(b.foe?.phase) ? '|' + b.foe.phase : ''}`;
 const beatQuestSceneBig = (last) => !!(last && last.k === 'ally' && (last.crit || last.rate >= 95));
 // 場面の音(ゲームにある効果音を流用)。at … 場面の始まりからのミリ秒。撮る道具も同じ表で動画に音を重ねる
@@ -2950,6 +2961,8 @@ const BeatQuestBattle = ({ st, onBack, onPlay }) => {
   const [entering, setEntering] = React.useState(false);
   React.useEffect(() => { if (!entering) return undefined; const t = setTimeout(() => setEntering(false), 400); return () => clearTimeout(t); }, [entering]);
   React.useLayoutEffect(() => { if (sceneWant) setScene(true); }, [sceneKey]); // 場面の前に、次の番の画面が一瞬見えないように
+  React.useEffect(() => { if (!sceneWant && !scene) beatQuestOverSe(b); }, [b.over, sceneKey, sceneWant, scene]); // とどめの場面を見終えて、札が出た時
+  React.useEffect(() => () => { if (typeof SeKit !== 'undefined') SeKit.stop('bq'); }, []);
   const sceneDone = () => { BEAT_QUEST_SCENE_SEEN.key = sceneKey; setScene(false);
     if (b.over && b.run && b.run.ended) { BEAT_QUEST_TURN_LIVE.back = false; if (typeof BEAT_QUEST_SCENE_SEEN.onEnd === 'function') BEAT_QUEST_SCENE_SEEN.onEnd(); return; } // 遠征の終わり: 合計の札は結果の画面が出す
     if (!beatQuestPolishOn()) setTotal(true); if (BEAT_QUEST_TURN_LIVE.back) { BEAT_QUEST_TURN_LIVE.back = false; setEntering(true); } };
