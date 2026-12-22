@@ -47,7 +47,7 @@
     Nyarlathotep: [[0, 'se-ms-cut-rise', 0.7], [480, 'se-raid-bell', 0.8], [750, 'se-ms-dark', 0.8], [1010, 'se-bt-magic-hit', 0.9]], // ニャルラトホテプ「無貌の讃歌」
     Splatter: [[0, 'se-ms-cut-rise', 0.7], [480, 'se-raid-charge', 0.8], [910, 'se-raid-slash', 1], [920, 'se-ms-big-boom', 0.7]], // スプラッター「エクスキューション」
     Jack: [[0, 'se-ms-cut-rise', 0.7], [470, 'se-ms-magic-s', 0.8], [710, 'se-xmas-novel-laugh', 0.7], [950, 'se-bt-magic-hit', 0.8]], // ジャック「めいどのトリート」
-    Pumpkin: [[0, 'se-ms-cut-rise', 0.7], [470, 'se-ms-magic-s', 0.8], [710, 'se-xmas-novel-laugh', 0.7], [950, 'se-bt-magic-hit', 0.8]], // ぱんぷきん「めいどのトリート」
+    Pumpkin: [[0, 'se-ms-cut-rise', 0.7], [480, 'se-bt-swing', 0.8], [730, 'se-bt-jab', 0.9], [1030, 'se-ms-strike-l', 1], [1030, 'se-bt-fire-big', 0.9]], // ぱんぷきん「めいどのトリート」
     Santa: [[0, 'se-ms-cut-rise', 0.7], [370, 'se-ms-slash-s', 0.8], [480, 'se-bt-blade-1', 0.8], [580, 'se-ms-slash-s', 0.8], [690, 'se-bt-blade-3', 0.9], [800, 'se-ms-slash-s', 0.8], [1050, 'se-ms-slash-l', 1]], // 覚醒サンタ「瞬黒撃」
     Moo: [[0, 'se-ms-cut-rise', 0.7], [480, 'se-ms-slash-l', 1], [690, 'se-bt-blade-3', 1], [1010, 'se-raid-slash', 1]], // ムー「ルインクロス」
   };
