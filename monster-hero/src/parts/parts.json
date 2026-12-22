@@ -1086,6 +1086,10 @@
       "role": "画面: MFバトルカードのデッキ編成(デッキの一覧・組む画面)・カード図鑑・ルールの画面。決まりは 82 の cardDeckProblems・cardDeckAddReason。保存は 84 の CardBattleScreen が入れる"
     },
     {
+      "file": "87-card-pack-burst.jsx",
+      "role": "演出: MFバトルカードのパックの見せ場で、円盤石の溝に光が満ち、割れ目から漏れ、砕け散るところ(CardPackBurst)。1枚の画布に時刻だけで描く。87-card-pack-stone の見せ場だけが使う"
+    },
+    {
       "file": "87-card-pack-stone.jsx",
       "role": "画面: MFバトルカードのパックの売り場と、パックを開ける画面の新しい見た目(袋を切る・円盤石の紋・結果の一覧)。全画面の一新の印 homeRefreshOn() が入の端末だけ。抽選と保存は 60-app と 89-card-pack のまま"
     },
