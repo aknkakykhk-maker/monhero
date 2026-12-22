@@ -188,9 +188,9 @@ function HomeRefreshWallet({ gold, breederPoints }) {
 const HomeNewsMark = () => <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 10v4h3l8 5V5L6 10zM18 9a4 4 0 0 1 0 6"/></svg>;
 // 入口の絵。人物・モンスターは、画面に出る大きさの約3倍の写し(images/home-refresh/home/)を使う。作り直し: tools/image/home-refresh-small-art.js
 const HOME_REFRESH_SIGNS = Object.freeze({
-  rhythm: { scene: 'images/home-refresh/cards/beat.webp', cast: ['images/home-refresh/home/kyuko.webp', 'images/home-refresh/home/illumine.webp'], full: 'モンヒロビート', head: 'モンヒロ', logo: 'ビート' },
-  battle: { scene: 'images/home-refresh/cards/battle.webp', cast: ['images/home-refresh/home/kiki.webp', 'images/home-refresh/home/foe.webp'], full: 'モンヒロバトル', head: 'モンヒロ', logo: 'バトル' },
-  success: { scene: 'images/home-refresh/cards/success.webp', cast: ['images/home-refresh/home/mua.webp', 'images/home-refresh/home/iblis.webp'], full: 'モンヒロサクセス', head: 'モンヒロ', logo: 'サクセス' },
+  rhythm: { scene: 'images/home-refresh/home/beat-scene.webp', cast: ['images/home-refresh/home/kyuko.webp', 'images/home-refresh/home/illumine.webp'], full: 'モンヒロビート', head: 'モンヒロ', logo: 'ビート' },
+  battle: { scene: 'images/home-refresh/home/battle-scene.webp', cast: ['images/home-refresh/home/kiki.webp', 'images/home-refresh/home/foe.webp'], full: 'モンヒロバトル', head: 'モンヒロ', logo: 'バトル' },
+  success: { scene: 'images/home-refresh/home/success-scene.webp', cast: ['images/home-refresh/home/mua.webp', 'images/home-refresh/home/iblis.webp'], full: 'モンヒロサクセス', head: 'モンヒロ', logo: 'サクセス' },
   case: { scene: 'images/home-refresh/home/case-scene.webp', cast: ['images/home-refresh/home/sorashido-case.webp'], full: 'モンヒロ事件簿', head: 'モンヒロ', logo: '事件簿' },
   card: { scene: 'images/home-refresh/home/card-scene.webp', cast: ['images/home-refresh/home/card-back.webp', 'images/home-refresh/home/sorashido.webp'], full: 'MFバトルカード', head: 'MF', logo: 'バトルカード' },
 });
