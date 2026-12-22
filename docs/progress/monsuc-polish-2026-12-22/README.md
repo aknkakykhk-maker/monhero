@@ -2,22 +2,33 @@
 
 **本番には何も出ていない。** 公開の印は3つとも偽。育成の数字・報酬・点の式は変えていない。
 
-## 続きから始める人へ(12/22 16:20 JST・ミガキ)
+## 続きから始める人へ(12/23 02:55 JST・ミガキ)
 
-1. **PR は1つにまとめる**(12/22 窓口)。枝 `claude/success-wood-rooms-20261222` に全部載っている(前の枝 `claude/success-polish-20261222` は使わない)。順番: #10563 の組み直し(10組)が main に入る → 取り込む → 検査 → ミハリ2 → PR(`ctx.js ci-turn push`)→ CI → マージ係8
-   - 印が切の時は main と同じか、確かめ済み(12/22・main 8f0f6b8b と比べて): モンサク24画面の画素の差は26以下・読む絵は増えない / 撮り比べ104枚は、同じ版どうしでも揺れる2画面(助手ライフのマスモン・曲えらび)のほかは違い0。取り込んだあとにもう一度見る
-   - main に #10547(季節の服と会話)が先に入ったら、台詞の生成物 `data/monhero-success-script-*.js` がぶつかる。元の台本が両方の分そろっているのを見て `node tools/success/build-script.js` で作り直す。クリスマス1年目 `ev.season.xmas1.*` の行と `msxWearPick` は main の版を残す。`monsuc-xmas-season-check.js`・`monsuc-wear-browser-check.js` で確かめる
-2. **木の画面と合体の演出**(枝 `claude/success-wood-rooms-20261222`・この枝)。社長は「この形で決まり/進める」。1 の PR のあとに出す。手元の検査467本 OK
-3. 合体の円盤の絵の小さい写し(128KB)は、ギシキくんの枝 `claude/temple-refresh-d-20261222`(ed28cdcc)に入った。その部品で動かして確かめ済み: 1回目に読む背景と円盤の絵は 本番 431KB → 392KB(部屋が読む広場137KBを含む。演出だけなら255KB)、いちばん長いコマ 33ミリ秒(3回とも) / 回す部品がギシキくんの枝 `claude/temple-refresh-d-20261222` から main に入ったら、実物で撮り直す
-4. 入口の部屋(モンサクルーム)も木にした(`shots/v11-room.webp`。#10483 の配置と中身はそのまま・CSS だけ)。社長に見せる前。**#10563 が main に入ったら `MsxHomeDeco` の服の選び方(`msxWearPick`)と、こちらの小さい写し(`msxFaceSm`・`msxBodyS`)の両方を残す**
-   - 重さ(1回目に読む絵): 部屋 693 → 659KB・途中の育成あり 829 → 844KB(ピークの炎59KBを含む)/ マスモンの画面と一覧 1,523 → 1,102KB / 育てるモンスター 2,803 → 2,088KB
-   - 合体の円盤の絵は、神殿の祭壇の円盤のまま(12/22 窓口)
-5. M/B管理から開いたマスモンの画面は石にする(イッシンくんと、根の `data-msx-wood` の有無で分ける案)
-7. **モンサクの新しい効果音**(社長 OK 12/22。窓口: 大型アプデと一緒=印 `monsucBeta4` が入の時だけ)。この枝に入れてある
+**2本立て。** ①木の画面の PR(出してある) ②試合の作り直し(見本。エンシュツくんと2人)。
+
+### ① 木の画面の PR #10585
+- 枝 `claude/success-wood-rooms-20261222`・先端 48a527454d・表の依頼ID `monsuc-wood-rooms`。印は全部 `false`。ミハリ2 の OK あり(main の取り込みだけなら見直し不要。手でぶつかりを解いたらその所だけ見せる)。CI の結果待ち → 全部成功したらマージ係(session_0113GBaFKYtVLoRjhrcyesfd)が入れる
+- ぶつかりそうな所: `14-audio.jsx` の `player.start()`(「全画面の一新」の `at`・#10580 の `from` と、こちらの `now` の全部が効く形に)/ 台詞の生成物は `node tools/success/build-script.js` で作り直す
+- PR の枝への push は `node tools/ctx.js ci-turn push`。見直しで直す物ができたら、まとめて1回で送る
+- main に入ったら、ソダテくん(session_0113GBaBwvncSKgiuMN7eyak)へ知らせる(新しい助手の枝を合わせ始めるため)
+- 印を真にする PR は、マージの前にもう一度ミハリの確認が要る
+
+### ② 試合の作り直し(社長「バトルはもっとクオリティあげたい」→ 会場・距離・技の映像はこの形で先へ進める。音はヒビキくん)
+- 分担: **ミガキ = 会場の絵・上の帯・技名の札・実況・下の技の札とボタン・縦と横の並び** / エンシュツくん(session_0113GBaBmk7NAunrfEMK6a1r・枝 `claude/battle-fx-boost-proto`)= モンスターの動き・技・カメラ・距離・K.O.。会場を画面に描くのも、エンシュツくんの1枚の面(`bout-arena-gl.js`)
+- こちらの物: この枝(`claude/success-battle-20261222`)の `tools/success/bout-fx/arena-view.js`(入口 `BoutArena`・会場ごとの値 `VENUES`)と `arena/`(8会場)。ゲームの本体にはまだつないでいない
+- 会場を描く: `tools/ui/render-kit/arena.py`(Blender)→ `pack.py arena <会場> <出す先>`。例: `KIT_OUT=<作業> python arena.py -- hero 1100 1100 26` のあと `KIT_OUT=<作業> python pack.py arena hero <作業>/arena-hero`。1会場3分くらい。会場は debut・cup・hero・summit・stadium・stadium-cup・stadium-hero・stadium-summit
+- 社長に見せた写真: `shots/v14-five-arenas.webp`・`v14-background-detail.webp`・`v15-eight-arenas.webp`
+- 重さ(GPUの無い検査機・`bout-perf.js`): 今の試合 457ms/秒・+約60MB に対し、こちらの版で約910ms・+約240MB。エンシュツくんの1枚の面の版では 今 538〜550ms・+約50MB に対し 493〜746ms・+86〜111MB(細かさで変わる)。**今以下が目標**
+- 待っている物: エンシュツくんの、横の画面のカメラと立ち位置(遠で床の左に黒い所が出る・体が端で切れる)・でこぴんの寄り。届いたら、縦と横の通しで会場の端を見る
+- 本体へ入れる時にすること: 本物の値で札を作る(いまは見本の値)/ 小さい横(568×320)のボタンの字切れ / 320幅の縦(まだ見ていない)/ 絵を `monster-hero/images/success/` へ移す(`imageDir:` と書かないと検査が「使っていない」と数える)/ 印の名前を決める / 前の会場の絵はそのまま残す(印が切の時に使う)/ 残りの絵文字を新しい印へ
+
+### そのほかの残り
+- 効果音の「絵の決め − 音の山」を50ms以内に(山: レベルアップ148ms・大成功339ms。ずれたら鳴らす時刻を早める。音は切らない。オンガクくんと約束)
+- M/B管理から開いたマスモンの画面は石にする(イッシンくんと、根の `data-msx-wood` の有無で分ける案)
+- **モンサクの新しい効果音**(社長 OK 12/22。窓口: 大型アプデと一緒=印 `monsucBeta4` が入の時だけ)。この枝に入れてある
    - 入れた物: 意味ごとの24種(`data/success-sounds.js` の `SUCCESS_SFX_FILE`)と、合体の2本(`56-monsuc-fusefx.jsx`)。印は `monsucNewSe` か `monsucBeta4`。見本では `window.__MSX_NEWSE = true`
    - まだの物: 友情タッグと大成功(`se-su-tag`・`tagfin`・`burst`・`bond`。ソダテくんの #10541 が main に入ってから `MSX_TFX_SE`・`actTag` の行を替える。元は枝 `claude/ex-se-samples`・`051cb17f33`)/ 当たる・ガード・回復・会心・斬る(`se-bt2-*` をジンくんが本体に入れてから、同じファイルを指す)
    - 大型アプデの更新履歴とヘルプの文を用意する(窓口の依頼)
-6. 試合の画面(組み合わせ・くらべる・試合中・勝ち負け)の見本を作った(`shots/v12-battle.webp`・CSS は `56-monsuc-kit-rooms.jsx` の X)。社長に見せる前。OK が出たら、残りの絵文字(能力の印・📜💪🛡️💨🤖🏛)を新しい印にする。公開の時は、更新履歴とヘルプの文を窓口に見てもらう。実機は未確認
 
 ## いま(見本9)— モンサクに入ってから出るまでを全部木に
 
