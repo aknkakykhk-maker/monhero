@@ -68,6 +68,8 @@ const REQUIRED = [
   'assistant-bond-check.js',
   'boot/market-notice-check.js',
   'assistant/assistant-update-notice-check.js',
+  // ききは「でつ」「まつ」だけ。赤ちゃん言葉(まちた・くだちゃい)に戻っていないか(2026-12-22 社長)
+  'assistant/kiki-tone-check.js',
   // 更新履歴が「作業報告」になっていないか(2026-09-18・ユーザー指摘
   // 「更新情報はよくあーいう形になってるから、今後はプレイヤー向けに出すようにして」)。
   // 書き忘れと違って画面はふつうに動いてしまうので、必須に入れて毎回通す

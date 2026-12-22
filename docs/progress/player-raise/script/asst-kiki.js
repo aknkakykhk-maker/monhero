@@ -222,7 +222,7 @@ const MONSUC_SCRIPT_KIKI = Object.freeze([
   { id:'ev.season.xmas3.kiki1', who:'kiki', e:'happy', t:'メリークリスマスでつ。今夜はゆっくりしましょ♪♪' },
   // 決まった月に遊ぶと起きる出来事(r1207-046)
   { id:'ev.season.pfeb1.kiki1', who:'kiki', e:'excited', t:'チョコ、湯せんでとかしまつ。ゆっくりでつよ♪♪' },
-  { id:'ev.season.pfeb2.kiki1', who:'kiki', e:'happy', t:'たくさんできたでつね。だれに配りまつか？♪♪' },
+  { id:'ev.season.pfeb2.kiki1', who:'kiki', e:'happy', t:'たくさんできましたね。だれに配りまつか？♪♪' },
   { id:'ev.season.pfeb3.kiki1', who:'kiki', e:'surprise', t:'{mon}から…でつか？ 大事に食べまつね♪♪' },
   { id:'ev.season.pjul1.kiki1', who:'kiki', e:'wink', t:'願いごと、かないまつように♪♪' },
   { id:'ev.season.pjul2.kiki1', who:'kiki', e:'happy', t:'天の川でつ。お星さま、いっぱいでつね♪♪' },
@@ -233,7 +233,7 @@ const MONSUC_SCRIPT_KIKI = Object.freeze([
   { id:'ev.season.pdec1.kiki1', who:'kiki', e:'excited', t:'雪でつ！ 雪うさぎ、作りましょ♪♪' },
   { id:'ev.season.pdec2.kiki1', who:'kiki', e:'troubled', t:'どれも素敵で、迷いまつね♪♪' },
   { id:'ev.season.pdec3.kiki1', who:'kiki', e:'happy', t:'氷の上、つるつるでつ…♪♪' },
-  { id:'ev.season.xmas3.guest.kiki1', who:'kiki', e:'happy', t:'{peer}、おじゃましまつ。プレゼント、持ってきたでつ♪♪' },
+  { id:'ev.season.xmas3.guest.kiki1', who:'kiki', e:'happy', t:'{peer}、おじゃましまつ。プレゼント、持ってきました♪♪' },
   { id:'ev.season.oct3.guest.kiki1', who:'kiki', e:'troubled', t:'{peer}、うしろ……いま、なにかいたでつ……🎃' },
   { id:'ev.season.finaljan.kiki1', who:'kiki', e:'normal', t:'お願いはここまででつ。あとは、自分たちで押し切りまつ' },
   { id:'ev.season.finalapr.kiki1', who:'kiki', e:'happy', t:'いい顔になりましたね、{mon}。……しめくくりでつ' },

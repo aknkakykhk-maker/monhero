@@ -9,7 +9,7 @@
     {"id":"ev.season.oct3.guest.dra1","who":"dra","e":"troubled","t":"{peer}、おでの後ろにいろ。……えへへ、おでもちょっとこわい"},
     {"id":"ev.season.xmas3.guest.erubin1","who":"erubin","e":"happy","t":"{peer}、メリークリスマス。呼んでくれてありがとうね☺️"},
     {"id":"ev.season.oct3.guest.erubin1","who":"erubin","e":"normal","t":"{peer}、大丈夫だよ。みんないるからね☺️"},
-    {"id":"ev.season.xmas3.guest.kiki1","who":"kiki","e":"happy","t":"{peer}、おじゃましまつ。プレゼント、持ってきたでつ♪♪"},
+    {"id":"ev.season.xmas3.guest.kiki1","who":"kiki","e":"happy","t":"{peer}、おじゃましまつ。プレゼント、持ってきました♪♪"},
     {"id":"ev.season.oct3.guest.kiki1","who":"kiki","e":"troubled","t":"{peer}、うしろ……いま、なにかいたでつ……🎃"},
     {"id":"ev.season.xmas3.guest.kyuko1","who":"kyuko","e":"happy","t":"{peer}、来ちゃったw いい部屋だねぇ"},
     {"id":"ev.season.oct3.guest.kyuko1","who":"kyuko","e":"wink","t":"{peer}、今の声、俺じゃないよぉw"},
