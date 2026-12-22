@@ -198,7 +198,7 @@ function MsxLiveMon({ species, colors, mood = 'calm', season, time, react, onRea
   const img = mon && mon.imgUrl
     ? (typeof DyedMonsterImage === 'function'
       ? <DyedMonsterImage baseId={species} src={mon.imgUrl} alt={alt} masuColors={Array.isArray(colors) ? colors : []} draggable={false} className="w-full h-full object-contain" style={{ width: '100%', height: '100%', objectFit: 'contain' }}/>
-      : <img src={mon.imgUrl} alt={alt} draggable={false} style={{ width: '100%', height: '100%', objectFit: 'contain' }}/>)
+      : <img src={mon.imgUrl} alt={alt} draggable={false} style={monsterArtStyle(mon.imgUrl, { width: '100%', height: '100%', objectFit: 'contain' })}/>)
     : <span className="msxfx-emoji">{(mon && mon.emoji) || '❔'}</span>;
   const idleOk = !still && typeof withMonsterIdleArt === 'function' && (!atk || typeof monsterIdleAllowedDuring !== 'function' || monsterIdleAllowedDuring(atk.anim));
   const idleArt = idleOk ? withMonsterIdleArt(species, img, { fill: true, own: true }) : img;
