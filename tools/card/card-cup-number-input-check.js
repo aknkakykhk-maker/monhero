@@ -21,7 +21,8 @@ if (sb.c) {
 }
 check('預ける数の欄は cardCupReadCount で読む(数字のキーボード)', /data-card-cup-give-amount inputMode="numeric" pattern="\[0-9\]\*"[^>]*onChange=\{\(e\) => setPick\(\{ \.\.\.pick, amount: cardCupReadCount\(e\.target\.value\) \}\)\}/.test(prize));
 check('参加費の欄は cardCupReadCount で読む(数字のキーボード)', /data-card-cup-fee-amount inputMode="numeric" pattern="\[0-9\]\*"[^>]*onChange=\{\(e\) => setFeeAmount\(cardCupReadCount\(e\.target\.value\)\)\}/.test(prize));
-check('配る割合の欄は cardCupReadSplit で読む', /data-card-cup-split-custom[^>]*onChange=\{\(e\) => setSplit\(cardCupReadSplit\(e\.target\.value\)\)\}/.test(prize));
+check('配る割合の欄は cardCupReadSplit で読む', /data-card-cup-split-custom[^>]*onChange=\{\(e\) => \{ setSplitText\(e\.target\.value\); setSplit\(cardCupReadSplit\(e\.target\.value\)\); \}\}/.test(prize));
+check('配る割合は、打っている間は打ったとおりの字を出す(「,」を打った瞬間に消さない・2026-12-22 総点検180番)', /data-card-cup-split-custom value=\{splitText === null \? \(split \|\| \[\]\)\.join\(','\) : splitText\}/.test(prize) && /data-card-cup-split-custom[^\n]*onBlur=\{\(\) => setSplitText\(null\)\}/.test(prize));
 check('入る番号の欄は全角数字を半角にしてから6桁にする', /data-card-cup-code-input[^\n]*?setCode\(String\(e\.target\.value\)\.replace\(\/\[０-９\]\/g/.test(cup));
 check('数字以外を先に全部落とす古い読み方が、大会の数の欄に残っていない', !/data-card-cup-(give|fee)-amount[^>]*Number\(String\(e\.target\.value\)\.replace\(\/\[\^0-9\]\/g/.test(prize));
 console.log(fail ? `\n${fail}件のNGがあります` : '\nすべてOK');
