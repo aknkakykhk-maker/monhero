@@ -28,6 +28,7 @@
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
+const { isUnpublishedArt } = require('./image/unpublished-art');
 
 const REPO_ROOT = path.resolve(__dirname, '..');
 const GAME_DIR = path.join(REPO_ROOT, 'monster-hero');
@@ -105,7 +106,8 @@ function buildManifest({ homeRefresh = homeRefreshPublic() } = {}) {
   const images = [
     ...walk(path.join(GAME_DIR, 'images')),
     ...walk(path.join(GAME_DIR, 'data', 'images')),
-  ].filter(f => IMAGE_RE.test(f)).filter(f => homeRefresh || !rel(f).startsWith('images/home-refresh/') || always.has(rel(f)));
+  ].filter(f => IMAGE_RE.test(f) && !isUnpublishedArt(rel(f))) // 公開しない絵(画面に出さない全身画の原本)は載せない
+    .filter(f => homeRefresh || !rel(f).startsWith('images/home-refresh/') || always.has(rel(f)));
   const charts = walk(path.join(GAME_DIR, 'rhythm-charts')).filter(f => f.endsWith('.js'));
   for (const full of [...audio, ...images, ...charts].sort()) {
     const r = rel(full);
