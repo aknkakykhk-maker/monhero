@@ -182,6 +182,8 @@ const FORCE_CHECKS = [
   { re: /^monster-hero\/data\/mhsave-backup\.js$|^monster-hero\/src\/parts\/(26-cloud-(auth|save)|41-cloud-backup-ui)\.jsx$|^tools\/boot\/cloud-kept-restore-check\.js$/, checks: ['boot/cloud-kept-restore-check.js'], why: 'アカウント連携の「控えから復元」: 消える控えを先に出す・失敗しても今のデータが残る' },
   { re: /^monster-hero\/src\/parts\/(11-masu-progression|20-market-notices-help|54-screen-item-inventory|56-monsuc-shop|60-app|62-screen-masu-(offering|temple)|66-screen-masu-fusion|99-card-cup-prize)\.jsx$|^tools\/masu\/item-temple-guard-check\.js$/, checks: ['masu/item-temple-guard-check.js'], why: 'チケット・お布施・転生・合体・交換所・個人杯で、押したとおりになる・消える物が先に出る' },
   { re: /^monster-hero\/src\/parts\/(14-audio|60-app)\.jsx$|^tools\/audio\/button-tap-sound-check\.js$/, checks: ['audio/button-tap-sound-check.js'], why: 'ボタンのタップ音が、モンヒロビートの画面と助手ライフでも別の口(uiTap)で鳴るか(r1119-164)' },
+  { re: /^monster-hero\/src\/parts\/(14-se-kit|39-beat-quest-(battle|gear-ui))\.jsx$|^tools\/mode\/beat-quest-se-check\.js$/, checks: ['mode/beat-quest-se-check.js'], why: 'ビートクエストの戦いの終わり・強化・合成の音が、決めた時に1回だけ鳴るか(2026-12-22)' },
+  { re: /^monster-hero\/src\/parts\/14-(se-kit|audio)\.jsx$|^tools\/audio\/se-kit-check\.js$/, checks: ['audio/se-kit-check.js'], why: '効果音のファイルを鳴らす共通の口 SeKit が、重ねすぎず・止められ・止めたあとに鳴り出さないか(2026-12-22 効果音の見直し)' },
   { re: /^monster-hero\/src\/parts\/(14-audio|14-success-sound)\.jsx$|^monster-hero\/data\/success-sounds\.js$|^tools\/audio\/scene-bgm-memory-check\.js$/, checks: ['audio/scene-bgm-memory-check.js'], why: '画面ごとの BGM が、スマホのメモリが苦しいとき(大きい曲が解けない)も鳴り、持つ音が120MBまでか(2026-11-29 モンサクの BGM が鳴らない)' },
   { re: /^monster-hero\/src\/parts\/(14-audio|60-app)\.jsx$|^tools\/audio\/audio-return-heal-check\.js$/, checks: ['audio/audio-return-heal-check.js'], why: 'ほかのアプリへ切り替えて戻ったとき、止まった音の出口を作り直して鳴らし直すか(r1115-205)' },
   { re: /^monster-hero\/src\/parts\/(30-rhythm-play|77-screen-rhythm-multi)\.jsx$|^tools\/mode\/rhythm-multi-spectate-start-check\.js$/, checks: ['mode/rhythm-multi-spectate-start-check.js'], why: 'マルチの観戦で、始まる前から見ても・見ている人が古い版でも、ノーツ・進みの棒・判定の数・観戦の曲が止まらないか(r1115-204)' },
@@ -227,6 +229,8 @@ const FORCE_CHECKS = [
     checks: ['assistant/life-stand-edge-check.js', 'assistant/life-stand-stale-check.js'], why: '全身画から切り出した立ち絵の上・左・右の端で、頭・腕が切れていないか(r1119-122)・全身画を替えたのに立ち絵が古いまま(r1119-153)' },
   { re: /^(monster-hero\/(images\/home-refresh\/.+|src\/parts\/(21-home-refresh-nav|79-casebook)\.jsx)|tools\/build-asset-manifest\.js)$/,
     checks: ['image/home-refresh-manifest-check.js'], why: '新しいホームの絵が、公開の印の入・切に合わせて事前ダウンロードの一覧に載るか' },
+  { re: /^(monster-hero\/(images\/(small-art\/)?story-bg\/bq.+|src\/parts\/39-beat-quest\.jsx)|tools\/build-asset-manifest\.js|tools\/image\/beat-quest-bg-manifest-check\.js)$/,
+    checks: ['image/beat-quest-bg-manifest-check.js'], why: 'ビートクエストの背景が、公開の印の入・切に合わせて事前ダウンロードの一覧に載るか' },
   // 助手の絵・原本・保管庫・絵を作る道具を触ったら、目録(キャラごとの CATALOG.md)が現行と合っているかを見る(2026-11-23 r1119-124・r1119-128)。
   // 旧版と最新版の取り違えを防ぐ: 絵を替えたのに目録が古い・正本が無い・現行が正本より古い・旧版が元の場所へ戻った、で落ちる
   { re: /^(monster-hero\/images\/assistant\/.+|tools\/art-sources\/assistants\/.+|archive\/old-art\/.+|tools\/image\/assistant-art-(catalog|ledger).*|tools\/assistant\/(art_source|life-fullbody-art|life-expression-sheets|life-stand-from-fullbody|sorashido-umahone-busts)\.py|tools\/assistant\/life-sleep-faces-make\.js)$/,

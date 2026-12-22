@@ -37,6 +37,7 @@ const INIT = (o) => {
     await page.route(/supabase\.co/, (r) => r.fulfill({ status: 200, contentType: 'application/json', body: '[]' }));
     if (opt('--swap', '')) { const [a, b] = opt('--swap', '').split('='); await page.route(new RegExp(`${a}\\.(jpg|webp)`), (r) => r.fulfill({ status: 200, contentType: b.endsWith('webp') ? 'image/webp' : 'image/jpeg', body: fs.readFileSync(b) })); } // 新しい背景を、本体に入れずに仮にはめる
     await page.addInitScript(INIT, { mode: OLD ? 'off' : MODE });
+    if (opt('--hour', '')) await page.addInitScript((h) => { const f = Date.now, off = (h - (Math.floor(f() / 36e5) + 9) % 24) * 36e5; Date.now = () => f() + off; }, Number(opt('--hour', ''))); // 時刻で画面を染める仕組み(TimeOfDayTint)を、決めた時刻で撮る
     const txt = (p) => page.evaluate((s) => { const rx = new RegExp(s); const x = [...document.querySelectorAll('button')].find((b) => b.offsetParent && rx.test((b.innerText || '').replace(/\s+/g, ' ').trim())); if (!x) return false; x.click(); return true; }, p);
     await page.goto(`http://localhost:${PORT}/monster-hero/index.html`, { waitUntil: 'load', timeout: 90000 });
     await page.getByRole('button', { name: 'TAP TO START' }).click({ force: true, timeout: 90000 });
@@ -56,7 +57,7 @@ const INIT = (o) => {
       await page.addScriptTag({ path: path.join(D, 'fx.js') }); await page.addScriptTag({ path: path.join(D, 'gl.js') });
       await page.addScriptTag({ content: K.patch(fs.readFileSync(path.join(D, 'fx2.js'), 'utf8')) }); await page.evaluate(() => window.FX2.load()); await page.addScriptTag({ content: `(${K.kit})()` }); await page.evaluate(() => window.__mhBeatQuestFx.prepare());
     }
-    await page.evaluate(() => { window.__bqSe = []; if (typeof Audio_ === 'object') Audio_.fgPlaySeFile = (src) => { window.__bqSe.push([performance.now(), src, (window.__bqGain || {})[src] ?? 1]); return Promise.resolve(null); }; });
+    await page.evaluate(() => { window.__bqSe = []; if (typeof Audio_ === 'object') Audio_.fgPlaySeFile = (src, o) => { window.__bqSe.push([performance.now(), src, ((window.__bqGain || {})[src] ?? 1) * 10 ** (((o && o.db) || 0) / 20)]); return Promise.resolve(null); }; });
     let stopRec = null;
     if (VIDEO && !A.includes('--perf')) { // 画面のコマを時刻つきでためて、あとで等間隔の動画にする
       const cdp = await ctx.newCDPSession(page), fr = []; cdp.on('Page.screencastFrame', (e) => { fr.push([e.metadata.timestamp, Buffer.from(e.data, 'base64')]); cdp.send('Page.screencastFrameAck', { sessionId: e.sessionId }).catch(() => {}); });
