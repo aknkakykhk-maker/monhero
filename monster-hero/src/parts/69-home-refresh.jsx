@@ -77,12 +77,11 @@ body:has(.mh-home-refresh) button[data-quick-anywhere][data-screen="HOME"] > spa
 .mh-home-refresh .mh-hr-sign-name small{font-size:10px;font-weight:800;color:#f0dcae}
 .mh-home-refresh .mh-home-success .mh-hr-sign-name b{font-size:clamp(13px,4.2cqw,20px)}
 .mh-home-refresh .mh-hr-sign--small .mh-hr-sign-name{flex-direction:row;align-items:center;gap:3px}
-.mh-home-refresh .mh-hr-sign--small .mh-hr-sign-name b{font-size:clamp(11px,3.15cqw,13px)}
 .mh-home-refresh .mh-hr-sign--rhythm{--sg-plate:#34344d}.mh-home-refresh .mh-hr-sign--battle{--sg-plate:#50342e}.mh-home-refresh .mh-home-success{--sg-plate:#354633}.mh-home-refresh .mh-hr-sign--case{--sg-plate:#4a352a}.mh-home-refresh .mh-hr-sign--card{--sg-plate:#2a473e}
-/* 案2: 名前だけ題字(小さく「モンヒロ」+大きく遊びの名前) */
-.mh-home-refresh [data-plan="2"] .mh-hr-sign--large{--sg-name:45px}.mh-home-refresh [data-plan="2"] .mh-home-success{--sg-name:51px}
-.mh-home-refresh [data-plan="2"] .mh-hr-sign-name{gap:0}
-.mh-home-refresh [data-plan="2"] .mh-hr-sign-name small{font-size:10.5px;letter-spacing:.06em}
+/* 名前は題字(小さく「モンヒロ」+大きく遊びの名前。2026-12-22 社長が案2を選んだ) */
+.mh-home-refresh .mh-hr-board .mh-hr-sign--large{--sg-name:45px}.mh-home-refresh .mh-hr-board .mh-home-success{--sg-name:51px}
+.mh-home-refresh .mh-hr-board .mh-hr-sign-name{gap:0}
+.mh-home-refresh .mh-hr-board .mh-hr-sign-name small{font-size:10.5px;letter-spacing:.06em}
 .mh-home-refresh .mh-hr-logo{display:flex;justify-content:center;font-weight:950;line-height:1.06;letter-spacing:-.02em;color:var(--p-fill);text-shadow:1.5px 0 0 var(--p-line),-1.5px 0 0 var(--p-line),0 1.5px 0 var(--p-line),0 -1.5px 0 var(--p-line),1px 1px 0 var(--p-line),-1px 1px 0 var(--p-line),1px -1px 0 var(--p-line),-1px -1px 0 var(--p-line),0 3.5px 0 var(--p-drop)}
 .mh-home-refresh .mh-hr-sign-name .mh-hr-logo{font-size:clamp(20px,6.1cqw,30px)}
 .mh-home-refresh .mh-home-success .mh-hr-sign-name .mh-hr-logo{font-size:clamp(23px,7cqw,36px)}
@@ -92,8 +91,8 @@ body:has(.mh-home-refresh) button[data-quick-anywhere][data-screen="HOME"] > spa
 .mh-home-refresh .mh-home-success{--p-fill:#fff;--p-line:#1f7a3e;--p-drop:#f2b632}
 .mh-home-refresh .mh-home-success .mh-hr-logo i:nth-child(odd){transform:translateY(1px) rotate(-5deg)}
 .mh-home-refresh .mh-home-success .mh-hr-logo i:nth-child(even){transform:translateY(-2px) rotate(4deg)}
-.mh-home-refresh [data-plan="2"] .mh-hr-sign--small .mh-hr-sign-name b{font-size:clamp(13px,3.9cqw,16px);letter-spacing:-.05em}
-.mh-home-refresh [data-plan="2"] .mh-hr-sign--card .mh-hr-sign-name b{font-size:clamp(12px,3.3cqw,14px)}
+.mh-home-refresh .mh-hr-board .mh-hr-sign--small .mh-hr-sign-name b{font-size:clamp(13px,3.9cqw,16px);letter-spacing:-.05em}
+.mh-home-refresh .mh-hr-board .mh-hr-sign--card .mh-hr-sign-name b{font-size:clamp(12px,3.3cqw,14px)}
 /* 印の札(β版・開催中) */
 .mh-home-refresh .mh-hr-signs .mh-home-event-badge{position:absolute!important;z-index:4;display:flex!important;align-items:center;inset:6px 6px auto auto!important;left:auto!important;width:max-content;transform:none!important;padding:1px 6px!important;font-size:10px!important;line-height:14px!important;animation:none!important;white-space:nowrap}
 .mh-home-refresh .mh-hr-signs .mh-home-event-badge::before,.mh-home-refresh .mh-hr-signs .mh-home-event-badge::after,.mh-home-refresh .mh-hr-signs .mh-home-event-badge-shine{display:none!important}
@@ -141,7 +140,7 @@ body:has(.mh-home-refresh) button[data-quick-anywhere][data-screen="HOME"] > spa
  .mh-home-refresh .mh-hr-stories{gap:6px}
  .mh-home-refresh .mh-hr-rewards{gap:8px}
  .mh-home-refresh .mh-hr-reward{height:45px;width:60px}.mh-home-refresh .mh-hr-reward img,.mh-home-refresh .mh-hr-reward[data-ready] img{width:25px;height:25px;margin:0}
- .mh-home-refresh .mh-hr-sign-name b{font-size:clamp(10.5px,1.7cqw,14px)}.mh-home-refresh .mh-home-success .mh-hr-sign-name b{font-size:clamp(13px,2cqw,17px)}.mh-home-refresh .mh-hr-sign--small .mh-hr-sign-name b,.mh-home-refresh [data-plan="2"] .mh-hr-sign--small .mh-hr-sign-name b{font-size:12px}
+ .mh-home-refresh .mh-hr-sign-name b{font-size:clamp(10.5px,1.7cqw,14px)}.mh-home-refresh .mh-home-success .mh-hr-sign-name b{font-size:clamp(13px,2cqw,17px)}.mh-home-refresh .mh-hr-board .mh-hr-sign--small .mh-hr-sign-name b{font-size:12px}
  .mh-home-refresh .mh-hr-sign-name .mh-hr-logo{font-size:21px!important}.mh-home-refresh .mh-home-success .mh-hr-sign-name .mh-hr-logo{font-size:24px!important}
  .mh-home-refresh .mh-home-masumon-layer{right:62%;left:8%;bottom:30%}
  .mh-home-refresh [data-home-raid-jack-wrap]{left:min(27%,240px)!important;top:62%!important;width:190px!important;transform:translate(-50%,-50%) scale(.74)!important}
@@ -188,28 +187,24 @@ function HomeRefreshWallet({ gold, breederPoints }) {
 const HomeNewsMark = () => <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 10v4h3l8 5V5L6 10zM18 9a4 4 0 0 1 0 6"/></svg>;
 // 入口の絵。人物・モンスターは、画面に出る大きさの約3倍の写し(images/home-refresh/home/)を使う。作り直し: tools/image/home-refresh-small-art.js
 const HOME_REFRESH_SIGNS = Object.freeze({
-  rhythm: { scene: 'images/home-refresh/home/beat-scene.webp', cast: ['images/home-refresh/home/kyuko.webp', 'images/home-refresh/home/illumine.webp'], full: 'モンヒロビート', head: 'モンヒロ', logo: 'ビート' },
-  battle: { scene: 'images/home-refresh/home/battle-scene.webp', cast: ['images/home-refresh/home/kiki.webp', 'images/home-refresh/home/foe.webp'], full: 'モンヒロバトル', head: 'モンヒロ', logo: 'バトル' },
-  success: { scene: 'images/home-refresh/home/success-scene.webp', cast: ['images/home-refresh/home/mua.webp', 'images/home-refresh/home/iblis.webp'], full: 'モンヒロサクセス', head: 'モンヒロ', logo: 'サクセス' },
-  case: { scene: 'images/home-refresh/home/case-scene.webp', cast: ['images/home-refresh/home/sorashido-case.webp'], full: 'モンヒロ事件簿', head: 'モンヒロ', logo: '事件簿' },
-  card: { scene: 'images/home-refresh/home/card-scene.webp', cast: ['images/home-refresh/home/card-back.webp', 'images/home-refresh/home/sorashido.webp'], full: 'MFバトルカード', head: 'MF', logo: 'バトルカード' },
+  rhythm: { scene: 'images/home-refresh/home/beat-scene.webp', cast: ['images/home-refresh/home/kyuko.webp', 'images/home-refresh/home/illumine.webp'], head: 'モンヒロ', logo: 'ビート' },
+  battle: { scene: 'images/home-refresh/home/battle-scene.webp', cast: ['images/home-refresh/home/kiki.webp', 'images/home-refresh/home/foe.webp'], head: 'モンヒロ', logo: 'バトル' },
+  success: { scene: 'images/home-refresh/home/success-scene.webp', cast: ['images/home-refresh/home/mua.webp', 'images/home-refresh/home/iblis.webp'], head: 'モンヒロ', logo: 'サクセス' },
+  case: { scene: 'images/home-refresh/home/case-scene.webp', cast: ['images/home-refresh/home/sorashido-case.webp'], head: 'モンヒロ', logo: '事件簿' },
+  card: { scene: 'images/home-refresh/home/card-scene.webp', cast: ['images/home-refresh/home/card-back.webp', 'images/home-refresh/home/sorashido.webp'], head: 'MF', logo: 'バトルカード' },
 });
-// 見比べ中の2案(社長 2026-12-22): 1 = 正式名称をそのまま / 2 = 題字。決まったら片方を消す。window.__mhHomePlan は撮影の道具だけが入れる
-const homeRefreshPlan = () => (typeof window !== 'undefined' && window.__mhHomePlan === 2 ? 2 : 1);
-const HomeRefreshSignFace = ({ kind, sub = '' }) => {
+const HomeRefreshSignFace = ({ kind }) => {
   const art = HOME_REFRESH_SIGNS[kind], small = kind === 'case' || kind === 'card';
   return <>
     <span className="mh-hr-sign-land" aria-hidden="true"><img src={art.scene} alt="" draggable={false}/></span>
     <span className={`mh-hr-sign-pair mh-hr-sign-pair--${kind}`} aria-hidden="true">{art.cast.map(src => <img key={src} src={src} alt="" draggable={false}/>)}</span>
-    <span className="mh-hr-sign-name" aria-hidden="true">{homeRefreshPlan() === 2
-      ? <><small>{art.head}</small>{small ? <b>{art.logo}</b> : <b className="mh-hr-logo">{[...art.logo].map((c, i) => <i key={i}>{c}</i>)}</b>}</>
-      : <><b>{art.full}</b>{!small && sub && <small>{sub}</small>}</>}</span>
+    <span className="mh-hr-sign-name" aria-hidden="true"><small>{art.head}</small>{small ? <b>{art.logo}</b> : <b className="mh-hr-logo">{[...art.logo].map((c, i) => <i key={i}>{c}</i>)}</b>}</span>
     <span data-home-face-spot aria-hidden="true"/>
   </>;
 };
-const HomeRefreshSign = ({ kind, name, sub, spot = '', children, ...button }) => (
+const HomeRefreshSign = ({ kind, name, spot = '', children, ...button }) => (
   <button type="button" className={`mh-hr-sign mh-hr-sign--${kind === 'case' || kind === 'card' ? 'small' : 'large'} mh-hr-sign--${kind}${spot}`} aria-label={name} {...button}>
-    <HomeRefreshSignFace kind={kind} sub={sub}/>{children}
+    <HomeRefreshSignFace kind={kind}/>{children}
   </button>
 );
 
@@ -421,7 +416,7 @@ function HomeScreenRefresh({
         {!homeComment.on&&<div className={`mh-home-assistant-fold${spotClass('assistant')}`}><HomeAssistantCommentToggle on={false} news={!!assistantBondUp||masuMons.length===0}/></div>}
         </section>
         </div>
-        <div className="mh-home-dock mh-hr-board" data-plan={homeRefreshPlan()}>
+        <div className="mh-home-dock mh-hr-board">
           {nextStep&&<button type="button" className="mh-home-nextstep" data-home-next-step={nextStep.n} onClick={nextStep.onTap} aria-label={`次にやること ${nextStep.n}/3 ${nextStep.title}`}>
             <span className="mh-home-nextstep-lab">次に<br/>やること<b>{nextStep.n}/3</b></span>
             <span className="mh-home-nextstep-body"><b>{['①','②','③'][nextStep.n-1]} {nextStep.title}</b><small>{nextStep.sub}</small></span>
@@ -436,11 +431,11 @@ function HomeScreenRefresh({
             </button>
           </div>
           <div className="mh-hr-signs mh-home-dock-row mh-home-dock-top" aria-label="遊ぶ">
-            <HomeRefreshSign kind="rhythm" name={RHYTHM_MODE_PUBLIC_RELEASE?'モンヒロビート':'モンヒロビート（準備中）'} sub={RHYTHM_MODE_PUBLIC_RELEASE?'音ゲー':'準備中'} data-home-fac="rhythm" onClick={onOpenRhythm}>
+            <HomeRefreshSign kind="rhythm" name={RHYTHM_MODE_PUBLIC_RELEASE?'モンヒロビート':'モンヒロビート（準備中）'} data-home-fac="rhythm" onClick={onOpenRhythm}>
               {homeRhythmEventOpen&&<em data-home-event-badge className="mh-home-event-badge" style={HOME_EVENT_BADGE_STYLE}>開催中</em>}
             </HomeRefreshSign>
-            <HomeRefreshSign kind="battle" name="モンヒロバトル" sub="カードで挑戦" spot={spotClass('battle')} data-home-fac="battle" onClick={onOpenBattle}/>
-            {successEntry&&React.isValidElement(successEntry)?React.cloneElement(successEntry,{face:<HomeRefreshSignFace kind="success" sub="モンスター育成"/>}):successEntry}
+            <HomeRefreshSign kind="battle" name="モンヒロバトル" spot={spotClass('battle')} data-home-fac="battle" onClick={onOpenBattle}/>
+            {successEntry&&React.isValidElement(successEntry)?React.cloneElement(successEntry,{face:<HomeRefreshSignFace kind="success"/>}):successEntry}
           </div>
           <div className="mh-hr-stories" aria-label="事件簿とMFバトルカード">
             {caseOpen&&<HomeRefreshSign kind="case" name="モンヒロ事件簿" data-hr-case onClick={caseOpen}/>}
