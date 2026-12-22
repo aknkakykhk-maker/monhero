@@ -71,52 +71,6 @@ const BEAT_STATES = {
 // 助手ライフで歩き回る絵(止めても毎回ちがう)
 const LIFE_MOVE = '[data-assistant-life-room-masmon-pet],[data-assistant-life-roomview-masmon]';
 
-// 事件簿と物語の絵を、本物の部品で並べて出す(2026-12-22 窓口)。
-//   絵の拡張子を替えたら、事件簿のゲストの倒れた姿が別の大きさになるところだった。撮り比べに、この絵の出る場面が1つも無かった。
-//   お話を何十場面も読み進める代わりに、部品(XmasNovelBody など)をそのまま、1人ずつ・1枚ずつ小さい画面に描く。大きさ・向き・位置・色の決め方は本番と同じ
-//   HOME の上にかぶせるので、下の一覧ではいちばん後ろに置く
-const gallery = (kind) => async (s) => {
-  const n = await s.page.evaluate(async (kind) => {
-    const old = document.getElementById('__vcGallery'); if (old) { if (window.__vcGalleryRoot) window.__vcGalleryRoot.unmount(); old.remove(); }
-    const h = React.createElement, items = [];
-    const guests = STORY_GUEST_LIST, cast = [...XMAS_NOVEL_CAST, ...XMAS_NOVEL_SPEAKERS_EXTRA]; // 12年前の人・ワトソンくんも
-    if (kind === 'body') cast.filter((c) => c.kind !== 'laptop').forEach((c) => items.push(h(XmasNovelBody, { who: c.id, scene: 'vc-' + c.id, noBlood: true })));
-    if (kind === 'death') Object.entries(XMAS_NOVEL_DEATH_ART).forEach(([k, art]) => items.push(h(XmasNovelBody, { who: 'atsu', scene: 'vc-' + k, noBlood: true, art })));
-    if (kind === 'sil') {
-      Object.entries(XMAS_NOVEL_PINK_ART).forEach(([key, v]) => items.push(h(XmasNovelPinkPair, { tab: { ...v, key, close: false } })));
-      Object.entries(XMAS_NOVEL_GHOST_ART).forEach(([key, v]) => items.push(h(XmasNovelGhostSil, { gh: { ...v, key } })));
-    }
-    if (kind === 'figure') cast.forEach((c) => (c.kind === 'laptop' ? Object.keys(c.faceArt) : c.kind === 'assistant' ? ['normal', 'crying'] : ['normal']).forEach((e) => items.push(h(XmasNovelFigureArt, { who: c.id, frame: 'normal', row: { id: 'vc-' + c.id + e, t: 'line', w: c.id, e } }))));
-    if (kind === 'story') guests.forEach((w) => {
-      (w.expressions && w.expressions.length ? w.expressions : ['normal']).forEach((e) => {
-        items.push(h('div', { style: { position: 'absolute', left: '15%', top: '25%' } }, h(AssistantFace, { who: w, size: 270, expression: e })));
-        if (w.imageDir) items.push(h('img', { src: assistantFullImage(w, e), alt: '', style: { position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'contain' } }));
-      });
-      if (w.storyFigure) items.push(h('img', { src: w.storyFigure, alt: '', style: { position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'contain' } }));
-    });
-    // 事件簿の一覧・栞・手がかりで丸く出る顔(12年前の人も)
-    if (kind === 'story') cast.forEach((c) => { const f = xmasNovelFaceOf(c.id); if (f) items.push(h('img', { src: f, alt: '', style: { position: 'absolute', left: '15%', top: '25%', width: 270, height: 270, objectFit: 'cover', borderRadius: '50%' } })); });
-    // 小さい画面(中は本物の画面の大きさ)を、縦横に収まる数だけ並べる。
-    //   立ち姿と桃色の影は、まわりの箱の大きさを測って置き場を決めるので、縮めずに小さい箱へそのまま置く
-    const plain = kind === 'sil' || kind === 'figure';
-    const W = innerWidth, H = innerHeight;
-    let cols = 1; while (Math.ceil(items.length / cols) * (H / cols) > H) cols += 1;
-    const box = document.createElement('div');
-    box.id = '__vcGallery'; box.style.cssText = 'position:fixed;inset:0;z-index:2147483000;background:#56607a;overflow:hidden';
-    document.body.appendChild(box);
-    const Css = () => { useXmasNovelCss(); return null; }; // 事件簿の見た目(CSS)を、本番と同じ入れ方で入れる
-    const root = window.__vcGalleryRoot = ReactDOM.createRoot(box);
-    root.render(h(React.Fragment, null, h(Css), typeof XmasNovelSilDefs === 'function' ? h('div', { className: 'mh-nv', style: { position: 'absolute', width: 0, height: 0 } }, h(XmasNovelSilDefs)) : null,
-      items.map((it, i) => h('div', { key: i, style: { position: 'absolute', left: (i % cols) * (W / cols), top: Math.floor(i / cols) * (H / cols), width: W / cols, height: H / cols, overflow: 'hidden', outline: '1px solid #333' } },
-        h('div', { className: 'mh-nv', style: { position: 'absolute', left: 0, top: 0, right: 'auto', bottom: 'auto', width: plain ? '100%' : W, height: plain ? '100%' : H, ...(plain ? {} : { transform: `scale(${1 / cols})`, transformOrigin: '0 0' }), background: 'none' } }, it)))));
-    const t = Date.now(); let imgs = [];
-    do { await new Promise((r) => setTimeout(r, 200)); imgs = [...box.querySelectorAll('img')]; } while (Date.now() - t < 20000 && !(imgs.length && imgs.every((i) => i.complete)));
-    return imgs.length && imgs.every((i) => i.naturalWidth) ? items.length : 0;
-  }, kind);
-  await s.wait(1200);
-  return n > 0;
-};
-
 const SCENES = [
   // ---- HOME ----
   { id: 'home', area: 'HOME', name: 'HOME', kind: 'walk' },
@@ -160,12 +114,6 @@ const SCENES = [
   { id: 'monsuc-home', area: 'モンサク', name: 'モンサクのホーム', kind: 'monsuc', shot: 'H1' },
   { id: 'monsuc-main', area: 'モンサク', name: '育成ホーム', kind: 'monsuc', shot: 'M1' },
   { id: 'monsuc-train', area: 'モンサク', name: 'トレーニング', kind: 'monsuc', shot: 'T1' },
-  // ---- 事件簿と物語の絵(部品を並べて出す。HOME の上にかぶせるので、いちばん後ろ) ----
-  { id: 'novel-body', area: '事件簿', name: '倒れた姿(全員)', kind: 'walk', go: gallery('body') },
-  { id: 'novel-death', area: '事件簿', name: '影絵(死の場面・全部)', kind: 'walk', go: gallery('death') },
-  { id: 'novel-sil', area: '事件簿', name: '影絵(桃色の影・亡霊)', kind: 'walk', go: gallery('sil') },
-  { id: 'novel-figure', area: '事件簿', name: '立ち姿(全員・ワトソンくんの表情)', kind: 'walk', go: gallery('figure') },
-  { id: 'story-guests', area: '物語', name: '物語の話し手(顔と全身・全員)', kind: 'walk', go: gallery('story') },
 ];
 
 // 曲の時計を止める所(曲の頭からの秒)。演奏中の止め絵はいつもここ
