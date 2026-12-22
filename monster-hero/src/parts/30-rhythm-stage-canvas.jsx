@@ -552,7 +552,8 @@ const RHYTHM_STAGE_HUD=(()=>{
     comboPop(){st.combo.popAt=nowMs();},
     tick(weak){const C=st.combo;C.tickAt=nowMs();C.tickWeak=!!weak;},
     // layer: 'under' … ノーツより先(真ん中のコンボ。前の描き方でもノーツの下)/ 'over' … ノーツの後(判定の字・端のコンボ)
-    draw(frameNowMs,layer,rect){
+    // behind … 立体の舞台では、端のコンボもノーツの後ろに描く
+    draw(frameNowMs,layer,rect,behind=false){
       if(!active||!sp||!rect)return;
       if(typeof RHYTHM_STAGE_CANVAS!=='undefined'&&!RHYTHM_STAGE_CANVAS.on){const lost=onLost;deactivate();if(lost)try{lost();}catch(e){}return;}
       const renderer=typeof RHYTHM_CANVAS_RENDERER!=='undefined'?RHYTHM_CANVAS_RENDERER:null,stage=renderer&&typeof renderer.stageCtx==='function'?renderer.stageCtx():null;
@@ -562,8 +563,8 @@ const RHYTHM_STAGE_HUD=(()=>{
       ctx.save();
       try{
         const C=st.combo;
-        if(layer==='under'){if(C.anchor&&C.anchor.center)drawCombo(ctx,dpr,t);}
-        else{if(C.anchor&&!C.anchor.center)drawCombo(ctx,dpr,t);drawJudgment(ctx,dpr,st.ground,t);drawJudgment(ctx,dpr,st.sky,t);}
+        if(layer==='under'){if(C.anchor&&(behind||C.anchor.center)){drawCombo(ctx,dpr,t);if(behind){ctx.setTransform(dpr,0,0,dpr,0,0);RHYTHM_STAGE3D_LABELS.draw(C.el?.closest('[data-rhythm-combo-box]'),ctx,dpr,rect);}}}
+        else{if(C.anchor&&!behind&&!C.anchor.center)drawCombo(ctx,dpr,t);drawJudgment(ctx,dpr,st.ground,t);drawJudgment(ctx,dpr,st.sky,t);}
       }finally{ctx.globalAlpha=1;ctx.restore();}
     },
     debug(){const cs=sp&&sp.combo[st.combo.tier];return {spec:cs?{stroke:cs.stroke,strokeColor:cs.strokeColor,lin:!!cs.lin,adv:cs.adv,scale:cs.scale,raw:cs.raw,ox:cs.ox,oy:cs.oy,margin:cs.margin,fs:cs.fs,base:cs.base,pop:!!cs.pop,pulse:!!cs.pulse}:null,active,why,drawn,ground:st.ground.key.split('|')[0],sky:st.sky.key.split('|')[0],combo:st.combo.value,tier:st.combo.tier,anchors:{ground:st.ground.anchor,sky:st.sky.anchor,combo:st.combo.anchor}};},

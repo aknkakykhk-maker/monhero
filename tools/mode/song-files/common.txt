@@ -14629,6 +14629,7 @@ const rhythmNoteCanvasGeometry=(note,yPx,visualLane,rect,noteHeight,releaseYpx=n
     out.raw={x:out.head.cx,y:centerY,w:out.head.w,lift:skyHead>0?liftOf(centerY)*skyHead:0,sky:skyHead};
     if(out.end)out.rawEnd={x:out.end.cx,y:endGroundY,w:out.end.w,lift:endGroundY-out.end.cy};
     out.sceneBand={travel:slideTravel,halfH:noteHeight/2};
+    if(rhythmNoteIsSlide(note)&&!rhythmSlideHasSky(note)&&!rhythmNoteIsNodeBand(note))out.rawLines=rhythmSlideCheckpointLines(note,slideTravel.chartNowMs,{...slideTravel,eclipseProjection:null},rect,noteHeight/2);
   }
   if(slideTravel?.eclipseProjection)slideTravel.eclipseProjection.geometry(out,endGroundY);
   return out;
@@ -16993,8 +16994,10 @@ const rhythmBuildCanvasRenderer=()=>{
       scenePairs.set(note.timeMs,{x:raw.x,y:raw.y,w});
     }
     // 空中の板は、いまの板(drawGlassBox)と同じく、厚みの半分だけ下へ出す
-    const box=sky&&geo.head&&!o.failed?skyBoxDims(geo.head,o):null;
-    scene.slab({x:raw.x,y:raw.y,w,lift:raw.lift-(box?box.thick/2:0)},{top,side,failed:o.failed,alpha,h:box?(box.faceH+box.thick)*grow:h*1.62,thick:sky?.44:.40,glow:o.failed||glowLevel==='WEAK'?0:o.pressed?.75:.5,press:o.pressed?.7:0});
+    const box=sky&&geo.head&&!o.failed?skyBoxDims(geo.head,o):null,K=scene.thick;
+    // 遠くほど薄く(判定線では1倍)。真ん中の位置は変えない
+    const slim=1-K.far*Math.max(0,1-rhythmProjectionDepth(raw.y/cssH)/rhythmProjectionDepth(RHYTHM_JUDGMENT_LINE_Y.ratio));
+    scene.slab({x:raw.x,y:raw.y,w,lift:raw.lift-(box?box.thick/2:0)},{top,side:K.old?side:top,failed:o.failed,alpha,h:(box?(box.faceH+box.thick)*grow*K.sky:h*K.ground)*slim,thick:K.old?(sky?.44:.40):.26,glow:o.failed||glowLevel==='WEAK'?0:o.pressed?.75:.5,press:o.pressed?.7:0});
     if(o.pop===null&&!o.failed&&rhythmNoteVisualType(note)==='FLICK')late.push(()=>{
       ctx.globalAlpha=alpha;
       if(sky)drawSkyFlickMark(note,geo.head,o);
@@ -19155,6 +19158,8 @@ const rhythmBuildCanvasRenderer=()=>{
     // 立体の舞台(試作)。作れていて、背景の絵も渡し終えているときだけ true
     get sceneReady(){return !!scene&&scene.ready;},
     get hasScene(){return !!scene;},
+    // 判定の字・コンボを板へ描く間だけ、画面の傾きを掛けない。over … ノーツの上に描く字の前に、積んである板を描き切る
+    sceneFlat(on,over,slope){if(!scene||!scene.ready)return;if(over)sceneFlush();ctx.setTilt(on?0:slope);ctx.setTransform(dpr,0,0,dpr,0,0);},
     setSceneArt(image){return !!scene&&scene.setArt(image);},
     dropScene(){scene=null;late.length=0;if(ctx?.setTilt)ctx.setTilt(0);},
     get additiveGlow(){return additiveGlow;},set additiveGlow(v){additiveGlow=v!==false;},
@@ -19655,6 +19660,7 @@ const rhythmBuildCanvasRenderer=()=>{
         if(sceneOn);
         else if(geo.slide)drawSlide(geo,bandO,note);
         else if(geo.slideGpu)drawSlideGpu(note,geo,bandO);
+        if(sceneOn&&geo.rawLines)for(const l of geo.rawLines){const d=rhythmProjectionDepth(l.y/cssH);scene.divider(l.x1,l.x2,l.y,o.alpha*(o.failed?.5:.85),1.2+2*d);}
         if(sceneOn&&geo.rawEnd&&note.endFlick!==true){
           const kind=o.eclipseKind?rhythmEclipseSlideKind(note,note.endTimeMs,o.skyHand):null,tint=kind?HOLD_SPARK_TINT[kind]:null,c=RHYTHM_NOTE_COLORS[rhythmNoteIsSlide(note)?'SLIDE':'HOLD'];
           scene.slab({...geo.rawEnd,w:geo.rawEnd.w*sizeScale},{top:tint||c.mid,side:tint||c.lo,failed:o.failed,alpha:o.alpha,h:9.5*(.52+geo.end.scale*.48)*sizeScale,thick:.42,glow:o.failed?0:.4});
