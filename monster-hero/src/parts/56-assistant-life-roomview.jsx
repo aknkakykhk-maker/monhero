@@ -84,7 +84,7 @@ const assistantLifeRoomStandLayout = (items, W, usable, deskTop, land, bed = fal
 };
 
 // 立ち絵1人(①): 決まった場所 p に、部屋の色味の層と影を付けて置く
-function AssistantLifeRoomFigure({ who, src, p, look, sleep = false, onPress = null }) {
+function AssistantLifeRoomFigure({ who, src, p, look, sleep = false, onPress = null, hop = 0 }) { // hop … 押すたびに増える番号(小さく跳ねる)
   // 夜に部屋が暗くなっても、起きている助手は暗くしない(2026-11-12 社長「起きてるのに夜だと暗くなる」)。夜の色味は寝ている助手だけ
   const night = look === 'night' && sleep, evening = look === 'evening';
   const tone = night ? 'linear-gradient(100deg,#ffd08a 0%,#c9c2ee 45%,#8a86c0 100%)'
@@ -98,7 +98,7 @@ function AssistantLifeRoomFigure({ who, src, p, look, sleep = false, onPress = n
   const shape = { WebkitMaskImage: `url(${src})`, WebkitMaskSize: '100% 100%', maskImage: `url(${src})`, maskSize: '100% 100%' };
   return (<>
     {sleep && <span aria-hidden="true" style={{ position: 'absolute', left: p.cx - p.w * 0.45, top: p.frameBottom - 30, width: p.w * 0.9, height: 26, borderRadius: '50%', background: 'radial-gradient(#0007,transparent 70%)', pointerEvents: 'none' }}/>}
-    <div style={box} data-assistant-life-roomview-person={who.id} data-assistant-life-roomview-face={Math.round(p.face)} data-assistant-life-roomview-head={Math.round(p.headTop)}>
+    <div style={box} className={hop ? `rfl-hop${hop % 2}` : undefined} data-assistant-life-roomview-person={who.id} data-assistant-life-roomview-face={Math.round(p.face)} data-assistant-life-roomview-head={Math.round(p.headTop)}>
       <img src={src} alt="" draggable={false} data-assistant-life-roomview-fig={who.id} onClick={onPress || undefined}
         style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', maxWidth: 'none', filter: `drop-shadow(0 0 .6px #2a1414cc)${sleep ? ' brightness(.6)' : ''}`, cursor: onPress ? 'pointer' : undefined }}/>
       {/* 寝顔の絵が無い人は、目の位置を測った絵のときだけ閉じた目(AssistantLifeSleepEyes が絵を見て決める) */}
@@ -454,6 +454,9 @@ function AssistantLifeRoomScene({ id, look = 'noon', land = false, people = [], 
     const ro = new ResizeObserver(re); ro.observe(el); return () => ro.disconnect();
   }, []);
   const [tip, setTip] = React.useState(null);
+  // 押した時の反応(新しい見た目の部屋だけ・56-assistant-life-poke.jsx)
+  const pokeOn = hero && homeRefreshOn() && !layoutEdit;
+  const [poked, poke] = useAssistantLifePoke(look);
   React.useEffect(() => { if (!tip) return undefined; const t = setTimeout(() => setTip(null), 2200); return () => clearTimeout(t); }, [tip]);
   const roomLook = ASSISTANT_LIFE_ROOM_LOOK[id] || ASSISTANT_LIFE_ROOM_LOOK.mua;
   const { w: W, h: H } = size;
@@ -555,7 +558,7 @@ function AssistantLifeRoomScene({ id, look = 'noon', land = false, people = [], 
       {/* 助手(①③)と前の家具(②) */}
       {asleep && <AssistantLifeRoomBed id={id} W={W} floorY={floorY} sleepers={people} look={look} art={hero && rflRoomArt(id)}/>}
       {!asleep && lay && standItems.map((x, i) => (sleepIds.includes(x.pid)
-        ? <AssistantLifeRoomFigure key={x.pid} who={x.who} src={x.src} p={lay[i]} look={look} sleep onPress={onPerson ? () => onPerson(x.pid) : null}/> : null))}
+        ? <AssistantLifeRoomFigure key={x.pid} who={x.who} src={x.src} p={lay[i]} look={look} sleep onPress={pokeOn ? () => poke(x.pid, true) : onPerson ? () => onPerson(x.pid) : null}/> : null))}
       {people.length > 0 && !asleep && hero && rflRoomArt(id) && <RfLifeDesk id={id} look={look} cx={W / 2} top={lay ? Math.max(...lay.map(p => Math.min(p.frameBottom, p.top + p.height) - 6)) : deskTop} w={frontW}/>}
       {people.length > 0 && !asleep && !(hero && rflRoomArt(id)) && <AssistantLifeRoomFront kind={frontKind} cx={W / 2} top={lay && !asleep ? Math.max(...lay.map(p => Math.min(p.frameBottom, p.top + p.height) - 6)) /* 絵の下の端が机に隠れる高さ(胸から上だけの絵が宙に浮いて見えない) */ : deskTop} w={frontW} items={ASSISTANT_LIFE_ROOM_DESK_ITEMS[id] || []}/>}
       {/* 助手より前に出した家具(机の前) */}
@@ -600,10 +603,14 @@ function AssistantLifeRoomScene({ id, look = 'noon', land = false, people = [], 
         <AssistantLifeRoomMini key={m.pid} who={m.who} src={m.src} g={g} calm={calm} delay={j * 0.6} noTouch={!!(layoutOn && layoutEdit)} onPress={onPerson ? () => { rfLifeSe('lf-poke'); onPerson(m.pid); } : null} walk={miniWalk(j)} dur={10 + (j % 3) * 2.5}/>); })}
       {/* 起きている助手は、夜の暗さ・灯りより前に出す(暗くしない)。寝ている助手は上で、暗さの下に描いている */}
       {!asleep && lay && standItems.map((x, i) => (sleepIds.includes(x.pid)
-        ? null : hero && homeRefreshOn() ? <RfLifeFigure key={x.pid} who={x.who} src={x.src} p={lay[i]} look={look} onPress={() => { rfLifeSe('lf-poke'); if (onPerson) onPerson(x.pid); }}/> : <AssistantLifeRoomFigure key={x.pid} who={x.who} src={x.src} p={lay[i]} look={look} onPress={onPerson ? () => { rfLifeSe('lf-poke'); onPerson(x.pid); } : null}/>))}
+        ? null : hero && homeRefreshOn() ? <RfLifeFigure key={x.pid} who={x.who} src={x.src} p={lay[i]} look={look} hop={poked && poked.pid === x.pid ? poked : null} onPress={pokeOn ? () => { rfLifeSe('lf-poke'); poke(x.pid, false); if (onPerson) onPerson(x.pid); } : null}/> : <AssistantLifeRoomFigure key={x.pid} who={x.who} src={x.src} p={lay[i]} look={look} onPress={onPerson ? () => { rfLifeSe('lf-poke'); onPerson(x.pid); } : null}/>))}
       {/* 吹き出しは夜の暗さ・灯り・壁の家具より前(横で🏮と壁の家具が字に重なった・2026-11-08 オトズレ3)。左の壁の家具と灯りの列(幅の22%まで)を避ける */}
-      {bubble && people.length > 0 && (
+      {bubble && !poked && people.length > 0 && (
         <p className="absolute z-[6] max-w-[64%] rounded-2xl bg-white px-2.5 py-1.5 text-[12px] font-black leading-snug text-slate-900 shadow" style={{ left: W * 0.24, top: Math.max(topH + 8, (lay ? Math.min(...lay.map(p => p.visTop)) : deskTop - 200) - 40), wordBreak: 'auto-phrase' }} data-assistant-life-roomview-bubble>{bubble}</p>)}
+      {/* 寝ている助手を押すところ(ベッドの絵は押せないので、頭と布団の上に重ねる)。2人で寝ている時は左右で分ける */}
+      {pokeOn && asleep && people.slice(0, 2).map((pid, i, a) => { const bw = Math.min(W * 0.8, 340), w = bw / a.length; return <button key={pid} type="button" data-ui-se={rfLifeSeOwn()} data-assistant-life-poke-bed={pid} aria-label={`寝ている${assistantLifeName(pid)}`} onClick={() => poke(pid, true)} className="absolute" style={{ left: W / 2 - bw / 2 + w * i, top: floorY - 84, width: w, height: 142, background: 'none', border: 0, padding: 0 }}/>; })}
+      {poked && people.includes(poked.pid) && (asleep ? <AssistantLifePokeBubble now={poked} W={W} H={H} x={W / 2 - Math.min(W * 0.8, 340) * 0.22} headTop={floorY - 92} chin={floorY + 60}/>
+        : (() => { const p = lay && lay[standItems.findIndex(x => x.pid === poked.pid)]; return p ? <AssistantLifePokeBubble now={poked} W={W} H={H} x={p.cx} headTop={p.visTop} chin={p.headTop + p.face * 2.63}/> : null; })())}
       {/* 上の帯(段8 の型の部屋は題を型の上の帯に出すので、題も戻るも無ければ出さない) */}
       {(title || sub || onBack) && <div className="absolute inset-x-0 top-0 flex items-center gap-2 bg-gradient-to-b from-[#0b1020f0] to-transparent px-3 pb-4" style={{ paddingTop: land ? 6 : 'calc(8px + env(safe-area-inset-top))', paddingLeft: 12 + padLeft }}>
         {onBack && <button type="button" data-assistant-life-roomview-back onClick={onBack} className="shrink-0 rounded-xl border border-pink-300/60 bg-slate-950/85 px-2.5 py-1.5 text-[12px] font-black text-pink-100 active:scale-95">{backLabel}</button>}

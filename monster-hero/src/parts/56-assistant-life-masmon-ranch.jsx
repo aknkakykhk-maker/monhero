@@ -240,7 +240,7 @@ function AssistantMasmonRanchSheet({ assistantId, onClose }) {
   const use = () => {
     if (!row) return;
     const r = assistantMasmonRanchUse(aid, amgMonKey(row.slot, row.monster), kind, k);
-    if (r.ok) { setRes(r); setErr(''); try { if (!rfLifeSe('su-levelup') && typeof Audio_ !== 'undefined' && Audio_.se && Audio_.se.levelUp) Audio_.se.levelUp(); } catch (_) {} }
+    if (r.ok) { setRes(r); setErr(''); try { if (!rfLifeSe('su-levelup-s') && typeof Audio_ !== 'undefined' && Audio_.se && Audio_.se.levelUp) Audio_.se.levelUp(); } catch (_) {} }
     else setErr(r.why === 'off' ? '' : r.why);
   };
   const btn = 'min-h-[44px] rounded-xl px-3 py-1 text-[12.5px] font-black text-white active:scale-95';
