@@ -124,6 +124,7 @@
 | batch1-fixes-20261222 | 検査係5(まとめ役・窓口の指示) | claude/bundle-1-fixes-1222 | 8b44d91624b5ac53b33381a6c411ae828ea29518 | 2026-12-22 10:59 | 2026-12-22 11:00 | マージ済み | [#10499](https://github.com/aknkakykhk-maker/monhero/pull/10499) | 1組のまとめ: #10486・#10489・#10490(枝をそのまま merge・更新履歴のぶつかりは両方残し)。main c71707ff(2組)を取り込み済み。CI 待ち・通ったら準備済み。最優先(窓口)【2026-12-22 10:59 検査係5: CI 全成功(build・site-compare・wide-checks 4本+まとめ)・手元457本OK・ja-wrap の画面の検査も0件・ミハリ不要。最優先(skill-motion が直る)】【10:59 マージ係5: 組(1組)。CI 6件と全体成功・main c71707ff を含む・merge で入れる】【11:00 マージ係5: main 541082d2411082ea67b8da17377d3e86d251560e】 |
 | karui-compare-scenes-1222 | カルイくん | claude/karui-compare-scenes | a0062ecfc48c59228125bca974601789b0463d8f | 2026-12-22 10:54 | 2026-12-22 10:54 | 準備済み | [#10498](https://github.com/aknkakykhk-maker/monhero/pull/10498) | 撮り比べの場面を5つ足す(道具だけ・遊ぶ物は変わらない)。CI必須は全部成功 |
 | judge-level-fill-20261222 | フメンくん(クロード・ビート部)・受け手はマージ係5 | claude/judge-level-fill-20261222 | d2feac9b2e951511370f50e86a6e552cf579d178 | 2026-12-22 10:54 | 2026-12-22 10:54 | 準備済み | 未作成 | 判定用Lv.の控えの補い(5曲)と検査。手元464本OK・gateはミハリ不要 |
+| karui-art-light-1222 | カルイくん | claude/karui-art-light | f04ed0d97c360cd5dca70d8d7c03f68f9a31c45b | 2026-12-22 11:02 | 2026-12-22 11:02 | 準備済み | [#10495](https://github.com/aknkakykhk-maker/monhero/pull/10495) | 絵の軽量化 −109MB(#10482+#10484 のまとめ)。CI必須は全部成功。main とぶつかり中なので、番が来たら取り込み直す |
 
 ## 12月22日朝の切り替えに備えた控え（コーデックス12）
 
