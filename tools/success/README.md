@@ -14,7 +14,6 @@
 - `success-act-crew-shoot.js` … トレーニングの演出に、いっしょにいた編成の子(友情タッグは金色)と助手が出るか。`SHOT_DIR=` で止め絵
 - `monsuc-fuse-check.js` … 合体(56-monsuc-fuse.jsx)の保存の順番・失敗で何も消えない・二重押し / `monsuc-fuse-browser-check.js [--shots]` … 合体の画面を本物のゲームで(止め絵 docs/progress/player-raise/shots/fuse-*.png)
 - `monsuc-rival-wish-check.js` … この育成のライバル(1人)と助手からのお願いの芯の検査(印なしの育成が変わらない・出る月は今と同じ・かなうと能力ポイント+10・途中の保存)。`monsuc-wish-sim.js` … お願いのかなう割合とごほうびの試算
-- `scene-paint.js` … 育成の庭の景色を、`scene-art.js` と同じ構図のまま細かく描きこんで作り直す(`images/success/scenes-hd/`・印 monsucGardenHd)
 - `build-script.js` … 台本(docs の正本)→ ゲームが読む `data/monhero-success-script-*.js`。`success-script-engine-check.js` が台本エンジンを見張る
 - `item-icons.js` … アイテムの絵を SVG で描いて PNG にする(元の SVG は `tools/art-sources/success/items/`)
 - `success-r3-shoot.js` … 回3の画面(大会・修行・引退・ゲームオーバー・保存枠へしまう)を本物のブラウザで開き、真っ白・はみ出し・エラー・「保存枠に1回だけ入る」を見る(`SHOT_DIR=<フォルダ>` で撮る)

@@ -255,8 +255,6 @@ const RELEASE_FLAGS = { speciesChallenge: SPECIES_CHALLENGE_PUBLIC_RELEASE, tact
   monsucLineageEvents: true, // 2026-12-09 社長「これで作る」→ 公開(r1209-001 ①・ミハリの確認のあと)
   // モンサクの描画の質(56-monsuc-polish.jsx・2026-12-22)。並びはそのままで、炎・光・影・枠と、横・背の低い縦の切れを直す。真にするのは社長の OK のあと
   monsucTrainPolish: false,
-  // モンサクの庭の景色を描き直した版(images/success/scenes-hd)にする。社長が選ぶまで偽
-  monsucGardenHd: false,
   // モンサクの1ターンの送りを軽くする(56-monsuc-flow.jsx・2026-12-22)。真にするのは社長の OK のあと
   monsucBeta4: false, // モンサクの大型アップデート(新しい見た目・ライバルとお願い・β4・新しい助手)をまとめて入れる印。下の monsuc* は、これが入なら入
   monsucTurnFlow: false,

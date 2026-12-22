@@ -38,6 +38,15 @@ function msxUiRulesMeasure() {
     if (b.querySelector('img, svg, canvas, [style*="background"]')) return null; // 絵・染め色の見本を持つ札は対象外
     if (!((b.innerText || '').replace(/\s+/g, '').length <= 4 || b.matches('.chip, .go, .msx-md-alt, .v-ft button, .v-ft span, .btn, .btn2, .btn3'))) return null;
     const R = b.getBoundingClientRect(); if (R.width > 260 && R.height > 70) return null;
+    // 印を ::before で描くボタン(新しい素材の data-ki)は、測るあいだだけ印を本物の部品に置き換え、その箱も数に入れる
+    // (字の箱だけでは印の分だけずれて見える。見積もりでなく置き換えるので、折り返し・すき間・マイナスの余白もそのまま入る)。印が描かれていなければ何もしない
+    const ki = b.matches('[data-ki]') ? b : b.querySelector('[data-ki]'); const ks = ki ? getComputedStyle(ki, '::before') : null; let probe = null;
+    if (ks && ks.content !== 'none' && ks.content !== 'normal' && ks.display !== 'none' && ks.position !== 'absolute') {
+      if (!document.querySelector('style[data-msx-probe-css]')) { const st = document.createElement('style'); st.setAttribute('data-msx-probe-css', ''); st.textContent = '[data-msx-probe]::before{content:none!important;display:none!important}'; document.head.appendChild(st); }
+      probe = document.createElement('i');
+      for (const k of ['display', 'width', 'height', 'min-height', 'margin-top', 'margin-right', 'margin-bottom', 'margin-left', 'vertical-align', 'position', 'left', 'top', 'right', 'bottom', 'transform', 'flex', 'order', 'align-self', 'box-sizing', 'float']) probe.style.setProperty(k, ks.getPropertyValue(k), 'important');
+      ki.setAttribute('data-msx-probe', ''); ki.insertBefore(probe, ki.firstChild);
+    }
     // 文字の箱だけを測る(角に重ねたバッジ・絶対配置の物は、中身の真ん中の対象にしない)
     const rs = []; const walk = document.createTreeWalker(b, NodeFilter.SHOW_TEXT);
     for (let n = walk.nextNode(); n; n = walk.nextNode()) {
@@ -46,14 +55,8 @@ function msxUiRulesMeasure() {
       if (abs) continue;
       const rg = document.createRange(); rg.selectNodeContents(n); rs.push(...[...rg.getClientRects()].filter((q) => q.width > 0 && q.height > 0));
     }
+    if (probe) { const q = probe.getBoundingClientRect(); if (rs.length && q.width > 0 && q.height > 0) rs.push(q); probe.remove(); ki.removeAttribute('data-msx-probe'); }
     if (!rs.length) return null;
-    // 印を ::before で描くボタン(新しい素材の data-ki)は、印の箱も数に入れて測る(字の箱だけでは印の分だけずれて見える)
-    const ki = b.matches('[data-ki]') ? b : b.querySelector('[data-ki]'); const ks = ki ? getComputedStyle(ki, '::before') : null;
-    if (ks && ks.content !== 'none' && ks.display !== 'none' && ks.position !== 'absolute') {
-      const px = (v) => parseFloat(v) || 0; const w = px(ks.width); const h = px(ks.height); const tl = Math.min(...rs.map((q) => q.left)); const tt = Math.min(...rs.map((q) => q.top)); const tb = Math.max(...rs.map((q) => q.bottom)); const tr = Math.max(...rs.map((q) => q.right));
-      const col = getComputedStyle(b).flexDirection === 'column' && /flex/.test(getComputedStyle(b).display);
-      rs.push(col ? { left: (tl + tr - w) / 2, right: (tl + tr + w) / 2, top: tt - px(ks.marginBottom) - h, bottom: tt - px(ks.marginBottom) } : { left: tl - px(ks.marginRight) - w, right: tl - px(ks.marginRight), top: (tt + tb - h) / 2, bottom: (tt + tb + h) / 2 });
-    }
     const L = Math.min(...rs.map((q) => q.left)); const Rr = Math.max(...rs.map((q) => q.right)); const T = Math.min(...rs.map((q) => q.top)); const B = Math.max(...rs.map((q) => q.bottom));
     const dx = (L + Rr) / 2 - (R.left + R.right) / 2; const dy = (T + B) / 2 - (R.top + R.bottom) / 2;
     return Math.abs(dx) >= 3 || Math.abs(dy) >= 3 ? `${(b.innerText || b.getAttribute('aria-label') || '').trim().replace(/\s+/g, ' ').slice(0, 10)}(横${Math.round(dx)}・縦${Math.round(dy)})` : null;
