@@ -81,8 +81,10 @@ const inPage = async () => {
     for (let t = 0; t < end; t += STEP) { watch.plates = 0; const left = R.platesLeft; s.draw(t); late += Math.max(0, watch.plates - (left - R.platesLeft)); frames++; if (t === shotsAt[k]) { const p = s.pixels(); diff += same(p, plainShots[k]); for (let i = 3; i < p.length; i += 4) if (p[i]) ink++; k++; } }
     watch.on = false; out.playPlates = late; out.fresh = watch.fresh; out.diff = diff; out.ink = ink; out.frames = frames; out.shots = k;
     // 演奏中に、見本の絵(ヘルプ・図鑑・助手のおしゃべり)を 2D で描く: 見本は描けて、演奏の絵は変わらない
-    { const c = ce.call(document, 'canvas'); c.width = 144; c.height = 112; const x = c.getContext('2d'); let ok = true; for (const k of ['TAP', 'HOLD', 'SLIDE']) { x.clearRect(0, 0, 144, 112); ok = R.drawSwatch(x, k, 144, 112) !== false && [...x.getImageData(0, 0, 144, 112).data].some(v => v > 0) && ok; }
-      out.swatch = ok; s.draw(shotsAt[2]); out.afterSwatch = same(s.pixels(), plainShots[2]); }
+    { const c = ce.call(document, 'canvas'); c.width = 144; c.height = 112; const x = c.getContext('2d'); let ok = true; for (const k of RHYTHM_NOTE_SWATCH_KINDS.map(q => q.id)) { x.clearRect(0, 0, 144, 112); ok = R.drawSwatch(x, k, 144, 112) !== false && [...x.getImageData(0, 0, 144, 112).data].some(v => v > 0) && ok; }
+      // 見本のあとに同じコマを描いたとき、絵を焼き直して GPU へ送り直していないか(texImage2D の回数)
+      const G = WebGLRenderingContext.prototype, up = G.texImage2D; let sent = 0; G.texImage2D = function (...a) { sent++; return up.apply(this, a); };
+      out.swatch = ok; s.draw(shotsAt[2]); G.texImage2D = up; out.resent = sent; out.afterSwatch = same(s.pixels(), plainShots[2]); }
     // 文脈を失って戻る: 板を焼き直して、同じ絵に戻る
     const gl = s.cv.getContext('webgl'), ext = gl && gl.getExtension('WEBGL_lose_context');
     if (ext) { ext.loseContext(); await raf(); await raf(); s.draw(shotsAt[1]); ext.restoreContext(); await new Promise(r => setTimeout(r, 120)); s.draw(shotsAt[1]); out.restored = same(s.pixels(), plainShots[1]); }
@@ -114,6 +116,7 @@ const inPage = async () => {
     check('板1枚ごとに canvas を作らない(1枚を使い回す)', r.bakeCanvases < 100, `準備で作った canvas ${r.bakeCanvases}枚(板は ${r.baked}枚)`);
     check('GPU へ渡し終えた絵の canvas を持ち続けない', r.heldMB < 1, `準備のあとも持っている canvas ${r.heldMB.toFixed(2)}MB`);
     check('演奏中に見本の絵を 2D で描いても、見本が描けて、演奏の絵は変わらない', r.swatch === true && r.afterSwatch === 0, `見本 ${r.swatch}・違う値 ${r.afterSwatch}`);
+    check('見本の絵を描いたあとも、演奏の絵を焼き直さない(その場の引っかかりが起きない)', r.resent === 0, `送り直した絵 ${r.resent}枚`);
     if (r.restored !== undefined) check('WebGL の文脈を失って戻っても、同じ絵に戻る', r.restored === 0, `違う値 ${r.restored}`);
     check('横: 始まりに焼く量に上限がある', r.wideLeft > 0 && r.wideStart < r.wideAll * .7, `全部で ${r.wideAll}枚 ${r.wideMB.toFixed(1)}MB のうち、始まりに ${r.wideStart}枚`);
     check('横: 残りは1コマ1枚まで・要る瞬間より前に焼き終わる', r.wideWorst <= 1 && r.wideLate <= 6 && r.wideEnd === 0, `1コマで最大 ${r.wideWorst}枚・間に合わなかった板 ${r.wideLate}枚・残り ${r.wideEnd}${process.argv.includes('--late') ? '\n  ' + r.lateList.join('\n  ') : ''}`);
