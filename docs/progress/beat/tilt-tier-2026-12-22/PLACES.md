@@ -21,7 +21,8 @@
 | フレンドの実績 | 自動(7行。受け取る側の上限は8行) | P`34-friends-api.jsx:757` |
 | 観戦 | 見ている人にも同じ動きを流す | P`77…:3781` |
 | 動きの型 | 曲ごとに2つ。表に無い曲は、譜面の細かさと速さから仮に決まる。新曲を足す時に1行書く | `common.txt` の `RHYTHM_SINGULARITY_SONG_TYPES` |
-| 背景 | 月蝕の絵の色違い8枚。曲の型の1枚だけ読む | `images/rhythm-look/eclipse-<型>.webp`・P`30…` の `RhythmMoonBackdrop` |
+| 背景 | 月蝕の1枚を、曲の前に型の色へ塗り替える(絵は増やさない) | `common.txt` の `RHYTHM_SINGULARITY_LOOKS`・`rhythmSingularityPaint`・P`30…` の `RhythmMoonBackdrop` |
+| 専用の見せ場 | 17曲。手で組んだ台本を、型の台本の上に重ねる | `RHYTHM_SINGULARITY_HAND`(道具にする時は `tools/mode/singularity/<曲>.json`) |
 | 「刃」の表示 | 演奏のあいだ main に `data-rhythm-view-wild="1"` を付ける | P`30-rhythm-play.jsx`(ダン)・P`30-rhythm-hud-look.jsx`(リッタイくん) |
 | 鑑賞 | 自動(クリア前でも選べる) | P`29…:1871` |
 | 助手とのセッション | 自動。上手さは HELL の値 | P`80-screen-rhythm-assistant-session.jsx:99`・P`33-rhythm-assistant-session.jsx:203` |
