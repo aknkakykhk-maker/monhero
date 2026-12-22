@@ -159,6 +159,7 @@
 | monsuc-act-fit-1222 | ソダテくん(窓口の指示でマージ係7が記入) | claude/monsuc-act-fit | 3457751cf017a131cda87e6d125114ccca22fec2 | 2026-12-22 15:54 | 2026-12-22 15:54 | 準備済み | [#10541](https://github.com/aknkakykhk-maker/monhero/pull/10541) | モンサクの友情タッグの切れの直し。社長は写真を見て「先に公開する」・ミハリ不要・手元の検査OK・CIはこれから |
 | split-heavy-1222 | シクミくん2 | claude/split-heavy-1222 | 1ebfdb7ffc46b05a3ac0572380772ec4692bd93f | 2026-12-22 16:03 | 2026-12-22 16:03 | 準備済み | [#10505](https://github.com/aknkakykhk-maker/monhero/pull/10505) | いちばん長い検査の小分けと、まとめた PR から原因の1本を抜く道具。CI全部成功・ミハリ不要・見た目の変更なし |
 | handover-line-1222 | シクミくん2 | claude/handover-line-1222 | 5727e0223c46a195da09207512d9b9c3a17f8828 | 2026-12-22 16:09 | 2026-12-22 16:09 | 準備済み | [#10542](https://github.com/aknkakykhk-maker/monhero/pull/10542) | 会話を替える目安・遅いgitの見張り・Blenderを1つの命令で入れる。CI全部成功・ミハリ不要・見た目の変更なし |
+| sumizumi-skip-ticket | スミズミくん(窓口の指示でマージ係7が記入) | claude/sumizumi-skip-ticket | 31ea9bef3f79bb5270aaffbef7213903cd6bad25 | 2026-12-22 16:14 | 2026-12-22 16:14 | 準備済み | 未作成 | 社長「公開する」・ミハリ2 OK。順番は home-fixes→screen-fixes→battle-words→skip-ticket。PR が要る時は窓口へ(スミズミくんを起こしてもらう) |
 
 ## 12月22日朝の切り替えに備えた控え（コーデックス12）
 
