@@ -331,12 +331,13 @@ ${rfLand('R [data-card-kit]{display:grid;grid-template-columns:minmax(0,1.1fr) m
 ${rgTiny('R [data-card-kit]>div:first-child{font-size:12px!important;letter-spacing:-.05em}R [data-card-top="starter"]>.mh-screen-head h2{font-size:16px;letter-spacing:-.04em}R [data-card-top="starter"] .mh-button-primary{padding-inline:4px;font-size:13px;letter-spacing:-.05em}')}
 /* 戦術カードの一覧: 送った時に上に残る種類の札の地 */
 ${RG}{--ct-bar:#0f1a2a}
-${rgTiny('R [data-card-tactics]>.mh-screen-head h2{font-size:13px;letter-spacing:-.05em}R [data-card-reg-step="custom"]>.mh-screen-head{flex-wrap:wrap}R [data-card-reg-step="custom"]>.mh-screen-head>div:first-of-type{flex-basis:108px}R [data-card-reg-step="custom"]>.mh-screen-head h2{font-size:16px}')}
+${rgTiny('R [data-card-tactics]>.mh-screen-head h2{font-size:13px;letter-spacing:-.05em}R [data-card-reg]>.mh-screen-head{flex-wrap:wrap}R [data-card-reg]>.mh-screen-head>div:first-of-type{flex-basis:108px}R [data-card-reg]>.mh-screen-head h2{font-size:16px}')}
 ${RG} .tcd-side{border-color:#3a516b;background:#0f1a2a}
 ${RG} [data-card-reg-row] .tcr b{letter-spacing:-.07em}
 @media(max-width:359px){${RG} [data-card-reg-row] .tcr b{font-size:10px;letter-spacing:-.1em}${RG} [data-card-reg-row] button:not(.tcr){min-width:34px}}
 /* デッキ登録の「戦い方」「登録」 */
 ${RG} [data-card-reg]>:not(.mh-screen-head) .mh-button:not(.mh-button-primary):not(.mh-screen-head .mh-button),${RG} [data-card-pvp="over"]>:not(.mh-screen-head) .mh-button:not(.mh-button-primary),${RG} [data-card-reg-mon-copy].mh-button{border:2px solid transparent;color:#fff6dc;background:${rfStone('#41607f', 150, 40)};box-shadow:0 0 0 1.5px #0a0d0c,0 3px 0 1.5px #131f2e;text-wrap:balance}
+${RG} [data-card-reg] .mh-button-primary{word-break:auto-phrase;text-wrap:balance}
 ${RG} [data-card-reg-row] button{min-width:38px;min-height:32px}
 ${RG} :is([data-card-reg-edit],[data-card-reg-aces-toggle]){min-height:44px;margin-block:-8px;padding-inline:6px}
 ${RG} [data-card-reg-smart]>div:first-child{flex-wrap:wrap;white-space:nowrap}
