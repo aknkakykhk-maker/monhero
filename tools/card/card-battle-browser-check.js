@@ -499,6 +499,8 @@ const shot = async (page, name) => { if (SHOT) { fs.mkdirSync(SHOT, { recursive:
           if (dragAttack === null) { dragTries += 1; if (dragTries >= 6) dragAttack = false; else { await page.getByRole('button', { name: '攻撃終わり → ガッツへ' }).click().catch(() => {}); } }
           continue;
         }
+        // 選びを外すために同じ札をもう一度押すと、2回タップで詳しい画面が開くことがある(本体の決まりどおり)。開いていたら閉じる
+        const closeDetail = async () => { if (await page.locator('[data-card-detail]').count()) { await page.locator('[data-card-detail]').click({ position: { x: 4, y: 4 } }).catch(() => {}); await page.waitForFunction(() => !document.querySelector('[data-card-detail]'), null, { timeout: 5000 }).catch(() => {}); } };
         for (const i of usable) {
           await page.locator(`[data-card-hand-card="${i}"]`).click();
           await page.waitForTimeout(150);
@@ -519,10 +521,11 @@ const shot = async (page, name) => { if (SHOT) { fs.mkdirSync(SHOT, { recursive:
           const use = page.getByRole('button', { name: '使う' });
           if (await use.count()) { await use.click(); acted = true; break; }
           await page.locator(`[data-card-hand-card="${i}"]`).click().catch(() => {});
+          await closeDetail(); // 閉じないと、次の札が詳しい画面の下になって30秒押せずに止まる(2026-12-23)
         }
         if (acted) { myActions += 1; await page.waitForTimeout(400); continue; }
         // 使えない札を2回続けて押すと、2回タップで詳しい画面が開く(本体の決まりどおり)。開いていたら閉じてから「攻撃おわり」を押す(2026-11-11)
-        if (await page.locator('[data-card-detail]').count()) { await page.locator('[data-card-detail]').click({ position: { x: 4, y: 4 } }).catch(() => {}); await page.waitForTimeout(250); }
+        await closeDetail();
         await page.getByRole('button', { name: '攻撃終わり → ガッツへ' }).click();
         continue;
       }
