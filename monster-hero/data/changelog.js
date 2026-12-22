@@ -35,7 +35,7 @@
 // 迷ったら「公開初日に遊ぶ人がこれを読んで意味が分かるか」で決める。
 const CHANGELOG = [
   {
-    date: "2026-12-23 00:12", type:'fix', group:'rhythm', title:'横画面で、「100 COMBO」の大きな文字が MARVELOUS などの文字に重ならないようになりました', status:'new',
+    date: "2026-12-23 00:12", type:'fix', group:'rhythm', title:'横画面で、「100 COMBO」と MARVELOUS の文字が重ならないようになりました', status:'new',
     items:[
       'モンヒロビートを横画面で遊ぶと、100コンボごとに出る大きな文字が MARVELOUS などの文字に重なって、どちらも読みにくくなっていました。',
     ],
