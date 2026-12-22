@@ -19947,7 +19947,7 @@ const rhythmBuildCanvasRenderer=()=>{
         touch();glowBegin();drawTick(tk,t,hitY-cssH*RHYTHM_SKY_LIFT.ratio*tk.skyHeight);glowEnd();count++;
       }
       for(let i=edgeRuns.length-1;i>=0;i--){touch();glowBegin();const on=drawEdgeRun(edgeRuns[i],now,hitY);glowEnd();if(on)count++;else edgeRuns.splice(i,1);}
-      if(light){count+=light.look.draw(now);light.pen.flush();if(count){ctx.globalAlpha=1;ctx.setTransform(dpr,0,0,dpr,0,0);}return count;}
+      if(light){count+=light.look.draw(now,lateSky);light.pen.flush();if(count){ctx.globalAlpha=1;ctx.setTransform(dpr,0,0,dpr,0,0);}return count;}
       for(let slot=0;slot<hitSlots.length;slot++){
         const hit=hitSlots[slot];if(!hit)continue;
         const elapsed=now-hit.start,t=elapsed/hit.ms,end=hit.plume?Math.max(hit.ms,HIT_PLUME_MS):hit.ms;
@@ -19983,7 +19983,8 @@ const rhythmBuildCanvasRenderer=()=>{
         const t=(now-tk.start)/RHYTHM_HOLD_TICK_MS;if(t<0||t>=1)continue;
         touch();glowBegin();drawTick(tk,t,hitY-cssH*RHYTHM_SKY_LIFT.ratio*tk.skyHeight);glowEnd();count++;
       }
-      for(let i=0;i<hitSlots.length;i++){
+      if(light){const n=light.look.drawSky(now);if(n){light.pen.flush();count+=n;}}
+      else for(let i=0;i<hitSlots.length;i++){
         const hit=hitSlots[i];if(!hit||!hit.sky||hit.big)continue;
         const elapsed=Math.max(0,now-hit.start);
         touch();glowBegin();drawEclipseHit(hit,elapsed/hit.ms,elapsed,2);ctx.globalAlpha=1;glowEnd();count++;
