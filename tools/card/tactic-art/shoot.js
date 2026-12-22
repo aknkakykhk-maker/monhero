@@ -119,9 +119,9 @@ const ROWS = [['foeBig', 'guardFirst.回避'], ['foeLife.30', 'cost.大技(4以�
           CARD_REG_COMBOS.map((x, i) => c('div', { key: i }, c('small', { style: { fontSize: 11, fontWeight: 700 } }, x.name), c(CardTacticPair, { db: CARD_BATTLE_DATA, row: { c: x.c, a: x.a } }))))); });
       await shot('regkit');
     }
-    if (only.includes('slots')) { // デッキ登録の「基本カード」の3枠(1枚目は入り・2枚目も入り・3枚目は鍵か空き)
+    if (only.includes('slots')) { // デッキ登録の「基本カード」の3枠(1枚目は入り・ほかは鍵。カードランク1で開いている数だけ入れる)
       await page.evaluate(() => { const rand = cardAiSeededRand('slots'); const D = { ...cardAiBuildDeck(CARD_BATTLE_DATA, 'mua', 'normal', rand), id: 'dA', name: 'デッキA' }; const col = {}; [...D.monsters, ...D.cards].forEach((n) => { col[n] = 9; }); const own = {}; CARD_TACTIC_CARDS.forEach((c) => { own[c.id] = 1; });
-        const fr = cardTacticNormalizeFrames({}); fr.base = ['tGuard', 'tBig', null]; localStorage.setItem('mh_card_tactics_v1', JSON.stringify({ ...cardNormalizeTactics(null), own, frames: fr, xp: 99999 }));
+        const fr = cardTacticNormalizeFrames({}); fr.base = ['tGuard', null, null]; localStorage.setItem('mh_card_tactics_v1', JSON.stringify({ ...cardNormalizeTactics(null), own, frames: fr, xp: 99999 }));
         __show(React.createElement(CardDeckRegister, { db: CARD_BATTLE_DATA, decks: { v: 1, active: 'dA', decks: [D] }, collection: col, onBack() {} }), false); });
       const T = (q) => page.locator(`#__t ${q}`); await T('[data-card-reg-deck="dA"]').click(); await T('[data-card-reg-next]').click(); await T('[data-card-reg-style="custom"]').click(); await T('[data-card-reg-base-slot="0"]').waitFor(); await T('[data-card-reg-base-slot="0"]').scrollIntoViewIfNeeded(); await shot('slots');
     }
