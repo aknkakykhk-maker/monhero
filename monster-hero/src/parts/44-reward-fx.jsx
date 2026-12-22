@@ -105,7 +105,7 @@ const rewardFxCss = () => `
 .rwf-plate{position:relative;padding:8px 18px;border:3px solid transparent;border-radius:12px;background:${rfStone('#3a5a4e', 90, 60)};box-shadow:0 0 0 1.5px #0a0d0c,0 4px 0 1.5px #3b2a12;${RF_CARVE}}
 .rwf-plate.gold{overflow:hidden;background:${rfStone('#e2b048', 20, 70)};color:#2f1b02;text-shadow:0 1px 0 #fff6;box-shadow:0 0 0 1.5px #0a0d0c,0 5px 0 1.5px #6b430f}
 /* うれしい */
-.rwf.happy{--s:min(290px,calc(var(--mh-vh,100vh)*.42));--g:color-mix(in srgb,var(--c,#ffc64a) 62%,#0000);z-index:90000}
+.rwf.happy{--s:min(290px,calc(var(--mh-vh)*.42));--g:color-mix(in srgb,var(--c,#ffc64a) 62%,#0000);z-index:90000}
 .rwf.happy>*:not(.rwf-veil){position:relative}
 .rwf.happy .rwf-disc{animation:rwfDrop .26s both}
 .rwf.happy .face{animation:rwfTurn .42s .32s cubic-bezier(.3,.7,.3,1) both}
@@ -118,12 +118,12 @@ const rewardFxCss = () => `
 .rwf.happy .who{inset:auto;right:-13%;bottom:-9%;width:52%;height:78%;object-fit:contain;object-position:50% 100%;filter:drop-shadow(0 6px 5px #000b);animation:rwfStand .3s .66s ease-out both}
 .rwf.happy.has-who .rwf-num{right:14%}
 .rwf.happy .gots{display:flex;width:100%;max-width:340px;flex-direction:column;align-items:center;gap:8px;margin-top:24px}
-.rwf.happy.many{--s:min(230px,calc(var(--mh-vh,100vh)*.27))}.rwf.happy.many .ttl{margin-bottom:12px}.rwf.happy.many .gots{flex:0 1 auto;min-height:0;gap:6px;margin-top:18px;padding:3px 3px 6px;overflow-y:auto}.rwf.happy.many .got{flex:none;padding:4px 12px}
+.rwf.happy.many{--s:min(230px,calc(var(--mh-vh)*.27))}.rwf.happy.many .ttl{margin-bottom:12px}.rwf.happy.many .gots{flex:0 1 auto;min-height:0;gap:6px;margin-top:18px;padding:3px 3px 6px;overflow-y:auto}.rwf.happy.many .got{flex:none;padding:4px 12px}
 .rwf.happy .got{font-size:16px;line-height:1.35;animation:rwfSlide .2s calc(.8s + var(--i)*.12s) both}
 .rwf.happy .got small{display:block;font-size:13px;color:#e9dfc4}
 .rwf.bye:not(.small){animation:rwfOff .2s both}
 /* 特別 */
-.rwf.special{--s:min(290px,calc(var(--mh-vh,100vh)*.34));--g:#ffc64aa8;z-index:90500}
+.rwf.special{--s:min(290px,calc(var(--mh-vh)*.34));--g:#ffc64aa8;z-index:90500}
 .rwf.special .rwf-veil{background:radial-gradient(80% 46% at 50% 38%,#2c5145,#08110e 90%),#08110e}
 .rwf.special .rwf-veil::after{content:"";position:absolute;inset:0;background:var(--rf-st,none) 0 0/300px;opacity:.7}
 .rwf.special>*:not(.rwf-veil){position:relative;flex:none}
@@ -168,9 +168,9 @@ const rewardFxCss = () => `
 .rwf.done:not(.calm) .mote{animation-duration:var(--t)!important;animation-delay:var(--d)!important}
 .rwf.calm .beam i{animation:none!important}
 ${rfLand(`R .rwf-slab{max-width:660px}R .rwf-rows{grid-template-columns:repeat(4,minmax(0,1fr))}R .rwf-rows.few{grid-template-columns:repeat(2,minmax(0,1fr))}R .rwf-rows.few[data-n="1"]{grid-template-columns:minmax(0,1fr)}R .rwf-row{min-height:54px}
-R .rwf.happy{--s:min(290px,calc(var(--mh-vh,100vh)*.62));display:grid;grid-template-columns:auto minmax(0,340px);column-gap:44px;justify-content:center;align-content:center}R .rwf.happy .rwf-disc{grid-row:1/3}R .rwf.happy .ttl{margin:0 0 14px;align-self:end}R .rwf.happy .gots{margin:0;align-self:start}
-R .rwf.special{--s:min(290px,calc(var(--mh-vh,100vh)*.56));display:grid;grid-template-columns:auto minmax(0,340px);column-gap:max(24px,calc(var(--s)*.3));grid-template-rows:1fr repeat(5,auto) 1fr;justify-content:center;align-content:center}R .rwf.special .stage{grid-row:1/8;width:var(--s);align-self:center}R .rwf.special .head{grid-row:2;grid-column:2;margin-top:0;min-width:0}R .rwf.special .head b{font-size:24px}R .rwf.special .open{grid-row:calc(3 + var(--i));grid-column:2}R .rwf.special .mhg-plate.mhg-plate{grid-row:6;grid-column:2}`, 520)}
-@media(orientation:portrait) and (max-height:640px){.rwf.special.two{--s:calc(var(--mh-vh,100vh)*.26)}.rwf.special.two .head{margin-top:16px;padding-block:4px}.rwf.special.two .open{margin-top:9px;padding-block:4px}.rwf.special.two .mhg-plate.mhg-plate{margin-top:12px}}
+R .rwf.happy{--s:min(290px,calc(var(--mh-vh)*.62));display:grid;grid-template-columns:auto minmax(0,340px);column-gap:44px;justify-content:center;align-content:center}R .rwf.happy .rwf-disc{grid-row:1/3}R .rwf.happy .ttl{margin:0 0 14px;align-self:end}R .rwf.happy .gots{margin:0;align-self:start}
+R .rwf.special{--s:min(290px,calc(var(--mh-vh)*.56));display:grid;grid-template-columns:auto minmax(0,340px);column-gap:max(24px,calc(var(--s)*.3));grid-template-rows:1fr repeat(5,auto) 1fr;justify-content:center;align-content:center}R .rwf.special .stage{grid-row:1/8;width:var(--s);align-self:center}R .rwf.special .head{grid-row:2;grid-column:2;margin-top:0;min-width:0}R .rwf.special .head b{font-size:24px}R .rwf.special .open{grid-row:calc(3 + var(--i));grid-column:2}R .rwf.special .mhg-plate.mhg-plate{grid-row:6;grid-column:2}`, 520)}
+@media(orientation:portrait) and (max-height:640px){.rwf.special.two{--s:calc(var(--mh-vh)*.26)}.rwf.special.two .head{margin-top:16px;padding-block:4px}.rwf.special.two .open{margin-top:9px;padding-block:4px}.rwf.special.two .mhg-plate.mhg-plate{margin-top:12px}}
 /* 初クリアの演出が全部を覆っている間は、下の結果画面(紙ふぶき・王冠・数字)を描かない。閉じれば出る */
 ${RF_X}:has([data-reward-first-clear]) [data-champion-screen]{visibility:hidden}
 @media(max-width:359px){.rwf-row{gap:6px;padding:6px}.rwf-row .pic{width:26px}.rwf-row b.long{font-size:14px}.rwf.special .head b{font-size:21px}.rwf.special .head{margin-top:20px}.rwf.special .open{margin-top:12px}}
@@ -200,11 +200,14 @@ ${RF_X} [data-alu-result-gains]>div{animation:rwfSet .16s .16s ease-out both}${R
 ${RF_X} [data-assistant-partner-fx]{background:var(--rf-st,none) 0 0/300px,#0a1512!important}
 ${RF_X} [data-assistant-partner-fx] :is([data-assistant-partner-choose],[data-assistant-partner-later]){min-height:52px;border:3px solid transparent!important;border-radius:12px;color:#fff6dc;background:${rfStone('#587568', 150, 40)}!important;box-shadow:0 0 0 1.5px #0a0d0c,0 4px 0 1.5px #3b2a12!important}
 ${RF_X} [data-assistant-partner-fx] [data-assistant-partner-choose]{color:#2f1b02!important;background:${rfStone('#e2b048', 20, 70)}!important;text-shadow:0 1px 0 #fff6}
-/* 起動時のログインボーナスの窓(外側と今日もらった物だけ。7日の一覧の中身には当てない) */
+${RF_X} [data-assistant-partner-fx] :is(.border-slate-700,[data-assistant-partner-line]){border:0!important;background:${RF_POLISH}!important;box-shadow:inset 0 2px 4px #000,0 0 0 1px #6f8a7e}
+${RF_X} [data-assistant-partner-fx] .border-slate-700{min-height:44px;font-size:13px}
+/* 起動時のログインボーナスの窓(外側・今日もらった物・これからの日の行の地。7日の一覧の並びと字には当てない) */
 ${RF_X} [data-login-bonus-popup].bg-slate-950{border:3px solid transparent;background:${rfStone('#3a5a4e', 40, 20)};box-shadow:0 0 0 1.5px #0a0d0c,0 5px 0 1.5px #3b2a12,0 16px 26px #000b;animation:rwfDrop .26s cubic-bezier(.3,.7,.3,1) both}
 ${RF_X} [data-login-bonus-popup]>div:first-child{border-color:#e0ad45;background:${rfStone('#2f5247', 60, 0, '#0000')}}
 ${RF_X} [data-login-bonus-popup]>div:nth-child(2)>div{border:0;background:${RF_POLISH};box-shadow:inset 0 2px 4px #000,0 0 0 1px #6f8a7e;animation:rwfSet .16s .2s ease-out both}
 ${RF_X} [data-login-bonus-popup]>div:nth-child(2)>div+div{animation-delay:.26s}${RF_X} [data-login-bonus-popup]>div:nth-child(2)>div+div+div{animation-delay:.32s}
+${RF_X} [data-login-bonus-popup] [data-login-bonus-phase="next"]{border-color:#47574f;background:${RF_POLISH};box-shadow:inset 0 2px 4px #000}
 @media(prefers-reduced-motion:reduce){${RF_X} [data-login-bonus-popup],${RF_X} [data-login-bonus-popup]>div:nth-child(2)>div{animation:none!important}}
 /* 上がる値の札・カード(44-growth-fx.jsx)も石に */
 ${RF_X} .mh-gfx-chip.mh-gfx-chip{border:2px solid transparent;background:${rfStone('#2f4d43', 30, 0)};box-shadow:0 0 0 1.5px #0a0d0c,0 4px 6px #0009}
