@@ -2,7 +2,7 @@
 // タクティクスプロの戦闘画面(新画面・2×2)を、スマホ縦の 320×568 と 390×844 で開いて「読めるか・押せるか」を測る(2026-12-07 台帳 r1207-002 追記4・追跡表 r1207-011)。
 //   node tools/battle/tactics-mobile-layout-check.js [--shots <フォルダ>]
 //
-// 場面: (a) 味方4体 + 手札5枚 + 敵の連撃の予告 / (b) 札を1枚選んだ直後 / (c) 助手の案内(EXの初回案内)が出ているあいだ
+// 場面: (a) 味方4体 + 手札5枚 + 敵の連撃の予告 / (b) 札を1枚選んだ直後 / (r) 右寄りの札を選んだ直後 / (c) 助手の案内(EXの初回案内)が出ているあいだ
 //       (e) 札を置いて合計DMG の内訳を開いたところ / (d) 全員のガッツが少ない(使えない札に「ゴーレム ⚡35不足」の帯)
 //   WAVE 1 は勇者モン1体なので、開いたあとに画面の状態(React の state)だけを差し替えて4体・連撃の予告にする。ゲームのコードは変えない。
 // 測ること(どれか1つでも外れたら NG):
@@ -139,6 +139,17 @@ const measure = () => {
       for (const sc of ['c', 'a', 'b', 'e', 'd']) {
         if (sc === 'c' && !intro) { console.log(`--: ${w}×${h} (c) 助手の案内が出ていない(初回だけの案内)`); continue; }
         if (sc === 'a' && intro) { await page.locator('[aria-label="この案内を閉じる"]').first().click().catch(() => {}); await page.waitForTimeout(400); }
+        if (sc === 'b') {
+          // 選んで持ち上がったカードが「行動確定」に重なるのは、右寄りのカードだけ。手札は抽選なので、右端の使えるカードを毎回選んで測る(2026-12-22)
+          const right = await page.evaluate(() => { const c = [...document.querySelectorAll('[data-hand-card]')]; for (let i = c.length - 1; i > 2; i--) if (c[i].dataset.cardUsable === 'true') return i; return -1; });
+          if (right < 0) console.log(`--: ${w}×${h} (r) 右寄りに使えるカードが無い`);
+          else {
+            await page.locator(`[data-hand-card="${right}"]`).click({ force: true }).catch(() => {}); await page.waitForTimeout(900);
+            const mr = await page.evaluate(measure);
+            check(`${w}×${h} (r) 右寄りのカード(${right + 1}枚目)を選んでも重なり・見切れなし`, mr.problems.length === 0, mr.problems.slice(0, 6).join(' / '));
+            await page.locator(`[data-hand-card="${right}"]`).click({ force: true }).catch(() => {}); await page.waitForTimeout(900);
+          }
+        }
         if (sc === 'b') { await page.locator('[data-hand-card="0"]').click({ force: true }).catch(() => {}); await page.waitForTimeout(600); }
         if (sc === 'e') {
           // (b) で選んだ札を置ける枠へ置き、合計DMG を押して内訳を開く
