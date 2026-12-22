@@ -19660,7 +19660,7 @@ const rhythmBuildCanvasRenderer=()=>{
         let n=0;const P=strikeTrace,add=(x,y,w)=>{if(n<64){P[n*3]=x;P[n*3+1]=y;P[n*3+2]=w;n++;}},last=band?band[band.length-1]:null,y0=band?last.y:quads[0].y0,far=y0-Math.max(120,y0*.72);
         if(band)for(let i=band.length-1;i>=0;i--){const p=band[i];add((p.left+p.right)/2,p.y,p.right-p.left);if(p.y<=far)break;}
         else for(const q of quads){if(!n)add((q.l0+q.r0)/2,q.y0,q.r0-q.l0);add((q.l1+q.r1)/2,q.y1,q.r1-q.l1);if(q.y1<=far)break;}
-        strikeFrame(RHYTHM_JUDGMENT_LINE_Y.ratio*cssH);strike.look.trace(P,n,rhythmNoteIsNodeBand(note)?'NODE':rhythmNoteIsSlide(note)?'SLIDE':'HOLD',o.alpha,frameNow);strike.pen.flush();return;
+        strikeFrame(RHYTHM_JUDGMENT_LINE_Y.ratio*cssH);strike.look.trace(P,n,rhythmNoteIsNodeBand(note)?'NODE':rhythmNoteIsSlide(note)?'SLIDE':'HOLD',o.alpha,frameNow);return;// 送るのは、すぐあとの押さえている光(drawHoldSpark)といっしょ
       }
       let bottom,stop,firstX,firstW;
       ctx.beginPath();
@@ -19781,6 +19781,7 @@ const rhythmBuildCanvasRenderer=()=>{
       // 押さえている最中の光は粒の下に敷く(粒の形は隠さない)。演出量「最小」では出さない
       // 指が帯から外れている間(slideOff)は出さない(2026-11-02 社長「外れても光が出ていて押せているように見える」)
       if(o.pressed&&!o.slideOff&&!o.failed&&o.pop===null&&effect!=='MINIMAL'&&!(eclipse&&trackOn&&note._trackOff))drawHoldSpark(note,geo,o);
+      if(strike)strike.pen.flush();// なぞる光だけの時も、ここで送る(たまっていなければ何もしない)
       // 空中のノーツも、既定(plate)ではふつうの板(drawHead)で描く。旧スタイルは drawSkyTap(箱・星など)
       const skyPlate=!!(geo.skyShadow&&!isSlide&&geo.head&&isSkyPlate(note));
       // 案Z: 空中のタップ/フリックは半透明のガラスの箱(叩いて弾けるとき=popのときだけ従来の頭で描く)
