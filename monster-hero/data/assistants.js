@@ -972,6 +972,11 @@ const assistantFullBodyImageOf = (name, expression = 'happy') => {
   const dir = ASSISTANT_FULLBODY_VIEW.has(name) ? 'fullbody-view' : 'fullbody';
   return assistantArtFile(`images/assistant/${dir}/${name}${Array.isArray(exprs) && exprs.includes(expression) ? `__${expression}` : ''}.png`);
 };
+// HOME の入口・お知らせ・助手ライフの家で決まって使う絵(2026-12-22 ホーム刷新)。着替えても替えない、ふだんの服の絵
+const ASSISTANT_ENTRY_ART = Object.freeze({
+  sorashido: assistantFullBodyImageOf('sorashido', ''), // 画面用の縮小版(fullbody-view)。原本 fullbody/ をじかに書かない(公開物から外れる)
+  momosukeFace: 'images/assistant/face/momosuke_normal.PNG', draFace: 'images/assistant/face/dra_normal.PNG',
+});
 // その助手が(いま着ている服で)全身画を持っていれば絵の置き場所を返す。服の全身画が無いときは null(今の立ち絵へ)
 const assistantFullBodyImage = (who, expression = 'happy') => {
   if (!who || !who.id) return null;
@@ -18941,45 +18946,45 @@ const BEAT_QUEST_STORY_BG_CH9 = Object.freeze({
   '<mist_castle・仮>': 'bq9_castle',
 });
 const BEAT_QUEST_STORY_BG_CH10 = Object.freeze({
-  '<night_gate・仮>': 'bq_field_gate',
-  '<night_garden・仮>': 'bq2_fog_bridge',
-  '<night_inn・仮>': 'bq2_inn_room_night',
-  '<night_stable・仮>': 'bq3_storehouse',
-  '<night_hall・仮>': 'bq_castle_hall',
-  '<night_load・仮>': 'bq2_inn_room_night',
-  '<night_frame・仮>': 'bq2_library',
-  '<night_platform・仮>': 'bq_castle_cellar',
-  '<night_parlor・仮>': 'bq2_inn_room_night',
-  '<night_knight・仮>': 'bq_castle_hall',
-  '<night_star・仮>': 'bq_village_night',
-  '<night_back・仮>': 'bq_castle_cellar',
-  '<night_watch・仮>': 'bq2_lighthouse_night',
-  '<night_dawn・仮>': 'bq2_breakwater_dawn',
+  '<night_gate・仮>': 'bq10_gate',
+  '<night_star・仮>': 'bq10_star',
+  '<night_garden・仮>': 'bq10_garden',
+  '<night_inn・仮>': 'bq10_inn',
+  '<night_stable・仮>': 'bq10_stable',
+  '<night_hall・仮>': 'bq10_hall',
+  '<night_load・仮>': 'bq10_load',
+  '<night_back・仮>': 'bq10_back',
+  '<night_frame・仮>': 'bq10_frame',
+  '<night_platform・仮>': 'bq10_platform',
+  '<night_parlor・仮>': 'bq10_parlor',
+  '<night_watch・仮>': 'bq10_watch',
+  '<night_knight・仮>': 'bq10_knight',
+  '<night_dawn・仮>': 'bq10_dawn',
 });
 const BEAT_QUEST_STORY_BG_CH11 = Object.freeze({
-  '<tower_ladder・仮>': 'bq_watchtower',
-  '<tower_practice・仮>': 'bq_castle_hall',
-  '<tower_inn・仮>': 'bq2_harbor_inn',
-  '<tower_lift・仮>': 'bq2_pier',
-  '<tower_store・仮>': 'bq3_storehouse',
-  '<tower_bench・仮>': 'bq_village_night',
-  '<tower_desk・仮>': 'bq2_library',
-  '<tower_core・仮>': 'bq_castle_cellar',
-  '<tower_square・仮>': 'bq3_bell_town',
-  '<tower_summit・仮>': 'bq0_bell_tower',
+  '<tower_ladder・仮>': 'bq11_ladder',
+  '<tower_practice・仮>': 'bq11_practice',
+  '<tower_inn・仮>': 'bq11_inn',
+  '<tower_lift・仮>': 'bq11_lift',
+  '<tower_store・仮>': 'bq11_store',
+  '<tower_bench・仮>': 'bq11_bench',
+  '<tower_desk・仮>': 'bq11_desk',
+  '<tower_core・仮>': 'bq11_core',
+  '<tower_square・仮>': 'bq11_square',
+  '<tower_summit・仮>': 'bq11_summit',
 });
 const BEAT_QUEST_STORY_BG_CH12 = Object.freeze({
-  '<sky_stair・仮>': 'bq2_breakwater_dawn',
-  '<sky_shelf・仮>': 'bq2_library',
-  '<sky_window・仮>': 'bq2_inn_room_night',
-  '<sky_bridge・仮>': 'bq2_fog_bridge',
-  '<sky_wall・仮>': 'bq_great_rock',
-  '<sky_return・仮>': 'bq_town_shop',
-  '<sky_seats・仮>': 'bq_castle_hall',
-  '<sky_lights・仮>': 'bq2_undersea_passage',
-  '<sky_wings・仮>': 'bq_castle_cellar',
-  '<sky_stage・仮>': 'bq2_undersea_hall',
-  '<sky_release・仮>': 'bq2_harbor_clear',
+  '<sky_stair・仮>': 'bq12_stair',
+  '<sky_shelf・仮>': 'bq12_shelf',
+  '<sky_window・仮>': 'bq12_window',
+  '<sky_bridge・仮>': 'bq12_bridge',
+  '<sky_wall・仮>': 'bq12_wall',
+  '<sky_return・仮>': 'bq12_return',
+  '<sky_seats・仮>': 'bq12_seats',
+  '<sky_lights・仮>': 'bq12_lights',
+  '<sky_wings・仮>': 'bq12_wings',
+  '<sky_stage・仮>': 'bq12_stage',
+  '<sky_release・仮>': 'bq12_release',
   '<sky_bell・仮>': 'bq0_bell_tower',
   '<sky_door・仮>': 'bq0_birthday_door',
 });
@@ -19008,7 +19013,7 @@ const BEAT_QUEST_STORY_BG = Object.freeze({
   '<chest_storehouse・仮>': 'bq3_storehouse',
 });
 // 章の台本の背景名で照合する。複数の場面で同じ仮絵を使うため、絵の名前では区別しない。
-const BEAT_QUEST_STORY_BG_STANDIN = Object.freeze([...Object.keys(BEAT_QUEST_STORY_BG_CH10), ...Object.keys(BEAT_QUEST_STORY_BG_CH11), ...Object.keys(BEAT_QUEST_STORY_BG_CH12)]);
+const BEAT_QUEST_STORY_BG_STANDIN = Object.freeze([]);
 // 台本に背景の行が無いが、場所が替わる所(第1話のボスの前 = 城の地下)
 //   第2章: 台本に背景の行が無いが場所が替わる所(宿屋・寄り道・仲間の話・ボスの前)。前の場面の背景を引き継がないよう、替わる所はみな書く
 const BEAT_QUEST_STORY_PART_BG = Object.freeze({ 1: Object.freeze({ boss: 'bq_castle_cellar' }),

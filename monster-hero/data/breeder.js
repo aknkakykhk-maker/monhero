@@ -178,9 +178,44 @@ const STORY_BG_BQ9_DOOR = "images/story-bg/bq9_bg_door.webp?v=5127a6a38cae";
 const STORY_BG_BQ9_STONE = "images/story-bg/bq9_bg_stone.webp?v=8b68d4df5df9";
 const STORY_BG_BQ9_STAND = "images/story-bg/bq9_bg_stand.webp?v=90559fcace70";
 const STORY_BG_BQ9_GARDEN = "images/story-bg/bq9_bg_garden.webp?v=159bf3c11de0";
-const STORY_BG_BQ9_STAGE = "images/story-bg/bq9_bg_stage.webp?v=4369d349032d";
+const STORY_BG_BQ9_STAGE = "images/story-bg/bq9_bg_stage.webp?v=1bbb1ec337dc";
 const STORY_BG_BQ9_DAWN = "images/story-bg/bq9_bg_dawn.webp?v=c8d4af116607";
 const STORY_BG_BQ9_CASTLE = "images/story-bg/bq9_bg_castle.webp?v=bbe5467c14d8";
+const STORY_BG_BQ10_GATE = "images/story-bg/bq10_bg_gate.webp?v=89134b2d53f6";
+const STORY_BG_BQ10_STAR = "images/story-bg/bq10_bg_star.webp?v=3f7c685bfa62";
+const STORY_BG_BQ10_GARDEN = "images/story-bg/bq10_bg_garden.webp?v=71fe64506c01";
+const STORY_BG_BQ10_INN = "images/story-bg/bq10_bg_inn.webp?v=63438d411494";
+const STORY_BG_BQ10_STABLE = "images/story-bg/bq10_bg_stable.webp?v=b29382076542";
+const STORY_BG_BQ10_HALL = "images/story-bg/bq10_bg_hall.webp?v=ed0e88724930";
+const STORY_BG_BQ10_LOAD = "images/story-bg/bq10_bg_load.webp?v=b58e4c6680b6";
+const STORY_BG_BQ10_BACK = "images/story-bg/bq10_bg_back.webp?v=018c39cda4f3";
+const STORY_BG_BQ10_FRAME = "images/story-bg/bq10_bg_frame.webp?v=31cdb89e4ed7";
+const STORY_BG_BQ10_PLATFORM = "images/story-bg/bq10_bg_platform.webp?v=cf5d3f495a5f";
+const STORY_BG_BQ10_PARLOR = "images/story-bg/bq10_bg_parlor.webp?v=93b16d57e112";
+const STORY_BG_BQ10_WATCH = "images/story-bg/bq10_bg_watch.webp?v=b7559c27922f";
+const STORY_BG_BQ10_KNIGHT = "images/story-bg/bq10_bg_knight.webp?v=9f3566de7198";
+const STORY_BG_BQ10_DAWN = "images/story-bg/bq10_bg_dawn.webp?v=15d586771e31";
+const STORY_BG_BQ11_LADDER = "images/story-bg/bq11_bg_ladder.webp?v=1d714ffb3e22";
+const STORY_BG_BQ11_PRACTICE = "images/story-bg/bq11_bg_practice.webp?v=947abe1d632a";
+const STORY_BG_BQ11_INN = "images/story-bg/bq11_bg_inn.webp?v=fdfec3fe984d";
+const STORY_BG_BQ11_LIFT = "images/story-bg/bq11_bg_lift.webp?v=f4670f0e0608";
+const STORY_BG_BQ11_STORE = "images/story-bg/bq11_bg_store.webp?v=e67a749847ef";
+const STORY_BG_BQ11_BENCH = "images/story-bg/bq11_bg_bench.webp?v=aa4036c56edb";
+const STORY_BG_BQ11_DESK = "images/story-bg/bq11_bg_desk.webp?v=4403f790a5de";
+const STORY_BG_BQ11_CORE = "images/story-bg/bq11_bg_core.webp?v=7cb2e4125df5";
+const STORY_BG_BQ11_SQUARE = "images/story-bg/bq11_bg_square.webp?v=3d54e58b1dcd";
+const STORY_BG_BQ11_SUMMIT = "images/story-bg/bq11_bg_summit.webp?v=538c6dd3e7f5";
+const STORY_BG_BQ12_STAIR = "images/story-bg/bq12_bg_stair.webp?v=e64ab0bbae28";
+const STORY_BG_BQ12_SHELF = "images/story-bg/bq12_bg_shelf.webp?v=e32c4d552b27";
+const STORY_BG_BQ12_WINDOW = "images/story-bg/bq12_bg_window.webp?v=5ee7dfe4051a";
+const STORY_BG_BQ12_BRIDGE = "images/story-bg/bq12_bg_bridge.webp?v=2df2cdcd4e9e";
+const STORY_BG_BQ12_WALL = "images/story-bg/bq12_bg_wall.webp?v=9d91d452683e";
+const STORY_BG_BQ12_RETURN = "images/story-bg/bq12_bg_return.webp?v=710dcc08894b";
+const STORY_BG_BQ12_SEATS = "images/story-bg/bq12_bg_seats.webp?v=5a0144989201";
+const STORY_BG_BQ12_LIGHTS = "images/story-bg/bq12_bg_lights.webp?v=5c89cce57678";
+const STORY_BG_BQ12_WINGS = "images/story-bg/bq12_bg_wings.webp?v=bd5832767b70";
+const STORY_BG_BQ12_STAGE = "images/story-bg/bq12_bg_stage.webp?v=c505608d13f4";
+const STORY_BG_BQ12_RELEASE = "images/story-bg/bq12_bg_release.webp?v=8efd6f65c061";
 const STORY_SCENE_IMAGES = Object.freeze({
   bq0_town_morning: STORY_BG_BQ0_TOWN_MORNING,
   bq0_bell_tower: STORY_BG_BQ0_BELL_TOWER,
@@ -320,6 +355,41 @@ const STORY_SCENE_IMAGES = Object.freeze({
   bq9_stage: STORY_BG_BQ9_STAGE,
   bq9_dawn: STORY_BG_BQ9_DAWN,
   bq9_castle: STORY_BG_BQ9_CASTLE,
+  bq10_gate: STORY_BG_BQ10_GATE,
+  bq10_star: STORY_BG_BQ10_STAR,
+  bq10_garden: STORY_BG_BQ10_GARDEN,
+  bq10_inn: STORY_BG_BQ10_INN,
+  bq10_stable: STORY_BG_BQ10_STABLE,
+  bq10_hall: STORY_BG_BQ10_HALL,
+  bq10_load: STORY_BG_BQ10_LOAD,
+  bq10_back: STORY_BG_BQ10_BACK,
+  bq10_frame: STORY_BG_BQ10_FRAME,
+  bq10_platform: STORY_BG_BQ10_PLATFORM,
+  bq10_parlor: STORY_BG_BQ10_PARLOR,
+  bq10_watch: STORY_BG_BQ10_WATCH,
+  bq10_knight: STORY_BG_BQ10_KNIGHT,
+  bq10_dawn: STORY_BG_BQ10_DAWN,
+  bq11_ladder: STORY_BG_BQ11_LADDER,
+  bq11_practice: STORY_BG_BQ11_PRACTICE,
+  bq11_inn: STORY_BG_BQ11_INN,
+  bq11_lift: STORY_BG_BQ11_LIFT,
+  bq11_store: STORY_BG_BQ11_STORE,
+  bq11_bench: STORY_BG_BQ11_BENCH,
+  bq11_desk: STORY_BG_BQ11_DESK,
+  bq11_core: STORY_BG_BQ11_CORE,
+  bq11_square: STORY_BG_BQ11_SQUARE,
+  bq11_summit: STORY_BG_BQ11_SUMMIT,
+  bq12_stair: STORY_BG_BQ12_STAIR,
+  bq12_shelf: STORY_BG_BQ12_SHELF,
+  bq12_window: STORY_BG_BQ12_WINDOW,
+  bq12_bridge: STORY_BG_BQ12_BRIDGE,
+  bq12_wall: STORY_BG_BQ12_WALL,
+  bq12_return: STORY_BG_BQ12_RETURN,
+  bq12_seats: STORY_BG_BQ12_SEATS,
+  bq12_lights: STORY_BG_BQ12_LIGHTS,
+  bq12_wings: STORY_BG_BQ12_WINGS,
+  bq12_stage: STORY_BG_BQ12_STAGE,
+  bq12_release: STORY_BG_BQ12_RELEASE,
   bq3_beach: STORY_BG_BQ3_BEACH,
   bq3_grove: STORY_BG_BQ3_GROVE,
   bq3_bell_town: STORY_BG_BQ3_BELL_TOWN,

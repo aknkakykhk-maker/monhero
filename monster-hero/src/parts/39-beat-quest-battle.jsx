@@ -2825,7 +2825,7 @@ body:has([data-bq-scene-wait="over"]) :is(.mhbq-coach-ring,.mhbq-coach-bubble){v
 .mhqs.bqp .hero.m-dash{animation-name:mhqsEnter,bqpDash}
 .mhqs.bqp .hero.m-jump{animation-name:mhqsEnter,bqpJump}
 @keyframes bqpDash{0%{transform:none}22%{transform:translate(-5%,3%) rotate(-4deg)}48%{transform:translate(34%,-34%) scale(.72) rotate(7deg)}70%{transform:translate(28%,-28%) scale(.76)}100%{transform:none}}
-@keyframes bqpJump{0%{transform:none}15%{transform:translateY(4%) scale(1.06,.92)}50%{transform:translate(26%,-58%) rotate(-10deg) scale(.78)}80%{transform:translate(30%,-24%) scale(.8,.66)}100%{transform:none}}
+@keyframes bqpJump{0%{transform:none}15%{transform:translateY(4%) scale(1.06,.92)}50%{transform:translate(26%,-58%) rotate(-10deg) scale(.8)}80%{transform:translate(30%,-24%) scale(.8,.66)}100%{transform:none}}
 .mhqs.bqp .band{left:0;right:auto;top:calc(8px + var(--mh-sa-top,0px));max-width:94cqw;padding:7px 26px 7px 14px;border:0 solid transparent;border-radius:0;background:none;border-image:url('images/ui/beat-quest-battle/battle-prediction.png') 24 fill / 12px / 0 stretch;font-family:var(--bq-serif);font-size:16px;color:#fff3d6}
 .mhqs.bqp.mhqs-foe .band{border-image-source:url('images/ui/beat-quest-battle/battle-threat.png')}
 .mhqs.bqp .band .fin{display:none}
