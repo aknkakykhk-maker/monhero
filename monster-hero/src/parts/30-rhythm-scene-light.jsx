@@ -34,7 +34,7 @@ const rhythmCreateSceneLight=pen=>{
   const out=u=>1-(1-u)*(1-u)*(1-u),clamp=v=>v<0?0:v>1?1:v;
   const rnd=(s,i)=>{let t=(s+Math.imul(i+1,0x6D2B79F5))|0;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return ((t^(t>>>14))>>>0)/4294967296;};
   // 粒ごとに変わらない乱数は、先に計算しておく。道の縁の色(左 = 水色・右 = 桃)と、サビの金・月の白
-  const RV=[3,7,11,13].map(k=>Float32Array.from({length:28},(_,i)=>rnd(k,i))),L=rhythmLightInk('#6fe3ff','#1b7bff'),R=rhythmLightInk('#ff9be0','#c33bd8'),GOLD=rhythmLightInk('#ffe08a','#ff9a2e'),MOON=rhythmLightInk('#d7e6ff','#6f8dff');
+  const RV=[3,7,11,13].map(k=>Float32Array.from({length:28},(_,i)=>rnd(k,i))),L=rhythmLightInk('#6fe3ff','#1b7bff'),R=rhythmLightInk('#ff9be0','#c33bd8'),GOLD=rhythmLightInk('#ffe08a','#ff9a2e'),MOON=rhythmLightInk('#d7e6ff','#6f8dff'),WAVE=rhythmLightInk('#ffc23d','#ff8a12');
   let W=0,H=0,line=0,k=1,E=null;
   const edge=(o,y)=>E[o]+(E[o+2]-E[o])*(y-E[o+1])/((E[o+3]-E[o+1])||1),xl=y=>edge(0,y),xr=y=>edge(4,y);
   // 縁に沿った短い光。p0〜p1 は奥 0 → 手前 1(遠近に合わせて、手前ほど速い)
@@ -67,9 +67,10 @@ const rhythmCreateSceneLight=pen=>{
       for(let i=0;i<24;i++){const side=i%2?1:-1,c=t/(2100+900*RV[0][i])+RV[1][i],v=c-Math.floor(c),q=rnd(Math.floor(c)*31+i,i),y=line*(1.02-.86*v),z=(2.8+4*RV[2][i])*k*(.8+.45*b),x=outside(side,q,y)+Math.sin(t/700+i)*6*k,a=Math.sin(Math.PI*v)*g;
         pen.ink(i%3===0?GOLD:side<0?L:R);if(i%3===0)pen.star(x,y,z*2.2,z*2.6,a*(.65+.35*Math.sin(t/130+i*2)));else pen.dot(1,x,y,z,z*1.25,a*.95);}
       // 入る時の1回だけ: 金の波が、奥から手前へ道を横切る(ノーツより下・うすく)。線に着いたら、線に沿ってほどける
-      if(s.since>=0&&s.since<760){const e=s.since/400;pen.ink(GOLD);
-        if(e<1){const at=u=>H*(.1+(line/H-.1)*Math.pow(clamp(u),1.9)),y=at(e),th=(2+7.5*e)*k,y2=at(e-.2),q=e<.12?e/.12:1;pen.begin(3);pen.row(xl(y2),y2,xr(y2),y2,0);pen.row(xl(y),y,xr(y),y,.2*q);pen.begin(1);pen.row(xl(y),y-th,xl(y),y+th,.3*q);pen.row(xr(y),y-th,xr(y),y+th,.3*q);const m=(xl(y)+xr(y))/2;pen.lens(1,m,y,(xr(y)-xl(y))*.5,th,1,0,.5*q);}
-        else{const v=(s.since-400)/360,m=(xl(line)+xr(line))/2,w=xr(line)-xl(line);pen.lens(0,m,line,w*(.5+.24*out(v)),(9-5*v)*k,1,0,(1-v)*.9*g);pen.dot(2,m,line,w*(.5+.2*v),(24-8*v)*k,(1-v)*.5*g);}}
+      if(s.since>=0&&s.since<760){const e=s.since/400;pen.ink(WAVE);
+        if(e<1){const at=u=>H*(.1+(line/H-.1)*Math.pow(clamp(u),1.9)),y=at(e),th=(4+11*e)*k,y2=at(e-.22),q=e<.12?e/.12:1,m=(xl(y)+xr(y))/2,w=(xr(y)-xl(y))/2;pen.begin(3);pen.row(xl(y2),y2,xr(y2),y2,0);pen.row(xl(y),y,xr(y),y,.26*q);
+          pen.begin(2);pen.row(m-w,y-th,m-w,y+th,.4*q);pen.row(m,y-th,m,y+th,.6*q);pen.row(m+w,y-th,m+w,y+th,.4*q);pen.ink(GOLD);pen.lens(1,m,y,w,1.2+1.4*e,1,0,.4*q);}
+        else{const v=(s.since-400)/360,m=(xl(line)+xr(line))/2,w=xr(line)-xl(line);pen.lens(2,m,line,w*(.5+.24*out(v)),(15-8*v)*k,1,0,(1-v)*g);pen.dot(2,m,line,w*(.5+.2*v),(28-10*v)*k,(1-v)*.6*g);}}
       // 入る時: 判定線の両はしから、粒がいっせいに吹き上がる
       if(s.since>=0&&s.since<900)for(let i=0;i<26;i++){const side=i%2?1:-1,w=clamp((s.since-60*RV[3][i])/(560+300*RV[2][i]));if(!(w>0&&w<1))continue;const x=(side<0?xl(line):xr(line))+side*(RV[0][i]*46-6)*k,y=line-(40+390*RV[1][i])*k*out(w),z=(4.4+4.6*RV[3][i])*k*(1-.55*w);pen.ink(i%3?GOLD:MOON);if(i%3===0)pen.star(x,y,z*2.3,z*3,(1-w)*g);else pen.dot(1,x,y,z,z*1.5,Math.pow(1-w,.7)*g);}
     },
