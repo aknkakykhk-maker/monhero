@@ -1065,7 +1065,7 @@ const BeatQuestGearDetail = ({ st, it, m, gc = null, gcByUid = null, onClose, on
 const useBeatQuestForgeSe = (st, uid, plus) => {
   const n = (st.forge && st.forge.n) || 0;
   const v = React.useRef({ n, down: false, count: 0, rest: false });
-  const play = (name) => { if (typeof SeKit !== 'undefined') SeKit.play(name, { scope: 'bq' }); };
+  const play = (name) => { if (typeof SeKit !== 'undefined') SeKit.play(name, { scope: 'bq', now: true }); };
   React.useEffect(() => { if (typeof SeKit === 'undefined') return undefined; SeKit.load(['rt-enh-line', 'rt-enh', 'su-fail']); return () => SeKit.stop('bq'); }, []);
   React.useEffect(() => {
     const c = v.current, f = st.forge;
@@ -1306,7 +1306,7 @@ const BeatQuestGearFuse = ({ st, onBack }) => {
   // 新しい装備が決まった(保存できた)時だけ鳴らす。開いた時に残っている前の結果では鳴らさない
   const fuseSeen = React.useRef((st.forge && st.forge.n) || 0);
   React.useEffect(() => { if (typeof SeKit === 'undefined') return undefined; SeKit.load(['su-fuse-light']); return () => SeKit.stop('bq'); }, []);
-  React.useEffect(() => { const f = st.forge; if (!f || f.n <= fuseSeen.current) return; fuseSeen.current = f.n; if (f.result === 'fuse' && typeof SeKit !== 'undefined') SeKit.play('su-fuse-light', { scope: 'bq' }); }, [st.forge && st.forge.n]);
+  React.useEffect(() => { const f = st.forge; if (!f || f.n <= fuseSeen.current) return; fuseSeen.current = f.n; if (f.result === 'fuse' && typeof SeKit !== 'undefined') SeKit.play('su-fuse-light', { scope: 'bq', now: true }); }, [st.forge && st.forge.n]);
   const worn = new Set(Object.values(beatQuestWornLoadout(st)).flatMap((v) => Object.values(v)));
   const pool = st.gear.items.filter((it) => it.rarity === rar && !it.lock && !worn.has(it.uid));
   const byUid = new Map(st.gear.items.map((it) => [it.uid, it]));

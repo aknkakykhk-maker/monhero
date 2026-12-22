@@ -550,7 +550,7 @@ const beatQuestOverSe = (b, won = !!b && b.over === 'win') => {
   if (!b.over) { if (BEAT_QUEST_OVER_SE.open !== key) SeKit.load(BEAT_QUEST_OVER_SE.names); BEAT_QUEST_OVER_SE.open = key; return; }
   if (BEAT_QUEST_OVER_SE.open !== key || (run && run.nextPhase)) return; // 姿を変えて続く戦いは、まだ終わりではない
   BEAT_QUEST_OVER_SE.open = '';
-  SeKit.play(!won ? 'su-lose' : b.foe.kind === 'mimic' ? 'su-gather' : run && !run.ended ? 'su-success' : run && run.train ? 'su-levelup' : 'su-win', { scope: 'bq' });
+  SeKit.play(!won ? 'su-lose' : b.foe.kind === 'mimic' ? 'su-gather' : run && !run.ended ? 'su-success' : run && run.train ? 'su-levelup' : 'su-win', { scope: 'bq', now: true });
 };
 const beatQuestSceneKey = (b) => `${b.run ? b.run.seed : ''}|${b.run ? b.run.step : 0}|${b.log.length}${Number.isInteger(b.foe?.phase) ? '|' + b.foe.phase : ''}`;
 const beatQuestSceneBig = (last) => !!(last && last.k === 'ally' && (last.crit || last.rate >= 95));

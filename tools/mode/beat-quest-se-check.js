@@ -28,7 +28,7 @@ let ng = 0; const ok = (n, v, more = '') => { console.log(`${v ? 'OK' : 'NG'}: $
   for (let i = 0; i < 8; i++) { if (!(await page.evaluate(() => { const x = [...document.querySelectorAll('button')].find((b) => b.offsetParent && /^(確認|受け取る|閉じる|OK|あとで読む|スキップ)$/.test((b.innerText || '').trim())); if (x) x.click(); return !!x; }))) break; await page.waitForTimeout(250); }
   for (const s of ['[data-home-fac="rhythm"]', '[data-rhythm-mode-hub]', '[data-rhythm-hub-intro-ok]', '[data-rhythm-hub-quest]']) { if (s !== '[data-rhythm-hub-intro-ok]') await page.waitForSelector(s, { timeout: 30000 }); await page.evaluate((q) => document.querySelector(q)?.click(), s); await page.waitForTimeout(900); }
   await page.waitForFunction(() => typeof BEAT_QUEST_STORE === 'object' && typeof BeatQuestBattle === 'function' && document.querySelector('[data-beat-quest]'), null, { timeout: 60000 });
-  await page.evaluate(() => { window.__se = []; Audio_.fgPlaySeFile = (s) => { window.__se.push([Math.round(performance.now()), s.replace(/^audio\/se-|\.mp3$/g, '')]); return Promise.resolve({ stop: () => {} }); }; });
+  await page.evaluate(() => { window.__se = []; Audio_.fgPlaySeFile = (s, o) => { if (/se-(su|rt)-/.test(s) && !(o && o.now)) window.__late = s; window.__se.push([Math.round(performance.now()), s.replace(/^audio\/se-|\.mp3$/g, '')]); return Promise.resolve({ stop: () => {} }); }; });
   const mine = () => page.evaluate(() => window.__se.filter((x) => /^(su|rt)-/.test(x[1])).map((x) => x[1])), clear = () => page.evaluate(() => { window.__se = []; });
   // ── 戦いの終わり: 敵を残り1にして、技の記録を1つ進める(演奏は通さない)
   const fight = async (o) => {
@@ -70,5 +70,6 @@ let ng = 0; const ok = (n, v, more = '') => { console.log(`${v ? 'OK' : 'NG'}: $
   await page.evaluate(() => window.__show('fuse')); await page.waitForSelector('#seck [data-beat-quest-gear-fuse-go]', { timeout: 8000 }); await page.waitForTimeout(400); await clear();
   await page.evaluate(() => { const b = [...document.querySelectorAll('#seck button')].find((x) => /おまかせ/.test(x.innerText)); if (b) b.click(); }); await page.waitForTimeout(300); ok('合成は、選んだだけでは鳴らない', !(await mine()).length);
   await page.evaluate(() => document.querySelector('#seck [data-beat-quest-gear-fuse-go]').click()); await page.waitForTimeout(900); ok('合成できた時に su-fuse-light が1回', (await mine()).join() === 'su-fuse-light', JSON.stringify([await mine(), await page.evaluate(() => BEAT_QUEST_STORE.get().forge)]));
+  ok('足した音は、どれも今すぐ鳴らす口(now)を通る', !(await page.evaluate(() => window.__late)), await page.evaluate(() => window.__late));
   ok('画面のエラーが無い', !errs.length, errs.join(' / ')); await br.close(); srv.close(); console.log(ng ? `${ng}件のNG` : 'すべてOK'); process.exit(ng ? 1 : 0);
 })().catch((e) => { console.log('NG: ' + e.message); process.exit(1); });
