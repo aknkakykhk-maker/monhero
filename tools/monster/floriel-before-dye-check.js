@@ -85,7 +85,7 @@ const AFTER_URL = 'images/monsters/floriel.png?v=2';
   check('部位の数より大きい番号のマスクの色は染めない(5部位の子のマスクに水色・橙があっても落ちない)', dye.includes('return reg < regionDefs.length ? reg : -1;'));
   check('部位の番号は⑦まで書ける', /const DYE_REGION_LABELS = \[[^\]]*'⑦'/.test(dye));
   check('染色の画面の部位の数は絵ごと(変身前は5つ)', dye.includes('const regionCount = dyeRegionCountForArt(baseId, src);') && app.includes('const regionCount = dyeRegionCountForArt(masu.baseId, dyeSrc);'));
-  check('タブが7つ以上なら4つずつ2段', dye.includes("regionCount > 6 ? 'grid grid-cols-4 gap-1 shrink-0'"));
+  check('タブが7つ以上なら4つずつ2段', dye.includes("regionCount > 6 || tabNames ? `grid ${regionCount > 6 ? 'grid-cols-4' : 'grid-cols-3'} gap-1 shrink-0`"));
   const lib = read('tools/image/dye-mask-lib.js');
   check('マスクを書く道具も7色(2026-12-22 から⑧も)', lib.includes('[0, 255, 255], [255, 128, 0], [0, 128, 255]]'));
 }

@@ -162,7 +162,7 @@ const KENSHI_MOCCHI_DYE_MASK = "images/monsters/kenshi-mocchi-dye-mask.PNG?v=f59
 // 染色マスクは、いただいた3色マスクを立ち絵と同じ座標へ合わせて純色へそろえたもの
 // (赤=① / 緑=② / 青=③。原本は tools/art-sources/dye-masks/ に置いてある)
 const YGGDRASIL_IMG = "images/monsters/yggdrasil.png?v=8dddbfc4328f";
-const YGGDRASIL_DYE_MASK = "images/monsters/yggdrasil-dye-mask.PNG?v=34d8ef1284eb";
+const YGGDRASIL_DYE_MASK = "images/monsters/yggdrasil-dye-mask.PNG?v=1e9eb45164e2";
 const MEL_WHIP_IMG = "images/monsters/mel-whip.png?v=629452e35b02";
 const MEL_WHIP_DYE_MASK = "images/monsters/mel-whip-dye-mask.PNG?v=b7353a79a018";
 // ゴースト(2026-10-05・新しい血統ゴーストの純血)。染色マスクは、いただいた3色の見本で部位を決め、
@@ -1771,7 +1771,7 @@ const ART_BODY_CENTERS = {
   "monsters/worm.png": [0.5, 0.63, 0.083, 0.13, 0.918, 1],
   "monsters/yaobikuni-dye-mask2.PNG": [0.5, 0.412, 0.248, 0, 0.764, 0.818],
   "monsters/yaobikuni.PNG": [0.497, 0.374, 0.249, 0, 0.758, 0.818],
-  "monsters/yggdrasil-dye-mask.PNG": [0.502, 0.763, 0.016, 0.172, 0.984, 0.995],
+  "monsters/yggdrasil-dye-mask.PNG": [0.502, 0.764, 0.016, 0.171, 0.984, 0.995],
   "monsters/yggdrasil.png": [0.502, 0.659, 0.024, 0.174, 0.981, 0.98],
   "monsters/zan.png": [0.499, 0.428, 0.074, 0.107, 0.926, 0.834],
   "monsters/zilla.png": [0.422, 0.508, 0, 0, 0.873, 0.991],

@@ -714,6 +714,10 @@ const MASK_EXACT_WEIGHTED_IDS = Object.freeze({
   ...(typeof FLORIEL_OPEN !== 'undefined' && FLORIEL_OPEN ? { Floriel: true } : {}),
 });
 const MASK_EXACT_WEIGHTED_MAX_SIZE = 1024;
+// 部位の境目をなめらかに書き出す子(2026-12-22 部位を増やした子)。
+//   マスクを縮めるときに画素を間引くと、細い線が点線に、部位の境目が階段に見えた。
+//   ここに書いた子は、縮めた1画素に入る部位の割合を数えて、その割合を透明度にする(_smoothExactMaskAlphas)
+const MASK_EXACT_SMOOTH_IDS = Object.freeze({ Yggdrasil: true, Snegurochka: true, Mia: true, Pixie: true, Pandora: true });
 // 1画素ぶんの部位ごとの割合を、[部位, 割合] の並びで返す(α の読み方は上)。色の部位が読めないときは空
 const _weightedExactMaskShares = (mask, o, regionCount) => {
   const a = mask[o + 3];
@@ -985,6 +989,60 @@ const _exactDyeMaskRegion = (pixels, offset) => {
   if (b > 200 && g >= 96 && g <= 160 && r < 80) return 7; // 青緑より暗い青=⑧(2026-12-22 エイキの8部位)
   return -1;
 };
+// マスクを元の細かさで読み、w×h の1画素ごとに、部位の割合(0〜255)を部位の数だけ返す。
+//   put(部位, Uint8ClampedArray) を部位ごとに呼ぶ(入れ物は使い回す。全部位ぶんを同時に持たない)。読めなければ false
+const _smoothExactMaskAlphas = async (url, w, h, count, src, put) => {
+  try {
+    const image = await new Promise((res, rej) => { const im = new window.Image(); im.onload = () => res(im); im.onerror = rej; im.src = url; });
+    const W = image.naturalWidth || image.width, H = image.naturalHeight || image.height;
+    const canvas = document.createElement('canvas'); canvas.width = W; canvas.height = H;
+    const context = canvas.getContext('2d');
+    if (!context || !(W > 0) || !(H > 0)) return false;
+    context.drawImage(image, 0, 0);
+    const L = new Int8Array(W * H).fill(-1);
+    { const px = context.getImageData(0, 0, W, H).data; for (let i = 0; i < L.length; i++) { const r = _exactDyeMaskRegion(px, i * 4); L[i] = r < count ? r : -1; } }
+    canvas.width = canvas.height = 0;
+    // 元の1画素を、縮めた先の近い2画素ずつへ、近さに応じて分ける(重みは縦横それぞれ合わせて16)
+    const axis = (from, to) => {
+      const at = new Int16Array(from), near = new Uint8Array(from), sum = new Float32Array(to);
+      for (let i = 0; i < from; i++) {
+        const f = Math.max(0, Math.min(to - 1, (i + 0.5) * to / from - 0.5)), a = Math.min(to - 1, Math.floor(f));
+        at[i] = a; near[i] = a + 1 < to ? 16 - Math.round((f - a) * 16) : 16;
+        sum[a] += near[i]; if (a + 1 < to) sum[a + 1] += 16 - near[i];
+      }
+      return { at, near, sum };
+    };
+    const ax = axis(W, w), ay = axis(H, h), covered = new Float32Array(w * h), acc = new Float32Array(w * h), alpha = new Uint8ClampedArray(w * h);
+    const splat = (hit, out) => {
+      for (let y = 0; y < H; y++) {
+        const o0 = ay.at[y] * w, wy = ay.near[y];
+        for (let x = 0, i = y * W; x < W; x++, i++) {
+          if (!hit(L[i])) continue;
+          const o = o0 + ax.at[x], wx = ax.near[x];
+          out[o] += wx * wy;
+          if (wx < 16) out[o + 1] += (16 - wx) * wy;
+          if (wy < 16) { out[o + w] += wx * (16 - wy); if (wx < 16) out[o + w + 1] += (16 - wx) * (16 - wy); }
+        }
+      }
+    };
+    splat((r) => r >= 0, covered);
+    for (let k = 0; k < count; k++) {
+      acc.fill(0);
+      splat((r) => r === k, acc);
+      for (let i = 0; i < alpha.length; i++) {
+        alpha[i] = 0;
+        if (!acc[i] || src[i * 4 + 3] < 20) continue;
+        // 絵の外との境は、絵の透明度のほうでなめらかになっているので、染まる部位だけで割合を出す
+        const all = src[i * 4 + 3] < 250 ? covered[i] : ax.sum[i % w] * ay.sum[(i / w) | 0];
+        const s = Math.min(1, acc[i] / Math.max(1, all));
+        // 重ねて描くので、割合のままだと境目に元の絵の色が残る。1−(1−割合)² にして残りを薄める
+        alpha[i] = Math.round(255 * s * (2 - s));
+      }
+      put(k, alpha);
+    }
+    return true;
+  } catch (_) { return false; }
+};
 // 部位マスクは1体ぶんで3枚のdataURLを持つので、際限なく溜めるとメモリを圧迫する
 // (docs/refactor/TECH_DEBT_AUDIT.md TD-10)。染め上がりの側(_dyeRecolorCache)と同じく、
 // 使った順に並べ替えて上限までで古いものから捨てる。
@@ -1045,6 +1103,15 @@ const getDyeRegionMasks = (baseId, imgUrl, debugPlacement = null) => {
           srcCtx.imageSmoothingQuality = 'high';
           srcCtx.drawImage(img, 0, 0, w, h);
           const src = srcCtx.getImageData(0, 0, w, h).data;
+          if (exactMaskUrl && !debugPlacement && MASK_EXACT_SMOOTH_IDS[baseId]) {
+            const urls = [], id = srcCtx.createImageData(w, h);
+            const ok = await _smoothExactMaskAlphas(exactMaskUrl, w, h, regionDefs.length, src, (k, alpha) => {
+              for (let i = 0; i < alpha.length; i++) id.data[i * 4 + 3] = alpha[i];
+              srcCtx.putImageData(id, 0, 0);
+              urls[k] = srcCanvas.toDataURL();
+            });
+            if (ok && urls.length === regionDefs.length) { resolve(urls); return; }
+          }
           const exactMask = exactMaskUrl
             ? await _loadExactDyeMask(exactMaskUrl, w, h, debugPlacement || EXACT_DYE_MASK_PLACEMENT)
             : null;
@@ -1392,6 +1459,10 @@ const _dyeRecolorWorkerGet = () => {
       `const _recolorPixels = ${_recolorPixels.toString()};`,
 // 元の絵の画素は、同じ絵の部位を続けて染めるあいだだけ持つ(部位の数だけ読み直さない)。使い終わって1.5秒で放す
       'let _src = { key: "", p: null }, _timer = 0;',
+// 同時に染めるのは3つまで(2026-12-22)。部位が7〜8の子で、染めかけの絵が部位の数だけ同時に残らないように
+      'let _running = 0; const _line = [];',
+      'const _take = () => (_running < 3 ? (_running++, Promise.resolve()) : new Promise((go) => _line.push(go)));',
+      'const _give = () => { const go = _line.shift(); if (go) go(); else _running--; };',
       'const _loadSrc = async (url, w, h) => {',
       '  const res = await fetch(url);',
       '  if (!res.ok) throw new Error("load");',
@@ -1406,6 +1477,7 @@ const _dyeRecolorWorkerGet = () => {
       'self.onmessage = async (e) => {',
       '  const { id, url, w, h, t, gloss, sat, shade } = e.data;',
       '  const key = url + "|" + w + "x" + h;',
+      '  await _take();',
       '  try {',
       '    clearTimeout(_timer);',
       '    if (_src.key !== key) _src = { key, p: _loadSrc(url, w, h) };',
@@ -1414,8 +1486,10 @@ const _dyeRecolorWorkerGet = () => {
       '    const canvas = new OffscreenCanvas(w, h);',
       '    canvas.getContext("2d").putImageData(imgData, 0, 0);',
       '    const blob = await canvas.convertToBlob({ type: "image/png" });',
+      '    canvas.width = canvas.height = 0;',
       '    self.postMessage({ id, blob });',
       '  } catch (err) { if (_src.key === key) _src = { key: "", p: null }; self.postMessage({ id, blob: null }); }',
+      '  _give();',
       '  clearTimeout(_timer); _timer = setTimeout(() => { _src = { key: "", p: null }; }, 1500);',
       '};',
     ].join('\n');
@@ -1687,7 +1761,14 @@ const _bakeDyedLayers = (key, src, layers) => {
   const promise = (async () => {
     try {
       if (typeof document === 'undefined') return null;
-      const base = await _loadArtImage(src);
+      // 読んだ絵は ImageBitmap にして描き、描き終えたらその場で手放す(部位の多い子で、ほどいた絵が部位の数だけ同時に残らないように。
+      // 2026-12-22。bakeDyedMonsterCanvas と同じやり方で、描く画素は変わらない)
+      const bitmap = async (img) => {
+        if (!img || typeof window.createImageBitmap !== 'function') return img;
+        try { return await window.createImageBitmap(img); } catch (_) { return img; }
+      };
+      const letGo = (img) => { try { if (img && img.close) img.close(); } catch (_) { /* 手放せなくても焼いた絵には関係しない */ } };
+      const base = await bitmap(await _loadArtImage(src));
       if (!base) return null;
       const natW = base.naturalWidth || base.width, natH = base.naturalHeight || base.height;
       if (!(natW > 0) || !(natH > 0)) return null;
@@ -1700,16 +1781,18 @@ const _bakeDyedLayers = (key, src, layers) => {
       ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
       lctx.imageSmoothingEnabled = true; lctx.imageSmoothingQuality = 'high';
       ctx.drawImage(base, 0, 0, w, h);
+      letGo(base);
       for (const l of layers) {
         if (!l) continue;
         _dyeBlobRetain(l.url);
-        const [recolored, mask] = await Promise.all([_loadArtImage(l.url), _loadArtImage(l.mask)]).finally(() => _dyeBlobRelease(l.url));
+        const [recolored, mask] = await Promise.all([_loadArtImage(l.url).then(bitmap), _loadArtImage(l.mask).then(bitmap)]).finally(() => _dyeBlobRelease(l.url));
         if (!recolored || !mask) return null;   // 1枚でも読めなければ焼かない(前の重ね方へ戻す)
         lctx.globalCompositeOperation = 'source-over';
         lctx.clearRect(0, 0, w, h);
         lctx.drawImage(recolored, 0, 0, w, h);
         lctx.globalCompositeOperation = 'destination-in';
         lctx.drawImage(mask, 0, 0, w, h);
+        letGo(recolored); letGo(mask);
         lctx.globalCompositeOperation = 'source-over';
         ctx.globalAlpha = l.alpha / 100;
         ctx.drawImage(layer, 0, 0);
