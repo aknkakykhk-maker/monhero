@@ -708,13 +708,13 @@ const BEAT_QUEST_STORY_FOES = Object.freeze({
   1: Object.freeze({ sp: 'Ham', name: '大きなハム', look: 'BqStory1', hp: 280, atk: 0.45 }),
   2: Object.freeze({ sp: 'Mocchi', name: '大きなモッチー', look: 'BqStory2', hp: 560, atk: 0.51 }),
   3: Object.freeze({ sp: 'Plant', name: '村はずれの手下', look: 'BqStory3', hp: 1200, atk: 0.9 }),
-  4: Object.freeze({ sp: 'Pixie', name: 'ピクシー', look: 'BqStory4', hp: 1630, atk: 0.98 }),
+  4: Object.freeze({ sp: 'Pixie', name: '風車のロンド', look: 'BqStory4', hp: 1630, atk: 0.98 }),
   5: Object.freeze({ sp: 'Suezo', name: '迷路の主スエゾー', look: 'BqStory5', hp: 1677, atk: 1.07 }),
   6: Object.freeze({ sp: 'Spooky', name: '記録帳どろぼう', look: 'BqStory6', hp: 1174, atk: 1.16 }),
   7: Object.freeze({ sp: 'BqDrum', name: '太鼓の付喪神', hp: 1154, atk: 1.25 }),
   8: Object.freeze({ sp: 'BqBandMember', name: '下っぱ隊長', hp: 1411, atk: 1.34 }),
   9: Object.freeze({ sp: 'Tiger', name: '村1番の力自慢', look: 'BqStory9', hp: 787, atk: 1.42, spd: 4 }), // spd … 素早さの上乗せ(r1216-001 Q14-8: 隊の子と1しか違わず、形の傾き1つで順が入れ替わっていた)
-  10: Object.freeze({ sp: 'Golem', name: 'ゴーレム', look: 'BqStory10', hp: 833, atk: 1.51 }),
+  10: Object.freeze({ sp: 'Golem', name: '大岩のペザンテ', look: 'BqStory10', hp: 833, atk: 1.51 }),
   // look: 'BqStory<話>' … 見た目だけの絵(2026-12-22 社長 OK・BEAT_QUEST_STORY_ART)。種族(曲・譜面・強さ・属性)は sp のまま
   // 第2章 港町ミナトーン(2026-12-13)。名前は台本の仮の名前・種族は水の子と第2章の敵(設計 PLAN.md C-2)から台本の姿に合わせて選んだ仮置き
   11: Object.freeze({ sp: 'Undine', name: '波止のつぶ', look: 'BqStory11' }),
@@ -726,7 +726,7 @@ const BEAT_QUEST_STORY_FOES = Object.freeze({
   17: Object.freeze({ sp: 'BqHarp', name: '窓辺の弦守り' }),
   18: Object.freeze({ sp: 'Yaobikuni', name: '引き波の門番', look: 'BqStory18' }),
   19: Object.freeze({ sp: 'BqBandMember', name: '封じ糸の団員' }),
-  20: Object.freeze({ sp: 'Zilla', name: 'グジラ', look: 'BqStory20' }),
+  20: Object.freeze({ sp: 'Zilla', name: '海原のバルカ', look: 'BqStory20' }),
   // 第3章 宝箱の島(2026-12-19)。名前は台本(ch3-script.md「ボスの前」)。種族は今ある絵から選んだ仮置き。look … 見た目だけの絵(ぽっけ作・BEAT_QUEST_EXTRA_MONS)。
   //   種族(技・曲・丈夫さ)は sp のまま、絵だけ look から引く(曲を変えない・社長の方針「絵の差し替えだけで譜面を変えない」)
   21: Object.freeze({ sp: 'Yaobikuni', name: '砂かきの大ガニ', look: 'BqSandCrab' }),
@@ -738,7 +738,7 @@ const BEAT_QUEST_STORY_FOES = Object.freeze({
   27: Object.freeze({ sp: 'Illumine', name: '荷札の大蛇', look: 'BqTagSerpent' }),
   28: Object.freeze({ sp: 'BqBandMember', name: '黒い楽団の下っぱ隊長' }),
   29: Object.freeze({ sp: 'Golem', name: '浜の荷運び名人', look: 'BqStory29' }),
-  30: Object.freeze({ sp: 'Pandora', name: 'パンドラ', look: 'BqStory30' }),
+  30: Object.freeze({ sp: 'Pandora', name: '鈴の姫チェレ', look: 'BqStory30' }),
   // 第4章 火の城下(2026-12-19)。名前は台本の下書き(docs/progress/beat-quest-astra-2026-12-12/received/ch4-script-draft_v3.md)の山場。種族は今ある絵から選んだ仮置き(art:'new' は新しい絵を待つ敵)
   31: Object.freeze({ sp: 'Mitarashi', name: '火の粉かじり', look: 'BqStory31' }),
   32: Object.freeze({ sp: 'Monol', name: '熱石の見張り', look: 'BqStory32' }),
@@ -749,7 +749,7 @@ const BEAT_QUEST_STORY_FOES = Object.freeze({
   37: Object.freeze({ sp: 'Kuromy', name: '鎖を引く火トカゲ', look: 'BqStory37' }),
   38: Object.freeze({ sp: 'BqBandMember', name: '黒い楽団の下っぱ隊長' }),
   39: Object.freeze({ sp: 'Tiger', name: '鐘つき台の火番', look: 'BqStory39' }),
-  40: Object.freeze({ sp: 'Iblis', name: 'ヒノトリ', look: 'BqStory40' }),
+  40: Object.freeze({ sp: 'Iblis', name: '夕鐘のフォーコ', look: 'BqStory40' }),
   // 第5章 森(2026-12-19)。名前は台本の下書き(docs/progress/beat-quest-astra-2026-12-12/received/ch5-script-draft_v2.md)の山場。種族は今ある絵から選んだ仮置き(art:'new' は新しい絵を待つ敵)
   41: Object.freeze({ sp: 'Pixie', name: 'こずえの羽虫', look: 'BqStory41' }),
   42: Object.freeze({ sp: 'Plant', name: '落ち葉のかくれ虫', look: 'BqStory42' }),
@@ -760,7 +760,7 @@ const BEAT_QUEST_STORY_FOES = Object.freeze({
   47: Object.freeze({ sp: 'Yggdrasil', name: '根穴の葉トカゲ', look: 'BqStory47' }),
   48: Object.freeze({ sp: 'BqBandMember', name: '黒い楽団の下っぱ隊長' }),
   49: Object.freeze({ sp: 'Ghost', name: '呼び声の番人', look: 'BqStory49' }),
-  50: Object.freeze({ sp: 'Kyubi', name: 'キュービ', look: 'BqStory50' }),
+  50: Object.freeze({ sp: 'Kyubi', name: '迷い森のフーガ', look: 'BqStory50' }),
   // 第6章 砂の楽市(2026-12-19)。名前は台本の下書き(docs/progress/beat-quest-astra-2026-12-12/received/ch6-script-draft_v3.md)の山場。種族は今ある絵から選んだ仮置き(art:'new' は新しい絵を待つ敵)
   51: Object.freeze({ sp: 'Yaobikuni', name: '砂棚の小ガニ', look: 'BqSandShelfCrab' }),
   52: Object.freeze({ sp: 'Spooky', name: '呼び込み名人', look: 'BqStory52' }),
@@ -771,7 +771,7 @@ const BEAT_QUEST_STORY_FOES = Object.freeze({
   57: Object.freeze({ sp: 'Iblis', name: '砂穴の三つ尾', look: 'BqStory57' }),
   58: Object.freeze({ sp: 'BqBandMember', name: '黒い楽団の下っぱ隊長' }),
   59: Object.freeze({ sp: 'Golem', name: '荷の押し手', look: 'BqStory59' }),
-  60: Object.freeze({ sp: 'Oboro', name: 'ワーム', look: 'BqStory60' }),
+  60: Object.freeze({ sp: 'Oboro', name: '砂底のバッソ', look: 'BqStory60' }),
   // 第7章 雷の峠(2026-12-19)。名前は台本の下書き(docs/progress/beat-quest-astra-2026-12-12/received/ch7-script-draft_v3.md)の山場。種族は今ある絵から選んだ仮置き(art:'new' は新しい絵を待つ敵)
   61: Object.freeze({ sp: 'Kuromy', name: '岩陰の雷ヤモリ', look: 'BqStory61' }),
   62: Object.freeze({ sp: 'Zan', name: '雨鳴りの大ムカデ', look: 'BqStory62' }),
@@ -782,7 +782,7 @@ const BEAT_QUEST_STORY_FOES = Object.freeze({
   67: Object.freeze({ sp: 'Pixie', name: '脊の雷ツバメ', look: 'BqStory67' }),
   68: Object.freeze({ sp: 'BqBandMember', name: '黒い楽団の下っぱ隊長' }),
   69: Object.freeze({ sp: 'Golem', name: '峠の荷降ろし', look: 'BqStory69' }),
-  70: Object.freeze({ sp: 'Tiger', name: 'ライガー', look: 'BqStory70' }),
+  70: Object.freeze({ sp: 'Tiger', name: '雷鳴のスフォルツ', look: 'BqStory70' }),
   // 第8章 台本の下書きに合わせた仮の種族。art: 'new' は絵待ち。
   71: Object.freeze({ sp: 'Ark', name: '導線のはぐれ歯車', look: 'BqStory71' }),
   72: Object.freeze({ sp: 'KenshiMocchi', name: '道しるべの歯車', look: 'BqStory72' }),
@@ -793,7 +793,7 @@ const BEAT_QUEST_STORY_FOES = Object.freeze({
   77: Object.freeze({ sp: 'Suezo', name: '逆針の見張り', look: 'BqStory77' }),
   78: Object.freeze({ sp: 'BqBandMember', name: '黒い楽団の下っぱ隊長' }),
   79: Object.freeze({ sp: 'Golem', name: 'ぜんまいの番人', look: 'BqStory79' }),
-  80: Object.freeze({ sp: 'Monol', name: 'モノリス', look: 'BqStory80' }),
+  80: Object.freeze({ sp: 'Monol', name: '大時計のモデラ', look: 'BqStory80' }),
   // 第9章 台本の下書きに合わせた仮の種族。art: 'new' は絵待ち。
   81: Object.freeze({ sp: 'Pixie', name: '門前の夜羽ピクシー', look: 'BqStory81' }),
   82: Object.freeze({ sp: 'Spooky', name: '石橋の灯の影', look: 'BqStory82' }),
@@ -804,7 +804,7 @@ const BEAT_QUEST_STORY_FOES = Object.freeze({
   87: Object.freeze({ sp: 'Monol', name: '石穴のまもり手', look: 'BqStory87' }),
   88: Object.freeze({ sp: 'BqBandMember', name: '黒い楽団の下っぱ隊長' }),
   89: Object.freeze({ sp: 'Spooky', name: '灯籠の見守り', look: 'BqStory89' }),
-  90: Object.freeze({ sp: 'Ghost', name: 'ゴースト', look: 'BqStory90' }),
+  90: Object.freeze({ sp: 'Ghost', name: '霧のベルスーズ', look: 'BqStory90' }),
   // 第10章 台本の下書きに合わせた仮の種族。art: 'new' は絵待ち。
   91: Object.freeze({ sp: 'Ghost', name: '月門の見張り影', look: 'BqStory91' }),
   92: Object.freeze({ sp: 'Iblis', name: '石庭の夜鳥', look: 'BqStory92' }),
@@ -826,7 +826,7 @@ const BEAT_QUEST_STORY_FOES = Object.freeze({
   107: Object.freeze({ sp: 'Ghost', name: '譜面棚をさらうゴースト', look: 'BqStory107' }),
   108: Object.freeze({ sp: 'BqBandMember', name: '黒い楽団の下っぱ隊長' }),
   109: Object.freeze({ sp: 'Ham', name: '支え板の返し手', look: 'BqStory109' }),
-  110: Object.freeze({ sp: 'Zilla', name: 'ギガロン', look: 'BqStory110' }),
+  110: Object.freeze({ sp: 'Zilla', name: '大波のグランデ', look: 'BqStory110' }),
   // 第12章 台本の下書きに合わせた仮の種族。art: 'new' は絵待ち。
   111: Object.freeze({ sp: 'Pixie', name: '風脚の見張り', look: 'BqStory111' }),
   112: Object.freeze({ sp: 'Orihime', name: '預かり棚の番', look: 'BqStory112' }),
