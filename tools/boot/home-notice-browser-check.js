@@ -55,8 +55,9 @@ const open = async (browser, seeds) => {
 (async () => {
   const server = spawn('python3', [path.resolve(__dirname, '..', 'serve.py'), String(PORT)], { stdio: 'ignore' });
   await new Promise((r) => setTimeout(r, 1500));
-  const browser = await chromium.launch({ executablePath: fs.existsSync('/opt/pw-browsers/chromium') ? '/opt/pw-browsers/chromium' : undefined });
+  let browser;
   try {
+    browser = await chromium.launch({ executablePath: fs.existsSync('/opt/pw-browsers/chromium') ? '/opt/pw-browsers/chromium' : undefined });
     check('この案内の id が、共通の種が本体から読む一覧にある', QUIET.homeNoticeIds().includes(NOTICE), QUIET.homeNoticeIds().join(', '));
 
     // ① 窓そのもの。告知の窓だけは先に既読にして(その後ろで待つため)、この案内だけ外す
@@ -102,7 +103,7 @@ const open = async (browser, seeds) => {
     check('② 共通の種(eventStorySeed)を入れた検査では、窓が出ない', (await calm.locator(GUIDE).count()) === 0, `${quiet}ms 待った`);
     const ids = await seenIds(calm);
     check('③ 共通の種は、前からある告知の既読を消さない', ids.includes(NOTICE) && ids.some((id) => /^update_notice_/.test(id)), `${ids.length}件`);
-  } finally { await browser.close(); server.kill(); }
+  } finally { await browser?.close(); server.kill(); }
   console.log(ng ? `\n${ng}件 NG` : '\nすべてOK');
   process.exit(ng ? 1 : 0);
 })().catch((e) => { console.error(e); process.exit(1); });
