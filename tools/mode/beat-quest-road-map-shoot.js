@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // ビートクエストの「色と音が戻る地図」(第1章)を、公開の印を切ったまま本物の画面で撮る。
-//   node tools/mode/beat-quest-road-map-shoot.js --out <dir> [--sizes 390x844,320x568,844x390] [--done 3] [--look] [--video] [--scale 2]
+//   node tools/mode/beat-quest-road-map-shoot.js --out <dir> [--sizes 390x844,320x568,844x390] [--done 3] [--look] [--video] [--scale 2] [--swap 元の絵の名前=差し替える絵の道]
 // --done N … 第N話までクリアした保存で始める / --look … 修行の場・もう一度・まだの話・章の終わりの止め絵
 // 既定は、次の話へ進む → 戦い(すぐ勝つ)→ 結果 → 色と音が戻る → 次の場所。保存は撮るブラウザの中だけ
 'use strict';
@@ -36,6 +36,7 @@ const INIT = (o) => {
     const page = await ctx.newPage(); const sz = `${W}x${H}`; const errs = [];
     page.on('pageerror', (e) => errs.push(String(e).slice(0, 300)));
     await page.route(/supabase\.co/, (r) => r.fulfill({ status: 200, contentType: 'application/json', body: '[]' }));
+    if (opt('--swap', '')) { const [a, b] = opt('--swap', '').split('='); await page.route(new RegExp(`${a}\\.(jpg|webp)`), (r) => r.fulfill({ status: 200, contentType: 'image/jpeg', body: fs.readFileSync(b) })); } // 新しい絵を、本体に入れずに本物の地図へ仮にはめる
     { const Z = require(path.join(ROOT, 'tools', 'boot', 'quiet-boot-seed')); for (const f of ['eventStorySeed', 'updateNoticeSeed', 'loginBonusDoneSeed', 'oneTimeNoticeSeed']) await page.addInitScript(Z[f]()); } // ほかの遊びの初回の案内を出さない
     await page.addInitScript(INIT, { mode: 'new', done: Number(opt('--done', 3)) });
     const txt = (p) => page.evaluate((s) => { const rx = new RegExp(s); const x = [...document.querySelectorAll('button')].find((b) => b.offsetParent && rx.test((b.innerText || '').replace(/\s+/g, ' ').trim())); if (!x) return false; x.click(); return true; }, p);
