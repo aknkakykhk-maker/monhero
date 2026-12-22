@@ -14664,7 +14664,7 @@ const BEAT_QUEST_STORY_CH2 = Object.freeze({
       ],
       map: [
         { who:"kiki", e:"normal", floor:"1階", t:"返す本はこちらです。あ、それは貸し出しの帳面でつ！" },
-        { who:"atsu", e:"surprise", floor:"4階", t:"本棚のすき間に、魚のしっぽ見えてる笑" },
+        { who:"atsu", e:"surprise", floor:"4階", t:"本棚のすき間に、青い花びら見えてる笑" },
       ],
       side: [
         { band:true, fxText:"受付に「返却がおくれている本」の貼り紙。題は『はじめての船あそび』", holdMs:2000 },
@@ -14672,7 +14672,7 @@ const BEAT_QUEST_STORY_CH2 = Object.freeze({
         { who:"kiki", e:"normal", t:"記録によると、12年と3日おくれでつ。いまから返しましょう♪" },
       ],
       boss: [
-        { who:"sorashido", e:"normal", t:"その魚、しおりを抜くのが大好きなんです。押さえるなら、本のほうをお願いします・・・！" },
+        { who:"sorashido", e:"normal", t:"その花、しおりを抜くのが大好きなんです。押さえるなら、本のほうをお願いします・・・！" },
       ],
       end: [
         { band:true, fxText:"飛び出したしおりを、{name}が開いた本でぱたんとはさんだ", holdMs:2000 },
@@ -16203,7 +16203,7 @@ const BEAT_QUEST_STORY_CH6 = Object.freeze({
         { who:"momosuke", e:"troubled", t:"それ、まだ何も書いてないほう！ w" },
       ],
       boss: [
-        { band:true, fxText:"名人は低い音の代わりに、かかとを鳴らす。一声ぶん待ってから入るのが、楽市のやり方。", holdMs:2500, bg:"<sand_market・仮>" },
+        { band:true, fxText:"名人は低い音の代わりに、手を鳴らす。一声ぶん待ってから入るのが、楽市のやり方。", holdMs:2500, bg:"<sand_market・仮>" },
         { who:"dra", e:"normal", t:"……おで、さっきより待ってるぞ。まだか？" },
         { who:"sorashido", e:"happy", t:"今です！ ちょうど「まだか」の「か」のところですねー。" },
       ],
@@ -16729,7 +16729,7 @@ const BEAT_QUEST_STORY_CH7 = Object.freeze({
         { who:"atsu", e:"normal", t:"おけ、拭く布は下に掛けとく！ 明日の人も使えるから！" },
       ],
       boss: [
-        { band:true, bg:"<thunder_wood・仮>", fxText:"火の玉が薪をなぎ倒し、裏口を通る人の足場を焼く。", holdMs:2500 },
+        { band:true, bg:"<thunder_wood・仮>", fxText:"ミタラシが薪をなぎ倒し、裏口を通る人の足場を焼く。", holdMs:2500 },
         { who:"momosuke", e:"normal", t:"あつ、湯の方じゃないよ！ その蓋で火を外へ追わないで、足場から遠ざけて。" },
         { who:"atsu", e:"surprise", t:"うわ、今のお湯持って来るとこだった！ 足下の薪をどかすね！" },
         { who:"erubin", e:"normal", t:"俺は裏口を押さえるよ。持ったままの人を先に外へ出そう。" },
@@ -17114,7 +17114,7 @@ const BEAT_QUEST_STORY_CH8 = Object.freeze({
         { who:"mua", e:"happy", t:"照らすと、丸がいちばん分かりやすいね✨ 矢印が細くても迷わないかも。" },
       ],
       boss: [
-        { band:true, bg:"<clock_table・仮>", fxText:"案内車が紙の端を巻きながら、決められた出口へ一直線に向かう。", holdMs:2500 },
+        { band:true, bg:"<clock_table・仮>", fxText:"案内板が紙の端を巻きながら、決められた出口へ一直線に向かう。", holdMs:2500 },
         { who:"kyuko", e:"normal", t:"先に動こうとしなくていい。下書きの丸が置いてある角で止めよう。" },
         { who:"sorashido", e:"normal", t:"自分は下書きを拾います。回って来なかったら、角から動かないでください。" },
         { who:"mua", e:"normal", t:"紙がどっちへ巻かれたかは見えたよ。戻ってこない方を先に教えるね。" },
@@ -17319,12 +17319,12 @@ const BEAT_QUEST_STORY_CH9 = Object.freeze({
         { who:"mua", e:"happy", t:"うん、ちっちゃい花はそのまま。今の向きなら、帰りも迷わなそう♪" },
       ],
       boss: [
-        { band:true, fxText:"夜すずめが門の下で羽を広げる。霧が低く押され、歩ける場所が消えた。", holdMs:2500, bg:"<mist_gate・仮>" },
+        { band:true, fxText:"夜羽のピクシーが門の下で羽を広げる。霧が低く押され、歩ける場所が消えた。", holdMs:2500, bg:"<mist_gate・仮>" },
         { who:"takt", e:"normal", t:"音が止んだ方ではなく、羽音の途切れたすき間です。" },
         { who:"kiki", e:"troubled", t:"羽が止んでからでつ。前の人の足音を追ってください。" },
       ],
       end: [
-        { band:true, fxText:"夜すずめが木の陰に移る。門の近くの石に、正面の道と横道が刻まれていた。", holdMs:2500, bg:"<mist_gate・仮>", frame:"game", frameLabel:"ビートクエスト" },
+        { band:true, fxText:"夜羽のピクシーが木の陰に移る。門の近くの石に、正面の道と横道が刻まれていた。", holdMs:2500, bg:"<mist_gate・仮>", frame:"game", frameLabel:"ビートクエスト" },
         { who:"mua", e:"normal", t:"一人じゃ来る方、分からなかったかも💦" },
         { who:"takt", e:"normal", t:"正面の印は、門の外からは見えませんでしたね。" },
         { who:"mua", e:"normal", t:"うん。帰る方の印も、今のうちに覚えとこ。" },
@@ -17991,7 +17991,7 @@ const BEAT_QUEST_STORY_CH10 = Object.freeze({
         { frame:"game", band:true, bandBig:true, fxText:"第10章 夜の城\n第10話 割れない夜", holdMs:1500, bg:"<night_knight・仮>", frameLabel:"ビートクエスト" },
       ],
       start: [
-        { band:true, fxText:"上段に首のない騎士。残された空の額を、影がかばう。", holdMs:2500, bg:"<night_knight・仮>" },
+        { band:true, fxText:"上段に、かぶとを深くかぶった騎士。残された空の額を、影がかばう。", holdMs:2500, bg:"<night_knight・仮>" },
         { who:"npc_durahan", e:"normal", t:"黒い楽団の団長、四天王の三人目。これより先に、わたしが預かった夜は渡さない。" },
         { who:"mua", e:"troubled", t:"夜を返してほしいのと、聞きたいことがあるの。鐘守りのこと。" },
         { who:"npc_durahan", e:"normal", t:"その名は、ここで呼ぶな。夜を取りに来たのなら、ここまでだ。" },
@@ -18011,7 +18011,7 @@ const BEAT_QUEST_STORY_CH10 = Object.freeze({
         { band:true, fxText:"{name}のマスモンたちが一段上がる。盾が夜の残りをすくい、舞台を暗く閉じた。", holdMs:2500 },
       ],
       end: [
-        { band:true, fxText:"戦いのあと、デュラハンは頭を下げようとして止まり、無い首の位置に手を当ててから片膝をついた。", holdMs:2500, bg:"<night_knight・仮>", frame:"game", frameLabel:"ビートクエスト" },
+        { band:true, fxText:"戦いのあと、デュラハンは頭を下げようとして止まり、かぶとに手を当ててから片膝をついた。", holdMs:2500, bg:"<night_knight・仮>", frame:"game", frameLabel:"ビートクエスト" },
         { who:"dra", e:"normal", t:"おで、分かるぞ。ちゃんと挨拶してくれたな。" },
         { who:"npc_durahan", e:"normal", t:"……いつも、そこで手が止まる。今のは、挨拶でいい。" },
         { who:"npc_durahan", e:"normal", t:"鐘守りだったころ、あいつとはよく歌った。あの夜、歌は消してはいけないと言って、黒い譜面に手をのばした。" },
@@ -18616,7 +18616,7 @@ const BEAT_QUEST_STORY_CH12 = Object.freeze({
         { band:true, fxText:"下り口にも手で読める印を付ける。明かりが消えても、指で辿って前庭へ戻れる。", holdMs:2500 },
       ],
       boss: [
-        { band:true, fxText:"黒い紙が戻り口の目印だけをむしって回る。追って深く入らず、残っている一枚を全員で覚える。", holdMs:2500, bg:"<sky_return・仮>" },
+        { band:true, fxText:"黒い影が戻り口の目印だけをむしって回る。追って深く入らず、残っている一枚を全員で覚える。", holdMs:2500, bg:"<sky_return・仮>" },
         { who:"atsu", e:"troubled", t:"印が揺れてる。一回だけ止まろう。ゆるい方直せる？" },
       ],
       end: [
