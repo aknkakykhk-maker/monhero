@@ -401,6 +401,7 @@ SIX ÉTERNEL(BPM207)のEXPERTが毎秒4.56＝MASTERの上限4.6に迫ってい�
 `node mode/rhythm-failed-hold-trail-check.js` は、MISSになったHOLD／SLIDEを譜面上の終端まで薄いグレーで流し続け、TAP／FLICKは従来どおり消えること、判定・コンボ・スコアへ影響していないことを確認する。
 `node mode/rhythm-screen-layout-check.js` は、音ゲーのデバッグ／オプション／プレイの各画面が「固定ヘッダー＋スクロール1つ（＋固定フッター）」で閉じ、座標校正などのデバッグUIが `document.body` 直下の固定レイヤーとしてプレイ画面へ重ならないことを確認する。あわせて実ブラウザで座標校正スクリプトを動かし、トグルがデバッグ画面とポーズメニューの中へ入ること、プレイ中に画面へ浮かないこと、ON/OFFが画面をまたいで保持されることを実測する。
 `node mode/rhythm-mode-tap-width-input-check.js` は、可変幅TAPの10サブレーン入力、幅1の最小タッチ許容、左右端・範囲外、隣接同時押し、旧5レーン互換、描画projectionの逆変換、WIDTH TESTと既存ジェスチャーの回帰を確認する。
+`node mode/rhythm-sky-hold-glow-check.js` は、空中のスライドを押さえている間、その下の床のレーンが光らないかを、本物の鑑賞の画面で確かめる(2026-12-23)。指を床の高さに置いたまま押さえた時と、空中の高さで押さえている間は床の光を止めないことも見る。
 `node mode/rhythm-mode-hold-width-check.js` は、可変幅HOLDの幅1〜4の始点・帯・ENDバー投影、10サブレーン開始入力、幅1許容、旧HOLD互換、1指と1ノーツ、2指同時HOLD、HOLD中TAP、終端判定とSLIDE描画軽量化の回帰を確認する。
 `node mode/rhythm-mode-end-bar-check.js` は、HOLD／SLIDE終端バーがruntimeで延期された値ではなく元のendTimeMsを使い、終点レーンと共通projectionへ揃い、帯と接続して入力を遮らないことを確認する。
 `node mode/rhythm-mode-slide-path-check.js` は、SLIDE帯が判定と同じslidePointsの各区間を一定幅のSVG polygonとして描き、共通projection、通過済み区間の除去、終端バーとの一致、TAP／HOLD／FLICKと判定ロジックの回帰を確認する。あわせて、polygon DOM・slidePoints・frame内レイアウト計測の再利用と表示外更新のスキップも確認する。`node mode/rhythm-mode-slide-sublane-check.js` は、位置・幅補間と幅2の±0.82互換に加え、WIDTH TEST MASTERのS字・ジグザグ・0.5レーン往復・幅1→4→1・多数point・別TAP/HOLD、および多数pointでも1区間1polygonとなることを確認する。
