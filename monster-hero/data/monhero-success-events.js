@@ -211,12 +211,12 @@
     // 固有イベント(その助手だけの出来事・data/monhero-success-arc.js の uniq)。芯が h.arc に表を渡す。決まった期のどこかで1回だけ
     const ARCS = h.arc && typeof h.arc === 'object' ? h.arc : {};
     const UNIQ = Object.freeze([].concat(...Object.entries(ARCS).map(([aid, a]) => (a && Array.isArray(a.uniq) ? a.uniq : [])
-      .filter(u => u && typeof u.id === 'string' && u.ch).map(u => Object.freeze({ ...u, aid, kind: 'uniq', slot: 'fixed' })))));
+      .filter(u => u && typeof u.id === 'string' && u.ch).map(u => Object.freeze({ ...u, aid, ...(a.since ? { since: a.since } : {}), kind: 'uniq', slot: 'fixed' })))));
     const BYX = Object.freeze({ ...BY_ID, ...Object.fromEntries(UNIQ.map(u => [u.id, u])) });
     const uniqDue = (s) => {
       const ev = evOf(s);
       for (const u of UNIQ) {
-        if (u.aid !== s.aid || ev.seen.includes(u.id) || s.turn < u.from || s.turn > u.to + 2 || (u.ep && num(s.astory && s.astory.ep) < u.ep)) continue; // ep … その話を見たあとにだけ出る
+        if (u.aid !== s.aid || ev.seen.includes(u.id) || s.turn < u.from || s.turn > u.to + 2 || (u.since && s.rankBeta !== u.since) || (u.ep && num(s.astory && s.astory.ep) < u.ep)) continue; // since … その版で始めた育成だけ(4 = β4)・ep … その話を見たあとにだけ出る
         if (s.turn >= u.to || rngOf(s.id, s.turn, 'uniq', u.id)() < num(u.rate, 0.35)) return u;
       }
       return null;
