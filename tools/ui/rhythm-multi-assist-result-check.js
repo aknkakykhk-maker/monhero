@@ -127,7 +127,7 @@ const pinLongest = () => {
   window.__longTitle = rhythmSongFullName(song);
   RHYTHM_MULTI.sendChat('GG!'); // 描き直させる
 };
-// 上の帯: 曲名が全部出ている・横は2行まで・「連続」の札が帯の中・あいさつの列に余りがある(端の字の幅の違いで切れない)
+// 上の帯: 曲名が全部出ている・横は帯が伸びない・「連続」の札が帯の中・あいさつの列に余りがある(端の字の幅の違いで切れない)
 const measureHead = (wide) => {
   const sec = document.querySelector('[data-rhythm-multi-results]'); const bad = [];
   const title = sec && sec.querySelector('[data-rhythm-multi-result-title]');
@@ -136,7 +136,9 @@ const measureHead = (wide) => {
   if (flat(title.innerText) !== flat(window.__longTitle)) bad.push(`曲名が違う「${title.innerText}」`);
   if (title.scrollWidth > title.clientWidth + 1) bad.push('曲名が横に切れる');
   const lines = Math.round(title.offsetHeight / parseFloat(getComputedStyle(title).lineHeight));
-  if (wide && lines > 2) bad.push(`曲名が${lines}行`);
+  // 横は、曲名や「連続」で帯が伸びない(伸びた分だけ下の友情Lv が隠れる)。行数では見ない: CI の字は広く、同じ曲名でも折れ方が変わるため
+  const art = sec.firstElementChild; const css = getComputedStyle(sec); const room = sec.clientHeight - parseFloat(css.paddingTop) - parseFloat(css.paddingBottom);
+  if (wide && room > art.offsetHeight + 1) bad.push(`上の帯が ${Math.round(room - art.offsetHeight)}px 伸びる(曲名${lines}行)`);
   const tags = [...sec.querySelectorAll('small')].filter((e) => /連続/.test(e.innerText) && e.getClientRects().length);
   if (tags.length !== 1) bad.push(`「連続」の札が${tags.length}つ`);
   const s = sec.getBoundingClientRect(); const hit = (a, b) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1;
@@ -250,7 +252,7 @@ const measureHead = (wide) => {
       await page.waitForTimeout(500);
       if (SHOT_DIR) await page.screenshot({ path: path.join(SHOT_DIR, `result-long-${name}.png`) });
       const head = await page.evaluate(measureHead, rot || w > h);
-      check(`${name}: いちばん長い曲名と「連続」でも、上の帯の曲名が2行までで省略されず、帯の中に収まる`, head.bad === '', head.bad || head.title);
+      check(`${name}: いちばん長い曲名と「連続」でも、横の帯が伸びず、曲名が省略されない`, head.bad === '', head.bad || head.title);
       const long = await measureResult(page);
       check(`${name}: いちばん長い曲名と「連続」でも、MVP の枠・あいさつ・友情Lv・下のボタンが切れない`, !long.mvp && !long.stamps && !long.growth, [long.mvp, long.stamps, long.growth].filter(Boolean).join(' / '));
       await page.close();
