@@ -13,8 +13,8 @@ const RBTO_SHELVES = Object.freeze([
   { id: 'road', name: 'ノーツと道', items: [['ノーツの出る位置', '出てくる場所'], ['レーンカバー', '奥をかくす'], ['道の幅（横向き）', '道の幅(横向き)'], ['laneStyle', '道の形'], ['視点演出', 'カメラの動き'], ['ノーツの色', 'ノーツの色'], ['ノーツの形', 'ノーツの形'], ['ノーツの動き', 'ノーツの動き'], ['にじむ光', 'にじむ光'], ['fx:noteGlow', 'ノーツの光の強さ'], ['fx:flickMotion', 'フリックの矢印の動き'], ['fx:slideWave', 'スライドの光の波'], ['fx:laneLine', 'レーンの線の濃さ'], ['レーン発光', '押したレーンが光る'], ['ホールド・スライドをなぞる光', '押している帯を光でなぞる'], ['fx:beatLine', '拍の線'], ['fx:roadEdge', '道のふちの光'], ['fx:roadFog', '奥のもや'], ['道の演出', '道が曲に合わせて動く'], ['盛り上がりの光', 'サビの光']] },
   { id: 'judge', name: '判定とコンボ', items: [['FAST / SLOW表示', '早い・遅いを出す'], ['コンボ数', 'コンボ数'], ['ずれの表示', 'ずれを数字で出す'], ['叩いた場所に判定', '叩いた場所にも出す'], ['フルコンボ表示', 'フルコンボ中の印'], ['自己ベスト比', '自己ベストとの差'], ['ライフ表示の大きさ', 'ライフの大きさ'], ['判定の演出', '判定の光'], ['押したときの光', '押した時の光'], ['fx:judgeSize', '判定の字の大きさ'], ['fx:judgeFlow', '字の金・虹の流れ'], ['fx:judgeLinePulse', '叩く線の脈打ち'], ['fx:burst', '線で弾ける光'], ['fx:flash', '画面が光る'], ['コンボの節目', '100コンボの光の輪'], ['fx:comboBounce', 'コンボ数の跳ね'], ['fx:combo100', '100コンボのお祝い'], ['fx:fullComboBig', 'フルコンボの大きな表示'], ['fx:resultCount', '結果の画面の演出']] },
   { id: 'back', name: '背景・曲名・歌詞', items: [['背景の絵', '背景の絵'], ['ライブ背景', '背景の派手さ'], ['fx:stageBlur', 'ジャケットのぼかし'], ['fx:stageBright', '背景の明るさ'], ['fx:searchlight', 'サーチライト'], ['fx:sparks', '光の粒'], ['fx:laser', 'レーザー'], ['fx:penlight', '観客のペンライト'], ['fx:timingLight', '叩く時に背景が光る'], ['演奏中は曲名を薄くする', '曲名を薄くする'], ['歌詞', '歌詞']] },
-  { id: 'sound', name: '音', items: [['タップ音', '叩く音を鳴らす'], ['判定で音を変える', 'うまさで音を変える'], ['空打ちの音', '空振りの音'], ['フリック音の大きさ', 'フリックの音'], ['ロングの終わりの音の大きさ', '長押しの終わりの音'], ['押さえている間の音の大きさ', '押さえている間の音'], ['ホールド・スライドの刻みの音', '刻みの音'], ['曲選びで試聴する', '曲えらびで曲を流す']] },
-  { id: 'play', name: '遊び方・みんなで', items: [['アシストモード', 'かんたん操作'], ['ミラー譜面', '左右を逆に'], ['ラッキーラッシュ', 'ラッキーラッシュ'], ['タップ時の振動', '端末のふるえ'], ['演奏中は通知を出さない', '演奏中は通知を出さない'], ['みんなで対戦の演奏中に、みんなのスコアを出す', '対戦でみんなのスコアを出す'], ['部屋のメンバーの吹き出しを出す', '部屋の吹き出し']] },
+  { id: 'sound', name: '音', items: [['タップ音', '叩く音を鳴らす'], ['判定で音を変える', 'うまさで音を変える'], ['空打ちの音', '空振りの音'], ['フリック音の大きさ', 'フリックの音'], ['ロングの終わりの音の大きさ', '長押しの終わりの音'], ['押さえている間の音の大きさ', '押さえている間の音'], ['ホールド・スライドの刻みの音', '刻みの音'], ['曲選びで試聴する', '曲選びで曲を流す']] },
+  { id: 'play', name: '遊び方・みんなで', items: [['アシストモード', '簡単操作'], ['ミラー譜面', '左右を逆に'], ['ラッキーラッシュ', 'ラッキーラッシュ'], ['タップ時の振動', '端末のふるえ'], ['演奏中は通知を出さない', '演奏中は通知を出さない'], ['みんなで対戦の演奏中に、みんなのスコアを出す', '対戦でみんなのスコアを出す'], ['部屋のメンバーの吹き出しを出す', '部屋の吹き出し']] },
   { id: 'light', name: '軽さと熱さ', items: [['軽量モード', '1番軽くする'], ['演出量', '光と動きの量'], ['重いときは演出を自動で控えめに', '重い時は自動で減らす'], ['描く回数', '1秒に描く回数'], ['画質', '絵の細かさ'], ['noteDrawMode', '描き方']] },
   { id: 'sky', name: '空のノーツ', items: [['空のノーツの上がり方', '上がり方'], ['空中スライドの色', 'スライドの色'], ['空中の判定の文字の位置', '判定の字の場所'], ['空中の道の見え方', '道の見え方'], ['空中のノーツの見た目', 'ノーツの見た目'], ['空中を叩いた柱の光', '叩いた柱の光']] },
   { id: 'masmon', name: 'マスモン', items: [['両サイドのマスモン｜濃さ', '濃さ'], ['両サイドのマスモン｜動き', '動き'], ['マスモン｜能力中に光らせる', '能力の間に光らせる'], ['マスモン｜能力のカットイン', '能力のカットイン'], ['モンスターノーツの演出', 'モンスターノーツの光']] },
@@ -30,7 +30,7 @@ const RBTO_TOP = Object.freeze([
   { id: 'text', name: '判定の字', title: '判定の字', hint: 'うまさを知らせる字を出すか', key: 'judgmentTextDisplay', rows: ['判定文字表示'], onoff: ['出さない', '出す'] },
   { id: 'look', name: '派手さ', title: '見た目の派手さ', hint: '光と動きを1回で決める', rows: ['見た目のおまかせ'], look: true },
 ]);
-// 縦の「くわしい設定」では、見本を帯にして出す。開いた行が画面の上の方・真ん中の物なら、帯もそこへ動かす(ほかは、叩く線のまわり)
+// 縦の「詳しい設定」では、見本を帯にして出す。開いた行が画面の上の方・真ん中の物なら、帯もそこへ動かす(ほかは、叩く線のまわり)
 const RBTO_FOCUS = Object.freeze({
   top: ['コンボ数', 'フルコンボ表示', '自己ベスト比', 'ライフ表示の大きさ', '演奏中は曲名を薄くする', 'コンボの節目', 'fx:comboBounce', 'fx:combo100', 'fx:fullComboBig', 'ノーツの出る位置', 'レーンカバー', 'fx:roadFog', 'fx:laser', 'fx:searchlight'],
   mid: ['両サイドのマスモン｜濃さ', '両サイドのマスモン｜動き', 'マスモン｜能力中に光らせる', 'マスモン｜能力のカットイン', '背景の絵', 'ライブ背景', 'fx:stageBlur', 'fx:stageBright', 'fx:sparks', 'fx:penlight', 'ラッキーラッシュ'],
@@ -191,7 +191,7 @@ const RefreshBeatOptions = ({ draft, setDraft, setMessage, collectRows, rowSink,
   }, [openRow, helpRow, page]);
   const go = (next) => { setPage(next); setOpenRow(''); setHelpRow(''); setSheet(false); if (next === 'top') { setQuery(''); setChangedOnly(false); } try { listRef.current?.scrollTo({ top: 0 }); } catch (_) {} try { if (typeof MH_PAGE_OFFSET_GUARD !== 'undefined') MH_PAGE_OFFSET_GUARD.check(); } catch (_) {} };
   const back = () => { if (sheet) { setSheet(false); return; } if (top) { onBack(); return; } go(page === 'shelves' ? 'top' : 'shelves'); };
-  const shelf = shelves.find((x) => x.id === page), pageTitle = top ? 'オプション' : shelf ? shelf.name : 'くわしい設定';
+  const shelf = shelves.find((x) => x.id === page), pageTitle = top ? 'オプション' : shelf ? shelf.name : '詳しい設定';
 
   const drawRow = (r) => {
     const open = openRow === r.id, help = helpRow === r.id, long = r.row.description, where = r.shelf ? <i className="rbto-where">{r.shelf}</i> : null; // 探した時だけ、どの棚の物かを添える
@@ -227,7 +227,7 @@ const RefreshBeatOptions = ({ draft, setDraft, setMessage, collectRows, rowSink,
       </div>}
     <footer data-rhythm-options-actions>
       {message && <p role="status">{message}</p>}
-      <div>{top ? <button type="button" className="rbto-more" data-rbto-more="" onClick={() => go('shelves')}>くわしい設定</button> : <button type="button" className="rbto-more" onClick={onReset}>最初の設定に戻す</button>}{save}</div>
+      <div>{top ? <button type="button" className="rbto-more" data-rbto-more="" onClick={() => go('shelves')}>詳しい設定</button> : <button type="button" className="rbto-more" onClick={onReset}>最初の設定に戻す</button>}{save}</div>
     </footer>
     {sheet && top && <div className="rbto-sheet" role="dialog" aria-label={`${item.title}を細かく変える`}>
       <div className="rbto-sheethead"><b>{item.title}</b><button type="button" onClick={() => setSheet(false)}>閉じる</button></div>
@@ -262,7 +262,7 @@ ${O}>.rbto-stones>button[aria-pressed=true]{color:#fff;${rfbPlate('#7a69c4', 30,
 /* 下のボタン */
 ${O}>footer{z-index:2;flex:none;padding:8px 12px calc(9px + var(--mh-sa-bottom,0px));background:${BAND};border-top:3px solid #e0ad45;box-shadow:0 -1px 0 #6b430f}${O}>footer{position:relative}${O}>footer>p{position:absolute;left:50%;bottom:calc(100% + 8px);z-index:3;width:max-content;max-width:calc(100% - 24px);margin:0;padding:7px 14px;transform:translateX(-50%);text-align:center;font-size:13px;font-weight:900;color:#ffe09a;background:#140c22f2;box-shadow:0 0 0 1px #c08d33;pointer-events:none}${O}>footer>div{display:grid;grid-template-columns:1.1fr .9fr;gap:9px}
 ${O}>footer button{min-height:52px;padding:0 6px 5px;font-size:16px;white-space:nowrap}${O} .rbto-more{${RFB_IRON}}${O} .rbto-save{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;line-height:1.15;${RFB_MAIN}}${O} .rbto-save>small{font-size:11px;font-weight:900}${O} .rbto-where{display:block;font-size:11px;font-style:normal;font-weight:900;color:#c9a55c}${O} .rbto-save:disabled{border:0!important;color:#a99bd8!important;text-shadow:none;background:${RFB_INSET}!important;box-shadow:inset 0 0 0 1px #4f4386!important}
-/* くわしい設定: 棚と行 */
+/* 詳しい設定: 棚と行 */
 ${O}[data-rbto]:not([data-rbto=top]):not([data-wide])>.rbto-mid{flex:none;padding:0;border-bottom:3px solid #e0ad45}${O}[data-rbto]:not([data-rbto=top]):not([data-wide]) .rbto-frame{box-shadow:none;background:none}${O} .rbto-hold{transition:top .28s ease}@media(prefers-reduced-motion:reduce){${O} .rbto-hold{transition:none}}
 ${O}>.rbto-list{flex:1 1 0;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:8px 12px 14px;background:linear-gradient(#1a1436b8,#0d0a1fe6)}${O} .rbto-list ul{margin:0;padding:0;list-style:none}
 ${O} .rbto-find{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px;margin-bottom:6px}${O} .rbto-find>input{min-height:44px;min-width:0;padding:0 12px;border:0;border-radius:0;color:#fff;font-size:16px;font-weight:700;background:#070411;box-shadow:inset 0 3px 8px #000,inset 0 0 0 1px #8d80c4}${O} .rbto-find>input::placeholder{color:#a99bd8}
@@ -278,10 +278,12 @@ ${O} [data-rhythm-option-nudge]{min-height:46px!important;border:0!important;fon
 ${O} [data-rhythm-option-stepper-label] small{color:#e6defc!important;font-size:12px}${O} [data-rhythm-option-slider]{height:14px}
 ${rfbOf(`${O} `, ['[data-rhythm-option-segments]>div', '.rbto-body>.grid', '[data-rbo-hell]'])}{gap:5px;border:0!important;border-radius:0!important;overflow:visible!important}
 ${rfbOf(`${O} `, ['[data-rhythm-option-choice]', '[data-rbo-hell]>button'])}{min-height:46px!important;padding:0 3px 2px!important;border:0!important;font-size:13px!important;color:#d9d0f6!important;background:${RFB_INSET}!important;box-shadow:inset 0 0 0 1px #4f4386!important;clip-path:${rfbCut(6)}}${rfbOf(`${O} `, ['[data-rhythm-option-choice]', '[data-rbo-hell]>button'], '[aria-pressed=true]')}{color:#fff!important;text-shadow:0 1px 2px #000c;${rfbPlate('#7a69c4', 30, 20, 'sel')}}
+/* 叩く音が8つに増えても、4つずつ2段で「スタンダード」が折れない(狭い画面は 11px) */
+${O} [data-rhythm-option-segments=noteSeType]>.grid-cols-4>button{padding-inline:1px!important;font-size:12px!important;white-space:nowrap}${rfbOf('', [`${O}[data-low]`, W], ' [data-rhythm-option-segments=noteSeType]>.grid-cols-4>button')}{font-size:11px!important;letter-spacing:-.02em}@container(max-width:300px){${O} [data-rhythm-option-segments=noteSeType]>.grid-cols-4{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
 ${O} [data-rhythm-option-choice-hint]{color:#ffe0b0!important;font-size:12px}${O} .mhg-tag{border:0!important;color:#efe8ff!important;text-align:left;${rfbPlate('#463a80', 60, 20, 'iron')}}${O} .mhg-tag small{color:#c9bdf0!important}${O} .mhg-plate{min-height:46px;font-size:14px!important;${RFB_IRON}}
 ${O} [data-rhythm-look-preset]{border:0!important;border-radius:0!important;color:#efe8ff!important;background:#1b1338!important;box-shadow:inset 0 0 0 1px #4f4386}${O} [data-rhythm-look-preset][aria-pressed=true]{color:#ffe09a!important;box-shadow:0 0 0 2px #f4d27c}
 /* 数字を押した時に出る、細かく変える板 */
-${O}>.rbto-sheet{position:absolute;left:0;right:0;bottom:0;z-index:5;display:flex;flex-direction:column;max-height:66%;background:linear-gradient(#1a143699,#0d0a1fcc),${RFB_ST} 0 0/240px,#2a2152;border-top:3px solid #e0ad45;box-shadow:0 -1px 0 #6b430f,0 -12px 24px #000a}
+${O}>.rbto-sheet{container-type:inline-size;position:absolute;left:0;right:0;bottom:0;z-index:5;display:flex;flex-direction:column;max-height:66%;background:linear-gradient(#1a143699,#0d0a1fcc),${RFB_ST} 0 0/240px,#2a2152;border-top:3px solid #e0ad45;box-shadow:0 -1px 0 #6b430f,0 -12px 24px #000a}
 ${O} .rbto-sheethead{flex:none;display:flex;align-items:center;justify-content:space-between;padding:8px 14px}${O} .rbto-sheethead>b{font-size:18px;${RFB_CARVE}}${O} .rbto-sheetbody{min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:2px 14px calc(16px + var(--mh-sa-bottom,0px))}${O} .rbto-sheetbody section{margin-bottom:12px}${O} .rbto-sheetbody h3{margin:0 0 6px;font-size:14px;font-weight:900;color:#ffe09a}
 ${O} [data-rhythm-line-position]{display:flex;flex-direction:column;gap:10px}${O} [data-rhythm-line-position-side]{order:2}
 /* 背の低い縦(320×568) */
