@@ -9,7 +9,7 @@
 
 // ★公開の印(叩いた時の光・サビ・曲の終わりを1つで切り替える)。社長の合図まで偽。真にすると全員に出る
 //   見比べ用の保存 mh_rhythm_light_v1: 'on' = 入 / 'off' = 切(前の描き方)/ 'hit' = 叩いた時の光だけ / 'scene' = サビと曲の終わりだけ / 未設定 = 公開の印のとおり
-const RHYTHM_LIGHT_RELEASE=false;
+const RHYTHM_LIGHT_RELEASE=true;
 const RHYTHM_LIGHT_KEY='mh_rhythm_light_v1';
 const rhythmLightPreference=()=>{try{const v=typeof localStorage!=='undefined'?localStorage.getItem(RHYTHM_LIGHT_KEY):'';return v==='on'||v==='off'||v==='hit'||v==='scene'?v:'';}catch(e){return '';}};
 const rhythmLightSetPreference=value=>{const next=value==='on'||value==='off'||value==='hit'||value==='scene'?value:'';try{if(typeof localStorage!=='undefined'){if(next)localStorage.setItem(RHYTHM_LIGHT_KEY,next);else localStorage.removeItem(RHYTHM_LIGHT_KEY);}}catch(e){}return next;};
