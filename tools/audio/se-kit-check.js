@@ -13,7 +13,7 @@ const make = ({ delay = 0, silent = false, quiet = false } = {}) => {
     fgPlaySeFile: async (s, o) => {
       if (delay) await wait(delay);
       if (silent || (o.wanted && !o.wanted())) return null;
-      log.push(['play', s, o.db, o.back]);
+      log.push(['play', s, o.db, o.back, o.now]);
       return { stop: (sec) => log.push(['stop', s, sec]) };
     },
   };
@@ -47,6 +47,7 @@ const make = ({ delay = 0, silent = false, quiet = false } = {}) => {
   ok('HOME まわりの音が鳴る', t.n('play', 'su-step') === 1);
   ok('homeSe は裏の周回でも呼ばれるので、裏の印(back)を付けて鳴らす。play は付けない', t.log.some((x) => x[0] === 'play' && x[3] === true));
   t = make(); t.K.play('su-step'); await wait(5); ok('play に裏の印は付かない', t.log.some((x) => x[0] === 'play' && x[3] === false));
+  t = make(); t.K.play('cb-hit1', { now: true }); t.K.play('cb-play'); await wait(5); { const p = t.log.filter((x) => x[0] === 'play'); ok('now を付けた音だけ、先読み無しで鳴らす', p.length === 2 && p[0][4] === true && p[1][4] === false); }
   t = make({ quiet: true }); t.K.home('su-step'); await wait(5);
   ok('裏の周回のあいだは、HOME まわりの音を鳴らさない', t.n('play') === 0);
   t = make({ silent: true });

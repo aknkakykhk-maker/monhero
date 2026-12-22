@@ -501,7 +501,7 @@ const rhythmDungeonSongOf = (songId) => (RHYTHM_SONGS || []).find((s) => s && s.
 const rhythmDungeonDiffOf = (diffId) => (typeof RHYTHM_PLAY_DIFFICULTIES !== 'undefined' ? RHYTHM_PLAY_DIFFICULTIES : RHYTHM_DIFFICULTIES).find((d) => d.id === diffId) || null;
 
 // 潜りの音(2026-12-22 社長「お知らせの音だけ鳴らす」): 強化を選んだ・踏破・帰還・力尽きた
-const rhythmDungeonSe = (name) => { if (typeof SeKit !== 'undefined') SeKit.play(name, { scope: 'dungeon' }); };
+const rhythmDungeonSe = (name) => { if (typeof SeKit !== 'undefined') SeKit.play(name, { scope: 'dungeon', now: true }); };
 let rhythmDungeonDiving = false;
 const rhythmDungeonResultSe = (run, last) => {
   if (run) { rhythmDungeonDiving = true; return ''; }

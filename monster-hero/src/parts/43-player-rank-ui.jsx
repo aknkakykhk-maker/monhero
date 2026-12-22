@@ -297,7 +297,7 @@ const playerRankXpTickDue = (run, now) => { if (!run || !Number.isFinite(now)) r
 // ランクの演出の音を、作り直した音のファイルで鳴らす(2026-12-22 社長「この音で入れる」)。鳴らす時刻は今までのまま。数え上げの xpTick は小さい合成音のまま
 //   割れる音 / ファンファーレ(ふつうは短く・帯が変わる時は豪華に。2026-10-29 社長)/ ごほうび / 棒が満ちた時
 const PLAYER_RANK_SE = Object.freeze({ crit: 'su-impact', rankFanfare: 'su-great', rankFanfareGrand: 'su-grand', trainingReward: 'su-use', levelUp: 'su-levelup-s' });
-const playerRankSeFile = (name) => { if (!PLAYER_RANK_SE[name] || typeof SeKit === 'undefined') return false; SeKit.play(PLAYER_RANK_SE[name], { scope: 'rank' }); return true; };
+const playerRankSeFile = (name) => { if (!PLAYER_RANK_SE[name] || typeof SeKit === 'undefined') return false; SeKit.play(PLAYER_RANK_SE[name], { scope: 'rank', now: true }); return true; };
 // 伸び終わりに trainingReward を鳴らすか(ランクが上がって演出を出す側 onFull があるときは、演出のごほうびの音に任せる)
 const playerRankXpFinalSe = (rankUp, hasFullFx) => !(rankUp && hasFullFx);
 // hold … true のあいだは動き出さない(モンヒロビートの結果で、スコアの数え上げが終わるまで待つ・2026-11-24 r1119-166。

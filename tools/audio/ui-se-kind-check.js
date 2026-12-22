@@ -82,6 +82,9 @@ const check = (name, ok, detail = '') => { console.log(`  ${ok ? 'OK' : 'NG'}  $
   check('裏のバトルの音の口は 0 のまま(back の印・playSeFile も同じ口)', bus.vol.se < 1e-4 && bus.vol.plain);
   check(`音のファイル${bus.n}本のうち、ボタンの口から鳴るのは表の音だけ`, bus.n > 0 && bus.wrong.length === 0, bus.wrong.slice(0, 6).join(' '));
   check('効果音の音量 0・消音・演奏の最中は、表の音も鳴らさない(演奏が終われば鳴る)', bus.zero < 1e-4 && bus.muted && bus.playing && bus.after, JSON.stringify([bus.zero, bus.muted, bus.playing, bus.after]));
+  const delay = await page.evaluate(async () => { const P = Tone.Player.prototype, st = P.start, got = []; P.start = function (t, ...r) { got.push(Math.round(((t === undefined ? Tone.now() : Number(t)) - Tone.immediate()) * 1000)); return st.call(this, t, ...r); };
+    for (const o of [{ now: true }, undefined]) { const h = await Audio_.fgPlaySeFile('audio/se-su-step.mp3', o); if (h) h.stop(0); } P.start = st; return got; });
+  check('now を付けた音のファイルは今すぐ鳴る(付けない音は今までどおり 0.1秒あと)', delay.length === 2 && Math.abs(delay[0]) <= 5 && delay[1] >= 90 && delay[1] <= 110, `${delay.join('ms / ')}ms`);
   const click = (html, sel = 'button') => page.evaluate(async ([h, s]) => { await new Promise((r) => setTimeout(r, 120)); __ui.kinds = []; const d = document.createElement('div'); d.innerHTML = h; document.body.appendChild(d); const btn = d.querySelector(s);
     btn.addEventListener('click', () => { if (btn.dataset.opens) { const w = document.createElement('div'); w.setAttribute('role', 'dialog'); d.appendChild(w); } }); btn.click(); await new Promise((r) => setTimeout(r, 200)); d.remove(); return __ui.kinds; }, [html, sel]);
   check('ふつうのボタンは tap だけ', String(await click('<button>図鑑</button>')) === 'tap');
