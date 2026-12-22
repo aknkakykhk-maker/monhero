@@ -27,6 +27,8 @@ v/bin/python <ここ>/pack.py garden spring night monster-hero/images/success/sc
 | frame / talk / gauge | 額縁 / 吹き出し / ゲージの管 | 370 250 3 / 330 46 3 / 214 18 3 |
 | desk | 画面の下じき(くるみの板) | 390 420 2 |
 
+別の素材(木のほか)に替える時: `boards.py` で色と質感を変え、**上の表と同じ名前・同じ大きさ・同じふちの太さ**で描く。使う側は、モンサクなら `56-monsuc-kit.jsx` の素材の表 `MSX_KIT_SKIN`(絵の置き場所と字の色)だけを替えれば、全部の画面が替わる。
+
 `hero` のほかの板は `border-image` で伸ばす(角はそのまま・辺だけ伸びる)。切る位置は `56-monsuc-kit.jsx` の CSS と同じ数にする。
 
 ## そろえること
