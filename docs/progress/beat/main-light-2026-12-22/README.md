@@ -272,7 +272,7 @@ iPhone(WebKit)はマスクごとに同じ大きさの面をもう1枚持ち、�
 - **実機の記録に足した欄**: `gc`(大きなごみ集めの数/止まった数/最長)・`ms`(ずれを ms で出す設定か)・`hud`(字を板で描いたか)。次からは、止まりがごみ集めかどうかを数字で言える
 
 **見え方**: 第4弾の時点と、板の絵が**1画素も違わない**(時計を止めて1コマずつ。Evans HELL 縦・Almagest HELL 横・風がそよぐ場所 HARD 縦 × ms 表示・メーター 各300コマ、500コンボと1000コンボをまたぐ縦・横 各330コマ)。点・判定・コンボも同じ。
-見張り: `node tools/mode/rhythm-play-canvas-reuse-check.js`(前の版では6つ落ちる)。
+拡大した見比べは `img/wave5-same.png`(`tools/hud-same.js`)。見張り: `node tools/mode/rhythm-play-canvas-reuse-check.js`(前の版では6つ落ちる)。
 
 **まだ言えないこと**: iPhone の中のごみ集め(JavaScriptCore)は手元で動かせない。iPhone でも同じ元かは、公開のあと `gc`・`ms` の欄で確かめる([`gc.sql`](gc.sql))。**3日0件になるまで「直った」と言わない。**
 
