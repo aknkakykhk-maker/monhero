@@ -14,23 +14,16 @@ const cpsCardInfo = (db, no) => { const card = cardOf(db, no); const m = card ? 
 const cpsNameOf = (db, c) => (c.tactic ? (cardTacticOf(c.no) || {}).name || '' : cpsCardInfo(db, c.no).name);
 const cpsRareLabel = (c) => (c.tactic ? 'SR' : CARD_RARITY_LABEL[c.rarity]);
 
-// ---- 円盤石の紋: 輪・刻み・八つの山。溝はいつも見え、光は外の輪 → 内の山の順に灯る(線の絵は止めたまま、濃さだけを変える) ----
-const CPS_TICKS = Array.from({ length: 32 }, (_, i) => { const a = (i * 11.25 - 90) * Math.PI / 180, r0 = i % 4 ? 87 : 89, r1 = i % 4 ? 81 : 76; return `M${(100 + Math.cos(a) * r0).toFixed(1)} ${(100 + Math.sin(a) * r0).toFixed(1)}L${(100 + Math.cos(a) * r1).toFixed(1)} ${(100 + Math.sin(a) * r1).toFixed(1)}`; }).join('');
-const CPS_FACE = `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><g fill="none" stroke="#ffd34d" stroke-width="2.6" stroke-linejoin="round"><circle cx="100" cy="100" r="92"/><path d="${CPS_TICKS}"/><circle cx="100" cy="100" r="73"/><path d="M100 30 149.5 149.5 30 100 149.5 50.5 100 170 50.5 50.5 170 100 50.5 149.5Z"/></g></svg>`)}") 50% 50%/100% no-repeat`;
-const CPS_RING = <><circle cx="100" cy="100" r="93"/><path d={CPS_TICKS}/></>;
-const CPS_STAR = <><circle cx="100" cy="100" r="73"/><path d="M100 30 149.5 149.5 30 100 149.5 50.5 100 170 50.5 50.5 170 100 50.5 149.5Z"/><circle cx="100" cy="100" r="35"/></>;
-const CardPackSeal = ({ tone = 'normal', lit = false, ms = 0, quick = false, className = '' }) => {
-  const uid = useRef(`cps${Math.random().toString(36).slice(2, 8)}`).current;
-  const glow = (what, k) => <svg key={k} className="glow" viewBox="0 0 200 200" style={{ animationDelay: `${Math.round(ms * (k ? 0.45 : 0.05))}ms`, animationDuration: `${Math.max(1, Math.round(ms * 0.45))}ms` }}>
-    {tone === 'alt' && <defs><linearGradient id={`${uid}${k}`} gradientUnits="userSpaceOnUse" x1="10" y1="20" x2="190" y2="180">{CPS_PRISM.map((c, i) => <stop key={c} offset={i / 4} stopColor={c}/>)}</linearGradient></defs>}
-    <g stroke={tone === 'alt' ? `url(#${uid}${k})` : CPS_TONE[tone]}>{what}</g></svg>;
-  return (
-    <div aria-hidden="true" className={`cps-seal ${className}`} data-tone={tone} data-lit={lit ? '1' : '0'}>
-      <svg viewBox="0 0 200 200"><g className="hi" transform="translate(1 1.2)">{CPS_RING}{CPS_STAR}</g><g className="lo">{CPS_RING}{CPS_STAR}</g></svg>
-      {lit && (quick ? glow(<>{CPS_RING}{CPS_STAR}</>, 0) : <>{glow(CPS_RING, 0)}{glow(CPS_STAR, 1)}</>)}
-    </div>
-  );
-};
+// ---- 円盤石: ゲームの円盤石の絵(竜の紋)をそのまま使う(2026-12-22 社長「ゲーム内の円盤石じゃないからなおして」)。絵には色も線も重ねない。
+//   キラの金・レアキラの虹は、円盤の後ろの光と、ひびから漏れる光で出す。割れた面・石くずも、同じ絵からの切り抜き
+//   絵: disc-full.webp(元の 1536×1024 の絵から円盤だけを切り出した 978×981。描き直し・色替えなし)
+const CPS_DISC = 'images/home-refresh/ui/disc-full.webp';
+const CardPackSeal = ({ tone = 'normal', lit = false, ms = 0, small = false }) => (
+  <span aria-hidden="true" className="cps-seal" data-tone={tone} data-lit={lit ? '1' : '0'}>
+    {lit && <i className="halo" style={{ animationDuration: `${Math.max(1, Math.round(ms * 0.7))}ms` }}/>}
+    <img src={small ? 'images/home-refresh/ui/disc-large.webp' : CPS_DISC} alt="" draggable={false}/>
+  </span>
+);
 
 // ---- 飛ぶかけら(金箔・虹の紙吹雪)と、割れた石。形は決め打ちで、1回飛んだら消える ----
 const cpsBits = (tone, far) => [0, 1, 2].map((g) => <span key={g} style={{ '--w': `${[34, -28, 46][g]}deg`, '--d': `${g * 60}ms` }}>{Array.from({ length: tone === 'alt' ? 9 : 7 }, (_, k) => {
@@ -38,11 +31,13 @@ const cpsBits = (tone, far) => [0, 1, 2].map((g) => <span key={g} style={{ '--w'
   return <i key={k} className={i % 2 ? 'r' : undefined} style={{ '--c': tone === 'alt' ? [...CPS_PRISM, '#fff'][i % 6] : ['#ffd75e', '#fff0b8', '#e9a82e'][i % 3], '--z': `${7 + (i * 7) % 9}px`, transform: `translate(${(Math.cos(a) * r).toFixed(0)}px,${(Math.sin(a) * r * 1.15).toFixed(0)}px) rotate(${i * 47}deg)` }}/>;
 })}</span>);
 const cpsRain = () => [0, 1, 2].map((g) => <span key={g} style={{ '--sx': `${[-26, 18, -8][g]}px`, '--w': `${[3, -4, 2][g]}deg`, '--t': `${[2, 2.5, 3][g]}s`, '--d': `${g * 180}ms` }}>{Array.from({ length: 12 }, (_, k) => { const i = k * 3 + g; return <i key={k} className={i % 2 ? undefined : 'r'} style={{ '--c': [...CPS_PRISM, '#fff'][i % 6], '--z': `${7 + (i * 5) % 7}px`, left: `${(i * 61.8) % 100}%`, top: `${(i * 37) % 100}%`, transform: `rotate(${i * 53}deg)` }}/>; })}</span>);
-const cpsChips = (g) => Array.from({ length: 5 }, (_, i) => { const a = (g * 47 + i * 72) * Math.PI / 180; return <i key={i} style={{ '--p': REWARD_FX_ROCKS[(i + g) % REWARD_FX_ROCKS.length], '--z': `${[34, 22, 46, 28, 38][i]}px`, left: `${50 + Math.cos(a) * 22}%`, top: `${44 + Math.sin(a) * 13}%`, transform: `rotate(${i * 61}deg)` }}/>; });
+// 石くずに出す場所(竜の紋と縁が見える6か所を順に)
+const cpsStoneAt = (i) => { const [x, y] = [[62, 22], [30, 48], [70, 62], [44, 30], [24, 74], [56, 78]][i % 6]; return { '--bx': `${x}%`, '--by': `${y}%` }; };
+const cpsChips = (g) => Array.from({ length: 5 }, (_, i) => { const a = (g * 47 + i * 72) * Math.PI / 180; return <i key={i} style={{ '--p': REWARD_FX_ROCKS[(i + g) % REWARD_FX_ROCKS.length], '--z': `${[34, 22, 46, 28, 38][i]}px`, ...cpsStoneAt(g * 5 + i), left: `${50 + Math.cos(a) * 22}%`, top: `${44 + Math.sin(a) * 13}%`, transform: `rotate(${i * 61}deg)` }}/>; });
 const CardPackShatter = () => (
   <span aria-hidden="true" className="cps-shatter">
     {REWARD_FX_WEDGES.map((w, i) => <i key={i} className="wedge" style={{ '--p': w.p, '--x': w.x, '--y': w.y, '--w': w.w, '--t': w.t }}/>)}
-    {[0, 1].map((g) => <span key={g} className="rocks" data-g={g}>{Array.from({ length: 6 }, (_, k) => { const i = k * 2 + g, a = (i * 30 + 9) * Math.PI / 180; return <i key={k} style={{ '--p': REWARD_FX_ROCKS[i % REWARD_FX_ROCKS.length], '--z': `${[14, 26, 18, 32, 12, 22][i % 6]}px`, left: `${(50 + Math.cos(a) * 26).toFixed(1)}%`, top: `${(50 + Math.sin(a) * 26).toFixed(1)}%`, transform: `rotate(${i * 61}deg)` }}/>; })}</span>)}
+    {[0, 1].map((g) => <span key={g} className="rocks" data-g={g}>{Array.from({ length: 6 }, (_, k) => { const i = k * 2 + g, a = (i * 30 + 9) * Math.PI / 180; return <i key={k} style={{ '--p': REWARD_FX_ROCKS[i % REWARD_FX_ROCKS.length], '--z': `${[18, 30, 22, 36, 16, 26][i % 6]}px`, ...cpsStoneAt(i), left: `${(50 + Math.cos(a) * 26).toFixed(1)}%`, top: `${(50 + Math.sin(a) * 26).toFixed(1)}%`, transform: `rotate(${i * 61}deg)` }}/>; })}</span>)}
   </span>
 );
 
@@ -262,10 +257,11 @@ const CardPackOpenStone = ({ db, result, onDone }) => {
       <div ref={listRef} className="cps-main">
         {box.h > 0 && (phase === 'bag' || phase === 'cut') && (
           <div key={pi} className="cps-altar" style={{ '--bh': `${Math.round(bagW * ratio)}px` }} data-best={phase === 'cut' ? showBest : 'normal'}>
-            <CardPackSeal tone={phase === 'cut' ? showBest : 'normal'} lit={phase === 'cut'} ms={500} quick/>
+            <CardPackSeal tone={phase === 'cut' ? showBest : 'normal'} lit={phase === 'cut'} ms={500} />
             <CardPackBag pack={pack} art={box3} ratio={ratio} width={bagW} best={showBest} cutting={phase === 'cut'} onCutStart={() => playAt(CPS_SOUND.cutStart)} onCut={onCut}/>
           </div>
         )}
+        {phase === 'table' && <CardPackSeal/>}
         {phase === 'table' && (
           <div ref={gridRef} data-card-pack-grid data-dim={spot ? spot.stage : undefined} className="cps-grid" style={{ '--cw': `${cardW}px`, width: cardW * cols + 10 * (cols - 1) }}>
             {cards.map((c, i) => {
@@ -294,7 +290,7 @@ const CardPackOpenStone = ({ db, result, onDone }) => {
             {open && <i className="cps-rays" data-tone={tone}/>}
             {full && open && <i className="cps-wash" data-tone={tone}/>}
             {full && !open && <span aria-hidden="true" className="cps-loom"><span className="cps-spin"><CardPackSeal tone={tone} lit ms={chargeMs(spotC)}/></span>
-              <svg className="cps-crack" viewBox="0 0 100 100">{(isAlt ? [0, 1, 2] : [0]).map((g) => <g key={g} data-g={g}>{[0, 1].map((k) => <path key={k} d={REWARD_FX_CRACKS[g] + REWARD_FX_CRACKS[g + 3] + (isAlt ? '' : REWARD_FX_CRACKS[1] + REWARD_FX_CRACKS[5])}/>)}</g>)}</svg></span>}
+              <svg className="cps-crack" viewBox="0 0 100 100">{(isAlt ? [0, 1, 2] : [0]).map((g) => <g key={g} data-g={g}>{[0, 1, 2].map((k) => <path key={k} d={REWARD_FX_CRACKS[g] + REWARD_FX_CRACKS[g + 3] + (isAlt ? '' : REWARD_FX_CRACKS[1] + REWARD_FX_CRACKS[5])}/>)}</g>)}</svg></span>}
             {full && !open && (isAlt ? [0, 1, 2] : [0]).map((g) => <span key={g} aria-hidden="true" className="cps-chips" data-g={g}>{cpsChips(g)}</span>)}
             {full && open && <CardPackShatter/>}
             <span className="cps-spot-in">
@@ -399,7 +395,7 @@ const CardShopPacksStone = ({ db, point, busy, collection = null, onBuyPack }) =
   return (
     <div data-card-shop-packs data-card-shop-look="stone" className="cps-shop">
       <section data-card-shop-pack={id} className="cps-stand">
-        <div className="cps-stand-bag"><CardPackSeal/><img key={id} src={CARD_PACK_ART_IMGS[id].full} alt={pack.name} draggable={false}/><i/></div>
+        <div className="cps-stand-bag"><CardPackSeal small/><img key={id} src={CARD_PACK_ART_IMGS[id].full} alt={pack.name} draggable={false}/><i/></div>
         <div className="cps-stand-info">
           <b>{pack.name}</b>
           <span data-card-shop-pack-species className="sp" style={JA_WRAP_STYLE}>{species[id]}</span>
@@ -436,7 +432,7 @@ const CardTacticsShopStone = ({ owned, point, busy, msg, onSheet, onConfirm, chi
   return (
     <div data-card-tactics-shop data-card-shop-look="stone" className="cps-shop">
       <section data-card-shop-pack="tactics" className="cps-stand">
-        <div className="cps-stand-bag"><CardPackSeal/><span className="art"><CardTacticPackArt width={126}/></span><i/></div>
+        <div className="cps-stand-bag"><CardPackSeal small/><span className="art"><CardTacticPackArt width={126}/></span><i/></div>
         <div className="cps-stand-info">
           <b>戦術カードパック</b>
           <span className="sp" style={JA_WRAP_STYLE}>{jaWrap('登録したデッキの戦い方に使う')}</span>
@@ -496,19 +492,13 @@ html[data-mh-refresh] .mh-screen-shell.cps.cps>.mh-screen-head.mh-screen-head{ba
 .cps-main{position:relative;flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
 .cps button{-webkit-tap-highlight-color:transparent}
 .cps-foot{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px;align-items:center}.cps-foot>.mhg-plate:only-child{justify-self:center;width:60%}
-/* 紋 */
-.cps-shatter .wedge{background:${CPS_FACE},linear-gradient(150deg,#ffffff4d,#0000 40%,#000a),var(--rf-st,none) 60px 40px/300px,#48688a}
-.cps-seal{background:radial-gradient(circle,#0000 58%,#0006 70%),linear-gradient(150deg,#ffffff26,#0000 45%,#0007),var(--rf-st,none) 60px 40px/300px,#3b5672}
-.cps-seal{position:absolute;left:50%;top:50%;width:var(--seal,340px);height:var(--seal,340px);margin:calc(var(--seal,340px)/-2) 0 0 calc(var(--seal,340px)/-2);border-radius:50%;pointer-events:none;box-shadow:0 0 0 3px #d9a840,0 0 0 4.5px #0a0f16,0 0 0 9px #57708a,0 0 0 10.5px #0a0f16,0 14px 22px 6px #0009}
-.cps-seal svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;fill:none;stroke-width:2.2;stroke-linejoin:round}
-.cps-seal .lo{stroke:#050a12;stroke-opacity:.72}.cps-seal .hi{stroke:#fff;stroke-opacity:.24}
-.cps-seal .glow{stroke-width:2.8;opacity:0;animation:cpsOn .3s ease-out forwards}
-.cps-seal[data-tone="normal"] .glow{stroke-opacity:.8}
-.cps-seal::after{content:"";position:absolute;inset:0;border-radius:50%;opacity:0;background:radial-gradient(circle,#fff6d8b8,#ffc83d66 38%,#0000 68%)}
-.cps-seal[data-tone="alt"]::after{background:radial-gradient(circle,#ffffffcc,#ff9fdf80 34%,#7cc4ff59 54%,#0000 70%)}
-.cps-seal[data-lit="1"]:not([data-tone="normal"])::after{animation:cpsOn .7s ease-out .3s forwards}
+/* 円盤石 */
+.cps-seal{position:absolute;left:50%;top:50%;display:block;width:var(--seal,340px);height:var(--seal,340px);margin:calc(var(--seal,340px)/-2) 0 0 calc(var(--seal,340px)/-2);pointer-events:none}
+.cps-seal>img{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:contain}
+.cps-seal>.halo{position:absolute;inset:-26%;border-radius:50%;opacity:0;background:radial-gradient(closest-side,#ffe9b8 58%,#ffe08a80 72%,#ffe08a00);animation:cpsOn .5s ease-out forwards}
+.cps-seal[data-tone="kira"]>.halo{background:radial-gradient(closest-side,#fff0b8 60%,#ffc83dcc 72%,#ffb52e00)}
+.cps-seal[data-tone="alt"]>.halo{background:radial-gradient(closest-side,#0000 60%,#0000 62%,#0000),conic-gradient(${CPS_PRISM.join(',')},#ff8a8a);-webkit-mask:radial-gradient(closest-side,#000 62%,#000c 74%,#0000);mask:radial-gradient(closest-side,#000 62%,#000c 74%,#0000)}
 @keyframes cpsOn{to{opacity:1}}
-.cps-altar .cps-seal::after{display:none}
 /* 袋 */
 .cps-altar{position:relative;display:grid;place-items:center;width:100%;height:100%;perspective:900px}
 .cps-bag{--rx:0deg;--ry:0deg;--sx:50;position:relative;z-index:1;display:block;padding:0;border:0;background:none;touch-action:none;user-select:none;-webkit-user-select:none}
@@ -560,7 +550,9 @@ html[data-mh-refresh] .mh-screen-shell.cps.cps>.mh-screen-head.mh-screen-head{ba
 @keyframes cpsDrop{0%{transform:none}9%{transform:translateY(3%) scale(1.05,.95)}24%{transform:translateY(-1%) scale(.98,1.02)}42%{transform:none;opacity:1;animation-timing-function:cubic-bezier(.55,0,.8,.5)}80%{opacity:1}100%{transform:translateY(125%) rotate(8deg);opacity:0}}
 .cps-ring.small{--seal:300px;top:${CPS_CUT_Y}%;animation-delay:.05s}
 /* 並び */
-.cps-grid{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 10px;align-content:center}
+.cps-altar .cps-seal{--seal:min(112vw,470px)}
+.cps-main>.cps-seal{--seal:min(94vw,390px,64vh)}
+.cps-grid{position:relative;display:flex;flex-wrap:wrap;justify-content:center;gap:6px 10px;align-content:center}
 .cps-cell{width:var(--cw)}
 .cps-card{position:relative;display:block;width:100%;aspect-ratio:5/7;padding:0;border:0;background:none;perspective:700px;transition:transform .12s}
 .cps-card[data-card-pack-flipped="0"]:active{transform:translateY(-5px) scale(1.05)}.cps-card[data-away]{visibility:hidden}
@@ -636,21 +628,21 @@ html[data-mh-refresh] .mh-screen-shell.cps.cps>.mh-screen-head.mh-screen-head{ba
 .cps-spot[data-full="1"][data-stage="charge"] .cps-leap{animation:cpsSwallow .42s cubic-bezier(.6,0,.9,.5) .32s both}
 @keyframes cpsSwallow{to{transform:scale(.04) rotate(200deg);opacity:0}}
 .cps-crack{position:absolute;left:50%;top:50%;width:var(--seal);height:var(--seal);margin:calc(var(--seal)/-2);overflow:visible}
-.cps-crack path{fill:none;stroke:#ffd34d;stroke-width:3.6;stroke-linecap:round;stroke-linejoin:round}.cps-crack path+path{stroke:#fff;stroke-width:1.3}
-.cps-spot[data-card-pack-spot="alt"] .cps-crack g path:first-child{stroke:#ff7ccc}.cps-spot[data-card-pack-spot="alt"] .cps-crack g[data-g="1"] path:first-child{stroke:#5fb8ff}.cps-spot[data-card-pack-spot="alt"] .cps-crack g[data-g="2"] path:first-child{stroke:#ffd34d}
+.cps-crack path{fill:none;stroke-linecap:round;stroke-linejoin:round;stroke:#1a100a;stroke-width:6}.cps-crack path:nth-child(2){stroke:#ffc22e;stroke-width:3.8}.cps-crack path:nth-child(3){stroke:#fffbe8;stroke-width:1.5}
+.cps-spot[data-card-pack-spot="alt"] .cps-crack g path:nth-child(2){stroke:#ff5cb8}.cps-spot[data-card-pack-spot="alt"] .cps-crack g[data-g="1"] path:nth-child(2){stroke:#3fb0ff}.cps-spot[data-card-pack-spot="alt"] .cps-crack g[data-g="2"] path:nth-child(2){stroke:#ffc22e}
 .cps-crack g{opacity:0;animation:cpsOn .06s linear 1010ms forwards}
 .cps-spot[data-card-pack-spot="alt"] .cps-crack g{animation-delay:760ms}.cps-spot[data-card-pack-spot="alt"] .cps-crack g[data-g="1"]{animation-delay:1330ms}.cps-spot[data-card-pack-spot="alt"] .cps-crack g[data-g="2"]{animation-delay:1900ms}
 .cps-chips{position:absolute;inset:0;z-index:3;opacity:0;transform-origin:50% 42%;animation:cpsToward .62s cubic-bezier(.3,.3,.7,1) 1010ms both}
 .cps-spot[data-card-pack-spot="alt"] .cps-chips{animation-delay:760ms}.cps-spot[data-card-pack-spot="alt"] .cps-chips[data-g="1"]{animation-delay:1330ms}.cps-spot[data-card-pack-spot="alt"] .cps-chips[data-g="2"]{animation-delay:1900ms}
-.cps-chips>i{position:absolute;width:var(--z);height:calc(var(--z)*.86);clip-path:var(--p);background:linear-gradient(150deg,#a9c6e0,#3b5672 45%,#16263a)}
+.cps-chips>i{position:absolute;width:var(--z);height:calc(var(--z)*.86);clip-path:var(--p);background:url("${CPS_DISC}") var(--bx) var(--by)/calc(var(--z)*4.4)}
 @keyframes cpsToward{0%{transform:scale(.5);opacity:0}8%{opacity:1}70%{opacity:1}100%{transform:scale(4.6) rotate(24deg);opacity:0}}
 .cps-shatter{position:absolute;left:50%;top:calc(50% - var(--th)*.51);width:var(--seal);height:var(--seal);margin:calc(var(--seal)/-2);z-index:3;animation:cpsBreak .8s cubic-bezier(.2,.5,.6,1) both;--from:1.4}
 .cps-spot[data-card-pack-spot="alt"] .cps-shatter{--from:2.6}
 @keyframes cpsBreak{0%{transform:scale(var(--from));opacity:1}55%{opacity:1}100%{transform:scale(calc(var(--from)*2.3));opacity:0}}
-.cps-shatter .wedge{position:absolute;inset:0;border-radius:50%;box-shadow:inset 0 0 0 5px #d9a840;clip-path:var(--p);animation:cpsWedge .8s cubic-bezier(.15,.5,.6,1) both}
+.cps-shatter .wedge{position:absolute;inset:0;background:url("${CPS_DISC}") 50% 50%/100% 100% no-repeat;clip-path:var(--p);animation:cpsWedge .8s cubic-bezier(.15,.5,.6,1) both}
 @keyframes cpsWedge{to{transform:translate(calc(var(--x)*.55),calc(var(--y)*.55)) rotate(var(--w))}}
 .cps-shatter .rocks{position:absolute;inset:0;animation:cpsRocks .8s cubic-bezier(.15,.6,.5,1) both}.cps-shatter .rocks+.rocks{animation-duration:.68s;--rw:-40deg}
-.cps-shatter .rocks>i{position:absolute;width:var(--z);height:calc(var(--z)*.86);clip-path:var(--p);background:linear-gradient(150deg,#a9c6e0,#3b5672 45%,#16263a)}
+.cps-shatter .rocks>i{position:absolute;width:var(--z);height:calc(var(--z)*.86);clip-path:var(--p);background:url("${CPS_DISC}") var(--bx) var(--by)/calc(var(--z)*4.4)}
 @keyframes cpsRocks{0%{transform:scale(.4);opacity:0}8%{opacity:1}100%{transform:scale(1.5) rotate(var(--rw,30deg))}}
 .cps-spot[data-full="1"][data-stage="open"] .cps-flip{transition:none}
 .cps-spot[data-full="1"][data-stage="open"] .cps-leap{animation:cpsBornK .76s linear both}
