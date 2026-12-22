@@ -100,12 +100,14 @@ const rhythm = between(au, 'const startRhythmTrack = async', '\n  };');
 check('③ モンヒロビートの曲は独立の口(rhythmGain・本編の BGM を掛けない・上限 RHYTHM_VOLUME_MAX)', /rhythmGain\.connect\(masterOut\|\|ctx\.destination\)/.test(rhythm) && /RHYTHM_VOLUME_MAX\/100,Number\(rhythmVolumePct\)\/100/.test(rhythm) && !/bgmVolumePct|_bgmGain|bgmGain\b/.test(codeOnly(rhythm)));
 const seFile = between(au, 'const playSeFileOn = async (src, fg, opts) => {', '\n  };');
 check('③ 音のファイルの効果音(playSeFile)は効果音の口(seBus)', /\.connect\(seBus\)/.test(seFile) && !/toDestination|masterOut|uiBus|bgmGain/.test(codeOnly(seFile)));
-const uiTapLine = lineOf(au, /^\s*const uiTap = async/);
-check('③ ボタンのタップ音(uiTap)はボタンの口(uiBus)だけ', /\.connect\(uiBus\)/.test(uiTapLine) && !/seBus|toDestination|masterOut/.test(uiTapLine));
+// 種類ごとの音(2026-12-22)で何行にもなったので、関数の終わりまでを見る。つなぐ先は全部 uiBus だけ
+const uiTapLine = (/^  const uiTap = async[\s\S]*?^  };/m.exec(au) || [''])[0];
+const uiTapOuts = uiTapLine.match(/\.connect\([^)]*\)/g) || [];
+check('③ ボタンのタップ音(uiTap)はボタンの口(uiBus)だけ', uiTapOuts.length >= 1 && uiTapOuts.every((x) => x === '.connect(uiBus)') && !/seBus|toDestination|masterOut/.test(uiTapLine));
 add('BGM', '曲の口 bgmGain', 'playBGM・fadeToBGM・fadeOutBGM・stopBGM・previewBGM', 'HOME・バトルなど本編の曲・設定の試し聞き');
 add('BGM', '曲の口 bgmGain', 'playJingle', '勝利のジングル(曲の代わりに鳴る)');
 add('BGM', '動画の音量の節(useVideoVolume)', 'videoGain', 'お知らせ・ヘルプ・モンヒロビートの紹介の動画の音(曲線は効果音と同じ 3乗・上限 1)');
-add('効果音', 'ボタンの口 uiBus', 'uiTap', 'ボタンを押したときのタップ音(モンヒロビート中も効果音の目盛りに従う)');
+add('効果音', 'ボタンの口 uiBus', 'uiTap', 'ボタンと画面の音 11種類(モンヒロビート中も効果音の目盛りに従う)');
 add('効果音', '効果音の口 seBus', 'playSeFile', '音のファイルの効果音');
 add('モンヒロビートの曲(独立)', '曲の口 rhythmGain', 'startRhythmTrack', 'モンヒロビートの演奏の曲(本編の BGM の目盛りを掛けない・0〜200)');
 add('モンヒロビートのタップ音(独立)', 'data/rhythm-mode.js の専用の出口', 'タップ音', 'モンヒロビートの判定のタップ音(本編の効果音の目盛りを掛けない)');

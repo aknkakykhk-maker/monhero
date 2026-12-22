@@ -7668,12 +7668,31 @@ function MonsterHeroGame() {
       if (btn.closest('[data-xmas-novel]') && Audio_.fgSe && typeof Audio_.fgSe.trainingDice === 'function') { Audio_.fgSe.trainingDice(); return; }
       // ボタンの音は、裏のバトルの音と別の口(uiTap)で鳴らす。モンヒロビートの画面・助手ライフの裏クイック中は
       // 効果音の口(seBus)を0にしているので、se/fgSe では鳴らなかった(2026-11-24 r1119-164)
-      if (Audio_.uiTap) { Audio_.uiTap(); return; }
+      //   鳴らす音は、ボタンの種類で変える(uiSeKindOf・14-audio.jsx)。押して窓が開いた時は、続けて窓が開く音にする
+      if (Audio_.uiTap) {
+        const kind = uiSeKindOf(btn);
+        Audio_.uiTap(kind);
+        if (kind === 'tap') {
+          const before = document.querySelectorAll(UI_SE_WINDOW).length;
+          setTimeout(() => { if (document.querySelectorAll(UI_SE_WINDOW).length > before) Audio_.uiTap('open'); }, 60);
+        }
+        return;
+      }
       // 裏クイックが回っている画面では裏のバトルの効果音を止めているので、ボタンの音は止めない側(fgSe)で鳴らす
       (quickAnywhereSeQuietRef.current && Audio_.fgSe ? Audio_.fgSe : Audio_.se).tap();
     };
+    // 押せないボタン(disabled)には click が届かないので、指を離した所で見る(なぞって動かした時は鳴らさない)
+    let down = null;
+    const offButton = (e) => { const b = e.target && e.target.closest && e.target.closest('button'); return b && b.disabled && !b.closest('[data-rhythm-play-area],[data-xmas-novel]') ? b : null; };
+    const onDown = (e) => { const b = offButton(e); down = b ? { b, x: e.clientX, y: e.clientY, at: Date.now() } : null; };
+    const onUp = (e) => {
+      const d = down; down = null;
+      if (d && offButton(e) === d.b && Date.now() - d.at < 500 && Math.hypot(e.clientX - d.x, e.clientY - d.y) < 10 && Audio_.uiTap) Audio_.uiTap('error');
+    };
     document.addEventListener('click', onClick, true);
-    return () => document.removeEventListener('click', onClick, true);
+    document.addEventListener('pointerdown', onDown, true);
+    document.addEventListener('pointerup', onUp, true);
+    return () => { document.removeEventListener('click', onClick, true); document.removeEventListener('pointerdown', onDown, true); document.removeEventListener('pointerup', onUp, true); };
   }, []);
 
   // 合体演出: anim段階に入ったら接近→マージ→フラッシュの順で進行し、最後に結果画面へ遷移する

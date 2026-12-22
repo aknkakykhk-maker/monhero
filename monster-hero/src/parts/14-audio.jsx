@@ -123,6 +123,7 @@ const Audio_ = (() => {
         reverb = new Tone.Reverb({ decay: 2.4, wet: 0.22 }).connect(seBus);
         try { await reverb.ready; } catch (e) {}
         ready = true;
+        setTimeout(() => { void prepareUiSe(); }, 0);
       } catch(e){}
     });
     return loading;
@@ -390,6 +391,17 @@ const Audio_ = (() => {
     "audio/se-raid-punch.mp3": "8b1e7fc8c8aa",
     "audio/se-raid-slash.mp3": "5c7a5a1dc9b3",
     "audio/se-raid-whoosh.mp3": "d741752e2574",
+    "audio/se-ui-back.mp3": "64c38d205385",
+    "audio/se-ui-buy.mp3": "1fc5662c8d67",
+    "audio/se-ui-close.mp3": "bd9ef16a6995",
+    "audio/se-ui-decide.mp3": "269a24374c67",
+    "audio/se-ui-error.mp3": "c512367e20f6",
+    "audio/se-ui-go.mp3": "30edc6e33a79",
+    "audio/se-ui-off.mp3": "9b23c7ad0a7e",
+    "audio/se-ui-on.mp3": "f7670f749449",
+    "audio/se-ui-open.mp3": "199f4bed3214",
+    "audio/se-ui-tab.mp3": "3b5f69790134",
+    "audio/se-ui-tap.mp3": "33909f971cc0",
     "audio/se-xmas-bell-toll-omen-x3.mp3": "999880760e7e",
     "audio/se-xmas-bell-toll-omen.mp3": "439abbb3dcc2",
     "audio/se-xmas-clock-strike.mp3": "b855d1fe53e0",
@@ -2018,8 +2030,44 @@ const Audio_ = (() => {
     } catch (e) { nodes.forEach((x) => { try { x.dispose(); } catch (e2) {} }); if (nvAmb === me) nvAmb = { kind: 'none', stop: null }; }
   };
   const nvAmbientResume = () => { if (nvAmbWant !== 'none' && nvAmb.kind !== nvAmbWant) void nvAmbient(nvAmbWant); };
-  // ボタンのタップ音(音は fgSe.tap と同じ。通る口だけが uiBus)。全体ミュート(enabled)には従う。裏のバトルの音を止める印は見ない
-  const uiTap = async () => { if (!enabled || toolHold) return; await ensure(); if (!Tone || !uiBus) return; const t = Tone.now(); const s = new Tone.Synth({ oscillator: { type: 'sine' }, envelope: { attack: 0.001, decay: 0.04, sustain: 0, release: 0.02 }, volume: -16 }).connect(uiBus); s.triggerAttackRelease('C6', '64n', t); setTimeout(() => { try { s.dispose(); } catch (e) {} }, 200); };
+  // ボタンと画面の音(2026-12-22 社長「11種類で入れる」)。出口は uiBus(効果音の音量に従う・全体ミュートにも従う)。裏のバトルの音を止める印は見ない
+  //   1日に何百回も鳴るので、①起動のあとで11本を先に広げて持っておく(合わせて約1MB。ほかの音の入れ替えに巻きこまれないよう別に持つ)
+  //   ②前の音が残っていれば、すぐ小さくして止めてから鳴らす(速く続けて押しても重ならない)③予約の 0.1秒(Tone の先読み)を待たずに、その場で鳴らす
+  //   まだ読めていない・読めなかった時は、今までの「ピッ」を鳴らす
+  const UI_SE = Object.freeze({
+    tap: 'audio/se-ui-tap.mp3', tab: 'audio/se-ui-tab.mp3', back: 'audio/se-ui-back.mp3', on: 'audio/se-ui-on.mp3', off: 'audio/se-ui-off.mp3',
+    open: 'audio/se-ui-open.mp3', close: 'audio/se-ui-close.mp3', decide: 'audio/se-ui-decide.mp3', go: 'audio/se-ui-go.mp3', buy: 'audio/se-ui-buy.mp3', error: 'audio/se-ui-error.mp3',
+  });
+  const uiSeBuffers = new Map();
+  let uiSeLast = null, uiSeLastAt = 0;
+  const prepareUiSe = () => Promise.all(Object.entries(UI_SE).map(([kind, src]) => (uiSeBuffers.has(kind) ? null
+    : loadBuffer(src).then((b) => { uiSeBuffers.set(kind, b); buffers.delete(src); }).catch(() => {}))));
+  const uiNow = () => (typeof performance !== 'undefined' && performance.now ? performance.now() : Date.now());
+  const uiTap = async (kind = 'tap') => {
+    if (!enabled || toolHold) return;
+    await ensure();
+    if (!Tone || !uiBus) return;
+    const now = uiNow();
+    if (now - uiSeLastAt < 30) return;   // 1回押したのに2つ届いた時
+    uiSeLastAt = now;
+    const buffer = uiSeBuffers.get(UI_SE[kind] ? kind : 'tap');
+    if (buffer) {
+      try {
+        const at = typeof Tone.immediate === 'function' ? Tone.immediate() : Tone.now();
+        if (uiSeLast) uiSeLast.stop();
+        const player = new Tone.Player(buffer).connect(uiBus);
+        let done = false;
+        const me = { kind, dispose: () => { if (done) return; done = true; if (uiSeLast === me) uiSeLast = null; try { player.dispose(); } catch (e) {} },
+          stop: () => { if (done) return; try { player.volume.rampTo(-60, 0.02); } catch (e) {} setTimeout(me.dispose, 40); } };
+        player.onstop = me.dispose;
+        uiSeLast = me;
+        player.start(at);
+        return;
+      } catch (e) {}
+    } else if (!uiSeBuffers.size) void prepareUiSe();
+    const t = Tone.now(); const s = new Tone.Synth({ oscillator: { type: 'sine' }, envelope: { attack: 0.001, decay: 0.04, sustain: 0, release: 0.02 }, volume: -16 }).connect(uiBus); s.triggerAttackRelease('C6', '64n', t); setTimeout(() => { try { s.dispose(); } catch (e) {} }, 200);
+  };
+  const uiSeState = () => ({ ready: uiSeBuffers.size, last: uiSeLast ? uiSeLast.kind : null }); // 検査が見る口
   const se = Object.fromEntries(Object.entries(fgSe).map(([name, play]) => [name, (...args) => (backgroundSeQuiet ? Promise.resolve() : play(...args))]));
 
   const setVideoHold = (on) => {
@@ -2093,5 +2141,27 @@ const Audio_ = (() => {
     enabled,
     ambient: { kind: nvAmb.kind, clockOnClockBus: !!nvAmb.clockOnClockBus },
   });
-  return { nvAmbient, playBeatQuestPrologueVocal, nvSynthOut, setNovelVolume, novelOutLevels, nvMeter, novelVolume: () => (nvVol ? { ...nvVol } : null), currentBgmKey: () => currentKey, isBackgroundSeQuiet, setVideoHold, setToolHold, isToolHold, videoGain, setStoryEndFade, setStoryOpenFade, playSeFile, fgPlaySeFile, preloadSE, playBGM, fadeToBGM, fadeOutBGM, stopBGM, setBgmOnce, startRhythmTrack, previewBGM, stopPreview, setEnabled, isEnabled, setSeVolume, setUiSeVolume, uiSeVolume, uiTap, setBgmVolume, unlock, resumeIfNeeded, setPageHidden, preloadBGM, prepareBGM, prepareSE, playJingle, ensurePlaying, isContextRunning, diagnose, heldAudioMB, playTestTone, repair, se, fgSe, setBackgroundSeQuiet };
+  return { nvAmbient, playBeatQuestPrologueVocal, nvSynthOut, setNovelVolume, novelOutLevels, nvMeter, novelVolume: () => (nvVol ? { ...nvVol } : null), currentBgmKey: () => currentKey, isBackgroundSeQuiet, setVideoHold, setToolHold, isToolHold, videoGain, setStoryEndFade, setStoryOpenFade, playSeFile, fgPlaySeFile, preloadSE, playBGM, fadeToBGM, fadeOutBGM, stopBGM, setBgmOnce, startRhythmTrack, previewBGM, stopPreview, setEnabled, isEnabled, setSeVolume, setUiSeVolume, uiSeVolume, uiTap, uiSeState, setBgmVolume, unlock, resumeIfNeeded, setPageHidden, preloadBGM, prepareBGM, prepareSE, playJingle, ensurePlaying, isContextRunning, diagnose, heldAudioMB, playTestTone, repair, se, fgSe, setBackgroundSeQuiet };
 })();
+
+// 押したボタンの種類(Audio_.uiTap に渡す名前)。画面ごとに書かず、ここ1か所で見分ける。
+//   決め打ちしたいボタンには data-ui-se="decide" のように付ける(いちばん先に見る)
+const UI_SE_WINDOW = '[role="dialog"],[aria-modal="true"]';
+const uiSeKindOf = (btn) => {
+  if (!btn || !btn.getAttribute) return 'tap';
+  const own = btn.getAttribute('data-ui-se');
+  if (own) return own;
+  if (btn.disabled || btn.getAttribute('aria-disabled') === 'true') return 'error';
+  const role = btn.getAttribute('role'), checked = btn.getAttribute('aria-checked'), pressed = btn.getAttribute('aria-pressed');
+  if (role === 'switch' || role === 'checkbox') return (checked ?? pressed) === 'true' ? 'off' : 'on';
+  const text = String(btn.textContent || '').replace(/\s+/g, ''), label = text || String(btn.getAttribute('aria-label') || '').replace(/\s+/g, '');
+  if (pressed !== null && /(ON|OFF|オン|オフ)$/i.test(text)) return pressed === 'true' ? 'off' : 'on';
+  if (role === 'tab' || role === 'radio' || btn.hasAttribute('aria-selected') || pressed !== null) return 'tab';
+  if (/^(←.*|[‹＜<×✕✖]|閉じる|とじる|戻る|もどる|キャンセル|やめる|中断|.{1,10}(に|へ)戻る|.{0,8}を?閉じる)$/.test(label)) return btn.closest(UI_SE_WINDOW) ? 'close' : 'back';
+  if (label.length <= 14) {
+    if (/(買う|購入する|交換する)$/.test(label)) return 'buy';
+    if (/(出撃|はじめる|始める|スタート|開始|挑戦する|リトライ)$/.test(label)) return 'go';
+    if (/^(決定|OK|ＯＫ|はい|.{0,6}確認|.{0,6}使う|.{0,6}受け取る|.{1,8}する)$/i.test(label)) return 'decide';
+  }
+  return 'tap';
+};

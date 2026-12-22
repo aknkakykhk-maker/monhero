@@ -1,0 +1,69 @@
+#!/usr/bin/env node
+require('../shared-serve'); // :8899 が無ければ立てる
+// ボタンと画面の音(2026-12-22 社長「11種類で入れる」)。本物のゲームを開いて確かめる。
+//   ①押したボタンの種類を見分ける(uiSeKindOf)②11本が先に広がっている ③速く続けて押しても、鳴っているのは1つだけ
+//   ④押してから鳴り始めるまでが短い(Tone の先読み 0.1秒を待たない)⑤消音・効果音0 で鳴らない ⑥窓が開いた時は続けて「窓が開く」音
+//   ⑦モンヒロビートの演奏の中と事件簿の中は今までどおり ⑧動かして指を離した時は「押せない」音を鳴らさない
+'use strict';
+let failed = 0;
+const check = (name, ok, detail = '') => { console.log(`  ${ok ? 'OK' : 'NG'}  ${name}${detail ? ` — ${detail}` : ''}`); if (!ok) failed++; };
+(async () => {
+  let chromium;
+  try { ({ chromium } = require('playwright')); } catch { console.log('SKIP: playwright が入っていないので確認できません'); process.exit(0); }
+  const { quietBootSeed, updateNoticeSeed } = require('../boot/quiet-boot-seed');
+  const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium', args: ['--autoplay-policy=no-user-gesture-required'] });
+  const page = await b.newPage({ viewport: { width: 390, height: 844 } });
+  await page.addInitScript(() => {
+    const put = (k, v) => { if (localStorage.getItem(k) === null) localStorage.setItem(k, JSON.stringify(v)); };
+    put('mh_breeder_name', 'テスト'); put('mh_breeder_icon', 'Mocchi'); put('mh_onboarded', true); put('mh_tutorial_seen_v1', true); put('mh_battle_tutorial_seen_v1', true); put('mh_masu_migrated', true); put('mh_clears_Beginner', 1);
+    window.__mhSupabaseStubbed = true;
+  });
+  await page.addInitScript(quietBootSeed()); await page.addInitScript(updateNoticeSeed());
+  await page.route('**/functions/v1/**', (r) => r.fulfill({ status: 503, contentType: 'application/json', body: '{}' }));
+  await page.route('**/rest/v1/**', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: '[]' }));
+  await page.goto('http://localhost:8899/monster-hero/index.html', { waitUntil: 'load', timeout: 90000 });
+  await page.waitForFunction(() => document.body.innerText.includes('TAP TO START'), { timeout: 90000 });
+  await page.evaluate(() => [...document.querySelectorAll('button')].find((x) => x.textContent.includes('TAP TO START'))?.click());
+  await page.waitForFunction(() => typeof Audio_ !== 'undefined' && Audio_.uiSeState && Audio_.uiSeState().ready === 11, { timeout: 60000 }).catch(() => {});
+  check('11本の音が、起動のあとで先に広がっている', await page.evaluate(() => Audio_.uiSeState().ready) === 11, JSON.stringify(await page.evaluate(() => Audio_.uiSeState())));
+
+  const CASES = [
+    ['<button>閉じる</button>', 'back'], ['<div role="dialog"><button>閉じる</button></div>', 'close'], ['<div aria-modal="true"><button aria-label="閉じる">✕</button></div>', 'close'], ['<button>← 戻る</button>', 'back'], ['<button>HOMEへ戻る</button>', 'back'], ['<button>キャンセル</button>', 'back'],
+    ['<button role="tab" aria-selected="false">素材</button>', 'tab'], ['<button aria-pressed="false">炎</button>', 'tab'], ['<button aria-pressed="false">自動 OFF</button>', 'on'], ['<button aria-pressed="true">自動 ON</button>', 'off'],
+    ['<button role="switch" aria-checked="false">音</button>', 'on'], ['<button role="switch" aria-checked="true">音</button>', 'off'], ['<button aria-disabled="true">使う</button>', 'error'], ['<button disabled>使う</button>', 'error'],
+    ['<button>決定</button>', 'decide'], ['<button>合体する</button>', 'decide'], ['<button>受け取る</button>', 'decide'], ['<button>交換する</button>', 'buy'], ['<button>購入する</button>', 'buy'], ['<button>バトル開始</button>', 'go'], ['<button>挑戦する</button>', 'go'],
+    ['<button>モンスター図鑑</button>', 'tap'], ['<button>交換所</button>', 'tap'], ['<button>「戻る」を押すとHOMEへ帰ります</button>', 'tap'], ['<button data-ui-se="go">これで行く</button>', 'go'], ['<button><img alt=""></button>', 'tap'],
+  ];
+  const got = await page.evaluate((cs) => cs.map(([html]) => { const d = document.createElement('div'); d.innerHTML = html; document.body.appendChild(d); const k = uiSeKindOf(d.querySelector('button')); d.remove(); return k; }), CASES);
+  const bad = CASES.map(([h, w], i) => [h, w, got[i]]).filter(([, w, g]) => w !== g);
+  check(`ボタンの種類の見分け(${CASES.length}例)`, bad.length === 0, bad.map((x) => x.join(' / ')).join(' ・ '));
+
+  // Tone.Player を包んで、同時に鳴っている数と、鳴り始めの予約を数える
+  await page.evaluate(() => {
+    window.__ui = { live: 0, max: 0, starts: [], kinds: [] };
+    const tap = Audio_.uiTap, P = Tone.Player.prototype, start = P.start, dispose = P.dispose;
+    P.start = function (t, ...r) { if (!this.__ui) { this.__ui = true; __ui.live++; __ui.max = Math.max(__ui.max, __ui.live); __ui.starts.push(Number(t) - Tone.immediate()); } return start.call(this, t, ...r); };
+    P.dispose = function () { if (this.__ui) { this.__ui = false; __ui.live--; } return dispose.call(this); };
+    Audio_.uiTap = (k) => { __ui.kinds.push(k); return tap(k); };
+  });
+  await page.evaluate(() => Audio_.setEnabled(true));
+  const burst = await page.evaluate(async () => { for (let i = 0; i < 20; i++) { Audio_.uiTap(i % 2 ? 'decide' : 'go'); await new Promise((r) => setTimeout(r, 50)); } const max = __ui.max; await new Promise((r) => setTimeout(r, 1200)); return { max, live: __ui.live, late: Math.max(...__ui.starts), n: __ui.starts.length }; });
+  check('1秒に20回押しても、重なるのは前の音の消え際(0.04秒)だけ', burst.n >= 15 && burst.max <= 2, JSON.stringify(burst));
+  check('鳴り終わったら全部手放す', burst.n > 0 && burst.live === 0, `残り ${burst.live}`);
+  check('押したその場で鳴り始める(先に予約しない)', burst.n > 0 && burst.late < 0.02, `${(burst.late * 1000).toFixed(1)}ms`);
+  const quiet = await page.evaluate(async () => { const n = () => __ui.starts.length; const a = n(); await Audio_.setEnabled(false); await Audio_.uiTap('tap'); const muted = n() - a; await Audio_.setEnabled(true); await new Promise((r) => setTimeout(r, 60)); await Audio_.uiTap('tap'); const back = n() - a; const v = Audio_.uiSeVolume(); return { muted, back, v }; });
+  check('音を切っている時は鳴らさない・戻すと鳴る', quiet.muted === 0 && quiet.back === 1, JSON.stringify(quiet));
+
+  const click = (html, sel = 'button') => page.evaluate(async ([h, s]) => { await new Promise((r) => setTimeout(r, 120)); __ui.kinds = []; const d = document.createElement('div'); d.innerHTML = h; document.body.appendChild(d); const btn = d.querySelector(s);
+    btn.addEventListener('click', () => { if (btn.dataset.opens) { const w = document.createElement('div'); w.setAttribute('role', 'dialog'); d.appendChild(w); } }); btn.click(); await new Promise((r) => setTimeout(r, 200)); d.remove(); return __ui.kinds; }, [html, sel]);
+  check('ふつうのボタンは tap だけ', String(await click('<button>図鑑</button>')) === 'tap');
+  check('押して窓が開いた時は、続けて open', String(await click('<button data-opens="1">くわしく</button>')) === 'tap,open');
+  check('モンヒロビートの演奏の中は鳴らさない', (await click('<div data-rhythm-play-area><button>x</button></div>')).length === 0);
+  check('事件簿の中は、今までの低い音のまま(この口を通らない)', (await click('<div data-xmas-novel><button>次へ</button></div>')).length === 0);
+  const off = async (dx) => page.evaluate(async (dx) => { await new Promise((r) => setTimeout(r, 80)); __ui.kinds = []; const btn = document.createElement('button'); btn.disabled = true; btn.textContent = '使う'; document.body.appendChild(btn);
+    btn.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, clientX: 50, clientY: 50 })); btn.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, clientX: 50 + dx, clientY: 50 })); await new Promise((r) => setTimeout(r, 60)); btn.remove(); return __ui.kinds; }, dx);
+  check('押せないボタンは error・なぞった時は鳴らさない', String(await off(0)) === 'error' && (await off(40)).length === 0);
+  await b.close();
+  console.log(failed ? `NG: ${failed}件` : 'OK: 全部');
+  process.exit(failed ? 1 : 0);
+})().catch((e) => { console.error(e); process.exit(1); });
