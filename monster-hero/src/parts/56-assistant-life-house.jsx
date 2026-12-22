@@ -598,11 +598,16 @@ function AssistantLifeHouseArt({ width, land: landIn, look, rooms, metSet, onOpe
   // 掲示板に入りきった件の数を測る(入らない件は見えない右の列へ回る .mhl-board)。残りは見出しに「ほか◯件」(2026-11-08 社長「切れてここまでしかみれない」)
   const boardRef = React.useRef(null);
   const [shownN, setShownN] = React.useState(items.length);
+  const boardKey = items.length ? `${width}|${items[0].t}|${items[0].text}` : '';
+  const [longKey, setLongKey] = React.useState(null), noTime = !!boardKey && longKey === boardKey;
   React.useLayoutEffect(() => {
     const el = boardRef.current; if (!el) return;
     const w = el.clientWidth;
     const n = [...el.querySelectorAll('[data-assistant-life-board-item]')].filter(p => p.offsetLeft + 1 < w).length;
     if (n !== shownN) setShownN(n);
+    // 狭い画面で2行に入りきらない文は、時刻を外して入れる(時刻は押して開く掲示板に出る)
+    const p = typed ? el.querySelector('[data-assistant-life-board-item]') : null;
+    if (p && !noTime && p.scrollHeight > p.clientHeight + 1) setLongKey(boardKey);
   });
   const restN = Math.max(0, total - Math.min(shownN, items.length));
   return (
@@ -620,7 +625,7 @@ function AssistantLifeHouseArt({ width, land: landIn, look, rooms, metSet, onOpe
           <button type="button" ref={boardRef} className="mhl-board text-left" data-assistant-life-board onClick={onBoard} style={{ width: Math.min(width * (land ? (typed ? .5 : .42) : .52), typed ? 280 : 240) }} aria-label="今日あったことを全部見る">
             {/* 型に載せた家は字が 11px。見出しは「›」だけにして1件だけ出す(全部は下の「今日あったこと」の札と、押して開く掲示板で読める) */}
             <b className="flex items-center gap-1">{rf ? <>今日あったこと</> : <>📌 今日あったこと</>}{typed ? <span className="ml-auto">›</span> : null}{!typed && items.length > 0 && <span className="mhl-board-more" data-assistant-life-board-more={restN}>{restN > 0 ? `ほか${restN}件 ›` : '全部 ›'}</span>}</b>
-            {items.length ? items.slice(0, land || typed ? 1 : 2).map((x, i) => <p key={i} data-assistant-life-board-item><AssistantLifeChunks text={`${x.t} ${assistantLifeBoardShort(x.text, land ? 2 : 1)}`}/></p>) : <p><AssistantLifeChunks text={typed ? '👀 見ると ここに残ります' : '👀 見守ると ここに残ります'}/></p>}
+            {items.length ? items.slice(0, land || typed ? 1 : 2).map((x, i) => <p key={i} data-assistant-life-board-item><AssistantLifeChunks text={`${noTime ? '' : `${x.t} `}${assistantLifeBoardShort(x.text, land ? 2 : 1)}`}/></p>) : <p><AssistantLifeChunks text={typed ? '👀 見ると ここに残ります' : '👀 見守ると ここに残ります'}/></p>}
           </button>
           <div className="mhl-door" style={{ left: width * (land ? .62 : .66), height: lh - 14 }}/>
           <span className="absolute text-[24px]" style={{ left: width * (land ? .62 : .66) + 46, bottom: 6 }} aria-hidden="true">🛋️</span>
