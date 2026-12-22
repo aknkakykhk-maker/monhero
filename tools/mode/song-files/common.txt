@@ -14740,10 +14740,9 @@ const rhythmEclipseViewOn=settings=>rhythmEclipseOn(settings)&&settings?.eclipse
 //   形 … 地上のノーツは床に寝た板、空中のノーツは厚みのある塊。質感は月蝕の板と同じ(社長「ノーツ自体の綺麗さは月蝕を参考にしたいね」)
 // ノーツの位置・幅・速さ・押す範囲・判定・点は変えない。空中ノーツの無い譜面では、何も変えない。
 // 公開の印。傾く段(SINGULARITY)と同じ時に true にする。それまでは、デバッグ設定の「見やすい視点」を入にした端末だけで出る
-const RHYTHM_CLEAR_VIEW_RELEASE=false;
-// SINGULARITY(道が動く段)の公開の印。中身はまだ入っていない。見やすい視点と両方が true になった時に、設定から「月蝕（固定）」と「視点演出」が外れる
+// SINGULARITY の印 RHYTHM_SINGULARITY_RELEASE(その段の中身と一緒に入る。ここでは宣言しない)も true になった時に、設定から「月蝕（固定）」と「視点演出」が外れる
 // (13-bgm-and-rhythm-settings.jsx の rhythmLaneStyleTrimmed)
-const RHYTHM_SINGULARITY_RELEASE=false;
+const RHYTHM_CLEAR_VIEW_RELEASE=false;
 const rhythmClearViewActive=()=>{
   if(RHYTHM_CLEAR_VIEW_RELEASE)return true;
   try{return typeof localStorage!=='undefined'&&localStorage.getItem('mh_rhythm_easy_view_proto_v1')==='on';}catch(e){return false;}
