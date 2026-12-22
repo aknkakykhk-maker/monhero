@@ -30,5 +30,14 @@ try {
   b.put(b.get().text + '2人目\n', b.get().sha, '更新');
   assert.equal(git(home, 'show', 'hand:queue/merge.md'), '1人目\n2人目');
   assert.throws(() => a.put('x', '0'.repeat(40), '更新'), /読んだ版と違います/);
+  // まだ無いファイルは、最初の中身を渡した時だけ作れる
+  const fresh = (name, initial) => handoffFile({ url: pathToFileURL(home).href, branch: 'hand', file: 'new.json', initial, dir: path.join(temp, name) });
+  assert.throws(() => fresh('c.git').get(), /止まりました/);
+  const c = fresh('c.git', '{}'), d = fresh('d.git', '{}'), fc = c.get(), fd = d.get();
+  assert.equal(fc.text, '{}');
+  c.put('{"a":1}', fc.sha, '作る');
+  assert.throws(() => d.put('{"b":1}', fd.sha, '作る'), /先にほかの人が更新/);
+  assert.equal(d.get().text, '{"a":1}');
+  assert.equal(git(home, 'show', 'hand:queue/merge.md'), '1人目\n2人目');
   console.log('OK: 引き継ぎの枝の1ファイルだけを、早送りで更新する(先の人の更新は消さない)');
 } finally { fs.rmSync(temp, { recursive: true, force: true }); }
