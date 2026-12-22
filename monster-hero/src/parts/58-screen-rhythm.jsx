@@ -511,7 +511,7 @@ function RhythmSongSelectScreen({
         [!!rhythmEventNotice,!!rhythmSixLaneIntroVisible,!!rhythmLookIntroVisible,!!quickRhythmBackgroundVisible].filter(Boolean).length;
       return (<>
       {!debugAll&&(homeRefreshOn()?ensureRefreshBeatCss():<style data-rhythm-solo-picker-skin>{RHYTHM_SOLO_PICKER_CSS}</style>)}
-      <main data-rhythm-demo-home={debugAll?undefined:true} data-rhythm-debug-select={debugAll?true:undefined} className="relative flex h-full min-h-0 flex-1 flex-col overflow-hidden bg-slate-950 text-white">
+      <main data-rhythm-demo-home={debugAll?undefined:true} data-rbt-songs={!debugAll&&homeRefreshOn()?'1':undefined} data-rhythm-debug-select={debugAll?true:undefined} className="relative flex h-full min-h-0 flex-1 flex-col overflow-hidden bg-slate-950 text-white">
         {/* 周回を締めているあいだ。いまは報酬の付与と記録だけで端末の中で完結するので
             ほぼ一瞬だが、まれに引っかかったときに2度押しされないよう薄い幕だけ残す
             (2026-09-14・ユーザー指摘「待ち時間が長くてストレス」。
@@ -1520,7 +1520,7 @@ function RhythmRankingScreen({
       // 素点が返っているときはそちらを使う(素点が無い＝加点なしの集計ならそのまま)
       const eventRankScore=(entry)=>entry&&entry.baseScore!==null&&entry.baseScore!==undefined?entry.baseScore:(entry?.score||0);
       const totalRow=(entry,rank,mine)=>(
-        <div data-rhythm-total-row data-rbt-mine={rfb&&mine?'1':undefined} className={`flex items-center gap-2 rounded-2xl border p-2 ${mine?'border-amber-300/60 bg-amber-500/10':'border-white/10 bg-slate-900/80'}${rk('row rbt-t')}`}>
+        <div data-rhythm-total-row data-rbt-mine={rfb&&mine?'1':undefined} className={`flex items-center gap-2 rounded-2xl border p-2 ${mine?'border-amber-300/60 bg-amber-500/10':'border-white/10 bg-slate-900/80'}${rk('line rbt-tot')}`}>
           <b className={`w-8 shrink-0 text-center text-xs font-black text-amber-200${rk('no')}`}>{rank?`${rank}`:'—'}</b>
           {rankingBreederIcon(entry,...(rfb&&rank===1?['w-11 h-11']:[]))}
           <div className={`min-w-0 flex-1${rk('who')}`}>
@@ -1535,7 +1535,7 @@ function RhythmRankingScreen({
       );
       // イベントの「対象曲」部門の1行。難易度は問わないので、遊んだ難易度も出す
       const eventSongRow=(entry,rank,mine)=>(
-        <div data-rhythm-event-row data-rbt-mine={rfb&&mine?'1':undefined} className={`flex items-center gap-2 rounded-2xl border p-2 ${mine?'border-fuchsia-300/60 bg-fuchsia-500/10':'border-white/10 bg-slate-900/80'}${rk('row')}`}>
+        <div data-rhythm-event-row data-rbt-mine={rfb&&mine?'1':undefined} className={`flex items-center gap-2 rounded-2xl border p-2 ${mine?'border-fuchsia-300/60 bg-fuchsia-500/10':'border-white/10 bg-slate-900/80'}${rk('line')}`}>
           <b className={`w-8 shrink-0 text-center text-xs font-black text-fuchsia-200${rk('no')}`}>{rank?`${rank}`:'—'}</b>
           {rankingBreederIcon(entry,...(rfb&&rank===1?['w-11 h-11']:[]))}
           <div className={`min-w-0 flex-1${rk('who')}`}>
@@ -1561,7 +1561,7 @@ function RhythmRankingScreen({
       );
       // イベントの「総合」部門の1行。分母は対象曲の数から作る(曲数を書き写さない)
       const eventTotalRow=(entry,rank,mine)=>(
-        <div data-rhythm-event-row data-rbt-mine={rfb&&mine?'1':undefined} className={`flex items-center gap-2 rounded-2xl border p-2 ${mine?'border-fuchsia-300/60 bg-fuchsia-500/10':'border-white/10 bg-slate-900/80'}${rk('row')}`}>
+        <div data-rhythm-event-row data-rbt-mine={rfb&&mine?'1':undefined} className={`flex items-center gap-2 rounded-2xl border p-2 ${mine?'border-fuchsia-300/60 bg-fuchsia-500/10':'border-white/10 bg-slate-900/80'}${rk('line')}`}>
           <b className={`w-8 shrink-0 text-center text-xs font-black text-fuchsia-200${rk('no')}`}>{rank?`${rank}`:'—'}</b>
           {rankingBreederIcon(entry,...(rfb&&rank===1?['w-11 h-11']:[]))}
           <div className={`min-w-0 flex-1${rk('who')}`}>
@@ -1784,13 +1784,13 @@ function RhythmRankingScreen({
                   <p className="truncate text-[13px] font-black text-white">{entry.userName}</p>
                   <p className={`text-[11px] font-black ${rhythmDifficultyTextColor(entry.difficultyId)}`}>{RHYTHM_DEMO_DIFFICULTY_LABELS[entry.difficultyId]?.name||entry.difficultyId||'-'}</p>
                 </div>
-                <div className={`shrink-0 text-right${rk('pt rbt-r')}`}>
+                <div className={`shrink-0 text-right${rk('pt')}`}>
                   <p className="font-mono text-base font-black leading-tight tabular-nums text-amber-200">{entry.score.toLocaleString()}</p>
                   <p className={`text-[11px] font-black ${RHYTHM_RANK_COLORS[rhythmRankForScore(entry.score)]}`}>{rhythmRankForScore(entry.score)}</p>
                 </div></>;
                 return entry.detail
-                  ?<TapCard data-rhythm-ranking-detail aria-label={`${entry.userName}の判定の内訳`} onClick={()=>setRhythmRankingDetail(entry)} className={`rounded-2xl border border-white/10 bg-slate-900/80 p-2${rk('row')}`} style={{paddingRight:16}}><span className={`flex items-center gap-2${rk('g')}`}>{inner}</span></TapCard>
-                  :<div className={`flex items-center gap-2 rounded-2xl border border-white/10 bg-slate-900/80 p-2${rk('row rbt-g')}`} style={{paddingRight:16}}>{inner}</div>;})()}
+                  ?<TapCard data-rhythm-ranking-detail aria-label={`${entry.userName}の判定の内訳`} onClick={()=>setRhythmRankingDetail(entry)} className={`rounded-2xl border border-white/10 bg-slate-900/80 p-2${rk('line')}`} style={{paddingRight:16}}><span className={`flex items-center gap-2${rk('gd')}`}>{inner}</span></TapCard>
+                  :<div className={`flex items-center gap-2 rounded-2xl border border-white/10 bg-slate-900/80 p-2${rk('line rbt-gd')}`} style={{paddingRight:16}}>{inner}</div>;})()}
               </li>
             ))}
           </ol>}

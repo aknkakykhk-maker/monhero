@@ -1760,9 +1760,9 @@ const rhythmSelectNoticeOpen=(state,playedSongCount,isShortScreen)=>isShortScree
   :(!state.noticeTouched&&playedSongCount>=RHYTHM_NOTICE_FOLD_PLAYED_SONGS?false:state.noticeOpen);
 const RhythmSongSelect=({songs,difficulties,bestRecords,onPlay,notice=null,noticeHidden=0,footer=null,actionExtra=null,emptyText='遊べる譜面がまだありません。',spotClass=null,
   songId='',difficultyId='',onSongId=null,onDifficultyId=null,view=null,onView=null,
-  listScrollTop=null,onListScrollTop=null,toolbarExtra=null,playLabel='決定',playDisabled=false,hideRandom=false,unlockAll=false,songLock=null,scrollToSelected=false,detailInfoPanel=false,onListen=null,onListenOptions=null,squeezeWide=false,soloPanel=false})=>{
+  listScrollTop=null,onListScrollTop=null,toolbarExtra=null,playLabel='決定',playDisabled=false,hideRandom=false,roomPanel=false,unlockAll=false,songLock=null,scrollToSelected=false,detailInfoPanel=false,onListen=null,onListenOptions=null,squeezeWide=false,soloPanel=false})=>{
   const spot=name=>(typeof spotClass==='function'?spotClass(name):'');
-  const rfb=soloPanel&&homeRefreshOn(); // 全画面の一新(42-refresh-f.jsx)。公開の印が切の端末では何も変わらない
+  const rfb=(soloPanel||roomPanel)&&homeRefreshOn(); // 全画面の一新(42-refresh-f.jsx)。公開の印が切の端末では何も変わらない
   // 演奏へ入る前に、タップ音を作り置きしておく
   useEffect(()=>{RHYTHM_NOTE_SE_RUNTIME.prepare?.();},[]);
   const setView=next=>{if(typeof onView==='function')onView(next);};

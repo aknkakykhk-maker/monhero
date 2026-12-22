@@ -6420,10 +6420,10 @@ function RhythmMultiScreenBody({ profile, songs, difficultiesOf, difficultyList,
     return { text: '選曲済', cls: 'bg-fuchsia-400 text-slate-950', sub: song ? rhythmSongFullName(song) : 'おまかせ' };
   };
   return (
-    <main data-rhythm-multi data-rhythm-multi-step="select" className={shell}>
+    <main data-rhythm-multi data-rhythm-multi-step="select" data-rbt-songs={homeRefreshOn() ? '1' : undefined} className={shell}>
       {header('楽曲シャッフル ・ 選曲', leaveRoom, { timer: room.deadline ? room.left : null, advance: '締め切る', buddy: true, selectTime: true, exitLabel: 'ルームを出る' })}
       <RhythmMultiMemberCards onOpen={openBuddyInfo} bubbleOf={cardBubbleOf} members={members} hostId={view.hostId} selfId={view.selfId} resolveIconUrl={resolveIconUrl} badgeOf={pickLabel} size="strip" />
-      <RhythmSongSelect
+      <RhythmSongSelect roomPanel
         songs={songs}
         difficulties={difficultyList}
         bestRecords={bestRecords}

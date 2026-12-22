@@ -91,7 +91,7 @@ ${RFB_H} [data-rbt-listen] .rbt-disc .rbt-turn{animation:rfbTurn 16s linear infi
 @media(prefers-reduced-motion:reduce){${RFB_H} .rbt-disc .rbt-turn{animation:none!important}}
 `;
 
-const refreshBeatSongsCss = () => { const S = `${RFB_H} main[data-rhythm-demo-home]`, Z = `${RFB_H}[data-mh-refresh] main[data-rhythm-demo-home]`; return `
+const refreshBeatSongsCss = () => { const S = `${RFB_H} main[data-rbt-songs]`, Z = `${RFB_H}[data-mh-refresh] main[data-rbt-songs]`; return `
 ${S}{--j:120px;--p:calc(var(--j)*.5);background:${RFB_ST} 0 0/240px,#2a2152!important;color:#f6f0ff}
 /* 陰は、石を敷いた main ではなく中の欄に塗る(絵とグラデーションを分けるため) */
 ${S} [data-quick-run-start-portrait]{background:#1a1436a0}${S} [data-rhythm-song-select]{background:radial-gradient(120% 40% at 50% 0,#6a55b566,#0000 72%),linear-gradient(#1a1436b0,#0d0a1fdc)}
@@ -191,39 +191,39 @@ ${S}{--j:90px}
 ${S} [data-rhythm-song-detail]{padding:8px 10px 7px!important}
 ${S} [data-rhythm-song-detail-grid]{grid-template-areas:'art . title' 'art . stats' 'vers vers vers' 'diff diff diff' 'hint hint hint' 'act act act' 'foot foot foot'!important}
 ${S} [data-rhythm-song-versions]{margin:5px 0 0!important}${S} [data-rhythm-song-version]{min-height:28px!important;height:28px!important}
-${S} [data-rhythm-demo-best]{font-size:22px!important}${S} [data-rhythm-demo-combo]>span:first-child{display:none}
+${S} [data-rhythm-demo-best]:not([data-unplayed]){font-size:22px!important}${S} [data-rhythm-demo-combo]>span:first-child{display:none}
 ${S} [data-rhythm-difficulty]{height:42px!important}${S} [data-rhythm-difficulty][aria-pressed=true]{height:48px!important}${S} [data-rhythm-difficulty][aria-pressed=true]>b{font-size:23px!important}
 ${S} [data-rhythm-song-act]{margin-top:6px}${S} [data-rhythm-song-act] .mhg-plate,${S} [data-rhythm-song-act] .mhg-plate:not(.thin){min-height:50px!important}
 ${S} .rbt-row[aria-pressed=true]{min-height:70px!important}}
 @media(max-width:359px){${S} [data-rhythm-song-buy]>span:first-child{font-size:14px!important}${S}>header{gap:3px!important}${S}>header [data-rhythm-play-mode-toggle],${S}>header [data-rhythm-orientation-toggle],${S}>header [data-rhythm-demo-options]{min-width:44px!important;padding:0 1px!important}${S}>header h2{font-size:16px;letter-spacing:0}${S}>header [data-rhythm-beat-point-balance] span{display:none}${S}>header [data-rhythm-beat-point-balance]::after{content:"P"}}
-${refreshBeatLand(`R main[data-rhythm-demo-home]{--j:clamp(96px,calc(100cqh - 167px),40cqw)}
-R main[data-rhythm-demo-home]>header [data-rhythm-header-play-modes]{display:flex!important;gap:5px!important}
-R main[data-rhythm-demo-home]>header [data-quick-run-start-header]{max-width:210px!important}
-R main[data-rhythm-demo-home] .rbt-row[aria-pressed=true] .rbt-t{height:34px!important}R main[data-rhythm-demo-home] .rbt-row[aria-pressed=true] .rbt-t b{font-size:14px!important}
-R main[data-rhythm-demo-home] [data-rhythm-song-toolbar]{width:100px!important;padding:8px 0 8px 8px!important}
-R main[data-rhythm-demo-home] [data-rhythm-song-toolbar]>button{height:50px;padding-inline:9px!important}
-R main[data-rhythm-demo-home] [data-rhythm-song-toolbar]>[data-rhythm-song-notice-toggle]{height:46px}
-R main[data-rhythm-demo-home] [data-rhythm-beat-band-landscape]{border:0!important;border-radius:0!important;padding:7px 8px!important;background:${RFB_INSET}!important;color:#efe0b4!important;clip-path:${rfbCut(6)}}
-R main[data-rhythm-demo-home] [data-rhythm-song-select]>div:first-child{border:0!important}
-R main[data-rhythm-demo-home] [data-rhythm-song-detail]{--j:clamp(96px,calc(100cqh - 146px),40cqw);--p:calc(var(--j)*.5);width:50.5%!important;max-width:620px!important;padding:12px 14px 9px!important;border-top:0!important;border-left:3px solid #e0ad45!important;box-shadow:-1px 0 0 #05030c,-8px 0 14px #0007;overflow:hidden!important}
-R main[data-rhythm-demo-home] [data-rhythm-song-detail-grid]{min-height:100%!important;grid-template-areas:'art . title' 'art . stats' '. . .' 'diff diff diff' 'hint hint hint' 'note note note' 'act act act'!important;grid-template-rows:auto auto minmax(0,1fr) auto auto auto auto!important}
-R main[data-rhythm-demo-home] [data-rhythm-song-title]{order:1;flex-basis:0!important}
-R main[data-rhythm-demo-home] [data-rhythm-song-favorite]{position:absolute;left:-28px;top:-10px;margin:0}
-R main[data-rhythm-demo-home] [data-rhythm-song-versions]{order:3;flex:1 0 100%!important;margin:3px 0 0!important}R main[data-rhythm-demo-home] [data-rhythm-song-version]{flex:1 1 0;max-width:none!important}
-R main[data-rhythm-demo-home] [data-rhythm-song-meta]{margin-top:5px!important}R main[data-rhythm-demo-home] [data-rhythm-song-meta]>[data-rhythm-demo-level],R main[data-rhythm-demo-home] [data-rhythm-song-meta]>[data-rhythm-demo-ticks]{display:none!important}
-R main[data-rhythm-demo-home] [data-rhythm-song-stats]{align-self:start;margin:6px 0 0 9px}
-R main[data-rhythm-demo-home] [data-rhythm-demo-best]{font-size:27px!important}
-R main[data-rhythm-demo-home] [data-rhythm-song-notice-landscape]{display:none!important}
-R main[data-rhythm-demo-home] [data-rhythm-song-act]{position:static!important}
-R main[data-rhythm-demo-home] [data-rhythm-song-action-extra]{display:flex!important}
+${refreshBeatLand(`R main[data-rbt-songs]{--j:clamp(96px,calc(100cqh - 167px),40cqw)}
+R main[data-rbt-songs]>header [data-rhythm-header-play-modes]{display:flex!important;gap:5px!important}
+R main[data-rbt-songs]>header [data-quick-run-start-header]{max-width:210px!important}
+R main[data-rbt-songs] .rbt-row[aria-pressed=true] .rbt-t{height:34px!important}R main[data-rbt-songs] .rbt-row[aria-pressed=true] .rbt-t b{font-size:14px!important}
+R main[data-rbt-songs] [data-rhythm-song-toolbar]{width:100px!important;padding:8px 0 8px 8px!important}
+R main[data-rbt-songs] [data-rhythm-song-toolbar]>button{height:50px;padding-inline:9px!important}
+R main[data-rbt-songs] [data-rhythm-song-toolbar]>[data-rhythm-song-notice-toggle]{height:46px}
+R main[data-rbt-songs] [data-rhythm-beat-band-landscape]{border:0!important;border-radius:0!important;padding:7px 8px!important;background:${RFB_INSET}!important;color:#efe0b4!important;clip-path:${rfbCut(6)}}
+R main[data-rbt-songs] [data-rhythm-song-select]>div:first-child{border:0!important}
+R main[data-rbt-songs] [data-rhythm-song-detail]{--j:clamp(96px,calc(100cqh - 146px),40cqw);--p:calc(var(--j)*.5);width:50.5%!important;max-width:620px!important;padding:12px 14px 9px!important;border-top:0!important;border-left:3px solid #e0ad45!important;box-shadow:-1px 0 0 #05030c,-8px 0 14px #0007;overflow:hidden!important}
+R main[data-rbt-songs] [data-rhythm-song-detail-grid]{min-height:100%!important;grid-template-areas:'art . title' 'art . stats' '. . .' 'diff diff diff' 'hint hint hint' 'note note note' 'act act act'!important;grid-template-rows:auto auto minmax(0,1fr) auto auto auto auto!important}
+R main[data-rbt-songs] [data-rhythm-song-title]{order:1;flex-basis:0!important}
+R main[data-rbt-songs] [data-rhythm-song-favorite]{position:absolute;left:-28px;top:-10px;margin:0}
+R main[data-rbt-songs] [data-rhythm-song-versions]{order:3;flex:1 0 100%!important;margin:3px 0 0!important}R main[data-rbt-songs] [data-rhythm-song-version]{flex:1 1 0;max-width:none!important}
+R main[data-rbt-songs] [data-rhythm-song-meta]{margin-top:5px!important}R main[data-rbt-songs] [data-rhythm-song-meta]>[data-rhythm-demo-level],R main[data-rbt-songs] [data-rhythm-song-meta]>[data-rhythm-demo-ticks]{display:none!important}
+R main[data-rbt-songs] [data-rhythm-song-stats]{align-self:start;margin:6px 0 0 9px}
+R main[data-rbt-songs] [data-rhythm-demo-best]:not([data-unplayed]){font-size:27px!important}
+R main[data-rbt-songs] [data-rhythm-song-notice-landscape]{display:none!important}
+R main[data-rbt-songs] [data-rhythm-song-act]{position:static!important}
+R main[data-rbt-songs] [data-rhythm-song-action-extra]{display:flex!important}
 @container(min-height:300px){/* 高さがある横では、ノーツ数と刻みの数も出す(2行目)。その分は「MAX」を外して達成の札を同じ行へ上げる */
-R main[data-rhythm-demo-home] [data-rhythm-song-meta]{max-width:138px}R main[data-rhythm-demo-home] [data-rhythm-song-meta]>[data-rhythm-demo-level],R main[data-rhythm-demo-home] [data-rhythm-song-meta]>[data-rhythm-demo-ticks]{display:inline-block!important}
-R main[data-rhythm-demo-home] [data-rhythm-song-meta]>[data-rhythm-demo-level]{margin-left:0!important}R main[data-rhythm-demo-home] [data-rhythm-demo-combo]>span{display:none!important}}`)}
+R main[data-rbt-songs] [data-rhythm-song-meta]{max-width:138px}R main[data-rbt-songs] [data-rhythm-song-meta]>[data-rhythm-demo-level],R main[data-rbt-songs] [data-rhythm-song-meta]>[data-rhythm-demo-ticks]{display:inline-block!important}
+R main[data-rbt-songs] [data-rhythm-song-meta]>[data-rhythm-demo-level]{margin-left:0!important}R main[data-rbt-songs] [data-rhythm-demo-combo]>span{display:none!important}}`)}
 /* 横で欄が低い時(568×320 ほど): 字を詰めて、決定まで必ず見せる */
 @container(max-height:285px){
 ${Z} [data-rhythm-song-detail-grid]{--j:clamp(84px,calc(100cqh - 132px),40cqw);--p:calc(var(--j)*.46)}
 ${Z} [data-rhythm-song-title]{line-height:1.08!important}${Z} [data-rhythm-song-meta],${Z} [data-rhythm-demo-combo]{display:none!important}
-${Z} [data-rhythm-song-versions]>button{min-height:26px!important;height:26px!important;font-size:10px!important}${Z} [data-rhythm-demo-best]{font-size:20px!important}${Z} [data-rhythm-song-stats]{margin-top:4px!important}
+${Z} [data-rhythm-song-versions]>button{min-height:26px!important;height:26px!important;font-size:10px!important}${Z} [data-rhythm-demo-best]:not([data-unplayed]){font-size:20px!important}${Z} [data-rhythm-song-stats]{margin-top:4px!important}
 ${Z} [data-rhythm-difficulty]{height:38px!important}${Z} [data-rhythm-difficulty][aria-pressed=true]{height:44px!important}${Z} [data-rhythm-difficulty][aria-pressed=true]>b{font-size:20px!important}
 ${Z} [data-rhythm-song-act]{margin-top:5px!important}${Z} [data-rhythm-song-act] .mhg-plate,${Z} [data-rhythm-song-act] .mhg-plate:not(.thin){min-height:46px!important}}
 @media(orientation:landscape) and (max-width:640px){${Z} [data-rhythm-song-toolbar]{width:84px!important;padding-left:5px!important}${Z} [data-rhythm-song-toolbar]>button{padding-inline:6px!important}${Z} [data-rhythm-song-list]{padding-inline:5px!important}${Z} [data-rhythm-song-detail]{width:48%!important;padding-inline:10px!important}}
@@ -452,9 +452,9 @@ ${rfbOf(GL, [...W, ...N])}{min-height:62px!important}`)}
 
 // ==== ランキング(この曲・総合・週間・イベント・マスモン・ビートランク) ====
 // 順位の数字を円盤石に刻む。1位は金の縁の大きい板、2位と3位は鉄の縁の板、4位から下は線だけの行。自分の行は明るい石に金の印
-const refreshBeatRankCss = () => { const P = `${RFB_H} main[data-rhythm-ranking] `, Y = `${RFB_H} [data-rhythm-mode-ranking-layer]`, W = `${RFB_H} .rbt-row`, DISC = "url('images/home-refresh/ui/disc-face.webp')",
+const refreshBeatRankCss = () => { const P = `${RFB_H} main[data-rhythm-ranking] `, Y = `${RFB_H} [data-rhythm-mode-ranking-layer]`, W = `${RFB_H} .rbt-line`, DISC = "url('images/home-refresh/ui/disc-face.webp')",
   LI = ['[data-rhythm-ranking-list]>li', '[data-rhythm-total-list]>li', '[data-rhythm-event-list]>li'], B = '[data-rhythm-buddy-ranking-row="', K = '[data-player-rank-board=beat]>ol:first-of-type>[data-player-rank-row]';
-  const top = (n, tail = '') => rfbOf(`${RFB_H} `, [...LI.map((l) => `${l}:nth-child(${n})>.rbt-row`), `.rbt-buddy${B}${n}"]`, `${K}:nth-child(${n})`], tail);
+  const top = (n, tail = '') => rfbOf(`${RFB_H} `, [...LI.map((l) => `${l}:nth-child(${n})>.rbt-line`), `.rbt-buddy${B}${n}"]`, `${K}:nth-child(${n})`], tail);
   const no = (n) => rfbOf(`${RFB_H} `, [...LI.map((l) => `${l}:nth-child(${n}) .rbt-no`), `.rbt-buddy${B}${n}"]>.rbt-no`, `${K}:nth-child(${n})>b`]);
   const TAB = ['[data-rhythm-ranking-tab]', '[data-rhythm-event-phase]', '[data-rhythm-event-division]', '[data-rhythm-buddy-ranking-tab]', '[data-rhythm-buddy-ranking-friends]', '[data-rhythm-mode-ranking-tab]'], ON = ['[data-rhythm-ranking-tab][data-rbt-on]', '[data-rhythm-event-phase][data-rhythm-event-phase-active]', '[data-rhythm-event-division][data-rbt-on]', '[data-rhythm-buddy-ranking-tab][data-rbt-on]', '[data-rhythm-buddy-ranking-friends][aria-pressed=true]', '[data-rhythm-mode-ranking-tab][aria-pressed=true]'];
   return `
@@ -480,23 +480,23 @@ ${P}[data-rhythm-ranking-diff][aria-pressed=true]{color:#fff!important;${rfbPlat
 ${Object.entries(RFB_DIFF).map(([k, [d, b]]) => `${P}[data-rhythm-ranking-diff=${k}]{--db:${b}}${P}[data-rhythm-ranking-diff=${k}][aria-pressed=true]{background:${rfbStone(b, 30, 20)}!important}${RFB_H} [data-rbt-diff=${k}]{color:${d}!important}${RFB_H} [data-rbt-diff=${k}][data-rbt-on]{color:#fff!important;background:${b}!important}`).join('')}
 /* 行(5つの順位表で同じ) */
 ${rfbOf(`${RFB_H} `, [...LI.map((l) => l.slice(0, -3)), '[data-player-rank-board=beat]>ol'])}{margin-top:4px}${rfbOf(`${RFB_H} `, LI)}{margin:0!important}
-${rfbOf(`${RFB_H} `, ['.rbt-row', '[data-player-rank-row=beat]'])}{min-height:52px;margin:0!important;padding:5px 10px 5px 4px!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:inset 0 -1px 0 #4b3f7c!important;color:#f6f0ff}
+${rfbOf(`${RFB_H} `, ['.rbt-line', '[data-player-rank-row=beat]'])}{min-height:52px;margin:0!important;padding:5px 10px 5px 4px!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:inset 0 -1px 0 #4b3f7c!important;color:#f6f0ff}
 ${W}.mhg-tap{--tap-mark:#e0ad45;padding-right:16px!important}${W}.mhg-tap::after{width:11px;height:11px;bottom:3px}
 ${rfbOf(`${RFB_H} `, ['.rbt-no', '[data-player-rank-row=beat]>b'])}{display:grid!important;flex:none;place-items:center;box-sizing:border-box;width:32px!important;height:32px;color:#c9bdf0!important;font-size:15px!important;font-variant-numeric:tabular-nums}
 ${top(1)}{min-height:68px;margin:0 0 5px!important;padding:6px 14px 10px 8px!important;${rfbPlate('#6d5cba', 150, 40, 'gold')}}
 ${rfbOf('', [2, 3].map((n) => top(n)))}{min-height:56px;margin:0 0 4px!important;padding:4px 14px 7px 6px!important;${rfbPlate('#463a80', 60, 20, 'iron')}}
 ${rfbOf('', [1, 2, 3].map(no))}{color:#fff!important;font-size:19px!important;font-weight:900;text-shadow:1px 1px 0 #140c22,-1px 1px 0 #140c22,1px -1px 0 #140c22,-1px -1px 0 #140c22,0 2px 2px #000!important;border-radius:50%;width:38px!important;height:38px;margin-left:-3px;background:${DISC} 50% 50%/100% 100%!important;box-shadow:0 0 0 1.5px #05030c,0 3px 5px #0008}
 ${no(1)}{width:46px!important;height:46px;margin-left:0;font-size:24px!important;color:#fff2b8!important;filter:saturate(1.5) brightness(1.18)}${no(2)}{filter:grayscale(.85) brightness(1.2)}
-${rfbOf(`${RFB_H} `, ['.rbt-row[data-rbt-mine]', '.rbt-row[data-rbt-mine].mhg-tap', '[data-player-rank-row=beat][data-player-rank-mine]'])}{background:linear-gradient(90deg,#7363c4,#4a3d8c)!important;box-shadow:inset 4px 0 0 #ffd65c,inset 0 -1px 0 #4b3f7c!important}
+${rfbOf(`${RFB_H} `, ['.rbt-line[data-rbt-mine]', '.rbt-line[data-rbt-mine].mhg-tap', '[data-player-rank-row=beat][data-player-rank-mine]'])}{background:linear-gradient(90deg,#7363c4,#4a3d8c)!important;box-shadow:inset 4px 0 0 #ffd65c,inset 0 -1px 0 #4b3f7c!important}
 ${W} .rbt-who>p:first-child{font-size:14px;line-height:1.3;color:#fff;text-shadow:0 1px 2px #0009}${W} .rbt-who>p{font-size:11px;line-height:1.3}${W} .rbt-who>.text-slate-400{color:#b9aede}
 ${W} .rbt-pt>p:first-child{font-family:inherit;font-size:18px;line-height:1.15;color:#ffe09a;font-variant-numeric:tabular-nums;text-shadow:0 1px 2px #000b}${W} .rbt-pt>.text-slate-400{color:#b9aede;font-size:11px}
-${RFB_H} .rbt-g{display:grid!important;grid-template-columns:38px 32px minmax(0,auto) minmax(0,1fr) 32px;gap:0 8px!important;align-items:center}${rfbOf(`${RFB_H} .rbt-g>`, ['.rbt-who', '.rbt-pt'])}{display:contents}
-${RFB_H} .rbt-g>.rbt-no{grid-area:1/1/3/2;justify-self:center}${RFB_H} .rbt-g>.shrink-0{grid-row:1/3}${RFB_H} .rbt-g>.rbt-who>p:first-child{grid-area:1/3/2/5}${RFB_H} .rbt-g>.rbt-who>p:last-child{grid-area:2/3/3/4}
-${RFB_H} .rbt-g>.rbt-pt>p:first-child{grid-area:2/4/3/5;justify-self:end;margin-top:-3px}${RFB_H} .rbt-g>.rbt-pt>p:last-child{grid-area:1/5/3/6;text-align:center;font-size:22px;line-height:1;font-style:italic;text-shadow:0 2px 2px #000a}
-${top(1, ' .rbt-pt>p:first-child')}{font-size:22px}${top(1, ' .rbt-who>p:first-child')}{font-size:16px}${top(1, '.rbt-g')}{grid-template-columns:46px 44px minmax(0,auto) minmax(0,1fr) 34px}${top(1, '>.rbt-g')}{grid-template-columns:46px 44px minmax(0,auto) minmax(0,1fr) 34px}
-${RFB_H} .rbt-t{display:grid!important;grid-template-columns:38px 32px minmax(0,1fr) auto;gap:0 8px!important;align-items:center}${rfbOf(`${RFB_H} .rbt-t>`, ['.rbt-who', '.rbt-pt'])}{display:contents}
-${RFB_H} .rbt-t>.rbt-no{grid-area:1/1/3/2;justify-self:center}${RFB_H} .rbt-t>.shrink-0{grid-row:1/3}${RFB_H} .rbt-t>.rbt-who>p:first-child{grid-area:1/3/2/5;padding-right:42px}${RFB_H} .rbt-t>.rbt-who>p:last-child{grid-area:2/3/3/4;white-space:nowrap;overflow:hidden}
-${RFB_H} .rbt-t>.rbt-pt>p:last-child{grid-area:1/4/2/5;justify-self:end}${RFB_H} .rbt-t>.rbt-pt>p:first-child{grid-area:2/4/3/5;justify-self:end}${top(1, '.rbt-t')}{grid-template-columns:46px 44px minmax(0,1fr) auto}
+${RFB_H} .rbt-gd{display:grid!important;grid-template-columns:38px 32px minmax(0,auto) minmax(0,1fr) 32px;gap:0 8px!important;align-items:center}${rfbOf(`${RFB_H} .rbt-gd>`, ['.rbt-who', '.rbt-pt'])}{display:contents}
+${RFB_H} .rbt-gd>.rbt-no{grid-area:1/1/3/2;justify-self:center}${RFB_H} .rbt-gd>.shrink-0{grid-row:1/3}${RFB_H} .rbt-gd>.rbt-who>p:first-child{grid-area:1/3/2/5}${RFB_H} .rbt-gd>.rbt-who>p:last-child{grid-area:2/3/3/4}
+${RFB_H} .rbt-gd>.rbt-pt>p:first-child{grid-area:2/4/3/5;justify-self:end;margin-top:-3px}${RFB_H} .rbt-gd>.rbt-pt>p:last-child{grid-area:1/5/3/6;text-align:center;font-size:22px;line-height:1;font-style:italic;text-shadow:0 2px 2px #000a}
+${top(1, ' .rbt-pt>p:first-child')}{font-size:22px}${top(1, ' .rbt-who>p:first-child')}{font-size:16px}${top(1, '.rbt-gd')}{grid-template-columns:46px 44px minmax(0,auto) minmax(0,1fr) 34px}${top(1, '>.rbt-gd')}{grid-template-columns:46px 44px minmax(0,auto) minmax(0,1fr) 34px}
+${RFB_H} .rbt-tot{display:grid!important;grid-template-columns:38px 32px minmax(0,1fr) auto;gap:0 8px!important;align-items:center}${rfbOf(`${RFB_H} .rbt-tot>`, ['.rbt-who', '.rbt-pt'])}{display:contents}
+${RFB_H} .rbt-tot>.rbt-no{grid-area:1/1/3/2;justify-self:center}${RFB_H} .rbt-tot>.shrink-0{grid-row:1/3}${RFB_H} .rbt-tot>.rbt-who>p:first-child{grid-area:1/3/2/5;padding-right:42px}${RFB_H} .rbt-tot>.rbt-who>p:last-child{grid-area:2/3/3/4;white-space:nowrap;overflow:hidden}
+${RFB_H} .rbt-tot>.rbt-pt>p:last-child{grid-area:1/4/2/5;justify-self:end}${RFB_H} .rbt-tot>.rbt-pt>p:first-child{grid-area:2/4/3/5;justify-self:end}${top(1, '.rbt-tot')}{grid-template-columns:46px 44px minmax(0,1fr) auto}
 ${rfbOf(`${W} `, ['[data-rhythm-event-detail-row]', '[data-rhythm-event-bonus-row]'])}{border:0!important;color:#efe8ff!important;${rfbPlate('#54479a', 120, 30, 'iron')}}
 ${top(1, ' .rbt-pt>p:first-child')}{font-size:22px}${top(1, ' .rbt-who>p:first-child')}{font-size:16px}${W} [data-rhythm-event-detail-row],${W} [data-rhythm-event-bonus-row]{border:0!important;color:#efe8ff!important;${rfbPlate('#54479a', 120, 30, 'iron')}}
 /* マスモン */
@@ -523,24 +523,119 @@ ${rfbOf(`${RFB_H} [data-rhythm-buddy-rank-detail] `, ['.grid>.rounded-xl', 'sect
 ${rfbOf(P, ['[data-rhythm-event-window]', '[data-rhythm-event-detail-open]', '[data-rhythm-total-remaining]'])}{border:0!important;border-radius:0!important;${rfbPlate('#463a80', 60, 20, 'iron')}}
 ${RFB_H} [data-rbt-diff]{border:0!important;border-radius:0!important;background:#1b1338!important;box-shadow:inset 0 0 0 1px #4f4386!important;clip-path:${rfbCut(6)};min-height:44px!important}${rfbOf(`${RFB_H} `, ['[data-rhythm-buddy-ranking-tab]', '[data-rhythm-buddy-ranking-friends]'])}{min-height:44px!important;padding:0 14px!important}
 @container(max-width:44px){${P}[data-rhythm-ranking-diff]>span.inline-block{transform:scaleX(.8)!important}}@container(max-width:36px){${P}[data-rhythm-ranking-diff]>span.inline-block{transform:scaleX(.64)!important}}${P}[data-rhythm-ranking-diff]{display:flex;align-items:center;justify-content:center}
-@media(max-width:359px){${rfbOf('', [top(1, '.rbt-g'), top(1, '>.rbt-g')])}{grid-template-columns:44px 36px minmax(0,auto) minmax(0,1fr) 30px;gap:0 5px!important}${W} .rbt-who>p:last-child{font-size:10px}${W} .rbt-pt>p:first-child{font-size:17px}${RFB_H} .rbt-t{min-height:48px}${top(1, ' .rbt-pt>p:first-child')}{font-size:19px}}
+@media(max-width:359px){${rfbOf('', [top(1, '.rbt-gd'), top(1, '>.rbt-gd')])}{grid-template-columns:44px 36px minmax(0,auto) minmax(0,1fr) 30px;gap:0 5px!important}${W} .rbt-who>p:last-child{font-size:10px}${W} .rbt-pt>p:first-child{font-size:17px}${RFB_H} .rbt-tot{min-height:48px}${top(1, ' .rbt-pt>p:first-child')}{font-size:19px}}
 ${refreshBeatLand(`${rfbOf('R ', [...LI.map((l) => l.slice(0, -3)), '[data-player-rank-board=beat]>ol:first-of-type', '[data-rhythm-buddy-ranking]>.overflow-y-auto:not([data-rhythm-buddy-rank-detail])'])}{display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr));gap:0 10px;align-content:start}
 ${rfbOf('R ', ['[data-rhythm-buddy-ranking]', '[data-rhythm-beat-rank-ranking]'], '>.overflow-y-auto')}{container-type:inline-size}R [data-rhythm-buddy-ranking]>.overflow-y-auto>p{grid-column:1/-1}
 ${rfbOf('R ', [...LI, '.rbt-buddy', '[data-player-rank-board=beat]>ol:first-of-type>[data-player-rank-row]'])}{grid-column:span 3}
 ${rfbOf('R ', [...LI.map((l) => `${l}:nth-child(-n+3)`), '.rbt-buddy:nth-child(-n+3)', '[data-player-rank-board=beat]>ol:first-of-type>[data-player-rank-row]:nth-child(-n+3)'])}{grid-column:span 2}
-${rfbOf('R ', [...LI.map((l) => `${l}:nth-child(-n+3)>.rbt-row`), '.rbt-buddy:nth-child(-n+3)', '[data-player-rank-board=beat]>ol:first-of-type>[data-player-rank-row]:nth-child(-n+3)'])}{height:calc(100% - 5px);min-height:62px;box-sizing:border-box}
-${rfbOf('R ', [...['song', 0].map((k) => `${k ? LI[0] : LI[1]}:nth-child(-n+3)>.rbt-row`)])}{min-height:72px}
-${rfbOf('R ', [`${LI[0]}:nth-child(-n+3)>.rbt-row.rbt-g`, `${LI[0]}:nth-child(-n+3)>.rbt-row>.rbt-g`])}{grid-template-columns:42px 34px minmax(0,1fr) 0 30px;gap:0 7px!important}R ${LI[1]}:nth-child(-n+3)>.rbt-t{grid-template-columns:42px 34px minmax(0,1fr) auto;gap:0 7px!important}${rfbOf('R ', [`${LI[0]}:nth-child(1)>.rbt-row.rbt-g`, `${LI[0]}:nth-child(1)>.rbt-row>.rbt-g`])}{grid-template-columns:42px 44px minmax(0,1fr) 0 30px}R ${LI[1]}:nth-child(1)>.rbt-t{grid-template-columns:42px 44px minmax(0,1fr) auto}
-R ${LI[0]}:nth-child(-n+3) .rbt-no,R ${LI[1]}:nth-child(-n+3) .rbt-no{grid-row:1/4}${rfbOf('R ', [`${LI[0]}:nth-child(-n+3) .rbt-g>.shrink-0`, `${LI[0]}:nth-child(-n+3)>.rbt-g>.shrink-0`, `${LI[1]}:nth-child(-n+3)>.rbt-t>.shrink-0`])}{grid-row:1/4}
+${rfbOf('R ', [...LI.map((l) => `${l}:nth-child(-n+3)>.rbt-line`), '.rbt-buddy:nth-child(-n+3)', '[data-player-rank-board=beat]>ol:first-of-type>[data-player-rank-row]:nth-child(-n+3)'])}{height:calc(100% - 5px);min-height:62px;box-sizing:border-box}
+${rfbOf('R ', [...['song', 0].map((k) => `${k ? LI[0] : LI[1]}:nth-child(-n+3)>.rbt-line`)])}{min-height:72px}
+${rfbOf('R ', [`${LI[0]}:nth-child(-n+3)>.rbt-line.rbt-gd`, `${LI[0]}:nth-child(-n+3)>.rbt-line>.rbt-gd`])}{grid-template-columns:42px 34px minmax(0,1fr) 0 30px;gap:0 7px!important}R ${LI[1]}:nth-child(-n+3)>.rbt-tot{grid-template-columns:42px 34px minmax(0,1fr) auto;gap:0 7px!important}${rfbOf('R ', [`${LI[0]}:nth-child(1)>.rbt-line.rbt-gd`, `${LI[0]}:nth-child(1)>.rbt-line>.rbt-gd`])}{grid-template-columns:42px 44px minmax(0,1fr) 0 30px}R ${LI[1]}:nth-child(1)>.rbt-tot{grid-template-columns:42px 44px minmax(0,1fr) auto}
+R ${LI[0]}:nth-child(-n+3) .rbt-no,R ${LI[1]}:nth-child(-n+3) .rbt-no{grid-row:1/4}${rfbOf('R ', [`${LI[0]}:nth-child(-n+3) .rbt-gd>.shrink-0`, `${LI[0]}:nth-child(-n+3)>.rbt-gd>.shrink-0`, `${LI[1]}:nth-child(-n+3)>.rbt-tot>.shrink-0`])}{grid-row:1/4}
 R ${LI[0]}:nth-child(-n+3) .rbt-pt>p:first-child,R ${LI[1]}:nth-child(-n+3) .rbt-pt>p:first-child{grid-area:2/3/3/5!important;justify-self:start!important;margin:0!important;font-size:19px!important}
 R ${LI[0]}:nth-child(-n+3) .rbt-who>p:last-child,R ${LI[1]}:nth-child(-n+3) .rbt-who>p:last-child{grid-area:3/3/4/4!important}R ${LI[0]}:nth-child(-n+3) .rbt-pt>p:last-child{grid-row:1/4!important}R ${LI[1]}:nth-child(-n+3) .rbt-pt>p:last-child{grid-area:3/4/4/5!important}R ${LI[1]}:nth-child(-n+3) .rbt-who>p:first-child{grid-column:3/5!important;padding-right:0}
 R .rbt-buddy{display:grid!important}R .rbt-buddy:nth-child(-n+3){grid-template-columns:42px 44px minmax(0,1fr) auto!important}R .rbt-buddy:nth-child(-n+3)>.shrink-0:not(.rbt-no){display:none!important}
 R [data-rhythm-mode-ranking-tabs]{padding:4px 12px calc(4px + var(--mh-sa-bottom,0px))!important}R [data-rhythm-mode-ranking-tab]{height:44px!important;flex-direction:row!important}
 @container(max-width:700px){${rfbOf('R ', [...LI.map((l) => `${l}:nth-child(1)`), '.rbt-buddy:nth-child(1)', '[data-player-rank-board=beat]>ol:first-of-type>[data-player-rank-row]:nth-child(1)'])}{grid-column:1/-1}
-${rfbOf('R ', [...LI.map((l) => `${l}:nth-child(n+2)`), '.rbt-buddy:nth-child(n+2)', '[data-player-rank-board=beat]>ol:first-of-type>[data-player-rank-row]:nth-child(n+2)'])}{grid-column:span 3}${rfbOf('R ', LI.map((l) => `${l}:nth-child(1)>.rbt-row`))}{min-height:58px}}
+${rfbOf('R ', [...LI.map((l) => `${l}:nth-child(n+2)`), '.rbt-buddy:nth-child(n+2)', '[data-player-rank-board=beat]>ol:first-of-type>[data-player-rank-row]:nth-child(n+2)'])}{grid-column:span 3}${rfbOf('R ', LI.map((l) => `${l}:nth-child(1)>.rbt-line`))}{min-height:58px}}
 R main[data-rhythm-ranking] [data-rhythm-ranking-song-head]::before{content:none}
 R main[data-rhythm-ranking] [data-rhythm-ranking-song-text]{padding-left:0}
 R main[data-rhythm-ranking] [data-rhythm-ranking-tabs]{padding:3px 10px 3px 4px!important;background:${rfbStone('#352a63', 40, 10, '#ffffff14,#0000 40%,#0006')}!important;border-bottom:3px solid #e0ad45!important;box-shadow:0 1px 0 #6b430f}`)}
+`; };
+
+// ==== 部屋(マルチ): 待合い・選曲・難易度えらび・抽選・みんなの結果・入口のシート ====
+// 人の札は、円盤石の前に顔が立つ石の板(自分は金の縁)。空いている席は、円盤石をはめる穴。選曲は、ひとり用の曲えらびと同じ見た目
+const RFB_MAIN = `color:#2f1b02!important;text-shadow:0 1px 0 #fff8;${rfbPlate('#e8b850', 20, 70, 'main')}`;
+const RFB_IRON = `color:#efe8ff!important;text-shadow:0 1px 2px #000a;${rfbPlate('#54479a', 120, 30, 'iron')}`;
+const rfbRoomLow = (h) => { const m = `${h}main[data-rhythm-multi] `; return `${m}[data-rhythm-song-detail]{padding:5px 10px 4px!important}${m}[data-rhythm-difficulty]{height:36px!important}${m}[data-rhythm-difficulty][aria-pressed=true]{height:41px!important}${m}[data-rhythm-difficulty]>b{font-size:16px!important}${m}[data-rhythm-song-act] .mhg-plate:not(.thin){min-height:40px!important;font-size:16px}${m}[data-rhythm-song-footer] button{min-height:34px!important}${m}[data-rhythm-difficulty-lock-hint]{margin:0!important;line-height:1.1}${h}main[data-rhythm-multi]:not([data-rhythm-multi-step=select])>[data-rhythm-multi-cards]{min-height:88px!important}${h}main[data-rhythm-multi]:not([data-rhythm-multi-step=select]) [data-rhythm-multi-member]{padding-top:7px!important;padding-bottom:2px!important}${h}main[data-rhythm-multi]:not([data-rhythm-multi-step=select]) [data-rhythm-multi-member]>span.shrink-0{padding:1px}${h}main[data-rhythm-multi]:not([data-rhythm-multi-step=select]) [data-rhythm-multi-member] small.text-slate-400{line-height:1}${m}[data-rhythm-multi-drawn-box]>span:first-child{width:52px!important;height:52px!important}${m}[data-rhythm-multi-difficulty]{min-height:44px!important}${m}[data-rhythm-multi-ready]{min-height:46px!important}${m}[data-rhythm-multi-look],${m}[data-rhythm-multi-live-toggle]{min-height:28px!important}`; };
+const refreshBeatRoomCss = () => { const M = `${RFB_H} main[data-rhythm-multi]`, G = `${M}>header`, E = `${RFB_H}[data-mh-refresh] main[data-rhythm-mode-select] `, DISC = "url('images/home-refresh/ui/disc-face.webp')", BAND = rfbStone('#352a63', 40, 10, '#ffffff14,#0000 40%,#0006'), PANEL = `background:${RFB_INSET}!important;border:0!important;border-radius:0!important;box-shadow:inset 0 0 0 1px #4f4386!important;clip-path:${rfbCut(8)}`;
+  const TOOLS = ['[data-rhythm-buddy-header]', '[data-rhythm-orientation-toggle]', '[data-rhythm-multi-live-header]', '[data-rhythm-multi-options-open]', '[data-rhythm-multi-invite-open]', '[data-rhythm-multi-chat-open]'];
+  return `
+${M}{background:${RFB_ST} 0 0/240px,#2a2152!important;color:#f6f0ff}
+/* 上の帯: 1段目に題と残り時間、2段目に道具を同じ幅で並べる(横は1段) */
+${G}{gap:5px!important;padding-bottom:5px!important;background:${BAND}!important;border-bottom:3px solid #e0ad45!important;box-shadow:0 1px 0 #6b430f,0 4px 8px #0008}
+${G}>div>b{color:#ffe09a!important;font-size:17px;${RFB_CARVE}}${G}>div>small:not([data-rhythm-multi-streak-next]){color:#d9d0f6!important}${rfbOf(`${M} `, ['[data-rhythm-multi-streak-next]', '[data-rhythm-multi-streak]'])}{background:#a8481a!important}
+${rfbOf(`${G}>`, ['[data-rhythm-multi-back]', '[data-rhythm-multi-exit]', ...TOOLS])}{height:44px;min-height:44px!important;padding:0 2px 3px!important;font-size:11px!important;${RFB_IRON}}${G}>[data-rhythm-multi-back]{width:46px;flex:none}
+${rfbOf(`${G}>`, TOOLS)}{order:3;flex:1 1 0;min-width:0!important}${G}>[data-rhythm-multi-live-header]>b{margin-top:3px}
+${G}>[data-rhythm-multi-live-header][aria-pressed=true]{color:#ffe9a0!important}${G} [data-rhythm-multi-live-lamp]{background:#160f2e!important;box-shadow:inset 0 1px 3px #000,0 0 0 1.5px #05030c,0 1px 0 1.5px #ffffff40!important}${G} [data-rhythm-multi-live-lamp=on]{background:radial-gradient(circle at 35% 30%,#fff,#ffd257 45%,#c97d12)!important}
+${G}>[data-rhythm-multi-advance]{order:1;min-height:44px!important;padding:0 10px 4px!important;font-size:13px!important;${RFB_MAIN}}${G}>[data-rhythm-multi-select-time]{order:1;${RFB_IRON}}
+${G}>[data-rhythm-multi-timer]{order:1;border-radius:0!important;padding:5px 9px!important;font-size:16px;color:#ffe09a!important;background:${RFB_INSET}!important;box-shadow:inset 0 0 0 1px #8b6a2b;clip-path:${rfbCut(6)}}${G}>[data-rhythm-multi-timer].bg-rose-600{color:#fff!important;background:#a51e34!important}
+${G}::after{content:"";order:2;flex:0 0 100%;height:0}${rfbOf(`${M} `, ['[data-rhythm-multi-chat-unread]', '[data-rhythm-buddy-header]>b'])}{right:2px!important;top:2px!important;min-width:16px!important;font-size:10px!important;line-height:16px!important}
+${refreshBeatLand(`R main[data-rhythm-multi]>header::after{content:none}R main[data-rhythm-multi]>header{flex-wrap:nowrap!important;gap:4px!important}${rfbOf('R main[data-rhythm-multi]>header>', TOOLS)}{flex:0 1 48px!important;min-width:37px!important}`)}
+/* 人の札 */
+${M}>[data-rhythm-multi-cards]{border:0!important;background:linear-gradient(#0d0a1fb0,#1a143640)!important}
+${M} [data-rhythm-multi-cards]>li:not([data-rhythm-multi-member]){border:0!important;border-radius:6px!important;color:#a99bd8!important;background:radial-gradient(circle at 50% 50%,#070411 0 23px,#5a4d92 24px 25px,#0000 26px),#0d081f70!important;box-shadow:inset 0 2px 7px #000b,inset 0 0 0 1px #4f438680}
+${M} [data-rhythm-multi-member]{border:0!important;border-radius:6px!important;background:${rfbStone('#463a80', 60, 20)}!important;box-shadow:inset 0 0 0 1.5px #a99ddb,inset 0 0 0 3px #05030c66,0 3px 0 #130c33,0 5px 8px #0008!important}
+${M} [data-rhythm-multi-member][class*="border-cyan-300"]{background:${rfbStone('#6d5cba', 150, 40)}!important;box-shadow:inset 0 0 0 2px #f4d27c,inset 0 0 0 3.5px #8a5a18,0 3px 0 #4a3110,0 5px 8px #0008!important}
+${M} [data-rhythm-multi-member]>span.shrink-0{border-radius:50%;padding:5px;background:${DISC} 50% 50%/100% 100%;box-shadow:0 0 0 1.5px #05030c,0 3px 6px #0009}
+${M} [data-rhythm-multi-member] small.text-slate-400{color:#d9d0f6!important}${M}:not([data-rhythm-multi-step=select]) [data-rhythm-multi-member] small.text-slate-400{font-size:10px}
+${M}[data-rhythm-multi-step=select] [data-rhythm-multi-cards]>li:not([data-rhythm-multi-member]){background:#0d081f70!important}${M}[data-rhythm-multi-step=select] [data-rhythm-multi-member]>span.shrink-0{padding:2px}
+/* 板のボタン・ランプの札・選ぶ札 */
+${M} .mhg-plate:not(.thin){min-height:52px!important;${RFB_MAIN}}${M} .mhg-plate.thin{min-height:44px;${RFB_IRON}}${M} .mhg-plate:disabled{filter:grayscale(.7) brightness(.62)}
+${M} [data-rhythm-multi-ranking]{min-height:44px;border:0!important;${RFB_IRON}}
+${M} .mhg-tag{border:0!important;color:#efe8ff!important;text-align:left;${rfbPlate('#463a80', 60, 20, 'iron')}}${M} .mhg-tag small{color:#c3b8ea!important}
+${M} .mhg-seg{border:0!important;background:none!important;box-shadow:none!important;gap:4px}${M} .mhg-seg>button{min-height:44px!important;border:0!important;border-radius:0!important;color:#bdb0e4!important;background:${RFB_INSET}!important;box-shadow:inset 0 0 0 1px #4f4386!important;clip-path:${rfbCut(6)}}${M} .mhg-seg>button[aria-pressed=true]{color:#fff!important;${rfbPlate('#7a69c4', 30, 20, 'sel')}}
+/* 待合い: 合言葉を大きく刻む */
+${M} [data-rhythm-multi-wait-panel]{border:0!important;background:linear-gradient(#1a1436d0,#0d0a1ff0)!important}
+${M} [data-rhythm-multi-matching]{padding:10px 12px!important;${PANEL}}${M} [data-rhythm-multi-matching] .text-slate-400{color:#c3b8ea!important}${M} [data-rhythm-multi-matching-title].text-lime-200{color:#ffe09a!important}
+${M} [data-rhythm-multi-room-code]{color:#ffe09a!important;font-size:30px!important;text-shadow:0 -1px 1px #000,0 1px 0 #ffffff4d,0 0 12px #ffb52e59}
+${M} [data-rhythm-multi-friend-invite]{padding:0!important;border:0!important;background:none!important}${M} [data-rhythm-multi-exit-row]{border-color:#5a4d92!important;background:#171030!important;box-shadow:0 -8px 12px #0d0a1fe6!important}
+/* 選曲: 一覧はひとり用と同じ。下の札だけ部屋の物 */
+${M} [data-rhythm-song-select]{background:none!important}${M} [data-rhythm-multi-select-time]{min-height:40px;${RFB_IRON}}${M} [data-rhythm-song-select] p.bg-slate-900\\/80{border-radius:0!important;color:#d9d0f6!important;background:${RFB_INSET}!important;box-shadow:inset 0 0 0 1px #4f4386}
+@media(orientation:portrait){${M} [data-rhythm-song-detail]{--j:84px!important;padding-top:7px!important}${M} [data-rhythm-song-act] .mhg-plate:not(.thin){min-height:48px!important}${M} .rbt-row[aria-pressed=true]{min-height:66px!important;padding-block:4px!important}}${M} .mh-multi-select-omakase{min-height:44px;border:0!important;border-radius:0!important;${RFB_IRON}}${M} .mh-multi-select-omakase[aria-pressed=true]{color:#fff!important;${rfbPlate('#7a69c4', 30, 20, 'sel')}}
+${refreshBeatLand(`R main[data-rhythm-multi] [data-rhythm-song-detail]{padding:8px 12px 6px!important}R main[data-rhythm-multi] [data-rhythm-song-detail] [data-rhythm-song-detail-grid]{--j:clamp(54px,calc(100cqh - 178px),34cqw)!important;--p:calc(var(--j)*.5)!important;row-gap:0!important}R main[data-rhythm-multi] [data-rhythm-song-detail-grid]{grid-template-areas:'art . title' 'art . stats' '. . .' 'diff diff diff' 'hint hint hint' 'note note note' 'act act act' 'foot foot foot'!important;grid-template-rows:auto auto minmax(0,1fr) auto auto auto auto auto!important}
+R main[data-rhythm-multi] [data-rhythm-song-act] .mhg-plate:not(.thin){min-height:46px!important}R main[data-rhythm-multi] [data-rhythm-song-footer] button{min-height:38px!important}R main[data-rhythm-multi]>header>[data-rhythm-multi-chat-open]{font-size:10px!important}
+R main[data-rhythm-multi][data-rhythm-multi-step=ready]>div:last-of-type{flex-wrap:wrap;gap:6px 10px!important;padding-top:6px!important}R main[data-rhythm-multi] [data-rhythm-multi-drawn-box]{flex:1 0 100%;width:auto!important;padding:0!important}R main[data-rhythm-multi] [data-rhythm-multi-drawn-box]>span:first-child{width:62px!important;height:62px!important;margin-right:30px}
+R main[data-rhythm-multi] [data-rhythm-multi-drawn-box]>.flex-1{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto auto;column-gap:10px;align-items:center}R main[data-rhythm-multi] [data-rhythm-multi-light-look]{grid-area:1/2/3/3;margin:0!important;flex-wrap:nowrap!important}R main[data-rhythm-multi] [data-rhythm-multi-live-toggle]{grid-area:3/2/4/3;justify-self:end;margin-top:3px!important}
+R main[data-rhythm-multi] [data-rhythm-multi-drawn]{font-size:18px!important}R main[data-rhythm-multi][data-rhythm-multi-step=ready]>div:last-of-type>.mhg-plate{flex:0 0 32%;width:auto!important}`)}
+@media(orientation:landscape) and (max-height:359px){${rfbRoomLow(RFB_H + ' ')}}@media(orientation:portrait) and (max-width:359px){${rfbRoomLow(RFB_H + ' [data-mh-view-rotation="true"] ')}}
+@container(max-width:130px){${M} .rbt-row[aria-pressed=true] .rbt-t b{font-size:11px!important;line-height:1.15!important}}
+/* 背の低い縦(320×568): 詰めて、一覧と「メンバー確定」を最初から見せる */
+@media(orientation:portrait) and (max-height:620px){${G}>div>small>.whitespace-nowrap+.whitespace-nowrap{display:none}${rfbOf(`${G}>`, TOOLS)}{height:40px;min-height:40px!important}
+${M} [data-rhythm-song-detail]{--j:60px!important}${M} [data-rhythm-song-toolbar]>button{height:40px;min-height:40px!important}${M} [data-rhythm-difficulty-lock-hint]{white-space:nowrap;font-size:9.5px!important;letter-spacing:-.05em}${M} .mh-multi-select-footer button{min-height:40px!important}
+${M}[data-rhythm-multi-step=matching]>[data-rhythm-multi-cards]{flex:0 1 96px!important;min-height:86px!important;padding-top:9px!important}${M}[data-rhythm-multi-step=matching] [data-rhythm-multi-member]{padding:6px 2px 3px!important}${M}[data-rhythm-multi-step=matching] [data-rhythm-multi-member]>span.shrink-0{padding:3px}
+${M} [data-rhythm-multi-wait-panel]{max-height:none!important;padding:5px 8px!important}${M} [data-rhythm-multi-matching]{padding:6px 10px!important}${M} [data-rhythm-multi-room-code]{font-size:25px!important}${M} [data-rhythm-multi-select-time-row]{flex-wrap:nowrap!important;gap:5px!important}${M} [data-rhythm-multi-select-time-row]>small{flex:0 1 50px;white-space:normal;line-height:1.15}${M} .mhg-seg>button{min-width:42px!important;padding-inline:2px!important}
+${M} .mhg-tag{min-height:40px;padding-block:2px 4px!important}${M} [data-rhythm-multi-confirm]{min-height:46px!important}${M} [data-rhythm-multi-exit-row]{padding-top:5px!important;gap:5px!important}}
+/* 難易度えらび: ジャケットの後ろから円盤石 */
+${M}[data-rhythm-multi-step=ready]>div:last-of-type{border:0!important;border-top:3px solid #e0ad45!important;background:${BAND}!important;box-shadow:0 -1px 0 #6b430f}
+${M} [data-rhythm-multi-drawn-box]{border-radius:0!important;background:none!important}${M} [data-rhythm-multi-drawn-box]>span:first-child{position:relative;margin-right:26px}${M} [data-rhythm-multi-drawn-box]>span:first-child::before{content:"";position:absolute;left:36%;top:4%;width:92%;height:92%;border-radius:50%;background:${DISC} 50% 50%/100% 100%;box-shadow:0 0 0 1.5px #05030c,0 5px 9px #0009}${M} [data-rhythm-multi-drawn-box]>span:first-child>*{position:relative}
+@media(orientation:portrait) and (min-height:730px){${RFB_H} [data-mh-view-rotation="false"] main[data-rhythm-multi] [data-rhythm-multi-drawn-box]{flex-wrap:wrap;justify-content:center;row-gap:12px;padding-top:14px!important}${RFB_H} [data-mh-view-rotation="false"] main[data-rhythm-multi] [data-rhythm-multi-drawn-box]>span:first-child{width:200px;height:200px;margin:0 68px 0 0}${RFB_H} [data-mh-view-rotation="false"] main[data-rhythm-multi] [data-rhythm-multi-drawn-box]>.flex-1{flex:1 1 70%}}
+${M} [data-rhythm-multi-drawn]{${RFB_CARVE}}${M} [data-rhythm-multi-look]{min-height:32px!important;border:0!important;border-radius:0!important;color:#bdb0e4!important;background:${RFB_INSET}!important;box-shadow:inset 0 0 0 1px #4f4386;clip-path:${rfbCut(5)}}${M} [data-rhythm-multi-look][aria-pressed=true]{color:#fff!important;transform:none!important;background:#7a69c4!important;box-shadow:inset 0 0 0 1.5px #f4d27c!important}
+${M} [data-rhythm-multi-live-toggle]{min-height:32px!important;border:0!important;border-radius:0!important;color:#efe8ff!important;background:#54479a!important;box-shadow:inset 0 0 0 1px #a99ddb;clip-path:${rfbCut(5)};transform:none!important}
+${M} [data-rhythm-multi-difficulty]{border:0!important;border-radius:0!important;opacity:1!important;color:var(--d)!important;background:linear-gradient(#000a,#0000 55%),#1b1338!important;box-shadow:inset 0 0 0 1px #4f4386,inset 0 -3px 0 var(--db)!important;clip-path:${rfbCut(7)}}${M} [data-rhythm-multi-difficulty]>span:first-child{font-size:20px;font-weight:900}
+${M} [data-rhythm-multi-difficulty].bg-fuchsia-600{color:#fff!important;text-shadow:0 1px 2px #000b;${rfbPlate('#c23a66', 30, 20, 'key')}}${M} [data-rhythm-multi-difficulty][data-rhythm-multi-difficulty-locked="1"]{color:#8a86a0!important;background:#211e36!important;box-shadow:none!important}
+${Object.entries(RFB_DIFF).map(([k, [d, b]]) => `${M} [data-rhythm-multi-difficulty=${k}]{--d:${d};--db:${b}}${M} [data-rhythm-multi-difficulty=${k}].bg-fuchsia-600{background:${rfbStone(b, 30, 20)}!important}`).join('')}
+${M} [data-rhythm-multi-ready-done]{border:0!important;color:#c9ffe4!important;${rfbPlate('#2f7a62', 60, 20, 'iron')}}
+/* 抽選: 大きい円盤石が回って、止まった曲に決まる */
+${M} [data-rhythm-multi-shuffle]{border:0!important;background:none!important}${M} [data-rhythm-multi-shuffle]>b:first-child{color:#ffe09a!important}
+${M} [data-rhythm-multi-shuffle]>span{position:relative}${M} [data-rhythm-multi-shuffle]>span::before{content:"";position:absolute;inset:-26px;border-radius:50%;background:${DISC} 50% 50%/100% 100%;box-shadow:0 0 0 2px #05030c,0 10px 22px #000a;animation:rfbTurn .9s linear infinite}${M} [data-rhythm-multi-shuffle].border-amber-300>span::before{animation:none}${M} [data-rhythm-multi-shuffle]>span>*{position:relative}
+${M}[data-rhythm-multi-step=shuffle] ul>li{border-radius:0!important;background:${RFB_INSET}!important;box-shadow:inset 0 0 0 1px #4f4386}${M}[data-rhythm-multi-step=shuffle] ul>li[class*="amber-500"]{background:linear-gradient(90deg,#7363c4,#4a3d8c)!important;box-shadow:inset 4px 0 0 #ffd65c!important}
+/* みんなの結果: 組のランクを円盤石に刻む */
+${M} [data-rhythm-multi-results]{border:0!important;border-radius:0!important;padding:8px 12px 11px!important;${rfbPlate('#5b4fa0', 150, 40, 'gold')}}${M} [data-rhythm-multi-results]>span:first-child{width:56px;height:56px}
+${M} [data-rhythm-multi-results] .text-slate-400{color:#d9d0f6!important;font-size:12px}${M} [data-rhythm-multi-results]>div:last-child{width:74px}
+${M} [data-rhythm-multi-team-rank]{display:grid;place-items:center;width:62px;height:62px;border-radius:50%;font-size:36px!important;font-style:italic;color:#fff2b8!important;text-shadow:1.5px 1.5px 0 #140c22,-1.5px 1.5px 0 #140c22,1.5px -1.5px 0 #140c22,-1.5px -1.5px 0 #140c22,0 3px 3px #000!important;filter:none!important;background:${DISC} 50% 50%/100% 100%;box-shadow:0 0 0 1.5px #05030c,0 4px 7px #0009}
+${M}[data-rhythm-multi-step=result] div.bg-slate-800.rounded-full{height:13px;background:#0a0618!important;box-shadow:inset 0 2px 4px #000,0 1px 0 #ffffff26}${M}[data-rhythm-multi-step=result] div.bg-slate-800.rounded-full>.bg-gradient-to-r{background:linear-gradient(#fff0b0,#e2b048 45%,#a8701c)!important}
+${M} [data-rhythm-multi-result-row]{border:0!important;border-radius:6px!important;background:${rfbStone('#463a80', 60, 20)}!important;box-shadow:inset 0 0 0 1.5px #a99ddb,inset 0 0 0 3px #05030c66,0 3px 0 #130c33,0 5px 8px #0008!important}
+${M} [data-rhythm-multi-result-row].mhmv-mvp{background:${rfbStone('#8a6a2c', 150, 40)}!important;box-shadow:inset 0 0 0 2px #f4d27c,inset 0 0 0 3.5px #8a5a18,0 3px 0 #4a3110,0 5px 8px #0008!important}
+${M} [data-rhythm-multi-result-row]>span.shrink-0:first-of-type{border-radius:50%;padding:6px;background:${DISC} 50% 50%/100% 100%;box-shadow:0 0 0 1.5px #05030c,0 3px 6px #0009}${M} [data-rhythm-multi-score]{color:#ffe09a;font-size:15px!important;text-shadow:0 1px 2px #000c}
+${M}[data-rhythm-multi-step=result]>div:last-of-type:not([data-rhythm-multi-stats]){border:0!important;border-top:3px solid #e0ad45!important;background:${BAND}!important}
+${M} [data-rhythm-buddy-growth-list]>*{border:0!important;border-radius:0!important;background:${RFB_INSET}!important;box-shadow:inset 3px 0 0 #9bd66b,inset 0 0 0 1px #4f4386!important}
+${rfbOf(`${M} `, ['[data-rhythm-multi-chat-stamp]', '[data-rhythm-multi-result-chat]>[data-rhythm-multi-chat-open]'])}{padding-bottom:3px!important;${RFB_IRON}}${M} [data-rhythm-multi-result-chat]>[data-rhythm-multi-chat-open]{min-height:44px!important;justify-content:center}
+${rfbOf(M, [`${'>header'} [data-rhythm-orientation-toggle]`, ' [data-rhythm-multi-result-orientation] button'])}{height:44px;min-height:44px!important;padding:0 4px 3px!important;font-size:11px!important;${RFB_IRON}}
+${refreshBeatLand(`R main[data-rhythm-multi] [data-rhythm-multi-results]{padding:2px 12px 7px!important;margin-top:4px!important}R main[data-rhythm-multi] [data-rhythm-multi-results]>span:first-child{width:44px!important;height:44px!important}R main[data-rhythm-multi] [data-rhythm-multi-results]>div:last-child{width:auto;flex-direction:row-reverse;gap:7px}
+R main[data-rhythm-multi] [data-rhythm-multi-team-rank]{width:48px;height:48px;font-size:28px!important}R main[data-rhythm-multi] [data-rhythm-multi-result-orientation]{align-self:center}
+R main[data-rhythm-multi][data-rhythm-multi-step=result]>div:last-of-type:not([data-rhythm-multi-stats]){padding-top:4px!important;padding-bottom:calc(4px + var(--mh-sa-bottom,0px))!important}R main[data-rhythm-multi][data-rhythm-multi-step=result]>div:last-of-type .mhg-plate{min-height:44px!important}
+R main[data-rhythm-multi] [data-rhythm-multi-result-row]>span.shrink-0:first-of-type{padding:4px}R main[data-rhythm-multi] [data-rhythm-multi-mvp]{top:2px!important;left:6px!important;transform:none!important;font-size:10px!important;padding:1px 6px!important}`)}
+@media(max-width:359px){${M} [data-rhythm-multi-results]{gap:8px!important;padding:5px 9px 9px!important}${M} [data-rhythm-multi-results]>span:first-child{width:44px;height:44px}${M} [data-rhythm-multi-results] .text-slate-400{font-size:10px}${M} [data-rhythm-multi-results]>div:last-child{width:58px}${M} [data-rhythm-multi-team-rank]{width:50px;height:50px;font-size:29px!important}
+${M} [data-rhythm-multi-result-row]>span.shrink-0:first-of-type{padding:3px}${M} [data-rhythm-multi-mvp]{top:1px!important;font-size:10px!important;padding:1px 6px!important}}
+/* 上に重なるシート(チャット・招待・入口の2つ) */
+${rfbOf(`${M} `, ['[data-rhythm-multi-chat-sheet]', '[data-rhythm-multi-invite-sheet]'])},${E}[data-rhythm-mode-free-sheet],${E}[data-rhythm-mode-private-sheet]{border:0!important;border-top:3px solid #e0ad45!important;border-radius:0!important;color:#f6f0ff;background:linear-gradient(#1a143699,#0d0a1fcc),${RFB_ST} 0 0/240px,#2a2152!important;box-shadow:0 -1px 0 #6b430f,0 -12px 24px #000a!important}
+${E}[data-rhythm-mode-private-sheet]>section{padding:10px 12px 14px!important;${PANEL}}${E}[data-rhythm-mode-private-sheet]>div>span:first-child{display:none!important}
+${rfbOf(E, ['[data-rhythm-mode-private-sheet]>div>button', '[data-monbeat-lobby-head]>button', '[data-rhythm-multi-room-list-back]'])}{min-height:44px!important;border:0!important;padding:0 14px 3px!important;${RFB_IRON}}
+${rfbOf(E, ['[data-rhythm-multi-create]', '[data-monbeat-lobby-actions]>[data-rhythm-multi-free-create]', '[data-rhythm-multi-room-list-create]'])}{min-height:56px!important;border:0!important;${RFB_MAIN}}${E}[data-rhythm-multi-join]{min-height:52px!important;${RFB_IRON}}
+${E}[data-rhythm-multi-code-input]{border:0!important;border-radius:0!important;color:#ffe09a!important;font-size:26px!important;background:#070411!important;box-shadow:inset 0 3px 8px #000,inset 0 0 0 1px #8b6a2b}
+${E}[data-monbeat-lobby-actions]>button{min-height:64px;padding:4px 14px 5px!important;border:0!important;${rfbPlate('#5b4fa0', 60, 20, 'iron')}}${E}[data-monbeat-lobby-actions]>button b{font-size:17px!important}${E}[data-monbeat-lobby-actions]>button>span:first-child{display:none!important}${E}[data-monbeat-lobby-actions]>button small{color:#d9d0f6!important}${E}[data-monbeat-lobby-actions]>[data-rhythm-multi-free-create] small{color:#4a2c05!important;text-shadow:none}
+${E}[data-monbeat-lobby-head]{border-color:#5a4d92!important}${E}[data-monbeat-lobby-head]>span:first-child{display:none!important}
 `; };
 
 // ==== 曲えらびの円盤を回す(2026-12-22 社長「ゆっくり回す」) ====
@@ -568,7 +663,7 @@ const ensureRefreshBeatCss = () => {
     const V = { gold: { rim: ['#fff3c0', '#e0ad45', '#8a5a18', '#f4d27c'], under: '#2a1c08' }, iron: { rim: ['#cfc6f2', '#8d80c4', '#4b4180', '#a99ddb'], under: '#130c33', w: 2 }, main: { rim: ['#fff8dc', '#ffe08a', '#a86f1c', '#fff0b8'], under: '#6b430f', line: '#8a5510' }, sel: { rim: ['#fff3c0', '#e0ad45', '#8a5a18', '#f4d27c'], under: '#4a3110' }, key: { rim: ['#fff3c0', '#e0ad45', '#8a5a18', '#f4d27c'], under: '#4a3110' } };
     const vars = Object.entries(V).map(([k, o]) => `--rbt-${k}:${refreshBeatFrame({ ...o, T: RFB_PLATES[k][0], c: RFB_PLATES[k][1] })}`).concat(Object.entries(RFB_MARKS).map(([k, p]) => `--rfm-${k}:${refreshBeatSvg(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'>${p}</svg>`)}`)).join(';');
     const el = document.createElement('style'); el.id = 'mh-refresh-beat-css';
-    el.textContent = (`${rfbOf(`${RFB_H} `, ['main[data-rhythm-demo-home]', '[data-rhythm-result]', 'main[data-rhythm-mode-select]', 'main[data-rhythm-ranking]'])}{${vars}}` + refreshBeatDiscCss() + refreshBeatSongsCss() + refreshBeatResultCss() + refreshBeatTopCss() + refreshBeatRankCss()).replace(/\/\*[\s\S]*?\*\//g, '');
+    el.textContent = (`${rfbOf(`${RFB_H} `, ['main[data-rhythm-demo-home]', '[data-rhythm-result]', 'main[data-rhythm-mode-select]', 'main[data-rhythm-ranking]', 'main[data-rhythm-multi]'])}{${vars}}` + refreshBeatDiscCss() + refreshBeatSongsCss() + refreshBeatResultCss() + refreshBeatTopCss() + refreshBeatRankCss() + refreshBeatRoomCss()).replace(/\/\*[\s\S]*?\*\//g, '');
     document.head.appendChild(el);
   } catch (_) { /* 入れられなくても、今までの見た目で遊べる */ }
 };
