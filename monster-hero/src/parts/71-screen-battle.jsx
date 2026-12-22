@@ -2463,7 +2463,7 @@ function BattleScreen({
     window.addEventListener('resize', measure);
     if (mq.addEventListener) mq.addEventListener('change', measure);
     return () => { cancelAnimationFrame(raf); window.removeEventListener('resize', measure); if (mq.removeEventListener) mq.removeEventListener('change', measure); };
-  }, [mooBossNow, enemy?.id, tacticsNewLayout, tacticsClear]);
+  }, [mooBossNow, enemy?.id, tacticsNewLayout, tacticsClear, tacticsCopyOutside]);
   // 横向きのときの位置と大きさは CSS の変数で渡し、[data-moo-land] の CSS が上書きする(70-bootstrap.jsx)
   const mooLandVars = mooLand ? { '--moo-land-x': `${mooLand.x}px`, '--moo-land-y': `${mooLand.y}px`, '--moo-land-size': `${mooLand.size}px` } : null;
   const enemyBossImgSrc = (enemy?.id === 'Jack' && enemy.poseImgUrl && ['normal', 'roar', 'special'].includes(enemySkillNow)) ? enemy.poseImgUrl : enemy?.imgUrl;
@@ -2829,7 +2829,7 @@ function BattleScreen({
     const model=live?enemyIntentModel():null;
     return (<>
       <TacticsClearIntent intent={enemyIntent} model={model} live={live} coverActive={coverActive} aimedName={aimedName} aimedSlots={live?aimedSlots:[]} rush={live?clearIntentRush():0} voidLabel={model&&model.plannedHit.voidedBy?plannedVoidShort(model.plannedHit.voidedBy):''} onOpen={()=>setClearSheet('intent')} spot={battleTutorialSpotClass('enemyIntent')}/>
-      {enemy&&<TacticsClearRail enemy={enemy} enemyDist={Number.isFinite(enemyDist)?enemyDist:0} moveTo={isBusy?null:moveTo} chances={chances?chances.slots:null} showAll={picking} broken={ultimateDistanceBreakLevels}/>}
+      {enemy&&<TacticsClearRail enemy={enemy} enemyDist={Number.isFinite(enemyDist)?enemyDist:0} moveTo={isBusy?null:moveTo} chances={chances?(!copyFloat&&aiCopy&&Number.isInteger(aiCopy.pos)&&Number.isInteger(chances.copy)?chances.slots.map((v,k)=>k===aiCopy.pos?chances.copy:v):chances.slots):null} showAll={picking} broken={ultimateDistanceBreakLevels}/>}
     </>);
   };
   const clearSlotNode = ({i,mon,unit,ex,dmg,dmgPending,guard,guardKind,guardTotal,cards,hit,canAssign}) => {
@@ -2895,7 +2895,7 @@ function BattleScreen({
   };
   return (
 
-      <div className="flex-1 flex flex-col h-full relative" data-tactics-clear={tacticsClear?'true':undefined} data-tc-raid={tacticsClear&&(raidGrowth||raidXmasChain)?'true':undefined} data-battle-speed={battleSpeed} data-fx-load={fxLoad} data-enemy-down={enemyDefeating?'true':undefined} data-eco-view={ultraBattleView?'ultra':liteBattleView?'lite':'off'} data-tactics-look={tacticsNewLayout?((liteBattleView||ecoBattleView||idleMotionOff)?'calm':'rich'):undefined} data-fx-rest={tacticsNewLayout&&fxRestEnabled&&fxRest?'true':undefined} data-fx-level={tacticsNewLayout?fxLoad:undefined} data-moo-front={tacticsNewLayout&&enemyIsMoo&&!enemyAttackAnim?'true':undefined} data-fx-auto={autoLoadOn?'watch':undefined}>
+      <div className="flex-1 flex flex-col h-full relative" data-tactics-clear={tacticsClear?'true':undefined} data-tc-copy={tacticsClear&&copyFloat?'true':undefined} data-tc-raid={tacticsClear&&(raidGrowth||raidXmasChain)?'true':undefined} data-battle-speed={battleSpeed} data-fx-load={fxLoad} data-enemy-down={enemyDefeating?'true':undefined} data-eco-view={ultraBattleView?'ultra':liteBattleView?'lite':'off'} data-tactics-look={tacticsNewLayout?((liteBattleView||ecoBattleView||idleMotionOff)?'calm':'rich'):undefined} data-fx-rest={tacticsNewLayout&&fxRestEnabled&&fxRest?'true':undefined} data-fx-level={tacticsNewLayout?fxLoad:undefined} data-moo-front={tacticsNewLayout&&enemyIsMoo&&!enemyAttackAnim?'true':undefined} data-fx-auto={autoLoadOn?'watch':undefined}>
         <style>{BATTLE_LANDSCAPE_CSS}</style>
         {/* 性能計測(デバッグ限定)。デバッグ設定で ON にしたときだけ出る。触っても戦闘の邪魔をしないよう、指は素通りさせる */}
         {perfOn&&tacticsNewLayout&&perfSnap&&(
@@ -3134,6 +3134,7 @@ function BattleScreen({
             const hit=!!(aiCopy&&!ecoBattleView&&attackAnim&&(tactics?attackAnim.aiCopy:aiCopyHitting));
             const skill=aiCopy&&slotSkill&&slotSkill.aiCopy?slotSkill.name:null;
             const hc=tactics&&standing&&tacticsHateOn&&Array.isArray(tacticsHate)?tacticsTargetChancesWithCopy(tacticsUnits,tacticsHate,TACTICS_TARGET_LOW_HP_BIAS,aiCopy):null;
+            if(tacticsClear) return <TacticsClearCopyFloat copy={c} src={aiCopySrcOf(c,slots)} phase={phase} hit={hit} anim={attackAnim} skill={skill} standing={standing||phase==='vanish'} dmg={standing&&aiCopy?aiCopyPreviewDmg:0} hatePct={hc&&Number.isInteger(hc.copy)?hc.copy:null} onOpen={aiCopy?()=>setCopyHandOpen(true):null}/>;
             return <AiCopyFloat copy={c} src={aiCopySrcOf(c,slots)} phase={phase} hit={hit} anim={attackAnim} skill={skill} standing={standing||phase==='vanish'}
               onOpen={aiCopy?()=>setCopyHandOpen(true):null} hatePct={hc&&Number.isInteger(hc.copy)?hc.copy:null} predDmg={standing&&aiCopy?aiCopyPreviewDmg:0}
               lift={battleSoulMasus.some(m=>normalizeSoulRankStage(m.soulRankStage)>0)}/>;
@@ -4129,7 +4130,7 @@ function BattleScreen({
                   {(previewDmg>0||previewGuard>0||copySlotDmg>0)&&<div data-tactics-image-previews className="flex shrink-0 items-center gap-0.5">{previewDmg>0&&<DamagePreviewChip dmg={previewDmg} pending={isPendingPreview} halved={isPendingHalved} data-tactics-damage-preview={previewDmg}/>}{copySlotDmg>0&&<DamagePreviewChip dmg={copySlotDmg} data-ai-copy-damage-preview={copySlotDmg}/>}{previewGuard>0&&<span data-tactics-guard-preview={previewGuard} className="rounded bg-emerald-600 px-1 py-0.5 text-[8px] font-black leading-none text-white shadow ring-1 ring-emerald-200">{isPendingGuardHalved?'½':''}守{previewGuard}</span>}</div>}
                   <div className="flex min-w-0 flex-1 justify-end">{slotAimHit&&<span data-tactics-aimed-damage={slotAimHit.taken} data-tactics-aimed-parts={slotAimHit.parts.length>1?slotAimHit.parts.join('/'):undefined} className="inline-flex h-[13px] max-w-full min-w-0 items-center gap-0.5 overflow-hidden whitespace-nowrap rounded border border-red-300 bg-red-950 px-1 text-[10px] font-black leading-none text-red-100 shadow"><span className="shrink-0">🎯{slotAimHit.taken>0?`-${tacticsAimNum(slotAimHit.taken)}`:slotAimHit.voidedBy?'無効':''}</span>{slotAimHit.parts.length>1?<span className="min-w-0 truncate text-[7px] font-bold text-red-200/85">{tacticsAimParts(slotAimHit.parts,tacticsAimNum(slotAimHit.taken))}</span>:null}</span>}</div>
                 </div>)}
-                {copyChip}
+                {tacticsClear?(!tacticsCopyOutside&&tCopy&&tCopy.pos===i&&!s?<TacticsClearCopySlot slot={i} copy={tCopy} out={tCopyOut} phase={tCopyPhase} src={copySrc||aiCopySrcOf(tCopy,slots)} hit={tCopyHit} anim={attackAnim} dmg={copyStanding&&aiCopy?aiCopyPreviewDmg:0} size={tacticsClearArtPx()-6} onOpen={aiCopy?()=>setCopyHandOpen(true):null}/>:null):copyChip}
                 {/* 効果の光。吹き出しが出るたびに key が変わるので、同じ効果が続いても毎回光り直す。
                     緊急回復・回復カードの戻り(tacticsSlotFx の heal/guts)もここで光らせる */}
                 {tacticsNewLayout&&(()=>{
