@@ -157,7 +157,9 @@ function buildDepIndex(checks) {
     direct.set(rel, out);
     return out;
   };
-  return { direct, ident, named, identNames };
+  // 組み立て後の本体(game-system.jsx)を読む検査。部品の名前がソースに出てこないので、名前(ident)でしか結び付かない(2026-12-22)
+  const assembled = new Set([...sources].filter(([, src]) => /game-system(?:\.compiled)?\.jsx?\b/.test(src)).map(([c]) => c));
+  return { direct, ident, named, identNames, assembled };
 }
 
 // ---- 変えた行に関わる名前(2026-12-04 r1204-047) ----
