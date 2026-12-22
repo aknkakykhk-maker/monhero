@@ -69,6 +69,8 @@ const storeGet = async (key, def, shared=false, inspectOnly=false) => {
 let _storageWriteBlocked = false;
 const setStorageWriteBlocked = (blocked) => { _storageWriteBlocked = !!blocked; };
 const isStorageWriteBlocked = () => _storageWriteBlocked;
+// 復元(data/mhsave-backup.js)が終わったあと、開き直すまで保存を止める。画面が持っている前の値で、戻したばかりの保存を上書きしないため
+if (typeof window !== 'undefined') window.mhBlockStorageWrites = () => setStorageWriteBlocked(true);
 // ===== 保存が効いているかの見張り =====
 // ★storeSet は書き込みの失敗を握りつぶすうえ、失敗しても _memStore には必ず書く。
 //   そのため保存できなくなっても、そのセッションのあいだは読み戻せて画面は正常に見え、
