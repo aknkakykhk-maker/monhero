@@ -1,6 +1,6 @@
 # モンヒロ｜いま何をしてる？
 
-13:50 JST 更新 · 12月22日  
+14:10 JST 更新 · 12月22日  
 ビークエ体験版は引き続き非公開。**属性装備は返事待ちなし。** 第51話の小ガニと図鑑の技モーションBはmain入り。モンビーの新演奏画面「星渡りの夜」は配信済み。
 
 **10:50の確認｜モンビー**：[Beyond the Falling Sky #10391](https://github.com/aknkakykhk-maker/monhero/pull/10391) は[フルを曲末まで延長](https://github.com/aknkakykhk-maker/monhero/commit/19644e08e5f62c1c2382795f7654a72f577f10be)。ぽっけが新しい先端の全6難易度で、曲の長さを音源と同じ340.032秒、最後のノーツを339.080秒と確認。従来の約41秒の差は解消。ショート・共通購入部分は変更なし（隔離検査では500Pを1回で両方解放）。最新先端 `b2ee91f4` でも6難易度ともフル最終打点339.080秒。ミハリOKは `19644e08` の版。更新後の[公式CI](https://github.com/aknkakykhk-maker/monhero/actions/runs/50951188057)は第4組で不合格（Dear Santaのマルチ観戦で音が始まらない、画面比較5件）。[#10516](https://github.com/aknkakykhk-maker/monhero/pull/10516) は更新履歴の比較を直す別候補。[公式CI](https://github.com/aknkakykhk-maker/monhero/actions/runs/50969676228)は成功、未マージ。観戦音は別。検査係6のmain取り込み・2本の再検査・フルの通し演奏待ち、未公開。
@@ -16,6 +16,8 @@
 **修正の取り込み待ち（12:10確認）**：[急ぎのまとめ #10514](https://github.com/aknkakykhk-maker/monhero/pull/10514)には、曲を読めない時に演奏画面から出られる対応、レイドの挑戦回数と記録などが入った。13:03にゲーム内横画面の修正 #10513 は別便に分離。曲の読み込み・レイド等は最新版の[公式CI](https://github.com/aknkakykhk-maker/monhero/actions/runs/50969186386)中。未マージ・未配信。
 
 **モンビーのモンスターノーツ（12:38確認）**：[#10517](https://github.com/aknkakykhk-maker/monhero/pull/10517) は札や光を演奏前に用意し、タップ瞬間に新しく作る描画の層をChromiumで3枚以上→0枚にした候補。iPhoneの引っかかりが直ったとはまだ言えない。同じ曲・同じ打点での50ms超のコマと常駐メモリを新旧で比較する。打点の約1.6秒後の別の引っかかりは未解明。[公式CI](https://github.com/aknkakykhk-maker/monhero/actions/runs/50964283195)で縦横の演奏表示に関わる2本が単独再試行でも不合格。新版 `5e42ccee` は再演奏で能力の残り時間を表示する検査を追加。[公式再検査](https://github.com/aknkakykhk-maker/monhero/actions/runs/50967494003)は第3組で不合格（鑑賞の再生と演奏画面の日本語折り返し）。原因が候補の変更かは未確定。未マージ。
+
+**検査と新しい担当（14:10確認）**：[窓口の担当表](board.json)では、演奏のメイン側の軽量化はカルワザくん、助手ライフの総点検はクラシくん、ホーム・設定・保存などはスミズミくん、遅れて出る案内の窓による検査失敗は検査係7が進行中。イッシンくんの全画面刷新は見本3画面と組分けの社長確認待ちと記載。検査のみの[#10524](https://github.com/aknkakykhk-maker/monhero/pull/10524)は[CI成功](https://github.com/aknkakykhk-maker/monhero/actions/runs/50972724589)。文字の折り返し[#10526](https://github.com/aknkakykhk-maker/monhero/pull/10526)は[CI不合格](https://github.com/aknkakykhk-maker/monhero/actions/runs/50975016238)、過去イベントの表示・タップ、レイドの物語、絵文字ラベルの4検査が単独再試行でも失敗。変更との因果は未確定。両PRとも未マージ。ぽっけの稼働サブエージェントは0体。
 
 **大型アップデートの範囲（13:36確認）**：[社長の決め r1222-058・059](https://github.com/aknkakykhk-maker/monhero/blob/975be1553a47db295684dc35858516fadb6cc465/docs/rules/PRESIDENT_DECISIONS.md)。新ホームを手本に**全画面**を刷新。モンサクの新しい見た目・助手3人・β4、モンバトの味方と敵の新演出、染色の部位と濃さをまとめて出す。先にマーケット・M/B管理・モンバトの開始画面の見本。新しい絵や手順は足さず、重さは今の本番以下。全部そろうまで日付は未定。モンビーの演奏画面と3D、ビークエ、日常の不具合修正、年末の事件簿は別。ビークエは引き続き非公開。
 
