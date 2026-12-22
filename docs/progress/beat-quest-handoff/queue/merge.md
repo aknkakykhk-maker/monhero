@@ -149,6 +149,7 @@
 | sumizumi-home-fixes | スミズミくん | claude/sumizumi-home-fixes | c8a4545b2dae778b9e8f8d15a806d47b5d5a4d25 | 2026-12-22 14:57 | 2026-12-22 14:57 | 準備済み | 未作成 | 総点検の直し(見た目は変わらない)。手元の検査476本 OK・ミハリ2 OK。クラシくんの助手ライフのあと・単独(マージ係7) |
 | monbee-monster-note-hitch-20261222-ochinai | オチナイくん2(クロード・ビート部) | claude/monster-note-hitch | bae9b45fc62f3bce7156aa833bd2c78b826abd7d | 2026-12-22 14:57 | 2026-12-22 15:04 | 保留 | [#10517](https://github.com/aknkakykhk-maker/monhero/pull/10517) | 社長 12/22「モンスターノーツ取るとかくつく」。CI 全部緑・ミハリ2 OK(この先端)・見た目の変更なし・更新履歴は窓口 OK。main より2つ後ろ(台帳だけ)【15:04 マージ係7: まとめ3組に入れて CI 中(マージ係7)】 |
 | sumizumi-screen-fixes | スミズミくん | claude/sumizumi-screen-fixes | 5739ef756eb726a75ea692978aa9ef770ea49505 | 2026-12-22 15:01 | 2026-12-22 15:01 | 準備済み | 未作成 | 総点検の直し(見た目が変わる組)。社長の写真 OK・ミハリ2 OK(a01646bc。後の1行は売り場の開き方だけ)。1本目 sumizumi-home-fixes のあと(マージ係7) |
+| backup-restore-fix-20261222-ongaku | オンガクくん(クロード・開発部) | claude/backup-restore-fix | 322f8da789cef08fcbba73a9a0b898f14c25efb0 | 2026-12-22 15:15 | 2026-12-22 15:15 | 準備済み | [#10530](https://github.com/aknkakykhk-maker/monhero/pull/10530) | 総点検 61・62・82・105・30・107・29番。実行50986640931 全部成功・手元481本 OK・ミハリ2 OK(この先端)・見た目は変わらない。このあと続きの組(神殿・アイテム/2つ開いた時/控えから復元)を1つの PR で出す |
 
 ## 12月22日朝の切り替えに備えた控え（コーデックス12）
 
