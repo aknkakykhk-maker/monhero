@@ -12,6 +12,9 @@ const msxSeasonTalkLines = (s, evId, ctx) => {
   const sc = msxSeasonTalkScene(s, evId); const se = msxSuc && msxSuc.script; if (!sc || !se || typeof se.event !== 'function') return [];
   try { const e = se.event(sc, { ...ctx, aid: s.aid }); return Array.isArray(e.lines) ? e.lines : []; } catch (e) { return []; }
 };
+// 立ち絵の大きさ(場面に対する割合): 季節の服の絵は縦長・横長がまちまちなので、頭の大きさがそろうように服ごとに決める。季節の服は右の端で切れない所に置く
+const MSX_SEASON_BODY = Object.freeze({ kiki_santa_2026: ['46%', '56%'], erubin_santa_2026: ['88%', '66%'], kyuko_santa_2026: ['88%', '66%'] });
+const msxSeasonBodyStyle = (aid) => { const w = msxWearFor(aid); const [height, width] = MSX_SEASON_BODY[w] || ['88%', '56%']; return { position: 'absolute', right: w ? '1%' : '-3%', bottom: '17%', height, width, objectFit: 'contain', objectPosition: 'right bottom' }; };
 // 出来事の画面(MsxEvent)の、場面と下のボタンの所に出す。絵の場所は本文の画面と同じ(本文へ移っても助手が動かない)
 function MsxSeasonTalk({ run, lines, head, onDone }) {
   const s = run.s; const [i, setI] = useState(0);
@@ -23,9 +26,9 @@ function MsxSeasonTalk({ run, lines, head, onDone }) {
       <img className="bg" src={msxSceneBg(s.turn).bg} alt=""/><div className="sh"/>
       <div className="gr" style={{ left: '30%', bottom: 'calc(30% - 5px)' }}/>
       <MsxMonArt run={run} className="mon" style={{ left: '30%', bottom: '30%', height: '17%' }} live/>
-      <img src={msxBody(s.aid, face)} alt="" data-msx-ev-wear={msxWearFor(s.aid) || 'normal'} style={{ position: 'absolute', right: '-3%', bottom: '17%', height: '88%', width: '56%', objectFit: 'contain', objectPosition: 'right bottom' }}/>
+      <img src={msxBody(s.aid, face)} alt="" data-msx-ev-wear={msxWearFor(s.aid) || 'normal'} style={msxSeasonBodyStyle(s.aid)}/>
       <MsxEvHead kind="ikusei" title={head}/>
-      <div className="v-talk"><div>{l.who === s.aid ? <><span className="who">{msxAidName(s.aid)}</span>{`「${l.t}」`}</> : l.t}</div></div>
+      <div className="v-talk" style={{ wordBreak: 'auto-phrase' }}><div>{l.who === s.aid ? <><span className="who">{msxAidName(s.aid)}</span>{`「${l.t.replace(/ w$/, '\u00a0w')}」`}</> : l.t}</div></div>
     </div>
     <div className="v-ft" style={{ marginTop: 6 }}>
       {last ? null : <button type="button" onClick={onDone} data-msx-season-skip>スキップ ≫</button>}
