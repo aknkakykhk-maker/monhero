@@ -47,7 +47,7 @@ const MSX_AID_KIT_CSS = `
 .msx.kit .msx-arr-sheet{position:absolute;justify-content:center;padding:14px;background:#0b0920cc;z-index:40}
 .msx.kit .msx-arr-sheet .pn{background:linear-gradient(180deg,#1a0f0866,#1a0f08a6),var(--k-desk) 50% 50%/cover;border:13px solid;border-image:var(--k-frame) 62/21px stretch;border-radius:14px;color:#fff3d8;padding:12px;max-height:100%}
 .msx.kit .msx-arr-sheet .hd{color:#ffe6ac;font-size:16px}
-.msx.kit .msx-arr-sheet .now span{background:#0006}
+.msx.kit .msx-arr-sheet .now>span{background:#0006}.msx.kit .msx-arr-sheet .now span span{background:none;padding:0}
 .msx.kit .msx-arr-sheet .st{gap:8px 6px;margin-top:10px}
 .msx.kit .msx-arr-sheet .st button{background:none;border:1px solid;border-image:var(--k-board) 40 fill/9px stretch;border-radius:0;color:var(--kc-board);min-height:56px;padding:6px 4px;text-align:center}
 .msx.kit .msx-arr-sheet .st button.sel{border-image-source:var(--k-boardtag);color:#6b1504}
@@ -62,7 +62,7 @@ const MSX_AID_KIT_CSS = `
 .msx.kit .msx-arr-sheet .arr-ft .ok{border-image:var(--k-go) 48 fill/17px stretch;color:#fff;-webkit-text-stroke:4px #7a2506;paint-order:stroke fill}
 .msx.kit .msx-arr-sheet .arr-ft .ok[disabled]{border-image:var(--k-boardoff) 40 fill/13px stretch;-webkit-text-stroke:0;color:#f1efe8;opacity:1}
 .msx.kit .msx-ax{border:13px solid;border-image:var(--k-frame) 62/21px stretch;inset:-13px}
-.msx.kit .msx-ax .bub{background:none;border:14px solid;border-image:var(--k-talk) 34 fill/14px stretch;border-radius:0;box-shadow:none;padding:0 4px;filter:drop-shadow(0 3px 3px #0007)}
+.msx.kit .msx-ax .bub{background:none;border:14px solid;border-image:var(--k-talk) 34 fill/14px stretch;border-radius:0;box-shadow:none!important;padding:0 4px;filter:drop-shadow(0 3px 3px #0007)}
 .msx.kit .msx-ax .band{background:none;border:14px solid;border-image:var(--k-strip) 45 fill/18px stretch;box-shadow:none;opacity:1}
 .msx.kit .msx-ax.atsu .band{border-image:var(--k-foot) 40 fill/16px stretch}
 .msx.kit .msx-ax.atsu .cd{background:none;border:1px solid;border-image:var(--k-board) 40 fill/9px stretch;border-radius:0;box-shadow:none;color:var(--kc-board)}

@@ -104,6 +104,13 @@ for (const aid of ['atsu', 'kiki', 'mua', 'sorashido', 'kyuko', 'erubin']) for (
   ok(!!S.arcOf(S.newRun({ id: 'x', species: 'Mocchi', aid, team, rankBeta4: b4 })) === (want === 4) && !(b4 === false && S.ARC.kiki), `${aid} の物語の表 ${b4}`);
 }
 // 7
+// 8. いまの助手3人の強さは β4 の育成だけ替わる(社長 2026-12-22)。β3 の数は変えない
+{ const mk = (aid, b4) => { const s = S.newRun({ id: 'old3', species: 'Mocchi', aid, team, aidBondLv: 8, assistFit: true, hpAssist3: true, rankBeta3: true, rankBeta4: b4, ...(aid === 'atsu' ? { atsuArrange3: true } : { aidSkill3: true }) }); if (s.ax3) s.ax3.e = 9; s.hp = s.hpMax; return s; };
+  for (const [b4, need, gain, add, max, sh] of [[false, 5, 1.5, 66, 3, 0.35], [true, 4, 1.6, 56, 4, 0.5]]) {
+    ok(S.ax3Can(mk('mua', b4)).need === need && S.preview(mk('mua', b4), { kind: 'train', stat: 'pow', ax: true }).ax.mul === gain, `みゅあの声援 β4=${b4}`);
+    ok(S.preview(mk('kiki', b4), { kind: 'train', stat: 'pow', ax: true }).hp === add || S.preview(mk('kiki', b4), { kind: 'train', stat: 'pow', ax: true }).hp <= add, `ききの一撃の体力 β4=${b4}`);
+    ok(S.arrLeft(mk('atsu', b4)) === max && S.arrFor(b4).shares[1] === sh, `あつのアレンジ β4=${b4}`); }
+  ok(S.preview(mk('kiki', false), { kind: 'train', stat: 'pow', ax: true }).hp - S.preview(mk('kiki', true), { kind: 'train', stat: 'pow', ax: true }).hp === 10, 'ききの体力の減りは β4 だけ 10 少ない'); }
 { const dir = path.join(ROOT, 'monster-hero', 'src', 'parts'); const all = fs.readdirSync(dir).filter(f => f.endsWith('.jsx')).map(f => fs.readFileSync(path.join(dir, f), 'utf8')).join('\n');
   const n = (all.match(/aidSkill2/g) || []).length; ok(n === 1 && all.includes('...(b4 ? { rankBeta4: true, aidSkill2: true } : {})'), `aidSkill2 を渡すのは b4 の後ろの1か所だけ(いま ${n})`);
   ok(/const b4 = typeof msxBeta4Rel === 'function' && msxBeta4Rel\(\);/.test(all) && /const msxBeta4Rel = \(\) => \{ try \{ return msxBeta3Rel\(\) && RELEASE_FLAGS\.monsucBeta4 === true;/.test(all), 'b4 は印 monsucBeta4 だけで決まる');
