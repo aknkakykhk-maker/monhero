@@ -57,6 +57,7 @@ ok(!('a2' in start('kyuko', false)) && !('a2' in S.restore(JSON.parse(JSON.strin
   s = S.a2Write(s, [{ t: 9, k: 'hit', m: [0, 3] }]).state; ok(!S.a2Plan(at(s, 10)).ok && S.a2Plan(at(s, 11)).ok, '次に書けるのは5ターンあと');
   const c = S.peek(at(s, 9)).cards; ok([0, 3].every(i => c['train:hit'].members.includes(i) && KEYS.filter(k => k !== 'hit').every(k => !c[`train:${k}`].members.includes(i))), '書いた日にそこへ来ない');
   const c0 = S.peek(at(start('sorashido'), 8)).cards; const c1 = S.peek(at(s, 8)).cards; ok(JSON.stringify(c0) === JSON.stringify(c1), '予定の無い日の集まりが変わる');
+  { const g = (x) => S.preview(x, { kind: 'train', stat: 'hit' }).gain.hit; const plain = { ...at(s, 9), a2: { ...s.a2, w: [] } }; const same = S.peek(at(s, 9)).cards['train:hit']; ok(same.members.length >= 2 && g(at(s, 9)) > g(plain), '呼んだ日の伸びが上がらない'); const a1 = g(at(s, 9, { a2: { ...s.a2, c: 'a' } })); ok(Math.abs(a1 / g(at(s, 9)) - 1.28 / 1.2) < 0.04, `1話aの伸び ${g(at(s, 9))}→${a1}`); }
   const missed = S.endTurn(S.act(at(s, 9, { a2: { ...s.a2, c: 'b' } }), { kind: 'rest' }).state).state; ok(missed.a2.w.length === 1 && missed.a2.w[0].t === 10, '1話b: 会えなかった予定が次へずれない');
   ok(S.endTurn(S.act(at(s, 9), { kind: 'rest' }).state).state.a2.w.length === 0, '会えなかった予定が残る');
 }

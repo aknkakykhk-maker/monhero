@@ -278,18 +278,18 @@
     atsu: Object.freeze({ train: Object.freeze({ tough: 0.08, wise: 0.08, pow: -0.08, eva: -0.08 }), xp: 1, from: 1 }),
   });
   // ---- 助手の独自の仕組み(ソラシド・きゅうこ・えるびん。2026-12-22 サクセス部・社長が決めた形と数・資料 docs/progress/monsuc-new-aids-2026-12-22) ----
-  //   ソラシド「みんなの予定表」: every ターンごとに max 体まで、来てほしい日(次のターンから every − 1 ターン先まで)とトレーニングを書くと、その日そこへ必ず来る
+  //   ソラシド「みんなの予定表」: every ターンごとに max 体まで、来てほしい日(次のターンから every − 1 ターン先まで)とトレーニングを書くと、その日そこへ必ず来る。その日の伸び +gain(20%・社長 2026-12-22)
   //   きゅうこ「先読み」: 各期に1回、いまを入れて ahead ターンの集まりが見える。そのうち1日を「勝負」に決めると、その日のそのトレーニングの伸び ×gain・主の能力 +add
   //   えるびん「恩返し」: every ターンごとに仲間1体が困りごと。助けると体力 −hp・その子の親密度 +bond・その子の得意な能力 +gift・次のトレーニングに必ず来る。
   //     失敗しそこねたとき、助けた子が来て成功に変える(1体につき1回)。6体みんなを助けると1回だけ、次のトレーニングに仲のいい big 体がそろう
   //   1〜3話の選び方で少し変わる効き方(今の3人の AX3 と同じ考え。数は試算で合わせた・docs/progress/monsuc-new-aids-2026-12-22 §5):
-  //     ソラシド 1a 呼んだ日の伸び +8% / 1b 会えなかった予定は1ターンだけ後ろへずれる / 2a 呼んだ日の体力の減り −5 / 2b 呼んだ日の大成功 +10% / 3a 呼んだ日にたまたま来た子の親密度 +5 / 3b 呼んだ日は失敗・サボりなし
+  //     ソラシド 1a 呼んだ日の伸び +20% → +28% / 1b 会えなかった予定は1ターンだけ後ろへずれる / 2a 呼んだ日の体力の減り −5 / 2b 呼んだ日の大成功 +10% / 3a 呼んだ日にたまたま来た子の親密度 +5 / 3b 呼んだ日は失敗・サボりなし
   //     きゅうこ 1a 勝負 ×1.5 / 1b 勝負の日はストレスが増えない / 2a 先読みを使うとストレス −10 / 2b 勝負の足し算 +25 / 3a 勝負のあと、いっしょにいた子の親密度 +10 / 3b 勝負の日は失敗・サボりなし
   //     えるびん 1a お礼の能力 +12 / 1b 助ける体力 −7 / 2a 助けると甘えと恐れが +1 ずつ / 2b 助けるとストレス −5 / 3a そろった日に来た子の親密度 +5 / 3b 助けた子の親密度 +15
   //   ★既定は切: newRun に aidSkill2: true を渡したときだけ、この3人の育成に a2 を持たせる。切の育成・ほかの助手には項目そのものが無い
   //   a2 = { n: 使った回数, c: 1〜3話の選び方, ソラシド: w: [{ t, k, m }]・st: 予定を書いたターン / きゅうこ: p: 使った期・l: { t, b, k } / えるびん: h: 今の回で助けた子・f: 恩のある子・g: 次についてくる子・b: そろう回・d: そろった回数・u: 助けたターン }
   const AID2 = Object.freeze({
-    sorashido: Object.freeze({ every: 5, max: 2, gain1a: 0.08, great2b: 0.10, hp2a: 5, bond3a: 5 }),
+    sorashido: Object.freeze({ every: 5, max: 2, gain: 0.2, gain1a: 0.28, great2b: 0.10, hp2a: 5, bond3a: 5 }),
     kyuko: Object.freeze({ ahead: 3, gain: 1.4, add: 15, gain1a: 1.5, stress2a: -10, add2b: 25, bond3a: 10 }),
     erubin: Object.freeze({ every: 4, hp: 10, hpMin: 15, bond: 10, gift: 8, big: 3, gift1a: 12, hp1b: 7, loyal2a: 1, stress2b: -5, allBond3a: 5, bond3b: 15, kinds: Object.freeze(['hungry', 'sleepy', 'lost', 'lonely', 'scared', 'stuck']) }),
   });
@@ -1518,7 +1518,7 @@
     const a2Mul = (s, stat) => {
       const a = a2Of(s); if (!a) return A2_NONE;
       const T = AID2[s.aid];
-      if (s.aid === 'sorashido' && a2Today(s).some(w => w.k === stat)) return { ...A2_NONE, kind: 'day', mul: a2Pick(s, 1) === 'a' ? 1 + T.gain1a : 1, great: a2Pick(s, 2) === 'b' ? T.great2b : 0, hp: a2Pick(s, 2) === 'a' ? T.hp2a : 0, sure: a2Pick(s, 3) === 'b' };
+      if (s.aid === 'sorashido' && a2Today(s).some(w => w.k === stat)) return { ...A2_NONE, kind: 'day', mul: 1 + (a2Pick(s, 1) === 'a' ? T.gain1a : T.gain), great: a2Pick(s, 2) === 'b' ? T.great2b : 0, hp: a2Pick(s, 2) === 'a' ? T.hp2a : 0, sure: a2Pick(s, 3) === 'b' };
       if (s.aid === 'kyuko' && a2BetOn(s, stat)) return { ...A2_NONE, kind: 'bet', mul: a2Pick(s, 1) === 'a' ? T.gain1a : T.gain, add: a2Pick(s, 2) === 'b' ? T.add2b : T.add, sure: a2Pick(s, 3) === 'b', calm: a2Pick(s, 1) === 'b' };
       return A2_NONE;
     };
