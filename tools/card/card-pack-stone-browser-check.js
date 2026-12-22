@@ -10,6 +10,7 @@
 //   ⑦ 印が切の端末では、今までの画面のまま
 //   ⑧ 実行時エラーが無い
 //   ⑨ 見せ場の溜めの途中で押すと、すぐめくれて1回で閉じる(2回目の押しは並びへ戻す)
+//   ⑪ 音(持つ・切る・切れた・溜め・めくれた・結果)が決まりどおりに鳴って止まる
 //   ⑩ スターターキットと戦術カードも、渡した中身を増やさず減らさず出す。戦術カードの2パック目は SR のほかが自動でめくれる
 const http = require('http'), path = require('path'), fs = require('fs');
 const ROOT = path.resolve(__dirname, '..', '..');
@@ -89,6 +90,16 @@ const PACKS = [[N('001'), N('013'), N('F115'), N('025', 'normal', 'tech', 10), N
       const closed = await T('[data-card-pack-spot]').count() === 0; await page.waitForTimeout(3000);
       check('⑨ 溜めの途中で押すとすぐめくれ、もう1度押すと閉じて、あとから出直さない', now === 'open' && closed && await T('[data-card-pack-spot]').count() === 0 && await T('[data-card-pack-card="2"]').getAttribute('data-card-pack-flipped') === '1', `${now}/${closed}`); await ctx.close();
     };
+    const sounds = async () => {
+      const { page, mount, T, ctx } = await open();
+      await page.evaluate(() => { window.__log = []; Audio_.fgPlaySeFile = (src, o) => { const n = src.replace(/^.*se-pk-|\.mp3$/g, ''); window.__log.push(n); return Promise.resolve({ stop: () => window.__log.push(`${n}×`) }); }; });
+      await mount('open', [PACKS[1]]); const bag = T('[data-card-pack-tear]'); await bag.waitFor(); await page.waitForTimeout(300); const q = await bag.boundingBox();
+      await page.mouse.move(q.x + 5, q.y + 20); await page.mouse.down(); await page.waitForTimeout(2100); await page.mouse.move(q.x + q.width * 0.5, q.y + 22, { steps: 6 }); await page.mouse.move(q.x + q.width * 0.97, q.y + 22, { steps: 6 }); await page.mouse.up();
+      await T('[data-card-pack-card="2"]').waitFor(); await page.waitForTimeout(700); await T('[data-card-pack-card="0"]').click(); await page.waitForTimeout(300);
+      await T('[data-card-pack-card="2"]').evaluate((b) => b.click()); await page.waitForTimeout(700); await T('[data-card-pack-spot]').evaluate((b) => b.click()); await page.waitForTimeout(200); await T('[data-card-pack-skip]').evaluate((b) => b.click()); await page.waitForTimeout(300);
+      const log = (await page.evaluate(() => window.__log)).join(' ');
+      check('⑪ 音: 持つ間はくり返し、切り始めで止まる。溜めはめくれた時に止まり、とばすと残りの音も止まる', /^rustle hold (hold×? ?)+cut (hold× )?cut× open shine (open× |shine× )*deal flip alt-charge alt-charge× alt-open /.test(log.replace('hold× cut', 'hold× cut')) && / alt-open× .*result$/.test(log), log); await ctx.close();
+    };
     const kinds = async () => {
       const { page, T, ctx } = await open();
       const put = (kind) => page.evaluate((kind) => { const old = document.getElementById('__pk'); if (old) old.remove(); const d = document.createElement('div'); d.id = '__pk'; d.style.cssText = 'position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;background:#0f172a;color:#fff'; document.body.appendChild(d);
@@ -106,7 +117,7 @@ const PACKS = [[N('001'), N('013'), N('F115'), N('025', 'normal', 'tech', 10), N
       await T('[data-card-pack-result-view]').waitFor({ timeout: 9000 }); check(`⑥ ${label}でも最後まで行ける`, await names(T) === want, `${((Date.now() - t0) / 1000).toFixed(1)}秒`); await page.waitForTimeout(50); await ctx.close();
     };
     const off = async () => { const { mount, T, ctx } = await open({ refresh: false }); await mount('open', PACKS); await T('[data-card-pack-tear]').waitFor(); const a = await T('[data-card-pack-look="stone"]').count(); await mount('shop'); await T('[data-card-shop-buy="p8-1"]').waitFor(); check('⑦ 印が切の端末は、今までの画面のまま', a === 0 && await T('[data-card-shop-look="stone"]').count() === 0); await ctx.close(); };
-    await Promise.all([main(), tap(), kinds()]); await Promise.all([skip(), calm({ reduce: true }, '動きを減らす設定'), calm({ fx: 'OFF' }, '短め'), off()]);
+    await Promise.all([main(), tap(), kinds(), sounds()]); await Promise.all([skip(), calm({ reduce: true }, '動きを減らす設定'), calm({ fx: 'OFF' }, '短め'), off()]);
     check('⑧ 実行時エラーが無い', errors.length === 0, errors.slice(0, 3).join(' / '));
   } catch (e) { check('途中で止まらない', false, String(e.message || e).slice(0, 500)); } finally { await browser.close(); server.close(); }
   console.log(failed ? `\nNG ${failed}件` : '\nすべてOK'); process.exit(failed ? 1 : 0);

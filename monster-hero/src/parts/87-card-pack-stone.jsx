@@ -10,6 +10,19 @@ const CPS_TONE = Object.freeze({ normal: '#ffe9b8', kira: '#ffc83d', alt: '#ff8f
 const CPS_PRISM = Object.freeze(['#ff8a8a', '#ffd75e', '#7dec9b', '#74bdff', '#cf96ff']);
 const cpsReduce = () => { try { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) { return false; } };
 const cpsSe = (name, ...args) => { try { const f = Audio_.fgSe[name]; if (f) f(...args); } catch (e) { /* 鳴らなくても続ける */ } };
+// ---- パックの音(社長が選んだ「太鼓と管」・2026-12-22。audio/se-pk-*.mp3) ----
+// ひびや着地の時刻まで1本の中に入っているので、見せ場の長さ(CPS_TIME)を変えたら音も作り直す
+//   rustle さわる / hold 良いカードがある袋を持っている間(1.8秒でくり返す) / cut 切っている間 / open 切れた(扇まで) / shine 良いカードがある時に open へ重ねる /
+//   deal 並べる / flip ふつうの札 / kira-charge → kira-open・alt-charge → alt-open 見せ場 / result 結果
+const CPS_SE_NAMES = Object.freeze(['rustle', 'hold', 'cut', 'open', 'shine', 'deal', 'flip', 'kira-charge', 'kira-open', 'alt-charge', 'alt-open', 'result']);
+const CPS_HOLD_MS = 1800;
+const cpsSeSrc = (name) => `audio/se-pk-${name}.mp3`;
+// 鳴らして、止める関数を返す。読み込みが済む前に止めたら鳴らさない
+const cpsPlay = (name) => {
+  let on = true, handle = null;
+  try { Promise.resolve(Audio_.fgPlaySeFile(cpsSeSrc(name), { wanted: () => on })).then((h) => { handle = h; if (!on && h) h.stop(0.1); }).catch(() => {}); } catch (e) { /* 鳴らなくても続ける */ }
+  return (fade = 0.1) => { if (!on) return; on = false; if (handle) handle.stop(fade); };
+};
 const cpsCardInfo = (db, no) => { const card = cardOf(db, no); const m = card ? null : cardMonsterOf(db, no); return { name: card ? card.name : m ? m.name : no, img: card ? card.img : m ? m.img : no }; };
 const cpsNameOf = (db, c) => (c.tactic ? (cardTacticOf(c.no) || {}).name || '' : cpsCardInfo(db, c.no).name);
 const cpsRareLabel = (c) => (c.tactic ? 'SR' : CARD_RARITY_LABEL[c.rarity]);
@@ -53,7 +66,7 @@ const cpsStripEdge = (a, b) => cpsEdge(a, b).map((q) => { const [x, y] = q.split
 const cpsStripClip = (a, b) => (b - a < 0.2 ? CPS_NONE : `polygon(${a}% 0,${b}% 0,${cpsStripEdge(a, b).reverse().join(',')})`);
 const CPS_SCRAPS = Object.freeze([44]);
 const CPS_FAN = Object.freeze([-1.7, 1.7, 0]);
-const CardPackBag = ({ pack, art, ratio = 1.631, width, best, onCutStart, onCut, cutting }) => {
+const CardPackBag = ({ pack, art, ratio = 1.631, width, best, onCutStart, onCut, onCutBack, cutting }) => {
   const root = useRef(null), veil = useRef(null), loose = useRef(null), held = useRef(null), body = useRef(null), tip = useRef(null), leak = useRef(null), scraps = useRef(null);
   const st = useRef({ p: 0, drag: null, raf: 0, busy: false, started: false });
   const [live, setLive] = useState(false); // さわるまでは、袋の絵とゆれだけ(光・銀紙・切れ端は、さわった時に作る)
@@ -78,18 +91,23 @@ const CardPackBag = ({ pack, art, ratio = 1.631, width, best, onCutStart, onCut,
     const step = (now) => { const k = Math.min(1, Math.max(0, (now - t0) / ms)), e = k * k * (3 - 2 * k); paint(from + (to - from) * e); if (k < 1) s.raf = requestAnimationFrame(step); else if (done) done(); };
     s.raf = requestAnimationFrame(step);
   };
-  const finish = () => { const s = st.current; if (s.busy) return; s.busy = true; setLive(true); if (!s.started) { s.started = true; onCutStart(); } run(1, 120 + 340 * (1 - s.p), onCut); };
+  const finish = () => { const s = st.current; if (s.busy) return; s.busy = true; setLive(true); if (!s.started) { s.started = true; holdOff(); onCutStart(); } run(1, 120 + 340 * (1 - s.p), onCut); };
   useEffect(() => () => cancelAnimationFrame(st.current.raf), []);
+  // 良いカードがある袋は、持っている間だけ低くうなる(切り始めたら止める)
+  const hum = useRef({ stop: null, timer: 0 });
+  const holdOff = () => { clearInterval(hum.current.timer); if (hum.current.stop) hum.current.stop(); hum.current = { stop: null, timer: 0 }; };
+  const holdOn = () => { holdOff(); if (best === 'normal') return; const play = () => { hum.current.stop = cpsPlay('hold'); }; play(); hum.current.timer = setInterval(play, CPS_HOLD_MS); };
+  useEffect(() => holdOff, []);
   const tilt = (rx, ry, mx) => { const r = root.current; if (!r) return; r.style.setProperty('--rx', `${rx}deg`); r.style.setProperty('--ry', `${ry}deg`); r.style.setProperty('--sx', `${Math.round(mx)}`); };
   const down = (e) => { const s = st.current; if (s.busy || cutting) return; setLive(true); const b = root.current.getBoundingClientRect(); try { root.current.setPointerCapture(e.pointerId); } catch (_) { /* 掴めなくても続ける */ }
-    s.drag = { x: e.clientX, y: e.clientY, b, cut: (e.clientY - b.top) / b.height < 0.32, moved: 0 }; root.current.setAttribute('data-held', '1'); cpsSe('packRustle'); };
+    s.drag = { x: e.clientX, y: e.clientY, b, cut: (e.clientY - b.top) / b.height < 0.32, moved: 0 }; root.current.setAttribute('data-held', '1'); cpsPlay('rustle'); holdOn(); };
   const move = (e) => { const s = st.current, d = s.drag; if (!d || s.busy) return;
     const dx = e.clientX - d.x; d.moved = Math.max(d.moved, Math.abs(dx) + Math.abs(e.clientY - d.y));
     const fx = (e.clientX - d.b.left) / d.b.width, fy = (e.clientY - d.b.top) / d.b.height;
     if (!cpsReduce()) tilt(Math.max(-1, Math.min(1, 0.5 - fy)) * 10, Math.max(-1, Math.min(1, fx - 0.5)) * 22, 100 - fx * 100);
-    if (d.cut && dx > 10) { if (!s.started) { s.started = true; onCutStart(); } const p = Math.max(s.p, Math.min(1, fx)); if (p >= 0.9) { s.drag = null; finish(); } else paint(p); } };
-  const up = () => { const s = st.current, d = s.drag; s.drag = null; if (root.current) root.current.removeAttribute('data-held'); tilt(0, 0, 50); if (!d || s.busy) return;
-    if (d.moved < 9 || s.p > 0.5) finish(); else if (s.p > 0) { s.started = false; run(0, 200); } };
+    if (d.cut && dx > 10) { if (!s.started) { s.started = true; holdOff(); onCutStart(); } const p = Math.max(s.p, Math.min(1, fx)); if (p >= 0.9) { s.drag = null; finish(); } else paint(p); } };
+  const up = () => { const s = st.current, d = s.drag; s.drag = null; holdOff(); if (root.current) root.current.removeAttribute('data-held'); tilt(0, 0, 50); if (!d || s.busy) return;
+    if (d.moved < 9 || s.p > 0.5) finish(); else if (s.p > 0) { s.started = false; onCutBack(); run(0, 200); } };
   const scrapBg = img ? { backgroundImage: `url("${img}")` } : { background: 'linear-gradient(135deg,#fff,#b9c4d2)' };
   return (
     <button type="button" ref={root} data-card-pack-tear data-card-pack-art={pack ? pack.id : 'box'} aria-label="パックを開ける" className={`cps-bag${img ? '' : ' box'}`} data-cut={cutting ? '1' : '0'} data-best={best}
@@ -126,9 +144,9 @@ const CardPackFace = ({ db, c, on, back, big = false, ready = true }) => (
       {c.slot === 'mon' && <i className="cps-mon">★</i>}
       {back && back !== 'normal' && !on && <i className="cps-gl"/>}
     </span>
-    <span className="cps-side front" data-rar={c.rarity} aria-hidden={on ? undefined : 'true'}>
+    <span className="cps-side front" data-tactic={c.tactic ? '1' : undefined} data-rar={c.rarity} aria-hidden={on ? undefined : 'true'}>
       {(ready || on) && <CardPackFront db={db} c={c} big={big}/>}
-      {on && <i className="cps-gl"/>}
+      {on && !c.tactic && <i className="cps-gl"/>}
     </span>
   </span>
 );
@@ -137,14 +155,6 @@ const CardPackTag = ({ c }) => (c.tactic ? <i className={`cps-tag ${c.dup ? 'poi
 const CPS_FLY = 340, CPS_LEAVE = 340;
 // 見せ場「石が砕ける」(2026-12-22 社長が2案から選んだ)の長さ(ミリ秒)。charge … めくる前 / show … めくれてから、カードがぴたりと止まるまで / hold … 止めて見せる
 const CPS_TIME = Object.freeze({ kira: Object.freeze({ charge: 1250, show: 900, hold: 1000 }), alt: Object.freeze({ charge: 2300, show: 1250, hold: 1700 }) });
-// 鳴らす時刻の表 [ミリ秒, 音の名前(Audio_.fgSe), 段]。charge は飛び始めから、open はめくれた瞬間から。音を替えるときはここだけ直す
-const CPS_SOUND = Object.freeze({
-  cutStart: [[0, 'packCut']],
-  cutDone: [[0, 'packSlide'], [0, 'guard'], [330, 'card']],
-  cutDoneRare: [[180, 'packCharge', 2]],
-  kira: { charge: [[0, 'card'], [340, 'packCharge', 0], [700, 'packCharge', 1], [1010, 'guard']], open: [[0, 'crit'], [120, 'levelUp'], [620, 'guard']] },
-  alt: { charge: [[0, 'card'], [560, 'special'], [760, 'guard'], [1000, 'packCharge', 0], [1330, 'guard'], [1560, 'packCharge', 1], [1900, 'guard'], [2050, 'packCharge', 2]], open: [[0, 'crit'], [60, 'fusion'], [820, 'guard'], [900, 'rankFanfareGrand']] },
-});
 // 画面がゆれる時刻 [ミリ秒, 強さ]
 const CPS_SHAKE = Object.freeze({ kira: { charge: [[1010, 1]], open: [[0, 2], [620, 2]] }, alt: { charge: [[760, 1], [1330, 2], [1900, 3]], open: [[0, 3], [820, 3]] } });
 // 金属の厚い題字。同じ字を3枚重ねる: 厚み(濃い色の縁と影) → 金属の縁 → 面。最後に照りが1回走る
@@ -173,6 +183,12 @@ const CardPackOpenStone = ({ db, result, onDone }) => {
   const later = (fn, ms) => { timers.current.push(setTimeout(fn, ms)); };
   const stopTimers = () => { timers.current.forEach(clearTimeout); timers.current = []; };
   useEffect(() => stopTimers, []);
+  // 鳴っている音を役ごとに持つ(同じ役の次の音・とばした時・画面を離れた時に 0.1秒で小さくして止める)
+  const sounds = useRef({});
+  const hush = (role) => { const f = sounds.current[role]; if (f) f(); delete sounds.current[role]; };
+  const hushAll = () => Object.keys(sounds.current).forEach(hush);
+  const sound = (role, name) => { hush(role); sounds.current[role] = cpsPlay(name); };
+  useEffect(() => { try { CPS_SE_NAMES.forEach((n) => Audio_.preloadSE(cpsSeSrc(n))); } catch (e) { /* 読めなくても開けられる */ } return hushAll; }, []);
   const press = useCardLongPress((no) => setDetail(no));
   const cards = result.packs[pi] || [];
   const last = pi >= total - 1;
@@ -188,8 +204,8 @@ const CardPackOpenStone = ({ db, result, onDone }) => {
   const ratio = pack ? 1.631 : 1.48;
   const bagW = box.h ? Math.floor(Math.min(box.w * 0.64, 262, (box.h - 84) / ratio)) : 220;
 
-  const toTable = () => { setPhase('table'); cpsSe('card'); };
-  const onCut = () => { setPhase('cut'); playAt(CPS_SOUND.cutDone); if (full) { cardPackBuzz(best === 'normal' ? 20 : [30, 40, 30]); if (best !== 'normal') playAt(CPS_SOUND.cutDoneRare); } later(toTable, reduce ? 120 : fx ? 1120 : 620); };
+  const toTable = () => { setPhase('table'); sound('deal', 'deal'); };
+  const onCut = () => { setPhase('cut'); hush('cut'); sound('open', 'open'); if (showBest !== 'normal') sound('shine', 'shine'); if (full) { cardPackBuzz(best === 'normal' ? 20 : [30, 40, 30]); } later(toTable, reduce ? 120 : fx ? 1120 : 620); };
   // 扇から1枚ずつ配る
   React.useLayoutEffect(() => {
     if (phase !== 'table' || reduce || !gridRef.current) return;
@@ -205,7 +221,6 @@ const CardPackOpenStone = ({ db, result, onDone }) => {
   const full = fx && !reduce;
   const chargeMs = (c) => (full ? CPS_TIME[c.rarity].charge : 160);
   const openMs = (c) => (full ? CPS_TIME[c.rarity].show + CPS_TIME[c.rarity].hold : c.rarity === 'alt' ? 1820 : 1520);
-  const playAt = (list) => (list || []).forEach(([ms, name, k]) => { if (ms) later(() => cpsSe(name, k), ms); else cpsSe(name, k); });
   const shakeAt = (list) => { if (full) (list || []).forEach(([ms, lv]) => later(() => { cardPackQuake(spotBox.current, lv); cardPackBuzz(18 * lv); }, ms)); };
   const closeSpot = (i) => {
     setSpot((s) => (s && s.i === i && s.stage !== 'leave' ? { ...s, stage: 'leave' } : s));
@@ -214,18 +229,18 @@ const CardPackOpenStone = ({ db, result, onDone }) => {
   // めくれる瞬間。溜めの途中で押したときも、ここへ飛ぶ(途中の予約は先に全部止める)
   const burstRare = (i) => {
     const c = cards[i]; setSpot({ i, stage: 'open' });
-    playAt(full ? CPS_SOUND[c.rarity].open : [[0, 'crit'], [0, 'levelUp']]); shakeAt(CPS_SHAKE[c.rarity].open);
+    sound('rare', `${c.rarity === 'alt' ? 'alt' : 'kira'}-open`); shakeAt(CPS_SHAKE[c.rarity].open);
     later(() => closeSpot(i), openMs(c));
   };
   const openRare = (i) => {
     const c = cards[i]; spotOn.current = true; setSpot({ i, stage: 'charge' });
-    playAt(full ? CPS_SOUND[c.rarity].charge : [[0, 'card']]); shakeAt(CPS_SHAKE[c.rarity].charge);
+    if (full) sound('rare', `${c.rarity === 'alt' ? 'alt' : 'kira'}-charge`); shakeAt(CPS_SHAKE[c.rarity].charge);
     later(() => burstRare(i), full ? chargeMs(c) : (reduce ? 60 : CPS_FLY) + 160);
   };
   const tapSpot = () => { if (!spot) return; if (spot.stage === 'open') { stopTimers(); closeSpot(spot.i); } else if (spot.stage === 'charge') { stopTimers(); burstRare(spot.i); } };
   const flip = (i) => {
     if (phase !== 'table' || spotOn.current || flippedRef.current.includes(i)) return false;
-    if (cards[i].rarity === 'normal') { cpsSe('card'); if (!autoRef.current) cpsSe('packCharge', i % 3); markFlipped(i); } else openRare(i);
+    if (cards[i].rarity === 'normal') { cpsPlay('flip'); markFlipped(i); } else openRare(i);
     return true;
   };
   const autoStep = () => {
@@ -235,9 +250,9 @@ const CardPackOpenStone = ({ db, result, onDone }) => {
   };
   const flipAll = () => { if (autoRef.current) return; autoRef.current = true; setAuto(true); if (!spotOn.current) autoStep(); };
   // 戦術カードの2パック目からは、SR のほかを自動でめくる(2026-11-11 社長。今までの画面と同じ)
-  useEffect(() => { if (phase !== 'table' || !tactic || !fx || pi === 0) return; cards.forEach((c, i) => { if (c.rarity === 'normal') later(() => markFlipped(i), 420 + i * 70); }); later(() => cpsSe('card'), 420); }, [phase, pi]);
-  const showResult = () => { stopTimers(); autoRef.current = false; spotOn.current = false; setAuto(false); setSpot(null); setPhase('result'); cpsSe('levelUp'); };
-  const next = () => { stopTimers(); cpsSe('tap'); flippedRef.current = []; autoRef.current = false; spotOn.current = false; setAuto(false); setSpot(null); setFlipped([]); setPi((x) => x + 1); setPhase(kit ? 'table' : 'bag'); };
+  useEffect(() => { if (phase !== 'table' || !tactic || !fx || pi === 0) return; cards.forEach((c, i) => { if (c.rarity === 'normal') later(() => markFlipped(i), 420 + i * 70); }); later(() => cpsPlay('flip'), 420); }, [phase, pi]);
+  const showResult = () => { stopTimers(); autoRef.current = false; spotOn.current = false; setAuto(false); setSpot(null); setPhase('result'); hushAll(); sound('result', 'result'); };
+  const next = () => { stopTimers(); hushAll(); cpsSe('tap'); flippedRef.current = []; autoRef.current = false; spotOn.current = false; setAuto(false); setSpot(null); setFlipped([]); setPi((x) => x + 1); setPhase(kit ? 'table' : 'bag'); };
   useEffect(() => { if (phase === 'table' && last && allOpen && !spot) { const t = setTimeout(showResult, reduce ? 300 : 750); return () => clearTimeout(t); } return undefined; }, [phase, last, allOpen, spot]);
 
   // 真ん中へ飛ぶ・並びへ戻る(縦横ボタンで画面を回している間は、その場で出す)
@@ -259,7 +274,7 @@ const CardPackOpenStone = ({ db, result, onDone }) => {
         {box.h > 0 && (phase === 'bag' || phase === 'cut') && (
           <div key={pi} className="cps-altar" style={{ '--bh': `${Math.round(bagW * ratio)}px` }} data-best={phase === 'cut' ? showBest : 'normal'}>
             <CardPackSeal/>
-            <CardPackBag pack={pack} art={box3} ratio={ratio} width={bagW} best={showBest} cutting={phase === 'cut'} onCutStart={() => playAt(CPS_SOUND.cutStart)} onCut={onCut}/>
+            <CardPackBag pack={pack} art={box3} ratio={ratio} width={bagW} best={showBest} cutting={phase === 'cut'} onCutStart={() => sound('cut', 'cut')} onCutBack={() => hush('cut')} onCut={onCut}/>
           </div>
         )}
         {phase === 'table' && <CardPackSeal/>}
@@ -336,7 +351,7 @@ const CardPackResult = ({ db, result, kit, press, onDetail, box }) => {
   // 真ん中にいちばん良い物、その左右
   const order = heroes.length === 3 ? [heroes[1], heroes[0], heroes[2]] : heroes;
   const tile = (r, k, hero) => (
-    <button key={r.no} type="button" data-card-pack-result={r.no} className={hero ? 'cps-hero' : 'cps-mini'} data-main={hero && r === heroes[0] ? '1' : undefined} data-tone={r.rarity} style={{ '--i': Math.min(k, 24) }} {...press(r.no, () => onDetail(r.no))}>
+    <button key={r.no} type="button" data-card-pack-result={r.no} className={hero ? 'cps-hero' : 'cps-mini'} data-tactic={r.tactic ? '1' : undefined} data-main={hero && r === heroes[0] ? '1' : undefined} data-tone={r.rarity} style={{ '--i': Math.min(k, 24) }} {...press(r.no, () => onDetail(r.no))}>
       <span className="cps-art"><CardPackFront db={db} c={r}/>
         {r.fresh && <i className="cps-tag new">NEW</i>}{r.count > 1 && <i className="cps-count">×{r.count}</i>}</span>
       <CardNameFit name={cpsNameOf(db, r)} className="cps-name"/>
@@ -596,6 +611,13 @@ html[data-mh-refresh] .mh-screen-shell.cps.cps>.mh-screen-head.mh-screen-head{ba
 @keyframes cpsHop{0%{transform:none}38%{transform:translateY(-15px) scale(1.09)}76%{transform:translateY(2px) scale(.985)}100%{transform:none}}
 .cps-pop{position:absolute;left:50%;top:50%;width:170%;aspect-ratio:1;margin:-85%;border-radius:50%;pointer-events:none;background:radial-gradient(closest-side,#fff8e0cc 30%,#ffe9a866 58%,#ffe9a800);animation:cpsPop1 .6s ease-out .12s both}
 @keyframes cpsPop1{0%{transform:scale(.3);opacity:0}35%{opacity:1}100%{transform:scale(1.05);opacity:0}}
+/* 戦術カードは枠が四角でない(種類ごとに出っ張りの形がちがう)。四角い縁・影・照りをやめ、光は絵の輪郭に沿わせる */
+.cps-side.front.front[data-tactic]{box-shadow:none;filter:drop-shadow(0 2px 2px #000a)}
+.cps-side.front.front[data-tactic][data-rar="kira"]{filter:drop-shadow(0 0 2px #ffe9a0) drop-shadow(0 0 7px #ffb72e)}
+.cps-spot-card .cps-side.front.front[data-tactic]{filter:drop-shadow(0 0 3px #fff0b8) drop-shadow(0 0 14px #ffb72e)}
+:is(.cps-hero,.cps-mini)[data-tactic] .cps-art.cps-art{overflow:visible;border-radius:0;box-shadow:none;filter:drop-shadow(0 2px 2px #000a)}
+:is(.cps-hero,.cps-mini)[data-tactic][data-tone="kira"] .cps-art.cps-art{filter:drop-shadow(0 0 2px #ffe9a0) drop-shadow(0 0 8px #ffb72e)}
+:is(.cps-hero,.cps-mini)[data-tactic] .cps-art::after{content:none}
 /* 真ん中の見せ場 */
 .cps-spot{position:fixed;inset:0;z-index:72;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;padding:0 0 calc(var(--th)*1.02);border:0;overflow:hidden;background:#050a12e6;animation:cpsIn .24s ease-out;--th:min(43vw,230px,30vh);--w:min(62vw,262px,calc((var(--mh-vh) - var(--th) - 60px)*5/7));--seal:calc(var(--w)*1.62)}
 .cps-spot[data-card-pack-spot="alt"]{--th:min(33vw,200px,30vh);--w:min(72vw,310px,calc((var(--mh-vh) - var(--th) - 60px)*5/7));background:#02040afa}
