@@ -2722,7 +2722,7 @@ const BEAT_QUEST_POLISH_CSS = `
 .mhqs.bqx :is(.bq-floriel-bloom,.bq-floriel-charge,.bq-floriel-armed){display:none!important}
 .mhqs.bqx .field-bg{animation:none}
 .mhqs.bqx .shake{animation:none!important;will-change:transform}
-.mhqs.bqx .bqx-hide{visibility:hidden}
+.mhqs.bqx .bqx-hide{visibility:hidden}.bqx-gate{animation:mhqsIn .16s ease-out!important}
 /* 数字は当たりに合わせて弾ける(39-beat-quest-fx.jsx が動かす)。見せ場は大きく。文字は背景に沈まない太さ */
 .mhqs.bqp.bqx .num{animation:none!important;opacity:1;transform:none!important;transform-origin:right center}
 .mhqs-foe.bqp.bqx .party .num{transform:translate(-50%,-50%)!important;transform-origin:center}
@@ -2962,7 +2962,7 @@ const BeatQuestBattle = ({ st, onBack, onPlay }) => {
   // 技を押した瞬間に演奏の部品が初めて作っていた物(叩く音の作り置き・フリックの炎の絵)を、戦いの画面で手が空いた時に先に作る。
   //   測ると押した瞬間の1つの長い仕事(約0.3秒)のうち約0.13秒がこの2つだった(2026-12-13・ターン制の初めての技)。どちらも全体に残る作り置きで、演奏を始めれば必ず作る物なので増えない
   React.useEffect(() => beatQuestWarmPlay(), []);
-  // 技の演出の面と絵。戦いの画面で用意し、演奏の間は描かずに持ち、戦いを出たら手放す
+  // 技の演出の面と絵。戦いの画面で用意し、演奏へ行く時と戦いを出る時に手放す
   React.useEffect(() => { if (beatQuestPolishOn() && beatQuestFxKit()) BEAT_QUEST_FX_STAGE.open(b); }, [b.members.map((m) => m.sp + (m.techs || []).join()).join('|'), b.foe && b.foe.sp + (b.foe.techs || []).join()]);
   React.useEffect(() => () => BEAT_QUEST_FX_STAGE.leave(), []);
   React.useEffect(() => {
@@ -3086,7 +3086,7 @@ const BeatQuestBattle = ({ st, onBack, onPlay }) => {
         <BeatQuestBattleView b={b} pred={pred} panel={panel} cuePaused={sceneWant || scene || !!(total && sceneLog && sceneLog.k !== 'rest')} />
       </div>
       {opened ? <BeatQuestBattleNotes info={opened} b={b} onClose={() => setNote(null)} /> : null}
-      {scene && sceneLog ? <BeatQuestScene key={sceneKey} b={b} onDone={sceneDone} /> : null}
+      {scene && sceneLog ? <BeatQuestFxGate key={sceneKey} b={b} skip={sceneLog.k === 'heal' || !!beatQuestFlorielScene(b, sceneLog)}><BeatQuestScene b={b} onDone={sceneDone} /></BeatQuestFxGate> : null}
       {!scene && total && sceneLog && sceneLog.k !== 'rest' ? <BeatQuestTotal key={`t${sceneKey}`} b={b} log={sceneLog} onDone={() => setTotal(false)} /> : null}
       {gearOpen ? <BeatQuestGearSheet st={st} onClose={() => setGearOpen(false)} /> : null}
     </div>

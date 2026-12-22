@@ -1,7 +1,7 @@
 // ============================================================
 // ビートクエストの結果の場面で、技の演出(24-battle-fx-boost-*)を動かすつなぎ。描き方はタクティクスと同じ部品をそのまま使い、ここには写しを置かない。
 //   見た目だけ。ダメージ・点・拍の判定・進む順・保存には触れない。使えない時は null を返し、呼ぶ側(BeatQuestScene)が今までの場面を出す
-//   面(WebGL)と絵は1つだけ。戦いの画面で用意して、演奏の間は描かずに持ち、戦いを出たら手放す
+//   面(WebGL)と絵は1つだけ。戦いの画面で用意し、演奏へ行く時と戦いを出る時に手放す。演奏から戻った時は、BeatQuestFxGate が用意を待つ
 // ============================================================
 // 物語の敵だけの技は、技の名前の言葉から動きの型を選ぶ(上から順に見る)。無ければ、その敵の属性の型
 const BEAT_QUEST_FX_WORDS = Object.freeze([
@@ -23,13 +23,12 @@ const beatQuestFxTier = (rate, big, ko) => (big || ko || rate >= 0.95 ? 3 : rate
 const BEAT_QUEST_FX_GROW = Object.freeze([0.78, 1, 1.18, 1.3]);
 
 const BEAT_QUEST_FX_STAGE = (() => {
-  const G = { S: null, root: null, box: null, key: '', bury: 0, seq: 0 };
-  const close = () => { clearInterval(G.bury); G.bury = 0; if (G.root) { const r = G.root, b = G.box; G.root = null; G.box = null; G.S = null; G.key = ''; try { r.unmount(); } catch (e) {} if (b) b.remove(); } };
+  const G = { S: null, root: null, box: null, key: '', seq: 0, waited: 0 };
+  const close = () => { if (G.root) { const r = G.root, b = G.box; G.root = null; G.box = null; G.S = null; G.key = ''; try { r.unmount(); } catch (e) {} if (b) b.remove(); } };
   const park = () => { if (G.box && G.box.parentNode !== document.body) document.body.appendChild(G.box); if (G.box) G.box.style.visibility = 'hidden'; };
   return {
     // 戦いの画面を開いた時・隊や技が替わった時に呼ぶ。同じ中身なら何もしない
     open(b) {
-      clearInterval(G.bury); G.bury = 0;
       if (typeof BATTLE_FX_BOOST === 'undefined' || !BATTLE_FX_BOOST.usable() || !b || !b.foe) return;
       const mon = (m) => (m && ALL_PLAYER_MONSTERS[m.sp] ? { ...ALL_PLAYER_MONSTERS[m.sp], id: m.sp, colors: Array.isArray(m.colors) && m.colors.some(Boolean) ? m.colors : null } : null), all = [...b.members, b.foe], slots = all.map(mon);
       const names = [...new Set(all.flatMap((m) => (m.techs || []).map((id) => (beatQuestTechById(m.sp, id, m) || {}).name)).filter(Boolean))];
@@ -37,12 +36,20 @@ const BEAT_QUEST_FX_STAGE = (() => {
       if (!G.root) { G.box = document.createElement('div'); G.box.className = 'bqx-box'; G.box.setAttribute('aria-hidden', 'true'); document.body.appendChild(G.box); G.root = ReactDOM.createRoot(G.box); }
       G.key = key; G.root.render(<BattleFxBoostStage anim={null} slots={slots} hand={names.flatMap((name) => [{ name, type: 'normal' }, { name, type: 'unique' }])} extraSets={beatQuestFxSets(b)} api={(S) => { G.S = S; }}/>);
     },
-    // 戦いの画面が消えた時。演奏へ行っただけなら持ち続け、ほかへ移っていたら手放す
-    leave() { park(); clearInterval(G.bury); let n = 0; G.bury = setInterval(() => { if (document.querySelector('[data-beat-quest-battle]')) { clearInterval(G.bury); G.bury = 0; } else if (document.querySelector('[data-rhythm-tap-test]')) n = 0; else if (++n > 3) close(); }, 1000); },
+    // 戦いの画面が消えた時(演奏へ行く時も)は、必ず手放す。演奏へ WebGL・canvas・タイマーを持ち越さない
+    leave() { close(); },
+    waited(ms) { G.waited = ms; },
+    ready(b) { const r = BATTLE_FX_BOOST.renderer; return !!(G.S && r && !r.dead && BATTLE_FX_BOOST.shown && beatQuestFxSets(b).every((n) => r.hasSet(n))); },
     close,
     start: (o) => beatQuestFxStart(G, park, o),
   };
 })();
+// 演奏から戻った時、面と絵の用意ができるまで、結果の場面の背景だけを出して待つ。0.7秒で間に合わなければ、今までの演出で始める
+const BeatQuestFxGate = ({ b, skip = false, children }) => {
+  const kit = !skip && beatQuestPolishOn() && beatQuestFxKit(), [go, setGo] = React.useState(() => !kit || kit.ready(b));
+  React.useLayoutEffect(() => { if (go) return undefined; kit.open(b); let id = 0; const t0 = performance.now(), look = () => { const ms = performance.now() - t0, ok = kit.ready(b); if (ok || ms > 700) { kit.waited(ok ? ms : 0); setGo(true); } else id = requestAnimationFrame(look); }; id = requestAnimationFrame(look); return () => cancelAnimationFrame(id); }, []);
+  return go ? children : <div className="mhqs mhqs-ally bqp bqx-gate" aria-hidden="true"><div className="shake"><i className="field-bg"/></div></div>;
+};
 // 物語の敵の技に要る組の絵(名前の表に無いので、ここで足す)
 const beatQuestFxSets = (b) => { const L = new Set(['acts']), el = beatQuestElOf(b.foe.sp), T = beatQuestStoryFoeOriginals(b.bossId, b.foe.sp, b.foe.kind) || []; T.forEach((t) => { const a = beatQuestFxActOf(b.foe.sp, t.name, 'bq-story-', el), s = a && BATTLE_FX_BOOST_ELEM_SETS[a.act]; if (s) L.add(s); }); T.forEach((t) => { const a = beatQuestFxActOf(b.foe.sp, t.name, 'bq-story-', el), w = beatQuestFxWhat(a.act, t.name); if (w.wet) L.add('water'); battleFxBoostWhatSets(w.k).forEach((n) => L.add(n)); }); [...b.members, b.foe].forEach((m) => (m.techs || []).forEach((id) => { const t = beatQuestTechById(m.sp, id, m), a = t && beatQuestFxActOf(m.sp, t.name, t.id, beatQuestElOf(m.sp)); if (a) battleFxBoostWhatSets(battleFxBoostWhatOf(a.act, t.name).k).forEach((n) => L.add(n)); })); return [...L]; };
 
@@ -71,7 +78,7 @@ const beatQuestFxStart = (G, park, { root, ally, sp, colors, tech, id, el, big, 
   const undo = () => { S.extra = null; root.querySelectorAll('.bqx-ko').forEach((e) => { const c = e.querySelector('canvas'); if (c) c.width = c.height = 1; e.remove(); }); own.forEach((a) => { try { a.cancel(); } catch (e) {} }); me.removeAttribute('data-boost-ally'); to.removeAttribute('data-boost-foe'); foeImg.parentElement.removeAttribute('data-enemy-art-box'); S.wh = null; };
   const plan = { id: ++G.seq, born, kind: 'act', key: kind.act, act: kind.act, v: 0, seed: 0, unique, crit: wantCrit, skill: tech, time, slotIndex: key, me: battleFxBoostActorKey({ ...ALL_PLAYER_MONSTERS[sp], id: sp, colors }), T, hit: time.hit, rate: 1, mute: true, at };
   let se = null; try { se = S.start(plan); } catch (e) { se = null; } if (!se) { undo(); park(); root.classList.remove('bqx'); return null; }
-  const hit = time.hit, end = ko ? 2850 : Math.max(1500, Math.min(2050, hit + (unique ? 1050 : 900)));
+  const full = ko ? 2850 : Math.max(1500, Math.min(2050, time.hit + (unique ? 1050 : 900))), hit = time.hit, end = Math.max(hit + (ko ? 1500 : 640), full - Math.min(400, G.waited)); G.waited = 0; // 用意を待った分は、終わりの余韻から引く(1手の長さを今までより延ばさない)
   const fx = (tb.x / W) * 100, fy = (tb.y / H) * 100, what = beatQuestFxWhat(kind.act, tech), wave = !ally && all, boom = hit + 470, late = performance.now() - born;
   const jolt = (n) => [0, 1, -0.85, 0.62, -0.42, 0.24, -0.1, 0].map((v, i) => `${(v * n).toFixed(1)}px, ${((i % 2 ? 1 : -1) * v * n * 0.7).toFixed(1)}px`), amp = (ally ? [2, 5, 9, 16][tier] : (wave ? 13 : 9) * (1.15 - 0.75 * rate)) * (ko ? 1.25 : 1);
   // 見せ場: 溜めで属性の色の背景に替わり、当たる所で敵へ大きく寄る → 一瞬止まる → 揺れる。ふつうの技は、揺れと当たりの絵だけ
