@@ -378,6 +378,34 @@ const rhythmMultiBestRoom = (rooms, exceptCode) => {
 };
 
 // ---- 通信(Supabase Realtime を Phoenix のことばで直接話す。ライブラリは足さない) ----
+// 切れたら 2.5秒後につなぎ直す通信路(2026-12-22 総点検147番)。受付を聞くだけの所は、1度切れると「いま部屋はありません」のままだった。
+//   openedAt() … つながった時刻(切れているあいだは 0)。onOpen はつながるたびに呼ぶ
+const RHYTHM_MULTI_RECONNECT_MS = 2500;
+const rhythmMultiKeepSocket = ({ topic, onOpen = () => {}, onMessage }) => {
+  let sock = null; let timer = null; let stopped = false; let opened = 0;
+  const connect = () => {
+    if (stopped) return;
+    sock = rhythmMultiOpenSocket({
+      topic,
+      onOpen: () => { if (stopped) return; opened = Date.now(); onOpen(); },
+      onMessage,
+      onClose: () => {
+        opened = 0;
+        if (stopped || timer) return;
+        timer = setTimeout(() => { timer = null; try { if (sock) sock.close(); } catch (_) { /* 無視 */ } connect(); }, RHYTHM_MULTI_RECONNECT_MS);
+      },
+    });
+  };
+  connect();
+  return {
+    send(msg) { if (sock) sock.send(msg); },
+    openedAt: () => opened,
+    close() { stopped = true; opened = 0; if (timer) clearTimeout(timer); timer = null; if (sock) sock.close(); },
+  };
+};
+// 部屋主の知らせは2秒ごと。つながってからこの時間は、0件でも「無い」と決めない(「探しています…」のまま)
+const RHYTHM_MULTI_LOBBY_SETTLE_MS = 2500;
+const rhythmMultiLobbySure = (sock) => { const at = sock.openedAt(); return at > 0 && Date.now() - at >= RHYTHM_MULTI_LOBBY_SETTLE_MS; };
 const rhythmMultiOpenSocket = ({ topic, onOpen, onMessage, onClose }) => {
   let ws = null;
   let beatTimer = null;
@@ -662,10 +690,10 @@ const RHYTHM_MULTI = (() => {
         if (!s || !me || !s.live || s.live.done || !watchAdSocket) { watchAdStop(); return; }
         watchAdSocket.send({ t: 'wroom', code: s.code, n: s.live.ids.length, hn: me.name, hi: me.icon, hr: me.level, hb: me.bid || undefined, sg: s.room.songId });
       };
-      watchAdSocket = rhythmMultiOpenSocket({
+      watchAdSocket = rhythmMultiKeepSocket({
         topic: RHYTHM_MULTI_LOBBY_TOPIC + rhythmMultiTopicTag() + 'free',
-        onOpen: () => { send(); watchAdTimer = setInterval(send, RHYTHM_WATCH_AD_MS); },
-        onMessage: () => {}, onClose: () => {},
+        onOpen: () => { if (watchAdTimer) clearInterval(watchAdTimer); watchAdTimer = setInterval(send, RHYTHM_WATCH_AD_MS); send(); },
+        onMessage: () => {},
       });
     }, 4000);
   };
@@ -1025,11 +1053,9 @@ const RHYTHM_MULTI = (() => {
       const rooms = {};
       lobby = {
         kind, rooms, lastAnnounce: 0,
-        socket: rhythmMultiOpenSocket({
+        socket: rhythmMultiKeepSocket({
           topic: RHYTHM_MULTI_LOBBY_TOPIC + rhythmMultiTopicTag() + kind,
-          onOpen: () => {},
           onMessage: (raw) => { const n = rhythmMultiCleanRoomNotice(raw); if (n) rooms[n.code] = { ...n, seen: Date.now() }; },
-          onClose: () => {},
         }),
       };
     }
@@ -1320,13 +1346,12 @@ const RHYTHM_MULTI = (() => {
     //   一覧に出るのは、部屋主が知らせを送っている部屋だけ(待合い・曲えらびのあいだ・空きがあるとき)。演奏中・満員の部屋は知らせが止まるので出ない
     watchRooms(kind, onList) {
       const rooms = {};
-      const sock = rhythmMultiOpenSocket({
+      const sock = rhythmMultiKeepSocket({
         topic: RHYTHM_MULTI_LOBBY_TOPIC + rhythmMultiTopicTag() + (kind === 'veteran' ? 'veteran' : 'free'),
-        onOpen: () => {},
         onMessage: (raw) => { const n = rhythmMultiCleanRoomNotice(raw); if (n) rooms[n.code] = { ...n, seen: Date.now() }; },
-        onClose: () => {},
       });
-      const tick = () => { try { onList(rhythmMultiRoomList(rooms)); } catch (_) { /* 無視 */ } };
+      // つながっていない・つながった直後の0件は null(まだ分からない)を渡す
+      const tick = () => { try { const list = rhythmMultiRoomList(rooms); onList(list.length || rhythmMultiLobbySure(sock) ? list : null); } catch (_) { /* 無視 */ } };
       const timer = setInterval(tick, 1000);
       tick();
       return () => { clearInterval(timer); try { sock.close(); } catch (_) { /* 無視 */ } };
@@ -1335,17 +1360,15 @@ const RHYTHM_MULTI = (() => {
     // 部屋主が2秒ごとに知らせる「ここにいるよ」を、最近8秒ぶんだけ数える。onCount(人数, 部屋数) を1秒ごとに呼ぶ。止める関数を返す
     watchLobby(kind, onCount) {
       const rooms = {};
-      const sock = rhythmMultiOpenSocket({
+      const sock = rhythmMultiKeepSocket({
         topic: RHYTHM_MULTI_LOBBY_TOPIC + rhythmMultiTopicTag() + (kind === 'veteran' ? 'veteran' : 'free'),
-        onOpen: () => {},
         onMessage: (raw) => { const n = rhythmMultiCleanRoomNotice(raw); if (n) rooms[n.code] = { ...n, seen: Date.now() }; },
-        onClose: () => {},
       });
       const tick = () => {
         const now = Date.now();
         let people = 0; let count = 0;
         Object.keys(rooms).forEach((code) => { if (now - rooms[code].seen > 8000) { delete rooms[code]; return; } people += rooms[code].n; count += 1; });
-        try { onCount(people, count); } catch (_) { /* 無視 */ }
+        try { if (count || rhythmMultiLobbySure(sock)) onCount(people, count); else onCount(null, null); } catch (_) { /* 無視 */ }
       };
       const timer = setInterval(tick, 1000);
       return () => { clearInterval(timer); try { sock.close(); } catch (_) { /* 無視 */ } };
@@ -1710,8 +1733,8 @@ const RHYTHM_WATCH = (() => {
     // 演奏中の部屋の一覧(受付の通信路で、演奏中の人が10秒ごとに知らせる wroom を聞く)。onList([{code,n,hn,hi,hr,hb,sg}])を1秒ごとに呼ぶ。止める関数を返す
     listRooms(onList) {
       const rooms = {};
-      const lobbySock = rhythmMultiOpenSocket({
-        topic: RHYTHM_MULTI_LOBBY_TOPIC + rhythmMultiTopicTag() + 'free', onOpen: () => {}, onClose: () => {},
+      const lobbySock = rhythmMultiKeepSocket({
+        topic: RHYTHM_MULTI_LOBBY_TOPIC + rhythmMultiTopicTag() + 'free',
         onMessage: (raw) => {
           if (!raw || raw.t !== 'wroom') return;
           const code = rhythmMultiNormalizeCode(raw.code);
@@ -5660,7 +5683,7 @@ function RhythmMultiScreenBody({ profile, songs, difficultiesOf, difficultyList,
                   <span aria-hidden="true" className="mhms-mark">FREE MATCH</span>
                   {/* 320幅では3行(題・説明・待ち人数)が札の下の端で切れていた。細い端末だけ絵文字を小さくし、間を詰める(2026-10-26 カゲあつ) */}
                   <span aria-hidden="true" className="mhms-ico relative text-3xl leading-none portrait:text-2xl">🎮</span>
-                  <span className="relative min-w-0"><b className="block text-[18px] font-black italic leading-tight">フリーマッチ</b><small className="block text-[10px] font-black leading-tight text-slate-900/80">だれとでも最大{RHYTHM_MULTI_ROOM_MAX}人で協力</small><RhythmMultiLobbyCount /></span>
+                  <span className="relative min-w-0"><b className="block text-[18px] font-black italic leading-tight">フリーマッチ</b><small className="block text-[10px] font-black leading-tight text-slate-900/80" style={JA_LABEL_STYLE}>{jaWrap(`だれとでも最大${RHYTHM_MULTI_ROOM_MAX}人で協力`)}</small><RhythmMultiLobbyCount /></span>
                   {/* いまモンヒロビートにいる人(フレンド・立ち絵を出していないときは練習中の助手も)。札の幅いっぱいの行に、顔と名前の札で(2026-12-20 社長「もっと見やすく」) */}
                   <RhythmFreeCardPeople assistants={ms.assistant && ms.showArt ? [] : beatAssistants} friends={beatFriends} max={3}
                     onPick={setBeatPick} onMore={() => setBeatListOpen(true)} resolveIconUrl={resolveIconUrl} />
@@ -5670,7 +5693,7 @@ function RhythmMultiScreenBody({ profile, songs, difficultiesOf, difficultyList,
                   className="mhms-card private mhms-in flex min-h-[58px] min-w-0 flex-col items-start justify-center gap-1 bg-gradient-to-br from-sky-200 via-sky-400 to-blue-500 px-3 text-left text-slate-950 active:scale-[.97] landscape:min-h-[76px] landscape:flex-row landscape:items-center landscape:gap-2" style={{ animationDelay: '.2s' }}>
                   <span aria-hidden="true" className="mhms-mark">PRIVATE</span>
                   <span aria-hidden="true" className="mhms-ico relative text-3xl leading-none portrait:text-2xl">🔑</span>
-                  <span className="relative min-w-0"><b className="block text-[18px] font-black italic leading-tight">プライベート</b><small className="block text-[10px] font-black leading-tight text-slate-900/80">合言葉でフレンドと遊ぶ</small></span>
+                  <span className="relative min-w-0"><b className="block text-[18px] font-black italic leading-tight">プライベート</b><small className="block text-[10px] font-black leading-tight text-slate-900/80" style={JA_LABEL_STYLE}>{jaWrap('合言葉でフレンドと遊ぶ')}</small></span>
                 </button>}
               </section>}
               {ms.multi && <section data-mode-v2-group="solo-side" aria-label="挑戦と順位">
