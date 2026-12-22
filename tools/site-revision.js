@@ -18,6 +18,18 @@ const read = (dir,f) => fs.readFileSync(path.join(dir,f));
 const sum = data => createHash('sha256').update(data).digest('hex');
 const revisions = new Map();
 
+// 通信が一度切れただけで台ごと落とさない(2026-12-22 #10567: HTTP2 の異常で、検査を1本も回さないうちに落ちた)。
+// 3回とも駄目なら、今までどおり最後のエラーで止まる
+const pause = ms => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)),0,0,ms);
+function retrying(run,waits = [5000,15000],sleep = pause) {
+  for (let i = 0; ; i++) {
+    try { return run(); } catch (e) {
+      if (i >= waits.length) throw e;
+      console.error(`取り寄せに失敗(${i+1}回目)。${waits[i]/1000}秒待って取り直します: ${String(e.message).split('\n')[0]}`);
+      sleep(waits[i]);
+    }
+  }
+}
 // インデックスを共有せず、配信に必要なファイルだけ取り出す。作業中の画像などを上書きしない。
 function checkout(sha,dir,index) {
   const env = {...process.env,GIT_INDEX_FILE:index};
@@ -30,7 +42,8 @@ function checkout(sha,dir,index) {
     assert.match(row,/^100(?:644|755) [a-f0-9]+ 0\t/,'通常ファイルでない入力 '+name);
     files.push(name);
   }
-  git(['checkout-index','--prefix='+dir+path.sep,'--stdin','-z'],{env,input:files.join('\0')+'\0'});
+  // 手元に無い中身は、ここで GitHub から取り寄せる。書きかけが残っていても -f で上から書き直す
+  retrying(() => git(['checkout-index','-f','--prefix='+dir+path.sep,'--stdin','-z'],{env,input:files.join('\0')+'\0'}));
   return files;
 }
 // 同じ機械で続けて2つの版を作るとき、中身が同じ段だけ前の結果を使う(変換は中身・設定・Babel の版の鍵、CSS は元の中身の指紋で引く)。
@@ -253,5 +266,5 @@ function early(ref) {
   if (found) revision(sha);
   return !!found;
 }
-module.exports = {prepareChecks,reusable,identical,markPrepared,buildTools,early,revision,differences,generatedFiles,diffLines,readAt,htmlSourceAt};
+module.exports = {retrying,prepareChecks,reusable,identical,markPrepared,buildTools,early,revision,differences,generatedFiles,diffLines,readAt,htmlSourceAt};
 if (require.main===module && process.argv[2]==='early') early(process.argv[3]);

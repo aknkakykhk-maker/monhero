@@ -44,7 +44,7 @@ const SHRINK = 'mh_battle_score_shrink_migrated_v1', LEFT = 'mh_restore_score_le
   const other = { mh_onboarded: 'true', mh_sorashido_gift_v1: 'true', mh_rhythm_grand_open_gift_v1: 'true', mh_other: '5' };
   // 移し替える元のキーを全部持った古いバックアップ
   const SOURCES = ['mh_rhythm_best_v1', 'mh_extreme_clears_INFERNO', 'mh_monster_roster', 'mh_se_volume', 'mh_bgm_volume', 'mh_bgm_arrangement', 'mh_rhythm_settings_v1', 'mh_battle_fx_v1', 'mh_rhythm_dungeon_gear_v1', 'mh_assistant_life_daily_v1',
-    'mh_assistant_life_room_v1', 'mh_assistant_life_ui_v2', 'mh_card_pack_pity_v1', 'mh_card_point_v1', 'mh_rhythm_event_points_v1', 'mh_bond_xp', 'mh_masu_mons', 'mh_gold', 'mh_breeder_points', 'mh_breeder_xp', 'mh_hs_Normal'];
+    'mh_assistant_life_room_v1', 'mh_assistant_life_ui_v2', 'mh_assistant_masmon_train_v1', 'mh_card_pack_pity_v1', 'mh_card_point_v1', 'mh_rhythm_event_points_v1', 'mh_bond_xp', 'mh_masu_mons', 'mh_gold', 'mh_breeder_points', 'mh_breeder_xp', 'mh_hs_Normal'];
   const full = device({ ...had, ...other });
   full.apply({ ...veteran, ...Object.fromEntries(SOURCES.map((k) => [k, '1'])), mh_volume_curve_migrated_v1: 'true' });
   const stayed = LIST.filter((k) => full.store.has(k));
@@ -66,6 +66,10 @@ const SHRINK = 'mh_battle_score_shrink_migrated_v1', LEFT = 'mh_restore_score_le
   check('縮め直し: 端末に残ったスコアのキーを控える', !score.store.has(SHRINK) && left().sort().join() === 'mh_extreme_hs_GOD,mh_hs_Hard,mh_rank_Hard', JSON.stringify(left()));
   score.apply({ ...veteran, mh_hs_Normal: '1', mh_hs_Hard: '9000000' });
   check('縮め直し: 開き直す前にもう1度復元しても、戻した物だけが控えから外れる', left().sort().join() === 'mh_extreme_hs_GOD,mh_rank_Hard', JSON.stringify(left()));
+  // 縮め直しが済む前に取ったバックアップを、別の端末へ戻す: バックアップの中の控え(もう縮んでいる)も引き継ぐ
+  const moved = device({ [SHRINK]: 'true', mh_pro_hs_Hard: '700' });
+  moved.apply({ ...veteran, mh_hs_Normal: '123456789', mh_hs_Hard: '5000', [LEFT]: '["mh_hs_Hard"]' });
+  check('縮め直し: 済む前に取ったバックアップの控えも引き継ぐ', JSON.parse(moved.store.get(LEFT)).sort().join() === 'mh_hs_Hard,mh_pro_hs_Hard', moved.store.get(LEFT));
   score.apply({ ...veteran, mh_hs_Normal: '5000', [SHRINK]: 'true' });
   check('縮め直し: 縮め終えたバックアップなら、控えは要らない', score.store.get(SHRINK) === 'true' && !score.store.has(LEFT));
 }

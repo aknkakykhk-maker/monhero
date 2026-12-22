@@ -56,7 +56,7 @@ const MONSUC_SCRIPT_EVENTS_BOND12 = Object.freeze([
   { id:'ev.season.dec1.mua1b', who:'mua', e:'happy', bond:[1,2], t:'大そうじ、がんばりましょう！ 終わったらあったかいものを食べましょうね♪' },
   { id:'ev.season.dec2.mua1b', who:'mua', e:'happy', bond:[1,2], t:'今年もいろいろありましたね！ {mon}、いっぱいがんばりました♪' },
   { id:'ev.season.dec3.mua1b', who:'mua', e:'excited', bond:[1,2], t:'来年はいよいよ最後ですね！ 最高の1年にしましょう✨' },
-  { id:'ev.season.xmas1.mua1b', who:'mua', e:'excited', bond:[1,2], t:'見てください、サンタ服です！ {mon}、飾りつけしましょう🎄' },
+  { id:'ev.season.xmas1.mua1b', who:'mua', e:'excited', bond:[1,2], t:'{mon}、飾りつけしましょう！ いちばん上の星をつけたいです🎄' },
   { id:'ev.season.xmas2.mua1b', who:'mua', e:'wink', bond:[1,2], t:'プレゼント配り、本物のサンタさんみたいです🎄' },
   { id:'ev.season.xmas3.mua1b', who:'mua', e:'happy', bond:[1,2], t:'メリークリスマスです！ 今日くらいは、ゆっくりしましょう🎄' },
   { id:'ev.season.pfeb1.mua1b', who:'mua', e:'excited', bond:[1,2], t:'チョコ作り、楽しみです！ {mon}、味見係をお願いします🍫' },

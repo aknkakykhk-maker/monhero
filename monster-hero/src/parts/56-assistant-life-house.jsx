@@ -399,6 +399,7 @@ const ASSISTANT_LIFE_GRID4_CSS = ASSISTANT_LIFE_HOUSE_CSS.split('\n').filter(l =
   + '\n.mhl-house[data-assistant-life-house-typed="1"] .mhl-room .tag b{line-height:13px!important}'
   + '\n.mhl-house[data-assistant-life-house-typed="1"] .mhl-room .lv{top:23px}'
   + '\n.mhl-house[data-assistant-life-house-typed="1"] .mhl-board b{line-height:1.3}.mhl-house[data-assistant-life-house-typed="1"] .mhl-board p{-webkit-line-clamp:2;line-height:1.3}.mhl-house[data-assistant-life-house-typed="1"] .mhl-board{flex-wrap:nowrap}' // 長い出来事も2行まで読める(390・360 幅は全文が入る)(1件だけ出すので、下へ送らず右の見えない列へも回さない・2026-12-08 社長「これで公開」)
+  + '\n@media(max-width:350px){.mhl-house[data-assistant-life-house-typed="1"] .mhl-board{padding-left:4px;padding-right:4px}.mhl-house[data-assistant-life-house-typed="1"] .mhl-board p{padding-left:3px;padding-right:3px}}' // 狭い画面でも「だれが+いちばん長い名前」が1行に入る幅
   + '\n.mhl-house[data-assistant-life-house-typed="1"] .mhl-room .evm{font-size:16px}';
 // 助手ライフを開いている間は、上に出る育ちの札(💗+2 など)を右へ寄せる。左だと、上の副題「…間でみんなが動く」に重なって字を隠す(2026-11-14 社長)
 const ASSISTANT_LIFE_FX_CSS = '.mh-gfx-chips.left{left:auto;right:10px;align-items:flex-end}';
@@ -598,11 +599,16 @@ function AssistantLifeHouseArt({ width, land: landIn, look, rooms, metSet, onOpe
   // 掲示板に入りきった件の数を測る(入らない件は見えない右の列へ回る .mhl-board)。残りは見出しに「ほか◯件」(2026-11-08 社長「切れてここまでしかみれない」)
   const boardRef = React.useRef(null);
   const [shownN, setShownN] = React.useState(items.length);
+  const boardKey = items.length ? `${width}|${items[0].t}|${items[0].text}` : '';
+  const [longKey, setLongKey] = React.useState(null), noTime = !!boardKey && longKey === boardKey;
   React.useLayoutEffect(() => {
     const el = boardRef.current; if (!el) return;
     const w = el.clientWidth;
     const n = [...el.querySelectorAll('[data-assistant-life-board-item]')].filter(p => p.offsetLeft + 1 < w).length;
     if (n !== shownN) setShownN(n);
+    // 狭い画面で2行に入りきらない文は、時刻を外して入れる(時刻は押して開く掲示板に出る)
+    const p = typed ? el.querySelector('[data-assistant-life-board-item]') : null;
+    if (p && !noTime && p.scrollHeight > p.clientHeight + 1) setLongKey(boardKey);
   });
   const restN = Math.max(0, total - Math.min(shownN, items.length));
   return (
@@ -617,10 +623,10 @@ function AssistantLifeHouseArt({ width, land: landIn, look, rooms, metSet, onOpe
           return <AssistantLifeRoom key={id} id={id} idx={i + r} met={metSet.has(id)} look={look} x={wall + c * (rw + wall)} y={wall + r * (rh + wall)} w={rw} h={rh} state={rooms[id]} onOpen={onOpen} v2={v2 && !other} other={other ? (other[id] || {}) : null} compact={land} typed={typed}/>;
         })}
         <div className="mhl-liv" data-assistant-life-living style={{ left: wall, top: ly, width: width - 2 * wall, height: lh, filter: night ? 'brightness(.62)' : undefined }}>
-          <button type="button" ref={boardRef} className="mhl-board text-left" data-assistant-life-board onClick={onBoard} style={{ width: Math.min(width * (land ? (typed ? .5 : .42) : .52), typed ? 280 : 240) }} aria-label="今日あったことを全部見る">
+          <button type="button" ref={boardRef} className="mhl-board text-left" data-assistant-life-board onClick={onBoard} style={{ width: Math.min(width * (land ? (typed ? (width <= 320 ? .575 : .5) : .42) : .52), typed ? 280 : 240) }} aria-label="今日あったことを全部見る">
             {/* 型に載せた家は字が 11px。見出しは「›」だけにして1件だけ出す(全部は下の「今日あったこと」の札と、押して開く掲示板で読める) */}
             <b className="flex items-center gap-1">{rf ? <>今日あったこと</> : <>📌 今日あったこと</>}{typed ? <span className="ml-auto">›</span> : null}{!typed && items.length > 0 && <span className="mhl-board-more" data-assistant-life-board-more={restN}>{restN > 0 ? `ほか${restN}件 ›` : '全部 ›'}</span>}</b>
-            {items.length ? items.slice(0, land || typed ? 1 : 2).map((x, i) => <p key={i} data-assistant-life-board-item><AssistantLifeChunks text={`${x.t} ${assistantLifeBoardShort(x.text, land ? 2 : 1)}`}/></p>) : <p><AssistantLifeChunks text={typed ? '👀 見ると ここに残ります' : '👀 見守ると ここに残ります'}/></p>}
+            {items.length ? items.slice(0, land || typed ? 1 : 2).map((x, i) => <p key={i} data-assistant-life-board-item><AssistantLifeChunks text={`${noTime ? '' : `${x.t} `}${assistantLifeBoardShort(x.text, land ? 2 : 1)}`}/></p>) : <p><AssistantLifeChunks text={typed ? '👀 見ると ここに残ります' : '👀 見守ると ここに残ります'}/></p>}
           </button>
           <div className="mhl-door" style={{ left: width * (land ? .62 : .66), height: lh - 14 }}/>
           <span className="absolute text-[24px]" style={{ left: width * (land ? .62 : .66) + 46, bottom: 6 }} aria-hidden="true">🛋️</span>

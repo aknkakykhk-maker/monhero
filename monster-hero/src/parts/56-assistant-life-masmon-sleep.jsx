@@ -36,6 +36,8 @@ const normalizeAssistantMasmonSleep = (raw) => {
   return out;
 };
 const AMGS_STORE = typeof amgpMakeStore === 'function' ? amgpMakeStore(ASSISTANT_MASMON_SLEEP_KEY, normalizeAssistantMasmonSleep) : null;
+// 修行の写しの直し(56-assistant-life-masmon-train.jsx の amgtFillOnce)が済んでから読む(先に読むと、直す前の写しで上書きしてしまう)
+if (AMGS_STORE && typeof amgtFillOnce === 'function') { const load = AMGS_STORE.load; AMGS_STORE.load = function () { return this.loaded ? Promise.resolve(this.state) : amgtFillOnce().then(() => load.call(this)); }; }
 try { setTimeout(() => { try { if (amgsOn() && AMGS_STORE) void AMGS_STORE.load(); } catch (_) {} }, 0); } catch (_) {}
 const amgsCapOf = (days) => AMGS_CAP[Math.max(0, (typeof amgpStageOf === 'function' ? amgpStageOf(days).lv : 1) - 1)] || AMGS_CAP[0];
 const amgsCap = () => amgsCapOf(typeof AMGP_STORE !== 'undefined' ? AMGP_STORE.state.days : 0);
@@ -243,7 +245,7 @@ function AmgsDetail({ bed, onClose }) {
         <p className="text-[16px] font-black">💤 {bed.row.nick || m.name}(冬眠中)</p>
         <p className="text-[10.5px] font-bold text-slate-300">{typeof amgpWhoName === 'function' ? amgpWhoName(bed.aid) : bed.aid}のマスモン ・ {bed.src === 'former' ? '入れ替えで前にいたマスモン' : `${String(bed.at).slice(5).replace('-', '/')} から眠っています`}</p>
         <div className="mt-2 flex items-center gap-2 rounded-2xl border border-sky-300/60 bg-sky-950/70 p-2">
-          {m.iconUrl ? <img src={m.iconUrl} alt="" className="h-16 w-16 object-contain"/> : null}
+          {m.iconUrl ? <img src={m.iconUrl} style={monsterArtStyle(m.iconUrl, undefined, "h-16 w-16 object-contain")} alt="" className="h-16 w-16 object-contain"/> : null}
           <div className="min-w-0 flex-1"><p className="text-[14px] font-black">{bed.row.nick || m.name} <span className="rounded-full bg-blue-900 px-2 py-0.5 text-[10px] text-blue-100">💤 冬眠中</span></p>
             <p className="text-[11px] font-bold text-slate-300">{m.name} ・ Lv {bed.row.lv}{bed.row.grow ? ` ・ ${bed.row.grow}` : ''}{bed.g ? ` ・ 育成Lv.${bed.g.lv}` : ''}</p>
             <p className="text-[11px] font-bold text-slate-300">色: {amgsColorDots(bed.row.colors)}</p></div>
@@ -262,7 +264,7 @@ function AmgsDetail({ bed, onClose }) {
           <p className="text-[10.5px] font-bold text-slate-300">{typeof amgpWhoName === 'function' ? amgpWhoName(bed.aid) : ''}の枠に戻します。その枠にいたマスモンは、かわりに冬眠へ入ります</p>
           {rows.map(r => { const rm = ALL_PLAYER_MONSTERS[r.monster] || {}; const dup = rows.some(x => x.slot !== r.slot && x.monster === bed.row.monster); return (
             <button key={r.slot} type="button" disabled={dup} onClick={() => go(r.slot)} data-amgs-slot={r.slot} className="mt-1.5 flex min-h-[48px] w-full items-center gap-2 rounded-xl border border-white/15 bg-slate-800 px-2 text-left disabled:opacity-40">
-              {rm.iconUrl ? <img src={rm.iconUrl} alt="" className="h-9 w-9 object-contain"/> : null}
+              {rm.iconUrl ? <img src={rm.iconUrl} style={monsterArtStyle(rm.iconUrl, undefined, "h-9 w-9 object-contain")} alt="" className="h-9 w-9 object-contain"/> : null}
               <span className="min-w-0 flex-1 text-[12px] font-black">枠{r.slot} ・ {r.nick || rm.name}<small className="block text-[10px] text-slate-300">Lv {r.lv} ・ このマスモンが冬眠へ</small></span>
               <span className="shrink-0 rounded-lg bg-amber-700 px-1.5 text-[10px] font-black">入れ替え</span>
             </button>); })}

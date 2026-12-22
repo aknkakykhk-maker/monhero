@@ -144,7 +144,7 @@ const ciTurn = require('./ci-turn');
 function push(branch, confirmTurn, urgent) {
   let last = '';
   confirmTurn();
-  // 検査を回す PR が3本動いている間と、本番の公開の間は待つ(ci-turn.js)
+  // 検査が使う台が18台に収まるまで待つ(2台は公開のために空ける・ci-turn.js)
   const me = { ref: branch, sha: localHead(branch), kind: urgent ? '急ぎ' : 'ふつう', why: urgent };
   try { ciTurn.wait(me); } catch (e) { stop(e.message); }
   let sent = false;
