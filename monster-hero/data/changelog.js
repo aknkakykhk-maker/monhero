@@ -35,6 +35,12 @@
 // 迷ったら「公開初日に遊ぶ人がこれを読んで意味が分かるか」で決める。
 const CHANGELOG = [
   {
+    date: "2026-12-22 13:25", type:'fix', group:'rhythm', title:'「Journey」のモンスターノーツの順番を直しました', status:'new',
+    items:[
+      'モンヒロビートの『Journey』EXPERT で、マスモンのノーツが上の枠から順に出るようになりました。',
+    ],
+  },
+  {
     date: "2026-12-22 10:37", type:'fix', group:'items', title:'ダイヤやアイテムの所持数が、正しく増減するようになりました', status:'new',
     items:[
       '■ダイヤ・ブリーダー経験値・アイテム',
