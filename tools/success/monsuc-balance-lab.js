@@ -4,7 +4,7 @@
 //   node tools/success/monsuc-balance-lab.js --runs 1000                  … 回して表を作る(API は呼ばない・費用0)
 //   node tools/success/monsuc-balance-lab.js --runs 100000 --workers 4    … 10万回(4並列で約15〜20分の見込み)
 //   node tools/success/monsuc-balance-lab.js --from <出力フォルダ> --analyze [--dry-run]
-//       … できた表を分析の入り口(tools/analysis/gateway-client.js・Claude Opus 5.5)へ送り、報告書を docs/progress/success-balance/ に置く
+//       … できた表を分析の入り口(tools/analysis/gateway-client.js・Claude Opus 5.6)へ送り、報告書を docs/progress/success-balance/ に置く
 //       --dry-run は送らずに見積り(ドル)だけ。合言葉は環境変数 ANALYSIS_GATEWAY_TOKEN(tools/analysis/gateway-client.js の先頭)
 //   オプション: --out <フォルダ>(既定は作業用フォルダ。生の行 rows-*.jsonl はリポジトリに入れない)
 //
