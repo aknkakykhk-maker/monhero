@@ -36,6 +36,9 @@ const xmasNovelRankNormalize = (raw) => {
 const xmasNovelRankLoad = async () => { try { return xmasNovelRankNormalize(await storeGet(XMAS_NOVEL_RANK_KEY, null, false)); } catch (e) { return xmasNovelRankNormalize(null); } };
 const xmasNovelRankSave = async (v) => { try { return await storeSet(XMAS_NOVEL_RANK_KEY, xmasNovelRankNormalize(v), false); } catch (e) { return false; } };
 
+// 受付はイベントの終わりまで(サーバも同じ時刻で閉じる)。終わったあとは送らない・ためない。順位は見られる(2026-12-22 事件簿の常設化)
+const xmasNovelRankClosedAt = (nowMs = Date.now()) => nowMs >= Date.parse(XMAS_NOVEL_CLOSE_AT);
+
 // 表・関数が無いと分かったら、その起動のあいだは呼ばない
 let xmasNovelRankMissing = false;
 const xmasNovelRankFetch = async (path, init = {}) => {
@@ -66,7 +69,7 @@ const xmasNovelRankSend = async (self, name, row) => xmasNovelRankRpc('xmas_nove
 // ためた分を送る(同時に2本走らせない)。seed(前の記録)が先
 let xmasNovelRankBusy = false;
 const xmasNovelRankFlush = async (script = null) => {
-  if (xmasNovelRankBusy) return null;
+  if (xmasNovelRankBusy || xmasNovelRankClosedAt()) return null;
   xmasNovelRankBusy = true;
   let last = null;
   try {
@@ -108,7 +111,7 @@ const xmasNovelRankFlush = async (script = null) => {
 
 // 事件簿の画面から呼ぶ(待たなくてよい・落ちない)。off … デバッグ・検査で開いたとき
 const xmasNovelRankNote = (item, { off = false, script = null } = {}) => {
-  if (off || !item) return;
+  if (off || !item || xmasNovelRankClosedAt()) return;
   (async () => {
     const st = await xmasNovelRankLoad();
     await xmasNovelRankSave({ ...st, pending: [...st.pending, item] });
@@ -216,7 +219,7 @@ const XmasNovelRank = ({ script = null, off = false, onBack }) => {
   return (
     <div className="mh-nvr" data-xmas-novel-rank={tab}>
       <div className="mh-nv-serif mh-nv-gold text-center text-[22px] font-black tracking-widest">ほかの探偵たち</div>
-      <div className="mt-1 text-center text-[11px] text-slate-400">全国 ・ 12/31(木) 午前3:59 まで(そのあとも見られます)</div>
+      <div className="mt-1 text-center text-[11px] text-slate-400" data-xmas-novel-rank-period>{xmasNovelRankClosedAt() ? '全国 ・ 12/31(木) 午前3:59 までの記録' : '全国 ・ 12/31(木) 午前3:59 まで(そのあとも見られます)'}</div>
       <div className="mh-nvr-tabs" role="tablist">
         {XMAS_NOVEL_RANK_TABS.map((x) => (
           <button key={x.id} type="button" role="tab" aria-selected={tab === x.id} className="mh-nvr-tab mh-nv-serif" data-on={tab === x.id ? '' : undefined} data-xmas-novel-rank-tab={x.id} onClick={() => setTab(x.id)}>{x.label}</button>

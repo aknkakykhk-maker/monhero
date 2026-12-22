@@ -2,7 +2,7 @@
 // 進め方の計算は 79-xmas-novel-engine.jsx、台本のデータは 79-xmas-novel-script.jsx(tools/novel/xmas-novel-build.js が SCRIPT.md から作る)。
 // 入口は openXmasNovel(opts) の関数1つ(イベントページの物語タブなどから呼ぶ)。App の状態は使わず、自分で body に重ねて開き、閉じたら片づける。
 //   opts.playerName … 台詞の {name} に入れる名前 / opts.onClose() … 閉じたあと / opts.force … 期間の外でも開く(デバッグ・検査だけ)
-//   遊べるのはイベントの期間中だけ(xmasNovelPlayableAt)。期間の外は開かずに false を返す。保存の記録は消さない
+//   開幕(11/28 10:00)からずっと読める(xmasNovelReadableAt・2026-12-22 から常設)。開幕の前は開かずに false を返す
 // 保存は新しいキー mh_xmas_novel_v1 と、分岐の地図の読み直しの mh_xmas_novel_route_v1(r1126-102)と、事件簿の中だけの音量の mh_xmas_novel_volume_v1(r1126-116)だけ(⑦)。ほかに読むのは、台詞の {name} に入れるブリーダー名(mh_breeder_name)だけ。形は xmasNovelNormalize。
 // 見た目: 暗めの紺と雪・金の細い縁・明朝寄りの見出し。縦・横・タブレットで、立ち絵と文の箱の置き方を変える。動きは prefers-reduced-motion で止める
 
@@ -3044,27 +3044,27 @@ const XmasNovelVolumeSheet = ({ vol, onChange, onClose }) => {
 };
 
 // ---- 保存 ----
-const xmasNovelLoad = async (script = XMAS_NOVEL_SCRIPT) => {
-  try { return xmasNovelNormalize(await storeGet(XMAS_NOVEL_STORAGE_KEY, null, false), script); }
+const xmasNovelLoad = async (script = XMAS_NOVEL_SCRIPT, caseId = xmasNovelCaseId) => {
+  try { return xmasNovelNormalize(await storeGet(xmasNovelKeyOf(XMAS_NOVEL_STORAGE_KEY, caseId), null, false), script); }
   catch (e) { return xmasNovelNormalize(null, script); }
 };
 const xmasNovelStore = async (save, script = XMAS_NOVEL_SCRIPT) => {
-  try { await storeSet(XMAS_NOVEL_STORAGE_KEY, xmasNovelNormalize(save, script), false); return true; } catch (e) { return false; }
+  try { await storeSet(xmasNovelKeyOf(XMAS_NOVEL_STORAGE_KEY), xmasNovelNormalize(save, script), false); return true; } catch (e) { return false; }
 };
 // 周ごとの一発正解(2026-12-01): 新しいキー mh_xmas_novel_runs_v1。形は xmasNovelRunsNormalize。無い・壊れていたら既定値(1周目)
 const xmasNovelRunsLoad = async () => {
-  try { const raw = await storeGet(XMAS_NOVEL_RUNS_KEY, null, false); return { runs: xmasNovelRunsNormalize(raw), had: !!(raw && typeof raw === 'object') }; }
+  try { const raw = await storeGet(xmasNovelKeyOf(XMAS_NOVEL_RUNS_KEY), null, false); return { runs: xmasNovelRunsNormalize(raw), had: !!(raw && typeof raw === 'object') }; }
   catch (e) { return { runs: xmasNovelRunsNormalize(null), had: false }; }
 };
-const xmasNovelRunsStore = async (runs) => { try { await storeSet(XMAS_NOVEL_RUNS_KEY, xmasNovelRunsNormalize(runs), false); return true; } catch (e) { return false; } };
+const xmasNovelRunsStore = async (runs) => { try { await storeSet(xmasNovelKeyOf(XMAS_NOVEL_RUNS_KEY), xmasNovelRunsNormalize(runs), false); return true; } catch (e) { return false; } };
 // 分岐の地図の読み直し(r1126-102): 新しいキー mh_xmas_novel_route_v1。形は xmasNovelRouteNormalize
 const xmasNovelRouteLoad = async (script = XMAS_NOVEL_SCRIPT) => {
-  try { return xmasNovelRouteNormalize(await storeGet(XMAS_NOVEL_ROUTE_KEY, null, false), script); }
+  try { return xmasNovelRouteNormalize(await storeGet(xmasNovelKeyOf(XMAS_NOVEL_ROUTE_KEY), null, false), script); }
   catch (e) { return xmasNovelRouteNormalize(null, script); }
 };
 const xmasNovelRouteStore = async (route, script = XMAS_NOVEL_SCRIPT) => {
   // 書くのは軽くした形 v2(読むのは v1・v2 とも)
-  try { await storeSet(XMAS_NOVEL_ROUTE_KEY, xmasNovelRoutePack(xmasNovelRouteNormalize(route, script)), false); return true; } catch (e) { return false; }
+  try { await storeSet(xmasNovelKeyOf(XMAS_NOVEL_ROUTE_KEY), xmasNovelRoutePack(xmasNovelRouteNormalize(route, script)), false); return true; } catch (e) { return false; }
 };
 // 起動画面の物(台帳 r1126-112 追記5「静かな言葉+物で見せる」): 数は出さず、背表紙の赤と鍵の灯りで集めた量を見せる
 //   背表紙 … 見た結末の割合だけ下から赤く染まる(1つでも見たら少しは染まる)。数は「綴じた結末」の中で出す
@@ -4448,7 +4448,8 @@ const xmasNovelPresenceEmit = () => {
 const openXmasNovel = (opts = {}) => {
   if (typeof document === 'undefined' || typeof ReactDOM === 'undefined' || !ReactDOM.createRoot) return false;
   if (xmasNovelHost) return true;
-  if (!opts.force && !xmasNovelPlayableAt(Date.now())) return false; // 期間の外は開かない(記録は残る)
+  if (!opts.force && !xmasNovelReadableAt(Date.now())) return false; // 開幕の前は開かない
+  const caseId = xmasNovelCaseSet(opts.caseId); // 保存は事件ごとに分ける
   const el = document.createElement('div');
   el.setAttribute('data-xmas-novel-host', '');
   document.body.appendChild(el);
@@ -4469,6 +4470,6 @@ const openXmasNovel = (opts = {}) => {
     setTimeout(() => { try { h.root.unmount(); } catch (e) { /* 片づけに失敗しても画面は消す */ } try { h.el.remove(); } catch (e) { /* 同上 */ } }, 0);
     try { opts.onClose && opts.onClose(); } catch (e) { /* 呼び出し元の失敗は持ちこまない */ }
   };
-  root.render(<XmasNovelScreen playerName={opts.playerName || ''} onClose={done} script={opts.script || null} rankOff={!!opts.force} />);
+  root.render(<XmasNovelScreen playerName={opts.playerName || ''} onClose={done} script={opts.script || null} rankOff={!!opts.force || caseId !== XMAS_NOVEL_CASE_FIRST} />);
   return true;
 };

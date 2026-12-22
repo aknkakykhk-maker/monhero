@@ -657,7 +657,7 @@ const EVENT_STORY_CLOSING_GRACE_MS = 14 * 24 * 60 * 60 * 1000;
 const EVENT_STORY_PERIODS = Object.freeze([
   Object.freeze({ id:'halloween_night_2026', name:'ハロウィン・ナイト／カボチャの大王ジャック', story:/^(halloween_night_2026_|raid_jack_)/, endAt:'2026-11-01T04:00:00+09:00',
     closing:Object.freeze(['raid_jack_ending_cleared', 'raid_jack_ending_notcleared']), replayAll:true }),
-  Object.freeze({ id:'xmas_2026', name:'聖夜の名探偵', story:/^(xmas_story_|raid_xmas_)/, endAt:'2026-12-31T04:00:00+09:00',
+  Object.freeze({ id:'xmas_2026', name:'聖夜の名探偵', story:/^(xmas_story_|raid_xmas_|xmas_special_)/, endAt:'2026-12-31T04:00:00+09:00',
     closing:Object.freeze(['raid_xmas_ending_cleared', 'raid_xmas_ending_notcleared']), replayAll:true }),
   Object.freeze({ id:'symphony_2026_09_17', name:'異世界交響祭', story:/^symphony_2026_09_17/, endAt:'2026-09-21T04:00:00+09:00',
     closing:Object.freeze(['symphony_2026_09_17_thanks']), replayAll:true }),
@@ -707,7 +707,12 @@ const eventReplayDateText = (event) => {
   const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(typeof event?.date === 'string' ? event.date : '');
   return m ? `${m[1]}/${m[2]}/${m[3]}` : '';
 };
-const eventReplaySorted = (keep) => ((typeof EVENT_REPLAYS !== 'undefined' && EVENT_REPLAYS) || [])
+// 会話の台本(EVENT_REPLAYS)ではなく、専用の読む画面で開くお話。一覧・まとまり・数え方はほかのお話と同じに並べ、押すと 60-app.jsx が reader の画面を開く。
+//   しおりと既読は、その画面の今までの保存をそのまま使う(ここでは何も保存しない)
+const EVENT_REPLAY_READERS = Object.freeze([
+  Object.freeze({ id:'xmas_special_2026', reader:'xmas_special', date:'2026-12-19 23:33', title:'クリスマス特別編 ～光の輪に花が咲くまで～', script:Object.freeze([]), unlockedKey:'xmasSpecialSeen', releaseFlag:'raidXmas', group:'xmas' }),
+]);
+const eventReplaySorted = (keep) => [...((typeof EVENT_REPLAYS !== 'undefined' && EVENT_REPLAYS) || []), ...EVENT_REPLAY_READERS]
   .filter(keep)
   .map((event, index) => ({ event, index, ms: eventReplayDateMs(event) }))
   .sort((a, b) => (a.ms == null ? 1 : 0) - (b.ms == null ? 1 : 0) || (b.ms || 0) - (a.ms || 0) || a.index - b.index)

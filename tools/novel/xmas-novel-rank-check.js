@@ -16,6 +16,10 @@ const src = fs.readFileSync(path.join(ROOT, 'monster-hero/src/parts/79-xmas-nove
 // JSX の部分(画面)は外し、送る処理だけを動かす
 const logic = src.slice(0, src.indexOf('// 見たエンドの内訳の点'));
 
+// 受付の終わり(イベントの終わり)。検査の時計は期間中に止め、終わったあとの分だけ now で進める
+const CLOSE_AT = /const XMAS_NOVEL_CLOSE_AT = '([^']+)'/.exec(fs.readFileSync(path.join(ROOT, 'monster-hero/src/parts/79-xmas-novel-engine.jsx'), 'utf8'))[1];
+const dateAt = (iso) => { class D extends Date { constructor(...a) { if (a.length) super(...a); else super(iso); } static now() { return Date.parse(iso); } } return D; };
+
 const ng = [];
 const ok = (cond, msg) => { if (!cond) ng.push(msg); else console.log(`OK: ${msg}`); };
 
@@ -25,7 +29,7 @@ const makeEnv = (opts = {}) => {
   const sent = [];
   let replies = opts.replies || [];
   const ctx = vm.createContext({
-    console, JSON, Promise, Array, Object, Math, Number, String, Date,
+    console, JSON, Promise, Array, Object, Math, Number, String, Date: dateAt(opts.now || '2026-12-20T12:00:00+09:00'), XMAS_NOVEL_CLOSE_AT: CLOSE_AT,
     setTimeout: (fn) => { fn(); return 0; }, clearTimeout: () => {},
     SUPABASE_URL: 'https://example.invalid', SB_HEADERS: {},
     storeGet: async (k, d) => (k in store ? JSON.parse(JSON.stringify(store[k])) : d),
@@ -47,6 +51,16 @@ const makeEnv = (opts = {}) => {
 const settle = () => new Promise((r) => setImmediate(r));
 
 (async () => {
+  // ⓪ 終わったあとは、送らない・ためない・前からたまっていた物を消さない(事件簿はそのあとも遊べる・2026-12-22 常設化)
+  {
+    const stored = { v: 1, seeded: 1, pending: [{ k: 'end', id: 'END-B1' }] };
+    const env = makeEnv({ now: CLOSE_AT, store: { mh_xmas_novel_rank_v1: stored } });
+    env.R.xmasNovelRankNote({ k: 'end', id: 'END-G' }); await settle(); await settle();
+    const res = await env.R.xmasNovelRankFlush();
+    ok(res === null && env.sent.length === 0 && env.writes.length === 0 && env.store.mh_xmas_novel_rank_v1.pending.length === 1, '⓪ 受付が終わったあとは送らず、保存も書かない');
+    const last = makeEnv({ now: '2026-12-31T03:59:00+09:00', store: { mh_xmas_novel_rank_v1: stored } });
+    await last.R.xmasNovelRankFlush(); ok(last.sent.length === 1, '⓪ 終わりの1分前まではふつうに送る');
+  }
   // ① 正規化
   {
     const { R } = makeEnv();
@@ -108,7 +122,7 @@ const settle = () => new Promise((r) => setImmediate(r));
     // 周ごとの一発正解(2026-12-01): 1周目は一番はじめの答えだけ、2周目からはその周で最初の答えだけを周の番号つきで送る
     ok(/const sendFirst = rn\.run > 1 \? !rn\.ans\[q\.id\] : !\(s\.first && s\.first\[q\.id\]\);/.test(scr) && /if \(sendFirst && typeof xmasNovelRankNote/.test(scr), '画面: 一発正解は、その周で一番はじめに答えたときだけ送る(1周目は今までの一番はじめ)');
     ok(/if \(replayRef\.current\) \{[^\n]*return; \}\n[^\n]*\n[^\n]*xmasNovelRecordEnding[^\n]*\n[^\n]*xmasNovelRankNote\(\{ k: 'end'/.test(scr), '画面: エンドの記録と同じ所で送る(見返すときは通らない)');
-    ok(/rankOff=\{!!opts\.force\}/.test(scr), '画面: デバッグ・検査の強制表示(force)では送らない');
+    ok(/rankOff=\{!!opts\.force \|\| caseId !== XMAS_NOVEL_CASE_FIRST\}/.test(scr), '画面: デバッグ・検査の強制表示(force)と、2件目からの事件では送らない');
   }
   if (ng.length) { console.log(`NG ${ng.length} 件`); ng.forEach((s) => console.log(`  - ${s}`)); process.exit(1); }
   console.log('OK: 事件簿のランキングの送り方と保存');
