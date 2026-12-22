@@ -55,6 +55,7 @@
 
 1. 印3つを true にする: `RHYTHM_HUD_LOOK_RELEASE`・`RHYTHM_LIGHT_RELEASE`・`RHYTHM_SCENE_LIGHT_RELEASE`
 2. タップ音2つ: 枝 `claude/beat-tap-se-2`(f092b434)
+   光の最後の直し3つ(ヒカリくん c73bcb61・665ab93f・fc7c8691): **端末の「動きを減らす」設定でも光を控えめにする直しは、印を入れる前に必ず要る**。#10587 には入っていない。続きのメモは枝 `claude/beat-light-polish-1222` の `docs/progress/handoff/beat-light-2026-12-23.md`
 3. ヘルプとオプションの説明: `monster-hero/data/help.js`(`rhythm-play-screen` ほか)・`29-rhythm-screens.jsx`(ラッキー・ベスト比・ライフの大きさ・能力のカットイン)
 4. 更新履歴(窓口は OK 済み。**最後の形を社長に見せてから出す**。助手の告知は付けない。`date` は出す時の実時刻)
    - 題: モンヒロビートの演奏画面が新しくなりました(type:'update'・group:'rhythm'・helpId:'rhythm-play-screen')
