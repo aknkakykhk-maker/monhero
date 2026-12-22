@@ -153,7 +153,7 @@ const SuccessSound = (() => {
   const synthOut = () => { try { if (typeof Audio_ !== 'undefined' && Audio_ && typeof Audio_.nvSynthOut === 'function') return Promise.resolve(Audio_.nvSynthOut('se')); } catch (_) { return Promise.resolve(null); } return Promise.resolve(null); };
   // 録音の効果音を先に読んでおく。読めたら true(音が入っているとき)
   const preloadFiles = (srcs) => { try { if (typeof Audio_ !== 'undefined' && Audio_ && typeof Audio_.preloadSE === 'function' && Audio_.isEnabled && Audio_.isEnabled()) { srcs.forEach((f) => Audio_.preloadSE(f)); return true; } } catch (_) { return false; } return false; };
-  return { enter, leave, scene, sceneAfterOnce, bgm, keep, se, sfx, seFile, seFileHandle, synthOut, preloadFiles, isActive: () => active };
+  return { enter, leave, scene, sceneAfterOnce, bgm, keep, se, sfx, seFile, seFileHandle, synthOut, preloadFiles, newSe, isActive: () => active };
 })();
 
 // モンサクの画面の内側(育成中・修行・大会・引退など)で使う入り口。sceneId が替わるたびに場面の曲と効果音を鳴らすだけで、

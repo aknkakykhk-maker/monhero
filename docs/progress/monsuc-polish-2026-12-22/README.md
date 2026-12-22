@@ -9,10 +9,10 @@
 3. 合体の円盤の絵の小さい写し(128KB)は、ギシキくんの枝 `claude/temple-refresh-d-20261222`(ed28cdcc)に入った。その部品で動かして確かめ済み: 1回目に読む背景と円盤の絵は 本番 431KB → 392KB(部屋が読む広場137KBを含む。演出だけなら255KB)、いちばん長いコマ 33ミリ秒(3回とも) / 回す部品がギシキくんの枝 `claude/temple-refresh-d-20261222` から main に入ったら、実物で撮り直す
 4. 入口の部屋を木にする(#10483 が main に入ってから。配置と中身はトビラくんのまま。木にする所: `.v-hm-refresh-action`・`.v-hm-new`・`.v-hm-tile`・`.v-scene.hm` のふち。下の共通メニューは触らない)。その時、飾りのモンスターを小さい写しにして、マスモンの画面と一覧を本番以下の重さにする(いま 約130〜160KB 重い)
 5. M/B管理から開いたマスモンの画面は石にする(イッシンくんと、根の `data-msx-wood` の有無で分ける案)
-7. **モンサクの新しい効果音**(オンガクくん・社長の返事待ち。OK が出たら入れるのは私): 枝 `claude/ex-se-samples`・`a067eca8a6` の `tools/art-sources/ex-se/se-su-*.mp3`。割り当てと時刻は、同じ枝の `docs/progress/se-renewal-2026-12-22/README.md` の「モンサク」
-   - `SUCCESS_SFX`(`data/success-sounds.js`)に `file` の欄を足し、あればファイルで、無ければ今までどおり鳴らす。とばした時は 0.12秒で小さくして止める(`Audio_.fgPlaySeFile` が返す `stop(秒)`)
-   - 合体は2本: `se-su-fuse-spin`(回り始めと同時)・`se-su-fuse-light`(光の柱と同時。現れる音も入っているので `awKira` は外す)
-   - 友情タッグと大成功(`56-monsuc-trainfx.jsx`・`56-monsuc-actcrew.jsx`)は、ソダテくんへ声をかけてから触る
+7. **モンサクの新しい効果音**(社長 OK 12/22。窓口: 大型アプデと一緒=印 `monsucBeta4` が入の時だけ)。この枝に入れてある
+   - 入れた物: 意味ごとの24種(`data/success-sounds.js` の `SUCCESS_SFX_FILE`)と、合体の2本(`56-monsuc-fusefx.jsx`)。印は `monsucNewSe` か `monsucBeta4`。見本では `window.__MSX_NEWSE = true`
+   - まだの物: 友情タッグと大成功(`se-su-tag`・`tagfin`・`burst`・`bond`。ソダテくんの #10541 が main に入ってから `MSX_TFX_SE`・`actTag` の行を替える。元は枝 `claude/ex-se-samples`・`051cb17f33`)/ 当たる・ガード・回復・会心・斬る(`se-bt2-*` をジンくんが本体に入れてから、同じファイルを指す)
+   - 大型アプデの更新履歴とヘルプの文を用意する(窓口の依頼)
 6. β4 の中身が決まったら、試合の前と試合中の画面。公開の時は、更新履歴とヘルプの文を窓口に見てもらう。実機は未確認
 
 ## いま(見本9)— モンサクに入ってから出るまでを全部木に

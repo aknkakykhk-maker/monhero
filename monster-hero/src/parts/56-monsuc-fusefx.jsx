@@ -6,6 +6,10 @@
 //   その部品がまだ無い版では、下の CSS だけの形(小さな円盤石)で出る
 const MSX_FZ_STEPS = Object.freeze([1200, 1500, 900]); // 0→1・1→2・2→3 に替わるまでのミリ秒
 const MSX_FZ_SPIN = Object.freeze({ steps: Object.freeze([1200, 1980, 420]), ms: 1910, turns: 9, burst: 1350 }); // 回り始めて急に止まるまで 1910 + 静まる 70 → 柱。burst = 柱とかけらが消えるまで
+// 合体の音(2026-12-22 社長「この音で入れる」・印 monsucNewSe / monsucBeta4 が入の時)。SPIN = 回る → 静まる / LIGHT = 光の柱から(現れる音も入っている)
+const MSX_FZ_SND = Object.freeze({ spin: 'audio/se-su-fuse-spin.mp3', light: 'audio/se-su-fuse-light.mp3' });
+const msxFzNewSe = () => typeof SuccessSound !== 'undefined' && typeof SuccessSound.newSe === 'function' && SuccessSound.newSe();
+const msxFzHold = (src) => { let h = null; let off = false; SuccessSound.seFileHandle(src).then((x) => { h = x; if (off && x) x.stop(0.12); }).catch(() => {}); return () => { off = true; if (h) h.stop(0.12); }; }; // 返るのは、0.12秒で小さくして止める手
 const msxFzCanSpin = () => typeof riteSpinDiscMount === 'function' && typeof riteBurstLight === 'function' && typeof riteBurstStones === 'function' && typeof riteBurstShards === 'function';
 const MSX_FZ_CSS = `
 .fz{position:fixed;inset:0;z-index:95;overflow:hidden;background:#0b0705;color:#fff;isolation:isolate}
@@ -54,6 +58,7 @@ const msxFzMake = (size) => { const box = document.createElement('div'); ['rim',
 const msxFzPrepare = (child) => {
   [MSX_FZ_BG, monsucFuseImg(child)].forEach((u) => { if (u) { const i = new Image(); i.src = u; if (i.decode) i.decode().catch(() => {}); } });
   if (monsucFuseCalm() || !msxFzCanSpin()) return;
+  if (msxFzNewSe()) SuccessSound.preloadFiles([MSX_FZ_SND.spin, MSX_FZ_SND.light]);
   const size = msxFzSize(); if (msxFzReady && msxFzReady.size === size) return;
   msxFzDrop(); msxFzReady = msxFzMake(size); msxFzReady.disc.catch(() => {});
 };
@@ -61,7 +66,7 @@ function MsxFuseFx({ a, b, child, childName, onDone }) {
   const calm = monsucFuseCalm();
   const [st, setSt] = React.useState(0);
   const [spin, setSpin] = React.useState(() => !calm && msxFzCanSpin()); // 円盤を描けない端末では、小さな円盤石の形へ戻す
-  const box = React.useRef(null); const back = React.useRef(null); const front = React.useRef(null); const disc = React.useRef(null); const chip = React.useRef(null); const quiet = React.useRef([]);
+  const box = React.useRef(null); const back = React.useRef(null); const front = React.useRef(null); const disc = React.useRef(null); const chip = React.useRef(null); const quiet = React.useRef([]); const lit = React.useRef(false); // lit = 光の柱の新しい音を鳴らした(現れる音も入っているので、きらめきを重ねない)
   const size = React.useMemo(msxFzSize, []);
   React.useEffect(() => { // 円盤を作る。離れる時に絵のメモリを返す
     if (!spin) return undefined;
@@ -77,12 +82,12 @@ function MsxFuseFx({ a, b, child, childName, onDone }) {
     const snd = (list) => { if (typeof riteSounds === 'function') { const f = riteSounds(list); quiet.current.push(f); return f; } return null; };
     let raf = 0; let t0 = 0;
     if (st === 1) {
-      const off = snd([[0, 'audio/se-raid-charge.mp3'], [1150, 'audio/se-ms-big-rise.mp3', 1900]]); // 上がる音の山(鳴らして 320ms 後)を、いちばん速く回る所(1.3〜1.8秒)に合わせる
+      const off = msxFzNewSe() ? msxFzHold(MSX_FZ_SND.spin) : snd([[0, 'audio/se-raid-charge.mp3'], [1150, 'audio/se-ms-big-rise.mp3', 1900]]); // 上がる音の山(鳴らして 320ms 後)を、いちばん速く回る所(1.3〜1.8秒)に合わせる
       const step = (now) => { if (!t0) t0 = now; const p = Math.min(1, (now - t0) / MSX_FZ_SPIN.ms); if (disc.current) disc.current.run(p, Math.min(1, p * 2.2)); if (p < 1) raf = requestAnimationFrame(step); };
       raf = requestAnimationFrame(step);
       return () => { cancelAnimationFrame(raf); if (off) off(); };
     }
-    snd([[0, 'audio/se-raid-boom.mp3'], [0, 'audio/se-ms-magic-l.mp3']]);
+    if (msxFzNewSe()) { lit.current = true; quiet.current.push(msxFzHold(MSX_FZ_SND.light)); } else snd([[0, 'audio/se-raid-boom.mp3'], [0, 'audio/se-ms-magic-l.mp3']]);
     const W = window.innerWidth; const H = window.innerHeight; const px = Math.min(1.5, window.devicePixelRatio || 1); const cs = [back.current, front.current].map((c) => { c.width = Math.round(W * px); c.height = Math.round(H * px); const x = c.getContext('2d'); x.scale(px, px); return x; });
     const o = { X: W / 2, Y: H * 0.44, R: size / 2, feet: H * 0.76, c0: '#fff0b4', col: (i) => (i % 3 ? '#ffb52e' : '#fff6d8'), tier: 1 };
     let live = true; // 次の段(現れる)へ進んでも、柱とかけらは最後まで出す。部品が消えたら止める
@@ -95,7 +100,7 @@ function MsxFuseFx({ a, b, child, childName, onDone }) {
     const id = setTimeout(() => setSt((n) => Math.min(3, n + 1)), calm ? 400 : (spin ? MSX_FZ_SPIN.steps : MSX_FZ_STEPS)[st]);
     return () => clearTimeout(id);
   }, [st, spin]);
-  if (typeof msxUseTimedSe === 'function') msxUseTimedSe(spin && typeof riteSounds === 'function' && st < 3 ? [] : st === 1 ? [['awQi', 0]] : st === 2 ? [['awFlash', calm ? 0 : 320]] : st === 3 && !calm ? [['awKira', 0]] : [], [st]);
+  if (typeof msxUseTimedSe === 'function') msxUseTimedSe((spin && st < 3 && (msxFzNewSe() || typeof riteSounds === 'function')) || (st === 3 && lit.current) ? [] : st === 1 ? [['awQi', 0]] : st === 2 ? [['awFlash', calm ? 0 : 320]] : st === 3 && !calm ? [['awKira', 0]] : [], [st]);
   const stone = typeof DISC_STONE_BASE === 'string' ? DISC_STONE_BASE : 'images/disc-icons/disc-stone-base.PNG';
   const mon = (sp, k) => <div className={`fz-m ${k}`}><img src={monsucFuseImg(sp)} alt=""/><img className="wh" src={monsucFuseImg(sp)} alt=""/></div>;
   return (
