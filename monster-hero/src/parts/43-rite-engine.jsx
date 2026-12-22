@@ -152,7 +152,7 @@ const riteDiscLayers = async (img, { F: want, tone, rainbow = false, face, blur,
   return lit;
 };
 // モンスターの白い影を1枚に焼く(filter を毎コマ計算させない)。canvas を箱いっぱいに置き、足元をそろえる
-const riteWhite = async (canvas, src, w, h) => { const im = await riteImage(src), k = Math.min(w / im.naturalWidth, h / im.naturalHeight), iw = im.naturalWidth * k, ih = im.naturalHeight * k, q = Math.min(1.5, window.devicePixelRatio || 1); canvas.width = Math.round(w * q); canvas.height = Math.round(h * q); const x = canvas.getContext('2d'); x.setTransform(q, 0, 0, q, 0, 0); x.imageSmoothingQuality = 'high'; x.drawImage(im, (w - iw) / 2, h - ih, iw, ih); x.globalCompositeOperation = 'source-in'; x.fillStyle = '#fff'; x.fillRect(0, 0, w, h); };
+const riteWhite = async (canvas, src, w, h) => { const im = await riteImage(src), k = Math.min(w / im.naturalWidth, h / im.naturalHeight), iw = im.naturalWidth * k, ih = im.naturalHeight * k, q = Math.min(1.5, window.devicePixelRatio || 1); canvas.width = Math.max(1, Math.round(iw * q)); canvas.height = Math.max(1, Math.round(ih * q)); const x = canvas.getContext('2d'); x.setTransform(q, 0, 0, q, 0, 0); x.imageSmoothingQuality = 'high'; x.drawImage(im, 0, 0, iw, ih); x.globalCompositeOperation = 'source-in'; x.fillStyle = '#fff'; x.fillRect(0, 0, w, h); };
 // 正面のまま回して止める円盤。box の中の data-disc="rim|face|blur|sheen|glow" を動かす。
 //   run(p) … p = 0〜1 の進み。easing='stop'(速く始まり、減速して止まる)/ 'rise'(ゆっくり → 加速 → 急に止まる)。どちらも必ず元の向きで止まる
 const riteSpinDiscMount = async (box, { size, tone = 'blue', turns = 3, easing = 'stop' }) => {
@@ -229,9 +229,10 @@ const riteDiscMount = async (host, { W, H, tier: rank = 0, bottom = 236, top = 0
   const chip = riteCanvas(64); chip.getContext('2d').drawImage(img, D.cx - 60, D.cy + 90, 90, 90, 0, 0, 64, 64); img.src = '';
   glow.width = glow.height = F; const gx = glow.getContext('2d'), DP = 1; for (const c of [back, front]) { c.width = Math.round(W * DP); c.height = Math.round(H * DP); }
   for (const c of cams) c.style.transformOrigin = `${X}px ${Y}px`;
-  for (const m of [...mons, ...host.querySelectorAll('[data-rite="sub"],[data-rite="aura-from"],[data-rite="aura-to"]')]) put(m, X - mh * .6, feet - mh, mh * 1.2, mh);
-  const whites = [...host.querySelectorAll('canvas[data-white]')]; await Promise.all(whites.map((c) => { const body = c.parentElement.previousElementSibling, art2 = body && body.querySelector('[style*="transform"]'); if (art2) c.style.transform = art2.style.transform; return riteWhite( // 絵ごとの大きさの調整(DyedMonsterImage)を、白い影にも写す
-    c, c.getAttribute('data-white'), mh * 1.2, mh).catch(() => {}); })); put(shade, X - mh * .42, feet - mh * .07, mh * .84, mh * .13);
+  // 立ち絵の枠は正方形(絵の真ん中をそろえる値が、正方形の枠を前提にしている)。オーラの枠だけ横を1.2倍に取る
+  for (const m of [...mons, ...host.querySelectorAll('[data-rite="sub"]')]) put(m, X - mh * .5, feet - mh, mh, mh); for (const m of host.querySelectorAll('[data-rite="aura-from"],[data-rite="aura-to"]')) put(m, X - mh * .6, feet - mh, mh * 1.2, mh);
+  const whites = [...host.querySelectorAll('canvas[data-white]')]; await Promise.all(whites.map((c) => { const body = c.parentElement.previousElementSibling, own = body && body.matches('img'), art2 = own ? body : body && body.firstElementChild; if (art2) for (const key of ['translate', 'scale', 'objectPosition', ...(own ? [] : ['transform'])]) if (art2.style[key]) c.style[key] = art2.style[key]; return riteWhite( // 絵ごとの大きさ・真ん中の調整(DyedMonsterImage・monsterArtStyle)を、白い影にも写す
+    c, c.getAttribute('data-white'), mh, mh).catch(() => {}); })); put(shade, X - mh * .42, feet - mh * .07, mh * .84, mh * .13);
   const [c0, cA] = tone, sub = el('sub'), subs = [...host.querySelectorAll('[data-rite="sub"]')], auraFrom = el('aura-from'), auraTo = el('aura-to'), star = el('star'), word = el('word'), col = (i) => tier === 2 ? RITE_RAINBOW[i % 5] : i % 3 ? cA : c0, xb = back.getContext('2d'), xf = front.getContext('2d');
   // 回る量: 加速(x^2.4)→ 最高速のまま → 急に止まる。速さが途切れないようにつなぎ、最後はちょうど元の向きで止まる
   const turns = (kind === 'reincarnate' ? -4 : RITE_SPIN.turns + (kind === 'disc' && tier === 2 ? 5 : 0)), Ta = T.up * RITE_SPIN.grow, Tc = T.up - Ta, Ts = RITE_SPIN.stop, Vm = 1 / (Ta / 3.4 + Tc + Ts * .45);

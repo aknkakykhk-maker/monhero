@@ -51,7 +51,7 @@ const RefreshDiscRite = ({ masu, base, onClose, born = null, again = false }) =>
       <div data-rite="dim"/><div data-rite="foot"/>
       <div data-rite="cam2">{layer('sheen')}{layer('glow')}</div>
       {layer('back')}<div data-rite="shade"/>
-      <img data-rite="mon" src={art} alt="" draggable={false}/><div data-rite="mon" aria-hidden="true"><canvas data-white={art}/></div>
+      <img data-rite="mon" src={art} alt="" style={monsterArtStyle(art, undefined, 'object-contain')} draggable={false}/><div data-rite="mon" aria-hidden="true"><canvas data-white={art}/></div>
       {layer('front')}<div data-rite="flash"/>
       <div data-rite="result" className="mh-rite-result">
         <div className="mh-rite-name"><b>{masu.name}</b><span>誕生！</span></div>

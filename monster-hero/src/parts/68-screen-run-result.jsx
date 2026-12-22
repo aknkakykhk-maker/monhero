@@ -502,7 +502,7 @@ function MasuRegisterModal({
     <div data-masu-register className="fixed inset-0 flex items-center justify-center p-6" style={{position:'fixed',inset:0,paddingTop:'max(24px, env(safe-area-inset-top))',paddingBottom:'max(24px, env(safe-area-inset-bottom))',backgroundColor:'rgba(0,0,0,0.92)',zIndex:90000}}>
       <div className="bg-slate-900 border-2 border-pink-500 rounded-3xl p-6 w-full max-w-sm flex flex-col gap-4 shadow-2xl">
         <div className="text-center">
-          {homeRefreshOn()?<div data-masu-register-art><img src={mainHero?.imgUrl||mainHero?.iconUrl} alt="" draggable={false}/></div>:<div className="text-4xl mb-2">🐾</div>}
+          {homeRefreshOn()?<div data-masu-register-art><img src={mainHero?.imgUrl||mainHero?.iconUrl} alt="" style={monsterArtStyle(mainHero?.imgUrl||mainHero?.iconUrl, undefined, 'object-contain')} draggable={false}/></div>:<div className="text-4xl mb-2">🐾</div>}
           <h3 className="text-lg font-black text-white">マスモンとして登録</h3>
           <div className="text-[10px] text-slate-400 mt-1">{homeRefreshOn()?jaWrap('絆レベルと強化ポイントを引き継ぎます'):'名前を付けて保存すると、今回得た絆レベル・強化ポイントが引き継がれます。同じ種でも違う名前で複数登録できます。'}</div>
         </div>
