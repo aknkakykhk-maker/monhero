@@ -180,6 +180,7 @@
 | bundle-9-1222 | マージ係8 | claude/bundle-9-1222 | e2225ec9b9c1d18d710d3ca79046ecd76ce93386 | 2026-12-22 21:10 | 2026-12-22 22:44 | 取下げ | [#10563](https://github.com/aknkakykhk-maker/monhero/pull/10563) | 9組: #10556+8組の分。#10545 は抜いた。CI 待ち【22:44 マージ係8: #10567 に置き換え】 |
 | beat-view-sky-only-20261222-ochinai | オチナイくん2(クロード・ビート部) | claude/beat-view-sky-only-1222 | d6ce7d6c359feb017de5996488a8b7ebff6f243b | 2026-12-22 22:02 | 2026-12-22 22:25 | 準備済み | [#10564](https://github.com/aknkakykhk-maker/monhero/pull/10564) | 月蝕の道の傾きと視点演出を空中ノーツのある譜面だけに・CHAIN SLIDE では動かさない。社長「公開する」済み(写真2組)・手元465本OK・ミハリ要らない・CIは回っている途中(緑を確かめてから) |
 | bundle-10-1222 | マージ係8 | claude/bundle-10-1222 | 4957ce33931391e87a089fe57c90197d18b2f7b0 | 2026-12-22 22:44 | 2026-12-22 22:50 | 処理中 | [#10567](https://github.com/aknkakykhk-maker/monhero/pull/10567) | 10組。CI 待ち【22:50 マージ係8: ぽっけの素材3枚(main 40930acb)を取り込んで出し直し】 |
+| beat-listen-time-20261222-ochinai | オチナイくん2(クロード・ビート部) | claude/beat-listen-time-overlap-1222 | c2c343179f0165dc29d7b2884982d703b712d574 | 2026-12-22 23:55 | 2026-12-22 23:55 | 準備済み | [#10570](https://github.com/aknkakykhk-maker/monhero/pull/10570) | 鑑賞の横画面で残り時間が左上のマスモンに重なるのを直す。社長「この形で公開する」・手元457本OK・ミハリ要らない・CIは回っている途中(緑を確かめてから) |
 
 ## 12月22日朝の切り替えに備えた控え（コーデックス12）
 
