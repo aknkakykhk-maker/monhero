@@ -1056,7 +1056,7 @@ const COMPENSATION_GIFTS = [
   {
     id: 'gift_compensation_20261222_dye_density',
     title: 'お詫びのしるし',
-    description: '染色の濃さを見直し、すでに染めているモンスターの色も前より濃く見えるようになりました。染めなおしにお使いください。急に見た目が変わり、ご迷惑をおかけしました。',
+    description: '染色の濃さを見直し、すでに染めているモンスターの色も前より濃く見えるようになりました。染めなおしにお使いください。急に見た目が変わり、申し訳ありません。',
     rewards: [
       { type:'dyeMock', amount:5 },
     ],
