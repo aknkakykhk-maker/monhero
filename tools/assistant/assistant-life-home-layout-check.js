@@ -56,6 +56,8 @@ const LONG = 'トーナメントでも総当たりでもいいし、来られな
       await page.addInitScript(quietBootSeed());
       await page.addInitScript(updateNoticeSeed());
       await page.addInitScript(oneTimeNoticeSeed());
+      // 刷新した新しいホームで見るとき(HOME_REFRESH=1。tools/ui/home-refresh-life-layout-check.js が入れる)
+      if (process.env.HOME_REFRESH === '1') await page.addInitScript(() => localStorage.setItem('mh_home_refresh_preview_proto', '1'));
       await page.addInitScript(seed, { storyIds: STORY_IDS, introKeys: INTRO_KEYS, life: true });
       // 2026-11-27 r1126-073 から HOME の吹き出しは「切」(顔だけ)が既定。長い吹き出しとドックの重なりを見るので「入」を選んだ人にする(tools/home-layout-check.js と同じ)
       await page.addInitScript(() => { if (localStorage.getItem('mh_home_assistant_comment_v1') === null) localStorage.setItem('mh_home_assistant_comment_v1', 'true'); });

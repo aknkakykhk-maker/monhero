@@ -64,7 +64,7 @@ const dockShapeChecks = (label, cards) => {
   check(`  ${label}入口の名前の字は 10.5px 以上`, cards.length >= 7 && cards.every(c => c.fs >= 10.5), cards.map(c => `${c.k}:${c.fs}px`).join(' / '));
 };
 
-// 広場刷新(2026-12-22 作り直し): 上は1枚の帯、遊びは同じ大きさの看板3枚、その下に横長2枚。未変更の旧HOMEには元の等寸・丸絵検査を使う。
+// 広場刷新(2026-12-22): 上は1枚の帯、下は額縁の入口(モンサクが大きい)・左に事件簿とカード・右にミッションとギフト。未変更の旧HOMEには元の等寸・丸絵検査を使う。
 async function checkCurrentHomeShape(page,label) {
   const real=await page.evaluate(() => {
     const root=document.querySelector('main.mh-home-refresh');if(!root)return null;
@@ -74,8 +74,8 @@ async function checkCurrentHomeShape(page,label) {
     const header=r('.mh-hr-header'),horizon=r('[data-quick-anywhere-slot]'),clock=r('[data-home-top-clock] .mh-tod-clock');
     const background=$('.mh-home-background img.mh-home-main'),picture=background?.parentElement,scene=root.getBoundingClientRect(), img=background?.getBoundingClientRect(),style=background&&getComputedStyle(background);
     const taps=[rhythm,battle,...(success?[success]:[]),caseBox,card,mission,gift].filter(Boolean);
-    const caption=[...root.querySelectorAll('.mh-hr-logo,.mh-hr-name small,.mh-hr-name [data-hr-sub],.mh-hr-strip-name b,.mh-hr-strip-name small,.mh-hr-reward span')].filter(el=>el.getClientRects().length).map(el=>{
-      const frame=el.closest('button').getBoundingClientRect(), range=new Range();range.selectNodeContents(el);const q=range.getBoundingClientRect();return {text:el.textContent,inside:q.left>=frame.left-1&&q.right<=frame.right+1&&q.bottom<=frame.bottom+1,font:parseFloat(getComputedStyle(el).fontSize)};
+    const caption=[...root.querySelectorAll('.mh-hr-sign-name b,.mh-hr-sign-name small,.mh-hr-reward span')].filter(el=>el.getClientRects().length).map(el=>{
+      const frame=el.closest('button').getBoundingClientRect(), range=new Range();range.selectNodeContents(el);const q=range.getBoundingClientRect();return {text:el.textContent,inside:q.left>=frame.left-1&&q.right<=frame.right+1&&q.bottom<=frame.bottom+1,font:parseFloat(getComputedStyle(el).fontSize),min:el.tagName==='SMALL'?10:10.5};
     });
     const tabs=[...root.querySelectorAll('nav[data-home-refresh-nav] button')].map(el=>({id:el.dataset.homeRefreshDestination,current:el.getAttribute('aria-current'),height:el.getBoundingClientRect().height}));
     // 見えていても、上に別の枠がかぶさっていれば押せない(横画面でミッションの札が見出しの透明な枠に覆われていた)。まんなかを実際に当てて確かめる
@@ -94,13 +94,13 @@ async function checkCurrentHomeShape(page,label) {
       covered,bandShort,raidHit,
       art:!!background&&background.naturalWidth>0&&picture.classList.contains(expected)&&style.objectFit==='cover'&&style.objectPosition==='50% 50%'&&Math.abs(img.width-scene.width)<=1&&Math.abs(img.height-scene.height)<=1,
       artDetail:[expected,background?.getAttribute('src'),style?.objectFit,style?.objectPosition],
-      size:!!rhythm&&!!battle&&Math.abs(rhythm.bottom-battle.bottom)<=2&&Math.abs(rhythm.width-battle.width)<=2&&Math.abs(rhythm.height-battle.height)<=2&&(!success||(Math.abs(success.width-rhythm.width)<=2&&Math.abs(success.height-rhythm.height)<=2&&Math.abs(success.bottom-battle.bottom)<=2)),
-      left:!caseBox||(caseBox.top>=rhythm.bottom+3&&Math.abs(caseBox.left-rhythm.left)<=2&&(!card||(Math.abs(caseBox.top-card.top)<=1&&Math.abs(caseBox.width-card.width)<=2&&caseBox.right+3<=card.left&&Math.abs(card.right-(success||battle).right)<=2))),
-      right:!!mission&&!!gift&&(mission.bottom+3<=gift.top||mission.right+3<=gift.left)&&[mission,gift].every(e=>e.top>=header.bottom-1),
-      before:!!rhythm&&!!gift&&[mission,gift].every(e=>e.bottom<=rhythm.top+1||e.right<=rhythm.left+1),
+      size:!!rhythm&&!!battle&&Math.abs(rhythm.bottom-battle.bottom)<=2&&Math.abs(rhythm.width-battle.width)<=2&&(!success||(success.width>=rhythm.width*1.2&&success.height>rhythm.height&&Math.abs(success.bottom-battle.bottom)<=2)),
+      left:!caseBox||(Math.abs(caseBox.left-rhythm.left)<=2&&(!card||(Math.abs(caseBox.left-card.left)<=1&&caseBox.bottom+3<=card.top)||(Math.abs(caseBox.top-card.top)<=1&&caseBox.right+3<=card.left))),
+      right:!!mission&&!!gift&&(mission.bottom+3<=gift.top||mission.right+3<=gift.left)&&[mission,gift].every(e=>e.top>=header.bottom-1&&e.left>(card||caseBox||rhythm).right),
+      before:!!rhythm&&!!gift&&Math.max(gift.bottom,mission.bottom,card?.bottom??caseBox?.bottom??0)<=rhythm.top+1,
       footer:!!board&&!!nav&&board.bottom<=nav.top+1,
       touches:taps.length>=5&&taps.every(e=>e.height>=44&&e.width>=44&&e.left>=scene.left-1&&e.right<=scene.right+1)&&tabs.length===5&&tabs.every(t=>t.height>=44),
-      caption:caption.length>=7&&caption.every(c=>c.inside&&c.font>=10.5), captions:caption.filter(c=>!c.inside||c.font<10.5).map(c=>`${c.text} ${c.font}`).join(' / '),
+      caption:caption.length>=7&&caption.every(c=>c.inside&&c.font>=c.min), captions:caption.filter(c=>!c.inside||c.font<c.min).map(c=>`${c.text} ${c.font}`).join(' / '),
       tabs:tabs.map(t=>t.id).join(',')==='manage,market,home,temple,life'&&tabs.filter(t=>t.current==='page').map(t=>t.id).join(',')==='home',
       clock:!!horizon&&horizon.top>=header.bottom-3&&(!clock||(Math.abs(clock.top-header.bottom)<=4&&(horizon.top>=clock.bottom-1||horizon.left>=clock.right-1))),
     };
@@ -108,8 +108,8 @@ async function checkCurrentHomeShape(page,label) {
   if(process.env.HOME_REFRESH==='1')check(`  ${label}新しいホームが出ている`,!!real);
   if(!real){dockShapeChecks(label,await page.evaluate(DOCK_READ));return;}
   check(`  ${label}現行の背景絵・中央の画角・描画範囲`,real.art,real.artDetail.join(' / '));
-  check(`  ${label}遊びの3枚は同じ大きさで下端がそろう`,real.size);
-  check(`  ${label}事件簿とカードは3枚の下に同じ大きさで並び、ミッションとギフトは3枚にも上の帯にもかからない`,real.left&&real.right&&real.before);
+  check(`  ${label}遊びの入口は下端がそろい、モンサクが出ていれば大きい`,real.size);
+  check(`  ${label}左に事件簿とカード、右にミッションとギフトが並び、遊びの入口にも上の帯にもかからない`,real.left&&real.right&&real.before);
   check(`  ${label}広場の入口・共通タブに44pxの操作域、札の字が収まる`,real.footer&&real.touches&&real.caption,real.captions);
   check(`  ${label}見えている札・共通タブは全部押せる(上に何もかぶらない)`,!real.covered.length,real.covered.join(' / '));
   check(`  ${label}イベントの札が潰れていない(高さ44px以上)`,!real.bandShort.length,real.bandShort.join(' / '));
