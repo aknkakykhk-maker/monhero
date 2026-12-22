@@ -34,7 +34,7 @@ function SkipPickScreen({
           {slotLabels.map((sl,idx)=>{const mon=slotMons[idx];return(
             <button key={sl} disabled={!mon} onClick={()=>skipClearSlot(idx)} className={`rounded-2xl border-2 p-1.5 flex flex-col items-center gap-1 ${mon?'border-teal-400 bg-teal-950/50 active:scale-95':'border-dashed border-slate-700 bg-slate-900/50'}`}>
               <span className={`text-[7px] font-black uppercase ${idx===0?'text-amber-300':'text-slate-400'}`}>{sl}</span>
-              <div className="w-10 h-10 rounded-full overflow-hidden border border-white/10 flex items-center justify-center bg-black/30">{mon?(mon.imgUrl?<DyedMonsterImage baseId={mon.id} src={mon.imgUrl} alt={mon.name} masuColors={mon.colors} className="w-full h-full object-contain"/>:<span className="text-lg">{mon.emoji}</span>):<span className="text-slate-600 text-lg">＋</span>}</div>
+              <div className="w-10 h-10 rounded-full overflow-hidden border border-white/10 flex items-center justify-center bg-black/30">{mon?(mon.imgUrl?<DyedMonsterImage artRoom={1} baseId={mon.id} src={mon.imgUrl} alt={mon.name} masuColors={mon.colors} className="w-full h-full object-contain"/>:<span className="text-lg">{mon.emoji}</span>):<span className="text-slate-600 text-lg">＋</span>}</div>
               <span className="text-[8px] font-black text-white truncate w-full text-center">{mon?mon.name:'未選択'}</span>
             </button>);})}
         </div>
@@ -49,7 +49,7 @@ function SkipPickScreen({
         <div className="grid grid-cols-3 gap-2 pb-4">
           {list.map(mon=>{const used=chosenKeys.has(skipMonKey(mon)); const full=chosen.length>=4; return(
             <button key={skipMonKey(mon)} disabled={used||full} onClick={()=>skipPickMon(mon)} className={`rounded-2xl border-2 p-2 flex flex-col items-center gap-1 ${used?'border-teal-500 bg-teal-950/40 opacity-50':'border-slate-800 bg-slate-900 active:scale-95'} disabled:opacity-40`}>
-              <div className="w-12 h-12 rounded-full overflow-hidden border border-white/10 flex items-center justify-center bg-black/30">{mon.imgUrl?<DyedMonsterImage baseId={mon.id} src={mon.imgUrl} alt={mon.name} masuColors={mon.colors} className="w-full h-full object-contain"/>:<span className="text-2xl">{mon.emoji}</span>}</div>
+              <div className="w-12 h-12 rounded-full overflow-hidden border border-white/10 flex items-center justify-center bg-black/30">{mon.imgUrl?<DyedMonsterImage artRoom={1} baseId={mon.id} src={mon.imgUrl} alt={mon.name} masuColors={mon.colors} className="w-full h-full object-contain"/>:<span className="text-2xl">{mon.emoji}</span>}</div>
               <div className="text-[9px] font-black text-white truncate w-full text-center">{mon.name}</div>
               <div className="text-[7px] font-black">{mon.masuId?<span className="text-pink-300">絆Lv.{getMasuBondLevel(mon.masuId).level}</span>:<span className="text-slate-500">マスモン未登録</span>}</div>
             </button>);})}
@@ -105,7 +105,7 @@ function SkipResultScreen({
           <h2 className="text-2xl font-black italic text-white mt-1">{DIFFICULTY_SETTINGS[skipResult.difficulty]?.label} 突破！</h2>
           <div className="text-[10px] text-slate-400 font-bold mt-1">{skipResult.itemName} を{skipResult.count||1}枚使いました（残り {ownedItems[skipResult.itemId]||0}枚）</div>
           <div className="mt-3 flex items-center justify-center gap-2">
-            <div className="w-16 h-16 rounded-full overflow-hidden border-2 border-teal-400 flex items-center justify-center bg-black/40">{skipResult.heroImgUrl?<DyedMonsterImage baseId={skipResult.heroBaseId} src={skipResult.heroImgUrl} alt={skipResult.heroName} masuColors={skipResult.heroColors} className="w-full h-full object-contain"/>:<span className="text-3xl">{skipResult.heroEmoji}</span>}</div>
+            <div className="w-16 h-16 rounded-full overflow-hidden border-2 border-teal-400 flex items-center justify-center bg-black/40">{skipResult.heroImgUrl?<DyedMonsterImage artRoom={1} baseId={skipResult.heroBaseId} src={skipResult.heroImgUrl} alt={skipResult.heroName} masuColors={skipResult.heroColors} className="w-full h-full object-contain"/>:<span className="text-3xl">{skipResult.heroEmoji}</span>}</div>
             <div className="text-left"><div className="text-[9px] text-slate-500 font-black uppercase">勇者モン</div><div className="text-sm font-black text-white">{skipResult.heroName}</div></div>
           </div>
         </div>
@@ -215,7 +215,7 @@ function ProMonsterGridPicker({ list, selectedId=null, selectedIds=null, isDisab
         {tag&&<span className={`absolute top-0.5 left-0.5 z-10 rounded-full bg-black/70 px-1 text-[7px] font-black leading-tight ${tag==='★'?'text-amber-300':'text-cyan-300'}`}>{tag}</span>}
         {chosen&&<span className={`absolute top-0.5 right-0.5 z-10 rounded-full p-0.5 ${ac.check}`}><Check size={9} className="text-white"/></span>}
         <div className="w-14 h-14 [@media(max-height:760px)]:w-12 [@media(max-height:760px)]:h-12 rounded-full overflow-hidden bg-black/30 border border-white/10 flex items-center justify-center">
-          {m.imgUrl?<DyedMonsterImage baseId={m.id} src={m.imgUrl} alt="" masuColors={m.colors} className="w-full h-full object-contain"/>:<span className="text-3xl">{m.emoji}</span>}
+          {m.imgUrl?<DyedMonsterImage artRoom={1} baseId={m.id} src={m.imgUrl} alt="" masuColors={m.colors} className="w-full h-full object-contain"/>:<span className="text-3xl">{m.emoji}</span>}
         </div>
         <div className="w-full truncate text-center text-[9px] font-black text-white leading-tight">{m.name}</div>
       </button>
@@ -252,7 +252,7 @@ function ProMonsterGridPicker({ list, selectedId=null, selectedIds=null, isDisab
           ):(<>
             <div className="flex items-center gap-2">
               <div className={`w-12 h-12 shrink-0${detailFolded?' hidden':''} rounded-2xl overflow-hidden bg-black/30 border border-white/10 flex items-center justify-center${header?' [@media(max-height:640px)]:hidden':''}`}>
-                {focus.imgUrl?<DyedMonsterImage baseId={focus.id} src={focus.imgUrl} alt={focus.name} masuColors={focus.colors} className="w-full h-full object-contain"/>:<span className="text-4xl">{focus.emoji}</span>}
+                {focus.imgUrl?<DyedMonsterImage artRoom={1} baseId={focus.id} src={focus.imgUrl} alt={focus.name} masuColors={focus.colors} className="w-full h-full object-contain"/>:<span className="text-4xl">{focus.emoji}</span>}
               </div>
               <div className="min-w-0 flex-1">
                 <div className="flex items-center justify-between gap-2"><b className="truncate text-[14px] text-white leading-tight">{focus.name}</b><span className="ml-auto shrink-0 text-[9px] text-slate-500 font-black">総合力 <b className="text-[12px] text-amber-300 font-mono">{formatMonsterPower(monsterPowerOf(focus))}</b></span>
@@ -321,7 +321,7 @@ function ProPartyPicker({ list, need, initialIds=[], isDisabled, onDone, onDetai
         aria-label={step==='hero'?(m?`${m.name}を勇者モンにする`:'空き'):(m?`${m.name}を枠から外す`:`${i+1}番目の枠に入れるモンスターを選ぶ`)}
         className={`relative flex min-w-0 flex-col items-center rounded-xl border-2 px-0.5 pb-1 pt-0.5 text-center active:scale-95 ${on?'border-indigo-300 bg-indigo-900/40 shadow-[0_0_10px_rgba(165,180,252,.55)]':isHero?'border-amber-300 bg-amber-900/50 shadow-[0_0_10px_rgba(252,211,77,.55)]':m?'border-pink-300/50 bg-slate-900/80':'border-dashed border-white/20 bg-slate-900/40'}`}>
         <span className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-full border border-white/10 bg-black/30 [@media(max-height:760px)]:h-8 [@media(max-height:760px)]:w-8 [@media(max-height:640px)]:h-7 [@media(max-height:640px)]:w-7">
-          {m?(m.imgUrl?<DyedMonsterImage baseId={m.id} src={m.imgUrl} alt="" masuColors={m.colors} className="h-full w-full object-contain"/>:<span className="text-xl">{m.emoji}</span>):<span className={`text-[15px] font-black ${on?'text-indigo-100':'text-slate-600'}`}>+</span>}
+          {m?(m.imgUrl?<DyedMonsterImage artRoom={1} baseId={m.id} src={m.imgUrl} alt="" masuColors={m.colors} className="h-full w-full object-contain"/>:<span className="text-xl">{m.emoji}</span>):<span className={`text-[15px] font-black ${on?'text-indigo-100':'text-slate-600'}`}>+</span>}
         </span>
         {/* 「…」で切らず、枠の幅に合わせて字を縮めて1行に収める(320 で「ここに…」「オボロゲ…」と切れていた。2026-10-27 ジン) */}
         {(()=>{const label=m?m.name:(on?'ここに入る':'空き');return <span className="mt-0.5 w-full whitespace-nowrap overflow-hidden font-black leading-tight text-white [container-type:inline-size]"><span className="block" style={{fontSize:`min(9px, calc(100cqw / ${[...label].length+0.3}))`}}>{label}</span></span>;})()}
@@ -384,7 +384,7 @@ function PickHeroAllyScreen({
   const partyFace=(mon,className='')=>!mon
     ?<span aria-hidden="true" className={`block h-4 w-4 shrink-0 rounded-full border border-dashed border-slate-600 ${className}`}/>
     :<span aria-hidden="true" className={`flex h-4 w-4 shrink-0 items-center justify-center overflow-hidden rounded-full bg-black/40 ${className}`}>
-      {mon.imgUrl?<DyedMonsterImage baseId={mon.id} src={mon.imgUrl} alt="" masuColors={mon.colors} className="h-full w-full object-contain"/>:<span className="text-[10px] leading-none">{mon.emoji}</span>}
+      {mon.imgUrl?<DyedMonsterImage artRoom={1} baseId={mon.id} src={mon.imgUrl} alt="" masuColors={mon.colors} className="h-full w-full object-contain"/>:<span className="text-[10px] leading-none">{mon.emoji}</span>}
     </span>;
   return (
 
@@ -719,7 +719,7 @@ function PickProAlliesScreen({
             {[["勇者モン",mainHero],...Array.from({length:need},(_,i)=>[`供モン${i+1}`,proAllyPool[i]])].map(([label,mon],i)=><div key={label} className="min-h-[58px] rounded-2xl border border-white/10 bg-slate-900/80 px-2 py-1.5 flex items-center gap-2">
               <span className={`w-14 shrink-0 text-[9px] font-black ${i===0?'text-amber-300':'text-pink-300'}`}>{label}</span>
               <button disabled={!mon} onClick={()=>setProAllyDetail(mon)} className="flex-1 min-w-0 flex items-center gap-2 text-left disabled:opacity-50" aria-label={mon?`${mon.name}の詳細を見る`:`${label}は未選択`}>
-                <span className="w-10 h-10 rounded-full bg-black/40 border border-white/10 flex items-center justify-center overflow-hidden shrink-0">{mon?(mon.imgUrl?<img src={mon.imgUrl} alt="" className="w-full h-full object-contain"/>:<span className="text-xl">{mon.emoji}</span>):<span className="text-slate-600">＋</span>}</span>
+                <span className="w-10 h-10 rounded-full bg-black/40 border border-white/10 flex items-center justify-center overflow-hidden shrink-0">{mon?(mon.imgUrl?<img src={mon.imgUrl} style={monsterArtStyle(mon.imgUrl, undefined, "w-full h-full object-contain", 1)} alt="" className="w-full h-full object-contain"/>:<span className="text-xl">{mon.emoji}</span>):<span className="text-slate-600">＋</span>}</span>
                 <span className="min-w-0"><b className="block text-[11px] text-white truncate">{mon?.name||'未選択'}</b>{i===0&&<small className="block text-[8px] text-slate-500">{RANGE_LABELS[initialBattleDistanceRef.current]}距離に配置</small>}</span>
               </button>
               <button onClick={()=>i===0?returnToHero():setProEditingAllyIndex(i-1)} className="min-w-[58px] min-h-[42px] rounded-xl border border-pink-400/50 bg-pink-950/60 text-pink-200 text-[11px] font-black active:scale-95">変更</button>
