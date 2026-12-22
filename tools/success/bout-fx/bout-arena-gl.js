@@ -17,7 +17,7 @@
     T.dust = mk(12, 12, (x) => { const g = x.createRadialGradient(6, 6, 0, 6, 6, 6); g.addColorStop(0, '#ffdf9e'); g.addColorStop(1, 'rgba(255,223,158,0)'); x.fillStyle = g; x.fillRect(0, 0, 12, 12); }); };
   const q = (c, k, x, y, w, h, a = 1) => { if (!T[k] || a <= .004) return; c.globalAlpha = a; c.drawImage(T[k], x, y, w, h); c.globalAlpha = 1; };
   const hop = (t, T0, off, u) => -(Math.sin(Math.PI * fr(t / T0 + off)) ** 2) * u;
-  const draw = (c, t, o) => { const { W, H, G, cam: [cx, cy, z], ch } = o, S = Math.max(W, H), L = (s, f) => { c.save(); c.translate(W / 2 + cx * s, G + cy * s); const k = 1 + (z - 1) * s; c.scale(k, k); c.translate(-S / 2, -S * .8); f(); c.restore(); };
+  const draw = (c, t, o) => { const { W, H, G, cam: [cx, cy, z], ch } = o, S = Math.max(W * 1.12, H * 1.05), L = (s, f) => { c.save(); c.translate(W / 2 + cx * s, G + cy * s); const k = 1 + (z - 1) * s; c.scale(k, k); c.translate(-S / 2, -S * .8); f(); c.restore(); };
     const [p1, p2, u] = [[1500, 1860, .0028], [520, 600, .0028], [400, 460, .008], [400, 460, .008], [420, 420, .015]][ch], hC = S * T.c1.height / 1022;
     // 塗る面積を減らす: 空と闘技場は1枚に焼いてある(床は壁の下に隠れる所を描かない)。炎のにじみは、重ねる面を使わずふつうに描く
     L(1, () => q(c, 'floor', 0, S * .67, S, S * 357 / 1080));
