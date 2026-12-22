@@ -47,6 +47,7 @@ const net = require('net');
 const { spawn, spawnSync } = require('child_process');
 const { buildDepIndex, touchedNames } = require('./run-checks-deps');
 
+const { commonWindowReason, SCREEN_CHECKS } = require('./run-checks-common-window');
 const TOOLS_DIR = __dirname;
 const REPO_ROOT = path.resolve(TOOLS_DIR, '..');
 const SERVER_PORT = 8899;
@@ -488,6 +489,14 @@ function planForChanges(files, areas, wide, limit, depIndex, hunks) {
         if (!reasons.has(x.c) || matched.length < rank.get(x.c)) { reasons.set(x.c, `${token}（${f}）`); rank.set(x.c, matched.length); kind.set(x.c, 'token'); }
       }
     }
+  }
+  // どの画面にも出る窓・共通の部品を変えたら、画面の種類ごとの代表の検査を足す(run-checks-common-window.js・2026-12-22 #10555)。
+  // 長い物もあるので reads に入れて夜だけへは送らず、手元でなく CI で回す
+  const common = commonWindowReason(files, hunks);
+  if (common) for (const [screen, c] of SCREEN_CHECKS) {
+    if (!allChecks.includes(c)) continue;
+    if (!must.has(c)) { reasons.set(c, `${common}。${screen}`); rank.set(c, 0); if (kind.get(c) !== 'self') kind.set(c, 'force'); }
+    must.add(c); reads.add(c);
   }
   if (wide) {
     for (const a of hitAreas) for (const c of areas.get(a) || []) if (!reasons.has(c)) { reasons.set(c, `領域 ${a} を丸ごと（--wide）`); rank.set(c, 9999); kind.set(c, 'wide'); }

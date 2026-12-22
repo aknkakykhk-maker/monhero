@@ -195,5 +195,40 @@ ck('run-checks-deps.js を変えたら、この検査が選ばれる', own);
   ck('必須・保存/ランキング・直したその検査・時間の分からない検査は外さない', rc.nightlyOnly(['check-syntax.js', 'ranking/x-save-browser-check.js', 'x/self-heavy-check.js', 'x/unknown-check.js'], kind, t).length === 0);
 }
 
+// ⑨ どの画面にも出る窓を変えたら、画面の種類ごとの代表の検査も選ばれ、長くても夜へ送られない(2026-12-22 #10555)
+{
+  const cw = require('./run-checks-common-window');
+  const f = 'monster-hero/src/parts/60-app.jsx';
+  const src = fs.readFileSync(path.join(ROOT, f), 'utf8');
+  const lines = src.split('\n');
+  const names = cw.mountedNames(src);
+  ck(`どの画面にも出る窓の名前を、並べる行から読める(${[...names].join('・')})`, ['updateNotice', 'storageTroubleNotice', 'CloudConflictNotice'].every(n => names.has(n)));
+  const gone = cw.SCREEN_CHECKS.map(([, c]) => c).filter(c => !all.includes(c));
+  ck(`画面の代表の検査 ${cw.SCREEN_CHECKS.length}本が在る`, !gone.length, gone.join(', '));
+  const times = JSON.parse(fs.readFileSync(path.join(TOOLS, 'run-checks-times.json'), 'utf8')).times;
+  const missingFor = (file, L, text) => { const p = rc.planForChanges([file], areas, false, 40, idx, new Map([[file, { ranges: [[L, L]], text }]])); const night = new Set(rc.nightlyOnly(p.picked, p.kind, times, p.reads)); return cw.SCREEN_CHECKS.map(([, c]) => c).filter(c => !p.picked.includes(c) || night.has(c)); };
+  const mount = lines.findIndex(l => l.includes('{storageTroubleNotice}')) + 1;
+  const added = missingFor(f, mount, `${lines[mount - 1]}<NewEverywhereNotice/>`);
+  ck('どの画面にも出る窓を足したら、代表の検査が全部回る(#10555 の形)', mount > 0 && !added.length, added.join(', '));
+  const ui = 'monster-hero/src/parts/41-cloud-backup-ui.jsx';
+  const L = fs.readFileSync(path.join(ROOT, ui), 'utf8').split('\n').findIndex(l => /function CloudConflictNotice\b/.test(l)) + 1;
+  const inside = missingFor(ui, L + 1, '  const x = 1;');
+  ck('その窓の中身を変えても、代表の検査が全部回る', L > 0 && !inside.length, inside.join(', '));
+  const reason = (file, at, text) => cw.commonWindowReason([file], new Map([[file, { ranges: [[at, at]], text }]]));
+  ck('HOME の上に出る窓の出し方を変えたときも当てはまる', !!reason(f, 1, "      {bootPhase==='GAME'&&gameState==='HOME'&&onboarded&&someNewGuide&&("));
+  ck('関係のない行では足さない(毎回全部の画面を回さない)', !reason(f, 1, "  const next = gameState === 'HOME' ? 1 : 2;") && !cw.commonWindowReason(['tools/team/lib.js', 'monster-hero/data/help.js'], null));
+}
+
+// ⑩ 2人以上のプレイヤーを開く検査は、プレイヤーごとに保存場所を分ける(tools/mode/separate-players.js・2026-12-22)。
+//    1つの保存場所を使うと「ほかの画面でゲームが進んでいます」の窓がほかの人に出て、ボタンを押せない
+{
+  const ONE_PLAYER = ['mode/rhythm-song-shop-check.js', 'mode/rhythm-song-notice-landscape-check.js', 'mode/rhythm-assistant-session-sheet-check.js', 'mode/rhythm-song-title-fit-check.js']; // 偽の通信は使うが、開くのは1人だけ
+  // 観戦の重さ(フレームの間隔)を測る検査。分けると1台の中で画面どうしが場所を取り合い、込んだ時の測りが揺れる(2026-12-22 に6回ずつ比べて、
+  // 分けない0回・分ける4回が線を超えた)。合格の線は緩めず、この1本だけ1つの保存場所のまま。窓が出て落ちるようになったら、重さの場面を別の検査に分けてから分ける
+  const WEIGHT = ['mode/rhythm-multi-spectate-check.js'];
+  const shared = all.filter(c => { const s = sources.get(c) || ''; return /new BroadcastChannel\(`fake-ws:/.test(s) && !/separatePlayers\(|__relaySend/.test(s) && !ONE_PLAYER.includes(c) && !WEIGHT.includes(c); });
+  ck('マルチの検査は、プレイヤーごとに保存場所を分けている', !shared.length, `browser.newContext( を separatePlayers(browser, に替える: ${shared.join(', ')}`);
+}
+
 console.log(failed ? `\nNG ${failed}件` : '\nすべて OK');
 process.exit(failed ? 1 : 0);
