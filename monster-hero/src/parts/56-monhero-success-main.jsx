@@ -1133,16 +1133,6 @@ function MsxPlay({ run, setRun, onPause, onQuit, callNameOf, bondLvOf, debug, on
       return typeof PlateButton === 'function'
         ? <PlateButton tone="orange" className="go msx-go-plate" disabled={!card || !!arrCut} onClick={goTrain}>{msxTrainName(stat, trainLv)} ▶</PlateButton>
         : <button type="button" className="go" disabled={!card || !!arrCut} onClick={goTrain}>{msxTrainName(stat, trainLv)} ▶</button>; })()}</div>;
-    // 舞台の形の見本(56-monsuc-trainstage.jsx・公開の印 monsucTrainStage は偽)。計算・選び方・決めるボタンは上と同じ物を渡すだけ
-    if (typeof msxTr2On === 'function' && msxTr2On()) {
-      return (<>
-        <MsxTrainStage run={run} s={s} v={v} ev={ev} card={card} stat={stat} pv={pv} SUC={SUC} lvOf={lvOf} failOf={(c, on) => (on && axGo && pv && Number.isFinite(pv.fail) ? pv.fail : c.fail)} onPick={setSel}
-          swipeOn={swipeOn} scrubOn={scrubOn} trail={trail} foot={foot} onBack={() => { setSub('main'); setSel(null); }}
-          arr={typeof MsxArrBar === 'function' && typeof msxArrOn === 'function' && msxArrOn(s) ? <MsxArrBar SUC={SUC} s={s} pick={arrUse} onOpen={() => setArrOpen(true)} onClear={() => setArrPick(null)}/> : null}/>
-        {arrOpen && card && typeof MsxArrSheet === 'function' ? <MsxArrSheet SUC={SUC} s={s} stat={stat} card={card} ctx={ctx} init={arrUse} onOk={(p) => { setArrPick({ stat, ...p }); setArrOpen(false); }} onClose={() => setArrOpen(false)} onClear={() => { setArrPick(null); setArrOpen(false); }}/> : null}
-        {arrCut && typeof MsxArrCutin === 'function' ? <MsxArrCutin s={s} n={arrCut.n} call={arrCut.call} ctx={ctx} onDone={() => { const a = arrCut.a; setArrCut(null); setArrPick(null); doAct(a); }}/> : null}
-      </>);
-    }
   }
   // ---- 休む・遊ぶ・通院を選ぶ(Issue #6807 UI-2: 入口の1タップで即確定せず、選ぶ前に見込みを出し、共通位置の実行ボタンで確定。トレーニングと同じ形) ----
   else if (sub === 'care') {
