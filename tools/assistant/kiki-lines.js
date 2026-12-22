@@ -1,7 +1,8 @@
 // ききの台詞だけを、データとソースの文字列から取り出す(kiki-tone-check.js が使う)。
 //
-// 見つけ方は3つ: ① { who:'kiki', … } / { w:"kiki", … } ② kiki: [ … ]・kiki: { … }・kiki: '…'
+// 見つけ方は4つ: ① { who:'kiki', … } / { w:"kiki", … } ② kiki: [ … ]・kiki: { … }・kiki: '…'
 //              ③ addAssistantLinePack({ assistantId:'kiki', … })
+//              ④ ['kiki', '表情', '台詞'](2人の会話の組)
 // ②③の中にほかの助手の who があれば、その台詞は除く。台詞でない項目(題・場面の説明など)も除く。
 'use strict';
 const NOT_LINE = new Set(['title', 'fxText', 'desc', 'speech', 'note', 'name', 'id', 'k', 'e', 'spot', 'role', 'label', 'tone', 'why', 'sub', 'lead']);
@@ -29,6 +30,8 @@ function kikiLines(src) {
       i = j + 1;
       if (/^\s*:/.test(src.slice(i, i + 4)) && /[{,]\s*$/.test(src.slice(Math.max(0, s.start - 40), s.start - 1))) { key = s.text; last = null; i = src.indexOf(':', i) + 1; continue; }
       last = s;
+      // ④ [ の直後の助手の名前は、その組の話し手
+      if (top().open === '[' && /\[\s*$/.test(src.slice(Math.max(0, s.start - 20), s.start - 1)) && /^(kiki|mua|momosuke|dra|atsu|sorashido|erubin|kyuko)$/.test(s.text) && /^\s*,\s*['"][a-z]+['"]\s*,/.test(src.slice(i, i + 40))) { top().who = s.text; continue; }
       if (key === 'who' || key === 'w' || key === 'assistantId') { if (/^\w+$/.test(s.text)) top().who = s.text; } else if (!NOT_LINE.has(key) && /[ぁ-ん]/.test(s.text)) {
         if (key === 'kiki') out.push(s); else if (!/^(mua|momosuke|dra|atsu|sorashido|erubin|kyuko)$/.test(key || '')) top().pend.push(s);
       }

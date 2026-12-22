@@ -961,7 +961,7 @@ const RHYTHM_ASSIST_SESSION_PAIR_LINES = Object.freeze({
     gattai: [[['atsu', 'excited', '{c}、合わせるぞ！'], ['erubin', 'excited', 'うん、いこうか']]],
   },
   'atsu-kiki': {
-    play: [[['atsu', 'happy', '{c}、テンポ安定してるな笑'], ['kiki', 'happy', 'ありがとうございます♪']], [['kiki', 'happy', '{c}、次のサビ、思いきっていきましょう'], ['atsu', 'happy', 'いいな、攻めるか笑']]],
+    play: [[['atsu', 'happy', '{c}、テンポ安定してるな笑'], ['kiki', 'happy', 'ありがとうございまつ♪']], [['kiki', 'happy', '{c}、次のサビ、思いきっていきましょう'], ['atsu', 'happy', 'いいな、攻めるか笑']]],
     result: [[['atsu', 'happy', '今日はいい締めだったな！'], ['kiki', 'wink', 'はい、気持ちよかったでつ♪']]],
     gattai: [[['atsu', 'excited', '{c}、ここ決めるぞ！'], ['kiki', 'excited', 'ちから全開でいきまつ♪']]],
   },
@@ -1016,7 +1016,7 @@ const RHYTHM_ASSIST_SESSION_PAIR_LINES = Object.freeze({
     gattai: [[['sorashido', 'excited', 'いきましょう、{c}！ 最高値を出します笑'], ['dra', 'excited', 'おう、ワイもいくぞ！']]],
   },
   'erubin-kiki': {
-    play: [[['erubin', 'happy', '{c}、無理してないかな？'], ['kiki', 'happy', '大丈夫でつ、楽しいです♪']], [['kiki', 'happy', '{c}、ここは静かにきれいにいきましょう'], ['erubin', 'happy', 'うん、そうしよう']]],
+    play: [[['erubin', 'happy', '{c}、無理してないかな？'], ['kiki', 'happy', '大丈夫でつ、楽しいでつ♪']], [['kiki', 'happy', '{c}、ここは静かにきれいにいきましょう'], ['erubin', 'happy', 'うん、そうしよう']]],
     result: [[['erubin', 'happy', '落ち着いたいい演奏だったね'], ['kiki', 'wink', 'はい、ほっとしました♪']]],
     gattai: [[['kiki', 'excited', '{c}、いきましょう♪'], ['erubin', 'excited', 'うん、合わせるね']]],
   },
@@ -1056,7 +1056,7 @@ const RHYTHM_ASSIST_SESSION_PAIR_LINES = Object.freeze({
     gattai: [[['mua', 'excited', '{c}、いくよ！'], ['kiki', 'excited', 'せーの、でつ♪']]],
   },
   'kiki-sorashido': {
-    play: [[['sorashido', 'happy', '{c}、ここの判定、ぴったりです！'], ['kiki', 'happy', 'ほんとですか？うれしいでつ♪']], [['kiki', 'happy', '{c}、次はどう来ますか？'], ['sorashido', 'happy', '計算済みです。右から来ますよ笑']]],
+    play: [[['sorashido', 'happy', '{c}、ここの判定、ぴったりです！'], ['kiki', 'happy', 'ほんとでつか？うれしいでつ♪']], [['kiki', 'happy', '{c}、次はどう来ますか？'], ['sorashido', 'happy', '計算済みです。右から来ますよ笑']]],
     result: [[['sorashido', 'happy', '2人の数字、きれいにそろいましたねー！'], ['kiki', 'wink', '計算どおりでしたか？♪']]],
     gattai: [[['sorashido', 'excited', '{c}、ここです！ いきましょう！'], ['kiki', 'excited', 'はい、いきまつ♪']]],
   },
