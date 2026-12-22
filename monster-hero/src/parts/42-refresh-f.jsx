@@ -464,10 +464,10 @@ ${T} [data-mode-v2-dock]>button{border:0!important;border-radius:0!important;col
 ${T} [data-mode-v2-dock]>button:active,${G}.mhms-card:active{filter:brightness(.86)}
 /* 出す・出さないは2行の小さい板にして、助手のひとことに幅を譲る */
 ${T} [data-mode-v2-hero-foot] [data-rhythm-mode-assistant-toggles]>button{width:50px!important;padding:1px 0 3px!important;white-space:normal!important;line-height:1.15!important}
-/* 背の高い縦: 下の空きは、板を伸ばして埋める(112px まで)。空きが無ければ 72px のまま */
-@media(orientation:portrait) and (min-height:661px){${['[data-mode-v2-board]{min-height:100%}', '[data-mode-v2-grid]{flex:1 0 auto}', '[data-mode-v2-group]{flex:1 0 auto}', '[data-mode-v2-group] .mhms-card{height:100%}', '[data-mode-v2-group] .mhms-card{max-height:112px}', '[data-mode-v2-group]:has([data-rhythm-free-people]) .mhms-card{max-height:none}'].map((x) => `${RFB_H} [data-mh-view-rotation="false"] main[data-rhythm-mode-select] ${x}`).join('')}}
+/* 縦: 下の空きは、板を伸ばして埋める(112px まで。背の低い縦は 78px まで)。空きが無ければ、いちばん低い高さのまま */
+@media(orientation:portrait){${['[data-mode-v2-board]{min-height:100%}', '[data-mode-v2-grid]{flex:1 0 auto}', '[data-mode-v2-group]{flex:1 0 auto}', '[data-mode-v2-group] .mhms-card{height:100%}', '[data-mode-v2-group] .mhms-card{max-height:var(--cardmax,112px)}', '[data-mode-v2-group]:has([data-rhythm-free-people]) .mhms-card{max-height:none}'].map((x) => `${RFB_H} [data-mh-view-rotation="false"] main[data-rhythm-mode-select] ${x}`).join('')}}
 /* 背の低い縦(320×568): 見出しを省いて詰め、6つの行き先と道具の列を最初から全部見せる */
-@media(orientation:portrait) and (max-height:660px){${T}>header{padding:4px 8px!important}${T} [data-mode-v2-group]>h2{display:none!important}${T} .mhbr-stage{height:114px}${T} .mhbr-entry-line{min-height:48px;padding-block:3px}
+@media(orientation:portrait) and (max-height:660px){${T}{--cardmax:78px}${T}>header{padding:4px 8px!important}${T} [data-mode-v2-group]>h2{display:none!important}${T} .mhbr-stage{height:114px}${T} .mhbr-entry-line{min-height:48px;padding-block:3px}
 ${rfbTopSmall(`${RFB_H}[data-mh-refresh] main[data-rhythm-mode-select] `)}
 ${G}.mhms-card{padding-top:5px!important;padding-bottom:6px!important}${G}[data-rhythm-multi-free].mhms-card:has([data-rhythm-free-people]){padding-top:10px!important}${G}.mhms-card>span>b{font-size:14px!important}
 ${T} [data-rhythm-mode-session]{white-space:nowrap!important;flex-wrap:nowrap!important;column-gap:3px;font-size:9.5px}${T} [data-mode-v2-dock]{padding-top:2px!important}}
