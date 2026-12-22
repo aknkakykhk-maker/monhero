@@ -55,7 +55,7 @@ const GEAR = { loot: [{ uid: 'fxshot01', base: 'tiger_claw', rarity: 'R', affixe
       // 曲の始まりの絵(LIVE START)が消えて、ノーツが流れはじめてから
       await page.waitForFunction(() => !/LIVE START/.test(document.body.innerText || ''), null, { timeout: 15000 }).catch(() => {});
       await page.waitForTimeout(800);
-      const shown = await page.evaluate(() => { const el = document.querySelector('[data-rhythm-dungeon-pop]'); if (!el || typeof rhythmDungeonShowPop !== 'function') return false; rhythmDungeonShowPop(el, '癒やしの MARVELOUS ライフ +10', 'heal'); return true; });
+      const shown = await page.evaluate(() => { const el = document.querySelector('[data-rhythm-dungeon-pop]'); if (!el || typeof rhythmDungeonShowPop !== 'function') return false; rhythmDungeonShowPop(el, 'ライフ +10 癒やしの MARVELOUS', 'heal'); return true; });
       await page.waitForTimeout(350);
       if (shown) { await page.screenshot({ path: path.join(OUT, `${popShot}-${W}x${H}-after.png`) }); n++; log(`撮った: ${popShot}-${W}x${H}-after.png`); }
       else { log(`NG 演奏の中の札の箱が無い(${W}x${H})`); miss++; }
