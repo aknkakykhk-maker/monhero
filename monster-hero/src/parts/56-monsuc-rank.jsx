@@ -675,7 +675,7 @@ function MonsucRankScreen({ onBack }) {
       {on && !loading && failed && !data && <div className="text-center text-slate-300 text-[13px] py-8"><span className="block">つながりませんでした。</span><span className="block">少し待ってからもう1度開いてね</span><button type="button" onClick={() => setRetryN(n => n + 1)} className="mt-3 rounded-full bg-yellow-300 text-slate-900 px-4 py-2 text-[13px] font-black">もう1度読む</button></div>}
       {/* 0件のときも絵を出す(字だけで下が全部空いていた・ui-rules §0b-10) */}
       {on && !loading && data && rows.length === 0 && <div className="flex min-h-full flex-col items-center justify-center gap-2 py-4 text-center" data-monsuc-rank-empty>
-        {typeof msxMonImg === 'function' ? <img src={msxMonImg('Mocchi')} alt="" draggable={false} className="h-[180px] w-[180px] object-contain" style={{ maxHeight: '26vh' }} /> : null}
+        {typeof msxMonImg === 'function' ? <img src={msxMonImg('Mocchi')} alt="" draggable={false} className="h-[180px] w-[180px] object-contain" style={monsterArtStyle(msxMonImg('Mocchi'), { maxHeight: '26vh' }, 'object-contain')} /> : null}
         <span className="block text-[16px] font-black text-white">まだだれも載っていません</span>
         <span className="block text-[13px] font-bold text-slate-300">育て終えると、ここに載ります</span>
       </div>}

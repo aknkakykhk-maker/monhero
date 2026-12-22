@@ -111,6 +111,10 @@ node tools/render-error-check.js         # 実際に開いて真っ白になら�
 - 選んだ検査は**ふつう組に分けて同時に回す**(4組まで。1本ずつなら `--serial`)。`--plan` で本数と見込みの時間が出る
 - `tools/run-checks-select-check.js` が、名指しで読む検査の漏れ・どの領域にも入らない検査(`playbot/sim/hate-sim-check.js` が
   一度も回っていなかった)・一覧に書いた検査の在り無しを見張る。選び方を変えたら必ず通る
+- **どの画面にも出る窓・共通の部品を変えたら、画面の種類ごとの代表15本も CI で回る**(2026-12-22 #10555。`tools/run-checks-common-window.js`)。
+  窓の名前は `60-app.jsx` の並べる行から読むので、窓を足しても一覧は直さなくてよい。**新しい画面の種類**ができたら `SCREEN_CHECKS` に1本足す
+- **2人以上のプレイヤーを開く検査は、`tools/mode/separate-players.js` でプレイヤーごとに保存場所を分ける**(1つを使い回すと、ほかの人の画面に窓が出てボタンを押せない。重さを測る1本だけは例外。理由は `run-checks-select-check.js` の⑩)
+- 組み立て後の本体(`game-system.jsx`)を読む検査は部品の名前がソースに出ないので、探している名前で結び付ける。**5秒以下の物は、その部品を触ったら必ず回る**(2026-12-22。上限の本数にも、変えた行にも絞られない)
 - 検査の棚卸しは `node tools/checks-inventory.js --json <全部回した結果>` → [`docs/ops/checks/INVENTORY.md`](../ops/checks/INVENTORY.md)
 
 ### 待ち時間を減らす5つの工夫(2026-12-04 r1204-047・社長「ちょっと待たせ時間長い？」)

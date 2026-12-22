@@ -1397,7 +1397,9 @@ const buildChart=(difficulty,options={})=>{
   if(difficulty==='MASTER'||difficulty==='HELL')notice.push(`引き出し ${drawers.drawerLine(r2)}`);
   let weightSum=0;
   for(let bar=minBar;bar<=maxBar;bar++){
-    const weight=weights.get(bar)*drawers.r2BarScale(r2,bar,gridTimeMs(bar*BAR))*(tameBars.has(bar)?CHORUS_TAME.scale:1);
+    // 場面ごとの量(rhythm-chart-scenes.js・解析に scenes がある新曲だけ)。サビの前は階段でためる場面にするので、直前を薄くする決まり(溜め)は使わない
+    const sceneRate=audio.scenes?Number(registryEntry&&registryEntry.sceneRates&&registryEntry.sceneRates[bar])||1:null;
+    const weight=weights.get(bar)*drawers.r2BarScale(r2,bar,gridTimeMs(bar*BAR))*(sceneRate!=null?sceneRate:tameBars.has(bar)?CHORUS_TAME.scale:1);
     weights.set(bar,weight);
     weightSum+=weight;
   }
