@@ -456,9 +456,9 @@ ${M} :is(${mon(1)},${mon(3)})[data-rhythm-side-monster] [data-rhythm-side-monste
 ${M} [data-rhythm-side-monster][data-rhythm-side-hit="1"]{z-index:3;animation:none${X}}
 ${M} [data-rhythm-side-monster][data-rhythm-side-hit="1"] [data-rhythm-side-monster-art]{animation:mhHlStep 700ms cubic-bezier(.2,.8,.2,1) 1}
 @keyframes mhHlStep{0%{translate:0 0;scale:1}14%,66%{translate:0 var(--hl-up);scale:var(--hl-big)}100%{translate:0 0;scale:1.13}}
-${M} [data-hl-secs]{position:absolute;z-index:8;top:-4%;left:-2%;contain:strict;width:42px;height:21px;padding:0 3px;font-size:18px;font-weight:900;font-style:italic;letter-spacing:-.03em;line-height:21px;text-align:center;font-variant-numeric:tabular-nums;color:var(--hl-gold);opacity:0;will-change:opacity}
+${M} [data-hl-secs]{position:absolute;z-index:8;top:-4%;left:-2%;contain:strict;width:2.35em;height:1.17em;font-size:clamp(14px,4.8cqw,18px);font-weight:900;font-style:italic;letter-spacing:-.03em;line-height:1.17em;text-align:center;font-variant-numeric:tabular-nums;color:var(--hl-gold);opacity:0;will-change:opacity}
 ${M} [data-hl-secs]::before{content:"";position:absolute;inset:0;z-index:-1;background:rgba(5,4,23,.88);clip-path:polygon(5px 0,100% 0,calc(100% - 5px) 100%,0 100%)}
-${M} :is(${mon(2)},${mon(4)}) [data-hl-secs]{left:auto;right:-2%}${wide} :is(${mon(3)},${mon(4)}) [data-hl-secs]{top:-20%}
+${M} :is(${mon(2)},${mon(4)}) [data-hl-secs]{left:auto;right:-2%}${wide} [data-hl-secs]{font-size:clamp(13px,2.1cqw,18px)}${wide} :is(${mon(3)},${mon(4)}) [data-hl-secs]{top:-20%}
 ${M} [data-hl-name]{position:absolute;z-index:9;left:50%;top:97%;opacity:0;will-change:transform,opacity;white-space:nowrap;font-weight:900;font-style:italic;font-size:clamp(14px,4.4cqw,17px);line-height:1;color:${ink};padding:5px 13px 5px 11px;transform:translateX(-50%)}
 ${M} [data-hl-name]::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--mc);clip-path:polygon(7px 0,100% 0,calc(100% - 7px) 100%,0 100%)}
 ${M} [data-rhythm-side-active="1"] [data-hl-name],${M} [data-rhythm-side-hit="1"] [data-hl-name]{opacity:1}
