@@ -1082,6 +1082,28 @@ up('lf-dress', -19.5, [(230, -13)], [(230 + i * 80, -7, n) for i, n in enumerate
 up('rw-gift', -19.5, [(5, -10)], [], 5); up('rw-buy', -19, [(5, -8)], [], 5); up('rw-small', -20.5, [(5, -13)], [], 5); up('rw-regist', -19, [(5, -7)], [], 5); up('rw-happy', -15.5, [(5, -4)], [(5, -8, 12)], 6)
 up('ho-dice', -18.5, [], [], 8, lambda t: (t.add(385, o(CA + 'die-throw-3.ogg', ('tape', -4)), -4, .2), gut(t, 385, -8, 150, 80, .16), gut(t, 520, -14, 140, 90, .1))); up('ho-reset', -18.5, [(330, -5)], [(i * 75, -9, n) for i, n in enumerate((16, 12, 7, 4, 0))], 8)
 
+# ---- 限界突破の新しい絵(2026-12-23 社長「この形で進める」)。山は2つ: 殻が砕ける 820 がいちばん大きく、星がはまる 2020 は小さめで硬い ----
+#   330・600 殻にひび / 820 砕ける / 940〜1250 光が集まる / 1250 大きな星が生まれて回る / 1800〜2020 円盤の座へ飛ぶ / 2020 はまる
+#   結果の札は1回目 2320・2回目から 1600。どちらでも合うように、札の時刻には決めの音を置かない
+def shell(t, ms, db, tune, pan):      # 結晶の殻に入るひび: ガラスの割れ始めと、短い硬い芯
+    t.add(ms, o(C1 + 'glass_01.ogg', ('tape', tune - 3), ('fade', [0, .15]), dur=.3), db, .3, pan); t.add(ms, o(IM + '2.ogg', ('tape', tune)), db - 4, .25, -pan)
+    t.add(ms, s('raid-punch', ('tape', tune + 2), ('hp', 900), ('fade', [0, .06]), dur=.14), db - 4, .15); gut(t, ms, db - 6, 150, 80, .14)
+def r_limit2(t, b=820, star=1250, fly=1800, fit=2020):
+    t.add(0, sub(80, 49, .3), -21, .1); rise(t, 60, 780, -16)
+    shell(t, 330, -12, -2, -.35); shell(t, 600, -9, 1, .35); t.add(655, o(C2 + 'glass_05.ogg', ('tape', -2), ('fade', [0, .1]), dur=.2), -17, .3, -.2)
+    t.cut(b, .12); boom(t, b, 6, 'a'); chord(t, b, (0, 7, 12), -9, 'a', 0, .6); hitlay(t, b, 2); ting(t, b, -8, 12); t.add(b, o(IM + '7.ogg', ('tape', -3)), -6, .3); t.add(b, s('ms-strike-l', ('tape', -2)), -6, .2)
+    t.add(b + 4, o('glass-break/glass_breaking.wav', ('tape', -2), ('fade', [0, .4])), -8, .35); t.add(b + 30, o(C1 + 'glass_01.ogg', ('tape', 2)), -11, .4, .3)
+    n = len(t.dry); g = np.interp(np.arange(n) / SR * 1000, (b + 90, star - 60, fly), (1, .34, .16)).astype(np.float32)[:, None]; t.dry *= g; t.send *= g    # 砕けた余韻は、星が生まれるまでに引かせる
+    t.swell(star, 'raid-charge', -13, ('tape', 7), ('hp', 500), sec=.31, wet=.4)                                       # 光が1点へ集まる(逆再生)
+    for i, n in enumerate((0, 4, 7, 12)): t.add(940 + i * 78, bell(n + 12, .5), -20 + i * 1.5, .5, (-.6 + i * .2) * (-1) ** i)
+    chord(t, star, (12, 16, 19), -11, 'b', 0); ting(t, star, -10, 19); spark(t, star, -14, 3)                                # 星が生まれる
+    for i, n in enumerate((24, 19, 16, 19)): t.add(1390 + i * 100, bell(n, .5), -21, .6, .6 * (-1) ** i)                     # 回るきらめき(左右へ)
+    g = gust((fit - fly) / 1000, 700, 5200); t.add(fly, g, -9, .2); t.swell(fit, 'raid-charge', -15, ('tape', 9), ('hp', 900), sec=.2)
+    t.cut(fit, .3); t.add(fit, o(MW + 'metal_slam_01.ogg', ('tape', 2), ('hp', 300), ('fade', [0, .15]), dur=.35), -6.5, .25)  # 石の座に、硬くはまる
+    t.add(fit, o(MW + 'wood_slam_01.ogg', ('tape', -1), ('hp', 150), ('fade', [0, .15]), dur=.3), -5, .2); t.hit(fit, -5, 2, .2); gut(t, fit, -8, 170, 75, .2)
+    ting(t, fit, -5, 24); chord(t, fit + 6, (12, 19, 24), -12, 'b', 0)
+FN['rt-limit2'] = (r_limit2, 3.2, 1.3, .45, 7000); up('rt-limit2', -15.6)
+
 if __name__ == '__main__':
     out = sys.argv[1]; only = sys.argv[sys.argv.index('--only') + 1].split(',') if '--only' in sys.argv else list(ALL)
     if only == ['bt2']: only = [k for k in ALL if k.startswith('bt2:') and not k.startswith(('bt2:ui-', 'bt2:rw-', 'bt2:pk-', 'bt2:pka-', 'bt2:pkb-', 'bt2:rt-', 'bt2:ms-', 'bt2:cb-', 'bt2:lf-', 'bt2:ho-'))]
