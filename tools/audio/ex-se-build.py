@@ -575,14 +575,36 @@ kit('enemy', -18.5, .8, lambda t: (t.hit(H, 0, -3, .2), t.add(H, s('ms-strike-s'
 kit('enemy-big', -16.5, 1.7, lambda t: (t.hit(H, 5, -6, .35), t.add(H, s('ms-big-boom', ('tape', -4)), -5, .25), t.add(H, s('raid-dark', ('tape', -7)), -9, .4), t.add(H, o('mechanical-explosion/mechanical_explosion.ogg', ('tape', -3)), -9, .3)), 1.5, .5, 4500)
 for _k in KIT: ALL['bt2:' + _k] = KIT[_k]
 
+# ---- ボタンと画面の音(2026-12-22)。1日に何百回も聞くので、短く・小さく・まるい音。ふつうのボタンは今の「ピッ」と同じ大きさ ----
+IF = 'interface-sounds/'
+def ui(name, db, sec, *lay, rsec=.25, wet=.12, tone=6000):
+    def go():
+        t = Track(sec)
+        for ms, path, tune, g, *cut in lay: t.add(ms, o(path, ('tape', tune), ('fade', [0, .04]), *([('lp', cut[0])] if cut else [])), g, .5)
+        return L.fade(t.out(rsec, wet, tone), .0005, min(.08, sec * .5))
+    KIT['ui-' + name] = go; KITDB['ui-' + name] = db; ALL['bt2:ui-' + name] = go
+def note(n): return n - 3
+ui('tap', -36, .11, (2, IF + 'drop_002.ogg', 3, -6), (2, IF + 'select_002.ogg', 0, -13, 5000))
+ui('back', -36, .17, (2, IF + 'drop_002.ogg', 1, -7), (52, IF + 'drop_002.ogg', -4, -6))
+ui('decide', -32, .34, (2, IF + 'drop_002.ogg', 0, -7), (4, IF + 'glass_002.ogg', note(0), -9), (62, IF + 'glass_002.ogg', note(7), -7), rsec=.5, wet=.25)
+ui('go', -28, .62, (2, SH + '6.ogg', 5, -9), (2, IF + 'drop_002.ogg', -5, -7), (4, IF + 'glass_002.ogg', note(0), -10), (64, IF + 'glass_002.ogg', note(4), -9), (124, IF + 'glass_002.ogg', note(7), -8), (184, IF + 'glass_002.ogg', note(12), -7), rsec=.8, wet=.35)
+ui('tab', -37, .08, (2, IF + 'tick_004.ogg', 2, -7), (2, IF + 'select_002.ogg', 5, -12, 6000))
+ui('on', -35, .18, (2, IF + 'tick_004.ogg', 0, -10), (30, IF + 'glass_003.ogg', note(5), -8))
+ui('off', -36, .16, (2, IF + 'tick_004.ogg', -4, -9), (30, IF + 'glass_003.ogg', note(-4), -10))
+ui('open', -36, .26, (2, 'swishes-sound-pack/swish-8.wav', 5, -13, 3500), (70, IF + 'drop_002.ogg', 4, -8), rsec=.35, wet=.2)
+ui('close', -37, .22, (2, IF + 'drop_002.ogg', 0, -8), (45, 'swishes-sound-pack/swish-8.wav', 1, -14, 2500), rsec=.3, wet=.15)
+ui('error', -34, .24, (2, IF + 'error_004.ogg', -5, -8, 2500), (95, IF + 'error_004.ogg', -8, -8, 2200))
+ui('buy', -31, .5, (2, IF + 'drop_002.ogg', -3, -8), (20, IF + 'glass_003.ogg', note(9), -9), (85, IF + 'glass_003.ogg', note(14), -7), (90, DING + '4.ogg', 12, -17), rsec=.6, wet=.3)
+
 if __name__ == '__main__':
     out = sys.argv[1]; only = sys.argv[sys.argv.index('--only') + 1].split(',') if '--only' in sys.argv else list(ALL)
-    if only == ['bt2']: only = [k for k in ALL if k.startswith('bt2:')]
+    if only == ['bt2']: only = [k for k in ALL if k.startswith('bt2:') and not k.startswith('bt2:ui-')]
+    if only == ['ui']: only = [k for k in ALL if k.startswith('bt2:ui-')]
     if only == ['boss']: only = [k for k in ALL if k.startswith('boss:')]
     os.makedirs(out, exist_ok=True)
     for k in only:  # 短い音の大きさは、0.8秒ぶん(後ろは無音)として測る
         x = ALL[k](); I, TP = L.measure(np.concatenate([x, np.zeros((max(0, int(.8 * SR) - len(x)), 2), np.float32)])); x = soft(x * 10 ** ((-13.2 - I) / 20), .74, .45) if k == 'boss:apocalypse' else soft(x * 10 ** ((KITDB.get(k[4:], -15.7) - I) / 20)); I2, TP2 = L.measure(np.concatenate([x, np.zeros((max(0, int(.8 * SR) - len(x)), 2), np.float32)]))
-        p = os.path.join(out, ('se-boss-%s.mp3' % k[5:]) if k.startswith('boss:') else 'se-bt2-%s.mp3' % k[4:] if k.startswith('bt2:') else 'se-ex-%s.mp3' % k)
+        p = os.path.join(out, ('se-boss-%s.mp3' % k[5:]) if k.startswith('boss:') else 'se-ui-%s.mp3' % k[7:] if k.startswith('bt2:ui-') else 'se-bt2-%s.mp3' % k[4:] if k.startswith('bt2:') else 'se-ex-%s.mp3' % k)
         subprocess.run(['ffmpeg', '-v', 'error', '-y', *L.PCM, '-i', '-', '-map_metadata', '-1', '-c:a', 'libmp3lame', '-b:a', '192k', p], input=x.astype(np.float32).tobytes(), check=True)
         print('%-8s %.2f秒 %.1f LUFS 最大 %.1f dBTP %dKB' % (k, len(x) / SR, I2, TP2, os.path.getsize(p) // 1024))
     print('使った CC0 の録音:'); [print(' ', u) for u in sorted(USED)]

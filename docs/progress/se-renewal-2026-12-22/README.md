@@ -64,6 +64,7 @@
 | https://opengameart.org/content/freeze-spell-0 | artisticdude | CC0 | 2026-11-29〜12-05 | `freeze.ogg` |
 | https://opengameart.org/content/ghost-breath | qubodup | CC0 | 2026-12-05 | `ghostbreath.ogg` |
 | https://opengameart.org/content/glass-break | TinyWorlds | CC0 | 2026-11-29〜12-05 | `glass_breaking.wav` |
+| https://opengameart.org/content/interface-sounds | Kenney | CC0 | 2026-11-29〜12-05 | `drop_002.ogg`・`select_002.ogg`・`glass_002.ogg`・`glass_003.ogg`・`tick_004.ogg`・`error_004.ogg`(ボタンの音) |
 | https://opengameart.org/content/magic-spell-sfx | JaggedStone | CC0 | 2026-11-29〜12-05 | `magical_1.ogg`・`magical_2.ogg`・`magical_3.ogg`・`magical_4.ogg`・`magical_5.ogg`・`magical_6.ogg`・`magical_7.ogg` |
 | https://opengameart.org/content/mechanical-explosion | Spring Spring | CC0 | 2026-11-29〜12-05 | `mechanical_explosion.ogg` |
 | https://opengameart.org/content/sci-fi-sounds | Kenney | CC0 | 2026-11-29〜12-05 | `explosionCrunch_002.ogg`・`lowFrequency_explosion_001.ogg` |
@@ -113,7 +114,7 @@
 - 咆哮は今のゲームの音 `se-awakened-moo-apocalypse` をそのまま使う。3.56〜3.78秒は無音。押してとばした時は 5000ms から鳴らす
 - 当たり(5.27〜)と大爆発(5.90)まで入っている。戦いの側が同じ所で別の当たりの音を鳴らすなら、どちらかを止める
 
-## ふだんの音(ふつうの技・攻撃・ガード・回復。作った・社長が聞く前)
+## ふだんの音(ふつうの技・攻撃・ガード・回復。12/22 社長「この音で入れる」・大きさ「ちょうどよい」)
 
 - `se-bt2-*.mp3` 51本・約1.1MB(1本 9〜39KB)。何度も鳴るので EX より短く小さい(ふつう -19 / 必殺技の当たり -17 / 溜め -20)
 - 当たりは、どれも頭から 0.02秒の所。溜め `c-` は 0.64秒で切れるので、放つ 0.66秒前から鳴らす
@@ -121,6 +122,14 @@
 - 体の技 `p-`: jab・punch・kick・claw・bite・stomp・tackle・slash・lick・kiss・throw・shoot・beam・sing
 - `crit` 会心・`guard`・`heal`・`buff`・`debuff`・`enemy` 敵の攻撃・`enemy-big` 敵の必殺技
 - 同じ音が続いて耳につかないように、鳴らすたびに速さを ±4% ほど変える(載せる時に入れる)
+
+## ボタンと画面の音(作った・社長が聞く前)
+
+- `se-ui-*.mp3` 11本・約80KB: tap ふつう・tab 切り替え・back 戻る/閉じる・on・off・open 窓が開く・close 窓が閉じる・decide 決定・go はじめる・buy 買う・error 押せない
+- 今は全部のボタンが同じ `uiTap`(「ピッ」1種類・-35.9 LUFS)。ふつうのボタンは同じ大きさ(-36)。いちばん大きい go でも -28
+- 素材: Kenney「Interface Sounds」ほか(CC0・https://opengameart.org/content/interface-sounds)
+- 載せ方: ボタンの音は `60-app.jsx` の1か所(画面全体の click)で鳴っている。押したボタンの種類(閉じる・タブ・スイッチ・押せない)をここで見分け、決定・はじめる・買うだけ印を付ける。出口は今と同じ `uiBus`。押してすぐ鳴るよう、起動のあとで先に読んでおく。読めていない時は今の「ピッ」
+- 今のまま残す所: モンヒロビートの演奏中(鳴らさない)・事件簿の中(低い「コトッ」)
 
 ## 今ある効果音の一覧
 
