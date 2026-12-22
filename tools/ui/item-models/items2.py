@@ -35,7 +35,7 @@ def shard():
     g = gold('#ffc136', .2); P = [(-.62, -.55), (-.10, -.78), (.42, -.55), (.30, -.18), (.58, .12), (.16, .30), (.22, .74), (-.30, .66), (-.66, .16)]; n = node(None, (0, 0, .86), (-.12, 0, .0)); plate(P, .20, g, .05, parent=n); plate([(x*.80-.02, y*.80) for x, y in P], .03, mat('#b3122b', .2, .3, coat=1), .006, parent=n, loc=(0, -.115, 0)); plate([(-.40, -.05), (-.05, .05), (.02, .42), (.10, .12), (.33, .06), (.08, -.10), (.12, -.44), (-.10, -.18), (-.36, -.34), (-.22, -.10)][::-1], .08, g, .02, parent=n, loc=(-.02, -.15, .02))
     for x, z, s in ((.72, .42, .09), (-.72, 1.36, .07), (.62, 1.56, .06)): plate(star(s, .4, 4), .04, mat('#fff0b0', .1, coat=1, emit=.8), .012, loc=(x, -.2, z))
 def diamond():
-    m = mat('#7fdcff', .02, coat=1, col2='#d8f7ff', mixs=1.3, emit=.38, sss=.1); n = 8; R = .98; v = []; f = []
+    m = mat('#36b4ff', .03, .25, coat=1, col2='#a6ecff', mixs=1.6, emit=.20); n = 8; R = .98; v = []; f = []
     ring = lambda r, z, o: [(math.cos(TAU*(i+o)/n)*r, math.sin(TAU*(i+o)/n)*r, z) for i in range(n)]
     v = ring(R*.58, 1.58, .5)+ring(R*.86, 1.42, 0)+ring(R, 1.18, .5)+[(0, 0, .02)]
     f = [tuple(range(n))]
@@ -60,7 +60,7 @@ def basket():
 def bracelet():
     cs = [mat(c, .6, sheen=.6) for c in ('#ff5a86', '#ffd257', '#4fb4ff')]; n = node(None, (0, 0, .86), (math.radians(68), 0, 0)); N = 150; R = .74
     for j in range(3): tube([(math.cos(a)*(R+.075*math.cos(a*9+j*TAU/3)), math.sin(a)*(R+.075*math.cos(a*9+j*TAU/3)), .085*math.sin(a*18+j*TAU/3*2)) for a in np.linspace(0, TAU, N, endpoint=False)], .078, cs[j], closed=True, parent=n, res=4)
-    k = node(None, (0, -.24, .20)); ball(.13, gold(), (1, 1, 1), parent=k); plate(star(.12, .5), .05, mat('#fff6de', .3, coat=.6), .015, parent=k, loc=(0, -.14, 0))
+    k = node(None, (0, -.50, .24), (0, 0, 0), 1.35); ball(.13, gold(), (1, 1, 1), parent=k); plate(star(.12, .5), .05, mat('#fff6de', .3, coat=.6), .015, parent=k, loc=(0, -.14, 0))
     for j, x in enumerate((-.20, .0, .20)): tube([(x*.2, 0, -.04), (x*.8, -.06, -.12), (x*1.4, -.16, -.165)], .04, cs[j], parent=k)
 def cake():
     sp = mat('#ffd98a', .85, col2='#f0bd62', mixs=9, bump=('noise', 22, .6)); cr = mat('#fff8ee', .35, coat=.3, sss=.25); st = mat('#ff3d55', .16, coat=1, bump=('leather', 16, .4), sss=.15)
@@ -97,12 +97,13 @@ def earphone():
 def puzzle():
     def pc(tabs, m, **k):
         P = []; s = .5
-        for i, t in enumerate(tabs):
-            a = i*math.pi/2; e = [(-s, -s), (-.13, -s)]+([(math.cos(q)*.17, -s-t*.15+math.sin(q)*.17*-t*-1*-1) for q in (np.linspace(math.radians(140), math.radians(400), 16) if t > 0 else np.linspace(math.radians(220), math.radians(-40), 16))] if t else [])+[(.13, -s)]
+        for i, q in enumerate(tabs): # q=1 出っぱり / -1 くぼみ
+            a = i*math.pi/2; e = [(-s, -s)]
+            if q: e += [(-.085, -s)]+[(math.cos(u)*.155, -s-q*(.185+math.sin(u)*.155)) for u in np.linspace(math.radians(213), math.radians(-33), 18)]+[(.085, -s)]
             P += [(x*math.cos(a)-y*math.sin(a), x*math.sin(a)+y*math.cos(a)) for x, y in e]
-        plate(P, .20, m, .045, **k)
+        plate(P, .20, m, .03, **k)
     A = mat('#4fb4ff', .22, coat=.8); B = mat('#ff7aa2', .22, coat=.8); C2 = mat('#ffd257', .22, coat=.8)
-    pc((0, 1, 1, 0), A, loc=(-.50, 0, .62)); pc((0, 0, 1, -1), B, loc=(.56, -.03, .62)); pc((-1, 0, 0, 0), C2, loc=(-.42, .02, 1.74), rot=(-.05, .16, 0)); plate(heart(.17), .05, mat('#ffffff', .3, coat=.6), .015, loc=(-.50, -.11, .62)); plate(heart(.17), .05, mat('#ffffff', .3, coat=.6), .015, loc=(.56, -.14, .62))
+    pc((0, 1, 1, 0), A, loc=(-.52, 0, .53)); pc((0, 0, 1, -1), B, loc=(.50, 0, .53)); pc((-1, 0, 0, 0), C2, loc=(-.50, .02, 1.62), rot=(-.05, .14, 0)); plate(heart(.17), .05, mat('#ffffff', .3, coat=.6), .015, loc=(-.52, -.11, .53)); plate(heart(.17), .05, mat('#ffffff', .3, coat=.6), .015, loc=(.50, -.11, .53))
 def cards():
     back = mat('#3b2f86', .25, coat=.8, col2='#5a3fb8', mixs=1.5); w = mat('#fff9ee', .4); g = gold('#ffcf52', .22); cl = mat('#cfe8ff', .05, coat=1, emit=.05)
     for i, (x, y, r, m) in enumerate(((-.40, .16, -.30, back), (.34, -.05, .20, mat('#e2456a', .25, coat=.8, col2='#ff7a8f', mixs=1.5)))):
@@ -123,11 +124,15 @@ def bouquet(stand=False):
     cone(.13, .72, 1.06, pa); cone(.11, .60, .92, mat('#ff9fb8', .7, sheen=.4), .05, 7).location.z = .10
     lm = leafmat()
     def rose(x, y, z, r, c1, c2):
-        m = mat(c1, .45, sheen=.3, sss=.2, col2=c2, mixs=6); n = node(None, (x, y, z), (.55*(-1 if y < 0 else .4)*-1, x*.5, 0), r)
-        ball(.36, m, (1, 1, 1), 20, parent=n)
-        for ring, (cnt, rad, tilt, s, zz) in enumerate(((3, .20, .20, .42, .16), (5, .34, .55, .52, .06), (6, .50, .95, .58, -.06))):
-            for i in range(cnt):
-                a = TAU*i/cnt+ring*.6; o = ball(s, m, (1, .24, .92), 20, parent=n, loc=(math.cos(a)*rad, math.sin(a)*rad, zz)); o.rotation_euler = (-tilt*.7, 0, a+math.pi/2)
+        m = mat(c1, .45, sheen=.3, sss=.2, col2=c2, mixs=6); n = node(None, (x, y, z), (.75 if y < 0 else .35, x*.7, 0), r*1.55)
+        for q in range(20): # 花びらを内から外へ巻く
+            a0 = q*2.4; R0 = .05+.021*q; h = .52-.010*q; wd = 1.15-.012*q; v = []; f = []; U, V = 12, 8
+            for jj in range(V+1):
+                for ii in range(U+1):
+                    u = (ii/U-.5)*2; w = jj/V; a = a0+u*wd*.62; rr = R0*(.35+.75*w**.7)+.16*max(0, w-.62)**1.3*(q/9); v.append((math.cos(a)*rr, math.sin(a)*rr, w*h*(1-.22*u*u)-.10*max(0, w-.8)*(q/6)-.12))
+            for jj in range(V):
+                for ii in range(U): b0 = jj*(U+1)+ii; f.append((b0, b0+1, b0+U+2, b0+U+1))
+            me = D.meshes.new('pt'); me.from_pydata(v, [], f); fin(D.objects.new('pt', me), m, parent=n).modifiers.new('s', 'SOLIDIFY').thickness = .018
     for p in ((0, -.30, 1.24, .42, '#ff5f86', '#ff93ab'), (-.42, -.10, 1.20, .38, '#ffd257', '#ffe896'), (.42, -.12, 1.22, .38, '#ff9a5a', '#ffc08a'), (-.18, .22, 1.42, .38, '#ffffff', '#ffe4ec'), (.24, .20, 1.44, .38, '#ff8fb4', '#ffc4d6')): rose(*p)
     for a in np.linspace(0, TAU, 10)[:-1]: leafmesh(.36, .12, lm, '#3a9a46', '#a6e06a', .5, loc=(math.cos(a)*.50, math.sin(a)*.38, 1.12), rot=(0, .7, a+math.pi/2-math.pi/2))
     rb = mat('#d8324a', .42, sheen=.8); lathe([(.19, -.05), (.215, 0), (.19, .05)], rb, 48, loc=(0, 0, .30), scale=(1.15, .95, 1)); [puff(.36, .12, .24, rb, .55, loc=(s*.20, -.26, .32), rot=(0, s*-.28, 0)) for s in (-1, 1)]; puff(.12, .14, .14, rb, .6, loc=(0, -.29, .32)); [plate([(-.06, 0), (.06, 0), (.08, -.28), (0, -.23), (-.075, -.29)][::-1], .03, rb, .01, loc=(s*.07, -.28, .28), rot=(-.1, s*-.35, 0)) for s in (-1, 1)]
@@ -158,20 +163,20 @@ def omamori():
         for z in (.22, .62, 1.0): plate([(math.cos(a)*.06*(1+.35*math.cos(5*a)), math.sin(a)*.06*(1+.35*math.cos(5*a))) for a in np.linspace(0, TAU, 40, endpoint=False)], .02, g, .004, parent=n, loc=(x, -.135, z))
     r = mat('#fff0c8', .5, sheen=.5); [tube([(0, -.16, 1.24), (s*.20, -.17, 1.40), (s*.34, -.17, 1.30), (s*.20, -.17, 1.18), (0, -.16, 1.24)], .035, r) for s in (-1, 1)]; ball(.075, r, loc=(0, -.18, 1.24)); [tube([(0, -.17, 1.22), (s*.06, -.18, 1.08), (s*.10, -.17, .98)], .033, r) for s in (-1, 1)]; tube([(-.05, 0, 1.40), (-.16, 0, 1.70), (0, 0, 1.92), (.16, 0, 1.70), (.05, 0, 1.40)], .035, r)
 def monplush(): # 1つ目のモンスターのぬいぐるみ
-    f = mat('#ffcf3f', .9, sheen=.8); F = ('#ffd34d', '#f0b428'); b = ball(.60, f, (1.05, .95, 1.0), loc=(0, 0, .98)); t = ball(.30, f, (1, 1, 1.4), loc=(0, .05, .42)); [fur(p, *F, count=c, length=.045) for p, c in ((b, 9000), (t, 3000))]
-    for s in (-1, 1): e = ball(.16, f, (.8, .6, 1.5), loc=(s*.34, .02, 1.60), rot=(0, s*.35, 0)); fur(e, *F, count=1600, length=.035); o = ball(.17, f, (1.15, 1.4, .7), loc=(s*.24, -.16, .13)); fur(o, *F, count=1600, length=.035)
+    f = mat('#ffcf3f', .9, sheen=.8); F = ('#ffd34d', '#f0b428'); f = mat('#ffd23f', .85, sheen=1, col2='#ffb92e', mixs=3, bump=('noise', 55, .5)); b = ball(.60, f, (1.05, .95, 1.0), loc=(0, 0, .98)); t = ball(.30, f, (1, 1, 1.4), loc=(0, .05, .42))
+    for s in (-1, 1): e = ball(.16, f, (.8, .6, 1.5), loc=(s*.34, .02, 1.60), rot=(0, s*.35, 0)); o = ball(.17, f, (1.15, 1.4, .7), loc=(s*.24, -.16, .13))
     w = mat('#fffaf2', .35, coat=.5); k = mat('#2a1a3a', .06, coat=1); ball(.37, w, (1, .42, 1), loc=(0, -.47, 1.10)); ball(.21, mat('#6a4fd0', .1, coat=1), (1, .35, 1), loc=(0, -.595, 1.10)); ball(.13, k, (1, .35, 1), loc=(0, -.645, 1.10)); ball(.05, mat('#ffffff', .1, emit=1.6), (1, .4, 1), loc=(-.07, -.69, 1.18))
     m = mat('#7a2440', .5); tube([(-.24, -.545, .70), (-.10, -.585, .62), (.10, -.585, .62), (.24, -.545, .70)], .022, m); [ball(.07, mat('#ff8f9c', .7), (1, .35, .7), loc=(s*.36, -.45, .82)) for s in (-1, 1)]
     st = mat('#fff3d0', .6); [tube([(.30+i*.0, -.02-.0, 1.56) for i in range(2)], .01, st)] if False else None; rb = mat('#3f8fe0', .42, sheen=.8); [puff(.30, .13, .22, rb, .55, loc=(s*.17, -.34, .44), rot=(0, s*-.25, 0)) for s in (-1, 1)]; puff(.11, .14, .14, rb, .6, loc=(0, -.37, .44))
 def pot(m, r=.40, h=.46, z=0): lathe([(0, 0), (r*.72, 0), (r*.76, .02), (r*.96, h-.10), (r*1.08, h-.09), (r*1.10, h-.02), (r*1.0, h), (r*.92, h-.02), (r*.88, h-.09), (0, h-.09)], m, 64, loc=(0, 0, z)); lathe([(0, 0), (r*.90, 0)], mat('#5a3a22', .95, bump=('noise', 14, .8)), 48, loc=(0, 0, z+h-.07))
 def plant():
     pot(mat('#e9784a', .55, col2='#d2622f', mixs=3), .46, .56); lathe([(.475, 0), (.49, .02), (.475, .04)], mat('#fff0d8', .5), 64, loc=(0, 0, .24)); lm = leafmat(); random.seed(4)
-    for i in range(15): a = i*2.4; t = .18+.045*i; L = 1.22-.03*i; leafmesh(L, .15+.004*i, lm, '#1f7a3c', '#9be36a', .9*(.5+t), loc=(math.cos(a)*.08, math.sin(a)*.08, .48), rot=(0, 0, a) if False else (t*-.85, 0, a))
+    for i in range(15): a = i*2.4; t = .18+.045*i; L = 1.22-.03*i; leafmesh(L, .15+.004*i, lm, '#1f7a3c', '#9be36a', .9*(.5+t), loc=(math.cos(a)*.08, math.sin(a)*.08, .48), rot=(t*1.05, 0, a))
 def record():
     wd = wood('#6a3a1c', '#a86a36'); g = gold(); k = mat('#17131c', .18, coat=1); rbox(1.62, 1.12, .40, wd, .06, loc=(0, 0, .24)); lathe([(0, 0), (.50, 0), (.50, .035), (0, .035)], k, 80, loc=(-.14, -.02, .44)); [tube([(math.cos(a)*r-.14, math.sin(a)*r-.02, .478) for a in np.linspace(0, TAU, 60, endpoint=False)], .006, mat('#3a3344', .2, coat=1), closed=True, res=2) for r in (.24, .30, .36, .42, .47)]; lathe([(0, 0), (.17, 0), (.17, .012), (0, .012)], mat('#ff5a4a', .4), 40, loc=(-.14, -.02, .472)); ball(.03, g, loc=(-.14, -.02, .50))
     v = lathe([(.05, 0), (.07, .14), (.12, .30), (.24, .46), (.46, .60), (.56, .64), (.58, .63)], gold('#ffcf52', .16), 72, loc=(.44, .30, 1.02), rot=(math.radians(62), 0, .30)); v.modifiers.new('s', 'SOLIDIFY').thickness = .025; tube([(.56, .36, .42), (.60, .42, .74), (.52, .40, .96), (.44, .30, 1.04)], .05, g); tube([(.56, .36, .60), (.36, .10, .62), (.18, -.10, .55)], .025, g); rbox(.09, .14, .06, k, .015, loc=(.17, -.11, .52)); lathe([(0, 0), (.06, 0), (.06, .04), (0, .05)], g, 24, loc=(.50, -.575, .25), rot=(math.pi/2, 0, 0)); [ball(.05, wd, loc=(x, y, .03)) for x in (-.68, .68) for y in (-.44, .44)]
 def catcushion():
-    c = mat('#ffb765', .85, sheen=.9, col2='#ffa348', mixs=3, bump=('weave', 40, .25)); w = mat('#fff6e8', .85, sheen=.8); k = mat('#3a2420', .3, coat=.6); p = mat('#ff8fa0', .7, sheen=.5); o = ball(.78, c, (1.02, .46, .84), loc=(0, 0, .70)); fur(o, '#ffbf72', '#ff9f42', count=9000, length=.03)
+    c = mat('#ffb765', .85, sheen=.9, col2='#ffa348', mixs=3, bump=('weave', 40, .25)); w = mat('#fff6e8', .85, sheen=.8); k = mat('#3a2420', .3, coat=.6); p = mat('#ff8fa0', .7, sheen=.5); o = ball(.78, c, (1.02, .46, .84), loc=(0, 0, .70))
     for s in (-1, 1): e = plate(smoothpoly([(-.24, 0), (.24, 0), (.02, .46)], 6), .20, c, .08, loc=(s*.46, .0, 1.18), rot=(0, s*.36, 0)); plate(smoothpoly([(-.13, .04), (.13, .04), (.01, .30)], 6), .04, p, .015, loc=(s*.465, -.105, 1.18), rot=(0, s*.36, 0)); tube([(s*.42, -.325, .84), (s*.33, -.355, .90), (s*.23, -.37, .84)], .026, k); [tube([(s*.40, -.32, .64-j*.09), (s*.68, -.30, .68-j*.13)], .011, k, smooth=False) for j in range(2)]
     ball(.22, w, (1.15, .45, .72), loc=(0, -.33, .62)); ball(.05, p, (1.2, .6, .8), loc=(0, -.44, .69)); [tube([(0, -.435, .645), (s*.05, -.43, .585), (s*.12, -.41, .61)], .015, k) for s in (-1, 1)]; [tube([(x, -.18-.0, 1.345-abs(x)*.12), (x*1.05, -.30, 1.20-abs(x)*.1)], .028, mat('#d9782a', .8), smooth=False) for x in (-.14, 0, .14)]
 def frame(pic): 
@@ -210,7 +215,7 @@ def windbell():
     [plate(smoothpoly([(x*s, z*abs(s)) for x, z in fsh][::(-1 if s > 0 else 1)], 4), .02, rd, .005, loc=(-.12+x, -.42+abs(x)*.25, z), rot=(0, r, 0)) for x, z, s, r in ((-.16, 1.34, 1, .2), (.17, 1.20, -1, .1))]
     tube([(-.12, 0, 1.40), (-.12, 0, .74)], .012, th, smooth=False); ball(.06, th, loc=(-.12, 0, 1.0)); n = node(None, (-.12, -.01, .46), (0, -.16, .3)); plate(rrect(.30, .62, .02, 2), .02, mat('#fff6e2', .7), .004, parent=n); [plate(circ(.05), .01, mat(c, .5), .002, parent=n, loc=(x, -.018, z)) for x, z, c in ((-.05, .14, '#3f8fe0'), (.06, 0, '#ff8fae'), (-.04, -.14, '#ffc04a'))]
 def clock():
-    wd = wood('#6a3a1c', '#a86a36'); g = gold(); rbox(.98, .56, .26, wd, .05, loc=(0, 0, .13)); rbox(.76, .46, 1.02, wd, .04, loc=(0, 0, .74)); rbox(1.0, .56, .62, wd, .06, loc=(0, 0, 1.46)); plate(smoothpoly([(-.52, 0), (.52, 0), (.40, .16), (.10, .20), (0, .32), (-.10, .20), (-.40, .16)], 5), .50, wd, .04, loc=(0, 0, 1.75)); y = -.285; lathe([(0, 0), (.27, 0), (.29, .02), (.29, .05), (.26, .06), (0, .035)], g, 60, loc=(0, y, 1.46), rot=(math.pi/2, 0, 0)); plate(circ(.245), .02, mat('#fffaf0', .3, coat=.6), .004, loc=(0, y-.05, 1.46)); k = mat('#33221a', .4)
+    wd = wood('#6a3a1c', '#a86a36'); g = gold(); rbox(.98, .56, .26, wd, .05, loc=(0, 0, .13)); rbox(.76, .46, 1.02, wd, .04, loc=(0, 0, .74)); rbox(1.0, .56, .62, wd, .06, loc=(0, 0, 1.46)); plate([(-.54, 0), (.54, 0), (.50, .09), (.30, .15), (.12, .26), (0, .30), (-.12, .26), (-.30, .15), (-.50, .09)], .50, wd, .04, loc=(0, 0, 1.75)); y = -.285; lathe([(0, 0), (.27, 0), (.29, .02), (.29, .05), (.26, .06), (0, .035)], g, 60, loc=(0, y, 1.46), rot=(math.pi/2, 0, 0)); plate(circ(.245), .02, mat('#fffaf0', .3, coat=.6), .004, loc=(0, y-.05, 1.46)); k = mat('#33221a', .4)
     for i in range(12): a = TAU*i/12; rbox(.018, .012, .05 if i % 3 == 0 else .025, k, .003, 1, loc=(math.sin(a)*.20, y-.063, 1.46+math.cos(a)*.20), rot=(0, a, 0))
     for a, l, w in ((-1.0, .13, .022), (.5, .18, .016)): rbox(w, .012, l, k, .004, 1, loc=(math.sin(a)*l/2, y-.07, 1.46+math.cos(a)*l/2), rot=(0, a, 0))
     rbox(.50, .05, .78, mat('#2a1a10', .5), .02, loc=(0, -.225, .74)); tube([(.0, -.27, 1.12), (.10, -.27, .62)], .014, g, smooth=False); lathe([(0, 0), (.13, 0), (.14, .02), (0, .05)], g, 48, loc=(.115, -.26, .55), rot=(math.pi/2, 0, 0)); plate(rrect(.56, .84, .03), .03, g, .008, holes=[rrect(.50, .78, .02)[::-1]], loc=(0, -.245, .74))
@@ -245,9 +250,9 @@ def windowflower():
         ball(.10, m, (1, 1, 1.4), 20, loc=(0, 0, .78))
     ROOT[0] = bk
 def fishbowl():
-    gl = mat('#d4f2ff', .01, coat=1, trans=.92, ior=1.12); prof = [(.36*math.sin(1), 0)]; pr = [(math.sin(t)*.80, .80-math.cos(t)*.78) for t in np.linspace(.42, 2.42, 30)]; b = lathe([(0, pr[0][1])]+pr+[(.58, 1.42), (.62, 1.46)], gl, 90); b.modifiers.new('s', 'SOLIDIFY').thickness = .02; tube([(math.cos(a)*.60, math.sin(a)*.60, 1.45) for a in np.linspace(0, TAU, 60, endpoint=False)], .035, mat('#8fd6ff', .1, coat=1, emit=.2), closed=True)
-    wa = mat('#5fc4f4', .03, coat=.6, trans=.80, ior=1.15, emit=.10); lathe([(0, .11)]+[(x*.955, z*1.0+.01) for x, z in pr if z < 1.08]+[(0, 1.07)], wa, 80); random.seed(3); cs = ['#f4e2b8', '#ffb0c0', '#a9d8f7', '#ffe08a']; [ball(random.uniform(.05, .08), mat(random.choice(cs), .4, coat=.4), (1, 1, .7), 12, loc=(math.cos(a)*r, math.sin(a)*r, .14+r*.10)) for a, r in [(random.uniform(0, TAU), random.uniform(0, .42)) for _ in range(60)]]
-    og = mat('#ff6a2a', .2, coat=1, col2='#ffb24a', mixs=2.5, emit=.22)
+    gl = mat('#d4f2ff', .02, coat=1, alpha=.16); prof = [(.36*math.sin(1), 0)]; pr = [(math.sin(t)*.80, .80-math.cos(t)*.78) for t in np.linspace(.42, 2.42, 30)]; b = lathe([(0, pr[0][1])]+pr+[(.58, 1.42), (.62, 1.46)], gl, 90); b.modifiers.new('s', 'SOLIDIFY').thickness = .02; tube([(math.cos(a)*.60, math.sin(a)*.60, 1.45) for a in np.linspace(0, TAU, 60, endpoint=False)], .035, mat('#8fd6ff', .1, coat=1, emit=.2), closed=True)
+    wa = mat('#5fc4f4', .05, coat=.6, alpha=.17, emit=.12); lathe([(0, .11)]+[(x*.955, z*1.0+.01) for x, z in pr if z < 1.08]+[(0, 1.07)], wa, 80); random.seed(3); cs = ['#f4e2b8', '#ffb0c0', '#a9d8f7', '#ffe08a']; [ball(random.uniform(.05, .08), mat(random.choice(cs), .4, coat=.4), (1, 1, .7), 12, loc=(math.cos(a)*r, math.sin(a)*r, .14+r*.10)) for a, r in [(random.uniform(0, TAU), random.uniform(0, .42)) for _ in range(60)]]
+    og = mat('#ff6a2a', .2, coat=1, col2='#ffb24a', mixs=2.5, emit=.75)
     def fish(x, y, z, s, m, d):
         n = node(None, (x, y, z), (0, 0, 0 if d > 0 else math.pi), s); ball(.24, m, (1.25, .62, .9), parent=n); plate(smoothpoly([(-.24, 0), (-.52, .26), (-.46, .02), (-.54, -.24)], 6), .05, m, .02, parent=n); plate(smoothpoly([(-.12, .17), (.02, .38), (.14, .18)], 6), .04, m, .015, parent=n); [(ball(.055, mat('#ffffff', .2, emit=.4), parent=n, loc=(.17, sy*.12, .05)), ball(.032, mat('#1a1014', .1, coat=1), parent=n, loc=(.20, sy*.155, .05))) for sy in (-1, 1)]
     fish(-.04, -.36, .72, 1.0, og, 1); fish(.26, .10, .44, .62, mat('#fff0e8', .2, coat=1, col2='#ff7a5a', mixs=3, emit=.2), -1); lm = mat('#4fc86a', .4, emit=.12); [tube([(x+math.sin(t*5+x*9)*.05, y, .18+t*.70) for t in np.linspace(0, 1, 10)], .035, lm, radii=[1.1-t*.8 for t in np.linspace(0, 1, 10)]) for x, y in ((-.42, .10), (-.34, .22), (.42, .12))]; [ball(r, mat('#ffffff', .02, coat=1, emit=.5), loc=(x, -.40, z)) for x, z, r in ((.30, .94, .035), (.36, 1.02, .022), (.27, .84, .02))]
@@ -280,9 +285,9 @@ def sfruit(c1, c2, c3):
     return f
 ITEMS.update({
  'buddy_trait_seed': (seed, 14, 2.45), 'hero_proof': (medal, 14, 2.35), 'hero_proof_shard': (shard, 18, 2.1), 'session_ticket': (lambda: (ticket('#ff6fa8', '#e84a8f', mark='none', back='#ffe8f2', arrow='#8a4fe0', hole='#7a1f4f', disc='#fff6fb'), note_mark()), 16, 2.15), 'life_cure': (cure, 20, 2.1), 'diamond_300': (diamond, 10, 2.35),
- 'peer_gift': (basket, 14, 2.35), 'peer_token': (bracelet, 0, 2.1), 'peer_cake': (cake, 14, 2.2), 'peer_onigiri': (onigiri, 14, 2.15), 'peer_tea': (tea, 8, 2.35), 'peer_earphone': (earphone, 24, 2.15), 'peer_puzzle': (puzzle, 14, 2.55), 'peer_sleeve': (cards, 12, 2.2), 'peer_cheki': (camera, 18, 2.15), 'peer_flower': (bouquet, 0, 2.2),
- 'solo_letter': (letter, 16, 2.1), 'solo_candy': (candy, 14, 2.25), 'solo_keyholder': (keyholder, 8, 2.35), 'solo_omamori': (omamori, 16, 2.3), 'solo_monplush': (monplush, 14, 2.3),
- 'furn_plant': (plant, 0, 2.3), 'furn_record': (record, 16, 2.3), 'furn_nyacushion': (catcushion, 14, 2.15), 'furn_starpic': (starpic, 18, 2.2), 'furn_trophy': (trophy, 8, 2.3), 'furn_bookshelf': (bookshelf, 20, 2.4), 'furn_heartmirror': (mirror, 14, 2.45), 'furn_lantern': (lantern, 8, 2.3), 'furn_mirrorball': (mirrorball, 0, 2.45), 'furn_windbell': (windbell, 8, 2.4), 'furn_clock': (clock, 20, 2.55), 'furn_map': (worldmap, 12, 2.25), 'furn_guitar': (guitar, 16, 2.75), 'furn_tv': (tv, 20, 2.45), 'furn_windowflower': (windowflower, 14, 2.4), 'furn_fishbowl': (fishbowl, 0, 2.05), 'furn_pendant': (pendant, 8, 2.5), 'furn_garland': (garland, 8, 2.45),
+ 'peer_gift': (basket, 14, 2.6), 'peer_token': (bracelet, 0, 2.1), 'peer_cake': (cake, 14, 2.2), 'peer_onigiri': (onigiri, 14, 2.4), 'peer_tea': (tea, 8, 2.6), 'peer_earphone': (earphone, 24, 2.15), 'peer_puzzle': (puzzle, 14, 2.45), 'peer_sleeve': (cards, 12, 2.4), 'peer_cheki': (camera, 18, 2.15), 'peer_flower': (bouquet, 0, 2.2),
+ 'solo_letter': (letter, 16, 2.1), 'solo_candy': (candy, 14, 2.5), 'solo_keyholder': (keyholder, 8, 2.35), 'solo_omamori': (omamori, 16, 2.3), 'solo_monplush': (monplush, 14, 2.3),
+ 'furn_plant': (plant, 0, 2.3), 'furn_record': (record, 16, 2.6), 'furn_nyacushion': (catcushion, 14, 2.15), 'furn_starpic': (starpic, 18, 2.2), 'furn_trophy': (trophy, 8, 2.3), 'furn_bookshelf': (bookshelf, 20, 2.4), 'furn_heartmirror': (mirror, 14, 2.45), 'furn_lantern': (lantern, 8, 2.3), 'furn_mirrorball': (mirrorball, 0, 2.45), 'furn_windbell': (windbell, 8, 2.4), 'furn_clock': (clock, 20, 2.55), 'furn_map': (worldmap, 12, 2.25), 'furn_guitar': (guitar, 16, 2.75), 'furn_tv': (tv, 20, 2.45), 'furn_windowflower': (windowflower, 14, 2.4), 'furn_fishbowl': (fishbowl, 0, 2.05), 'furn_pendant': (pendant, 8, 2.5), 'furn_garland': (garland, 8, 2.45),
  'beatPoint': (lambda: points('beat'), 12, 2.1), 'breederPoint': (lambda: points('breeder'), 12, 2.1), 'breederXp': (lambda: points('xp'), 12, 2.1), 'cardPackTicket': (packticket, 16, 2.15), 'soul_crystal': (lambda: crystal(('#a77bff', '#e6d2ff')), 14, 2.15), 'transcend_fruit_species': (sfruit('#ff7a5a', '#ffd25a', '#e23a5a'), 0, 2.15)})
 def note_mark():
     b = [o for o in D.objects if o.name.startswith('t') and o.parent == ROOT[0]][0]; m = mat('#8a4fe0', .25, .3, coat=.8, emit=.2); x0 = -.14; [ball(.075, m, (1.25, .5, .9), parent=b, loc=(x0+x, -.075, z)) for x, z in ((-.12, -.15), (.12, -.11))]; [rbox(.032, .04, .30, m, .01, parent=b, loc=(x0+x, -.075, z)) for x, z in ((-.045, 0), (.195, .04))]; plate([(-.061, .10), (.211, .145), (.211, .225), (-.061, .18)], .04, m, .01, parent=b, loc=(x0, -.075, 0))

@@ -15,10 +15,11 @@ ROOT = [None]
 def start():
     bpy.ops.wm.read_factory_settings(use_empty=True); ROOT[0] = link(D.objects.new('root', None)); random.seed(3); return ROOT[0]
 # ---- 素材。col=色 / tex=(種類, 大きさ, 強さ) で肌ざわり / col2=むらの色 ----
-def mat(col='#ffffff', rough=.5, metal=0, coat=0, sheen=0, bump=None, col2=None, mixs=4, mixk=.5, sss=0, trans=0, attr=False, emit=0, ior=1.45, aniso=0, spec=.5):
+def mat(col='#ffffff', rough=.5, metal=0, coat=0, sheen=0, bump=None, col2=None, mixs=4, mixk=.5, sss=0, trans=0, attr=False, emit=0, ior=1.45, aniso=0, spec=.5, alpha=1):
     m = D.materials.new('m'); m.use_nodes = True; t = m.node_tree; t.nodes.clear(); n = lambda k: t.nodes.new('ShaderNode'+k); L = t.links.new
     o = n('OutputMaterial'); b = n('BsdfPrincipled'); L(b.outputs[0], o.inputs[0]); I = b.inputs
     I['Roughness'].default_value = rough; I['Metallic'].default_value = metal; I['Coat Weight'].default_value = coat; I['Coat Roughness'].default_value = .08; I['Sheen Weight'].default_value = sheen; I['Sheen Roughness'].default_value = .4; I['IOR'].default_value = ior; I['Specular IOR Level'].default_value = spec
+    I['Alpha'].default_value = alpha
     if sss: I['Subsurface Weight'].default_value = sss; I['Subsurface Radius'].default_value = (.25, .12, .08); I['Subsurface Scale'].default_value = .25
     tc = n('TexCoord'); src = None
     if attr: a = n('Attribute'); a.attribute_name = 'Col'; src = a.outputs['Color']
@@ -72,7 +73,9 @@ def lathe(prof, m, n=64, **k):
     v = []; f = []
     for r, z in prof: v += [(r*math.cos(2*math.pi*i/n), r*math.sin(2*math.pi*i/n), z) for i in range(n)]
     for j in range(len(prof)-1): f += [(j*n+i, j*n+(i+1) % n, (j+1)*n+(i+1) % n, (j+1)*n+i) for i in range(n)]
-    f += [tuple(range(n))[::-1], tuple(range((len(prof)-1)*n, len(prof)*n))]; me = D.meshes.new('l'); me.from_pydata(v, [], f); return fin(D.objects.new('l', me), m, **k)
+    ring = len(prof) == 3 and prof[0][0] == prof[2][0] and 0 < prof[1][0]-prof[0][0] < .06 # 細い輪は、ふたをしない
+    if not ring: f += [tuple(range(n))[::-1], tuple(range((len(prof)-1)*n, len(prof)*n))]
+    me = D.meshes.new('l'); me.from_pydata(v, [], f); return fin(D.objects.new('l', me), m, **k)
 def tube(pts, r, m, closed=False, radii=None, res=6, smooth=True, **k):
     cu = D.curves.new('t', 'CURVE'); cu.dimensions = '3D'; cu.bevel_depth = r; cu.bevel_resolution = res; cu.use_fill_caps = True; cu.resolution_u = 10
     s = cu.splines.new('NURBS' if smooth else 'POLY'); s.points.add(len(pts)-1)
@@ -98,7 +101,9 @@ def rrect(w, h, r, n=8):
     for cx, cy, a in ((w/2-r, h/2-r, 0), (-w/2+r, h/2-r, 90), (-w/2+r, -h/2+r, 180), (w/2-r, -h/2+r, 270)): q += [(cx+r*math.cos(math.radians(a+90*i/n)), cy+r*math.sin(math.radians(a+90*i/n))) for i in range(n+1)]
     return q
 def star(r, q=.5, n=5): return [((r if i % 2 == 0 else r*q)*math.cos(math.pi/2+math.pi*i/n), (r if i % 2 == 0 else r*q)*math.sin(math.pi/2+math.pi*i/n)) for i in range(2*n)]
-def heart(s=1, n=60): return [(16*math.sin(t)**3/17*s, (13*math.cos(t)-5*math.cos(2*t)-2*math.cos(3*t)-math.cos(4*t)+2.5)/17*s) for t in [-2*math.pi*i/n for i in range(n)]]
+def heart(s=1, n=46): # 等しい間隔に置き直す(先のとがった所に点が集まると、縁の丸みがとげになる)
+    P = np.array(_heart(s, 400)); d = np.r_[0, np.cumsum(np.linalg.norm(np.diff(np.r_[P, P[:1]], axis=0), axis=1))]; q = np.linspace(0, d[-1], n, endpoint=False)+d[-1]/n/2; Q = np.r_[P, P[:1]]; return [(float(np.interp(t, d, Q[:, 0])), float(np.interp(t, d, Q[:, 1]))) for t in q]
+def _heart(s=1, n=60): return [(16*math.sin(t)**3/17*s, (13*math.cos(t)-5*math.cos(2*t)-2*math.cos(3*t)-math.cos(4*t)+2.5)/17*s) for t in [-2*math.pi*i/n for i in range(n)]]
 def smoothpoly(pts, k=6): # なめらかな閉じた形(Catmull-Rom)
     n = len(pts); r = []
     for i in range(n):
