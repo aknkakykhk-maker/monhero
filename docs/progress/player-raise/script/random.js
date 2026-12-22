@@ -284,7 +284,7 @@ const MONSUC_SCRIPT_RANDOM = Object.freeze([
   { id:'ev.season.dec3.atsu1', who:'atsu', e:'excited', t:'来年で決まるな。全部出し切ろ笑' },
   // 12月 クリスマス(r1207-046)。12月が選ばれた年に、年の瀬の代わりに半々で出る。3度目はほかの助手が顔を出す(助手共通)
   { id:'ev.season.xmas1.narr1', who:'narr', t:'クリスマスの町。広場の大きなツリーに、みんなで飾りをつけている。' },
-  { id:'ev.season.xmas1.mua1', who:'mua', e:'excited', t:'見て見て、サンタ服！ {mon}、飾りつけしよ🎄' },
+  { id:'ev.season.xmas1.mua1', who:'mua', e:'excited', t:'{mon}、飾りつけしよ！ いちばん上の星、つけたい🎄' },
   { id:'ev.season.xmas1.atsu1', who:'atsu', e:'troubled', t:'飾りつけか。どうせなら一番目立つツリーにしよ笑' },
   { id:'ev.season.xmas1.choice.a', who:'choice', c:'a', t:'広場のツリーを飾りつける' },
   { id:'ev.season.xmas1.choice.b', who:'choice', c:'b', t:'部屋に小さなツリーを飾る' },

@@ -24,7 +24,7 @@ const monsucShopBuy = async (offerId, quantity = 1) => {
   const offer = monsucShopOffer(offerId);
   if (!offer) return { ok: false, reason: 'unknown' };
   if (!monsucShopOpen()) return { ok: false, reason: 'soon' };
-  const q = Math.max(1, Math.min(99, Math.floor(Number(quantity) || 1)));
+  const q = Math.max(1, Math.min(MONSUC_SHOP_MAX, Math.floor(Number(quantity) || 1)));
   const cost = offer.cost * q;
   const beforePoints = await loadRhythmEventPoints();
   const stored = await storeGet(MSX_KEYS.meta, null, false);
@@ -66,7 +66,7 @@ function MonsucShopList({ points = 0, busy = false, disabled = false, openSheet,
         item={item} owned={false} comingSoon={false}
         canBuy={points >= offer.cost && !busy && omaTickets < MSX_OMA_TICKET_MAX}
         disabled={disabled}
-        onBuy={() => openSheet({ item, stackable: true, confirm: async (count) => { const r = onExchange ? await onExchange(offer, count || 1) : false; await reload(); return r; } })}
+        onBuy={() => openSheet({ item, stackable: true, maxCount: MSX_OMA_TICKET_MAX - omaTickets, confirm: async (count) => { const r = onExchange ? await onExchange(offer, count || 1) : false; await reload(); return r; } })}
         middle={<span data-monsuc-shop-have className="block px-1 text-center text-[10px] font-bold leading-tight text-slate-300">{`おまかせ育成で使う・持っている数 ${omaTickets.toLocaleString()}`}</span>}
       />;
     })() : null}
@@ -81,7 +81,7 @@ function MonsucShopList({ points = 0, busy = false, disabled = false, openSheet,
         item={item} owned={false} comingSoon={false}
         canBuy={points >= offer.cost && !busy && n < MONSUC_SHOP_MAX}
         disabled={disabled}
-        onBuy={() => openSheet({ item, stackable: true, confirm: async (count) => { const r = onExchange ? await onExchange(offer, count || 1) : false; await reload(); return r; } })}
+        onBuy={() => openSheet({ item, stackable: true, maxCount: MONSUC_SHOP_MAX - n, confirm: async (count) => { const r = onExchange ? await onExchange(offer, count || 1) : false; await reload(); return r; } })}
         middle={<span data-monsuc-shop-have className="block px-1 text-center text-[10px] font-bold leading-tight text-slate-300">{when}・持っている数 {n.toLocaleString()}</span>}
       />;
     })}
@@ -151,6 +151,7 @@ function MonsucCarryShop({ onClose }) {
         countUnit={sheet.countUnit || '個'}
         grantAmount={sheet.grantAmount || 0}
         grantUnit={sheet.grantUnit || ''}
+        maxCount={sheet.maxCount}
         quantity={sheetQuantity}
         onQuantity={setSheetQuantity}
         pending={sheetPending}

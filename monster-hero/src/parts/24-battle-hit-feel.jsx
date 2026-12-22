@@ -108,14 +108,18 @@ function BattleHitFeel({ popups, enemyHp, speed = 1, stopOn = true, shakeOn = tr
       run(stage, pts.map(([x, y], i) => ({ translate: `${(x * amp * (1 - i / 9)).toFixed(1)}px ${(y * amp * (1 - i / 9)).toFixed(1)}px` })), { duration: ms, easing: 'linear', fill: 'none' });
     };
 
-    if (tier === 'crit') {
+    // 強化した技の演出が出ているあいだは、光・筋・輪を重ねない(当たりの絵がもう出ている)。揺れと当たりの間だけ
+    const boosting = !!document.querySelector('[data-boost-hold]');
+    if (tier === 'crit' && boosting) {
+      if (shakeOn) run(stage, [{ scale: '1.05' }, { scale: '1' }], { duration: 240, fill: 'none' });
+    } else if (tier === 'crit') {
       // 会心(案B): 白い光・光の筋・金の輪・「会心!!」・舞台が少し寄る。画面全体の揺れは今までどおり 60-app が出す
       // 一新の演出(24-battle-fx-renew.jsx)が入っているときは、画面全体の白をやめて敵のまわりの金の光にする
       const renewOn = typeof battleFxRenewOn === 'function' && battleFxRenewOn();
       if (richOn) { if (renewOn) flash('width:240px;height:240px;margin-left:-120px;margin-top:-120px;border-radius:50%;background:radial-gradient(circle,rgba(254,240,138,.85) 0%,rgba(251,191,36,.35) 40%,rgba(251,191,36,0) 70%);', .8, 200);
         else flash('width:4000px;height:4000px;margin-left:-2000px;margin-top:-2000px;background:#fff;', .42, 150); burst('#fde047', 12, 80); }
       ring('#fde047', 80, 2.6);
-      stamp('会心!!', '#fde047', 20, -44, -108, 620);
+      if (!(typeof battleFxBoostOn === 'function' && battleFxBoostOn())) stamp('会心!!', '#fde047', 20, -44, -108, 620);
       if (shakeOn) run(stage, [{ scale: '1.07' }, { scale: '1' }], { duration: 240, fill: 'none' });
     } else if (tier === 'defeat') {
       // 撃破(案B): 敵が白く光る・光の筋・「撃破!」の判・強い揺れ

@@ -15,7 +15,7 @@
 ## 決まり(コードの中で守っている)
 
 - 合言葉: ヘッダー `x-analysis-token`。Secrets の `ANALYSIS_GATEWAY_TOKEN`(16文字以上)と照らす。Secrets に無ければ全部を断る(503)
-- モデル: `claude-opus-5-5` に固定(呼ぶ側から変えられない)。考えは adaptive、effort は既定 `high`
+- モデル: `claude-opus-5-6` に固定(呼ぶ側から変えられない)。考えは adaptive、effort は既定 `high`
   - その場で返す `message` は、安全の判定で断られたとき `claude-opus-4-8` へ回す(server-side fallback)。見積りは高い方の値段で出す
   - 急がない物は `batch_submit`(Message Batches・半額)。結果は `batch_get` で受け取る
 - 受ける物: 文字と絵(png・jpeg を base64。1つの頼みに20枚・1枚5MBまで)。道具・文書・url の絵は断る

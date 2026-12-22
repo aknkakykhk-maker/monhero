@@ -113,6 +113,17 @@ delete context.RELEASE_FLAGS;
   }
 }
 
+// 道の傾き・視点演出は、空中ノーツのある譜面だけで動かす(2026-12-22 社長)。演奏・マルチの観戦とも、譜面の中身で決める
+{
+  const part=f=>fs.readFileSync(path.resolve(__dirname,'../../monster-hero/src/parts',f),'utf8');
+  const play=part('30-rhythm-play.jsx'),multi=part('77-screen-rhythm-multi.jsx');
+  assert.match(play,/const skyChart=useMemo\(\(\)=>rhythmChartHasSky\(chart\?\.notes\),\[chart\]\);/);
+  assert.match(play,/const eclipseMove=eclipseStage&&skyChart&&rhythmEclipseCanMove\(settingsBase\);\s*const eclipseView=eclipseStage&&skyChart&&rhythmEclipseViewOn\(settingsBase\);/);
+  assert.match(play,/return eclipseMove\?RHYTHM_VIEW_ROTATION\.bindLaneCamera\(eclipseCam\):eclipseCam\.clear;/);
+  assert.match(multi,/const moving = skyChart && rhythmEclipseCanMove\(settings\);\s*const viewing = skyChart && rhythmEclipseViewOn\(settings\);/);
+  assert.equal((play.match(/rhythmEclipseCamera\(/g)||[]).length+(multi.match(/rhythmEclipseCamera\(/g)||[]).length,2,'カメラを作る所は演奏と観戦の2か所だけ');
+}
+
 // 折り返す帯の共通部分で、色・反射・芯・指が外れたときの暗さが抜けない。
 // どちらの面も同じ向きで閉じ、従来の背景ではこれまでの頂点順を維持する。
 function traceFace(y0,y1,align){
@@ -191,6 +202,28 @@ assert.equal(kind(many,2000,'R'),'SKY_G');
 }
 
 assert.equal(camera([{type:'TAP',timeMs:1000}]),null);
+// CHAIN SLIDE(節のある地上の帯)は、傾きにも視点にも数えない。ふつうのスライドの動きは1つも変わらない(2026-12-22 社長)
+{
+  const F=vm.runInContext('({slope:rhythmEclipseSlopeFor,view:rhythmEclipseViewFor,band:rhythmNoteIsNodeBand,sky:rhythmChartHasSky})',context);
+  const {measureEclipse,eclipseSummary}=require('./rhythm-eclipse-report.js');
+  const rect={left:0,top:0,width:390,height:844},air={type:'TAP',timeMs:9000,skyHeight:1,lane:2};
+  const plain=slide([0,0,0,0]),far={...plain,timeMs:plain.timeMs+8000,endTimeMs:plain.endTimeMs+8000,slidePoints:plain.slidePoints.map(p=>({...p,timeMs:p.timeMs+8000}))};
+  const chainOf=n=>({...n,nodeMs:[n.timeMs+120,n.timeMs+240]}),chain=chainOf(plain);
+  assert.equal(F.band(chain),true);assert.equal(F.band(plain),false);
+  assert.equal(F.slope([chain,air]),null);assert.equal(F.view([chain,air]),null);assert.equal(camera([chain,air],{tilt:true,view:true}),null);
+  const pose=(v,t)=>{const o=v(t,rect,.8,.35,{});return [o.pitch,o.pan];};
+  // CHAIN SLIDE が重なっても・離れていても、ふつうのスライドだけの譜面と同じ動き。CHAIN SLIDE だけの区間は動かない
+  for(const notes of [[plain,chainOf({...plain,slidePoints:plain.slidePoints.map(p=>({...p,lane:5-p.lane}))})],[plain,chainOf(far)]]){
+    const a=F.slope([plain,air]),b=F.slope([...notes,air]),va=F.view([plain,air]),vb=F.view([...notes,air]);let moving=0;
+    for(let t=0;t<16000;t+=50){assert.equal(b(t,rect,.8,.35),a(t,rect,.8,.35));assert.deepEqual(pose(vb,t),pose(va,t));if(a(t,rect,.8,.35))moving++;}
+    assert.ok(moving>10);
+    for(let t=8000;t<12000;t+=50){assert.equal(b(t,rect,.8,.35),0);assert.ok(Math.abs(pose(vb,t)[0])+Math.abs(pose(vb,t)[1])===0);}
+  }
+  // 点検の道具も同じ数え方: CHAIN SLIDE だけ・空中ノーツの無い譜面は「傾きなし」
+  const runtime={eclipseSlopeFor:F.slope,eclipseViewFor:F.view,eclipseHasSky:F.sky};
+  for(const notes of [[chain,air],[plain]]){const m=measureEclipse(runtime,{notes,durationMs:12000});assert.equal(m.movingMs+m.view.movingMs,0);assert.match(eclipseSummary(m),/傾きなし/);}
+  assert.ok(measureEclipse(runtime,{notes:[plain,air],durationMs:12000}).movingMs>0);
+}
 // 作成時の秒数を実際の描画と照合。左右で相殺する同時スライド・短い帯・曲の途中で切れる版も含む。
 {
   const {measureEclipse,eclipseSummary}=require('./rhythm-eclipse-report.js');
