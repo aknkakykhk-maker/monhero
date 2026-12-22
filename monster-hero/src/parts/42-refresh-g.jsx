@@ -533,7 +533,7 @@ const refreshCardSeLoad = (db = null, st = null) => {
   SeKit.load([...REFRESH_CARD_SE.map((n) => `cb-${n}`), ...elements.flatMap((e) => ['c', 'h', 'b'].map((k) => `bt2-${k}-${e}`))]);
 };
 // name … 新しい音 / old … 今の見た目の時に鳴らす、今までの音
-const refreshCardSe = (name, { old = null, ...opts } = {}) => { if (homeRefreshOn()) { if (name) SeKit.play(`cb-${name}`, { scope: 'card', ...opts }); } else if (old) old(); };
+const refreshCardSe = (name, { old = null, ...opts } = {}) => { if (homeRefreshOn()) { if (name) SeKit.play(`cb-${name}`, { scope: 'card', now: true, ...opts }); } else if (old) old(); };
 const refreshCardSeStop = (scope = 'card') => { if (homeRefreshOn()) SeKit.stop(scope); };
 // 攻撃の動きが始まってから、絵が当たる瞬間まで(ms)。当たりの音・数字・受ける動きをここにそろえる(今の見た目は、動きの長さの半分のまま)
 const refreshCardLead = (kind) => { const half = Math.round(cardMotionMs(kind) * 0.5); if (!homeRefreshOn()) return half; const sp = skillFxSpecOf(kind); return sp && Number.isFinite(sp.hit) ? Math.round(sp.hit) : half; };
@@ -553,12 +553,11 @@ const refreshCardSeElement = (kind) => {
   const color = Object.keys(SKM_COLOR).find((c) => SKM_COLOR[c][0] === sp.c1 && SKM_COLOR[c][1] === sp.c2);
   return REFRESH_CARD_SE_COLOR[color] || '';
 };
-// 効果音は、鳴らす指示から100ms先に予約されて鳴る(Tone の既定の先読み)。絵の当たる瞬間に耳へ届くように、指示をその分早く出す
-const REFRESH_CARD_SE_AHEAD = 100;
+// now … 先読み(Tone の既定は100ms)をせず、指示の時刻にそのまま鳴らす。付けないと、絵より100ms遅れて耳に届く
 // 1つの攻撃の音: ①大技・とどめはカットイン ②属性があれば溜め・無ければ振りかぶり ③当たり ④属性の重ね。
 //   hits … この手の当たりと回復 / no・kind … 攻めた技のカードと動きの種類(動きを流さない手は null・空)/ at … 絵が当たる時刻(動きの始まりから)/ last … 相手の最後の1体を倒した / cut … カットインが出た
 const refreshCardHitSe = (db, hits, { no = null, kind = '', at = 0, last = false, cut = false } = {}) => {
-  const se = (name, t, db0 = 0) => SeKit.play(name, { scope: 'card', max: 6, at: Math.max(0, t - REFRESH_CARD_SE_AHEAD), db: db0 });
+  const se = (name, t, db0 = 0) => SeKit.play(name, { scope: 'card', now: true, max: 6, at: Math.max(0, t), db: db0 });
   const names = new Map(); const put = (n, t) => { if (!names.has(n)) names.set(n, t); };
   const tiers = [];
   hits.forEach((h) => {
