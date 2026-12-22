@@ -1,6 +1,6 @@
 // モンサクの、育成中のほかの画面を木の見た目にする(12/22 社長「モンサクに入ってから出るまで全部を木に」)
-// 育成の始め・物語選び・ベースモン・マスモンの画面・合体・引退とアシスト効果・イベント図鑑・総合力ランキング・入口の部屋。土台と素材は 56-monsuc-kit.jsx。
-// H は木にする画面の根(msxKitWood が data-msx-wood を付ける。M/B管理から開いたマスモンの画面には付かない)、D はイベント図鑑とランキングの決まりの共通の窓、Q はランキングの画面、P はその血統えらび、N は入口の部屋(モンサクルーム)
+// 育成の始め・物語選び・ベースモン・マスモンの画面・合体・引退とアシスト効果・イベント図鑑・総合力ランキング・入口の部屋・大会と試合。土台と素材は 56-monsuc-kit.jsx。
+// H は木にする画面の根(msxKitWood が data-msx-wood を付ける。M/B管理から開いたマスモンの画面には付かない)、D はイベント図鑑とランキングの決まりの共通の窓、Q はランキングの画面、P はその血統えらび、N は入口の部屋(モンサクルーム)、X は大会と試合の全画面
 const MSX_KIT_ROOMS_CSS = MSX_KIT_VARS.replace('.msx.kit{', ':is(.mh-msheet:has(.mdx-ttl),[data-msx-rk],body:has([data-msx-rk]) .mh-msheet){') + `
 /* 見出しの帯と道のり */
 H:not([data-msx-view="play"]) .v-hd{background:#1a0f08e6;border-bottom:1.5px solid #c9963f}H .v-steps>span{background:#1a0f08;border-color:#7d5a2c;color:#d9b877}H .v-steps>span.on{background:linear-gradient(#ffb347,#e8701a);border-color:#ffd976;color:#fff;text-shadow:0 1px 2px #5b1a03}H .v-steps>span.ok{background:#e0a336;border-color:#ffd976;color:#3a2010}
@@ -88,4 +88,29 @@ Q .mhg-seg{background:none!important;border:0!important;gap:5px}Q .mhg-seg>butto
 Q .mhg-tap{background:var(--kc-panel)!important;border:1.5px solid #c9963f66!important;box-shadow:0 3px 0 #0d0704!important}Q .mhg-tap[class*="pink"]{background:#5a3410!important;border-color:#ffd976!important}
 P>[class*="bg-slate-9"]{background:linear-gradient(#0000,#0005),#2a1a0e var(--k-desk) 50% 0/cover!important;border-color:#c9963f!important}
 P button[aria-pressed]{background:var(--kc-panel)!important;border-color:#c9963f66!important}P button[aria-pressed="true"]{background:#5a3410!important;border-color:#ffd976!important}P input{background:#1a0f08!important;border-color:#c9963f!important}P>div>div:last-child>button{background:none!important;border:11px solid!important;border-image:var(--k-foot) 40 fill/12px stretch!important;border-radius:0!important;color:var(--kc-foot)!important}
-`.replace(/(^|[},(])H(?=[ :{])/gm, (m, a) => a + MSX_KIT_H).replace(/(^|[},])D(?=[ {])/gm, (m, a) => a + ':is(.mh-msheet:has(.mdx-ttl),body:has([data-msx-rk]) .mh-msheet)').replace(/(^|[},])Q(?=[ >{])/gm, (m, a) => a + '[data-msx-rk]').replace(/(^|[},])P(?=[ >{])/gm, (m, a) => a + '[data-msx-rk] [data-picker-sheet]').replace(/(^|[},])N(?=[ {])/gm, (m, a) => a + '.msx.kit[data-msx-wood][data-msx-view="home"]');
+/* 大会と試合(X = 大会の全画面 .msc-root)。会場の絵・モンスター・攻撃の演出には触らない */
+X{background:linear-gradient(#0000 40%,#0006),#1c120b var(--k-desk) 50% 100%/cover no-repeat}
+X .msc-btn{background:none;border:12px solid;border-image:var(--k-go) 48 fill/15px stretch;border-radius:0;box-shadow:none;color:#fff;-webkit-text-stroke:4px #7a2506;paint-order:stroke fill;text-shadow:0 2px 0 #5b1a03;filter:drop-shadow(0 4px 3px #0008);padding:0 4px}X .msc-btn::before,X .msc-btn::after{content:none}
+X .msc-btn.y,X .msc-btn.g{border-width:10px;border-image:var(--k-foot) 40 fill/12px stretch;color:var(--kc-foot);-webkit-text-stroke:0;text-shadow:0 2px 0 #2b1405}X .msc-btn small{-webkit-text-stroke:0;color:inherit}X .msc-btn:disabled{border-image-source:var(--k-boardoff);color:#e4e2da;-webkit-text-stroke:0;text-shadow:none}
+X .msc-foot{background:linear-gradient(#0000,#1a0f08e6 30%)}X .msc-ttl{background:none;border:9px solid;border-image:var(--k-foot) 40 fill/11px stretch;border-radius:0;box-shadow:none;color:#ffe6ac;padding:0 8px;text-shadow:0 2px 0 #2b1405}
+X :is(.msc-vs,.msc-hero,.msa-stage){border:12px solid;border-image:var(--k-frame) 62/19px stretch;border-radius:0;box-shadow:0 5px 6px #0008}
+X :is(.msc-sheet,.msc-again,.msc-p,.msc-kp){background:var(--kc-panel);border-color:#c9963f66;box-shadow:none}X .msc-seg{background:none;border:0}
+X .msc-seg>button,X .msc-tabs>button{background:none;border:1px solid;border-image:var(--k-board) 40 fill/9px stretch;border-radius:0;box-shadow:none;color:var(--kc-board)}X .msc-seg>button.on,X .msc-tabs>button.on{border-image-source:var(--k-boardtag);color:#6b1504}
+X .msc-pick{background:none;border:11px solid;border-image:var(--k-board) 40 fill/12px stretch;border-radius:0;box-shadow:none;color:var(--kc-board);text-shadow:none}X .msc-pick *{color:inherit}X .msc-pick b.n{color:#fff}
+X .msc-panel{background:#fff6dd;border:9px solid;border-image:var(--k-frame) 62/15px stretch;border-radius:0;box-shadow:0 5px 6px #0008}
+X .msc-talk{background:none;border:11px solid;border-image:var(--k-talk) 34 fill/12px stretch;border-radius:0;box-shadow:none}X .msc-sk{background:none;border:9px solid;border-image:var(--k-foot) 40 fill/11px stretch;border-radius:0;box-shadow:none;color:var(--kc-foot)}
+/* 試合中 */
+X .msxm.c{background:var(--kc-panel);border-color:#c9963f66}X .msa-say{background:none;border:10px solid;border-image:var(--k-talk) 34 fill/11px stretch;border-radius:0;color:#3a2010}
+X .msa-dc-c{background:#1a0f08d9;border-color:#c9963f66}X .msa-dc-c.now{background:#5a3410;border-color:#ffd976;box-shadow:0 0 10px #ffcf5c66}X [data-msa-main] .msa-dc-c.now{background:#6b1c10;border-color:#ff8a5a;box-shadow:0 0 10px #ff6a3a66}
+X :is(.msxm-btn,.msxm-all,.msa-tools>button){background:none;border:1px solid;border-image:var(--k-board) 40 fill/10px stretch;border-radius:0;box-shadow:none;color:var(--kc-board);text-shadow:none}X :is(.msxm-btn,.msxm-all,.msa-tools>button) :is(small,b,span){color:inherit}X :is(.msxm-btn,.msxm-all,.msa-tools>button):disabled{border-image-source:var(--k-boardoff);color:#e4e2da}X :is(.msxm-btn.hint,.msa-tools>button.on){border-image-source:var(--k-boardtag);color:#6b1504}
+X .msa-hud .nm,X .msa-rnd :is(small,b){background:#2b1708e6;color:#ffe6ac}X .msa-gbar{background:#0d0704;box-shadow:0 0 0 1.5px #c9963f}
+X .msa-main{background:none}X .msc-why{background:#4a1a10;border-color:#ff8a5a88}X .msc-fc>span{background:var(--kc-panel);border-color:#c9963f66}
+X .msa-ctlsw{padding:0 1px;font-size:11.5px;letter-spacing:-.04em}
+X .msc-fc>span.p{border-color:#ffd976;background:#5a3410}X .msa-say{padding:0 6px;line-height:1.3}X .msc-vs .nm{background:#2b1708e6;color:#ffe6ac}X .msa-dist>span:not(.cur){background:#2b1708cc}
+X .msc-hero .sub{background:#2b1708e6;border-color:#c9963f}X .msc-hero.lose .big{background:#2b1708e6}
+.msx.kit.land[data-msx-wood] .msc-root .msa-dc-c{padding:3px 5px}
+X .msa-stage{border-width:5px;border-image-width:13px}X .msc-panel{border-width:6px;border-image-width:13px}X .msc-sk{border-width:7px;border-image-width:9px;padding:0;font-size:12px;min-width:0}X .msc-talk{border-width:8px;border-image-width:11px}
+X .msa-ctlsw{font-size:11px}X .msa-ctlsw .msa-sw{transform:scale(.86);margin:0 -3px}X .msc-fc>span small{letter-spacing:-.05em}
+X .msa-rnd{transform:translateX(-50%) scale(.84);transform-origin:50% 0}X .msc-venue{height:50px;min-height:0;padding:0;display:flex;align-items:center;justify-content:center}X .msc-talk{padding-top:0;padding-bottom:0;line-height:1.35}
+X .msxm-all{white-space:nowrap;letter-spacing:-.05em}
+`.replace(/(^|[},(])H(?=[ :{])/gm, (m, a) => a + MSX_KIT_H).replace(/(^|[},])D(?=[ {])/gm, (m, a) => a + ':is(.mh-msheet:has(.mdx-ttl),body:has([data-msx-rk]) .mh-msheet)').replace(/(^|[},])Q(?=[ >{])/gm, (m, a) => a + '[data-msx-rk]').replace(/(^|[},])P(?=[ >{])/gm, (m, a) => a + '[data-msx-rk] [data-picker-sheet]').replace(/(^|[},])N(?=[ {])/gm, (m, a) => a + '.msx.kit[data-msx-wood][data-msx-view="home"]').replace(/(^|[},])X(?=[ {])/gm, (m, a) => a + '.msx.kit[data-msx-wood] .msc-root');
