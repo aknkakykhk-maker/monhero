@@ -285,7 +285,7 @@ const MSX_ACT_CSS = `
 @keyframes msxActBob{from{transform:translateY(0)}to{transform:translateY(-3%)}}
 @keyframes msxActPuff{0%{opacity:0;transform:translateX(0) scale(.6)}20%{opacity:1}100%{opacity:0;transform:translateX(-170px) scale(1.3)}}
 @keyframes msxActBan{from{opacity:0;transform:translateY(-14px) scale(.8)}to{opacity:1;transform:none}}
-/* 場面の割り当て(2026-12-22 社長「友情タッグのとこでモンスターが切れてる」): 上 = 友情タッグの帯・決めの字 / 中 = 育てる子と仲間 / 下 = トレーニングの名前の帯。
+/* 場面の割り当て(2026-12-22 社長「友情タッグのとこでモンスターが切れてる」): 上 = 友情タッグの帯・決めの字 / 中 = 育てるモンスターと仲間 / 下 = トレーニングの名前の帯。
    高さと字は場面そのものの大きさ(cqh・cqw)で決め、跳ぶ高さ --jh は枠の中に収まる分だけ。見張り: tools/success/monsuc-act-fit-check.js */
 .msx .msx-act{container-type:size;--jh:.5}
 .msx .msx-act .me .mon{bottom:19%;height:44%}
