@@ -60,9 +60,3 @@ const SeKit = (() => {
 })();
 // HOME まわり・育成・すごろくの修行の音(2026-12-22 社長「この音で入れる」)
 const homeSe = SeKit.home;
-// 仲良し度Lv・友情Lv が上がった時の音(2026-12-22 窓口の決め)。助手ライフの中なら助手ライフの音、ほかの場所なら「もらう演出」のうれしい音。どちらか1つだけ鳴らす
-const bondUpSeSrc = () => {
-  let inLife = false;
-  try { inLife = !!document.querySelector('[data-assistant-life-screen]'); } catch (_) {}
-  return inLife ? 'audio/se-lf-bond.mp3' : 'audio/se-rw-happy.mp3';
-};
