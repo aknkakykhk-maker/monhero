@@ -1369,7 +1369,7 @@ function AssistantLifeHouse({ metIds, onReplay, peerItems = null, onUseItem = nu
       const kind = last === day ? 'short' : 'long';
       setIntro(kind);
       if (kind === 'long') { try { storeSet(ASSISTANT_LIFE_INTRO_KEY, day, false); } catch {} }
-      setTimeout(() => { if (alive) setIntro(null); }, kind === 'long' ? 1200 : 400);
+      if (!rfLifeSeOn()) setTimeout(() => { if (alive) setIntro(null); }, kind === 'long' ? 1200 : 400); // 新しい見た目では、扉が開き終わった時に消す(RfLifeDoor)
     })();
     return () => { alive = false; rfLifeSeStop(); }; // 助手ライフを閉じたら、鳴っている音も止める
   }, [openNow]);
@@ -1823,7 +1823,7 @@ function AssistantLifeHouse({ metIds, onReplay, peerItems = null, onUseItem = nu
         {dailyScene && typeof AssistantLifeDailySceneView === 'function' && <AssistantLifeDailySceneView plan={dailyScene.plan} place={dailyScene.place} look={look} slotId={dailyScene.slotId} slotLabel={dailyScene.slotLabel} onClose={() => { setDailyScene(null); setDailyKey(k => k + 1); }}/>}
         {intro && (
           <button type="button" className="mhl-intro" data-assistant-life-intro={intro} data-ui-se={rfLifeSeOwn()} onClick={() => { setIntro(null); rfLifeSeStop(); }} aria-label="とばす">
-            <RfLifeDoorSe kind={intro}/>
+            <RfLifeDoor kind={intro} onDone={() => setIntro(null)}/>
             {intro === 'long' && <div className="absolute inset-0 grid place-items-center" style={{ animation: 'mhlFade .3s ease-in .9s both' }}>
               <div className="text-center" style={{ animation: 'mhlIntroTitle .5s ease-out both' }}><p className="mhl-en">ASSISTANT LIFE</p><p className="mhl-ti" style={{ fontSize: 30 }}>助手ライフ</p></div></div>}
             <div className="door" style={{ left: 0, animation: `mhlDoorL ${intro === 'long' ? '.5s' : '.35s'} ease-in ${intro === 'long' ? '.35s' : '0s'} both` }}/>
