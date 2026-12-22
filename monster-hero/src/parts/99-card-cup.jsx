@@ -71,7 +71,7 @@ const cardCupView = async (id, owner) => { const r = await cardTourRpcState('car
 // 通信できなかったときの画面(もう1度読むボタンつき)
 const CardCupLoadFail = ({ onRetry }) => (
   <div data-card-cup-fail className="space-y-2">
-    <ScreenEmpty emoji="📡" lines={['通信できませんでした。電波のよい所で、もう1度お試しください']}/>
+    <ScreenEmpty emoji="📡" lines={['通信できませんでした', '電波のよい所でお試しください']}/>
     <PlateButton wide data-card-cup-retry onClick={() => { Audio_.fgSe.tap(); onRetry(); }}>もう1度読み込む</PlateButton>
   </div>
 );
