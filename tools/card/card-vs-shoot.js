@@ -20,8 +20,8 @@ const FOE = {
   tutorial: { who: 'mua', name: 'みゅあ', line: { t: 'まずは練習だよ！', e: 'happy' }, monsters: ['モッチー', 'ハム', 'スエゾー'] },
 };
 // 助手8人の顔に、3体と名前の札がかからないか(横に広い子を両脇に置く)。--only faces
-const WHOS = ['mua', 'kiki', 'momosuke', 'dra', 'atsu', 'kyuko', 'sorashido', 'erubin'];
-WHOS.forEach((who) => { FOE[`face-${who}`] = { who, name: who, line: { t: 'よろしく！', e: 'happy' }, deckName: 'デッキ', monsters: ['モッチー', 'ゴーレム', 'グジラ'] }; });
+const WHO_NAMES = { mua: 'みゅあ', kiki: 'きき', momosuke: 'ももすけ', dra: 'ドラ', atsu: 'あつ', kyuko: 'きゅうこ', sorashido: 'ソラシド', erubin: 'えるびん' }; const WHOS = Object.keys(WHO_NAMES);
+WHOS.forEach((who) => { FOE[`face-${who}`] = { who, name: WHO_NAMES[who], line: { t: 'よろしく！', e: 'happy' }, deckName: 'デッキ', monsters: ['モッチー', 'ゴーレム', 'グジラ'] }; });
 const kindsOf = (v) => v.split(',').flatMap((k) => (k === 'faces' ? WHOS.map((w) => `face-${w}`) : [k]));
 (async () => {
   fs.mkdirSync(OUT, { recursive: true });
