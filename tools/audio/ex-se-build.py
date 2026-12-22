@@ -810,7 +810,16 @@ def r_offer(t, up=990, b=1180, end=2060):        # お布施: ダイヤが落ち
     for i, n in enumerate((19, 12, 16, 7, 12, 4)): t.add(50 + i * 125, bell(n + 12, .8), -14, .5, .5 * (-1) ** i); t.add(50 + i * 125, harp(n), -13, .4, -.4 * (-1) ** i); t.add(50 + i * 125, o(DING + '4.ogg', ('tape', 4 + i)), -20, .4)
     rise(t, 250, up, -13); burst(t, b, 1, 'b', (0, 4, 7, 12), -5, 0, .25); gliss(t, b + 80, (12, 16, 19, 24), 65, -11); settle(t, end, -13)
 def r_donate(t, up=370, b=560, end=1500): [t.add(40 + i * 110, harp(n), -9, .5, -.3 + i * .2) for i, n in enumerate((0, 4, 7))]; puff(t, b, -9, 0, .4); chord(t, b, (0, 7, 12), -8, 'b', 40); settle(t, end, -14)
-RT = {'disc': (-17.5, 4.4, r_disc(1880, 2080, 3000), 1.8), 'disc-rare': (-16, 5.4, r_disc(2480, 2680, 3600, 1), 2.0), 'fusion': (-18, 3.3, r_fusion, 1.8), 'limit': (-18, 2.8, r_limit, 1.4), 'transcend': (-14.8, 5.6, r_trans, 2.2),
+def r_soul5(t, up=1770, b=2100, end=4500):       # 魂格進化Ⅴ: 太い炎が足元から立ちのぼる(12/22 社長。冠は無し)
+    t.add(0, s('raid-dark', ('tape', -7), ('fade', [.1, .4])), -12, .3); t.add(0, sub(70, 36.7, .7), -11, .1); rise(t, 80, up, -8, n=-24); t.add(700, drone((up - 700) / 1000, -12), -9, .2); t.add(1250, drone((up - 1250) / 1000, -5), -9, .2)
+    ms, gap, k = 260, 270, 0                                                                                 # 脈がだんだん速くなる
+    while ms < up - 30: t.add(ms, sub(66 + k * 5, 41, .2), -13 + min(6, k * .7), .1); t.add(ms, drum(0), -17 + min(6, k * .7), .2); ms += gap; gap = max(70, gap * .86); k += 1
+    burst(t, b, 8, 'a', (0, 7, 12), -11, 1, .06); t.add(b, s('ms-big-boom', ('tape', -3)), -5, .3); t.add(b, s('bt-fire-big', ('tape', -5)), -5, .3); t.add(b, o('fireball-1/105016__julien-matthey__jm-fx-fireball-01.ogg', ('tape', -4), ('hp', 60)), -4, .3)
+    col = smoke(2.2, 1); T = np.linspace(0, 1, len(col)); t.add(b + 60, (col * (np.sin(np.pi * np.clip(T * 1.25, 0, 1)) ** .7)[:, None]).astype(np.float32), -8, .3)      # 炎の柱が太く立ちのぼる
+    for i, m in enumerate((b + 200, b + 420, b + 640)): t.add(m, o(RP + 'spell_fire_04.ogg', ('tape', -5 + i * 2)), -11 + i, .3, .5 * (-1) ** i)
+    gliss(t, b + 180, D2, 85, -11)
+    t.cut(b + 900, .5); boom(t, b + 900, 6, 'a', 1); chord(t, b + 900, (0, 4, 7, 12, 16, 19), -9, 'a', 0, 2.6); chord(t, b + 900, (0, 7, 12, 19), -10, 'b'); gliss(t, b + 980, (12, 16, 19, 24, 28), 90, -12); spark(t, b + 950, -13, 2); settle(t, end, -14)
+RT = {'soul5': (-15.2, 6.0, r_soul5, 2.4), 'disc': (-17.5, 4.4, r_disc(1880, 2080, 3000), 1.8), 'disc-rare': (-16, 5.4, r_disc(2480, 2680, 3600, 1), 2.0), 'fusion': (-18, 3.3, r_fusion, 1.8), 'limit': (-18, 2.8, r_limit, 1.4), 'transcend': (-14.8, 5.6, r_trans, 2.2),
       'soul1': (-19, 3.9, r_soul(1, 1170, 1500, 2650), 1.4), 'soul2': (-18.5, 4.1, r_soul(2, 1290, 1620, 2870), 1.5), 'soul3': (-17.8, 4.5, r_soul(3, 1430, 1760, 3210), 1.7), 'soul4': (-17, 4.9, r_soul(4, 1570, 1900, 3550), 1.9),
       'reincarnate': (-18, 3.6, r_rein, 2.2), 'offering': (-21, 3.3, r_offer, 1.8), 'donation': (-26, 2.4, r_donate, 1.4)}
 for _n, (_db, _sec, _fn, _r) in RT.items():
