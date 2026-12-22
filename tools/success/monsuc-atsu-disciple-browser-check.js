@@ -5,7 +5,7 @@
 //   ② その札でトレーニング → 結果に弟子Lvが上がった知らせ(Lv.4 → Lv.5)・保存の ds.lv が 5
 //   ③ 弟子Lv6(一人前)は「一番弟子」の帯・友情タッグの表示 ④ 始める画面の「弟子」の行(6人の顔・おすすめの⭐)
 //   ⑤ Lv5 → 6 で節目の弟子イベント(r1205-043): 選ぶ窓 → 任せてみる → 二番弟子を選ぶ → 結果・保存に ds2・技の段
-//   ⑤ 印の無い育成(みゅあ)には出ない ⑥ ページのエラーが出ない
+//   ⑤ 印の無い育成(みゅあ)には出ない ⑥ ページのエラーが出ない ⑦ 弟子のイベントの途中で閉じても、続きから進める
 //   node tools/success/monsuc-atsu-disciple-browser-check.js      SHOT_DIR=<フォルダ> で止め絵の置き場(既定は一時フォルダ)
 'use strict';
 const fs = require('fs');
@@ -133,6 +133,37 @@ const makeRun = async (aid, lv) => {
       await page.screenshot({ path: path.join(OUT, `dsev-res-${tag}.png`) });
       await page.evaluate(() => { const b = document.querySelector('[data-msx-dsc-next]'); if (b) b.click(); }); await page.waitForTimeout(500);
       check(`${tag} 次へで弟子イベントの窓が閉じる`, !(await page.$('[data-msx-dsc-ev]')));
+      // ⑦ 弟子のイベントの途中で閉じて「続きから」(2026-12-22 総点検6番: 毎ターンの画面へ戻り、何を押しても進まなくなっていた)
+      //   選ぶ前・選んだあと・もう止まっている保存(phase が main なのに行動済み)・その印も無い保存の4通りで、次のターンまで行ける
+      if (w === 390) for (const how of ['選ぶ前', '選んだあと', '止まった保存', '印の無い保存']) {
+        const made = await page.evaluate(async ({ mk, how }) => {
+          /* global MSX_KEYS */
+          // eslint-disable-next-line no-new-func
+          const run = await new Function(`return (${mk})`)()('atsu', 5); delete run.s.__dscStat;
+          const SUC = msxSuc.SUC; let s = null; // eslint-disable-line no-undef
+          for (const k of MSX_STATS) { const r = SUC.act(run.s, { kind: 'train', stat: k }); if (r.out.ok && r.state.dsEv) { s = r.state; break; } } // eslint-disable-line no-undef
+          if (!s) return false;
+          let out = { kind: 'train' }; let phase = 'dsev';
+          if (how === '選んだあと') { const r = SUC.dscChoose(s, 'praise'); s = r.state; out = { ...out, dsPick: { ...r.out, hp0: s.hp, st0: s.stress } }; }
+          if (how === '止まった保存') phase = 'main';
+          if (how === '印の無い保存') { s = { ...s, dsEv: null }; phase = 'main'; out = null; }
+          localStorage.setItem(MSX_KEYS.run, JSON.stringify({ ...run, s, phase, out }));
+          if (window.__msxRoot) window.__msxRoot.unmount();
+          window.__msxRoot = ReactDOM.createRoot(document.getElementById('msx-shot'));
+          window.__msxRoot.render(React.createElement(MonheroSuccessScreen, { onClose() {}, callNameOf: () => 'けんささん', bondLvOf: () => 4, debug: true }));
+          return s.turn;
+        }, { mk: makeRun.toString(), how });
+        await page.waitForSelector('[data-msx-view="home"]', { timeout: 30000 });
+        await page.evaluate(() => { const b = [...document.querySelectorAll('.msx button')].find((x) => /続きから/.test(x.innerText || '') && !x.disabled); if (b) b.click(); });
+        const turnOf = () => page.evaluate(() => JSON.parse(localStorage.getItem(MSX_KEYS.run)).s.turn);
+        let turn = made; const seen = [];
+        for (let k = 0; made && k < 14 && turn === made; k++) {
+          await page.waitForTimeout(450);
+          seen.push(await page.evaluate(() => { const b = document.querySelector('button[data-msx-dsc-pick="praise"]') || document.querySelector('[data-msx-dsc-next]') || document.querySelector('.v-ft .go'); if (b) b.click(); return b ? b.innerText.replace(/\s+/g, ' ').slice(0, 8) : '押す所なし'; }));
+          turn = await turnOf();
+        }
+        check(`弟子のイベントの途中で閉じても、続きから次のターンへ進める(${how})`, !!made && turn === made + 1, `ターン ${made} → ${turn}・押した物 ${seen.join('/')}`);
+      }
       // ④ 始める画面の行(部品だけを描く)
       const pick = await page.evaluate(async () => {
         if (window.__msxRoot) { window.__msxRoot.unmount(); window.__msxRoot = null; }
