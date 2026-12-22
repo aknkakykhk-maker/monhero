@@ -198,17 +198,28 @@ E.load(E.ASSTS).then(() => {
   const santaHas = ASSTS.filter(aid => { const m = new RegExp(`id: '${aid}_santa_2026'[\\s\\S]{0,120}?name: '([^']+)'`).exec(br); return m && m[1] === 'クリスマス'; });
   const hallHas = ASSTS.filter(aid => new RegExp(`halloweenCostume\\('${aid}'`).test(br));
   ok(santaHas.length >= 3 && hallHas.length >= 1, `着替えの表が読めない(サンタ ${santaHas.join(',')} / ハロウィン ${hallHas.join(',')})`);
-  // 画面がサンタ服で出す助手(56-monhero-success-store.jsx の MSX_SANTA_ART_AIDS)が、着替えの表と同じ
-  const st = fs.readFileSync(path.join(ROOT, 'monster-hero', 'src', 'parts', '56-monhero-success-store.jsx'), 'utf8');
-  const tm = /const MSX_SANTA_ART_AIDS = Object\.freeze\(\[([^\]]*)\]\)/.exec(st);
-  const shown = tm ? [...tm[1].matchAll(/'([a-z]+)'/g)].map(m => m[1]).sort() : [];
-  ok(JSON.stringify(shown) === JSON.stringify(santaHas.slice().sort()), `サンタ服で出す助手 ${shown.join(',')} が、サンタ服の衣装がある助手 ${santaHas.join(',')} と違う`);
-  ok(/if \(!MSX_SANTA_ART_AIDS\.includes\(aid\)\) return msxBody\(aid, ex\)/.test(st), 'サンタ服の無い助手を、いつもの絵で出していない(msxSantaBody)');
-  // サンタ服の立ち絵(ドラは顔だけの絵なので、いつもの絵の場所で出る)
+  // 季節の出来事で着替える助手(56-monsuc-beta.jsx の MSX_SEASON_WEAR・2026-12-22 社長)が、着替えの絵の表と同じ。絵は全部の表情がそろっている
+  const bt = fs.readFileSync(path.join(ROOT, 'monster-hero', 'src', 'parts', '56-monsuc-beta.jsx'), 'utf8');
+  const wearOf = (k) => { const m = new RegExp(`  ${k}: Object\\.freeze\\(\\[([^\\]]*)\\]\\)`).exec(bt); return m ? [...m[1].matchAll(/'([a-z]+)'/g)].map(x => x[1]).sort() : []; };
+  const xmasHas = ASSTS.filter(aid => new RegExp(`id: '${aid}_santa_2026'`).test(br)); // あつ・ソラシドは「探偵」(クリスマス柄の私服)
+  ok(JSON.stringify(wearOf('santa')) === JSON.stringify(xmasHas.slice().sort()), `クリスマスに着替える助手 ${wearOf('santa')} が、着替えの表 ${xmasHas} と違う`);
+  ok(JSON.stringify(wearOf('halloween')) === JSON.stringify(hallHas.slice().sort()), `ハロウィンに着替える助手 ${wearOf('halloween')} が、着替えの表 ${hallHas} と違う`);
   const prefix = { mua: 'myua' };
-  for (const aid of santaHas.filter(a => a !== 'dra')) {
-    const f = path.join(ROOT, 'monster-hero', 'images', 'assistant', 'stand-santa', `${prefix[aid] || aid}_happy.webp`);
-    ok(fs.existsSync(f), `${aid}: サンタ服の立ち絵 ${path.relative(ROOT, f)} が無い`);
+  for (const [dir, list] of [['santa', xmasHas], ['halloween', hallHas]]) for (const aid of list) for (const ex of ['normal', 'happy', 'wink', 'surprise', 'troubled', 'angry', 'crying', 'excited', 'sleep']) for (const sub of ['face/']) { // 立ち絵は monsuc-wear-browser-check.js が実際の画面で確かめる
+    const f = path.join(ROOT, 'monster-hero', 'images', 'assistant', dir, `${sub}${prefix[aid] || aid}_${ex}.PNG`); ok(fs.existsSync(f), `${aid}: 季節の服の絵 ${path.relative(ROOT, f)} が無い`);
+  }
+  { const c2 = vm.createContext({}); vm.runInContext(`${lineBlock(bt, 'msxSeasonOfEvent')}\nglobalThis.__f = msxSeasonOfEvent;`, c2); const f = c2.__f;
+    for (const id of ['oct1', 'oct3', 'poct1', 'poct3']) ok(f(`ev.season.${id}`) === 'halloween', `${id} がハロウィンにならない`);
+    for (const id of ['xmas1', 'xmas2', 'xmas3', 'pdec2']) ok(f(`ev.season.${id}`) === 'santa', `${id} がクリスマスにならない`);
+    for (const id of ['dec1', 'dec2', 'dec3', 'pdec1', 'pdec3', 'jan1', 'aug1', 'finaljan']) ok(f(`ev.season.${id}`) === '', `${id} で着替えてしまう`);
+    const n = (k) => common.rows.find(r => r.id === `ev.season.${k}.narr1`); ok(/クリスマス/.test(n('pdec2').t) && !/クリスマス/.test(n('pdec1').t + n('pdec3').t), '12月に遊ぶ日の地の文が変わった(着替える出来事を見直す)'); }
+  // 本文の前の会話(2026-12-22 社長「着替えの会話も足す」・56-monsuc-seasontalk.jsx): 全員に2通りずつ。服が無い助手は1行で服の話をしない。サンタ服ではない2人は「サンタ」と言わない
+  for (const aid of ASSTS) for (const k of ['oct', 'xmas']) for (const v of ['a', 'b']) for (const bond of [1, 5, 12, 18]) {
+    const e = E.event(`scn.${aid}.wear.${k}.${v}`, { aid, bond, mon: 'モッチー' }); const own = e.lines.filter(l => l.who === aid); const has = wearOf(k === 'oct' ? 'halloween' : 'santa').includes(aid); const tx = e.lines.map(l => l.t).join('');
+    ok(has ? own.length === 2 && e.lines.length <= 4 : e.lines.length === 1 && own.length === 1, `${aid} ${k}.${v} 仲良し度${bond}: 会話の行の数 ${e.lines.length}`);
+    ok(own.some(l => l.t.includes('モッチー')) || (!has && aid === 'dra'), `${aid} ${k}.${v}: モンスターへの声かけが無い`);
+    ok(has || !/着替|服|衣装|帽子|仮装/.test(tx), `${aid} ${k}.${v}: 季節の服が無いのに服の話「${tx}」`);
+    ok(!(k === 'xmas' && !santaHas.includes(aid)) || !/サンタ/.test(tx), `${aid} ${k}.${v}: サンタ服ではないのに「サンタ」と言う`);
   }
   // 衣装の絵が無い助手に、自分の服装を意味する台詞を言わせない(モンスターの仮装の話 {mon}・「どっち」は除く)
   const CLOTHES = /サンタ服|サンタ(さん)?の(服|帽子)|衣装|この服|着て|着る|着ても|着た|似合うかな|かぶって/;
@@ -217,7 +228,7 @@ E.load(E.ASSTS).then(() => {
     const list = Object.values(require(path.join(SCRIPT_DIR, f))).find(Array.isArray) || [];
     for (const r of list) {
       const m = /^ev\.season\.(oct|xmas|p[a-z]{3})\d/.exec(r.id || ''); if (!m || !ASSTS.includes(r.who)) continue;
-      const has = m[1] === 'xmas' ? santaHas.includes(r.who) : m[1] === 'oct' ? hallHas.includes(r.who) : false; // 決まった月の遊びの出来事は、だれもいつもの絵
+      const has = m[1] === 'xmas' ? santaHas.includes(r.who) : m[1] === 'oct' || m[1] === 'poct' ? hallHas.includes(r.who) : /^ev\.season\.pdec2/.test(r.id) ? santaHas.includes(r.who) : false;
       if (!has && CLOTHES.test(r.t) && !/\{mon\}|どっち|どちら/.test(r.t)) errors.push(`${r.id}: ${r.who} は${m[1] === 'xmas' ? 'サンタ服' : m[1] === 'oct' ? 'ハロウィンの衣装' : '衣装'}の絵で出ないのに、服装の台詞「${r.t}」`);
     }
   }
