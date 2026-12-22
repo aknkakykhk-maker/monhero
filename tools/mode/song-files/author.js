@@ -37,7 +37,9 @@ function collect(id, source, songs) {
   names.forEach((name,i)=>parts.set(name,{id,text:Function.prototype.toString.call(data.notes[i])}));
   const levels = {...data.levels};
   if ('HELL' in meta.levels) levels.HELL=data.hell;
-  const next = {...meta,levels,climax:data.climax};
+  // 判定(スライドの間隔)と相棒の上手さは、表示の Lv. とは別の控え judgeLevels で動く。無ければいまの Lv. を控えにする。
+  // 公開したあとは変えない(点が変わる)。公開前に譜面を作り直して Lv. が変わったら、曲ファイルの judgeLevels を消してから collect し直す
+  const next = {...meta,levels,climax:data.climax,judgeLevels:meta.judgeLevels||{...levels}};
   additions.set(id,next);
   if (source !== render({parts,additions})) throw Error('対象曲以外の変更、または曲の定義に戻せない差分があります');
   return format(id,next,parts);
