@@ -84,7 +84,8 @@ node tools/build.js --check
 | `node ctx.js checks [語]` | **検査スクリプトを名前と説明から引く。** スクリプト自身の先頭コメントを読む。520本すべてが説明を持っていることを `rules-index-check.js` が保証しているので、ここからなら取りこぼさない（このREADMEの一覧は520本中333本ぶん）。 |
 | `node ctx.js rules [語]` | `CLAUDE.md` / `AGENTS.md` / `docs/rules/` を横断して、その語に触れている節だけを出す。 |
 | `node ctx.js diff [パス…]` | 生成物を除いた差分。素の `git diff` の代わり(`--staged` `--base <ref>` `--all`)。 |
-| `node ctx.js dept [部]` / `decisions <部>` | 部署別の手引き(`docs/depts/`)/社長の決めごと台帳から「進め方」と自分の部に関わる行だけ(台帳は300KB超。全文を開かない)。 |
+| `node ctx.js dept [部]` / `decisions <部>` | 部署別の手引き(`docs/depts/`)/いま効いている進め方の決めと、台帳から自分の部に関わる最近の行だけ(台帳は1MB超。全文を開かない)。 |
+| `node ctx.js take "<仕事>" --as <名前>` / `hold` / `done` / `who [役]` | 受け持ちの表。同じ仕事を誰かが持っていれば止まる・止めるときは誰の何を待つかが要る・役から今の会話を引く。本体 `tools/team/board.js`、検査 `tools/team/board-check.js`。 |
 | `node ctx.js gate` | いまの変更にミハリ(検査部)の確認が要るかを、変えたファイルと差分から判定(`run-checks.js --changed` の最後にも出る)。 |
 | `node ctx.js handoff <部> [--write]` / `newsession <部> "<仕事>"` / `model "<仕事>"` | 会話を替えるときの引き継ぎメモの下書き/新しい会話のモデルと依頼文/モデルだけ引く。本体は `tools/team/`(正本は `depts.json`・`routing.json`)。 |
 | `node ctx.js redeploy assistant-chat` | Edge Function の配り直しで窓口が渡す数行を作る(`tools/assistant/edge-redeploy.js`)。 |
@@ -577,6 +578,7 @@ SIX ÉTERNEL(BPM207)のEXPERTが毎秒4.56＝MASTERの上限4.6に迫ってい�
 | `node help-coverage-check.js` | 「機能を足したのにヘルプに載っていない」を検出する。全画面(gameState)が HELP_SCREEN_COVERAGE に載っているか、難易度・アイテム・ログボ・ミッション・教えが実データから全件出ているかを確認する。 |
 | `node help-guide-check.js` | ヘルプ(攻略情報局)を確認する。data/help.js のデータの形、全項目に助手のひとことがあること、カテゴリ→項目→本文の3階層で描かれていること、本文の数値が実際の計算と一致することを見る。 |
 | `node help-render-check.js` | ヘルプ画面のJSXを切り出してReactで実際に描画し、カテゴリ一覧・項目一覧・全項目の本文が最後まで描けることを確認する(未定義の変数を参照していれば失敗する)。 |
+| `node help-live-flags-check.js` | 公開中の機能のヘルプの頁・節と更新履歴が、読み込みの途中で印を読めずに一覧から抜けていないか(2026-12-22 総点検22番) |
 | `node help-bubble-fold-check.js` | ヘルプの上の助手の吹き出しを「たためる」ことを実際の画面(横844×390)で確認する。はじめはひらいている・「▴」でたたむと何も出ず `mh_bubble_collapsed_v1` に `help` が入る・読み込み直してもたたんだまま・上の助手の顔でひらける・壊れた値でも落ちない。配信は `tools/serve.py` を :8899 で |
 
 ### 見た目・レイアウト

@@ -121,16 +121,32 @@ try {
   const tool=commit('道具を直す',start+1100);
   assert.equal(reuse(head),null,'古い印');
   prepare(tool);
-  assert.equal(reuse(memo),null,'道具の違い');
+  assert.equal(reuse(memo).sha,tool,'組み立てが使わない検査だけの違い');
+  // 組み立てからたどれる道具(間に別の道具をはさんでも)・道具のデータの違いでは使わない
+  write('tools/build.js',"require('./part.js')");
+  write('tools/part.js',"require('./deep')");
+  write('tools/deep.js','1');
+  write('tools/data.json','1');
+  const linked=commit('組み立ての道具',start+1110);
+  prepare(linked);
+  assert.equal(reuse(tool),null,'組み立てる道具の違い');
+  write('tools/deep.js','2');
+  const deep=commit('奥の道具',start+1120);
+  prepare(deep);
+  assert.equal(reuse(linked),null,'奥の道具の違い');
+  write('tools/data.json','2');
+  const data=commit('道具のデータ',start+1130);
+  prepare(data);
+  assert.equal(reuse(deep),null,'道具のデータの違い');
   write('monster-hero/input.js','4');
   const input=commit('データを直す',start+1200);
   prepare(input);
-  assert.equal(reuse(tool),null,'編集元の違い');
+  assert.equal(reuse(data),null,'編集元の違い');
   // 中身を元に戻しても、版の時刻が違えば使わない
   write('monster-hero/input.js','2');
   const back=commit('戻す',start+1300);
   prepare(back);
-  assert.equal(reuse(tool),null,'時刻の違い');
+  assert.equal(reuse(data),null,'時刻の違い');
   const hash='0'.repeat(64);
   const table=JSON.stringify({count:3,bytes:9,derived:8,files:{'index.html':[1,hash],'monster-hero/version.json':[2,hash],
     'monster-hero/index.html':[3,hash],'monster-hero/asset-manifest.json':[3,hash]}});

@@ -14,9 +14,8 @@ description: Add a new song to モンヒロビート (the rhythm-game mode of �
 ## 守ること(ルートの CLAUDE.md ⑥-3 から移した本文。ここが正本)
 
 **「新曲実装」と動画・画像だけが投げられたら、それ以上聞き返さずに最後まで通す。**
-曲名は動画のファイル名から取る。手順はスキルにしてある。**`rhythm-song-add` スキルを開いてから
-始める**(`.claude/skills/rhythm-song-add/SKILL.md`)。落とし穴と経緯:
-[`docs/rules/RHYTHM_SONG.md`](../../../docs/rules/RHYTHM_SONG.md)、仕組みの正本:
+曲名は動画のファイル名から取る(UTF-8 を16進で綴った名前ならデコードする)。
+経緯の記録(読まなくてよい): [`docs/history/rules/RHYTHM_SONG.md`](../../../docs/history/rules/RHYTHM_SONG.md)、仕組みの正本:
 [`docs/spec/RHYTHM_MODE.md`](../../../docs/spec/RHYTHM_MODE.md)
 
 > ⚠️ **例外はひとつだけ。難易度は、こちらで決めずに聞く**(2026-09-12の指示)。
@@ -108,6 +107,7 @@ FF="$SCRATCH/ffwork/node_modules/ffmpeg-static/ffmpeg"
 > ⚠️ **Playwright の Chromium は AAC も Opus も読めない。** `rhythm-audio-reencode.js` へ
 > mp4 / m4a を直接渡すと `EncodingError: Unable to decode audio data` で止まる。
 > ffmpeg で WAV にしてから渡す。mp3 は Chromium が読めるのでそのまま渡せる。
+> 解析は読み込みの経路で結果が変わるので、既定の Chromium のまま使う(2026-10-01 社長。`MHB_AUDIO_DECODE` で変えない)。
 
 ---
 
@@ -656,13 +656,8 @@ ln -sfn "$PWD/tools/node_modules" "$SCRATCH/pre/tools/node_modules"
 
 ```bash
 git add -A && git commit    # ②③のとおり確認は取らない
-node tools/merge-main.js    # ★PRを作る直前に必ず(main を取り込み、生成物のぶつかりは道具が作り直して解く)
-git push -u origin <ブランチ>
-# PR作成 → squash merge → git reset --hard origin/main → push
+# PR とマージは AGENTS.md「PR とマージ」の順番で(node tools/ctx.js ship)
 ```
-
-マージ後にリモートのブランチが消えていることがある。`--force-with-lease` は失敗するので
-`git push -u origin <ブランチ>`（新規作成）でよい。
 
 ---
 

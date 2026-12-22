@@ -148,7 +148,7 @@ check('マンスリーコンプリートの家具だけがビートPに替わり
   return r.length === c.rewards.length && r.filter((x) => x.swappedFrom === 'furn_sofa' && x.type === 'beatPoint' && x.amount === 1200).length === 1
     && sumOf(r, 'beatPoint') === 3000 + 1200 && sumOf(r, 'diamond') === 100000;
 })());
-check('受け取りでも同じ替え方を通し、ギフトには替えた印を残さない', source.includes('buildMissionGift(type,period,mission,missionRewardsFor(mission.rewards,{ownedItems,room}))')
+check('受け取りでも同じ替え方を通し、ギフトには替えた印を残さない', source.includes('buildMissionGift(type,period,mission,missionRewardsFor(mission.rewards,{ownedItems:ownedItemsRef.current,room}))')
   && source.includes('.map(({swappedFrom,...r})=>({...r}))'));
 // ---------- ⑥ カードパック券 ----------
 const cardClaim = m.buildGiftClaim({ rewards: [{ type: 'cardPackTicket', amount: 2 }, { type: 'beatPoint', amount: 500 }], expiresAt: null, claimedAt: null },
