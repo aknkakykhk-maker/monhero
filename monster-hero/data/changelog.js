@@ -35,7 +35,7 @@
 // 迷ったら「公開初日に遊ぶ人がこれを読んで意味が分かるか」で決める。
 const CHANGELOG = [
   {
-    date: "2026-12-23 00:14", type:'update', group:'rhythm', title:'モンヒロビートで、助手がお祝いの声をかけてくれるようになりました', status:'new', helpId:'rhythm-score-rank',
+    date: "2026-12-23 00:58", type:'update', group:'rhythm', title:'モンヒロビートで、助手がお祝いの声をかけてくれるようになりました', status:'new', helpId:'rhythm-score-rank',
     items:[
       'FULL COMBO・ALL EXCELLENT・ALL MARVELOUS で終えると、選んでいる助手の声が流れます。',
       '助手8人それぞれに、称号ごとの声が2種類ずつあります。',
