@@ -403,7 +403,15 @@ ${L} [data-rhythm-result-actions]{padding:5px 10px!important}${L} [data-rhythm-r
 
 // ==== 入口(モード選び)の下 ====
 // 上の舞台の絵(ソロライブ)はそのまま。下は、よく使う2つ(フリーマッチ・ダンジョン)を金の縁の大きい板に、残りを鉄の縁の板にする。大きい板の右には円盤石がのぞく
-const refreshBeatTopCss = () => { const T = `${RFB_H} main[data-rhythm-mode-select]`, W = ['[data-rhythm-multi-free]', '[data-rhythm-mode-dungeon]'], N = ['[data-rhythm-mode-private]', '[data-rhythm-mode-ranking]'], G = `${RFB_H}[data-mh-refresh] main[data-rhythm-mode-select] [data-mode-v2-group] `; return `
+// 小さい画面の札: 印と題を1行目に、説明は札の幅いっぱいに。円盤石はのぞかせない(字が先)。道具の列は字の長さに合わせて幅を分ける
+const rfbTopSmall = (m) => { const g = `${m}[data-mode-v2-group] `, A = ['[data-rhythm-multi-free]', '[data-rhythm-mode-private]', '[data-rhythm-mode-dungeon]', '[data-rhythm-mode-ranking]']; return `
+${rfbOf(g, A)}{display:grid!important;grid-template-columns:20px minmax(0,1fr);align-content:center!important;align-items:center!important;gap:0 5px!important;min-height:52px!important;padding:2px 8px 7px!important}
+${rfbOf(g, A, '>span:last-of-type')}{display:contents!important}${rfbOf(g, A, ' small')}{grid-column:1/-1;line-height:1.12!important}${rfbOf(g, A, ' .mhms-ico')}{align-self:center!important;margin:0!important}
+${rfbOf(g, A, ' b')}{font-size:14px!important}${rfbOf(g, A, '::after')}{display:none!important}${m}[data-rhythm-multi-free]>[data-rhythm-free-people]{grid-column:1/-1}
+${m}[data-mode-v2-dock]{grid-template-columns:1.28fr 1fr .8fr 1fr 1.12fr!important;gap:3px!important}`; };
+const rfbTopLow = (h) => { const m = `${h}main[data-rhythm-mode-select].mhbr-refit `; return `${m}>header{padding-top:2px!important;padding-bottom:2px!important}${m}[data-mode-v2-group]>h2{display:none!important}${m}[data-mode-v2-board]{gap:4px 8px!important}${m}[data-mode-v2-group]{grid-template-rows:1fr!important;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr)!important}${m}.mhbr-stage{min-height:70px}${m}.mhbr-entry-line{min-height:40px}
+${rfbTopSmall(m)}${m}[data-rhythm-mode-session]{white-space:nowrap!important;flex-wrap:nowrap!important;column-gap:3px;font-size:9.5px}`; };
+const refreshBeatTopCss = () => { const T = `${RFB_H} main[data-rhythm-mode-select]`, W = ['[data-rhythm-multi-free]', '[data-rhythm-mode-dungeon]'], N = ['[data-rhythm-mode-private]', '[data-rhythm-mode-ranking]'], G = `${RFB_H}[data-mh-refresh] main[data-rhythm-mode-select] [data-mode-v2-group] `, TL = 'R main[data-rhythm-mode-select].mhbr-refit ', GL = `${TL}[data-mode-v2-group] `; return `
 ${T}{background:${RFB_ST} 0 0/240px,#2a2152!important;color:#f6f0ff}${T} [data-mode-v2-body]{background:linear-gradient(#1a1436a0,#0d0a1fe0)!important}
 ${T}>header{background:${rfbStone('#352a63', 40, 10, '#ffffff14,#0000 40%,#0006')}!important;border-bottom:3px solid #e0ad45!important;box-shadow:0 1px 0 #6b430f,0 4px 8px #0008}
 ${T}>header h2{${RFB_CARVE}}${rfbOf(`${T}>header `, ['[data-rhythm-back]', '[data-rhythm-orientation-toggle]'])}{color:#efe8ff!important;${rfbPlate('#54479a', 120, 30, 'iron')}}
@@ -424,8 +432,22 @@ ${rfbOf(`${T} `, ['[data-rhythm-mode-toggle-art]', '[data-rhythm-mode-toggle-com
 ${T} [data-mode-v2-dock]{gap:5px!important;border:0!important;background:none!important}
 ${T} [data-mode-v2-dock]>button{border:0!important;border-radius:0!important;color:#e6defc!important;background:${RFB_INSET}!important;box-shadow:inset 0 0 0 1px #5a4d92!important;clip-path:${rfbCut(6)}}
 ${T} [data-mode-v2-dock]>button:active,${G}.mhms-card:active{filter:brightness(.86)}
-@media(max-width:359px){${rfbOf(G, W)}{padding-right:28px!important}${rfbOf(G, W, '::after')}{width:28px!important}${G}.mhms-card b{font-size:14px!important}}
-@media(orientation:landscape){${rfbOf(G, [...W, ...N])}{min-height:62px!important}}[data-mh-view-rotation="true"] ${G.replace(RFB_H, '').replace('[data-mh-refresh] ', '')}.mhms-card{min-height:62px!important}
+/* 出す・出さないは2行の小さい板にして、助手のひとことに幅を譲る */
+${T} [data-mode-v2-hero-foot] [data-rhythm-mode-assistant-toggles]>button{width:50px!important;padding:1px 0 3px!important;white-space:normal!important;line-height:1.15!important}
+/* 背の高い縦: 札を伸ばして、下の空きを埋める */
+@media(orientation:portrait) and (min-height:730px){${rfbOf(`${RFB_H}[data-mh-refresh] [data-mh-view-rotation="false"] main[data-rhythm-mode-select] [data-mode-v2-group] `, [...W, ...N])}{min-height:90px!important}}
+/* 背の低い縦(320×568): 見出しを省いて詰め、6つの行き先と道具の列を最初から全部見せる */
+@media(orientation:portrait) and (max-height:660px){${T}>header{padding:4px 8px!important}${T} [data-mode-v2-group]>h2{display:none!important}${T} .mhbr-stage{height:124px}${T} .mhbr-entry-line{min-height:48px;padding-block:3px}
+${rfbTopSmall(`${RFB_H}[data-mh-refresh] main[data-rhythm-mode-select] `)}
+${T} [data-rhythm-mode-session]{white-space:nowrap!important;flex-wrap:nowrap!important;column-gap:3px;font-size:9.5px}${T} [data-mode-v2-dock]{padding-top:2px!important}}
+/* 横: セッションと道具の列を右の列へ入れる。左は絵と助手のひとこと */
+${refreshBeatLand(`${TL}[data-mode-v2-board]{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);gap:6px 10px!important;align-content:stretch;min-height:100%}
+${TL}[data-mode-v2-board]>*{grid-column:1/-1;order:-1}${TL}[data-mode-v2-board]>[data-mode-v2-grid]{display:contents!important}${TL}[data-rhythm-mode-hub]{grid-column:1/-1}
+${TL}[data-mode-v2-solo-stage]{grid-area:auto/1/span 4/auto!important}${TL}[data-mode-v2-solo-stage]>[data-rhythm-mode-solo]{display:flex!important;flex:1 1 auto;flex-direction:column}${TL}.mhbr-stage{flex:1 1 76px;height:auto;min-height:76px}${TL}.mhbr-entry-line{flex:none;width:100%}${TL}[data-mode-v2-group]{grid-template-rows:auto 1fr;align-content:stretch!important}${rfbOf(TL, ['[data-mode-v2-group]', '[data-rhythm-mode-session]', '[data-mode-v2-dock]'])}{grid-area:auto/2/auto/auto!important;order:0}
+${TL}[data-mode-v2-dock]{align-self:end;padding-top:0!important;margin:0!important}${TL}[data-rhythm-mode-session]{margin:0!important}
+${rfbOf(GL, [...W, ...N])}{min-height:62px!important}`)}
+/* 背の低い横(568×320): 見出しを省く */
+@media(orientation:landscape) and (max-height:359px){${rfbTopLow(RFB_H + ' ')}}@media(orientation:portrait) and (max-width:359px){${rfbTopLow(RFB_H + ' [data-mh-view-rotation="true"] ')}}
 `; };
 
 // ==== 曲えらびの円盤を回す(2026-12-22 社長「ゆっくり回す」) ====
