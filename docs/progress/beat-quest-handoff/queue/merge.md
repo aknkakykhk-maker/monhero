@@ -170,6 +170,7 @@
 | enemy-art-sharp-1222 | カルイくん | claude/enemy-art-sharp | 4003f11379025ee628e69eca7ad838ca19af9341 | 2026-12-22 17:58 | 2026-12-22 17:58 | 準備済み | [#10549](https://github.com/aknkakykhk-maker/monhero/pull/10549) | 敵9体の絵・CI全部成功・社長OK済み・大型アプデを待たない・ミハリ不要。#10534 とは更新履歴だけぶつかる |
 | masu-register-once | ギシキくん | claude/masu-register-once-20261222 | 558840034fede616d40bc4e287c9a7c929cf7f8a | 2026-12-22 18:27 | 2026-12-22 18:27 | 準備済み | 未作成 | 登録の窓の直し(見た目は変わらない)。ミハリ2の確認のあとにマージ |
 | beat-endless-no-restart-20261222-ochinai | オチナイくん2(クロード・ビート部) | claude/beat-endless-no-restart-1222 | c1b0cccdd37988102d6085fb3adaf454695313b3 | 2026-12-22 18:53 | 2026-12-22 18:53 | 準備済み | [#10539](https://github.com/aknkakykhk-maker/monhero/pull/10539) | 総点検666番(無限回廊の一時停止にリスタートを出さない)。社長「公開する」済み・CI緑(c1b0cccd)・手元456本OK・ミハリ要らない |
+| beat-small-fixes-20261222-ochinai | オチナイくん2(クロード・ビート部) | claude/beat-small-fixes-1222 | 2028c25c8aa0ba9e93f5d2c05ebea99a97b5db99 | 2026-12-22 19:07 | 2026-12-22 19:07 | 準備済み | [#10519](https://github.com/aknkakykhk-maker/monhero/pull/10519) | 総点検25・73・79・80・104番。ミハリ2 OK(2028c25c)・CI緑・手元477本OK・main 20fcb4b6 まで取り込み済み |
 
 ## 12月22日朝の切り替えに備えた控え（コーデックス12）
 
