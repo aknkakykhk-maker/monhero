@@ -1751,7 +1751,7 @@ function RhythmRankingScreen({
                 className={`min-h-[44px] min-w-0 flex-1 basis-0 rounded-lg border px-0.5 text-[10px] font-black leading-tight [container-type:inline-size] ${cur===id?'border-amber-200 bg-slate-800 text-amber-100 shadow-[inset_0_0_0_1px_#fde047]':'border-white/15 bg-slate-900/70 text-slate-300'}`}>
                 {/* 細い端末で「全難／易度」と折れていた。折れるなら「全／難易度」にする(2026-10-26)。名前の字は 10px のまま、札が細いときは字の幅だけ詰める(2026-12-05) */}
                 {id==='ALL'?<span className="break-keep">全<wbr/>難易度</span>:<span className={`inline-block whitespace-nowrap ${rhythmDifficultyTextColor(id)} [@container(max-width:44px)]:scale-x-[.8] [@container(max-width:36px)]:scale-x-[.66]`}>{RHYTHM_DEMO_DIFFICULTY_LABELS[id]?.name||id}</span>}</button>))}</div>;})();
-            const art=typeof rhythmSongArtSrc==='function'?rhythmSongArtSrc(song):'';const side='clamp(64px, min(calc(var(--mh-vw,100vw)*.28), calc(var(--mh-vh)*.22)), 120px)';
+            const art=typeof rhythmSongArtSrc==='function'?rhythmSongArtSrc(song):'';const side='clamp(64px, min(28vw, 22vh), 120px)';
             const credit=song.credit&&typeof song.credit.text==='string'?song.credit.text.trim():'';
             return <div data-rhythm-ranking-song-head className="mb-2 grid items-center gap-x-3 gap-y-2 rounded-2xl border border-white/10 bg-slate-900/80 p-2" style={{gridTemplateColumns:`${side} minmax(0,1fr)`}}>
               <div data-rhythm-ranking-song-art className="relative row-span-1 overflow-hidden rounded-xl border border-white/15 bg-slate-950" style={{width:side,height:side}}>

@@ -1031,7 +1031,7 @@ var TITLE_THUMBS = {"xmas":"data:image/jpeg;base64,/9j/2wBDAAwMDAwNDA4PDw4TFRIVE
     [data-mh-screen]:has(> .mh-scroll) {
       display: grid;
       grid-template-columns: minmax(0, calc(36% + (var(--mh-sa-left, 0px) + var(--mh-sa-right, 0px)) * 0.36)) minmax(0, 1fr);
-      grid-template-rows: repeat(8, auto) 1fr;
+      grid-template-rows: repeat(8, max-content) 1fr; /* auto だと、左の列が画面より高いとき、中身を隠す札が押しつぶされる(2026-12-22) */
       column-gap: 14px;
       align-content: start;
     }
@@ -1080,7 +1080,7 @@ var TITLE_THUMBS = {"xmas":"data:image/jpeg;base64,/9j/2wBDAAwMDAwNDA4PDw4TFRIVE
   [data-mh-view-rotation="true"] [data-mh-screen]:has(> .mh-scroll) {
     display: grid;
     grid-template-columns: minmax(0, 36%) minmax(0, 1fr);
-    grid-template-rows: repeat(8, auto) 1fr;
+    grid-template-rows: repeat(8, max-content) 1fr; /* auto だと、左の列が画面より高いとき、中身を隠す札が押しつぶされる(2026-12-22) */
     column-gap: 14px;
     align-content: start;
   }
