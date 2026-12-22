@@ -84,18 +84,21 @@ const rbtoScaleRotation = (box, scaleRef) => {
   return () => { for (const name of Object.keys(mine)) if (V[name] === mine[name]) V[name] = keep[name]; };
 };
 // 変えたその場で効く物。ほかの物は、見本を作り直して見せる(ノーツの色や形は、演奏画面が始まる時にしか当てないため)
+const RBTO_REST_MS = 60000;
 const RBTO_LIVE_KEYS = Object.freeze(['noteSpeed', 'noteSize', 'judgmentLineHeight', 'judgmentTextDisplay', 'noteSeVolume', 'judgmentTimingOffsetMs']);
 const rbtoRemakeKey = (settings) => JSON.stringify(settings, (key, value) => (RBTO_LIVE_KEYS.includes(key) ? undefined : value));
 const RbtoLive = React.memo(({ settings, entries, breederName, width, height, scale, poster, onLive }) => {
   const boxRef = useRef(null), scaleRef = useRef(scale); scaleRef.current = scale;
   const [awake, setAwake] = useState(false), [gen, setGen] = useState(0);
-  // 裏へ回したら外す(絵も音も止まる)。戻ったら最初から流す
+  // 裏へ回したら外す(絵も音も止まる)。戻ったら最初から流す。1分さわらなければ休ませ、さわればまた流す(熱くしない)
   useEffect(() => {
-    let timer = setTimeout(() => setAwake(true), 160);
-    const onHide = () => { clearTimeout(timer); if (document.hidden) setAwake(false); else timer = setTimeout(() => setAwake(true), 250); };
-    const off = () => { clearTimeout(timer); setAwake(false); };
-    document.addEventListener('visibilitychange', onHide); window.addEventListener('pagehide', off);
-    return () => { clearTimeout(timer); document.removeEventListener('visibilitychange', onHide); window.removeEventListener('pagehide', off); };
+    let timer = 0, rest = 0;
+    const wake = (wait) => { clearTimeout(timer); clearTimeout(rest); if (document.hidden) return; timer = setTimeout(() => setAwake(true), wait); rest = setTimeout(off, RBTO_REST_MS); };
+    const off = () => { clearTimeout(timer); clearTimeout(rest); setAwake(false); };
+    const onHide = () => { if (document.hidden) off(); else wake(250); }, onTouch = () => wake(0);
+    wake(160);
+    document.addEventListener('visibilitychange', onHide); window.addEventListener('pagehide', off); window.addEventListener('pointerdown', onTouch, true); window.addEventListener('keydown', onTouch, true);
+    return () => { clearTimeout(timer); clearTimeout(rest); document.removeEventListener('visibilitychange', onHide); window.removeEventListener('pagehide', off); window.removeEventListener('pointerdown', onTouch, true); window.removeEventListener('keydown', onTouch, true); };
   }, []);
   useEffect(() => { onLive(awake); return () => { if (awake) onLive(false); }; }, [awake]);
   React.useLayoutEffect(() => (boxRef.current ? rbtoScaleRotation(boxRef.current, scaleRef) : undefined), []);
@@ -106,7 +109,7 @@ const RbtoLive = React.memo(({ settings, entries, breederName, width, height, sc
   const nothing = useCallback(() => {}, []);
   const adjust = useMemo(() => ({ phase: 'try', preview: true, quick: true, key: gen, ground: settings.judgmentLineHeight, onEnd: nothing, onFix: nothing, onLoop: () => setGen((g) => g + 1) }), [gen, settings.judgmentLineHeight, nothing]);
   return <div ref={boxRef} className="rbto-live" aria-hidden="true" style={{ width, height, transform: `scale(${scale})` }}>
-    {poster && <img src={poster} alt="" draggable={false} className="rbto-poster"/>}
+    {poster && !awake && <img src={poster} alt="" draggable={false} className="rbto-poster"/>}
     {awake && <RhythmTapTest key={`rbto-${gen}`} song={RHYTHM_OPTION_PREVIEW_SONG} difficulty={RHYTHM_OPTION_PREVIEW_DIFFICULTY} settings={settings} monsterEntries={entries || []} breederName={breederName} bestRecord={null} lineAdjust={adjust} onComplete={nothing} onExit={nothing}/>}
     <i className="rbto-cover"/>
   </div>;
@@ -272,6 +275,7 @@ ${O} [data-rhythm-look-preset]{border:0!important;border-radius:0!important;colo
 /* 数字を押した時に出る、細かく変える板 */
 ${O}>.rbto-sheet{position:absolute;left:0;right:0;bottom:0;z-index:5;display:flex;flex-direction:column;max-height:66%;background:linear-gradient(#1a143699,#0d0a1fcc),${RFB_ST} 0 0/240px,#2a2152;border-top:3px solid #e0ad45;box-shadow:0 -1px 0 #6b430f,0 -12px 24px #000a}
 ${O} .rbto-sheethead{flex:none;display:flex;align-items:center;justify-content:space-between;padding:8px 14px}${O} .rbto-sheethead>b{font-size:18px;${RFB_CARVE}}${O} .rbto-sheetbody{min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:2px 14px calc(16px + var(--mh-sa-bottom,0px))}${O} .rbto-sheetbody section{margin-bottom:12px}${O} .rbto-sheetbody h3{margin:0 0 6px;font-size:14px;font-weight:900;color:#ffe09a}
+${O} [data-rhythm-line-position]{display:flex;flex-direction:column;gap:10px}${O} [data-rhythm-line-position-side]{order:2}
 /* 背の低い縦(320×568) */
 ${O}[data-low]>header{min-height:48px}${O}[data-low]>.rbto-title{padding:5px 14px 0}${O}[data-low]>.rbto-title b{font-size:16px}${O}[data-low]>.rbto-title small{font-size:11px}${O}[data-low] .rbto-value{min-height:42px;font-size:23px}${O}[data-low] .rbto-pm{width:54px;height:92px}${O}[data-low]>.rbto-stones{gap:5px;padding:5px 8px 7px}${O}[data-low]>.rbto-stones>button{min-height:47px}${O}[data-low]>.rbto-stones small{font-size:11px}${O}[data-low]>.rbto-stones b{font-size:14px}${O}[data-low]>footer{padding-top:6px}${O}[data-low]>footer button{min-height:46px;font-size:15px}
 /* 横(縦横ボタンで回した時も) */
