@@ -10,6 +10,11 @@
 //  ③ 電波が戻って押す(続けて2回押しても)と開き直しは1回で、「TAP TO START」を押すとタイトルへ進む。保存データは変わらない
 //  ④ 返事が来ないときも、待ち切ったらまた押せる
 //  ⑤ ボタンを作れない端末でも、今までの案内は出る
+//  ⑥ 起動で読む JS・CSS のどれか1つでも届かなければ(1回ずつ取り直しても駄目なら)、本体を始めず同じ画面を出す。保存は1つも増えない・変わらない
+//  ⑦ どれも最初の1回だけ届かないときは、取り直して遊べる(読む順番も崩れない)
+//  ⑧ ただ遅いだけなら、失敗にしない
+//  ⑨ ふだんは同じファイルを2回読まない
+//  ⑩ 本体が途中で止まったときも、99% のままにせず同じ画面を出す
 const path = require('path');
 const fs = require('fs');
 const http = require('http');
@@ -21,27 +26,35 @@ const SHOT_DIR = process.env.SHOT_DIR || '';
 const TEXT = '読み込みに失敗しました\n通信環境を確認して再読み込みしてください';
 const BTN = '[data-boot-retry]';
 const SAVED = { mh_breeder_name: JSON.stringify('テスト'), mh_load_error_retry_probe: JSON.stringify({ keep: 1 }) };
+// 起動で読む物(index.html の <script src> と CSS)。増えても自動で入る
+const INDEX = fs.readFileSync(path.join(ROOT, 'monster-hero/index.html'), 'utf8').replace(/<!--[\s\S]*?-->/g, '');
+const BOOT_FILES = [...INDEX.matchAll(/^<script[^>]* src="([^"?]+)/gm)].map((m) => m[1]).concat('tailwind.css');
 const results = [];
 const check = (name, ok, detail = '') => { results.push(!!ok); console.log(`  ${ok ? 'OK' : 'NG'}  ${name}${detail && !ok ? ' — ' + detail : ''}`); };
 
 // 場面ごとに別の配信を持ち、つながり方を別々に切り替える
-const serve = () => new Promise((resolve, reject) => {
-  const state = { net: 'game' };
+const serve = (opt) => new Promise((resolve, reject) => {
+  const state = { net: 'game', ...opt };
   const server = http.createServer((req, res) => {
     const rel = decodeURIComponent(req.url.split('?')[0]).replace(/^\/+/, '');
+    const name = rel.replace(/^monster-hero\//, '');
+    if (state.miss === name) { req.socket.destroy(); return; }
+    if (state.once && BOOT_FILES.includes(name) && !/[?&]retry=/.test(req.url)) { req.socket.destroy(); return; }
+    if (state.stop && name === 'game-system.compiled.js') { res.writeHead(200, { 'Content-Type': 'text/javascript' }); res.end('function MonsterHeroGame(){}\nthrow new Error("途中で止まった真似");'); return; }
     if (state.net === 'off') { req.socket.destroy(); return; }
     if (state.net === 'hang') return;
     if (state.net === 'game' && /game-system\.compiled\.js$|^monster-hero\/game\//.test(rel)) { req.socket.destroy(); return; }
     const file = path.join(ROOT, rel);
     if (!file.startsWith(ROOT) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) { res.writeHead(404); res.end('not found'); return; }
     res.writeHead(200, { 'Content-Type': MIME[path.extname(rel)] || 'application/octet-stream', 'Cache-Control': 'max-age=600' });
-    fs.createReadStream(file).pipe(res);
+    const wait = (state.slow && state.slow[name]) || 0;
+    setTimeout(() => fs.createReadStream(file).pipe(res), wait);
   });
   server.on('error', reject);
   server.listen(0, () => { state.url = `http://localhost:${server.address().port}/monster-hero/index.html`; state.close = () => { server.closeAllConnections(); server.close(); }; resolve(state); });
 });
-const open = async (browser, viewport, init) => {
-  const net = await serve();
+const open = async (browser, viewport, init, opt) => {
+  const net = await serve(opt);
   const context = await browser.newContext({ viewport, deviceScaleFactor: SHOT_DIR ? 2 : 1 });
   await context.route(/supabase\.co/, (r) => r.fulfill({ status: 200, contentType: 'application/json', body: '[]' }));
   const page = await context.newPage();
@@ -50,9 +63,13 @@ const open = async (browser, viewport, init) => {
   let navs = 0;
   // framenavigated は、ゲームが起動後に使う history.pushState でも数えてしまうので、ページを本当に読み直した回数だけを数える
   page.on('domcontentloaded', () => { navs++; });
+  // 取得の数は、ページが出した数で数える(配信まで来た数だと、切れた接続をブラウザの通信の層が自分で張り直した分まで入る)
+  const log = [];
+  page.on('request', (q) => { const n = new URL(q.url()).pathname.replace(/^\/monster-hero\//, ''); if (BOOT_FILES.includes(n)) log.push(n); });
   await page.goto(net.url, { waitUntil: 'commit' });
+  if (opt && opt.boots) { await page.locator('.mhb-start').waitFor({ timeout: 90000 }); return { net, page, log, navs: () => navs, close: async () => { await context.close(); net.close(); } }; }
   await page.waitForFunction(() => /読み込みに失敗しました/.test((document.getElementById('loading') || {}).innerText || ''), null, { timeout: 90000, polling: 200 });
-  return { net, page, navs: () => navs, close: async () => { await context.close(); net.close(); } };
+  return { net, page, log, navs: () => navs, close: async () => { await context.close(); net.close(); } };
 };
 const shot = async (page, name) => { if (SHOT_DIR) { fs.mkdirSync(SHOT_DIR, { recursive: true }); await page.screenshot({ path: path.join(SHOT_DIR, name + '.png') }); } };
 const ready = (page) => page.waitForFunction((s) => { const b = document.querySelector(s); return b && !b.disabled && /まだつながりません/.test(b.parentNode.innerText); }, BTN, { timeout: 25000, polling: 100 });
@@ -123,12 +140,44 @@ const noButton = async (browser) => {
   await s.close();
 };
 
+const missing = async (browser, name) => {
+  const s = await open(browser, { width: 390, height: 844 }, null, { net: 'ok', miss: name });
+  const m = await s.page.evaluate((sel) => ({ text: document.querySelector(sel).previousSibling.innerText, game: typeof MonsterHeroGame, keys: Object.keys(localStorage).filter((k) => /^mh_/.test(k)).sort() }), BTN);
+  const tries = s.log.filter((n) => n === name).length;
+  check(`⑥ ${name} が届かないと、本体を始めずに案内とボタンが出る`, m.text === TEXT && m.game === 'undefined' && tries === 2 && JSON.stringify(m.keys) === JSON.stringify(Object.keys(SAVED).sort()), JSON.stringify({ ...m, tries }));
+  await s.close();
+};
+const boots = async (browser, label, opt, more) => {
+  const s = await open(browser, { width: 390, height: 844 }, null, { net: 'ok', boots: true, ...opt });
+  const styled = await s.page.evaluate(() => [...document.querySelectorAll('link[href^="tailwind.css"]')].some((l) => l.media === 'all' && l.sheet));
+  const why = more ? more(s.log) : '';
+  check(label, styled && !why && s.navs() === 1, `CSS ${styled} ${why}`);
+  await s.close();
+};
+const stopped = async (browser) => {
+  const s = await open(browser, { width: 390, height: 844 }, null, { net: 'ok', stop: true });
+  check('⑩ 本体が途中で止まったときも、案内とボタンが出る', await s.page.evaluate((sel) => !!document.querySelector(sel), BTN));
+  await s.close();
+};
+const noRewrite = async (browser) => {
+  const s = await open(browser, { width: 390, height: 844 }, () => { Document.prototype.write = function () {}; }, { net: 'ok', once: true });
+  check('⑥ 入れ直しが効かない端末でも、欠けたまま進まずに案内とボタンが出る', await s.page.evaluate((sel) => !!document.querySelector(sel) && typeof MonsterHeroGame === 'undefined', BTN));
+  await s.close();
+};
+const twice = (log) => BOOT_FILES.filter((n) => log.filter((x) => x === n).length !== 1).join(' ');
+
 (async () => {
   const browser = await chromium.launch(fs.existsSync('/opt/pw-browsers/chromium') ? { executablePath: '/opt/pw-browsers/chromium' } : {});
+  check('起動で読む物の一覧が取れている', BOOT_FILES.length >= 20 && BOOT_FILES.includes('vendor/react.production.min.js') && BOOT_FILES.includes('data/assistants.js'), BOOT_FILES.join(' '));
   const jobs = [
+    () => boots(browser, '⑦ どのファイルも最初の1回だけ届かないとき、取り直して「TAP TO START」まで進む', { once: true }, (log) => BOOT_FILES.filter((n) => log.filter((x) => x === n).length !== 2).join(' ')),
+    () => boots(browser, '⑧ 遅いだけ(CSS 14秒・データ 6秒)なら、失敗にせず進む', { slow: { 'tailwind.css': 14000, 'data/skills.js': 6000 } }, twice),
+    () => boots(browser, '⑨ ふだんは同じファイルを2回読まない', {}, twice),
+    () => stopped(browser), () => noRewrite(browser),
     () => recover(browser), () => hang(browser), () => noButton(browser),
     () => layout(browser, 'tate390', { width: 390, height: 844 }), () => layout(browser, 'tate320', { width: 320, height: 568 }), () => layout(browser, 'yoko844', { width: 844, height: 390 }),
   ];
+  BOOT_FILES.forEach((n) => jobs.push(() => missing(browser, n)));
   // 3つずつ並べて回す
   const worker = async () => { for (let job; (job = jobs.shift());) await job().catch((e) => check('途中で止まらない', false, String((e && e.message) || e).slice(0, 300))); };
   await Promise.all([worker(), worker(), worker()]);
