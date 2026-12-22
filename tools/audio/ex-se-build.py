@@ -458,10 +458,15 @@ def b_moo(t):
 BOSS = {'kawazu': (-1, b_kawazu, c_kawazu, 1010, 1.8, 4500), 'metal': (2, b_metal, c_metal, 950, 2.0, 6500), 'inari': (3, b_inari, c_inari, 1010, 1.9, 6500), 'koi': (-2, b_koi, c_koi, 1030, 2.2, 5500),
         'cross': (0, b_cross, c_cross, 1010, 1.9, 6500), 'doku': (-3, b_doku, c_doku, 1010, 2.0, 4500), 'lamia': (-1, b_lamia, c_lamia, 950, 2.4, 6000), 'nyar': (-6, b_nyar, c_nyar, 1010, 2.8, 4500),
         'axe': (-4, b_axe, c_axe, 910, 1.9, 5000), 'jack': (1, b_jack, c_jack, 950, 2.0, 5500), 'pump': (-1, b_pump, c_pump, 1030, 1.7, 5000), 'santa': (-3, b_santa, c_santa, 1050, 2.0, 5500), 'moo': (-7, b_moo, c_moo, 1010, 2.6, 4800)}
+# 斬る音で当たる敵は、味方に当たる音(×1 は 1670ms・×2以上は山場の約0.25秒後)が余韻に埋もれるので、手前で余韻を下げる(×1 の dB, 短い音の dB。12/22 エンシュツの測り)
+LOWER = {'inari': (-26, -22), 'koi': (-27, -22), 'cross': (-13, 0), 'axe': (-10, -21), 'santa': (-9, -21)}
+def lower(x, a, b, db):
+    if not db: return x
+    g = np.interp(np.arange(len(x)) / SR * 1000, [a, b], [0, db]); return (x * (10 ** (g / 20))[:, None]).astype(np.float32)
 def boss_full(k):
-    tn, mid, cl, m, sec, tone = BOSS[k]; t = bbegin(tn); mid(t); t.swell(m - 22, 'raid-charge', -13, ('tape', tn + 2), sec=.16); cl(t, m); tear(t, tn / 2); return t.out(sec, .55, tone)
+    tn, mid, cl, m, sec, tone = BOSS[k]; t = bbegin(tn); mid(t); t.swell(m - 22, 'raid-charge', -13, ('tape', tn + 2), sec=.16); cl(t, m); tear(t, tn / 2); return lower(t.out(sec, .55, tone), 1580, 1655, LOWER.get(k, (0, 0))[0])
 def boss_short(k):
-    tn, mid, cl, m, sec, tone = BOSS[k]; t = Track(1.5); cl(t, 60); return L.fade(t.out(min(sec, 1.6), .45, tone)[int(.045 * SR):], .002, .5)
+    tn, mid, cl, m, sec, tone = BOSS[k]; t = Track(1.5); cl(t, 60); return lower(L.fade(t.out(min(sec, 1.6), .45, tone)[int(.045 * SR):], .002, .5), 165, 235, LOWER.get(k, (0, 0))[1])
 BMON = dict(Kawazumo='kawazu', Metalner='metal', Inari='inari', Koinobori='koi', Delpiero='cross', Dokudoku='doku', Lamia='lamia', Nyarlathotep='nyar', Splatter='axe', Jack='jack', Pumpkin='pump', Santa='santa', Moo='moo')
 for k in BOSS: ALL['boss:' + k] = (lambda k=k: boss_full(k)); ALL['boss:' + k + '-s'] = (lambda k=k: boss_short(k))
 
@@ -497,13 +502,87 @@ def apoc():
     return t.out(2.8, .5, 4800)
 ALL['boss:apocalypse'] = apoc
 
+# ---- バトルのふだんの音(2026-12-22 社長「効果音も全体的に見直そう」: ふつうの技・攻撃・ガード・回復) ----
+# 何度も鳴る音なので、EX より短く小さく。大きさの段: ふつう -19 / 必殺技の当たり -17 / 溜め -20(EX は -15.7)。頭からすぐ当たる(当たりは 0.02秒の所)
+# 名前: bt2:<名前>。当たり h-・必殺技の当たり b-・溜め c- は属性ごと。体の当たり p- は動きの型ごと
+KIT, KITDB = {}, {}
+def kit(name, db, sec, fn, rsec=.9, wet=.4, tone=5500):
+    def go():
+        t = Track(sec); fn(t); return L.fade(t.out(rsec, wet, tone), .001, min(.25, sec * .35))
+    KIT[name] = go; KITDB[name] = db
+H = 20
+EL2 = dict(
+    fire=lambda t, b: (t.add(H, s('bt-fire-hit', ('tape', -5 - 2 * b), ('lp', 5000)), -6, .2), t.add(H, s('bt-fire-cast', ('tape', 1)), -7, .15), t.add(H, o(RP + 'spell_fire_06.ogg', ('tape', -1 - 2 * b)), -8, .2)),
+    bolt=lambda t, b: (t.add(H - 6, o(EL + 'groundhit.wav', ('tape', -2 - 2 * b)), -5, .2), t.add(H, s('bt-thunder', ('tape', 1 - 2 * b)), -6, .2), t.add(H + 10, o(EL + 'crackleelectricityloop.wav', ('tape', -3), ('fade', [0, .2]), dur=.35), -13, .2)),
+    ice=lambda t, b: (t.add(H, s('bt-ice-hit', ('tape', 1 - 2 * b)), -6, .3), t.add(H, o(C1 + 'glass_01.ogg', ('tape', -2)), -6, .4), t.add(H, o(C2 + 'glass_05.ogg', ('tape', -5)), -8, .5), t.add(H + 15, o(IM + '2.ogg', ('tape', 2)), -11, .2)),
+    water=lambda t, b: (t.add(H, o(WA + 'splash_02.ogg', ('tape', -4 - 2 * b)), -6, .3), t.add(H, s('ms-water', ('tape', -2 - 2 * b), ('fade', [0, .3]), dur=.7), -7, .2), t.add(H + 40, o(WA + 'bubble_02.ogg'), -13, .3)),
+    plant=lambda t, b: (t.add(H, s('bt-plant-hit', ('tape', -3 - b)), -5, .2), t.add(H, o('thwack-sounds/thwack-02.wav', ('tape', 1)), -8, .2), t.add(H + 20, o('card-game-sounds/shuffle.wav', ('tape', -4)), -14, .2)),
+    holy=lambda t, b: (t.add(H, s('bt-holy-hit', ('tape', -3 - 2 * b), ('fade', [0, .3])), -7, .5), t.add(H, o(DING + '2.ogg', ('tape', 1 - 2 * b), ('fade', [0, .4]), dur=.9), -10, .5)),
+    dark=lambda t, b: (t.add(H, s('ms-dark', ('tape', -3 - 2 * b), ('fade', [0, .3]), dur=.8), -6, .4), t.add(H, s('bt-dark-hit', ('tape', -6)), -10, .3), t.add(H, s('raid-dark', ('tape', -2 - 3 * b), ('fade', [0, .3]), dur=.7), -9, .4)),
+    magic=lambda t, b: (t.add(H, s('bt-magic-hit', ('tape', -2 - 2 * b)), -6, .4), t.add(H, o(MG + '2.ogg', ('tape', 1 - 2 * b), ('fade', [0, .3]), dur=.7), -9, .4), bells(t, H + 20, [0, 7], 50, -15)),
+    slash=lambda t, b: (t.add(H - 4, s('ms-slash-s', ('tape', -2 - 2 * b)), -5, .2), t.add(H, o(SW + 'sword.5.ogg', ('tape', -4 - 2 * b), ('lp', 7000)), -8, .2), t.add(H, s('bt-blade-1', ('tape', -5)), -10, .2)),
+    strike=lambda t, b: (t.add(H, s('bt-punch', ('tape', -1 - 2 * b)), -5, .15), t.add(H, o('explosion-8/explosion.wav', ('tape', 1 - 3 * b), ('hp', 90)), -8, .15)))
+# 必殺技の当たりの後ろに続く、属性ごとの見せ場(共通の一撃より前に出す。10種が同じ音に聞こえないように)
+BIG2 = dict(
+    fire=lambda t: (t.add(H, s('bt-fire-big', ('tape', -4)), -4, .2), t.add(H, o('fireball-1/105016__julien-matthey__jm-fx-fireball-01.ogg', ('tape', 1), ('hp', 90), ('fade', [0, .4]), dur=1.4), -5, .2), t.add(320, o(RP + 'spell_fire_04.ogg', ('tape', -5), ('lp', 3500)), -10, .3)),
+    bolt=lambda t: (t.add(H, s('ms-thunder', ('tape', 0)), -6, .3), t.add(H - 6, o(EL + 'groundhit.wav', ('tape', -1)), -2, .3), t.add(180, o(EL + 'groundhit.wav', ('tape', 1)), -5, .3, .5), t.add(120, o(EL + 'death.ogg', ('tape', 0), ('fade', [0, .4]), dur=1.0), -5, .2, -.3)),
+    ice=lambda t: (t.add(H, s('raid-ice', ('tape', 3)), -6, .4), t.add(H, o(C1 + 'glass_01.ogg', ('tape', -3)), -5, .4), t.add(260, o('glass-break/glass_breaking.wav', ('tape', 0), ('fade', [0, .3])), -4, .4), t.add(300, o(C1 + 'bell_01.ogg', ('tape', -8)), -13, .5)),
+    water=lambda t: (t.add(H, o(WA + 'splash_04.ogg', ('tape', -3), ('hp', 90)), -4, .3), t.add(H + 60, s('bt-water-hit', ('tape', -2)), -5, .3), t.add(330, o(WA + 'bubble_01.ogg'), -8, .4, -.4), t.add(450, o(WA + 'bubble_02.ogg', ('tape', 3)), -9, .4, .4)),
+    plant=lambda t: (t.add(H, o('thwack-sounds/thwack-02.wav', ('tape', -2)), -5, .2), t.add(90, s('xmas-gust', ('tape', 2)), -5, .3), t.add(170, s('bt-plant-hit', ('tape', 1)), -7, .3, .5), t.add(290, s('bt-plant-hit', ('tape', 3)), -8, .3, -.5), t.add(120, o('card-game-sounds/shuffle.wav', ('tape', -3)), -8, .3)),
+    holy=lambda t: ([t.add(H + i * 70, o(DING + '2.ogg', ('tape', n), ('fade', [0, .6]), dur=1.4), -6 - i * .5, .7, -.4 + i * .27) for i, n in enumerate((-5, -1, 2, 7))], t.add(H, s('bt-holy-hit', ('tape', 0)), -5, .7), spark(t, 120, -9, 0)),
+    dark=lambda t: (t.add(H, s('raid-dark', ('tape', -9)), -3, .5), t.add(H, s('raid-gong', ('tape', -13), ('lp', 900)), -7, .5), t.swell(620, 'raid-dark', -7, ('tape', 1), sec=.42), t.add(630, s('ms-dark', ('tape', -8)), -6, .5)),
+    magic=lambda t: (t.add(H, s('ms-magic-l', ('tape', 1)), -4, .5), bells(t, 60, [0, 4, 7, 11, 14, 19], 60, -7), t.add(H, o(MG + '7.ogg', ('tape', -2)), -8, .5)),
+    slash=lambda t: (t.add(H - 4, s('raid-slash', ('tape', 0)), -3, .3), t.add(H, o(SW + 'sword_clash.6.ogg', ('tape', -4), ('lp', 9000)), -5, .5), t.add(150, s('bt-blade-3', ('tape', -2)), -6, .3, .5), t.add(260, s('bt-blade-2', ('tape', -4)), -6, .4, -.5)),
+    strike=lambda t: (t.add(H, s('ms-strike-l', ('tape', -2)), -2, .2), t.add(H, s('ms-ko', ('tape', -3), ('fade', [0, .4]), dur=1.1), -5, .2), t.add(110, o('cave-in/cave_in_-_starninjas.ogg', ('tape', -2), ('fade', [0, .4]), at=.4, dur=1.0), -6, .2)))
+for _k, _f in EL2.items():
+    kit('h-' + _k, -19, .75, lambda t, f=_f: (t.hit(H, -5, 2, .15), f(t, 0)), .7, .35)
+    kit('b-' + _k, -17, 1.6, lambda t, f=_f, k=_k: (t.hit(H, -5, -3, .25), f(t, 1), BIG2[k](t)), 1.3, .5, 7000)
+PWR = 'electricity-game-sound-pack/powerup.ogg'
+CH2 = dict(fire=(RP + 'spell_fire_07.ogg', -3), bolt=(EL + 'crackleelectricityloop.wav', 0), ice=(C1 + 'bell_02.ogg', -10), water=(WA + 'bubble_01.ogg', -2), plant=('card-game-sounds/shuffle.wav', -5), holy=(DING + '2.ogg', 2), dark=(SH + '5.ogg', -3), magic=(MG + '2.ogg', 3), slash=(SW + 'sword.9.ogg', -4), strike=(PWR, 0))
+def _charge(k):
+    """必殺技の溜め(650ms)。だんだん高く大きくなって、放つ直前で切れる"""
+    src = dict(fire=('ms-fire', -2), bolt=('bt-elec-charge', 0), ice=('raid-ice', 2), water=('ms-water', -2), plant=('xmas-gust', 0), holy=('bt-holy-hit', -2), dark=('raid-dark', -4), magic=('ms-magic-l', -2), slash=('raid-slash', -2), strike=('ms-big-rise', 0))[k]
+    def f(t):
+        t.add(0, s('raid-whoosh', ('tape', -2)), -14, .2); t.hit(0, -9, -2, .2)
+        t.swell(640, src[0], -6, ('tape', src[1]), sec=.6); t.swell(640, 'raid-charge', -14, ('tape', 1), sec=.55)
+        for i in range(3 if k != 'strike' else 1): t.add(70 + i * 170, o(CH2[k][0], ('tape', CH2[k][1] + i * 2), ('fade', [.01, .15]), dur=.5), -9 + i, .3, .3 * (-1) ** i)
+    return f
+for _k in EL2: kit('c-' + _k, -20, .68, _charge(_k), .4, .12)
+# 体の当たり(色の付かない技)
+def body(name, db, sec, *lay, hit=None, **kw): kit('p-' + name, db, sec, lambda t: ([t.hit(H, *hit)] if hit else [], [t.add(m, fn(), g, w, p) for m, fn, g, w, p in lay]), **kw)
+body('jab', -21, .35, (H, lambda: s('bt-jab', ('tape', 1)), -5, .1, 0), (H, lambda: o('dull-explosion/explosion_dull.flac', ('tape', 5)), -9, .1, 0), hit=(-9, 6, .08), rsec=.4)
+body('punch', -19, .55, (H, lambda: s('bt-punch', ('tape', -1)), -5, .15, 0), (H, lambda: o('explosion-8/explosion.wav', ('tape', 3), ('hp', 110)), -10, .1, 0), hit=(-4, 3, .12), rsec=.6)
+body('kick', -19, .55, (0, lambda: o('swishes-sound-pack/swish-7.wav', ('tape', 2)), -13, .1, 0), (H, lambda: s('raid-punch', ('tape', 2)), -6, .15, 0), (H, lambda: o('thwack-sounds/thwack-01.wav', ('tape', -3)), -9, .15, 0), hit=(-5, 4, .12), rsec=.6)
+body('claw', -20, .55, *[(H + i * 38, (lambda i=i: s('ms-slash-s', ('tape', 1 + i * 1.5), ('fade', [0, .1]), dur=.3)), -7, .15, -.3 + i * .3) for i in range(3)], (H, lambda: o('break-pumpkin/pumpkin_break_02.ogg', ('tape', -3)), -12, .1, 0), hit=(-8, 5, .1), rsec=.5)
+body('bite', -20, .5, (H, lambda: o('break-pumpkin/pumpkin_break_02.ogg', ('tape', -4)), -6, .15, 0), (H, lambda: o(MW + 'wood_hit_01.ogg', ('tape', -2)), -9, .1, 0), (H + 55, lambda: o('break-pumpkin/pumpkin_break_01.ogg', ('tape', -1)), -11, .1, 0), hit=(-6, 4, .1), rsec=.4)
+body('stomp', -18, .9, (H, lambda: s('ms-strike-l', ('tape', -3)), -5, .2, 0), (H + 10, lambda: o('cave-in/cave_in_-_starninjas.ogg', ('tape', -1), ('fade', [0, .3]), at=.4, dur=.5), -12, .2, 0), hit=(1, -3, .2), rsec=.8)
+body('tackle', -19, .6, (H, lambda: s('ms-strike-s', ('tape', -1)), -5, .15, 0), (H, lambda: o('explosion-0/explosion.wav', ('tape', 1), ('hp', 100), ('fade', [0, .2]), dur=.5), -10, .1, 0), hit=(-3, 0, .15), rsec=.6)
+body('slash', -20, .55, (H - 4, lambda: s('ms-slash-s', ('tape', 0)), -5, .2, 0), (H, lambda: s('bt-blade-1', ('tape', -3)), -8, .2, 0), hit=(-7, 5, .1), rsec=.6)
+body('lick', -22, .5, (H, lambda: o(WA + 'slime_05.ogg', ('tape', -2)), -6, .2, 0), (H + 30, lambda: o(WA + 'bubble_01.ogg', ('tape', 3)), -11, .2, 0), hit=(-14, 6, .1), rsec=.5)
+body('kiss', -22, .7, (H, lambda: o('bubbles-pop/pop.ogg', ('tape', -2)), -8, .3, 0), (H + 10, lambda: o(DING + '2.ogg', ('tape', 5), ('fade', [0, .3]), dur=.6), -10, .5, .2), (H + 80, lambda: o(DING + '2.ogg', ('tape', 9), ('fade', [0, .3]), dur=.6), -11, .5, -.2), rsec=.9)
+body('throw', -20, .5, (0, lambda: o('swishes-sound-pack/swish-9.wav'), -11, .1, 0), (H + 10, lambda: o('thwack-sounds/thwack-02.wav', ('tape', 2)), -6, .15, 0), hit=(-7, 5, .1), rsec=.5)
+body('shoot', -19, .6, (H, lambda: o('25-cc0-bang-firework-sfx/cannon_01.ogg', ('tape', 1), ('fade', [0, .2]), dur=.6), -6, .15, 0), (H, lambda: o('bubbles-pop/pop.ogg', ('tape', -9)), -9, .1, 0), hit=(-6, 3, .12), rsec=.6)
+body('beam', -19, .8, (H, lambda: o('doomsday-laser-cannon-sound-effect/doomsday_laser_cannon_short.ogg', ('tape', 4), ('hp', 120), ('fade', [0, .3]), dur=.9), -6, .2, 0), (H, lambda: s('bt-magic-hit', ('tape', 1)), -11, .2, 0), hit=(-7, 2, .12), rsec=.7)
+body('sing', -21, .9, *[(H + i * 85, (lambda n=n: o(DING + '2.ogg', ('tape', n), ('fade', [0, .4]), dur=.8)), -8, .6, -.3 + i * .3) for i, n in enumerate((0, 4, 7))], (H, lambda: s('ms-magic-s', ('tape', 2)), -11, .4, 0), rsec=1.2)
+# 会心・守る・回復・強化
+kit('crit', -17, 1.0, lambda t: (t.hit(H, 2, 0, .25), t.add(H, s('ms-strike-l', ('tape', 0)), -6, .2), t.add(H, s('ms-kiki-hit', ('tape', 3), ('fade', [0, .3]), dur=.8), -7, .3), t.add(H, o(IM + '7.ogg', ('tape', 0)), -9, .2), t.add(H + 12, o(DING + '4.ogg', ('tape', 2)), -11, .4)), 1.0, .45)
+kit('guard', -18, .9, lambda t: (t.hit(H, -3, 1, .2), t.add(H, s('bt-guard', ('tape', -4)), -5, .3), t.add(H, o(IM + '3.ogg', ('tape', -2)), -7, .3), t.add(H + 6, o(DING + '1.ogg', ('tape', -2), ('fade', [0, .4]), dur=.8), -13, .4)), 1.0, .45)
+kit('heal', -20, 1.4, lambda t: (puff(t, H, -13, 4), bells(t, H, [0, 4, 7, 12], 75, -9), t.add(H, o(CU + '5.wav', ('tape', -5), ('fade', [.05, .5]), dur=1.2), -10, .6), t.add(H + 40, s('ms-magic-s', ('tape', 3)), -13, .4)), 1.6, .8, 7500)
+kit('buff', -20, .95, lambda t: (t.swell(330, 'ms-magic-s', -11, ('tape', 2), sec=.3), puff(t, 330, -9, 3), bells(t, 330, [0, 7, 12], 45, -9), t.add(330, s('bt-magic-hit', ('tape', 2)), -11, .3)), 1.0, .6, 7000)
+kit('debuff', -20, .95, lambda t: (t.add(H, s('ms-dark', ('tape', 0), ('fade', [0, .3]), dur=.8), -8, .4), bells(t, H, [7, 3, 0, -5], 70, -13), t.add(H, s('raid-gas', ('tape', -3), ('fade', [.02, .3]), dur=.6), -15, .3), puff(t, H + 200, -9, -4)), 1.0, .5, 4500)
+# 敵の攻撃(味方より低く重い)
+kit('enemy', -18.5, .8, lambda t: (t.hit(H, 0, -3, .2), t.add(H, s('ms-strike-s', ('tape', -4)), -6, .2), t.add(H, s('raid-slash', ('tape', -3), ('fade', [0, .2]), dur=.5), -13, .2), t.add(H, o('explosion-8/explosion.wav', ('tape', -3)), -8, .2)), .8, .4)
+kit('enemy-big', -16.5, 1.7, lambda t: (t.hit(H, 5, -6, .35), t.add(H, s('ms-big-boom', ('tape', -4)), -5, .25), t.add(H, s('raid-dark', ('tape', -7)), -9, .4), t.add(H, o('mechanical-explosion/mechanical_explosion.ogg', ('tape', -3)), -9, .3)), 1.5, .5, 4500)
+for _k in KIT: ALL['bt2:' + _k] = KIT[_k]
+
 if __name__ == '__main__':
     out = sys.argv[1]; only = sys.argv[sys.argv.index('--only') + 1].split(',') if '--only' in sys.argv else list(ALL)
+    if only == ['bt2']: only = [k for k in ALL if k.startswith('bt2:')]
     if only == ['boss']: only = [k for k in ALL if k.startswith('boss:')]
     os.makedirs(out, exist_ok=True)
-    for k in only:
-        x = ALL[k](); I, TP = L.measure(x); x = soft(x * 10 ** ((-13.2 - I) / 20), .74, .45) if k == 'boss:apocalypse' else soft(x * 10 ** ((-15.7 - I) / 20)); I2, TP2 = L.measure(x)
-        p = os.path.join(out, ('se-boss-%s.mp3' % k[5:]) if k.startswith('boss:') else 'se-ex-%s.mp3' % k)
+    for k in only:  # 短い音の大きさは、0.8秒ぶん(後ろは無音)として測る
+        x = ALL[k](); I, TP = L.measure(np.concatenate([x, np.zeros((max(0, int(.8 * SR) - len(x)), 2), np.float32)])); x = soft(x * 10 ** ((-13.2 - I) / 20), .74, .45) if k == 'boss:apocalypse' else soft(x * 10 ** ((KITDB.get(k[4:], -15.7) - I) / 20)); I2, TP2 = L.measure(np.concatenate([x, np.zeros((max(0, int(.8 * SR) - len(x)), 2), np.float32)]))
+        p = os.path.join(out, ('se-boss-%s.mp3' % k[5:]) if k.startswith('boss:') else 'se-bt2-%s.mp3' % k[4:] if k.startswith('bt2:') else 'se-ex-%s.mp3' % k)
         subprocess.run(['ffmpeg', '-v', 'error', '-y', *L.PCM, '-i', '-', '-map_metadata', '-1', '-c:a', 'libmp3lame', '-b:a', '192k', p], input=x.astype(np.float32).tobytes(), check=True)
         print('%-8s %.2f秒 %.1f LUFS 最大 %.1f dBTP %dKB' % (k, len(x) / SR, I2, TP2, os.path.getsize(p) // 1024))
     print('使った CC0 の録音:'); [print(' ', u) for u in sorted(USED)]

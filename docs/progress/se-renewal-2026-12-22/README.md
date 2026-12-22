@@ -32,18 +32,19 @@
 
 今のゲームの `special` は -12.6 なので、新しい音のほうが少し小さい(急に大きくはならない)。1本 64〜71KB・広げて約0.9MB。使う子のぶんだけ読む。
 
-### 使った外の素材(84本・全部 CC0。元のファイルは配信しない `tools/art-sources/se-library/opengameart/`)
+### 使った外の素材(94本・全部 CC0。元のファイルは配信しない `tools/art-sources/se-library/opengameart/`)
 
 配布元のページを 2026-12-22 に全部開き直し、License の欄が CC0 だけなのを確かめた。どの技に使ったかは `tools/audio/ex-se-build.py` の関数ごとに分かる。
 
 | 配布元 | 作者 | 利用条件 | 取った日 | 使った音 |
 | --- | --- | --- | --- | --- |
-| https://opengameart.org/content/10-impactshield-blocks | StarNinjas | CC0 | 2026-11-29〜12-05 | `impact.3.ogg`・`impact.4.ogg`・`impact.5.ogg`・`impact.7.ogg` |
+| https://opengameart.org/content/10-impactshield-blocks | StarNinjas | CC0 | 2026-11-29〜12-05 | `impact.2.ogg`・`impact.3.ogg`・`impact.4.ogg`・`impact.5.ogg`・`impact.7.ogg` |
 | https://opengameart.org/content/100-cc0-metal-and-wood-sfx | rubberduck | CC0 | 2026-11-29〜12-05 | `metal_close_01.ogg`・`metal_open_01.ogg`・`metal_sheet_02.ogg`・`metal_sheet_03.ogg`・`metal_slam_01.ogg`・`wood_hit_01.ogg` |
-| https://opengameart.org/content/100-cc0-sfx | rubberduck | CC0 | 2026-11-29〜12-05 | `bell_02.ogg`・`glass_01.ogg`・`glass_04.ogg`・`glass_05.ogg` |
+| https://opengameart.org/content/100-cc0-sfx | rubberduck | CC0 | 2026-11-29〜12-05 | `bell_01.ogg`・`bell_02.ogg`・`glass_01.ogg`・`glass_04.ogg`・`glass_05.ogg` |
 | https://opengameart.org/content/100-cc0-sfx-2 | rubberduck | CC0 | 2026-11-29〜12-05 | `sfx100v2_glass_04.ogg`・`sfx100v2_glass_05.ogg`・`sfx100v2_glass_06.ogg` |
 | https://opengameart.org/content/20-sword-sound-effects-attacks-and-clashes | StarNinjas | CC0 | 2026-11-29〜12-05 | `sword.5.ogg`・`sword.9.ogg`・`sword_clash.2.ogg`・`sword_clash.4.ogg`・`sword_clash.6.ogg`・`sword_clash.7.ogg` |
-| https://opengameart.org/content/4-metal-dingsrings | StarNinjas | CC0 | 2026-11-29〜12-05 | `ding.1.ogg`・`ding.2.ogg`・`ding.3.ogg` |
+| https://opengameart.org/content/25-cc0-bang-firework-sfx | rubberduck | CC0 | 2026-11-29〜12-05 | `cannon_01.ogg` |
+| https://opengameart.org/content/4-metal-dingsrings | StarNinjas | CC0 | 2026-11-29〜12-05 | `ding.1.ogg`・`ding.2.ogg`・`ding.3.ogg`・`ding.4.ogg` |
 | https://opengameart.org/content/40-cc0-water-splash-slime-sfx | rubberduck | CC0 | 2026-12-05 | `bubble_01.ogg`・`bubble_02.ogg`・`loop_bubbles_02.ogg`・`slime_04.ogg`・`slime_05.ogg`・`splash_01.ogg`・`splash_02.ogg`・`splash_04.ogg` |
 | https://opengameart.org/content/50-cc0-sci-fi-sfx | rubberduck | CC0 | 2026-11-29〜12-05 | `beep_01.ogg`・`beep_02.ogg`・`rocket_01.ogg`・`teleport_02.ogg` |
 | https://opengameart.org/content/80-cc0-rpg-sfx | rubberduck | CC0 | 2026-11-29〜12-05 | `spell_fire_03.ogg`・`spell_fire_04.ogg`・`spell_fire_05.ogg`・`spell_fire_06.ogg`・`spell_fire_07.ogg` |
@@ -52,7 +53,7 @@
 | https://opengameart.org/content/card-game-sounds | HaelDB | CC0 | 2026-11-29〜12-05 | `shuffle.wav` |
 | https://opengameart.org/content/cave-in | StarNinjas | CC0 | 2026-11-29〜12-05 | `cave_in_-_starninjas.ogg` |
 | https://opengameart.org/content/chunky-explosion | Joth | CC0 | 2026-11-29〜12-05 | `Chunky_Explosion.mp3` |
-| https://opengameart.org/content/cure-magic | Someoneman | CC0 | 2026-11-29〜12-05 | `Cure6.ogg` |
+| https://opengameart.org/content/cure-magic | Someoneman | CC0 | 2026-11-29〜12-05 | `Cure5.wav`・`Cure6.ogg` |
 | https://opengameart.org/content/doomsday-laser-cannon-sound-effect | TAD | CC0 | 2026-11-29〜12-05 | `doomsday_laser_cannon_short.ogg` |
 | https://opengameart.org/content/dull-explosion | qubodup | CC0 | 2026-11-29〜12-05 | `explosion_dull.flac` |
 | https://opengameart.org/content/earth-element-magic-spell | qubodup | CC0 | 2026-11-29〜12-05 | `Earth_Element_Magic_Spell.ogg` |
@@ -66,9 +67,11 @@
 | https://opengameart.org/content/magic-spell-sfx | JaggedStone | CC0 | 2026-11-29〜12-05 | `magical_1.ogg`・`magical_2.ogg`・`magical_3.ogg`・`magical_4.ogg`・`magical_5.ogg`・`magical_6.ogg`・`magical_7.ogg` |
 | https://opengameart.org/content/mechanical-explosion | Spring Spring | CC0 | 2026-11-29〜12-05 | `mechanical_explosion.ogg` |
 | https://opengameart.org/content/sci-fi-sounds | Kenney | CC0 | 2026-11-29〜12-05 | `explosionCrunch_002.ogg`・`lowFrequency_explosion_001.ogg` |
-| https://opengameart.org/content/space-ship-shield-sounds | bart | CC0 | 2026-12-05 | `space_shield_sounds_-_1.ogg`・`space_shield_sounds_-_2.ogg`・`space_shield_sounds_-_7.ogg`・`space_shield_sounds_-_8.ogg` |
+| https://opengameart.org/content/space-ship-shield-sounds | bart | CC0 | 2026-12-05 | `space_shield_sounds_-_1.ogg`・`space_shield_sounds_-_2.ogg`・`space_shield_sounds_-_5.ogg`・`space_shield_sounds_-_7.ogg`・`space_shield_sounds_-_8.ogg` |
 | https://opengameart.org/content/steam-release-sounds | bart | CC0 | 2026-12-05 | `steam_hisses_-_Marker_#1.ogg` |
+| https://opengameart.org/content/swishes-sound-pack | artisticdude | CC0 | 2026-11-29〜12-05 | `swish-7.wav`・`swish-9.wav` |
 | https://opengameart.org/content/teleport-spell | Ogrebane | CC0 | 2026-11-29〜12-05 | `teleport.wav` |
+| https://opengameart.org/content/thwack-sounds | AntumDeluge | CC0 | 2026-11-29〜12-05 | `thwack-01.wav`・`thwack-02.wav` |
 | https://opengameart.org/content/ticking-clock | bart | CC0 | 2026-11-29〜12-05 | `ticking_clock.wav` |
 | https://opengameart.org/content/wind-hit-time-morph | qubodup | CC0 | 2026-11-29〜12-05 | `qubodup-megaswosh1.wav`・`qubodup-megaswosh2.wav`・`qubodup-slomo1.wav` |
 
@@ -84,6 +87,8 @@
 
 - `se-boss-<名前>.mp3`(×1用・3.0秒・約71KB)と `se-boss-<名前>-s.mp3`(×2以上用・山場の一撃だけ・1.46秒・約35KB)。同じ所
 - とばした時は、×1用の音を **1450ms から**鳴らす(ゆれの低音 → 1520 で画面が破れる)。味方に当たる音は入っていない
+- 斬る音で当たる敵(イナリ・コイノボリ・デルピエロ・スプラッター・覚醒サンタ)は、当たりの音が聞こえるように、その手前で余韻を下げてある
+- **ムー「ルインクロス」は作り直し**(社長: 黒いブレスにする。映像の時刻待ち)
 - 短い音は「山場の時刻 ÷ 速さ」で鳴らす
 
 | ボス | 音 | 山場(ms) |
@@ -102,11 +107,20 @@
 | Santa | `se-boss-santa` | 1050 |
 | Moo | `se-boss-moo` | 1010 |
 
-## 覚醒ムー「アポカリプス」(作った・社長が聞く前)
+## 覚醒ムー「アポカリプス」(12/22 社長「この音で入れる」)
 
 - `se-boss-apocalypse.mp3`(8.6秒・203KB・-13.2 LUFS・最大 -2.7 dBTP)。時刻は `battle-fx-boost-20261222/APOCALYPSE.md` の表のとおり
 - 咆哮は今のゲームの音 `se-awakened-moo-apocalypse` をそのまま使う。3.56〜3.78秒は無音。押してとばした時は 5000ms から鳴らす
 - 当たり(5.27〜)と大爆発(5.90)まで入っている。戦いの側が同じ所で別の当たりの音を鳴らすなら、どちらかを止める
+
+## ふだんの音(ふつうの技・攻撃・ガード・回復。作った・社長が聞く前)
+
+- `se-bt2-*.mp3` 51本・約1.1MB(1本 9〜39KB)。何度も鳴るので EX より短く小さい(ふつう -19 / 必殺技の当たり -17 / 溜め -20)
+- 当たりは、どれも頭から 0.02秒の所。溜め `c-` は 0.64秒で切れるので、放つ 0.66秒前から鳴らす
+- 属性ごと(炎 fire・雷 bolt・氷 ice・水 water・草 plant・光 holy・闇 dark・魔法 magic・斬撃 slash・打撃 strike): `h-` ふつうの当たり / `b-` 必殺技の当たり / `c-` 溜め
+- 体の技 `p-`: jab・punch・kick・claw・bite・stomp・tackle・slash・lick・kiss・throw・shoot・beam・sing
+- `crit` 会心・`guard`・`heal`・`buff`・`debuff`・`enemy` 敵の攻撃・`enemy-big` 敵の必殺技
+- 同じ音が続いて耳につかないように、鳴らすたびに速さを ±4% ほど変える(載せる時に入れる)
 
 ## 今ある効果音の一覧
 
