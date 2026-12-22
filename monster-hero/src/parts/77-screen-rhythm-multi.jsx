@@ -1779,6 +1779,12 @@ const rhythmMultiAddRecord = (record, entry) => {
   };
 };
 
+// 結果の帯(横)の曲名の字。全角2・半角1で数え、長い名前だけ小さくして2行に収める(省略はしない)
+const rhythmMultiResultTitleSize = (name) => {
+  const units = Array.from(String(name || '')).reduce((n, c) => n + (c.charCodeAt(0) > 255 ? 2 : 1), 0);
+  return units > 52 ? 'landscape:text-[11px]' : units > 34 ? 'landscape:text-xs' : '';
+};
+
 const useRhythmMultiView = () => {
   const [view, setView] = React.useState(() => RHYTHM_MULTI.view());
   React.useEffect(() => {
@@ -3327,6 +3333,7 @@ function BattleScreenHead({ eyebrow, title, accent = 'text-white', accentStyle =
 // 舞台のCSSは <head> へ1回だけ入れる。モンヒロビートとモンヒロバトルの入口が同じ札・舞台を使うので、入れる処理も1つにしてある
 function useModeSelectStageCss() {
   React.useEffect(() => {
+    ensureRefreshBeatCss(); // 新しい見た目(公開の印が入の時だけ入る)
     if (typeof document === 'undefined' || document.getElementById('mh-rhythm-mode-select-css')) return;
     const tag = document.createElement('style');
     tag.id = 'mh-rhythm-mode-select-css';
@@ -5541,7 +5548,7 @@ function RhythmMultiScreenBody({ profile, songs, difficultiesOf, difficultyList,
     const last = !plain && chatList.length ? chatList[chatList.length - 1] : null;
     return (
       <button data-rhythm-multi-chat-open type="button" onClick={() => setChatOpen(true)} aria-label={chatUnread ? `チャット(未読${chatUnread}件)` : 'チャット'}
-        className={`relative flex min-h-[42px] w-[30%] max-w-[200px] shrink-0 items-center gap-1.5 rounded-xl border border-white/15 bg-slate-900/80 px-2 text-left landscape:w-[22%] landscape:max-w-[160px] ${extra}`}>
+        className={`relative flex min-h-[42px] w-[30%] max-w-[200px] shrink-0 items-center gap-1.5 rounded-xl border border-white/15 bg-slate-900/80 px-2 text-left ${plain ? 'landscape:w-[calc(50%-180px)] landscape:min-w-[88px]' : 'landscape:w-[22%]'} landscape:max-w-[160px] ${extra}`}>
         {/* 💬 の絵文字と「タップで開く」の字をやめた(見た目の決まり §0b-8・§3-5・2026-12-06 束6)。発言があるときは名前と最新の1行 */}
         <span className="min-w-0 flex-1 leading-tight">
           {last
@@ -5667,7 +5674,7 @@ function RhythmMultiScreenBody({ profile, songs, difficultiesOf, difficultyList,
     // 横画面の切り欠き(カメラの欠け)に、左の助手の欄・戻る・🔄 が入らないよう、左右に安全な余白(--mh-sa-left/right)を取る(2026-11-28)。
     //   縦・PC・🔄横は 0 なので今までどおり。舞台の飾り(RhythmModeSelectStage)は absolute なので画面いっぱいのまま
     return (
-      <main data-rhythm-mode-select data-rhythm-multi-step="rooms" className={`${shell} mhms-stage${homeRefreshOn() ? ' mhbr-refit' : ''}`} style={{ paddingLeft: 'var(--mh-sa-left, 0px)', paddingRight: 'var(--mh-sa-right, 0px)' }}>
+      <main data-rhythm-mode-select data-rhythm-multi-step="rooms" data-rbt-hub={homeRefreshOn() && rankHubOpen ? '1' : undefined} className={`${shell} mhms-stage${homeRefreshOn() ? ' mhbr-refit' : ''}`} style={{ paddingLeft: 'var(--mh-sa-left, 0px)', paddingRight: 'var(--mh-sa-right, 0px)' }}>
         <style data-rhythm-mode-v2-skin>{RHYTHM_MODE_SELECT_V2_CSS}</style>
         <RhythmModeSelectStage />
         <header className="relative z-10 flex shrink-0 items-center gap-1.5 border-b border-fuchsia-300/20 bg-slate-950/70 px-2 py-1" style={{ paddingTop: 'calc(0.25rem + var(--mh-sa-top))' }}>
@@ -5727,7 +5734,7 @@ function RhythmMultiScreenBody({ profile, songs, difficultiesOf, difficultyList,
                   <span className="mhbr-stage" aria-hidden="true">
                     <img className="mhbr-scene" src="images/home-refresh/scenes/beat.webp" alt="" draggable={false}/>
                     {entryArt && <>
-                      <ShrunkArt data-mode-v2-hero-stand data-rhythm-mode-assistant-art src={homeRefreshEntryStandSrc(ms.assistant)}/>
+                      <EntranceStand data-mode-v2-hero-stand data-rhythm-mode-assistant-art src={homeRefreshEntryStandSrc(ms.assistant)}/>
                       <img data-beat-entry-illumine className="mhbr-guest" src={ILLUMINE_IMG} alt="" draggable={false}/>
                       <span className="mhbr-name">{ms.assistant.name}</span>
                     </>}
@@ -5774,7 +5781,7 @@ function RhythmMultiScreenBody({ profile, songs, difficultiesOf, difficultyList,
                   <span aria-hidden="true" className="mhms-mark">FREE MATCH</span>
                   {/* 320幅では3行(題・説明・待ち人数)が札の下の端で切れていた。細い端末だけ絵文字を小さくし、間を詰める(2026-10-26 カゲあつ) */}
                   <span aria-hidden="true" className="mhms-ico relative text-3xl leading-none portrait:text-2xl">🎮</span>
-                  <span className="relative min-w-0"><b className="block text-[18px] font-black italic leading-tight">フリーマッチ</b><small className="block text-[10px] font-black leading-tight text-slate-900/80">だれとでも最大{RHYTHM_MULTI_ROOM_MAX}人で協力</small><RhythmMultiLobbyCount /></span>
+                  <span className="relative min-w-0"><b className="block text-[18px] font-black italic leading-tight">フリーマッチ</b><small className="block text-[10px] font-black leading-tight text-slate-900/80" style={JA_LABEL_STYLE}>{jaWrap(`だれとでも最大${RHYTHM_MULTI_ROOM_MAX}人で協力`)}</small><RhythmMultiLobbyCount /></span>
                   {/* いまモンヒロビートにいる人(フレンド・立ち絵を出していないときは練習中の助手も)。札の幅いっぱいの行に、顔と名前の札で(2026-12-20 社長「もっと見やすく」) */}
                   <RhythmFreeCardPeople assistants={ms.assistant && ms.showArt ? [] : beatAssistants} friends={beatFriends} max={3}
                     onPick={setBeatPick} onMore={() => setBeatListOpen(true)} resolveIconUrl={resolveIconUrl} />
@@ -5784,7 +5791,7 @@ function RhythmMultiScreenBody({ profile, songs, difficultiesOf, difficultyList,
                   className="mhms-card private mhms-in flex min-h-[58px] min-w-0 flex-col items-start justify-center gap-1 bg-gradient-to-br from-sky-200 via-sky-400 to-blue-500 px-3 text-left text-slate-950 active:scale-[.97] landscape:min-h-[76px] landscape:flex-row landscape:items-center landscape:gap-2" style={{ animationDelay: '.2s' }}>
                   <span aria-hidden="true" className="mhms-mark">PRIVATE</span>
                   <span aria-hidden="true" className="mhms-ico relative text-3xl leading-none portrait:text-2xl">🔑</span>
-                  <span className="relative min-w-0"><b className="block text-[18px] font-black italic leading-tight">プライベート</b><small className="block text-[10px] font-black leading-tight text-slate-900/80">合言葉でフレンドと遊ぶ</small></span>
+                  <span className="relative min-w-0"><b className="block text-[18px] font-black italic leading-tight">プライベート</b><small className="block text-[10px] font-black leading-tight text-slate-900/80" style={JA_LABEL_STYLE}>{jaWrap('合言葉でフレンドと遊ぶ')}</small></span>
                 </button>}
               </section>}
               {ms.multi && <section data-mode-v2-group="solo-side" aria-label="挑戦と順位">
@@ -6107,10 +6114,11 @@ function RhythmMultiScreenBody({ profile, songs, difficultiesOf, difficultyList,
           {drawnSong && <span className="h-12 w-12 shrink-0 landscape:h-14 landscape:w-14"><RhythmSongArt song={drawnSong} marked={false} /></span>}
           <div className="min-w-0 flex-1 landscape:max-w-[34%]">
             {/* 曲名は「…」で切らずに、言葉の切れ目で折る(320幅で「… MF × ICHIKA MIX」が切れて、どの曲か分からなかった・2026-10-26) */}
-            <b className="block text-sm font-black leading-tight" style={JA_WRAP_STYLE}>{drawnSong ? jaWrap(rhythmSongFullName(drawnSong)) : ''}</b>
+            {/* 横は長い曲名だけ字を小さくして2行に収める。3行になると帯が伸び、下の友情Lv の行が半分隠れた(2026-12-22) */}
+            <b data-rhythm-multi-result-title className={`block text-sm font-black leading-tight ${rhythmMultiResultTitleSize(drawnSong ? rhythmSongFullName(drawnSong) : '')}`} style={JA_WRAP_STYLE}>{drawnSong ? jaWrap(rhythmSongFullName(drawnSong)) : ''}</b>
             <small className="block text-[10px] font-black text-slate-400">{team.waiting ? 'ほかの人のライブが終わるのを待っています…' : `チームの平均 ${team.average.toLocaleString()}`}</small>
             {/* 同じメンバーで続けたライブ(連続ボーナス・2026-10-03) */}
-            {view.streak >= 2 && <small data-rhythm-multi-streak className="mt-0.5 inline-block rounded-full bg-gradient-to-r from-orange-500 to-rose-500 px-2 text-[10px] font-black text-white">🔥 連続{view.streak}曲目 ・ ごほうび+{Math.round(rhythmMultiStreakBonus(view.streak) * 100)}%</small>}
+            {view.streak >= 2 && <small data-rhythm-multi-streak className="mt-0.5 inline-block landscape:hidden rounded-full bg-gradient-to-r from-orange-500 to-rose-500 px-2 text-[10px] font-black text-white">🔥 連続{view.streak}曲目 ・ ごほうび+{Math.round(rhythmMultiStreakBonus(view.streak) * 100)}%</small>}
           </div>
           <div className="hidden min-w-0 flex-1 landscape:block">
             <div data-rhythm-multi-gauge className="relative mt-3 h-3 rounded-full bg-slate-800">
@@ -6121,6 +6129,8 @@ function RhythmMultiScreenBody({ profile, songs, difficultiesOf, difficultyList,
                 </span>
               ))}
             </div>
+            {/* 横は「連続◯曲目」をゲージの下の空きに置く。曲名の下に足すと帯が 17px 伸びて、下の友情Lv の行が隠れた(2026-12-22) */}
+            {view.streak >= 2 && <small data-rhythm-multi-streak-wide className="mt-1.5 inline-block whitespace-nowrap rounded-full bg-gradient-to-r from-orange-500 to-rose-500 px-2 text-[10px] leading-[16px] font-black text-white">🔥 連続{view.streak}曲目 ・ ごほうび+{Math.round(rhythmMultiStreakBonus(view.streak) * 100)}%</small>}
           </div>
           {/* 縦⇄横の切り替え(部屋の見出しと同じ部品。2026-10-10・社長「マルチの演奏後の結果画面でも縦横切り替えボタンほしい」)。
               結果画面には見出しが無いので、いちばん上の帯の右(部屋と同じ右上)へ置く。向きは RHYTHM_VIEW_ROTATION が画面をまたいで持つので、
@@ -6419,10 +6429,10 @@ function RhythmMultiScreenBody({ profile, songs, difficultiesOf, difficultyList,
     return { text: '選曲済', cls: 'bg-fuchsia-400 text-slate-950', sub: song ? rhythmSongFullName(song) : 'おまかせ' };
   };
   return (
-    <main data-rhythm-multi data-rhythm-multi-step="select" className={shell}>
+    <main data-rhythm-multi data-rhythm-multi-step="select" data-rbt-songs={homeRefreshOn() ? '1' : undefined} className={shell}>
       {header('楽曲シャッフル ・ 選曲', leaveRoom, { timer: room.deadline ? room.left : null, advance: '締め切る', buddy: true, selectTime: true, exitLabel: 'ルームを出る' })}
       <RhythmMultiMemberCards onOpen={openBuddyInfo} bubbleOf={cardBubbleOf} members={members} hostId={view.hostId} selfId={view.selfId} resolveIconUrl={resolveIconUrl} badgeOf={pickLabel} size="strip" />
-      <RhythmSongSelect
+      <RhythmSongSelect roomPanel
         songs={songs}
         difficulties={difficultyList}
         bestRecords={bestRecords}

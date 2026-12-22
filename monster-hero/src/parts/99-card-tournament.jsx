@@ -21,17 +21,19 @@ const cardTourNormalizeClaimed = (v) => {
 };
 
 let _cardTourUnavailable = false;
-const cardTourRpc = async (fn, body) => {
-  if (_cardTourUnavailable) return null;
+// 読めたかどうかも返す { ok, value }。ok:false … 通信できなかった / off:true … まだ用意されていない(value はどちらも null)
+const cardTourRpcState = async (fn, body) => {
+  if (_cardTourUnavailable) return { ok: false, off: true, value: null };
   const controller = typeof AbortController === 'function' ? new AbortController() : null;
   const timer = setTimeout(() => { if (controller) controller.abort(); }, 8000);
   try {
     const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${fn}`, { method: 'POST', headers: SB_HEADERS, signal: controller ? controller.signal : undefined, body: JSON.stringify(body) });
     const text = await res.text();
-    if (!res.ok) { if (_isMissingTableError(res.status, text) || res.status === 404) _cardTourUnavailable = true; return null; }
-    try { return JSON.parse(text); } catch (_) { return text; }
-  } catch (_) { return null; } finally { clearTimeout(timer); }
+    if (!res.ok) { if (_isMissingTableError(res.status, text) || res.status === 404) _cardTourUnavailable = true; return { ok: false, off: _cardTourUnavailable, value: null }; }
+    try { return { ok: true, value: JSON.parse(text) }; } catch (_) { return { ok: true, value: text }; }
+  } catch (_) { return { ok: false, value: null }; } finally { clearTimeout(timer); }
 };
+const cardTourRpc = async (fn, body) => (await cardTourRpcState(fn, body)).value;
 
 // ---- 日付(日本時間) ----
 const cardTourJstDay = (ms) => new Date(ms + 9 * 3600000).toISOString().slice(0, 10);
@@ -63,7 +65,8 @@ const cardTourNormalizeView = (v) => {
     seatId: e.seat_id, mine: e.mine === true, assist: e.is_assist === true, assistId: typeof e.assist_id === 'string' ? e.assist_id : null,
     name: typeof e.user_name === 'string' && e.user_name ? e.user_name.slice(0, 40) : 'ブリーダー',
     monsters: Array.isArray(e.monsters) ? e.monsters.filter((x) => typeof x === 'string').slice(0, 3) : [],
-    grp: cardTourInt(e.grp), seat: cardTourInt(e.seat), finalSeat: cardTourInt(e.final_seat), place: cardTourInt(e.place), wins: cardTourInt(e.wins) }));
+    grp: cardTourInt(e.grp), seat: cardTourInt(e.seat), finalSeat: cardTourInt(e.final_seat), place: cardTourInt(e.place), wins: cardTourInt(e.wins),
+    ord: cardTourInt(e.ord) })); // エントリーの早い順(勝ち数も倒した数も並んだときの順位を、サーバーと同じにする。前の版の関数には無いので null)
   const matches = (Array.isArray(v.matches) ? v.matches : []).filter((m) => m && Number.isFinite(Number(m.id)) && (m.stage === 'group' || m.stage === 'final')).map((m) => {
     const live = m.live && typeof m.live === 'object' ? m.live : null;
     return { id: Number(m.id), stage: m.stage, grp: cardTourInt(m.grp) || 0, day: cardTourInt(m.day) || 0, a: cardTourInt(m.a), b: cardTourInt(m.b),
@@ -245,7 +248,8 @@ const CardTourGrid = ({ view, stage, grp, known, now }) => {
   if (!size) return null;
   const playing = step !== null && step <= shown.length;
   const visible = playing ? shown.slice(0, step) : shown;
-  const { rank, rec } = cardTourStandings(size, visible.map((m) => ({ a: m.a, b: m.b, winner: m.winner, kos: m.kos })));
+  const { rank, rec } = cardTourStandings(size, visible.map((m) => ({ a: m.a, b: m.b, winner: m.winner, kos: m.kos })),
+    seats.every((e) => Number.isInteger(e.ord)) ? seats.map((e) => e.ord) : null);
   // 順位の印: 終わった大会の、全部押し終えたあと。決める段(頂上決戦・組が1つの総当たり)は大会の順位、ほかは組の中の順位
   const decisive = stage === 'final' || (view.tour.groups || 1) <= 1;
   const placeOf = (i) => {
@@ -414,6 +418,7 @@ const CardTourResult = ({ view, known, claimed, onClaim }) => {
 // onCredit(tour, reward) … ビートPを足して受け取りの記録を保存する(84 の persist と同じ取引)。保存できたら true
 // knownAssistants … 会ったことのある助手の id(Set)
 const CardTournament = ({ onBack, onOpenRegister = null, onOpenReplay = null, onCredit = null, knownAssistants = null, onSample = null, initialTour = null, initialTab = null }) => {
+  useRefreshCardTint();
   const [list, setList] = useState(undefined);  // undefined … 読み込み中 / null … 表が無い・通信できない
   const [tourId, setTourId] = useState(null);
   const [view, setView] = useState(null);
@@ -460,6 +465,7 @@ const CardTournament = ({ onBack, onOpenRegister = null, onOpenReplay = null, on
         const reward = { place: Number.isInteger(r.place) ? r.place : null, point: Number.isInteger(r.point) && r.point > 0 ? Math.min(100000, r.point) : 0 };
         if (await onCredit(view.tour, reward)) {
           setClaimed(cardTourNormalizeClaimed(await storeGet(CARD_TOUR_CLAIMED_KEY, null).catch(() => null)) || []);
+          if (reward.point && typeof rewardFxCard === 'function') rewardFxCard({ title: '大会のごほうびを受け取りました', rows: [{ name: 'ビートP', amount: `×${reward.point.toLocaleString()}`, type: 'beatPoint' }] });
           setMsg(`ごほうびを受け取りました${reward.point ? `(ビートP +${reward.point.toLocaleString()})` : ''}`);
         } else setMsg('保存できませんでした。通信のよいところで、もう1度お試しください');
         return;

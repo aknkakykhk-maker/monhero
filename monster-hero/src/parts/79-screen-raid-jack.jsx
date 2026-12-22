@@ -402,7 +402,7 @@ const RaidJackScreen = ({ ev = RAID_EVENT_JACK, ways = null, initialTier = 0, on
       if (!alive) return;
       // 受け取り(と、端末の印の修復)で記録が変わっていることがあるので、読み直す
       loaded = await ev.loadState();
-      if (granted > 0) setMessage(`${ev.bossWord}の報酬が${granted}件、ギフトに届きました`);
+      if (granted > 0 && !(typeof rewardFxCard === 'function' && rewardFxCard({ title: 'ギフトに届きました', rows: [{ name: `${ev.bossWord}の報酬`, amount: `${granted}件`, mark: 'gift' }] }))) setMessage(`${ev.bossWord}の報酬が${granted}件、ギフトに届きました`);
       setState(loaded);
       const meId = await ensureBreederId();
       if (alive) setMyId(meId || null);

@@ -43,14 +43,17 @@ const cardCupNormalizeView = (v) => {
   return { cup, me: v.me === true, entries, matches };
 };
 
-const cardCupList = async () => { const r = await cardTourRpc('card_cup_list', {}); return Array.isArray(r) ? r.map(cardCupNormalizeRow).filter(Boolean) : null; };
+// 公開の一覧。null … まだ用意されていない / 'fail' … 通信できなかった(準備中・0件と分ける・2026-12-22)
+const cardCupList = async () => { const r = await cardTourRpcState('card_cup_list', {}); return Array.isArray(r.value) ? r.value.map(cardCupNormalizeRow).filter(Boolean) : r.off ? null : 'fail'; };
 // あとから足した関数を呼ぶ口(関数がまだ無くても、ほかの通信を止めない。cardTourRpc は表が無いと分かると以後の通信をやめる)
 const cardCupRpcSoft = async (fn, body) => {
+  const controller = typeof AbortController === 'function' ? new AbortController() : null;
+  const timer = setTimeout(() => { if (controller) controller.abort(); }, 8000); // 返事が来ないときは8秒で打ち切る(前は待ち続けた・2026-12-22)
   try {
-    const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${fn}`, { method: 'POST', headers: SB_HEADERS, body: JSON.stringify(body) });
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${fn}`, { method: 'POST', headers: SB_HEADERS, signal: controller ? controller.signal : undefined, body: JSON.stringify(body) });
     if (!res.ok) return null;
     return await res.json();
-  } catch (_) { return null; }
+  } catch (_) { return null; } finally { clearTimeout(timer); }
 };
 const cardCupListDone = async () => { const r = await cardCupRpcSoft('card_cup_list_done', {}); return Array.isArray(r) ? r.map(cardCupNormalizeRow).filter(Boolean) : []; };
 const cardCupMine = async (owner) => { const r = await cardTourRpc('card_cup_mine', { p_owner: owner || '' }); return Array.isArray(r) ? r.map(cardCupNormalizeRow).filter(Boolean) : null; };
@@ -58,12 +61,20 @@ const cardCupMine = async (owner) => { const r = await cardTourRpc('card_cup_min
 //   withHosting … ごほうび・参加費・主催仲間が出せるとき(84 が口を渡したとき)だけ、主催仲間の杯を混ぜる
 const cardCupMineWithHosting = async (owner, withHosting = true) => {
   const [a, b] = await Promise.all([cardCupMine(owner), withHosting ? cardCupRpcSoft('card_cup_hosting_of', { p_owner: owner || '' }) : null]);
-  if (!Array.isArray(a)) return a;
+  if (!Array.isArray(a)) return 'fail';
   const extra = (Array.isArray(b) ? b : []).map(cardCupNormalizeRow).filter((c) => c && !a.some((x) => x.id === c.id));
   return [...a, ...extra];
 };
-const cardCupFind = async (code) => cardCupNormalizeRow(await cardTourRpc('card_cup_find', { p_code: code }));
-const cardCupView = async (id, owner) => cardCupNormalizeView(await cardTourRpc('card_cup_view', { p_cup: id, p_owner: owner || '' }));
+// 合言葉で探す・杯の中身。無ければ null・通信できなかったら 'fail'
+const cardCupFind = async (code) => { const r = await cardTourRpcState('card_cup_find', { p_code: code }); return r.ok ? cardCupNormalizeRow(r.value) : 'fail'; };
+const cardCupView = async (id, owner) => { const r = await cardTourRpcState('card_cup_view', { p_cup: id, p_owner: owner || '' }); return (r.ok && cardCupNormalizeView(r.value)) || 'fail'; };
+// 通信できなかったときの画面(もう1度読むボタンつき)
+const CardCupLoadFail = ({ onRetry }) => (
+  <div data-card-cup-fail className="space-y-2">
+    <ScreenEmpty emoji="📡" lines={['通信できませんでした', '電波のよい所でお試しください']}/>
+    <PlateButton wide data-card-cup-retry onClick={() => { Audio_.fgSe.tap(); onRetry(); }}>もう1度読み込む</PlateButton>
+  </div>
+);
 
 const CARD_CUP_MODE_LABEL = Object.freeze({ live: 'リアルタイム', auto: 'オート' });
 const CARD_CUP_FORMAT_LABEL = Object.freeze({ rr: '総当たり', ko: 'トーナメント' });
@@ -86,8 +97,17 @@ const CardCupRow = ({ c, now, onOpen }) => (
 // ---- 参加の画面(④のリアルタイム杯でも使う)----
 // mine … 自分の登録デッキ(95 の cardShareFetchMine の形)/ null … 登録なし / undefined … 読み込み中
 // onJoin … 参加する / onOpenRegister … デッキ登録へ(登録が済んだら、呼んだ側がこの画面へ戻す)/ busy … 送っている
-const CardCupJoinPanel = ({ mine, onJoin, onOpenRegister, busy = false, label = 'このデッキで参加' }) => {
+//        'fail' … 読めなかった(登録なしと分ける)/ onReload … もう1度読む
+const CardCupJoinPanel = ({ mine, onJoin, onOpenRegister, onReload = null, busy = false, label = 'このデッキで参加' }) => {
   if (mine === undefined) return <p className="text-[13px] font-bold text-slate-300">読み込んでいます</p>;
+  if (mine === 'fail') {
+    return (
+      <div data-card-cup-join-fail className="space-y-2 rounded-2xl border-2 border-amber-500/70 bg-slate-950/70 p-3">
+        <p className="text-[13px] font-bold leading-relaxed text-slate-200" style={JA_WRAP_STYLE}>{jaWrap('登録したデッキを確かめられませんでした。電波のよい所で、もう1度お試しください')}</p>
+        {onReload && <PlateButton wide data-card-cup-join-reload onClick={() => { Audio_.fgSe.tap(); onReload(); }}>もう1度読み込む</PlateButton>}
+      </div>
+    );
+  }
   if (!mine) {
     return (
       <div data-card-cup-join-nodeck className="space-y-2 rounded-2xl border-2 border-amber-500/70 bg-slate-950/70 p-3">
@@ -201,7 +221,7 @@ const cardCupHourOptions = (now, fromMs, days = 3, stepMin = 60) => {
   for (let t = start; t <= now + days * 86400000 && out.length < 400; t += stepMin * 60000) out.push(t);
   return out;
 };
-const CardCupCreate = ({ now, mine, onOpenRegister, onCreated, selfId, profile }) => {
+const CardCupCreate = ({ now, mine, onReloadMine = null, onOpenRegister, onCreated, selfId, profile }) => {
   const [mode, setMode] = useState('auto');
   const [format, setFormat] = useState('ko');
   const [max, setMax] = useState(8);
@@ -263,9 +283,9 @@ const CardCupCreate = ({ now, mine, onOpenRegister, onCreated, selfId, profile }
         <b className="block text-[13px] font-black text-amber-200">募り方</b>
         {seg([[true, '公開の一覧に出す'], [false, '合言葉だけ']], listed, setListed, 'listed')}
       </div>
-      <CardCupJoinPanel mine={mine} onOpenRegister={onOpenRegister}/>
+      <CardCupJoinPanel mine={mine} onReload={onReloadMine} onOpenRegister={onOpenRegister}/>
       {msg && <p data-card-cup-msg className="rounded-xl bg-slate-900 p-2 text-[13px] font-bold text-amber-100" style={JA_WRAP_STYLE}>{jaWrap(msg)}</p>}
-      {mine && <PlateButton wide data-card-cup-create-go disabled={busy} onClick={() => { Audio_.fgSe.tap(); void create(); }}>この内容で開く</PlateButton>}
+      {mine && mine !== 'fail' && <PlateButton wide data-card-cup-create-go disabled={busy} onClick={() => { Audio_.fgSe.tap(); void create(); }}>この内容で開く</PlateButton>}
     </div>
   );
 };
@@ -303,7 +323,7 @@ const CardCupMatches = ({ v, onOpenReplay, selfId = null }) => {
   );
 };
 
-const CardCupDetail = ({ v, now, mine, selfId, profile, onChanged, onOpenRegister, onOpenReplay = null, onPlayLive = null, getAdapters = null }) => {
+const CardCupDetail = ({ v, now, mine, selfId, profile, onChanged, onReloadMine = null, onOpenRegister, onOpenReplay = null, onPlayLive = null, getAdapters = null }) => {
   const c = v.cup;
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState('');
@@ -335,9 +355,10 @@ const CardCupDetail = ({ v, now, mine, selfId, profile, onChanged, onOpenRegiste
       const r = await cardTourRpc(fn, { p_cup: c.id, p_owner: selfId, p_key: key, ...extra });
       const text = { ok: { card_cup_join: '参加しました', card_cup_leave: '参加を取り消しました', card_cup_cancel: 'この個人杯を取り消しました' }[fn],
         closed: '受付は終わりました', full: '人数がいっぱいです', many: '出ている個人杯が3つあります', nodeck: 'デッキ登録をしてから参加してください',
-        locked: 'デッキを登録した端末でだけ参加できます', none: '参加していません', fee: 'この個人杯には、いまは参加できません', host: '主催は抜けられません(取り消しはできます)', bad: '参加できませんでした' }[r];
+        locked: 'デッキを登録した端末でだけ参加できます', none: '参加していません', fee: '参加費のある杯です。参加費を確かめて、もう1度押してください', host: '主催は抜けられません(取り消しはできます)', bad: '参加できませんでした' }[r];
       setMsg(text || '通信できませんでした。もう1度お試しください');
       if (r === 'ok') await onChanged();
+      if (r === 'fee') await reloadPrize(); // 参加費を読めていなかった: 読み直して、参加費つきのボタンにする
     } finally { setBusy(false); }
   };
   const host = selfId && c.hostId === selfId;
@@ -372,7 +393,7 @@ const CardCupDetail = ({ v, now, mine, selfId, profile, onChanged, onOpenRegiste
           {v.entries.map((e) => <CardTourWho key={e.ownerId} e={e} known={null}/>)}
         </div>
       )}
-      {open && !v.me && <CardCupJoinPanel mine={mine} busy={busy} onOpenRegister={onOpenRegister}
+      {open && !v.me && <CardCupJoinPanel onReload={onReloadMine} mine={mine} busy={busy} onOpenRegister={onOpenRegister}
         label={prize && prize.fee && !prize.me.host ? `参加費 ${cardCupItemText(prize.fee.item, prize.fee.amount)} を払って参加` : 'このデッキで参加'}
         onJoin={() => (prize && prize.fee ? void joinPaid() : void act('card_cup_join', { p_name: (profile && profile.name) || 'ブリーダー', p_icon: (profile && profile.icon) || null }))}/>}
       {open && v.me && !host && <PlateButton thin wide data-card-cup-leave disabled={busy} onClick={() => { Audio_.fgSe.tap(); void act('card_cup_leave'); }}>参加を取り消す</PlateButton>}
@@ -388,6 +409,7 @@ const CardCupDetail = ({ v, now, mine, selfId, profile, onChanged, onOpenRegiste
 // onPlayLive(match) … リアルタイム杯の自分の試合を戦う(84 が対戦の画面を開く・④)
 // getAdapters … ごほうび・参加費の持ち物を足し引きする口(84 の cupAdapters。99-card-cup-prize)
 const CardCup = ({ onBack, onOpenRegister = null, initialCup = null, onCupChange = null, onOpenReplay = null, onPlayLive = null, getAdapters = null }) => {
+  useRefreshCardTint();
   const [tab, setTab] = useState('list');
   const [list, setList] = useState(undefined);
   const [done, setDone] = useState([]); // 終わった公開の杯(終わって30日まで。2026-10-31 社長 案A)
@@ -401,21 +423,25 @@ const CardCup = ({ onBack, onOpenRegister = null, initialCup = null, onCupChange
   const [msg, setMsg] = useState('');
   const now = Date.now();
   useEffect(() => { if (onCupChange) onCupChange(cupId); }, [cupId]);
+  const [loadN, setLoadN] = useState(0); // もう1度読み込む
+  const readMine = async (id) => { if (!id || typeof cardShareFetchMineState !== 'function') return null; const r = await cardShareFetchMineState(id).catch(() => ({ ok: false, row: null })); return r.ok ? r.row : 'fail'; };
+  const reloadMine = async () => { setMine(undefined); setMine(await readMine(selfId)); };
   useEffect(() => {
     let alive = true;
     void (async () => {
       const id = typeof ensureBreederId === 'function' ? await ensureBreederId().catch(() => null) : null;
-      const [l, m, nm, ic] = await Promise.all([cardCupList(), id && typeof cardShareFetchMine === 'function' ? cardShareFetchMine(id).catch(() => null) : null,
+      const [l, m, nm, ic] = await Promise.all([cardCupList(), readMine(id),
         storeGet('mh_breeder_name', 'ブリーダー', false).catch(() => 'ブリーダー'), storeGet('mh_breeder_icon', null, false).catch(() => null)]);
       if (!alive) return;
       setSelfId(id); setMine(m || null); setList(l);
-      if (l) void cardCupListDone().then((d) => { if (alive) setDone(d); });
+      if (Array.isArray(l)) void cardCupListDone().then((d) => { if (alive) setDone(d); });
       setProfile({ name: typeof nm === 'string' && nm ? nm.slice(0, 40) : 'ブリーダー', icon: typeof ic === 'string' ? ic : null });
       if (id) setMineCups(await cardCupMineWithHosting(id, !!getAdapters));
     })();
     return () => { alive = false; };
-  }, []);
-  const reload = async (id = cupId) => { if (id) setView(await cardCupView(id, selfId)); };
+  }, [loadN]);
+  // 読み直しに失敗したときは、前の中身を残す(前は「読み込んでいます」に戻ったままになった)
+  const reload = async (id = cupId) => { if (!id) return; const r = await cardCupView(id, selfId); setView((cur) => (r === 'fail' && cur ? cur : r)); };
   useEffect(() => { setView(null); setMsg(''); if (cupId) void reload(cupId); }, [cupId, selfId]);
   const shell = (children, back = onBack) => (
     <div data-mh-screen data-card-cup className={SCREEN_SHELL_CLASS}>
@@ -424,31 +450,34 @@ const CardCup = ({ onBack, onOpenRegister = null, initialCup = null, onCupChange
     </div>
   );
   if (list === undefined) return shell(<ScreenEmpty emoji="⏳" lines={['読み込んでいます']}/>);
+  if (list === 'fail') return shell(<CardCupLoadFail onRetry={() => { setList(undefined); setLoadN((x) => x + 1); }}/>);
   if (list === null) return shell(<ScreenEmpty emoji="🛠️" lines={['個人杯は準備中です']}/>);
   if (cupId) {
-    const back = () => { setCupId(null); if (selfId) void cardCupMineWithHosting(selfId, !!getAdapters).then(setMineCups); void cardCupList().then((l) => l && setList(l)); };
+    const back = () => { setCupId(null); if (selfId) void cardCupMineWithHosting(selfId, !!getAdapters).then(setMineCups); void cardCupList().then((l) => Array.isArray(l) && setList(l)); };
     if (!view) return shell(<ScreenEmpty emoji="⏳" lines={['読み込んでいます']}/>, back);
-    return shell(<CardCupDetail v={view} now={now} mine={mine} selfId={selfId} profile={profile} onChanged={() => reload()} onOpenRegister={onOpenRegister} onOpenReplay={onOpenReplay} onPlayLive={onPlayLive} getAdapters={getAdapters}/>, back);
+    if (view === 'fail') return shell(<CardCupLoadFail onRetry={() => { setView(null); void reload(); }}/>, back);
+    return shell(<CardCupDetail v={view} now={now} mine={mine} selfId={selfId} profile={profile} onChanged={() => reload()} onReloadMine={() => { void reloadMine(); }} onOpenRegister={onOpenRegister} onOpenReplay={onOpenReplay} onPlayLive={onPlayLive} getAdapters={getAdapters}/>, back);
   }
   const find = async () => {
     const c = String(code || '').replace(/[^0-9]/g, '');
     if (c.length !== 6) { setMsg('合言葉は6けたの数字です'); return; }
     const r = await cardCupFind(c);
-    if (r) setCupId(r.id); else setMsg('受付中の個人杯が見つかりませんでした');
+    if (r === 'fail') setMsg('通信できませんでした。電波のよい所で、もう1度お試しください');
+    else if (r) setCupId(r.id); else setMsg('受付中の個人杯が見つかりませんでした');
   };
   const tabs = [['list', '公開の一覧'], ['mine', '自分の杯'], ['code', '合言葉'], ['create', '開く']];
   return shell(<>
     <div role="tablist" className="grid grid-cols-4 gap-1.5">
       {tabs.map(([k, label]) => <button key={k} type="button" role="tab" aria-selected={tab === k} data-card-cup-tab={k} onClick={() => { Audio_.fgSe.tap(); setTab(k); setMsg(''); }} className={`min-h-[44px] whitespace-nowrap rounded-xl px-1 text-[11px] font-black ${tab === k ? 'bg-amber-400 text-slate-950' : 'border border-white/10 bg-slate-900 text-slate-400'}`}>{label}</button>)}
     </div>
-    {tab === 'list' && (list.length ? list.map((c) => <CardCupRow key={c.id} c={c} now={now} onOpen={setCupId}/>) : <ScreenEmpty emoji="🏆" lines={['いま募集中の個人杯はありません', '「開く」から自分で開けます']}/>)}
+    {tab === 'list' && (list.length ? list.map((c) => <CardCupRow key={c.id} c={c} now={now} onOpen={setCupId}/>) : <ScreenEmpty emoji={refreshGEmpty('cup', '🏆')} lines={['いま募集中の個人杯はありません', '「開く」から自分で開けます']}/>)}
     {tab === 'list' && done.length > 0 && (
       <div data-card-cup-done className="space-y-2">
         <b className="block px-1 pt-1 text-[13px] font-black text-amber-200">終わった杯(30日まで結果と見返しが見られます)</b>
         {done.map((c) => <CardCupRow key={c.id} c={c} now={now} onOpen={setCupId}/>)}
       </div>
     )}
-    {tab === 'mine' && (mineCups === undefined ? <ScreenEmpty emoji="⏳" lines={['読み込んでいます']}/> : mineCups && mineCups.length ? mineCups.map((c) => <CardCupRow key={c.id} c={c} now={now} onOpen={setCupId}/>) : <ScreenEmpty emoji="📭" lines={['開いた・出ている個人杯はありません']}/>)}
+    {tab === 'mine' && (mineCups === undefined ? <ScreenEmpty emoji="⏳" lines={['読み込んでいます']}/> : mineCups === 'fail' ? <CardCupLoadFail onRetry={() => { setMineCups(undefined); void cardCupMineWithHosting(selfId, !!getAdapters).then(setMineCups); }}/> : mineCups && mineCups.length ? mineCups.map((c) => <CardCupRow key={c.id} c={c} now={now} onOpen={setCupId}/>) : <ScreenEmpty emoji="📭" lines={['開いた・出ている個人杯はありません']}/>)}
     {tab === 'code' && (
       <div data-card-cup-find className="space-y-2 rounded-2xl border-2 border-amber-600/60 bg-indigo-950/60 p-3">
         <b className="block text-[13px] font-black text-amber-200">合言葉(6けたの数字)</b>
@@ -456,7 +485,7 @@ const CardCup = ({ onBack, onOpenRegister = null, initialCup = null, onCupChange
         <PlateButton wide data-card-cup-find-go onClick={() => { Audio_.fgSe.tap(); void find(); }}>探す</PlateButton>
       </div>
     )}
-    {tab === 'create' && <CardCupCreate now={now} mine={mine} selfId={selfId} profile={profile} onOpenRegister={onOpenRegister} onCreated={(id) => { setCupId(id); if (selfId) void cardCupMine(selfId).then(setMineCups); }}/>}
+    {tab === 'create' && <CardCupCreate now={now} onReloadMine={() => { void reloadMine(); }} mine={mine} selfId={selfId} profile={profile} onOpenRegister={onOpenRegister} onCreated={(id) => { setCupId(id); if (selfId) void cardCupMine(selfId).then((x) => setMineCups(x || 'fail')); }}/>}
     {msg && <p data-card-cup-msg className="rounded-xl bg-slate-900 p-2 text-[13px] font-bold text-amber-100" style={JA_WRAP_STYLE}>{jaWrap(msg)}</p>}
   </>);
 };

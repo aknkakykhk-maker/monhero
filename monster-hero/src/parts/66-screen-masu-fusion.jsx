@@ -103,7 +103,7 @@ function MasuFusionScreen({
                       {/* 主を選ぶだけの画面なので、絆Lvだけを出す(総合力・強化Pは渡さない)。
                           カードそのものは一覧と同じ共通実装を通すので、染色・限界突破★・
                           転生オーラ・超越マークは他の画面とそろう */}
-                      <button onClick={()=>{setFusionMainId(masu.id); setFusionSubId(null); setFusionSubIds([]); setFusionStep('sub');}} style={MONSTER_CARD_STYLE} className={`${MONSTER_CARD_CLASS} ${TEMPLE_CARD_CLASS}`}>
+                      <button onClick={()=>{setFusionMainId(masu.id); setFusionSubId(null); setFusionSubIds([]); setFusionStep('sub');}} style={MONSTER_CARD_STYLE} className={`${MONSTER_CARD_CLASS} ${templeMonCard()}`}>
                         {renderMonsterCardBody({masu,base,mon:null,sub:null})}
                       </button>
                       {/* 24pxの丸のままでは押しにくいので、当たり判定だけ44pxへ広げる(見た目の丸は同じ位置・同じ大きさ) */}
@@ -169,7 +169,7 @@ function MasuFusionScreen({
                     const selected = !locked && fusionSubIds.includes(masu.id);
                     return (
                       <div key={masu.id} className="relative">
-                        <button aria-pressed={selected} disabled={locked} data-fusion-sub-locked={locked?'1':undefined} onClick={()=>toggleFusionSub(masu.id)} style={MONSTER_CARD_STYLE} className={`${MONSTER_CARD_CLASS} relative ${TEMPLE_CARD_CLASS} ${locked?'opacity-60':selected?'is-on ring-2 ring-yellow-300/60':''}`}>
+                        <button aria-pressed={selected} disabled={locked} data-fusion-sub-locked={locked?'1':undefined} onClick={()=>toggleFusionSub(masu.id)} style={MONSTER_CARD_STYLE} className={`${MONSTER_CARD_CLASS} relative ${templeMonCard()} ${locked?'opacity-60':selected?'is-on ring-2 ring-yellow-300/60':''}`}>
                           {renderMonsterCardBody({masu,base,mon:null,sub:null,status:locked?<span className="text-[10px] font-black px-1.5 py-0.5 rounded-full bg-amber-500/25 border border-amber-300/50 text-amber-100">🔒 お気に入り</span>:null})}
                           {selected&&<div className="absolute top-1 left-1 z-10 w-6 h-6 rounded-full bg-violet-500 border-2 border-white flex items-center justify-center shadow-lg"><Check size={13} className="text-white" strokeWidth={4}/></div>}
                         </button>
@@ -380,7 +380,7 @@ function MasuFusionScreen({
               if (diamondShortage || soulProofShortage || !breakthroughPlan.canAfford) return;
               const result = await executeMasuFusion(true);
               if (!result) return;
-              setFusionResultData(result); setFusionStep('anim'); Audio_.se.fusion();
+              setFusionResultData(result); setFusionStep('anim'); if (!homeRefreshOn()) Audio_.se.fusion();
             }} disabled={!!diamondShortage||!!soulProofShortage||!breakthroughPlan.canAfford||fusionProcessingRef.current} className="mhg-plate wide w-full min-h-[52px] py-2 leading-tight"><span>限界突破 ×{breakthroughPlan.count} して合体<span className="block text-[10px] font-bold opacity-80">{totalDiamondCost.toLocaleString()}ダイヤ消費 → 残り{Math.max(0, diamondAfter).toLocaleString()}</span></span></button>}
             <button onClick={async()=>{
               if (!canAfford) return;
@@ -388,12 +388,15 @@ function MasuFusionScreen({
               if (!result) return;
               setFusionResultData(result);
               setFusionStep('anim');
-              Audio_.se.fusion();
+              if (!homeRefreshOn()) Audio_.se.fusion(); // 新しい演出は、自分で音を重ねる(43-rite-fx.jsx の RITE_SOUNDS)
             }} disabled={!canAfford||fusionProcessingRef.current} className={`mhg-plate wide${breakthroughPlan.count>0?' thin':''} w-full min-h-[52px] py-2 leading-tight`}><span>{breakthroughPlan.count>0?'通常合体':'合体する'}<span className="block text-[10px] font-bold opacity-80">{normalTotalDiamondCost.toLocaleString()}ダイヤ消費{fusionInheritSoulRank&&soulHeroProofCost>0?` + 証${soulHeroProofCost}`:''} → 残り{Math.max(0, normalDiamondAfter).toLocaleString()}</span></span></button>
             </div>
           </div>
         );
       }
+
+      // 新しい見た目(印 homeRefreshOn): 演出と結果を1つの画面で続けて出す。どちらの段でも同じ部品なので、途中で作り直されない
+      if ((fusionStep==='anim'||fusionStep==='result') && fusionResultData && homeRefreshOn()) return <RefreshFusionRite d={fusionResultData} onClose={continueFusionFlow}/>;
 
       if (fusionStep==='anim') {
         const d = fusionResultData;

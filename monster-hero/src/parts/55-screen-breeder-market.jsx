@@ -230,7 +230,14 @@ function BreederMarketScreen({
     : currency==='beatPoint' ? safeEventPoints : currency==='cardPoint' ? (cardShop ? cardShop.point : 0) : currency==='breederPoint' ? breederPoints : gold;
   const busy = purchaseProcessing || sheetPending;
 
-  const openSheet = (next) => { setSheetQuantity(1); setSheet(next); };
+  const openSheet = (next) => {
+    setSheetQuantity(1); setSheet(next);
+    // 買えた瞬間の音を、確かめている間に先に読む。円盤石は祭壇の演出の音(43-rite-fx.jsx・ギシキくん)
+    if(typeof rewardFxOn!=='function'||!rewardFxOn()) return;
+    if(!next.rebirth) rewardFxWarm('buy');
+    else if(typeof riteWarmSounds === 'function') riteWarmSounds('MASU_REGENERATION');
+    else rewardFxWarm('special');
+  };
   const closeSheet = () => { if(!sheetPending) setSheet(null); };
   // 「買う」を素早く2回押しても1回だけ通す。state(sheetPending)は次の描画まで変わらないので、
   // 同じ描画のうちに来た2回目は ref で止める(二重に引かれる・二重にもらえるのを防ぐ。まとめ買いで1回の額が大きくなったため)
@@ -244,6 +251,8 @@ function BreederMarketScreen({
       if(result===true||result?.ok){
         // 円盤石なら、買えたあとに「円盤石から再生」を出す(円盤石は1体1回なので、その子を初めて手に入れたときだけ)
         if(sheet.rebirth&&ALL_PLAYER_MONSTERS[sheet.rebirth.monsterId]) setRebirth(sheet.rebirth);
+        // ほかの品は、買えた物と数を石の札で出す(保存が済んだあとだけ。押せばすぐ消える)
+        else if(typeof rewardFxBought==='function') rewardFxBought(sheet,count);
         // 割引き中の品を買えたら、今日の1割引きは使用済み(買えたときだけ。買えなかったら残る)
         if(sheet.item&&sheet.item.perk){ await assistantMarketPerkMarkUsed(); setPerkTick(n=>n+1); }
         setSheet(null);
@@ -354,7 +363,7 @@ function BreederMarketScreen({
     :[{currency:'beatPoint',value:safeEventPoints}]}/> : null;
 
   return (
-    <div data-mh-screen className={SCREEN_SHELL_CLASS}>
+    <div data-mh-screen data-card-shop-page={marketSection==='card'?'':undefined} className={SCREEN_SHELL_CLASS}>
       <ScreenHead title={headerTitle} accent="text-amber-400" onBack={handleBack}
         icon={marketSection&&!homeRefreshOn()?<span aria-hidden="true">{sectionMeta[marketSection].emoji}</span>:null}/>
       {marketSection!=='event'&&assistantBubbleEl}

@@ -160,7 +160,8 @@ const runFlow = async () => { for (const k of KEYS_IN_FLOW) await S.storeSet(k, 
   check('読み込み(storeGet)は止めていない(本物のデータを見て画面を組む)',
     !/const storeGet = async[\s\S]{0,200}_storageWriteBlocked/.test(source));
   check('鍵はプレビュー以外から触らない',
-    (source.match(/setStorageWriteBlocked\(/g) || []).length === 2, // 開始1 + 終了1(定義は = なので数えない)
+    // 開始1 + 終了1(定義は = なので数えない) + 引き継ぎの復元が終わってから開き直すまでの口1(25-storage.jsx の mhBlockStorageWrites。入れるだけで、外せない)
+    (source.match(/setStorageWriteBlocked\(/g) || []).length === 3 && has('window.mhBlockStorageWrites = () => setStorageWriteBlocked(true);'),
     `${(source.match(/setStorageWriteBlocked\(/g) || []).length}か所`);
 
   // ---- 更新履歴 ----

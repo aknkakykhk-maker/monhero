@@ -22,7 +22,8 @@ const CARD_REPLAY_KEY = 'mh_card_replays_v1';
 //   7 → 8: 純血のプライドのとき、みんな下がれで派生の味方は回避できない(2026-10-27 社長)
 //   8 → 9: サブが「？？？」の子は、純血のスピード・純血のプライドで純血ではない(2026-10-27 社長 案A)
 //   9 → 10: ガッツの段から攻撃に戻る手(backToAttack)を足した(2026-10-27 社長)
-const CARD_REPLAY_RULES = 12; // 12: ウンディーネの水牢(costUpOnHit・costUpAll。払うガッツが変わる・2026-11-11)/ 11: 捨て札からガッツ(なめろう・霊魂操作)を、2台で同じ札を選ぶ形に(2026-11-08。マルチが止まった直し)/ 2: 集中(274)を「そのとき払うガッツ」で数える(2026-10-27)/ 3: #3821 / 4: ドレイン / 5: 防御でマイナスされない技に防御の札を出せない / 6: カウンター・歌う / 8: プライドとみんな下がれ / 9: サブ？？？は純血ではない / 10: 攻撃に戻る
+const CARD_REPLAY_RULES = 13; // 13: 孤軍奮闘・次のターンn倍・挑発・友情の証・ホリィの声援・がんじがらめ・みんな下がれ・加勢・盾になる・友をかばう・うけとめる・根性・オイリーオイル・キック・隠れるを、カードの文どおりに(2026-12-22 社長)/ 12: ウンディーネの水牢(costUpOnHit・costUpAll。払うガッツが変わる・2026-11-11)/ 11: 捨て札からガッツ(なめろう・霊魂操作)を、2台で同じ札を選ぶ形に(2026-11-08。マルチが止まった直し)/ 2: 集中(274)を「そのとき払うガッツ」で数える(2026-10-27)/ 3: #3821 / 4: ドレイン / 5: 防御でマイナスされない技に防御の札を出せない / 6: カウンター・歌う / 8: プライドとみんな下がれ / 9: サブ？？？は純血ではない / 10: 攻撃に戻る
+const CARD_REPLAY_RULES_KEPT = 12;         // この版からは、前の動きのままなぞれる(82 の cardRules13)。もっと古い版は、途中で止まることがある
 const CARD_REPLAY_MAX = 50;               // 取っておく試合の数(お気に入りを含む)
 const CARD_REPLAY_FAV_MAX = 10;           // お気に入りの数
 const CARD_REPLAY_BYTES_MAX = 750000;     // 合わせた大きさの上限(文字数)。超えたら古い試合(お気に入りでない物)から消す
@@ -146,8 +147,13 @@ const cardReplaySetFav = (saved, id, on) => {
   return { box, ok: true };
 };
 
-// はじめの場(自分 = 0 の見え方で、両方の山札が本物)
+// はじめの場(自分 = 0 の見え方で、両方の山札が本物)。前の版のルールで戦った試合は、場に版を入れて、そのときの動きのままなぞる
 const cardReplayStart = (db, rec) => {
+  const st = cardReplayStartNow(db, rec);
+  if (st && Number.isInteger(rec.rules) && rec.rules > 0 && rec.rules < CARD_REPLAY_RULES) st.rules = rec.rules;
+  return st;
+};
+const cardReplayStartNow = (db, rec) => {
   const names = [rec.names[0], rec.foe.name || rec.names[1]];
   // 個人杯のリアルタイム杯で2台で戦った試合(tour.pvp・④)も、マルチと同じく2人それぞれの種で山札を作る
   if (rec.kind === 'pvp' || (rec.tour && rec.tour.pvp === true)) {
@@ -303,7 +309,7 @@ const cardReplayFromTour = (db, row, opts = {}) => {
       live: live ? { play: cardReplayText(live.play, 200), review: cardReplayText(live.review, 240) } : null,
       caster: caster ? { name: caster.name, face: caster.face || null } : null,
       // ルールの版がちがう(サーバで回したあとにルールが変わった)。途中までしか見られないことがあるので、はじめに知らせる
-      rulesOld: rules > 0 && rules !== CARD_REPLAY_RULES,
+      rulesOld: rules > 0 && (rules < CARD_REPLAY_RULES_KEPT || rules > CARD_REPLAY_RULES),
     },
   };
 };
@@ -392,7 +398,7 @@ const cardReplayGameOf = (db, rec) => {
       by: rec.acts.map((a) => a[0]), types: rec.acts.map((a) => a[1].type),
       foe: { name: rec.foe.name, icon: rec.foe.icon || '🙂', frame: rec.foe.frame, deckName: rec.foe.deckName },
       // 大会の試合(cardReplayFromTour)だけ: 会場・実況・下の人の名前
-      tour: rec.kind === 'tour' && rec.tour ? rec.tour : null },
+      tour: (rec.kind === 'tour' || rec.kind === 'deck') && rec.tour ? rec.tour : null },
   };
 };
 

@@ -267,6 +267,7 @@ const SOUL_RANK_AURA_TONES = { 1:'blue', 2:'yellow', 3:'green', 4:'red', 5:'rain
 const SoulRankAura = ({ soulRankStage = 0, className = '' }) => {
   const stage = normalizeSoulRankStage(soulRankStage);
   if (!stage) return null;
+  if (homeRefreshOn()) return <RefreshSoulAura stage={stage} className={className}/>;
   const tone = SOUL_RANK_AURA_TONES[stage];
   const src = SOUL_RANK_AURA_IMAGES[stage];
   return <span className={`mh-reincarnate-aura is-${tone} ${className}`} aria-hidden="true">

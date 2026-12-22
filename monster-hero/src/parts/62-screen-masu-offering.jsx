@@ -85,7 +85,7 @@ function MasuOfferingScreen({
       {renderMonsterSortFilterBar({singleType:true})}
       <div className={SCREEN_LIST_CLASS}>{entries.length===0?<ScreenEmpty emoji="🙏" lines={masuMons.length===0?['まだマスモンがいません。','勇者モンでランを終えると登録できます。']:['表示できるマスモンがいません。','並べ替え・絞り込みの設定を見直してください。']}/>:
         <div className="grid grid-cols-3 gap-2 pb-3">{entries.map(({masu})=>{const base=ALL_PLAYER_MONSTERS[masu.baseId];if(!base)return null;
-          return <button key={masu.id} onClick={()=>pick(masu.id)} style={MONSTER_CARD_STYLE} className={`${MONSTER_CARD_CLASS} ${TEMPLE_CARD_CLASS}`}>{renderMonsterCardBody({masu,base,status:<ReincarnateBadge count={masu.reincarnateCount} className="is-inline"/>})}</button>;})}</div>}</div>
+          return <button key={masu.id} onClick={()=>pick(masu.id)} style={MONSTER_CARD_STYLE} className={`${MONSTER_CARD_CLASS} ${templeMonCard()}`}>{renderMonsterCardBody({masu,base,status:<ReincarnateBadge count={masu.reincarnateCount} className="is-inline"/>})}</button>;})}</div>}</div>
     </div>;
   }
 
@@ -97,16 +97,17 @@ function MasuOfferingScreen({
   const fmt = (n) => Number(n || 0).toLocaleString();
   const row = (label, value, cls='text-slate-200') => <div className="flex justify-between gap-2 text-[11px] font-bold"><span className="text-slate-400">{label}</span><span className={`font-mono font-black ${cls}`}>{value}</span></div>;
 
-  return <div data-mh-screen className={SCREEN_SHELL_CLASS}>
+  return <div data-mh-screen data-mh-offering className={SCREEN_SHELL_CLASS}>
     <ScreenHead title="お布施" accent="text-violet-300" onBack={()=>{setSelectedId(null);resetInputs();}} backLabel="お布施の一覧へ戻る" disabled={busy||!!fx}/>
+    {homeRefreshOn()&&base&&<RefreshTempleHead masu={selected} base={base} sub={<>限界突破 {normalized.rebirthCount}回 ・ 転生 {normalized.reincarnateCount}回</>} bigLabel={`絆Lv(上限 ${normalized.levelCap})`} big={plan?.ok&&plan.toLevel>lvl.level?<>{lvl.level}<i>▶</i>{plan.toLevel}</>:lvl.level} chips={[['ダイヤ',fmt(gold)],['プシュケー',fmt(psyche)]]}/>}
     <div className={`${SCREEN_LIST_CLASS} space-y-3 pb-2`}>
       {/* 2026-12-06 r1206-003: 紺の札に 64px の丸い顔だったのを、神殿の絵の帯の左にモンスターを立たせ、名前・Lv・回数は石の札へ */}
-      <TempleBand mon={<DyedMonsterImage baseId={selected.baseId} src={base?.imgUrl||base?.iconUrl} alt={selected.name} masuColors={getMasuColors(selected)}/>}
-        plate={<><span><b>{selected.name}</b></span><span>絆Lv.<b>{lvl.level}</b> / 上限Lv.{normalized.levelCap}</span><span>限界突破 {normalized.rebirthCount}回 ・ 転生 {normalized.reincarnateCount}回</span></>}/>
-      <div className="grid grid-cols-2 gap-2">
+      {!homeRefreshOn()&&<TempleBand mon={<DyedMonsterImage baseId={selected.baseId} src={base?.imgUrl||base?.iconUrl} alt={selected.name} masuColors={getMasuColors(selected)}/>}
+        plate={<><span><b>{selected.name}</b></span><span>絆Lv.<b>{lvl.level}</b> / 上限Lv.{normalized.levelCap}</span><span>限界突破 {normalized.rebirthCount}回 ・ 転生 {normalized.reincarnateCount}回</span></>}/>}
+      {!homeRefreshOn()&&<div className="grid grid-cols-2 gap-2">
         <div className={SCREEN_PANEL_FLAT_CLASS}><div className="text-[10px] font-bold text-slate-400">所持ダイヤ</div><div className="flex items-center gap-1 font-mono font-black text-amber-300"><Gem size={13}/>{fmt(gold)}</div></div>
         <div className={SCREEN_PANEL_FLAT_CLASS}><div className="text-[10px] font-bold text-slate-400">虹のプシュケー</div><div className="font-mono font-black text-violet-200">{fmt(psyche)}個</div></div>
-      </div>
+      </div>}
 
       <div className="grid grid-cols-3 gap-1.5" role="tablist">
         {OFFERING_MODES.map(key=><button key={key} role="tab" aria-selected={mode===key} onClick={()=>{setMode(key);setError('');}} className={`min-h-[44px] rounded-xl text-xs font-black active:scale-95 ${mode===key?'bg-violet-600 text-white':'bg-slate-900 border border-slate-700 text-slate-300'}`}>{OFFERING_TAB_LABELS[key]}</button>)}
@@ -169,7 +170,7 @@ function MasuOfferingScreen({
       <button disabled={!plan?.ok||busy} onClick={()=>needsConfirm?setConfirmOpen(true):run()} className="mh-button mh-button-primary w-full min-h-[52px] rounded-2xl bg-violet-600 text-sm font-black active:scale-[.98] disabled:opacity-30">お布施する</button>
     </div>
     {confirmOpen&&plan&&<ConfirmSheet title="この内容でお布施しますか？" message={`${plan.breakthroughs>0?`限界突破 ${plan.breakthroughs}回\n`:''}${plan.reincarnations>0?`転生 ${plan.reincarnations}回（強化の振り直しになります）\n`:''}合計 ${fmt(plan.spent)} ダイヤ${plan.psycheUsed>0?` ・ プシュケー${fmt(plan.psycheUsed)}個`:''} を使います。\n元には戻せません。`} confirmLabel="お布施する" onConfirm={run} onCancel={()=>setConfirmOpen(false)}/>}
-    {fx&&<MasuOfferingAnimation fx={fx} onFinish={()=>{setDone(fx.plan);setFx(null);}}/>}
+    {fx&&<MasuOfferingAnimation fx={fx} onFinish={()=>{if(!homeRefreshOn())setDone(fx.plan);setFx(null);}}/>}
     {done&&!fx&&<ModalFrame label="お布施の結果" border="border-violet-400/70" onClose={()=>setDone(null)}>
       <h3 className="text-center text-base font-black text-violet-200">お布施をしました</h3>
       <div className="mt-3 space-y-1.5">
@@ -188,6 +189,7 @@ function MasuOfferingScreen({
 // お布施の演出。ダイヤの光が集まってマスモンへ吸い込まれ、Lvが数え上がる(限界突破・転生があればその表示も重なる)。
 // 画面のどこを押しても飛ばせる。動きを減らす設定のときは短く出して終える。
 function MasuOfferingAnimation({ fx, onFinish }) {
+  if (homeRefreshOn()) return <RefreshOfferingRite fx={fx} onFinish={onFinish}/>;
   const { plan, baseId, name, colors, src } = fx;
   const reduced = prefersReducedMotion();
   const total = reduced ? 900 : 4200;
