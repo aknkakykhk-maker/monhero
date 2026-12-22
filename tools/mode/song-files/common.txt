@@ -16224,6 +16224,11 @@ const rhythmCreateGL2D=(canvas,groupUploads=false)=>{
     preloadImage(source){if(!lost&&source)textureOf(source);},
     // 絵を GPU にだけ置く(2026-12-22)。key({width,height})を drawImage へ渡すと、その絵が貼られる。元の canvas は呼ぶ側が使い回してよい
     adoptImage(key,image){return !lost&&!!prog&&!!textureOf(key,image);},
+    // 渡し終えた canvas の代わりになる鍵を返す(同じ GPU の絵を指す)。canvas はもう要らないので、呼ぶ側が手放してよい
+    adoptCanvas(canvas){
+      const entry=lost?null:textures.get(canvas);if(!entry)return null;
+      const key={width:entry.w,height:entry.h};textures.delete(canvas);textures.set(key,entry);return key;
+    },
     get generation(){return generation;},
     get lost(){return lost;},
     // 重ね方とステンシルの組み合わせを、曲の前に1回ずつ通しておく(2026-12-22)。ブラウザは、組み合わせを初めて使った瞬間に
@@ -16562,6 +16567,21 @@ const rhythmBuildCanvasRenderer=()=>{
   // 以前は DOM の要素を canvas の上へ重ねて毎フレーム動かしていた(2026-09-25にやめた)
   const faces=[];
   const sprites=new Map();
+  // GPU にだけ置いた絵(gen つき)は、その文脈でしか使えない。2D で描くとき(見本の絵など)・文脈が替わったときは「無い」と答え、使う所でそのまま焼き直させる
+  {
+    const get=sprites.get.bind(sprites),remove=sprites.delete.bind(sprites);
+    sprites.get=id=>{const s=get(id);if(s!==undefined&&s.gen!==undefined&&!(ctx&&ctx.isWebGL&&s.gen===ctx.generation)){remove(id);return undefined;}return s;};
+    sprites.has=id=>sprites.get(id)!==undefined;
+  }
+  // GPU へ渡し終えた絵の、元の canvas を手放す(2026-12-22)。以前は同じ絵を canvas と GPU の両方に、曲の終わりまで(さらに次の曲まで90秒)持っていた
+  // (約90枚・10MB)。次の曲では焼き直す(幕の間に約50ms)。大きさを0にすると、ごみ集めを待たずにその場で返る
+  const dropSpriteCanvases=()=>{
+    for(const s of sprites.values()){
+      if(!s||s.redraw||s.gen!==undefined||!s.canvas||typeof s.canvas.getContext!=='function')continue;
+      const key=ctx.adoptCanvas(s.canvas);if(!key)continue;
+      s.canvas.width=s.canvas.height=0;s.canvas=key;s.ctx=null;s.gen=ctx.generation;
+    }
+  };
   // 色・形の別設定と3D表示は元の描き方を優先。古い端末も従来の描画へ戻す。
   const nightDefault=SHAPE==='STANDARD'&&RHYTHM_NOTE_COLORS===RHYTHM_NOTE_PALETTES.STANDARD&&
     typeof Path2D!=='undefined'&&typeof Path2D.prototype.roundRect==='function';
@@ -16726,8 +16746,6 @@ const rhythmBuildCanvasRenderer=()=>{
      if(!keys){keys=[];plateKeys.set(rgb,keys);}
      const key=keys[index]||(keys[index]='eclipse:plate:'+rgb+':'+index);
      let s=sprites.get(key);
-     // GPU にだけ置いた板は、文脈が替わったら(取り上げられた・次の曲・2D へ戻った)焼き直す
-     if(s&&s.gen!==undefined&&(!ctx.isWebGL||s.gen!==ctx.generation)){sprites.delete(key);s=null;}
      if(!s){
        if(ctx.isWebGL&&!ctx.lost){
          // 元の canvas は1枚を使い回し、GPU へ渡した絵だけを持つ(2026-12-22)。以前は板1枚ごとに canvas と GPU の絵の両方を持っていた
@@ -16956,8 +16974,7 @@ const rhythmBuildCanvasRenderer=()=>{
     const plates=[];
     for(const [key,s] of sprites){
       if(s.plateUses===undefined)continue;
-      // GPU にだけ置いた板は、片付けた文脈と一緒に消えている
-      if(!s.plateUses||s.gen!==undefined){sprites.delete(key);continue;}
+      if(!s.plateUses){sprites.delete(key);continue;}
       plates.push({key,s});
     }
     plates.sort((a,b)=>b.s.plateUses-a.s.plateUses);
@@ -18169,7 +18186,7 @@ const rhythmBuildCanvasRenderer=()=>{
     if(w<=0||h<=0)return null;
     const key='eclipse:fold';
     let sheet=sprites.get(key);
-    if(!sheet){sheet=makeSpriteCanvas(1,1);sprites.set(key,sheet);}
+    if(!sheet){sheet=makeSpriteCanvas(1,1);sheet.redraw=true;sprites.set(key,sheet);}
     const c=sheet.canvas,g=sheet.ctx;
     if(w>c.width)c.width=Math.ceil(w/128)*128;
     if(h>c.height)c.height=Math.ceil(h/128)*128;
@@ -19454,7 +19471,9 @@ const rhythmBuildCanvasRenderer=()=>{
       if(ctx&&backend==='webgl'&&typeof ctx.preloadImage==='function')for(const sprite of sprites.values())if(sprite&&sprite.canvas&&sprite.gen===undefined)ctx.preloadImage(sprite.canvas);
       // 演奏中に使う描き方(帯・板のシェーダーと、重ね方・ステンシルの組み合わせ)も、ここで組み立てて1回ずつ通しておく(2026-12-22)
       if(ctx&&backend==='webgl'&&ctx.warmDraws){ctx.warmDraws();if(gpuBandWanted){const band=ctx.band,plate=ctx.plate;if(band)band.warm();if(plate)plate.warm();}}
-      return sprites.size-before;
+      const made=sprites.size-before;
+      if(ctx&&backend==='webgl'&&ctx.adoptCanvas)dropSpriteCanvases();
+      return made;
     },
     // 演奏の前に、絵を GPU へ渡しておく(WebGL のときだけ。2D・まだ描き込み先が無いときは何もしない)。
     // モンスターノーツの顔の絵は、渡していないと**そのノーツが画面に出た瞬間**に渡すことになる(2026-10-13)
@@ -19488,6 +19507,7 @@ const rhythmBuildCanvasRenderer=()=>{
       nightArt.reset();nightArt.done();sprites.delete('eclipse:fold');
       if(ctx&&backend==='webgl'&&typeof ctx.dispose==='function')ctx.dispose();
       canvas=null;ctx=null;backend='2d';spriteHold();
+      for(const [key,s] of sprites)if(s.gen!==undefined)sprites.delete(key);
       // 観戦などの使い切りの描き手は、次の演奏から使えないのでその場で解放する。
       if(spriteStore!==RHYTHM_CANVAS_RENDERER.spriteStore)spriteStore.clear();
       else{

@@ -11,7 +11,8 @@
 // 【見る物】(Evans HELL・縦と横)
 //   ・準備のあと、譜面を頭から終わりまで描いても、板を焼かない・初めての描き方が無い
 //   ・先に焼いても、描いた絵は1画素も変わらない
-//   ・板1枚ごとに canvas を作らない(1枚を使い回し、GPU へ渡した絵だけを持つ)
+//   ・板1枚ごとに canvas を作らない(1枚を使い回し、GPU へ渡した絵だけを持つ)。光の絵の canvas も、渡し終えたら手放す
+//   ・演奏中に見本の絵(ヘルプ・図鑑など)を 2D で描いても、どちらも壊れない
 //   ・始まりに焼く量に上限がある(横向きは板が多い)。残りは要る時刻より前に、1コマ1枚まで
 //   ・WebGL の文脈を失って戻っても、2D へ戻っても、板が抜けない
 //   ・クラシックの見た目では何もしない
@@ -32,7 +33,9 @@ const inPage = async () => {
   // 焼いた板は、絵の置き場(Map)へ 'eclipse:plate:…' の名前で入る
   { const set = Map.prototype.set; Map.prototype.set = function (k, v) { if (typeof k === 'string' && k.startsWith('eclipse:plate:') && v && v.canvas) { watch.plates++; watch.last = k; } return set.call(this, k, v); }; }
   wrap('drawArrays', () => { const k = ids.get(prog) + ' ' + blend + ' ' + stencil; if (!watch.combos.has(k)) { watch.combos.add(k); if (watch.on) watch.fresh++; } });
-  let canvases = 0; const ce = document.createElement; document.createElement = function (n, ...a) { if (n === 'canvas') canvases++; return ce.call(this, n, ...a); };
+  const made = [], ce = document.createElement; document.createElement = function (n, ...a) { const e = ce.call(this, n, ...a); if (n === 'canvas') made.push(e); return e; };
+  // 作った canvas のうち、まだ画素を持っている物の合計(演奏の板そのものは除く)
+  const heldMB = skip => made.filter(c => c !== skip).reduce((a, c) => a + c.width * c.height * 4, 0) / 1048576;
   const raf = () => new Promise(r => requestAnimationFrame(r));
   const notesOf = () => chart.notes.map((note, index) => ({ ...note, index, ...(note.type === 'SLIDE' ? { _rhythmSlideRenderPoints: rhythmSlidePoints(note), _rhythmSlideCheckpoints: [] } : {}) }));
   const end = Math.max(...chart.notes.map(n => Number(n.endTimeMs) || Number(n.timeMs)));
@@ -73,10 +76,13 @@ const inPage = async () => {
   const plainShots = [];
   { const s = stage(PORTRAIT); await s.prepare(false); for (const t of shotsAt) { s.draw(t); plainShots.push(s.pixels()); } R.release(); }
   // 先に焼く(縦): 頭から終わりまで描いて、焼いた板と初めての描き方を数える
-  { const s = stage(PORTRAIT); watch.plates = 0; const c0 = canvases; await s.prepare(true); out.baked = watch.plates; out.bakeCanvases = canvases - c0; out.left = R.platesLeft;
+  { const s = stage(PORTRAIT); watch.plates = 0; made.length = 0; await s.prepare(true); out.baked = watch.plates; out.bakeCanvases = made.length; out.heldMB = heldMB(s.cv); out.left = R.platesLeft;
     watch.on = true; watch.fresh = 0; let diff = 0, ink = 0, k = 0, frames = 0, late = 0;
     for (let t = 0; t < end; t += STEP) { watch.plates = 0; const left = R.platesLeft; s.draw(t); late += Math.max(0, watch.plates - (left - R.platesLeft)); frames++; if (t === shotsAt[k]) { const p = s.pixels(); diff += same(p, plainShots[k]); for (let i = 3; i < p.length; i += 4) if (p[i]) ink++; k++; } }
     watch.on = false; out.playPlates = late; out.fresh = watch.fresh; out.diff = diff; out.ink = ink; out.frames = frames; out.shots = k;
+    // 演奏中に、見本の絵(ヘルプ・図鑑・助手のおしゃべり)を 2D で描く: 見本は描けて、演奏の絵は変わらない
+    { const c = ce.call(document, 'canvas'); c.width = 144; c.height = 112; const x = c.getContext('2d'); let ok = true; for (const k of ['TAP', 'HOLD', 'SLIDE']) { x.clearRect(0, 0, 144, 112); ok = R.drawSwatch(x, k, 144, 112) !== false && [...x.getImageData(0, 0, 144, 112).data].some(v => v > 0) && ok; }
+      out.swatch = ok; s.draw(shotsAt[2]); out.afterSwatch = same(s.pixels(), plainShots[2]); }
     // 文脈を失って戻る: 板を焼き直して、同じ絵に戻る
     const gl = s.cv.getContext('webgl'), ext = gl && gl.getExtension('WEBGL_lose_context');
     if (ext) { ext.loseContext(); await raf(); await raf(); s.draw(shotsAt[1]); ext.restoreContext(); await new Promise(r => setTimeout(r, 120)); s.draw(shotsAt[1]); out.restored = same(s.pixels(), plainShots[1]); }
@@ -106,6 +112,8 @@ const inPage = async () => {
     check('初めて使う描き方(重ね方・ステンシルの組み合わせ)が、演奏中に出ない', r.fresh === 0, `${r.fresh}通り`);
     check('先に焼いても、描いた絵は1画素も変わらない', r.shots === 4 && r.diff === 0 && r.ink > 20000, `違う値 ${r.diff}・描いてある画素 ${r.ink}`);
     check('板1枚ごとに canvas を作らない(1枚を使い回す)', r.bakeCanvases < 100, `準備で作った canvas ${r.bakeCanvases}枚(板は ${r.baked}枚)`);
+    check('GPU へ渡し終えた絵の canvas を持ち続けない', r.heldMB < 1, `準備のあとも持っている canvas ${r.heldMB.toFixed(2)}MB`);
+    check('演奏中に見本の絵を 2D で描いても、見本が描けて、演奏の絵は変わらない', r.swatch === true && r.afterSwatch === 0, `見本 ${r.swatch}・違う値 ${r.afterSwatch}`);
     if (r.restored !== undefined) check('WebGL の文脈を失って戻っても、同じ絵に戻る', r.restored === 0, `違う値 ${r.restored}`);
     check('横: 始まりに焼く量に上限がある', r.wideLeft > 0 && r.wideStart < r.wideAll * .7, `全部で ${r.wideAll}枚 ${r.wideMB.toFixed(1)}MB のうち、始まりに ${r.wideStart}枚`);
     check('横: 残りは1コマ1枚まで・要る瞬間より前に焼き終わる', r.wideWorst <= 1 && r.wideLate <= 6 && r.wideEnd === 0, `1コマで最大 ${r.wideWorst}枚・間に合わなかった板 ${r.wideLate}枚・残り ${r.wideEnd}${process.argv.includes('--late') ? '\n  ' + r.lateList.join('\n  ') : ''}`);
