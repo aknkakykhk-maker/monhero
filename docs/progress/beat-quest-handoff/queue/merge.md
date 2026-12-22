@@ -198,6 +198,7 @@
 | audio-storage-20261222-ongaku | オンガクくん(クロード・開発部)・受け手はマージ係4 | claude/audio-storage-supabase | 1f10b222c9b55c9744fb338263d7646fa0d2f738 | 2026-12-22 08:13 | 2026-12-23 04:12 | 準備済み | [#10476](https://github.com/aknkakykhk-maker/monhero/pull/10476) | CI 全体と必須6件成功(実行51141245774・1f10b222)。ミハリ2 OK(6975908e。そのあとは開発部の手引きと depts.json の1行だけ)。main 94d03e94 とぶつかりなし。印は pages のまま。いまの担当はオンガクくん2・受け手はマージ係9 |
 | load-error-retry-20261223 | シツライくん2 | claude/load-error-retry-20261223 | 22f4f4f5d82cc1132d26cd249a5e00d084256800 | 2026-12-23 04:18 | 2026-12-23 04:44 | 準備済み | [#10597](https://github.com/aknkakykhk-maker/monhero/pull/10597) | 手元456本OK・ミハリ2 OK(22f4f4f5)。マージは社長の写真OKのあと |
 | assistant-fixes-1223 | クラシくん2 | claude/assistant-fixes-1223 | 143dff8051de7ae63345de9a4eac2e4286eda2bb | 2026-12-23 04:20 | 2026-12-23 04:35 | 準備済み | [#10596](https://github.com/aknkakykhk-maker/monhero/pull/10596) | 総点検の直し3本(#10522・総点検9件・665/667)のまとめ。手元508本のうち落ちた2本は検査側の直しと控えで解消。CI待ち。マージはマージ係9 |
+| dye-v2-parts3 | モデルくん | claude/dye-v2-parts3-20261222 | 90695bd61c608842c20238d8051d87f74b6485c1 | 2026-12-23 04:52 | 2026-12-23 04:52 | 準備済み | [#10593](https://github.com/aknkakykhk-maker/monhero/pull/10593) | 染色の大型アップデート(DYE_V2_OPEN は切のまま)。CI全件成功(90695bd61c)・ミハリ2 OK・#10523 の分も含む |
 
 ## 12月22日朝の切り替えに備えた控え（コーデックス12）
 
