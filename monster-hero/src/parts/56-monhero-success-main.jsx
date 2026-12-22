@@ -562,7 +562,8 @@ function MonheroSuccessScreen({ onClose, callNameOf, bondLvOf, debug = false, st
       {view === 'rank' && typeof MonsucRankScreen === 'function' ? <MonsucRankScreen onBack={() => setView('home')}/> : null}
       {/* 持ちこみの段から開くビートP交換所(Tailwind で組まれているので、ランキングと同じく .msx の外に重ねる) */}
       {carryShop && typeof MonsucCarryShop === 'function' ? <MonsucCarryShop onClose={(bought) => { setCarryShop(false); if (bought) refreshMeta(); }}/> : null}
-      <div className={`msx v3 ${layout}${lookAid ? ' lk' : ''}`} data-msx-view={view} data-msx-aidlook={lookAid || undefined}>
+      <div className={`msx v3 ${layout}${lookAid ? ' lk' : ''}${typeof msxPolOn === 'function' && msxPolOn() ? ' pol' : ''}`} data-msx-view={view} data-msx-aidlook={lookAid || undefined}>
+        {typeof msxPolOn === 'function' && msxPolOn() ? <style>{MSX_POL_CSS}</style> : null}
         {content}
         {omaBusy ? <div className="msx-ov msx-fade" data-msx-oma-busy><div className="msx-sheet" style={{ textAlign: 'center', fontSize: 13, fontWeight: 900 }}>🤖 助手が育てています…</div></div> : null}
         {betaKeys && !ask && typeof MsxBetaTalk === 'function' ? <MsxBetaTalk keys={betaKeys.keys} ctx={betaKeys.ctx} onDone={betaKeys.onDone}/> : null}
@@ -798,6 +799,7 @@ function MsxPlay({ run, setRun, onPause, onQuit, callNameOf, bondLvOf, debug, on
   const pushLog = (r, text) => ({ ...r, log: [...(r.log || []), { turn: s.turn, t: text }].slice(-20) });
 
   // 次の段へ
+  const flowOn = typeof msxFlowOn === 'function' && msxFlowOn(); // 1ターンの送りを軽くする(56-monsuc-flow.jsx)
   const endTurnFlow = (r0) => {
     // 最後の期に当たった覚醒の前触れは、ターンを閉じる前に起きる(芯の awakeOpen 'end')
     if (typeof SUC.awakeOpen === 'function') { const a = SUC.awakeOpen(r0.s, 'end'); if (a.out.fire) { setRun({ ...r0, s: a.state, phase: 'awake', out: { fire: a.out.fire, then: 'end' } }); return; } }
@@ -806,6 +808,7 @@ function MsxPlay({ run, setRun, onPause, onQuit, callNameOf, bondLvOf, debug, on
     const st = r.state;
     if (st.battle) setRun({ ...r0, s: st, phase: 'battle', out: null });
     else if (st.over) setRun({ ...r0, s: st, phase: 'over', out: null });
+    else if (flowOn && msxFlowQuietTurn(r0, st, SUC.peek(st))) toMain({ ...r0, s: st, out: null });
     else setRun({ ...r0, s: st, phase: 'turn', out: { from: r0.s.turn } });
   };
   // トレーニングの結果のあと: 編成の出来事(ランダムイベント 'after')→ イッサ博士 → ターンを閉じる
@@ -850,7 +853,7 @@ function MsxPlay({ run, setRun, onPause, onQuit, callNameOf, bondLvOf, debug, on
     let next = { ...run, s: r.state, out: { ...r.out, kind: a.kind, hpFrom: Number.isFinite(s.hp) ? s.hp : null, stFrom: Number.isFinite(s.stress) ? s.stress : null } };
     if (a.kind === 'retry') { endTurnFlow(next); return; }
     const text = r.out.result ? `${MSX_STAT_NAME[a.stat] || ''}のトレーニング: ${MSX_RES[r.out.result].word}` : a.kind === 'rest' ? '休んだ' : a.kind === 'play' ? '遊んだ' : a.kind === 'clinic' ? '通院した' : '休み';
-    next = pushLog(next, text);
+    next = pushLog(next, flowOn ? text + msxFlowActText(r.out, s, r.state) : text);
     // 決まった月に遊んだ: 「遊んだ!」の画面を出さずに出来事へ。遊ぶ前の値を持って行き、出来事の結果でまとめて動かす(r1209-001 ②)
     if (a.kind === 'play' && msxPlayMergeOn() && SUC.events && typeof SUC.events.due === 'function' && SUC.events.due(r.state, 'after')) {
       afterAct({ ...next, out: { ...next.out, playPre: { hp0: s.hp, st0: s.stress, ama0: Math.round(Number(s.ama) || 0), loy0: msxLoyalOf(s) } } }); return;
@@ -934,7 +937,7 @@ function MsxPlay({ run, setRun, onPause, onQuit, callNameOf, bondLvOf, debug, on
     </>);
     // 編成のモンスターとの出来事があれば、結果のあとに場面を1枚挟む(56-monsuc-tevent.jsx。とばすと飛ぶ)
     const tev = isTrain && o.event && typeof MsxTrainEvent === 'function';
-    foot = <div className="v-ft"><button type="button" onClick={() => (isTrain ? afterAct({ ...run, phase: 'main' }) : afterAct(run))}>スキップ ⏭</button><button type="button" className="go" onClick={() => (tev ? setRun({ ...run, phase: 'tevent' }) : isTrain ? toReact(run) : afterAct(run))}>次へ ▶</button></div>;
+    foot = <div className="v-ft"><button type="button" onClick={() => (isTrain ? afterAct({ ...run, phase: 'main' }) : afterAct(run))}>スキップ ⏭</button><button type="button" className="go" onClick={() => (tev ? setRun({ ...run, phase: 'tevent' }) : isTrain ? toReact(run) : afterAct(run))}>次へ ▶{flowOn && !acting && msxFlowPlain(o) ? <MsxFlowAuto key={`fr-${s.turn}`} ms={MSX_FLOW_MS.result} onGo={() => (isTrain ? toReact(run) : afterAct(run))}/> : null}</button></div>;
   }
   // ---- トレーニングのあとの出来事の場面(56-monsuc-tevent.jsx) ----
   else if (phase === 'tevent' && run.out && run.out.event && typeof MsxTrainEvent === 'function') {
@@ -945,7 +948,7 @@ function MsxPlay({ run, setRun, onPause, onQuit, callNameOf, bondLvOf, debug, on
     body = <>{typeof MsxTevMini === 'function' ? <MsxTevMini s={s} v={v}/> : <MsxBand s={s} v={v} ev={ev}/>}<MsxTrainEvent key={`${s.turn}-tev`} run={run} o={run.out} ctx={ctx} at={tAt} go={tGo} onNext={() => toReact(run)}/></>;
     foot = tAt < 0
       ? <div className="v-ft"><button type="button" onClick={() => tGo(0)} data-msx-tev-replay>もう1度見る</button><button type="button" className="go" onClick={() => afterAct({ ...run, phase: 'main' })} data-msx-tev-next>次へ ▶</button></div>
-      : <div className="v-ft"><button type="button" onClick={() => tGo(-1)} data-msx-tev-skip>スキップ ⏭</button><button type="button" className="go" onClick={() => (tLast ? toReact(run) : tGo(tAt + 1))} data-msx-tev-next>次へ ▶</button></div>;
+      : <div className="v-ft"><button type="button" onClick={() => tGo(-1)} data-msx-tev-skip>スキップ ⏭</button><button type="button" className="go" onClick={() => (tLast ? toReact(run) : tGo(tAt + 1))} data-msx-tev-next>次へ ▶{flowOn && tLast && tAt >= 0 && tSteps[tAt] && tSteps[tAt].b === 6 ? <MsxFlowAuto key={`fe-${s.turn}`} ms={MSX_FLOW_MS.tev} onGo={() => toReact(run)}/> : null}</button></div>;
   }
   // ---- 覚醒・超覚醒(56-monsuc-awake.jsx の演出)。終わったら、ターンのはじめならメインへ・ターンの終わりなら閉じる ----
   else if (phase === 'awake' && run.out && run.out.fire && typeof MsxAwakeShow === 'function') {
@@ -977,7 +980,8 @@ function MsxPlay({ run, setRun, onPause, onQuit, callNameOf, bondLvOf, debug, on
     const choose = (how) => {
       const r = SUC.react(s, how);
       if (!how || !r.out || !r.out.ok) { afterAct({ ...run, s: r.out && r.out.ok ? r.state : s, phase: 'main' }); return; }
-      setRun({ ...run, s: r.state, out: { ...(run.out || {}), reacted: { how, d: r.out.d, polFrom: r.out.polFrom, scene: r.out.scene, from: { ama: s.ama, fear: s.fear, loy: loy } } } });
+      const lg = flowOn ? pushLog(run, `${how === 'praise' ? 'ほめた' : '叱った'}(${[['甘え度', r.state.ama - s.ama], ['恐れ度', r.state.fear - s.fear], ['忠誠度', SUC.loyalOf(r.state) - loy]].map(([n, d]) => [n, Math.round(Number(d) || 0)]).filter(([, d]) => d).map(([n, d]) => `${n} ${msxFlowSign(d)}`).join('・') || '変化なし'})`) : run;
+      setRun({ ...lg, s: r.state, out: { ...(run.out || {}), reacted: { how, d: r.out.d, polFrom: r.out.polFrom, scene: r.out.scene, from: { ama: s.ama, fear: s.fear, loy: loy } } } });
     };
     const resIcon = sc === 'shugyo' ? '⛰️' : (MSX_RES[sc] || MSX_RES.ok).icon;
     const resWord = sc === 'shugyo' ? '修行' : (MSX_RES[sc] || MSX_RES.ok).word;
@@ -1008,7 +1012,7 @@ function MsxPlay({ run, setRun, onPause, onQuit, callNameOf, bondLvOf, debug, on
         <div style={{ fontSize: 10.5, color: '#cbd5e1', fontWeight: 700, marginTop: 4, ...JA_LABEL_STYLE }}>{jaWrap(`忠誠度は 甘え度と恐れ度の合計。甘すぎるとサボりやすく、厳しすぎるとストレスがたまりやすい`)}</div></div>
     </>);
     foot = done || !RC || s.reacted
-      ? <div className="v-ft"><button type="button" className="go" onClick={() => afterAct({ ...run, out: run.out ? { ...run.out, reacted: undefined } : run.out, phase: 'main' })} data-msx-react-next>次へ ▶</button></div>
+      ? <div className="v-ft"><button type="button" className="go" onClick={() => afterAct({ ...run, out: run.out ? { ...run.out, reacted: undefined } : run.out, phase: 'main' })} data-msx-react-next>次へ ▶{flowOn && done ? <MsxFlowAuto key={`fk-${s.turn}`} ms={MSX_FLOW_MS.react} onGo={() => afterAct({ ...run, out: run.out ? { ...run.out, reacted: undefined } : run.out, phase: 'main' })}/> : null}</button></div>
       : null; // 押せない「選んでね」と、上の「なにもしない」と同じ動きの「飛ばす」は外す(選ぶのは場面の3つだけ。r1119-033 窓-35)
   }
   // ---- イッサ博士 ----
@@ -1121,7 +1125,7 @@ function MsxPlay({ run, setRun, onPause, onQuit, callNameOf, bondLvOf, debug, on
         {MSX_STATS.map((k) => { const c = msxCardOf(v, k); const lv = lvOf(c); return (
           <button type="button" key={k} className={`v-tr${c && c.tags.length ? ' tag' : ''}${k === stat ? ' sel' : ''}`} onClick={() => setSel(k)}>
             {k === stat && c ? <span className="fb" data-msx-train-fail>失敗率 {Math.round((axGo && pv && Number.isFinite(pv.fail) ? pv.fail : c.fail) * 100)}%</span> : null}
-            <div className="o">{MSX_STAT_ICON[k]}{lv ? <i className="lv">Lv.{lv}</i> : null}{c && c.tags.length ? <i className="tgm" data-msx-train-tagmark title="友情タッグが起きる">🤝</i> : null}</div><b className="nm">{MSX_STAT_NAME[k]}</b><small className="tn one">{msxTrainName(k, lv)}</small></button>); })}
+            <div className="o">{MSX_STAT_ICON[k]}{lv ? <i className="lv">Lv.{lv}</i> : null}{c && c.tags.length ? <i className="tgm" data-msx-train-tagmark title="友情タッグが起きる">🤝</i> : null}</div><b className="nm">{MSX_STAT_NAME[k]}</b><small className="tn one">{typeof msxPolOn === 'function' && msxPolOn() ? msxPolBreak(msxTrainName(k, lv)) : msxTrainName(k, lv)}</small></button>); })}
       </div>
       {typeof MsxArrBar === 'function' && typeof msxArrOn === 'function' && msxArrOn(s) ? <MsxArrBar SUC={SUC} s={s} pick={arrUse} onOpen={() => setArrOpen(true)} onClear={() => setArrPick(null)}/> : null}
       {/* 下の「上がる能力・失敗率・体力」の行はやめた(2026-11-20 社長: 能力の欄の +・丸の上の失敗率・上の帯の体力に同じ物が出ている)。空いた分は場面が伸びて埋める */}
@@ -1193,6 +1197,7 @@ function MsxPlay({ run, setRun, onPause, onQuit, callNameOf, bondLvOf, debug, on
       {typeof MsxAidStrip === 'function' ? <MsxAidStrip s={s} v={v}/> : null}
       <MsxSay aid={s.aid} ex={omenK ? (sayL.e || 'surprise') : yosu || low ? 'troubled' : (sayL.e || 'happy')} text={sayL.t}/>
       <div className={`v-scene home${lookAid ? ' lk-sc' : ''}`}>
+        {flowOn && s.turn > 1 && msxFlowQuietTurn(run, s, v) ? <MsxFlowMonth key={`fm-${s.turn}`} id={`${s.id}-${s.turn}`} turn={s.turn}/> : null}
         {typeof MsxAidName === 'function' ? <MsxAidName s={s}/> : null}
         <img className="bg" src={scn.bg} alt=""/><div className="sh"/>
         <div className="msx-roam" data-msx-roam><div className="msx-roam-h"><div className="msx-roam-f"><div className="gr"/><MsxMonArt run={run} className={`mon${low ? ' low' : ''}`} live/></div></div>{/* 名札は歩く層に入れて足元に付いて行く(跳ね・向きの反転は受けない・育-244) */}<span className="v-nm">{run.nick}</span></div>
@@ -1585,7 +1590,8 @@ function MsxEvent({ run, setRun, v, ev, ctx, bondLv, onDone }) {
       return;
     }
     const r = SUC.events.pick(s, c); if (!r.out || !r.out.ok) return;
-    setRun({ ...run, s: r.state, out: { ...o, picked: { scenes: [r.out.next || (view && view.id ? `${view.id}.res` : null), r.out.scene].filter(Boolean), before: s.stats, hp0: pp ? pp.hp0 : s.hp, st0: pp ? pp.st0 : s.stress, ...gfxSnap(s), ...(pp && Number.isFinite(pp.ama0) ? { ama0: pp.ama0, ...(Number.isFinite(pp.loy0) ? { loy0: pp.loy0 } : {}) } : {}), /* 遊びの分の甘え・忠誠も、遊ぶ前から数える(ミハリ #9364) */ res: r.out.res, delta: r.out.delta || null, apt: r.out.delta && r.out.delta.apt ? r.out.delta.apt : null } } });
+    const flowLog = typeof msxFlowOn === 'function' && msxFlowOn() ? { log: [...(run.log || []), { turn: s.turn, t: msxFlowEvText((view && view.title) || (view && view.head) || main0.label || '出来事', (choices.find((x) => x.c === c) || {}).t, s, r.state) }].slice(-20) } : {}; // 自動で送るので、選んだ物と動いた数を「記録」に残す
+    setRun({ ...run, ...flowLog, s: r.state, out: { ...o, picked: { scenes: [r.out.next || (view && view.id ? `${view.id}.res` : null), r.out.scene].filter(Boolean), before: s.stats, hp0: pp ? pp.hp0 : s.hp, st0: pp ? pp.st0 : s.stress, ...gfxSnap(s), ...(pp && Number.isFinite(pp.ama0) ? { ama0: pp.ama0, ...(Number.isFinite(pp.loy0) ? { loy0: pp.loy0 } : {}) } : {}), /* 遊びの分の甘え・忠誠も、遊ぶ前から数える(ミハリ #9364) */ res: r.out.res, delta: r.out.delta || null, apt: r.out.delta && r.out.delta.apt ? r.out.delta.apt : null } } });
   };
   const ups = {}; if (picked && picked.before) MSX_STATS.forEach((k) => { const d = s.stats[k] - picked.before[k]; if (d) ups[k] = d; });
   const afterScenes = picked ? (guestLines.length && view && view.id === 'ev.season.xmas3' ? [`${view.id}.partyres`, ...picked.scenes] : picked.scenes) : [];
@@ -1627,7 +1633,7 @@ function MsxEvent({ run, setRun, v, ev, ctx, bondLv, onDone }) {
       {isStory && picked.branch ? <div className="v-log" data-msx-story-branch>🔀 この選び方で、<b className="ga">最後のお話(第4話)の結末</b>が変わる</div> : null}
       {gotGift ? <div className="v-log" data-msx-ev-gift>{msxItemIco(giftItem)} <b className="gu">{giftItem.name}</b> を手に入れた!(🎒持ち物に入った)<br/><small>{giftItem.desc}</small></div> : null}
       {picked.apt ? <div className="v-log" data-msx-ev-apt>📏 「{['零', '近', '中', '遠'][picked.apt.dist]}」の間合い適性が <b className="ga">{picked.apt.from} → {picked.apt.grade}</b> に上がった!</div> : null}
-      <div className="v-ft" style={{ marginTop: 6 }}><button type="button" className="go" onClick={() => onDone(run)}>次へ ▶</button></div>
+      <div className="v-ft" style={{ marginTop: 6 }}><button type="button" className="go" onClick={() => onDone(run)}>次へ ▶{!isStory && typeof msxFlowOn === 'function' && msxFlowOn() ? <MsxFlowAuto key={`fv-${s.turn}-${seenId}`} ms={msxFlowReadMs(shown)} onGo={() => onDone(run)}/> : null}</button></div>
     </>) : choices.length ? (
       <div className="v-opts">{choices.map((ch) => (typeof MsxChoiceInfo === 'function' && seenId ? <React.Fragment key={ch.c}>
         <div className="msx-optrow"><button type="button" className="v-opt" disabled={ch.ok === false} onClick={() => choose(ch.c)}><span style={JA_LABEL_STYLE}>{jaWrap(ch.t)}</span>{ch.ok === false && ch.need ? <small data-msx-ch-need>{msxChNeedText(ch.need)}</small> : MSX_LOOK[ch.look] ? <small>{MSX_LOOK[ch.look]}</small> : null}</button>
