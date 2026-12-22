@@ -164,6 +164,7 @@
 | kensa7-home-notice-seed-20261222 | 検査係7(クロード) | claude/home-notice-seed-1222 | 9685bcfb4c556cfd4a97dc967d7cdfb603289355 | 2026-12-22 16:14 | 2026-12-22 16:14 | 準備済み | [#10545](https://github.com/aknkakykhk-maker/monhero/pull/10545) | 検査の下準備の直し。ミハリ2の確認待ち・OK のあとマージ係6へ |
 | monster-art-center-parts-20261222 | マンナカくん | claude/monster-art-center-parts-20261222 | b4a38752226a5248ae54970e47539c269b501b37 | 2026-12-22 16:28 | 2026-12-22 17:09 | 準備済み | 未作成 | 立ち絵の体の真ん中をそろえる共通の部品と表(まだ使わない・見た目は変わらない)。社長の選択Bに合わせて更新・ミハリ不要 |
 | karui-bundle-10534 | カルイくん | claude/card-net-screens | 348a4cecb07b7d66eb72234f252a776bc8936f1d | 2026-12-22 17:01 | 2026-12-22 17:02 | 準備済み | [#10534](https://github.com/aknkakykhk-maker/monhero/pull/10534) | まとめ(#10529・#10531 入り)・CI全部成功・ミハリ2 OK・写真と文OK。★入れる前に窓口へ時刻(大会の確かめ・公開後に card-tournament-run の配り直し) |
+| golem-eyes | モデルくん | claude/golem-eyes-20261222 | e02023be76dc8ab4f948221c5aee49e5e8a53ffe | 2026-12-22 17:11 | 2026-12-22 17:11 | 準備済み | [#10546](https://github.com/aknkakykhk-maker/monhero/pull/10546) | ゴーレムの目と肩・社長OK・CI全件成功・ミハリ不要 |
 
 ## 12月22日朝の切り替えに備えた控え（コーデックス12）
 
