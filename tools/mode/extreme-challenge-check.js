@@ -52,7 +52,7 @@ assert(source.includes("disabled={!previewable} onClick={()=>setShowWaveDetails(
   && source.includes("const extreme=gameState==='EXTREME_DIFFICULTY_SELECT'")
   && source.includes("const powerOverride=extreme?extremePreviewSetting.power:null")
   // 2026-09-21 にタクティクス専用の敵が入り、どちらの並びを使うかを options.mode で渡すようになった
-  && source.includes('createBattleEnemy(index+1,waveDifficulty,null,powerOverride,1,{mode:battleMode})'), 'EXTREME must open the shared WAVE details with its battle power override');
+  && source.includes('createBattleEnemy(index+1,waveDifficulty,null,powerOverride,extremeWaveEnemyMultiplier(waveRuleId,index+1),{mode:waveMode})'), 'EXTREME must open the shared WAVE details with its battle power override');
 assert(source.includes("{previewable?'全WAVE詳細':'まだ見られません'}"), 'only unlocked previewable tiers may open WAVE details');
 
 // --- ③ EXTREME固有ルール ---

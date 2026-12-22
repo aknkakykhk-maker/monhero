@@ -21213,7 +21213,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
             homePastureMasumons={homePastureMasumons} masuMons={masuMons} missions={missions}
             onOpenBattle={openBattleSystemSelect}
             onOpenManagement={()=>{addAssistantBond('management');setManagementTab('monster');setGameState('MB_MANAGEMENT');}}
-            onOpenMarket={async()=>{addAssistantBond('market');setMarketExchangeError('');setRhythmEventPoints(await loadRhythmEventPoints());setMarketReturnToCard(false);if(cardMarketVisible)await loadCardShop();setGameState('BREEDER_MARKET');}}
+            onOpenMarket={async()=>{addAssistantBond('market');setMarketExchangeError('');setMarketReturnToCard(false);if(cardMarketVisible){try{await loadCardShop();}catch(_){/* 読めなくても、ほかの売り場は開く */}}setRhythmEventPoints(await loadRhythmEventPoints());setGameState('BREEDER_MARKET');}}
             onOpenProfile={()=>setGameState('PROFILE')}
             onOpenRhythm={RHYTHM_MODE_PUBLIC_RELEASE?openRhythmDemo:()=>setGameState('RHYTHM_INFO')}
             onOpenSettings={()=>setGameState('SETTINGS')}

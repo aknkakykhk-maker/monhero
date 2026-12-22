@@ -792,7 +792,7 @@ check('交換保存はビートP・ダイヤ・所持品を1取引で扱う',(()
     &&body.includes('setOwnedItems(exchange.ownedItems)');
 })());
 check('マーケットを開くたびビートP保存値を読み直す',
-  app.includes("onOpenMarket={async()=>{addAssistantBond('market');setMarketExchangeError('');setRhythmEventPoints(await loadRhythmEventPoints());setGameState('BREEDER_MARKET');}}"));
+  /onOpenMarket=\{async\(\)=>\{addAssistantBond\('market'\);setMarketExchangeError\(''\);[^\n]*setRhythmEventPoints\(await loadRhythmEventPoints\(\)\);setGameState\('BREEDER_MARKET'\);\}\}/.test(app));
 check('ビートP交換所はイベント非開催中・0Pでも常設表示する',
   marketScreen.includes("event:{label:'ビートP交換所'")
   &&marketScreen.includes("marketSection==='event'&&<>")
