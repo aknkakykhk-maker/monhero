@@ -20135,7 +20135,8 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
     // NIGHTMAREのように適性そのものへ倍率がかかる難易度で、実際に足される量と表示を合わせるため。
     // growth を渡すと、ステータスと間合い適性が「タップで内訳が開く」表示になる(マスモンだけ)。
     // 渡さない画面(ベースモン・合流プレビュー・ランキング)はこれまでどおりの表示のまま
-    const { statTitle = '基本ステータス', statValues = null, aptExtra = null, aptPointsLabel = null, extraAfterApt = null, aptCurrentPct = null, aptDeltaPct = null, growth = null, perSlotApt = false } = opts; // perSlotApt … タクティクス・レイド(適性は置いた距離のぶんだけ効く)
+    const { statTitle = '基本ステータス', statValues = null, aptExtra = null, aptPointsLabel = null, extraAfterApt = null, aptCurrentPct = null, aptDeltaPct = null, growth = null } = opts;
+    const perSlotApt = opts.perSlotApt === true; // タクティクス・レイド(適性は置いた距離のぶんだけ効く)
     const plus = mon.plusStats || {};
     const rows = statValues || [
       ['ライフ', mon.baseHp, 'text-pink-400'],
