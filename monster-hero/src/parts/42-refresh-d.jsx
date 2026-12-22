@@ -32,8 +32,28 @@ ${RF_H} .mh-enh-chips{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:4
 /* 魂格特性・お布施: 区切りのタブと、足のボタン */
 ${RF_H} :is([data-soul-trait-screen],[data-mh-offering]) [role="tab"]{border:0;border-radius:9px;font-size:13px;color:#9fb0a6;background:linear-gradient(#0006,#0000 45%),#1a2723;box-shadow:inset 0 2px 4px #000a,0 0 0 1px #47574f!important}
 ${RF_H} :is([data-soul-trait-screen],[data-mh-offering]) [role="tab"][aria-selected="true"]{border:3px solid transparent;color:#ffe9a0;background:${rfStone('#5e8274', 90, 30)};box-shadow:0 0 0 1.5px #0a0d0c,0 3px 0 1.5px #5a3d12!important;text-shadow:0 0 7px #ffb52e,0 1px 2px #000}
-${RF_H} [data-soul-trait-screen] :is([data-soul-crystal-open],[data-soul-trait-respec-open]){border:2px solid transparent;border-radius:12px;color:#fff6dc;background:${rfStone('#587568', 150, 40)};box-shadow:0 0 0 1.5px #0a0d0c,0 3px 0 1.5px #3b2a12}
-${RF_H} [data-soul-trait-screen] :is([data-soul-crystal-open],[data-soul-trait-respec-open]):disabled{opacity:1;color:#99a39e;background:#2b302e;box-shadow:inset 0 0 0 1.5px #4a524e}
+/* 魂格特性の一覧: 印を彫った石板が2列に並ぶ(C組の形を引き取った物) */
+${RF_H} [data-soul-trait-list]{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start;gap:10px 8px;padding:3px 3px 12px}
+${RF_H} [data-soul-trait-list]>*{margin:0!important}${RF_H} [data-soul-trait-list]>div{grid-column:1/-1}
+${RF_H} [data-soul-trait-card].mh-panel{display:flex;flex-direction:column;justify-content:space-between;min-height:112px;padding:8px 9px 7px;border:2px solid transparent;border-radius:12px;box-shadow:0 0 0 1.5px #0a0d0c,0 4px 0 1.5px #1a2621}
+${[['attack', 'attack', '#ff9a6a'], ['defense', 'guard', '#86c9f2'], ['support', 'shine', '#ffd96a']].map(([k, m, c]) => `${RF_H} [data-soul-trait-list="${k}"]{--seal:${rfSeal(m, c)}}`).join('\n')}
+${RF_H} [data-soul-trait-list]>[data-soul-trait-card].mh-panel{background:linear-gradient(#0b151260,#0b151299) padding-box,var(--seal) calc(100% + 14px) calc(100% + 14px)/74px 74px no-repeat padding-box,var(--rf-st) 40px 90px/240px padding-box,linear-gradient(#30483f,#30483f) padding-box,${RF_IRON}}
+${RF_H} [data-soul-trait-list]>[data-soul-trait-card][data-lv].mh-panel{background:linear-gradient(#0b151230,#0b151270) padding-box,var(--seal) calc(100% + 14px) calc(100% + 14px)/74px 74px no-repeat padding-box,var(--rf-st) 40px 90px/240px padding-box,linear-gradient(#4a665b,#4a665b) padding-box,var(--st-gold) border-box}
+${RF_H} [data-soul-trait-card].mh-panel:active{transform:translateY(3px);box-shadow:0 0 0 1.5px #0a0d0c}
+${RF_H} [data-soul-trait-card]>div:first-of-type{flex-direction:column;align-items:stretch;gap:2px}
+${RF_H} [data-soul-trait-card]>div:first-of-type>div:first-child>div:first-child{font-size:14px;color:#fff3cf;${RF_CARVE}}
+${RF_H} [data-soul-trait-card]>div:first-of-type>div:last-child{display:flex;gap:6px;text-align:left}
+${RF_H} [data-soul-trait-card] .text-slate-400{color:#d5ded4}
+${RF_H} [data-soul-trait-card]>div:last-of-type{justify-content:flex-start;margin-top:5px}${RF_H} [data-soul-trait-card]>div:last-of-type>span:first-child{padding:2px 7px;border-radius:6px;white-space:nowrap;background:#0b1512;color:#ffd96a;box-shadow:0 0 0 1px #6f857a}
+${RF_H} [data-soul-trait-screen] :is([data-soul-crystal-open],[data-soul-trait-respec-open]){border:2px solid transparent;color:#fff6dc;opacity:1;background:${rfStone('#587568', 150, 40)};${RF_CARVE};box-shadow:0 0 0 1.5px #0a0d0c,0 3px 0 1.5px #3b2a12}
+${RF_H} [data-soul-trait-screen] :is([data-soul-crystal-open],[data-soul-trait-respec-open]):disabled{border-color:transparent;color:#99a39e;background:#2b302e;box-shadow:inset 0 2px 3px #0008,inset 0 0 0 1.5px #4a524e;text-shadow:none}
+${RF_H} [data-soul-trait-screen]>.mh-screen-footer{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+${RF_H} [data-soul-trait-screen]>.mh-screen-footer>div{gap:6px;margin:0}
+${RF_H} [data-soul-trait-screen]>.mh-screen-footer>div>div{padding:2px 0;border:0;background:none!important}
+${RF_H} [data-soul-trait-screen] [role="dialog"]>div{border-radius:16px}${RF_H} [data-soul-trait-screen] [role="dialog"] button.rounded-full{border-radius:9px;color:#fff6dc;background:#0b1512;box-shadow:0 0 0 1px #8ea59a}${RF_H} [data-soul-trait-screen] [role="dialog"] .rounded-xl.border{border-color:#6f857a;background:#0b1512}
+${RF_H} [data-soul-trait-screen]>.mh-screen-footer button{min-height:44px;padding:0 9px}
+@media(max-width:359px){${RF_H} [data-soul-trait-screen]>.mh-screen-footer>div>div>div:first-child{letter-spacing:-.08em}${RF_H} [data-soul-trait-screen]>.mh-screen-footer button{padding:0 5px;letter-spacing:-.06em}${RF_H} [data-soul-trait-card].mh-panel{min-height:128px}${RF_H} [data-soul-trait-list]>[data-soul-trait-card].mh-panel.mh-panel{background-size:auto,58px 58px,240px,auto,auto;background-position:0 0,calc(100% + 14px) 38px,40px 90px,0 0,0 0}}
+${rfLand(`R [data-soul-trait-party-preview]{margin-bottom:4px;padding-block:3px}R [data-soul-trait-screen] [role="tablist"]{margin-bottom:4px}R [data-soul-trait-screen] .mh-enh-stage{height:100px;margin-bottom:5px}R [data-soul-trait-party-preview-empty],R [data-soul-trait-locked]{margin-bottom:5px;padding-block:3px}R [data-soul-trait-screen]>.mh-screen-footer>div{flex-direction:column;align-items:stretch;gap:2px}R [data-soul-trait-screen]>.mh-screen-footer>div>div{display:flex;justify-content:space-between;padding:0 2px}`)}
 ${RF_H} [data-soul-trait-card]{position:relative;overflow:hidden}
 ${RF_H} .mh-gain-light{position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(90deg,#fff6,#9adcffcc 55%,#54bcff2e);box-shadow:inset 0 0 0 2px #d5f0ff;animation:mhEnhPulse 1.1s ease-out both}
 @media(prefers-reduced-motion:reduce){${RF_H} .mh-gain-light{display:none}}
