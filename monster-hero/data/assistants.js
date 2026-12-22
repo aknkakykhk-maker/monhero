@@ -18860,7 +18860,7 @@ const BEAT_QUEST_STORY_BG_CH4 = Object.freeze({
   '<belcanto_bell・仮>': 'bq4_bell',
   '<belcanto_outlook・仮>': 'bq4_outlook',
 });
-// 第5〜8章の背景(2026-12-22。第4章と同じ描き方)。再訪する切り株と宿は同じキーで、根の門と出口は分ける。
+// 第5〜9章の背景(2026-12-22。第4章と同じ描き方)。再訪する切り株と宿は同じキーで、根の門と出口は分ける。
 const BEAT_QUEST_STORY_BG_CH5 = Object.freeze({
   '<forest_edge・仮>': 'bq5_edge',
   '<forest_stump・仮>': 'bq5_stump',
@@ -18926,19 +18926,19 @@ const BEAT_QUEST_STORY_BG_CH6 = Object.freeze({
   '<sand_slope・仮>': 'bq6_slope',
 });
 const BEAT_QUEST_STORY_BG_CH9 = Object.freeze({
-  '<mist_gate・仮>': 'bq_field_gate',
-  '<mist_bridge・仮>': 'bq2_fog_bridge',
-  '<mist_rest・仮>': 'bq2_harbor_inn',
-  '<mist_pond・仮>': 'bq2_fog_bridge',
-  '<mist_flower・仮>': 'bq3_herb_hill',
-  '<mist_door・仮>': 'bq2_inn_room_night',
-  '<mist_stone・仮>': 'bq_whisper_cave',
-  '<mist_stand・仮>': 'bq3_storehouse',
-  '<mist_garden・仮>': 'bq_village_night',
-  '<mist_stage・仮>': 'bq2_fog_bridge',
-  '<mist_edge・仮>': 'bq_great_rock',
-  '<mist_dawn・仮>': 'bq2_breakwater_dawn',
-  '<mist_castle・仮>': 'bq_watchtower',
+  '<mist_gate・仮>': 'bq9_gate',
+  '<mist_bridge・仮>': 'bq9_bridge',
+  '<mist_rest・仮>': 'bq9_rest',
+  '<mist_edge・仮>': 'bq9_edge',
+  '<mist_pond・仮>': 'bq9_pond',
+  '<mist_flower・仮>': 'bq9_flower',
+  '<mist_door・仮>': 'bq9_door',
+  '<mist_stone・仮>': 'bq9_stone',
+  '<mist_stand・仮>': 'bq9_stand',
+  '<mist_garden・仮>': 'bq9_garden',
+  '<mist_stage・仮>': 'bq9_stage',
+  '<mist_dawn・仮>': 'bq9_dawn',
+  '<mist_castle・仮>': 'bq9_castle',
 });
 const BEAT_QUEST_STORY_BG_CH10 = Object.freeze({
   '<night_gate・仮>': 'bq_field_gate',
@@ -19008,7 +19008,7 @@ const BEAT_QUEST_STORY_BG = Object.freeze({
   '<chest_storehouse・仮>': 'bq3_storehouse',
 });
 // 章の台本の背景名で照合する。複数の場面で同じ仮絵を使うため、絵の名前では区別しない。
-const BEAT_QUEST_STORY_BG_STANDIN = Object.freeze([...Object.keys(BEAT_QUEST_STORY_BG_CH9), ...Object.keys(BEAT_QUEST_STORY_BG_CH10), ...Object.keys(BEAT_QUEST_STORY_BG_CH11), ...Object.keys(BEAT_QUEST_STORY_BG_CH12)]);
+const BEAT_QUEST_STORY_BG_STANDIN = Object.freeze([...Object.keys(BEAT_QUEST_STORY_BG_CH10), ...Object.keys(BEAT_QUEST_STORY_BG_CH11), ...Object.keys(BEAT_QUEST_STORY_BG_CH12)]);
 // 台本に背景の行が無いが、場所が替わる所(第1話のボスの前 = 城の地下)
 //   第2章: 台本に背景の行が無いが場所が替わる所(宿屋・寄り道・仲間の話・ボスの前)。前の場面の背景を引き継がないよう、替わる所はみな書く
 const BEAT_QUEST_STORY_PART_BG = Object.freeze({ 1: Object.freeze({ boss: 'bq_castle_cellar' }),

@@ -168,6 +168,19 @@ const STORY_BG_BQ8_BOX = "images/story-bg/bq8_bg_box.webp?v=01a0095464d8";
 const STORY_BG_BQ8_SPRING = "images/story-bg/bq8_bg_spring.webp?v=291c5334cc48";
 const STORY_BG_BQ8_HALL = "images/story-bg/bq8_bg_hall.webp?v=ac351ae128ee";
 const STORY_BG_BQ8_GATE = "images/story-bg/bq8_bg_gate.webp?v=c88fb386f3ce";
+const STORY_BG_BQ9_GATE = "images/story-bg/bq9_bg_gate.webp?v=9ff9851b0767";
+const STORY_BG_BQ9_BRIDGE = "images/story-bg/bq9_bg_bridge.webp?v=3ff213c275ae";
+const STORY_BG_BQ9_REST = "images/story-bg/bq9_bg_rest.webp?v=0502dcd92e8c";
+const STORY_BG_BQ9_EDGE = "images/story-bg/bq9_bg_edge.webp?v=94faf46e0bf0";
+const STORY_BG_BQ9_POND = "images/story-bg/bq9_bg_pond.webp?v=966cfb1ab794";
+const STORY_BG_BQ9_FLOWER = "images/story-bg/bq9_bg_flower.webp?v=e3ad1fd378a1";
+const STORY_BG_BQ9_DOOR = "images/story-bg/bq9_bg_door.webp?v=5127a6a38cae";
+const STORY_BG_BQ9_STONE = "images/story-bg/bq9_bg_stone.webp?v=8b68d4df5df9";
+const STORY_BG_BQ9_STAND = "images/story-bg/bq9_bg_stand.webp?v=90559fcace70";
+const STORY_BG_BQ9_GARDEN = "images/story-bg/bq9_bg_garden.webp?v=159bf3c11de0";
+const STORY_BG_BQ9_STAGE = "images/story-bg/bq9_bg_stage.webp?v=4369d349032d";
+const STORY_BG_BQ9_DAWN = "images/story-bg/bq9_bg_dawn.webp?v=c8d4af116607";
+const STORY_BG_BQ9_CASTLE = "images/story-bg/bq9_bg_castle.webp?v=bbe5467c14d8";
 const STORY_SCENE_IMAGES = Object.freeze({
   bq0_town_morning: STORY_BG_BQ0_TOWN_MORNING,
   bq0_bell_tower: STORY_BG_BQ0_BELL_TOWER,
@@ -294,6 +307,19 @@ const STORY_SCENE_IMAGES = Object.freeze({
   bq8_spring: STORY_BG_BQ8_SPRING,
   bq8_hall: STORY_BG_BQ8_HALL,
   bq8_gate: STORY_BG_BQ8_GATE,
+  bq9_gate: STORY_BG_BQ9_GATE,
+  bq9_bridge: STORY_BG_BQ9_BRIDGE,
+  bq9_rest: STORY_BG_BQ9_REST,
+  bq9_edge: STORY_BG_BQ9_EDGE,
+  bq9_pond: STORY_BG_BQ9_POND,
+  bq9_flower: STORY_BG_BQ9_FLOWER,
+  bq9_door: STORY_BG_BQ9_DOOR,
+  bq9_stone: STORY_BG_BQ9_STONE,
+  bq9_stand: STORY_BG_BQ9_STAND,
+  bq9_garden: STORY_BG_BQ9_GARDEN,
+  bq9_stage: STORY_BG_BQ9_STAGE,
+  bq9_dawn: STORY_BG_BQ9_DAWN,
+  bq9_castle: STORY_BG_BQ9_CASTLE,
   bq3_beach: STORY_BG_BQ3_BEACH,
   bq3_grove: STORY_BG_BQ3_GROVE,
   bq3_bell_town: STORY_BG_BQ3_BELL_TOWN,
