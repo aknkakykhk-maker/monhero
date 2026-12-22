@@ -28,6 +28,7 @@ const ALF_LIMITS = Object.freeze({
   thin: Object.freeze({ go: 1, come: 0, look: 999, readMs: 30 * 60000, sendMs: 60 * 60000 }),
 });
 const ALF_BEAT_P = Object.freeze({ go: 100, look: 50, dayMax: 300 });
+const ALF_WAIT_MAX = 30; // 見ていない「おかえり」を持っておく数
 const ALF_FRESH_DAYS = Object.freeze({ go: 14, look: 14, come: 7 });
 const ALF_HOUSE_MAX_CHARS = 2000;
 const ALF_WORDS = 12;  // 置き手紙の決まった一言の数(番号 0〜11)
@@ -43,7 +44,7 @@ const alfDay = (now = Date.now()) => (typeof assistantLifeDayKey === 'function' 
 const alfDayShift = (day, n) => { const t = Date.parse(`${day}T00:00:00Z`); return Number.isFinite(t) ? new Date(t + n * 86400000).toISOString().slice(0, 10) : day; };
 
 // ---------- 保存の正規化(無い・壊れているときは既定値) ----------
-const alfDefaultState = () => ({ day: null, go: 0, come: 0, look: 0, went: {}, looked: {}, beatP: 0, seen: [], sentAt: 0, sentSig: '', out: null, back: null, came: [], photos: [], lastHosts: [], api: null });
+const alfDefaultState = () => ({ day: null, go: 0, come: 0, look: 0, went: {}, looked: {}, beatP: 0, seen: [], sentAt: 0, sentSig: '', out: null, back: null, wait: [], came: [], photos: [], lastHosts: [], api: null });
 const alfNormalizeOut = (o) => {
   if (!o || typeof o !== 'object') return null;
   const ids = Array.isArray(o.ids) ? [...new Set(o.ids.filter(alfValidId))].slice(0, 2) : [];
@@ -74,7 +75,9 @@ const normalizeAssistantLifeFriend = (v) => {
     beatP: alfInt(v.beatP, 0, ALF_BEAT_P.dayMax),
     seen: Array.isArray(v.seen) ? v.seen.filter(n => Number.isFinite(n)).slice(-200) : [],
     sentAt: Number.isFinite(v.sentAt) ? v.sentAt : 0, sentSig: alfStr(v.sentSig, 64),
-    out: alfNormalizeOut(v.out), back: alfNormalizeOut(v.back), came, photos,
+    out: alfNormalizeOut(v.out), back: alfNormalizeOut(v.back),
+    // 帰ってきたあと、まだ「おかえり」を見ていない前の外出(back の次から古い順)。無い保存は空
+    wait: (Array.isArray(v.wait) ? v.wait : []).map(alfNormalizeOut).filter(o => o && !o.seen).slice(0, ALF_WAIT_MAX), came, photos,
     lastHosts: Array.isArray(v.lastHosts) ? v.lastHosts.filter(alfSafeOther).slice(0, 10) : [],
     api: alfNormalizeApi(v.api),
   };
@@ -622,22 +625,27 @@ const alfAddKnown = (pairs) => {
   alfSaveKnown(normalizeAssistantLifeFriendKnown(known));
 };
 const alfBond = (ids, action) => { if (typeof assistantPeerAddPlayerBond === 'function') { try { assistantPeerAddPlayerBond(ids, action); } catch {} } };
+// 行っていた助手が帰ってきた。前の「おかえり」が未読なら、その後ろに並べる(もう場面を見た外出は、受け取る物が無いので並べない)
+const alfComeBack = (st) => (!st.back || st.back.seen ? { ...st, back: st.out, out: null }
+  : { ...st, wait: st.out.seen ? st.wait : [...(st.wait || []), st.out].slice(0, ALF_WAIT_MAX), out: null });
+// 「おかえり」を見終えたら、待っている次の外出を前に出す
+const alfNextBack = (st) => (st.back && st.back.seen && (st.wait || []).length ? { ...st, back: st.wait[0], wait: st.wait.slice(1) } : st);
 // 行った助手の場面を見た(その日のうちなら 仲良し度・友情Lv。写真とおみやげは見ないまま日が変わっても受け取れる)
 const assistantLifeFriendSeeOuting = async (which = 'out') => {
   await ALF_STORE.load();
   let st = alfToday();
   const o = st[which];
-  if (!o || o.rewarded) { if (o && !o.seen) alfSaveSt({ ...st, [which]: { ...o, seen: true } }); return null; }
+  if (!o || o.rewarded) { if (o && !o.seen) alfSaveSt(alfNextBack({ ...st, [which]: { ...o, seen: true } })); return null; }
   const sameDay = o.day === st.day;
   if (sameDay) {
     alfBond(o.ids, 'friendGo');
     if (o.ids.length === 2 && typeof assistantPeerGain === 'function') { try { await assistantPeerGain(o.ids[0], o.ids[1], 'friend'); } catch {} }
   }
   st = alfToday();
-  const got = await alfGiveBeatP('go', `alf_go_${o.day || st.day}_${o.host.slice(0, 12)}`, st);
+  const got = await alfGiveBeatP('go', `alf_go_${o.day || st.day}_${o.host.slice(0, 12)}`, sameDay ? st : { ...st, beatP: 0 }); // 1日300Pまでは、行った日ごとに数える(行けるのは1日3回まで)
   const firstHere = !st.photos.some(p => p.host === o.host);
   const photos = firstHere ? [...st.photos, { host: o.host, name: o.name, day: o.day || st.day, ids: o.ids, theirs: o.theirs }].slice(-60) : st.photos;
-  alfSaveSt({ ...st, beatP: st.beatP + got, photos, [which]: { ...o, seen: true, rewarded: true } });
+  alfSaveSt(alfNextBack({ ...st, beatP: st.beatP + (sameDay ? got : 0), photos, [which]: { ...o, seen: true, rewarded: true } }));
   alfAddKnown(o.ids.flatMap(a => o.theirs.map(b => `${a}|${o.host}|${b}`)));
   return { beatP: got, photo: firstHere, bond: sameDay };
 };
@@ -662,7 +670,8 @@ const assistantLifeFriendOnSlot = async (life, slot, now = Date.now()) => {
   await ALF_STORE.load();
   let st = alfToday();
   // 前の時間に行っていた助手は帰ってくる(家を開くと「おかえり！」)
-  if (st.out && st.out.abs !== slot.abs) { st = { ...st, back: st.out, out: null }; alfSaveSt(st); }
+  //   前の「おかえり」をまだ見ていなければ、上書きせずに並べて待たせる(おみやげ・写真を失くさない)
+  if (st.out && st.out.abs !== slot.abs) { st = alfComeBack(st); alfSaveSt(st); }
   const metIds = [...new Set([...(life.groups || []).flatMap(g => g.ids), ...Object.keys(life.solo || {})])];
   void alfPublish(life, metIds, now);
   if (st.out) return;
@@ -775,7 +784,7 @@ const assistantLifeFriendNotes = (s = ALF_STORE.state) => {
 const assistantLifeFriendUnseen = (s = ALF_STORE.state) => {
   const seen = new Set(s.st.seen);
   const notes = assistantLifeFriendNotes(s).filter(n => !seen.has(n.id)).length;
-  return notes + s.st.came.filter(c => !c.seen).length + (s.st.back && !s.st.back.seen ? 1 : 0);
+  return notes + s.st.came.filter(c => !c.seen).length + (s.st.back && !s.st.back.seen ? 1 : 0) + (s.st.wait || []).length;
 };
 const assistantLifeFriendMarkSeen = () => {
   const st = alfToday();

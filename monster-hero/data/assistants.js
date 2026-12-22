@@ -1814,6 +1814,31 @@ const assistantCallnameDetect = (text) => {
 const assistantSpeak =(text, name, level, customCall, assistantId) =>
   String(text == null ? '' : text).replace(/\{name\}/g, assistantCallName(name, level, customCall, assistantId));
 
+// 助手ライフの家具の一覧(key・品物・置く場所)。仲良し度の1日の上限(lifeFurn)がこの数を使うので、ここに置く
+const ASSISTANT_LIFE_FURNITURE = Object.freeze([
+  Object.freeze({ key:'sofa',        itemId:'furn_sofa',        slot:'floor' }),
+  Object.freeze({ key:'bear',        itemId:'furn_bear',        slot:'floor' }),
+  Object.freeze({ key:'plant',       itemId:'furn_plant',       slot:'floor' }),
+  Object.freeze({ key:'record',      itemId:'furn_record',      slot:'floor' }),
+  Object.freeze({ key:'nyacushion',  itemId:'furn_nyacushion',  slot:'floor' }),
+  Object.freeze({ key:'starpic',     itemId:'furn_starpic',     slot:'wall' }),
+  Object.freeze({ key:'trophy',      itemId:'furn_trophy',      slot:'wall' }),
+  Object.freeze({ key:'bookshelf',   itemId:'furn_bookshelf',   slot:'wall' }),
+  Object.freeze({ key:'heartmirror', itemId:'furn_heartmirror', slot:'wall' }),
+  Object.freeze({ key:'lantern',     itemId:'furn_lantern',     slot:'ceil' }),
+  Object.freeze({ key:'mirrorball',  itemId:'furn_mirrorball',  slot:'ceil' }),
+  Object.freeze({ key:'windbell',    itemId:'furn_windbell',    slot:'ceil' }),
+  // 2026-11-11 家具8種類(社長「この案で」・ROOM-LAYOUT-PREP.md の1)。窓辺の花の key は道具の flower とぶつからないよう windowflower
+  Object.freeze({ key:'clock',        itemId:'furn_clock',        slot:'wall' }),
+  Object.freeze({ key:'map',          itemId:'furn_map',          slot:'wall' }),
+  Object.freeze({ key:'guitar',       itemId:'furn_guitar',       slot:'floor' }),
+  Object.freeze({ key:'tv',           itemId:'furn_tv',           slot:'floor' }),
+  Object.freeze({ key:'windowflower', itemId:'furn_windowflower', slot:'floor' }),
+  Object.freeze({ key:'fishbowl',     itemId:'furn_fishbowl',     slot:'floor' }),
+  Object.freeze({ key:'pendant',      itemId:'furn_pendant',      slot:'ceil' }),
+  Object.freeze({ key:'garland',      itemId:'furn_garland',      slot:'ceil' }),
+]);
+
 // 仲良し度が増える行動。1日に増える量は行動ごとと合計の両方で頭打ちにする。
 // 放置しても減らない(久しぶりに開いた人が冷たくされないため)。
 //   amount   … 1回で増える量
@@ -1860,11 +1885,13 @@ const ASSISTANT_BOND_ACTIONS = {
   peerDaily:  { amount:20, dailyMax:20, label:'今日のペアを達成する', releaseFlag:'assistantPeer' },
   peerGift:   { amount:30, dailyMax:30, label:'助手どうしに差し入れをする', releaseFlag:'assistantPeer' },
   peerToken:  { amount:25, dailyMax:25, label:'助手どうしに友情のしるしを使う', releaseFlag:'assistantPeer' },
-  // 助手ライフで2人に道具を贈る(2026-11-08 社長 GIFT-PLAN.md)。量は道具と好みで変わるので、1回ぶんは呼ぶ側が渡す(いちばん多くて 40×1.5=60・1日3回)
-  lifeGift:   { amount:60, dailyMax:180, label:'助手ライフで道具を贈る', releaseFlag:'assistantLife' },
-  // 助手ライフで家具を贈る(2026-11-08 段階B)。1つの家具は1人に1回だけ上がる。1回ぶんは好みで呼ぶ側が決める(いちばん多くて 80×1.5=120)。1日の上限は12種類ぶん(止めない)
-  // 家具は1回 40・1日 480(12個ぶん)。2026-11-20 社長 r1119-043 ①「家具だけ下げる」(前は 120・1,440。貯まった点は減らさない)
-  lifeFurn:   { amount:40, dailyMax:480, label:'助手ライフで家具を贈る', releaseFlag:'assistantLife' },
+  // 助手ライフで2人に道具を贈る(2026-11-08 社長 GIFT-PLAN.md)。量は道具と好みで変わるので、1回ぶんは呼ぶ側が渡す(いちばん多くて 40×1.5=60)
+  //   1日の上限は6回ぶん(2人に3回+1人に3回。2026-12-22 社長「6回ぶん全部入れる」で 180 から)
+  lifeGift:   { amount:60, dailyMax:360, label:'助手ライフで道具を贈る', releaseFlag:'assistantLife' },
+  // 助手ライフで家具を贈る(2026-11-08 段階B)。1つの家具は1人に1回だけ上がる。1回ぶんは好みで呼ぶ側が決める(いちばん多くて 80×1.5=120)。1日の上限は家具の全種類ぶん(止めない)
+  // 家具は1回 40(2026-11-20 社長 r1119-043 ①「家具だけ下げる」。前は 120。貯まった点は減らさない)。1日の上限は 40×家具の種類の数 で、全部贈っても止まらない
+  //   (2026-11-11 社長「1日の上限なし」)
+  lifeFurn:   { amount:40, dailyMax:40 * ASSISTANT_LIFE_FURNITURE.length, label:'助手ライフで家具を贈る', releaseFlag:'assistantLife' },
   // 助手ライフ STEP2(2026-11-11 社長): 神殿にいる助手が、合体・転生などの操作を終えたプレイヤーと仲良くなる。1日1回(56-assistant-life-ux.jsx の assistantLifeTemplePerk)
   lifeTemple: { amount:30, dailyMax:30, label:'神殿で助手と一緒に過ごす', releaseFlag:'assistantLife' },
   // モンヒロバトルにいる助手のマスモンを応援する・修行を見る(2026-11-11 社長。1回 +5・見ると応援を合わせて1日3回。56-assistant-life-masmon-cheer.jsx)
@@ -22969,29 +22996,7 @@ const ASSISTANT_LIFE_SOLO_LINES = Object.freeze({"atsu":{"basket":[{"like":"mid"
 // ===== 助手ライフの家具(1人に贈る・部屋に置く。段階B 2026-11-08 社長 GIFT-PLAN.md の3) =====
 // key … 好みの表・台詞で使う名前 / itemId … 持ち物の id(furn_<key>) / slot … 置き場所(ceil 天井・wall 壁・floor 床)
 // 名前・絵・値段は持ち物(BREEDER_MARKET_ITEMS)と交換所(RHYTHM_EVENT_POINT_SHOP_OFFERS)が正本
-const ASSISTANT_LIFE_FURNITURE = Object.freeze([
-  Object.freeze({ key:'sofa',        itemId:'furn_sofa',        slot:'floor' }),
-  Object.freeze({ key:'bear',        itemId:'furn_bear',        slot:'floor' }),
-  Object.freeze({ key:'plant',       itemId:'furn_plant',       slot:'floor' }),
-  Object.freeze({ key:'record',      itemId:'furn_record',      slot:'floor' }),
-  Object.freeze({ key:'nyacushion',  itemId:'furn_nyacushion',  slot:'floor' }),
-  Object.freeze({ key:'starpic',     itemId:'furn_starpic',     slot:'wall' }),
-  Object.freeze({ key:'trophy',      itemId:'furn_trophy',      slot:'wall' }),
-  Object.freeze({ key:'bookshelf',   itemId:'furn_bookshelf',   slot:'wall' }),
-  Object.freeze({ key:'heartmirror', itemId:'furn_heartmirror', slot:'wall' }),
-  Object.freeze({ key:'lantern',     itemId:'furn_lantern',     slot:'ceil' }),
-  Object.freeze({ key:'mirrorball',  itemId:'furn_mirrorball',  slot:'ceil' }),
-  Object.freeze({ key:'windbell',    itemId:'furn_windbell',    slot:'ceil' }),
-  // 2026-11-11 家具8種類(社長「この案で」・ROOM-LAYOUT-PREP.md の1)。窓辺の花の key は道具の flower とぶつからないよう windowflower
-  Object.freeze({ key:'clock',        itemId:'furn_clock',        slot:'wall' }),
-  Object.freeze({ key:'map',          itemId:'furn_map',          slot:'wall' }),
-  Object.freeze({ key:'guitar',       itemId:'furn_guitar',       slot:'floor' }),
-  Object.freeze({ key:'tv',           itemId:'furn_tv',           slot:'floor' }),
-  Object.freeze({ key:'windowflower', itemId:'furn_windowflower', slot:'floor' }),
-  Object.freeze({ key:'fishbowl',     itemId:'furn_fishbowl',     slot:'floor' }),
-  Object.freeze({ key:'pendant',      itemId:'furn_pendant',      slot:'ceil' }),
-  Object.freeze({ key:'garland',      itemId:'furn_garland',      slot:'ceil' }),
-]);
+// 家具の一覧 ASSISTANT_LIFE_FURNITURE は ASSISTANT_BOND_ACTIONS の前にある(1日の上限を種類の数から出すため)
 // 家具の好み(社長 OK の表のまま)。書いていないものは「ふつう」
 const ASSISTANT_LIFE_FURN_LIKES = Object.freeze({
   mua:       Object.freeze({ like:['bear','heartmirror','mirrorball','windowflower'],     bad:['bookshelf'] }),

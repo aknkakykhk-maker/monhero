@@ -70,6 +70,14 @@ const lastSystem = (p) => { const m = (p.messages || [])[p.messages.length - 1];
 const textOf = (m) => (typeof m.content === 'string' ? m.content : (m.content || []).filter(b => !/^<system-reminder>/.test(b.text || '')).map(b => b.text).join(''));
 
 const unit = async (core) => {
+  // 中継役を待つ通信には、どれも打ち切りがある(無いと「考え中…」のまま次を送れない)
+  { const dir = path.join(root, 'monster-hero', 'src', 'parts'); const bad = []; let n = 0;
+    for (const f of fs.readdirSync(dir)) for (const m of fs.readFileSync(path.join(dir, f), 'utf8').matchAll(/fetch\(ASSISTANT_CHAT_URL,[^\n]*/g)) { n++; if (!/signal:/.test(m[0])) bad.push(f); }
+    check('中継役への通信には、どれも打ち切り(signal)がある', n >= 3 && !bad.length, `${n}か所 ${bad.join(',')}`);
+    const src = fs.readFileSync(path.join(dir, '56-assistant-chat.jsx'), 'utf8'); const i = src.indexOf('const assistantChatPost = '); const code = src.slice(i, src.indexOf('\n};', i) + 3);
+    const post = Function('fetch', 'ASSISTANT_CHAT_URL', 'SB_HEADERS', 'ASSISTANT_CHAT_TIMEOUT_MS', `${code}\nreturn assistantChatPost;`)((u, o) => new Promise((_, no) => o.signal.addEventListener('abort', () => no(new Error('abort')))), 'x', {}, 20);
+    let cut = false; try { await post({}); } catch { cut = true; }
+    check('返事が来なければ打ち切る', cut); }
   // ①②③
   {
     const client = fakeClient(() => okResponse({ reply: 'WAVEごとに報酬を選ぶのがコツだよ！', expression: 'excited', memo: MEMO({ likes: 'モッチー', topics: 'バトルのコツを知りたがっていた' }) }));

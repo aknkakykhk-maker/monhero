@@ -1160,7 +1160,7 @@ function AmbbFriendPanel({ me, meId, units, size, plan, swap, tactics, reg, pres
     (async () => {
       let r = null;
       try { r = await masmonPvpFriends(); } catch (_) { r = { ok: false, reason: 'network', friends: [], remaining: 0 }; }
-      if (alive) setData({ loading: false, friends: (r && r.friends) || [], remaining: (r && r.remaining) || 0, reason: r && !r.ok ? r.reason : '' });
+      if (alive) setData({ loading: false, friends: (r && r.friends) || [], remaining: r && Number.isFinite(r.remaining) ? r.remaining : null, reason: r && !r.ok ? r.reason : '' });
     })();
     return () => { alive = false; };
   }, []);
@@ -1202,10 +1202,10 @@ function AmbbFriendPanel({ me, meId, units, size, plan, swap, tactics, reg, pres
         {preset && !hit && !data.loading && !data.reason && pickF === preset && opts.length > 0 ? <p className="ambw-small" data-ambb-preset-none style={{ marginTop: 6 }}><span style={{ whiteSpace: 'nowrap' }}>この助手はまだ編成を登録していません。</span> <span style={{ whiteSpace: 'nowrap' }}>ほかの相手を選べます。</span></p> : null}
         <div className="ambw-small" style={{ marginTop: 10 }}>ランキングの区分</div>
         <div className="ambb-tabs">{AMBB_KINDS.map(k => <button key={k.id} data-ambb-kind={k.id} className={kind === k.id ? 'on' : ''} onClick={() => setKind(k.id)}>{k.label}<small>{k.note}</small></button>)}</div>
-        <p className="ambw-small" style={{ marginTop: 6 }}><span style={{ whiteSpace: 'nowrap' }}>ランキングに数えるのは 3対3 だけです。</span>{!data.loading && !data.reason ? <> <span style={{ whiteSpace: 'nowrap' }}>{`今日あと ${data.remaining} 回 挑めます。`}</span></> : ''}</p>
+        <p className="ambw-small" style={{ marginTop: 6 }}><span style={{ whiteSpace: 'nowrap' }}>ランキングに数えるのは 3対3 だけです。</span>{!data.loading && !data.reason && Number.isFinite(data.remaining) ? <> <span style={{ whiteSpace: 'nowrap' }}>{`今日あと ${data.remaining} 回 挑めます。`}</span></> : ''}</p>
       </div>
       <div className="ambw-ctl">
-        <button className="ambw-btn" data-ambb-challenge disabled={!cur || !!busy || (!data.loading && data.remaining <= 0)} onClick={doChallenge}>{busy === 'go' ? '対戦しています…' : '⚔ 挑む'}</button>
+        <button className="ambw-btn" data-ambb-challenge disabled={!cur || !!busy || (!data.loading && Number.isFinite(data.remaining) && data.remaining <= 0)} onClick={doChallenge}>{busy === 'go' ? '対戦しています…' : '⚔ 挑む'}</button>
         <button className="ambw-btn2" data-ambb-register disabled={!!busy} onClick={doRegister}>{busy === 'reg' ? '登録しています…' : '📮 この編成を登録'}</button>
       </div>
       <p className="ambw-small" style={{ textAlign: 'center' }}>{msg || (reg ? `${me.name}の編成はフレンドに見えています(挑むときに、いまの育ち方で登録し直します)` : '登録すると、フレンドもあなたの助手に挑めるようになります')}</p>
