@@ -1,8 +1,8 @@
 # 調査の広げ方と、譜面生成ツールの扱い（詳細）
 
-> ルート [`CLAUDE.md`](../../CLAUDE.md) から切り出した詳細。**守ることの本文は CLAUDE.md が正本**で、
+> ルート [`CLAUDE.md`](../../../CLAUDE.md) から切り出した詳細。**守ることの本文は CLAUDE.md が正本**で、
 > ここには経緯・失敗例・具体的な手順を置いている。CLAUDE.md は毎回すべて読み込まれるため、
-> 読まなくても困らない部分をここへ寄せている（CLAUDE.md ⑨ / [`CONTEXT_BUDGET.md`](CONTEXT_BUDGET.md)）。
+> 読まなくても困らない部分をここへ寄せている（CLAUDE.md ⑨ / [`CONTEXT_BUDGET.md`](../../rules/CONTEXT_BUDGET.md)）。
 >
 > 探すときは `node tools/ctx.js rules <語>` を使うと、必要な節だけが出る。
 
@@ -67,7 +67,7 @@ diff /tmp/before.txt /tmp/after.txt     # ← 差が出たら既存曲へ影響�
 `chartRevision` を書いていない既存曲はRev.1のまま(今までと1音も変わらない)で、
 解析器が**まだ解析していない曲**にだけ最新リビジョンを書く。試すときは `--chart-revision <リビジョン>`。
 上の突き合わせは、リビジョンを上げたあとも**既存曲(Rev.1)について**そのまま通す。
-詳細: [`RHYTHM_CHART_DESIGN.md`](../spec/RHYTHM_CHART_DESIGN.md) 3.1.19。
+詳細: [`RHYTHM_CHART_DESIGN.md`](../../spec/RHYTHM_CHART_DESIGN.md) 3.1.19。
 
 **作り方の最新(`CHART_REVISION_CODE_LATEST`)より後の番号は、遊んだ感想で自動に増える**(2026-09-26。Rev.8〜14 は作り方の改良に使った)。`rhythm-chart-learn.js --write` が音ゲーの作法の
 重みを学び直すと、`tools/mode/authoring/chart-knowledge-weights.json` へ新しいリビジョンを書き足し、最新リビジョンの番号がひとつ上がる。

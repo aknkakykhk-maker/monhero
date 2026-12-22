@@ -2240,8 +2240,9 @@ function RhythmMultiLobbyCount() {
   return (
     // 320幅では札の右の斜めの角に字がかかっていた(2026-10-26 ダメダシ)。札は3行目が入らない高さなので、細い端末では字を少し小さくして
     // 角の手前で1行に収める(折ると札の下で切れた)
-    <small data-rhythm-multi-lobby-count className="block truncate pr-2.5 text-[10px] font-black leading-tight text-slate-950/80 max-[359px]:text-[8.5px]">
-      {count == null ? '待っている人を数えています…' : count > 0 ? `いま${count}人が待っています` : 'いま待っている人はいません'}
+    // 新しい配置のモード選び(#10438)はこの行を折ってよい形にしている。折るときは言葉の区切りで(「はい／ません」にしない)
+    <small data-rhythm-multi-lobby-count className="block truncate pr-2.5 text-[10px] font-black leading-tight text-slate-950/80 max-[359px]:text-[8.5px]" style={JA_LABEL_STYLE}>
+      {jaWrap(count == null ? '待っている人を数えています…' : count > 0 ? `いま${count}人が待っています` : 'いま待っている人はいません')}
     </small>
   );
 }
@@ -3367,6 +3368,109 @@ const rhythmModeStandFacePlace = (face, box, natH) => {
     top: `max(calc(min(${F} * ${eyeK.toFixed(4)}, 100cqh - ${F} * ${(1 + R.lowBelow).toFixed(2)}) - ${F} * ${(eyeI / faceI).toFixed(4)}), calc(100cqh - ${F} * ${(1 / faceI).toFixed(4)}))` };
 };
 const RHYTHM_MODE_CQ_OK = typeof window !== 'undefined' && !!window.CSS && typeof window.CSS.supports === 'function' && window.CSS.supports('width', '1cqh');
+// モード選びのソロライブの板の立ち絵。置き方は CSS(右下寄せ)のままで、次の2つに当たるときだけ寄せる・少し縮める。
+//   ・題(ソロライブ)と下の説明の字に、絵の見える部分がかかる(2026-12-22 社長「耳をずらして公開」)
+//   ・一言が長いと板が縦に伸びて立ち絵も大きくなり、ポーズによっては吹き出しが顔にかかる(rhythm-multi-layout-check)
+//   足元は今までどおり吹き出しの後ろ(#10280)。顔＝見えている絵の上から40%(検査と同じ決め方)
+const RHYTHM_MODE_HERO_FACE = 0.4;
+const RHYTHM_MODE_HERO_SHAPE = new Map(); // 絵ごとの見えている形(行ごとの左端・右端。絵の幅・高さを1とした位置)
+const rhythmModeHeroShape = (img) => {
+  const key = img.currentSrc || img.src;
+  if (RHYTHM_MODE_HERO_SHAPE.has(key)) return RHYTHM_MODE_HERO_SHAPE.get(key);
+  let shape = null;
+  try {
+    const h = 200, w = Math.max(1, Math.round(h * img.naturalWidth / img.naturalHeight));
+    const canvas = document.createElement('canvas'); canvas.width = w; canvas.height = h;
+    const g = canvas.getContext('2d'); g.drawImage(img, 0, 0, w, h);
+    const d = g.getImageData(0, 0, w, h).data;
+    const rows = []; let top = -1, bottom = -1, right = 0;
+    for (let y = 0; y < h; y++) {
+      let l = -1, r = -1;
+      for (let x = 0; x < w; x++) if (d[(y * w + x) * 4 + 3] > 24) { if (l < 0) l = x; r = x + 1; }
+      rows.push(l < 0 ? null : [l / w, r / w]);
+      if (l < 0) continue;
+      if (top < 0) top = y; bottom = y + 1; right = Math.max(right, r / w);
+    }
+    if (top >= 0) shape = { rows, top: top / h, bottom: bottom / h, right };
+  } catch (_) { /* 画素が読めないときは寄せない(今までの置き方のまま) */ }
+  RHYTHM_MODE_HERO_SHAPE.set(key, shape);
+  return shape;
+};
+// 板の中の位置(offset をたどるので、画面を回していても向きが変わらない)
+const rhythmModeHeroBox = (el, stage) => {
+  let left = 0, top = 0;
+  for (let e = el; e && e !== stage; e = e.offsetParent) { left += e.offsetLeft; top += e.offsetTop; }
+  return { left, top, right: left + el.offsetWidth, bottom: top + el.offsetHeight };
+};
+// 絵を (x, y, w, h) に置いたとき、四角 r の中(maxY より上)に見える部分が入るか
+const rhythmModeHeroHits = (shape, x, y, w, h, r, maxY) => {
+  const step = h / shape.rows.length, end = Math.min(r.bottom, maxY);
+  for (let i = Math.max(0, Math.floor((r.top - y) / step)); i < shape.rows.length && y + i * step < end; i++) {
+    const row = shape.rows[i];
+    if (row && x + row[0] * w < r.right && x + row[1] * w > r.left) return true;
+  }
+  return false;
+};
+// 置き場所を決める。いまの大きさのまま右・上へ寄せるのを先に試し、だめなら少しずつ縮める
+const rhythmModeHeroPlace = (shape, box, stageWidth, texts, say) => {
+  const scale = Math.min((box.right - box.left) / box.width, (box.bottom - box.top) / box.height); // object-fit:contain
+  const w0 = box.width * scale, h0 = box.height * scale, x0 = box.right - w0, y0 = box.bottom - h0; // 右下寄せ
+  const fits = (x, y, w, h) => !texts.some((r) => rhythmModeHeroHits(shape, x, y, w, h, r, Infinity))
+    && !(say && rhythmModeHeroHits(shape, x, y, w, h, say, y + (shape.top + RHYTHM_MODE_HERO_FACE * (shape.bottom - shape.top)) * h));
+  if (fits(x0, y0, w0, h0)) return null; // そのままでよい
+  let last = null;
+  for (let k = 1; k > 0.44; k -= 0.05) {
+    const w = w0 * k, h = h0 * k, bx = box.right - w, by = box.bottom - h;
+    const maxX = Math.max(0, stageWidth - 3 - (bx + shape.right * w)), maxY = Math.max(0, by + shape.top * h - 4);
+    let best = null;
+    for (let dy = 0; dy <= maxY && (!best || dy < best.cost); dy += 3) {
+      for (let dx = 0; dx <= maxX + 2.9; dx += 3) {
+        const x = bx + Math.min(dx, maxX);
+        if (!fits(x, by - dy, w, h)) continue;
+        if (!best || dx + dy < best.cost) best = { x, y: by - dy, w, h, cost: dx + dy };
+        break;
+      }
+    }
+    if (best) return best;
+    last = { x: bx + maxX, y: by - maxY, w, h };
+  }
+  return last; // どうしても当たるときは、いちばん小さく右上へ
+};
+const rhythmModeHeroFit = (img) => {
+  const stage = img && img.closest('[data-mode-v2-solo-stage]');
+  if (!stage) return;
+  ['left', 'top', 'right', 'bottom', 'height', 'width', 'max-width', 'mask-image', '-webkit-mask-image'].forEach((k) => img.style.removeProperty(k));
+  if (!img.complete || !img.naturalHeight) return;
+  const shape = rhythmModeHeroShape(img);
+  if (!shape) return;
+  const area = rhythmModeHeroBox(img, stage);
+  const box = { ...area, width: img.naturalWidth, height: img.naturalHeight };
+  const texts = [...stage.querySelectorAll('[data-mode-v2-hero-copy]>b,[data-mode-v2-hero-copy]>small')]
+    .map((el) => { const r = rhythmModeHeroBox(el, stage); return { left: r.left - 3, top: r.top - 2, right: r.right + 3, bottom: r.bottom + 2 }; });
+  const line = stage.querySelector('[data-rhythm-mode-assistant-line]');
+  const say = line ? rhythmModeHeroBox(line, stage) : null;
+  const key = JSON.stringify([img.currentSrc || img.src, area, stage.offsetWidth, texts, say]);
+  if (!img.rhythmHeroFit || img.rhythmHeroFit.key !== key) img.rhythmHeroFit = { key, place: rhythmModeHeroPlace(shape, box, stage.offsetWidth, texts, say) };
+  const place = img.rhythmHeroFit.place;
+  if (!place) return;
+  const left = area.left - img.offsetLeft, top = area.top - img.offsetTop; // 親の板の中の位置
+  Object.assign(img.style, { left: `${place.x - left}px`, top: `${place.y - top}px`, right: 'auto', bottom: 'auto', width: `${place.w}px`, height: `${place.h}px`, maxWidth: 'none' });
+  // 上へ寄せると絵の下端(体の切れ目)が板の中に出るので、下の端だけぼかす
+  if (place.y + place.h < area.bottom - 2) ['mask-image', '-webkit-mask-image'].forEach((k) => img.style.setProperty(k, 'linear-gradient(to bottom, #000 calc(100% - 28px), transparent)'));
+};
+function RhythmModeHeroStand({ src }) {
+  const ref = React.useRef(null);
+  // 一言の出し入れ・差し替えでも測り直すので、描くたびに合わせる
+  React.useLayoutEffect(() => { rhythmModeHeroFit(ref.current); });
+  React.useLayoutEffect(() => {
+    const img = ref.current, stage = img && img.closest('[data-mode-v2-solo-stage]');
+    if (!stage || typeof ResizeObserver !== 'function') return undefined;
+    const observer = new ResizeObserver(() => rhythmModeHeroFit(img));
+    observer.observe(stage);
+    return () => observer.disconnect();
+  }, []);
+  return <img ref={ref} data-mode-v2-hero-stand data-rhythm-mode-assistant-art src={src} alt="" draggable={false} onLoad={(e) => rhythmModeHeroFit(e.currentTarget)}/>;
+}
 function ModeSelectAssistantPanel({ assistant, showArt, showComment, onToggle, artCorner = null }) {
   // 絵の縦横の比(読み込んでから分かる)。分かるまでは、いつもの幅で出す
   const [artRatio, setArtRatio] = React.useState(null);
@@ -4459,6 +4563,8 @@ const RHYTHM_MODE_SELECT_V2_CSS=`/* モンヒロビート・モード選びだ�
 [data-rhythm-mode-select] [data-mode-v2-solo-stage]:has([data-mode-v2-hero-visitors]) [data-mode-v2-hero-copy]{top:58px}
 [data-rhythm-mode-select] [data-mode-v2-hero-copy] b{font-size:clamp(20px,5.7vw,30px);letter-spacing:.025em}
 [data-rhythm-mode-select] [data-mode-v2-hero-copy] small{color:#e2ebff;margin-top:3px;font-size:11px}
+/* 立ち絵がよける幅を字の幅にする(rhythmModeHeroFit) */
+[data-rhythm-mode-select] [data-mode-v2-hero-copy]>*{width:fit-content;max-width:100%}
 [data-rhythm-mode-select] [data-mode-v2-solo-stage] .mode-hero-target{right:9px;top:9px;bottom:auto}
 /* 助手は今の画面と同じ全身絵(立ち絵)を、ソロライブの絵の右に立たせる(社長 12/19)。足元は下の吹き出しの後ろへ */
 [data-rhythm-mode-select] [data-mode-v2-hero-stand]{
@@ -5253,7 +5359,7 @@ function RhythmMultiScreenBody({ profile, songs, difficultiesOf, difficultyList,
   ) : null);
   // 本家の左上の題字(MULTI LIVE)と、その下の小さな段の名前。右に残り時間とチャット
   const header = (step, onBackClick, opts = {}) => (
-    <header className="z-10 flex shrink-0 flex-wrap items-center justify-end gap-2 max-[480px]:gap-1.5 border-b border-cyan-400/15 bg-slate-950/95 px-2 py-1" style={{ paddingTop: 'calc(0.25rem + var(--mh-sa-top))' }}>
+    <header className="z-10 flex shrink-0 flex-wrap items-center justify-end gap-2 max-[480px]:gap-1.5 max-[380px]:gap-1 border-b border-cyan-400/15 bg-slate-950/95 px-2 max-[380px]:px-1 py-1" style={{ paddingTop: 'calc(0.25rem + var(--mh-sa-top))' }}>
       {/* opts.exitLabel: 曲えらびでは、左上が部屋から出る1つの出口(下の「ルームを出る」は外した・点検 N18)。「出る」と書いて、ほかのボタンと違う形にする */}
       {opts.exitLabel
         ? <button data-rhythm-multi-back data-rhythm-multi-exit type="button" aria-label={opts.exitLabel} className="flex min-h-[44px] min-w-[44px] max-[380px]:min-w-[40px] shrink-0 flex-col items-center justify-center rounded-xl border border-rose-300/40 bg-rose-950/40 font-black leading-none text-rose-100" onClick={onBackClick}><span className="text-base">←</span><span className="mt-0.5 text-[11px]">出る</span></button>
@@ -5272,7 +5378,7 @@ function RhythmMultiScreenBody({ profile, songs, difficultiesOf, difficultyList,
       {/* ホストだけの「待たずに進む」(2026-10-03・ユーザー指示「時間を待たずに先に進めるボタンもほしい」) */}
       {opts.buddy && buddyHeaderButton()}
       {opts.advance && isHost && <button data-rhythm-multi-advance type="button" onClick={() => { if (opts.gesture && onUserGesture) onUserGesture(); RHYTHM_MULTI.hostAdvance(); }}
-        className="min-h-[40px] shrink-0 rounded-xl bg-fuchsia-700 px-2 text-[11px] font-black">{opts.advance}</button>}
+        className="min-h-[40px] shrink-0 rounded-xl bg-fuchsia-700 px-2 max-[380px]:px-1 text-[11px] font-black">{opts.advance}</button>}
       {/* 部屋主だけの、選曲の制限時間の切り替え(押すたびに 30秒 → 60秒 → 90秒 → なし)。横画面でも見えるようヘッダーに置く */}
       {/* 残り時間(⏱)が動いている間も出す(2026-12-20 社長「待ち時間を設定できなくなった」。N17 で消していた)。
           2つの時間に見えないよう、札の字は「制限」(決めた長さ)・⏱ は残りの秒 */}
@@ -5528,7 +5634,7 @@ function RhythmMultiScreenBody({ profile, songs, difficultiesOf, difficultyList,
                   <span aria-hidden="true" className="mode-hero-target">›</span>
                   <span data-mode-v2-hero-copy><b className="block font-black leading-tight">ソロライブ</b><small className="block font-black leading-tight">ひとりで好きな曲を演奏</small></span>
                   {ms.assistant && ms.showArt && ms.assistant.image
-                    ? <img data-mode-v2-hero-stand data-rhythm-mode-assistant-art src={ms.assistant.image} alt="" draggable={false} /> : null}
+                    ? <RhythmModeHeroStand src={ms.assistant.image}/> : null}
                 </button>
                 {ms.multi && beatAssistants.length > 0 && ms.assistant && ms.showArt && (
                   <div data-mode-v2-hero-visitors data-rhythm-beat-art-corner>
@@ -5587,19 +5693,23 @@ function RhythmMultiScreenBody({ profile, songs, difficultiesOf, difficultyList,
             </div>
             {message && !privateOpen && <p data-rhythm-multi-message className="text-[12px] font-black text-rose-300">{message}</p>}
             {ms.multi && !buddyIntroSeen && masuMons.length > 0 && (
-              <section data-rhythm-buddy-intro className="mhms-in flex items-center gap-2 rounded-2xl border border-lime-300/60 bg-lime-950/80 p-2.5">
+              <section data-rhythm-buddy-intro className="mhms-in flex flex-wrap items-center gap-2 rounded-2xl border border-lime-300/60 bg-lime-950/80 p-2.5">
                 <span aria-hidden="true" className="text-2xl leading-none">🎵</span>
-                <p className="min-w-0 flex-1 text-[11px] font-black leading-snug text-lime-100" style={JA_WRAP_STYLE}>{jaWrap('マスモンを、マルチの部屋に呼べるようになりました。部屋の中の「マスモンを呼ぶ」から呼べて、一緒に遊ぶほどビートLvが上がります')}</p>
-                <button type="button" onClick={() => closeBuddyIntro(true)} className="min-h-[44px] shrink-0 rounded-xl bg-lime-400 px-2.5 text-xs font-black text-slate-950">育ち具合を見る</button>
-                <button type="button" onClick={() => closeBuddyIntro(false)} className="min-h-[44px] shrink-0 whitespace-nowrap rounded-xl bg-slate-800 px-2.5 text-[11px] font-black">閉じる</button>
+                <p className="min-w-[15em] flex-1 text-[11px] font-black leading-snug text-lime-100" style={JA_WRAP_STYLE}>{jaWrap('マスモンを、マルチの部屋に呼べるようになりました。部屋の中の「マスモンを呼ぶ」から呼べて、一緒に遊ぶほどビートLvが上がります')}</p>
+                <span className="ml-auto flex shrink-0 gap-2">
+                  <button type="button" onClick={() => closeBuddyIntro(true)} className="min-h-[44px] shrink-0 rounded-xl bg-lime-400 px-2.5 text-xs font-black text-slate-950">育ち具合を見る</button>
+                  <button type="button" onClick={() => closeBuddyIntro(false)} className="min-h-[44px] shrink-0 whitespace-nowrap rounded-xl bg-slate-800 px-2.5 text-[11px] font-black">閉じる</button>
+                </span>
               </section>
             )}
             {ms.multi && buddyIntroSeen && !rankIntroSeen && (
-              <section data-rhythm-buddy-rank-intro className="mhms-in flex items-center gap-2 rounded-2xl border border-lime-300/60 bg-lime-950/80 p-2.5">
+              <section data-rhythm-buddy-rank-intro className="mhms-in flex flex-wrap items-center gap-2 rounded-2xl border border-lime-300/60 bg-lime-950/80 p-2.5">
                 <span aria-hidden="true" className="text-2xl leading-none">🏆</span>
-                <p className="min-w-0 flex-1 text-[11px] font-black leading-snug text-lime-100">「ランキング」に「マスモンランキング」ができました。育てたマスモンのビートLvと最高スコアの順位が見られます</p>
-                <button type="button" onClick={() => closeRankIntro(true)} className="min-h-[44px] shrink-0 rounded-xl bg-lime-400 px-2.5 text-xs font-black text-slate-950">見てみる</button>
-                <button type="button" onClick={() => closeRankIntro(false)} className="min-h-[44px] shrink-0 whitespace-nowrap rounded-xl bg-slate-800 px-2.5 text-[11px] font-black">閉じる</button>
+                <p className="min-w-[15em] flex-1 text-[11px] font-black leading-snug text-lime-100" style={JA_WRAP_STYLE}>{jaWrap('「ランキング」に「マスモンランキング」ができました。育てたマスモンのビートLvと最高スコアの順位が見られます')}</p>
+                <span className="ml-auto flex shrink-0 gap-2">
+                  <button type="button" onClick={() => closeRankIntro(true)} className="min-h-[44px] shrink-0 rounded-xl bg-lime-400 px-2.5 text-xs font-black text-slate-950">見てみる</button>
+                  <button type="button" onClick={() => closeRankIntro(false)} className="min-h-[44px] shrink-0 whitespace-nowrap rounded-xl bg-slate-800 px-2.5 text-[11px] font-black">閉じる</button>
+                </span>
               </section>
             )}
             {/* マスモンを呼べる回数。1日の無料ぶんの残りと、セッション券の枚数(部屋の「マスモンを呼ぶ」で使う) */}

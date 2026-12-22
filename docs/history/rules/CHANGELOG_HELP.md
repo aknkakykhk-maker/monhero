@@ -1,8 +1,8 @@
 # 更新履歴・ヘルプ・助手の告知（詳細）
 
-> ルート [`CLAUDE.md`](../../CLAUDE.md) から切り出した詳細。**守ることの本文は CLAUDE.md が正本**で、
+> ルート [`CLAUDE.md`](../../../CLAUDE.md) から切り出した詳細。**守ることの本文は CLAUDE.md が正本**で、
 > ここには経緯・失敗例・具体的な手順を置いている。CLAUDE.md は毎回すべて読み込まれるため、
-> 読まなくても困らない部分をここへ寄せている（CLAUDE.md ⑨ / [`CONTEXT_BUDGET.md`](CONTEXT_BUDGET.md)）。
+> 読まなくても困らない部分をここへ寄せている（CLAUDE.md ⑨ / [`CONTEXT_BUDGET.md`](../../rules/CONTEXT_BUDGET.md)）。
 >
 > 探すときは `node tools/ctx.js rules <語>` を使うと、必要な節だけが出る。
 
