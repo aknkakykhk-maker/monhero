@@ -144,7 +144,7 @@ const REWARD_FX_CSS = `
 .rwf.special .beam{inset:auto;left:50%;top:50%;width:calc(var(--s)*2.9);height:calc(var(--s)*2.9);margin:calc(var(--s)*-1.45);border-radius:50%;animation:rwfOn .4s 1.36s both}
 .rwf.special .beam i{position:absolute;inset:0;border-radius:50%;background:${rewardFxRays(16, 8, '#ffe2a3', 0.42)} 50% 50%/100% no-repeat;animation:rwfSpin 26s linear infinite}
 .rwf.special .beam i+i{background-image:${rewardFxRays(12, 4, '#fff3c0', 0.24)};animation-duration:38s;animation-direction:reverse}
-.rwf.special .mon{inset:auto;left:50%;bottom:-3%;width:calc(var(--s)*1.5);height:calc(var(--s)*1.38);margin-left:calc(var(--s)*-.75);filter:drop-shadow(0 0 12px #ffe49ab0) drop-shadow(0 10px 6px #0009);animation:rwfStand .36s 1.46s cubic-bezier(.2,.8,.3,1) both}
+.rwf.special .mon{inset:auto;left:50%;bottom:-3%;width:calc(var(--s)*1.5);height:calc(var(--s)*1.38);margin-left:calc(var(--s)*-.75);animation:rwfStand .36s 1.46s cubic-bezier(.2,.8,.3,1) both}
 .rwf.special .mon>*{width:100%!important;height:100%!important;object-fit:contain;object-position:50% 100%}
 .rwf.special .base{inset:auto;left:-14%;bottom:-17%;width:128%;height:34%;animation:rwfStand .3s 1.4s ease-out both}
 .rwf.special .base>i{position:absolute;inset:0;border-radius:50%;background:linear-gradient(#0000 44%,#000a),url("images/disc-icons/stone-base.png") 50% 50%/112% 114% no-repeat;box-shadow:0 calc(var(--s)*.055) 0 #4d4137,0 calc(var(--s)*.062) 0 2px #0a0d0c,0 calc(var(--s)*.1) 16px 4px #000b,inset 0 3px 0 #ffe49a8c}
@@ -169,7 +169,10 @@ const REWARD_FX_CSS = `
 ${rfLand(`R .rwf-slab{max-width:660px}R .rwf-rows{grid-template-columns:repeat(4,minmax(0,1fr))}R .rwf-rows.few{grid-template-columns:repeat(2,minmax(0,1fr))}R .rwf-rows.few[data-n="1"]{grid-template-columns:minmax(0,1fr)}R .rwf-row{min-height:54px}
 R .rwf.happy{--s:min(290px,calc(var(--mh-vh,100vh)*.62));display:grid;grid-template-columns:auto minmax(0,340px);column-gap:44px;justify-content:center;align-content:center}R .rwf.happy .rwf-disc{grid-row:1/3}R .rwf.happy .ttl{margin:0 0 14px;align-self:end}R .rwf.happy .gots{margin:0;align-self:start}
 R .rwf.special{--s:min(290px,calc(var(--mh-vh,100vh)*.56));display:grid;grid-template-columns:auto minmax(0,340px);column-gap:max(24px,calc(var(--s)*.3));grid-template-rows:1fr repeat(5,auto) 1fr;justify-content:center;align-content:center}R .rwf.special .stage{grid-row:1/8;width:var(--s);align-self:center}R .rwf.special .head{grid-row:2;grid-column:2;margin-top:0;min-width:0}R .rwf.special .head b{font-size:24px}R .rwf.special .open{grid-row:calc(3 + var(--i));grid-column:2}R .rwf.special .mhg-plate.mhg-plate{grid-row:6;grid-column:2}`, 520)}
-@media(max-width:359px){.rwf-row{gap:6px;padding:6px}.rwf-row .pic{width:26px}.rwf-row b.long{font-size:14px}.rwf.special .head b{font-size:24px}.rwf.special .head{margin-top:20px}.rwf.special .open{margin-top:12px}}
+@media(orientation:portrait) and (max-height:640px){.rwf.special.two{--s:calc(var(--mh-vh,100vh)*.26)}.rwf.special.two .head{margin-top:16px;padding-block:4px}.rwf.special.two .open{margin-top:9px;padding-block:4px}.rwf.special.two .mhg-plate.mhg-plate{margin-top:12px}}
+/* 初クリアの演出が全部を覆っている間は、下の結果画面(紙ふぶき・王冠・数字)を描かない。閉じれば出る */
+${RF_X}:has([data-reward-first-clear]) [data-champion-screen]{visibility:hidden}
+@media(max-width:359px){.rwf-row{gap:6px;padding:6px}.rwf-row .pic{width:26px}.rwf-row b.long{font-size:14px}.rwf.special .head b{font-size:21px}.rwf.special .head{margin-top:20px}.rwf.special .open{margin-top:12px}}
 /* バトルの合間の結果(41-screen-ui.jsx の トレーニング・供モンの加入・アシストカード・固有技)。選ぶ画面の枠には当てない */
 ${RF_P}.mh-ph-bg.mh-ph-bg{background:radial-gradient(90% 50% at 50% 34%,#2c5145b8,#0a1512cc 88%),var(--rf-st,none) 0 0/300px,#14271f!important}
 ${RF_P} .relative:has(>.mh-ph-rune){margin:34px 0 30px}
@@ -314,31 +317,30 @@ const RewardFxSpecial = ({ small, big, art, face = '', opens = [], note = '', bu
   const [bye, setBye] = useState(false);
   useEffect(() => {
     const ts = still ? [setTimeout(() => rewardFxSe('rankFanfare'), 0)] : [[500, 'guard'], [1340, 'crit'], [1500, 'rankFanfareGrand']].map(([ms, n]) => setTimeout(() => rewardFxSe(n), ms));
-    const end = setTimeout(() => setDone(true), 3200);
-    return () => { ts.forEach(clearTimeout); clearTimeout(end); };
+    return () => ts.forEach(clearTimeout);
   }, []);
   useEffect(() => { if (!bye) return undefined; const t = setTimeout(() => { if (onClose) onClose(); }, 200); return () => clearTimeout(t); }, [bye]);
   const faceStyle = face ? { backgroundImage: `url("${face}")`, backgroundSize: '100%' } : undefined;
   const bit = (i, st) => {
-    const land = st && i < 8; // はじめの8つは降りて当たった時、残りは割れた時に飛ぶ。大きさは不ぞろい
+    const land = st && i < 5; // はじめの5つは降りて当たった時、残りは割れた時に飛ぶ。大きさは不ぞろい
     return <i key={`${st ? 's' : 'g'}${i}`} className={`bit${st ? ' st' : ''}`} aria-hidden="true" style={{ '--z': `${st ? [9, 22, 13, 31, 8, 17, 26][i % 7] * (land ? 0.6 : 1) : 8 + (i % 4) * 3}px`, '--p': REWARD_FX_ROCKS[i % REWARD_FX_ROCKS.length], '--bx': `${-(i * 53) % 220}px`, '--by': `${-(i * 91) % 220}px`,
-      '--a': `${i * (st ? 21 : 15) + (i % 3) * 7}deg`, '--f': `calc(var(--s)*-${land ? 0.46 : 0.3})`, '--r': `calc(var(--s)*-${(land ? 0.6 + (i % 4) * 0.06 : 0.72 + ((i * 37) % 60) / 100).toFixed(2)})`, '--w': `${(i % 2 ? 1 : -1) * (160 + i * 11)}deg`,
+      '--a': `${i * (st ? 27 : 26) + (i % 3) * 7}deg`, '--f': `calc(var(--s)*-${land ? 0.46 : 0.3})`, '--r': `calc(var(--s)*-${(land ? 0.6 + (i % 4) * 0.06 : 0.72 + ((i * 37) % 60) / 100).toFixed(2)})`, '--w': `${(i % 2 ? 1 : -1) * (160 + i * 11)}deg`,
       '--t': `${(land ? 0.5 : st ? 0.9 + (i % 4) * 0.1 : 0.8 + (i % 5) * 0.16).toFixed(2)}s`, '--d': land ? '.52s' : `${(1.36 + (i % 2) * 0.06).toFixed(2)}s` }}/>;
   };
   return rewardFxPortal(
-    <div {...rest} className={`rwf special${done ? ' done' : ''}${calm ? ' calm' : ''}${bye ? ' bye' : ''}`} data-reward-fx="special" role="dialog" aria-modal="true" aria-label={label || `${small} ${big}`} onClick={() => setDone(true)}>
+    <div {...rest} className={`rwf special${opens.length > 1 ? ' two' : ''}${done ? ' done' : ''}${calm ? ' calm' : ''}${bye ? ' bye' : ''}`} data-reward-fx="special" role="dialog" aria-modal="true" aria-label={label || `${small} ${big}`} onClick={() => setDone(true)}>
       <div className="rwf-veil"/>
       <div className="stage"><div className="rwf-disc">
         <div className="beam" aria-hidden="true"><i/><i/></div><div className="glow"/><div className="r1"/><div className="core"/>
         <div className="drop"><div className="whole"><div className="rwf-disc" style={{ margin: 0 }}><div className="face" style={faceStyle}/><RewardFxTicks start={0.56} step={0.024}/><svg className="crack" viewBox="0 0 100 100" aria-hidden="true">{REWARD_FX_CRACKS.map((d, i) => <path key={i} d={d} style={{ '--d': `${(1.06 + i * 0.045).toFixed(3)}s` }}/>)}</svg></div></div></div>
         {!done && REWARD_FX_WEDGES.map((w, i) => <div key={i} className="wedge" aria-hidden="true" style={{ '--p': w.p, '--x': w.x, '--y': w.y, '--w': w.w, '--t': w.t }}/>)}
         <div className="r2"/><div className="r3"/><div className="fl"/><div className="fl"/>
-        {!done && !calm && Array.from({ length: 26 }, (_, i) => bit(i, true))}
+        {!done && !calm && Array.from({ length: 18 }, (_, i) => bit(i, true))}
         <div className="base" aria-hidden="true"><i/>{REWARD_FX_RUBBLE.map(([x, y, z, k], i) => <b key={i} style={{ left: `${x}%`, bottom: `${y}%`, '--z': `calc(var(--s)*${z})`, '--p': REWARD_FX_ROCKS[k], '--bx': `${-(i * 61) % 200}px`, '--by': `${-(i * 83) % 200}px` }}/>)}</div>
         <div className="mon">{art}</div>
         <div className="base front" aria-hidden="true">{REWARD_FX_RUBBLE_FRONT.map(([x, y, z, k], i) => <b key={i} style={{ left: `${x}%`, bottom: `${y}%`, '--z': `calc(var(--s)*${z})`, '--p': REWARD_FX_ROCKS[k], '--bx': `${-(i * 47) % 200}px`, '--by': `${-(i * 29) % 200}px` }}/>)}</div>
-        {!done && Array.from({ length: calm ? 8 : 24 }, (_, i) => bit(i, false))}
-        {!calm && Array.from({ length: 9 }, (_, i) => <i key={`m${i}`} className="mote" aria-hidden="true" style={{ '--x': `${(i * 37) % 120 - 10}%`, '--y': `${(i * 23) % 40}%`, '--t': `${2.6 + (i % 4) * 0.5}s`, '--d': `${(1.7 + i * 0.31).toFixed(2)}s` }}/>)}
+        {!done && Array.from({ length: calm ? 6 : 14 }, (_, i) => bit(i, false))}
+        {!calm && Array.from({ length: 5 }, (_, i) => <i key={`m${i}`} className="mote" aria-hidden="true" style={{ '--x': `${(i * 37) % 120 - 10}%`, '--y': `${(i * 23) % 40}%`, '--t': `${2.6 + (i % 4) * 0.5}s`, '--d': `${(1.7 + i * 0.31).toFixed(2)}s` }}/>)}
       </div></div>
       <div className="rwf-plate gold head"><small>{small}</small><b>{big}</b></div>
       {opens.map((o, i) => <div key={i} className="rwf-plate open" style={{ '--i': i, '--dc': o.color || '#ffd96a' }}><GameMark id={o.mark || 'crown'} size={34}/><span className="min-w-0"><small>{o.label}</small><b>{o.name}</b></span></div>)}

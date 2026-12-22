@@ -59,7 +59,7 @@ const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applica
     const go = (id) => SCENES.find((x) => x.id === id).go(s);
     const slow = still || cost ? 1 : SLOW;
     let cdp = null; const metrics = async () => Object.fromEntries((await cdp.send('Performance.getMetrics')).metrics.map((m) => [m.name, m.value]));
-    const costStart = async () => { if (!cost) return; cdp = await s.context.newCDPSession(s.page); await cdp.send('Performance.enable'); await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 }); await s.wait(1500); s.m0 = await metrics(); };
+    const costStart = async (settle = 1500) => { if (!cost) return; cdp = cdp || await s.context.newCDPSession(s.page); await cdp.send('Performance.enable'); await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 }); await s.wait(settle); s.m0 = await metrics(); };
     // どれも本物のボタンを押して起こす(まっさらなブラウザ・にせの Supabase)。押してからの時間が見えるように、時計を遅くしてから0.25秒後に押す
     const press = (sel) => s.page.evaluate(([k, q]) => { window.__slow(k); setTimeout(() => { const el = [...document.querySelectorAll(q)].filter((x) => !x.disabled && x.getClientRects().length).pop(); if (el) el.click(); else console.error('押す物が無い', q); }, 250); }, [slow, sel]);
     const getDiamonds = async () => { await go('gift'); await s.wait(800); await s.page.evaluate(() => document.querySelector('[data-gift-claim-all]').click()); await s.wait(1500);
@@ -86,7 +86,9 @@ const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applica
       await s.page.evaluate(([k, q]) => { const m = new MutationObserver(() => { if (document.querySelector(q)) { m.disconnect(); window.__slow(k); window.__go = 1; } }); m.observe(document.body, { childList: true, subtree: true }); }, [slow, mark]);
       go('battle-champion').then((ok) => { if (!ok) console.log('対戦を最後まで進められなかった'); }, (e) => console.log('対戦のエラー', String(e).slice(0, 200)));
       if (process.env.PEEK) for (const ms of [15, 15, 15]) { await s.wait(ms * 1000); await s.page.screenshot({ path: path.join(tmp, `peek-${Date.now()}.png`) }); }
+      if (cost) cdp = await s.context.newCDPSession(s.page);
       await s.page.waitForFunction(() => window.__go, null, { timeout: 600000, polling: 30 });
+      await costStart(0);
     }
     if (cost) { await s.wait(5000); const m = await metrics(); console.log(JSON.stringify({ side, scene, cpuMs: Math.round((m.TaskDuration - s.m0.TaskDuration) * 1000), layout: Math.round((m.LayoutDuration + m.RecalcStyleDuration - s.m0.LayoutDuration - s.m0.RecalcStyleDuration) * 1000), heapMB: +(m.JSHeapUsedSize / 1048576).toFixed(1) })); }
     else if (still) { await s.wait(Number(process.env.STILL_MS) || 3600); await s.page.screenshot({ path: outPath }); } else {
