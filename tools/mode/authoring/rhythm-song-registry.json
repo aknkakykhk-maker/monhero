@@ -3272,10 +3272,9 @@
    "chainSlide": true,
    "chainShapes": true,
    "audio": "monster-hero/audio/bgm-beyond-the-falling-sky-full.mp3",
-   "chartRevision": 50,
+   "chartRevision": 52,
    "audioSha256": "91e048c112300361d70727e13238b567d59131aa4a8642f12d65c92f6e6bf819",
    "durationMs": 340032,
-   "playEndMs": 299467,
    "analyzedTiming": {
     "bpm": 193.6296,
     "beatZeroMs": 174,
@@ -3666,8 +3665,7 @@
     "beatsPerBar": 4,
     "subdivisionsPerBeat": 4,
     "source": "command"
-   },
-   "playEndMs": 106800
+   }
   }
  }
 }

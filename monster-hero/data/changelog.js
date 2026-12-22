@@ -35,14 +35,14 @@
 // 迷ったら「公開初日に遊ぶ人がこれを読んで意味が分かるか」で決める。
 const CHANGELOG = [
   {
-    date: "2026-12-22 10:21", type:'content', group:'rhythm', status:'new',
+    date: "2026-12-22 10:46", type:'content', group:'rhythm', status:'new',
     title:'新曲「Beyond the Falling Sky」を追加しました',
     image:'images/song-art/beyond-the-falling-sky.jpg?v=6e4c6cd9203c',
     items:[
-      'モンヒロビートに「Beyond the Falling Sky」を追加しました。フル版（4分59秒）と short ver.（1分49秒）があり、曲選びで切り替えて遊べます。',
+      'モンヒロビートに「Beyond the Falling Sky」を追加しました。フル版（5分40秒）と short ver.（1分49秒）があり、曲選びで切り替えて遊べます。',
       '静かな始まりから少しずつ速さを増していく曲です。CHAIN SLIDEも流れてきます。',
-      'フル版のレベルは EASY Lv.9 ／ NORMAL Lv.12 ／ HARD Lv.17 ／ EXPERT Lv.25 ／ MASTER Lv.32 ／ HELL Lv.39 です。',
-      'フル版のノーツ数は 573 ／ 665 ／ 903 ／ 1082 ／ 1240 ／ 1212 です。',
+      'フル版のレベルは EASY Lv.9 ／ NORMAL Lv.11 ／ HARD Lv.19 ／ EXPERT Lv.26 ／ MASTER Lv.32 ／ HELL Lv.40 です。',
+      'フル版のノーツ数は 647 ／ 745 ／ 1018 ／ 1236 ／ 1406 ／ 1377 です。',
       'short ver. のレベルは EASY Lv.8 ／ NORMAL Lv.11 ／ HARD Lv.18 ／ EXPERT Lv.25 ／ MASTER Lv.33 ／ HELL Lv.41 です。',
       'short ver. のノーツ数は 206 ／ 240 ／ 325 ／ 392 ／ 440 ／ 432 です。',
       '曲選びかビートP交換所の「曲」から、ビートP500で購入できます。1回の購入で両方遊べます。',

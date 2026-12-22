@@ -581,11 +581,11 @@
   "deinos_phainein/hard": "27432234fe674e24",
   "deinos_phainein/expert": "58cb4881f1741882",
   "deinos_phainein/master": "461c7177c7a4fa87",
-  "beyond_the_falling_sky_full/easy": "4633f75647d8d8e9",
-  "beyond_the_falling_sky_full/normal": "62c4819663516626",
-  "beyond_the_falling_sky_full/hard": "39fafe05b4fd381a",
-  "beyond_the_falling_sky_full/expert": "1b7afcc39c442bf0",
-  "beyond_the_falling_sky_full/master": "8b081d11131875f6",
+  "beyond_the_falling_sky_full/easy": "2417c7c22d72a12f",
+  "beyond_the_falling_sky_full/normal": "c1000abb2f49c972",
+  "beyond_the_falling_sky_full/hard": "06db1a9f083789ac",
+  "beyond_the_falling_sky_full/expert": "0c5c83fd4ae2b16e",
+  "beyond_the_falling_sky_full/master": "e5296a6f9ba0b520",
   "beyond_the_falling_sky/easy": "9de551958de08049",
   "beyond_the_falling_sky/normal": "f71dcb8ce70a935c",
   "beyond_the_falling_sky/hard": "bb46cd48b9dc6762",
@@ -707,7 +707,7 @@
   "megalovania_sans/hell": "b54acba215aae1da",
   "megalovania_smash/hell": "2ba3b2a5cd05b394",
   "deinos_phainein/hell": "a3626a63054b1de5",
-  "beyond_the_falling_sky_full/hell": "70eb4078ad66105e",
+  "beyond_the_falling_sky_full/hell": "9380f47632771b03",
   "beyond_the_falling_sky/hell": "72fd9273e2f7003f"
  },
  "history": [
@@ -1844,26 +1844,20 @@
    ]
   },
   {
-   "at": "2026-12-20 17:03",
-   "reason": "新曲 Beyond the Falling Sky を公開",
+   "at": "2026-12-22 10:45",
+   "reason": "新曲 Beyond the Falling Sky(フルと short ver.)を公開",
    "changed": [
     "beyond_the_falling_sky_full/easy",
     "beyond_the_falling_sky_full/normal",
     "beyond_the_falling_sky_full/hard",
     "beyond_the_falling_sky_full/expert",
     "beyond_the_falling_sky_full/master",
-    "beyond_the_falling_sky_full/hell"
-   ]
-  },
-  {
-   "at": "2026-12-22 10:18",
-   "reason": "新曲 Beyond the Falling Sky(short ver.)を公開",
-   "changed": [
     "beyond_the_falling_sky/easy",
     "beyond_the_falling_sky/normal",
     "beyond_the_falling_sky/hard",
     "beyond_the_falling_sky/expert",
     "beyond_the_falling_sky/master",
+    "beyond_the_falling_sky_full/hell",
     "beyond_the_falling_sky/hell"
    ]
   }
