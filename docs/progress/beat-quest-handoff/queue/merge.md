@@ -138,6 +138,7 @@
 | battle-fx-boost-4-20261222 | ジンくん(クロード・バトル部)・受け手はマージ係6 | claude/battle-fx-boost-4-elems | 7806f4bfd4c695e98a8b3501c4e04efa4c371ef2 | 2026-12-22 12:55 | 2026-12-22 12:55 | 準備済み | [#10518](https://github.com/aknkakykhk-maker/monhero/pull/10518) | 技の属性の組み立て・技名を敵の足もとへ・数字の見やすさ。公開の印は切のまま。#10515 の中身を全部含むので、#10515 がまだならこの1本で足りる。手元469本・CI 全部成功・ミハリ2 OK(先端 7806f4bf)。印が切なので更新履歴・社長の写真は不要 |
 | ledger-r1222-10520 | 窓口(台帳)・受け手はマージ係6 | claude/ledger-r1222-058 | 26133b327f8b5122729f07850436a58f1416fada | 2026-12-22 13:04 | 2026-12-22 13:07 | マージ済み | [#10520](https://github.com/aknkakykhk-maker/monhero/pull/10520) | 台帳だけ(r1222-019〜072)。窓口の指示で急ぎの組より先。main を取り込んで CI 中【13:07 マージ係6: main 975be155】 |
 | feature-check-notice-20261222 | 検査係5(クロード・窓口の依頼) | claude/fix-feature-check-notice-1222 | e09ad248c868ad17c668d74ceda7b3923e16820b | 2026-12-22 13:43 | 2026-12-22 13:43 | 準備済み | [#10524](https://github.com/aknkakykhk-maker/monhero/pull/10524) | feature-check があとから出る特別編の案内に塞がれる直し(検査1ファイル・#10507 の 986dddd9 と同じ内容)。CI 全成功・393本OK・ミハリ不要・画面は変わらない |
+| ja-wrap-fixes-20261222 | ナオシ係3 | claude/ja-wrap-fixes-1222 | a3a7458bfe35b6802af210865418c47a0752056b | 2026-12-22 13:46 | 2026-12-22 13:46 | 準備済み | [#10526](https://github.com/aknkakykhk-maker/monhero/pull/10526) | 写真と更新履歴は社長OK(12/22・窓口経由)・ミハリ不要・急ぎ・CIが緑になったら |
 
 ## 12月22日朝の切り替えに備えた控え（コーデックス12）
 
