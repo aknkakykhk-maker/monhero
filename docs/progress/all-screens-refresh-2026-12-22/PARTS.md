@@ -66,3 +66,5 @@ CSS の変数: `--st-skin`(石の模様)・`--st-gold`・`--st-edge`・`--st-thi
 - `.mh-ph-frame` = 種類の色(`--mh-rc`)が染みた石の板。`data-ph-on` で金の縁 / `.mh-ph-panel` = 石の額 / `.mh-ph-cell` = 磨いた面 / `.mh-ph-btn-gold` = 金の石 / `.mh-ph-btn` = 緑の石 / `.mh-ph-btn-off` = 平らな灰
 - `.mh-ph-rune` と `.mh-ph-medal` = 円盤石。`.mh-banner` = 場面の切り替わりの帯
 - ランキングの1行は `[data-ranking-kind]`(`.mhbs-screen` の中だけ)。1〜3位は金・銀・銅
+
+刻印の光(2026-12-22 社長「彫りを深くして進める」): `ItemSeal` は品物ごとに1枚の絵(`itemCarveArt`)を作って覚え、同じ品物では使い回す。虹の2つは `ITEM_MARK_RAINBOW`、スキップ券は段で光が強くなる。値段の横などの小さい印は彫らずに平らなまま(`MarketCoin`)。

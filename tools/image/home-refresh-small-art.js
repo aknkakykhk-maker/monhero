@@ -18,7 +18,7 @@ const LIST = [
   ['sorashido', 'assistant/fullbody-view/sorashido.webp', 170],
   ['nav-mb', '@home-refresh/nav/mb.webp', 96], ['nav-market', '@home-refresh/nav/market.webp', 96], ['nav-home', '@home-refresh/nav/home.webp', 96], ['nav-temple', '@home-refresh/nav/temple.webp', 96], ['nav-assistant', '@home-refresh/nav/assistant.webp', 96],
   ['arena', '@home-refresh/battle-arena.webp', 427], ['arena-card', '@home-refresh/battle-arena.webp', 280], // 闘技場: 入口の舞台 / 難易度・モードの札
-  ['settings-desk', '@home-refresh/settings-desk.webp', 240, [435, 2, 585, 240]], // 設定の頭の絵(窓・灯り・台・人物の所だけ。左の暗い壁は切る)
+  ['settings-desk', '@home-refresh/settings-desk.webp', 180, [435, 2, 585, 240]], // 設定の頭の絵(窓・灯り・台・人物の所だけ。左の暗い壁は切る)
   ['mission', '@home-refresh/mission.webp', 96], ['gift', '@home-refresh/gift.webp', 96],
 ];
 (async () => {
