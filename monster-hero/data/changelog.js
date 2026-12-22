@@ -35,6 +35,13 @@
 // 迷ったら「公開初日に遊ぶ人がこれを読んで意味が分かるか」で決める。
 const CHANGELOG = [
   {
+    date: "2026-12-22 19:41", type:'fix', group:'cardBattle', status:'new',
+    title:'カードの売り場の、保存の不具合を直しました',
+    items:[
+      'カードの売り場で買い物をしたとき、ビートPやカードの数が正しく保存されないことがあったのを直しました。',
+    ],
+  },
+  {
     date: "2026-12-22 15:24", seenAliases:['fix-1q5iuoi'], type:'fix', group:'battle', title:'バトルで、極限の条件の表示とレイドの挑戦回数が正しくなりました', status:'new',
     items:[
       '■極限の条件の表示',
