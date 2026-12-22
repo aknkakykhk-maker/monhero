@@ -32,28 +32,50 @@
 
 今のゲームの `special` は -12.6 なので、新しい音のほうが少し小さい(急に大きくはならない)。1本 64〜71KB・広げて約0.9MB。使う子のぶんだけ読む。
 
-### 使った外の素材(全部 CC0・配布元の11ページを 2026-12-22 に開き直して、License の欄が CC0 だけなのを確かめた・元のファイルは配信しない `tools/art-sources/se-library/opengameart/`)
+### 使った外の素材(69本・全部 CC0。元のファイルは配信しない `tools/art-sources/se-library/opengameart/`)
 
-| 素材 | 作者 | 配布元 | 利用条件 | 取った日 | 使った所 |
-| --- | --- | --- | --- | --- | --- |
-| `10-impactshield-blocks/impact.3.ogg` | StarNinjas | https://opengameart.org/content/10-impactshield-blocks | CC0 | 2026-11-29〜12-05 | かばう・ソード |
-| `10-impactshield-blocks/impact.4.ogg` | StarNinjas | https://opengameart.org/content/10-impactshield-blocks | CC0 | 2026-11-29〜12-05 | かばう・ソード |
-| `10-impactshield-blocks/impact.5.ogg` | StarNinjas | https://opengameart.org/content/10-impactshield-blocks | CC0 | 2026-11-29〜12-05 | かばう・ソード |
-| `20-sword-sound-effects-attacks-and-clashes/sword.9.ogg` | StarNinjas | https://opengameart.org/content/20-sword-sound-effects-attacks-and-clashes | CC0 | 2026-11-29〜12-05 | ソード |
-| `20-sword-sound-effects-attacks-and-clashes/sword_clash.4.ogg` | StarNinjas | https://opengameart.org/content/20-sword-sound-effects-attacks-and-clashes | CC0 | 2026-11-29〜12-05 | ソード |
-| `20-sword-sound-effects-attacks-and-clashes/sword_clash.6.ogg` | StarNinjas | https://opengameart.org/content/20-sword-sound-effects-attacks-and-clashes | CC0 | 2026-11-29〜12-05 | ソード |
-| `20-sword-sound-effects-attacks-and-clashes/sword_clash.7.ogg` | StarNinjas | https://opengameart.org/content/20-sword-sound-effects-attacks-and-clashes | CC0 | 2026-11-29〜12-05 | ソード |
-| `4-metal-dingsrings/ding.1.ogg` | StarNinjas | https://opengameart.org/content/4-metal-dingsrings | CC0 | 2026-11-29〜12-05 | かばう・ソード・悠久 |
-| `4-metal-dingsrings/ding.2.ogg` | StarNinjas | https://opengameart.org/content/4-metal-dingsrings | CC0 | 2026-11-29〜12-05 | かばう・ソード・悠久 |
-| `cave-in/cave_in_-_starninjas.ogg` | StarNinjas | https://opengameart.org/content/cave-in | CC0 | 2026-11-29〜12-05 | かばう |
-| `earth-element-magic-spell/Earth_Element_Magic_Spell.ogg` | qubodup | https://opengameart.org/content/earth-element-magic-spell | CC0 | 2026-11-29〜12-05 | 捨て身 |
-| `fireball-1/105016__julien-matthey__jm-fx-fireball-01.ogg` | diligentcircle | https://opengameart.org/content/fireball-1 | CC0 | 2026-12-05 | 捨て身 |
-| `freeze-spell-0/freeze.ogg` | artisticdude | https://opengameart.org/content/freeze-spell-0 | CC0 | 2026-11-29〜12-05 | 悠久 |
-| `mechanical-explosion/mechanical_explosion.ogg` | Spring Spring | https://opengameart.org/content/mechanical-explosion | CC0 | 2026-11-29〜12-05 | 捨て身 |
-| `sci-fi-sounds/explosionCrunch_002.ogg` | Kenney | https://opengameart.org/content/sci-fi-sounds | CC0 | 2026-11-29〜12-05 | 4つ全部(低い一撃) |
-| `sci-fi-sounds/lowFrequency_explosion_001.ogg` | Kenney | https://opengameart.org/content/sci-fi-sounds | CC0 | 2026-11-29〜12-05 | 4つ全部(低い一撃) |
-| `teleport-spell/teleport.wav` | Ogrebane | https://opengameart.org/content/teleport-spell | CC0 | 2026-11-29〜12-05 | 悠久 |
-| `ticking-clock/ticking_clock.wav` | bart | https://opengameart.org/content/ticking-clock | CC0 | 2026-11-29 | 悠久 |
+配布元のページを 2026-12-22 に全部開き直し、License の欄が CC0 だけなのを確かめた。どの技に使ったかは `tools/audio/ex-se-build.py` の関数ごとに分かる。
+
+| 配布元 | 作者 | 利用条件 | 取った日 | 使った音 |
+| --- | --- | --- | --- | --- |
+| https://opengameart.org/content/10-impactshield-blocks | StarNinjas | CC0 | 2026-11-29〜12-05 | `impact.3.ogg`・`impact.4.ogg`・`impact.5.ogg` |
+| https://opengameart.org/content/100-cc0-metal-and-wood-sfx | rubberduck | CC0 | 2026-11-29〜12-05 | `metal_close_01.ogg`・`metal_open_01.ogg`・`metal_sheet_02.ogg`・`metal_slam_01.ogg`・`wood_hit_01.ogg` |
+| https://opengameart.org/content/100-cc0-sfx | rubberduck | CC0 | 2026-11-29〜12-05 | `bell_02.ogg` |
+| https://opengameart.org/content/100-cc0-sfx-2 | rubberduck | CC0 | 2026-11-29〜12-05 | `sfx100v2_glass_05.ogg` |
+| https://opengameart.org/content/20-sword-sound-effects-attacks-and-clashes | StarNinjas | CC0 | 2026-11-29〜12-05 | `sword.5.ogg`・`sword.9.ogg`・`sword_clash.2.ogg`・`sword_clash.4.ogg`・`sword_clash.6.ogg`・`sword_clash.7.ogg` |
+| https://opengameart.org/content/4-metal-dingsrings | StarNinjas | CC0 | 2026-11-29〜12-05 | `ding.1.ogg`・`ding.2.ogg`・`ding.3.ogg` |
+| https://opengameart.org/content/40-cc0-water-splash-slime-sfx | rubberduck | CC0 | 2026-12-05 | `bubble_01.ogg`・`bubble_02.ogg`・`loop_bubbles_02.ogg`・`splash_02.ogg`・`splash_04.ogg` |
+| https://opengameart.org/content/50-cc0-sci-fi-sfx | rubberduck | CC0 | 2026-11-29〜12-05 | `beep_01.ogg`・`beep_02.ogg`・`teleport_02.ogg` |
+| https://opengameart.org/content/80-cc0-rpg-sfx | rubberduck | CC0 | 2026-11-29〜12-05 | `spell_fire_03.ogg`・`spell_fire_04.ogg`・`spell_fire_05.ogg`・`spell_fire_06.ogg`・`spell_fire_07.ogg` |
+| https://opengameart.org/content/break-pumpkin | TinyWorlds | CC0 | 2026-11-29〜12-05 | `pumpkin_break_01.ogg`・`pumpkin_break_02.ogg` |
+| https://opengameart.org/content/bubbles-pop | farfadet46 | CC0 | 2026-12-05 | `pop.ogg` |
+| https://opengameart.org/content/card-game-sounds | HaelDB | CC0 | 2026-11-29〜12-05 | `shuffle.wav` |
+| https://opengameart.org/content/cave-in | StarNinjas | CC0 | 2026-11-29〜12-05 | `cave_in_-_starninjas.ogg` |
+| https://opengameart.org/content/cure-magic | Someoneman | CC0 | 2026-11-29〜12-05 | `Cure6.ogg` |
+| https://opengameart.org/content/dull-explosion | qubodup | CC0 | 2026-11-29〜12-05 | `explosion_dull.flac` |
+| https://opengameart.org/content/earth-element-magic-spell | qubodup | CC0 | 2026-11-29〜12-05 | `Earth_Element_Magic_Spell.ogg` |
+| https://opengameart.org/content/electricity-game-sound-pack | faxcorp | CC0 | 2026-11-29〜12-05 | `crackleelectricityloop.wav`・`death.ogg`・`groundhit.wav`・`powerup.ogg` |
+| https://opengameart.org/content/explosion-0 | TinyWorlds | CC0 | 2026-11-29〜12-05 | `explosion.wav` |
+| https://opengameart.org/content/explosion-8 | Kutejnikov | CC0 | 2026-11-29〜12-05 | `explosion.wav` |
+| https://opengameart.org/content/fireball-1 | diligentcircle | CC0 | 2026-12-05 | `105016__julien-matthey__jm-fx-fireball-01.ogg` |
+| https://opengameart.org/content/freeze-spell-0 | artisticdude | CC0 | 2026-11-29〜12-05 | `freeze.ogg` |
+| https://opengameart.org/content/ghost-breath | qubodup | CC0 | 2026-12-05 | `ghostbreath.ogg` |
+| https://opengameart.org/content/magic-spell-sfx | JaggedStone | CC0 | 2026-11-29〜12-05 | `magical_1.ogg`・`magical_2.ogg`・`magical_3.ogg`・`magical_4.ogg`・`magical_5.ogg`・`magical_6.ogg`・`magical_7.ogg` |
+| https://opengameart.org/content/mechanical-explosion | Spring Spring | CC0 | 2026-11-29〜12-05 | `mechanical_explosion.ogg` |
+| https://opengameart.org/content/sci-fi-sounds | Kenney | CC0 | 2026-11-29〜12-05 | `explosionCrunch_002.ogg`・`lowFrequency_explosion_001.ogg` |
+| https://opengameart.org/content/space-ship-shield-sounds | bart | CC0 | 2026-12-05 | `space_shield_sounds_-_1.ogg`・`space_shield_sounds_-_2.ogg`・`space_shield_sounds_-_7.ogg`・`space_shield_sounds_-_8.ogg` |
+| https://opengameart.org/content/steam-release-sounds | bart | CC0 | 2026-12-05 | `steam_hisses_-_Marker_#1.ogg` |
+| https://opengameart.org/content/teleport-spell | Ogrebane | CC0 | 2026-11-29〜12-05 | `teleport.wav` |
+| https://opengameart.org/content/ticking-clock | bart | CC0 | 2026-11-29〜12-05 | `ticking_clock.wav` |
+| https://opengameart.org/content/wind-hit-time-morph | qubodup | CC0 | 2026-11-29〜12-05 | `qubodup-megaswosh1.wav`・`qubodup-megaswosh2.wav`・`qubodup-slomo1.wav` |
+
+## EX 32個(2026-12-22 社長「この方向で全部作る」・重さは見本のとおり)
+
+- 音: `tools/art-sources/ex-se/se-ex-<見せ場>.mp3`(32本・約2.1MB。まだ配信しない)。作り直し: `python3 -I tools/audio/ex-se-build.py tools/art-sources/ex-se`
+- 映像の側の音の表: 同じ所の `fx-sounds.js`(EX だけ1本の音に替えた。ボスは仮のまま)
+- 大きさはどれも -15.7 LUFS・最大 -3.2 dBTP 以下。見本4つも、いちばん大きい山の頭だけを約1dB丸めて余裕を広げた
+- ゲームの標準の音量(効果音30・曲30)では、曲やほかの音と重なっても割れない。両方を100にして曲の最大と重なると、計算の上では超えることがある(今ある効果音も同じ)
+- 広げた音は1本 約0.9MB。使う子のぶんだけ読む(5体で約4.5MB・効果音の持てる上限 16MB の中)
 
 ## 今ある効果音の一覧
 

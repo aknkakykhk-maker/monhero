@@ -5,7 +5,7 @@
 # 1つのEXを1本の音に焼く(鳴らすのは1本だけで済む)。
 # どれも4層で組む: ①低い一撃(hit の sub・下の倍音 = iPhone の小さいスピーカーでも低音に聞こえる) ②技の音 ③余韻(残響) ④決まりの音
 # 時刻は見せ場(tools/battle/fx-boost/excut-shows.js の m)に合わせる。音量は曲と同じ「倍率1つだけ」(全体の圧縮はしない)
-import importlib.util, os, subprocess, sys, zlib
+import importlib.util, json, os, subprocess, sys, zlib
 import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 spec = importlib.util.spec_from_file_location('selib', os.path.join(HERE, 'se-library-build.py'))
@@ -18,11 +18,22 @@ def s(name, *steps, at=0, dur=None):
 
 def o(path, *steps, at=0, dur=None, head=True):
     """CC0 の録音。head = 頭の無音を落として、鳴り始めを時刻に合わせる"""
+    # ★このフォルダには CC-BY など作者名の表示が要る物も混ざっている。CC0 と書いてある物だけを使う
+    if LICENSE.get('opengameart/' + path) != 'CC0' and path not in CC0_README: raise SystemExit('CC0 ではないので使わない: ' + path)
     x = L.load('tools/art-sources/se-library/opengameart/' + path, at, dur); USED.add(path)
     if head:
         a = np.abs(x).max(axis=1); x = x[max(0, int(np.argmax(a > a.max() * .25)) - int(.004 * SR)):].copy()
     return L.run_steps(x, [dict([q]) for q in steps], zlib.crc32(path.encode()))
 USED = set()
+def _licenses(v, out):
+    if isinstance(v, dict):
+        if 'file' in v and 'license' in v: out[v['file']] = v['license']
+        for q in v.values(): _licenses(q, out)
+    elif isinstance(v, list):
+        for q in v: _licenses(q, out)
+    return out
+LICENSE = _licenses(json.load(open(os.path.join(L.ROOT, 'tools/art-sources/se-library/opengameart/index.json'), encoding='utf-8')), {})
+CC0_README = {'ticking-clock/ticking_clock.wav'}  # index.json より前に取った物(同じ所の README.md の表で CC0)
 SW = '20-sword-sound-effects-attacks-and-clashes/'; IM = '10-impactshield-blocks/impact.'; SF = 'sci-fi-sounds/'
 
 def drive(x, g):
@@ -34,7 +45,7 @@ def level(x, db):
     p = np.abs(x).max() + 1e-9
     return x * (10 ** (db / 20) / p)
 
-def soft(x, top=.84, knee=.5):
+def soft(x, top=.70, knee=.42):
     """いちばん大きい山の頭だけを丸める(割れさせずに、ほかの音と大きさをそろえるため)。knee より小さい所は触らない"""
     a = np.abs(x); y = np.where(a > knee, knee + (top - knee) * np.tanh((a - knee) / (top - knee)), a)
     return (np.sign(x) * y).astype(np.float32)
@@ -151,6 +162,242 @@ def shield():     # みんなをかばう: 石の盾が立ち、3回受け、最
     return t.out(2.0, .55, 4800)
 
 ALL = {'allin': allin, 'blade': blade, 'ring': ring, 'shield': shield}
+# ---- 残り28個(2026-12-22 社長「この方向で全部作る」)。時刻は docs/progress/battle-fx-boost-20261222/SOUNDS.md の見せ場 ----
+EL = 'electricity-game-sound-pack/'; WA = '40-cc0-water-splash-slime-sfx/'; RP = '80-cc0-rpg-sfx/'; MG = 'magic-spell-sfx/magical_'
+SH = 'space-ship-shield-sounds/space_shield_sounds_-_'; C1 = '100-cc0-sfx/'; C2 = '100-cc0-sfx-2/sfx100v2_'; MW = '100-cc0-metal-and-wood-sfx/'
+WH = 'wind-hit-time-morph/'; CU = 'cure-magic/Cure'; DING = '4-metal-dingsrings/ding.'
+
+def begin(sec=2.7, tune=0, db=-12, pan=0):
+    """帯が破れて開く所。技ごとに高さを変える"""
+    t = Track(sec); t.add(0, s('raid-whoosh', ('tape', tune)), db, .25, pan); t.add(10, s('ms-cut-rise', ('tape', tune / 2), ('fade', [0, .25]), dur=.45), db - 3, .2); return t
+def big(t, ms, power, tune=0, wet=.3, cut=.2):
+    t.cut(ms, cut); t.hit(ms, power, tune, wet)
+def puff(t, ms, db, tune=0, wet=.3):
+    """やわらかい低い一撃(かわいい技・癒やす技用)"""
+    t.add(ms, o(SH + '2.ogg', ('tape', tune), ('lp', 420), ('fade', [0, .3]), dur=.7), db, wet)
+    t.add(ms, s('raid-boom', ('tape', tune), ('bp', [110, 700]), ('fade', [0, .2]), dur=.5), db - 1, wet)
+def bells(t, start, notes, step, db, wet=.5, src='2', pan=.35):
+    """玉を1つずつ鳴らす。notes = 高さ(半音)"""
+    for i, n in enumerate(notes):
+        t.add(start + i * step, o(C2 + 'glass_05.ogg', ('tape', n - 12), ('fade', [0, .1])), db, wet, pan * (-1) ** i)
+        t.add(start + i * step, o(DING + src + '.ogg', ('tape', n - 5), ('fade', [0, .3]), dur=1.2), db - 5, wet, -pan * (-1) ** i)
+def spark(t, ms, db, tune=0, wet=.6):
+    t.add(ms, o(CU + '6.ogg', ('tape', tune - 5), ('fade', [.01, .4]), dur=1.3), db, wet)
+def wind(t, ms, db, tune=0, pan=0, wet=.25, f='qubodup-megaswosh1.wav'):
+    t.add(ms, o(WH + f, ('tape', tune), head=False), db, wet, pan)
+
+def power():      # ガッツ全開っちー: 3段でふくらみ、最後にあふれる
+    t = begin(tune=2)
+    t.add(80, o(EL + 'powerup.ogg', ('tape', 2), ('fade', [.2, .3]), dur=1.0, head=False), -13, .2)
+    for ms, tn, p in ((380, 0, -1), (600, 2, 1)):
+        big(t, ms, p, tn, .2, .35); t.add(ms, s('ms-kiki-hit', ('tape', tn - 1)), -8, .3); t.add(ms, o(MG + '2.ogg', ('tape', tn)), -11, .3)
+    t.swell(795, 'ms-big-rise', -11, ('tape', 3), sec=.18)
+    big(t, 820, 4, 0, .35, .15); t.add(820, s('ms-big-boom', ('tape', 1)), -7, .2); t.add(822, s('ms-kiki-hit', ('tape', 4)), -8, .4); t.add(826, s('ms-ko', ('tape', 2)), -10, .3)
+    bells(t, 850, [0, 4, 7, 12], 55, -14); t.add(1440, s('bt-holy-hit', ('tape', -2)), -17, .5)
+    return t.out(1.8, .55, 6000)
+def dragon():     # ドラゴンだっちー: 炎が巻きつき、噴き上がる
+    t = begin(tune=-4)
+    t.add(80, s('raid-dark', ('tape', -5), ('fade', [.12, .3])), -13, .3)
+    big(t, 400, 0, -2, .2, .35); t.add(400, o(RP + 'spell_fire_04.ogg', ('tape', -3)), -8, .3, -.3); t.add(404, s('bt-fire-cast', ('tape', -3)), -9, .2)
+    wind(t, 600, -8, -4, .6); wind(t, 740, -10, -2, -.6); t.add(640, s('ms-fire', ('tape', -3)), -8, .3, .3)
+    t.swell(875, 'raid-charge', -11, ('tape', 1), sec=.22)
+    big(t, 900, 4, -4, .35, .15); t.add(900, s('bt-fire-big', ('tape', -3)), -6, .3); t.add(900, o('fireball-1/105016__julien-matthey__jm-fx-fireball-01.ogg', ('tape', -1), ('hp', 90)), -7, .3)
+    t.add(910, s('raid-dark', ('tape', -9)), -10, .4); t.add(1080, o(RP + 'spell_fire_03.ogg', ('tape', -5)), -13, .4)
+    return t.out(1.9, .5, 5000)
+def slash(t, ms, tune, db, pan, wet=.3, metal=True):
+    t.add(ms, s('ms-slash-s', ('tape', tune - 2)), db, wet, pan * .6); t.add(ms, s('bt-blade-1', ('tape', tune - 4)), db - 2, wet, pan)
+    t.add(ms, o(SW + 'sword.5.ogg', ('tape', tune - 4), ('lp', 7500)), db - 2, wet, pan * .4)
+    if metal: t.add(ms, o(SW + 'sword_clash.2.ogg', ('tape', tune - 6), ('lp', 7500)), db - 5, wet, pan)
+def finish(t, ms, tune=0, pw=4):
+    """最後の斬り抜け: 手前で静まり、深く断つ"""
+    t.cut(ms, .12); t.hit(ms, pw, tune, .3); t.add(ms - 6, s('raid-slash', ('tape', tune - 4)), -7, .4); t.add(ms, s('ms-slash-l', ('tape', tune - 3)), -5, .3)
+    t.add(ms, o(SW + 'sword_clash.6.ogg', ('tape', tune - 7), ('lp', 8000)), -9, .5)
+def sakura():     # 緋桜瞬歩: 右・左へ消えては斬り、最後に斬り抜ける
+    t = begin(tune=4)
+    for ms, pan, tn in ((380, .7, 1), (560, -.7, 3)):
+        wind(t, ms - 90, -10, 5, pan, .2); t.cut(ms, .35); slash(t, ms, tn, -7, pan); t.hit(ms, -3, tn + 3, .1)
+    bells(t, 640, [7, 12, 9, 14, 16], 75, -13); t.add(600, s('xmas-gust', ('tape', 4), ('fade', [.1, .3]), dur=.55), -12, .4); t.swell(1150, 'raid-slash', -13, ('tape', 4), sec=.4); t.swell(1150, 'raid-charge', -12, ('tape', 4), sec=.35)
+    finish(t, 1180, 3, 3); spark(t, 1230, -9, 2); t.add(1240, s('xmas-gust', ('tape', 3)), -10, .5); bells(t, 1260, [19, 16, 12, 9], 90, -12)
+    return t.out(1.8, .6, 6500)
+def dance():      # 血踊: 5つの斬撃がだんだん上がり、6つ目で断つ
+    t = begin(tune=-1)
+    for i, ms in enumerate((330, 430, 530, 640, 750)):
+        t.cut(ms, .5); slash(t, ms, i * 1.2 - 2, -9 + i * .6, .6 * (-1) ** i, .2, i % 2 == 1); t.hit(ms, -6 + i * .8, 3 + i, .08)
+    t.add(100, s('raid-dark', ('tape', -3), ('fade', [.1, .3])), -15, .3); t.swell(975, 'raid-slash', -12, ('tape', 2), sec=.17)
+    finish(t, 1000, -2, 5); t.add(1010, s('raid-dark', ('tape', -4)), -11, .5); t.add(1440, s('raid-gong', ('tape', -3)), -18, .6)
+    return t.out(1.8, .5, 5500)
+def wreath():     # 花結びの輪舞: 花の輪が開き、回り、満開になる
+    t = begin(tune=3, db=-15)
+    puff(t, 420, -9, 0); bells(t, 420, [0, 4, 7], 80, -11); t.add(420, s('ms-magic-s', ('tape', 1)), -11, .4)
+    wind(t, 640, -13, 2, -.5); puff(t, 700, -10, 2); t.add(700, s('bt-plant-hit', ('tape', -2)), -11, .4); bells(t, 700, [5, 9, 12], 75, -11)
+    big(t, 960, 0, 3, .4, .3); puff(t, 960, -6, 0, .5); t.add(960, s('ms-magic-l'), -8, .5); bells(t, 960, [7, 12, 16, 19], 60, -9); spark(t, 980, -11)
+    return t.out(2.3, .75, 7000)
+def halo():       # 抗えぬ宿命を追え: 歯車が回り、光の柱が3本落ちる
+    t = begin(2.8, tune=-3)
+    for i in range(7): t.add(110 + i * 95, o('ticking-clock/ticking_clock.wav', ('tape', -6), ('hp', 150), ('fade', [0, .05]), at=.05, dur=.2), -17, .4, .3 * (-1) ** i)
+    for ms, tn, p, pan in ((360, 0, -1, -.5), (620, 3, 1, .5), (900, -3, 5, 0)):
+        t.swell(ms - 14, 'bt-holy-hit', -16, ('tape', tn + 4), sec=.16); big(t, ms, p, tn - 2, .3, .3 if ms < 900 else .15)
+        t.add(ms, s('bt-holy-hit', ('tape', tn - 4)), -8, .5, pan * .5); t.add(ms, o(DING + '1.ogg', ('tape', tn - 5)), -10, .5, pan); t.add(ms, o(EL + 'groundhit.wav', ('tape', -6)), -15, .3, pan)
+    t.add(904, s('ms-big-boom'), -9, .2); t.add(910, s('xmas-clock-strike', ('tape', -2), dur=1.8), -12, .5)
+    return t.out(2.4, .65, 6000)
+def brand():      # 堕天の烙印: 焼きごてが熱され、押し当てられる
+    t = begin(tune=-6); t.add(60, s('raid-dark', ('tape', -6), ('fade', [.15, .3])), -12, .3)
+    big(t, 420, 0, -3, .2, .4); t.add(420, s('bt-fire-cast', ('tape', -5)), -8, .3); t.add(420, o(RP + 'spell_fire_06.ogg', ('tape', -4)), -10, .3)
+    t.cut(700, .5); t.add(700, s('ms-dark', ('tape', -4)), -7, .4); wind(t, 690, -11, -3, -.6); wind(t, 790, -12, -1, .6)
+    big(t, 960, 4, -5, .3, .12); t.add(960, s('bt-fire-hit', ('tape', -4)), -7, .3); t.add(962, o('steam-release-sounds/steam_hisses_-_Marker_#1.ogg', ('tape', -3), ('fade', [0, .5]), dur=1.1), -13, .3)
+    t.add(966, s('raid-dark', ('tape', -8)), -9, .4); t.add(1440, s('raid-boom', ('tape', -5)), -12, .5)
+    return t.out(2.0, .55, 4500)
+def magic():      # お気に入りの魔法: 魔法陣が3度広がる
+    t = begin(tune=5, db=-14)
+    puff(t, 400, -9, 2); t.add(400, o(MG + '2.ogg'), -9, .4, -.3); bells(t, 400, [0, 7], 70, -12)
+    puff(t, 640, -8, 4); t.add(640, o(MG + '3.ogg', ('tape', 2)), -9, .4, .3); bells(t, 640, [4, 11], 70, -11)
+    t.swell(880, 'ms-magic-l', -12, ('tape', 3), sec=.2)
+    big(t, 900, 4, 2, .35, .12); t.add(900, s('ms-magic-l', ('tape', -1)), -6, .5); t.add(902, s('bt-magic-hit', ('tape', -2)), -8, .4); bells(t, 910, [7, 12, 16, 19, 24], 50, -10); spark(t, 930, -11, 2)
+    return t.out(2.1, .7, 7500)
+def stage():      # オン・ステージ！: ライトがともり、拍手と一緒に決める
+    t = begin(tune=3, db=-14)
+    big(t, 380, -2, 4, .3, .4); t.add(380, o(MW + 'metal_slam_01.ogg', ('tape', -2)), -8, .4); t.add(400, s('ms-cheer', ('fade', [.03, .5]), dur=1.1), -12, .3)
+    big(t, 660, -1, 6, .2, .6); t.add(660, s('flower-story-cheer-claps', ('fade', [.02, .6]), dur=1.7), -10, .3); bells(t, 660, [0, 4, 7], 60, -13)
+    big(t, 940, 3, 2, .3, .4); t.add(940, s('ms-fanfare', ('tape', 2), ('fade', [0, .5]), dur=1.6), -7, .4); bells(t, 950, [12, 16, 19, 24], 55, -12); spark(t, 960, -13)
+    return t.out(1.7, .6, 7000)
+def present():    # クリスマスプレゼント: 鈴が鳴り、箱が光り、あふれる
+    t = begin(tune=2, db=-15)
+    for i in range(12): t.add(130 + i * 105, o(C1 + 'bell_02.ogg', ('tape', -7 + (i % 2)), ('fade', [0, .1])), -14 + (i % 4 == 0) * 4, .4, .3 * (-1) ** i)
+    puff(t, 420, -8, 3); bells(t, 420, [0, 7], 70, -11); t.add(420, s('bt-card-pick', ('tape', -5)), -12, .3)
+    puff(t, 660, -8, 5); t.add(660, o(MG + '7.ogg', ('tape', -3)), -11, .4); bells(t, 660, [4, 12], 70, -11)
+    big(t, 900, 3, 3, .35, .15); t.add(900, s('ms-fanfare', ('tape', 4), ('fade', [0, .5]), dur=1.6), -8, .4); bells(t, 905, [7, 12, 16, 19, 24], 55, -10); spark(t, 930, -11, 3)
+    return t.out(2.2, .7, 7500)
+def spring():     # 生命の泉: 泡がのぼり、水面が大きく立ち上がる
+    t = begin(tune=-2, db=-15)
+    t.add(100, o(WA + 'loop_bubbles_02.ogg', ('tape', -3), ('fade', [.15, .5]), dur=1.1, head=False), -14, .3)
+    puff(t, 400, -9, -2); t.add(400, o(WA + 'bubble_01.ogg', ('tape', -4)), -8, .4, -.3); t.add(420, o(WA + 'bubble_02.ogg', ('tape', 2)), -11, .4, .4)
+    big(t, 660, -1, -1, .3, .5); t.add(660, o(WA + 'splash_02.ogg', ('tape', -5)), -9, .4, .3); t.add(664, s('ms-water', ('tape', -3)), -8, .3)
+    big(t, 940, 3, -4, .4, .3); t.add(940, o(WA + 'splash_04.ogg', ('tape', -5)), -6, .4); t.add(944, s('ms-water', ('tape', -6)), -7, .3); t.add(950, s('bt-water-hit', ('tape', -5)), -11, .4)
+    bells(t, 960, [0, 7, 12], 90, -14); t.add(960, s('bt-holy-hit', ('tape', -5)), -13, .6)
+    return t.out(2.4, .7, 5500)
+def wings():      # パンドラの箱: 左に光、右に闇の翼が開き、ぶつかる
+    t = begin(tune=-2)
+    puff(t, 420, -8, 0); t.add(420, s('bt-holy-hit', ('tape', -3)), -8, .5, -.7); t.add(420, s('ms-dark', ('tape', -3)), -9, .4, .7); wind(t, 400, -10, -4, -.5); wind(t, 430, -10, -6, .5)
+    big(t, 700, 0, -2, .3, .4); t.add(700, s('raid-dark', ('tape', -2)), -8, .4, .6); t.add(700, o(DING + '1.ogg', ('tape', -3)), -10, .5, -.6); wind(t, 680, -9, -2, 0, .3, 'qubodup-megaswosh2.wav')
+    t.swell(938, 'ms-magic-l', -11, sec=.2)
+    big(t, 960, 4, -4, .35, .15); t.add(960, s('ms-magic-l', ('tape', -4)), -7, .5); t.add(960, s('raid-dark', ('tape', -7)), -9, .4, .4); t.add(960, s('bt-holy-hit', ('tape', -7)), -9, .5, -.4); t.add(966, s('ms-big-boom', ('tape', -1)), -10, .2)
+    return t.out(2.4, .65, 5500)
+def thunder():    # 雷狼影: 雷が3度落ちる
+    t = begin(tune=0)
+    t.add(90, s('bt-elec-charge', ('tape', -2), ('fade', [.05, .2])), -13, .2)
+    for ms, tn, p, pan in ((340, 2, 0, -.5), (620, 0, 2, .5)):
+        big(t, ms, p, tn - 2, .25, .3); t.add(ms - 8, o(EL + 'groundhit.wav', ('tape', -2)), -5, .3, pan); t.add(ms, s('bt-thunder', ('tape', tn)), -7, .3, pan * .5); t.add(ms, o(EL + 'death.ogg', ('tape', tn - 3), ('fade', [0, .3]), dur=.7), -8, .3, pan)
+    t.add(660, s('raid-dark', ('tape', -5)), -12, .4); t.swell(878, 'raid-charge', -12, ('tape', 3), sec=.18)
+    big(t, 900, 3, -4, .4, .1); t.add(892, o(EL + 'groundhit.wav', ('tape', -5)), -3, .4); t.add(900, s('ms-thunder', ('tape', -2)), -5, .3); t.add(900, s('bt-thunder', ('tape', -5)), -6, .3); t.add(904, s('ms-big-boom', ('tape', -3)), -8, .2)
+    t.add(960, o(EL + 'crackleelectricityloop.wav', ('tape', -3), ('fade', [0, .3])), -11, .4); t.add(905, o(EL + 'death.ogg', ('tape', -4), ('fade', [0, .5]), dur=1.1), -7, .4); t.add(1440, s('ms-thunder', ('tape', -7), ('lp', 700)), -13, .5)
+    return t.out(2.1, .55, 5500)
+def leaves():     # 緑のめぐみ: 葉が舞い、風が抜け、満ちる
+    t = begin(tune=1, db=-15)
+    puff(t, 420, -9, 0); t.add(420, s('bt-plant-hit', ('tape', -3)), -8, .4, -.3); t.add(430, o('card-game-sounds/shuffle.wav', ('tape', -5)), -14, .3, .4)
+    puff(t, 700, -9, 2); t.add(660, s('xmas-gust', ('tape', 1)), -9, .3); wind(t, 670, -10, 0, .5); t.add(700, s('bt-plant-hit', ('tape', 0)), -11, .4, .4); bells(t, 700, [0, 5], 80, -13)
+    big(t, 960, 0, 0, .4, .4); puff(t, 960, -6, -2, .5); t.add(960, s('bt-holy-hit', ('tape', -4)), -8, .6); t.add(960, s('bt-plant-hit', ('tape', -6)), -9, .4); bells(t, 965, [4, 9, 12, 16], 70, -11); spark(t, 980, -13, -2)
+    return t.out(2.3, .75, 6500)
+def moon():       # おぼろ返し: 波紋が3つ、だんだん深くなる
+    t = begin(2.9, tune=-7, db=-15)
+    for ms, tn, p, pan in ((420, 0, -8, -.4), (700, -3, -7, .4), (1000, -8, -5, 0)):
+        t.cut(ms, .5 if ms < 1000 else .18); puff(t, ms, p, tn, .5); t.add(ms, o(WA + 'bubble_02.ogg', ('tape', tn)), p - 3, .6, pan); t.add(ms, o(DING + '2.ogg', ('tape', tn - 5)), p - 1, .7, pan)
+        t.add(ms + 120, o(DING + '2.ogg', ('tape', tn - 5), ('lp', 1800), dur=1.0), p - 8, .7, -pan)
+    t.hit(1000, 3, -5, .4); t.add(1000, s('ms-magic-l', ('tape', -6)), -9, .6); t.add(1010, s('raid-gong', ('tape', -9), ('lp', 1500)), -14, .6)
+    return t.out(2.7, .85, 4500)
+def lock():       # サイコロックオン: 照準が出て、合い、縛る
+    t = begin(tune=6, db=-14)
+    for i, ms in enumerate((430, 500, 560, 605)): t.add(ms, o('50-cc0-sci-fi-sfx/beep_01.ogg', ('tape', -9 + i * 2), ('fade', [0, .05]), dur=.12), -14, .3, .4 * (-1) ** i)
+    puff(t, 430, -9, 4); t.add(430, s('bt-magic-cast', ('tape', -2)), -11, .3)
+    big(t, 640, 0, 4, .2, .2); t.add(640, o(MW + 'metal_close_01.ogg', ('tape', -5)), -7, .3); t.add(640, o('50-cc0-sci-fi-sfx/beep_02.ogg', ('tape', -5)), -12, .4)
+    t.swell(880, 'raid-charge', -11, ('tape', 2), sec=.2)
+    big(t, 900, 4, -3, .3, .12); t.add(900, s('bt-magic-hit', ('tape', -5)), -6, .4); t.add(900, o(MW + 'metal_slam_01.ogg', ('tape', -5)), -8, .3); t.add(904, o(SH + '7.ogg', ('tape', -2), ('fade', [0, .6])), -9, .3); t.add(910, s('ms-dark', ('tape', -5)), -11, .4)
+    return t.out(1.7, .5, 5500)
+def punch():      # ハムボクシング: ジャブ → ストレート → 決め。最後にゴング
+    t = begin(tune=0)
+    wind(t, 370, -13, 6, -.4); big(t, 430, -1, 6, .08, .4); t.add(430, s('bt-jab', ('tape', 2)), -7, .1, -.3); t.add(430, o('dull-explosion/explosion_dull.flac', ('tape', 3)), -8, .1, -.3)
+    wind(t, 570, -11, 3, .4); big(t, 640, 2, 2, .1, .25); t.add(640, s('bt-punch', ('tape', -1)), -6, .1, .2); t.add(640, o('explosion-8/explosion.wav', ('tape', 1), ('hp', 90)), -7, .1, .2)
+    t.swell(872, 'raid-charge', -11, ('tape', 4), sec=.2); wind(t, 790, -10, -1, 0)
+    big(t, 900, 6, -3, .3, .08); t.add(900, s('ms-strike-l', ('tape', -3)), -5, .2); t.add(900, o('explosion-0/explosion.wav', ('tape', -3), ('hp', 80)), -6, .2); t.add(902, s('ms-big-boom'), -8, .2); t.add(904, s('ms-ko', ('tape', -2)), -10, .2)
+    t.add(1440, o(DING + '3.ogg', ('tape', 5)), -11, .4); t.add(1445, s('raid-gong', ('tape', 6)), -15, .4)
+    return t.out(1.5, .45, 5500)
+def tree():       # 世界樹の守り: 守りの球が広がり、満ちる
+    t = begin(2.9, tune=-5)
+    big(t, 430, 0, -3, .4, .4); t.add(430, o(SH + '8.ogg', ('tape', -2), ('fade', [.02, .6])), -8, .4); t.add(430, s('bt-plant-hit', ('tape', -6)), -8, .4); t.add(434, o(MW + 'wood_hit_01.ogg', ('tape', -5)), -11, .4)
+    puff(t, 700, -8, 0, .5); t.add(700, s('ms-magic-l', ('tape', -3)), -9, .5); bells(t, 700, [0, 7, 12], 80, -13); wind(t, 660, -12, -2, .4)
+    big(t, 960, 4, -5, .4, .12); t.add(960, s('bt-holy-hit', ('tape', -7)), -7, .6); t.add(960, o(SH + '1.ogg', ('tape', -1), ('fade', [.01, .7])), -8, .4); t.add(964, o(DING + '1.ogg', ('tape', -8)), -10, .6); t.add(980, s('raid-gong', ('tape', -7), ('lp', 1600)), -14, .5)
+    return t.out(2.6, .75, 5000)
+def sweets():     # スイーツパラダイス: ぽよん・ぽよん・ぽん!
+    t = begin(tune=7, db=-15)
+    for ms, tn in ((380, 0), (620, 4)):
+        puff(t, ms, -7, tn + 2, .2); t.add(ms, o('bubbles-pop/pop.ogg', ('tape', tn - 7)), -9, .3, .3 if tn else -.3); t.add(ms, o(WA + 'bubble_01.ogg', ('tape', tn)), -11, .3); bells(t, ms + 15, [tn, tn + 7], 65, -11)
+    big(t, 860, 1, 5, .25, .3); puff(t, 860, -6, 4, .3); t.add(860, o('bubbles-pop/pop.ogg', ('tape', -3)), -8, .3); t.add(864, s('ms-kiki-hit', ('tape', 4)), -10, .4); bells(t, 870, [7, 12, 16, 19, 24, 28], 48, -9); spark(t, 900, -12, 4)
+    return t.out(1.7, .6, 8000)
+def phase():      # オフリィアボイド: 透けて右・左へ、ふっと戻る
+    t = begin(tune=-8, db=-14)
+    t.add(80, o('ghost-breath/ghostbreath.ogg', ('tape', -4), ('fade', [.2, .4]), dur=1.1, head=False), -13, .5)
+    for ms, pan, tn in ((430, .8, -2), (660, -.8, -5)):
+        t.cut(ms, .5); wind(t, ms - 70, -7, tn, pan, .5, 'qubodup-megaswosh2.wav'); t.add(ms, o('50-cc0-sci-fi-sfx/teleport_02.ogg', ('tape', tn + 2), ('fade', [.02, .3]), dur=.7), -10, .6, pan * .6); puff(t, ms, -9, tn, .5)
+    t.swell(880, 'ms-dark', -11, ('tape', -2), sec=.2)
+    big(t, 900, 1, -5, .5, .15); t.add(900, s('ms-dark', ('tape', -6)), -7, .6); t.add(904, o(DING + '2.ogg', ('tape', -10)), -10, .7); t.add(910, s('raid-dark', ('tape', -6)), -11, .5)
+    return t.out(2.6, .85, 4500)
+def foxfire():    # 九尾幻灯: 狐火が5つ、ぽ・ぽ・ぽ・ぽ・ぼうっと
+    t = begin(2.8, tune=-3, db=-15)
+    for i, (ms, n) in enumerate(((340, 0), (480, 3), (620, 5), (760, 7))):
+        t.add(ms, o(RP + 'spell_fire_07.ogg', ('tape', n - 2)), -8 + i * .5, .4, .5 * (-1) ** i); puff(t, ms, -11 + i, n, .3); t.add(ms, o(DING + '2.ogg', ('tape', n - 3), ('fade', [0, .4]), dur=1.0), -13, .6, -.4 * (-1) ** i)
+    t.swell(880, 'ms-fire', -12, ('tape', 3), sec=.14)
+    big(t, 900, 5, -3, .4, .12); t.add(900, s('ms-fire', ('tape', -3)), -6, .4); t.add(900, o(RP + 'spell_fire_05.ogg', ('tape', -3)), -8, .4); t.add(904, o(DING + '1.ogg', ('tape', 1)), -10, .6); t.add(910, s('ms-magic-l', ('tape', -5)), -11, .5)
+    return t.out(2.4, .7, 6000)
+def river():      # 星合の刻: 左右から2つの星が近づき、出会う
+    t = begin(2.9, tune=2, db=-16)
+    puff(t, 420, -10, 2, .5)
+    for i, n in enumerate((0, 4, 7, 11)): t.add(420 + i * 100, o(DING + '2.ogg', ('tape', n - 2), ('fade', [0, .4]), dur=1.2), -12 + i, .7, -.9 + i * .25); t.add(470 + i * 95, o(C2 + 'glass_05.ogg', ('tape', n - 8)), -12 + i, .6, .9 - i * .25)
+    t.add(420, s('xmas-love-shimmer', dur=1.2), -12, .5); t.swell(835, 'bt-holy-hit', -13, ('tape', 2), sec=.28)
+    big(t, 860, 2, 0, .5, .15); t.add(860, s('bt-holy-hit', ('tape', -2)), -6, .7); t.add(860, o(DING + '1.ogg'), -8, .7); t.add(864, s('ms-magic-l', ('tape', -2)), -10, .5); bells(t, 870, [12, 16, 19, 24], 75, -11); spark(t, 880, -11)
+    return t.out(2.8, .85, 7500)
+def longing():    # 焦がれ待つ天ノ河: 川がきらめき、渦に惑い、余韻が残る
+    t = begin(3.0, tune=-1, db=-15)
+    puff(t, 420, -9, 0, .5); t.add(420, s('xmas-love-shimmer', ('tape', -2), dur=2.0), -9, .6); bells(t, 420, [0, 3, 7], 90, -13)
+    big(t, 700, 1, -2, .4, .3); t.add(700, s('ms-magic-l', ('tape', -5)), -7, .5); wind(t, 660, -9, -4, .7); wind(t, 790, -10, -2, -.7); wind(t, 900, -12, 0, .5); t.add(706, o(MG + '4.ogg', ('tape', -3)), -11, .5)
+    t.cut(980, .25); puff(t, 980, -7, -3, .6); t.hit(980, 1, -3, .5); t.add(980, s('xmas-love-afterglow', dur=2.0), -9, .5); bells(t, 990, [12, 10, 7, 3], 130, -13); t.add(985, o(DING + '2.ogg', ('tape', -7)), -10, .7)
+    return t.out(2.9, .85, 6000)
+def trick():      # トリックコンフューズ: ぐるぐる回って、最後にぽん
+    t = begin(tune=4, db=-14)
+    for i in range(5): wind(t, 380 + i * 95, -13 + i * .6, i * 1.5 - 3, .8 * (-1) ** i, .3)
+    puff(t, 420, -8, 3); t.add(420, o(MG + '6.ogg', ('tape', -3)), -9, .4); bells(t, 430, [0, 6, 1, 7, 2, 8], 75, -13)
+    puff(t, 660, -8, 0); t.add(660, o(MG + '5.ogg', ('tape', -4)), -9, .4); t.add(664, s('raid-bell', ('pitch', -14), ('stretch', 1.4)), -14, .5)
+    big(t, 900, 4, 1, .3, .06); t.add(900, s('bt-magic-hit', ('tape', -3)), -7, .4); t.add(900, o('bubbles-pop/pop.ogg', ('tape', -10)), -8, .3); t.add(906, o('break-pumpkin/pumpkin_break_01.ogg', ('tape', -3)), -9, .3); bells(t, 940, [12, 6, 0], 90, -13)
+    return t.out(1.8, .6, 6500)
+def cookies():    # おねがい♪メロディボックス: さくっと、オルゴールの調べ、満ちる
+    t = begin(tune=5, db=-16)
+    puff(t, 400, -8, 3, .2); t.add(400, o('break-pumpkin/pumpkin_break_02.ogg', ('tape', 0)), -11, .2); bells(t, 410, [0, 4, 7], 75, -10)
+    puff(t, 640, -8, 5, .3); bells(t, 640, [9, 7, 12], 80, -10); t.add(640, o(MG + '1.ogg', ('tape', 1)), -13, .4)
+    big(t, 900, 0, 5, .35, .4); puff(t, 900, -6, 3, .4); t.add(900, s('ms-kiki-hit', ('tape', 5)), -11, .4); bells(t, 905, [12, 16, 19, 24, 19, 24], 70, -9); spark(t, 930, -12, 3)
+    return t.out(2.0, .7, 8000)
+def nightmare():  # 悪夢全開！メロディ・キー: 鍵が回り、悪夢の炎、最後に裂ける
+    t = begin(tune=-5); t.add(60, s('raid-dark', ('tape', -4), ('fade', [.1, .3])), -13, .3)
+    big(t, 420, 0, 0, .3, .35); t.add(420, o(MW + 'metal_close_01.ogg', ('tape', -7)), -6, .4); t.add(400, o(MW + 'metal_open_01.ogg', ('tape', -5), ('fade', [0, .3]), dur=.5), -11, .3); t.add(424, s('ms-dark', ('tape', -3)), -9, .4)
+    big(t, 700, 2, -4, .3, .3); t.add(700, s('raid-dark', ('tape', -5)), -7, .4); t.add(700, o(RP + 'spell_fire_04.ogg', ('tape', -6)), -8, .3); bells(t, 760, [6, 0, 5, -1], 90, -17)
+    t.swell(1152, 'raid-slash', -12, sec=.35); t.swell(1152, 'raid-dark', -10, sec=.35)
+    finish(t, 1180, -4, 5); t.add(1190, s('raid-dark', ('tape', -8)), -9, .5)
+    return t.out(1.9, .55, 5000)
+def wedge():      # ジエンド: 光の楔を2本ずつ、3回打ちこむ
+    t = begin(tune=-3)
+    for ms, tn, p in ((400, 3, 1), (640, 1, 2), (880, -4, 6)):
+        t.swell(ms - 16, 'raid-slash', -15, ('tape', 5), sec=.12); big(t, ms, p, tn - 2, .3, .25 if ms < 880 else .1)
+        for d, pan in ((0, -.6), (42, .6)):
+            t.add(ms + d, o(MW + 'metal_sheet_02.ogg', ('tape', tn - 3)), -8, .2, pan); t.add(ms + d, o(IM + '5.ogg', ('tape', tn - 3)), -8, .4, pan); t.add(ms + d, s('raid-slash', ('tape', tn - 3)), -11, .3, pan)
+    t.add(884, s('ms-big-boom', ('tape', -2)), -7, .2); t.add(886, s('bt-holy-hit', ('tape', -7)), -10, .6); t.add(890, s('raid-gong', ('tape', -5)), -11, .5); t.add(1440, s('raid-boom', ('tape', -5)), -13, .5)
+    return t.out(2.0, .55, 5500)
+def clouds():     # ミルフィーシールド: 雲が1枚ずつ重なり、最後に光る
+    t = begin(tune=2, db=-16)
+    for ms, tn, p in ((360, 0, -8), (580, 4, -7)):
+        puff(t, ms, p, tn, .4); t.add(ms, o(WH + 'qubodup-slomo1.wav', ('tape', tn)), -14, .4); bells(t, ms, [tn, tn + 7], 70, -11); t.add(ms, s('ms-magic-s', ('tape', tn - 2)), -13, .4)
+    big(t, 800, 2, 2, .4, .15); puff(t, 800, -5, 2, .5); t.add(800, o(SH + '1.ogg', ('tape', 4), ('fade', [.01, .6])), -10, .4); t.add(800, s('bt-holy-hit', ('tape', -1)), -7, .6); bells(t, 805, [7, 11, 14, 19], 70, -10); spark(t, 830, -12)
+    return t.out(2.3, .75, 7500)
+
+for f in (power, dragon, sakura, dance, wreath, halo, brand, magic, stage, present, spring, wings, thunder, leaves, moon, lock, punch, tree, sweets, phase, foxfire, river, longing, trick, cookies, nightmare, wedge, clouds): ALL[f.__name__] = f
+# モンスター → 音(tools/battle/fx-boost/excut-shows.js の MAP と同じ組)
+MON = dict(Monol='shield', Mocchi='power', Mitarashi='dragon', Eiki='sakura', Zan='dance', Floriel='wreath', Ark='halo', Iblis='brand', Pixie='magic', Mia='stage', Snegurochka='present', Undine='spring', Yaobikuni='ring', Pandora='wings', Tiger='thunder', Plant='leaves', Oboro='moon', Suezo='lock', Ham='punch', Golem='allin', KenshiMocchi='blade', Yggdrasil='tree', MelWhip='sweets', Ghost='phase', Kyubi='foxfire', Orihime='river', OrihimeSupport='longing', Spooky='trick', Melody='cookies', Kuromy='nightmare', Illumine='wedge', Dreamy='clouds')
 if __name__ == '__main__':
     out = sys.argv[1]; only = sys.argv[sys.argv.index('--only') + 1].split(',') if '--only' in sys.argv else list(ALL)
     os.makedirs(out, exist_ok=True)
