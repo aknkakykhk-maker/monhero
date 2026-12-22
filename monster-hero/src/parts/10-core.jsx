@@ -642,6 +642,8 @@ const EVENT_REPLAY_RELEASE_FLAGS = Object.freeze({
   get rhythmDungeonStory() { return typeof RELEASE_FLAGS !== 'undefined' && RELEASE_FLAGS.rhythmDungeonStory === true; },
   // ビートクエスト第1章のお話(bq_ch1_ep1〜10・2026-12-12 r1212-002)。公開の印は 17-release の RELEASE_FLAGS.beatQuestStory(ビートクエスト本体の印と同じ)
   get beatQuestStory() { return typeof RELEASE_FLAGS !== 'undefined' && RELEASE_FLAGS.beatQuestStory === true; },
+  // クリスマスのイベントが終わったあと(特別編が過去イベントに並ぶ)
+  get xmasEnded() { return typeof RELEASE_FLAGS !== 'undefined' && RELEASE_FLAGS.xmasEnded === true; },
   get raidXmas() { return typeof RELEASE_FLAGS !== 'undefined' && RELEASE_FLAGS.raidXmas === true; },
 });
 const eventReplayReleased = (event) => !event?.releaseFlag || EVENT_REPLAY_RELEASE_FLAGS[event.releaseFlag] === true;
@@ -710,7 +712,7 @@ const eventReplayDateText = (event) => {
 // 会話の台本(EVENT_REPLAYS)ではなく、専用の読む画面で開くお話。一覧・まとまり・数え方はほかのお話と同じに並べ、押すと 60-app.jsx が reader の画面を開く。
 //   しおりと既読は、その画面の今までの保存をそのまま使う(ここでは何も保存しない)
 const EVENT_REPLAY_READERS = Object.freeze([
-  Object.freeze({ id:'xmas_special_2026', reader:'xmas_special', date:'2026-12-19 23:33', title:'クリスマス特別編 ～光の輪に花が咲くまで～', script:Object.freeze([]), unlockedKey:'xmasSpecialSeen', releaseFlag:'raidXmas', group:'xmas' }),
+  Object.freeze({ id:'xmas_special_2026', reader:'xmas_special', date:'2026-12-19 23:33', title:'クリスマス特別編 ～光の輪に花が咲くまで～', script:Object.freeze([]), unlockedKey:'xmasSpecialSeen', releaseFlag:'xmasEnded', group:'xmas' }),
 ]);
 const eventReplaySorted = (keep) => [...((typeof EVENT_REPLAYS !== 'undefined' && EVENT_REPLAYS) || []), ...EVENT_REPLAY_READERS]
   .filter(keep)

@@ -36,8 +36,10 @@ const xmasNovelRankNormalize = (raw) => {
 const xmasNovelRankLoad = async () => { try { return xmasNovelRankNormalize(await storeGet(XMAS_NOVEL_RANK_KEY, null, false)); } catch (e) { return xmasNovelRankNormalize(null); } };
 const xmasNovelRankSave = async (v) => { try { return await storeSet(XMAS_NOVEL_RANK_KEY, xmasNovelRankNormalize(v), false); } catch (e) { return false; } };
 
-// 受付はイベントの終わりまで(サーバも同じ時刻で閉じる)。終わったあとは送らない・ためない。順位は見られる(2026-12-22 事件簿の常設化)
+// 受付はイベントの終わりまで(サーバも同じ時刻で閉じる)。終わったあとは送らない・ためない(下の1日の余裕のあと)。順位は見られる(2026-12-22 事件簿の常設化)
 const xmasNovelRankClosedAt = (nowMs = Date.now()) => nowMs >= Date.parse(XMAS_NOVEL_CLOSE_AT);
+// 端末の時計が進んでいる人のために、送るのは終わりの1日あとまで試す(受けるかどうかはサーバが本当の時刻で決める)
+const xmasNovelRankStopped = (nowMs = Date.now()) => nowMs >= Date.parse(XMAS_NOVEL_CLOSE_AT) + 24 * 60 * 60 * 1000;
 
 // 表・関数が無いと分かったら、その起動のあいだは呼ばない
 let xmasNovelRankMissing = false;
@@ -69,7 +71,7 @@ const xmasNovelRankSend = async (self, name, row) => xmasNovelRankRpc('xmas_nove
 // ためた分を送る(同時に2本走らせない)。seed(前の記録)が先
 let xmasNovelRankBusy = false;
 const xmasNovelRankFlush = async (script = null) => {
-  if (xmasNovelRankBusy || xmasNovelRankClosedAt()) return null;
+  if (xmasNovelRankBusy || xmasNovelRankStopped()) return null;
   xmasNovelRankBusy = true;
   let last = null;
   try {
@@ -111,7 +113,7 @@ const xmasNovelRankFlush = async (script = null) => {
 
 // 事件簿の画面から呼ぶ(待たなくてよい・落ちない)。off … デバッグ・検査で開いたとき
 const xmasNovelRankNote = (item, { off = false, script = null } = {}) => {
-  if (off || !item || xmasNovelRankClosedAt()) return;
+  if (off || !item || xmasNovelRankStopped()) return;
   (async () => {
     const st = await xmasNovelRankLoad();
     await xmasNovelRankSave({ ...st, pending: [...st.pending, item] });

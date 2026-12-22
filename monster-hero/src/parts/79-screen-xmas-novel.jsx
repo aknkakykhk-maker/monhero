@@ -4450,6 +4450,7 @@ const openXmasNovel = (opts = {}) => {
   if (xmasNovelHost) return true;
   if (!opts.force && !xmasNovelReadableAt(Date.now())) return false; // 開幕の前は開かない
   const caseId = xmasNovelCaseSet(opts.caseId); // 保存は事件ごとに分ける
+  if (!caseId) return false;
   const el = document.createElement('div');
   el.setAttribute('data-xmas-novel-host', '');
   document.body.appendChild(el);

@@ -116,7 +116,7 @@ check('まとまりには、どれもジャンル(genre)が書いてある(書�
   return rows.length > 0 && rows.every(line => /genre:'(event|assistant|song|play)'/.test(line));
 })());
 check('一覧から始めた再生は、終わる・スキップすると同じまとまりのお話の一覧へ戻る',
-  has('setEventReplay({ id: event.id, step: 0, fromList: true })') && (source.match(/onClick=\{\(\)=>openReplayFromList\(event\)\}/g) || []).length === 2 && has('setXmasSpecialReader(false);setShowEventReplayList(true);') && (source.match(/if\(eventReplay\.fromList\) setShowEventReplayList\(true\);/g) || []).length === 2);
+  has('setEventReplay({ id: event.id, step: 0, fromList: true })') && (source.match(/onClick=\{\(\)=>openReplayFromList\(event\)\}/g) || []).length === 2 && has("if(xmasSpecialReader==='debug')setShowDebugStoryList(true);else setShowEventReplayList(true);setXmasSpecialReader(false);") && (source.match(/if\(eventReplay\.fromList\) setShowEventReplayList\(true\);/g) || []).length === 2);
 check('お話の一覧の窓は、見出しと下のボタンを固定して中身だけスクロールする',
   has('data-event-replay-groups className="min-h-0 flex-1 overflow-y-auto mh-scroll') && has('data-event-replay-episodes className="min-h-0 flex-1 overflow-y-auto mh-scroll'));
 // ハロウィン・ナイトとジャックの会話は、全部に曲が付く(2026-10-04・「レイドの遊び方のときにBGMがない」。設定表への1行の書き忘れだった)

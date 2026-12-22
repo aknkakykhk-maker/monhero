@@ -11,7 +11,6 @@ const http = require('http'), path = require('path'), fs = require('fs'), vm = r
 const ROOT = path.resolve(__dirname, '..', '..');
 const seeds = require(path.join(ROOT, 'tools/boot/quiet-boot-seed'));
 const PORT = Number(process.env.PORT) || 9187, SHOT = process.env.SHOT_DIR || '', ONLY = process.env.ONLY || '';
-const [W, H] = (process.env.SIZE || '390x844').split('x').map(Number);
 let failed = 0; const check = (n, ok, d = '') => { if (!ok || process.env.VERBOSE) console.log(`${ok ? 'OK' : 'NG'}: ${n}${d ? ` — ${d}` : ''}`); if (!ok) failed++; return ok; };
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.PNG': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.json': 'application/json', '.mp3': 'audio/mpeg', '.svg': 'image/svg+xml' };
 const server = http.createServer((q, r) => { const f = path.join(ROOT, decodeURIComponent(q.url.split('?')[0])); if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'Content-Type': TYPES[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(r); });
@@ -26,15 +25,16 @@ const done = JSON.parse(JSON.stringify(N({ cur: null, read: [...readOf(first), .
 const PEOPLE = { none: { name: 'まだ開いていない人', state: 'まだ読んでいません' }, mid: { name: '読みかけの人', save: mid, special: { last: 4, chapter: 4, line: 12, thoughts: true }, state: '読みかけ' }, done: { name: '読み終わった人', save: done, special: { last: 13, chapter: 13, line: 0, thoughts: true }, state: '読み終えました' } };
 const TIMES = { before: { name: '12/31 3:50', iso: '2026-12-31T03:50:00+09:00' }, after: { name: '12/31 4:05', iso: '2026-12-31T04:05:00+09:00', ended: true }, year: { name: '1/5 12:00', iso: '2027-01-05T12:00:00+09:00', ended: true } };
 const clock = (iso) => `(()=>{const RD=Date,off=RD.parse(${JSON.stringify(iso)})-RD.now();class D extends RD{constructor(...a){if(a.length)super(...a);else super(RD.now()+off)}static now(){return RD.now()+off}}D.parse=RD.parse;D.UTC=RD.UTC;window.Date=D})()`;
-const KEYS = ['mh_xmas_novel_v1', 'mh_xmas_novel_runs_v1', 'mh_xmas_novel_route_v1', 'mh_xmas_special_2026_v1', 'mh_rhythm_event_points_v1', 'mh_gift_box_v1', 'mh_gold'];
+const KEYS = ['mh_xmas_novel_v1', 'mh_xmas_novel_runs_v1', 'mh_xmas_novel_route_v1', 'mh_xmas_special_2026_v1', 'mh_rhythm_event_points_v1', 'mh_gifts', 'mh_gold'];
 
-async function one(browser, tk, pk) {
-  const t = TIMES[tk], p = PEOPLE[pk], T = `[${t.name}・${p.name}] `, id = `${tk}-${pk}`;
+async function one(browser, tk, pk, [W, H]) {
+  const t = TIMES[tk], p = PEOPLE[pk], T = `[${t.name}・${p.name}・${W}×${H}] `, id = `${tk}-${pk}-${W}x${H}`;
   const ctx = await browser.newContext({ viewport: { width: W, height: H }, hasTouch: true, isMobile: true, deviceScaleFactor: SHOT ? 2 : 1 }), page = await ctx.newPage();
   const errors = [], sent = []; page.on('pageerror', (e) => errors.push(String(e)));
-  await page.route(/supabase\.co|functions\/v1/, (r) => { if (/xmas_novel_rank_submit/.test(r.request().url())) sent.push(r.request().url()); return r.fulfill({ status: 200, contentType: 'application/json', body: '[]' }); });
+  await page.route(/supabase\.co|functions\/v1/, (r) => { if (/xmas_novel_rank_submit/.test(r.request().url())) { sent.push(r.request().url()); return r.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":false,"reason":"closed"}' }); } return r.fulfill({ status: 200, contentType: 'application/json', body: '[]' }); });
   await page.addInitScript(clock(t.iso));
   await page.addInitScript(({ p }) => {
+    window.__mhSupabaseStubbed = true; // にせの Supabase が受ける(本番へは出ない)
     if (localStorage.getItem('__seeded')) return; localStorage.setItem('__seeded', '1');
     const put = (k, v) => localStorage.setItem(k, JSON.stringify(v));
     put('mh_breeder_name', '検査ブリーダー'); put('mh_breeder_icon', '🐣'); put('mh_gold', 5000); put('mh_rhythm_event_points_v1', 1200);
@@ -73,7 +73,8 @@ async function one(browser, tk, pk) {
     if (t.ended && pk === 'done') {
       // ためた出来事が残っていても、終わったあとは送らない。順位の画面の言葉も終わった形になる
       const r = await page.evaluate(async () => { xmasNovelRankNote({ k: 'end', id: 'END-G' }); await new Promise((x) => setTimeout(x, 1200)); return { flush: await xmasNovelRankFlush(XMAS_NOVEL_SCRIPT), pending: (await xmasNovelRankLoad()).pending.length }; });
-      check(`${T}終わったあとは全国ランキングへ送らない・ためない`, r.flush === null && r.pending === 0 && sent.length === 0, JSON.stringify({ ...r, sent: sent.length }));
+      // 終わりから1日のあいだは送ってみて、サーバに断られる(時計が進んだ端末のため)。そのあとは送りもためもしない
+      check(`${T}全国ランキングは${tk === 'year' ? 'もう送らない・ためない' : '送ってもサーバに任せる'}`, tk === 'year' ? r.flush === null && r.pending === 0 && sent.length === 0 : sent.length > 0, JSON.stringify({ ...r, sent: sent.length }));
       const b = page.locator('[data-xmas-novel-host] button', { hasText: /ほかの探偵|ランキング/ }).first();
       if (await b.count()) { await b.click(); await page.waitForTimeout(800); const x = await page.locator('[data-xmas-novel-rank-period]').innerText().catch(() => ''); check(`${T}順位の画面が開き、期間が終わった言葉になる`, /までの記録/.test(x), x); await shot('rank'); }
       else check(`${T}順位の画面への入口がある`, false);
@@ -103,14 +104,42 @@ async function one(browser, tk, pk) {
   } catch (e) { check(`${T}最後まで進む`, false, String(e).slice(0, 300)); await shot('stuck'); }
   check(`${T}実行時エラーが無い`, errors.length === 0, errors.slice(0, 2).join(' / ')); await ctx.close();
 }
+// レイドの取り忘れ: 終わったあとに HOME へ来ると1回だけ届き、読み直しても2回届かない
+async function raidReward(browser) {
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } }), page = await ctx.newPage(); let me = '';
+  const J = (r, x) => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(x) });
+  await page.route(/supabase\.co|functions\/v1/, (r) => {
+    const u = decodeURIComponent(r.request().url()), m = /breeder_id=eq\.([^&]+)/.exec(u);
+    if (!/raid_xmas_2026/.test(u)) return J(r, []);
+    if (/raid_jack_tier_totals/.test(u)) return J(r, [{ kind: 'a', tier: 1, total_damage: 8750000, player_count: 9, any_defeated: true }, { kind: 'b', tier: 1, total_damage: 5000, player_count: 2, any_defeated: false }]);
+    if (/raid_jack_contributions/.test(u) && m) { me = m[1]; return J(r, [{ kind: 'a', tier: 1, total_damage: 90000 }, { kind: 'b', tier: 1, total_damage: 5000 }]); }
+    if (/raid_jack_contributions|raid_jack_b_ranking/.test(u)) return J(r, [{ breeder_id: me, total_damage: 90000, last_hit_at: 't' }]);
+    return J(r, []);
+  });
+  await page.addInitScript(clock('2026-12-31T04:05:00+09:00'));
+  await page.addInitScript(() => { window.__mhSupabaseStubbed = true; if (localStorage.getItem('__seeded')) return; localStorage.setItem('__seeded', '1'); const put = (k, v) => localStorage.setItem(k, JSON.stringify(v)); put('mh_breeder_name', '検査ブリーダー'); put('mh_breeder_icon', '🐣');
+    for (const k of ['mh_onboarded', 'mh_tutorial_seen_v1', 'mh_battle_tutorial_seen_v1', 'mh_battle_tutorial_guide_shown_v1', 'mh_masu_migrated', 'mh_inherited_unique_level_compensation_v1', 'mh_first_battle_done_v1', 'mh_rhythm_tutorial_seen_v1']) put(k, true); put('mh_inherited_unique_level_compensation_pending_v1', false); });
+  for (const s of ['eventStorySeed', 'updateNoticeSeed', 'loginBonusDoneSeed', 'oneTimeNoticeSeed']) await page.addInitScript(seeds[s]());
+  const visit = async () => { await page.goto(`http://localhost:${PORT}/monster-hero/index.html`, { waitUntil: 'domcontentloaded' }); await page.getByRole('button', { name: 'TAP TO START' }).click({ timeout: 60000 }); await page.getByRole('button', { name: 'トップ画面へ進む' }).click({ timeout: 30000 }); await page.locator('.mh-home-player').waitFor({ timeout: 30000 }); await page.waitForTimeout(6000); return page.evaluate(() => (JSON.parse(localStorage.getItem('mh_gifts') || '[]') || []).filter((g) => g && g.source === 'raidXmas').map((g) => g.id).sort()); };
+  try {
+    const a = await visit(), b = await visit();
+    check('レイドの取り忘れた報酬が、終わったあとに HOME で届く(参加・討伐・順位)', a.length >= 4 && new Set(a).size === a.length, a.join(' '));
+    check('読み直して HOME へ来ても、もう1度は届かない', JSON.stringify(a) === JSON.stringify(b), b.join(' '));
+  } catch (e) { check('レイドの報酬の確かめが最後まで進む', false, String(e).slice(0, 300)); }
+  await ctx.close();
+}
 (async () => {
   // 2件目からの保存は、1件目と混ざらない
   check('1件目の保存キーは今までのまま', K('mh_xmas_novel_v1', 'xmas_2026') === 'mh_xmas_novel_v1' && K('mh_xmas_novel_route_v1', 'xmas_2026') === 'mh_xmas_novel_route_v1');
   check('2件目からは事件ごとのキーに分かれる', K('mh_xmas_novel_v1', 'spring_2027') === 'mh_case_spring_2027_v1' && K('mh_xmas_novel_route_v1', 'spring_2027') === 'mh_case_spring_2027_route_v1');
-  check('おかしな事件の名前は1件目として扱う', set('../x') === 'xmas_2026' && set(undefined) === 'xmas_2026');
+  check('書き間違えた事件の名前では開かない(1件目の保存へ書かせない)・省いた時だけ1件目', set('spring-2027') === '' && set('Spring') === '' && set('../x') === '' && set(undefined) === 'xmas_2026');
   let chromium; try { ({ chromium } = require('playwright')); } catch (e) { console.log('SKIP: playwright が入っていないので画面は確かめられません'); process.exit(failed ? 1 : 0); }
   await new Promise((r) => server.listen(PORT, r)); const browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
-  const jobs = Object.keys(TIMES).flatMap((t) => Object.keys(PEOPLE).map((p) => [t, p])).filter(([t, p]) => !ONLY || ONLY.split(',').includes(`${t}-${p}`));
+  // 縦は9通り、端末を横にした時は終わったあとの3人(HOME・事件簿・回想に縦横ボタンは無い)
+  const tate = [390, 844], yoko = [844, 390];
+  const jobs = [...Object.keys(TIMES).flatMap((t) => Object.keys(PEOPLE).map((p) => [t, p, tate])), ...Object.keys(PEOPLE).map((p) => ['after', p, yoko]), ['after', 'mid', [320, 568]], ['after', 'mid', [667, 375]]]
+    .filter(([t, p, z]) => !ONLY || ONLY.split(',').includes(`${t}-${p}-${z.join('x')}`));
+  if (!ONLY) await raidReward(browser);
   await Promise.all([0, 1, 2].map(async () => { for (let j; (j = jobs.shift());) await one(browser, ...j); }));
   await browser.close(); server.close(); console.log(failed ? `NG ${failed} 件` : 'すべてOK'); process.exit(failed ? 1 : 0);
 })();

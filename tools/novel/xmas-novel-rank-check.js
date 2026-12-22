@@ -51,13 +51,16 @@ const makeEnv = (opts = {}) => {
 const settle = () => new Promise((r) => setImmediate(r));
 
 (async () => {
-  // ⓪ 終わったあとは、送らない・ためない・前からたまっていた物を消さない(事件簿はそのあとも遊べる・2026-12-22 常設化)
+  // ⓪ 終わりの1日あとからは、送らない・ためない・前からたまっていた物を消さない(事件簿はそのあとも遊べる・2026-12-22 常設化)
   {
     const stored = { v: 1, seeded: 1, pending: [{ k: 'end', id: 'END-B1' }] };
-    const env = makeEnv({ now: CLOSE_AT, store: { mh_xmas_novel_rank_v1: stored } });
+    const env = makeEnv({ now: new Date(Date.parse(CLOSE_AT) + 24 * 3600e3).toISOString(), store: { mh_xmas_novel_rank_v1: stored } });
     env.R.xmasNovelRankNote({ k: 'end', id: 'END-G' }); await settle(); await settle();
     const res = await env.R.xmasNovelRankFlush();
-    ok(res === null && env.sent.length === 0 && env.writes.length === 0 && env.store.mh_xmas_novel_rank_v1.pending.length === 1, '⓪ 受付が終わったあとは送らず、保存も書かない');
+    ok(res === null && env.sent.length === 0 && env.writes.length === 0 && env.store.mh_xmas_novel_rank_v1.pending.length === 1, '⓪ 終わりの1日あとからは送らず、保存も書かない');
+    // 端末の時計が進んでいる人: 端末が 4:00 を過ぎていても送って、受けるかはサーバに任せる
+    const fast = makeEnv({ now: '2026-12-31T04:30:00+09:00', store: { mh_xmas_novel_rank_v1: stored } });
+    await fast.R.xmasNovelRankFlush(); ok(fast.sent.length === 1, '⓪ 終わりから1日のあいだは送ってみる(サーバが決める)');
     const last = makeEnv({ now: '2026-12-31T03:59:00+09:00', store: { mh_xmas_novel_rank_v1: stored } });
     await last.R.xmasNovelRankFlush(); ok(last.sent.length === 1, '⓪ 終わりの1分前まではふつうに送る');
   }

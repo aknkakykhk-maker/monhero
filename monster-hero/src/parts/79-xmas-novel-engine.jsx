@@ -16,7 +16,12 @@ const XMAS_NOVEL_GAME = Object.freeze({ series: 'モンヒロ事件簿', title: 
 //  事件の一覧は 79-casebook.jsx の CASEBOOK_CASES。いま開いている事件は openXmasNovel が決める(1度に1つしか開かない)
 const XMAS_NOVEL_CASE_FIRST = 'xmas_2026';
 let xmasNovelCaseId = XMAS_NOVEL_CASE_FIRST;
-const xmasNovelCaseSet = (id) => { xmasNovelCaseId = typeof id === 'string' && /^[a-z0-9_]{1,40}$/.test(id) ? id : XMAS_NOVEL_CASE_FIRST; return xmasNovelCaseId; };
+// id を省いた時だけ1件目。書き間違えた id は '' を返す(呼ぶ側は開かない。1件目の保存へ書かせない)
+const xmasNovelCaseSet = (id) => {
+  const next = id === undefined || id === null ? XMAS_NOVEL_CASE_FIRST : id;
+  if (typeof next !== 'string' || !/^[a-z0-9_]{1,40}$/.test(next)) return '';
+  xmasNovelCaseId = next; return next;
+};
 const xmasNovelKeyOf = (key, caseId = xmasNovelCaseId) => (caseId === XMAS_NOVEL_CASE_FIRST ? key : String(key).replace(/^mh_xmas_novel_/, `mh_case_${caseId}_`));
 
 // 事件簿は 11/28 10:00 からずっと読める(2026-12-22 社長「事件簿は常設コンテンツへ」)。
