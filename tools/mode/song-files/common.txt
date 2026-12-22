@@ -14747,8 +14747,11 @@ const rhythmTraceSlideQuad=(pen,l0,r0,y0,l1,r1,y1,align)=>{
 // 50ms 刻みで前後をならしておく。時刻だけで決まるため一時停止や鑑賞の早送りでも同じ角度。
 // 地上・空中・帯・光は同じ行列。X と画面中央の高さは不変。HUD とサイドのマスモンは動かさない。
 // 傾きの計算は新曲の譜面点検でも使う。描画する要素や端末の設定は持たない。
+// 道の傾きと視点演出に数えるスライド。CHAIN SLIDE(短く急な帯)は数えない(2026-12-22 社長「チェインノーツでも視点変更あるけどあれおかしくない？」)。
+// 重みにも入れないので、重なったふつうのスライドの動きは薄まらない
+const rhythmEclipseCounts=n=>n.type==='SLIDE'&&n.slidePoints?.length>0&&!rhythmNoteIsNodeBand(n);
 const rhythmEclipseSlopeFor=notes=>{
-  const slides=(notes||[]).filter(n=>n.type==='SLIDE'&&n.endTimeMs>n.timeMs&&n.slidePoints?.length);
+  const slides=(notes||[]).filter(n=>rhythmEclipseCounts(n)&&n.endTimeMs>n.timeMs);
   if(!slides.length)return null;
   const hasSky=rhythmChartHasSky(notes);
   const step=50,last=slides.reduce((t,n)=>Math.max(t,n.endTimeMs),0);
@@ -14801,7 +14804,7 @@ const rhythmEclipseSlopeFor=notes=>{
 // ノーツに値を付け足さず、視点を使う譜面だけ50ms刻みで準備する。
 const rhythmEclipseViewFor=(notes,slopeAt=rhythmEclipseSlopeFor(notes))=>{
   if(!slopeAt)return null;
-  const slides=notes.filter(n=>n.type==='SLIDE'&&n.slidePoints?.length&&
+  const slides=notes.filter(n=>rhythmEclipseCounts(n)&&
     Number.isFinite(n.timeMs)&&Number.isFinite(n.endTimeMs)&&n.endTimeMs-n.timeMs>=200);
   if(!slides.length)return null;
   const step=50,last=slides.reduce((t,n)=>Math.max(t,n.endTimeMs),0);

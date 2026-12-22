@@ -27,16 +27,18 @@ function measureView(viewAt, end) {
 }
 
 function measureEclipse(runtime, chart, durationMs = chart.durationMs) {
+  // 道が動くのは空中ノーツのある譜面だけ(演奏画面と同じ・2026-12-22)。CHAIN SLIDE を数えないのは、下で使うゲームの計算の側で決まる
+  const sky = typeof runtime.eclipseHasSky !== 'function' || runtime.eclipseHasSky(chart.notes);
   const slopeAt = runtime.eclipseSlopeFor(chart.notes);
   const result = {movingMs:0, visibleMs:0, firstMs:null, firstVisibleMs:null, peakDegrees:0, peakMs:null};
   // 下書きに再生時間が無い場合も、最後のスライドから水平に戻るまで数える。
   const last = chart.notes.reduce((t,n) => n.type==='SLIDE' ? Math.max(t,n.endTimeMs||0) : t, 0);
   const end = Math.min(durationMs ?? Infinity, last + 1000);
   if (typeof runtime.eclipseViewFor === 'function') {
-    const viewAt = runtime.eclipseViewFor(chart.notes, slopeAt);
+    const viewAt = sky ? runtime.eclipseViewFor(chart.notes, slopeAt) : null;
     result.view = measureView(viewAt, Math.min(durationMs ?? Infinity, last + 1600));
   }
-  if (!slopeAt) return result;
+  if (!slopeAt || !sky) return result;
   let peak = 0;
   for (let ms=0; ms<end; ms++) {
     const slope = Math.abs(slopeAt(ms, RECT, .8, .39));

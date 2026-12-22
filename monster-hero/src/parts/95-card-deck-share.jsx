@@ -61,6 +61,19 @@ const cardShareRpc = async (fn, body) => {
     try { return JSON.parse(text); } catch (_) { return text; }
   } catch (_) { return null; } finally { clearTimeout(timer); }
 };
+// 表をそのまま読む(8秒で打ち切る。返事が来ないと「読み込み中…」のままだった・2026-12-22 総点検)。{ ok, rows } … ok:false は読めなかった(0件とは分ける)。表がまだ無いときは ok:true・0件
+const cardShareSelect = async (query) => {
+  if (_cardShareUnavailable) return { ok: true, rows: [] };
+  const controller = typeof AbortController === 'function' ? new AbortController() : null;
+  const timer = setTimeout(() => { if (controller) controller.abort(); }, 8000);
+  try {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/${CARD_SHARE_TABLE}?${query}`, { headers: SB_HEADERS, signal: controller ? controller.signal : undefined });
+    const text = await res.text();
+    if (!res.ok) { if (_isMissingTableError(res.status, text) || res.status === 404) { _cardShareUnavailable = true; return { ok: true, rows: [] }; } return { ok: false, rows: [] }; }
+    const rows = JSON.parse(text);
+    return { ok: true, rows: Array.isArray(rows) ? rows : [] };
+  } catch (_) { return { ok: false, rows: [] }; } finally { clearTimeout(timer); }
+};
 const CARD_SHARE_COLS = 'owner_id,user_name,icon,profile_frame,deck,tactics,version,active,battles,deck_wins,rents,updated_at';
 // 表の1行を、画面で使う形へ(壊れた行は null)
 const cardShareRow = (row) => {
@@ -75,17 +88,13 @@ const cardShareRow = (row) => {
     deck: { monsters, cards }, tactics: cardShareNormalizeTactics(row.tactics, { cards }), version: n(row.version) || 1,
     battles: n(row.battles), deckWins: n(row.deck_wins), rents: n(row.rents), at: Date.parse(row.updated_at) || 0 };
 };
-// 自分の登録(やめた登録は表から読めないので null)
-const cardShareFetchMine = async (ownerId) => {
-  if (_cardShareUnavailable || typeof ownerId !== 'string' || !/^[A-Za-z0-9_-]{1,64}$/.test(ownerId)) return null;
-  try {
-    const res = await fetch(`${SUPABASE_URL}/rest/v1/${CARD_SHARE_TABLE}?select=${CARD_SHARE_COLS}&owner_id=eq.${ownerId}&limit=1`, { headers: SB_HEADERS });
-    const text = await res.text();
-    if (!res.ok) { if (_isMissingTableError(res.status, text) || res.status === 404) _cardShareUnavailable = true; return null; }
-    const rows = JSON.parse(text);
-    return Array.isArray(rows) && rows[0] ? cardShareRow(rows[0]) : null;
-  } catch (_) { return null; }
+// 自分の登録 { ok, row }。row:null … 登録なし(やめた登録は表から読めない)/ ok:false … 読めなかった
+const cardShareFetchMineState = async (ownerId) => {
+  if (typeof ownerId !== 'string' || !/^[A-Za-z0-9_-]{1,64}$/.test(ownerId)) return { ok: true, row: null };
+  const r = await cardShareSelect(`select=${CARD_SHARE_COLS}&owner_id=eq.${ownerId}&limit=1`);
+  return { ok: r.ok, row: r.rows[0] ? cardShareRow(r.rows[0]) : null };
 };
+const cardShareFetchMine = async (ownerId) => (await cardShareFetchMineState(ownerId)).row;
 // 登録・登録し直し。返り値: 'ok' | 'locked'(鍵がちがう) | 'bad' | 'nokey' | 'off'(表が無い・通信できない)
 // サーバが 'bad' を返したときの理由(2026-10-30 社長「このデッキは登録できませんでした」で登録できない → 理由を出す)。
 //   サーバ(card_deck_register)と同じ決まりで、送る前の中身を確かめる。はじめのサーバはモンスターを C-数字3桁・カードを数字3桁だけ通していて、
@@ -122,20 +131,16 @@ const cardShareUnregister = async (ownerId) => {
 };
 
 // 戦う相手の一覧(区切り③)。sort … 'new'(新しく登録した順)/'popular'(よく戦われた順)/ ids … その人たちだけ(フレンド)
-const cardShareFetchList = async ({ sort = 'new', ids = null, limit = 30 } = {}) => {
-  if (_cardShareUnavailable) return [];
+//   cardShareFetchListOrNull … 読めなかったら null(「まだだれも登録していません」と分ける)/ cardShareFetchList … 読めなくても空の一覧
+const cardShareFetchListOrNull = async ({ sort = 'new', ids = null, limit = 30 } = {}) => {
   const safeIds = Array.isArray(ids) ? ids.filter((x) => typeof x === 'string' && /^[A-Za-z0-9_-]{1,64}$/.test(x)).slice(0, 100) : null;
   if (safeIds && !safeIds.length) return [];
   const order = sort === 'popular' ? 'battles.desc,updated_at.desc' : 'updated_at.desc';
   const where = safeIds ? `&owner_id=in.(${safeIds.join(',')})` : '';
-  try {
-    const res = await fetch(`${SUPABASE_URL}/rest/v1/${CARD_SHARE_TABLE}?select=${CARD_SHARE_COLS}&active=eq.true${where}&order=${order}&limit=${Math.max(1, Math.min(60, limit))}`, { headers: SB_HEADERS });
-    const text = await res.text();
-    if (!res.ok) { if (_isMissingTableError(res.status, text) || res.status === 404) _cardShareUnavailable = true; return []; }
-    const rows = JSON.parse(text);
-    return (Array.isArray(rows) ? rows : []).map(cardShareRow).filter(Boolean);
-  } catch (_) { return []; }
+  const r = await cardShareSelect(`select=${CARD_SHARE_COLS}&active=eq.true${where}&order=${order}&limit=${Math.max(1, Math.min(60, limit))}`);
+  return r.ok ? r.rows.map(cardShareRow).filter(Boolean) : null;
 };
+const cardShareFetchList = async (o) => (await cardShareFetchListOrNull(o)) || [];
 // 「おすすめ」: 新しい順の一覧から、自分以外を n 組えらぶ(戦われた数の少ない人を少し出やすく)
 const cardSharePickSome = (list, selfId, n = 3, rand = Math.random) => {
   const pool = (Array.isArray(list) ? list : []).filter((e) => e && e.ownerId !== selfId);
@@ -377,14 +382,15 @@ const CardDeckShare = ({ db, decks, collection, frame = null, onBack, unlocked =
   // 戦う相手を読む(戦うタブを開いたとき・「ほかの人」で読み直す)
   const loadFoes = async () => {
     setFoes(null);
-    const [fresh, popular, roster] = await Promise.all([cardShareFetchList({ sort: 'new', limit: 40 }), cardShareFetchList({ sort: 'popular', limit: 10 }),
+    const [fresh, popular, roster] = await Promise.all([cardShareFetchListOrNull({ sort: 'new', limit: 40 }), cardShareFetchListOrNull({ sort: 'popular', limit: 10 }),
       selfId && typeof sbFetchFriendRoster === 'function' ? sbFetchFriendRoster(selfId).catch(() => []) : Promise.resolve([])]);
     const friendIds = (Array.isArray(roster) ? roster : []).map((f) => f && f.otherId).filter(Boolean);
     const friends = friendIds.length ? await cardShareFetchList({ ids: friendIds, limit: 30 }) : [];
-    setFoes({ picks: cardSharePickSome(fresh, selfId, 3), friends: friends.filter((e) => e.ownerId !== selfId), popular: popular.filter((e) => e.ownerId !== selfId) });
+    setFoes({ fail: !fresh && !popular, picks: cardSharePickSome(fresh || [], selfId, 3), friends: friends.filter((e) => e.ownerId !== selfId), popular: (popular || []).filter((e) => e.ownerId !== selfId) });
   };
   useEffect(() => { if (tab === 'fight' && selfId && !off && foes === null) void loadFoes(); }, [tab, selfId, off]);
-  const fightIssues = issuesOf(list.find((d) => d.id === (decks && decks.active)) || list[0] || null);
+  // 「戦う」を押したあとに、使うデッキを選ぶ画面が出る。使えるデッキが1つでもあれば押せる(助手との対戦と同じ・2026-12-22)
+  const fightIssues = list.some((d) => issuesOf(d).length === 0) ? [] : issuesOf(list.find((d) => d.id === (decks && decks.active)) || list[0] || null);
   // 3つの並び(おすすめ・フレンド・人気)を1つの一覧にまとめる。同じ人は1回だけで、どの並びに入るかは印で出す(2026-10-30 社長・案C)
   const CARD_SHARE_FOE_TAGS = [['picks', 'おすすめ', 'bg-amber-400 text-slate-950'], ['friends', 'フレンド', 'bg-emerald-400 text-emerald-950'], ['popular', '人気', 'bg-pink-400 text-pink-950']];
   const foeMerged = (() => {
@@ -426,7 +432,7 @@ const CardDeckShare = ({ db, decks, collection, frame = null, onBack, unlocked =
       </li>
     );
   };
-  const foeEmptyText = foeFilter === 'friends' ? 'デッキを登録しているフレンドはいません' : 'まだだれも登録していません';
+  const foeEmptyText = foes && foes.fail ? '読み込めませんでした。電波のよい所でお試しください' : foeFilter === 'friends' ? 'デッキを登録しているフレンドはいません' : 'まだだれも登録していません';
   const registerButton = (
     <button type="button" data-card-share-register disabled={busy || !picked || issues.length > 0 || !selfId} className="mh-button mh-button-primary min-h-[52px] w-full rounded-2xl font-black disabled:opacity-40" onClick={() => { Audio_.fgSe.tap(); void register(); }}>{mine ? 'このデッキで登録し直す' : 'このデッキを登録する'}</button>
   );
@@ -459,7 +465,7 @@ const CardDeckShare = ({ db, decks, collection, frame = null, onBack, unlocked =
               {foeShown.length ? <ul className="space-y-1.5">{foeShown.map(foeRow)}</ul> : <p className={`${SCREEN_PANEL_CLASS} text-[12px] font-bold text-slate-400`}>{foeEmptyText}</p>}
             </div>
             <p data-card-share-replay-note className="px-1 text-[11px] font-bold leading-snug text-slate-400" style={JA_WRAP_STYLE}>{jaWrap('戦った試合は、デッキを登録した人があとから見返せます(あなたの名前とアイコンが出ます)')}</p>
-            <button type="button" data-card-share-reload className="w-full rounded-xl border border-white/15 bg-slate-900 py-2 text-[12px] font-black text-slate-200" onClick={() => { Audio_.fgSe.tap(); void loadFoes(); }}>ほかの人を探す</button>
+            <button type="button" data-card-share-reload className="w-full rounded-xl border border-white/15 bg-slate-900 py-2 text-[12px] font-black text-slate-200" onClick={() => { Audio_.fgSe.tap(); void loadFoes(); }}>{foes && foes.fail ? 'もう1度読み込む' : 'ほかの人を探す'}</button>
           </>)}
         </>)}
         {mine !== undefined && !off && tab === 'mine' && (<>
