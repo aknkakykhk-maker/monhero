@@ -125,6 +125,41 @@ ${RF_H} [data-pick-hero-card]>.grid{padding:4px 6px;column-gap:10px;border-radiu
 ${RF_H} [data-pick-hero-card]>.grid .text-slate-500{color:#cbb8a6}
 @media(max-width:359px){${RF_H} [data-pick-hero-card]>.grid{padding:4px;column-gap:6px;font-size:10px}${RF_H} [data-pick-hero-card]>div:has(>.w-12){width:72px;height:72px}${RF_H} [data-pick-hero-card]>div>.w-12{width:66px;height:66px}}
 ${rfLand(`R [data-pick-screen="hero"]>[data-pick-head]{min-height:46px;margin-bottom:6px}R [data-pick-hero-card]{gap:1px;margin-bottom:3px;padding:2px 5px 4px}R [data-pick-hero-card]>div:has(>.w-12){width:62px;height:62px}R [data-pick-hero-card]>div>.w-12{width:58px;height:58px}R [data-pick-hero-card]>.grid{padding:2px 4px;column-gap:6px;font-size:10px}`, 520)}
+/* ---- プロの編成: 枠はくぼみ、入れたら円盤石。一覧も円盤石の札 ---- */
+${RF_H} [data-pro-party],${RF_H} [data-pro-pick-detail],${RF_H} [data-pro-party-step="hero"] .rounded-2xl.bg-black\\/30{border:3px solid transparent;background:linear-gradient(#1b1311F2,#241815F2) padding-box,linear-gradient(180deg,#ffffff40,#0000 40%,#0006) border-box,var(--rf-st,none) 0 0/240px border-box,linear-gradient(#93817a,#93817a) border-box;box-shadow:0 0 0 1px #0a0d0c}
+${RF_H} [data-pro-party] .text-indigo-200{color:#f0d49a}${RF_H} [data-pro-party] .text-slate-400{color:#dcc6ab}
+${RF_H} [data-pro-party-guide]{color:#f6e3c3;background:${RF_BROWN_POLISH};box-shadow:inset 0 1px 3px #000}
+${RF_H} [data-pro-party-slot]{border:2px solid transparent;background:linear-gradient(#0006,#0000 45%),#261a18;box-shadow:inset 0 2px 4px #000a,0 0 0 1px #574640}
+${RF_H} [data-pro-party-slot]>.rounded-full:first-child{border:0;overflow:visible;background:url("images/disc-icons/stone-base.png") 50% 50%/116% no-repeat;opacity:.95}
+${RF_H} [data-pro-party-slot] .text-slate-600{color:#e0cdb4}
+${RF_H} [data-pro-party-slot][data-pro-party-active]{background:${rfStone('#5e8274', 60, 90)};box-shadow:0 0 0 1px #0a0d0c,0 0 10px 1px #ffb52e99}
+${RF_H} [data-pro-party-slot][data-pro-party-hero]{background:${rfStone('#7a5a30', 20, 30)};box-shadow:0 0 0 1px #0a0d0c,0 0 10px 1px #ffb52e99}
+${RF_H} [data-pro-pick-grid] [data-pro-pick-tabs]>button{border:0;border-radius:9px;color:#d9c3a9;background:linear-gradient(#0006,#0000 45%),#271b18;box-shadow:inset 0 2px 3px #000a,0 0 0 1px #574640;margin:1px}
+${RF_H} [data-pro-pick-grid] [data-pro-pick-tabs]>button[aria-selected="true"]{border:2px solid transparent;color:#ffe9a0;background:${rfStone('#5e8274', 60, 90)};box-shadow:0 0 0 1px #0a0d0c,0 2px 0 1px #5a3d12;text-shadow:0 0 6px #ffb52e,0 1px 2px #000}
+${RF_H} [data-pro-pick-scroll] .grid>button{border:2px solid transparent;border-radius:12px;background:${rfStone('#5b4036', 10, 0, 'linear-gradient(#b3a299,#5a4840) border-box')};box-shadow:0 0 0 1px #0a0d0c,0 2px 0 1px #241815}
+${RF_H} [data-pro-pick-scroll] .grid>button:nth-child(3n+2){background-position:0 0,120px 80px,0 0,0 0}
+${RF_H} [data-pro-pick-scroll] .grid>button[aria-pressed="true"]{background:${rfStone('#7a5a48', 10, 0)};box-shadow:0 0 0 1px #0a0d0c,0 0 10px 1px #ffb52e99}
+${RF_H} [data-pro-pick-scroll] .grid>button>.rounded-full.w-14,${RF_H} [data-pro-pick-detail] .w-12.h-12{border:0;border-radius:50%;overflow:visible;background:url("images/disc-icons/stone-base.png") 50% 50%/116% no-repeat;box-shadow:0 0 0 1.5px #e0ad45}
+${RF_H} [data-pro-pick-scroll] .grid>button>.text-white{color:#fff6dc;font-size:10px;text-shadow:0 1px 2px #000}
+${RF_H} [data-pro-pick-scroll] .text-slate-400,${RF_H} [data-pro-pick-detail] :is(.text-slate-400,.text-slate-500){color:#cbb8a6}
+${RF_H} [data-pro-pick-detail] .bg-white\\/5{background:${RF_BROWN_POLISH};box-shadow:inset 0 1px 2px #000}
+${RF_H} [data-pro-pick-detail] :is(.text-indigo-200,.text-indigo-400){color:#ffd9a0}
+${RF_H} [data-pro-pick-detail] button{border:2px solid transparent;color:#fff6dc;background:${rfStone('#587568', 150, 40)};box-shadow:0 0 0 1px #0a0d0c,0 2px 0 1px #3b2a12;${RF_CARVE}}
+${RF_H} [data-pro-pick-detail] button[aria-pressed="true"]{color:#ffd96a}
+${RF_H} [data-pro-pick-detail] button.flex-1,${RF_H} [data-pro-party-next],${RF_H} [data-pro-party-done]{border:3px solid transparent;color:#2f1b02;background:${rfStone('#e2b048', 20, 70)};text-shadow:0 1px 0 #fff6;box-shadow:0 0 0 1.5px #0a0d0c,0 3px 0 1.5px #6b430f}
+${RF_H} :is([data-pro-pick-detail] button.flex-1,[data-pro-party-next],[data-pro-party-done]):disabled{border:0;opacity:1;color:#8d8580;background:#2e2826;box-shadow:inset 0 0 0 1px #4a403c;text-shadow:none}
+${RF_H} [data-pro-party-back]{border:2px solid transparent;color:#fff6dc;background:${rfStone('#587568', 150, 40)};box-shadow:0 0 0 1px #0a0d0c,0 3px 0 1px #3b2a12}
+/* ---- あきらめた・負けた: 光の消えた石の間 ---- */
+${RF_H} .mh-game-over-screen{background:radial-gradient(80% 40% at 50% 0,#6f7f8a4d,#0000 72%),linear-gradient(#0a0808b3,#050404e6),var(--rf-st,none) 0 0/240px,#1c1514!important}
+${RF_H} .mh-game-over-head>svg{box-sizing:border-box;width:76px;height:76px;padding:18px;border-radius:50%;color:#c9d2d6;background:url("images/disc-icons/stone-base.png") 50% 50%/116% no-repeat;box-shadow:0 0 0 2.5px #7d8a8f,0 5px 8px #000b}
+${RF_H} .mh-game-over-head .mh-end-skull{color:#ff8b78}
+${RF_H} .mh-game-over-head h2{font-style:normal;color:#dfe6e8;letter-spacing:.05em;text-shadow:0 -1.5px 1px #000,0 2px 3px #000}
+${RF_H} .mh-game-over-head>.rounded-3xl,${RF_H} .mh-game-over-head>.rounded-2xl{border:5px solid transparent;background:${RF_BROWN_POLISH} padding-box,linear-gradient(180deg,#ffffff38,#0000 40%,#0006) border-box,var(--rf-st,none) 0 0/240px border-box,linear-gradient(#7d7470,#7d7470) border-box;box-shadow:inset 0 0 0 1.5px #0a0d0c,0 0 0 1.5px #0a0d0c}
+${RF_H} .mh-game-over-screen .bg-black\\/30.rounded-2xl{border:3px solid transparent;background:linear-gradient(#171110F2,#1d1614F2) padding-box,linear-gradient(180deg,#ffffff30,#0000 40%,#0006) border-box,var(--rf-st,none) 0 0/240px border-box,linear-gradient(#7d7470,#7d7470) border-box}
+${rfLand(`R .mh-game-over-head>svg{width:36px;height:36px;padding:8px;margin-bottom:2px}R .mh-game-over-head h2{font-size:19px;line-height:1.1}R .mh-game-over-head .mh-end-score{margin-top:4px;margin-bottom:5px;padding:4px;border-width:3px}`, 520)}
+${RF_H} .mh-game-over-screen .text-indigo-300{color:#ffd96a}${RF_H} .mh-game-over-screen :is(.text-slate-500,.text-slate-400,.text-slate-600){color:#cbb8a6}
+@media(max-width:359px){${RF_H} [data-pro-pick-scroll] .grid>button{padding-inline:1px}${RF_H} [data-pro-pick-scroll] .grid>button>.text-white{font-size:9px;letter-spacing:-.06em}}
+@media(max-height:620px){${RF_H} .mh-game-over-head>svg{width:46px;height:46px;padding:10px}}
 /* ==== 小さい画面: 前に見えていた物が切れないように詰める ==== */
 @media(max-width:359px){${RF_H} :is(.mh-ph-step-now,.mh-ph-step-todo){padding:2px 4px!important;font-size:10px!important}${RF_H} .mh-ph-frame{border-width:2px!important}${RF_H} [data-ph-kind="ally"]>div:has(>.w-12){width:62px;height:62px}${RF_H} [data-ph-kind="ally"]>div>.w-12{width:58px;height:58px}${RF_H} .mh-ph-panel{border-width:3px!important}}
 @media(max-height:700px){${RF_H} .mh-ph-plate{padding:1px 10px;font-size:10px}}
