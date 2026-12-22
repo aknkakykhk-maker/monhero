@@ -294,14 +294,11 @@ const MASU_COLOR_REGION_HUES = {
     { hue: 2, sMin: 0.4, noEdgeGuard: true },
     { posBbox: [[0.0, 0.30, 0.30, 0.88], [0.70, 0.30, 1.0, 0.88]], noAAGuard: true, noEdgeGuard: true },
   ],
-  // エイキは承認済みマスク(EXACT_DYE_MASKS)が正本なので、ここは
-  // 「3レイヤーある」ことを既存経路へ知らせるための控え(ミーアと同じ形)。
-  // 染色①=髪+腹部のリボン・桜系装飾 / 染色②=刀身+足元オーラ / 染色③=鎧(足本体も③)
-  Eiki: [
-    { hue: 0, noAAGuard: true, noEdgeGuard: true },
-    { hue: 120, noAAGuard: true, noEdgeGuard: true },
-    { hue: 240, noAAGuard: true, noEdgeGuard: true },
-  ],
+  // エイキ(2026-12-22 社長「もっと細かく染色したほうが良さそう。マスク増やしていいよ」): 3部位から8部位へ。配信マスクが正本。
+  // ①髪 ②刀 ③兜と鎧 は前からの番号のまま。後ろに足した ④花と房(前は①) ⑤袖と衣(前は③) ⑥足元の水(前は②)は、
+  // 色が保存されていなければ前の部位の色を使う(MASU_COLOR_FALLBACK_REGION)ので、前に染めた子の見え方が急に変わらない。
+  // ⑦金のふち ⑧黒い布 は、色を選んだ人だけ染まる
+  Eiki: Array.from({ length: 8 }, (_, i) => ({ hue: i * 45, noAAGuard: true, noEdgeGuard: true })),
   // 剣士モッチーは承認済みマスク(EXACT_DYE_MASKS)が正本。ここは「5レイヤーある」ことを
   // 既存経路へ知らせるための控え(パンドラと同じ形)。本数が足りないと _exactDyeMaskRegion が
   // 返す③④に対応するマスクが無く、染色が丸ごと効かなくなるので必ず5要素にする。
@@ -1002,6 +999,7 @@ const _exactDyeMaskRegion = (pixels, offset) => {
   // 6部位より多い子のマスク(2026-12-19 フロリエルの変身後): 水色=⑥ 橙=⑦。5部位の子のマスクには無い色
   if (g > 200 && b > 200 && r < 80) return 5;
   if (r > 200 && g >= 96 && g <= 160 && b < 80) return 6;
+  if (b > 200 && g >= 96 && g <= 160 && r < 80) return 7; // 青緑より暗い青=⑧(2026-12-22 エイキの8部位)
   return -1;
 };
 // 部位マスクは1体ぶんで3枚のdataURLを持つので、際限なく溜めるとメモリを圧迫する
@@ -1452,7 +1450,8 @@ const _recolorInWorker = async (imgUrl, w, h, t, dye) => {
 // 染め直した絵の長い辺の上限(px)。書いていない子は元の絵の大きさのまま。
 // ミーア(2026-12-22): マスクを細かくした分(3部位で 1.1MB → 4.5MB)だけ重くならないように、染めた絵を1024×1536から768×1152にする。
 // 画面に出すときは768px(DYED_BAKE_MAX_SIDE)へ縮めて焼くので、見た目の細かさは変わらない。顔の切り取りも312pxぶん残る
-const RECOLOR_MAX_SIDE = Object.freeze({ Mia: 1152 });
+// エイキ(8部位): 1024×1218から、焼く大きさと同じ646×768へ
+const RECOLOR_MAX_SIDE = Object.freeze({ Mia: 1152, Eiki: 768 });
 const getRecoloredImage = (imgUrl, rawColorId, baseId, regionIdx) => {
   // 濃さ(@NN)は重ねるときの透明度で表現するので、染め直した画像そのものには影響しない。
   // ここで外しておかないと、濃さを変えるたびに同じ絵をもう一度作ってしまう
@@ -1507,7 +1506,10 @@ const getRecoloredImage = (imgUrl, rawColorId, baseId, regionIdx) => {
 // 引き継いで表示する。ライガーは耳・尻尾の先端(染色③)が未設定なら本体(染色①)の色に自動で
 // 追従するようにし、「染色①だけで耳まで含めた全身が染まる」→染色③は耳・尻尾だけを別の
 // アクセント色にしたいときだけ使う任意スロット、という運用にする
-const MASU_COLOR_FALLBACK_REGION = { Tiger: { 2: 0 } };
+const MASU_COLOR_FALLBACK_REGION = { Tiger: { 2: 0 }, Eiki: { 3: 0, 4: 2, 5: 1 } };
+// 引き継ぎのある部位で「引き継がずに元の絵の色のまま」を選んだ印。引き継ぎの計算のあとで「色なし」に読み替える
+const MASU_COLOR_KEEP = 'keep';
+const _colorOrNone = (c) => (c === MASU_COLOR_KEEP ? null : c);
 // 染め直した絵の置き場所の名前。濃さ(@NN)は絵に影響しないので名前へ含めない
 const _recoloredKey = (idx, colorId) => idx + '|' + splitColorAlpha(colorId).base;
 // 立ち絵が縦長(2:3〜5:6)のモンスター(ユグドラシル以降の新しい子も含む。2026-10-07に追加。メロディー・クロミーは本体登録後に効く)。一覧やアイコンの丸枠は正方形なので、既定の object-cover だと
@@ -1770,7 +1772,7 @@ const _dyedColorsOf = (baseId, masuColors, src) => {
   const rawColors = (src !== undefined ? _dyeColorsForArt(baseId, src, masuColors) : masuColors) || [];
   const hues = MASU_COLOR_REGION_HUES[baseId];
   const fallbackMap = MASU_COLOR_FALLBACK_REGION[baseId];
-  return (fallbackMap && hues) ? hues.map((_, idx) => rawColors[idx] || (fallbackMap[idx] !== undefined ? rawColors[fallbackMap[idx]] : rawColors[idx])) : rawColors;
+  return (fallbackMap && hues) ? hues.map((_, idx) => _colorOrNone(rawColors[idx] || (fallbackMap[idx] !== undefined ? rawColors[fallbackMap[idx]] : rawColors[idx]))) : rawColors;
 };
 // 焼きの材料(部位ごとの染め絵+マスク+濃さ)と、焼きの控えの名前をそろえる。DyedMonsterImage と先読みで共有する。
 //   そろっていない(マスク待ち・染め絵待ち)ときは key が空になる
@@ -2104,7 +2106,7 @@ const _bakeDyedMonsterCanvasRaw = async ({ baseId, src, masuColors, loadedBase }
     const hues = MASU_COLOR_REGION_HUES[baseId];
     const rawColors = _dyeColorsForArt(baseId, src, masuColors) || [];
     const fallbackMap = MASU_COLOR_FALLBACK_REGION[baseId];
-    const colors = (fallbackMap && hues) ? hues.map((_, idx) => rawColors[idx] || (fallbackMap[idx] !== undefined ? rawColors[fallbackMap[idx]] : rawColors[idx])) : rawColors;
+    const colors = (fallbackMap && hues) ? hues.map((_, idx) => _colorOrNone(rawColors[idx] || (fallbackMap[idx] !== undefined ? rawColors[fallbackMap[idx]] : rawColors[idx]))) : rawColors;
     const base = await _loadArtImage(src);
     if (!base) return null;
     const out = document.createElement('canvas');
@@ -2206,6 +2208,10 @@ const DyeTabbedSheet = ({ baseId, src, name, colors, onChange, onCustom, title, 
   const [region, setRegion] = useState(0);
   const regionCount = dyeRegionCountForArt(baseId, src);
   const current = Math.min(region, Math.max(0, regionCount - 1));
+  // 部位の名前(助手のマスモンの表と共用)。タブに書くのは、部位が7つ以上で名前がどれも4字までのとき(2段・1つ70px前後に収まる)
+  const partRows = typeof ASSISTANT_MASMON_DYE_PARTS !== 'undefined' ? ASSISTANT_MASMON_DYE_PARTS[baseId] : null;
+  const partNames = Array.isArray(partRows) && partRows.length === regionCount && !isMonsterBeforeArt(baseId, src) ? partRows.map((x) => x[0]) : null;
+  const tabNames = !!partNames && regionCount > 6 && partNames.every((n) => n.length <= 4);
   const showForm = !!(onFormChange && monsterHasBeforeForm(baseId) && typeof SegSwitch === 'function');
   // 変身前の絵を出すときは、その色を変身前の色として付けて渡す(染めの部品は変身前の絵に付けてある色だけを使う)
   const stageColors = isMonsterBeforeArt(baseId, src) ? withMonsterBeforeColors([], colors) : colors;
@@ -2234,16 +2240,18 @@ const DyeTabbedSheet = ({ baseId, src, name, colors, onChange, onCustom, title, 
           // 7つ以上は4つずつ2段にする(1つの幅を56px近く残すため。ui-rules の「6つ以上は2段」)
           <div data-dye-tabs role="tablist" aria-label="染める部位" className={regionCount > 6 ? 'grid grid-cols-4 gap-1 shrink-0' : 'flex gap-1 shrink-0'}>
             {Array.from({ length: regionCount }, (_, i) => (
-              <button key={i} type="button" role="tab" aria-selected={current === i} aria-label={`染色${DYE_REGION_LABELS[i] || i + 1}`} onClick={() => setRegion(i)}
+              <button key={i} type="button" role="tab" aria-selected={current === i} aria-label={`染色${DYE_REGION_LABELS[i] || i + 1}${partNames ? ` ${partNames[i]}` : ''}`} onClick={() => setRegion(i)}
                 className={`flex-1 min-w-0 min-h-[44px] rounded-xl border font-black text-[15px] flex items-center justify-center gap-1 active:scale-95 ${current === i ? 'bg-fuchsia-600 border-fuchsia-300 text-white' : 'bg-slate-800 border-white/10 text-fuchsia-200'}`}>
-                <span>{DYE_REGION_LABELS[i] || i + 1}</span>
-                {colors[i] && <span data-dye-tab-swatch className="inline-block w-2.5 h-2.5 shrink-0 rounded-full border border-white/50" style={{ background: getColorSwatchHex(colors[i]) }}/>}
+                {tabNames
+                  ? <span className="min-w-0 flex flex-col items-center leading-tight"><span className="text-[13px]">{DYE_REGION_LABELS[i] || i + 1}</span><span className="text-[11px] whitespace-nowrap">{partNames[i]}</span></span>
+                  : <span>{DYE_REGION_LABELS[i] || i + 1}</span>}
+                {colors[i] && colors[i] !== MASU_COLOR_KEEP && <span data-dye-tab-swatch className="inline-block w-2.5 h-2.5 shrink-0 rounded-full border border-white/50" style={{ background: getColorSwatchHex(colors[i]) }}/>}
               </button>
             ))}
           </div>
         )}
         <div className="flex-1 min-h-0 overflow-y-auto mh-scroll">
-          <DyeRegionColorControls baseId={baseId} count={regionCount} colors={colors} onChange={onChange} onCustom={onCustom} only={current} big/>
+          <DyeRegionColorControls baseId={baseId} count={regionCount} colors={colors} onChange={onChange} onCustom={onCustom} only={current} big names={partNames}/>
         </div>
         </div>
         </div>
@@ -2260,17 +2268,18 @@ const DyeRegionColorControls = ({ baseId, colors, onChange, onCustom, only = nul
   const regionLabels = DYE_REGION_LABELS;
   // 選択中のふちの色。モンサクでは「選択中=黄色ふち」の約束にそろえるため tone='yellow' を渡す(周回点検 第2回 低-7)
   const selCls = tone === 'yellow' ? 'border-yellow-300 ring-2 ring-yellow-300' : 'border-fuchsia-400 ring-2 ring-fuchsia-400';
-  return <div className="space-y-2">{Array.from({length:regionCount},(_,i)=>i).filter(i=>only==null||i===only).map((idx)=>(
+  return <div className="space-y-2">{Array.from({length:regionCount},(_,i)=>i).filter(i=>only==null||i===only).map((idx)=>{ const from=(MASU_COLOR_FALLBACK_REGION[baseId]||{})[idx]; return (
     <div key={idx} className="bg-black/30 rounded-xl p-2 border border-white/5">
       <div className={names?'text-[12px] text-fuchsia-200 font-black mb-1':'text-[8px] text-fuchsia-300 font-black uppercase mb-1'}>{names&&names[idx]?`${regionLabels[idx]||idx+1} ${names[idx]}`:regionCount>1?`染色${regionLabels[idx]||idx+1}`:'染色'}</div>
       <div className={big?'grid grid-cols-5 gap-1 [&>button]:min-h-[48px] [&>button>span:last-child]:text-[10px] [&>button>span:first-child]:w-5 [&>button>span:first-child]:h-5':'grid grid-cols-6 gap-0.5'}>
-        <button onClick={()=>onChange(idx,null)} className={`flex flex-col items-center gap-0.5 bg-black/40 border rounded-lg py-1 active:scale-95 ${!colors[idx]?selCls:'border-white/10'}`}><span className="w-3.5 h-3.5 rounded-full border border-white/20 flex items-center justify-center" style={{background:'conic-gradient(#ef4444,#eab308,#22c55e,#3b82f6,#ef4444)'}}><RotateCcw size={7}/></span><span className="text-[5.5px] font-black">元の色</span></button>
+        <button onClick={()=>onChange(idx,null)} className={`flex flex-col items-center gap-0.5 bg-black/40 border rounded-lg py-1 active:scale-95 ${!colors[idx]?selCls:'border-white/10'}`}><span className="w-3.5 h-3.5 rounded-full border border-white/20 flex items-center justify-center" style={{background:'conic-gradient(#ef4444,#eab308,#22c55e,#3b82f6,#ef4444)'}}><RotateCcw size={7}/></span><span className="text-[5.5px] font-black">{from!==undefined?`${regionLabels[from]}と同じ`:'元の色'}</span></button>
+        {from!==undefined&&<button onClick={()=>onChange(idx,MASU_COLOR_KEEP)} className={`flex flex-col items-center gap-0.5 bg-black/40 border rounded-lg py-1 active:scale-95 ${colors[idx]===MASU_COLOR_KEEP?selCls:'border-white/10'}`}><span className="w-3.5 h-3.5 rounded-full border border-white/20 flex items-center justify-center" style={{background:'conic-gradient(#ef4444,#eab308,#22c55e,#3b82f6,#ef4444)'}}><RotateCcw size={7}/></span><span className="text-[5.5px] font-black">元の色</span></button>}
         {/* 色を選び直しても濃さは引き継ぐ(色だけ変えたいときに毎回つまみを直さなくてよいように) */}
         {Object.keys(MASU_COLOR_TARGET).map(colorId=><button key={colorId} onClick={()=>onChange(idx,withColorAlpha(colorId,colorAlphaOf(colors[idx])))} className={`flex flex-col items-center gap-0.5 bg-black/40 border rounded-lg py-1 active:scale-95 ${splitColorAlpha(colors[idx]).base===colorId?selCls:'border-white/10'}`}><span className="w-3.5 h-3.5 rounded-full border border-white/20" style={{backgroundColor:MASU_COLOR_SWATCH[colorId]}}/><span className="text-[5.5px] font-black">{MASU_COLOR_LABELS[colorId]}</span></button>)}
         <button onClick={()=>onCustom(idx)} className={`flex flex-col items-center gap-0.5 bg-black/40 border rounded-lg py-1 active:scale-95 ${_parseCustomColorId(colors[idx])?selCls:'border-white/10'}`}><span className="w-3.5 h-3.5 rounded-full border border-white/20" style={{background:_parseCustomColorId(colors[idx])?getColorSwatchHex(colors[idx]):'conic-gradient(#ef4444,#eab308,#22c55e,#06b6d4,#3b82f6,#d946ef,#ef4444)'}}/><span className="text-[5.5px] font-black">カスタム</span></button>
       </div>
       {/* 濃さ(透過率)。色を選んでいる部位にだけ出す。「元の色」には濃さの意味が無いため */}
-      {colors[idx]&&<div className="mt-1.5 flex items-center gap-2">
+      {colors[idx]&&colors[idx]!==MASU_COLOR_KEEP&&<div className="mt-1.5 flex items-center gap-2">
         <span className="text-[8px] font-black text-slate-300 shrink-0">濃さ</span>
         <input type="range" min={MASU_COLOR_ALPHA_MIN} max={MASU_COLOR_ALPHA_MAX} step={5} value={colorAlphaOf(colors[idx])}
           onChange={e=>onChange(idx,withColorAlpha(colors[idx],e.target.value))}
@@ -2280,7 +2289,7 @@ const DyeRegionColorControls = ({ baseId, colors, onChange, onCustom, only = nul
       {/* 濃さも1ずつ動かせる(2026-10-27 社長。表の「濃さ100%」などにぴったり合わせるため)。押しっぱなしで続けて動く */}
       {/* 並びはカスタム色の「−」「+」と同じ全幅(左に「−」・中央に数字・右に「+」)。右寄せ(justify-end)にすると左が大きく空く。
           字の中央寄せは flex で明示する(.msx のボタン初期化 text-align:inherit に負けて「−」「+」が左端へ寄るため) */}
-      {colors[idx]&&<div data-dye-alpha-steppers className="mt-1 flex items-center gap-1.5">
+      {colors[idx]&&colors[idx]!==MASU_COLOR_KEEP&&<div data-dye-alpha-steppers className="mt-1 flex items-center gap-1.5">
         <RepeatStepButton data-dye-alpha-step="down" aria-label={`染色${regionLabels[idx]||idx+1}の濃さを1下げる`} disabled={colorAlphaOf(colors[idx])<=MASU_COLOR_ALPHA_MIN}
           onStep={()=>onChange(idx,withColorAlpha(colors[idx],colorAlphaOf(colors[idx])-1))}
           className="min-h-[36px] w-11 shrink-0 touch-none select-none rounded-lg border border-white/15 bg-slate-800 text-[15px] font-black text-white flex items-center justify-center active:scale-95 disabled:opacity-30">−</RepeatStepButton>
@@ -2290,7 +2299,7 @@ const DyeRegionColorControls = ({ baseId, colors, onChange, onCustom, only = nul
           className="min-h-[36px] w-11 shrink-0 touch-none select-none rounded-lg border border-white/15 bg-slate-800 text-[15px] font-black text-white flex items-center justify-center active:scale-95 disabled:opacity-30">+</RepeatStepButton>
       </div>}
     </div>
-  ))}</div>;
+  );})}</div>;
 };
 // マスモンの全身表示は画面ごとにiconUrlへ切り替えず、通常表示と同じ立ち絵を使う。
 // iconUrlしか持たない旧データも従来どおり表示できるようフォールバックは残す。

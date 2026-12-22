@@ -11063,7 +11063,7 @@ function MonsterHeroGame() {
   // form==='before': 変身前の姿の5色(colorsBefore)だけを書く。変身後の色(colors・旧 color)には触れない(2026-12-19 フロリエル)
   const useDyeItem = (masuId, colors, form = 'after') => {
     if ((ownedItems.dye_mock || 0) <= 0) return;
-    const cleaned = (colors || []).map(c => (c && _resolveColorTarget(c)) ? c : null);
+    const cleaned = (colors || []).map(c => (c && (c === MASU_COLOR_KEEP || _resolveColorTarget(c))) ? c : null);
     if (!cleaned.some(Boolean)) return;
     setMasuMons(prev => {
       const next = prev.map(m => m.id !== masuId ? m
