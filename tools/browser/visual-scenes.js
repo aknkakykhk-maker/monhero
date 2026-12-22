@@ -362,7 +362,7 @@ const scrollListBottom = async (s) => {
 const SCENES = [
   // ---- HOME まわり ----
   { id: 'home', area: 'HOME', name: 'HOME', go: async () => true },
-  { id: 'home-changelog', area: 'HOME', name: '更新履歴', go: via([/^更新履歴$/], { keepLast: true }) },
+  { id: 'home-changelog', area: 'HOME', name: '更新履歴', go: via([/^(更新履歴|お知らせ)$/], { keepLast: true }) },
   // 2026-11-24 r1119-155 案A: メニューは無くなり、吹き出しを押すとすぐおしゃべり。この場面は吹き出しの角の「?」が見える HOME のまま撮る
   // 新しい HOME(#7958)は助手のコメントを隠した形で始まることがあるので、出してから撮る
   { id: 'home-assistant-menu', area: 'HOME', name: '助手の吹き出しと「?」(HOME)', go: async (s) => { await showHomeComment(s); return true; } },

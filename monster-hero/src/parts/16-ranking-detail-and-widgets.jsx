@@ -354,9 +354,13 @@ const HomeWalkingMasumon = ({ masu, base, masuColors, index = 0, count = 1 }) =>
     if (document.visibilityState !== 'hidden') scheduleWalk();
     return () => { mountedRef.current = false; clearMotionTimer(); document.removeEventListener('visibilitychange', onVisibilityChange); };
   }, [masu.id, index, count]);
+  // 新しいホームでは、染色していないモンスターを小さい版(短い辺192px)で出す。約55pxで出す絵に、1024四方の立ち絵をほどかない
+  const smallArt = typeof homeRefreshOn === 'function' && homeRefreshOn() && !(Array.isArray(masuColors) && masuColors.some(Boolean))
+    && !monsterArtScaleOf(masu.baseId, base.imgUrl, undefined, monsterArtFitStyle(masu.baseId, undefined)) // 大きさをそろえる倍率がある種(ミア・パンドラ)は、小さい版だと5%ほど縮むので元の絵のまま
+    && typeof MONSTER_THUMBS === 'object' && MONSTER_THUMBS ? MONSTER_THUMBS[masu.baseId] : '';
   return <div ref={selfRef} className={`mh-home-masumon ${motion.walking ? 'is-walking' : ''}`} style={{left:`${motion.x}%`,top:`${motion.y}%`,zIndex:Math.round(motion.y),transitionDuration:`${motion.duration}ms`}}>
     <div className="mh-home-masumon-bob" style={{transform:`scaleX(${motion.facing})`,isolation:'isolate'}}>
-      <DyedMonsterImage baseId={masu.baseId} src={base.imgUrl || base.iconUrl} alt="" masuColors={masuColors} draggable={false}/>
+      <DyedMonsterImage baseId={masu.baseId} src={smallArt || base.imgUrl || base.iconUrl} alt="" masuColors={masuColors} draggable={false}/>
       <SoulRankAura soulRankStage={masu.soulRankStage} className="is-home"/>
       <RebirthStars count={masu.rebirthCount} className="mh-home-masumon-stars"/>
     </div>

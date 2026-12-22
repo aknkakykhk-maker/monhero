@@ -1297,7 +1297,7 @@ function AssistantLifeQuickChip({ quickRun, onStop, onStart, land }) {
   }
   return null;
 }
-function AssistantLifeHouse({ metIds, onReplay, peerItems = null, onUseItem = null, bondLevelOf = null, furnItems = null, onGiveFurn = null, onGiveSolo = null, quickRun = null, onQuickRunStop = null, onQuickRunStart = null, quickRunStrip = null }) {
+function AssistantLifeHouse({ metIds, onReplay, peerItems = null, onUseItem = null, bondLevelOf = null, furnItems = null, onGiveFurn = null, onGiveSolo = null, quickRun = null, onQuickRunStop = null, onQuickRunStart = null, quickRunStrip = null, onHomeRefreshNavigate = null }) {
   const st = useAssistantLifeNow(metIds);
   const diary = useAssistantLifeDiary();
   const peerSt = (typeof useAssistantPeerState === 'function') ? useAssistantPeerState() : null;
@@ -1712,13 +1712,15 @@ function AssistantLifeHouse({ metIds, onReplay, peerItems = null, onUseItem = nu
     : tab === 'profile' && typeof AssistantLifeProfilePage === 'function' ? <>{uiV2 && typeof AssistantMasmonNoteBand === 'function' && <AssistantMasmonNoteBand land={land}/>}{/* 📒 育成ノートは紹介へ(r1119-075 ④・段12 でマスモンへ) */}<AssistantLifeProfilePage metIds={metIds} bondLevelOf={bondLevelOf} land={land} onMasmon={setMasmonId}/></> // 📖 紹介(56-assistant-life-profile.jsx)
     : tab === 'friends' ? (<div className="px-3 pb-3 pt-1">{uiV2 && typeof AssistantLifeRewardRoad === 'function' && <AssistantLifeRewardRoad ids={ids.filter(partnerOk)} peerSt={peerSt} nameOf={nameOf} onRoom={setRoomId}/>}{uiV2 && typeof AssistantLifeIntroduceCard === 'function' && <AssistantLifeIntroduceCard ids={ids.filter(partnerOk)} life={life}/>}{typeof AssistantPeerMap === 'function' && <AssistantPeerMap metIds={metIds} onReplay={(t) => playTalk(t, null)} peerItems={peerItems} onUseItem={onUseItem} v2={uiV2} onGivePair={canGive ? (pair) => openGive(pair) : null}/>}</div>)
     : itemsBody;
+  const showSharedHomeNav = typeof onHomeRefreshNavigate === 'function' && tab === 'house' && !roomId && !scene && !dailyScene &&
+    !intro && !give && !boardOpen && !callPicker && !giftOpen && !masmonId && !guideOpen;
   return (
     <div className="mhl-root" style={{ zIndex: 9000 }} data-assistant-life-screen data-assistant-life-look={look} data-assistant-life-land={land ? '1' : '0'}>
       <AssistantLifeHouseStyle/>
       {typeof AssistantLifeRelStyle === 'function' && <AssistantLifeRelStyle/>}
       {typeof AssistantLifePlanHost === 'function' && <AssistantLifePlanHost ids={ids} land={land}/>}
       {typeof AssistantLifeFindCard === 'function' && <div style={{ position: 'fixed', left: 0, right: 0, bottom: 'calc(78px + env(safe-area-inset-bottom))', zIndex: 9100, pointerEvents: 'none' }}><div style={{ pointerEvents: 'auto', maxWidth: 480, margin: '0 auto' }}><AssistantLifeFindCard/></div></div>}
-      <div className="mhl-page" style={{ maxWidth: land || tab === 'where' || typedHouse || typedFriends || typedVisit || typedMasmon ? 'none' : 480 }}>
+      <div className="mhl-page" data-home-refresh-life={showSharedHomeNav ? '' : undefined} style={{ maxWidth: land || tab === 'where' || typedHouse || typedFriends || typedVisit || typedMasmon ? 'none' : 480 }}>
         <div className={`mhl-sky t-${look}`}/>
         <div className="mhl-wood" style={{ backgroundImage: `url(${ASSISTANT_LIFE_VIEW[look][1]})` }}/>
         {/* 📋 居場所: HOME の画面そのものを地図に(画面いっぱい・56-assistant-life-map.jsx)。下に今までの一覧・見出し・アイコンの列 */}
@@ -1816,6 +1818,11 @@ function AssistantLifeHouse({ metIds, onReplay, peerItems = null, onUseItem = nu
             <div className="door" style={{ left: 0, animation: `mhlDoorL ${intro === 'long' ? '.5s' : '.35s'} ease-in ${intro === 'long' ? '.35s' : '0s'} both` }}/>
             <div className="door" style={{ right: 0, animation: `mhlDoorR ${intro === 'long' ? '.5s' : '.35s'} ease-in ${intro === 'long' ? '.35s' : '0s'} both` }}/>
           </button>)}
+        {/* 背の低い画面(横・小さい縦)では、家のタブと2段になって中の字が切れるので、共通タブは出さない(左上の「戻る」で HOME へ) */}
+        {showSharedHomeNav && <>
+          <style>{`.mhl-page[data-home-refresh-life]{--mhl-shared-nav:58px;padding-bottom:calc(var(--mhl-shared-nav) + var(--mh-sa-bottom,0px))}.mhl-page[data-home-refresh-life]>.alu{bottom:calc(var(--mhl-shared-nav) + var(--mh-sa-bottom,0px));--alu-sab:0px}.mhl-page>.mhl-shared-home-nav{position:absolute;inset:auto 0 0;z-index:12;padding-bottom:calc(1px + var(--mh-sa-bottom,0px))}@media(max-width:355px),(orientation:landscape) and (max-height:450px){.mhl-page[data-home-refresh-life]{--mhl-shared-nav:50px}}@media(max-height:600px){.mhl-page[data-home-refresh-life]{padding-bottom:0}.mhl-page[data-home-refresh-life]>.alu{bottom:0;--alu-sab:var(--mh-sa-bottom,0px)}.mhl-page>.mhl-shared-home-nav{display:none}}`}</style>
+          <HomeRefreshNav active="life" className="mhl-shared-home-nav" onNavigate={onHomeRefreshNavigate}/>
+        </>}
       </div>
       {give && <AssistantLifeGiftSheet give={give} setGive={setGive} life={life} peerSt={peerSt} haveOf={haveOf} nameOf={nameOf} onGive={doGive}/>}
     </div>);
@@ -1972,6 +1979,9 @@ function AssistantLifeHomeFacesV2({ metIds }) {
         if (!el || !el.offsetParent) continue;
         const r = rectOf(el);
         o[k] = { x: r.left, y: r.top, w: r.width, h: r.height, right: r.left + r.width / 2 > vw / 2 };
+        // HOME の看板・横長の入口・下の共通タブは、印の置き場(data-home-face-spot)を自分で持つ。絵や字にかけないため(2026-12-22 ホーム刷新)
+        const mark = el.querySelector('[data-home-face-spot]');
+        if (mark) { const mr = rectOf(mark); if (mr.width) o[k].a = { x: mr.left, y: mr.top, w: mr.width, h: mr.height }; }
         // 下の段の丸いボタン(絵が丸く、札の左右があいている)は、顔を絵の横の空きへ出すので、絵の位置も測る(2026-11-29 社長「下のボタンは小さいから右とか左があいてる」)
         const pic = el.closest('.mh-home-dock-bottom') ? el.querySelector('.mh-home-dock-pic') : null;
         if (pic) { const pr = rectOf(pic); o[k].p = { left: pr.left, right: pr.left + pr.width, top: pr.top, h: pr.height }; }
@@ -2033,6 +2043,20 @@ function AssistantLifeHomeFacesV2({ metIds }) {
         //   丸はいつも 20px(顔の絵 12px)にし、空きが足りないぶんだけ絵のふちにかける(かけるのは最大 10px・外へ出るのは前の 16px の丸と同じ 10px まで)
         return { ...r.p, gap: Math.min(gap, Math.max(-10, room - 18)), side, size: 20 };
       })();
+      // 置き場がある入口: 3人までは小さい顔を重ねて全員、4人以上は人数だけ(「+5」)。絵の外(入口の上のふち)に出す
+      if (r.a) {
+        const few = list.length <= 3, w = few ? 22 + (list.length - 1) * 14 : 26, h = few ? 22 : 18;
+        const aNames = list.map(id => { const who = assistantById(id); return who ? who.name : id; }).join('・');
+        return (
+          <div key={f} data-assistant-life-home-faces={f} data-assistant-life-home-faces-ids={list.join(',')} className="pointer-events-none fixed" style={{ zIndex: 40, left: r.a.x + r.a.w - w, top: r.a.y, width: w, height: h }}>
+            <span role="img" data-assistant-life-home-badge={f} aria-label={`${aNames}がいます`} className="pointer-events-none block">
+              <span data-assistant-life-home-dot data-assistant-life-home-dot-who={list[0]} data-assistant-life-home-dot-count={list.length} aria-hidden="true" className="block">
+                {few ? <span className="flex">{list.map((id, i) => { const who = assistantById(id); if (!who) return null; return <span key={id} data-assistant-life-home-dot-face={id} className="block shrink-0 overflow-hidden rounded-full border-2 border-white bg-slate-900" style={{ width: 22, height: 22, marginLeft: i ? -8 : 0 }}><AssistantFace who={who} size={18} accent={who.accent}/></span>; })}</span>
+                  : <span data-assistant-life-home-dot-extra={list.length} className="block rounded-full bg-slate-100 text-center font-black text-slate-900" style={{ width: w, height: h, fontSize: 11, lineHeight: '18px' }}>+{list.length}</span>}
+              </span>
+            </span>
+          </div>);
+      }
       if (sp) {
         const gap = sp.gap, sfs = sp.size, sstep = Math.round(sfs * 0.65);
         const toRight = sp.side === 'right';
@@ -2076,7 +2100,7 @@ function AssistantLifeHomeFacesV2({ metIds }) {
             {extra > 0 && <span data-assistant-life-home-faces-extra={extra} className="shrink-0 rounded-full bg-slate-100 px-1 font-black text-slate-900 shadow" style={{ marginLeft: 2, fontSize: 9, lineHeight: '14px' }}>+{extra}</span>}</span>
           </span>
         </div>); })}
-    {rects.card && cardUp && <span data-assistant-life-home-card-up className="pointer-events-none fixed rounded-full bg-amber-300 font-black text-slate-950 shadow" style={{ zIndex: 40, left: rects.card.x + 4, top: rects.card.y + 4, fontSize: 11, lineHeight: 1.35, padding: '2px 7px', border: '1px solid #fff3c4' }}>UP</span>}
+    {rects.card && cardUp && <span data-assistant-life-home-card-up className="pointer-events-none fixed rounded-full bg-amber-300 font-black text-slate-950 shadow" style={{ zIndex: 40, left: rects.card.a ? rects.card.a.x + rects.card.a.w - 36 - ((by.card || []).length <= 3 ? 22 + ((by.card || []).length - 1) * 14 : 26) : rects.card.x + 4, top: rects.card.a ? rects.card.a.y - 1 : rects.card.y + 4, fontSize: 11, lineHeight: 1.35, padding: '2px 7px', border: '1px solid #fff3c4' }}>UP</span>}
     {rects.life && typeof AssistantLifeFriendHomeBadge === 'function' && <AssistantLifeFriendHomeBadge rect={rects.life} dockTop={rects.__dockTop}/>}
   </>);
 }
