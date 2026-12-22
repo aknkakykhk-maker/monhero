@@ -7,7 +7,7 @@ const RefreshSoulAura = ({ stage, className = '' }) => {
   useEffect(() => {
     if (!ref.current) return undefined;
     const seed = Math.random();
-    return soulAuraMount(ref.current, { stage, seed, still, size: big ? 320 : 232, px: big ? 480 : 240, sparks: big || /is-battle/.test(className) });
+    return soulAuraMount(ref.current, { stage, seed, still, px: big ? 480 : /is-(small|home|battle)/.test(className) ? 240 : 300, sparks: big || /is-battle/.test(className) });
   }, [stage, big, still]);
   return <span className={`mh-soul-aura is-stage-${stage} ${className}`} aria-hidden="true"><canvas ref={ref}/></span>;
 };
@@ -38,8 +38,7 @@ const RefreshDiscRite = ({ masu, base, onClose, born = null, again = false }) =>
     Promise.all([riteDiscMount(el, { W: el.offsetWidth, H: el.offsetHeight, tier, top: parseFloat(getComputedStyle(el).paddingTop) || 0 }), ...[...el.querySelectorAll('img')].map((i) => i.decode().catch(() => {}))]).then(([made]) => {
       if (gone) { made.free(); return; }
       fx = made; el.setAttribute('data-ready', '1'); if (jump) { fx.render(fx.T.end); finish(); return; }
-      const { up, burst } = fx.T;
-      quiet = riteSounds([[120, 'audio/se-raid-charge.mp3'], [Math.max(0, up - 1150), 'audio/se-ms-big-rise.mp3', up + 90], [burst, 'audio/se-raid-boom.mp3'], [burst, 'audio/se-ms-magic-l.mp3']]);
+      quiet = riteSounds([[0, tier === 2 ? 'audio/se-rt-disc-rare.mp3' : 'audio/se-rt-disc.mp3']]);
       const step = (now) => { if (!start) start = now; const t = now - start; fx.render(t); if (t >= fx.T.end) finish(); if (t < fx.rest) raf = requestAnimationFrame(step); };
       raf = requestAnimationFrame(step);
     }).catch(() => { if (gone) return; el.setAttribute('data-ready', 'plain'); finish(); }); // 描けない端末は、結果の札だけを出す
@@ -75,22 +74,30 @@ const riteHold = (close, ms) => {
 };
 
 // 合体・限界突破・超越・魂格進化・転生の演出。1回押すと最後の形へ飛び、もう1回押すと閉じる
+// 儀式ごとに作った音を、始まりの 0ms に1本だけ鳴らす(山の時刻は音の中に入っている = 43-rite-engine.jsx の riteTimes に合わせて作った。時刻を変えたら音も作り直す)
 const RITE_SOUNDS = {
-  fusion: (b) => [[250, 'audio/se-bt-magic-cast.mp3'], [b, 'audio/se-ms-magic-l.mp3'], [b, 'audio/se-raid-boom.mp3']],
-  rebirth: (b) => [[Math.max(0, b - 780), 'audio/se-ms-cut-rise.mp3', b], [b, 'audio/se-ms-strike-l.mp3'], [b + 60, 'audio/se-bt-holy-hit.mp3']],
-  transcend: (b) => [[500, 'audio/se-ms-strike-s.mp3'], [1110, 'audio/se-ms-strike-l.mp3'], [1110, 'audio/se-raid-punch.mp3'], [1740, 'audio/se-raid-boom.mp3'], [1740, 'audio/se-ms-strike-l.mp3'], [b, 'audio/se-raid-boom-big.mp3'], [b, 'audio/se-ms-magic-l.mp3'], [b + 380, 'audio/se-ms-strike-l.mp3'], [b + 610, 'audio/se-raid-gong.mp3']],
-  soul: (b, stage) => [[Math.max(0, b - 1500), 'audio/se-ms-big-rise.mp3', b - 220], [b, 'audio/se-raid-boom-big.mp3'], [b, 'audio/se-ms-fire.mp3'], ...(stage >= 3 ? [[b + 380, 'audio/se-ms-magic-l.mp3']] : []), ...(stage === 5 ? [[b + 1050, 'audio/se-bt-holy-hit.mp3'], [b + 1500, 'audio/se-ms-fanfare.mp3']] : [])],
-  offering: (b) => [[60, 'audio/se-ms-magic-s.mp3'], [330, 'audio/se-ms-magic-s.mp3'], [Math.max(0, b - 900), 'audio/se-ms-big-rise.mp3', b], [b, 'audio/se-ms-magic-l.mp3'], [b, 'audio/se-bt-holy-hit.mp3']],
-  donation: () => [[60, 'audio/se-xmas-love-shimmer.mp3'], [1080, 'audio/se-ms-magic-s.mp3']],
-  reincarnate: (b) => [[Math.max(0, b - 1150), 'audio/se-ms-big-rise.mp3', b - 60], [b, 'audio/se-ms-magic-l.mp3'], [b, 'audio/se-raid-boom.mp3']],
+  fusion: () => [[0, 'audio/se-rt-fusion.mp3']],
+  rebirth: () => [[0, 'audio/se-rt-limit.mp3']],
+  transcend: () => [[0, 'audio/se-rt-transcend.mp3']],
+  // Ⅴの音は社長の返事待ち(それまでは前の音の組み合わせ)
+  soul: (b, stage) => (stage < 5 ? [[0, `audio/se-rt-soul${stage}.mp3`]] : [[Math.max(0, b - 1500), 'audio/se-ms-big-rise.mp3', b - 220], [b, 'audio/se-raid-boom-big.mp3'], [b, 'audio/se-ms-fire.mp3'], [b + 380, 'audio/se-ms-magic-l.mp3'], [b + 1050, 'audio/se-bt-holy-hit.mp3'], [b + 1500, 'audio/se-ms-fanfare.mp3']]),
+  offering: () => [[0, 'audio/se-rt-offering.mp3']],
+  donation: () => [[0, 'audio/se-rt-donation.mp3']],
+  reincarnate: () => [[0, 'audio/se-rt-reincarnate.mp3']],
+};
+// 1本の音に山の時刻が入っているので、遅れて鳴ると絵とずれる。その儀式の画面にいる間に、使う音だけを先に読んでおく(soul = 次の段階)
+const riteWarmSounds = (screen, soul = 0) => {
+  const kind = { MASU_FUSION: 'fusion', MASU_DONATION: 'donation', MASU_OFFERING: 'offering', MASU_REBIRTH: 'rebirth', MASU_REINCARNATE: 'reincarnate', MASU_TRANSCENDENCE: 'transcend', MASU_SOUL_RANK: soul ? 'soul' : '' }[screen];
+  const list = /^MASU_REGENERATION/.test(screen) ? ['audio/se-rt-disc.mp3', 'audio/se-rt-disc-rare.mp3'] : kind ? RITE_SOUNDS[kind](2000, soul).map((x) => x[1]) : [];
+  if (typeof Audio_ !== 'undefined' && Audio_.preloadSE) list.forEach((src) => Audio_.preloadSE(src));
 };
 const RefreshRite = ({ kind, main, sub, from = 0, to = 0, word, star, title, badge, children, onClose, silent = false, bare = false, stays = false, tier = 0, count = 1 }) => {
   const host = useRef(null), skip = useRef(() => {}), [done, setDone] = useState(false);
   useEffect(() => {
-    const el = host.current; let fx = null, raf = 0, start = 0, gone = false, quiet = () => {}, jump = prefersReducedMotion(); const finish = () => setDone(true), cut = [], show = to > 0 ? { halo: 0, pillar: 0, crown: 0 } : null;
+    const el = host.current; let fx = null, raf = 0, start = 0, gone = false, quiet = () => {}, jump = prefersReducedMotion(); const finish = () => setDone(true), cut = [], show = to > 0 ? { rise: 0 } : null;
     skip.current = () => { jump = true; quiet(); if (!fx) return; cancelAnimationFrame(raf); fx.render(fx.T.end); finish(); };
     const result = el.querySelector('[data-rite="result"]'), wide = el.offsetWidth > el.offsetHeight;
-    for (const [n, s] of [['aura-from', from], ['aura-to', to]]) { const c = el.querySelector(`[data-rite="${n}"]>canvas`); if (c && s) cut.push(soulAuraMount(c, { show: n === 'aura-to' ? show : null, stage: s, size: 320, px: 480, sparks: true, still: prefersReducedMotion() })); }
+    for (const [n, s] of [['aura-from', from], ['aura-to', to]]) { const c = el.querySelector(`[data-rite="${n}"]>canvas`); if (c && s) cut.push(soulAuraMount(c, { show: n === 'aura-to' ? show : null, stage: s, px: 480, sparks: true, still: prefersReducedMotion() })); }
     riteDiscMount(el, { W: el.offsetWidth, H: el.offsetHeight, kind, stage: to, show, tier, count, bottom: wide ? 0 : bare ? 150 : Math.min(el.offsetHeight * .44, result.offsetHeight), top: parseFloat(getComputedStyle(el).paddingTop) || 0 }).then((made) => {
       if (gone) { made.free(); return; }
       fx = made; el.setAttribute('data-ready', '1'); if (jump) { if (kind !== 'fusion' && !bare && !stays) riteStay(4100); fx.render(fx.T.end); finish(); return; }

@@ -1,13 +1,10 @@
 // 全画面の一新 D組 = 神殿(2026-12-22)。入口・中の画面・儀式の演出・魂格オーラの見た目。印 html[data-mh-refresh] の端末だけに効く。
 // 42-refresh-stone.jsx の終わりで、ほかの決まりとまとめて head へ入れる。動きの中身は 43-rite-engine.jsx / 43-rite-fx.jsx
 const refreshDCss = () => `
-/* ---- 魂格オーラ: 1体1枚の canvas。箱の2.4倍の升を、箱の下の端が升の89%に来るように置く ---- */
-${RF_H} .mh-soul-aura{position:absolute;z-index:-1;left:-70%;top:-114%;width:240%;height:240%;display:block;pointer-events:none}
-${RF_H} .mh-soul-aura.is-small{left:-55%;top:-87%;width:210%;height:210%}
-${RF_H} .mh-soul-aura.is-battle{left:-46%;top:-49%;width:192%;height:192%}
+/* ---- 魂格オーラ: 1体1枚の canvas。--ah = 高さ(絵の箱に対して)・--ar = 縦横比。足もとが箱の下の端のすぐ下に来る。横長の札でも炎の形は変わらない ---- */
+${RF_H} .mh-soul-aura{--ah:176%;--ar:.72;position:absolute;z-index:-1;left:50%;translate:-50% 0;top:calc(104% - var(--ah)*.95);width:auto;aspect-ratio:var(--ar);height:var(--ah);display:block;pointer-events:none}
 /* バトルの枠: 名前の行は、いつもオーラより手前・濃い地の上 */
 ${RF_H} [data-mh-slot-name]:has(~* .mh-soul-aura){position:relative;z-index:40;background:#1a0d12e6}
-${RF_H} .mh-soul-aura.is-home{left:-51%;top:-79%;width:202%;height:202%}
 /* ---- 円盤石の部品(ほかの画面でも使う) ---- */
 ${RF_H} .mh-spin-disc{position:relative;margin:0 auto}${RF_H} .mh-spin-disc>canvas{position:absolute}${RF_H} .mh-spin-disc:not([data-ready])>canvas{visibility:hidden}
 ${RF_H} .mh-spin-disc-on{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
@@ -18,7 +15,6 @@ ${RF_H} .mh-enh-stage::after{content:"";position:absolute;inset:0;background:lin
 ${RF_H} .mh-enh-stage>canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}${RF_H} .mh-enh-front{z-index:3}
 ${RF_H} .mh-enh-mon{position:absolute;z-index:2;left:7%;bottom:11%;height:58%;aspect-ratio:1}
 ${RF_H} .mh-enh-mon :is(img,canvas){object-position:50% 100%}${RF_H} .mh-enh-lit{position:absolute;inset:0;opacity:0;filter:brightness(0) invert(1);pointer-events:none}
-${RF_H} .mh-soul-aura.is-enhance{left:-27%;top:-39%;width:154%;height:154%}
 ${RF_H} .mh-enh-info{position:absolute;z-index:4;right:12px;top:0;bottom:0;width:52%;display:flex;flex-direction:column;justify-content:center;gap:2px;text-align:right;font-weight:900}
 ${RF_H} .mh-enh-info h3{margin:0;font-size:16px;line-height:1.35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#fff3cf}
 ${RF_H} .mh-enh-info p{margin:0;font-size:11px;color:#d6e2da}
@@ -128,17 +124,17 @@ ${RF_H} .mh-enh-row.is-pulse{position:relative;overflow:hidden}${RF_H} .mh-enh-r
 @media(prefers-reduced-motion:reduce){${RF_H} .mh-enh-row.is-pulse::after{display:none}${RF_H} .mh-enh-row.is-pulse .mh-enh-value b{animation:none}}
 @media(max-width:359px){${RF_H} .mh-enh-row{grid-template-columns:44px minmax(0,1fr) 44px 38px 44px;gap:2px;padding-left:6px}${RF_H} .mh-enh-value b{font-size:13px}${RF_H} .mh-enh-value strong{font-size:16px}${RF_H} .mh-enh-label{font-size:11px}${RF_H} .mh-enh-power>b{font-size:24px}${RF_H} .mh-enh-foot{grid-template-columns:84px minmax(0,1fr)}}
 /* マスモンの詳細の窓: 炎と冠が窓の端で切れず、名前にもかからない大きさ・余白にする(窓そのものの形は 42-refresh-c) */
-${RF_H} [data-rfc-window]>div[data-mh-detail-head="soul"]:first-child{grid-template-columns:135px minmax(0,1fr);column-gap:27px;padding:34px 12px 12px}
+${RF_H} [data-rfc-window]>div[data-mh-detail-head="soul"]:first-child{grid-template-columns:135px minmax(0,1fr);column-gap:27px;padding:44px 12px 12px}
 ${RF_H} [data-rfc-window]>div[data-mh-detail-head="soul"]:first-child>div:first-child,${RF_H} [data-rfc-window]>div[data-mh-detail-head="soul"]:first-child>div:first-child>.rounded-full:first-child{width:116px;height:116px}
 ${RF_H} [data-rfc-window]>div[data-mh-detail-head="soul"]:first-child>div:first-child{margin-left:15px}
-${RF_H} [data-rfc-window]>div[data-mh-detail-head="soul"]:first-child .mh-soul-aura{scale:none;left:-22%;top:-29%;width:144%;height:144%}
-${RF_H} [data-rfc-window]>div[data-mh-detail-head="soul"]:first-child>div:last-child{margin-top:-20px}
+${RF_H} [data-rfc-window]>div[data-mh-detail-head="soul"]:first-child .mh-soul-aura{scale:none;--ah:160%;--ar:.79}
+${RF_H} [data-rfc-window]>div[data-mh-detail-head="soul"]:first-child>div:last-child{margin-top:-30px}
 @media(max-width:359px){${RF_H} [data-rfc-window]>div[data-mh-detail-head="soul"]:first-child{grid-template-columns:100px minmax(0,1fr);column-gap:20px;padding:30px 10px 9px}${RF_H} [data-rfc-window]>div[data-mh-detail-head="soul"]:first-child>div:first-child{margin-left:10px}${RF_H} [data-rfc-window]>div[data-mh-detail-head="soul"]:first-child>div:last-child{margin-top:0}${RF_H} [data-rfc-window]>div[data-mh-detail-head="soul"]:first-child>div:last-child>:first-child>div>:first-child{max-width:100%;margin-top:8px}${RF_H} [data-rfc-window]>div[data-mh-detail-head="soul"]:first-child>div:first-child,${RF_H} [data-rfc-window]>div[data-mh-detail-head="soul"]:first-child>div:first-child>.rounded-full:first-child{width:88px;height:88px}}
 /* Ⅳ・Ⅴは、札のまわりまで光が届く(札の影なので、隣の字は隠れない) */
 ${RF_H} .mh-mb-card:has(.mh-soul-aura.is-stage-4){box-shadow:0 0 0 1.5px #0a0d0c,0 4px 0 1.5px #1a2621,0 0 18px 4px #ff5a4866}
 ${RF_H} .mh-mb-card:has(.mh-soul-aura.is-stage-5){box-shadow:0 0 0 1.5px #0a0d0c,0 4px 0 1.5px #1a2621,-9px 0 18px 3px #ff8fd06e,9px 0 18px 3px #7ac8ff6e,0 0 26px 7px #ffe08a57}
 /* 一覧の札: いまの本番の炎(高さ約115px)より小さくせず、隣の札の字にかからない大きさ */
-${RF_H} .mh-mb-card .mh-soul-aura{left:-16%;top:-20%;width:132%;height:132%}
+${RF_H} .mh-mb-card .mh-soul-aura{--ah:136%;--ar:.87}
 ${RF_H} .mh-soul-aura>canvas{display:block;width:100%;height:100%}
 ${RF_H} .mh-soul-aura.is-ceremony{opacity:0;animation:mhReincarnationAura 4s cubic-bezier(.2,.75,.25,1) forwards}
 /* ---- 儀式の演出(全画面) ---- */
@@ -187,7 +183,7 @@ ${RF_H} .mh-temple-win button:last-child{border-width:3px;font-size:16px;color:#
 ${RF_H} .mh-rite :is([data-rite="mon"],[data-rite="sub"]){transform-origin:50% 48%}
 ${RF_H} .mh-rite div:is([data-rite="mon"],[data-rite="sub"]) :is(img,canvas){object-position:50% 100%!important}
 ${RF_H} .mh-rite :is([data-rite="aura-from"],[data-rite="aura-to"]){transform-origin:50% 80%;opacity:0}
-${RF_H} .mh-rite :is([data-rite="aura-from"],[data-rite="aura-to"])>canvas{position:absolute;left:-22%;top:-52%;width:144%;aspect-ratio:1}
+${RF_H} .mh-rite :is([data-rite="aura-from"],[data-rite="aura-to"])>canvas{position:absolute;left:-4%;top:-96%;width:108%;height:210%}${RF_H} .mh-rite [data-rite="aura-to"]>canvas{-webkit-mask-image:linear-gradient(#0000,#000 16%);mask-image:linear-gradient(#0000,#000 16%)}
 ${RF_H} .mh-rite [data-rite="star"]{font-size:64px;line-height:1;opacity:0;filter:drop-shadow(0 0 9px #ffb52e) drop-shadow(0 3px 0 #6b430f)}
 ${RF_H} .mh-rite [data-rite="star"]>*{width:60px!important;height:60px!important;font-size:64px!important;line-height:1!important}
 ${RF_H} .mh-rite [data-rite="word"]>span{display:inline-block}
