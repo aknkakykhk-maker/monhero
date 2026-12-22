@@ -41,7 +41,7 @@ const make = (nowIso) => {
     },
   };
   vm.createContext(ctx);
-  vm.runInContext(`${src}\nthis.o={story:{XMAS_STORY_CHAPTERS,XMAS_STORY_CAST,xmasStoryStatusOf,xmasStoryNormalize,xmasStoryCastAt,xmasStoryMarkSeen,xmasStoryMarkCleared},RAID_XMAS_EVENT,RAID_XMAS_SOURCES,RAID_XMAS_A_TIERS,RAID_XMAS_B_TIERS,RAID_XMAS_STORY_IDS,raidXmasWindowAt,raidXmasUseTry,raidXmasAddDamage,raidXmasLoadState,raidXmasSetDebug,raidXmasStoryCandidates,raidJackNormalizePending,sbSendRaidJackHit,RAID_XMAS_SKILL_NAMES,RAID_JACK_SKILL_NAMES,xmasBattleBonusRateAt,raidJackCollectDueRewards,raidXmasRewardRules,raidXmasGiftId,RAID_JACK_A_TIERS,RAID_XMAS_BATTLE_TIER_MULTS,RAID_XMAS_CHAIN,raidXmasIsChainEnemy,raidXmasBattleTierMult,raidXmasBattleDamageMult,raidXmasChainStep,raidXmasChainInitial};`, ctx);
+  vm.runInContext(`${src}\nthis.o={story:{XMAS_STORY_CHAPTERS,XMAS_STORY_CAST,xmasStoryStatusOf,xmasStoryNormalize,xmasStoryCastAt,xmasStoryMarkSeen,xmasStoryMarkCleared},RAID_XMAS_EVENT,RAID_XMAS_SOURCES,RAID_XMAS_A_TIERS,RAID_XMAS_B_TIERS,RAID_XMAS_STORY_IDS,raidXmasWindowAt,raidXmasUseTry,raidXmasFlushStoredPending,raidXmasAddDamage,raidXmasLoadState,raidXmasSetDebug,raidXmasStoryCandidates,raidJackNormalizePending,sbSendRaidJackHit,RAID_XMAS_SKILL_NAMES,RAID_JACK_SKILL_NAMES,xmasBattleBonusRateAt,raidJackCollectDueRewards,raidXmasRewardRules,raidXmasGiftId,RAID_JACK_A_TIERS,RAID_XMAS_BATTLE_TIER_MULTS,RAID_XMAS_CHAIN,raidXmasIsChainEnemy,raidXmasBattleTierMult,raidXmasBattleDamageMult,raidXmasChainStep,raidXmasChainInitial};`, ctx);
   return { o: ctx.o, calls, store, setResponder: (f) => { responder = f; } };
 };
 const OPEN = '2026-12-01T12:00:00+09:00';
@@ -114,6 +114,21 @@ const totalsBody = (a1) => JSON.stringify([{ kind: 'a', tier: 1, total_damage: a
     check('送る前に、再送待ちと倒した印が端末に残っている', !!atSend && atSend.pending.some((p) => p.hitId === 'rjkeep0001' && p.damage === 5000) && atSend.a.defeated.length === 1, JSON.stringify(atSend && atSend.pending));
     check('送れたら再送待ちから外す', r.outcome === 'sent' && t.store.mh_raid_xmas_v1.pending.length === 0);
     check('送っている間に変わった回数を巻き戻さない', t.store.mh_raid_xmas_v1.a.used === 2, String(t.store.mh_raid_xmas_v1.a.used));
+  }
+  // ③-3 再送が長引いている間に終わった戦いの1件は、再送が済んでも消えない(ミハリ2の指摘)
+  {
+    const t = make(OPEN);
+    const p = (id) => ({ hitId: id, kind: 'a', tier: 1, damage: 10, defeated: false, source: 'battle' });
+    t.store.mh_raid_xmas_v1 = { pending: [p('rjold00001'), p('rjold00002')] };
+    t.setResponder((url, init) => {
+      if (!(init && init.method === 'POST')) return { ok: true, status: 200, body: '[]' };
+      const id = JSON.parse(init.body).hit_id;
+      const s = t.store.mh_raid_xmas_v1; if (!s.pending.some((x) => x.hitId === 'rjnew00001')) s.pending = [...s.pending, p('rjnew00001')];
+      return id === 'rjold00002' ? { ok: false, status: 503, body: '' } : { ok: true, status: 201, body: '' };
+    });
+    const sent = await t.o.raidXmasFlushStoredPending('breeder-aaaa1111');
+    const left = t.store.mh_raid_xmas_v1.pending.map((x) => x.hitId).sort().join();
+    check('再送の間に足された1件と、送れなかった1件だけが残る', sent === 1 && left === 'rjnew00001,rjold00002', `${sent}件送れた・残り ${left}`);
   }
   // ④ card の再送待ち
   {

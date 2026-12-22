@@ -128,8 +128,7 @@ const raidXmasFlushStoredPending = async (breederId) => {
     const next = await raidJackFlushPending(state, breederId, RAID_XMAS_EVENT.id);
     if (next.pending.length !== before) {
       const latest = await raidXmasLoadState();
-      const left = new Set(next.pending.map((p) => p.hitId));
-      latest.pending = latest.pending.filter((p) => left.has(p.hitId));
+      latest.pending = raidJackPendingAfterFlush(state, next, latest);
       await raidXmasSaveState(latest);
     }
     return before - next.pending.length;

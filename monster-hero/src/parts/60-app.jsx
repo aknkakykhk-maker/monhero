@@ -19357,7 +19357,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
       // いまのライフ(最長4秒)を先に読み、まだ編成の画面にいるときだけ回数を使う
       const totals = key === 'a' ? await raidXmasFetchTotals() : null;
       if (left()) return;
-      const t = await raidXmasUseTry(key, nowMs);
+      const t = await raidXmasUseTry(key, Date.now());   // 待っている間に 4:00 をまたいでも、使う時の日で数える
       if (!t.ok) { lock.busy = false; setGameState('RAID_JACK'); return; }
       let startLife = null;
       let after = false;   // 最後の段階を倒したあと(共有ライフは無限・毎回いっぱいのライフから)
