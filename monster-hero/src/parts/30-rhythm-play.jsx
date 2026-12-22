@@ -3428,8 +3428,8 @@ if(canvasReady)RHYTHM_CANVAS_RENDERER.drawHits(travel.hitY);
 // 判定はここへ来る前に visitNote が済ませている。描くだけで、judgment・score・input には触らない
 // スライドの帯を GPU で描くか(作り替え B・デバッグの切り替え)。WebGL で帯の部品が作れたときだけ true
 const gpuBandNow=canvasReady&&RHYTHM_CANVAS_RENDERER.gpuBand;
-// low … 高さの変わるスライドの、地上の段の物だけを描く(見やすい視点)。1 面の下を通る低い所 / 2 床に敷く物
-const paintCanvasNote=(note,low=0)=>{
+// part … 高さの変わるスライドの一部だけを描く(見やすい視点。RHYTHM_CANVAS_RENDERER.splitsSlide)。1 床に着いている所 / 2 床に敷く影と台 / 3 坂
+const paintCanvasNote=(note,part=0)=>{
   const failedTrail=note.done&&note._rhythmFinalJudgment==='MISS'&&rhythmNoteHasBody(note)&&songTimeMs<rhythmReleaseTargetMs(note);
   const clearFlash=note.done&&Number.isFinite(note._rhythmClearAt)&&songTimeMs-note._rhythmClearAt<RHYTHM_CLEAR_FLASH_MS;
   // 取り終えたノーツは、弾ける演出が済んでからマスモンの絵を隠し、「片付け済み」の印を付ける。
@@ -3437,11 +3437,11 @@ const paintCanvasNote=(note,low=0)=>{
   // これが無いと取った瞬間に走査から外れ、絵が隠れずに判定ラインへ残った(2026-09-07・実機「canvas 版でマスモンが残る」)
   // 取り損ねた HOLD / SLIDE の残り(帯と終わりの棒)は、消さずに薄い灰色で帯の終わりまで流す(地上・空中・全難易度・ひとりもマルチも同じ)。
   // 2026-10-13 社長「消すなんてルール決めたことない」(10/13 午前の「約0.3秒で消す」は受け取り違いだったので戻した)。終わりを過ぎたら片付ける
-  if(note.done&&!failedTrail&&!clearFlash){note._rhythmCanvasSettled=true;return;}
+  if(note.done&&!failedTrail&&!clearFlash){if(!part)note._rhythmCanvasSettled=true;return;}
   const scrollNow=rhythmScrollPos(visualTime,note.scrollGroup);
   const progress=1-(rhythmScrollPos(note.timeMs,note.scrollGroup)-scrollNow)/travelMs,visible=failedTrail||note.activePointerId!==null||(progress>=-.1&&progress<=1.18);
   if(!visible||!travel||!canvasReady)return;
-  perfDrawn++;
+  if(!part)perfDrawn++;
   let yPx=travel.spawnY+rhythmProjectTravelProgress(progress)*travel.travelPx;
   if(note.type==='HOLD'&&note.activePointerId!==null)yPx=travel.judgmentY;
   if(clearFlash)yPx=travel.judgmentY;
@@ -3459,9 +3459,9 @@ const paintCanvasNote=(note,low=0)=>{
   const monster=!!monsterForNote(note);
   const depthScale=Math.round((0.56+geo.scale*.44)*100)/100,brightness=Math.round((0.72+geo.scale*.28)*100)/100;
   const notePressed=note.type==='HOLD'&&note.activePointerId!==null,noteSlideOff=notePressed&&RHYTHM_GESTURE_RUNTIME.slideOffForIndex(note.index);
+  if(part){RHYTHM_CANVAS_RENDERER.drawSlideLow(note,geo,{slidePart:part,failed:failedTrail,pressed:notePressed,slideOff:noteSlideOff,alpha:1,depthScale,brightness});return;}
   // 押せている帯(外れていない)のサブレーン。そこを押している指の道の光は出さない(設定 holdTrace・2026-11-02)
   if(notePressed&&!noteSlideOff&&!failedTrail&&hasBody){const m=rhythmHoldTraceMask(note,visualLane);if(rhythmNoteIsSky(note)||(typeof rhythmSlideHasSky==='function'&&rhythmSlideHasSky(note)))traceSky|=m;else traceGround|=m;}
-  if(low){RHYTHM_CANVAS_RENDERER.drawSlideLow(note,geo,{slidePart:low,failed:failedTrail,pressed:notePressed,slideOff:noteSlideOff,alpha:1,depthScale,brightness});return;}
   RHYTHM_CANVAS_RENDERER.drawNote(note,geo,{failed:failedTrail,monster,wide:rhythmNoteIsWide(note),pressed:notePressed,slideOff:noteSlideOff,heldMs:songTimeMs-note.timeMs,alpha:failedTrail?.34:1,pop:clearFlash?Math.min(1,(songTimeMs-note._rhythmClearAt)/RHYTHM_CLEAR_FLASH_MS):null,depthScale,brightness});
   // マスモンの顔(焼いた絵)。以前の DOM 版と同じく、落下中は「奥行き×1.28倍」、
   // 取った瞬間は枠の大きさから2.1倍へ広がりながら消える(0.26秒・影なし)
@@ -3556,6 +3556,8 @@ const scanHorizonMs=visualTime+travelMs*1.2,scanHorizonScroll=rhythmScrollNowMax
 // 押さえている HOLD/SLIDE を集めて、押さえている間の音(高い「シャラシャラ」)へ渡す(2026-09-28)。
 // 渡すだけで、判定・スコアには触らない。並びは使い回す(毎フレーム配列を作らない)
 const heldNotes=heldNotesRef.current;heldNotes.length=0;
+// 高さの変わるスライドが床に落とす影と、床まで届く台は、地上のノーツより先に敷く(見やすい視点)
+if(skyCover&&canvasNotes&&run.notesReady)for(let i=scanFrom;i<notes.length;i++){const note=notes[i];if(run.notesAscending&&(scrollTable?rhythmScrollMinAfter(note.timeMs)>scanHorizonScroll:note.timeMs>scanHorizonMs))break;if(!note.done&&RHYTHM_CANVAS_RENDERER.splitsSlide(note))paintCanvasNote(note,2);}
 for(let i=scanFrom;i<notes.length;i++){
   const note=notes[i];
   if(run.notesReady&&run.notesAscending&&(scrollTable?rhythmScrollMinAfter(note.timeMs)>scanHorizonScroll:note.timeMs>scanHorizonMs))break;
@@ -3600,7 +3602,7 @@ for(let i=0;i<heldNotes.length;i++){const note=heldNotes[i],ticks=Number(note._r
 }
 run.notesReady=true;
 // 地上のノーツ → 空中の面と線(地上のノーツの上にだけ・地上を少し暗く) → 空中のノーツ(r1119-165)
-if(skyCover){for(let i=0;i<skyDefer.length;i++)if(RHYTHM_CANVAS_RENDERER.splitsSlide(skyDefer[i]))paintCanvasNote(skyDefer[i],2);RHYTHM_CANVAS_RENDERER.drawSkyCover(skyCover);RHYTHM_CANVAS_RENDERER.drawSkyHits(travel.hitY);for(let i=0;i<skyDefer.length;i++)paintCanvasNote(skyDefer[i]);skyDefer.length=0;}
+if(skyCover){RHYTHM_CANVAS_RENDERER.drawSkyCover(skyCover);{let slopes=false;for(let i=0;i<skyDefer.length;i++)if(RHYTHM_CANVAS_RENDERER.splitsSlide(skyDefer[i])){slopes=true;paintCanvasNote(skyDefer[i],3);}if(slopes)RHYTHM_CANVAS_RENDERER.drawSkyEdge();}RHYTHM_CANVAS_RENDERER.drawSkyHits(travel.hitY);for(let i=0;i<skyDefer.length;i++)paintCanvasNote(skyDefer[i]);skyDefer.length=0;}
 if(canvasReady&&RHYTHM_STAGE_HUD.active)RHYTHM_STAGE_HUD.draw(frameNowMs,'over',travel.rect,haloBack);
 if(canvasNotes)RHYTHM_CANVAS_RENDERER.end();
 RHYTHM_PERF.notes(perfScanned,perfDrawn,scanFrom,run.notesAscending);
