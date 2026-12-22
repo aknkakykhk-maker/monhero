@@ -16526,7 +16526,7 @@ const rhythmCreateGL2D=(canvas,groupUploads=false,msaa=false)=>{
       // ふちをならすとき、形が2つ以上なら中を全部塗ってからふち(となりの形の中へ、うすい画素を先に置かない)
       if(smooth)for(let part=onlyPart<2?onlyPart:shapes>1?0:2,end=onlyPart<2?part+1:part?3:2;part<end;part++)for(const sp of subpaths)if(sp.pts.length>=6)smoothShape(sp,part);
       // 形が2つ以上か、重なりうる分け方をしたときだけ「1画素1度」を守る
-      const paint=fillStyle;flush(start,paint&&typeof paint==='object'&&paint.stops?1:0,paint,undefined,shapes>1||triOverlap);
+      const paint=fillStyle;flush(start,paint&&typeof paint==='object'&&paint.stops?1:0,paint,undefined,!smooth||shapes>1||triOverlap); // 前のならし方に戻したときは、前と同じく必ず守る
     },
     stroke(){
       if(lost)return;const start=n;const hw=lineWidth/2;let overlap=true;
