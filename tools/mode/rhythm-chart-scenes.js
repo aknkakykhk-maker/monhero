@@ -84,7 +84,7 @@ const applyFaces=(chart,audio)=>{
   // ⓪ 盛り上がる前は、鳴っている音を細かく拾って連ね、階段でためる。後ろの小節ほど細かく(HARD から。NORMAL は拍の頭だけ・EASY は足さない)
   const buildBars=Object.keys(scenes.byBar).map(Number).filter(b=>scenes.byBar[b]==='build').sort((a,b)=>a-b);
   for(const b of level>=1?buildBars:[]){let left=0;while(scenes.byBar[b+left+1]==='build')left++;
-    const fine=level>=3&&left===0?Math.max(1,SUB/4):SUB/2,step=level===1?SUB:gridMs*fine<78?fine*2:fine,at=startsAt();
+    const fine=level>=3&&left===0?Math.max(1,SUB/4):SUB/2,step=level===1||level===2&&left>0?SUB:gridMs*fine<78?fine*2:fine,at=startsAt();
     for(let g=b*BAR;g<(b+1)*BAR;g+=step){const o=onset.get(g);
       // 小節の後ろ半分だけを細かく。前半と、最後でない小節は半拍ずつ
       if(step<SUB/2&&g-b*BAR<BAR/2&&(g%(SUB/2)))continue;
@@ -94,7 +94,7 @@ const applyFaces=(chart,audio)=>{
       notes.push(n);notes.sort((x,y)=>x.grid-y.grid||(x.subLane||0)-(y.subLane||0));at.set(g,[n]);counts.build++;}}
   // ⓪-2 最後のサビは、1回目のサビより多く(1割増しまで)。鳴っているのに拾っていない音を、強い順に小節へ均等に足す
   {const bar=k=>Object.keys(scenes.byBar).map(Number).filter(b=>scenes.byBar[b]===k&&bars.includes(b)),per=l=>l.length?notes.filter(n=>l.includes(Math.floor(n.grid/BAR))).length/l.length:0,A=bar('chorus'),Z=bar('final'),step=level<=1?SUB:level===2?SUB/2:gridMs>=78?1:SUB/2;
-    if(A.length&&Z.length){let need=Math.round((per(A)*(level<=1?1.02:1.1)-per(Z))*Z.length);
+    if(A.length&&Z.length){let need=Math.round((per(A)*(level<=1?1.02:level===2?1.04:1.1)-per(Z))*Z.length);
       const near=g=>{const at=startsAt(),r=Math.max(1,Math.ceil((level<=1?300:level===2?150:78)/gridMs));for(let k=-r+1;k<r;k++)if(at.has(g+k))return true;return false;};
       const pool=Z.map(b=>audio.onsets.filter(o=>Math.floor(o.grid/BAR)===b&&o.grid%step===0&&o.strength>=.3).sort((x,y)=>y.strength-x.strength));
       for(let r=0;need>0&&r<BAR;r++)for(const l of pool){if(need<=0)break;let o;while((o=l.shift())&&(near(o.grid)||held(o.grid)));if(!o)continue;const w=level<=1?4:level===2?3:2;

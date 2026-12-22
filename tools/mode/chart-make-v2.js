@@ -25,7 +25,9 @@ const withCurve=key=>{const [CURVE,SCENE]=key.split('-').map(Number);const own=s
   const analysis=JSON.parse(fs.readFileSync(path.join(inDir,`${dashed}-v3-audio.json`),'utf8')),bars=analysis.structure.bars,curve=[];
   const scenes=analysis.scenes,{faceAt}=require('./rhythm-chart-scenes.js'),step=4;
   for(let i=0;i<bars.length;i+=step){const g=bars.slice(i,i+step),e=g.reduce((s,b)=>s+b.intensity,0)/g.length;curve.push([g[0].startMs,g[g.length-1].endMs,Math.round(100*Math.max(.3,1-CURVE/2+CURVE*e))/10]);}
-  const sceneRates=scenes?Object.fromEntries(Object.keys(scenes.byBar).map(b=>[b,Math.round(100*(1+SCENE*(faceAt(scenes,b).rate-1)))/100])):undefined;
+  // 場面の見立てが静かでも、実際に音が大きい小節は量を減らさない(大きい前奏を Aメロと見て薄くしていた)。落ちサビだけは決めたとおり減らす
+  const order=bars.map(b=>b.intensity).sort((x,y)=>x-y),loud=b=>{const e=bars.find(x=>x.bar===b);return e?order.filter(v=>v<e.intensity).length/Math.max(1,order.length-1):.5;};
+  const sceneRates=scenes?Object.fromEntries(Object.keys(scenes.byBar).map(b=>{const f=faceAt(scenes,b),cut=f.rate<1&&f.scene!=='drop'?1-loud(Number(b)):1;return [b,Math.round(100*(1+SCENE*(f.rate-1)*cut))/100];})):undefined;
   return {sceneRates,refDensity:curve,refDensityDifficulties:['EASY','NORMAL','HARD','EXPERT','MASTER'],...own};};
 const node=process.execPath;
 // 1通りぶん: 作る → 自動修正 → 句の動きで置き直す → 手の仕上げ
@@ -48,7 +50,7 @@ const makeAll=async()=>{
       // 押せない所などがあれば選ばない。次に盛り上がりとの合い方。届きにくい所・交差・跳びは100ノーツあたりで少し引き、差が小さければ弱い曲線を採る
       return {k,score:Math.round(((m.energyCorr||0)-.03*(m.reach+2*m.cross+.3*m.jump)/m.notes*100-.01*rankOfCurve-10*bad)*1000)/1000,energy:m.energyCorr,reach:m.reach,cross:m.cross,jump:m.jump,notes:m.notes,level:m.level};});
     // 低い段は易しいまま: いちばん易しい組より上がった Lv. の分を引く(EASY〜HARD は重く、EXPERT・MASTER は軽く)
-    const low=Math.min(...rows.map(r=>r.level)),lv=d==='MASTER'?.006:d==='EXPERT'?.012:.03;for(const r of rows)r.score=Math.round((r.score-lv*(r.level-low))*1000)/1000;
+    const low=Math.min(...rows.map(r=>r.level)),lv=d==='MASTER'?.006:d==='EXPERT'?.012:.04;for(const r of rows)r.score=Math.round((r.score-lv*(r.level-low))*1000)/1000;
     rows.sort((x,y)=>y.score-x.score);
     picked[d]={curve:rows[0].k,tried:rows};fs.copyFileSync(path.join(work,'variants',rows[0].k,fixedName(d)),path.join(outDir,fixedName(d)));}
   fs.writeFileSync(path.join(work,'picked.json'),JSON.stringify(picked,null,1));
