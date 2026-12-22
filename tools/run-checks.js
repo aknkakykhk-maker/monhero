@@ -405,12 +405,14 @@ function checkTokens(command) {
 // 語が当たる検査が多いほど、その語は大まかだということなので、当たりの少ない語から順に並べる。
 // 重い検査(実測 60 秒超)は、公開(--changed)では回さず夜の全検査(--area all)だけで回す(2026-12-08 r1207-012 追記3 社長の選択「案3」)。
 // 時間の表(run-checks-times.json)で 104 本・全体の 68%。消さない(夜には全部回る)。--with-heavy で公開のときも回す。
-// 残す物(重くても公開のときに回す): 必須・いつも回す短い検査・保存データとランキングの検査(PROTECT_RE)・直したその検査自身
+// 残す物(重くても公開のときに回す): 必須・いつも回す短い検査・保存データとランキングの検査(PROTECT_RE)・直したその検査自身・
+//   変えた部品(src/parts)のファイルを読む検査。2026-12-22: #10469 が 30-rhythm-play.jsx を変えたのに、それを読む検査13本が
+//   60秒を超えるというだけで回らず、2本が赤のまま main に入った。変えた物を直に見る検査は、長くても必ず回す
 const NIGHTLY_ONLY_SEC = 60;
-function nightlyOnly(picked, kind, times) {
+function nightlyOnly(picked, kind, times, reads = new Set()) {
   const required = new Set(REQUIRED.map(c => c.replace(/ --check$/, '')));
   const always = new Set(alwaysChecks());
-  return picked.filter(c => Number.isFinite(times[c]) && times[c] > NIGHTLY_ONLY_SEC && !required.has(c) && !always.has(c) && !PROTECT_RE.test(c) && !(kind && kind.get(c) === 'self'));
+  return picked.filter(c => Number.isFinite(times[c]) && times[c] > NIGHTLY_ONLY_SEC && !required.has(c) && !always.has(c) && !PROTECT_RE.test(c) && !reads.has(c) && !(kind && kind.get(c) === 'self'));
 }
 // 上限で切ったぶんは必ず本数を出す（黙って減らすと「全部通した」と読めてしまう）。
 function planForChanges(files, areas, wide, limit, depIndex, hunks) {
@@ -435,6 +437,7 @@ function planForChanges(files, areas, wide, limit, depIndex, hunks) {
   // 選ばれた理由の種類(2026-12-05 r1205-033: 手元で回すか CI に回すかを分けるのに使う)と、名指しで読まれたファイルの読み手の数
   const kind = new Map();
   const readers = new Map(); // 検査 -> 名指しで読むファイルのうち、読み手がいちばん少ない物の読み手の数(多いほど「広く読まれるファイル」)
+  const reads = new Set(); // 変えた部品(src/parts)のファイルを読む検査。長くても夜へ送らない
   const forcedSpecific = new Set(); // FORCE_CHECKS のうち、画面・部品を絞った決まり(どの parts でも当たる決まりではない)で選ばれた検査
   for (const f of files) {
     if (GENERATED_RE.test(f)) continue;
@@ -448,6 +451,7 @@ function planForChanges(files, areas, wide, limit, depIndex, hunks) {
       for (const c of rule.checks) { if (!reasons.has(c)) { reasons.set(c, `${rule.why}（${f}）`); rank.set(c, 0); } must.add(c); if (kind.get(c) !== 'self') kind.set(c, 'force'); if (!broad) forcedSpecific.add(c); }
     }
     const namedBy = [...((deps.named ? deps.named(f) : deps.direct.get(f)) || [])].filter(c => allChecks.includes(c));
+    if (/^monster-hero\/src\/parts\/[^/]+\.jsx$/.test(f)) for (const c of namedBy) reads.add(c);
     for (const c of namedBy) {
       if (!must.has(c)) { reasons.set(c, `このファイルを名指しで読む検査（${f}）`); rank.set(c, 0); kind.set(c, 'named'); }
       must.add(c);
@@ -499,7 +503,7 @@ function planForChanges(files, areas, wide, limit, depIndex, hunks) {
   const picked = [...required, ...mustList, ...rest.slice(0, room)];
   for (const c of picked) identSkipped.delete(c);
   const forceBroad = new Set([...kind].filter(([c, k]) => k === 'force' && !forcedSpecific.has(c)).map(([c]) => c));
-  return { picked, reasons, core, dropped: rest.length - Math.min(room, rest.length), identSkipped: identSkipped.size, kind, readers, rank, forceBroad };
+  return { picked, reasons, core, dropped: rest.length - Math.min(room, rest.length), identSkipped: identSkipped.size, kind, readers, rank, forceBroad, reads };
 }
 
 // どの parts を変えても当たる FORCE_CHECKS の決まり(parts の半分より多くに当たる)か(2026-12-06)。
@@ -1217,7 +1221,7 @@ async function main() {
     const stamps = stampOnlyFiles(rawFiles, opts.base);
     const files = rawFiles.filter(f => !stamps.has(f));
     const plan = planForChanges(files, areas, opts.wide, opts.limit, null, opts.wholeFile ? null : changedHunks(files, opts.base));
-    let heavy = opts.withHeavy ? [] : nightlyOnly(plan.picked, plan.kind, readTimes());
+    let heavy = opts.withHeavy ? [] : nightlyOnly(plan.picked, plan.kind, readTimes(), plan.reads);
     if (heavy.length) { const hs = new Set(heavy); plan.picked = plan.picked.filter(c => !hs.has(c)); }
     const songPlan = require('./mode/new-song-plan');
     opts.newSongs = songPlan.additions(files, opts.base || 'origin/main');
