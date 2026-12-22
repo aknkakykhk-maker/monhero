@@ -91,6 +91,9 @@ function coreFiles() {
   return out;
 }
 
+// 刷新したホームの絵は、公開の印(HOME_REFRESH_PUBLIC_RELEASE)を入れるまで一覧に載せない(見えない絵を遊ぶ人に落とさせない・2026-12-22)
+const homeRefreshPublic = () => /const HOME_REFRESH_PUBLIC_RELEASE\s*=\s*true/.test(fs.readFileSync(path.join(GAME_DIR, 'src', 'parts', '21-home-refresh-nav.jsx'), 'utf8'));
+
 function buildManifest() {
   const beat = beatAudioSet();
   const files = {};
@@ -98,7 +101,7 @@ function buildManifest() {
   const images = [
     ...walk(path.join(GAME_DIR, 'images')),
     ...walk(path.join(GAME_DIR, 'data', 'images')),
-  ].filter(f => IMAGE_RE.test(f));
+  ].filter(f => IMAGE_RE.test(f)).filter(f => homeRefreshPublic() || !rel(f).startsWith('images/home-refresh/'));
   const charts = walk(path.join(GAME_DIR, 'rhythm-charts')).filter(f => f.endsWith('.js'));
   for (const full of [...audio, ...images, ...charts].sort()) {
     const r = rel(full);
