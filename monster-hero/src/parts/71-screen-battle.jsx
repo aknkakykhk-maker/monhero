@@ -2001,7 +2001,7 @@ const TacticsSlotIdleArt = React.memo(({ baseId, src, alt }) => (
 ));
 
 function BattleScreen({
-  battleOverlayOpen = false, applyTurnDamageReduction, attackAnim, autoBattle, autoBattleRef, autoRepeat, battleFxSettings, onBattleFxAutoStep, battleIntimidate,
+  battleOverlayOpen = false, tacticsShareHit = null, kyukoTakenMultAt = null, applyTurnDamageReduction, attackAnim, autoBattle, autoBattleRef, autoRepeat, battleFxSettings, onBattleFxAutoStep, battleIntimidate,
   battleScenarioRef, battleScreenActive, battleScreenStyle, battleSoulMasus, battleSpeed, battleTutorial,
   battleTutorialAllowsEmergency, battleTutorialCardAllowed, battleTutorialCardKind,
   battleTutorialCardTarget, battleTutorialNeed, battleTutorialNeedCard, battleTutorialSpotClass,
@@ -2584,6 +2584,15 @@ function BattleScreen({
         mult *= Math.max(0.1, 1 - conf.cut * cardEffectMultiplier(card, halved));
         return;
       }
+      // きゅうこの譜面: 使ったターンから効く。タクティクスは使った子だけ。前の譜面の残りとは重ねず、置きかわる(いま効いている倍率で割ってから掛ける)
+      if (card?.subType === 'cover_kyuko') {
+        if (Array.isArray(tacticsUnits) && owner !== slotIdx) return;
+        const owned = (ownedTeachings || []).find(ot => ot.id === card.id);
+        const conf = KYUKO_TIERS[Math.min(owned ? owned.evoLevel : 0, KYUKO_TIERS.length - 1)];
+        const now = typeof kyukoTakenMultAt === 'function' ? kyukoTakenMultAt(slotIdx) : 1;
+        mult *= Math.max(0.1, 1 - Math.min(0.9, conf.cut * cardEffectMultiplier(card, halved))) / now;
+        return;
+      }
       if (!isLifeTreeGuardCard(card)) return;
       if (Array.isArray(tacticsUnits) && owner !== slotIdx) return;
       // 実処理と同じく掛け合わせる(加護を2枚使ったとき・えるびんの見守りと合わせたとき)
@@ -2644,7 +2653,9 @@ function BattleScreen({
     // 大樹の加護を選んでいれば、ガードのあとの通る量へ使ったターンぶんを掛ける(実処理の applyImmediateTakenReduction と同じ順)。
     //   hit は毎回作り直される入れ物なので、ここで書き換えてよい
     if (hit.taken > 0) hit.taken *= plannedLifeTreeMult(slotIdx);
-    const taken = applyTurnDamageReduction(hit.taken, slotIdx);
+    // 天河の契り(分け合い)・狐火の盾も、実際の受けと同じ関数で入れる
+    const reduced = applyTurnDamageReduction(hit.taken, slotIdx);
+    const taken = slotIdx !== null && typeof tacticsShareHit === 'function' ? tacticsShareHit(slotIdx, reduced, aimedSlots).mine : reduced;
     if (!(taken > 0)) return { taken: 0, parts: [], raw };
     // ★発ごとの通る量をそのまま出す。ガードが効いた発は小さく、効いていない発は大きい。
     //   止まった発(0)は数字を出さないので、数字の数＝これから食らう回数
