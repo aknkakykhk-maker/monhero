@@ -208,7 +208,9 @@ if (from >= 0 && to > from) {
   // 「本編で流したぶんを見たことにする」処理を使うようになった(2026-09-11)。
   // 名前を渡していないと ReferenceError で描画そのものが落ち、下の確認が1件も走らない
   const transformed = babel.transformSync(
-    'const Screen = ({ eventReplay, setEventReplay, EVENT_REPLAYS, eventReplayList, ASSISTANT_LIST, assistantById, storyCastOf, AssistantFace,\n'
+    // 題の行(StoryTitleLine・21-assistant.jsx)は本物の部品をそのまま使う(2026-12-22)
+    `const jaWrap = (t) => t, JA_LABEL_STYLE = undefined;\n${(source.match(/const StoryTitleLine = [\s\S]*?\n\);\n/) || [''])[0]}`
+    + 'const Screen = ({ eventReplay, setEventReplay, EVENT_REPLAYS, eventReplayList, ASSISTANT_LIST, assistantById, storyCastOf, AssistantFace,\n'
     + '  normalizeAssistantBond, assistantBonds, assistantCallStyles, assistantSpeakText, assistantBondLevelOf,\n'
     + '  breederName, markRhythmEventStorySeen, MONBEAT_CUP_STORY_ID, eventScriptForPlayer, rhythmEventStorySeen }) => (<>\n'
     + replayBlock + '\n</>);\nmodule.exports = { Screen };',
