@@ -48,3 +48,13 @@ CSS の変数: `--st-skin`(石の模様)・`--st-gold`・`--st-edge`・`--st-thi
 - 字の下限は 10px、押す所は 44px 以上。320 幅で、字を絵の上にじかに載せない
 - **モンサクは木のまま**。`.mhg-*` に決まりを書くときは `${RF_NM}`(`:not(.msx *)`)を付ける。窓は `.rf` が付いた物だけ
 - ビルドは1回 40〜70 秒かかる。見た目の試しは、CSS を撮る時だけ足して確かめ、決まってから1回ビルドする
+
+## 品物の絵文字を、石の刻印に替える(2026-12-22 追加)
+
+絵の無い品物は、円盤石に品物の形を彫った `ItemSeal` で出す(`41-item-marks.jsx`・見本は `A2-item-marks.webp`)。
+
+- 使い方: `homeRefreshOn() && itemMarkOf(item.id) ? <ItemSeal id={item.id} className="is-row"/> : <span>{item.emoji}</span>`。印が切の時は今の絵文字のまま
+- 大きさ: 何も付けない = 入れ物いっぱい / `is-row` = 行の頭(42px) / `is-head` = 窓の頭(56px)
+- 光の色は種類で決める: 金 = 書・勇者の証 / 緑 = 育成 / 橙 = スキップ(点の数 = 段) / 紫 = 大切な物 / 桃 = 贈り物 / 青 = 家具・ダイヤ
+- 新しい品物は `ITEM_MARKS` に1行足す。無い品物は絵文字のまま出る(消えない)
+- お金の印は `<MarketCoin c="beatPoint" emoji="🎟️"/>`(`c` は `MARKET_CURRENCY_META` の鍵)
