@@ -560,6 +560,14 @@ const MarketItemDetail = ({ item, owned=0, grantText='', onClose }) => {
 const DISC_REBIRTH_MS = 2600;
 const DISC_REBIRTH_SPARKS = 12;
 const DiscRebirthFx = ({ mon, discIcon, onClose }) => {
+  // 新しい見た目(印は読み込みの時に1回だけ決まるので、途中でここの分かれ道は変わらない)では、神殿の再生と同じ祭壇の演出(43-rite-fx.jsx・ギシキくん)。
+  //   その部品がまだ入っていない間は、円盤石が割れる「特別」(44-reward-fx.jsx)を出す
+  if (mon && typeof rewardFxOn === 'function' && rewardFxOn()) {
+    const note = '新しいモンスターが仲間になりました。M\u2060/\u2060B\u2060管\u2060理の編成に入れると、バトルで使えます。';
+    return typeof RefreshDiscRite === 'function'
+      ? rewardFxPortal(<div data-disc-rebirth={mon.id}><RefreshDiscRite masu={{ id: mon.id, name: mon.name }} base={mon} born={{ note, label: '閉じる' }} onClose={onClose}/></div>)
+      : <RewardFxSpecial data-disc-rebirth={mon.id} small="円盤石から再生" big={mon.name} face={discIcon} label={`${mon.name}が円盤石から生まれました`} art={<img src={mon.imgUrl} alt={mon.name}/>} note={note} button="閉じる" onClose={onClose}/>;
+  }
   const [done, setDone] = React.useState(false);
   React.useEffect(() => { const timer = setTimeout(() => setDone(true), DISC_REBIRTH_MS); return () => clearTimeout(timer); }, []);
   if (!mon) return null;
