@@ -59,7 +59,8 @@ check('撃てるのは攻撃(守り・回復・強めるは撃たない)', s.cla
 // ---- ガッツ ----
 const c0 = { guts: 50, maxGuts: 60 };
 check('使えば減る(0 より下へ行かない)', s.classicAiCopySpendGuts(c0, 20).guts === 30 && s.classicAiCopySpendGuts(c0, 99).guts === 0);
-check('ターンの終わりに戻る(上限を超えない)', s.classicAiCopyRegenGuts({ guts: 10, maxGuts: 60 }, 0.2).guts === 22 && s.classicAiCopyRegenGuts(c0, 0.5).guts === 60);
+check('ターンの終わりに、少なくとも上限の30%戻る(パーティの回復がそれより少ないとき・率が壊れているとき)', [0.05, 0.2, 0, NaN, undefined].every((r) => s.classicAiCopyRegenGuts({ guts: 10, maxGuts: 60 }, r).guts === 28));
+check('パーティの回復のほうが多ければ、そちらで戻る・上限は超えない', s.classicAiCopyRegenGuts({ guts: 10, maxGuts: 60 }, 0.5).guts === 40 && s.classicAiCopyRegenGuts(c0, 0.5).guts === 60);
 check('コピーがいなければそのまま', s.classicAiCopyRegenGuts(null, 0.2) === null && s.classicAiCopySpendGuts(null, 5) === null);
 
 console.log(failed ? `\nNG ${failed}件` : '\nすべてOK');
