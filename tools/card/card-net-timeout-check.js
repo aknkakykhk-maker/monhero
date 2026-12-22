@@ -34,5 +34,6 @@ const inTime = (p) => Promise.race([p, new Promise((r) => setTimeout(() => r('�
   check('通信の口に、打ち切りの無い fetch が残っていない', [['95', share], ['99-tour', tour], ['99-cup', cup], ['99-prize', prize]].every(([, s]) => s.split('\n').filter((l) => /await fetch\(/.test(l)).every((l) => /signal:/.test(l))));
   const chat = vm.runInNewContext(`${cut(multi, 'const cardChatContact = ', '\n// ---- 部屋と通信')}\ncardChatContact`, { cardChatHira: (x) => x });
   check('コメント: 笑いの「www」は送れて、URL は止まる', !chat('それはないわwww') && !chat('wwwww') && chat('www.example.com') && chat('https://a.b') && chat('example.com'));
-  console.log(fail ? `\n${fail}件のNGがあります` : '\nすべてOK'); process.exit(fail ? 1 : 0);
+  check('時間切れの手が断られたら、ガッツを0枚で終える控えも消す(#10508 の続き)', /if \(CARD_PVP\.auto\(\(\) => step\(cardPvpTimeoutAct\(st\)\)\) === false\) gutsRef\.current = -1;/.test(multi));
+console.log(fail ? `\n${fail}件のNGがあります` : '\nすべてOK'); process.exit(fail ? 1 : 0);
 })();

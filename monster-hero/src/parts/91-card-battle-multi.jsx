@@ -131,6 +131,10 @@ const cardPvpPatchDiscard = (db, st, list) => {
   return s;
 };
 
+// 同じ所(まだ次の手を打っていない場)か。届いた並びで直る「相手の捨て札の中身」だけは、ちがっても同じ所とみる(cardPvpPatchDiscard)
+const cardPvpSpotOf = (st) => JSON.stringify({ ...st, players: st.players.map((p, i) => (i === 1 ? { ...p, discard: p.discard.length } : p)) });
+const cardPvpSameSpot = (a, b) => a === b || (!!a && !!b && cardPvpSpotOf(a) === cardPvpSpotOf(b));
+
 // 持ち時間の区切り。決める人・番・守りの回が変わったら、時計をはじめから(攻撃と、そのあとのガッツは同じ60秒)
 // 見せる段(死神の力)は守りと同じ短い時間。選ぶ段は攻撃の番のうちなので、ふつうの時間
 const cardPvpLimitMs = (st) => (st.pending || st.pendingDiscard || st.pendingReveal || st.pendingPray ? CARD_PVP_GUARD_MS : CARD_PVP_TURN_MS); // おいのりの窓も守りと同じ短い時間
@@ -1786,7 +1790,8 @@ const useCardPvpClock = (pvp, st, step) => {
       firedRef.current = key;
       if (CARD_PVP.timedOut() >= CARD_PVP_TIMEOUT_LOSE) { CARD_PVP.timeoutLose(); return; }
       if (st.phase === 'main' && !st.pending) gutsRef.current = st.turn;
-      CARD_PVP.auto(() => step(cardPvpTimeoutAct(st)));
+      // 断られた(もう先へ進んだ場だった)ときは、ガッツを0枚で終える控えも消す。残すと、自分で選んでいる途中のガッツの段が、すぐ0枚で終わる(2026-12-22 #10508 の確認の続き)
+      if (CARD_PVP.auto(() => step(cardPvpTimeoutAct(st))) === false) gutsRef.current = -1;
       return;
     }
     if (decider === 1 && left <= -CARD_PVP_STALL_GRACE_MS && CARD_PVP.alive() && firedRef.current !== key) { firedRef.current = key; CARD_PVP.foeStalled(); }
