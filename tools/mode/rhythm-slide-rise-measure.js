@@ -27,6 +27,8 @@ async function collect({ song, view, at, sec, ls, root, overlay, still = false, 
     await page.addStyleTag({ content: '[data-rhythm-hud],[data-rhythm-song-clock],[data-rhythm-life],[data-rhythm-combo-box],[data-rhythm-judgment-text],[data-rhythm-hit-layer],header{visibility:hidden!important}' });
     await page.evaluate(() => {
       const R = RHYTHM_CANVAS_RENDERER, draw = R.drawNote.bind(R); R.drawHits = () => 0; R.drawSkyHits = () => 0; if (RHYTHM_STAGE_HUD.stop) RHYTHM_STAGE_HUD.stop(); window.__rise = [];
+      // 手前のふちを坂に重ね直す幅(毎コマ)。坂の無い所まで広がっていないかを見る
+      window.__edgeW = []; if (R.drawSkyEdge) { const c = R.stageCtx().ctx, paste = c.drawImage.bind(c), edge = R.drawSkyEdge.bind(R); let on = false; c.drawImage = (...a) => { if (on) window.__edgeW.push(a[7]); return paste(...a); }; R.drawSkyEdge = () => { on = true; try { edge(); } finally { on = false; } }; }
       // 帯の上の時刻 t の点(真ん中の x・半分の幅・y・床の y)。描き手の投影(rhythmSlideSegmentQuads)と同じ
       const pointAt = (n, t, g) => { const tr = g.travel, k = 1 - (rhythmScrollPos(t, n.scrollGroup) - rhythmScrollPos(tr.visualTime, n.scrollGroup)) / Number(tr.travelMs), y = Number(tr.spawnY) + rhythmProjectTravelProgress(k) * Number(tr.travelPx) + g.halfH, r = Math.min(1, y / g.rect.height), s = rhythmProjectSlideSpan(rhythmSlideExpectedLane(n, t), n, r, t); return { x: g.rect.width * s.center, half: g.rect.width * s.width * RHYTHM_BODY_WIDTH_RATIO / 2, y: y - rhythmSkyLiftPx(g.rect, r) * rhythmSlideSkyAt(n, t), floor: y }; };
       R.drawNote = (n, g, o) => {
@@ -43,7 +45,7 @@ async function collect({ song, view, at, sec, ls, root, overlay, still = false, 
         return draw(n, g, o);
       };
     });
-    const out = [], box = await page.evaluate(() => { const a = document.querySelector('[data-rhythm-play-area]').getBoundingClientRect(); return { x: a.left, y: a.top }; });
+    const out = [], box = await page.evaluate(() => { const a = document.querySelector('[data-rhythm-play-area]').getBoundingClientRect(); return { x: a.left, y: a.top, w: a.width }; });
     for (let t = 0; t < sec * 1000; t += 100) {
       const marks = await page.evaluate(async () => { for (let i = 0; i < 6; i++) { window.__rise.length = 0; await window.__mhStep.frame(1000 / 60); } return window.__rise.slice(); });
       if (!marks.length) continue;
@@ -55,7 +57,8 @@ async function collect({ song, view, at, sec, ls, root, overlay, still = false, 
       const face = q => { const v = [-.62, -.32, .32, .62].map(f => lum(q.x + q.half * f, q.y)); return v.reduce((a, b) => a + b, 0) / 4; };
       for (const m of marks) out.push({ key: `${t}/${m.id}`, kind: m.kind, up: m.up, v: m.floor ? lum(m.floor.x, m.floor.y) : m.out ? [face(m.a), lum(m.out.x, m.out.y)] : [face(m.a), face(m.b)], rgb: m.out ? paint(m.a) : null, edge: m.kind === 'ふち' ? color(m.out.x, m.out.y) : null });
     }
-    return { out, errors: p.errors };
+    const edge = await page.evaluate(() => window.__edgeW.slice(-60));
+    return { out, edge, width: box.w, errors: p.errors };
   } finally { await p.browser.close(); }
 }
 module.exports = { collect, ratio, pct, deltaE };
