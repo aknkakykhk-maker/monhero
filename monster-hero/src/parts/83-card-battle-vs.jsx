@@ -269,7 +269,7 @@ const CardVsDeckName = ({ text, tone }) => text ? (
 const CardVsIntro = ({ db, intro, onDone, meIcon = null }) => {
   const done = useRef(false);
   const finish = () => { if (done.current) return; done.current = true; onDone && onDone(); };
-  useEffect(refreshCardSeLoad, []);
+  useEffect(() => { refreshCardSeLoad(); }, []);
   const ms = CARD_VS_MS[intro.mode] || CARD_VS_MS.assistant;
   const foe = intro.foe || {};
   const me = intro.me || {};

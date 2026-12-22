@@ -516,30 +516,65 @@ const RefreshCardPickShelf = ({ db, rows, sel, usable, onPick, attrs = null }) =
 </div>;
 // 画面いっぱいの演出を、送る箱の外(画面の根)へ出す。横の画面では、送る箱のぼかし(mask)が中の fixed まで切るため
 // ==== 対戦の音(2026-12-22 社長「この音で入れる」)。新しい見た目の時だけ。場面と名前の表: docs/progress/se-renewal-2026-12-22/README.md ====
-const REFRESH_CARD_SE = ['vs', 'vs-s', 'deal', 'draw', 'pick', 'play', 'foe', 'hit1', 'hit2', 'hit3', 'cutin', 'guard', 'dodge', 'reflect', 'zero', 'heal', 'guts', 'cant', 'down', 'turn', 'foeturn', 'defturn', 'win', 'lose'];
-const refreshCardSeLoad = () => { if (homeRefreshOn()) SeKit.load(REFRESH_CARD_SE.map((n) => `cb-${n}`)); };
+const REFRESH_CARD_SE_FIRST = ['vs', 'vs-s', 'win', 'lose', 'deal'];
+const REFRESH_CARD_SE = ['draw', 'pick', 'play', 'foe', 'hit1', 'hit2', 'hit3', 'finish', 'sw1', 'sw2', 'sw3', 'cutin', 'guard', 'dodge', 'reflect', 'zero', 'heal', 'guts', 'cant', 'down', 'turn', 'foeturn', 'defturn'];
+// 先に読む。VS では初めと終わりの音、対戦に入ったら残りと、2人のデッキにある技の属性の分だけ(効果音の控えは16MBまでなので、使わない属性は読まない)
+const refreshCardSeLoad = (db = null, st = null) => {
+  if (!homeRefreshOn()) return;
+  if (!st) { SeKit.load(REFRESH_CARD_SE_FIRST.map((n) => `cb-${n}`)); return; }
+  const kinds = new Set(); st.players.forEach((p) => new Set([...(p.hand || []), ...(p.deck || [])]).forEach((no) => { const k = cardOf(db, no) ? cardMotionKindOf(db, no, null) : null; if (k) kinds.add(k); }));
+  const elements = [...new Set([...kinds].map(refreshCardSeElement).filter(Boolean))];
+  SeKit.load([...REFRESH_CARD_SE.map((n) => `cb-${n}`), ...elements.flatMap((e) => ['c', 'h', 'b'].map((k) => `bt2-${k}-${e}`))]);
+};
 // name … 新しい音 / old … 今の見た目の時に鳴らす、今までの音
 const refreshCardSe = (name, { old = null, ...opts } = {}) => { if (homeRefreshOn()) { if (name) SeKit.play(`cb-${name}`, { scope: 'card', ...opts }); } else if (old) old(); };
 const refreshCardSeStop = (scope = 'card') => { if (homeRefreshOn()) SeKit.stop(scope); };
 // 攻撃の動きが始まってから、絵が当たる瞬間まで(ms)。当たりの音・数字・受ける動きをここにそろえる(今の見た目は、動きの長さの半分のまま)
 const refreshCardLead = (kind) => { const half = Math.round(cardMotionMs(kind) * 0.5); if (!homeRefreshOn()) return half; const sp = skillFxSpecOf(kind); return sp && Number.isFinite(sp.hit) ? Math.round(sp.hit) : half; };
-// 当たりの音。hits … この手の当たりと回復 / no … 攻めた技のカード(分からない時は null)/ at … 当たるまでの時刻。大きい当たりは頭に82msの吸い込みがあるので、その分早く鳴らす
-// kind … 攻撃の動きの種類。属性の技に重ねる音は、下の表に「種類の頭 → 音の名前(audio/se-<名前>.mp3)」で足す
-const REFRESH_CARD_SE_ELEMENT = Object.freeze({});
-const refreshCardHitSe = (db, hits, no, at, kind = '') => {
-  const names = new Map(); const put = (n, t) => { if (!names.has(n)) names.set(n, Math.max(0, t)); };
+// 技の種類 → 属性(振りかぶりの代わりに溜めの音・当たりに重ねる音 audio/se-bt2-*.mp3 を選ぶ)。ここに無い種類は属性なし
+const REFRESH_CARD_SE_KIND = Object.freeze({
+  fire: ['cardFire', 'cardBreath', 'cardAreaFire'], ice: ['cardIce', 'cardAreaIce'], bolt: ['cardThunder'], water: ['cardWater'], dark: ['cardDark'],
+  holy: ['cardLight', 'cardBeam', 'cardAreaStar', 'cardSpeRing'], magic: ['cardOrb', 'cardSong', 'cardKiss', 'cardSpeSong', 'cardSpeEye'], plant: ['cardLeaf', 'cardGas'],
+  slash: ['cardSword', 'cardBlade', 'cardClaw', 'cardDrill', 'cardTail', 'cardSpin', 'cardAreaWind'],
+});
+// モンヒロの技の動き・キュービの技は、名前でなく動きの色で引く
+const REFRESH_CARD_SE_COLOR = Object.freeze({ fire: 'fire', ice: 'ice', thunder: 'bolt', blue: 'water', dark: 'dark', holy: 'holy', cosmic: 'magic', plant: 'plant' });
+const refreshCardSeElement = (kind) => {
+  const head = String(kind || '').split('@')[0];
+  const byName = Object.keys(REFRESH_CARD_SE_KIND).find((e) => REFRESH_CARD_SE_KIND[e].includes(head)); if (byName) return byName;
+  if (/^card(?!Kyubi|Orihime)/.test(head)) return '';
+  const sp = head ? skillFxSpecOf(head) : null; if (!sp) return '';
+  const color = Object.keys(SKM_COLOR).find((c) => SKM_COLOR[c][0] === sp.c1 && SKM_COLOR[c][1] === sp.c2);
+  return REFRESH_CARD_SE_COLOR[color] || '';
+};
+// 1つの攻撃の音: ①大技・とどめはカットイン ②属性があれば溜め・無ければ振りかぶり ③当たり ④属性の重ね。
+//   hits … この手の当たりと回復 / no・kind … 攻めた技のカードと動きの種類(動きを流さない手は null・空)/ at … 絵が当たる時刻(動きの始まりから)/ last … 相手の最後の1体を倒した / cut … カットインが出た
+const refreshCardHitSe = (db, hits, { no = null, kind = '', at = 0, last = false, cut = false } = {}) => {
+  const se = (name, t, db0 = 0) => SeKit.play(name, { scope: 'card', max: 6, at: Math.max(0, t), db: db0 });
+  const names = new Map(); const put = (n, t) => { if (!names.has(n)) names.set(n, t); };
+  const tiers = [];
   hits.forEach((h) => {
     if (h.heal) { put('heal', at); return; }
     if (h.reflect) { put('reflect', at + 260); return; }
     if (h.evaded && !h.dmg) { put('dodge', at); return; }
-    if (h.guarded) { put('guard', at); return; }
+    if (h.guarded && !last) { put('guard', at); return; }
     if (!(h.dmg > 0)) { put('zero', at); return; }
-    const c = no && !h.self ? cardOf(db, no) : null; const tier = c ? CARD_MOTION_TIER_OF(c) : h.dmg >= 6 ? 'L' : h.dmg >= 3 ? 'M' : 'S';
-    if (tier === 'L') put('hit3', at - 82); else put(tier === 'M' ? 'hit2' : 'hit1', at);
+    const c = no && !h.self ? cardOf(db, no) : null;
+    tiers.push(c ? CARD_MOTION_TIER_OF(c) : h.dmg >= 6 ? 'L' : h.dmg >= 3 ? 'M' : 'S');
   });
-  names.forEach((t, n) => refreshCardSe(n, { at: t }));
-  const element = ['hit1', 'hit2', 'hit3'].some((n) => names.has(n)) ? REFRESH_CARD_SE_ELEMENT[String(kind || '').split('@')[0]] : null;
-  if (element) SeKit.play(element, { scope: 'card', at });
+  const tier = last ? 'F' : tiers.includes('L') ? 'L' : tiers.includes('M') ? 'M' : tiers.length ? 'S' : '';
+  const element = refreshCardSeElement(kind);
+  if (cut || last) se('cb-cutin', at > 0 ? -20 : 0, -5);
+  if (kind && at > 0) { // 動きを流す手だけ
+    if (element) se(`bt2-c-${element}`, at - 460, -1);
+    else if (at < 330) se('cb-sw1', at - 165); else if (at < 700) se('cb-sw2', at - 345); else se('cb-sw3', at - 735);
+  }
+  if (tier) {
+    if (tier === 'F') se('cb-finish', at, -1); else if (tier === 'L') se('cb-hit3', at, -1); else se(tier === 'M' ? 'cb-hit2' : 'cb-hit1', at);
+    if (element) se(`bt2-${tier === 'S' ? 'h' : 'b'}-${element}`, at - 15, { S: -5, M: -4, L: -7, F: -4 }[tier]);
+    else if (tier === 'L' && /^cardBite/.test(kind)) se('bt2-b-strike', at - 15, -7);
+  }
+  names.forEach((t, n) => se(`cb-${n}`, t));
 };
 const refreshGPortal = (node) => { const to = homeRefreshOn() ? rotationAwarePortalTarget() : null; return to ? ReactDOM.createPortal(node, to) : node; };
 // 対戦中の部屋の景色。元の絵(1024×683)から、見える所だけを、出す大きさに合わせて切り出す(絵の量は最大 約0.6MB)

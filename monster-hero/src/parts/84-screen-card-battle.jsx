@@ -1301,11 +1301,11 @@ const CardBattleBoard = ({ db, game, onFinish, onProgress = null, quickRun = nul
   const actionMissed = useRef(null); // 吹き出しで隠れたまま消えた技の札(下の bubbleOverAction のところで出し直す)
   useEffect(() => () => motionTimers.current.forEach(clearTimeout), []);
   // 対戦の音(新しい見た目の時だけ): 先に読む・配る音・画面を離れたら、鳴っている音と予約を止める
-  useEffect(() => { refreshCardSeLoad(); if (st.phase === 'setup' && !replay && !watch) refreshCardSe('deal'); return () => refreshCardSeStop(); }, []);
+  useEffect(() => { refreshCardSeLoad(db, st); if (st.phase === 'setup' && !replay && !watch) refreshCardSe('deal'); return () => refreshCardSeStop(); }, []);
   const playMotion = (id, mv, ms) => {
     setMotions((cur) => ({ ...cur, [id]: mv }));
     if (mv.cut) {
-      setCutIn({ ...mv.cut, key: mv.key }); refreshCardSe('cutin');
+      setCutIn({ ...mv.cut, key: mv.key });
       motionTimers.current.push(setTimeout(() => setCutIn((cur) => (cur && cur.key === mv.key ? null : cur)), CARD_CUTIN_MS));
     }
     motionTimers.current.push(setTimeout(() => setMotions((cur) => (cur[id] && cur[id].key === mv.key ? (({ [id]: _, ...rest }) => rest)(cur) : cur)), ms));
@@ -1507,7 +1507,7 @@ const CardBattleBoard = ({ db, game, onFinish, onProgress = null, quickRun = nul
       const put = evs.find((e) => e.t === 'use' || e.t === 'guard');
       if (put && !(shown && put.p === CARD_ME)) refreshCardSe(put.p === CARD_ME ? 'play' : 'foe');
       if (next.turn !== st.turn && next.winner === null) refreshCardSe('draw', { at: 420 });
-      if (hits.length) refreshCardHitSe(db, hits, deferred ? deferred.no : null, lead, deferred ? deferred.mv.kind : '');
+      if (hits.length) refreshCardHitSe(db, hits, { at: lead, last: next.winner !== null && evs.some((e) => e.t === 'ko' && e.p !== next.winner), ...(deferred ? { no: deferred.no, kind: deferred.mv.kind, cut: !!deferred.mv.cut } : {}) });
     }
     if (hits.length) later(() => {
       if (settings.damageNum !== 'OFF') setFx(hits); // ダメージの数字(オプション)。出さなくても音とライフは今までどおり
@@ -1517,7 +1517,7 @@ const CardBattleBoard = ({ db, game, onFinish, onProgress = null, quickRun = nul
     // 倒れた子がいたら、まんなかに赤い帯「◯◯ ダウン！ / 残り◯体」(1秒ほど・タップで消える)。決着した時は勝ち負けの演出に任せる。練習試合はドラの窓と重ねない
     const kos = evs.filter((e) => e.t === 'ko');
     if (kos.length && next.winner === null && !tutorial) later(() => {
-      refreshCardSe('down');
+      refreshCardSe('down', { at: 90, db: -7, max: 6 });
       const p0 = kos[0].p;
       const key = `down-${next.log.length}-${Date.now()}`;
       setDownBand({ key, p: p0, names: kos.filter((e) => e.p === p0).map((e) => next.players[p0].mons[e.m].name), left: next.players[p0].mons.filter((x) => !x.ko).length });
@@ -1543,6 +1543,7 @@ const CardBattleBoard = ({ db, game, onFinish, onProgress = null, quickRun = nul
         ...(settings.cutin !== 'OFF' && cardMotionIsBig(c0) ? { cut: { no: e.cards[0], mon: mon.name } } : null) };
       // 相手の守りの番に入る技は、ここでは動かさずに控える(守りが決まった手で流す)
       if (!inPlace && next.pending && next.pending.attacker === e.p && next.pending.mon === e.mon) { pendingAtk.current = { id: `${e.p}-${e.mon}`, mv, turn: next.turn, no: e.cards[0] }; return; }
+      if (homeRefreshOn()) refreshCardHitSe(db, [], { kind, at: refreshCardLead(kind) }); // 相手を狙わない技の、溜めの音
       playMotion(`${e.p}-${e.mon}`, mv, cardMotionMs(kind) + 80);
     });
     // ブリーダーのカード: モンスターは動かさず、まんなかの端に使った側の助手・ブリーダーの顔を出す(設計書 5-4)
