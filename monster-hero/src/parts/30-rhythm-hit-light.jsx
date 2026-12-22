@@ -14,16 +14,13 @@ const rhythmHitLightLevel=(judgment,precise)=>judgment==='MARVELOUS'?(precise?4:
 // 押しているレーンの柱の、道の奥(0)から手前(1)までの濃さ。判定線のまわりの3つは、線からのずれで書く
 const RHYTHM_PRESS_LIGHT=Object.freeze({far:[[0,.06],[.42,.13],[.6,.27]],near:[[-.14,.54],[-.035,.86],[0,1]],low:[[.05,.8],[1,.46]]});
 
-// 強さの2段(2026-12-22 社長「もっと派手に」)。形は同じで、数字だけを変える。1 = 派手 / 2 = もっと派手
-//   tall 柱の高さ / up 柱の明るさ / heat 白い勢いが続く長さ(柱が消えるまでの割合) / flash 根元の光の大きさ / flare 叩いた瞬間に線を走る光の長さ(ノーツの幅の何倍)
-//   sparks 火花の数 / stars きらめきの数 / far 火花の飛ぶ広さ / life 火花の長さ(ms) / size 火花と輪の太さ / flames 炎の舌の数
-const RHYTHM_HIT_POWER=Object.freeze([
-  Object.freeze({tall:1.4,up:1.15,heat:.46,flash:1.4,flare:1.2,sparks:12,stars:7,far:1.45,life:470,size:1.45,flames:14}),
-  Object.freeze({tall:1.95,up:1.3,heat:.62,flash:2,flare:2,sparks:18,stars:12,far:2,life:580,size:2,flames:18}),
-]);
+// 派手さ(2026-12-23 社長が2段の見本から「もっと派手」に決めた。形は前の光と同じで、ここの数字だけが強さを決める)
+//   tall 柱の高さ(前の光の何倍) / up 柱の明るさ / heat 白い勢いが続く長さ(柱が消えるまでの割合) / flash 根元の光の大きさ / flare 叩いた瞬間に線を走る光の長さ(ノーツの幅の何倍)
+//   sparks 火花の数 / stars きらめきの数 / far 火花の飛ぶ広さ / life 火花の長さ(ms) / size 火花と輪の太さ / flames 炎の舌の数 / held 押している間に散る火花の数
+const RHYTHM_HIT_POWER=Object.freeze({tall:1.95,up:1.3,heat:.62,flash:2,flare:2,sparks:18,stars:12,far:2,life:580,size:2,flames:18,held:15});
 
-const rhythmCreateHitLight=(pen,level=1)=>{
-  const P=RHYTHM_HIT_POWER[level===2?1:0];
+const rhythmCreateHitLight=pen=>{
+  const P=RHYTHM_HIT_POWER;
   const TAU=Math.PI*2,POOL=16,out=u=>1-(1-u)*(1-u)*(1-u),clamp=v=>v<0?0:v>1?1:v,mix=(a,b,u)=>a+(b-a)*u;
   // 種類の色は、選んでいるノーツの色の組(RHYTHM_NOTE_COLORS)にそろえる。判定の色は判定の字の色
   const noteInk=(kind,a,b)=>{const c=typeof RHYTHM_NOTE_COLORS!=='undefined'&&RHYTHM_NOTE_COLORS[kind];return rhythmLightInk(c&&/^#[0-9a-f]{6}$/i.test(c.mid)?c.mid:a,c&&/^#[0-9a-f]{6}$/i.test(c.lo)?c.lo:b);};
@@ -38,7 +35,7 @@ const rhythmCreateHitLight=(pen,level=1)=>{
   const TILT={up:0,left:-34,right:34};
   let W=0,H=0,line=0,air=0,k=1,big=1,depth=0,road=null,still=false,full=true,now=0,roll=20261222,crowdNow=0;
   const rnd=()=>{roll=(Math.imul(roll,1664525)+1013904223)|0;return (roll>>>0)/4294967296;};
-  const hits=Array.from({length:POOL},()=>({on:false,rv:new Float32Array(24)}));let next=0;
+  const hits=Array.from({length:POOL},()=>({on:false,rv:new Float32Array(24),fly:new Float32Array(40*5),count:-1}));let next=0;
 
   // ── 道に沿った柱 ── col は road(左, 右, 高さ) が返す形(線の左右 nl・nr・ny と、道の奥の左右 fl・fr・fy)。v … 0 = 線 / 1 = 道の奥 / 負 = 線より手前
   const step=(c,v,g)=>pen.row(c.nl+(c.fl-c.nl)*v,c.ny+(c.fy-c.ny)*v,c.nr+(c.fr-c.nr)*v,c.ny+(c.fy-c.ny)*v,g);
@@ -62,9 +59,12 @@ const rhythmCreateHitLight=(pen,level=1)=>{
   // 火花ときらめき: 叩いた所から一気に開き、広がりながら落ちて消える。tilt … 向き(フリックは払った向き) / R … 飛ぶ広さ / t … 叩いてからの ms
   const burst=(h,x,y,tilt,R,t,g,ink)=>{
     const L=P.life,q=h.lvl>3?1.25:h.lvl===3?1:h.lvl===2?.8:h.lvl===1?.6:.42,thin=(1-.4*h.crowd)*(crowdNow>5?.65:1),n=Math.round(P.sparks*q*thin),m=Math.round(P.stars*q*thin),fall=R*.34,rv=h.rv,bow=h.lvl===4;
-    for(let i=0;i<n;i++){const r=rv[(i*7+1)%24],r2=rv[(i*5+3)%24],u=(t-38*r2)/(L*(.68+.32*r));if(!(u>0&&u<1))continue;
-      const a=tilt+((i+.5)/n*2-1)*1.22+(r2-.5)*.34,sa=Math.sin(a)*1.22,ca=Math.cos(a),w=1-u,s=R*(.4+.6*r),d=s*(1-w*w*w),v=s*3*w*w,vx=sa*v,vy=2*fall*u-ca*v,l=Math.sqrt(vx*vx+vy*vy)||1;
-      pen.ink(bow?BOW[i%5]:i%3?ink:INK.WHITE);pen.needle(x+sa*d,y-ca*d+fall*u*u,vx/l,vy/l,(9+34*w*w)*k*(.4+.6*P.size),(1.7+1.2*r)*k*P.size*(1-.55*u),g*Math.min(1,w*1.6),i%2?11:1);}
+    if(h.count!==n){h.count=n;const f=h.fly;for(let i=0;i<n;i++){const r=rv[(i*7+1)%24],r2=rv[(i*5+3)%24],a=tilt+((i+.5)/n*2-1)*1.22+(r2-.5)*.34;f[i*5]=Math.sin(a)*1.22;f[i*5+1]=Math.cos(a);f[i*5+2]=.4+.6*r;f[i*5+3]=38*r2;f[i*5+4]=1/(L*(.68+.32*r));}}
+    const f=h.fly,long=k*(.4+.6*P.size),fat=k*P.size;
+    for(let s=0;s<2;s++){// 白い火花と、色の濃い火花(断面が違うので分けて描く)
+      if(!bow)pen.ink(s?ink:INK.WHITE);
+      for(let i=s;i<n;i+=2){const o=i*5,u=(t-f[o+3])*f[o+4];if(!(u>0&&u<1))continue;const sa=f[o],ca=f[o+1],z=f[o+2]*R,w=1-u,ww=w*w,d=z*(1-ww*w),v=z*3*ww,vx=sa*v,vy=2*fall*u-ca*v,l=1/(Math.sqrt(vx*vx+vy*vy)||1);
+        if(bow)pen.ink(BOW[i%5]);pen.needle(x+sa*d,y-ca*d+fall*u*u,vx*l,vy*l,(9+34*ww)*long,(1.2+f[o+2]*1.7)*fat*(1-.55*u),g*Math.min(1,w*1.6),s?11:1);}}
     if(!full)return;pen.ink(bow?INK.WHITE:ink);
     for(let i=0;i<m;i++){const r=rv[(i*3+2)%24],r2=rv[(i*11+5)%24],u=(t-20-70*r2)/(L*(.8+.2*r));if(!(u>0&&u<1))continue;const w=1-u,z=(8+8*r)*k*P.size*(.62+.38*Math.sin(t/38+i*2.1)),e=1-w*w;pen.twinkle(x+(((i+.5)/m*2-1)*.95+(r-.5)*.3)*R*(.35+.65*e)+Math.sin(tilt)*R*.8*e,y-R*(.25+.85*r2)*e*Math.cos(tilt)+fall*.5*u*u,z,z*1.35,g*Math.min(1,u*7)*w*1.25);}
   };
@@ -107,8 +107,8 @@ const rhythmCreateHitLight=(pen,level=1)=>{
     }
     const list=h.wisps||(h.wisps=rhythmFlickWisps(h.seed,P.flames)),n=!full?8:busy>2?9:list.length;
     for(let j=0;j<n;j++){const q=list[j],u=(t-q.delay)/q.life;if(!(u>0&&u<1))continue;
-      const e=1-(1-u)*(1-u),ang=tilt+(q.angle+q.curl*u)*Math.PI/180,ca=Math.cos(ang),sa=Math.sin(ang),d=q.dist*line*e,wob=Math.sin(u*TAU*1.1+q.phase)*7*u,px=x+q.x0*w+sa*d+ca*wob,py=y+2-ca*d+sa*wob,len=q.len*(.6+.95*e),wid=q.wid*(1-.5*u)*.42*P.size,g=u<.1?u/.1:(1-u)*(1.04-.1*u);
-      for(let s=0,to=full&&busy<4?2:1;s<to;s++){const vs=s?HV:TV,ws=s?HW:TW,gs=s?HG:TG;pen.begin(s?1:8);for(let i=0;i<vs.length;i++){const v=vs[i],b=Math.sin(v*2.6+q.phase+u*5)*wid*.55*v+q.curl*.012*len*v*v,cx=px+sa*len*v+ca*b,cy=py-ca*len*v+sa*b,hw=wid*ws[i];pen.row(cx-ca*hw,cy-sa*hw,cx+ca*hw,cy+sa*hw,g*gs[i]);}}}
+      const e=1-(1-u)*(1-u),ang=tilt+(q.angle+q.curl*u)*Math.PI/180,ca=Math.cos(ang),sa=Math.sin(ang),d=q.dist*line*e,wob=Math.sin(u*TAU*1.1+q.phase)*7*u,px=x+q.x0*w+sa*d+ca*wob,py=y+2-ca*d+sa*wob,len=q.len*(.6+.95*e),wid=q.wid*(1-.5*u)*.42*P.size,g=u<.1?u/.1:(1-u)*(1.04-.1*u),b0=Math.sin(q.phase+u*5),bm=Math.sin(1.3+q.phase+u*5),be=Math.sin(2.6+q.phase+u*5),b2=2*(b0+be)-4*bm,b1=be-b0-b2;
+      for(let s=0,to=full&&busy<4?2:1;s<to;s++){const vs=s?HV:TV,ws=s?HW:TW,gs=s?HG:TG;pen.begin(s?1:8);for(let i=0;i<vs.length;i++){const v=vs[i],b=(b0+v*(b1+v*b2))*wid*.55*v+q.curl*.012*len*v*v,cx=px+sa*len*v+ca*b,cy=py-ca*len*v+sa*b,hw=wid*ws[i];pen.row(cx-ca*hw,cy-sa*hw,cx+ca*hw,cy+sa*hw,g*gs[i]);}}}
     for(let i=0;i<(full&&busy<3?12:6);i++){const q=list[i%list.length],u=(t-q.delay*.5)/(q.life*.95);if(!(u>0&&u<1))continue;const ang=tilt+(q.angle*1.6+(i%2?12:-12))*Math.PI/180,ca=Math.cos(ang),sa=Math.sin(ang),d=(q.dist+.27)*line*(1-(1-u)*(1-u)),px=x+q.x0*w*.6+sa*d,py=y-ca*d+u*u*28;
       pen.needle(px,py,sa,-ca,(5+15*(1-u))*k,(1.5+(i%3)*.4)*k*(1-.4*u),Math.min(1,(1-u)*1.3));}
   };
@@ -164,7 +164,7 @@ const rhythmCreateHitLight=(pen,level=1)=>{
     // hit … rhythmSpawnHitEffect が渡す形 + tone(ノーツの種類)。lite … 演出量「最小」・軽量モード(空中の柱だけ)
     push(hit,start,lite,far){
       const h=hits[next];next=(next+1)%POOL;
-      h.on=true;h.start=start;h.center=hit.center;h.width=hit.width;h.sky=hit.sky?hit.skyHeight??1:0;h.judgment=hit.judgment||'';h.lvl=hit.big?4:rhythmHitLightLevel(hit.judgment,hit.precise);h.big=!!hit.big;h.fin=!!hit.finish;h.flick=hit.flick||'';h.tone=hit.flick||hit.tone||'TAP';h.lite=lite;h.far=far;h.crowd=0;h.wisps=null;h.seed=(rnd()*4294967296)>>>0;
+      h.on=true;h.start=start;h.center=hit.center;h.width=hit.width;h.sky=hit.sky?hit.skyHeight??1:0;h.judgment=hit.judgment||'';h.lvl=hit.big?4:rhythmHitLightLevel(hit.judgment,hit.precise);h.big=!!hit.big;h.fin=!!hit.finish;h.flick=hit.flick||'';h.tone=hit.flick||hit.tone||'TAP';h.lite=lite;h.far=far;h.crowd=0;h.wisps=null;h.count=-1;h.seed=(rnd()*4294967296)>>>0;
       for(let i=0;i<24;i++)h.rv[i]=rnd();
       // 近い所の連打・同時押しでは、外側の光だけを控えめにする
       if(!h.big){let count=0;for(const o of hits){if(!o.on||o===h||o.big||start-o.start>=190||Math.abs(o.sky-h.sky)>.28)continue;count++;if(Math.abs(o.center-h.center)<(o.width+h.width)*.77){const c=start-o.start<70?.6:1;o.crowd=Math.max(o.crowd,c);h.crowd=Math.max(h.crowd,c);}}if(count>=2)h.crowd=Math.max(h.crowd,Math.min(1,(count-1)*.36));}
@@ -186,7 +186,7 @@ const rhythmCreateHitLight=(pen,level=1)=>{
       const soft=TILT[tone]!==undefined,rx=(w*.55+(soft?30:62)*k)*(1+.1*pul)*(.8+.2*P.size),ry=(soft?44:80)*k*(1+.08*pul)*(.8+.2*P.size);pen.dot(2,x,y,rx,ry,g*(soft?.6:.82+.18*pul));pen.ink(INK.WHITE);if(!soft){pen.dot(9,x,y+2*k,(w*.5+8*k)*(1+.07*pul),Math.min(46*k,Math.max(23*k,w*.52)),g);pen.dot(2,x,y,rx*.82,ry*.82,g*(.72+.2*pul));}pen.lens(0,x,y,w*(1.02+.1*pul),5.5*k,1,0,g*.9);
       if(!full||still)return;
       // 押している間、指の所から火花が散り続ける(払う前のフリックでは出さない)
-      if(!soft)for(let i=0,n=P.sparks>12?15:10,R=(58*k+w*.3)*P.far;i<n;i++){const c=t/(270+i*17)+i*.37,q=Math.floor(c),u=c-q,w1=1-u,r=Math.sin(q*12.9898+i*78.233)*.5+.5,r2=Math.sin(q*39.425+i*11.135)*.5+.5,b=(r-.5)*2.7,sa=Math.sin(b)*1.2,ca=Math.cos(b),s=R*(.45+.55*r2),d=s*(1-w1*w1*w1)+w*.12,v=s*3*w1*w1,vx=sa*v,vy=2*R*.3*u-ca*v,l=Math.sqrt(vx*vx+vy*vy)||1;
+      if(!soft)for(let i=0,n=P.held,R=(58*k+w*.3)*P.far;i<n;i++){const c=t/(270+i*17)+i*.37,q=Math.floor(c),u=c-q,w1=1-u,r=Math.sin(q*12.9898+i*78.233)*.5+.5,r2=Math.sin(q*39.425+i*11.135)*.5+.5,b=(r-.5)*2.7,sa=Math.sin(b)*1.2,ca=Math.cos(b),s=R*(.45+.55*r2),d=s*(1-w1*w1*w1)+w*.12,v=s*3*w1*w1,vx=sa*v,vy=2*R*.3*u-ca*v,l=Math.sqrt(vx*vx+vy*vy)||1;
         pen.ink(i%2?ink:INK.WHITE);pen.needle(x+sa*d,y-ca*d+R*.3*u*u,vx/l,vy/l,(11+24*w1*w1)*k*(.4+.6*P.size),(1.6+r2)*k*P.size*(1-.45*u),g*Math.min(1,w1*2.3),i%2?11:1);}
       // 火の粉が、柱の中をのぼり続ける
       pen.ink(ink);const tall=y-ty;for(let i=0;i<7;i++){const c=t/(520+i*46)+i*.37,u=c-Math.floor(c),q=Math.sin(Math.floor(c)*12.9898+i*78.233)*.5,py=y-tall*.72*u,px=x+(tx-x)*.72*u+q*w*(1-.4*u);pen.needle(px,py,(tx-x)/tall*.7,-1,(9+9*(1-u))*k,1.5*k*(1-.4*u),g*Math.sin(Math.PI*u)*.95);}
