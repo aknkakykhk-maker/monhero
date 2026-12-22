@@ -53,3 +53,9 @@ const SeKit = (() => {
   const load = (names) => { if (typeof Audio_ !== 'undefined' && Audio_ && Audio_.preloadSE) names.forEach((n) => Audio_.preloadSE(srcOf(n))); };
   return { play, stop, load, srcOf, live: () => live.map((x) => ({ name: x.name, scope: x.scope, on: x.on > 0 })) };
 })();
+// 仲良し度Lv・友情Lv が上がった時の音(2026-12-22 窓口の決め)。助手ライフの中なら助手ライフの音、ほかの場所なら「もらう演出」のうれしい音。どちらか1つだけ鳴らす
+const bondUpSeSrc = () => {
+  let inLife = false;
+  try { inLife = !!document.querySelector('[data-assistant-life-screen]'); } catch (_) {}
+  return inLife ? 'audio/se-lf-bond.mp3' : 'audio/se-rw-happy.mp3';
+};
