@@ -869,6 +869,13 @@ function knownFailOf(r, known) {
 const KNOWN_MARK = '【元から: main でも落ちる】';
 // 失敗を名指しする行(控え用。色を外し、同じ行は1つに)。結果の json に入れておくと、出力の末尾で切れた行も控えにできる
 const failLinesOf = out => [...new Set(String(out || '').split('\n').filter(l => FAIL_LINE_RE.test(l)).map(l => l.replace(/\x1b\[[0-9;]*m/g, '').trim()).filter(Boolean))].slice(0, 80);
+// 1本で回し直して通った検査の「最初の落ち方」。通ったからと捨てると、たまに落ちる原因を後から追えない(合否には使わない)
+const firstFailOf = r => ({ status: r.status, sec: r.sec, failLines: (Array.isArray(r.failLines) ? r.failLines : failLinesOf(r.output)).slice(0, 20), tail: String(r.output || '').slice(-1500) });
+const retriedText = results => results.filter(r => r.retriedAlone).map(r => {
+  const f = r.firstFail || {};
+  const lines = (f.failLines || []).length ? f.failLines : String(f.tail || '').split('\n').map(l => l.trim()).filter(Boolean).slice(-4);
+  return `  ${r.command}` + lines.slice(0, 5).map(l => `\n      最初の落ち方(${f.status}): ${l.slice(0, 240)}`).join('');
+}).join('\n');
 
 // 並列実行の output は末尾6000文字だけ。切り詰める前に拾った失敗行を先に見る。
 // 表示専用。控えや判定に使う元の結果は書き換えない。
@@ -1158,7 +1165,7 @@ async function runParallel(commands, opts, wanted) {
       // 5分を超える検査(撮り比べなど)は回し直さない(1回で11分かかる物を2回回していた・2026-12-04)。ブラウザの席で取り合いは減っている
       if (r.sec > 300) { longNotRetried.push(r.command); continue; }
       const again = await runSolo(r.command, '1本で回し直し');
-      if (again.status === 'OK') { retried.push(r.command); results[i] = { ...again, sec: r.sec, retriedAlone: true }; }
+      if (again.status === 'OK') { retried.push(r.command); results[i] = { ...again, sec: r.sec, retriedAlone: true, firstFail: firstFailOf(r) }; }
       else results[i] = again;
     }
   } finally { await releaseShared(); }
@@ -1177,7 +1184,7 @@ async function runParallel(commands, opts, wanted) {
   }
   if (bad.length > 8) console.log(`\n… ほか ${bad.length - 8} 本が失敗しています（1本ずつ見るなら  node tools/run-checks.js --script <名前>）`);
   if (longNotRetried.length) console.log(`\n5分を超える検査なので1本での回し直しはしていない(確かめるなら  node tools/run-checks.js --script <名前>): ${longNotRetried.join(' / ')}`);
-  if (retried.length) console.log(`\n同時に回すと落ちたが、1本で回し直すと通った検査(${retried.length}本・OK に数えた。続くなら最後に1本ずつ回す組へ):\n  ${retried.join('\n  ')}`);
+  if (retried.length) console.log(`\n同時に回すと落ちたが、1本で回し直すと通った検査(${retried.length}本・OK に数えた。続くなら最後に1本ずつ回す組へ):\n${retriedText(results)}`);
   if (opts.saveTimes) {
     const times = readTimes();
     for (const r of results) if (r.status !== 'SKIP' && r.status !== 'MISSING' && !r.reused) times[r.command] = r.sec;
@@ -1401,5 +1408,5 @@ function printGate(opts) {
 }
 
 // 選び方を見張る検査(run-checks-select-check.js)から読み込めるようにする。直接打ったときだけ回す
-module.exports = { buildShardTimes, executionTimes, localTimes, nightlyOnly, NIGHTLY_ONLY_SEC, shardPlan, isBroadForceRule, opensBrowser, splitLocal, failLinesOf, failureText, PROTECT_RE, stampOnlyFiles, knownFailOf, normFailLine, readKnownFail, treeKey, changedHunks, planForChanges, planLanes, portsOf, scriptMeta, discoverAreas, FORCE_CHECKS, REQUIRED, GENERATED_RE, alwaysChecks };
+module.exports = { buildShardTimes, executionTimes, localTimes, nightlyOnly, NIGHTLY_ONLY_SEC, shardPlan, isBroadForceRule, opensBrowser, splitLocal, failLinesOf, firstFailOf, retriedText, failureText, PROTECT_RE, stampOnlyFiles, knownFailOf, normFailLine, readKnownFail, treeKey, changedHunks, planForChanges, planLanes, portsOf, scriptMeta, discoverAreas, FORCE_CHECKS, REQUIRED, GENERATED_RE, alwaysChecks };
 if (require.main === module) main().catch(e => { console.error('NG: run-checks 自体が失敗:', e && e.stack || e); process.exit(2); });
