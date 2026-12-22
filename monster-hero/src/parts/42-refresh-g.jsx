@@ -246,6 +246,11 @@ ${RG} [data-card-stage][data-card-stage-fit="3"] [data-card-turn-summary-chip]{p
 ${RG} [data-card-stage][data-card-stage-fit="3"]:has([data-card-turn-summary-chip]){gap:2px;padding-bottom:1px}
 ${RG} [data-card-stage][data-card-stage-fit="3"]:has([data-card-turn-summary-chip]) [data-card-log]{padding-top:1px;padding-bottom:1px}
 ${RG} [data-card-stage][data-card-stage-fit="3"]:has([data-card-turn-summary-chip]) [data-card-log] .line-clamp-2{-webkit-line-clamp:1}
+/* 縮むと、中の字だけが下の札の上へはみ出し、入り切らないことも測れない(2026-12-22) */
+${RG} [data-card-stage]>:is([data-card-log],[data-card-bubble][data-card-bubble-cut],[data-card-turn-summary-chip]){flex-shrink:0}
+/* 1番小さい画面(320×568・568×320)の、3行になる長い台詞 */
+@media(max-width:359px){${RG} [data-card-stage][data-card-stage-fit="3"] [data-card-bubble][data-card-bubble-cut]{padding-block:0!important;font-size:10.5px!important;line-height:1.12!important}}
+${rgTiny('R [data-card-stage][data-card-stage-fit="3"] [data-card-bubble][data-card-bubble-cut]{padding-block:0!important;font-size:10.5px!important;line-height:1.12!important}R [data-card-back-attack].mh-button{padding-inline:6px;font-size:12px;letter-spacing:-.05em}')}
 ${RG} [data-card-log]{background:#0d0f12f2;box-shadow:0 0 0 1px #8a5a2c}
 /* 手札: 使える札 = 番の色の縁で一段前へ / 使えない札 = 灰色。理由は絵(札の上半分)を避けて下半分へ */
 ${RG} [data-rg-phase="me"] [data-card-hand-card][data-rg-on="1"]>img:not(.outline){box-shadow:0 0 0 2px #ffd257,0 0 0 3.5px #0a0d0c,0 0 12px 3px #ffb52ea6}
@@ -324,8 +329,15 @@ ${RG} [data-card-kit]>div:last-child{text-align:center;color:#d3e2f2}
 ${RG} [data-card-kit-contents]{top:9px;right:10px;min-height:44px;border:2px solid transparent;border-radius:9px;color:#fff6dc;background:${rfStone('#41607f', 150, 40)}}
 ${rfLand('R [data-card-kit]{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);grid-template-rows:auto 1fr;column-gap:12px}R [data-card-kit]>div:nth-child(2){grid-area:1/1/3/2;align-items:flex-start;justify-content:flex-start;gap:6px;margin:0}R [data-card-kit]>div:nth-child(2)>img{width:min(31.5%,84px)!important;height:auto}R [data-card-kit]>div:first-child{grid-area:1/2;min-height:0!important;padding:3px 0 2px!important;word-break:auto-phrase}R [data-card-kit]>div:last-child{grid-area:2/2;padding-bottom:46px;font-size:11px;text-align:left!important;word-break:auto-phrase}R [data-card-kit-contents]{top:auto!important;bottom:9px}')}
 ${rgTiny('R [data-card-kit]>div:first-child{font-size:12px!important;letter-spacing:-.05em}R [data-card-top="starter"]>.mh-screen-head h2{font-size:16px;letter-spacing:-.04em}R [data-card-top="starter"] .mh-button-primary{padding-inline:4px;font-size:13px;letter-spacing:-.05em}')}
+/* 戦術カードの一覧: 送った時に上に残る種類の札の地 */
+${RG}{--ct-bar:#0f1a2a}
+${rgTiny('R [data-card-tactics]>.mh-screen-head h2{font-size:13px;letter-spacing:-.05em}R [data-card-reg]>.mh-screen-head{flex-wrap:wrap}R [data-card-reg]>.mh-screen-head>div:first-of-type{flex-basis:108px}R [data-card-reg]>.mh-screen-head h2{font-size:16px}')}
+${RG} .tcd-side{border-color:#3a516b;background:#0f1a2a}
+${RG} [data-card-reg-row] .tcr b{letter-spacing:-.07em}
+@media(max-width:359px){${RG} [data-card-reg-row] .tcr b{font-size:10px;letter-spacing:-.1em}${RG} [data-card-reg-row] button:not(.tcr){min-width:34px}}
 /* デッキ登録の「戦い方」「登録」 */
-${RG} [data-card-reg]>:not(.mh-screen-head) .mh-button:not(.mh-button-primary),${RG} [data-card-pvp="over"]>:not(.mh-screen-head) .mh-button:not(.mh-button-primary),${RG} [data-card-reg-mon-copy].mh-button{border:2px solid transparent;color:#fff6dc;background:${rfStone('#41607f', 150, 40)};box-shadow:0 0 0 1.5px #0a0d0c,0 3px 0 1.5px #131f2e;text-wrap:balance}
+${RG} [data-card-reg]>:not(.mh-screen-head) .mh-button:not(.mh-button-primary):not(.mh-screen-head .mh-button),${RG} [data-card-pvp="over"]>:not(.mh-screen-head) .mh-button:not(.mh-button-primary),${RG} [data-card-reg-mon-copy].mh-button{border:2px solid transparent;color:#fff6dc;background:${rfStone('#41607f', 150, 40)};box-shadow:0 0 0 1.5px #0a0d0c,0 3px 0 1.5px #131f2e;text-wrap:balance}
+${RG} [data-card-reg] .mh-button-primary{word-break:auto-phrase;text-wrap:balance}
 ${RG} [data-card-reg-row] button{min-width:38px;min-height:32px}
 ${RG} :is([data-card-reg-edit],[data-card-reg-aces-toggle]){min-height:44px;margin-block:-8px;padding-inline:6px}
 ${RG} [data-card-reg-smart]>div:first-child{flex-wrap:wrap;white-space:nowrap}
@@ -509,6 +521,70 @@ const RefreshCardPickShelf = ({ db, rows, sel, usable, onPick, attrs = null }) =
   </button>; })}
 </div>;
 // 画面いっぱいの演出を、送る箱の外(画面の根)へ出す。横の画面では、送る箱のぼかし(mask)が中の fixed まで切るため
+// ==== 対戦の音(2026-12-22 社長「この音で入れる」)。新しい見た目の時だけ。場面と名前の表: docs/progress/se-renewal-2026-12-22/README.md ====
+const REFRESH_CARD_SE_FIRST = ['vs', 'vs-s', 'win', 'lose', 'deal'];
+const REFRESH_CARD_SE = ['draw', 'pick', 'play', 'foe', 'hit1', 'hit2', 'hit3', 'finish', 'sw1', 'sw2', 'sw3', 'cutin', 'guard', 'dodge', 'reflect', 'zero', 'heal', 'guts', 'cant', 'down', 'turn', 'foeturn', 'defturn'];
+// 先に読む。VS では初めと終わりの音、対戦に入ったら残りと、2人のデッキにある技の属性の分だけ(効果音の控えは16MBまでなので、使わない属性は読まない)
+const refreshCardSeLoad = (db = null, st = null) => {
+  if (!homeRefreshOn()) return;
+  if (!st) { SeKit.load(REFRESH_CARD_SE_FIRST.map((n) => `cb-${n}`)); return; }
+  const kinds = new Set(); st.players.forEach((p) => new Set([...(p.hand || []), ...(p.deck || [])]).forEach((no) => { const k = cardOf(db, no) ? cardMotionKindOf(db, no, null) : null; if (k) kinds.add(k); }));
+  const elements = [...new Set([...kinds].map(refreshCardSeElement).filter(Boolean))];
+  SeKit.load([...REFRESH_CARD_SE.map((n) => `cb-${n}`), ...elements.flatMap((e) => ['c', 'h', 'b'].map((k) => `bt2-${k}-${e}`))]);
+};
+// name … 新しい音 / old … 今の見た目の時に鳴らす、今までの音
+const refreshCardSe = (name, { old = null, ...opts } = {}) => { if (homeRefreshOn()) { if (name) SeKit.play(`cb-${name}`, { scope: 'card', now: true, ...opts }); } else if (old) old(); };
+const refreshCardSeStop = (scope = 'card') => { if (homeRefreshOn()) SeKit.stop(scope); };
+// 攻撃の動きが始まってから、絵が当たる瞬間まで(ms)。当たりの音・数字・受ける動きをここにそろえる(今の見た目は、動きの長さの半分のまま)
+const refreshCardLead = (kind) => { const half = Math.round(cardMotionMs(kind) * 0.5); if (!homeRefreshOn()) return half; const sp = skillFxSpecOf(kind); return sp && Number.isFinite(sp.hit) ? Math.round(sp.hit) : half; };
+// 技の種類 → 属性(振りかぶりの代わりに溜めの音・当たりに重ねる音 audio/se-bt2-*.mp3 を選ぶ)。ここに無い種類は属性なし
+const REFRESH_CARD_SE_KIND = Object.freeze({
+  fire: ['cardFire', 'cardBreath', 'cardAreaFire'], ice: ['cardIce', 'cardAreaIce'], bolt: ['cardThunder'], water: ['cardWater'], dark: ['cardDark'],
+  holy: ['cardLight', 'cardBeam', 'cardAreaStar', 'cardSpeRing'], magic: ['cardOrb', 'cardSong', 'cardKiss', 'cardSpeSong', 'cardSpeEye'], plant: ['cardLeaf', 'cardGas'],
+  slash: ['cardSword', 'cardBlade', 'cardClaw', 'cardDrill', 'cardTail', 'cardSpin', 'cardAreaWind'],
+});
+// モンヒロの技の動き・キュービの技は、名前でなく動きの色で引く
+const REFRESH_CARD_SE_COLOR = Object.freeze({ fire: 'fire', ice: 'ice', thunder: 'bolt', blue: 'water', dark: 'dark', holy: 'holy', cosmic: 'magic', plant: 'plant' });
+const refreshCardSeElement = (kind) => {
+  const head = String(kind || '').split('@')[0];
+  const byName = Object.keys(REFRESH_CARD_SE_KIND).find((e) => REFRESH_CARD_SE_KIND[e].includes(head)); if (byName) return byName;
+  if (/^card(?!Kyubi|Orihime)/.test(head)) return '';
+  const sp = head ? skillFxSpecOf(head) : null; if (!sp) return '';
+  const color = Object.keys(SKM_COLOR).find((c) => SKM_COLOR[c][0] === sp.c1 && SKM_COLOR[c][1] === sp.c2);
+  return REFRESH_CARD_SE_COLOR[color] || '';
+};
+// now … 先読み(Tone の既定は100ms)をせず、指示の時刻にそのまま鳴らす。付けないと、絵より100ms遅れて耳に届く
+// 1つの攻撃の音: ①大技・とどめはカットイン ②属性があれば溜め・無ければ振りかぶり ③当たり ④属性の重ね。
+//   hits … この手の当たりと回復 / no・kind … 攻めた技のカードと動きの種類(動きを流さない手は null・空)/ at … 絵が当たる時刻(動きの始まりから)/ last … 相手の最後の1体を倒した / cut … カットインが出た
+const refreshCardHitSe = (db, hits, { no = null, kind = '', at = 0, last = false, cut = false } = {}) => {
+  const se = (name, t, db0 = 0) => SeKit.play(name, { scope: 'card', now: true, max: 6, at: Math.max(0, t), db: db0 });
+  const names = new Map(); const put = (n, t) => { if (!names.has(n)) names.set(n, t); };
+  const tiers = [];
+  hits.forEach((h) => {
+    if (h.heal) { put('heal', at); return; }
+    if (h.reflect) { put('reflect', at + 260); return; }
+    if (h.evaded && !h.dmg) { put('dodge', at); return; }
+    if (h.guarded && !last) { put('guard', at); return; }
+    if (!(h.dmg > 0)) { put('zero', at); return; }
+    const c = no && !h.self ? cardOf(db, no) : null;
+    tiers.push(c ? CARD_MOTION_TIER_OF(c) : h.dmg >= 6 ? 'L' : h.dmg >= 3 ? 'M' : 'S');
+  });
+  const tier = last ? 'F' : tiers.includes('L') ? 'L' : tiers.includes('M') ? 'M' : tiers.length ? 'S' : '';
+  const element = refreshCardSeElement(kind);
+  if (cut || last) se('cb-cutin', at > 0 ? -20 : 0, -5);
+  if (kind && at > 0) { // 動きを流す手だけ
+    if (element) se(`bt2-c-${element}`, at - 460, -1);
+    else if (at < 330) se('cb-sw1', at - 165); else if (at < 700) se('cb-sw2', at - 345); else se('cb-sw3', at - 735);
+  }
+  if (tier) {
+    if (tier === 'F') se('cb-finish', at, -1); else if (tier === 'L') se('cb-hit3', at, -1); else se(tier === 'M' ? 'cb-hit2' : 'cb-hit1', at);
+    if (element) se(`bt2-${tier === 'S' ? 'h' : 'b'}-${element}`, at - 15, { S: -5, M: -4, L: -7, F: -4 }[tier]);
+    else if (tier === 'L' && /^cardBite/.test(kind)) se('bt2-b-strike', at - 15, -7);
+  }
+  names.forEach((t, n) => se(`cb-${n}`, t));
+};
+// カードの場と VS の立ち絵の、横の真ん中。新しい見た目では体の真ん中(表に無い絵は、今までどおり中身の四角の真ん中)
+const refreshCardArtMid = (src, x0, x1) => { const axis = homeRefreshOn() ? monsterArtAxisOf(src) : null; return axis === null ? (x0 + x1) / 2 : axis; };
 const refreshGPortal = (node) => { const to = homeRefreshOn() ? rotationAwarePortalTarget() : null; return to ? ReactDOM.createPortal(node, to) : node; };
 // 対戦中の部屋の景色。元の絵(1024×683)から、見える所だけを、出す大きさに合わせて切り出す(絵の量は最大 約0.6MB)
 const RefreshCardBoardScene = ({ wide }) => {
@@ -537,5 +613,7 @@ const refreshGWhy = (text, small) => {
   const lines = guts ? ['ガッツ', `あと${guts[1]}`] : t === '守りに使う' ? ['守り用'] : /専用$/.test(t) && t.length > 4 ? [t.slice(0, -2), '専用'] : null;
   return lines ? lines.map((x, i) => <span key={i} className="block whitespace-nowrap">{x}</span>) : jaWrap(t);
 };
+// ビートPの印。新しい見た目では、どの画面も同じ「音符の玉」(2026-12-23 窓口)。emoji … 今の見た目の印
+const refreshCardBeat = (emoji, size = '1.1em') => (homeRefreshOn() ? <GameMark id="beat" size={size} className="inline-block align-[-.18em]"/> : emoji);
 // 一覧が空のときの印(ScreenEmpty の emoji へ渡す)。今の見た目では絵文字のまま
 const refreshGEmpty = (id, emoji) => (homeRefreshOn() ? <span className="rg-empty"><GameMark id={id} size={44}/></span> : emoji);

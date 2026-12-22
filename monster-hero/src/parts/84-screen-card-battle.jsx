@@ -323,8 +323,13 @@ const cardFieldArtTransform = (src, flip) => {
   const [x0, y0, x1, y1] = box;
   const fw = Math.max(0.01, x1 - x0), fh = Math.max(0.01, y1 - y0);
   const k = Math.min(CARD_FIELD_ART_SPREAD / fw, 1 / fh);
-  if (!(k > 1.02)) return null;
-  const tx = (flip ? 1 : -1) * k * ((x0 + x1) / 2 - 0.5) * 100;
+  // 新しい見た目では、中身の四角の真ん中でなく「体の真ん中」(15 の monsterArtAxisOf。しっぽや羽・持ち物を除いた軸)を枠の真ん中へ置く(2026-12-23 窓口)
+  const mid = refreshCardArtMid(src, x0, x1);
+  if (!(k > 1.02)) { // 広げない絵は、横にだけ動かす
+    if (mid === (x0 + x1) / 2) return null;
+    return `translate(${((flip ? 1 : -1) * (mid - 0.5) * 100).toFixed(1)}%, 0%) scale(${flip ? -1 : 1}, 1)`;
+  }
+  const tx = (flip ? 1 : -1) * k * (mid - 0.5) * 100;
   const ty = (1 - (0.5 + k * (y1 - 0.5))) * 100;
   return `translate(${tx.toFixed(1)}%, ${ty.toFixed(1)}%) scale(${(flip ? -k : k).toFixed(3)}, ${k.toFixed(3)})`;
 };
@@ -341,7 +346,7 @@ const cardMonStatuses = (st, p, m) => {
   const left = (until) => (until > T ? `あと${until - T + 1}` : '今'); // 札は短く(「次」「あと2」とそろえる)。窓の説明は「このターン」
   const out = [];
   const kindsJa = (ks) => (ks || []).map((k) => (k === 'pow' ? 'ちから' : k === 'int' ? 'かしこさ' : k)).join('・');
-  if (mon.mult && Number.isFinite(mon.mult.turn) && mon.mult.turn >= T) out.push({ key: 'mult', short: `技×${mon.mult.n}`, left: mon.mult.turn > T ? '次' : '今', text: `${mon.mult.turn > T ? '次のターン' : 'このターン'}の${kindsJa(mon.mult.kinds)}技のダメージが${mon.mult.n}倍`, tone: 'up', pill: true });
+  [['multNow', mon.multNow], ['mult', mon.mult]].forEach(([key, m]) => { if (m && Number.isFinite(m.turn) && m.turn >= T) out.push({ key, short: `技×${m.n}`, left: m.turn > T ? '次' : '今', text: `${m.turn > T ? '次のターン' : 'このターン'}の${kindsJa(m.kinds)}技のダメージが${m.n}倍`, tone: 'up', pill: true }); });
   if (mon.charge) out.push({ key: 'charge', short: `ため×${mon.charge.n}`, left: '', text: `次の${kindsJa(mon.charge.kinds)}技のダメージが${mon.charge.n}倍(ダメージを受けると消える)`, tone: 'up', pill: true });
   if (Number.isFinite(mon.safeUntil) && mon.safeUntil >= T) out.push({ key: 'safe', short: '無敵', left: left(mon.safeUntil), text: 'ダメージを受けない', tone: 'guard', pill: true });
   if (Number.isFinite(mon.noGuardUntil) && mon.noGuardUntil >= T) out.push({ key: 'noGuard', short: '守れない', left: left(mon.noGuardUntil), text: '回避・防御のカードを出せない', tone: 'down', pill: true });
@@ -403,6 +408,7 @@ const cardGuardShort = (c) => {
   if (e.some((x) => x.t === 'endure')) return '根性';
   return c.name;
 };
+const CARD_GUTS_TAP_GUARD_MS = 400; // 「攻撃終わり」をさわってから、この間は「ターン終了」を受け付けない
 // 守りの番の「受けるダメージ 前 → 後」と「◯◯(防御 −3)を使った」(対戦・観戦・マルチで同じ部品。pv は 82 の cardGuardPreview)
 //   tight … まんなかが狭いとき(320×568 の守りの番・stageFit が上がったとき)は1行にまとめる(2行だと記録の下が切れた)
 const CardGuardPreview = ({ db, pv, compact = false, tight = false }) => {
@@ -807,7 +813,7 @@ const CardFoeStyle = ({ db, who, level }) => {
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
           <small className="shrink-0 text-[10px] font-black text-slate-400">好きなモンスター</small>
           <span data-card-foe-mon={fav.no} className="flex shrink-0 items-center gap-1">
-            <img src={cardMonArt(fav) || CARD_IMG(fav.img)} alt="" aria-hidden="true" className="h-8 w-8 rounded-md bg-white/10 object-contain"/>
+            <img src={cardMonArt(fav) || CARD_IMG(fav.img)} alt="" aria-hidden="true" style={homeRefreshOn() && cardMonArt(fav) ? monsterArtStyle(cardMonArt(fav), undefined, 'object-contain', 1) : undefined} className="h-8 w-8 rounded-md bg-white/10 object-contain"/>
             <b className="whitespace-nowrap text-[13px] font-black text-amber-100">{fav.name}</b>
           </span>
         </div>
@@ -1204,7 +1210,8 @@ const CardBattleBoard = ({ db, game, onFinish, onProgress = null, quickRun = nul
   const watch = game.watch || null;
   // 大会の試合の見返し(93 の cardReplayFromTour): 2人ともブリーダーなので、上の人はマルチと同じ見せ方。下の人は名前で呼ぶ
   const tourReplay = replay && replay.tour ? replay.tour : null;
-  const pvp = game.pvp || (replay && (replay.kind === 'pvp' || tourReplay) ? replay.foe : null) || (watch ? watch.top : null);
+  // 見返しの相手が助手でないとき(マルチ・大会・みんなのデッキ)は、その人の名前とアイコン(前は助手を探して、いなければみゅあになっていた)
+  const pvp = game.pvp || (replay && (replay.kind === 'pvp' || tourReplay || !ASSISTANTS.some((a) => a.id === game.who)) ? replay.foe : null) || (watch ? watch.top : null);
   const pvpLive = pvp && !replay && !watch;
   // 下の人の呼び名(ふだんは「あなた」。観戦では下の人の名前)
   const meName = watch ? watch.bottom.name : tourReplay ? tourReplay.me.name : 'あなた';
@@ -1300,6 +1307,8 @@ const CardBattleBoard = ({ db, game, onFinish, onProgress = null, quickRun = nul
   const pendingAtk = useRef(null);
   const actionMissed = useRef(null); // 吹き出しで隠れたまま消えた技の札(下の bubbleOverAction のところで出し直す)
   useEffect(() => () => motionTimers.current.forEach(clearTimeout), []);
+  // 対戦の音(新しい見た目の時だけ): 先に読む・配る音・画面を離れたら、鳴っている音と予約を止める
+  useEffect(() => { refreshCardSeLoad(db, st); if (st.phase === 'setup' && !replay && !watch) refreshCardSe('deal'); return () => refreshCardSeStop(); }, []);
   const playMotion = (id, mv, ms) => {
     setMotions((cur) => ({ ...cur, [id]: mv }));
     if (mv.cut) {
@@ -1459,6 +1468,7 @@ const CardBattleBoard = ({ db, game, onFinish, onProgress = null, quickRun = nul
       out.push({ key: `gf-${p}-${s1.log.length}-${Date.now()}`, p, to, n: d, items });
     });
     if (!out.length) return;
+    refreshCardSe('guts', { at: 300, db: out.some((o) => o.p === CARD_ME) ? -3 : -6 });
     setGutsFly((cur) => [...cur, ...out]);
     const life = 650 + 90 * Math.max(...out.map((o) => o.n)) + 500;
     motionTimers.current.push(setTimeout(() => setGutsFly((cur) => cur.filter((g) => !out.some((o) => o.key === g.key))), life));
@@ -1469,7 +1479,7 @@ const CardBattleBoard = ({ db, game, onFinish, onProgress = null, quickRun = nul
     // 助手と対戦の自分の手: 先にカードを大きく出して、消えたら当てる(当てられる手かは先に確かめる。練習試合・見本は出さない)
     if (!forced && !shown && !pvp && !tutorial && !game.demo && bigMs > 0 && cardDeciderOf(st) === CARD_ME) {
       const cards = cardsOfAct(st, CARD_ME, act);
-      if (cards.length && cardApplyAction(db, st, act)) { showBigCard(cards, 'あなた', bigMs, 'me', () => step(act, null, true)); return true; }
+      if (cards.length && cardApplyAction(db, st, act)) { refreshCardSe('play'); showBigCard(cards, 'あなた', bigMs, 'me', () => step(act, null, true)); return true; }
     }
     // マルチ: もう進んだ場から、同じ手をもう1度打たない(2026-12-22)。端末が止まって戻ると、たまっていた時計が画面の描き直しより先に続けて動き、
     //   「守らない」を2回送って相手にはねられ、2台とも無効試合になっていた
@@ -1495,18 +1505,26 @@ const CardBattleBoard = ({ db, game, onFinish, onProgress = null, quickRun = nul
     const deferred = held && held.turn === next.turn && evs.some((e) => e.t === 'hit') ? held : null;
     if (deferred) { pendingAtk.current = null; playMotion(deferred.id, { ...deferred.mv, key: `${deferred.mv.key}-go` }, cardMotionMs(deferred.mv.kind) + 80); }
     if (held && held.turn !== next.turn) pendingAtk.current = null;
-    const lead = deferred ? Math.round(cardMotionMs(deferred.mv.kind) * 0.5) : 0;
+    const lead = deferred ? refreshCardLead(deferred.mv.kind) : 0;
     const later = (fn) => { if (lead > 0) motionTimers.current.push(setTimeout(fn, lead)); else fn(); };
     // 技や守りが出ても、吹き出しは消さない(読む前に流れた。2026-10-27 社長)。時間と順番は showBubble が決める
     const hits = evs.filter((e) => e.t === 'hit' || e.t === 'heal').map((e, i) => ({ ...e, key: `${next.log.length}-${i}-${Date.now()}`, heal: e.t === 'heal' ? e.n : 0, dmg: e.t === 'hit' ? e.dmg : 0 }));
+    // 音(新しい見た目の時だけ): 出した札(大きく見せた時は、見せ始めにもう鳴らした)・引く・当たり
+    if (homeRefreshOn()) {
+      const put = evs.find((e) => e.t === 'use' || e.t === 'guard');
+      if (put && !(shown && put.p === CARD_ME)) refreshCardSe(put.p === CARD_ME ? 'play' : 'foe');
+      if (next.turn !== st.turn && next.winner === null) refreshCardSe('draw', { at: 420, db: next.active === CARD_ME ? -3 : -6 });
+      if (hits.length) refreshCardHitSe(db, hits, { at: lead, last: next.winner !== null && evs.some((e) => e.t === 'ko' && e.p !== next.winner), ...(deferred ? { no: deferred.no, kind: deferred.mv.kind, cut: !!deferred.mv.cut } : {}) });
+    }
     if (hits.length) later(() => {
       if (settings.damageNum !== 'OFF') setFx(hits); // ダメージの数字(オプション)。出さなくても音とライフは今までどおり
       motionTimers.current.push(setTimeout(() => setFx((cur) => cur.filter((f) => !hits.some((h) => h.key === f.key))), hits.some((h) => cardHitResultOf(h) && cardHitResultOf(h).kind !== 'none') ? 1600 : 1000)); // 「防御！ 5 → 2」は読めるように長く
-      if (hits.some((h) => h.dmg >= 3)) Audio_.fgSe.crit(); else if (hits.some((h) => h.dmg > 0)) Audio_.fgSe.attack(); else if (hits.some((h) => h.heal)) Audio_.fgSe.heal(); else Audio_.fgSe.guard();
-    }); else if (evs.some((e) => e.t === 'use')) Audio_.fgSe.card();
+      if (homeRefreshOn()) { /* 当たりの音は、上で時刻をそろえて鳴らした */ } else if (hits.some((h) => h.dmg >= 3)) Audio_.fgSe.crit(); else if (hits.some((h) => h.dmg > 0)) Audio_.fgSe.attack(); else if (hits.some((h) => h.heal)) Audio_.fgSe.heal(); else Audio_.fgSe.guard();
+    }); else if (!homeRefreshOn() && evs.some((e) => e.t === 'use')) Audio_.fgSe.card();
     // 倒れた子がいたら、まんなかに赤い帯「◯◯ ダウン！ / 残り◯体」(1秒ほど・タップで消える)。決着した時は勝ち負けの演出に任せる。練習試合はドラの窓と重ねない
     const kos = evs.filter((e) => e.t === 'ko');
     if (kos.length && next.winner === null && !tutorial) later(() => {
+      refreshCardSe('down', { at: 90, db: -7, max: 6 });
       const p0 = kos[0].p;
       const key = `down-${next.log.length}-${Date.now()}`;
       setDownBand({ key, p: p0, names: kos.filter((e) => e.p === p0).map((e) => next.players[p0].mons[e.m].name), left: next.players[p0].mons.filter((x) => !x.ko).length });
@@ -1531,7 +1549,8 @@ const CardBattleBoard = ({ db, game, onFinish, onProgress = null, quickRun = nul
       const mv = { type: 'attack', kind, dx: Math.round(to.x - from.x), dy: Math.round(to.y - from.y), key,
         ...(settings.cutin !== 'OFF' && cardMotionIsBig(c0) ? { cut: { no: e.cards[0], mon: mon.name } } : null) };
       // 相手の守りの番に入る技は、ここでは動かさずに控える(守りが決まった手で流す)
-      if (!inPlace && next.pending && next.pending.attacker === e.p && next.pending.mon === e.mon) { pendingAtk.current = { id: `${e.p}-${e.mon}`, mv, turn: next.turn }; return; }
+      if (!inPlace && next.pending && next.pending.attacker === e.p && next.pending.mon === e.mon) { pendingAtk.current = { id: `${e.p}-${e.mon}`, mv, turn: next.turn, no: e.cards[0] }; return; }
+      if (homeRefreshOn()) refreshCardHitSe(db, [], { kind, at: refreshCardLead(kind) }); // 相手を狙わない技の、溜めの音
       playMotion(`${e.p}-${e.mon}`, mv, cardMotionMs(kind) + 80);
     });
     // ブリーダーのカード: モンスターは動かさず、まんなかの端に使った側の助手・ブリーダーの顔を出す(設計書 5-4)
@@ -1575,7 +1594,7 @@ const CardBattleBoard = ({ db, game, onFinish, onProgress = null, quickRun = nul
       // 相手の技の札は、次の技か番の替わり目まで残す(すぐ消えて効果が分からなかった。2026-10-27 社長・案A)。自分の技は2.2秒
       if (use.p === CARD_ME) motionTimers.current.push(setTimeout(() => setAction((cur) => (cur && cur.key === key ? null : cur)), 2200));
     }
-    else if (evs.some((e) => e.t === 'guard')) Audio_.fgSe.guard();
+    else if (!homeRefreshOn() && evs.some((e) => e.t === 'guard')) Audio_.fgSe.guard();
     if (tutorial && cardTutorialDone(tutStage.id, st, next)) setTutI((i) => i + 1);
     const scene = tutorial ? null : cardLineSceneOf(db, st, next, CARD_CPU);
     // 逆転(リードの向きが変わった)は、AIに伝える場面だけを替える(決まった台詞はいまの場面のまま)
@@ -1593,7 +1612,7 @@ const CardBattleBoard = ({ db, game, onFinish, onProgress = null, quickRun = nul
     if (!autoPolicy || typeof cardShareAutoFinish !== 'function' || cur.winner !== null || skippedRef.current) return;
     const r = cardShareAutoFinish(db, cur, [autoPolicy, policy]);
     if (onActLog) r.acts.forEach(([by, act]) => onActLog(by, act));
-    skippedRef.current = true;
+    skippedRef.current = true; refreshCardSeStop();
     setSel(null); setPicks([]); setBigCard(null);
     stRef.current = r.st;
     setSt(r.st);
@@ -1658,7 +1677,7 @@ const CardBattleBoard = ({ db, game, onFinish, onProgress = null, quickRun = nul
     const key = `turn-${id}-${Date.now()}`;
     const meNow = st.active === CARD_ME;
     setTurnBanner({ key, me: meNow, name: meNow ? meName : who.name });
-    if (meNow && !replay && !watch && !game.demo && Audio_.fgSe.card) Audio_.fgSe.card(); // 自分の番が来た音(今ある「カード」の短い音。改良の案 A)
+    if (!replay && !watch && !game.demo) refreshCardSe(meNow ? 'turn' : 'foeturn', { old: () => { if (meNow && Audio_.fgSe.card) Audio_.fgSe.card(); } }); // 自分の番が来た音(今ある「カード」の短い音。改良の案 A)
     // 前の番の技の帯が、番の帯のうしろに残って重なっていた。自分の番が始まるときの相手の技の札は、番の帯が消えたあとも
     //   自分が何か操作するまで残す(2026-10-27 社長・案A「相手がカードを使ったときにカードがすぐ消えて効果がわからない」)
     setAction((cur) => (meNow && cur && cur.side === 'foe' ? cur : null));
@@ -1734,6 +1753,9 @@ const CardBattleBoard = ({ db, game, onFinish, onProgress = null, quickRun = nul
     }, demoAt.current === 0 ? 1400 : 1700);
     return () => clearTimeout(t);
   }, [st, paused]);
+  // 自分が守る番になった知らせの音(新しい見た目の時だけ。観戦・見返しでは鳴らさない)
+  const defendNow = !!st.pending && st.winner === null && cardDeciderOf(st) === CARD_ME && !replay && !watch && !game.demo;
+  useEffect(() => { if (defendNow) refreshCardSe('defturn'); }, [defendNow]);
   // 勝ち負けが決まったら、少し見せてから結果へ。そのあいだ盤の上に「WIN!」「LOSE」を大きく出す(2026-10-26 社長 OK の改良の案 C)。画面をタップすると、すぐ結果へ
   const endNow = useRef(null);
   // 勝ち負けの演出が出ているか。出ているあいだは、吹き出し・カットイン・ダメージの数字・まんなかの記録を消して、演出だけにする(重なって見えた。2026-10-27 ソランドくん)
@@ -1746,7 +1768,7 @@ const CardBattleBoard = ({ db, game, onFinish, onProgress = null, quickRun = nul
     // 出てすぐ(0.6秒)のタップは受けない(とどめのあとに続けて押した指で、勝ちの画面を見ないまま結果へ飛んでいた)
     const at = Date.now();
     endNow.current = () => { if (Date.now() - at >= 600) go(); };
-    if (st.winner === CARD_ME && !game.demo && Audio_.fgSe.victory) Audio_.fgSe.victory();
+    if (!game.demo) refreshCardSe(st.winner === CARD_ME ? 'win' : 'lose', { scope: 'card-end', db: st.winner === CARD_ME ? -2 : 0, old: () => { if (st.winner === CARD_ME && Audio_.fgSe.victory) Audio_.fgSe.victory(); } });
     return () => { clearTimeout(t); endNow.current = null; };
   }, [st.winner]);
 
@@ -1864,7 +1886,10 @@ const CardBattleBoard = ({ db, game, onFinish, onProgress = null, quickRun = nul
     const tm = o.target ? st.players[o.target.p].mons[o.target.m] : null;
     setConfirm({ kind: 'use', act: o, label: `「${c ? c.name : ''}」を${tm ? `${tm.name}に` : ''}使いますか？` });
   };
+  // 「攻撃終わり」を2回続けてさわったとき、2回目が同じ場所の「ガッツにしないでターン終了」に当たって、ガッツを置けずに終わっていた(2026-12-22 総点検167番)
+  const gutsAtRef = useRef(0);
   const askEnd = (act) => {
+    if (!(act.hand && act.hand.length) && Date.now() - gutsAtRef.current < CARD_GUTS_TAP_GUARD_MS) return; // 札を選んでいれば押し間違いではない
     if (!confirmOn('confirmEnd')) { step(act); return; }
     setConfirm({ kind: 'end', act, label: act.hand && act.hand.length ? `${act.hand.length}枚をガッツにして、ターンを終わりますか？` : 'ガッツにしないで、ターンを終わりますか？' });
   };
@@ -1914,7 +1939,8 @@ const CardBattleBoard = ({ db, game, onFinish, onProgress = null, quickRun = nul
   // 手札に7字以上の名前が1枚でもあれば、名前の欄を2行ぶんの高さでそろえる(CardNameFit の tall)
   const handLongName = me.hand.some((no) => { const c = cardOf(db, no); return [...String(c ? c.name : no)].length >= 7; });
   const tapHand = (i) => {
-    Audio_.fgSe.tap();
+    const noUse = (mode === 'guard' && !guardOpts.some((o) => o.hand === i)) || (mode === 'attack' && !attackOpts.some((o) => o.hand.includes(i)));
+    refreshCardSe(noUse ? 'cant' : 'pick', { old: Audio_.fgSe.tap });
     if (tutorial && myTurn && (!cardTutorialHandOk(tutStage.id, st, i) || tutStage.next || tutQ.length > 1)) { tutWrongSay(); return; }
     if (mode === 'guts' || mode === 'setup' || mode === 'discard') {
       const max = mode === 'setup' ? CARD_BATTLE_SETUP_GUTS_MAX : mode === 'discard' ? st.pendingDiscard.n : gutsMax;
@@ -2281,7 +2307,7 @@ const CardBattleBoard = ({ db, game, onFinish, onProgress = null, quickRun = nul
     if (mode === 'pray') return <div className="flex-1 text-center text-[13px] font-bold text-amber-200">{prayUse ? 'おいのりを使うか選んでください' : '相手が全体カードを出しました'}</div>;
     if (mode === 'choose') return <div className="flex-1 text-center text-[13px] font-bold text-amber-200">カードを1枚選んでください</div>;
     if (mode === 'discard') return <button type="button" disabled={picks.length !== st.pendingDiscard.n} className={`${btn} mh-button-danger`} onClick={() => step({ type: 'discard', hand: picks })}><CardFitLabel>{`${st.pendingDiscard.n}枚選んで捨てる`}</CardFitLabel></button>;
-    if (mode === 'guard') return <button type="button" disabled={tutOff('pass')} className={`${btn} border border-white/20 bg-slate-800${tutBtn('pass')}`} onClick={() => step({ type: 'pass' })}><CardFitLabel>{tutorial && st.pending && st.pending.evaded ? 'これで守る' : guardUsed ? (guardPv.after !== null ? `これで受ける(${guardPv.after}ダメージ)` : 'これで受ける') : guardPv && guardPv.before !== null && !tutorial ? <span data-card-pass-dmg className="block leading-tight">守らない<span className="block text-[11px] font-bold text-rose-200">{`${guardPv.before}ダメージを受ける`}</span></span> : '守らない'}</CardFitLabel></button>;
+    if (mode === 'guard') return <button type="button" disabled={tutOff('pass')} className={`${btn} border border-white/20 bg-slate-800${tutBtn('pass')}`} onClick={() => step({ type: 'pass' })}><CardFitLabel>{tutorial && st.pending && st.pending.evaded ? 'これで守る' : guardUsed ? (guardPv.after !== null ? `これで受ける(${guardPv.after}ダメージ)` : 'これで受ける') : guardPv && guardPv.before !== null && !tutorial ? <span data-card-pass-dmg className="block leading-tight">守らない<span className="block text-[11px] font-bold text-rose-200">{guardPv.by !== null && guardPv.by !== undefined && pd && pd.targets[pd.ti] ? `${st.players[pd.targets[pd.ti].p].mons[guardPv.by].name}が${guardPv.before}ダメージを受ける` : `${guardPv.before}ダメージを受ける`}</span></span> : '守らない'}</CardFitLabel></button>;
     // ガッツの段から攻撃に戻る(出せるときだけ。灼熱の地でダメージが出た番などは cardCanBackToAttack が false。社長の答え 2026-10-27)
     //   練習試合(手順どおりに進める)と見返しでは出さない
     if (mode === 'guts') return (<>
@@ -2306,7 +2332,7 @@ const CardBattleBoard = ({ db, game, onFinish, onProgress = null, quickRun = nul
         : useBtn ? <button type="button" className={`${btn} mh-button-primary`} onClick={() => askUse(finalOpts[0])}><CardFitLabel>{useLabel}</CardFitLabel></button>
         // まだ出せる形になっていない(候補を足す前)は、押せない「使う」を見せる(見本1。そろったら押せるようになる)
         : setPending ? <button type="button" data-card-use-wait disabled className={`${btn} mh-button-primary`}><CardFitLabel>使う</CardFitLabel></button> : null}
-      <button type="button" disabled={tutOff('end')} className={`${btn} border border-violet-300/60 bg-violet-900${tutBtn('end')}`} onClick={() => step({ type: 'endAttacks' })}><CardFitLabel>攻撃終わり → ガッツへ</CardFitLabel></button>
+      <button type="button" disabled={tutOff('end')} className={`${btn} border border-violet-300/60 bg-violet-900${tutBtn('end')}`} onClick={() => { gutsAtRef.current = Date.now(); step({ type: 'endAttacks' }); }}><CardFitLabel>攻撃終わり → ガッツへ</CardFitLabel></button>
     </>);
   })();
   // 黄色の案内は1行に収まる短い文に(長くて2行になり、手札を押し下げていた。2026-10-26 改良の案 E・カゲあつくん 8)。運ぶ操作の話はヘルプへ
@@ -2373,7 +2399,7 @@ const CardBattleBoard = ({ db, game, onFinish, onProgress = null, quickRun = nul
           return (
             <span data-card-head-turn data-card-head-turn-me={headMe ? '1' : undefined} data-card-pvp-clock={pvpLive && !sig ? (pvpClock.mine ? 'mine' : 'foe') : undefined} data-card-pvp-signal={sig ? '' : undefined}
               className={`mx-auto min-w-0 max-w-[440px] flex-1 truncate whitespace-nowrap rounded-full px-2 py-1 text-center ${sig ? 'text-[11px]' : tiny ? 'text-[12px]' : 'text-[13px]'} font-black leading-tight tabular-nums ${tone}`}>
-              {sig ? (pvpClock.offline ? '電波が途切れています。つなぎ直しています…' : `相手の電波が途切れています(あと${pvpClock.foeQuietSec}秒)`) : <>
+              {sig ? (pvpClock.offline ? '電波切れ・つなぎ直し中' : `相手が電波切れ(あと${pvpClock.foeQuietSec}秒)`) : <>
                 {!(headSt.phase === 'setup' && replay) && !(pvpLive && (tiny || headSt.active !== cardDeciderOf(headSt))) && <span className="mr-1 text-[11px] font-bold opacity-75">ターン{Math.max(1, headSt.turn)}</span>}
                 {autoGame && autoOn && !wide && <span aria-label="オートで戦っています" className="mr-0.5">🤖</span>}
                 {turnTxt}
@@ -2402,7 +2428,7 @@ const CardBattleBoard = ({ db, game, onFinish, onProgress = null, quickRun = nul
         {raid ? <span data-card-raid-foe aria-hidden="true" className={`block ${tiny ? 'h-[34px] w-[34px]' : 'h-[42px] w-[42px]'} shrink-0 overflow-hidden rounded-xl border-2 border-red-500 bg-slate-950`}><CardRaidBossFace className="h-full w-full"/></span>
           : (pvp || share) ? <span data-card-pvp-foe className={`block ${tiny ? 'h-[34px] w-[34px]' : 'h-[42px] w-[42px]'} shrink-0`}><CardPvpAvatar icon={(pvp || share).icon} frame={(pvp || share).frame} className="h-full w-full"/></span>
           : <img src={assistantFaceImage(who, face)} alt={who.name} className={`${tiny ? 'h-[34px] w-[34px]' : 'h-[42px] w-[42px]'} rounded-xl border-2 bg-black object-cover object-top`} style={{ borderColor: who.accent }}/>}
-        <div className={`min-w-0 text-[13px] font-black leading-tight ${pvp ? 'max-w-[34%] truncate whitespace-nowrap' : 'shrink-0 whitespace-nowrap'}`}>{who.name}<small className="block text-[10px] font-bold text-rose-200">{pvp ? 'マルチ対戦' : raid ? 'レイドバトル' : cardBattleLevelLabel(game.level, game.share) || 'フリー対戦'}</small></div>
+        <div className={`min-w-0 text-[13px] font-black leading-tight ${pvp ? 'max-w-[34%] truncate whitespace-nowrap' : 'shrink-0 whitespace-nowrap'}`}>{who.name}<small className="block text-[10px] font-bold text-rose-200">{replay && replay.kind !== 'pvp' && !tourReplay && pvp ? '登録デッキ' : pvp ? 'マルチ対戦' : raid ? 'レイドバトル' : cardBattleLevelLabel(game.level, game.share) || 'フリー対戦'}</small></div>
         <div className="ml-auto">{strip(CARD_CPU)}</div>
       </div>
       {/* リプレイでは相手の手札も表で見せる(終わったあとなので。2026-10-27 社長)。押すと詳しい画面 */}
@@ -2461,7 +2487,8 @@ const CardBattleBoard = ({ db, game, onFinish, onProgress = null, quickRun = nul
           </button>
         )}
         {/* 案C: 相手の番のまとめの1行。押すと開く(開いた窓は下の data-card-turn-summary) */}
-        {turnSummary && !sumOpen && !bigCard && (
+        {/* 新しい見た目で、まんなかが66pxも無い画面(320×568・568×320)は、顔つきの台詞だけでいっぱいなので、台詞が消えてから出す */}
+        {turnSummary && !sumOpen && !bigCard && !(homeRefreshOn() && bubbleInFlow && stageFit >= 3 && stageRef.current && stageRef.current.clientHeight < 66) && (
           <button type="button" key={turnSummary.key} data-card-turn-summary-chip onClick={() => { Audio_.fgSe.tap(); setSumOpen(true); }}
             className="absolute bottom-1 left-1/2 z-[7] flex max-w-[92%] -translate-x-1/2 items-center gap-1 whitespace-nowrap rounded-full border border-rose-300/70 bg-slate-950/90 px-2.5 py-0.5 text-[11px] font-black text-rose-100 shadow active:scale-95">
             <span className="min-w-0 truncate">{`${who.name}のターンにしたこと(${turnSummary.lines.length})`}</span><span className="shrink-0 text-rose-300">▸ 見る</span>
@@ -3604,6 +3631,7 @@ const CardBattleScreen = ({ screen, onNavigate, onExit, onHomeRefreshNavigate = 
   };
   // 途中で閉じた助手との対戦を、投了として数える(印 mh_card_cpu_open_v1。上の CARD_CPU_OPEN_KEY の説明)。
   // force … この画面で対戦を抜けたとき(beat を待たずに数える)。数えたら { reward, loops } を返す
+  const cupLiveMatchRef = useRef(null); // リアルタイム杯の「試合へ」を押した試合(相手が来ないとき、相手の登録デッキとの試合へ進むため)
   const openIdRef = useRef(null); // この画面で書いた印の試合の鍵(書けなかったら null。そのときは終わりに印を見ない)
   const settleOpenCpu = async ({ force = false, skipId = null } = {}) => {
     let raw = null;
@@ -4367,6 +4395,7 @@ const CardBattleScreen = ({ screen, onNavigate, onExit, onHomeRefreshNavigate = 
     // リアルタイム杯の自分の試合(④): 材料(種・先攻・両方の写し)を読み、相手が来ていなければ相手の登録デッキの写しと戦う(2人で戦う部屋は 91・区切り3b)
     const playCupLive = async (m) => {
       if (!db || typeof cardTourRpc !== 'function' || typeof cardShareOwnerKey !== 'function') return;
+      cupLiveMatchRef.current = { m, play: playCupLive };
       const selfId = typeof ensureBreederId === 'function' ? await ensureBreederId().catch(() => null) : null;
       const key = await cardShareOwnerKey(false);
       const r = selfId && key ? await cardTourRpc('card_cup_live_match', { p_match: m.id, p_owner: selfId, p_key: key }) : null;
@@ -4382,7 +4411,7 @@ const CardBattleScreen = ({ screen, onNavigate, onExit, onHomeRefreshNavigate = 
         if (typeof CARD_PVP === 'undefined' || !r.room || !mine || !mine.deck) { setNotice('部屋に入れませんでした'); return; }
         const me = rank && rank.profile ? rank.profile : {};
         const ok = CARD_PVP.cup(r.room, { name: me.name || myName, icon: me.icon || '🙂', frame: me.frame || null }, { ...mine.deck, name: (mine.tactics && mine.tactics.name) || '' },
-          { matchId: r.id, cupId: r.cup_id, side: r.side, selfId });
+          { matchId: r.id, cupId: r.cup_id, side: r.side, selfId, readyAt });
         if (!ok) { setNotice('部屋に入れませんでした'); return; }
         setView('pvp');
         return;
@@ -4504,7 +4533,7 @@ const CardBattleScreen = ({ screen, onNavigate, onExit, onHomeRefreshNavigate = 
     };
     // 個人杯の試合(④・CARD_PVP.cup)から来たときは、戻る先は杯の画面
     const pvpBackTo = () => (typeof CARD_PVP !== 'undefined' && CARD_PVP.get().cup ? 'cup' : 'mode');
-    return <CardPvpLobby onOpenReplay={(id) => { void openReplay(id, 'pvp'); }} replayHas={cardReplayHas} meIcon={rank && typeof rank.renderMeIcon === 'function' ? rank.renderMeIcon() : null} meFrame={(rank && rank.profile && rank.profile.frame) || null} deck={activeDeck} deckIssues={deckIssues} onBack={(wasCup) => setView(wasCup === true ? 'cup' : pvpBackTo())} onStepAway={() => setView(pvpBackTo())} onPickDeck={() => { setDeckPick({ next: 'pvp' }); setView('deckPick'); }} onReward={pvpReward} assistant={topAssistant} point={save.point} onAssistant={() => setView('foe')} rankSend={!!(rank && rank.send) && !debug} onStart={(g) => {
+    return <CardPvpLobby onCupFallback={() => { const x = cupLiveMatchRef.current; if (!x) return; CARD_PVP.leave(); setView('cup'); void x.play(x.m); }} onOpenReplay={(id) => { void openReplay(id, 'pvp'); }} replayHas={cardReplayHas} meIcon={rank && typeof rank.renderMeIcon === 'function' ? rank.renderMeIcon() : null} meFrame={(rank && rank.profile && rank.profile.frame) || null} deck={activeDeck} deckIssues={deckIssues} onBack={(wasCup) => setView(wasCup === true ? 'cup' : pvpBackTo())} onStepAway={() => setView(pvpBackTo())} onPickDeck={() => { setDeckPick({ next: 'pvp' }); setView('deckPick'); }} onReward={pvpReward} assistant={topAssistant} point={save.point} onAssistant={() => setView('foe')} rankSend={!!(rank && rank.send) && !debug} onStart={(g) => {
       setResult(null);
       // 対戦開始の画面: 相手の名前・アイコン・相手がデッキ編成で付けたデッキ名(古い版の相手は送ってこないので出さない)
       const pv = g.pvp || {};
@@ -5009,7 +5038,7 @@ const CardBattleScreen = ({ screen, onNavigate, onExit, onHomeRefreshNavigate = 
           {!refreshCardTop && <small className="block truncate text-[9px] font-black text-slate-300/90">{debug ? 'デバッグ専用(まだ公開していません)' : 'カードで助手やブリーダーと対戦しよう'}</small>}
         </div>
         {rankXp !== null && <CardRankChip xp={rankXp} onOpen={() => setRankOpen(true)} showName={false} cls={!refreshCardTop && assistShown && assist.modeSelectArt ? 'hidden landscape:inline-flex' : ''}/>}
-        <span data-card-point-pill className="shrink-0 rounded-full border border-amber-300/50 bg-slate-950/70 px-2.5 py-1 text-[11px] font-black text-amber-100"><span aria-hidden="true">🎟️</span> <span data-card-point>{save.point}</span></span>
+        <span data-card-point-pill className="shrink-0 rounded-full border border-amber-300/50 bg-slate-950/70 px-2.5 py-1 text-[11px] font-black text-amber-100"><span aria-hidden="true">{refreshCardBeat('🎟️', 18)}</span> <span data-card-point>{save.point}</span></span>
       </header>
       <div className={`relative z-[1] flex min-h-0 flex-1 flex-col overflow-y-auto landscape:flex-row landscape:overflow-hidden ${assistShown && assist.modeSelectArt ? '' : 'portrait:justify-center'}`}>
         {refreshCardTop
