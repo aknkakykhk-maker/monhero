@@ -9,7 +9,7 @@ const rewardFxOn = () => typeof homeRefreshOn === 'function' && homeRefreshOn();
 const REWARD_FX_MARKS = [[/ダイヤ/, 'gem'], [/プシュケー/, 'shine'], [/セッション/, 'mic'], [/チケット|券/, 'ticket'], [/ビート/, 'note'], [/染色/, 'water'], [/たね/, 'grow'], [/絆/, 'bond'], [/ブリーダー/, 'crown'], [/フレーム/, 'star']];
 const rewardFxMarkOf = (name) => (REWARD_FX_MARKS.find(([re]) => re.test(name)) || [0, 'gift'])[1];
 // 昔からある報酬は品物の id でなく種類で入っているので、画面に出す名前から品物の刻印を引く
-const REWARD_FX_ITEM_NAMES = Object.freeze({ 'ダイヤ': 'diamond_300', '虹のプシュケー': 'rainbow_psyche', '染色もどき': 'dye_mock', '勇者の証': 'hero_proof', '勇者の証片': 'hero_proof_shard' });
+const REWARD_FX_ITEM_NAMES = Object.freeze({ 'ダイヤ': 'diamond_300', '虹のプシュケー': 'rainbow_psyche', '染色もどき': 'dye_mock', '勇者の証': 'hero_proof', '勇者の証片': 'hero_proof_shard', '虹の超越の実': 'transcend_fruit_rainbow', 'ビートP': 'beatPoint', 'ブリーダーP': 'breederPoint', 'カードパック券': 'cardPackTicket' });
 const rewardFxItemIdOf = (name) => REWARD_FX_ITEM_NAMES[name] || (BREEDER_MARKET_ITEMS.find((x) => x && x.name === name) || {}).id || '';
 // ギフトの報酬1つ → 札の1行(名前と数は、窓に出していた文 giftRewardText と同じ物から取る)
 const rewardFxGiftRow = (reward) => {
@@ -80,7 +80,7 @@ const rewardFxCss = () => `
 .rwf-row small span{white-space:nowrap}
 .rwf-rows.few{grid-template-columns:minmax(0,1fr)}
 .rwf-rows.few .rwf-row{min-height:66px;gap:14px;padding:8px 14px}
-.rwf-rows.few .pic{width:52px}
+.rwf-rows.few .pic{width:60px}
 .rwf-rows.few .txt{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .rwf-rows.few small{font-size:16px}
 .rwf-rows.few b{flex:none;font-size:22px}
@@ -229,11 +229,10 @@ const rewardFxStill = () => growthFxLevelOf(REWARD_FX_STORE.load) === 'minimal';
 // 長い名前は、言葉の切れ目(「スキップ」と「チケット」)でだけ折る
 const rewardFxName = (name) => { const m = /^(スキップ)(チケット.*)$/.exec(name); return m ? <><span>{m[1]}</span><wbr/><span>{m[2]}</span></> : jaWrap(name); };
 
-// 品物は、どれも石の刻印で出す。品物の刻印(41-item-marks.jsx)が無い物は、同じ石に印(GAME_MARKS)を彫る
-const RewardFxSeal = ({ row }) => {
-  if (itemMarkOf(row.itemId)) return <ItemSeal id={row.itemId} className="is-row"/>;
-  const m = GAME_MARKS[row.mark || rewardFxMarkOf(row.name)] || GAME_MARKS.gift;
-  return <span className="mhr-item is-row" style={{ '--g': m[1] }} aria-hidden="true"><svg className="mh-mark" viewBox="0 0 24 24" dangerouslySetInnerHTML={{ __html: m[2] }}/></span>;
+// 品物の絵は、立体の作り込んだ絵(41-item-marks.jsx の ItemSeal)。品物でない物(記録・フレンドなど)は印(GAME_MARKS)
+const RewardFxSeal = ({ row, big = false }) => {
+  const id = [row.itemId, row.type, rewardFxItemIdOf(row.name)].find((x) => x && itemMarkOf(x));
+  return id ? <ItemSeal id={id} className={big ? 'is-head' : 'is-row'}/> : <GameMark id={row.mark || rewardFxMarkOf(row.name)} size={big ? 44 : 34}/>;
 };
 const RewardFxCardView = ({ card }) => {
   const [bye, setBye] = useState(false);
@@ -250,7 +249,7 @@ const RewardFxCardView = ({ card }) => {
         <h3>{card.title}</h3>
         <div className={`rwf-rows${rows.length <= 4 ? ' few' : ''}`} data-n={rows.length}>{rows.map((r, i) => (
           <div key={i} className="rwf-row" data-reward-fx-row style={{ '--i': i }}>
-            <span className={`pic${r.pic ? ' item' : ''}`} aria-hidden="true">{r.pic || <RewardFxSeal row={r}/>}</span>
+            <span className={`pic${r.pic ? ' item' : ''}`} aria-hidden="true">{r.pic || <RewardFxSeal row={r} big={rows.length <= 4}/>}</span>
             <span className="txt"><small style={JA_WRAP_STYLE}>{rewardFxName(r.name)}</small>{r.amount && <b className={String(r.amount).length > 9 ? 'long' : ''}>{r.amount}</b>}</span>
           </div>))}</div>
       </div>
