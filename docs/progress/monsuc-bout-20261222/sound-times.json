@@ -3,7 +3,7 @@
 {
 "at": 3733,
 "total": 1969,
-"kind": "smash",
+"kind": "bump",
 "name": "もちき",
 "d": 1,
 "crit": false,
@@ -20,12 +20,13 @@
 ],
 "sustainEnd": null,
 "blast": null,
-"down": null
+"down": null,
+"stick": []
 },
 {
 "at": 5700,
 "total": 1948,
-"kind": "smash",
+"kind": "flick",
 "name": "でこぴん",
 "d": -1,
 "crit": false,
@@ -42,7 +43,8 @@
 ],
 "sustainEnd": null,
 "blast": null,
-"down": null
+"down": null,
+"stick": []
 },
 {
 "at": 7633,
@@ -62,12 +64,13 @@
 "multi": [],
 "sustainEnd": null,
 "blast": null,
-"down": null
+"down": null,
+"stick": []
 },
 {
 "at": 9500,
 "total": 2111,
-"kind": "smash",
+"kind": "upper",
 "name": "アッパー",
 "d": -1,
 "crit": false,
@@ -82,7 +85,8 @@
 "multi": [],
 "sustainEnd": null,
 "blast": null,
-"down": null
+"down": null,
+"stick": []
 },
 {
 "at": 13833,
@@ -106,7 +110,8 @@
 ],
 "sustainEnd": 1362,
 "blast": null,
-"down": null
+"down": null,
+"stick": []
 },
 {
 "at": 16033,
@@ -128,7 +133,8 @@
 ],
 "sustainEnd": null,
 "blast": null,
-"down": null
+"down": null,
+"stick": []
 },
 {
 "at": 18433,
@@ -142,7 +148,7 @@
 "res": "hit",
 "lv": 4,
 "cut": null,
-"gather": 60,
+"gather": 90,
 "release": 730,
 "hit": 820,
 "multi": [
@@ -152,7 +158,8 @@
 ],
 "sustainEnd": 1250,
 "blast": null,
-"down": null
+"down": null,
+"stick": []
 },
 {
 "at": 20633,
@@ -172,7 +179,8 @@
 "multi": [],
 "sustainEnd": null,
 "blast": null,
-"down": null
+"down": null,
+"stick": []
 },
 {
 "at": 22233,
@@ -197,7 +205,13 @@
 ],
 "sustainEnd": 3360,
 "blast": 2910,
-"down": 3820
+"down": 3820,
+"stick": [
+2970,
+3010,
+3060,
+3100
+]
 }
 ],
 "rows": [
