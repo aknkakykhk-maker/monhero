@@ -60,6 +60,13 @@ const CHANGELOG = [
     ],
   },
   {
+    date: "2026-12-22 06:50", type:'fix', group:'rhythm', title:'「月蝕」の演奏画面で、背景の絵が右端まで出るようになりました', status:'new',
+    items:[
+      '「月蝕」と「月蝕（固定）」で、背景の絵の右端に暗い帯が出ていたのを直しました。',
+      '鑑賞や観戦の画面でも、背景が端まで出ます。',
+    ],
+  },
+  {
     date: "2026-12-22 03:17", seenAliases:['update-1ebsvc6'], type:'update', group:'rhythm', title:'モンヒロビートの「月蝕」で連打やスライドが重なる場面の描き方を軽くしました', status:'new', helpId:'rhythm-options',
     items:[
       '「月蝕」と「月蝕（固定）」で、空中の道を描く範囲を縁と目盛りの下までに絞りました。',
