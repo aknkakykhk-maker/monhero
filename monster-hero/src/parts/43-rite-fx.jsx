@@ -79,8 +79,7 @@ const RITE_SOUNDS = {
   fusion: () => [[0, 'audio/se-rt-fusion.mp3']],
   rebirth: () => [[0, 'audio/se-rt-limit.mp3']],
   transcend: () => [[0, 'audio/se-rt-transcend.mp3']],
-  // Ⅴの音は社長の返事待ち(それまでは前の音の組み合わせ)
-  soul: (b, stage) => (stage < 5 ? [[0, `audio/se-rt-soul${stage}.mp3`]] : [[Math.max(0, b - 1500), 'audio/se-ms-big-rise.mp3', b - 220], [b, 'audio/se-raid-boom-big.mp3'], [b, 'audio/se-ms-fire.mp3'], [b + 380, 'audio/se-ms-magic-l.mp3'], [b + 1050, 'audio/se-bt-holy-hit.mp3'], [b + 1500, 'audio/se-ms-fanfare.mp3']]),
+  soul: (b, stage) => [[0, `audio/se-rt-soul${stage}.mp3`]],
   offering: () => [[0, 'audio/se-rt-offering.mp3']],
   donation: () => [[0, 'audio/se-rt-donation.mp3']],
   reincarnate: () => [[0, 'audio/se-rt-reincarnate.mp3']],

@@ -401,6 +401,7 @@ const Audio_ = (() => {
     "audio/se-rt-soul2.mp3": "3b99e5fe77e4",
     "audio/se-rt-soul3.mp3": "2583ce07408a",
     "audio/se-rt-soul4.mp3": "1d338e99c038",
+    "audio/se-rt-soul5.mp3": "50b84504515a",
     "audio/se-rt-transcend.mp3": "b790e432de93",
     "audio/se-xmas-bell-toll-omen-x3.mp3": "999880760e7e",
     "audio/se-xmas-bell-toll-omen.mp3": "439abbb3dcc2",
