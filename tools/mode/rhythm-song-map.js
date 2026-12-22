@@ -74,7 +74,9 @@ const mapFrom=(track,audio,layers=null)=>{
   return {v:VERSION,track,source:stems?'stems':'plain',style:stems?{id:audio.scenes.style.id,auto:!!audio.scenes.style.auto}:null,timing:{bpm:t.bpm,beatMs:real.beat,beatZeroMs:real.zero,beatsPerBar:t.beatsPerBar},bars,runs,drops,quiet,accents:accentsOf(audio,layers).map(a=>({ms:real.at(a.beats),size:a.size}))};};
 
 const read=(dir,track,kind)=>{const f=path.join(dir,`${track.replace(/_/g,'-')}-v3-${kind}.json`);return fs.existsSync(f)?JSON.parse(fs.readFileSync(f,'utf8')):null;};
-const songMap=(track,{dir=DIR}={})=>{const audio=read(dir,track,'audio');if(!audio)throw new Error(`解析が無い: ${track}`);return mapFrom(track,audio,read(dir,track,'layers'));};
+// 曲の id でも解析のトラック名でもよい
+const trackOf=(name,dir)=>read(dir,name,'audio')?name:require('./rhythm-runtime-notes.js').RELEASED_TRACKS[name]||name;
+const songMap=(name,{dir=DIR}={})=>{const track=trackOf(name,dir),audio=read(dir,track,'audio');if(!audio)throw new Error(`解析が無い: ${track}`);return mapFrom(track,audio,read(dir,track,'layers'));};
 module.exports={VERSION,songMap,mapFrom};
 
 if(require.main===module){const arg=n=>{const i=process.argv.indexOf(n);return i>=0?process.argv[i+1]:null;},track=arg('--track'),dir=arg('--dir')||DIR;

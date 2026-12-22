@@ -37,6 +37,7 @@ for(const d of ['easy','hard','master']){const c=read(`rising-hope-v3-chart-${d}
 {const {songMap,mapFrom}=require('./rhythm-song-map.js'),{RELEASED_TRACKS}=require('./rhythm-runtime-notes.js'),shape=o=>Object.keys(o).sort().join();
   const plain=songMap('rising_hope'),full=mapFrom('rising_hope',m.audio,m.layers),near=(a,b)=>Math.abs(a-b)<=2*4*audio.timing.beatMs+1,first=x=>x.runs.find(r=>r.scene==='chorus').startMs;
   ok('読み取り: 毎回同じ・分けた音の有無で形が同じ・最初のサビの位置がそろう',same(songMap('rising_hope'),plain)&&shape(plain)===shape(full)&&shape(plain.bars[0])===shape(full.bars[0])&&plain.source==='plain'&&full.source==='stems'&&near(first(plain),first(full)));
+  ok('読み取り: 曲の id で呼んでも、トラック名と同じ',same(songMap('mf_ichika_mix'),songMap(RELEASED_TRACKS.mf_ichika_mix)));
   const bad=[...new Set(Object.values(RELEASED_TRACKS))].filter(t=>{const x=songMap(t);return !(x.bars.length&&x.drops.length&&x.runs.some(r=>r.scene==='chorus'||r.scene==='final')&&x.bars.every(b=>b.endMs>b.startMs&&b.energy>=0&&b.energy<=1&&b.scene)&&x.runs.every((r,i)=>!i||r.fromBar===x.runs[i-1].toBar+1)&&x.drops.every((d,i)=>d.size>0&&d.size<=1&&(!i||d.ms>x.drops[i-1].ms)));});
   ok('読み取り: 公開中の全曲で、小節・場面・落差・サビがそろう',!bad.length,bad.join(' '));
   // ゲームの拍(つなぎ目・ずれの曲線を入れた物)と、小節の頭の時刻が同じ

@@ -80,9 +80,10 @@ function makePlaces() {
       const { build } = require('./newsession');
       for (const d of loadDepts()) for (const job of ['表示のずれを直す', '全曲点検の道具を作る', '道具を回して結果をまとめる']) texts.push({ name: `依頼文(${d.id}・${job})`, text: build(d, job, {}).prompt });
     } else if (where === '部署の知らせ') {
-      for (const p of [1, 10, 20, 30, limit['やりとり'], limit['やりとり'] + limit['くり返し'], limit['やりとり'] * 3]) for (const m of [0, 3, limit['公開'], limit['公開'] * 3]) for (const c of [0, 1]) {
-        const t = hook.message({ prompts: p, merges: m, compacts: c }, limit);
-        if (t) texts.push({ name: `部署の知らせ(やりとり${p}・公開${m})`, text: t });
+      for (const k of [-1, 0, 1, 5]) for (const c of [0, 1]) {
+        const tokens = limit['文脈のトークン'] + limit['くり返しのトークン'] * k;
+        const t = hook.message({ prompts: 3, tokens, before: 0, compacts: c }, limit);
+        if (t) texts.push({ name: `部署の知らせ(文脈${tokens})`, text: t });
       }
     } else if (exists(where)) texts = [{ name: where, text: read(where) }];
     else texts = null; // 知らない場所
@@ -129,14 +130,14 @@ function behaviours() {
   };
   B['部署は目安で引き継ぎメモを知らせる'] = () => {
     const p = [];
-    if (hook.message({ prompts: limit['やりとり'] - 1, merges: 0 }, limit) !== '') p.push('目安の前に部署へ知らせが出る');
-    const t = hook.message({ prompts: limit['やりとり'], merges: 0 }, limit);
+    if (hook.message({ prompts: 900, tokens: limit['文脈のトークン'] - 1, before: 0 }, limit) !== '') p.push('目安の前に部署へ知らせが出る');
+    const t = hook.message({ prompts: 1, tokens: limit['文脈のトークン'], before: 0 }, limit);
     if (!/handoff <自分の部> --write/.test(t) || !/窓口へ/.test(t)) p.push('目安に届いても、部署へ「引き継ぎメモ → 窓口へ」の知らせが出ない');
     if (!JSON.stringify((settings.hooks && settings.hooks.UserPromptSubmit) || '').includes('session-length-nudge.js')) p.push('.claude/settings.json の UserPromptSubmit にフックが登録されていない');
     return p;
   };
   B['窓口には長さの知らせを出さない'] = () => {
-    for (const p of [1, 40, 200]) for (const m of [0, 5, 30]) if (hook.message({ prompts: p, merges: m, compacts: 0 }, limit, { hq: true }) !== '') return ['窓口の会話に、要約の問いや「替える」の知らせが出る(r1218-010 自動の要約に任せる・聞かない)'];
+    for (const tokens of [1000, 500000, 900000]) if (hook.message({ prompts: 40, tokens, before: 0, compacts: 0 }, limit, { hq: true }) !== '') return ['窓口の会話に、要約の問いや「替える」の知らせが出る(r1218-010 自動の要約に任せる・聞かない)'];
     return [];
   };
   B['見た目のファイルに触れると gate が写真を求める'] = () => {
