@@ -18860,15 +18860,22 @@ const BEAT_QUEST_STORY_BG_CH4 = Object.freeze({
   '<belcanto_bell・仮>': 'bq4_bell',
   '<belcanto_outlook・仮>': 'bq4_outlook',
 });
-// 第5章の仮背景。再訪する切り株と宿は同じキーで、根の門と出口は分ける。
+// 第5章・第6章の背景(2026-12-22。第4章と同じ描き方)。再訪する切り株と宿は同じキーで、根の門と出口は分ける。
 const BEAT_QUEST_STORY_BG_CH5 = Object.freeze({
-  '<forest_edge・仮>': 'forest_morning', '<forest_stump・仮>': 'forest_deep',
-  '<forest_spring・仮>': 'bq3_grove', '<forest_inn・仮>': 'bq_inn_room',
-  '<forest_square・仮>': 'forest_deep', '<forest_red・仮>': 'forest_evening',
-  '<forest_ridge・仮>': 'bq_watchtower', '<forest_brook・仮>': 'bq3_grove',
-  '<forest_shelf・仮>': 'forest_morning', '<forest_hollow・仮>': 'bq_whisper_cave',
-  '<forest_counter・仮>': 'forest_deep', '<forest_garden・仮>': 'forest_evening',
-  '<forest_gate・仮>': 'forest_morning', '<forest_exit・仮>': 'bq_windmill_hill',
+  '<forest_edge・仮>': 'bq5_edge',
+  '<forest_stump・仮>': 'bq5_stump',
+  '<forest_spring・仮>': 'bq5_spring',
+  '<forest_inn・仮>': 'bq5_inn',
+  '<forest_square・仮>': 'bq5_square',
+  '<forest_red・仮>': 'bq5_red',
+  '<forest_ridge・仮>': 'bq5_ridge',
+  '<forest_brook・仮>': 'bq5_brook',
+  '<forest_shelf・仮>': 'bq5_shelf',
+  '<forest_hollow・仮>': 'bq5_hollow',
+  '<forest_counter・仮>': 'bq5_counter',
+  '<forest_garden・仮>': 'bq5_garden',
+  '<forest_gate・仮>': 'bq5_gate',
+  '<forest_exit・仮>': 'bq5_exit',
 });
 const BEAT_QUEST_STORY_BG_CH7 = Object.freeze({
   '<thunder_slope・仮>': 'bq_watchtower',
@@ -18904,18 +18911,18 @@ const BEAT_QUEST_STORY_BG_CH8 = Object.freeze({
   '<clock_gate・仮>': 'bq2_undersea_passage',
 });
 const BEAT_QUEST_STORY_BG_CH6 = Object.freeze({
-  '<sand_entrance・仮>': 'bq_field_gate',
-  '<sand_market・仮>': 'bq_town_shop',
-  '<sand_inn・仮>': 'bq_inn_room',
-  '<sand_watch・仮>': 'bq_watchtower',
-  '<sand_ridge・仮>': 'bq_great_rock',
-  '<sand_well・仮>': 'bq_village_day',
-  '<sand_road・仮>': 'bq_whisper_cave',
-  '<sand_cart・仮>': 'bq3_storehouse',
-  '<sand_square・仮>': 'bq_village_day',
-  '<sand_deep・仮>': 'bq_whisper_cave',
-  '<sand_gate・仮>': 'bq_field_gate',
-  '<sand_slope・仮>': 'bq_great_rock',
+  '<sand_entrance・仮>': 'bq6_entrance',
+  '<sand_market・仮>': 'bq6_market',
+  '<sand_inn・仮>': 'bq6_inn',
+  '<sand_watch・仮>': 'bq6_watch',
+  '<sand_ridge・仮>': 'bq6_ridge',
+  '<sand_well・仮>': 'bq6_well',
+  '<sand_road・仮>': 'bq6_cargoway',
+  '<sand_cart・仮>': 'bq6_cart',
+  '<sand_square・仮>': 'bq6_square',
+  '<sand_deep・仮>': 'bq6_deep',
+  '<sand_gate・仮>': 'bq6_gate',
+  '<sand_slope・仮>': 'bq6_slope',
 });
 const BEAT_QUEST_STORY_BG_CH9 = Object.freeze({
   '<mist_gate・仮>': 'bq_field_gate',
@@ -19000,7 +19007,7 @@ const BEAT_QUEST_STORY_BG = Object.freeze({
   '<chest_storehouse・仮>': 'bq3_storehouse',
 });
 // 章の台本の背景名で照合する。複数の場面で同じ仮絵を使うため、絵の名前では区別しない。
-const BEAT_QUEST_STORY_BG_STANDIN = Object.freeze([...Object.keys(BEAT_QUEST_STORY_BG_CH5), ...Object.keys(BEAT_QUEST_STORY_BG_CH6), ...Object.keys(BEAT_QUEST_STORY_BG_CH7), ...Object.keys(BEAT_QUEST_STORY_BG_CH8), ...Object.keys(BEAT_QUEST_STORY_BG_CH9), ...Object.keys(BEAT_QUEST_STORY_BG_CH10), ...Object.keys(BEAT_QUEST_STORY_BG_CH11), ...Object.keys(BEAT_QUEST_STORY_BG_CH12)]);
+const BEAT_QUEST_STORY_BG_STANDIN = Object.freeze([...Object.keys(BEAT_QUEST_STORY_BG_CH7), ...Object.keys(BEAT_QUEST_STORY_BG_CH8), ...Object.keys(BEAT_QUEST_STORY_BG_CH9), ...Object.keys(BEAT_QUEST_STORY_BG_CH10), ...Object.keys(BEAT_QUEST_STORY_BG_CH11), ...Object.keys(BEAT_QUEST_STORY_BG_CH12)]);
 // 台本に背景の行が無いが、場所が替わる所(第1話のボスの前 = 城の地下)
 //   第2章: 台本に背景の行が無いが場所が替わる所(宿屋・寄り道・仲間の話・ボスの前)。前の場面の背景を引き継がないよう、替わる所はみな書く
 const BEAT_QUEST_STORY_PART_BG = Object.freeze({ 1: Object.freeze({ boss: 'bq_castle_cellar' }),

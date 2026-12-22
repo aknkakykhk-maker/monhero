@@ -26,11 +26,13 @@ def paintmat(name, rough=.85, mott=.22, mscale=1.6, fine=.16, grain=0, bump=.5, 
     if haze: # 遠いほど空の色へ
         c, a, z, k = haze; cd = q.n('CameraData'); r = q.n('MapRange'); r.inputs['From Min'].default_value = a; r.inputs['From Max'].default_value = z; r.inputs['To Max'].default_value = k; q.l(cd.outputs['View Z Depth'], r.inputs['Value']); e = q.n('Emission'); e.inputs[0].default_value = lin(c); ms = q.n('MixShader'); q.l(r.outputs[0], ms.inputs[0]); q.l(sh, ms.inputs[1]); q.l(e.outputs[0], ms.inputs[2]); sh = ms.outputs[0]
     q.l(sh, q.out.inputs[0]); return q.m
+def raymat(): # 木漏れ日の筋: 光を足すだけ
+    q = Nodes('ray'); at = q.n('Attribute', attribute_name='Col'); e = q.n('Emission'); q.l(at.outputs['Color'], e.inputs[0]); e.inputs[1].default_value = 1; t = q.n('BsdfTransparent'); a = q.n('AddShader'); q.l(e.outputs[0], a.inputs[0]); q.l(t.outputs[0], a.inputs[1]); q.l(a.outputs[0], q.out.inputs[0]); return q.m
 def softfire(): # 火: ふちほど透ける。根もとが明るく、先が細い
     q = Nodes('soft'); at = q.n('Attribute', attribute_name='Col'); e = q.n('Emission'); q.l(at.outputs['Color'], e.inputs[0]); e.inputs[1].default_value = 1.25; t = q.n('BsdfTransparent'); lw = q.n('LayerWeight'); lw.inputs[0].default_value = .5; r = q.n('MapRange'); r.inputs['From Min'].default_value = .15; r.inputs['From Max'].default_value = .85; r.inputs['To Min'].default_value = .12; r.inputs['To Max'].default_value = 1; q.l(lw.outputs['Facing'], r.inputs['Value']); m = q.n('MixShader'); q.l(r.outputs[0], m.inputs[0]); q.l(e.outputs[0], m.inputs[1]); q.l(t.outputs[0], m.inputs[2]); q.l(m.outputs[0], q.out.inputs[0]); return q.m
 def setup(hz=None, glow=1.1):
     sc = reset(); P = paintmat
-    MATS.update(wall=P('wall', .95, .26, .9, .12, haze=hz), stone=P('stone', .92, .24, 1.3, .22, haze=hz), wood=P('wood', .75, .2, 1.4, .1, grain=.36, haze=hz), tile=P('tile', .8, .28, 1.1, .2, haze=hz, warm='#77789a'), metal=P('metal', .5, .2, 2, .25, metal=.55, haze=hz), cloth=P('cloth', .95, .12, 1.4, .08, bump=.2, haze=hz), ground=P('ground', .98, .25, .8, .25, haze=hz),
+    MATS.update(wall=P('wall', .95, .26, .9, .12, haze=hz), stone=P('stone', .92, .24, 1.3, .22, haze=hz), wood=P('wood', .75, .2, 1.4, .1, grain=.36, haze=hz), tile=P('tile', .8, .28, 1.1, .2, haze=hz, warm='#77789a'), metal=P('metal', .5, .2, 2, .25, metal=.55, haze=hz), bark=P('bark', .95, .28, 1.2, .2, grain=.55, bump=1.0, gscale=(1.1, 7, 7), haze=hz, warm='#6d6a72'), sand=P('sand', .97, .14, .5, .12, bump=.35, ao=.35, haze=hz, warm='#b08a78'), ray=raymat(), cloth=P('cloth', .95, .14, 1.4, .1, bump=.3, haze=hz, trans=.12), ground=P('ground', .98, .25, .8, .25, haze=hz),
         leaf=P('leaf', .7, .18, 1, 0, bump=0, ao=.5, warm='#4a6a4a', trans=.4, haze=hz), glow=P('glow', emit=glow, mott=.15, fine=0), fire=P('fire', emit=2.6, mott=0, fine=0), soft=softfire(), water=P('water', .08, .1, 1, 0, ao=.4, spec=.7), gold=P('gold', .35, .2, 2, .1, metal=.7, haze=hz), rock=P('rock', .97, .3, .7, .25, bump=.8, haze=hz), far=P('far', .98, .3, .16, .1, ao=.4, haze=hz), pot=P('pot', .8, .2, 2, .1, haze=hz))
     for k in MATS: K[k] = Mesh()
     return sc
@@ -40,7 +42,7 @@ def mist(pts, loc, sc_, col, sd, alpha=.55, vox=.05, st=.25, em=.55): # 湯気�
     o = ms.build('ms%d' % sd, q.m, True); o.location = loc; o.scale = sc_; o.visible_shadow = False; m = o.modifiers.new('r', 'REMESH'); m.mode = 'VOXEL'; m.voxel_size = vox; m = o.modifiers.new('s', 'SMOOTH'); m.iterations = 6; tx = bpy.data.textures.new('tm%d' % sd, 'CLOUDS'); tx.noise_scale = .5; tx.noise_depth = 2; m = o.modifiers.new('d', 'DISPLACE'); m.texture = tx; m.strength = st; m.mid_level = .5
 def flush():
     for k, m in K.items():
-        if m.n and k != 'leaf': m.build(k, MATS[k], k in ('cloth', 'water', 'far', 'gold', 'metal', 'pot', 'soft', 'rock'), split=(.7 if k in ('metal', 'gold') else None))
+        if m.n and k != 'leaf': m.build(k, MATS[k], k in ('cloth', 'water', 'far', 'gold', 'metal', 'pot', 'soft', 'rock', 'bark', 'sand'), split=(.7 if k in ('metal', 'gold') else None))
     if K['leaf'].n: K['leaf'].build('leaf', MATS['leaf'], usen=True)
 def rough_poly(w, h, j=.1, cut=.1): # かどの丸い、いびつな石
     P = np.array([(-w/2, -h/2), (w/2, -h/2), (w/2, h/2), (-w/2, h/2)])*(1+R.uniform(-j, j*.3, (4, 2)))
@@ -149,8 +151,8 @@ def house(x, y, rz, w=3.4, d=3.0, h=3.6, plaster='#f0dcb8', stone=('#a88f78', '#
 GRN = ('#4a6a34', '#7f9c4c', '#c3d083'); FL = ['#fff4ea', '#f3c7b2', '#e58a6a', '#f6d98a']
 def foliage(cl, n, size, cols=GRN):
     cl = np.array(cl, float); w = cl[:, 3]**2; i = R.choice(len(cl), n, p=w/w.sum()); u = R.normal(size=(n, 3)); u /= np.linalg.norm(u, axis=1)[:, None]; r = cl[i, 3]*(R.random(n)**.3)*(1+R.normal(0, .12, n)); P = cl[i, :3]+u*r[:, None]; nr = u*.7+R.normal(0, .5, (n, 3))+np.array([-.2, -.25, .4]); nr /= np.linalg.norm(nr, axis=1)[:, None]
-    a = np.cross(nr, R.normal(size=(n, 3))); a /= np.linalg.norm(a, axis=1)[:, None]; b = np.cross(nr, a); q = size*R.uniform(.6, 1.5, n)[:, None]; V = np.stack([P-a*q, P-a*q*.2-b*q*.42+nr*q*.08, P+a*q-nr*q*.2, P-a*q*.2+b*q*.42+nr*q*.08], 1).reshape(-1, 3); k = np.arange(n)*4
-    t = np.clip(.5+.42*(u@np.array([-.45, -.4, .75]))+R.normal(0, .2, n), 0, 1)[:, None]; c = np.where(t < .5, mix(cols[0], cols[1], np.clip(t*2, 0, 1)), mix(cols[1], cols[2], np.clip(t*2-1, 0, 1))); N = u*.7+nr*.5; N /= np.linalg.norm(N, axis=1)[:, None]; K['leaf'].add(V, np.c_[k, k+1, k+2, k+3].tolist(), np.repeat(c, 4, 0), nr=np.repeat(N, 4, 0))
+    a = np.cross(nr, R.normal(size=(n, 3))); a /= np.linalg.norm(a, axis=1)[:, None]; b = np.cross(nr, a); q = size*R.uniform(.6, 1.5, n)[:, None]; bd = R.uniform(.1, .5, n)[:, None]; V = np.stack([P-a*q, P-a*q*.25-b*q*.42+nr*q*.14, P+a*q*.35-b*q*.3+nr*q*.05, P+a*q-nr*q*bd, P+a*q*.35+b*q*.3+nr*q*.05, P-a*q*.25+b*q*.42+nr*q*.14, P+a*q*.05-nr*q*.06], 1).reshape(-1, 3); k = np.arange(n)*7
+    t = np.clip(.5+.42*(u@np.array([-.45, -.4, .75]))+R.normal(0, .2, n), 0, 1)[:, None]; c = np.where(t < .5, mix(cols[0], cols[1], np.clip(t*2, 0, 1)), mix(cols[1], cols[2], np.clip(t*2-1, 0, 1))); N = u*.7+nr*.5; N /= np.linalg.norm(N, axis=1)[:, None]; c = c*R.uniform(.86, 1.12, n)[:, None]; C = np.repeat(c, 7, 0).reshape(-1, 7, 3); C[:, 6] *= .8; C[:, 3] *= 1.08; K['leaf'].add(V, np.concatenate([np.c_[k+x, k+y, k+6] for x, y in ((0, 1), (1, 2), (2, 3), (3, 4), (4, 5), (5, 0))]).tolist(), C.reshape(-1, 3), nr=np.repeat(N, 7, 0))
 def flower(p, n, r, col, k=5):
     M = Matrix.Translation(Vector(p))@Vector(n).to_track_quat('Z', 'Y').to_matrix().to_4x4()
     for i in range(k): v = np.array([(0, 0, 0), (.6, -.36, .12), (1.1, 0, .05), (.6, .36, .12)])*r*R.uniform(.85, 1.15); nn = np.repeat(np.array([tuple(Vector(n).normalized())]), 4, 0); K['leaf'].add(v, [(0, 1, 2, 3)], mix(col, '#ffffff', R.uniform(0, .25)), M@Matrix.Rotation(6.283*i/k, 4, 'Z'), nr=nn)
@@ -186,13 +188,24 @@ def flame(M0, s=1, cs=FIRE, n=5, spread=.16): # 火: 大小の舌をいくつも
         h = s*R.uniform(.55, 1.05)*(1-.35*abs(i-(n-1)/2)/(n/2)); r = s*R.uniform(.11, .16); x = (i-(n-1)/2)/max(1, n-1)*2*spread*s; ph = R.uniform(0, 6)
         prof = [(r*w, h*z) for w, z in ((.35, 0), (.85, .06), (1, .16), (.92, .3), (.7, .47), (.45, .64), (.24, .8), (.09, .93), (.01, 1))]; v, f = lathe(prof, 14); t = v[:, 2]/h; v[:, 0] += .16*s*np.sin(t*3.6+ph)*t**1.3*.6; v[:, 1] *= .6; c = np.where(t[:, None] < .4, mix(cs[2], cs[1], np.clip(t/.4, 0, 1)[:, None]), mix(cs[1], cs[0], np.clip((t-.4)/.5, 0, 1)[:, None]))
         K['soft'].add(v, f, c*1.0, M0@T(x, R.uniform(-.04, .04)*s, -.13*h))
-def cloth(M0, w, h, col, folds=5, amp=.035, taper=0, ash=0, nx=46, ny=40): # 上でつるした布。やわらかいしわ
-    ph = R.uniform(0, 6); V = []; C = []
+def cloth(M0, w, h, col, folds=5, amp=.035, taper=0, ash=0, nx=84, ny=72, stripe=None, sag=.03): # 上でつるした布。大きなひだ + 細かいしわ + ふちの縫い目。stripe=(色, 本数)
+    ph = R.uniform(0, 6); V = []; C = []; base = L3(col) if isinstance(col, str) else col
     for j in range(ny):
         t = j/(ny-1)
         for i in range(nx):
-            u = i/(nx-1)*2-1; a = amp*(.35+.65*t); V.append((u*w/2*(1-taper*(1-t)), a*math.sin(u*folds+ph+t*.8)+a*.5*math.sin(u*folds*2.3+t*2.4+ph*2), -h*t-.03*math.cos(u*1.6)*t)); k = max(0, min(1, (NZ.noise(Vector((u*1.7+ph, t*2.2, 0)))*2.2+.25)))*ash*min(1, max(0, (t-.25)*3)); C.append(mix(col, '#857c78', k))
+            u = i/(nx-1)*2-1; a = amp*(.35+.65*t); wr = NZ.noise(Vector((u*5+ph, t*2.2+u*1.5, ph)))*.45+NZ.noise(Vector((u*11+t*4, t*5+ph, 1.3)))*.2; V.append((u*w/2*(1-taper*(1-t))+.006*math.sin(t*17+ph), a*(math.sin(u*folds+ph+t*.8)+.5*math.sin(u*folds*2.3+t*2.4+ph*2)+wr*1.3), -h*t-sag*math.cos(u*1.6)*t-.012*abs(math.sin(u*folds*1.7+ph))*t))
+            k = max(0, min(1, (NZ.noise(Vector((u*1.7+ph, t*2.2, 0)))*2.2+.25)))*ash*min(1, max(0, (t-.25)*3)); c = mix(base, L3('#857c78'), k)*(1+.10*wr); c = c*.84 if (1-abs(u) < .035 or t > .972 or t < .02) else c; c = mix(c, L3(stripe[0]), .85) if stripe and (t*stripe[1]) % 1 > .72 else c; C.append(c)
     put('cloth', (np.array(V), [(j*nx+i, j*nx+i+1, (j+1)*nx+i+1, (j+1)*nx+i) for j in range(ny-1) for i in range(nx-1)]), np.array(C), M0)
+def awning(P, col, sag=.35, stripe=None, n=60, fringe=True, pole=True): # 日よけの布。P = 四すみ(手前左・手前右・奥右・奥左)。まん中がたるむ
+    P = np.array(P, float); V = []; C = []; ph = R.uniform(0, 6); base = L3(col)
+    for j in range(n):
+        v = j/(n-1)
+        for i in range(n):
+            u = i/(n-1); q = (P[0]*(1-u)+P[1]*u)*(1-v)+(P[3]*(1-u)+P[2]*u)*v; ed = math.sin(math.pi*u)*math.sin(math.pi*v); wr = NZ.noise(Vector((u*6+ph, v*6, ph)))*.03+.018*math.sin((u+v)*22+ph)*(1-ed)+.02*math.sin((u-v)*17+ph)*(1-ed); V.append(q-np.array([0, 0, sag*ed-wr-.05*(abs(math.sin(u*math.pi*3))*(v < .02))])); c = base*(1+wr*3); C.append(mix(c, L3(stripe[0]), .9) if stripe and (u*stripe[1]) % 1 > .5 else c)
+    put('cloth', (np.array(V), [(j*n+i, j*n+i+1, (j+1)*n+i+1, (j+1)*n+i) for j in range(n-1) for i in range(n-1)]), np.array(C))
+    if fringe:
+        for i in range(26): u0, u1 = i/26, (i+1)/26; a, b = P[0]*(1-u0)+P[1]*u0, P[0]*(1-u1)+P[1]*u1; m = (a+b)/2; put('cloth', (np.array([a, b, m-(0, 0, .13+R.uniform(0, .03))]), [(0, 1, 2)]), base*R.uniform(.85, 1.05) if i % 2 or not stripe else L3(stripe[0]))
+    if pole: [put('wood', tube([tuple(q), (q[0]+R.normal(0, .03), q[1], pole if isinstance(pole, float) else 0)], .04, 8), '#a88058', jit=.1) for q in P]
 def blob(pts, loc, sc_, col, sd, hz=('#ffffff', 0, 1, .3), vox=.05, st=.3):
     ms = Mesh()
     for x, y, z, r in pts: ms.add(*ball(r, 14, 9), '#ffffff', T(x, y, z))
@@ -264,6 +277,103 @@ def lantern(p, e=16, col='#ffbf78', drop=.26):
     L0 = T(*p); put('metal', tube([(0, 0, 0), (0, 0, -drop)], .009, 6), '#5e5650', L0); L0 = L0@T(0, 0, -drop+.24); put('metal', lathe([(.01, -.24), (.1, -.32), (.105, -.34)], 16), '#5e5650', L0); put('glow', lathe([(.06, -.55), (.085, -.35)], 14), '#ffce7a', L0); put('metal', lathe([(.09, -.55), (.095, -.57), (.03, -.6)], 16), '#5e5650', L0); [put('metal', tube([(.075*math.cos(k), .075*math.sin(k), -.55), (.098*math.cos(k), .098*math.sin(k), -.34)], .007, 5), '#5e5650', L0) for k in np.arange(6)*math.pi/3]; q = L0.translation; point((q.x, q.y-.12, q.z-.45), .09, e, col)
 def rope(M0, r=.17, n=6, col='#cdb07a'):
     for i in range(n): a = np.linspace(0, 6.2832, 26); k = r*R.uniform(.9, 1.1); put('wood', tube(np.c_[np.cos(a)*k*.8, a*0-.03+R.uniform(-.03, .03), np.sin(a)*k*1.25-.1], .013, 6), col, M0, jit=.1)
+# ==== 森の部品(第5章から) ====
+MOSS = ('#5c7a34', '#8fa84a', '#c8d47a'); FOR = ('#3f6236', '#74984a', '#bfd07c'); FOR2 = ('#34584a', '#5f8c66', '#a4c48c')
+def bend(p, n=24): P = np.array(p, float); t = np.linspace(0, len(P)-1, n); i = np.clip(t.astype(int), 0, len(P)-2); u = (t-i)[:, None]; p0 = P[np.clip(i-1, 0, None)]; p1 = P[i]; p2 = P[i+1]; p3 = P[np.clip(i+2, None, len(P)-1)]; return .5*((2*p1)+(-p0+p2)*u+(2*p0-5*p1+4*p2-p3)*u**2+(-p0+3*p1-3*p2+p3)*u**3)
+def ring(r, w=.012, z=0, col='#b08a5c', k='pot', M0=None, n=64): a = np.linspace(0, 6.2832, n); put(k, tube(np.c_[np.cos(a)*r, np.sin(a)*r, a*0+z], w, 6), col, M0) # 細い輪(lathe はふたが付くので使わない)
+def limb(path, r0, r1, col='#7d6248', flare=0, n=26, seg=18, moss=.5, lobes=5): # 幹・枝・根。こぶとすじ、上の面に苔
+    P = bend(path, n); t = np.linspace(0, 1, n); rad = r0+(r1-r0)*t+flare*np.exp(-t*11); v, f = tube(P, rad, seg); k = np.arange(len(v)); an = (k % seg)/seg*6.2832; hh = (k//seg)/n; k = min(len(v), n*seg); c = np.repeat(P, seg, 0); d = v-c; q = R.uniform(0, 50)
+    bul = np.array([1+.09*math.sin(a*lobes+h*3)+.05*math.sin(a*(lobes*2-1)-h*7)+math.exp(-h*10)*(.26 if flare else .05)*math.sin(a*lobes+1)+.13*NZ.noise(Vector((math.cos(a)*1.6+q, math.sin(a)*1.6, h*n*.45))) for a, h in zip(an, hh)]); v = c+d*bul[:, None]; up = d[:, 2]/(np.linalg.norm(d, axis=1)+1e-9); C = []
+    for a, h, z, u, p in zip(an, hh, bul, up, v): m = min(1, max(0, (u*.9+NZ.noise(Vector((p[0]*1.6+q, p[1]*1.6, p[2]*1.3)))*1.1+.5*math.exp(-h*7)-.15)*1.6))*moss; b = L3(col)*(.62+.5*(z-.75)/.5); C.append(mix(b, mix(MOSS[0], MOSS[1], min(1, max(0, .5+u*.5))), m))
+    put('bark', (v, f), np.clip(np.array(C), .005, 2), p=np.c_[hh*np.linalg.norm(np.diff(P, axis=0), axis=1).sum()*1.3, np.cos(an)*rad.repeat(seg), np.sin(an)*rad.repeat(seg)]); return P
+def tree(x, y, z, h, r, cols=FOR, bark='#7d6248', crown=1.0, leaves_=9000, size=.075, lean=(0, 0), roots=5, bare=.45, moss=.55):
+    a = R.uniform(0, 6.28); top = (x+lean[0], y+lean[1], z+h); limb([(x, y, z-.15), (x+lean[0]*.2+R.normal(0, .06), y+lean[1]*.2, z+h*.3), (x+lean[0]*.55+R.normal(0, .12), y+lean[1]*.55, z+h*.65), top], r, r*.42, bark, r*.75, 30, 22, moss)
+    for k in range(roots): b = a+6.2832*k/max(1, roots)+R.normal(0, .2); L = r*R.uniform(2.6, 4.6); limb([(x+math.cos(b)*r*.7, y+math.sin(b)*r*.7, z+r*.75), (x+math.cos(b)*(r+L*.35), y+math.sin(b)*(r+L*.35), z+r*.2), (x+math.cos(b+.3)*(r+L*.7), y+math.sin(b+.3)*(r+L*.7), z+.02), (x+math.cos(b+.2)*(r+L), y+math.sin(b+.2)*(r+L), z-.12)], r*.34, r*.07, bark, 0, 16, 10, moss)
+    cl = []
+    if crown:
+        for k in range(6): b = a+1.05*k; q = R.uniform(bare, .92); s_ = np.array([x+lean[0]*q, y+lean[1]*q, z+h*q]); L = h*R.uniform(.22, .4)*crown; e = s_+np.array([math.cos(b)*L, math.sin(b)*L, L*R.uniform(.25, .7)]); limb([s_, s_+(e-s_)*.5+(0, 0, .08*L), e], r*.26, r*.06, bark, 0, 12, 9, moss*.6); cl += [(*e, L*.62), (*(s_+(e-s_)*.65+(0, 0, L*.25)), L*.5)]
+        cl += [(top[0], top[1], top[2]+h*.06, h*.17*crown), (top[0]+.4*h*.2, top[1], top[2], h*.14*crown)]; foliage(cl, leaves_, size, cols)
+    return cl
+def wood_far(n, x0, x1, y0, y1, zf, cols=FOR2, skip=None, h=(6, 11), leaves_=900, bark='#8a7664', size=.2):
+    for _ in range(n):
+        x, y = R.uniform(x0, x1), R.uniform(y0, y1)
+        if skip and skip(x, y): continue
+        z = zf(x, y); H = R.uniform(*h); rr = H*.026; limb([(x, y, z-.2), (x+R.normal(0, .15), y, z+H*.5), (x+R.normal(0, .3), y, z+H)], rr, rr*.4, bark, rr*.6, 10, 9, .35); foliage([(x+R.normal(0, H*.12), y+R.normal(0, H*.1), z+H*R.uniform(.5, 1.02), H*R.uniform(.1, .19)) for _ in range(6)], leaves_, size, cols)
+def fern(x, y, z, s=1, n=9, cols=FOR):
+    for k in range(n):
+        b = 6.2832*k/n+R.normal(0, .2); L = s*R.uniform(.38, .6); ts = np.linspace(0, 1, 15); P = np.array([(x+math.cos(b)*L*t, y+math.sin(b)*L*t, z+L*(1.15*t-1.0*t*t)) for t in ts]); sd = np.array([-math.sin(b), math.cos(b), 0]); q = mix(cols[1], cols[2], R.uniform(.1, .9))
+        for i in range(1, 14):
+            w = L*.27*math.sin(math.pi*(.1+.9*ts[i]))*(1-.35*ts[i]); d = P[min(14, i+1)]-P[i]
+            for sg in (-1, 1): tip = P[i]+sd*sg*w+d*.9-np.array([0, 0, w*.25]); K['leaf'].add(np.array([P[i]-d*.32, P[i]+d*.45, tip]), [(0, 1, 2)], q*R.uniform(.85, 1.1), nr=np.repeat([[0, -.25, .95]], 3, 0))
+def moss(x, y, z, r, n=500, cols=MOSS, flat=.28): foliage([(x+R.normal(0, r*.4), y+R.normal(0, r*.4), z+R.uniform(0, r*flat*.4), r*R.uniform(.3, .6)*flat*1.6) for _ in range(10)], n, .022, cols)
+def mush(x, y, z, s=1, col='#c8694e'):
+    put('pot', lathe([(.035, 0), (.028, .06), (.024, .14)], 14), '#efe3cc', T(x, y, z, R.normal(0, .12), R.normal(0, .12), 0, s)); put('pot', lathe([(.02, .125), (.1, .118), (.112, .13), (.1, .165), (.06, .195), (.001, .205)], 20), col, T(x, y, z, 0, 0, 0, s)); [put('cloth', ball(.012, 7, 4, (1, 1, .5)), '#f6ead6', T(x+math.cos(a)*.065*s, y+math.sin(a)*.065*s, z+.188*s, 0, 0, 0, s)) for a in (0.3, 2.2, 4.0)]
+def litter(n, x0, x1, y0, y1, zf, cols=('#a8743a', '#d9a850', '#e9cf86'), size=.06, ok=None): # 地面に落ちた葉
+    for _ in range(n):
+        x, y = R.uniform(x0, x1), R.uniform(y0, y1)
+        if ok and not ok(x, y): continue
+        q = size*R.uniform(.6, 1.4); M0 = T(x, y, zf(x, y)+.012+R.uniform(0, .02), R.normal(0, .25), R.normal(0, .25), R.uniform(0, 6.3), q); K['leaf'].add(np.array([(-1, 0, 0), (-.3, -.42, .14), (.35, -.3, .08), (1, 0, .1), (.35, .3, .08), (-.3, .42, .14), (0, 0, 0)]), [(0, 1, 6), (1, 2, 6), (2, 3, 6), (3, 4, 6), (4, 5, 6), (5, 0, 6)], mix(cols[0], cols[2], R.random()), M0, nr=np.repeat([[0, -.1, 1.]], 7, 0))
+def stump(x, y, z, r=1.0, h=.75, rings=3, cols='#7d6248'): # 三つの輪・まん中がへこんだ切り株
+    n = 60; hs = np.linspace(0, 1, 12); V = []; C = []; q = R.uniform(0, 40); prof = lambda a, t: r*(1+.07*math.sin(a*5+1)+.05*math.sin(a*8+2)+.5*math.exp(-t*4.5)*(.5+.5*math.sin(a*6+.6))+.05*NZ.noise(Vector((math.cos(a)*3+q, math.sin(a)*3, t*2))))
+    for t in hs:
+        for i in range(n): a = 6.2832*i/n; rr = prof(a, t); V.append((math.cos(a)*rr, math.sin(a)*rr, t*h)); g = NZ.noise(Vector((a*9, t*1.2, q))); m = min(1, max(0, .5-t*.6+NZ.noise(Vector((a*2, t*3, q)))*1.2)); C.append(mix(L3(cols)*(.85+.35*g), L3(MOSS[1]), m*.8))
+    put('bark', (np.array(V), [(j*n+i, j*n+(i+1) % n, (j+1)*n+(i+1) % n, (j+1)*n+i) for j in range(11) for i in range(n)]), np.clip(np.array(C), .01, 2), T(x, y, z), p=np.array([(v[2]*2, math.atan2(v[1], v[0])*r*2, 0) for v in V])); m_ = 34; V = []; C = []
+    for j in range(m_):
+        k = j/(m_-1); rr = 1-k
+        for i in range(n): a = 6.2832*i/n; e = prof(a, 1)*rr; dark = max(math.exp(-((rr-c)/.028)**2) for c in np.linspace(.32, .9, rings)); V.append((math.cos(a)*e, math.sin(a)*e, h+.02*math.sin(min(1, k*8)*math.pi/2)-.17*max(0, 1-rr/.24)**.7-.018*dark)); C.append(mix(mix('#dcb988', '#f0d8ac', .5+.5*math.sin(rr*70+NZ.noise(Vector((math.cos(a), math.sin(a), q)))*4)), L3('#94643c'), min(1, dark*.9+max(0, 1-rr/.24)*.6)))
+    put('pot', (np.array(V), [(j*n+i, j*n+(i+1) % n, (j+1)*n+(i+1) % n, (j+1)*n+i) for j in range(m_-1) for i in range(n)]), np.array(C), T(x, y, z)); [moss(x+math.cos(a)*r*1.08, y+math.sin(a)*r*1.08, z+h*R.uniform(.1, .8), .2, 260) for a in np.linspace(3.4, 6.0, 7)]
+def shaft(p, q, w, col='#fff0b8', k=.10): # 光の筋。p から q へ
+    p, q = np.array(p, float), np.array(q, float); d = (q-p)/np.linalg.norm(q-p); s_ = np.cross(d, (0, 1, 0)); s_ /= np.linalg.norm(s_); V = []; C = []
+    for t in np.linspace(0, 1, 9):
+        for u in np.linspace(-1, 1, 9): V.append(p+(q-p)*t+s_*u*w*(.6+.5*t)); C.append(L3(col)*k*math.sin(math.pi*min(1, .12+t*.88))*(1-abs(u))**.8)
+    K['ray'].add(np.array(V), [(j*9+i, j*9+i+1, (j+1)*9+i+1, (j+1)*9+i) for j in range(8) for i in range(8)], np.array(C))
+def logwall(M0, L, H, r=.13, col=('#8a6a4c', '#b8946a'), skip=None): # 丸太の壁
+    z = r; k = 0
+    while z < H:
+        for a, b in ([(-L/2, L/2)] if not skip or not (skip[2] < z < skip[3]) else [(-L/2, skip[0]), (skip[1], L/2)]):
+            if b-a < .2: continue
+            m = 12; ts = np.linspace(a-.12, b+.12, m); v, f = tube([(t, R.normal(0, .008), z+R.normal(0, .006)) for t in ts], r*R.uniform(.93, 1.05), 12); put('wood', (v, f), mix(*col, R.random()), M0, jit=.06, p=np.c_[v[:, 0], v[:, 1]*3, v[:, 2]*3]); [put('wood', lathe([(r*.98, 0), (r*.6, .012), (.001, .014)], 14), '#dcbc8c', M0@T(e*1.0, 0, z, ry=X90*s_)) for e, s_ in ((a-.12, -1), (b+.12, 1))]
+        z += r*1.86; k += 1
+def glade(kind='day'): # 森の光: 左上から緑がかった金色
+    if kind == 'day': sun((.52, .66, -.72), 6.0, '#ffeebc', 1.2); sun((-.5, -.2, -.5), .8, '#d8ecd8', 45); sun((.05, .9, -.4), 1.3, '#e6f2e4', 50); world('#9cc8d8', '#e8f0cc', 1.25)
+    elif kind == 'eve': sun((.80, .48, -.34), 6.0, '#ffc47a', 1.6); sun((-.5, .1, -.5), .9, '#cfd4f0', 45); sun((.05, .9, -.4), 1.1, '#f4e2d8', 50); world('#a8b8dc', '#ffdca8', 1.15)
+# ==== 砂の部品(第6章から) ====
+SAND = ('#d09a68', '#efc99c'); MUD = ('#d2a478', '#f0cfa2')
+def dune(x, y, amp=1.0): return amp*(.9*math.sin(x*.16+y*.07)+.5*math.sin(y*.21-x*.05+1))*.5+.035*math.sin((x*.55+y*1.0+.6*math.sin(x*.7)+.4*math.sin(y*.9))*7.5)
+def sandcol(x, y): return mix(SAND[0], SAND[1], min(1, max(0, .55+.45*fb((x*.25, y*.25, 4), 3)+.12*math.sin((x*.55+y+.6*math.sin(x*.7)+.4*math.sin(y*.9))*7.5))))
+def mudhouse(M0, w, d, h, wins=(), doors=(), col=MUD, par=.35, poles=True, glow='#ffd998', dep=.0): # 日干しれんがの四角い家。かどが丸く、塗りがはげている
+    def face(M1, L, H):
+        nx, nz = max(8, int(L/.09)), max(8, int(H/.09)); V = []; C = []; q = R.uniform(0, 60)
+        for j in range(nz+1):
+            for i in range(nx+1): x, z = -L/2+L*i/nx, H*j/nz; e = min(1, min(x+L/2, L/2-x)/.16); n_ = NZ.noise(Vector((x*.9+q, z*.9, 0)))+.4*NZ.noise(Vector((x*3+q, z*3, 0))); V.append((x, .035*n_+(1-e)**2*.10+.05*max(0, (z-H+.15)/.15)**2, z)); C.append(mix(mix(col[0], col[1], min(1, max(0, .62+n_*.6))), L3('#b98458'), min(1, max(0, (.35-z)*1.4+n_*.3))*.6))
+        put('wall', (np.array(V), [(j*(nx+1)+i, j*(nx+1)+i+1, (j+1)*(nx+1)+i+1, (j+1)*(nx+1)+i) for j in range(nz) for i in range(nx)]), np.array(C), M1)
+        for r_ in range(int(H/.13)): # 塗りがはげて、れんがが見える所
+            x = -L/2+(.16 if r_ % 2 else 0)
+            while x < L/2-.1:
+                if NZ.noise(Vector((x*.7+q, r_*.11, 7))) > .33: put('stone', prism(rough_poly(.29, .115, .05), .035, .012, 1), mix('#c08a5c', '#e2b585', R.random()), M1@T(x+.16, .0, r_*.13+.065, rx=X90), jit=.06)
+                x += .32
+    H = h+par; F = M0@T(0, -d/2, 0); face(F, w, H); [face(M0@T(s_*w/2, 0, 0, rz=s_*X90), d, H) for s_ in (-1, 1)]; put('wall', box(w-.1, d-.1, h, .05), mix(*col, .5), M0@T(0, .05, h/2))
+    if poles: [put('wood', tube([(0, .1, 0), (0, -.38, .0)], .05, 9), '#9a7450', F@T(-w/2+.35+i*(w-.7)/max(1, int(w/.6)), 0, h-.12), jit=.12) for i in range(int(w/.6)+1)]
+    for a, z, *o in wins:
+        k = dict(w=.5, h=.75, col=glow); k.update(o[0] if o else {}); put('wood', prism(arch(k['w']+.16, k['h']+.1), .06, .01), '#8a6242', F@T(a, .03, z-k['h']/2-.04, rx=X90)); put('glow', prism(arch(k['w'], k['h']), .08, .005), k['col'], F@T(a, .03, z-k['h']/2, rx=X90)); [put('wood', box(k['w'], .03, .03, .005), '#8a6242', F@T(a, -.06, z-k['h']/2+t*k['h'])) for t in (.25, .5)]; [put('wood', box(.03, .03, k['h']*.8, .005), '#8a6242', F@T(a+t*k['w'], -.06, z-.08)) for t in (-.2, .2)]
+    for a, *o in doors: k = dict(w=.95, h=2.0, cloth=None); k.update(o[0] if o else {}); put('fire', prism(arch(k['w'], k['h']), .06, .005), mix('#7a4a30', '#7a4a30', 0)*.35, F@T(a, .03, 0, rx=X90)); [put('wall', prism(rough_poly(.2, .24, .05), .09, .03, 2), mix(col[1], '#f8e2bc', R.random()), F@T(a+math.cos(t)*(k['w']/2+.08), 0, max(0, k['h']-k['w']/2)+math.sin(t)*(k['w']/2+.08), rx=X90)@Matrix.Rotation(t+X90, 4, 'Z')) for t in np.linspace(0, math.pi, 11)]; (cloth(F@T(a, -.08, k['h']-.1), k['w']*.95, k['h']*.62, k['cloth'], 6, .04, stripe=('#f2dfb8', 5)) if k['cloth'] else None)
+    return M0
+def jar(x, y, z=0, s=1, col='#c4825a', tilt=0): put('pot', lathe([(.09, 0), (.17, .08), (.225, .22), (.22, .36), (.15, .48), (.085, .54), (.08, .6), (.115, .64), (.105, .655), (.07, .62)], 34), col, T(x, y, z, tilt, 0, R.uniform(0, 6), s), jit=.06); [put('pot', tube([(s_*.08, 0, .58), (s_*.17, 0, .56), (s_*.185, 0, .44)], .016, 7), col, T(x, y, z, tilt, 0, .4, s)) for s_ in (-1, 1)]
+def rug(x, y, z, w, d, rz, cols=('#a8483a', '#f0dcb4', '#3f6a80')): 
+    n, m = 60, 40; V = []; C = []
+    for j in range(m):
+        for i in range(n): u, v = i/(n-1)*2-1, j/(m-1)*2-1; V.append((u*w/2, v*d/2, .012+.01*NZ.noise(Vector((u*3, v*3, x))))); b = max(abs(u), abs(v)); dm = (abs(u*3) % 1.0)+(abs(v*1.6) % 1.0); C.append(L3(cols[2] if .84 < b < .92 else cols[1] if b > .95 or .76 < b < .8 else cols[1] if .45 < dm < .62 else cols[0]))
+    put('cloth', (np.array(V), [(j*n+i, j*n+i+1, (j+1)*n+i+1, (j+1)*n+i) for j in range(m-1) for i in range(n-1)]), np.array(C), T(x, y, z, rz=rz)); [put('cloth', tube([(s_*w/2, v*d/2, .012), (s_*(w/2+.07), v*d/2+R.normal(0, .01), .006)], .006, 4), cols[1], T(x, y, z, rz=rz)) for s_ in (-1, 1) for v in np.linspace(-.95, .95, 22)]
+def palm(x, y, z, h=4.5, lean=.5):
+    P = limb([(x, y, z-.1), (x+lean*.3, y, z+h*.4), (x+lean, y, z+h)], .17, .11, '#a8845c', .08, 26, 14, 0, 4); [put('wood', lathe([(.17-.06*t, 0), (.2-.06*t, .05), (.16-.06*t, .1)], 12), '#94704a', T(*bend(P[[0, 12, 25]], 16)[k])) for k, t in enumerate(np.linspace(0, 1, 16))]; tp = P[-1]
+    for k in range(15):
+        b = 6.2832*k/15+R.normal(0, .15); L = h*R.uniform(.34, .46); e = R.uniform(.1, .7); ts = np.linspace(0, 1, 22); Q = np.array([tp+(math.cos(b)*L*t, math.sin(b)*L*t, L*(e*t-1.05*t*t)) for t in ts]); sd = np.array([-math.sin(b), math.cos(b), 0]); c = mix('#5f7a38', '#b4bc62', R.random()); put('leaf' if 0 else 'wood', tube(Q, .012, 5), '#a8a060')
+        for i in range(2, 21):
+            w = L*.2*math.sin(math.pi*(.12+.86*ts[i])); d = Q[min(21, i+1)]-Q[i]
+            for sg in (-1, 1): K['leaf'].add(np.array([Q[i]-d*.25, Q[i]+d*.3, Q[i]+sd*sg*w+d*1.4-np.array([0, 0, w*.55])]), [(0, 1, 2)], c*R.uniform(.8, 1.15), nr=np.repeat([[0, -.3, .9]], 3, 0))
+def desert(kind='noon', k=1.0): # k = 空が大きく写る場面で全体の光をしぼる
+    if kind == 'noon': sun((.50, .62, -.86), 4.5*k, '#fff0d8', 1.0); sun((-.5, -.2, -.5), 1.3*k, '#ffe9d2', 45); sun((.05, .9, -.35), 1.9*k, '#fbeede', 50); world('#3d92de', '#eef0e0', 1.5*k*k)
+    elif kind == 'eve': sun((.80, .46, -.36), 6.0, '#ffbe74', 1.6); sun((-.5, .1, -.5), .9, '#d8d0f0', 45); sun((.05, .9, -.4), 1.0, '#f8e0d0', 50); world('#7c9ad4', '#ffd49a', 1.2)
 def light(kind):
     if kind == 'morning': sun((.56, .62, -.66), 5.2, '#ffe6bd', 1.2); sun((-.6, -.1, -.5), .9, '#f3ecf2', 45); sun((.1, .9, -.35), 1.0, '#eef0fb', 50); world('#5a9ce2', '#e6ebee', 1.35)
     elif kind == 'late': sun((.72, .5, -.42), 5.0, '#ffd294', 1.5); sun((-.5, .3, -.6), .9, '#dcd6f2', 45); sun((.0, .9, -.3), .8, '#f6e4ea', 50); world('#7da0d8', '#ffe0b4', 1.2)
@@ -273,5 +383,7 @@ def shoot(name, size, spp, loc, pitch, fov, yaw=0):
     flush(); sc = bpy.context.scene; cam = bpy.data.cameras.new('c'); cam.angle = math.radians(fov); co = bpy.data.objects.new('c', cam); co.location = loc; co.rotation_euler = (math.radians(90+pitch), 0, math.radians(yaw)); sc.collection.objects.link(co); sc.camera = co; cam.clip_end = 500
     render(f'{OUT}/{name}-c.png', size, size, spp, 'Standard', transparent=False)
     # 線を引くための、面の向きの絵(1回)
+    for o in sc.objects:
+        if o.name.split('.')[0] == 'ray' or o.name.startswith('ms'): o.hide_render = True # 光の筋と湯気には線を引かない
     q = Nodes('nrm'); g = q.n('NewGeometry'); a = q.n('VectorMath', operation='MULTIPLY_ADD'); q.l(g.outputs['Normal'], a.inputs[0]); a.inputs[1].default_value = (.5, .5, .5); a.inputs[2].default_value = (.5, .5, .5); e = q.n('Emission'); q.l(a.outputs[0], e.inputs[0]); q.l(e.outputs[0], q.out.inputs[0]); sc.view_layers[0].material_override = q.m; sc.cycles.use_denoising = False; sc.cycles.max_bounces = 0
     sc.render.filepath = f'{OUT}/{name}-n.png'; sc.cycles.samples = 8; bpy.ops.render.render(write_still=True)

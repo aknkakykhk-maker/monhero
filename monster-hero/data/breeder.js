@@ -112,6 +112,32 @@ const STORY_BG_BQ4_CHAINS = "images/story-bg/bq4_bg_chains.webp?v=eac660ece0cb";
 const STORY_BG_BQ4_GALLERY = "images/story-bg/bq4_bg_gallery.webp?v=95aaa86ad9b7";
 const STORY_BG_BQ4_BELL = "images/story-bg/bq4_bg_bell.webp?v=38ced0af634e";
 const STORY_BG_BQ4_OUTLOOK = "images/story-bg/bq4_bg_outlook.webp?v=86fbdbcb969e";
+const STORY_BG_BQ5_EDGE = "images/story-bg/bq5_bg_edge.webp?v=03d873017282";
+const STORY_BG_BQ5_STUMP = "images/story-bg/bq5_bg_stump.webp?v=4e45efe10d0a";
+const STORY_BG_BQ5_SPRING = "images/story-bg/bq5_bg_spring.webp?v=d3a12d3e17f7";
+const STORY_BG_BQ5_INN = "images/story-bg/bq5_bg_inn.webp?v=fdf50b260f7b";
+const STORY_BG_BQ5_SQUARE = "images/story-bg/bq5_bg_square.webp?v=b2618bf71153";
+const STORY_BG_BQ5_RED = "images/story-bg/bq5_bg_red.webp?v=cc98ac6a90c2";
+const STORY_BG_BQ5_RIDGE = "images/story-bg/bq5_bg_ridge.webp?v=8c4fefd79b4f";
+const STORY_BG_BQ5_BROOK = "images/story-bg/bq5_bg_brook.webp?v=59df3c9b5962";
+const STORY_BG_BQ5_SHELF = "images/story-bg/bq5_bg_shelf.webp?v=935b7ff63e1e";
+const STORY_BG_BQ5_HOLLOW = "images/story-bg/bq5_bg_hollow.webp?v=88ad0f7f3859";
+const STORY_BG_BQ5_COUNTER = "images/story-bg/bq5_bg_counter.webp?v=95d0a623b864";
+const STORY_BG_BQ5_GARDEN = "images/story-bg/bq5_bg_garden.webp?v=7993f8311ee3";
+const STORY_BG_BQ5_GATE = "images/story-bg/bq5_bg_gate.webp?v=a58951ee4455";
+const STORY_BG_BQ5_EXIT = "images/story-bg/bq5_bg_exit.webp?v=b46289df1315";
+const STORY_BG_BQ6_ENTRANCE = "images/story-bg/bq6_bg_entrance.webp?v=e05e849c5eb3";
+const STORY_BG_BQ6_MARKET = "images/story-bg/bq6_bg_market.webp?v=5da1cadd7b43";
+const STORY_BG_BQ6_INN = "images/story-bg/bq6_bg_inn.webp?v=d184a2e01cbf";
+const STORY_BG_BQ6_WATCH = "images/story-bg/bq6_bg_watch.webp?v=2d0d67b026f4";
+const STORY_BG_BQ6_RIDGE = "images/story-bg/bq6_bg_ridge.webp?v=00f5b7bbce5f";
+const STORY_BG_BQ6_WELL = "images/story-bg/bq6_bg_well.webp?v=a4e518fec860";
+const STORY_BG_BQ6_CARGOWAY = "images/story-bg/bq6_bg_cargoway.webp?v=81e933eb2e65";
+const STORY_BG_BQ6_CART = "images/story-bg/bq6_bg_cart.webp?v=b0710698aa8e";
+const STORY_BG_BQ6_SQUARE = "images/story-bg/bq6_bg_square.webp?v=bfadb7bb4fde";
+const STORY_BG_BQ6_DEEP = "images/story-bg/bq6_bg_deep.webp?v=420ed20e3e64";
+const STORY_BG_BQ6_GATE = "images/story-bg/bq6_bg_gate.webp?v=5392d105b471";
+const STORY_BG_BQ6_SLOPE = "images/story-bg/bq6_bg_slope.webp?v=622ad5de10ac";
 const STORY_SCENE_IMAGES = Object.freeze({
   bq0_town_morning: STORY_BG_BQ0_TOWN_MORNING,
   bq0_bell_tower: STORY_BG_BQ0_BELL_TOWER,
@@ -182,6 +208,32 @@ const STORY_SCENE_IMAGES = Object.freeze({
   bq4_gallery: STORY_BG_BQ4_GALLERY,
   bq4_bell: STORY_BG_BQ4_BELL,
   bq4_outlook: STORY_BG_BQ4_OUTLOOK,
+  bq5_edge: STORY_BG_BQ5_EDGE,
+  bq5_stump: STORY_BG_BQ5_STUMP,
+  bq5_spring: STORY_BG_BQ5_SPRING,
+  bq5_inn: STORY_BG_BQ5_INN,
+  bq5_square: STORY_BG_BQ5_SQUARE,
+  bq5_red: STORY_BG_BQ5_RED,
+  bq5_ridge: STORY_BG_BQ5_RIDGE,
+  bq5_brook: STORY_BG_BQ5_BROOK,
+  bq5_shelf: STORY_BG_BQ5_SHELF,
+  bq5_hollow: STORY_BG_BQ5_HOLLOW,
+  bq5_counter: STORY_BG_BQ5_COUNTER,
+  bq5_garden: STORY_BG_BQ5_GARDEN,
+  bq5_gate: STORY_BG_BQ5_GATE,
+  bq5_exit: STORY_BG_BQ5_EXIT,
+  bq6_entrance: STORY_BG_BQ6_ENTRANCE,
+  bq6_market: STORY_BG_BQ6_MARKET,
+  bq6_inn: STORY_BG_BQ6_INN,
+  bq6_watch: STORY_BG_BQ6_WATCH,
+  bq6_ridge: STORY_BG_BQ6_RIDGE,
+  bq6_well: STORY_BG_BQ6_WELL,
+  bq6_cargoway: STORY_BG_BQ6_CARGOWAY,
+  bq6_cart: STORY_BG_BQ6_CART,
+  bq6_square: STORY_BG_BQ6_SQUARE,
+  bq6_deep: STORY_BG_BQ6_DEEP,
+  bq6_gate: STORY_BG_BQ6_GATE,
+  bq6_slope: STORY_BG_BQ6_SLOPE,
   bq3_beach: STORY_BG_BQ3_BEACH,
   bq3_grove: STORY_BG_BQ3_GROVE,
   bq3_bell_town: STORY_BG_BQ3_BELL_TOWN,

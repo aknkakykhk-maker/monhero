@@ -1264,10 +1264,10 @@ const BEAT_QUEST_TRAIN_SPOTS = Object.freeze({
   ]),
   // 迷いの森。木立の縁から根穴まで、台本に沿って寄り道を開く。
   5: Object.freeze([
-    Object.freeze({ id: 'c5_canopy', lo: 42, hi: 50, name: '木立の縁', lord: '木立の主', after: 41, lv: 43, pic: 'images/story-bg/forest_morning.jpg', foes: Object.freeze(['Ham', 'Mocchi', 'Pixie']) }),
-    Object.freeze({ id: 'c5_roots', lo: 44, hi: 52, name: '木の根の広場', lord: '広場の主', after: 43, lv: 45, pic: 'images/story-bg/forest_deep.jpg', foes: Object.freeze(['Mocchi', 'Pixie', 'Plant']) }),
-    Object.freeze({ id: 'c5_brook', lo: 46, hi: 54, name: '小川の飛び石', lord: '小川の主', after: 45, lv: 47, pic: 'images/story-bg/bq3_bg_grove.jpg', foes: Object.freeze(['Oboro', 'Ham', 'Undine']) }),
-    Object.freeze({ id: 'c5_hollow', lo: 48, hi: 56, name: '切り株の根穴', lord: '根穴の主', after: 47, lv: 49, pic: 'images/story-bg/bq_whisper_cave.jpg', foes: Object.freeze(['Zan', 'Ghost', 'Yggdrasil']) }),
+    Object.freeze({ id: 'c5_canopy', lo: 42, hi: 50, name: '木立の縁', lord: '木立の主', after: 41, lv: 43, pic: 'images/story-bg/bq5_bg_edge.webp', foes: Object.freeze(['Ham', 'Mocchi', 'Pixie']) }),
+    Object.freeze({ id: 'c5_roots', lo: 44, hi: 52, name: '木の根の広場', lord: '広場の主', after: 43, lv: 45, pic: 'images/story-bg/bq5_bg_square.webp', foes: Object.freeze(['Mocchi', 'Pixie', 'Plant']) }),
+    Object.freeze({ id: 'c5_brook', lo: 46, hi: 54, name: '小川の飛び石', lord: '小川の主', after: 45, lv: 47, pic: 'images/story-bg/bq5_bg_brook.webp', foes: Object.freeze(['Oboro', 'Ham', 'Undine']) }),
+    Object.freeze({ id: 'c5_hollow', lo: 48, hi: 56, name: '切り株の根穴', lord: '根穴の主', after: 47, lv: 49, pic: 'images/story-bg/bq5_bg_hollow.webp', foes: Object.freeze(['Zan', 'Ghost', 'Yggdrasil']) }),
   ]),
   // 雷の峠。第1・3・5・7話を終えると順に開く。
   7: Object.freeze([
@@ -1285,10 +1285,10 @@ const BEAT_QUEST_TRAIN_SPOTS = Object.freeze({
   ]),
   // 砂の楽市。第51・53・55・57話のあと、横丁、日陰、岩場、風穴の順で修行が開く。
   6: Object.freeze([
-    Object.freeze({ id: 'c6_awning', lo: 52, hi: 60, name: '布屋根の横丁', lord: '横丁の主', after: 51, lv: 53, pic: 'images/story-bg/bq_town_shop.jpg', foes: Object.freeze(['Suezo', 'Ham', 'Melody']) }),
-    Object.freeze({ id: 'c6_shade', lo: 54, hi: 62, name: '水差しの休み場', lord: '日陰の主', after: 53, lv: 55, pic: 'images/story-bg/bq_inn_room.jpg', foes: Object.freeze(['Pixie', 'Undine', 'Suezo']) }),
-    Object.freeze({ id: 'c6_ridge', lo: 56, hi: 64, name: '砂見台の岩場', lord: '岩場の主', after: 55, lv: 57, pic: 'images/story-bg/bq_great_rock.jpg', foes: Object.freeze(['Monol', 'Ark', 'Golem']) }),
-    Object.freeze({ id: 'c6_tunnel', lo: 58, hi: 66, name: '荷道の風穴', lord: '風穴の主', after: 57, lv: 59, pic: 'images/story-bg/bq_whisper_cave.jpg', foes: Object.freeze(['Golem', 'Ghost', 'Spooky']) }),
+    Object.freeze({ id: 'c6_awning', lo: 52, hi: 60, name: '布屋根の横丁', lord: '横丁の主', after: 51, lv: 53, pic: 'images/story-bg/bq6_bg_entrance.webp', foes: Object.freeze(['Suezo', 'Ham', 'Melody']) }),
+    Object.freeze({ id: 'c6_shade', lo: 54, hi: 62, name: '水差しの休み場', lord: '日陰の主', after: 53, lv: 55, pic: 'images/story-bg/bq6_bg_inn.webp', foes: Object.freeze(['Pixie', 'Undine', 'Suezo']) }),
+    Object.freeze({ id: 'c6_ridge', lo: 56, hi: 64, name: '砂見台の岩場', lord: '岩場の主', after: 55, lv: 57, pic: 'images/story-bg/bq6_bg_ridge.webp', foes: Object.freeze(['Monol', 'Ark', 'Golem']) }),
+    Object.freeze({ id: 'c6_tunnel', lo: 58, hi: 66, name: '荷道の風穴', lord: '風穴の主', after: 57, lv: 59, pic: 'images/story-bg/bq6_bg_cargoway.webp', foes: Object.freeze(['Golem', 'Ghost', 'Spooky']) }),
   ]),
   // 霧の墓所。第81・83・85・87話のあと、霧門、池、花の小道、石穴で修行できる。
   9: Object.freeze([
@@ -1618,16 +1618,16 @@ const BEAT_QUEST_MAP_CH12 = Object.freeze([
   Object.freeze({ train: 'c12_wall', x: 90, y: 37, wx: 91, wy: 37 }),
   Object.freeze({ train: 'c12_wings', x: 70, y: 37, wx: 71, wy: 37 }),
 ]);
-const BEAT_QUEST_MAP_STANDIN = Object.freeze([5, 6, 7, 8, 9, 10, 11, 12]);
+const BEAT_QUEST_MAP_STANDIN = Object.freeze([7, 8, 9, 10, 11, 12]);
 const BEAT_QUEST_MAPS = Object.freeze({
   1: Object.freeze({ pic: BEAT_QUEST_MAP_PIC, terrain: 'images/ui/beat-quest-battle/battle-bg.png', nodes: BEAT_QUEST_MAP_CH1 }),
   2: Object.freeze({ pic: 'images/story-bg/bq2_map_harbor.jpg', nodes: BEAT_QUEST_MAP_CH2 }),
   3: Object.freeze({ pic: 'images/story-bg/bq3_map_island.jpg', nodes: BEAT_QUEST_MAP_CH3 }),
   4: Object.freeze({ pic: 'images/story-bg/bq4_bg_gate.webp', nodes: BEAT_QUEST_MAP_CH4 }),
-  5: Object.freeze({ pic: 'images/story-bg/forest_deep.jpg', nodes: BEAT_QUEST_MAP_CH5 }),
+  5: Object.freeze({ pic: 'images/story-bg/bq5_bg_stump.webp', nodes: BEAT_QUEST_MAP_CH5 }),
   7: Object.freeze({ pic: 'images/story-bg/bq_great_rock.jpg', nodes: BEAT_QUEST_MAP_CH7 }),
   8: Object.freeze({ pic: 'images/story-bg/bq0_bell_tower.jpg', nodes: BEAT_QUEST_MAP_CH8 }),
-  6: Object.freeze({ pic: 'images/story-bg/bq_town_shop.jpg', nodes: BEAT_QUEST_MAP_CH6 }),
+  6: Object.freeze({ pic: 'images/story-bg/bq6_bg_entrance.webp', nodes: BEAT_QUEST_MAP_CH6 }),
   9: Object.freeze({ pic: 'images/story-bg/bq2_bg_fog_bridge.jpg', nodes: BEAT_QUEST_MAP_CH9 }),
   10: Object.freeze({ pic: 'images/story-bg/bq_castle_hall.jpg', nodes: BEAT_QUEST_MAP_CH10 }),
   11: Object.freeze({ pic: 'images/story-bg/bq_watchtower.jpg', nodes: BEAT_QUEST_MAP_CH11 }),
@@ -1784,11 +1784,33 @@ const BEAT_QUEST_ROADS = Object.freeze({ 1: Object.freeze([
   Object.freeze({ ep: 8, pic: 'images/story-bg/bq4_bg_gallery.webp', y: 0.75, train: 'c4_gallery' }),
   Object.freeze({ ep: 9, pic: 'images/story-bg/bq4_bg_tower.webp', y: 0.7 }),
   Object.freeze({ ep: 10, pic: 'images/story-bg/bq4_bg_bell.webp', y: 0.7 }),
+]), 5: Object.freeze([
+  Object.freeze({ ep: 1, pic: 'images/story-bg/bq5_bg_edge.webp', y: 0.7, train: 'c5_canopy' }),
+  Object.freeze({ ep: 2, pic: 'images/story-bg/bq5_bg_spring.webp', y: 0.75 }),
+  Object.freeze({ ep: 3, pic: 'images/story-bg/bq5_bg_square.webp', y: 0.7, train: 'c5_roots' }),
+  Object.freeze({ ep: 4, pic: 'images/story-bg/bq5_bg_red.webp', y: 0.7 }),
+  Object.freeze({ ep: 5, pic: 'images/story-bg/bq5_bg_brook.webp', y: 0.7, train: 'c5_brook' }),
+  Object.freeze({ ep: 6, pic: 'images/story-bg/bq5_bg_shelf.webp', y: 0.7 }),
+  Object.freeze({ ep: 7, pic: 'images/story-bg/bq5_bg_stump.webp', y: 0.75, train: 'c5_hollow' }),
+  Object.freeze({ ep: 8, pic: 'images/story-bg/bq5_bg_counter.webp', y: 0.75 }),
+  Object.freeze({ ep: 9, pic: 'images/story-bg/bq5_bg_garden.webp', y: 0.75 }),
+  Object.freeze({ ep: 10, pic: 'images/story-bg/bq5_bg_gate.webp', y: 0.7 }),
+]), 6: Object.freeze([
+  Object.freeze({ ep: 1, pic: 'images/story-bg/bq6_bg_entrance.webp', y: 0.75, train: 'c6_awning' }),
+  Object.freeze({ ep: 2, pic: 'images/story-bg/bq6_bg_market.webp', y: 0.75 }),
+  Object.freeze({ ep: 3, pic: 'images/story-bg/bq6_bg_inn.webp', y: 0.75, train: 'c6_shade' }),
+  Object.freeze({ ep: 4, pic: 'images/story-bg/bq6_bg_watch.webp', y: 0.75 }),
+  Object.freeze({ ep: 5, pic: 'images/story-bg/bq6_bg_ridge.webp', y: 0.75, train: 'c6_ridge' }),
+  Object.freeze({ ep: 6, pic: 'images/story-bg/bq6_bg_well.webp', y: 0.75 }),
+  Object.freeze({ ep: 7, pic: 'images/story-bg/bq6_bg_gate.webp', y: 0.75, train: 'c6_tunnel' }),
+  Object.freeze({ ep: 8, pic: 'images/story-bg/bq6_bg_cart.webp', y: 0.75 }),
+  Object.freeze({ ep: 9, pic: 'images/story-bg/bq6_bg_square.webp', y: 0.75 }),
+  Object.freeze({ ep: 10, pic: 'images/story-bg/bq6_bg_deep.webp', y: 0.75 }),
 ]) });
-const BEAT_QUEST_ROAD_NEXT = Object.freeze({ 1: Object.freeze({ pic: 'images/story-bg/bq2_bg_fog_bridge.jpg', y: 0.8 }), 2: Object.freeze({ pic: 'images/story-bg/bq3_bg_beach.jpg', y: 0.75 }), 3: Object.freeze({ pic: 'images/story-bg/bq4_bg_gate.webp', y: 0.75 }), 4: Object.freeze({ pic: 'images/story-bg/forest_morning.jpg', y: 0.75 }) }); // 道の終わりに見える、次の章の入り口
-// 足もとの道は、その章の絵の下の真ん中から取る(第1章=麦畑の土・第2章=防波堤の石畳・第3章=砂浜)。strip … 道だけを横長に描いた絵(第4章)。1枚で場所の幅を覆うので、同じ石が並んで見えない
-const BEAT_QUEST_ROAD_DIRT = Object.freeze({ 1: 'images/story-bg/bq_wheat_maze.jpg', 2: 'images/story-bg/bq2_spot_breakwater.jpg', 3: 'images/story-bg/bq3_bg_beach.jpg', 4: 'images/story-bg/bq4_bg_road.webp' });
-const BEAT_QUEST_ROAD_STRIP = Object.freeze({ 4: true });
+const BEAT_QUEST_ROAD_NEXT = Object.freeze({ 1: Object.freeze({ pic: 'images/story-bg/bq2_bg_fog_bridge.jpg', y: 0.8 }), 2: Object.freeze({ pic: 'images/story-bg/bq3_bg_beach.jpg', y: 0.75 }), 3: Object.freeze({ pic: 'images/story-bg/bq4_bg_gate.webp', y: 0.75 }), 4: Object.freeze({ pic: 'images/story-bg/bq5_bg_edge.webp', y: 0.7 }), 5: Object.freeze({ pic: 'images/story-bg/bq6_bg_entrance.webp', y: 0.75 }), 6: Object.freeze({ pic: 'images/story-bg/bq_watchtower.jpg', y: 0.75 }) }); // 道の終わりに見える、次の章の入り口
+// 足もとの道は、その章の絵の下の真ん中から取る(第1章=麦畑の土・第2章=防波堤の石畳・第3章=砂浜)。strip … 道だけを横長に描いた絵(第4章から)。1枚で場所の幅を覆うので、同じ石が並んで見えない
+const BEAT_QUEST_ROAD_DIRT = Object.freeze({ 1: 'images/story-bg/bq_wheat_maze.jpg', 2: 'images/story-bg/bq2_spot_breakwater.jpg', 3: 'images/story-bg/bq3_bg_beach.jpg', 4: 'images/story-bg/bq4_bg_road.webp', 5: 'images/story-bg/bq5_bg_road.webp', 6: 'images/story-bg/bq6_bg_road.webp' });
+const BEAT_QUEST_ROAD_STRIP = Object.freeze({ 4: true, 5: true, 6: true });
 const BEAT_QUEST_ROAD_SEEN = { cleared: null }; // 前に地図で見た時のクリア(保存しない)。戦いから戻って増えていたら、色が戻る場面を出す
 const beatQuestRoadArt = new Map(); // key → Promise<url|null>
 const beatQuestRoadLoad = (src) => new Promise((ok) => { const im = new Image(); im.onload = () => ok(im); im.onerror = () => ok(null); im.src = src; });
