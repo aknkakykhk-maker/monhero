@@ -113,6 +113,7 @@
 
 - 社長・窓口の返事待ち(何を聞いているか): 限界突破の見本の形。公開の前に、社長の iPhone で演出の引っかかりと音を見てもらう約束
 - 染色が決まった時の演出: PR #10523(モデルくん)が main に入ってから。残す印 `data-dye-*` は変えない。時刻と動画ができたら、オンガクくんが音を作る
+- 立ち絵の真ん中(マンナカくん session_0113GBaF54W4Rjy8Cf68dn7q・12/23): `DyedMonsterImage` が替わるのは PR #10581 が main に入った時。取り込んだら `node tools/image/art-body-axis-check.js` を1度回し、転生のライガーを撮って見る。枠で切り取る所は `artRoom={1}`。立ち絵そのものの `translate` を keyframes で動かさない(儀式の演出は `transform` で動かしているので当たらない)
 - 配り直し・SQL で窓口に頼んだまま済んでいないもの: なし
 - 神殿の部品を使っている人: オイワイくん(円盤石を買った時 `RefreshDiscRite`)・ミガキくん(モンサクの合体 `riteSpinDiscMount`)・キョクメンくん(ビートの結果 `RefreshSpinDisc`)。名前や渡し方を変えたら知らせる
 
