@@ -13795,7 +13795,8 @@ function MonsterHeroGame() {
     const savedGifts = await storeGet('mh_gifts', null, false);
     const savedMissions = await storeGet('mh_missions', null, false);
     const grant = grantLoginBonus(savedBonus, Array.isArray(savedGifts) ? savedGifts : []);
-    const next = normalizeMissions(savedMissions);
+    // 読んでいる間に進んだ分(saveMissionProgress)を落とさないよう、書く直前の控えを元にする
+    const next = normalizeMissions(missionsRef.current);
     const counted = next.daily.login === 1 && next.weeklyLoginDays.includes(day) && next.monthlyLoginDays.includes(day);
     if (!grant.granted && counted) { loginDayDoneRef.current = day; return false; }
     next.daily.login = 1;
