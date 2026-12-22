@@ -126,6 +126,14 @@ const MONSUC_SCRIPT_ARC_KYUKO = Object.freeze([
   { id:'scn.kyuko.party.super2.kyuko1', who:'kyuko', e:'wink', t:'1つ、よく寝た。2つ、よく食べた。3つ、よく見た。……4つ目もあるけど、ないしょね笑' },
   { id:'scn.kyuko.party.super3.narr1', who:'narr', t:'夕方のひなたの丘。昔、きゅうこが編成から外したマスモンも遊びに来て、{mon}とかけまわっている。' },
   { id:'scn.kyuko.party.super3.kyuko1', who:'kyuko', e:'happy', t:'いい景色だねぇ。……この先どうなるかは、読まない。もったいないもん。いっしょに見よ' },
+
+  // ═══════════ 1〜3話の選び方で変わった効き方の一言 ═══════════
+  { id:'ax3.kyuko.ep1.a.kyuko1', who:'kyuko', e:'excited', c:'a', t:'計画立てるなら、とことんね。勝負の日の伸び、もうちょい上げとくよぉ笑' },
+  { id:'ax3.kyuko.ep1.b.kyuko1', who:'kyuko', e:'happy', c:'b', t:'気分よくいこ。勝負の日は、ストレスたまらないようにしとくねぇ' },
+  { id:'ax3.kyuko.ep2.a.kyuko1', who:'kyuko', e:'happy', c:'a', t:'先を読むときは、{mon}の顔も見る。それだけで、ちょっと気が楽になるでしょ笑' },
+  { id:'ax3.kyuko.ep2.b.kyuko1', who:'kyuko', e:'wink', c:'b', t:'計画どおりいくなら、勝負の日の一押し、足しとくよぉw' },
+  { id:'ax3.kyuko.ep3.a.kyuko1', who:'kyuko', e:'happy', c:'a', t:'勝負のあとはさ、いっしょにいた仲間とも、もっと仲良くなれる気がするんだよねぇ' },
+  { id:'ax3.kyuko.ep3.b.kyuko1', who:'kyuko', e:'normal', c:'b', t:'おけ、数字で勝ち切ろ。勝負の日は、失敗もサボりも無しね笑' },
 ]);
 
 if (typeof module !== 'undefined' && module.exports) module.exports = { MONSUC_SCRIPT_ARC_KYUKO };

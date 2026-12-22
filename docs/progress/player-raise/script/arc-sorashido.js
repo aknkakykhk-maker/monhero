@@ -267,6 +267,28 @@ const MONSUC_SCRIPT_ARC_SORASHIDO = Object.freeze([
   { id:'scn.sorashido.party.super3.sorashido1', who:'sorashido', e:'happy', t:'真っ白って、前はこわかったんです。いまは、でーじわくわくします笑' },
   { id:'scn.sorashido.party.super3.sorashido1c', who:'sorashido', e:'happy', bond:[9,15], t:'真っ白って、前はこわかったんすよ。いまは、でーじわくわくするっす笑' },
   { id:'scn.sorashido.party.super3.sorashido1d', who:'sorashido', e:'happy', bond:16, t:'真っ白って、前はこわかったんですよねー。いまは、でーじわくわくする笑' },
+
+  // ═══════════ 1〜3話の選び方で変わった効き方の一言 ═══════════
+  { id:'ax3.sorashido.ep1.a.sorashido1', who:'sorashido', e:'happy', c:'a', t:'表のとおりに進めるって決めたので、呼んだ日はいつもより伸びますよー！' },
+  { id:'ax3.sorashido.ep1.a.sorashido1b', who:'sorashido', e:'happy', c:'a', bond:[1,3], t:'表のとおりに進めるって決めたので、呼んだ日はいつもより伸びます！' },
+  { id:'ax3.sorashido.ep1.a.sorashido1c', who:'sorashido', e:'happy', c:'a', bond:[9,15], t:'表のとおりに進めるって決めたんで、呼んだ日はいつもより伸びるっすよ！' },
+  { id:'ax3.sorashido.ep1.a.sorashido1d', who:'sorashido', e:'happy', c:'a', bond:16, t:'表のとおりに進めるって決めましたからね。呼んだ日は、いつもより伸びるな！' },
+  { id:'ax3.sorashido.ep1.b.sorashido1', who:'sorashido', e:'happy', c:'b', t:'余白、作っておきました！ 約束の日に会えなくても、次の日に来てもらえます笑' },
+  { id:'ax3.sorashido.ep1.b.sorashido1c', who:'sorashido', e:'happy', c:'b', bond:[9,15], t:'余白、作っといたっす！ 約束の日に会えなくても、次の日に来てもらえるっす笑' },
+  { id:'ax3.sorashido.ep1.b.sorashido1d', who:'sorashido', e:'happy', c:'b', bond:16, t:'余白、作っちゃいました！ 約束の日に会えなくても、次の日に来てもらえますよー笑' },
+  { id:'ax3.sorashido.ep2.a.sorashido1', who:'sorashido', e:'normal', c:'a', t:'休みの大事さ、身にしみました。呼んだ日は、疲れすぎない組み方にしておきますね' },
+  { id:'ax3.sorashido.ep2.a.sorashido1c', who:'sorashido', e:'normal', c:'a', bond:[9,15], t:'休みの大事さ、身にしみたっす。呼んだ日は、疲れすぎない組み方にしとくっす' },
+  { id:'ax3.sorashido.ep2.a.sorashido1d', who:'sorashido', e:'normal', c:'a', bond:16, t:'休みの大事さ、身にしみたな。呼んだ日は、疲れすぎない組み方にしておきますね' },
+  { id:'ax3.sorashido.ep2.b.sorashido1', who:'sorashido', e:'excited', c:'b', t:'検証のおかげです！ 呼んだ日は、大成功しやすい計算になりましたよー！' },
+  { id:'ax3.sorashido.ep2.b.sorashido1b', who:'sorashido', e:'excited', c:'b', bond:[1,3], t:'検証のおかげです！ 呼んだ日は、大成功しやすい計算になりました！' },
+  { id:'ax3.sorashido.ep2.b.sorashido1c', who:'sorashido', e:'excited', c:'b', bond:[9,15], t:'検証のおかげっす！ 呼んだ日は、大成功しやすい計算になったっす！' },
+  { id:'ax3.sorashido.ep2.b.sorashido1d', who:'sorashido', e:'excited', c:'b', bond:16, t:'検証のおかげですねー！ 呼んだ日は、大成功しやすい計算になった！' },
+  { id:'ax3.sorashido.ep3.a.sorashido1', who:'sorashido', e:'happy', c:'a', t:'呼んだ日に、ほかの仲間がふらっと来たら・・・その計算外も、大歓迎です笑' },
+  { id:'ax3.sorashido.ep3.a.sorashido1c', who:'sorashido', e:'happy', c:'a', bond:[9,15], t:'呼んだ日に、ほかの仲間がふらっと来たら・・・その計算外も、大歓迎っす笑' },
+  { id:'ax3.sorashido.ep3.a.sorashido1d', who:'sorashido', e:'happy', c:'a', bond:16, t:'呼んだ日に、ほかの仲間がふらっと来たら・・・その計算外も、大歓迎だな笑' },
+  { id:'ax3.sorashido.ep3.b.sorashido1', who:'sorashido', e:'normal', c:'b', t:'呼んだ日だけは、失敗もサボりもゼロにします。何回も確かめたので、大丈夫です' },
+  { id:'ax3.sorashido.ep3.b.sorashido1c', who:'sorashido', e:'normal', c:'b', bond:[9,15], t:'呼んだ日だけは、失敗もサボりもゼロにするっす。何回も確かめたんで、大丈夫っす' },
+  { id:'ax3.sorashido.ep3.b.sorashido1d', who:'sorashido', e:'normal', c:'b', bond:16, t:'呼んだ日だけは、失敗もサボりもゼロにします。何回も確かめたからな' },
 ]);
 
 if (typeof module !== 'undefined' && module.exports) module.exports = { MONSUC_SCRIPT_ARC_SORASHIDO };

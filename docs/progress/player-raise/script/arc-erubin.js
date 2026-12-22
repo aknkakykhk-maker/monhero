@@ -145,6 +145,14 @@ const MONSUC_SCRIPT_ARC_ERUBIN = Object.freeze([
   { id:'scn.erubin.party.super2.erubin1', who:'erubin', e:'happy', t:'私は、何もしてないですよ。ほんとに。……え、みんな、なんで首ふってるの？' },
   { id:'scn.erubin.party.super3.narr1', who:'narr', t:'次の日の夕方。えるびんは、物置からいすをもうひとつ出してきて、食卓のはしに置いた。' },
   { id:'scn.erubin.party.super3.erubin1', who:'erubin', e:'happy', t:'これ、次に来る人の分。まだ、だれかは分からないけどね。……さ、ごはんにしよっか' },
+
+  // ═══════════ 1〜3話の選び方で変わった効き方の一言 ═══════════
+  { id:'ax3.erubin.ep1.a.erubin1', who:'erubin', e:'happy', c:'a', t:'いっしょに作ると、おいしくなるんだね。きっと、お返しも大きくなるよ笑' },
+  { id:'ax3.erubin.ep1.b.erubin1', who:'erubin', e:'happy', c:'b', t:'味見してもらうと、手早く作れるね。助けるときも、あんまり疲れないかも☺️' },
+  { id:'ax3.erubin.ep2.a.erubin1', who:'erubin', e:'normal', c:'a', t:'だめなことは、だめって言う。……そのほうが、{mon}も信じてくれるのかもね' },
+  { id:'ax3.erubin.ep2.b.erubin1', who:'erubin', e:'happy', c:'b', t:'だれかを助けたあとって、{mon}も、なんだかほっとした顔になるよね' },
+  { id:'ax3.erubin.ep3.a.erubin1', who:'erubin', e:'happy', c:'a', t:'みんながそろったら、もっと仲良くなれるといいね。ここが、みんなの帰る場所だから' },
+  { id:'ax3.erubin.ep3.b.erubin1', who:'erubin', e:'normal', c:'b', t:'いつか帰る日が来ても、さみしくないように。……会えた仲間とは、うんと仲良くしたいかな' },
 ]);
 
 if (typeof module !== 'undefined' && module.exports) module.exports = { MONSUC_SCRIPT_ARC_ERUBIN };
