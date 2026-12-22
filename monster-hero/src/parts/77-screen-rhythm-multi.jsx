@@ -5048,11 +5048,11 @@ function RhythmMultiScreenBody({ profile, songs, difficultiesOf, difficultyList,
     <RhythmBuddySheet masuMons={masuMons} masuPicker={masuPicker} assistants={sessionAssistants} pickAssistant={callAssistant} guideAssistantId={guideAssistantId} preselectAssistant={callPreselect} freeSeats={view ? Math.max(0, RHYTHM_MULTI_ROOM_MAX - (view.members || []).length) : 0} breederName={profile && profile.name} songName={buddySongName} tickets={buddyTickets} pick={callBuddy} onClose={() => { setBuddySheet(''); setBuddyRefused(null); }} refused={buddyRefused} onCallStart={() => setBuddyRefused(null)}
       calledIds={(view && view.myCpus ? view.myCpus : []).map((c) => c.masuId)} />
   ) : null;
-  const buddyCallButton = (extra = '') => (view && RHYTHM_MULTI.canSummon() && (masuMons.length > 0 || sessionAssistantsOn) ? (
+  const buddyCallButton = (extra = '', note = true) => (view && RHYTHM_MULTI.canSummon() && (masuMons.length > 0 || sessionAssistantsOn) ? (
     <button data-rhythm-buddy-open type="button" onClick={() => setBuddySheet('pick')}
       className={`mhg-plate thin wide ${extra}`}>
       {/* グラデーション・🎵・ボタンの中の2行の説明をやめ、薄い板1行 + 注(見た目の決まり §3・2026-12-06 束6) */}
-      <span>{sessionAssistantsOn ? 'マスモン・助手を呼ぶ' : 'マスモンを呼ぶ'}</span><small className="mhg-gain">CPUで一緒に</small>
+      <span className="whitespace-nowrap">{sessionAssistantsOn ? 'マスモン・助手を呼ぶ' : 'マスモンを呼ぶ'}</span>{note && <small className="mhg-gain">CPUで一緒に</small>}
     </button>
   ) : null);
   const mine = view ? view.members.find((m) => m.id === view.selfId) : null;
@@ -6026,9 +6026,10 @@ function RhythmMultiScreenBody({ profile, songs, difficultiesOf, difficultyList,
               <section data-rhythm-multi-matching className={view ? 'rounded-2xl border border-white/15 bg-slate-900/85 p-2' : 'px-1 py-2'}>
                 {/* 2人以上そろったら「待っています…」のままにしない(2026-11-22 r1119-094・点検 N21) */}
                 <p data-rhythm-multi-matching-title className={`text-sm font-black ${view && members.length >= 2 ? 'text-lime-200' : 'animate-pulse text-amber-200'}`}>{!view ? `${RHYTHM_MULTI_MODE_LABELS[searching]}ルームを探しています…` : members.length < 2 ? 'メンバーを待っています…' : isHost ? (view.mode === 'private' ? '「メンバー確定」で始められます' : '「このメンバーで始める」で始められます') : 'メンバーがそろいました'}</p>
-                <p className="mt-0.5 text-[10px] font-bold leading-snug text-slate-400">
+                {/* 2人以上そろったあとのホストには出さない(すぐ上の「メンバー確定」で始められます、と同じ事を2回言っていた・2026-12-23) */}
+                {!(view && !publicRoom && isHost && members.length >= 2) && <p className="mt-0.5 text-[10px] font-bold leading-snug text-slate-400">
                   {!view ? '' : publicRoom ? `${RHYTHM_MULTI_ROOM_MAX}人そろうか、2人以上でしばらく待つとメンバーが確定します` : isHost ? '2人以上そろったら「メンバー確定」を押してください' : 'ホストがメンバーを確定するのを待っています'}
-                </p>
+                </p>}
                 <RhythmMultiAloneHint alone={!!view && publicRoom && members.length <= 1} onLeave={leaveRoom} />
                 {view && <div className="mt-1 flex items-center gap-2">
                   <div className="min-w-0 flex-1">
@@ -6072,23 +6073,28 @@ function RhythmMultiScreenBody({ profile, songs, difficultiesOf, difficultyList,
                 )}
               {/* 招待はプライベートでもフリーでも(2026-11-07 社長「フリーマッチでも招待できるように」) */}
               {/* 横・🔄横では、上の帯の 💌 と同じなので隠す(右の欄に「ルームを出る」を収めるため・2026-11-07 ミハリ B1) */}
+              {/* 呼ぶ2つ(フレンド / マスモンと助手)は横に並べる。縦に積むと「マスモン・助手を呼ぶ」が、下に貼った「ルームを出る」の段の裏に隠れた(2026-12-23) */}
               {friendsOn && view && (
-                <section data-rhythm-multi-friend-invite className={`${card} landscape:hidden`}>
-                  <button data-rhythm-multi-friend-invite-toggle type="button" className="mhg-plate thin wide" onClick={openInvitePanel}>{invitePanel ? 'フレンド一覧を閉じる' : 'フレンド一覧から呼ぶ'}</button>
+                <section data-rhythm-multi-friend-invite className={`${invitePanel ? card : ''} landscape:hidden`}>
+                  <div className="grid grid-flow-col auto-cols-fr gap-2">
+                    <button data-rhythm-multi-friend-invite-toggle type="button" className="mhg-plate thin wide !px-1" onClick={openInvitePanel}><span className="whitespace-nowrap">{invitePanel ? 'フレンド一覧を閉じる' : 'フレンド一覧から呼ぶ'}</span></button>
+                    {buddyCallButton('!px-1', false)}
+                  </div>
                   {invitePanel && inviteListBody}
                 </section>
               )}
                 {buddyBumped && <p data-rhythm-buddy-bumped className="text-[11px] font-black leading-snug text-amber-200">人が入ってきたので、呼んだマスモンは席をゆずって帰りました(使った回数・券は戻りました)</p>}
                 {/* 横・🔄横では、上の帯の「呼ぶ」と同じなので隠す(B1) */}
-                <div className="landscape:hidden">{buddyCallButton()}</div>
+                {!(friendsOn && view) && <div className="landscape:hidden">{buddyCallButton()}</div>}
                 {/* 招待の部屋は、開いたままほかの画面へ出られる(2026-10-29 社長・案A)。相手が来たら上の帯(RhythmMultiAwayBar)で知らせる */}
                 {/* 横・🔄横では、出る2つを横に並べて右の欄に収める(2026-11-07 ミハリ B1「開いたときは画面の外で、なでられると分からない」) */}
                 {/* 出る段は欄の下に貼り付ける(2026-12-08)。呼ぶ・ランキングなどのボタンが増えて、縦でも横でも「ルームを出る」が欄の下へ押し出され、なでないと見えなかった */}
-                {/* 横では「ほかの画面へ・ランキング・ルームを出る」を3列の1段にまとめ、小さい横(高さ375)でも右の欄に貼らずに収める(2026-12-08 窓口「ルーム解放の札に半分かぶっている」) */}
-                <div data-rhythm-multi-exit-row className={`sticky bottom-0 z-10 -mb-2 grid grid-cols-2 gap-2 border-t border-white/10 bg-slate-950 pb-2 pt-2 shadow-[0_-10px_14px_rgba(2,6,23,.92)] ${view && !publicRoom && !view.full && onStepAway ? 'landscape:grid-cols-[1.5fr_1fr_1fr]' : ''}`}>
+                {/* 横では「ほかの画面へ・ランキング・ルームを出る」を3列の1段にまとめ、小さい横(高さ375)でも右の欄に貼らずに収める(2026-12-08 窓口「ルーム解放の札に半分かぶっている」)。
+                    縦も幅360から同じ1段にする(2026-12-23)。2段だと、iPhone の縦で「フレンド一覧から呼ぶ」「マスモン・助手を呼ぶ」がこの段の裏に隠れた */}
+                <div data-rhythm-multi-exit-row className={`sticky bottom-0 z-10 -mb-2 grid grid-cols-2 gap-2 border-t border-white/10 bg-slate-950 pb-2 pt-2 shadow-[0_-10px_14px_rgba(2,6,23,.92)] ${view && !publicRoom && !view.full && onStepAway ? 'min-[360px]:grid-cols-[1.5fr_1fr_1fr] landscape:grid-cols-[1.5fr_1fr_1fr]' : ''}`}>
                 {view && rankingWideButton('w-full')}
-                {view && !publicRoom && !view.full && onStepAway && <button data-rhythm-multi-step-away type="button" className="mhg-plate thin wide order-first col-span-2 landscape:col-span-1 landscape:!text-[11px] landscape:!leading-tight" style={JA_WRAP_STYLE} onClick={onStepAway}><span className="block text-center"><span className="inline-block">部屋はそのままで、</span><wbr/><span className="inline-block">ほかの画面へ</span></span></button>}
-                <button data-rhythm-multi-leave type="button" className={`mhg-plate thin wide ${!view || !rankingSupport ? 'col-span-2' : ''}`} onClick={leaveRoomAfterTap}>ルームを出る</button>
+                {view && !publicRoom && !view.full && onStepAway && <button data-rhythm-multi-step-away type="button" className="mhg-plate thin wide order-first col-span-2 min-[360px]:col-span-1 min-[360px]:!px-1 min-[360px]:!text-[11px] min-[360px]:!leading-tight landscape:col-span-1 landscape:!text-[11px] landscape:!leading-tight" style={JA_WRAP_STYLE} onClick={onStepAway}><span className="block text-center"><span className="inline-block">部屋はそのままで、</span><wbr/><span className="inline-block">ほかの画面へ</span></span></button>}
+                <button data-rhythm-multi-leave type="button" className={`mhg-plate thin wide !px-1 ${!view || !rankingSupport ? 'col-span-2' : ''}`} onClick={leaveRoomAfterTap}>ルームを出る</button>
                 </div>
                 {message && <p className="text-[12px] font-black text-rose-300">{message}</p>}
               </div>

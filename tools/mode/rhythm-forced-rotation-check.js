@@ -185,6 +185,10 @@ const VIEW={width:390,height:844};
         const head=await page.evaluate(()=>{const b=document.querySelector('[data-rhythm-song-select-back]'),h=b?.closest('header');return h?{top:h.getBoundingClientRect().top,back:b.getBoundingClientRect().top,pad:parseFloat(getComputedStyle(h).paddingTop)}:null;});
         ok('  回していないときは曲えらびの見出しと「戻る」が端末の上端の余白より下にある',!!head&&head.top>=INSET.top-0.5&&head.back>=INSET.top,JSON.stringify(head));
         ok('  回していないときも、見出しの上に端末の上端の余白を二重に足さない',!!head&&head.top+head.pad<=INSET.top+8,JSON.stringify(head));
+        // 守り: もし画面全体(body)の側が余白を取らなくても、見出しは時計に重ならない(取られていない分を、画面が自分で取る)
+        const alone=await page.evaluate(async()=>{const b=document.body.style;b.setProperty('--mh-body-sa-top','0px');b.setProperty('--mh-body-sa-bottom','0px');await new Promise(r=>setTimeout(r,200));
+          const back=document.querySelector('[data-rhythm-song-select-back]').getBoundingClientRect().top,act=document.querySelector('[data-rhythm-song-act]').getBoundingClientRect().bottom,H=innerHeight;b.removeProperty('--mh-body-sa-top');b.removeProperty('--mh-body-sa-bottom');return {back,act,H};});
+        ok('  画面全体の側が余白を取らなくても、「戻る」は時計に、「決定」はホームの棒に重ならない',alone.back>=INSET.top&&alone.act<=alone.H-INSET.bottom,JSON.stringify(alone));
       }
       await setSafeArea(page.context(),page,{top:0,bottom:0,left:0,right:0});
       await page.evaluate(()=>RHYTHM_VIEW_ROTATION.set(0));
