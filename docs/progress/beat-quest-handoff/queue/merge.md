@@ -204,6 +204,7 @@
 | life-board-fit | ヘヤくん2 | claude/life-spar-board-fit-1223 | db8d58261145aeaf28218bf6ef394755d9f2e008 | 2026-12-23 05:51 | 2026-12-23 05:51 | 準備済み | 未作成 | 手元の検査合格・社長OK済み。CIがそろったらマージ係9へ渡す |
 | tidy-voice-branch-20261223-ongaku | オンガクくん2(クロード・開発部) | claude/tidy-voice-branch-1223 | 9bdd72abf183ca846478587ec7a0241d7a03e0a2 | 2026-12-23 05:56 | 2026-12-23 05:56 | 準備済み | [#10604](https://github.com/aknkakykhk-maker/monhero/pull/10604) | 消す枝の一覧に1行足すだけ(assets/monbee-result-voices・社長の許可あり・zip は main と同じ中身)。ミハリ不要・見た目は変わらない。CI の途中。受け手はマージ係9 |
 | masmon-learn-fill-20261223 | シツライくん2 | claude/masmon-learn-fill-20261223 | cd295851d7189daa6fbf00915c933513a6f3a6cd | 2026-12-23 06:09 | 2026-12-23 06:09 | 準備済み | [#10607](https://github.com/aknkakykhk-maker/monhero/pull/10607) | 手元460本OK・ミハリ2 OK(cd295851)。台帳r1223-016がmainに入ってから |
+| kensa7-card-battle-flaky-20261223 | 検査係7(クロード) | claude/cup-live-wait-1223 | 650218c6c6731ddb9e05dd087151900817d79136 | 2026-12-23 06:20 | 2026-12-23 06:20 | 準備済み | [#10608](https://github.com/aknkakykhk-maker/monhero/pull/10608) | 650218c6: ミハリ2の OK あり・CI 待ち。#10591 の上に積んでいるので #10591 が先 |
 
 ## 12月22日朝の切り替えに備えた控え（コーデックス12）
 
