@@ -362,7 +362,7 @@
   RECIPE.$speed = (ms, sp, I, stop, next) => { if (sp <= 1.6 || ms < 0) return ms * Math.max(sp, 1); const B = next / sp, a = I - 20, b = I + stop + 140, L = b - a, im = Math.min(L / 1.6, B * .5), k = (next - L) / (B - im), t1 = a / k, t2 = t1 + im; return ms < t1 ? ms * k : ms < t2 ? a + (ms - t1) * L / im : b + (ms - t2) * k; };
   RECIPE.$fit = (o, target) => { const nx = o.next || o.len - 100, last = o.I + Math.max(0, ...(o.hits || [])), D = target - nx, map = Math.abs(D) < 1 ? (t) => t : D < 0 ? (t) => RECIPE.$speed(t, nx / target, last, o.stop, nx) : (t) => (t < 0 ? t : t < o.I + D ? t * o.I / (o.I + D) : t - D), inv = (x) => { let a = 0, b = nx + target + 1000; for (let i = 0; i < 28; i++) { const m = (a + b) / 2; if (map(m) < x) a = m; else b = m; } return b; }; return { map, inv, next: target, I: inv(o.I) }; };
 
-  if (window.FX2) window.FX2.actKit = { body, put, smack, swoosh, quake, cut, spikes, dust, keys, EZ, rx, base, shadow, wrap: wrapAct }; // 敵の側(foe.js)が使う
+  if (window.FX2) window.FX2.actKit = { body, chips, put, smack, swoosh, quake, cut, spikes, dust, keys, EZ, rx, base, shadow, wrap: wrapAct }; // 敵の側(foe.js)が使う
 
   // 絵の無い小物は、ここで1回だけ描いておく(ハート・歯・舌・もち弾・光線の断面・白い筋)
   window.FX2.prepActs = () => { if (X.heart) return; const mk = (w, h, f) => { const k = cv(w, h); f(k.getContext('2d')); return k; };

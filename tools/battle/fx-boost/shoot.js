@@ -5,11 +5,11 @@
 'use strict';
 const fs = require('fs'), path = require('path');
 const { serve, loadPlaywright } = require('../lib/tactics-battle-page');
-const { plans, skills, floriel, v3, flow, v4, elems, ten, acts, chk, names, foes } = require('./scenes');
+const { plans, skills, floriel, v3, flow, v4, elems, ten, acts, chk, names, foes, onBoss } = require('./scenes');
 const ROOT = path.resolve(__dirname, '../../..');
 const [, , mode, out] = process.argv, opt = (k, d) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : d; };
 const FPS = Number(opt('--fps', 30)), ONLY = opt('--only', null), WORK = Number(opt('--jobs', 4)), DPR = Number(opt('--dpr', 2));
-const jobs = (mode === 'foes' ? foes : mode === 'names' ? names : mode === 'chk' ? chk : mode === 'acts' ? acts : mode === 'ten' ? ten : mode === 'elems' ? elems : mode === 'v4' ? v4 : mode === 'flow' ? flow : mode === 'v3' ? v3 : mode === 'floriel' ? floriel : mode === 'plans' ? plans.flatMap((p) => p.scenes.map((s, i) => ({ id: `${p.id}-${i}`, sc: s }))) : skills.flatMap((s, i) => [{ id: `k${i}-now`, sc: { ...s, v: 'now' } }, { id: `k${i}-after`, sc: { ...s, v: 'after' } }])).filter((j) => !ONLY || ONLY.split(',').some((o) => j.id.startsWith(o)));
+const jobs = (mode === 'foes' ? foes : mode === 'onboss' ? onBoss : mode === 'names' ? names : mode === 'chk' ? chk : mode === 'acts' ? acts : mode === 'ten' ? ten : mode === 'elems' ? elems : mode === 'v4' ? v4 : mode === 'flow' ? flow : mode === 'v3' ? v3 : mode === 'floriel' ? floriel : mode === 'plans' ? plans.flatMap((p) => p.scenes.map((s, i) => ({ id: `${p.id}-${i}`, sc: s }))) : skills.flatMap((s, i) => [{ id: `k${i}-now`, sc: { ...s, v: 'now' } }, { id: `k${i}-after`, sc: { ...s, v: 'after' } }])).filter((j) => !ONLY || ONLY.split(',').some((o) => j.id.startsWith(o)));
 const [VW, VH] = opt('--size', '390x844').split('x').map(Number); // 320x568 / 844x390 は、その大きさで写した別の画面を使う
 async function openStage(browser, dpr = DPR, clock = true) {
   const ctx = await browser.newContext({ viewport: { width: VW, height: VH }, deviceScaleFactor: dpr });
