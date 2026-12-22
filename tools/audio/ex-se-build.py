@@ -952,9 +952,14 @@ lf('poke', -26, .5, lambda t: (t.add(0, o(IF + 'drop_002.ogg', ('tape', -2)), -1
 lf('hush', -27, 1.4, lambda t: (t.add(0, L.fade(drone(.9, -12), .3, .4), -14, .4), t.add(150, bell(12, 1.2), -12, .6, -.3), t.add(480, bell(7, 1.2), -13, .6, .3)), 1.2, .4, 3500)      # 寝ている部屋
 lf('dress', -25, .9, lambda t: (t.add(0, L.fade(wd(.35, 3500), .05, .15), -13, .2), wind(t, 40, -11, 2), [t.add(230 + i * 80, harp(n), -9, .5) for i, n in enumerate((7, 12, 16))]), .7)
 
+# ---- HOME まわりと、すごろくの修行(2026-12-22)。ほとんどは社長 OK 済みの音を割り当てるので、足りない2本だけ ----
+def ho(name, db, sec, fn, r=.6, wet=.3): KITDB['ho-' + name] = db; ALL['bt2:ho-' + name] = KIT['ho-' + name] = lambda: (lambda t: (fn(t), L.fade(t.out(r, wet, 6500), .001, min(.4, sec * .3)))[1])(Track(sec))
+ho('dice', -23, 1.0, lambda t: (t.add(0, o(CA + 'dice-shake-1.ogg', ('tape', -2), ('fade', [0, .08]), dur=.38), -9, .15), t.add(380, o(CA + 'die-throw-2.ogg', ('tape', -3)), -4, .2), low(t, 385, 120, 70, .2, -9), low(t, 520, 110, 70, .12, -14)), .3, .15)
+ho('reset', -23.5, 1.2, lambda t: ([(t.add(i * 75, harp(n), -8, .4, .5 - i * .25), t.add(i * 75, bell(n, .7), -14, .5)) for i, n in enumerate((16, 12, 7, 4, 0))], wind(t, 0, -13, 1), low(t, 330, 105, 73, .35, -9), chord(t, 380, (0, 7), -12, 'b')), .8)
+
 if __name__ == '__main__':
     out = sys.argv[1]; only = sys.argv[sys.argv.index('--only') + 1].split(',') if '--only' in sys.argv else list(ALL)
-    if only == ['bt2']: only = [k for k in ALL if k.startswith('bt2:') and not k.startswith(('bt2:ui-', 'bt2:rw-', 'bt2:pk-', 'bt2:pka-', 'bt2:pkb-', 'bt2:rt-', 'bt2:ms-', 'bt2:cb-', 'bt2:lf-'))]
+    if only == ['bt2']: only = [k for k in ALL if k.startswith('bt2:') and not k.startswith(('bt2:ui-', 'bt2:rw-', 'bt2:pk-', 'bt2:pka-', 'bt2:pkb-', 'bt2:rt-', 'bt2:ms-', 'bt2:cb-', 'bt2:lf-', 'bt2:ho-'))]
     if only == ['lf']: only = [k for k in ALL if k.startswith('bt2:lf-')]
     if only == ['cb']: only = [k for k in ALL if k.startswith('bt2:cb-')]
     if only == ['ms']: only = [k for k in ALL if k.startswith('bt2:ms-')]
@@ -967,7 +972,7 @@ if __name__ == '__main__':
     os.makedirs(out, exist_ok=True)
     for k in only:  # 短い音の大きさは、0.8秒ぶん(後ろは無音)として測る
         x = ALL[k](); I, TP = L.measure(np.concatenate([x, np.zeros((max(0, int(.8 * SR) - len(x)), 2), np.float32)])); x = soft(x * 10 ** ((-13.2 - I) / 20), .74, .45) if k == 'boss:apocalypse' else x if KITDB.get(k[4:], 0) is None else soft(x * 10 ** ((KITDB.get(k[4:], -15.7) - I) / 20)); I2, TP2 = L.measure(np.concatenate([x, np.zeros((max(0, int(.8 * SR) - len(x)), 2), np.float32)]))
-        p = os.path.join(out, ('se-boss-%s.mp3' % k[5:]) if k.startswith('boss:') else 'se-%s.mp3' % k[4:] if k.startswith(('bt2:ui-', 'bt2:rw-', 'bt2:pk-', 'bt2:pka-', 'bt2:pkb-', 'bt2:rt-', 'bt2:cb-', 'bt2:lf-')) else 'se-su-%s.mp3' % k[7:] if k.startswith('bt2:ms-') else 'se-bt2-%s.mp3' % k[4:] if k.startswith('bt2:') else 'se-ex-%s.mp3' % k)
+        p = os.path.join(out, ('se-boss-%s.mp3' % k[5:]) if k.startswith('boss:') else 'se-%s.mp3' % k[4:] if k.startswith(('bt2:ui-', 'bt2:rw-', 'bt2:pk-', 'bt2:pka-', 'bt2:pkb-', 'bt2:rt-', 'bt2:cb-', 'bt2:lf-', 'bt2:ho-')) else 'se-su-%s.mp3' % k[7:] if k.startswith('bt2:ms-') else 'se-bt2-%s.mp3' % k[4:] if k.startswith('bt2:') else 'se-ex-%s.mp3' % k)
         subprocess.run(['ffmpeg', '-v', 'error', '-y', *L.PCM, '-i', '-', '-map_metadata', '-1', '-c:a', 'libmp3lame', '-b:a', '192k', p], input=x.astype(np.float32).tobytes(), check=True)
         print('%-8s %.2f秒 %.1f LUFS 最大 %.1f dBTP %dKB' % (k, len(x) / SR, I2, TP2, os.path.getsize(p) // 1024))
     print('使った CC0 の録音:'); [print(' ', u) for u in sorted(USED)]
