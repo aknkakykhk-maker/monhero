@@ -86,6 +86,7 @@ const HOME_WINDOWS = Object.freeze({
   AssistantLifeItemIntro: { why: '差し入れを持っている人だけ。案内そのものを確かめる検査が印を自分で出し入れする' },
   CardBattleTeaser: { why: '札を押したときだけ開く(自動では出ない)' },
   HomeScreenGuideAuto: { why: 'iPhone の Safari・アプリ内ブラウザだけ(検査の Chromium では出ない)' },
+  MasuSoulRankRescueNotice: { why: '魂格の引き継ぎでレベルが止まっていた子がいる人だけ(ふつうのセーブでは出ない)' },
   HomeFriendRequestNotice: { why: 'フレンド申請が届いている人だけ(検査の通信のにせ物が申請を返したときだけ出る)' },
   assistantUnlockNoticeNode: { why: '解放の条件を満たした人だけ。条件をそろえる検査が案内そのものを見る' },
   'data-monsuc-story-skip-notice': { why: '第2話を飛ばした人だけ(skippedAt が無ければ出ない)' },
