@@ -162,6 +162,29 @@ const RfLifePlaces = ({ list, at, word, chip, look, onSee }) => (
     </button>))}</div>);
 // 知らせの1行を省かず全部出す。長いときは言葉の切れ目(「の」「が」「へ」の後ろ)で次の行へ送る
 const rfLifeLine = (t) => <span className="rfl-line">{String(t).split(/(?<=さんの|が|・)/).map((w, i) => <span key={i}>{w}</span>)}</span>;
+// ---- 助手ライフの音(2026-12-22 社長OK。audio/se-lf-*.mp3・対応表 docs/progress/se-renewal-2026-12-22/README.md) ----
+//   新しい見た目の端末だけで鳴らす。鳴らしたら true(前の音を続けて鳴らすかを、呼ぶ側が見る)
+const RFL_SE = ['lf-door', 'lf-door-s', 'lf-makeup', 'lf-grab', 'lf-put', 'lf-poke', 'lf-hush'];
+const rfLifeSeOn = () => homeRefreshOn() && typeof SeKit !== 'undefined';
+const rfLifeSe = (name, at = 0) => { if (!rfLifeSeOn()) return false; SeKit.play(name, { scope: 'life', at }); return true; };
+const rfLifeSeOwn = () => (rfLifeSeOn() ? 'none' : undefined); // 自分の音を持つボタンの data-ui-se。共通のボタンの音と重ねない
+let rflDoorEnd = 0; // 扉が開き終わる時刻。仲直りの音は扉のあとに
+const rfLifeSeDoor = (kind) => { if (!rfLifeSeOn() || assistantMasmonReducedMotion()) return; rflDoorEnd = Date.now() + (kind === 'long' ? 1200 : 400); rfLifeSe(kind === 'long' ? 'lf-door' : 'lf-door-s'); };
+const rfLifeSeStop = () => { rflDoorEnd = 0; if (typeof SeKit !== 'undefined') SeKit.stop('life'); };
+// 仲直りの札が出た時。同じ時間帯の同じ2人では1回だけ(家へ戻るたびに鳴らさない)
+const rflMendSaid = new Set();
+const RfLifeMendSe = ({ k }) => {
+  React.useEffect(() => {
+    if (!rfLifeSeOn()) return undefined;
+    let h = null;
+    const t = setTimeout(() => { // 扉の時刻は、開いてから少し遅れて決まる
+      if (rflMendSaid.has(k)) return;
+      rflMendSaid.add(k); h = SeKit.play('lf-makeup', { scope: 'life', at: Math.max(0, rflDoorEnd - Date.now()) });
+    }, 60);
+    return () => { clearTimeout(t); if (h) h.stop(); };
+  }, [k]);
+  return null;
+};
 // 友情: もうすぐ上がる2人。顔を大きく、あいだに点のゲージ
 const RfLifePair = ({ s, nameOf, go, disabled, onGo, watch }) => (
   <div className="rfl-pair" data-assistant-life-friends-pair={s.pk}>

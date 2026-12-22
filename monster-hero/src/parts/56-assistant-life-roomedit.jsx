@@ -222,7 +222,7 @@ function AssistantLifeRoomLayoutHandles({ items, geom, sel, onSelect, onMove, on
     e.preventDefault(); e.stopPropagation();
     // 2本目の指(ピンチ)がよその家具の札に乗っても、選んでいる家具は変えない・その家具も動かさない(2026-11-11 ミハリ最終確認 1)
     if (touches.current.size >= 2 || (drag.current && drag.current.id !== e.pointerId)) return;
-    onSelect(it.k);
+    onSelect(it.k); rfLifeSe('lf-grab');
     const p = assistantLifeLayoutPx(it, geom);
     drag.current = { k: it.k, id: e.pointerId, dx: p.left - e.clientX, dy: p.top - e.clientY, moved: false };
     try { e.currentTarget.setPointerCapture(e.pointerId); } catch {}
@@ -233,9 +233,9 @@ function AssistantLifeRoomLayoutHandles({ items, geom, sel, onSelect, onMove, on
     const q = assistantLifeLayoutFromPx(e.clientX + d.dx, e.clientY + d.dy, geom);
     onMove(d.k, q.x, q.y);
   };
-  const up = (e) => { const d = drag.current; if (!d || d.id !== e.pointerId) return; drag.current = null; if (d.moved && onDrop) onDrop(d.k); };
+  const up = (e) => { const d = drag.current; if (!d || d.id !== e.pointerId) return; drag.current = null; if (d.moved) { rfLifeSe('lf-put'); if (onDrop) onDrop(d.k); } };
   return (<>{items.map(it => { const f = assistantLifeFurnOf(it.k); if (!f) return null; const p = assistantLifeLayoutPx(it, geom); const size = Math.max(44, Math.round(assistantLifeLayoutBase(geom) * it.s * 1.15)); return (
-    <button key={it.k} type="button" data-assistant-life-layout-handle={it.k} aria-label={`${f.name}を動かす`} aria-pressed={sel === it.k}
+    <button key={it.k} type="button" data-ui-se={rfLifeSeOwn()} data-assistant-life-layout-handle={it.k} aria-label={`${f.name}を動かす`} aria-pressed={sel === it.k}
       onPointerDown={(e) => down(e, it)} onPointerMove={move} onPointerUp={up} onPointerCancel={up}
       style={{ position: 'absolute', left: p.left, top: p.top, width: size, height: size, transform: 'translate(-50%,-50%)', zIndex: 20 + (sel === it.k ? 1 : 0), touchAction: 'none', cursor: 'grab',
         borderRadius: 12, border: sel === it.k ? '2.5px dashed #f472b6' : '1.5px dashed #ffffff90', background: sel === it.k ? '#ffffff38' : 'transparent' }}/>); })}</>);
@@ -284,8 +284,8 @@ function AssistantLifeRoomEditor({ id, land = false, room = {}, onClose }) {
   const tool = (key, label, fn, dis = false, aria = null) => <button key={key} type="button" data-assistant-life-layout-tool={key} aria-label={aria || undefined} disabled={dis} onClick={fn}
     className="min-h-[40px] min-w-[44px] shrink-0 rounded-lg border border-slate-500 bg-slate-800 px-2 text-[12px] font-black text-white active:scale-95 disabled:opacity-35">{label}</button>;
   const chip = (k, placed) => { const f = assistantLifeFurnOf(k); if (!f) return null; return (
-    <button key={k} type="button" data-assistant-life-layout-chip={`${k}:${placed ? 'put' : 'kept'}`} aria-label={placed ? `${f.name}を選ぶ` : `${f.name}を部屋に置く`} aria-pressed={sel === k}
-      onClick={() => { if (placed) { setSel(sel === k ? null : k); } else { const it = { ...assistantLifeLayoutNewItem(k, cur), x: 0.5, y: 0.3, a: true }; commit([...cur, it]); setSel(k); } setColorOpen(false); }}
+    <button key={k} type="button" data-ui-se={placed ? undefined : rfLifeSeOwn()} data-assistant-life-layout-chip={`${k}:${placed ? 'put' : 'kept'}`} aria-label={placed ? `${f.name}を選ぶ` : `${f.name}を部屋に置く`} aria-pressed={sel === k}
+      onClick={() => { if (placed) { setSel(sel === k ? null : k); } else { const it = { ...assistantLifeLayoutNewItem(k, cur), x: 0.5, y: 0.3, a: true }; commit([...cur, it]); setSel(k); rfLifeSe('lf-put'); } setColorOpen(false); }}
       className={`relative h-[44px] w-[44px] shrink-0 rounded-xl border-2 text-[22px] leading-none active:scale-95 ${sel === k ? 'border-pink-400 bg-pink-500/30' : placed ? 'border-slate-500 bg-slate-800' : 'border-dashed border-amber-300/80 bg-slate-900'}`}>
       <span style={{ opacity: placed ? 1 : 0.55 }}>{f.emoji}</span>{!placed && <span className="absolute -right-1 -top-1 rounded-full bg-amber-400 px-1 text-[10px] font-black leading-[14px] text-slate-900">＋</span>}
     </button>); };
