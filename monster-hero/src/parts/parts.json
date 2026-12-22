@@ -140,6 +140,10 @@
       "role": "音ゲーの演奏中に動く物を、ノーツと同じ板へまとめて描く試作(RHYTHM_STAGE_CANVAS・地上の押した光)。公開の印 mh_rhythm_stage_canvas_v1(既定は切・デバッグ画面で切り替え・Sheriruth HELL だけ)。資料 docs/progress/beat-canvas-2026-12-05/README.md"
     },
     {
+      "file": "30-rhythm-hud-look.jsx",
+      "role": "音ゲーの演奏中の表示「刃」(始まりの幕・点とランク・残り時間・ライフ・コンボ・判定・吊り画面のジャケット・マスモン・節目・曲の終わり)。公開の印 RHYTHM_HUD_LOOK_RELEASE・端末の印 mh_rhythm_hud_look_v1(デバッグ画面)。見張り tools/mode/rhythm-hud-look-shots.js。資料 docs/progress/beat/hud-blade-2026-12-22/README.md"
+    },
+    {
       "file": "30-rhythm-play.jsx",
       "role": "音ゲーの演奏画面 RhythmTapTest(rAF 1本・判定・描画)と振動・サイドの応援。タイミング基盤は触らない"
     },
