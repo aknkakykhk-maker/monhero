@@ -105,7 +105,7 @@ const rewardFxCss = () => `
 .rwf-rows.few b{flex:none;font-size:22px}
 .rwf-row .pic>*{max-width:100%}
 .rwf-row .pic.item>*{max-width:none;transform:scale(1.45)}
-.rwf-row .pic.item>img{width:64px;height:64px;object-fit:contain;transform:none}.rwf-rows.few .pic.item:has(>img){width:64px}
+.rwf-row .pic.item>.rwf-monpic{display:block;width:64px;height:64px;transform:none}.rwf-rows.few .pic.item:has(>.rwf-monpic){width:64px}
 /* 円盤石 */
 .rwf-veil{position:absolute;inset:0;background:radial-gradient(90% 60% at 50% 42%,#10251fd9,#050b09f2);animation:rwfOn .18s both}
 .rwf-disc{position:relative;flex:none;width:var(--s);height:var(--s)}
@@ -164,7 +164,7 @@ const rewardFxCss = () => `
 .rwf.special .beam{inset:auto;left:50%;top:50%;width:calc(var(--s)*2.9);height:calc(var(--s)*2.9);margin:calc(var(--s)*-1.45);border-radius:50%;animation:rwfOn .4s 1.36s both}
 .rwf.special .beam i{position:absolute;inset:0;border-radius:50%;background:${rewardFxRays(16, 8, '#ffe2a3', 0.42)} 50% 50%/100% no-repeat;animation:rwfSpin 26s linear infinite}
 .rwf.special .beam i+i{background-image:${rewardFxRays(12, 4, '#fff3c0', 0.24)};animation-duration:38s;animation-direction:reverse}
-.rwf.special .mon{inset:auto;left:50%;bottom:-3%;width:calc(var(--s)*1.5);height:calc(var(--s)*1.38);margin-left:calc(var(--s)*-.75);animation:rwfStand .36s 1.46s cubic-bezier(.2,.8,.3,1) both}
+.rwf.special .mon{--mh-art-py:100%;inset:auto;left:50%;bottom:-3%;width:calc(var(--s)*1.5);height:calc(var(--s)*1.38);margin-left:calc(var(--s)*-.75);animation:rwfStand .36s 1.46s cubic-bezier(.2,.8,.3,1) both}
 .rwf.special .mon>*{width:100%!important;height:100%!important;object-fit:contain;object-position:50% 100%}
 .rwf.special .base{inset:auto;left:-14%;bottom:-17%;width:128%;height:34%;animation:rwfStand .3s 1.4s ease-out both}
 .rwf.special .base>i{position:absolute;inset:0;border-radius:50%;background:linear-gradient(#0000 44%,#000a),url("images/home-refresh/ui/disc-large.webp") 50% 50%/102% 102% no-repeat;box-shadow:0 calc(var(--s)*.055) 0 #4a3329,0 calc(var(--s)*.062) 0 2px #0a0d0c,0 calc(var(--s)*.1) 16px 4px #000b,inset 0 3px 0 #ffe49a8c}
@@ -397,7 +397,7 @@ const RewardFxFirstClear = ({ info, hero }) => {
   const [closed, setClosed] = useState(false);
   if (closed || !info || !rewardFxOn()) return null;
   return <RewardFxSpecial data-reward-first-clear small={info.mode} big={`${info.title} 初クリア`} opens={info.opens} onClose={() => setClosed(true)}
-    art={hero && hero.imgUrl ? <DyedMonsterImage baseId={hero.id} src={hero.imgUrl} alt={hero.masuName || hero.name || ''} masuColors={hero.colors}/> : <span className="flex items-center justify-center text-7xl">{hero && hero.emoji}</span>}/>;
+    art={hero && hero.imgUrl ? <DyedMonsterImage baseId={hero.id} src={hero.imgUrl} alt={hero.masuName || hero.name || ''} masuColors={hero.colors} className="object-contain"/> : <span className="flex items-center justify-center text-7xl">{hero && hero.emoji}</span>}/>;
 };
 // 自己ベスト。スコアの数字が駆け上がり終わるころ(約2秒後)に、石の札を1枚
 const RewardFxRecord = ({ score }) => {

@@ -92,8 +92,8 @@ const why = async (s, cdp) => {
           'phase-skill': [SkillResultFx, { ms: ms(2200), changes: [{ key: 'a', monName: m.name, skillName: 'モッチ砲', iconUrl: m.iconUrl, from: 2, to: 4, powerBefore: 120, powerAfter: 156, gutsBefore: 44, gutsAfter: 44 }] }] }[id];
         window.__slow(k); setTimeout(() => { root.render(React.createElement(C, { effect })); setTimeout(() => root.unmount(), effect.ms); }, 250); }, [slow, scene, process.env.TEACH_CARD || '']);
     } else if (scene === 'first-view') { // 部品だけをその場に出す(形を見るため。動画には使わない)
-      await s.page.evaluate((k) => { window.__slow(k); const el = document.createElement('div'); document.body.appendChild(el);
-        ReactDOM.createRoot(el).render(React.createElement(RewardFxFirstClear, { hero: ALL_PLAYER_MONSTERS[new URLSearchParams(location.search).get('m') || 'Mocchi'], info: { mode: 'チャレンジモード', title: 'Grand Master', opens: rewardFxChallengeOpens({}, 'GrandMaster') } })); }, slow);
+      await s.page.evaluate(([k, art]) => { window.__slow(k); const el = document.createElement('div'); document.body.appendChild(el);
+        ReactDOM.createRoot(el).render(React.createElement(RewardFxFirstClear, { hero: ALL_PLAYER_MONSTERS[art || 'Mocchi'], info: { mode: 'チャレンジモード', title: 'Grand Master', opens: rewardFxChallengeOpens({}, 'GrandMaster') } })); }, [slow, process.env.ART || '']); // ART=<モンスターの id>
     } else { // first: 対戦を AUTO で最後まで進めて、はじめてのクリアの画面が出た所から
       const mark = '[data-champion-screen]';
       await s.page.evaluate(([k, q]) => { const m = new MutationObserver(() => { if (document.querySelector(q)) { m.disconnect(); window.__slow(k); window.__go = 1; } }); m.observe(document.body, { childList: true, subtree: true }); }, [slow, mark]);

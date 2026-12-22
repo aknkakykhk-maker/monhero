@@ -11954,7 +11954,7 @@ function MonsterHeroGame() {
     if (!masuBaselineRepresentationsMatch(masu)) return null;
     setMasuMons(prev => { const next = [...prev, masu]; storeSet('mh_masu_mons', next, false); return next; });
     setMasuRegisteredThisRun(true);
-    if (typeof rewardFxCard === 'function') rewardFxCard({ title:'マスモンに登録しました', se:'regist', rows:[{ name:masu.name, amount:'', pic:base.imgUrl?<img src={base.imgUrl} alt=""/>:null, mark:'paw' }] });
+    if (typeof rewardFxCard === 'function') rewardFxCard({ title:'マスモンに登録しました', se:'regist', rows:[{ name:masu.name, amount:'', pic:base.imgUrl?<span className="rwf-monpic"><DyedMonsterImage baseId={base.id} src={base.imgUrl} alt="" masuColors={masu.colors||[]} className="w-full h-full object-contain"/></span>:null, mark:'paw' }] });
     return masu;
   };
 

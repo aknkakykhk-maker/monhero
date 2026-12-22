@@ -566,7 +566,7 @@ const DiscRebirthFx = ({ mon, discIcon, onClose }) => {
     const note = '新しいモンスターが仲間になりました。M/B管理の編成に入れると、バトルで使えます。';
     return typeof RefreshDiscRite === 'function'
       ? rewardFxPortal(<div data-disc-rebirth={mon.id}><RefreshDiscRite masu={{ id: mon.id, name: mon.name }} base={mon} born={{ note, label: '閉じる' }} onClose={onClose}/></div>)
-      : <RewardFxSpecial data-disc-rebirth={mon.id} small="円盤石から再生" big={mon.name} face={discIcon} label={`${mon.name}が円盤石から生まれました`} art={<img src={mon.imgUrl} alt={mon.name}/>} note={note} button="閉じる" onClose={onClose}/>;
+      : <RewardFxSpecial data-disc-rebirth={mon.id} small="円盤石から再生" big={mon.name} face={discIcon} label={`${mon.name}が円盤石から生まれました`} art={<DyedMonsterImage baseId={mon.id} src={mon.imgUrl} alt={mon.name} masuColors={[]} className="object-contain"/>} note={note} button="閉じる" onClose={onClose}/>;
   }
   const [done, setDone] = React.useState(false);
   React.useEffect(() => { const timer = setTimeout(() => setDone(true), DISC_REBIRTH_MS); return () => clearTimeout(timer); }, []);
