@@ -101,7 +101,9 @@ const RHYTHM_HUD_INK=(()=>{
   };
   const bakeAll=()=>{let most=0;for(const id of ['MARVELOUS|1','MARVELOUS','EXCELLENT','GREAT','GOOD','BAD','MISS'])most=Math.max(most,word(id).w);textW=most;};
   const pop=(cv,frames,ms)=>{if(!cv||!opts||typeof cv.animate!=='function')return;try{if(cv._mhPop)cv._mhPop.cancel();cv._mhPop=cv.animate(frames,{duration:ms,easing:'cubic-bezier(.2,.8,.3,1)'});}catch(e){}};
-  const CUT_IN=[{transform:'scale(1.3,.8)'},{transform:'scale(.97,1.06)',offset:.42},{transform:'scale(1)'}],COUNT_UP=[{transform:'scale(1.3)'},{transform:'scale(.98)',offset:.55},{transform:'scale(1)'}];
+  const CUT_IN=[{transform:'scale(1.3,.8)'},{transform:'scale(.97,1.06)',offset:.42},{transform:'scale(1)'}],countUp=k=>[{transform:`scale(${k})`},{transform:'scale(.98)',offset:.55},{transform:'scale(1)'}],COUNT_UP=countUp(1.22),COUNT_UP_WIDE=countUp(1.13);
+  // コンボの数は、下のふちを止めて上へだけ弾む(下の「COMBO」「FULL COMBO」の字を隠さない)。横はすぐ上がライフの線なので小さめ
+  const wide=()=>!!(opts&&opts.root&&opts.root.getAttribute('data-hl-wide'));
   return {
     get active(){return active;},
     // 横に FAST/SLOW を付けたときの板の幅(大きさの設定を掛ける前)
@@ -122,8 +124,8 @@ const RHYTHM_HUD_INK=(()=>{
       show(L,true);},
     pop(sky){if(opts&&opts.judgePops)pop((sky?st.sky:st.ground).cv,CUT_IN,170);},
     combo(value,tier){const C=st.combo;if(C.value===value&&C.tier===tier)return;C.value=value;C.tier=tier;paintCombo();},
-    comboPop(){if(opts&&opts.comboPops)pop(st.combo.cv,COUNT_UP,150);},
-    tick(weak){if(opts&&opts.comboPops)pop(st.combo.cv,[{transform:'scale(1)'},{transform:`scale(${weak?1.08:1.16})`,offset:.25},{transform:'scale(1)'}],weak?160:240);},
+    comboPop(){if(opts&&opts.comboPops)pop(st.combo.cv,wide()?COUNT_UP_WIDE:COUNT_UP,150);},
+    tick(weak){if(opts&&opts.comboPops)pop(st.combo.cv,[{transform:'scale(1)'},{transform:`scale(${weak||wide()?1.08:1.16})`,offset:.25},{transform:'scale(1)'}],weak?160:240);},
     redraw(){const C=st.combo;if(C.cv){const v=C.value,t=C.tier;this.comboCanvas(C.cv);C.value=v;C.tier=t;paintCombo();}},
   };
 })();
@@ -419,8 +421,8 @@ ${M} [data-rhythm-combo]{font-style:italic;letter-spacing:-.035em;color:transpar
 ${M} [data-hl-ink]{position:absolute;pointer-events:none;will-change:transform,opacity}
 /* 元の字は置き場所と大きさを測るためだけに残し、塗らない(塗ると、板の下に使わない層が残る) */
 ${M} [data-rhythm-combo]{position:absolute;right:0;top:0;visibility:hidden;will-change:auto}${M} [data-rhythm-combo-box]{transform-origin:100% 50%}${M} [data-combo-pos="LEFT"]{transform-origin:0 50%}${M} [data-rhythm-judgment-text][data-stage-hud],${M} [data-rhythm-judgment-text][data-stage-hud]+small{visibility:hidden}
-${M} [data-hl-ink="combo"]{right:-6px;top:50%;max-width:none;transform-origin:100% 50%}
-${M} [data-combo-pos="LEFT"] [data-hl-ink="combo"]{right:auto;left:-6px;transform-origin:0 50%}${M} [data-combo-pos="CENTER"] [data-hl-ink="combo"]{right:auto;left:50%;transform-origin:50% 50%}
+${M} [data-hl-ink="combo"]{right:-6px;top:50%;max-width:none;transform-origin:100% 79%}
+${M} [data-combo-pos="LEFT"] [data-hl-ink="combo"]{right:auto;left:-6px;transform-origin:0 79%}${M} [data-combo-pos="CENTER"] [data-hl-ink="combo"]{right:auto;left:50%;transform-origin:50% 79%}
 ${M} [data-hl-ink="judge"]{max-width:none}
 ${M} :is([data-rhythm-judgment-display],[data-rhythm-sky-judgment-display]){left:0${X};width:100%${X};scale:1${X};bottom:var(--hl-gb,calc(var(--mh-judgment-line-bottom,12%) + 38px))${X}}${M} [data-rhythm-sky-judgment-display]{bottom:var(--hl-sb)${X}}
 /* ずれメーター: 字の下(FAST/SLOW の下)。背の低い画面では、空中の字との間 */
