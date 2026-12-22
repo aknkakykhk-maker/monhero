@@ -15678,19 +15678,20 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
         // 強化した敵の攻撃の演出(24-battle-fx-boost-foe.jsx・公開の印が入のときだけ)。見せるために「だれがどうなるか」を先に読む。
         //   ★読むだけで、戦いの状態は変えない。雷纏の抽選だけは、ここで引いた値を下の受ける処理でそのまま使う(引く回数と使い方は同じ)
         let foeDodged = null;
-        const foeBoost = !movieShown && motionEnemyId && Array.isArray(aimedSlots) && aimedSlots.length && typeof battleFxBoostFoePlanOf === 'function' && battleFxBoostFoeOn(motionEnemyId)
+        const foeBoost = motionEnemyId && Array.isArray(aimedSlots) && aimedSlots.length && typeof battleFxBoostFoePlanOf === 'function' && battleFxBoostFoeOn(motionEnemyId)
           ? (()=>{
-            const rolls={}, results=aimedSlots.map(slotIdx=>{
+            const rolls={}, avoids={}, results=aimedSlots.map(slotIdx=>{ // 「みんなをかばう」では同じ枠が何度も並ぶので、1回ごとに引いて順に使う
               if(forcedReflect) return 'reflect';
               const cx=tacticsExCrossRef.current, liveNow=tacticsExLiveRef.current.now;
               if(cx.wave===liveNow.wave&&cx.turn===liveNow.turn&&cx.slots[slotIdx]) return 'evade';
-              rolls[slotIdx]=Math.random();
-              if((isEvasion&&slotIdx===defenseSlot)||tacticsExDistMatchDodges(tacticsExEffectAt(slotIdx),slotIdx,actingEnemyDist)||rolls[slotIdx]<tacticsExThunderDodgeNow(slotIdx)||tacticsExAvoidLeftNow(slotIdx)>0) return 'evade';
+              const roll=Math.random(); (rolls[slotIdx]=rolls[slotIdx]||[]).push(roll);
+              if((isEvasion&&slotIdx===defenseSlot)||tacticsExDistMatchDodges(tacticsExEffectAt(slotIdx),slotIdx,actingEnemyDist)||roll<tacticsExThunderDodgeNow(slotIdx)) return 'evade';
+              if(tacticsExAvoidLeftNow(slotIdx)>(avoids[slotIdx]||0)) { avoids[slotIdx]=(avoids[slotIdx]||0)+1; return 'evade'; }
               if(slotIdx===defenseSlot&&(isReflect||isAbsorb)) return isReflect?'reflect':'absorb';
               return intent.variant!=='pierce'&&tacticsSlotGuardValue(immediateEffects.guardBySlot||{},slotIdx)>0?'guard':'hit';
             });
-            foeDodged=(slotIdx)=>rolls[slotIdx]<tacticsExThunderDodgeNow(slotIdx);
-            return battleFxBoostFoePlanOf({ foeId: motionEnemyId, act: fxSkill, targets: aimedSlots.slice(), results, ms: fxMs, msOf: battleMs });
+            foeDodged=(slotIdx)=>rolls[slotIdx]?.length?rolls[slotIdx].shift()<tacticsExThunderDodgeNow(slotIdx):undefined;
+            return battleFxBoostFoePlanOf({ foeId: motionEnemyId, act: fxSkill, targets: aimedSlots.slice(), results, ms: fxMs, msOf: battleMs, after: movieShown });
           })() : null;
         setEnemyAttackFx({kind: fxKind, skill: fxSkill, targets: Array.isArray(aimedSlots) ? aimedSlots.slice() : [], ms: battleMs(fxMs), ...(movieShown?{afterMovie:true}:{}), ...(foeBoost?{boost:foeBoost}:{})});
         // ★ムービーのあとは溜めも爆発もムービーの音で聞かせ終えている。戻ってからの着弾は短い打撃音だけにする

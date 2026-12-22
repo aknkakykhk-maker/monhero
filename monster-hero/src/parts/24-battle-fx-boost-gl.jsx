@@ -5,7 +5,7 @@
 //   ★絵は「組」(炎・雷など)ごとに1枚にまとめた物だけを読む。上限(BATTLE_FX_BOOST_TEX_MAX)を超えたら、使っていない古い組から手放す
 //   公開の印は 17 の BATTLE_FX_BOOST_PUBLIC_RELEASE。切のあいだは撮る道具だけ window.__mhBattleFxBoostPreview で見られる
 const BATTLE_FX_BOOST_TEX_MAX = 32 * 1024 * 1024; // 組の絵の合計(バイト)
-const BATTLE_FX_BOOST_TEX_EASY = 14 * 1024 * 1024; // これを超えたら、手札と敵に要らない組から手放す
+const BATTLE_FX_BOOST_TEX_EASY = 8 * 1024 * 1024; // これを超えたら、手札と敵に要らない組から手放す
 const BATTLE_FX_BOOST_QUADS = 8000;               // 1コマに置ける四角の数。超えた分は描かない
 const BATTLE_FX_BOOST_FLOATS = 11;                // 1頂点 = 場所2・絵の位置2・色の濃さと下を隠す濃さ2・角度で見せる4・色1(4バイト)
 
@@ -243,12 +243,13 @@ const battleFxBoostRenderer = (canvas, { onLost = null, soft = false } = {}) => 
     },
     clear() { if (dead) return; gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.clear(gl.COLOR_BUFFER_BIT); },
     // 組の絵を渡す。sprites = { 名前: [x, y, 幅, 高さ, 基準x, 基準y, …] }
-    addSet(name, image, sprites, mesh = null) {
+    // size = 縮める前の [幅, 高さ]。絵の場所は割合で引くので、縮めた絵でもそのまま合う
+    addSet(name, image, sprites, mesh = null, size = null) {
       if (dead || !image) return false;
       api.dropSet(name);
       const w = image.naturalWidth || image.width, h = image.naturalHeight || image.height;
       if (!w || !h || Math.max(w, h) > gl.getParameter(gl.MAX_TEXTURE_SIZE)) return false;
-      const set = { tex: null, w, h, bytes: w * h * 4, used: tick, sprites: new Map() };
+      const set = { tex: null, w: size ? size[0] : w, h: size ? size[1] : h, bytes: w * h * 4, used: tick, sprites: new Map() };
       let total = set.bytes; for (const s of sets.values()) total += s.bytes;
       for (const [k, s] of [...sets].sort((a, b) => a[1].used - b[1].used)) { if (total <= BATTLE_FX_BOOST_TEX_MAX) break; if (s.used === tick && tick) continue; total -= s.bytes; api.dropSet(k); }
       try { set.tex = texture(image); } catch (e) { return false; }
@@ -323,7 +324,7 @@ const BATTLE_FX_BOOST = (() => {
     },
     close() { run += 1; loading.clear(); if (r) { r.dispose(); r = null; } },
     // 組の絵を読む。読めたら true。戦いを出たあとに届いた絵は捨てる
-    load(name, src, sprites, mesh = null) {
+    load(name, src, sprites, mesh = null, size = null) {
       if (!api.renderer) return Promise.resolve(false);
       if (r.hasSet(name)) return Promise.resolve(true);
       if (loading.has(name)) return loading.get(name);
@@ -338,7 +339,7 @@ const BATTLE_FX_BOOST = (() => {
         };
         // 広げた絵は、送ったらすぐ閉じて手放す(<img> で読むと、ブラウザが広げたままの絵をしばらく持ち続ける)。使えない端末は <img> で
         if (typeof window.createImageBitmap !== 'function' || typeof fetch !== 'function') { byImage(); return; }
-        fetch(src).then((q) => (q.ok ? q.blob() : Promise.reject(new Error('fx')))).then((b) => window.createImageBitmap(b, { premultiplyAlpha: 'premultiply' })).then((bm) => { const ok = mine === run && !!api.renderer && r.addSet(name, bm, sprites, mesh); bm.close(); end(ok); }, byImage);
+        fetch(src).then((q) => (q.ok ? q.blob() : Promise.reject(new Error('fx')))).then((b) => window.createImageBitmap(b, { premultiplyAlpha: 'premultiply' })).then((bm) => { const ok = mine === run && !!api.renderer && r.addSet(name, bm, sprites, mesh, size); bm.close(); end(ok); }, byImage);
       });
       loading.set(name, job);
       return job;
