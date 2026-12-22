@@ -51,6 +51,12 @@ const CHANGELOG = [
     ],
   },
   {
+    date: "2026-12-22 09:21", type:'fix', group:'rhythm', title:'モンヒロビートのモード選びで、助手の顔が隠れないようになりました', status:'new',
+    items:[
+      '画面の幅が狭いスマホや横向きで、助手の長い一言が顔にかかることがありました。顔も文字も見えるように、立ち絵の位置を合わせます。',
+    ],
+  },
+  {
     date: "2026-12-22 07:50", type:'content', group:'rhythm', status:'new',
     title:'ボス曲「DEINOS PHAINEIN」を追加しました',
     image:'images/song-art/deinos-phainein.jpg?v=7f2d4667598f',
@@ -62,6 +68,13 @@ const CHANGELOG = [
       '曲選びの「ボス曲」かビートP交換所の「曲」から、ビートP500で購入できます。',
     ],
     assistantNotice:{ id:'update_notice_deinos_phainein_v1', type:'content' },
+  },
+  {
+    date: "2026-12-22 07:35", type:'fix', group:'ui', title:'一部の画面で、文が言葉の途中で折れないようになりました', status:'new',
+    items:[
+      'モンヒロビートのモード選びで、マスモンを呼べるお知らせや、待っている人の案内が、細い画面でも読みやすく並ぶようになりました。',
+      'MFバトルカードの結果で、ドラの台詞の「。」だけが次の行に落ちることがなくなりました。',
+    ],
   },
   {
     date: "2026-12-22 06:51", seenAliases:['update-5v9jol'], type:'update', group:'rhythm', title:'モンヒロビートを続けて遊ぶときのメモリと「月蝕」の描画を軽くしました', status:'new', helpId:'rhythm-options',
