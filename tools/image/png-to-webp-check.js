@@ -4,6 +4,8 @@
 //   ② 配る webp の画素が、替えた時に控えた元の png の画素の指紋(png-to-webp.json)と全部同じ(透明な所の色も)
 //   ③ ゲームのコード・データに、もう無い png の道筋が残っていない
 //   ④ 名前を組み立てて読む話し手(ビートクエストのイチーカ)の、全部の表情の顔と全身の絵がある
+//   ⑤ 絵の名前が png で終わるかどうかで見分ける書き方が、ゲームのコードに無い(webp に替えると、エラーにならずに大きさや位置が変わる。
+//      2026-12-22 事件簿のゲストの全身の絵が、胸像の扱いになるところだった)
 'use strict';
 const fs = require('fs'), path = require('path');
 const REPO = path.resolve(__dirname, '..', '..'), GAME = path.join(REPO, 'monster-hero');
@@ -40,6 +42,18 @@ const walk = dir => !fs.existsSync(dir) ? [] : fs.readdirSync(dir, { withFileTyp
 globalThis.__p=(()=>{const w=STORY_GUEST_SPEAKERS.find(x=>x.id==='ichika_bq');return !w?[]:[w.image,...w.expressions.flatMap(e=>[assistantFaceImage(w,e),assistantFullImage(w,e)])]})();`, ctx);
   const paths = [...ctx.__p], lost = paths.filter(r => !fs.existsSync(path.join(GAME, r.split('?')[0])));
   check('名前を組み立てて読む絵(イチーカの顔と全身)がある', paths.length > 10 && !lost.length, lost.length ? lost.slice(0, 5).join(' / ') : `${paths.length}枚`);
+  const byExt = [];
+  for (const f of [...walk(path.join(GAME, 'src', 'parts')), ...walk(path.join(GAME, 'data'))]) {
+    if (!/\.jsx?$/.test(f)) continue;
+    fs.readFileSync(f, 'utf8').split('\n').forEach((line, i) => {
+      if (/^\s*\/\//.test(line)) return;
+      // /…\.png$/ のような正規表現と endsWith('.png')。webp も見ていれば良い。寝顔の表は png の名前にそろえてから引くので数えない
+      for (const m of line.matchAll(/\/(?:[^\/\n\\]|\\.)*\\\.(?:png|PNG)(?:[^\/\n\\]|\\.)*\/[a-z]*|endsWith\(['"][^'"]*\.(?:png|PNG)['"]\)/g)) {
+        if (!/webp/i.test(m[0]) && !/_normal\\\.PNG\$/.test(m[0])) byExt.push(`${path.relative(GAME, f)}:${i + 1} ${m[0]}`);
+      }
+    });
+  }
+  check('絵の種類を「png で終わるか」で見分けていない', !byExt.length, byExt.slice(0, 5).join(' / '));
   console.log(ng ? `\n${ng}件のNGがあります` : '\nすべてOK');
   process.exitCode = ng ? 1 : 0;
 })();
