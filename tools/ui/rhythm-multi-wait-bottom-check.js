@@ -48,7 +48,7 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
         await page.evaluate(() => {
           const close = [...document.querySelectorAll('button')].find((e) => e.offsetParent && /^(スキップ|受け取る|閉じる|OK)$/.test((e.innerText || '').trim()));
           if (close) { close.click(); return; }
-          const x = [...document.querySelectorAll('button')].find((e) => e.offsetParent && /モンヒロビート[\s\S]*音ゲー/.test(e.innerText || '')); if (x) x.click();
+          const x = [...document.querySelectorAll('button[data-home-fac="rhythm"]')].find((e) => e.offsetParent); if (x) x.click();
         });
         await page.waitForTimeout(700);
       }

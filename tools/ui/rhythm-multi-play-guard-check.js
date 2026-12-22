@@ -134,7 +134,7 @@ const MEASURE = () => {
           const shown = (e) => e.offsetParent;
           const close = [...document.querySelectorAll('button')].find((e) => shown(e) && /^(スキップ|受け取る|閉じる|OK)$/.test((e.innerText || '').trim()));
           if (close) { close.click(); return; }
-          const x = [...document.querySelectorAll('button')].find((e) => shown(e) && /モンヒロビート[\s\S]*音ゲー/.test(e.innerText || '')); x && x.click(); // 上の「本オープン記念」の札ではなく HOME の入口
+          const x = [...document.querySelectorAll('button[data-home-fac="rhythm"]')].find((e) => shown(e)); x && x.click(); // 上の「本オープン記念」の札ではなく HOME の入口
         });
         await page.waitForTimeout(700);
       }
