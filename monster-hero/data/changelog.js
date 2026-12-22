@@ -42,6 +42,13 @@ const CHANGELOG = [
     ],
   },
   {
+    date: "2026-12-22 16:00", type:'fix', group:'masu', title:'ゴーレムの目が、白目と黒目で描かれるようになりました', status:'new',
+    items:[
+      'ゴーレムの目が透けて、後ろの背景が見えていたのを直しました。',
+      '肩の下にあった水色の部分も、まわりと同じ石の色になりました。',
+    ],
+  },
+  {
     date: "2026-12-22 15:58", seenAliases:['fix-12ywjak'], type:'fix', group:'rhythm', title:'MARVELOUS などの文字が真ん中に出て、引っかかりも減りました', status:'new',
     items:[
       '■叩いたときの文字',
