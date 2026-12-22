@@ -3,7 +3,24 @@
 社長 12/22「モンサクとビークエもクオリティー上げようか」(4つ全部・見本から)。公開の印は false のまま。演奏の道・難しさ・報酬・点・保存(mh_*)・譜面は変えていない。
 社長の OK 待ち。マージしていない(枝 `claude/beat-quest-polish-20261222`)。
 
-## 3回目(社長「この方向で仕上げる」「第1章の見本を作る」)← いちばん新しい
+## 4回目(社長「第2・3章へ広げる」「第12章まで全部作る」「この仕上がりでいい」)← いちばん新しい
+
+- 地図: 第2・3・4章を道の地図にした([第2・3章](map-road-ch2-3.jpg)・[第4章](map-road-ch4.jpg))。同じ場所へ戻る話は左右を返した絵。足もとの道は章ごと(土・石畳・砂・赤い石畳)。第5章からは番号の地図のまま
+- 第4章の絵14か所: [一覧](ch4-14places.jpg)・[第1〜3章の絵と並べた物](ch4-vs-ch1-3.jpg)。お話・戦いの背景・地図・修行の場につないだ
+- 描き方の決まり: [`docs/spec/BEAT_QUEST_SCENE_ART.md`](../../spec/BEAT_QUEST_SCENE_ART.md)
+
+**大きさの見込み**: 第4章は14枚+道1枚で約0.87MB(1枚 平均 約60KB・上限200KB)。第4〜12章の119か所で 約7〜8MB。いまの公開物 約930MB(上限1GB)に足しても 約940MB。絵はその場所を開いた時だけ読むので、最初の読み込みは増えない。前もって全部ダウンロードする人の分だけ、この大きさが増える。
+
+**第1〜3章と比べて**: 第1・2章とは同じくらいの細かさ。第3章(ぽっけの細かい絵)より平たい。
+
+### 続きをする人へ(引き継ぎ)
+
+1. 第5章から: `docs/spec/BEAT_QUEST_SCENE_ART.md` に章の色を1行足す → 台本を場所ごとに読む(`monster-hero/data/assistants.js` の `chapter: N`)→ `tools/mode/beat-quest-scenes/chNN.js` を書く(部品は `lib.js`・見本は `ch04.js`)→ `node tools/mode/beat-quest-scene-paint.js --ch N --out <作業用> --sheet <一覧.jpg>` で見る
+2. つなぐ所: `data/breeder.js`(`STORY_BG_BQ<章>_*` と `STORY_SCENE_IMAGES`)・`data/assistants.js`(`BEAT_QUEST_STORY_BG_CH<章>`。`BEAT_QUEST_STORY_BG_STANDIN` からその章を外す)・`80-screen-rhythm-quest.jsx`(`BEAT_QUEST_ROADS`・`_NEXT`・`_DIRT`・`BEAT_QUEST_MAP_STANDIN`・`BEAT_QUEST_MAPS` の絵・修行の場の `pic`)
+3. 地図を撮る: `node tools/mode/beat-quest-road-map-shoot.js --out <作業用> --strip --ch N --done <その章の5話まで>`(その章を全部クリアすると次の章が開くので、全部クリアの数は渡さない)
+4. 残り: 第5〜12章の105か所 / ジンくんの軽い技の光(枝 `claude/battle-fx-boost-3-body`)の使い方が届いたら `beatQuestFxKit` を替えて3回ずつ測り直す
+
+## 3回目(社長「この方向で仕上げる」「第1章の見本を作る」)
 
 ### 地図の第1章(本物の画面・新しい絵0枚・歩く動きは無し)
 
