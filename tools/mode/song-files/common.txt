@@ -13488,6 +13488,10 @@ const installRhythmGeometryStyles=()=>{
     /* 層の先作り(試作・mh_rhythm_mon_layers_v1): 広がる絵と光の輪を、曲の前から GPU の層にしておく(叩いた瞬間に層を作って描き直さない) */
     [data-rhythm-play-area][data-rhythm-mon-layers="1"] [data-rhythm-side-monster-art]{will-change:transform}
     [data-rhythm-play-area][data-rhythm-mon-layers="1"] [data-rhythm-side-monster]::after{will-change:transform,opacity}
+    /* 叩いた瞬間に層を作らない(2026-12-22・rhythmMonSteadyOn)。能力名の札は最初の1回だけ走っていた出る動き(置いた時=見えない間)を止める。見た目は同じ */
+    [data-rhythm-play-area][data-rhythm-mon-steady="1"] [data-rhythm-side-monster-art]{will-change:transform}
+    [data-rhythm-play-area][data-rhythm-mon-steady="1"] [data-rhythm-side-monster]::after{will-change:transform,opacity}
+    [data-rhythm-play-area][data-rhythm-mon-steady="1"] [data-rhythm-ability-flash]{animation:none;will-change:transform,opacity}
     [data-rhythm-play-area][data-rhythm-lightweight="true"] [data-rhythm-side-monster-art]{transition:none}
     [data-rhythm-side-monster][data-rhythm-side-motion="NORMAL"]{
       animation:mhRhythmSideHop var(--rhythm-side-beat,500ms) ease-in-out infinite;
@@ -14984,6 +14988,11 @@ const RHYTHM_FLOOR3D_KEY='mh_rhythm_floor3d_proto_v1';
 // 能力の光の輪に、曲の前から GPU の層を用意しておく(カットインの 2026-10-15 の直しと同じ考え)。見た目は変わらない。既定は切。
 // 実機の記録(stats.mon・RHYTHM_FRAME_DIAG.mark)に入/切を控えるので、同じ曲を入と切で1回ずつ遊べば比べられる
 const RHYTHM_MON_LAYERS_KEY='mh_rhythm_mon_layers_v1';
+// モンスターノーツを叩いた瞬間に「新しい層・並べ直し」を作らない(2026-12-22 社長「いまだにモンスターノーツ取るとかくつくとこがある」)。既定は入。値 'off' のときだけ前の動き(実機の前後比べ用)。
+// 叩いた瞬間に初めて現れていた4つを、曲の前から見えないまま層にしておき、叩いたときは透明度と伸び縮みだけを変える:
+//   両サイドの絵・光の輪(下の CSS)/ 能力名の札(次の能力名を先に書いておく)/ 上の帯の能力の残り時間(hidden を外すと上の帯が丸ごと並べ直し・塗り直しになっていた)
+const RHYTHM_MON_STEADY_KEY='mh_rhythm_mon_steady_v1';
+const rhythmMonSteadyOn=()=>{try{return typeof localStorage==='undefined'||localStorage.getItem(RHYTHM_MON_STEADY_KEY)!=='off';}catch{return true;}};
 const rhythmMonLayersOn=()=>{try{return typeof localStorage!=='undefined'&&localStorage.getItem(RHYTHM_MON_LAYERS_KEY)==='on';}catch{return false;}};
 // 'on2' = 試作2(2026-10-16 社長「もっと一目見て空中にある感じに」「結局色で覚えてるだけな気がする」): 色を抜いても高さで見分けられるように、
 //   空中は床の影をはっきり・影と箱を結ぶ導線・宙に立った箱、空中スライドは床の影と帯の下の幕で浮いたリボンに。帯の描き方の設定に関係なく効く(GPU の帯を使わない)

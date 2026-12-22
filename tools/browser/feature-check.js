@@ -102,7 +102,9 @@ const check = (name, ok, detail = '') => { results.push({ name, ok, detail }); c
   const toHome = page.getByRole('button', { name: 'トップ画面へ進む' });
   if (await toHome.count()) { await toHome.click({ timeout: 30000 }).catch(() => {}); await page.waitForTimeout(900); }
   // ログインボーナス・お知らせなど、HOMEに重なるものを閉じる
-  for (let i = 0; i < 14; i += 1) {
+  // ★窓は HOME が出たあとに遅れて出る物がある(クリスマス特別編の案内など)。混んだ CI では、出る前に「もう無い」と見て先へ進み、
+  //   あとから出た窓がメニュー☰を隠して落ちていた(2026-12-22)。3秒続けて窓が出なくなるまで閉じる
+  for (let i = 0, quietFrom = Date.now(); i < 200; i += 1) {
     const did = await page.evaluate(() => {
       const inOverlay = (el) => { for (let e = el; e && e !== document.body; e = e.parentElement) {
         const st = getComputedStyle(e); if (st.position === 'fixed' || Number(st.zIndex) > 1000) return true; } return false; };
@@ -110,7 +112,8 @@ const check = (name, ok, detail = '') => { results.push({ name, ok, detail }); c
         .filter(b => inOverlay(b) && /^(確認|閉じる|OK|受け取る|次へ|(?:分|わ)かった|はい|スキップ)$/.test((b.innerText || '').trim()));
       if (!list.length) return false; list[0].click(); return true;
     });
-    if (!did) break;
+    if (did) quietFrom = Date.now();
+    else if (Date.now() - quietFrom >= 3000) break;
     await page.waitForTimeout(300);
   }
   await page.waitForFunction(() => !!document.querySelector('.mh-home-scene'), { timeout: 30000 }).catch(() => {});
