@@ -89,7 +89,9 @@ def main(argv):
         print('届いたアイコンはまだありません')
         return 0
     txt = subprocess.run(['node', os.path.join(ROOT, 'tools/card/tactic-art/make.js'), '--check', '--sheets'], capture_output=True, text=True).stdout
-    sheets = {s['name']: s['parts'] for s in json.loads(txt.strip().splitlines()[0])}
+    table = json.loads(txt.strip().splitlines()[0])
+    sheets = {s['name']: s['parts'] for s in table}
+    spare = {p for s in table for p in s['spare']}   # 使わない事にした部品は、大きい絵を出さない
     order = [p for s in sheets.values() for p in s]
     got, ng = {}, 0
     for f in files:   # 同じ番号の直し(_v2)は、後の物を使う
@@ -115,11 +117,12 @@ def main(argv):
         os.makedirs(os.path.join(out, 'l'), exist_ok=True)
         sheet = Image.new('RGBA', (COLS * CELL, ROWS * CELL), (0, 0, 0, 0))
         for i, p in enumerate(order):
-            got[p].save(os.path.join(out, 'l', p + '.webp'), quality=92, method=6)
+            if p not in spare:
+                got[p].save(os.path.join(out, 'l', p + '.webp'), quality=92, method=6)
             small = got[p].resize((CELL - 4,) * 2, Image.LANCZOS)
             sheet.alpha_composite(small, (i % COLS * CELL + 2, i // COLS * CELL + 2))
-        sheet.save(os.path.join(out, 'icons.webp'), quality=90, method=6)
-        print(f'書き出した: {out}(icons.webp {os.path.getsize(os.path.join(out, "icons.webp")) // 1024}KB・l/ {len(order)}個)。続けて node tools/card/tactic-art/make.js')
+        sheet.save(os.path.join(out, 'icons.webp'), quality=84, method=6)
+        print(f'書き出した: {out}(icons.webp {os.path.getsize(os.path.join(out, "icons.webp")) // 1024}KB・l/ {len(order) - len(spare)}個)。続けて node tools/card/tactic-art/make.js')
     return 1 if ng else 0
 
 

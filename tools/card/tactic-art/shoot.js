@@ -9,8 +9,8 @@ const http = require('http'), path = require('path'), fs = require('fs');
 const ROOT = path.resolve(__dirname, '../../..');
 const argv = process.argv.slice(2);
 const opt = (n, d) => { const i = argv.indexOf(n); return i < 0 ? d : argv[i + 1]; };
-const OUT = path.resolve(argv[0] || '.'), ART = opt('--art', ''), DPR = argv.includes('--x2') ? 2 : 1;
-const SIZES = { tate: [390, 844], s320: [320, 568], yoko: [844, 390], s568: [568, 320], rot: [390, 844], rot320: [320, 568] }; // rot = 端末は縦のまま、縦横ボタンで回した横
+const OUT = path.resolve(argv[0] || '.'), ART = opt('--art', ''), DPR = argv.includes('--x3') ? 3 : argv.includes('--x2') ? 2 : 1;
+const SIZES = { tate: [390, 844], s320: [320, 568], yoko: [844, 390], wide: [1240, 900], s568: [568, 320], rot: [390, 844], rot320: [320, 568] }; // rot = 端末は縦のまま、縦横ボタンで回した横
 const sizes = opt('--sizes', 'tate,s320').split(','), only = opt('--only', 'list,rows,detail,spot,family').split(',');
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.PNG': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.json': 'application/json', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.mp3': 'audio/mpeg' };
 const cache = {};
@@ -24,7 +24,7 @@ const server = http.createServer((q, r) => {
   fs.createReadStream(f).pipe(r);
 });
 // 見た目の部品だけは、組み立て直さずに今の src を読む(この部品の分だけ Babel を通して、組み立て済みの切れ端の同じ所へ入れる)
-const LOOK_SRC = fs.readFileSync(path.join(ROOT, 'monster-hero/src/parts/97-card-tactics-look.jsx'), 'utf8');
+const LOOK_SRC = fs.readFileSync(opt('--look', path.join(ROOT, 'monster-hero/src/parts/97-card-tactics-look.jsx')), 'utf8'); // --look <前の版の部品>: 見た目が変わっていないかを同じ条件で比べる
 const fresh = (s) => { const a = s.indexOf('const CARD_TACTIC_LOOK_CAT'), b = s.indexOf('const CARD_TACTIC_CAT_STYLE'); return a < 0 || b < a ? s : `${s.slice(0, a)}${require('@babel/core').transformSync(LOOK_SRC, { presets: [[require('@babel/preset-react'), { runtime: 'classic' }]], configFile: false, babelrc: false }).code}\n${s.slice(b)}`; };
 // 種類4つ × N/R/SR
 const PICK = ['ko', 'foeLife.40', 'foeBig', 'tAttack', 'tFocus', 'tReckless', 'bEff.回復する', 'bEff.倒れた子を戻す', 'ace', 'kind.ちから', 'guardFirst.はね返す守り', 'stance.何回でも攻める'];
@@ -34,7 +34,7 @@ const ROWS = [['foeBig', 'guardFirst.回避'], ['foeLife.30', 'cost.大技(4以�
   fs.mkdirSync(OUT, { recursive: true });
   await new Promise((r) => server.listen(0, r));
   const browser = await require('playwright').chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
-  const errors = []; let bad = 0;
+  const errors = []; let bad = 0; const took = {};
   const run = async (size, on) => {
     const [width, height] = SIZES[size];
     const ctx = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: DPR, serviceWorkers: 'block', hasTouch: true });
@@ -63,6 +63,15 @@ const ROWS = [['foeBig', 'guardFirst.回避'], ['foeLife.30', 'cost.大技(4以�
       // 言葉の途中の折れ: jaWrap が入れた切れ目(幅0の空白)のあいだの言葉が、2行にまたがっていないか
       const split = await page.evaluate(() => { const out = []; document.querySelectorAll('#__t .tcc-line,#__t .tcc-desc,#__t .tcr b,#__t .tcd-side b,#__t .tcd-side p').forEach((e) => { if (!e.getClientRects().length) return; const w = document.createTreeWalker(e, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) { const re = /[^\u200b\s]+/g; let m; while ((m = re.exec(n.data))) { const r = document.createRange(); r.setStart(n, m.index); r.setEnd(n, m.index + m[0].length); if (new Set([...r.getClientRects()].filter((q) => q.width > 0).map((q) => Math.round(q.top))).size > 1) out.push(m[0]); } } }); return out; });
       const over = await page.evaluate(() => [...document.querySelectorAll('#__t .tcc-in')].filter((e) => { const b = e.getBoundingClientRect().bottom; return [...e.querySelectorAll('.tcc-line,.tcc-desc')].some((c) => { if (!c.getClientRects().length || c.closest('.tcd-side')) return false; const g = document.createRange(); g.selectNodeContents(c); const q = g.getBoundingClientRect(); const box = e.getBoundingClientRect(); return c.getBoundingClientRect().bottom > b - 1 || q.right > box.right - (e.parentElement.dataset.c === 'cond' ? box.width * 0.05 : 0) + 0.5; }); }).map((e) => (e.querySelector('.tcc-name') || e).textContent));
+      // くぼみと主役が、カードの外へはみ出していないか(ふちを絵にした一覧では、形の切り抜きが隠してくれない)
+      const out = await page.evaluate(() => [...document.querySelectorAll('#__t .tcg .tci')].map((e) => {
+        const c = e.closest('.tcc'), b = c.getBoundingClientRect(), t = e.getBoundingClientRect(), p = getComputedStyle(e, '::before'), w = parseFloat(p.width), x = t.left + parseFloat(p.left) - w / 2;
+        if (!b.width || getComputedStyle(e.closest('.tcc-in')).clipPath !== 'none' || getComputedStyle(e.parentElement).overflowX !== 'visible') return null; // 切り抜いている札は、はみ出さない
+        const boxes = [[x, x + w], ...[...e.children].map((i) => { const q = i.getBoundingClientRect(); return [q.left, q.right]; })];
+        const far = Math.max(...boxes.map(([l, r]) => Math.max(b.left - l, r - b.right)));
+        return far > 0.5 ? `${c.dataset.c} ${c.dataset.r} ${Math.round(b.width)}x${Math.round(b.height)} ${far.toFixed(1)}px` : null;
+      }).filter(Boolean));
+      if (out.length && !size.startsWith('rot')) { console.log(`くぼみか絵がカードの外へはみ出した ${name} ${size}:`, out.length, [...new Set(out)].slice(0, 3).join(' / ')); bad += out.length; }
       if (over.length && !size.startsWith('rot')) { console.log(`カードの下か右で字が切れた ${name} ${size}:`, over.length, over.slice(0, 6).join(' / ')); bad += over.length; }
       if (size.startsWith('rot')) return; // 回した横は縦横が入れ替わって測れないので、写真を目で見る
       bad += split.length + cut.length;
@@ -79,16 +88,31 @@ const ROWS = [['foeBig', 'guardFirst.回避'], ['foeLife.30', 'cost.大技(4以�
     if (argv.includes('--weight-screen')) { // 本物の画面を開く・送る・種類を切り替える重さ(裏の題の画面の分を引く)
       const cdp = await ctx.newCDPSession(page); await cdp.send('Performance.enable'); await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
       const m = async () => Object.fromEntries((await cdp.send('Performance.getMetrics')).metrics.map((x) => [x.name, x.value]));
-      await page.waitForTimeout(1500); const i0 = await m(); await page.waitForTimeout(3000); const i1 = await m(); const idle = (i1.TaskDuration - i0.TaskDuration) * 1000 / (i1.Timestamp - i0.Timestamp);
+      // 裏の題の画面は動き続けていて数字がぶれるので、隠して止める(一覧だけの重さにする)
+      await page.evaluate(() => { [...document.body.children].forEach((e) => { if (e.id !== '__t') e.style.display = 'none'; }); });
+      await page.waitForTimeout(1500); const i0 = await m(); await page.waitForTimeout(2000); const i1 = await m(); const idle = (i1.TaskDuration - i0.TaskDuration) * 1000 / (i1.Timestamp - i0.Timestamp);
       const cost = async (fn) => { const a = await m(); await fn(); const b = await m(); return Math.round((b.TaskDuration - a.TaskDuration) * 1000 - idle * (b.Timestamp - a.Timestamp)); };
       const pass = () => page.evaluate(async () => { const t = document.querySelector('#__t [data-card-tactic]').closest('.mh-scroll'); t.scrollTop = 0; for (let y = 0; y < t.scrollHeight; y += 160) { t.scrollTop = y; await new Promise((r) => setTimeout(r, 30)); } });
-      const out = { 開く: await cost(async () => { await openScreen(); await page.waitForTimeout(2500); }), 送る初回: await cost(pass), 送る2回目: await cost(pass) };
-      if (on) for (const c of ['base', 'breeder', 'monster']) { const k = { base: 1, breeder: 2, monster: 3 }[c]; out[`${c}へ替える`] = await cost(async () => { await page.evaluate((k) => document.querySelectorAll('#__t [data-card-tactic-cats] [role=tab]')[k].click(), k); await page.waitForTimeout(1200); }); out[`${c}を送る`] = await cost(pass); }
+      const tr = async (name, fn) => { // --trace: 処理の種類ごとの合計
+        if (!argv.includes('--trace')) return fn();
+        const evs = []; const got = (x) => evs.push(...x.value); cdp.on('Tracing.dataCollected', got); await cdp.send('Tracing.start', { categories: 'devtools.timeline,disabled-by-default-devtools.timeline', transferMode: 'ReportEvents' });
+        await fn(); const end = new Promise((r) => cdp.once('Tracing.tracingComplete', r)); await cdp.send('Tracing.end'); await end; cdp.off('Tracing.dataCollected', got);
+        const main = (evs.find((x) => x.name === 'Commit') || {}).tid; const sum = {}; evs.filter((x) => x.ph === 'X' && x.tid === main).forEach((x) => { const k = sum[x.name] = sum[x.name] || [0, 0]; k[0] += x.dur / 1000; k[1]++; });
+        console.log(`  ${on ? '新' : '今'} ${name}:`, Object.entries(sum).sort((x, y) => y[1][0] - x[1][0]).slice(0, 14).map(([k, [t, n]]) => `${k} ${t.toFixed(0)}/${n}`).join(' | '));
+      };
+      const out = { 何もしない: Math.round(idle), 開く: await cost(() => tr('開く', async () => { await openScreen(); await page.waitForTimeout(2500); })), 送る初回: await cost(() => tr('初回', pass)), 送る2回目: await cost(() => tr('2回目', pass)) };
+      if (on && !argv.includes('--quick')) for (const c of ['base', 'breeder', 'monster']) { const k = { base: 1, breeder: 2, monster: 3 }[c]; out[`${c}へ替える`] = await cost(async () => { await page.evaluate((k) => document.querySelectorAll('#__t [data-card-tactic-cats] [role=tab]')[k].click(), k); await page.waitForTimeout(1200); }); out[`${c}を送る`] = await cost(pass); }
+      (took[on ? '新' : '今'] = took[on ? '新' : '今'] || []).push(out);
       await cdp.send('HeapProfiler.collectGarbage'); const e = await m();
       console.log(`${size} ${on ? '新' : '今'} 本物の画面(CPU 4分の1・ms):`, Object.entries(out).map(([k, v]) => `${k} ${v}`).join(' / '), `/ JS ${(e.JSHeapUsedSize / 1048576).toFixed(1)}MB / 部品 ${await page.evaluate(() => document.querySelectorAll('#__t *').length)}`);
       await ctx.close(); return;
     }
     if (only.includes('screen')) { await openScreen(); await shot('screen'); await page.evaluate(() => { const t = document.querySelector('#__t [data-card-tactic]').closest('.mh-scroll'); t.scrollTop = 1500; }); await shot('screen-down'); if (on) { await page.evaluate(() => document.querySelectorAll('#__t [data-card-tactic-cats] [role=tab]')[3].click()); await shot('screen-mon'); } }
+    if (only.includes('kinds') && on) for (const cat of ['cond', 'base', 'breeder', 'monster']) { // 種類ごとの一覧(段違いは1枚ずつ。--sizes wide で撮る)
+      const h = await page.evaluate((cat) => { const c = React.createElement, seen = new Set(); const cs = CARD_TACTIC_CARDS.filter((x) => { const k = CARD_TACTIC_ICONS[x.id] ? x.id : x.g; if (x.cat !== cat || seen.has(k)) return false; seen.add(k); return true; });
+        __show(c('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(10,minmax(0,1fr))', gap: 7 } }, cs.map((x) => c(CardTacticFace, { key: x.id, card: x, small: true })))); return Math.ceil(cs.length / 10); }, cat);
+      await page.setViewportSize({ width, height: h * 172 + 20 }); await shot(`kinds-${cat}`); await page.setViewportSize({ width, height });
+    }
     if (only.includes('regkit') && on) { // デッキ登録で使う部品の見本(戦い方のアイコン・もし/なら)
       await page.evaluate(() => { const c = React.createElement; const st = [['attack', 'どんどん攻める'], ['guard', '守りを固める'], ['save', 'ためて大技'], ['disrupt', '相手を崩す'], ['custom', '自分で細かく決める']];
         __show(c('div', { style: { display: 'grid', gap: 8 } }, st.map(([id, n]) => c('div', { key: id, style: { display: 'flex', alignItems: 'center', gap: 10, fontWeight: 900, fontSize: 15 } }, c(CardTacticStyleIcon, { id, size: 44 }), n)),
@@ -133,9 +157,11 @@ const pass = (step = 260) => page.evaluate(async (step) => { const t = document.
       await ctx.close(); return;
     }
     if (only.includes('list')) { await page.evaluate((ids) => { const c = React.createElement; __show(c('div', { style: { display: 'grid', gridTemplateColumns: `repeat(${(innerWidth > innerHeight || document.querySelector('[data-mh-view-rotation="true"]')) ? 6 : 3},minmax(0,1fr))`, gap: 6 } }, ids.map((id) => c(CardTacticFace, { key: id, card: cardTacticOf(id), small: true, onClick() {} })))); }, PICK); await shot('list'); }
+    // 一覧の部品(幅を1回だけ測る作り)で、カードの幅を変えて全部を見る
+    if (only.includes('grid')) for (let k = 0; k < 246; k += 24) { await page.evaluate(([k, w]) => { const c = React.createElement; __show(c('div', { style: { width: w * 3 + 12 } }, c(CardTacticGrid, { cards: CARD_TACTIC_CARDS.slice(k, k + 24), face: (x) => c(CardTacticFace, { key: x.id, card: x, small: true }) }))); }, [k, Number(opt('--card-w', 115))]); await page.setViewportSize({ width, height: 1560 }); await page.waitForTimeout(150); await shot(`grid${String(k).padStart(3, '0')}`); await page.setViewportSize({ width, height }); }
     if (only.includes('all')) for (let k = 0; k < 246; k += 24) { await page.evaluate((k) => { const c = React.createElement; __show(c('div', { style: { display: 'grid', gridTemplateColumns: window.__cw ? `repeat(auto-fill,${window.__cw}px)` : `repeat(${window.__cols || ((innerWidth > innerHeight || document.querySelector('[data-mh-view-rotation="true"]')) ? 8 : 3)},minmax(0,1fr))`, gap: 6 } }, CARD_TACTIC_CARDS.slice(k, k + 24).map((x) => c(CardTacticFace, { key: x.id, card: x, small: true })))); }, k); await page.setViewportSize({ width, height: 1560 }); await page.waitForTimeout(150); await shot(`all${String(k).padStart(3, '0')}`); await page.setViewportSize({ width, height }); }
     if (only.includes('rows')) { await page.evaluate((rows) => { const c = React.createElement; const f = () => {}; __show(c('div', { style: { display: 'grid', gap: 5 } }, rows.map(([a, b], i) => c(CardTacticRow, { key: i, db: CARD_BATTLE_DATA, row: { c: a, a: b, on: i !== 4 }, i, n: rows.length, onChange: f, onMove: f, onRemove: f, onPickC: f, onPickA: f })))); }, ROWS); await shot('rows'); }
-    if (only.includes('detail')) for (const [n, id] of [['detail', 'foeBig'], ['detail2', 'gutsN.0']]) { await page.evaluate((id) => __show(React.createElement(CardTacticDetail, { card: cardTacticOf(id), onClose() {} })), id); await shot(n); }
+    if (only.includes('detail')) for (const [n, id] of [['detail', 'foeBig'], ['detail2', 'gutsN.0'], ['detail-base', 'tGuard'], ['detail-breeder', 'bEff.倒れた子を戻す'], ['detail-monster', 'spe.まゆと羽化'], ['detail-heart', 'stance.ライフの多い子が先に']]) { await page.evaluate((id) => __show(React.createElement(CardTacticDetail, { card: cardTacticOf(id), onClose() {} })), id); await shot(n); }
     if (only.includes('family')) { await page.evaluate(() => { const c = React.createElement; const mf = (no) => c('img', { key: no, src: CARD_IMG(no, 'l'), style: { width: '100%', aspectRatio: '5/7', objectFit: 'cover', borderRadius: 5 } }); const t = (id) => c('div', { key: id, style: { aspectRatio: '5/7' } }, c(CardTacticFront, { card: cardTacticOf(id) })); __show(c('div', { style: { display: 'grid', gridTemplateColumns: `repeat(${(innerWidth > innerHeight || document.querySelector('[data-mh-view-rotation="true"]')) ? 6 : 3},minmax(0,1fr))`, gap: 8 } }, mf('001'), t('foeBig'), t('ace'), mf('905'), t('tAttack'), mf('147'), t('kind.ちから'), mf('217'), t('guardFirst.はね返す守り'))); }); await shot('family'); }
     if (only.includes('spot')) {
       await page.evaluate(() => { const ids = ['ko', 'myGuts.4', 'foeBig', 'bEff.回復する', 'kind.ちから', 'tFocus', 'guardFirst.回避', 'bEff.カードを引く']; __show(React.createElement(CardTacticPackOpen, { packs: [ids.map((id) => ({ id, r: cardTacticOf(id).r, dup: false }))], onDone() {} }), false); });
@@ -148,7 +174,10 @@ const pass = (step = 260) => page.evaluate(async (step) => { const t = document.
     }
     await ctx.close();
   };
-  await Promise.all(sizes.flatMap((s) => (argv.includes('--off') ? [run(s, false)] : []).concat(run(s, true))));
+  // 重さを測る時は、今と新を1つずつ交互に(同時に走らせると互いに邪魔をする)。--times 回くり返して中央値も出す
+  if (argv.some((a) => a.startsWith('--weight'))) { for (let i = 0; i < Number(opt('--times', 1)); i++) for (const z of sizes) for (const v of argv.includes('--off') ? (i % 2 ? [true, false] : [false, true]) : [true]) await run(z, v); }
+  else await Promise.all(sizes.flatMap((s) => (argv.includes('--off') ? [run(s, false)] : []).concat(run(s, true))));
+  for (const [k, rows] of Object.entries(took)) if (rows.length > 1) console.log(`中央値 ${k}:`, Object.keys(rows[0]).map((n) => `${n} ${rows.map((r) => r[n]).sort((a, b) => a - b)[rows.length >> 1]}`).join(' / '));
   await browser.close(); server.close();
   console.log(errors.length ? `実行時エラー ${errors.length}件\n${errors.slice(0, 5).join('\n')}` : 'OK 実行時エラーなし', OUT);
   process.exit(errors.length || bad ? 1 : 0);
