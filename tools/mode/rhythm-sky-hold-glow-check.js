@@ -25,11 +25,12 @@ async function look(listen) {
     const got = await p.page.evaluate(async frames => {
       const run = window.__mhTestHooks.__mhPerfRun(), S = typeof RHYTHM_STAGE_CANVAS === 'undefined' ? null : RHYTHM_STAGE_CANVAS; let mask = 0, held = 0, lit = 0, high = 0, highOff = 0; const where = [];
       if (S && S.draw) { const draw = S.draw.bind(S); S.draw = (now, o) => { mask = Number(o && o.traceMask) || 0; return draw(now, o); }; }
+      // 光は前のコマの印を読んで描くので、押した直後の1コマだけは光る(約17ミリ秒)。押して0.1秒後から数える
       for (let i = 0; i < frames; i++) {
         await window.__mhStep.frame(1000 / 60); const ms = window.__mhStep.song, nodes = [...document.querySelectorAll('[data-rhythm-sublane-feedback]')];
         const pressed = nodes.reduce((m, el, k) => m | (el._mhGlowWantPressed === true || el._mhGlowWantTouch === true ? 1 << k : 0), 0), off = S && S.on ? mask : nodes.reduce((m, el, k) => m | (el.dataset.rhythmTraceOff === 'true' ? 1 << k : 0), 0);
         for (const n of run.notes) {
-          if (!rhythmNoteIsSlide(n) || !rhythmSlideHasSky(n) || n.activePointerId === null || n.done || ms < n.timeMs + 60 || ms > n.slidePoints[n.slidePoints.length - 1].timeMs - 60) continue;
+          if (!rhythmNoteIsSlide(n) || !rhythmSlideHasSky(n) || n.activePointerId === null || n.done || ms < n.timeMs + 100 || ms > n.slidePoints[n.slidePoints.length - 1].timeMs - 60) continue;
           const c = rhythmSlideExpectedLane(n, ms) * 2 + 1, w = Math.max(1, Number(n.subLaneWidth) || 2), band = nodes.reduce((m, _, k) => m | (k >= Math.round(c - w / 2) - 1 && k <= Math.round(c - w / 2) + w ? 1 << k : 0), 0); held++;
           if (pressed & band & ~off) { lit++; if (where.length < 4) where.push(`${Math.round(ms)}(高さ ${rhythmSlideSkyAt(n, ms).toFixed(2)})`); }
           if (n._trackFinger && rhythmSlideSkyAt(n, ms) > .95 && rhythmSlideSkyAt(n, ms + 120) > .95 && n._trackFinger.y < document.querySelector('[data-rhythm-play-area]').getBoundingClientRect().height * rhythmSkySplitRatio() - 40) { high++; if (off & band) highOff++; }
