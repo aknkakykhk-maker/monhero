@@ -272,18 +272,23 @@ function ProfileScreen({
   const assistantChoices = Array.isArray(unlockedAssistants) && unlockedAssistants.length
     ? unlockedAssistants : ASSISTANT_LIST.filter(a => typeof assistantReleased !== 'function' || assistantReleased(a.id));
   // 全画面の一新(印が入の時だけ)。はじめての設定の間は、今までの画面のまま
-  const fresh = homeRefreshOn() && onboarded && !onboardingPreview;
+  const fresh = homeRefreshOn() && onboarded && !onboardingPreview, refreshTop = fresh && page === 'top';
   const expText = `${breederLevel.xpIntoLevel.toLocaleString()} / ${breederLevel.xpForNext.toLocaleString()} XP`;
-  const exactAmount = (amount) => <CompactCount value={amount} className="text-[13px] font-black text-white tabular-nums"/>;
+  const exactAmount = (type, amount) => {
+    if (!refreshTop) return <CompactCount value={amount} className="text-[13px] font-black text-white tabular-nums"/>;
+    const text = profileFullNumber(amount); // 新しい見た目の上のページは、いつも正確な数を全部出す
+    return <b data-profile-amount={type} className={text.length >= 12 ? 'long' : undefined}>{text}</b>;
+  };
+  const amounts = { gold: exactAmount('diamonds', gold), points: exactAmount('breeder-points', breederPoints) };
   const profileStats = (
         <div className="mb-3 grid grid-cols-3 divide-x divide-white/10 rounded-2xl border border-white/10 bg-slate-900" data-profile-stats>
           <div className="flex min-h-[56px] flex-col items-center justify-center px-1 py-1.5 text-center">
             <span className="flex items-center gap-1 text-[11px] font-bold text-slate-400"><Gem size={11}/>ダイヤ</span>
-            {exactAmount(gold)}
+            {amounts.gold}
           </div>
           <div className="flex min-h-[56px] flex-col items-center justify-center px-1 py-1.5 text-center">
             <span className="flex items-center gap-1 text-[11px] font-bold text-slate-400"><Coins size={11}/>ブリーダーP</span>
-            {exactAmount(breederPoints)}
+            {amounts.points}
           </div>
           <div className="flex min-h-[56px] flex-col items-center justify-center px-1 py-1.5 text-center">
             <span className="flex items-center gap-1 text-[11px] font-bold text-slate-400"><Timer size={11}/>プレイ時間</span>
@@ -322,7 +327,7 @@ function ProfileScreen({
             <div className="text-[10px] text-slate-400 text-center mt-1.5">名前もアイコンも、あとからこの画面でいつでも変えられます</div>
           </div>);
         })()}
-        {page==='top'&&fresh&&<RefreshProfileTop {...{ breederIcon, breederName, breederLevel, expText, profileFrameId, resolveIconUrl, gold, breederPoints, favoriteMasu, friendsEnabled, profileMessage, onCardShareGo, onOpenIconPicker, onOpenNameEdit, onOpenMessageEditor, onOpenFavoritePicker, highScores, rhythmAchRows, assistantBonds, assistantChoices, setPage, friendRequestCount, onOpenFriends, onOpenItems, ownedItems, onOpenEventReplayList, isEventReplayUnlocked, activeAssistant }} playMs={Math.max(playtimeView.totalMs, Number(playtimeAllDevicesMs) || 0)}/>}
+        {page==='top'&&fresh&&<RefreshProfileTop {...{ breederIcon, breederName, breederLevel, expText, profileFrameId, resolveIconUrl, amounts, favoriteMasu, friendsEnabled, profileMessage, onCardShareGo, onOpenIconPicker, onOpenNameEdit, onOpenMessageEditor, onOpenFavoritePicker, highScores, rhythmAchRows, assistantBonds, assistantChoices, setPage, friendRequestCount, onOpenFriends, onOpenItems, ownedItems, onOpenEventReplayList, isEventReplayUnlocked, activeAssistant }} playMs={Math.max(playtimeView.totalMs, Number(playtimeAllDevicesMs) || 0)}/>}
         {page==='top'&&!fresh&&<div data-profile-top><div className="min-w-0">
         {/* ① 名刺: アイコン・名前・Lv・XP を横に並べて、画面の高さを食わないようにする。
             アイコンを押すと選択画面、名前を押すと書き換え。フレームを選んでいるときだけ、もとから付いている紫の縁を消して二重に見せない */}
@@ -643,13 +648,13 @@ const RefreshMonsterStand = ({ masu, base }) => {
   if (!src) return <span className="text-5xl">{base.emoji}</span>;
   return colors.some(Boolean) ? <DyedMonsterImage baseId={masu.baseId} src={src} alt="" draggable={false} masuColors={colors} className="mon"/> : <RfbArt src={src} maxHeight={360} className="mon"/>;
 };
-function RefreshProfileTop({ breederIcon, breederName, breederLevel, expText, profileFrameId, resolveIconUrl, gold, breederPoints, playMs, favoriteMasu, friendsEnabled, profileMessage, onCardShareGo, onOpenIconPicker, onOpenNameEdit, onOpenMessageEditor, onOpenFavoritePicker, highScores, rhythmAchRows, assistantBonds, assistantChoices, ...doors }) {
+function RefreshProfileTop({ breederIcon, breederName, breederLevel, expText, profileFrameId, resolveIconUrl, amounts, playMs, favoriteMasu, friendsEnabled, profileMessage, onCardShareGo, onOpenIconPicker, onOpenNameEdit, onOpenMessageEditor, onOpenFavoritePicker, highScores, rhythmAchRows, assistantBonds, assistantChoices, ...doors }) {
   const base = favoriteMasu ? ALL_PLAYER_MONSTERS[favoriteMasu.baseId] : null;
   const best = highestModeScore(highScores || {}, Object.keys(DIFFICULTY_SETTINGS));
   const fc = (Array.isArray(rhythmAchRows) ? rhythmAchRows : []).reduce((sum, row) => sum + (Number(row && row.fc) || 0), 0);
   const top = (Array.isArray(assistantChoices) ? assistantChoices : []).reduce((a, who) => { const lv = assistantBondLevelOf(normalizeAssistantBond((assistantBonds || {})[who.id]).points); return !a || lv > a.lv ? { who, lv } : a; }, null);
   const medal = (key, art, label, value, none) => <div key={key} data-profile-highlight={key} className={none ? 'none' : undefined}><span className="rfb-disc">{art}</span><small>{label}</small><b>{value}</b></div>;
-  const purse = (type, art, label, value) => <span><i aria-hidden="true">{art}</i><small>{label}</small><b data-profile-amount={type} className={String(value).length >= 12 ? 'long' : undefined}>{value}</b></span>;
+  const purse = (art, label, value) => <span><i aria-hidden="true">{art}</i><small>{label}</small>{value}</span>;
   return <div data-profile-top className="rfb-me">
     <section className={`rfb-me-card${friendsEnabled ? '' : ' solo'}`} data-profile-card>
       <img className="bg" src="images/home-refresh/home/profile-stage.webp" alt="" draggable={false}/>
@@ -672,9 +677,9 @@ function RefreshProfileTop({ breederIcon, breederName, breederLevel, expText, pr
       {friendsEnabled && <button type="button" data-profile-message onClick={onOpenMessageEditor} className="rfb-me-say"><GameMark id="talk" size={20}/><span><small>ひとこと</small><b style={JA_LABEL_STYLE}>{profileMessage ? `「${profileMessage}」` : <>まだ<wbr/>書いていません</>}</b></span><Edit3 size={14}/></button>}
     </section>
     <div className="rfb-purse" data-profile-stats>
-      {purse('diamonds', <RfItemArt type="diamond" size={26}/>, 'ダイヤ', profileFullNumber(gold))}
-      {purse('breeder-points', <RfItemArt type="breederPoint" size={26}/>, 'ブリーダーP', profileFullNumber(breederPoints))}
-      {purse('playtime', <RfItemArt itemId="furn_clock" size={26}/>, 'プレイ時間', formatPlaytime(playMs))}
+      {purse(<RfItemArt type="diamond" size={26}/>, 'ダイヤ', amounts.gold)}
+      {purse(<RfItemArt type="breederPoint" size={26}/>, 'ブリーダーP', amounts.points)}
+      {purse(<RfItemArt itemId="furn_clock" size={26}/>, 'プレイ時間', <b>{formatPlaytime(playMs)}</b>)}
     </div>
     <div className="rfb-medals" data-profile-highlights>
       {medal('challenge', <GameMark id="cup" size={32}/>, 'チャレンジ最高', best > 0 ? best.toLocaleString() : '記録なし', best <= 0)}
