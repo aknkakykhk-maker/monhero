@@ -3779,11 +3779,12 @@ function RhythmWatchLaneRoad({ chart, song = null, wide = false, onWaiting, onFa
   const settings = React.useMemo(() => rhythmWatchSettings(), []);
   // 観戦者自身の見た目を使う。演奏者の判定や時刻、入力座標には触れない。
   const eclipse = rhythmEclipseOn(settings);
-  const moving = eclipse && rhythmEclipseCanMove(settings);
-  const viewing = eclipse && rhythmEclipseViewOn(settings);
+  const skyChart = React.useMemo(() => eclipse && rhythmChartHasSky(chart?.notes), [chart, eclipse]);
+  // 道の傾きと視点演出は、演奏画面と同じく空中ノーツのある譜面だけで動かす
+  const moving = skyChart && rhythmEclipseCanMove(settings);
+  const viewing = skyChart && rhythmEclipseViewOn(settings);
   const camera = React.useMemo(() => moving || viewing
     ? rhythmEclipseCamera(chart?.notes, { tilt: moving, view: viewing }) : null, [chart, moving, viewing]);
-  const skyChart = React.useMemo(() => eclipse && rhythmChartHasSky(chart?.notes), [chart, eclipse]);
   const [skyPlane, setSkyPlane] = React.useState(null);
   // 道・判定ライン・判定の帯・背景・コンボ・判定の文字・ライフは、プレイ画面と同じ部品・同じ CSS。見る側の値(hud)だけ観戦の知らせから入れる
   const hud = React.useMemo(() => rhythmCreateHud(), []);
@@ -3895,7 +3896,7 @@ function RhythmWatchLaneRoad({ chart, song = null, wide = false, onWaiting, onFa
       const rect = travel.rect;
       if (camera && pos.known) camera.draw(host, vis, rect);
       const eclipseProjection = camera?.projection;
-      const ready = renderer.begin(rect, { hasSky: !eclipse || skyChart, eclipseProjection, visualTime: vis, nowMs: performance.now(), effect: settings.effectAmount, lightweight: settings.lightweightMode, maxDpr: 2, sizeScale: (Number(settings.noteSize) || 100) / 100, ...fxOptions });
+      const ready = renderer.begin(rect, { hasSky: !eclipse || skyChart, lateSkyHits: !!skyCover, eclipseProjection, visualTime: vis, nowMs: performance.now(), effect: settings.effectAmount, lightweight: settings.lightweightMode, maxDpr: 2, sizeScale: (Number(settings.noteSize) || 100) / 100, ...fxOptions });
       let shown = null;
       if (ready && pos.known) {
         const horizon = vis + travelMs * (hasTable ? 4 : 1.2);
@@ -3961,7 +3962,7 @@ function RhythmWatchLaneRoad({ chart, song = null, wide = false, onWaiting, onFa
           else if (canvasHits && allowHits) groundNotes.push(n, geo, options);
           else renderer.drawNote(n, geo, options);
         }
-        // そのコマに届いた光を奥へ敷き、地上の板 → ガラス → 空中の板の順で重ねる。
+        // そのコマに届いた光を奥へ敷き、地上の板 → ガラスと空中の線 → 空中の手元の光 → 空中の板の順で重ねる。
         if (canvasHits && allowHits) {
           renderer.drawHits(travel.hitY);
           for (let i = 0; i < groundNotes.length; i += 3) renderer.drawNote(groundNotes[i], groundNotes[i + 1], groundNotes[i + 2]);
@@ -3969,6 +3970,7 @@ function RhythmWatchLaneRoad({ chart, song = null, wide = false, onWaiting, onFa
         }
         if (skyCover) {
           renderer.drawSkyCover(skyCover);
+          if (canvasHits && allowHits) renderer.drawSkyHits(travel.hitY);
           for (let i = 0; i < skyNotes.length; i += 3) renderer.drawNote(skyNotes[i], skyNotes[i + 1], skyNotes[i + 2]);
           skyNotes.length = 0;
         }
