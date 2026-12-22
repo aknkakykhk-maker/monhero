@@ -2765,6 +2765,7 @@ function MonsterHeroGame() {
   const marketPurchaseProcessingRef = useRef(false);
   const transcendProcessingRef = useRef(false);
   const [levelCapCompensation, setLevelCapCompensation] = useState(null);
+  const [soulRankRescueNotice, setSoulRankRescueNotice] = useState(null); // 魂格の救済のお知らせ(1回だけ)。[{id,name,levelCap,level}]
   const [inheritedUniqueCompensation, setInheritedUniqueCompensation] = useState(false);
   const masuMonsRef = useRef(masuMons);
   masuMonsRef.current = masuMons;
@@ -3761,6 +3762,10 @@ function MonsterHeroGame() {
   }, [gameState, raidRhythm]);
   const [raidJackStartRequest, setRaidJackStartRequest] = useState(null);
   const [raidJackDetailMon, setRaidJackDetailMon] = useState(null);       // 編成画面で詳細を見ているモンスター(確認専用)
+  // レイドの挑戦を始めている途中の印(2026-12-22 総点検 124〜126番)。続けて押しても回数は1回だけ。画面が替わったら新しい番にする
+  const raidStartRef = useRef({ busy: false, turn: 0 });
+  //   演奏の画面に替わった直後は、曲えらびの「決定」がまだ裏に残って押せることがあるので、演奏を出るまで印を外さない
+  useEffect(() => { if (gameState !== 'RHYTHM_PLAY') raidStartRef.current = { busy: false, turn: raidStartRef.current.turn + 1 }; }, [gameState]);
   const [raidJackPrep, setRaidJackPrep] = useState(null);                 // 編成画面で挑む段階 {kind,tierIndex}
   // 画面のなかの案内(助手の吹き出し)は、レイド画面を開いた最初の1度だけ。保存キーは新しく足す(CLAUDE.md ⑦)
   const RAID_JACK_GUIDE_KEY = 'mh_raid_jack_guide_seen_v1';
@@ -7855,6 +7860,24 @@ function MonsterHeroGame() {
         savedMasuMons = normalizedUniqueLineages;
         await storeSet('mh_masu_mons', savedMasuMons, false);
         await storeSet('mh_unique_lineage_dedupe_migrated_v1', true, false);
+      }
+      // 魂格を持つのに超越していない個体の救済(1回だけ。11-masu-progression.jsx の buildSoulRankRescue)。
+      //   直す前の写し・直した個体・印を1つの取引で書く。書けなければ何も変えず、次に開いたときにもう1度試す
+      if (!await storeGet(SOUL_RANK_RESCUE_KEY, null, false)) {
+        const rescue = buildSoulRankRescue(savedMasuMons);
+        if (rescue.changed) {
+          const rescueRecord = { at:Date.now(), masus:rescue.masus };
+          const rescued = await saveStoredValuesOrRollback([
+            { key:SOUL_RANK_RESCUE_BACKUP_KEY, before:null, next:rescue.before },
+            { key:'mh_masu_mons', before:savedMasuMons, next:rescue.nextMasuMons },
+            { key:SOUL_RANK_RESCUE_KEY, before:null, next:rescueRecord },
+          ], storeGet, storeSet);
+          if (rescued) savedMasuMons = rescue.nextMasuMons;
+        }
+      }
+      {
+        const rescueRecord = await storeGet(SOUL_RANK_RESCUE_KEY, null, false);
+        if (Array.isArray(rescueRecord?.masus) && rescueRecord.masus.length && await storeGet(SOUL_RANK_RESCUE_SEEN_KEY, false, false) !== true) setSoulRankRescueNotice(rescueRecord.masus);
       }
       const compensationNotice = await storeGet('mh_masu_level_cap_compensation_notice_v1', null, false);
       // HELL の満点を 105万にした(2026-10-12)。デバッグで 110万満点のころに付いた HELL の自己ベストを一度だけ 105/110 に縮める。
@@ -12847,7 +12870,7 @@ function MonsterHeroGame() {
   // 割り込まない場面。お話・おしゃべり・ほかの案内・小窓・演奏中・れんしゅう中・はじめの設定がすむ前
   const quickGuideBusy = bootPhase !== 'GAME' || !dataLoaded || !onboarded || !assistantChosen || tutorialStep != null || battleTutorialStep != null
     || !!eventReplay || assistantChatOpen || showAssistantPicker || kikiIntroStep != null || momosukeIntroStep != null || !!rhythmPlay
-    || updateGuideQueue.length > 0 || updateNoticeVisible || !!loginBonusPopup || !!levelCapCompensation || !!inheritedUniqueCompensation || !!dailyMasuAdvice
+    || updateGuideQueue.length > 0 || updateNoticeVisible || !!loginBonusPopup || !!levelCapCompensation || !!soulRankRescueNotice || !!inheritedUniqueCompensation || !!dailyMasuAdvice
     || !!cardTeaserOpen || !!peerReplay;
   const quickGuideQuickUnlocked = typeof QUICK_DIFFICULTY_SETTINGS === 'object'
     && Object.keys(QUICK_DIFFICULTY_SETTINGS).some((d) => isQuickDifficultyUnlocked(d, clearCounts, proClearCounts, extremeDifficultyClearCounts));
@@ -13311,7 +13334,7 @@ function MonsterHeroGame() {
   // 表示を決めた時点で日付を保存するため、閉じる・再読込でも同日に繰り返さない。
   useEffect(() => {
     if (bootPhase !== 'GAME' || gameState !== 'HOME' || !dataLoaded || !onboarded ||
-        tutorialStep != null || updateGuideQueue.length > 0 || updateNoticeVisible || loginBonusPopup || levelCapCompensation || inheritedUniqueCompensation ||
+        tutorialStep != null || updateGuideQueue.length > 0 || updateNoticeVisible || loginBonusPopup || levelCapCompensation || soulRankRescueNotice || inheritedUniqueCompensation ||
         dailyMasuAdvice || eventReplay || xmasNovelOpen || dailyMasuAdviceCheckedRef.current) return;
     dailyMasuAdviceCheckedRef.current = true;
     let cancelled = false;
@@ -13337,7 +13360,7 @@ function MonsterHeroGame() {
       if (!cancelled) setDailyMasuAdvice({ debugCount:null, eligible:true, shortcut: quickClearTotal >= DAILY_MASU_SHORTCUT_MIN_QUICK_CLEARS });
     })();
     return () => { cancelled = true; };
-  }, [bootPhase, gameState, dataLoaded, onboarded, tutorialStep, updateGuideQueue.length, updateNoticeVisible, loginBonusPopup, levelCapCompensation, inheritedUniqueCompensation, dailyMasuAdvice, eventReplay, xmasNovelOpen, masuMons.length]);
+  }, [bootPhase, gameState, dataLoaded, onboarded, tutorialStep, updateGuideQueue.length, updateNoticeVisible, loginBonusPopup, levelCapCompensation, soulRankRescueNotice, inheritedUniqueCompensation, dailyMasuAdvice, eventReplay, xmasNovelOpen, masuMons.length]);
 
   // モンヒロバトルの入口で仕組みを選んだとき(2026-09-20 ユーザー指示)。
   // 中にモードが1つだけのもの(クイック)は、選んだらそのまま難易度選択へ進める
@@ -19086,10 +19109,11 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
   };
   const startRaidJackRhythmPlay = async (song, difficulty) => {
     const rr = raidRhythm;
-    if (!rr) return;
+    if (!rr || raidStartRef.current.busy) return;
+    const lock = raidStartRef.current; lock.busy = true;   // 始められたら、演奏の画面に替わるまで外さない
     // 回数はバトルと同じもの(つなぎ口の useCount)。回数が無いときは曲えらびをやめて戻る・保存できないときは始めない
     const begun = await raidRhythmBeginRun(raidRhythmAdapterOf(rr.eventKey), rr.tierIndex, Date.now());
-    if (!begun.run) { if (begun.reason === 'none') cancelRaidJackRhythm(); return; }
+    if (!begun.run) { lock.busy = false; if (begun.reason === 'none') cancelRaidJackRhythm(); return; }
     raidRhythmRunRef.current = begun.run;
     setRhythmPlay({ song, difficulty, from: 'raid' });
     setGameState('RHYTHM_PLAY');
@@ -19407,17 +19431,22 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
   // 編成が決まったら、今日の回数を1回使ってから戦闘を始める(途中でやめても・アプリを閉じても回数は戻さない)
   const startRaidJackFromPrep = async ({ party, teachingIds, slots = null, heroSlot = 0, partnerSlot = null }) => {
     const prep = raidJackPrep;
-    if (!prep || !Array.isArray(party) || party.length === 0) return;
+    if (!prep || !Array.isArray(party) || party.length === 0 || raidStartRef.current.busy) return;
+    // 待っている間に「戻る」で画面を出たら、回数を使わずに終わる(ホームに着いてから急に戦いが始まらない)
+    const lock = raidStartRef.current; lock.busy = true;
+    const left = () => raidStartRef.current !== lock;
     const key = prep.kind === 'b' ? 'b' : 'a';
     const nowMs = Date.now();
     // クリスマス: 回数は3つの入口で共通の raidXmasUseTry で使う(hitId もそこで決まる)
     if (raidEvRef.current === 'xmas') {
-      const t = await raidXmasUseTry(key, nowMs);
-      if (!t.ok) { setGameState('RAID_JACK'); return; }
+      // いまのライフ(最長4秒)を先に読み、まだ編成の画面にいるときだけ回数を使う
+      const totals = key === 'a' ? await raidXmasFetchTotals() : null;
+      if (left()) return;
+      const t = await raidXmasUseTry(key, Date.now());   // 待っている間に 4:00 をまたいでも、使う時の日で数える
+      if (!t.ok) { lock.busy = false; setGameState('RAID_JACK'); return; }
       let startLife = null;
       let after = false;   // 最後の段階を倒したあと(共有ライフは無限・毎回いっぱいのライフから)
       if (key === 'a') {
-        const totals = await raidXmasFetchTotals(t.eventId);
         const tierDef = raidXmasTierAt('a', prep.tierIndex);
         const done = totals && totals.a && totals.a[prep.tierIndex + 1] ? Number(totals.a[prep.tierIndex + 1].total) || 0 : 0;
         if (totals && tierDef.hp - done > 0) startLife = tierDef.hp - done;
@@ -19426,6 +19455,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
       const xmode = key === 'b' ? BATTLE_MODE_RAID_JACK_B : BATTLE_MODE_RAID_JACK_A;
       setRunMode(xmode); setDifficulty('Normal'); setExtremeRun(false);
       setRaidJackStartRequest({ mode:xmode, kind:key, tierIndex:prep.tierIndex, party, teachingIds, slots, heroSlot, partnerSlot, eventId:t.eventId, hitId:t.hitId, ev:'xmas', startLife, pumpkin:after });
+      setTimeout(() => { lock.busy = false; }, 5000);   // 戦いを始められなかったときに、押せないままにしない
       return;
     }
     // デバッグの強制表示中は回数を数えない(何度でも挑める・端末の記録 mh_raid_jack_v1 も変えない)
@@ -19434,9 +19464,9 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
       const side = state[key];
       const today = raidJackDayKey(nowMs);
       if (side.day !== today) { side.day = today; side.used = 0; side.extra = 0; }
-      if (raidJackRemaining(side, nowMs) <= 0) { setGameState('RAID_JACK'); return; }
+      if (raidJackRemaining(side, nowMs) <= 0) { lock.busy = false; setGameState('RAID_JACK'); return; }
       side.used += 1;
-      if (!(await raidJackSaveState(state))) return;   // 保存できないときは始めない(回数だけ減る事故を作らない)
+      if (!(await raidJackSaveState(state))) { lock.busy = false; return; }   // 保存できないときは始めない(回数だけ減る事故を作らない)
     }
     const mode = key === 'b' ? BATTLE_MODE_RAID_JACK_B : BATTLE_MODE_RAID_JACK_A;
     // レイドバトル: いまの共有ライフの残りを取って、そこからはじめる(取れない・すでに0なら満タンから)
@@ -19453,6 +19483,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
     }
     setRunMode(mode); setDifficulty('Normal'); setExtremeRun(false);
     setRaidJackStartRequest({ mode, kind:key, tierIndex:prep.tierIndex, party, teachingIds, slots, heroSlot, partnerSlot, eventId:raidJackEventId, startLife, pumpkin });
+    setTimeout(() => { lock.busy = false; }, 5000);
   };
 
   const setupMon = (m, slotIdx) => {
@@ -21805,6 +21836,8 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
             prize={rhythmEventRewardPrize}
           />
         )}
+        {/* ほかの窓(ログインボーナス・更新のお知らせ・補償)が閉じてから出す */}
+        {soulRankRescueNotice&&gameState==='HOME'&&!loginBonusPopup&&!updateNoticeVisible&&updateGuideQueue.length===0&&!levelCapCompensation&&!inheritedUniqueCompensation&&<MasuSoulRankRescueNotice masus={soulRankRescueNotice} onClose={()=>{setSoulRankRescueNotice(null);storeSet(SOUL_RANK_RESCUE_SEEN_KEY,true,false);}}/>}
         {levelCapCompensation&&(
           <MasuLevelCapCompensation
             levelCapCompensation={levelCapCompensation}
@@ -23763,7 +23796,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
           teachings={(()=>{const unlocked=TEACHING_CARDS.filter(t=>unlockedTeachingIds.includes(t.id));return unlocked.length>0?unlocked:getActiveTeachingCards();})()}
           onOpenDetail={(mon)=>setRaidJackDetailMon(mon)}
           onOpenTeachingDetail={(t,info)=>setRosterDetailTeaching({...t,detailStartLvl:info&&Number.isFinite(info.startLevel)?info.startLevel:null,detailNote:info&&info.note?info.note:''})}
-          onBack={()=>{setRaidJackDetailMon(null);setRosterDetailTeaching(null);setGameState('RAID_JACK');}} onStart={(args)=>{setRaidJackDetailMon(null);setRosterDetailTeaching(null);setRaidJackPrep(prev=>prev?{...prev,restore:args.restore}:prev);void startRaidJackFromPrep(args);}}/>
+          onBack={()=>{setRaidJackDetailMon(null);setRosterDetailTeaching(null);setGameState('RAID_JACK');}} onStart={(args)=>{setRaidJackDetailMon(null);setRosterDetailTeaching(null);setRaidJackPrep(prev=>prev?{...prev,restore:args.restore}:prev);return startRaidJackFromPrep(args);}}/>
           {raidJackDetailMon&&renderMonsterDetailModal({
             mon:raidJackDetailMon,
             masu:raidJackDetailMon.masuId?getMasuMon(raidJackDetailMon.masuId):null,
