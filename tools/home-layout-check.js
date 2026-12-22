@@ -89,15 +89,17 @@ async function checkCurrentHomeShape(page,label) {
     const raid=r('[data-home-raid-jack-title]')&&$('[data-home-raid-jack-title]').parentElement.getBoundingClientRect();
     const raidHit=raid?[...root.querySelectorAll('.mh-hr-header button,.mh-hr-board button,.mh-hr-news .mh-home-band-view')].filter(el=>{const q=el.getBoundingClientRect();return Math.min(q.right,raid.right)-Math.max(q.left,raid.left)>2&&Math.min(q.bottom,raid.bottom)-Math.max(q.top,raid.top)>2;}).map(el=>el.getAttribute('aria-label')||el.className):[];
     const shape=scene.width/scene.height;
+    const low=shape>1.2&&scene.height<=600;
     const expected=shape>1.2?'is-wide':shape>=.75?'is-square':'is-tall';
     return {
       covered,bandShort,raidHit,
       art:!!background&&background.naturalWidth>0&&picture.classList.contains(expected)&&style.objectFit==='cover'&&style.objectPosition==='50% 50%'&&Math.abs(img.width-scene.width)<=1&&Math.abs(img.height-scene.height)<=1,
       artDetail:[expected,background?.getAttribute('src'),style?.objectFit,style?.objectPosition],
       size:!!rhythm&&!!battle&&Math.abs(rhythm.bottom-battle.bottom)<=2&&Math.abs(rhythm.width-battle.width)<=2&&(!success||(success.width>=rhythm.width*1.2&&success.height>rhythm.height&&Math.abs(success.bottom-battle.bottom)<=2)),
-      left:!caseBox||(Math.abs(caseBox.left-rhythm.left)<=2&&(!card||(Math.abs(caseBox.left-card.left)<=1&&caseBox.bottom+3<=card.top)||(Math.abs(caseBox.top-card.top)<=1&&caseBox.right+3<=card.left))),
-      right:!!mission&&!!gift&&(mission.bottom+3<=gift.top||mission.right+3<=gift.left)&&[mission,gift].every(e=>e.top>=header.bottom-1&&e.left>(card||caseBox||rhythm).right),
-      before:!!rhythm&&!!gift&&Math.max(gift.bottom,mission.bottom,card?.bottom??caseBox?.bottom??0)<=rhythm.top+1,
+      // 横の低い画面は1列: 左に事件簿とカード(縦に2枚)・真ん中に遊びの入口・右にミッションとギフト(縦に2枚)。下端がそろう
+      left:low?(!caseBox||(caseBox.right+3<=rhythm.left&&(!card||(Math.abs(caseBox.left-card.left)<=1&&caseBox.bottom+3<=card.top&&Math.abs(card.bottom-rhythm.bottom)<=3)))):!caseBox||(Math.abs(caseBox.left-rhythm.left)<=2&&(!card||(Math.abs(caseBox.left-card.left)<=1&&caseBox.bottom+3<=card.top)||(Math.abs(caseBox.top-card.top)<=1&&caseBox.right+3<=card.left))),
+      right:low?!!mission&&!!gift&&mission.bottom+3<=gift.top&&mission.left>=(success||battle).right+3&&Math.abs(gift.bottom-rhythm.bottom)<=3&&mission.top>=header.bottom-1:!!mission&&!!gift&&(mission.bottom+3<=gift.top||mission.right+3<=gift.left)&&[mission,gift].every(e=>e.top>=header.bottom-1&&e.left>(card||caseBox||rhythm).right),
+      before:low||!!rhythm&&!!gift&&Math.max(gift.bottom,mission.bottom,card?.bottom??caseBox?.bottom??0)<=rhythm.top+1,
       footer:!!board&&!!nav&&board.bottom<=nav.top+1,
       touches:taps.length>=5&&taps.every(e=>e.height>=44&&e.width>=44&&e.left>=scene.left-1&&e.right<=scene.right+1)&&tabs.length===5&&tabs.every(t=>t.height>=44),
       caption:caption.length>=7&&caption.every(c=>c.inside&&c.font>=c.min), captions:caption.filter(c=>!c.inside||c.font<c.min).map(c=>`${c.text} ${c.font}`).join(' / '),

@@ -127,33 +127,50 @@ body:has(.mh-home-refresh) button[data-quick-anywhere][data-screen="HOME"] > spa
 @container(max-aspect-ratio:1) and (max-height:720px){.mh-home-refresh:has(.mh-hr-news>.mh-home-assistant) [data-home-raid-jack-wrap]{top:55%!important;transform:translate(-50%,-50%) scale(.72)!important}}
 @container(max-aspect-ratio:1) and (max-height:620px){.mh-home-refresh:has(.mh-hr-news>.mh-home-assistant) [data-home-raid-jack-wrap]{top:60%!important;transform:translate(-50%,-50%) scale(.68)!important}}
 @container(min-width:600px) and (max-aspect-ratio:1.2){.mh-home-refresh>*{--sg-large:138px;--sg-success:154px;--sg-small:70px}.mh-home-refresh .mh-hr-header{grid-template-columns:minmax(0,1fr) auto 64px 72px}.mh-home-refresh .mh-hr-news{max-width:440px}.mh-home-refresh .mh-hr-sign--small{width:140px}}
-/* 横: 左の広場をあけ、入口は右へ寄せる(横専用の組み直しは次の段) */
+/* 横の低い画面: 下の1列に「事件簿とカード | 入口3枚 | ミッションとギフト」を並べ、上の広場をまるごと空ける。台詞はイベントの帯の右隣 */
 @container(min-aspect-ratio:1.2) and (max-height:600px){
- .mh-home-refresh>*{--sg-large:92px;--sg-success:104px;--sg-small:46px}
+ .mh-home-refresh>*{--sg-large:104px;--sg-success:114px;--sg-small:54px;--hr-row:114px;--hr-band:min(284px,35cqw)}
  .mh-home-refresh .mh-hr-page{padding-left:var(--mh-sa-left,0px);padding-right:var(--mh-sa-right,0px)}
  .mh-home-refresh .mh-hr-header{min-height:52px}.mh-home-refresh .mh-hr-header .mh-home-player,.mh-home-refresh .mh-hr-tool,.mh-home-refresh .mh-hr-money{height:48px;min-height:48px}.mh-home-refresh .mh-hr-header .mh-home-avatar{width:40px;height:40px;flex-basis:40px}
- .mh-home-refresh .mh-hr-upper{width:min(36%,320px);grid-template-columns:minmax(0,1fr)}
- .mh-home-refresh .mh-hr-news{grid-column:1}
- .mh-home-refresh .mh-hr-ribbon{position:absolute;left:100%;top:0;margin:0 0 0 8px;flex-direction:row}
+ .mh-home-refresh .mh-hr-upper{grid-template-columns:minmax(0,1fr) 98px}
+ .mh-home-refresh .mh-hr-news{grid-template-columns:var(--hr-band) minmax(0,360px);gap:4px 10px;align-items:start}
+ .mh-home-refresh .mh-hr-news>.mh-home-band{grid-column:1;grid-row:1}
  .mh-home-refresh .mh-hr-news .mh-home-band-view{height:58px}
- .mh-home-refresh .mh-hr-board.mh-home-dock{position:absolute;right:calc(8px + var(--mh-sa-right,0px));bottom:0;width:min(520px,60%);margin:0 0 6px;padding:0;gap:8px var(--hr-gap)}
- .mh-home-refresh .mh-hr-stories{gap:6px}
- .mh-home-refresh .mh-hr-rewards{gap:8px}
- .mh-home-refresh .mh-hr-reward{height:45px;width:60px}.mh-home-refresh .mh-hr-reward img,.mh-home-refresh .mh-hr-reward[data-ready] img{width:25px;height:25px;margin:0}
- .mh-home-refresh .mh-hr-sign-name b{font-size:clamp(10.5px,1.7cqw,14px)}.mh-home-refresh .mh-home-success .mh-hr-sign-name b{font-size:clamp(13px,2cqw,17px)}.mh-home-refresh .mh-hr-board .mh-hr-sign--small .mh-hr-sign-name b{font-size:12px}
- .mh-home-refresh .mh-hr-sign-name .mh-hr-logo{font-size:21px!important}.mh-home-refresh .mh-home-success .mh-hr-sign-name .mh-hr-logo{font-size:24px!important}
- .mh-home-refresh .mh-home-masumon-layer{right:62%;left:8%;bottom:30%}
- .mh-home-refresh [data-home-raid-jack-wrap]{left:min(27%,240px)!important;top:62%!important;width:190px!important;transform:translate(-50%,-50%) scale(.74)!important}
- .mh-home-refresh:has(.mh-hr-news>.mh-home-assistant) [data-home-raid-jack-wrap]{left:calc(100% - min(260px,30%))!important;top:38%!important;transform:translate(-50%,-50%) scale(.76)!important}
+ .mh-home-refresh .mh-hr-news>.mh-home-assistant{grid-column:2;grid-row:1/3}
+ .mh-home-refresh .mh-hr-news:not(:has(>.mh-home-band))>.mh-home-assistant{grid-column:1/3;max-width:360px}
+ .mh-home-refresh .mh-hr-news>.mh-home-assistant-fold{grid-column:1;grid-row:2}
+ .mh-home-refresh .mh-hr-board.mh-home-dock{grid-template-columns:128px minmax(0,1fr) 64px!important;grid-template-rows:auto auto;align-items:end;margin:auto 8px 6px;padding:0;gap:6px 9px}
+ .mh-home-refresh .mh-hr-board .mh-home-nextstep{grid-column:1/-1;grid-row:1;width:min(420px,60%);justify-self:end}
+ .mh-home-refresh .mh-hr-board .mh-hr-stories.mh-hr-stories{grid-column:1;grid-row:2;gap:6px}
+ .mh-home-refresh .mh-hr-board .mh-hr-signs.mh-home-dock-top{grid-column:2;grid-row:2}
+ .mh-home-refresh .mh-hr-board .mh-hr-rewards.mh-hr-rewards{grid-column:3;grid-row:2;gap:6px;margin:0}
+ .mh-home-refresh .mh-hr-board:not(:has(.mh-hr-stories>*)) .mh-hr-signs.mh-home-dock-top{grid-column:1/3}
+ .mh-home-refresh .mh-hr-sign--small{width:100%}
+ .mh-home-refresh .mh-hr-reward{width:64px;height:54px}.mh-home-refresh .mh-hr-reward img{width:30px;height:30px}.mh-home-refresh .mh-hr-reward[data-ready] img{width:32px;height:32px;margin-top:-4px}
+ .mh-home-refresh .mh-hr-board .mh-hr-sign--small .mh-hr-sign-name b{font-size:13px}
+ .mh-home-refresh .mh-hr-sign-name .mh-hr-logo{font-size:23px!important}.mh-home-refresh .mh-home-success .mh-hr-sign-name .mh-hr-logo{font-size:27px!important}
+ .mh-home-refresh .mh-home-masumon-layer{left:4%;right:14%;bottom:44%}
+ .mh-home-refresh [data-home-raid-jack-wrap]{left:58%!important;top:calc((100% - 50px - var(--hr-row) + 48px)/2)!important;width:190px!important;transform:translate(-50%,-50%) scale(.86)!important}
+ .mh-home-refresh:has(.mh-hr-news>.mh-home-assistant) [data-home-raid-jack-wrap]{left:calc(12px + var(--hr-band)/2)!important;top:calc(100% - 50px - var(--hr-row) - 56px)!important;transform:translate(-50%,-50%) scale(.54)!important}
 }
 @container(min-aspect-ratio:1.2) and (max-height:350px){
- .mh-home-refresh .mh-hr-stories,.mh-home-refresh .mh-hr-rewards{display:flex;gap:4px}.mh-home-refresh .mh-hr-rewards{justify-content:flex-end}
- .mh-home-refresh .mh-hr-sign--small{width:calc(50% - 2px)}.mh-home-refresh .mh-hr-sign--small .mh-hr-sign-name b{font-size:11px!important}.mh-home-refresh .mh-hr-reward{width:54px}
- .mh-home-refresh [data-home-raid-jack-wrap]{display:none}
- /* 一番低い横でも、長い台詞が下のメニューまで伸びないように行を詰める(字は10pxのまま・全文を出す) */
- .mh-home-refresh .mh-hr-upper{width:38.5%}
- .mh-home-refresh .mh-home-assistant [data-bubble-text]{line-height:1.3!important;margin-right:-16px;text-wrap:wrap!important}
- .mh-home-refresh .mh-home-assistant [data-assistant-bubble]{gap:9px}
+ .mh-home-refresh>*{--sg-large:86px;--sg-success:94px;--sg-small:44px;--hr-row:94px;--hr-band:204px}
+ .mh-home-refresh .mh-hr-news>.mh-home-assistant-fold{grid-column:2;grid-row:1}
+ .mh-home-refresh .mh-home-band .mh-xmas-entry-title{font-size:12px!important}.mh-home-refresh .mh-home-band .mh-xmas-entry-sub{font-size:10px!important;letter-spacing:-.03em;padding-inline:5px!important}
+ .mh-home-refresh .mh-hr-board.mh-home-dock{grid-template-columns:104px minmax(0,1fr) 58px!important;gap:6px;position:absolute;left:0;right:0;bottom:0}
+ .mh-home-refresh .mh-hr-reward{width:58px;height:44px;font-size:10px}.mh-home-refresh .mh-hr-reward img,.mh-home-refresh .mh-hr-reward[data-ready] img{width:24px;height:24px;margin:0}
+ .mh-home-refresh .mh-hr-board .mh-hr-sign--small .mh-hr-sign-name b{font-size:11px}
+ .mh-home-refresh .mh-hr-sign-name .mh-hr-logo{font-size:19px!important}.mh-home-refresh .mh-home-success .mh-hr-sign-name .mh-hr-logo{font-size:22px!important}
+ .mh-home-refresh .mh-hr-sign--large{--sg-name:38px}.mh-home-refresh .mh-hr-signs>.mh-home-success{--sg-name:42px}
+ .mh-home-refresh [data-home-raid-jack-wrap]{left:56%!important;transform:translate(-50%,-50%) scale(.62)!important}
+ .mh-home-refresh:has(.mh-hr-news>.mh-home-assistant) [data-home-raid-jack-wrap]{display:none}
+ /* 一番低い横でも、長い台詞が入口まで伸びないように行を詰める(字は10pxのまま・全文を出す) */
+ .mh-home-refresh .mh-home-assistant [data-bubble-text]{line-height:1.2!important;margin-right:-18px;text-wrap:wrap!important}
+ .mh-home-refresh .mh-home-assistant [data-assistant-bubble]{gap:9px;align-items:flex-start}
+ .mh-home-refresh .mh-home-assistant [data-bubble-text]~span.absolute,.mh-home-refresh .mh-home-assistant [data-assistant-bubble]>:nth-child(2)>span.absolute{bottom:auto!important;top:14px!important}
+ .mh-home-refresh .mh-home-assistant [data-assistant-bubble]>:first-child{zoom:.84}.mh-home-refresh .mh-home-assistant [data-assistant-bubble]>:nth-child(2){padding-block:3px!important}
+ .mh-home-refresh .mh-home-assistant .mh-home-assistant-hide{top:42px!important;bottom:auto!important;left:0!important}
+ .mh-home-refresh .mh-home-assistant .mh-home-peer-mark{top:78px;left:7px;width:30px;height:30px;font-size:13px}
  .mh-home-refresh .mh-home-assistant [data-bubble-help-q]{width:26px;height:26px;font-size:12px}
 }
 @container(min-aspect-ratio:1.2) and (min-height:601px){.mh-home-refresh>*{--sg-large:138px;--sg-success:154px;--sg-small:66px}.mh-home-refresh .mh-hr-board.mh-home-dock{margin-inline:14px}.mh-home-refresh .mh-hr-upper{grid-template-columns:minmax(0,440px) 1fr}.mh-home-refresh .mh-hr-ribbon{justify-self:end}.mh-home-refresh .mh-hr-header{grid-template-columns:minmax(0,1fr) auto 72px 80px}.mh-home-refresh .mh-hr-sign--small{width:140px}}
