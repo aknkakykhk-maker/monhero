@@ -16,6 +16,7 @@ const ART = path.join(ROOT, 'monster-hero/images/fx/battle/boss'), arts = fs.rea
 const artOf = arts.map((f) => { const b = fs.readFileSync(path.join(DIR, 'boss-art', f)); fs.writeFileSync(path.join(ART, f), b); return `  '${f.slice(0, -5)}': 'images/fx/battle/boss/${f}?v=${crypto.createHash('md5').update(b).digest('hex').slice(0, 12)}',`; });
 // 軽い描き方で始める時は手前の面(WebGL)を作らず、途中で替わった時は手放す(メモリ)
 cut = swap(cut, 'this.B = this.gl(mk(document.createElement(\'canvas\'), true), o.boss ? .7 : .6, c, tt);', 'const bc = mk(document.createElement(\'canvas\'), true); if (!o.eco && !FXExCut.weak) this.B = this.gl(bc, o.boss ? .7 : .6, c, tt);', '手前の面');
+cut = swap(cut, 'mk(cut(1440))', 'mk(cut(o.eco || FXExCut.weak ? 960 : 1440))', '細かい体の大きさ'); // 軽い描き方の端末では、重ねる体の絵を小さめに持つ
 cut = swap(cut, 'c.height = Math.round(this.H * .6); }', 'c.height = Math.round(this.H * .6); if (this.B) { const e = this.B.g.getExtension(\'WEBGL_lose_context\'); if (e) e.loseContext(); this.B.g.canvas.width = this.B.g.canvas.height = 1; this.B = null; } }', '軽い描き方への切り替え');
 cut = cut.replace(/([^.\w])getComputedStyle\(/g, '$1window.getComputedStyle(');
 need(!/window\.(?!getComputedStyle)/.test(shows + cut), '見本の置き場所(window.)に頼る行が残っています');
