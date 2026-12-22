@@ -291,8 +291,8 @@ const RewardFxHappy = ({ sheet, onClose }) => {
   const ref = useRef(null);
   useEffect(() => {
     if (ref.current) ref.current.focus({ preventScroll: true });
-    // 動きを減らす設定では、happy は数字が替わった所から(lifeBond は頭に山があるので、いつも頭から)
-    const quiet = sheet.inLife && (sheet.kind === 'bond' || sheet.kind === 'friend') ? rewardFxSe('lifeBond', 0, true) : rewardFxSe('happy', rewardFxStill() ? 600 : 0, true);
+    // 動きを減らす設定では、happy は音の山の所から(happy 0.6秒・lifeBond 0.36秒)
+    const quiet = sheet.inLife && (sheet.kind === 'bond' || sheet.kind === 'friend') ? rewardFxSe('lifeBond', rewardFxStill() ? 360 : 0, true) : rewardFxSe('happy', rewardFxStill() ? 600 : 0, true);
     // 新しく開いた物があるときは、読み終わって押すまで待つ。無いときは3秒でひとりでに閉じる
     const b = gains.length ? 0 : setTimeout(() => setBye(true), 3000);
     return () => { quiet(); clearTimeout(b); };
