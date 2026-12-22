@@ -232,7 +232,7 @@ check('再生は敵のライフを最大値まででとどめる',
   has('hp:Math.min(Number(prev.maxHp)||0,Math.max(0,Number(prev.hp)||0)+healed)'));
 check('攻撃力アップの重ねがけはWAVEごとに数え直す', has('tacticsRoarStacksRef.current=0'));
 check('SCANも新モードの行動表を見る（難易度つき）',
-  has('definitions:enemyActionDefinitionsFor(runMode,scanEnemy?.id,scanEnemy?.difficulty,scanEnemy?.actionCount)'));
+  has('definitions:enemyActionDefinitionsFor(waveScanPreview?waveScanPreview.mode:runMode,scanEnemy?.id,scanEnemy?.difficulty,scanEnemy?.actionCount)'));
 check('SCANは新モードの技を敵ごとの技名で並べる', has('const actionName=enemyActionDisplayName(scanEnemy,action);'));
 
 // --- 咆哮の効き目を画面へ出す(2026-09-20 ユーザー指摘「咆哮の効果が分からない」) ---

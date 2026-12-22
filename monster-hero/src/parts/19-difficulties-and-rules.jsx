@@ -873,6 +873,31 @@ const extremeEnemyStatAdjust = (difficultyId,enemyKey=null) => {
   const own=enemyKey&&rule.byEnemy?rule.byEnemy[enemyKey]:null;
   return {lifeRate:num(rule.lifeRate)*num(own?.lifeRate),atkRate:num(rule.atkRate)*num(own?.atkRate)};
 };
+// 上の2つ(ライフ・攻撃力の上乗せ、シールド)を、作ったばかりの敵へ入れる。実戦(spawnEnemy)と難易度えらびの「全WAVE詳細」が同じ部品を通る。
+// どちらも渡した敵を書き換えて返す。上乗せ・シールドを持たない難易度(null を含む)では何も変わらない
+const applyExtremeEnemyAdjust = (enemy,difficultyId) => {
+  const adjust=extremeEnemyStatAdjust(difficultyId,enemy.id);
+  if (adjust.lifeRate!==1||adjust.atkRate!==1) {
+    enemy.maxHp=Math.floor(enemy.maxHp*adjust.lifeRate); enemy.hp=enemy.maxHp;
+    enemy.atk=Math.floor(enemy.atk*adjust.atkRate);
+  }
+  return enemy;
+};
+const applyExtremeEnemyShield = (enemy,difficultyId,waveNumber) => {
+  const plan=extremeShieldLayerPlan(difficultyId,waveNumber,enemy.maxHp,extremeDifficultySetting(difficultyId)?.power);
+  if (plan) {
+    enemy.maxHp=Math.max(1,Math.floor(enemy.maxHp*plan.bodyRate)); enemy.hp=enemy.maxHp;
+    enemy.shell=plan.layers[0]; enemy.maxShell=plan.layers[0];
+    enemy.shellLayers=plan.layers.slice(1); enemy.shellLayerMaxes=plan.layers;
+    enemy.shellLayerTotal=plan.layers.length; enemy.shellBroken=0; enemy.shellBreakSeq=0;
+    enemy.layerAtkBase=enemy.atk; enemy.layerAtkGain=plan.atkGain; enemy.shellBoss=plan.boss;
+  } else {
+    const shell=extremeEnemyShellAmount(enemy.maxHp,difficultyId,waveNumber);
+    if (shell>0) { enemy.shell=shell; enemy.maxShell=shell; }
+  }
+  return enemy;
+};
+const applyExtremeEnemyRules = (enemy,difficultyId,waveNumber) => applyExtremeEnemyShield(applyExtremeEnemyAdjust(enemy,difficultyId),difficultyId,waveNumber);
 // 不死(死者の再起)。倒したWAVEごとに何回まで起き上がるかを持つ難易度だけが対象で、
 // 持たない難易度ではnullが返り、撃破処理はこれまでどおり一度で確定する。
 const extremeRevivalRule = (difficultyId) => {
