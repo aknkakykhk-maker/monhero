@@ -11,7 +11,8 @@
 //   5. サビ: 表の区間でだけ光るか / 曲の終わり: どの段も描けて、あふれないか
 //   6. 見比べの保存が無い・壊れているときは、公開の印のとおりか。公開の印は社長の合図まで切か
 //   7. 筆が、自分の入り口(位置・色・濃さ)を開けて描き、前の描き手へ戻すか。入り口の番号が、ほかの描き手と重ならないか
-//   8. ノーツを隠さないための決まり: サビの光が道の中(縁から内側)を塗らないか
+//   8. 演出量「最小」で控えめになるか(形と、フリックの炎は残る)。「標準」以上では減らないか
+//   9. ノーツを隠さないための決まり: サビの光が道の中(縁から内側)を塗らないか
 'use strict';
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const P = path.join(__dirname, '../../monster-hero/src/parts'), COMMON = fs.readFileSync(path.join(__dirname, 'song-files/common.txt'), 'utf8');
@@ -53,6 +54,15 @@ for (const [view, W, H] of VIEWS) for (const [kind, o] of Object.entries(KINDS))
 }
 { const names = ['タップ', '長押しの終わり', 'フリック上', '空中', 'モンスター'], show = names.filter(k => k !== '長押しの終わり'), same = show.filter((k, i) => show.findIndex(q => shape[q] === shape[k]) !== i); same.length ? ng(`形の組が同じ種類がある: ${same.join('・')}`) : ok('種類ごとに、使う形の組が違う(長押しの終わりは、タップより高い柱と種類の色)');
   for (const k of ['タップ', '長押しの終わり', '空中']) { const v = JUDGE.slice(0, 5).map(([j, p]) => amount[k + j + p]); if (!(v[0] > v[1] && v[1] > v[2] && v[2] > v[3] && v[3] > v[4])) ng(`${k}: 判定が良いほど光が多い順になっていない(${v.map(x => x.toFixed(0)).join(' > ')})`); } if (!bad) ok('判定が良いほど、光が多い'); }
+{ // 控えめな形(演出量「最小」): どの種類も、ふつうの形より光がはっきり少ない。形は残す(フリックの炎も出る。2026-11-02 社長「最小でもフリックの炎を出して」)
+  const sum = (o, full) => { const r = penFor('控えめな形'), L = X.rhythmCreateHitLight(r.pen); let tongues = 0; const f = r.pen.tongue; r.pen.tongue = (...a) => { tongues++; return f(...a); }; sized(L, 390, 844, full); L.push({ center: .4, width: .16, judgment: o.big ? '' : 'MARVELOUS', precise: true, ...o }, 0, false, 'far'); for (let t = 16; t < 700; t += 16.7) { sized(L, 390, 844, full); L.draw(t); r.pen.flush(); } return { light: r.light, tongues }; };
+  const weak = []; for (const [name, o] of Object.entries(KINDS)) { const a = sum(o, true), b = sum(o, false); if (!(b.light > 0 && b.light < a.light * .6)) ng(`控えめな形の光が多すぎる・無い: ${name}(ふつう ${a.light.toFixed(0)}・控えめ ${b.light.toFixed(0)})`); else weak.push(b.light / a.light); if (o.flick && !o.sky && !(b.tongues > 0)) ng(`控えめな形で、フリックの炎が出ない: ${name}`); }
+  if (weak.length === Object.keys(KINDS).length) ok(`控えめな形(演出量「最小」)の光は、ふつうの形の ${Math.round(Math.min(...weak) * 100)}〜${Math.round(Math.max(...weak) * 100)}%。フリックの炎は残る`);
+  const S = fs.readFileSync(path.join(P, '13-bgm-and-rhythm-settings.jsx'), 'utf8'), cut = (head, end) => { const i = S.indexOf(head); if (i < 0) throw new Error(`設定の部品に ${head} が無い`); return S.slice(i, S.indexOf(end, i) + end.length); }, box = vm.createContext({});
+  vm.runInContext("const DEFAULT_RHYTHM_SETTINGS={effectAmount:'LIGHT'};" + ['const RHYTHM_EFFECT_LEVELS =', 'const rhythmFxPick =', 'const rhythmFxLight =', 'const rhythmFxOn ='].map(h => cut(h, ';\n')).join('') + cut('const rhythmTapLightOnly =', ')));\n') + cut('const rhythmFxLevel =', '\n};\n') + cut('const rhythmFxRenderOptions =', '\n};\n') + 'this.f=rhythmFxRenderOptions;', box);
+  const want = [['最大', { effectAmount: 'NORMAL' }, false], ['多め', { effectAmount: 'LOW' }, false], ['標準', { effectAmount: 'LIGHT' }, false], ['最小', { effectAmount: 'MINIMAL' }, true], ['軽量でいつも出す', { effectAmount: 'LIGHT', lightweightMode: true, tapLight: 'ALWAYS' }, true], ['最小で大きさを自分で「大」', { effectAmount: 'MINIMAL', fx: { burst: 'L' } }, false]], wrong = want.filter(([, s, v]) => box.f(s).hitSoft !== v).map(([n]) => n);
+  wrong.length ? ng(`控えめにする段がおかしい: ${wrong.join('・')}`) : ok('控えめになるのは「最小」と、軽量モードで「いつも出す」のときだけ(大きさを自分で選んだら、そのとおり)');
+  /lightOptions\.full=!hitSoft;/.test(COMMON) && /hitSoft=options\.hitSoft===true;/.test(COMMON) ? ok('描き手が、控えめにする印を受け取っている') : ng('描き手が、控えめにする印(hitSoft)を受け取っていない'); }
 { // 筆の入り口(位置・色・濃さ)は、ほかの描き手が使わない 5〜7 番に置いて、開けたままにする(閉じていたり重なっていたりすると、光かノーツが丸ごと消える。2026-12-23 に早見で起きた)
   const r = penFor('入り口'), L = X.rhythmCreateHitLight(r.pen), made = r.opened; sized(L, 390, 844);
   for (let i = 0; i < 2; i++) { L.push({ center: .4, width: .16, judgment: 'MARVELOUS', precise: true }, 0, false, 'far'); L.draw(50); r.pen.flush(); if (r.back) { r.back(); r.back = null; } else ng('筆が、前の描き手へ戻す手順を渡していない'); }

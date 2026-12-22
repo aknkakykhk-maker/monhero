@@ -52,7 +52,7 @@ const rhythmCreateSceneLight=pen=>{
   // 拍に合わせた明るさ(拍の頭で1・すぐ下がる)。速い曲では2拍に1回
   const pulse=s=>{const n=((s.beat%s.bar)+s.bar)%s.bar,p=s.beatMs<400?(n%2+s.at)/2:s.at;return Math.exp(-p*(s.beatMs<400?5:3.4));};
   return {
-    // size.edges … 道の左の縁の奥 x・y、手前 x・y、右の縁の奥 x・y、手前 x・y。still … 動く粒を出さない(動きを減らす設定・演出「少なめ」)
+    // size.edges … 道の左の縁の奥 x・y、手前 x・y、右の縁の奥 x・y、手前 x・y。still … 動く粒を出さない(端末の「動きを減らす」設定)
     draw(s,t,size,still){
       const E=size.edges;W=size.W;H=size.H;line=size.line;k=size.k;l1=(E[2]-E[0])/((E[3]-E[1])||1);l0=E[0]-l1*E[1];r1=(E[6]-E[4])/((E[7]-E[5])||1);r0=E[4]-r1*E[5];const g=s.level;
       if(s.phase==='pre'){// 直前: 光の粒が、道の外から判定線の両はしへ集まる

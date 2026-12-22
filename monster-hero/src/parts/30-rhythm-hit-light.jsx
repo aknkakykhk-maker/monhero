@@ -17,10 +17,14 @@ const RHYTHM_PRESS_LIGHT=Object.freeze({far:[[0,.06],[.42,.13],[.6,.27]],near:[[
 // 派手さ(2026-12-23 社長が2段の見本から「もっと派手」に決めた。形は前の光と同じで、ここの数字だけが強さを決める)
 //   tall 柱の高さ(前の光の何倍) / up 柱の明るさ / heat 白い勢いが続く長さ(柱が消えるまでの割合) / flash 根元の光の大きさ / flare 叩いた瞬間に線を走る光の長さ(ノーツの幅の何倍)
 //   sparks 火花の数 / stars きらめきの数 / far 火花の飛ぶ広さ / life 火花の長さ(ms) / size 火花と輪の太さ / flames 炎の舌の数 / held 押している間に散る火花の数
-const RHYTHM_HIT_POWER=Object.freeze({tall:1.95,up:1.3,heat:.62,flash:2,flare:2,sparks:18,stars:12,far:2,life:580,size:2,flames:18,held:15});
+// soft … 演出量「最小」(と、軽量モードで「押したときの光」をいつも出すとき)の控えめな形。「最小」でも光と炎は出す決め(2026-11-02 社長)なので、形は同じまま、強さを前の光くらいに下げる
+const RHYTHM_HIT_POWER=Object.freeze({
+  full:Object.freeze({tall:1.95,up:1.3,heat:.62,flash:2,flare:2,sparks:18,stars:12,far:2,life:580,size:2,flames:18,held:15}),
+  soft:Object.freeze({tall:1.15,up:1,heat:.38,flash:1,flare:.6,sparks:5,stars:0,far:1.05,life:400,size:1.1,flames:9,held:0}),
+});
 
 const rhythmCreateHitLight=pen=>{
-  const P=RHYTHM_HIT_POWER;
+  let P=RHYTHM_HIT_POWER.full;
   const TAU=Math.PI*2,POOL=16,out=u=>1-(1-u)*(1-u)*(1-u),clamp=v=>v<0?0:v>1?1:v,mix=(a,b,u)=>a+(b-a)*u;
   // 種類の色は、選んでいるノーツの色の組(RHYTHM_NOTE_COLORS)にそろえる。判定の色は判定の字の色
   const noteInk=(kind,a,b)=>{const c=typeof RHYTHM_NOTE_COLORS!=='undefined'&&RHYTHM_NOTE_COLORS[kind];return rhythmLightInk(c&&/^#[0-9a-f]{6}$/i.test(c.mid)?c.mid:a,c&&/^#[0-9a-f]{6}$/i.test(c.lo)?c.lo:b);};
@@ -112,10 +116,10 @@ const rhythmCreateHitLight=pen=>{
       if(p<.3){const b=1-p/.3;pen.ink(INK.WHITE);pen.dot(0,x,y-4*k,wide*.85,24*k*(.7+.3*b),b);pen.ink(ink);}
       if(full)for(let i=0;i<8;i++){const v0=.05+.09*i,s=i%2?1:-1,l=len*(.2-.012*i),px=x+sa*len*v0,py=y-ca*len*v0,an=tilt+s*(.42-.02*i),q=wide*.3*s;pen.beam(1,px+ca*q*.4,py+sa*q*.4,2.4*k*(1-v0),px+ca*q+Math.sin(an)*l,py+sa*q-Math.cos(an)*l,.4,g*.75,0);}
     }
-    const list=h.wisps||(h.wisps=rhythmFlickWisps(h.seed,P.flames)),n=!full?8:busy>2?9:list.length;
+    const list=h.wisps||(h.wisps=rhythmFlickWisps(h.seed,P.flames)),n=busy>2?Math.min(9,list.length):list.length;
     for(let j=0;j<n;j++){const q=list[j],u=(t-q.delay)/q.life;if(!(u>0&&u<1))continue;
       const e=1-(1-u)*(1-u),ang=tilt+(q.angle+q.curl*u)*Math.PI/180,ca=Math.cos(ang),sa=Math.sin(ang),d=q.dist*line*e,wob=Math.sin(u*TAU*1.1+q.phase)*7*u,px=x+q.x0*w+sa*d+ca*wob,py=y+2-ca*d+sa*wob,len=q.len*(.6+.95*e),wid=q.wid*(1-.5*u)*.42*P.size,g=u<.1?u/.1:(1-u)*(1.04-.1*u),b0=Math.sin(q.phase+u*5),bm=Math.sin(1.3+q.phase+u*5),be=Math.sin(2.6+q.phase+u*5),b2=2*(b0+be)-4*bm,b1=be-b0-b2;
-      pen.tongue(px,py,sa,ca,len,wid,b0,b1,b2,q.curl*.012,g,full&&busy<4);}
+      pen.tongue(px,py,sa,ca,len,wid,b0,b1,b2,q.curl*.012,g,busy<4);}
     for(let i=0;i<(full&&busy<3?12:6);i++){const q=list[i%list.length],u=(t-q.delay*.5)/(q.life*.95);if(!(u>0&&u<1))continue;const ang=tilt+(q.angle*1.6+(i%2?12:-12))*Math.PI/180,ca=Math.cos(ang),sa=Math.sin(ang),d=(q.dist+.27)*line*(1-(1-u)*(1-u)),px=x+q.x0*w*.6+sa*d,py=y-ca*d+u*u*28;
       pen.needle(px,py,sa,-ca,(5+15*(1-u))*k,(1.5+(i%3)*.4)*k*(1-.4*u),Math.min(1,(1-u)*1.3));}
   };
@@ -167,7 +171,7 @@ const rhythmCreateHitLight=pen=>{
   const PV=[0,.1,.26,.5,.76,1],PG=[1,.86,.6,.32,.12,0];
   return {
     // このコマの大きさ。lineY … 判定線の高さ / airPx … 空中の線までの高さ / scale … 弾ける光の大きさの設定 / roadAt … 道の形を返す関数 / tilt … 視点の奥行き
-    size(w,h,lineY,airPx,laneW,scale,tilt,roadAt,options){W=w;H=h;line=lineY;air=airPx;k=Math.max(.62,Math.min(1.7,Math.min(laneW/52.8,h/430)));big=scale;depth=tilt;road=roadAt;still=options.still;full=options.full;},
+    size(w,h,lineY,airPx,laneW,scale,tilt,roadAt,options){W=w;H=h;line=lineY;air=airPx;k=Math.max(.62,Math.min(1.7,Math.min(laneW/52.8,h/430)));big=scale;depth=tilt;road=roadAt;still=options.still;full=options.full;P=full?RHYTHM_HIT_POWER.full:RHYTHM_HIT_POWER.soft;},
     // hit … rhythmSpawnHitEffect が渡す形 + tone(ノーツの種類)。lite … 演出量「最小」・軽量モード(空中の柱だけ)
     push(hit,start,lite,far){
       const h=hits[next];next=(next+1)%POOL;
@@ -186,13 +190,13 @@ const rhythmCreateHitLight=pen=>{
     trace(pts,n,tone,g,t){if(n<2)return;pen.ink(INK[tone]||INK.HOLD);pen.begin(4);const y0=pts[1],far=Math.max(1,y0-pts[(n-1)*3+1]),pul=.93+.07*Math.sin(t/90);for(let i=0;i<n;i++){const o=i*3,hw=pts[o+2]*.46,u=clamp((y0-pts[o+1])/far);pen.row(pts[o]-hw,pts[o+1],pts[o]+hw,pts[o+1],g*pul*(1-u)*(1-.35*u));}
       // 前からの3本の白い筋。まん中は太く、左右は細く。手前ほど白く熱く、奥へ細く消える
       pen.ink(INK.WHITE);for(let s=-1;s<2;s++){pen.begin(s?1:9);for(let i=0;i<n;i++){const o=i*3,u=clamp((y0-pts[o+1])/far*(s?1.35:1.15)),w=pts[o+2],cx=pts[o]+s*w*.33,hw=s?w*(.1-.045*u):w*(.25-.13*u);pen.row(cx-hw,pts[o+1],cx+hw,pts[o+1],Math.min(1,g*pul*1.06)*(1-u*u));if(u>=1)break;}}},
-    // 線の上から立つ柱。(tx,ty) … 柱の先(道の奥へ向く) / charge … 溜め具合 0〜1
-    hold(x,y,w,tx,ty,tone,g,charge,t){
+    // 線の上から立つ柱。(tx,ty) … 柱の先(道の奥へ向く) / charge … 溜め具合 0〜1 / calm … 控えめな形(軽量モード。玉を小さくして、火花を出さない)
+    hold(x,y,w,tx,ty,tone,g,charge,t,calm=false){
       const ink=INK[tone]||INK.HOLD,pul=.5-.5*Math.cos(t/140),a=g*(.66+.22*charge+.12*pul),hw=w*.6;pen.ink(ink);pen.begin(5);
       for(let i=0;i<6;i++){const v=PV[i],px=x+(tx-x)*v,py=y+(ty-y)*v,q=hw*(1-.62*v)*(1+.05*Math.sin(t/70+v*7));pen.row(px-q,py,px+q,py,a*PG[i]);}
       // 足もとの白い玉と、種類の色のにじみ・左右へ伸びる光。大きさは画面で決め、幅の広いノーツでも広がりすぎない。フリックを払う前(soft)は、にじみだけ
-      const soft=TILT[tone]!==undefined,rx=(w*.55+(soft?30:62)*k)*(1+.1*pul)*(.8+.2*P.size),ry=(soft?44:80)*k*(1+.08*pul)*(.8+.2*P.size);pen.dot(2,x,y,rx,ry,g*(soft?.6:.82+.18*pul));pen.ink(INK.WHITE);if(!soft){pen.dot(9,x,y+2*k,(w*.5+8*k)*(1+.07*pul),Math.min(46*k,Math.max(23*k,w*.52)),g);pen.dot(2,x,y,rx*.82,ry*.82,g*(.72+.2*pul));}pen.lens(0,x,y,w*(1.02+.1*pul),5.5*k,1,0,g*.9);
-      if(!full||still)return;
+      const soft=TILT[tone]!==undefined,z=calm?.62:.8+.2*P.size,rx=(w*.55+(soft?30:62)*k)*(1+.1*pul)*z,ry=(soft?44:80)*k*(1+.08*pul)*z;pen.dot(2,x,y,rx,ry,g*(soft?.6:.82+.18*pul));pen.ink(INK.WHITE);if(!soft){pen.dot(9,x,y+2*k,(w*.5+8*k)*(1+.07*pul),Math.min(46*k,Math.max(23*k,w*.52)),g);pen.dot(2,x,y,rx*.82,ry*.82,g*(.72+.2*pul));}pen.lens(0,x,y,w*(1.02+.1*pul),5.5*k,1,0,g*.9);
+      if(!full||still||calm)return;
       // 押している間、指の所から火花が散り続ける(払う前のフリックでは出さない)
       if(!soft)for(let i=0,n=P.held,R=(58*k+w*.3)*P.far;i<n;i++){const c=t/(270+i*17)+i*.37,q=Math.floor(c),u=c-q,w1=1-u,r=Math.sin(q*12.9898+i*78.233)*.5+.5,r2=Math.sin(q*39.425+i*11.135)*.5+.5,b=(r-.5)*2.7,sa=Math.sin(b)*1.2,ca=Math.cos(b),s=R*(.45+.55*r2),d=s*(1-w1*w1*w1)+w*.12,v=s*3*w1*w1,vx=sa*v,vy=2*R*.3*u-ca*v,l=Math.sqrt(vx*vx+vy*vy)||1;
         pen.ink(i%2?ink:INK.WHITE);pen.needle(x+sa*d,y-ca*d+R*.3*u*u,vx/l,vy/l,(11+24*w1*w1)*k*(.4+.6*P.size),(1.6+r2)*k*P.size*(1-.45*u),g*Math.min(1,w1*2.3),i%2?11:1);}
