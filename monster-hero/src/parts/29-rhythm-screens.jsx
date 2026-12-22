@@ -1339,15 +1339,17 @@ const RHYTHM_DIFFICULTY_TONE=Object.freeze({
 });
 const rhythmDifficultyTone=id=>RHYTHM_DIFFICULTY_TONE[id]||RHYTHM_DIFFICULTY_TONE.EASY;
 // SINGULARITY の札(2026-12-22 社長「この形でよい」)。6枚の下に、横いっぱいの1段(曲えらび・鑑賞・部屋の3か所で同じ物)。
-// 見た目は薄い板(縦36px・小さい縦と横32px・低い横24px)のまま、押す範囲だけ44pxに広げる(::after。板の形で切り抜くのは ::before だけにする)
+// 見た目は薄い板(縦36px・小さい縦と横32px・低い横24px)のまま、押す範囲だけ44pxに広げる(::after。板の形で切り抜くのは ::before だけにする)。
+// 下は「決定」の段に隠れるので、下に間を取る(--sg-gap)。上へ広げるのは4pxまで(上の6枚との間のぶん)。24pxの低い札だけは7px広げる(--sg-up。曲えらびで間を足すと、6枚が1段小さい並びに変わるため)。
+// すき間が2pxしかない鑑賞の窓では、札の上にも間を取る(--sg-top)
 const RHYTHM_SINGULARITY_PLATE_CSS=(()=>{
   const P='.mh-sg-plate'.repeat(6),ring=(hole,rim,gold,violet,far)=>`radial-gradient(ellipse 47% 150% at 50% 50%,${hole} 0 61%,${rim} 66%,${gold} 71%,${violet} 83%,${far})`;
   const cut='polygon(9px 0,calc(100% - 9px) 0,100% 9px,100% calc(100% - 9px),calc(100% - 9px) 100%,9px 100%,0 calc(100% - 9px),0 9px)';
-  return `${P}{--sg-h:36px;position:relative;display:flex!important;flex:1 0 100%!important;grid-column:1/-1!important;flex-direction:row!important;align-items:center!important;justify-content:center!important;gap:12px!important;height:var(--sg-h)!important;min-height:0!important;margin:0!important;padding:0 8px!important;border:0!important;background:none!important;box-shadow:none!important;color:#fff!important;isolation:isolate;overflow:visible!important;font-weight:900;line-height:1}
-@media (max-width:359px){${P}{--sg-h:32px}}@media (max-height:340px){${P}{--sg-h:24px}}${P}[data-sg-size=wide]{--sg-h:32px}${P}[data-sg-size=low]{--sg-h:24px}
+  return `${P}{--sg-h:36px;--sg-up:4px;--sg-gap:0px;--sg-top:0px;position:relative;display:flex!important;flex:1 0 100%!important;grid-column:1/-1!important;flex-direction:row!important;align-items:center!important;justify-content:center!important;gap:12px!important;height:var(--sg-h)!important;min-height:0!important;margin:var(--sg-top) 0 var(--sg-gap)!important;padding:0 8px!important;border:0!important;background:none!important;box-shadow:none!important;color:#fff!important;isolation:isolate;overflow:visible!important;font-weight:900;line-height:1}
+@media (max-width:359px){${P}{--sg-h:32px;--sg-gap:4px}}@media (max-height:340px){${P}{--sg-h:24px;--sg-up:7px;--sg-gap:8px}}${P}[data-sg-size=wide]{--sg-h:32px;--sg-up:4px;--sg-gap:4px}${P}[data-sg-size=low]{--sg-h:24px;--sg-up:7px;--sg-gap:8px}${P}[data-rhythm-listen-diff]{--sg-top:calc(var(--sg-up) - 2px)}
 ${P}::before{content:""!important;position:absolute;inset:0;z-index:-1;opacity:1!important;border:0!important;border-radius:0!important;transform:none!important;filter:none!important;mask:none!important;-webkit-mask:none!important;clip-path:${cut}!important;background:${ring('#04020c','#fff3d2','#d8b35c','#4a3780','#120c26')}!important;box-shadow:inset 0 0 0 1px #7c69b0,inset 0 -3px 0 #d8b35c!important}
 ${P}[aria-pressed=true]::before{inset:-2px 0!important;background:${ring('#000','#fffdf4','#ffd98a','#9a78e6','#2a1a5c')}!important;box-shadow:inset 0 0 0 2px #fde047,inset 0 -3px 0 #ffcf5a!important}
-${P}::after{content:""!important;display:block!important;position:absolute!important;inset:calc((var(--sg-h) - 44px)/2) 0!important;z-index:1;pointer-events:auto!important;width:auto!important;height:auto!important;border:0!important;background:none!important;box-shadow:none!important;transform:none!important;animation:none!important;opacity:1!important}
+${P}::after{content:""!important;display:block!important;position:absolute!important;inset:calc(var(--sg-up)*-1) 0 calc(var(--sg-h) + var(--sg-up) - 44px)!important;z-index:1;pointer-events:auto!important;width:auto!important;height:auto!important;border:0!important;background:none!important;box-shadow:none!important;transform:none!important;animation:none!important;opacity:1!important}
 ${P}:active:not(:disabled)::before{transform:translateY(1px)!important}${P}:disabled::before{filter:saturate(.1) brightness(.62)!important}
 ${P}>:is(b,span){color:#fff!important;transform:none!important;text-shadow:0 0 7px #ffdf9acc,0 1px 2px #000!important;white-space:nowrap}${P}:disabled>:is(b,span){color:#b9b3c9!important;text-shadow:0 1px 2px #000!important}
 ${P}>b{font-size:20px!important;line-height:1!important}${P}>span{font-size:13px!important;line-height:1!important;letter-spacing:.24em!important;margin-right:-.24em}${P}>[data-sg-lock]{font-size:11px!important;letter-spacing:0!important;margin:0}
@@ -1930,7 +1932,7 @@ const RhythmSongSelect=({songs,difficulties,bestRecords,onPlay,notice=null,notic
   const chart=song&&difficulty?song.difficulties[difficulty.id]:null;
   // SINGULARITY の視点の動きは、選んだ時に先に読んでおく(始める時に待たせない)
   const singularityPicked=!!difficulty&&difficulty.id==='SINGULARITY';
-  useEffect(()=>{if(singularityPicked&&typeof mhSingularityLoad==='function')mhSingularityLoad();},[singularityPicked]);
+  useEffect(()=>{if(singularityPicked&&typeof mhSingularityLoad==='function')mhSingularityLoad(true);},[singularityPicked]);
   // 曲名の下の行に出す BPM(2026-11-22 r1119-094。横の「曲の情報」の帯から移した)。拍の目盛りが無い曲は出さない
   const detailBpm=(()=>{const grid=song&&typeof rhythmSongBeatGrid==='function'?rhythmSongBeatGrid(song.songId):null;
     return grid&&Number.isFinite(grid.beatMs)&&grid.beatMs>0?Math.round(60000/grid.beatMs):0;})();

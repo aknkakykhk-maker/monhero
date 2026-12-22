@@ -5076,6 +5076,8 @@ function RhythmMultiScreenBody({ profile, songs, difficultiesOf, difficultyList,
   const isHost = !!view && view.hostId === view.selfId;
   const room = view ? view.room : null;
   const myDiffId = me && me.diff ? me.diff : defaultDiff;
+  // SINGULARITY の視点の動きは、選んだ時に先に読んでおく(始まる時に、ほかの人を待たせない)
+  React.useEffect(() => { if (myDiffId === 'SINGULARITY' && typeof mhSingularityLoad === 'function') mhSingularityLoad(true); }, [myDiffId]);
   // 抽選された曲で、自分が遊べる難易度(ソロと同じく、鍵の掛かった難易度は選べない)
   const drawnSong = room && room.songId ? songById(room.songId) : null;
   const drawnDiffs = drawnSong ? difficultiesOf(drawnSong) : [];

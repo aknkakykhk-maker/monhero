@@ -104,4 +104,16 @@ const common=read('tools/mode/song-files/common.txt'),loader=read('tools/mode/so
 ok('判定線の高さは、道を動かす前の場所で測る',/closest\?\.\('\[data-eclipse-rig\]'\)\?\._still/.test(common)&&/b\._still=still/.test(read('tools/mode/singularity/runtime.js')));
 ok('「もう1度プレイ」で演奏の場所が新しくなっても、道の箱を入れ直す',/rigs\[0\]\.parentNode!==area\)area\.append\(\.\.\.rigs\);\}\);/.test(play));
 ok('動きを読めない時は、動かないまま始めずに「戻る」へ返す',/throw mhSingularity\.error/.test(loader)&&/retryChart/.test(loader.slice(loader.indexOf('mhSingularityLoad'))));
+// 先読みの失敗は残さない: 選んだ時に電波が無くても、始める時に取り直す(本物の読みこみの作りを、にせの画面で動かす)
+{const start=loader.indexOf('const mhSingularityFile'),src=loader.slice(start,loader.indexOf('// 起動時にノーツから',start)),scripts=[],box={made:null,ready:null,error:null};
+  const doc={createElement:()=>({remove(){}}),head:{appendChild:x=>scripts.push(x)}};
+  const {load,view}=new Function('mhSingularity','mhSingularityVersion','document',src+';return {load:mhSingularityLoad,view:mhSingularityView};')(box,['1','x'],doc);
+  const look=()=>{try{return view();}catch(e){return e;}};
+  load(true);scripts[0].onerror();const early=!box.error&&!box.ready;
+  const wait=look();const asked=scripts.length===2&&typeof wait.then==='function';scripts[1].onerror();const stop=look();
+  const same=stop instanceof Error&&look()===stop&&scripts.length===2;stop.retryChart();const again=typeof look().then==='function'&&scripts.length===3;box.made={ok:1};scripts[2].onload();
+  ok('選んだ時に読めなくても、始める時に取り直す・それでも読めなければ止めて「戻る」・戻ったあとは取り直す',early&&asked&&same&&again&&look().ok===1,`先読みの失敗を残さない ${early}・取り直す ${asked}・止める ${same}・戻ったあと ${again}`);
+}
+const room=read('monster-hero/src/parts/77-screen-rhythm-multi.jsx');
+ok('曲えらびでも部屋でも、SINGULARITY を選んだ時に先に読む',/singularityPicked&&typeof mhSingularityLoad==='function'\)mhSingularityLoad\(true\)/.test(read('monster-hero/src/parts/29-rhythm-screens.jsx'))&&/myDiffId === 'SINGULARITY' && typeof mhSingularityLoad === 'function'\) mhSingularityLoad\(true\)/.test(room));
 console.log(failed?`\n${failed}件 NG`:'\nすべてOK');process.exit(failed?1:0);

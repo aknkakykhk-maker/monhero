@@ -40,8 +40,10 @@ const mhSongPart = (id, name) => Object.assign((...args) => {
 // SINGULARITY の視点の動き(data/rhythm-singularity.js・全曲で1つ)。曲の譜面と同じく、初めて使う描画でだけ取得して待つ。
 // 読めないまま始めると、動かない SINGULARITY の点がランキングに載るので、読めない時は画面エラーの入口(「戻る」で取り直し)へ返す。
 const mhSingularityFile = () => mhSingularityVersion ? 'data/rhythm-singularity.js?v=' + mhSingularityVersion[0] : null;
-const mhSingularityLoad = () => {
+// early … 選んだ時の先読み。読めなくても失敗を残さず、始める時にもう一度取りに行く(電波が戻っていれば、そのまま遊べる)
+const mhSingularityLoad = early => {
   const box = mhSingularity;
+  if (early) box.error = null;
   if (box.made || box.ready || !mhSingularityVersion) return box.ready || Promise.resolve();
   box.ready = new Promise(resolve => {
     const script = document.createElement('script');
@@ -51,8 +53,11 @@ const mhSingularityLoad = () => {
       script.remove();
       script.onload = script.onerror = null;
       if (!box.made) {
-        box.error = new Error('SINGULARITY の動きを読み込めませんでした');
-        box.error.retryChart = () => { box.ready = box.error = null; };
+        box.ready = null;
+        if (!early) {
+          box.error = new Error('SINGULARITY の動きを読み込めませんでした');
+          box.error.retryChart = () => { box.error = null; };
+        }
       }
       resolve();
     };
