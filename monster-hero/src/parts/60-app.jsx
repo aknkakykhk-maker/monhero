@@ -75,7 +75,8 @@ function MonsterHeroGame() {
   // クリスマスのイベントページ(画面は RAID_JACK のまま、raidEv が 'xmas')と、その上に重ねて開く事件簿(r1126-072 社長「事件簿とイベントページで進める」)。
   //   ここも進める画面。ただし帯・詳細・知らせ・音は一切出さない(isXmasQuietScreen)。ジャックのレイド画面(raidEv が 'jack')は今までどおり入口として締める
   const raidEvRef = useRef('jack');
-  const isXmasQuietScreen = state => state === 'RAID_JACK' && raidEvRef.current === 'xmas';
+  //   事件簿の一覧(CASE_RECORDS・2026-12-22 常設)も同じ扱い
+  const isXmasQuietScreen = state => (state === 'RAID_JACK' && raidEvRef.current === 'xmas') || state === 'CASE_RECORDS';
   const isQuickAnywhereRunScreen = state => QUICK_RUN_ANYWHERE_RUN_SCREENS.includes(state) || isXmasQuietScreen(state);
   // 事件簿を読んでいるあいだは裏クイックを3倍の速さで回す。最後に触れてから3分たったら1倍へ戻し、触れたらまた3倍(社長「3倍・3分で戻す」)。
   //   ★報酬の量は変えない。本物のバトルの待ち時間を縮めるだけ(演奏の追いつき CATCH_UP_SPEED と同じ作り)。報酬・上限・周回の数え方は今までの1つの経路のまま
@@ -3785,6 +3786,21 @@ function MonsterHeroGame() {
   // 特別編が曲を決めるのは、表紙・目次・本文の表示中だけ。null でイベント側へ所有権を返す。
   const [xmasSpecialBgmKey, setXmasSpecialBgmKey] = useState(null);
   const xmasSpecialBgmRef = useRef(null);
+  // クリスマス特別編を、イベント回想(過去イベント)から読んでいるか。しおりは今までの保存(mh_xmas_special_2026_v1)のまま
+  const [xmasSpecialReader, setXmasSpecialReader] = useState(false);
+  const [xmasSpecialSeenFlag, setXmasSpecialSeenFlag] = useState(false);
+  useEffect(() => {
+    if (xmasSpecialReader || (!showEventReplayList && gameState !== 'PROFILE')) return undefined;
+    let alive = true;
+    xmasReadBookmark().then((b) => { if (alive) setXmasSpecialSeenFlag(xmasSpecialStarted(b)); }).catch(() => {});
+    return () => { alive = false; };
+  }, [showEventReplayList, xmasSpecialReader, gameState]);
+  // 回想の一覧でお話を開く。専用の読む画面を持つお話(EVENT_REPLAY_READERS)はその画面へ
+  const openReplayFromList = (event) => {
+    if (event.reader === 'xmas_special') setXmasSpecialReader(true);
+    else setEventReplay({ id: event.id, step: 0, fromList: true });
+    setShowEventReplayList(false);
+  };
   const selectXmasSpecialBgm = useCallback(key => {
     if (xmasSpecialBgmRef.current === key) return;
     xmasSpecialBgmRef.current = key;
@@ -4698,14 +4714,15 @@ function MonsterHeroGame() {
           }
         }
         // 送れたぶんにだけ印を付けて書き戻す。行は消さないし、ほかの項目も触らない
-        if (done.length > 0) await storeSet(key, markLocalRankingEntriesSent(list, done), false);
+        // 送っている間に同じ難易度の記録が足されていることがあるので、いまの一覧を読み直して印だけを付ける
+        if (done.length > 0) await storeSet(key, markLocalRankingEntriesSent(await storeGet(key, [], false), done), false);
       }
       // ② モンビーの未送信キュー。こちらは送る行そのものを貯めてある
       const rhythmPending = await storeGet(RHYTHM_RANKING_PENDING_KEY, [], false);
       if (Array.isArray(rhythmPending) && rhythmPending.length > 0) {
-        const rest = [];
+        const sentIds = new Set();
         for (const row of rhythmPending) {
-          if (sent + failed >= limit || !row || !row.clear_id) { rest.push(row); continue; }
+          if (sent + failed >= limit || !row || !row.clear_id) continue;
           try {
             const { at, error, created_at: storedCreatedAt, ...columns } = row;
             // 退避したときの時刻(at)をそのまま created_at として送る。
@@ -4713,13 +4730,17 @@ function MonsterHeroGame() {
             const createdAt = storedCreatedAt || rankingCreatedAtFromLocal(at);
             const payload = { ...columns, ...(columns.difficulty ? { difficulty: rhythmRankingKeyToV1(columns.difficulty) } : {}), ...(createdAt ? { created_at: createdAt } : {}) };
             const res = await insertResentRankingRow(sbInsertRhythmScore, payload);
-            if (res?.saved === true) sent++; else { failed++; rest.push(row); }
+            if (res?.saved === true) { sentIds.add(row.clear_id); sent++; } else failed++;
           } catch (e) {
-            failed++; rest.push(row);
+            failed++;
             console.error('[rhythm-ranking] resend failed:', e && e.message ? e.message : e);
           }
         }
-        if (rest.length !== rhythmPending.length) await storeSet(RHYTHM_RANKING_PENDING_KEY, rest, false);
+        if (sentIds.size > 0) {
+          // 送っている間に、送れなかった次の曲がこの控えへ足されていることがある。いまの控えを読み直し、送れた分だけを外す
+          const latest = await storeGet(RHYTHM_RANKING_PENDING_KEY, [], false);
+          await storeSet(RHYTHM_RANKING_PENDING_KEY, (Array.isArray(latest) ? latest : []).filter(row => !(row && sentIds.has(row.clear_id))), false);
+        }
       }
       if (sent > 0) console.info('[ranking] resent pending scores', { sent, failed });
     } catch (e) {
@@ -5147,6 +5168,7 @@ function MonsterHeroGame() {
     RHYTHM_DUNGEON: 'rhythmModeSelect', // ビートダンジョン(2026-12-10)。入口・地図・強化・結果はモードえらびと同じ曲のまま
     RHYTHM_ENDLESS: 'rhythmModeSelect', // 無限回廊(2026-12-10)。ダンジョンと同じ
     RHYTHM_HUB: 'rhythmModeSelect', RHYTHM_QUEST: 'rhythmModeSelect', // 入口まとめ・ビートクエスト(2026-12-11 段1)。ダンジョンと同じ
+    CASE_RECORDS: 'home', // モンヒロ事件簿の一覧もHOMEの曲を続ける(読んでいるあいだは事件簿が曲を決める)
     RAID_JACK: 'home', RAID_JACK_PREP: 'home', // イベント・レイドボス「ジャック」のレイド画面と編成もHOMEの曲を続ける
     FRIENDS: 'home',            // フレンド画面もHOMEの曲を続ける
                                 // (2026-09-14・ユーザー指摘「BGMがない / 設定してるホームのBGMを流して」)
@@ -5340,7 +5362,7 @@ function MonsterHeroGame() {
   // フレンドに見せる場所: クリスマスのイベントページ・事件簿(34-friends-api の friendsSetXmasSpot。変わったら送り直す・r1126-072 追記2)
   useEffect(() => {
     if (typeof friendsSetXmasSpot !== 'function') return;
-    friendsSetXmasSpot(gameState === 'RAID_JACK' && raidEv === 'xmas' ? (xmasNovelOpen ? 'novel' : 'event') : '');
+    friendsSetXmasSpot(gameState === 'CASE_RECORDS' && xmasNovelOpen ? 'novel' : gameState === 'RAID_JACK' && raidEv === 'xmas' ? (xmasNovelOpen ? 'novel' : 'event') : '');
   }, [gameState, raidEv, xmasNovelOpen]);
   // 検査の口(tools/battle/quick-anywhere-xmas-novel-browser-check.js)。いまの裏クイックの速さの倍率を読むだけ(ゲームの動きは変えない)
   if (typeof window !== 'undefined') {
@@ -6013,16 +6035,25 @@ function MonsterHeroGame() {
   // ほかの案内が出ていないHOMEへ来たところで、フレンド画面を開いて申請の確認を出す。公開前・はじめての設定の前は何もしない
   const [pendingFriendCode, setPendingFriendCode] = useState('');
   useEffect(() => {
-    if (typeof window === 'undefined') return;
+    if (typeof window === 'undefined') return undefined;
+    let alive = true;
     const code = friendsCodeFromSearch(window.location.search);
-    if (!code) return;
+    if (!code) {
+      // 前に預けたコード(案内の途中で開き直した人)
+      (async () => { const kept = mhNormalizeFriendLink(await storeGet(MH_FRIEND_LINK_KEY, null, false)); if (alive && kept) setPendingFriendCode(kept); })();
+      return () => { alive = false; };
+    }
     setPendingFriendCode(code);
+    void storeSet(MH_FRIEND_LINK_KEY, { code, at: Date.now() }, false);
     try {
       const url = new URL(window.location.href);
       url.searchParams.delete('friend');
       window.history.replaceState(null, '', `${url.pathname}${url.search}${url.hash}`);
     } catch (error) { /* URLを直せなくても、申請の確認は出せる */ }
+    return () => { alive = false; };
   }, []);
+  // はじめての人は、最初の本番のバトルを終えるまでお話を流さない(下の「HOMEへ着いて…」)。その間に並んでいるだけのお話は、招待リンクを待たせない
+  const storyBlocksLink = !!rhythmEventStoryPending && !(storyOneAtATime && !firstBattleDone);
   // ブラウザ(スマホ)の「戻る」でゲームの外へ出ないようにする。HOME 以外では画面の「戻る」ボタンを押したのと同じ動きにし、
   // 押せる戻るが無い画面(バトル中など)は何もしない。HOME で何も重ねていないときは履歴を足さず、そのままブラウザの戻るに任せる。
   // 保存データには触らない(履歴の目印を足すだけ)
@@ -6098,10 +6129,11 @@ function MonsterHeroGame() {
     if (!pendingFriendCode) return;
     if (RELEASE_FLAGS.friends !== true) { setPendingFriendCode(''); return; }
     if (!(friendsActive && bootPhase === 'GAME' && gameState === 'HOME' && tutorialStep == null && kikiIntroStep == null && momosukeIntroStep == null
-      && !eventReplay && !rhythmEventStoryPending && updateGuideQueue.length === 0)) return;
+      && !eventReplay && !storyBlocksLink && updateGuideQueue.length === 0)) return;
     setPendingFriendCode('');
+    void storeSet(MH_FRIEND_LINK_KEY, null, false);
     openFriends({ code: pendingFriendCode });
-  }, [pendingFriendCode, friendsActive, bootPhase, gameState, tutorialStep, kikiIntroStep, momosukeIntroStep, eventReplay, rhythmEventStoryPending, updateGuideQueue]);
+  }, [pendingFriendCode, friendsActive, bootPhase, gameState, tutorialStep, kikiIntroStep, momosukeIntroStep, eventReplay, storyBlocksLink, updateGuideQueue]);
   // 部屋の招待リンク(?beatRoom=コード / ?cardRoom=コード・2026-11-11)。引数は読んだらすぐURLから消し(履歴に残さない・二度入らない)、
   // 新しいキー(MH_ROOM_LINK_KEY)に預ける。入るのは、起動の流れ・はじめての案内が済んだHOMEに着いてから(?friend= と同じ条件)。
   // はじめての人は、最初の案内(チュートリアルなど)が全部済むまで預かったまま待つ。3時間たったら捨てる
@@ -6131,7 +6163,7 @@ function MonsterHeroGame() {
   useEffect(() => {
     if (!pendingRoomLink || pendingFriendCode) return;
     if (!(bootPhase === 'GAME' && gameState === 'HOME' && tutorialStep == null && kikiIntroStep == null && momosukeIntroStep == null
-      && !eventReplay && !rhythmEventStoryPending && updateGuideQueue.length === 0)) return;
+      && !eventReplay && !storyBlocksLink && updateGuideQueue.length === 0)) return;
     const link = pendingRoomLink;
     setPendingRoomLink(null);
     void storeSet(MH_ROOM_LINK_KEY, null, false);
@@ -6141,7 +6173,7 @@ function MonsterHeroGame() {
       if (cardBattleEntryVisible && cardPvpOpen()) { CARD_PVP_JOIN.request(link.code); setCardOrigin('home'); setGameState('CARD_TOP'); }
       else setRoomLinkNotice('MFバトルカードのマルチは、まだ開いていません。遊べるようになったら、もう1度リンクを開いてください');
     }
-  }, [pendingRoomLink, pendingFriendCode, bootPhase, gameState, tutorialStep, kikiIntroStep, momosukeIntroStep, eventReplay, rhythmEventStoryPending, updateGuideQueue]);
+  }, [pendingRoomLink, pendingFriendCode, bootPhase, gameState, tutorialStep, kikiIntroStep, momosukeIntroStep, eventReplay, storyBlocksLink, updateGuideQueue]);
   // この起動で一度でも流し始めた会話。二度目を並べないための歯止め(下の useEffect の説明を参照)。
   // 「見た」の記録(rhythmEventStorySeenRef)とは別に持つ。あちらは最後まで見ないと付かない
   const rhythmEventStoryStartedRef = useRef([]);
@@ -7181,7 +7213,7 @@ function MonsterHeroGame() {
     if (rhythmWatchAudioOn) return;
     // 裏クイックの再描画・音の切替でも、いま読んでいる場所が最優先。
     // 同じ段落の曲は掛け直さない。閉じたら保存していた古い曲でなく現在の画面の曲を下で選ぶ。
-    const specialKey = (bootPhase === 'GAME' && isXmasQuietScreen(gameState)) ? xmasSpecialBgmRef.current : null;
+    const specialKey = (bootPhase === 'GAME' && (isXmasQuietScreen(gameState) || xmasSpecialReader)) ? xmasSpecialBgmRef.current : null;
     if (specialKey !== null) {
       const wanted = audioOn ? specialKey : 'silence';
       if (wanted === 'silence') {
@@ -7227,7 +7259,7 @@ function MonsterHeroGame() {
     else if (key && eventId && prev && prev.id === eventId && prev.key !== key) Audio_.fadeToBGM(key, EVENT_BGM_FADE_MS);
     else if (key) Audio_.playBGM(key);
     else Audio_.stopBGM();
-  }, [bootPhase, gameState, wave, enemy?.id, hp, gaveUp, audioOn, xmasSpecialBgmKey, successScreenOpen, bqRankTrialOpen, xmasNovelOpen, waveHistory.length, bgmArrangement, runMode, eventBgmScene, mainHero?.id, autoBattle, autoBgmOverride, rhythmScreenOpen, cardScreenOpen, eventLineBgm, cardBgm, assistantLifeOpenNow, battleBgmOverlay, rhythmWatchAudioOn, beatQuestBgmScene]);
+  }, [bootPhase, gameState, wave, enemy?.id, hp, gaveUp, audioOn, xmasSpecialBgmKey, xmasSpecialReader, successScreenOpen, bqRankTrialOpen, xmasNovelOpen, waveHistory.length, bgmArrangement, runMode, eventBgmScene, mainHero?.id, autoBattle, autoBgmOverride, rhythmScreenOpen, cardScreenOpen, eventLineBgm, cardBgm, assistantLifeOpenNow, battleBgmOverlay, rhythmWatchAudioOn, beatQuestBgmScene]);
 
   // SE/BGMそれぞれの音量をAudioエンジンへ反映
   // 超省エネではBGMを選んで鳴らしてもSEだけは常に0。保存済みSE音量そのものは変更しない。
@@ -8765,8 +8797,8 @@ function MonsterHeroGame() {
         if (!result?.nationalSaved) {
           console.error('[result] extreme score save failed:', result?.error?.message || 'unknown ranking error');
           setRunHighlights(prev => ({ ...prev, rankingFailed: true }));
-          return result;
         }
+        // 自己ベストは、全国ランキングへ送れたかどうかに関わらず残す(電波の無い所で出した記録を消さない)
         const currentBest = extremeBestScores[extremeDifficulty] || 0;
         if (score > (Number(currentBest) || 0)) {
           await storeSet(extremeBestScoreKey(extremeDifficulty), score, false);
@@ -8787,8 +8819,8 @@ function MonsterHeroGame() {
         if (!result?.nationalSaved) {
           console.error('[result] pro score save failed:', result?.error?.message || 'unknown ranking error');
           setRunHighlights(prev => ({ ...prev, rankingFailed: true }));
-          return result;
         }
+        // 自己ベストは、全国ランキングへ送れたかどうかに関わらず残す(電波の無い所で出した記録を消さない)
         if (score > (proHighScores[difficulty] || 0)) {
           await storeSet(bestScoreKey(BATTLE_MODE_PRO, difficulty), score, false);
           setProHighScores(prev => ({ ...prev, [difficulty]: score }));
@@ -8805,8 +8837,8 @@ function MonsterHeroGame() {
       if (!result?.nationalSaved) {
         console.error('[result] national score save failed:', result?.error?.message || 'unknown ranking error');
         setRunHighlights(prev => ({ ...prev, rankingFailed: true }));
-        return result;
       }
+      // 自己ベストは、全国ランキングへ送れたかどうかに関わらず残す(電波の無い所で出した記録を消さない)
       if (score > (highScores[difficulty] || 0)) {
         await storeSet(`mh_hs_${difficulty}`, score, false);
         setHighScores(prev => ({ ...prev, [difficulty]: score }));
@@ -9033,7 +9065,7 @@ function MonsterHeroGame() {
       window.mhApplyBackupRestore(data, keys);
       setRestoreMsg('復元しました。再読み込みします...');
       setTimeout(() => window.location.reload(), 900);
-    } catch { setRestoreMsg('コードが正しくありません'); }
+    } catch (e) { setRestoreMsg(typeof window.mhRestoreFailText === 'function' ? window.mhRestoreFailText(e, 'コードが正しくありません') : 'コードが正しくありません'); }
   };
 
   const buildBackupCodeForFile = () => {
@@ -9107,7 +9139,7 @@ function MonsterHeroGame() {
           window.mhApplyBackupRestore(data, keys);
           setRestoreMsg('復元しました。再読み込みします...');
           setTimeout(() => window.location.reload(), 900);
-        } catch { setRestoreMsg('バックアップファイルが正しくありません'); }
+        } catch (e) { setRestoreMsg(typeof window.mhRestoreFailText === 'function' ? window.mhRestoreFailText(e, 'バックアップファイルが正しくありません') : 'バックアップファイルが正しくありません'); }
       };
       input.click();
     } catch { setRestoreMsg('バックアップファイルを開けませんでした'); }
@@ -9862,6 +9894,7 @@ function MonsterHeroGame() {
     beatRankPassSeen: beatRankPassSeenFlag,
     tacticsTypesSeen: tacticsTypesStorySeenFlag,
     cardBattleIntroSeen: cardBattleIntroSeenFlag,
+    xmasSpecialSeen: xmasSpecialSeenFlag,
     monbeatCupEventSeen: Array.isArray(rhythmEventStorySeen) && rhythmEventStorySeen.includes(MONBEAT_CUP_STORY_ID),
     monbeatCupThanksSeen: Array.isArray(rhythmEventStorySeen) && rhythmEventStorySeen.includes(MONBEAT_CUP_THANKS_STORY_ID),
     symphonyThanksSeen: Array.isArray(rhythmEventStorySeen) && rhythmEventStorySeen.includes(SYMPHONY_THANKS_STORY_ID),
@@ -13770,6 +13803,42 @@ function MonsterHeroGame() {
     const reconciled=reconcileMonthlyMissionCompletions(next);
     missionsRef.current=reconciled; setMissions(reconciled); await storeSet('mh_missions',reconciled,false);
   };
+  // 開いたまま朝4時をまたいだとき、ログインボーナスと「ログイン」のミッションを届ける(起動のときと同じ決まり)。
+  //   HOME にいて画面が見えているときだけ動く。同じ日の2回目は grantLoginBonus が渡さない。3つを1つの取引で保存し、書けなければ何も変えない
+  const loginDayDoneRef = useRef('');
+  const claimLoginDay = () => runGiftWrite(async () => {
+    const day = loginBonusPeriodKey();
+    if (loginDayDoneRef.current === day || isStorageWriteBlocked()) return false;
+    const savedBonus = await storeGet('mh_login_bonus', null, false);
+    const savedGifts = await storeGet('mh_gifts', null, false);
+    const savedMissions = await storeGet('mh_missions', null, false);
+    const grant = grantLoginBonus(savedBonus, Array.isArray(savedGifts) ? savedGifts : []);
+    // 読んでいる間に進んだ分(saveMissionProgress)を落とさないよう、書く直前の控えを元にする
+    const next = normalizeMissions(missionsRef.current);
+    const counted = next.daily.login === 1 && next.weeklyLoginDays.includes(day) && next.monthlyLoginDays.includes(day);
+    if (!grant.granted && counted) { loginDayDoneRef.current = day; return false; }
+    next.daily.login = 1;
+    if (!next.weeklyLoginDays.includes(day)) next.weeklyLoginDays = [...next.weeklyLoginDays, day];
+    if (!next.monthlyLoginDays.includes(day)) next.monthlyLoginDays = [...next.monthlyLoginDays, day];
+    const reconciled = reconcileMonthlyMissionCompletions(next);
+    const entries = [{ key:'mh_missions', before:savedMissions, next:reconciled }];
+    if (grant.granted) entries.push({ key:'mh_login_bonus', before:savedBonus, next:grant.loginBonus }, { key:'mh_gifts', before:savedGifts, next:grant.gifts });
+    if (!await saveStoredValuesOrRollback(entries, storeGet, storeSet)) return false;
+    loginDayDoneRef.current = day;
+    missionsRef.current = reconciled; setMissions(reconciled);
+    if (grant.granted) { setLoginBonusState(grant.loginBonus); setGifts(grant.gifts); setLoginBonusPopup({ day:grant.day, rewards:grant.gift.rewards }); }
+    return true;
+  });
+  const claimLoginDayRef = useRef(claimLoginDay);
+  claimLoginDayRef.current = claimLoginDay;
+  useEffect(() => {
+    if (!(dataLoaded && bootPhase === 'GAME' && gameState === 'HOME' && onboarded && !onboardingPreview) || typeof document === 'undefined') return undefined;
+    const look = () => { if (document.visibilityState === 'visible' && loginDayDoneRef.current !== loginBonusPeriodKey()) void claimLoginDayRef.current(); };
+    look();
+    const timer = setInterval(look, 30000);
+    document.addEventListener('visibilitychange', look);
+    return () => { clearInterval(timer); document.removeEventListener('visibilitychange', look); };
+  }, [dataLoaded, bootPhase, gameState, onboarded, onboardingPreview]);
   // ほかの部品(ビート・カード・助手ライフ・フレンド)からの「ミッションが進んだ」(missionNotify)。数えるのは上の saveMissionProgress だけ
   const saveMissionProgressRef = useRef(saveMissionProgress);
   saveMissionProgressRef.current = saveMissionProgress;
@@ -16236,7 +16305,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
   };
 
   const useEmergency = async () => {
-    if (isBusy||hp<=0) return;
+    if (isBusy||hp<=0||raidJackRunRef.current?.finished) return;   // 終わったレイドの戦いでは受け付けない
     setIsBusy(true);
     Audio_.se.heal();
     // ★新しい盤面のタクティクスでは、画面全体を覆う演出を出さない(2026-09-24 ユーザー指摘
@@ -18977,15 +19046,20 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
     // クリスマス: 送る・端末に残す・倒した印・バトルの記録は raidXmasAddDamage がまとめてやる(ジャックの表・キーには書かない)
     if(run.ev==='xmas'){
       const isDebugX=run.eventId!==RAID_XMAS_EVENT.id;
-      let res=null;
-      try { res=await raidXmasAddDamage({ source:'battle', kind:run.kind, tierIndex:run.tierIndex, damage, hitId:run.hitId, eventId:run.eventId, defeated,
-        log:{ party: slots.map(sl=>sl&&{ role: sl===mainHero?'hero':'ally', monsterId: sl.id }), turns: run.turns } }); } catch (error) { res=null; }
-      let quickAwardX=null;
-      if(!isDebugX){ try { quickAwardX=await awardRaidJackQuickLoops(reason==='giveup'?Math.max(0,(run.turns||1)-1):(run.turns||0)); } catch (error) { quickAwardX=null; } }
-      const xt=raidXmasTierAt(run.kind,run.tierIndex);
-      setRaidJackResult({ev:'xmas',quickAward:quickAwardX,kind:run.kind,tierIndex:run.tierIndex,tierName:run.pumpkin?RAID_XMAS_AFTER_BOSS.name:xt.name,reason,damage,defeated:!!(res&&res.defeated),turns:run.turns||1,levelUps:run.levelUps||0,growths:run.growths||0,
-        outcome:res?(res.outcome==='sent'?'sent':res.outcome==='invalid'?'invalid':'error'):'error',opened:!!(res&&res.opened),eventId:run.eventId,
+      // 結果は通信を待たずに出し、送れたら中身を差しかえる(2026-12-22 総点検123番。返事が来ない電波で、約70秒なにも出なかった)。
+      // 数え終わったターンなどは、ここで控える(行動の演出が終わったあとに進んでも、結果の数字は変わらない)
+      const turnsX=run.turns||1, turnsDoneX=run.turns||0, xt=raidXmasTierAt(run.kind,run.tierIndex);
+      const sending=raidXmasAddDamage({ source:'battle', kind:run.kind, tierIndex:run.tierIndex, damage, hitId:run.hitId, eventId:run.eventId, defeated,
+        log:{ party: slots.map(sl=>sl&&{ role: sl===mainHero?'hero':'ally', monsterId: sl.id }), turns: run.turns } }).catch(()=>null);
+      setRaidJackResult({ev:'xmas',hitId:run.hitId,quickAward:null,kind:run.kind,tierIndex:run.tierIndex,tierName:run.pumpkin?RAID_XMAS_AFTER_BOSS.name:xt.name,reason,damage,defeated,turns:turnsX,levelUps:run.levelUps||0,growths:run.growths||0,
+        outcome:damage>0?'sending':'sent',opened:false,eventId:run.eventId,
         lifeLeft:Math.max(0,(Number.isFinite(run.startLife)&&run.startLife>0?run.startLife:(run.pumpkin?RAID_XMAS_AFTER_BOSS.hp:xt.hp))-damage)});
+      // 結果を閉じたあと・次の戦いの結果が出ているときは、書きかえない
+      const patchResult=(more)=>setRaidJackResult(prev=>prev&&prev.hitId===run.hitId?{...prev,...more}:prev);
+      if(!isDebugX){ try { const quickAwardX=await awardRaidJackQuickLoops(reason==='giveup'?Math.max(0,turnsX-1):turnsDoneX); if(quickAwardX) patchResult({quickAward:quickAwardX}); } catch (error) { /* 報酬が出せなくても結果は出す */ } }
+      const res=await sending;
+      patchResult({defeated:!!(res&&res.defeated),opened:!!(res&&res.opened),outcome:res?(res.outcome==='sent'?'sent':res.outcome==='invalid'?'invalid':'error'):'error'});
+      raidXmasLastClaimRef.current=0;   // 送り終わってから、HOMEで倒した報酬を確かめ直す
       return;
     }
     const tier=raidJackTierAt(run.kind,run.tierIndex);
@@ -19003,15 +19077,11 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
         outcome=await sbSendRaidJackHit(hit,breederId,run.eventId);
       } else {
         next=await raidJackLoadState();
-        const side=next[run.kind];
-        const before=raidJackUnlockedCount(run.kind,side.defeated);
-        if(defeated&&!side.defeated.includes(tier.id)) side.defeated=[...side.defeated,tier.id];
-        if(run.kind==='b') side.total=(side.total||0)+damage;
-        opened=raidJackUnlockedCount(run.kind,side.defeated)>before;
         const breederId=await ensureBreederId();
         const sent=await raidJackSubmitHit(next,hit,breederId,run.eventId);
-        next=sent.state; outcome=sent.outcome;
-        await raidJackSaveState(next);
+        outcome=sent.outcome;
+        const settled=await raidJackSettleHit(raidJackLoadState,raidJackSaveState,{ kind:run.kind, tierId:tier.id, damage, defeated, hitId:hit.hitId },sent.state);
+        next=settled.state; opened=settled.opened;
       }
     } catch (error) { outcome='error'; }
     // バトルの1回ごとの記録(2026-10-21・下準備)。RELEASE_FLAGS.battleLog が偽のあいだは何も送らない。デバッグの戦いは送らない。
@@ -19195,10 +19265,12 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
         const result = grantGiftOnce(nextGifts, gift);
         if (result.granted) { nextGifts = result.gifts; granted += 1; }
       });
-      const nextState = raidJackNormalizeState({ ...state, claimed:[...state.claimed, ...found.due.map(entry=>entry.id), ...found.due.filter(entry=>entry.place).map(entry=>raidJackPlaceId(entry.id,entry.place)), ...found.noneIds] });
+      // 確かめの通信の間に、挑戦や回数の買い足しが保存されていることがある。いまの記録を読み直し、受け取った印だけを足す
+      const latest = await raidJackLoadState();
+      const nextState = raidJackNormalizeState({ ...latest, claimed:[...latest.claimed, ...found.due.map(entry=>entry.id), ...found.due.filter(entry=>entry.place).map(entry=>raidJackPlaceId(entry.id,entry.place)), ...found.noneIds] });
       const saved = await saveStoredValuesOrRollback([
         { key:'mh_gifts', before:beforeGifts, next:nextGifts },
-        { key:RAID_JACK_STORAGE_KEY, before:state, next:nextState },
+        { key:RAID_JACK_STORAGE_KEY, before:latest, next:nextState },
       ], storeGet, storeSet);
       if (!saved) { console.error('[raid-jack-reward] save failed'); return 0; }
       if (granted > 0) setGifts(nextGifts);
@@ -19324,10 +19396,12 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
         const result = grantGiftOnce(nextGifts, gift);
         if (result.granted) { nextGifts = result.gifts; granted += 1; }
       });
-      const nextState = raidJackNormalizeState({ ...state, claimed:[...state.claimed, ...found.due.map(entry=>entry.id), ...found.due.filter(entry=>entry.place).map(entry=>raidJackPlaceId(entry.id,entry.place)), ...found.noneIds] });
+      // 確かめている間に使った回数・買い足し・送れなかった記録を巻き戻さないよう、いまの保存を読み直して、受け取りの印だけを足す(2026-12-22 総点検82番)
+      const latest = await raidXmasLoadState();
+      const nextState = raidJackNormalizeState({ ...latest, claimed:[...latest.claimed, ...found.due.map(entry=>entry.id), ...found.due.filter(entry=>entry.place).map(entry=>raidJackPlaceId(entry.id,entry.place)), ...found.noneIds] });
       const saved = await saveStoredValuesOrRollback([
         { key:'mh_gifts', before:beforeGifts, next:nextGifts },
-        { key:RAID_XMAS_STORAGE_KEY, before:state, next:nextState },
+        { key:RAID_XMAS_STORAGE_KEY, before:latest, next:nextState },
       ], storeGet, storeSet);
       if (!saved) { console.error('[raid-xmas-reward] save failed'); return 0; }
       if (granted > 0) setGifts(nextGifts);
@@ -21244,6 +21318,8 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
             onOpenXmasEvent={RELEASE_FLAGS.raidXmas===true?()=>{void openRaidXmas(false,'story');}:null}
             /* クリスマスのイベントページの目立つ入口(台帳 r1126-014)。序章が開く 11/28 10:00 から、11/28 10:00 までは「序章公開中」 */
             xmasEntry={xmasEventPageOpenAt(Date.now())||(raidJackDebugForce&&raidEv==='xmas')?{onOpen:()=>{void openRaidXmas(true,'story');},preOpen:RELEASE_FLAGS.raidXmas!==true}:null}
+            /* モンヒロ事件簿(常設・2026-12-22)。イベントの札が出ているあいだは札から、終わったあとは帯の場所の入口とメニューから入る */
+            onOpenCasebook={!xmasEventPageOpenAt(Date.now())&&casebookCasesAt().length>0?()=>setGameState('CASE_RECORDS'):null}
             /* クリスマスのレイドのボス(台帳 r1126-006)。期間中か、デバッグの強制表示でクリスマスを開いたあと。押すとイベントページの「レイド」タブ */
             raidXmasVisible={(RELEASE_FLAGS.raidXmas===true&&raidXmasWindowAt(Date.now())==='open')||(raidJackDebugForce&&raidEv==='xmas')}
             raidXmasEventId={raidJackDebugForce&&!RELEASE_FLAGS.raidXmas?RAID_XMAS_EVENT.debugId:RAID_XMAS_EVENT.id} onOpenRaidXmas={()=>{void openRaidXmas(false,'raid');}}
@@ -24006,6 +24082,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
         )}
 
         {/* PROFILE */}
+        {gameState==='CASE_RECORDS'&&(<CasebookScreen onClose={()=>setGameState('HOME')} onReadPrologue={(id)=>openXmasStoryChapter(XMAS_STORY_CHAPTERS.find((c)=>c.scriptId===id))}/>)}
         {gameState==='PROFILE'&&(
           <ProfileScreen
             onCardShareGo={(intent)=>{if(typeof cardShareIntentSet==='function')cardShareIntentSet(intent);setCardOrigin('profile');setGameState('CARD_TOP');}}
@@ -25151,7 +25228,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
               <p className="text-[9px] text-slate-400 text-center mb-3 leading-tight">公開前・未閲覧も含めて全部開けます。見たことにはしません。</p>
               <div className="space-y-2 mb-3">
                 {eventReplayAllList().map(event=>(
-                  <button key={event.id} type="button" data-debug-story-item={event.id} onClick={()=>{setEventReplay({id:event.id,step:0,debug:true,debugList:true});setShowDebugStoryList(false);}}
+                  <button key={event.id} type="button" data-debug-story-item={event.id} onClick={()=>{if(event.reader){setXmasSpecialReader('debug');}else setEventReplay({id:event.id,step:0,debug:true,debugList:true});setShowDebugStoryList(false);}}
                     className="w-full min-h-[56px] rounded-2xl px-3 py-2.5 flex items-center gap-2.5 text-left active:scale-[.97] border border-fuchsia-400/50 bg-fuchsia-950/30">
                     <Play size={16} className="text-fuchsia-300 shrink-0"/>
                     <span className="min-w-0 flex-1">
@@ -25278,7 +25355,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
                           </span>
                         </div></React.Fragment>;
                       return <React.Fragment key={event.id}>{head}
-                        <button type="button" data-event-replay-episode={event.id} onClick={()=>{setEventReplay({id:event.id,step:0,fromList:true});setShowEventReplayList(false);}}
+                        <button type="button" data-event-replay-episode={event.id} onClick={()=>openReplayFromList(event)}
                           className="w-full min-h-[56px] rounded-2xl border border-white/10 bg-slate-900 px-3 py-2.5 flex items-center gap-2.5 text-left active:translate-y-0.5">
                           {art?<img src={art} alt="" draggable={false} className="h-12 w-12 shrink-0 rounded-lg object-cover"/>
                             :who.length>0?<span className="flex shrink-0 -space-x-2">{who.slice(0,2).map(w=><AssistantFace key={w.id} who={w} size={34} accent={w.accent} expression="happy"/>)}</span>
@@ -25324,7 +25401,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
                         );
                       }
                       return (
-                        <button key={event.id} type="button" onClick={()=>{setEventReplay({id:event.id,step:0,fromList:true});setShowEventReplayList(false);}}
+                        <button key={event.id} type="button" data-event-replay-open={event.id} onClick={()=>openReplayFromList(event)}
                           className="w-full min-h-[56px] rounded-2xl border border-white/10 bg-slate-900 px-3 py-2.5 flex items-center gap-2.5 text-left active:translate-y-0.5">
                           <Play size={16} className="text-slate-500 shrink-0"/>
                           <span className="min-w-0 flex-1">
@@ -26231,6 +26308,8 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
             <button type="button" onClick={()=>markMonsucStorySkip('shownAt')} className="mt-4 min-h-[50px] w-full rounded-2xl bg-pink-500 text-sm font-black text-slate-950 active:scale-[.98]">閉じる</button>
           </div>
         </div>);})()}
+      {/* 過去イベントから読むクリスマス特別編。閉じると回想の同じ一覧へ戻る */}
+      {xmasSpecialReader&&<XmasSpecial backTo="一覧" onSpecialBgm={selectXmasSpecialBgm} onClose={()=>{selectXmasSpecialBgm(null);if(xmasSpecialReader==='debug')setShowDebugStoryList(true);else setShowEventReplayList(true);setXmasSpecialReader(false);}}/>}
       {eventReplay!=null&&(()=>{
         const list=eventReplay.debug?eventReplayAllList():eventReplayList();
         // ビートクエストの物語は、遊びの途中で流す台本(回想の一覧に載せない bq_ch1_ep<番号>_start / _end)を 80-screen-rhythm-quest.jsx から引く(r1212-002)
@@ -26629,7 +26708,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
           <div ref={storyMeasureRef('--story-sheet-h','height')} onClick={next} data-story-sheet data-story-shake={(fx==='transform'||fx==='rankup')?step%2:undefined} className="relative flex w-full max-w-md max-h-[calc(var(--mh-vh)-env(safe-area-inset-top))] flex-col overflow-hidden rounded-t-3xl border-t-2 border-x-2 border-fuchsia-400 bg-slate-950 p-4" style={{paddingBottom:'calc(1rem + env(safe-area-inset-bottom))',pointerEvents:'auto',zIndex:1,...(eventReplay.ending?{opacity:0,visibility:'hidden',transition:'opacity .5s ease-out, visibility 0s linear .5s'}:{})}}>
             {/* 締め(終わりの札)のあいだは台詞の窓を消す(2026-11-22 点検 #7059: 半透明の幕ごしに窓の「閉じる」と題が透けて二重に見えた・r1119-080) */}
             <div data-story-body className="min-h-0 flex-1 overflow-y-auto mh-scroll">
-            <p className="mb-2 text-center text-[10px] font-black tracking-widest text-fuchsia-300">{eventReplay.live||eventReplay.xmasChapter?'':'回想・'}{storyTitleNow||''}</p>
+            <StoryTitleLine prefix={eventReplay.live||eventReplay.xmasChapter?'':'回想・'} title={storyTitleNow}/>
             {/* 話し手の顔の列。5人以上のお話では1段4人ずつに折り返し、顔も少し小さくする
                 (2026-10-23 社長「枠からはみ出してる。縦のスペース空いてるんだから2列にするとかしてちゃんと見た目よくして」。
                 きゅうこの加入のお話は7人で、話している子が大きくなると左右の端が枠の外へ切れていた)。
@@ -27812,7 +27891,7 @@ const rankingSoulSpentPoints = Number.isFinite(Number(masu.soulSpentPointsSnapsh
         const RD=raidEventDef(r.ev);   // ジャック / クリスマス(36-raid-xmas-api.jsx)
         const lifeOk=Number.isFinite(r.lifeLeft);
         const reasonLabel=(r.way==='rhythm'?{defeated:`${RD.bossWord}を倒した！`,rhythm:'モンヒロビートで挑戦した',giveup:'途中でやめた'}:r.way==='card'?{defeated:`${RD.bossWord}を倒した！`,card:'バトルカードで挑戦した',giveup:'途中でやめた'}:{defeated:`${RD.bossWord}を倒した！`,turns:`${RD.turns}ターンを使い切った`,wipe:'全滅した',giveup:'リタイアした'})[r.reason]||'';
-        const sendLabel={sent:'与ダメージを送りました',notready:'サーバーの準備中です(HOMEかレイド画面を開くと、自動で送り直します)',invalid:'この記録は送れませんでした',error:'通信できませんでした。通信のよい場所でHOMEかレイド画面を開くと、自動で送り直します'}[r.outcome]||'';
+        const sendLabel={sending:'与ダメージを送っています…',sent:'与ダメージを送りました',notready:'サーバーの準備中です(HOMEかレイド画面を開くと、自動で送り直します)',invalid:'この記録は送れませんでした',error:'通信できませんでした。通信のよい場所でHOMEかレイド画面を開くと、自動で送り直します'}[r.outcome]||'';
         return (<div data-raid-jack-result className="fixed inset-0 flex flex-col items-center justify-center overflow-y-auto p-6 text-center landscape:py-3" style={{position:'fixed',inset:0,zIndex:81000,backgroundColor:'rgba(20,8,2,.97)',justifyContent:'safe center'}}>
           <RaidJackResultStinger reason={r.reason}/>
           <div className="mh-rjresult-in text-[10px] font-black text-orange-300 tracking-[.35em] mb-2" style={{'--d':'900ms'}}>{r.kind==='b'?'マスモン':'ベースモン'}</div>

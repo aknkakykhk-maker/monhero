@@ -29,7 +29,7 @@ let SEEN = [];
 const ctx = vm.createContext({});
 vm.runInContext(`${fs.readFileSync(P('79-xmas-novel-engine.jsx'), 'utf8')}\n${fs.readFileSync(P('79-xmas-novel-script.jsx'), 'utf8')}
 this.E = { XMAS_NOVEL_SCRIPT, xmasNovelFreshCur, xmasNovelSettle, xmasNovelStep, xmasNovelAnswer, xmasNovelApplyRow, xmasNovelJump, xmasNovelOptionsOf,
-  xmasNovelCtx, xmasNovelPersonChoices, xmasNovelNormalize, xmasNovelScoreGroups, xmasNovelRecordFirst, xmasNovelRecordEnding, xmasNovelPlayableAt, XMAS_NOVEL_GAME };`, ctx);
+  xmasNovelCtx, xmasNovelPersonChoices, xmasNovelNormalize, xmasNovelScoreGroups, xmasNovelRecordFirst, xmasNovelRecordEnding, xmasNovelPlayableAt, xmasNovelReadableAt, XMAS_NOVEL_GAME };`, ctx);
 const E = ctx.E;
 const S = SAMPLE_MODE ? require('./xmas-novel-build.js').parseScript(fs.readFileSync(path.join(ROOT, 'docs/progress/xmas-novel/SAMPLE.md'), 'utf8'), 'docs/progress/xmas-novel/SAMPLE.md') : E.XMAS_NOVEL_SCRIPT;
 SEEN = E.xmasNovelScenes ? E.xmasNovelScenes(S).filter((x) => x.ending).map((x) => x.ending.id) : (S.scenes || []).filter((x) => x.ending).map((x) => x.ending.id);
@@ -201,9 +201,12 @@ if (eh.endAt['END-B'] !== '2026-12-01T00:00:00Z' || eh.endings.length !== 1) fai
   if (cut.endings.length !== 70) fail(`正規化: 日時の残っている見たエンディングが戻らない(${cut.endings.length} 個)`);
   if (E.xmasNovelNormalize(cut, null).endings.length !== 70) fail('正規化: 2回通すと数が変わる');
 }
-// 遊べる期間(11/28 10:00〜12/31 3:59・r1126-063)
+// イベントの期間(11/28 10:00〜12/31 3:59・r1126-063。ランキングの受付と裏クイックの3倍に使う)
 const at = (iso) => E.xmasNovelPlayableAt(Date.parse(iso));
-if (at('2026-11-28T09:59:00+09:00') || !at('2026-11-28T10:00:00+09:00') || !at('2026-12-31T03:59:00+09:00') || at('2026-12-31T04:00:00+09:00')) fail('遊べる期間の境目がちがう');
+if (at('2026-11-28T09:59:00+09:00') || !at('2026-11-28T10:00:00+09:00') || !at('2026-12-31T03:59:00+09:00') || at('2026-12-31T04:00:00+09:00')) fail('イベントの期間の境目がちがう');
+// 事件簿は 11/28 10:00 からずっと読める(2026-12-22 社長「事件簿は常設コンテンツへ」)
+const rd = (iso) => E.xmasNovelReadableAt(Date.parse(iso));
+if (rd('2026-11-28T09:59:00+09:00') || !rd('2026-11-28T10:00:00+09:00') || !rd('2026-12-31T04:00:00+09:00') || !rd('2027-06-01T00:00:00+09:00')) fail('読める期間の境目がちがう(開幕の前は閉じ、そのあとはずっと開く)');
 if (!E.XMAS_NOVEL_GAME || !E.XMAS_NOVEL_GAME.series || !E.XMAS_NOVEL_GAME.sub) fail('ゲームの名前(XMAS_NOVEL_GAME)が無い');
 // 一発目の記録は、2回目から書き変えない
 let sv = E.xmasNovelNormalize(null, S);
@@ -311,7 +314,7 @@ if (!SAMPLE_MODE) {
     const p = P(f); if (fs.existsSync(p) && /kyuko_child/.test(fs.readFileSync(p, 'utf8'))) fail(`${f}: 幼いきゅうこの絵(kyuko_child)を使っている`);
   });
 }
-['const openXmasNovel', 'const XmasNovelScreen', 'XMAS_NOVEL_STORAGE_KEY', 'xmasNovelPlayableAt(Date.now())'].forEach((w) => { if (!screen.includes(w)) fail(`画面の部品に ${w} が無い`); });
+['const openXmasNovel', 'const XmasNovelScreen', 'XMAS_NOVEL_STORAGE_KEY', 'xmasNovelReadableAt(Date.now())'].forEach((w) => { if (!screen.includes(w)) fail(`画面の部品に ${w} が無い`); });
 const parts = JSON.parse(fs.readFileSync(P('parts.json'), 'utf8')).parts.map((p) => p.file);
 ['79-xmas-novel-engine.jsx', '79-xmas-novel-script.jsx', '79-screen-xmas-novel.jsx'].forEach((f) => { if (!parts.includes(f)) fail(`parts.json に ${f} が無い`); });
 if (parts.indexOf('79-screen-xmas-novel.jsx') < parts.indexOf('79-xmas-novel-script.jsx')) fail('parts.json: 画面が台本データより前にある');
