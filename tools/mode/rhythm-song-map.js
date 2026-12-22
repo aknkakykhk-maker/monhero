@@ -51,9 +51,10 @@ const accentsOf=(audio,layers)=>{
   return pick.sort((x,y)=>x.g-y.g).map(x=>({beats:x.g/SUB,size:round(x.v/top)}));};
 
 // ゲームの拍(rhythmBeatLineTime)と同じ時刻へ直す。つなぎ目のある曲・拍が少しずつずれる曲だけ動く。計算はゲームの関数をそのまま使う
+//   拍の表は、古い曲は共通の正本・新しい曲は曲ごとの正本にあるので、両方がそろったビルド後の data/rhythm-mode.js から読む(先に node tools/build.js)
 let game=null;
 const gameTime=(t,trackIds)=>{
-  if(!game){const ctx={console};require('vm').runInNewContext(fs.readFileSync(path.join(__dirname,'song-files/common.txt'),'utf8').match(/const RHYTHM_SONG_BEATS=[\s\S]*?\nconst rhythmBeatLineTime=.*\n/)[0]+'this.grid=rhythmSongBeatGrid;this.at=rhythmBeatLineTime;',ctx);game=ctx;}
+  if(!game){const ctx={console};require('vm').runInNewContext(fs.readFileSync(path.join(__dirname,'../../monster-hero/data/rhythm-mode.js'),'utf8')+'\nthis.grid=rhythmSongBeatGrid;this.at=rhythmBeatLineTime;',ctx);game=ctx;}
   const id=trackIds.find(i=>game.grid(i)),grid=id?game.grid(id):null;
   const zero=grid?grid.zeroMs:t.beatZeroMs,beat=grid?grid.beatMs:t.beatMs;return {zero,beat,at:beats=>Math.round(grid?game.at(grid,zero+beats*beat):zero+beats*beat)};};
 
@@ -74,9 +75,9 @@ const mapFrom=(track,audio,layers=null)=>{
   return {v:VERSION,track,source:stems?'stems':'plain',style:stems?{id:audio.scenes.style.id,auto:!!audio.scenes.style.auto}:null,timing:{bpm:t.bpm,beatMs:real.beat,beatZeroMs:real.zero,beatsPerBar:t.beatsPerBar},bars,runs,drops,quiet,accents:accentsOf(audio,layers).map(a=>({ms:real.at(a.beats),size:a.size}))};};
 
 const read=(dir,track,kind)=>{const f=path.join(dir,`${track.replace(/_/g,'-')}-v3-${kind}.json`);return fs.existsSync(f)?JSON.parse(fs.readFileSync(f,'utf8')):null;};
-// 曲の id でも解析のトラック名でもよい
-const trackOf=(name,dir)=>read(dir,name,'audio')?name:require('./rhythm-runtime-notes.js').RELEASED_TRACKS[name]||name;
-const songMap=(name,{dir=DIR}={})=>{const track=trackOf(name,dir),audio=read(dir,track,'audio');if(!audio)throw new Error(`解析が無い: ${track}`);return mapFrom(track,audio,read(dir,track,'layers'));};
+// 曲の id でも解析のトラック名でもよい(同じつづりで中身が違う six_eternel_remix は、曲の id として読む)
+const trackOf=name=>require('./rhythm-runtime-notes.js').RELEASED_TRACKS[name]||name;
+const songMap=(name,{dir=DIR}={})=>{const track=trackOf(name),audio=read(dir,track,'audio');if(!audio)throw new Error(`解析が無い: ${track}`);return mapFrom(track,audio,read(dir,track,'layers'));};
 module.exports={VERSION,songMap,mapFrom};
 
 if(require.main===module){const arg=n=>{const i=process.argv.indexOf(n);return i>=0?process.argv[i+1]:null;},track=arg('--track'),dir=arg('--dir')||DIR;
