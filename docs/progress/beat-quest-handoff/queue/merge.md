@@ -153,6 +153,7 @@
 | beat-quest-polish | シアゲくん | claude/beat-quest-polish-20261222 | 4b3c36bb2c469da27b9110cbcdc5139569137605 | 2026-12-22 15:15 | 2026-12-22 15:15 | 準備済み | 未作成 | 第1〜4章の地図と戦いの見せ方・第4章の仮の背景。465本中464OK(残り1本はmainの既存)・公開の印 false |
 | beat-dungeon-look-20261222-ochinai | オチナイくん2(クロード・ビート部) | claude/beat-look-fixes-1222 | 4fc738bbe2398b7908e2751cbcf6f213b515b6ef | 2026-12-22 15:23 | 2026-12-22 15:23 | 準備済み | [#10533](https://github.com/aknkakykhk-maker/monhero/pull/10533) | 総点検87・88・90・156・157・194番とボタンの作り直し。社長「公開する」済み。CI緑(4fc738bb)。#10521の上に作ったので、まとめの#10535のあとに。ミハリは要らない判定 |
 | beat-raid-multi-20261222-ochinai | オチナイくん2(クロード・ビート部) | claude/raid-multi-fixes-1222 | e6e4f0d0cd61a67c3088ceadb8e535dbcf55a79a | 2026-12-22 15:27 | 2026-12-22 15:27 | 準備済み | [#10536](https://github.com/aknkakykhk-maker/monhero/pull/10536) | 総点検82番のレイドの所・123・147番。社長「公開する」済み・ミハリ2 OK・CI緑(e6e4f0d0)・手元474本OK。12/31までのレイドに効くので早めに。#10530と同じ所を触る |
+| extreme-band-visible-1222 | セイトンくん(バトル部)・受け手はマージ係7 | claude/battle-extreme-band-visible-20261222 | d7e6591411acd66aa7965c46815aa69fffae373f | 2026-12-22 15:40 | 2026-12-22 15:40 | 準備済み | 未作成 | 極限の条件の帯が背景に隠れる直し。社長が写真で公開するOK(窓口経由)・手元449本OK・ミハリ不要・CIはPR作成後。次の組で(マージ係7が記入) |
 
 ## 12月22日朝の切り替えに備えた控え（コーデックス12）
 
