@@ -8,9 +8,11 @@
 - 見本の時刻と重ねる大きさ: `sample-mix.py`。見本の動画は枝 claude/battle-se-layers-media
 - `sample-*.py` は見本を作った時の控えで、作業用の場所のファイル名を読む(そのままでは動かない)
 
-## モンサクの試合(見本・社長の返事待ち)
+## モンサクの試合(作り直し中)
 
-- 音: `monsuc/` 43本(計 約600KB)。作り直し: `python3 tools/art-sources/battle-se/monsuc.py tools/art-sources/se-library/opengameart <出す先>`。共通の部品は `selib.py`
-- 種類 → 鳴らす音・ずらすms・大きさ: `monsuc-table.json`。合わせる時刻は枝 claude/battle-fx-boost-proto の sound-times.json の名前
+2026-12-23 社長「属性関係ないのに属性ぽくしないで。もっと技に合わせたエフェクトで」。音も火・雷・氷・魔法に聞こえる材料をやめ、技ごとに作り直した。新しい映像が出来たら当て直して社長に聴いてもらう
+
+- 音: `monsuc/` 49本(計 約650KB)。作り直し: `python3 tools/art-sources/battle-se/monsuc.py tools/art-sources/se-library/opengameart <出す先>`。共通の部品は `selib.py`
+- 技の名前 → 鳴らす音・ずらすms・大きさ: `monsuc-table.json`。合わせる時刻は枝 claude/battle-fx-boost-proto の sound-times.json の名前
 - 観客の声: `crowd/`(freesound の CC0 が4本。各ページの許可の欄を 2026-12-22 に確かめた。取ったのは会員でなくても聞ける試聴用の mp3。出どころは `crowd/index.json`)
-- 見本の動画: 枝 claude/battle-se-layers-media の monsuc-se-compare-1.mp4
+- 見本の動画: 枝 claude/battle-se-layers-media の monsuc-se-compare-1.mp4(作り直す前の音)
