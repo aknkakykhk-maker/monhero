@@ -363,6 +363,17 @@ SIX ÉTERNEL(BPM207)のEXPERTが毎秒4.56＝MASTERの上限4.6に迫ってい�
 
 `node mode/rhythm-achievement-check.js` は、モンヒロビートの実績の仕組み(フルコンボ・オールエクセレント・オールマーベラスの台帳と、後から足す報酬の受け口。2026-10-05)の実装を取り出して、偽の保存で動かして確かめる。称号の数え方・壊れた保存値・BESTとの同期・報酬ルールの検証と一度だけ渡すこと・順番待ち・画面側の配線を見る。`node mode/rhythm-achievement-browser-check.js` は、本物のゲームを開いて、開いたときの取り込みと、BESTの保存値が書き換わらないことを見る。
 
+`node tools/mode/beat-options-back-browser-check.js` は、オプションの「最初の設定に戻す」「見てみる」「実際の画面で合わせる」と、曲選びでスマホの「戻る」を押したときを本物の画面で確かめる(2026-12-22 総点検 25・73・104番)。`--ref 版` で前の版でも動く。
+
+`node tools/mode/rhythm-monster-hit-layers.js [--song almagest --diff HARD] [--effect MINIMAL --cutin 0] [--steady off]` は、モンスターノーツを叩いた瞬間に合成の層がいくつ新しくでき・何が塗り直されるかを数える(2026-12-22 のかくつき調べ)。Chromium の数で、前後の比べに使う。合格・不合格の検査ではない。
+
+`node tools/mode/rhythm-ability-badge-replay-browser-check.js` は、能力の残り時間(右上)と能力名の札が、リザルトから「もう1度プレイ」したあとも出ることを本物の画面で確かめる(2026-12-22)。`--ref 版` で前の版でも動く。
+`node tools/battle/raid-result-offline-browser-check.js` は、電波が悪くてもクリスマスのレイドの戦いが終わったらすぐ結果が出て、記録が残り、送れたら中身が変わることを本物の画面で確かめる(2026-12-22 総点検123番)。`node tools/mode/rhythm-multi-lobby-reconnect-check.js` は、マルチの待っている人・部屋の一覧が、切れたあとつなぎ直すことを確かめる(147番)。
+`node tools/mode/rhythm-dungeon-retreat-browser-check.js` は、ビートダンジョンの帰還を1回確かめる窓(端末の戻る・演奏中・回した横)、鍛えられない装備、週をまたいだ回の文、ビートランクの読み直しを本物の画面で確かめる(2026-12-22 総点検)。
+
+`node tools/mode/rhythm-dungeon-endless-restart-browser-check.js` は、無限回廊の一時停止に「リスタート」が出ず、ふつうのダンジョンには出ることを本物の画面で確かめる(2026-12-22 総点検666番)。
+`node tools/mode/rhythm-eclipse-sky-only-browser-check.js` は、描画方式「月蝕」の道の傾きと視点演出が、空中ノーツのある譜面だけで動くことを本物の画面で確かめる(2026-12-22)。`--ref 版`・`--size 844x390`。
+
 `node mode/rhythm-monster-slots-check.js` は、モンスターノーツ用のマスモン設定(最大4体)を実際にNode上で動かして確かめる。最大4体・1〜3体でも成立すること・1〜4枠の並び順がそのまま登場順になること・同じベースモンスターは別個体でも重ねられないこと(ミーア＋ミーアは不可／ミーア＋パンドラは可／ハム＋ザンは可)を固定する。とくに重視するのは**保存を壊さないこと**で、保存値の正規化は形だけを整え所持確認をしない(マスモン一覧を読む前でも設定が消えない)こと、手放した個体や重複は使うときにだけ落として保存値を書き換えないことを検証する。あわせて新しい保存キー `mh_rhythm_monsters_v1` へ分けていること、マスモン本体(`mh_masu_mons`)へ書き込まないこと、判定窓・スコア式・ライフを変えていないことも確認する。
 
 `node mode/rhythm-monster-notes-check.js` は、モンスターノーツ(譜面表現・専用ノーツ表示・能力4種)を実際にNode上で動かして確かめる。譜面は通常のTAPへ `monsterSlot:1〜4` を1行足すだけで書けること、初期実装がTAP専用であること、書き間違い(同じ枠を2回・時刻の順と枠の順のずれ・TAP以外への付与・範囲外)を拾えることを固定する。能力は主血統から決まることを血統カタログの実データで確かめ(ミーア→元気／イヴリース→無敵／オボロ→元気／エイキ→根性／みたらし→我慢)、GREAT以上でだけ発動すること、元気+200・無敵6秒ダメージ0・我慢15秒50%軽減・根性の復活50とストック挙動を数値で検証する。DOWN→根性で蘇生したときに**蘇生ノーツ自身は加点せず次のノーツから再開する**ことも、スコア計算をそのまま動かして確かめる。判定窓・スコア式・ライフの値・既存の `rhythmLifeAfter` を変えていないことも併せて見る。
@@ -578,6 +589,7 @@ SIX ÉTERNEL(BPM207)のEXPERTが毎秒4.56＝MASTERの上限4.6に迫ってい�
 | `node help-coverage-check.js` | 「機能を足したのにヘルプに載っていない」を検出する。全画面(gameState)が HELP_SCREEN_COVERAGE に載っているか、難易度・アイテム・ログボ・ミッション・教えが実データから全件出ているかを確認する。 |
 | `node help-guide-check.js` | ヘルプ(攻略情報局)を確認する。data/help.js のデータの形、全項目に助手のひとことがあること、カテゴリ→項目→本文の3階層で描かれていること、本文の数値が実際の計算と一致することを見る。 |
 | `node help-render-check.js` | ヘルプ画面のJSXを切り出してReactで実際に描画し、カテゴリ一覧・項目一覧・全項目の本文が最後まで描けることを確認する(未定義の変数を参照していれば失敗する)。 |
+| `node help-live-flags-check.js` | 公開中の機能のヘルプの頁・節と更新履歴が、読み込みの途中で印を読めずに一覧から抜けていないか(2026-12-22 総点検22番) |
 | `node help-bubble-fold-check.js` | ヘルプの上の助手の吹き出しを「たためる」ことを実際の画面(横844×390)で確認する。はじめはひらいている・「▴」でたたむと何も出ず `mh_bubble_collapsed_v1` に `help` が入る・読み込み直してもたたんだまま・上の助手の顔でひらける・壊れた値でも落ちない。配信は `tools/serve.py` を :8899 で |
 
 ### 見た目・レイアウト
@@ -661,7 +673,7 @@ SIX ÉTERNEL(BPM207)のEXPERTが毎秒4.56＝MASTERの上限4.6に迫ってい�
 | `node browser/perf-check.js` | 読み込みにかかる時間と転送量を実ブラウザで計測する。 |
 | `node browser/smoke.js` | 実ブラウザ(Chromium)で `data/*.js` を読み込み、画像の変数がすべて解決されるか確認する。事前にリポジトリのルートをHTTPで配信しておくこと(`python3 tools/serve.py`)。 |
 | `node browser/visual-shoot.js` | 見た目の点検(r1119-014)。モンヒロ全体の場面(`browser/visual-scenes.js`・`--list` で一覧)を縦390×844・横844×390・小さい横568×320・PC1280×800で撮り、機械の見つけ方(画面の文の undefined・NaN・null・`${`・字と字/字と絵の重なり・読みにくい色・横はみ出し・文字の折れ・コンソールのエラー・前の版との差)をかける。HOME から人と同じボタンで開き、デバッグの合言葉は使わない。にせの Supabase なので本番の保存・ランキングへは送らない。結果は `tools/out/visual/<日時>/summary.md`。モンサクは `--with-monsuc`(入口)・`--monsuc-deep`(既存の撮影の道具) |
-| `node browser/visual-api-send.js <結果>` | 上の止め絵を分析の入り口(Edge Function)経由で Claude API(claude-opus-5-5)に見てもらう送る口。既定は量と費用の見込みだけ出す(`--flagged` で機械が見つけた絵だけ・`--write-payload` で中身を書く・`--send` は `VISUAL_API_URL`/`VISUAL_API_PASS` があるときだけ)。1回 $20 を超える見込みなら送らない |
+| `node browser/visual-api-send.js <結果>` | 上の止め絵を分析の入り口(Edge Function)経由で Claude API(claude-opus-5-6)に見てもらう送る口。既定は量と費用の見込みだけ出す(`--flagged` で機械が見つけた絵だけ・`--write-payload` で中身を書く・`--send` は `VISUAL_API_URL`/`VISUAL_API_PASS` があるときだけ)。1回 $20 を超える見込みなら送らない |
 
 `dye-baseline.json` は「現在正しいとされている染色結果」の記録なので、
 染色を意図的に変更したときだけ `--save-baseline` で更新すること。

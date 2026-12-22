@@ -17,11 +17,14 @@
 const { eachPage } = require('../browser/each-page'); // 大きさ・場面ごとの回を同時に進める(待ちが重なるだけ。確かめる項目は同じ・2026-12-06 ブラウザ検査の見直し)
 const http = require('http'), path = require('path'), fs = require('fs');
 const { SCAN, CLIP, CLIP_ALLOW } = require('./ja-wrap-beat-screen-check.js');
-const ROOT = path.resolve(__dirname, '..', '..'), PORT = 8973;
+const ROOT = path.resolve(__dirname, '..', '..');
+let PORT = 0; // 空いている番号を使う(大きさを分けて同時に回すため)
 const LIST = process.argv.includes('--list');
 const PLAY_WRAP_LIMIT = 0;
 const PLAY_CLIP_LIMIT = 0;
-const SIZES = [[320, 568], [375, 667], [390, 844], [844, 390]];
+// CI では大きさごとに別の台で回す。手で打つときは全部
+const parts4 = require('../ci/parts').pick(['w320', 'w375', 'w390', 'w844']);
+const SIZES = [[320, 568], [375, 667], [390, 844], [844, 390]].filter(([w]) => parts4.includes('w' + w));
 // ノーツ図鑑の練習のうち、吹き出しを見るもの(全部流すと長いので、文の長いもの・空中のもの)
 // 曲名のいちばん長い曲(2026-10-27 部長「版のある曲なら short が付いた名前で」)。曲が増えて長い曲名が出たら差し替える
 const LONG_TITLE_SONG = 'toward_the_stars_short';
@@ -33,7 +36,7 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
 const serve = () => new Promise((r) => { const s = http.createServer((req, res) => {
   const f = path.join(ROOT, decodeURIComponent(req.url.split('?')[0]));
   if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); res.end(); return; }
-  res.writeHead(200, { 'Content-Type': TYPES[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(res); }); s.listen(PORT, () => r(s)); });
+  res.writeHead(200, { 'Content-Type': TYPES[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(res); }); s.listen(0, () => { PORT = s.address().port; r(s); }); });
 
 (async () => {
   let chromium;

@@ -1,19 +1,16 @@
 #!/usr/bin/env node
-// 会話が長くなったら「区切りで引き継ぎメモを作って会話を替える」と1行だけ知らせる(Claude Code の UserPromptSubmit フック)。
+// 部の会話の文脈が大きくなったら「区切りで引き継ぎメモを作って会話を替える」と知らせる(Claude Code の UserPromptSubmit フック)。
 //
 // 【なぜあるか】
-// 会話が長いまま続くと、毎回その全部を読み直す(窓口は数日分・部は公開を重ねた分)。「長くなったら替える」を
-// 覚えておくのではなく、機械が数えて知らせる(2026-11-11 社長「トークンを無駄に使わない仕組み」案A)。
+// 会話が長いまま続くと、返事のたびにその全部を読み直す。「大きくなったら替える」を覚えておくのではなく、機械が測って知らせる
+// (2026-11-11 社長「トークンを無駄に使わない仕組み」案A)。
 //
-// 【数えるもの】(目安は tools/team/routing.json の「区切り」)
-//   やりとり … 人・ほかの会話から届いた頼みの数(道具の結果は数えない)
-//   公開     … PR をマージした回数
-// ★数えるのは「最後の要約(/compact・自動の要約も同じ)のあと」から(2026-11-11 社長「そこちゃんとしてくれないと信用できない」)。
-//   要約すると会話は「要約文+そのあとのやりとり」まで軽くなるので、要約の前の数を引きずると、要約した直後でも
-//   「やりとり890回」と出てしまう。トランスクリプトには、要約の境目の行({type:'system', subtype:'compact_boundary'})と、
-//   要約文の行({isCompactSummary:true})が残る。どちらかを見つけたら、そこまでの数を捨てて数え直す(直後は0なので知らせない)
-// 部署は目安を超えたら「引き継ぎメモ → 新しい会話」と知らせる(要約は勧めない)。窓口には長さの知らせを出さない(自動の要約に任せる・r1218-010)。
-// 毎回は出さず「くり返し」回ごとに1回。
+// 【測るもの】(目安は tools/team/routing.json の「区切り」)
+//   文脈の大きさ … いちばん新しい返事で読んだトークン数(記録の usage)。やりとりの回数・公開の件数では知らせない
+//   (2026-12-22 社長「1から立て直すのが無駄な気がしてならない」→ 同じ機能の続きは同じ会話・文脈が50万を超えたら区切りで替える)
+// ★要約(/compact・自動の要約も同じ)のあとは、次の返事の大きさから測り直す。直後は0なので知らせない。
+//   トランスクリプトには、要約の境目の行({type:'system', subtype:'compact_boundary'})と、要約文の行({isCompactSummary:true})が残る
+// 超えた時に1回、そのあとは「くり返しのトークン」ぶん増えるごとに1回。窓口には出さない(自動の要約に任せる・r1218-010)。
 //
 // 【止めない】知らせるだけ。何が起きても終了コード 0(このフックのせいで会話が止まらないように)。
 //   echo '{"transcript_path":"<jsonl>"}' | node tools/hooks/session-length-nudge.js
@@ -21,35 +18,39 @@
 const fs = require('fs');
 const path = require('path');
 
+// → { prompts 最後の要約のあとのやりとり, tokens いまの文脈, before 1つ前の頼みの時の文脈, compacts }
 function count(transcriptPath) {
-  let prompts = 0, merges = 0, compacts = 0;
+  let prompts = 0, compacts = 0, tokens = 0, at = 0, prevAt = 0, answered = false;
   const text = fs.readFileSync(transcriptPath, 'utf8');
   for (const line of text.split('\n')) {
     if (!line) continue;
-    // 速く通すため、関係のない行は JSON にしない
+    // 速く通すため、返事の行は JSON にせず usage の数だけ拾う(本文に写した usage は引用符の前に \ が付くので当たらない)
+    if (line.includes('"type":"assistant"') && !line.includes('"isSidechain":true')) {
+      const num = k => Number((new RegExp(`(?<!\\\\)"${k}":(\\d+)`).exec(line) || [])[1] || 0);
+      const t = num('input_tokens') + num('cache_read_input_tokens') + num('cache_creation_input_tokens');
+      if (t) { tokens = t; answered = true; }
+      continue;
+    }
     const isUser = line.includes('"type":"user"');
-    const isMerge = line.includes('merge_pull_request');
     const maybeCompact = line.includes('compact_boundary') || line.includes('isCompactSummary');
-    if (!isUser && !isMerge && !maybeCompact) continue;
+    if (!isUser && !maybeCompact) continue;
     let e; try { e = JSON.parse(line); } catch (err) { continue; }
     // 要約の境目・要約文: 本文に「compact_boundary」と書いてあるだけの行(道具の結果・会話の文)は、外側の印を見るので当たらない
     if (e && ((e.type === 'system' && e.subtype === 'compact_boundary') || e.isCompactSummary === true)) {
       if (e.type === 'system') compacts++;
-      prompts = 0; merges = 0;
+      prompts = tokens = at = prevAt = 0; answered = false;
       continue;
     }
     const c = e && e.message && e.message.content;
     if (e.type === 'user' && !e.isMeta && !e.isSidechain) {
       const isPrompt = typeof c === 'string' || (Array.isArray(c) && c.some(b => b && b.type === 'text') && !c.some(b => b && b.type === 'tool_result'));
-      if (isPrompt) prompts++;
-    } else if (e.type === 'assistant') {
-      if (Array.isArray(c)) for (const b of c) if (b && b.type === 'tool_use' && /merge_pull_request$/.test(String(b.name || ''))) merges++;
+      if (isPrompt) { prompts++; prevAt = at; at = tokens; answered = false; }
     }
   }
-  return { prompts, merges, compacts };
+  // いまの頼みがもう記録に入っているときも、まだのときも、「1つ前の頼みの時」と比べる
+  return { prompts, tokens, before: answered ? at : prevAt, compacts };
 }
 
-// 部署: 目安を超えたら(または仕事の種類が変わったら)引き継ぎメモ1枚 → 新しい会話。要約は頼まない
 // 窓口の会話かどうか。窓口は会話を替えずに自動の要約で続ける(台帳 2026-11-11・r1218-010)。クラウドの会話の番号は環境変数に「cse_<番号>」で入る
 function isHq(hqSession, env) {
   const id = String(hqSession || '').replace(/^session_/, '');
@@ -58,18 +59,16 @@ function isHq(hqSession, env) {
 }
 
 function message(n, limit, opts) {
-  const every = n.prompts % limit['くり返し'] === 0;
-  const after = n.compacts > 0 ? '最後の要約のあと、' : ''; // 要約したあとの数だと分かるように
   // 窓口: 何も出さない。会話は替えず、要約は自動に任せ、社長に聞かない(2026-12-18 r1218-010「どうせ自動要約するから要約の質問なくしていいや」)
   if (opts && opts.hq) return '';
-  // 部署: 要約(/compact)は頼まない。要約は窓口の会話だけ(台帳 2026-11-11「各部署は長くなったら引き継ぎメモで会話を替える」・
-  //   2026-11-12 社長「ここ以外は要約しないんじゃないの？」)。目安を超えたら、区切りで引き継ぎメモ → 窓口が新しい会話を作る
-  const over = [];
-  if (n.prompts >= limit['やりとり']) over.push(`やりとり ${n.prompts} 回(目安 ${limit['やりとり']})`);
-  if (n.merges >= limit['公開']) over.push(`公開 ${n.merges} 件(目安 ${limit['公開']})`);
-  if (!over.length) return '';
-  if (!every && n.prompts !== limit['やりとり']) return '';
-  return `【会話がとても長い】この会話は ${after}${over.join('・')}。いまの仕事の区切りがついたら、node tools/ctx.js handoff <自分の部> --write で引き継ぎメモを作り、窓口へ「会話を替えてほしい」と知らせる(docs/rules/SESSION_HANDOFF.md)。要約(/compact)は頼まない(要約は窓口の会話だけ)。作業の途中では替えない。やりかけの仕事は先に終わらせる。`;
+  const line = limit['文脈のトークン'], step = limit['くり返しのトークン'];
+  if (n.tokens < line) return '';
+  // 前の頼みの時から段が上がったときだけ出す(毎回は出さない)
+  const stage = t => (t < line ? -1 : Math.floor((t - line) / step));
+  if (stage(n.tokens) <= stage(n.before)) return '';
+  const man = t => `${Math.round(t / 10000)}万`;
+  // 部署: 要約(/compact)は頼まない。要約は窓口の会話だけ(2026-11-12 社長「ここ以外は要約しないんじゃないの？」)
+  return `【文脈が大きい】この会話の文脈は約${man(n.tokens)}トークン(目安 ${man(line)})。いまの仕事の区切りがついたら、node tools/ctx.js handoff <自分の部> --write で引き継ぎメモを作り、窓口へ「会話を替えてほしい」と知らせる(docs/rules/SESSION_HANDOFF.md)。要約(/compact)は頼まない(要約は窓口の会話だけ)。作業の途中では替えない。やりかけの仕事は先に終わらせる。`;
 }
 
 // 窓口の自動の要約の設定を見張る(2026-11-12・決めごとの錠)。台帳 2026-11-11「窓口の autoCompactWindow は 700000」(2026-11-29 に 875000、2026-12-22 に 1000000 へ。クラウドは8割で走るので約78万)は
