@@ -5,9 +5,10 @@ const src = fs.readFileSync(path.join(__dirname, '../../monster-hero/src/parts/1
 let ng = 0;
 const ok = (name, v, more = '') => { console.log(`${v ? 'OK' : 'NG'}: ${name}${v || !more ? '' : ' — ' + more}`); if (!v) ng++; };
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-const make = ({ delay = 0, silent = false } = {}) => {
+const make = ({ delay = 0, silent = false, quiet = false } = {}) => {
   const log = [];
   const Audio_ = {
+    isBackgroundSeQuiet: () => quiet,
     preloadSE: (s) => log.push(['load', s]),
     fgPlaySeFile: async (s, o) => {
       if (delay) await wait(delay);
@@ -42,6 +43,10 @@ const make = ({ delay = 0, silent = false } = {}) => {
   t = make();
   const h = t.K.play('win'); await wait(1400); h.stop(0.2);
   ok('長い音は、1秒より後でも止められる', t.log.some((x) => x[0] === 'stop' && x[1] === 'audio/se-win.mp3' && x[2] === 0.2));
+  t = make(); t.K.home('su-step'); await wait(5);
+  ok('HOME まわりの音が鳴る', t.n('play', 'su-step') === 1);
+  t = make({ quiet: true }); t.K.home('su-step'); await wait(5);
+  ok('裏の周回のあいだは、HOME まわりの音を鳴らさない', t.n('play') === 0);
   t = make({ silent: true });
   t.K.play('x'); await wait(5); t.K.stop();
   ok('消音などで鳴らない時も、控えが残らない', t.K.live().length === 0);
