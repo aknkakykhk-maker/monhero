@@ -467,7 +467,7 @@
 | `mh_rhythm_hell_story_seen_preview_proto` | `true` / 未設定 | デバッグの「公開の印が真だったら」で HELL のお話を見たか(2026-10-12)。本番のキー `mh_rhythm_hell_story_seen_v1` とは別にして、試した人が公開のときに見そびれないようにする |
 | `mh_rhythm_hell_best_rescaled_v1` | `true` / 未設定 | 一度きりの移行の完了の印(2026-10-12)。HELL の満点を 110万→105万にしたので、`mh_rhythm_best_v1` の各曲の `HELL.bestScore` を一度だけ 105/110 倍(切り捨て)に縮める。印を先に立ててから書き直すので二重に縮めない。5難易度の記録には触らない。記録が無い端末にも印だけ立つ(起動時の移行・60-app.jsx。計算は `rescaleRhythmHellBestScores`) |
 | `mh_rhythm_hell_preview_proto` | `'1'` / 未設定 | デバッグ専用。HELL の「公開の印が真だったら」を試す(2026-10-12)。本番の印 `RELEASE_FLAGS.rhythmHell` は変えない |
-| `mh_rhythm_singularity_preview_v1` | `'1'` / 未設定 | デバッグ専用。SINGULARITY の「公開の印が真だったら」を試す(2026-12-22)。本番の印 `RELEASE_FLAGS.rhythmSingularity` は変えない。印が切のあいだは、試して出した点もランキングへ送らない |
+| `mh_rhythm_singularity_preview_v1` | `'1'` / 未設定 | デバッグ専用。SINGULARITY の「公開の印が真だったら」を試す(2026-12-22)。本番の印 `RHYTHM_SINGULARITY_RELEASE` は変えない。印が切のあいだは、試して出した点もランキングへ送らない |
 | `mh_rhythm_singularity_notice_v1` | `'1'` / 未設定 | SINGULARITY を初めて選んだ時の一言(「激しく動く視点で遊びます」)を見たか(2026-12-22)。無ければ1回だけ出す。端末で「視差効果を減らす」を入れている人には、この印に関わらず毎回出す |
 | `mh_home_refresh_preview_proto` | `'1'` / 未設定 | デバッグ専用。刷新したホームと各入口を公開の前に見る(2026-12-22)。読み込み時に1回だけ読む。本番の印 `HOME_REFRESH_PUBLIC_RELEASE` は変えない |
 | `mh_rhythm_dungeon_story_preview_proto` | `'1'` / 未設定 | デバッグ専用。ビートダンジョンのお話(HOME の5話・ダンジョンの中のひとこと)を公開の前に見る(2026-12-10)。本番の印 `RHYTHM_DUNGEON_STORY_PUBLIC_RELEASE` は偽のまま。お話を見た印は今ある `mh_rhythm_event_story_v1` の id(`rhythm_dungeon_story_1`〜`5`)で、新しいキーは作らない |

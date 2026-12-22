@@ -3042,7 +3042,8 @@ function RhythmMultiMemberCards({ members, hostId, selfId, resolveIconUrl, badge
               <span data-rhythm-multi-member-name className={`block font-black leading-tight ${tall ? (m.cpu ? 'whitespace-nowrap text-[11px] max-[359px]:text-[9.5px] max-[359px]:tracking-[-0.04em] landscape:text-sm' : `truncate whitespace-nowrap ${[...String(m.name || '')].length + (self ? 1 : 0) > 7 ? 'text-[9px] tracking-[-0.04em]' : [...String(m.name || '')].length + (self ? 1 : 0) > 5 ? 'text-[10px]' : 'text-[11px]'} landscape:text-sm`) : 'truncate text-[10px]'}`}>{m.cpu && !tall && (m.as
                 ? <b data-rhythm-multi-cpu-mark data-rhythm-multi-assist-mark className="mr-0.5 rounded bg-pink-300 px-0.5 text-[8px] font-black text-slate-950">助手</b>
                 : <b data-rhythm-multi-cpu-mark className="mr-0.5 rounded bg-lime-300 px-0.5 text-[8px] font-black text-slate-950">CPU</b>)}{m.name}{self ? '*' : ''}</span>
-              {badge.sub && <small className={`block truncate font-bold leading-tight text-slate-400 ${tall ? 'text-[9px] landscape:text-[11px]' : 'text-[8px]'}`}>{badge.sub}</small>}
+              {/* 長い難易度の名前(SINGULARITY)は、細い札でも「…」にせず、字の幅だけを詰めて出す */}
+              {badge.sub && <small className={`block font-bold leading-tight text-slate-400 ${String(badge.sub).length > 8 ? 'whitespace-nowrap' : 'truncate'} ${tall ? 'text-[9px] landscape:text-[11px]' : 'text-[8px]'}`}>{String(badge.sub).length > 8 ? <span className="flex justify-center"><span className="origin-center scale-x-[.8] max-[359px]:scale-x-[.62] landscape:scale-x-100">{badge.sub}</span></span> : badge.sub}</small>}
             </span>
           </li>
         );
@@ -6401,7 +6402,7 @@ function RhythmMultiScreenBody({ profile, songs, difficultiesOf, difficultyList,
             </div>
           )}
           {/* 難易度のボタン。HELL のある曲は6つ並ぶ(2026-10-13 社長「マルチも通常と同じ仕様にして」)。鍵つきは、ひとりのときと同じく「◯◯で解放」を出す */}
-          <div data-rhythm-multi-difficulties={drawnDiffs.length} className="grid gap-1.5 landscape:flex-1" style={{ gridTemplateColumns: `repeat(${Math.max(1, drawnDiffs.filter((d) => d.id !== 'SINGULARITY').length)},minmax(0,1fr))` }}>
+          <div data-rhythm-multi-difficulties={drawnDiffs.length} className={`grid gap-1.5 landscape:flex-1${drawnDiffs.some((d) => d.id === 'SINGULARITY') ? ' [@media(max-height:340px)]:self-start' : ''}`} style={{ gridTemplateColumns: `repeat(${Math.max(1, drawnDiffs.filter((d) => d.id !== 'SINGULARITY').length)},minmax(0,1fr))` }}>
             {drawnDiffs.map((d) => {
               const open = drawnOpenDiffs.some((x) => x.id === d.id);
               const need = open ? null : rhythmDifficultyUnlockRequirement(d.id, drawnSong ? drawnSong.songId : '');

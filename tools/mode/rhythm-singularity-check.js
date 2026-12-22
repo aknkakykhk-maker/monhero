@@ -19,10 +19,10 @@ const script=process.argv.includes('--fast')?{status:0,stdout:'省いた'}:spawn
 ok('全曲の動きが、いまの譜面から作った物と同じで、決まりを守っている',script.status===0,((script.stdout||'').trim().split('\n')[0]||'').slice(0,300)+(script.status?'\n'+(script.stderr||'').slice(0,3000):''));
 
 // ゲームの計算を、公開の印の入・切それぞれで読む
-const load=flags=>{const ctx=vm.createContext({console,performance,RELEASE_FLAGS:flags});vm.runInContext(read('monster-hero/data/rhythm-mode.js')+`
+const load=({hell,singularity})=>{const ctx=vm.createContext({console,performance,RELEASE_FLAGS:{rhythmHell:hell}});vm.runInContext(read('monster-hero/data/rhythm-mode.js').replace(/const RHYTHM_SINGULARITY_RELEASE=(true|false);/,`const RHYTHM_SINGULARITY_RELEASE=${singularity};`)+`
   ;globalThis.x={RHYTHM_SONGS,RHYTHM_PLAY_DIFFICULTIES,RHYTHM_SINGULARITY_SWAY,RHYTHM_HELL_CHARTS,rhythmScoredDifficultyIds,rhythmRankingDifficultyKey,parseRhythmRankingDifficultyKey,rhythmRankingCombinedMembers,
     rhythmDifficultyUnlocked,rhythmChartJudgeLevel,rhythmSlideTrackingFor,rhythmSlideCheckpointIntervalMs,rhythmChartTickCount,rhythmChartSpecialFx,rhythmComboBonusOf,rhythmBareScore,rhythmRankForScore,rhythmSongDifficultyDefs,rhythmChartDifficultyId};`,ctx);return ctx.x;};
-const on=load({rhythmHell:true,rhythmSingularity:true}),off=load({rhythmHell:true,rhythmSingularity:false}),songs=Object.keys(on.RHYTHM_SINGULARITY_SWAY);
+const on=load({hell:true,singularity:true}),off=load({hell:true,singularity:false}),songs=Object.keys(on.RHYTHM_SINGULARITY_SWAY);
 
 // ③ 公正
 const diff=[];
@@ -45,10 +45,11 @@ for(const [f,re] of [['monster-hero/src/parts/18-player-rank.jsx',/BEAT_RANK_XP 
   ok('もらえる物の表に SINGULARITY がある(無いと0になる): '+path.basename(f),re.test(read(f)));
 
 // ④ 印
+ok('公開の印は1か所だけで、本体の印はそれを読む',(read('monster-hero/data/rhythm-mode.js').match(/const RHYTHM_SINGULARITY_RELEASE=/g)||[]).length===1&&/get rhythmSingularity\(\) \{ try \{ return RHYTHM_SINGULARITY_RELEASE === true;/.test(read('monster-hero/src/parts/17-release-changelog-login-missions.jsx')));
 const any=off.RHYTHM_SONGS.find(s=>s.songId===songs[0]);
 ok('印が切のあいだは、どの曲にも出ない',songs.every(id=>!off.RHYTHM_SONGS.find(s=>s.songId===id).difficulties.SINGULARITY)&&!off.rhythmSongDifficultyDefs(any).some(d=>d.id==='SINGULARITY'));
 ok('印が切のあいだは、数える難易度に入らず、ランキングの鍵も作らない',!off.rhythmScoredDifficultyIds().includes('SINGULARITY')&&off.rhythmRankingDifficultyKey(songs[0],'SINGULARITY',1)===null&&off.rhythmScoredDifficultyIds().includes('HELL'));
-ok('HELL の印が切なら、SINGULARITY も出ない',!load({rhythmHell:false,rhythmSingularity:true}).RHYTHM_SONGS.find(s=>s.songId===songs[0]).difficulties.SINGULARITY);
+ok('HELL の印が切なら、SINGULARITY も出ない',!load({hell:false,singularity:true}).RHYTHM_SONGS.find(s=>s.songId===songs[0]).difficulties.SINGULARITY);
 const key=on.rhythmRankingDifficultyKey(songs[0],'SINGULARITY',1);
 ok('印を入れると、HELL と別の鍵で送る',key===`Rhythm-${songs[0]}-SINGULARITY`&&on.parseRhythmRankingDifficultyKey(key).difficultyId==='SINGULARITY'&&on.rhythmRankingCombinedMembers(songs[0]).includes(key)&&on.rhythmRankingCombinedMembers(songs[0]).includes(`Rhythm-${songs[0]}-HELL`));
 const noView=Object.keys(on.RHYTHM_HELL_CHARTS).find(id=>!songs.includes(id)&&on.RHYTHM_SONGS.some(s=>s.songId===id));

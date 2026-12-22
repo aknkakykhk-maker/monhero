@@ -47,14 +47,19 @@ const main=()=>{
   const game=loadGame({songs:{}}),types=readTypes(),ids=game.songIds(),before=readOut();
   const twins=(id,track,rows)=>rows.filter(r=>r.id!==id).map(r=>[similar(track,r.track),r.id]).sort((a,b)=>b[0]-a[0]);
   if(has('--track')){
-    const want=valueOf('--track'),tracks=require('./rhythm-runtime-notes').RELEASED_TRACKS||{},id=ids.includes(want)?want:tracks[want]&&(tracks[want].songId||tracks[want]);
+    const want=valueOf('--track'),tracks=require('./rhythm-runtime-notes').RELEASED_TRACKS||{},id=ids.includes(want)?want:Object.keys(tracks).find(k=>tracks[k]===want);
     if(!ids.includes(id)){console.error('NG: 「'+want+'」は、HELL の譜面と空中のノーツがある曲ではない');return 1;}
     let row=types.songs[id];
     if(has('--type')){row=valueOf('--type').split(',').map(s=>s.trim()).filter(Boolean);if(row.length<2)row=[row[0],row[0]];typeKeys(id,row);}
     if(!row){
       const c=game.hellChart(id),grid=game.beatGrid(id);console.log((game.songOf(id)||{}).displayName+'('+id+') はまだ型が無い');
       console.log('  1拍 '+(grid?grid.beatMs.toFixed(0)+'ミリ秒('+Math.round(60000/grid.beatMs)+' BPM)':'不明')+'・ノーツ '+c.notes.length+'個・1秒に '+(c.notes.length/(c.durationMs/1000)).toFixed(1)+'個・サビ '+(game.climax(id).map(([a,b])=>clock(a)+'〜'+clock(b)).join('・')||'無し'));
-      try{const map=require('./rhythm-song-map').songMap(want);if(map&&map.quiet)console.log('  静かな所 '+map.quiet.slice(0,6).map(q=>clock(q[0]||q.from||0)).join('・'));}catch{/* 読み取りの道具が無い枝でも、型の一覧は出す */}
+      // 曲の読み取り(場面・落差・静かな所)。道具(rhythm-song-map.js)や解析が無い時も、型の一覧は出す
+      try{
+        const map=require('./rhythm-song-map').songMap(tracks[id]||id),names=(()=>{try{return require('./rhythm-chart-scenes').SCENES;}catch{return {};}})();
+        const rows=[['場面',(map.runs||[]).slice(0,14).map(r=>clock(r.startMs)+' '+((names[r.scene]||{}).name||r.scene))],['落差',(map.drops||[]).slice(0,8).map(d=>clock(d.ms)+(d.kind?' '+d.kind:''))],['静かな所',(map.quiet||[]).slice(0,8).map(q=>clock(q.startMs)+'〜'+clock(q.endMs))]];
+        for(const [name,list] of rows)if(list.length)console.log('  '+name+' '+list.join(' ・ '));
+      }catch{/* 無い時は出さない */}
       console.log('14の型(曲名・歌詞・曲の感じから2つ選び、--type 主,副 を付けて打つ):');printTypes(types);return 2;
     }
     const r=build(game,id,row);report(game,r);printBars(r);

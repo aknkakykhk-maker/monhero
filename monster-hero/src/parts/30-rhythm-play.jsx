@@ -823,7 +823,7 @@ function RhythmHellPreviewSwitch({onChange}){
       <button type="button" data-rhythm-hell-preview-reset onClick={resetSeen} className="min-h-[44px] rounded-xl bg-slate-700 text-[10px] font-black text-white">試したお話を未読に</button>
     </div></div>;
 }
-// SINGULARITY の「公開の印が真だったら」を試す(デバッグ専用・2026-12-22)。本番の印 RELEASE_FLAGS.rhythmSingularity は変えない。
+// SINGULARITY の「公開の印が真だったら」を試す(デバッグ専用・2026-12-22)。本番の印 RHYTHM_SINGULARITY_RELEASE は変えない。
 // 入にすると、対象の曲で MASTER をクリアしていれば選べる。ランキングへは送らない(印が偽のあいだ)。自己ベストは本物の記録に残る
 function RhythmSingularityPreviewSwitch({onChange}){
   const [on,setOn]=useState(()=>typeof rhythmSingularityPreviewOn==='function'&&rhythmSingularityPreviewOn());

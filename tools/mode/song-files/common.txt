@@ -26,7 +26,7 @@ const RHYTHM_DIFFICULTIES = Object.freeze([
 const RHYTHM_EXTRA_DIFFICULTIES = Object.freeze([
   Object.freeze({ id:'HELL', maxScore:1050000 }),
   // SINGULARITY(2026-12-22・社長「専用難易度ならもっとむずくしたいから視点変更激しくしたいね」)。HELL と同じ譜面を、道が大きく動く専用の視点で遊ぶ段。
-  // 判定・刻み・相棒は HELL のまま(rhythmChartDifficultyId)。自己ベストとランキングは HELL と別に残る。公開の印は RELEASE_FLAGS.rhythmSingularity
+  // 判定・刻み・相棒は HELL のまま(rhythmChartDifficultyId)。自己ベストとランキングは HELL と別に残る。公開の印は RHYTHM_SINGULARITY_RELEASE
   Object.freeze({ id:'SINGULARITY', maxScore:1050000 }),
 ]);
 // SINGULARITY のコンボボーナス(2026-12-22・社長の決定): クリアした時だけ、最大コンボ × 10点を足す。
@@ -11154,10 +11154,12 @@ const rhythmHellReleased=()=>{try{return typeof RELEASE_FLAGS!=='undefined'&&REL
 const rhythmHellOpen=()=>rhythmHellReleased()||rhythmHellPreviewOn();
 // ===== SINGULARITY(2026-12-22) =====
 // 譜面は作らず、HELL の譜面をそのまま渡す。違うのは表示の Lv. と、演奏の画面の視点(data/rhythm-singularity.js)だけ。
+// 公開の印(社長の合図まで切)。見やすい視点の印(RHYTHM_CLEAR_VIEW_RELEASE)と同じ時に入れる。本体の RELEASE_FLAGS.rhythmSingularity は、これを読む
+const RHYTHM_SINGULARITY_RELEASE=false;
 // デバッグの「公開の印が真だったら」(新しいキー・mh_rhythm_singularity_preview_v1 が '1')。本番の印は変えない
 const RHYTHM_SINGULARITY_PREVIEW_KEY='mh_rhythm_singularity_preview_v1';
 const rhythmSingularityPreviewOn=()=>{try{return typeof localStorage!=='undefined'&&localStorage.getItem(RHYTHM_SINGULARITY_PREVIEW_KEY)==='1';}catch(e){return false;}};
-const rhythmSingularityReleased=()=>{try{return rhythmHellReleased()&&RELEASE_FLAGS.rhythmSingularity===true;}catch(e){return false;}};
+const rhythmSingularityReleased=()=>{try{return RHYTHM_SINGULARITY_RELEASE===true&&rhythmHellReleased();}catch(e){return false;}};
 const rhythmSingularityOpen=()=>rhythmHellOpen()&&(rhythmSingularityReleased()||rhythmSingularityPreviewOn());
 // 難易度ごとの公開の印(5難易度はいつも真)
 const rhythmDifficultyReleased=id=>id==='HELL'?rhythmHellReleased():id==='SINGULARITY'?rhythmSingularityReleased():true;
@@ -12971,7 +12973,7 @@ const RHYTHM_RANKING_SEPARATOR='-';
 // この区切り文字で3つに割ればsongIdを壊さず難易度idまで取り出せる
 // ランキング・合算・週間・相棒・イベントの上乗せ・ミッション・称号で数える難易度(2026-10-12 社長の決定で HELL も入れる)。
 // HELL は公開の印(RELEASE_FLAGS.rhythmHell)が真のときだけ(デバッグの「印が真だったら」では入れない=送らない)
-// SINGULARITY も同じ決まり(印は RELEASE_FLAGS.rhythmSingularity)
+// SINGULARITY も同じ決まり(印は RHYTHM_SINGULARITY_RELEASE)
 const rhythmScoredDifficultyIds=()=>[...RHYTHM_DEMO_DIFFICULTY_IDS,...RHYTHM_EXTRA_DIFFICULTIES.map(d=>d.id).filter(id=>typeof rhythmDifficultyReleased==='function'&&rhythmDifficultyReleased(id))];
 const rhythmScoredDifficulty=difficultyId=>rhythmScoredDifficultyIds().includes(difficultyId);
 // ===== ランキングの物差しの版(2026-10-17・刻みの数え方。docs/playbot/reports/2026-10-17/combo-tick-v2/PLAN.md) =====

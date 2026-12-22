@@ -796,7 +796,7 @@ const HELP_CATEGORIES = [
         ],
       },
       {
-        // 難易度 SINGULARITY(2026-12-22)。公開の印 RELEASE_FLAGS.rhythmSingularity が真になるまで、一覧にも本文にも出ない。公開の日に added:'YYYY-MM-DD' を足す
+        // 難易度 SINGULARITY(2026-12-22)。公開の印 RHYTHM_SINGULARITY_RELEASE が真になるまで、一覧にも本文にも出ない。公開の日に added:'YYYY-MM-DD' を足す
         id:'rhythm-singularity', emoji:'🌀', title:'難易度 SINGULARITY', releaseFlag:'rhythmSingularity', group:'ノーツと操作',
         assistant:'道がぐるんぐるん動くの！ 目が回りそうな時は、先に鑑賞で見てみてね♪', expression:'surprised',
         assistantBy:{ atsu:'道がめっちゃ動く笑 酔いそうなら、先に鑑賞で見とくといいよ', kiki:'道が大きく動く難易度です。酔いやすい方は、先に鑑賞で動きを見ておくと安心ですよ。', momosuke:'道がぐわんぐわん動くよ！！ はじめは鑑賞で見てみてねw', dra:'道そのものが動くんだ。酔いやすいなら、先に鑑賞で確かめておくといいよ', kyuko:'道が大きく動くよ。先に鑑賞で見ておくと、動きが分かって叩きやすいね笑', sorashido:'道が大きく動きます。同じ曲ならいつも同じ動きなので、鑑賞で覚えられますよ笑', erubin:'道が動くから、無理しないでね。鑑賞で先に見るのがおすすめだよw' },
