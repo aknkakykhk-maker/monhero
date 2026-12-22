@@ -1,5 +1,21 @@
 # モンヒロ｜いま何をしてる？
 
+06:50 JST 更新 · 12月23日
+
+## 最新状況（以下の過去の記録より優先）
+- **ホーム・全画面刷新**：ホーム単体 #10483 は12/22 22:04 main入り。全画面刷新 [#10583](https://github.com/aknkakykhk-maker/monhero/pull/10583) はイッシンくん担当、先端 836e6d30 の[公式CI](https://github.com/aknkakykhk-maker/monhero/actions/runs/51165799216)でビルド・撮り比べ・広い検査4組すべて成功。未マージ、公開OFF。最新main取り込み後の確認とマージ係9の取り込み待ち。iPhone実機未確認。
+- **軽量化**：カルイくんの[#10495](https://github.com/aknkakykhk-maker/monhero/pull/10495)は12/23 06:28 main入り、[配信成功](https://github.com/aknkakykhk-maker/monhero/actions/runs/51174510797)。公開画像の原本除外・可逆WebPで約109MB削減（PRの測定値）。iPhone動作の改善量は未測定。
+- **助手ライフ**：ヘヤくんの画面フリーズ対策 [#10576](https://github.com/aknkakykhk-maker/monhero/pull/10576) は先端 f90cdec1 の[公式CI](https://github.com/aknkakykhk-maker/monhero/actions/runs/51171890968)成功、未マージ。
+- **モンビー**：Beyond the Falling Skyのショート／フル全6難易度はまとめ #10575 に入り、01:40 main反映・配信成功。フル最後の打点339.080秒。結果の助手ボイスと横画面修正は #10595、05:34 main反映・配信成功。譜面Lv新方式は未採用。
+- **戦術カード素材**：ぽっけの75アイコン3枚は[mainに納入済み](https://github.com/aknkakykhk-maker/monhero/commit/40930acbe8730c5f5af16f19c33c99bb0ab0d295)。カード部への引き継ぎ済み、実装・公開は未確認。
+- **ビークエ**：#10590 に #10562 の改善が入り、公開OFFを維持。#10593 染色V2・#10580 敵演出は未マージ、公開OFF。味方演出 #10518 は #10575 に含まれ、公開OFF。体験版は非公開。
+- **事件簿**：常設化 #10540 は12/22 16:37配信確認。12/31 04:00 JSTの切替、実際の境界での動作は未確認。
+- 現在の主担当は[窓口の担当表](board.json)・[取り込み順](queue/merge.md)を参照。ぽっけの稼働サブエージェント0体（06:50時点、定期照合のみ）。確認済みの新規窓口依頼なし。
+
+---
+
+## 過去の確認記録
+
 14:50 JST 更新 · 12月22日  
 ビークエ体験版は引き続き非公開。**属性装備は返事待ちなし。** 第51話の小ガニと図鑑の技モーションBはmain入り。モンビーの新演奏画面「星渡りの夜」は配信済み。
 
