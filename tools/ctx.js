@@ -34,7 +34,7 @@
 //   node tools/ctx.js todo [部]              … 社長の頼みの追跡表（完了でない頼み。sync / add / set / show / find）
 //   node tools/ctx.js stale-branches         … 見回り: 本体を変えたのに main に入っていない枝（直近7日・上位10件）
 //   node tools/ctx.js ship "<PRの題>"         … 公開を1回で最後まで（取り込み → 送る → PR → マージ → 断られたら取り込み直し → 手元を main へ。--done <id> で追跡表も）
-//   node tools/ctx.js ci-turn [push "<PRの題>"|rerun <PR>] … 検査の順番(同時に3本・公開の間は待つ)。様子 / 待って送る / 待って落ちた検査だけ回し直す
+//   node tools/ctx.js ci-turn [push "<PRの題>"|rerun <PR>] … 検査の順番(検査は18台まで・2台は公開のために空ける)。様子 / 待って送る / 待って落ちた検査だけ回し直す
 //   node tools/ctx.js patrol                 … 窓口の見回り: 止まっている PR・ぶつかり・ミハリ待ち・main の CI・今日の PR の内訳
 //   node tools/ctx.js record "<部(…): 本文>"  … 窓口: 台帳へ1行足す（番号・形をそろえる。送るのは ship --ledger でまとめて）
 //   node tools/ctx.js model "<仕事の文>"      … その仕事に合うモデルを表から引く

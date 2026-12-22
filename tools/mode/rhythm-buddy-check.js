@@ -181,6 +181,21 @@ const pure = (() => {
     if (['bad', 'awful'].includes(b.mood(`m${i}`, d1, null).id)) plain += 1;
   }
   check('前の日に一緒に遊ぶと、不機嫌が出にくい', kept < plain, `${kept} < ${plain}`);
+  // 2026-12-22 総点検80番: 1曲遊んでも、その日の調子は朝4:00まで変わらない(昨日も遊んだ子・3日あいた子・甘えん坊・はじめての子・古い記録)
+  {
+    const live = (mon, round) => b.apply(mon, { round, songId: 'songA', diffId: 'HARD', durationMs: 120000, teamRank: 'A', dayKey: d1, lean: 'steady', nowMs: 2 }).mon;
+    let changed = 0; let old = 0;
+    for (const trait of ['', 'clingy']) for (const [lastDay, streakDays] of [['2026-10-06', 3], ['2026-09-30', 1], ['', 0]]) for (let i = 0; i < 400; i += 1) {
+      const mon = { trait, lastDay, streakDays, exp: 10 }; const id = `d${i}`; const m0 = b.mood(id, d1, mon).id; const m1 = live(mon, 'x1'); const m2 = live(m1, 'x2');
+      if (b.mood(id, d1, m1).id !== m0 || b.mood(id, d1, m2).id !== m0) changed += 1;
+      if (lastDay === '2026-10-06') { const o = { ...m1 }; delete o.prevDay; if (b.mood(id, d1, o).id !== m0) old += 1; }
+    }
+    check('1曲・2曲遊んでも、その日の調子は変わらない', changed === 0, `変わった ${changed}`);
+    check('前の版で今日遊んだ記録(prevDay が無い)でも、昨日も遊んだ子の調子は変わらない', old === 0, `変わった ${old}`);
+    // 79番: 115曲を1回ずつ3周しても、どの曲も3回と数える
+    let mon = {}; for (let r = 0; r < 3; r += 1) for (let i = 0; i < 115; i += 1) mon = b.apply(mon, { round: `r${r}-${i}`, songId: `song${i}`, diffId: 'HARD', durationMs: 120000, teamRank: 'A', dayKey: d1, lean: 'steady', nowMs: 2 }).mon;
+    const counts3 = Object.values(b.normMon(mon).songs); check('115曲を3周すると、115曲とも3回と覚えている', counts3.length === 115 && counts3.every((n) => n === 3), `${counts3.length}曲`);
+  }
 
   // 演奏の結果
   const seq = (seed) => { let x = seed; return () => { x = (x * 1103515245 + 12345) % 2147483648; return x / 2147483648; }; };
