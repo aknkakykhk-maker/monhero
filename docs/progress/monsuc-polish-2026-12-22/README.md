@@ -7,10 +7,11 @@
 **2本立て。** ①木の画面の PR(出してある) ②試合の作り直し(見本。エンシュツくんと2人)。
 
 ### ① 木の画面の PR #10585
-- 枝 `claude/success-wood-rooms-20261222`・先端 48a527454d・表の依頼ID `monsuc-wood-rooms`。印は全部 `false`。ミハリ2 の OK あり(main の取り込みだけなら見直し不要。手でぶつかりを解いたらその所だけ見せる)。CI の結果待ち → 全部成功したらマージ係(session_0113GBaFKYtVLoRjhrcyesfd)が入れる
+- 枝 `claude/success-wood-rooms-20261222`・先端 4e51232e25(15組のあとの main を取り込み直した。控えの枝 `…-review` も同じ)・表の依頼ID `monsuc-wood-rooms`。印は全部 `false`。ミハリ2 の OK あり(main の取り込みだけなら見直し不要。手でぶつかりを解いたらその所だけ見せる)。CI の結果待ち → 全部成功したらマージ係(session_0113GBaFKYtVLoRjhrcyesfd)が入れる
 - ぶつかりそうな所: `14-audio.jsx` の `player.start()`(「全画面の一新」の `at`・#10580 の `from` と、こちらの `now` の全部が効く形に)/ 台詞の生成物は `node tools/success/build-script.js` で作り直す
 - PR の枝への push は `node tools/ctx.js ci-turn push`。見直しで直す物ができたら、まとめて1回で送る
 - main に入ったら、ソダテくん(session_0113GBaBwvncSKgiuMN7eyak)へ知らせる(新しい助手の枝を合わせ始めるため)
+- ソダテくんと分けた事(12/23): 総点検の4つ(8位 負けて終わる時のボタン・12位 木の画面に残る紺の札・11位 修行の技の札・15位 大会とメモリアルの一覧の下の空き)は、ソダテくんが #10585 のあとに別の PR で直す。`56-monhero-success-arena.jsx` はソダテくんは触らない。友情タッグの「×」の1行は枝 `claude/monsuc-tagx-min` で先に出る
 - 印を真にする PR は、マージの前にもう一度ミハリの確認が要る
 
 ### ② 試合の作り直し(社長「バトルはもっとクオリティあげたい」→ 会場・距離・技の映像はこの形で先へ進める。音はヒビキくん)
@@ -19,8 +20,8 @@
 - 会場を描く: `tools/ui/render-kit/arena.py`(Blender)→ `pack.py arena <会場> <出す先>`。例: `KIT_OUT=<作業> python arena.py -- hero 1100 1100 26` のあと `KIT_OUT=<作業> python pack.py arena hero <作業>/arena-hero`。1会場3分くらい。会場は debut・cup・hero・summit・stadium・stadium-cup・stadium-hero・stadium-summit
 - 社長に見せた写真: `shots/v14-five-arenas.webp`・`v14-background-detail.webp`・`v15-eight-arenas.webp`
 - 重さ(GPUの無い検査機・`bout-perf.js`): 今の試合 457ms/秒・+約60MB に対し、こちらの版で約910ms・+約240MB。エンシュツくんの1枚の面の版では 今 538〜550ms・+約50MB に対し 493〜746ms・+86〜111MB(細かさで変わる)。**今以下が目標**
-- 待っている物: エンシュツくんの、横の画面のカメラと立ち位置(遠で床の左に黒い所が出る・体が端で切れる)・でこぴんの寄り。届いたら、縦と横の通しで会場の端を見る
-- 本体へ入れる時にすること: 本物の値で札を作る(いまは見本の値)/ 小さい横(568×320)のボタンの字切れ / 320幅の縦(まだ見ていない)/ 絵を `monster-hero/images/success/` へ移す(`imageDir:` と書かないと検査が「使っていない」と数える)/ 印の名前を決める / 前の会場の絵はそのまま残す(印が切の時に使う)/ 残りの絵文字を新しい印へ
+- 縦と横の通しの動画ができた(枝 `claude/battle-fx-boost-proto` の 0037f888・`8-portrait-stadium-night.mp4`・`9-landscape.mp4`)。会場の端は出ない。窓口が、ヒビキくんの音を付けてから 12/23 朝8時すぎに社長へ見せる。**社長の返事を待って本体へ入れる**
+- 本体へ入れる時にすること: 横の札で「ローリンモッチ」と「威力」の字が重なる所(窓口は、入れる時の直しで OK)/ 本物の値で札を作る(いまは見本の値)/ 小さい横(568×320)のボタンの字切れ / 320幅の縦(まだ見ていない)/ 絵を `monster-hero/images/success/` へ移す(`imageDir:` と書かないと検査が「使っていない」と数える)/ 印の名前を決める / 前の会場の絵はそのまま残す(印が切の時に使う)/ 残りの絵文字を新しい印へ
 
 ### そのほかの残り
 - 効果音の「絵の決め − 音の山」を50ms以内に(山: レベルアップ148ms・大成功339ms。ずれたら鳴らす時刻を早める。音は切らない。オンガクくんと約束)
