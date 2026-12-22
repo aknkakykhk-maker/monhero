@@ -57,7 +57,7 @@ const weight = async (browser, server) => {
   for (const v of ['top', 'decks', 'edit']) for (const m of ['CPU ms', 'JS MB', '絵 MB', '層']) { const [p, n] = ['off', 'on'].map((k) => med(all[k].map((r) => r[v][m]))); console.log(`${v} ${m}: 本番 ${p.toFixed(1)} → 新しい ${n.toFixed(1)}${n > p * 1.03 ? '  ★重い' : ''}`); }
 };
 const openTop = async (page) => {
-  await page.waitForFunction(() => document.body.innerText.includes('TAP TO START'), { timeout: 90000 });
+  await page.waitForFunction(() => document.body.innerText.includes('TAP TO START'), null, { timeout: 60000 });
   for (let i = 0; i < 80; i++) {
     const s = await page.evaluate(() => {
       if (document.querySelector('[data-card-top="top"]')) return 'done';
