@@ -14733,7 +14733,7 @@ const rhythmEclipseViewOn=settings=>rhythmEclipseOn(settings)&&settings?.eclipse
 // ノーツの位置・幅・速さ・押す範囲・判定・点は変えない。空中ノーツの無い譜面では、何も変えない。
 // 公開の印。傾く段(SINGULARITY)と同じ時に true にする。それまでは、デバッグの切り替え(下のキー)を入れた端末だけで出る
 const RHYTHM_CLEAR_VIEW_RELEASE=false;
-const RHYTHM_CLEAR_VIEW_KEY='mh_rhythm_clear_view_proto_v1';
+const RHYTHM_CLEAR_VIEW_KEY='mh_rhythm_easy_view_proto_v1';
 const rhythmClearViewPreference=()=>{try{return typeof localStorage!=='undefined'&&localStorage.getItem(RHYTHM_CLEAR_VIEW_KEY)==='on'?'on':'';}catch(e){return '';}};
 const rhythmClearViewActive=()=>RHYTHM_CLEAR_VIEW_RELEASE||rhythmClearViewPreference()==='on';
 // この演奏(鑑賞・観戦も)をどの視点で描くか。演奏画面と観戦は、設定を直に見ずにここを通す。
@@ -14766,8 +14766,11 @@ const rhythmTraceSlideQuad=(pen,l0,r0,y0,l1,r1,y1,align)=>{
 // 50ms 刻みで前後をならしておく。時刻だけで決まるため一時停止や鑑賞の早送りでも同じ角度。
 // 地上・空中・帯・光は同じ行列。X と画面中央の高さは不変。HUD とサイドのマスモンは動かさない。
 // 傾きの計算は新曲の譜面点検でも使う。描画する要素や端末の設定は持たない。
+// 道の傾きと視点演出に数えるスライド。CHAIN SLIDE(短く急な帯)は数えない(2026-12-22 社長「チェインノーツでも視点変更あるけどあれおかしくない？」)。
+// 重みにも入れないので、重なったふつうのスライドの動きは薄まらない
+const rhythmEclipseCounts=n=>n.type==='SLIDE'&&n.slidePoints?.length>0&&!rhythmNoteIsNodeBand(n);
 const rhythmEclipseSlopeFor=notes=>{
-  const slides=(notes||[]).filter(n=>n.type==='SLIDE'&&n.endTimeMs>n.timeMs&&n.slidePoints?.length);
+  const slides=(notes||[]).filter(n=>rhythmEclipseCounts(n)&&n.endTimeMs>n.timeMs);
   if(!slides.length)return null;
   const hasSky=rhythmChartHasSky(notes);
   const step=50,last=slides.reduce((t,n)=>Math.max(t,n.endTimeMs),0);
@@ -14820,7 +14823,7 @@ const rhythmEclipseSlopeFor=notes=>{
 // ノーツに値を付け足さず、視点を使う譜面だけ50ms刻みで準備する。
 const rhythmEclipseViewFor=(notes,slopeAt=rhythmEclipseSlopeFor(notes))=>{
   if(!slopeAt)return null;
-  const slides=notes.filter(n=>n.type==='SLIDE'&&n.slidePoints?.length&&
+  const slides=notes.filter(n=>rhythmEclipseCounts(n)&&
     Number.isFinite(n.timeMs)&&Number.isFinite(n.endTimeMs)&&n.endTimeMs-n.timeMs>=200);
   if(!slides.length)return null;
   const step=50,last=slides.reduce((t,n)=>Math.max(t,n.endTimeMs),0);
@@ -15060,9 +15063,9 @@ const rhythmGpuBandSetPreference=value=>{const next=value==='gpu'||value==='off'
 const rhythmCreateGpuSlideBand=(gl,host)=>{
   if(!gl||!host)return null;
   // ふちのならし(uAa=半画素。0 のときは足さない): 帯の左右のふちと線の両側を半画素ずつ広げ、vEdge(ふちまでの画素の数)で塗り側がうすくする。
-  // vEdge.x … 真ん中からの符号つきの距離 / vEdge.y … 半分の幅(どちらも画素)。y<0 は、ならさない所
+  // vEdge.x … 真ん中からの符号つきの距離 / vEdge.y … 半分の幅(どちらも画素)。y<0 は、ならさない所 / vEnd … 帯の切り口までの画素の数
   const BAND_VS='attribute vec4 aPrev;attribute vec4 aCur;attribute vec4 aNext;attribute vec3 aSky;attribute vec4 aMisc;'+
-    'uniform vec3 uM0;uniform vec3 uM1;uniform vec2 uView;uniform vec4 uEclipseView;uniform float uAa;uniform float uFill;varying vec2 vEdge;'+
+    'uniform vec3 uM0;uniform vec3 uM1;uniform vec2 uView;uniform vec4 uEclipseView;uniform float uAa;uniform float uFill;varying vec2 vEdge;varying float vEnd;'+
     'uniform float uSnow;uniform float uTnow;uniform float uTravel;uniform float uSpawnY;uniform float uTravelPx;uniform float uHalfH;uniform float uW;uniform float uH;'+
     'uniform float uSkyRise;uniform float uSkyType;uniform float uLanes;uniform float uTop;uniform float uCurve;uniform float uRoad;uniform float uFar;uniform float uSkyK;uniform float uGround;uniform float uSize;uniform float uHw;uniform float uG0;uniform float uG1;uniform float uPhase;uniform float uMinHw;uniform float uCore;'+
     'varying float vT;varying float vSky;varying float vWave;varying float vG;varying vec2 vAcross;'+
@@ -15080,7 +15083,7 @@ const rhythmCreateGpuSlideBand=(gl,host)=>{
     // 角を伸ばさず線を2組に分けて丸を重ねる(2D の lineJoin round と同じ形)。緩い所は今までどおり角を伸ばし、丸は1点に縮めて描かない
     // 斜めの反射が三角形の境目で折れないよう、中心からの距離と半幅を別々に補間。
     // 幅が手前ほど大きいので、画面上の比率は画素ごとに求める。
-    'void main(){vEdge=vec2(0.0,-1.0);float wide=uHw+uAa;vec4 cu=aCur;if(uCore>0.5)cu.w=0.0;vec3 screen=proj(cu,aSky.y);vec2 b=screen.xy;vAcross=vec2(sign(cu.w),1.0)*screen.z;vec2 pos=b;float f=aMisc.w;'+
+    'void main(){vEdge=vec2(0.0,-1.0);vEnd=100.0;float wide=uHw+uAa;vec4 cu=aCur;if(uCore>0.5)cu.w=0.0;vec3 screen=proj(cu,aSky.y);vec2 b=screen.xy;vAcross=vec2(sign(cu.w),1.0)*screen.z;vec2 pos=b;float f=aMisc.w;'+
     'if(aMisc.x!=0.0||f>3.5){vec2 a=proj(aPrev,aSky.x).xy;vec2 c=proj(aNext,aSky.z).xy;vec2 d1=b-a;vec2 d2=c-b;float l1=length(d1);float l2=length(d2);'+
     'vec2 n1=l1>1e-4?vec2(-d1.y,d1.x)/l1:vec2(0.0);vec2 n2=l2>1e-4?vec2(-d2.y,d2.x)/l2:vec2(0.0);vec2 n=n1;float len=wide;'+
     'bool sharp=f>1.5&&l1>1e-4&&l2>1e-4&&dot(n1,n2)<0.9;'+
@@ -15088,10 +15091,13 @@ const rhythmCreateGpuSlideBand=(gl,host)=>{
     'pos=b+n*len*aMisc.x;if(uAa>0.0)vEdge=vec2(aMisc.x*wide,uHw)/(2.0*uAa);if(abs(f-1.0)<0.5){vec2 t=c-a;float tl=length(t);if(tl>1e-4)pos+=t/tl*uHw*aMisc.y;}}else if(sharp){pos=b+aMisc.yz*wide;if(uAa>0.0)vEdge=vec2(length(aMisc.yz)*wide,uHw)/(2.0*uAa);}}'+
     // 帯の中(uFill)は左右のふち、真ん中の線(uCore)はその両側、線の端の丸は中心からの距離でならす。
     // ふちと線は横へだけ広げた形なので、寝た帯では横の長さと、ふちに直角な太さが違う。となりの点(aNext)への傾き tilt(1=縦・0=真横)で直す
-    'else{pos=b+aMisc.yz*wide;bool core=uCore>0.5;if(uAa>0.0){if(core||uFill>0.5){'+
+    // いまの位置の切り口(aMisc.z=1)も半画素外へ広げてうすくする。2 はそのとなりの点で、切り口までの長さを渡す。
+    // 真横に近い帯では、切り口の線と左右のふちがほとんど平行で、うすい所どうしが重なるので、傾きに応じて効かせる量(ends)を減らす
+    'else{bool core=uCore>0.5;bool strip=core||uFill>0.5;pos=strip?b:b+aMisc.yz*wide;if(uAa>0.0){if(strip){'+
     'vec4 nx=aNext;if(core)nx.w=0.0;vec2 e=proj(nx,aSky.z).xy-b;float el=length(e);float tilt=el>1e-4?max(abs(e.y)/el,0.05):1.0;float side=sign(aCur.w);float half1=(core?uHw:screen.z)*tilt;'+
     // 広げたぶん、帯の中の映り込みの位置(vAcross)も外へ延ばす(延ばさないと、映り込みが内側へずれる)
     'pos.x+=side*((core?uHw:0.0)+uAa/tilt);if(!core)vAcross.x=side*(screen.z+uAa/tilt);vEdge=vec2(side*(half1+uAa),half1)/(2.0*uAa);'+
+    'float ends=clamp(tilt*2.5-0.75,0.0,1.0);if(aMisc.z>1.5)vEnd=abs(e.y)/(2.0*uAa)+1.0-ends;else if(aMisc.z>0.5){pos.y-=sign(e.y)*uAa*ends;vEnd=0.5-ends;}'+
     '}else vEdge=vec2(length(aMisc.yz)*wide,uHw)/(2.0*uAa);}else if(core)pos.x+=sign(aCur.w)*uHw;}'+
       // 区切りの線(aMisc.w=1)は rhythmSlideCheckpointLines と同じく、奥行きを画面の中(0〜1)で決め、画面の高さより上下へ外れた線は描かない。
       // 線の端は aMisc.y(左-1・右+1)の向きへ太さの半分だけ伸ばす(端の丸の代わり。太さ2の線の丸と四角の差は1画素の角の欠けだけ)
@@ -15103,7 +15109,7 @@ const rhythmCreateGpuSlideBand=(gl,host)=>{
     'vec2 q=vec2(dot(uM0,vec3(pos,1.0)),dot(uM1,vec3(pos,1.0)));vec2 cl=q/uView*2.0-1.0;gl_Position=vec4(cl.x,-cl.y,0.0,1.0);}';
   // 塗り側。画素座標の大きな数は扱わない(GL2D と同じ理由。位置は頂点側で小さな値にしてから渡す)
   const BAND_FS='#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif\n'+
-    'varying float vT;varying float vSky;varying float vWave;varying float vG;varying vec2 vAcross;varying vec2 vEdge;uniform float uPart;uniform float uAdd;uniform float uGlass;uniform float uTrimmed;uniform int uMode;uniform vec4 uColor;uniform vec4 uColor2;uniform float uAlpha;uniform float uZ;'+
+    'varying float vT;varying float vSky;varying float vWave;varying float vG;varying vec2 vAcross;varying vec2 vEdge;varying float vEnd;uniform float uPart;uniform float uAdd;uniform float uGlass;uniform float uTrimmed;uniform int uMode;uniform vec4 uColor;uniform vec4 uColor2;uniform float uAlpha;uniform float uZ;'+
     // 白い縁(mode 8)を描く時刻の範囲(いまからの ms。rhythmSlideSkyEdgeSpans)。2D の drawSkySlideZ と同じ所で切る
     'uniform vec2 uEdgeT[8];uniform int uEdgeN;'+
     // drawSlide の airOf と同じ(高さを1/32刻みにそろえる)
@@ -15127,13 +15133,15 @@ const rhythmCreateGpuSlideBand=(gl,host)=>{
     'else if(uMode==6){if(vWave<=0.0)discard;c=vec4(243.0/255.0,232.0/255.0,1.0,vWave);}'+
     // Canvas の drawGlassBands と同じ濃さで、帯に映る光と影を重ねる。
     'vec4 ink=vec4(c.rgb*c.a,c.a)*uAlpha;'+
+    // 高さ .05 の境目には、ごくわずかなゆとりを持たせる。高さ0→1を10に刻むスライドは最初の区切りの平均がちょうど .05 になり、
+    // 計算の丸めで画素ごとに強い・弱いが入れ替わっていた(2D の drawGlassBands は .05 を越えた側に決まる)
     'if(uGlass>0.5){float x=0.5+0.5*vAcross.x/max(0.001,vAcross.y);'+
-    'float h=clamp(vSky,0.0,1.0);bool raised=h>0.05;float a=(x>.035-.015*h&&x<.12-.035*h) ? (raised?.55:.29) : ((x>.27-.18*h&&x<.37+.045*h) ? (raised?.24:.13) : 0.0);'+
+    'float h=clamp(vSky,0.0,1.0);bool raised=h>0.0499;float a=(x>.035-.015*h&&x<.12-.035*h) ? (raised?.55:.29) : ((x>.27-.18*h&&x<.37+.045*h) ? (raised?.24:.13) : 0.0);'+
     'ink=mix(ink,vec4(1.0),a*uAlpha);'+
     'if(x>.85-.185*h&&x<.97-.025*h)ink=mix(ink,vec4(16.0/255.0,4.0/255.0,48.0/255.0,1.0),(raised?.53:.25)*uAlpha);}'+
     // 1画素より細い所は、太さのぶんまで。uPart … 濃さそのままの所だけを塗る回(線が自分と重なる所のため。下の pass)。
     // uAdd … 光の足し算の塗り。明るい帯の上では、うすく足しただけで白く飽和してふちが太く見えるので、うすさを2乗で効かせる
-    'if(vEdge.y>=0.0){float k=clamp(min(vEdge.y-abs(vEdge.x)+0.5,vEdge.y*2.0),0.0,1.0);if(uPart>0.5&&k<1.0)discard;ink*=uAdd>0.5?k*k:k;}'+
+    'if(vEdge.y>=0.0){float k=clamp(min(vEdge.y-abs(vEdge.x)+0.5,vEdge.y*2.0),0.0,1.0)*clamp(vEnd+0.5,0.0,1.0);if(uPart>0.5&&k<1.0)discard;ink*=uAdd>0.5?k*k:k;}'+
     'gl_FragColor=ink;}';
   const compile=(type,src)=>{const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(s)||'band shader');return s;};
   let prog=null;
@@ -15181,10 +15189,13 @@ const rhythmCreateGpuSlideBand=(gl,host)=>{
   // 帯の中の塗り(右・左の順に交互)。「次」の欄には同じ側のとなりの点を入れる(頂点側が、ふちの傾きを知るため)
   // sky のときは、区切りごとに頂点を置き直し、色の高さ(前の点の高さの欄)を区切りの両端の平均にする(drawSlide の q.sky と同じ。
   // 置き直す所は同じ位置の頂点が並ぶので面積0の三角形になる)。区切り i は 4i 番目から
-  const fillStrip=(rights,lefts,sky)=>{
-    if(!sky){for(let i=0;i<rights.length;i++){const k=i+1<rights.length?i+1:Math.max(0,i-1);vert(rights[i],rights[i],rights[k],0,0,0);vert(lefts[i],lefts[i],lefts[k],0,0,0);}return;}
-    for(let i=0;i+1<rights.length;i++){const avg=((Number(rights[i][4])||0)+(Number(rights[i+1][4])||0))/2,tint=p=>{const q=p.slice();q[4]=avg;return q;};
-      for(let j=i;j<=i+1;j++){const k=i*2+1-j;vert(tint(rights[j]),rights[j],rights[k],0,0,0);vert(tint(lefts[j]),lefts[j],lefts[k],0,0,0);}}};
+  // cut … はじめの点が「いまの位置の切り口」か。切り口の点に印1、次の点に印2を付け、次の点の「次」は切り口の点にする(頂点側が、切り口までの長さを知るため)。
+  // 帯の始まりと先の端は、ノーツの板と終わりの棒に隠れるので付けない
+  const fillStrip=(rights,lefts,sky,cut)=>{
+    const last=rights.length-1;
+    if(!sky){for(let i=0;i<=last;i++){const mark=cut&&i<2?i+1:0,k=mark===2?0:i<last?i+1:Math.max(0,i-1);vert(rights[i],rights[i],rights[k],0,0,mark);vert(lefts[i],lefts[i],lefts[k],0,0,mark);}return;}
+    for(let i=0;i<last;i++){const avg=((Number(rights[i][4])||0)+(Number(rights[i+1][4])||0))/2,tint=p=>{const q=p.slice();q[4]=avg;return q;};
+      for(let j=i;j<=i+1;j++){const k=i*2+1-j,mark=cut&&i===0?j+1:0;vert(tint(rights[j]),rights[j],rights[k],0,0,mark);vert(tint(lefts[j]),lefts[j],lefts[k],0,0,mark);}}};
   // 帯ごとの形(GPU に置いたもの)。点の並び(譜面の凍らせた配列)を鍵にする。速さの表(RHYTHM_SCROLL.points)が変わったら作り直す
   const entries=typeof WeakMap==='function'?new WeakMap():null,alive=new Set();
   let lastSweep=0;
@@ -15206,7 +15217,7 @@ const rhythmCreateGpuSlideBand=(gl,host)=>{
       at.push(R.length-1);
     }
     const L=R.map(mirror),N=R.length-1;
-    count=0;fillStrip(R,L,e.hasSky);e.fill=[0,count];
+    count=0;fillStrip(R,L,e.hasSky,false);e.fill=[0,count];
     // 外周は1本の帯につなげて置く: 右のふち(始点→先)・先の右の角の丸・先の線・先の左の角の丸・左のふち(先→始点)。
     // いまの位置で切った残りは、この並びの「右のふちの途中〜左のふちの途中」の続いた範囲なので、1回で描ける(GPU への命令を少なくする)
     const rightIdx=[],leftRev=[];
@@ -15354,7 +15365,7 @@ const rhythmCreateGpuSlideBand=(gl,host)=>{
         D.push(e.R[k]);
         const Dl=D.map(mirror),next=k<N?[e.R[k+1]]:[];
         // 毎コマ作る分も1本につなぐ: いまの区間の塗り | 切り口の角の丸・右のふち・左のふち | 切り口の線
-        fillStrip(D,Dl,e.hasSky);c.fill=[0,count];
+        fillStrip(D,Dl,e.hasSky,true);c.fill=[0,count];
         const at=count,mark=i<source.length-1?new Set([D.length-1]):null;disc(Dl[0],false);disc(D[0],true);polyline([...D,...next],true,null,mark);polyline([...Dl,...next.map(mirror)],true,null,mark);c.edges=[at,count];
         polyline([Dl[0],D[0]],true);c.outline=[at,count];
         fillFrom=(e.hasSky?4:2)*k;edgeFrom=k+1;

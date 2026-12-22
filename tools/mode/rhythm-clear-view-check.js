@@ -14,7 +14,7 @@
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const HERE = path.resolve(__dirname, '../..'), at = process.argv.indexOf('--root'), ROOT = at > 0 ? path.resolve(process.argv[at + 1]) : HERE;
 let failed = 0; const check = (name, ok, detail = '') => { console.log(`${ok ? '✓' : '✗'} ${name}${detail ? ` — ${detail}` : ''}`); if (!ok) failed++; };
-const KEY = 'mh_rhythm_clear_view_proto_v1';
+const KEY = 'mh_rhythm_easy_view_proto_v1';
 
 // 1) と 2) は、演奏コードと画面の部品から関数を取り出して、そのまま呼ぶ
 const file = path.join(ROOT, 'monster-hero/data/rhythm-mode.js'); if (!fs.existsSync(file)) { console.log('✗ data/rhythm-mode.js が無い(先に node tools/build.js)'); process.exit(1); }

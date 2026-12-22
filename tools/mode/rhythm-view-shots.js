@@ -22,12 +22,12 @@ const LOOKS = {
   still: { set: { laneStyle: 'ECLIPSE_STILL' } },
   classic: { set: { laneStyle: 'CLASSIC' } },
   // 見やすい視点(公開の印が入るまでは、デバッグの切り替えで出す)
-  clear: { set: { laneStyle: 'ECLIPSE' }, ls: { mh_rhythm_clear_view_proto_v1: 'on' } },
+  clear: { set: { laneStyle: 'ECLIPSE' }, ls: { mh_rhythm_easy_view_proto_v1: 'on' } },
 };
 // 実際の画面に近づけるため、マスモンを4体連れて行く(--team 0 でなし)
 const TEAM = ['Mocchi', 'Suezo', 'Pixie', 'Tiger'];
 const teamStorage = { mh_masu_migrated: 'true', mh_masu_mons: JSON.stringify(TEAM.map((b, i) => ({ id: `m${i + 1}`, baseId: b, name: `見本${i + 1}`, bondXp: 5000, createdAt: i + 1 }))), mh_rhythm_monsters_v1: JSON.stringify(TEAM.map((b, i) => `m${i + 1}`)) };
-const lookOf = id => LOOKS[id] || { set: { laneStyle: 'ECLIPSE_STILL' }, ls: { mh_rhythm_clear_view_proto_v1: id } };
+const lookOf = id => LOOKS[id] || { set: { laneStyle: 'ECLIPSE_STILL' }, ls: { mh_rhythm_easy_view_proto_v1: id } };
 
 // CSS の動き(拍で光る縁など)も止めた時計で進める。新しく始まったものは止めて頭から、すでに止めたものは1コマぶん進める
 const CSS_STEP = `dt => { for (const a of document.getAnimations()) { if (!a.__mhStep) { a.__mhStep = true; try { a.pause(); } catch (e) {} } else { try { a.currentTime = (Number(a.currentTime) || 0) + dt; const end = a.effect && a.effect.getComputedTiming().endTime; if (Number.isFinite(end) && a.currentTime >= end) a.finish(); } catch (e) {} } } }`;
