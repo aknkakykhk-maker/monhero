@@ -177,4 +177,12 @@ const CARD_TACTIC_ICONS = Object.freeze({
   'fieldKind.ガッツの上限': ['ring','',1,'lid',''], // 場: ガッツの上限
   'fieldKind.出すと引く': ['ring','',1,'card',''], // 場: 出すと引く
 });
+// デッキ登録の「戦い方」のアイコン。同じ意味の基本カードと同じ絵
+const CARD_TACTIC_STYLE_ICONS = Object.freeze({
+  attack: ['sword','^',1,'',''], // 攻め型
+  guard: ['shield','^',1,'',''], // 守り型
+  save: ['flame','^',1,'',''], // 溜め型
+  disrupt: ['hammer','',1,'discard',''], // 崩し型
+  custom: ['card','',1,'dagger',''], // 自分で細かく決める
+});
 const cardTacticIconOf = (card) => (card ? CARD_TACTIC_ICONS[card.id] || CARD_TACTIC_ICONS[card.g] || null : null);

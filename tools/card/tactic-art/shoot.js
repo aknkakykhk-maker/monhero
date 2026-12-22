@@ -89,6 +89,12 @@ const ROWS = [['foeBig', 'guardFirst.回避'], ['foeLife.30', 'cost.大技(4以�
       await ctx.close(); return;
     }
     if (only.includes('screen')) { await openScreen(); await shot('screen'); await page.evaluate(() => { const t = document.querySelector('#__t [data-card-tactic]').closest('.mh-scroll'); t.scrollTop = 1500; }); await shot('screen-down'); if (on) { await page.evaluate(() => document.querySelectorAll('#__t [data-card-tactic-cats] [role=tab]')[3].click()); await shot('screen-mon'); } }
+    if (only.includes('regkit') && on) { // デッキ登録で使う部品の見本(戦い方のアイコン・もし/なら)
+      await page.evaluate(() => { const c = React.createElement; const st = [['attack', 'どんどん攻める'], ['guard', '守りを固める'], ['save', 'ためて大技'], ['disrupt', '相手を崩す'], ['custom', '自分で細かく決める']];
+        __show(c('div', { style: { display: 'grid', gap: 8 } }, st.map(([id, n]) => c('div', { key: id, style: { display: 'flex', alignItems: 'center', gap: 10, fontWeight: 900, fontSize: 15 } }, c(CardTacticStyleIcon, { id, size: 44 }), n)),
+          CARD_REG_COMBOS.map((x, i) => c('div', { key: i }, c('small', { style: { fontSize: 11, fontWeight: 700 } }, x.name), c(CardTacticPair, { db: CARD_BATTLE_DATA, row: { c: x.c, a: x.a } }))))); });
+      await shot('regkit');
+    }
     if (only.includes('slots')) { // デッキ登録の「基本カード」の3枠(1枚目は入り・2枚目も入り・3枚目は鍵か空き)
       await page.evaluate(() => { const rand = cardAiSeededRand('slots'); const D = { ...cardAiBuildDeck(CARD_BATTLE_DATA, 'mua', 'normal', rand), id: 'dA', name: 'デッキA' }; const col = {}; [...D.monsters, ...D.cards].forEach((n) => { col[n] = 9; }); const own = {}; CARD_TACTIC_CARDS.forEach((c) => { own[c.id] = 1; });
         const fr = cardTacticNormalizeFrames({}); fr.base = ['tGuard', 'tBig', null]; localStorage.setItem('mh_card_tactics_v1', JSON.stringify({ ...cardNormalizeTactics(null), own, frames: fr, xp: 99999 }));

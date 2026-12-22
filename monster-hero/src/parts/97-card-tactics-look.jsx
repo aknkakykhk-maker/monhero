@@ -131,6 +131,9 @@ button.tcc{cursor:pointer}button.tcc:active{transform:translateY(2px)}
 ${rfLand('R .tcd{flex-direction:row;max-width:620px;gap:18px;justify-content:center}R .tcd-card{width:min(230px,calc((var(--tcv) - 34px)*5/7))}R .tcd-side{flex:1 1 0;min-width:0}')}
 /* 1番低い横画面は、長い効果の文がカードに入らないので、右の説明に出す */
 ${rfLand('R .tcd .tcc-desc{display:none}R .tcd-side .tcd-desc{display:block;font-size:12px;color:#fff}R .tcd .tcc[data-size="big"] .tcc-body{min-height:26%;justify-content:center}', 360)}
+/* カードの外で使うアイコン(デッキ登録の戦い方など): 石のくぼみに置いた1個 */
+.tcg-ic{position:relative;display:inline-block;flex:none;overflow:hidden;border-radius:9px;vertical-align:middle;background:${CARD_TACTIC_GROUND};box-shadow:inset 0 0 0 1px #0009,inset 0 1px 0 1px #ffffff2b}
+.tcg-pair{display:flex;align-items:center;min-width:0}
 /* 横の低い画面で左の列に出す、カードランクの札 */
 .tcl-side{display:none}
 ${rfLand('R .tcl-side{display:block;align-self:start}R .tcl-in{display:none}')}
@@ -190,12 +193,12 @@ const CardTacticPart = ({ id, at, big = false }) => {
   return <i className={`tci-p tci-s ${at}`} style={{ backgroundPosition: `${(k % 10) / 9 * 100}% ${Math.floor(k / 10) / 7 * 100}%` }}/>;
 };
 const CARD_TACTIC_MOD = Object.freeze({ '^': 'up', v: 'down', '!': 'ban' });
-const CardTacticIcon = ({ card, big = false }) => {
-  const r = CARD_TACTIC_ICON_READY ? cardTacticIconOf(card) : null;
+const CardTacticIcon = ({ card, recipe = null, big = false }) => {
+  const r = CARD_TACTIC_ICON_READY ? recipe || cardTacticIconOf(card) : null;
   if (!r) return <span className="tci"><CardTacticPart id="self" at="m1"/></span>;
   const [main, mod, n, sub, side] = r;
   return (
-    <span className={`tci${sub ? ' has-sub' : ''}${cardTacticTier(card) ? ' has-tier' : ''}`}>
+    <span className={`tci${sub ? ' has-sub' : ''}${card && cardTacticTier(card) ? ' has-tier' : ''}`}>
       {Array.from({ length: n }, (_, k) => <CardTacticPart key={k} id={main} at={n === 1 ? 'm1' : `m${n} k${k}`} big={big}/>)}
       {sub && <CardTacticPart id={sub} at="sub" big={big}/>}
       {mod && <CardTacticPart id={CARD_TACTIC_MOD[mod]} at={mod === '!' ? 'ban' : 'mod'} big={big}/>}
@@ -314,3 +317,16 @@ const CardTacticCatList = ({ cards, face, countOf, start = 'cond', scroll = fals
 };
 // 横の低い画面だけ、左の列に出すカードランクの札
 const CardTacticLevelSide = ({ children }) => { cardTacticLookStyle(); return <div className={`tcl-side ${SCREEN_PANEL_CLASS} py-2`}>{children}</div>; };
+// ---- デッキ登録(98)で使う部品 ----
+// 戦い方のアイコン。id … attack / guard / save / disrupt / custom(自分で細かく決める)
+const CardTacticStyleIcon = ({ id, size = 40 }) => {
+  cardTacticLookStyle();
+  return <span className="tcg-ic" aria-hidden="true" data-card-tactic-style-icon={id} style={{ width: Math.round(size * 1.15), height: size, ...cardTacticLookVars('base') }}><CardTacticIcon recipe={CARD_TACTIC_STYLE_ICONS[id] || null}/></span>;
+};
+// 「もし・なら」の1組。セットの行と同じ、かみ合う2枚の札。onPress を渡すと、押した札のカードを渡す(全文の窓 CardTacticDetail を開く用)
+const CardTacticPair = ({ db, row, onPress = null }) => {
+  cardTacticLookStyle();
+  const c = cardTacticOf(row.c), a = cardTacticOf(row.a);
+  const go = (card) => (onPress && card ? () => { Audio_.fgSe.tap(); onPress(card); } : undefined);
+  return <div className="tcg-pair"><CardTacticChip card={c} name={cardTacticRowName(db, row, 'c')} onClick={go(c)}/><CardTacticChip card={a} name={cardTacticRowName(db, row, 'a')} onClick={go(a)}/></div>;
+};

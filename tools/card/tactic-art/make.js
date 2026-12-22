@@ -4,7 +4,7 @@
 //   node tools/card/tactic-art/make.js          … 作り直す
 //   node tools/card/tactic-art/make.js --check  … 表の抜け・重なりと、作り直し忘れを見る(書かない)
 const fs = require('fs'), path = require('path');
-const { PARTS, RECIPES, cards, recipeOf } = require('./icons.js');
+const { PARTS, RECIPES, STYLES, CUSTOM, cards, recipeOf } = require('./icons.js');
 const ROOT = path.resolve(__dirname, '../../..');
 const DOC = path.join(ROOT, 'docs/progress/card-tactic-art-2026-12-22');
 const PART = path.join(ROOT, 'monster-hero/src/parts/82-card-tactics-art.jsx');
@@ -87,6 +87,7 @@ RECIPES.forEach((r) => {
   if (seen[sig]) bad.push(`同じ組み合わせ: 「${seen[sig]}」と「${r.title}」(${r.recipe})`);
   seen[sig] = r.title;
 });
+{ const sig = [CUSTOM.main, CUSTOM.mod, CUSTOM.n, CUSTOM.sub, CUSTOM.side].join(); if (seen[sig]) bad.push(`同じ組み合わせ: 「${seen[sig]}」と「${CUSTOM.title}」`); }
 const used = new Set(RECIPES.flatMap((r) => [r.main, r.sub, r.side, { '^': 'up', v: 'down', '!': 'ban' }[r.mod]]));
 PARTS.forEach((p) => { if (!used.has(p.id)) bad.push(`使わない部品: ${p.id}`); });
 [...LOOK, BACK].forEach((f) => { if (!fs.existsSync(path.join(ROOT, 'monster-hero/images', f))) bad.push(`手本の絵が無い: ${f}`); });
@@ -106,6 +107,18 @@ const listMd = () => `# 戦術カードのアイコン(246枚 → ${RECIPES.leng
 | 種類 | 意味 | カード | 組み合わせ |
 | --- | --- | --- | --- |
 ${RECIPES.map((r) => { const mine = cs.filter((c) => recipeOf(c) === r); return `| ${CAT[mine[0].cat]} | ${r.title} | ${mine.length}枚 | ${words(r)} |`; }).join('\n')}
+
+## デッキ登録の「戦い方」
+
+| 戦い方 | アイコン | 組み合わせ |
+| --- | --- | --- |
+| どんどん攻める | 攻め型と同じ | ${words(RECIPES.find((r) => r.key === 'tAttack'))} |
+| 守りを固める | 守り型と同じ | ${words(RECIPES.find((r) => r.key === 'tGuard'))} |
+| ためて大技 | 溜め型と同じ | ${words(RECIPES.find((r) => r.key === 'tSave'))} |
+| 相手を崩す | 崩し型と同じ | ${words(RECIPES.find((r) => r.key === 'tDisrupt'))} |
+| 自分で細かく決める | ここだけの物(札に小刀で刻む) | ${words(CUSTOM)} |
+
+「もし・なら」の組み合わせ(20個)は、新しいアイコンを決めない。その組の条件カードと行動カードのアイコンを並べる。
 
 ## 部品の一覧
 
@@ -138,6 +151,10 @@ const CARD_TACTIC_ICON_PARTS = Object.freeze(${JSON.stringify(PARTS.map((p) => p
 const CARD_TACTIC_ICON_READY = ${READY}; // ぽっけのアイコンが全部そろって、画像が入っているか
 const CARD_TACTIC_ICONS = Object.freeze({
 ${RECIPES.map((r) => `  '${r.key}': ${JSON.stringify([r.main, r.mod, r.n, r.sub, r.side]).replace(/"/g, "'")}, // ${r.title}`).join('\n')}
+});
+// デッキ登録の「戦い方」のアイコン。同じ意味の基本カードと同じ絵
+const CARD_TACTIC_STYLE_ICONS = Object.freeze({
+${Object.entries(STYLES).map(([k, v]) => { const r = Array.isArray(v) ? CUSTOM : RECIPES.find((x) => x.key === v); return `  ${k}: ${JSON.stringify([r.main, r.mod, r.n, r.sub, r.side]).replace(/"/g, "'")}, // ${r.title}`; }).join('\n')}
 });
 const cardTacticIconOf = (card) => (card ? CARD_TACTIC_ICONS[card.id] || CARD_TACTIC_ICONS[card.g] || null : null);
 `;

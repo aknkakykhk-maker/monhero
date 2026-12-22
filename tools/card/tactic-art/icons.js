@@ -89,7 +89,7 @@ const PARTS = [
 //   'heart^ @foe' … 主役ハート・右上に上向きの矢印・左下に相手の印 / 'v' 下向き / '!' 右下にばつの棒 / '*3' 3つ並べる
 //   'sword + boots' … 主役が剣・右下に小さく靴 / @me 自分(青い旗) @foe 相手(赤いかぶと) @self このモンスター(ゲームの円盤石)
 //   カードの書き方は 'myLife'(種類の段を全部)か 'type.地上'(1枚だけ)
-const RECIPES = [
+const RECIPE_ROWS = [
   // ---- 条件: ねらう相手 ----
   ['any', 'いつでも', 'sunmoon'],
   ['ko', '倒せる相手', 'halo + sword @foe'],
@@ -170,17 +170,22 @@ const RECIPES = [
   ['fieldKind.大きいダメージを封じる', '場: 大きいダメージを封じる', 'ring + barrier'], ['fieldKind.山札を削る', '場: 山札を削る', 'ring + deck'], ['fieldKind.純血のプライド', '場: 純血のプライド', 'ring + gem1'],
   ['fieldKind.技の種類を封じる', '場: 技の種類を封じる', 'ring + chain'], ['fieldKind.持ちょうを変える', '場: 特徴を変える', 'ring + wing'], ['fieldKind.じわじわ減らす', '場: じわじわ減らす', 'ring + poison'],
   ['fieldKind.ガッツの上限', '場: ガッツの上限', 'ring + lid'], ['fieldKind.出すと引く', '場: 出すと引く', 'ring + card'],
-].map(([key, title, r]) => {
+];
+// カードの無い所で使うアイコン: デッキ登録の「戦い方」。4つは同じ意味の基本カードと同じ絵(中身の1枚目の基本カードと同じ)
+const STYLES = { attack: 'tAttack', guard: 'tGuard', save: 'tSave', disrupt: 'tDisrupt', custom: ['custom', '自分で細かく決める', 'card + dagger'] };
+const read = ([key, title, r]) => {
   const m = r.match(/^([a-z0-9]+?)(?:(\^|v|!)|\*(\d))?(?: \+ ([a-z0-9]+))?(?: @(me|foe|self))?$/);
   const known = (id) => PARTS.some((p) => p.id === id);
   // 'cocoon' のように v で終わらない名前と、'heartv' の v を取り違えない
   let [, main, mod, n, sub, side] = m || [];
   if (main && !known(main) && known(main + (mod || ''))) { main += mod; mod = undefined; }
   return { key, title, recipe: r, main, mod: mod || '', n: Number(n) || 1, sub: sub || '', side: side || '' };
-});
+};
+const RECIPES = RECIPE_ROWS.map(read);
+const CUSTOM = read(STYLES.custom);
 const cards = () => {
   const src = require('fs').readFileSync(require('path').resolve(__dirname, '../../../monster-hero/src/parts/82-card-tactics-core.jsx'), 'utf8');
   return new Function(`${src.slice(0, src.indexOf('const CARD_TACTIC_BY_ID'))};return CARD_TACTIC_CARDS;`)();
 };
 const recipeOf = (c) => RECIPES.find((r) => r.key === c.id) || RECIPES.find((r) => r.key === c.g) || null;
-module.exports = { PARTS, RECIPES, cards, recipeOf };
+module.exports = { PARTS, RECIPES, STYLES, CUSTOM, cards, recipeOf };
