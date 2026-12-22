@@ -88,8 +88,7 @@ const MH_SMALL_ART_NOVEL=[
 ];
 const MH_SMALL_ART=Object.freeze({
   ...Object.fromEntries(MH_SMALL_ART_NOVEL.map((v)=>[v.split('?')[0].replace(/^images\/small-art\//,'images/'),v])),
-  'images/breeder-icons/kiki.PNG':'images/small-art/breeder-icons/kiki.PNG',
-  'images/breeder-icons/poltz.PNG':'images/small-art/breeder-icons/poltz.PNG',
+  ...Object.fromEntries(['images/small-art/breeder-icons/kiki.PNG','images/small-art/breeder-icons/poltz.PNG'].map((v)=>[v.replace('small-art/',''),v])), // 元の絵の場所は data/breeder.js の1か所だけに書く
   'images/enemies/santa-black.png':'images/small-art/enemies/santa-black.png',
   'images/enemies/santa-red.png':'images/small-art/enemies/santa-red.png',
   'images/story-bg/monhero_plaza.jpg':'images/small-art/story-bg/monhero_plaza.jpg',
