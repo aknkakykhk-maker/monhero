@@ -1,30 +1,8 @@
-# モンスターヒーロー開発ガイド
+# モンスターヒーロー開発ガイド(実装の決まりと、過去の失敗から得た教訓の辞書)
 
-この文書は、人間と Claude・Codex・ChatGPT などの AI が共通して守る開発手順の正本です。
-ゲームの概要と構成は [`docs/PROJECT_CONTEXT.md`](docs/PROJECT_CONTEXT.md)、未解決事項は
-[`docs/KNOWN_ISSUES.md`](docs/KNOWN_ISSUES.md) を参照してください。Claude 固有の会話・公開ルールは
-[`CLAUDE.md`](CLAUDE.md) も優先して確認します。
-
-**この文書の読み方**: 初めての人は、まず [`README.md`](README.md) の1枚で全体をつかむ。
-この文書は **1〜8(基本の手順・約140行)だけ通して読む**。9 以降は、過去の失敗から得た教訓を1節ずつ足してきた辞書(約80節)なので、
-全文は読まず、関係する語で節だけ引く: `node tools/ctx.js doc DEVELOPMENT.md <語>`(見出しの一覧は `node tools/ctx.js toc DEVELOPMENT.md`)。
-
-## 1. 基本原則
-
-- ユーザーとの会話、進捗、最終報告は日本語で行う（コード、コマンド、ログは除く）。
-- 依頼範囲を越えてゲーム仕様、バランス、セーブデータ形式、画像・音声を変更しない。
-- 推測で仕様を補わず、既存コード・データ・履歴を確認する。不明点は質問または「未確認」と明記する。
-- モバイルを主対象とし、縦画面、タッチ操作、通信量、初回表示、音声の自動再生制限を考慮する。
-- 編集元は `monster-hero/src/parts/*.jsx`(`parts.json` の順につなぐ)。`monster-hero/src/game-system.jsx` と `game-system.compiled.js` は `node tools/build.js` が作る生成物なので、直接編集しない。
-- API キー、トークン、個人情報、端末固有のデータをコミットしない。
-
-## 2. 着手前チェック
-
-1. `git status --short --branch` でブランチと既存の変更を確認する。
-2. `CLAUDE.md`、本書、`docs/PROJECT_CONTEXT.md`、`docs/KNOWN_ISSUES.md` を読む。
-3. 関連コード、`tools/README.md`、直近の `git log` を調査する。
-4. 受け入れ条件、変更対象、変更しない対象、検証方法を整理する。
-5. 既存の未コミット変更は利用者の作業として扱い、無断で破棄・上書きしない。
+**全文は読まない。** 守ることの本文は [`CLAUDE.md`](CLAUDE.md)、PR と公開は [`AGENTS.md`](AGENTS.md)。
+ここは、実装・検証の細かい決まり(3〜5)と、教訓の辞書(9 以降・約80節)。関係する語で節だけ引く:
+`node tools/ctx.js doc DEVELOPMENT.md <語>`(見出しの一覧は `node tools/ctx.js toc DEVELOPMENT.md`)。
 
 ## 3. 実装ルール
 
@@ -96,11 +74,8 @@ Codex クラウドの通信ポリシーによる 403 は、レジストリ変更
    新モード、新難易度、新機能、新モンスター、マーケット新商品、重要な仕様変更は更新履歴の対象とし、
    デバッグ限定変更や内部修正は掲載しない。新モード・主要新機能・マーケット新商品には `assistantNotice` も付け、
    `node tools/assistant/assistant-update-notice-check.js` で初回通知と遷移先を確認する。
-5. **`monster-hero/data/help.js` のヘルプにも同じ変更を反映する**（更新履歴だけ書いてヘルプが古いままにしない）。
-   一覧になるものは手書きせず `{ t:'data', id:'...' }` で実データから表を作り、画面を増やした場合は
-   `HELP_SCREEN_COVERAGE` にも追加する。`node tools/help-coverage-check.js` /
-   `node tools/help-guide-check.js` / `node tools/help-render-check.js` で更新漏れを検出できる。
-6. 差分を再確認し、依頼された場合にコミット、プッシュ、PR 作成を行う。
+5. ヘルプも同じ変更に合わせる（書き方は `changelog-help-update` スキル）。
+6. PR から公開までは [`AGENTS.md`](AGENTS.md)「PR とマージ」。
 
 GitHub Actions（`.github/workflows/compiled-check.yml`）で編集元から配信物を作り、
 独立に作った物との照合、更新時刻、正規ビルドの検査を経て公開します。手元で動かす場合も
@@ -113,33 +88,12 @@ GitHub Actions（`.github/workflows/compiled-check.yml`）で編集元から配�
 実行してください。配信物を組み立て、検査と全件照合を行います。生成物は記録しません。
 この用途のために使い捨てのワークフローを新しく作ることは禁止です（[`AGENTS.md`](AGENTS.md) 参照）。
 
-## 6. Git / GitHub 運用
+## 6. コミット
 
-- 1コミットは1つの目的に絞り、例として `docs: add AI development guides` のような命令形の件名にする。
-- `git diff --check` と `git status --short` で不要ファイルや空白エラーがないことを確認する。
-- force push、履歴改変、他者の変更の取り消しは明示的な指示なしに行わない。
-- PR には目的、主な変更、テスト結果、未確認事項、関連 Issue を記載する。
-- ユーザーの指示と `CLAUDE.md` の運用ルールに従い、検証段階と公開段階を明確に区別する。
-
-## 7. 完了条件
-
-- 受け入れ条件を満たし、対象外の仕様を変えていない。
-- 生成物とソースが一致し、必要な検証結果を記録した。
-- 新たに判明した制約や不具合を `docs/KNOWN_ISSUES.md` に反映した。
-- 変更ファイル、概要、検証コマンドと結果、残課題を日本語で報告した。
-
-## 8. 追記テンプレート
-
-新しい恒常ルールは次の形式で、この文書の適切な節へ統合してください。
-
-```markdown
-### ルール名
-
-- 対象: <!-- ファイル、機能、環境 -->
-- ルール: <!-- 必須事項 -->
-- 理由: <!-- モバイル制約、互換性、運用上の背景 -->
-- 検証: `実行コマンド` または確認手順
-```
+- 1コミットは1つの目的に絞り、件名は日本語で「どこを・どうしたか」を書く。
+- `git diff --check` と `git status --short` で、余計なファイルや空白の誤りが無いことを確かめる。
+- 新しく分かった制約や不具合は `docs/KNOWN_ISSUES.md` に足す。
+- 新しい決まりの足し方は [`docs/rules/README.md`](docs/rules/README.md)「決まりを足す・変えるとき」。
 
 ## 9. モンスター画像・円盤石・染色の標準フロー
 
