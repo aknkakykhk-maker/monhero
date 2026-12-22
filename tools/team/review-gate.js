@@ -10,7 +10,7 @@
 // ミハリの確認が要るのは、①保存データ ②ランキング・Supabase ③新機能 に関わる変更だけ。
 // 「要る」は2つ(2026-12-05 r1205-049): マージの前に必須(保存データ・ランキング・値段・公開の印を真にする)/
 //   印を切って先にマージ可(新しい部品を足しただけ。ミハリは main で確かめ、OK で印を入れる小さな PR)。
-// それ以外(表示のずれ・文言・絵の差し替え・検査や資料だけ)は、部の run-checks.js --changed が通れば公開してよい。
+// それ以外(表示のずれ・文言・絵の差し替え・検査や資料だけ)は、部の run-checks.js --changed が通ればミハリを待たない(見た目が変わる物は社長に写真を見せる・r1222-008)。
 // ・Edge Function(supabase/functions/)だけの変更は、マージしても本番が変わらない(本番は配ったときの固定の版を読む)ので、
 //   確かめるのは配り直しのとき。マージは止めない。
 // ・迷う変更は「要る」に倒す(壊すと戻せないため)。この道具は検査の代わりではない。検査はこれまでどおり全部通す。
@@ -138,14 +138,21 @@ function judge({ base } = {}) {
   const postNeed = !mergeNeed && flagOff.length > 0;
   const need = mergeNeed || postNeed || edge.length > 0;
   // 確認のモデル(docs/rules/MODEL_ROUTING.md): 新しい画面・公開の印 → 要所のモデルで最終確認 / 保存・ランキング → 設計のモデル / ほか → 検査のモデル
-  const model = !need ? '' : final ? 'claude-opus-5-5' : (save.length || rank.length || edge.length) ? 'claude-opus-5-5' : 'claude-sonnet-5-5';
+  const model = !need ? '' : final ? 'claude-opus-5-6' : (save.length || rank.length || edge.length) ? 'claude-opus-5-6' : 'claude-sonnet-5-6';
   if (mergeNeed) { feature.push(...flagOff); flagOff.length = 0; } // マージの前に見るなら、足した部品も一緒に見る
-  return { need, mergeNeed, postNeed, save, rank, feature, flagOff, edge, final, model, files: files.length, base: ref };
+  return { need, mergeNeed, postNeed, save, rank, feature, flagOff, edge, final, model, look: files.filter(f => LOOK_FILE_RE.test(f)), files: files.length, base: ref };
+}
+
+// 見た目に関わるファイル。本当に変わったかは作り手が前後を見て決める(2026-12-22 r1222-008 社長「全部見る」)
+const LOOK_FILE_RE = /^monster-hero\/(src\/parts\/.*\.jsx|images\/.*\.(png|jpe?g|webp|svg|gif))$|^index\.html$|^tools\/(site-source\.html|build-tailwind\.js|theme\/.*\.js)$|^monster-hero\/data\/(help|changelog|assistants)\.js$/i;
+function lookLine(r) {
+  if (!r.look || !r.look.length) return '見た目: 関わるファイルに触れていない(写真は要らない)';
+  return `見た目: 関わるファイルに触れている(${r.look.slice(0, 3).map(f => path.basename(f)).join('・')}${r.look.length > 3 ? ` ほか ${r.look.length - 3}` : ''})。画面の見た目や文が変わるなら、小さい直しでも、マージの前に前後の写真を窓口へ送り社長の OK をもらう。変わらないなら PR にそう書いて待たない(docs/rules/REVIEW_GATE.md)`;
 }
 
 function format(r) {
   if (!r.files) return 'ミハリ確認: 変更がありません';
-  if (!r.need) return `ミハリ確認: 要らない(保存データ・ランキング・新機能に触れていない ${r.files} ファイル)。run-checks.js --changed が通れば公開してよい`;
+  if (!r.need) return `ミハリ確認: 要らない(保存データ・ランキング・新機能に触れていない ${r.files} ファイル)。run-checks.js --changed が通れば、ミハリを待たずに公開してよい`;
   const head = r.mergeNeed ? 'ミハリ確認: 要る(マージの前に必須: 保存データ・ランキング・値段・公開の印。窓口へ知らせる。docs/rules/REVIEW_GATE.md)'
     : r.postNeed ? 'ミハリ確認: 要る(印を切って先にマージ可: 公開の印を切ったまま=本番の見た目・遊びが変わらないならマージしてよい。マージ後に窓口へ知らせ、ミハリが main で確かめ、OK で印を入れる小さな PR を出す。docs/rules/REVIEW_GATE.md)'
       : 'ミハリ確認: 要る(配り直しのとき。マージは進めてよい。docs/rules/REVIEW_GATE.md)';
@@ -172,7 +179,7 @@ function main() {
     return;
   }
   console.log(argv.includes('--json') ? JSON.stringify(r, null, 1) : format(r));
-  if (!argv.includes('--json')) { const c = compareLine(); if (c) console.log(c); }
+  if (!argv.includes('--json')) { if (r.files) console.log(lookLine(r)); const c = compareLine(); if (c) console.log(c); }
 }
 
 // 撮り比べ(主な画面を main と枝で撮って比べる。tools/browser/visual-compare-check.js)の前の結果を1行で出す。ここでは撮らない
@@ -184,4 +191,4 @@ function compareLine() {
 }
 
 if (require.main === module) main();
-module.exports = { judge, format, compareLine };
+module.exports = { judge, format, compareLine, lookLine, LOOK_FILE_RE };

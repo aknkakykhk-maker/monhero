@@ -92,9 +92,9 @@ check('配布対象3種はギフト受取で正しいアイテムidへ変換す�
 
 // --- スキップの実処理 ---
 const skipBlock = grab(source, 'const executeBattleSkip', 'const openBattleSkip');
-check('チケットが無ければ実行しない', skipBlock.includes("if ((ownedItems[item.id] || 0) <= 0) return;"));
+check('チケットが無ければ実行しない', skipBlock.includes("const ticketsHave = ownedItemCount(ownedItemsRef.current, item.id);") && skipBlock.includes("if (ticketsHave <= 0) return;"));
 check('連打しても1枚しか消費しない', skipBlock.includes('if (skipProcessingRef.current) return;') && skipBlock.includes('skipProcessingRef.current = true;'));
-check('使った枚数だけチケットを減らして保存する', skipBlock.includes("[item.id]: (ownedItems[item.id] || 0) - count") && skipBlock.includes("storeSet('mh_owned_items', nextItems, false)"));
+check('使った枚数だけチケットを減らして保存する', skipBlock.includes("{ ...ownedItemsRef.current, [item.id]: ticketsHave - count }") && skipBlock.includes("storeSet('mh_owned_items', nextItems, false)"));
 check('経験値の計算は通常クリアと同じ式', skipBlock.includes('xpForWavesCleared(SKIP_WAVES, scoreMult)') && skipBlock.includes('goldForWavesCleared(SKIP_WAVES, goldMult)'));
 check('WAVE10まで到達した扱いにする', has('const SKIP_WAVES = 10;'));
 check('絆経験値の配り方も通常と同じ(勇者=満額・供モン1/2・控え1/4)', skipBlock.includes('buildRunBondAwards({'));
@@ -144,8 +144,8 @@ check('使う枚数を1〜所持数に必ず丸める',
     && has('const skipMaxCount = (itemId) => Math.max(1, ownedItems[itemId] || 0);'));
 check('スキップを始めるときは1枚から', has("setSkipFlow({ difficulty: difficultyKey, itemId, hero: null, allies: [], count: 1 });"));
 check('実行時にも枚数を丸めてから消費する',
-  skipBlock.includes('const count = clampSkipCount(flow.count, item.id);')
-    && skipBlock.includes('[item.id]: (ownedItems[item.id] || 0) - count'));
+  skipBlock.includes('const count = Math.min(ticketsHave, clampSkipCount(flow.count, item.id));')
+    && skipBlock.includes('[item.id]: ticketsHave - count'));
 check('経験値・ダイヤ・絆経験値がすべて枚数ぶんになる',
   skipBlock.includes('xpForWavesCleared(SKIP_WAVES, scoreMult) * count;\n      const breederLevelBefore')
     && skipBlock.includes('goldForWavesCleared(SKIP_WAVES, goldMult) * count;')
@@ -165,7 +165,7 @@ check('押せない理由を画面に書いてある',
   (source.match(/スキップは「育成」方針のときだけ使えます/g) || []).length >= 2);
 check('実行時にも方針を確かめてから消費する',
   skipBlock.indexOf('if (!skipAllowedByPolicy(quickRewardPolicy)) return;') >= 0
-    && skipBlock.indexOf('if (!skipAllowedByPolicy(quickRewardPolicy)) return;') < skipBlock.indexOf('ownedItems[item.id] || 0) - count'));
+    && skipBlock.indexOf('if (!skipAllowedByPolicy(quickRewardPolicy)) return;') < skipBlock.indexOf('[item.id]: ticketsHave - count'));
 // 方針で経験値を消す処理がスキップへ残っていると、また同じことが起きる
 check('スキップの報酬に報酬方針を掛けていない',
   !skipBlock.includes('applyQuickXpPolicy') && !skipBlock.includes('applyQuickDiamondPolicy')

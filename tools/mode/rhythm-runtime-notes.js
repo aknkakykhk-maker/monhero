@@ -291,6 +291,7 @@ const RELEASED_MARKERS=Object.freeze({
   zenbu_hissatsuwaza:'zenbu-hissatsuwaza-v3',
   megalovania_sans:'megalovania-sans-v3',
   megalovania_smash:'megalovania-smash-v3',
+  deinos_phainein:'deinos-phainein-v3',
 });
 
 // 曲id → 音源の一覧(tools/mode/authoring/rhythm-song-registry.json)のid。
@@ -412,6 +413,7 @@ const RELEASED_TRACKS=Object.freeze({
   zenbu_hissatsuwaza:'zenbu_hissatsuwaza',
   megalovania_sans:'megalovania_sans',
   megalovania_smash:'megalovania_smash',
+  deinos_phainein:'deinos_phainein',
 });
 
 module.exports={SLIDE_EASE_CODES,FLICK_DIR_CODES,heldSpan,HOLD_SHIFT_SUB,ROOT,RUNTIME,FINGER_GAP_SUB,loadRuntime,makeSpanAt,usableSpan,maxSeparation,

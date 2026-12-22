@@ -189,7 +189,7 @@
   "journey/easy": "0c124419c3e218f9",
   "journey/normal": "01805e00411a99f9",
   "journey/hard": "c4ef5ed715c497c4",
-  "journey/expert": "9cd8a7755e3cc2c2",
+  "journey/expert": "574cff72be54a427",
   "journey/master": "726dd679c1a5ba96",
   "sheriruth/easy": "eb9cc276a1aff768",
   "sheriruth/normal": "60c7d5f6ba1b1b1c",
@@ -576,6 +576,11 @@
   "megalovania_smash/hard": "a7b72f36e66443cb",
   "megalovania_smash/expert": "423e75942436b147",
   "megalovania_smash/master": "7cb41e3ead42f6b6",
+  "deinos_phainein/easy": "7c3f661292638377",
+  "deinos_phainein/normal": "517bc926b0ed4ca9",
+  "deinos_phainein/hard": "27432234fe674e24",
+  "deinos_phainein/expert": "58cb4881f1741882",
+  "deinos_phainein/master": "461c7177c7a4fa87",
   "mf_ichika_mix/hell": "fb44abd7b8b62f15",
   "monster_hero/hell": "5e9db00bf41b8e59",
   "monster_hero_another/hell": "5dc329f75601a73e",
@@ -690,7 +695,8 @@
   "the_kiosk_beat/hell": "6b4486f264c2de92",
   "zenbu_hissatsuwaza/hell": "52af5d2cacf4545f",
   "megalovania_sans/hell": "b54acba215aae1da",
-  "megalovania_smash/hell": "2ba3b2a5cd05b394"
+  "megalovania_smash/hell": "2ba3b2a5cd05b394",
+  "deinos_phainein/hell": "a3626a63054b1de5"
  },
  "history": [
   {
@@ -1811,6 +1817,25 @@
     "paranoia_revolution/expert",
     "paranoia_revolution/master",
     "paranoia_revolution/hell"
+   ]
+  },
+  {
+   "at": "2026-12-22 06:28",
+   "reason": "新曲 DEINOS PHAINEIN を公開",
+   "changed": [
+    "deinos_phainein/easy",
+    "deinos_phainein/normal",
+    "deinos_phainein/hard",
+    "deinos_phainein/expert",
+    "deinos_phainein/master",
+    "deinos_phainein/hell"
+   ]
+  },
+  {
+   "at": "2026-12-22 13:24",
+   "reason": "Journey EXPERT のモンスターノーツの枠の番号を上から順(1→2→3→4)に直した。台帳「2026-12-22 r1222-050 ビート部(Journey の譜面」",
+   "changed": [
+    "journey/expert"
    ]
   }
  ]

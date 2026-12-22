@@ -19,7 +19,11 @@ const check=(label,ok,detail='')=>{console.log(`${ok?'OK':'NG'}: ${label}${detai
 // 背景の決まりごと(RHYTHM_STAGE_BEAM_COLORS)から、描き込み先を作る関数の終わりまでを切り出す(JSX を含まない範囲)
 const from=SRC.indexOf('const RHYTHM_STAGE_BEAM_COLORS='),makeAt=SRC.indexOf('const rhythmCreateStageGL='),to=makeAt<0?-1:SRC.indexOf('\n};\n',makeAt);
 check('背景の部品を本体から切り出せる',from>=0&&makeAt>from&&to>makeAt);
-const PARTS=from>=0&&to>0?SRC.slice(from,to+4):'';
+// 手放し方(rhythmReleaseGL)は共通部にある。写しを書かず、本物を一緒に切り出す(2026-12-22)
+const COMMON=fs.readFileSync(path.join(ROOT,'tools/mode/song-files/common.txt'),'utf8');
+const relAt=COMMON.indexOf('let rhythmReleasedGL=0;'),relTo=relAt<0?-1:COMMON.indexOf('\n};\n',relAt);
+check('WebGL の手放し方を共通部から切り出せる',relAt>=0&&relTo>relAt);
+const PARTS=from>=0&&to>0&&relTo>0?COMMON.slice(relAt,relTo+4)+SRC.slice(from,to+4):'';
 // 軽くするための工夫(2026-09-27)。外した版(=工夫の前と同じ描き方)を作って描き比べる
 //   ・打ち切りの行(シェーダーの中)は消す
 //   ・ペンライトの上の帯分けは、上の帯の行数を0にする(画面全体をペンライトの処理で1回描く、もとの形になる)

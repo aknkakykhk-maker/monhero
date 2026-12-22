@@ -11,7 +11,7 @@
 //   ④ 新しい会話の依頼文: 部の手引き・decisions・gate・報告先が入り、台帳の全文を読ませない。短い(5.5KB 未満。うち追跡表の完了でない頼みが6行まで・2026-11-14)
 //   ⑤ 台帳の絞り込み: どの部も 30KB 未満(台帳そのものは 300KB 超)・「進め方」が全部入る
 //   ⑥ 部の手引き: どの部も 1枚 5KB 未満
-//   ⑦ 新しい会話の立ち上がりで読む量が、どの部も 60KB 未満
+//   ⑦ 新しい会話の立ち上がりで読む量が、どの部も 40KB 未満
 //   ⑨ 公開(ship)・見回り(patrol)・台帳(record)の道具と「待って終えない」フック(no-idle-wait.js): 止める物だけ止め、動いている物は止めない
 'use strict';
 const fs = require('fs');
@@ -30,30 +30,30 @@ const model = (text, o) => pick(text, o).kind.model;
 
 // ①
 const CASES = [
-  ['更新履歴の固定の札の題を変える', 'claude-sonnet-5-5'],
-  ['技名をもっと太く・札が左寄せに見える', 'claude-sonnet-5-5'],
-  ['iPhone で助手が縦に伸びるのを直して', 'claude-sonnet-5-5'],
-  ['助手ライフ新UI STEP5 を段取りどおりに実装して', 'claude-opus-5-5'], // 2026-11-19 社長「軽微なもの以外は opus」
+  ['更新履歴の固定の札の題を変える', 'claude-sonnet-5-6'],
+  ['技名をもっと太く・札が左寄せに見える', 'claude-sonnet-5-6'],
+  ['iPhone で助手が縦に伸びるのを直して', 'claude-sonnet-5-6'],
+  ['助手ライフ新UI STEP5 を段取りどおりに実装して', 'claude-opus-5-6'], // 2026-11-19 社長「軽微なもの以外は opus」
   ['毎晩の判定の異変の報告を読んで一覧にする', 'claude-haiku-5-5'],
-  ['オート∞で1時間に95MB増える件の原因を突き止める', 'claude-opus-5-5'],
-  ['新しい遊び方の設計の案を出す', 'claude-opus-5-5'],
-  ['新機能の公開前の最終確認', 'claude-opus-5-5'],
+  ['オート∞で1時間に95MB増える件の原因を突き止める', 'claude-opus-5-6'],
+  ['新しい遊び方の設計の案を出す', 'claude-opus-5-6'],
+  ['新機能の公開前の最終確認', 'claude-opus-5-6'],
   // 迷ったら上(当たる語が無い=分からない仕事は、安いモデルに回さない)
-  ['なんでもない頼み', 'claude-opus-5-5'],
-  ['文言を直しつつ原因を調べる', 'claude-opus-5-5'],
+  ['なんでもない頼み', 'claude-opus-5-6'],
+  ['文言を直しつつ原因を調べる', 'claude-opus-5-6'],
   // 道具を作る・強化するのは最新モデル(1回)、できた道具を回してまとめるのは安いモデル(2026-11-11 社長)
-  ['譜面の全曲点検の道具を作る', 'claude-opus-5-5'],
-  ['rhythm-chart-review.js を回して全曲点検の結果をまとめる', 'claude-sonnet-5-5'],
-  ['全譜面の MISS になる所を洗い出してまとめる', 'claude-sonnet-5-5'],
+  ['譜面の全曲点検の道具を作る', 'claude-opus-5-6'],
+  ['rhythm-chart-review.js を回して全曲点検の結果をまとめる', 'claude-sonnet-5-6'],
+  ['全譜面の MISS になる所を洗い出してまとめる', 'claude-sonnet-5-6'],
 ];
 for (const [text, want] of CASES) { const got = model(text); ok(got === want, `① 「${text}」は ${want} のはずが ${got}`); }
-ok(model('モンスターノーツのかくつきを直す', { failed: 2 }) === 'claude-opus-5-5', '① 2回直して直らない不具合も claude-opus-5-5(Fable は社長の許可なしに使わない・2026-11-24)');
+ok(model('モンスターノーツのかくつきを直す', { failed: 2 }) === 'claude-opus-5-6', '① 2回直して直らない不具合も claude-opus-5-6(Fable は社長の許可なしに使わない・2026-11-24)');
 ok(loadRouting()['種類'].every(k => !/fable/.test(k.model)), '① 表に claude-fable-5-2 が無い(社長の許可なしに使わない・2026-11-24)');
 ok(model('モンスターノーツのかくつきを直す', { failed: 1 }) !== 'claude-fable-5-2', '① 1回目の直しでは claude-fable-5-2 を使わない');
 // ②
 for (const text of ['ランキングの文言を直して', '保存データの題を変える', 'SQL を足す小さな直し', 'mh_foo の色を変える', '移行の誤字']) {
   const got = model(text);
-  ok(['claude-opus-5-5', 'claude-fable-5-2'].includes(got), `② 「${text}」は壊すと戻せない所なので opus 以上のはずが ${got}`);
+  ok(['claude-opus-5-6', 'claude-fable-5-2'].includes(got), `② 「${text}」は壊すと戻せない所なので opus 以上のはずが ${got}`);
 }
 const R = loadRouting();
 ok(R['種類'].every(k => /^claude-(haiku|sonnet|opus|fable)-\d/.test(k.model)), '① 表のモデルの名前の形');
@@ -105,7 +105,7 @@ for (const d of loadDepts()) {
   if (fs.existsSync(guide)) ok(fs.statSync(guide).size < 5000, `⑥ docs/depts/${d.id}.md は 5KB 未満のはずが ${fs.statSync(guide).size}`);
 }
 
-// ⑦ 新しい会話の立ち上がりで読む量(CLAUDE.md + 部の手引き + 決めごとの絞り込み + 依頼文)が、どの部も 60KB 未満
+// ⑦ 新しい会話の立ち上がりで読む量(CLAUDE.md + 部の手引き + 決めごとの絞り込み + 依頼文)が、どの部も 40KB 未満
 //    (仕組みの前は CLAUDE.md 16KB + 台帳 320KB + 申し送り 4KB = 約340KB)
 const claudeMd = fs.statSync(path.join(ROOT, 'CLAUDE.md')).size;
 let maxBoot = 0;
@@ -113,7 +113,7 @@ for (const d of loadDepts()) {
   const c = collect(d, {});
   const boot = claudeMd + fs.statSync(path.join(ROOT, 'docs', 'depts', `${d.id}.md`)).size + Buffer.byteLength([...c.how, ...c.undated, ...c.recent].join('\n')) + Buffer.byteLength(build(d, '表示のずれを直す', {}).prompt);
   maxBoot = Math.max(maxBoot, boot);
-  ok(boot < 60000, `⑦ ${d.id}: 立ち上がりで読む量は 60KB 未満のはずが ${boot}`);
+  ok(boot < 40000, `⑦ ${d.id}: 立ち上がりで読む量は 40KB 未満のはずが ${boot}`); // 2026-12-22 r1222-008 の一新で 60KB → 40KB
 }
 
 // ⑧ 公開前の判定(gate)が、既存のキーの値に項目を足す変更を見落とさない(2026-11-13 ミハリ6: #5866 の aptUp)
@@ -433,7 +433,7 @@ for (const d of loadDepts()) {
 
   // gate の「要る」は2つ(r1205-049): 印を切って先にマージ可 / マージの前に必須
   const G = require('./review-gate');
-  const g0 = { files: 3, need: true, save: [], rank: [], feature: [], edge: [], model: 'claude-opus-5-5', final: true };
+  const g0 = { files: 3, need: true, save: [], rank: [], feature: [], edge: [], model: 'claude-opus-5-6', final: true };
   const post = G.format({ ...g0, mergeNeed: false, postNeed: true, flagOff: ['新しい部品を足している: x.jsx'] });
   const pre = G.format({ ...g0, mergeNeed: true, postNeed: false, save: ['新しい保存キー mh_x'], feature: ['新しい部品を足している: x.jsx'], flagOff: [] });
   ok(/印を切って先にマージ可/.test(post) && !/マージの前に必須/.test(post.split('\n')[0]), '⑨ gate: 新しい部品だけなら「印を切って先にマージ可」と出すこと');

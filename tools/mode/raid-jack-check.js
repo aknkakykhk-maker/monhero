@@ -207,7 +207,7 @@ check('強化の表示(回数)は 4回・次の強化のターンが出る', o.r
   // 2026-10-19 から距離は編成画面で決める。枠と一覧の%は、その距離に立つ子の適性だけ(足し算しない)
   const prep = read('monster-hero/src/parts/79-screen-raid-jack.jsx');
   check('編成画面の距離の%は、その距離に立っている子のぶんだけ(合計ではない)', /const raidJackAptPct = \(mon, range\) => aptGradeToPct\(\(mon && mon\.distAptitude && mon\.distAptitude\[range\]\) \|\| 'C'\);/.test(prep) && /const pct = mon \? raidJackAptPct\(mon, r\) : null;/.test(prep));
-  check('編成画面から、選んだ距離(slots・heroSlot)のまま戦闘を始める', /slots: slotMons, heroSlot: heroIdx/.test(prep) && /void startRaidJackFromPrep\(args\)/.test(app));
+  check('編成画面から、選んだ距離(slots・heroSlot)のまま戦闘を始める', /slots: slotMons, heroSlot: heroIdx/.test(prep) && /return startRaidJackFromPrep\(args\)/.test(app));
 }
 
 // ⑤ 公開フラグ

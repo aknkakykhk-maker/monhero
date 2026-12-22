@@ -2277,10 +2277,12 @@ function MonsterHeroGame() {
   const [breederName, setBreederName] = useState('名無しのブリーダー');
   // 呼び方の見張り(assistantCallnameGuard)が、名前をそのまま書いた呼び方を {name} へ戻すために読む
   const breederNameRef = useRef('名無しのブリーダー'); breederNameRef.current = breederName;
-  const [breederXp, setBreederXp] = useState(0); // 累計経験値(WAVEクリア数ベース・端末保存)
-  const [gold, setGold] = useState(0); // 累計ゴールド(WAVEクリア数ベース・端末保存)
-  const goldRef = useRef(gold);
-  goldRef.current = gold;
+  // ★ダイヤ・ブリーダー経験値・ブリーダーP・持ち物の数(2026-12-22 所持数の計算の直し)
+  //   足す・引く・保存する計算は、必ず控え(〇〇Ref.current)から読む。画面の値(gold など)は見せるためだけに使う。
+  //   処理の途中で画面の値を読むと、その処理が作られた時点の古い数になる。
+  //   set〇〇 を呼ぶと控えも同時に進む(useWalletValue)。見張り tools/market/wallet-latest-value-check.js
+  const [breederXp, setBreederXp, breederXpRef] = useWalletValue(0); // 累計経験値(WAVEクリア数ベース・端末保存)
+  const [gold, setGold, goldRef] = useWalletValue(0); // 累計ゴールド(WAVEクリア数ベース・端末保存)
   // マスモン: 勇者モンに選んだモンスターをラン終了時に名前を付けて登録した、固有の育成インスタンス。
   // { id, baseId(元のモンスター種id), name, bondXp, distAptPoints(未使用の強化ポイント),
   //   distApt:[g0,g1,g2,g3](このマスモン専用の間合い適性), statPoints:{hp,atk,def,guts}, color(染色もどきで変えた色id、無ければnull), createdAt }
@@ -2332,10 +2334,7 @@ function MonsterHeroGame() {
   const [homePastureIds, setHomePastureIds] = useState([]);
   const [draftHomePastureIds, setDraftHomePastureIds] = useState([]);
   const [pastureLoaded, setPastureLoaded] = useState(false);
-  const [ownedItems, setOwnedItems] = useState({}); // マーケットで買った消耗アイテムの所持数 { itemId: count } (端末保存)
-  // setOwnedItems の反映は非同期なので、クリア報酬の付与と限界突破の消費はこのrefの値を土台にする
-  const ownedItemsRef = useRef(ownedItems);
-  ownedItemsRef.current = ownedItems;
+  const [ownedItems, setOwnedItems, ownedItemsRef] = useWalletValue({}); // マーケットで買った消耗アイテムの所持数 { itemId: count } (端末保存)
   // マスモン一覧(モンヒロビート)の戻り先(M/B管理 か モンヒロビートのモードえらび)
   const [masuBeatBack, setMasuBeatBack] = useState('MB_MANAGEMENT');
   const openMasuBeat = (from) => { setMasuBeatBack(from === 'RHYTHM_MODE_SELECT' ? 'RHYTHM_MODE_SELECT' : 'MB_MANAGEMENT'); setGameState('RHYTHM_MASU_BEAT'); };
@@ -2769,6 +2768,7 @@ function MonsterHeroGame() {
   const marketPurchaseProcessingRef = useRef(false);
   const transcendProcessingRef = useRef(false);
   const [levelCapCompensation, setLevelCapCompensation] = useState(null);
+  const [soulRankRescueNotice, setSoulRankRescueNotice] = useState(null); // 魂格の救済のお知らせ(1回だけ)。[{id,name,levelCap,level}]
   const [inheritedUniqueCompensation, setInheritedUniqueCompensation] = useState(false);
   const masuMonsRef = useRef(masuMons);
   masuMonsRef.current = masuMons;
@@ -3190,7 +3190,7 @@ function MonsterHeroGame() {
   const [showDebugStoryList, setShowDebugStoryList] = useState(false);   // デバッグ設定の「全ストーリーを確認」の一覧(公開前も含めて全部。見たことにはしない)
   // イベントの会話が指定した服(ハロウィン・ナイトの衣装)を、会話のあいだだけ助手に着せる。閉じたら元へ戻る
   setAssistantCostumeStoryNow(eventReplay ? (((eventReplay.debug ? eventReplayAllList() : eventReplayList()).find(ev => ev.id === eventReplay.id) || {}).costumes || null) : null);
-  const [breederPoints, setBreederPoints] = useState(0); // レベルアップ毎に+1、ブリーダーマーケットで消費(端末保存)
+  const [breederPoints, setBreederPoints, breederPointsRef] = useWalletValue(0); // レベルアップ毎に+1、ブリーダーマーケットで消費(端末保存)
   const [ownedMarketIcons, setOwnedMarketIcons] = useState([]); // ブリーダーマーケットで購入済みのアイコンidリスト(端末保存)
   const [unlockedMonsterIds, setUnlockedMonsterIds] = useState(STARTER_MONSTER_IDS); // 解放済みモンスターid(初期8体+円盤石購入分、端末保存)
   // フレンドへ送る内容の「最新の値」。送信は少し遅れて走るので、その時点の値をここから読む(宣言のあとに置く)
@@ -3765,6 +3765,10 @@ function MonsterHeroGame() {
   }, [gameState, raidRhythm]);
   const [raidJackStartRequest, setRaidJackStartRequest] = useState(null);
   const [raidJackDetailMon, setRaidJackDetailMon] = useState(null);       // 編成画面で詳細を見ているモンスター(確認専用)
+  // レイドの挑戦を始めている途中の印(2026-12-22 総点検 124〜126番)。続けて押しても回数は1回だけ。画面が替わったら新しい番にする
+  const raidStartRef = useRef({ busy: false, turn: 0 });
+  //   演奏の画面に替わった直後は、曲えらびの「決定」がまだ裏に残って押せることがあるので、演奏を出るまで印を外さない
+  useEffect(() => { if (gameState !== 'RHYTHM_PLAY') raidStartRef.current = { busy: false, turn: raidStartRef.current.turn + 1 }; }, [gameState]);
   const [raidJackPrep, setRaidJackPrep] = useState(null);                 // 編成画面で挑む段階 {kind,tierIndex}
   // 画面のなかの案内(助手の吹き出し)は、レイド画面を開いた最初の1度だけ。保存キーは新しく足す(CLAUDE.md ⑦)
   const RAID_JACK_GUIDE_KEY = 'mh_raid_jack_guide_seen_v1';
@@ -5452,6 +5456,10 @@ function MonsterHeroGame() {
     if (autoRepeatRef.current) stopAllAuto('storage');
     return true;
   };
+  // 取引の保存に失敗したとき(元へ戻したあとは「失敗したキー」が残らないので、見回りを待たずにここで知らせる)
+  const showStorageSaveFailed = () => {
+    setStorageTrouble({ text:'保存できなかったので、アイテムは使っていません。端末の空きが足りないようです', detail:'', at:Date.now() });
+  };
   // 見回り。★手で長いランを遊んでいるあいだも気づけるようにするために要る。
   //   AUTO∞は1周ごとに上を通るが、手動のチャレンジは何時間も終わらないので、
   //   報酬を配るところまで一度も来ない(2026-09-21・ユーザー報告はチャレンジを3時間遊んだとき)。
@@ -5578,9 +5586,10 @@ function MonsterHeroGame() {
     // ---- ブリーダー経験値 ----
     const oneXp = applyQuickXpPolicy(xpForWavesClearedInMode(10, xpMult, awardMode), awardMode, policy);
     const xpGain = Math.floor(oneXp * count);
+    const xpBefore = breederXpRef.current;
     if (xpGain > 0) {
-      const before = levelInfo(breederXp);
-      const nextXp = breederXp + xpGain;
+      const before = levelInfo(xpBefore);
+      const nextXp = xpBefore + xpGain;
       const after = levelInfo(nextXp);
       setBreederXp(nextXp);
       storeSet('mh_breeder_xp', nextXp, false);
@@ -5596,7 +5605,7 @@ function MonsterHeroGame() {
     const oneGold = applyQuickDiamondPolicy(goldForWavesClearedInMode(10, goldMult, awardMode), awardMode, policy);
     const goldGain = Math.floor(oneGold * count);
     if (goldGain > 0) {
-      const nextGold = gold + goldGain;
+      const nextGold = goldRef.current + goldGain;
       setGold(nextGold);
       storeSet('mh_gold', nextGold, false);
     }
@@ -5617,7 +5626,7 @@ function MonsterHeroGame() {
       masuMons,
     }) : [];
     if (bondAwards.length > 0) {
-      const cap = autoRepeatRef.current ? levelInfo(breederXp).level : null;
+      const cap = autoRepeatRef.current ? levelInfo(xpBefore).level : null;
       const awardByMasuId = new Map(bondAwards.map(award => [String(award.masuId), award]));
       const next = (masuMonsRef.current || masuMons).map(m => {
         const award = awardByMasuId.get(String(m.id));
@@ -7839,6 +7848,24 @@ function MonsterHeroGame() {
         savedMasuMons = normalizedUniqueLineages;
         await storeSet('mh_masu_mons', savedMasuMons, false);
         await storeSet('mh_unique_lineage_dedupe_migrated_v1', true, false);
+      }
+      // 魂格を持つのに超越していない個体の救済(1回だけ。11-masu-progression.jsx の buildSoulRankRescue)。
+      //   直す前の写し・直した個体・印を1つの取引で書く。書けなければ何も変えず、次に開いたときにもう1度試す
+      if (!await storeGet(SOUL_RANK_RESCUE_KEY, null, false)) {
+        const rescue = buildSoulRankRescue(savedMasuMons);
+        if (rescue.changed) {
+          const rescueRecord = { at:Date.now(), masus:rescue.masus };
+          const rescued = await saveStoredValuesOrRollback([
+            { key:SOUL_RANK_RESCUE_BACKUP_KEY, before:null, next:rescue.before },
+            { key:'mh_masu_mons', before:savedMasuMons, next:rescue.nextMasuMons },
+            { key:SOUL_RANK_RESCUE_KEY, before:null, next:rescueRecord },
+          ], storeGet, storeSet);
+          if (rescued) savedMasuMons = rescue.nextMasuMons;
+        }
+      }
+      {
+        const rescueRecord = await storeGet(SOUL_RANK_RESCUE_KEY, null, false);
+        if (Array.isArray(rescueRecord?.masus) && rescueRecord.masus.length && await storeGet(SOUL_RANK_RESCUE_SEEN_KEY, false, false) !== true) setSoulRankRescueNotice(rescueRecord.masus);
       }
       const compensationNotice = await storeGet('mh_masu_level_cap_compensation_notice_v1', null, false);
       // HELL の満点を 105万にした(2026-10-12)。デバッグで 110万満点のころに付いた HELL の自己ベストを一度だけ 105/110 に縮める。
@@ -10139,12 +10166,12 @@ function MonsterHeroGame() {
       const status = profileFrameConditionStatus(profileFrameById(item.id), await loadRhythmClearTotal(), 'breederPoint', await loadRhythmBuddyForFrames(), await refreshRaidJackBossDown());
       if (status && !status.met) { setMarketExchangeError('買える条件をまだ満たしていません。'); return false; }
     }
-    const purchase = buildMarketItemPurchase({ item, gold, breederPoints, ownedItems:ownedItemsRef.current, quantity });
+    const purchase = buildMarketItemPurchase({ item, gold:goldRef.current, breederPoints:breederPointsRef.current, ownedItems:ownedItemsRef.current, quantity });
     if (!purchase.ok) return false;
     marketPurchaseProcessingRef.current = true;
     try {
       if (item.type === 'item') {
-        const saved = await saveMarketBalances(gold, ownedItemsRef.current, purchase.gold, purchase.ownedItems, storeGet, storeSet);
+        const saved = await saveMarketBalances(goldRef.current, ownedItemsRef.current, purchase.gold, purchase.ownedItems, storeGet, storeSet);
         if (!saved) return false;
         ownedItemsRef.current = purchase.ownedItems;
         setOwnedItems(purchase.ownedItems);
@@ -10293,7 +10320,7 @@ function MonsterHeroGame() {
     setMarketExchangeError('');
     try {
       const beforePoints = await loadRhythmEventPoints();
-      const beforeGold = Math.max(0, Math.floor(Number(gold) || 0));
+      const beforeGold = Math.max(0, Math.floor(Number(goldRef.current) || 0));
       const beforeItems = ownedItemsRef.current;
       setRhythmEventPoints(beforePoints);
       // 円盤石の交換は、解放済みモンスターの保存(mh_unlocked_monsters)も同じ取引に入れる。
@@ -10582,7 +10609,7 @@ function MonsterHeroGame() {
       if (!isDisc && !isAssist) return { ok:false, reason:'invalidOffer' };
       const storedUnlocked = isDisc ? await storeGet('mh_unlocked_monsters', STARTER_MONSTER_IDS, false) : null;
       const storedTeachings = isAssist ? await storeGet('mh_unlocked_teachings', STARTER_TEACHING_IDS, false) : null;
-      const exchange = rhythmEventPointExchangePreview({ offer, eventPoints: point, gold: Math.max(0, Math.floor(Number(gold) || 0)), ownedItems: ownedItemsRef.current, quantity: 1,
+      const exchange = rhythmEventPointExchangePreview({ offer, eventPoints: point, gold: Math.max(0, Math.floor(Number(goldRef.current) || 0)), ownedItems: ownedItemsRef.current, quantity: 1,
         unlockedMonsterIds: Array.isArray(storedUnlocked) ? storedUnlocked : unlockedMonsterIds, unlockedTeachingIds: Array.isArray(storedTeachings) ? storedTeachings : unlockedTeachingIds });
       if (!exchange.ok) {
         setMarketExchangeError(exchange.reason==='points'?'ビートPが足りません。':exchange.reason==='owned'?(isAssist?'このアシストカードはもう持っています。':'このモンスターはもう持っています。'):'交換できませんでした。');
@@ -10923,7 +10950,7 @@ function MonsterHeroGame() {
     return updated;
   };
   const useUniqueSkillResetTicket = (masuId) => {
-    if (ownedItemCount(ownedItems, 'unique_skill_reset_ticket') <= 0) return null;
+    if (ownedItemCount(ownedItemsRef.current, 'unique_skill_reset_ticket') <= 0) return null;
     const result = buildUniqueSkillPointReset(getMasuMon(masuId));
     if (!result) return null;
     setMasuMons(prev => {
@@ -10943,7 +10970,7 @@ function MonsterHeroGame() {
   // 強化ポイントリセットの書: 使用済みの強化ポイント(間合い適性・ステータス強化)をすべて未使用に戻す。
   // 絆レベル・絆経験値そのものは変更しない
   const useBondResetScroll = (masuId) => {
-    if ((ownedItems.bond_reset_scroll || 0) <= 0) return;
+    if (ownedItemCount(ownedItemsRef.current, 'bond_reset_scroll') <= 0) return;
     const masu = getMasuMon(masuId);
     if (!masu) return;
     const base = ALL_PLAYER_MONSTERS[masu.baseId];
@@ -10995,7 +11022,7 @@ function MonsterHeroGame() {
   const useBondXpTickets = (itemId, masuId, count) => {
     const item = BREEDER_MARKET_ITEMS.find(i => i.id === itemId);
     if (!item || !item.bondXp) return;
-    const have = ownedItems[itemId] || 0;
+    const have = ownedItemCount(ownedItemsRef.current, itemId);
     const n = Math.max(0, Math.min(count | 0, have));
     if (n <= 0) return;
     const masu = getMasuMon(masuId);
@@ -11027,8 +11054,8 @@ function MonsterHeroGame() {
     ASSISTANT_LIFE_LINKS.ticketSpend=(itemId)=>{
       const have=Number(ownedItemsRef.current[itemId])||0;
       if(!['training_ticket','training_ticket_l'].includes(itemId)||have<=0)return false;
-      ownedItemsRef.current={...ownedItemsRef.current,[itemId]:have-1};
-      setOwnedItems(prev=>{const n=Number(prev[itemId])||0;if(n<=0)return prev;const next={...prev,[itemId]:n-1};storeSet('mh_owned_items',next,false);return next;});
+      const next={...ownedItemsRef.current,[itemId]:have-1};
+      setOwnedItems(next);storeSet('mh_owned_items',next,false);
       return true;
     };
   }
@@ -11064,18 +11091,24 @@ function MonsterHeroGame() {
   // 染色もどき: マスモンの見た目の色(部位ごとにCSSフィルターで簡易パレットスワップ)を変える。
   // colorsはモンスターの染色可能な部位数と同じ長さの配列(各要素は色idまたはnull=染色しない)
   // form==='before': 変身前の姿の5色(colorsBefore)だけを書く。変身後の色(colors・旧 color)には触れない(2026-12-19 フロリエル)
-  const useDyeItem = (masuId, colors, form = 'after') => {
-    if ((ownedItems.dye_mock || 0) <= 0) return;
+  const useDyeItem = async (masuId, colors, form = 'after') => {
+    const beforeItems = ownedItemsRef.current;
+    if (ownedItemCount(beforeItems, 'dye_mock') <= 0) return;
     const cleaned = (colors || []).map(c => (c && _resolveColorTarget(c)) ? c : null);
     if (!cleaned.some(Boolean)) return;
-    setMasuMons(prev => {
-      const next = prev.map(m => m.id !== masuId ? m
-        : (form === 'before' && monsterHasBeforeForm(m.baseId)) ? { ...m, colorsBefore: cleaned }
-        : { ...m, colors: cleaned, color: undefined });
-      storeSet('mh_masu_mons', next, false);
-      return next;
-    });
-    setOwnedItems(prev => { const next = { ...prev, dye_mock: (prev.dye_mock || 0) - 1 }; storeSet('mh_owned_items', next, false); return next; });
+    const beforeMasuMons = masuMonsRef.current;
+    const nextMasuMons = beforeMasuMons.map(m => m.id !== masuId ? m
+      : (form === 'before' && monsterHasBeforeForm(m.baseId)) ? { ...m, colorsBefore: cleaned }
+      : { ...m, colors: cleaned, color: undefined });
+    const nextItems = { ...beforeItems, dye_mock: ownedItemCount(beforeItems, 'dye_mock') - 1 };
+    // 色と持ち物は1つの取引で保存する。片方でも書けなければ両方元のままにし、保存できていないと知らせる
+    const saved = await saveStoredValuesOrRollback([
+      { key:'mh_masu_mons', before:beforeMasuMons, next:nextMasuMons },
+      { key:'mh_owned_items', before:beforeItems, next:nextItems },
+    ], storeGet, storeSet);
+    if (!saved) { showStorageSaveFailed(); return; }
+    masuMonsRef.current = nextMasuMons;
+    setMasuMons(nextMasuMons); setOwnedItems(nextItems);
     void saveMissionProgress('itemUse',1);
     addAssistantBond('dye');
     Audio_.se.tap();
@@ -11126,7 +11159,7 @@ function MonsterHeroGame() {
     if (inheritancePlan.entries.some(entry=>entry.requested&&!entry.eligible)
       || fusionInheritUniqueIds.some(id=>!uniqueSubIds.has(id))) { fusionProcessingRef.current=false; return null; }
     const soulInheritancePlan = buildFusionSoulRankInheritancePlan({
-      main, subs, inherit:fusionInheritSoulRank, gold, ownedItems:ownedItemsRef.current,
+      main, subs, inherit:fusionInheritSoulRank, gold:goldRef.current, ownedItems:ownedItemsRef.current,
     });
     if (fusionInheritSoulRank && (!soulInheritancePlan.eligible || !soulInheritancePlan.ok)) {
       fusionProcessingRef.current=false; return null;
@@ -11196,13 +11229,13 @@ function MonsterHeroGame() {
     try {
       const saved = await saveStoredValuesOrRollback([
         { key:'mh_masu_mons', before:snapshot, next },
-        { key:'mh_gold', before:gold, next:goldAfter },
+        { key:'mh_gold', before:goldRef.current, next:goldAfter },
         ...((withBreakthrough||fusionInheritSoulRank) ? [{ key:'mh_owned_items', before:ownedItemsRef.current, next:nextItems }] : []),
       ], storeGet, storeSet);
       if (!saved) throw new Error('fusion save failed');
     } catch { fusionProcessingRef.current=false; return null; }
-    masuMonsRef.current=next; ownedItemsRef.current=nextItems;
-    setMasuMons(next); setGold(goldAfter); if (withBreakthrough) setOwnedItems(nextItems);
+    masuMonsRef.current=next;
+    setMasuMons(next); setGold(goldAfter); if (withBreakthrough||fusionInheritSoulRank) setOwnedItems(nextItems);
     removeMasusFromAllPartySets(requestedSubIds);
     addAssistantBond('fusion');
     const displaySub=subs[0], displaySubBase=ALL_PLAYER_MONSTERS[displaySub.baseId];
@@ -11243,7 +11276,7 @@ function MonsterHeroGame() {
       masuMons:beforeMasuMons,
       gold:beforeGold,
       ownedItems:beforeOwnedItems,
-      breederXp,
+      breederXp:breederXpRef.current,
       reserveGold:autoSettings?.breakthroughReserve?.gold || 0,
       reservePsyche:autoSettings?.breakthroughReserve?.psyche || 0,
     });
@@ -11268,7 +11301,7 @@ function MonsterHeroGame() {
   const executeMasuBreakthrough = async () => {
     if (rebirthProcessingRef.current || !rebirthSelectedId) return;
     const masu = masuMonsRef.current.find(m=>String(m.id)===String(rebirthSelectedId));
-    const result = buildMasuBreakthrough({ masu, skillKey:rebirthSkillKey, gold, psycheOwned:ownedItemCount(ownedItemsRef.current, BREAKTHROUGH_ITEM_ID) });
+    const result = buildMasuBreakthrough({ masu, skillKey:rebirthSkillKey, gold:goldRef.current, psycheOwned:ownedItemCount(ownedItemsRef.current, BREAKTHROUGH_ITEM_ID) });
     if (!result.ok) { setRebirthError(result.reason); return; }
     rebirthProcessingRef.current = true;
     setRebirthError('');
@@ -11279,7 +11312,7 @@ function MonsterHeroGame() {
     try {
       const saved = await saveStoredValuesOrRollback([
         { key:'mh_masu_mons', before:masuMonsRef.current, next },
-        { key:'mh_gold', before:gold, next:result.nextGold },
+        { key:'mh_gold', before:goldRef.current, next:result.nextGold },
         { key:'mh_owned_items', before:ownedItemsRef.current, next:nextItems },
       ], storeGet, storeSet);
       if (!saved) throw new Error('breakthrough save failed');
@@ -11303,7 +11336,7 @@ function MonsterHeroGame() {
   const executeMasuTranscendence = async () => {
     if (transcendProcessingRef.current || !transcendSelectedId) return;
     const masu = masuMonsRef.current.find(m=>String(m.id)===String(transcendSelectedId));
-    const result = buildMasuTranscendence({ masu, gold, psycheOwned:ownedItemCount(ownedItemsRef.current, BREAKTHROUGH_ITEM_ID) });
+    const result = buildMasuTranscendence({ masu, gold:goldRef.current, psycheOwned:ownedItemCount(ownedItemsRef.current, BREAKTHROUGH_ITEM_ID) });
     if (!result.ok) { setTranscendError(result.reason); return; }
     transcendProcessingRef.current = true;
     setTranscendError('');
@@ -11312,7 +11345,7 @@ function MonsterHeroGame() {
     try {
       const saved = await saveStoredValuesOrRollback([
         { key:'mh_masu_mons', before:masuMonsRef.current, next },
-        { key:'mh_gold', before:gold, next:result.nextGold },
+        { key:'mh_gold', before:goldRef.current, next:result.nextGold },
         { key:'mh_owned_items', before:ownedItemsRef.current, next:nextItems },
       ], storeGet, storeSet);
       if (!saved) throw new Error('transcendence save failed');
@@ -11334,7 +11367,7 @@ function MonsterHeroGame() {
   const executeMasuSoulRankEvolution = async () => {
     if (soulRankProcessingRef.current || !soulRankSelectedId) return;
     const masu = masuMonsRef.current.find(m=>String(m.id)===String(soulRankSelectedId));
-    const result = buildMasuSoulRankEvolution({ masu, gold, ownedItems:ownedItemsRef.current });
+    const result = buildMasuSoulRankEvolution({ masu, gold:goldRef.current, ownedItems:ownedItemsRef.current });
     if (!result.ok) { setSoulRankError(result.reason || '魂格進化の条件を確認してください。'); return; }
     soulRankProcessingRef.current = true;
     setSoulRankError('');
@@ -11344,7 +11377,7 @@ function MonsterHeroGame() {
     try {
       const saved = await saveStoredValuesOrRollback([
         { key:'mh_masu_mons', before:beforeMasuMons, next:nextMasuMons },
-        { key:'mh_gold', before:gold, next:result.nextGold },
+        { key:'mh_gold', before:goldRef.current, next:result.nextGold },
         { key:'mh_owned_items', before:beforeOwnedItems, next:result.nextOwnedItems },
       ], storeGet, storeSet);
       if (!saved) throw new Error('soul rank save failed');
@@ -11467,13 +11500,13 @@ function MonsterHeroGame() {
   // マーケットの消耗アイテムをそのまま使う(手で書き写すと古くなる)
   const debugDataItemDefs = () => (typeof BREEDER_MARKET_ITEMS !== 'undefined' ? BREEDER_MARKET_ITEMS : []).filter(i => i?.type === 'item');
   const debugGrantGold = async (amount) => {
-    const next = Math.max(0, Math.floor(gold)) + amount;
+    const next = Math.max(0, Math.floor(goldRef.current)) + amount;
     if (!window.confirm(`ダイヤを ${amount.toLocaleString()} 足して ${next.toLocaleString()} にします。よろしいですか？`)) return;
     try { await storeSet('mh_gold', next, false); setGold(next); window.alert(`ダイヤを ${next.toLocaleString()} にしました。`); }
     catch { window.alert('保存できませんでした。'); }
   };
   const debugGrantBreederPoints = async (amount) => {
-    const next = Math.max(0, Math.floor(breederPoints)) + amount;
+    const next = Math.max(0, Math.floor(breederPointsRef.current)) + amount;
     if (!window.confirm(`ブリーダーPを ${amount} 足して ${next} にします。よろしいですか？`)) return;
     try { await storeSet('mh_breeder_points', next, false); setBreederPoints(next); window.alert(`ブリーダーPを ${next} にしました。`); }
     catch { window.alert('保存できませんでした。'); }
@@ -11481,7 +11514,7 @@ function MonsterHeroGame() {
   const debugGrantItem = async (itemId, amount) => {
     const item = debugDataItemDefs().find(i => i.id === itemId);
     if (!item) return;
-    const base = ownedItemsRef.current || ownedItems;
+    const base = ownedItemsRef.current;
     const next = { ...base, [itemId]: ownedItemCount(base, itemId) + amount };
     if (!window.confirm(`${item.name} を ${amount} 個足して ${next[itemId]} 個にします。よろしいですか？`)) return;
     try { await storeSet('mh_owned_items', next, false); ownedItemsRef.current = next; setOwnedItems(next); }
@@ -11568,7 +11601,7 @@ function MonsterHeroGame() {
     if (!window.confirm(`虹のプシュケーを${TRANSCEND_PSYCHE_COST.toLocaleString()}個以上・ダイヤを${TRANSCEND_DIAMOND_COST.toLocaleString()}以上にします。よろしいですか？`)) return;
     const nextPsyche = Math.max(ownedItemCount(ownedItemsRef.current, BREAKTHROUGH_ITEM_ID), TRANSCEND_PSYCHE_COST + TRANSCEND_PSYCHE_PER_POINT * 10);
     const nextItems = { ...ownedItemsRef.current, [BREAKTHROUGH_ITEM_ID]: nextPsyche };
-    const nextGold = Math.max(gold, TRANSCEND_DIAMOND_COST);
+    const nextGold = Math.max(goldRef.current, TRANSCEND_DIAMOND_COST);
     try {
       await storeSet('mh_owned_items', nextItems, false);
       await storeSet('mh_gold', nextGold, false);
@@ -11612,14 +11645,14 @@ function MonsterHeroGame() {
   const executeMasuOffering = async ({ masuId, mode, amount, autoBreakthrough }) => {
     if (offeringProcessingRef.current) return { ok:false, error:'いま手続き中です。少し待ってからもう1度押してください。' };
     const masu = masuMonsRef.current.find(m=>String(m.id)===String(masuId));
-    const plan = buildMasuOffering({ masu, gold, ownedItems:ownedItemsRef.current, lockedIds:rebirthLockedMasuIds, mode, amount, autoBreakthrough });
+    const plan = buildMasuOffering({ masu, gold:goldRef.current, ownedItems:ownedItemsRef.current, lockedIds:rebirthLockedMasuIds, mode, amount, autoBreakthrough });
     if (!plan.ok) return { ok:false, error:plan.reason || 'お布施の条件を満たしていません。' };
     offeringProcessingRef.current = true;
     try {
       const next = masuMonsRef.current.map(m=>String(m.id)===String(masu.id)?plan.nextMasu:m);
       const saved = await saveStoredValuesOrRollback([
         { key:'mh_masu_mons', before:masuMonsRef.current, next },
-        { key:'mh_gold', before:gold, next:plan.nextGold },
+        { key:'mh_gold', before:goldRef.current, next:plan.nextGold },
         { key:'mh_owned_items', before:ownedItemsRef.current, next:plan.nextOwnedItems },
       ], storeGet, storeSet);
       if (!saved) throw new Error('offering save failed');
@@ -11638,7 +11671,7 @@ function MonsterHeroGame() {
   const executeMasuReincarnation = async () => {
     if (reincarnateProcessingRef.current || !reincarnateSelectedId) return;
     const masu = masuMonsRef.current.find(m=>String(m.id)===String(reincarnateSelectedId));
-    const result = buildMasuReincarnationBatch({ masu, skillKey:reincarnateSkillKey, gold, lockedIds:rebirthLockedMasuIds, count:reincarnateTimes });
+    const result = buildMasuReincarnationBatch({ masu, skillKey:reincarnateSkillKey, gold:goldRef.current, lockedIds:rebirthLockedMasuIds, count:reincarnateTimes });
     if (!result.ok) { setReincarnateError(result.reason); return; }
     reincarnateProcessingRef.current = true;
     setReincarnateError('');
@@ -11646,7 +11679,7 @@ function MonsterHeroGame() {
     try {
       const saved = await saveStoredValuesOrRollback([
         { key:'mh_masu_mons', before:masuMonsRef.current, next },
-        { key:'mh_gold', before:gold, next:result.nextGold },
+        { key:'mh_gold', before:goldRef.current, next:result.nextGold },
       ], storeGet, storeSet);
       if (!saved) throw new Error('reincarnation save failed');
       masuMonsRef.current = next;
@@ -11668,14 +11701,14 @@ function MonsterHeroGame() {
   const executeMasuReincarnationBulk = async (ids, times=1) => {
     if (reincarnateProcessingRef.current) return { ok:false };
     const before = masuMonsRef.current;
-    const result = buildMasuReincarnationMulti({ masuMons:before, ids, gold, lockedIds:rebirthLockedMasuIds, times });
+    const result = buildMasuReincarnationMulti({ masuMons:before, ids, gold:goldRef.current, lockedIds:rebirthLockedMasuIds, times });
     if (!result.ok) { setReincarnateError(result.reason); return { ok:false }; }
     reincarnateProcessingRef.current = true;
     setReincarnateError('');
     try {
       const saved = await saveStoredValuesOrRollback([
         { key:'mh_masu_mons', before, next:result.nextMasuMons },
-        { key:'mh_gold', before:gold, next:result.nextGold },
+        { key:'mh_gold', before:goldRef.current, next:result.nextGold },
       ], storeGet, storeSet);
       if (!saved) throw new Error('bulk reincarnation save failed');
       masuMonsRef.current = result.nextMasuMons;
@@ -11696,18 +11729,19 @@ function MonsterHeroGame() {
     if (regenerationProcessingRef.current || !regenerationSelectedId) return;
     const base=ALL_PLAYER_MONSTERS[regenerationSelectedId];
     const cost=regenerationUsed ? REGENERATION_COST : 0;
-    if (!base || gold < cost) return;
+    const goldBefore=goldRef.current;
+    if (!base || goldBefore < cost) return;
     regenerationProcessingRef.current=true; setRegenerationProcessing(true);
     try {
       const masu=buildRegeneratedMasu(base);
       const next=[...masuMonsRef.current,masu];
       const saved = await saveStoredValuesOrRollback([
         { key:'mh_masu_mons', before:masuMonsRef.current, next },
-        { key:'mh_gold', before:gold, next:gold-cost },
+        { key:'mh_gold', before:goldBefore, next:goldBefore-cost },
         { key:'mh_temple_regeneration_used_v1', before:regenerationUsed, next:true },
       ], storeGet, storeSet);
       if (!saved) throw new Error('regeneration save failed');
-      masuMonsRef.current=next; setMasuMons(next); setGold(gold-cost); setRegenerationUsed(true);
+      masuMonsRef.current=next; setMasuMons(next); setGold(goldBefore-cost); setRegenerationUsed(true);
       addAssistantBond('regenerate');
       setRegenerationResult({masu,base,cost});
     } finally { regenerationProcessingRef.current=false; setRegenerationProcessing(false); }
@@ -11720,7 +11754,7 @@ function MonsterHeroGame() {
     try {
       // state更新前の連打でも同じ個体を再利用できないよう、同期参照からIDで再取得する。
       const result = buildMasuDonations({
-        masuMons: masuMonsRef.current, targetIds: donationSelectedIds, gold,
+        masuMons: masuMonsRef.current, targetIds: donationSelectedIds, gold: goldRef.current,
         monsterRosterIds, draftMonsterRoster, unlockedMonsterIds,
         validBaseIds: Object.keys(ALL_PLAYER_MONSTERS), requiredCount: STARTER_MONSTER_IDS.length,
         lockedIds: lockedMasuIds,
@@ -11973,7 +12007,7 @@ function MonsterHeroGame() {
     runHeroBondLevelRef.current = null;
     // 敗北・リタイア時は未決着だった現在WAVEを「挑戦」にだけ数える。勝利WAVEは撃破時に記録済み。
     if (wavesCleared < wave) await saveMissionProgress('battle');
-    if (wavesCleared <= 0) { setFinalRewardSummary({ quickMode: isQuickMode(runMode), breederXpGain: 0, breederLevelBefore: breederLevel, breederLevelAfter: breederLevel, goldBefore: gold, goldAfter: gold, heroBondGain: null, allyBondGains: [], waveHistory }); return; }
+    if (wavesCleared <= 0) { setFinalRewardSummary({ quickMode: isQuickMode(runMode), breederXpGain: 0, breederLevelBefore: breederLevel, breederLevelAfter: breederLevel, goldBefore: goldRef.current, goldAfter: goldRef.current, heroBondGain: null, allyBondGains: [], waveHistory }); return; }
     // 極限チャレンジはスコア×20・経験値×25・ダイヤ×7.5。通常の難易度表ではなく EXTREME_SETTING を使う
     const { scoreMult, goldMult: goldMultBase, xpMult: xpMultBase } = runRewardMultipliers();
     // クリスマスの期間中はモンヒロバトルのごほうび(ブリーダー経験値・絆経験値・ダイヤ)を1.5倍(35-raid-xmas.jsx)。
@@ -11984,8 +12018,9 @@ function MonsterHeroGame() {
 
     // クイックモードは経験値とダイヤだけ1.5倍(スコア倍率は難易度のまま)
     const breederXpGain = applyQuickXpPolicy(xpForWavesClearedInMode(wavesCleared, xpMult, runMode), runMode, quickRewardPolicyRunRef.current);
-    const breederLevelBefore = levelInfo(breederXp);
-    const nextXp = breederXp + breederXpGain;
+    const xpBefore = breederXpRef.current;
+    const breederLevelBefore = levelInfo(xpBefore);
+    const nextXp = xpBefore + breederXpGain;
     const breederLevelAfter = levelInfo(nextXp);
     setBreederXp(nextXp);
     storeSet('mh_breeder_xp', nextXp, false);
@@ -12002,8 +12037,8 @@ function MonsterHeroGame() {
     const goldGain = applyQuickDiamondPolicy(goldForWavesClearedInMode(wavesCleared, goldMult, runMode), runMode, quickRewardPolicyRunRef.current);
     // ∞周回の進捗表示のぶんだけ、実際に配った値をそのまま足しておく(モンビーで見せる用・保存しない)
     if (autoRepeatRef.current) addQuickRunProgressRewards(breederXpGain, goldGain);
-    const goldBefore = gold;
-    const goldAfter = gold + goldGain;
+    const goldBefore = goldRef.current;
+    const goldAfter = goldBefore + goldGain;
     setGold(goldAfter);
     storeSet('mh_gold', goldAfter, false);
 
@@ -12028,7 +12063,7 @@ function MonsterHeroGame() {
     const awardByMasuId = new Map(bondAwards.map(award => [String(award.masuId), award]));
     // AUTO∞で付与する絆XPだけ、現在のbreederXpを既存levelInfoで換算したLvを追加上限にする。
     // 通常AUTO・手動・チケットなどはnullのままなので、共通XP計算の従来挙動を変えない。
-    const autoRepeatBondLevelCap = autoRepeatRef.current ? levelInfo(breederXp).level : null;
+    const autoRepeatBondLevelCap = autoRepeatRef.current ? levelInfo(xpBefore).level : null;
     const runBondXpAfter = (masu, awardGain) => cappedBondXp(masu, awardGain, autoRepeatBondLevelCap);
     // 表示用の獲得内訳は、setMasuMonsの更新関数(Reactが後で非同期に呼び出すため、この関数の続きの
     // 行が実行される時点ではまだ実行されているとは限らない)の中で計算するのではなく、現在のmasuMons
@@ -12111,12 +12146,13 @@ function MonsterHeroGame() {
     const item = BREEDER_MARKET_ITEMS.find(i => i.id === flow?.itemId);
     if (!flow || !item || !flow.hero) return;
     if (!skipAllowedByPolicy(quickRewardPolicy)) return;
-    if ((ownedItems[item.id] || 0) <= 0) return;
+    const ticketsHave = ownedItemCount(ownedItemsRef.current, item.id);
+    if (ticketsHave <= 0) return;
     // まとめて使う枚数。画面の値が壊れていても所持数を超えて消費しないよう、ここでも必ず丸める
-    const count = clampSkipCount(flow.count, item.id);
+    const count = Math.min(ticketsHave, clampSkipCount(flow.count, item.id));
     skipProcessingRef.current = true;
     try {
-      const nextItems = { ...ownedItems, [item.id]: (ownedItems[item.id] || 0) - count };
+      const nextItems = { ...ownedItemsRef.current, [item.id]: ticketsHave - count };
       setOwnedItems(nextItems);
       await storeSet('mh_owned_items', nextItems, false);
 
@@ -12125,8 +12161,8 @@ function MonsterHeroGame() {
 
       // ブリーダー経験値・ブリーダーポイント(枚数ぶんまとめて受け取る)
       const breederXpGain = xpForWavesCleared(SKIP_WAVES, scoreMult) * count;
-      const breederLevelBefore = levelInfo(breederXp);
-      const nextBreederXp = breederXp + breederXpGain;
+      const breederLevelBefore = levelInfo(breederXpRef.current);
+      const nextBreederXp = breederXpRef.current + breederXpGain;
       const breederLevelAfter = levelInfo(nextBreederXp);
       setBreederXp(nextBreederXp);
       await storeSet('mh_breeder_xp', nextBreederXp, false);
@@ -12139,8 +12175,8 @@ function MonsterHeroGame() {
 
       // ダイヤ
       const goldGain = goldForWavesCleared(SKIP_WAVES, goldMult) * count;
-      const goldBefore = gold;
-      const goldAfter = gold + goldGain;
+      const goldBefore = goldRef.current;
+      const goldAfter = goldBefore + goldGain;
       setGold(goldAfter);
       await storeSet('mh_gold', goldAfter, false);
 
@@ -12214,7 +12250,7 @@ function MonsterHeroGame() {
     if (!isQuickMode(battleMode)) return;
     if (!skipAllowedByPolicy(quickRewardPolicy)) return;
     const itemId = SKIP_TICKETS[difficultyKey];
-    if (!itemId || (ownedItems[itemId] || 0) <= 0) return;
+    if (!itemId || ownedItemCount(ownedItemsRef.current, itemId) <= 0) return;
     setSkipFlow({ difficulty: difficultyKey, itemId, hero: null, allies: [], count: 1 });
     setSkipPickTab('roster');
     setSkipConfirmOpen(false);
@@ -12822,7 +12858,7 @@ function MonsterHeroGame() {
   // 割り込まない場面。お話・おしゃべり・ほかの案内・小窓・演奏中・れんしゅう中・はじめの設定がすむ前
   const quickGuideBusy = bootPhase !== 'GAME' || !dataLoaded || !onboarded || !assistantChosen || tutorialStep != null || battleTutorialStep != null
     || !!eventReplay || assistantChatOpen || showAssistantPicker || kikiIntroStep != null || momosukeIntroStep != null || !!rhythmPlay
-    || updateGuideQueue.length > 0 || updateNoticeVisible || !!loginBonusPopup || !!levelCapCompensation || !!inheritedUniqueCompensation || !!dailyMasuAdvice
+    || updateGuideQueue.length > 0 || updateNoticeVisible || !!loginBonusPopup || !!levelCapCompensation || !!soulRankRescueNotice || !!inheritedUniqueCompensation || !!dailyMasuAdvice
     || !!cardTeaserOpen || !!peerReplay;
   const quickGuideQuickUnlocked = typeof QUICK_DIFFICULTY_SETTINGS === 'object'
     && Object.keys(QUICK_DIFFICULTY_SETTINGS).some((d) => isQuickDifficultyUnlocked(d, clearCounts, proClearCounts, extremeDifficultyClearCounts));
@@ -13286,7 +13322,7 @@ function MonsterHeroGame() {
   // 表示を決めた時点で日付を保存するため、閉じる・再読込でも同日に繰り返さない。
   useEffect(() => {
     if (bootPhase !== 'GAME' || gameState !== 'HOME' || !dataLoaded || !onboarded ||
-        tutorialStep != null || updateGuideQueue.length > 0 || updateNoticeVisible || loginBonusPopup || levelCapCompensation || inheritedUniqueCompensation ||
+        tutorialStep != null || updateGuideQueue.length > 0 || updateNoticeVisible || loginBonusPopup || levelCapCompensation || soulRankRescueNotice || inheritedUniqueCompensation ||
         dailyMasuAdvice || eventReplay || xmasNovelOpen || dailyMasuAdviceCheckedRef.current) return;
     dailyMasuAdviceCheckedRef.current = true;
     let cancelled = false;
@@ -13312,7 +13348,7 @@ function MonsterHeroGame() {
       if (!cancelled) setDailyMasuAdvice({ debugCount:null, eligible:true, shortcut: quickClearTotal >= DAILY_MASU_SHORTCUT_MIN_QUICK_CLEARS });
     })();
     return () => { cancelled = true; };
-  }, [bootPhase, gameState, dataLoaded, onboarded, tutorialStep, updateGuideQueue.length, updateNoticeVisible, loginBonusPopup, levelCapCompensation, inheritedUniqueCompensation, dailyMasuAdvice, eventReplay, xmasNovelOpen, masuMons.length]);
+  }, [bootPhase, gameState, dataLoaded, onboarded, tutorialStep, updateGuideQueue.length, updateNoticeVisible, loginBonusPopup, levelCapCompensation, soulRankRescueNotice, inheritedUniqueCompensation, dailyMasuAdvice, eventReplay, xmasNovelOpen, masuMons.length]);
 
   // モンヒロバトルの入口で仕組みを選んだとき(2026-09-20 ユーザー指示)。
   // 中にモードが1つだけのもの(クイック)は、選んだらそのまま難易度選択へ進める
@@ -13537,9 +13573,11 @@ function MonsterHeroGame() {
     giftClaimingRef.current = true;
     try {
       const storedBeat = await storeGet(RHYTHM_EVENT_POINTS_KEY, 0, false);
-      let nextGold = Math.max(0, Number(gold) || 0);
+      const beforeGold = goldRef.current;
+      const beforeItems = ownedItemsRef.current || {};
+      let nextGold = Math.max(0, Number(beforeGold) || 0);
       let nextBeat = normalizeRhythmEventPoints(storedBeat);
-      const nextItems = { ...(ownedItems || {}) };
+      const nextItems = { ...beforeItems };
       for (const d of delta) {
         const it = cardCupItemOf(d && d.item);
         const n = Math.trunc(Number(d && d.amount));
@@ -13549,10 +13587,10 @@ function MonsterHeroGame() {
         else nextItems[it.owned] = Math.max(0, Number(nextItems[it.owned]) || 0) + n;
         if (nextGold < 0 || nextBeat < 0 || (it.owned && nextItems[it.owned] < 0)) return false; // 足りない
       }
-      for (const k of Object.keys(nextItems)) { if (nextItems[k] === 0 && !(k in (ownedItems || {}))) delete nextItems[k]; }
+      for (const k of Object.keys(nextItems)) { if (nextItems[k] === 0 && !(k in beforeItems)) delete nextItems[k]; }
       const entries = [
-        { key:'mh_gold', before:gold, next:nextGold },
-        { key:'mh_owned_items', before:ownedItems, next:nextItems },
+        { key:'mh_gold', before:beforeGold, next:nextGold },
+        { key:'mh_owned_items', before:beforeItems, next:nextItems },
         { key:RHYTHM_EVENT_POINTS_KEY, before:storedBeat, next:nextBeat },
         ...(Array.isArray(extra) ? extra : []),
       ];
@@ -13596,7 +13634,8 @@ function MonsterHeroGame() {
       const hasCardPack = sourceGifts.some(g => wanted.has(g?.id) && Array.isArray(g?.rewards) && g.rewards.some(r => r?.type === 'cardPackTicket'));
       const storedCardBefore = hasCardPack && typeof CARD_TACTICS_KEY !== 'undefined' ? await storeGet(CARD_TACTICS_KEY, null, false) : null;
       const cardBefore = hasCardPack && typeof cardNormalizeTactics === 'function' ? cardNormalizeTactics(storedCardBefore) : null;
-      let balances = { gold, breederPoints, ownedItems, breederXp, ownedProfileFrames: normalizeOwnedProfileFrames([...storedFramesBefore, ...ownedProfileFramesRef.current]), beatPoints: beatBefore, cardPackTickets: cardBefore ? cardBefore.tickets : 0 };
+      const walletBefore = { gold:goldRef.current, breederPoints:breederPointsRef.current, ownedItems:ownedItemsRef.current, breederXp:breederXpRef.current };
+      let balances = { ...walletBefore, ownedProfileFrames: normalizeOwnedProfileFrames([...storedFramesBefore, ...ownedProfileFramesRef.current]), beatPoints: beatBefore, cardPackTickets: cardBefore ? cardBefore.tickets : 0 };
       let claimedCount = 0;
       const now = Date.now();
       const nextGifts = sourceGifts.map(gift => {
@@ -13618,21 +13657,21 @@ function MonsterHeroGame() {
       //   saveStoredValuesOrRollback は全部書いてから読み戻し、1つでも食い違えば全部を元へ戻す
       //   (神殿の合体・限界突破・マーケットの購入と同じ正本)。
       const entries = [];
-      if (balances.breederXp !== breederXp) {
+      if (balances.breederXp !== walletBefore.breederXp) {
         const after = levelInfo(balances.breederXp);
-        const gainedLevels = Math.max(0, after.level - levelInfo(breederXp).level);
+        const gainedLevels = Math.max(0, after.level - levelInfo(walletBefore.breederXp).level);
         if (gainedLevels > 0) {
           balances.breederPoints += gainedLevels;
           // 「配った総数」だけは画面の state を持たないので、巻き戻す先を保存から読んでおく
           const beforeGranted = await storeGet('mh_breeder_points_granted', null, false);
           entries.push({ key:'mh_breeder_points_granted', before:beforeGranted, next:Math.max(0, after.level - 1) });
         }
-        entries.push({ key:'mh_breeder_xp', before:breederXp, next:balances.breederXp });
+        entries.push({ key:'mh_breeder_xp', before:walletBefore.breederXp, next:balances.breederXp });
       }
       // 報酬検証を全件終えた確定値だけを保存し、画面stateも同じ値へ揃える。
-      entries.push({ key:'mh_gold', before:gold, next:balances.gold });
-      entries.push({ key:'mh_breeder_points', before:breederPoints, next:balances.breederPoints });
-      entries.push({ key:'mh_owned_items', before:ownedItems, next:balances.ownedItems });
+      entries.push({ key:'mh_gold', before:walletBefore.gold, next:balances.gold });
+      entries.push({ key:'mh_breeder_points', before:walletBefore.breederPoints, next:balances.breederPoints });
+      entries.push({ key:'mh_owned_items', before:walletBefore.ownedItems, next:balances.ownedItems });
       // フレームが増えたときだけ、同じ取引で枠の持ち物も保存する(どれか失敗したら全部元へ戻る)
       const framesAfter = normalizeOwnedProfileFrames(balances.ownedProfileFrames);
       if (framesAfter.length !== storedFramesBefore.length) entries.push({ key:PROFILE_FRAME_OWNED_KEY, before:storedFramesBefore, next:framesAfter });
@@ -13647,7 +13686,7 @@ function MonsterHeroGame() {
       const saved = await saveStoredValuesOrRollback(entries, storeGet, storeSet);
       // 成立しなかったときは巻き戻し済み。画面も動かさず「まだ受け取っていない」ままにする
       if (!saved) { console.error('[gift] claim persistence failed'); return null; }
-      if (balances.breederXp !== breederXp) setBreederXp(balances.breederXp);
+      if (balances.breederXp !== walletBefore.breederXp) setBreederXp(balances.breederXp);
       setGold(balances.gold); setBreederPoints(balances.breederPoints); setOwnedItems(balances.ownedItems); setGifts(keptGifts);
       if (framesAfter.length !== ownedProfileFramesRef.current.length) { ownedProfileFramesRef.current = framesAfter; setOwnedProfileFrames(framesAfter); }
       if (beatAfter !== beatBefore) setRhythmEventPoints(beatAfter);
@@ -13774,7 +13813,7 @@ function MonsterHeroGame() {
         const period=type==='daily'?state.dailyPeriod:type==='weekly'?state.weeklyPeriod:state.monthlyPeriod;
         const sent=[...state[sentKey]];
         targets.forEach(mission=>{
-          const gift=buildMissionGift(type,period,mission,missionRewardsFor(mission.rewards,{ownedItems,room}));
+          const gift=buildMissionGift(type,period,mission,missionRewardsFor(mission.rewards,{ownedItems:ownedItemsRef.current,room}));
           if(!nextGifts.some(g=>g?.id===gift.id)) nextGifts=[gift,...nextGifts];
           giftIds.push(gift.id);
           if(!sent.includes(mission.id)) sent.push(mission.id);
@@ -19027,10 +19066,11 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
   };
   const startRaidJackRhythmPlay = async (song, difficulty) => {
     const rr = raidRhythm;
-    if (!rr) return;
+    if (!rr || raidStartRef.current.busy) return;
+    const lock = raidStartRef.current; lock.busy = true;   // 始められたら、演奏の画面に替わるまで外さない
     // 回数はバトルと同じもの(つなぎ口の useCount)。回数が無いときは曲えらびをやめて戻る・保存できないときは始めない
     const begun = await raidRhythmBeginRun(raidRhythmAdapterOf(rr.eventKey), rr.tierIndex, Date.now());
-    if (!begun.run) { if (begun.reason === 'none') cancelRaidJackRhythm(); return; }
+    if (!begun.run) { lock.busy = false; if (begun.reason === 'none') cancelRaidJackRhythm(); return; }
     raidRhythmRunRef.current = begun.run;
     setRhythmPlay({ song, difficulty, from: 'raid' });
     setGameState('RHYTHM_PLAY');
@@ -19344,17 +19384,22 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
   // 編成が決まったら、今日の回数を1回使ってから戦闘を始める(途中でやめても・アプリを閉じても回数は戻さない)
   const startRaidJackFromPrep = async ({ party, teachingIds, slots = null, heroSlot = 0, partnerSlot = null }) => {
     const prep = raidJackPrep;
-    if (!prep || !Array.isArray(party) || party.length === 0) return;
+    if (!prep || !Array.isArray(party) || party.length === 0 || raidStartRef.current.busy) return;
+    // 待っている間に「戻る」で画面を出たら、回数を使わずに終わる(ホームに着いてから急に戦いが始まらない)
+    const lock = raidStartRef.current; lock.busy = true;
+    const left = () => raidStartRef.current !== lock;
     const key = prep.kind === 'b' ? 'b' : 'a';
     const nowMs = Date.now();
     // クリスマス: 回数は3つの入口で共通の raidXmasUseTry で使う(hitId もそこで決まる)
     if (raidEvRef.current === 'xmas') {
-      const t = await raidXmasUseTry(key, nowMs);
-      if (!t.ok) { setGameState('RAID_JACK'); return; }
+      // いまのライフ(最長4秒)を先に読み、まだ編成の画面にいるときだけ回数を使う
+      const totals = key === 'a' ? await raidXmasFetchTotals() : null;
+      if (left()) return;
+      const t = await raidXmasUseTry(key, Date.now());   // 待っている間に 4:00 をまたいでも、使う時の日で数える
+      if (!t.ok) { lock.busy = false; setGameState('RAID_JACK'); return; }
       let startLife = null;
       let after = false;   // 最後の段階を倒したあと(共有ライフは無限・毎回いっぱいのライフから)
       if (key === 'a') {
-        const totals = await raidXmasFetchTotals(t.eventId);
         const tierDef = raidXmasTierAt('a', prep.tierIndex);
         const done = totals && totals.a && totals.a[prep.tierIndex + 1] ? Number(totals.a[prep.tierIndex + 1].total) || 0 : 0;
         if (totals && tierDef.hp - done > 0) startLife = tierDef.hp - done;
@@ -19363,6 +19408,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
       const xmode = key === 'b' ? BATTLE_MODE_RAID_JACK_B : BATTLE_MODE_RAID_JACK_A;
       setRunMode(xmode); setDifficulty('Normal'); setExtremeRun(false);
       setRaidJackStartRequest({ mode:xmode, kind:key, tierIndex:prep.tierIndex, party, teachingIds, slots, heroSlot, partnerSlot, eventId:t.eventId, hitId:t.hitId, ev:'xmas', startLife, pumpkin:after });
+      setTimeout(() => { lock.busy = false; }, 5000);   // 戦いを始められなかったときに、押せないままにしない
       return;
     }
     // デバッグの強制表示中は回数を数えない(何度でも挑める・端末の記録 mh_raid_jack_v1 も変えない)
@@ -19371,9 +19417,9 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
       const side = state[key];
       const today = raidJackDayKey(nowMs);
       if (side.day !== today) { side.day = today; side.used = 0; side.extra = 0; }
-      if (raidJackRemaining(side, nowMs) <= 0) { setGameState('RAID_JACK'); return; }
+      if (raidJackRemaining(side, nowMs) <= 0) { lock.busy = false; setGameState('RAID_JACK'); return; }
       side.used += 1;
-      if (!(await raidJackSaveState(state))) return;   // 保存できないときは始めない(回数だけ減る事故を作らない)
+      if (!(await raidJackSaveState(state))) { lock.busy = false; return; }   // 保存できないときは始めない(回数だけ減る事故を作らない)
     }
     const mode = key === 'b' ? BATTLE_MODE_RAID_JACK_B : BATTLE_MODE_RAID_JACK_A;
     // レイドバトル: いまの共有ライフの残りを取って、そこからはじめる(取れない・すでに0なら満タンから)
@@ -19390,6 +19436,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
     }
     setRunMode(mode); setDifficulty('Normal'); setExtremeRun(false);
     setRaidJackStartRequest({ mode, kind:key, tierIndex:prep.tierIndex, party, teachingIds, slots, heroSlot, partnerSlot, eventId:raidJackEventId, startLife, pumpkin });
+    setTimeout(() => { lock.busy = false; }, 5000);
   };
 
   const setupMon = (m, slotIdx) => {
@@ -20563,7 +20610,8 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
       const pruned = pruneGiftHistory(gifts);
       if (pruned.length !== (Array.isArray(gifts) ? gifts.length : 0)) { await storeSet('mh_gifts', pruned, false); setGifts(pruned); }
     } catch {}
-    if (probeStorageWritable()) { setStorageTrouble(null); return true; }
+    // 空きができたら、書けずに残っていた分をもう1度書いてから「直った」とみなす
+    if (probeStorageWritable() && await retryFailedStorageWrites()) { setStorageTrouble(null); return true; }
     const health = getStorageHealth();
     setStorageTrouble({ text: storageTroubleTextFor(health), detail: String(health.lastError || ''), at: Date.now() });
     return false;
@@ -21741,6 +21789,8 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
             prize={rhythmEventRewardPrize}
           />
         )}
+        {/* ほかの窓(ログインボーナス・更新のお知らせ・補償)が閉じてから出す */}
+        {soulRankRescueNotice&&gameState==='HOME'&&!loginBonusPopup&&!updateNoticeVisible&&updateGuideQueue.length===0&&!levelCapCompensation&&!inheritedUniqueCompensation&&<MasuSoulRankRescueNotice masus={soulRankRescueNotice} onClose={()=>{setSoulRankRescueNotice(null);storeSet(SOUL_RANK_RESCUE_SEEN_KEY,true,false);}}/>}
         {levelCapCompensation&&(
           <MasuLevelCapCompensation
             levelCapCompensation={levelCapCompensation}
@@ -23048,12 +23098,19 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
           // アシストモード(2026-09-24・バンドリ！アワーノーツから取り入れた遊び方)のプレイは、
           // 自己ベストにも全国ランキングにも残さない(CLAUDE.md ⑦「ランキング対象外の遊び方は送信しないだけでなく自己ベストも上書きしない」)
           // ビートダンジョン(2026-12-10): ビートランク・ミッション・クリア回数はふつうの演奏と同じに入れ、
-          // 階を進めてごほうび(越えた階ごと)を足す。自己ベスト・全国ランキング・実績には入れない(CLAUDE.md ⑦)
+          // 階を進めてごほうび(越えた階ごと)を足す。いつもの自己ベストのキー・全国ランキングには入れない(CLAUDE.md ⑦)。装備・強化を除いた点だけは下で新しいキーへ(2026-12-19)
           if(rhythmPlay.from==='dungeon'){
             if(result?.assist!==true){
               await grantBeatRankForResult(result,rhythmPlay);
               await saveMissionProgress('beatPlay'); if(result?.cleared!==false)await saveMissionProgress('beatClear');
               if(result?.cleared!==false){ try{ setRhythmClearTotal(await addRhythmClearTotal()); }catch{} }
+            }
+            // 装備・強化を除いた点(2026-12-19 社長 案A)は新しいキー mh_rhythm_dungeon_bare_best_v1 にだけ残し、見せる記録を読み直す。
+            //   いつもの自己ベスト(mh_rhythm_best_v1/_v2)にも全国ランキングにも書かない。高ければ上書きなので、同じ結果が2回来ても増えない
+            if(result?.dungeonBare&&result?.assist!==true&&typeof saveRhythmDungeonBareBest==='function'){
+              try{const records=await saveRhythmDungeonBareBest(rhythmPlay.song.songId,rhythmPlay.difficulty.id,result.dungeonBare,result.dungeonBare.scoreVersion===2?2:1);
+                setRhythmBestRecords(records);void recordRhythmAchievements(records,{initialRecords:rhythmBestRecords});}
+              catch(e){console.error('[rhythm-dungeon] bare best save failed:',e&&e.message?e.message:e);}
             }
             if(typeof rhythmDungeonFinishFloor==='function')await rhythmDungeonFinishFloor(result);
             return;
@@ -23424,7 +23481,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
             {typeof RhythmDungeonPreviewSwitch==='function'&&<section data-debug-rhythm-dungeon className="mb-3 rounded-2xl border border-violet-400/50 bg-violet-950/25 p-3"><h3 className="text-xs font-black text-violet-200">ビートダンジョン</h3><RhythmDungeonPreviewSwitch/>{typeof RhythmDungeonStoryPreviewSwitch==='function'&&<RhythmDungeonStoryPreviewSwitch/>}</section>}
             {/* ビートクエストのセーブを消す(公開の前に社長が試すため・2026-12-14 窓口の判断。消すのはビートクエストだけのキー・39-beat-quest-starter.jsx) */}
             {typeof BeatQuestResetDebug==='function'&&<BeatQuestResetDebug/>}
-            {RHYTHM_PROTO_SONGS.map(song=>{const track=rhythmSongTrack(song);return <section key={song.songId} data-rhythm-proto-song={song.songId} className="mb-3 rounded-2xl border border-rose-400/50 bg-rose-950/25 p-3"><div className="mb-2"><small className="text-[8px] text-rose-300">試作・{song.songId}</small><h3 className="font-black">{song.displayName} <span className="text-xs text-rose-200">{song.subtitle}</span></h3>{song.debugDescription&&<p className="mt-1 text-[10px] font-bold text-amber-200">{song.debugDescription}</p>}<p className="break-all text-[9px] text-slate-400">BGM: {song.bgmTrackId} / {track?.src||'未登録'}</p></div><div className="space-y-2">{RHYTHM_PLAY_DIFFICULTIES.filter(difficulty=>song.difficulties[difficulty.id]?.notes?.length>0).map(difficulty=>{const chart=song.difficulties[difficulty.id];return <button key={difficulty.id} type="button" data-rhythm-proto-start={difficulty.id} className={`min-h-[44px] w-full rounded-xl font-black ${difficulty.id==='HELL'?'bg-red-900 ring-1 ring-red-400/70':'bg-rose-700'}`} onClick={()=>{setRhythmPlay({song,difficulty,from:'proto'});setGameState('RHYTHM_PLAY');}}>{difficulty.id==='HELL'?'HELL をプレイ':'試作をプレイ'}（{difficulty.id} Lv.{chart.level}）</button>})}</div></section>})}
+            {RHYTHM_PROTO_SONGS.map(song=>{const track=rhythmSongTrack(song);return <section key={song.songId} data-rhythm-proto-song={song.songId} className="mb-3 rounded-2xl border border-rose-400/50 bg-rose-950/25 p-3"><div className="mb-2"><small className="text-[8px] text-rose-300">試作・{song.songId}</small><h3 className="font-black">{song.displayName} <span className="text-xs text-rose-200">{song.subtitle}</span></h3>{song.debugDescription&&<p className="mt-1 text-[10px] font-bold text-amber-200">{song.debugDescription}</p>}<p className="break-all text-[9px] text-slate-400">BGM: {song.bgmTrackId} / {track?.src||'未登録'}</p></div><div className="space-y-2">{RHYTHM_PLAY_DIFFICULTIES.filter(difficulty=>rhythmChartPlayable(song,difficulty.id)).map(difficulty=>{const chart=song.difficulties[difficulty.id];return <button key={difficulty.id} type="button" data-rhythm-proto-start={difficulty.id} className={`min-h-[44px] w-full rounded-xl font-black ${difficulty.id==='HELL'?'bg-red-900 ring-1 ring-red-400/70':'bg-rose-700'}`} onClick={()=>{setRhythmPlay({song,difficulty,from:'proto'});setGameState('RHYTHM_PLAY');}}>{difficulty.id==='HELL'?'HELL をプレイ':'試作をプレイ'}（{difficulty.id} Lv.{chart.level}）</button>})}</div></section>})}
             {/* 公開曲を from:'debug' で演奏する古い縦の一覧(「リズムテストプレイ」)は外した(2026-10-11 社長「むしろそれいらない機能じゃない？」)。
                 終わると自己ベストを保存してしまう作りだった。同じことは上の「全解放の曲えらび」(記録しない)でできる。
                 これまでに保存された自己ベストはそのまま残す(CLAUDE.md ⑦) */}
@@ -23694,7 +23751,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
           teachings={(()=>{const unlocked=TEACHING_CARDS.filter(t=>unlockedTeachingIds.includes(t.id));return unlocked.length>0?unlocked:getActiveTeachingCards();})()}
           onOpenDetail={(mon)=>setRaidJackDetailMon(mon)}
           onOpenTeachingDetail={(t,info)=>setRosterDetailTeaching({...t,detailStartLvl:info&&Number.isFinite(info.startLevel)?info.startLevel:null,detailNote:info&&info.note?info.note:''})}
-          onBack={()=>{setRaidJackDetailMon(null);setRosterDetailTeaching(null);setGameState('RAID_JACK');}} onStart={(args)=>{setRaidJackDetailMon(null);setRosterDetailTeaching(null);setRaidJackPrep(prev=>prev?{...prev,restore:args.restore}:prev);void startRaidJackFromPrep(args);}}/>
+          onBack={()=>{setRaidJackDetailMon(null);setRosterDetailTeaching(null);setGameState('RAID_JACK');}} onStart={(args)=>{setRaidJackDetailMon(null);setRosterDetailTeaching(null);setRaidJackPrep(prev=>prev?{...prev,restore:args.restore}:prev);return startRaidJackFromPrep(args);}}/>
           {raidJackDetailMon&&renderMonsterDetailModal({
             mon:raidJackDetailMon,
             masu:raidJackDetailMon.masuId?getMasuMon(raidJackDetailMon.masuId):null,
@@ -23713,7 +23770,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
           quickRun={cardQuickRunView()}
           quickAutoReady={autoQuickRunConfigured(autoSettings)} onSettings={(settings)=>setCardQuickAutoStart(!!(settings&&settings.quickAutoStart))} onOpenMarket={()=>{setCardMarketEntry(true);setMarketExchangeError('');void loadCardShop();setGameState('BREEDER_MARKET');}}
           topAssistant={cardTopAssistant}
-          cupItems={{main:cardCupMainItems,gift:cardCupGiftAdd,have:()=>({gold,ownedItems,beatPoints:rhythmEventPoints})}}
+          cupItems={{main:cardCupMainItems,gift:cardCupGiftAdd,have:()=>({gold:goldRef.current,ownedItems:ownedItemsRef.current,beatPoints:rhythmEventPoints})}}
           bgmPreview={{toggle:toggleBgmPreview,stop:()=>{Audio_.stopPreview();setPreviewTrackId(null);},playing:previewTrackId}}
           /* ランキングへ送るのは公開してから(台帳 #3513「公開前は、デバッグの人の記録も送らない」)。デバッグの合言葉を入れた端末でも、HOME の入口から遊んだ分は送る(2026-10-26 社長「ふつうの入口の対戦はのせる」)。デバッグ設定の入口からの対戦は 84 の debug(cardOrigin==='debug')で外す */
           rank={{send:EVENT_REPLAY_RELEASE_FLAGS.cardBattle===true,profile:{name:breederName||'名無しのブリーダー',icon:breederIcon,frame:rankingProfileFrameValue(profileFrameId)},renderBreederIcon:rankingBreederIcon,
@@ -23754,8 +23811,8 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
           const selectedMasu=masuMons.find(m=>String(m.id)===String(transcendFruitDebugMasuId))||masuMons[0]||null;
           const speciesFruitId=masuSpeciesTranscendFruitItemId(selectedMasu?.baseId);
           const selectedFruitId=[speciesFruitId,RAINBOW_TRANSCEND_FRUIT_ITEM_ID].includes(transcendFruitDebugItemId)?transcendFruitDebugItemId:'';
-          const useFruit=async(amount)=>{if(!selectedMasu)return;const before=Math.max(0,Math.floor(Number(selectedMasu.transcendPoints)||0));const result=useTranscendFruitOnMasu(selectedMasu,ownedItems,selectedFruitId,amount);setTranscendFruitDebugResult({ok:result.ok,before,after:Math.max(0,Math.floor(Number(result.nextMasu?.transcendPoints)||0))});if(!result.ok)return;const nextMasuMons=masuMons.map(m=>String(m.id)===String(selectedMasu.id)?result.nextMasu:m);setMasuMons(nextMasuMons);setOwnedItems(result.nextOwnedItems);await Promise.all([storeSet('mh_masu_mons',nextMasuMons,false),storeSet('mh_owned_items',result.nextOwnedItems,false)]);};
-          const grantFruit=async(itemId)=>{const result=changeTranscendFruitOwnedCount(ownedItems,itemId,10);if(!result.ok)return;setOwnedItems(result.ownedItems);await storeSet('mh_owned_items',result.ownedItems,false);};
+          const useFruit=async(amount)=>{if(!selectedMasu)return;const before=Math.max(0,Math.floor(Number(selectedMasu.transcendPoints)||0));const result=useTranscendFruitOnMasu(selectedMasu,ownedItemsRef.current,selectedFruitId,amount);setTranscendFruitDebugResult({ok:result.ok,before,after:Math.max(0,Math.floor(Number(result.nextMasu?.transcendPoints)||0))});if(!result.ok)return;const nextMasuMons=masuMons.map(m=>String(m.id)===String(selectedMasu.id)?result.nextMasu:m);setMasuMons(nextMasuMons);setOwnedItems(result.nextOwnedItems);await Promise.all([storeSet('mh_masu_mons',nextMasuMons,false),storeSet('mh_owned_items',result.nextOwnedItems,false)]);};
+          const grantFruit=async(itemId)=>{const result=changeTranscendFruitOwnedCount(ownedItemsRef.current,itemId,10);if(!result.ok)return;setOwnedItems(result.ownedItems);await storeSet('mh_owned_items',result.ownedItems,false);};
           return <main data-species-challenge-debug className="flex-1 flex flex-col min-h-0 bg-slate-950 p-3" style={{paddingTop:'calc(.75rem + env(safe-area-inset-top))',paddingBottom:'calc(.75rem + env(safe-area-inset-bottom))'}}>
             <DebugScreenHead title="種族チャレンジ進行確認" note={`保存先 ${SPECIES_CHALLENGE_PROGRESS_KEY}`} saves onBack={()=>setGameState('DEBUG_SETTINGS')}/>
             <section className="shrink-0 space-y-2 rounded-2xl border border-emerald-500/40 bg-emerald-950/20 p-3">

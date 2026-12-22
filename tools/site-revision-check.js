@@ -104,6 +104,49 @@ try {
   fs.unlinkSync(name(clock.version));
   fs.mkdirSync(name('tools/out/site-revisions/'+head),{recursive:true});
   assert.throws(prepareChecks,/既に控え/);
+  // 比べる元の使い回しは、組み立てに使う物が1つも違わないときだけ。印の版が今の先端と違えば使わない。
+  const revisionFile=name('tools/site-revision.js');
+  const reuse=sha=>JSON.parse(execFileSync(process.execPath,['-e','console.log(JSON.stringify(require('+
+    JSON.stringify(revisionFile)+').reusable('+JSON.stringify(sha)+')))'],{cwd:dir,encoding:'utf8'}));
+  const prepare=sha=>{
+    fs.mkdirSync(name('tools/out/site-revisions/'+sha),{recursive:true});
+    write('tools/out/site-revisions/prepared',sha+'\n');
+  };
+  assert.equal(reuse(head),null);
+  write('memo.md','文書だけ');
+  const memo=commit('文書だけ',start+1000);
+  prepare(memo);
+  assert.equal(reuse(head).sha,memo);
+  write('tools/other-check.js','検査を直す');
+  const tool=commit('道具を直す',start+1100);
+  assert.equal(reuse(head),null,'古い印');
+  prepare(tool);
+  assert.equal(reuse(memo).sha,tool,'組み立てが使わない検査だけの違い');
+  // 組み立てからたどれる道具(間に別の道具をはさんでも)・道具のデータの違いでは使わない
+  write('tools/build.js',"require('./part.js')");
+  write('tools/part.js',"require('./deep')");
+  write('tools/deep.js','1');
+  write('tools/data.json','1');
+  const linked=commit('組み立ての道具',start+1110);
+  prepare(linked);
+  assert.equal(reuse(tool),null,'組み立てる道具の違い');
+  write('tools/deep.js','2');
+  const deep=commit('奥の道具',start+1120);
+  prepare(deep);
+  assert.equal(reuse(linked),null,'奥の道具の違い');
+  write('tools/data.json','2');
+  const data=commit('道具のデータ',start+1130);
+  prepare(data);
+  assert.equal(reuse(deep),null,'道具のデータの違い');
+  write('monster-hero/input.js','4');
+  const input=commit('データを直す',start+1200);
+  prepare(input);
+  assert.equal(reuse(data),null,'編集元の違い');
+  // 中身を元に戻しても、版の時刻が違えば使わない
+  write('monster-hero/input.js','2');
+  const back=commit('戻す',start+1300);
+  prepare(back);
+  assert.equal(reuse(data),null,'時刻の違い');
   const hash='0'.repeat(64);
   const table=JSON.stringify({count:3,bytes:9,derived:8,files:{'index.html':[1,hash],'monster-hero/version.json':[2,hash],
     'monster-hero/index.html':[3,hash],'monster-hero/asset-manifest.json':[3,hash]}});

@@ -18,7 +18,7 @@
 // 受けた会話が区切りで替わると、引き継ぎメモに載らなかった頼みはそのまま消えた(例: 11/13「大会の賞品にビートP」)。
 // 前の頼みの台帳(docs/playbot/dashboard/ledger.json)は手で書く物で、10/22 から更新が止まっていた。
 // 今度は「台帳の行 → 表」を機械で取り込み、取り込み忘れは検査(requests-check.js)で止め、
-// newsession の依頼文・handoff のメモ・brief・窓口の知らせに自動で出す。人が覚えて追う物にしない。
+// newsession の依頼文・handoff のメモ・brief に自動で出す。人が覚えて追う物にしない。
 // 決まり: docs/rules/REQUEST_TRACKING.md
 'use strict';
 const fs = require('fs');
@@ -151,7 +151,7 @@ function linesFor(deptId, cap = 12, width = 96) {
   if (rows.length > cap) out.push(`- … ほか ${rows.length - cap} 件(node tools/ctx.js todo ${deptId} --all)`);
   return { total: rows.length, lines: out };
 }
-// 1行のまとめ(brief・窓口の知らせ)
+// 1行のまとめ(brief)
 function summary() {
   const rows = openFor();
   if (!rows.length) return '';

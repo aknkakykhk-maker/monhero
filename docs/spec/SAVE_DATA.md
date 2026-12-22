@@ -41,7 +41,7 @@
 | `mh_screen_theme_v1` | object / 全部 `'auto'` | 画面テーマ。`{ menu, market, temple, battle, rhythm }` に `'auto'`/`'halloween'`/`'classic'`。`normalizeScreenTheme` で知らない項目・不正な値は `'auto'` に補う(docs/spec/SCREEN_THEME.md) |
 | `mh_time_of_day_v1` | object / `{ mood:'on', clock:'on', format:'24h' }` | 時間帯で変わる雰囲気、いまの時刻の札の入/切、時刻の表示形式(2026-11-07・2026-11-09・44-time-of-day.jsx)。`{ mood:'on'|'off', clock:'on'|'off', format:'24h'|'12h' }`。`format:'12h'` は `AM 9:05` / `PM 6:32` の形。読みは `normalizeTimeOfDaySettings` を通し、無い・壊れている・旧データは従来どおり mood/clock='on'・format='24h' に補う。見た目だけで、ほかの値には関わらない |
 | `mh_crash_watch_v1` | object / `null` | 落ちたときの記録(24-crash-watch.jsx・2026-12-07)の「いまの様子」1つ `{ v:1, open, screen, mode, since, beat, mem }`(2026-12-14 から心拍 `hb:{ f, i, g, lt, ln, v, n }` を足し、前に出ている間は2秒ごとに上書き)。前に出ている間は15秒ごとに上書きし、裏へ回る・閉じると `open:false`。起動時に `open:true` のまま(beat が6時間以内)なら前回は落ちたと見て `mh_crash_log_v1` へ足す。壊れた値は `null` 扱い。既存のキーには書かない・通信しない |
-| `mh_crash_hb_v1` | IndexedDB(データベースの名前・表 `hb` の1件 `k`)/ 無し | 途切れ方を見分ける心拍(24-crash-watch.jsx・2026-12-14 r1210-002 追記14)。裏の作業(Worker)が3秒ごとに `{ w: 自分の時刻, m: 主の処理の最後の心拍 }` を上書きする。次の起動で落ちた記録があれば、足あとの最後に `wk<w−m の秒>` を足してから読み直す。localStorage ではない。時刻だけでゲームの数字・名前は入れない。無い・壊れていれば `wk?` |
+| `mh_crash_hb_v1` | IndexedDB(データベースの名前・表 `hb` の1件 `k`)/ 無し | 途切れ方を見分ける心拍(24-crash-watch.jsx・2026-12-14 r1210-002 追記14)。裏の作業(Worker)が3秒ごとに `{ w: 自分の時刻, m: 主の処理の最後の心拍 }` を上書きする。次の起動で落ちた記録があれば、足あとの最後に `wk<w−m の秒>` を足してから読み直す。localStorage ではない。演奏画面に入ってから8秒の間は項目 `s`(握っている物の合計MB・手放した WebGL の数・書けた時刻の並び・2026-12-22)も入り、次の起動で `st …` として足す(無い古い値もそのまま読める)。ゲームの数字・名前は入れない。無い・壊れていれば `wk?` |
 | `mh_crash_log_v1` | array / `[]` | 落ちた記録の一覧(新しい順・最大5件) `{ at, screen, mode, playedSec, mem, device, seen }`。HOME で `seen:false` の物を一度だけ知らせ、閉じると `seen:true`(記録は残す)。読み込みは `crashLogNormalize` で型を確かめ、配列でなければ `[]` |
 | `mh_battle_perf_v1` | boolean / false | バトルの性能計測のON/OFF(デバッグ限定)。`BATTLE_PERF` が持つ |
 | `mh_debug_battle_card_art_v1` | `'1'` / 未設定 | 行動カードの絵(試作)を出す切り替え(デバッグ限定・2026-10-15)。`BATTLE_CARD_ART_DEBUG` が持つ。公開の印 `battleCardArt` が真なら、未設定でも絵を出す |
@@ -404,6 +404,7 @@
 | `mh_rhythm_dungeon_titles_v1` | `{段:('clear'|10|20|30)[]}` / `[]` | ビートダンジョンを初めて踏破した印(段ごと)・無限回廊で 10・20・30 階を初めて越えた印。二重に渡さないためのもの |
 | `mh_rhythm_dungeon_daily_v1` | `{day,counts:{段:回数}}` / 0 | ビートダンジョンの今日潜った回数(段ごと・無限回廊も)。day(4時切り替え)が今日でなければ0から数える(`rhythmDungeonNormalizeDaily`)。上限はダンジョン各3回・無限回廊1回 |
 | `mh_rhythm_dungeon_intro_seen_v1` | `true` / 未設定 | ビートダンジョンの入口で、助手が遊び方をひとこと言う案内を見た印(一度きり・2026-12-10) |
+| `mh_rhythm_dungeon_bare_best_v1` | `{v1:{曲:{難易度:記録}}, v2:{…}}` / 空(2026-12-19 追加) | ビートダンジョン・無限回廊で出した「装備・強化を除いた点」の曲×難易度ごとのベスト(社長 案A)。演奏の中で、判定の幅＋・盾で持ち上げる前の判定と、ふつうのライフで並べて数えた点(片手だけの呪い・助手が叩いた階・アシストは数えない)。記録の形は `mh_rhythm_best_v1` と同じ(`normalizeRhythmBestRecord`)+ `chart`(作り直した譜面の版の印)。`v1`/`v2` は点の物差しの版。高ければ上書き・印は下げない(`rhythmDungeonBareBestMerge`)。**`mh_rhythm_best_v1`/`_v2` には書かない。** 見せるとき(`loadRhythmBestRecordsNow`)だけ、いつもの記録と高い方を重ね、クリア・称号の印はどちらかで取れていれば立てる(次の難易度・HELL が開く・実績に数える)。全国ランキングには送らない。壊れた値は空から(`normalizeRhythmDungeonBareBest`)。キーを捨てれば今までどおりの見え方に戻る |
 | `mh_rhythm_dungeon_gear_v1` | `{items:[{uid,base,rarity,affixes:[{k,v}],plus,floor,isNew,lock?}],shards}` / 空 | ビートダンジョンの違う遊び(r1210-102・段3)で持ち帰った落とし物(60個まで)と音のかけら。読み込みは `rhythmDungeonNormalizeGear`(知らない物・重なり・範囲外の数字は捨てる・整える)。入りきらない分は持ち帰るときに音のかけらへ |
 | `mh_rhythm_dungeon_collection_v1` | `{seen:{[base]:数}}` / 空 | ビートダンジョンの図鑑(ハクスラの追加 その1・r1211-012・2026-12-11)。拾ったことのある装備の元ごとの拾った数。潜りを終えたときに足すだけ。読み込みは `rhythmDungeonNormalizeCodex`(知らない元・数でない値は捨てる・持ち物 `mh_rhythm_dungeon_gear_v1` にある物は1として足す) |
 | `mh_rhythm_dungeon_best_short_v1` | `mh_rhythm_dungeon_best_v1` と同じ形 / 0 | ビートダンジョンの階が短くなった形(初級3・中級3・上級5・HELL5・2026-12-17)の自己ベスト(新しいキー)。週の区切り `RHYTHM_DUNGEON_SHORT_AT`(2026-12-21 月曜4時)より後に始めた回だけを入れる。古い `mh_rhythm_dungeon_best_v1` は消さず上書きせず、入口では読まないだけ(無限回廊の記録は今のまま `mh_rhythm_dungeon_best_v1`)。読み込みは `rhythmDungeonNormalizeBest` |
@@ -531,6 +532,7 @@
 | `mh_masu_level_cap_compensation_notice_v1` / `mh_masu_level_cap_compensation_notice_seen_v1` | 上記移行で配ったダイヤの補償の案内と、その既読 |
 | `mh_inherited_unique_level_compensation_v1` / `mh_inherited_unique_level_compensation_pending_v1` | 継承固有技Lvの補償を一度だけ行うフラグと、その途中経過 |
 | `mh_unique_lineage_dedupe_migrated_v1` | 継承固有技の系統IDの重複を一度だけ整理した記録 |
+| `mh_masu_level_rescue_v1` / `mh_masu_level_rescue_backup_v1` / `mh_masu_level_rescue_seen_v1` | 魂格を持つのに超越していないマスモンを一度だけ直した記録(直した個体の名前と上限)・直す前の個体の写し・お知らせの既読。直す物が無い人には書かない |
 | `mh_changelog_timed_seen_fix_v1` | 時刻で出しはじめるお知らせ(`visibleFrom`)を、始まる前に既読にしてしまった端末で一度だけ未読へ戻した記録。外すのは `visibleFrom` を持つ項目だけで、ほかの既読には触らない |
 | `mh_monster_roster_sets_migrated_v1` | 編成セット形式への一度きり移行 |
 | `mh_login_pt_to_xp_v1` | 誤って配ったログインポイントを XP へ一度だけ振り替えた記録 |

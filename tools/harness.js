@@ -167,10 +167,11 @@ function transformGameSystem({ forRelease = false } = {}) {
 // 手元では tools/out/transform-cache/ に結果を置いて使い回す。元が1文字でも変われば鍵が変わり、変換し直す。
 // 変換に失敗(構文エラー)したときは何も置かないので、毎回ちゃんと落ちる。
 // GitHub の CI(環境変数 CI)では使わない(公開の前の確かめは、毎回いちから変換する)。やめるなら MH_NO_TRANSFORM_CACHE=1
-const TRANSFORM_CACHE_DIR = path.join(__dirname, 'out', 'transform-cache');
+// 例外は PR の広い検査の台だけ(site-revision.js が置き場所を渡す)。今の版と比べる元の版を続けて作るときに、同じ中身を4回変換しない。
+const TRANSFORM_CACHE_DIR = process.env.MH_TRANSFORM_CACHE_DIR || path.join(__dirname, 'out', 'transform-cache');
 const TRANSFORM_CACHE_KEEP = 6;
 function readTransformCache(src, forRelease) {
-  if (process.env.CI || process.env.MH_NO_TRANSFORM_CACHE) return { code: null, file: null };
+  if ((process.env.CI && !process.env.MH_TRANSFORM_CACHE_DIR) || process.env.MH_NO_TRANSFORM_CACHE) return { code: null, file: null };
   try {
     const versions = ['@babel/core', '@babel/preset-react'].map((n) => require(`${n}/package.json`).version).join('/');
     const key = require('crypto').createHash('sha256').update(`v1\n${versions}\n${forRelease ? 'release' : 'check'}\n`).update(src).digest('hex').slice(0, 32);
@@ -218,6 +219,10 @@ const EXPORTED_NAMES = [
   'autoEnhanceHasTarget',
   // 更新情報のまとめ方。tools/changelog/changelog-group-check.js が実データで確かめる
   'CHANGELOG_ENTRIES',
+  // ヘルプと更新情報の、公開の印でのふるい分け。tools/help-live-flags-check.js が読み込みの途中と後を比べる
+  'HELP_GUIDE',
+  'changelogForPlayers',
+  'releasedForPlayers',
   'CHANGELOG_GROUPS',
   'changelogGroupIdOf',
   'groupChangelogEntries',
@@ -299,6 +304,15 @@ const EXPORTED_NAMES = [
   'buildFusionBreakthroughPlan',
   'buildFusionDiamondSummary',
   'buildFusionSoulRankInheritancePlan',
+  'buildSoulRankRescue',
+  // 合体の実処理を取り出して動かす(tools/market/wallet-latest-value-check.js)
+  'transferableReincarnateBonus',
+  'inheritedReincarnateBonusPointsOf',
+  'inheritedReincarnateCountOf',
+  'donationDiamondValue',
+  'isMasuLocked',
+  'uniqueLineageId',
+  'getMasuColors',
   'buildMasuReincarnation',
   'reconcileMasuPoints',
   'totalBreakthroughPoints',

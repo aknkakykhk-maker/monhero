@@ -10,6 +10,7 @@
 // 空中の文字が出ていたら NG。
 const http=require('http'),path=require('path'),fs=require('fs');
 const ROOT=path.resolve(__dirname,'..','..'),PORT=9061;
+const {loadSongCharts}=require('./load-song-charts');
 let playwright;try{playwright=require('playwright');}catch{console.log('SKIP: playwright が入っていないので確認できません');process.exit(0);}
 const MIME={'.html':'text/html','.js':'text/javascript','.json':'application/json','.css':'text/css','.png':'image/png','.jpg':'image/jpeg','.webp':'image/webp','.svg':'image/svg+xml','.mp3':'audio/mpeg','.m4a':'audio/mp4'};
 const server=http.createServer((req,res)=>{const rel=decodeURIComponent(req.url.split('?')[0]).replace(/^\/+/,''),f=path.join(ROOT,rel);
@@ -36,7 +37,10 @@ const SECONDS=Number(process.argv[2]||30);
     await clickText('^ヘルプ');await page.waitForTimeout(900);
     await clickText('💊');await page.waitForTimeout(1200);
     await page.evaluate(()=>{const s=[...document.querySelectorAll('summary')].find(x=>/モンヒロビート/.test(x.textContent));if(s)s.click();});await page.waitForTimeout(500);
-    await page.evaluate(()=>document.querySelector('[data-debug-rhythm-mode]')?.click());await page.waitForTimeout(1500);
+    await page.evaluate(()=>document.querySelector('[data-debug-rhythm-mode]')?.click());
+    // 画面が出るのを待つ(時間で決め打ちしない)。出なければ下の「始められない」で分かる
+    await page.waitForSelector('[data-rhythm-proto-song]',{state:'attached',timeout:30000}).catch(()=>{});
+    await loadSongCharts(page,id);
     const diff=await page.evaluate((id)=>{const song=RHYTHM_PROTO_SONGS.find(s=>s.songId===id);return Object.keys(song.difficulties).find(k=>{const n=song.difficulties[k]&&song.difficulties[k].notes;return Array.isArray(n)&&n.some(x=>rhythmNoteIsSky(x));});},id);
     const started=await page.evaluate(([id,diff])=>{const b=document.querySelector(`[data-rhythm-proto-song="${id}"] [data-rhythm-proto-start="${diff}"]`);if(b)b.click();return !!b;},[id,diff]);
     if(!started){console.log(id,'NG 始められない');bad++;await page.close();continue;}

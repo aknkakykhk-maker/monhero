@@ -76,18 +76,21 @@ const isStorageWriteBlocked = () => _storageWriteBlocked;
 //   (2026-09-21・ユーザー報告「転生100回分戻るとかダイヤやプシュケーも戻ってるみたい」)。
 //   ここで結果を控えておき、画面の側が気づいて止められるようにする。
 //   ★控えるだけで、保存の中身も経路も変えない(storeSet の戻り値を見ていない呼び出しは今までどおり)。
-let _storageWriteFailures = 0;      // 最後に成功してからの連続失敗数
+let _storageWriteFailures = 0;      // 書けていないキーが残っているあいだの失敗数
+const _storageFailedKeys = new Set(); // 書けていないキー。そのキーが書けたときだけ外す(ほかの小さい保存が書けても「直った」とみなさない)
 let _storageLastError = '';         // 失敗したときの手がかり(QuotaExceededError など)
 let _storageLastFailedKey = '';     // どのキーで失敗したか
 let _storageLastOkAt = 0;           // 最後に書けた時刻
 let _storageLargestWriteChars = 0;  // これまでに書けた1件の最大の長さ(次が書けるかを試す目安)
-const noteStorageWriteOk = (chars) => {
-  _storageWriteFailures = 0; _storageLastError = ''; _storageLastFailedKey = '';
+const noteStorageWriteOk = (chars, key) => {
+  _storageFailedKeys.delete(String(key || ''));
+  if (_storageFailedKeys.size === 0) { _storageWriteFailures = 0; _storageLastError = ''; _storageLastFailedKey = ''; }
   _storageLastOkAt = Date.now();
   if (chars > _storageLargestWriteChars) _storageLargestWriteChars = chars;
 };
 const noteStorageWriteFailure = (key, error) => {
   _storageWriteFailures += 1;
+  _storageFailedKeys.add(String(key || ''));
   _storageLastFailedKey = String(key || '');
   _storageLastError = String((error && (error.name || error.message)) || error || '');
 };
@@ -104,12 +107,12 @@ const storeSet = async (key, val, shared=false) => {
   let raw = '';
   try { raw = JSON.stringify(val); } catch (e) { noteStorageWriteFailure(key, e); return false; }
   try {
-    if (hasWinStorage()) { await window.storage.set(key, raw, shared); noteStorageWriteOk(raw.length); return true; }
+    if (hasWinStorage()) { await window.storage.set(key, raw, shared); noteStorageWriteOk(raw.length, key); return true; }
   } catch (e) { noteStorageWriteFailure(key, e); }
   try {
     // ★hasLocalStorage() は毎回ためし書きをするので、いっぱいになるとここが false になる。
     //   そのときも「書けなかった」として数える(黙って通り過ぎない)
-    if (hasLocalStorage()) { window.localStorage.setItem(key, raw); noteStorageWriteOk(raw.length); return true; }
+    if (hasLocalStorage()) { window.localStorage.setItem(key, raw); noteStorageWriteOk(raw.length, key); return true; }
     noteStorageWriteFailure(key, 'localStorage が使えません');
     return false;
   } catch (e) { noteStorageWriteFailure(key, e); return false; }
@@ -126,6 +129,8 @@ const probeStorageWritable = () => {
   const chars = Math.min(65536, Math.max(4096, _storageLargestWriteChars * 2));
   try {
     window.localStorage.setItem(STORAGE_PROBE_KEY, 'x'.repeat(chars));
+    // ためし書きの失敗だけを取り消す(本物のキーの失敗は、そのキーが書けるまで残す)
+    if (_storageFailedKeys.has(STORAGE_PROBE_KEY)) noteStorageWriteOk(0, STORAGE_PROBE_KEY);
     return true;
   } catch (e) {
     noteStorageWriteFailure(STORAGE_PROBE_KEY, e);
@@ -133,6 +138,26 @@ const probeStorageWritable = () => {
   } finally {
     try { window.localStorage.removeItem(STORAGE_PROBE_KEY); } catch {}
   }
+};
+// 書けずに残っているキーを、最後に書こうとした値でもう1度書く。全部書けたら true
+const retryFailedStorageWrites = async () => {
+  for (const key of [..._storageFailedKeys]) {
+    if (key !== STORAGE_PROBE_KEY && key in _memStore) await storeSet(key, _memStore[key], false);
+  }
+  return _storageFailedKeys.size === 0;
+};
+// ===== 数の入れ物(ダイヤ・経験値・ブリーダーP・持ち物) =====
+// [画面に見せる値, 変える口, 控え] を返す。変える口を通ると控え(ref)がその場で進むので、
+// 描き直しの前に次の計算が来ても、いつも最新の数から足し引きできる。計算は必ず控えから読む(60-app.jsx の入れ物の注意書き)
+const useWalletValue = (initial) => {
+  const [value, setValue] = useState(initial);
+  const ref = useRef(value);
+  const setterRef = useRef(null);
+  if (!setterRef.current) setterRef.current = (next) => {
+    ref.current = typeof next === 'function' ? next(ref.current) : next;
+    setValue(ref.current);
+  };
+  return [value, setterRef.current, ref];
 };
 // いま保存データがどれだけの大きさかを数える(このゲームの mh_ で始まるキーだけ)。
 // 上限はブラウザによって違い、iOSのSafariはおおよそ5MBで頭打ちになる。
@@ -211,11 +236,23 @@ const saveRhythmBestRecord = async (records,songId,difficultyId,value,version=1)
 const loadRhythmBestRecordsOf = async version => rhythmBestRecordsWithChartResets(normalizeRhythmBestRecords(await storeGet(version===2?RHYTHM_BEST_RECORDS_V2_KEY:RHYTHM_BEST_RECORDS_KEY,{},false)),await storeGet(RHYTHM_BEST_CHART_RESET_KEY,{},false));
 // いまの数え方で見る自己ベスト。切り替えの時刻(と確認待ちの試作)を見て、新しい数え方なら v2 に旧の印(クリア・称号)を重ねて返す。
 // 切り替え前は今までどおり v1 をそのまま返す
+// ビートダンジョンの「装備・強化を除いた点」(mh_rhythm_dungeon_bare_best_v1・2026-12-19)は、最後に「高い方」で重ねて見せるだけ(保存値はどれも書き換えない)
 const loadRhythmBestRecordsNow = async () => {
   const legacy=await loadRhythmBestRecordsOf(1);
-  if(!(typeof rhythmTickRulesActive==='function'&&rhythmTickRulesActive()))return legacy;
+  const tick=typeof rhythmTickRulesActive==='function'&&rhythmTickRulesActive();
   // 旧の記録の印を重ねたあとも、作り直した曲・難易度は作り直したあとの記録だけにする(旧の点・印を混ぜない)
-  return rhythmBestRecordsWithChartResets(rhythmBestRecordsWithLegacyMarks(await loadRhythmBestRecordsOf(2),legacy),await storeGet(RHYTHM_BEST_CHART_RESET_KEY,{},false));
+  const shown=!tick?legacy:rhythmBestRecordsWithChartResets(rhythmBestRecordsWithLegacyMarks(await loadRhythmBestRecordsOf(2),legacy),await storeGet(RHYTHM_BEST_CHART_RESET_KEY,{},false));
+  if(typeof rhythmBestRecordsWithDungeonBare!=='function')return shown;
+  let bare=null;try{bare=await storeGet(RHYTHM_DUNGEON_BARE_BEST_KEY,null,false);}catch(_){bare=null;}
+  return rhythmBestRecordsWithDungeonBare(shown,bare,tick?2:1);
+};
+// ビートダンジョンの1階ぶんの素の点を残す(新しいキーだけ)。version … 点の物差しの版。返すのは見せる記録(loadRhythmBestRecordsNow)
+const saveRhythmDungeonBareBest = async (songId,difficultyId,bare,version=1) => {
+  const song=RHYTHM_SONGS.find(item=>item.songId===songId);
+  if(!song||!rhythmSongDifficultyDefs(song).some(item=>item.id===difficultyId))return loadRhythmBestRecordsNow();
+  const store=await storeGet(RHYTHM_DUNGEON_BARE_BEST_KEY,null,false);
+  await storeSet(RHYTHM_DUNGEON_BARE_BEST_KEY,rhythmDungeonBareBestMerge(store,version,songId,difficultyId,bare),false);
+  return loadRhythmBestRecordsNow();
 };
 // <rhythm-achievement-io>
 // ===== モンヒロビートの実績の台帳(2026-10-05)。定義と計算は 13-bgm-and-rhythm-settings.jsx。仕様: docs/spec/RHYTHM_ACHIEVEMENTS.md =====
