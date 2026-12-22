@@ -63,23 +63,24 @@ async function run(browser, name, viewport, rotate) {
   if (rotate) ok(`${name}: 横長の形になっている`, g.w > g.h);
   if (SHOTS) await page.screenshot({ path: path.join(SHOTS, name + '.png') });
   // ② 押した場所。サブレーン 1・4・7・10 の真ん中を判定線の上で押す
-  const cdp = await context.newCDPSession(page), pick = [1, 4, 7, 10], wrong = [], dark = [];
+  const cdp = await context.newCDPSession(page), pick = [1, 4, 7, 10], wrong = [], dark = [], rise = [];
   for (const sub of pick) {
     const at = await page.evaluate(s => rhythmProjectBoundary((s + .5) / 2, RHYTHM_JUDGMENT_LINE_Y.ratio), sub), p = toScreen(g, at, g.line);
     // 絵の上での明るさは、判定線より少し手前の床(押した光が出る所)で見る
     const floor = await page.evaluate(s => rhythmProjectBoundary((s + .5) / 2, .94), sub), f = toScreen(g, floor, .94), clip = { x: Math.max(0, f[0] - 6), y: Math.max(0, f[1] - 6), width: 12, height: 12 };
     const once = async () => { const b = await page.screenshot({ clip }); return page.evaluate(async u => { const i = new Image(); i.src = u; await i.decode(); const c = document.createElement('canvas'); c.width = i.width; c.height = i.height; const x = c.getContext('2d'); x.drawImage(i, 0, 0); const d = x.getImageData(0, 0, c.width, c.height).data; let s = 0; for (let k = 0; k < d.length; k += 4) s += d[k + 2]; return s / (d.length / 4); }, 'data:image/png;base64,' + b.toString('base64')); };
-    // 曲の光や流れてくるノーツが1枚だけに写ることがあるので、5枚の真ん中どうしを比べる(しきい値は変えない)
-    const light = async () => { const v = []; for (let k = 0; k < 5; k++) v.push(await once()); return v.sort((a, b) => a - b)[2]; };
-    const before = await light();
-    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: p[0], y: p[1], id: 1, radiusX: 1, radiusY: 1 }] }); await page.waitForTimeout(90);
+    // 押した光は、押した直後の約0.14秒だけ強く、0.46秒で3割まで下がる(RHYTHM_STAGE_CANVAS の tapLevel。いまのゲームと同じ)。
+    // 押した直後から続けて撮り、いちばん明るいコマどうしを、押す前の5枚と比べる(押す前にノーツが通って明るさが動いているときは、静かになるまで測り直す)
+    const light = async () => { const v = []; for (let k = 0; k < 5; k++) v.push(await once()); return v; };
+    let quiet = await light(); for (let k = 0; k < 8 && Math.max(...quiet) - Math.min(...quiet) > 15; k++) quiet = await light();
+    const before = Math.max(...quiet);
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: p[0], y: p[1], id: 1, radiusX: 1, radiusY: 1 }] }); const after = Math.max(...await light());
     const lit = await page.evaluate(() => [...document.querySelectorAll('[data-rhythm-sublane-feedback]')].map((e, i) => (e._mhGlowWantPressed || e._mhGlowWantTouch || e.dataset.pressed === 'true') ? i : -1).filter(i => i >= 0));
-    const after = await light();
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await page.waitForTimeout(150);
-    if (!lit.includes(sub) || lit.some(i => Math.abs(i - sub) > 1)) wrong.push(`${sub}→[${lit}]`); if (!(after > before + 25)) dark.push(`${sub}: ${before.toFixed(0)}→${after.toFixed(0)}`);
+    if (!lit.includes(sub) || lit.some(i => Math.abs(i - sub) > 1)) wrong.push(`${sub}→[${lit}]`); rise.push(`+${(after - before).toFixed(0)}`); if (!(after > before + 25)) dark.push(`${sub}: ${before.toFixed(0)}→${after.toFixed(0)}`);
   }
   ok(`${name}: 押した場所のサブレーンが光る`, !wrong.length, wrong.join(' ') || pick.join('・'));
-  ok(`${name}: 絵の上でも、押した場所の床が明るくなる`, !dark.length, dark.join(' '));
+  ok(`${name}: 絵の上でも、押した場所の床が明るくなる`, !dark.length, dark.join(' ') || rise.join(' '));
   // ③ 演奏の途中で向きを変える
   // 回した横では、実際に端末を横へ倒す(自前の回転をやめて、端末の向きに従うところまで見る)
   const was = g.box; await page.setViewportSize({ width: viewport.height, height: viewport.width });

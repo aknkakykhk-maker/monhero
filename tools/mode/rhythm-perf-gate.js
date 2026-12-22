@@ -158,7 +158,8 @@ async function waitQuiet() {
 
 // css/init … 作業用(tools/mode/rhythm-layer-ablation.js が層を1つずつ消した版を測る)。ふだんの比べでは渡さない
 // shot … 測り終わりに写真を残す(消した層が本当に消えているかの確かめ用)
-async function measure({ song, diff, overlay, cpu, burn, css, init, shot }) {
+// view … 縦(既定)/ 横(端末を横)/ 回(縦横ボタンで回した横)
+async function measure({ song, diff, overlay, cpu, burn, css, init, shot, view }) {
   await waitQuiet();
   const { chromium } = req('playwright');
   const { createFakeSupabase } = require(path.join(ROOT, 'tools/playbot/lib/fake-supabase.js'));
@@ -167,7 +168,7 @@ async function measure({ song, diff, overlay, cpu, burn, css, init, shot }) {
   const browser = await chromium.launch({ executablePath: fs.existsSync('/opt/pw-browsers/chromium') ? '/opt/pw-browsers/chromium' : undefined, args: ['--autoplay-policy=no-user-gesture-required', `--mh-perf-gate=${process.pid}-${Date.now()}`, ...(GPU ? GPU_ARGS : [])] });
   const bpid = browserPid();
   try {
-    const context = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true });
+    const context = await browser.newContext({ viewport: view === '横' ? { width: 844, height: 390 } : { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true });
     const sb = createFakeSupabase();
     await context.route('**/*', async (route) => {
       const r = route.request(), u = r.url();
@@ -206,6 +207,10 @@ async function measure({ song, diff, overlay, cpu, burn, css, init, shot }) {
     await closeDialogs(12);
     await page.evaluate(() => document.querySelector('[data-home-fac="rhythm"]')?.click()); await page.waitForTimeout(2500); await closeDialogs(6);
     await clickText('ソロライブ'); await page.waitForTimeout(2500); await closeDialogs(3);
+    if (view === '回') {
+      await page.evaluate(() => document.querySelector('[data-rhythm-orientation-toggle]')?.click()); await page.waitForTimeout(1500);
+      if (!(await page.evaluate(() => !!document.querySelector('[data-mh-view-rotation="true"]')))) throw new Error('縦横ボタンで回せなかった');
+    }
     const name = await page.evaluate((id) => (RHYTHM_SONGS.find(s => s.songId === id) || {}).displayName || id, song);
     const picked = await page.evaluate((nm) => { const rows = [...document.querySelectorAll('[data-rhythm-song-row]')]; const r = rows.find(x => (x.querySelector('[data-rhythm-song-row-title]')?.textContent || '').trim().startsWith(nm)); if (r) { r.scrollIntoView(); r.click(); } return { rows: rows.length, ok: !!r }; }, name);
     if (!picked.ok) throw new Error(`曲の行が見つからない(${name}・行${picked.rows})`);
