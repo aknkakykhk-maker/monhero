@@ -3,6 +3,7 @@
 //   REFRESH=0 CTRL=9777 node bench.js   本番の見た目 / REFRESH=1 CTRL=9787 node bench.js   新しい見た目(公開の印を入れた端末)
 //   curl -s localhost:9787/shot -d '{"page":"songs","size":"tate","skin":"<このフォルダ>/b.js","out":"<出力>.png"}'
 //   page = songs / result・size = tate(390×844) / yoko(844×390) / s320・state(結果) = record / fc / short / failed
+//   "weigh":1 を付けると、写真の代わりに一覧を送る重さを測る(1コマあたりミリ秒)
 // 保存はこのブラウザの中だけ。通信はにせの Supabase が受け止める(本番へは送らない)。
 'use strict';
 const fs = require('fs'), path = require('path'), http = require('http');
@@ -142,7 +143,7 @@ async function shot(S, o) {
     if (skin.dress) await page.evaluate(`(${skin.dress.toString()})(${JSON.stringify(o)})`);
     await page.waitForTimeout(o.wait || 500);
   }
-  await page.addStyleTag({ content: FREEZE }).catch(() => {});
+  if (o.freeze !== false) await page.addStyleTag({ content: FREEZE }).catch(() => {});
   if (o.scroll != null) await page.evaluate((v) => { const b = document.querySelector('[data-rhythm-result-scroll]') || document.querySelector('[data-rhythm-song-list]'); if (b) b.scrollTop = v; }, o.scroll);
   else if (o.page === 'result') await page.evaluate(() => { const b = document.querySelector('[data-rhythm-result-scroll]'); if (b) { b.scrollTop = 0; b.dispatchEvent(new Event('scroll')); } });
   await page.waitForTimeout(250);
@@ -150,6 +151,25 @@ async function shot(S, o) {
   if (o.eval) extra = await page.evaluate(o.eval).catch((e) => String(e));
   if (o.out) { fs.mkdirSync(path.dirname(o.out), { recursive: true }); await page.screenshot({ path: o.out }); }
   return { ok: true, ms: Date.now() - before, extra };
+}
+// 重さ: 見た目を着せて、一覧を同じ速さで送る(結果の画面は中身を送る)。その間の作業の時間を足す
+async function weigh(S, o) {
+  await shot(S, { ...o, out: '', freeze: false });
+  const page = S[o.page].page, cdp = S.cdp || (S.cdp = await page.context().newCDPSession(page));
+  await page.evaluate(() => document.querySelectorAll('style').forEach((t) => { if (t.textContent.startsWith('*,*::before,*::after{animation:none')) t.remove(); }));
+  await page.waitForTimeout(500);
+  const ev = []; const on = (d) => ev.push(...d.value); cdp.on('Tracing.dataCollected', on);
+  await cdp.send('Tracing.start', { transferMode: 'ReportEvents', traceConfig: { includedCategories: ['devtools.timeline', 'disabled-by-default-devtools.timeline', 'cc'] } });
+  const frames = await page.evaluate(async (sel) => { const el = document.querySelector(sel); const t0 = performance.now(); let n = 0; const base = el.scrollTop, max = el.scrollHeight - el.clientHeight; await new Promise((r) => { const f = (t) => { n++; const p = (performance.now() - t0) / 2400; if (p >= 1) return r(); el.scrollTop = base + Math.min(max - base, 2600) * (p < .5 ? p * 2 : 2 - p * 2); requestAnimationFrame(f); }; requestAnimationFrame(f); }); return n; }, o.page === 'songs' ? '[data-rhythm-song-list]' : '[data-rhythm-result-scroll]');
+  const done = new Promise((r) => cdp.once('Tracing.tracingComplete', r)); await cdp.send('Tracing.end'); await done; cdp.off('Tracing.dataCollected', on);
+  const sum = {}; const add = (k, d) => { sum[k] = (sum[k] || 0) + d / 1000; };
+  for (const e of ev) if (e.ph === 'X' && e.dur) { if (['Layout', 'UpdateLayoutTree', 'PrePaint', 'Paint', 'Layerize', 'Commit', 'FunctionCall', 'RasterTask', 'ImageDecodeTask', 'Decode Image', 'GPUTask', 'CompositeLayers'].includes(e.name)) add(e.name, e.dur); }
+  const res = { frames, main: ['Layout', 'UpdateLayoutTree', 'PrePaint', 'Paint', 'Layerize', 'Commit', 'FunctionCall'].reduce((a, k) => a + (sum[k] || 0), 0), raster: (sum.RasterTask || 0), gpu: sum.GPUTask || 0, decode: (sum['Decode Image'] || 0) + (sum.ImageDecodeTask || 0) };
+  await cdp.send('LayerTree.enable').catch(() => {}); const layers = await new Promise((r) => { const h = (e) => { if (e.layers) { cdp.off('LayerTree.layerTreeDidChange', h); r(e.layers); } }; cdp.on('LayerTree.layerTreeDidChange', h); page.evaluate(() => { document.body.style.outline = '0px solid red'; document.body.offsetHeight; document.body.style.outline = ''; }); setTimeout(() => r([]), 1500); }); await cdp.send('LayerTree.disable').catch(() => {});
+  res.layers = layers.filter((l) => l.drawsContent).length; res.layerMB = Math.round(layers.filter((l) => l.drawsContent).reduce((a, l) => a + l.width * l.height * 4 * 4, 0) / 1e5) / 10;
+  res.art = await page.evaluate(async () => { let px = 0, n = 0; const seen = new Set(); document.querySelectorAll('img').forEach((i) => { if (i.naturalWidth && i.getAttribute('src') && !seen.has(i.src)) { seen.add(i.src); px += i.naturalWidth * i.naturalHeight; n++; } }); const urls = new Set(); document.querySelectorAll('style').forEach((t) => { if (t.media === 'not all') return; if (!t.matches('[data-rhythm-solo-picker-skin],[data-rhythm-solo-result-skin],#kx-css')) return; for (const m of t.textContent.matchAll(/url\(["']?((?:data:image\/webp|images\/)[^"')]+)/g)) urls.add(m[1]); }); let cssPx = 0; for (const u of urls) { const im = new Image(); im.src = u; await im.decode().catch(() => {}); cssPx += im.naturalWidth * im.naturalHeight; } return { imgs: n, imgMB: Math.round(px * 4 / 1e5) / 10, css: urls.size, cssMB: Math.round(cssPx * 4 / 1e5) / 10, nodes: document.querySelectorAll('*').length }; });
+  for (const k of ['main', 'raster', 'gpu', 'decode']) res[k] = Math.round(res[k] / res.frames * 100) / 100;
+  return res;
 }
 (async () => {
   const refresh = process.env.REFRESH === '1';
@@ -159,7 +179,7 @@ async function shot(S, o) {
   let chain = Promise.resolve();
   http.createServer((req, res) => {
     let b = ''; req.on('data', (d) => { b += d; }); req.on('end', () => {
-      chain = chain.then(async () => { try { const r = await shot(S, JSON.parse(b || '{}')); res.end(JSON.stringify(r) + '\n'); } catch (e) { res.end(JSON.stringify({ ok: false, error: String(e && e.stack || e).slice(0, 600) }) + '\n'); } });
+      chain = chain.then(async () => { try { const q = JSON.parse(b || '{}'); const r = q.weigh ? await weigh(S, q) : await shot(S, q); res.end(JSON.stringify(r) + '\n'); } catch (e) { res.end(JSON.stringify({ ok: false, error: String(e && e.stack || e).slice(0, 600) }) + '\n'); } });
     });
   }).listen(CTRL, () => console.log('BENCH READY'));
 })().catch((e) => { console.log('BENCH FAILED', e); process.exit(1); });
