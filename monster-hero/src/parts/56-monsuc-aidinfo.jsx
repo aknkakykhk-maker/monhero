@@ -66,7 +66,7 @@ const MSX_AID_KIT_CSS = `
 .msx.kit .msx-ax .band{background:none;border:14px solid;border-image:var(--k-strip) 45 fill/18px stretch;box-shadow:none;opacity:1}
 .msx.kit .msx-ax.atsu .band{border-image:var(--k-foot) 40 fill/16px stretch}
 .msx.kit .msx-ax.atsu .cd{background:none;border:1px solid;border-image:var(--k-board) 40 fill/9px stretch;border-radius:0;box-shadow:none;color:var(--kc-board)}
-.msx.kit .msx-axres{left:6px;right:auto;top:auto;bottom:8px;background:none;border:1px solid;border-image:var(--k-boardtag) 40 fill/10px stretch;border-radius:0;box-shadow:none;color:#6b1504;padding:6px 14px;font-size:13px}
+.msx.kit .msx-axres{left:2cqw;right:auto;top:5cqh;bottom:auto;background:none;border:1px solid;border-image:var(--k-boardtag) 40 fill/10px stretch;border-radius:0;box-shadow:none;color:#6b1504;padding:4px 9px;font-size:min(12px,3.2cqw)}
 `;
 let msxAidKitCssDone = false;
 const msxAidKitCss = () => {

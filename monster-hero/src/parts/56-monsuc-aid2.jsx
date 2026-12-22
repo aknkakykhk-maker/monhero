@@ -79,7 +79,7 @@ const MSX_A2_CSS = `
 @keyframes msxA2In{from{transform:translateX(-24px);opacity:0}to{transform:none;opacity:1}}
 @media (prefers-reduced-motion:reduce){.msx .msx-a2-cut .in{animation:none}}
 .msx.lk .lk-mini{display:none} /* 結果の画面など、助手の見た目の帯が無い場面で印だけが裸で出ないように */
-.msx .msx-a2-res{position:absolute;left:6px;bottom:8px;z-index:6;white-space:nowrap;padding:4px 12px;border-radius:12px;background:var(--a2d);border:1px solid var(--a2);color:#fff;font-size:13px;font-weight:900}
+.msx .msx-a2-res{position:absolute;left:2cqw;top:5cqh;z-index:6;white-space:nowrap;padding:4px 12px;border-radius:12px;background:var(--a2d);border:1px solid var(--a2);color:#fff;font-size:min(13px,3.2cqw);font-weight:900}
 `;
 // 新しい見た目(素材の板・56-monsuc-kit.jsx)のとき。素材と字の色は、あちらの1つの表(--k-*・--kc-*)から取る
 const MSX_A2_KIT_CSS = `
@@ -95,7 +95,7 @@ const MSX_A2_KIT_CSS = `
 .msx.kit .msx-a2 .a2-ft button.mhg-plate::before{display:none}
 .msx.kit .msx-a2 .who{border:9px solid;border-image:var(--k-frame) 62/14px stretch;border-radius:0}
 .msx.kit .msx-a2-cut .in{background:none;border:13px solid;border-image:var(--k-foot) 40 fill/14px stretch;padding:6px 10px}
-.msx.kit .msx-a2-res{background:none;border:1px solid;border-image:var(--k-boardtag) 40 fill/10px stretch;border-radius:0;color:#6b1504;padding:6px 14px}
+.msx.kit .msx-a2-res{background:none;border:1px solid;border-image:var(--k-boardtag) 40 fill/10px stretch;border-radius:0;color:#6b1504;padding:4px 9px}
 `;
 let msxA2CssDone = false;
 const msxA2EnsureCss = () => {
@@ -296,7 +296,7 @@ const msxA2AfterSay = (ctx, s, o) => {
 function MsxA2ResTag({ s, o }) {
   const c = msxA2CutOf(s, o); if (!c) return null;
   msxA2EnsureCss();
-  return <div className="msx-a2-res msx-pop" data-msx-a2-res style={msxA2Vars(s.aid)}>{c.title}</div>;
+  return <div className="msx-a2-res msx-pop" data-msx-a2-res style={msxA2Vars(s.aid)}>{o.rescue ? '恩返し' : c.title}</div>;
 }
 // お話の結果: 1話のあとは仕組みの紹介(行を順に全部)、1〜3話は選び方ごとの一言
 function MsxA2Story({ s, ep, ctx }) {

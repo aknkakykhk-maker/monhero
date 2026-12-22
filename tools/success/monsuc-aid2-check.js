@@ -66,7 +66,7 @@ ok(!('a2' in start('kyuko', false)) && !('a2' in S.restore(JSON.parse(JSON.strin
   let s = at(start('kyuko'), 18); ok(S.a2See(s).ok && !S.a2Bet(s, 18, 'pow').out.ok, '見る前に勝負が決められる');
   const r = S.a2Look(s); s = r.state; ok(r.out.ok === true && r.out.boards.length === 3 && !S.a2Look(s).out.ok, '3ターン見えて、同じ期は1回だけ');
   r.out.boards.forEach(b => { const c = S.peek(at(s, b.t)).cards; ok(KEYS.every(k => b.cards[k].join() === c[`train:${k}`].members.join()), `見えた集まりが本当と違う ${b.t}`); });
-  s = S.a2Bet(s, 19, 'pow').state; const g = (x) => S.preview(x, { kind: 'train', stat: 'pow' }).gain.pow; const g0 = g(at(start('kyuko'), 19)); const g1 = g(at(s, 19)); ok(g1 > g0 * 1.3 && g1 < g0 * 1.5, `勝負の伸び ${g0}→${g1}`);
+  s = S.a2Bet(s, 19, 'pow').state; const g = (x) => S.preview(x, { kind: 'train', stat: 'pow' }).gain.pow; const g0 = g(at(start('kyuko'), 19)); const g1 = g(at(s, 19)); ok(Math.abs(g1 - (g0 * 1.4 + 15)) <= 2, `勝負の伸び ${g0}→${g1}`);
   ok(g(at(s, 18)) === g(at(start('kyuko'), 18)), '勝負の日でないのに伸びが変わる');
   const d = S.act(at(s, 19), { kind: 'train', stat: 'pow' }); ok(d.out.a2 && d.out.a2.kind === 'bet' && !S.a2Bet({ ...d.state, acted: false }, 20, 'pow').out.ok, '勝負が2回できる');
   ok(!S.a2See(at(start('kyuko'), 28)).ok && S.a2See(at(s, 30)).ok, '期の残りが2ターンなら使えない・次の期でまた使える');
