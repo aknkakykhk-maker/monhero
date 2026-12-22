@@ -1046,7 +1046,7 @@ function MonsterHeroGame() {
   const battleFxEffectiveRef = useRef(battleFxEffective);
   battleFxEffectiveRef.current = battleFxEffective;
   // 結果の演出の長さ。FULL=そのまま / SHORT=半分 / OFF=出さない(null)
-  const resultFxMs = (baseMs) => { const m = battleFxEffectiveRef.current.resultFx; return m === 'OFF' ? null : (m === 'SHORT' ? Math.round(baseMs / 2) : baseMs); };
+  const resultFxMs = (baseMs) => { const m = battleFxEffectiveRef.current.resultFx; const ms = typeof rewardFxPhaseMs === 'function' ? rewardFxPhaseMs(baseMs) : baseMs; return m === 'OFF' ? null : (m === 'SHORT' ? Math.round(ms / 2) : ms); };
   const liteBattleView = gameState==='BATTLE'&&(ecoMode==='lite'||battleFxLoad==='MINIMAL');
   // 表示・音声だけに使う超省エネ∞セッション。BATTLEを離れる中間画面や最終リザルトでも維持する。
   const ultraEcoSession = ecoMode==='ultra'&&autoRepeat===true;
@@ -12406,6 +12406,7 @@ function MonsterHeroGame() {
       setExtremeClearCounts(prev => ({ ...prev, [extremeDifficulty]: Math.max(Number(prev[extremeDifficulty]) || 0, nextExtreme) }));
       setExtremeDifficultyClearCounts(prev => ({ ...prev, [extremeDifficulty]: Math.max(Number(prev[extremeDifficulty]) || 0, nextExtreme) }));
       await storeSet(extremeClearCountKey(extremeDifficulty), nextExtreme, false);
+      if (nextExtreme === 1) setRunHighlights(prev => ({ ...prev, rewardFirst: { mode:'極限チャレンジ', title:extremeDifficulty, opens:typeof rewardFxExtremeOpens==='function'?rewardFxExtremeOpens(extremeDifficulty, cocytusUnlocked):[] } }));
       await saveMissionProgress('extremeClear');
       addAssistantBond('extremeClear');
       return;
@@ -12423,6 +12424,7 @@ function MonsterHeroGame() {
       const nextPro = (proClearCounts[difficulty] || 0) + 1;
       setProClearCounts(prev => ({ ...prev, [difficulty]: Math.max(prev[difficulty] || 0, nextPro) }));
       await storeSet(clearCountKey(BATTLE_MODE_PRO, difficulty), nextPro, false);
+      if (nextPro === 1) setRunHighlights(prev => ({ ...prev, rewardFirst: { mode:'プロモード', title:DIFFICULTY_SETTINGS[difficulty]?.label||difficulty, opens:[] } }));
       await saveMissionProgress('proClear');
       addAssistantBond('proClear');
       return;
@@ -12436,6 +12438,7 @@ function MonsterHeroGame() {
     setClearCounts(prev => ({ ...prev, [difficulty]: Math.max(prev[difficulty] || 0, nextCount) }));
     if (nextCount === 1) setRunHighlights(prev => ({ ...prev, firstClear: true }));
     await storeSet(`mh_clears_${difficulty}`, nextCount, false);
+    if (nextCount === 1) setRunHighlights(prev => ({ ...prev, rewardFirst: { mode:'チャレンジモード', title:DIFFICULTY_SETTINGS[difficulty]?.label||difficulty, opens:typeof rewardFxChallengeOpens==='function'?rewardFxChallengeOpens(clearCounts, difficulty):[] } }));
     await saveMissionProgress('challengeClear');
     addAssistantBond('clear');
   };
@@ -13713,7 +13716,8 @@ function MonsterHeroGame() {
       if (beatAfter !== beatBefore) setRhythmEventPoints(beatAfter);
       // 何をいくつ手に入れたかを見せる(保存に成功したあとだけ。失敗して巻き戻したときは出さない)
       const rewards = summarizeClaimedGiftRewards(claimedGifts);
-      setRewardReceipt({ title, rewards, count:claimedCount });
+      // 新しい見た目(全画面の一新)では、閉じるまで進めない窓のかわりに、ひとりでに消える石の札を出す(中身は「受取済み」で見返せる)
+      if (typeof rewardFxCard !== 'function' || !rewardFxCard({ title, rows:rewards.map(rewardFxGiftRow) })) setRewardReceipt({ title, rewards, count:claimedCount });
       try { Audio_.se.levelUp(); } catch {}
       return { count:claimedCount, rewards };
     } finally { giftClaimingRef.current = false; } };
@@ -21277,6 +21281,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
       <TapRippleLayer spawnRef={rippleSpawnRef}/>
       {/* 上がる値の演出(44-growth-fx.jsx)。見た目だけ。出してよい画面でだけ出し、演奏中・バトル中・お話の最中は貯めておく */}
       <GrowthFxLayer screen={gameState} load={battleFxSettings.load}/>
+      {typeof RewardFxLayer==='function'&&rewardFxOn()&&<RewardFxLayer load={battleFxSettings.load}/>}
       {/* 時間帯で変わる雰囲気(44-time-of-day.jsx)。<html data-mh-tod> を付け替えるだけ */}
       <TimeOfDayRoot/>
       {updateNotice}{storageTroubleNotice}{typeof CloudConflictNotice==='function'&&<CloudConflictNotice/>}
@@ -27975,6 +27980,7 @@ const rankingSoulSpentPoints = Number.isFinite(Number(masu.soulSpentPointsSnapsh
       )}
 
       {/* CHAMPION */}
+      {gameState==='CHAMPION'&&runHighlights.rewardFirst&&!autoRepeat&&typeof RewardFxFirstClear==='function'&&<RewardFxFirstClear info={runHighlights.rewardFirst} hero={mainHero}/>}
       {gameState==='CHAMPION'&&(
         <ChampionScreen
           autoRepeat={autoRepeat} finalRewardSummary={finalRewardSummary}

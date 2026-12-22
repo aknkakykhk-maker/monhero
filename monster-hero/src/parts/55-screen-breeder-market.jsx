@@ -244,6 +244,8 @@ function BreederMarketScreen({
       if(result===true||result?.ok){
         // 円盤石なら、買えたあとに「円盤石から再生」を出す(円盤石は1体1回なので、その子を初めて手に入れたときだけ)
         if(sheet.rebirth&&ALL_PLAYER_MONSTERS[sheet.rebirth.monsterId]) setRebirth(sheet.rebirth);
+        // ほかの品は、買えた物と数を石の札で出す(保存が済んだあとだけ。押せばすぐ消える)
+        else if(typeof rewardFxCard==='function'&&sheet.item&&rewardFxCard({ title:`${MARKET_CURRENCY_META[marketCurrencyOf(sheet.item)].verb}しました`, rows:[{ name:sheet.item.name, amount:sheet.stackable?`×${((sheet.grantAmount||1)*Math.max(1,Math.floor(Number(count)||1))).toLocaleString()}`:'', pic:<MarketProductIcon item={sheet.item}/> }] })) rewardFxSe('trainingReward');
         // 割引き中の品を買えたら、今日の1割引きは使用済み(買えたときだけ。買えなかったら残る)
         if(sheet.item&&sheet.item.perk){ await assistantMarketPerkMarkUsed(); setPerkTick(n=>n+1); }
         setSheet(null);
@@ -672,7 +674,9 @@ function BreederMarketScreen({
         onConfirm={confirmSheet}
         onCancel={closeSheet}
       />}
-      {rebirth&&<DiscRebirthFx mon={ALL_PLAYER_MONSTERS[rebirth.monsterId]} discIcon={rebirth.discIcon} onClose={()=>setRebirth(null)}/>}
+      {rebirth&&typeof rewardFxOn==='function'&&rewardFxOn()?<RewardFxSpecial data-disc-rebirth={rebirth.monsterId} small="円盤石から再生" big={ALL_PLAYER_MONSTERS[rebirth.monsterId].name} face={rebirth.discIcon} label={`${ALL_PLAYER_MONSTERS[rebirth.monsterId].name}が円盤石から生まれました`}
+        art={<img src={ALL_PLAYER_MONSTERS[rebirth.monsterId].imgUrl} alt={ALL_PLAYER_MONSTERS[rebirth.monsterId].name}/>} note={"新しいモンスターが仲間になりました。M\u2060/\u2060B管理の編成に入れると、バトルで使えます。"} button="閉じる" onClose={()=>setRebirth(null)}/>
+        :rebirth&&<DiscRebirthFx mon={ALL_PLAYER_MONSTERS[rebirth.monsterId]} discIcon={rebirth.discIcon} onClose={()=>setRebirth(null)}/>}
     </div>
   );
 }

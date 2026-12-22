@@ -1,0 +1,71 @@
+#!/usr/bin/env node
+// もらう・達成した・買った瞬間の演出(44-reward-fx.jsx)の見張り。2026-12-22 オイワイくん
+//   印(homeRefreshOn)を入れたまっさらなブラウザで、本物のボタンを押して確かめる:
+//   ・「全て受け取る」を続けて2回押しても、ダイヤは1回ぶんだけ / 石の札が出て、ひとりでに消える / 受け取り済みで見返せる
+//   ・演出の途中で開き直しても、もらった物は入っていて、もう1度は受け取れない
+//   ・買った時に札が出て、買う窓は閉じる。円盤石は「特別」が下のタブより上に出て、閉じられる
+'use strict';
+const fs = require('fs'), path = require('path'), http = require('http');
+const ROOT = path.resolve(__dirname, '..', '..');
+const SRC = fs.readFileSync(path.join(ROOT, 'monster-hero/src/parts/44-reward-fx.jsx'), 'utf8');
+const errors = [];
+const check = (name, ok, detail = '') => { console.log(`${ok ? 'OK' : 'NG'}: ${name}${ok || !detail ? '' : ` (${detail})`}`); if (!ok) errors.push(name); };
+check('見た目だけ(保存・画面の切り替え・通信の言葉が無い)', !/storeSet|storeGet|localStorage|sessionStorage|setGameState|supabase|fetch\(/.test(SRC));
+check('動きを減らす設定で最後の形だけを出す', /rewardFxStill\(\) \? ' done'/.test(SRC) && /useState\(still\)/.test(SRC));
+let playwright; try { playwright = require('playwright'); } catch { try { playwright = require(path.join(ROOT, 'tools/node_modules/playwright')); } catch { console.log('SKIP: playwright が無い'); process.exit(errors.length ? 1 : 0); } }
+const { openSession } = require('../playbot/lib/session');
+const { prepareVeteran } = require('../playbot/lib/seeds');
+const { SCENES } = require('../browser/visual-scenes');
+const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.css': 'text/css', '.png': 'image/png', '.PNG': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml' };
+(async () => {
+  const server = http.createServer((q, r) => { const f = path.join(ROOT, decodeURIComponent(q.url.split('?')[0]));
+    if (!f.startsWith(ROOT + path.sep) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); r.end(); return; }
+    r.writeHead(200, { 'Content-Type': MIME[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(r); });
+  await new Promise((r) => server.listen(0, r));
+  const port = server.address().port, out = path.join(ROOT, 'tools/out/reward-fx-check'); fs.mkdirSync(out, { recursive: true });
+  const report = { headed: false, shotNo: 0, issues: [], issueKeys: new Set(), steps: [], screens: new Map() };
+  const s = await openSession({ playwright, pageUrl: `http://localhost:${port}/monster-hero/index.html`, port, out, rand: () => 0.37, persona: 'reward-fx-check', report });
+  const errs = []; s.page.on('pageerror', (e) => errs.push(String(e).slice(0, 200)));
+  await s.page.addInitScript(() => { try { localStorage.setItem('mh_home_refresh_preview_proto', '1'); } catch (e) { /* 入らなければ下の確かめで落ちる */ } });
+  const go = (id) => SCENES.find((x) => x.id === id).go(s);
+  const saved = () => s.page.evaluate(() => { const v = (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }; const g = v('mh_gifts') || []; return { gold: Number(v('mh_gold')) || 0, left: g.filter((x) => !x.claimedAt).length, done: g.filter((x) => x.claimedAt).length, discs: (v('mh_unlocked_monsters') || []).length }; });
+  const card = () => s.page.locator('[data-reward-fx="small"]').count();
+  try {
+    await prepareVeteran(s); await s.boot(); await s.backHome(); await s.dismissOverlays(10);
+    await go('gift'); await s.wait(800);
+    const before = await saved();
+    const want = await s.page.evaluate(() => (JSON.parse(localStorage.getItem('mh_gifts')) || []).filter((g) => !g.claimedAt).flatMap((g) => g.rewards).filter((r) => r.type === 'diamond').reduce((n, r) => n + r.amount, 0));
+    await s.page.evaluate(() => { const b = document.querySelector('[data-gift-claim-all]'); b.click(); b.click(); });
+    await s.page.waitForSelector('[data-reward-fx="small"]', { timeout: 5000 }).catch(() => {});
+    check('受け取ると石の札が出る(閉じるまで進めない窓は出ない)', await card() === 1 && await s.page.locator('[data-reward-receipt]').count() === 0);
+    const got = await saved();
+    check('続けて2回押しても、ダイヤは1回ぶんだけ', want > 0 && got.gold - before.gold === want, `増えた ${got.gold - before.gold} / 正しくは ${want}`);
+    check('札が出ている間も、下のボタンを押せる', await s.page.evaluate(() => { const t = [...document.querySelectorAll('[role="tab"]')].pop().getBoundingClientRect(); const e = document.elementFromPoint(t.left + t.width / 2, t.top + t.height / 2); return !!e && !!e.closest('[role="tab"]'); }));
+    await s.page.reload(); await s.boot(); await s.backHome(); await s.dismissOverlays(10);
+    const again = await saved();
+    check('演出の途中で開き直しても、もらった物は1回ぶん入っている', again.gold === got.gold && again.left === 0 && again.done >= before.left, JSON.stringify(again));
+    await go('gift'); await s.wait(600);
+    check('もう1度は受け取れない', await s.page.locator('[data-gift-claim-all]').isDisabled());
+    await s.page.evaluate(() => [...document.querySelectorAll('[role="tab"]')].pop().click()); await s.wait(400);
+    check('受け取った物を「受取済み」で見返せる', await s.page.locator('.mh-gift-rewards').count() >= before.left);
+    await s.backHome();
+    const buy = async (scene, tab) => { await go(scene); await s.wait(700); await s.page.evaluate((t) => { const b = [...document.querySelectorAll('[role="tab"]')].find((x) => x.textContent.trim() === t); if (b) b.click(); }, tab); await s.wait(500); /* 前に開いたタブが覚えられているので選び直す */ await s.page.evaluate(() => [...document.querySelectorAll('.mh-market-buybtn')].find((x) => !x.disabled && x.getClientRects().length).click()); await s.wait(500); await s.page.evaluate(() => { const b = [...document.querySelectorAll('[role="dialog"] .mh-button-primary')].pop(); b.click(); b.click(); }); };
+    await buy('market-diamond-item', 'アイテム'); await s.wait(700);
+    check('買うと石の札が出て、買う窓は閉じている', await card() === 1 && await s.page.locator('[role="dialog"] .mh-button-primary').count() === 0);
+    await s.page.waitForSelector('[data-reward-fx="small"]', { state: 'detached', timeout: 6000 }).catch(() => {});
+    check('札はひとりでに消える', await card() === 0);
+    await s.backHome();
+    const d0 = await saved(); await buy('market-diamond', '円盤石');
+    await s.page.waitForSelector('[data-disc-rebirth]', { timeout: 5000 }).catch(() => {});
+    await s.page.locator('[data-disc-rebirth]').click({ position: { x: 20, y: 20 } }).catch(() => {});
+    await s.wait(300);
+    const d1 = await saved();
+    check('円盤石は1つだけ買えて、「特別」が出る', d1.discs === d0.discs + 1 && await s.page.locator('[data-reward-fx="special"]').count() === 1, `${d0.discs}→${d1.discs}`);
+    check('「特別」は下のタブより上に出る', await s.page.evaluate(() => !!document.elementFromPoint(innerWidth / 2, innerHeight - 20).closest('[data-reward-fx="special"]')));
+    await s.page.locator('[data-reward-fx-close]').click(); await s.wait(500);
+    check('「特別」を閉じられる', await s.page.locator('[data-reward-fx="special"]').count() === 0);
+    check('JavaScript のエラーが出ない', errs.length === 0, errs.join(' / '));
+  } finally { await s.close(); server.close(); }
+  console.log(errors.length ? `NG ${errors.length} 件` : 'すべてOK');
+  process.exit(errors.length ? 1 : 0);
+})().catch((e) => { console.error(e); process.exit(1); });

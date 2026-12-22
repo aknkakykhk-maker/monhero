@@ -1,0 +1,91 @@
+#!/usr/bin/env node
+// 「もらう・達成した」演出の見本の動画を作る(いま / 新しい を並べる)。2026-12-22 オイワイくん
+//   node tools/ui/reward-fx-sample.js shoot <now|new> <場面> <出すフォルダ> [幅x高さ]   1場面をコマに撮る(3本までは同時に走らせてよい)
+//   node tools/ui/reward-fx-sample.js still <場面> <幅x高さ> <出す png>                 新しい側を1枚(STILL_MS ミリ秒後)
+//   node tools/ui/reward-fx-sample.js cost <now|new> <場面> <捨てるフォルダ>            押してから5秒の CPU(4分の1に絞る)と JS のメモリ
+// 場面: gift 一括受け取り / buy 買った / disc 円盤石を買った / level ブリーダーLv / bond 仲良し度 / first はじめてのクリア(対戦を最後まで進めるので数分) / train WAVE のあとの強化 / ally 供モンの加入 / first-view その形だけ
+// いま = origin/main / 新しい = いまの作業ツリー + 公開前の印(mh_home_refresh_preview_proto)
+// 時計を SLOW 倍ゆっくりにして1コマずつ撮るので、撮る重さで動きが飛ばない(値はコマの名前 = 本当の時間のミリ秒)
+'use strict';
+const fs = require('fs'), path = require('path'), http = require('http');
+const ROOT = path.resolve(__dirname, '..', '..');
+const serveRev = require('../browser/serve-rev');
+const { SCENES } = require('../browser/visual-scenes');
+const { openSession } = require('../playbot/lib/session');
+const { prepareVeteran } = require('../playbot/lib/seeds');
+const [mode, a, b, c, d] = process.argv.slice(2);
+const still = mode === 'still', cost = mode === 'cost';
+const side = still ? 'new' : a, scene = still ? a : b;
+const [W, H] = ((still ? b : d) || '390x844').split('x').map(Number);
+const outPath = path.resolve(c);
+const SLOW = 14, LONG = { gift: 5200, buy: 3200, level: 3500, bond: 3200, disc: 5000, first: 5200, train: 3300, ally: 3000 };
+const REV = side === 'new' ? (process.env.REV_NEW || '') : (process.env.REV_NOW || 'origin/main');
+process.env.SHOT_DSF = process.env.SHOT_DSF || (still ? '1' : '1.5');
+const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.css': 'text/css', '.png': 'image/png', '.PNG': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.mp3': 'audio/mpeg', '.m4a': 'audio/mp4', '.woff2': 'font/woff2' };
+
+(async () => {
+  const rev = REV ? serveRev.make(ROOT, REV) : null; // 新しい側は、いまの作業ツリー(先に node tools/build.js)
+  const server = http.createServer((q, r) => {
+    const f = path.join(ROOT, decodeURIComponent(q.url.split('?')[0]));
+    if (!f.startsWith(ROOT + path.sep)) { r.writeHead(404); r.end(); return; }
+    if (serveRev.serve(rev, ROOT, f, r, MIME[path.extname(f)])) return;
+    if (!fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); r.end(); return; }
+    r.writeHead(200, { 'Content-Type': MIME[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(r);
+  });
+  await new Promise((r) => server.listen(0, r));
+  const port = server.address().port;
+  const tmp = still ? path.join(path.dirname(outPath), '_bot') : outPath;
+  fs.mkdirSync(tmp, { recursive: true });
+  let seed = 12345; const rand = () => { seed = (seed * 1103515245 + 12345) >>> 0; return seed / 2 ** 32; };
+  const report = { headed: false, shotNo: 0, issues: [], issueKeys: new Set(), steps: [], screens: new Map() };
+  const s = await openSession({ playwright: require('playwright'), pageUrl: `http://localhost:${port}/monster-hero/index.html`, port, out: tmp, rand, persona: 'reward-fx', report, viewport: { width: W, height: H } });
+  s.page.on('pageerror', (e) => console.log('エラー', String(e).slice(0, 200)));
+  await s.page.addInitScript((isNew) => {
+    try { if (isNew) localStorage.setItem('mh_home_refresh_preview_proto', '1'); } catch (e) { /* 入れられなければ今の見た目 */ }
+    // ゆっくりの時計: __slow(k) を呼んだ後は、時間が 1/k の速さで進む(CSS の動きは __slowCss が合わせる)
+    const now = performance.now.bind(performance), st = window.setTimeout.bind(window), raf = window.requestAnimationFrame.bind(window), dn = Date.now.bind(Date);
+    let k = 1, r0 = 0, v0 = 0; const v = () => v0 + (now() - r0) / k; const d0 = dn() - now();
+    window.__slow = (n) => { v0 = v(); r0 = now(); k = n; window.__t0 = v0; };
+    window.__at = () => v() - window.__t0;
+    performance.now = v; Date.now = () => Math.floor(d0 + v());
+    window.setTimeout = (f, ms = 0, ...r) => st(f, ms * k, ...r);
+    window.requestAnimationFrame = (f) => raf(() => f(v()));
+    window.__slowCss = () => { if (k > 1) document.getAnimations().forEach((x) => { if (Math.abs(x.playbackRate - 1 / k) > 1e-6) x.playbackRate = 1 / k; }); };
+    const loop = () => { if (k > 1) window.__slowCss(); if (k > 1 || !window.__noLoop) raf(loop); }; raf(loop);
+  }, side === 'new');
+  if (cost) await s.page.addInitScript(() => { window.__noLoop = true; }); // 測る時は、撮るための見張りを止める
+  try {
+    await prepareVeteran(s); await s.boot(); await s.backHome(); await s.dismissOverlays(10);
+    const go = (id) => SCENES.find((x) => x.id === id).go(s);
+    const slow = still || cost ? 1 : SLOW;
+    let cdp = null; const metrics = async () => Object.fromEntries((await cdp.send('Performance.getMetrics')).metrics.map((m) => [m.name, m.value]));
+    const costStart = async () => { if (!cost) return; cdp = await s.context.newCDPSession(s.page); await cdp.send('Performance.enable'); await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 }); await s.wait(1500); s.m0 = await metrics(); };
+    // どれも本物のボタンを押して起こす(まっさらなブラウザ・にせの Supabase)。押してからの時間が見えるように、時計を遅くしてから0.25秒後に押す
+    const press = (sel) => s.page.evaluate(([k, q]) => { window.__slow(k); setTimeout(() => { const el = [...document.querySelectorAll(q)].filter((x) => !x.disabled && x.getClientRects().length).pop(); if (el) el.click(); else console.error('押す物が無い', q); }, 250); }, [slow, sel]);
+    const getDiamonds = async () => { await go('gift'); await s.wait(800); await s.page.evaluate(() => document.querySelector('[data-gift-claim-all]').click()); await s.wait(1500);
+      await s.page.evaluate(() => { const w = document.querySelector('[data-reward-receipt]'); if (w) [...w.parentElement.querySelectorAll('button')].pop().click(); const c = document.querySelector('[data-reward-fx="small"] .rwf-slab'); if (c) c.click(); }); await s.wait(500); await s.backHome(); await s.dismissOverlays(10); };
+    const openBuy = (tabScene) => go(tabScene).then(() => s.wait(1200)).then(() => s.page.evaluate(() => { const b = [...document.querySelectorAll('.mh-market-buybtn')].find((x) => !x.disabled && x.getClientRects().length); b.click(); })).then(() => s.wait(900));
+    if (scene === 'gift') { await go('gift'); await s.wait(1200); await costStart(); await press('[data-gift-claim-all]'); }
+    else if (scene === 'buy' || scene === 'disc') { await getDiamonds(); await openBuy(scene === 'buy' ? 'market-diamond-item' : 'market-diamond'); await costStart(); await press('[role="dialog"] .mh-button-primary'); }
+    else if (scene === 'level' || scene === 'bond') {
+      await s.wait(800); await costStart();
+      await s.page.evaluate(([k, bond]) => { window.__slow(k); setTimeout(() => (bond ? growthFxAssistantBond('mua', 1, 400) : growthFxBreederLevel(17, 18, 'モンヒロくん')), 250); }, [slow, scene === 'bond']);
+    } else if (scene === 'first-view') { // 部品だけをその場に出す(形を見るため。動画には使わない)
+      await s.page.evaluate((k) => { window.__slow(k); const el = document.createElement('div'); document.body.appendChild(el);
+        ReactDOM.createRoot(el).render(React.createElement(RewardFxFirstClear, { hero: ALL_PLAYER_MONSTERS[new URLSearchParams(location.search).get('m') || 'Mocchi'], info: { mode: 'チャレンジモード', title: 'Grand Master', opens: rewardFxChallengeOpens({}, 'GrandMaster') } })); }, slow);
+    } else { // first: 対戦を AUTO で最後まで進めて、はじめてのクリアの画面が出た所から
+      const mark = { train: '[data-training-result-fx]', ally: '[data-ally-join-fx]' }[scene] || '[data-champion-screen]';
+      await s.page.evaluate(([k, q]) => { const m = new MutationObserver(() => { if (document.querySelector(q)) { m.disconnect(); window.__slow(k); window.__go = 1; } }); m.observe(document.body, { childList: true, subtree: true }); }, [slow, mark]);
+      go('battle-champion').then((ok) => { if (!ok) console.log('対戦を最後まで進められなかった'); }, (e) => console.log('対戦のエラー', String(e).slice(0, 200)));
+      if (process.env.PEEK) for (const ms of [15, 15, 15]) { await s.wait(ms * 1000); await s.page.screenshot({ path: path.join(tmp, `peek-${Date.now()}.png`) }); }
+      await s.page.waitForFunction(() => window.__go, null, { timeout: 600000, polling: 30 });
+    }
+    if (cost) { await s.wait(5000); const m = await metrics(); console.log(JSON.stringify({ side, scene, cpuMs: Math.round((m.TaskDuration - s.m0.TaskDuration) * 1000), layout: Math.round((m.LayoutDuration + m.RecalcStyleDuration - s.m0.LayoutDuration - s.m0.RecalcStyleDuration) * 1000), heapMB: +(m.JSHeapUsedSize / 1048576).toFixed(1) })); }
+    else if (still) { await s.wait(Number(process.env.STILL_MS) || 3600); await s.page.screenshot({ path: outPath }); } else {
+      let t = 0, n = 0;
+      while (t < LONG[scene]) { t = await s.page.evaluate(() => { window.__slowCss(); return window.__at(); }); await s.page.screenshot({ path: path.join(outPath, `${String(Math.round(t)).padStart(5, '0')}.jpg`), type: 'jpeg', quality: 92 }); n += 1; }
+      console.log(`${side} ${scene}: ${n}コマ / ${Math.round(t)}ミリ秒`);
+    }
+  } finally { await s.close(); server.close(); }
+  process.exit(0);
+})().catch((e) => { console.error(e); process.exit(1); });
