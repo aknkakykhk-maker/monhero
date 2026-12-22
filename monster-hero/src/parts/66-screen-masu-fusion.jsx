@@ -242,6 +242,10 @@ function MasuFusionScreen({
               {/* 2026-12-06 r1206-003: 64px の丸い顔2つ + ✨ を、神殿の舞台に主と副を全身で並べる形へ(主は大きく左・副は右)。役は下の石の札に */}
               <TempleStage pair={<><span className="main"><DyedMonsterImage baseId={main.baseId} src={mainBase.imgUrl||mainBase.iconUrl} alt={main.name} masuColors={getMasuColors(main)}/></span><span className="sub"><DyedMonsterImage baseId={sub.baseId} src={subBase.imgUrl||subBase.iconUrl} alt={sub.name} masuColors={getMasuColors(sub)}/></span></>} plate={<><span><b>{main.name}</b> 主(残る)</span><span><b>{sub.name}</b>{selectedSubs.length>1?` ほか`:''} 副{selectedSubs.length}体(全て消える)</span></>}/>
               {/* 合体後にどう変わるかの内訳。実行前に結果が分かるようにしている */}
+              {soulInheritancePreview.needsTranscend&&<div data-soul-rank-inherit-locked className={`${TEMPLE_CARD_CLASS} mb-2 rounded-xl border p-3`}>
+                <div className="text-[12px] font-black text-slate-300">魂格は引き継げません</div>
+                <div className="text-[11px] font-bold leading-relaxed text-slate-400 mt-0.5">「{main.name}」を神殿で超越すると、引き継げるようになります。</div>
+              </div>}
               {soulInheritancePreview.eligible&&<button
                 type="button"
                 data-soul-rank-inherit-fusion
