@@ -133,6 +133,7 @@ function alwaysChecks() {
   catch { return []; }
 }
 const FORCE_CHECKS = [
+  { re: /^\.github\/workflows\/compiled-check\.yml$|^tools\/repo\/live-age\.js$/, checks: ['repo/deploy-gate-check.js'], why: '公開を飛ばす条件と、本番が古いままの知らせ' },
   { re: /^tools\/(?!art-sources\/|out\/).+\.(js|py|cjs|mjs)$|^tools\/repo\/(ci-materials\.txt|complete-checkout\.sh)$|^\.github\/workflows\/compiled-check\.yml$/, checks: ['repo/ci-materials-check.js'], why: 'PR の検査の台が取り寄せない制作資料を、検査が読んでいないか' },
   { re: /^monster-hero\/data\/rhythm-mode\.js$/, checks: ['mode/rhythm-song-files-check.js','mode/rhythm-song-addition-check.js','mode/rhythm-play-smoke-check.js'], why: '一覧と曲別の譜面を全曲版と照合し、1曲追加も検証' },
   // ボタン・タブ・札の字に絵文字を入れない(2026-12-05 社長「下のタブの表示が絵文字も文字数に含めてるから見た目が悪い」)。元から有る物は一覧で見送り、新しく足した物だけ止める
@@ -404,12 +405,14 @@ function checkTokens(command) {
 // 語が当たる検査が多いほど、その語は大まかだということなので、当たりの少ない語から順に並べる。
 // 重い検査(実測 60 秒超)は、公開(--changed)では回さず夜の全検査(--area all)だけで回す(2026-12-08 r1207-012 追記3 社長の選択「案3」)。
 // 時間の表(run-checks-times.json)で 104 本・全体の 68%。消さない(夜には全部回る)。--with-heavy で公開のときも回す。
-// 残す物(重くても公開のときに回す): 必須・いつも回す短い検査・保存データとランキングの検査(PROTECT_RE)・直したその検査自身
+// 残す物(重くても公開のときに回す): 必須・いつも回す短い検査・保存データとランキングの検査(PROTECT_RE)・直したその検査自身・
+//   変えた部品(src/parts)のファイルを読む検査。2026-12-22: #10469 が 30-rhythm-play.jsx を変えたのに、それを読む検査13本が
+//   60秒を超えるというだけで回らず、2本が赤のまま main に入った。変えた物を直に見る検査は、長くても必ず回す
 const NIGHTLY_ONLY_SEC = 60;
-function nightlyOnly(picked, kind, times) {
+function nightlyOnly(picked, kind, times, reads = new Set()) {
   const required = new Set(REQUIRED.map(c => c.replace(/ --check$/, '')));
   const always = new Set(alwaysChecks());
-  return picked.filter(c => Number.isFinite(times[c]) && times[c] > NIGHTLY_ONLY_SEC && !required.has(c) && !always.has(c) && !PROTECT_RE.test(c) && !(kind && kind.get(c) === 'self'));
+  return picked.filter(c => Number.isFinite(times[c]) && times[c] > NIGHTLY_ONLY_SEC && !required.has(c) && !always.has(c) && !PROTECT_RE.test(c) && !reads.has(c) && !(kind && kind.get(c) === 'self'));
 }
 // 上限で切ったぶんは必ず本数を出す（黙って減らすと「全部通した」と読めてしまう）。
 function planForChanges(files, areas, wide, limit, depIndex, hunks) {
@@ -434,6 +437,7 @@ function planForChanges(files, areas, wide, limit, depIndex, hunks) {
   // 選ばれた理由の種類(2026-12-05 r1205-033: 手元で回すか CI に回すかを分けるのに使う)と、名指しで読まれたファイルの読み手の数
   const kind = new Map();
   const readers = new Map(); // 検査 -> 名指しで読むファイルのうち、読み手がいちばん少ない物の読み手の数(多いほど「広く読まれるファイル」)
+  const reads = new Set(); // 変えた部品(src/parts)のファイルを読む検査。長くても夜へ送らない
   const forcedSpecific = new Set(); // FORCE_CHECKS のうち、画面・部品を絞った決まり(どの parts でも当たる決まりではない)で選ばれた検査
   for (const f of files) {
     if (GENERATED_RE.test(f)) continue;
@@ -447,6 +451,7 @@ function planForChanges(files, areas, wide, limit, depIndex, hunks) {
       for (const c of rule.checks) { if (!reasons.has(c)) { reasons.set(c, `${rule.why}（${f}）`); rank.set(c, 0); } must.add(c); if (kind.get(c) !== 'self') kind.set(c, 'force'); if (!broad) forcedSpecific.add(c); }
     }
     const namedBy = [...((deps.named ? deps.named(f) : deps.direct.get(f)) || [])].filter(c => allChecks.includes(c));
+    if (/^monster-hero\/src\/parts\/[^/]+\.jsx$/.test(f)) for (const c of namedBy) reads.add(c);
     for (const c of namedBy) {
       if (!must.has(c)) { reasons.set(c, `このファイルを名指しで読む検査（${f}）`); rank.set(c, 0); kind.set(c, 'named'); }
       must.add(c);
@@ -480,7 +485,8 @@ function planForChanges(files, areas, wide, limit, depIndex, hunks) {
   for (const c of required) { if (!reasons.has(c)) reasons.set(c, 'ゲーム本体を触った（CLAUDE.md ⑥ の必須検査）'); kind.set(c, 'required'); }
   // いつも回す短い検査(上限の数には入れない)。生成物だけの変更では足さない
   const measured = readTimes();
-  if (files.some(f => !GENERATED_RE.test(f))) for (const c of areas.get('always') || []) {
+  // 道具の版の表(package-lock.json)は生成物の扱いだが、変わると検査の動きが変わるので、いつもの検査は回す
+  if (files.some(f => !GENERATED_RE.test(f) || f === 'tools/package-lock.json')) for (const c of areas.get('always') || []) {
     if (required.includes(c)) continue;
     required.push(c);
     // 変更した検査自身・画面を絞った決まりを「いつも」で上書きしない。
@@ -497,7 +503,7 @@ function planForChanges(files, areas, wide, limit, depIndex, hunks) {
   const picked = [...required, ...mustList, ...rest.slice(0, room)];
   for (const c of picked) identSkipped.delete(c);
   const forceBroad = new Set([...kind].filter(([c, k]) => k === 'force' && !forcedSpecific.has(c)).map(([c]) => c));
-  return { picked, reasons, core, dropped: rest.length - Math.min(room, rest.length), identSkipped: identSkipped.size, kind, readers, rank, forceBroad };
+  return { picked, reasons, core, dropped: rest.length - Math.min(room, rest.length), identSkipped: identSkipped.size, kind, readers, rank, forceBroad, reads };
 }
 
 // どの parts を変えても当たる FORCE_CHECKS の決まり(parts の半分より多くに当たる)か(2026-12-06)。
@@ -1066,6 +1072,7 @@ function buildShardTimes(commands, times = readTimes(), build = process.env.GITH
     'image/monster-image-quality-check.js': 0,
   };
 }
+const smallParts = (commands) => require('./ci/parts').expand(commands, new Set(Object.keys(readKnownFail())));
 // 選んだ検査を n 台に分ける(2026-12-07 r1207-018)。同じ入力なら必ず同じ分け方(台ごとに別々に呼んでも漏れ・重複が出ない)。
 // 同じポートを使う検査は同じ台へ(planLanes の組と同じ)。重い物から空いている台へ(LPT)。1本ずつ回す検査(solo)も台に割り振る
 function shardPlan(commands, n, times = buildShardTimes(commands), prShards = false) {
@@ -1170,7 +1177,7 @@ async function runParallel(commands, opts, wanted) {
     console.log(`\n結果を書き出した: ${opts.json}`);
   }
   try { fs.rmSync(tmp, { recursive: true, force: true }); } catch {}
-  if (opts.changed) { printGate(opts); printWhere(opts); }
+  if (opts.changed && !opts.shard) { printGate(opts); printWhere(opts); } // CI の台では要否を見ないので出さない(1台20秒かかっていた)
   process.exit(bad.length ? 1 : 0);
 }
 
@@ -1214,7 +1221,7 @@ async function main() {
     const stamps = stampOnlyFiles(rawFiles, opts.base);
     const files = rawFiles.filter(f => !stamps.has(f));
     const plan = planForChanges(files, areas, opts.wide, opts.limit, null, opts.wholeFile ? null : changedHunks(files, opts.base));
-    let heavy = opts.withHeavy ? [] : nightlyOnly(plan.picked, plan.kind, readTimes());
+    let heavy = opts.withHeavy ? [] : nightlyOnly(plan.picked, plan.kind, readTimes(), plan.reads);
     if (heavy.length) { const hs = new Set(heavy); plan.picked = plan.picked.filter(c => !hs.has(c)); }
     const songPlan = require('./mode/new-song-plan');
     opts.newSongs = songPlan.additions(files, opts.base || 'origin/main');
@@ -1231,9 +1238,12 @@ async function main() {
     if (!opts.full && !opts.shard) opts.localTimes = readLocalTimes();
     const split = opts.full ? null : splitLocal(plan, opts);
     opts.where = split ? split : { local: plan.picked, ci: [], fixed: plan.picked.length };
-    const planned = opts.where.local;
+    // 台に分けるときだけ、長い検査を幅・話ごとの小分けにする(tools/ci/parts.js)。見る中身は同じ
+    const planned = opts.shard ? smallParts(opts.where.local) : opts.where.local;
     // --shard i/n: 選んだ検査を n 台に分けた i 台目だけ回す(選び方そのものは変えない・全台の和 = 選んだ全部)
-    if (opts.shard && opts.full) opts.prTimes = executionTimes(rawFiles, { ...readTimes(), ...PR_COST_SEC });
+    // 直近の CI の実績があればそれを優先する(手で書いた表は、検査が増えると古くなる)。選び方には使わない
+    if (opts.shard && opts.full) opts.prTimes = executionTimes(rawFiles, { ...readTimes(), ...PR_COST_SEC, ...require('./ci/check-times').recentTimes() });
+    if (opts.prTimes) opts.prTimes = require('./ci/parts').fillTimes(planned, opts.prTimes);
     if (opts.localTimes) opts.localTimes = executionTimes(rawFiles, opts.localTimes);
     const picked = opts.shard ? shardPlan(planned, opts.shard.total, opts.prTimes, opts.full)[opts.shard.index - 1].commands : planned;
     if (opts.shard) { opts.shardInfo = { index: opts.shard.index, total: opts.shard.total, planned, assigned: picked }; console.log(`分担: ${opts.shard.index}/${opts.shard.total} 台目 → 選んだ ${planned.length} 本のうち ${picked.length} 本`); }
@@ -1295,8 +1305,8 @@ async function main() {
   }
   // --area でも --shard i/n で台に分ける(夜の検査 nightly-checks が --area all を4台で回す。2026-12-07 r1207-012)
   if (opts.shard && !opts.changed) {
-    const planned = commands.slice();
-    const mine = shardPlan(planned, opts.shard.total)[opts.shard.index - 1].commands;
+    const planned = smallParts(commands);
+    const mine = shardPlan(planned, opts.shard.total, require('./ci/parts').fillTimes(planned, buildShardTimes(planned)))[opts.shard.index - 1].commands;
     commands.splice(0, commands.length, ...mine);
     opts.shardInfo = { index: opts.shard.index, total: opts.shard.total, planned, assigned: mine };
     console.log(`分担: ${opts.shard.index}/${opts.shard.total} 台目 → ${planned.length} 本のうち ${mine.length} 本`);
@@ -1367,7 +1377,7 @@ async function main() {
   }
   // 確認の段数(2026-11-11): ミハリ(検査部)の確認が要る変更かを、変えたファイルと差分から出す。
   // 出すだけで、検査の結果・終了コードは変えない(tools/team/review-gate.js)
-  if (opts.changed) { printGate(opts); printWhere(opts); }
+  if (opts.changed && !opts.shard) { printGate(opts); printWhere(opts); } // CI の台では要否を見ないので出さない(1台20秒かかっていた)
   process.exit(bad.length ? 1 : 0);
 }
 

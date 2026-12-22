@@ -77,14 +77,39 @@ function findPrepared() {
   if (sha!==clock.commit('HEAD') || !fs.existsSync(path.join(output,sha))) return null;
   return prepared = {sha,dir:path.join(output,sha)};
 }
-function same(a,b,files) {
-  return !list(git(['diff','--no-renames','--name-only','-z',a,b,'--',...files])).length;
+const changedIn = (a,b,files) => list(git(['diff','--no-renames','--name-only','-z',a,b,'--',...files]));
+const same = (a,b,files) => !changedIn(a,b,files).length;
+// 組み立てから名前でたどれる道具。検査や部の道具だけを直した変更で、比べる元を作り直さないために使う。
+// 広めに数える: コメント以外の文字列に名前が出てくる道具は、呼ばれるかどうかを調べず全部「使う」とみなす。
+const code = /\.(?:[cm]?js|py)$/;
+let tools = null;
+function buildTools() {
+  if (tools) return tools;
+  const byName = new Map();
+  for (const f of list(git(['ls-files','-z','--','tools',':!tools/art-sources']))) {
+    if (!code.test(f)) continue;
+    for (const key of [path.basename(f),path.basename(f).replace(code,'')]) byName.set(key,[...(byName.get(key)||[]),f]);
+  }
+  tools = new Set();
+  const next = ['tools/build.js','tools/site-proof.js'];
+  while (next.length) {
+    const f = next.pop();
+    if (tools.has(f) || !fs.existsSync(path.join(root,f))) continue;
+    tools.add(f);
+    const text = read(root,f).toString().replace(/^\s*(?:\/\/|\*|#).*$/gm,'');
+    for (const m of text.matchAll(/['"`/]([\w.-]+)(?=['"`])/g)) next.push(...(byName.get(m[1])||[]));
+  }
+  return tools;
 }
-// 組み立てに使う物(編集元・道具・時刻)が全部同じなら、できあがる物も同じ。文書だけの変更はここで済む。
+// 道具のコードでなければ(JSON・HTML など)、いつも「使う」とみなす
+const matters = f => !(f.startsWith('tools/') && code.test(f)) || buildTools().has(f);
+// 組み立てに使う物(編集元・道具・時刻)が全部同じなら、できあがる物も同じ。文書だけ・検査だけの変更はここで済む。
 const sources = [...runtime,'tools','supabase'];
+const identical = (a,b) => !changedIn(a,b,sources).some(matters) && clock.at(a)===clock.at(b);
+const markPrepared = sha => fs.writeFileSync(marker,sha+'\n');
 function reusable(sha) {
   const now = findPrepared();
-  return now && same(sha,now.sha,sources) && clock.at(sha)===clock.at(now.sha) ? now : null;
+  return now && identical(sha,now.sha) ? now : null;
 }
 // 別の場所で再現した版と、取り出した直後の検査用の版は同じ手順で控えを残す。
 // 出力とは独立したコピー。検査があとで出力を変えても基点に影響しない。
@@ -215,7 +240,18 @@ function prepareChecks() {
   require('./site-release').verifyInputs();
   clean();
   remember(sha,root,new Set());
-  fs.writeFileSync(marker,sha+'\n');
+  markPrepared(sha);
   console.log('検査前の配信物を比較用にも保管',sha);
 }
-module.exports = {prepareChecks,reusable,revision,differences,generatedFiles,diffLines,readAt,htmlSourceAt};
+// 本体の変換か CSS が変わる変更では、今の版の控えを待っても使い回せない。そのときだけ、今の版と同時に比べる元を1から作り始める。
+//   node tools/site-revision.js early <比べる元>   (compiled-check.yml の広い検査の台が、組み立てと並べて呼ぶ)
+const heavy = f => /^monster-hero\/(?:src|data|rhythm-charts)\//.test(f) || f.startsWith('tools/mode/song-files/') ||
+  generators.some(g=>f===g || f.startsWith(g+'/'));
+function early(ref) {
+  const sha = clock.commit(ref), found = changedIn(sha,clock.commit('HEAD'),sources).find(heavy);
+  console.log(found ? '比べる元を同時に作ります('+found+' など)' : '比べる元は、今の版ができてから使い回します');
+  if (found) revision(sha);
+  return !!found;
+}
+module.exports = {prepareChecks,reusable,identical,markPrepared,buildTools,early,revision,differences,generatedFiles,diffLines,readAt,htmlSourceAt};
+if (require.main===module && process.argv[2]==='early') early(process.argv[3]);

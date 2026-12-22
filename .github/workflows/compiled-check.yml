@@ -31,11 +31,23 @@ jobs:
   build:
     if: github.event_name != 'schedule' && github.event_name != 'workflow_dispatch'
     runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.site.outputs.version }}
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
           filter: blob:none
+          # 道具の準備と同時に残りを取り寄せる。検査が読まない制作資料は外す(広い検査の台と同じ一覧)
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /.gitattributes
+            /.gitignore
+            /tools/.gitignore
+            /tools/package.json
+            /tools/package-lock.json
+            /tools/repo/complete-checkout.sh
+            /tools/repo/ci-materials.txt
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -43,19 +55,21 @@ jobs:
           cache-dependency-path: tools/package-lock.json
       - name: Install locked tool dependencies
         working-directory: tools
-        run: npm ci --omit=optional
+        run: |
+          bash repo/complete-checkout.sh tools/repo/ci-materials.txt &
+          all_files=$!
+          trap 'wait "$all_files"' EXIT
+          npm ci --omit=optional
+          trap - EXIT
+          wait "$all_files"
       # 版はテスト対象の履歴から決める。一覧を残してから独立に再生成し、公開直前にも照合。
-      - name: 編集元から配信物を作り、配信の変更と更新のお知らせの版を照合
+      # 今の版は2か所で別々に1から作り、生成物を全件照合する(前は同じ場所で本体と CSS だけを強制作成していた)
+      - name: 編集元から配信物を2回作って照合し、配信の変更と更新のお知らせの版を照合
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
         run: |
           test -n "$BASE_SHA"
-          node tools/build.js --from-parts
-          node tools/site-release.js "$RUNNER_TEMP/release.site" "$BASE_SHA"
-      - name: 連結した本体・変換したJS・CSSを強制作成して全配信ファイルと照合
-        run: |
-          node tools/build.js --materialize --force
-          node tools/site-proof.js compare "$RUNNER_TEMP/release.site"
+          node tools/site-release.js build "$RUNNER_TEMP/release.site" "$BASE_SHA"
       - name: 配信物の照合後に正規版・実行環境とソースの検査を並行する
         shell: bash
         run: |
@@ -145,8 +159,11 @@ jobs:
           node tools/ranking/pending-resend-check.js
           node tools/mode/rhythm-keyframe-blur-check.js
           node tools/mode/quick-extreme-special-rules-check.js
-          # いつも回す検査は同じ機械で最大4組に分け、各組の直列実行の判定をそのまま使う
-          node tools/ci-always.js 4
+      # いつも回す検査。PR では広い検査の4台が全件を回し、wide-checks が欠けと失敗を同じ厳しさで見る(--strict-always)。
+      # 同じ物を build でも回すと1分以上の二度手間なので、main に入ったときだけここで回す。
+      - name: いつも回す検査
+        if: github.event_name == 'push'
+        run: node tools/ci-always.js 4
       # 譜面の道具（手のモデル・押せるかの判定・自動修正）を触ったときだけ重い検査を回す。
       # 毎回だと35秒×毎コミット。実際にこの6ファイルが変わるのは3か月で数回しかない。
       # 逆に、ここを回していなかったせいで #1369（1本の指の叩き直しに下限を入れた）の
@@ -173,6 +190,7 @@ jobs:
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         uses: actions/configure-pages@v5
       - name: Stage the GitHub Pages site
+        id: site
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         run: |
           # 配るのは index.html と monster-hero/ だけ。ゲームが読む画像・音は
@@ -181,6 +199,7 @@ jobs:
           # 写すのは配る物の一覧(site-proof.js の listSite)だけ。編集元 src/ と読まれない debug の JSON は配らない(公開物を 1GB の上限より小さくする)
           node tools/site-proof.js stage _site
           node tools/site-proof.js compare "$RUNNER_TEMP/release.site" _site
+          echo "version=$(jq -er .build _site/monster-hero/version.json)" >> "$GITHUB_OUTPUT"
       - name: Upload GitHub Pages artifact
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         uses: actions/upload-pages-artifact@v3
@@ -203,23 +222,12 @@ jobs:
     permissions:
       contents: read
       issues: read
+      actions: read
     strategy:
       fail-fast: false
       matrix:
         shard: [1, 2, 3, 4]
     steps:
-      # 先に読み取り専用で一覧を取得し、PR のコードには認証情報を渡さない。
-      - name: 比較用に main の修正依頼を取得
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          set -o pipefail
-          file="$RUNNER_TEMP/main-repairs.json"
-          if gh api --paginate "repos/$GITHUB_REPOSITORY/issues?creator=github-actions%5Bbot%5D&state=open&per_page=100" | jq -s 'add // []' > "$file.tmp"; then
-            mv "$file.tmp" "$file"
-          else
-            echo "::warning::main の修正依頼を取得できません。検査は従来どおり実行します。"
-          fi
       # 取ってくる段が毎回 5〜13 分かかっていた(全部の枝の、全部の履歴の中身)。2026-12-08 r1207-012 追記3 社長の選択で短くする:
       # 履歴(コミットと木)は今までどおり全部取り、ファイルの中身(blob)は使うときだけ取る(git log・古い版を読む検査もそのまま動く)
       - uses: actions/checkout@v4
@@ -236,13 +244,60 @@ jobs:
             /tools/package-lock.json
             /tools/repo/complete-checkout.sh
             /tools/repo/ci-materials.txt
+            /tools/ci/shard-count.sh
+      # 文書と台帳だけの変更は2台で足りる(3・4台目は準備もせずに終わり、ほかの PR と公開に台を空ける)
+      - name: 使う台の数を決める
+        id: size
+        run: |
+          total="$(bash tools/ci/shard-count.sh "${{ github.event.pull_request.base.sha }}")"
+          echo "この PR は ${total} 台で回す(ここは ${{ matrix.shard }} 台目)"
+          echo "total=$total" >> "$GITHUB_OUTPUT"
+          if [ "${{ matrix.shard }}" -le "$total" ]; then echo "run=yes" >> "$GITHUB_OUTPUT"
+          else printf '{"idle":{"index":%s,"of":%s}}\n' "${{ matrix.shard }}" "$total" > wide-checks-shard-${{ matrix.shard }}.json; fi
+      # 先に読み取り専用で一覧を取得し、PR のコードには認証情報を渡さない。
+      - name: 比較用に main の修正依頼を取得
+        if: steps.size.outputs.run == 'yes'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -o pipefail
+          file="$RUNNER_TEMP/main-repairs.json"
+          if gh api --paginate "repos/$GITHUB_REPOSITORY/issues?creator=github-actions%5Bbot%5D&state=open&per_page=100" | jq -s 'add // []' > "$file.tmp"; then
+            mv "$file.tmp" "$file"
+          else
+            echo "::warning::main の修正依頼を取得できません。検査は従来どおり実行します。"
+          fi
+      # 台を均等に分けるため、直近の回で検査1本ごとにかかった時間を読む(分け方は tools/ci/check-times.js)。
+      # 4台が必ず同じ回を選ぶよう、この PR の更新の10分前までの結果に限る(やり直しても変わらない)。fork の結果は使わない。
+      # 1台だけ欠けると分け方が食い違うので、取れないときはここで止める(失敗した仕事だけやり直せば直る)。
+      - name: 直近の検査の時間を取得
+        if: steps.size.outputs.run == 'yes'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          UPDATED: ${{ github.event.pull_request.updated_at }}
+        shell: bash
+        run: |
+          dir="$RUNNER_TEMP/check-times"; mkdir -p "$dir"
+          again() { for wait in 2 5 10 20; do "$@" && return; sleep "$wait"; done; "$@"; }
+          list() { gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=wide-checks&per_page=100" > "$dir.list"; }
+          again list
+          jq -r --arg at "$UPDATED" '($at | fromdate - 600) as $until | [.artifacts[]
+            | select((.created_at | fromdate) < $until and (.expired | not) and .workflow_run.head_repository_id == .workflow_run.repository_id)]
+            | sort_by(.created_at, .id) | reverse | .[:15][].id' "$dir.list" > "$dir.ids"
+          one() { gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$1/zip" > "$dir/$1.zip" && unzip -p "$dir/$1.zip" wide-checks.json > "$dir/$1.json" && rm "$dir/$1.zip"; }
+          export -f again one; export dir
+          xargs -P 5 -I{} bash -c 'again one {}' < "$dir.ids"
+          echo "読んだ回: $(ls "$dir" | wc -l) / 選んだ回: $(wc -l < "$dir.ids") / $(sha256sum "$dir.ids" | cut -c1-12)"
+          test "$(ls "$dir" | wc -l)" = "$(wc -l < "$dir.ids")"
       - uses: actions/setup-node@v4
+        if: steps.size.outputs.run == 'yes'
         with:
           node-version: 22
           cache: npm
           cache-dependency-path: tools/package-lock.json
       # ブラウザと、それを動かす部品(apt)を残しておく(無いと取り寄せに 8〜12 分かかっていた・r1207-012 追記3)
       - name: Restore the browser and its system packages
+        if: steps.size.outputs.run == 'yes'
         uses: actions/cache@v4
         with:
           path: |
@@ -251,6 +306,7 @@ jobs:
           key: pw-apt-${{ runner.os }}-ffmpeg-${{ hashFiles('tools/package-lock.json') }}
           restore-keys: pw-apt-${{ runner.os }}-
       - name: Install tool dependencies with the browser
+        if: steps.size.outputs.run == 'yes'
         working-directory: tools
         run: |
           # 検査が読まない制作資料(約3.4GB)は取り寄せない。外す物の一覧は ci-materials.txt、見張りは repo/ci-materials-check.js
@@ -271,17 +327,28 @@ jobs:
           wait "$all_files"
       # 音量検査は新曲以外のPRと夜間でも選ばれる。配分前にすべての台で確かめる。
       - name: 音量検査に使う ffmpeg を確認
+        if: steps.size.outputs.run == 'yes'
         run: |
           command -v ffmpeg
           ffmpeg -version
       - name: この台で配信対象を組み立て、照合表を作成
+        if: steps.size.outputs.run == 'yes'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: |
+          node tools/site-revision.js early "$BASE_SHA" > "$RUNNER_TEMP/base.log" 2>&1 &
+          base=$!
           node tools/build.js --from-parts --for-checks
+          # 作れなかったときは、検査を選ぶ段と同じ理由で止まる
+          wait "$base" || { cat "$RUNNER_TEMP/base.log"; exit 1; }
+          grep '比べる元' "$RUNNER_TEMP/base.log"
           node tools/site-release.js site-${{ matrix.shard }}.site
       - name: Run this shard of the checks the change selects
+        if: steps.size.outputs.run == 'yes'
         env:
           MH_MAIN_REPAIRS_FILE: ${{ runner.temp }}/main-repairs.json
-        run: node tools/run-checks.js --changed --full --fresh --base "${{ github.event.pull_request.base.sha }}" --shard ${{ matrix.shard }}/4 --json wide-checks-shard-${{ matrix.shard }}.json
+          MH_CHECK_TIMES_DIR: ${{ runner.temp }}/check-times
+        run: node tools/run-checks.js --changed --full --fresh --base "${{ github.event.pull_request.base.sha }}" --shard ${{ matrix.shard }}/${{ steps.size.outputs.total }} --json wide-checks-shard-${{ matrix.shard }}.json
       - name: Keep the shard results
         if: always()
         uses: actions/upload-artifact@v4
@@ -309,6 +376,7 @@ jobs:
             /index.html
             /monster-hero/
             /tools/**/*.js
+            /tools/ci/shard-count.sh
             /tools/**/*.cjs
             /tools/**/*.mjs
             /tools/**/*.json
@@ -317,12 +385,18 @@ jobs:
             /tools/**/*.css
             /tools/**/*.html
             /supabase/
+      # 文書と台帳だけの変更は、組み立ての材料が比べる元と全部同じ。同じ物は元の回で照合済みで、build も2回作って照合するので、ここは省く
+      - name: 組み立ての材料が変わるか
+        id: size
+        run: echo "total=$(bash tools/ci/shard-count.sh "${{ github.event.pull_request.base.sha }}")" >> "$GITHUB_OUTPUT"
       - uses: actions/setup-node@v4
+        if: steps.size.outputs.total == '4'
         with:
           node-version: 22
           cache: npm
           cache-dependency-path: tools/package-lock.json
       - uses: actions/cache/restore@v4
+        if: steps.size.outputs.total == '4'
         with:
           path: |
             ~/.cache/ms-playwright
@@ -330,6 +404,7 @@ jobs:
           key: pw-apt-${{ runner.os }}-${{ hashFiles('tools/package-lock.json') }}
           restore-keys: pw-apt-${{ runner.os }}-
       - name: 照合用の道具と描画用ブラウザを準備
+        if: steps.size.outputs.total == '4'
         working-directory: tools
         run: |
           npm ci --no-audit --no-fund
@@ -338,8 +413,10 @@ jobs:
           sudo mkdir -p /opt/pw-browsers
           sudo ln -sf "$(node -e "console.log(require('playwright').chromium.executablePath())")" /opt/pw-browsers/chromium
       - name: 比較の元を作成
+        if: steps.size.outputs.total == '4'
         run: node tools/build.js --from-parts
       - name: 生成物を除く編集元から配信版を再現して照合
+        if: steps.size.outputs.total == '4'
         run: node tools/site-proof-trial.js "$RUNNER_TEMP/monhero-site-proof"
 
   # 台ごとの結果を1つにまとめる。落ちたとき(どの検査が落ちたか)の見え方は今と同じ。この仕事の名前 wide-checks は今までどおり
@@ -354,13 +431,14 @@ jobs:
       actions: read
     steps:
       - uses: actions/checkout@v4
-        # 集計はこの3本と成果物だけを読む。build と検査4台はこれまでどおり全ファイルで検査。
+        # 集計はこの4本と成果物だけを読む。build と検査4台はこれまでどおり全ファイルで検査。
         with:
           sparse-checkout-cone-mode: false
           sparse-checkout: |
             /tools/wide-checks-history.js
             /tools/wide-checks-merge.js
             /tools/site-shards.js
+            /tools/run-checks-always.json
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -379,7 +457,7 @@ jobs:
         run: node tools/wide-checks-history.js history.json
         continue-on-error: true
       - name: Merge and verify
-        run: node tools/wide-checks-merge.js shard-results wide-checks.json 4 --history history.json
+        run: node tools/wide-checks-merge.js shard-results wide-checks.json 4 --history history.json --strict-always
       - name: 配信物の照合表を4台分突き合わせる
         if: always()
         run: node tools/site-shards.js shard-results
@@ -580,27 +658,50 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      # 続けてマージされると、古い方の公開が「in progress deployment. Please cancel <新しいコミット> first」で落ちていた
-      # (2026-12-09 #9374・#9379・#9380。新しい回が同じ列で待っていると、GitHub Pages が古い方の公開を断る)。
-      # 列(上の concurrency)は今のまま1本ずつ流れているので、列を足しても直らない。断られる前に自分で降りる:
-      # main の先頭がもう自分でなければ、公開は次の回(先頭のコミットの回)に任せて、この回は何もせず成功で終える。
-      # 先頭を聞けなかったときは、今までどおり公開する(公開を止める側へは倒さない)。
-      - name: Leave the deploy to the newer run when main has moved on
+      # 公開を飛ばすのは、この回の版が、いま本番にある版より古いときだけ(押し直した古い回が、新しい本番を上書きしないため)。
+      # 前は「main の先頭がもう自分でなければ次の回に任せる」だった。CI の間に main が進み続けると、どの回も任せて終わり、
+      # しかも緑に見えるので、2026-12-22 の朝は約1時間半、本番が更新されなかった。main に先の物があっても、本番より新しければ公開する。
+      #   ・同時には走らない(上の concurrency の列は main で1本。動いている回は取り消されない)
+      #   ・絵の受け取りだけの回が後ろに並んでも、いま動いているゲームの回は最後まで公開する。待っていた回は、その中身も含む後の回が公開する
+      #   ・前に断られていた「in progress deployment」は、枝から公開する古い方式との取り合い。12/21 に止めた。また断られたら赤で止まる
+      - name: 本番より古い版かを確かめる
         id: latest
         env:
           GH_TOKEN: ${{ github.token }}
+          MINE: ${{ needs.build.outputs.version }}
+          SITE: https://aknkakykhk-maker.github.io/monhero/monster-hero/version.json
+        shell: bash
         run: |
-          head="$(gh api "repos/${GITHUB_REPOSITORY}/commits/main" --jq .sha 2>/dev/null || true)"
-          if [ -n "$head" ] && [ "$head" != "$GITHUB_SHA" ]; then
-            echo "main の先頭は $head(この回は $GITHUB_SHA)。公開は先頭の回に任せます"
-            echo "deploy=false" >> "$GITHUB_OUTPUT"
-          else
-            echo "deploy=true" >> "$GITHUB_OUTPUT"
+          form='^[0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2}$'
+          [[ "$MINE" =~ $form ]] || { echo "::error title=公開できません::この回の版が分かりません"; exit 1; }
+          live="$(curl -fsS --retry 4 --retry-all-errors -m 20 "$SITE?_=$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" | jq -er .build || true)"
+          deploy=true; note="本番 ${live:-不明} → この回 $MINE"
+          if [[ "$live" =~ $form ]]; then
+            if [[ "$MINE" < "$live" ]]; then deploy=false; note="本番($live)の方が、この回($MINE)より新しい"; fi
+          elif [ "$GITHUB_RUN_ATTEMPT" != 1 ] && [ "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha 2>/dev/null)" != "$GITHUB_SHA" ]; then
+            # 本番を読めないときに、押し直した古い回で上書きしない。初めて動く回は列の順に進むので、読めなくても公開する
+            deploy=false; note="本番の版を読めず、押し直した回が main の先頭ではない"
           fi
+          echo "deploy=$deploy" >> "$GITHUB_OUTPUT"
+          if [ "$deploy" = true ]; then echo "$note"; echo "### 公開します: $note" >> "$GITHUB_STEP_SUMMARY"
+          else echo "::warning title=この回は公開していません::$note"; echo "### ⚠ この回は公開していません: $note" >> "$GITHUB_STEP_SUMMARY"; fi
       - name: Deploy to GitHub Pages
         if: steps.latest.outputs.deploy == 'true'
         id: deployment
         uses: actions/deploy-pages@v4
+      - name: 本番に出たことを確かめる
+        if: steps.latest.outputs.deploy == 'true'
+        env:
+          MINE: ${{ needs.build.outputs.version }}
+          SITE: https://aknkakykhk-maker.github.io/monhero/monster-hero/version.json
+        shell: bash
+        run: |
+          for i in $(seq 1 24); do
+            live="$(curl -fsS -m 20 "$SITE?_=$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT-after-$i" | jq -er .build || true)"
+            if [ -n "$live" ] && ! [[ "$live" < "$MINE" ]]; then echo "OK: 本番は $live"; echo "### 本番に出ました: $live" >> "$GITHUB_STEP_SUMMARY"; exit 0; fi
+            sleep "${WAIT:-15}"
+          done
+          echo "::error title=本番に出ていません::公開は終わったのに、本番の版が ${live:-不明} のまま(この回は $MINE)"; exit 1
 
   # main 専用。PR のコード・成果物では実行しない。検査や公開はこの結果に依存しない。
   main-repairs:
