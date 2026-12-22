@@ -288,10 +288,10 @@ const CardPackOpenStone = ({ db, result, onDone }) => {
                   <button type="button" data-card-pack-card={i} data-card-pack-rarity={c.rarity} data-card-pack-flipped={on ? 1 : 0} className="cps-card" data-away={away ? '1' : undefined} {...(on ? press(c.no, () => setDetail(c.no)) : { onClick: () => flip(i) })}>
                     {on && c.rarity === 'normal' && <i className="cps-pop"/>}
                     <CardPackFace db={db} c={c} on={on} back={back} ready={ready}/>
-                    {on && <CardPackTag c={c}/>}
+                    {on && !c.tactic && <CardPackTag c={c}/>}
                     {on && c.count > 1 && <i className="cps-count" data-card-pack-count={c.count}>×{c.count}</i>}
                   </button>
-                  {on ? <CardNameFit name={cpsNameOf(db, c)} className="cps-name"/> : <span className="cps-name wait"/>}
+                  {on && c.tactic ? <span className="cps-under"><CardPackTag c={c}/></span> : on ? <CardNameFit name={cpsNameOf(db, c)} className="cps-name"/> : <span className="cps-name wait"/>}
                 </div>
               );
             })}
@@ -350,13 +350,14 @@ const CardPackResult = ({ db, result, kit, press, onDetail, box }) => {
   const all = result.packs.flat(), shards = all.filter((c) => c.tactic && c.dup).length;
   // 真ん中にいちばん良い物、その左右
   const order = heroes.length === 3 ? [heroes[1], heroes[0], heroes[2]] : heroes;
-  const tile = (r, k, hero) => (
+  // 戦術カードは題が表に書いてあり、左上に種類の字があるので、札はカードの下に出す(2026-10-30 社長)
+  const tile = (r, k, hero) => { const marks = <>{r.fresh && <i className="cps-tag new">NEW</i>}{r.count > 1 && <i className="cps-count">×{r.count}</i>}</>; return (
     <button key={r.no} type="button" data-card-pack-result={r.no} className={hero ? 'cps-hero' : 'cps-mini'} data-tactic={r.tactic ? '1' : undefined} data-main={hero && r === heroes[0] ? '1' : undefined} data-tone={r.rarity} style={{ '--i': Math.min(k, 24) }} {...press(r.no, () => onDetail(r.no))}>
       <span className="cps-art"><CardPackFront db={db} c={r}/>
-        {r.fresh && <i className="cps-tag new">NEW</i>}{r.count > 1 && <i className="cps-count">×{r.count}</i>}</span>
-      <CardNameFit name={cpsNameOf(db, r)} className="cps-name"/>
+        {!r.tactic && marks}</span>
+      {r.tactic ? <span className="cps-under">{marks}</span> : <CardNameFit name={cpsNameOf(db, r)} className="cps-name"/>}
     </button>
-  );
+  ); };
   const cell = (label, value, more) => <span {...more}><small>{label}</small><b>{value}</b></span>;
   return (
     <div data-card-pack-result-view className="cps-result" data-wide={wide ? '1' : undefined}>
@@ -611,6 +612,8 @@ html[data-mh-refresh] .mh-screen-shell.cps.cps>.mh-screen-head.mh-screen-head{ba
 @keyframes cpsHop{0%{transform:none}38%{transform:translateY(-15px) scale(1.09)}76%{transform:translateY(2px) scale(.985)}100%{transform:none}}
 .cps-pop{position:absolute;left:50%;top:50%;width:170%;aspect-ratio:1;margin:-85%;border-radius:50%;pointer-events:none;background:radial-gradient(closest-side,#fff8e0cc 30%,#ffe9a866 58%,#ffe9a800);animation:cpsPop1 .6s ease-out .12s both}
 @keyframes cpsPop1{0%{transform:scale(.3);opacity:0}35%{opacity:1}100%{transform:scale(1.05);opacity:0}}
+/* 戦術カードの札(NEW・かけら+1・枚数)は、カードの下の1行に */
+.cps-under{display:flex;height:18px;margin-top:3px;align-items:center;justify-content:center;gap:5px}.cps-under>:is(.cps-tag,.cps-count){position:static}
 /* 戦術カードは枠が四角でない(種類ごとに出っ張りの形がちがう)。四角い縁・影・照りをやめ、光は絵の輪郭に沿わせる */
 .cps-side.front.front[data-tactic]{box-shadow:none;filter:drop-shadow(0 2px 2px #000a)}
 .cps-side.front.front[data-tactic][data-rar="kira"]{filter:drop-shadow(0 0 2px #ffe9a0) drop-shadow(0 0 7px #ffb72e)}
