@@ -1,5 +1,5 @@
 # ビートクエストの場所を立体で組むための部品(kit.py の上に重ねる)。手描きの第3章に寄せるため、同じ形をくり返さない・色をにごらせる・ふちに汚れをためる
-import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))) # kit.py はミガキくんの tools/ui/render-kit の写し。main にそちらが入ったら1つにまとめる
+import os, sys; sys.path.insert(0, os.environ.get('KIT_DIR') or os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../ui/render-kit'))
 from kit import *
 import kit
 from mathutils import noise as NZ
