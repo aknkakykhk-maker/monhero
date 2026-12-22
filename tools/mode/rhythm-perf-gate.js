@@ -319,5 +319,5 @@ async function main() {
   return ng.length ? 1 : 0;
 }
 
-module.exports = { playChanges, isPlayFile, PLAY_FILES, DEFAULT_SONGS, DATA_ONLY_LOG };
+module.exports = { measure, overlayFor, median, playChanges, isPlayFile, PLAY_FILES, DEFAULT_SONGS, DATA_ONLY_LOG };
 if (require.main === module) main().then(c => process.exit(c), e => { console.error(`✗ 演奏の重さの比べ: 測れませんでした — ${e && e.message || e}`); process.exit(2); });
