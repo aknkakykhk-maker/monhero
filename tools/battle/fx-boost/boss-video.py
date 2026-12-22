@@ -1,0 +1,23 @@
+# ほかのボスの必殺技(boss-shoot.js の now と new)を、左右に並べて同時に流す。音は新しい方。 python3 boss-video.py <作業> <出す先.mp4>
+import sys,json,os,subprocess,shutil
+from PIL import Image,ImageDraw,ImageFont
+W,OUT=sys.argv[1:3];R=os.path.abspath(os.path.join(os.path.dirname(__file__),'../../..'));w,h,T,G,F=460,996,60,20,30;f1=ImageFont.truetype('/usr/share/fonts/opentype/ipafont-gothic/ipag.ttf',27)
+L='Kawazumo Metalner Inari Koinobori Delpiero Dokudoku Lamia Nyarlathotep Splatter Jack Pumpkin Santa Moo'.split();D=f'{W}/v';shutil.rmtree(D,ignore_errors=True);os.makedirs(D);n=0;se=[]
+for i in L:
+    A,B=[json.load(open(f'{W}/boss-{i}-{m}.json')) for m in('now','new')];se+=[(n/F+t/1000,s,g) for t,s,g in B['se']]
+    for k in range(B['n']+6):
+        o=Image.new('RGB',(w*2+G*3,h+T+G),(16,18,30));d=ImageDraw.Draw(o)
+        for b,(m,J,l) in enumerate([('now',A,'いま・'+B['mon']),('new',B,'新しい・'+B['name'])]):
+            x=G+b*(w+G);o.paste(Image.open(f'{W}/boss-{i}-{m}/{min(J["n"]-1,k):05d}.jpg').resize((w,h),Image.LANCZOS),(x,T));d.text((x+w/2,T/2),l,font=f1,fill=(255,226,120),anchor='mm',stroke_width=1,stroke_fill=(255,226,120))
+        o.save(f'{D}/{n:05d}.jpg',quality=92);n+=1
+c=['ffmpeg','-v','error','-y','-framerate',str(F),'-i',f'{D}/%05d.jpg'];q=[]
+for i,(t,s,g) in enumerate(se):
+    if s=='thump':c+=['-f','lavfi','-i','aevalsrc=sin(2*PI*(48*t+4*(1-exp(-22*t))))*exp(-11*t)*0.8:d=0.34:s=44100']
+    else:
+        p=f'{R}/monster-hero/{s}'
+        if s.startswith('@'):
+            import glob;p=next(iter(glob.glob(f'{R}/tools/art-sources/**/{s.split("/")[-1]}',recursive=True)),None)
+        c+=['-i',p] if p and os.path.exists(p) else ['-f','lavfi','-i','anullsrc=d=0.1']
+    q.append(f'[{i+1}:a]atrim=0:2.4,volume={g},adelay={int(t*1000)}:all=1[a{i}]')
+q.append(''.join(f'[a{i}]' for i in range(len(se)))+f'amix=inputs={len(se)}:normalize=0,alimiter=limit=.8:level=disabled,apad[o]')
+subprocess.run(c+['-filter_complex',';'.join(q),'-map','0:v','-map','[o]','-t',str(n/F),'-c:v','libx264','-crf','25','-preset','slow','-pix_fmt','yuv420p','-c:a','aac','-b:a','128k','-movflags','+faststart',OUT],check=True);print(n/F,'秒',os.path.getsize(OUT)//1024,'KB')
