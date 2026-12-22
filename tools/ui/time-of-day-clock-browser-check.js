@@ -97,9 +97,9 @@ const MEASURE = () => {
       const hasMenu = await menuBtn.isVisible().catch(() => false);
       if (hasMenu) { await menuBtn.click(); await page.waitForTimeout(300); }
       const homeClock = hasMenu ? page.locator('[data-home-menu] [data-time-of-day-clock]').first() : page.locator('[data-time-of-day-clock]').first();
-      // 上の段の時計は押せない(ボタンでない)ことも見る
-      const topClockTag = await page.evaluate(() => { const e = document.querySelector('[data-home-top-clock] [data-time-of-day-clock]'); return e ? e.tagName : null; });
-      if (topClockTag && topClockTag === 'BUTTON') ng(`${name} HOME: 上の段の時計が押せる作りになっている(見せるだけのはず)`);
+      //   2026-12-22 ホーム刷新: メニュー☰が無くなり、右上の時計そのものを押す。押せるなら、押す所は 44px 以上あること
+      const topClock = await page.evaluate(() => { const e = document.querySelector('[data-home-top-clock] [data-time-of-day-clock]'); if (!e) return null; const q = e.getBoundingClientRect(); return { tag: e.tagName, w: q.width, h: q.height }; });
+      if (topClock && topClock.tag === 'BUTTON' && (hasMenu || topClock.w < 44 || topClock.h < 44)) ng(`${name} HOME: 上の段の時計が押せる作りなのに 44px に届かない(${Math.round(topClock.w)}×${Math.round(topClock.h)})`);
       await homeClock.click();
       const fmtSheet = page.locator('[data-time-of-day-format-sheet]');
       if (!(await fmtSheet.isVisible().catch(() => false))) ng(`${name} HOME: 時計を押しても時刻表示の設定が開かない`);

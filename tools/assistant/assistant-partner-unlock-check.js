@@ -117,7 +117,7 @@ check('解放したときはその場で書く', /if \(r\.stateChanged\) \{ save
   // 2026-11-12 から、3か所の復元は data/mhsave-backup.js の共通の口(mhApplyBackupRestore)を呼ぶ
   const sites = (app.match(/window\.mhApplyBackupRestore\(data, keys\);/g) || []).length;
   check('戻す処理(コード・ファイル)は共通の口を呼ぶ(60-app の2か所)', sites === 2, `${sites}か所`);
-  check('共通の口は、印が無いバックアップなら「今の人」を書く', /if \(keys\.indexOf\('mh_assistant_partner_v1'\) < 0\) storage\.setItem\('mh_assistant_partner_v1', JSON\.stringify\(\{ v:1, mode:'all', first:null, unlocked:\[\], noticed:\[\] \}\)\);/.test(backup)
+  check('共通の口は、印が無いバックアップなら「今の人」を書く', /if \(keys\.indexOf\('mh_assistant_partner_v1'\) < 0\) next\.set\('mh_assistant_partner_v1', JSON\.stringify\(\{ v:1, mode:'all', first:null, unlocked:\[\], noticed:\[\] \}\)\);/.test(backup)
     && /function restoreValue\(modal, value\)\{[\s\S]{0,200}applyBackupRestore\(data, keys\);/.test(backup));
   // 動かして確かめる: .mhsave の補助を、偽の window で動かす
   const store = new Map([['mh_assistant_partner_v1', JSON.stringify({ v: 1, mode: 'earn', first: 'kiki', unlocked: ['kiki'], noticed: [] })]]);

@@ -145,6 +145,8 @@ const FORCE_CHECKS = [
   // フルコンボ等の音が設定ごとに1回だけ鳴る(2026-11-20 社長「フルコンボのとき鳴っていた SE が無くなっている」)
   { re: /^monster-hero\/src\/parts\/30-rhythm-play\.jsx$|^tools\/mode\/rhythm-fullcombo-se-check\.js$/, checks: ['mode/rhythm-fullcombo-se-check.js'], why: 'フルコンボ等の音が設定ごとに1回だけ鳴る' },
   { re: /^monster-hero\/src\/parts\/(30-rhythm-play|77-screen-rhythm-multi|43-player-rank-ui|14-audio)\.jsx$|^tools\/mode\/rhythm-scene-se-check\.js$/, checks: ['mode/rhythm-scene-se-check.js'], why: 'モンヒロビートの場面の音(3・2・1・新記録・入室・MVP・数え上げ)が何回・いつ鳴るか' },
+  // 撮り比べの控えと、更新履歴の測り方(2026-12-22)。控えを直したら、緩くなっていないかと撮り比べの両方を回す
+  { re: /^tools\/browser\/(visual-intended(\.js|\.json|-check\.js)|changelog-fit\.js)$/, checks: ['browser/visual-intended-check.js', 'browser/visual-compare-check.js'], why: '撮り比べの控えが緩くないか・更新履歴の項目の測り方' },
   // 選び方そのもの(2026-11-11)。選び方を直したら、名指しで読む検査が漏れていないか・どの領域にも入らない検査が無いかを確かめる
   { re: /^tools\/run-checks(-deps)?\.js$|^tools\/run-checks-(always|known-fail)\.json$/, checks: ['run-checks-select-check.js'], why: '--changed の選び方(漏れ・どこにも入らない検査)' },
   { re: /^tools\/(run-checks|wide-checks-merge|wide-checks-shard-check)\.js$|^\.github\/workflows\/compiled-check\.yml$/, checks: ['wide-checks-shard-check.js'], why: '広い検査を台に分けても漏れ・重複が無い(--shard・まとめの道具・ワークフロー)' },
@@ -170,6 +172,9 @@ const FORCE_CHECKS = [
   { re: /^monster-hero\/src\/parts\/(56-assistant-life-masmon-taste|60-app)\.jsx$|^tools\/assistant\/taste-multi-wire-check\.js$/, checks: ['assistant/taste-multi-wire-check.js'], why: 'マルチの結果から、助手の好き・苦手(win / lose)へつながっているか(r1115-007)' },
   { re: /^monster-hero\/src\/parts\/(11-masu-progression|60-app|62-screen-masu-temple)\.jsx$|^tools\/masu\/soul-rank-rescue-check\.js$/, checks: ['masu/soul-rank-rescue-check.js'], why: '魂格を持つのに超越していないマスモンの救済が、対象だけを1回だけ直し、写しを残すこと' },
   { re: /^monster-hero\/src\/parts\/(11-masu-progression|25-storage|60-app|66-screen-masu-fusion)\.jsx$|^tools\/market\/wallet-.*\.js$/, checks: ['market/wallet-latest-value-check.js', 'market/wallet-screens-browser-check.js'], why: 'ダイヤ・経験値・持ち物が、どの入口でも「もらった分だけ増え、払った分だけ減る」こと(前の画面の数で計算しない)' },
+  { re: /^monster-hero\/data\/mhsave-backup\.js$|^monster-hero\/src\/parts\/(25-storage|26-cloud-save|60-app)\.jsx$|^tools\/boot\/restore-migration-marks-check\.js$/, checks: ['boot/restore-migration-marks-check.js'], why: '引き継ぎの復元: 古いバックアップの移し替え・端末の空きが足りないとき・戻した後の上書き' },
+  { re: /^monster-hero\/src\/parts\/(36-raid-|39-raid-rhythm|60-app)[^/]*$|^tools\/boot\/after-network-save-check\.js$/, checks: ['boot/after-network-save-check.js'], why: '通信のあとの保存で、待っている間に変わった記録を消さない・送れなくても自己ベストを残す' },
+  { re: /^monster-hero\/src\/parts\/(17-release-changelog-login-missions|34-friends-api|60-app)\.jsx$|^tools\/boot\/login-day-and-link-check\.js$/, checks: ['boot/login-day-and-link-check.js'], why: '開いたまま日が変わったときのログインボーナス・招待リンクで来たはじめての人' },
   { re: /^monster-hero\/src\/parts\/(14-audio|60-app)\.jsx$|^tools\/audio\/button-tap-sound-check\.js$/, checks: ['audio/button-tap-sound-check.js'], why: 'ボタンのタップ音が、モンヒロビートの画面と助手ライフでも別の口(uiTap)で鳴るか(r1119-164)' },
   { re: /^monster-hero\/src\/parts\/(14-audio|14-success-sound)\.jsx$|^monster-hero\/data\/success-sounds\.js$|^tools\/audio\/scene-bgm-memory-check\.js$/, checks: ['audio/scene-bgm-memory-check.js'], why: '画面ごとの BGM が、スマホのメモリが苦しいとき(大きい曲が解けない)も鳴り、持つ音が120MBまでか(2026-11-29 モンサクの BGM が鳴らない)' },
   { re: /^monster-hero\/src\/parts\/(14-audio|60-app)\.jsx$|^tools\/audio\/audio-return-heal-check\.js$/, checks: ['audio/audio-return-heal-check.js'], why: 'ほかのアプリへ切り替えて戻ったとき、止まった音の出口を作り直して鳴らし直すか(r1115-205)' },
@@ -214,6 +219,8 @@ const FORCE_CHECKS = [
     checks: ['assistant/assistant-art-scenes-check.js'], why: '助手の絵が使う場面の全部でうまく出ているか' },
   { re: /^(monster-hero\/images\/assistant\/stand-[a-z0-9-]+\/.+\.png|monster-hero\/images\/assistant\/fullbody\/.+\.png|monster-hero\/data\/assistants\.js|tools\/assistant\/life-stand-[a-z-]+\.(py|js|json))$/,
     checks: ['assistant/life-stand-edge-check.js', 'assistant/life-stand-stale-check.js'], why: '全身画から切り出した立ち絵の上・左・右の端で、頭・腕が切れていないか(r1119-122)・全身画を替えたのに立ち絵が古いまま(r1119-153)' },
+  { re: /^(monster-hero\/(images\/home-refresh\/.+|src\/parts\/(21-home-refresh-nav|79-casebook)\.jsx)|tools\/build-asset-manifest\.js)$/,
+    checks: ['image/home-refresh-manifest-check.js'], why: '新しいホームの絵が、公開の印の入・切に合わせて事前ダウンロードの一覧に載るか' },
   // 助手の絵・原本・保管庫・絵を作る道具を触ったら、目録(キャラごとの CATALOG.md)が現行と合っているかを見る(2026-11-23 r1119-124・r1119-128)。
   // 旧版と最新版の取り違えを防ぐ: 絵を替えたのに目録が古い・正本が無い・現行が正本より古い・旧版が元の場所へ戻った、で落ちる
   { re: /^(monster-hero\/images\/assistant\/.+|tools\/art-sources\/assistants\/.+|archive\/old-art\/.+|tools\/image\/assistant-art-(catalog|ledger).*|tools\/assistant\/(art_source|life-fullbody-art|life-expression-sheets|life-stand-from-fullbody|sorashido-umahone-busts)\.py|tools\/assistant\/life-sleep-faces-make\.js)$/,
