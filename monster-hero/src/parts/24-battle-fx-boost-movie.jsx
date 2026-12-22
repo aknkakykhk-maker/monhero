@@ -51,7 +51,7 @@ const battleFxBoostFilmRun = ({ make, T, gap, rate = 1, sound, cover, pull = nul
 });
 const battleFxBoostMoviePlay = (src, { shake = true } = {}) => {
   const M = battleFxBoostMovieOf(src); if (!M || !battleFxBoostMoviePreload(src)) return null;
-  const Film = M.film(), T = Film.T;
+  const Film = M.film(), T = Film.T; BATTLE_FX_BOOST.slim(battleFxBoostFoeSets('AwakenedMoo'));
   return Promise.race([battleFxBoostMovieReady.get(src).wait, new Promise((q) => setTimeout(() => q(false), 2500))]).then((ok) => (!ok || !battleFxBoostMovieOf(src) ? false : battleFxBoostFilmRun({
     make: (cv, w, h) => new Film(cv, w, h, { calm: !shake }), T, gap: BATTLE_FX_BOOST_MOVIE_GAP, cover: [T.eye + 100, T.open - 60], pull: shake ? Film.pull : null,
     sound: (ms) => { const p = Audio_.playSeFileAt(M.sound, { from: ms / 1000 }); return () => p.then((h) => { if (h) h.stop(0.05); }).catch(() => {}); },
@@ -65,7 +65,7 @@ const battleFxBoostBossPlay = async ({ foeId, imgUrl, name, enemyName, speed = 1
   if (!battleFxBoostBossOn(foeId) || !imgUrl) return false;
   const [, show, c1, c2, face, scale] = BATTLE_FX_BOOST_EX.BOSS[foeId], B = BattleFxBoostExFilm.BOSS, rate = BattleFxBoostExFilm.rate(speed), img = new Image(); img.src = imgUrl;
   const ok = await Promise.race([img.decode().then(() => true, () => false), new Promise((q) => setTimeout(() => q(false), 400))]);
-  if (!ok || !battleFxBoostBossOn(foeId)) return false;
+  if (!ok || !battleFxBoostBossOn(foeId)) return false; BATTLE_FX_BOOST.slim(battleFxBoostFoeSets(foeId));
   return battleFxBoostFilmRun({
     make: (cv, w, h) => new BattleFxBoostExFilm(cv, w, h, { boss: true, img, name, tag: enemyName, c1, c2, show, face, scale, calm: !shake }), T: { eye: 0, skip: B.skip, open: B.open, end: B.end }, gap: 40, rate, tipAt: 250, cover: [260, B.open - 60],
     sound: (ms) => { const L = BATTLE_FX_BOOST_SOUNDS.list('BOSS', foeId).filter(([t]) => t >= ms).map(([t, src, g]) => setTimeout(() => { try { Audio_.playSeFileAt(src, { db: 20 * Math.log10(g) }); } catch (e) {} }, (t - ms) / rate)); return () => L.forEach(clearTimeout); },

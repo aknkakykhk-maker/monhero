@@ -2086,14 +2086,18 @@ function MonsterHeroGame() {
   //   ログと数字はコピーの名前。元の子の与ダメの記録(tacticsProLogDamage)には入れない
   const playAiCopyHit = async (h) => {
     setSlotSkill({ slotIndex: h.slotIdx, name: h.skillName, type: h.isUnique ? 'unique' : 'normal', ownerId: h.srcMonsterId, aiCopy: true });
-    setAttackAnim({ slotIndex: h.slotIdx, aiCopy: true, motion: 'default', skillName: h.skillName });
-    if (h.isUnique) Audio_.se.special(); else Audio_.se.attack();
-    await battleWait(450);
-    setAttackAnim(null); setSlotSkill(null);
+    // 強化した技の演出(公開の印が入のときだけ)。コピーのいる場所から出す。待ち時間の合計(450+550)は今までと同じ。収まらない技は null(今までの演出)
+    const copyOf = (h.srcMonsterId ? slots.find((s) => s && s.id === h.srcMonsterId) : slots[h.slotIdx]) || null; // タクティクスのコピーは空いたマスにも立つので元の子で探す。5つの遊びは枠の番号が元の子
+    const boost = copyOf && typeof battleFxBoostPlanOf === 'function' ? battleFxBoostPlanOf({ mon: copyOf, slotIndex: h.slotIdx, attackerSkill: (h.themeOf || h).skillName, unique: !!h.isUnique, total: 1000, copy: true, msOf: battleMs }) : null;
+    setAttackAnim({ slotIndex: h.slotIdx, aiCopy: true, motion: 'default', skillName: h.skillName, ...(boost ? { boost } : {}) });
+    if (boost) battleFxBoostPlaySe(boost, battleMs); else if (h.isUnique) Audio_.se.special(); else Audio_.se.attack();
+    await battleWait(boost ? boost.hit : 450);
+    if (!boost) { setAttackAnim(null); setSlotSkill(null); }
     addPopup(`${h.dmg}`, 'enemy', 'text-sky-200 drop-shadow-[0_0_20px_rgba(125,211,252,0.9)] text-5xl font-black animate-bounce',
       `🤖 ${h.actorName}の ${h.skillName} → 敵に ${h.dmg.toLocaleString()} ダメージ`);
     setEnemy(prev => enemyAfterHit(prev, h.dmg)); // シールド(ETERNAL)があれば先にシールドが受ける
-    await battleWait(550);
+    await battleWait(boost ? boost.rest : 550);
+    if (boost) { setAttackAnim(null); setSlotSkill(null); }
   };
   // カードを使わないターン(「ターンを進める」・緊急回復)のコピーの1手。敵へ当てて、倒したかを返す
   //   返す enemyHp は、敵の番へ渡す「味方の攻撃のあとの敵のライフ」(processTurn の enemyHpAfterOurAttacks と同じ役)
@@ -15682,7 +15686,8 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
         // 強化した敵の攻撃の演出(24-battle-fx-boost-foe.jsx・公開の印が入のときだけ)。見せるために「だれがどうなるか」を先に読む。
         //   ★読むだけで、戦いの状態は変えない。雷纏の抽選だけは、ここで引いた値を下の受ける処理でそのまま使う(引く回数と使い方は同じ)
         let foeDodged = null;
-        const foeBoost = motionEnemyId && Array.isArray(aimedSlots) && aimedSlots.length && typeof battleFxBoostFoePlanOf === 'function' && battleFxBoostFoeOn(motionEnemyId)
+        const foeCopy = EVENT_REPLAY_RELEASE_FLAGS.assistantSorashido&&isAiCopyOut(aiCopyRef.current,turnCount)&&tacticsIntentHitsAiCopy(intent,aiCopyRef.current) ? aiCopyRef.current : null; // AIコピー(5人目)にも当たるか
+        const foeBoost = motionEnemyId && Array.isArray(aimedSlots) && (aimedSlots.length || foeCopy) && typeof battleFxBoostFoePlanOf === 'function' && battleFxBoostFoeOn(motionEnemyId)
           ? (()=>{
             const rolls={}, avoids={}, results=aimedSlots.map(slotIdx=>{ // 「みんなをかばう」では同じ枠が何度も並ぶので、1回ごとに引いて順に使う
               if(forcedReflect) return 'reflect';
@@ -15695,7 +15700,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
               return intent.variant!=='pierce'&&tacticsSlotGuardValue(immediateEffects.guardBySlot||{},slotIdx)>0?'guard':'hit';
             });
             foeDodged=(slotIdx)=>rolls[slotIdx]?.length?rolls[slotIdx].shift()<tacticsExThunderDodgeNow(slotIdx):undefined;
-            return battleFxBoostFoePlanOf({ foeId: motionEnemyId, act: fxSkill, targets: aimedSlots.slice(), results, ms: fxMs, msOf: battleMs, after: movieShown });
+            return battleFxBoostFoePlanOf({ foeId: motionEnemyId, act: fxSkill, targets: foeCopy?[...aimedSlots,'copy']:aimedSlots.slice(), results: foeCopy?[...results,forcedReflect?'reflect':intent.variant!=='pierce'&&(Number(foeCopy.guardNow)||0)>0?'guard':'hit']:results, ms: fxMs, msOf: battleMs, after: movieShown });
           })() : null;
         setEnemyAttackFx({kind: fxKind, skill: fxSkill, targets: Array.isArray(aimedSlots) ? aimedSlots.slice() : [], ms: battleMs(fxMs), ...(movieShown?{afterMovie:true}:{}), ...(foeBoost?{boost:foeBoost}:{})});
         // ★ムービーのあとは溜めも爆発もムービーの音で聞かせ終えている。戻ってからの着弾は短い打撃音だけにする

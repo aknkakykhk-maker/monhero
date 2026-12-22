@@ -43,7 +43,7 @@ const inPage = () => {
   };
 };
 
-async function openBoostBattle({ port, boost = true, viewport = { width: 390, height: 844 }, dpr = 2, hero = 'ライガー', clock = false, soft = true, storage = {}, args = [] } = {}) {
+async function openBoostBattle({ port, boost = true, viewport = { width: 390, height: 844 }, dpr = 2, hero = 'ライガー', clock = false, soft = true, storage = {}, args = [], classic = false } = {}) { // classic = 5つの遊び(クラシック)で開く
   const pw = loadPlaywright(), server = await serve(ROOT, port), browser = await pw.chromium.launch({ executablePath: '/opt/pw-browsers/chromium', args: [...GL, ...args] });
   const ctx = await browser.newContext({ viewport, hasTouch: true, isMobile: true, deviceScaleFactor: dpr }), page = await ctx.newPage(), errors = [];
   page.on('pageerror', (e) => errors.push(String(e)));
@@ -60,16 +60,15 @@ async function openBoostBattle({ port, boost = true, viewport = { width: 390, he
     await page.getByRole('button', { name: 'モンヒロバトル' }).waitFor({ timeout: 30000 });
     await page.waitForTimeout(400);
     await page.getByRole('button', { name: 'モンヒロバトル' }).dispatchEvent('click');
-    await page.locator('[data-battle-system="systemTactics"]').dispatchEvent('click', {}, { timeout: 15000 });
+    await page.locator(`[data-battle-system="${classic ? 'systemClassic' : 'systemTactics'}"]`).dispatchEvent('click', {}, { timeout: 15000 });
     await page.locator('[data-battle-mode]').first().waitFor({ timeout: 15000 });
     const click = (words) => page.waitForFunction((w) => { const b = [...document.querySelectorAll('button')].find((x) => x.textContent.includes(w) && !x.disabled); if (b) b.click(); return !!b; }, words, { timeout: 8000 });
-    await page.evaluate(() => { const L = [...document.querySelectorAll('[data-battle-mode="tacticsPro"]')], b = [...(L[Math.floor(L.length / 2)] || L[0]).querySelectorAll('button')].find((x) => x.textContent.includes('難易度を選ぶ')); b.click(); });
+    if (classic) { await page.waitForTimeout(1400); await click('難易度を選ぶ'); } else await page.evaluate(() => { const L = [...document.querySelectorAll('[data-battle-mode="tacticsPro"]')], b = [...(L[Math.floor(L.length / 2)] || L[0]).querySelectorAll('button')].find((x) => x.textContent.includes('難易度を選ぶ')); b.click(); });
     await click('この難易度で挑戦');
-    await page.waitForSelector('[data-pro-party]', { timeout: 15000 });
-    const err = await pickProParty(page, hero); if (err) throw new Error(err);
+    if (!classic) { await page.waitForSelector('[data-pro-party]', { timeout: 15000 }); const err = await pickProParty(page, hero); if (err) throw new Error(err); } else await page.waitForTimeout(1200);
     for (let i = 0; i < 40; i++) {
       if (await page.evaluate(() => /WAVE 1\/10/.test(document.body.innerText) && !!document.querySelector('[data-battle-stage]'))) break;
-      await page.evaluate(() => { const L = [...document.querySelectorAll('button')].filter((x) => x.offsetParent && !x.disabled), b = L.find((x) => /^(習得する|強化する)$/.test(x.textContent.trim())) || L.find((x) => /新規習得|強化後/.test(x.textContent)) || L.find((x) => /出撃|バトル開始|この編成で|(?:始|はじ)める|^決定$|^確定$/.test(x.textContent.trim())) || L.find((x) => /^(零|近|中|遠)距離/.test(x.textContent.trim())); if (b) b.click(); });
+      await page.evaluate((h) => { const L = [...document.querySelectorAll('button')].filter((x) => x.offsetParent && !x.disabled), b = L.find((x) => /^(習得する|強化する)$/.test(x.textContent.trim())) || L.find((x) => /新規習得|強化後/.test(x.textContent)) || L.find((x) => /出撃|バトル開始|この編成で|(?:始|はじ)める|^決定$|^確定$/.test(x.textContent.trim())) || L.find((x) => /^(零|近|中|遠)距離/.test(x.textContent.trim())) || L.find((x) => /^勇者モンに選ぶ$/.test(x.textContent.trim())) || L.find((x) => x.innerText.replace(/\s+/g, ' ').trim().startsWith(`${h} 総合力`)); if (b) b.click(); }, hero);
       await page.waitForTimeout(400);
     }
     await page.evaluate(inPage);
