@@ -21,6 +21,10 @@
       "pure": true
     },
     {
+      "file": "13-asset-source.jsx",
+      "role": "音源などの読み先(MH_ASSET_NET)。Supabase の置き場 game-assets を先に読み、だめなら GitHub Pages。読み先の切り替えは MH_ASSET_SOURCE.mode の1か所。資料 docs/spec/ASSET_STORAGE.md"
+    },
+    {
       "file": "14-audio.jsx",
       "role": "Audio_(BGM・ジングル・SE・AudioContext の復帰。音の唯一の入口)"
     },
