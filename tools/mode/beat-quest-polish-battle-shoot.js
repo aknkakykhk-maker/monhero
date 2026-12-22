@@ -37,6 +37,7 @@ const INIT = (o) => {
     await page.route(/supabase\.co/, (r) => r.fulfill({ status: 200, contentType: 'application/json', body: '[]' }));
     if (opt('--swap', '')) { const [a, b] = opt('--swap', '').split('='); await page.route(new RegExp(`${a}\\.(jpg|webp)`), (r) => r.fulfill({ status: 200, contentType: b.endsWith('webp') ? 'image/webp' : 'image/jpeg', body: fs.readFileSync(b) })); } // 新しい背景を、本体に入れずに仮にはめる
     await page.addInitScript(INIT, { mode: OLD ? 'off' : MODE });
+    if (opt('--hour', '')) await page.addInitScript((h) => { const f = Date.now, off = (h - (Math.floor(f() / 36e5) + 9) % 24) * 36e5; Date.now = () => f() + off; }, Number(opt('--hour', ''))); // 時刻で画面を染める仕組み(TimeOfDayTint)を、決めた時刻で撮る
     const txt = (p) => page.evaluate((s) => { const rx = new RegExp(s); const x = [...document.querySelectorAll('button')].find((b) => b.offsetParent && rx.test((b.innerText || '').replace(/\s+/g, ' ').trim())); if (!x) return false; x.click(); return true; }, p);
     await page.goto(`http://localhost:${PORT}/monster-hero/index.html`, { waitUntil: 'load', timeout: 90000 });
     await page.getByRole('button', { name: 'TAP TO START' }).click({ force: true, timeout: 90000 });
