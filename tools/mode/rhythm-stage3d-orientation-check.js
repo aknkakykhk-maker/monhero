@@ -68,7 +68,9 @@ async function run(browser, name, viewport, rotate) {
     const at = await page.evaluate(s => rhythmProjectBoundary((s + .5) / 2, RHYTHM_JUDGMENT_LINE_Y.ratio), sub), p = toScreen(g, at, g.line);
     // 絵の上での明るさは、判定線より少し手前の床(押した光が出る所)で見る
     const floor = await page.evaluate(s => rhythmProjectBoundary((s + .5) / 2, .94), sub), f = toScreen(g, floor, .94), clip = { x: Math.max(0, f[0] - 6), y: Math.max(0, f[1] - 6), width: 12, height: 12 };
-    const light = async () => { const b = await page.screenshot({ clip }); return page.evaluate(async u => { const i = new Image(); i.src = u; await i.decode(); const c = document.createElement('canvas'); c.width = i.width; c.height = i.height; const x = c.getContext('2d'); x.drawImage(i, 0, 0); const d = x.getImageData(0, 0, c.width, c.height).data; let s = 0; for (let k = 0; k < d.length; k += 4) s += d[k + 2]; return s / (d.length / 4); }, 'data:image/png;base64,' + b.toString('base64')); };
+    const once = async () => { const b = await page.screenshot({ clip }); return page.evaluate(async u => { const i = new Image(); i.src = u; await i.decode(); const c = document.createElement('canvas'); c.width = i.width; c.height = i.height; const x = c.getContext('2d'); x.drawImage(i, 0, 0); const d = x.getImageData(0, 0, c.width, c.height).data; let s = 0; for (let k = 0; k < d.length; k += 4) s += d[k + 2]; return s / (d.length / 4); }, 'data:image/png;base64,' + b.toString('base64')); };
+    // 曲の光や流れてくるノーツが1枚だけに写ることがあるので、5枚の真ん中どうしを比べる(しきい値は変えない)
+    const light = async () => { const v = []; for (let k = 0; k < 5; k++) v.push(await once()); return v.sort((a, b) => a - b)[2]; };
     const before = await light();
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: p[0], y: p[1], id: 1, radiusX: 1, radiusY: 1 }] }); await page.waitForTimeout(90);
     const lit = await page.evaluate(() => [...document.querySelectorAll('[data-rhythm-sublane-feedback]')].map((e, i) => (e._mhGlowWantPressed || e._mhGlowWantTouch || e.dataset.pressed === 'true') ? i : -1).filter(i => i >= 0));

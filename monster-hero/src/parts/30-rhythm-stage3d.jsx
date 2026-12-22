@@ -565,6 +565,9 @@ const rhythmCreateStage3d=(gl,host)=>{
   const ribbonOf=note=>{
     const epoch=RHYTHM_SCROLL.points;let e=ribbons.get(note);
     if(e&&e.epoch===epoch){e.used=frameId;return e;}
+    // ★入れ物を作る前に、必ず2Dの描き残しを出し切って自分の番にする。作ったあとに open すると、
+    //   残っていた2Dの頂点がこの入れ物へ書き込まれ、その帯がずっと壊れる(大きなおかしな色の面が出る)
+    open();
     if(e)gl.deleteBuffer(e.buf);
     const slide=rhythmNoteIsSlide(note),t0=Number(note.timeMs)||0,t1=rhythmReleaseTargetMs(note),s0=rhythmScrollPos(t0,note.scrollGroup),spans=slide?rhythmSlideSkyCoreSpans(note):[];
     const byTime=rhythmSlideSkyCoreSpansUsable(spans),times=new Set([t0,t1]);
