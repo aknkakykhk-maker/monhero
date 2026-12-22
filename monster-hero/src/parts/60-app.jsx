@@ -4758,8 +4758,8 @@ function MonsterHeroGame() {
   const resendCheckedRef = useRef(false);
   useEffect(() => {
     if (bootPhase !== 'GAME' || gameState !== 'HOME' || !dataLoaded || !onboarded || resendCheckedRef.current) return;
-    resendCheckedRef.current = true;
-    const id = setTimeout(async () => { await resendPendingRankingScores(); refreshRhythmRankingPending(); }, RANKING_RESEND_DELAY_MS);
+    // 済みの印は、送り始めるときに立てる(待つあいだに HOME を離れたら、次に HOME へ来たときに送る)
+    const id = setTimeout(async () => { resendCheckedRef.current = true; await resendPendingRankingScores(); refreshRhythmRankingPending(); }, RANKING_RESEND_DELAY_MS);
     return () => clearTimeout(id);
   }, [bootPhase, gameState, dataLoaded, onboarded]);
   // 送れなかった周のあとは、次に HOME へ戻ったときにもう1度送る(結果の画面の「トップ画面へ戻ったとき」の文のとおり)
@@ -15851,6 +15851,22 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
             // ★枠ごとに「何が起きたか」を控える。合計の数字だけでは、全体攻撃のときに
             //   誰がどれだけ減って、誰が受け止めたのかが分からない
             const slotFx={};
+            // 受けるダメージを、シールド → 根性 の順に受け止める(狙われた子も、分け合った相方も同じ)。返すのは実際に減らす量
+            const absorbHitAt=(at,fd)=>{
+              // ★ミルフィーシールド(ドリーミィのEX): 受けるダメージはシールドから先に減る
+              { const shieldHit=spendTacticsExShield(tacticsExStateRef.current,at,fd,tacticsExLiveRef.current.now);
+                if(shieldHit.absorbed>0){ commitTacticsExState(shieldHit.state); fd=shieldHit.rest;
+                  addPopup(`🛡️ シールド −${shieldHit.absorbed}`,'hero','text-sky-200 font-black text-base drop-shadow-md',undefined,at); } }
+              // ★ウンディーネの「生命の泉」で立ち上がった子の根性: ライフが0になる攻撃を、1回だけライフ1で踏ん張る
+              const konjoUnit=normalizeTacticsUnit(units[at]);
+              if(konjoUnit&&!konjoUnit.downed&&fd>=konjoUnit.hp&&tacticsExKonjoLeftOf(tacticsExStateRef.current,units,at,tacticsExLiveRef.current.now)>0){
+                fd=Math.max(0,konjoUnit.hp-1);
+                commitTacticsExState(spendTacticsExKonjo(tacticsExStateRef.current,units,at,tacticsExLiveRef.current.now));
+                addPopup('💪 根性！ 踏ん張った','hero','text-amber-300 font-black text-lg drop-shadow-md',undefined,at);
+                pushBattleLog(`💪 ${battleActorName(at)}は根性でライフ1で踏ん張った`,'ally');
+              }
+              return fd;
+            };
             targets.forEach(slotIdx=>{
               // ★エイキの「緋桜瞬歩」が効いていて、敵と同じ距離の枠にいるなら、抽選に関係なく完全に回避する
               // ★ハムの「クロスカウンター」: ハムの攻撃のタイミングで出ていたら(与ダメは攻撃時に倍にしてある)、敵の攻撃を回避してカウンターを1つ増やす
@@ -15920,22 +15936,11 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
                   fd=share.mine;
                   if(share.fire){ const k=String(slotIdx), after=kitsunebiOnHit(kyubiRef.current.kitsunebi[k]); writeKyubi('kitsunebi',k,after.next);
                     addPopup(`🦊 狐火の盾！ 被ダメ−${Math.round((1-after.takenMult)*100)}%(残り${after.next.fires})`,'hero','text-blue-200 text-sm font-bold drop-shadow-md',undefined,slotIdx); }
-                  if(share.partner>0){ units=damageTacticsTargets(units,[share.partnerSlot],share.partner); dealt+=share.partner;
-                    const pfx=slotFx[share.partnerSlot]||(slotFx[share.partnerSlot]={}); pfx.dmg=(pfx.dmg||0)+share.partner;
+                  if(share.partner>0){ const pd=absorbHitAt(share.partnerSlot,share.partner); units=damageTacticsTargets(units,[share.partnerSlot],pd); dealt+=pd;
+                    const pfx=slotFx[share.partnerSlot]||(slotFx[share.partnerSlot]={}); pfx.dmg=(pfx.dmg||0)+pd;
                     addPopup('🎐 分け合った','hero','text-sky-200 text-sm font-bold drop-shadow-md',undefined,share.partnerSlot);
                     pushBattleLog(`🎐 ${battleActorName(share.partnerSlot)}がダメージを半分引き受けた`,'ally'); } }
-                // ★ミルフィーシールド(ドリーミィのEX): 受けるダメージはシールドから先に減る
-                { const shieldHit=spendTacticsExShield(tacticsExStateRef.current,slotIdx,fd,tacticsExLiveRef.current.now);
-                  if(shieldHit.absorbed>0){ commitTacticsExState(shieldHit.state); fd=shieldHit.rest;
-                    addPopup(`🛡️ シールド −${shieldHit.absorbed}`,'hero','text-sky-200 font-black text-base drop-shadow-md',undefined,slotIdx); } }
-                // ★ウンディーネの「生命の泉」で立ち上がった子の根性: ライフが0になる攻撃を、1回だけライフ1で踏ん張る
-                const konjoUnit=normalizeTacticsUnit(units[slotIdx]);
-                if(konjoUnit&&!konjoUnit.downed&&fd>=konjoUnit.hp&&tacticsExKonjoLeftOf(tacticsExStateRef.current,units,slotIdx,tacticsExLiveRef.current.now)>0){
-                  fd=Math.max(0,konjoUnit.hp-1);
-                  commitTacticsExState(spendTacticsExKonjo(tacticsExStateRef.current,units,slotIdx,tacticsExLiveRef.current.now));
-                  addPopup('💪 根性！ 踏ん張った','hero','text-amber-300 font-black text-lg drop-shadow-md',undefined,slotIdx);
-                  pushBattleLog(`💪 ${battleActorName(slotIdx)}は根性でライフ1で踏ん張った`,'ally');
-                }
+                fd=absorbHitAt(slotIdx,fd);
                 units=damageTacticsTargets(units,[slotIdx],fd); dealt+=fd;
                 fx.dmg=(fx.dmg||0)+fd;
                 // ★オボロゲソウの「おぼろ返し」: 受けたダメージの一部を、その子のライフ・ガッツへすぐ戻す(倒れた子には戻さない)
@@ -17577,6 +17582,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
     const executedIntent=enemyIntent;
     // distLocked: このターン距離撃を撃ったか。敵の移動は距離撃で上書きされるため、行動しなかった扱いにする
     await handleEnemyTurn(finalActionType,{invincible:immediateInvincible,invincibleBy:immediateInvincibleBy,stun:immediateStun,guardFlat:currentTurnGuardFlat,guardMult:currentTurnGuardMult,guardBySlot,distLocked:forcedMoveTarget!=null,forcedMoveTarget,iceLockRefreshed:activatedIceLockThisTurn,takenMult:immediateTakenMult,takenMultBySlot:immediateTakenMultBySlot,boostEvade:boostEvadeThisTurn,boostEvadeBySlot},executedIntent,hpBeforeEnemyAttack,enemyHpAfterOurAttacks);
+    stunnedThisTurnRef.current=false; // このターンのスタンは敵の番で終わり。次のターンの予定に残さない
     // きゅうこの譜面: 引き受けは使ったターンだけ。ダメージダウンは敵の番を1回過ぎるごとに1ターン減る(使ったターンも1と数える)
     kyukoRedirectRef.current=null;
     if(!timeStoppedTurn) writePermaBuffs(p=>p.kyukoCutTurns>0?({...p,kyukoCutTurns:Math.max(0,p.kyukoCutTurns-1)}):p);
@@ -18444,7 +18450,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
     if (w === 1) { battleLogStore.clear(); battleLogSeqRef.current = 0; }
     pushBattleLog(isRaidJackMode(runMode)?`── ${battleModeInfo(runMode).short}：${newEnemy.name} ──`:`── WAVE ${w}：${newEnemy.name} ──`, 'turn');
     // 敵を倒したターンの逢瀬(オリヒメ)をここで数え、動きの記録を空にする。霊魂(キュービ・オリヒメ)は一時的な効果なのでWAVEの始めに消す
-    settleOrihimeOuse(); resetReikon();
+    settleOrihimeOuse(); resetReikon(); stunnedThisTurnRef.current=false;
     setTurnCount(1); setSelectedCards([]); setDiscardCards([]); setLastActionSlot(null); setCardAssignments({}); setPendingCard(null); setCurrentWaveDamage(0); setWaveDistDamage([0,0,0,0]); resetKusabi(); resetDreamPain(); clearKyubiKageroWait(); setWaveBuffs({}); resetFateWheel(); resetEnemyConfuse(); // WAVE毎リセットのバフ・デバフ(waveEnemyAtkDebuff/chuuniDmgCutUses/enemyTakenDmgBonus等)を全てクリア
     // きゅうこの譜面の被ダメ減・引き受けは WAVE をまたいで持ち越さない(2026-11-01 社長の決め。使ったターンに敵を倒すと、
     //   敵の番の前で処理が終わって残りターンが減らず、次の WAVE へそのまま残っていた)
