@@ -90,8 +90,12 @@ const VIEWS = [{ name: '縦', land: false, rot: 0 }, { name: '横', land: true, 
         const out = [];
         for (const [name, sel] of list) {
           const el = document.querySelector(sel); if (!el) { out.push(`${name}: 無い`); continue; }
-          const q = el.getBoundingClientRect(), t = document.elementFromPoint(q.left + q.width / 2, q.top + q.height / 2);
-          if (!(t && (t === el || el.contains(t)))) out.push(`${name}: 上に ${t ? `${t.tagName}.${String(t.className).slice(0, 30)}` : '何も無い'}`);
+          const q = el.getBoundingClientRect();
+          // 真ん中だけだと、半分隠れていても通ってしまう(2026-12-22 に切り欠きのある機種で「＋」が見本に半分隠れていた)。四隅の内側も見る
+          for (const [fx, fy, at] of [[.5, .5, '真ん中'], [.2, .25, '左上'], [.8, .25, '右上'], [.2, .75, '左下'], [.8, .75, '右下']]) {
+            const t = document.elementFromPoint(q.left + q.width * fx, q.top + q.height * fy);
+            if (!(t && (t === el || el.contains(t)))) { out.push(`${name}の${at}: 上に ${t ? `${t.tagName}.${String(t.className).slice(0, 30)}` : '何も無い'}`); break; }
+          }
           if (min && Math.min(q.width, q.height) < min - .5) out.push(`${name}: ${Math.round(q.width)}×${Math.round(q.height)}px`);
         }
         const b = document.querySelector('main[data-rbto] .rbto-back').getBoundingClientRect();
@@ -106,7 +110,7 @@ const VIEWS = [{ name: '縦', land: false, rot: 0 }, { name: '横', land: true, 
       // ② 最初の画面
       const stones = await page.evaluate(() => [...document.querySelectorAll('[data-rbto-stone]')].map((b) => b.dataset.rbtoStone));
       check(`[${tag}] 石は8つ`, stones.length === 8, stones.join(','));
-      const top = await reach([...BACK, ...stones.map((id) => [`石 ${id}`, `[data-rbto-stone="${id}"]`]), ['−', '[data-rbto-minus]'], ['＋', '[data-rbto-plus]'], ['数字', '.rbto-value'], ['くわしい設定', '[data-rbto-more]']], 42);
+      const top = await reach([...BACK, ...stones.map((id) => [`石 ${id}`, `[data-rbto-stone="${id}"]`]), ['−', '[data-rbto-minus]'], ['＋', '[data-rbto-plus]'], ['数字', '.rbto-value'], ['くわしい設定', '[data-rbto-more]'], ['見本', '.rbto-cover']], 42);
       check(`[${tag}・最初の画面] 全部押せる`, top.length === 0, top.join(' / ')); await shot('最初');
       // ⑤ 見本が動いている
       let live = false; for (let i = 0; i < 40 && !live; i++) { live = await page.evaluate(() => !!document.querySelector('.rbto-live [data-rhythm-tap-test]') && !!(window.__mhTestHooks && window.__mhTestHooks.rhythmSongMs && window.__mhTestHooks.rhythmSongMs() > 0)); if (!live) await wait(250); }

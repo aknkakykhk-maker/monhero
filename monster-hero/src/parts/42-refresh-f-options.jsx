@@ -125,18 +125,20 @@ const RefreshBeatOptions = ({ draft, setDraft, setMessage, collectRows, rowSink,
   // 「戻しました」「保存しました」の知らせは、少し出して消す(下の行を隠し続けない)
   useEffect(() => { if (!message) return undefined; const timer = setTimeout(() => setMessage(''), 2400); return () => clearTimeout(timer); }, [message]);
   const change = (key, next) => { setDraft((cur) => normalizeRhythmSettings({ ...cur, [key]: next })); setMessage(''); };
-  // 画面の大きさ(縦横ボタンで回している時も、回す前の大きさで測れる offset を使う)
-  const [size, setSize] = useState({ w: 390, h: 844 });
+  // 画面の大きさと、真ん中に実際に空いている場所を測る(縦横ボタンで回している時も、回す前の大きさで測れる offset を使う)。
+  // 切り欠き・ホームバーの余白で空く場所が変わるので、決め打ちの引き算はしない(重なって押せなくなるのを防ぐ)
+  const midRef = useRef(null), [size, setSize] = useState({ w: 390, h: 844, mw: 390, mh: 540 }), [topRoom, setTopRoom] = useState(null);
   React.useLayoutEffect(() => {
-    const el = rootRef.current; if (!el) return undefined;
-    const see = () => setSize((s) => (s.w === el.offsetWidth && s.h === el.offsetHeight ? s : { w: el.offsetWidth, h: el.offsetHeight }));
+    const el = rootRef.current, mid = midRef.current; if (!el || !mid) return undefined;
+    const see = () => setSize((s) => { const n = { w: el.offsetWidth, h: el.offsetHeight, mw: mid.offsetWidth, mh: mid.offsetHeight }; return Object.keys(n).every((k) => n[k] === s[k]) ? s : n; });
     see(); if (typeof ResizeObserver !== 'function') return undefined;
-    const ro = new ResizeObserver(see); ro.observe(el); return () => ro.disconnect();
+    const ro = new ResizeObserver(see); ro.observe(el); ro.observe(mid); return () => ro.disconnect();
   }, []);
   const wide = size.w > size.h, low = !wide && size.h < 660, top = page === 'top';
-  // 見本の置き場所。縦: 上の題と下の石のあいだ / 横: 左の欄。棚の中では、縦は下の方(叩く線のまわり)だけを帯に出す
-  const room = wide ? (top ? { w: size.w - 244 - 160, h: size.h - 124 } : { w: size.w * 0.44 - 24, h: size.h - 74 }) : top ? { w: size.w - (low ? 134 : 158), h: size.h - (low ? 286 : 330) } : { w: size.w, h: size.h };
-  const scale = Math.max(0.2, Math.min(1, wide || top ? Math.min(room.w / size.w, room.h / size.h) : Math.min((size.w - (low ? 134 : 158)) / size.w, (size.h - (low ? 286 : 330)) / size.h)));
+  // 見本の置き場所。縦: 上の題と下の石のあいだ / 横: 左の欄。縦の棚の中では、最初の画面と同じ大きさのまま、見たい所だけを帯に出す
+  const room = { w: size.mw - (top ? 2 * (low ? 54 : 62) + 34 : 24), h: size.mh - 26 };
+  React.useLayoutEffect(() => { if (top || wide) setTopRoom((r) => (r && r.w === room.w && r.h === room.h ? r : room)); }, [top, wide, room.w, room.h]);
+  const use = !wide && !top && topRoom ? topRoom : room, scale = Math.max(0.16, Math.min(1, use.w / size.w, use.h / size.h));
   const strip = !wide && !top ? Math.round(size.h * (low ? 0.24 : 0.28)) : 0, tall = Math.round(size.h * scale);
   const focus = RBTO_FOCUS.top.includes(openRow) ? 0 : RBTO_FOCUS.mid.includes(openRow) ? strip * 0.5 - tall * 0.42 : strip * 0.8 - tall * (1 - Number(draft.judgmentLineHeight) / 100);
 
@@ -205,7 +207,7 @@ const RefreshBeatOptions = ({ draft, setDraft, setMessage, collectRows, rowSink,
     <header><button type="button" aria-label="戻る" onClick={back} className="rbto-back">戻る</button><h2>{pageTitle}</h2>
       {onBig && top && <button type="button" data-rhythm-option-preview-open onClick={onBig} aria-label="いまの設定で演奏画面を大きく見る" className="rbto-chip">大きく見る</button>}</header>
     {top && <div className="rbto-title"><p><b>{item.title}</b><small>{jaWrap(item.hint)}</small></p><button type="button" className="rbto-value" aria-expanded={sheet} aria-label={`${item.title} ${textOf(item)}。押すと細かく変えられる`} onClick={() => setSheet((v) => !v)}>{textOf(item)}</button></div>}
-    <div className="rbto-mid">
+    <div ref={midRef} className="rbto-mid">
       {top && <RbtoHold label={`${item.title}を下げる`} disabled={edge[0]} onStep={(big) => nudge(-1, big)} className="rbto-pm" data-rbto-minus="">−</RbtoHold>}
       {live}
       {top && <RbtoHold label={`${item.title}を上げる`} disabled={edge[1]} onStep={(big) => nudge(1, big)} className="rbto-pm" data-rbto-plus="">＋</RbtoHold>}
@@ -231,20 +233,20 @@ const RefreshBeatOptions = ({ draft, setDraft, setMessage, collectRows, rowSink,
 
 // 見た目(42-refresh-f.jsx の ensureRefreshBeatCss が、ビートの画面を初めて開いた時に1回だけ入れる)
 const refreshBeatOptionsCss = () => { const O = `${RFB_H} main[data-rbto]`, W = `${RFB_H} main[data-rbto][data-wide]`, BAND = rfbStone('#352a63', 40, 10, '#ffffff14,#0000 40%,#0006'); return `
-${O}{position:relative;display:flex;flex:1 1 auto;flex-direction:column;min-height:0;box-sizing:border-box;overflow:hidden;padding:var(--mh-sa-top,0px) var(--mh-sa-right,0px) 0 var(--mh-sa-left,0px);color:#f6f0ff;background:${RFB_ST} 0 0/240px,#2a2152}
+${O}{position:relative;display:flex;flex:1 1 auto;flex-direction:column;min-height:0;box-sizing:border-box;overflow:hidden;padding:0 var(--mh-sa-right,0px) 0 var(--mh-sa-left,0px);color:#f6f0ff;background:${RFB_ST} 0 0/240px,#2a2152}
 ${O} button{font-family:inherit;font-weight:900;-webkit-tap-highlight-color:transparent}
 /* 頭 */
-${O}>header{z-index:3;flex:none;display:flex;align-items:center;gap:10px;min-height:52px;padding:4px 12px;box-sizing:border-box;background:${BAND};border-bottom:3px solid #e0ad45;box-shadow:0 1px 0 #6b430f,0 4px 8px #0008}
+${O}>header{z-index:3;flex:none;display:flex;align-items:center;gap:10px;min-height:calc(52px + var(--mh-sa-top,0px));margin:0 calc(var(--mh-sa-right,0px)*-1) 0 calc(var(--mh-sa-left,0px)*-1);padding:calc(4px + var(--mh-sa-top,0px)) calc(12px + var(--mh-sa-right,0px)) 4px calc(12px + var(--mh-sa-left,0px));box-sizing:border-box;background:${BAND};border-bottom:3px solid #e0ad45;box-shadow:0 1px 0 #6b430f,0 4px 8px #0008}
 ${O}>header>h2{flex:1;min-width:0;margin:0;font-size:20px;font-weight:900;letter-spacing:.04em;${RFB_CARVE}}
 ${rfbOf(`${O} `, ['.rbto-back', '.rbto-chip', '.rbto-sheethead>button', '.rbto-q'])}{min-height:44px;min-width:44px;padding:0 13px 3px;font-size:13px;${RFB_IRON}}${O} .rbto-back{display:flex;align-items:center;gap:6px}${O} .rbto-back::before{${rfbMark('back', 15)}}
 /* いま変える物の名前と値 */
 ${O}>.rbto-title{flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 18px 2px}${O}>.rbto-title>p{min-width:0;margin:0}${O}>.rbto-title b{display:block;font-size:18px;line-height:1.25;${RFB_CARVE}}${O}>.rbto-title small{display:block;font-size:12px;font-weight:700;line-height:1.35;color:#c9bdf0}
 ${O} .rbto-value{flex:none;min-width:86px;min-height:46px;padding:0 12px 4px;border:0;color:#ffe09a;font-size:27px;line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap;background:${RFB_INSET};box-shadow:inset 0 0 0 1px #8b6a2b,inset 0 -3px 0 #8b6a2b;clip-path:${rfbCut(7)}}
 /* 真ん中: 見本と、両わきの大きいボタン */
-${O}>.rbto-mid{flex:1 1 auto;display:flex;align-items:center;justify-content:center;gap:9px;min-height:0;padding:6px 6px}
+${O}>.rbto-mid{flex:1 1 0;overflow:hidden;display:flex;align-items:center;justify-content:center;gap:9px;min-height:0;padding:6px 6px}
 ${O} .rbto-frame{position:relative;flex:none;overflow:hidden;background:#05030c;box-shadow:0 0 0 2px #05030c,0 0 0 5px #c08d33,0 0 0 6px #f4d27c,0 8px 16px #000a}${O} .rbto-hold{position:absolute}
 ${O} .rbto-live{position:absolute;left:0;top:0;display:flex;flex-direction:column;overflow:hidden;transform-origin:0 0;contain:layout paint size;--mh-sa-top:0px;--mh-sa-bottom:0px;--mh-sa-left:0px;--mh-sa-right:0px}${O} .rbto-poster{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.75}${O} .rbto-live>main{position:relative;z-index:1}
-${O} .rbto-cover{position:absolute;inset:0;z-index:99999}${O} .rbto-live [data-rhythm-option-preview-panel]{display:none!important}
+${O} .rbto-cover{position:absolute;inset:0;z-index:99999}${O} .rbto-live [data-rhythm-option-preview-panel]{display:none!important}${O} .rbto-live [data-rhythm-loading]{visibility:hidden}
 ${O} .rbto-pm{flex:none;display:grid;place-items:center;width:62px;height:118px;padding:0 0 4px;color:#fff2c9;font-size:38px;line-height:1;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;text-shadow:0 2px 2px #000a;${rfbPlate('#6d5cba', 150, 40, 'gold')}}
 ${rfbOf(`${O} `, ['.rbto-pm:active', '.rbto-stones>button:active', '.rbto-more:active', '.rbto-save:active', '.rbto-back:active', '.rbto-chip:active'])}{filter:brightness(.86);transform:translateY(2px)!important}${O} .rbto-pm:disabled{filter:grayscale(.8) brightness(.55)}
 /* 8つの石 */
@@ -277,9 +279,9 @@ ${O}>.rbto-sheet{position:absolute;left:0;right:0;bottom:0;z-index:5;display:fle
 ${O} .rbto-sheethead{flex:none;display:flex;align-items:center;justify-content:space-between;padding:8px 14px}${O} .rbto-sheethead>b{font-size:18px;${RFB_CARVE}}${O} .rbto-sheetbody{min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:2px 14px calc(16px + var(--mh-sa-bottom,0px))}${O} .rbto-sheetbody section{margin-bottom:12px}${O} .rbto-sheetbody h3{margin:0 0 6px;font-size:14px;font-weight:900;color:#ffe09a}
 ${O} [data-rhythm-line-position]{display:flex;flex-direction:column;gap:10px}${O} [data-rhythm-line-position-side]{order:2}
 /* 背の低い縦(320×568) */
-${O}[data-low]>header{min-height:48px}${O}[data-low]>.rbto-title{padding:5px 14px 0}${O}[data-low]>.rbto-title b{font-size:16px}${O}[data-low]>.rbto-title small{font-size:11px}${O}[data-low] .rbto-value{min-height:42px;font-size:23px}${O}[data-low] .rbto-pm{width:54px;height:92px}${O}[data-low]>.rbto-stones{gap:5px;padding:5px 8px 7px}${O}[data-low]>.rbto-stones>button{min-height:47px}${O}[data-low]>.rbto-stones small{font-size:11px}${O}[data-low]>.rbto-stones b{font-size:14px}${O}[data-low]>footer{padding-top:6px}${O}[data-low]>footer button{min-height:46px;font-size:15px}
+${O}[data-low]>header{min-height:calc(48px + var(--mh-sa-top,0px))}${O}[data-low]>.rbto-title{padding:5px 14px 0}${O}[data-low]>.rbto-title b{font-size:16px}${O}[data-low]>.rbto-title small{font-size:11px}${O}[data-low] .rbto-value{min-height:42px;font-size:23px}${O}[data-low] .rbto-pm{width:54px;height:92px}${O}[data-low]>.rbto-stones{gap:5px;padding:5px 8px 7px}${O}[data-low]>.rbto-stones>button{min-height:47px}${O}[data-low]>.rbto-stones small{font-size:11px}${O}[data-low]>.rbto-stones b{font-size:14px}${O}[data-low]>footer{padding-top:6px}${O}[data-low]>footer button{min-height:46px;font-size:15px}
 /* 横(縦横ボタンで回した時も) */
-${W}{display:grid;grid-template-columns:minmax(0,1fr) 244px;grid-template-rows:auto auto minmax(0,1fr) auto}${W}>header{grid-area:1/1/2/3;min-height:46px;padding-block:1px}${W}>.rbto-title{grid-area:2/1/3/2;justify-content:center;gap:34px;padding:5px 18px 0}${W} .rbto-value{min-height:42px}
+${W}{display:grid;grid-template-columns:minmax(0,1fr) 244px;grid-template-rows:auto auto minmax(0,1fr) auto}${W}>header{grid-area:1/1/2/3;min-height:calc(46px + var(--mh-sa-top,0px));padding-top:calc(1px + var(--mh-sa-top,0px));padding-bottom:1px}${W}>.rbto-title{grid-area:2/1/3/2;justify-content:center;gap:34px;padding:5px 18px 0}${W} .rbto-value{min-height:42px}
 ${W}>.rbto-mid{grid-area:3/1/5/2;padding:4px 8px 8px}${W}>.rbto-stones{grid-area:2/2/4/3;grid-template-columns:repeat(2,minmax(0,1fr));align-content:stretch;padding:8px 12px 6px 4px}${W}>.rbto-stones>button{min-height:44px}${W}>footer{grid-area:4/2/5/3;padding:4px 12px calc(7px + var(--mh-sa-bottom,0px)) 4px;border-top:0;box-shadow:none;background:none}${W}>footer button{min-height:46px;font-size:14px}
 ${W}:not([data-rbto=top]){grid-template-columns:44% minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto}${W}:not([data-rbto=top])>.rbto-mid{grid-area:2/1/4/2}${W}>.rbto-list{grid-area:2/2/3/3}${W}:not([data-rbto=top])>footer{grid-area:3/2/4/3;padding-left:10px}
 ${W}>.rbto-sheet{left:auto;top:0;width:min(340px,46%);max-height:none;border-top:0;border-left:3px solid #e0ad45}
