@@ -35,12 +35,20 @@ const assistantLifePlaceFxGarden = (aid) => {
   }
   return n && amgSave({ ...st, mons: { ...st.mons, [aid]: mons } }) !== false ? n : 0;
 };
-// 図書室: 1体の、いちばん低い技の熟練を上げる。{ nick, tech } か null
-const assistantLifePlaceFxLibrary = (aid, now) => {
+// 育成の値(6能力・ストレス)がもう作られているか
+const assistantLifePlaceFxHasEntry = (aid, row) => !!(row && AMG_STORE.loaded && (AMG_STORE.state.mons[aid] || {})[amgMonKey(row.slot, row.monster)]);
+// 図書室で伸びる1体(きょう修行したマスモン・いなければ先頭)
+const assistantLifePlaceFxReader = (aid, now) => {
   if (typeof amgtOn !== 'function' || !amgtOn() || !AMGT_STORE.loaded) return null;
   const last = typeof amgcLastShugyo === 'function' ? amgcLastShugyo(aid, now) : null;
-  const row = (last && last.today ? last.row : null) || assistantLifePlaceFxRows(aid).slice().sort((a, b) => a.slot - b.slot)[0];
-  if (!row || (typeof amgbLifeOver === 'function' && amgbLifeOver(aid, row))) return null;
+  return (last && last.today ? last.row : null) || assistantLifePlaceFxRows(aid).slice().sort((a, b) => a.slot - b.slot)[0] || null;
+};
+// その場所で効き目を起こせるか。育成の値がまだ無いマスモンに修行の入れ物を作ると、熟練が Lv1 と同じ低い値で決まってしまうので、値ができるまで何もしない
+const assistantLifePlaceFxReady = (aid, place, now) => (place === 'garden' ? assistantLifePlaceFxRows(aid).some(row => assistantLifePlaceFxHasEntry(aid, row)) : assistantLifePlaceFxHasEntry(aid, assistantLifePlaceFxReader(aid, now)));
+// 図書室: 1体の、いちばん低い技の熟練を上げる。{ nick, tech } か null
+const assistantLifePlaceFxLibrary = (aid, now) => {
+  const row = assistantLifePlaceFxReader(aid, now);
+  if (!assistantLifePlaceFxHasEntry(aid, row) || (typeof amgbLifeOver === 'function' && amgbLifeOver(aid, row))) return null;
   const { next, me } = amgtEnsure(AMGT_STORE.state, aid, row, typeof amgEntryOf === 'function' ? amgEntryOf(aid, row) : null);
   const tid = me.learn.slice().sort((a, b) => (me.m[a] || 0) - (me.m[b] || 0) || a.localeCompare(b))[0];
   if (!tid || (me.m[tid] || 0) >= 100) return null;
@@ -55,11 +63,14 @@ const assistantLifePlaceFxOnSlot = async (life, slot, now = Date.now()) => {
   if (!who.length) return null;
   await Promise.all([ASSISTANT_LIFE_PLACE_FX_STORE.load(), AMG_STORE.load(), ASSISTANT_MASMON_STORE.load(), typeof AMGT_STORE !== 'undefined' ? AMGT_STORE.load() : null, typeof AMGB_STORE !== 'undefined' && typeof amgbOn === 'function' && amgbOn() ? AMGB_STORE.load() : null]);
   const day = typeof assistantLifeDayKey === 'function' ? assistantLifeDayKey(now) : '';
+  // 育成の値がまだ無い助手だけ、先に作る(もうある助手の育成はここで進めない)。待つのはここまで。下の印と効き目は一続きで動かす
+  for (const id of who) if (!assistantLifePlaceFxReady(id, at[id], now) && typeof amgTick === 'function') { try { await amgTick(id, now); } catch (_) {} }
   const played = [], read = [];
   for (const id of who) {
     const cur = ASSISTANT_LIFE_PLACE_FX_STORE.state.day === day ? ASSISTANT_LIFE_PLACE_FX_STORE.state : { v: 1, day, s: {} };
     const mine = cur.s[id] || { garden: [], library: [] }; const place = at[id];
     if (mine[place].includes(slot.abs) || mine[place].length >= ASSISTANT_LIFE_PLACE_FX.perDay) continue;
+    if (!assistantLifePlaceFxReady(id, place, now)) continue; // 値がまだ無い → 回も数えない
     // 先に回の印を付ける(同じ回で二重に効かせない)
     ASSISTANT_LIFE_PLACE_FX_STORE.save({ ...cur, s: { ...cur.s, [id]: { ...mine, [place]: [...mine[place], slot.abs] } } });
     if (place === 'garden') { if (assistantLifePlaceFxGarden(id)) played.push(id); }

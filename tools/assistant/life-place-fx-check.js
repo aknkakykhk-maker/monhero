@@ -68,6 +68,15 @@ const go = (T, place, abs, now = NOW, ids = ['kiki']) => T.assistantLifePlaceFxO
     for (const id of learn) m2[id] = 100; await go(T, 'library', 220, NOW + 86400000);
     check('② 熟練は100で止まる', learn.every(id => T.AMGT_STORE.state.mons.kiki['1:Golem'].m[id] === 100) && diary.length === 2);
   }
+  { // ⑦ 育成の値がまだ無いマスモン(ミハリ2の指摘): 先に値を作ってから効かせる。作れなければ修行の入れ物も回の印も作らない
+    const full = make(); await seedGrow(full.T, [0, 0]); await go(full.T, 'library', 400); const want = JSON.stringify(full.T.AMGT_STORE.state.mons.kiki['1:Golem'].m);
+    const late = make(); await go(late.T, 'library', 400); const got = late.T.AMGT_STORE.state.mons.kiki;
+    check('⑦ 値が無いときは先に作り、熟練は Lv どおりの初めの値から', !!got && JSON.stringify(got['1:Golem'].m) === want, `${got && JSON.stringify(got['1:Golem'].m)} / ${want}`);
+    for (const place of ['library', 'garden']) { const no = make(); no.ctx.ASSISTANT_MASMON_STORE.state.seed = ''; await go(no.T, place, 400);
+      check(`⑦ 値を作れないときは何も書かない・回も数えない(${place})`, !no.T.AMGT_STORE.state.mons.kiki && !no.saved.mh_assistant_life_place_fx_v1); }
+    const has = make(); await seedGrow(has.T, [40, 40]); let ticks = 0; has.ctx.__tick = () => { ticks++; }; vm.runInContext('const __t = amgCatchUp; AMG_STORE.set = ((f) => function (n) { __tick(); return f.call(this, n); })(AMG_STORE.set);', has.ctx); await go(has.T, 'garden', 401);
+    check('⑦ 値があるときは、ストレスを書く1回だけ(育成を余分に進めない)', ticks === 1, String(ticks));
+    const both = make(); await seedGrow(both.T, [40, 40]); await Promise.all([go(both.T, 'garden', 402), go(both.T, 'garden', 402)]); check('⑦ 同時に2回呼ばれても1回だけ', strOf(both.T) === '35,35', strOf(both.T)); }
   {
     const { T, writes } = make({ on: false }); await seedGrow(T, [40, 40]); await go(T, 'garden', 300); check('⑤ 印が偽なら何もしない', strOf(T) === '40,40' && !writes.length);
     const o = make(); await seedGrow(o.T, [40, 40]); await go(o.T, 'cafe', 300); check('② ほかの場所では何も起きない', strOf(o.T) === '40,40' && !o.writes.length);
