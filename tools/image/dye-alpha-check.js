@@ -63,7 +63,7 @@ check('見本の丸も濃さを外して色を出す',
 // --- 画面側 ---
 const has = (t) => source.includes(t);
 check('染色画面に濃さのつまみがある', /min=\{MASU_COLOR_ALPHA_MIN\} max=\{MASU_COLOR_ALPHA_MAX\}/.test(source));
-check('つまみは色を選んでいる部位にだけ出す', /\{colors\[idx\]&&<div className="mt-1\.5 flex items-center gap-2">/.test(source));
+check('つまみは色を選んでいる部位にだけ出す', /\{colors\[idx\]&&colors\[idx\]!==MASU_COLOR_KEEP&&<div className="mt-1\.5 flex items-center gap-2">/.test(source));
 check('つまみが色idへ濃さを書き戻す', /onChange\(idx,withColorAlpha\(colors\[idx\],e\.target\.value\)\)/.test(source));
 check('色を選び直しても濃さを引き継ぐ', /onChange\(idx,withColorAlpha\(colorId,colorAlphaOf\(colors\[idx\]\)\)\)/.test(source));
 check('カスタム色を作り直しても濃さを引き継ぐ', /withColorAlpha\(_encodeCustomColorId\(h, s, v\), colorAlphaOf\(next\[idx\]\)\)/.test(source));
@@ -77,7 +77,7 @@ check('絵のキャッシュキーも濃さを外してから作る',
   /const getRecoloredImage = \(imgUrl, rawColorId, baseId, regionIdx\) => \{\s*\n(?:\s*\/\/[^\n]*\n)*\s*const colorId = splitColorAlpha\(rawColorId\)\.base;/.test(source));
 // 保存時に濃さを落とさないこと
 check('染色もどきを使ったときに濃さごと保存する',
-  /const cleaned = \(colors \|\| \[\]\)\.map\(c => \(c && _resolveColorTarget\(c\)\) \? c : null\);/.test(source));
+  /const cleaned = \(colors \|\| \[\]\)\.map\(c => \(c && \(c === MASU_COLOR_KEEP \|\| _resolveColorTarget\(c\)\)\) \? c : null\);/.test(source));
 
 // --- ヘルプ ---
 const help = fs.readFileSync('monster-hero/data/help.js', 'utf8');

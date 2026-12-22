@@ -86,6 +86,15 @@ def comp(lab,mx):
             for y,x in c:O[y,x]=q
 for lab,mx in((0,60),(2,60),(3,40),(4,60),(7,40),(6,14)):comp(lab,mx)
 print({i:int((O==i).sum()) for i in range(-1,8)})
+# 部位の境のざらつきをならす(ゲームは768pxへ縮めて読むので、1〜2画素の点や段は別の部位の点になって出る)。金の細い線は残す
+O[P([(468,516),(558,516),(570,572),(512,612),(454,572)])&(O==4)]=3;O[(yy>1105)&(O==4)]=5
+for _ in range(6):
+    im=Image.fromarray(np.where(O<0,O+20,O).astype(np.uint8)).filter(ImageFilter.ModeFilter(5));q=np.array(im).astype(int);q[q>=17]-=20
+    t=op&(q>=0)&(O>=0)&(O!=6);O[t]=q[t]
+# 金の線のとぎれとぎざぎざは、3×3でだけならす
+for _ in range(8):
+    im=Image.fromarray(np.where(O==6,255,0).astype(np.uint8)).filter(ImageFilter.ModeFilter(3));g=np.array(im)>127;lost=(O==6)&~g;q=np.array(Image.fromarray(np.where((O<0)|lost,99,O).astype(np.uint8)).filter(ImageFilter.ModeFilter(5)));t=lost&(q<8);O[t]=q[t];O[g&(O>=0)&(O!=1)]=6
+for lab,mx in((0,120),(2,120),(3,90),(4,120),(5,60),(7,120),(6,110)):comp(lab,mx)
 C=[(255,0,0),(0,255,0),(0,0,255),(255,255,0),(255,0,255),(0,255,255),(255,128,0),(0,128,255)]
 o=np.zeros((H,W,4),np.uint8)
 for i,c in enumerate(C):o[O==i]=c+(255,)

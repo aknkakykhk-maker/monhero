@@ -31,7 +31,7 @@ const MASU_COLOR_TARGET = {
   purple: { h: 265, s: 0.65, vMin: 0.3, vMax: 0.9 },
   magenta: { h: 300, s: 0.65, vMin: 0.35, vMax: 0.95 },
   pink: { h: 330, s: 0.65, vMin: 0.4, vMax: 0.98 },
-  black: { h: 0, s: 0, vMin: 0.06, vMax: 0.32 },
+  black: { h: 0, s: 0, vMin: 0.03, vMax: 0.2 }, // 2026-12-22 社長「もっと黒くする」(前は 0.06〜0.32 で濃い灰色だった)
   white: { h: 0, s: 0, vMin: 0.78, vMax: 1.0 },
   gray: { h: 0, s: 0, vMin: 0.5, vMax: 0.82 },
 };
@@ -1237,16 +1237,13 @@ const getDyeRegionMasks = (baseId, imgUrl, debugPlacement = null) => {
 const MASU_COLOR_REGION_DYE = {
   // フロリエル: ①〜③(髪・翼・耳 / 毛・耳・翼)は淡い色なので、元の彩度に合わせたつやで階調を残す。④⑤は白と濃い色が混ざるのでつや無し
   ...(typeof FLORIEL_OPEN !== 'undefined' && FLORIEL_OPEN ? { Floriel: [{ gloss: 0.22, shade: { luma: 0.9, k: 0.9, min: 0.75 } }, { gloss: 0.16, shade: { luma: 0.87, k: 0.9, min: 0.75 } }, { gloss: 0.31, shade: { luma: 0.6, k: 0.9, min: 0.75 } }, {}, {}, {}, {}] } : {}),
-  // アークは3部位とも色が乗りすぎて重く見えたため、sat で全体を控えめにしている。
-  // とくに染色①は面積がいちばん広く、少し色が乗るだけで重く見えるので大きく下げてある
-  // (染め上がりの彩度で 0.75 → 0.48 → 0.25 と二段階で薄くした)。
-  // 染色②は白い部分なので比例させず(gloss なし)、そのぶん sat を強めに下げる。
+  // アークは前に sat で大きく薄めていた(体の濃さ42%)。2026-12-22 の決めで薄めるのをやめ、羽と紋章は影で残す
   Ark: [{ gloss: 0.7, shade: { luma: 0.6, k: 0.9, min: 0.75 } }, {}, { gloss: 0.28, shade: { luma: 0.95, k: 0.9, min: 0.75 } }],
   Tiger: [{ gloss: 0.48 }, {}, { gloss: 0.6 }],
   // モッチー: 体とくちばしは、影が「明るさは同じで色だけ濃い」塗りなので、明るさだけを残す染め方では影が消えていた
   // (黒・白で染めると、体の明るさの幅が 11.6 → 0.8 / 0.3)。shade で、元の色が濃い所を暗くして影を残す。
   // from はその部位のいちばん広い所の彩度(体 0.18・くちばし 0.44)より少し上なので、広い面の色は変わらない
-  Mocchi: [{ gloss: 0.18, shade: { from: 0.19, k: 1.1, min: 0.7 } }, { gloss: 0.22 }, { gloss: 0.22, shade: { from: 0.45, k: 1.2, min: 0.75 } }],
+  Mocchi: [{ gloss: 0.19, shade: { from: 0.19, k: 1.1, min: 0.7 } }, { gloss: 0.22 }, { gloss: 0.22, shade: { from: 0.45, k: 1.2, min: 0.75 } }],
   // ウンディーネ: 髪も尾も影と光がどちらもいっぱいの青で塗られていて、染めると3部位とも影が消えていた。
   // luma はその部位のまんなかの明るさくらい。肌(水色)はこれより明るいので変わらない
   Undine: [{ shade: { luma: 0.38, k: 0.7, min: 0.7 } }, { shade: { luma: 0.44, k: 0.6, min: 0.7 } }, { shade: { luma: 0.94, k: 1.3, min: 0.75 } }],

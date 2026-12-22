@@ -1052,6 +1052,15 @@ const COMPENSATION_GIFTS = [
       { type:'dyeMock', amount:5 },
     ],
   },
+  // 2026-12-22 社長「14体とも濃くしてお詫びを配る」。染色の濃さと黒の見直し(MASU_COLOR_REGION_DYE・MASU_COLOR_TARGET.black)と同じ版で出す
+  {
+    id: 'gift_compensation_20261222_dye_density',
+    title: 'お詫びのしるし',
+    description: '染色の濃さを見直し、すでに染めているモンスターの色も前より濃く見えるようになりました。染めなおしにお使いください。急に見た目が変わり、申し訳ありません。',
+    rewards: [
+      { type:'dyeMock', amount:5 },
+    ],
+  },
 ];
 // 【一度きりの付け替え】ログインボーナス4日目の「100」は、もともとブリーダー経験値の
 // つもりだったのに、報酬の種類をブリーダーポイント(pt)にしていたため使い道のないptが

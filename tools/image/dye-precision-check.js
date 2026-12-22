@@ -102,6 +102,9 @@ const approvedRegion = (p, o) => {
   if (b > 200 && r < 80 && g < 80) return 2;
   if (r > 200 && g > 200 && b < 80) return 3;
   if (r > 200 && g < 80 && b > 200) return 4;
+  if (g > 200 && b > 200 && r < 80) return 5;
+  if (r > 200 && g >= 96 && g <= 160 && b < 80) return 6;
+  if (b > 200 && g >= 96 && g <= 160 && r < 80) return 7;
   return -1;
 };
 
