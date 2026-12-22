@@ -192,6 +192,10 @@ const BEAT_QUEST_BATTLE_CSS = `
 .mhqs .band{position:absolute;left:16px;right:16px;top:calc(12px + var(--mh-sa-top,0px));z-index:3;display:flex;align-items:baseline;justify-content:center;gap:8px;padding:8px 12px;border-radius:12px;background:#0f0b22;border:1px solid #3b3566;font-size:16px;font-weight:900;white-space:nowrap;min-width:0}
 .mhqs .band em{font-style:normal;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .mhqs .band small{font-size:11px;color:#fde68a;flex:0 0 auto}
+/* 敵の攻撃の題は「敵の名前の」と「技名」の間で折れて2行まで(r1222-065)。帯が下の敵のライフに掛からないよう、行間と余白を詰める */
+.mhqs-foe .band{align-items:center;padding-block:5px}
+.mhqs-foe .band em{white-space:normal;overflow:visible;text-overflow:clip;word-break:keep-all;overflow-wrap:anywhere;text-wrap:balance;line-height:1.15;font-size:15px;text-align:center}
+@media (max-width:360px){.mhqs-foe .band em{font-size:14px}.mhqs-foe .band{gap:6px;padding-inline:10px}}
 .mhqs .band .fin{flex:0 0 auto;font-style:normal;font-size:11px;font-weight:900;color:#1a1300;background:#fde047;padding:1px 6px;border-radius:8px;align-self:center}
 .mhqs .foe{position:absolute;left:30%;right:0;top:11%;height:40%}
 .mhqs .foe img.art{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
@@ -672,7 +676,7 @@ const BeatQuestScene = ({ b, onDone }) => {
 
       </div>
       <div className="ui">
-        <div className="band">{last.k === 'ally' ? <i className="fin">フィニッシュ</i> : null}<em>{label}</em><small>{last.k === 'foe' ? `${last.rate}% 防いだ` : `成績 ${last.rate}%`}</small></div>
+        <div className="band">{last.k === 'ally' ? <i className="fin">フィニッシュ</i> : null}<em>{last.k === 'foe' ? <>{beatQuestFoeNameWrap(b.foe.name)}の<wbr />「{last.tech}」</> : label}</em><small>{last.k === 'foe' ? `${last.rate}% 防いだ` : `成績 ${last.rate}%`}</small></div>
         <div className="foe">
           {last.k === 'ally' ? <div className="hit-readout" data-wide-face={b.foe.sp === 'Ghost' ? "1" : undefined}>
             {last.crit && shown > 0 ? (sup
@@ -793,8 +797,8 @@ const beatQuestPredictAlly = (b, i, tech) => {
   const a = Math.min(lo.v, hi.v), z = Math.max(lo.v, hi.v);
   return { lo: a, hi: z, heal: lo.k === 'heal', sup: lo.sup || '', kill: lo.k === 'ally' && b.foe.hp > 0 && a >= b.foe.hp, maybe: lo.k === 'ally' && b.foe.hp > 0 && z >= b.foe.hp };
 };
-// 敵の名前は「の」のあとで折れる(1行に入る名前は折れない)
-const beatQuestFoeNameWrap = (name) => { const a = String(name || '').split('の'); return a.map((x, i) => (i < a.length - 1 ? <React.Fragment key={i}>{x}の<wbr /></React.Fragment> : x)); };
+// 敵の名前は「の」のあとと、ひらがなからカタカナに変わる所で折れる(1行に入る名前は折れない)
+const beatQuestFoeNameWrap = (name) => String(name || '').replace(/の(?=.)|[ぁ-ん](?=[ァ-ヶ])/g, '$&\n').split('\n').map((x, i) => <React.Fragment key={i}>{i ? <wbr /> : null}{x}</React.Fragment>);
 // 敵の次の行動と、防がなかったときのダメージ(全員に … 1体ぶん)。敵がこのラウンドに動き終えていたら次のラウンドの技
 const beatQuestPredictFoe = (b) => {
   if (!b || b.over || !(b.foe.hp > 0) || typeof beatQuestFoeTechNow !== 'function') return null;
@@ -1377,6 +1381,7 @@ const BEAT_QUEST_CAMP_CSS = `
 .bqv-original-foe-head .bqv-original-actor{flex:0 1 auto;min-width:0}
 /* 長い敵の名前は切らずに2行へ(2026-12-22 社長「うまくはいるようにできない？」)。字は12pxより小さくしない */
 .bqv-camp .bqv-foe .info .nm b{white-space:normal;overflow:visible;text-overflow:clip;word-break:keep-all;overflow-wrap:anywhere;text-wrap:balance;line-height:1.12}
+.bqv-camp .bqv-wide .bqv-foe .info .nm b[data-long]{font-size:clamp(13px,calc(150px / var(--bq-nm-n)),16px)}
 .bqv-camp .bqv-original-foe-head h3{flex-wrap:wrap;overflow:visible;row-gap:0;line-height:1.2}
 .bqv-original-foe-head .bqv-original-move{flex:0 0 auto;white-space:nowrap;font-size:min(1em,8.9cqw)}
 
@@ -1427,7 +1432,7 @@ const BeatQuestFoeCard = ({ b, pred, fp, hit, live, active }) => {
         {live ? null : <BeatQuestAllyAct key={`act${b.log.length}`} log={hit ? b.log[b.log.length - 1] : null} sp={hit ? b.members[b.log[b.log.length - 1].i].sp : ''} />}
       </div>
       <div className="info">
-        <p className="nm"><BeatQuestEl el={el} /><b style={{ '--bq-nm-n': String(b.foe.name || '').length }}>{beatQuestFoeNameWrap(b.foe.name)}</b>{kind.label && kind.label !== b.foe.name ? <small>{kind.label}</small> : null}</p>
+        <p className="nm"><BeatQuestEl el={el} /><b data-long={String(b.foe.name || '').length > 8 ? '1' : undefined} style={{ '--bq-nm-n': String(b.foe.name || '').length }}>{beatQuestFoeNameWrap(b.foe.name)}</b>{kind.label && kind.label !== b.foe.name ? <small>{kind.label}</small> : null}</p>
         <div className="bqv-bar" data-beat-quest-foe-hp>
           <i className="cur" style={{ width: pct(hp) }} />
           {show ? <><i className="pred lo" style={{ left: pct(Math.max(0, hp - pred.lo)), width: pct(Math.min(hp, pred.lo)) }} /><i className="pred" style={{ left: pct(Math.max(0, hp - pred.hi)), width: pct(Math.max(0, Math.min(hp, pred.hi) - Math.min(hp, pred.lo))) }} /></> : null}
