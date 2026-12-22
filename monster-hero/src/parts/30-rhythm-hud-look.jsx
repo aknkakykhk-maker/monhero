@@ -364,7 +364,7 @@ ${M} [data-rhythm-luck][data-rush="1"] [data-rhythm-luck-gauge]{background:linea
 ${M}[data-hl-hang="right"] [data-rhythm-luck]{left:auto;right:0;flex-direction:row-reverse}${M}[data-hl-hang="right"] [data-rhythm-luck-points]{text-align:right}
 /* ASSIST・MIRROR の印: 吊り画面の下のふちに貼る(画面が無いときは、ラッキーの行の下) */
 ${M} [data-rhythm-play-mode]{position:absolute;left:var(--hl-l);top:calc(var(--hl-jt) + var(--hl-js) - 7px)}${wide} [data-rhythm-play-mode]{flex-direction:column;gap:2px;top:calc(var(--hl-jt) + var(--hl-js) - 21px)}@container (max-width:359px){${tall} [data-rhythm-play-mode]{flex-direction:column;gap:2px;top:calc(var(--hl-jt) + var(--hl-js) - 21px)}}
-${M}:is([data-hl-multi],[data-hl-hang="right"]) [data-rhythm-play-mode]{flex-direction:row;top:calc(var(--hl-top) + 88px)}
+${M}:is([data-hl-multi],[data-hl-hang="right"]) [data-rhythm-play-mode]{flex-direction:row;top:calc(var(--hl-top) + 76px + var(--hl-nl,1)*13px)}
 ${M} [data-rhythm-ability-badge]{position:absolute;right:var(--hl-r);left:auto;top:var(--hl-mt);max-width:22cqw;margin:0${X};text-align:right;line-height:1.3;font-size:12px;font-style:italic;letter-spacing:0;color:var(--hl-gold)}${wide} [data-rhythm-ability-badge]{top:48cqh;max-width:14cqw}
 ${M}[data-hl-mons] [data-rhythm-ability-badge]{display:none}
 /* ランクが上がった瞬間: 札が弾み、白い刃が横切る。字は刃の下 */
@@ -460,6 +460,8 @@ ${tall}[data-hl-hang="right"]{--hl-rt:calc(var(--hl-top) + 95px);--hl-jt:max(13.
 ${tall}[data-hl-hang="right"][data-hl-marks]{--hl-ct:round(max(13.6cqh,calc(var(--hl-top) + 106px)),1px)}${wide}[data-hl-hang="right"][data-hl-marks] [data-rhythm-play-mode]{left:calc(var(--hl-l) + 90px);flex-direction:row;top:calc(var(--hl-top) + 73px)}
 /* マルチ: 左の列には順位の板が入るので、吊り画面は出さず、マスモンを板の下へ下げる */
 ${M}[data-hl-multi] :is([data-hl-rail],[data-hl-jacket],[data-hl-screen]){display:none}
+/* 順位の板は左上の表示のすぐ下から始まり、道に当たるまでの行だけ出る。曲名の段を足したぶんを詰めて、前の表示と同じ行数(SE の縦4・横5)を出す */
+${M}[data-hl-multi] [data-rhythm-hud-row2]{margin-top:4px${X}}${M}[data-hl-multi] [data-rhythm-hud-songline]{top:calc(100% + 1px)}${wide}[data-hl-multi]{--hl-rk:clamp(38px,10.4cqh,44px)}${wide}[data-hl-multi] [data-rhythm-hud-row2]{margin-top:-2px${X}}${wide}[data-hl-multi] [data-rhythm-hud-left]>div>div:first-child{align-items:start}
 ${tall}[data-hl-multi]{--hl-mt:max(25.2cqh,min(31.5cqh,calc(var(--hl-top) + 236px)))}
 /* ── マスモン: 足もとの板と光。体は動かさない(位置・大きさ・光だけ) ── */
 /* 層の決まり: 足もとの板・光・能力の札は、1つずつ小さな層にして曲の前から作っておく。まとめると、下の全画面の層にくっついて画面1枚ぶんの合成が毎コマ増える(12/22 に測って見つけた)。
