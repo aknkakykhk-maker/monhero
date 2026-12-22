@@ -315,6 +315,7 @@ const makeClient = (name, { brain = true, talk = false } = {}) => {
     WebSocket: class extends FakeSocket { constructor(url) { FakeSocket.owner = tag; super(url); } },
     storeGet: async (k, d) => d, storeSet: async () => {},
     rhythmRankForScore: (score) => (RANKS.find(([, min]) => score >= min) || ['D'])[0],
+    rhythmBareScore: (score, from) => Math.max(0, (Number(score) || 0) - (Number(from && from.comboBonus) || 0)), // data/rhythm-mode.js と同じ(コンボボーナスを抜いた点)
     RHYTHM_LOOK_PRESETS: [{ id: 'LIGHT', values: {} }],
   };
   // おしゃべりの検査用: 乱数は 0〜0.14 の決まった並び(どの確率の関門も通り、IDは人ごとに別になる)

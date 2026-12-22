@@ -1183,6 +1183,16 @@ const helpDataRows = (id) => {
         return [song.displayName || song.songId, `Lv.${chart.level} ／ ${chart.totalNotes}ノーツ`];
       }).filter(Boolean);
     }
+    // SINGULARITY で遊べる曲(2026-12-22)。Lv. は HELL の Lv. と動きから決まる(曲えらびに出る数と同じ)
+    case 'rhythmSingularitySongs': {
+      const allSongs = typeof RHYTHM_SONGS !== 'undefined' ? RHYTHM_SONGS : [];
+      const songs = typeof rhythmDemoSongs !== 'undefined' ? rhythmDemoSongs(allSongs) : allSongs;
+      const hell = typeof RHYTHM_HELL_CHARTS !== 'undefined' ? RHYTHM_HELL_CHARTS : {}, sway = typeof RHYTHM_SINGULARITY_SWAY !== 'undefined' ? RHYTHM_SINGULARITY_SWAY : {};
+      return songs.map(song => {
+        const base = song && hell[song.songId] ? rhythmChartWithLevel(song.songId, 'HELL', hell[song.songId]).level : NaN;
+        return Number.isFinite(base) && Number.isFinite(sway[song.songId]) ? [song.displayName || song.songId, `Lv.${rhythmSingularityLevel(base, sway[song.songId])}（HELL は Lv.${base}）`] : null;
+      }).filter(Boolean);
+    }
     case 'rhythmDemoSongLevels': {
       const songs = typeof RHYTHM_SONGS !== 'undefined' ? RHYTHM_SONGS : [];
       const song = typeof rhythmDemoSong !== 'undefined' ? rhythmDemoSong(songs) : null;
@@ -1312,7 +1322,7 @@ const HELP_DATA_TITLES = {
   psycheRewards: '難易度別にもらえる虹のプシュケー',
   rhythmDifficultyRanks: 'モンヒロビートの難易度別の満点と上限ランク',
   rhythmHellEntry: '初めての HELL の目安',
-  rhythmHellSongs: 'HELL がある曲',
+  rhythmHellSongs: 'HELL がある曲', rhythmSingularitySongs: 'SINGULARITY で遊べる曲',
   rhythmDemoSongLevels: '遊べる難易度とレベル',
   rhythmDemoSongList: '先行公開している曲',
   rhythmDifficultySpread: '同じ難易度でも曲でどれだけ違うか',

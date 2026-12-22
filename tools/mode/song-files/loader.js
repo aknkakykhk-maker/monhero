@@ -81,5 +81,7 @@ const mhListedTicks = (song,chart,diff) => {
   if (!row || !chart) return;
   if (!mhSongOrigins) mhSongOrigins=new Map([...RHYTHM_SONGS,...RHYTHM_PROTO_SONGS].map(s=>[s.songId,s.difficulties]));
   if (mhSongOrigins.get(id)?.[diff]!==chart) return;
-  return (row.before && !rhythmChartSwitchDone() ? row.before : row)[rhythmChartDifficultyId(diff)]?.[1];
+  // SINGULARITY は HELL と同じ譜面なので、HELL の数を返す(試作の枠のように自分の行を持つ曲は、そちら)
+  const now=row.before && !rhythmChartSwitchDone() ? row.before : row;
+  return (now[diff]||now[rhythmChartDifficultyId(diff)])?.[1];
 };

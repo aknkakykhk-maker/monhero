@@ -38,7 +38,7 @@ const rhythmComboBonusOf = (difficultyId, maxCombo, cleared) => cleared===true
 // ボーナスを抜いた点。from … comboBonus を持つ物(結果・自己ベスト・順位の内訳)。無ければそのままの点
 const rhythmBareScore = (score, from) => Math.max(0,(Number(score)||0)-Math.max(0,Math.floor(Number(from&&from.comboBonus)||0)));
 // その難易度が、どの難易度の譜面と決まり(判定・刻み・相棒)を使うか。SINGULARITY は HELL の譜面をそのまま使う
-const rhythmChartDifficultyId = id => id==='SINGULARITY'?'HELL':id;
+const rhythmChartDifficultyId=id=>id==='SINGULARITY'?'HELL':id;
 // 曲えらび・演奏・自己ベストで扱う難易度の全部(5難易度 + HELL)
 const RHYTHM_PLAY_DIFFICULTIES = Object.freeze([...RHYTHM_DIFFICULTIES, ...RHYTHM_EXTRA_DIFFICULTIES]);
 // その曲が持っている難易度(5難易度は全曲・HELL などは譜面がある曲だけ)

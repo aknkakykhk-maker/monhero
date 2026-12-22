@@ -1356,7 +1356,7 @@ ${P}[data-sg-size=low]>b{font-size:16px!important}${P}[data-sg-size=low]>span{fo
 function RhythmSingularityPlate({level,on,open=true,disabled=false,need='',size='',onPick,attrs=null}){
   return <><style>{RHYTHM_SINGULARITY_PLATE_CSS}</style><button type="button" {...(attrs||{})} data-sg-size={size||undefined} aria-pressed={on} disabled={!open||disabled}
     title={open?undefined:`${need}をクリアすると挑めます`} onClick={()=>{if(open)onPick();}} className="mh-sg-plate">
-    <span data-rhythm-difficulty-name>SINGULARITY</span><b className="tabular-nums">{level}</b>{!open&&<span data-sg-lock><span aria-hidden="true">🔒</span><span className="sr-only">{need}で解放</span></span>}</button></>;
+    <span data-rhythm-difficulty-name>SINGULARITY</span><b className="tabular-nums">{level}</b>{!open&&<span data-sg-lock><svg viewBox="0 0 12 14" width="11" height="13" aria-hidden="true"><path d="M3 6V4a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" strokeWidth="1.8"/><rect x="1" y="6" width="10" height="7.4" rx="1.6" fill="currentColor"/></svg><span className="sr-only">{need}で解放</span></span>}</button></>;
 }
 // SINGULARITY を初めて選んだ時だけ出す一言(2026-12-22)。端末で「視差効果を減らす」を入れている人には毎回出す。
 // 見た印は新しいキーだけに書く(動きそのものは弱めない。記録の条件が人で変わるため)
@@ -1372,7 +1372,7 @@ function RhythmSingularityNotice({onPick,onListen=null,onClose}){
       <ModalSheetButton kind="go" data-rhythm-singularity-pick onClick={seen(onPick)}>このまま選ぶ</ModalSheetButton></>}>
     {typeof onListen==='function'&&<button type="button" data-mh-back className="sr-only" onClick={onClose}>閉じる</button>}
     <p className="text-[13px] font-bold leading-relaxed" style={JA_WRAP_STYLE}>{jaWrap('HELL と同じ譜面を、激しく動く視点で遊びます。道が大きく傾いたり、1回転したりします。')}</p>
-    <p className="mt-2 text-[13px] font-bold leading-relaxed" style={JA_WRAP_STYLE}>{jaWrap(typeof onListen==='function'?'画面の動きで酔いやすい方は、先に鑑賞で動きを確かめてください。':'画面の動きで酔いやすい方は、ひとりの曲えらびの鑑賞で、先に動きを確かめてください。')}</p>
+    <p className="mt-2 text-[13px] font-bold leading-relaxed" style={JA_WRAP_STYLE}>{jaWrap(typeof onListen==='function'?'画面の動きで酔いやすい方は、先に鑑賞で動きを確かめてください。':'画面の動きで酔いやすい方は、ソロの曲選びにある鑑賞で、先に動きを確かめてください。')}</p>
   </ModalSheet>;
 }
 // 曲えらびの詳しい欄の地(2026-12-05 r1205-045 見た目の決まり §0b-2・3): 紺〜紫のぼかしをやめ、選んでいる曲のジャケットを暗く敷く。
