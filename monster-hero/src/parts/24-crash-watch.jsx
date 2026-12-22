@@ -156,7 +156,7 @@ const CRASH_HB = (() => {
       r.onsuccess = () => { try { const db = r.result; const q = db.transaction('hb', 'readonly').objectStore('hb').get('k'); q.onsuccess = () => { resolve(q.result || null); db.close(); }; q.onerror = () => { resolve(null); db.close(); }; } catch (e) { resolve(null); } };
     } catch (e) { resolve(null); }
   });
-  const WORKER_SRC = `let m=0,last=0,db=null;const r=indexedDB.open(${JSON.stringify(CRASH_HB_DB)},1);r.onupgradeneeded=()=>{try{r.result.createObjectStore('hb')}catch(e){}};r.onsuccess=()=>{db=r.result};onmessage=(e)=>{if(e.data){m=e.data;last=m;return}if(m&&db){try{db.transaction('hb','readwrite').objectStore('hb').put({w:Date.now(),m:last,h:1},'k')}catch(x){}}m=0};setInterval(()=>{if(!db||!m)return;try{db.transaction('hb','readwrite').objectStore('hb').put({w:Date.now(),m:m},'k')}catch(e){}},${CRASH_HB_WORKER_MS});`;
+  const WORKER_SRC = `let m=0,last=0,s='',db=null;const put=(m,h)=>{const v={w:Date.now(),m:m};if(h)v.h=1;if(s)v.s=s;try{db.transaction('hb','readwrite').objectStore('hb').put(v,'k')}catch(x){}};const r=indexedDB.open(${JSON.stringify(CRASH_HB_DB)},1);r.onupgradeneeded=()=>{try{r.result.createObjectStore('hb')}catch(e){}};r.onsuccess=()=>{db=r.result};onmessage=(e)=>{const d=e.data;if(d&&typeof d==='object'){s=String(d.s||'');if(d.m){m=d.m;last=m}if(s&&m&&db)put(m);return}if(d){m=d;last=m;return}if(m&&db)put(last,1);m=0};setInterval(()=>{if(db&&m)put(m)},${CRASH_HB_WORKER_MS});`;
   const startWorker = () => {
     try {
       const W = typeof window !== 'undefined' ? window.Worker : null;
@@ -166,7 +166,25 @@ const CRASH_HB = (() => {
       st.worker.onerror = () => { try { st.worker.terminate(); } catch (e) {} st.worker = null; };
     } catch (e) { st.worker = null; }
   };
-  return { tick, pause, snap, endText, readWorker, startWorker };
+  // 演奏画面に入ってから8秒だけの細かい足あと(2026-12-22 社長「プレイ中落ちる原因究明とその直しも進めたい」)。
+  //   iPhone で落ちた記録は、足あとの最後が「演奏画面に入った1行」で切れる物が多い。15秒ごとの行と2秒ごとの心拍では、始まりのどこかが分からない。
+  //   localStorage は最後の十数秒が消えることがあるので、Worker から IndexedDB へその場で書く(mh_crash_hb_v1 の値に項目 s を足すだけ)。
+  //   s の形 … 「h152 x4 0,0.3,0.7,1.2,…」= 入った時に握っている物の合計MB・この起動で手放した WebGL の数・書けた時刻(秒)。次の起動で「st …」として足あとの後ろに付く
+  const START_MARKS = [300, 700, 1200, 2000, 3000, 4500, 6000, 8000];
+  let startTimers = [];
+  const startMarks = (on) => {
+    startTimers.forEach((t) => clearTimeout(t)); startTimers = [];
+    const send = (text) => { try { if (st.worker) st.worker.postMessage(text ? { s: text, m: now() } : { s: '' }); } catch (e) {} };
+    if (!on) { send(''); return; }
+    let held = '', made = '';
+    try { held = `h${MEM_HELD.totalMB()} `; } catch (e) {}
+    try { made = `x${rhythmReleasedGLCount()} `; } catch (e) {}
+    let text = `${held}${made}0`;
+    send(text);
+    for (const ms of START_MARKS) startTimers.push(setTimeout(() => { if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return; text += `,${ms / 1000}`; send(text); }, ms));
+  };
+  const startText = (v) => (typeof v === 'string' && v ? ` st ${v.replace(/[^\w ,.]/g, '').slice(0, 80)}` : '');
+  return { tick, pause, snap, endText, readWorker, startWorker, startMarks, startText };
 })();
 // 足あとの最後に1つ足す(頭の画面の大きさは残し、長すぎれば頭のすぐ後ろの古い行から外す)
 const crashTrailAppend = (trail, text) => {
@@ -235,7 +253,7 @@ const CRASH_WATCH = (() => {
         if (crashAt != null) {
           const wv = w && Number(w.w), mv = w && Number(w.m);
           const ok = Number.isFinite(wv) && Number.isFinite(mv) && wv >= crashAt - 10000 && wv - crashAt < CRASH_WATCH_STALE_MS;
-          const text = ok ? `wk${Math.max(0, Math.round((wv - mv) / 1000))} wb${Math.round((wv - crashAt) / 1000)}${w.h ? ' bg' : ''}` : 'wk?';
+          const text = ok ? `wk${Math.max(0, Math.round((wv - mv) / 1000))} wb${Math.round((wv - crashAt) / 1000)}${w.h ? ' bg' : ''}${CRASH_HB.startText(w.s)}` : 'wk?';
           crashWatchWrite(CRASH_LOG_KEY, crashLogNormalize(crashWatchRead(CRASH_LOG_KEY, [])).map((e) => (e.at === crashAt && !e.sent ? { ...e, trail: crashTrailAppend(e.trail, text) } : e)));
         }
       } catch (e) {}
@@ -248,7 +266,9 @@ const CRASH_WATCH = (() => {
       const s = String(screen || ''), m = String(mode || '');
       if (s === state.screen && m === state.mode) return;
       const screenChanged = s !== state.screen;
+      const wasPlay = state.screen === 'RHYTHM_PLAY';
       state.screen = s; state.mode = m; state.mem = crashWatchMem();
+      if (screenChanged && (s === 'RHYTHM_PLAY' || wasPlay)) CRASH_HB.startMarks(s === 'RHYTHM_PLAY');
       stepNow();
       if (state.open) save();
       // 場面を出たら、登録した持ち物のうち次の場面で使わない物を手放す(10-core.jsx の MEM_HELD.enter)。
