@@ -88,7 +88,8 @@
     } catch (_) {
       // 先に全部どけてから元の値を入れる(元は入っていた量なので、必ず入る)
       before.forEach(([key]) => { try { storage.removeItem(key); } catch (_) {} });
-      before.forEach(([key, value]) => { if (value !== null) storage.setItem(key, value); });
+      // 1つ戻せなくても、残りは必ず戻す
+      before.forEach(([key, value]) => { if (value !== null) { try { storage.setItem(key, value); } catch (_) {} } });
       const error = new Error('restore-storage-full');
       error.code = 'storage-full';
       throw error;
