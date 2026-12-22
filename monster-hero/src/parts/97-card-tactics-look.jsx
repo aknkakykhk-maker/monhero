@@ -29,16 +29,28 @@ const CARD_TACTIC_SHAPE = Object.freeze({
 const CARD_TACTIC_GLOSS = Object.freeze({ R: 'linear-gradient(115deg,#fff0 34%,#cfe6ff52 44%,#fff0 50%,#cfe6ff2e 56%,#fff0 64%)', SR: 'linear-gradient(115deg,#ff7ac800 18%,#ff7ac820 30%,#ffe27a28 40%,#7dffc820 50%,#7ab8ff28 60%,#c78bff20 70%,#c78bff00 82%)' });
 // 絵の窓の地: 種類の色の石。左上から光が当たる
 const CARD_TACTIC_GROUND = 'linear-gradient(170deg,#ffffff26,#fff0 40%,#0000004d),url("images/home-refresh/ui/stone.webp") 60px 10px/150px,linear-gradient(var(--m),var(--d))';
+// 一覧では、カードの幅を1回だけ測って --cw(幅の100分の1)で渡す。1枚ずつ幅を見る仕組み(container query)は、描き足す時の配置が3倍重かった(2026-12-22)。
+//   狭い時の決まりは、一覧(.tcg の data-q = N・R の中身の幅 / data-qs = SR の中身の幅)と、1枚だけ出す所(container)の両方へ同じ中身を出す
+const CARD_TACTIC_NARROW = Object.freeze([105, 84, 73]);
+const cardTacticNarrow = (w, body) => {
+  const each = body.match(/[^{}]+\{[^{}]*\}/g).map((r) => { const [sel, dec] = r.split(/(?=\{)/); return sel.split(/,(?![^(]*\))/).map((x) => { const t = x.trim(), at = t.startsWith('.tcc[') ? t : `.tcc ${t}`; return `.tcg[data-q~="${w}"] ${at.replace('.tcc', '.tcc:not([data-r="SR"])')},.tcg[data-qs~="${w}"] ${at.replace('.tcc', '.tcc[data-r="SR"]')}`; }).join(',') + dec; });
+  return `@container (max-width:${w}px){${body}}\n${each.join('')}`;
+};
+const CARD_TACTIC_FRAMES = Object.freeze({ condN: 'images/card-tactics/frame/cond-N.webp', condR: 'images/card-tactics/frame/cond-R.webp', breederN: 'images/card-tactics/frame/breeder-N.webp', breederR: 'images/card-tactics/frame/breeder-R.webp', monsterN: 'images/card-tactics/frame/monster-N.webp', monsterR: 'images/card-tactics/frame/monster-R.webp' });
+const CARD_TACTIC_FLAT = Object.freeze(['cond', 'breeder', 'monster'].flatMap((c) => ['N', 'R'].map((r) => [c, r])));
+const cardTacticFlat = (sel) => `.tcg .tcc:is([data-c="cond"],[data-c="breeder"],[data-c="monster"]):not([data-r="SR"]) ${sel}`;
 const CARD_TACTIC_LOOK_CSS = `
 .tcc{--rim:linear-gradient(150deg,#b9c4ba,#76857b 30%,#4c5850 60%,#98a59b);--rw:4.2%;position:relative;display:block;width:100%;aspect-ratio:5/7;text-align:left;color:#fff;background:none;border:0;padding:0}
 .tcc[data-r="R"]{--rim:linear-gradient(150deg,#f2f8ff,#86a5cc 18%,#36557f 40%,#dcebff 52%,#5c7fae 72%,#24436e 88%,#cfe2fb)}
 .tcc[data-r="SR"]{--rim:linear-gradient(150deg,#fff6c9,#e8ae3a 16%,#8e5a12 34%,#ffe89a 47%,#f08bd0 58%,#8ab8ff 68%,#8ff0c0 77%,#ffe27a 88%,#a86c1a);--rw:5.2%}
 ${Object.entries(CARD_TACTIC_SHAPE).map(([c, sh]) => `.tcc[data-c="${c}"]{--sh:${sh}}`).join('\n')}
+${Object.entries(CARD_TACTIC_LOOK_CAT).map(([c, v]) => `.tcc[data-c="${c}"]{--d:${v.deep};--m:${v.mid};--k:${v.ink}}`).join('\n')}
+.tcn{white-space:nowrap}.tcc-line,.tcc-desc{word-break:keep-all;overflow-wrap:anywhere;text-wrap:wrap}
 .tcc-rim,.tcc-in{position:absolute;clip-path:var(--sh)}
 .tcc-rim{inset:0;background:url("images/home-refresh/ui/stone.webp") 0 0/180px,var(--rim)}
 .tcc-in{inset:calc(var(--rw)*.74) var(--rw);display:flex;flex-direction:column;container-type:inline-size;background:url("images/home-refresh/ui/stone.webp") 30px 20px/200px,linear-gradient(var(--m),var(--d) 74%)}
 .tcc[data-c="base"] .tcc-in{padding:0 0 2.5%}
-.tcc-art{position:relative;flex:1 1 0;min-height:38%;overflow:hidden;background:${CARD_TACTIC_GROUND}}
+.tcc-art{position:relative;flex:1 1 0;min-height:38%;background:${CARD_TACTIC_GROUND}}
 .tcc[data-r="R"] .tcc-art{background:${CARD_TACTIC_GLOSS.R},${CARD_TACTIC_GROUND}}
 .tcc[data-r="SR"] .tcc-art{background:${CARD_TACTIC_GLOSS.SR},${CARD_TACTIC_GROUND}}
 /* アイコン: 主役は窓の真ん中、添える物・矢印・だれの印は窓の四すみ。大きさは窓の高さに合わせるので、窓の形が変わっても端で切れない */
@@ -72,34 +84,34 @@ ${Object.entries(CARD_TACTIC_SHAPE).map(([c, sh]) => `.tcc[data-c="${c}"]{--sh:$
 .tcc:is([data-c="breeder"],[data-c="monster"]) .tci.has-sub .mod{height:34%}.tcc:is([data-c="breeder"],[data-c="monster"]) .tci.has-sub:not(.has-tier) .sub{height:43%}
 .tcc-art{border-bottom:2px solid var(--m)}
 .tcc[data-size="big"] .tcc-art::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 0 1px #0009,inset 0 2px 5px #000a}
-.tcc-top{position:absolute;z-index:2;left:7cqw;top:3.5cqw;display:flex;align-items:center;gap:0;height:max(15px,13cqw);font-weight:900;line-height:1}
-.tcc[data-c="base"] .tcc-top{top:7.5cqw;left:3cqw}
-.tcc-top b{display:flex;align-items:center;height:100%;padding:0 max(4px,3.4cqw);font-size:max(11px,9.6cqw);font-weight:900;color:#1b221e;background:#c0cac2;border-radius:3px 0 0 3px}
+.tcc-top{position:absolute;z-index:2;left:calc(var(--cq,1cqw)*7);top:calc(var(--cq,1cqw)*3.5);display:flex;align-items:center;gap:0;height:max(15px,calc(var(--cq,1cqw)*13));font-weight:900;line-height:1}
+.tcc[data-c="base"] .tcc-top{top:calc(var(--cq,1cqw)*7.5);left:calc(var(--cq,1cqw)*3)}
+.tcc-top b{display:flex;align-items:center;height:100%;padding:0 max(4px,calc(var(--cq,1cqw)*3.4));font-size:max(11px,calc(var(--cq,1cqw)*9.6));font-weight:900;color:#1b221e;background:#c0cac2;border-radius:3px 0 0 3px}
 .tcc[data-r="R"] .tcc-top b{color:#fff;background:#2f6cc8}
 .tcc[data-r="SR"] .tcc-top b{color:#3a2100;background:#f6c856}
-.tcc-top i{display:flex;align-items:center;height:100%;padding:0 max(4px,3.2cqw);font-size:max(10px,7.6cqw);font-style:normal;white-space:nowrap;color:var(--k);background:var(--d);border-radius:0 3px 3px 0}
-.tcc-tier{position:absolute;z-index:2;right:5cqw;bottom:4cqw;padding:.08em .22em .1em;border-radius:4px;background:#0a0d14e6;font-size:max(15px,15cqw);font-weight:900;line-height:1;font-variant-numeric:tabular-nums;color:#fff}
-.tcc[data-c="cond"] .tcc-tier{right:10cqw}
+.tcc-top i{display:flex;align-items:center;height:100%;padding:0 max(4px,calc(var(--cq,1cqw)*3.2));font-size:max(10px,calc(var(--cq,1cqw)*7.6));font-style:normal;white-space:nowrap;color:var(--k);background:var(--d);border-radius:0 3px 3px 0}
+.tcc-tier{position:absolute;z-index:2;right:calc(var(--cq,1cqw)*5);bottom:calc(var(--cq,1cqw)*4);padding:.08em .22em .1em;border-radius:4px;background:#0a0d14e6;font-size:max(15px,calc(var(--cq,1cqw)*15));font-weight:900;line-height:1;font-variant-numeric:tabular-nums;color:#fff}
+.tcc[data-c="cond"] .tcc-tier{right:calc(var(--cq,1cqw)*10)}
 .tcc-tier small{font-size:.58em;font-weight:900}
-.tcc-body{position:relative;flex:none;min-height:30%;display:flex;flex-direction:column;justify-content:center;padding:4cqw 6cqw 6cqw 8cqw;overflow:hidden}
-.tcc[data-c="cond"] .tcc-body{padding:4cqw 9cqw 6cqw 6cqw}
-.tcc:is([data-size="big"],[data-r="SR"]) .tcc-body::before{content:"";position:absolute;right:-9cqw;bottom:-16cqw;width:62cqw;height:62cqw;background:url("images/home-refresh/ui/disc.webp") 50%/contain no-repeat;opacity:.2}
-.tcc-line{position:relative;display:block;font-size:max(10px,9.6cqw);font-weight:900;line-height:1.3;text-shadow:0 1px 2px #000c}
-.tcc-line[data-n="2"]{font-size:max(10px,8.8cqw)}
-.tcc-line[data-n="3"]{font-size:max(10px,8cqw);line-height:1.24}
+.tcc-body{position:relative;flex:none;min-height:30%;display:flex;flex-direction:column;justify-content:center;padding:calc(var(--cq,1cqw)*4) calc(var(--cq,1cqw)*6) calc(var(--cq,1cqw)*6) calc(var(--cq,1cqw)*8)}
+.tcc[data-c="cond"] .tcc-body{padding:calc(var(--cq,1cqw)*4) calc(var(--cq,1cqw)*9) calc(var(--cq,1cqw)*6) calc(var(--cq,1cqw)*6)}
+.tcc:is([data-size="big"],[data-r="SR"]) .tcc-body::before{content:"";position:absolute;right:calc(var(--cq,1cqw)*-9);bottom:calc(var(--cq,1cqw)*-16);width:calc(var(--cq,1cqw)*62);height:calc(var(--cq,1cqw)*62);background:url("images/home-refresh/ui/disc.webp") 50%/contain no-repeat;opacity:.2}
+.tcc-line{position:relative;display:block;font-size:max(10px,calc(var(--cq,1cqw)*9.6));font-weight:900;line-height:1.3;text-shadow:0 1px 2px #000c}
+.tcc-line[data-n="2"]{font-size:max(10px,calc(var(--cq,1cqw)*8.8))}
+.tcc-line[data-n="3"]{font-size:max(10px,calc(var(--cq,1cqw)*8));line-height:1.24}
 /* 狭い時(縦320の一覧・パックの4列)は、一文の代わりに短い「カードの名前」を出す。もっと狭い時は種類の字を外す(形と色で分かる) */
 .tcc-name{display:none}
 @container (max-width:165px){.tcc-desc{display:none}}
-@container (max-width:105px){.tcc-line:not(.tcc-name){display:none}.tcc-name{display:block;font-size:10px;line-height:1.25;letter-spacing:-.07em}.tcc-body{padding:3px 1px 5px 6px!important}.tcc[data-c="cond"] .tcc-body{padding-right:5.5cqw!important}.tcc-top i{padding:0 3px}}
-@container (max-width:84px){.tcc-body{padding:3px 1px 4px 4px!important}.tcc-art{min-height:10%}.tcc-top i{display:none}.tcc-tier{font-size:14px}.tcc-name{line-height:1.14}}
+${cardTacticNarrow(105, '.tcc-line:not(.tcc-name){display:none}.tcc-name{display:block;font-size:10px;line-height:1.25;letter-spacing:-.07em}.tcc-body{padding:3px 1px 5px 6px!important}.tcc[data-c="cond"] .tcc-body{padding-right:calc(var(--cq,1cqw)*5.5)!important}.tcc-top i{padding:0 3px}')}
+${cardTacticNarrow(84, '.tcc-body{padding:3px 1px 4px 4px!important}.tcc-art{min-height:10%}.tcc-top i{display:none}.tcc-tier{font-size:14px}.tcc-name{line-height:1.14}')}
 /* パックの結果の小さい並び(幅79pxまで)は、字が入りきらないので絵・レア度・段だけ。押すと詳しい窓で全文 */
-@container (max-width:73px){.tcc-body{display:none}.tcc-name{display:none}.tcc-art{border:0}.tcc-top b{border-radius:3px}}
-.tcc[data-size="big"] .tcc-body{min-height:42%;justify-content:flex-start;padding:4.6cqw 7cqw 5cqw}
-.tcc[data-size="big"] .tcc-line{font-size:8.2cqw;line-height:1.2;color:var(--k)}
-.tcc[data-size="big"] .tcc-line[data-n="2"],.tcc[data-size="big"] .tcc-line[data-n="3"]{font-size:6.8cqw}
-.tcc-desc{position:relative;margin-top:2.4cqw;padding-top:2.4cqw;border-top:1px solid #ffffff3d;font-size:max(11px,4.8cqw);font-weight:700;line-height:1.45;color:#fff}
-.tcc[data-size="big"] .tcc-top{height:9.4cqw}.tcc[data-size="big"] .tcc-top b{font-size:7cqw}.tcc[data-size="big"] .tcc-top i{font-size:5cqw}
-.tcc[data-size="big"][data-c="cond"] .tcc-body{padding-right:10cqw}
+${cardTacticNarrow(73, '.tcc-body{display:none}.tcc-name{display:none}.tcc-art{border:0}.tcc-top b{border-radius:3px}')}
+.tcc[data-size="big"] .tcc-body{min-height:42%;justify-content:flex-start;padding:calc(var(--cq,1cqw)*4.6) calc(var(--cq,1cqw)*7) calc(var(--cq,1cqw)*5)}
+.tcc[data-size="big"] .tcc-line{font-size:calc(var(--cq,1cqw)*8.2);line-height:1.2;color:var(--k)}
+.tcc[data-size="big"] .tcc-line[data-n="2"],.tcc[data-size="big"] .tcc-line[data-n="3"]{font-size:calc(var(--cq,1cqw)*6.8)}
+.tcc-desc{position:relative;margin-top:calc(var(--cq,1cqw)*2.4);padding-top:calc(var(--cq,1cqw)*2.4);border-top:1px solid #ffffff3d;font-size:max(11px,calc(var(--cq,1cqw)*4.8));font-weight:700;line-height:1.45;color:#fff}
+.tcc[data-size="big"] .tcc-top{height:calc(var(--cq,1cqw)*9.4)}.tcc[data-size="big"] .tcc-top b{font-size:calc(var(--cq,1cqw)*7)}.tcc[data-size="big"] .tcc-top i{font-size:calc(var(--cq,1cqw)*5)}
+.tcc[data-size="big"][data-c="cond"] .tcc-body{padding-right:calc(var(--cq,1cqw)*10)}
 .tcc[data-own="0"]{filter:grayscale(1) brightness(.5)}
 .tcc-count,.tcc-mark{position:absolute;z-index:3;right:5%;top:3%;padding:2px 5px;border-radius:4px;font-size:11px;font-weight:900;line-height:1.1;background:#0a0d14;color:#ffe9a0}
 .tcc-mark{top:auto;bottom:5%;background:#0c6b46;color:#fff}
@@ -154,6 +166,20 @@ ${rfLand('R .tcl-side{display:block;align-self:start}R .tcl-in{display:none}')}
 .tcg-tabs{position:sticky;top:0;z-index:5;margin:0 -4px 6px;padding:3px 4px 7px;background:var(--ct-bar,#12241d);box-shadow:0 4px 6px -2px #0009}
 .tcg-tabs,.tcg-tabrow{gap:5px!important}
 :is(.tcg-tabs,.tcg-tabrow)>button{min-width:0;padding-left:0;padding-right:0}
+.tcg .tcc{--cq:calc(var(--cw)*.916)}.tcg .tcc[data-r="SR"]{--cq:calc(var(--cw)*.896)}
+.tcg .tcc-in{container-type:normal}
+/* 一覧の条件・ブリーダー・モンスターの N と R: 形の切り抜き(clip-path)をやめ、ふちは焼いた絵(tools/card/tactic-art/frames.js)を上に重ねる。
+   中身は四角のまま、角だけ丸めてふちの下に隠す。見た目は切り抜いた物と同じで、送る時の重さがおよそ半分になる(2026-12-22) */
+${CARD_TACTIC_FLAT.map(([c, r]) => `.tcg .tcc[data-c="${c}"][data-r="${r}"] .tcc-rim{background:url("${CARD_TACTIC_FRAMES[c + r]}") 0 0/100% 100%}`).join('\n')}
+${cardTacticFlat('.tcc-rim')}{z-index:2;clip-path:none;pointer-events:none}
+${cardTacticFlat('.tcc-in')}{clip-path:none;background:none}
+${cardTacticFlat('.tcc-body')}{background:url("images/home-refresh/ui/stone.webp") 30px 100%/200px,linear-gradient(var(--m),var(--d) 74%) 0 100%/100% calc(var(--cw)*131.3) no-repeat}
+.tcg .tcc[data-c="cond"]:not([data-r="SR"]) .tcc-art{padding-right:5%;background-clip:content-box;border-image:linear-gradient(90deg,var(--ln,var(--m)) 95%,#0000 95%) 1}.tcg .tcc[data-c="cond"][data-r="R"]{--ln:#a9c8f0}
+.tcg .tcc[data-c="cond"]:not([data-r="SR"]) .tcc-body{border-right:calc(var(--cw)*4.58) solid #0000;background-clip:padding-box;padding-right:calc(var(--cq)*4)}
+.tcg[data-q~="105"] .tcc[data-c="cond"]:not([data-r="SR"]) .tcc-body{padding-right:calc(var(--cq)*.5)!important}
+.tcg .tcc[data-c="cond"]:not([data-r="SR"]) :is(.tcc-art){border-radius:calc(var(--cw)*3) 0 0 0}.tcg .tcc[data-c="cond"]:not([data-r="SR"]) .tcc-body{border-bottom-left-radius:calc(var(--cw)*3)}
+.tcg .tcc[data-c="monster"]:not([data-r="SR"]) .tcc-art{border-radius:calc(var(--cw)*11) calc(var(--cw)*11) 0 0/calc(var(--cw)*13.4) calc(var(--cw)*13.4) 0 0}.tcg .tcc[data-c="monster"]:not([data-r="SR"]) .tcc-body{border-radius:0 0 calc(var(--cw)*11) calc(var(--cw)*11)/0 0 calc(var(--cw)*13.4) calc(var(--cw)*13.4)}
+.tcg .tcc[data-c="breeder"]:not([data-r="SR"]) .tcc-art{border-radius:calc(var(--cw)*17) calc(var(--cw)*17) 0 0/calc(var(--cw)*19) calc(var(--cw)*19) 0 0}.tcg .tcc[data-c="breeder"]:not([data-r="SR"]) .tcc-body{border-radius:0 0 calc(var(--cw)*3) calc(var(--cw)*3)}
 .tcg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 ${rfLand('R .tcg{grid-template-columns:repeat(4,minmax(0,1fr))}')}
 .tcg-n,.tcg-c{display:block;white-space:nowrap}
@@ -181,79 +207,68 @@ const cardTacticLen = (s) => { const n = [...String(s || '')].length; return n <
 
 // カードの幅は狭いので、jaWrap の切れ目に加えて、助詞のあとでも折ってよいことにする(「倒れるときだけ/守る」「特殊技で/まゆに」)
 const CARD_TACTIC_WRAP_MORE = /(以上(?=た)|攻撃して(?=いない)|してきた|ている(?=相手)|できない(?=相手|味方)|できなく(?=する)|カード[がと]|\d番(?=[一-龠])|\d枚(?=ガ)|上がった|吸い取る」の|同時」の|攻撃」の|半分」の|回避(?=されない|させない)|いない(?=とき)|いる(?=とき)|そうな(?=とき)|受けたら|攻撃(?=できない)|攻撃が|だけ|しか|から|特殊技で|まゆに|相手に|先に|相手の|数で|をただに|といっしょに|弱っていたら|この(?=モンスター|ターン)|[をがはでの](?=[一-龠ァ-ヶ\d]))(?=[^\u200b、。)」\s])/g;
-// 折ってよい所は幅0の空白(U+200B)のまま字に入れる。数字や記号のある言葉だけは、ブラウザがそこで折るので、折らない箱に入れる。
+// 折ってよい所は幅0の空白(U+200B)のまま字に入れる(HTML の文字列で返す)。数字や記号のある言葉だけは、ブラウザがそこで折るので、折らない箱に入れる。
 //   言葉ごとに箱を作ると、一覧を描く時の配置が重かった。同じ文は1度だけ計算する
 const cardTacticWrapMemo = new Map();
+const cardTacticEsc = (t) => String(t ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const cardTacticWrap = (text) => {
   const t = String(text ?? '');
   if (cardTacticWrapMemo.has(t)) return cardTacticWrapMemo.get(t);
-  const out = [];
-  jaWrapPoints(t).replace(CARD_TACTIC_WRAP_MORE, '$1\u200b').replace(/(\d[%枚体]?)\u200b(?=以[上下])/g, '$1').split('\u200b').forEach((seg, i) => {
-    const gap = i > 0 ? '\u200b' : '';
-    if ([...seg].length <= 8 && /[^ぁ-ゖァ-ヶー一-龠]/.test(seg)) out.push(gap, <span key={i} style={{ whiteSpace: 'nowrap' }}>{seg}</span>);
-    else if (typeof out[out.length - 1] === 'string') out[out.length - 1] += gap + seg;
-    else out.push(gap + seg);
-  });
+  const out = jaWrapPoints(t).replace(CARD_TACTIC_WRAP_MORE, '$1\u200b').replace(/(\d[%枚体]?)\u200b(?=以[上下])/g, '$1').split('\u200b')
+    .map((seg) => ([...seg].length <= 8 && /[^ぁ-ゖァ-ヶー一-龠]/.test(seg) ? `<span class="tcn">${cardTacticEsc(seg)}</span>` : cardTacticEsc(seg))).join('\u200b');
   cardTacticWrapMemo.set(t, out);
   return out;
 };
 
-// アイコン1つ。小さい時は1つにまとめた絵の中の場所を出し、大きい時だけ部品ごとの大きい絵を読む
-const CardTacticPart = ({ id, at, big = false }) => {
-  if (id === 'self') return <i className={`tci-p ${at}`} style={{ backgroundImage: `url("${CARD_TACTIC_WAIT_IMG}")`, backgroundSize: 'contain' }}/>;
-  if (big) return <i className={`tci-p ${at}`} style={{ backgroundImage: `url("${CARD_TACTIC_ICON_BIG[id]}")`, backgroundSize: 'contain' }}/>;
+// アイコン1つ(HTML の文字列)。小さい時は1つにまとめた絵の中の場所を出し、大きい時だけ部品ごとの大きい絵を読む
+const cardTacticPart = (id, at, big) => {
+  const url = id === 'self' ? CARD_TACTIC_WAIT_IMG : big ? CARD_TACTIC_ICON_BIG[id] : '';
+  if (url) return `<i class="tci-p ${at}" style="background-image:url(${url});background-size:contain"></i>`;
   const k = CARD_TACTIC_ICON_PARTS.indexOf(id);
-  return <i className={`tci-p tci-s ${at}`} style={{ backgroundPosition: `${(k % 10) / 9 * 100}% ${Math.floor(k / 10) / 7 * 100}%` }}/>;
+  return `<i class="tci-p tci-s ${at}" style="background-position:${(k % 10) / 9 * 100}% ${Math.floor(k / 10) / 7 * 100}%"></i>`;
 };
 const CARD_TACTIC_MOD = Object.freeze({ '^': 'up', v: 'down', '!': 'ban' });
-const CardTacticIcon = ({ card, recipe = null, big = false }) => {
-  const r = CARD_TACTIC_ICON_READY ? recipe || cardTacticIconOf(card) : null;
-  if (!r) return <span className="tci"><CardTacticPart id="self" at="m1"/></span>;
+const cardTacticIconHtml = (r, tier, big) => {
+  if (!r) return `<span class="tci">${cardTacticPart('self', 'm1', big)}</span>`;
   const [main, mod, n, sub, side] = r;
-  return (
-    <span className={`tci${sub ? ' has-sub' : ''}${card && cardTacticTier(card) ? ' has-tier' : ''}`}>
-      {Array.from({ length: n }, (_, k) => <CardTacticPart key={k} id={main} at={n === 1 ? 'm1' : `m${n} k${k}`} big={big}/>)}
-      {sub && <CardTacticPart id={sub} at="sub" big={big}/>}
-      {mod && <CardTacticPart id={CARD_TACTIC_MOD[mod]} at={mod === '!' ? 'ban' : `mod ${CARD_TACTIC_MOD[mod]}`} big={big}/>}
-      {side && <CardTacticPart id={side} at={`side ${side}`} big={big}/>}
-    </span>
-  );
+  return `<span class="tci${sub ? ' has-sub' : ''}${tier ? ' has-tier' : ''}">${Array.from({ length: n }, (_, k) => cardTacticPart(main, n === 1 ? 'm1' : `m${n} k${k}`, big)).join('')}${sub ? cardTacticPart(sub, 'sub', big) : ''}${mod ? cardTacticPart(CARD_TACTIC_MOD[mod], mod === '!' ? 'ban' : `mod ${CARD_TACTIC_MOD[mod]}`, big) : ''}${side ? cardTacticPart(side, `side ${side}`, big) : ''}</span>`;
+};
+const cardTacticIconFor = (card) => (CARD_TACTIC_ICON_READY ? cardTacticIconOf(card) : null);
+// カードの中身(HTML の文字列)。同じカードは1度だけ作る。中身は決まった表の字だけで、書く時に必ず cardTacticEsc を通す
+//   一覧に100枚以上並ぶので、部品を1つずつ組み立てずに一度に入れる。texts … 'both'(幅は CSS が見る)/ 'line' / 'name' / 'none'(一覧で幅が分かっている時)
+const cardTacticInnerMemo = new Map();
+const cardTacticInner = (card, big, texts) => {
+  const key = `${card.id}|${big ? 'b' : texts}`;
+  if (cardTacticInnerMemo.has(key)) return cardTacticInnerMemo.get(key);
+  const tier = cardTacticTier(card), line = card.line || card.name;
+  const row = (t, cls, attr = '') => `<b ${attr}data-n="${cardTacticLen(t)}" class="tcc-line${cls}">${cardTacticWrap(t)}</b>`;
+  const html = `<span class="tcc-rim" aria-hidden="true"></span><span class="tcc-in"><span class="tcc-art">${cardTacticIconHtml(cardTacticIconFor(card), tier, big)}${tier ? `<span class="tcc-tier">${tier.replace(/\D+$/, '')}<small>${tier.replace(/^\d+/, '')}</small></span>` : ''}</span>`
+    + `<span class="tcc-top"><b>${card.r}</b><i data-card-tactic-cat="${card.cat}">${(CARD_TACTIC_LOOK_CAT[card.cat] || {}).label || ''}</i></span>`
+    + `<span class="tcc-body">${big ? row(card.name, '', 'data-card-tactic-line ') + `<span data-card-tactic-desc class="tcc-desc">${cardTacticWrap(card.desc)}</span>` : `${texts === 'both' || texts === 'line' ? row(line, '', 'data-card-tactic-line ') : ''}${texts === 'both' || texts === 'name' ? row(card.name, ' tcc-name', 'aria-hidden="true" ') : ''}`}</span></span>`;
+  cardTacticInnerMemo.set(key, html);
+  return html;
 };
 
+
 // 1枚。size … 'small'(一覧・パックの並び: 絵 + レア度 + 短い一文)/ 'big'(パックで大きく出る時・くわしく: 絵 + 名前 + 効果)
+const CardTacticTexts = React.createContext(null); // 一覧(CardTacticGrid)が、幅に合う文の種類を渡す: [N・R, SR]
 const CardTacticCard = ({ card, size = 'small', owned = true, count = 0, mark = '', onClick = null, ...rest }) => {
   cardTacticLookStyle();
+  const texts = React.useContext(CardTacticTexts);
   const big = size === 'big';
-  const tier = cardTacticTier(card);
-  const text = big ? card.name : card.line || card.name;
+  const html = cardTacticInner(card, big, texts ? texts[card.r === 'SR' ? 1 : 0] : 'both') + (count > 1 ? `<span class="tcc-count">×${Number(count)}</span>` : '') + (mark ? `<span class="tcc-mark">${cardTacticEsc(mark)}</span>` : '');
   const Tag = onClick ? 'button' : 'div';
-  return (
-    <Tag type={onClick ? 'button' : undefined} onClick={onClick || undefined} className="tcc" data-c={card.cat} data-r={card.r} data-size={size} data-own={owned ? undefined : '0'} data-many={count > 1 ? '' : undefined} style={cardTacticLookVars(card.cat)} {...rest}>
-      <span className="tcc-rim" aria-hidden="true"/>
-      <span className="tcc-in">
-        <span className="tcc-art">
-          <CardTacticIcon card={card} big={big}/>
-          {tier && <span className="tcc-tier">{tier.replace(/\D+$/, '')}<small>{tier.replace(/^\d+/, '')}</small></span>}
-        </span>
-        <span className="tcc-top"><b>{card.r}</b><i data-card-tactic-cat={card.cat}>{(CARD_TACTIC_LOOK_CAT[card.cat] || {}).label}</i></span>
-        <span className="tcc-body">
-          <b data-card-tactic-line data-n={cardTacticLen(text)} className="tcc-line" style={JA_WRAP_STYLE}>{cardTacticWrap(text)}</b>
-          {!big && <b className="tcc-line tcc-name" aria-hidden="true" style={JA_WRAP_STYLE}>{cardTacticWrap(card.name)}</b>}
-          {big && <span data-card-tactic-desc className="tcc-desc" style={JA_WRAP_STYLE}>{cardTacticWrap(card.desc)}</span>}
-        </span>
-      </span>
-      {count > 1 && <span className="tcc-count">×{count}</span>}
-      {mark && <span className="tcc-mark">{mark}</span>}
-    </Tag>
-  );
+  return <Tag type={onClick ? 'button' : undefined} onClick={onClick || undefined} className="tcc" data-c={card.cat} data-r={card.r} data-size={size} data-own={owned ? undefined : '0'} data-many={count > 1 ? '' : undefined} {...rest} dangerouslySetInnerHTML={{ __html: html }}/>;
 };
+// 部品として置くアイコン(行の札・戦い方)
+const CardTacticIcon = ({ card, recipe = null }) => <span style={{ display: 'contents' }} dangerouslySetInnerHTML={{ __html: cardTacticIconHtml(CARD_TACTIC_ICON_READY ? recipe || cardTacticIconOf(card) : null, card && cardTacticTier(card), false) }}/>;
 // セットの行の札(条件・行動)
 const CardTacticChip = ({ card, name, onClick, ...rest }) => {
   cardTacticLookStyle();
   const c = card || { cat: 'monster', r: 'N' };
   return (
     <button type="button" onClick={onClick} className="tcr" data-n={cardTacticLen(name)} data-c={c.cat} data-r={c.r} style={cardTacticLookVars(c.cat)} {...rest}>
-      <span><span className="tcr-ic"><CardTacticIcon card={card}/></span><b style={JA_WRAP_STYLE}>{cardTacticWrap(name)}</b><em>{c.r}</em></span>
+      <span><span className="tcr-ic"><CardTacticIcon card={card}/></span><b style={JA_WRAP_STYLE} dangerouslySetInnerHTML={{ __html: cardTacticWrap(name) }}/><em>{c.r}</em></span>
     </button>
   );
 };
@@ -289,28 +304,54 @@ const CardTacticRowNew = ({ db, row, i, n, onChange, onMove, onRemove, onPickC, 
   </div>
 );
 
-// カードの並び。まず24枚だけ描き、下の端が近づいたら続きを足す(出した分は消さない)。印が切の時は、今までどおり全部を一度に並べる
-const CARD_TACTIC_STEP = 24;
+// カードの並び。開いた時は24枚だけ描き、残りは手すきの時に少しずつ描いておく(送ってから描くと、その間が重い)。下の端が近づいたらすぐ足す
+//   (画面から遠いカードを visibility や content-visibility で消すと、出し入れの描き直しでかえって重かった)
+//   印が切の時は、今までどおり全部を一度に並べる
+const CARD_TACTIC_STEP = 24, CARD_TACTIC_IDLE = 27;
 const cardTacticScroller = (el) => el.closest('.mh-scroll,.overflow-y-auto'); // 送る枠。先に足す余白は、この枠を基準にした時だけ効く
-const CardTacticGrid = ({ cards, face }) => {
+const cardTacticFitText = (w) => (w <= CARD_TACTIC_NARROW[2] ? 'none' : w <= CARD_TACTIC_NARROW[0] ? 'name' : 'line');
+const cardTacticFitMarks = (w) => CARD_TACTIC_NARROW.filter((x) => w <= x).join(' ');
+const CardTacticGridNew = ({ cards, face }) => {
   cardTacticLookStyle();
   const [n, setN] = useState(CARD_TACTIC_STEP);
-  const end = useRef(null);
-  const all = !homeRefreshOn() || typeof IntersectionObserver !== 'function';
-  const more = !all && n < cards.length;
-  useEffect(() => {
-    if (!more || !end.current) return undefined;
+  const [w, setW] = useState(0); // カード1枚の幅(px)。一覧で1回だけ測る
+  const box = useRef(null), end = useRef(null);
+  const more = n < cards.length;
+  React.useLayoutEffect(() => {
+    const el = box.current;
+    const read = () => { const x = parseFloat(getComputedStyle(el).gridTemplateColumns) || 0; if (x) setW((v) => (Math.abs(v - x) < 0.05 ? v : x)); };
+    read();
+    if (typeof ResizeObserver !== 'function') return undefined;
+    const ro = new ResizeObserver(read);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  useEffect(() => { // 手すきに続きを描く
+    if (!w || !more) return undefined;
+    const go = () => setN((v) => v + CARD_TACTIC_IDLE);
+    const idle = typeof requestIdleCallback === 'function';
+    const id = idle ? requestIdleCallback(go, { timeout: 400 }) : setTimeout(go, 60);
+    return () => (idle ? cancelIdleCallback(id) : clearTimeout(id));
+  }, [w, more, n]);
+  useEffect(() => { // 下の端が近い
+    if (!w || !more || !end.current || typeof IntersectionObserver !== 'function') return undefined;
     const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) setN((v) => v + CARD_TACTIC_STEP); }, { root: cardTacticScroller(end.current), rootMargin: '700px 0px' });
     io.observe(end.current);
     return () => io.disconnect();
-  }, [more, n]);
+  }, [w, more, n]);
+  // 続きを足す時は、足した分だけ作る(前に作った物は同じ物を渡すので、描き直されない)
+  const made = useRef({});
+  if (made.current.face !== face || made.current.cards !== cards) made.current = { face, cards, list: [] };
+  if (w && made.current.list.length < Math.min(n, cards.length)) made.current.list = made.current.list.concat(cards.slice(made.current.list.length, n).map(face));
+  const inner = (sr) => w * (sr ? 0.896 : 0.916);
   return (
-    <>
-      <div className={homeRefreshOn() ? 'tcg' : 'grid grid-cols-3 gap-1.5'}>{(all ? cards : cards.slice(0, n)).map(face)}</div>
+    <CardTacticTexts.Provider value={useMemo(() => [cardTacticFitText(inner(false)), cardTacticFitText(inner(true))], [w])}>
+      <div ref={box} className="tcg" data-q={cardTacticFitMarks(inner(false))} data-qs={cardTacticFitMarks(inner(true))} style={{ '--cw': `${w / 100}px` }}>{w ? made.current.list : null}</div>
       {more && <div ref={end} aria-hidden="true" style={{ height: 1 }}/>}
-    </>
+    </CardTacticTexts.Provider>
   );
 };
+const CardTacticGrid = (props) => (homeRefreshOn() ? <CardTacticGridNew {...props}/> : <div className="grid grid-cols-3 gap-1.5">{props.cards.map(props.face)}</div>);
 // 種類の札(条件・基本・ブリーダー・モンスター)で切り替える一覧。札に枚数を出す。開いた種類だけ並べる
 const CARD_TACTIC_CATS = Object.freeze(['cond', 'base', 'breeder', 'monster']);
 const CardTacticCatList = ({ cards, face, countOf, start = 'cond', scroll = false }) => {
