@@ -13,8 +13,8 @@ const errors = [];
 const check = (name, ok, detail = '') => { console.log(`${ok ? 'OK' : 'NG'}: ${name}${ok || !detail ? '' : ` (${detail})`}`); if (!ok) errors.push(name); };
 check('見た目だけ(保存・画面の切り替え・通信の言葉が無い)', !/storeSet|storeGet|localStorage|sessionStorage|setGameState|supabase|fetch\(/.test(SRC));
 check('動きを減らす設定で最後の形だけを出す', /rewardFxStill\(\) \? ' done'/.test(SRC) && /useState\(still\)/.test(SRC));
-const SE_FILES = [...SRC.matchAll(/'(audio\/se-rw-[a-z]+\.mp3)'/g)].map((m) => m[1]);
-check('音6種類のファイルがそろっている', SE_FILES.length === 6 && SE_FILES.every((f) => fs.existsSync(path.join(ROOT, 'monster-hero', f))), SE_FILES.join(' '));
+const SE_FILES = [...SRC.matchAll(/'(audio\/se-(?:rw|lf)-[a-z]+\.mp3)'/g)].map((m) => m[1]);
+check('音7種類のファイルがそろっている', SE_FILES.length === 7 && SE_FILES.every((f) => fs.existsSync(path.join(ROOT, 'monster-hero', f))), SE_FILES.join(' '));
 let playwright; try { playwright = require('playwright'); } catch { try { playwright = require(path.join(ROOT, 'tools/node_modules/playwright')); } catch { console.log('SKIP: playwright が無い'); process.exit(errors.length ? 1 : 0); } }
 const { openSession } = require('../playbot/lib/session');
 const { prepareVeteran } = require('../playbot/lib/seeds');
@@ -37,7 +37,7 @@ const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applica
   const saved = () => s.page.evaluate(() => { const v = (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }; const g = v('mh_gifts') || []; return { gold: Number(v('mh_gold')) || 0, left: g.filter((x) => !x.claimedAt).length, done: g.filter((x) => x.claimedAt).length, discs: (v('mh_unlocked_monsters') || []).length }; });
   const card = () => s.page.locator('[data-reward-fx="small"]').count();
   // 音の口を控えに替えて、どの音を・何秒目から・いつ止めたかを見る(このブラウザでは音の部品を読まないため)
-  const listen = () => s.page.evaluate(() => { window.__se = []; Audio_.fgPlaySeFile = (src, o) => { const e = { name: src.replace(/^.*se-rw-|\.mp3$/g, ''), at: o && o.at ? Math.round(o.at() * 1000) : 0, stop: null }; window.__se.push(e); return Promise.resolve({ stop: (sec) => { if (e.stop === null) e.stop = sec; } }); }; });
+  const listen = () => s.page.evaluate(() => { window.__se = []; Audio_.fgPlaySeFile = (src, o) => { const e = { name: src.replace(/^.*se-(rw-)?|\.mp3$/g, ''), at: o && o.at ? Math.round(o.at() * 1000) : 0, stop: null }; window.__se.push(e); return Promise.resolve({ stop: (sec) => { if (e.stop === null) e.stop = sec; } }); }; });
   const heard = async () => { const list = await s.page.evaluate(() => window.__se.splice(0)); return list; };
   const names = (list) => list.map((x) => x.name).join(',');
   try {
@@ -84,6 +84,16 @@ const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applica
     check('「特別」は下のタブより上に出る', await s.page.evaluate((q) => !!document.elementFromPoint(innerWidth / 2, innerHeight - 6).closest(q), RITE));
     await s.page.locator(CLOSE).last().click({ timeout: 8000 }); await s.wait(500);
     check('「特別」を閉じられる', await s.page.locator(RITE).count() === 0);
+    // Lvアップの音: 助手ライフの中で上がった仲良し度・友情だけ lf-bond。どれも1本だけ
+    await s.backHome(); await listen();
+    const levelSe = async (inLife, call) => {
+      await s.page.evaluate(([life, c]) => { const st = ASSISTANT_LIFE_STORE.state; const was = st.open; st.open = life; try { if (c === 'bond') growthFxAssistantBond('mua', 1, 400); else growthFxBreederLevel(17, 18, '確かめ'); } finally { st.open = was; } }, [inLife, call]);
+      await s.page.waitForSelector('[data-reward-fx="happy"]', { timeout: 8000 }); await s.wait(400);
+      await s.page.locator('[data-reward-fx="happy"]').click(); await s.page.waitForSelector('[data-reward-fx="happy"]', { state: 'detached', timeout: 5000 });
+      return names(await heard());
+    };
+    const lv = [await levelSe(false, 'bond'), await levelSe(true, 'bond'), await levelSe(true, 'breeder')];
+    check('仲良し度Lvの音は、助手ライフの中なら lf-bond・外なら happy の1本だけ(ブリーダーLvはいつも happy)', lv.join('/') === 'happy/lf-bond/happy', lv.join('/'));
     // 「特別」をその場に出して、とばす時刻を変えながら音を見る
     await heard();
     const special = async (skipAt) => {

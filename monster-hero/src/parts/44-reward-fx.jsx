@@ -32,8 +32,8 @@ const rewardFxCard = (card) => {
 const rewardFxCardMs = (n) => 1900 + Math.min(10, n) * 300;
 const REWARD_FX_CARD_MAX = 10;
 // 音は場面ごとに1本で、場面の始まりに鳴らす(山の時刻は音の中に入っている。動きの時刻を変えたら音も作り直す・オンガクくん)
-//   gift ギフト・ミッション / buy 買った・交換した / regist 登録・フレンド・自己ベスト / small そのほかの報酬(札の既定) / happy Lvアップ / special 初クリア
-const REWARD_FX_SE = Object.freeze({ gift: 'audio/se-rw-gift.mp3', buy: 'audio/se-rw-buy.mp3', regist: 'audio/se-rw-regist.mp3', small: 'audio/se-rw-small.mp3', happy: 'audio/se-rw-happy.mp3', special: 'audio/se-rw-special.mp3' });
+//   gift ギフト・ミッション / buy 買った・交換した / regist 登録・フレンド・自己ベスト / small そのほかの報酬(札の既定) / happy Lvアップ / special 初クリア / lifeBond 助手ライフの中で仲良し度Lv・友情Lvが上がった時(happy の代わり・窓口 2026-12-22)
+const REWARD_FX_SE = Object.freeze({ gift: 'audio/se-rw-gift.mp3', buy: 'audio/se-rw-buy.mp3', regist: 'audio/se-rw-regist.mp3', small: 'audio/se-rw-small.mp3', happy: 'audio/se-rw-happy.mp3', special: 'audio/se-rw-special.mp3', lifeBond: 'audio/se-lf-bond.mp3' });
 const rewardFxWarm = (kind) => { if (rewardFxOn() && typeof Audio_ !== 'undefined' && Audio_.preloadSE) Audio_.preloadSE(REWARD_FX_SE[kind]); };
 // fromMs … 音の何ミリ秒目から鳴らすか。scene … 動きに合わせる音(読み込みが遅れたら、遅れた分だけ先から鳴らす)。返り値 stop(秒) で小さくして止める
 const rewardFxSe = (kind, fromMs = 0, scene = false) => {
@@ -291,7 +291,8 @@ const RewardFxHappy = ({ sheet, onClose }) => {
   const ref = useRef(null);
   useEffect(() => {
     if (ref.current) ref.current.focus({ preventScroll: true });
-    const quiet = rewardFxSe('happy', rewardFxStill() ? 600 : 0, true); // 動きを減らす設定では、数字が替わった所から
+    // 動きを減らす設定では、happy は数字が替わった所から(lifeBond は頭に山があるので、いつも頭から)
+    const quiet = sheet.inLife && (sheet.kind === 'bond' || sheet.kind === 'friend') ? rewardFxSe('lifeBond', 0, true) : rewardFxSe('happy', rewardFxStill() ? 600 : 0, true);
     // 新しく開いた物があるときは、読み終わって押すまで待つ。無いときは3秒でひとりでに閉じる
     const b = gains.length ? 0 : setTimeout(() => setBye(true), 3000);
     return () => { quiet(); clearTimeout(b); };
