@@ -3296,6 +3296,7 @@ const CardBattleScreen = ({ screen, onNavigate, onExit, onHomeRefreshNavigate = 
   const [view, setView] = useState('top');
   // オプション「パックを開ける演出」(87 の cardPackFxOn。保存は mh_card_pack_fx_v1。カードの設定 mh_card_settings_v1 とは別)
   const [packFx, setPackFx] = useState(cardPackFxOn);
+  useRefreshCardTint(); // 新しい見た目のときだけ、カードの画面の石を藍色にする印(42-refresh-g.jsx)
   const [tacticsBack, setTacticsBack] = useState('mode'); // 戦術カードの画面から戻る先(97。みんなのデッキから来たら share)
   const [cupOpenId, setCupOpenId] = useState(null); // 個人杯(99-card-cup)で見ていた杯。デッキ登録から戻ったときに開き直す
   const [tourHome, setTourHome] = useState(null); // HOME の公式杯の札・プロフィールの記録から来た大会。戻ると来た所へ帰る
@@ -4222,6 +4223,25 @@ const CardBattleScreen = ({ screen, onNavigate, onExit, onHomeRefreshNavigate = 
 
   // ---- 相手えらび(助手・難易度) ----
   // 対戦の選び方(社長 台帳 #3495「コンピューター戦って表示がやだ」): 助手と対戦/マルチ対戦(できるまで準備中・押せない)
+  if (view === 'mode' && homeRefreshOn()) {
+    const door = (fn) => () => { Audio_.fgSe.tap(); fn(); };
+    const wip = '作っている途中(デバッグ)';
+    return <RefreshCardMode db={db} deck={activeDeck} onBack={() => setView('top')}
+      faces={assistantsUnlockedFrom(seenStoryIds).filter((x) => CARD_AI_HABITS[x.id])}
+      guide={shareGuide && topAssistant ? (
+        <div data-card-share-guide className="mb-2 flex shrink-0 items-start gap-2 rounded-xl border-2 bg-slate-950 p-2.5" style={{ borderColor: topAssistant.accent }}>
+          {topAssistant.image && <img src={topAssistant.image} alt="" aria-hidden="true" className="h-14 w-14 shrink-0 rounded-xl object-cover object-top"/>}
+          <span className="min-w-0 flex-1 text-[12px] font-bold leading-snug text-white" style={JA_WRAP_STYLE}><b className="mr-1" style={{ color: topAssistant.accent }}>{topAssistant.name}</b>{jaWrap('「フリー対戦」では、助手のほかに、ほかのブリーダーが登録したデッキとも戦えるようになったよ。「デッキ登録」で自分のデッキを登録して、戦術カードで戦い方を組んでみてね!')}
+            <span className="mt-1.5 flex justify-end"><PlateButton thin data-card-share-guide-close onClick={closeShareGuide}>分かった</PlateButton></span></span>
+        </div>) : null}
+      doors={[
+        { key: 'assistant', attr: { 'data-card-mode-assistant': '' }, label: shareForm ? 'フリー対戦' : '助手と対戦', sub: shareForm ? '助手や、ほかのブリーダーのデッキと戦う' : '助手のみんなと戦う・強さは5段', onClick: door(() => setView('foe')) },
+        { key: 'multi', attr: { 'data-card-mode-multi': '' }, label: 'マルチ対戦', sub: 'ブリーダーどうしで戦う', disabled: !(debug || cardPvpOpen()), tag: cardPvpOpen() ? '' : debug ? wip : '準備中', onClick: door(() => setView('pvp')) },
+        typeof CardTacticsScreen === 'function' && shareForm && { key: 'tactics', attr: { 'data-card-mode-tactics': '' }, label: 'デッキ登録', sub: 'デッキを登録・戦術カードを組む', tag: cardShareOpen() ? '' : wip, onClick: door(() => { setTacticsBack('mode'); setView('tactics'); }) },
+        typeof CardTournament === 'function' && shareForm && debug && { key: 'tour', attr: { 'data-card-mode-tour': '' }, label: '大会', sub: '登録したデッキで出る', tag: 'デバッグ', onClick: door(() => setView('tour')) },
+        typeof CardCup === 'function' && shareForm && (debug || cardCupOpen()) && { key: 'cup', attr: { 'data-card-mode-cup': '' }, label: '個人杯', sub: '大会を開く・仲間の大会に出る', tag: cardCupOpen() ? '' : wip, onClick: door(() => setView('cup')) },
+      ].filter(Boolean)}/>;
+  }
   if (view === 'mode') {
     // トップと同じ作り(舞台の背景・色つきの大きい札)にそろえる。札の中に、戦える助手の顔を並べる(2026-10-24 改善部の点検 V8「下半分が空く」)
     return (

@@ -1,6 +1,6 @@
 // 全画面の一新 G組(MFバトルカード)の前後の写真。画面の大きさごとに別のブラウザの窓で、同時に撮る。
 //
-//   node tools/card/card-refresh-shoot.js <出力フォルダ> [--off(今の本番の見た目)] [--only top,decks,edit] [--sizes tate,s320,yoko] [--css <足すCSS>] [--x2] [--still(動きと乱数を止める。前の版と画素で比べる時)]
+//   node tools/card/card-refresh-shoot.js <出力フォルダ> [--off(今の本番の見た目)] [--only top,decks,edit,mode,foe,pick,result,dex,rules,record,options,ranking,reg,cup,pvp,board,plus] [--sizes tate,s320,yoko] [--css <足すCSS>] [--x2] [--still(動きと乱数を止める。前の版と画素で比べる時)]
 //   node tools/card/card-refresh-shoot.js <出力フォルダ> --press --sizes tate,yoko,rot   指で押して、送れる・押せる・戻れるを確かめる
 //   node tools/card/card-refresh-shoot.js <出力フォルダ> --weight                        本番と交互に重さを測る
 //
@@ -29,7 +29,7 @@ const seed = `(()=>{const put=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
 if(sessionStorage.getItem('__s'))return;sessionStorage.setItem('__s','1');
 put('mh_breeder_name','テスト');put('mh_breeder_icon','Mocchi');put('mh_onboarded',true);put('mh_tutorial_seen_v1',true);put('mh_battle_tutorial_seen_v1',true);put('mh_battle_tutorial_guide_shown_v1',true);put('mh_rhythm_tutorial_seen_v1',true);
 put('mh_inherited_unique_level_compensation_v1',true);put('mh_inherited_unique_level_compensation_pending_v1',false);put('mh_monster_roster',['Suezo','Golem','Tiger','Ham','Pixie','Monol','Oboro','Mocchi']);
-put('mh_card_starter_v1',{kit:'powerful',at:1});put('mh_card_tutorial_v1',true);put('mh_card_first_glow_v1',true);put('mh_card_collection_v1',${JSON.stringify(col)});put('mh_card_decks_v1',${JSON.stringify({ active: 'd1', decks })});
+localStorage.setItem('mh_debug_unlocked_v1','1');put('mh_card_starter_v1',{kit:'powerful',at:1});put('mh_card_tutorial_v1',true);put('mh_time_of_day_v1',{mood:'off',clock:'off',format:'24h'});put('mh_card_first_glow_v1',true);put('mh_card_share_guide_seen_v1',true);put('mh_card_collection_v1',${JSON.stringify(col)});put('mh_card_decks_v1',${JSON.stringify({ active: 'd1', decks })});
 ${OFF ? '' : "localStorage.setItem('mh_home_refresh_preview_proto','1');"}})()`;
 
 // 本番の見た目と新しい見た目を交互に5回ずつ開き直し、同じ操作の重さを中央値で比べる(--weight)
@@ -94,10 +94,12 @@ const openTop = async (page) => {
     const shot = async (name) => {
       await page.waitForTimeout(1500);
       await page.evaluate(() => Promise.all([...document.images].filter((i) => !i.complete).map((i) => new Promise((r) => { i.onload = i.onerror = r; setTimeout(r, 4000); }))));
+      // 対戦中: 卓・手札・ボタンの位置を書き出す(入と切で同じか比べるため)
+      if (name === 'board') fs.writeFileSync(path.join(OUT, `board-${size}.json`), JSON.stringify(await page.evaluate(() => [...document.querySelectorAll('[data-card-battle] [data-card-head],[data-card-battle] [data-card-head]>*,[data-card-floor],[data-card-side],[data-card-battle] [data-card-deck-of],[data-card-battle] [data-card-guts-of],[data-card-battle] button')].filter((e) => e.getClientRects().length).map((e) => { const r = e.getBoundingClientRect(); return [(e.innerText || '').replace(/\s+/g, '').slice(0, 8), ...[r.x, r.y, r.width, r.height].map(Math.round)]; }))));
       await page.screenshot({ path: path.join(OUT, `${name}-${size}.png`) });
       if (OFF || size === 'rot') return;
       const bad = await fire(() => { const out = [];
-        const root = document.querySelector('[data-card-top],[data-card-deck-list],[data-card-deck-edit]'); if (!root) return ['画面なし'];
+        const root = document.querySelector('[data-card-top],[data-mh-screen]'); if (!root) return ['画面なし'];
         root.querySelectorAll('button,input').forEach((b) => { const r = b.getBoundingClientRect(); if (!r.width) return; const n = (b.innerText || b.getAttribute('aria-label') || '').replace(/\s+/g, '').slice(0, 12);
           if (r.left < -1 || r.right > innerWidth + 1) out.push(`横に出る:${n}`); if (r.height < 43.5 || r.width < 43.5) out.push(`小さい:${n} ${Math.round(r.width)}×${Math.round(r.height)}`);
           if (b.scrollWidth > b.clientWidth + 1) out.push(`字が切れる:${n}`); });
@@ -135,8 +137,34 @@ const openTop = async (page) => {
     if (ONLY.includes('top')) await shot('top');
     if (ONLY.includes('decks') || ONLY.includes('edit')) { await page.evaluate(() => document.querySelector('[data-card-decks]').click()); await page.waitForSelector('[data-card-deck-list]'); }
     if (ONLY.includes('decks')) await shot('decks');
-    if (ONLY.includes('pick')) { await page.evaluate(() => document.querySelector('[data-card-deck-row="d2"]').click()); await shot('pick'); }
     if (ONLY.includes('edit')) { await page.evaluate(() => { const b = document.querySelector('[data-card-deck-row="d1"]'); if (b && b.tagName === 'BUTTON') b.click(); }); await page.waitForTimeout(200); await page.evaluate(() => document.querySelector('[data-card-deck-open="d1"]').click()); await page.waitForSelector('[data-card-deck-edit]'); await shot('edit'); }
+    // トップから先の画面。1つずつトップへ戻してから開く(戻るボタンも一緒に確かめることになる)
+    const click = async (sel, wait) => { await page.evaluate((q) => { const b = document.querySelector(q); if (!b) throw new Error(`見つからない: ${q}`); b.click(); }, sel); if (wait) await page.waitForSelector(wait, { timeout: 20000 }); await page.waitForTimeout(250); };
+    const toTop = async () => { for (let i = 0; i < 9 && !(await page.$('[data-card-top="top"]')); i++) { await page.evaluate(() => { const b = [...document.querySelectorAll('.mh-screen-head button')].pop(); if (b) b.click(); }); await page.waitForTimeout(400); const ask = await page.evaluate(() => { const b = [...document.querySelectorAll('button')].find((x) => /保存せずに戻る|やめる|抜ける/.test(x.innerText || '')); if (b) b.click(); return !!b; }); if (ask) await page.waitForTimeout(300); } await page.waitForSelector('[data-card-top="top"]', { timeout: 5000 }); };
+    const toMode = async () => { await toTop(); await click('[data-card-top="top"] [data-card-top-cards] button', '[data-card-top="mode"]'); };
+    const toPick = async () => { await toMode(); await click('[data-card-mode-assistant]', '[data-card-top="foe"]'); await click('[data-card-start]', '.mh-screen-shell[data-card-deck-pick]'); };
+    const go = {
+      plus: async () => { await toTop(); await click('[data-card-decks]', '[data-card-deck-list]'); if (await page.$('button[data-card-deck-row="d3"]')) await click('[data-card-deck-row="d3"]'); await click('[data-card-deck-open="d3"]', '[data-card-deck-edit]'); },
+      mode: toMode,
+      foe: async () => { await toMode(); await click('[data-card-mode-assistant]', '[data-card-top="foe"]'); },
+      pick: toPick,
+      result: async () => { if (!(await page.$('[data-card-battle]'))) await go.board(); await click('[data-card-quit]'); await page.evaluate(() => { const b = [...document.querySelectorAll('button')].filter((x) => /投了/.test(x.innerText || '') && !x.hasAttribute('data-card-quit')).pop(); if (!b) throw new Error('投了の確かめが無い'); b.click(); }); await page.waitForSelector('[data-card-top="result"]', { timeout: 20000 }); await page.waitForTimeout(3000); },
+      win: async () => { // デバッグ設定の見本(勝ち)。保存はされない
+        await toTop(); await page.evaluate(() => document.querySelector('[data-card-top="top"] header button').click()); await page.waitForTimeout(1200);
+        await page.getByRole('button', { name: '設定' }).first().dispatchEvent('click'); await page.getByRole('button', { name: 'ヘルプ' }).first().dispatchEvent('click'); await page.locator('[data-mh-help]').waitFor({ timeout: 15000 });
+        await page.locator('footer button[aria-label=""]').dispatchEvent('click'); await page.getByText('DEBUG MENU').first().waitFor({ timeout: 15000 }); await page.locator('summary').filter({ hasText: '⚔️ バトル' }).first().dispatchEvent('click');
+        await page.locator('[data-debug-card-battle]').dispatchEvent('click'); await click('[data-card-result-demo="in"]', '[data-card-top="result"]'); await page.waitForTimeout(3000); },
+      dex: async () => { await toTop(); await click('[data-card-dex-open]', '[data-card-dex]'); },
+      rules: async () => { await toTop(); await click('[data-card-rules-open]', '[data-card-rules]'); },
+      record: async () => { await toTop(); await click('[data-card-record-open]', '[data-card-record-view]'); },
+      options: async () => { await toTop(); await click('[data-card-options-open]', '[data-card-options]'); },
+      ranking: async () => { await toTop(); await click('[data-card-ranking-open]', '[data-card-ranking]'); },
+      reg: async () => { await toMode(); await click('[data-card-mode-tactics]', '[data-card-reg]'); },
+      cup: async () => { await toMode(); await click('[data-card-mode-cup]', '[data-card-cup]'); },
+      pvp: async () => { await toMode(); await click('[data-card-mode-multi]', '[data-card-pvp]'); },
+      board: async () => { await toPick(); if (await page.$('[data-card-deck-pick-mode="hand"]')) await click('[data-card-deck-pick-mode="hand"]'); await page.evaluate(() => { const b = [...document.querySelectorAll('.mh-screen-shell[data-card-deck-pick] button')].filter((x) => !x.disabled).pop(); b.click(); }); for (let i = 0; i < 40 && !(await page.$('[data-card-battle]')); i++) { await page.evaluate(() => document.querySelector('[data-card-vs]')?.click()); await page.waitForTimeout(500); } await page.waitForTimeout(2500); },
+    };
+    for (const n of ONLY) if (go[n]) { try { await go[n](); await shot(n); } catch (e) { console.log(`NG: ${n}-${size} まで進めない ${String(e.message).slice(0, 160)}`); process.exitCode = 1; break; } }
     if (errs.length) console.log(`${size} エラー: ${[...new Set(errs)].slice(0, 3).join(' / ')}`);
   };
   if (argv.includes('--weight')) { await weight(browser, server, ONLY); await browser.close(); server.close(); return; }
