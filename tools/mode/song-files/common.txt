@@ -3831,11 +3831,12 @@ const RHYTHM_NOTE_SE_RUNTIME=(()=>{
     });
     return true;
   };
-  // 声のファイルを鳴らす口(30-rhythm-result-voice.jsx)。出口・音量・ON/OFF・全体の消音はタップ音と同じ。level は標準の音量(70)を1とした大きさ。0 なら鳴らさない
-  const voicePort=()=>{const audio=context();if(!audio)return null;const settings=readSettings();
+  // 声のファイルを鳴らす口(30-rhythm-result-voice.jsx)。出口はタップ音と同じ。大きさは曲と同じ「BGM音量」に合わせる(タップ音を切っている人にも声は届く)。
+  // level は BGM音量 100 を1とした大きさ。0・全体の消音なら鳴らさない
+  const voiceVolume=()=>{try{const v=Number(JSON.parse(localStorage.getItem('mh_rhythm_settings_v1')||'{}').bgmVolume);return Number.isFinite(v)?Math.max(0,Math.min(200,v)):100;}catch{return 100;}};
+  const voicePort=()=>{const audio=context();if(!audio)return null;
     if(audio.state==='suspended'&&typeof audio.resume==='function')audio.resume().catch(()=>{});
-    const on=settings.enabled&&settings.volume>0&&rhythmAudioGloballyEnabled();
-    return {audio,out:output(audio),level:on?Math.min(1.6,rhythmNoteSeLevel(.05,settings.volume/100)/rhythmNoteSeLevel(.05,.7)):0};};
+    return {audio,out:output(audio),level:rhythmAudioGloballyEnabled()?Math.min(1.6,voiceVolume()/100):0};};
   return {warm,wake,prepare,voicePort,bindListenSettings,play,playClear,playAccent,playFlick,playMonster,playSky,playTick,preview,playEmpty,beginInputGroup,markInputGroupHandled,recentNoteSe,endInputGroup,playFullCombo,playNewRecord,playResultCount,playCue,holdSync,holdStopAll,_holdVoiceCount:()=>holdVoices.size,_readSettings:readSettings};
 })();
 
