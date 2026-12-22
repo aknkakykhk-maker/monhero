@@ -663,6 +663,8 @@ const refreshBeatListen = (playing, settings) => {
   }
   rfbListenApply();
 };
+// 流れ始めた試聴を受け取り、止める時に円盤も止まるようにして返す。公開の印が切なら、受け取った物をそのまま返す
+const refreshBeatListenHandle = (audio, settings) => { if (!homeRefreshOn()) return audio; refreshBeatListen(true, settings); return { stop: () => { refreshBeatListen(false); audio.stop(); } }; };
 // 選んだ曲の欄が画面に出た時・消えた時に覚える(流れている途中で開いても、すぐ回る)
 const refreshBeatListenRef = (el) => { RFB_LISTEN.el = el || null; rfbListenApply(); };
 

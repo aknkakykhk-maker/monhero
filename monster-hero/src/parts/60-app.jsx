@@ -4312,10 +4312,10 @@ function MonsterHeroGame() {
       //   「音が止まった＝何か壊れた」と見える(2026-09-07・ユーザー指示)
       Audio_.startRhythmTrack(rhythmPreviewTrackId,rhythmSettings.bgmVolume,{loop:true}).then(audio=>{
         if(cancelled||!audio){audio&&audio.stop();return;}
-        handle=audio;refreshBeatListen(true,rhythmSettings); // 新しい見た目: 流れている間だけ、選んだ曲の円盤を回す(42-refresh-f.jsx)
+        handle=refreshBeatListenHandle(audio,rhythmSettings); // 新しい見た目: 流れている間だけ、選んだ曲の円盤を回す(42-refresh-f.jsx)
       }).catch(()=>{});
     },RHYTHM_PREVIEW_DELAY_MS);
-    return ()=>{cancelled=true;clearTimeout(timer);if(handle)handle.stop();if(handle)refreshBeatListen(false);};
+    return ()=>{cancelled=true;clearTimeout(timer);if(handle)handle.stop();};
   },[rhythmPreviewTrackId,rhythmSettings.bgmVolume]);
   const [rhythmRankingDetail, setRhythmRankingDetail] = useState(null);
   // ブリーダー別 全曲合算ランキング(2026-09-11)。集計はSupabase側のビューが行い、
