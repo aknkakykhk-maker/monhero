@@ -10480,8 +10480,8 @@ function MonsterHeroGame() {
   };
   // 2つのタブで同時に買ったとき、片方の結果がもう片方に上書きされて「出たカードが入らない」ことがあった(2026-10-27 カード巡回部)。
   // navigator.locks があればタブをまたいで1つずつ買う。さらに書く直前に読み直し、読んだときから変わっていたら計算し直す(3回まで。台帳 #190 と同じ考え)
-  const cardShopLocked = (fn) => (typeof navigator !== 'undefined' && navigator.locks && typeof navigator.locks.request === 'function'
-    ? navigator.locks.request('mh_card_shop', () => fn()) : fn());
+  //   順番を取ったあと、前の処理の保存がこの画面に届いたのを確かめてから読む(25-storage の mhTurnLocked・2026-12-22)
+  const cardShopLocked = (fn) => mhTurnLocked('mh_card_shop', fn);
   const cardShopTry = async (read, make) => cardShopLocked(async () => {
     for (let tries = 0; tries < 3; tries++) {
       const raw = await read();
@@ -10657,7 +10657,7 @@ function MonsterHeroGame() {
     if (offer?.available === false) return { ok:false, reason:'soon' };
     marketPurchaseProcessingRef.current = true;
     setMarketExchangeError('');
-    try {
+    try { return await cardShopLocked(async () => { // 売り場のほかの買い物と同じ順番待ちを通す
       const K = CARD_SAVE_KEYS;
       const rawPoint = await storeGet(CARD_POINT_STORE_KEY, 0, false);
       const point = cardNormalizePoint(rawPoint);
@@ -10693,7 +10693,7 @@ function MonsterHeroGame() {
         setTeachingRosterIds(prev => { if (prev.length >= TEACHING_ROSTER_SIZE) return prev; const next = [...prev, exchange.cardId]; storeSet('mh_teaching_roster', next, false); return next; });
       }
       return exchange;
-    } catch {
+    }); } catch {
       setMarketExchangeError('交換を保存できませんでした。ビートPと所持品は変更していません。');
       return { ok:false, reason:'save' };
     } finally { marketPurchaseProcessingRef.current = false; }
