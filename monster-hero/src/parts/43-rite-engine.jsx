@@ -144,6 +144,9 @@ const soulAuraMount = (canvas, { stage, size = 232, px = 240, seed = 0, sparks =
 //   2026-12-22 社長「もっと長く回す」
 // 時刻だけで絵が決まるので、途中で押したら最後の形へ飛ばせる。回すのは、彫りのある内側の面(縁は光を受けたまま動かさない = 継ぎ目がずれない)
 const RITE_DISC = { src: 'images/home/temple-altar.webp', size: 1600, cx: 816, cy: 460, face: 347, rim: 412 };
+// 円盤だけを使う所(riteSpinDiscMount)の小さい写し。祭壇の絵の (410,60) から 824×824 を切り出し、縁の丸の外を透明にしただけ(縮めない・描き直さない)。550KB を丸ごと読まないため
+//   値の意味は RITE_DISC と同じ(cx・cy・face = 回す面 / rx・ry・rim = 縁)。祭壇の絵を替えたら、同じ所を切り出し直す
+const RITE_DISC_ONLY = { src: 'images/home/temple-disc.webp', size: 824, cx: 406, cy: 400, face: 347, rx: 412, ry: 412, rim: 412 };
 const RITE_TONE = [['#c9efff', '#54bcff'], ['#fff0b4', '#ffb52e'], ['#ffffff', '#ff9ad8']];
 const RITE_SPIN = { up: 1880, stop: 130, hush: 70, out: 920, turns: 9, extra: 600, grow: .66 };
 // 個体の出来(4つの能力の、出る幅の中の位置の平均)。見せ方だけに使う。0 = ふつう / 1 = 上出来 / 2 = とびきり
@@ -157,8 +160,8 @@ const riteDiscTime = (tier) => { const up = RITE_SPIN.up + (tier === 2 ? RITE_SP
 // 円盤の面を作る。face・blur・sheen は置き先の canvas、F は1辺の画素。返す lit が、彫りの溝の光(色つき)。
 //   ★回す中心は、絵の (816,460)・半径 347 の内側の面だけ。縁(中心 822,472・半径 412)は回さない(厚みと影ががたつく)
 const riteRest = () => new Promise((ok) => setTimeout(ok, 0)); // 準備を小分けにして、手を止めない
-const riteDiscLayers = async (img, { F, tone, rainbow = false, face, blur, sheen, spins = true }) => {
-  const D = RITE_DISC; face.width = face.height = F; const fx = face.getContext('2d', { willReadFrequently: true }); fx.imageSmoothingQuality = 'high'; fx.save(); fx.beginPath(); fx.arc(F / 2, F / 2, F / 2 - .5, 0, RITE_TAU); fx.clip(); fx.drawImage(img, D.cx - D.face, D.cy - D.face, D.face * 2, D.face * 2, 0, 0, F, F); fx.restore();
+const riteDiscLayers = async (img, { F, tone, rainbow = false, face, blur, sheen, spins = true, D = RITE_DISC }) => {
+  face.width = face.height = F; const fx = face.getContext('2d', { willReadFrequently: true }); fx.imageSmoothingQuality = 'high'; fx.save(); fx.beginPath(); fx.arc(F / 2, F / 2, F / 2 - .5, 0, RITE_TAU); fx.clip(); fx.drawImage(img, D.cx - D.face, D.cy - D.face, D.face * 2, D.face * 2, 0, 0, F, F); fx.restore();
   // 彫りの溝(絵の暗い所)だけを拾い、上へ光を重ねる
   const d = fx.getImageData(0, 0, F, F), p = d.data, mask = riteCanvas(F);
   for (let y = 0; y < F; y += 1) for (let x = 0; x < F; x += 1) { const i = (y * F + x) * 4, r = Math.hypot(x - F / 2, y - F / 2) / (F / 2), l = p[i] * .5 + p[i + 1] * .4 + p[i + 2] * .1; p[i] = p[i + 1] = p[i + 2] = 255; p[i + 3] = 255 * riteClamp((112 - l) / 38) * riteClamp((.985 - r) / .02); }
@@ -179,10 +182,10 @@ const riteWhite = async (canvas, src, w, h) => { const im = await riteImage(src)
 // 正面のまま回して止める円盤。box の中の data-disc="rim|face|blur|sheen|glow" を動かす。
 //   run(p) … p = 0〜1 の進み。easing='stop'(速く始まり、減速して止まる)/ 'rise'(ゆっくり → 加速 → 急に止まる)。どちらも必ず元の向きで止まる
 const riteSpinDiscMount = async (box, { size, tone = 'blue', turns = 3, easing = 'stop' }) => {
-  const D = RITE_DISC, el = (n) => box.querySelector(`[data-disc="${n}"]`), img = await riteImage(D.src), px = Math.min(2, window.devicePixelRatio || 1), k = size / (D.rim * 2), F = Math.round(Math.min(D.face * 2, D.face * 2 * k * px));
-  const rim = el('rim'), face = el('face'), blur = el('blur'), sheen = el('sheen'), glow = el('glow'), P = Math.round(Math.min(D.rim * 2, size * px)), rx = 822, ry = 472;
+  const D = RITE_DISC_ONLY, el = (n) => box.querySelector(`[data-disc="${n}"]`), img = await riteImage(D.src), px = Math.min(2, window.devicePixelRatio || 1), k = size / (D.rim * 2), F = Math.round(Math.min(D.face * 2, D.face * 2 * k * px));
+  const rim = el('rim'), face = el('face'), blur = el('blur'), sheen = el('sheen'), glow = el('glow'), P = Math.round(Math.min(D.rim * 2, size * px)), { rx, ry } = D;
   rim.width = rim.height = P; const x = rim.getContext('2d'); x.imageSmoothingQuality = 'high'; x.beginPath(); x.arc(P / 2, P / 2, P / 2 - 1, 0, RITE_TAU); x.clip(); x.drawImage(img, rx - D.rim, ry - D.rim, D.rim * 2, D.rim * 2, 0, 0, P, P);
-  const lit = await riteDiscLayers(img, { F, tone: RITE_TONE[{ blue: 0, gold: 1, rainbow: 2 }[tone] || 0], rainbow: tone === 'rainbow', face, blur, sheen }); img.src = '';
+  const lit = await riteDiscLayers(img, { F, tone: RITE_TONE[{ blue: 0, gold: 1, rainbow: 2 }[tone] || 0], rainbow: tone === 'rainbow', face, blur, sheen, D }); img.src = '';
   glow.width = glow.height = F; glow.getContext('2d').drawImage(lit, 0, 0); lit.width = 0;
   for (const e of [face, blur, sheen, glow]) { e.style.left = `${(D.cx - D.face - rx + D.rim) * k}px`; e.style.top = `${(D.cy - D.face - ry + D.rim) * k}px`; e.style.width = e.style.height = `${D.face * 2 * k}px`; }
   rim.style.left = rim.style.top = '0'; rim.style.width = rim.style.height = `${size}px`;
