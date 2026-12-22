@@ -7,7 +7,7 @@
 // 4. えるびん: 4ターンごと・体力が減る・親密度と能力が上がる・次のトレーニングについてくる・失敗を1回だけ成功に変える・6体で1回だけ3体がそろう
 // 5. 保存して読み直しても同じ・壊れた a2 は使っていない形に直る・a2 の無い育成には足さない
 // 6. 話を前提にした出来事(ep)は、その話の前に出ない。台本の場面が全部ある
-// 7. どこからも入にしていない(画面が aidSkill2 を渡すのは公開の準備のとき)
+// 7. 画面が aidSkill2 を渡すのは新しい育成の1か所だけで、必ず印 monsucBeta4 の後ろ。印は公開の日まで入れない(入れる日に、この検査の最後の1つを直す)
 'use strict';
 const fs = require('fs'); const os = require('os'); const path = require('path'); const { execFileSync } = require('child_process');
 const { ROOT, CORE, loadDeps, depsFor } = require('./load');
@@ -104,5 +104,8 @@ for (const aid of ['atsu', 'kiki', 'mua', 'sorashido', 'kyuko', 'erubin']) for (
   ok(!!S.arcOf(S.newRun({ id: 'x', species: 'Mocchi', aid, team, rankBeta4: b4 })) === (want === 4) && !(b4 === false && S.ARC.kiki), `${aid} の物語の表 ${b4}`);
 }
 // 7
-{ const dir = path.join(ROOT, 'monster-hero', 'src', 'parts'); ok(!fs.readdirSync(dir).some(f => /aidSkill2/.test(fs.readFileSync(path.join(dir, f), 'utf8'))), '画面が aidSkill2 を渡している(公開の準備のときに、この検査も直す)'); }
+{ const dir = path.join(ROOT, 'monster-hero', 'src', 'parts'); const all = fs.readdirSync(dir).filter(f => f.endsWith('.jsx')).map(f => fs.readFileSync(path.join(dir, f), 'utf8')).join('\n');
+  const n = (all.match(/aidSkill2/g) || []).length; ok(n === 1 && all.includes('...(b4 ? { rankBeta4: true, aidSkill2: true } : {})'), `aidSkill2 を渡すのは b4 の後ろの1か所だけ(いま ${n})`);
+  ok(/const b4 = typeof msxBeta4Rel === 'function' && msxBeta4Rel\(\);/.test(all) && /const msxBeta4Rel = \(\) => \{ try \{ return msxBeta3Rel\(\) && RELEASE_FLAGS\.monsucBeta4 === true;/.test(all), 'b4 は印 monsucBeta4 だけで決まる');
+  ok(!/^\s*monsucBeta4:\s*true/m.test(all), '印 monsucBeta4 が入っている(公開の日まで切)'); }
 console.log(ng ? `NG monsuc-aid2-check: ${ng} 件(${n} 件中)` : `OK monsuc-aid2-check: ${n} 件`); process.exit(ng ? 1 : 0);

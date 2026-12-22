@@ -23,12 +23,12 @@ const msxA2State = (s) => {
     if (today) return { faces: today.m, text: `今日の約束・${MSX_STAT_NAME[today.k]}`, sub: '今日が約束の日', hot: true, due: true };
     if (p.ok) return { faces: [], text: '新しい予定を書ける', sub: '予定を書ける', hot: true };
     if (list.length) return { faces: list[0].m, text: `${msxA2DayName(list[0].t - s.turn)}・${MSX_STAT_NAME[list[0].k]}`, sub: msxA2DayName(list[0].t - s.turn), hot: false };
-    const d = p.next - s.turn; return { faces: [], text: d > 0 ? `次に書けるのは${msxA2DayName(d)}` : '予定は書けない', sub: d > 0 ? `あと${d}ターン` : 'おわり', hot: false };
+    const d = p.next - s.turn; return { faces: [], text: d > 0 ? `次に書けるのは${msxA2DayName(d)}` : '予定は書けない', sub: d > 0 ? `あと${d}ターン` : '終わり', hot: false };
   }
   if (s.aid === 'kyuko') {
     const v = C.a2See(s);
     if (v.bet) { const d = v.bet.t - s.turn; return { faces: [], text: `勝負は${msxA2DayName(d)}・${MSX_STAT_NAME[v.bet.k]}`, sub: d <= 0 ? '今日が勝負' : msxA2DayName(d), hot: d <= 0, due: d <= 0 }; }
-    if (v.on) return { faces: [], text: s.a2.l && s.a2.l.done === 1 ? '勝負はおわった' : '勝負の日を決められる', sub: s.a2.l && s.a2.l.done === 1 ? '勝負はおわり' : '勝負を決める', hot: !(s.a2.l && s.a2.l.done === 1) };
+    if (v.on) return { faces: [], text: s.a2.l && s.a2.l.done === 1 ? '勝負は終わった' : '勝負の日を決められる', sub: s.a2.l && s.a2.l.done === 1 ? '勝負は終わり' : '勝負を決める', hot: !(s.a2.l && s.a2.l.done === 1) };
     return v.ok ? { faces: [], text: '3ターン先まで読める', sub: 'いま使える', hot: true } : { faces: [], text: v.used ? '次の期にまた使える' : 'いまは使えない', sub: v.used ? '次の期に' : 'いまは不可', hot: false };
   }
   const q = C.a2Trouble(s); const guests = C.a2Guests(s); const n = Array.isArray(s.a2.h) ? s.a2.h.length : 0;
