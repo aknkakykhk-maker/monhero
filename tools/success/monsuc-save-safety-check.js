@@ -197,8 +197,13 @@ const checkR200Retire = async () => {
 const checkResumeText = () => {
   const home = MAIN.split('\n').find((l) => l.includes('const toHome'));
   ok(home && /msxSaveWait\(\)[\s\S]*msxReadAll/.test(home), 'c: toHome が msxSaveWait のあとに msxReadAll を呼ぶ');
-  const ph = STORE.split('\n').find((l) => /phase: \[.*\]\.includes\(raw\.phase\)/.test(l)) || '';
-  ok(ph.includes("'begin'") && ph.includes("'intro'"), 'c: 途中の育成の正規化が begin・intro を戻す');
+  // 本物の msxResumePhase を動かす(msxNormRun がこれで phase を決める)
+  ok(/phase: msxResumePhase\(raw\.phase, s\)/.test(STORE), 'c: 途中の育成の正規化が msxResumePhase で画面を決める');
+  const resume = new Function(`${cut(STORE, 'const MSX_RUN_PHASES', 'const msxNormRun')}; return msxResumePhase;`)();
+  ['begin', 'intro', 'main', 'result', 'react', 'issa', 'battle', 'turn', 'over', 'event', 'story', 'awake', 'tevent', 'birth', 'dsev'].forEach((p) => ok(resume(p, { acted: false }) === p, `c: 途中の育成の正規化が ${p} を戻す`));
+  ['知らない名前', undefined, null].forEach((p) => ok(resume(p, { acted: false }) === 'main', `c: 知らない画面(${p})は毎ターンの画面へ`));
+  ok(resume('main', { acted: true }) === 'dsev' && resume('知らない名前', { acted: true }) === 'dsev', 'c: 行動が済んだターンの main は、先へ進める段へ戻す(総点検6番)');
+  ok(resume('main', { acted: true, battle: {} }) === 'main' && resume('main', { acted: true, over: 'done' }) === 'main', 'c: 試合の途中・終わった育成は変えない');
   // r1115-200: 画面側が結果を見る
   ok(/msxStartRunSave\(r1, meta\)/.test(MAIN) && /if \(saved !== true\)[^\n]*return false/.test(MAIN), '1: 育成開始は消費と育成を一緒に書き、失敗なら進まない');
   ok(/msxClearRun\(run && run\.id\)/.test(MAIN), '3a: 「やめる」は画面の育成の id を渡す');

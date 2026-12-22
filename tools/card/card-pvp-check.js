@@ -22,7 +22,7 @@ const ctx = vm.createContext({ console, Math, JSON, Object, Array, Number, Strin
 vm.runInContext(`${read('data/card-battle-cards.js')}\n;\n${read('src/parts/82-card-battle-core.jsx')}\n;\n`
   + 'const rhythmMultiText = (v, max) => String(v == null ? "" : v).replace(/[\\u0000-\\u001f]/g, "").slice(0, max);\n'
   + `${multi}\n;\nthis.E = { CARD_BATTLE_DATA, cardCreateGame, cardLegalActions, cardAiFillBind, cardAiChooseAction, cardAiPolicy, cardAiBuildDeck, cardDecider, cardClone, cardApplyAction, CARD_PVP_HIDDEN,
-    cardPvpFlip, cardPvpRevealOf, cardPvpNewGame, cardPvpApplyRemote, cardPvpPatchDiscard, cardPvpSealText, cardPvpSha256, cardPvpTruthGame, cardPvpVerify, cardPvpCleanMessage, cardPvpCleanAct,
+    cardPvpFlip, cardPvpRevealOf, cardPvpNewGame, cardPvpApplyRemote, cardPvpPatchDiscard, cardPvpSameSpot, cardPvpSealText, cardPvpSha256, cardPvpTruthGame, cardPvpVerify, cardPvpCleanMessage, cardPvpCleanAct,
     cardChatClean, cardChatMask, cardChatContact, cardPvpReward, cardUsableBy, cardPvpTimeoutAct, cardPvpLimitMs, cardPvpClockKey, cardPvpDecider, cardPvpNormalizePenalty, CARD_PVP_STAMPS, CARD_PVP_TURN_MS, CARD_PVP_GUARD_MS, CARD_PVP_RESULT_LINES, cardPvpResultLine, cardCpuReward, cardCpuLoops, CARD_AI_LEVELS };`, ctx);
 const E = ctx.E;
 const db = E.CARD_BATTLE_DATA;
@@ -143,6 +143,9 @@ const play = (n, extraTrio, must, extraB, onlyMust) => {
     if (!other) { err = `${steps}手目: 届いた手を当てられない(${act.type})`; break; }
     // 受け取った側は「受け取った」と一緒に自分の捨て札を返す
     const back = E.cardPvpPatchDiscard(db, next, other.players[0].discard);
+    // 画面が描き直される前の古い場から、同じ手をもう1度打たせない(2026-12-22 戻った端末が「守らない」を2回送って無効試合になった)。捨て札の並びが直っただけなら同じ所とみる
+    if (E.cardPvpSameSpot(me, next)) { err = `${steps}手目: 手を打ったのに、同じ所とみなす(${act.type})`; break; }
+    if (!E.cardPvpSameSpot(next, back)) { err = `${steps}手目: 捨て札の並びが直っただけなのに、先へ進んだとみなす`; break; }
     if (aTurn) { A = back; B = other; hA.push({ by: 0, act, reveal: {} }); hB.push({ by: 1, act: E.cardPvpFlip(act), reveal }); }
     else { B = back; A = other; hB.push({ by: 0, act, reveal: {} }); hA.push({ by: 1, act: E.cardPvpFlip(act), reveal }); }
     if (!same(A, B)) { err = `${steps}手目: 2台の場が食い違った ${JSON.stringify([pub(A, 0), pub(B, 1)])}`; break; }

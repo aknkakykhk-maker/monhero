@@ -11,7 +11,7 @@ const CARD_TUTORIAL_LINES = Object.freeze({
   D4: 'ほら、3枚から5枚になったろ？ これは押さなくても、毎ターン勝手に引かれるからな',
   D5: 'もう5枚あるときは、引くかわりに山札の上が1枚ガッツになる。これも覚えといてな',
   D6: '技を見てみな。暗いだろ？ 技を出すには「ガッツ」が要るんだよ',
-  D7: '「攻撃終わり → ガッツへ」を押して、要らないカードを2枚ガッツに置こう。何枚置いてもいいんだ',
+  D7: '「攻撃終わり → ガッツへ」を押して、要らないカードを2枚ガッツに置こう。2枚より多くてもいいんだ',
   D8: 'ふむ、上出来。ガッツは次から使えるし、何枚あるかは相手からも見えるからな',
   M2: 'じゃあ次はあたしの番ね！ いっくよー！',
   M3: 'これでどーだ！',
@@ -43,6 +43,8 @@ const CARD_TUTORIAL_LINES = Object.freeze({
 const CARD_TUTORIAL_FACE = Object.freeze({ M1: 'wink', M2: 'happy', M3: 'excited', M4: 'surprise', M5: 'troubled', M6: 'surprise', M7: 'crying', M8: 'happy' });
 const CARD_TUTORIAL_WRONG = Object.freeze(['D21', 'D22']);
 const CARD_TUTORIAL_POINT = 100;
+// 「ガッツに置く」段で置く枚数。次の番に出す「パンチ」がガッツ2なので、1枚で終えると先へ進めなくなる(2026-12-22 総点検7番)
+const CARD_TUTORIAL_GUTS_MIN = 2;
 // 使うカード: ステップ(ピクシーの回避)・パンチ(ディノの技)・ソバット(みゅあのハムの技)
 const CARD_TUTORIAL_CARD = Object.freeze({ step: '059', punch: '061', sobat: '086' });
 
@@ -142,7 +144,7 @@ const cardTutorialAllow = (db, stageId, st, act) => {
   const me = st.players[0];
   if (stageId === 'guts') {
     if (act.type === 'endAttacks') return st.phase === 'main' && st.active === 0;
-    if (act.type === 'guts') return (act.hand || []).length >= 1 && !(act.hand || []).some((i) => [CARD_TUTORIAL_CARD.step, CARD_TUTORIAL_CARD.punch].includes(me.hand[i]));
+    if (act.type === 'guts') return (act.hand || []).length >= CARD_TUTORIAL_GUTS_MIN && !(act.hand || []).some((i) => [CARD_TUTORIAL_CARD.step, CARD_TUTORIAL_CARD.punch].includes(me.hand[i]));
     return false;
   }
   if (stageId === 'guard') {
