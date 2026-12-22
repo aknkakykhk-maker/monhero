@@ -35,6 +35,16 @@
 // 迷ったら「公開初日に遊ぶ人がこれを読んで意味が分かるか」で決める。
 const CHANGELOG = [
   {
+    date: "2026-12-23 01:53", type:'update', group:'rhythm', title:'モンヒロビートの演奏中の描き方を軽くしました', status:'new', helpId:'rhythm-options',
+    items:[
+      '■ノーツやスライドのふち',
+      'ノーツやスライドのふちの描き方を新しくして、演奏中の端末の負担を減らしました。見た目はほとんど変わらず、遊び心地・スコアは変わりません。',
+      '■ノーツの絵とメモリ',
+      '「月蝕」のノーツの絵を、曲が始まる前と曲の途中で、少しずつ先に用意するようにしました。演奏の途中でまとめて用意することがなくなります。',
+      '曲の始まりに道を走る光の線と、ノーツの光の絵で使うメモリを減らしました。',
+    ],
+  },
+  {
     date: "2026-12-23 00:48", type:'content', group:'rhythm', status:'new',
     title:'新曲「Beyond the Falling Sky」を追加しました',
     image:'images/song-art/beyond-the-falling-sky.jpg?v=6e4c6cd9203c',
