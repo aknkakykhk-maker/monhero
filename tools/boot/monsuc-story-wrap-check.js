@@ -89,7 +89,7 @@ const letters = (t) => (t.match(/[ぁ-ゖァ-ヶ一-龯A-Za-z0-9０-９]/g) || [
       for (let i = 0; i < 80 && !appeared; i++) {
         appeared = await story.count() > 0; if (appeared) break;
         const bs = page.getByRole('button', { name: /受け取る|閉じる|(?:始|はじ)める|OK|スキップ/ });
-        for (let k = 0, n = await bs.count(); k < n; k++) { const b = bs.nth(k); if (await b.isVisible().catch(() => false)) { await b.dispatchEvent('click').catch(() => {}); break; } }
+        for (let k = 0, n = await bs.count(); k < n; k++) { const b = bs.nth(k); if (await b.evaluate((el) => !!el.closest('[data-event-story]')).catch(() => true)) continue; /* 待っているお話自身の「スキップ」は押さない(出た直後に飛ばして「流れない」と落ちるため・2026-12-22) */ if (await b.isVisible().catch(() => false)) { await b.dispatchEvent('click').catch(() => {}); break; } }
         await page.waitForTimeout(500);
       }
       if (!appeared) { check(`${label}: お話が流れる`, false); await ctx.close(); continue; }

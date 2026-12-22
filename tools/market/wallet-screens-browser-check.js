@@ -40,7 +40,7 @@ const SEED = { gold: 50000000, xp: 5000, items: { rainbow_psyche: 200000, hero_p
     const later = new Date(Date.now() + 9e8).toISOString(), now = new Date().toISOString();
     put('mh_gifts', [1, 2, 3].map((n) => ({ id: `t${n}`, title: '確かめ', createdAt: now, expiresAt: later, claimedAt: null, rewards: [{ type: 'diamond', amount: 11000500 }, { type: 'breederXp', amount: 300 }] })));
   }, SEED);
-  await page.addInitScript(eventStorySeed());
+  await page.addInitScript(eventStorySeed({ except: ['login_bonus'] }));
   const boot = async () => {
     await page.goto(URL, { waitUntil: 'load', timeout: 60000 });
     await page.getByRole('button', { name: 'TAP TO START' }).click({ timeout: 60000 });
