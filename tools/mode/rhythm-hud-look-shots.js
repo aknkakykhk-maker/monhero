@@ -17,7 +17,7 @@ let chromium;
 try { ({ chromium } = require(path.join(ROOT, 'tools/node_modules/playwright'))); } catch { try { ({ chromium } = require('playwright')); } catch { console.log('SKIP: playwright が無い'); process.exit(0); } }
 const { createFakeSupabase } = require(path.join(ROOT, 'tools/playbot/lib/fake-supabase.js'));
 const { eventStorySeed } = require(path.join(ROOT, 'tools/boot/quiet-boot-seed.js'));
-const OUT = arg('out') ? path.resolve(arg('out')) : '', STAGE = arg('stage', 'mid'), SONG = arg('song', 'almagest'), DIFF = arg('diff', 'HELL');
+const OUT = arg('out') ? path.resolve(arg('out')) : '', STAGE = arg('stage', 'off'), SONG = arg('song', 'almagest'), DIFF = arg('diff', 'HELL');
 const SET = JSON.parse(arg('set', '{}')), NAME = arg('name'), VIEWS = arg('views', '縦,375,320,横,小横,回').split(','), SIZE = { 縦: [390, 844], 375: [375, 667], 360: [360, 640], 320: [320, 568], 横: [844, 390], 小横: [568, 320], 回: [390, 844], 小回: [320, 568] };
 const mime = (f) => ({ '.js': 'application/javascript', '.html': 'text/html', '.css': 'text/css', '.json': 'application/json', '.mp3': 'audio/mpeg', '.m4a': 'audio/mp4', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml' }[path.extname(f)] || 'application/octet-stream');
 const seed = () => `(() => { const put=(k,v)=>{if(localStorage.getItem(k)===null)localStorage.setItem(k,JSON.stringify(v));};
@@ -106,7 +106,7 @@ async function run(browser, view) {
 }
 (async () => {
   if (OUT) fs.mkdirSync(OUT, { recursive: true });
-  const browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium', args: ['--autoplay-policy=no-user-gesture-required'] }), jobs = [...VIEWS];
+  const browser = await chromium.launch({ executablePath: fs.existsSync('/opt/pw-browsers/chromium') ? '/opt/pw-browsers/chromium' : undefined, args: ['--autoplay-policy=no-user-gesture-required'] }), jobs = [...VIEWS];
   const next = async () => { for (let j = jobs.shift(); j; j = jobs.shift()) await run(browser, j).catch((e) => { failed++; console.log(`✗ ${j}: ${String(e.message).slice(0, 200)}`); }); };
   try { await Promise.all([next(), next(), next()]); } finally { await browser.close(); }
   console.log(failed ? `\n${failed}件 NG` : '\nOK: どの大きさでも、表示は重ならず、道に入らない'); process.exit(failed ? 1 : 0);
