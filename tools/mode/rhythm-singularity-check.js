@@ -71,8 +71,9 @@ const better=R.merge(now[id].SINGULARITY,{score:1060000,comboBonus:9000,maxCombo
 ok('新記録ではボーナスも一緒に替わり、届かない時は前のまま',better.bestScore===1060000&&better.comboBonus===9000&&worse.bestScore===1057780&&worse.comboBonus===8780&&worse.maxCombo===999);
 ok('コンボボーナスは、クリアした SINGULARITY だけ・最大コンボ×10点',on.rhythmComboBonusOf('SINGULARITY',878,true)===8780&&on.rhythmComboBonusOf('SINGULARITY',878,false)===0&&on.rhythmComboBonusOf('SINGULARITY',878)===0&&['EASY','MASTER','HELL'].every(d=>on.rhythmComboBonusOf(d,878,true)===0));
 ok('ランクは、ボーナスを抜いた点で決まる(105万に届かない点に MF を付けない)',on.rhythmRankForScore(1057780)==='MF'&&on.rhythmRankForScore(on.rhythmBareScore(1057780,now[id].SINGULARITY))!=='MF'&&on.rhythmRankForScore(on.rhythmBareScore(1050000+8780,{comboBonus:8780}))==='MF'&&on.rhythmBareScore(1001234,now[id].HELL)===1001234);
-// 点からランクを出す所が、全部ボーナスを抜いているか(新しい画面を足した時の抜けを見つける)
-const bare=[];for(const f of ['29-rhythm-screens.jsx','30-rhythm-play.jsx','58-screen-rhythm.jsx','73-screen-rhythm-history.jsx']){const s=read('monster-hero/src/parts/'+f);for(const m of s.matchAll(/rhythmRankForScore\(([^;]{0,60})/g)){const line=s.slice(0,m.index).split('\n').length;if(!/^(rhythmBareScore|bareScore|eventRankScore|rankScore|h\.score)/.test(m[1])&&!/^\s*(\/\/|\*|\/\*)/.test(s.split('\n')[line-1]))bare.push(f+':'+line);}}
+// 点からランクを出す所が、全部ボーナスを抜いているか。部品を全部見る(新しい画面を足した時の抜けを見つける)。
+// そのままでよいのは、ボーナスの無い点だけ: 演奏中の点・部屋の平均・難易度の満点
+const bare=[];for(const f of fs.readdirSync(path.join(ROOT,'monster-hero/src/parts')).filter(x=>x.endsWith('.jsx'))){const s=read('monster-hero/src/parts/'+f);for(const m of s.matchAll(/rhythmRankForScore\(([^;]{0,60})/g)){const line=s.slice(0,m.index).split('\n').length;if(!/^(rhythmBareScore|bareScore|eventRankScore|rankScore|h\.score|average\b|rec\.bestAvg|x\.avg|d\.maxScore)/.test(m[1])&&!/^\s*(\/\/|\*|\/\*)/.test(s.split('\n')[line-1]))bare.push(f+':'+line);}}
 ok('点からランクを出す画面は、全部ボーナスを抜いた点を渡している',!bare.length,bare.join(' / '));
 const play=read('monster-hero/src/parts/30-rhythm-play.jsx'),multi=read('monster-hero/src/parts/77-screen-rhythm-multi.jsx');
 ok('ビートPと部屋の順位は、ボーナスを抜いた点で数える',/rhythmEventPointAwardAt\(Date\.now\(\),song\.songId,bareScore,/.test(play)&&/score: result && rhythmBareScore\(result\.score, result\)/.test(multi));
