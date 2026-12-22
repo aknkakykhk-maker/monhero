@@ -86,6 +86,13 @@ const storyEpisodeTitleParts = (title) => {
   const s = t.match(/^(.*?)\s*(～.*～)\s*$/);
   return s ? { series: '', ep: s[1] || t, sub: s[2] || '', serial: false, final: false } : { series: '', ep: t, sub: '', serial: false, final: false };
 };
+// お話の台詞の窓の上に出る題(10px)。空白で分かれるかたまり(「第1話」「～落ちたひとつ～」)ごとに折る。
+// 1行に入らないと「～落ちたひと／つ～」と最後の字だけ次の行へ落ちていた(2026-12-22)。検査: tools/boot/ja-wrap-check.js(全部の題を同じ部品で描いて見る)
+const StoryTitleLine = ({ prefix = '', title = '' }) => (
+  <p data-story-title-line className="mb-2 text-center text-[10px] font-black tracking-widest text-fuchsia-300">
+    {`${prefix}${title || ''}`.trim().split(/\s+/).map((part, i) => <React.Fragment key={i}>{i > 0 ? ' ' : ''}<span className="inline-block max-w-full" style={JA_LABEL_STYLE}>{jaWrap(part)}</span></React.Fragment>)}
+  </p>
+);
 // 'YYYY-MM-DD HH:MM'(日本時間)を時刻へ。読めなければ NaN
 const storyJstMs = (text) => Date.parse(`${String(text || '').trim().replace(' ', 'T')}:00+09:00`);
 const storyTextUnits = (s) => [...String(s)].reduce((a, ch) => a + (/[\x20-\x7e｡-ﾟ]/.test(ch) ? 0.55 : 1), 0);

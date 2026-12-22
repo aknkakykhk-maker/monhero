@@ -292,7 +292,7 @@
     {"id":"ev.season.dec1.kiki1","who":"kiki","e":"normal","t":"大そうじでつね。高いところは、私がやりまつ"},
     {"id":"ev.season.dec2.kiki1","who":"kiki","e":"happy","t":"いい1年でした。来年もよろしくお願いしまつ"},
     {"id":"ev.season.dec3.kiki1","who":"kiki","e":"excited","t":"来年で最後でつね。全部、出し切りましょう"},
-    {"id":"ev.season.xmas1.kiki1","who":"kiki","e":"happy","t":"サンタさんの服でつ。飾りつけ、がんばりましょう♪♪"},
+    {"id":"ev.season.xmas1.kiki1","who":"kiki","e":"happy","t":"飾りつけ、がんばりましょう♪♪ きらきらの星がいいでつ"},
     {"id":"ev.season.xmas2.kiki1","who":"kiki","e":"happy","t":"プレゼント配りでつか。子どもたち、よろこびまつね♪♪"},
     {"id":"ev.season.xmas3.kiki1","who":"kiki","e":"happy","t":"メリークリスマスでつ。今夜はゆっくりしましょう♪♪"},
     {"id":"ev.season.pfeb1.kiki1","who":"kiki","e":"excited","t":"チョコ、湯せんでとかしまつ。ゆっくりでつよ♪♪"},
@@ -381,6 +381,17 @@
     {"id":"turn.awake.fire.kiki1","who":"kiki","e":"surprise","t":"あれま……{mon}が光に包まれていきまつ！？"},
     {"id":"turn.awake.fire2.kiki1","who":"kiki","e":"excited","t":"あれまあれま……虹の光が、どんどん強くなっていきまつ！"},
     {"id":"turn.peak.soon.kiki1","who":"kiki","e":"normal","t":"もうすぐ伸びどきが来まつ。今のうちに体をととのえておきましょう"},
+    {"id":"scn.kiki.wear.oct.a.kiki1","who":"kiki","e":"happy","t":"ハロウィンなので、着替えてきました♪♪ うさぎの耳と、かぼちゃでつ"},
+    {"id":"scn.kiki.wear.oct.a.narr1","who":"narr","t":"{mon}は、うさぎの耳がゆれるのを、目で追っている。"},
+    {"id":"scn.kiki.wear.oct.a.kiki2","who":"kiki","e":"wink","t":"{mon}、お菓子をくれないと、いたずらしちゃいまつよ♪♪"},
+    {"id":"scn.kiki.wear.oct.b.kiki1","who":"kiki","e":"excited","t":"今日は、かぼちゃ色でつ♪♪ おばけの飾りも、ついていまつ"},
+    {"id":"scn.kiki.wear.oct.b.kiki2","who":"kiki","e":"happy","t":"{mon}、おばけはこわくないでつよ。小さくて、かわいいでつ♪♪"},
+    {"id":"scn.kiki.wear.oct.b.narr1","who":"narr","t":"{mon}は、ほっとしたように、ききのとなりに並んだ。"},
+    {"id":"scn.kiki.wear.xmas.a.kiki1","who":"kiki","e":"happy","t":"サンタさんでつ♪♪ 赤いケープ、あったかいでつよ"},
+    {"id":"scn.kiki.wear.xmas.a.narr1","who":"narr","t":"{mon}は、帽子の白いぽんぽんを、じっと見つめている。"},
+    {"id":"scn.kiki.wear.xmas.a.kiki2","who":"kiki","e":"wink","t":"{mon}、気になりまつか？ ちょっとだけ、さわってもいいでつよ♪♪"},
+    {"id":"scn.kiki.wear.xmas.b.kiki1","who":"kiki","e":"excited","t":"赤い帽子と、赤いケープでつ。サンタさんに見えまつか？♪♪"},
+    {"id":"scn.kiki.wear.xmas.b.kiki2","who":"kiki","e":"happy","t":"{mon}、毎日がんばっていましたね。ききサンタは、ちゃんと見ていました♪♪"},
   ];
   const heads = null;
   const part = Object.freeze({ rows: Object.freeze(rows), heads });

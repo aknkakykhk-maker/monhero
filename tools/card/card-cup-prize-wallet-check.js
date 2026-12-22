@@ -50,7 +50,7 @@ const world = () => {
     }
     return { ok: true, json: async () => out };
   };
-  const ctx = vm.createContext({ console, Math, JSON, Object, Array, Number, String, Set, Map, Date, Promise, crypto: require('crypto').webcrypto, fetch,
+  const ctx = vm.createContext({ setTimeout, clearTimeout, AbortController,  console, Math, JSON, Object, Array, Number, String, Set, Map, Date, Promise, crypto: require('crypto').webcrypto, fetch,
     storeGet, storeSet, saveStoredValuesOrRollback, SUPABASE_URL: 'https://example.supabase.co', SB_HEADERS: {}, cardCupText: (t) => String(t || '') });
   vm.runInContext(`${src}\nthis.E = { cardCupGive, cardCupJoinPaid, cardCupResume, cardCupClaim, cardCupWalletLoad, cardCupShares, cardCupHave, CARD_CUP_WALLET_KEY, cardCupGiftReward };`, ctx);
   // 偽の持ち物(本編: gold・beat・items / カード: shards)。足し引きは印(extra)と同じ取引

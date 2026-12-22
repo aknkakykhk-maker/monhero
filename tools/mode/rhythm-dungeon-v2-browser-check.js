@@ -230,7 +230,7 @@ const enter = async (page) => { await click(page, '[data-rhythm-dungeon-enter]')
   await page.evaluate(async () => { await rhythmDungeonFinishFloor({ score: 900000, maxCombo: 200, cleared: true, dungeonEndLife: 800 }); });
   await page.evaluate(async () => { await RHYTHM_DUNGEON_STORE.update((s) => ({ run: { ...s.run, picksLeft: 0, offer: [], found: null, loot: [...s.run.loot.filter((x) => s.run.carried.includes(x.uid)), { uid: 'homeclaw01', base: 'tiger_claw', rarity: 'U', affixes: [{ k: 'boss', v: 9 }], plus: 0, floor: 1, isNew: true }] } })); });
   await screenIs(page, 'map');
-  await click(page, '[data-rhythm-dungeon-retreat]');
+  await click(page, '[data-rhythm-dungeon-retreat]'); await page.getByRole('button', { name: '帰還する', exact: true }).click({ timeout: 8000 }); // 1回確かめる窓(2026-12-22)
   check('帰還すると拾った物を持ち帰る(結果に1個)', await screenIs(page, 'result') && await page.evaluate(() => /拾った物を 1個 持ち帰った/.test(document.querySelector('[data-rhythm-dungeon="result"]')?.innerText || '') && RHYTHM_DUNGEON_STORE.get().gear.items.some((x) => x.uid === 'homeclaw01' && x.isNew)));
   check('装備ありの回は記録の endlessGear に入る(素潜りの endless は変えない)', await page.evaluate(() => { const b = RHYTHM_DUNGEON_STORE.get().best; return b.endlessGear && b.endlessGear.weekDepth === 1; }));
   await shot(page, 'v2-11-endless-result');
@@ -252,7 +252,7 @@ const enter = async (page) => { await click(page, '[data-rhythm-dungeon-enter]')
   await screenIs(page, 'map');
   await page.evaluate(async () => { await RHYTHM_DUNGEON_STORE.update((s) => { const { total, ...r } = s.run; return { run: { ...r, floor: 5, cleared: 4, room: null, doors: [] } }; }); /* 前の形の回(total なし)で B5 のボス */ });
   await dive(page);
-  check('ボスの階をめくると番人の仕掛けが出る', await screenIs(page, 'reveal') && await page.evaluate(() => !!document.querySelector('[data-rhythm-dungeon-bossfx]') && /90万|900,000/.test(document.querySelector('[data-rhythm-dungeon="reveal"]')?.innerText || '')));
+  check('ボスの階をめくると番人の仕掛けと、難易度に合った撃破の点が出る', await screenIs(page, 'reveal') && await page.evaluate(() => !!document.querySelector('[data-rhythm-dungeon-bossfx]') && (() => { const hp = rhythmDungeonGuardHp(RHYTHM_DUNGEON_STORE.get().run.next.diffId); return hp >= 810000 && hp <= 900000 && (document.querySelector('[data-rhythm-dungeon="reveal"]')?.innerText || '').replace(/,/g, '').includes(`${hp}点で撃破`); })()));
   await page.evaluate(async () => { await RHYTHM_DUNGEON_STORE.update((s) => ({ run: { ...s.run, room: { kind: 'boss', fx: 'dark', curses: [] } } })); });
   await page.waitForTimeout(300);
   await shot(page, 'v2-13-reveal-boss');

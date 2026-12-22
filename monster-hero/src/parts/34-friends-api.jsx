@@ -133,6 +133,15 @@ const friendsCodeFromSearch = (search) => {
   try { raw = decodeURIComponent(raw); } catch (error) { return ''; }
   return friendsNormalizeCode(raw);
 };
+// 招待リンクで来たフレンドのコードを預ける所(部屋の招待 mh_pending_room_link_v1 と同じ考え方)。はじめての案内の途中で開き直しても失わない。3日で捨てる
+const MH_FRIEND_LINK_KEY = 'mh_pending_friend_link_v1';
+const MH_FRIEND_LINK_TTL_MS = 3 * 24 * 60 * 60 * 1000;
+const mhNormalizeFriendLink = (v, now = Date.now()) => {
+  if (!v || typeof v !== 'object') return '';
+  const at = Number(v.at);
+  if (!Number.isFinite(at) || at > now + 60000 || now - at > MH_FRIEND_LINK_TTL_MS) return '';
+  return typeof v.code === 'string' ? friendsNormalizeCode(v.code) : '';
+};
 // ---- スコア勝負: 相手の曲ごとのベストと、自分の記録を、同じ曲・同じ難易度で比べる ----
 // friendSongs … 相手の records.rhythm.songs / myBest … normalizeRhythmBestRecords の形
 const friendsCompareScores = (friendSongs, myBest) => (Array.isArray(friendSongs) ? friendSongs : []).map((e) => {

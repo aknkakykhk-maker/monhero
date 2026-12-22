@@ -47,6 +47,7 @@ const net = require('net');
 const { spawn, spawnSync } = require('child_process');
 const { buildDepIndex, touchedNames } = require('./run-checks-deps');
 
+const { commonWindowReason, SCREEN_CHECKS } = require('./run-checks-common-window');
 const TOOLS_DIR = __dirname;
 const REPO_ROOT = path.resolve(TOOLS_DIR, '..');
 const SERVER_PORT = 8899;
@@ -148,6 +149,7 @@ const FORCE_CHECKS = [
   { re: /^monster-hero\/src\/parts\/30-rhythm-play\.jsx$|^tools\/mode\/rhythm-fullcombo-se-check\.js$/, checks: ['mode/rhythm-fullcombo-se-check.js'], why: 'フルコンボ等の音が設定ごとに1回だけ鳴る' },
   { re: /^monster-hero\/src\/parts\/(30-rhythm-play|77-screen-rhythm-multi|43-player-rank-ui|14-audio)\.jsx$|^tools\/mode\/rhythm-scene-se-check\.js$/, checks: ['mode/rhythm-scene-se-check.js'], why: 'モンヒロビートの場面の音(3・2・1・新記録・入室・MVP・数え上げ)が何回・いつ鳴るか' },
   // 撮り比べの控えと、更新履歴の測り方(2026-12-22)。控えを直したら、緩くなっていないかと撮り比べの両方を回す
+  { re: /^(tools\/browser\/stable-shot\.js|monster-hero\/data\/assistants\.js)$/, checks: ['browser/visual-intended-check.js'], why: '撮り比べで助手のひとことを固定できるか' },
   { re: /^tools\/browser\/(visual-intended(\.js|\.json|-check\.js)|changelog-fit\.js)$/, checks: ['browser/visual-intended-check.js', 'browser/visual-compare-check.js'], why: '撮り比べの控えが緩くないか・更新履歴の項目の測り方' },
   // 選び方そのもの(2026-11-11)。選び方を直したら、名指しで読む検査が漏れていないか・どの領域にも入らない検査が無いかを確かめる
   { re: /^tools\/run-checks(-deps)?\.js$|^tools\/run-checks-(always|known-fail)\.json$/, checks: ['run-checks-select-check.js'], why: '--changed の選び方(漏れ・どこにも入らない検査)' },
@@ -164,6 +166,7 @@ const FORCE_CHECKS = [
   { re: /^monster-hero\/src\/parts\/(28|29|30|33|39|58|73|77|80)-.+\.jsx$|^monster-hero\/data\/rhythm-mode\.js$|^monster-hero\/index\.html$|^tools\/ui\/rhythm-edge-band-check\.js$/, checks: ['ui/rhythm-edge-band-check.js'], why: '縦・横・🔄横で、モンヒロビートの全画面の四辺に絵の無い黒い帯が無いか' },
   // マルチの曲えらび(2026-11-14 社長の止め絵): 席の上の吹き出しの字が箱からはみ出さない・「この曲で決定」が難易度の札に重ならない(縦・横・🔄横・小さい横)
   { re: /^monster-hero\/src\/parts\/(56-monsuc-actfx|56-monhero-success-r3-quest)\.jsx$|^tools\/success\/act-no-peak-check\.js$/, checks: ['success/act-no-peak-check.js'], why: 'トレーニング・修行の演出の場面でピーク中の炎を出さない(r1114-011)' },
+  { re: /^monster-hero\/src\/parts\/56-(monsuc-(actfx|actcrew|trainfx|aid2|aidinfo)|monhero-success-(fx|main))\.jsx$|^tools\/success\/monsuc-act-fit-check\.js$/, checks: ['success/monsuc-act-fit-check.js'], why: 'トレーニングの演出と結果で、全種族のモンスター・仲間・題字が切れない・隠れない(社長 2026-12-22)' },
   { re: /^monster-hero\/src\/parts\/56-.*\.jsx$|^monster-hero\/data\/monhero-success-assist\.js$|^tools\/success\/assist-saved-display-check\.js$/, checks: ['success/assist-saved-display-check.js'], why: '保存したアシストの値を画面に出すとき、目盛りを fromSaved で読んでいるか(r1115-097)' },
   { re: /^monster-hero\/data\/monhero-success\.js$|^monster-hero\/src\/parts\/(56-monsuc-rank|56-monhero-success-main)\.jsx$|^tools\/success\/monsuc-(fit-check|play-run)\.js$/, checks: ['success/monsuc-fit-check.js'], why: 'モンサクのアシモンの効き方「相性+使い回しの薄れ」(r1126-109 追記7): 切のとき前の芯と1点も違わない・入はデバッグだけ・ランキングへ送らない' },
   { re: /^monster-hero\/data\/monhero-success\.js$|^monster-hero\/src\/parts\/(56-monsuc-rank|56-monhero-success-main)\.jsx$|^tools\/success\/monsuc-(ax3-check|play-run)\.js$/, checks: ['success/monsuc-ax3-check.js'], why: 'モンサク β3 の助手の独自の仕組み(みゅあ「キラキラ声援」・きき「一撃入魂」・r1204-008): 切のとき前の芯と1点も違わない・エールのたまり方・声援と一撃の倍率・読み直し・ランキングへ送らない' },
@@ -174,6 +177,12 @@ const FORCE_CHECKS = [
   { re: /^monster-hero\/src\/parts\/(56-assistant-life-masmon-taste|60-app)\.jsx$|^tools\/assistant\/taste-multi-wire-check\.js$/, checks: ['assistant/taste-multi-wire-check.js'], why: 'マルチの結果から、助手の好き・苦手(win / lose)へつながっているか(r1115-007)' },
   { re: /^monster-hero\/src\/parts\/(11-masu-progression|60-app|62-screen-masu-temple)\.jsx$|^tools\/masu\/soul-rank-rescue-check\.js$/, checks: ['masu/soul-rank-rescue-check.js'], why: '魂格を持つのに超越していないマスモンの救済が、対象だけを1回だけ直し、写しを残すこと' },
   { re: /^monster-hero\/src\/parts\/(11-masu-progression|25-storage|60-app|66-screen-masu-fusion)\.jsx$|^tools\/market\/wallet-.*\.js$/, checks: ['market/wallet-latest-value-check.js', 'market/wallet-screens-browser-check.js'], why: 'ダイヤ・経験値・持ち物が、どの入口でも「もらった分だけ増え、払った分だけ減る」こと(前の画面の数で計算しない)' },
+  { re: /^monster-hero\/data\/mhsave-backup\.js$|^monster-hero\/src\/parts\/(25-storage|26-cloud-save|60-app)\.jsx$|^tools\/boot\/restore-migration-marks-check\.js$/, checks: ['boot/restore-migration-marks-check.js'], why: '引き継ぎの復元: 古いバックアップの移し替え・端末の空きが足りないとき・戻した後の上書き' },
+  { re: /^monster-hero\/src\/parts\/(36-raid-|39-raid-rhythm|60-app)[^/]*$|^tools\/boot\/after-network-save-check\.js$/, checks: ['boot/after-network-save-check.js'], why: '通信のあとの保存で、待っている間に変わった記録を消さない・送れなくても自己ベストを残す' },
+  { re: /^monster-hero\/src\/parts\/(17-release-changelog-login-missions|34-friends-api|60-app)\.jsx$|^tools\/boot\/login-day-and-link-check\.js$/, checks: ['boot/login-day-and-link-check.js'], why: '開いたまま日が変わったときのログインボーナス・招待リンクで来たはじめての人' },
+  { re: /^monster-hero\/src\/parts\/(25-storage|26-cloud-auth|41-cloud-backup-ui|60-app)\.jsx$|^tools\/boot\/other-tab-cloud-lost-check\.js$/, checks: ['boot/other-tab-cloud-lost-check.js'], why: '同じ端末で2つ開いたときに育てた分を消さない・連携が外れたら知らせる' },
+  { re: /^monster-hero\/data\/mhsave-backup\.js$|^monster-hero\/src\/parts\/(26-cloud-(auth|save)|41-cloud-backup-ui)\.jsx$|^tools\/boot\/cloud-kept-restore-check\.js$/, checks: ['boot/cloud-kept-restore-check.js'], why: 'アカウント連携の「控えから復元」: 消える控えを先に出す・失敗しても今のデータが残る' },
+  { re: /^monster-hero\/src\/parts\/(11-masu-progression|20-market-notices-help|54-screen-item-inventory|56-monsuc-shop|60-app|62-screen-masu-(offering|temple)|66-screen-masu-fusion|99-card-cup-prize)\.jsx$|^tools\/masu\/item-temple-guard-check\.js$/, checks: ['masu/item-temple-guard-check.js'], why: 'チケット・お布施・転生・合体・交換所・個人杯で、押したとおりになる・消える物が先に出る' },
   { re: /^monster-hero\/src\/parts\/(14-audio|60-app)\.jsx$|^tools\/audio\/button-tap-sound-check\.js$/, checks: ['audio/button-tap-sound-check.js'], why: 'ボタンのタップ音が、モンヒロビートの画面と助手ライフでも別の口(uiTap)で鳴るか(r1119-164)' },
   { re: /^monster-hero\/src\/parts\/(14-audio|14-success-sound)\.jsx$|^monster-hero\/data\/success-sounds\.js$|^tools\/audio\/scene-bgm-memory-check\.js$/, checks: ['audio/scene-bgm-memory-check.js'], why: '画面ごとの BGM が、スマホのメモリが苦しいとき(大きい曲が解けない)も鳴り、持つ音が120MBまでか(2026-11-29 モンサクの BGM が鳴らない)' },
   { re: /^monster-hero\/src\/parts\/(14-audio|60-app)\.jsx$|^tools\/audio\/audio-return-heal-check\.js$/, checks: ['audio/audio-return-heal-check.js'], why: 'ほかのアプリへ切り替えて戻ったとき、止まった音の出口を作り直して鳴らし直すか(r1115-205)' },
@@ -218,6 +227,8 @@ const FORCE_CHECKS = [
     checks: ['assistant/assistant-art-scenes-check.js'], why: '助手の絵が使う場面の全部でうまく出ているか' },
   { re: /^(monster-hero\/images\/assistant\/stand-[a-z0-9-]+\/.+\.png|monster-hero\/images\/assistant\/fullbody\/.+\.png|monster-hero\/data\/assistants\.js|tools\/assistant\/life-stand-[a-z-]+\.(py|js|json))$/,
     checks: ['assistant/life-stand-edge-check.js', 'assistant/life-stand-stale-check.js'], why: '全身画から切り出した立ち絵の上・左・右の端で、頭・腕が切れていないか(r1119-122)・全身画を替えたのに立ち絵が古いまま(r1119-153)' },
+  { re: /^(monster-hero\/(images\/home-refresh\/.+|src\/parts\/(21-home-refresh-nav|79-casebook)\.jsx)|tools\/build-asset-manifest\.js)$/,
+    checks: ['image/home-refresh-manifest-check.js'], why: '新しいホームの絵が、公開の印の入・切に合わせて事前ダウンロードの一覧に載るか' },
   // 助手の絵・原本・保管庫・絵を作る道具を触ったら、目録(キャラごとの CATALOG.md)が現行と合っているかを見る(2026-11-23 r1119-124・r1119-128)。
   // 旧版と最新版の取り違えを防ぐ: 絵を替えたのに目録が古い・正本が無い・現行が正本より古い・旧版が元の場所へ戻った、で落ちる
   { re: /^(monster-hero\/images\/assistant\/.+|tools\/art-sources\/assistants\/.+|archive\/old-art\/.+|tools\/image\/assistant-art-(catalog|ledger).*|tools\/assistant\/(art_source|life-fullbody-art|life-expression-sheets|life-stand-from-fullbody|sorashido-umahone-busts)\.py|tools\/assistant\/life-sleep-faces-make\.js)$/,
@@ -305,9 +316,9 @@ const FORCE_CHECKS = [
     why: '公開中の譜面の中身(押せない配置・取れないノーツ・指紋・モンスターノーツ4個・スライドの始まり・EXPERT と MASTER の順・手の決まり・幅の偏り)' },
   // データ以外の所で公開中の曲の遊んだ感じが変わらないかの見張り(2026-11-07 社長「既存曲ちょこちょこ勝手に変わる」)。
   // 組み立て後のノーツ列(rhythm-mode.js・ミラーとアシスト・makeRuntimeNotes)、判定の決まり、音源の頭の無音・オフセット・長さ
-  { re: /^(monster-hero\/(data\/rhythm-mode\.js|src\/parts\/(13-bgm-and-rhythm-settings|30-rhythm-play)\.jsx)|tools\/mode\/rhythm-(play-lock-lib|released-play-notes-lock-check|judgment-rules-lock-check)\.js|tools\/mode\/rhythm-(released-play-notes|judgment-rules)-lock\.json)$/,
-    checks: ['mode/rhythm-released-play-notes-lock-check.js', 'mode/rhythm-judgment-rules-lock-check.js'],
-    why: '公開中の譜面の組み立て後のノーツ列・判定の決まり(控えと同じか)' },
+  { re: /^(monster-hero\/(data\/rhythm-mode\.js|src\/parts\/(13-bgm-and-rhythm-settings|30-rhythm-play)\.jsx)|tools\/mode\/rhythm-(play-lock-lib|released-play-notes-lock-check|judgment-rules-lock-check|judge-level-lock-check)\.js|tools\/mode\/rhythm-(released-play-notes|judgment-rules|judge-level)-lock\.json)$/,
+    checks: ['mode/rhythm-released-play-notes-lock-check.js', 'mode/rhythm-judgment-rules-lock-check.js', 'mode/rhythm-judge-level-lock-check.js'],
+    why: '公開中の譜面の組み立て後のノーツ列・判定の決まり・判定用の Lv.(控えと同じか)' },
   { re: /^(monster-hero\/(audio\/.*\.mp3|src\/parts\/13-bgm-and-rhythm-settings\.jsx|data\/rhythm-mode\.js)|tools\/mode\/rhythm-released-audio-lock(-check\.js|\.json))$/,
     checks: ['mode/rhythm-released-audio-lock-check.js'],
     why: '公開中の曲の音源(頭の無音・オフセット・長さ)が控えと同じか' },
@@ -422,6 +433,11 @@ function nightlyOnly(picked, kind, times, reads = new Set()) {
   const always = new Set(alwaysChecks());
   return picked.filter(c => Number.isFinite(times[c]) && times[c] > NIGHTLY_ONLY_SEC && !required.has(c) && !always.has(c) && !PROTECT_RE.test(c) && !reads.has(c) && !(kind && kind.get(c) === 'self'));
 }
+// 組み立て後の本体を読む、5秒以下の検査か(時間の表に無い物は、画面を開かないなら短いとみなす)
+const SHORT_SOURCE_SEC = 5;
+function isShortSourceCheck(c, times, deps) {
+  return !!(deps.assembled && deps.assembled.has(c)) && (Number.isFinite(times[c]) ? times[c] <= SHORT_SOURCE_SEC : !opensBrowser(c));
+}
 // 上限で切ったぶんは必ず本数を出す（黙って減らすと「全部通した」と読めてしまう）。
 function planForChanges(files, areas, wide, limit, depIndex, hunks) {
   // 正本を分けても、従来の全曲版に結び付いた検査（錠・実際の読み手など）をそのまま選ぶ。
@@ -440,6 +456,7 @@ function planForChanges(files, areas, wide, limit, depIndex, hunks) {
   // 語だけで選ぶと、変えたファイルを名指しで読む検査の 43% が漏れていた
   const deps = depIndex || buildDepIndex(allChecks);
 
+  const times = readTimes();
   const hitAreas = new Set();
   const identSkipped = new Set(); // 変えた行に関わらないので選ばなかった検査(数だけ出す)
   // 選ばれた理由の種類(2026-12-05 r1205-033: 手元で回すか CI に回すかを分けるのに使う)と、名指しで読まれたファイルの読み手の数
@@ -469,7 +486,14 @@ function planForChanges(files, areas, wide, limit, depIndex, hunks) {
     const hunk = hunks && hunks.get(f);
     const touched = hunk && deps.identNames && deps.identNames.has(f) ? touchedNames(f, hunk.ranges, hunk.text) : null;
     for (const c of deps.ident.get(f) || []) {
-      if (!allChecks.includes(c) || reasons.has(c)) continue;
+      if (!allChecks.includes(c)) continue;
+      // 組み立て後の本体を読む短い検査は、この部品を触ったら必ず回す(上限の数に入れない・変えた行でも絞らない)。
+      // 2026-12-22: 30-rhythm-play.jsx の HUD を変えても rhythm-hud-wedge-check など3本(1〜2秒)が選ばれなかった
+      if (isShortSourceCheck(c, times, deps)) {
+        if (!must.has(c)) { reasons.set(c, `組み立て後の本体で、このファイルの名前を見ている短い検査（${f}）`); rank.set(c, 0.5); if (!kind.has(c) || kind.get(c) === 'token') kind.set(c, 'ident'); }
+        must.add(c); continue;
+      }
+      if (reasons.has(c)) continue;
       if (touched) {
         const hit = [...(deps.identNames.get(f).get(c) || [])].find(n => touched.has(n));
         if (!hit) { identSkipped.add(c); continue; }
@@ -485,6 +509,14 @@ function planForChanges(files, areas, wide, limit, depIndex, hunks) {
         if (!reasons.has(x.c) || matched.length < rank.get(x.c)) { reasons.set(x.c, `${token}（${f}）`); rank.set(x.c, matched.length); kind.set(x.c, 'token'); }
       }
     }
+  }
+  // どの画面にも出る窓・共通の部品を変えたら、画面の種類ごとの代表の検査を足す(run-checks-common-window.js・2026-12-22 #10555)。
+  // 長い物もあるので reads に入れて夜だけへは送らず、手元でなく CI で回す
+  const common = commonWindowReason(files, hunks);
+  if (common) for (const [screen, c] of SCREEN_CHECKS) {
+    if (!allChecks.includes(c)) continue;
+    if (!must.has(c)) { reasons.set(c, `${common}。${screen}`); rank.set(c, 0); if (kind.get(c) !== 'self') kind.set(c, 'force'); }
+    must.add(c); reads.add(c);
   }
   if (wide) {
     for (const a of hitAreas) for (const c of areas.get(a) || []) if (!reasons.has(c)) { reasons.set(c, `領域 ${a} を丸ごと（--wide）`); rank.set(c, 9999); kind.set(c, 'wide'); }
@@ -547,6 +579,8 @@ const PROTECT_RE = { test: c => PROTECT_NAME_RE.test(c) && !PROTECT_LOOK_RE.test
 function opensBrowser(c) { const meta = scriptMeta(c); return !!(meta.needsPlaywright || meta.needsServer || meta.ownServer); }
 // 全曲の音量検査はそれ自体が複数の音源を同時に処理する。ほかの検査で測定を圧迫しない。
 function needsSolo(c, browser) {
+  // 画素の照合だけで時間を測らない。名前に gpu が付くので1本ずつの組に入り、4組を6分あまり止めていた(2026-12-22)
+  if (c.startsWith('mode/rhythm-gpu-band-check.js')) return false;
   return c === 'audio/rhythm-loudness-check.js' || !!(browser && TIMING_SENSITIVE_RE.test(c));
 }
 function checkCost(c, times) {
