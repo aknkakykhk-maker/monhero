@@ -69,6 +69,12 @@ function ShrunkArt({ src, maxHeight = 720, ...rest }) {
   }, [src, maxHeight]);
   return plain ? <img {...rest} src={src} alt="" draggable={false}/> : <canvas {...rest} ref={canvasRef} width="1" height="1"/>;
 }
+// 入口の立ち絵。すぐそばに動く物があるので、縮めた写しを <canvas> でなく <img> で出す(毎コマの描き直しを減らす)。縮め方は B組の rfbSmall と同じ
+function EntranceStand({ src, maxHeight = 720, ...rest }) {
+  const dpr = Math.min(3, Math.max(1, window.devicePixelRatio || 1));
+  const url = useRfbSmall(src, maxHeight / dpr);
+  return url ? <img {...rest} src={url} alt="" draggable={false}/> : null;
+}
 function HomeRefreshBattleEntranceArt({ assistant, showArt, showComment, onToggle }) {
   return <div className="mhbr-battle-guide" data-battle-system-art-floor>
     <style>{HOME_REFRESH_BATTLE_CSS}</style>
@@ -76,7 +82,7 @@ function HomeRefreshBattleEntranceArt({ assistant, showArt, showComment, onToggl
       <img className="mhbr-battle-guide-scene" src="images/home-refresh/home/arena.webp" alt="" draggable={false}/>
       {assistant && showArt && <>
         <img className="mhbr-battle-guide-foe" src="images/home-refresh/home/foe.webp" alt="" draggable={false}/>
-        <ShrunkArt className="mhbr-battle-guide-stand" data-home-refresh-stand data-rhythm-mode-assistant-art src={homeRefreshEntryStandSrc(assistant)}/>
+        <EntranceStand className="mhbr-battle-guide-stand" data-home-refresh-stand data-rhythm-mode-assistant-art src={homeRefreshEntryStandSrc(assistant)}/>
         <span className="mhbr-battle-guide-name">{assistant.name}</span>
       </>}
     </div>
