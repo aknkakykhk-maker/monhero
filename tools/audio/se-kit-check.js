@@ -12,7 +12,7 @@ const make = ({ delay = 0, silent = false } = {}) => {
     fgPlaySeFile: async (s, o) => {
       if (delay) await wait(delay);
       if (silent || (o.wanted && !o.wanted())) return null;
-      log.push(['play', s, o.db]);
+      log.push(['play', s, o.db, o.now]);
       return { stop: (sec) => log.push(['stop', s, sec]) };
     },
   };
