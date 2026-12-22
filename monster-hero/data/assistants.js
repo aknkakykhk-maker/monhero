@@ -1663,16 +1663,16 @@ const ASSISTANT_CALLNAME_LINES = Object.freeze({
     // 助手ライフの部屋(2026-11-08 社長 ❼〜❿): 声をかけたあとのひとこと(呼び方の話/持ちかけ/ふつう)と、起こしたときの寝起きのひとこと
     lifeAsk: ['{name}、そろそろ呼び方を決めませんか？ 少しお話ししましょう。'],
     lifeOffer: ['{name}のこと、「{call}」とお呼びしてもいいでしょうか？'],
-    lifePlain: ['{name}、来てくださったんですね。少しお話ししていきませんか？'],
-    wake: ['ん……{name}？ すみません、うとうとしていました……。でも、お話しできるのはうれしいです。'],
-    ask: ['あの……ずいぶん仲良くなれた気がするので、{name}のこと、これからどうお呼びしたらいいでしょう？ 選んでも、書いてくださってもいいですよ。'],
-    confirm: ['「{call}」とお呼びしてもいいんですか？ ……うれしいです。'],
-    accept: ['では……{call}。ふふ、少し照れまつね。これからもよろしくお願いします。'],
-    keep: ['わかりました。いまのまま{name}とお呼びしますね。'],
+    lifePlain: ['{name}、来てくださったんでつね。少しお話ししていきませんか？'],
+    wake: ['ん……{name}？ すみません、うとうとしていました……。でも、お話しできるのはうれしいでつ。'],
+    ask: ['あの……ずいぶん仲良くなれた気がするので、{name}のこと、これからどうお呼びしたらいいでしょう？ 選んでも、書いてくださってもいいでつよ。'],
+    confirm: ['「{call}」とお呼びしてもいいんでつか？ ……うれしいでつ。'],
+    accept: ['では……{call}。ふふ、少し照れまつね。これからもよろしくお願いしまつ。'],
+    keep: ['わかりました。いまのまま{name}とお呼びしまつね。'],
     shy: ['ふふ、まだちょっと早い気がしまつ……。もう少し仲良くなれたら、そう呼ばせてくださいね。'],
-    nickConfirm: ['私のことを「{nick}」と呼んでくださるんですか？'],
-    nickAccept: ['「{nick}」……なんだか新鮮です。どうぞ、そう呼んでくださいね。'],
-    nickShy: ['ええと……それはまだ照れてしまいまつ。もう少しあとで、お願いしますね。'],
+    nickConfirm: ['私のことを「{nick}」と呼んでくださるんでつか？'],
+    nickAccept: ['「{nick}」……なんだか新鮮でつ。どうぞ、そう呼んでくださいね。'],
+    nickShy: ['ええと……それはまだ照れてしまいまつ。もう少しあとで、お願いしまつね。'],
   },
   momosuke: {
     // 助手ライフの部屋(2026-11-08 社長 ❼〜❿): 声をかけたあとのひとこと(呼び方の話/持ちかけ/ふつう)と、起こしたときの寝起きのひとこと
@@ -4070,7 +4070,7 @@ addAssistantLinePack({
     // ---- 極限チャレンジ ----
     extremeChallenge: [
       { e:'surprise', t:'ここから先は極限チャレンジ。かなり手強いよ (￣▽￣;)' },
-      { e:'normal',   t:'育てたモンスターの本気を試すなら、ここが舞台ですね。' },
+      { e:'normal',   t:'育てたモンスターの本気を試すなら、ここが舞台でつね。' },
       { e:'troubled', t:'正直、生半可な育成だと厳しいと思いまつ…。' },
       { e:'happy',    t:'専用ランキングもあるから、記録に残せるよ♪♪' },
       { e:'normal',   t:'無理そうなら育ててから出直すのも、立派な作戦。' },
@@ -4178,7 +4178,7 @@ addAssistantLinePack({
     home: [
       // どのLvでも出る、村のようすや案内
       { e:'happy',    t:'今日も一緒に育てていこ♪♪' },
-      { e:'normal',   t:'マスモンの絆レベル、ときどき見てあげたいですね。' },
+      { e:'normal',   t:'マスモンの絆レベル、ときどき見てあげたいでつね。' },
       { e:'wink',     t:'ミッションとギフト、覗くと何かあるかも (・∀・)ノ' },
       { e:'normal',   t:'放牧に出したモンスターが村を歩いてまつよ。見えまつか？' },
       { e:'happy',    t:'今日はどこから回る？ 私は神殿がおすすめ♪' },
@@ -4197,7 +4197,7 @@ addAssistantLinePack({
       { e:'happy',    t:'{name}、今日もよろしくお願いしまつ。', bond:[1,3] },
       { e:'normal',   t:'{name}、まずは編成の確認からいきまつか？', bond:[1,3] },
       { e:'normal',   t:'{name}、無理のない範囲で楽しんでいきましょ。', bond:[1,3] },
-      { e:'happy',    t:'{name}のペースで大丈夫ですよ (´ω`)', bond:[1,3] },
+      { e:'happy',    t:'{name}のペースで大丈夫でつよ (´ω`)', bond:[1,3] },
       { e:'wink',     t:'{name}、育成がいい感じに進んでまつね。', bond:[1,3] },
       // Lv4〜5: 「ちー」付けになって、ぐっと打ち解ける
       { e:'happy',    t:'{name}、おかえり♪♪ お待ちしてました。', bond:[4,5] },
@@ -4212,13 +4212,13 @@ addAssistantLinePack({
       { e:'normal',   t:'{name}、私はずっとここにいまつからね。', bond:13, w:0.5 },
       { e:'excited',  t:'{name}とは、もう阿吽の呼吸でつね (・∀・)ノ', bond:15 },
       { e:'happy',    t:'{name}とここまで来られて、私は幸せでつ♪♪', bond:18, w:0.5 },
-      { e:'excited',  t:'{name}とは永遠の相棒でつ。これからもよろしくでつ♪♪', bond:20 },
+      { e:'excited',  t:'{name}とは永遠の相棒でつ。これからもよろしくお願いしまつ♪♪', bond:20 },
     ],
     // ---- バトルメニュー ----
     battleChallenge: [
       { e:'normal',   t:'スコアを競うならチャレンジ。上のタブも見てみて♪' },
       { e:'wink',     t:'強化の選び方で、かなり変わりまつよ。' },
-      { e:'normal',   t:'終盤まで見据えて強化するのがコツですね。' },
+      { e:'normal',   t:'終盤まで見据えて強化するのがコツでつね。' },
       { e:'excited',  t:'自己ベスト、更新できそうな気がする ٩(´ᵕ`)۶' },
       { e:'normal',   t:'難易度カードから、虹のプシュケー報酬も見られまつ。' },
       { e:'happy',    t:'迷ったら、ちからを上げて押し切るのがいちばんでつ ( ˘ω˘)9グッ!' },
@@ -4228,13 +4228,13 @@ addAssistantLinePack({
       { e:'wink',     t:'テンポ重視ならクイックでつね。' },
       { e:'happy',    t:'サクサク育成していこ♪♪' },
       { e:'normal',   t:'自動成長をうまく活かすのがコツでつ。' },
-      { e:'normal',   t:'強化は選べないから、編成で勝負ですね。' },
+      { e:'normal',   t:'強化は選べないから、編成で勝負でつね。' },
       { e:'excited',  t:'経験値もダイヤも1.5倍。おいしい (・∀・)ノ' },
       { e:'happy',    t:'難易度カードから、報酬も確認できまつよ。' },
     ],
     battlePro: [
       { e:'excited',  t:'ここはベースモンだけの世界。腕の見せどころ♪♪' },
-      { e:'wink',     t:'絆経験値3倍。新しいモンスターを育てるなら、ここですね。' },
+      { e:'wink',     t:'絆経験値3倍。新しいモンスターを育てるなら、ここでつね。' },
       { e:'happy',    t:'ブリーダー経験値も1.5倍だよ ( ˘ω˘)9グッ!' },
       { e:'normal',   t:'育てたマスモンは連れていけません。素の力で勝負。' },
       { e:'normal',   t:'供モンは5体選んで、その中から3体が来まつ。' },
@@ -4246,14 +4246,14 @@ addAssistantLinePack({
       { e:'excited',  t:'上位、目指してみる？ ٩(´ᵕ`)۶ワクワク' },
       { e:'happy',    t:'みなさん強いでつね…！' },
       { e:'wink',     t:'編成を見るだけでも、勉強になりまつよ。' },
-      { e:'normal',   t:'次はこの方を超えるのが目標ですね。' },
+      { e:'normal',   t:'次はこの方を超えるのが目標でつね。' },
       { e:'happy',    t:'あと少しで順位が上がりそう♪♪' },
       { e:'normal',   t:'難易度を切り替えると、狙い目が見えてきまつ。' },
     ],
     rankingParty: [
       { e:'happy',    t:'この方が使ってた編成でつ。染めた色もそのまま♪' },
       { e:'excited',  t:'どの距離に置いてたかも分かるの。真似してみまつか？' },
-      { e:'normal',   t:'王冠が付いてるのが勇者モン。主役になったモンスターですね。' },
+      { e:'normal',   t:'王冠が付いてるのが勇者モン。主役になったモンスターでつね。' },
       { e:'wink',     t:'絆レベルが高いモンスターほど、大事に育てられた証でつ♪' },
       { e:'normal',   t:'染めた色が残るのは、この画面ができたあとの記録から。' },
       { e:'surprise', t:'強い方の編成、けっこう参考になるよね (・∀・)' },
@@ -4264,7 +4264,7 @@ addAssistantLinePack({
       { e:'happy',    t:'今日はどのモンスターでいく？ 私も楽しみ ٩(´ᵕ`)۶ワクワク' },
       { e:'wink',     t:'固有技も見ておくと、戦い方がガラッと変わりまつよ。' },
       { e:'excited',  t:'育ってるモンスターで挑むと、けっこう気持ちいい♪♪' },
-      { e:'normal',   t:'迷ったら詳細を開いてみて。特性が決め手ですね。' },
+      { e:'normal',   t:'迷ったら詳細を開いてみて。特性が決め手でつね。' },
     ],
     pickSlot: [
       { e:'wink',     t:'敵と同じ距離から殴ると強いよ ( ˘ω˘)9グッ!' },
@@ -4283,14 +4283,14 @@ addAssistantLinePack({
     pickProAllies: [
       { e:'excited',  t:'ここで選んだモンスターの中からしか来ません。よく考えて♪' },
       { e:'wink',     t:'合流で出るのは、この中からランダムで3体だけ。' },
-      { e:'normal',   t:'誰が来てもいいように組むのが、コツですね。' },
+      { e:'normal',   t:'誰が来てもいいように組むのが、コツでつね。' },
       { e:'happy',    t:'間合いをばらけさせておくと安心 (´ー`*)ウンウン' },
       { e:'troubled', t:'全員同じ距離だと、届かない相手が出ちゃうかも…。' },
       { e:'normal',   t:'ステータスの合流ボーナスも、見ておきましょ。' },
     ],
     pickTeaching: [
       { e:'wink',     t:'同じ教えを重ねると、Lv2に進化しまつよ。' },
-      { e:'normal',   t:'今の強さを取るか、完成形を狙うか…作戦しだいですね。' },
+      { e:'normal',   t:'今の強さを取るか、完成形を狙うか…作戦しだいでつね。' },
       { e:'happy',    t:'私は、とりあえず重ねる派 (・∀・)' },
       { e:'excited',  t:'進化すると、けっこう跳ね上がるよ♪♪' },
       { e:'normal',   t:'アシストカードは効果が半減しないのが強みでつ。' },
@@ -4406,7 +4406,7 @@ addAssistantLinePack({
     // ---- 神殿 ----
     temple: [
       { e:'normal',   t:'神殿では合体・転生・寄付ができまつ。' },
-      { e:'wink',     t:'育成の土台になる場所ですね。' },
+      { e:'wink',     t:'育成の土台になる場所でつね。' },
       { e:'happy',    t:'どれも取り返しがつかないから、落ち着いて選ぼ。' },
       { e:'normal',   t:'限界突破と転生は、絆Lvぶんのダイヤがかかりまつ。' },
       { e:'excited',  t:'合体は、ここのいちばんの楽しみ ٩(´ᵕ`)۶ワクワク' },
@@ -4587,7 +4587,7 @@ addAssistantLinePack({
       firstRun: [
         { e:'excited',  t:'いよいよ冒険のはじまり。まずはバトルへ行ってみましょう♪♪' },
         { e:'happy',    t:'最初は難易度Beginnerで、じゅうぶんでつよ。' },
-        { e:'wink',     t:'1回遊ぶとマスモンを登録できまつ。そこからが本番ですね。' },
+        { e:'wink',     t:'1回遊ぶとマスモンを登録できまつ。そこからが本番でつね。' },
         { e:'normal',   t:'迷ったらバトルへ。やってみるのが一番わかるよ。' },
         { e:'happy',    t:'私がついてまつから、安心して行ってらっしゃい♪♪' },
       ],
@@ -6324,7 +6324,7 @@ addAssistantLinePack({
     reincarnate: [
       { e:'normal',   t:'絆レベルを99返して、強化を振り直すんだ。技はぜんぶ残るからな' },
       { e:'troubled', t:'元には戻せんからな。ゆっくり決めろ' },
-      { e:'excited',  t:'生まれ直す瞬間、おでは毎回わくわくするわ' },
+      { e:'excited',  t:'生まれ直す瞬間、おでは毎回わくわくするぞ' },
     ],
     donation: [
       { e:'normal',   t:'累計絆経験値と同じ数のダイヤになるよ' },
@@ -6857,7 +6857,7 @@ addAssistantLinePack({
   lines: {
     quickRhythmIntro: [
       { e:'normal',  t:'ここから音ゲーへ行っても、周回はちゃんと続いてまつよ。' },
-      { e:'happy',   t:'待ち時間が遊びに変わるの、お得ですよね (´ー`*)ウンウン' },
+      { e:'happy',   t:'待ち時間が遊びに変わるの、お得でつよね (´ー`*)ウンウン' },
       { e:'normal',  t:'戻ってきたら、その場から周回が続きまつ。' },
     ],
     quickRhythmBackground: [
@@ -10486,8 +10486,8 @@ const ASSISTANT_ONBOARDING = {
 const ASSISTANT_ONBOARDING_SETS = {
   kiki: {
     intro: { e:'happy',   t:'はじめまして。私はきき、このゲームの助手でつ。まずはお名前を教えてもらえまつか？' },
-    name:  { e:'excited', t:'すてきなお名前ですね♪ 次はアイコンを選びましょ。' },
-    icon:  { e:'normal',  t:'アイコン、いい感じでつ。あとはお名前だけですね。' },
+    name:  { e:'excited', t:'すてきなお名前でつね♪ 次はアイコンを選びましょ。' },
+    icon:  { e:'normal',  t:'アイコン、いい感じでつ。あとはお名前だけでつね。' },
     ready: { e:'wink',    t:'ばっちりでつ♪ 「けってい」を押したら、村を案内しまつね。' },
   },
   momosuke: {
@@ -10587,12 +10587,12 @@ const ASSISTANT_KIKI_INTRO = [
   { who:'mua',  e:'excited',  t:'まぢ！？ ひめちんと一緒に助手とか、楽しすぎるぢゃん♪' },
   { who:'kiki', e:'wink',     t:'ふふ、私もびっくりしました。みゅあちん、ちゃんとお仕事できてまつ？' },
   { who:'mua',  e:'angry',    t:'できてるし！ そこ疑うとこじゃないって〜🤣ｗ' },
-  { who:'kiki', e:'happy',    t:'それなら安心でつ♪ これからは私も一緒にお手伝いしますね。' },
+  { who:'kiki', e:'happy',    t:'それなら安心でつ♪ これからは私も一緒にお手伝いしまつね。' },
   { who:'mua',  e:'excited',  t:'よーし！ これからはあたしたち2人でサポートしてくよ٩(`･ω･´)و' },
   { who:'kiki', e:'excited',  t:'改めまして、ききでつ。これからよろしくお願いしまつ♪' },
   // どちらに案内してもらうかは、あくまでプレイヤーが決める(勝手に切り替えない)
   { who:'mua',  e:'wink',     t:'どっちに案内してほしいかは、プロフィールからいつでも選べるよ！' },
-  { who:'kiki', e:'normal',   t:'もちろん、このままみゅあちんにお任せでも大丈夫ですよ♪' },
+  { who:'kiki', e:'normal',   t:'もちろん、このままみゅあちんにお任せでも大丈夫でつよ♪' },
 ];
 // この会話の中だけで使う、2人がお互いを呼ぶ名前。画面の見出しにも使う
 const ASSISTANT_KIKI_INTRO_CALLS = { mua: 'ひめちん', kiki: 'みゅあちん' };
@@ -10632,7 +10632,7 @@ const ASSISTANT_MOMOSUKE_INTRO = [
   { who:'momosuke', e:'wink',     t:'ひさしぶり〜。ふたりとも元気してた？' },
   // STEP4
   { who:'mua',      e:'troubled', t:'いや、てかてか、なんでここにいるの？' },
-  { who:'kiki',     e:'normal',   t:'ももさん、何をしているんですか？' },
+  { who:'kiki',     e:'normal',   t:'ももさん、何をしているんでつか？' },
   // STEP5: モンビー紹介(ここで正式名称。以降は略称)
   { who:'momosuke', e:'excited',  t:'え〜、知らないの？ 『モンヒロビート』っていうのが始まったんだよ♡' },
   { who:'momosuke', e:'happy',    t:'音楽に合わせて、流れてくるノーツを取るの。タイミングが命ってやつ♪' },
@@ -10648,7 +10648,7 @@ const ASSISTANT_MOMOSUKE_INTRO = [
   // STEP7: ききは普通に上手い
   { who:'momosuke', e:'wink',     t:'じゃあ次。ききちゃんは……ちゃんとついてこれるかな〜♡' },
   { who:'kiki',     e:'normal',   t:'では、失礼して。' },
-  { who:'kiki',     e:'happy',    t:'……こう、ですか？' },
+  { who:'kiki',     e:'happy',    t:'……こう、でつか？' },
   { who:'momosuke', e:'surprise', t:'え、ききちゃん普通にうまくない？' },
   { who:'kiki',     e:'wink',     t:'リズムを取るのは得意なんでつ♪' },
   { who:'momosuke', e:'excited',  t:'すご……ちょっと悔しいけど、それは素直にすごい！ 認める♪' },
@@ -10660,7 +10660,7 @@ const ASSISTANT_MOMOSUKE_INTRO = [
   { who:'mua',      e:'surprise', t:'え？' },
   // STEP10
   { who:'momosuke', e:'normal',   t:'別にここにいてもよくない？' },
-  { who:'kiki',     e:'surprise', t:'ももさん、もう居着くつもりなんですか……？' },
+  { who:'kiki',     e:'surprise', t:'ももさん、もう居着くつもりなんでつか……？' },
   // STEP11
   { who:'momosuke', e:'excited',  t:'いいじゃんいいじゃん♪ もももここ気に入ったし♡' },
   { who:'mua',      e:'happy',    t:'まあ、ももならいっかぁ……' },
@@ -11370,7 +11370,7 @@ const ASSISTANT_CARD_BATTLE_INTRO = [
   { who:'kiki', e:'troubled', t:'私は、ルールを覚えるのでせいいっぱいでつ……。でも、楽しそうでつね♪♪' },
   { who:'mua', e:'excited', t:'あ、いいこと思いついた！ {name}にも、デッキを選んでもらお！' },
   { who:'dra', e:'happy', t:'いいな。最初の箱は3つあるんだ。\nすばやく攻めるチーム、\n力で押すチーム、\nピンチからひっくり返すチーム。\nそれぞれ、戦い方がちがうからな' },
-  { who:'kiki', e:'happy', t:'どれも強そうで、迷っちゃいまつね……。{name}は、どれにしますか？' },
+  { who:'kiki', e:'happy', t:'どれも強そうで、迷っちゃいまつね……。{name}は、どれにしまつか？' },
   { who:'atsu', e:'happy', atsu:'with', t:'迷ったら、直感でいいよ！ どれ選んでも、ちゃんと戦えるから笑' },
   { who:'dra', e:'happy', atsu:'without', t:'迷ったら、直感でいいぞ。どれを選んでも、ちゃんと戦えるからな' },
   { who:'mua', e:'wink', t:'選んだら、最初はあたしと練習試合しよ！ あたし、手加減しないけどね♪' },
@@ -11516,7 +11516,7 @@ const ASSISTANT_TACTICS_INTRO = [
   { who:'dra',      e:'troubled', t:'しかも技の種類が増えてるんだよ。連撃とか、ガードが効かない貫通攻撃とかな' },
   { who:'kiki',     e:'happy',    t:'どの技が来るかを見て、受け方を選ぶ。そこがいちばん楽しいところでつ♪' },
   { who:'momosuke', e:'excited',  t:'ふふん、ももなら全部読めちゃうし♡ ……たぶん。' },
-  { who:'kiki',     e:'wink',     t:'いまはプロモードだけお試しで開いていまつ。残りは順番に増やしていきますね。' },
+  { who:'kiki',     e:'wink',     t:'いまはプロモードだけお試しで開いていまつ。残りは順番に増やしていきまつね。' },
   { who:'mua',      e:'excited',  t:'よーし、さっそく行ってみよ♪ まずは誰を連れてくか決めよ〜！' },
 ];
 
@@ -12189,7 +12189,7 @@ const ASSISTANT_ATSU_JOIN_STORY = [
   { who:'momosuke', e:'excited',  t:'うそ、なつかしー！！ まだ持ってたの、みゅあねぇ w' },
   { who:'mua',      e:'wink',     t:'捨てられるわけないぢゃん！ あたしたちの宝物だよ〜' },
   { who:'mua',      e:'normal',   t:'{name}、聞いて。あたしたち、昔おなじギルドで冒険してたの。「W.o.F」っていうんだ' },
-  { who:'kiki',     e:'happy',    t:'いろんな人がいて、毎日にぎやかでした。いまも思い出すと、笑っちゃいます。' },
+  { who:'kiki',     e:'happy',    t:'いろんな人がいて、毎日にぎやかでした。いまも思い出すと、笑っちゃいまつ。' },
   { who:'momosuke', e:'happy',    t:'ほんといっぱいいたよね！ はるちゃんでしょ、ともちゃんでしょ、みりちゃんでしょ……' },
   { who:'mua',      e:'excited',  t:'キラボスに、らっせに、ろむちゃん！' },
   { who:'momosuke', e:'happy',    t:'さえちゃんも！' },
@@ -12211,7 +12211,7 @@ const ASSISTANT_ATSU_JOIN_STORY = [
   { who:'kiki',     e:'troubled', t:'あのときは、さすがに足がふるえました。' },
   { who:'momosuke', e:'normal',   t:'ももも。……ちょっとだけね' },
   { who:'mua',      e:'excited',  t:'でも、みんなで力を合わせて、魔王を倒したの！ ٩(ˊᗜˋ*)و' },
-  { who:'kiki',     e:'happy',    t:'それから世界は平和になって、いまの村の暮らしがあるんです。' },
+  { who:'kiki',     e:'happy',    t:'それから世界は平和になって、いまの村の暮らしがあるんでつ。' },
   { who:'momosuke', e:'wink',     t:'で、ももたちは助手になって、{name}と遊んでるってわけ♡' },
   { who:'mua',      e:'normal',   cardCup:'without', t:'……でもさ。あの人だけ、ずっと顔見せないよね' },
   // 個人杯のお話であつに会った人だけ(2026-10-31 社長)
@@ -13238,7 +13238,7 @@ const SPARKLING_PINK_STORY = [
   { who:'kiki',     e:'surprise', t:'あれま、それだけで、ずいぶん聞きやすくなりまつね' },
   { who:'erubin',   e:'normal',   t:'ききさん、ひとつ聞いてもいいかな。この曲を聞いた人に、どんな気持ちになってほしい？' },
   { who:'kiki',     e:'normal',   t:'……どんな気持ち、でつか' },
-  { who:'kiki',     e:'normal',   t:'……明るい気持ち、です。春になったら、みんなで桜を見に行けたらいいなって思っていて。その日みたいな曲に、したいでつ' },
+  { who:'kiki',     e:'normal',   t:'……明るい気持ち、でつ。春になったら、みんなで桜を見に行けたらいいなって思っていて。その日みたいな曲に、したいでつ' },
   { who:'momosuke', e:'excited',  t:'それならピンク！ キラキラのピンク！！' },
   { who:'mua',      e:'happy',    t:'わかる〜！ ひめちんの曲、ぜったいピンクが似合うやつぢゃん！' },
   { who:'kiki',     e:'happy',    t:'キラキラのピンク……。いいでつね♪♪' },
@@ -14248,7 +14248,7 @@ const BEAT_QUEST_STORY_CH1 = Object.freeze({
         { who:"mua", e:"excited", fxText:"みゅあが、近くの家に入って、つぼをのぞきこもうとした", holdMs:2000, t:"手がかり探そ！ まずはこのつぼの中から……" },
         { who:"kiki", e:"troubled", fxText:"その手を、小さな手がぴたりと止めた", holdMs:1500, t:"それは、泥棒さんでつ" },
         { who:"mua", e:"surprise", t:"うわっ、ごめんなさい！ ……てか、あなただれ？" },
-        { who:"kiki", e:"normal", t:"ききと申します。この村の「旅の記録所」の係でつ。旅の人の記録を、つけるお仕事をしていまつ♪" },
+        { who:"kiki", e:"normal", t:"ききと申しまつ。この村の「旅の記録所」の係でつ。旅の人の記録を、つけるお仕事をしていまつ♪" },
         { who:"kiki", e:"normal", t:"記録をつけまつか？" },
         { who:"mua", e:"normal", t:"あ、うん、ぢゃあ……" },
         { who:"kiki", e:"normal", t:"記録をつけまつか？" },
@@ -14265,15 +14265,15 @@ const BEAT_QUEST_STORY_CH1 = Object.freeze({
       ],
       side: [
         { bg:"<village_inn・仮>", who:"shirase", e:"normal", fxText:"宿の暖炉のそばで、赤い毛糸の手袋を片方だけはめた女の人が、床を見回している", holdMs:2500, t:"(小さく)……あの、すみません。手袋を、片方……見ませんでしたか" },
-        { who:"kiki", e:"normal", t:"いっしょに探しますね。赤い毛糸の手袋でつね" },
+        { who:"kiki", e:"normal", t:"いっしょに探しまつね。赤い毛糸の手袋でつね" },
         { band:true, fxText:"手袋は、村はずれの草むらで、手下のモンスターの寝床に敷かれていた" },
         { who:"shirase", e:"happy", t:"(小さく)……ありがとう。これ、大事な人に編んでもらったものなんです" },
       ],
       boss: [
-        { who:"kiki", e:"surprise", t:"村はずれに、太鼓の皮をかじろうとしている手下さんたちがいまつ。追い払ってもらえますか？" },
+        { who:"kiki", e:"surprise", t:"村はずれに、太鼓の皮をかじろうとしている手下さんたちがいまつ。追い払ってもらえまつか？" },
       ],
       end: [
-        { who:"kiki", e:"happy", fxText:"手下たちは、草原へ逃げていった", holdMs:1500, t:"ありがとうございました。……{name}さん。私も、旅について行っていいですか？" },
+        { who:"kiki", e:"happy", fxText:"手下たちは、草原へ逃げていった", holdMs:1500, t:"ありがとうございました。……{name}さん。私も、旅について行っていいでつか？" },
         { who:"kiki", e:"normal", t:"ムーが奪った太鼓の音、どこへ行ったのか記録したいんでつ。それに……記録所は、旅の人がいないとひまなので♪" },
         { who:"mua", e:"excited", t:"大歓迎だよ〜！ 物知りの仲間、まぢでほしかったの♪" },
         { who:"takt", e:"normal", fxText:"ききが、仲間に加わった", holdMs:2000, t:"ようこそ。……記録をつけるのは、3回聞いてからにしてくださいね" },
@@ -14286,7 +14286,7 @@ const BEAT_QUEST_STORY_CH1 = Object.freeze({
       start: [
         { bg:"<windmill_hill・仮>", who:"kiki", e:"troubled", fxText:"丘の上の大きな風車が、ぴたりと止まっている", holdMs:2500, t:"風の歌も、消えてしまいました。風車が回らないと、粉がひけないんでつ" },
         { who:"mua", e:"normal", t:"粉がひけないと……お祭りのパン、焼けないってこと！？" },
-        { who:"kiki", e:"normal", t:"お祭りの日は、村じゅうでパンを食べまつ。とても大事なんですよ" },
+        { who:"kiki", e:"normal", t:"お祭りの日は、村じゅうでパンを食べまつ。とても大事なんでつよ" },
         { who:"mua", e:"surprise", fxText:"風車の羽根に、なにかが引っかかって、ゆっくり回っている", holdMs:2000, t:"……あれ？ 羽根に、だれかぶら下がってない？" },
         { who:"dra", e:"troubled", t:"……おで、海に着く前に、ここで引っかかっちまった" },
         { who:"takt", e:"normal", t:"海とは反対の方角なのですが……どうやって来たんでしょう" },
@@ -14298,13 +14298,13 @@ const BEAT_QUEST_STORY_CH1 = Object.freeze({
       ],
       boss: [
         { who:"takt", e:"normal", fxText:"風車のてっぺんで、ピクシーが、止まった羽根を必死に押している", holdMs:2500, t:"風の歌がなくなって、羽根が回らなくなったので……怒っているようです" },
-        { who:"kiki", e:"troubled", t:"こっちに向かってきまつ。話を聞いてもらうには……一度、勝つしかないですね" },
+        { who:"kiki", e:"troubled", t:"こっちに向かってきまつ。話を聞いてもらうには……一度、勝つしかないでつね" },
       ],
       end: [
         { who:"kiki", e:"normal", fxText:"ピクシーは羽を閉じて、しょんぼりと羽根の上に座った", holdMs:2000, t:"……風車を、回したかっただけなんでつね" },
         { who:"mua", e:"happy", t:"ぢゃあ、いっしょに回そ！ {name}のマスモンたちも手伝うよー♪" },
         { who:"takt", e:"normal", fxText:"ピクシーが張り切って羽ばたくと、風車が勢いよく回りだした。……逆向きに", holdMs:3000, t:"……逆ですね" },
-        { who:"kiki", e:"surprise", t:"粉が、下から上へ吸いこまれていきます……！" },
+        { who:"kiki", e:"surprise", t:"粉が、下から上へ吸いこまれていきまつ……！" },
         { who:"mua", e:"excited", fxText:"ピクシーは、照れながら向きを変えた。ごうん、ごうん。風車が、正しく回りはじめる", holdMs:3000, t:"回ったー！ ピクシー、ありがと〜✨" },
         { need:"notPickPixie", who:"takt", e:"normal", fxText:"ピクシーが、くるりと一回転して、一行の上をついて飛びはじめた", holdMs:2000, t:"仲間に入れてほしい、ということのようです" },
         { need:"pickPixie", who:"takt", e:"normal", fxText:"ピクシーは、{pick}と羽を合わせてくるりと回ると、風車のてっぺんへ戻っていった", holdMs:2500, t:"風車の番は、まかせてよさそうですね" },
@@ -14362,15 +14362,15 @@ const BEAT_QUEST_STORY_CH1 = Object.freeze({
       companion: [
         { who:"kiki", e:"troubled", t:"あの記録帳には、去年のお祭りの太鼓の音が、書いてありまつ" },
         { who:"mua", e:"normal", t:"音を、書くの？" },
-        { who:"kiki", e:"normal", t:"ドン、ドドン、ドン。……字にすると、ただの字です。でも、読むと思い出せるんでつ" },
-        { who:"kiki", e:"troubled", fxText:"ききは、少しうつむいた", holdMs:2000, t:"音は、鳴りやむと消えてしまいます。だから、忘れないように書いておきたいんでつ。……消えた歌も、だれかが覚えていれば、きっと戻ってきまつ" },
+        { who:"kiki", e:"normal", t:"ドン、ドドン、ドン。……字にすると、ただの字でつ。でも、読むと思い出せるんでつ" },
+        { who:"kiki", e:"troubled", fxText:"ききは、少しうつむいた", holdMs:2000, t:"音は、鳴りやむと消えてしまいまつ。だから、忘れないように書いておきたいんでつ。……消えた歌も、だれかが覚えていれば、きっと戻ってきまつ" },
         { who:"mua", e:"happy", t:"……きき。それ、すっごい大事なお仕事だよ" },
       ],
       boss: [
         { who:"mua", e:"surprise", fxText:"村はずれの井戸のそばで、スプーキーが記録帳を抱えている", holdMs:2000, t:"いた！ 記録帳、返してもらうよ！" },
       ],
       end: [
-        { who:"kiki", e:"surprise", fxText:"スプーキーは、記録帳を開いたまま、ふるふる震えて泣いていた", holdMs:2500, t:"……読んで、泣いていたんですか？" },
+        { who:"kiki", e:"surprise", fxText:"スプーキーは、記録帳を開いたまま、ふるふる震えて泣いていた", holdMs:2500, t:"……読んで、泣いていたんでつか？" },
         { who:"takt", e:"normal", t:"去年のお祭りが、とても楽しそうに書いてあったのでしょう" },
         { who:"kiki", e:"happy", fxText:"ききは、記録帳をそっと受け取った", holdMs:2000, t:"今年のお祭りも、書きまつね♪ ……{name}さんの失敗も、ちゃんと書いてありまつ" },
         { who:"mua", e:"surprise", t:"そこまで書いてるの！？ｗ" },
@@ -14386,18 +14386,18 @@ const BEAT_QUEST_STORY_CH1 = Object.freeze({
         { band:true, bandBig:true, bg:"<whisper_cave・仮>", frame:"game", frameLabel:"ビートクエスト", fxText:"第1章 はじまりの草原\n第7話 ささやきの洞くつ", holdMs:1500 },
       ],
       start: [
-        { bg:"<whisper_cave・仮>", who:"kiki", e:"normal", fxText:"草原の地面の下から、ドン……ドン……と、かすかな音がする", holdMs:2500, t:"……この音、太鼓に似ていますね。地面の下からでつ" },
+        { bg:"<whisper_cave・仮>", who:"kiki", e:"normal", fxText:"草原の地面の下から、ドン……ドン……と、かすかな音がする", holdMs:2500, t:"……この音、太鼓に似ていまつね。地面の下からでつ" },
         { who:"mua", e:"normal", fxText:"丘のふもとに、暗い洞くつの入り口がある", holdMs:2000, t:"中、まっくら……。タクト、光れる？" },
         { who:"takt", e:"normal", t:"おまかせください。……ふんっ" },
         { who:"takt", e:"troubled", fxText:"タクトの先が、ほんの一瞬だけ、ぽっと光って消えた", holdMs:2000, t:"……木のタクトでは、これが精いっぱいのようです" },
         { who:"mua", e:"troubled", t:"ろうそくのほうが明るくない？ｗ" },
-        { who:"kiki", e:"happy", fxText:"ききが、かばんからランプを出した", holdMs:1500, t:"記録所の夜なべ用のランプです♪" },
+        { who:"kiki", e:"happy", fxText:"ききが、かばんからランプを出した", holdMs:1500, t:"記録所の夜なべ用のランプでつ♪" },
       ],
       map: [
         { who:"mua", e:"excited", floor:"1階", t:"やっほー！ 聞こえるぢゃん！ ……(洞くつ)ぢゃん……ぢゃん……ぢゃん……" },
         { who:"kiki", e:"surprise", floor:"2階", t:"こだまが、みゅあさんの「ぢゃん」だけを返してきまつ" },
         { who:"takt", e:"normal", floor:"3階", fxText:"洞くつの奥から、一度だけ、低い鼻歌のこだまが返ってきた。「……むー♪」", holdMs:2500, t:"……いまの声は、だれでしょう" },
-        { who:"kiki", e:"normal", floor:"4階", t:"太鼓の音が、すぐそばでつ。奥に、だれかいますね" },
+        { who:"kiki", e:"normal", floor:"4階", t:"太鼓の音が、すぐそばでつ。奥に、だれかいまつね" },
       ],
       boss: [
         { who:"takt", e:"normal", fxText:"洞くつのいちばん奥。壁に、太鼓のリズムが、ひび割れのように走って光っている", holdMs:2500, t:"飲み込まれたリズムのかけらが、ここに響いているんです。……番人が、それを守っています" },
@@ -14448,7 +14448,7 @@ const BEAT_QUEST_STORY_CH1 = Object.freeze({
         { who:"dra", e:"excited", fxText:"広場の真ん中に、ドラが仁王立ちしている", holdMs:2000, t:"聞け、村の者たち！ 明日の大岩は、このおでが倒す！" },
         { who:"mua", e:"surprise", t:"また出たｗ ……てか、村に着いてたんだ" },
         { who:"dra", e:"normal", t:"当たり前だ。おでは、勇者だからな。……ところで、力自慢大会の受付はどこだ" },
-        { who:"kiki", e:"normal", t:"あちらでつ。今年の優勝の景品は、村の名物のパンですよ♪" },
+        { who:"kiki", e:"normal", t:"あちらでつ。今年の優勝の景品は、村の名物のパンでつよ♪" },
       ],
       boss: [
         { who:"kuroba", e:"normal", fxText:"大会の舞台の上で、懐中時計を手にした紳士が、咳ばらいをした", holdMs:2000, t:"主催の黒羽だ。時は金なり。さっさと始めたまえ" },
@@ -14512,7 +14512,7 @@ const BEAT_QUEST_STORY_CH1 = Object.freeze({
     { band:true, bg:"monhero_plaza_evening", bgm:"<祭りの曲・仮>", frame:"none", fxText:"画面の前。祭りの曲が、静かに流れている" },
     { who:"mua", e:"happy", t:"太鼓、戻ってよかった〜。ゲームのあたし、けっこうがんばってたぢゃん♪" },
     { who:"atsu", e:"happy", t:"宿屋の俺、歌へたすぎない？笑 最後は歌いきったけど笑" },
-    { who:"kiki", e:"normal", t:"……記録を3回聞くのは、私でもやりまつ。それに、記録帳の気持ちも、少しわかりますね" },
+    { who:"kiki", e:"normal", t:"……記録を3回聞くのは、私でもやりまつ。それに、記録帳の気持ちも、少しわかりまつね" },
     { who:"sorashido", e:"normal", t:"みゅあさんの相棒はもちまるさん、手袋の人は白瀬さん、大会の主催は黒羽さん。……事件簿のゲームの人たち、出てましたね・・・！" },
     { who:"dra", e:"troubled", t:"ゲームのおで、ずっと空回りしてたな……。記念の絵だけ真ん中だったけどな、えへへ" },
     { who:"momosuke", e:"angry", t:"てか、もも出てこないんだけど！！ 次の章こそ出るよね？ ね？♡" },
@@ -14528,7 +14528,7 @@ const BEAT_QUEST_STORY_CH2 = Object.freeze({
   chapter: 2, title: "港町ミナトーン",
   out0: [
     { band:true, bg:"monhero_plaza", bgm:"default", frame:"none", fxText:"画面の前で。モンヒロの広場のベンチに、また平たい小包", holdMs:2000 },
-    { who:"kiki", e:"troubled", t:"……また、差出人が書いてないでつ。宛名の字は、前と同じですね" },
+    { who:"kiki", e:"troubled", t:"……また、差出人が書いてないでつ。宛名の字は、前と同じでつね" },
     { band:true, fxText:"包み紙の折り目に、小さな貝殻がはさまっている。中には円盤が1枚。「ビートクエスト　追加のディスク　第2章」", holdMs:2500 },
     { who:"dra", e:"excited", t:"続きだな！ おでが入れるからな、えへへ" },
     { who:"atsu", e:"surprise", t:"貝殻ついてる笑 ……港の話っぽくない？" },
@@ -14553,12 +14553,12 @@ const BEAT_QUEST_STORY_CH2 = Object.freeze({
       ],
       map: [
         { who:"atsu", e:"normal", floor:"1階", t:"石の魚の鼻を右な。そこ、俺の通学路だったとこ笑" },
-        { who:"kiki", e:"surprise", floor:"4階", t:"魚の鼻に、ぷるぷるした物がくっついています！" },
+        { who:"kiki", e:"surprise", floor:"4階", t:"魚の鼻に、ぷるぷるした物がくっついていまつ！" },
       ],
       side: [
         { band:true, fxText:"霧にぬれた道しるべ。字が白くくもって読めない", holdMs:2000 },
         { who:"mua", e:"normal", t:"これ、ふいたら読めるやつぢゃん。袖でいっか！" },
-        { who:"kiki", e:"troubled", t:"袖はやめてください……ハンカチ、ありますよ♪" },
+        { who:"kiki", e:"troubled", t:"袖はやめてください……ハンカチ、ありまつよ♪" },
         { band:true, fxText:"道しるべに「灯台 →」の字が戻った。通りがかった漁師が、ぺこりと頭を下げた", holdMs:2000 },
       ],
       boss: [
@@ -14588,7 +14588,7 @@ const BEAT_QUEST_STORY_CH2 = Object.freeze({
         { who:"mua", e:"troubled", t:"……歌、海の底まで持ってかれちゃったってこと？" },
       ],
       map: [
-        { who:"kiki", e:"normal", floor:"1階", t:"階段は内側を歩くと、少しだけ近道ですよ" },
+        { who:"kiki", e:"normal", floor:"1階", t:"階段は内側を歩くと、少しだけ近道でつよ" },
         { who:"mua", e:"troubled", floor:"4階", t:"階段のぼってるのに、波が追っかけてくるんだけど！？" },
       ],
       side: [
@@ -14622,7 +14622,7 @@ const BEAT_QUEST_STORY_CH2 = Object.freeze({
       ],
       map: [
         { who:"atsu", e:"normal", floor:"1階", t:"枕のすみっこに、船の名前が刺しゅうしてあるだろ。あれ、全部うちのお客さん笑" },
-        { who:"kiki", e:"surprise", floor:"4階", t:"いちばん上に、おじさんごと乗っていますね……" },
+        { who:"kiki", e:"surprise", floor:"4階", t:"いちばん上に、おじさんごと乗っていまつね……" },
       ],
       inn: [
         { band:true, fxText:"夜。父とあつが、枕元で並んで大きく息を吸った", holdMs:2000 },
@@ -14664,7 +14664,7 @@ const BEAT_QUEST_STORY_CH2 = Object.freeze({
         { who:"takt", e:"normal", t:"……逆から回っても、同じ2か所ですよね。あちらの図書館で調べませんか" },
       ],
       map: [
-        { who:"kiki", e:"normal", floor:"1階", t:"返す本はこちらです。あ、それは貸し出しの帳面でつ！" },
+        { who:"kiki", e:"normal", floor:"1階", t:"返す本はこちらでつ。あ、それは貸し出しの帳面でつ！" },
         { who:"atsu", e:"surprise", floor:"4階", t:"本棚のすき間に、魚のしっぽ見えてる笑" },
       ],
       side: [
@@ -14704,7 +14704,7 @@ const BEAT_QUEST_STORY_CH2 = Object.freeze({
       side: [
         { band:true, fxText:"乾いた楽譜を灯台へ持っていく。ミーアが目を丸くして、両手で受け取った", holdMs:2500 },
         { band:true, fxText:"網の目に見えたのは、たくさんの小さな船の絵。帰ってきた船を1そうずつ、楽譜のすみに描き足していたのだ", holdMs:3000 },
-        { who:"kiki", e:"happy", t:"船が帰るたびに、描き足していたんですね。……私の記録帳と、おんなじでつ♪" },
+        { who:"kiki", e:"happy", t:"船が帰るたびに、描き足していたんでつね。……私の記録帳と、おんなじでつ♪" },
       ],
       boss: [
         { who:"atsu", e:"surprise", t:"拍子とるたびに、網がきつくなってる笑 急いで！" },
@@ -14727,7 +14727,7 @@ const BEAT_QUEST_STORY_CH2 = Object.freeze({
         { who:"atsu", e:"troubled", t:"昔って、どれくらい昔？笑" },
         { who:"watson", e:"normal", t:"宿のご主人が、あつさんくらいのころです" },
         { who:"npc_inn", e:"surprise", t:"おいおい、昨日のことみたいに覚えてるぞ。入り口は、引き潮のあいだだけ開くんだ" },
-        { who:"kiki", e:"normal", t:"綱がふるえていまつ。向こうから、だれかが引っぱっていますね" },
+        { who:"kiki", e:"normal", t:"綱がふるえていまつ。向こうから、だれかが引っぱっていまつね" },
       ],
       map: [
         { who:"takt", e:"normal", floor:"1階", t:"手すりの根もとを見ましょう。岩のすき間に、何かいますね" },
@@ -14759,13 +14759,13 @@ const BEAT_QUEST_STORY_CH2 = Object.freeze({
         { band:true, bg:"<harbor_inn_night・仮>", fxText:"夜中。{name}の布団の上を、灯台の細い光が行ったり来たりしている", holdMs:2500 },
         { who:"mua", e:"normal", t:"……起きてる？ ミーア、まだあそこに立ってるよ" },
         { band:true, fxText:"灯台に着くと、階段に冷めたお茶と乾いたパン。もちまるがカップを両手で包む。みゅあも、上から手を重ねた", holdMs:2500 },
-        { who:"kiki", e:"troubled", t:"「代わります」って書いた紙、読んでくれたはずなんですけど……" },
+        { who:"kiki", e:"troubled", t:"「代わります」って書いた紙、読んでくれたはずなんでつけど……" },
         { band:true, fxText:"窓の向こうで、白い手袋が揺れる。沖の明かりが消えるたび、ミーアは背のびをする", holdMs:2500 },
         { who:"takt", e:"normal", t:"窓の取っ手に、細い弦が絡んでいますね。これでは、窓が開きません" },
       ],
       map: [
         { who:"mua", e:"normal", floor:"1階", t:"あたし、お茶いれ直してく。先に上がってて〜" },
-        { who:"kiki", e:"troubled", floor:"4階", t:"風が吹くたびに、弦が泣いているみたいです" },
+        { who:"kiki", e:"troubled", floor:"4階", t:"風が吹くたびに、弦が泣いているみたいでつ" },
       ],
       boss: [
         { who:"takt", e:"normal", t:"あの竪琴、歌の出だしを何度も探しています。続きを弾いてあげましょう" },
@@ -14777,7 +14777,7 @@ const BEAT_QUEST_STORY_CH2 = Object.freeze({
         { band:true, fxText:"「わたしが立つと　あの子も立つの」", holdMs:2500 },
         { who:"mua", e:"normal", t:"……ぢゃあ、みんなでいっしょに座ろ。せーので" },
         { band:true, fxText:"{name}がいすを並べた。みんなで、せーので腰を下ろす。沖のハンカチも、すとんと下がった", holdMs:3000 },
-        { who:"kiki", e:"happy", t:"見えまつ。座っても、ちゃんと見えていますよ" },
+        { who:"kiki", e:"happy", t:"見えまつ。座っても、ちゃんと見えていまつよ" },
         { band:true, fxText:"ミーアは、やっとパンをちぎった。手袋の片方を、{name}のひざに置いたまま", holdMs:2500 },
       ],
     },
@@ -14796,7 +14796,7 @@ const BEAT_QUEST_STORY_CH2 = Object.freeze({
         { band:true, fxText:"{name}がミーアの白い手袋をはめて、綱を引く。灯台から短い返事。マスモンたちが、海へ続く坂を駆け下りた", holdMs:3000 },
       ],
       map: [
-        { who:"kiki", e:"normal", floor:"1階", t:"天井のお魚さん、私たちと並んで泳いでいますね♪" },
+        { who:"kiki", e:"normal", floor:"1階", t:"天井のお魚さん、私たちと並んで泳いでいまつね♪" },
         { who:"mua", e:"surprise", floor:"4階", t:"あの門、波が引いたら閉まっちゃうぢゃん！" },
       ],
       side: [
@@ -14867,7 +14867,7 @@ const BEAT_QUEST_STORY_CH2 = Object.freeze({
         { who:"takt", e:"normal", t:"ええ。グジラが息をつける場所です。わたくしも、そこで止まります" },
       ],
       map: [
-        { who:"kiki", e:"normal", floor:"1階", t:"綱の向こうで、船のみなさんも拍をとっています♪" },
+        { who:"kiki", e:"normal", floor:"1階", t:"綱の向こうで、船のみなさんも拍をとっていまつ♪" },
         { who:"atsu", e:"normal", floor:"4階", t:"高いとこは灯台に任せた。俺、下でずっとのばしてるから笑" },
       ],
       side: [
@@ -14932,7 +14932,7 @@ const BEAT_QUEST_STORY_CH3 = Object.freeze({
         { band:true, fxText:"波打ち際に赤い宝箱。みゅあがにっこにこでふたを開けた。中身は薬草1つ", holdMs:2000 },
         { who:"atsu", e:"happy", t:"じゃあ俺、隣の銀のやつ！" },
         { band:true, fxText:"中身は薬草1つ。{name}のマスモンたちが力を合わせて、船ほどもある金の箱を開けた", holdMs:2500 },
-        { who:"kiki", e:"normal", t:"底まで下りるのに、はしごが要りますね。私、見てきます♪" },
+        { who:"kiki", e:"normal", t:"底まで下りるのに、はしごが要りまつね。私、見てきまつ♪" },
         { band:true, fxText:"しばらくして、ぐらぐら揺れるはしごの上に、ききの手が出た", holdMs:2000 },
         { who:"kiki", e:"happy", t:"薬草1つでつ" },
         { who:"mua", e:"surprise", t:"その大きさで！？ｗ" },
@@ -14957,7 +14957,7 @@ const BEAT_QUEST_STORY_CH3 = Object.freeze({
         { band:true, fxText:"{name}が切れた肩ひもで、金の箱にはしごを縛りつけた。ほどけないように、結び目は3つ", holdMs:2500 },
         { band:true, fxText:"荷物を分ける間に、さっきの赤い箱のふたが、すうっと下りた", holdMs:2000 },
         { who:"mua", e:"surprise", t:"あれ？ あたし、開けっぱなしにしちゃってた？" },
-        { who:"kiki", e:"normal", t:"三日月の傷がある箱ですね。……あそこ、足跡がありまつよ" },
+        { who:"kiki", e:"normal", t:"三日月の傷がある箱でつね。……あそこ、足跡がありまつよ" },
         { band:true, fxText:"小さな裸足の跡が、赤い箱から、林の奥へ続いていた", holdMs:2000 },
       ],
     },
@@ -14971,7 +14971,7 @@ const BEAT_QUEST_STORY_CH3 = Object.freeze({
         { who:"mua", e:"wink", t:"閉まってるとさぁ、もう1回開けたくなんない？ｗ" },
         { band:true, fxText:"中身は薬草1つ。みゅあは右手の薬草と、左手の薬草を見比べた", holdMs:2000 },
         { who:"mua", e:"surprise", t:"……増えた！(๑°ロ°๑)‼️" },
-        { who:"kiki", e:"normal", t:"今のは、根っこに土が付いてますね。まだ湿っています" },
+        { who:"kiki", e:"normal", t:"今のは、根っこに土が付いてまつね。まだ湿っていまつ" },
         { who:"sorashido", e:"normal", t:"ほほー！ じゃあ、もう1回閉めて、自分が見張ってみます・・・！" },
         { band:true, fxText:"ソラシドがふたを押さえた。すぐ後ろの、青い箱がそろそろと近づいてくる", holdMs:2500 },
         { who:"watson", e:"normal", t:"記録しました。見張りの後ろに、見張りが1名" },
@@ -15077,7 +15077,7 @@ const BEAT_QUEST_STORY_CH3 = Object.freeze({
         { band:true, fxText:"八つ目の台に、{name}のマスモンたちが先に着いた。遅れて着いたハムが、海藻を差し出す", holdMs:2500 },
         { who:"mua", e:"surprise", t:"優勝のごほうび、それなんだ🤣ｗ" },
         { band:true, fxText:"ピクシーが海藻を掲げた。透けた葉の向こうで、八つのふたが下から順に開いていく", holdMs:2500 },
-        { who:"kiki", e:"normal", t:"パンドラさんです。ひと箱に1つずつ……あ、最後の箱で、かごが空になりました" },
+        { who:"kiki", e:"normal", t:"パンドラさんでつ。ひと箱に1つずつ……あ、最後の箱で、かごが空になりました" },
         { who:"npc_mia", e:"normal", t:"わたし、今度はあの子の歩く速さで歌ってみたいわ。なんて軽い足なのかしら" },
         { band:true, fxText:"空のかごが、薬草の茂る坂をぴょこぴょこと上っていく", holdMs:2000 },
       ],
@@ -15093,7 +15093,7 @@ const BEAT_QUEST_STORY_CH3 = Object.freeze({
         { who:"mua", e:"happy", t:"ナイス〜！ ……あれ、隠れちゃったｗ" },
         { who:"atsu", e:"normal", t:"{name}、ちょっと離れてみよっか？" },
         { band:true, fxText:"{name}が畑の端に座ると、かごの陰から手が出た。今度は、{name}のほうに、ひょい", holdMs:2000 },
-        { who:"kiki", e:"happy", t:"あら、投げっこですね♪" },
+        { who:"kiki", e:"happy", t:"あら、投げっこでつね♪" },
         { band:true, fxText:"{name}が、葉の先がハートの形になった1枚を摘んだ。みゅあが両手でそっと受け取る", holdMs:2500 },
         { who:"mua", e:"happy", t:"これ、投げるのもったいなーい！ あたし、取っとくね♡" },
         { band:true, fxText:"坂の下から、ぶわっと風が吹き上げた。いっぱいになったかごが宙に浮いて、荷車の道に落ちた", holdMs:2500 },
@@ -15105,7 +15105,7 @@ const BEAT_QUEST_STORY_CH3 = Object.freeze({
       ],
       side: [
         { band:true, fxText:"坂の途中。こぼれた薬草のそばで、小さな両手がこちらを拝んでいる", holdMs:2000 },
-        { who:"kiki", e:"normal", t:"はい、こぼれた分は私たちが拾いまつ。坂の下に置きますね" },
+        { who:"kiki", e:"normal", t:"はい、こぼれた分は私たちが拾いまつ。坂の下に置きまつね" },
         { band:true, fxText:"{name}が積んだ薬草の山に、小さな手が、ひょいともう1枚載せた", holdMs:2000 },
         { who:"atsu", e:"happy", t:"なに、その最後の1枚だけでやりきったみたいなガッツポーズ笑" },
       ],
@@ -15177,7 +15177,7 @@ const BEAT_QUEST_STORY_CH3 = Object.freeze({
         { band:true, fxText:"小さな子は、引き換え券を白い荷札に重ねた。宛名がぴたりと合う。腰に鍵の束、手の中には光る鈴", holdMs:2500 },
         { who:"sorashido", e:"normal", t:"あの荷札、裏にも字がありますね。ワトソンくん、読めますか？" },
         { who:"watson", e:"normal", t:"「島じゅうの鈴の音を、ひとつに集めて持っておいで。引き換えに、この宝箱をきみに」" },
-        { who:"kiki", e:"troubled", t:"あの子が集めたんですね。それで、どの鈴も鳴らなくなって……" },
+        { who:"kiki", e:"troubled", t:"あの子が集めたんでつね。それで、どの鈴も鳴らなくなって……" },
         { who:"takt", e:"normal", t:"荷札の下に、黒い五本の線。……黒い楽団です。あの子に鈴を集めさせたのは、ムーの手下だったのですね" },
         { band:true, fxText:"白い荷札がひとりでに伸びた。パンドラの手の鈴を巻き取り、倉庫の奥へすべっていく", holdMs:2500 },
         { who:"mua", e:"surprise", t:"待って！ まだその子、箱開けてないよ！" },
@@ -15259,7 +15259,7 @@ const BEAT_QUEST_STORY_CH3 = Object.freeze({
         { who:"atsu", e:"normal", t:"中身、赤い箱で取ったやつ？" },
         { who:"mua", e:"happy", t:"あれはあたしがもらったやつだもん。あげないよ〜ｗ" },
         { band:true, fxText:"みゅあが大事にしまっておいた、ハートの薬草。{name}が畑で摘んだ1枚を、ふたりでそっと箱に入れた", holdMs:2500 },
-        { who:"kiki", e:"happy", t:"……茎を手前に、ですね♪" },
+        { who:"kiki", e:"happy", t:"……茎を手前に、でつね♪" },
         { who:"atsu", e:"normal", t:"なぁ、ここの宿って、枕の布、分けてもらえないかな？" },
         { who:"mua", e:"surprise", t:"枕？ え、パンドラ泊めるの？" },
         { who:"atsu", e:"happy", t:"違う違う笑 俺もさ、泊まってほしい人がひとりいるんだよね！" },
@@ -15414,7 +15414,7 @@ const BEAT_QUEST_STORY_CH4 = Object.freeze({
       start: [
         { band:true, bg:"<belcanto_yard・仮>", fxText:"桶が坂を転がり、踏ん張った見習い騎士の手に収まる。片手だけに大きな手袋。", holdMs:2500 },
         { who:"momosuke", e:"surprise", t:"ちょっと！ そこ、ももの訓練場なんだけど！？" },
-        { who:"kiki", e:"troubled", t:"お湯になってまつ。桶の持つとこ、触れますか。" },
+        { who:"kiki", e:"troubled", t:"お湯になってまつ。桶の持つとこ、触れまつか。" },
         { who:"mua", e:"happy", t:"桶ひとつで、全員びしょぬれにする訓練？" },
         { who:"mua", e:"happy", t:"ほら {name}、ももの分だけ大きい桶だよｗ" },
         { who:"momosuke", e:"troubled", t:"冷ましてるの！ 鐘つきの人が来なかったら、誰かが水かけるしかないぢゃ……ないでしょ！" },
@@ -15544,7 +15544,7 @@ const BEAT_QUEST_STORY_CH4 = Object.freeze({
       end: [
         { band:true, bg:"<belcanto_flue・仮>", frame:"game", frameLabel:"ビートクエスト", fxText:"煙の帯が谷へ向く。町の窓が一枚ずつ見えた。", holdMs:2500 },
         { who:"sorashido", e:"troubled", t:"風向きは変えられました。鐘を包んでる火だけ、そのままですねー。" },
-        { who:"kiki", e:"normal", t:"家の方への火は減りました。今なら鐘楼へ向かえます。" },
+        { who:"kiki", e:"normal", t:"家の方への火は減りました。今なら鐘楼へ向かえまつ。" },
         { who:"mua", e:"happy", t:"そこだけ頑固だね。でも、前より近づけるぢゃん♪" },
         { band:true, fxText:"排煙口の奥から、金属をかじる音がして消える。", holdMs:2500 },
       ],
@@ -15560,7 +15560,7 @@ const BEAT_QUEST_STORY_CH4 = Object.freeze({
         { band:true, fxText:"小さな子が、その日だけ迎えとすれ違った。小さな背中が門の陰でじっと待っていた。", holdMs:2500 },
         { who:"momosuke", e:"normal", t:"騎士の人が、鐘とは反対側から来たの。『待ってる子の場所が分かったら、鐘より先に来ていい』って。" },
         { who:"momosuke", e:"normal", t:"合わない方でも、手を握ったらちゃんとあったかかったよ。" },
-        { who:"kiki", e:"normal", t:"それで、いちばん先に坂を上っていたのですね。" },
+        { who:"kiki", e:"normal", t:"それで、いちばん先に坂を上っていたのでつね。" },
         { who:"mua", e:"normal", t:"ももは、迎えに来る方を待ってる人の顔、覚えてたんだね。" },
       ],
       map: [
@@ -15648,7 +15648,7 @@ const BEAT_QUEST_STORY_CH4 = Object.freeze({
         { band:true, bg:"<belcanto_gallery・仮>", fxText:"隊長が回廊の歯止めを踏む。見えていた夕日が、ほんの少しだけ登った。", holdMs:2500 },
         { who:"kiki", e:"normal", t:"そのままでは、今日は終わりません。止めましょう。" },
         { who:"momosuke", e:"troubled", t:"一人ずつ返してけばいいよ。まとめて渡さなくても。" },
-        { who:"kiki", e:"normal", t:"押さえの手を外してもらいましょう。{name}さん、お願いします。" },
+        { who:"kiki", e:"normal", t:"押さえの手を外してもらいましょう。{name}さん、お願いしまつ。" },
       ],
       end: [
         { band:true, bg:"<belcanto_gallery・仮>", frame:"game", frameLabel:"ビートクエスト", fxText:"歯止めが外れ、夕日が元へ下がる。隊長は垂れた旗を離して逃げた。", holdMs:2500 },
@@ -15944,7 +15944,7 @@ const BEAT_QUEST_STORY_CH5 = Object.freeze({
       start: [
         { band:true, bg:"<forest_inn・仮>", fxText:"きゅうこが宿の卓に小さな受け皿を置く。蓋の下から出たのは、紙がこすれる音だけ。", holdMs:2500 },
         { who:"kyuko", e:"troubled", t:"森の歌が聞けなくなった人に持って帰るつもりだったんだ。前は、窓開けるとすぐ聞こえたんだって。" },
-        { who:"kiki", e:"troubled", t:"せっかく訪ねてきたのに、いつも聞いていた歌が無いのですね。" },
+        { who:"kiki", e:"troubled", t:"せっかく訪ねてきたのに、いつも聞いていた歌が無いのでつね。" },
         { who:"kiki", e:"normal", t:"録って帰る前に、まず、ここを聞き直しましょう。" },
         { who:"npc_forest_inn", e:"normal", t:"窓の向こうから聞こえたら、顔を出す子がいたんです。" },
         { who:"kyuko", e:"troubled", t:"うん。俺、早く持って帰ろうとしすぎて、帰り道までなくしちゃった。" },
@@ -15961,7 +15961,7 @@ const BEAT_QUEST_STORY_CH5 = Object.freeze({
       boss: [
         { band:true, bg:"<forest_shelf・仮>", fxText:"葉棚のかぎ爪が、受け皿の布だけをさらって枝を上る。", holdMs:2500 },
         { who:"kyuko", e:"troubled", t:"布が無いと風の音が入りすぎる。ごめん、あれだけ取り返したい！" },
-        { who:"kiki", e:"normal", t:"風の中に入らず、下の枝からたぐり寄せます。少し待ってください。" },
+        { who:"kiki", e:"normal", t:"風の中に入らず、下の枝からたぐり寄せまつ。少し待ってください。" },
         { who:"mua", e:"troubled", t:"きゅうちゃん、手ぇ離していいよ。こっちでも持つ。" },
       ],
       end: [
@@ -16014,8 +16014,8 @@ const BEAT_QUEST_STORY_CH5 = Object.freeze({
       start: [
         { band:true, bg:"<forest_counter・仮>", fxText:"受取台には、葉が擦れ合った音の数だけ預かり証が積まれている。", holdMs:2500 },
         { who:"npc_minion_boss", e:"normal", t:"鳴る前でしたら、どれほどでも入ります。" },
-        { who:"kiki", e:"troubled", t:"預けた預かり証を探している人がいても、開けられないのですね。" },
-        { who:"kiki", e:"troubled", t:"鳴らないものを束にして、歌と言うのですか？" },
+        { who:"kiki", e:"troubled", t:"預けた預かり証を探している人がいても、開けられないのでつね。" },
+        { who:"kiki", e:"troubled", t:"鳴らないものを束にして、歌と言うのでつか？" },
         { who:"npc_minion_boss", e:"normal", t:"向こうへ送る前に開けたら、また葉から音が出ます。" },
         { who:"sorashido", e:"troubled", t:"預かり証に記録はあるのに、使った印は一個もないですねー。" },
         { who:"npc_mia", e:"normal", t:"音が出たら、ここで聞ける人もいるわ。それを止めるの？" },
@@ -16610,7 +16610,7 @@ const BEAT_QUEST_STORY_CH7 = Object.freeze({
         { who:"npc_thunder_inn", e:"normal", t:"上からの雷で、道の目印が全部ひっくり返ってしまったからね。" },
         { who:"atsu", e:"surprise", t:"町に着いてから道が変わると、荷物置いてきた所にも戻れないよね！" },
         { who:"npc_thunder_inn", e:"normal", t:"そうなんだ。昨日は薪一本運ぶのに、上りと下りを二度ずつだよ。" },
-        { who:"kiki", e:"normal", t:"この向きを、紙にも写しておきまつ。どちらも無くならなければ、帰れますから。" },
+        { who:"kiki", e:"normal", t:"この向きを、紙にも写しておきまつ。どちらも無くならなければ、帰れまつから。" },
         { who:"atsu", e:"normal", t:"俺、茶屋が開いてない時の帰り道も書いとくよ笑" },
         { who:"erubin", e:"normal", t:"宿まで来られれば、雨をよけて次を考えられるね。" },
         { who:"kiki", e:"normal", t:"その曲がり角は大きめに描いておきましょう。急いでいる人にも見えまつ。" },
@@ -17304,9 +17304,9 @@ const BEAT_QUEST_STORY_CH9 = Object.freeze({
       start: [
         { band:true, fxText:"モノリスは刻まれた譜面の最後を読み、門の前で座った。石の間から白い霧があふれる。", holdMs:2500, bg:"<mist_gate・仮>" },
         { who:"npc_clockkeeper", e:"normal", t:"そこから先は、歌で眠っていた場所。時計の音も、少し遠くなるだろう。" },
-        { who:"kiki", e:"normal", t:"足音は、ちゃんと聞こえまつ。{name}さん、順に入りますね。" },
+        { who:"kiki", e:"normal", t:"足音は、ちゃんと聞こえまつ。{name}さん、順に入りまつね。" },
         { who:"mua", e:"normal", t:"花、折らないで。そこ、石の間から出てる。" },
-        { who:"kiki", e:"normal", t:"踏むのは平らな石だけにしましょう。花のある方は、手で示しますね。" },
+        { who:"kiki", e:"normal", t:"踏むのは平らな石だけにしましょう。花のある方は、手で示しまつね。" },
         { who:"takt", e:"normal", t:"足元だけ照らします。光が目に入ったら、わたくしに教えてください。" },
         { who:"mua", e:"happy", t:"おお、花のとこだけ避けられるぢゃん✨" },
         { who:"kiki", e:"happy", t:"では前を見て。下りるのは、私の足が着いてからでつ。" },
@@ -17377,7 +17377,7 @@ const BEAT_QUEST_STORY_CH9 = Object.freeze({
         { who:"atsu", e:"normal", t:"あ、悪い。三本のあと、一回書かせて？" },
         { who:"npc_mist_spirit", e:"normal", t:"三本です。できたら、いちばん短いのを真ん中に。" },
         { who:"atsu", e:"surprise", t:"「三本」だけで一行使っちゃだめだったね笑" },
-        { who:"kiki", e:"normal", t:"花から始めましょう。置く向きは、一緒に確かめてよいですか？" },
+        { who:"kiki", e:"normal", t:"花から始めましょう。置く向きは、一緒に確かめてよいでつか？" },
         { who:"mua", e:"normal", t:"待ってる人のこと、よく覚えてるんだね。" },
         { who:"npc_mist_spirit", e:"normal", t:"渡す相手が、短い茎も捨てずに取っておく人だったものですから。" },
         { who:"mua", e:"happy", t:"じゃあ、短いのもちゃんと真ん中ね。覚えた♪" },
@@ -17550,7 +17550,7 @@ const BEAT_QUEST_STORY_CH9 = Object.freeze({
         { who:"npc_minion_boss", e:"normal", t:"受取人の名前を聞いていません。後から来た歌も、みんな同じように包むように、と。" },
         { who:"erubin", e:"normal", t:"包み方がやさしくても、聞きたい人に戻ってないんだよね。" },
         { who:"npc_minion_boss", e:"normal", t:"取り違えないようにしてあるんです。古い荷札から順に持って行きます。" },
-        { who:"kiki", e:"normal", t:"順番は分かりました。では、どなたが返しに来るのですか？" },
+        { who:"kiki", e:"normal", t:"順番は分かりました。では、どなたが返しに来るのでつか？" },
         { who:"npc_minion_boss", e:"normal", t:"返す方の話は聞いていません。頼まれたのは、先へ送ることだけです。" },
         { who:"mua", e:"troubled", t:"そっか。先に取りに来た人のことしか、書いてないんだ。" },
         { who:"erubin", e:"normal", t:"古い順なのは、ここまで届いた順だよね。受け取る順じゃないよ。" },
@@ -17561,7 +17561,7 @@ const BEAT_QUEST_STORY_CH9 = Object.freeze({
       side: [
         { band:true, fxText:"眠れない人を近い灯籠まで送る。名前を呼ばず、灯りの数が減ったら戻ってきていいと伝える。", holdMs:2500 },
         { who:"erubin", e:"normal", t:"いいね。戻ってきていい場所がある方が、先の灯まで歩けるからね。" },
-        { who:"kiki", e:"normal", t:"足音で呼ばずにすむよう、こちらが見えれば手を上げますね。" },
+        { who:"kiki", e:"normal", t:"足音で呼ばずにすむよう、こちらが見えれば手を上げまつね。" },
       ],
       boss: [
         { band:true, fxText:"隊長は古い荷札を台の溝へ押し込み、歌を送ろうとする。", holdMs:2500, bg:"<mist_stand・仮>" },
@@ -17727,7 +17727,7 @@ const BEAT_QUEST_STORY_CH10 = Object.freeze({
       ],
       side: [
         { band:true, fxText:"余った油を回廊の手前へ届ける。新しい火を増やすのでなく、いまある明かりを持たせる。", holdMs:2500 },
-        { who:"kiki", e:"normal", t:"油はここでよいですか？　戻るときに、足で倒さない位置にしまつ。" },
+        { who:"kiki", e:"normal", t:"油はここでよいでつか？　戻るときに、足で倒さない位置にしまつ。" },
         { who:"npc_night_keeper", e:"normal", t:"助かります。そこなら、暗いままでも手が届きます。" },
       ],
       boss: [
@@ -17897,7 +17897,7 @@ const BEAT_QUEST_STORY_CH10 = Object.freeze({
         { who:"ichika_bq", e:"normal", t:"同じ声を二度聞くのではなくて、相手の声を待つための印だったのでしょうね。" },
         { band:true, bg:"bq0_mua_room", fxText:"みゅあは、あの朝を思い出した。「むー♪」と父の鼻歌が近づく。布団にもぐって、「もう起きてるかな？」を待っていた。", holdMs:3900 },
         { who:"mua", e:"normal", t:"そっか。重なるところも、返事までの間も、二人で決めるんだ。", bg:"<night_frame・仮>" },
-        { who:"kiki", e:"normal", t:"ここでは、音を増やさずに見ておきましょう。まだ残っている印ですから。" },
+        { who:"kiki", e:"normal", t:"ここでは、音を増やさずに見ておきましょう。まだ残っている印でつから。" },
       ],
       map: [
         { who:"takt", e:"normal", floor:"7階", t:"高窓の奥にある昔の演奏の棚へ。" },
@@ -17926,7 +17926,7 @@ const BEAT_QUEST_STORY_CH10 = Object.freeze({
       start: [
         { band:true, fxText:"壁に、黒い楽団の団長が押す印。下っぱの名札には、名前を書かない約束の線だけが入る。", holdMs:2500, bg:"<night_platform・仮>" },
         { who:"npc_minion_boss", e:"normal", t:"第三の四天王には、聞かれなければ昔のことを言わないように、と。" },
-        { who:"kiki", e:"normal", t:"それは誰に言われたのですか？" },
+        { who:"kiki", e:"normal", t:"それは誰に言われたのでつか？" },
         { who:"npc_minion_boss", e:"normal", t:"誰が来ても、先に尋ねられるまでは答えない、という決まりです。" },
         { who:"npc_minion_boss", e:"normal", t:"団長ご本人です。だから、先にここでお引き取りを。" },
         { who:"npc_clockkeeper", e:"normal", t:"印があるなら、話した人が分かる所まで進める。" },
@@ -18067,7 +18067,7 @@ const BEAT_QUEST_STORY_CH11 = Object.freeze({
         { who:"atsu", e:"happy", t:"帰る道にも目印つけよ！ 先の道だけじゃなくて！" },
         { who:"atsu", e:"troubled", t:"あ、裏返すと同じ矢印になっちゃう。字で書いとくか！" },
         { who:"takt", e:"normal", t:"それなら、地図の表と裏の両方を見ましょう。" },
-        { who:"kiki", e:"normal", t:"登る前に「宿」と書きまつ。向きが変わっても、字なら読めますから。" },
+        { who:"kiki", e:"normal", t:"登る前に「宿」と書きまつ。向きが変わっても、字なら読めまつから。" },
       ],
       map: [
         { who:"takt", e:"normal", floor:"1階", t:"デュラハンの地図を見て、塔の最初の足場へ。" },
@@ -18404,7 +18404,7 @@ const BEAT_QUEST_STORY_CH11 = Object.freeze({
     { who:"atsu", e:"surprise", t:"あれ、今度は音外さなかったね！" },
     { who:"momosuke", e:"happy", t:"あつが歌いきったとこ、もも、ちゃんと聞いたよ。" },
     { who:"atsu", e:"happy", t:"もう一回は、帰ってからね。いま歌うと飛びそう笑" },
-    { who:"kiki", e:"normal", t:"白いところは、画面の中でもまだそのままです。" },
+    { who:"kiki", e:"normal", t:"白いところは、画面の中でもまだそのままでつ。" },
     { who:"takt", e:"normal", t:"まだ書いていない所を、音が通れるようにします。" },
     { who:"mua", e:"normal", t:"{name}、次、最後かも。ちゃんと最後まで聞こう。" },
     { who:"momosuke", e:"normal", t:"うん。最後の文字が出ても、ちょっと待ってよう。" },
@@ -18419,7 +18419,7 @@ const BEAT_QUEST_STORY_CH12 = Object.freeze({
   chapter: 12, title: "天空の舞台",
   out0: [
     { band:true, fxText:"最後の追加ディスクが、差出人のない白い封筒で届く。何も印刷されていない面に、光を当てると鐘の傷が一つ浮く。", holdMs:2500, bg:"monhero_plaza", bgm:"default", frame:"none" },
-    { who:"kiki", e:"normal", t:"ここまでの記録は閉じておきます。最後は見ながら書かないでおきたいでつ。" },
+    { who:"kiki", e:"normal", t:"ここまでの記録は閉じておきまつ。最後は見ながら書かないでおきたいでつ。" },
     { who:"kiki", e:"troubled", t:"いつもなら、次に何をするか書いてから閉じるんでつけどね。" },
     { who:"momosuke", e:"happy", t:"ももも、途中でメニュー開かないでおく。" },
     { who:"momosuke", e:"happy", t:"終わってから一緒に書こ。ももも聞いてるから。" },
@@ -18523,7 +18523,7 @@ const BEAT_QUEST_STORY_CH12 = Object.freeze({
       end: [
         { band:true, fxText:"窓が開き、遠い家の明かりが一つ消えてまた点いた。", holdMs:2500, bg:"<sky_window・仮>", frame:"game", frameLabel:"ビートクエスト" },
         { who:"mua", e:"troubled", t:"まだ、誰か起きてるね。あたしも、朝までもうちょっとだけ起きてる。" },
-        { who:"kiki", e:"normal", t:"廊下の明かりは消さずにおきます。ひとりで待たなくていいでつ。" },
+        { who:"kiki", e:"normal", t:"廊下の明かりは消さずにおきまつ。ひとりで待たなくていいでつ。" },
         { who:"mua", e:"normal", t:"うん。暗くなったら、こっち呼んでね。" },
       ],
     },
@@ -19416,7 +19416,7 @@ const ASSISTANT_TUTORIAL_SETS = {
     { e:'happy',   t:'{name}、あらためてよろしくお願いしまつ。さっそく村を案内しまつね♪', title:'あらためて、よろしく' },
     { e:'normal',  t:'目標はWAVE10のラスボス「ムー」を倒すこと。カードで戦っていきまつ。', title:'このゲームの目的', help:'basics/goal' },
     { e:'normal',  t:'ここがHOMEでつ。建物をタップすると、いろんなことができまつよ。', title:'HOMEのこと', help:'home/roster' },
-    { e:'wink',    t:'神殿では合体・転生・寄付ができまつ。育成の土台になる場所ですね。', title:'神殿', help:'masu/fusion', spot:'temple' },
+    { e:'wink',    t:'神殿では合体・転生・寄付ができまつ。育成の土台になる場所でつね。', title:'神殿', help:'masu/fusion', spot:'temple' },
     { e:'excited', t:'バトルで活躍したモンスターは「マスモン」として登録できまつ。育つほど強くなりまつよ♪', title:'勇者モンを育てる', help:'masu/masumon', spot:'management' },
     { e:'happy',   t:'バトルは勇者モンを選んで、カードで戦いまつ。距離がとても大事でつ。', title:'バトル', help:'battle/distance', spot:'battle' },
     { e:'normal',  t:'ランキングは「バトル」の中。モード切替のすぐ下のボタンから見られまつ。', title:'ランキングはバトルの中', help:'basics/ranking', spot:'battle' },
@@ -19537,15 +19537,15 @@ const ASSISTANT_RHYTHM_TUTORIAL = [
 // 助手ごとの言い回し。骨組み(spot・help・順番)は変えない。
 const ASSISTANT_RHYTHM_TUTORIAL_SETS = {
   kiki: [
-    { e:'excited', t:'{name}、ここが「モンヒロビート」でつ！ 曲に合わせてノーツを取る音ゲーですね♪', title:'モンヒロビートへようこそ', help:'rhythm/rhythm-mode' },
+    { e:'excited', t:'{name}、ここが「モンヒロビート」でつ！ 曲に合わせてノーツを取る音ゲーでつね♪', title:'モンヒロビートへようこそ', help:'rhythm/rhythm-mode' },
     { e:'normal',  t:'いまは体験版で、公開している曲をEASY〜MASTERで遊べまつ。譜面は調整中なので、これから変わることもありまつ。', title:'いまは体験版でつ', help:'rhythm/rhythm-demo-song' },
     { e:'normal',  t:'まずは曲えらび。ここに並んでいるのが、いま遊べる曲でつ。', title:'曲をえらぶ', spot:'songList', help:'rhythm/rhythm-demo-song' },
-    { e:'happy',   t:'曲の左の数字は「楽曲Lv.」でつ。大きいほど難しい譜面ということですね。', title:'楽曲Lv.', spot:'songLevel' },
+    { e:'happy',   t:'曲の左の数字は「楽曲Lv.」でつ。大きいほど難しい譜面ということでつね。', title:'楽曲Lv.', spot:'songLevel' },
     { e:'normal',  t:'曲名の下のひし形は、その難易度をどこまで達成したかの印でつ。クリア→フルコンボ→オールエクセレント→オールマーベラスの順に、どんどん派手になりまつ♪', title:'ひし形は達成の印', spot:'achievement' },
     { e:'normal',  t:'曲をえらんだら、下(横画面なら右)で難易度をえらんでほしいでつ。', title:'難易度をえらぶ', spot:'difficulty' },
     { e:'surprise', t:'EXPERTとMASTERは最初は鍵つきでつ。その曲のHARDをクリアすると、2つとも挑めまつ。', title:'EXPERT以上は解放式', spot:'difficulty', help:'rhythm/rhythm-unlock' },
     { e:'normal',  t:'ノーツは4種類。TAPは押す、HOLDは押さえ続ける、FLICKは払う、SLIDEはなぞる、でつ。', title:'ノーツは4種類', help:'rhythm/rhythm-note-types' },
-    { e:'happy',   t:'タイミングが合うほど良い判定になりまつ。MARVELOUS→EXCELLENT→GREAT→GOOD→BADの順ですね。', title:'判定は5段階', help:'rhythm/rhythm-judgment' },
+    { e:'happy',   t:'タイミングが合うほど良い判定になりまつ。MARVELOUS→EXCELLENT→GREAT→GOOD→BADの順でつね。', title:'判定は5段階', help:'rhythm/rhythm-judgment' },
     { e:'excited', t:'続けて取るとコンボがのびて、全部つなぐと「フルコンボ」でつ！ さらに上の称号もありまつよ♪', title:'コンボをつなごう', help:'rhythm/rhythm-notes-and-effects' },
     { e:'normal',  t:'モードえらびの「マスモン設定」でえらんだモンスターは、曲の途中で「モンスターノーツ」になって流れてきまつ。取ると血統ごとの力が働きまつ。', title:'マスモンも一緒に', help:'rhythm/rhythm-monster-note-display' },
     { e:'happy',   t:'ノーツの速さや音量、判定のタイミング補正はオプションで変えられまつ。合わないと感じたらこちらへ。', title:'オプション', spot:'options', help:'rhythm/rhythm-options' },
@@ -20528,7 +20528,7 @@ const ASSISTANT_PEER_TALKS = Object.freeze([
   { id:'kiki-mua-2', pair:['kiki', 'mua'], lv:1, scene:'market', lines:[
     { who:'kiki', e:'normal', t:'{c}、マーケットに新しいものが並んでますよ' },
     { who:'mua', e:'excited', t:'えっ見る見る！ あたし全部ほしくなっちゃうかも！' },
-    { who:'kiki', e:'wink', t:'ほどほどに、ですよ？ …私もちょっと見たいですけど♪' },
+    { who:'kiki', e:'wink', t:'ほどほどに、でつよ？ …私もちょっと見たいでつけど♪' },
   ] },
   { id:'kiki-mua-3', pair:['kiki', 'mua'], lv:2, scene:'any', lines:[
     { who:'mua', e:'troubled', t:'{c}ってさ、おとなしいのにバトルだと急にガンガンいくよね' },
@@ -20539,9 +20539,9 @@ const ASSISTANT_PEER_TALKS = Object.freeze([
     { who:'mua', e:'happy', t:'ねぇ{c}、最初に会ったころ覚えてる？' },
     { who:'kiki', e:'normal', t:'はい。{c}が元気すぎて、ちょっと圧倒されました' },
     { who:'mua', e:'wink', t:'えー、今は？' },
-    { who:'kiki', e:'happy', t:'今は、その元気に助けられてまつ。ほんとですよ♪' },
+    { who:'kiki', e:'happy', t:'今は、その元気に助けられてまつ。ほんとでつよ♪' },
     { who:'mua', e:'excited', t:'…もー！ そういうのずるいぢゃん！ これからもずっと一緒に遊ぼうね！' },
-    { who:'kiki', e:'happy', t:'はい♪ もちろんです' },
+    { who:'kiki', e:'happy', t:'はい♪ もちろんでつ' },
   ] },
   { id:'momosuke-mua-1', pair:['momosuke', 'mua'], lv:1, scene:'any', lines:[
     { who:'momosuke', e:'excited', t:'{c}！ 見て見て、メタルナーがピカピカなの！！' },
@@ -20683,7 +20683,7 @@ const ASSISTANT_PEER_TALKS = Object.freeze([
   ] },
   { id:'kiki-momosuke-1', pair:['kiki', 'momosuke'], lv:1, scene:'any', lines:[
     { who:'momosuke', e:'excited', t:'{c}！ 今日のお洋服かわいいね！！' },
-    { who:'kiki', e:'happy', t:'ありがとうございます♪ {c}もとってもすてきですよ' },
+    { who:'kiki', e:'happy', t:'ありがとうございまつ♪ {c}もとってもすてきでつよ' },
     { who:'momosuke', e:'wink', t:'えへ、知ってる〜w' },
   ] },
   { id:'kiki-momosuke-2', pair:['kiki', 'momosuke'], lv:1, scene:'masu', lines:[
@@ -20693,25 +20693,25 @@ const ASSISTANT_PEER_TALKS = Object.freeze([
   ] },
   { id:'kiki-momosuke-3', pair:['kiki', 'momosuke'], lv:2, scene:'any', lines:[
     { who:'momosuke', e:'wink', t:'{c}ってさ、怒ったら一番こわいタイプでしょw' },
-    { who:'kiki', e:'happy', t:'ふふ、試してみますか？' },
+    { who:'kiki', e:'happy', t:'ふふ、試してみまつか？' },
     { who:'momosuke', e:'crying', t:'ごめんなさい！！ 冗談です！！' },
   ] },
   { id:'kiki-momosuke-sp', pair:['kiki', 'momosuke'], lv:5, scene:'home', special:true, lines:[
-    { who:'kiki', e:'normal', t:'{c}、少しいいですか' },
+    { who:'kiki', e:'normal', t:'{c}、少しいいでつか' },
     { who:'momosuke', e:'surprise', t:'なになに？ {c}があらたまってる！' },
-    { who:'kiki', e:'happy', t:'私、口数が少ないので、{c}がいつもにぎやかにしてくれて、うれしいんです' },
+    { who:'kiki', e:'happy', t:'私、口数が少ないので、{c}がいつもにぎやかにしてくれて、うれしいんでつ' },
     { who:'momosuke', e:'crying', t:'ちょ、{c}…それはずるいって！！' },
     { who:'kiki', e:'wink', t:'これからも、たくさん話しかけてくださいね♪' },
     { who:'momosuke', e:'excited', t:'もちろん！！ ずっとしゃべりかけるからね！！' },
   ] },
   { id:'dra-kiki-1', pair:['dra', 'kiki'], lv:1, scene:'any', lines:[
     { who:'dra', e:'happy', t:'{c}、今日のコーデもきまってるな' },
-    { who:'kiki', e:'wink', t:'ありがとうございます、{c}。今日の靴下はしましまでつ♪' },
+    { who:'kiki', e:'wink', t:'ありがとうございまつ、{c}。今日の靴下はしましまでつ♪' },
     { who:'dra', e:'happy', t:'おしゃれだな、くさ' },
   ] },
   { id:'dra-kiki-2', pair:['dra', 'kiki'], lv:1, scene:'masu', lines:[
     { who:'dra', e:'normal', t:'{c}、守りも少しは上げたほうがいいんじゃないか？' },
-    { who:'kiki', e:'happy', t:'{c}、倒される前に倒せば守りはいらないんですよ♪' },
+    { who:'kiki', e:'happy', t:'{c}、倒される前に倒せば守りはいらないんでつよ♪' },
     { who:'dra', e:'surprise', t:'物静かに言うことじゃないんだよなぁ、くさ' },
   ] },
   { id:'dra-kiki-3', pair:['dra', 'kiki'], lv:2, scene:'any', lines:[
@@ -20720,11 +20720,11 @@ const ASSISTANT_PEER_TALKS = Object.freeze([
     { who:'dra', e:'crying', t:'えへへ…ギャグのせいだったか' },
   ] },
   { id:'dra-kiki-sp', pair:['dra', 'kiki'], lv:5, scene:'home', special:true, lines:[
-    { who:'kiki', e:'normal', t:'{c}、前から言おうと思ってたんです' },
+    { who:'kiki', e:'normal', t:'{c}、前から言おうと思ってたんでつ' },
     { who:'dra', e:'surprise', t:'お、おう？ なんだよ改まって' },
-    { who:'kiki', e:'happy', t:'{c}の説明、とっても分かりやすいです。冗談が多いのは…まあ、半分くらい好きです♪' },
+    { who:'kiki', e:'happy', t:'{c}の説明、とっても分かりやすいでつ。冗談が多いのは…まあ、半分くらい好きでつ♪' },
     { who:'dra', e:'happy', t:'半分かよ！ でも、うれしいわ' },
-    { who:'kiki', e:'wink', t:'これからも頼りにしてますね' },
+    { who:'kiki', e:'wink', t:'これからも頼りにしてまつね' },
     { who:'dra', e:'excited', t:'まかせとけ、{c}！ えへへ' },
   ] },
   { id:'atsu-kiki-1', pair:['atsu', 'kiki'], lv:1, scene:'any', lines:[
@@ -20739,14 +20739,14 @@ const ASSISTANT_PEER_TALKS = Object.freeze([
   ] },
   { id:'atsu-kiki-3', pair:['atsu', 'kiki'], lv:2, scene:'any', lines:[
     { who:'atsu', e:'wink', t:'{c}、さっきの勝ち方、えげつなかったね笑' },
-    { who:'kiki', e:'happy', t:'ほめ言葉として受け取っておきますね♪' },
+    { who:'kiki', e:'happy', t:'ほめ言葉として受け取っておきまつね♪' },
     { who:'atsu', e:'happy', t:'ほめてるほめてる。こわいけど笑' },
   ] },
   { id:'atsu-kiki-sp', pair:['atsu', 'kiki'], lv:5, scene:'home', special:true, lines:[
     { who:'atsu', e:'normal', t:'{c}ってさ、静かなのに、いざってときは絶対引かないよね笑' },
-    { who:'kiki', e:'surprise', t:'そう見えますか？' },
+    { who:'kiki', e:'surprise', t:'そう見えまつか？' },
     { who:'atsu', e:'happy', t:'見える。あの強さ、俺けっこう尊敬してるんだよ！' },
-    { who:'kiki', e:'happy', t:'{c}にそう言ってもらえると、うれしいです♪' },
+    { who:'kiki', e:'happy', t:'{c}にそう言ってもらえると、うれしいでつ♪' },
     { who:'atsu', e:'wink', t:'これからも頼りにしてるわ、{c}笑' },
     { who:'kiki', e:'wink', t:'はい。いつでもちから全開でいきまつ' },
   ] },
@@ -20756,17 +20756,17 @@ const ASSISTANT_PEER_TALKS = Object.freeze([
     { who:'kyuko', e:'happy', t:'だよねぇ笑 聞く前から分かってた' },
   ] },
   { id:'kiki-kyuko-2', pair:['kiki', 'kyuko'], lv:1, scene:'market', lines:[
-    { who:'kiki', e:'normal', t:'{c}は、いつもどうやって節約してるんですか？' },
+    { who:'kiki', e:'normal', t:'{c}は、いつもどうやって節約してるんでつか？' },
     { who:'kyuko', e:'wink', t:'使う日を決めてるだけだよぉ。イベントのときにまとめて使うの笑' },
     { who:'kiki', e:'surprise', t:'なるほど…さすがでつ' },
   ] },
   { id:'kiki-kyuko-3', pair:['kiki', 'kyuko'], lv:2, scene:'any', lines:[
     { who:'kyuko', e:'troubled', t:'{c}、ぐぬぬぬ…また負けた' },
-    { who:'kiki', e:'happy', t:'{c}、もう一回やりましょう。次は私がちから全開で手伝いますよ♪' },
+    { who:'kiki', e:'happy', t:'{c}、もう一回やりましょう。次は私がちから全開で手伝いまつよ♪' },
     { who:'kyuko', e:'happy', t:'ありがとん笑 心強いよぉ' },
   ] },
   { id:'kiki-kyuko-sp', pair:['kiki', 'kyuko'], lv:5, scene:'home', special:true, lines:[
-    { who:'kiki', e:'normal', t:'{c}、いつも落ち着いてて、すごいなって思ってるんです' },
+    { who:'kiki', e:'normal', t:'{c}、いつも落ち着いてて、すごいなって思ってるんでつ' },
     { who:'kyuko', e:'surprise', t:'えっ、{c}がそれ言う？ 俺からしたら{c}のほうが落ち着いてるよぉ' },
     { who:'kiki', e:'happy', t:'私は話すのがゆっくりなだけでつ' },
     { who:'kyuko', e:'happy', t:'笑 でも、{c}といると安心するのはほんと' },
@@ -20779,42 +20779,42 @@ const ASSISTANT_PEER_TALKS = Object.freeze([
     { who:'sorashido', e:'surprise', t:'でーじ強かったです！ 理にかなってたんですね笑' },
   ] },
   { id:'kiki-sorashido-2', pair:['kiki', 'sorashido'], lv:1, scene:'masu', lines:[
-    { who:'kiki', e:'normal', t:'{c}、このマスモンの伸び方、表にできますか？' },
+    { who:'kiki', e:'normal', t:'{c}、このマスモンの伸び方、表にできまつか？' },
     { who:'sorashido', e:'happy', t:'任せてください！ 5分で作ります笑' },
     { who:'kiki', e:'wink', t:'助かりまつ♪' },
   ] },
   { id:'kiki-sorashido-3', pair:['kiki', 'sorashido'], lv:2, scene:'any', lines:[
     { who:'sorashido', e:'crying', t:'{c}、自分の計算、また外れました・・・' },
-    { who:'kiki', e:'happy', t:'{c}、外れても、ちからで押し切ればいいんですよ♪' },
+    { who:'kiki', e:'happy', t:'{c}、外れても、ちからで押し切ればいいんでつよ♪' },
     { who:'sorashido', e:'surprise', t:'計算の意味・・・！ でも元気出ました笑' },
   ] },
   { id:'kiki-sorashido-sp', pair:['kiki', 'sorashido'], lv:5, scene:'home', special:true, lines:[
     { who:'sorashido', e:'normal', t:'{c}、自分が作った表、いつもちゃんと読んでくれてありがとうございます' },
     { who:'kiki', e:'happy', t:'{c}の表、とっても分かりやすいので' },
     { who:'sorashido', e:'happy', t:'そう言ってもらえると、作ったかいがあるんですよ笑' },
-    { who:'kiki', e:'wink', t:'これからも、新しい表を楽しみにしてますね♪' },
+    { who:'kiki', e:'wink', t:'これからも、新しい表を楽しみにしてまつね♪' },
     { who:'sorashido', e:'excited', t:'やる気出ました・・・！ ちばりよー、自分！' },
   ] },
   { id:'erubin-kiki-1', pair:['erubin', 'kiki'], lv:1, scene:'any', lines:[
     { who:'erubin', e:'normal', t:'{c}、お茶をいれたんだけど、飲むかな？' },
-    { who:'kiki', e:'happy', t:'ありがとうございます、{c}。いただきまつ♪' },
+    { who:'kiki', e:'happy', t:'ありがとうございまつ、{c}。いただきまつ♪' },
     { who:'erubin', e:'happy', t:'熱いから気をつけてね' },
   ] },
   { id:'erubin-kiki-2', pair:['erubin', 'kiki'], lv:1, scene:'card', lines:[
-    { who:'kiki', e:'troubled', t:'{c}、カードの組み方、私も覚えたいです' },
+    { who:'kiki', e:'troubled', t:'{c}、カードの組み方、私も覚えたいでつ' },
     { who:'erubin', e:'happy', t:'いいよ。{c}なら、攻撃のカードを多めにしたいよね' },
-    { who:'kiki', e:'surprise', t:'どうして分かったんですか？' },
+    { who:'kiki', e:'surprise', t:'どうして分かったんでつか？' },
   ] },
   { id:'erubin-kiki-3', pair:['erubin', 'kiki'], lv:2, scene:'any', lines:[
-    { who:'kiki', e:'wink', t:'{c}、今日はどちらの服なんですか？' },
+    { who:'kiki', e:'wink', t:'{c}、今日はどちらの服なんでつか？' },
     { who:'erubin', e:'troubled', t:'どっちでもいいんだけど…みんなが石油王の服をすすめてくるんだよね笑' },
-    { who:'kiki', e:'happy', t:'似合ってるからですよ♪' },
+    { who:'kiki', e:'happy', t:'似合ってるからでつよ♪' },
   ] },
   { id:'erubin-kiki-sp', pair:['erubin', 'kiki'], lv:5, scene:'home', special:true, lines:[
     { who:'erubin', e:'normal', t:'{c}、いつも静かに見ててくれるよね' },
     { who:'kiki', e:'surprise', t:'気づいてましたか？' },
     { who:'erubin', e:'happy', t:'うん。俺もみんなを見守るのが好きだから、なんだか仲間ができたみたいでうれしいんだよね' },
-    { who:'kiki', e:'happy', t:'では、二人で見守り係ですね♪' },
+    { who:'kiki', e:'happy', t:'では、二人で見守り係でつね♪' },
     { who:'erubin', e:'wink', t:'そういうことです笑 これからもよろしくね、{c}' },
     { who:'kiki', e:'happy', t:'はい、こちらこそでつ' },
   ] },
@@ -21161,7 +21161,7 @@ const ASSISTANT_PEER_TALKS = Object.freeze([
     { who:'erubin', e:'happy', t:'うん、楽しみにしてるね' },
   ] },
   { id:'kiki-mua-4', pair:['kiki', 'mua'], lv:4, scene:'any', lines:[
-    { who:'kiki', e:'wink', t:'{c}、今日もあれ、やりますか？' },
+    { who:'kiki', e:'wink', t:'{c}、今日もあれ、やりまつか？' },
     { who:'mua', e:'excited', t:'やるやる！ せーの、' },
     { who:'kiki', e:'happy', t:'「全力でいこう♪」…ふふ、ぴったりでつ' },
   ] },
@@ -21217,7 +21217,7 @@ const ASSISTANT_PEER_TALKS = Object.freeze([
   ] },
   { id:'kiki-sorashido-4', pair:['kiki', 'sorashido'], lv:4, scene:'any', lines:[
     { who:'sorashido', e:'excited', t:'{c}、新しい表、まっさきに見せに来ました・・・！' },
-    { who:'kiki', e:'happy', t:'うれしいです。{c}の表、楽しみにしてました♪' },
+    { who:'kiki', e:'happy', t:'うれしいでつ。{c}の表、楽しみにしてました♪' },
     { who:'sorashido', e:'happy', t:'そう言われると、また作りたくなりますね笑' },
   ] },
   { id:'erubin-kiki-4', pair:['erubin', 'kiki'], lv:4, scene:'any', lines:[
@@ -21303,14 +21303,14 @@ const ASSISTANT_PEER_TALKS = Object.freeze([
   { id:'kiki-mua-c1', pair:['kiki', 'mua'], lv:1, scene:'any', lines:[
     { who:'mua', e:'happy', t:'{c}、今日のおやつ、いちごタルトとチョコケーキどっちにする？' },
     { who:'kiki', e:'troubled', t:'迷いまつね…' },
-    { who:'kiki', e:'normal', t:'{name}は、どっちがいいと思いますか？' },
+    { who:'kiki', e:'normal', t:'{name}は、どっちがいいと思いまつか？' },
   ], choice:[
     { label:'いちごタルト', reply:[
       { who:'mua', e:'excited', t:'でしょ！ やっぱいちごぢゃん♪' },
       { who:'kiki', e:'happy', t:'では、いちごにしましょう♪' },
     ] },
     { label:'チョコケーキ', reply:[
-      { who:'kiki', e:'happy', t:'チョコですね。私の勝ちでつ♪' },
+      { who:'kiki', e:'happy', t:'チョコでつね。私の勝ちでつ♪' },
       { who:'mua', e:'troubled', t:'えー！ …でもチョコもおいしいからいっか！' },
     ] },
     { label:'両方食べる', reply:[
@@ -21428,11 +21428,11 @@ const ASSISTANT_PEER_TALKS = Object.freeze([
   ] },
   { id:'kiki-momosuke-c1', pair:['kiki', 'momosuke'], lv:1, scene:'any', lines:[
     { who:'momosuke', e:'excited', t:'{c}！ マスモンの育て方で勝負しよ！！' },
-    { who:'kiki', e:'happy', t:'いいですよ。私はもちろん、ちから全振りでつ♪' },
+    { who:'kiki', e:'happy', t:'いいでつよ。私はもちろん、ちから全振りでつ♪' },
     { who:'momosuke', e:'wink', t:'{name}はどっちの育て方が好き！？' },
   ], choice:[
     { label:'ちから全振り', reply:[
-      { who:'kiki', e:'happy', t:'ありがとうございます♪ 倒される前に倒しましょう' },
+      { who:'kiki', e:'happy', t:'ありがとうございまつ♪ 倒される前に倒しましょう' },
       { who:'momosuke', e:'surprise', t:'えー！ ももの負け！？' },
     ] },
     { label:'バランスよく', reply:[
@@ -21440,17 +21440,17 @@ const ASSISTANT_PEER_TALKS = Object.freeze([
       { who:'kiki', e:'troubled', t:'むむ…守りも大事なんでつね' },
     ] },
     { label:'どっちも試す', reply:[
-      { who:'kiki', e:'wink', t:'欲張りさんですね♪' },
+      { who:'kiki', e:'wink', t:'欲張りさんでつね♪' },
       { who:'momosuke', e:'happy', t:'じゃあ2体育てよ！！' },
     ] },
   ] },
   { id:'dra-kiki-c1', pair:['dra', 'kiki'], lv:1, scene:'any', lines:[
     { who:'dra', e:'normal', t:'{c}、守りも少しは上げたほうがいいって' },
-    { who:'kiki', e:'happy', t:'{c}、倒される前に倒せばいいんですよ♪' },
+    { who:'kiki', e:'happy', t:'{c}、倒される前に倒せばいいんでつよ♪' },
     { who:'dra', e:'troubled', t:'{name}、どっちが正しいと思う？' },
   ], choice:[
     { label:'攻撃が大事', reply:[
-      { who:'kiki', e:'wink', t:'ほら、{name}もそう言ってます♪' },
+      { who:'kiki', e:'wink', t:'ほら、{name}もそう言ってまつ♪' },
       { who:'dra', e:'crying', t:'おでの負けかよ〜' },
     ] },
     { label:'守りが大事', reply:[
@@ -21473,7 +21473,7 @@ const ASSISTANT_PEER_TALKS = Object.freeze([
     ] },
     { label:'あつが先', reply:[
       { who:'atsu', e:'wink', t:'了解。道は作っとくね笑' },
-      { who:'kiki', e:'happy', t:'頼もしいです♪' },
+      { who:'kiki', e:'happy', t:'頼もしいでつ♪' },
     ] },
     { label:'ふたり同時', reply:[
       { who:'atsu', e:'surprise', t:'同時！？ それ最強じゃん笑' },
@@ -21491,7 +21491,7 @@ const ASSISTANT_PEER_TALKS = Object.freeze([
     ] },
     { label:'守り', reply:[
       { who:'kyuko', e:'happy', t:'だよねぇ。たまにはじっくりもいいよ' },
-      { who:'kiki', e:'troubled', t:'私、守りは苦手でつ…がんばります' },
+      { who:'kiki', e:'troubled', t:'私、守りは苦手でつ…がんばりまつ' },
     ] },
     { label:'相手を見て決める', reply:[
       { who:'kyuko', e:'surprise', t:'それ、俺のセリフだよぉ笑' },
@@ -21523,14 +21523,14 @@ const ASSISTANT_PEER_TALKS = Object.freeze([
   ], choice:[
     { label:'いただきます', reply:[
       { who:'erubin', e:'happy', t:'よかった。三人でお茶にしようね' },
-      { who:'kiki', e:'happy', t:'ゆっくりできますね♪' },
+      { who:'kiki', e:'happy', t:'ゆっくりできまつね♪' },
     ] },
     { label:'あとでもらう', reply:[
       { who:'erubin', e:'wink', t:'うん、いつでも声をかけてね' },
       { who:'kiki', e:'normal', t:'お先にいただきまつ' },
     ] },
     { label:'お菓子も持ってくる', reply:[
-      { who:'kiki', e:'excited', t:'すてきです♪' },
+      { who:'kiki', e:'excited', t:'すてきでつ♪' },
       { who:'erubin', e:'happy', t:'それはうれしいな。ありがとう' },
     ] },
   ] },
@@ -21906,7 +21906,7 @@ const ASSISTANT_PEER_TALKS = Object.freeze([
   ] },
   { id:'atsu-kiki-w-clear', pair:['atsu', 'kiki'], lv:1, scene:'any', when:'clear', lines:[
     { who:'atsu', e:'happy', t:'{c}、今日のクリア、ちゃんと見てたよ笑' },
-    { who:'kiki', e:'happy', t:'{c}、私もでつ。うれしいですね♪' },
+    { who:'kiki', e:'happy', t:'{c}、私もでつ。うれしいでつね♪' },
   ] },
   { id:'dra-erubin-w-clear', pair:['dra', 'erubin'], lv:1, scene:'any', when:'clear', lines:[
     { who:'erubin', e:'happy', t:'{c}、{name}、クリアしたんだって' },
@@ -21938,7 +21938,7 @@ const ASSISTANT_PEER_TALKS = Object.freeze([
   ] },
   { id:'kiki-momosuke-w-streak', pair:['kiki', 'momosuke'], lv:1, scene:'any', when:'streak', lines:[
     { who:'momosuke', e:'excited', t:'{c}、{name}、連続で来てるよ！！' },
-    { who:'kiki', e:'happy', t:'{c}、ほんとですね。ありがとうございまつ♪' },
+    { who:'kiki', e:'happy', t:'{c}、ほんとでつね。ありがとうございまつ♪' },
   ] },
   { id:'atsu-kyuko-w-streak', pair:['atsu', 'kyuko'], lv:1, scene:'any', when:'streak', lines:[
     { who:'atsu', e:'happy', t:'{c}、{name}、毎日えらいね笑' },
@@ -22124,7 +22124,7 @@ const ASSISTANT_PEER_TALKS = Object.freeze([
     { who:'atsu', e:'normal', t:'{c}、前に「絶対引かない」って話したじゃん？笑' },
     { who:'kiki', e:'normal', t:'はい。覚えてまつよ' },
     { who:'atsu', e:'troubled', t:'あれからずっと気になってたんだけど、怖いときってないの？' },
-    { who:'kiki', e:'happy', t:'ありまつよ。でも、後ろに{c}がいるって分かってるので、前に出られるんです' },
+    { who:'kiki', e:'happy', t:'ありまつよ。でも、後ろに{c}がいるって分かってるので、前に出られるんでつ' },
     { who:'atsu', e:'surprise', t:'…そっか！ それ、俺も同じかも笑' },
     { who:'kiki', e:'wink', t:'では、これからもおたがいに背中をあずけましょう♪♪' },
   ] },
@@ -22180,7 +22180,7 @@ const ASSISTANT_PEER_TALKS = Object.freeze([
     { who:'erubin', e:'happy', t:'今日はお茶をいれてみたんだ。見守り係も、たまには休もうか笑' },
     { who:'kiki', e:'happy', t:'ありがとうございまつ。いい香りでつね♪♪' },
     { who:'erubin', e:'wink', t:'こういう静かな時間も、{c}とだと落ち着くんだよね' },
-    { who:'kiki', e:'happy', t:'私もです。これからも、二人でのんびり見守りましょう' },
+    { who:'kiki', e:'happy', t:'私もでつ。これからも、二人でのんびり見守りましょう' },
   ] },
   { id:'dra-momosuke-7', pair:['dra', 'momosuke'], lv:7, scene:'any', lines:[
     { who:'dra', e:'happy', t:'{c}、新しいギャグ考えたぞ' },
@@ -22878,7 +22878,7 @@ const ASSISTANT_PEER_TALKS = Object.freeze([
 //   gift … 差し入れを受け取ったとき / token … 友情のしるしを使ったとき / play … 連れていった遊びが終わったとき
 const ASSISTANT_PEER_REACTIONS = Object.freeze({
   mua:       { gift:{ e:'excited', t:'わ〜！ 差し入れありがと♪ {c}と半分こするね！' }, token:{ e:'happy', t:'友情のしるし…！ {c}とおそろいぢゃん♪' }, play:{ e:'excited', t:'{c}と応援してたよ！ 楽しかった〜♪' } },
-  kiki:      { gift:{ e:'happy', t:'差し入れ、ありがとうございまつ♪ {c}といただきますね' }, token:{ e:'wink', t:'友情のしるし…大事にしまつね、{c}' }, play:{ e:'happy', t:'{c}と一緒に見てました。かっこよかったです♪' } },
+  kiki:      { gift:{ e:'happy', t:'差し入れ、ありがとうございまつ♪ {c}といただきまつね' }, token:{ e:'wink', t:'友情のしるし…大事にしまつね、{c}' }, play:{ e:'happy', t:'{c}と一緒に見てました。かっこよかったでつ♪' } },
   momosuke:  { gift:{ e:'excited', t:'えっ差し入れ！？ {c}、一緒に食べよ！！' }, token:{ e:'happy', t:'友情のしるし！！ {c}とずっと仲良しだね♡' }, play:{ e:'excited', t:'{c}と全力で応援してたよ！！' } },
   dra:       { gift:{ e:'happy', t:'差し入れか、ありがたいわ。{c}、分けような' }, token:{ e:'wink', t:'友情のしるしだってよ、{c}。照れるな、えへへ' }, play:{ e:'happy', t:'{c}と見てたぞ。いい遊びっぷりだったな' } },
   atsu:      { gift:{ e:'happy', t:'差し入れありがと笑 {c}と食べるわ！' }, token:{ e:'wink', t:'友情のしるしね。{c}、これからもよろしく笑' }, play:{ e:'happy', t:'{c}と見てたよ。いい感じだったね！' } },
@@ -22921,7 +22921,7 @@ const ASSISTANT_LIFE_GIFT_DAILY_MAX = 3;
 // 贈ったときのひとこと(仮)。コトバ・ツムギの台詞(lines/ORDER-GIFT.md の gift)が届くまで、好み別に1つずつ。{item} は道具の名前、{c} は相手、{name} はプレイヤー
 const ASSISTANT_LIFE_GIFT_TEMP_LINES = Object.freeze({
   mua:       { like:{ e:'excited', t:'え、{item}！？ {name}わかってるぢゃん♪ {c}、一緒に使お！' }, mid:{ e:'happy', t:'{item}ありがと♪ {c}と半分こするね！' }, bad:{ e:'troubled', t:'{item}かぁ…あたしにはむずいかも。でも気持ちはうれしいよ♪' } },
-  kiki:      { like:{ e:'happy', t:'{item}…！ 好きなものでつ。{c}といただきまつね♪' }, mid:{ e:'happy', t:'{item}、ありがとうございまつ。{c}と大事にしますね' }, bad:{ e:'troubled', t:'あら、{item}でつか…。{c}に多めにお任せしまつね。お気持ちはうれしいです' } },
+  kiki:      { like:{ e:'happy', t:'{item}…！ 好きなものでつ。{c}といただきまつね♪' }, mid:{ e:'happy', t:'{item}、ありがとうございまつ。{c}と大事にしまつね' }, bad:{ e:'troubled', t:'あら、{item}でつか…。{c}に多めにお任せしまつね。お気持ちはうれしいでつ' } },
   momosuke:  { like:{ e:'excited', t:'{item}！？ ももの好きなやつじゃん！！ さすがっ♡' }, mid:{ e:'happy', t:'{item}だ！ {c}、一緒に使お！！' }, bad:{ e:'troubled', t:'うーん、{item}はももにはちょっと渋いかもw でもありがと♡' } },
   dra:       { like:{ e:'excited', t:'おお、{item}！ これ好きなんだよな、えへへ。{c}、分けような' }, mid:{ e:'happy', t:'{item}か、ありがたいな。{c}と使うわ' }, bad:{ e:'troubled', t:'{item}…どうすりゃいいんだ、これ。まあ、気持ちはうれしいからな' } },
   atsu:      { like:{ e:'excited', t:'{item}じゃん！ わかってるね笑 {c}、使お！' }, mid:{ e:'happy', t:'{item}ありがと笑 {c}と使うわ！' }, bad:{ e:'troubled', t:'{item}か…ちょっと照れるな笑 でもありがとね！' } },
@@ -22966,7 +22966,7 @@ const ASSISTANT_LIFE_SOLO_TEMP_LINES = Object.freeze({
   erubin:    { like:{ e:'happy', t:'{item}だ、うれしいな。ありがとう' }, mid:{ e:'happy', t:'{item}、ありがとう。大事にするね' }, bad:{ e:'troubled', t:'{item}…ありがとう、気持ちはうれしいよ' } },
 });
 // 1人に贈ったときの台詞(コトバ・ツムギ。tools/assistant/life-gift-lines-import.js が書き直す)。{ [助手]: { [key]: [{ like, e, t }] } }
-const ASSISTANT_LIFE_SOLO_LINES = Object.freeze({"atsu":{"basket":[{"like":"mid","e":"happy","t":"おやつバスケット、俺だけに？笑 ありがと！"},{"like":"mid","e":"normal","t":"これ、練習の合間に食べよ！ {name}も一個どう？笑"}],"misanga":[{"like":"like","e":"excited","t":"ミサンガ！ {name}とおそろいにしよ笑"},{"like":"like","e":"happy","t":"これつけて、次の勝負勝つ！ まじでうれしい笑"}],"cake":[{"like":"mid","e":"happy","t":"はんぶんこケーキ…{name}と半分ずつ食べるとかは？笑"},{"like":"mid","e":"normal","t":"ケーキだ！ あとでちゃんと食べる笑"}],"onigiri":[{"like":"like","e":"excited","t":"おにぎり！ ちょうど腹へってた、{name}わかってる笑"},{"like":"like","e":"happy","t":"ほかほかじゃん！ これで午後も走れる笑"}],"tea":[{"like":"bad","e":"troubled","t":"ティーセットか…飲み方、ちゃんと覚えるわ笑 ありがと！"},{"like":"bad","e":"normal","t":"気持ちはうれしい！ {name}、一回いれ方見せてよ笑"}],"earphone":[{"like":"like","e":"excited","t":"イヤホン！ {name}、かたっぽ使う？ 同じ曲聞こ笑"},{"like":"like","e":"happy","t":"これで練習の曲、ずっと聞ける！ ありがと( *'ω'*)ノ"}],"puzzle":[{"like":"mid","e":"normal","t":"パズルか笑 {name}、一緒に解くとかは？"},{"like":"mid","e":"happy","t":"ふたりで解くやつね！ 勢いでいける気がする笑"}],"sleeve":[{"like":"mid","e":"happy","t":"スリーブ！ デッキに入れたら面白いな笑"},{"like":"mid","e":"normal","t":"おそろいスリーブ、{name}の分もある？笑"}],"cheki":[{"like":"mid","e":"happy","t":"チェキ！ ひとりで撮られるの、ちょっと照れる笑"},{"like":"mid","e":"normal","t":"思い出チェキね！ 勝ったときの顔で撮ろ笑"}],"flower":[{"like":"bad","e":"troubled","t":"花束…ちゃんと水やりするから、心配しないで笑"},{"like":"bad","e":"normal","t":"花かぁ！ 俺に似合うかな笑 気持ちはうれしい！"}],"letter":[{"like":"bad","e":"troubled","t":"手紙！？ 照れるって笑 …あとでちゃんと読む！"},{"like":"bad","e":"normal","t":"字で書かれると、なんか緊張する笑 ありがと！"}],"candy":[{"like":"mid","e":"happy","t":"キャンディひとつぶ笑 練習の前に食べる！"},{"like":"mid","e":"normal","t":"あまっ笑 元気出た、ありがと！"}],"keyholder":[{"like":"mid","e":"happy","t":"キーホルダー！ 部屋のカギにつけよ笑"},{"like":"mid","e":"normal","t":"これいいね！ ドラゴンっぽい色じゃん笑"}],"omamori":[{"like":"like","e":"excited","t":"おまもり！ 次の勝負、これで勝てる笑"},{"like":"like","e":"happy","t":"{name}、ちゃんと持ち歩くから！ まじでありがと笑"}]},"dra":{"basket":[{"like":"like","e":"excited","t":"おでだけのおやつバスケットか！ 全部の味、ためしてみるぞ"},{"like":"like","e":"happy","t":"{name}、わかってるな。これはうれしいぞ"}],"misanga":[{"like":"mid","e":"happy","t":"おそろいのミサンガか。{name}とおそろいにするか？"},{"like":"mid","e":"normal","t":"ありがとな。切れないように、大事にするぞ"}],"cake":[{"like":"like","e":"excited","t":"ケーキか！ {name}、はんぶんこするか？ おでは大きいほうな"},{"like":"like","e":"happy","t":"ありがとな、{name}。ひとりで食べるのは、もったいない気がするな"}],"onigiri":[{"like":"like","e":"excited","t":"ほかほかおにぎり！ あったかいうちに食うぞ"},{"like":"like","e":"happy","t":"{name}、ありがとな。おで、これがいちばん好きなんだ"}],"tea":[{"like":"mid","e":"normal","t":"ティーセットか。たまには、のんびりお茶にするか"},{"like":"mid","e":"happy","t":"{name}、ありがとな。いい香りだな"}],"earphone":[{"like":"mid","e":"normal","t":"かたみみイヤホンか。もう片方は{name}が使うか？"},{"like":"mid","e":"happy","t":"ありがとな。おでの好きな曲、聞いてみるぞ"}],"puzzle":[{"like":"bad","e":"troubled","t":"パズルか…。おでひとりで、解けるかな"},{"like":"bad","e":"normal","t":"{name}の気持ちはうれしいぞ。…ちょっとずつ、やってみるか"}],"sleeve":[{"like":"mid","e":"normal","t":"スリーブか。グジラのカードに付けておくか"},{"like":"mid","e":"happy","t":"{name}、ありがとな。カードが長持ちしそうだぞ"}],"cheki":[{"like":"mid","e":"surprise","t":"おでひとりのチェキか…ちょっと照れるな"},{"like":"mid","e":"happy","t":"でも、いい思い出になるな。ありがとな、{name}"}],"flower":[{"like":"bad","e":"troubled","t":"花束か…。おでの部屋に、似合うかな"},{"like":"bad","e":"normal","t":"{name}の気持ちはうれしいぞ。水やり、がんばるからな"}],"letter":[{"like":"bad","e":"troubled","t":"手紙か…。おで、字を読むのはゆっくりなんだ"},{"like":"bad","e":"normal","t":"でも、{name}が書いてくれたんだな。ゆっくり読むぞ"}],"candy":[{"like":"like","e":"excited","t":"キャンディか！ ひとつぶでも、うまいぞ"},{"like":"like","e":"happy","t":"{name}、ありがとな。大事になめるぞ、えへへ"}],"keyholder":[{"like":"mid","e":"normal","t":"キーホルダーか。家の鍵に付けておくか"},{"like":"mid","e":"happy","t":"{name}、ありがとな。なくさないようにするぞ"}],"omamori":[{"like":"mid","e":"happy","t":"おまもりか。膝がよくなりますように、って持っておくか"},{"like":"mid","e":"normal","t":"{name}、ありがとな。いつも持ち歩くぞ"}]},"erubin":{"basket":[{"like":"mid","e":"happy","t":"おやつバスケット、ありがとう。いろいろ入ってるね"},{"like":"mid","e":"normal","t":"一人だと多いかな。みんなにも分けていいかな？"}],"misanga":[{"like":"mid","e":"happy","t":"おそろいのミサンガ、{name}とおそろいにしようか"},{"like":"mid","e":"normal","t":"ミサンガ、ありがとう。大事につけるね"}],"cake":[{"like":"bad","e":"troubled","t":"はんぶんこケーキか…甘いのは少しでいいから、{name}と半分にしようかな"},{"like":"bad","e":"normal","t":"気持ちはうれしいよ。少しずつ、いただくね"}],"onigiri":[{"like":"mid","e":"happy","t":"ほかほかおにぎり、ありがとう。あたたかいね"},{"like":"mid","e":"normal","t":"おにぎり、うれしいな。ベンチで食べようかな"}],"tea":[{"like":"like","e":"excited","t":"ティーセット！ {name}、ありがとう。さっそくいれてみるね"},{"like":"like","e":"happy","t":"いい香りだね。{name}にも一杯いれようか☺️"}],"earphone":[{"like":"bad","e":"troubled","t":"かたみみイヤホンか…まだ慣れてないけど、使ってみるね"},{"like":"bad","e":"normal","t":"気持ちはうれしいよ。{name}のおすすめの曲、教えてくれるかな"}],"puzzle":[{"like":"mid","e":"normal","t":"ふたりで解くパズル…{name}、一緒に解いてくれるかな"},{"like":"mid","e":"happy","t":"パズルか。ベンチでゆっくり解いてみるね"}],"sleeve":[{"like":"like","e":"excited","t":"おそろいスリーブ！ デュラハンのカードに使うね"},{"like":"like","e":"happy","t":"{name}、ありがとう。次の対戦で、さっそく使うよ😊"}],"cheki":[{"like":"mid","e":"happy","t":"思い出チェキ…ひとりで写るの、少し照れるかな笑"},{"like":"mid","e":"normal","t":"チェキ、ありがとう。アルバムに入れておくね"}],"flower":[{"like":"like","e":"excited","t":"花束！ 俺のために選んでくれたんだね。{name}、ありがとう"},{"like":"like","e":"happy","t":"きれいだね。毎日、水をかえるよ☺️"}],"letter":[{"like":"like","e":"excited","t":"手紙！？ {name}、ありがとう。ゆっくり読ませてもらうね"},{"like":"like","e":"happy","t":"手書きの文字って、あたたかいね。大事にしまっておくよ"}],"candy":[{"like":"bad","e":"troubled","t":"キャンディか…甘いのは少しだけど、ひとつぶならいただくね"},{"like":"bad","e":"normal","t":"気持ちはうれしいよ。疲れたときに、なめてみるね"}],"keyholder":[{"like":"mid","e":"happy","t":"キーホルダー、かわいいね。かばんにつけようかな"},{"like":"mid","e":"normal","t":"ありがとう。なくさないように気をつけるね"}],"omamori":[{"like":"mid","e":"normal","t":"小さなおまもり、ありがとう。みんなの分もお願いしておくね"},{"like":"mid","e":"happy","t":"持っていると、なんだか落ち着くね"}]},"kiki":{"basket":[{"like":"mid","e":"happy","t":"まあ、私だけにおやつを。少しずつ、いただきまつね"},{"like":"mid","e":"normal","t":"{name}、ありがとうございます。お茶の時間に食べましょう"}],"misanga":[{"like":"mid","e":"happy","t":"おそろいのミサンガ…{name}とおそろいにしましょうか♪"},{"like":"mid","e":"normal","t":"ありがとうございまつ。手首に、そっと結んでおきまつ"}],"cake":[{"like":"mid","e":"happy","t":"はんぶんこケーキでつか。{name}、半分いかがでつ？"},{"like":"mid","e":"normal","t":"{name}、ありがとうございます。甘い香りに、ほっとします"}],"onigiri":[{"like":"bad","e":"troubled","t":"まあ、おにぎり…。少しずつ、いただいてみまつね"},{"like":"bad","e":"normal","t":"{name}のお気持ち、うれしいでつ。小さく握り直してみましょうか"}],"tea":[{"like":"like","e":"excited","t":"私だけのティーセット…！ うれしくて、言葉が出ませんね"},{"like":"like","e":"happy","t":"さっそくお茶をいれまつ。{name}も一杯、いかがでつか♪"}],"earphone":[{"like":"bad","e":"troubled","t":"かたみみイヤホン…。私に使いこなせるでしょうか"},{"like":"bad","e":"normal","t":"{name}、ありがとうございます。静かな曲から、試してみまつね"}],"puzzle":[{"like":"like","e":"excited","t":"ふたりで解くパズル…{name}、いっしょに解いていただけまつか？"},{"like":"like","e":"happy","t":"じっくり考える時間、大好きなんでつ♪"}],"sleeve":[{"like":"mid","e":"wink","t":"スリーブでつか。攻撃のカードを、包んでおきまつね"},{"like":"mid","e":"normal","t":"{name}、ありがとうございます。カードが長持ちしまつね"}],"cheki":[{"like":"mid","e":"troubled","t":"ひとりで撮られるのは、少し照れまつね…"},{"like":"mid","e":"happy","t":"でも、アルバムに残るのはうれしいでつ。{name}、ありがとうございます"}],"flower":[{"like":"like","e":"excited","t":"まあ、花束…！ 私のために選んでくださったんでつね"},{"like":"like","e":"happy","t":"窓辺に飾って、毎日お水をかえまつ♪"}],"letter":[{"like":"like","e":"excited","t":"手書きの手紙…！ {name}の字、ていねいでやさしいでつね"},{"like":"like","e":"happy","t":"大切にしまっておきまつ。ときどき読み返しまつね"}],"candy":[{"like":"bad","e":"troubled","t":"キャンディでつか…。お茶といっしょに、ゆっくりなめまつね"},{"like":"bad","e":"normal","t":"{name}のお気持ちが、いちばんうれしいでつ"}],"keyholder":[{"like":"mid","e":"happy","t":"キーホルダー…部屋の鍵に付けておきまつね"},{"like":"mid","e":"normal","t":"{name}、ありがとうございます。かわいいでつ"}],"omamori":[{"like":"mid","e":"happy","t":"小さなおまもり…ちから全開のおまもりでしょうか♪"},{"like":"mid","e":"normal","t":"{name}、ありがとうございます。いつも持っていまつね"}]},"kyuko":{"basket":[{"like":"bad","e":"troubled","t":"おやつバスケット…一人だと、食べきれるかなぁ笑"},{"like":"bad","e":"normal","t":"気持ちはうれしいよぉ。少しずつ、本のおともにするねぇ"}],"misanga":[{"like":"mid","e":"normal","t":"ミサンガかぁ。{name}とおそろい、ってことかなぁ笑"},{"like":"mid","e":"happy","t":"ほい。つけてみると、意外と似合うかもねぇ"}],"cake":[{"like":"mid","e":"happy","t":"はんぶんこケーキ…{name}と半分こしよっかぁ"},{"like":"mid","e":"normal","t":"ケーキ、ありがとん笑 甘いのは頭がよく回るんだぁ"}],"onigiri":[{"like":"mid","e":"normal","t":"おにぎり、ありがとん。読書の前に食べるねぇ"},{"like":"mid","e":"happy","t":"ほかほかだぁ。具は何かなぁ、当ててみよっか笑"}],"tea":[{"like":"like","e":"excited","t":"ティーセット！ {name}、わかってるぅ笑 さっそく一杯いれよっ"},{"like":"like","e":"happy","t":"本とお茶。これで最強の時間だねぇ🥺 ありがとん"}],"earphone":[{"like":"like","e":"excited","t":"イヤホン！ {name}、かたっぽ使ってみる？ おすすめ流すよぉ"},{"like":"like","e":"happy","t":"これで音楽に集中できるねぇ。ありがとん笑"}],"puzzle":[{"like":"like","e":"excited","t":"パズル！ {name}、一緒に解こ。作戦はもう考えてあるよぉ"},{"like":"like","e":"happy","t":"こういうの、たまらないんだよねぇ。さすが{name}だぁ笑"}],"sleeve":[{"like":"mid","e":"normal","t":"スリーブ、ありがとん。カードが長持ちしそうだねぇ"},{"like":"mid","e":"happy","t":"おそろい…{name}の分もあるのかなぁ笑"}],"cheki":[{"like":"bad","e":"troubled","t":"チェキかぁ…ひとりで撮られるの、ちょっと照れるなぁ"},{"like":"bad","e":"normal","t":"気持ちはうれしいよぉ。{name}が撮ってくれるなら、がんばる笑"}],"flower":[{"like":"mid","e":"happy","t":"ちいさな花束、かわいいねぇ。本の横に飾るよぉ"},{"like":"mid","e":"normal","t":"ほい、花束。部屋が少し明るくなるねぇ"}],"letter":[{"like":"like","e":"excited","t":"手紙！？ {name}の字、ゆっくり読ませてもらうねぇ🥺"},{"like":"like","e":"happy","t":"手書きって、いいよねぇ。大事にしまっとく、ありがとん"}],"candy":[{"like":"mid","e":"normal","t":"キャンディ、ありがとん笑 考えごとのおともにするねぇ"},{"like":"mid","e":"happy","t":"ひとつぶって、ちょうどいいねぇ。あまぁい"}],"keyholder":[{"like":"bad","e":"troubled","t":"キーホルダーかぁ…どこにつけるか、ちょっと迷うなぁ"},{"like":"bad","e":"normal","t":"気持ちはうれしいよぉ。本のかばんにつけてみるねぇ"}],"omamori":[{"like":"mid","e":"normal","t":"おまもり、ありがとん。ランキングの日に持っていくねぇ"},{"like":"mid","e":"happy","t":"小さくてかわいいねぇ。ちゃんと持ち歩くよぉ"}]},"momosuke":{"basket":[{"like":"mid","e":"excited","t":"ももだけのおやつバスケット！！ ぜんぶ食べていいの？w"},{"like":"mid","e":"happy","t":"{name}、ありがと！！ 練習のあとに食べる♡"}],"misanga":[{"like":"mid","e":"happy","t":"ミサンガ！！ {name}とおそろいにしよ♡"},{"like":"mid","e":"normal","t":"ありがと！！ ライブのときも、ずっとつけとく！！"}],"cake":[{"like":"like","e":"excited","t":"ケーキ！！ ももだけに！？ {name}、わかってる〜♡"},{"like":"like","e":"happy","t":"はんぶんこ…するのもったいないけど、{name}にならあげる！！"}],"onigiri":[{"like":"mid","e":"happy","t":"おにぎり！！ 練習のおともにする！！"},{"like":"mid","e":"normal","t":"{name}、ありがと！！ 具はなにかなw"}],"tea":[{"like":"bad","e":"troubled","t":"ティーセット…！！ もも、お茶いれたことないかもw"},{"like":"bad","e":"normal","t":"{name}の気持ちはうれしい！！ 甘くして飲んでみる♡"}],"earphone":[{"like":"like","e":"excited","t":"かたみみイヤホン！！ もう片方は{name}ね♡"},{"like":"like","e":"happy","t":"{name}、これで、ももの曲いっしょに聞けるじゃん！！"}],"puzzle":[{"like":"bad","e":"troubled","t":"パズル…！！ ひとりだと、なかなか終わらなそうw"},{"like":"bad","e":"normal","t":"{name}、ありがと！！ ちょっとずつ、がんばる！！"}],"sleeve":[{"like":"mid","e":"happy","t":"スリーブ！！ メタルナーのカードをぴかぴかにする！！"},{"like":"mid","e":"normal","t":"{name}、ありがと！！ かわいい色だね♡"}],"cheki":[{"like":"like","e":"excited","t":"ももだけのチェキ！！ 決めポーズ、するしかないじゃん♡"},{"like":"like","e":"wink","t":"アルバムの表紙は、もものこの1枚ねw"}],"flower":[{"like":"mid","e":"happy","t":"お花！！ ももの部屋がかわいくなる♡"},{"like":"mid","e":"normal","t":"{name}、ありがと！！ いい香り〜"}],"letter":[{"like":"mid","e":"surprise","t":"手紙！！ {name}から、もも宛て！？"},{"like":"mid","e":"happy","t":"なんか照れる…！！ 何回も読むね♡"}],"candy":[{"like":"like","e":"excited","t":"キャンディ！！ ひとつぶでも、ももの大好物！！"},{"like":"like","e":"happy","t":"{name}、さすが！！ 本番前になめるね♡"}],"keyholder":[{"like":"mid","e":"happy","t":"キーホルダー！！ スティックケースに付けるね！！"},{"like":"mid","e":"normal","t":"{name}、ありがと！！ 毎日持ってく！！"}],"omamori":[{"like":"bad","e":"troubled","t":"おまもり…！！ もも、ちゃんと持ってられるかなw"},{"like":"bad","e":"normal","t":"{name}の気持ちはうれしい！！ ライブのかばんに入れとく！！"}]},"mua":{"basket":[{"like":"mid","e":"happy","t":"あたしだけのおやつバスケット？ ちびちび食べよーっと♪"},{"like":"mid","e":"normal","t":"{name}、ありがと！ 中身、なにかなー？"}],"misanga":[{"like":"like","e":"excited","t":"ミサンガ！？ {name}とおそろいにしよーよ✨"},{"like":"like","e":"happy","t":"あたしの好きな色ぢゃん…まぢうれしい♪"}],"cake":[{"like":"like","e":"excited","t":"ケーキ！ {name}、はんぶんこする？ それともあたし全部？ｗ"},{"like":"like","e":"happy","t":"ひとりでもらうケーキ、なんか特別ぢゃん♪"}],"onigiri":[{"like":"mid","e":"happy","t":"ほかほかー！ あったかいうちにいただきまーす♪"},{"like":"mid","e":"normal","t":"{name}、ありがと！ 具、当ててみよっかな"}],"tea":[{"like":"mid","e":"happy","t":"ティーセット、おしゃれー！ ひとりでお茶会しちゃお♪"},{"like":"mid","e":"normal","t":"{name}、ありがと！ カップ、大事に使うね"}],"earphone":[{"like":"mid","e":"happy","t":"かたみみイヤホン！ もう片方、{name}に貸したげる♪"},{"like":"mid","e":"normal","t":"{name}、ありがと！ どの曲から聞こっかなー"}],"puzzle":[{"like":"bad","e":"troubled","t":"パズル…あたし、こういうの苦手かもｗ"},{"like":"bad","e":"normal","t":"{name}の気持ちはうれしい！ 1ピースずつ、やってみる👍"}],"sleeve":[{"like":"bad","e":"troubled","t":"スリーブ…カードのとこに付けるんだっけ？ｗ"},{"like":"bad","e":"normal","t":"{name}、ありがと！ 使い方、あとで教えてほしー"}],"cheki":[{"like":"like","e":"excited","t":"チェキ！？ ひとりで撮ってもらうの、ちょっと照れるぢゃんｗ"},{"like":"like","e":"happy","t":"まぢうれしい！ アルバムの最初の1枚にする✨"}],"flower":[{"like":"mid","e":"happy","t":"花束、かわいー！ 部屋のとこに飾ろっと♪"},{"like":"mid","e":"normal","t":"{name}、ありがと！ いい香りー"}],"letter":[{"like":"mid","e":"surprise","t":"手紙！？ {name}の字、はじめて見たかも！"},{"like":"mid","e":"happy","t":"こっそり何回も読み返しちゃお♪"}],"candy":[{"like":"mid","e":"happy","t":"ひとつぶキャンディ！ 大事に食べるね♪"},{"like":"mid","e":"normal","t":"{name}、ありがと！ 何味だろー？"}],"keyholder":[{"like":"like","e":"excited","t":"キーホルダー！ かばんのとこに付けよっと✨"},{"like":"like","e":"happy","t":"{name}、センスよすぎ！ 毎日持ち歩くね♪"}],"omamori":[{"like":"bad","e":"troubled","t":"おまもり…あたし、こういうの持ち慣れてなくてｗ"},{"like":"bad","e":"normal","t":"でも、{name}の気持ちはうれしい！ かばんに入れとくね"}]},"sorashido":{"basket":[{"like":"mid","e":"happy","t":"おやつバスケットですか！ 中身、数えてみてもいいですか？笑"},{"like":"mid","e":"normal","t":"ありがとうございます。表づくりの合間に食べますね"}],"misanga":[{"like":"mid","e":"happy","t":"おそろいのミサンガですか。{name}とおそろいにしましょうか"},{"like":"mid","e":"normal","t":"ミサンガ、ありがとうございます。勝負の日につけます"}],"cake":[{"like":"mid","e":"happy","t":"はんぶんこケーキ・・・{name}と半分にしましょうか。角度は任せてください笑"},{"like":"mid","e":"normal","t":"ケーキ、ありがとうございます。計算のあとに食べますね"}],"onigiri":[{"like":"like","e":"excited","t":"おにぎり！ うぉぉぉ、ちょうどお腹ぺこぺこだったんです！"},{"like":"like","e":"happy","t":"{name}、ありがとうございます！ これで夜まで計算できます笑"}],"tea":[{"like":"bad","e":"troubled","t":"ティーセットですか・・・ゆっくり飲むの、そわそわするんですよね笑"},{"like":"bad","e":"normal","t":"気持ちはうれしいです。いれ方、表にして覚えますね笑"}],"earphone":[{"like":"mid","e":"normal","t":"イヤホン、ありがとうございます。{name}、かたっぽ使いますか？"},{"like":"mid","e":"happy","t":"これで曲のBPM、もっと正確に数えられますね笑"}],"puzzle":[{"like":"like","e":"excited","t":"パズル！ {name}、一緒に解きましょう。これは燃えますねー！"},{"like":"like","e":"happy","t":"解く順番、もう頭の中で表にしてます笑 ありがとうございます！"}],"sleeve":[{"like":"like","e":"excited","t":"スリーブ！ デッキがでーじかっこよくなりますね！"},{"like":"like","e":"happy","t":"{name}、ありがとうございます！ さっそくカードに入れてみます"}],"cheki":[{"like":"mid","e":"happy","t":"チェキですか。ひとりで撮られるのは、ちょっと照れますね笑"},{"like":"mid","e":"normal","t":"思い出チェキ、表に貼っておきますね"}],"flower":[{"like":"bad","e":"troubled","t":"花束ですか・・・どう飾るか、計算が出ないですね笑"},{"like":"bad","e":"normal","t":"気持ちはうれしいです。水やりの日、表にしておきます"}],"letter":[{"like":"bad","e":"troubled","t":"手紙！？ 読むの、ちょっと照れますね笑 ・・・あとでちゃんと読みます"},{"like":"bad","e":"normal","t":"文字が多いのは表で慣れてるんですけど・・・手紙は緊張しますね笑"}],"candy":[{"like":"mid","e":"happy","t":"キャンディひとつぶですか。糖分の補給にちょうどいいですね笑"},{"like":"mid","e":"normal","t":"ありがとうございます。計算の合間になめますね"}],"keyholder":[{"like":"like","e":"excited","t":"キーホルダー！ カード部屋のカギにつけます！"},{"like":"like","e":"happy","t":"{name}、ありがとうございます。毎日持ち歩きますね笑"}],"omamori":[{"like":"mid","e":"normal","t":"おまもり、ありがとうございます。次の勝負に持っていきます"},{"like":"mid","e":"happy","t":"確率は変わらないですけど・・・気持ちはでーじ上がりますね笑"}]}});
+const ASSISTANT_LIFE_SOLO_LINES = Object.freeze({"atsu":{"basket":[{"like":"mid","e":"happy","t":"おやつバスケット、俺だけに？笑 ありがと！"},{"like":"mid","e":"normal","t":"これ、練習の合間に食べよ！ {name}も一個どう？笑"}],"misanga":[{"like":"like","e":"excited","t":"ミサンガ！ {name}とおそろいにしよ笑"},{"like":"like","e":"happy","t":"これつけて、次の勝負勝つ！ まじでうれしい笑"}],"cake":[{"like":"mid","e":"happy","t":"はんぶんこケーキ…{name}と半分ずつ食べるとかは？笑"},{"like":"mid","e":"normal","t":"ケーキだ！ あとでちゃんと食べる笑"}],"onigiri":[{"like":"like","e":"excited","t":"おにぎり！ ちょうど腹へってた、{name}わかってる笑"},{"like":"like","e":"happy","t":"ほかほかじゃん！ これで午後も走れる笑"}],"tea":[{"like":"bad","e":"troubled","t":"ティーセットか…飲み方、ちゃんと覚えるわ笑 ありがと！"},{"like":"bad","e":"normal","t":"気持ちはうれしい！ {name}、一回いれ方見せてよ笑"}],"earphone":[{"like":"like","e":"excited","t":"イヤホン！ {name}、かたっぽ使う？ 同じ曲聞こ笑"},{"like":"like","e":"happy","t":"これで練習の曲、ずっと聞ける！ ありがと( *'ω'*)ノ"}],"puzzle":[{"like":"mid","e":"normal","t":"パズルか笑 {name}、一緒に解くとかは？"},{"like":"mid","e":"happy","t":"ふたりで解くやつね！ 勢いでいける気がする笑"}],"sleeve":[{"like":"mid","e":"happy","t":"スリーブ！ デッキに入れたら面白いな笑"},{"like":"mid","e":"normal","t":"おそろいスリーブ、{name}の分もある？笑"}],"cheki":[{"like":"mid","e":"happy","t":"チェキ！ ひとりで撮られるの、ちょっと照れる笑"},{"like":"mid","e":"normal","t":"思い出チェキね！ 勝ったときの顔で撮ろ笑"}],"flower":[{"like":"bad","e":"troubled","t":"花束…ちゃんと水やりするから、心配しないで笑"},{"like":"bad","e":"normal","t":"花かぁ！ 俺に似合うかな笑 気持ちはうれしい！"}],"letter":[{"like":"bad","e":"troubled","t":"手紙！？ 照れるって笑 …あとでちゃんと読む！"},{"like":"bad","e":"normal","t":"字で書かれると、なんか緊張する笑 ありがと！"}],"candy":[{"like":"mid","e":"happy","t":"キャンディひとつぶ笑 練習の前に食べる！"},{"like":"mid","e":"normal","t":"あまっ笑 元気出た、ありがと！"}],"keyholder":[{"like":"mid","e":"happy","t":"キーホルダー！ 部屋のカギにつけよ笑"},{"like":"mid","e":"normal","t":"これいいね！ ドラゴンっぽい色じゃん笑"}],"omamori":[{"like":"like","e":"excited","t":"おまもり！ 次の勝負、これで勝てる笑"},{"like":"like","e":"happy","t":"{name}、ちゃんと持ち歩くから！ まじでありがと笑"}]},"dra":{"basket":[{"like":"like","e":"excited","t":"おでだけのおやつバスケットか！ 全部の味、ためしてみるぞ"},{"like":"like","e":"happy","t":"{name}、わかってるな。これはうれしいぞ"}],"misanga":[{"like":"mid","e":"happy","t":"おそろいのミサンガか。{name}とおそろいにするか？"},{"like":"mid","e":"normal","t":"ありがとな。切れないように、大事にするぞ"}],"cake":[{"like":"like","e":"excited","t":"ケーキか！ {name}、はんぶんこするか？ おでは大きいほうな"},{"like":"like","e":"happy","t":"ありがとな、{name}。ひとりで食べるのは、もったいない気がするな"}],"onigiri":[{"like":"like","e":"excited","t":"ほかほかおにぎり！ あったかいうちに食うぞ"},{"like":"like","e":"happy","t":"{name}、ありがとな。おで、これがいちばん好きなんだ"}],"tea":[{"like":"mid","e":"normal","t":"ティーセットか。たまには、のんびりお茶にするか"},{"like":"mid","e":"happy","t":"{name}、ありがとな。いい香りだな"}],"earphone":[{"like":"mid","e":"normal","t":"かたみみイヤホンか。もう片方は{name}が使うか？"},{"like":"mid","e":"happy","t":"ありがとな。おでの好きな曲、聞いてみるぞ"}],"puzzle":[{"like":"bad","e":"troubled","t":"パズルか…。おでひとりで、解けるかな"},{"like":"bad","e":"normal","t":"{name}の気持ちはうれしいぞ。…ちょっとずつ、やってみるか"}],"sleeve":[{"like":"mid","e":"normal","t":"スリーブか。グジラのカードに付けておくか"},{"like":"mid","e":"happy","t":"{name}、ありがとな。カードが長持ちしそうだぞ"}],"cheki":[{"like":"mid","e":"surprise","t":"おでひとりのチェキか…ちょっと照れるな"},{"like":"mid","e":"happy","t":"でも、いい思い出になるな。ありがとな、{name}"}],"flower":[{"like":"bad","e":"troubled","t":"花束か…。おでの部屋に、似合うかな"},{"like":"bad","e":"normal","t":"{name}の気持ちはうれしいぞ。水やり、がんばるからな"}],"letter":[{"like":"bad","e":"troubled","t":"手紙か…。おで、字を読むのはゆっくりなんだ"},{"like":"bad","e":"normal","t":"でも、{name}が書いてくれたんだな。ゆっくり読むぞ"}],"candy":[{"like":"like","e":"excited","t":"キャンディか！ ひとつぶでも、うまいぞ"},{"like":"like","e":"happy","t":"{name}、ありがとな。大事になめるぞ、えへへ"}],"keyholder":[{"like":"mid","e":"normal","t":"キーホルダーか。家の鍵に付けておくか"},{"like":"mid","e":"happy","t":"{name}、ありがとな。なくさないようにするぞ"}],"omamori":[{"like":"mid","e":"happy","t":"おまもりか。膝がよくなりますように、って持っておくか"},{"like":"mid","e":"normal","t":"{name}、ありがとな。いつも持ち歩くぞ"}]},"erubin":{"basket":[{"like":"mid","e":"happy","t":"おやつバスケット、ありがとう。いろいろ入ってるね"},{"like":"mid","e":"normal","t":"一人だと多いかな。みんなにも分けていいかな？"}],"misanga":[{"like":"mid","e":"happy","t":"おそろいのミサンガ、{name}とおそろいにしようか"},{"like":"mid","e":"normal","t":"ミサンガ、ありがとう。大事につけるね"}],"cake":[{"like":"bad","e":"troubled","t":"はんぶんこケーキか…甘いのは少しでいいから、{name}と半分にしようかな"},{"like":"bad","e":"normal","t":"気持ちはうれしいよ。少しずつ、いただくね"}],"onigiri":[{"like":"mid","e":"happy","t":"ほかほかおにぎり、ありがとう。あたたかいね"},{"like":"mid","e":"normal","t":"おにぎり、うれしいな。ベンチで食べようかな"}],"tea":[{"like":"like","e":"excited","t":"ティーセット！ {name}、ありがとう。さっそくいれてみるね"},{"like":"like","e":"happy","t":"いい香りだね。{name}にも一杯いれようか☺️"}],"earphone":[{"like":"bad","e":"troubled","t":"かたみみイヤホンか…まだ慣れてないけど、使ってみるね"},{"like":"bad","e":"normal","t":"気持ちはうれしいよ。{name}のおすすめの曲、教えてくれるかな"}],"puzzle":[{"like":"mid","e":"normal","t":"ふたりで解くパズル…{name}、一緒に解いてくれるかな"},{"like":"mid","e":"happy","t":"パズルか。ベンチでゆっくり解いてみるね"}],"sleeve":[{"like":"like","e":"excited","t":"おそろいスリーブ！ デュラハンのカードに使うね"},{"like":"like","e":"happy","t":"{name}、ありがとう。次の対戦で、さっそく使うよ😊"}],"cheki":[{"like":"mid","e":"happy","t":"思い出チェキ…ひとりで写るの、少し照れるかな笑"},{"like":"mid","e":"normal","t":"チェキ、ありがとう。アルバムに入れておくね"}],"flower":[{"like":"like","e":"excited","t":"花束！ 俺のために選んでくれたんだね。{name}、ありがとう"},{"like":"like","e":"happy","t":"きれいだね。毎日、水をかえるよ☺️"}],"letter":[{"like":"like","e":"excited","t":"手紙！？ {name}、ありがとう。ゆっくり読ませてもらうね"},{"like":"like","e":"happy","t":"手書きの文字って、あたたかいね。大事にしまっておくよ"}],"candy":[{"like":"bad","e":"troubled","t":"キャンディか…甘いのは少しだけど、ひとつぶならいただくね"},{"like":"bad","e":"normal","t":"気持ちはうれしいよ。疲れたときに、なめてみるね"}],"keyholder":[{"like":"mid","e":"happy","t":"キーホルダー、かわいいね。かばんにつけようかな"},{"like":"mid","e":"normal","t":"ありがとう。なくさないように気をつけるね"}],"omamori":[{"like":"mid","e":"normal","t":"小さなおまもり、ありがとう。みんなの分もお願いしておくね"},{"like":"mid","e":"happy","t":"持っていると、なんだか落ち着くね"}]},"kiki":{"basket":[{"like":"mid","e":"happy","t":"まあ、私だけにおやつを。少しずつ、いただきまつね"},{"like":"mid","e":"normal","t":"{name}、ありがとうございまつ。お茶の時間に食べましょう"}],"misanga":[{"like":"mid","e":"happy","t":"おそろいのミサンガ…{name}とおそろいにしましょうか♪"},{"like":"mid","e":"normal","t":"ありがとうございまつ。手首に、そっと結んでおきまつ"}],"cake":[{"like":"mid","e":"happy","t":"はんぶんこケーキでつか。{name}、半分いかがでつ？"},{"like":"mid","e":"normal","t":"{name}、ありがとうございまつ。甘い香りに、ほっとしまつ"}],"onigiri":[{"like":"bad","e":"troubled","t":"まあ、おにぎり…。少しずつ、いただいてみまつね"},{"like":"bad","e":"normal","t":"{name}のお気持ち、うれしいでつ。小さく握り直してみましょうか"}],"tea":[{"like":"like","e":"excited","t":"私だけのティーセット…！ うれしくて、言葉が出ませんね"},{"like":"like","e":"happy","t":"さっそくお茶をいれまつ。{name}も一杯、いかがでつか♪"}],"earphone":[{"like":"bad","e":"troubled","t":"かたみみイヤホン…。私に使いこなせるでしょうか"},{"like":"bad","e":"normal","t":"{name}、ありがとうございまつ。静かな曲から、試してみまつね"}],"puzzle":[{"like":"like","e":"excited","t":"ふたりで解くパズル…{name}、いっしょに解いていただけまつか？"},{"like":"like","e":"happy","t":"じっくり考える時間、大好きなんでつ♪"}],"sleeve":[{"like":"mid","e":"wink","t":"スリーブでつか。攻撃のカードを、包んでおきまつね"},{"like":"mid","e":"normal","t":"{name}、ありがとうございまつ。カードが長持ちしまつね"}],"cheki":[{"like":"mid","e":"troubled","t":"ひとりで撮られるのは、少し照れまつね…"},{"like":"mid","e":"happy","t":"でも、アルバムに残るのはうれしいでつ。{name}、ありがとうございまつ"}],"flower":[{"like":"like","e":"excited","t":"まあ、花束…！ 私のために選んでくださったんでつね"},{"like":"like","e":"happy","t":"窓辺に飾って、毎日お水をかえまつ♪"}],"letter":[{"like":"like","e":"excited","t":"手書きの手紙…！ {name}の字、ていねいでやさしいでつね"},{"like":"like","e":"happy","t":"大切にしまっておきまつ。ときどき読み返しまつね"}],"candy":[{"like":"bad","e":"troubled","t":"キャンディでつか…。お茶といっしょに、ゆっくりなめまつね"},{"like":"bad","e":"normal","t":"{name}のお気持ちが、いちばんうれしいでつ"}],"keyholder":[{"like":"mid","e":"happy","t":"キーホルダー…部屋の鍵に付けておきまつね"},{"like":"mid","e":"normal","t":"{name}、ありがとうございまつ。かわいいでつ"}],"omamori":[{"like":"mid","e":"happy","t":"小さなおまもり…ちから全開のおまもりでしょうか♪"},{"like":"mid","e":"normal","t":"{name}、ありがとうございまつ。いつも持っていまつね"}]},"kyuko":{"basket":[{"like":"bad","e":"troubled","t":"おやつバスケット…一人だと、食べきれるかなぁ笑"},{"like":"bad","e":"normal","t":"気持ちはうれしいよぉ。少しずつ、本のおともにするねぇ"}],"misanga":[{"like":"mid","e":"normal","t":"ミサンガかぁ。{name}とおそろい、ってことかなぁ笑"},{"like":"mid","e":"happy","t":"ほい。つけてみると、意外と似合うかもねぇ"}],"cake":[{"like":"mid","e":"happy","t":"はんぶんこケーキ…{name}と半分こしよっかぁ"},{"like":"mid","e":"normal","t":"ケーキ、ありがとん笑 甘いのは頭がよく回るんだぁ"}],"onigiri":[{"like":"mid","e":"normal","t":"おにぎり、ありがとん。読書の前に食べるねぇ"},{"like":"mid","e":"happy","t":"ほかほかだぁ。具は何かなぁ、当ててみよっか笑"}],"tea":[{"like":"like","e":"excited","t":"ティーセット！ {name}、わかってるぅ笑 さっそく一杯いれよっ"},{"like":"like","e":"happy","t":"本とお茶。これで最強の時間だねぇ🥺 ありがとん"}],"earphone":[{"like":"like","e":"excited","t":"イヤホン！ {name}、かたっぽ使ってみる？ おすすめ流すよぉ"},{"like":"like","e":"happy","t":"これで音楽に集中できるねぇ。ありがとん笑"}],"puzzle":[{"like":"like","e":"excited","t":"パズル！ {name}、一緒に解こ。作戦はもう考えてあるよぉ"},{"like":"like","e":"happy","t":"こういうの、たまらないんだよねぇ。さすが{name}だぁ笑"}],"sleeve":[{"like":"mid","e":"normal","t":"スリーブ、ありがとん。カードが長持ちしそうだねぇ"},{"like":"mid","e":"happy","t":"おそろい…{name}の分もあるのかなぁ笑"}],"cheki":[{"like":"bad","e":"troubled","t":"チェキかぁ…ひとりで撮られるの、ちょっと照れるなぁ"},{"like":"bad","e":"normal","t":"気持ちはうれしいよぉ。{name}が撮ってくれるなら、がんばる笑"}],"flower":[{"like":"mid","e":"happy","t":"ちいさな花束、かわいいねぇ。本の横に飾るよぉ"},{"like":"mid","e":"normal","t":"ほい、花束。部屋が少し明るくなるねぇ"}],"letter":[{"like":"like","e":"excited","t":"手紙！？ {name}の字、ゆっくり読ませてもらうねぇ🥺"},{"like":"like","e":"happy","t":"手書きって、いいよねぇ。大事にしまっとく、ありがとん"}],"candy":[{"like":"mid","e":"normal","t":"キャンディ、ありがとん笑 考えごとのおともにするねぇ"},{"like":"mid","e":"happy","t":"ひとつぶって、ちょうどいいねぇ。あまぁい"}],"keyholder":[{"like":"bad","e":"troubled","t":"キーホルダーかぁ…どこにつけるか、ちょっと迷うなぁ"},{"like":"bad","e":"normal","t":"気持ちはうれしいよぉ。本のかばんにつけてみるねぇ"}],"omamori":[{"like":"mid","e":"normal","t":"おまもり、ありがとん。ランキングの日に持っていくねぇ"},{"like":"mid","e":"happy","t":"小さくてかわいいねぇ。ちゃんと持ち歩くよぉ"}]},"momosuke":{"basket":[{"like":"mid","e":"excited","t":"ももだけのおやつバスケット！！ ぜんぶ食べていいの？w"},{"like":"mid","e":"happy","t":"{name}、ありがと！！ 練習のあとに食べる♡"}],"misanga":[{"like":"mid","e":"happy","t":"ミサンガ！！ {name}とおそろいにしよ♡"},{"like":"mid","e":"normal","t":"ありがと！！ ライブのときも、ずっとつけとく！！"}],"cake":[{"like":"like","e":"excited","t":"ケーキ！！ ももだけに！？ {name}、わかってる〜♡"},{"like":"like","e":"happy","t":"はんぶんこ…するのもったいないけど、{name}にならあげる！！"}],"onigiri":[{"like":"mid","e":"happy","t":"おにぎり！！ 練習のおともにする！！"},{"like":"mid","e":"normal","t":"{name}、ありがと！！ 具はなにかなw"}],"tea":[{"like":"bad","e":"troubled","t":"ティーセット…！！ もも、お茶いれたことないかもw"},{"like":"bad","e":"normal","t":"{name}の気持ちはうれしい！！ 甘くして飲んでみる♡"}],"earphone":[{"like":"like","e":"excited","t":"かたみみイヤホン！！ もう片方は{name}ね♡"},{"like":"like","e":"happy","t":"{name}、これで、ももの曲いっしょに聞けるじゃん！！"}],"puzzle":[{"like":"bad","e":"troubled","t":"パズル…！！ ひとりだと、なかなか終わらなそうw"},{"like":"bad","e":"normal","t":"{name}、ありがと！！ ちょっとずつ、がんばる！！"}],"sleeve":[{"like":"mid","e":"happy","t":"スリーブ！！ メタルナーのカードをぴかぴかにする！！"},{"like":"mid","e":"normal","t":"{name}、ありがと！！ かわいい色だね♡"}],"cheki":[{"like":"like","e":"excited","t":"ももだけのチェキ！！ 決めポーズ、するしかないじゃん♡"},{"like":"like","e":"wink","t":"アルバムの表紙は、もものこの1枚ねw"}],"flower":[{"like":"mid","e":"happy","t":"お花！！ ももの部屋がかわいくなる♡"},{"like":"mid","e":"normal","t":"{name}、ありがと！！ いい香り〜"}],"letter":[{"like":"mid","e":"surprise","t":"手紙！！ {name}から、もも宛て！？"},{"like":"mid","e":"happy","t":"なんか照れる…！！ 何回も読むね♡"}],"candy":[{"like":"like","e":"excited","t":"キャンディ！！ ひとつぶでも、ももの大好物！！"},{"like":"like","e":"happy","t":"{name}、さすが！！ 本番前になめるね♡"}],"keyholder":[{"like":"mid","e":"happy","t":"キーホルダー！！ スティックケースに付けるね！！"},{"like":"mid","e":"normal","t":"{name}、ありがと！！ 毎日持ってく！！"}],"omamori":[{"like":"bad","e":"troubled","t":"おまもり…！！ もも、ちゃんと持ってられるかなw"},{"like":"bad","e":"normal","t":"{name}の気持ちはうれしい！！ ライブのかばんに入れとく！！"}]},"mua":{"basket":[{"like":"mid","e":"happy","t":"あたしだけのおやつバスケット？ ちびちび食べよーっと♪"},{"like":"mid","e":"normal","t":"{name}、ありがと！ 中身、なにかなー？"}],"misanga":[{"like":"like","e":"excited","t":"ミサンガ！？ {name}とおそろいにしよーよ✨"},{"like":"like","e":"happy","t":"あたしの好きな色ぢゃん…まぢうれしい♪"}],"cake":[{"like":"like","e":"excited","t":"ケーキ！ {name}、はんぶんこする？ それともあたし全部？ｗ"},{"like":"like","e":"happy","t":"ひとりでもらうケーキ、なんか特別ぢゃん♪"}],"onigiri":[{"like":"mid","e":"happy","t":"ほかほかー！ あったかいうちにいただきまーす♪"},{"like":"mid","e":"normal","t":"{name}、ありがと！ 具、当ててみよっかな"}],"tea":[{"like":"mid","e":"happy","t":"ティーセット、おしゃれー！ ひとりでお茶会しちゃお♪"},{"like":"mid","e":"normal","t":"{name}、ありがと！ カップ、大事に使うね"}],"earphone":[{"like":"mid","e":"happy","t":"かたみみイヤホン！ もう片方、{name}に貸したげる♪"},{"like":"mid","e":"normal","t":"{name}、ありがと！ どの曲から聞こっかなー"}],"puzzle":[{"like":"bad","e":"troubled","t":"パズル…あたし、こういうの苦手かもｗ"},{"like":"bad","e":"normal","t":"{name}の気持ちはうれしい！ 1ピースずつ、やってみる👍"}],"sleeve":[{"like":"bad","e":"troubled","t":"スリーブ…カードのとこに付けるんだっけ？ｗ"},{"like":"bad","e":"normal","t":"{name}、ありがと！ 使い方、あとで教えてほしー"}],"cheki":[{"like":"like","e":"excited","t":"チェキ！？ ひとりで撮ってもらうの、ちょっと照れるぢゃんｗ"},{"like":"like","e":"happy","t":"まぢうれしい！ アルバムの最初の1枚にする✨"}],"flower":[{"like":"mid","e":"happy","t":"花束、かわいー！ 部屋のとこに飾ろっと♪"},{"like":"mid","e":"normal","t":"{name}、ありがと！ いい香りー"}],"letter":[{"like":"mid","e":"surprise","t":"手紙！？ {name}の字、はじめて見たかも！"},{"like":"mid","e":"happy","t":"こっそり何回も読み返しちゃお♪"}],"candy":[{"like":"mid","e":"happy","t":"ひとつぶキャンディ！ 大事に食べるね♪"},{"like":"mid","e":"normal","t":"{name}、ありがと！ 何味だろー？"}],"keyholder":[{"like":"like","e":"excited","t":"キーホルダー！ かばんのとこに付けよっと✨"},{"like":"like","e":"happy","t":"{name}、センスよすぎ！ 毎日持ち歩くね♪"}],"omamori":[{"like":"bad","e":"troubled","t":"おまもり…あたし、こういうの持ち慣れてなくてｗ"},{"like":"bad","e":"normal","t":"でも、{name}の気持ちはうれしい！ かばんに入れとくね"}]},"sorashido":{"basket":[{"like":"mid","e":"happy","t":"おやつバスケットですか！ 中身、数えてみてもいいですか？笑"},{"like":"mid","e":"normal","t":"ありがとうございます。表づくりの合間に食べますね"}],"misanga":[{"like":"mid","e":"happy","t":"おそろいのミサンガですか。{name}とおそろいにしましょうか"},{"like":"mid","e":"normal","t":"ミサンガ、ありがとうございます。勝負の日につけます"}],"cake":[{"like":"mid","e":"happy","t":"はんぶんこケーキ・・・{name}と半分にしましょうか。角度は任せてください笑"},{"like":"mid","e":"normal","t":"ケーキ、ありがとうございます。計算のあとに食べますね"}],"onigiri":[{"like":"like","e":"excited","t":"おにぎり！ うぉぉぉ、ちょうどお腹ぺこぺこだったんです！"},{"like":"like","e":"happy","t":"{name}、ありがとうございます！ これで夜まで計算できます笑"}],"tea":[{"like":"bad","e":"troubled","t":"ティーセットですか・・・ゆっくり飲むの、そわそわするんですよね笑"},{"like":"bad","e":"normal","t":"気持ちはうれしいです。いれ方、表にして覚えますね笑"}],"earphone":[{"like":"mid","e":"normal","t":"イヤホン、ありがとうございます。{name}、かたっぽ使いますか？"},{"like":"mid","e":"happy","t":"これで曲のBPM、もっと正確に数えられますね笑"}],"puzzle":[{"like":"like","e":"excited","t":"パズル！ {name}、一緒に解きましょう。これは燃えますねー！"},{"like":"like","e":"happy","t":"解く順番、もう頭の中で表にしてます笑 ありがとうございます！"}],"sleeve":[{"like":"like","e":"excited","t":"スリーブ！ デッキがでーじかっこよくなりますね！"},{"like":"like","e":"happy","t":"{name}、ありがとうございます！ さっそくカードに入れてみます"}],"cheki":[{"like":"mid","e":"happy","t":"チェキですか。ひとりで撮られるのは、ちょっと照れますね笑"},{"like":"mid","e":"normal","t":"思い出チェキ、表に貼っておきますね"}],"flower":[{"like":"bad","e":"troubled","t":"花束ですか・・・どう飾るか、計算が出ないですね笑"},{"like":"bad","e":"normal","t":"気持ちはうれしいです。水やりの日、表にしておきます"}],"letter":[{"like":"bad","e":"troubled","t":"手紙！？ 読むの、ちょっと照れますね笑 ・・・あとでちゃんと読みます"},{"like":"bad","e":"normal","t":"文字が多いのは表で慣れてるんですけど・・・手紙は緊張しますね笑"}],"candy":[{"like":"mid","e":"happy","t":"キャンディひとつぶですか。糖分の補給にちょうどいいですね笑"},{"like":"mid","e":"normal","t":"ありがとうございます。計算の合間になめますね"}],"keyholder":[{"like":"like","e":"excited","t":"キーホルダー！ カード部屋のカギにつけます！"},{"like":"like","e":"happy","t":"{name}、ありがとうございます。毎日持ち歩きますね笑"}],"omamori":[{"like":"mid","e":"normal","t":"おまもり、ありがとうございます。次の勝負に持っていきます"},{"like":"mid","e":"happy","t":"確率は変わらないですけど・・・気持ちはでーじ上がりますね笑"}]}});
 // ===== 助手ライフの家具(1人に贈る・部屋に置く。段階B 2026-11-08 社長 GIFT-PLAN.md の3) =====
 // key … 好みの表・台詞で使う名前 / itemId … 持ち物の id(furn_<key>) / slot … 置き場所(ceil 天井・wall 壁・floor 床)
 // 名前・絵・値段は持ち物(BREEDER_MARKET_ITEMS)と交換所(RHYTHM_EVENT_POINT_SHOP_OFFERS)が正本
@@ -23008,7 +23008,7 @@ const ASSISTANT_LIFE_FURN_LIKES = Object.freeze({
 // 2026-11-20 社長 r1119-043 ①で 80(好き 120)から下げた
 const ASSISTANT_LIFE_FURN_PLAYER = 27;
 // 家具を贈ったときの台詞(コトバ・ツムギの furn を取り込んだもの)。{ [助手]: { [key]: [{ like, e, t }] } }
-const ASSISTANT_LIFE_FURN_LINES = Object.freeze({"atsu":{"sofa":[{"like":"like","lines":[{"e":"excited","t":"ソファ！ ここで作戦考えるの、最高じゃん笑"}]}],"bear":[{"like":"mid","lines":[{"e":"happy","t":"くまのぬいぐるみ笑 意外と落ち着くかも！"}]}],"plant":[{"like":"mid","lines":[{"e":"normal","t":"観葉植物ね！ 水やり、忘れないようにする笑"}]}],"record":[{"like":"like","lines":[{"e":"excited","t":"レコードプレーヤー！ 好きな曲、ずっとかけとこ笑"}]}],"nyacushion":[{"like":"mid","lines":[{"e":"happy","t":"ニャーのクッション笑 かわいいじゃん！"}]}],"starpic":[{"like":"mid","lines":[{"e":"normal","t":"星空の絵！ 部屋がちょっと大人っぽくなった笑"}]}],"trophy":[{"like":"like","lines":[{"e":"excited","t":"トロフィー棚！ これから全部ここに並べる笑"}]}],"bookshelf":[{"like":"mid","lines":[{"e":"normal","t":"本棚ね！ 攻略の本、並べとこ笑"}]}],"heartmirror":[{"like":"bad","lines":[{"e":"troubled","t":"ハートの鏡か…俺に似合うかな笑 でも、ありがと！"}]}],"lantern":[{"like":"mid","lines":[{"e":"happy","t":"星のランタン、いい感じ！ 部屋が明るくなった笑"}]}],"mirrorball":[{"like":"mid","lines":[{"e":"excited","t":"ミラーボール！ 部屋で一曲やりたくなる笑"}]}],"windbell":[{"like":"mid","lines":[{"e":"happy","t":"風鈴だ！ いい音するじゃん笑"}]}],"clock":[{"like":"mid","lines":[{"e":"happy","t":"ふりこ時計ね！ いいじゃん、ありがと笑"}]}],"map":[{"like":"mid","lines":[{"e":"happy","t":"冒険の地図！ 次のクエスト、これで決めよ笑"}]}],"guitar":[{"like":"like","lines":[{"e":"excited","t":"ギター！？ まじで？ {name}、わかってるじゃん！ 最高！"}]}],"tv":[{"like":"mid","lines":[{"e":"happy","t":"レトロテレビね！ 味があっていいね笑"}]}],"windowflower":[{"like":"bad","lines":[{"e":"troubled","t":"花かー…世話できるかな笑 でも気持ちはうれしいよ！"}]}],"fishbowl":[{"like":"mid","lines":[{"e":"happy","t":"金魚ばちね！ 見てると落ち着くかも笑"}]}],"pendant":[{"like":"mid","lines":[{"e":"happy","t":"ペンダントライト、いいね！ 作戦会議がはかどる笑"}]}],"garland":[{"like":"mid","lines":[{"e":"happy","t":"ガーランド！ パーティの拠点っぽくていいじゃん笑"}]}]},"dra":{"sofa":[{"like":"like","lines":[{"e":"excited","t":"おお、ソファ！ ふかふかだな…"},{"e":"happy","t":"{name}、ありがとな。ここが、おでの特等席だ"}]}],"bear":[{"like":"like","lines":[{"e":"excited","t":"でっかいくまか！"},{"e":"happy","t":"おで、こういうの好きなんだよな、えへへ。大事にするぞ"}]}],"plant":[{"like":"mid","lines":[{"e":"normal","t":"観葉植物か。水やり、忘れないようにしないとな"}]}],"record":[{"like":"mid","lines":[{"e":"happy","t":"レコードプレーヤーか。おでの好きな曲、かけてみるか"}]}],"nyacushion":[{"like":"like","lines":[{"e":"excited","t":"ニャーのクッション！ もふもふだぞ…"},{"e":"happy","t":"{name}、わかってるな。ずっと抱えていられるぞ"}]}],"starpic":[{"like":"mid","lines":[{"e":"normal","t":"星空の絵か。見てると、眠くなってくるな"}]}],"trophy":[{"like":"bad","lines":[{"e":"troubled","t":"トロフィー棚か…。おで、飾るものあったかな"},{"e":"normal","t":"{name}の気持ちはうれしいぞ。決勝のメダルでも並べるか"}]}],"bookshelf":[{"like":"mid","lines":[{"e":"normal","t":"本棚か。攻略の本を並べておくか"}]}],"heartmirror":[{"like":"mid","lines":[{"e":"surprise","t":"ハートの鏡か。…おでの顔、ちょっとかわいく見えるな"}]}],"lantern":[{"like":"mid","lines":[{"e":"happy","t":"星のランタンか。部屋があったかくなるな"}]}],"mirrorball":[{"like":"mid","lines":[{"e":"surprise","t":"ミラーボールか！ おでの部屋、ずいぶん派手になるな"}]}],"windbell":[{"like":"mid","lines":[{"e":"happy","t":"風鈴か。ちりんって、いい音だな"}]}],"clock":[{"like":"bad","lines":[{"e":"troubled","t":"ふりこ時計か…音で起きちまいそうだな。でも気持ちはうれしいぞ"}]}],"map":[{"like":"mid","lines":[{"e":"happy","t":"冒険の地図か。ながめてるだけで行った気になれるな"}]}],"guitar":[{"like":"mid","lines":[{"e":"happy","t":"ギターか。おでも弾いてみるかな。ありがとな"}]}],"tv":[{"like":"like","lines":[{"e":"excited","t":"レトロテレビ！ ごろごろしながら見られるな。うれしいぞ、えへへ"}]}],"windowflower":[{"like":"mid","lines":[{"e":"happy","t":"窓辺の花か。水やり、忘れないようにするからな"}]}],"fishbowl":[{"like":"mid","lines":[{"e":"happy","t":"金魚ばちか。のんびり泳いでて、おでみたいだな"}]}],"pendant":[{"like":"mid","lines":[{"e":"happy","t":"ペンダントライトか。部屋があったかくなるな。ありがとな"}]}],"garland":[{"like":"mid","lines":[{"e":"happy","t":"ガーランドか。にぎやかでいいな。えへへ"}]}]},"erubin":{"sofa":[{"like":"mid","lines":[{"e":"happy","t":"ふかふかソファ、ありがとう。座ると落ち着くね"}]}],"bear":[{"like":"mid","lines":[{"e":"happy","t":"くまのぬいぐるみ、かわいいね。ベッドの横に置こうかな"}]}],"plant":[{"like":"like","lines":[{"e":"excited","t":"観葉植物！ 部屋に緑があると、ほっとするんだ。ありがとう"}]}],"record":[{"like":"mid","lines":[{"e":"normal","t":"レコードプレーヤー、いいね。静かな曲を聞こうかな"}]}],"nyacushion":[{"like":"mid","lines":[{"e":"happy","t":"ニャーのクッション、ふわふわだね😊"}]}],"starpic":[{"like":"mid","lines":[{"e":"normal","t":"星空の絵、きれいだね。見ていると落ち着くよ"}]}],"trophy":[{"like":"mid","lines":[{"e":"normal","t":"トロフィー棚か。カードの記念、並べてみようかな"}]}],"bookshelf":[{"like":"mid","lines":[{"e":"happy","t":"小さな本棚、ありがとう。この世界の本、集めてみるね"}]}],"heartmirror":[{"like":"mid","lines":[{"e":"normal","t":"ハートの鏡、かわいいね。毎日見るようにするよ"}]}],"lantern":[{"like":"like","lines":[{"e":"excited","t":"星のランタン！ やさしい明かりで、部屋がいい感じになるね"}]}],"mirrorball":[{"like":"bad","lines":[{"e":"troubled","t":"ミラーボールか…少しにぎやかすぎるかもしれないけど、気持ちはうれしいよ"}]}],"windbell":[{"like":"like","lines":[{"e":"happy","t":"風鈴の音、いいね。{name}、ありがとう☺️"}]}],"clock":[{"like":"mid","lines":[{"e":"happy","t":"ふりこ時計か。音が落ち着くね。ありがとう"}]}],"map":[{"like":"mid","lines":[{"e":"happy","t":"冒険の地図だね。旅をしていたころを思い出すかな"}]}],"guitar":[{"like":"mid","lines":[{"e":"happy","t":"ギターか。みんなが集まったときに弾けるといいね"}]}],"tv":[{"like":"mid","lines":[{"e":"happy","t":"レトロテレビ、いい味だね。ありがとう"}]}],"windowflower":[{"like":"mid","lines":[{"e":"happy","t":"窓辺の花、きれいだね。大事に育てるよ"}]}],"fishbowl":[{"like":"mid","lines":[{"e":"happy","t":"金魚ばちか。見ていると気持ちがゆるむね"}]}],"pendant":[{"like":"like","lines":[{"e":"excited","t":"ペンダントライト！ うれしいな。{name}さん、部屋がやさしくなるね"}]}],"garland":[{"like":"bad","lines":[{"e":"troubled","t":"ガーランドか…俺には少しにぎやかかな。でも気持ちはうれしいよ"}]}]},"kiki":{"sofa":[{"like":"mid","lines":[{"e":"happy","t":"ふかふかでつね。本を読むのに、ちょうどよさそうでつ"}]}],"bear":[{"like":"mid","lines":[{"e":"happy","t":"まあ、くまのぬいぐるみ。棚の上に、座っていただきましょう"}]}],"plant":[{"like":"like","lines":[{"e":"excited","t":"まあ、観葉植物…！ 部屋に緑があるのは、うれしいでつ"},{"e":"happy","t":"毎日、お水をあげまつね♪"}]}],"record":[{"like":"mid","lines":[{"e":"normal","t":"レコードプレーヤーでつか。静かな曲を、かけてみまつね"}]}],"nyacushion":[{"like":"mid","lines":[{"e":"happy","t":"ニャーさんのクッション、やわらかいでつね"}]}],"starpic":[{"like":"mid","lines":[{"e":"happy","t":"星空の絵…静かな気持ちになりますね"}]}],"trophy":[{"like":"mid","lines":[{"e":"wink","t":"トロフィー棚でつか。火力の記録を、並べましょう♪"}]}],"bookshelf":[{"like":"like","lines":[{"e":"excited","t":"小さな本棚…！ ちょうど本の置き場所に困っていたんでつ"},{"e":"happy","t":"{name}、ありがとうございまつ。大切に使いまつ"}]}],"heartmirror":[{"like":"mid","lines":[{"e":"normal","t":"ハートの鏡でつか。身だしなみを整えるのに、よさそうでつ"}]}],"lantern":[{"like":"mid","lines":[{"e":"happy","t":"星のランタン…やさしい灯りでつね"}]}],"mirrorball":[{"like":"bad","lines":[{"e":"troubled","t":"まあ、ミラーボール…。私の部屋が、にぎやかになりまつね"},{"e":"normal","t":"{name}のお気持ち、うれしいでつ。たまに回してみまつね"}]}],"windbell":[{"like":"like","lines":[{"e":"excited","t":"風鈴…！ 涼しい音でつね♪"},{"e":"happy","t":"窓辺に下げて、毎日聞きまつ"}]}],"clock":[{"like":"like","lines":[{"e":"excited","t":"ふりこ時計…！ とてもうれしいでつ。{name}、大切にしまつね♪"}]}],"map":[{"like":"mid","lines":[{"e":"happy","t":"冒険の地図でつね。ありがとうございまつ♪"}]}],"guitar":[{"like":"mid","lines":[{"e":"happy","t":"ギターでつか。少しずつ練習してみまつね"}]}],"tv":[{"like":"bad","lines":[{"e":"troubled","t":"レトロテレビでつか…お気持ちはうれしいでつ。そっと置いておきまつね"}]}],"windowflower":[{"like":"mid","lines":[{"e":"happy","t":"窓辺のお花、ありがとうございまつ♪ 毎朝お水をあげまつね"}]}],"fishbowl":[{"like":"mid","lines":[{"e":"happy","t":"金魚ばち、涼しげでつね。ありがとうございまつ"}]}],"pendant":[{"like":"mid","lines":[{"e":"happy","t":"ペンダントライト、本が読みやすくなりまつ♪"}]}],"garland":[{"like":"mid","lines":[{"e":"happy","t":"ガーランドでつね。お部屋が明るくなりまつ♪"}]}]},"kyuko":{"sofa":[{"like":"mid","lines":[{"e":"happy","t":"ふかふかソファだぁ。ここで本読もっかなぁ"}]}],"bear":[{"like":"mid","lines":[{"e":"normal","t":"くまのぬいぐるみかぁ。本棚の横に座らせとくねぇ"}]}],"plant":[{"like":"mid","lines":[{"e":"normal","t":"観葉植物、いいねぇ。部屋が落ち着くよぉ"}]}],"record":[{"like":"mid","lines":[{"e":"happy","t":"レコードプレーヤー！ 音楽、もっと聞けるねぇ笑"}]}],"nyacushion":[{"like":"like","lines":[{"e":"excited","t":"ニャーのクッション！ {name}、わかってるぅ笑 ずっと抱えてるかも"}]}],"starpic":[{"like":"like","lines":[{"e":"excited","t":"星空の絵！ 見てると、考えごとがはかどるんだよねぇ"}]}],"trophy":[{"like":"mid","lines":[{"e":"normal","t":"トロフィー棚かぁ。ランキングの思い出、並べよっかなぁ笑"}]}],"bookshelf":[{"like":"like","lines":[{"e":"excited","t":"小さな本棚！ ありがとん、{name}🥺 さっそく並べるよぉ"}]}],"heartmirror":[{"like":"mid","lines":[{"e":"normal","t":"ハートの鏡かぁ。寝ぐせ、ちゃんと見るようにするねぇ笑"}]}],"lantern":[{"like":"mid","lines":[{"e":"happy","t":"星のランタン、夜の読書にちょうどいいねぇ"}]}],"mirrorball":[{"like":"bad","lines":[{"e":"troubled","t":"ミラーボールかぁ…まぶしくて、本が読めないかもぉ。でも、ありがとん笑"}]}],"windbell":[{"like":"mid","lines":[{"e":"happy","t":"風鈴、いい音だねぇ。静かな部屋に合うよぉ"}]}],"clock":[{"like":"mid","lines":[{"e":"happy","t":"ふりこ時計だぁ。ありがとん笑"}]}],"map":[{"like":"mid","lines":[{"e":"happy","t":"冒険の地図かぁ。見てるだけで楽しいねぇ"}]}],"guitar":[{"like":"mid","lines":[{"e":"happy","t":"ギターだ！ ちょっと弾いてみたいなぁ。ありがとん笑"}]}],"tv":[{"like":"mid","lines":[{"e":"happy","t":"レトロテレビ、いい形してるねぇw ありがとぉ"}]}],"windowflower":[{"like":"mid","lines":[{"e":"happy","t":"窓辺の花、いいねぇ。水やり忘れないようにするよぉ"}]}],"fishbowl":[{"like":"like","lines":[{"e":"excited","t":"金魚ばち！ え、すごくうれしい…ずっと見てられるよぉ🥺"}]}],"pendant":[{"like":"mid","lines":[{"e":"happy","t":"ペンダントライト、落ち着く明るさだねぇ。ありがとん笑"}]}],"garland":[{"like":"mid","lines":[{"e":"happy","t":"ガーランドかぁ。部屋が楽しそうになったねぇw"}]}]},"momosuke":{"sofa":[{"like":"mid","lines":[{"e":"happy","t":"ふかふかソファ！！ ライブのあとはここで休むね♡"}]}],"bear":[{"like":"mid","lines":[{"e":"happy","t":"くまのぬいぐるみ！！ ももの部屋のマスコットにする！！"}]}],"plant":[{"like":"bad","lines":[{"e":"troubled","t":"観葉植物…！！ もも、お世話できるかなw"},{"e":"normal","t":"{name}の気持ちはうれしい！！ がんばって水あげる！！"}]}],"record":[{"like":"like","lines":[{"e":"excited","t":"レコードプレーヤー！！ ももの曲、いい音で聞ける！！♡"},{"e":"wink","t":"{name}、さすがすぎw"}]}],"nyacushion":[{"like":"mid","lines":[{"e":"happy","t":"ニャーのクッション、もふもふ〜！！"}]}],"starpic":[{"like":"mid","lines":[{"e":"normal","t":"星空の絵！！ ステージの照明みたいできれい♡"}]}],"trophy":[{"like":"mid","lines":[{"e":"excited","t":"トロフィー棚！！ ももの優勝カップ、ここに並べる！！"}]}],"bookshelf":[{"like":"mid","lines":[{"e":"normal","t":"本棚！！ ももの楽譜、ここにしまおっと"}]}],"heartmirror":[{"like":"like","lines":[{"e":"excited","t":"ハートの鏡！！ もものためにあるような鏡じゃん♡"},{"e":"happy","t":"毎日ここでポーズの練習する！！"}]}],"lantern":[{"like":"mid","lines":[{"e":"happy","t":"星のランタン、きらきらでかわいい♡"}]}],"mirrorball":[{"like":"like","lines":[{"e":"excited","t":"ミラーボール！！ 部屋がステージになっちゃう！！"},{"e":"wink","t":"{name}、いちばん前で見ててねw"}]}],"windbell":[{"like":"mid","lines":[{"e":"normal","t":"風鈴！！ ちりんって鳴るの、リズムっぽいw"}]}],"clock":[{"like":"mid","lines":[{"e":"happy","t":"ふりこ時計じゃん！！ ありがとw リズム取れそう"}]}],"map":[{"like":"mid","lines":[{"e":"happy","t":"冒険の地図！！ ももの行き先、決めちゃお♡"}]}],"guitar":[{"like":"like","lines":[{"e":"excited","t":"ギター！！ まって、ももこれ欲しかったの！！ すご♡"}]}],"tv":[{"like":"mid","lines":[{"e":"happy","t":"レトロテレビ、かわいいじゃんw ありがと！！"}]}],"windowflower":[{"like":"mid","lines":[{"e":"happy","t":"お花だ！！ ももの部屋がかわいくなるね♡"}]}],"fishbowl":[{"like":"mid","lines":[{"e":"happy","t":"金魚ばち！！ ももが名前つけてあげるw"}]}],"pendant":[{"like":"mid","lines":[{"e":"happy","t":"ペンダントライト！！ ももにスポットライトだね♡"}]}],"garland":[{"like":"mid","lines":[{"e":"happy","t":"ガーランド！！ ライブ会場みたいじゃんw"}]}]},"mua":{"sofa":[{"like":"mid","lines":[{"e":"happy","t":"ふかふかソファ！ ごろごろしながらおしゃべりできるぢゃん♪"}]}],"bear":[{"like":"like","lines":[{"e":"excited","t":"くまのぬいぐるみ！？ まぢかわいい…！"},{"e":"happy","t":"今日から、ぎゅってして寝る〜♪"}]}],"plant":[{"like":"mid","lines":[{"e":"normal","t":"観葉植物、部屋がおしゃれになるね！ 水やり、がんばる♪"}]}],"record":[{"like":"mid","lines":[{"e":"happy","t":"レコードプレーヤー！ なんか大人っぽいぢゃん♪"}]}],"nyacushion":[{"like":"mid","lines":[{"e":"happy","t":"ニャーのクッション、もちもちしてる〜！"}]}],"starpic":[{"like":"mid","lines":[{"e":"normal","t":"星空の絵、きれい…！ 部屋がちょっと落ち着くかも"}]}],"trophy":[{"like":"mid","lines":[{"e":"wink","t":"トロフィー棚！ あたしの記録、ここに並べよっかな♪"}]}],"bookshelf":[{"like":"bad","lines":[{"e":"troubled","t":"本棚…！ あたし、本あんまり読まないけど…"},{"e":"normal","t":"{name}の気持ちはうれしい！ コーデの雑誌、並べてみる♪"}]}],"heartmirror":[{"like":"like","lines":[{"e":"excited","t":"ハートの鏡！？ まぢで理想のやつぢゃん！"},{"e":"happy","t":"毎日コーデ見るの、もっと楽しくなる♪"}]}],"lantern":[{"like":"mid","lines":[{"e":"happy","t":"星のランタン、光るとかわいい〜！"}]}],"mirrorball":[{"like":"like","lines":[{"e":"excited","t":"ミラーボール！！ 部屋がライブ会場になるぢゃん！ｗ"},{"e":"happy","t":"{name}、ありがと♪ いっしょに踊ろ！"}]}],"windbell":[{"like":"mid","lines":[{"e":"normal","t":"風鈴、ちりんって鳴るの、いいね〜♪"}]}],"clock":[{"like":"mid","lines":[{"e":"happy","t":"ふりこ時計だー！ {name}、ありがとー♪"}]}],"map":[{"like":"mid","lines":[{"e":"happy","t":"冒険の地図！ かべに貼ったら、まぢ映えるぢゃん♪"}]}],"guitar":[{"like":"mid","lines":[{"e":"happy","t":"ギターだ！ あたしも弾けるかなー？ ありがとー✨"}]}],"tv":[{"like":"mid","lines":[{"e":"happy","t":"レトロテレビ、かたちがかわいいー！ ありがと♪"}]}],"windowflower":[{"like":"like","lines":[{"e":"excited","t":"わー、お花！ まぢうれしい！ 窓辺がかわいくなるよー✨"}]}],"fishbowl":[{"like":"mid","lines":[{"e":"happy","t":"金魚ばちだ！ ずっと見ちゃいそうー♪ ありがとー"}]}],"pendant":[{"like":"mid","lines":[{"e":"happy","t":"ペンダントライト！ お部屋があったかくなるねー♪"}]}],"garland":[{"like":"mid","lines":[{"e":"happy","t":"ガーランドだー！ パーティーみたいぢゃん♪ ありがと✨"}]}]},"sorashido":{"sofa":[{"like":"mid","lines":[{"e":"happy","t":"ソファですか。計算の合間に休めますね笑"}]}],"bear":[{"like":"bad","lines":[{"e":"troubled","t":"くまのぬいぐるみですか・・・どこに置けばいいか、計算中です笑 ありがとうございます"}]}],"plant":[{"like":"mid","lines":[{"e":"normal","t":"観葉植物、ありがとうございます。水やりの日、表にしておきます"}]}],"record":[{"like":"mid","lines":[{"e":"happy","t":"レコードプレーヤー！ BPMを当てながら聞けますね笑"}]}],"nyacushion":[{"like":"mid","lines":[{"e":"normal","t":"ニャーのクッション、座り心地がいいですねー"}]}],"starpic":[{"like":"like","lines":[{"e":"excited","t":"星空の絵！ 星の数、数えたくなります・・・！"}]}],"trophy":[{"like":"like","lines":[{"e":"excited","t":"トロフィー棚！ 勝った記録、全部並べます笑"}]}],"bookshelf":[{"like":"mid","lines":[{"e":"normal","t":"本棚ですか。表のファイル、ちょうど入りますね"}]}],"heartmirror":[{"like":"mid","lines":[{"e":"normal","t":"ハートの鏡ですか。・・・勝ったときの顔、映してみますか笑"}]}],"lantern":[{"like":"like","lines":[{"e":"excited","t":"星のランタン！ これで表づくりがでーじはかどります・・・！"}]}],"mirrorball":[{"like":"mid","lines":[{"e":"surprise","t":"ミラーボール！ 回る速さ、計算したくなりますね笑"}]}],"windbell":[{"like":"mid","lines":[{"e":"happy","t":"風鈴ですか。鳴った回数、数えておきますね笑"}]}],"clock":[{"like":"mid","lines":[{"e":"happy","t":"ふりこ時計ですか。振れる回数、数えたくなりますね笑"}]}],"map":[{"like":"like","lines":[{"e":"excited","t":"冒険の地図・・・！ でーじうれしいです！ 道のり、ぜんぶ計算します笑"}]}],"guitar":[{"like":"mid","lines":[{"e":"happy","t":"ギターですか。三線と合わせてみたいですね笑"}]}],"tv":[{"like":"mid","lines":[{"e":"happy","t":"レトロテレビ、ありがとうございます。仕組みが気になりますね笑"}]}],"windowflower":[{"like":"mid","lines":[{"e":"happy","t":"窓辺の花、ありがとうございます。水やりの日、表にしておきます"}]}],"fishbowl":[{"like":"mid","lines":[{"e":"happy","t":"金魚ばちですか。泳ぐ道すじ、つい目で追っちゃいますね笑"}]}],"pendant":[{"like":"mid","lines":[{"e":"happy","t":"ペンダントライト、ありがとうございます。夜の計算がはかどります"}]}],"garland":[{"like":"mid","lines":[{"e":"happy","t":"ガーランドですか。旗の数、もう数えました笑"}]}]}});
+const ASSISTANT_LIFE_FURN_LINES = Object.freeze({"atsu":{"sofa":[{"like":"like","lines":[{"e":"excited","t":"ソファ！ ここで作戦考えるの、最高じゃん笑"}]}],"bear":[{"like":"mid","lines":[{"e":"happy","t":"くまのぬいぐるみ笑 意外と落ち着くかも！"}]}],"plant":[{"like":"mid","lines":[{"e":"normal","t":"観葉植物ね！ 水やり、忘れないようにする笑"}]}],"record":[{"like":"like","lines":[{"e":"excited","t":"レコードプレーヤー！ 好きな曲、ずっとかけとこ笑"}]}],"nyacushion":[{"like":"mid","lines":[{"e":"happy","t":"ニャーのクッション笑 かわいいじゃん！"}]}],"starpic":[{"like":"mid","lines":[{"e":"normal","t":"星空の絵！ 部屋がちょっと大人っぽくなった笑"}]}],"trophy":[{"like":"like","lines":[{"e":"excited","t":"トロフィー棚！ これから全部ここに並べる笑"}]}],"bookshelf":[{"like":"mid","lines":[{"e":"normal","t":"本棚ね！ 攻略の本、並べとこ笑"}]}],"heartmirror":[{"like":"bad","lines":[{"e":"troubled","t":"ハートの鏡か…俺に似合うかな笑 でも、ありがと！"}]}],"lantern":[{"like":"mid","lines":[{"e":"happy","t":"星のランタン、いい感じ！ 部屋が明るくなった笑"}]}],"mirrorball":[{"like":"mid","lines":[{"e":"excited","t":"ミラーボール！ 部屋で一曲やりたくなる笑"}]}],"windbell":[{"like":"mid","lines":[{"e":"happy","t":"風鈴だ！ いい音するじゃん笑"}]}],"clock":[{"like":"mid","lines":[{"e":"happy","t":"ふりこ時計ね！ いいじゃん、ありがと笑"}]}],"map":[{"like":"mid","lines":[{"e":"happy","t":"冒険の地図！ 次のクエスト、これで決めよ笑"}]}],"guitar":[{"like":"like","lines":[{"e":"excited","t":"ギター！？ まじで？ {name}、わかってるじゃん！ 最高！"}]}],"tv":[{"like":"mid","lines":[{"e":"happy","t":"レトロテレビね！ 味があっていいね笑"}]}],"windowflower":[{"like":"bad","lines":[{"e":"troubled","t":"花かー…世話できるかな笑 でも気持ちはうれしいよ！"}]}],"fishbowl":[{"like":"mid","lines":[{"e":"happy","t":"金魚ばちね！ 見てると落ち着くかも笑"}]}],"pendant":[{"like":"mid","lines":[{"e":"happy","t":"ペンダントライト、いいね！ 作戦会議がはかどる笑"}]}],"garland":[{"like":"mid","lines":[{"e":"happy","t":"ガーランド！ パーティの拠点っぽくていいじゃん笑"}]}]},"dra":{"sofa":[{"like":"like","lines":[{"e":"excited","t":"おお、ソファ！ ふかふかだな…"},{"e":"happy","t":"{name}、ありがとな。ここが、おでの特等席だ"}]}],"bear":[{"like":"like","lines":[{"e":"excited","t":"でっかいくまか！"},{"e":"happy","t":"おで、こういうの好きなんだよな、えへへ。大事にするぞ"}]}],"plant":[{"like":"mid","lines":[{"e":"normal","t":"観葉植物か。水やり、忘れないようにしないとな"}]}],"record":[{"like":"mid","lines":[{"e":"happy","t":"レコードプレーヤーか。おでの好きな曲、かけてみるか"}]}],"nyacushion":[{"like":"like","lines":[{"e":"excited","t":"ニャーのクッション！ もふもふだぞ…"},{"e":"happy","t":"{name}、わかってるな。ずっと抱えていられるぞ"}]}],"starpic":[{"like":"mid","lines":[{"e":"normal","t":"星空の絵か。見てると、眠くなってくるな"}]}],"trophy":[{"like":"bad","lines":[{"e":"troubled","t":"トロフィー棚か…。おで、飾るものあったかな"},{"e":"normal","t":"{name}の気持ちはうれしいぞ。決勝のメダルでも並べるか"}]}],"bookshelf":[{"like":"mid","lines":[{"e":"normal","t":"本棚か。攻略の本を並べておくか"}]}],"heartmirror":[{"like":"mid","lines":[{"e":"surprise","t":"ハートの鏡か。…おでの顔、ちょっとかわいく見えるな"}]}],"lantern":[{"like":"mid","lines":[{"e":"happy","t":"星のランタンか。部屋があったかくなるな"}]}],"mirrorball":[{"like":"mid","lines":[{"e":"surprise","t":"ミラーボールか！ おでの部屋、ずいぶん派手になるな"}]}],"windbell":[{"like":"mid","lines":[{"e":"happy","t":"風鈴か。ちりんって、いい音だな"}]}],"clock":[{"like":"bad","lines":[{"e":"troubled","t":"ふりこ時計か…音で起きちまいそうだな。でも気持ちはうれしいぞ"}]}],"map":[{"like":"mid","lines":[{"e":"happy","t":"冒険の地図か。ながめてるだけで行った気になれるな"}]}],"guitar":[{"like":"mid","lines":[{"e":"happy","t":"ギターか。おでも弾いてみるかな。ありがとな"}]}],"tv":[{"like":"like","lines":[{"e":"excited","t":"レトロテレビ！ ごろごろしながら見られるな。うれしいぞ、えへへ"}]}],"windowflower":[{"like":"mid","lines":[{"e":"happy","t":"窓辺の花か。水やり、忘れないようにするからな"}]}],"fishbowl":[{"like":"mid","lines":[{"e":"happy","t":"金魚ばちか。のんびり泳いでて、おでみたいだな"}]}],"pendant":[{"like":"mid","lines":[{"e":"happy","t":"ペンダントライトか。部屋があったかくなるな。ありがとな"}]}],"garland":[{"like":"mid","lines":[{"e":"happy","t":"ガーランドか。にぎやかでいいな。えへへ"}]}]},"erubin":{"sofa":[{"like":"mid","lines":[{"e":"happy","t":"ふかふかソファ、ありがとう。座ると落ち着くね"}]}],"bear":[{"like":"mid","lines":[{"e":"happy","t":"くまのぬいぐるみ、かわいいね。ベッドの横に置こうかな"}]}],"plant":[{"like":"like","lines":[{"e":"excited","t":"観葉植物！ 部屋に緑があると、ほっとするんだ。ありがとう"}]}],"record":[{"like":"mid","lines":[{"e":"normal","t":"レコードプレーヤー、いいね。静かな曲を聞こうかな"}]}],"nyacushion":[{"like":"mid","lines":[{"e":"happy","t":"ニャーのクッション、ふわふわだね😊"}]}],"starpic":[{"like":"mid","lines":[{"e":"normal","t":"星空の絵、きれいだね。見ていると落ち着くよ"}]}],"trophy":[{"like":"mid","lines":[{"e":"normal","t":"トロフィー棚か。カードの記念、並べてみようかな"}]}],"bookshelf":[{"like":"mid","lines":[{"e":"happy","t":"小さな本棚、ありがとう。この世界の本、集めてみるね"}]}],"heartmirror":[{"like":"mid","lines":[{"e":"normal","t":"ハートの鏡、かわいいね。毎日見るようにするよ"}]}],"lantern":[{"like":"like","lines":[{"e":"excited","t":"星のランタン！ やさしい明かりで、部屋がいい感じになるね"}]}],"mirrorball":[{"like":"bad","lines":[{"e":"troubled","t":"ミラーボールか…少しにぎやかすぎるかもしれないけど、気持ちはうれしいよ"}]}],"windbell":[{"like":"like","lines":[{"e":"happy","t":"風鈴の音、いいね。{name}、ありがとう☺️"}]}],"clock":[{"like":"mid","lines":[{"e":"happy","t":"ふりこ時計か。音が落ち着くね。ありがとう"}]}],"map":[{"like":"mid","lines":[{"e":"happy","t":"冒険の地図だね。旅をしていたころを思い出すかな"}]}],"guitar":[{"like":"mid","lines":[{"e":"happy","t":"ギターか。みんなが集まったときに弾けるといいね"}]}],"tv":[{"like":"mid","lines":[{"e":"happy","t":"レトロテレビ、いい味だね。ありがとう"}]}],"windowflower":[{"like":"mid","lines":[{"e":"happy","t":"窓辺の花、きれいだね。大事に育てるよ"}]}],"fishbowl":[{"like":"mid","lines":[{"e":"happy","t":"金魚ばちか。見ていると気持ちがゆるむね"}]}],"pendant":[{"like":"like","lines":[{"e":"excited","t":"ペンダントライト！ うれしいな。{name}さん、部屋がやさしくなるね"}]}],"garland":[{"like":"bad","lines":[{"e":"troubled","t":"ガーランドか…俺には少しにぎやかかな。でも気持ちはうれしいよ"}]}]},"kiki":{"sofa":[{"like":"mid","lines":[{"e":"happy","t":"ふかふかでつね。本を読むのに、ちょうどよさそうでつ"}]}],"bear":[{"like":"mid","lines":[{"e":"happy","t":"まあ、くまのぬいぐるみ。棚の上に、座っていただきましょう"}]}],"plant":[{"like":"like","lines":[{"e":"excited","t":"まあ、観葉植物…！ 部屋に緑があるのは、うれしいでつ"},{"e":"happy","t":"毎日、お水をあげまつね♪"}]}],"record":[{"like":"mid","lines":[{"e":"normal","t":"レコードプレーヤーでつか。静かな曲を、かけてみまつね"}]}],"nyacushion":[{"like":"mid","lines":[{"e":"happy","t":"ニャーさんのクッション、やわらかいでつね"}]}],"starpic":[{"like":"mid","lines":[{"e":"happy","t":"星空の絵…静かな気持ちになりまつね"}]}],"trophy":[{"like":"mid","lines":[{"e":"wink","t":"トロフィー棚でつか。火力の記録を、並べましょう♪"}]}],"bookshelf":[{"like":"like","lines":[{"e":"excited","t":"小さな本棚…！ ちょうど本の置き場所に困っていたんでつ"},{"e":"happy","t":"{name}、ありがとうございまつ。大切に使いまつ"}]}],"heartmirror":[{"like":"mid","lines":[{"e":"normal","t":"ハートの鏡でつか。身だしなみを整えるのに、よさそうでつ"}]}],"lantern":[{"like":"mid","lines":[{"e":"happy","t":"星のランタン…やさしい灯りでつね"}]}],"mirrorball":[{"like":"bad","lines":[{"e":"troubled","t":"まあ、ミラーボール…。私の部屋が、にぎやかになりまつね"},{"e":"normal","t":"{name}のお気持ち、うれしいでつ。たまに回してみまつね"}]}],"windbell":[{"like":"like","lines":[{"e":"excited","t":"風鈴…！ 涼しい音でつね♪"},{"e":"happy","t":"窓辺に下げて、毎日聞きまつ"}]}],"clock":[{"like":"like","lines":[{"e":"excited","t":"ふりこ時計…！ とてもうれしいでつ。{name}、大切にしまつね♪"}]}],"map":[{"like":"mid","lines":[{"e":"happy","t":"冒険の地図でつね。ありがとうございまつ♪"}]}],"guitar":[{"like":"mid","lines":[{"e":"happy","t":"ギターでつか。少しずつ練習してみまつね"}]}],"tv":[{"like":"bad","lines":[{"e":"troubled","t":"レトロテレビでつか…お気持ちはうれしいでつ。そっと置いておきまつね"}]}],"windowflower":[{"like":"mid","lines":[{"e":"happy","t":"窓辺のお花、ありがとうございまつ♪ 毎朝お水をあげまつね"}]}],"fishbowl":[{"like":"mid","lines":[{"e":"happy","t":"金魚ばち、涼しげでつね。ありがとうございまつ"}]}],"pendant":[{"like":"mid","lines":[{"e":"happy","t":"ペンダントライト、本が読みやすくなりまつ♪"}]}],"garland":[{"like":"mid","lines":[{"e":"happy","t":"ガーランドでつね。お部屋が明るくなりまつ♪"}]}]},"kyuko":{"sofa":[{"like":"mid","lines":[{"e":"happy","t":"ふかふかソファだぁ。ここで本読もっかなぁ"}]}],"bear":[{"like":"mid","lines":[{"e":"normal","t":"くまのぬいぐるみかぁ。本棚の横に座らせとくねぇ"}]}],"plant":[{"like":"mid","lines":[{"e":"normal","t":"観葉植物、いいねぇ。部屋が落ち着くよぉ"}]}],"record":[{"like":"mid","lines":[{"e":"happy","t":"レコードプレーヤー！ 音楽、もっと聞けるねぇ笑"}]}],"nyacushion":[{"like":"like","lines":[{"e":"excited","t":"ニャーのクッション！ {name}、わかってるぅ笑 ずっと抱えてるかも"}]}],"starpic":[{"like":"like","lines":[{"e":"excited","t":"星空の絵！ 見てると、考えごとがはかどるんだよねぇ"}]}],"trophy":[{"like":"mid","lines":[{"e":"normal","t":"トロフィー棚かぁ。ランキングの思い出、並べよっかなぁ笑"}]}],"bookshelf":[{"like":"like","lines":[{"e":"excited","t":"小さな本棚！ ありがとん、{name}🥺 さっそく並べるよぉ"}]}],"heartmirror":[{"like":"mid","lines":[{"e":"normal","t":"ハートの鏡かぁ。寝ぐせ、ちゃんと見るようにするねぇ笑"}]}],"lantern":[{"like":"mid","lines":[{"e":"happy","t":"星のランタン、夜の読書にちょうどいいねぇ"}]}],"mirrorball":[{"like":"bad","lines":[{"e":"troubled","t":"ミラーボールかぁ…まぶしくて、本が読めないかもぉ。でも、ありがとん笑"}]}],"windbell":[{"like":"mid","lines":[{"e":"happy","t":"風鈴、いい音だねぇ。静かな部屋に合うよぉ"}]}],"clock":[{"like":"mid","lines":[{"e":"happy","t":"ふりこ時計だぁ。ありがとん笑"}]}],"map":[{"like":"mid","lines":[{"e":"happy","t":"冒険の地図かぁ。見てるだけで楽しいねぇ"}]}],"guitar":[{"like":"mid","lines":[{"e":"happy","t":"ギターだ！ ちょっと弾いてみたいなぁ。ありがとん笑"}]}],"tv":[{"like":"mid","lines":[{"e":"happy","t":"レトロテレビ、いい形してるねぇw ありがとぉ"}]}],"windowflower":[{"like":"mid","lines":[{"e":"happy","t":"窓辺の花、いいねぇ。水やり忘れないようにするよぉ"}]}],"fishbowl":[{"like":"like","lines":[{"e":"excited","t":"金魚ばち！ え、すごくうれしい…ずっと見てられるよぉ🥺"}]}],"pendant":[{"like":"mid","lines":[{"e":"happy","t":"ペンダントライト、落ち着く明るさだねぇ。ありがとん笑"}]}],"garland":[{"like":"mid","lines":[{"e":"happy","t":"ガーランドかぁ。部屋が楽しそうになったねぇw"}]}]},"momosuke":{"sofa":[{"like":"mid","lines":[{"e":"happy","t":"ふかふかソファ！！ ライブのあとはここで休むね♡"}]}],"bear":[{"like":"mid","lines":[{"e":"happy","t":"くまのぬいぐるみ！！ ももの部屋のマスコットにする！！"}]}],"plant":[{"like":"bad","lines":[{"e":"troubled","t":"観葉植物…！！ もも、お世話できるかなw"},{"e":"normal","t":"{name}の気持ちはうれしい！！ がんばって水あげる！！"}]}],"record":[{"like":"like","lines":[{"e":"excited","t":"レコードプレーヤー！！ ももの曲、いい音で聞ける！！♡"},{"e":"wink","t":"{name}、さすがすぎw"}]}],"nyacushion":[{"like":"mid","lines":[{"e":"happy","t":"ニャーのクッション、もふもふ〜！！"}]}],"starpic":[{"like":"mid","lines":[{"e":"normal","t":"星空の絵！！ ステージの照明みたいできれい♡"}]}],"trophy":[{"like":"mid","lines":[{"e":"excited","t":"トロフィー棚！！ ももの優勝カップ、ここに並べる！！"}]}],"bookshelf":[{"like":"mid","lines":[{"e":"normal","t":"本棚！！ ももの楽譜、ここにしまおっと"}]}],"heartmirror":[{"like":"like","lines":[{"e":"excited","t":"ハートの鏡！！ もものためにあるような鏡じゃん♡"},{"e":"happy","t":"毎日ここでポーズの練習する！！"}]}],"lantern":[{"like":"mid","lines":[{"e":"happy","t":"星のランタン、きらきらでかわいい♡"}]}],"mirrorball":[{"like":"like","lines":[{"e":"excited","t":"ミラーボール！！ 部屋がステージになっちゃう！！"},{"e":"wink","t":"{name}、いちばん前で見ててねw"}]}],"windbell":[{"like":"mid","lines":[{"e":"normal","t":"風鈴！！ ちりんって鳴るの、リズムっぽいw"}]}],"clock":[{"like":"mid","lines":[{"e":"happy","t":"ふりこ時計じゃん！！ ありがとw リズム取れそう"}]}],"map":[{"like":"mid","lines":[{"e":"happy","t":"冒険の地図！！ ももの行き先、決めちゃお♡"}]}],"guitar":[{"like":"like","lines":[{"e":"excited","t":"ギター！！ まって、ももこれ欲しかったの！！ すご♡"}]}],"tv":[{"like":"mid","lines":[{"e":"happy","t":"レトロテレビ、かわいいじゃんw ありがと！！"}]}],"windowflower":[{"like":"mid","lines":[{"e":"happy","t":"お花だ！！ ももの部屋がかわいくなるね♡"}]}],"fishbowl":[{"like":"mid","lines":[{"e":"happy","t":"金魚ばち！！ ももが名前つけてあげるw"}]}],"pendant":[{"like":"mid","lines":[{"e":"happy","t":"ペンダントライト！！ ももにスポットライトだね♡"}]}],"garland":[{"like":"mid","lines":[{"e":"happy","t":"ガーランド！！ ライブ会場みたいじゃんw"}]}]},"mua":{"sofa":[{"like":"mid","lines":[{"e":"happy","t":"ふかふかソファ！ ごろごろしながらおしゃべりできるぢゃん♪"}]}],"bear":[{"like":"like","lines":[{"e":"excited","t":"くまのぬいぐるみ！？ まぢかわいい…！"},{"e":"happy","t":"今日から、ぎゅってして寝る〜♪"}]}],"plant":[{"like":"mid","lines":[{"e":"normal","t":"観葉植物、部屋がおしゃれになるね！ 水やり、がんばる♪"}]}],"record":[{"like":"mid","lines":[{"e":"happy","t":"レコードプレーヤー！ なんか大人っぽいぢゃん♪"}]}],"nyacushion":[{"like":"mid","lines":[{"e":"happy","t":"ニャーのクッション、もちもちしてる〜！"}]}],"starpic":[{"like":"mid","lines":[{"e":"normal","t":"星空の絵、きれい…！ 部屋がちょっと落ち着くかも"}]}],"trophy":[{"like":"mid","lines":[{"e":"wink","t":"トロフィー棚！ あたしの記録、ここに並べよっかな♪"}]}],"bookshelf":[{"like":"bad","lines":[{"e":"troubled","t":"本棚…！ あたし、本あんまり読まないけど…"},{"e":"normal","t":"{name}の気持ちはうれしい！ コーデの雑誌、並べてみる♪"}]}],"heartmirror":[{"like":"like","lines":[{"e":"excited","t":"ハートの鏡！？ まぢで理想のやつぢゃん！"},{"e":"happy","t":"毎日コーデ見るの、もっと楽しくなる♪"}]}],"lantern":[{"like":"mid","lines":[{"e":"happy","t":"星のランタン、光るとかわいい〜！"}]}],"mirrorball":[{"like":"like","lines":[{"e":"excited","t":"ミラーボール！！ 部屋がライブ会場になるぢゃん！ｗ"},{"e":"happy","t":"{name}、ありがと♪ いっしょに踊ろ！"}]}],"windbell":[{"like":"mid","lines":[{"e":"normal","t":"風鈴、ちりんって鳴るの、いいね〜♪"}]}],"clock":[{"like":"mid","lines":[{"e":"happy","t":"ふりこ時計だー！ {name}、ありがとー♪"}]}],"map":[{"like":"mid","lines":[{"e":"happy","t":"冒険の地図！ かべに貼ったら、まぢ映えるぢゃん♪"}]}],"guitar":[{"like":"mid","lines":[{"e":"happy","t":"ギターだ！ あたしも弾けるかなー？ ありがとー✨"}]}],"tv":[{"like":"mid","lines":[{"e":"happy","t":"レトロテレビ、かたちがかわいいー！ ありがと♪"}]}],"windowflower":[{"like":"like","lines":[{"e":"excited","t":"わー、お花！ まぢうれしい！ 窓辺がかわいくなるよー✨"}]}],"fishbowl":[{"like":"mid","lines":[{"e":"happy","t":"金魚ばちだ！ ずっと見ちゃいそうー♪ ありがとー"}]}],"pendant":[{"like":"mid","lines":[{"e":"happy","t":"ペンダントライト！ お部屋があったかくなるねー♪"}]}],"garland":[{"like":"mid","lines":[{"e":"happy","t":"ガーランドだー！ パーティーみたいぢゃん♪ ありがと✨"}]}]},"sorashido":{"sofa":[{"like":"mid","lines":[{"e":"happy","t":"ソファですか。計算の合間に休めますね笑"}]}],"bear":[{"like":"bad","lines":[{"e":"troubled","t":"くまのぬいぐるみですか・・・どこに置けばいいか、計算中です笑 ありがとうございます"}]}],"plant":[{"like":"mid","lines":[{"e":"normal","t":"観葉植物、ありがとうございます。水やりの日、表にしておきます"}]}],"record":[{"like":"mid","lines":[{"e":"happy","t":"レコードプレーヤー！ BPMを当てながら聞けますね笑"}]}],"nyacushion":[{"like":"mid","lines":[{"e":"normal","t":"ニャーのクッション、座り心地がいいですねー"}]}],"starpic":[{"like":"like","lines":[{"e":"excited","t":"星空の絵！ 星の数、数えたくなります・・・！"}]}],"trophy":[{"like":"like","lines":[{"e":"excited","t":"トロフィー棚！ 勝った記録、全部並べます笑"}]}],"bookshelf":[{"like":"mid","lines":[{"e":"normal","t":"本棚ですか。表のファイル、ちょうど入りますね"}]}],"heartmirror":[{"like":"mid","lines":[{"e":"normal","t":"ハートの鏡ですか。・・・勝ったときの顔、映してみますか笑"}]}],"lantern":[{"like":"like","lines":[{"e":"excited","t":"星のランタン！ これで表づくりがでーじはかどります・・・！"}]}],"mirrorball":[{"like":"mid","lines":[{"e":"surprise","t":"ミラーボール！ 回る速さ、計算したくなりますね笑"}]}],"windbell":[{"like":"mid","lines":[{"e":"happy","t":"風鈴ですか。鳴った回数、数えておきますね笑"}]}],"clock":[{"like":"mid","lines":[{"e":"happy","t":"ふりこ時計ですか。振れる回数、数えたくなりますね笑"}]}],"map":[{"like":"like","lines":[{"e":"excited","t":"冒険の地図・・・！ でーじうれしいです！ 道のり、ぜんぶ計算します笑"}]}],"guitar":[{"like":"mid","lines":[{"e":"happy","t":"ギターですか。三線と合わせてみたいですね笑"}]}],"tv":[{"like":"mid","lines":[{"e":"happy","t":"レトロテレビ、ありがとうございます。仕組みが気になりますね笑"}]}],"windowflower":[{"like":"mid","lines":[{"e":"happy","t":"窓辺の花、ありがとうございます。水やりの日、表にしておきます"}]}],"fishbowl":[{"like":"mid","lines":[{"e":"happy","t":"金魚ばちですか。泳ぐ道すじ、つい目で追っちゃいますね笑"}]}],"pendant":[{"like":"mid","lines":[{"e":"happy","t":"ペンダントライト、ありがとうございます。夜の計算がはかどります"}]}],"garland":[{"like":"mid","lines":[{"e":"happy","t":"ガーランドですか。旗の数、もう数えました笑"}]}]}});
 // 好きな家具を置いた部屋にいるときの吹き出し(段階C・2026-11-08 社長 ❶A。ツムギ)。{ [助手]: { [家具]: ひとこと } }
 const ASSISTANT_LIFE_FURNUSE_LINES = Object.freeze({"atsu":{"sofa":"ソファで作戦タイム笑","record":"レコードで一曲聞き中！","trophy":"トロフィーを磨き中笑","guitar":"ギターで一曲弾き中笑"},"dra":{"tv":"テレビ見てごろごろ中","sofa":"ソファでごろごろ中…","bear":"くまと並んでくつろぎ中","nyacushion":"ニャーのクッションでひと休み"},"erubin":{"plant":"植物の手入れ中だよ","lantern":"ランタンの明かりでひと息","windbell":"風鈴の音を聞いてるよ","pendant":"灯りの下でひと息中"},"kiki":{"clock":"ふりこをながめ中でつ","plant":"植物に水やり中でつ","bookshelf":"本棚の前で読書中でつ","windbell":"風鈴の音を聞いてまつ♪"},"kyuko":{"nyacushion":"ニャーのクッションで読書中","starpic":"星空の絵をながめ中ぁ","bookshelf":"本棚の整理中だよぉ","fishbowl":"金魚をながめ中だよぉ"},"momosuke":{"guitar":"ギターで作曲中！！","record":"レコードで歌の練習中！！","heartmirror":"鏡の前で振り付け中♡","mirrorball":"ミラーボールでライブ中！！"},"mua":{"windowflower":"お花にお水あげ中♪","bear":"くまをぎゅっと中♪","heartmirror":"鏡の前でポーズ研究中♪","mirrorball":"ミラーボールでノリノリ中ｗ"},"sorashido":{"starpic":"星を数え中です・・・！","trophy":"トロフィーの並びを計算中","lantern":"ランタンの下で表づくり中","map":"地図で道のりを計算中"}});
 // 遊びに来た助手が部屋の主の家具に触れる掛け合い(段階C・2026-11-08 社長 ❷A。ツムギ)。[{ guest, host, item, lines: [{ who, e, t }] }]
@@ -23019,7 +23019,7 @@ const ASSISTANT_LIFE_LAYOUT_LINES = Object.freeze({"mua":{"done":["できたー�
 // 贈ったときの台詞(コトバ・ツムギ。lines/ORDER-GIFT.md の gift・hint を取り込んだもの)。{ [助手]: { [key]: [{ like, e, t }] } } / { [助手]: { [key]: { e, t } } }
 // 空のあいだは上の仮の1行(TEMP)を使う
 const ASSISTANT_LIFE_PLAN_LINES = Object.freeze({"mua":{"ok":[{"e":"happy","t":"{place}ね、りょーかい！ いってきまーす♪"},{"e":"excited","t":"{c}のおすすめなら行くしかないぢゃんｗ"}],"no":[{"e":"wink","t":"ごめんね〜、今日は{place}の気分だったのｗ"},{"e":"normal","t":"なんか足が{place}に向いちゃった！ また今度ね🌙"}]},"kiki":{"ok":[{"e":"happy","t":"{place}でつね。いってきまつ♪"},{"e":"excited","t":"{c}のお願いなら、よろこんで行きまつ♪"}],"no":[{"e":"normal","t":"今日はなんだか{place}の気分でつ。ごめんなさいでつ"},{"e":"wink","t":"気がついたら{place}にいたでつ♪ また次回でつ"}]},"momosuke":{"ok":[{"e":"excited","t":"{place}ね！！ ももにおまかせ♡"},{"e":"happy","t":"{c}がそう言うなら、行ってくる！！"}],"no":[{"e":"wink","t":"ごめんね！！ 今日は{place}の気分だったの♡"},{"e":"happy","t":"{place}に呼ばれた気がしたの！！ また今度ね♡"}]},"dra":{"ok":[{"e":"happy","t":"{place}か。おで、行ってくるな、えへへ"},{"e":"normal","t":"{c}の頼みなら、断る理由はないな"}],"no":[{"e":"normal","t":"今日は{place}の気分だったな。すまんな、えへへ"},{"e":"wink","t":"足が勝手に{place}に向かっちまったな"}]},"atsu":{"ok":[{"e":"excited","t":"{place}ね、任せて！ いってくる笑"},{"e":"happy","t":"{c}の頼みなら任せろ笑"}],"no":[{"e":"wink","t":"わり、今日は{place}の気分だった笑"},{"e":"normal","t":"気づいたら{place}にいたわ、また今度な笑"}]},"kyuko":{"ok":[{"e":"happy","t":"ほい、{place}ねぇ。いってくるよぉ笑"},{"e":"wink","t":"{c}の頼みなら、乗ったぁ笑"}],"no":[{"e":"normal","t":"ごめんねぇ、今日は{place}の気分だったぁ笑"},{"e":"happy","t":"気ままに歩いてたら{place}に着いたよぉw"}]},"sorashido":{"ok":[{"e":"happy","t":"{place}ですね、行ってきます笑"},{"e":"normal","t":"{c}のお願いなら、喜んで"}],"no":[{"e":"normal","t":"すみません、今日は{place}の気分でした笑"},{"e":"wink","t":"気づいたら{place}にいました。また今度行きます"}]},"erubin":{"ok":[{"e":"happy","t":"{place}だね、行ってくるよ☺️"},{"e":"wink","t":"{c}の頼みなら、もちろん行くよ笑"}],"no":[{"e":"normal","t":"ごめんね、今日は{place}の気分だったんだ"},{"e":"happy","t":"歩いてたら{place}に着いちゃったよ☺️ また今度ね"}]}}); // 予定表の返事(tools/assistant/life-plan-lines-import.js が書く・元 docs/progress/assistant-life/schedule/lines.txt)
-const ASSISTANT_LIFE_GIFT_LINES = Object.freeze({"atsu":{"basket":[{"like":"mid","e":"happy","t":"おやつバスケットだ！ {c}、一緒に食べよ笑"},{"like":"mid","e":"normal","t":"バスケットいっぱいじゃん！ {name}、ありがと笑"}],"misanga":[{"like":"like","e":"excited","t":"おそろいのミサンガ！？ {c}、今すぐつけよ笑"},{"like":"like","e":"happy","t":"これ、勝負のお守りにする！ {name}、まじでありがと笑"}],"cake":[{"like":"mid","e":"happy","t":"はんぶんこケーキね笑 {c}、半分ずつね！"},{"like":"mid","e":"normal","t":"ケーキだ！ 練習のあとに食べよ笑"}],"onigiri":[{"like":"like","e":"excited","t":"ほかほかおにぎり！ 腹へってたんだよね笑"},{"like":"like","e":"happy","t":"{name}、わかってる！ {c}、具はどっちにする？笑"}],"tea":[{"like":"bad","e":"troubled","t":"ティーセットか…俺、飲み方わかんないかも笑 {c}、教えて！"},{"like":"bad","e":"normal","t":"気持ちはうれしい！ {c}にいれてもらお笑"}],"earphone":[{"like":"like","e":"excited","t":"かたみみイヤホン！ {c}と同じ曲、聞きながら練習しよ笑"},{"like":"like","e":"happy","t":"これいい！ {name}、ありがと( *'ω'*)ノ"}],"puzzle":[{"like":"mid","e":"normal","t":"パズルか笑 {c}、どっちが早く解けるか勝負ね！"},{"like":"mid","e":"happy","t":"ふたりで解くパズル…勢いでいけるかな笑"}],"sleeve":[{"like":"mid","e":"happy","t":"おそろいのスリーブ！ {c}、次の対戦これで出よ笑"},{"like":"mid","e":"normal","t":"スリーブね！ デッキが引きしまる感じする笑"}],"cheki":[{"like":"mid","e":"happy","t":"チェキだ！ {c}、一枚撮ろ笑"},{"like":"mid","e":"normal","t":"思い出チェキね笑 勝ったときに撮ろ！"}],"flower":[{"like":"bad","e":"troubled","t":"花束…俺、枯らさないか心配笑 {c}、水やり手伝って！"},{"like":"bad","e":"normal","t":"ちいさな花束かぁ！ 気持ちはうれしい、ありがと笑"}]},"dra":{"basket":[{"like":"like","e":"excited","t":"おやつバスケットか！ {c}、おでは全部の味を食べるぞ"},{"like":"like","e":"happy","t":"{name}、わかってるな！ これは最高の贈り物だ、えへへ"}],"misanga":[{"like":"mid","e":"normal","t":"おそろいのミサンガか。{c}、つけてやるから腕を出せ"},{"like":"mid","e":"happy","t":"{name}、ありがとな。切れないように大事にするぞ"}],"cake":[{"like":"like","e":"excited","t":"はんぶんこケーキ！ {c}、おでは大きいほうでいいか？"},{"like":"like","e":"happy","t":"{name}、ケーキとは気がきくな。うまそうだぞ"}],"onigiri":[{"like":"like","e":"excited","t":"ほかほかおにぎり！ {c}、あったかいうちに食おう"},{"like":"like","e":"happy","t":"{name}、ありがとな。おで、おにぎりには目がないんだ"}],"tea":[{"like":"mid","e":"normal","t":"ティーセットか。{c}、おでの分もいれてくれるか"},{"like":"mid","e":"happy","t":"{name}、ありがとな。たまにはお茶もいいもんだ"}],"earphone":[{"like":"mid","e":"normal","t":"かたみみイヤホンか。{c}、何を聞く？"},{"like":"mid","e":"happy","t":"{name}、ありがとな。おでの好きな曲、教えてやるぞ"}],"puzzle":[{"like":"bad","e":"troubled","t":"パズルか…。{c}、おでは端っこ担当でいいか？"},{"like":"bad","e":"troubled","t":"{name}、ありがとな。…考えてたら、眠くなりそうだぞ"}],"sleeve":[{"like":"mid","e":"normal","t":"おそろいのスリーブか。{c}、デッキに付けてみるか"},{"like":"mid","e":"happy","t":"{name}、ありがとな。カードが長持ちするぞ"}],"cheki":[{"like":"mid","e":"surprise","t":"チェキか。{c}、おでの顔、ちゃんと入るか？"},{"like":"mid","e":"happy","t":"{name}、ありがとな。いい顔で撮るぞ、えへへ"}],"flower":[{"like":"bad","e":"troubled","t":"花束か…。{c}、どこに飾ればいいと思う？"},{"like":"bad","e":"normal","t":"{name}の気持ちはうれしいぞ。…水やり、忘れないようにしないとな"}]},"erubin":{"basket":[{"like":"mid","e":"happy","t":"おやつバスケット、ありがとう。{c}、一緒に選ぼうか"},{"like":"mid","e":"normal","t":"いろいろ入ってるね。みんなの分もありそうだね"}],"misanga":[{"like":"mid","e":"happy","t":"おそろいのミサンガ、うれしいね。{c}、つけてみようか"},{"like":"mid","e":"normal","t":"ミサンガ、ありがとう。大事にするね"}],"cake":[{"like":"bad","e":"troubled","t":"はんぶんこケーキか…甘いのは少しだけでいいかな。{c}、多めに食べてくれる？"},{"like":"bad","e":"normal","t":"気持ちはうれしいよ。{c}と分ければ、ちょうどいいかな"}],"onigiri":[{"like":"mid","e":"happy","t":"ほかほかおにぎり、ありがとう。{c}、あたたかいうちに食べよう"},{"like":"mid","e":"normal","t":"おにぎり、うれしいね。ベンチで食べようか"}],"tea":[{"like":"like","e":"excited","t":"ティーセット！ {name}、ありがとう。{c}、さっそくいれてみようか"},{"like":"like","e":"happy","t":"いい香りだね。こういうのが一番うれしいんだ☺️"}],"earphone":[{"like":"bad","e":"troubled","t":"かたみみイヤホンか…まだ慣れてないけど、{c}が教えてくれるかな"},{"like":"bad","e":"normal","t":"気持ちはうれしいよ。{c}のおすすめの曲、聞いてみようかな"}],"puzzle":[{"like":"mid","e":"normal","t":"ふたりで解くパズル、いいね。{c}、ゆっくり解こうか"},{"like":"mid","e":"happy","t":"パズルか。のんびり考えるのも楽しいね"}],"sleeve":[{"like":"like","e":"excited","t":"おそろいスリーブ！ デュラハンのカードに使おうかな"},{"like":"like","e":"happy","t":"{name}、ありがとう。{c}、次の対戦で一緒に使おうね😊"}],"cheki":[{"like":"mid","e":"happy","t":"思い出チェキ、いいね。{c}、一枚撮ろうか"},{"like":"mid","e":"normal","t":"チェキ、ありがとう。いい思い出になるね"}],"flower":[{"like":"like","e":"excited","t":"ちいさな花束！ {name}、ありがとう。部屋に飾るね"},{"like":"like","e":"happy","t":"きれいだね。{c}も、一本どうかな？☺️"}]},"kiki":{"basket":[{"like":"mid","e":"happy","t":"まあ、おやつがたくさん。{c}、いっしょにいただきましょう"},{"like":"mid","e":"normal","t":"{name}、ありがとうございまつ。選ぶのが楽しいでつね"}],"misanga":[{"like":"mid","e":"happy","t":"おそろいのミサンガでつか。{c}、手首を出してくださいな"},{"like":"mid","e":"normal","t":"{name}、ありがとうございます。大事につけまつね"}],"cake":[{"like":"mid","e":"happy","t":"はんぶんこケーキ…{c}、きれいに切り分けまつね♪"},{"like":"mid","e":"normal","t":"{name}、ありがとうございます。甘い香りがしますね"}],"onigiri":[{"like":"bad","e":"troubled","t":"まあ、おにぎり…。{c}、具の多いほうをどうぞ"},{"like":"bad","e":"normal","t":"{name}のお気持ち、うれしいでつ。少しずつ、いただきまつね"}],"tea":[{"like":"like","e":"excited","t":"まあ、ティーセット…！ {c}、さっそくお茶をいれまつね♪"},{"like":"like","e":"happy","t":"{name}、なんてすてきな…。いちばんうれしい贈り物でつ"}],"earphone":[{"like":"bad","e":"troubled","t":"かたみみイヤホン…。{c}、つけ方を教えていただけますか？"},{"like":"bad","e":"normal","t":"{name}、ありがとうございます。音楽は、少しだけ聞いてみまつね"}],"puzzle":[{"like":"like","e":"excited","t":"ふたりで解くパズル…！ {c}、角から埋めていきましょう♪"},{"like":"like","e":"happy","t":"{name}、うれしいでつ。じっくり考えるのは好きなんです"}],"sleeve":[{"like":"mid","e":"wink","t":"おそろいのスリーブでつか。{c}、攻撃のカードに付けましょう"},{"like":"mid","e":"normal","t":"{name}、ありがとうございます。カードがきれいになりますね"}],"cheki":[{"like":"mid","e":"happy","t":"思い出チェキでつか。{c}、少し近くに寄ってくださいな"},{"like":"mid","e":"normal","t":"{name}、ありがとうございます。写真、大切にしまつ"}],"flower":[{"like":"like","e":"excited","t":"まあ、花束…！ {c}、いちばん日の当たる窓に飾りましょう"},{"like":"like","e":"happy","t":"{name}、ありがとうございまつ。お花は、心が整いまつね♪"}]},"kyuko":{"basket":[{"like":"bad","e":"troubled","t":"おやつバスケット…いっぱいで迷っちゃうなぁ。{c}、先に選んでよぉ"},{"like":"bad","e":"normal","t":"気持ちはうれしいよぉ。{c}と分けたら、ちょうどいいかもねぇ"}],"misanga":[{"like":"mid","e":"happy","t":"おそろいのミサンガかぁ。{c}、つけてみよっか笑"},{"like":"mid","e":"normal","t":"ほい、ミサンガ。切れたら願いがかなうんだっけぇ"}],"cake":[{"like":"mid","e":"happy","t":"はんぶんこケーキだぁ。{c}、きっちり半分ねぇ笑"},{"like":"mid","e":"normal","t":"ケーキ、ありがとん笑 甘いの食べると頭が回るんだよねぇ"}],"onigiri":[{"like":"mid","e":"normal","t":"ほかほかおにぎり、ありがとん笑"},{"like":"mid","e":"happy","t":"{c}、具は何かなぁ。当てっこしよ笑"}],"tea":[{"like":"like","e":"excited","t":"ティーセット！ {name}、わかってるぅ笑 {c}、本を読みながら飲も"},{"like":"like","e":"happy","t":"これ、ほしかったやつだぁ。ありがとん、{name}🥺"}],"earphone":[{"like":"like","e":"excited","t":"かたみみイヤホン！ {c}、俺のおすすめの曲、聞いてよぉ"},{"like":"like","e":"happy","t":"音楽、ふたりで聞けるのいいねぇ。ありがとん笑"}],"puzzle":[{"like":"like","e":"excited","t":"ふたりで解くパズル！ {c}、作戦立ててから始めよぉ"},{"like":"like","e":"happy","t":"パズル、たまらないんだよねぇ。{name}、さすがだぁ笑"}],"sleeve":[{"like":"mid","e":"normal","t":"おそろいスリーブ、いいねぇ。{c}、デッキ見せ合お笑"},{"like":"mid","e":"happy","t":"ほい。カードが長持ちしそうだぁ"}],"cheki":[{"like":"bad","e":"troubled","t":"チェキかぁ…写るの、ちょっと照れるんだよねぇ"},{"like":"bad","e":"normal","t":"気持ちはうれしいよぉ。{c}が撮ってくれるなら、写ってもいいかなぁ"}],"flower":[{"like":"mid","e":"happy","t":"ちいさな花束、かわいいねぇ。{c}、どこに飾ろっか"},{"like":"mid","e":"normal","t":"ほい、花束。本の横に置くと、いい感じだねぇ"}]},"momosuke":{"basket":[{"like":"mid","e":"excited","t":"おやつバスケット！！ {c}、ももが先に選ぶね！！"},{"like":"mid","e":"happy","t":"{name}、ありがと！！ 中身ぜんぶおいしそうw"}],"misanga":[{"like":"mid","e":"happy","t":"おそろいのミサンガ！！ {c}、ももとおそろいだよ♡"},{"like":"mid","e":"normal","t":"{name}、ありがと！！ ライブでもつけるね！！"}],"cake":[{"like":"like","e":"excited","t":"ケーキ！！ {c}、ももがいちごのほうね！！♡"},{"like":"like","e":"wink","t":"{name}、わかってる〜！！ ももの大好物じゃん♡"}],"onigiri":[{"like":"mid","e":"happy","t":"おにぎり！！ {c}、ほかほかのうちに食べよ！！"},{"like":"mid","e":"normal","t":"{name}、ありがと！！ 練習のあとにちょうどいいw"}],"tea":[{"like":"bad","e":"troubled","t":"ティーセット…！！ {c}、お茶、いれてくれる？w"},{"like":"bad","e":"troubled","t":"{name}、ありがと！！ お茶はよくわかんないけど…飲んでみる！！"}],"earphone":[{"like":"like","e":"excited","t":"かたみみイヤホン！！ {c}、ももの曲いっしょに聞こ♡"},{"like":"like","e":"wink","t":"{name}、これほしかったやつ！！ さすがw"}],"puzzle":[{"like":"bad","e":"troubled","t":"パズル…！！ {c}、ももは応援係でいい？w"},{"like":"bad","e":"troubled","t":"{name}の気持ちはうれしい！！ …ピース多すぎない？w"}],"sleeve":[{"like":"mid","e":"happy","t":"おそろいスリーブ！！ {c}、メタルナーのカードに付けよ！！"},{"like":"mid","e":"normal","t":"{name}、ありがと！！ ぴかぴかでかわいい♡"}],"cheki":[{"like":"like","e":"excited","t":"チェキ！！ {c}、ももの決めポーズで撮ろ！！♡"},{"like":"like","e":"happy","t":"{name}、最高のプレゼント！！ いっぱい撮るね！！"}],"flower":[{"like":"mid","e":"wink","t":"お花！！ {c}、ももの部屋にも1本ちょうだいw"},{"like":"mid","e":"happy","t":"{name}、ありがと！！ かわいい色だね♡"}]},"mua":{"basket":[{"like":"mid","e":"happy","t":"おやつバスケットだ！ {c}、どれから食べる？♪"},{"like":"mid","e":"excited","t":"{name}、ありがと！ 中身いっぱいぢゃん♪"}],"misanga":[{"like":"like","e":"excited","t":"おそろいのミサンガ！？ {c}、いますぐつけよ！"},{"like":"like","e":"happy","t":"まぢうれしい…！ {name}、センスよすぎぢゃん♪"}],"cake":[{"like":"like","e":"excited","t":"ケーキだ〜！ {c}、どっちが大きいほう取る？ｗ"},{"like":"like","e":"wink","t":"はんぶんこケーキ！？ {name}、あたしの好きなのわかってるぢゃん♪"}],"onigiri":[{"like":"mid","e":"happy","t":"ほかほかおにぎり！ {c}、あったかいうちに食べよ♪"},{"like":"mid","e":"normal","t":"{name}、ありがと！ 具はなにかな〜？"}],"tea":[{"like":"mid","e":"happy","t":"ティーセット、なんかおしゃれ〜！ {c}、お茶会しよ♪"},{"like":"mid","e":"normal","t":"{name}、ありがと！ カップかわいいぢゃん"}],"earphone":[{"like":"mid","e":"happy","t":"かたみみイヤホン！ {c}、いっしょに聞こ♪"},{"like":"mid","e":"normal","t":"{name}、ありがと！ どの曲聞く？"}],"puzzle":[{"like":"bad","e":"troubled","t":"パズル…！ {c}、あたし考えるの苦手だから、半分お願いｗ"},{"like":"bad","e":"troubled","t":"{name}、ありがと！ …むずかしそうだけど、がんばってみる！"}],"sleeve":[{"like":"bad","e":"troubled","t":"スリーブ…カードに付けるやつだっけ？ {c}、教えて〜ｗ"},{"like":"bad","e":"normal","t":"{name}の気持ちはうれしい！ どう使うか、{c}に聞いてみる♪"}],"cheki":[{"like":"like","e":"excited","t":"思い出チェキ！？ {c}、いまの顔で撮ろ！"},{"like":"like","e":"happy","t":"まぢ最高！ {name}、あとでいっしょに撮ろうね♪"}],"flower":[{"like":"mid","e":"happy","t":"ちいさな花束、かわいい〜！ {c}、部屋に飾ろ♪"},{"like":"mid","e":"normal","t":"{name}、ありがと！ いい香りするぢゃん"}]},"sorashido":{"basket":[{"like":"mid","e":"happy","t":"おやつバスケット！ 中身、数えてもいいですか？笑"},{"like":"mid","e":"normal","t":"{c}、バスケットの中、半分ずつ分けましょう"}],"misanga":[{"like":"mid","e":"happy","t":"おそろいのミサンガですか。{c}、勝負の日につけましょう"},{"like":"mid","e":"normal","t":"ミサンガ、ありがとうございます。結び目の数、ちょうど7つですね笑"}],"cake":[{"like":"mid","e":"happy","t":"はんぶんこケーキ！ 半分の角度は計算済みです笑"},{"like":"mid","e":"normal","t":"{c}、ケーキはちょうど半分にしましょう"}],"onigiri":[{"like":"like","e":"excited","t":"ほかほかおにぎり！ うぉぉぉ、ありがとうございます！"},{"like":"like","e":"happy","t":"{name}、お腹ぺこぺこなのを計算されてましたね笑 {c}、一緒に食べましょう"}],"tea":[{"like":"bad","e":"troubled","t":"ティーセットですか・・・ゆっくり飲むの、そわそわしちゃうんですよね笑"},{"like":"bad","e":"normal","t":"気持ちはうれしいです。{c}、いれ方を教えてくれますか？"}],"earphone":[{"like":"mid","e":"normal","t":"かたみみイヤホン！ {c}、同じ曲のBPM、当てっこしましょう"},{"like":"mid","e":"happy","t":"イヤホン、ありがとうございます。曲を聞きながら表を作れますね"}],"puzzle":[{"like":"like","e":"excited","t":"ふたりで解くパズル！ これは燃えますねー！"},{"like":"like","e":"happy","t":"{c}、解く順番を表にしてから始めましょう笑"}],"sleeve":[{"like":"like","e":"excited","t":"おそろいスリーブ！ デッキがでーじかっこよくなりますね・・・！"},{"like":"like","e":"happy","t":"{name}、ありがとうございます！ {c}、次の対戦はこれで出ましょう"}],"cheki":[{"like":"mid","e":"happy","t":"思い出チェキですか。{c}、勝った記念に一枚撮りましょう"},{"like":"mid","e":"normal","t":"チェキ、ありがとうございます。表に貼っておきます笑"}],"flower":[{"like":"bad","e":"troubled","t":"花束ですか・・・どう飾ればいいか、計算が出ないですね笑"},{"like":"bad","e":"normal","t":"気持ちはうれしいです。{c}、飾り方を教えてくれませんか"}]}});
+const ASSISTANT_LIFE_GIFT_LINES = Object.freeze({"atsu":{"basket":[{"like":"mid","e":"happy","t":"おやつバスケットだ！ {c}、一緒に食べよ笑"},{"like":"mid","e":"normal","t":"バスケットいっぱいじゃん！ {name}、ありがと笑"}],"misanga":[{"like":"like","e":"excited","t":"おそろいのミサンガ！？ {c}、今すぐつけよ笑"},{"like":"like","e":"happy","t":"これ、勝負のお守りにする！ {name}、まじでありがと笑"}],"cake":[{"like":"mid","e":"happy","t":"はんぶんこケーキね笑 {c}、半分ずつね！"},{"like":"mid","e":"normal","t":"ケーキだ！ 練習のあとに食べよ笑"}],"onigiri":[{"like":"like","e":"excited","t":"ほかほかおにぎり！ 腹へってたんだよね笑"},{"like":"like","e":"happy","t":"{name}、わかってる！ {c}、具はどっちにする？笑"}],"tea":[{"like":"bad","e":"troubled","t":"ティーセットか…俺、飲み方わかんないかも笑 {c}、教えて！"},{"like":"bad","e":"normal","t":"気持ちはうれしい！ {c}にいれてもらお笑"}],"earphone":[{"like":"like","e":"excited","t":"かたみみイヤホン！ {c}と同じ曲、聞きながら練習しよ笑"},{"like":"like","e":"happy","t":"これいい！ {name}、ありがと( *'ω'*)ノ"}],"puzzle":[{"like":"mid","e":"normal","t":"パズルか笑 {c}、どっちが早く解けるか勝負ね！"},{"like":"mid","e":"happy","t":"ふたりで解くパズル…勢いでいけるかな笑"}],"sleeve":[{"like":"mid","e":"happy","t":"おそろいのスリーブ！ {c}、次の対戦これで出よ笑"},{"like":"mid","e":"normal","t":"スリーブね！ デッキが引きしまる感じする笑"}],"cheki":[{"like":"mid","e":"happy","t":"チェキだ！ {c}、一枚撮ろ笑"},{"like":"mid","e":"normal","t":"思い出チェキね笑 勝ったときに撮ろ！"}],"flower":[{"like":"bad","e":"troubled","t":"花束…俺、枯らさないか心配笑 {c}、水やり手伝って！"},{"like":"bad","e":"normal","t":"ちいさな花束かぁ！ 気持ちはうれしい、ありがと笑"}]},"dra":{"basket":[{"like":"like","e":"excited","t":"おやつバスケットか！ {c}、おでは全部の味を食べるぞ"},{"like":"like","e":"happy","t":"{name}、わかってるな！ これは最高の贈り物だ、えへへ"}],"misanga":[{"like":"mid","e":"normal","t":"おそろいのミサンガか。{c}、つけてやるから腕を出せ"},{"like":"mid","e":"happy","t":"{name}、ありがとな。切れないように大事にするぞ"}],"cake":[{"like":"like","e":"excited","t":"はんぶんこケーキ！ {c}、おでは大きいほうでいいか？"},{"like":"like","e":"happy","t":"{name}、ケーキとは気がきくな。うまそうだぞ"}],"onigiri":[{"like":"like","e":"excited","t":"ほかほかおにぎり！ {c}、あったかいうちに食おう"},{"like":"like","e":"happy","t":"{name}、ありがとな。おで、おにぎりには目がないんだ"}],"tea":[{"like":"mid","e":"normal","t":"ティーセットか。{c}、おでの分もいれてくれるか"},{"like":"mid","e":"happy","t":"{name}、ありがとな。たまにはお茶もいいもんだ"}],"earphone":[{"like":"mid","e":"normal","t":"かたみみイヤホンか。{c}、何を聞く？"},{"like":"mid","e":"happy","t":"{name}、ありがとな。おでの好きな曲、教えてやるぞ"}],"puzzle":[{"like":"bad","e":"troubled","t":"パズルか…。{c}、おでは端っこ担当でいいか？"},{"like":"bad","e":"troubled","t":"{name}、ありがとな。…考えてたら、眠くなりそうだぞ"}],"sleeve":[{"like":"mid","e":"normal","t":"おそろいのスリーブか。{c}、デッキに付けてみるか"},{"like":"mid","e":"happy","t":"{name}、ありがとな。カードが長持ちするぞ"}],"cheki":[{"like":"mid","e":"surprise","t":"チェキか。{c}、おでの顔、ちゃんと入るか？"},{"like":"mid","e":"happy","t":"{name}、ありがとな。いい顔で撮るぞ、えへへ"}],"flower":[{"like":"bad","e":"troubled","t":"花束か…。{c}、どこに飾ればいいと思う？"},{"like":"bad","e":"normal","t":"{name}の気持ちはうれしいぞ。…水やり、忘れないようにしないとな"}]},"erubin":{"basket":[{"like":"mid","e":"happy","t":"おやつバスケット、ありがとう。{c}、一緒に選ぼうか"},{"like":"mid","e":"normal","t":"いろいろ入ってるね。みんなの分もありそうだね"}],"misanga":[{"like":"mid","e":"happy","t":"おそろいのミサンガ、うれしいね。{c}、つけてみようか"},{"like":"mid","e":"normal","t":"ミサンガ、ありがとう。大事にするね"}],"cake":[{"like":"bad","e":"troubled","t":"はんぶんこケーキか…甘いのは少しだけでいいかな。{c}、多めに食べてくれる？"},{"like":"bad","e":"normal","t":"気持ちはうれしいよ。{c}と分ければ、ちょうどいいかな"}],"onigiri":[{"like":"mid","e":"happy","t":"ほかほかおにぎり、ありがとう。{c}、あたたかいうちに食べよう"},{"like":"mid","e":"normal","t":"おにぎり、うれしいね。ベンチで食べようか"}],"tea":[{"like":"like","e":"excited","t":"ティーセット！ {name}、ありがとう。{c}、さっそくいれてみようか"},{"like":"like","e":"happy","t":"いい香りだね。こういうのが一番うれしいんだ☺️"}],"earphone":[{"like":"bad","e":"troubled","t":"かたみみイヤホンか…まだ慣れてないけど、{c}が教えてくれるかな"},{"like":"bad","e":"normal","t":"気持ちはうれしいよ。{c}のおすすめの曲、聞いてみようかな"}],"puzzle":[{"like":"mid","e":"normal","t":"ふたりで解くパズル、いいね。{c}、ゆっくり解こうか"},{"like":"mid","e":"happy","t":"パズルか。のんびり考えるのも楽しいね"}],"sleeve":[{"like":"like","e":"excited","t":"おそろいスリーブ！ デュラハンのカードに使おうかな"},{"like":"like","e":"happy","t":"{name}、ありがとう。{c}、次の対戦で一緒に使おうね😊"}],"cheki":[{"like":"mid","e":"happy","t":"思い出チェキ、いいね。{c}、一枚撮ろうか"},{"like":"mid","e":"normal","t":"チェキ、ありがとう。いい思い出になるね"}],"flower":[{"like":"like","e":"excited","t":"ちいさな花束！ {name}、ありがとう。部屋に飾るね"},{"like":"like","e":"happy","t":"きれいだね。{c}も、一本どうかな？☺️"}]},"kiki":{"basket":[{"like":"mid","e":"happy","t":"まあ、おやつがたくさん。{c}、いっしょにいただきましょう"},{"like":"mid","e":"normal","t":"{name}、ありがとうございまつ。選ぶのが楽しいでつね"}],"misanga":[{"like":"mid","e":"happy","t":"おそろいのミサンガでつか。{c}、手首を出してくださいな"},{"like":"mid","e":"normal","t":"{name}、ありがとうございまつ。大事につけまつね"}],"cake":[{"like":"mid","e":"happy","t":"はんぶんこケーキ…{c}、きれいに切り分けまつね♪"},{"like":"mid","e":"normal","t":"{name}、ありがとうございまつ。甘い香りがしまつね"}],"onigiri":[{"like":"bad","e":"troubled","t":"まあ、おにぎり…。{c}、具の多いほうをどうぞ"},{"like":"bad","e":"normal","t":"{name}のお気持ち、うれしいでつ。少しずつ、いただきまつね"}],"tea":[{"like":"like","e":"excited","t":"まあ、ティーセット…！ {c}、さっそくお茶をいれまつね♪"},{"like":"like","e":"happy","t":"{name}、なんてすてきな…。いちばんうれしい贈り物でつ"}],"earphone":[{"like":"bad","e":"troubled","t":"かたみみイヤホン…。{c}、つけ方を教えていただけまつか？"},{"like":"bad","e":"normal","t":"{name}、ありがとうございまつ。音楽は、少しだけ聞いてみまつね"}],"puzzle":[{"like":"like","e":"excited","t":"ふたりで解くパズル…！ {c}、角から埋めていきましょう♪"},{"like":"like","e":"happy","t":"{name}、うれしいでつ。じっくり考えるのは好きなんでつ"}],"sleeve":[{"like":"mid","e":"wink","t":"おそろいのスリーブでつか。{c}、攻撃のカードに付けましょう"},{"like":"mid","e":"normal","t":"{name}、ありがとうございまつ。カードがきれいになりまつね"}],"cheki":[{"like":"mid","e":"happy","t":"思い出チェキでつか。{c}、少し近くに寄ってくださいな"},{"like":"mid","e":"normal","t":"{name}、ありがとうございまつ。写真、大切にしまつ"}],"flower":[{"like":"like","e":"excited","t":"まあ、花束…！ {c}、いちばん日の当たる窓に飾りましょう"},{"like":"like","e":"happy","t":"{name}、ありがとうございまつ。お花は、心が整いまつね♪"}]},"kyuko":{"basket":[{"like":"bad","e":"troubled","t":"おやつバスケット…いっぱいで迷っちゃうなぁ。{c}、先に選んでよぉ"},{"like":"bad","e":"normal","t":"気持ちはうれしいよぉ。{c}と分けたら、ちょうどいいかもねぇ"}],"misanga":[{"like":"mid","e":"happy","t":"おそろいのミサンガかぁ。{c}、つけてみよっか笑"},{"like":"mid","e":"normal","t":"ほい、ミサンガ。切れたら願いがかなうんだっけぇ"}],"cake":[{"like":"mid","e":"happy","t":"はんぶんこケーキだぁ。{c}、きっちり半分ねぇ笑"},{"like":"mid","e":"normal","t":"ケーキ、ありがとん笑 甘いの食べると頭が回るんだよねぇ"}],"onigiri":[{"like":"mid","e":"normal","t":"ほかほかおにぎり、ありがとん笑"},{"like":"mid","e":"happy","t":"{c}、具は何かなぁ。当てっこしよ笑"}],"tea":[{"like":"like","e":"excited","t":"ティーセット！ {name}、わかってるぅ笑 {c}、本を読みながら飲も"},{"like":"like","e":"happy","t":"これ、ほしかったやつだぁ。ありがとん、{name}🥺"}],"earphone":[{"like":"like","e":"excited","t":"かたみみイヤホン！ {c}、俺のおすすめの曲、聞いてよぉ"},{"like":"like","e":"happy","t":"音楽、ふたりで聞けるのいいねぇ。ありがとん笑"}],"puzzle":[{"like":"like","e":"excited","t":"ふたりで解くパズル！ {c}、作戦立ててから始めよぉ"},{"like":"like","e":"happy","t":"パズル、たまらないんだよねぇ。{name}、さすがだぁ笑"}],"sleeve":[{"like":"mid","e":"normal","t":"おそろいスリーブ、いいねぇ。{c}、デッキ見せ合お笑"},{"like":"mid","e":"happy","t":"ほい。カードが長持ちしそうだぁ"}],"cheki":[{"like":"bad","e":"troubled","t":"チェキかぁ…写るの、ちょっと照れるんだよねぇ"},{"like":"bad","e":"normal","t":"気持ちはうれしいよぉ。{c}が撮ってくれるなら、写ってもいいかなぁ"}],"flower":[{"like":"mid","e":"happy","t":"ちいさな花束、かわいいねぇ。{c}、どこに飾ろっか"},{"like":"mid","e":"normal","t":"ほい、花束。本の横に置くと、いい感じだねぇ"}]},"momosuke":{"basket":[{"like":"mid","e":"excited","t":"おやつバスケット！！ {c}、ももが先に選ぶね！！"},{"like":"mid","e":"happy","t":"{name}、ありがと！！ 中身ぜんぶおいしそうw"}],"misanga":[{"like":"mid","e":"happy","t":"おそろいのミサンガ！！ {c}、ももとおそろいだよ♡"},{"like":"mid","e":"normal","t":"{name}、ありがと！！ ライブでもつけるね！！"}],"cake":[{"like":"like","e":"excited","t":"ケーキ！！ {c}、ももがいちごのほうね！！♡"},{"like":"like","e":"wink","t":"{name}、わかってる〜！！ ももの大好物じゃん♡"}],"onigiri":[{"like":"mid","e":"happy","t":"おにぎり！！ {c}、ほかほかのうちに食べよ！！"},{"like":"mid","e":"normal","t":"{name}、ありがと！！ 練習のあとにちょうどいいw"}],"tea":[{"like":"bad","e":"troubled","t":"ティーセット…！！ {c}、お茶、いれてくれる？w"},{"like":"bad","e":"troubled","t":"{name}、ありがと！！ お茶はよくわかんないけど…飲んでみる！！"}],"earphone":[{"like":"like","e":"excited","t":"かたみみイヤホン！！ {c}、ももの曲いっしょに聞こ♡"},{"like":"like","e":"wink","t":"{name}、これほしかったやつ！！ さすがw"}],"puzzle":[{"like":"bad","e":"troubled","t":"パズル…！！ {c}、ももは応援係でいい？w"},{"like":"bad","e":"troubled","t":"{name}の気持ちはうれしい！！ …ピース多すぎない？w"}],"sleeve":[{"like":"mid","e":"happy","t":"おそろいスリーブ！！ {c}、メタルナーのカードに付けよ！！"},{"like":"mid","e":"normal","t":"{name}、ありがと！！ ぴかぴかでかわいい♡"}],"cheki":[{"like":"like","e":"excited","t":"チェキ！！ {c}、ももの決めポーズで撮ろ！！♡"},{"like":"like","e":"happy","t":"{name}、最高のプレゼント！！ いっぱい撮るね！！"}],"flower":[{"like":"mid","e":"wink","t":"お花！！ {c}、ももの部屋にも1本ちょうだいw"},{"like":"mid","e":"happy","t":"{name}、ありがと！！ かわいい色だね♡"}]},"mua":{"basket":[{"like":"mid","e":"happy","t":"おやつバスケットだ！ {c}、どれから食べる？♪"},{"like":"mid","e":"excited","t":"{name}、ありがと！ 中身いっぱいぢゃん♪"}],"misanga":[{"like":"like","e":"excited","t":"おそろいのミサンガ！？ {c}、いますぐつけよ！"},{"like":"like","e":"happy","t":"まぢうれしい…！ {name}、センスよすぎぢゃん♪"}],"cake":[{"like":"like","e":"excited","t":"ケーキだ〜！ {c}、どっちが大きいほう取る？ｗ"},{"like":"like","e":"wink","t":"はんぶんこケーキ！？ {name}、あたしの好きなのわかってるぢゃん♪"}],"onigiri":[{"like":"mid","e":"happy","t":"ほかほかおにぎり！ {c}、あったかいうちに食べよ♪"},{"like":"mid","e":"normal","t":"{name}、ありがと！ 具はなにかな〜？"}],"tea":[{"like":"mid","e":"happy","t":"ティーセット、なんかおしゃれ〜！ {c}、お茶会しよ♪"},{"like":"mid","e":"normal","t":"{name}、ありがと！ カップかわいいぢゃん"}],"earphone":[{"like":"mid","e":"happy","t":"かたみみイヤホン！ {c}、いっしょに聞こ♪"},{"like":"mid","e":"normal","t":"{name}、ありがと！ どの曲聞く？"}],"puzzle":[{"like":"bad","e":"troubled","t":"パズル…！ {c}、あたし考えるの苦手だから、半分お願いｗ"},{"like":"bad","e":"troubled","t":"{name}、ありがと！ …むずかしそうだけど、がんばってみる！"}],"sleeve":[{"like":"bad","e":"troubled","t":"スリーブ…カードに付けるやつだっけ？ {c}、教えて〜ｗ"},{"like":"bad","e":"normal","t":"{name}の気持ちはうれしい！ どう使うか、{c}に聞いてみる♪"}],"cheki":[{"like":"like","e":"excited","t":"思い出チェキ！？ {c}、いまの顔で撮ろ！"},{"like":"like","e":"happy","t":"まぢ最高！ {name}、あとでいっしょに撮ろうね♪"}],"flower":[{"like":"mid","e":"happy","t":"ちいさな花束、かわいい〜！ {c}、部屋に飾ろ♪"},{"like":"mid","e":"normal","t":"{name}、ありがと！ いい香りするぢゃん"}]},"sorashido":{"basket":[{"like":"mid","e":"happy","t":"おやつバスケット！ 中身、数えてもいいですか？笑"},{"like":"mid","e":"normal","t":"{c}、バスケットの中、半分ずつ分けましょう"}],"misanga":[{"like":"mid","e":"happy","t":"おそろいのミサンガですか。{c}、勝負の日につけましょう"},{"like":"mid","e":"normal","t":"ミサンガ、ありがとうございます。結び目の数、ちょうど7つですね笑"}],"cake":[{"like":"mid","e":"happy","t":"はんぶんこケーキ！ 半分の角度は計算済みです笑"},{"like":"mid","e":"normal","t":"{c}、ケーキはちょうど半分にしましょう"}],"onigiri":[{"like":"like","e":"excited","t":"ほかほかおにぎり！ うぉぉぉ、ありがとうございます！"},{"like":"like","e":"happy","t":"{name}、お腹ぺこぺこなのを計算されてましたね笑 {c}、一緒に食べましょう"}],"tea":[{"like":"bad","e":"troubled","t":"ティーセットですか・・・ゆっくり飲むの、そわそわしちゃうんですよね笑"},{"like":"bad","e":"normal","t":"気持ちはうれしいです。{c}、いれ方を教えてくれますか？"}],"earphone":[{"like":"mid","e":"normal","t":"かたみみイヤホン！ {c}、同じ曲のBPM、当てっこしましょう"},{"like":"mid","e":"happy","t":"イヤホン、ありがとうございます。曲を聞きながら表を作れますね"}],"puzzle":[{"like":"like","e":"excited","t":"ふたりで解くパズル！ これは燃えますねー！"},{"like":"like","e":"happy","t":"{c}、解く順番を表にしてから始めましょう笑"}],"sleeve":[{"like":"like","e":"excited","t":"おそろいスリーブ！ デッキがでーじかっこよくなりますね・・・！"},{"like":"like","e":"happy","t":"{name}、ありがとうございます！ {c}、次の対戦はこれで出ましょう"}],"cheki":[{"like":"mid","e":"happy","t":"思い出チェキですか。{c}、勝った記念に一枚撮りましょう"},{"like":"mid","e":"normal","t":"チェキ、ありがとうございます。表に貼っておきます笑"}],"flower":[{"like":"bad","e":"troubled","t":"花束ですか・・・どう飾ればいいか、計算が出ないですね笑"},{"like":"bad","e":"normal","t":"気持ちはうれしいです。{c}、飾り方を教えてくれませんか"}]}});
 const ASSISTANT_LIFE_GIFT_HINT_LINES = Object.freeze({"atsu":{"misanga":{"e":"wink","t":"おそろいの、なんかつけるやつ、いいよな笑"},"onigiri":{"e":"happy","t":"腹へったときは、やっぱおにぎりだよな！"},"earphone":{"e":"normal","t":"曲をいっしょに聞けるやつ、ほしいんだよな笑"},"sofa":{"e":"happy","t":"どかっと座れるソファ、ほしいな！"},"record":{"e":"normal","t":"部屋でいい音で曲かけたいんだよな笑"},"trophy":{"e":"excited","t":"勝ったときのやつ、飾る棚がほしいんだよな！"},"omamori":{"e":"wink","t":"勝負の前ってさ、なんかおまもりとかほしくなるんだよね笑"}},"dra":{"basket":{"e":"happy","t":"おやつがいろいろ入ってるやつ、好きなんだよな"},"cake":{"e":"happy","t":"ケーキなら、おではいつでも食べられるぞ"},"onigiri":{"e":"happy","t":"あったかいおにぎり、最高なんだよな"},"sofa":{"e":"normal","t":"ごろごろできる、ふかふかの椅子がほしいな"},"bear":{"e":"wink","t":"でっかいぬいぐるみ、ちょっと気になるんだよな、えへへ"},"nyacushion":{"e":"happy","t":"ニャーみたいな、もふもふのクッションがほしいぞ"},"candy":{"e":"happy","t":"小さいあめ玉、ひとつ口に入れると落ち着くんだよな"}},"erubin":{"tea":{"e":"happy","t":"落ち着いてお茶する時間、いいよね"},"sleeve":{"e":"normal","t":"カードにつけるスリーブ、おそろいだといいね"},"flower":{"e":"happy","t":"お花があると、部屋が明るくなるよね"},"plant":{"e":"normal","t":"部屋に植物があると、落ち着くと思うんだ"},"lantern":{"e":"happy","t":"やさしい灯りのランタン、すてきだよね"},"windbell":{"e":"happy","t":"風鈴の音って、いいよね"},"letter":{"e":"normal","t":"手紙って、いいよね。{name}から届いたら、うれしいかもしれないな"}},"kiki":{"tea":{"e":"happy","t":"お茶の時間が、いちばん好きなんでつ♪"},"puzzle":{"e":"wink","t":"じっくり考えるもの、好きでつよ。パズルとか"},"flower":{"e":"happy","t":"お花があると、気持ちが落ち着きまつね"},"plant":{"e":"normal","t":"部屋に緑があったら、すてきでしょうね…"},"bookshelf":{"e":"troubled","t":"本が増えてきて、置き場所に困っていまつ"},"windbell":{"e":"happy","t":"涼しい音がするもの、すてきでつね♪"},"letter":{"e":"happy","t":"手書きのお便りって、心があたたかくなりまつね"}},"kyuko":{"tea":{"e":"happy","t":"お茶飲みながら読むの、好きなんだよねぇ"},"earphone":{"e":"normal","t":"片耳で音楽聞きながら考えるの、いいんだよねぇ"},"puzzle":{"e":"wink","t":"ふたりで解くやつ、楽しそうじゃない？笑"},"nyacushion":{"e":"happy","t":"ニャーみたいなクッション、あったらなぁ"},"starpic":{"e":"normal","t":"星空の絵とか、部屋に飾りたいなぁ"},"bookshelf":{"e":"troubled","t":"本、床に積んじゃってるんだよねぇ笑"},"letter":{"e":"normal","t":"手書きの文字って、なんか落ち着くんだよねぇ。{name}の字、見てみたいなぁ"}},"momosuke":{"cake":{"e":"excited","t":"ケーキって、もものいちばんの大好物なの！！"},"earphone":{"e":"wink","t":"いっしょに曲聞けるやつ、ほしいな〜♡"},"cheki":{"e":"excited","t":"かわいく撮れるカメラ、ほしい！！"},"record":{"e":"happy","t":"部屋でも、いい音で曲聞きたい！！"},"heartmirror":{"e":"wink","t":"ももの部屋、ハートの鏡があったら完璧なのに♡"},"mirrorball":{"e":"excited","t":"ステージみたいに光るやつ、部屋にほしいw"},"candy":{"e":"excited","t":"ひとつぶのキャンディって、ちょうどいいご褒美なんだよね♡"}},"mua":{"misanga":{"e":"wink","t":"最近、おそろいのものがほしいんだよね〜♪"},"cake":{"e":"happy","t":"甘いもの、はんぶんこするのが好きなんだ〜♪"},"cheki":{"e":"excited","t":"思い出、写真に残すの好きなの。チェキとか、まぢほしい♪"},"bear":{"e":"happy","t":"部屋に、ぎゅってできるものがほしいな〜"},"heartmirror":{"e":"wink","t":"コーデ見る鏡、もっとかわいいのほしいかも♪"},"mirrorball":{"e":"excited","t":"部屋でもキラキラしたいんだよね〜ｗ"},"keyholder":{"e":"wink","t":"かばんのとこに付けるもの、なんかほしーんだよね✨"}},"sorashido":{"onigiri":{"e":"happy","t":"お腹がへったら、おにぎりがいちばん効率いいんですよね"},"puzzle":{"e":"excited","t":"パズルは計算みたいで好きなんですよ"},"sleeve":{"e":"wink","t":"カードを守るスリーブ、おそろいだと燃えますね"},"starpic":{"e":"happy","t":"星の並びって、表みたいできれいなんですよね"},"trophy":{"e":"excited","t":"勝った記録、棚に並べたいんですよねー"},"lantern":{"e":"happy","t":"星みたいに光る灯り、でーじいいと思いませんか？"},"keyholder":{"e":"happy","t":"毎日持ち歩けるものって、いいですよね。カギにつけるものとか笑"}}});
 // 仲良し度の段が上がったとき、好きなものを1つ教えてくれるひとこと(仮。lines/ORDER-GIFT.md の hint が届くまで)
 const ASSISTANT_LIFE_GIFT_HINT_TEMP = Object.freeze({
@@ -23042,16 +23042,16 @@ const ASSISTANT_PEER_EVENT_BOOST_LV = 6;
 const ASSISTANT_PEER_EVENTS = Object.freeze([
   { id:'kiki-mua-ev1', pair:['kiki', 'mua'], title:'クッキー対決', lines:[
     { who:'mua', e:'excited', t:'{c}、クッキー対決しよ！ {name}に食べ比べてもらうの！' },
-    { who:'kiki', e:'happy', t:'いいですね♪ 負けませんよ' },
+    { who:'kiki', e:'happy', t:'いいでつね♪ 負けませんよ' },
     { who:'mua', e:'happy', t:'あたしのは、いちごチョコをたっぷりのせたやつ！ 見た目もかわいいっしょ♪' },
     { who:'kiki', e:'normal', t:'私のは、バターをしっかりきかせた、さくさくのプレーンでつ' },
     { who:'mua', e:'wink', t:'{c}、シンプルで攻めてきたね〜' },
     { who:'kiki', e:'wink', t:'シンプルがいちばん強いんでつよ♪' },
-    { who:'kiki', e:'normal', t:'{name}、どちらがおいしかったですか？' },
+    { who:'kiki', e:'normal', t:'{name}、どちらがおいしかったでつか？' },
   ], choice:[
     { label:'みゅあのいちごチョコ', reply:[
       { who:'mua', e:'excited', t:'やったー！ かわいいは正義ぢゃん♪' },
-      { who:'kiki', e:'happy', t:'くやしいでつ…でも、本当においしかったです♪' },
+      { who:'kiki', e:'happy', t:'くやしいでつ…でも、本当においしかったでつ♪' },
     ] },
     { label:'ききのプレーン', reply:[
       { who:'kiki', e:'happy', t:'ふふ、私の勝ちでつ♪' },
@@ -23239,12 +23239,12 @@ const ASSISTANT_PEER_EVENTS = Object.freeze([
   ] },
   { id:'kiki-kyuko-ev1', pair:['kiki', 'kyuko'], title:'お絵かき対決', lines:[
     { who:'kyuko', e:'happy', t:'{c}、お絵かき対決しよぉ。お題は好きなモンスター〜' },
-    { who:'kiki', e:'happy', t:'いいでつね♪ 私はもちろんゴーレムを描きます' },
+    { who:'kiki', e:'happy', t:'いいでつね♪ 私はもちろんゴーレムを描きまつ' },
     { who:'kyuko', e:'wink', t:'俺はニャー。耳の形には、こだわりがあるからねぇ' },
     { who:'kiki', e:'normal', t:'ゴーレムは、ごつごつ感が大事なんでつ' },
     { who:'kyuko', e:'surprise', t:'うわ、{c}のゴーレム、すごい迫力…' },
-    { who:'kiki', e:'wink', t:'ふふ。{c}のニャーも、ふわふわでかわいいですよ♪' },
-    { who:'kiki', e:'normal', t:'{name}、どちらの絵が好きですか？' },
+    { who:'kiki', e:'wink', t:'ふふ。{c}のニャーも、ふわふわでかわいいでつよ♪' },
+    { who:'kiki', e:'normal', t:'{name}、どちらの絵が好きでつか？' },
   ], choice:[
     { label:'ききのゴーレム', reply:[
       { who:'kiki', e:'happy', t:'ありがとうございまつ♪ ごつごつに力を入れました' },
@@ -23339,7 +23339,7 @@ const ASSISTANT_PEER_QUARRELS = Object.freeze([
     { who:'kyuko', e:'troubled', t:'{c}、さっきはむきになってごめんねぇ' },
     { who:'kiki', e:'troubled', t:'私も、言いすぎました。ごめんなさい' },
     { who:'kyuko', e:'happy', t:'じゃあ、攻め7で守り3。間を取ろ〜' },
-    { who:'kiki', e:'wink', t:'いい作戦でつね♪ さすが{c}です' },
+    { who:'kiki', e:'wink', t:'いい作戦でつね♪ さすが{c}でつ' },
   ] },
   { id:'erubin-sorashido-q', pair:['erubin', 'sorashido'], lines:[
     { who:'sorashido', e:'excited', t:'{c}、カードは番号順に並べるのがいちばんですよ・・・！' },
@@ -23371,7 +23371,7 @@ const ASSISTANT_PEER_QUARRELS = Object.freeze([
   ], makeup:[
     { who:'kiki', e:'troubled', t:'{c}、さっきはごめんなさい。大人げなかったでつ' },
     { who:'momosuke', e:'troubled', t:'ももも、わがまま言ってごめんね…' },
-    { who:'kiki', e:'happy', t:'2人で並んで座れば、どっちも日当たりのいい席ですね♪' },
+    { who:'kiki', e:'happy', t:'2人で並んで座れば、どっちも日当たりのいい席でつね♪' },
     { who:'momosuke', e:'excited', t:'ほんとだ！！ {c}、くっついて座ろ！！' },
   ] },
   { id:'atsu-sorashido-q', pair:['atsu', 'sorashido'], lines:[
@@ -23455,7 +23455,7 @@ const ASSISTANT_PEER_TRIO_TALKS = Object.freeze([
   ] },
   { id:'trio-kiki-kyuko-sorashido-2', trio:['kiki', 'kyuko', 'sorashido'], lines:[
     { who:'kyuko', e:'normal', t:'{c:kiki}、{c:sorashido}、次のMFバトルカード、3人で練習しよぉ' },
-    { who:'kiki', e:'happy', t:'いいですね。順番に対戦しましょう♪' },
+    { who:'kiki', e:'happy', t:'いいでつね。順番に対戦しましょう♪' },
     { who:'sorashido', e:'excited', t:'うぉぉぉ！ 勝ち負けは全部、表に記録します・・・！' },
     { who:'kyuko', e:'wink', t:'負けた人は、おやつ係ね〜' },
     { who:'kiki', e:'wink', t:'では、攻撃全振りで行きまつ♪' },
@@ -23497,7 +23497,7 @@ const ASSISTANT_PEER_TRIO_TALKS = Object.freeze([
     { who:'erubin', e:'troubled', t:'…ほどほどにね' },
   ] },
   { id:'trio-erubin-kiki-momosuke-2', trio:['kiki', 'erubin', 'momosuke'], lines:[
-    { who:'kiki', e:'normal', t:'{c:erubin}、{c:momosuke}、ゴーレムとデュラハンとメタルナー、並べると強そうですね' },
+    { who:'kiki', e:'normal', t:'{c:erubin}、{c:momosuke}、ゴーレムとデュラハンとメタルナー、並べると強そうでつね' },
     { who:'erubin', e:'happy', t:'うん。かたい3体だね。守りなら負けなさそうだ' },
     { who:'momosuke', e:'excited', t:'メタルナーがいちばん光ってる！！' },
     { who:'kiki', e:'wink', t:'では、守ったあとは攻撃全振りで♪' },
@@ -23559,27 +23559,27 @@ const ASSISTANT_QUICK_GUIDE_LINES = {
   },
   // ほかの助手はレフェリーくんが VOICE.md に合わせて書き入れる(ページが無いあいだは、みゅあの文で出る)
   kiki: {
-    'tour.autoQuick': { e:'excited', title:'AUTOとクイック', t:'バトルには、自動で戦ってくれる「AUTO」と、さくさく育てられる「クイック」もありまつ♪ クイックが使えるようになったら、裏で周回させる方法もお教えしますね' },
-    'g1.1': { e:'excited', title:'クイックで遊べるよ', t:'クイックで遊べるようになりました！ 強化を選ばないぶん1周が速くて、経験値とダイヤが1.5倍なんです♪' },
-    'g1.2': { e:'normal', title:'遊べる難易度', t:'チャレンジでクリアした難易度が、ここで遊べます。上をクリアすれば、上も開きますよ' },
-    'g1.3': { e:'happy', title:'報酬方針', t:'「育成」「プシュケー優先」「ダイヤ優先」から、ほしい物を選んでくださいね。スキップチケットは「育成」のときだけ使えます' },
-    'g1.4': { e:'wink', title:'AUTOをもう1回で∞', t:'バトルが始まったら、AUTOをもう1回押すと「∞」です。10WAVEが終わっても、ずっと周回してくれますよ♪' },
+    'tour.autoQuick': { e:'excited', title:'AUTOとクイック', t:'バトルには、自動で戦ってくれる「AUTO」と、さくさく育てられる「クイック」もありまつ♪ クイックが使えるようになったら、裏で周回させる方法もお教えしまつね' },
+    'g1.1': { e:'excited', title:'クイックで遊べるよ', t:'クイックで遊べるようになりました！ 強化を選ばないぶん1周が速くて、経験値とダイヤが1.5倍なんでつ♪' },
+    'g1.2': { e:'normal', title:'遊べる難易度', t:'チャレンジでクリアした難易度が、ここで遊べまつ。上をクリアすれば、上も開きまつよ' },
+    'g1.3': { e:'happy', title:'報酬方針', t:'「育成」「プシュケー優先」「ダイヤ優先」から、ほしい物を選んでくださいね。スキップチケットは「育成」のときだけ使えまつ' },
+    'g1.4': { e:'wink', title:'AUTOをもう1回で∞', t:'バトルが始まったら、AUTOをもう1回押すと「∞」でつ。10WAVEが終わっても、ずっと周回してくれまつよ♪' },
     'g1.5': { e:'happy', title:'記録は気にしないでOK', t:'クイックの記録はランキングに載りませんし、チャレンジの自己ベストも変わりません。周回の決めごとは「AUTO設定」でできるので、見に行きましょう♪' },
-    'g2.1': { e:'excited', title:'ここがAUTO設定', t:'ここがAUTO設定でつ。AUTOや∞周回のときの動き方を、まとめて決めておけますよ♪' },
-    'g2.2': { e:'normal', title:'AUTO方針', t:'AUTOがどのカードを選ぶかです。迷ったら「ランダム」、押し切りたいなら「火力重視」。私はもちろん火力重視でつ' },
-    'g2.3': { e:'normal', title:'供モン事前設定', t:'WAVE2・4・6で入る供モンを、先に決めておけます。AUTOのとき、自動で入ってくれますよ' },
-    'g2.4': { e:'excited', title:'モンヒロビート中の周回', t:'いちばん大事なのはここです。勇者モン・配置・難易度を決めて「開いたら自動で始める」をONにすると、モンヒロビートを開くだけで裏の周回が始まります♪' },
-    'g2.5': { e:'happy', title:'自動限界突破', t:'∞周回で上限まで育ったら、自動で限界突破してくれる設定です。残しておくダイヤも決められるので、安心してくださいね' },
-    'g3.1': { e:'excited', title:'∞周回にしたね', t:'∞にしましたね。これで周回はずっと続きます。しかも、モンヒロビートで遊んでいるあいだも止まらないんですよ♪' },
-    'g3.2': { e:'happy', title:'モンヒロビートへ', t:'ここから移ると、周回を止めずにモンヒロビートを開けます。曲を最後まで叩くと、曲の長さぶんの周回も入りますよ' },
-    'g3.3': { e:'troubled', title:'止まるとき', t:'アプリを閉じたり別のアプリへ移ると、周回は止まってしまいます。気をつけてくださいね…' },
-    'g3.4': { e:'normal', title:'周回の帯', t:'ここが周回の帯です。タップすると、何周めか・どれだけ貯まったかが見られます。「⚔ バトルへ戻る」で様子も見に行けますよ' },
-    'g3.5': { e:'wink', title:'負けちゃったら', t:'もし裏の周回で負けてしまっても、帯の中の「⚔ 1周目から新しく始める」ですぐ始め直せます。止まっただけなら「周回を再開する」で続きからです。周回していないときは、ここに出る「裏でクイックの∞周回を始める」からも始められますよ♪' },
+    'g2.1': { e:'excited', title:'ここがAUTO設定', t:'ここがAUTO設定でつ。AUTOや∞周回のときの動き方を、まとめて決めておけまつよ♪' },
+    'g2.2': { e:'normal', title:'AUTO方針', t:'AUTOがどのカードを選ぶかでつ。迷ったら「ランダム」、押し切りたいなら「火力重視」。私はもちろん火力重視でつ' },
+    'g2.3': { e:'normal', title:'供モン事前設定', t:'WAVE2・4・6で入る供モンを、先に決めておけまつ。AUTOのとき、自動で入ってくれまつよ' },
+    'g2.4': { e:'excited', title:'モンヒロビート中の周回', t:'いちばん大事なのはここでつ。勇者モン・配置・難易度を決めて「開いたら自動で始める」をONにすると、モンヒロビートを開くだけで裏の周回が始まりまつ♪' },
+    'g2.5': { e:'happy', title:'自動限界突破', t:'∞周回で上限まで育ったら、自動で限界突破してくれる設定でつ。残しておくダイヤも決められるので、安心してくださいね' },
+    'g3.1': { e:'excited', title:'∞周回にしたね', t:'∞にしましたね。これで周回はずっと続きまつ。しかも、モンヒロビートで遊んでいるあいだも止まらないんでつよ♪' },
+    'g3.2': { e:'happy', title:'モンヒロビートへ', t:'ここから移ると、周回を止めずにモンヒロビートを開けまつ。曲を最後まで叩くと、曲の長さぶんの周回も入りまつよ' },
+    'g3.3': { e:'troubled', title:'止まるとき', t:'アプリを閉じたり別のアプリへ移ると、周回は止まってしまいまつ。気をつけてくださいね…' },
+    'g3.4': { e:'normal', title:'周回の帯', t:'ここが周回の帯でつ。タップすると、何周めか・どれだけ貯まったかが見られまつ。「⚔ バトルへ戻る」で様子も見に行けまつよ' },
+    'g3.5': { e:'wink', title:'負けちゃったら', t:'もし裏の周回で負けてしまっても、帯の中の「⚔ 1周目から新しく始める」でつぐ始め直せまつ。止まっただけなら「周回を再開する」で続きからでつ。周回していないときは、ここに出る「裏でクイックの∞周回を始める」からも始められまつよ♪' },
     'g3.6': { e:'happy', title:'やめるとき', t:'周回をやめてHOMEへ戻るときは、ここの「⏹ 終了」を押してください。そこまでのWAVEぶんの報酬は、ちゃんと入りまつ♪' },
-    'auto.first': { e:'wink', title:'AUTO', t:'ここを押すと、私が決めた方針で自動で戦います。方針はM/B管理の「AUTO設定」で変えられますよ♪' },
-    'card.auto': { e:'happy', title:'オートで挑む', t:'オートは、戦術カードで自動で戦ってくれます。ごほうびは1日3回まで手で戦う半分で、「⏩ 結果だけ見る」なら一瞬で終わりますよ♪' },
-    'nudge.home': { e:'wink', title:'クイック', t:'育てたいときはクイックが早いですよ♪ モンヒロビートで遊んでいる裏でも周回できるんです' },
-    'nudge.battle': { e:'happy', title:'クイック', t:'クイックなら経験値が1.5倍です。試してみますか？' },
+    'auto.first': { e:'wink', title:'AUTO', t:'ここを押すと、私が決めた方針で自動で戦いまつ。方針はM/B管理の「AUTO設定」で変えられまつよ♪' },
+    'card.auto': { e:'happy', title:'オートで挑む', t:'オートは、戦術カードで自動で戦ってくれまつ。ごほうびは1日3回まで手で戦う半分で、「⏩ 結果だけ見る」なら一瞬で終わりまつよ♪' },
+    'nudge.home': { e:'wink', title:'クイック', t:'育てたいときはクイックが早いでつよ♪ モンヒロビートで遊んでいる裏でも周回できるんでつ' },
+    'nudge.battle': { e:'happy', title:'クイック', t:'クイックなら経験値が1.5倍でつ。試してみまつか？' },
   },
   momosuke: {
     'tour.autoQuick': { e:'excited', title:'AUTOとクイック', t:'バトルには、勝手に戦ってくれる「AUTO」と、さくさく育てる「クイック」もあるんだよ！！ クイックが使えるようになったら、裏で周回させる方法も、ももが教えてあげる♡' },
@@ -24052,7 +24052,7 @@ const ASSISTANT_LIFE_TALKS = Object.freeze([
     { who:'kiki', e:'normal', t:'窓ぎわの席が空いていました。今日はついていまつ' },
   ] },
   { id:'life-solo-kiki-002', kind:'solo', who:'kiki', keys:{ place:'library', mood:'happy' }, line:'feel', lines:[
-    { who:'kiki', e:'happy', t:'読み終わったら、だれかにおすすめしたいですね♪♪' },
+    { who:'kiki', e:'happy', t:'読み終わったら、だれかにおすすめしたいでつね♪♪' },
   ] },
   { id:'life-solo-kiki-003', kind:'solo', who:'kiki', keys:{ place:'home', mood:'happy' }, line:'scene', lines:[
     { who:'kiki', e:'happy', t:'窓ぎわでお茶をいれました。いい香りでつ♪♪' },
@@ -24067,7 +24067,7 @@ const ASSISTANT_LIFE_TALKS = Object.freeze([
     { who:'kiki', e:'happy', t:'こういう静かな時間が、いちばん落ち着きまつ' },
   ] },
   { id:'life-solo-kiki-007', kind:'solo', who:'kiki', keys:{ place:'home', mood:'happy' }, line:'feel', lines:[
-    { who:'kiki', e:'wink', t:'あとで、だれかにもお茶を出してあげたいですね' },
+    { who:'kiki', e:'wink', t:'あとで、だれかにもお茶を出してあげたいでつね' },
   ] },
   { id:'life-solo-kiki-008', kind:'solo', who:'kiki', keys:{ place:'home', mood:'sleepy' }, line:'scene', lines:[
     { who:'kiki', e:'normal', t:'ひざかけがあたたかくて、目がとろんとしてきました' },
@@ -24100,19 +24100,19 @@ const ASSISTANT_LIFE_TALKS = Object.freeze([
     { who:'kiki', e:'troubled', t:'少しだけ、だれかの声が聞きたいでつ' },
   ] },
   { id:'life-solo-kiki-018', kind:'solo', who:'kiki', keys:{ place:'home', mood:'restless' }, line:'scene', lines:[
-    { who:'kiki', e:'surprise', t:'強い相手が出たと聞いて、落ち着かないんです' },
+    { who:'kiki', e:'surprise', t:'強い相手が出たと聞いて、落ち着かないんでつ' },
   ] },
   { id:'life-solo-kiki-019', kind:'solo', who:'kiki', keys:{ place:'home', mood:'restless' }, line:'feel', lines:[
     { who:'kiki', e:'normal', t:'静かに、でも確実に燃えてきました' },
   ] },
   { id:'life-solo-kiki-020', kind:'solo', who:'kiki', keys:{ place:'home', mood:'sulky' }, line:'scene', lines:[
-    { who:'kiki', e:'normal', t:'…そうですか。べつに、かまいません' },
+    { who:'kiki', e:'normal', t:'…そうでつか。べつに、かまいません' },
   ] },
   { id:'life-solo-kiki-021', kind:'solo', who:'kiki', keys:{ place:'home', mood:'sulky' }, line:'feel', lines:[
     { who:'kiki', e:'troubled', t:'……でも、少しだけ、気にしてほしかったでつ' },
   ] },
   { id:'life-solo-kiki-022', kind:'solo', who:'kiki', keys:{ place:'library', mood:'happy' }, line:'scene', lines:[
-    { who:'kiki', e:'happy', t:'{place}は、今日も静かでいいですね' },
+    { who:'kiki', e:'happy', t:'{place}は、今日も静かでいいでつね' },
   ] },
   { id:'life-solo-kiki-023', kind:'solo', who:'kiki', keys:{ place:'library', mood:'happy' }, line:'scene', lines:[
     { who:'kiki', e:'normal', t:'育成の本を3冊、借りてきました♪♪' },
@@ -24139,7 +24139,7 @@ const ASSISTANT_LIFE_TALKS = Object.freeze([
     { who:'kiki', e:'troubled', t:'ページをめくる手が、止まりがちでつ' },
   ] },
   { id:'life-solo-kiki-031', kind:'solo', who:'kiki', keys:{ place:'library', mood:'sleepy' }, line:'feel', lines:[
-    { who:'kiki', e:'happy', t:'ここで眠ったら、怒られますよね…' },
+    { who:'kiki', e:'happy', t:'ここで眠ったら、怒られまつよね…' },
   ] },
   { id:'life-solo-kiki-032', kind:'solo', who:'kiki', keys:{ place:'library', mood:'lonely', why:'lonely' }, line:'scene', lines:[
     { who:'kiki', e:'normal', t:'向かいの席が、ずっと空いたままでつ' },
@@ -24154,7 +24154,7 @@ const ASSISTANT_LIFE_TALKS = Object.freeze([
     { who:'kiki', e:'normal', t:'図書室なのに、そわそわが止まりません' },
   ] },
   { id:'life-solo-kiki-036', kind:'solo', who:'kiki', keys:{ place:'library', mood:'sulky' }, line:'scene', lines:[
-    { who:'kiki', e:'normal', t:'本で顔をかくしています。いまは話しかけないでください' },
+    { who:'kiki', e:'normal', t:'本で顔をかくしていまつ。いまは話しかけないでください' },
   ] },
   { id:'life-solo-kiki-037', kind:'solo', who:'kiki', keys:{ place:'library', mood:'sulky' }, line:'feel', lines:[
     { who:'kiki', e:'troubled', t:'…と言いつつ、だれか気づいてくれないかと待っていまつ' },
@@ -24205,13 +24205,13 @@ const ASSISTANT_LIFE_TALKS = Object.freeze([
     { who:'kiki', e:'normal', t:'おやつ屋さんの席、私ひとりでした' },
   ] },
   { id:'life-solo-kiki-053', kind:'solo', who:'kiki', keys:{ mood:'lonely', why:'lonely' }, line:'feel', lines:[
-    { who:'kiki', e:'troubled', t:'こういう日もありまつね。…少しだけ、さみしいです' },
+    { who:'kiki', e:'troubled', t:'こういう日もありまつね。…少しだけ、さみしいでつ' },
   ] },
   { id:'life-solo-kiki-054', kind:'solo', who:'kiki', keys:{ mood:'restless' }, line:'scene', lines:[
     { who:'kiki', e:'surprise', t:'あれま、新しいモンスターの話を聞きました' },
   ] },
   { id:'life-solo-kiki-055', kind:'solo', who:'kiki', keys:{ mood:'restless' }, line:'feel', lines:[
-    { who:'kiki', e:'normal', t:'早く育ててみたくて、足が速くなってしまいます' },
+    { who:'kiki', e:'normal', t:'早く育ててみたくて、足が速くなってしまいまつ' },
   ] },
   { id:'life-solo-kiki-056', kind:'solo', who:'kiki', keys:{ mood:'sulky' }, line:'scene', lines:[
     { who:'kiki', e:'normal', t:'石をひとつ、そっとけりました' },
@@ -25389,23 +25389,23 @@ const ASSISTANT_LIFE_TALKS = Object.freeze([
   ] },
   { id:'life-pair-kiki-sorashido-001', kind:'pair', pair:['kiki', 'sorashido'], keys:{ doing:'snack', lv:'1-3' }, lines:[
     { who:'sorashido', e:'normal', t:'{c}、ここのお茶、何種類あるか知ってますか？' },
-    { who:'kiki', e:'happy', t:'いいえ。数えてみたんですか？' },
+    { who:'kiki', e:'happy', t:'いいえ。数えてみたんでつか？' },
     { who:'sorashido', e:'happy', t:'12種類でした笑 全部の味も表にしました・・・！' },
   ] },
   { id:'life-pair-kiki-sorashido-002', kind:'pair', pair:['kiki', 'sorashido'], keys:{ doing:'snack', lv:'4-6' }, lines:[
     { who:'kiki', e:'normal', t:'{c}、おやつのときくらい、計算はお休みしましょう' },
     { who:'sorashido', e:'troubled', t:'・・・ばれてました？ 頭の中でちょっとだけ' },
-    { who:'kiki', e:'wink', t:'ちょっとだけ、ですよ？ ふふっと笑ってしまいまつ' },
+    { who:'kiki', e:'wink', t:'ちょっとだけ、でつよ？ ふふっと笑ってしまいまつ' },
   ] },
   { id:'life-pair-kiki-sorashido-003', kind:'pair', pair:['kiki', 'sorashido'], keys:{ doing:'snack', lv:'7-10' }, lines:[
     { who:'sorashido', e:'happy', t:'{c}がいれてくれるお茶、いちばん落ち着くんですよね' },
-    { who:'kiki', e:'happy', t:'うれしいです。おかわりもありますよ' },
+    { who:'kiki', e:'happy', t:'うれしいでつ。おかわりもありまつよ' },
     { who:'sorashido', e:'wink', t:'じゃあ、表を作るのはそのあとにします笑' },
   ] },
   { id:'life-pair-kiki-sorashido-004', kind:'pair', pair:['kiki', 'sorashido'], keys:{ doing:'practice', lv:'1-3' }, lines:[
-    { who:'kiki', e:'normal', t:'{c}、この曲の速いところ、どう数えていますか？' },
+    { who:'kiki', e:'normal', t:'{c}、この曲の速いところ、どう数えていまつか？' },
     { who:'sorashido', e:'excited', t:'4つずつ区切ると、計算上いちばん楽なんです！' },
-    { who:'kiki', e:'happy', t:'なるほど。今度ためしてみます' },
+    { who:'kiki', e:'happy', t:'なるほど。今度ためしてみまつ' },
   ] },
   { id:'life-pair-kiki-sorashido-005', kind:'pair', pair:['kiki', 'sorashido'], keys:{ doing:'practice', lv:'4-6' }, lines:[
     { who:'sorashido', e:'surprise', t:'{c}、今の連打、記録より速かったですよ！' },
@@ -25413,9 +25413,9 @@ const ASSISTANT_LIFE_TALKS = Object.freeze([
     { who:'sorashido', e:'happy', t:'記録、書きかえておきます笑' },
   ] },
   { id:'life-pair-kiki-sorashido-006', kind:'pair', pair:['kiki', 'sorashido'], keys:{ doing:'practice', lv:'7-10' }, lines:[
-    { who:'kiki', e:'troubled', t:'最後のところで、いつもつまずいてしまいます' },
+    { who:'kiki', e:'troubled', t:'最後のところで、いつもつまずいてしまいまつ' },
     { who:'sorashido', e:'normal', t:'表を見たら、つまずくのは疲れたあとだけなんです。最初にやれば大丈夫ですよ' },
-    { who:'kiki', e:'happy', t:'…本当ですね。{c}の表は、私の地図みたいです' },
+    { who:'kiki', e:'happy', t:'…本当でつね。{c}の表は、私の地図みたいでつ' },
   ] },
   { id:'life-pair-kiki-sorashido-007', kind:'pair', pair:['kiki', 'sorashido'], keys:{ doing:'training', lv:'1-3' }, lines:[
     { who:'sorashido', e:'excited', t:'ゴーレムのちから、また上がってますね！' },
@@ -25435,21 +25435,21 @@ const ASSISTANT_LIFE_TALKS = Object.freeze([
   { id:'life-pair-kiki-sorashido-010', kind:'pair', pair:['kiki', 'sorashido'], keys:{ doing:'cards', lv:'1-3' }, lines:[
     { who:'kiki', e:'normal', t:'攻撃のカードは、何枚入れるのがいいんでしょう' },
     { who:'sorashido', e:'excited', t:'計算だと14枚です・・・！' },
-    { who:'kiki', e:'happy', t:'では、20枚にします' },
+    { who:'kiki', e:'happy', t:'では、20枚にしまつ' },
   ] },
   { id:'life-pair-kiki-sorashido-011', kind:'pair', pair:['kiki', 'sorashido'], keys:{ doing:'cards', lv:'4-6' }, lines:[
     { who:'sorashido', e:'troubled', t:'{c}、20枚はさすがに多くないですか？' },
-    { who:'kiki', e:'happy', t:'勝てたので、正解です♪' },
+    { who:'kiki', e:'happy', t:'勝てたので、正解でつ♪' },
     { who:'sorashido', e:'surprise', t:'・・・勝率、上がってる。計算がまちがってたのか！？' },
   ] },
   { id:'life-pair-kiki-sorashido-012', kind:'pair', pair:['kiki', 'sorashido'], keys:{ doing:'cards', lv:'7-10' }, lines:[
     { who:'kiki', e:'happy', t:'{c}のおかげで、守りのカードも1枚だけ入れるようになりました' },
     { who:'sorashido', e:'excited', t:'1枚でも大きな進歩です・・・！' },
-    { who:'kiki', e:'wink', t:'1枚だけ、ですけどね' },
+    { who:'kiki', e:'wink', t:'1枚だけ、でつけどね' },
   ] },
   { id:'life-pair-kiki-sorashido-013', kind:'pair', pair:['kiki', 'sorashido'], keys:{ doing:'walk', lv:'1-3' }, lines:[
     { who:'sorashido', e:'normal', t:'{place}、散歩するとちょうど1,000歩なんですよ' },
-    { who:'kiki', e:'surprise', t:'数えていたんですか？' },
+    { who:'kiki', e:'surprise', t:'数えていたんでつか？' },
     { who:'sorashido', e:'happy', t:'数えちゃうんですよ笑' },
   ] },
   { id:'life-pair-kiki-sorashido-014', kind:'pair', pair:['kiki', 'sorashido'], keys:{ doing:'walk', lv:'4-6' }, lines:[
@@ -25459,13 +25459,13 @@ const ASSISTANT_LIFE_TALKS = Object.freeze([
   ] },
   { id:'life-pair-kiki-sorashido-015', kind:'pair', pair:['kiki', 'sorashido'], keys:{ doing:'walk', lv:'7-10' }, lines:[
     { who:'sorashido', e:'happy', t:'{c}と歩くと、数えるのを忘れるんですよね' },
-    { who:'kiki', e:'happy', t:'それは、よかったです' },
+    { who:'kiki', e:'happy', t:'それは、よかったでつ' },
     { who:'sorashido', e:'normal', t:'景色を見る楽しさ、{c}に教わりました' },
   ] },
   { id:'life-pair-kiki-sorashido-016', kind:'pair', pair:['kiki', 'sorashido'], keys:{ lv:'1-3' }, lines:[
     { who:'kiki', e:'happy', t:'{c}の表、きのうのも読みました' },
     { who:'sorashido', e:'excited', t:'ほんとですか！ どうでした？' },
-    { who:'kiki', e:'normal', t:'字が小さかったです。でも、とても分かりやすかったですよ' },
+    { who:'kiki', e:'normal', t:'字が小さかったでつ。でも、とても分かりやすかったでつよ' },
   ] },
   { id:'life-pair-kiki-sorashido-017', kind:'pair', pair:['kiki', 'sorashido'], keys:{ lv:'4-6' }, lines:[
     { who:'sorashido', e:'normal', t:'{c}って、静かなのに大胆ですよね' },
@@ -25473,24 +25473,24 @@ const ASSISTANT_LIFE_TALKS = Object.freeze([
     { who:'sorashido', e:'happy', t:'その差を表にしたいくらいです笑' },
   ] },
   { id:'life-pair-kiki-sorashido-018', kind:'pair', pair:['kiki', 'sorashido'], keys:{ lv:'7-10' }, lines:[
-    { who:'kiki', e:'normal', t:'{c}が作る表、いつか全部集めて本にしたいです' },
+    { who:'kiki', e:'normal', t:'{c}が作る表、いつか全部集めて本にしたいでつ' },
     { who:'sorashido', e:'surprise', t:'本に！？' },
     { who:'kiki', e:'happy', t:'はい。いちばん前の席に置いておきたいので' },
   ] },
   { id:'life-pair-kiki-sorashido-019', kind:'pair', pair:['kiki', 'sorashido'], keys:{ lv:'4-6', air:'after' }, lines:[
-    { who:'kiki', e:'normal', t:'…さっきのことは、まだ少し気にしています' },
+    { who:'kiki', e:'normal', t:'…さっきのことは、まだ少し気にしていまつ' },
     { who:'sorashido', e:'troubled', t:'・・・そうですよね。自分の言い方が悪かったです' },
     { who:'kiki', e:'normal', t:'少しだけ、時間をください' },
   ] },
   { id:'life-pair-kiki-sorashido-020', kind:'pair', pair:['kiki', 'sorashido'], keys:{ lv:'4-6', air:'makeup' }, lines:[
     { who:'sorashido', e:'normal', t:'{c}、さっきはすみません。仲直りの表、作ってきました' },
-    { who:'kiki', e:'happy', t:'…仲直りの表、ですか。ありがとうございます' },
+    { who:'kiki', e:'happy', t:'…仲直りの表、でつか。ありがとうございまつ' },
     { who:'sorashido', e:'happy', t:'中身は「ごめんなさい」の1行だけなんですけど笑' },
   ] },
   { id:'life-pair-kiki-sorashido-021', kind:'pair', pair:['kiki', 'sorashido'], keys:{ lv:'7-10', air:'makeup' }, lines:[
     { who:'kiki', e:'happy', t:'仲直りのお茶、いれました' },
     { who:'sorashido', e:'happy', t:'ありがとうございます。・・・これ、何杯目か数えないでおきます' },
-    { who:'kiki', e:'wink', t:'今日だけは、ですね' },
+    { who:'kiki', e:'wink', t:'今日だけは、でつね' },
   ] },
   { id:'life-pair-erubin-sorashido-030', kind:'pair', pair:['erubin', 'sorashido'], keys:{ doing:'snack', lv:'1-3' }, lines:[
     { who:'sorashido', e:'excited', t:'{c}、新作の数、もう数えました・・・！' },
@@ -25598,29 +25598,29 @@ const ASSISTANT_LIFE_TALKS = Object.freeze([
     { who:'momosuke', e:'wink', t:'やった！！ {c}、やさしい♡' },
   ] },
   { id:'life-pair-kiki-momosuke-023', kind:'pair', pair:['kiki', 'momosuke'], keys:{ doing:'snack', lv:'4-6' }, lines:[
-    { who:'kiki', e:'normal', t:'{c}、口のはしにクリームがついていますよ' },
+    { who:'kiki', e:'normal', t:'{c}、口のはしにクリームがついていまつよ' },
     { who:'momosuke', e:'surprise', t:'え、うそ！？ アイドルなのに！！' },
-    { who:'kiki', e:'happy', t:'取ってあげまつね。……はい、もう大丈夫です' },
+    { who:'kiki', e:'happy', t:'取ってあげまつね。……はい、もう大丈夫でつ' },
   ] },
   { id:'life-pair-kiki-momosuke-024', kind:'pair', pair:['kiki', 'momosuke'], keys:{ doing:'snack', lv:'7-10' }, lines:[
     { who:'momosuke', e:'happy', t:'{c}とおやつ食べると、なんか落ち着くんだよね' },
-    { who:'kiki', e:'happy', t:'私もです。にぎやかなのに、ほっとします' },
+    { who:'kiki', e:'happy', t:'私もでつ。にぎやかなのに、ほっとしまつ' },
     { who:'momosuke', e:'excited', t:'それって、ももがえらいってこと！？w' },
   ] },
   { id:'life-pair-kiki-momosuke-025', kind:'pair', pair:['kiki', 'momosuke'], keys:{ doing:'practice', lv:'1-3' }, lines:[
     { who:'kiki', e:'surprise', t:'{c}の歌、遠くまで聞こえていましたよ' },
     { who:'momosuke', e:'excited', t:'ほんと！？ もっと大きい声出せるよ！！' },
-    { who:'kiki', e:'happy', t:'図書室まで届かない程度で、お願いします' },
+    { who:'kiki', e:'happy', t:'図書室まで届かない程度で、お願いしまつ' },
   ] },
   { id:'life-pair-kiki-momosuke-026', kind:'pair', pair:['kiki', 'momosuke'], keys:{ doing:'practice', lv:'4-6' }, lines:[
     { who:'momosuke', e:'troubled', t:'{c}、さっきの振り、どうだった？' },
-    { who:'kiki', e:'normal', t:'最後のポーズが、少しだけ早かったです' },
+    { who:'kiki', e:'normal', t:'最後のポーズが、少しだけ早かったでつ' },
     { who:'momosuke', e:'excited', t:'ほんとだ！！ さすが{c}、よく見てる！！' },
   ] },
   { id:'life-pair-kiki-momosuke-027', kind:'pair', pair:['kiki', 'momosuke'], keys:{ doing:'practice', lv:'7-10' }, lines:[
-    { who:'kiki', e:'normal', t:'{c}が練習している音、聞こえると安心するんです' },
+    { who:'kiki', e:'normal', t:'{c}が練習している音、聞こえると安心するんでつ' },
     { who:'momosuke', e:'surprise', t:'え、うるさくないの？' },
-    { who:'kiki', e:'happy', t:'元気な音ですから。今日も聞こえてよかったです' },
+    { who:'kiki', e:'happy', t:'元気な音でつから。今日も聞こえてよかったでつ' },
   ] },
   { id:'life-pair-kiki-momosuke-028', kind:'pair', pair:['kiki', 'momosuke'], keys:{ doing:'training', lv:'1-3' }, lines:[
     { who:'momosuke', e:'normal', t:'ゴーレムって、ピカピカにしないの？' },
@@ -25628,17 +25628,17 @@ const ASSISTANT_LIFE_TALKS = Object.freeze([
     { who:'momosuke', e:'wink', t:'{c}らしいw でもピカピカもいいよ♡' },
   ] },
   { id:'life-pair-kiki-momosuke-029', kind:'pair', pair:['kiki', 'momosuke'], keys:{ doing:'training', lv:'4-6' }, lines:[
-    { who:'kiki', e:'normal', t:'{c}、メタルナーのみがき方、教えてくれますか？' },
+    { who:'kiki', e:'normal', t:'{c}、メタルナーのみがき方、教えてくれまつか？' },
     { who:'momosuke', e:'excited', t:'もちろん！！ ゴーレムもピカピカにしよ！！' },
-    { who:'kiki', e:'happy', t:'……光ると、少し強そうに見えますね' },
+    { who:'kiki', e:'happy', t:'……光ると、少し強そうに見えまつね' },
   ] },
   { id:'life-pair-kiki-momosuke-030', kind:'pair', pair:['kiki', 'momosuke'], keys:{ doing:'training', lv:'7-10' }, lines:[
     { who:'momosuke', e:'happy', t:'{c}のゴーレム、ももが毎日みがいてあげる！！' },
-    { who:'kiki', e:'surprise', t:'毎日ですか？' },
+    { who:'kiki', e:'surprise', t:'毎日でつか？' },
     { who:'momosuke', e:'wink', t:'ゴーレムも、{c}も、ピカピカにしたいの♡' },
   ] },
   { id:'life-pair-kiki-momosuke-031', kind:'pair', pair:['kiki', 'momosuke'], keys:{ doing:'cards', lv:'1-3' }, lines:[
-    { who:'kiki', e:'normal', t:'{c}は、どんなカードが好きですか？' },
+    { who:'kiki', e:'normal', t:'{c}は、どんなカードが好きでつか？' },
     { who:'momosuke', e:'excited', t:'キラキラのやつ！！ 強さはあとで考える！！' },
     { who:'kiki', e:'happy', t:'私は、強いものからでつ' },
   ] },
@@ -25650,7 +25650,7 @@ const ASSISTANT_LIFE_TALKS = Object.freeze([
   { id:'life-pair-kiki-momosuke-033', kind:'pair', pair:['kiki', 'momosuke'], keys:{ doing:'cards', lv:'7-10' }, lines:[
     { who:'kiki', e:'happy', t:'{c}が選んだキラキラのカード、入れてみました' },
     { who:'momosuke', e:'excited', t:'えっ！！ 使ってくれるの！？' },
-    { who:'kiki', e:'normal', t:'強かったです。見た目も、大事ですね' },
+    { who:'kiki', e:'normal', t:'強かったでつ。見た目も、大事でつね' },
   ] },
   { id:'life-pair-kiki-momosuke-034', kind:'pair', pair:['kiki', 'momosuke'], keys:{ doing:'walk', lv:'1-3' }, lines:[
     { who:'momosuke', e:'excited', t:'{c}、並んで歩こ！！' },
@@ -25658,38 +25658,38 @@ const ASSISTANT_LIFE_TALKS = Object.freeze([
     { who:'momosuke', e:'wink', t:'ももが前を歩くね！！' },
   ] },
   { id:'life-pair-kiki-momosuke-035', kind:'pair', pair:['kiki', 'momosuke'], keys:{ doing:'walk', lv:'4-6' }, lines:[
-    { who:'kiki', e:'normal', t:'{c}、さっきから何回も振り返っていますね' },
+    { who:'kiki', e:'normal', t:'{c}、さっきから何回も振り返っていまつね' },
     { who:'momosuke', e:'troubled', t:'{c}がちゃんとついてきてるか、気になるんだもん' },
-    { who:'kiki', e:'happy', t:'大丈夫ですよ。ちゃんと後ろにいまつ' },
+    { who:'kiki', e:'happy', t:'大丈夫でつよ。ちゃんと後ろにいまつ' },
   ] },
   { id:'life-pair-kiki-momosuke-036', kind:'pair', pair:['kiki', 'momosuke'], keys:{ doing:'walk', lv:'7-10' }, lines:[
     { who:'momosuke', e:'normal', t:'ねぇ{c}、今日はももが静かにしてみる' },
-    { who:'kiki', e:'surprise', t:'…どうしたんですか？' },
+    { who:'kiki', e:'surprise', t:'…どうしたんでつか？' },
     { who:'momosuke', e:'wink', t:'{c}がいつも見てる景色、ももも見てみたいの' },
   ] },
   { id:'life-pair-kiki-momosuke-037', kind:'pair', pair:['kiki', 'momosuke'], keys:{ lv:'1-3' }, lines:[
     { who:'momosuke', e:'excited', t:'{c}、聞いて！！ 今日ね、ほめられたの！！' },
-    { who:'kiki', e:'happy', t:'あれま、よかったですね' },
+    { who:'kiki', e:'happy', t:'あれま、よかったでつね' },
     { who:'momosuke', e:'wink', t:'{c}にもほめてほしいな〜♡' },
   ] },
   { id:'life-pair-kiki-momosuke-038', kind:'pair', pair:['kiki', 'momosuke'], keys:{ lv:'4-6' }, lines:[
-    { who:'kiki', e:'normal', t:'{c}、今日は少し元気がないですね' },
+    { who:'kiki', e:'normal', t:'{c}、今日は少し元気がないでつね' },
     { who:'momosuke', e:'surprise', t:'え、なんで分かったの！？' },
     { who:'kiki', e:'happy', t:'声が、いつもより半音低いので' },
   ] },
   { id:'life-pair-kiki-momosuke-039', kind:'pair', pair:['kiki', 'momosuke'], keys:{ lv:'7-10' }, lines:[
     { who:'momosuke', e:'happy', t:'{c}のとなりって、なんか落ち着くんだよね！！' },
-    { who:'kiki', e:'happy', t:'私も、{c}のとなりはにぎやかで楽しいですよ' },
+    { who:'kiki', e:'happy', t:'私も、{c}のとなりはにぎやかで楽しいでつよ' },
     { who:'momosuke', e:'excited', t:'じゃあ、おたがいさまだ！！w' },
   ] },
   { id:'life-pair-kiki-momosuke-040', kind:'pair', pair:['kiki', 'momosuke'], keys:{ lv:'4-6', air:'after' }, lines:[
-    { who:'kiki', e:'troubled', t:'…さっきのことで、まだ少し胸がちくっとしています' },
+    { who:'kiki', e:'troubled', t:'…さっきのことで、まだ少し胸がちくっとしていまつ' },
     { who:'momosuke', e:'troubled', t:'……ごめん。ももが悪かった' },
     { who:'kiki', e:'normal', t:'…少しだけ、時間をください' },
   ] },
   { id:'life-pair-kiki-momosuke-041', kind:'pair', pair:['kiki', 'momosuke'], keys:{ lv:'4-6', air:'makeup' }, lines:[
     { who:'momosuke', e:'normal', t:'{c}、仲直りのしるしに、ピカピカのしおり作ってきた！！' },
-    { who:'kiki', e:'happy', t:'…きれいですね。大事に使います' },
+    { who:'kiki', e:'happy', t:'…きれいでつね。大事に使いまつ' },
     { who:'momosuke', e:'excited', t:'ゆるしてくれる！？ やったー！！' },
   ] },
   { id:'life-pair-kyuko-mua-001', kind:'pair', pair:['kyuko', 'mua'], keys:{ doing:'snack', lv:'1-3' }, lines:[
@@ -25884,11 +25884,11 @@ const ASSISTANT_LIFE_TALKS = Object.freeze([
   ] },
   { id:'life-pair-kiki-kyuko-042', kind:'pair', pair:['kiki', 'kyuko'], keys:{ doing:'snack', lv:'1-3' }, lines:[
     { who:'kyuko', e:'normal', t:'{c}、ここのお茶、何がおすすめ？' },
-    { who:'kiki', e:'happy', t:'ほうじ茶がおすすめです。落ち着きますよ' },
+    { who:'kiki', e:'happy', t:'ほうじ茶がおすすめでつ。落ち着きまつよ' },
     { who:'kyuko', e:'happy', t:'ほい！ それにする笑' },
   ] },
   { id:'life-pair-kiki-kyuko-043', kind:'pair', pair:['kiki', 'kyuko'], keys:{ doing:'snack', lv:'4-6' }, lines:[
-    { who:'kiki', e:'normal', t:'{c}は、甘いものと辛いもの、どちらが好きですか？' },
+    { who:'kiki', e:'normal', t:'{c}は、甘いものと辛いもの、どちらが好きでつか？' },
     { who:'kyuko', e:'happy', t:'どっちもいける笑 お腹すいてればなんでも' },
     { who:'kiki', e:'wink', t:'では、両方たのみましょう' },
   ] },
@@ -25898,9 +25898,9 @@ const ASSISTANT_LIFE_TALKS = Object.freeze([
     { who:'kyuko', e:'happy', t:'じゃあ今日は、ゆっくりいこ' },
   ] },
   { id:'life-pair-kiki-kyuko-045', kind:'pair', pair:['kiki', 'kyuko'], keys:{ doing:'practice', lv:'1-3' }, lines:[
-    { who:'kiki', e:'normal', t:'{c}、この曲、どこで手を入れかえますか？' },
+    { who:'kiki', e:'normal', t:'{c}、この曲、どこで手を入れかえまつか？' },
     { who:'kyuko', e:'happy', t:'ここ。理由は、次の連打が楽になるからだよ' },
-    { who:'kiki', e:'happy', t:'なるほど。分かりやすいです' },
+    { who:'kiki', e:'happy', t:'なるほど。分かりやすいでつ' },
   ] },
   { id:'life-pair-kiki-kyuko-046', kind:'pair', pair:['kiki', 'kyuko'], keys:{ doing:'practice', lv:'4-6' }, lines:[
     { who:'kyuko', e:'surprise', t:'{c}、連打だけ急に強いよね笑' },
@@ -25910,7 +25910,7 @@ const ASSISTANT_LIFE_TALKS = Object.freeze([
   { id:'life-pair-kiki-kyuko-047', kind:'pair', pair:['kiki', 'kyuko'], keys:{ doing:'practice', lv:'7-10' }, lines:[
     { who:'kiki', e:'happy', t:'{c}が考えた順番で練習したら、ミスが半分になりました' },
     { who:'kyuko', e:'excited', t:'ほんと！？ やったねぇ' },
-    { who:'kiki', e:'normal', t:'考えるのは{c}、叩くのは私。いつもの形ですね' },
+    { who:'kiki', e:'normal', t:'考えるのは{c}、叩くのは私。いつもの形でつね' },
   ] },
   { id:'life-pair-kiki-kyuko-048', kind:'pair', pair:['kiki', 'kyuko'], keys:{ doing:'training', lv:'1-3' }, lines:[
     { who:'kyuko', e:'normal', t:'ゴーレム、ちからだけすごい伸びてるねぇ' },
@@ -25928,9 +25928,9 @@ const ASSISTANT_LIFE_TALKS = Object.freeze([
     { who:'kyuko', e:'excited', t:'うれしいなぁ。数字もちゃんと伸びてるよぉ' },
   ] },
   { id:'life-pair-kiki-kyuko-051', kind:'pair', pair:['kiki', 'kyuko'], keys:{ doing:'cards', lv:'1-3' }, lines:[
-    { who:'kiki', e:'normal', t:'{c}のデッキ、守りのカードが多いですね' },
+    { who:'kiki', e:'normal', t:'{c}のデッキ、守りのカードが多いでつね' },
     { who:'kyuko', e:'happy', t:'ゆっくり勝つのが好きなんだよねぇ' },
-    { who:'kiki', e:'happy', t:'私とは反対ですね。おもしろいです' },
+    { who:'kiki', e:'happy', t:'私とは反対でつね。おもしろいでつ' },
   ] },
   { id:'life-pair-kiki-kyuko-052', kind:'pair', pair:['kiki', 'kyuko'], keys:{ doing:'cards', lv:'4-6' }, lines:[
     { who:'kyuko', e:'wink', t:'{c}、今日は俺のデッキで攻めてみる？' },
@@ -25938,23 +25938,23 @@ const ASSISTANT_LIFE_TALKS = Object.freeze([
     { who:'kyuko', e:'happy', t:'うん。{c}が使ったら、たぶん守りでも押し切りそう笑' },
   ] },
   { id:'life-pair-kiki-kyuko-053', kind:'pair', pair:['kiki', 'kyuko'], keys:{ doing:'cards', lv:'7-10' }, lines:[
-    { who:'kiki', e:'happy', t:'{c}と組んで出た大会、楽しかったです' },
+    { who:'kiki', e:'happy', t:'{c}と組んで出た大会、楽しかったでつ' },
     { who:'kyuko', e:'happy', t:'俺も笑 また出よっか' },
     { who:'kiki', e:'wink', t:'次は、優勝しまつよ' },
   ] },
   { id:'life-pair-kiki-kyuko-054', kind:'pair', pair:['kiki', 'kyuko'], keys:{ doing:'walk', lv:'1-3' }, lines:[
     { who:'kyuko', e:'normal', t:'{c}と歩くと、静かでいいねぇ' },
-    { who:'kiki', e:'happy', t:'はい。話さなくても、落ち着きます' },
+    { who:'kiki', e:'happy', t:'はい。話さなくても、落ち着きまつ' },
     { who:'kyuko', e:'happy', t:'それ、すごく分かる笑' },
   ] },
   { id:'life-pair-kiki-kyuko-055', kind:'pair', pair:['kiki', 'kyuko'], keys:{ doing:'walk', lv:'4-6' }, lines:[
-    { who:'kiki', e:'normal', t:'{c}、さっきから何を考えているんですか？' },
+    { who:'kiki', e:'normal', t:'{c}、さっきから何を考えているんでつか？' },
     { who:'kyuko', e:'happy', t:'晩ごはんのこと笑 編成じゃなくてごめんね' },
-    { who:'kiki', e:'wink', t:'それも大事な作戦ですね' },
+    { who:'kiki', e:'wink', t:'それも大事な作戦でつね' },
   ] },
   { id:'life-pair-kiki-kyuko-056', kind:'pair', pair:['kiki', 'kyuko'], keys:{ doing:'walk', lv:'7-10' }, lines:[
     { who:'kyuko', e:'normal', t:'{c}のとなりだと、考えごとがうまくまとまるんだよねぇ' },
-    { who:'kiki', e:'happy', t:'私は、{c}のとなりだと安心して歩けます' },
+    { who:'kiki', e:'happy', t:'私は、{c}のとなりだと安心して歩けまつ' },
     { who:'kyuko', e:'wink', t:'おたがい、いい席だね笑' },
   ] },
   { id:'life-pair-kiki-kyuko-057', kind:'pair', pair:['kiki', 'kyuko'], keys:{ lv:'1-3' }, lines:[
@@ -25963,13 +25963,13 @@ const ASSISTANT_LIFE_TALKS = Object.freeze([
     { who:'kiki', e:'happy', t:'目の下が、少しだけ眠そうなので' },
   ] },
   { id:'life-pair-kiki-kyuko-058', kind:'pair', pair:['kiki', 'kyuko'], keys:{ lv:'4-6', air:'after' }, lines:[
-    { who:'kiki', e:'normal', t:'{c}、さっきのことは、まだ少し気になっています' },
+    { who:'kiki', e:'normal', t:'{c}、さっきのことは、まだ少し気になっていまつ' },
     { who:'kyuko', e:'troubled', t:'……ごめん。俺がちゃんとしてなかった' },
-    { who:'kiki', e:'normal', t:'少し、ひとりで考えます' },
+    { who:'kiki', e:'normal', t:'少し、ひとりで考えまつ' },
   ] },
   { id:'life-pair-kiki-kyuko-059', kind:'pair', pair:['kiki', 'kyuko'], keys:{ lv:'4-6', air:'makeup' }, lines:[
     { who:'kyuko', e:'normal', t:'{c}、さっきはごめんね。ちゃんと考え直してきたよ' },
-    { who:'kiki', e:'happy', t:'……ありがとうございます。もう大丈夫です' },
+    { who:'kiki', e:'happy', t:'……ありがとうございまつ。もう大丈夫でつ' },
     { who:'kyuko', e:'happy', t:'{c}にそう言ってもらえると、ほっとするよぉ笑' },
   ] },
   { id:'life-pair-kiki-kyuko-060', kind:'pair', pair:['kiki', 'kyuko'], keys:{ lv:'7-10' }, lines:[
@@ -25979,13 +25979,13 @@ const ASSISTANT_LIFE_TALKS = Object.freeze([
   ] },
   { id:'life-pair-kiki-mua-061', kind:'pair', pair:['kiki', 'mua'], keys:{ doing:'snack', lv:'1-3' }, lines:[
     { who:'mua', e:'excited', t:'{c}、いちごタルト、最後の1個だよ！' },
-    { who:'kiki', e:'happy', t:'どうぞ、みゅあちんに。私はお茶だけで大丈夫です' },
+    { who:'kiki', e:'happy', t:'どうぞ、みゅあちんに。私はお茶だけで大丈夫でつ' },
     { who:'mua', e:'wink', t:'ぢゃあ半分こ！ それがいちばんおいしいの♪' },
   ] },
   { id:'life-pair-kiki-mua-062', kind:'pair', pair:['kiki', 'mua'], keys:{ doing:'snack', lv:'4-6' }, lines:[
-    { who:'kiki', e:'normal', t:'{c}、ほっぺたにクリームがついていますよ' },
+    { who:'kiki', e:'normal', t:'{c}、ほっぺたにクリームがついていまつよ' },
     { who:'mua', e:'surprise', t:'うそ！？ どこどこ！？' },
-    { who:'kiki', e:'happy', t:'ここです。……はい、取れました' },
+    { who:'kiki', e:'happy', t:'ここでつ。……はい、取れました' },
   ] },
   { id:'life-pair-kiki-mua-063', kind:'pair', pair:['kiki', 'mua'], keys:{ doing:'snack', lv:'7-10' }, lines:[
     { who:'mua', e:'happy', t:'{c}がいれるお茶、なんでこんなにおいしいんだろ' },
@@ -25999,11 +25999,11 @@ const ASSISTANT_LIFE_TALKS = Object.freeze([
   ] },
   { id:'life-pair-kiki-mua-065', kind:'pair', pair:['kiki', 'mua'], keys:{ doing:'practice', lv:'4-6' }, lines:[
     { who:'mua', e:'troubled', t:'{c}、ここの連打どうやってるの？' },
-    { who:'kiki', e:'normal', t:'力を抜いて、最後だけ押し切ります' },
+    { who:'kiki', e:'normal', t:'力を抜いて、最後だけ押し切りまつ' },
     { who:'mua', e:'surprise', t:'最後だけ！？ {c}らしいｗ' },
   ] },
   { id:'life-pair-kiki-mua-066', kind:'pair', pair:['kiki', 'mua'], keys:{ doing:'practice', lv:'7-10' }, lines:[
-    { who:'kiki', e:'normal', t:'{c}が隣で歌ってくれると、私の手も軽くなるんです' },
+    { who:'kiki', e:'normal', t:'{c}が隣で歌ってくれると、私の手も軽くなるんでつ' },
     { who:'mua', e:'happy', t:'ほんと！？ ぢゃあ毎回歌う！' },
     { who:'kiki', e:'happy', t:'小さめの声で、お願いしまつ' },
   ] },
@@ -26013,7 +26013,7 @@ const ASSISTANT_LIFE_TALKS = Object.freeze([
     { who:'mua', e:'wink', t:'気のせいぢゃなくて？ｗ' },
   ] },
   { id:'life-pair-kiki-mua-068', kind:'pair', pair:['kiki', 'mua'], keys:{ doing:'training', lv:'4-6' }, lines:[
-    { who:'kiki', e:'normal', t:'{c}のモッチー、楽しそうに動きますね' },
+    { who:'kiki', e:'normal', t:'{c}のモッチー、楽しそうに動きまつね' },
     { who:'mua', e:'excited', t:'でしょ！ 毎日ほめてるからかも♪' },
     { who:'kiki', e:'happy', t:'ほめる育て方、私も試してみまつ' },
   ] },
@@ -26023,27 +26023,27 @@ const ASSISTANT_LIFE_TALKS = Object.freeze([
     { who:'mua', e:'wink', t:'ぜんぜん！ たまに急に全部ちからに振るのが見どころｗ' },
   ] },
   { id:'life-pair-kiki-mua-070', kind:'pair', pair:['kiki', 'mua'], keys:{ doing:'cards', lv:'1-3' }, lines:[
-    { who:'kiki', e:'normal', t:'{c}、このカードは、攻撃に使うと強いですよ' },
+    { who:'kiki', e:'normal', t:'{c}、このカードは、攻撃に使うと強いでつよ' },
     { who:'mua', e:'surprise', t:'え、守るやつぢゃないの？' },
-    { who:'kiki', e:'happy', t:'攻撃に使います。だいたいのものは、攻撃に使いまつ' },
+    { who:'kiki', e:'happy', t:'攻撃に使いまつ。だいたいのものは、攻撃に使いまつ' },
   ] },
   { id:'life-pair-kiki-mua-071', kind:'pair', pair:['kiki', 'mua'], keys:{ doing:'cards', lv:'4-6' }, lines:[
     { who:'mua', e:'excited', t:'{c}と組んだら、攻撃しかしないデッキになりそうｗ' },
-    { who:'kiki', e:'wink', t:'それで勝てるなら、いいと思います' },
+    { who:'kiki', e:'wink', t:'それで勝てるなら、いいと思いまつ' },
     { who:'mua', e:'happy', t:'たしかに！ ぢゃあそれでいこ！' },
   ] },
   { id:'life-pair-kiki-mua-072', kind:'pair', pair:['kiki', 'mua'], keys:{ doing:'cards', lv:'7-10' }, lines:[
-    { who:'kiki', e:'happy', t:'{c}と組むと、私も迷わず攻められます' },
+    { who:'kiki', e:'happy', t:'{c}と組むと、私も迷わず攻められまつ' },
     { who:'mua', e:'excited', t:'あたしも！ {c}がいると安心して突っこめる！' },
-    { who:'kiki', e:'wink', t:'突っこむのは、私のほうですけどね' },
+    { who:'kiki', e:'wink', t:'突っこむのは、私のほうでつけどね' },
   ] },
   { id:'life-pair-kiki-mua-073', kind:'pair', pair:['kiki', 'mua'], keys:{ doing:'walk', lv:'1-3' }, lines:[
     { who:'mua', e:'excited', t:'{c}、{place}まで散歩しよ！' },
-    { who:'kiki', e:'happy', t:'はい。ゆっくりでもいいですか？' },
+    { who:'kiki', e:'happy', t:'はい。ゆっくりでもいいでつか？' },
     { who:'mua', e:'wink', t:'もちろん！ {c}に合わせる♪' },
   ] },
   { id:'life-pair-kiki-mua-074', kind:'pair', pair:['kiki', 'mua'], keys:{ doing:'walk', lv:'4-6' }, lines:[
-    { who:'kiki', e:'normal', t:'{c}、さっきから3回もお店をのぞいていますね' },
+    { who:'kiki', e:'normal', t:'{c}、さっきから3回もお店をのぞいていまつね' },
     { who:'mua', e:'troubled', t:'ばれた？ かわいい服が多すぎるの！' },
     { who:'kiki', e:'happy', t:'では、帰りにいっしょに見ましょう' },
   ] },
@@ -26053,9 +26053,9 @@ const ASSISTANT_LIFE_TALKS = Object.freeze([
     { who:'mua', e:'happy', t:'うん。何も言わなくても分かるの、すごいよね' },
   ] },
   { id:'life-pair-kiki-mua-076', kind:'pair', pair:['kiki', 'mua'], keys:{ lv:'1-3' }, lines:[
-    { who:'kiki', e:'normal', t:'{c}、今日の服、すてきですね' },
+    { who:'kiki', e:'normal', t:'{c}、今日の服、すてきでつね' },
     { who:'mua', e:'excited', t:'ほんと！？ {c}にほめられると、まぢでうれしい！' },
-    { who:'kiki', e:'happy', t:'本当のことを言っただけですよ' },
+    { who:'kiki', e:'happy', t:'本当のことを言っただけでつよ' },
   ] },
   { id:'life-pair-kiki-mua-077', kind:'pair', pair:['kiki', 'mua'], keys:{ lv:'4-6', air:'after' }, lines:[
     { who:'kiki', e:'troubled', t:'…まだ少し、すねていてもいいでしょうか' },
@@ -26432,10 +26432,10 @@ const ASSISTANT_LIFE_TALKS = Object.freeze([
   { id:'life-invite-kiki-mua-003', kind:'invite', who:'kiki', from:'mua', keys:{ answer:'shy' }, lines:[
     { who:'mua', e:'excited', t:'{c}、おそろいのリボンつけて歩こ！' },
     { who:'kiki', e:'surprise', t:'おそろい、でつか…？' },
-    { who:'kiki', e:'happy', t:'……少しだけなら。恥ずかしいですけど' },
+    { who:'kiki', e:'happy', t:'……少しだけなら。恥ずかしいでつけど' },
   ] },
   { id:'life-invite-mua-kiki-003', kind:'invite', who:'mua', from:'kiki', keys:{ answer:'shy' }, lines:[
-    { who:'kiki', e:'happy', t:'{c}のコーデ、今日もすてきですね。いっしょに歩きたいです' },
+    { who:'kiki', e:'happy', t:'{c}のコーデ、今日もすてきでつね。いっしょに歩きたいでつ' },
     { who:'mua', e:'surprise', t:'え、急にほめるのずるい…！' },
     { who:'mua', e:'wink', t:'…しょうがないなぁ、行こ！' },
   ] },
@@ -26598,12 +26598,12 @@ const ASSISTANT_LIFE_TALKS = Object.freeze([
     { who:'mua', e:'happy', t:'…いちごのケーキも付けてくれるなら行く！' },
   ] },
   { id:'life-invite-momosuke-kiki-004', kind:'invite', who:'momosuke', from:'kiki', keys:{ answer:'glad' }, lines:[
-    { who:'kiki', e:'happy', t:'{c}、おやつ屋さんの新作、いっしょにどうですか？' },
+    { who:'kiki', e:'happy', t:'{c}、おやつ屋さんの新作、いっしょにどうでつか？' },
     { who:'momosuke', e:'excited', t:'行く！！ {c}から誘ってくれるの、うれしい♡' },
   ] },
   { id:'life-invite-kiki-momosuke-004', kind:'invite', who:'kiki', from:'momosuke', keys:{ answer:'glad' }, lines:[
     { who:'momosuke', e:'excited', t:'{c}！ 練習見に来て！！' },
-    { who:'kiki', e:'happy', t:'はい。いちばん後ろの席で、静かに見ていますね' },
+    { who:'kiki', e:'happy', t:'はい。いちばん後ろの席で、静かに見ていまつね' },
   ] },
   { id:'life-invite-momosuke-kiki-005', kind:'invite', who:'momosuke', from:'kiki', keys:{ answer:'decline' }, lines:[
     { who:'kiki', e:'normal', t:'{c}、図書室で本を読みませんか？' },
@@ -26611,7 +26611,7 @@ const ASSISTANT_LIFE_TALKS = Object.freeze([
   ] },
   { id:'life-invite-kiki-momosuke-005', kind:'invite', who:'kiki', from:'momosuke', keys:{ answer:'decline' }, lines:[
     { who:'momosuke', e:'wink', t:'{c}も、ももといっしょに踊ってみない！？' },
-    { who:'kiki', e:'troubled', t:'踊るのは、少し…。見ているほうが好きです' },
+    { who:'kiki', e:'troubled', t:'踊るのは、少し…。見ているほうが好きでつ' },
   ] },
   { id:'life-invite-momosuke-kiki-006', kind:'invite', who:'momosuke', from:'kiki', keys:{ answer:'shy' }, lines:[
     { who:'kiki', e:'normal', t:'{c}、さっきは少し言いすぎました。お茶にしませんか' },
@@ -26620,16 +26620,16 @@ const ASSISTANT_LIFE_TALKS = Object.freeze([
   ] },
   { id:'life-invite-kiki-momosuke-006', kind:'invite', who:'kiki', from:'momosuke', keys:{ answer:'shy' }, lines:[
     { who:'momosuke', e:'happy', t:'{c}のこと、ももが案内してあげる！！ 新しいお店見つけたの！！' },
-    { who:'kiki', e:'surprise', t:'私でいいんですか？' },
+    { who:'kiki', e:'surprise', t:'私でいいんでつか？' },
     { who:'kiki', e:'happy', t:'…では、お願いしまつ' },
   ] },
   { id:'life-invite-dra-kiki-004', kind:'invite', who:'dra', from:'kiki', keys:{ answer:'glad' }, lines:[
-    { who:'kiki', e:'normal', t:'{c}、カードの説明をお願いしてもいいですか？' },
+    { who:'kiki', e:'normal', t:'{c}、カードの説明をお願いしてもいいでつか？' },
     { who:'dra', e:'happy', t:'おう、まかせとけ。今日はギャグ少なめでいくわ' },
   ] },
   { id:'life-invite-kiki-dra-007', kind:'invite', who:'kiki', from:'dra', keys:{ answer:'glad' }, lines:[
     { who:'dra', e:'normal', t:'{c}、いいお茶が入ったんだ。飲みに来るか？' },
-    { who:'kiki', e:'happy', t:'ありがとうございます。すぐ行きまつ' },
+    { who:'kiki', e:'happy', t:'ありがとうございまつ。すぐ行きまつ' },
   ] },
   { id:'life-invite-dra-kiki-005', kind:'invite', who:'dra', from:'kiki', keys:{ answer:'decline' }, lines:[
     { who:'kiki', e:'normal', t:'{c}、朝のお散歩、ごいっしょしませんか？' },
@@ -26637,10 +26637,10 @@ const ASSISTANT_LIFE_TALKS = Object.freeze([
   ] },
   { id:'life-invite-kiki-dra-008', kind:'invite', who:'kiki', from:'dra', keys:{ answer:'decline' }, lines:[
     { who:'dra', e:'wink', t:'{c}、新しいギャグ、3つ聞いてくか？' },
-    { who:'kiki', e:'normal', t:'今日は、1つまでにしておきます' },
+    { who:'kiki', e:'normal', t:'今日は、1つまでにしておきまつ' },
   ] },
   { id:'life-invite-dra-kiki-006', kind:'invite', who:'dra', from:'kiki', keys:{ answer:'shy' }, lines:[
-    { who:'kiki', e:'happy', t:'{c}の説明、いつも助かっています。お礼に、お茶をいれさせてください' },
+    { who:'kiki', e:'happy', t:'{c}の説明、いつも助かっていまつ。お礼に、お茶をいれさせてください' },
     { who:'dra', e:'surprise', t:'お、おう…急にどうしたんだよ' },
     { who:'dra', e:'happy', t:'……えへへ。ありがたくいただくわ' },
   ] },
@@ -26663,16 +26663,16 @@ const ASSISTANT_LIFE_TALKS = Object.freeze([
   ] },
   { id:'life-invite-kiki-atsu-011', kind:'invite', who:'kiki', from:'atsu', keys:{ answer:'decline' }, lines:[
     { who:'atsu', e:'excited', t:'{c}、HELLいこ！' },
-    { who:'kiki', e:'troubled', t:'今日は少し、手が疲れていて…。明日にしてもいいですか？' },
+    { who:'kiki', e:'troubled', t:'今日は少し、手が疲れていて…。明日にしてもいいでつか？' },
   ] },
   { id:'life-invite-atsu-kiki-006', kind:'invite', who:'atsu', from:'kiki', keys:{ answer:'shy' }, lines:[
-    { who:'kiki', e:'normal', t:'{c}、いつも引っぱってくれて、ありがとうございます' },
+    { who:'kiki', e:'normal', t:'{c}、いつも引っぱってくれて、ありがとうございまつ' },
     { who:'atsu', e:'surprise', t:'え、急にどうしたの？笑' },
     { who:'atsu', e:'happy', t:'…照れるじゃん！ ま、おやつでも行こ笑' },
   ] },
   { id:'life-invite-kiki-atsu-012', kind:'invite', who:'kiki', from:'atsu', keys:{ answer:'shy' }, lines:[
     { who:'atsu', e:'wink', t:'{c}、さっき前に出すぎた？ ごめん笑' },
-    { who:'kiki', e:'normal', t:'…少しだけ、ゆずってほしかったです' },
+    { who:'kiki', e:'normal', t:'…少しだけ、ゆずってほしかったでつ' },
     { who:'kiki', e:'happy', t:'次は、交代でいきましょう' },
   ] },
   { id:'life-invite-kyuko-kiki-004', kind:'invite', who:'kyuko', from:'kiki', keys:{ answer:'glad' }, lines:[
@@ -26723,7 +26723,7 @@ const ASSISTANT_LIFE_TALKS = Object.freeze([
     { who:'kiki', e:'happy', t:'では、お茶にしましょう' },
   ] },
   { id:'life-invite-sorashido-kiki-006', kind:'invite', who:'sorashido', from:'kiki', keys:{ answer:'shy' }, lines:[
-    { who:'kiki', e:'happy', t:'{c}の表、全部とってあるんです' },
+    { who:'kiki', e:'happy', t:'{c}の表、全部とってあるんでつ' },
     { who:'sorashido', e:'surprise', t:'全部！？ ・・・でーじうれしいんですけど' },
     { who:'sorashido', e:'happy', t:'じゃあ次のも、いちばんに見せますね' },
   ] },
@@ -26733,15 +26733,15 @@ const ASSISTANT_LIFE_TALKS = Object.freeze([
   ] },
   { id:'life-invite-kiki-erubin-019', kind:'invite', who:'kiki', from:'erubin', keys:{ answer:'glad' }, lines:[
     { who:'erubin', e:'normal', t:'{c}、お茶をいれたんだ。いっしょにどうかな' },
-    { who:'kiki', e:'happy', t:'ありがとうございます。いただきまつ' },
+    { who:'kiki', e:'happy', t:'ありがとうございまつ。いただきまつ' },
   ] },
   { id:'life-invite-erubin-kiki-005', kind:'invite', who:'erubin', from:'kiki', keys:{ answer:'decline' }, lines:[
-    { who:'kiki', e:'happy', t:'{c}、朝のお散歩はいかがですか？' },
+    { who:'kiki', e:'happy', t:'{c}、朝のお散歩はいかがでつか？' },
     { who:'erubin', e:'troubled', t:'ごめんね、今カードを考えてて…あとで行くね' },
   ] },
   { id:'life-invite-kiki-erubin-020', kind:'invite', who:'kiki', from:'erubin', keys:{ answer:'decline' }, lines:[
     { who:'erubin', e:'normal', t:'{c}、デュラハンのデッキで対戦してみない？' },
-    { who:'kiki', e:'normal', t:'守りのデッキは、少し苦手で…。見ているだけでもいいですか？' },
+    { who:'kiki', e:'normal', t:'守りのデッキは、少し苦手で…。見ているだけでもいいでつか？' },
   ] },
   { id:'life-invite-erubin-kiki-006', kind:'invite', who:'erubin', from:'kiki', keys:{ answer:'shy' }, lines:[
     { who:'kiki', e:'happy', t:'{c}が見守ってくれると、安心して戦えまつ' },
@@ -26750,7 +26750,7 @@ const ASSISTANT_LIFE_TALKS = Object.freeze([
   ] },
   { id:'life-invite-kiki-erubin-021', kind:'invite', who:'kiki', from:'erubin', keys:{ answer:'shy' }, lines:[
     { who:'erubin', e:'happy', t:'{c}、いつも静かに支えてくれてありがとう' },
-    { who:'kiki', e:'surprise', t:'…気づいていたんですか' },
+    { who:'kiki', e:'surprise', t:'…気づいていたんでつか' },
     { who:'kiki', e:'happy', t:'少し照れまつ。お散歩、行きましょうか' },
   ] },
   { id:'life-invite-dra-momosuke-007', kind:'invite', who:'dra', from:'momosuke', keys:{ answer:'glad' }, lines:[
@@ -27190,7 +27190,7 @@ const ASSISTANT_LIFE_TALKS = Object.freeze([
   ] },
   { id:'life-trio-atsu-kiki-sorashido-006', kind:'trio', trio:['atsu', 'kiki', 'sorashido'], keys:{  }, lines:[
     { who:'sorashido', e:'normal', t:'3人の勝ち数、表にしてもいいですか？' },
-    { who:'kiki', e:'happy', t:'はい。いちばん上は、私たちですね' },
+    { who:'kiki', e:'happy', t:'はい。いちばん上は、私たちでつね' },
     { who:'atsu', e:'wink', t:'上の段は俺らのものだね笑' },
   ] },
   { id:'life-trio-kiki-kyuko-mua-001', kind:'trio', trio:['kiki', 'kyuko', 'mua'], keys:{ doing:'snack' }, lines:[
@@ -27200,12 +27200,12 @@ const ASSISTANT_LIFE_TALKS = Object.freeze([
   ] },
   { id:'life-trio-kiki-kyuko-mua-002', kind:'trio', trio:['kiki', 'kyuko', 'mua'], keys:{  }, lines:[
     { who:'mua', e:'excited', t:'図書室、3人だとちょっと楽しいね！' },
-    { who:'kiki', e:'normal', t:'{c:mua}、声が少し大きいですよ' },
+    { who:'kiki', e:'normal', t:'{c:mua}、声が少し大きいでつよ' },
     { who:'kyuko', e:'happy', t:'小声のつもりなんだよね笑 分かる分かる' },
   ] },
   { id:'life-trio-kiki-kyuko-mua-003', kind:'trio', trio:['kiki', 'kyuko', 'mua'], keys:{ doing:'training' }, lines:[
     { who:'kyuko', e:'normal', t:'{c:mua}のモッチー、{c:kiki}のゴーレムと練習させよっか' },
-    { who:'kiki', e:'happy', t:'いいですね。押し切りの練習でつ' },
+    { who:'kiki', e:'happy', t:'いいでつね。押し切りの練習でつ' },
     { who:'mua', e:'surprise', t:'え、モッチー押し切られちゃう！？ｗ' },
   ] },
   { id:'life-trio-momosuke-mua-sorashido-001', kind:'trio', trio:['momosuke', 'mua', 'sorashido'], keys:{ doing:'practice' }, lines:[
@@ -27226,7 +27226,7 @@ const ASSISTANT_LIFE_TALKS = Object.freeze([
   { id:'life-trio-kiki-mua-sorashido-004', kind:'trio', trio:['kiki', 'mua', 'sorashido'], keys:{ doing:'snack' }, lines:[
     { who:'sorashido', e:'excited', t:'おやつ屋さんの新作、全部で6つです！' },
     { who:'mua', e:'happy', t:'ぢゃあ2個ずつ分けよ♪' },
-    { who:'kiki', e:'wink', t:'では、甘さの表も作っていただけますか？' },
+    { who:'kiki', e:'wink', t:'では、甘さの表も作っていただけまつか？' },
   ] },
   { id:'life-trio-kiki-mua-sorashido-005', kind:'trio', trio:['kiki', 'mua', 'sorashido'], keys:{ doing:'walk' }, lines:[
     { who:'mua', e:'happy', t:'{place}、気持ちいいね！' },
@@ -27234,7 +27234,7 @@ const ASSISTANT_LIFE_TALKS = Object.freeze([
     { who:'sorashido', e:'troubled', t:'・・・もう1,000歩数えちゃいました笑' },
   ] },
   { id:'life-trio-kiki-mua-sorashido-006', kind:'trio', trio:['kiki', 'mua', 'sorashido'], keys:{  }, lines:[
-    { who:'kiki', e:'happy', t:'3人そろうと、にぎやかでいいですね' },
+    { who:'kiki', e:'happy', t:'3人そろうと、にぎやかでいいでつね' },
     { who:'mua', e:'excited', t:'{c:kiki}が笑ってると、あたしもうれしい！' },
     { who:'sorashido', e:'happy', t:'笑った回数も表にしたら、怒られますかね笑' },
   ] },
@@ -27244,13 +27244,13 @@ const ASSISTANT_LIFE_TALKS = Object.freeze([
     { who:'kiki', e:'wink', t:'攻撃の枚数を増やしましたので' },
   ] },
   { id:'life-trio-dra-kiki-sorashido-006', kind:'trio', trio:['dra', 'kiki', 'sorashido'], keys:{  }, lines:[
-    { who:'kiki', e:'normal', t:'{c:dra}のギャグ、今日は何回目ですか？' },
+    { who:'kiki', e:'normal', t:'{c:dra}のギャグ、今日は何回目でつか？' },
     { who:'sorashido', e:'happy', t:'数えたら7回目です笑' },
     { who:'dra', e:'troubled', t:'2人して数えるなよ……' },
   ] },
   { id:'life-trio-dra-kiki-sorashido-007', kind:'trio', trio:['dra', 'kiki', 'sorashido'], keys:{ doing:'snack' }, lines:[
     { who:'dra', e:'happy', t:'せんべい、3枚あるぞ' },
-    { who:'kiki', e:'happy', t:'ありがとうございます。お茶もいれまつね' },
+    { who:'kiki', e:'happy', t:'ありがとうございまつ。お茶もいれまつね' },
     { who:'sorashido', e:'normal', t:'割れ方、表にしていいですか？笑' },
   ] },
   { id:'life-trio-dra-erubin-sorashido-008', kind:'trio', trio:['dra', 'erubin', 'sorashido'], keys:{ doing:'cards' }, lines:[
@@ -27449,16 +27449,16 @@ const ASSISTANT_LIFE_TALKS = Object.freeze([
     { who:'atsu', e:'wink', t:'それね笑 次もいこ！' },
   ] },
   { id:'life-quarrel-kiki-mua-001', kind:'quarrel', pair:['kiki', 'mua'], keys:{ seed:'snack' }, lines:[
-    { who:'kiki', e:'troubled', t:'私のいちご、なくなっています…' },
+    { who:'kiki', e:'troubled', t:'私のいちご、なくなっていまつ…' },
     { who:'mua', e:'troubled', t:'ご、ごめん！ おいしそうで、つい！' },
   ], distance:[
-    { who:'kiki', e:'normal', t:'少しだけ、ひとりでお茶をいただきます' },
+    { who:'kiki', e:'normal', t:'少しだけ、ひとりでお茶をいただきまつ' },
   ], makeup:[
     { who:'mua', e:'normal', t:'{c}、新しいいちご買ってきた！ ごめんね' },
     { who:'kiki', e:'happy', t:'…では、半分こにしましょう' },
   ] },
   { id:'life-quarrel-kiki-mua-002', kind:'quarrel', pair:['kiki', 'mua'], keys:{ seed:'noise' }, lines:[
-    { who:'kiki', e:'normal', t:'{c}、図書室では静かにお願いします' },
+    { who:'kiki', e:'normal', t:'{c}、図書室では静かにお願いしまつ' },
     { who:'mua', e:'angry', t:'静かにしてたもん！ ちょっと笑っただけ！' },
   ], distance:[
     { who:'mua', e:'troubled', t:'…広場でひとりで遊んでよっかな' },
@@ -27581,15 +27581,15 @@ const ASSISTANT_LIFE_TALKS = Object.freeze([
     { who:'kiki', e:'normal', t:'…少しだけ、時間をください' },
   ], makeup:[
     { who:'momosuke', e:'normal', t:'{c}、新しいしおり作ってきた！！ ピカピカのやつ！！' },
-    { who:'kiki', e:'happy', t:'…きれいですね。大事に使いまつ' },
+    { who:'kiki', e:'happy', t:'…きれいでつね。大事に使いまつ' },
   ] },
   { id:'life-quarrel-kiki-momosuke-004', kind:'quarrel', pair:['kiki', 'momosuke'], keys:{ seed:'noise' }, lines:[
-    { who:'kiki', e:'normal', t:'{c}、もう少し小さい声で歌えますか？' },
+    { who:'kiki', e:'normal', t:'{c}、もう少し小さい声で歌えまつか？' },
     { who:'momosuke', e:'angry', t:'ももの歌、うるさいってこと！？' },
   ], distance:[
     { who:'momosuke', e:'troubled', t:'……ふーん。もう歌わないもん' },
   ], makeup:[
-    { who:'kiki', e:'happy', t:'さっきは言い方がよくなかったです。{c}の歌、好きですよ' },
+    { who:'kiki', e:'happy', t:'さっきは言い方がよくなかったでつ。{c}の歌、好きでつよ' },
     { who:'momosuke', e:'excited', t:'ほんと！？ じゃあ小さめに歌う！！' },
   ] },
   { id:'life-quarrel-dra-kiki-003', kind:'quarrel', pair:['dra', 'kiki'], keys:{ seed:'noise' }, lines:[
@@ -27598,7 +27598,7 @@ const ASSISTANT_LIFE_TALKS = Object.freeze([
   ], distance:[
     { who:'dra', e:'normal', t:'……今日はもう、ギャグは封印だ' },
   ], makeup:[
-    { who:'kiki', e:'happy', t:'{c}、1回だけなら、もう聞きますよ' },
+    { who:'kiki', e:'happy', t:'{c}、1回だけなら、もう聞きまつよ' },
     { who:'dra', e:'excited', t:'ほんとか！ じゃあ、とっておきのやつ！' },
   ] },
   { id:'life-quarrel-dra-kiki-004', kind:'quarrel', pair:['dra', 'kiki'], keys:{ seed:'plan' }, lines:[
@@ -27612,7 +27612,7 @@ const ASSISTANT_LIFE_TALKS = Object.freeze([
   ] },
   { id:'life-quarrel-atsu-kiki-003', kind:'quarrel', pair:['atsu', 'kiki'], keys:{ seed:'order' }, lines:[
     { who:'atsu', e:'excited', t:'前は俺が出るって！' },
-    { who:'kiki', e:'angry', t:'前は私です。押し切りまつ' },
+    { who:'kiki', e:'angry', t:'前は私でつ。押し切りまつ' },
   ], distance:[
     { who:'atsu', e:'troubled', t:'…まぁ〜、しゃあない！ ちょっと休む…' },
   ], makeup:[
@@ -27635,7 +27635,7 @@ const ASSISTANT_LIFE_TALKS = Object.freeze([
     { who:'kiki', e:'normal', t:'少し、ひとりで考えまつ' },
   ], makeup:[
     { who:'kyuko', e:'normal', t:'{c}、今回はちゃんと全部数えて組んだよ' },
-    { who:'kiki', e:'happy', t:'……本当ですね。きれいな形です' },
+    { who:'kiki', e:'happy', t:'……本当でつね。きれいな形でつ' },
   ] },
   { id:'life-quarrel-kiki-kyuko-006', kind:'quarrel', pair:['kiki', 'kyuko'], keys:{ seed:'late' }, lines:[
     { who:'kyuko', e:'troubled', t:'{c}、朝の待ち合わせ、早すぎない？' },
@@ -27653,11 +27653,11 @@ const ASSISTANT_LIFE_TALKS = Object.freeze([
     { who:'kiki', e:'normal', t:'事実でも、少し傷つきました' },
   ], makeup:[
     { who:'sorashido', e:'normal', t:'{c}、「攻撃がとても強い」に書き直しました' },
-    { who:'kiki', e:'happy', t:'…ありがとうございます。そちらのほうがうれしいです' },
+    { who:'kiki', e:'happy', t:'…ありがとうございまつ。そちらのほうがうれしいでつ' },
   ] },
   { id:'life-quarrel-kiki-sorashido-008', kind:'quarrel', pair:['kiki', 'sorashido'], keys:{ seed:'score' }, lines:[
     { who:'sorashido', e:'angry', t:'今の対戦、計算だと自分が勝ってたはずです！' },
-    { who:'kiki', e:'wink', t:'計算より、押し切るほうが速かったです' },
+    { who:'kiki', e:'wink', t:'計算より、押し切るほうが速かったでつ' },
   ], distance:[
     { who:'sorashido', e:'troubled', t:'・・・計算、やり直してきます' },
   ], makeup:[
@@ -27680,7 +27680,7 @@ const ASSISTANT_LIFE_TALKS = Object.freeze([
     { who:'kiki', e:'normal', t:'…少し、ひとりで飲みまつ' },
   ], makeup:[
     { who:'erubin', e:'normal', t:'{c}、いれなおしたよ。今度は俺がいれたんだ' },
-    { who:'kiki', e:'happy', t:'…あたたかいですね。ありがとうございます' },
+    { who:'kiki', e:'happy', t:'…あたたかいでつね。ありがとうございまつ' },
   ] },
   { id:'life-quarrel-dra-momosuke-005', kind:'quarrel', pair:['dra', 'momosuke'], keys:{ seed:'peek' }, lines:[
     { who:'dra', e:'troubled', t:'{c}、おでのとっておきのギャグ、先に言っただろ' },
@@ -27992,19 +27992,19 @@ const ASSISTANT_LIFE_TALKS = Object.freeze([
     { who:'kiki', e:'happy', t:'{name}、静かにどうぞ。今いいところなんでつ♪♪' },
   ] },
   { id:'life-breeder-kiki-002', kind:'breeder', who:'kiki', keys:{ place:'library', mood:'happy' }, lines:[
-    { who:'kiki', e:'normal', t:'この本、おすすめですよ。育成の話がたくさんあります' },
+    { who:'kiki', e:'normal', t:'この本、おすすめでつよ。育成の話がたくさんありまつ' },
   ] },
   { id:'life-breeder-kiki-003', kind:'breeder', who:'kiki', keys:{ place:'library', mood:'happy' }, lines:[
-    { who:'kiki', e:'wink', t:'窓ぎわの席、空いていますよ。いっしょにどうですか' },
+    { who:'kiki', e:'wink', t:'窓ぎわの席、空いていまつよ。いっしょにどうでつか' },
   ] },
   { id:'life-breeder-kiki-004', kind:'breeder', who:'kiki', keys:{ mood:'lonely', why:'lonely' }, lines:[
-    { who:'kiki', e:'surprise', t:'あれま、{name}。来てくださったんですね' },
+    { who:'kiki', e:'surprise', t:'あれま、{name}。来てくださったんでつね' },
   ] },
   { id:'life-breeder-kiki-005', kind:'breeder', who:'kiki', keys:{ mood:'lonely', why:'lonely' }, lines:[
-    { who:'kiki', e:'happy', t:'少しだけ、だれかと話したかったんです。ちょうどよかったでつ' },
+    { who:'kiki', e:'happy', t:'少しだけ、だれかと話したかったんでつ。ちょうどよかったでつ' },
   ] },
   { id:'life-breeder-kiki-006', kind:'breeder', who:'kiki', keys:{ mood:'lonely', why:'lonely' }, lines:[
-    { who:'kiki', e:'normal', t:'お茶、ちょうど2つ入れていたんです。どうぞ' },
+    { who:'kiki', e:'normal', t:'お茶、ちょうど2つ入れていたんでつ。どうぞ' },
   ] },
   { id:'life-breeder-kiki-007', kind:'breeder', who:'kiki', keys:{ doing:'training' }, lines:[
     { who:'kiki', e:'happy', t:'ゴーレム、今日もちからを上げました。見てくださいね' },
@@ -28013,16 +28013,16 @@ const ASSISTANT_LIFE_TALKS = Object.freeze([
     { who:'kiki', e:'normal', t:'{name}の分のおやつも、とってありまつよ' },
   ] },
   { id:'life-breeder-kiki-009', kind:'breeder', who:'kiki', keys:{ doing:'cards' }, lines:[
-    { who:'kiki', e:'wink', t:'今日のデッキも、攻撃のカードばかりです ( ˘ω˘)9グッ!' },
+    { who:'kiki', e:'wink', t:'今日のデッキも、攻撃のカードばかりでつ ( ˘ω˘)9グッ!' },
   ] },
   { id:'life-breeder-kiki-010', kind:'breeder', who:'kiki', keys:{ mood:'sleepy' }, lines:[
     { who:'kiki', e:'troubled', t:'あ、少しうとうとしていました…見なかったことにしてください' },
   ] },
   { id:'life-breeder-kiki-011', kind:'breeder', who:'kiki', keys:{ mood:'sulky' }, lines:[
-    { who:'kiki', e:'normal', t:'…今は、少しひとりにしてほしいです。…でも、来てくれてありがとう' },
+    { who:'kiki', e:'normal', t:'…今は、少しひとりにしてほしいでつ。…でも、来てくれてありがとう' },
   ] },
   { id:'life-breeder-kiki-012', kind:'breeder', who:'kiki', keys:{ mood:'eager' }, lines:[
-    { who:'kiki', e:'excited', t:'{name}、次のバトルはいつですか。準備はできていまつ' },
+    { who:'kiki', e:'excited', t:'{name}、次のバトルはいつでつか。準備はできていまつ' },
   ] },
   { id:'life-breeder-momosuke-001', kind:'breeder', who:'momosuke', keys:{ place:'studio', mood:'happy' }, lines:[
     { who:'momosuke', e:'excited', t:'{name}！！ ももの練習、見に来てくれたの！？' },
@@ -28484,16 +28484,16 @@ const ASSISTANT_LIFE_TALKS = Object.freeze([
   { id:'life-pair-atsu-kiki-039', kind:'pair', pair:['atsu', 'kiki'], keys:{ doing:'snack', lv:'4-6' }, lines:[
     { who:'kiki', e:'normal', t:'あっくん、さっきから三つ目でつね' },
     { who:'atsu', e:'surprise', t:'え、数えてた！？' },
-    { who:'kiki', e:'wink', t:'見てたら分かりまつよ♪ よく食べるのは良いことです' },
+    { who:'kiki', e:'wink', t:'見てたら分かりまつよ♪ よく食べるのは良いことでつ' },
   ] },
   { id:'life-pair-atsu-kiki-040', kind:'pair', pair:['atsu', 'kiki'], keys:{ doing:'snack', lv:'7-10' }, lines:[
     { who:'atsu', e:'normal', t:'ききといると、なんか落ち着くんだよね笑' },
-    { who:'kiki', e:'happy', t:'そうですか。私も、あっくんがいると安心しまつ' },
+    { who:'kiki', e:'happy', t:'そうでつか。私も、あっくんがいると安心しまつ' },
     { who:'atsu', e:'happy', t:'じゃあ、もうちょいここにいよ！' },
   ] },
   { id:'life-pair-atsu-kiki-041', kind:'pair', pair:['atsu', 'kiki'], keys:{ doing:'practice', lv:'1-3' }, lines:[
     { who:'atsu', e:'excited', t:'一曲いこ！ 今日はHARD！' },
-    { who:'kiki', e:'happy', t:'いいですね。私は、最初から全力でいきまつ' },
+    { who:'kiki', e:'happy', t:'いいでつね。私は、最初から全力でいきまつ' },
     { who:'atsu', e:'surprise', t:'いきなり全力！？ いいね笑' },
   ] },
   { id:'life-pair-atsu-kiki-042', kind:'pair', pair:['atsu', 'kiki'], keys:{ doing:'practice', lv:'4-6' }, lines:[
@@ -28503,7 +28503,7 @@ const ASSISTANT_LIFE_TALKS = Object.freeze([
   ] },
   { id:'life-pair-atsu-kiki-043', kind:'pair', pair:['atsu', 'kiki'], keys:{ doing:'practice', lv:'7-10' }, lines:[
     { who:'atsu', e:'normal', t:'最近、ききが横で叩いてると安心してミスれる笑' },
-    { who:'kiki', e:'surprise', t:'ミスしてもいいんですか？' },
+    { who:'kiki', e:'surprise', t:'ミスしてもいいんでつか？' },
     { who:'atsu', e:'happy', t:'うん！ 後でききが取り返してくれるし！' },
     { who:'kiki', e:'happy', t:'では、どんどん取り返しまつね♪' },
   ] },
@@ -28519,7 +28519,7 @@ const ASSISTANT_LIFE_TALKS = Object.freeze([
     { who:'atsu', e:'excited', t:'いいね！ そう来なくちゃ！' },
   ] },
   { id:'life-pair-atsu-kiki-046', kind:'pair', pair:['atsu', 'kiki'], keys:{ doing:'training', lv:'7-10' }, lines:[
-    { who:'kiki', e:'normal', t:'あっくんのドラゴン、前より落ち着いて動いてますね' },
+    { who:'kiki', e:'normal', t:'あっくんのドラゴン、前より落ち着いて動いてまつね' },
     { who:'atsu', e:'surprise', t:'そう？ ききのゴーレム見てて、ちょっと真似したんだよね笑' },
     { who:'kiki', e:'happy', t:'それは、うれしいでつ (´ー`*)' },
   ] },
@@ -28547,7 +28547,7 @@ const ASSISTANT_LIFE_TALKS = Object.freeze([
   { id:'life-pair-atsu-kiki-051', kind:'pair', pair:['atsu', 'kiki'], keys:{ doing:'walk', lv:'4-6' }, lines:[
     { who:'kiki', e:'normal', t:'あっくん、歩くのが速いでつよ' },
     { who:'atsu', e:'surprise', t:'あ、ごめん！ つい先に行っちゃう笑' },
-    { who:'kiki', e:'happy', t:'いいんです。追いかけるのも、楽しいので' },
+    { who:'kiki', e:'happy', t:'いいんでつ。追いかけるのも、楽しいので' },
   ] },
   { id:'life-pair-atsu-kiki-052', kind:'pair', pair:['atsu', 'kiki'], keys:{ doing:'walk', lv:'7-10' }, lines:[
     { who:'atsu', e:'normal', t:'ききってさ、静かなのに一番頼りになるよね笑' },
@@ -28666,7 +28666,7 @@ const ASSISTANT_LIFE_TALKS = Object.freeze([
   ] },
   { id:'life-pair-dra-kiki-097', kind:'pair', pair:['dra', 'kiki'], keys:{ doing:'practice', lv:'7-10' }, lines:[
     { who:'dra', e:'troubled', t:'今日は膝が重くて、うまく乗れないんだよな' },
-    { who:'kiki', e:'normal', t:'では、私がとなりでゆっくり叩きます。合わせてください' },
+    { who:'kiki', e:'normal', t:'では、私がとなりでゆっくり叩きまつ。合わせてください' },
     { who:'dra', e:'happy', t:'……助かる。{c}のテンポ、落ち着くな' },
   ] },
   { id:'life-pair-dra-kiki-098', kind:'pair', pair:['dra', 'kiki'], keys:{ doing:'training', lv:'1-3' }, lines:[
@@ -28694,7 +28694,7 @@ const ASSISTANT_LIFE_TALKS = Object.freeze([
   { id:'life-pair-dra-kiki-102', kind:'pair', pair:['dra', 'kiki'], keys:{ doing:'cards', lv:'4-6' }, lines:[
     { who:'kiki', e:'happy', t:'ドラさん、今の説明で、やっと分かりました' },
     { who:'dra', e:'happy', t:'だろ？ おでの説明は、膝よりしっかりしてるからな' },
-    { who:'kiki', e:'wink', t:'それで、ギャグ2回目です' },
+    { who:'kiki', e:'wink', t:'それで、ギャグ2回目でつ' },
   ] },
   { id:'life-pair-dra-kiki-103', kind:'pair', pair:['dra', 'kiki'], keys:{ doing:'cards', lv:'7-10' }, lines:[
     { who:'dra', e:'normal', t:'最近の{c}の攻め方、おでにも読めなくなってきたな' },
@@ -29199,7 +29199,7 @@ const ASSISTANT_LIFE_TALKS = Object.freeze([
   { id:'life-pair-erubin-kiki-085', kind:'pair', pair:['erubin', 'kiki'], keys:{ doing:'snack', lv:'7-10' }, lines:[
     { who:'kiki', e:'normal', t:'えるびんさんといると、時間がゆっくり流れまつね' },
     { who:'erubin', e:'happy', t:'うん。{c}のお茶のおかげかな' },
-    { who:'kiki', e:'wink', t:'お茶のおかげだけでは、ないと思いますよ' },
+    { who:'kiki', e:'wink', t:'お茶のおかげだけでは、ないと思いまつよ' },
   ] },
   { id:'life-pair-erubin-kiki-086', kind:'pair', pair:['erubin', 'kiki'], keys:{ doing:'practice', lv:'1-3' }, lines:[
     { who:'erubin', e:'troubled', t:'ききさん、ビートってどこから練習すればいいかな？' },
@@ -29213,7 +29213,7 @@ const ASSISTANT_LIFE_TALKS = Object.freeze([
   ] },
   { id:'life-pair-erubin-kiki-088', kind:'pair', pair:['erubin', 'kiki'], keys:{ doing:'practice', lv:'7-10' }, lines:[
     { who:'erubin', e:'normal', t:'今日はききさんの好きな曲にしようか' },
-    { who:'kiki', e:'surprise', t:'いいんですか？' },
+    { who:'kiki', e:'surprise', t:'いいんでつか？' },
     { who:'kiki', e:'happy', t:'では、いちばん激しいのを。…楽しみでつ♪' },
     { who:'erubin', e:'happy', t:'意外と攻めるよね笑' },
   ] },
@@ -29223,7 +29223,7 @@ const ASSISTANT_LIFE_TALKS = Object.freeze([
     { who:'erubin', e:'surprise', t:'思い切りがいいね…！' },
   ] },
   { id:'life-pair-erubin-kiki-090', kind:'pair', pair:['erubin', 'kiki'], keys:{ doing:'training', lv:'4-6' }, lines:[
-    { who:'kiki', e:'normal', t:'えるびんさん、アークの育て方、教えていただけますか' },
+    { who:'kiki', e:'normal', t:'えるびんさん、アークの育て方、教えていただけまつか' },
     { who:'erubin', e:'happy', t:'もちろん。じっくり、守りから育てるのがいいかな' },
     { who:'kiki', e:'wink', t:'私とは正反対でつね' },
   ] },
@@ -29250,11 +29250,11 @@ const ASSISTANT_LIFE_TALKS = Object.freeze([
   { id:'life-pair-erubin-kiki-095', kind:'pair', pair:['erubin', 'kiki'], keys:{ doing:'walk', lv:'1-3' }, lines:[
     { who:'kiki', e:'normal', t:'{place}、今日はどのベンチにしましょうか' },
     { who:'erubin', e:'happy', t:'みんなが見える、あそこはどうかな？' },
-    { who:'kiki', e:'happy', t:'いいですね。今日も見守り日和でつ' },
+    { who:'kiki', e:'happy', t:'いいでつね。今日も見守り日和でつ' },
   ] },
   { id:'life-pair-erubin-kiki-096', kind:'pair', pair:['erubin', 'kiki'], keys:{ doing:'walk', lv:'4-6' }, lines:[
     { who:'erubin', e:'normal', t:'ききさん、あそこでみゅあちゃんたちが遊んでるね' },
-    { who:'kiki', e:'happy', t:'はい。元気そうで、なによりです' },
+    { who:'kiki', e:'happy', t:'はい。元気そうで、なによりでつ' },
     { who:'erubin', e:'happy', t:'こうやって並んで見てるの、好きなんだ' },
   ] },
   { id:'life-pair-erubin-kiki-097', kind:'pair', pair:['erubin', 'kiki'], keys:{ doing:'walk', lv:'7-10' }, lines:[
@@ -29549,9 +29549,9 @@ const ASSISTANT_LIFE_TALKS = Object.freeze([
     { who:'atsu', e:'excited', t:'お願い！ ききのお茶、うまいんだよね笑' },
   ] },
   { id:'life-pair-atsu-kiki-127', kind:'pair', pair:['atsu', 'kiki'], keys:{ doing:'walk', lv:'4-6' }, lines:[
-    { who:'kiki', e:'normal', t:'あっくん、今日は少し静かですね' },
+    { who:'kiki', e:'normal', t:'あっくん、今日は少し静かでつね' },
     { who:'atsu', e:'troubled', t:'バレた？ ちょっと考えごと笑' },
-    { who:'kiki', e:'happy', t:'では、黙って隣を歩きます。話したくなったら、どうぞ' },
+    { who:'kiki', e:'happy', t:'では、黙って隣を歩きまつ。話したくなったら、どうぞ' },
   ] },
   { id:'life-pair-dra-kiki-116', kind:'pair', pair:['dra', 'kiki'], keys:{ doing:'snack', lv:'1-3' }, lines:[
     { who:'kiki', e:'happy', t:'ドラさん、お茶をどうぞ' },
@@ -29562,7 +29562,7 @@ const ASSISTANT_LIFE_TALKS = Object.freeze([
     { who:'dra', e:'troubled', t:'……靴下さん、まだ怒ってるか？' },
     { who:'kiki', e:'normal', t:'……少しだけでつ' },
     { who:'dra', e:'normal', t:'……おやつ、半分いるか？' },
-    { who:'kiki', e:'troubled', t:'……半分だけ、いただきます' },
+    { who:'kiki', e:'troubled', t:'……半分だけ、いただきまつ' },
   ] },
   { id:'life-pair-dra-kiki-118', kind:'pair', pair:['dra', 'kiki'], keys:{ doing:'snack', lv:'7-10', air:'makeup' }, lines:[
     { who:'kiki', e:'normal', t:'ドラさん、さっきは言いすぎました' },
@@ -29578,7 +29578,7 @@ const ASSISTANT_LIFE_TALKS = Object.freeze([
   { id:'life-pair-dra-kiki-120', kind:'pair', pair:['dra', 'kiki'], keys:{ doing:'practice', lv:'4-6' }, lines:[
     { who:'kiki', e:'happy', t:'ドラさん、さっきの曲、膝でリズムをとってましたね' },
     { who:'dra', e:'wink', t:'ばれたか。膝はおでのメトロノームなんだ' },
-    { who:'kiki', e:'happy', t:'それは、ギャグに入りますか？' },
+    { who:'kiki', e:'happy', t:'それは、ギャグに入りまつか？' },
   ] },
   { id:'life-pair-momosuke-mua-038', kind:'pair', pair:['momosuke', 'mua'], keys:{ doing:'practice', lv:'4-6', air:'after' }, lines:[
     { who:'momosuke', e:'normal', t:'……みゅあねぇ、今日も練習する？' },
@@ -29817,7 +29817,7 @@ const ASSISTANT_LIFE_TALKS = Object.freeze([
     { who:'momosuke', e:'wink', t:'{c:kiki}、いつも最後に選ぶよね！！ 優しいんだから♡' },
   ] },
   { id:'life-trio-kiki-momosuke-any-013', kind:'trio', pair:['kiki', 'momosuke'], trio:null, any:true, keys:{ doing:'practice' }, lines:[
-    { who:'kiki', e:'normal', t:'3人で練習すると、{c:momosuke}が一番楽しそうですね' },
+    { who:'kiki', e:'normal', t:'3人で練習すると、{c:momosuke}が一番楽しそうでつね' },
     { who:'momosuke', e:'excited', t:'だって、見てくれる人が2人もいるんだもん！！' },
     { who:'kiki', e:'happy', t:'では、二人でしっかり見てまつね♪' },
   ] },
@@ -29864,7 +29864,7 @@ const ASSISTANT_LIFE_TALKS = Object.freeze([
     { who:'kiki', e:'normal', t:'今日はモンヒロバトルで、ゴーレムの調子を見ていまつ' },
   ] },
   { id:'life-solo-kiki-059', kind:'solo', who:'kiki', keys:{ place:'battle' }, line:'scene', lines:[
-    { who:'kiki', e:'wink', t:'ちからに振った編成が、うまく回るか試しますね' },
+    { who:'kiki', e:'wink', t:'ちからに振った編成が、うまく回るか試しまつね' },
   ] },
   { id:'life-solo-kiki-060', kind:'solo', who:'kiki', keys:{ place:'battle' }, line:'feel', lines:[
     { who:'kiki', e:'happy', t:'焦らず一戦ずつ、でつ。攻めるときは大胆に行きまつ♪' },
@@ -29983,7 +29983,7 @@ const ASSISTANT_PEER_REWRITES = Object.freeze({
   'kiki-mua-2': { lv:'1-3', lines:[
       { who:'kiki', e:'normal', t:'マーケットに新しいものが並んでますよ' },
       { who:'mua', e:'excited', t:'えっ見る見る！ あたし全部ほしくなっちゃうかも！' },
-      { who:'kiki', e:'wink', t:'ほどほどに、ですよ？ …私もちょっと見たいですけど♪' },
+      { who:'kiki', e:'wink', t:'ほどほどに、でつよ？ …私もちょっと見たいでつけど♪' },
     ] },
   'kiki-mua-3': { lv:'1-3', lines:[
       { who:'mua', e:'troubled', t:'{c}ってさ、おとなしいのにバトルだと急にガンガンいくよね' },
@@ -29994,7 +29994,7 @@ const ASSISTANT_PEER_REWRITES = Object.freeze({
       { who:'mua', e:'happy', t:'ねぇ{c}、最初に会ったころ覚えてる？' },
       { who:'kiki', e:'normal', t:'はい。{c}が元気すぎて、ちょっと圧倒されました' },
       { who:'mua', e:'wink', t:'えー、今は？' },
-      { who:'kiki', e:'happy', t:'今は、その元気に助けられてまつ。ほんとですよ♪' },
+      { who:'kiki', e:'happy', t:'今は、その元気に助けられてまつ。ほんとでつよ♪' },
       { who:'mua', e:'excited', t:'…もー！ そういうのずるいぢゃん！ あたしも、{c}がいると安心するんだよ' },
       { who:'kiki', e:'happy', t:'では、明日も一緒に遊びましょうね♪' },
     ] },
@@ -30128,7 +30128,7 @@ const ASSISTANT_PEER_REWRITES = Object.freeze({
     ] },
   'kiki-momosuke-1': { lv:'1-3', lines:[
       { who:'momosuke', e:'excited', t:'今日のお洋服かわいいね！！' },
-      { who:'kiki', e:'happy', t:'ありがとうございます♪ {c}もとってもすてきですよ' },
+      { who:'kiki', e:'happy', t:'ありがとうございまつ♪ {c}もとってもすてきでつよ' },
       { who:'momosuke', e:'wink', t:'えへ、知ってる〜w' },
     ] },
   'kiki-momosuke-2': { doing:'training', lv:'1-3', lines:[
@@ -30137,21 +30137,21 @@ const ASSISTANT_PEER_REWRITES = Object.freeze({
       { who:'kiki', e:'wink', t:'攻撃は最大の防御、でつ♪' },
     ] },
   'kiki-momosuke-sp': { lines:[
-      { who:'kiki', e:'normal', t:'{c}、少しいいですか' },
+      { who:'kiki', e:'normal', t:'{c}、少しいいでつか' },
       { who:'momosuke', e:'surprise', t:'なになに？ {c}があらたまってる！' },
-      { who:'kiki', e:'happy', t:'私、口数が少ないので、{c}がいつもにぎやかにしてくれて、うれしいんです' },
+      { who:'kiki', e:'happy', t:'私、口数が少ないので、{c}がいつもにぎやかにしてくれて、うれしいんでつ' },
       { who:'momosuke', e:'crying', t:'ちょ、{c}…それはずるいって！！' },
       { who:'kiki', e:'wink', t:'明日も、たくさん話しかけてくださいね♪' },
       { who:'momosuke', e:'excited', t:'もちろん！！ ずっとしゃべりかけるからね！！' },
     ] },
   'dra-kiki-1': { lv:'1-3', lines:[
       { who:'dra', e:'happy', t:'今日のコーデもきまってるな' },
-      { who:'kiki', e:'wink', t:'ありがとうございます、{c}。今日の靴下はしましまでつ♪' },
+      { who:'kiki', e:'wink', t:'ありがとうございまつ、{c}。今日の靴下はしましまでつ♪' },
       { who:'dra', e:'happy', t:'おしゃれだな、くさ' },
     ] },
   'dra-kiki-2': { doing:'training', lv:'1-3', lines:[
       { who:'dra', e:'normal', t:'守りも少しは上げたほうがいいんじゃないか？' },
-      { who:'kiki', e:'happy', t:'守りより先に、ちからでつ♪ 倒せば同じことですから' },
+      { who:'kiki', e:'happy', t:'守りより先に、ちからでつ♪ 倒せば同じことでつから' },
       { who:'dra', e:'surprise', t:'物静かに言うことじゃないんだよなぁ' },
     ] },
   'dra-kiki-3': { lv:'1-3', lines:[
@@ -30160,11 +30160,11 @@ const ASSISTANT_PEER_REWRITES = Object.freeze({
       { who:'dra', e:'crying', t:'……ギャグのせいだったか' },
     ] },
   'dra-kiki-sp': { lines:[
-      { who:'kiki', e:'normal', t:'{c}、前から言おうと思ってたんです' },
+      { who:'kiki', e:'normal', t:'{c}、前から言おうと思ってたんでつ' },
       { who:'dra', e:'surprise', t:'お、おう？ なんだよ改まって' },
-      { who:'kiki', e:'happy', t:'{c}の説明、とっても分かりやすいです。冗談が多いのは…まあ、半分くらい好きです♪' },
+      { who:'kiki', e:'happy', t:'{c}の説明、とっても分かりやすいでつ。冗談が多いのは…まあ、半分くらい好きでつ♪' },
       { who:'dra', e:'happy', t:'半分かよ！ でも、うれしいな' },
-      { who:'kiki', e:'wink', t:'説明のほうは、ちゃんと頼りにしてますね' },
+      { who:'kiki', e:'wink', t:'説明のほうは、ちゃんと頼りにしてまつね' },
       { who:'dra', e:'excited', t:'まかせとけ、{c}！ えへへ' },
     ] },
   'atsu-kiki-1': { doing:'training', lv:'1-3', similar:'tsumugi.txtのあつ×きき育成1-3(今日も全振り？)', lines:[
@@ -30179,14 +30179,14 @@ const ASSISTANT_PEER_REWRITES = Object.freeze({
     ] },
   'atsu-kiki-3': { lv:'1-3', lines:[
       { who:'atsu', e:'wink', t:'さっきの勝ち方、えげつなかったね笑' },
-      { who:'kiki', e:'happy', t:'ほめ言葉として受け取っておきますね♪' },
+      { who:'kiki', e:'happy', t:'ほめ言葉として受け取っておきまつね♪' },
       { who:'atsu', e:'happy', t:'ほめてるほめてる！ こわいけど笑' },
     ] },
   'atsu-kiki-sp': { lines:[
       { who:'atsu', e:'normal', t:'{c}ってさ、静かなのに、いざってときは絶対引かないよね笑' },
-      { who:'kiki', e:'surprise', t:'そう見えますか？' },
+      { who:'kiki', e:'surprise', t:'そう見えまつか？' },
       { who:'atsu', e:'happy', t:'見える！ あの強さ、俺けっこう尊敬してるんだよ！' },
-      { who:'kiki', e:'happy', t:'{c}にそう言ってもらえると、うれしいです♪' },
+      { who:'kiki', e:'happy', t:'{c}にそう言ってもらえると、うれしいでつ♪' },
       { who:'atsu', e:'wink', t:'次のボスも、頼りにしてる笑' },
       { who:'kiki', e:'wink', t:'はい。いつでもちから全開でいきまつ' },
     ] },
@@ -30196,7 +30196,7 @@ const ASSISTANT_PEER_REWRITES = Object.freeze({
       { who:'kyuko', e:'happy', t:'だよねぇ笑 聞く前から分かってた' },
     ] },
   'kiki-kyuko-2': { lv:'1-3', lines:[
-      { who:'kiki', e:'normal', t:'{c}は、いつもどうやって育成の順番を決めてるんですか？' },
+      { who:'kiki', e:'normal', t:'{c}は、いつもどうやって育成の順番を決めてるんでつか？' },
       { who:'kyuko', e:'wink', t:'イベントの日から逆に数えてるだけだよぉ笑' },
       { who:'kiki', e:'surprise', t:'なるほど…さすがでつ' },
     ] },
@@ -30206,7 +30206,7 @@ const ASSISTANT_PEER_REWRITES = Object.freeze({
       { who:'kyuko', e:'happy', t:'ありがとん笑 心強いよぉ' },
     ] },
   'kiki-kyuko-sp': { lines:[
-      { who:'kiki', e:'normal', t:'{c}、いつも落ち着いてて、すごいなって思ってるんです' },
+      { who:'kiki', e:'normal', t:'{c}、いつも落ち着いてて、すごいなって思ってるんでつ' },
       { who:'kyuko', e:'surprise', t:'えっ、{c}がそれ言う？ 俺からしたら{c}のほうが落ち着いてるよぉ' },
       { who:'kiki', e:'happy', t:'私は話すのがゆっくりなだけでつ' },
       { who:'kyuko', e:'happy', t:'あはは。でも、{c}といると安心するのはほんと' },
@@ -30219,42 +30219,42 @@ const ASSISTANT_PEER_REWRITES = Object.freeze({
       { who:'sorashido', e:'surprise', t:'でーじ強かったです！ 理にかなってたんですね笑' },
     ] },
   'kiki-sorashido-2': { doing:'training', lv:'1-3', lines:[
-      { who:'kiki', e:'normal', t:'このマスモンの伸び方、表にできますか？' },
+      { who:'kiki', e:'normal', t:'このマスモンの伸び方、表にできまつか？' },
       { who:'sorashido', e:'happy', t:'任せてください！ 5分で作ります笑' },
       { who:'kiki', e:'wink', t:'助かりまつ♪' },
     ] },
   'kiki-sorashido-3': { lv:'1-3', lines:[
       { who:'sorashido', e:'crying', t:'自分の計算、また外れました・・・' },
-      { who:'kiki', e:'happy', t:'外れても、ちからで押し切ればいいんですよ♪' },
+      { who:'kiki', e:'happy', t:'外れても、ちからで押し切ればいいんでつよ♪' },
       { who:'sorashido', e:'surprise', t:'計算の意味・・・！ でも元気出ました笑' },
     ] },
   'kiki-sorashido-sp': { lines:[
       { who:'sorashido', e:'normal', t:'{c}、自分が作った表、いつもちゃんと読んでくれてありがとうございます' },
       { who:'kiki', e:'happy', t:'{c}の表、とっても分かりやすいので' },
       { who:'sorashido', e:'happy', t:'そう言ってもらえると、作ったかいがあるんですよ笑' },
-      { who:'kiki', e:'wink', t:'次の新しい表も、楽しみにしてますね♪' },
+      { who:'kiki', e:'wink', t:'次の新しい表も、楽しみにしてまつね♪' },
       { who:'sorashido', e:'excited', t:'やる気出ました・・・！ ちばりよー、自分！' },
     ] },
   'erubin-kiki-1': { doing:'snack', lv:'1-3', lines:[
       { who:'erubin', e:'normal', t:'お茶をいれたんだけど、飲むかな？' },
-      { who:'kiki', e:'happy', t:'ありがとうございます、{c}。いただきまつ♪' },
+      { who:'kiki', e:'happy', t:'ありがとうございまつ、{c}。いただきまつ♪' },
       { who:'erubin', e:'happy', t:'熱いから気をつけてね' },
     ] },
   'erubin-kiki-2': { doing:'cards', lv:'1-3', lines:[
-      { who:'kiki', e:'troubled', t:'カードの組み方、私も覚えたいです' },
+      { who:'kiki', e:'troubled', t:'カードの組み方、私も覚えたいでつ' },
       { who:'erubin', e:'happy', t:'いいよ。{c}なら、攻撃のカードを多めにしたいよね' },
-      { who:'kiki', e:'surprise', t:'どうして分かったんですか？' },
+      { who:'kiki', e:'surprise', t:'どうして分かったんでつか？' },
     ] },
   'erubin-kiki-3': { lv:'1-3', lines:[
-      { who:'kiki', e:'wink', t:'今日はどちらの服なんですか？' },
+      { who:'kiki', e:'wink', t:'今日はどちらの服なんでつか？' },
       { who:'erubin', e:'troubled', t:'どっちでもいいんだけど…みんなが石油王の服をすすめてくるんだよね笑' },
-      { who:'kiki', e:'happy', t:'似合ってるからですよ♪' },
+      { who:'kiki', e:'happy', t:'似合ってるからでつよ♪' },
     ] },
   'erubin-kiki-sp': { lines:[
       { who:'erubin', e:'normal', t:'{c}、いつも静かに見ててくれるよね' },
       { who:'kiki', e:'surprise', t:'気づいてましたか？' },
       { who:'erubin', e:'happy', t:'うん。俺もみんなを見守るのが好きだから、なんだか仲間ができたみたいでうれしいんだよね' },
-      { who:'kiki', e:'happy', t:'では、二人で見守り係ですね♪' },
+      { who:'kiki', e:'happy', t:'では、二人で見守り係でつね♪' },
       { who:'erubin', e:'wink', t:'そういうこと笑 二人なら、見落としも減りそうだね' },
       { who:'kiki', e:'happy', t:'はい。頼りにしてまつ' },
     ] },
@@ -30578,7 +30578,7 @@ const ASSISTANT_PEER_REWRITES = Object.freeze({
       { who:'erubin', e:'happy', t:'うん、楽しみにしてるね' },
     ] },
   'kiki-mua-4': { lv:'4-6', lines:[
-      { who:'kiki', e:'wink', t:'{c}、今日もあれ、やりますか？' },
+      { who:'kiki', e:'wink', t:'{c}、今日もあれ、やりまつか？' },
       { who:'mua', e:'excited', t:'やるやる！ せーの、' },
       { who:'kiki', e:'happy', t:'「全力でいこう♪」…ぴったりでつね' },
     ] },
@@ -30634,7 +30634,7 @@ const ASSISTANT_PEER_REWRITES = Object.freeze({
     ] },
   'kiki-sorashido-4': { doing:'cards', lv:'4-6', lines:[
       { who:'sorashido', e:'excited', t:'新しい表、まっさきに見せに来ました！' },
-      { who:'kiki', e:'happy', t:'うれしいです。{c}の表、楽しみにしてました♪' },
+      { who:'kiki', e:'happy', t:'うれしいでつ。{c}の表、楽しみにしてました♪' },
       { who:'sorashido', e:'happy', t:'そう言われると、また作りたくなりますね笑' },
     ] },
   'erubin-kiki-4': { doing:'walk', lv:'4-6', lines:[
@@ -30720,7 +30720,7 @@ const ASSISTANT_PEER_REWRITES = Object.freeze({
   'kiki-mua-c1': { doing:'snack', lv:'1-3', lines:[
       { who:'mua', e:'happy', t:'今日のおやつ、いちごタルトとチョコケーキどっちにする？' },
       { who:'kiki', e:'troubled', t:'迷いまつね…' },
-      { who:'kiki', e:'normal', t:'{name}は、どっちがいいと思いますか？' },
+      { who:'kiki', e:'normal', t:'{name}は、どっちがいいと思いまつか？' },
     ] },
   'momosuke-mua-c1': { doing:'practice', lv:'1-3', lines:[
       { who:'momosuke', e:'excited', t:'今日のライブ衣装、ピンクと白どっちがいいかな！？' },
@@ -30769,15 +30769,15 @@ const ASSISTANT_PEER_REWRITES = Object.freeze({
     ] },
   'kiki-momosuke-c1': { doing:'training', lv:'1-3', lines:[
       { who:'momosuke', e:'excited', t:'マスモンの育て方で勝負しよ！！' },
-      { who:'kiki', e:'happy', t:'いいですよ。私はもちろん、ちから全振りでつ♪' },
+      { who:'kiki', e:'happy', t:'いいでつよ。私はもちろん、ちから全振りでつ♪' },
       { who:'momosuke', e:'wink', t:'{name}はどっちの育て方が好き！？' },
     ], reply:{ 0:[
-      { who:'kiki', e:'happy', t:'ありがとうございます♪ 先手必勝でつね' },
+      { who:'kiki', e:'happy', t:'ありがとうございまつ♪ 先手必勝でつね' },
       { who:'momosuke', e:'surprise', t:'えー！ ももの負け！？' },
     ] } },
   'dra-kiki-c1': { doing:'training', lv:'1-3', lines:[
       { who:'dra', e:'normal', t:'守りも少しは上げたほうがいいって' },
-      { who:'kiki', e:'happy', t:'先に倒せば、守りはいらないんですよ♪' },
+      { who:'kiki', e:'happy', t:'先に倒せば、守りはいらないんでつよ♪' },
       { who:'dra', e:'troubled', t:'{name}、どっちが正しいと思う？' },
     ] },
   'atsu-kiki-c1': { doing:'cards', lv:'1-3', lines:[
@@ -30789,7 +30789,7 @@ const ASSISTANT_PEER_REWRITES = Object.freeze({
       { who:'atsu', e:'happy', t:'いいね！ あとは任せて！' },
     ], 1:[
       { who:'atsu', e:'wink', t:'了解！ 道は作っとくね笑' },
-      { who:'kiki', e:'happy', t:'頼もしいです♪' },
+      { who:'kiki', e:'happy', t:'頼もしいでつ♪' },
     ] } },
   'kiki-kyuko-c1': { doing:'cards', lv:'1-3', lines:[
       { who:'kyuko', e:'normal', t:'今日の作戦、攻めと守りどっちでいく？' },
@@ -31034,7 +31034,7 @@ const ASSISTANT_PEER_REWRITES = Object.freeze({
     ] },
   'atsu-kiki-w-clear': { lines:[
       { who:'atsu', e:'happy', t:'今日のクリア、ちゃんと見てたよ笑' },
-      { who:'kiki', e:'happy', t:'私もでつ。うれしいですね♪' },
+      { who:'kiki', e:'happy', t:'私もでつ。うれしいでつね♪' },
     ] },
   'dra-erubin-w-clear': { lines:[
       { who:'erubin', e:'happy', t:'{name}、チャレンジをクリアしたんだって' },
@@ -31066,7 +31066,7 @@ const ASSISTANT_PEER_REWRITES = Object.freeze({
     ] },
   'kiki-momosuke-w-streak': { lines:[
       { who:'momosuke', e:'excited', t:'{name}、連続で来てるよ！！' },
-      { who:'kiki', e:'happy', t:'ほんとですね。ありがとうございまつ♪' },
+      { who:'kiki', e:'happy', t:'ほんとでつね。ありがとうございまつ♪' },
     ] },
   'atsu-kyuko-w-streak': { lines:[
       { who:'atsu', e:'happy', t:'{name}、毎日えらいね笑' },
@@ -31229,14 +31229,14 @@ const ASSISTANT_PEER_REWRITES = Object.freeze({
     ] },
   'atsu-kiki-9': { lv:'7-10', lines:[
       { who:'atsu', e:'excited', t:'次のボス、二人で一気にいこ！' },
-      { who:'kiki', e:'happy', t:'はい。{c}が道を開けて、私が押し切ります' },
+      { who:'kiki', e:'happy', t:'はい。{c}が道を開けて、私が押し切りまつ' },
       { who:'atsu', e:'happy', t:'いいね、それ完ぺきじゃん笑' },
     ] },
   'atsu-kiki-sp2': { lines:[
       { who:'atsu', e:'normal', t:'{c}、前に「絶対引かない」って話したじゃん？笑' },
       { who:'kiki', e:'normal', t:'はい。覚えてまつよ' },
       { who:'atsu', e:'troubled', t:'あれからずっと気になってたんだけど、怖いときってないの？' },
-      { who:'kiki', e:'happy', t:'ありまつよ。でも、後ろに{c}がいるって分かってるので、前に出られるんです' },
+      { who:'kiki', e:'happy', t:'ありまつよ。でも、後ろに{c}がいるって分かってるので、前に出られるんでつ' },
       { who:'atsu', e:'surprise', t:'…そっか！ それ、俺も同じかも笑' },
       { who:'kiki', e:'wink', t:'では、おたがいに背中をあずけましょう♪♪' },
     ] },
@@ -31292,7 +31292,7 @@ const ASSISTANT_PEER_REWRITES = Object.freeze({
       { who:'erubin', e:'happy', t:'今日はお茶をいれてみたんだ。見守り係も、たまには休もうか笑' },
       { who:'kiki', e:'happy', t:'ありがとうございまつ。いい香りでつね♪♪' },
       { who:'erubin', e:'wink', t:'こういう静かな時間も、{c}とだと落ち着くんだよね' },
-      { who:'kiki', e:'happy', t:'私もです。たまには、見守り係もお茶の時間ですね' },
+      { who:'kiki', e:'happy', t:'私もでつ。たまには、見守り係もお茶の時間でつね' },
     ] },
   'dra-momosuke-7': { lv:'7-10', lines:[
       { who:'dra', e:'happy', t:'新しいギャグ考えたぞ' },
@@ -31566,12 +31566,12 @@ const ASSISTANT_PEER_REWRITES = Object.freeze({
     ] },
   'kiki-mua-ev1': { lines:[
       { who:'mua', e:'excited', t:'クッキー対決しよ！ {name}に食べ比べてもらうの！' },
-      { who:'kiki', e:'happy', t:'いいですね♪ 負けませんよ' },
+      { who:'kiki', e:'happy', t:'いいでつね♪ 負けませんよ' },
       { who:'mua', e:'happy', t:'あたしのは、いちごチョコをたっぷりのせたやつ！ 見た目もかわいいっしょ♪' },
       { who:'kiki', e:'normal', t:'私のは、バターをしっかりきかせた、さくさくのプレーンでつ' },
       { who:'mua', e:'wink', t:'{c}、シンプルで攻めてきたね〜' },
       { who:'kiki', e:'wink', t:'シンプルがいちばん強いんでつよ♪' },
-      { who:'kiki', e:'normal', t:'{name}、どちらがおいしかったですか？' },
+      { who:'kiki', e:'normal', t:'{name}、どちらがおいしかったでつか？' },
     ] },
   'dra-momosuke-ev1': { lines:[
       { who:'momosuke', e:'excited', t:'モンヒロビートで勝負しよ！！ 負けたらジュースおごりね！' },
@@ -31655,12 +31655,12 @@ const ASSISTANT_PEER_REWRITES = Object.freeze({
     ] },
   'kiki-kyuko-ev1': { lines:[
       { who:'kyuko', e:'happy', t:'お絵かき対決しよぉ。お題は好きなモンスター〜' },
-      { who:'kiki', e:'happy', t:'いいでつね♪ 私はもちろんゴーレムを描きます' },
+      { who:'kiki', e:'happy', t:'いいでつね♪ 私はもちろんゴーレムを描きまつ' },
       { who:'kyuko', e:'wink', t:'俺はニャー。耳の形には、こだわりがあるからねぇ' },
       { who:'kiki', e:'normal', t:'ゴーレムは、ごつごつ感が大事なんでつ' },
       { who:'kyuko', e:'surprise', t:'うわ、{c}のゴーレム、すごい迫力…' },
-      { who:'kiki', e:'wink', t:'ふふ。{c}のニャーも、ふわふわでかわいいですよ♪' },
-      { who:'kiki', e:'normal', t:'{name}、どちらの絵が好きですか？' },
+      { who:'kiki', e:'wink', t:'ふふ。{c}のニャーも、ふわふわでかわいいでつよ♪' },
+      { who:'kiki', e:'normal', t:'{name}、どちらの絵が好きでつか？' },
     ] },
   'mua-sorashido-ev1': { lines:[
       { who:'mua', e:'excited', t:'マスモンの写真対決しよ！ いちばんいい1枚を撮った方が勝ち♪' },
@@ -31701,7 +31701,7 @@ const ASSISTANT_PEER_REWRITES = Object.freeze({
       { who:'kyuko', e:'angry', t:'ぐぬぬぬ…そこはゆずれないよぉ' },
     ], distance:[
       { who:'kyuko', e:'normal', t:'……ちょっと図書室で、頭を冷やしてくるねぇ' },
-      { who:'kiki', e:'normal', t:'……そうですか。わかりました' },
+      { who:'kiki', e:'normal', t:'……そうでつか。わかりました' },
     ] },
   'erubin-sorashido-q': { lines:[
       { who:'sorashido', e:'excited', t:'カードは番号順がいちばんですよ・・・！' },
@@ -31779,7 +31779,7 @@ const ASSISTANT_PEER_REWRITES = Object.freeze({
     ] },
   'trio-kiki-kyuko-sorashido-2': { doing:'cards', lines:[
       { who:'kyuko', e:'normal', t:'{c:kiki}、{c:sorashido}、次のMFバトルカード、3人で練習しよぉ' },
-      { who:'kiki', e:'happy', t:'いいですね。順番に対戦しましょう♪' },
+      { who:'kiki', e:'happy', t:'いいでつね。順番に対戦しましょう♪' },
       { who:'sorashido', e:'excited', t:'うぉぉぉ！ 勝ち負けは全部、表に記録します・・・！' },
       { who:'kyuko', e:'wink', t:'負けた人は、おやつ係ね〜' },
       { who:'kiki', e:'wink', t:'では、最初の一手から押していきまつ♪' },
@@ -31817,7 +31817,7 @@ const ASSISTANT_PEER_REWRITES = Object.freeze({
     ] },
   'kiki-momosuke-q': { distance:[
       { who:'momosuke', e:'troubled', t:'……ももは、あっちの席でいいもん' },
-      { who:'kiki', e:'normal', t:'……そうですか。どうぞ' },
+      { who:'kiki', e:'normal', t:'……そうでつか。どうぞ' },
     ] },
 });
 const ASSISTANT_PEER_REACTION_REWRITES = Object.freeze({

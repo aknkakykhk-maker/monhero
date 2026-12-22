@@ -62,7 +62,7 @@ result | dra happy いい演奏だったな、えへへ | kiki wink ありがと
 gattai | kiki excited {c}、いきましょう♪ | dra excited おう、全力だからな
 
 ## kiki atsu
-play | atsu happy {c}、テンポ安定してるな笑 | kiki happy ありがとうございます♪
+play | atsu happy {c}、テンポ安定してるな笑 | kiki happy ありがとうございまつ♪
 play | kiki happy {c}、次のサビ、思いきっていきましょう | atsu happy いいな、攻めるか笑
 result | atsu happy 今日はいい締めだったな！ | kiki wink はい、気持ちよかったでつ♪
 gattai | atsu excited {c}、ここ決めるぞ！ | kiki excited ちから全開でいきまつ♪
@@ -74,13 +74,13 @@ result | kyuko happy 構成どおりきれいにいけたね〜 | kiki wink {c}�
 gattai | kyuko excited {c}、せーので〜 | kiki excited はい、せーの♪
 
 ## kiki sorashido
-play | sorashido happy {c}、ここの判定、ぴったりです！ | kiki happy ほんとですか？うれしいでつ♪
-play | kiki happy {c}、次はどう来ますか？ | sorashido happy 計算済みです。右から来ますよ笑
+play | sorashido happy {c}、ここの判定、ぴったりです！ | kiki happy ほんとでつか？うれしいでつ♪
+play | kiki happy {c}、次はどう来ますか？ | sorashido happy 計算済みでつ。右から来ますよ笑
 result | sorashido happy 2人の数字、きれいにそろいましたねー！ | kiki wink 計算どおりでしたか？♪
 gattai | sorashido excited {c}、ここです！ いきましょう！ | kiki excited はい、いきまつ♪
 
 ## kiki erubin
-play | erubin happy {c}、無理してないかな？ | kiki happy 大丈夫でつ、楽しいです♪
+play | erubin happy {c}、無理してないかな？ | kiki happy 大丈夫でつ、楽しいでつ♪
 play | kiki happy {c}、ここは静かにきれいにいきましょう | erubin happy うん、そうしよう
 result | erubin happy 落ち着いたいい演奏だったね | kiki wink はい、ほっとしました♪
 gattai | kiki excited {c}、いきましょう♪ | erubin excited うん、合わせるね
