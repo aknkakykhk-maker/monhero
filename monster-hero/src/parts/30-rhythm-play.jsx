@@ -2108,10 +2108,12 @@ const RhythmTapTest=({song,difficulty,settings:settingsIn,bestRecord,monsterEntr
   const stepAutoQualityRef=useRef(null);
   stepAutoQualityRef.current=()=>setAutoQuality(level=>{const index=RHYTHM_RENDER_QUALITY_STEPS.indexOf(level);const next=RHYTHM_RENDER_QUALITY_STEPS[Math.min(RHYTHM_RENDER_QUALITY_STEPS.length-1,Math.max(0,index)+1)];rhythmAutoQualityMemory.level=next;return next;});
   // 熱の手当て(①-3)で下げた段。曲の途中で切り替えるのはノーツの板だけ(画質「自動」と同じ道を通る)
-  const [heatCapped,setHeatCapped]=useState(()=>rhythmHeatCappedNow());
-  const heatCappedRef=useRef(heatCapped);heatCappedRef.current=heatCapped;
-  const rhythmHeatCappedAtStartRef=useRef(heatCapped);
-  const noteCanvasMaxDpr=Math.min(settings.effectAmount==='MINIMAL'?2:RHYTHM_NOTE_CANVAS_MAX_DPR,rhythmRenderQualityCap(renderQualityNow,RHYTHM_NOTE_CANVAS_MAX_DPR),heatCapped?RHYTHM_HEAT_DPR_CAP:RHYTHM_NOTE_CANVAS_MAX_DPR,stage3dWant&&stage3dTier<2?1.5:RHYTHM_NOTE_CANVAS_MAX_DPR);
+  const [heatNow,setHeatCapped]=useState(()=>rhythmHeatCappedNow());
+  const heatCappedRef=useRef(heatNow);heatCappedRef.current=heatNow;
+  const rhythmHeatCappedAtStartRef=useRef(heatNow);
+  // 立体の舞台(試作)の中・弱も、熱の手当てと同じ細かさ(1.5倍)で描く。記録(heatCappedRef)には熱の分だけを残す
+  const heatCapped=heatNow||(stage3dWant&&stage3dTier<2);
+  const noteCanvasMaxDpr=Math.min(settings.effectAmount==='MINIMAL'?2:RHYTHM_NOTE_CANVAS_MAX_DPR,rhythmRenderQualityCap(renderQualityNow,RHYTHM_NOTE_CANVAS_MAX_DPR),heatCapped?RHYTHM_HEAT_DPR_CAP:RHYTHM_NOTE_CANVAS_MAX_DPR);
   const stage3dTierRef=useRef(2);stage3dTierRef.current=stage3dTier;
   // 毎フレームの処理は作り直さないので、いまの値はここから読む(「自動」で曲の途中に変わるため)
   const noteCanvasMaxDprRef=useRef(noteCanvasMaxDpr);noteCanvasMaxDprRef.current=noteCanvasMaxDpr;
