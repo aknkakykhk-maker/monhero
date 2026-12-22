@@ -27,7 +27,15 @@ const rowOf=n=>{if(n.type==='SLIDE'&&Array.isArray(n.nodeMs)){const pts=n.slideP
   return `s(${n.timeMs},${n.endTimeMs},[${pts}],${n.endFlick?1:0},${JSON.stringify(n.nodeMs)})`;}return runtimeRow(n);};
 const source0=fs.readFileSync(path.join(ROOT,'monster-hero/data/rhythm-mode.js'),'utf8'),block=markerBlock(source0,MARKER);
 if(!block)throw new Error(`マーカーが見つかりません: ${MARKER}`);
-const patched=source0.slice(0,block.from)+'\n  '+sample.notes.map(rowOf).join(',\n  ')+',\n'+source0.slice(block.to);
+const patchText=(text,b)=>text.slice(0,b.from)+'\n  '+sample.notes.map(rowOf).join(',\n  ')+',\n'+text.slice(b.to);
+const patched=patchText(source0,block);
+// 譜面は曲ごとのファイルからも読まれる(#10434)。そちらも撮るブラウザへ渡すときだけ差し替える
+const songPath=`/monster-hero/rhythm-charts/${SONG}.js`,songFile=path.join(ROOT,songPath),songText=fs.existsSync(songFile)?fs.readFileSync(songFile,'utf8'):null,songBlock=songText&&markerBlock(songText,MARKER);
+const patchedSong=songBlock?patchText(songText,songBlock):null;
+// ゲームは曲のファイルの照合値(integrity)を確かめる。差し替えた譜面を撮るブラウザに読ませるため、この手元の配り口が渡す一覧の値だけを計算し直す(ファイルは書き換えない)
+const sha=t=>require('crypto').createHash('sha256').update(t).digest('base64'),listText=fs.readFileSync(path.join(ROOT,'monster-hero/data/rhythm-list.js'),'utf8');
+if(patchedSong&&!listText.includes(sha(songText)))throw new Error('曲の一覧の照合値と曲のファイルが合わない(先に node tools/build.js)');
+const patchedList=patchedSong?listText.split(sha(songText)).join(sha(patchedSong)):null;
 fs.mkdirSync(OUT,{recursive:true});
 const os=require('os'),TMP=fs.mkdtempSync(path.join(os.tmpdir(),'mh-sample-video-'));
 const PORT=Number(argOf('--port',9411));
@@ -35,6 +43,8 @@ const PORT=Number(argOf('--port',9411));
 (async()=>{
  const server=http.createServer((req,res)=>{const url=decodeURIComponent(req.url.split('?')[0]);
   if(url==='/monster-hero/data/rhythm-mode.js'){res.writeHead(200,{'Content-Type':'text/javascript'});res.end(patched);return;}
+  if(patchedList&&url==='/monster-hero/data/rhythm-list.js'){res.writeHead(200,{'Content-Type':'text/javascript'});res.end(patchedList);return;}
+  if(patchedSong&&url===songPath){res.writeHead(200,{'Content-Type':'text/javascript'});res.end(patchedSong);return;}
   const f=path.join(ROOT,url);if(!f.startsWith(ROOT)||!fs.existsSync(f)||fs.statSync(f).isDirectory()){res.writeHead(404);res.end();return;}
   const t={'.js':'text/javascript','.html':'text/html','.css':'text/css','.png':'image/png','.jpg':'image/jpeg','.webp':'image/webp','.mp3':'audio/mpeg','.json':'application/json'}[path.extname(f)]||'application/octet-stream';
   res.writeHead(200,{'Content-Type':t});fs.createReadStream(f).pipe(res);}).listen(PORT);
@@ -43,7 +53,7 @@ const PORT=Number(argOf('--port',9411));
  const audioFile=path.join(ROOT,'monster-hero/audio',`bgm-${SONG.replace(/_/g,'-')}.mp3`);
  const clipFiles=[];let gifFrames=[];
  for(const [from,to] of CLIPS){
-  const page=await b.newPage({viewport:{width:W,height:H},deviceScaleFactor:1,hasTouch:true,isMobile:true});
+  const page=await b.newPage({viewport:{width:W,height:H},deviceScaleFactor:1,hasTouch:true,isMobile:true,serviceWorkers:'block'});page.on('requestfailed',r=>{if(!/supabase/.test(r.url()))console.error('読めなかった',r.url().slice(0,160),r.failure()?.errorText);});page.on('pageerror',e=>console.error('画面のエラー',e.message));page.on('console',m=>{if(m.type()==='error')console.error('画面の記録',m.text().slice(0,300));});
   await page.route(/supabase\.co/,r=>r.abort());
   await page.addInitScript(song=>{const put=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
    put('mh_breeder_name','テスト');put('mh_breeder_icon','🐣');put('mh_intro_done',true);put('mh_onboarded',true);
@@ -81,7 +91,7 @@ const PORT=Number(argOf('--port',9411));
   await page.screenshot({path:path.join(TMP,'select.png')});
   // 曲選びの試し聴きも長い音源なので、演奏の音源だけを拾うよう、始める直前に消す(2026-12-10 頭から撮ると試し聴きの時計で止めて、ゲームと5秒ずれていた)
   await page.evaluate(()=>{window.__mhSong=null;document.querySelector('[data-rhythm-demo-start]').click();});
-  await page.waitForSelector('[data-rhythm-play-area]',{timeout:30000});
+  await page.waitForSelector('[data-rhythm-play-area]',{timeout:30000}).catch(async e=>{const f=path.join(OUT,NAME+'-fail.png');await page.screenshot({path:f});console.error('演奏が始まらない。画面の写し:',f);throw e;});
   await page.waitForFunction(()=>!!window.__mhSong,null,{timeout:30000});
   await page.waitForFunction(sec=>{const s=window.__mhSong;return s&&(s.ctx.currentTime-s.t)>=sec-0.6;},from,{timeout:(from+60)*1000,polling:50});
   await page.evaluate(sec=>window.__mhFreezeSong(sec),from);
