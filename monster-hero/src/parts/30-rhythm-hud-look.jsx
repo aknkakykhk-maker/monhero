@@ -140,8 +140,8 @@ const rhythmHudLookJudgeRoom=(root,scale)=>{const area=root.querySelector('[data
   root.style.setProperty('--hl-gb',`${Math.round(g)}px`);root.style.setProperty('--hl-sb',`${Math.round(up)}px`);root.style.setProperty('--hl-jk',k.toFixed(3));};
 
 // 能力の残り時間(秒)を、出している本人の肩に出す。30-rhythm-play.jsx の毎コマの処理から呼ぶ。書くのは数字が変わったときだけ(0.1秒ごと)
-const rhythmHudLookSecs=(els,owners,left)=>{const by={};if(left)for(const id in left){const slot=Number(owners&&owners[id]);if(left[id]>0&&slot>0)by[slot]=Math.max(by[slot]||0,left[id]);}
-  for(const el of els){if(!el)continue;const b=el._mhSecs||(el._mhSecs=el.querySelector('[data-hl-secs]'));if(!b)continue;const ms=by[Number(el.dataset.rhythmSideMonster)]||0,text=ms>0?(ms/1000).toFixed(1):'';if(b._mhText===text)continue;b._mhText=text;rhythmSetText(b,text||'\u00a0');b.style.opacity=text?'1':'0';}};
+const rhythmHudLookSecs=(els,owners,left,konjo=false)=>{const by={},hold=konjo?Number(owners&&owners.KONJO):0;if(left)for(const id in left){const slot=Number(owners&&owners[id]);if(left[id]>0&&slot>0)by[slot]=Math.max(by[slot]||0,left[id]);}
+  for(const el of els){if(!el)continue;const b=el._mhSecs||(el._mhSecs=el.querySelector('[data-hl-secs]'));if(!b)continue;const slot=Number(el.dataset.rhythmSideMonster),ms=by[slot]||0,text=ms>0?(ms/1000).toFixed(1):hold>0&&slot===hold?'根性':'';if(b._mhText===text)continue;b._mhText=text;rhythmSetText(b,text||'\u00a0');b.style.opacity=text?'1':'0';}};
 
 // 曲名はレベルの下の段に出し、省かない(12/22 社長)。①そのまま1行 ②横に詰めて1行 ③背の高い縦画面だけ、2行 ④それでも入らない長い名前だけ、始めの数秒に横へ流して全部見せ、そのあと「…」。
 // 使える幅は道のふちまで。戻り値は、流す長さ(px。流さないなら0)
@@ -360,7 +360,7 @@ ${M} [data-rhythm-luck-points]{contain:strict;width:36px;height:11px;line-height
 ${M} [data-rhythm-luck] [data-rhythm-luck-gauge]{border-radius:0;background:linear-gradient(180deg,#e4ffa8 0 1px,#a3e635 1px)}
 ${M} [data-rhythm-luck][data-rush="1"] [data-rhythm-luck-gauge]{background:linear-gradient(180deg,#fff7c2 0 1px,#fde047 1px)}
 /* 高さ320の横画面(568×320)は、棒の先がすぐ道なので、pt は棒の端からぶら下がる札にする */
-@container (max-height:340px){${wide} [data-rhythm-luck-points]{position:absolute;right:0;top:4px;width:40px;height:12px;line-height:12px;font-size:10px;text-align:center;background:rgba(5,4,23,.86);clip-path:polygon(5px 0,100% 0,calc(100% - 5px) 100%,0 100%)}}
+@container (max-height:340px){${wide} [data-rhythm-luck-points]{position:absolute;right:0;top:4px;width:40px;height:12px;line-height:12px;font-size:10px;text-align:center;background:rgba(5,4,23,.86);clip-path:polygon(5px 0,100% 0,calc(100% - 5px) 100%,0 100%)}${wide}[data-hl-hang="right"] [data-rhythm-luck-points]{right:auto;left:0;text-align:center}}
 ${M}[data-hl-hang="right"] [data-rhythm-luck]{left:auto;right:0;flex-direction:row-reverse}${M}[data-hl-hang="right"] [data-rhythm-luck-points]{text-align:right}
 /* ASSIST・MIRROR の印: 吊り画面の下のふちに貼る(画面が無いときは、ラッキーの行の下) */
 ${M} [data-rhythm-play-mode]{position:absolute;left:var(--hl-l);top:calc(var(--hl-jt) + var(--hl-js) - 7px)}${wide} [data-rhythm-play-mode]{flex-direction:column;gap:2px;top:calc(var(--hl-jt) + var(--hl-js) - 21px)}@container (max-width:359px){${tall} [data-rhythm-play-mode]{flex-direction:column;gap:2px;top:calc(var(--hl-jt) + var(--hl-js) - 21px)}}
@@ -431,7 +431,8 @@ ${wide} :is([data-combo-pos="AUTO"],[data-combo-pos="RIGHT"],[data-combo-pos="HU
 ${wide} :is([data-combo-pos="AUTO"],[data-combo-pos="RIGHT"],[data-combo-pos="HUD"]) [data-rhythm-combo]{font-size:calc(min(46px,5.6cqw)*var(--mh-combo-size,1))${X}}
 /* 設定「左」: 吊り画面と左右を入れ替える */
 ${M} [data-combo-pos="LEFT"] [data-rhythm-combo-label]{margin-left:0${X}}${M} [data-combo-pos="CENTER"] [data-rhythm-combo-label]{margin-right:auto${X}}
-${M} [data-combo-pos="LEFT"]{left:var(--hl-l)${X};right:auto${X};top:var(--hl-ct)${X};transform:none${X};text-align:left}${tall} [data-combo-pos="LEFT"] [data-rhythm-combo]{font-size:calc(min(46px,11.8cqw)*var(--mh-combo-size,1))${X}}${wide} [data-combo-pos="LEFT"] [data-rhythm-combo]{font-size:calc(min(46px,5.6cqw)*min(1,var(--mh-combo-size,1)))${X}}
+${M} [data-combo-pos="LEFT"]{left:var(--hl-l)${X};right:auto${X};top:var(--hl-ct)${X};transform:none${X};text-align:left}${tall} [data-combo-pos="LEFT"] [data-rhythm-combo]{font-size:calc(min(46px,11.8cqw)*var(--mh-combo-size,1))${X}}${wide} [data-combo-pos="LEFT"] [data-rhythm-combo]{font-size:calc(min(36px,4.4cqw)*min(1,var(--mh-combo-size,1)))${X}}
+/* 横の「左」は、曲名の段と空中の線のあいだ(約50px)に入れるので、数字も下の字も小さく。高さ320の横画面では、下の字は出さない(すぐ下がマスモンの頭) */
 ${M} [data-rhythm-combo-box]:not([data-combo-pos="CENTER"]):not([data-combo-pos="LEFT"]){text-align:right}
 ${M} [data-rhythm-combo-label]{width:fit-content;margin:8px 0 0 auto${X};padding-right:2px;font-style:italic;letter-spacing:.2em;font-size:12px;font-weight:900;text-shadow:0 2px 0 ${ink}${X}}
 ${M} [data-rhythm-combo-label]::after{box-shadow:none${X};transform:skewX(-24deg)}
@@ -440,6 +441,7 @@ ${M} [data-rhythm-combo-box]:is([data-combo-status="FC"],[data-combo-status="AM"
 ${M} [data-rhythm-combo-status-mark]{position:static${X};margin:8px 0 0${X};padding-right:2px;transform:none${X};font-size:clamp(10px,3.1cqw,12px)${X};font-style:italic;letter-spacing:.03em${X};white-space:nowrap;background:none${X};color:#8be9ff${X};-webkit-text-fill-color:currentColor;filter:none${X};animation:none${X};text-shadow:0 2px 0 ${ink}${X}}
 ${wide} [data-rhythm-combo-status-mark]{font-size:clamp(10px,1.5cqw,12px)${X}}
 ${M} [data-rhythm-combo-status-mark="AM"]{color:#ffd2f0${X}}
+${wide} [data-combo-pos="LEFT"] :is([data-rhythm-combo-label],[data-rhythm-combo-status-mark]){margin-top:4px${X};font-size:10px${X};width:fit-content;transform:scaleX(.8);transform-origin:0 50%}@container (max-height:340px){${wide} [data-combo-pos="LEFT"] :is([data-rhythm-combo-label],[data-rhythm-combo-status-mark]){display:none${X}}}
 ${M} [data-rhythm-combo-milestone]{display:none}
 ${M} [data-hl-cutline]{position:absolute;z-index:31;width:260px;height:9px;margin:-4px 0 0 -130px;background:#fff;clip-path:polygon(0 50%,38% 0,100% 44%,62% 100%);opacity:0;pointer-events:none}
 ${M} [data-rhythm-lucky-banner]{top:15.5%}
@@ -458,7 +460,7 @@ ${M} [data-hl-rail]::before{left:calc(2.4cqw + var(--mh-sa-left,0px) + var(--hl-
 /* コンボを左に出す設定のときは、画面を右の列に吊る(左右を入れ替える) */
 ${M}[data-hl-hang="right"] [data-hl-jacket]{left:auto;right:calc(2.4cqw + var(--mh-sa-right,0px));transform:perspective(300px) rotateY(-24deg) skewY(3deg);transform-origin:100% 50%;box-shadow:0 0 0 2px #0b0a22,0 0 0 3.5px rgba(103,232,249,.75),-7px 7px 0 rgba(5,4,23,.55)}
 ${M}[data-hl-hang="right"] [data-hl-rail]{left:auto;right:0;transform:scaleX(-1)}
-${tall}[data-hl-hang="right"]{--hl-rt:calc(var(--hl-top) + 95px);--hl-jt:max(13.8cqh,calc(var(--hl-rt) + 9px))}${wide}[data-hl-hang="right"] [data-combo-pos="LEFT"]{top:calc(var(--hl-top) + 95px)${X}}
+${tall}[data-hl-hang="right"]{--hl-rt:calc(var(--hl-top) + 95px);--hl-jt:max(13.8cqh,calc(var(--hl-rt) + 9px))}${wide}[data-hl-hang="right"] [data-combo-pos="LEFT"]{top:calc(var(--hl-top) + 90px)${X}}${wide}[data-hl-hang="right"]{--hl-js:min(8.6cqw,17.6cqh,calc(52cqh - var(--hl-jt) - 13px))}
 ${tall}[data-hl-hang="right"][data-hl-marks]{--hl-ct:round(max(13.6cqh,calc(var(--hl-top) + 106px)),1px)}${wide}[data-hl-hang="right"][data-hl-marks] [data-rhythm-play-mode]{left:calc(var(--hl-l) + 90px);flex-direction:row;top:calc(var(--hl-top) + 73px)}
 /* マルチ: 左の列には順位の板が入るので、吊り画面は出さず、マスモンを板の下へ下げる */
 ${M}[data-hl-multi] :is([data-hl-rail],[data-hl-jacket],[data-hl-screen]){display:none}
@@ -573,7 +575,7 @@ ${M}[data-hl-status="celebrate"] :is([data-rhythm-ability-badge],[data-hl-name],
 ${M}[data-hl-status="celebrate"] :is([data-rhythm-hud-left],[data-hl-rail],[data-hl-jacket],[data-hl-screen]){translate:-190px 0}${M}[data-hl-status="celebrate"] :is([data-rhythm-hud-right],[data-hl-left],[data-hl-record],[data-rhythm-combo-box]){translate:190px 0}
 ${M} [data-rhythm-life-down-slam] b{font-style:italic;letter-spacing:-.04em;background:none;color:#ff5d7a;-webkit-text-stroke:8px ${ink};paint-order:stroke fill;text-shadow:0 6px 0 ${ink};filter:none}
 ${M} [data-rhythm-life-down-slam] small{display:none}
-/* 一時停止の窓が出ている間は、同じ中身が窓にあるので表示をしまう(RHYTHM_PAUSE_CSS と同じ考え) */
+/* 一時停止の窓が出ている間は、同じ中身が窓にあるので表示をしまう(RHYTHM_PAUSE_CSS と同じ考え)。再開の 3・2・1 の間(count)は、もう出しておく */
 ${M}[data-hl-status="paused"] :is([data-rhythm-song-clock],[data-hl-line],[data-hl-left],[data-hl-record],[data-hl-rail],[data-hl-jacket],[data-hl-screen],[data-rhythm-combo-box]){visibility:hidden${X}}
 /* ── ダンジョンの札(ライフ +10・盾 など。39-rhythm-dungeon-effects-ui.jsx): 道の上でなく、縦はライフの刃と残り時間のすぐ下、横は動かない難易度と曲名の段と入れ替わる。
    上の段に起きたこと・下の段に何の力か(rhythmHudLookPop が分け、道へ入る長さなら横に詰める) ── */
