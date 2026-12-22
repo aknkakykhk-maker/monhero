@@ -44,12 +44,47 @@ const BEAT_QUEST_FX_STAGE = (() => {
     start: (o) => beatQuestFxStart(G, park, o),
   };
 })();
+// ---- 実機で前と新を比べる(デバッグ設定の「技の演出」を入れた端末だけ。印が切・設定なしの人には何も出ず、数えもしない) ----
+//   pick = いまの場面をどちらで出すか。loop = 直前の場面を 前・新 の順にくり返す残り。見た目と数だけで、戦いの計算・記録・保存には触れない
+const BEAT_QUEST_FX_TRIAL = (() => {
+  const T = { pick: 'new', loop: 0, rows: { new: [], old: [] }, shot: 0 };
+  return {
+    get on() { return typeof BATTLE_FX_BOOST_TRIAL !== 'undefined' && BATTLE_FX_BOOST_TRIAL.mode !== ''; }, get pick() { return T.pick; }, get loop() { return T.loop; }, T,
+    // 場面が始まる時に1回だけ
+    choose() { const m = this.on ? BATTLE_FX_BOOST_TRIAL.mode : 'new'; T.pick = T.loop > 0 ? (T.loop % 2 ? 'new' : 'old') : m === 'swap' ? (T.shot++ % 2 ? 'old' : 'new') : m === 'old' ? 'old' : 'new'; return T.pick; },
+    add(kind, r) { if (r.n > 5) { const L = T.rows[kind]; L.push(r); if (L.length > 40) L.shift(); } },
+    sum(kind) { const L = T.rows[kind]; if (!L.length) return null; const t = (k) => L.reduce((a, x) => a + x[k], 0); return { times: L.length, avg: (t('ms') / t('n')).toFixed(1), late: (t('late') / L.length).toFixed(1), max: Math.round(Math.max(...L.map((x) => x.max))) }; },
+    clear() { T.rows = { new: [], old: [] }; },
+  };
+})();
 // 演奏から戻った時、面と絵の用意ができるまで、結果の場面の背景だけを出して待つ。0.7秒で間に合わなければ、今までの演出で始める
 const BeatQuestFxGate = ({ b, skip = false, children }) => {
+  const [kind] = React.useState(() => { const k = BEAT_QUEST_FX_TRIAL.choose(); if (k === 'old' && BEAT_QUEST_FX_TRIAL.on) BEAT_QUEST_FX_STAGE.close(); return k; }); // 「前」は、描く面を持たない本当の前の形で測る
   const kit = !skip && beatQuestPolishOn() && beatQuestFxKit(), [go, setGo] = React.useState(() => !kit || kit.ready(b)), [under, setUnder] = React.useState(!go);
   React.useEffect(() => { if (!go || !under) return undefined; const t = setTimeout(() => setUnder(false), 260); return () => clearTimeout(t); }, [go]); // 場面がうっすら出てくる間は、背景を後ろに残す(選ぶ画面を見せない)
   React.useLayoutEffect(() => { if (go) return undefined; kit.open(b); let id = 0; const t0 = performance.now(), look = () => { const ms = performance.now() - t0, ok = kit.ready(b); if (ok || ms > 700) { kit.waited(ok ? ms : 0); setGo(true); } else id = requestAnimationFrame(look); }; id = requestAnimationFrame(look); return () => cancelAnimationFrame(id); }, []);
+  // 場面の始めから終わりまでの、コマの間隔を数える(比べている端末だけ)
+  React.useEffect(() => { if (!BEAT_QUEST_FX_TRIAL.on || skip) return undefined; const r = { n: 0, ms: 0, late: 0, max: 0 }; let last = 0, id = 0; const f = (t) => { if (last) { const d = t - last; if (d < 2000) { r.n += 1; r.ms += d; r.max = Math.max(r.max, d); if (d > 34) r.late += 1; } } last = t; id = requestAnimationFrame(f); }; id = requestAnimationFrame(f); return () => { cancelAnimationFrame(id); BEAT_QUEST_FX_TRIAL.add(kind, r); }; }, []);
   return <>{under ? <div className="mhqs mhqs-ally bqp bqx-gate" aria-hidden="true" style={beatQuestStoryBattleBgStyle(b)}><div className="shake"><i className="field-bg"/></div></div> : null}{go ? children : null}</>;
+};
+// 数の札。戦いの画面の左上に出す。「4回ずつ」= 直前の場面を 前・新 の順に8回くり返す(戦いは進まない)
+const BeatQuestFxTrialPanel = ({ canLoop, onLoop }) => {
+  const [, draw] = React.useState(0), T = BEAT_QUEST_FX_TRIAL;
+  React.useEffect(() => { if (!T.on) return undefined; const t = setTimeout(() => draw((v) => v + 1), 60); return () => clearTimeout(t); }, []); // 最後の1回の数が入ってから描き直す
+  if (!T.on) return null;
+  const line = (k, name) => { const s = T.sum(k); return <div key={k}>{name}: {s ? `平均 ${s.avg}ms・34ms超え ${s.late}回・最長 ${s.max}ms(${s.times}回)` : 'まだ'}</div>; }, mode = BATTLE_FX_BOOST_TRIAL.mode, ok = BATTLE_FX_BOOST.usable();
+  const btn = 'min-h-[44px] rounded border border-white/40 px-2';
+  return (
+    <div data-bq-fx-trial className="absolute left-1 top-[52px] rounded-lg border border-cyan-300/60 bg-black/85 px-2 py-1 text-[11px] font-bold leading-snug text-cyan-100" style={{ zIndex: 59, maxWidth: 'calc(100% - 8px)' }}>
+      {line('old', '前')}{line('new', '新')}
+      {ok ? null : <div className="text-amber-200">この端末の設定では、新しい演出は出ません</div>}
+      <div className="mt-1 flex gap-1">
+        <button type="button" className={btn} onClick={() => { BATTLE_FX_BOOST_TRIAL.set({ new: 'old', old: 'swap', swap: 'new' }[mode] || 'new'); draw((v) => v + 1); }}>{{ new: '新', old: '前', swap: '交互' }[mode]} ⇄</button>
+        <button type="button" data-bq-fx-loop className={`${btn} bg-cyan-500 text-slate-900 disabled:opacity-40`} disabled={!canLoop} onClick={() => { T.clear(); T.T.loop = 8; onLoop(); }}>4回ずつ比べる</button>
+        <button type="button" className={btn} onClick={() => { T.clear(); draw((v) => v + 1); }}>消す</button>
+      </div>
+    </div>
+  );
 };
 // 物語の敵の技に要る組の絵(名前の表に無いので、ここで足す)
 const beatQuestFxSets = (b) => { const L = new Set(['acts']), el = beatQuestElOf(b.foe.sp), T = beatQuestStoryFoeOriginals(b.bossId, b.foe.sp, b.foe.kind) || []; T.forEach((t) => { const a = beatQuestFxActOf(b.foe.sp, t.name, 'bq-story-', el), s = a && BATTLE_FX_BOOST_ELEM_SETS[a.act]; if (s) L.add(s); }); T.forEach((t) => { const a = beatQuestFxActOf(b.foe.sp, t.name, 'bq-story-', el), w = beatQuestFxWhat(a.act, t.name); if (w.wet) L.add('water'); battleFxBoostWhatSets(w.k).forEach((n) => L.add(n)); }); [...b.members, b.foe].forEach((m) => (m.techs || []).forEach((id) => { const t = beatQuestTechById(m.sp, id, m), a = t && beatQuestFxActOf(m.sp, t.name, t.id, beatQuestElOf(m.sp)); if (a) battleFxBoostWhatSets(battleFxBoostWhatOf(a.act, t.name).k).forEach((n) => L.add(n)); })); return [...L]; };

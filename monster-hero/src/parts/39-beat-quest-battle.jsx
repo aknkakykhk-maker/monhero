@@ -1573,7 +1573,7 @@ const BeatQuestTurnCue = ({ token, label, foe, paused }) => {
 const beatQuestPolishMode = () => { const v = typeof window !== 'undefined' ? window.__mhBeatQuestPolish : ''; return v === 'off' || v === 'keep' ? v : 'new'; };
 const beatQuestPolishOn = () => beatQuestPolishMode() !== 'off';
 // 技の演出の共通の部品(39-beat-quest-fx.jsx)。使えない時は null(今までの場面)
-const beatQuestFxKit = (floriel) => (!floriel && typeof BATTLE_FX_BOOST !== 'undefined' && BATTLE_FX_BOOST.usable() ? BEAT_QUEST_FX_STAGE : null);
+const beatQuestFxKit = (floriel) => (!floriel && typeof BATTLE_FX_BOOST !== 'undefined' && BATTLE_FX_BOOST.usable() && BEAT_QUEST_FX_TRIAL.pick !== 'old' ? BEAT_QUEST_FX_STAGE : null);
 // この1手の、使う子・技・属性・強さ
 const beatQuestFxOf = (b, last) => {
   const foe = last.k === 'foe', m = (foe ? b.foe : b.members[last.i]) || {}, own = Array.isArray(m.colors) && m.colors.some(Boolean) ? m.colors : null;
@@ -2979,6 +2979,9 @@ const BeatQuestBattle = ({ st, onBack, onPlay }) => {
   React.useLayoutEffect(() => { if (sceneWant) setScene(true); }, [sceneKey]); // 場面の前に、次の番の画面が一瞬見えないように
   React.useEffect(() => { if (!sceneWant && !scene) beatQuestOverSe(b); }, [b.over, sceneKey, sceneWant, scene]); // とどめの場面を見終えて、札が出た時
   React.useEffect(() => () => { if (typeof SeKit !== 'undefined') SeKit.stop('bq'); }, []);
+  // デバッグの比べ: 直前の場面を、前・新 の順にくり返す。戦いは進めない・記録もしない
+  const [again, setAgain] = React.useState(0), againDone = () => { const T = BEAT_QUEST_FX_TRIAL.T; T.loop = Math.max(0, T.loop - 1); setAgain((v) => (T.loop > 0 ? v + 1 : 0)); };
+  const sceneSkip = !sceneLog || sceneLog.k === 'heal' || sceneLog.k === 'rest' || !!beatQuestFlorielScene(b, sceneLog);
   const sceneDone = () => { BEAT_QUEST_SCENE_SEEN.key = sceneKey; setScene(false);
     if (b.over && b.run && b.run.ended) { BEAT_QUEST_TURN_LIVE.back = false; if (typeof BEAT_QUEST_SCENE_SEEN.onEnd === 'function') BEAT_QUEST_SCENE_SEEN.onEnd(); return; } // 遠征の終わり: 合計の札は結果の画面が出す
     if (!beatQuestPolishOn()) setTotal(true); if (BEAT_QUEST_TURN_LIVE.back) { BEAT_QUEST_TURN_LIVE.back = false; setEntering(true); } };
@@ -3087,7 +3090,9 @@ const BeatQuestBattle = ({ st, onBack, onPlay }) => {
         <BeatQuestBattleView b={b} pred={pred} panel={panel} cuePaused={sceneWant || scene || !!(total && sceneLog && sceneLog.k !== 'rest')} />
       </div>
       {opened ? <BeatQuestBattleNotes info={opened} b={b} onClose={() => setNote(null)} /> : null}
-      {scene && sceneLog ? <BeatQuestFxGate key={sceneKey} b={b} skip={sceneLog.k === 'heal' || !!beatQuestFlorielScene(b, sceneLog)}><BeatQuestScene b={b} onDone={sceneDone} /></BeatQuestFxGate> : null}
+      {!scene && again > 0 && !sceneSkip ? <BeatQuestFxGate key={`again${again}`} b={b}><BeatQuestScene b={b} onDone={againDone} /></BeatQuestFxGate> : null}
+      {!scene && !again ? <BeatQuestFxTrialPanel canLoop={!sceneSkip} onLoop={() => setAgain(1)} /> : null}
+      {scene && sceneLog ? <BeatQuestFxGate key={sceneKey} b={b} skip={sceneSkip}><BeatQuestScene b={b} onDone={sceneDone} /></BeatQuestFxGate> : null}
       {!scene && total && sceneLog && sceneLog.k !== 'rest' ? <BeatQuestTotal key={`t${sceneKey}`} b={b} log={sceneLog} onDone={() => setTotal(false)} /> : null}
       {gearOpen ? <BeatQuestGearSheet st={st} onClose={() => setGearOpen(false)} /> : null}
     </div>

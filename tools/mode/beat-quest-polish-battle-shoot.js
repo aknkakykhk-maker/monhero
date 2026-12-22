@@ -25,7 +25,7 @@ const INIT = (o) => {
   localStorage.setItem('mh_beat_quest_preview_proto', '1');
   put('mh_beat_quest_starter_v2', { v: 1, pick: 'Pixie', joined: ['Tiger', 'Suezo'] });
   put('mh_beat_quest_tutorial_v2', { v: 1, seen: ['ep1-pick', 'ep1-notes', 'ep1-finish', 'ep1-guard', 'ep1-exp', 'ep1-crit', 'ep2-guts', 'ep2-order', 'ep2-map', 'ep3-techs', 'drops', 'gear', 'element', 'play-guard'] });
-  window.__mhBeatQuestAllChapters = true; window.__mhBeatQuestPolish = o.mode; window.__mhBattleFxBoostPreview = !!o.boost;
+  window.__mhBeatQuestAllChapters = true; window.__mhBeatQuestPolish = o.mode; window.__mhBattleFxBoostPreview = !!o.boost; if (o.trial) localStorage.setItem('mh_battle_fx_boost_trial_v1', 'new');
 };
 (async () => {
   const srv = http.createServer((q, r) => { const u0 = decodeURIComponent(q.url.split('?')[0]), f = path.join(FX && u0.startsWith('/tools/battle/fx-boost/') ? FXDIR : ROOT, u0); if (!(f.startsWith(ROOT) || (FXDIR && f.startsWith(FXDIR))) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'Content-Type': MIME[path.extname(f).toLowerCase()] || 'application/octet-stream' }); fs.createReadStream(f).pipe(r); }).listen(PORT);
@@ -36,7 +36,7 @@ const INIT = (o) => {
     page.on('pageerror', (e) => errs.push(String(e).slice(0, 300)));
     await page.route(/supabase\.co/, (r) => r.fulfill({ status: 200, contentType: 'application/json', body: '[]' }));
     if (opt('--swap', '')) { const [a, b] = opt('--swap', '').split('='); await page.route(new RegExp(`${a}\\.(jpg|webp)`), (r) => r.fulfill({ status: 200, contentType: b.endsWith('webp') ? 'image/webp' : 'image/jpeg', body: fs.readFileSync(b) })); } // 新しい背景を、本体に入れずに仮にはめる
-    await page.addInitScript(INIT, { mode: OLD ? 'off' : MODE, boost: A.includes('--boost') });
+    await page.addInitScript(INIT, { mode: OLD ? 'off' : MODE, boost: A.includes('--boost'), trial: A.includes('--trial') });
     if (opt('--hour', '')) await page.addInitScript((h) => { const f = Date.now, off = (h - (Math.floor(f() / 36e5) + 9) % 24) * 36e5; Date.now = () => f() + off; }, Number(opt('--hour', ''))); // 時刻で画面を染める仕組み(TimeOfDayTint)を、決めた時刻で撮る
     const txt = (p) => page.evaluate((s) => { const rx = new RegExp(s); const x = [...document.querySelectorAll('button')].find((b) => b.offsetParent && rx.test((b.innerText || '').replace(/\s+/g, ' ').trim())); if (!x) return false; x.click(); return true; }, p);
     await page.goto(`http://localhost:${PORT}/monster-hero/index.html`, { waitUntil: 'load', timeout: 90000 });
@@ -131,6 +131,10 @@ const INIT = (o) => {
       await page.waitForFunction(() => !document.querySelector('[data-beat-quest-scene],[data-beat-quest-total]'), null, { timeout: 9000 }).catch(() => {});
       if (A.includes('--ko') && w === 'ally') { await at('6-ko', OLD ? 3000 : 1950); }
       who.push(`${Date.now() - t0}ms`); await page.waitForTimeout(250);
+    }
+    if (A.includes('--trial')) { // 端末で前と新を比べる札: 押して、8回くり返して、数が出るまで
+      const t0 = Date.now(), log0 = await page.evaluate(() => JSON.stringify(BEAT_QUEST_STORE.get().battle)); await shot('8-trial-before'); await page.click('[data-bq-fx-loop]'); await page.waitForTimeout(500); await page.waitForSelector('[data-bq-fx-trial]', { timeout: 60000 }); await page.waitForTimeout(300); await shot('8-trial-after');
+      console.log('比べ', Date.now() - t0, 'ms', await page.evaluate(() => document.querySelector('[data-bq-fx-trial]').innerText.replace(/\n/g, ' / ')), '戦いの中身は同じ', log0 === await page.evaluate(() => JSON.stringify(BEAT_QUEST_STORE.get().battle)));
     }
     if (A.includes('--after')) { await page.waitForTimeout(VIDEO ? 3600 : 1500); if (!VIDEO) for (let k = 0; k < 4; k++) { await page.screenshot({ path: path.join(OUT, `7-after${k}-${sz}-${TAG}.png`) }); await page.waitForTimeout(500); } }
     if (FX) console.log('用意(ms)', JSON.stringify(await page.evaluate(() => window.__bqPrep)));
