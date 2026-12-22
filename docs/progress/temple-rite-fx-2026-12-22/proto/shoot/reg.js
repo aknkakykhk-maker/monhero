@@ -6,7 +6,7 @@ const s=await openSession({playwright:{chromium},pageUrl:`http://localhost:${por
 try{await prepareVeteran(s);await p.addInitScript(()=>{localStorage.setItem('mh_home_refresh_preview_proto','1');localStorage.setItem('mh_masu_mons','[]');});await s.boot();await s.backHome();await s.dismissOverlays(10);
 console.log('負け画面',await SC.find(x=>x.id==='battle-champion').go(s));await p.screenshot({path:out+'-0.png'});
 const go=(re)=>p.evaluate(x=>{const b=[...document.querySelectorAll('button')].find(e=>new RegExp(x).test(e.innerText));if(b)b.click();return !!b;},re.source);
-console.log('開く',await go(/マスモンとして登録する/));await p.waitForTimeout(600);await p.screenshot({path:out+'-1.png'});
+for(let i=0;i<12;i++){if(await p.evaluate(()=>[...document.querySelectorAll('button')].some(e=>/マスモンとして登録する/.test(e.innerText))))break;await go(/^\s*(次へ|閉じる|とばす|スキップ)/);await p.waitForTimeout(900);}console.log('開く',await go(/マスモンとして登録する/));await p.waitForTimeout(600);await p.screenshot({path:out+'-1.png'});
 const n=()=>p.evaluate(()=>JSON.parse(localStorage.getItem('mh_masu_mons')||'[]').length);const a=await n();
 await p.evaluate(()=>{const b=document.querySelector('[data-masu-register-go]');b.click();b.click();b.click();});await p.waitForTimeout(500);console.log('登録',a,'→',await n(),'(3回続けて押した)');await p.waitForTimeout(7000);await p.screenshot({path:out+'-2.png'});
 console.log('戻る',await go(/^結果へ戻る$/));await p.waitForTimeout(500);await p.screenshot({path:out+'-3.png'});console.log('登録済みの1行',await p.evaluate(()=>/登録しました/.test(document.body.innerText)),'演出が残る',await p.evaluate(()=>!!document.querySelector('.mh-rite')));
