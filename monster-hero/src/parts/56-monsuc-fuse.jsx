@@ -317,9 +317,9 @@ function MonsucFuseShow({ a, b, child, childName, onDone }) {
       <div className="mf-head"><small>合体</small><span style={{ display: 'block', whiteSpace: 'nowrap' }}>{st >= 3 ? `${childName}が生まれた!` : st >= 1 ? '2体の力が円盤石に集まっていく…' : '2体が1つになっていく…'}</span></div>
       
       <div className="mf-stage">
-        <img className="mf-mon a" src={monsucFuseImg(a)} alt=""/><img className="mf-mon b" src={monsucFuseImg(b)} alt=""/>
+        <img className="mf-mon a" src={monsucFuseImg(a)} style={monsterArtStyle(monsucFuseImg(a))} alt=""/><img className="mf-mon b" src={monsucFuseImg(b)} style={monsterArtStyle(monsucFuseImg(b))} alt=""/>
         {st === 1 || st === 2 ? <span className="mf-stone" aria-hidden="true"><img src={stone} alt=""/><i/></span> : null}
-        {st >= 3 ? <img className="mf-child" src={monsucFuseImg(child)} alt=""/> : null}
+        {st >= 3 ? <img className="mf-child" src={monsucFuseImg(child)} style={monsterArtStyle(monsucFuseImg(child))} alt=""/> : null}
       </div>
       {st === 2 ? <span className="mf-flash" aria-hidden="true"/> : null}{/* 光は画面ぜんぶに(窓-09: 場の帯だけが白くなっていた) */}
       {st >= 3 ? <button type="button" className="mf-next" onClick={(e) => { e.stopPropagation(); onDone(); }} data-monsuc-fuse-show-next>次へ ▶</button>

@@ -388,6 +388,7 @@ description: 見た目の決まり — the game-wide look-and-feel rules for モ
 | 19 | ボタンは板(面・ふち・下のべた影)で、押すと沈む。光るボタン・斜めのグラデーションの丸いボタンが無い | 「✨ キラキラ声援 ON」「🧱 積み木パズルをする」 |
 | 20 | 切り替えは形で分かる(判子・ランプ・表返る・へこむ)。「ON/OFF」の字が無い。小ボタンは絵か記号 + 最小の字 | 「ON」と書いた黄のボタン・「💬▲」 |
 | 21 | ボタン・タブに絵文字を入れない(`node tools/ui/ui-emoji-label-check.js`。元から有る物の表は `docs/progress/ui-emoji-labels-2026-12-05/README.md`) | 下のタブ「🏡 家へ」が絵文字ぶん字が詰まる |
+| 22 | 横に回せる画面(モンヒロビート)は、縦・横・ボタンで回した横 の3つで確かめる(`node tools/mode/rhythm-rotated-screens-check.js`) | 回した時だけ下まで送れない・閉じるが画面の外 |
 
 撮る道具(止め絵は `SHOT_DIR=<フォルダ>` などで出す。使い方は各道具の先頭):
 

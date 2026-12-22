@@ -83,6 +83,8 @@ const seed = () => {
     const el = document.querySelector('[data-quick-run-progress]');
     return el ? (el.innerText || '').replace(/\s+/g, ' ').trim() : '';
   });
+  // 画面の切り替わりは、混んだ台では決まった秒数で終わらない。出る物を待ってから読む(出なければ、その後の確認が NG になる)
+  const waitFor = (fn) => page.waitForFunction(fn, null, { timeout: 30000 }).catch(() => {});
   const openRhythm = async () => {
     await page.evaluate(() => document.querySelector('[data-quick-to-rhythm]')?.click());
     // モンヒロビートは入るとまずモードえらび(2026-10-03)。出ていたらソロライブを押して曲えらびへ
@@ -161,6 +163,7 @@ const seed = () => {
 
     // ---- ② 帯が出て、進む ----
     await openRhythm();
+    await waitFor(() => (document.querySelector('[data-quick-run-progress]')?.innerText || '').trim().length > 0);
     check('モンビーに周回の帯が出る', (await bandText()).length > 0, await bandText());
     const before = await bandText();
     await page.waitForTimeout(WATCH_MS);
@@ -182,6 +185,7 @@ const seed = () => {
     // ---- ④ バトルへ戻れる ----
     await page.evaluate(() => document.querySelector('[data-quick-run-progress-back]')?.click());
     await page.waitForTimeout(1500);
+    await waitFor(() => !document.querySelector('[data-quick-run-progress-detail]') && !!document.querySelector('button[aria-label^="AUTO"]'));
     check('詳細からバトルへ戻れる', await page.evaluate(() => !!document.querySelector('button[aria-label^="AUTO"]')));
     // ★戻ったときに∞周回が切れていないこと
     //   (2026-09-07・ユーザー報告「バトルへで戻るとオートが切れる」)
@@ -195,8 +199,10 @@ const seed = () => {
     // 曲えらびの「←」はモードえらびへ戻るだけ(2026-10-03)。その左上のボタンが以前の曲えらびの戻ると同じ役目
     await page.evaluate(() => document.querySelector('[data-rhythm-song-select-back]')?.click());
     await page.waitForTimeout(800);
+    await waitFor(() => !!document.querySelector('[data-rhythm-back]'));
     await page.evaluate(() => document.querySelector('[data-rhythm-back]')?.click());
     await page.waitForTimeout(1200);
+    await waitFor(() => !!document.querySelector('button[aria-label^="AUTO"]'));
     await page.evaluate(() => document.querySelector('button[aria-label^="AUTO"]')?.click());
     await page.waitForTimeout(1200);
     check('∞周回を切れる', (await autoLabel()) !== 'AUTO ∞', await autoLabel());
