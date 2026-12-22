@@ -29,7 +29,7 @@
 | 質感 | 両端の深い色・真ん中の濃い色・奥の光の帯・細い白いふち・中央のひし形・床への色のにじみは、月蝕の板と同じ。長押しとスライドの帯、モンスターノーツは月蝕のまま | 同上 |
 | 判定の字 | 字の光の靄だけをノーツの奥に描く。手前にあると、字の下を通る地上の板が薄く見える | `RHYTHM_STAGE_HUD.draw` の `haloBack`(`30-rhythm-stage-canvas.jsx`) |
 
-- 入口は `rhythmPlayView({settings, hasSky, dynamic})` の1つだけ。演奏・鑑賞・観戦は、設定を直に見ずにここを通す。`dynamic: true`(傾く段)では、道が動き、手がかりもそのまま付く
+- 入口は `rhythmPlayView({settings, hasSky})` の1つだけ。演奏・鑑賞・観戦は、設定を直に見ずにここを通す。SINGULARITY では専用の視点(`singularCam`)が道を動かし、手がかりはそのまま付く。床の影(`data-clear-floor`)は、道と同じ箱の中で同じ変形になる
 - 空中ノーツの無い譜面では、1画素も変わらない
 
 ## 測った数字
@@ -71,7 +71,7 @@ DEINOS PHAINEIN HELL・同じ瞬間・同じ叩き方。ノーツの位置のず
 
 ## 公開のときにやること(SINGULARITY と同時)
 
-1. `RHYTHM_CLEAR_VIEW_RELEASE` を `true` にする(`tools/mode/song-files/common.txt`)。傾く段は `rhythmPlayView` に `dynamic: true` を渡す
+1. `RHYTHM_CLEAR_VIEW_RELEASE` を `true` にする(`tools/mode/song-files/common.txt`)
 2. デバッグ設定の「見やすい視点」の行を消す(`81-debug-trials.jsx`)。キー `mh_rhythm_easy_view_proto_v1` は残し、読まないだけにする
 3. 設定の「描画方式」が「月蝕」と「クラシック」の2つになり、「視点演出」が消えることを見る。消えるのは `RHYTHM_CLEAR_VIEW_RELEASE` と `RELEASE_FLAGS.rhythmSingularity`(SINGULARITY の公開の印。その段の枝が持って入る。まだ無い間は切と同じ)が**両方とも** `true` の時だけ。見やすい視点だけ先に出した時や、デバッグの切り替えで試している端末では、設定はそのまま残る(`rhythmLaneStyleTrimmed`)。保存してある値は書き換えない
 4. ヘルプの「描画方式を選ぶ」「月蝕の道と手元の光」「月蝕の視点演出」を書き直す(「月蝕（固定）」と視点演出の説明を外す)

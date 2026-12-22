@@ -14795,11 +14795,10 @@ const rhythmClearViewActive=()=>{
 };
 // この演奏(鑑賞・観戦も)をどの視点で描くか。演奏画面と観戦は、設定を直に見ずにここを通す。
 //   tilt … 道が左右へ傾く / view … 道を見る高さと向きが動く / clear … 見やすい視点の手がかり(重なりと形)を付ける
-//   dynamic … 道が動く段(HELL の上)で遊んでいるとき。手がかりはそのままで、道だけが動く
-const rhythmPlayView=({settings,hasSky=false,dynamic=false}={})=>{
+// 道が大きく動く段(SINGULARITY)は、専用の視点(data/rhythm-singularity.js)が道を動かす。使うのは clear だけで、手がかりはそのまま付く
+const rhythmPlayView=({settings,hasSky=false}={})=>{
   if(!hasSky||!rhythmEclipseOn(settings))return {tilt:false,view:false,clear:false};
   const clear=rhythmClearViewActive();
-  if(dynamic)return {tilt:true,view:true,clear};
   return {tilt:!clear&&rhythmEclipseCanMove(settings),view:!clear&&rhythmEclipseViewOn(settings),clear};
 };
 // 白い芯の始点・終点と同じ時刻に、板と指元の光も切り替える。帯の境界は通常の±45msのまま。
