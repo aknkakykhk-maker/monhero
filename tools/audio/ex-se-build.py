@@ -667,9 +667,90 @@ def p_ao(t):     # レアキラ: 砕けて飛び出す → 820 着地 → 900 �
 pk('alt-open', -16, 4.4, p_ao, 2.0, .5)
 pk('result', -23, 1.4, lambda t: (t.add(5, o(CA + 'card-fan-2.ogg'), -9, .15), stone(t, 60, -11, 2), [gl(t, 60 + i * 80, n, -8, -.3 + i * .2) for i, n in enumerate((0, 5, 9, 12))]), 1.1, .5)
 
+# ---- MFバトルカードのパック・作り直し(2026-12-22 社長「音がちゃちい」)。a = 太鼓と管で重厚 / b = 鐘とハープで華やか ----
+# 前の物が安く聞こえた訳: 紙の録音だけで低音が無い・鐘の音の高さが和音になっていない・レア度の差が小さい。
+# どれも ニ長調(D)にそろえる。音の高さの分かる録音(はじいた弦・鋼の太鼓・管。CC0 の 85 Short Music Jingles)を1音だけ切り出して和音にする
+CA = '54-casino-sound-effects-cards-dice-chips/'; JG = '85-short-music-jingles/jingles_'
+def harp(n): return o(JG + 'PIZZA07.ogg', ('tape', n - .10), ('fade', [0, .15]), at=.688, head=False)              # n = 真ん中のレ(D4)からの半音
+def steel(n): return o(JG + 'STEEL07.ogg', ('tape', n - .25), ('fade', [0, .3]), at=.688, head=False)
+def brass(n, sec=1.0):                                                                                         # 管: 少しずつ高さのちがう3本を重ねて、大ぜいで吹いた厚みにする
+    y = None
+    for d in (-.09, 0, .08):
+        x = o(JG + 'SAX07.ogg', ('pitch', n + d - .01), ('stretch', max(1, sec)), ('lp', 5200), ('fade', [.012, .35]), at=.74, head=False); y = x if y is None else L.mix(y, x, abs(d) * .12, -1)
+    return y
+def bell(n, sec=2.2):                                                                                          # 鐘(チューブベル): 倍音が割り切れる鐘。録音の鐘は音の高さが濁るので式で作る
+    f = 293.66 * 2 ** (n / 12); T = np.arange(int(sec * SR)) / SR; y = np.zeros((len(T), 2))
+    for r, a, d in ((.5, .35, 1.6), (1, 1, 1.5), (2, .6, 1.0), (3, .32, .6), (4.2, .2, .35), (5.4, .13, .22), (6.8, .08, .12)):
+        for c in range(2): y[:, c] += a * np.sin(2 * np.pi * f * r * (1 + (.0007 if c else -.0007)) * T + c * .4) * np.exp(-T / d * 2.2)
+    k = int(.003 * SR); y[:k] *= np.linspace(0, 1, k)[:, None]; return y.astype(np.float32)
+def sub(f0=78, f1=36.7, sec=.7, g=5):                                                                          # 腹に来る低音(最後はレ)。倍音を足して小さいスピーカーでも聞こえるように
+    T = np.arange(int(sec * SR)) / SR; f = f1 + (f0 - f1) * np.exp(-T * 14); y = np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-T / sec * 3.2); y = np.tanh(y * g) / np.tanh(g) * np.exp(-T / sec * 2)
+    y = np.repeat(y[:, None], 2, 1).astype(np.float32); return y * .30 + L.ff_filter(y, 'highpass=f=170,highpass=f=170,lowpass=f=1400') * 2.6   # 深い所を減らし、上の倍音を前へ
+def drum(big=0): return o(JG + ('HIT15.ogg' if big else 'HIT11.ogg'), ('tape', -2 - big * 2), ('lp', 5000))
+def drone(sec, n=-24, up=0):                                                                                   # 期待の高まる低いうなり
+    x = brass(n, sec * 1.1)[:int(sec * SR)].copy(); g = np.linspace(.25, 1, len(x)) ** 1.6; x *= g[:, None]; return L.fade(x, .1, .03)
+def boom(t, ms, p, v, big=0):
+    t.hit(ms, p - 4, 0, .25); t.add(ms, sub(sec=.7 + big * .5), -8 + p); t.add(ms, drum(big), (-7 if v == 'a' else -11) + p, .3)
+def chord(t, ms, ns, db, v, step=0, sec=1.2):
+    for i, n in enumerate(ns):
+        pan = -.45 + .9 * i / max(1, len(ns) - 1)
+        if v == 'a': t.add(ms + i * step, brass(n - 12, sec), db + 1, .45, pan * .6); t.add(ms + i * step, brass(n, sec), db - 5, .45, -pan * .6); t.add(ms + i * step, bell(n, 1.8), db - 9, .5, pan)
+        else: t.add(ms + i * step, bell(n), db, .55, pan); t.add(ms + i * step, harp(n), db + 1, .5, -pan); t.add(ms + i * step, steel(n), db - 4, .5, -pan)
+def gliss(t, ms, ns, step, db):
+    for i, n in enumerate(ns): t.add(ms + i * step, harp(n), db + 3 + i * .25, .5, -.6 + 1.2 * i / max(1, len(ns) - 1)); (i % 2 == 0) and t.add(ms + i * step, steel(n), db - 7, .5)
+D2 = (0, 4, 7, 12, 16, 19, 24)
+def q_rustle(t, v): t.add(3, o(CA + 'cards-pack-take-out-1.ogg', ('tape', -3), ('lp', 6000), ('fade', [.005, .25]), dur=.55), -7, .12); t.add(5, sub(95, 55, .28, 4), -13, .1); t.add(40, harp(-5), -13, .4)
+def q_hold(t, v):       # 良いカードがある袋を持っている間: 低いうなりが寄せて返し、光る(1.8秒でひと回り。くり返して鳴らせる)
+    for c in range(2): t.add(c * 900, sub(60, 49, .5, 4), -10 - c, .15); t.add(c * 900 + 170, sub(60, 49, .4, 4), -14 - c, .15)
+    T = np.arange(int(1.8 * SR)) / SR; x = np.concatenate([brass(-12, 2.2)] * 2)[:len(T)] * (.35 + .65 * np.sin(np.pi * T / 1.8) ** 2)[:, None]; t.add(0, x.astype(np.float32), -13, .2)
+    for i, n in enumerate((12, 16, 19, 24, 19, 16)): t.add(120 + i * 260, (harp if v == 'a' else bell)(n), -17, .5, .5 * (-1) ** i)
+def q_cut(t, v): t.add(3, o(CA + 'cards-pack-open-1.ogg', ('tape', -2), ('fade', [0, .2]), dur=.65), -4, .2); t.add(3, sub(110, 60, .3), -10, .1); t.add(0, drone(.72, -12), -10, .15); t.swell(730, 'raid-charge', -11, ('tape', 1), sec=.6)
+def q_open(t, v):
+    boom(t, 5, -1, v); t.add(5, o(CA + 'cards-pack-take-out-2.ogg', ('tape', -2), ('fade', [0, .1]), dur=.4), -11, .2); wind(t, 0, -9, -2, 0, .3, 'qubodup-megaswosh2.wav')
+    t.add(330, o(CA + 'card-fan-1.ogg', ('tape', -2)), -11, .2); t.add(330, sub(100, 73, .3, 4), -10, .2); gliss(t, 330, (0, 4, 7, 12, 16), 48, -9)
+def q_shine(t, v):      # 切れて光が上がる(180ms): ここから良いカードと分かる
+    t.swell(172, 'ms-magic-l', -11, ('tape', 2), sec=.16); t.cut(180, .3); boom(t, 180, 1, v); chord(t, 180, (0, 7, 12, 16), -7, v, 0, 1.3); gliss(t, 200, D2, 45, -10); spark(t, 220, -13, 2)
+def q_deal(t, v): [(t.add(5 + i * 48, o(CA + 'card-slide-%d.ogg' % (i + 1), ('tape', -3), ('fade', [0, .05]), dur=.25), -11, .12, -.4 + i * .1), t.add(5 + i * 48, sub(120, 80, .12, 4), -15, .1), t.add(5 + i * 48, harp((0, 2, 4, 7, 9, 12, 14, 16)[i]), -14, .3, -.4 + i * .1)) for i in range(8)]
+def q_flip(t, v): t.add(5, o(CA + 'card-place-1.ogg', ('tape', -2)), -6, .12); t.add(5, sub(130, 73, .2, 4), -12, .1); t.add(12, harp(0), -7, .4); t.add(45, harp(7), -8, .4); t.add(45, steel(12), -15, .5)
+def q_kc(t, v):
+    t.add(5, o(CA + 'card-shove-1.ogg', ('tape', -4)), -11, .2); t.add(5, sub(90, 55, .4), -12, .1); t.add(60, drone(1.18, -12), -9, .2)
+    for ms, n, p in ((340, 0, -4), (700, 4, -2)): t.cut(ms, .6); boom(t, ms, p, v); chord(t, ms, (n, n + 12), -10, v, 0, .5)
+    t.swell(985, 'raid-charge', -9, ('tape', 3), sec=.28); crack(t, 1010, 3); t.add(1010, sub(), -6); t.swell(1240, 'ms-big-rise', -10, ('tape', 4), sec=.2)
+def q_ko(t, v):
+    boom(t, 5, 5, v); t.add(5, o('glass-break/glass_breaking.wav', ('tape', -3), ('fade', [0, .4])), -11, .4); t.add(5, o(IM + '7.ogg', ('tape', -5)), -8, .3); t.add(8, o('cave-in/cave_in_-_starninjas.ogg', ('tape', -3), ('fade', [0, .5]), at=.4, dur=.8), -9, .3); gliss(t, 110, D2, 60, -9); wind(t, 380, -10, 1)
+    t.cut(620, .3); boom(t, 620, 3, v); chord(t, 620, (0, 4, 7, 12), -5, v, 0, 1.6)
+    if v == 'b': gliss(t, 700, (12, 16, 19, 24, 28), 70, -10)
+    spark(t, 660, -13, 2)
+def q_ac(t, v):         # レアキラの溜め: 重い地鳴り → ひび3回(高く大きく)→ 一瞬の無音 → めくれる
+    t.add(5, o(CA + 'card-shove-2.ogg', ('tape', -5)), -12, .2); t.add(0, sub(80, 41, .7), -7, .1)
+    for i in range(5): t.add(120 + i * 430, s('raid-boom-big', ('tape', -5 + i * .5), ('lp', 900), ('fade', [.15, .4]), dur=.8), -11 + i, .15)                       # 地鳴り
+    t.add(100, drone(2.08, -24), -11, .2); t.add(500, drone(1.68, -12), -9, .2); t.add(1330, drone(.85, -5), -9, .2)
+    for i, ms in enumerate((760, 1330, 1900)):
+        crack(t, ms, 1 + i * 2, i * 2 - 3, .4 * (-1) ** i); t.add(ms, sub(90, 41 + i * 4, .6), -7 + i * 1.5, .1); t.add(ms, drum(1), -9 + i * 2 - (3 if v == 'b' else 0), .3)
+        chord(t, ms + 10, ((0, 7), (4, 11), (7, 14))[i], -12 + i * 1.5, v, 0, .6)
+    for i, ms in enumerate((1000, 1180, 1500, 1640, 1770, 2000, 2080, 2140)): t.add(ms, sub(75, 45, .22), -14 + i, .1); v == 'a' and t.add(ms, drum(0), -17 + i, .2)
+    t.swell(2175, 'raid-charge', -6, ('tape', 2), sec=.5); t.swell(2175, 'ms-big-rise', -8, ('tape', 4), sec=.45); t.cut(2215, .001, 2700)
+def q_ao(t, v):
+    boom(t, 5, 9, v, 1); t.add(5, sub(95, 36.7, 1.1, 3), -2, .1); t.add(5, s('raid-boom', ('tape', -2)), -3, .2); t.add(5, o('mechanical-explosion/mechanical_explosion.ogg', ('tape', -4)), -5, .3); t.add(5, s('ms-big-boom', ('tape', -3)), -4, .3); t.add(8, o('cave-in/cave_in_-_starninjas.ogg', ('tape', -4), ('fade', [0, .6]), at=.4, dur=1.2), -6, .3); t.add(12, o('glass-break/glass_breaking.wav', ('tape', -5), ('fade', [0, .5])), -9, .5)
+    gliss(t, 160, D2 + (28, 31), 62, -9); t.swell(800, 'ms-magic-l', -11, ('tape', 1), sec=.3)
+    t.cut(820, .15); boom(t, 820, 7, v, 1)
+    if v == 'a':        # 管と太鼓: タ・タ・ターン
+        chord(t, 820, (0, 4, 7), -11, v, 0, .5); t.cut(1080, .6); boom(t, 1080, -2, v); chord(t, 1080, (5, 9, 12), -12, v, 0, .45); t.cut(1330, .5); boom(t, 1330, 4, v, 1); chord(t, 1330, (0, 7, 12, 16, 19), -10, v, 0, 2.6); gliss(t, 1400, (12, 16, 19, 24, 28), 80, -13)
+    else:               # 鐘が開いて、ハープが何度も上がる
+        chord(t, 820, (0, 4, 7, 12, 16), -4, v, 0); gliss(t, 960, D2, 55, -9); chord(t, 1420, (5, 9, 12, 17), -7, v); gliss(t, 1500, (5, 9, 12, 17, 21, 24), 55, -10); t.cut(2000, .6); boom(t, 2000, 0, v); chord(t, 2000, (0, 7, 12, 16, 19, 24), -4, v, 35); t.add(2000, brass(-12, 2.0), -12, .4)
+    spark(t, 900, -13, 2); t.add(830, s('raid-gong', ('tape', -3)), -14, .5)
+def q_result(t, v): boom(t, 5, -4, v); t.add(5, o(CA + 'card-fan-2.ogg', ('tape', -2)), -13, .15); chord(t, 60, (0, 7, 12), -8, v, 60, .9); gliss(t, 260, (16, 19, 24), 70, -12)
+PK2 = dict(rustle=(-27, .6, q_rustle, .4), hold=(-25, 1.9, q_hold, .3), cut=(-22, .85, q_cut, .3), open=(-20, 1.1, q_open, .7), shine=(-18, 2.0, q_shine, 1.4), deal=(-25, .8, q_deal, .4), flip=(-24, .45, q_flip, .3),
+           **{'kira-charge': (-17.5, 1.4, q_kc, .6), 'kira-open': (-16.5, 3.0, q_ko, 1.8), 'alt-charge': (-15.5, 2.4, q_ac, .7), 'alt-open': (-13.8, 5.2, q_ao, 2.4), 'result': (-21, 1.7, q_result, 1.1)})
+for _n, (_db, _sec, _fn, _r) in PK2.items():
+    for _v in 'ab':
+        _k = 'pk%s-%s' % (_v, _n); KITDB[_k] = _db
+        ALL['bt2:' + _k] = KIT[_k] = (lambda sec=_sec, fn=_fn, v=_v, r=_r: (lambda t: (fn(t, v), L.fade(t.out(r, .45, 6500), .001, min(.4, sec * .25)))[1])(Track(sec)))
+
 if __name__ == '__main__':
     out = sys.argv[1]; only = sys.argv[sys.argv.index('--only') + 1].split(',') if '--only' in sys.argv else list(ALL)
-    if only == ['bt2']: only = [k for k in ALL if k.startswith('bt2:') and not k.startswith(('bt2:ui-', 'bt2:rw-', 'bt2:pk-'))]
+    if only == ['bt2']: only = [k for k in ALL if k.startswith('bt2:') and not k.startswith(('bt2:ui-', 'bt2:rw-', 'bt2:pk-', 'bt2:pka-', 'bt2:pkb-'))]
+    if only == ['pk2']: only = [k for k in ALL if k.startswith(('bt2:pka-', 'bt2:pkb-'))]
     if only == ['pk']: only = [k for k in ALL if k.startswith('bt2:pk-')]
     if only == ['rw']: only = [k for k in ALL if k.startswith('bt2:rw-')]
     if only == ['ui']: only = [k for k in ALL if k.startswith('bt2:ui-')]
@@ -677,7 +758,7 @@ if __name__ == '__main__':
     os.makedirs(out, exist_ok=True)
     for k in only:  # 短い音の大きさは、0.8秒ぶん(後ろは無音)として測る
         x = ALL[k](); I, TP = L.measure(np.concatenate([x, np.zeros((max(0, int(.8 * SR) - len(x)), 2), np.float32)])); x = soft(x * 10 ** ((-13.2 - I) / 20), .74, .45) if k == 'boss:apocalypse' else soft(x * 10 ** ((KITDB.get(k[4:], -15.7) - I) / 20)); I2, TP2 = L.measure(np.concatenate([x, np.zeros((max(0, int(.8 * SR) - len(x)), 2), np.float32)]))
-        p = os.path.join(out, ('se-boss-%s.mp3' % k[5:]) if k.startswith('boss:') else 'se-%s.mp3' % k[4:] if k.startswith(('bt2:ui-', 'bt2:rw-', 'bt2:pk-')) else 'se-bt2-%s.mp3' % k[4:] if k.startswith('bt2:') else 'se-ex-%s.mp3' % k)
+        p = os.path.join(out, ('se-boss-%s.mp3' % k[5:]) if k.startswith('boss:') else 'se-%s.mp3' % k[4:] if k.startswith(('bt2:ui-', 'bt2:rw-', 'bt2:pk-', 'bt2:pka-', 'bt2:pkb-')) else 'se-bt2-%s.mp3' % k[4:] if k.startswith('bt2:') else 'se-ex-%s.mp3' % k)
         subprocess.run(['ffmpeg', '-v', 'error', '-y', *L.PCM, '-i', '-', '-map_metadata', '-1', '-c:a', 'libmp3lame', '-b:a', '192k', p], input=x.astype(np.float32).tobytes(), check=True)
         print('%-8s %.2f秒 %.1f LUFS 最大 %.1f dBTP %dKB' % (k, len(x) / SR, I2, TP2, os.path.getsize(p) // 1024))
     print('使った CC0 の録音:'); [print(' ', u) for u in sorted(USED)]
