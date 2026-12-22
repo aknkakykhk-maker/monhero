@@ -468,7 +468,7 @@ const RHYTHM_DUNGEON_GEAR_BASES = Object.freeze([
   Object.freeze({ id: 'pixie_feather', slot: 'chest', rarity: 'U', name: 'ピクシーの羽飾り', art: { src: 'images/monster-icons/face/pixie.png' }, fx: { chainHeal: 10 }, desc: 'CHAIN SLIDE をなぞり切るとライフ +10' }),
   Object.freeze({ id: 'mia_score', slot: 'charm', rarity: 'U', name: 'ミーアの歌譜', art: { src: 'images/monster-icons/face/mia.png' }, fx: { marvHeal: 15 }, desc: '越えたとき MARVELOUS 20回ごとにライフ +15' }),
   Object.freeze({ id: 'golem_plate', slot: 'chest', rarity: 'R', name: '番人の石の胸当て', art: { src: 'images/monster-icons/face/golem.png' }, fx: { shield: 1 }, desc: 'MISS を1回 GOOD に(階ごと)' }),
-  Object.freeze({ id: 'zan_guard', slot: 'arm', rarity: 'R', name: '二刀の鍔', art: { src: 'images/monster-icons/face/zan.png' }, fx: { zanBoss: 1 }, desc: 'ボスの階を FULL COMBO で越えると強化をもう1つ' }),
+  Object.freeze({ id: 'zan_guard', slot: 'arm', rarity: 'R', name: '二刀の鍔', art: { src: 'images/monster-icons/face/zan.png' }, fx: { zanBoss: 1 }, desc: '無限回廊で、ボスの階を FULL COMBO で越えると強化をもう1つ' }),
   Object.freeze({ id: 'monol_mirror', slot: 'charm', rarity: 'L', name: '黒い鏡', art: { src: 'images/monster-icons/monol.png' }, fx: { reflect: 1 }, desc: '呪いを1つ跳ね返す(ほうびは残る)' }),
   Object.freeze({ id: 'guard_crown', slot: 'chest', rarity: 'L', name: '欠けた番人の冠', art: { src: 'images/monster-icons/face/golem.png' }, fx: { crown: 1 }, desc: 'ボスの階の点数 ×1.5・減りも +25%', only: 'boss10' }),
   Object.freeze({ id: 'green_shard', slot: 'charm', rarity: 'L', name: '緑の影のかけら', art: { src: 'images/monster-icons/face/plant.png' }, fx: { extraDoor: 1 }, desc: '分かれ道の扉が1つ増える', only: 'deep50' }),
@@ -693,7 +693,17 @@ const rhythmDungeonSalvage = (gear, loadout, uid) => {
   if (!it || it.lock || Object.values(loadout || {}).includes(uid)) return g;
   return { items: g.items.filter((x) => x.uid !== uid), shards: Math.min(RHYTHM_DUNGEON_SHARD_MAX, g.shards + RHYTHM_DUNGEON_SHARD_GAIN[it.rarity]) };
 };
-const rhythmDungeonForgeCost = (it) => (it && it.plus < RHYTHM_DUNGEON_PLUS_MAX ? RHYTHM_DUNGEON_FORGE_COST[it.rarity] * (it.plus + 1) : 0);
+// 鍛えると上がる効果(rhythmDungeonGearStats の「+10%/段」と同じ5つ)。これを持たない装備は、鍛えても何も変わらないので鍛えられない(2026-12-22 総点検88番)
+const RHYTHM_DUNGEON_FORGE_LABELS = Object.freeze({ life: (v) => `最大ライフ +${v}`, drop: (v) => `落とし物 +${v}%`, claw: (v) => `点数 +${v}%`, marvHeal: (v) => `ライフ +${v}`, chainHeal: (v) => `ライフ +${v}` });
+const rhythmDungeonCanForge = (it) => { const b = it && RHYTHM_DUNGEON_GEAR_BY_ID[it.base]; return !!b && Object.keys(b.fx).some((k) => RHYTHM_DUNGEON_FORGE_LABELS[k]); };
+// 鍛えた装備の、いまの効果の1行(鍛えていない・鍛えられない物は空)
+const rhythmDungeonForgedText = (it) => {
+  const b = it && RHYTHM_DUNGEON_GEAR_BY_ID[it.base]; const plus = Math.max(0, Math.min(RHYTHM_DUNGEON_PLUS_MAX, Number(it && it.plus) || 0));
+  if (!b || !plus) return '';
+  const now = Object.entries(b.fx).filter(([k]) => RHYTHM_DUNGEON_FORGE_LABELS[k]).map(([k, v]) => RHYTHM_DUNGEON_FORGE_LABELS[k](Math.round(v * (1 + 0.1 * plus))));
+  return now.length ? `鍛えて いまは ${now.join('・')}` : '';
+};
+const rhythmDungeonForgeCost = (it) => (rhythmDungeonCanForge(it) && it.plus < RHYTHM_DUNGEON_PLUS_MAX ? RHYTHM_DUNGEON_FORGE_COST[it.rarity] * (it.plus + 1) : 0);
 // 鍛える(+1。決まった効果の数字が +10%/段)
 const rhythmDungeonForge = (gear, uid) => {
   const g = rhythmDungeonNormalizeGear(gear);
