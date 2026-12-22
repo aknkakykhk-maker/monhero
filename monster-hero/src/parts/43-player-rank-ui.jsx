@@ -497,7 +497,7 @@ function PlayerRankBoard({ kind = 'beat', fetchTop, fetchMine, renderIcon = null
   if (board.status === 'closed') return <p data-player-rank-board="closed" className="px-3 py-6 text-center text-xs font-black text-slate-400" style={JA_WRAP_STYLE}>{jaWrap(`${label}のランキングは準備中です。`)}</p>;
   if (board.status === 'error') return (
     <div data-player-rank-board="error" className="px-3 py-6 text-center text-xs font-black text-rose-300" style={JA_WRAP_STYLE}>
-      <p>{jaWrap('ランキングを読み込めませんでした。電波のよいところで、もう1度読み込んでください。')}</p>
+      <p>{jaWrap('ランキングを読み込めませんでした。電波のよいところで試してください。')}</p>
       <div className="mhgx mt-3">{ensureGearPlateCss()}<PlateButton data-player-rank-retry onClick={() => setRetry((n) => n + 1)}>もう1度読み込む</PlateButton></div>
     </div>
   );

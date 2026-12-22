@@ -822,6 +822,8 @@ const RHYTHM_DUNGEON_CSS = `
 // 先頭の .mhdg で、札の印の CSS(RHYTHM_DUNGEON_MARK_CSS)より強くしてある。vw・vh は回したとき端末の大きさを指すので使わない
 const RHYTHM_DUNGEON_WIDE_CSS = `
 .mhdg .mhdg-hd{min-height:48px;padding-top:2px}
+/* 横は升が細いので、装備の名前は2行まで(「ききのリ…」と切れていた) */
+.mhdg .mhdg-inv .mhdg-it .nm{white-space:normal;height:26px;line-height:13px;text-align:center;overflow-wrap:anywhere;display:flex;align-items:center;justify-content:center}
 .mhdg .mhdg-body{flex-direction:row;gap:12px;overflow-x:hidden;overflow-y:auto}
 .mhdg .mhdg-body>.mhdg-col{flex:1 1 0;min-height:0}
 .mhdg .mhdg-body>.mhdg-col:first-child{flex:0 0 40%}
