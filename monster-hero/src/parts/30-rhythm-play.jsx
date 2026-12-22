@@ -2355,9 +2355,7 @@ const RhythmTapTest=({song,difficulty,settings:settingsIn,bestRecord,monsterEntr
   const primeAbilityFlash=()=>{const el=abilityFlashRef.current,run=runRef.current;if(!monSteadyOn||!el||el.dataset.on==='1'||!run||!Array.isArray(run.notes))return;
     const next=run.notes.find(note=>!note.done&&rhythmNoteMonsterSlot(note)&&monsters[rhythmNoteMonsterSlot(note)-1]?.ability);if(next)rhythmSetText(el,`${monsters[rhythmNoteMonsterSlot(next)-1].ability.name}！`);};
   const setAbilityFlash=text=>{const el=abilityFlashRef.current;if(!el)return;const show=on=>{el.dataset.on=on?'1':'0';if(monSteadyOn)el.style.opacity=on?'1':'.001';else el.style.visibility=on?'visible':'hidden';};if(text){rhythmSetText(el,text);if(el.dataset.on!=='1')show(true);}else if(el.dataset.on!=='0'){show(false);primeAbilityFlash();}};
-  // 能力の残り時間(右上)は、演奏の画面が出たときに空白1文字で場所を取り、自分だけの層にしておく(monSteadyOn・能力のあるマスモンがいるときだけ)
   const monHasAbility=monsters.some(m=>m&&m.ability);
-  useEffect(()=>{const el=abilityBadgeRef.current;if(!monSteadyOn||!monHasAbility||!el)return;el.hidden=false;el.style.willChange='transform';if(!el.textContent)el.textContent='\u00a0';},[monHasAbility]);
   const emptyCounts=()=>Object.fromEntries(RHYTHM_JUDGMENT_IDS.map(id=>[id,0]));
   // HOLD/SLIDEの追従を難易度ごとにやさしくする値を、演奏を始めるときにノーツへ焼き込む。
   // 譜面データ(data/rhythm-mode.js)は触らないので、保存データにもランキングにも影響しない。
@@ -3607,6 +3605,9 @@ if(traceGround!==holdTraceRef.current.g||traceSky!==holdTraceRef.current.s){
 // 無敵・我慢の残り時間と根性ストックは、毎フレームsetStateせずDOMへ直接書く。
 // スコアやコンボと同じ頻度でReactを走らせると、そのぶんノーツの描画が遅れるため。
 const badge=abilityBadgeRef.current;
+// 能力の残り時間(右上)は、曲が動き出した最初のコマで空白1文字の場所を取り、自分だけの層にしておく(monSteadyOn・能力のあるマスモンがいるときだけ)。
+// リザルトから「もう1度プレイ」すると要素が作り直されて hidden に戻るので、画面が出たときの1回ではなく、隠れていたらここで用意する
+if(badge&&badge.hidden&&monSteadyOn&&monHasAbility){badge.hidden=false;badge.style.willChange='transform';if(!badge.textContent)badge.textContent='\u00a0';badge._rhythmBadgeText='';}
 // 能力が1つも動いていないあいだは、文字列を組み立てること自体をやめる。
 // 曲の大半は何も出ていないので、毎フレームの文字列生成と小数計算をまるごと省ける。
 const hasAbilityBadge=badge&&(rhythmMonsterAbilityRemainingMs(run.abilities,'MUTEKI',songTimeMs)>0
