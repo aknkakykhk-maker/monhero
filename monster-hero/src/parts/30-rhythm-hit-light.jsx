@@ -48,8 +48,8 @@ const rhythmCreateHitLight=pen=>{
   };
 
   // 線の上の棒。まん中が白く、ぴったりは虹
-  const BU=[0,.05,.18,.34,.5,.66,.82,.95,1];
-  const bar=(x,y,w,h,g,ink,rainbow)=>{pen.begin(10);pen.ink(rainbow?BAR[0]:ink);for(let i=0;i<9;i++){const u=BU[i],e=i===0||i===8,hh=h/2*(e?.35:1),px=x+(u-.5)*w;if(rainbow)pen.ink(BAR[Math.min(5,Math.floor(u*5.99))]);pen.row(px,y-hh,px,y+hh,e?0:g);}};
+  const BU=[0,.07,.2,.35,.5,.65,.8,.93,1];
+  const bar=(x,y,w,h,g,ink,rainbow)=>{pen.begin(10);pen.ink(rainbow?BAR[0]:ink);for(let i=0;i<9;i++){const u=BU[i],e=i===0||i===8,hh=h/2*(e?.4:i===1||i===7?.86:1),px=x+(u-.5)*w;if(rainbow)pen.ink(BAR[Math.min(5,Math.floor(u*5.99))]);pen.row(px,y-hh,px,y+hh,e?0:g);}};
   // しぶき: 7本が、少しずつ遅れて上へ開く。良い判定は、きらめく粒が残る
   const spray=(h,x,y,reach,high,p,g,ink)=>{
     pen.ink(ink);for(let i=0;i<7;i++){const lag=.1*h.rv[i],u=clamp((p-lag)/(.96-lag));if(!(u>0&&u<1))continue;const r=out(u),px=SPRAY[i*3]/64*reach*(.12+.56*r),py=SPRAY[i*3+1]/72*high*(.17+.86*r),d=Math.sqrt(px*px+py*py)||1;
@@ -157,14 +157,14 @@ const rhythmCreateHitLight=pen=>{
     draw(t){now=t;let c=0,busy=0;for(const h of hits)if(h.on&&h.flick&&!h.sky&&t-h.start<330)busy++;for(const h of hits){if(!h.on)continue;const e=Math.max(0,t-h.start);if(e>=(h.big?900:h.flick&&!h.sky?460:h.sky?380:340)){h.on=false;continue;}if(h.big)gold(h,e);else tap(h,e,busy);c++;}return c;},
     // 帯の上をなぞる光: 指の所から奥へ、白い芯と種類の色のふち。pts は [中心x, y, 幅] を手前から並べた配列
     trace(pts,n,tone,g,t){if(n<2)return;pen.ink(INK[tone]||INK.HOLD);pen.begin(4);const y0=pts[1],far=Math.max(1,y0-pts[(n-1)*3+1]),pul=.93+.07*Math.sin(t/90);for(let i=0;i<n;i++){const o=i*3,hw=pts[o+2]*.46,u=clamp((y0-pts[o+1])/far);pen.row(pts[o]-hw,pts[o+1],pts[o]+hw,pts[o+1],g*pul*(1-u)*(1-.35*u));}
-      // 白く熱い芯。手前ほど太く、奥へ細く消える
-      pen.ink(INK.WHITE);pen.begin(0);for(let i=0;i<n;i++){const o=i*3,u=clamp((y0-pts[o+1])/far*1.25),hw=pts[o+2]*(.3-.16*u);pen.row(pts[o]-hw,pts[o+1],pts[o]+hw,pts[o+1],g*pul*(1-u)*(1-u*.4));if(u>=1)break;}},
+      // 前からの3本の白い筋。まん中は太く、左右は細く。手前ほど白く熱く、奥へ細く消える
+      pen.ink(INK.WHITE);for(let s=-1;s<2;s++){pen.begin(s?1:9);for(let i=0;i<n;i++){const o=i*3,u=clamp((y0-pts[o+1])/far*(s?1.35:1.15)),w=pts[o+2],cx=pts[o]+s*w*.33,hw=s?w*(.085-.035*u):w*(.21-.1*u);pen.row(cx-hw,pts[o+1],cx+hw,pts[o+1],g*pul*(1-u)*(1-u*.25)*(s?.95:1));if(u>=1)break;}}},
     // 線の上から立つ柱。(tx,ty) … 柱の先(道の奥へ向く) / charge … 溜め具合 0〜1
     hold(x,y,w,tx,ty,tone,g,charge,t){
       const ink=INK[tone]||INK.HOLD,pul=.5-.5*Math.cos(t/140),a=g*(.66+.22*charge+.12*pul),hw=w*.6;pen.ink(ink);pen.begin(5);
       for(let i=0;i<6;i++){const v=PV[i],px=x+(tx-x)*v,py=y+(ty-y)*v,q=hw*(1-.62*v)*(1+.05*Math.sin(t/70+v*7));pen.row(px-q,py,px+q,py,a*PG[i]);}
       // 足もとの明るみと、左右へ伸びる光
-      pen.dot(2,x,y,Math.max(w*1.18,40*k)*(1+.1*pul),Math.min(84,Math.max(34*k,w*.92)),g*(.74+.26*pul));pen.ink(INK.WHITE);pen.dot(0,x,y,Math.max(w*.8,26*k)*(1+.08*pul),Math.min(56,Math.max(24*k,w*.6)),g*(.84+.16*pul));pen.lens(0,x,y,w*(1.02+.1*pul),5.5*k,1,0,g*.9);
+      const rx=Math.max(w*1.5,56*k)*(1+.1*pul),ry=Math.min(112,Math.max(54*k,w*1.3))*(1+.08*pul);pen.dot(2,x,y,rx,ry,g*(.82+.18*pul));pen.ink(INK.WHITE);pen.dot(9,x,y+2*k,Math.max(w*.56,20*k)*(1+.06*pul),Math.min(46,Math.max(21*k,w*.5)),g*.95);pen.dot(2,x,y,rx*.72,ry*.72,g*(.62+.2*pul));pen.lens(0,x,y,w*(1.02+.1*pul),5.5*k,1,0,g*.9);
       if(!full||still)return;
       // 火の粉が、柱の中をのぼり続ける
       pen.ink(ink);const tall=y-ty;for(let i=0;i<7;i++){const c=t/(520+i*46)+i*.37,u=c-Math.floor(c),q=Math.sin(Math.floor(c)*12.9898+i*78.233)*.5,py=y-tall*.72*u,px=x+(tx-x)*.72*u+q*w*(1-.4*u);pen.needle(px,py,(tx-x)/tall*.7,-1,(9+9*(1-u))*k,1.5*k*(1-.4*u),g*Math.sin(Math.PI*u)*.95);}
