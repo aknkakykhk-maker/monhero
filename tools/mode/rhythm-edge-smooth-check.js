@@ -101,8 +101,8 @@ const inPage = () => {
   const span = (from, n, step) => Array.from({ length: n }, (_, i) => from + i * step);
   for (const [name, song, times, eclipse, band] of [['月蝕 Evans', 'evans', span(33000, 14, 370), true, true], ['月蝕 Lamia(折り返す帯)', 'lamia', span(29000, 14, 330), true, true], ['CLASSIC Deinos', 'deinos_phainein', span(102300, 12, 330), false, true], ['月蝕 Lamia・GPU の帯なし', 'lamia', span(29000, 14, 330), true, false], ['CLASSIC Deinos・GPU の帯なし', 'deinos_phainein', span(102300, 12, 330), false, false]]) {
     const a = film(song, times, eclipse, band, true), b = film(song, times, eclipse, band, false); if (!a || !b) { out.frames.push({ name, skip: true }); continue; }
-    let far = 0, ink = 0, sa = 0, sb = 0, edge = 0; for (let k = 0; k < a.shots.length; k++) { const p = a.shots[k], q = b.shots[k]; for (let i = 0; i < p.length; i += 4) { sa += p[i + 3]; sb += q[i + 3]; if (p[i + 3]) ink++; const d = Math.max(Math.abs(p[i] - q[i]), Math.abs(p[i + 1] - q[i + 1]), Math.abs(p[i + 2] - q[i + 2]), Math.abs(p[i + 3] - q[i + 3])); if (d > 112) far++; if (d) edge++; } }
-    out.frames.push({ name, shots: a.shots.length, far, edge, ink, ratio: sb / sa, made: [a.made, b.made] });
+    let far = 0, mid = 0, ink = 0, sa = 0, sb = 0, edge = 0; for (let k = 0; k < a.shots.length; k++) { const p = a.shots[k], q = b.shots[k]; for (let i = 0; i < p.length; i += 4) { sa += p[i + 3]; sb += q[i + 3]; if (p[i + 3]) ink++; const d = Math.max(Math.abs(p[i] - q[i]), Math.abs(p[i + 1] - q[i + 1]), Math.abs(p[i + 2] - q[i + 2]), Math.abs(p[i + 3] - q[i + 3])); if (d > 112) far++; if (d > 64) mid++; if (d) edge++; } }
+    out.frames.push({ name, shots: a.shots.length, far, mid, edge, ink, ratio: sb / sa, made: [a.made, b.made] });
   }
   // ④ どちらで作るか
   const madeBy = (key, msaa) => { Object.defineProperty(window, 'localStorage', { configurable: true, value: { getItem: k => k === 'mh_rhythm_edge_aa_v1' ? key : null, setItem() {}, removeItem() {} } }); const cv = document.createElement('canvas'); return rhythmCreateGL2D(cv, true, msaa) && cv.getContext('webgl').getContextAttributes().antialias; };
@@ -126,7 +126,7 @@ const inPage = () => {
     for (const j of r.joints) check(`② ${j.name}: 続く2つの形の間に線が出ない`, j.on <= .012 && j.off > .05, `いちばん違う画素 ${(j.on * 255).toFixed(1)}/255(印が無いと ${(j.off * 255).toFixed(1)})`);
     for (const f of r.frames) {
       if (f.skip) { console.log(`SKIP ③ ${f.name}(この環境では作れない)`); continue; }
-      check(`③ ${f.name}: 前のならし方とはっきり違う画素がほとんど無い`, f.far <= f.shots * 12 && Math.abs(f.ratio - 1) <= .004 && f.ink > 100000 && f.edge > 1000 && f.made[0] === true && f.made[1] === false, `${f.shots}コマで ${f.far}画素・濃さの合計 ${pc(f.ratio)}・描いてある画素 ${f.ink}`);
+      check(`③ ${f.name}: 前のならし方とはっきり違う画素がほとんど無い`, f.far <= f.shots * 3 && f.mid <= f.shots * 60 && Math.abs(f.ratio - 1) <= .004 && f.ink > 100000 && f.edge > 1000 && f.made[0] === true && f.made[1] === false, `${f.shots}コマで ${f.far}画素(少し違う ${f.mid})・濃さの合計 ${pc(f.ratio)}・描いてある画素 ${f.ink}`);
     }
     check('④ ふだんは antialias を切って作る。戻す鍵・空中の3Dのときは入れて作る', r.attrs.normal === false && r.attrs.other === false && r.attrs.key === true && r.attrs.sky3d === true, JSON.stringify(r.attrs));
     check('ページでエラーが出ていない', errors.length === 0, errors.slice(0, 2).join(' / '));

@@ -1985,6 +1985,8 @@ const RhythmTapTest=({song,difficulty,settings:settingsIn,bestRecord,monsterEntr
       ecl:eclipse?1:0,
       // 月蝕の板の先焼き(数えた/曲の前に焼いた/先に焼いた/出た瞬間に焼いた・2026-12-22)
       plates:RHYTHM_CANVAS_RENDERER.plateStats.join('/'),
+      // ノーツのふちのならし方(0 … 自前 / 1 … ブラウザの機能・2026-12-22)
+      aa:RHYTHM_CANVAS_RENDERER.edgeMsaa?1:0,
       // 試作「動く物を1枚の板へ描く」の入/切(実機の記録で、同じ曲の入と切を比べるため・2026-12-05)
       ...(stageCanvas?{stage:'on'}:null),
       // 演奏前の準備(prep: したか・prepMs: かかった時間・prepWaitMs: 幕が閉じたあと READY の前に待った時間)
