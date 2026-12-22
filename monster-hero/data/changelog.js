@@ -50,6 +50,12 @@ const CHANGELOG = [
     assistantNotice:{ id:'update_notice_beyond_the_falling_sky_v1', type:'content' },
   },
   {
+    date: "2026-12-22 09:21", type:'fix', group:'rhythm', title:'モンヒロビートのモード選びで、助手の顔が隠れないようになりました', status:'new',
+    items:[
+      '画面の幅が狭いスマホや横向きで、助手の長い一言が顔にかかることがありました。顔も文字も見えるように、立ち絵の位置を合わせます。',
+    ],
+  },
+  {
     date: "2026-12-22 07:50", type:'content', group:'rhythm', status:'new',
     title:'ボス曲「DEINOS PHAINEIN」を追加しました',
     image:'images/song-art/deinos-phainein.jpg?v=7f2d4667598f',
@@ -63,6 +69,13 @@ const CHANGELOG = [
     assistantNotice:{ id:'update_notice_deinos_phainein_v1', type:'content' },
   },
   {
+    date: "2026-12-22 07:35", type:'fix', group:'ui', title:'一部の画面で、文が言葉の途中で折れないようになりました', status:'new',
+    items:[
+      'モンヒロビートのモード選びで、マスモンを呼べるお知らせや、待っている人の案内が、細い画面でも読みやすく並ぶようになりました。',
+      'MFバトルカードの結果で、ドラの台詞の「。」だけが次の行に落ちることがなくなりました。',
+    ],
+  },
+  {
     date: "2026-12-22 06:51", seenAliases:['update-5v9jol'], type:'update', group:'rhythm', title:'モンヒロビートを続けて遊ぶときのメモリと「月蝕」の描画を軽くしました', status:'new', helpId:'rhythm-options',
     items:[
       '■曲を続けて遊ぶとき',
@@ -72,6 +85,13 @@ const CHANGELOG = [
       '「月蝕」と「月蝕（固定）」で、背景や押したレーンの光を描く範囲を絞りました。光の強さや指を離したときの消え方はそのままです。',
       '同時押しが続くときは同じ見た目のノーツの絵を使い回します。次の曲には、よく使った絵を優先して残します。',
       '観戦を閉じたときに、その画面で使ったノーツや光の絵を手放すようにしました。',
+    ],
+  },
+  {
+    date: "2026-12-22 06:50", type:'fix', group:'rhythm', title:'「月蝕」の演奏画面で、背景の絵が右端まで出るようになりました', status:'new',
+    items:[
+      '「月蝕」と「月蝕（固定）」で、背景の絵の右端に暗い帯が出ていたのを直しました。',
+      '鑑賞や観戦の画面でも、背景が端まで出ます。',
     ],
   },
   {

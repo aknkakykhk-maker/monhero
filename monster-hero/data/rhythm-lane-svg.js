@@ -521,7 +521,8 @@
       /* 月蝕の背景は演奏範囲までで合成する。絵が傾く余白と星の位置は元のまま。
          上下の陰影も以前と同じ高さのグラデーションから、中央の見える分だけ描く。 */
       [data-rhythm-eclipse] [data-eclipse-backdrop]{inset:0;overflow:hidden;contain:paint}
-      [data-rhythm-eclipse] [data-eclipse-scene]{inset:-5% auto auto -6%;width:112%;height:110%}
+      /* max-width:none は外さない。全体の img{max-width:100%}(見た目の土台)が効くと幅が 100% で止まり、右端に約6%の暗い帯が出る */
+      [data-rhythm-eclipse] [data-eclipse-scene]{inset:-5% auto auto -6%;width:112%;height:110%;max-width:none}
       [data-rhythm-eclipse] [data-eclipse-backdrop]::before{inset:-5% -6%}
       [data-rhythm-eclipse] [data-eclipse-backdrop]::after{background-size:100% 110%;background-position:center;background-repeat:no-repeat}
       [data-rhythm-eclipse] [data-rhythm-lane-svg],[data-rhythm-eclipse] [data-eclipse-air]{
