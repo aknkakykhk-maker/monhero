@@ -29,6 +29,8 @@ const shipped = fs.readdirSync(AUDIO).filter((f) => /^voice-/.test(f)), want = [
 ok('ゲームに入る声は、アレンジした48本と共通の音2本だけ', shipped.length === want.length && want.every((f) => shipped.includes(f)), shipped.filter((f) => !want.includes(f)).slice(0, 3).join(' '));
 { const sum = (l) => l.reduce((a, b) => a + b, 0), now = sum(shipped.map((f) => fs.statSync(path.join(AUDIO, f)).size)), was = sum(names.map((n) => zip.get(n).length)); ok('重さは、もらった声の1.5倍まで', now <= was * 1.5, `${(now / 1048576).toFixed(2)}MB / 元 ${(was / 1048576).toFixed(2)}MB`); }
 
+{ const files = JSON.parse(fs.readFileSync(path.join(ROOT, 'monster-hero/asset-manifest.json'), 'utf8')).files; ok('事前ダウンロードでは、モンヒロビートの組に入る', want.every((f) => files[`audio/${f}`] && files[`audio/${f}`].pack === 'beat')); }
+
 const PLAY = fs.readFileSync(path.join(ROOT, 'monster-hero/src/parts/30-rhythm-play.jsx'), 'utf8');
 ok('練習・タイミング合わせ・鑑賞(lineAdjust)・試作曲・ターン制では鳴らさない', /const on=!tutorial&&!calibrating&&!debugPlay&&!\(dungeon&&dungeon\.quest&&dungeon\.quest\.turn\);/.test(PLAY) && PLAY.indexOf('tutorial=tutorial||!!lineAdjust||rankTrial;') < PLAY.indexOf('const on=!tutorial&&!calibrating'));
 ok('鳴らすのはフルコンボの音と同じ2か所だけ(お祝いに入った時・お祝いが出ない設定で結果に入った時)', (PLAY.match(/resultVoiceRef\.current\.play\(/g) || []).length === 2
