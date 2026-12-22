@@ -598,8 +598,10 @@ const CardPackArt = ({ db, pack, kit = null, width = 200, torn = false, classNam
       {!torn && <div aria-hidden="true" className="absolute inset-x-0 top-0 h-[7%]" style={{ background: 'repeating-linear-gradient(90deg, rgba(255,255,255,.9) 0 6px, rgba(255,255,255,.45) 6px 12px)' }}/>}
       {order.map((m, k) => {
         const sl = slots[k]; const src = cardMonArt(m);
-        return <img key={m.no} src={src} alt="" aria-hidden="true" draggable={false} className="absolute object-contain object-bottom drop-shadow-[0_4px_6px_rgba(0,0,0,.6)]"
-          style={{ width: sl.w, height: sl.h, bottom: sl.b, zIndex: sl.z, opacity: sl.o, ...(sl.center ? { left: sl.left, transform: 'translateX(-50%)' } : sl.left ? { left: sl.left } : { right: sl.right }) }}/>;
+        const cls = 'absolute object-contain object-bottom drop-shadow-[0_4px_6px_rgba(0,0,0,.6)]';
+        const at = { width: sl.w, height: sl.h, bottom: sl.b, zIndex: sl.z, opacity: sl.o, ...(sl.center ? { left: sl.left, transform: 'translateX(-50%)' } : sl.left ? { left: sl.left } : { right: sl.right }) };
+        // 新しい見た目では、尻尾や翼でなく体の真ん中を場所の真ん中にそろえる(15 の monsterArtStyle)
+        return <img key={m.no} src={src} alt="" aria-hidden="true" draggable={false} className={cls} style={homeRefreshOn() ? monsterArtStyle(src, at, cls) : at}/>;
       })}
       <div className="absolute inset-x-0 top-[9%] z-[5] text-center">
         <div className="font-black leading-none text-white" style={{ fontSize: Math.round(width * (kit ? 0.078 : 0.2)), whiteSpace: kit ? 'nowrap' : undefined, WebkitTextStroke: `${Math.max(2, Math.round(width / (kit ? 80 : 50)))}px #111`, paintOrder: 'stroke fill', textShadow: '0 4px 0 rgba(0,0,0,.45)' }}>{label}</div>
@@ -1044,7 +1046,7 @@ const CardGachaPanel = ({ point = 0, gacha = 0, catalogs = 0, busy, onExchange, 
   const rest = CARD_CATALOG_COST - prog;             // 次の1冊(交換できる分のその次)まで
   const [help, setHelp] = useState(false);
   if (cardPackStoneOn()) return (
-    <CardPackPurse data-card-gacha cells={[{ label: '所持ビートP', value: Math.max(0, Math.floor(Number(point) || 0)).toLocaleString(), more: { 'data-card-gacha-beatp': '' } }, { label: 'ガチャP', value: g.toLocaleString(), on: ready > 0, note: ready > 0 ? `カタログ ${ready}冊ぶん` : `次の1冊まで あと${rest}`, more: { 'data-card-gacha-point': g } }]}>
+    <CardPackPurse data-card-gacha cells={[{ label: '所持ビートP', mark: 'beat', value: Math.max(0, Math.floor(Number(point) || 0)).toLocaleString(), more: { 'data-card-gacha-beatp': '' } }, { label: 'ガチャP', value: g.toLocaleString(), on: ready > 0, note: ready > 0 ? `カタログ ${ready}冊ぶん` : `次の1冊まで あと${rest}`, more: { 'data-card-gacha-point': g } }]}>
       <PlateButton thin data-card-gacha-exchange disabled={busy || g < CARD_CATALOG_COST} onClick={onExchange}>カタログと交換</PlateButton>
       <PlateButton thin data-card-gacha-catalog disabled={busy || catalogs < 1} onClick={onOpenCatalog}>カタログを使う({catalogs})</PlateButton>
     </CardPackPurse>

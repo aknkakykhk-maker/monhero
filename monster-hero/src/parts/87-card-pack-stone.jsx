@@ -374,7 +374,7 @@ const CardPackConfirm = ({ title, count = 1, art, rows, okLabel, note = '', busy
   </div>);
 // 所持の帯: 数字が主役の升を2つと、その下に操作。cells … [{ label, value, note, on }]
 const CardPackPurse = ({ cells, children = null, msg = '', ...rest }) => (
-  <div {...rest} className="cps-purse"><div className="cells">{cells.map((c) => <span key={c.label} data-on={c.on ? '1' : undefined} {...(c.more || {})}><small>{c.label}</small><b>{c.value}</b>{c.note && <em>{c.note}</em>}</span>)}</div>
+  <div {...rest} className="cps-purse"><div className="cells">{cells.map((c) => <span key={c.label} data-on={c.on ? '1' : undefined} {...(c.more || {})}><small>{c.mark && <GameMark id={c.mark} size="1.25em" className="mr-1 inline-block align-[-.22em]"/>}{c.label}</small><b>{c.value}</b>{c.note && <em>{c.note}</em>}</span>)}</div>
     {children && <div className="acts">{children}</div>}{msg && <p>{msg}</p>}</div>
 );
 let cardPackShopPick = null; // 開けて戻ったときも、選んでいた弾のまま(この会話の間だけ。保存はしない)

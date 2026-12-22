@@ -697,7 +697,7 @@ const CardTacticsBand = ({ point = 0, busy = false, onBuy, onExchange }) => {
   return (
     <>
       {cardPackStoneOn() ? (
-        <CardPackPurse data-card-tactics-band msg={msg} cells={[{ label: '所持ビートP', value: Math.max(0, Math.floor(Number(point) || 0)).toLocaleString() }, { label: 'パック券', value: `${tickets}枚`, more: { 'data-card-tactics-tickets': tickets } }, { label: 'かけら', value: shards, on: canPick, note: canPick ? '1枚選べます' : `あと${CARD_TACTICS_SHARD_COST - shards}で1枚`, more: { 'data-card-tactics-shards': shards } }]}>
+        <CardPackPurse data-card-tactics-band msg={msg} cells={[{ label: '所持ビートP', mark: 'beat', value: Math.max(0, Math.floor(Number(point) || 0)).toLocaleString() }, { label: 'パック券', value: `${tickets}枚`, more: { 'data-card-tactics-tickets': tickets } }, { label: 'かけら', value: shards, on: canPick, note: canPick ? '1枚選べます' : `あと${CARD_TACTICS_SHARD_COST - shards}で1枚`, more: { 'data-card-tactics-shards': shards } }]}>
           {tickets > 0 || canPick ? <>
             <PlateButton thin data-card-tactics-ticket disabled={busy || tickets < 1} onClick={() => { Audio_.fgSe.tap(); setConfirm(true); }}>券で開ける</PlateButton>
             <PlateButton thin data-card-tactics-exchange disabled={busy || !canPick} onClick={() => { Audio_.fgSe.tap(); setPicking(true); }}>かけらで選ぶ</PlateButton>
