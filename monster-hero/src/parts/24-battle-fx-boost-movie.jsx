@@ -12,12 +12,13 @@ const battleFxBoostMoviePreload = (src) => {
   if (!battleFxBoostMovieReady.has(src)) { const w = { ok: false }; battleFxBoostMovieReady.set(src, w); w.wait = M.film().load(M.base).then(() => { w.ok = true; return true; }, () => { battleFxBoostMovieReady.delete(src); return false; }); if (Audio_.preloadSE) Audio_.preloadSE(M.sound); }
   return true;
 };
-const battleFxBoostMovieDrop = () => { battleFxBoostMovieReady.forEach((w, src) => { const M = BATTLE_FX_BOOST_MOVIES[String(src).split('?')[0]]; if (M) M.film().drop(); }); battleFxBoostMovieReady.clear(); };
+const battleFxBoostMovieDrop = () => { battleFxBoostMovieReady.forEach((w, src) => { const M = BATTLE_FX_BOOST_MOVIES[String(src).split('?')[0]]; if (M) M.film().drop(); }); battleFxBoostMovieReady.clear(); battleFxBoostBossBlobs.clear(); };
 const BATTLE_FX_BOOST_MOVIE_GAP = 38; // コマの間(ミリ秒)
 // 映像を戦いの画面へ重ねて流す(アポカリプスとボスの必殺技で共通)。流し終えたら true・流せなかったら false で終わる約束
 //   make(canvas, 幅, 高さ) → { draw(ms), free() } / T = { eye とばせる始まり, skip とばす先, open 映像の終わり, end 上に残る終わり } / rate 映像の速さ / sound(ms) = そこから鳴らす → 止める関数
+//   start = 映像の途中(この時刻)から始める
 //   cover = 後ろの戦いの画面を隠してよい時間 [始め, 終わり](映像の時刻)/ pull(札, 口, ms) = 札を引く動き(無ければ null)
-const battleFxBoostFilmRun = ({ make, T, gap, rate = 1, sound, cover, pull = null, tipAt = T.eye }) => new Promise((resolve) => {
+const battleFxBoostFilmRun = ({ make, T, gap, rate = 1, sound, cover, pull = null, tipAt = T.eye, start = 0 }) => new Promise((resolve) => {
   const root = document.getElementById('root'), box = document.createElement('div'), cv = document.createElement('canvas'), tip = document.createElement('div');
   box.setAttribute('data-boost-movie', ''); box.style.cssText = 'position:fixed;inset:0;z-index:66000;overflow:hidden;-webkit-tap-highlight-color:transparent;user-select:none';
   cv.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:block'; tip.setAttribute('data-boss-movie-skip', ''); tip.style.opacity = '0'; tip.textContent = 'タップでスキップ'; box.append(cv, tip);
@@ -47,7 +48,7 @@ const battleFxBoostFilmRun = ({ make, T, gap, rate = 1, sound, cover, pull = nul
     if (t >= T.open) tell(true);
     if (!more) end(true);
   };
-  from = performance.now(); hush = sound(0); step();
+  from = performance.now() - start / rate; hush = sound(start); step();
 });
 const battleFxBoostMoviePlay = (src, { shake = true } = {}) => {
   const M = battleFxBoostMovieOf(src); if (!M || !battleFxBoostMoviePreload(src)) return null;
@@ -60,14 +61,31 @@ const battleFxBoostMoviePlay = (src, { shake = true } = {}) => {
 // ほかのボスの必殺技の映像(1.5秒)。絵は、いま画面に出ている敵の絵。戦いの速さに合わせて早める(×4 は 2.5倍まで)
 //   ★動きの合間に流すだけなので、流せない時(絵が 0.4秒で読めない・追いつきの間など)は false を返し、今までの演出のまま進む
 const battleFxBoostBossOn = (foeId) => !!(BATTLE_FX_BOOST_EX.BOSS[foeId] && BATTLE_FX_BOOST.renderer && BATTLE_FX_BOOST.shown && BATTLE_FX_BOOST.usable() && BATTLE_FX_BOOST_TRIAL.mode !== 'old');
-const battleFxBoostBossPreload = (foeId) => { if (battleFxBoostBossOn(foeId) && Audio_.preloadSE) new Set(BATTLE_FX_BOOST_SOUNDS.list('BOSS', foeId).map((x) => x[1])).forEach((src) => Audio_.preloadSE(src)); };
+const battleFxBoostBossBlobs = new Map(); // 敵の大きい絵(圧縮したまま 0.1〜0.2MB)。広げるのは流す時だけ
+const battleFxBoostBossPreload = (foeId) => {
+  if (!battleFxBoostBossOn(foeId)) return;
+  const B = BATTLE_FX_BOOST_EX.BOSS[foeId], src = BATTLE_FX_BOOST_BOSS_ART[B[0]]; if (src && !battleFxBoostBossBlobs.has(foeId)) { battleFxBoostBossBlobs.clear(); battleFxBoostBossBlobs.set(foeId, fetch(src).then((q) => (q.ok ? q.blob() : null)).catch(() => null)); }
+  if (Audio_.preloadSE) new Set(BATTLE_FX_BOOST_SOUNDS.list('BOSS', foeId).map((x) => x[1])).forEach((v) => Audio_.preloadSE(v));
+};
+// 音: 映像の時刻 at から。1本にまとめた音(se-boss-◯)は途中から鳴らし、×2以上では山場だけの短い音を山場の時刻に鳴らす。大きさは音の側でそろえてある
+const battleFxBoostBossSound = (foeId, at, rate) => {
+  const S = BATTLE_FX_BOOST_SOUNDS, L = S.list('BOSS', foeId), one = L.length === 1 && L[0][0] === 0, stops = [], timers = [];
+  const ring = (src, g, from) => { try { const p = Audio_.playSeFileAt(src, { db: 20 * Math.log10(g), from }); stops.push(() => p.then((h) => { if (h) h.stop(0.05); }).catch(() => {})); } catch (e) {} };
+  if (one && rate > 1 && S.PEAK) timers.push(setTimeout(() => ring(S.boss(foeId, rate)[0][1], L[0][2], 0), Math.max(0, (S.PEAK[foeId] - at) / rate)));
+  else if (one) ring(L[0][1], L[0][2], at / 1000);
+  else L.filter(([t]) => t >= at).forEach(([t, src, g]) => timers.push(setTimeout(() => ring(src, g, 0), (t - at) / rate)));
+  return () => { timers.forEach(clearTimeout); if (one) stops.forEach((f) => f()); };
+};
+const BATTLE_FX_BOOST_BOSS_QUICK = Object.freeze({ speed: 3.5, start: 800, rate: 4 }); // ×4 は寄りを省き、山場だけを0.2秒ほど(社長 12/22「周回だけ短く」。1回の長さを今までの約0.8秒に近づける)
 const battleFxBoostBossPlay = async ({ foeId, imgUrl, name, enemyName, speed = 1, shake = true }) => {
   if (!battleFxBoostBossOn(foeId) || !imgUrl) return false;
-  const [, show, c1, c2, face, scale] = BATTLE_FX_BOOST_EX.BOSS[foeId], B = BattleFxBoostExFilm.BOSS, rate = BattleFxBoostExFilm.rate(speed), img = new Image(); img.src = imgUrl;
-  const ok = await Promise.race([img.decode().then(() => true, () => false), new Promise((q) => setTimeout(() => q(false), 400))]);
-  if (!ok || !battleFxBoostBossOn(foeId)) return false; BATTLE_FX_BOOST.slim(battleFxBoostFoeSets(foeId));
+  const [, show, c1, c2, face, scale, , mouth, near] = BATTLE_FX_BOOST_EX.BOSS[foeId], B = BattleFxBoostExFilm.BOSS, Q = BATTLE_FX_BOOST_BOSS_QUICK, quick = speed >= Q.speed, rate = quick ? Q.rate : BattleFxBoostExFilm.rate(speed);
+  const small = async () => { const im = new Image(); im.src = imgUrl; await im.decode(); return im; }, big = battleFxBoostBossBlobs.get(foeId), late = (ms) => new Promise((q) => setTimeout(() => q(null), ms));
+  let img = !quick && big ? await Promise.race([big.then((b) => (b ? window.createImageBitmap(b) : null)).catch(() => null), late(250)]) : null; // 大きい絵が間に合わなければ、いま出ている絵で
+  if (!img) img = await Promise.race([small().catch(() => null), late(400)]);
+  if (!img || !battleFxBoostBossOn(foeId)) return false; BATTLE_FX_BOOST.slim(battleFxBoostFoeSets(foeId));
   return battleFxBoostFilmRun({
-    make: (cv, w, h) => new BattleFxBoostExFilm(cv, w, h, { boss: true, img, name, tag: enemyName, c1, c2, show, face, scale, calm: !shake }), T: { eye: 0, skip: B.skip, open: B.open, end: B.end }, gap: 40, rate, tipAt: 250, cover: [260, B.open - 60],
-    sound: (ms) => { const L = BATTLE_FX_BOOST_SOUNDS.list('BOSS', foeId).filter(([t]) => t >= ms).map(([t, src, g]) => setTimeout(() => { try { Audio_.playSeFileAt(src, { db: 20 * Math.log10(g) }); } catch (e) {} }, (t - ms) / rate)); return () => L.forEach(clearTimeout); },
+    make: (cv, w, h) => { const film = new BattleFxBoostExFilm(cv, w, h, { boss: true, img, name, tag: enemyName, c1, c2, show, face, scale, mouth: mouth || undefined, near: near || undefined, eco: quick || undefined, calm: !shake }); if (img.close) img.close(); return film; },
+    T: { eye: 0, skip: B.skip, open: B.open, end: B.end }, gap: 40, rate, start: quick ? Q.start : 0, tipAt: 250, cover: [260, B.open - 60], sound: (at) => battleFxBoostBossSound(foeId, at, rate),
   });
 };
