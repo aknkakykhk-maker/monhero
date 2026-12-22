@@ -303,13 +303,18 @@ const ModalSheet = ({ title = null, label = '', onClose = null, footer = null, c
 //   ④ 同じなら、文書の後ろの物(あとから開いた物)
 //   ⑤ ①で何も残らなければ、前と同じく画面の頭の戻る(演出の札が一時的に重なっているときなど)
 // data-mh-back="off" を付けたボタンは選ばない(戻るの形だが、ブラウザの戻るで押されると困る物)
+//   ★途中の物を捨てて戻る「〜へ戻る」のボタンには、必ず data-mh-back="off" を付ける(端末の戻るを1回押しただけで、確かめずに捨ててしまうため)
 const MH_BACK_WORDS = /^\s*(?:[←✕×✖]|閉じる|とじる|キャンセル|戻る|やめる)/;
 const mhBackRankOf = (el) => {
   const mark = el.getAttribute('data-mh-back');
   if (mark === 'off') return 0;
   if (mark != null) return 3;
   if (el.matches('header.mh-screen-head > button[aria-label]')) return 2;
-  const words = (el.getAttribute('aria-label') || el.textContent || '').slice(0, 24);
+  // 読み上げの名前が「〜へ戻る」で終わる絵だけのボタン(曲選びの左上など・2026-12-22)。
+  // 見える文字だけの「中断して曲選びへ戻る」は入れない(戻るを1回押しただけで演奏が終わるのを避ける)
+  const label = el.getAttribute('aria-label') || '';
+  if (/へ戻る\s*$/.test(label) && !/中断/.test(label)) return 1;
+  const words = (label || el.textContent || '').slice(0, 24);
   return MH_BACK_WORDS.test(words) ? 1 : 0;
 };
 const mhBackHittable = (el) => {
