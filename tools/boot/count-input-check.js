@@ -46,7 +46,7 @@ check(`「MAX」「全部」「最大」で数を選ぶ所(${marks}か所)のそ
 // ③ 今ある数を選ぶ所
 const sites = [
   ['マーケットの確認の窓', '20-market-notices-help.jsx', '<QuantityStepper value={count} max={maxQuantity}'],
-  ['トレーニングチケットを使う枚数', '60-app.jsx', '<QuantityStepper value={count} max={have} unit="枚"'],
+  ['トレーニングチケットを使う枚数', '60-app.jsx', '<QuantityStepper value={count} max={maxUse} unit="枚"'],
   ['スキップチケットの使う枚数', '67-screen-pick.jsx', '<CountInput value={n} max={max} onChange={changeSkipCount}'],
   ['お布施の上げるレベル', '62-screen-masu-offering.jsx', '<CountInput value={amount} max={limits.maxLevels} onChange={setLevels}'],
   ['お布施の転生する回数', '62-screen-masu-offering.jsx', '<CountInput value={amount} max={limits.maxTimes} onChange={setTimes}'],

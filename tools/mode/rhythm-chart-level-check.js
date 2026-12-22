@@ -250,6 +250,10 @@ const runtime=fs.readFileSync(path.join(ROOT,'monster-hero/data/rhythm-mode.js')
   // 2026-12-19 に足した The City Beneath the Comets のフル版(5難易度と HELL・v3 で測る。今までの曲はショート版として v1 のまま)
   REWORKED_V3.push('the_city_beneath_the_comets_full','the_city_beneath_the_comets_full_hell_debug');
   REWORKED_V3.push('paranoia_revolution','paranoia_revolution_hell_debug');
+  REWORKED_V3.push('deinos_phainein','deinos_phainein_hell_debug');
+  // 2026-12-20 に足した新曲 Beyond the Falling Sky(5難易度と HELL・v3 で測る)
+  REWORKED_V3.push('beyond_the_falling_sky_full','beyond_the_falling_sky_full_hell_debug');
+  REWORKED_V3.push('beyond_the_falling_sky','beyond_the_falling_sky_hell_debug');
   check('いまある曲は全部、前の測り方(v1)で測る一覧に入っている(作り直した HELL 5譜面と、10/21 に足した HELL 2譜面は v3)',all.length>0&&all.every(song=>L.levelFormulaFor(song.songId)===(REWORKED_V3.includes(song.songId)?'v3':'v1')),
     all.filter(song=>L.levelFormulaFor(song.songId)!==(REWORKED_V3.includes(song.songId)?'v3':'v1')).map(song=>song.songId).join(','));
   check('一覧に無い曲(これから足す曲)はいちばん新しい測り方(v3・2026-10-21)',L.levelFormulaFor('a_new_song_not_listed')==='v3');

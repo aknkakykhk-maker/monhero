@@ -25,6 +25,15 @@ check('A 関数は card_tournament_history の1つだけ', JSON.stringify(fns) =
 check('A 読むだけの関数(stable)', /returns jsonb language sql stable security definer set search_path = public/.test(code));
 check('A ゲームから呼べる(anon・authenticated)', /grant execute on function public\.card_tournament_history\(text\) to anon, authenticated;/.test(code));
 
+// 対戦表の「エントリーの早い順」(ord。2026-12-22 総点検186番)。流す本文と、はじめから作るときの本文が同じ・画面が順位に使う
+const viewOf = (t) => { const i = t.indexOf('create or replace function public.card_tournament_view('); return i < 0 ? '' : t.slice(i, t.indexOf('$$;', i) + 3); };
+const APPLY = fs.readFileSync(path.join(ROOT, 'docs/sql/card-tournament/CARD_TOURNAMENT_APPLY.sql'), 'utf8');
+const ORD = fs.readFileSync(path.join(ROOT, 'docs/sql/card-tournament/CARD_TOURNAMENT_VIEW_ORD_APPLY.sql'), 'utf8');
+const ordCode = ORD.split('\n').filter((l) => !/^\s*--/.test(l)).join('\n').trim();
+check('A 対戦表の関数は、流す本文とはじめから作る本文が同じ・その関数だけを置き直す', !!viewOf(APPLY) && viewOf(APPLY) === viewOf(ORD) && ordCode === viewOf(ORD));
+const screen = fs.readFileSync(path.join(ROOT, 'monster-hero/src/parts/99-card-tournament.jsx'), 'utf8');
+check('A 画面の順位は ord を使う(1人でも無ければ、前と同じ席の番号順)', /ord: cardTourInt\(e\.ord\)/.test(screen) && /seats\.every\(\(e\) => Number\.isInteger\(e\.ord\)\) \? seats\.map\(\(e\) => e\.ord\) : null\)/.test(screen));
+
 // ---- B ----
 const pgBin = ['/usr/lib/postgresql/16/bin', '/usr/lib/postgresql/15/bin', '/usr/lib/postgresql/17/bin'].find((d) => fs.existsSync(path.join(d, 'initdb')));
 const canSu = pgBin && typeof process.getuid === 'function' && process.getuid() === 0 && spawnSync('id', ['postgres']).status === 0;
@@ -71,6 +80,14 @@ if (!pgBin || !canSu) {
     const h3 = H('p3');
     check('B 辞退した大会は出場なし', h3[1].my_entered === false && h3[1].my_place === null);
     check('B 空の持ち主でも読める', H('').length === 2);
+    // 席の番号とエントリーの順が逆の3人(p6 と p7 は同じミリ秒 = サーバーの Date.parse でも同着)と、辞退した1人
+    psql(`insert into card_tournament_entries (tournament_id, seat_id, owner_id, dropped, user_name, grp, seat, entered_at) values
+      ('run', 's1', 'p5', false, 'P5', 0, 0, '2026-12-01 10:00:03.000900+00'), ('run', 's2', 'p6', false, 'P6', 0, 1, '2026-12-01 10:00:01.000900+00'),
+      ('run', 's3', 'p7', false, 'P7', 0, 2, '2026-12-01 10:00:01.000100+00'), ('run', 's4', 'p8', true, 'P8', 0, null, '2026-12-01 09:00:00+00')`);
+    const vw = JSON.parse(psql("select card_tournament_view('run', 'p6')"));
+    check('B 対戦表の ord は、辞退を除いたエントリーの早い順(同じミリ秒は同着)', JSON.stringify(vw.entries.map((x) => [x.seat, x.ord])) === '[[0,1],[1,0],[2,0]]' && vw.entries[1].mine === true && vw.me === true, JSON.stringify(vw.entries.map((x) => [x.seat, x.ord])));
+    const vEmpty = JSON.parse(psql("select card_tournament_view('none', 'p6')"));
+    check('B エントリーの無い大会でも空の一覧を返す', Array.isArray(vEmpty.entries) && vEmpty.entries.length === 0);
     psql("set role anon; select card_tournament_history('p1');");
     check('B anon で呼べる', true);
   } catch (e) {

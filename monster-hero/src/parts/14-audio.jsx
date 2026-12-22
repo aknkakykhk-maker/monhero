@@ -158,6 +158,8 @@ const Audio_ = (() => {
     "audio/bgm-battle-5.mp3": "a911ffe142ba",
     "audio/bgm-battle-ichika.mp3": "ca746d1d2ba6",
     "audio/bgm-battle.mp3": "a1e6f8499e9e",
+    "audio/bgm-beyond-the-falling-sky-full.mp3": "91e048c11230",
+    "audio/bgm-beyond-the-falling-sky.mp3": "01700acdc96b",
     "audio/bgm-beyond-the-same-sky-short.mp3": "fc0c43a87755",
     "audio/bgm-beyond-the-same-sky.mp3": "4719843e73e2",
     "audio/bgm-big-bridge-no-shitou.mp3": "a36d408f3389",
@@ -175,6 +177,7 @@ const Audio_ = (() => {
     "audio/bgm-datte-sukidamon.mp3": "a27c916ace0c",
     "audio/bgm-dear-santa-short.mp3": "5cc7bd38da68",
     "audio/bgm-dear-santa.mp3": "1d5245547349",
+    "audio/bgm-deinos-phainein.mp3": "91c296b58f93",
     "audio/bgm-departure-short.mp3": "d2dcbe5c72a8",
     "audio/bgm-departure.mp3": "ad4d5a6838c8",
     "audio/bgm-desert-crown.mp3": "1a440c813bbb",
@@ -428,14 +431,6 @@ const Audio_ = (() => {
     const key = AUDIO_CACHE_KEYS[url];
     return key ? `${url}?v=${key}` : url;
   };
-  // 音源の中身を取る口(ここだけ)。先に Supabase の置き場(13-asset-source.jsx)、だめなら今までどおり GitHub Pages の同じファイル
-  const fetchAudioBytes = async (url, signal) => {
-    const far = typeof MH_ASSET_NET !== 'undefined' ? await MH_ASSET_NET.fetchBytes(url, AUDIO_CACHE_KEYS[url]) : null;
-    if (far) return far;
-    const res = await fetch(audioUrlWithKey(url), { cache: 'force-cache', signal });
-    if (!res.ok) throw new Error(`audio fetch failed: ${res.status}`);
-    return res.arrayBuffer();
-  };
   // 本編の音量の目盛り(0〜100 の1刻み)→ 口の大きさ。事件簿の音量と同じ聞こえ方の曲線(2026-11-30 社長「音量システムベースは本編採用して」・台帳 r1130)。
   //   大きさ = (目盛り/100) の k 乗。効果音・ボタンの音・お知らせの動画は 3乗、曲(ジングルも)は 4乗。小さい側が細かく効き、1 はほぼ無音。
   //   100 は前と同じ大きさ(効果音 1・曲 0.55)、50 も前とほぼ同じ(効果音 -18dB・曲 -24dB)。保存の値(mh_se_volume・mh_bgm_volume の 0〜100)はそのまま読む
@@ -608,6 +603,39 @@ const Audio_ = (() => {
   // data … 取ってきた中身(ArrayBuffer)が手元にあれば渡す(長い曲かどうかを先に見るため、モンヒロビートが先に取る)。無ければ取りに行く
   // sceneBgm … 場面の曲として読む(BGM_LONG_SEC より長ければ丸ごと広げず、区切って鳴らす側へ回す)
   // rhythm … モンヒロビートの試聴として読む(メモリの少ない端末では短めの曲も区切る・rhythmLongSec)
+  // 音の中身を取りに行く(2026-12-22 総点検 5番)。返事が来ないまま待ち続けると、同じ音の次の取り寄せもそれに相乗りして永久に止まるので、
+  // 「何も届かないまま20秒」で打ち切って失敗にする。少しずつでも届いている間は、遅い電波でも切らない(全体の時間では切らない・ミハリ2の指摘)
+  const AUDIO_STALL_MS = 20000;
+  // 音源の中身を取る口はここだけ。先に Supabase の置き場(13-asset-source.jsx)、だめなら今までどおり GitHub Pages の同じファイル
+  // signal … 呼ぶ側の取りやめ(場面の曲を替えた時など)
+  const fetchAudioBytes = async (url, signal) => {
+    const far = typeof MH_ASSET_NET !== 'undefined' ? await MH_ASSET_NET.fetchBytes(url, AUDIO_CACHE_KEYS[url]) : null;
+    if (far) return far;
+    const ac = typeof AbortController === 'function' ? new AbortController() : null;
+    let timer = 0;
+    const quit = () => { if (ac) ac.abort(); };
+    if (signal) { if (signal.aborted) quit(); else signal.addEventListener('abort', quit, { once: true }); }
+    const alive = () => { clearTimeout(timer); if (ac) timer = setTimeout(() => ac.abort(), AUDIO_STALL_MS); };
+    alive();
+    try {
+      const res = await fetch(audioUrlWithKey(url), ac ? { cache: 'force-cache', signal: ac.signal } : { cache: 'force-cache' });
+      if (!res.ok) throw new Error(`audio fetch failed: ${res.status}`);
+      const reader = ac && res.body && typeof res.body.getReader === 'function' ? res.body.getReader() : null;
+      // 届き方を見られない端末では、中身が届き終わるまで切らずに待つ(8秒の窓から戻れる)
+      if (!reader) { clearTimeout(timer); return await res.arrayBuffer(); }
+      // 置き場は1つだけ作り、届いた分を書き足す(細切れをためてからつなぐと、終わりに2曲ぶんのメモリが要る)
+      const size = Number(res.headers && res.headers.get && res.headers.get('content-length'));
+      let buf = new Uint8Array(size > 0 ? size : 1048576), n = 0;
+      for (;;) {
+        alive();
+        const { done, value } = await reader.read();
+        if (done) break;
+        if (n + value.length > buf.length) { const more = new Uint8Array(Math.max(buf.length * 2, n + value.length)); more.set(buf.subarray(0, n)); buf = more; }
+        buf.set(value, n); n += value.length;
+      }
+      return n === buf.length ? buf.buffer : buf.slice(0, n).buffer;
+    } finally { clearTimeout(timer); if (signal) signal.removeEventListener('abort', quit); }
+  };
   const loadBuffer = (key, data = null, sceneBgm = false, rhythm = false) => {
     if (buffers.has(key)) return Promise.resolve(buffers.get(key));
     if (loadingBuffers.has(key)) return loadingBuffers.get(key);

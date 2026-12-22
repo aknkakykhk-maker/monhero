@@ -233,7 +233,13 @@
   "the_city_beneath_the_comets_full/MASTER": 0,
   "the_city_beneath_the_comets_full/HELL": 0,
   "paranoia_revolution/MASTER": 0,
-  "paranoia_revolution/HELL": 0
+  "paranoia_revolution/HELL": 0,
+  "deinos_phainein/MASTER": 0,
+  "deinos_phainein/HELL": 0,
+  "beyond_the_falling_sky_full/MASTER": 0,
+  "beyond_the_falling_sky_full/HELL": 0,
+  "beyond_the_falling_sky/MASTER": 0,
+  "beyond_the_falling_sky/HELL": 0
  },
  "history": [
   {
@@ -340,6 +346,16 @@
    "at": "2026-12-20T02:11",
    "reason": "新曲 PARANOiA Revolution。長押し中の交差・縦横の押せない配置がいずれも0件",
    "changed": 2
+  },
+  {
+   "at": "2026-12-21T14:47",
+   "reason": "新曲 DEINOS PHAINEIN の行だけを足す(ほかの曲の行は変えない)",
+   "changed": 2
+  },
+  {
+   "at": "2026-12-22T01:43",
+   "reason": "新曲 Beyond the Falling Sky(フルと short ver.)を公開(新曲の行だけ足した)",
+   "changed": 4
   }
  ]
 }

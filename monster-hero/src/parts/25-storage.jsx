@@ -45,6 +45,7 @@ const storeGet = async (key, def, shared=false, inspectOnly=false) => {
   try {
     if (hasLocalStorage()) {
       const raw = window.localStorage.getItem(key);
+      noteSeenRaw(key, raw, false);
       return raw !== null ? parseStoredOrStash(key, raw) : def;
     }
   } catch { /* fall through to memory */ }
@@ -67,8 +68,46 @@ const storeGet = async (key, def, shared=false, inspectOnly=false) => {
 // 保存の入口は storeSet ひとつなので、ここで止めれば経路を問わず取りこぼしがない。
 // 読み込み(storeGet)は止めない。プレビュー中も本物のデータを見て画面を組み立てる。
 let _storageWriteBlocked = false;
-const setStorageWriteBlocked = (blocked) => { _storageWriteBlocked = !!blocked; };
+let _otherTabAhead = false; // 同じ端末の別の画面が先に進んだ(下の「2つ開いたとき」)。この印は、開き直すまで外れない
+const setStorageWriteBlocked = (blocked) => { _storageWriteBlocked = !!blocked || _otherTabAhead; };
 const isStorageWriteBlocked = () => _storageWriteBlocked;
+// 復元(data/mhsave-backup.js)が終わったあと、開き直すまで保存を止める。画面が持っている前の値で、戻したばかりの保存を上書きしないため
+if (typeof window !== 'undefined') window.mhBlockStorageWrites = () => setStorageWriteBlocked(true);
+// ===== 同じ端末でゲームを2つ開いたとき(2026-12-22 総点検110番) =====
+// 保存の場所は1つなので、古い中身を持った画面がマスモンや持ち物を書くと、もう1つの画面で育てた分が消える。
+// よその画面がこれらを書いたら、この画面からの保存を全部止め、「開き直してください」の窓を出す(41-cloud-backup-ui.jsx の OtherTabNotice)。
+//   気づき方は2つ: ①ブラウザの合図(storage。自分が書いたときは来ない) ②裏から戻ったとき、最後に読み書きした中身と見比べる
+//   (スマホは裏の画面を眠らせるので、①が届かないことがある)
+const OTHER_TAB_WATCH_KEYS = Object.freeze(['mh_gold', 'mh_masu_mons', 'mh_owned_items', 'mh_breeder_xp', 'mh_breeder_points', 'mh_rhythm_event_points_v1']);
+const OTHER_TAB_EVENT = 'mh-other-tab';
+const _lastSeenRaw = {};
+let _otherTabCheckNeeded = false; // 裏に回っていた。次に書く前か、戻ったときに見比べる
+const noteSeenRaw = (key, raw, wrote) => { if (OTHER_TAB_WATCH_KEYS.includes(key) && (wrote || !(key in _lastSeenRaw))) _lastSeenRaw[key] = raw; };
+const isOtherTabAhead = () => _otherTabAhead;
+const markOtherTabAhead = () => {
+  if (_otherTabAhead) return;
+  _otherTabAhead = true;
+  setStorageWriteBlocked(true);
+  try { window.dispatchEvent(new CustomEvent(OTHER_TAB_EVENT)); } catch (_) {}
+};
+const checkOtherTab = () => {
+  _otherTabCheckNeeded = false;
+  if (_otherTabAhead || _storageWriteBlocked) return;
+  try {
+    if (hasWinStorage()) return;
+    // 保存が消えているだけ(null)は、よそで進んだのではない。書けなかったキーは、端末の中身が古くて当たり前なので見ない
+    if (OTHER_TAB_WATCH_KEYS.some((key) => { const raw = key in _lastSeenRaw && !_storageFailedKeys.has(key) ? window.localStorage.getItem(key) : null; return raw !== null && raw !== _lastSeenRaw[key]; })) markOtherTabAhead();
+  } catch (_) { /* 読めないときは何もしない */ }
+};
+if (typeof window !== 'undefined' && typeof window.addEventListener === 'function' && typeof document !== 'undefined' && typeof document.addEventListener === 'function') {
+  window.addEventListener('storage', (event) => {
+    // まだ読んでいないキーは、この画面が古い中身を持っていないので気にしない
+    if (!event || !(event.key in _lastSeenRaw) || event.newValue === null || event.newValue === _lastSeenRaw[event.key]) return;
+    if (_storageWriteBlocked) { _otherTabCheckNeeded = true; return; } // 保存を止めているあいだ(初回の案内の下見など)は、終わってから見比べる
+    markOtherTabAhead();
+  });
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') _otherTabCheckNeeded = true; else if (_otherTabCheckNeeded) checkOtherTab(); });
+}
 // ===== 保存が効いているかの見張り =====
 // ★storeSet は書き込みの失敗を握りつぶすうえ、失敗しても _memStore には必ず書く。
 //   そのため保存できなくなっても、そのセッションのあいだは読み戻せて画面は正常に見え、
@@ -76,18 +115,21 @@ const isStorageWriteBlocked = () => _storageWriteBlocked;
 //   (2026-09-21・ユーザー報告「転生100回分戻るとかダイヤやプシュケーも戻ってるみたい」)。
 //   ここで結果を控えておき、画面の側が気づいて止められるようにする。
 //   ★控えるだけで、保存の中身も経路も変えない(storeSet の戻り値を見ていない呼び出しは今までどおり)。
-let _storageWriteFailures = 0;      // 最後に成功してからの連続失敗数
+let _storageWriteFailures = 0;      // 書けていないキーが残っているあいだの失敗数
+const _storageFailedKeys = new Set(); // 書けていないキー。そのキーが書けたときだけ外す(ほかの小さい保存が書けても「直った」とみなさない)
 let _storageLastError = '';         // 失敗したときの手がかり(QuotaExceededError など)
 let _storageLastFailedKey = '';     // どのキーで失敗したか
 let _storageLastOkAt = 0;           // 最後に書けた時刻
 let _storageLargestWriteChars = 0;  // これまでに書けた1件の最大の長さ(次が書けるかを試す目安)
-const noteStorageWriteOk = (chars) => {
-  _storageWriteFailures = 0; _storageLastError = ''; _storageLastFailedKey = '';
+const noteStorageWriteOk = (chars, key) => {
+  _storageFailedKeys.delete(String(key || ''));
+  if (_storageFailedKeys.size === 0) { _storageWriteFailures = 0; _storageLastError = ''; _storageLastFailedKey = ''; }
   _storageLastOkAt = Date.now();
   if (chars > _storageLargestWriteChars) _storageLargestWriteChars = chars;
 };
 const noteStorageWriteFailure = (key, error) => {
   _storageWriteFailures += 1;
+  _storageFailedKeys.add(String(key || ''));
   _storageLastFailedKey = String(key || '');
   _storageLastError = String((error && (error.name || error.message)) || error || '');
 };
@@ -100,16 +142,17 @@ const storeSet = async (key, val, shared=false) => {
   // メモリの控えにも書かない。ここへ残すと、プレビューを終えたあとも古い値が読めてしまう
   // (プレビュー中は「保存しないのが正しい」ので、失敗としては数えない)
   if (_storageWriteBlocked) return true;
+  if (_otherTabCheckNeeded && document.visibilityState !== 'hidden') { checkOtherTab(); if (_storageWriteBlocked) return true; }
   _memStore[key] = val;
   let raw = '';
   try { raw = JSON.stringify(val); } catch (e) { noteStorageWriteFailure(key, e); return false; }
   try {
-    if (hasWinStorage()) { await window.storage.set(key, raw, shared); noteStorageWriteOk(raw.length); return true; }
+    if (hasWinStorage()) { await window.storage.set(key, raw, shared); noteStorageWriteOk(raw.length, key); return true; }
   } catch (e) { noteStorageWriteFailure(key, e); }
   try {
     // ★hasLocalStorage() は毎回ためし書きをするので、いっぱいになるとここが false になる。
     //   そのときも「書けなかった」として数える(黙って通り過ぎない)
-    if (hasLocalStorage()) { window.localStorage.setItem(key, raw); noteStorageWriteOk(raw.length); return true; }
+    if (hasLocalStorage()) { window.localStorage.setItem(key, raw); noteSeenRaw(key, raw, true); noteStorageWriteOk(raw.length, key); return true; }
     noteStorageWriteFailure(key, 'localStorage が使えません');
     return false;
   } catch (e) { noteStorageWriteFailure(key, e); return false; }
@@ -126,6 +169,8 @@ const probeStorageWritable = () => {
   const chars = Math.min(65536, Math.max(4096, _storageLargestWriteChars * 2));
   try {
     window.localStorage.setItem(STORAGE_PROBE_KEY, 'x'.repeat(chars));
+    // ためし書きの失敗だけを取り消す(本物のキーの失敗は、そのキーが書けるまで残す)
+    if (_storageFailedKeys.has(STORAGE_PROBE_KEY)) noteStorageWriteOk(0, STORAGE_PROBE_KEY);
     return true;
   } catch (e) {
     noteStorageWriteFailure(STORAGE_PROBE_KEY, e);
@@ -133,6 +178,26 @@ const probeStorageWritable = () => {
   } finally {
     try { window.localStorage.removeItem(STORAGE_PROBE_KEY); } catch {}
   }
+};
+// 書けずに残っているキーを、最後に書こうとした値でもう1度書く。全部書けたら true
+const retryFailedStorageWrites = async () => {
+  for (const key of [..._storageFailedKeys]) {
+    if (key !== STORAGE_PROBE_KEY && key in _memStore) await storeSet(key, _memStore[key], false);
+  }
+  return _storageFailedKeys.size === 0;
+};
+// ===== 数の入れ物(ダイヤ・経験値・ブリーダーP・持ち物) =====
+// [画面に見せる値, 変える口, 控え] を返す。変える口を通ると控え(ref)がその場で進むので、
+// 描き直しの前に次の計算が来ても、いつも最新の数から足し引きできる。計算は必ず控えから読む(60-app.jsx の入れ物の注意書き)
+const useWalletValue = (initial) => {
+  const [value, setValue] = useState(initial);
+  const ref = useRef(value);
+  const setterRef = useRef(null);
+  if (!setterRef.current) setterRef.current = (next) => {
+    ref.current = typeof next === 'function' ? next(ref.current) : next;
+    setValue(ref.current);
+  };
+  return [value, setterRef.current, ref];
 };
 // いま保存データがどれだけの大きさかを数える(このゲームの mh_ で始まるキーだけ)。
 // 上限はブラウザによって違い、iOSのSafariはおおよそ5MBで頭打ちになる。
@@ -211,11 +276,23 @@ const saveRhythmBestRecord = async (records,songId,difficultyId,value,version=1)
 const loadRhythmBestRecordsOf = async version => rhythmBestRecordsWithChartResets(normalizeRhythmBestRecords(await storeGet(version===2?RHYTHM_BEST_RECORDS_V2_KEY:RHYTHM_BEST_RECORDS_KEY,{},false)),await storeGet(RHYTHM_BEST_CHART_RESET_KEY,{},false));
 // いまの数え方で見る自己ベスト。切り替えの時刻(と確認待ちの試作)を見て、新しい数え方なら v2 に旧の印(クリア・称号)を重ねて返す。
 // 切り替え前は今までどおり v1 をそのまま返す
+// ビートダンジョンの「装備・強化を除いた点」(mh_rhythm_dungeon_bare_best_v1・2026-12-19)は、最後に「高い方」で重ねて見せるだけ(保存値はどれも書き換えない)
 const loadRhythmBestRecordsNow = async () => {
   const legacy=await loadRhythmBestRecordsOf(1);
-  if(!(typeof rhythmTickRulesActive==='function'&&rhythmTickRulesActive()))return legacy;
+  const tick=typeof rhythmTickRulesActive==='function'&&rhythmTickRulesActive();
   // 旧の記録の印を重ねたあとも、作り直した曲・難易度は作り直したあとの記録だけにする(旧の点・印を混ぜない)
-  return rhythmBestRecordsWithChartResets(rhythmBestRecordsWithLegacyMarks(await loadRhythmBestRecordsOf(2),legacy),await storeGet(RHYTHM_BEST_CHART_RESET_KEY,{},false));
+  const shown=!tick?legacy:rhythmBestRecordsWithChartResets(rhythmBestRecordsWithLegacyMarks(await loadRhythmBestRecordsOf(2),legacy),await storeGet(RHYTHM_BEST_CHART_RESET_KEY,{},false));
+  if(typeof rhythmBestRecordsWithDungeonBare!=='function')return shown;
+  let bare=null;try{bare=await storeGet(RHYTHM_DUNGEON_BARE_BEST_KEY,null,false);}catch(_){bare=null;}
+  return rhythmBestRecordsWithDungeonBare(shown,bare,tick?2:1);
+};
+// ビートダンジョンの1階ぶんの素の点を残す(新しいキーだけ)。version … 点の物差しの版。返すのは見せる記録(loadRhythmBestRecordsNow)
+const saveRhythmDungeonBareBest = async (songId,difficultyId,bare,version=1) => {
+  const song=RHYTHM_SONGS.find(item=>item.songId===songId);
+  if(!song||!rhythmSongDifficultyDefs(song).some(item=>item.id===difficultyId))return loadRhythmBestRecordsNow();
+  const store=await storeGet(RHYTHM_DUNGEON_BARE_BEST_KEY,null,false);
+  await storeSet(RHYTHM_DUNGEON_BARE_BEST_KEY,rhythmDungeonBareBestMerge(store,version,songId,difficultyId,bare),false);
+  return loadRhythmBestRecordsNow();
 };
 // <rhythm-achievement-io>
 // ===== モンヒロビートの実績の台帳(2026-10-05)。定義と計算は 13-bgm-and-rhythm-settings.jsx。仕様: docs/spec/RHYTHM_ACHIEVEMENTS.md =====
@@ -284,6 +361,47 @@ const recordRhythmAchievements = (bestRecords,options) => syncRhythmAchievements
   .then(result => claimRhythmAchievementRewards().then(() => result))
   .catch(() => ({ledger:null,added:[]}));
 // </rhythm-achievement-io>
+// ---- 順番待ち(2026-12-22) ----
+// 同じ持ち物を「読む → 足し引きする → 書く」処理を、画面をまたいで1つずつ進める。
+//   navigator.locks で順番は守れるが、前の処理が書いた保存がこの画面に届くのは少し遅れることがあり、古い値から計算してしまう。
+//   書いたあとに通し番号を付け、次の処理は、その番号が保存に届いたのを見てから読む。番号の正しい値は、遅れない置き場所(IndexedDB)に持つ。
+//   番号はセーブデータではない(mh_ で始めない = バックアップにも引き継ぎにも入れない)。無い・読めない・届かないときは、待つのをやめて今までどおり進む
+const MH_TURN_MARK_KEY='__mh_turn_mark__';
+const MH_TURN_WAIT_MS=2000;
+const mhTurnSoon=(p,ms)=>Promise.race([p,new Promise(r=>setTimeout(()=>r(null),ms))]).catch(()=>null);
+let _mhTurnDb=null;
+const mhTurnDb=()=>{
+  if(_mhTurnDb)return _mhTurnDb;
+  _mhTurnDb=mhTurnSoon(new Promise((ok,no)=>{
+    const r=window.indexedDB.open('monhero-turn',1);
+    r.onupgradeneeded=()=>{r.result.createObjectStore('turn');};
+    r.onsuccess=()=>{const db=r.result;db.onversionchange=()=>{db.close();_mhTurnDb=null;};db.onclose=()=>{_mhTurnDb=null;};ok(db);};
+    r.onerror=()=>no(r.error);
+  }),MH_TURN_WAIT_MS).then(db=>{if(!db)_mhTurnDb=null;return db;});
+  return _mhTurnDb;
+};
+// 読み書きに失敗したら、つながりを捨てて次に開き直す(スマホで裏に回ったあと、つながりだけが切れて知らせが来ないことがある)
+const mhTurnOr=async p=>{const v=await mhTurnSoon(p,MH_TURN_WAIT_MS);if(v===null)_mhTurnDb=null;return v;};
+const mhTurnRead=async name=>{
+  const db=await mhTurnDb();if(!db)return null;
+  return mhTurnOr(new Promise((ok,no)=>{const r=db.transaction('turn').objectStore('turn').get(name);r.onsuccess=()=>ok(Number.isSafeInteger(r.result)&&r.result>0?r.result:0);r.onerror=()=>no(r.error);}));
+};
+const mhTurnWrite=async (name,n)=>{
+  const db=await mhTurnDb();if(!db)return null;
+  return mhTurnOr(new Promise((ok,no)=>{const t=db.transaction('turn','readwrite');t.objectStore('turn').put(n,name);t.oncomplete=()=>ok(true);t.onerror=t.onabort=()=>no(t.error);}));
+};
+const mhTurnMark=name=>{try{const n=Number(window.localStorage.getItem(MH_TURN_MARK_KEY+name));return Number.isSafeInteger(n)&&n>0?n:0;}catch(_){return 0;}};
+const mhTurnRun=async (name,fn)=>{
+  const n=await mhTurnRead(name);
+  if(n!==null)for(const until=Date.now()+MH_TURN_WAIT_MS;mhTurnMark(name)<n&&Date.now()<until;)await new Promise(r=>setTimeout(r,10));
+  try{return await fn();}
+  finally{
+    // 印を保存へ書けたときだけ番号を進める(書けないのに進めると、次からずっと待つ)
+    if(n!==null){let ok=false;try{window.localStorage.setItem(MH_TURN_MARK_KEY+name,String(n+1));ok=true;}catch(_){/* いっぱいのとき */}if(ok)await mhTurnWrite(name,n+1);}
+  }
+};
+const mhTurnLocked=(name,fn)=>(typeof navigator!=='undefined'&&navigator.locks&&typeof navigator.locks.request==='function'
+  ?navigator.locks.request(name,()=>(typeof window!=='undefined'&&window.indexedDB&&!isStorageWriteBlocked()?mhTurnRun(name,fn):fn())):fn());
 // イベントPは通常イベント共通の恒久残高。イベント終了では消さない。
 const RHYTHM_EVENT_POINTS_KEY='mh_rhythm_event_points_v1';
 const normalizeRhythmEventPoints=value=>{

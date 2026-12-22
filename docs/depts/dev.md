@@ -7,7 +7,7 @@
 ## 最初に打つもの
 
 ```
-node tools/ctx.js decisions dev     社長の決めごと(進め方 + この部に関わる行だけ)
+node tools/ctx.js decisions dev     いま効いている進め方の決めと、この部に関わる行
 node tools/ctx.js brief               いまの状態
 ```
 
@@ -21,6 +21,7 @@ node tools/ctx.js brief               いまの状態
 - `monster-hero/src/parts/17-*`
 - `monster-hero/src/parts/18-*`
 - `monster-hero/src/parts/20-market-notices-help.jsx`
+- `monster-hero/src/parts/21-home-*`
 - `monster-hero/src/parts/23-rpg-debug.jsx`
 - `monster-hero/src/parts/25-*`
 - `monster-hero/src/parts/26-*`
@@ -49,7 +50,7 @@ node tools/ctx.js brief               いまの状態
 - `monster-hero/src/parts/64-*`
 - `monster-hero/src/parts/65-*`
 - `monster-hero/src/parts/66-*`
-- `monster-hero/src/parts/69-screen-home.jsx`
+- `monster-hero/src/parts/69-*home*.jsx`
 - `monster-hero/src/parts/70-bootstrap.jsx`(開かない)
 - `monster-hero/src/parts/72-*`
 - `monster-hero/src/parts/76-*`
@@ -104,4 +105,4 @@ node tools/ctx.js brief               いまの状態
 - [`docs/progress/tsugihagi-backlog.md`](../../docs/progress/tsugihagi-backlog.md)
 - [`docs/progress/speed-backlog.md`](../../docs/progress/speed-backlog.md)
 
-会話が長くなったら: `node tools/ctx.js handoff dev --write`(引き継ぎメモ → 新しい会話。[`SESSION_HANDOFF.md`](../rules/SESSION_HANDOFF.md))
+会話が長くなったら: `node tools/ctx.js handoff dev --write`(引き継ぎメモ → 窓口へ。[`SESSION_HANDOFF.md`](../rules/SESSION_HANDOFF.md))

@@ -3,7 +3,9 @@
 //   ・演奏の中の札(回復・盾・不屈が働いたとき)
 
 // 結果の画面の札(ダンジョン・無限回廊)。「BEST SCORE」の行の代わりに出す。healedInPlay … 演奏の中で戻ったライフ(実際の単位)
-function RhythmDungeonResultScore({ info, healedInPlay = 0 }) {
+// bare … 装備・強化を除いた点(いつもの BEST に残る点・2026-12-19)。bareNew … それで BEST を越えた。bareOff … 数えない階のわけ
+const RHYTHM_DUNGEON_BARE_OFF_TEXT = Object.freeze({ onehand: '「片手だけ」の階はいつものベストに残りません', buddy: '助手と叩いた階はいつものベストに残りません', assist: 'アシストモードはいつものベストに残りません' });
+function RhythmDungeonResultScore({ info, healedInPlay = 0, bare = null, bareNew = false, bareOff = '' }) {
   if (!info) return null;
   const healed = Math.max(0, Math.round(Number(healedInPlay) || 0));
   let lifeText = '';
@@ -23,6 +25,16 @@ function RhythmDungeonResultScore({ info, healedInPlay = 0 }) {
           {info.parts.map((p) => <span key={p.id} data-rhythm-dungeon-score-part={p.id} className="whitespace-nowrap text-amber-200/90">{p.label} {rhythmDungeonRateText(p.rate)}</span>)}
         </p>
       )}
+      {bare && Number.isFinite(Number(bare.score)) && (
+        <div data-rhythm-dungeon-bare data-bare-score={bare.score} data-bare-new={bareNew ? '1' : '0'} className="mt-0.5 flex flex-wrap items-baseline justify-between gap-x-2 text-[10px] font-bold text-sky-100">
+          <span className="whitespace-nowrap">装備・強化なしの点</span>
+          <span className="ml-auto flex shrink-0 items-baseline gap-1">
+            {bareNew && <b data-rhythm-dungeon-bare-new className="rounded-full bg-amber-400 px-1.5 py-px text-[9px] font-black leading-none text-slate-950">BEST 更新</b>}
+            <b className="tabular-nums text-[11px] text-sky-50">{Math.max(0, Math.floor(Number(bare.score))).toLocaleString()}</b>
+          </span>
+        </div>
+      )}
+      {!bare && RHYTHM_DUNGEON_BARE_OFF_TEXT[bareOff] && <p data-rhythm-dungeon-bare-off={bareOff} className="mt-0.5 text-[10px] font-bold text-slate-400">{RHYTHM_DUNGEON_BARE_OFF_TEXT[bareOff]}</p>}
       {(lifeText || healed > 0 || info.slain) && (
         <p data-rhythm-dungeon-result-life className="mt-0.5 flex flex-wrap gap-x-2 text-[10px] font-bold leading-snug text-emerald-200">
           {healed > 0 && <span data-rhythm-dungeon-healed-in-play>演奏の中でライフ +{healed}</span>}

@@ -10,7 +10,7 @@
 ### ⑥-4 モンヒロビートのイベントは、決まった手順で開く
 
 **必ず [`docs/spec/RHYTHM_EVENT_PLAYBOOK.md`](../../docs/spec/RHYTHM_EVENT_PLAYBOOK.md) を開いてから始める。**
-経緯: [`docs/rules/RHYTHM_EVENT.md`](../../docs/rules/RHYTHM_EVENT.md)
+経緯の記録: [`docs/history/rules/RHYTHM_EVENT.md`](../../docs/history/rules/RHYTHM_EVENT.md)
 
 - **足すのは `data/rhythm-event.js` へ1件だけ。** 画面のコードもSQLも触らない。
   順位ごとの個数は共通の決めごとなので、イベントごとに変えない
@@ -20,4 +20,4 @@
 - **イベント対象曲の譜面は開催中に触らない。** 作り直すなら新旧どちらも持ち(`-v3-` と `-v4-`)、
   `RHYTHM_SWITCHING_CHARTS` が `endAt` と**同じ時刻**で選ぶ。`difficulties` は **getter** にし、
   演奏のあいだは固定する(`rhythmChartSwitchHold`)。旧譜面は消さない。
-  `node tools/mode/rhythm-chart-switch-check.js` を通す
+  `node tools/mode/rhythm-chart-switch-check.js` を通す。フラグ1つ(`endFlick` など)を外すだけでも「譜面が変わる」に当たる

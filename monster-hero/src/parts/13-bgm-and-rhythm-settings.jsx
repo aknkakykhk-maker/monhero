@@ -95,6 +95,11 @@ const BGM_TRACKS = [
   { id:'melo_reason_short', name:'Reason short ver.', creator:'オリジナル', src:'audio/bgm-reason-short.mp3', gain:1, loop:true },
   { id:'melo_three_y_three_s', name:'3y3s', creator:'オリジナル', src:'audio/bgm-three-y-three-s.mp3', gain:1, loop:true },
   { id:'melo_paranoia_revolution', name:'PARANOiA Revolution', creator:'CLIMAX of MAXX 360', src:'audio/bgm-paranoia-revolution.mp3', gain:1, loop:true },
+  { id:'melo_deinos_phainein', name:'DEINOS PHAINEIN', creator:'Blacklolita vs Juggernaut.', src:'audio/bgm-deinos-phainein.mp3', gain:1, loop:true },
+  // Beyond the Falling Sky(2026-12-20 社長)。作曲者は分からないので出さない(窓口)。元の音源(mp3・48kHz)とジャケットは tools/art-sources/song-audio/beyond_the_falling_sky_full/
+  // ショートは原曲の頭107秒を切り出し、104.4秒から下げたもの(2026-12-22 社長の音源と同じ所)。フルは beyond_the_falling_sky_full
+  { id:'melo_beyond_the_falling_sky', name:'Beyond the Falling Sky short ver.', creator:'', src:'audio/bgm-beyond-the-falling-sky.mp3', gain:1, loop:true },
+  { id:'melo_beyond_the_falling_sky_full', name:'Beyond the Falling Sky', creator:'', src:'audio/bgm-beyond-the-falling-sky-full.mp3', gain:1, loop:true },
   // NNRT(2026-12-04 社長・台帳 r1204-036・ボス曲)。頭に2秒の無音を足した版。元の音源(mp3)は tools/art-sources/song-audio/nnrt/
   { id:'melo_nnrt', name:'NNRT', creator:'オリジナル', src:'audio/bgm-nnrt.mp3', gain:1, loop:true },
   // Thunderbolt・Almagest(2026-12-05 社長・台帳 r1205-001・ボス曲)。Thunderbolt は頭に1秒の無音を足した版・Almagest は元のまま。元の音源(mp3)は tools/art-sources/song-audio/<曲>/
@@ -310,6 +315,7 @@ const RHYTHM_SONG_GENRE_TAGS = Object.freeze({
   humanoid:        Object.freeze(['boss']),
   freedom_dive:    Object.freeze(['boss']),
   paranoia_revolution: Object.freeze(['boss']),
+  deinos_phainein: Object.freeze(['boss']),
   nnrt:            Object.freeze(['boss']),
   anima:           Object.freeze(['boss']),
   thunderbolt:     Object.freeze(['boss']),
@@ -399,6 +405,61 @@ const rhythmBestRecordsWithLegacyMarks = (current,legacy) => {
 };
 // 曲えらびで、その曲・難易度の自己ベストが旧の数え方の記録かどうか
 const rhythmBestShowsLegacy = (songId,difficultyId) => RHYTHM_BEST_LEGACY_SHOWN.has(`${songId}|${difficultyId}`);
+// ===== ビートダンジョン・無限回廊の「装備・強化を除いた点」(2026-12-19 社長 案A・称号と解放も数える・docs/progress/beat-dungeon-hiscore-2026-12-18/) =====
+//   演奏の中で、強化(判定の幅＋・盾)で持ち上げる前の判定と、ふつうのライフで並べて数えた点(30-rhythm-play.jsx の run.bare)を、新しいキーにだけ残す。
+//   ★mh_rhythm_best_v1 / _v2 には書かない(CLAUDE.md ⑦)。見せるとき(loadRhythmBestRecordsNow)だけ、いつもの記録と「高い方」を重ね、
+//     クリア・FULL COMBO などの印は「どちらかで取れていれば」立てる(次の難易度・HELL が開く・実績にも数える)。全国ランキングには送らない。
+//   形: { v1: { 曲: { 難易度: 1件の記録 } }, v2: {…} }。v1/v2 は点の物差しの版(いつもの記録と同じ分け方)。
+//   1件の記録は normalizeRhythmBestRecord の形 + chart(作り直した譜面の版の印。今の版と違えば重ねない)。壊れた値は捨てて空から
+const RHYTHM_DUNGEON_BARE_BEST_KEY = 'mh_rhythm_dungeon_bare_best_v1';
+const RHYTHM_DUNGEON_BARE_SHOWN = new Set();
+const rhythmDungeonBareChartTag = (songId,difficultyId) => {const tag=typeof rhythmChartResetTag==='function'?rhythmChartResetTag(songId,difficultyId):'';return typeof tag==='string'?tag:'';};
+const normalizeRhythmDungeonBareBest = value => {
+  const source=value&&typeof value==='object'&&!Array.isArray(value)?value:{};
+  const out={v1:{},v2:{}};
+  for(const ver of ['v1','v2']){
+    const songs=source[ver]&&typeof source[ver]==='object'&&!Array.isArray(source[ver])?source[ver]:{};
+    for(const [songId,byDiff] of Object.entries(songs)){
+      if(!songId||songId.length>80||!byDiff||typeof byDiff!=='object'||Array.isArray(byDiff))continue;
+      for(const [diff,rec] of Object.entries(byDiff)){
+        if(!/^[A-Z][A-Z0-9_]{0,23}$/.test(diff)||!rec||typeof rec!=='object'||Array.isArray(rec))continue;
+        const n=normalizeRhythmBestRecord(rec);if(!n.played)continue;
+        (out[ver][songId]||(out[ver][songId]={}))[diff]={...n,chart:typeof rec.chart==='string'?rec.chart.slice(0,40):''};
+      }
+    }
+  }
+  return out;
+};
+// 1階ぶんの素の点を足す(高ければ上書き・印はどちらかで取れていれば)。同じ結果を2回通しても値は増えない。元の値は書き換えず新しい物を返す
+const rhythmDungeonBareBestMerge = (store,version,songId,difficultyId,bare) => {
+  const next=normalizeRhythmDungeonBareBest(store);
+  if(!bare||typeof bare!=='object'||typeof songId!=='string'||typeof difficultyId!=='string')return next;
+  const ver=version===2?'v2':'v1',tag=rhythmDungeonBareChartTag(songId,difficultyId);
+  const prev=next[ver]?.[songId]?.[difficultyId];
+  const base=prev&&prev.chart===tag?prev:null;/* 譜面を作り直したあとは、前の版の点と比べない */
+  (next[ver][songId]||(next[ver][songId]={}))[difficultyId]={...mergeRhythmBestRecord(base,bare),chart:tag};
+  return next;
+};
+// 見せる記録へ重ねる(loadRhythmBestRecordsNow の最後)。records は書き換えず新しい物を返す。素の点が高い曲・難易度は RHYTHM_DUNGEON_BARE_SHOWN に覚える(曲えらびの「ダンジョン」の印)
+const rhythmBestRecordsWithDungeonBare = (records,store,version) => {
+  const now=normalizeRhythmBestRecords(records),bare=normalizeRhythmDungeonBareBest(store)[version===2?'v2':'v1'];
+  RHYTHM_DUNGEON_BARE_SHOWN.clear();
+  for(const songId of Object.keys(now)){
+    for(const diff of Object.keys(now[songId]||{})){
+      const a=now[songId][diff],b=bare?.[songId]?.[diff];
+      if(!a||!b||b.chart!==rhythmDungeonBareChartTag(songId,diff))continue;
+      const marks={played:true,clear:a.clear||b.clear===true,fullCombo:a.fullCombo||b.fullCombo===true,allExcellent:a.allExcellent||b.allExcellent===true,allMarvelous:a.allMarvelous||b.allMarvelous===true};
+      if(Number(b.bestScore)>Number(a.bestScore)){
+        const {chart,...rec}=b;
+        now[songId][diff]={...rec,...marks,maxCombo:Math.max(Number(a.maxCombo)||0,Number(b.maxCombo)||0)};
+        RHYTHM_DUNGEON_BARE_SHOWN.add(`${songId}|${diff}`);RHYTHM_BEST_LEGACY_SHOWN.delete(`${songId}|${diff}`);
+      }else now[songId][diff]={...a,...marks};
+    }
+  }
+  return now;
+};
+// 曲えらびで、その曲・難易度のベストがダンジョン(装備・強化を除いた点)の記録かどうか
+const rhythmBestShowsDungeon = (songId,difficultyId) => RHYTHM_DUNGEON_BARE_SHOWN.has(`${songId}|${difficultyId}`);
 // 全国ランキングへの送信に失敗したときだけ退避する専用キー(2026-09-04)。
 // 既存のBEST記録(RHYTHM_BEST_RECORDS_KEY)とは別で、自動の再送はしない
 // (端末内に「送れなかった記録が残っている」という手がかりを残すだけ)。
@@ -962,7 +1023,7 @@ const RHYTHM_FX_GROUP_ICONS = Object.freeze({stage:'🌌',road:'🛣',note:'🎵
 // 長い説明は「?」で開く。ここは「選ぶのに要る一言」だけ(全角20字くらいまで・題の言い直しをしない)。
 // 名前が自分で分かる項目(判定文字表示など)には書かない。
 const RHYTHM_OPTION_HINTS = Object.freeze({
-  '視点演出':'道を見る高さと奥の向きが変わる',
+  '視点演出':'空中ノーツのある譜面で視点が動く',
   'ノーツの速さ':'流れる見た目の速さ。判定は同じ',
   'タイミング調整':'叩いた時と判定のずれを直す',
   'ノーツサイズ':'見た目の大きさだけ。判定は同じ',
@@ -1010,7 +1071,7 @@ const RHYTHM_OPTION_CHOICE_HINTS = Object.freeze({
   frameRateMode:{POWER_SAVE:'毎秒60回ほど。熱くなりにくく電池長持ち',DEVICE:'画面の速さのまま。なめらかだが熱くなりやすい'},
   renderQuality:{AUTO:'「高」で始め、詰まったら自動で下げる',HIGH:'1番細かい(既定)',STANDARD:'少し粗く描いて負担を減らす',SAVE:'さらに粗く。1番熱くなりにくい'},
   noteDrawMode:{AUTO:'GPU があれば WebGL、無ければ Canvas',STANDARD:'CPU で描く。どの端末でも同じ動き',LIGHT:'GPU で描く。光の輝き方が変わる'},
-  laneStyle:{ECLIPSE:'標準。長いスライドに合わせて道が傾く',ECLIPSE_STILL:'月蝕の立体感を保って道の傾きを止める',CLASSIC:'これまでの道とノーツで遊ぶ'},
+  laneStyle:{ECLIPSE:'標準。空中ノーツのある譜面で道が傾く',ECLIPSE_STILL:'月蝕の立体感を保って道の傾きを止める',CLASSIC:'これまでの道とノーツで遊ぶ'},
   stageTheme:{NONE:'描画方式に合わせる',MOONLIGHT:'月明かりの差す聖堂',STARS:'星の流れる夜空と浮島',GRAND_OPEN:'金色の光と紙吹雪'},
   stageEffect:{LIVE:'ライト・レーザー・ペンライト。1番重い',VIVID:'ジャケットを敷いて拍で光る',CALM:'ジャケットと拍の光だけ',SIMPLE:'これまでの見た目(既定)'},
   timingDisplay:{STANDARD:'早い・遅いだけ',MS:'ずれをmsの数字でも出す',METER:'数字＋判定ラインの上にメーター'},
@@ -1090,10 +1151,12 @@ const rhythmFxRenderOptions = (settings,live=settings) => {
     // ホールド・スライドを押せている間、帯を指の所からなぞるように光らせる(設定 holdTrace・既定 ON・演出量や軽量モードに関係なく)
     holdTrace:!!settings&&settings.holdTrace!==false};
 };
-// 判定文字の大きさ(設定 fx「判定文字の大きさ」)。判定文字の枠ごと、下のふちを軸に広げ・縮める(文字の後ろの光・ずれメーターも一緒に)。
-// 枠は translate で中央へ寄せているので、別の指定の scale を使う(transform を上書きしない)。おまかせ・標準は何も付けない
+// 判定文字の枠の置き場所と大きさ(設定 fx「判定文字の大きさ」)。演奏の地上・空中とマルチの観戦の3か所が、これ1つを使う。
+// 枠ごと、下のふちの真ん中を軸に広げ・縮める(文字の後ろの光・ずれメーターも一緒に)。
+// ★真ん中へは、幅88%・左6%で置く。「left:50% + -translate-x-1/2」と scale を重ねない: scale は移動にも掛かるので、
+//   字が横へずれる(標準 .8 で右へ 8.8%・小 .65 で右へ 15.4%・大 1.1 で左へ 4.4%。2026-12-22 r1222-082 で直した・rhythm-judgment-center-check.js)
 // 2026-12-05 r1205-066 ②-1: 判定の字が来るノーツを隠さないよう、どの段も一回り小さくした(標準 1→.8・大 1.3→1.1・小 .75→.65)
-const rhythmJudgeScaleStyle = settings => {const v=rhythmFxPick(settings,'judgeSize');return {scale:v==='L'?'1.1':v==='S'?'.65':'.8',transformOrigin:'50% 100%'};};
+const rhythmJudgeScaleStyle = settings => {const v=rhythmFxPick(settings,'judgeSize');return {left:'6%',width:'88%',scale:v==='L'?'1.1':v==='S'?'.65':'.8',transformOrigin:'50% 100%'};};
 // 背景の段(rhythmStageLevel の答え)を、出すを選んだ背景の項目が出る段まで上げる(下げはしない。下げるのは項目ごとの「出さない」)
 const RHYTHM_STAGE_ORDER = Object.freeze(['SIMPLE','CALM','VIVID','LIVE']);
 const rhythmFxStageLevel = (settings,base) => {
