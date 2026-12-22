@@ -1,0 +1,119 @@
+// 撮り比べの中で使う: 今回足した・直した更新履歴の項目だけを窓で開いて測る(2026-12-22 窓口)。
+// 撮り比べは両方の版に枝の data/changelog.js を配る(中身が増えるたびに赤くしないため)。
+// そのぶん、足した項目の崩れは比べても出ないので、ここで はみ出し・切れ・折れ・絵の欠け を直に測る。
+'use strict';
+const vm = require('vm');
+
+const FILE = 'monster-hero/data/changelog.js';
+const MAX_ENTRIES = 12;
+// 細い端末の幅も測る(撮り比べの大きさに足す)
+const NARROW = { tag: 'semai', w: 320, h: 640, name: '細い縦', sa: { top: 0, bottom: 0, left: 0, right: 0 } };
+
+const entriesOf = (text) => {
+  const box = {};
+  vm.createContext(box);
+  vm.runInContext(`${text}\n;this.__list=CHANGELOG;`, box, { timeout: 10000 });
+  return JSON.parse(JSON.stringify(box.__list));
+};
+// 枝で足した・直した項目
+const changedEntries = (baseText, headText) => {
+  const before = new Set(entriesOf(baseText).map((e) => JSON.stringify(e)));
+  return entriesOf(headText).filter((e) => !before.has(JSON.stringify(e)));
+};
+// 項目が指す絵の道(monster-hero/ から)。版の印(?v=)は外す
+const imagesOf = (entries) => [...new Set((JSON.stringify(entries).match(/images\/[\w./-]+\.(?:png|jpe?g|webp|gif|svg)/gi) || []).map((p) => `monster-hero/${p}`))];
+
+// ページの中で実行する。開いてある項目を測って、崩れの一覧を返す(項目が無ければ null)
+const inPage = async (title) => {
+  const plain = (t) => String(t).replace(/[\u200B-\u200D\u2060]/g, ''); // 折り位置の見えない字は比べない
+  const list = document.querySelector('[data-changelog-list]');
+  const item = [...document.querySelectorAll('[data-changelog-detail] .mh-changelog-item')].find((s) => { const b = s.querySelector('b'); return b && plain(b.textContent) === plain(title); });
+  if (!list || !item) return null;
+  const issues = [];
+  const label = (el) => `${el.tagName.toLowerCase()}「${(el.textContent || el.getAttribute('alt') || '').trim().slice(0, 30)}」`;
+  for (const img of item.querySelectorAll('img')) {
+    img.loading = 'eager';
+    img.scrollIntoView({ block: 'center' });
+    if (!img.complete) await new Promise((done) => { img.addEventListener('load', done); img.addEventListener('error', done); setTimeout(done, 8000); });
+    if (img.style.display === 'none' || !img.naturalWidth) issues.push(`絵が読めない: ${img.getAttribute('src')}`);
+  }
+  item.scrollIntoView({ block: 'start' });
+  const box = list.getBoundingClientRect();
+  for (const el of [item, ...item.querySelectorAll('*')]) {
+    const cs = getComputedStyle(el), r = el.getBoundingClientRect();
+    if (cs.display === 'none' || cs.visibility === 'hidden' || (!r.width && !r.height)) continue;
+    if (r.right > box.right + 1 || r.left < box.left - 1) issues.push(`はみ出し: ${label(el)}`);
+    else if (el.clientWidth && el.scrollWidth > el.clientWidth + 1 && !/auto|scroll/.test(cs.overflowX)) issues.push(`横にあふれる: ${label(el)}`);
+    if (/hidden|clip/.test(cs.overflowY) && el.clientHeight && el.scrollHeight > el.clientHeight + 1) issues.push(`縦に切れる: ${label(el)}`);
+  }
+  // 折れ: 行の頭に来てはいけない字(japanese-linebreak-check.js と同じ並び)と、英単語・数字の途中
+  const badHead = /[ー。、』」）】〉》〕｝ぁぃぅぇぉっゃゅょゎァィゥェォッャュョヮヵヶ：；！？]/;
+  const blockOf = (node) => { let el = node.parentElement; while (el && el !== item && getComputedStyle(el).display.startsWith('inline')) el = el.parentElement; return el; };
+  const walker = document.createTreeWalker(item, NodeFilter.SHOW_TEXT);
+  const range = document.createRange();
+  let prev = null;
+  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+    const block = blockOf(node);
+    for (let i = 0; i < node.data.length; i++) {
+      const ch = node.data[i];
+      if (/\s/.test(ch)) { if (prev) prev.joined = false; continue; }
+      range.setStart(node, i); range.setEnd(node, i + 1);
+      const r = range.getClientRects()[0];
+      if (!r || !r.width) continue;
+      if (prev && prev.block === block && r.top > prev.top + r.height * 0.5) {
+        const near = node.data.slice(Math.max(0, i - 8), i + 8);
+        if (badHead.test(ch)) issues.push(`行の頭に「${ch}」が来る: …${near}…`);
+        else if (prev.joined && /[A-Za-z0-9]/.test(ch) && /[A-Za-z0-9]/.test(prev.ch)) issues.push(`英単語・数字の途中で折れる: …${near}…`);
+      }
+      prev = { block, top: r.top, ch, joined: true };
+    }
+  }
+  return [...new Set(issues)].slice(0, 8);
+};
+
+// 更新履歴の窓で、題の入っている行を開く。どのタブにも無ければ false
+const openRow = async (s, title) => {
+  for (const tab of ['更新情報', 'イベント', '不具合情報']) {
+    await s.page.locator('.mh-changelog-tabs button', { hasText: tab }).first().click({ timeout: 8000 });
+    await s.wait(400);
+    const found = await s.page.evaluate((t) => {
+      const row = [...document.querySelectorAll('[data-changelog-list] article[data-changelog-group]')].find((a) => {
+        const peek = a.querySelector('[data-changelog-peek]');
+        const plain = (x) => String(x).replace(/[\u200B-\u200D\u2060]/g, '');
+        return peek ? plain(peek.textContent).includes(plain(t)) : [...a.querySelectorAll('.mh-changelog-item b')].some((b) => plain(b.textContent) === plain(t));
+      });
+      if (!row) return false;
+      if (row.getAttribute('data-changelog-open') !== '1') row.querySelector('[data-changelog-toggle]').click();
+      return true;
+    }, title);
+    if (found) { await s.wait(600); return true; }
+  }
+  return false;
+};
+
+// session(size) で開いた画面を使って測る。返り値は { measured, skipped, issues:[{ size, title, what }] }
+const measure = async ({ entries, sizes, session, open }) => {
+  // 開発メモ(dev)は窓に出ない。出す時や合図を持つ項目(releaseFlag・unreleasedFlag・visibleFrom)は、窓に無ければ「まだ出ない」に数える
+  const skipped = entries.filter((e) => e.dev === true).map((e) => e.title);
+  const targets = entries.filter((e) => e.dev !== true).slice(0, MAX_ENTRIES);
+  const gated = (e) => !!(e.releaseFlag || e.unreleasedFlag || e.visibleFrom);
+  const issues = [];
+  if (!targets.length) return { measured: 0, skipped, issues };
+  for (const size of sizes) {
+    const s = await session(size);
+    try {
+      if (!await open(s)) { issues.push({ size: size.name, title: '(全部)', what: '更新履歴の窓が開けない' }); continue; }
+      for (const e of targets) {
+        const what = await openRow(s, e.title) ? await s.page.evaluate(inPage, e.title) : null;
+        if (what === null && gated(e)) { if (!skipped.includes(e.title)) skipped.push(e.title); }
+        else if (what === null) issues.push({ size: size.name, title: e.title, what: '更新履歴の窓に見つからない' });
+        else for (const w of what) issues.push({ size: size.name, title: e.title, what: w });
+      }
+    } catch (error) {
+      issues.push({ size: size.name, title: '(途中)', what: `測れなかった: ${String(error.message).split('\n')[0].slice(0, 120)}` });
+    } finally { await s.close(); }
+  }
+  return { measured: targets.length, skipped, issues };
+};
+
+module.exports = { FILE, NARROW, MAX_ENTRIES, changedEntries, imagesOf, measure };
