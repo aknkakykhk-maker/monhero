@@ -101,17 +101,26 @@ const gallery = (kind) => async (s) => {
     const plain = kind === 'sil' || kind === 'figure';
     const W = innerWidth, H = innerHeight;
     let cols = 1; while (Math.ceil(items.length / cols) * (H / cols) > H) cols += 1;
+    // 横画面では、立ち姿の箱の幅が画面の42%に決まっていて、マスの外へ出て1枚も写っていなかった(2026-12-23)。箱の幅はマスに合わせる(下の boxCss)。
+    //   上に56px 空けて置くので、1マス130px 以上の高さにする
+    if (plain) cols = Math.max(cols, Math.ceil(items.length / Math.max(1, Math.floor(H / 130))));
+    const cellH = plain ? H / Math.ceil(items.length / cols) : H / cols;
     const box = document.createElement('div');
     box.id = '__vcGallery'; box.style.cssText = 'position:fixed;inset:0;z-index:2147483000;background:#56607a;overflow:hidden';
+    const boxCss = document.createElement('style'); boxCss.textContent = '#__vcGallery .mh-nv-fig{left:0!important;right:auto!important;width:100%!important}'; box.appendChild(boxCss);
+    const mount = document.createElement('div'); box.appendChild(mount);
     document.body.appendChild(box);
     const Css = () => { useXmasNovelCss(); return null; }; // 事件簿の見た目(CSS)を、本番と同じ入れ方で入れる
-    const root = window.__vcGalleryRoot = ReactDOM.createRoot(box);
+    const root = window.__vcGalleryRoot = ReactDOM.createRoot(mount);
     root.render(h(React.Fragment, null, h(Css), typeof XmasNovelSilDefs === 'function' ? h('div', { className: 'mh-nv', style: { position: 'absolute', width: 0, height: 0 } }, h(XmasNovelSilDefs)) : null,
-      items.map((it, i) => h('div', { key: i, style: { position: 'absolute', left: (i % cols) * (W / cols), top: Math.floor(i / cols) * (H / cols), width: W / cols, height: H / cols, overflow: 'hidden', outline: '1px solid #333' } },
+      items.map((it, i) => h('div', { key: i, 'data-vc-cell': i, style: { position: 'absolute', left: (i % cols) * (W / cols), top: Math.floor(i / cols) * cellH, width: W / cols, height: cellH, overflow: 'hidden', outline: '1px solid #333' } },
         h('div', { className: 'mh-nv', style: { position: 'absolute', left: 0, top: 0, right: 'auto', bottom: 'auto', width: plain ? '100%' : W, height: plain ? '100%' : H, ...(plain ? {} : { transform: `scale(${1 / cols})`, transformOrigin: '0 0' }), background: 'none' } }, it)))));
     const t = Date.now(); let imgs = [];
     do { await new Promise((r) => setTimeout(r, 200)); imgs = [...box.querySelectorAll('img')]; } while (Date.now() - t < 20000 && !(imgs.length && imgs.every((i) => i.complete)));
-    return imgs.length && imgs.every((i) => i.naturalWidth) ? items.length : 0;
+    await new Promise((r) => setTimeout(r, 600));
+    // 絵が見えていなければ「撮れなかった」にする(枠だけを撮って「違い0」と言わない)
+    const seen = (i) => { const b = i.getBoundingClientRect(), c = i.closest('[data-vc-cell]').getBoundingClientRect(), w = Math.min(b.right, c.right) - Math.max(b.left, c.left), hh = Math.min(b.bottom, c.bottom) - Math.max(b.top, c.top); return w > 3 && hh > 3 && getComputedStyle(i).visibility !== 'hidden'; };
+    return imgs.length && imgs.every((i) => i.naturalWidth && seen(i)) ? items.length : 0;
   }, kind);
   await s.wait(1200);
   return n > 0;
