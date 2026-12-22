@@ -171,7 +171,9 @@ check('叡智: ライフ/ガッツ自動回復1%・上限7%', same(tiers[2], { a
 // 説明文は本番のgetDynamicDescをそのまま動かす
 const myaruRateSrc = source.match(/const myaruSelfDamageRate = [\s\S]+?;\n/);
 check('みゃるの自傷率を共通計算する', !!myaruRateSrc);
-const descCtx = { CADMIUM_TIERS: tiers };
+// 攻撃の倍率は元のカードの表から数える(手札のカードの baseValue は、もう段のぶんが足してある)
+const TEACHING_ORIGIN = [{ id: 'atsu', baseValue: 1.5, step: 1.5 }, { id: 'myaru', baseValue: 2.0, step: 0.5, selfDmg: 0.5, dmgStep: 0.1 }];
+const descCtx = { CADMIUM_TIERS: tiers, TEACHING_CARDS: TEACHING_ORIGIN };
 vm.createContext(descCtx);
 const descStart = source.indexOf('const getDynamicDesc');
 const descEnd = source.indexOf('const getFullEvolutionDetails');
@@ -190,6 +192,12 @@ const otherDesc = (id, level, extra = {}) => descCtx.__d({ id, ...extra }, true,
 check('おりょうの説明文は整数のまま', otherDesc('oryo', 0) === '攻撃 10%アップ' && otherDesc('oryo', 2) === '攻撃 30%アップ');
 check('みゃるの説明文は整数のまま', otherDesc('myaru', 0, { baseValue: 2.0, step: 0.5, selfDmg: 0.5, dmgStep: 0.1 }) === '次ターン攻撃 2.0倍・自傷 50%');
 
+const grown = (id, level) => { const o = TEACHING_ORIGIN.find((c) => c.id === id); return { ...o, baseValue: o.baseValue + level * o.step, evoLevel: level }; };
+for (const [id, want] of [['atsu', ['1.5倍', '3.0倍', '4.5倍']], ['myaru', ['2.0倍', '2.5倍', '3.0倍']]]) {
+  const got = [0, 1, 2].map((lv) => descCtx.__d(grown(id, lv), true, lv));
+  check(`${id}: 強化した手札でも、説明の倍率が二重に増えない`, got.every((t, lv) => t.includes(`攻撃 ${want[lv]}`)), got.join(' / '));
+}
+
 // --- ③ みゃる ---
 const myaruRate = descCtx.__r;
 const myaruCard = { selfDmg: 0.5, dmgStep: 0.1 };
@@ -202,7 +210,7 @@ check('みゃるの実戦処理は進化後の自傷率と既存の特殊ルー�
 check('みゃるの自傷のもとになるライフは、タクティクスだけ飲んだ子のもの',
   has('? normalizeTacticsUnit(tacticsUnitsRef.current[slotIdx]).hp : hpBeforeEnemyAttack;')
     && !has('hpBeforeEnemyAttack*myaruSelfDamageRate(card)*effMul'));
-check('みゃるの表示は実戦処理と同じ自傷率を使う', has('pct(myaruSelfDamageRate(t,level))'));
+check('みゃるの表示は実戦処理と同じ自傷率を使う', has('pct(myaruSelfDamageRate(base0,level))'));
 check('みゃるのLv1～Lv3表示',
   [0, 1, 2].map(level => otherDesc('myaru', level, { baseValue: 2.0, step: 0.5, selfDmg: 0.5, dmgStep: 0.1 }))
     .join('|') === '次ターン攻撃 2.0倍・自傷 50%|次ターン攻撃 2.5倍・自傷 40%|次ターン攻撃 3.0倍・自傷 30%');
