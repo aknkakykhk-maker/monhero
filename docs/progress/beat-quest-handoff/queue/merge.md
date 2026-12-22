@@ -203,6 +203,7 @@
 | masmon-name-fit | ヘヤくん2 | claude/masmon-team-name-fit-1223 | d7c4eeb44c70f5497f6b2868028d681c2969eadb | 2026-12-23 05:16 | 2026-12-23 05:16 | 準備済み | 未作成 | 手元453本合格・ミハリ不要。単独のPR(窓口の指示)。マージは社長の写真OKのあと |
 | life-board-fit | ヘヤくん2 | claude/life-spar-board-fit-1223 | db8d58261145aeaf28218bf6ef394755d9f2e008 | 2026-12-23 05:51 | 2026-12-23 05:51 | 準備済み | 未作成 | 手元の検査合格・社長OK済み。CIがそろったらマージ係9へ渡す |
 | tidy-voice-branch-20261223-ongaku | オンガクくん2(クロード・開発部) | claude/tidy-voice-branch-1223 | 9bdd72abf183ca846478587ec7a0241d7a03e0a2 | 2026-12-23 05:56 | 2026-12-23 05:56 | 準備済み | [#10604](https://github.com/aknkakykhk-maker/monhero/pull/10604) | 消す枝の一覧に1行足すだけ(assets/monbee-result-voices・社長の許可あり・zip は main と同じ中身)。ミハリ不要・見た目は変わらない。CI の途中。受け手はマージ係9 |
+| masmon-learn-fill-20261223 | シツライくん2 | claude/masmon-learn-fill-20261223 | cd295851d7189daa6fbf00915c933513a6f3a6cd | 2026-12-23 06:09 | 2026-12-23 06:09 | 準備済み | [#10607](https://github.com/aknkakykhk-maker/monhero/pull/10607) | 手元460本OK・ミハリ2 OK(cd295851)。台帳r1223-016がmainに入ってから |
 
 ## 12月22日朝の切り替えに備えた控え（コーデックス12）
 
