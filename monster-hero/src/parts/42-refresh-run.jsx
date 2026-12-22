@@ -17,6 +17,8 @@ const refreshRunCss = () => {
 ${RF_H} ${T} .mh-phase-count.mh-phase-count{position:absolute!important;left:auto!important;bottom:auto!important;top:-1px!important;right:-1px!important;display:flex;width:44px!important;height:30px!important;align-items:center;justify-content:center;padding:0!important;border-radius:0 11px 0 13px;clip-path:none;color:#2f1b02;font-size:16px!important;text-shadow:0 1px 0 #fff6;background:linear-gradient(#ffe48a 0 42%,#e2b048 42%);box-shadow:-1px 1px 0 1.5px #0a0d0c}
 ${RF_H} ${T} .mh-phase-count::after{display:none}
 ${RF_H} ${T} button[data-ph-on] .mh-phase-card-name{padding-right:30px}
+/* 選んだ1回だけを取り消す小さい札: 指で押せる高さ */
+${RF_H} ${T} button[aria-label$="を取り消す"]{min-height:42px}
 /* 小さい縦: 2×2 */
 @container (max-height:560px) and (max-width:480px){
 ${RF_H} ${T} .mh-phase-cards{grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-template-rows:repeat(2,minmax(0,1fr))!important}
@@ -75,6 +77,8 @@ R ${C}{grid-template-rows:auto auto minmax(0,1fr)}
 R ${C}>:first-child{grid-area:1/1;margin-bottom:6px}
 R ${C}>[data-teaching-owned]{grid-area:2/1;margin:0}
 R ${C}>.mhrun-party{grid-area:3/1}
+R ${C}>.mhrun-party>span{flex-basis:52%;max-height:210px;margin:0 -4%}
+R ${C}>.mhrun-party[data-n="1"]>span{flex-basis:80%}
 R ${C}>.mh-scroll{grid-area:1/2/-1/3;width:100%;max-width:none!important;height:100%}
 R ${C}>.mh-scroll>.grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:14px 9px;padding-top:12px}
 R ${C}>.mh-scroll .mh-ph-frame{display:grid;min-height:158px!important;grid-template-columns:46px minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr);align-items:center;gap:1px 6px!important;padding:12px 7px 7px!important}
@@ -87,7 +91,14 @@ R ${W}{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);
 R ${W}>:first-child{display:contents}
 R ${W}>:first-child>:first-child{grid-area:1/1;align-self:end;margin-bottom:12px}
 R ${W}>button{grid-area:2/1;margin-bottom:6px}
-R ${W} [data-wave-result-rows]{grid-area:1/2/3/3;max-width:none;max-height:100%;margin:0;padding:6px 10px;overflow-y:auto}
+R ${W}:has(>.mhrun-party){grid-template-rows:auto minmax(0,1fr) auto}
+R ${W}:has(>.mhrun-party)>:first-child>:first-child{align-self:start;margin:4px 0 0}
+R ${W}:has(>.mhrun-party)>:first-child>:first-child>svg{display:none}
+R ${W}>.mhrun-party{grid-area:2/1}
+R ${W}>.mhrun-party>span{flex-basis:50%;max-height:200px;margin:0 -4%}
+R ${W}>.mhrun-party[data-n="1"]>span{flex-basis:80%}
+R ${W}:has(>.mhrun-party)>button{grid-area:3/1}
+R ${W} [data-wave-result-rows]{grid-area:1/2/-1/3;max-width:none;max-height:100%;margin:0;padding:6px 10px;overflow-y:auto}
 R ${W} [data-wave-result-rows]>*{margin-top:3px!important;padding-top:0!important;padding-bottom:1px!important}
 R ${W} [data-wave-result-rows] :is(.text-base,.text-lg,.text-xl){font-size:14px;line-height:1.35}
 R ${W} [data-wave-result-rows] .grid-cols-4>div{padding:2px!important;gap:1px!important}
@@ -134,7 +145,7 @@ R ${U}>:first-child{margin-bottom:6px}
 R .mhrun-party{display:flex;width:100%;min-height:0;height:100%;align-items:flex-end;justify-content:center;padding:4px 0 2px;overflow:hidden}
 R .mhrun-party>span{display:flex;flex:0 1 38%;height:100%;min-width:0;max-height:130px;align-items:flex-end;justify-content:center;margin:0 -3%}
 R .mhrun-party[data-n="1"]>span{flex-basis:60%}
-R .mhrun-party>span>:is(img,canvas){width:100%;height:100%;object-fit:contain;object-position:50% 100%;filter:drop-shadow(0 4px 3px #000a)}R .mhrun-party b{font-size:44px}`, 520)}
+R .mhrun-party>span>:is(img,canvas){width:100%;height:100%;object-fit:contain;object-position:50% 100%;--mh-art-py:100%;filter:drop-shadow(0 4px 3px #000a)}R .mhrun-party b{font-size:44px}`, 520)}
 /* 小さい横(568×320): 左の列を詰め、題は1行に */
 @container (max-width:640px) and (max-height:380px) and (min-aspect-ratio:1/1){
 ${RF_H} :is(${T},${C}){column-gap:10px}
@@ -149,7 +160,15 @@ ${RF_H} ${T} .mh-phase-cards .mh-phase-card-nums{font-size:11px!important;letter
 ${RF_H} ${T} .mh-phase-count.mh-phase-count{width:32px!important;height:24px!important;font-size:13px!important}
 ${RF_H} ${T} .mh-ph-frame.rounded-full svg{display:none}
 ${RF_H} ${T}>:last-child>button{min-height:44px;padding-inline:8px;font-size:12px}
+${RF_H} ${T}>.mhrun-party{display:none!important}
+${RF_H} ${T} button[aria-label$="を取り消す"]>.shrink-0:first-of-type{display:none}
 ${RF_H} ${TT} [data-tactics-training-target] .h-14{width:36px;height:36px}
+${RF_H} ${TT} button[aria-label$="を取り消す"]{min-height:36px}
+${RF_H} ${TT}{row-gap:0}${RF_H} ${TT} [data-tactics-training-progress] button{min-height:0;padding-block:2px}
+${RF_H} ${TT}>:last-child>button{min-height:40px}
+${RF_H} ${W} [data-wave-result-rows]{padding:3px 8px}
+${RF_H} ${W} [data-wave-result-rows]>*{margin-top:1px!important;padding-bottom:0!important}
+${RF_H} ${W} [data-wave-result-rows] :is(.text-base,.text-lg,.text-xl){font-size:12px;line-height:1.25}
 ${RF_H} ${TT} [data-tactics-training-target] .rounded-full.bg-amber-400{display:none}
 ${RF_H} ${TT} [data-tactics-training-target] .mh-ph-panel{padding:4px 6px;gap:6px}${RF_H} ${TT} [data-tactics-training-target] .line-clamp-2{font-size:13px}
 ${RF_H} ${TT} [data-tactics-training-progress] .h-9{width:26px;height:26px}

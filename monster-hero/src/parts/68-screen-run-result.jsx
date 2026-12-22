@@ -169,6 +169,8 @@ function WaveResultScreen({
         </>)}
       </div>
       </div>
+      {/* 一新の横向きだけ: いま立っているモンスターを左に大きく見せる(42-refresh-run.jsx) */}
+      {typeof homeRefreshOn==='function'&&homeRefreshOn()&&<RefreshRunParty slots={slots}/>}
       <button onClick={handleNextWave} disabled={runFinalizing} aria-busy={runFinalizing} className={`w-full max-w-xs py-3 rounded-2xl font-black text-lg uppercase shadow-[0_0_20px_rgba(255,255,255,0.3)] shrink-0 [@media(orientation:landscape)_and_(max-height:520px)]:col-start-1 [@media(orientation:landscape)_and_(max-height:520px)]:row-start-2 [@media(orientation:landscape)_and_(max-height:520px)]:self-start${battleTutorialSpotClass('waveNext')} ${runFinalizing?'bg-slate-500 text-slate-300 cursor-not-allowed':'bg-white text-indigo-900 active:scale-95'}`}>{runFinalizing?'処理中…':<>次へ進む <ChevronRight className="inline" size={20}/></>}</button>
     </div>
   
