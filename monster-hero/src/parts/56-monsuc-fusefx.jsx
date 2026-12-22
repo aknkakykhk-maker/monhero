@@ -9,7 +9,7 @@ const MSX_FZ_SPIN = Object.freeze({ steps: Object.freeze([1200, 1980, 420]), ms:
 // 合体の音(2026-12-22 社長「この音で入れる」・印 monsucNewSe / monsucBeta4 が入の時)。SPIN = 回る → 静まる / LIGHT = 光の柱から(現れる音も入っている)
 const MSX_FZ_SND = Object.freeze({ spin: 'audio/se-su-fuse-spin.mp3', light: 'audio/se-su-fuse-light.mp3' });
 const msxFzNewSe = () => typeof SuccessSound !== 'undefined' && typeof SuccessSound.newSe === 'function' && SuccessSound.newSe();
-const msxFzHold = (src) => { let h = null; let off = false; SuccessSound.seFileHandle(src).then((x) => { h = x; if (off && x) x.stop(0.12); }).catch(() => {}); return () => { off = true; if (h) h.stop(0.12); }; }; // 返るのは、0.12秒で小さくして止める手
+const msxFzHold = (src) => { let h = null; let off = false; SuccessSound.seFileHandle(src, { now: true }).then((x) => { h = x; if (off && x) x.stop(0.12); }).catch(() => {}); return () => { off = true; if (h) h.stop(0.12); }; }; // 返るのは、0.12秒で小さくして止める手
 const msxFzCanSpin = () => typeof riteSpinDiscMount === 'function' && typeof riteBurstLight === 'function' && typeof riteBurstStones === 'function' && typeof riteBurstShards === 'function';
 const MSX_FZ_CSS = `
 .fz{position:fixed;inset:0;z-index:95;overflow:hidden;background:#0b0705;color:#fff;isolation:isolate}
