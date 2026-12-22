@@ -3695,7 +3695,7 @@ const RHYTHM_WATCH_NOTE_H = 20;
 const rhythmWatchSettings = () => {
   try {
     const raw = typeof localStorage !== 'undefined' ? localStorage.getItem(RHYTHM_SETTINGS_KEY) : null;
-    return normalizeRhythmSettings(raw ? JSON.parse(raw) : null);
+    return normalizeRhythmSettings(raw ? JSON.parse(raw) : rhythmUnsavedSettingsNow());
   } catch (_) { return normalizeRhythmSettings(null); }
 };
 const rhythmWatchUseFlat = () => typeof rhythmBuildCanvasRenderer !== 'function' || typeof rhythmNoteCanvasGeometry !== 'function';

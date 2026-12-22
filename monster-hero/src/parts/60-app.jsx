@@ -405,7 +405,7 @@ function MonsterHeroGame() {
     storeSet(RHYTHM_SELECT_VIEW_KEY,value,false);
   };
   const openRhythmDemo = async (opts) => {
-    const settings=normalizeRhythmSettings(await restoreRhythmPlayDefaultsOnce(await storeGet(RHYTHM_SETTINGS_KEY,DEFAULT_RHYTHM_SETTINGS,false)));
+    const settings=normalizeRhythmSettings(await restoreRhythmPlayDefaultsOnce(await storeGet(RHYTHM_SETTINGS_KEY,await rhythmUnsavedSettings(),false)));
     const records=await loadRhythmBestRecordsNow();
     const monsterSlots=sanitizeRhythmMonsterSlotIds(await storeGet(RHYTHM_MONSTER_SLOT_KEY,[],false));
     setRhythmSettings(settings); setRhythmBestRecords(records); setRhythmMonsterSlotIds(monsterSlots);
@@ -424,7 +424,7 @@ function MonsterHeroGame() {
     setGameState(opts&&typeof opts.to==='string'?opts.to:'RHYTHM_MODE_SELECT');
   };
   const openRhythmDebug = async () => {
-    const settings=normalizeRhythmSettings(await restoreRhythmPlayDefaultsOnce(await storeGet(RHYTHM_SETTINGS_KEY,DEFAULT_RHYTHM_SETTINGS,false)));
+    const settings=normalizeRhythmSettings(await restoreRhythmPlayDefaultsOnce(await storeGet(RHYTHM_SETTINGS_KEY,await rhythmUnsavedSettings(),false)));
     const records=await loadRhythmBestRecordsNow();
     const monsterSlots=sanitizeRhythmMonsterSlotIds(await storeGet(RHYTHM_MONSTER_SLOT_KEY,[],false));
     setRhythmSettings(settings); setRhythmBestRecords(records); setRhythmMonsterSlotIds(monsterSlots);
@@ -3735,7 +3735,7 @@ function MonsterHeroGame() {
   // 入口ではこれまでどおり読み直す。読み終わる前に設定を保存していたら、そちらを優先する(初期値のままのときだけ置き換える)
   useEffect(() => { let alive = true; (async () => {
     try {
-      const settings = normalizeRhythmSettings(await restoreRhythmPlayDefaultsOnce(await storeGet(RHYTHM_SETTINGS_KEY, DEFAULT_RHYTHM_SETTINGS, false)));
+      const settings = normalizeRhythmSettings(await restoreRhythmPlayDefaultsOnce(await storeGet(RHYTHM_SETTINGS_KEY, await rhythmUnsavedSettings(), false)));
       if (alive) setRhythmSettings(prev => prev === DEFAULT_RHYTHM_SETTINGS ? settings : prev);
     } catch (e) {}
   })(); return () => { alive = false; }; }, []);
@@ -13234,10 +13234,10 @@ function MonsterHeroGame() {
   // 鑑賞中に設定を変えて閉じたら、演奏画面を作り直して同じ位置から続ける(ノーツの色・形などは始める時にしか当てないため)
   const [rhythmListenGen, setRhythmListenGen] = useState(0);
   const [rhythmListenResumeMs, setRhythmListenResumeMs] = useState(0);
-  const rhythmViewFromPlay = () => {
+  const rhythmViewFromPlay = (play = rhythmSettings) => {
     const flags = {};
     try { if (typeof rhythmListenFlagRead === 'function') { flags.judge = rhythmListenFlagRead(RHYTHM_LISTEN_JUDGE_KEY, rhythmSettings); flags.combo = rhythmListenFlagRead(RHYTHM_LISTEN_COMBO_KEY, rhythmSettings); } } catch (e) {}
-    return rhythmViewOptionsFromPlay(rhythmSettings, flags);
+    return rhythmViewOptionsFromPlay(play, flags);
   };
   const ensureRhythmViewOptions = async () => {
     if (rhythmViewOptionsRef.current) return rhythmViewOptionsRef.current;
@@ -13245,7 +13245,7 @@ function MonsterHeroGame() {
     try { saved = await storeGet(RHYTHM_VIEW_OPTIONS_KEY, null, false); } catch (e) { saved = null; }
     let value;
     if (rhythmViewOptionsSaved(saved)) value = normalizeRhythmViewOptions(saved);
-    else { value = rhythmViewFromPlay(); try { await saveRhythmViewOptions(value); } catch (e) {} }
+    else { value = rhythmViewFromPlay(rhythmViewFirstFromPlay(rhythmSettings, await rhythmFirstLane())); try { await saveRhythmViewOptions(value); } catch (e) {} }
     rhythmViewOptionsRef.current = value; setRhythmViewOptions(value);
     return value;
   };

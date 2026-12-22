@@ -73,6 +73,8 @@
     { marks: ['mh_volume_curve_migrated_v1', 'mh_volume_curve_prev_v1'], all: ['mh_se_volume', 'mh_bgm_volume'] },
     { marks: ['mh_bgm_pro_default_migrated_v1', 'mh_bgm_dullahan_default_migrated_v1', 'mh_bgm_quick_extreme_default_migrated_v1'], all: ['mh_bgm_arrangement'] },
     { marks: ['mh_rhythm_play_defaults_restored_v1'], all: ['mh_rhythm_settings_v1'] },
+    // 遊んだ記録を見て1度だけ決めた印(演奏の初めの設定・25-storage.jsx の rhythmFirstLane)。記録が戻ったら、次に開いた時に決め直す
+    { marks: ['mh_rhythm_first_lane_v1'], any: ['mh_rhythm_settings_v1', 'mh_rhythm_best_v1', 'mh_rhythm_best_v2', 'mh_rhythm_rank_v1'] },
     { marks: ['mh_battle_fx_autoload_default_off_v1'], all: ['mh_battle_fx_v1'] },
     { marks: ['mh_gear_common_v1', 'mh_gear_common_loadout_v1', 'mh_gear_common_book_v1', 'mh_gear_common_migrated_v1'], any: ['mh_rhythm_dungeon_gear_v1', 'mh_beat_quest_gear_v1'] },
     { marks: ['mh_assistant_life_goal_v1', 'mh_assistant_life_goal_migrated_v1'], all: ['mh_assistant_life_daily_v1'] },

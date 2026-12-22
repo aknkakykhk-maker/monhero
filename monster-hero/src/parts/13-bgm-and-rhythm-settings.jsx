@@ -978,6 +978,12 @@ const DEFAULT_RHYTHM_SETTINGS = Object.freeze({
   // ラッキーラッシュ(2026-09-25・アワーノーツのLUCK撃奏を見習ったもの)。操作は変えない見た目とおまけなので既定ON
   luckyRush:true,
 });
+// ===== 演奏の初めの設定(2026-12-23 社長「デフォルトはかえてね 演奏の」) =====
+// SINGULARITY の公開の印が入った版から、初めて演奏する人と「最初の設定に戻す」は「月蝕（固定）」・視点演出は切になる。印が切のあいだは今のまま。
+// ★上の DEFAULT_RHYTHM_SETTINGS は変えない。保存した設定に項目が無い人(描画方式ができる前に保存した人)を補う値なので、変えるとその人たちの道まで止まる。
+//   どの端末が「初めて」かは 25-storage.jsx の rhythmFirstLane が1度だけ決める。鑑賞の初めの値は変えない(rhythmViewFirstFromPlay)
+const RHYTHM_START_STILL = Object.freeze({...DEFAULT_RHYTHM_SETTINGS, laneStyle:'ECLIPSE_STILL', eclipseView:false});
+const rhythmStartSettings = () => typeof rhythmSingularityReleased==='function'&&rhythmSingularityReleased()?RHYTHM_START_STILL:DEFAULT_RHYTHM_SETTINGS;
 const rhythmFiniteInRange = (value,min,max,fallback) => {
   const number=Number(value); return Number.isFinite(number)&&number>=min&&number<=max?number:fallback;
 };
@@ -1083,6 +1089,8 @@ const RHYTHM_OPTION_CHOICE_HINTS = Object.freeze({
   tapLight:{AUTO:'演出量に合わせる',ALWAYS:'軽量モードでもこの光だけ出す'},
   monsterNoteEffect:{NORMAL:'画面全体が金色に光る',LIGHT:'全画面の光をやめる(既定)',OFF:'光と跳ねをふつうのノーツと同じに',NONE:'絵も出さない。1番軽い'},
 });
+// 描画方式の一言だけは、初めの値(rhythmStartSettings)が変わるのに合わせて「標準。」を付け替える
+const rhythmLaneStyleHint = id => (rhythmStartSettings()!==DEFAULT_RHYTHM_SETTINGS&&{ECLIPSE:'空中ノーツのある譜面で道が傾く',ECLIPSE_STILL:'標準。月蝕の立体感のまま道は傾かない'}[id])||RHYTHM_OPTION_CHOICE_HINTS.laneStyle[id];
 const RHYTHM_FX_HELP = Object.freeze({
   stageBlur:'ライブ背景に敷く曲のジャケットを、どれだけぼかすかです。既定は「おまかせ」（これまでどおり「強」）。\n「なし」はジャケットをくっきり出します。判定・スコアは変わりません。',
   stageBright:'ライブ背景の明るさです。既定は「おまかせ」（これまでどおり100%）。ノーツが背景に紛れて見づらいときは下げてください。',
@@ -1278,6 +1286,9 @@ const rhythmViewOptionsFromPlay = (play, flags = {}) => {
   if(typeof flags.combo==='boolean')out.comboDisplay=flags.combo;
   return normalizeRhythmViewOptions(out);
 };
+// 鑑賞の初めの値は今までどおり(2026-12-23 社長「デフォルトはかえてね 演奏の」)。「月蝕（固定）」から始まった端末(first が 'STILL')で、演奏の描画方式が
+// その初めの値のままなら、鑑賞には今までの初めの描画方式を入れる。ほかの物を選んだ人・前から遊んでいる人は、演奏の設定をそのまま写す
+const rhythmViewFirstFromPlay = (play, first) => first==='STILL'&&play&&play.laneStyle===RHYTHM_START_STILL.laneStyle?{...play,laneStyle:DEFAULT_RHYTHM_SETTINGS.laneStyle}:play;
 const emptyRhythmBestRecord = () => ({bestScore:0,maxCombo:0,played:false,clear:false,fullCombo:false,allExcellent:false,allMarvelous:false,judgments:Object.fromEntries(RHYTHM_JUDGMENT_IDS.map(id=>[id,0]))});
 const normalizeRhythmBestRecord = value => {
   const source=value&&typeof value==='object'&&!Array.isArray(value)?value:{};
