@@ -9,17 +9,17 @@ ${RF_H} .mh-panel>:not(:first-child).border-t{border-color:#e0ad4540}
 ${RF_H} [data-settings-link]{border:2px solid transparent;border-radius:12px;background:${rfStone('#3f5d52', 30, 0, RF_IRON)};box-shadow:0 0 0 1px #0a0d0c,0 4px 0 1px #1d2a25;transition:transform 60ms ease-out}
 ${RF_H} [data-settings-link]:nth-of-type(3n+2){background-position:0 0,130px 60px,0 0,0 0}${RF_H} [data-settings-link]:nth-of-type(3n){background-position:0 0,220px 110px,0 0,0 0}
 ${RF_H} [data-settings-link]:enabled:active{transform:translateY(3px);box-shadow:0 0 0 1px #0a0d0c}
-.mhr-item{position:relative;display:flex;box-sizing:border-box;width:100%;height:100%;aspect-ratio:1;align-items:center;justify-content:center;border-radius:50%;background:radial-gradient(closest-side,#0b151240,#0b151266 70%,#0000 84%),url("images/disc-icons/stone-base.png") 50% 50%/116% no-repeat;box-shadow:0 0 0 1.5px #0a0d0c}
-.mhr-item>u{position:absolute;inset:-3%;background:50% 50%/100% no-repeat}
-.mhr-item>i{position:absolute;left:0;right:0;bottom:9%;display:flex;justify-content:center;gap:3%}.mhr-item>i>b{width:7%;aspect-ratio:1;border-radius:50%;background:var(--g);box-shadow:0 0 0 1px #0a0d0c}
-.mhr-item.is-row{flex:none;width:42px;height:42px}.mhr-item.is-head{flex:none;width:56px;height:56px}
+/* ---- 品物の絵(41-item-marks.jsx)。丸い入れ物の縁と下地は外し、棚の上に立たせる ---- */
+.mhr-item{position:relative;display:block;box-sizing:border-box;width:100%;height:100%;aspect-ratio:1}.mhr-item>img{position:absolute;left:-9%;top:-15%;width:118%;height:118%;max-width:none;object-fit:contain}
+.mhr-item.is-row{flex:none;width:44px;height:44px}.mhr-item.is-head{flex:none;width:60px;height:60px}
+${RF_H} .rounded-full:has(>.mhr-item){overflow:visible!important;border:0!important;background:none!important;box-shadow:none!important}
 /* 画面テーマの選ぶボタン: 選んでいる = 明るい石 + 金の縁 / ほか = 沈んだ石。指で押しやすい高さに */
 ${RF_H} [data-screen-theme-picker] .mh-theme-chips{gap:8px 6px}
 ${RF_H} [data-screen-theme-picker] .mh-theme-chips>button{min-height:50px;padding:0;font-size:clamp(11px,3.1vw,13px);letter-spacing:-.03em;border:2px solid transparent;border-radius:11px;color:#e9e2cd;background:${rfStone('#2c4039', 30, 20, RF_IRON)};box-shadow:0 0 0 1px #0a0d0c,0 3px 0 1px #14201b}
 ${RF_H} [data-screen-theme-picker] .mh-theme-chips>button[aria-pressed="true"]{border-width:3px;color:#fff3c4;background:${rfStone('#5e8274', 30, 20, RF_GOLD)};box-shadow:0 0 0 1px #0a0d0c,0 3px 0 1px #6b4a14;text-shadow:0 1px 1px #000,0 0 8px #ffd96a99}
 @media(orientation:landscape) and (max-height:520px){${RF_H} [data-screen-theme-picker] .mh-theme-chips[data-screen-theme-chips]>button{min-height:44px;font-size:11px;letter-spacing:-.07em}}
 ${RF_H} [data-screen-theme-picker] .mh-theme-chips>button:active{transform:translateY(2px)}
-.mhr-seal{display:inline-flex;flex:none;width:44px;height:44px;align-items:center;justify-content:center;border-radius:50%;background:url("images/disc-icons/stone-base.png") 50% 50%/116% no-repeat;box-shadow:inset 0 0 0 20px #0b151275,0 0 0 1.5px #e0ad45,0 2px 3px #000a}
+.mhr-seal{display:inline-flex;flex:none;width:44px;height:44px;align-items:center;justify-content:center;border-radius:50%;background:url("images/home-refresh/ui/disc.webp") 50% 50%/102% no-repeat;box-shadow:inset 0 0 0 20px #0b151275,0 0 0 1.5px #e0ad45,0 2px 3px #000a}
 /* ---- 古い形の窓 ---- */
 ${RF_H} .mh-title-modal{background:#050d0aeb}
 ${RF_H} .mh-title-dialog{border:3px solid transparent;border-radius:16px;background:linear-gradient(#14231ef0,#101c18f0) padding-box,var(--rf-st) 0 0/240px padding-box,linear-gradient(#2d4a40,#2d4a40) padding-box,${RF_GOLD};color:#fff6dc;box-shadow:0 0 0 2px #0a0d0c,0 16px 40px #000c}

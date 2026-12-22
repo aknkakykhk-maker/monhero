@@ -17,7 +17,7 @@ ${RF_H} .mh-ph-frame{--mh-face:color-mix(in srgb,rgb(var(--mh-rc,150,120,100)) 2
 ${RF_H} .mh-ph-frame:nth-child(2n){background-position:0 0,0 0,120px 60px,0 0,0 0!important}
 ${RF_H} .mh-ph-frame[data-ph-on]{--mh-face:color-mix(in srgb,rgb(var(--mh-rc,150,120,100)) 40%,#3a2c24);background:radial-gradient(90% 70% at 50% 26%,rgba(var(--mh-rc2,255,230,170),.26),#0000) padding-box,linear-gradient(180deg,#ffffff40,#fff0 22%,#0000 64%,#0005) padding-box,var(--rf-st,none) 0 0/240px padding-box,linear-gradient(var(--mh-face),var(--mh-face)) padding-box,${RF_GOLD}!important;box-shadow:0 0 0 1.5px #0a0d0c,0 4px 0 1.5px #6b430f,0 0 14px 1px #ffb52eb0!important}
 ${RF_H} .mh-ph-sparkle{display:none}
-${RF_H} .mh-ph-medal{border:0!important;background:url("images/disc-icons/stone-base.png") 50% 50%/116% no-repeat!important;box-shadow:0 0 0 2px #e0ad45,0 3px 4px 1px #000a!important}
+${RF_H} .mh-ph-medal{border:0!important;background:url("images/home-refresh/ui/disc.webp") 50% 50%/102% no-repeat!important;box-shadow:0 0 0 2px #e0ad45,0 3px 4px 1px #000a!important}
 /* ---- ボタン ---- */
 ${RF_H} .mh-ph-btn-gold{border:3px solid transparent!important;color:#2f1b02!important;background:${rfStone('#e2b048', 20, 70)}!important;text-shadow:0 1px 0 #fff6;box-shadow:0 0 0 1.5px #0a0d0c,0 5px 0 1.5px #6b430f!important}
 ${RF_H} .mh-ph-btn-gold::after{display:none}
@@ -29,7 +29,7 @@ ${RF_H} :is(.mh-ph-step-now,.mh-ph-step-todo){border-radius:7px!important;paddin
 ${RF_H} .mh-ph-step-now{border:2px solid transparent!important;color:#ffe9a0!important;background:${rfStone('#5e8274', 60, 90)}!important;box-shadow:0 0 0 1px #0a0d0c,0 2px 0 1px #5a3d12!important;text-shadow:0 0 6px #ffb52e,0 1px 2px #000}
 ${RF_H} .mh-ph-step-todo{border:0!important;color:#b9aaa0!important;background:linear-gradient(#0006,#0000 45%),#261a18!important;box-shadow:inset 0 2px 3px #000a,0 0 0 1px #574640}
 /* ---- 立つモンスターの後ろ: 回る輪と魔法陣の代わりに、円盤石 ---- */
-${RF_H} [data-pick-hero] .mh-ph-rune{width:116%;height:auto;aspect-ratio:1;left:-8%;top:-4%;margin:0;animation:none!important;filter:none;background:url("images/disc-icons/stone-base.png") 50% 50%/116% no-repeat;box-shadow:0 0 0 3px #e0ad45,0 0 18px 2px rgba(var(--ph,243,176,90),.6),0 6px 8px #000b}
+${RF_H} [data-pick-hero] .mh-ph-rune{width:116%;height:auto;aspect-ratio:1;left:-8%;top:-4%;margin:0;animation:none!important;filter:none;background:url("images/home-refresh/ui/disc.webp") 50% 50%/102% no-repeat;box-shadow:0 0 0 3px #e0ad45,0 0 18px 2px rgba(var(--ph,243,176,90),.6),0 6px 8px #000b}
 ${RF_H} [data-pick-hero] .mh-ph-floor{display:none}
 /* ---- 場面の切り替わりの帯: 石の帯に彫った字 ---- */
 ${RF_H} .mh-banner-band{background:linear-gradient(90deg,#120c0b,#0000 16% 84%,#120c0b),${rfStone('#4a2b25', 40, 10, '#0000')};border:0;box-shadow:inset 0 3px 0 #e0ad45,inset 0 -3px 0 #e0ad45,inset 0 5px 0 #0a0d0c80}
@@ -37,7 +37,7 @@ ${RF_H} .mh-banner-title{background:none;-webkit-text-fill-color:currentColor;co
 ${RF_H} .mh-banner-sub{font-size:12px;letter-spacing:.12em;color:#fff1d2;text-shadow:0 1px 2px #000}
 /* ---- 供モン選び: 頭は勇者モン選びと同じ戻る。候補も円盤石の前に立つ ---- */
 ${RF_H} [data-pick-screen="ally"]>[data-pick-head]>button{min-height:44px;padding:0 12px 0 6px;border:2px solid transparent;border-radius:11px;color:#fff6dc;background:${rfStone('#587568', 150, 40)};box-shadow:0 0 0 1.5px #0a0d0c,0 3px 0 1.5px #3b2a12}
-${RF_H} [data-ph-kind="ally"]>div:has(>.w-12){display:flex;width:80px;height:80px;align-items:center;justify-content:center;border-radius:50%;background:url("images/disc-icons/stone-base.png") 50% 50%/116% no-repeat;box-shadow:0 0 0 2px #e0ad45,0 4px 5px 1px #000a}
+${RF_H} [data-ph-kind="ally"]>div:has(>.w-12){display:flex;width:80px;height:80px;align-items:center;justify-content:center;border-radius:50%;background:url("images/home-refresh/ui/disc.webp") 50% 50%/102% no-repeat;box-shadow:0 0 0 2px #e0ad45,0 4px 5px 1px #000a}
 ${RF_H} [data-ph-kind="ally"]>div>.w-12{width:74px;height:74px;border:0;overflow:visible;border-radius:0;filter:drop-shadow(0 3px 2px #000a)}
 ${RF_H} [data-ph-kind="ally"]>div>.w-12>:is(img,canvas){object-fit:contain!important}
 ${RF_H} .mh-ph-bg .text-slate-500,${RF_H} .mh-ph-bg .text-slate-400{color:#cbb8a6}${RF_H} .mh-ph-bg .text-slate-600{color:#a89686}${RF_H} .mh-ph-bg .text-slate-700{color:#8f8074}
@@ -46,10 +46,10 @@ ${RF_H} [data-wave-result]>button{border:3px solid transparent!important;border-
 ${RF_H} [data-wave-result]>button:enabled:active{transform:translateY(3px)}
 ${RF_H} [data-wave-result-rows]>.bg-indigo-950\\/60{border:0;background:${RF_BROWN_POLISH};box-shadow:inset 0 1px 3px #000,0 0 0 1px #5a443d}
 ${RF_H} [data-wave-result-rows] .text-indigo-200{color:#f0dcc0}${RF_H} [data-wave-result-rows] .text-indigo-400{color:#ffd96a}${RF_H} [data-wave-result-rows] .text-indigo-300{color:#d9c8ff}
-${RF_H} [data-wave-result-rows] .bg-indigo-600\\/40{border:0;background:url("images/disc-icons/stone-base.png") 50% 50%/116% no-repeat}
+${RF_H} [data-wave-result-rows] .bg-indigo-600\\/40{border:0;background:url("images/home-refresh/ui/disc.webp") 50% 50%/102% no-repeat}
 ${RF_H} [data-wave-result-rows] .border-white\\/10{border-color:#5a443d}
 /* ---- 仲間になった・カードを覚えた: 輪の代わりに円盤石へ ---- */
-${RF_H} .mh-ph-rune{animation:none!important;filter:none;background:url("images/disc-icons/stone-base.png") 50% 50%/116% no-repeat;box-shadow:0 0 0 3px #e0ad45,0 0 18px 2px rgba(var(--ph,243,176,90),.55),0 6px 8px #000b;width:112%;height:112%;margin:-55% 0 0 -56%}
+${RF_H} .mh-ph-rune{animation:none!important;filter:none;background:url("images/home-refresh/ui/disc.webp") 50% 50%/102% no-repeat;box-shadow:0 0 0 3px #e0ad45,0 0 18px 2px rgba(var(--ph,243,176,90),.55),0 6px 8px #000b;width:112%;height:112%;margin:-55% 0 0 -56%}
 ${RF_H} .mh-ph-floor{display:none}
 ${RF_H} .mh-ph-medal{border-radius:50%!important}
 ${RF_H} .mh-ph-rune~.mh-ph-medal{background:none!important;box-shadow:none!important}
@@ -63,7 +63,7 @@ ${RF_H} .mhbs-screen [data-ranking-kind] .w-7.h-7.font-black{width:32px;height:3
 ${[['bg-amber-500', '#e2b048', RF_GOLD, '#2f1b02'], ['bg-slate-300', '#b9c2c8', 'linear-gradient(160deg,#fff,#9aa6ad 40%,#5d686e 60%,#e6edf0) border-box', '#1c2226'], ['bg-orange-600', '#b9713c', 'linear-gradient(160deg,#ffd9b0,#b06a34 40%,#6b3a18 60%,#f0b07c) border-box', '#2a1204']].map(([k, face, rim, ink]) => `${RF_H} .mhbs-screen [data-ranking-kind]:has(.w-7.${k}){border-width:3px;background:${rfStone('#5b4036', 30, 10, rim)}}${RF_H} .mhbs-screen [data-ranking-kind] .w-7.h-7.font-black.${k}{color:${ink};background:${rfStone(face, 20, 10, rim)};text-shadow:0 1px 0 #fff6}`).join('\n')}
 ${RF_H} .mhbs-screen [data-ranking-kind] .text-indigo-300{color:#ffd96a}${RF_H} .mhbs-screen [data-ranking-kind] .text-white{color:#fff6e2;text-shadow:0 1px 2px #000}
 ${RF_H} .mhbs-screen [data-ranking-kind] .bg-black\\/30,${RF_H} .mhbs-screen [data-ranking-kind] .bg-black\\/20{background:${RF_BROWN_POLISH};box-shadow:inset 0 1px 3px #000}
-${RF_H} .mhbs-screen [data-ranking-kind] .rounded-full>.bg-slate-800{font-size:0;background:url("images/disc-icons/stone-base.png") 50% 50%/116% no-repeat}
+${RF_H} .mhbs-screen [data-ranking-kind] .rounded-full>.bg-slate-800{font-size:0;background:url("images/home-refresh/ui/disc.webp") 50% 50%/102% no-repeat}
 ${RF_H} .mhbs-screen [data-ranking-kind] button{min-height:32px;padding:0 11px;border:2px solid transparent;border-radius:9px;color:#fff6dc;font-size:11px;background:${rfStone('#587568', 150, 40)};box-shadow:0 0 0 1px #0a0d0c,0 2px 0 1px #3b2a12}
 ${RF_H} .mhbs-screen .overflow-x-auto>button.rounded-full{min-height:36px;padding:0 12px;border:0;border-radius:9px;font-size:11px;background:linear-gradient(#0006,#0000 45%),#271b18;box-shadow:inset 0 2px 3px #000a,0 0 0 1px #574640;margin:1px}
 ${RF_H} .mhbs-screen .overflow-x-auto>button.rounded-full.bg-pink-600{border:2px solid transparent;color:#ffe9a0;background:${rfStone('#5e8274', 60, 90)};box-shadow:0 0 0 1px #0a0d0c,0 2px 0 1px #5a3d12;text-shadow:0 0 6px #ffb52e,0 1px 2px #000}
@@ -87,7 +87,7 @@ ${RF_H} [data-species-challenge-selection]>header small{display:none}
 ${RF_H} :is([data-species-row],[data-species-monster-card]){border:3px solid transparent!important;border-radius:13px!important;background:${rfStone('#5b4036', 10, 0, 'linear-gradient(#b3a299,#5a4840) border-box')};box-shadow:0 0 0 1.5px #0a0d0c,0 3px 0 1.5px #241815}
 ${RF_H} :is([data-species-row],[data-species-monster-card]):nth-child(3n+2){background-position:0 0,120px 80px,0 0,0 0}
 ${RF_H} :is([data-species-row],[data-species-monster-card])[aria-pressed="true"]{background:${rfStone('#7a5a48', 10, 0)};box-shadow:0 0 0 1.5px #0a0d0c,0 0 12px 2px #ffb52e99,0 3px 0 1.5px #5a3d12}
-${RF_H} :is([data-species-row],[data-species-monster-card])>:first-child{border:0!important;border-radius:50%!important;overflow:visible;background:url("images/disc-icons/stone-base.png") 50% 50%/116% no-repeat!important;box-shadow:0 0 0 2px #e0ad45,0 3px 4px #000a}
+${RF_H} :is([data-species-row],[data-species-monster-card])>:first-child{border:0!important;border-radius:50%!important;overflow:visible;background:url("images/home-refresh/ui/disc.webp") 50% 50%/102% no-repeat!important;box-shadow:0 0 0 2px #e0ad45,0 3px 4px #000a}
 ${RF_H} [data-species-row]>.min-w-0.flex-1>b,${RF_H} [data-species-monster-card] b{color:#fff6dc!important;font-size:12px!important;text-shadow:0 1px 2px #000}
 ${RF_H} [data-species-row]>.min-w-0.flex-1>small{color:#d9c6b0!important;font-size:9px!important}
 ${RF_H} [data-species-row]>.min-w-0.flex-1>span>small{border-radius:6px;font-size:8.5px!important;color:#ffe6b0!important;background:${RF_BROWN_POLISH}!important;box-shadow:inset 0 1px 2px #000}
@@ -100,7 +100,7 @@ ${RF_H} [data-species-row]>.bg-cyan-300{top:-9px!important;right:8px!important}$
 ${RF_H} [data-species-challenge-selection] .text-cyan-100{color:#f6e3c3}
 /* ---- 最終結果: 金の光が落ちる石の間。冠は円盤石に、点は石板に彫る ---- */
 ${RF_H} [data-champion-screen]{background:radial-gradient(90% 46% at 50% 4%,#ffd25ab3,#c9803c40 45%,#0000 75%),${RF_ROCK}!important}
-${RF_H} [data-champion-screen] .mh-end-crown{box-sizing:border-box;width:92px;height:92px;padding:21px;border-radius:50%;color:#ffd96a;background:url("images/disc-icons/stone-base.png") 50% 50%/116% no-repeat;box-shadow:0 0 0 3px #e0ad45,0 0 22px 4px #ffb52e99,0 6px 8px #000b;animation:none}
+${RF_H} [data-champion-screen] .mh-end-crown{box-sizing:border-box;width:92px;height:92px;padding:21px;border-radius:50%;color:#ffd96a;background:url("images/home-refresh/ui/disc.webp") 50% 50%/102% no-repeat;box-shadow:0 0 0 3px #e0ad45,0 0 22px 4px #ffb52e99,0 6px 8px #000b;animation:none}
 ${RF_H} [data-champion-screen] .mh-end-title{color:#ffe9a0;font-style:normal;letter-spacing:.05em;text-shadow:0 -1.5px 1px #000,0 3px 3px #000,0 0 14px #ffb52e}
 ${RF_H} [data-champion-screen] .mh-end-score{padding:14px;border:5px solid transparent;border-radius:16px;background:${RF_BROWN_POLISH} padding-box,linear-gradient(180deg,#ffffff40,#0000 40%,#0006) border-box,var(--rf-st,none) 0 0/240px border-box,linear-gradient(#93817a,#93817a) border-box;box-shadow:inset 0 0 0 2px #e0ad45,0 0 0 1.5px #0a0d0c,0 5px 0 1.5px #3a2c27}
 ${RF_H} [data-champion-screen] .mh-end-score .text-white{color:#ffe9a0;font-family:inherit;font-variant-numeric:tabular-nums;text-shadow:0 2px 3px #000,0 0 12px #ffb52e80}
@@ -116,7 +116,7 @@ ${RF_H} [data-pick-screen="hero"]>[data-pick-head] p{color:#dcc6ab;font-size:11p
 ${RF_H} [data-pick-hero-card]{--g:#e0ad45;position:relative;overflow:visible!important;gap:3px;margin:0 0 5px;padding:4px 6px 7px;border:3px solid transparent!important;border-radius:14px;background:${rfStone('#5b4036', 10, 0, 'linear-gradient(#b3a299,#5a4840) border-box')}!important;box-shadow:0 0 0 1.5px #0a0d0c,0 4px 0 1.5px #241815!important}
 ${RF_H} [data-pick-hero-card]:nth-child(3n+2){background-position:0 0,120px 80px,0 0,0 0!important}${RF_H} [data-pick-hero-card]:nth-child(3n){background-position:0 0,220px 40px,0 0,0 0!important}
 ${RF_H} [data-pick-hero-card]:enabled:active{transform:translateY(3px)}
-${RF_H} [data-pick-hero-card]>div:has(>.w-12){display:flex;width:86px;height:86px;align-items:center;justify-content:center;border-radius:50%;background:url("images/disc-icons/stone-base.png") 50% 50%/116% no-repeat;box-shadow:0 0 0 2px var(--g),0 4px 5px 1px #000a}
+${RF_H} [data-pick-hero-card]>div:has(>.w-12){display:flex;width:86px;height:86px;align-items:center;justify-content:center;border-radius:50%;background:url("images/home-refresh/ui/disc.webp") 50% 50%/102% no-repeat;box-shadow:0 0 0 2px var(--g),0 4px 5px 1px #000a}
 ${RF_H} [data-pick-hero-card]>div>.w-12{width:80px;height:80px;border:0;overflow:visible;border-radius:0;filter:drop-shadow(0 3px 2px #000a)}
 ${RF_H} [data-pick-hero-card]>div>.w-12>:is(img,canvas){object-fit:contain!important}
 ${RF_H} [data-pick-hero-card] .mh-monster-card-name{height:auto;min-height:18px;color:#fff6dc;font-size:13px;text-shadow:0 1px 2px #000,0 0 3px #000}
@@ -130,7 +130,7 @@ ${RF_H} [data-pro-party],${RF_H} [data-pro-pick-detail],${RF_H} [data-pro-party-
 ${RF_H} [data-pro-party] .text-indigo-200{color:#f0d49a}${RF_H} [data-pro-party] .text-slate-400{color:#dcc6ab}
 ${RF_H} [data-pro-party-guide]{color:#f6e3c3;background:${RF_BROWN_POLISH};box-shadow:inset 0 1px 3px #000}
 ${RF_H} [data-pro-party-slot]{border:2px solid transparent;background:linear-gradient(#0006,#0000 45%),#261a18;box-shadow:inset 0 2px 4px #000a,0 0 0 1px #574640}
-${RF_H} [data-pro-party-slot]>.rounded-full:first-child{border:0;overflow:visible;background:url("images/disc-icons/stone-base.png") 50% 50%/116% no-repeat;opacity:.95}
+${RF_H} [data-pro-party-slot]>.rounded-full:first-child{border:0;overflow:visible;background:url("images/home-refresh/ui/disc.webp") 50% 50%/102% no-repeat;opacity:.95}
 ${RF_H} [data-pro-party-slot] .text-slate-600{color:#e0cdb4}
 ${RF_H} [data-pro-party-slot][data-pro-party-active]{background:${rfStone('#5e8274', 60, 90)};box-shadow:0 0 0 1px #0a0d0c,0 0 10px 1px #ffb52e99}
 ${RF_H} [data-pro-party-slot][data-pro-party-hero]{background:${rfStone('#7a5a30', 20, 30)};box-shadow:0 0 0 1px #0a0d0c,0 0 10px 1px #ffb52e99}
@@ -139,7 +139,7 @@ ${RF_H} [data-pro-pick-grid] [data-pro-pick-tabs]>button[aria-selected="true"]{b
 ${RF_H} [data-pro-pick-scroll] .grid>button{border:2px solid transparent;border-radius:12px;background:${rfStone('#5b4036', 10, 0, 'linear-gradient(#b3a299,#5a4840) border-box')};box-shadow:0 0 0 1px #0a0d0c,0 2px 0 1px #241815}
 ${RF_H} [data-pro-pick-scroll] .grid>button:nth-child(3n+2){background-position:0 0,120px 80px,0 0,0 0}
 ${RF_H} [data-pro-pick-scroll] .grid>button[aria-pressed="true"]{background:${rfStone('#7a5a48', 10, 0)};box-shadow:0 0 0 1px #0a0d0c,0 0 10px 1px #ffb52e99}
-${RF_H} [data-pro-pick-scroll] .grid>button>.rounded-full.w-14,${RF_H} [data-pro-pick-detail] .w-12.h-12{border:0;border-radius:50%;overflow:visible;background:url("images/disc-icons/stone-base.png") 50% 50%/116% no-repeat;box-shadow:0 0 0 1.5px #e0ad45}
+${RF_H} [data-pro-pick-scroll] .grid>button>.rounded-full.w-14,${RF_H} [data-pro-pick-detail] .w-12.h-12{border:0;border-radius:50%;overflow:visible;background:url("images/home-refresh/ui/disc.webp") 50% 50%/102% no-repeat;box-shadow:0 0 0 1.5px #e0ad45}
 ${RF_H} [data-pro-pick-scroll] .grid>button>.text-white{color:#fff6dc;font-size:10px;text-shadow:0 1px 2px #000}
 ${RF_H} [data-pro-pick-scroll] .text-slate-400,${RF_H} [data-pro-pick-detail] :is(.text-slate-400,.text-slate-500){color:#cbb8a6}
 ${RF_H} [data-pro-pick-detail] .bg-white\\/5{background:${RF_BROWN_POLISH};box-shadow:inset 0 1px 2px #000}
@@ -151,7 +151,7 @@ ${RF_H} :is([data-pro-pick-detail] button.flex-1,[data-pro-party-next],[data-pro
 ${RF_H} [data-pro-party-back]{border:2px solid transparent;color:#fff6dc;background:${rfStone('#587568', 150, 40)};box-shadow:0 0 0 1px #0a0d0c,0 3px 0 1px #3b2a12}
 /* ---- あきらめた・負けた: 光の消えた石の間 ---- */
 ${RF_H} .mh-game-over-screen{background:radial-gradient(80% 40% at 50% 0,#6f7f8a4d,#0000 72%),linear-gradient(#0a0808b3,#050404e6),var(--rf-st,none) 0 0/240px,#1c1514!important}
-${RF_H} .mh-game-over-head>svg{box-sizing:border-box;width:76px;height:76px;padding:18px;border-radius:50%;color:#c9d2d6;background:url("images/disc-icons/stone-base.png") 50% 50%/116% no-repeat;box-shadow:0 0 0 2.5px #7d8a8f,0 5px 8px #000b}
+${RF_H} .mh-game-over-head>svg{box-sizing:border-box;width:76px;height:76px;padding:18px;border-radius:50%;color:#c9d2d6;background:url("images/home-refresh/ui/disc.webp") 50% 50%/102% no-repeat;box-shadow:0 0 0 2.5px #7d8a8f,0 5px 8px #000b}
 ${RF_H} .mh-game-over-head .mh-end-skull{color:#ff8b78}
 ${RF_H} .mh-game-over-head h2{font-style:normal;color:#dfe6e8;letter-spacing:.05em;text-shadow:0 -1.5px 1px #000,0 2px 3px #000}
 ${RF_H} .mh-game-over-head>.rounded-3xl,${RF_H} .mh-game-over-head>.rounded-2xl{border:5px solid transparent;background:${RF_BROWN_POLISH} padding-box,linear-gradient(180deg,#ffffff38,#0000 40%,#0006) border-box,var(--rf-st,none) 0 0/240px border-box,linear-gradient(#7d7470,#7d7470) border-box;box-shadow:inset 0 0 0 1.5px #0a0d0c,0 0 0 1.5px #0a0d0c}
