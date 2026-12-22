@@ -29,4 +29,4 @@
 
 ## 載せ方(ジンくんへ・社長の返事のあと)
 
-`new FXExCut(canvas, 幅, 高さ, { boss: true, img: 敵の絵, name: 技名, tag: 敵の名前, c1, c2, show, face, scale, calm })`。値は `FXExShows.BOSS[敵]` = [絵, 見せ場, 明るい色, 濃い色, 顔の場所, 大きさ, 名前]。`draw(ms)` が `false` で終わり。`FXExCut.BOSS.open` で「映像が終わった」と返す。音は `X[見せ場].se`(0 以外は 50ms おくらせる)
+`new FXExCut(canvas, 幅, 高さ, { boss: true, img: 敵の絵, name: 技名, tag: 敵の名前, c1, c2, show, face, scale, calm })`。値は `FXExShows.BOSS[敵]` = [絵, 見せ場, 明るい色, 濃い色, 顔の場所, 大きさ, 名前]。`draw(ms)` が `false` で終わり。`FXExCut.BOSS.open` で「映像が終わった」と返す。音は `fx-sounds.js` の BOSS(時刻はそのまま使う)
