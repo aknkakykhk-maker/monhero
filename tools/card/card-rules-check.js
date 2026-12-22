@@ -551,13 +551,13 @@ const packs = () => {
   ok(E.cardBuyStarter(db, 'miracle', { ...base, ...bs, starter: base.starter }, 2) === null, 'スターターキットを2回買えてしまう');
   ok(JSON.stringify(E.cardNormalizePity({ w1: 3, w9: 5, w2: 'x', p8: 2 })) === '{"p8":2,"w1":3}', '天井の保存の読み方が違う');
 };
-const tutorialRun = () => {
+const tutorialRun = (gutsHand = [0, 2]) => {
   let st = E.cardTutorialGame(db);
   const copy = E.cardTutorialCopyProblems(db, st);
   ok(!copy.length, `練習試合のカードが3枚を超える: ${copy.join('・')}`);
   const S = E.CARD_TUTORIAL_STAGES;
   const human = (id) => {
-    if (id === 'guts') return st.phase === 'main' ? { type: 'endAttacks' } : { type: 'guts', hand: [0, 2] };
+    if (id === 'guts') return st.phase === 'main' ? { type: 'endAttacks' } : { type: 'guts', hand: gutsHand };
     if (id === 'guard') return st.pending && !st.pending.evaded ? E.cardGuardOptions(db, st).find((o) => st.players[0].hand[o.hand] === '059') : { type: 'pass' };
     if (id === 'attack') return E.cardAttackOptions(db, st).find((o) => st.players[0].hand[o.hand[0]] === '061');
     if (id === 'deckEnd') return { type: 'endAttacks' };
@@ -583,6 +583,23 @@ const tutorialRun = () => {
     if (E.cardTutorialDone(stg.id, before, st)) si += 1;
   }
   ok(si === S.length && st.winner === 0, `練習試合を最後まで通せない(段 ${si}/${S.length}・勝ち ${st.winner})`);
+  return st;
+};
+// ガッツに置く段で「出せる」とした置き方は、どれを選んでも最後まで行ける。1枚だけでは終えられない(2026-12-22 総点検7番: 1枚で終えると、次の番のパンチが出せず止まった)
+const tutorialGutsRun = () => {
+  let st = E.cardTutorialMutate(db, E.cardTutorialGame(db), 'draw');
+  st = E.cardApplyAction(db, st, { type: 'endAttacks' });
+  const n = st.players[0].hand.length, okHands = [];
+  for (let bits = 0; bits < 1 << n; bits++) {
+    const hand = [...Array(n).keys()].filter((i) => bits & (1 << i));
+    if (!E.cardTutorialAllow(db, 'guts', st, { type: 'guts', hand })) continue;
+    ok(hand.length >= 2, `練習試合で、ガッツを${hand.length}枚だけ置いてターンを終えられる(次の番のパンチが出せない)`);
+    okHands.push(hand);
+  }
+  ok(okHands.length >= 2 && okHands.some((h) => h.length > 2), `練習試合で置ける組み合わせが少なすぎる(${okHands.length}通り)`);
+  okHands.forEach((hand) => tutorialRun(hand));
+};
+const tutorialFinishRun = () => {
   const f1 = E.cardTutorialFinish(null, 'done', 1);
   const f2 = E.cardTutorialFinish(f1.tutorial, 'done', 2);
   const f3 = E.cardTutorialFinish(null, 'skip', 3);
@@ -1183,6 +1200,8 @@ scenes();
 pendingCards();
 motionDemo();
 tutorialRun();
+tutorialGutsRun();
+tutorialFinishRun();
 packs();
 decksAndSaves();
 dataAndImages();

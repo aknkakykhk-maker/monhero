@@ -87,10 +87,24 @@ const raidXmasAddDamage = async (input) => {
     if (isDebugRun) {   // デバッグの回は本番の端末記録(倒した段階・累計・再送待ち)に書かない(ジャックと同じ)
       outcome = await sbSendRaidJackHit(hit, await ensureBreederId(), eventId);
     } else {
-      const sent = await raidJackSubmitHit(await raidXmasLoadState(), hit, await ensureBreederId(), eventId);
+      let next = await raidXmasLoadState();
+      const side = next[kind];
+      const before = raidJackUnlockedCount(kind, side.defeated);
+      if (res.defeated && !side.defeated.includes(tier.id)) side.defeated = [...side.defeated, tier.id];
+      if (kind === 'b') side.total = (side.total || 0) + damage;
+      res.opened = raidJackUnlockedCount(kind, side.defeated) > before;
+      // ★送る前に、倒した印・累計・再送待ちを端末へ残す(2026-12-22 総点検 81番)。送っている途中で閉じても、次に開いたときに送り直せる。
+      //   同じ hitId はサーバーが二重に数えない(on_conflict=hit_id・ignore-duplicates)ので、途中まで届いていても増えない
+      const [queued] = raidJackNormalizePending([hit]);
+      if (queued && !next.pending.some((p) => p.hitId === queued.hitId)) next.pending = [...next.pending, queued].slice(-30);
+      const kept = await raidXmasSaveState(next);
+      const sent = await raidJackSubmitHit(next, hit, await ensureBreederId(), eventId);
       outcome = sent.outcome;
-      const settled = await raidJackSettleHit(raidXmasLoadState, raidXmasSaveState, { kind, tierId: tier.id, damage, defeated: res.defeated, hitId }, sent.state);
-      res.opened = settled.opened;
+      // 送っている間に回数などが変わっていても巻き戻さないように、いまの保存から再送待ちだけを外す
+      if (outcome === 'sent' || outcome === 'invalid') {
+        const latest = kept ? await raidXmasLoadState() : sent.state;
+        if (latest.pending.some((p) => p.hitId === hitId)) { latest.pending = latest.pending.filter((p) => p.hitId !== hitId); await raidXmasSaveState(latest); }
+      } else if (!kept) await raidXmasSaveState(sent.state);
     }
   } catch (e) { outcome = 'error'; }
   res.outcome = outcome === 'sent' ? 'sent' : outcome === 'invalid' ? 'invalid' : 'pending';
@@ -114,8 +128,7 @@ const raidXmasFlushStoredPending = async (breederId) => {
     const next = await raidJackFlushPending(state, breederId, RAID_XMAS_EVENT.id);
     if (next.pending.length !== before) {
       const latest = await raidXmasLoadState();
-      const left = new Set(next.pending.map((p) => p.hitId));
-      latest.pending = latest.pending.filter((p) => left.has(p.hitId));
+      latest.pending = raidJackPendingAfterFlush(state, next, latest);
       await raidXmasSaveState(latest);
     }
     return before - next.pending.length;

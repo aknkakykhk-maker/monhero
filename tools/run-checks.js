@@ -168,6 +168,7 @@ const FORCE_CHECKS = [
   { re: /^monster-hero\/data\/(monhero-success|assistant-masmon-battle)\.js$|^monster-hero\/src\/parts\/(56-monsuc-rank|56-monsuc-tevent|56-monhero-success-(main|mm|start|store|cup|r3-store|r3-cup|r3-retire))\.jsx$|^tools\/success\/monsuc-uketsugu3-check\.js$/, checks: ['success/monsuc-uketsugu3-check.js'], why: 'モンサクの「受け継ぐもの」β3 の試し(r1119-005): 切のとき今と同じ・入はデバッグだけ・条件と技そのもの・持ち主の選び・ランキングへ送らない' },
   { re: /^monster-hero\/src\/parts\/56-monhero-success-(store|r3-store|main)\.jsx$|^tools\/success\/monsuc-save-safety-check\.js$/, checks: ['success/monsuc-save-safety-check.js'], why: 'モンサクの保存の安全: 引退の失敗と再試行・ビートPの二重付与・古い画面からの保存・中断直後の再開(r1115-171)' },
   { re: /^monster-hero\/src\/parts\/(56-assistant-life-masmon-taste|60-app)\.jsx$|^tools\/assistant\/taste-multi-wire-check\.js$/, checks: ['assistant/taste-multi-wire-check.js'], why: 'マルチの結果から、助手の好き・苦手(win / lose)へつながっているか(r1115-007)' },
+  { re: /^monster-hero\/src\/parts\/(11-masu-progression|60-app|62-screen-masu-temple)\.jsx$|^tools\/masu\/soul-rank-rescue-check\.js$/, checks: ['masu/soul-rank-rescue-check.js'], why: '魂格を持つのに超越していないマスモンの救済が、対象だけを1回だけ直し、写しを残すこと' },
   { re: /^monster-hero\/src\/parts\/(11-masu-progression|25-storage|60-app|66-screen-masu-fusion)\.jsx$|^tools\/market\/wallet-.*\.js$/, checks: ['market/wallet-latest-value-check.js', 'market/wallet-screens-browser-check.js'], why: 'ダイヤ・経験値・持ち物が、どの入口でも「もらった分だけ増え、払った分だけ減る」こと(前の画面の数で計算しない)' },
   { re: /^monster-hero\/data\/mhsave-backup\.js$|^monster-hero\/src\/parts\/(25-storage|26-cloud-save|60-app)\.jsx$|^tools\/boot\/restore-migration-marks-check\.js$/, checks: ['boot/restore-migration-marks-check.js'], why: '引き継ぎの復元: 古いバックアップの移し替え・端末の空きが足りないとき・戻した後の上書き' },
   { re: /^monster-hero\/src\/parts\/(36-raid-|39-raid-rhythm|60-app)[^/]*$|^tools\/boot\/after-network-save-check\.js$/, checks: ['boot/after-network-save-check.js'], why: '通信のあとの保存で、待っている間に変わった記録を消さない・送れなくても自己ベストを残す' },
@@ -237,6 +238,8 @@ const FORCE_CHECKS = [
   { re: /^monster-hero\/src\/parts\/(10-core|60-app)\.jsx$/,
     checks: ['battle/battle-mode-card-fit-check.js'], why: 'モード選択のカードが崩れていないか' },
   // ヘルプの🆕(2026-10-18)。added を書き忘れても、印の出し方を壊してもエラーは出ない
+  { re: /^monster-hero\/(data\/(help|changelog)\.js|src\/parts\/(10-core|17-release-changelog-login-missions|19-difficulties-and-rules|35-raid-xmas|39-rhythm-dungeon|80-screen-rhythm-dungeon|82-card-event-bonus)\.jsx)$|^tools\/help-live-flags-check\.js$/,
+    checks: ['help-live-flags-check.js'], why: '公開中の機能のヘルプと更新履歴が、一覧から抜けていないか' },
   { re: /^monster-hero\/(data\/help\.js|src\/parts\/(19-difficulties-and-rules|60-app)\.jsx)$/,
     checks: ['boot/help-new-badge-check.js'], why: 'ヘルプの新しい項目に🆕が付き、開くと消えるか' },
   // 敵の並びは2本ある(クラシック・クイック / タクティクス)。混ざると、いま遊んでいる人の
