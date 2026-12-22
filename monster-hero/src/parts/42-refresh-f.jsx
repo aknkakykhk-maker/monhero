@@ -569,14 +569,15 @@ R main[data-rhythm-ranking] [data-rhythm-ranking-tabs]{padding:3px 10px 3px 4px!
 
 // ==== 部屋(マルチ)のお知らせの音(2026-12-22 社長「お知らせの音だけ鳴らす」・音の選びと時刻はオンガクくん) ====
 //   新しい見た目の端末だけで鳴らす。演奏の画面が出ている間と、裏で回っているバトルの音は、鳴らす側(Audio_)が受け持つ
+//   now: 絵に合わせる音なので、先読みの0.1秒を待たずに鳴らす
 const RFB_ROOM_SE = ['su-step', 'su-appear', 'su-drum'];
 const refreshRoomSeOn = () => homeRefreshOn() && typeof SeKit !== 'undefined';
 const refreshRoomSeLoad = () => { if (refreshRoomSeOn()) SeKit.load(RFB_ROOM_SE); };
 const refreshRoomSeStop = (sec) => { if (typeof SeKit !== 'undefined') SeKit.stop('multi', sec); };
 // 曲の抽選: 札が2つ替わるごとに1つ。曲が止まる瞬間に、現れる音のいちばん大きい所(鳴り始めの260ミリ秒あと)を合わせる
-const refreshRoomShuffleSe = (stopMs) => { if (!refreshRoomSeOn()) return; for (let at = 0; at < stopMs; at += 220) SeKit.play('su-step', { scope: 'multi', db: -4, at }); SeKit.play('su-appear', { scope: 'multi', at: stopMs - 260 }); };
+const refreshRoomShuffleSe = (stopMs) => { if (!refreshRoomSeOn()) return; for (let at = 0; at < stopMs; at += 220) SeKit.play('su-step', { scope: 'multi', db: -4, at, now: true }); SeKit.play('su-appear', { scope: 'multi', at: stopMs - 260, now: true }); };
 // 始まる前の数え下げ: 3・2・1 だけ。0 では鳴らさない(曲の頭とまぎれないように・窓口の決め)
-const refreshRoomCountSe = (left) => { if (refreshRoomSeOn() && left >= 1 && left <= 3) SeKit.play('su-drum', { scope: 'multi', db: -4 }); };
+const refreshRoomCountSe = (left) => { if (refreshRoomSeOn() && left >= 1 && left <= 3) SeKit.play('su-drum', { scope: 'multi', db: -4, now: true }); };
 
 // ==== 部屋(マルチ): 待合い・選曲・難易度えらび・抽選・みんなの結果・入口のシート ====
 // 人の札は、円盤石の前に顔が立つ石の板(自分は金の縁)。空いている席は、円盤石をはめる穴。選曲は、ひとり用の曲えらびと同じ見た目
