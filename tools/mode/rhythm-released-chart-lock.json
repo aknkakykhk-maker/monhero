@@ -189,7 +189,7 @@
   "journey/easy": "0c124419c3e218f9",
   "journey/normal": "01805e00411a99f9",
   "journey/hard": "c4ef5ed715c497c4",
-  "journey/expert": "9cd8a7755e3cc2c2",
+  "journey/expert": "574cff72be54a427",
   "journey/master": "726dd679c1a5ba96",
   "sheriruth/easy": "eb9cc276a1aff768",
   "sheriruth/normal": "60c7d5f6ba1b1b1c",
@@ -581,16 +581,6 @@
   "deinos_phainein/hard": "27432234fe674e24",
   "deinos_phainein/expert": "58cb4881f1741882",
   "deinos_phainein/master": "461c7177c7a4fa87",
-  "beyond_the_falling_sky_full/easy": "2417c7c22d72a12f",
-  "beyond_the_falling_sky_full/normal": "c1000abb2f49c972",
-  "beyond_the_falling_sky_full/hard": "06db1a9f083789ac",
-  "beyond_the_falling_sky_full/expert": "0c5c83fd4ae2b16e",
-  "beyond_the_falling_sky_full/master": "e5296a6f9ba0b520",
-  "beyond_the_falling_sky/easy": "9de551958de08049",
-  "beyond_the_falling_sky/normal": "f71dcb8ce70a935c",
-  "beyond_the_falling_sky/hard": "bb46cd48b9dc6762",
-  "beyond_the_falling_sky/expert": "22e0d1cc78081cdc",
-  "beyond_the_falling_sky/master": "8c499eb8affb51b2",
   "mf_ichika_mix/hell": "fb44abd7b8b62f15",
   "monster_hero/hell": "5e9db00bf41b8e59",
   "monster_hero_another/hell": "5dc329f75601a73e",
@@ -707,6 +697,16 @@
   "megalovania_sans/hell": "b54acba215aae1da",
   "megalovania_smash/hell": "2ba3b2a5cd05b394",
   "deinos_phainein/hell": "a3626a63054b1de5",
+  "beyond_the_falling_sky_full/easy": "2417c7c22d72a12f",
+  "beyond_the_falling_sky_full/normal": "c1000abb2f49c972",
+  "beyond_the_falling_sky_full/hard": "06db1a9f083789ac",
+  "beyond_the_falling_sky_full/expert": "0c5c83fd4ae2b16e",
+  "beyond_the_falling_sky_full/master": "e5296a6f9ba0b520",
+  "beyond_the_falling_sky/easy": "9de551958de08049",
+  "beyond_the_falling_sky/normal": "f71dcb8ce70a935c",
+  "beyond_the_falling_sky/hard": "bb46cd48b9dc6762",
+  "beyond_the_falling_sky/expert": "22e0d1cc78081cdc",
+  "beyond_the_falling_sky/master": "8c499eb8affb51b2",
   "beyond_the_falling_sky_full/hell": "9380f47632771b03",
   "beyond_the_falling_sky/hell": "72fd9273e2f7003f"
  },
@@ -1841,6 +1841,13 @@
     "deinos_phainein/expert",
     "deinos_phainein/master",
     "deinos_phainein/hell"
+   ]
+  },
+  {
+   "at": "2026-12-22 13:24",
+   "reason": "Journey EXPERT のモンスターノーツの枠の番号を上から順(1→2→3→4)に直した。台帳「2026-12-22 r1222-050 ビート部(Journey の譜面」",
+   "changed": [
+    "journey/expert"
    ]
   },
   {
