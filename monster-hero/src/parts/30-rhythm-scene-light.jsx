@@ -72,7 +72,7 @@ const rhythmCreateSceneLight=(id,pen)=>{
     for(let i=0;i<26;i++){const side=i%2?1:-1,c=t/(2100+900*rnd(3,i))+rnd(7,i),v=c-Math.floor(c),q=rnd(Math.floor(c)*31+i,i),y=line*(1.02-.86*v),z=(6+10*rnd(11,i))*k*(.8+.45*b),x=outside(i,side,q,y)+Math.sin(t/700+i)*6*k,a=Math.sin(Math.PI*v)*g;pen.ink(i%3===0?GOLD:side<0?L:R);if(i%4<2)pen.sprite(C.dot,x,y,z*1.5,z*1.5,0,a*.85);else pen.sprite(C.star,x,y,z*2.6,z*2.6,0,a);}
     // サビの頭: 光の波が奥から手前へ走り、判定線で横いっぱいに広がる
     if(s.since>=0&&s.since<900){const e=s.since/380;
-      if(e<1){const y=H*(.1+(line/H-.1)*Math.pow(e,1.9)),a=xl(y),c=xr(y),th=(3+11*e)*k;pen.ink(GOLD);pen.beam(S[0],a,y,th,c,y,th,.55+.45*e,.55+.45*e);pen.beam(S[3],a,y-th*1.2,th*3.4,c,y-th*1.2,th*3.4,.6*e,.6*e);}
+      if(e<1){const y=H*(.1+(line/H-.1)*Math.pow(e,1.9)),a=xl(y),c=xr(y),th=(3+11*e)*k;pen.ink(GOLD);pen.beam(S[0],a,y,th,c,y,th,.55+.45*e,.55+.45*e);pen.beam(S[3],a,y-th*1.1,th*2.8,c,y-th*1.1,th*2.8,.36*e,.36*e);}
       else{const v=(s.since-380)/520,cx=(xl(line)+xr(line))/2;pen.ink(GOLD);for(let i=0;i<2;i++){const w=v-i*.16;if(!(w>0&&w<1))continue;const rx=(xr(line)-xl(line))*(.3+.62*out(w));pen.ring(S[1],cx,line,rx,rx*.2,(11-3*i)*k*(1-.6*w),4.5*k,(1-w)*g,.45);}pen.sprite(C.lens,cx,line,(xr(line)-xl(line))*1.5,60*k*(1-.6*v),0,(1-v)*g);
         for(let i=0;i<16;i++){const side=i%2?1:-1,r=rnd(21,i),w=v*(1.2-.4*r);if(w>=1)continue;const x=(side<0?xl(line):xr(line))+side*(r*30)*k,y=line-(60+330*rnd(23,i))*k*out(w);pen.ink(i%3?GOLD:MOON);pen.sprite(C.star,x,y,(30+22*r)*k*(1-.5*w),(30+22*r)*k*(1-.5*w),0,(1-w)*g);}}
     }
@@ -96,10 +96,10 @@ const rhythmCreateSceneLight=(id,pen)=>{
     // 拍ごとに、判定線の両はしから火花が上がる
     const v=s.at*s.beatMs/300;if(v<1)for(const side of [-1,1])for(let i=0;i<4;i++){const r=rnd(s.beat*3+i,side>0?2:1),a=side*(.12+.62*i/3+.2*r),d=(14+(70+50*r)*out(v))*k,x=side<0?xl(line):xr(line);pen.ink(i%2?GOLD:side<0?L:R);pen.sprite(C.needle,x+Math.sin(a)*d,line-Math.cos(a)*d,7*k,(44-26*v)*k,a,Math.min(1,(1-v)*2)*g);}
     // サビの頭: 縁を刃が駆け抜け、判定線で大きく交わる
-    if(s.since>=0&&s.since<860){const y=line,cx=(xl(y)+xr(y))/2,w=xr(y)-xl(y);
+    if(s.since>=0&&s.since<700){const y=line,cx=(xl(y)+xr(y))/2,w=xr(y)-xl(y);
       if(s.since<240){const p=s.since/240;for(const side of [-1,1]){along(S[2],side,0,Math.pow(p,.8),2,13,.2,1);}}
-      else{const v=(s.since-240)/620,z=v<.3?1:Math.pow(1-(v-.3)/.7,1.3),e=out(clamp(v/.2));for(const a of [-.2,.2]){const l=w*.8*e,c=Math.cos(a),q=Math.sin(a);pen.ink(GOLD);for(const [st,hw,ga] of [[S[4],24,.7],[S[2],12,1]]){pen.beam(st,cx,y,hw*k*z,cx+c*l,y+q*l,.3,g*ga,g*ga);pen.beam(st,cx,y,hw*k*z,cx-c*l,y-q*l,.3,g*ga,g*ga);}}pen.ink(GOLD);pen.sprite(C.hard,cx,y,230*k*(.4+.6*z),112*k*z+1,0,Math.min(1,z*1.6)*g);
-        for(let i=0;i<18;i++){const r=rnd(27,i),r2=rnd(29,i),q=v*(1.25-.4*r);if(q>=1)continue;const a=(i/17-.5)*2.9,d=(30+(150+130*r2)*out(q))*k;pen.ink(i%3?GOLD:MOON);pen.sprite(C.needle,cx+Math.sin(a)*d*1.15,y-Math.cos(a)*d,9*k,(66-40*q)*k,a,Math.min(1,(1-q)*2)*g);}}
+      else{const v=(s.since-240)/460,z=v<.2?1:Math.pow(1-(v-.2)/.8,1.6),e=out(clamp(v/.2));for(const a of [-.2,.2]){const l=w*.8*e,c=Math.cos(a),q=Math.sin(a);pen.ink(GOLD);for(const [st,hw,ga] of [[S[4],13,.6],[S[2],6.4,1]]){pen.beam(st,cx,y,hw*k*z,cx+c*l,y+q*l,.3,g*ga,g*ga);pen.beam(st,cx,y,hw*k*z,cx-c*l,y-q*l,.3,g*ga,g*ga);}}pen.ink(GOLD);pen.sprite(C.hard,cx,y,150*k*(.4+.6*z),66*k*z+1,0,Math.min(1,z*1.6)*g);
+        for(let i=0;i<14;i++){const r=rnd(27,i),r2=rnd(29,i),q=v*(1.25-.4*r);if(q>=1)continue;const a=(i/13-.5)*2.9,d=(30+(150+130*r2)*out(q))*k;pen.ink(i%3?GOLD:MOON);pen.sprite(C.needle,cx+Math.sin(a)*d*1.15,y-Math.cos(a)*d,9*k,(66-40*q)*k,a,Math.min(1,(1-q)*2)*g);}}
     }
   };
   const draw=id==='b'?Bl:A;
@@ -119,13 +119,13 @@ const RHYTHM_FINALE_MS=Object.freeze({am:2600,ae:2200,fc:2000,clear:1350,fail:16
 const RHYTHM_FINALE_TITLES=Object.freeze({fc:'FULL COMBO!',ae:'ALL EXCELLENT!!',am:'ALL MARVELOUS!!',clear:'CLEAR',fail:'FAILED'});
 const rhythmFinaleTierOf=result=>!result?'clear':result.cleared===false?'fail':rhythmCelebrateTierOf(result)||'clear';
 // 題の字。フルコンボ以上は今の字のまま、ふつうのクリアは白・失敗は灰色で落ちてくる
-const RHYTHM_FINALE_CSS=`[data-rhythm-finale][data-tier="clear"] [data-rhythm-celebrate-slam]{font-size:min(52px,13cqw);letter-spacing:.06em;background:linear-gradient(180deg,#fff 0%,#eaf1ff 52%,#b9ccff 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
-[data-rhythm-finale][data-tier="fail"] [data-rhythm-celebrate-slam]{font-size:min(48px,12cqw);letter-spacing:.08em;background:linear-gradient(180deg,#cfd5e6 0%,#8b94b2 55%,#59627f 100%);-webkit-background-clip:text;background-clip:text;color:transparent;animation:mhRhythmFinaleDrop .7s cubic-bezier(.3,1.2,.5,1) .12s both}
+const RHYTHM_FINALE_CSS=`[data-rhythm-finale][data-tier="clear"] [data-rhythm-celebrate-slam]{font-size:min(52px,13cqw);letter-spacing:.06em;background:linear-gradient(180deg,#fff 0%,#eaf1ff 52%,#b9ccff 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 8px rgba(2,6,23,.9)) drop-shadow(0 0 20px rgba(150,180,255,.6))}
+[data-rhythm-finale][data-tier="fail"] [data-rhythm-celebrate-slam]{font-size:min(48px,12cqw);letter-spacing:.08em;background:linear-gradient(180deg,#cfd5e6 0%,#8b94b2 55%,#59627f 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 8px rgba(2,6,23,.95));animation:mhRhythmFinaleDrop .7s cubic-bezier(.3,1.2,.5,1) .12s both}
 @keyframes mhRhythmFinaleDrop{0%{transform:translateY(-34px) rotate(-3deg);opacity:0}45%{opacity:1}70%{transform:translateY(6px) rotate(2deg)}100%{transform:translateY(0) rotate(1deg);opacity:1}}
 @media (prefers-reduced-motion:reduce){[data-rhythm-finale] *{animation:none!important}}`;
 // 結果の円盤石が止まる場所(中心と半径・画面の左上から。42-refresh-f.jsx の .rfb-disc を測った値から、間の大きさは比で出す)
 // その画面がまだ公開前のときは、集める先が無いので、その場で少し広がって消える
-const rhythmFinaleGoal=(W,H)=>{if(typeof homeRefreshOn!=='function'||!homeRefreshOn())return {x:W/2,y:H*(W>H?.46:.42),r:Math.min(W,H)*.43};const wide=W>H,mix=(a,b,u)=>a+(b-a)*Math.max(0,Math.min(1.25,u)),u=wide?(W-568)/(844-568):(W-320)/(390-320);
+const rhythmFinaleGoal=(W,H)=>{if(typeof document==='undefined'||!document.documentElement.hasAttribute('data-mh-refresh'))return {x:W/2,y:H*(W>H?.46:.42),r:Math.min(W,H)*.43};const wide=W>H,mix=(a,b,u)=>a+(b-a)*Math.max(0,Math.min(1.25,u)),u=wide?(W-568)/(844-568):(W-320)/(390-320);
   return wide?{x:mix(120,163,u),y:mix(58,78,u),r:mix(52,70,u)}:{x:mix(129,180,u),y:mix(62,90,u),r:mix(56,80,u)};};
 
 const rhythmCreateFinaleLight=(id,pen)=>{
@@ -190,7 +190,7 @@ const rhythmCreateFinaleLight=(id,pen)=>{
     // 刃の輪(紋章): 1本ずつ外から飛んできて、輪に刺さる
     const m=[0,8,12,14,18][n],at=n>1?430:300,gap=[0,30,26,24,20][n],f=t-at;
     if(f>0){const x=cx+(D.x-cx)*io(q),y=cy+(D.y-cy)*io(q),R=Math.min(W,H)*[0,.24,.33,.35,.37][n]*(1-q)+(D.r+12*k)*q,len=[0,62,96,104,112][n]*k*(1-.6*q),show=q>.9?1-(q-.9)/.1:1,done=clamp((f-m*gap-160)/240),turn=t/3400;
-      if(done>0){pen.ink(inkOf(tier,0));pen.ring(S[2],x,y,R-len*.44,R-len*.44,2.4*k*done,2.4*k*done,show*done);if(n>1){pen.ink(inkOf(tier,1));for(let j=0;j<3;j++)pen.arc(S[4],x,y,R+len*.5,R+len*.5,6*k*done,6*k*done,0,TAU*.24,14,show*done*.8*(1-q),{taper:1.1,rot:t/900+j*TAU/3});}}
+      if(done>0){pen.ink(inkOf(tier,0));pen.ring(S[2],x,y,R-len*.44,R-len*.44,2.4*k*done,2.4*k*done,show*done);if(n>1)for(let j=0;j<3;j++){pen.ink(tier==='am'?RB[[0,3,4][j]]:inkOf(tier,1));pen.arc(S[4],x,y,R+len*.5,R+len*.5,6*k*done,6*k*done,0,TAU*.24,14,show*done*.8*(1-q),{taper:1.1,rot:t/900+j*TAU/3});}}
       for(let i=0;i<m;i++){const u=(f-i*gap)/200;if(!(u>0))continue;const e=out(clamp(u)),a=i*TAU/m+turn+(1-e)*1.1,d=R+(1-e)*Math.max(W,H)*.4,px=x+Math.sin(a)*d,py=y-Math.cos(a)*d,z=i%2&&n>1?.74:1;pen.ink(inkOf(tier,i));pen.sprite(C.needle,px,py,(n>1?21:15)*k*(1-.3*q)*(.8+.2*z),len*z,a,Math.min(1,u*2)*show);
         const h=(u-.9)*200/210;if(h>0&&h<1){pen.sprite(C.hard,x+Math.sin(a)*(R-len*.4),y-Math.cos(a)*(R-len*.4),58*k*(1-.5*h),40*k*(1-h)+1,0,(1-h));}}
     }
