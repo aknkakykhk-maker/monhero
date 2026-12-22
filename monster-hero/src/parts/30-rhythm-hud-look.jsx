@@ -309,7 +309,7 @@ ${M} [data-rhythm-hud-left]>div>div:first-child{display:grid;grid-template-colum
 ${M} [data-rhythm-rank-badge]{grid-row:1/3;width:var(--hl-rk);height:calc(var(--hl-rk) - 1px);border:0;border-radius:0;background:currentColor;box-shadow:none${X};clip-path:polygon(15% 0,100% 0,85% 100%,0 100%)}
 ${M} [data-rhythm-rank-badge]::before{content:"";position:absolute;inset:0;background:linear-gradient(176deg,rgba(255,255,255,.55) 0 48%,rgba(5,4,23,.12) 49%)}
 ${M} [data-rhythm-rank]{position:relative;color:${ink};font-size:calc(var(--hl-rk)*.73);font-style:italic;letter-spacing:-.06em;padding-right:.05em}
-${M} [data-rhythm-rank][data-len="2"]{font-size:calc(var(--hl-rk)*.57);letter-spacing:-.1em;padding-right:.12em}
+${M} [data-rhythm-rank-badge][data-hl-len="2"] [data-rhythm-rank]{font-size:calc(var(--hl-rk)*.57);letter-spacing:-.1em;padding-right:.12em}
 ${M} [data-rhythm-score]{grid-column:2;grid-row:1;contain:strict;box-sizing:border-box;width:calc(var(--hl-w) + 16px);height:calc(1em + 4px);margin:0 -14px -4px -2px;padding:0 0 0 2px;white-space:nowrap;font-size:clamp(20px,7cqw,28px)${X};font-style:italic;letter-spacing:-.045em${X};line-height:.98${X};color:#fff;text-shadow:0 2px 0 ${ink},2px 3px 0 rgba(103,232,249,.42)${X}}
 ${M} [data-rhythm-score][data-big="1"]{font-size:clamp(17px,5.7cqw,24px)${X}}
 ${M}[data-rhythm-hud-high] [data-rhythm-score]{color:#ffe9a8}
@@ -361,7 +361,7 @@ ${M} [data-rhythm-life-damage]{right:calc(100% + 5px)${X};left:auto${X};top:3px$
 ${wide} [data-rhythm-life-damage]{right:auto${X};left:0${X}}${M} [data-life-state="down"] [data-rhythm-life-damage]{display:none}
 ${M} [data-rhythm-pause]{border:0;background:none;box-shadow:none;color:transparent;font-size:0;margin-top:2px;margin-right:-10px}
 ${M} [data-rhythm-pause]::before{content:"";width:15px;height:17px;border:solid #fff;border-width:0 5px;box-shadow:0 2px 0 ${ink}}
-/* ── 曲の進み: いちばん上の線(金=サビ)。残りの時間は右の刃の下に大きく ── */
+/* ── 曲の進み: 画面の上のふちの線(金=サビ)。残りの時間は右の刃の下に大きく ── */
 ${M} [data-rhythm-song-clock]{left:0${X};right:0${X};top:0${X};width:auto${X};height:0;visibility:visible${X}}
 ${M} [data-rhythm-song-clock]>div:first-child{position:static}
 ${M} [data-rhythm-song-clock]>div:first-child>div{position:absolute;left:0;right:0;top:var(--mh-sa-top,0px);width:auto;height:5px;border:0;border-radius:0;background:rgba(5,4,23,.78)}
