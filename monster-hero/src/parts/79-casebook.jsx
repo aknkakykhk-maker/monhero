@@ -57,6 +57,7 @@ const CASEBOOK_CSS = `
   .mh-cb-list{grid-template-columns:repeat(2,minmax(0,1fr))}.mh-cb-list>.mh-cb-lead{display:none}
   .mh-cb-list[data-one]{grid-template-columns:minmax(0,2.4fr) minmax(0,1fr)}
   .mh-cb-list .mh-cb-case,.mh-cb-list[data-one] .mh-cb-case{height:clamp(190px,calc(100dvh - 92px),330px)}
+  .mh-cb[data-nav] .mh-cb-list.mh-cb-view .mh-cb-case{height:clamp(160px,calc(100dvh - 140px),330px)}
   .mh-cb-next{display:grid;place-items:center}
   .mh-cb-hero{height:clamp(110px,38dvh,170px)}
 }
@@ -81,7 +82,8 @@ const useCasebookCss = () => {
 const casebookStateText = (rec) => (!rec ? '' : !rec.started ? 'まだ読んでいません' : rec.trueEnd ? '読み終えました' : '読みかけ');
 
 // onReadPrologue(id) … お話(EVENT_REPLAYS)を開く。閉じるとここへ戻る
-const CasebookScreen = ({ onClose, onReadPrologue = null }) => {
+// onHomeRefreshNavigate … 新しいホームの時だけ、下に共通メニューを出す(画面の骨組みの外。読んでいるあいだは出さない)
+const CasebookScreen = ({ onClose, onReadPrologue = null, onHomeRefreshNavigate = null }) => {
   useCasebookCss();
   const [sel, setSel] = useState('');
   const [saves, setSaves] = useState({});
@@ -105,8 +107,8 @@ const CasebookScreen = ({ onClose, onReadPrologue = null }) => {
     setReading(ok); setFailed(!ok);
   };
   const recOf = (c) => (saves[c.id] && typeof c.record === 'function' ? c.record(saves[c.id]) : null);
-  return (
-    <div data-mh-screen data-casebook={one ? 'file' : 'list'} className={`${SCREEN_SHELL_CLASS} mh-cb`}>
+  return (<>
+    <div data-mh-screen data-casebook={one ? 'file' : 'list'} data-nav={typeof onHomeRefreshNavigate === 'function' ? '' : undefined} className={`${SCREEN_SHELL_CLASS} mh-cb`}>
       <ScreenHead title={one ? one.title : 'モンヒロ事件簿'} onBack={one ? () => { setSel(''); setFailed(false); } : onClose} backLabel={one ? '事件の一覧へ戻る' : 'ホームへ戻る'} />
       <div className={SCREEN_LIST_CLASS} key={one ? one.id : 'list'}>
         {!one ? (
@@ -138,7 +140,8 @@ const CasebookScreen = ({ onClose, onReadPrologue = null }) => {
         )}
       </div>
     </div>
-  );
+    {!reading && typeof HomeRefreshNav === 'function' && typeof onHomeRefreshNavigate === 'function' && <HomeRefreshNav onNavigate={onHomeRefreshNavigate}/>}
+  </>);
 };
 
 // ---- いまの HOME の入口: イベントの帯の場所に置く看板。クリスマスのイベントの札が終わったあとに出る ----
