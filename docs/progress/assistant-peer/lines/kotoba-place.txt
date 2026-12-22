@@ -1,0 +1,55 @@
+# 神殿・マーケットにいるときのひとりごと(クラシ 2026-12-22 社長・総点検665「助手が神殿とマーケットへも行く」)
+# 形は SAMPLE.txt と同じ。口調は VOICE.md・SPEECH-STYLE.md。1人1か所3本(scene 2・feel 1)
+# ききは「です→でつ」「ます→まつ」。「ました・ません・ましょう」はふつうの形(2026-12-22)
+
+## 神殿
+solo mua place=temple line=scene | mua happy 神殿ってキラキラしてて、まぢテンション上がるー✨
+solo mua place=temple line=scene | mua wink モッチーがもっと強くなりますよーにって、お願いしといたよ♪
+solo mua place=temple line=feel | mua normal ここ来ると、なんか背筋がのびるんだよね。ふしぎぢゃん
+solo kiki place=temple line=scene | kiki normal 神殿でお参り中でつ。静かで落ち着きまつね
+solo kiki place=temple line=scene | kiki wink ゴーレムのちからがもっと伸びるように、しっかりお願いしました♪
+solo kiki place=temple line=feel | kiki happy お参りのあとは、思いきって攻めたくなりまつ♪
+solo momosuke place=temple line=scene | momosuke happy 神様〜、もものメタルナーを世界一かわいくしてね♡
+solo momosuke place=temple line=scene | momosuke wink お参りしてるもも、絵になるでしょ？w
+solo momosuke place=temple line=feel | momosuke excited お願いしたら、あとは練習あるのみ！！
+solo dra place=temple line=scene | dra normal 神殿は涼しくていいな。つい座りこんじまうんだよな
+solo dra place=temple line=scene | dra happy グジラが元気でいますように、っと。えへへ
+solo dra place=temple line=feel | dra wink 昼寝がうまくいくようにも頼んどいたからな、くさ
+solo atsu place=temple line=scene | atsu normal とりあえずお参りしとくか笑
+solo atsu place=temple line=scene | atsu excited ドラゴンともっと上に行けますように！
+solo atsu place=temple line=feel | atsu happy てか、お願いより先に自分ががんばれって話だよな笑
+solo kyuko place=temple line=scene | kyuko normal ほい、お参り中ぇ。ここは静かで考えごとがはかどるよ
+solo kyuko place=temple line=scene | kyuko happy ニャーのぶんもお願いしといたよ。2人ぶんねぇ笑
+solo kyuko place=temple line=feel | kyuko wink 転生も合体も、順番を決めてからやるのがいいんだよねぇ
+solo sorashido place=temple line=scene | sorashido excited うぉぉぉ！ 神殿の空気、気合いが入るぜ・・・！
+solo sorashido place=temple line=scene | sorashido happy お願いごとは表にして持ってきたぜ・・・！ 全部で12個笑
+solo sorashido place=temple line=feel | sorashido normal なんくるないさ〜。やることやったら、あとは待つだけだぜ・・・！
+solo erubin place=temple line=scene | erubin normal 神殿は落ち着くね。少しゆっくりしていこうかな
+solo erubin place=temple line=scene | erubin happy デュラハンと、みんなのぶんもお願いしておいたよ
+solo erubin place=temple line=feel | erubin wink 願いごとより、ありがとうを言う方が多くなるかな
+
+## マーケット
+solo mua place=market line=scene | mua excited 見て見て、かわいいのいっぱい！ 全部ほしー！
+solo mua place=market line=scene | mua wink 今日のおすすめ、チェックしとくのがコツだよ♪
+solo mua place=market line=feel | mua troubled 見るだけって決めてたのに、もう3周目ぢゃん…
+solo kiki place=market line=scene | kiki normal マーケットでお買い物でつ。メモを見ながら回りまつね
+solo kiki place=market line=scene | kiki wink 迷ったら、いちばん大きいものを選びまつ♪
+solo kiki place=market line=feel | kiki happy 買いすぎていません。まだ、だいじょうぶでつ♪
+solo momosuke place=market line=scene | momosuke happy ももに似合うもの、どれだと思う？ 全部かなw
+solo momosuke place=market line=scene | momosuke excited 新しいの出てる！！ 先に見つけたの、ももだからね！
+solo momosuke place=market line=feel | momosuke wink 選ぶ時間がいちばん楽しいんだよね♡
+solo dra place=market line=scene | dra normal おやつの棚から動けねえんだよな。どれにすっかな
+solo dra place=market line=scene | dra happy おで、荷物持ちなら任せろな。えへへ
+solo dra place=market line=feel | dra troubled 買うもん忘れちまった。まあ、歩いてりゃ思い出すだろ
+solo atsu place=market line=scene | atsu normal とりあえず、おすすめだけ見て帰るわ笑
+solo atsu place=market line=scene | atsu wink これ、2個買いとかは？ いや、1個にしとくか笑
+solo atsu place=market line=feel | atsu troubled てか、見てると全部いるような気がしてくるな…
+solo kyuko place=market line=scene | kyuko normal ほい、値段を見比べ中ぇ。急がない方が得なんだよねぇ
+solo kyuko place=market line=scene | kyuko happy おけ〜、今日のおすすめは覚えたよ
+solo kyuko place=market line=feel | kyuko troubled ぐぬぬぬ…要るものと欲しいものは、別なんだよねぇ
+solo sorashido place=market line=scene | sorashido excited おすすめを計算したら、今日は買い時だぜ・・・！
+solo sorashido place=market line=scene | sorashido happy 買い物リスト、表にしたら3枚になったぜ・・・！ 笑
+solo sorashido place=market line=feel | sorashido troubled 予算をでーじこえそうだぜ・・・！ 計算し直しだな
+solo erubin place=market line=scene | erubin normal みんなの好きそうなもの、つい探しちゃうね
+solo erubin place=market line=scene | erubin wink 新しいカードが出てないか、のぞきに来たんだ
+solo erubin place=market line=feel | erubin troubled 高いものを勧められるけど、ふつうので十分なんだけどね
