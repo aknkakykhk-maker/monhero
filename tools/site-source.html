@@ -1037,9 +1037,10 @@ var TITLE_THUMBS = {"xmas":"data:image/jpeg;base64,/9j/2wBDAAwMDAwNDA4PDw4TFRIVE
     }
     [data-mh-screen]:has(> .mh-scroll) > * { min-width: 0; }
     /* 左の列は幅が狭いので、画面の題は切らずに言葉の切れ目で折る(「モンスター編成」「合体・副を選ぶ」が途中で切れていた・2026-12-22) */
-    [data-mh-screen]:has(> .mh-scroll) > .mh-screen-head [data-screen-title] { white-space: normal; word-break: keep-all; overflow-wrap: anywhere; font-size: 17px; line-height: 1.25; }
-    [data-mh-screen]:has(> .mh-scroll) > .mh-screen-head { flex-wrap: wrap; }
-    [data-mh-screen]:has(> .mh-scroll) > .mh-screen-head > .flex-1 { flex: 1 1 104px; }
+    [data-mh-screen]:has(> .mh-scroll) > .mh-screen-head [data-screen-title] { white-space: normal; word-break: keep-all; overflow-wrap: anywhere; line-height: 1.25; }
+    @media (max-width: 700px) { [data-mh-screen]:has(> .mh-scroll) > .mh-screen-head [data-screen-title] { font-size: 17px; } } /* 667 などの狭い横だけ。「モンスター編／成」と折れるため */
+    [data-mh-screen]:has(> .mh-scroll) > .mh-screen-head:not(:has(> :nth-child(3))) { flex-wrap: wrap; }
+    [data-mh-screen]:has(> .mh-scroll) > .mh-screen-head:not(:has(> :nth-child(3))) > .flex-1 { flex: 1 1 88px; }
     [data-mh-screen]:has(> .mh-scroll) > .mhp-hero .mhp-hero-plate { white-space: normal; text-align: center; }
     [data-mh-screen]:has(> .mh-scroll) > .mh-scroll { grid-column: 2; grid-row: 1 / -1; min-height: 0; }
     /* 左の列が画面より高いときは、画面全体を縦に送れるようにして、右の箱は画面の高さで止める(2026-12-22 総点検201)。
@@ -1090,9 +1091,10 @@ var TITLE_THUMBS = {"xmas":"data:image/jpeg;base64,/9j/2wBDAAwMDAwNDA4PDw4TFRIVE
     align-content: start;
   }
   [data-mh-view-rotation="true"] [data-mh-screen]:has(> .mh-scroll) > * { min-width: 0; }
-  [data-mh-view-rotation="true"] [data-mh-screen]:has(> .mh-scroll) > .mh-screen-head [data-screen-title] { white-space: normal; word-break: keep-all; overflow-wrap: anywhere; font-size: 17px; line-height: 1.25; }
-  [data-mh-view-rotation="true"] [data-mh-screen]:has(> .mh-scroll) > .mh-screen-head { flex-wrap: wrap; }
-  [data-mh-view-rotation="true"] [data-mh-screen]:has(> .mh-scroll) > .mh-screen-head > .flex-1 { flex: 1 1 104px; }
+  [data-mh-view-rotation="true"] [data-mh-screen]:has(> .mh-scroll) > .mh-screen-head [data-screen-title] { white-space: normal; word-break: keep-all; overflow-wrap: anywhere; line-height: 1.25; }
+  @media (max-height: 700px) { [data-mh-view-rotation="true"] [data-mh-screen]:has(> .mh-scroll) > .mh-screen-head [data-screen-title] { font-size: 17px; } } /* 回した画面の幅 = 端末の高さ */
+  [data-mh-view-rotation="true"] [data-mh-screen]:has(> .mh-scroll) > .mh-screen-head:not(:has(> :nth-child(3))) { flex-wrap: wrap; }
+  [data-mh-view-rotation="true"] [data-mh-screen]:has(> .mh-scroll) > .mh-screen-head:not(:has(> :nth-child(3))) > .flex-1 { flex: 1 1 88px; }
   [data-mh-view-rotation="true"] [data-mh-screen]:has(> .mh-scroll) > .mhp-hero .mhp-hero-plate { white-space: normal; text-align: center; }
   [data-mh-view-rotation="true"] [data-mh-screen]:has(> .mh-scroll) > .mh-scroll { grid-column: 2; grid-row: 1 / -1; min-height: 0; }
   [data-mh-view-rotation="true"] [data-mh-screen]:has(> .mh-scroll) { overflow: auto; }
