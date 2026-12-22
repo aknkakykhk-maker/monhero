@@ -529,5 +529,5 @@
     return { ...B, wind: im(B.wind), I, hits, len, slim: !U, next: U ? Math.min(2395, len - 80) : 1000, shade: (t) => Math.max(...L.map((x) => (t < x.d ? 0 : Math.min(U ? .74 : .55, B.shade(mp(t - x.d)) * (U ? 1.4 : .85))))), enemyDark: B.enemyDark && ((w) => Math.max(...L.map((x) => B.enemyDark(mp(w - x.d))))), lit: (o) => L.flatMap((x) => (o.t < x.d ? [] : B.lit(sub(o, x.d)))),
       se: L.flatMap((x, i) => B.se.map(([t, a, g]) => [im(t) + x.d, a, g * (i ? .6 : 1)]).filter(([t]) => !i || t >= I + x.d - 60)), back: (o) => L.forEach((x) => x.run('back', o)), ally: (o, a, b) => { c.lite = U ? 0 : 2; const v = B.ally(sub(o, 0), a, b); c.lite = 0; return v; }, front: (o) => L.forEach((x) => x.run('front', o)), bloom: (o) => !U ? 0 : Math.max(...L.map((x) => (o.t < x.d ? 0 : B.bloom(sub(o, x.d))))) }; };
   // 動きの型(acts.js)が使う部品
-  Object.assign(FX2, { RECIPE, kit: { get c() { return c; }, F, W, H, X, spr, halo, dot, fr, env, noise, tint, pic, pop2, band, bolt, drawBolt, glowPass, cv } });
+  Object.assign(FX2, { RECIPE, kit: { get c() { return c; }, setC(x) { c = cur = x; }, F, W, H, X, spr, halo, dot, fr, env, noise, tint, pic, pop2, band, bolt, drawBolt, glowPass, cv } });
 })();

@@ -3,7 +3,7 @@
 //                     node tools/battle/fx-boost/perf.js fps <場面番号,…> <止め方,…> [細かさ] … 部分ごとに止めて、毎秒のコマ数を比べる(1つ2回)
 //   止め方: base そのまま / empty 何も描かない / nocam 画面の揺れと寄りを止める / nobloom にじみ無し / noshade 暗い幕無し / nobody 見本を動かさない(舞台だけ)
 'use strict';
-const { openStage, setPort, ROOT } = require('./shoot'), { serve, loadPlaywright } = require('../lib/tactics-battle-page'), S = require('./scenes'), ALL = [...S.chk, ...S.acts, ...S.ten, ...S.elems, ...S.flow, ...S.v3];
+const { openStage, setPort, ROOT } = require('./shoot'), { serve, loadPlaywright } = require('../lib/tactics-battle-page'), S = require('./scenes'), ALL = [...S.foes, ...S.chk, ...S.acts, ...S.ten, ...S.elems, ...S.flow, ...S.v3];
 const [, , mode, ids = '', modes = 'base', res = '1'] = process.argv, L = ids ? ids.split(',').map((i) => ALL.find((x) => x.id === i)) : S.ten.filter((x) => x.id.endsWith('b'));
 (async () => { const P = 9600 + process.pid % 90; setPort(P); const sv = await serve(ROOT, P), br = await loadPlaywright().chromium.launch({ executablePath: '/opt/pw-browsers/chromium', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
   const pg = await openStage(br, 2, false);
