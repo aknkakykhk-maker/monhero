@@ -6,6 +6,7 @@
 | 章 | 一覧 | 地図 | 戦い | 枚数・合計・最大 |
 | --- | --- | --- | --- | --- |
 | 7 雷の峠 | [17か所](ch7-places.jpg) | [地図](ch7-map.jpg) | [戦い390](ch7-battle.jpg)・[320](ch7-battle-320.jpg)・[直す前](ch7-battle-before.jpg) | 19枚・1.92MB・151KB |
+| 8 からくりの町 | [12か所](ch8-places.jpg) | [地図](ch8-map.jpg) | [戦い](ch8-battle.jpg) | 13枚・1.46MB・185KB |
 
 続きの手順は [`beat-quest-ch7-8-detail-2026-12-22`](../beat-quest-ch7-8-detail-2026-12-22/README.md) の下のほう。
 

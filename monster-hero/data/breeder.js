@@ -156,18 +156,18 @@ const STORY_BG_BQ7_DOORSTEP = "images/story-bg/bq7_bg_doorstep.webp?v=2099ce1766
 const STORY_BG_BQ7_CARGO = "images/story-bg/bq7_bg_cargo.webp?v=6b88d8570929";
 const STORY_BG_BQ7_NIGHT = "images/story-bg/bq7_bg_night.webp?v=c206f0e10620";
 const STORY_BG_BQ7_DAWN = "images/story-bg/bq7_bg_dawn.webp?v=1165e516449a";
-const STORY_BG_BQ8_BRIDGE = "images/story-bg/bq8_bg_bridge.webp?v=5f5baaef5c91";
-const STORY_BG_BQ8_STREET = "images/story-bg/bq8_bg_street.webp?v=442ad58adcb3";
-const STORY_BG_BQ8_INN = "images/story-bg/bq8_bg_inn.webp?v=5c72c330c73a";
-const STORY_BG_BQ8_WORKSHOP = "images/story-bg/bq8_bg_workshop.webp?v=1aea2bf360c9";
-const STORY_BG_BQ8_FACTORY = "images/story-bg/bq8_bg_factory.webp?v=b132c9e810d4";
-const STORY_BG_BQ8_WIRE = "images/story-bg/bq8_bg_wire.webp?v=30cc1499ccea";
-const STORY_BG_BQ8_TABLE = "images/story-bg/bq8_bg_table.webp?v=fdc7ddfa63c3";
-const STORY_BG_BQ8_WINDOW = "images/story-bg/bq8_bg_window.webp?v=d9ac04174f6d";
-const STORY_BG_BQ8_BOX = "images/story-bg/bq8_bg_box.webp?v=acbb35cd9aef";
-const STORY_BG_BQ8_SPRING = "images/story-bg/bq8_bg_spring.webp?v=e9e51776e95a";
-const STORY_BG_BQ8_HALL = "images/story-bg/bq8_bg_hall.webp?v=e6629bf74d46";
-const STORY_BG_BQ8_GATE = "images/story-bg/bq8_bg_gate.webp?v=28c9c12a68f2";
+const STORY_BG_BQ8_BRIDGE = "images/story-bg/bq8_bg_bridge.webp?v=68a37758c9e7";
+const STORY_BG_BQ8_STREET = "images/story-bg/bq8_bg_street.webp?v=381750a2dcd1";
+const STORY_BG_BQ8_INN = "images/story-bg/bq8_bg_inn.webp?v=5bf277650ea6";
+const STORY_BG_BQ8_WORKSHOP = "images/story-bg/bq8_bg_workshop.webp?v=ce317be54805";
+const STORY_BG_BQ8_FACTORY = "images/story-bg/bq8_bg_factory.webp?v=4222e1f414a6";
+const STORY_BG_BQ8_WIRE = "images/story-bg/bq8_bg_wire.webp?v=0237904a5bbf";
+const STORY_BG_BQ8_TABLE = "images/story-bg/bq8_bg_table.webp?v=0de264d4ef55";
+const STORY_BG_BQ8_WINDOW = "images/story-bg/bq8_bg_window.webp?v=4e3f1724fec6";
+const STORY_BG_BQ8_BOX = "images/story-bg/bq8_bg_box.webp?v=01a0095464d8";
+const STORY_BG_BQ8_SPRING = "images/story-bg/bq8_bg_spring.webp?v=291c5334cc48";
+const STORY_BG_BQ8_HALL = "images/story-bg/bq8_bg_hall.webp?v=ac351ae128ee";
+const STORY_BG_BQ8_GATE = "images/story-bg/bq8_bg_gate.webp?v=c88fb386f3ce";
 const STORY_SCENE_IMAGES = Object.freeze({
   bq0_town_morning: STORY_BG_BQ0_TOWN_MORNING,
   bq0_bell_tower: STORY_BG_BQ0_BELL_TOWER,
