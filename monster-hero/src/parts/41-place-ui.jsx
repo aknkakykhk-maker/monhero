@@ -79,6 +79,8 @@ const TempleStage = ({ mon = null, pair = null, plate = null, tall = false, xl =
 );
 // 神殿の中の一覧の札のふち(石の色)。中身は共通のモンスターの札(renderMonsterCardBody)のまま。見た目は index.html の .mh-temple-card
 const TEMPLE_CARD_CLASS = 'mh-temple-card';
+// 神殿の一覧で、マスモン1体を出す札。新しい見た目(印 homeRefreshOn)では、マスモン一覧と同じ「自分の円盤石の前に立つ」札にする
+const templeMonCard = () => (homeRefreshOn() ? 'mh-temple-card mh-mb-card is-temple' : TEMPLE_CARD_CLASS);
 
 // M/B管理の中の画面(2026-12-06 r1206-006 束3): 頭に牧場の絵の帯(plate = 木の札の1行)・一覧の札は木のふち(.mh-mb-card)。
 // 神殿の TempleBand・TEMPLE_CARD_CLASS と同じ形で、素材だけ木(M/B管理の入口の板と同じ色)

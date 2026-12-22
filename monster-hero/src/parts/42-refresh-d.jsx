@@ -25,6 +25,18 @@ ${RF_H} .mh-enh-info p{margin:0;font-size:11px;color:#d6e2da}
 ${RF_H} .mh-enh-power{display:grid;justify-items:end;margin-top:4px;line-height:1.1;font-variant-numeric:tabular-nums}${RF_H} .mh-enh-info small{font-size:11px;color:#e9dfc4}
 ${RF_H} .mh-enh-power>b{font-size:30px;color:#ffe08a;text-shadow:0 2px 3px #000}${RF_H} .mh-enh-power>span{font-size:20px;color:#fde047;text-shadow:0 1px 3px #000}${RF_H} .mh-enh-power i{margin-right:4px;font-size:11px;font-style:normal}${RF_H} .mh-enh-power u{margin-left:6px;font-size:13px;text-decoration:none;color:#a7f3d0}
 ${RF_H} .mh-enh-points{align-self:flex-end;display:flex;align-items:baseline;gap:5px;margin-top:5px;padding:3px 10px;border-radius:9px;background:${RF_POLISH};box-shadow:inset 0 1px 3px #000,0 0 0 1px #e0ad45;font-variant-numeric:tabular-nums}${RF_H} .mh-enh-points b{font-size:20px;line-height:1.2;color:#fff}
+${RF_H} .mh-enh-power>b>i{margin:0 4px;font-size:13px}
+${RF_H} .mh-enh-chips{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:4px}${RF_H} .mh-enh-chips b{font-size:16px}
+/* 背の低い画面・幅320: 舞台を低くし、数字を小さくまとめる(名前は見出しか一覧で分かるので省く) */
+@media(max-height:600px),(max-width:359px){${RF_H} .mh-enh-stage{height:112px}${RF_H} .mh-enh-info h3{display:none}${RF_H} .mh-enh-info{gap:1px;width:56%}${RF_H} .mh-enh-power{margin-top:1px}${RF_H} .mh-enh-power>b{font-size:20px}${RF_H} .mh-enh-power>span{font-size:16px}${RF_H} .mh-enh-points{margin-top:2px;padding:1px 7px}${RF_H} .mh-enh-points b{font-size:16px}${RF_H} .mh-enh-chips{gap:2px}${RF_H} .mh-enh-chips .mh-enh-points{margin-top:1px;padding:0 6px}${RF_H} .mh-enh-chips b,${RF_H} .mh-enh-chips small{font-size:11px;white-space:nowrap}${RF_H} [data-soul-trait-party-preview]>:last-child:not(.grid){display:none}}
+/* 魂格特性・お布施: 区切りのタブと、足のボタン */
+${RF_H} :is([data-soul-trait-screen],[data-mh-offering]) [role="tab"]{border:0;border-radius:9px;font-size:13px;color:#9fb0a6;background:linear-gradient(#0006,#0000 45%),#1a2723;box-shadow:inset 0 2px 4px #000a,0 0 0 1px #47574f!important}
+${RF_H} :is([data-soul-trait-screen],[data-mh-offering]) [role="tab"][aria-selected="true"]{border:3px solid transparent;color:#ffe9a0;background:${rfStone('#5e8274', 90, 30)};box-shadow:0 0 0 1.5px #0a0d0c,0 3px 0 1.5px #5a3d12!important;text-shadow:0 0 7px #ffb52e,0 1px 2px #000}
+${RF_H} [data-soul-trait-screen] :is([data-soul-crystal-open],[data-soul-trait-respec-open]){border:2px solid transparent;border-radius:12px;color:#fff6dc;background:${rfStone('#587568', 150, 40)};box-shadow:0 0 0 1.5px #0a0d0c,0 3px 0 1.5px #3b2a12}
+${RF_H} [data-soul-trait-screen] :is([data-soul-crystal-open],[data-soul-trait-respec-open]):disabled{opacity:1;color:#99a39e;background:#2b302e;box-shadow:inset 0 0 0 1.5px #4a524e}
+${RF_H} [data-soul-trait-card]{position:relative;overflow:hidden}
+${RF_H} .mh-gain-light{position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(90deg,#fff6,#9adcffcc 55%,#54bcff2e);box-shadow:inset 0 0 0 2px #d5f0ff;animation:mhEnhPulse 1.1s ease-out both}
+@media(prefers-reduced-motion:reduce){${RF_H} .mh-gain-light{display:none}}
 ${RF_H} .mh-enh-list>*+*{margin-top:8px}
 ${RF_H} .mh-enh-units{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;padding:3px;border-radius:11px;background:#1a2723;box-shadow:inset 0 2px 4px #000a,0 0 0 1px #47574f}
 ${RF_H} .mh-enh-units>button{min-height:44px;border-radius:9px;font-size:13px;font-weight:900;color:#9fb0a6}
@@ -68,6 +80,7 @@ ${RF_H} .mh-soul-aura.is-ceremony{opacity:0;animation:mhReincarnationAura 4s cub
 /* ---- 儀式の演出(全画面) ---- */
 ${RF_H} .mh-rite{position:fixed;inset:0;z-index:52000;overflow:hidden;background:#07100d;color:#fff3cf;touch-action:manipulation;user-select:none;-webkit-user-select:none;contain:strict;padding-top:env(safe-area-inset-top)}
 ${RF_H} .mh-rite [data-rite]{position:absolute}
+${RF_H} .mh-rite :is([data-rite="cam"],[data-rite="cam2"],[data-rite="face"],[data-rite="glow"],[data-rite="blur"],[data-rite="sheen"],[data-rite="mon"],[data-rite="sub"]){will-change:transform}
 ${RF_H} .mh-rite :is([data-rite="cam"],[data-rite="cam2"],[data-rite="dim"],[data-rite="foot"],[data-rite="flash"],[data-rite="back"],[data-rite="front"]){inset:0;width:100%;height:100%;pointer-events:none}
 ${RF_H} .mh-rite:not([data-ready="1"])>:not([data-rite="result"]){visibility:hidden}
 ${RF_H} .mh-rite:not([data-ready])>[data-rite="result"]{visibility:hidden}
@@ -75,7 +88,7 @@ ${RF_H} .mh-rite [data-rite="dim"]{background:#040a10;opacity:0}
 ${RF_H} .mh-rite [data-rite="foot"]{top:auto;height:48%;background:linear-gradient(#07100d00,#07100df2 48%);opacity:0}
 ${RF_H} .mh-rite [data-rite="flash"]{background:#fff6dc;opacity:0}
 ${RF_H} .mh-rite [data-rite="mon"]{max-width:none;object-fit:contain;object-position:50% 100%;transform-origin:50% 60%;opacity:0}
-${RF_H} .mh-rite :is([data-rite="mon"],[data-rite="sub"]).is-lit{filter:brightness(0) invert(1)}
+${RF_H} .mh-rite canvas[data-white]{display:block;width:100%!important;height:100%!important}
 ${RF_H} .mh-rite [data-rite="shade"]{border-radius:50%;background:radial-gradient(closest-side,#000d,#0000);opacity:0}
 ${RF_H} .mh-rite-result{left:0;right:0;bottom:0;width:min(420px,100%);margin:0 auto;padding:0 14px calc(12px + env(safe-area-inset-bottom))}
 ${RF_H} .mh-rite-name{position:relative;z-index:1;display:flex;align-items:baseline;gap:8px;width:max-content;max-width:92%;margin:0 auto -14px;padding:6px 20px;border:3px solid transparent;border-radius:12px;background:${rfStone('#5e8274', 90, 30)};box-shadow:0 0 0 1.5px #0a0d0c,0 4px 0 1.5px #3b2a12;font-weight:900;line-height:1.35;white-space:nowrap}
@@ -92,6 +105,18 @@ ${RF_H} .mh-rite-stats .is-up u{color:#fde047}${RF_H} .mh-rite-stats .is-down u{
 ${RF_H} .mh-rite-plate>p.is-note{margin:0 4px;font-size:13px;line-height:1.6;text-align:left;color:#fff3cf}
 ${RF_H} .mh-rite-skip{position:absolute;right:0;bottom:calc(6px + env(safe-area-inset-bottom));min-width:104px;min-height:48px;padding:0 16px;font-size:13px;font-weight:900;color:#e9dfc4;text-shadow:0 1px 3px #000}
 ${RF_H} .mh-rite-skip.is-often{right:14px;bottom:calc(16px + env(safe-area-inset-bottom));border:2px solid transparent;border-radius:12px;color:#fff6dc;background:${rfStone('#587568', 150, 40)};box-shadow:0 0 0 1.5px #0a0d0c,0 3px 0 1.5px #3b2a12}
+${RF_H} .mh-rite-stop{grid-column:1/-1;margin:2px 4px 0;font-size:11px;line-height:1.5;color:#ffe9a0}
+${RF_H} .mh-rite-word{left:0;right:0;bottom:calc(64px + env(safe-area-inset-bottom));margin:0;padding:0 16px;text-align:center;font-size:16px;font-weight:900;color:#fff3cf;text-shadow:0 1px 4px #000,0 0 12px #000}
+/* ---- 神殿の一覧の札 ---- 選べない札は、絵と数字だけを沈めて、理由の字は読めるままにする */
+${RF_H} .mh-mb-card.is-temple:disabled{opacity:1;background:#1c2824;box-shadow:inset 0 0 0 1px #34443d}
+${RF_H} .mh-mb-card.is-temple:disabled>div:first-child{opacity:.42;filter:saturate(.5)}${RF_H} .mh-mb-card.is-temple:disabled .mh-soul-aura{display:none}
+${RF_H} .mh-mb-card.is-temple:disabled .mh-monster-card-name{color:#a9b8b0}
+${RF_H} .mh-mb-card.is-temple>div:not(:first-child){height:auto!important;min-height:0;overflow:visible}${RF_H} .mh-mb-card.is-temple>div:has(>.font-mono){margin-top:auto}
+/* ---- 寄付の確認と結果の窓 ---- */
+${RF_H} .mh-temple-win{border:3px solid transparent!important;background:linear-gradient(#14231ee0,#101c18e0) padding-box,var(--st-skin,none) 0 0/300px padding-box,linear-gradient(#2d4a40,#2d4a40) padding-box,${RF_GOLD}!important;box-shadow:0 0 0 2px #0a0d0c,0 16px 40px #000c!important;color:#fff3cf}
+${RF_H} .mh-temple-win h3{color:#fff3cf;${RF_CARVE}}
+${RF_H} .mh-temple-win button{border:2px solid transparent;border-radius:12px;font-size:13px;color:#fff6dc;background:${rfStone('#587568', 150, 40)};box-shadow:0 0 0 1.5px #0a0d0c,0 3px 0 1.5px #3b2a12}
+${RF_H} .mh-temple-win button:last-child{border-width:3px;font-size:16px;color:#2f1b02;background:${rfStone('#e2b048', 20, 70)};box-shadow:0 0 0 1.5px #0a0d0c,0 5px 0 1.5px #6b430f}
 /* モンスターの絵・オーラ・★・題字 */
 ${RF_H} .mh-rite :is([data-rite="mon"],[data-rite="sub"]){transform-origin:50% 48%}
 ${RF_H} .mh-rite div:is([data-rite="mon"],[data-rite="sub"]) :is(img,canvas){object-position:50% 100%!important}

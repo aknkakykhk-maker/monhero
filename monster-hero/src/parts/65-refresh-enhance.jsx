@@ -79,3 +79,17 @@ const RefreshEnhanceBody = ({ masu, base, points, planLeft, planUsed, apt, stats
 };
 // 初めて開いた人への、オート強化の案内
 const RefreshEnhanceIntro = ({ onAuto, onDismiss }) => <div className="mh-enh-intro"><b>毎回手で振るのが大変なら</b><p>どこまで上げるかと順番を決めておくと、ポイントが入るたびに自動で振られます。</p><div><PlateButton thin onClick={onDismiss}>あとで</PlateButton><PlateButton thin onClick={onAuto}>オート強化を決める</PlateButton></div></div>;
+
+// 祭壇に立つ本人を頭に置く形(オート強化・魂格特性・お布施で共用)。watch の数字が増えたら、その場で光らせる
+const RefreshTempleHead = ({ masu, base, sub, bigLabel, big, chips = [], watch = 0, tone = 1 }) => {
+  const last = useRef(watch), [burst, setBurst] = useState(0);
+  useEffect(() => { if (watch > last.current) setBurst((n) => n + 1); last.current = watch; }, [watch]);
+  return <RefreshEnhanceStage masu={masu} base={base} stage={normalizeMasuProgression(masu).soulRankStage} burst={burst} tone={tone}>
+    <div className="mh-enh-info"><h3>{masu.name}</h3><p>{sub}</p>
+      <div className="mh-enh-power"><small>{bigLabel}</small><b>{typeof big === 'number' ? <RefreshCount value={big}/> : big}</b></div>
+      <div className="mh-enh-chips">{chips.map(([k, v]) => <div key={k} className="mh-enh-points"><small>{k}</small><b>{v}</b></div>)}</div>
+    </div>
+  </RefreshEnhanceStage>;
+};
+// 札の中に置く。value が増えた時に、札の上を光が1回走る
+const RefreshGainLight = ({ value }) => { const last = useRef(value), [n, setN] = useState(0); useEffect(() => { if (value > last.current) setN((x) => x + 1); last.current = value; }, [value]); return n > 0 ? <span key={n} className="mh-gain-light" aria-hidden="true"/> : null; };

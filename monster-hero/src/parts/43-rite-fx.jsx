@@ -52,7 +52,7 @@ const RefreshDiscRite = ({ masu, base, onClose, born = null, again = false }) =>
       <div data-rite="dim"/><div data-rite="foot"/>
       <div data-rite="cam2">{layer('sheen')}{layer('glow')}</div>
       {layer('back')}<div data-rite="shade"/>
-      <img data-rite="mon" src={art} alt="" draggable={false}/><img data-rite="mon" className="is-lit" src={art} alt="" draggable={false}/>
+      <img data-rite="mon" src={art} alt="" draggable={false}/><div data-rite="mon" aria-hidden="true"><canvas data-white={art}/></div>
       {layer('front')}<div data-rite="flash"/>
       <div data-rite="result" className="mh-rite-result">
         <div className="mh-rite-name"><b>{masu.name}</b><span>誕生！</span></div>
@@ -80,19 +80,21 @@ const RITE_SOUNDS = {
   rebirth: (b) => [[Math.max(0, b - 780), 'audio/se-ms-cut-rise.mp3', b], [b, 'audio/se-ms-strike-l.mp3'], [b + 60, 'audio/se-bt-holy-hit.mp3']],
   transcend: (b) => [[500, 'audio/se-ms-strike-s.mp3'], [1110, 'audio/se-ms-strike-l.mp3'], [1110, 'audio/se-raid-punch.mp3'], [1740, 'audio/se-raid-boom.mp3'], [1740, 'audio/se-ms-strike-l.mp3'], [b, 'audio/se-raid-boom-big.mp3'], [b, 'audio/se-ms-magic-l.mp3'], [b + 380, 'audio/se-ms-strike-l.mp3'], [b + 610, 'audio/se-raid-gong.mp3']],
   soul: (b, stage) => [[Math.max(0, b - 1500), 'audio/se-ms-big-rise.mp3', b - 220], [b, 'audio/se-raid-boom-big.mp3'], [b, 'audio/se-ms-fire.mp3'], ...(stage >= 3 ? [[b + 380, 'audio/se-ms-magic-l.mp3']] : []), ...(stage === 5 ? [[b + 1050, 'audio/se-bt-holy-hit.mp3'], [b + 1500, 'audio/se-ms-fanfare.mp3']] : [])],
+  offering: (b) => [[60, 'audio/se-ms-magic-s.mp3'], [330, 'audio/se-ms-magic-s.mp3'], [Math.max(0, b - 900), 'audio/se-ms-big-rise.mp3', b], [b, 'audio/se-ms-magic-l.mp3'], [b, 'audio/se-bt-holy-hit.mp3']],
+  donation: () => [[60, 'audio/se-xmas-love-shimmer.mp3'], [1080, 'audio/se-ms-magic-s.mp3']],
   reincarnate: (b) => [[Math.max(0, b - 1150), 'audio/se-ms-big-rise.mp3', b - 60], [b, 'audio/se-ms-magic-l.mp3'], [b, 'audio/se-raid-boom.mp3']],
 };
-const RefreshRite = ({ kind, main, sub, from = 0, to = 0, word, star, title, badge, children, onClose, silent = false }) => {
+const RefreshRite = ({ kind, main, sub, from = 0, to = 0, word, star, title, badge, children, onClose, silent = false, bare = false, stays = false, tier = 0, count = 1 }) => {
   const host = useRef(null), skip = useRef(() => {}), [done, setDone] = useState(false);
   useEffect(() => {
     const el = host.current; let fx = null, raf = 0, start = 0, gone = false, quiet = () => {}, jump = prefersReducedMotion(); const finish = () => setDone(true), cut = [], show = to > 0 ? { halo: 0, pillar: 0, crown: 0 } : null;
     skip.current = () => { jump = true; quiet(); if (!fx) return; cancelAnimationFrame(raf); fx.render(fx.T.end); finish(); };
     const result = el.querySelector('[data-rite="result"]'), wide = el.offsetWidth > el.offsetHeight;
     for (const [n, s] of [['aura-from', from], ['aura-to', to]]) { const c = el.querySelector(`[data-rite="${n}"]>canvas`); if (c && s) cut.push(soulAuraMount(c, { show: n === 'aura-to' ? show : null, stage: s, size: 320, px: 480, sparks: true, still: prefersReducedMotion() })); }
-    riteDiscMount(el, { W: el.offsetWidth, H: el.offsetHeight, kind, stage: to, show, bottom: wide ? 0 : Math.min(el.offsetHeight * .44, result.offsetHeight), top: parseFloat(getComputedStyle(el).paddingTop) || 0 }).then((made) => {
+    riteDiscMount(el, { W: el.offsetWidth, H: el.offsetHeight, kind, stage: to, show, tier, count, bottom: wide ? 0 : bare ? 150 : Math.min(el.offsetHeight * .44, result.offsetHeight), top: parseFloat(getComputedStyle(el).paddingTop) || 0 }).then((made) => {
       if (gone) { made.free(); return; }
-      fx = made; el.setAttribute('data-ready', '1'); if (jump) { if (kind !== 'fusion') riteStay(4100); fx.render(fx.T.end); finish(); return; }
-      if (kind !== 'fusion') riteStay(fx.T.end + 2400);
+      fx = made; el.setAttribute('data-ready', '1'); if (jump) { if (kind !== 'fusion' && !bare && !stays) riteStay(4100); fx.render(fx.T.end); finish(); return; }
+      if (kind !== 'fusion' && !bare && !stays) riteStay(fx.T.end + 2400);
       if (!silent) quiet = riteSounds(RITE_SOUNDS[kind](fx.T.burst, to));
       const step = (now) => { if (!start) start = now; const t = now - start; fx.render(t); if (t >= fx.T.end) finish(); if (t < fx.rest) raf = requestAnimationFrame(step); };
       raf = requestAnimationFrame(step);
@@ -100,9 +102,9 @@ const RefreshRite = ({ kind, main, sub, from = 0, to = 0, word, star, title, bad
     return () => { gone = true; cancelAnimationFrame(raf); quiet(); cut.forEach((f) => f()); if (fx) fx.free(); };
   }, []);
   const layer = (n) => <canvas data-rite={n} aria-hidden="true"/>;
-  const mon = (n, m) => [0, 1].map((lit) => <div key={n + lit} data-rite={n} className={lit ? 'is-lit' : ''} aria-hidden="true"><DyedMonsterImage baseId={m.baseId} src={m.src} alt="" masuColors={m.colors} className="w-full h-full object-contain" draggable={false}/></div>);
+  const mon = (n, m) => [<div key={n} data-rite={n} aria-hidden="true"><DyedMonsterImage baseId={m.baseId} src={m.src} alt="" masuColors={m.colors} className="w-full h-full object-contain" draggable={false}/></div>, <div key={`${n}-white`} data-rite={n} aria-hidden="true"><canvas data-white={m.src}/></div>];
   return (
-    <div ref={host} data-mh-rite={kind} className="mh-rite" role="dialog" aria-modal="true" aria-label={title} onClick={() => { if (done) onClose(); else skip.current(); }}>
+    <div ref={host} data-mh-rite={kind} className="mh-rite" role="dialog" aria-modal="true" aria-label={title} onClick={() => { if (bare) return; if (done) onClose(); else skip.current(); }}>
       <div data-rite="cam">{layer('art')}{layer('face')}{layer('blur')}</div>
       <div data-rite="dim"/><div data-rite="foot"/>
       <div data-rite="cam2">{layer('sheen')}{layer('glow')}</div>
@@ -110,12 +112,12 @@ const RefreshRite = ({ kind, main, sub, from = 0, to = 0, word, star, title, bad
       {from > 0 && <div data-rite="aura-from" aria-hidden="true"><canvas/></div>}{to > 0 && <div data-rite="aura-to" aria-hidden="true"><canvas/></div>}
       {mon('mon', main)}{sub && mon('sub', sub)}
       {layer('front')}{star && <div data-rite="star" aria-hidden="true">{star}</div>}{word && <div data-rite="word" aria-hidden="true">{[...word].map((c, i) => <span key={i}>{c}</span>)}</div>}<div data-rite="flash"/>
-      <div data-rite="result" className="mh-rite-result" role="status" aria-live="polite">
+      {bare ? <p data-rite="result" className="mh-rite-word" role="status">{title}</p> : <div data-rite="result" className="mh-rite-result" role="status" aria-live="polite">
         <div className="mh-rite-name"><b>{main.name}</b><span>{title}</span></div>
         <div className="mh-rite-plate">{badge && <div className="mh-rite-badge">{badge}</div>}<div className="mh-rite-stats">{children}</div></div>
         <PlateButton wide disabled={!done} onClick={(e) => { if (e && e.stopPropagation) e.stopPropagation(); onClose(); }} className="w-full">閉じる</PlateButton>
-      </div>
-      {!done && <RiteSkip often onSkip={() => skip.current()}/>}
+      </div>}
+      {!done && !bare && <RiteSkip often onSkip={() => skip.current()}/>}
     </div>
   );
 };
@@ -143,9 +145,24 @@ const RefreshReincarnateRite = ({ a }) => {
       : <><RiteRow label="Lv" value={`${a.fromLevel} → ${a.nextLevel}`}/><RiteRow label="転生" value={`${count}回`}/><RiteSkillRow a={a}/><RiteRow wide label="強化ポイント" value={Number(a.nextPoints || 0).toLocaleString()}/></>}
   </RefreshRite>;
 };
+// お布施。Lvが100以上伸びたら、刻みの輪が残る。結果は、閉じるまで出たまま(前の「お布施の結果」の窓の代わり)
+const RefreshOfferingRite = ({ fx, onFinish }) => {
+  const { plan, baseId, name, colors, src } = fx, base = ALL_PLAYER_MONSTERS[baseId], up = plan.toLevel - plan.fromLevel;
+  return <RefreshRite kind="offering" tier={up >= 100 || plan.reincarnations > 0 ? 1 : 0} main={{ baseId, src: (base && (base.imgUrl || base.iconUrl)) || src, colors, name }} title={plan.reincarnations > 0 ? 'お布施と転生！' : plan.breakthroughs > 0 ? 'お布施と限界突破！' : 'お布施！'} stays onClose={onFinish}>
+    <RiteRow wide label="Lv" value={`${plan.fromLevel} → ${plan.toLevel}`} gain={up > 0 ? `+${up}` : ''}/>
+    <RiteRow wide label="絆経験値" value="" gain={`+${plan.xpGained.toLocaleString()}`}/>
+    {plan.breakthroughs > 0 && <RiteRow wide label={`限界突破 ×${plan.breakthroughs}`} value={`上限 ${plan.fromCap} → ${plan.toCap}`}/>}
+    {plan.reincarnations > 0 && <RiteRow label="転生" value={`×${plan.reincarnations}`}/>}
+    {plan.gainedPoints > 0 && <RiteRow wide={!plan.reincarnations} label="強化P" value="" gain={`+${plan.gainedPoints.toLocaleString()}`}/>}
+    <RiteRow wide label="使ったダイヤ" value={plan.spent.toLocaleString()}/>
+    {plan.stopMessage && <p className="mh-rite-stop">{jaWrap(plan.stopMessage)}</p>}
+  </RefreshRite>;
+};
+// 寄付。結果の窓は、このあと今までどおり別に出る(出ている長さも前と同じ1.5秒)
+const RefreshDonationRite = ({ a }) => <RefreshRite kind="donation" bare count={a.count || 1} main={{ baseId: a.baseId, src: ((b) => (b && (b.imgUrl || b.iconUrl)) || a.src)(ALL_PLAYER_MONSTERS[a.baseId]), colors: a.colors, name: a.name }} title={(a.count || 1) > 1 ? 'みんな、いままでありがとう' : `${a.name}、いままでありがとう`} onClose={() => {}}/>;
 const RefreshFusionRite = ({ d, onClose }) => {
   const mainBase = ALL_PLAYER_MONSTERS[d.mainBaseId], subBase = ALL_PLAYER_MONSTERS[d.subBaseId], pic = (b, icon) => (b && (b.imgUrl || b.iconUrl)) || icon;
-  return <RefreshRite kind="fusion" silent main={{ baseId: d.mainBaseId, src: pic(mainBase, d.mainIconUrl), colors: d.mainColors, name: d.mainName }} sub={{ baseId: d.subBaseId, src: pic(subBase, d.subIconUrl), colors: d.subColors }} title="合体完了！" onClose={onClose}>
+  return <RefreshRite kind="fusion" main={{ baseId: d.mainBaseId, src: pic(mainBase, d.mainIconUrl), colors: d.mainColors, name: d.mainName }} sub={{ baseId: d.subBaseId, src: pic(subBase, d.subIconUrl), colors: d.subColors }} title="合体完了！" onClose={onClose}>
     <RiteRow wide label="絆Lv" value={`${d.before.level} → ${d.after.level}`} gain={d.gainedLevels > 0 ? `+${d.gainedLevels}` : ''}/>
     <RiteRow wide label={d.subCount > 1 ? `副${d.subCount}体の絆経験値` : `${d.subName}の絆経験値`} value="" gain={`+${d.gainedXp.toLocaleString()}`}/>
     {d.soulRankInherited && <RiteRow wide label="魂格を継承" value={`${d.soulRankFromStage > 0 ? RITE_ROMAN[d.soulRankFromStage] : 'なし'} → ${RITE_ROMAN[d.soulRankToStage]}`}/>}

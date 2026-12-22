@@ -19,6 +19,13 @@ const SCENES = {
   fusion: { go: [/^神殿$/, /^合体 /, /ゴーレム/, /ハム/, /で確認へ$/], hit: /^通常合体/ },
   transcend: { go: [/^神殿$/, /^超越 /, /チョウエツ/], hit: /超越する/ },
   soul: { go: [/^神殿$/, /^魂格進化 /, /シンカ/], hit: /進化(する|させる)$/ },
+  auto: { go: [/^M\/B管理/, /^マスモン/, new RegExp(process.env.RITE_MON || 'シンカ3'), /強化$/, /^オート強化$/], keep: true },
+  traits: { go: [/^M\/B管理/, /^マスモン/, new RegExp(process.env.RITE_MON || 'シンカ5'), /魂格特性/], keep: true },
+  traitup: { go: [/^M\/B管理/, /^マスモン/, new RegExp(process.env.RITE_MON || 'シンカ5'), /魂格特性/, /^闘魂/, /^\+5$/], keep: true, plan: true, noplan: true, hit: /^強化を決定$/ },
+  donasel: { go: [/^神殿$/, /^寄付 /, /モッチー/, /ライガー/, /寄付.*(確認|進む|する)/] },
+  offersel: { go: [/^神殿$/, /^お布施 /, /シンカ|テンセイ|ゴーレム/], fill: ['[data-offering-diamond-input]', '900000'] },
+  donation: { go: [/^神殿$/, /^寄付 /, /モッチー/, /ライガー/, /寄付.*(確認|進む|する)/], hit: /体を寄付する$/ },
+  offering: { go: [/^神殿$/, /^お布施 /, /シンカ|テンセイ|ゴーレム/], fill: ['[data-offering-diamond-input]', '900000'], pre: /^お布施する/, hit: /^お布施する/ },
   rebirth: { go: [/^神殿$/, /^限界突破 /, /モッチー/, /^あとで決める/], hit: /限界突破(する|$)/ },
   reincarnate: { go: [/^神殿$/, /^転生 /, /テンセイ/, /^あとで決める/], hit: /転生(する|$)/ },
 };
@@ -39,18 +46,26 @@ const serve = () => new Promise((ok) => { const s = http.createServer((q, r) => 
       const now = Date.now(), base = [['Mocchi', 'モッチー'], ['Suezo', 'スエゾー'], ['Golem', 'ゴーレム'], ['Tiger', 'ライガー'], ['Ham', 'ハム'], ['Pixie', 'ピクシー'], ['Zan', 'ザン']];
       const rows = base.map(([baseId, name], i) => ({ id: `rite-${i}`, baseId, name, bondXp: [900000, 400000, 120000, 60000, 30000, 9000, 400][i], createdAt: now - i * 1000 }));
       const top = (id, baseId, name, extra) => ({ id, baseId, name, bondXp: 1e13, rebirthCount: 35, levelCap: 500, createdAt: now + 9000, ...extra });
-      if (soul) ['Suezo', 'Golem', 'Tiger', 'Pixie', 'Zan'].forEach((b, i) => rows.push(top(`rite-soul-${i}`, b, `シンカ${i + 1}`, { transcended: true, transcendPoints: 400, soulRankStage: i + 1, levelCap: 500 + (i + 1) * 100 })));
+      if (soul) ['Suezo', 'Golem', 'Tiger', 'Pixie', 'Zan'].forEach((b, i) => rows.push(top(`rite-soul-${i}`, b, `シンカ${i + 1}`, { transcended: true, transcendPoints: 400, soulRankStage: i + 1, soulPointMaxReachedLevel: 1000, levelCap: 500 + (i + 1) * 100 })));
       else rows.push(top('rite-r', 'Tiger', 'テンセイ', { rebirthCount: 30, levelCap: 180 }), top('rite-t', 'Pixie', 'チョウエツ', { levelCap: 400 }), top('rite-s', from ? 'Zan' : 'Suezo', 'シンカ', { transcended: true, soulRankStage: from, levelCap: 500 + from * 100 }));
       localStorage.setItem('mh_masu_mons', JSON.stringify(rows)); localStorage.setItem('mh_gold', '99999999');
       if (soul) localStorage.setItem('mh_monster_roster_sets_migrated_v1', 'true');
       if (soul) localStorage.setItem('mh_monster_roster_sets_v1', JSON.stringify({ version: 1, activeIndex: 0, names: ['セット1', 'セット2', 'セット3', 'セット4', 'セット5'], rosters: [[...new Set([stage, 5, 4, 3, 2, 1])].map((n) => `masu:rite-soul-${n - 1}`), [], [], [], []] }));
       localStorage.setItem('mh_owned_items', JSON.stringify({ rainbow_psyche: 6000, hero_proof: 300 }));
-    } catch (_) { /* 種が入らなければ場面で止まる */ } }, { on: look === 'new', soul: ['list', 'detail', 'battle', 'enhance', 'transenh'].includes(scene), stage: Number(process.env.RITE_STAGE) || 5, from: Number(process.env.RITE_FROM) || 0 });
+    } catch (_) { /* 種が入らなければ場面で止まる */ } }, { on: look === 'new', soul: ['list', 'detail', 'battle', 'enhance', 'transenh', 'auto', 'traits', 'traitup'].includes(scene), stage: Number(process.env.RITE_STAGE) || 5, from: Number(process.env.RITE_FROM) || 0 });
     await s.boot(); await s.backHome(); await s.dismissOverlays(10);
-    const tap = async (re) => { for (let i = 0; i < 14; i += 1) { const r = await page.evaluate((src) => { const q = new RegExp(src); const b = [...document.querySelectorAll('button,[role="button"]')].find((e) => { const t = (e.getAttribute('aria-label') || e.innerText || '').replace(/\s+/g, ' ').trim(), a = (e.innerText || '').replace(/\s+/g, ' ').trim(); return !e.disabled && e.getClientRects().length && (q.test(t) || q.test(a)); }); if (!b) return false; b.scrollIntoView({ block: 'center' }); b.click(); return true; }, re.source); if (r) return true; await page.waitForTimeout(250); } return false; };
+    const tap = async (re, last = false) => { for (let i = 0; i < 14; i += 1) { const r = await page.evaluate(([src, tail]) => { const q = new RegExp(src), all = [...document.querySelectorAll('button,[role="button"]')]; if (tail) all.reverse(); const b = all.find((e) => { const t = (e.getAttribute('aria-label') || e.innerText || '').replace(/\s+/g, ' ').trim(), a = (e.innerText || '').replace(/\s+/g, ' ').trim(); return !e.disabled && e.getClientRects().length && (q.test(t) || q.test(a)); }); if (!b) return false; b.scrollIntoView({ block: 'center' }); b.click(); return true; }, [re.source, last]); if (r) return true; await page.waitForTimeout(250); } return false; };
     if (sc.run && !(await sc.run(s))) { await page.screenshot({ path: out.replace(/\.\w+$/, '-stop.png') }); throw new Error('場面へ入れなかった'); }
     for (const re of sc.go || []) { if (!(await tap(re))) { await page.screenshot({ path: out.replace(/\.\w+$/, '-stop.png') }); throw new Error('押せなかった: ' + re); } await page.waitForTimeout(700); if (!sc.keep) await s.dismissOverlays(4); }
+    if (sc.fill) { await page.fill(...sc.fill); await page.waitForTimeout(300); }
     await page.waitForTimeout(1200);
+    if (process.env.RITE_CPU && sc.hit) { // 演出そのものの重さ: 決めるボタンを押してから MS ミリ秒の CPU とコマの間
+      const cdp = await page.context().browser().newBrowserCDPSession(), cpu = async () => (await cdp.send('SystemInfo.getProcessInfo')).processInfo.reduce((n, p) => n + p.cpuTime, 0);
+      if (sc.pre) { await tap(sc.pre); await page.waitForTimeout(400); }
+      await page.evaluate(() => { const g = window.__gap = []; let last = performance.now(); const f = (t) => { g.push(t - last); last = t; requestAnimationFrame(f); }; requestAnimationFrame(f); });
+      const c0 = await cpu(), t0 = Date.now(); await tap(sc.hit, !!sc.pre); await page.waitForTimeout(MS); const load = (await cpu() - c0) / (Date.now() - t0) * 1e5, gap = await page.evaluate(() => { const g = window.__gap.slice(2).sort((x, y) => x - y); return [g[Math.floor(g.length * .5)], g[Math.floor(g.length * .95)], g[g.length - 1]].map((x) => Math.round(x)); });
+      console.log(`演出の重さ ${scene} ${look}: CPU ${load.toFixed(0)} / コマの間(ミリ秒) 真ん中 ${gap[0]}・遅い5% ${gap[1]}・最長 ${gap[2]}`); return;
+    }
     if (process.env.RITE_CPU) { // 重さ: 時計を止めずに、ブラウザ全体の CPU(1コア=100)・JS のメモリ・動いているかを測る
       const cdp = await page.context().browser().newBrowserCDPSession(), cpu = async () => (await cdp.send('SystemInfo.getProcessInfo')).processInfo.reduce((n, p) => n + p.cpuTime, 0);
       await page.waitForTimeout(3500); const one = await page.screenshot(), c0 = await cpu(), t0 = Date.now(); await page.waitForTimeout(5000); const load = (await cpu() - c0) / (Date.now() - t0) * 1e5, two = await page.screenshot();
@@ -61,8 +76,9 @@ const serve = () => new Promise((ok) => { const s = http.createServer((q, r) => 
     await page.clock.install(); await page.clock.pauseAt(Date.now() + 1000);
     // CSS の動きも同じ時計で進める
     const css = (dt) => page.evaluate((d) => { for (const a of document.getAnimations()) { if (a.playState === 'running') a.pause(); if (a.playState === 'paused') a.currentTime = (Number(a.currentTime) || 0) + d; } }, dt);
-    if (sc.plan && process.env.RITE_PLAN !== '0') { await tap(/^100P$/); for (const n of ['ちから', 'ライフ', '零']) await tap(new RegExp(`^${n}.*を(増やす|上げる)$`)); await page.waitForTimeout(200); }
-    if (sc.hit) { if (process.env.RITE_LUCK) await page.evaluate((v) => { Math.random = () => v; }, Number(process.env.RITE_LUCK)); if (!(await tap(sc.hit))) { await page.screenshot({ path: out.replace(/\.\w+$/, '-stop.png') }); throw new Error('決めるボタンが見つからない'); } for (let i = 0; i < (sc.plan ? 2 : 20); i += 1) { await page.waitForTimeout(sc.plan ? 25 : 60); await css(0); if (await page.evaluate(() => !document.querySelector('.mh-rite') || document.querySelector('.mh-rite[data-ready]'))) if (i > 8) break; } }
+    if (sc.plan && !sc.noplan && process.env.RITE_PLAN !== '0') { await tap(/^100P$/); for (const n of ['ちから', 'ライフ', '零']) await tap(new RegExp(`^${n}.*を(増やす|上げる)$`)); await page.waitForTimeout(200); }
+    if (sc.pre) { await tap(sc.pre); await page.waitForTimeout(300); }
+    if (sc.hit) { if (process.env.RITE_LUCK) await page.evaluate((v) => { Math.random = () => v; }, Number(process.env.RITE_LUCK)); if (!(await tap(sc.hit, !!sc.pre))) { await page.screenshot({ path: out.replace(/\.\w+$/, '-stop.png') }); throw new Error('決めるボタンが見つからない'); } for (let i = 0; i < (sc.plan ? 2 : 20); i += 1) { await page.waitForTimeout(sc.plan ? 25 : 60); await css(0); if (await page.evaluate(() => !document.querySelector('.mh-rite') || document.querySelector('.mh-rite[data-ready]'))) if (i > 8) break; } }
     const shots = []; let ff = null;
     if (!STILLS.length) { ff = spawn('ffmpeg', ['-y', '-v', 'error', '-f', 'image2pipe', '-r', '30', '-c:v', 'mjpeg', '-i', '-', '-vf', 'pad=ceil(iw/2)*2:ceil(ih/2)*2', '-c:v', 'libx264', '-crf', '20', '-preset', 'medium', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', out], { stdio: ['pipe', 'inherit', 'inherit'] }); }
     for (let f = 0, t = 0; f * 1000 / 30 <= MS; f += 1) {

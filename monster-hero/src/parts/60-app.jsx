@@ -3497,7 +3497,7 @@ function MonsterHeroGame() {
   // big = 絵を 64px に(M/B管理の一覧。絵を札の主役にする・2026-12-06 r1206-006)
   // M/B管理の3一覧だけは、並べ替えに使った同じ個体の総合力・絆Lvを受け取る。
   // ほかの画面は今までどおりその場で計算。mon の指定（null で総合力を隠す場合も）が最優先。
-  const renderMonsterCardBody = ({ masu=null, base, listEntry=null, mon=undefined, info=undefined, sub=undefined, status=null, extra=null, badge=null, nameBand=false, big=false }) => {
+  const renderMonsterCardBody = ({ masu=null, base, listEntry=null, mon=undefined, info=undefined, sub=undefined, status=null, extra=null, badge=null, nameBand=false, big=homeRefreshOn()&&TEMPLE_MON_CARD_STATES.includes(gameState) }) => {
     if (!base) return null;
     const fused = (masu?.fusionHistory || []).length > 0;
     const power = mon !== undefined ? (mon ? monsterPowerOf(mon) : null)
@@ -5244,6 +5244,8 @@ function MonsterHeroGame() {
   ]);
   const PROFILE_BGM_STATES = ['ROSTER','OWNED_MONSTERS','MASU_MONS','MASU_ENHANCE','MASU_TRANSCEND_ENHANCE','MASU_AUTO_ENHANCE','MASU_SOUL_TRAITS'];
   // マスモンの専用育成画面。ここを開いているあいだは詳細モーダルを重ねない(詳細のほうが手前に出てしまうため)
+  // 神殿の一覧。新しい見た目では、札の絵を大きく出す(templeMonCard と組)
+  const TEMPLE_MON_CARD_STATES = ['MASU_FUSION','MASU_DONATION','MASU_OFFERING','MASU_REBIRTH','MASU_REINCARNATE','MASU_TRANSCENDENCE','MASU_SOUL_RANK'];
   const MASU_ENHANCE_STATES = ['MASU_ENHANCE','MASU_TRANSCEND_ENHANCE','MASU_AUTO_ENHANCE','MASU_SOUL_TRAITS'];
   // 1回のプレイの中で流れる画面。「まだ1度も戦っていない準備中」か「WAVEを終えたあと」かで曲を分ける。
   //  ・準備中(最初の勇者モン選択〜最初のバトルの直前) … 強化フェーズの曲
@@ -11809,7 +11811,7 @@ function MonsterHeroGame() {
       setMasuMonDetail(null);
       setDonationSelectedIds([]); setDonationConfirmOpen(false);
       const animationMasu=result.donated[0];
-      setDonationAnimation({ name: result.donated.length===1?animationMasu.name:`${result.donated.length}体`, baseId: animationMasu.baseId, src: masuDisplayImageUrl(ALL_PLAYER_MONSTERS[animationMasu.baseId]), colors: getMasuColors(animationMasu), diamonds: result.diamonds, psyche:result.psyche });
+      setDonationAnimation({ count: result.donated.length, name: result.donated.length===1?animationMasu.name:`${result.donated.length}体`, baseId: animationMasu.baseId, src: masuDisplayImageUrl(ALL_PLAYER_MONSTERS[animationMasu.baseId]), colors: getMasuColors(animationMasu), diamonds: result.diamonds, psyche:result.psyche });
       await wait(1500);
       setDonationAnimation(null);
       setDonationResult({ count:result.donated.length, name:result.donated[0]?.name, diamonds: result.diamonds, psyche:result.psyche, gold: result.nextGold });

@@ -17,6 +17,9 @@ const KINDS = {
   魂格進化: { go: [/^神殿$/, /^魂格進化 /, /シンカ/], hit: /進化する$/, rite: true },
   転生: { go: [/^神殿$/, /^転生 /, /テンセイ/, /^あとで決める/], hit: /^転生する$/, rite: true },
   限界突破: { go: [/^神殿$/, /^限界突破 /, /モッチー/, /^あとで決める/], hit: /^限界突破する$/, rite: true },
+  お布施: { go: [/^神殿$/, /^お布施 /, /ゴーレム/], fill: ['[data-offering-diamond-input]', '900000'], pre: /^お布施する/, last: true, hit: /^お布施する/, rite: true },
+  寄付: { go: [/^神殿$/, /^寄付 /, /モッチー/, /ハム/, /^寄付する/], hit: /体を寄付する$/ , wait: 2600 },
+  魂格特性: { go: [/^M\/B管理/, /^マスモン/, /トクセイ/, /魂格特性/, /^闘魂/, /^\+1$/], hit: /^強化を決定$/ },
   通常強化: { go: [...DETAIL, /強化$/, /^10P$/, /^ちからを増やす$/], hit: /使って強化する$/ },
   超越強化: { go: [...DETAIL, /強化$/, /^超越強化$/, /^10P$/, /^ちからの基礎値を増やす$/], hit: /超越強化する$/ },
 };
@@ -27,17 +30,20 @@ const run = async (port, name, times) => {
     await prepareVeteran(s);
     await page.addInitScript(() => { try { localStorage.setItem('mh_home_refresh_preview_proto', '1'); if (localStorage.getItem('mh_rite_press')) return; localStorage.setItem('mh_rite_press', '1');
       const m = (id, baseId, name, extra) => ({ id, baseId, name, createdAt: 1, ...extra }), top = { bondXp: 1e13, rebirthCount: 35 };
-      localStorage.setItem('mh_masu_mons', JSON.stringify([m('p1', 'Golem', 'ゴーレム', { bondXp: 9e6 }), m('p2', 'Ham', 'ハム', { bondXp: 9000 }), m('p3', 'Mocchi', 'モッチー', { bondXp: 9e8 }), m('p4', 'Tiger', 'テンセイ', { ...top, rebirthCount: 30, levelCap: 180 }), m('p5', 'Pixie', 'チョウエツ', { ...top, levelCap: 400 }), m('p6', 'Suezo', 'シンカ', { ...top, levelCap: 500, transcended: true, soulRankStage: 0 }), m('p7', 'Zan', 'ノビシロ', { ...top, levelCap: 500, transcended: true, transcendPoints: 200 })]));
+      localStorage.setItem('mh_masu_mons', JSON.stringify([m('p1', 'Golem', 'ゴーレム', { bondXp: 9e6 }), m('p2', 'Ham', 'ハム', { bondXp: 9000 }), m('p3', 'Mocchi', 'モッチー', { bondXp: 9e8 }), m('p4', 'Tiger', 'テンセイ', { ...top, rebirthCount: 30, levelCap: 180 }), m('p5', 'Pixie', 'チョウエツ', { ...top, levelCap: 400 }), m('p6', 'Suezo', 'シンカ', { ...top, levelCap: 500, transcended: true, soulRankStage: 0 }), m('p7', 'Zan', 'ノビシロ', { ...top, levelCap: 500, transcended: true, transcendPoints: 200 }), m('p8', 'Oboro', 'トクセイ', { ...top, levelCap: 600, transcended: true, soulRankStage: 1, soulPointMaxReachedLevel: 600 })]));
       localStorage.setItem('mh_gold', '99999999'); localStorage.setItem('mh_owned_items', JSON.stringify({ rainbow_psyche: 6000, hero_proof: 300 })); } catch (_) { /* 種が無ければ下で止まる */ } });
     await s.boot(); await s.backHome(); await s.dismissOverlays(10);
-    const tap = async (re, n = 1) => { for (let i = 0; i < 16; i += 1) { if (await page.evaluate(([src, c]) => { const q = new RegExp(src), b = [...document.querySelectorAll('button')].find((e) => !e.disabled && e.getClientRects().length && [e.getAttribute('aria-label'), e.innerText].some((t) => q.test((t || '').replace(/\s+/g, ' ').trim()))); if (!b) return false; for (let j = 0; j < c; j += 1) b.click(); return true; }, [re.source, n])) return true; await page.waitForTimeout(250); } return false; };
+    const tap = async (re, n = 1, last = false) => { for (let i = 0; i < 16; i += 1) { if (await page.evaluate(([src, c, tail]) => { const q = new RegExp(src), all = [...document.querySelectorAll('button')], b = (tail ? all.reverse() : all).find((e) => !e.disabled && e.getClientRects().length && [e.getAttribute('aria-label'), e.innerText].some((t) => q.test((t || '').replace(/\s+/g, ' ').trim()))); if (!b) return false; for (let j = 0; j < c; j += 1) b.click(); return true; }, [re.source, n, last])) return true; await page.waitForTimeout(250); } return false; };
     for (const re of k.go) { if (!(await tap(re))) throw new Error(`${name}: 押せない ${re}`); await page.waitForTimeout(500); if (k.rite) await s.dismissOverlays(3); }
+    if (k.fill) { await page.fill(...k.fill); await page.waitForTimeout(300); } if (k.pre) { await tap(k.pre); await page.waitForTimeout(300); }
     const read = () => page.evaluate(() => { const v = (key) => { try { return JSON.parse(localStorage.getItem(key)); } catch (_) { return null; } }; const drop = (o) => { if (Array.isArray(o)) return o.map(drop); if (o && typeof o === 'object') return Object.fromEntries(Object.entries(o).filter(([x]) => !/(At|timestamp)$/i.test(x)).map(([x, y]) => [x, drop(y)])); return o; }; return JSON.stringify([v('mh_gold'), v('mh_owned_items'), drop(v('mh_masu_mons'))]); });
-    const before = await read(); if (!(await tap(k.hit, times))) throw new Error(`${name}: 決めるボタンが無い`);
-    if (k.rite) await page.waitForSelector('.mh-rite[data-ready]', { timeout: 8000 }); else await page.waitForTimeout(500);
+    const before = await read(); if (!(await tap(k.hit, times, !!k.last))) throw new Error(`${name}: 決めるボタンが無い`);
+    if (k.rite) await page.waitForSelector('.mh-rite[data-ready]', { timeout: 8000 }); else await page.waitForTimeout(k.wait || 500);
     const mid = await read(); let closed = true;
+    // 白い影が、元の絵と同じ大きさ・位置に重なるか(絵ごとの調整を写し忘れると、小さくずれる)
+    const white = !k.rite ? null : await page.evaluate(() => { const c = document.querySelector('.mh-rite canvas[data-white]'), a = c && c.parentElement.previousElementSibling.querySelector('img,canvas'); if (!c || !a) return 999; const p = c.getBoundingClientRect(), q = a.getBoundingClientRect(); return Math.max(Math.abs(p.left - q.left), Math.abs(p.top - q.top), Math.abs(p.width - q.width), Math.abs(p.height - q.height)); });
     if (k.rite) { await page.waitForTimeout(300); await page.click('.mh-rite', { position: { x: 60, y: 60 } }); await page.waitForTimeout(150); await page.click('.mh-rite', { position: { x: 60, y: 60 } }); await page.waitForTimeout(400); closed = await page.evaluate(() => !document.querySelector('.mh-rite')); }
-    await page.waitForTimeout(400); return { before, mid, after: await read(), closed, errors };
+    await page.waitForTimeout(400); return { before, white, mid, after: await read(), closed, errors };
   } finally { await s.close().catch(() => {}); fs.rmSync(out, { recursive: true, force: true }); }
 };
 (async () => {
@@ -45,6 +51,6 @@ const run = async (port, name, times) => {
   const worker = async () => { while (jobs.length) { const [n, t] = jobs.shift(); got[`${n}${t}`] = await run(port, n, t).catch((e) => ({ fail: e.message.split('\n')[0] })); } };
   await Promise.all([1, 2, 3, 4].map(worker)); server.close();
   for (const n of names) { const a = got[`${n}1`], b = got[`${n}3`]; if (a.fail || b.fail) { ck(`${n}: 最後まで進めた`, false, a.fail || b.fail); continue; }
-    ck(`${n}: 1回押すと、ちゃんと進む`, a.before !== a.after); ck(`${n}: 3回続けて押しても、残る物は1回と同じ`, a.after === b.after); ck(`${n}: 演出の前に保存が済んでいる`, a.mid === a.after && b.mid === b.after); if (KINDS[n].rite) ck(`${n}: 2回押すと閉じる`, a.closed && b.closed); ck(`${n}: JSエラーが無い`, !a.errors.length && !b.errors.length, a.errors[0] || b.errors[0]); }
+    ck(`${n}: 1回押すと、ちゃんと進む`, a.before !== a.after); ck(`${n}: 3回続けて押しても、残る物は1回と同じ`, a.after === b.after); ck(`${n}: 演出の前に保存が済んでいる`, a.mid === a.after && b.mid === b.after); if (KINDS[n].rite) { ck(`${n}: 2回押すと閉じる`, a.closed && b.closed); ck(`${n}: 白い影が元の絵と重なる`, a.white < 2, `ずれ ${a.white}px`); } ck(`${n}: JSエラーが無い`, !a.errors.length && !b.errors.length, a.errors[0] || b.errors[0]); }
   process.exit(ng ? 1 : 0);
 })();

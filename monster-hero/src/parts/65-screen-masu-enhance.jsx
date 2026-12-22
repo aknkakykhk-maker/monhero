@@ -95,6 +95,7 @@ function MasuEnhanceScreen({
         setTimeout(()=>setEffect(null),1200);
         return true;
       };
+      const head = <ScreenHead title="マスモン強化" accent="text-amber-400" onBack={backToDetail} backLabel="マスモン詳細へ戻る"/>;
       if (homeRefreshOn()) {
         const draft = points>0 ? buildMasuAutoEnhancePlan({...masu, autoEnhance:{...autoEnhance, enabled:true}}, base) : null, last = DIST_APTITUDE_GRADES.length-1;
         const aptRows = RANGE_LABELS.map((label,idx)=>{ const before=resolvedDistAptitude[idx]||'C', at=DIST_APTITUDE_GRADES.indexOf(before), added=plan.apt[idx], to=Math.min(last,at+added);
@@ -105,7 +106,7 @@ function MasuEnhanceScreen({
         const restore = restoreDraft&&restoreDraft.requested>0 ? { text:'リセット前に戻す', off:restoreDraft.restored<=0, note:restoreDraft.omitted>0?`いまの上限と残りに合わせ、${restoreDraft.restored}ptだけ戻します(戻せない分 ${restoreDraft.omitted}pt)`:'' } : null;
         const tools = points>0 ? [{ key:'auto', 'data-enhance-auto-draft':draft?'fill':'setup', text:draft?`おまかせで${draft.used}P振る`:'振り方を決めておく', onClick:()=>draft?setBulkPlan({apt:[...draft.plan.apt],stat:{...draft.plan.stat}}):onOpenAutoEnhance() }, ...(restore?[{ key:'back', text:restore.text, disabled:restore.off, onClick:restoreResetAllocation }]:[])] : [];
         return <div data-mh-screen data-mh-enh className={`absolute inset-0 overflow-hidden ${SCREEN_SHELL_CLASS}`} style={{position:'absolute',inset:0,zIndex:30000}}>
-          <ScreenHead title="マスモン強化" accent="text-amber-400" onBack={backToDetail} backLabel="マスモン詳細へ戻る"/>
+          {head}
           <EnhanceModeTabs current="normal" onTranscend={onOpenTranscendEnhance} onAuto={onOpenAutoEnhance} autoOn={autoEnhance.enabled}/>
           <RefreshEnhanceBody key={masu.id} masu={masu} base={base} points={points} planLeft={planLeft} planUsed={planUsed} apt={aptRows} stats={statRows} unit={bulkEnhanceUnit} onUnit={setBulkEnhanceUnit}
             power={currentPower} nextPower={planUsed>0?plannedMasuPowerOf(masu, plan):currentPower} pointProps={{'data-enhance-points':true}} tools={tools}
@@ -116,7 +117,7 @@ function MasuEnhanceScreen({
       }
       return (
         <div data-mh-screen style={{position:"absolute",inset:0,backgroundColor:"#020617",zIndex:30000}} className={`absolute inset-0 overflow-hidden ${SCREEN_SHELL_CLASS}`}>
-          <ScreenHead title="マスモン強化" accent="text-amber-400" onBack={backToDetail} backLabel="マスモン詳細へ戻る"/>
+          {head}
           {/* どのマスモンでも通常強化・超越強化・オート強化を切り替えられる。
               超越強化が使えるかどうかと、神殿で正式に超越したかどうかは別の話 */}
           <EnhanceModeTabs current="normal" onTranscend={onOpenTranscendEnhance} onAuto={onOpenAutoEnhance} autoOn={autoEnhance.enabled}/>
