@@ -583,6 +583,10 @@ const CLOUD_BACKUP_NOTICE_RELEASE = true; // 2026-12-11 社長の決め r1211-02
 //   ヘルプの一覧は読み込みの時に1回だけ作るので、あとの部品の BEAT_QUEST_RELEASE(39-beat-quest.jsx)はその時まだ読めない(偽になる)。そのため印をここ(前の部品)に置く。
 //   ★15時に BEAT_QUEST_RELEASE を真にするとき、これも一緒に真にする(両方が真のときだけ出る・17-release の RELEASE_FLAGS.beatQuestTrial)
 const BEAT_QUEST_TRIAL_NOTICE_RELEASE = false; // 2026-12-16 体験版のお休み中は偽(お知らせの一覧を作る時は BEAT_QUEST_RELEASE が読めず、こちらだけで決まって「戻ってきました」が出てしまった)
+// ビートダンジョン・無限回廊(本体・違う遊び・お話)のヘルプと更新履歴を出す印。ヘルプと更新履歴の一覧は読み込みの時に1回だけ作るので、
+//   あとの部品の印(39・80 の rhythmDungeonOpen ほか)はその時まだ読めず、公開しているのに頁が出なかった(2026-12-22 総点検22番)。そのため印をここ(前の部品)に置く。
+//   ★39-rhythm-dungeon.jsx の公開の印を下ろすときは、これも一緒に下ろす(食い違いは tools/help-live-flags-check.js が見張る)
+const RHYTHM_DUNGEON_NOTICE_RELEASE = true;
 // タクティクスバトルの公開は2段階。β版では**タクティクスプロだけ**遊べるようにする
 // (2026-09-20 ユーザー指示「公開の前にβ版としてプロモードだけ出来るようにして」)。
 // true のあいだは
