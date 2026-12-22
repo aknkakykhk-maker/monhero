@@ -35,7 +35,10 @@ ok('お祝い画面が出ない設定(軽量モード・演出量が最小・演
 const calls = SRC.split('RHYTHM_NOTE_SE_RUNTIME.playFullCombo(').length - 1;  // 2026-11-23 称号の段(fc/ae/am)を渡すようになった
 ok('playFullCombo を呼ぶ場所は2つだけ(お祝い画面・結果へ進むところ)', calls === 2, `${calls}か所`);
 ok('結果へ進むところは rhythmCelebrateSeWhen が \'result\' のときだけ', /rhythmCelebrateSeWhen\(celebrateTitle,failed,showCelebrate\)==='result'\)\{try\{RHYTHM_NOTE_SE_RUNTIME\.playFullCombo\(rhythmCelebrateTierOf\(achievements\)\|\|'fc'\)/.test(SRC));
-ok('お祝い画面に入ったときは status===\'celebrate\' で1回', /if\(view\.status!=='celebrate'\)return;\s*RHYTHM_NOTE_SE_RUNTIME\.playFullCombo\(rhythmCelebrateTierOf\(view\.result\)\|\|'fc'\);/.test(SRC));
+// 2026-12-22 曲の終わりの見せ場「月蝕」(30-rhythm-scene-light.jsx): 入のときは、ふつうのクリア・失敗でもお祝い画面に入る。鳴らす場所は増やさず、段(clear・fail を含む)だけを替える
+ok('お祝い画面に入ったときは status===\'celebrate\' で1回', /if\(view\.status!=='celebrate'\)return;\s*const finale=finaleTierOf\(view\.result\);\s*RHYTHM_NOTE_SE_RUNTIME\.playFullCombo\(finale\|\|rhythmCelebrateTierOf\(view\.result\)\|\|'fc'\);/.test(SRC));
+ok('見せ場が切のときは、段を渡さない(前と同じ音になる)', /const finaleTierOf=result=>finaleReady\(\)\?rhythmFinaleTierOf\(result\):'';/.test(SRC));
+ok('称号の無いクリア・失敗では、結果へ進むところで鳴らさない(見せ場の音と重ならない)', when(null, false, false) === null && when(null, true, false) === null);
 
 const RT = fs.readFileSync(path.join(__dirname, '..', '..', 'monster-hero', 'data', 'rhythm-mode.js'), 'utf8');
 const pf = RT.slice(RT.indexOf("const playFullCombo=(tier='fc')=>"), RT.indexOf("const playFullCombo=(tier='fc')=>") + 400);
