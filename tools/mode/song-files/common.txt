@@ -14735,7 +14735,6 @@ const rhythmEclipseViewOn=settings=>rhythmEclipseOn(settings)&&settings?.eclipse
 const RHYTHM_CLEAR_VIEW_RELEASE=false;
 const RHYTHM_CLEAR_VIEW_KEY='mh_rhythm_clear_view_proto_v1';
 const rhythmClearViewPreference=()=>{try{return typeof localStorage!=='undefined'&&localStorage.getItem(RHYTHM_CLEAR_VIEW_KEY)==='on'?'on':'';}catch(e){return '';}};
-const rhythmClearViewSetPreference=on=>{try{if(typeof localStorage!=='undefined'){if(on)localStorage.setItem(RHYTHM_CLEAR_VIEW_KEY,'on');else localStorage.removeItem(RHYTHM_CLEAR_VIEW_KEY);}}catch(e){}return rhythmClearViewPreference();};
 const rhythmClearViewActive=()=>RHYTHM_CLEAR_VIEW_RELEASE||rhythmClearViewPreference()==='on';
 // この演奏(鑑賞・観戦も)をどの視点で描くか。演奏画面と観戦は、設定を直に見ずにここを通す。
 //   tilt … 道が左右へ傾く / view … 道を見る高さと向きが動く / clear … 見やすい視点の手がかり(重なりと形)を付ける

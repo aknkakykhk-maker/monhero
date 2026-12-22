@@ -300,7 +300,19 @@ node tools/build.js --check
 
 `node mode/rhythm-canvas-geometry-check.js` は、canvas 版のノーツ座標(`rhythmNoteCanvasGeometry`)が DOM 版(`rhythmLayoutNoteVisual`)と同じ場所を指しているかを Node 上で突き合わせる(2026-09-07・canvas 化)。要素もどきへ DOM 版の書き込み(width / translate・HOLD 帯の clipPath・SLIDE 帯の polygon・ENDバーの left/top/width)を受け取り、11種のノーツ × 速度3 × 進み3 で 0.05px 以内を要求する。CI で回す。
 
-`node mode/rhythm-sky-line-front-check.js` は、月蝕で、空中の線と空中の面の手前が、地上のノーツより「手前」に見えるかを画素で確かめる(2026-12-22)。地上のホールドが横切る所で線の色が変わらないこと・面の下にある間だけ少し暗いこと・空中を叩いた光が線の後ろに隠れないことを、2D と WebGL・縦と横・空中の道の見え方3つで見る。
+`node mode/rhythm-sky-line-front-check.js` は、月蝕で、空中の線と空中の面の手前が、地上のノーツより「手前」に見えるかを画素で確かめる(2026-12-22)。地上のホールドが横切る所で線の色が変わらないこと・面の下にある間だけ少し暗いこと・空中を叩いた光が線の後ろに隠れないことを、2D と WebGL・縦と横・空中の道の見え方3つと、見やすい視点で見る。
+
+`node mode/rhythm-clear-view-check.js` は、見やすい視点(`rhythmPlayView` の `clear`)が「見た目だけ」を変えているかを確かめる(2026-12-22)。入口の切り替え(空中のある譜面だけ・傾きと視点は止まる・読めない値は切)、空中の面の形(道の形と線の高さは月蝕と同じ・手前の断面だけが厚い)、本物の演奏画面での同じ瞬間のノーツの位置・幅・ひし形の高さ・判定・点(月蝕（固定）と同じ)、空中の無い譜面が1画素も変わらないことを見る。
+
+見やすい視点を作るときに使う道具(検査ではない・2026-12-22):
+
+| 道具 | 何をするか |
+| --- | --- |
+| `mode/rhythm-view-shots.js` | 演奏画面を、時計を止めて1コマずつ進めながら撮る。同じ曲・同じ瞬間・同じ叩き方で、見た目(月蝕・月蝕（固定）・クラシック・見やすい視点)を並べられる |
+| `mode/rhythm-view-compare-video.js` | 上で撮ったコマを並べて、曲の音と説明を付けた1本の動画にする |
+| `mode/rhythm-view-types.js` | ノーツの種類ごとに、ほかと重ならない瞬間を探して、iPhone と同じ細かさで切り出す |
+| `mode/rhythm-clear-view-measure.js` | 板とまわりの明るさの比(面の下の地上・面の外の地上・空中)と、空中の線の色のずれ、位置のずれを数字で出す |
+| `mode/rhythm-sky-confuse-scan.js` | HELL 全曲から、空中と地上を取り違えやすい場面(重なり・同時押し)を数える |
 
 `node mode/rhythm-canvas-render-check.js` は、canvas 版の描画(`RHYTHM_CANVAS_RENDERER`)を実ブラウザ(Playwright Chromium)で動かし、粒の中心に画素が置かれること・何も無い場所が透明のままなこと・種類ごとの色(TAP=桃・FLICK=緑・HOLD=水色・SLIDE=紫・モンスター=金)・120フレーム描き続けたときの1フレームの JS 時間(中央値 4ms 未満)を確かめる。`--shot <path.png>` で描いた絵を保存できる。Playwright が無い環境では SKIP。
 
