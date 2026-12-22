@@ -1,4 +1,4 @@
-# モンサクの全部の技へ広げる時の、音の割り当て案(社長の返事の後に作る)
+# モンサクの全部の技へ広げる時の、音の割り当て(作った。正は tools/art-sources/battle-se/monsuc-table.json)
 
 元: 枝 claude/battle-fx-boost-proto(b9fe002e)の tools/success/bout-fx/bout-techs.js。31の型・349の名前。引く時は技の名前。
 

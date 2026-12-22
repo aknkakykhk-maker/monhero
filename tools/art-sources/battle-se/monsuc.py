@@ -74,7 +74,7 @@ for i in range(3):
 m=M('petal-fall',1.0);m.whoosh(.12,.12,.6,-5,500,1900);flutter(m,0,.85,16,-7);m.verb(.6,.2).out(-12)
 # モッチ砲: もちをこねるように力が集まる → 太い光線 → もちがはじける
 def cannon(tag,big,D,G):
-    p=.84 if big else 1
+    p={'':1,'-mid':.92,'-big':.84}[tag]
     m=M(f'cannon-charge{tag}',G+.05);m.tone(0,[196*p,294*p,392*p],G,-4,G*.9,9,.008,4,g=1.0).whoosh(G,G-.02,.02,-6,250,2400)
     N=9 if big else 5
     for k in range(N):t=G*(1-(1-k/N)**1.5);m.rec(W+('slime_05.ogg','slime_09.ogg')[k%2],t,-9+k*.7,.6+.07*k,dur=.16).sub(t,-10+k*.8,190+12*k,100,.09)
@@ -105,4 +105,6 @@ m=M('ko-stamp',2.2);m.click(0,0).sub(0,0,220,50,.7).rec(S+'gong_02.ogg',0,-2,.7)
 for k,t in enumerate((0,.11,.24)):m.rec('metal-impact-sounds/bing1.wav',t,-6-k,1).tone(t,[1245,2490,3735],.9,-9-k,.001,.3)   # 終わりの鐘を3つ
 m.verb(1.3,.3).out(-1.5,1.9)
 m=M('fight-hit',1.2);m.click(0,-2).sub(0,0,210,58,.45).rec(S+'gong_02.ogg',0,-2,.9).rec(S+'slam_03.ogg',0,-2,.8).rec(B+'metal_hit_04.ogg',0,-5,.8);m.verb(.9,.25).out(-2,1.7)
+# 大モッチ砲(3段階のまん中)。前の音の作りが変わらないよう、いちばん後で作る
+cannon('-mid',False,.62,.85)
 save_sources()

@@ -8,16 +8,17 @@
 - 見本の時刻と重ねる大きさ: `sample-mix.py`。見本の動画は枝 claude/battle-se-layers-media
 - `sample-*.py` は見本を作った時の控えで、作業用の場所のファイル名を読む(そのままでは動かない)
 
-## モンサクの試合(作り直し中)
+## モンサクの試合(2026-12-23 社長「この形で広げる」。大型アップデートに入れる・まだゲームに入れていない)
 
-2026-12-23 社長「属性関係ないのに属性ぽくしないで。もっと技に合わせたエフェクトで」。音も火・雷・氷・魔法に聞こえる材料をやめ、技ごとに作り直した。新しい映像が出来たら当て直して社長に聴いてもらう
+決まり: 社長「属性関係ないのに属性ぽくしないで。もっと技に合わせたエフェクトで」。火・雷・氷の音は、名前がはっきりそう言う技だけ(OK済みの `se-bt2-*` を使う)。見本で OK をもらった9つの技の音は変えない。
 
-- 音: `monsuc/` 51本(計 約650KB)。作り直し: `python3 tools/art-sources/battle-se/monsuc.py tools/art-sources/se-library/opengameart <出す先>`。共通の部品は `selib.py`
-- 技の名前 → 鳴らす音・ずらすms・大きさ: `monsuc-table.json`。合わせる時刻は枝 claude/battle-fx-boost-proto の sound-times.json の名前
-- 観客の声: `crowd/`(freesound の CC0 が4本。各ページの許可の欄を 2026-12-22 に確かめた。取ったのは会員でなくても聞ける試聴用の mp3。出どころは `crowd/index.json`)
-- 見本の動画: 枝 claude/battle-se-layers-media の monsuc-se-compare-1.mp4(作り直す前の音)
+- 音: `monsuc/` 153本(計 約1.7MB。いちばん重い観客のざわめきで約70KB)。作る道具は `monsuc.py`(見本の分と3段階のビーム)・`monsuc-more.py`(広げた分)・`beatquest.py`(k- と bit- と w-)。出どころは `monsuc/sources.json`(無い物は録音を使わない合成)
+- 表: `monsuc-table.json`。349の技を名前で引く。技の一覧から作り直す: `python3 monsuc-assign.py <bout-techs.js の LIST を JSON にした物>`(`fin`・`techDb` などの大きさは作り直されないので、技を足したら測り直す)
+- 大きさ: 表の `_dB` のとおり。349の技すべてを、×1・×2・会心・とどめで計算し、山が 1.0 を超えないことを確かめた
+- 観客の声: `crowd/`(freesound の CC0 が4本。各ページの許可の欄を 2026-12-22 に確かめた。取ったのは会員でなくても聞ける試聴用の mp3)。ざわめき `crowd-bed` はくり返して敷く
+- 見本の動画: 枝 claude/battle-se-layers-media の monsuc-bout-with-sound-2.mp4・9-landscape-se.mp4・8-portrait-stadium-night-se.mp4
 
-## ビートクエスト(③で決定・映像の時刻が固まるのを待つ)
+## ビートクエスト(2026-12-23 社長の決定で後回し。ここまでの形を置いてある)
 
 - 音: `beatquest/` 59本(計 約640KB)と `layers/` の撃破・会心・全体攻撃・ボスの登場。作り直し: `python3 tools/art-sources/battle-se/beatquest.py tools/art-sources/se-library/opengameart <出す先>`
 - 表: `beatquest-table.json`。映像と同じく「何が起きる技か」(`battleFxBoostWhatOf` の k)と強さ0〜3で引く。属性の音は、炎・水・氷・光・闇が起きる技だけ
