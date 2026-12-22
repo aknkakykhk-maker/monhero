@@ -3451,6 +3451,9 @@ function MonsterHeroGame() {
       </div>
     );
   };
+  // 編成の右の列(一覧と「決定」)。横の低い画面では、左の列が画面より高くなると右の列も一緒に伸び、「決定」が画面の外へ出て押せなかった(2026-12-23)。
+  // 左の列の高さに引っぱられないよう、画面の上下の端から決める(列の幅は骨組みの2列めのまま。ほかの物が2列めへ回り込まないよう、根で1列めに決める)
+  const ROSTER_PANE_LAND_CLASS = '[@media(orientation:landscape)_and_(max-height:600px)]:absolute [@media(orientation:landscape)_and_(max-height:600px)]:left-0 [@media(orientation:landscape)_and_(max-height:600px)]:right-[max(1rem,var(--mh-sa-right,0px))] [@media(orientation:landscape)_and_(max-height:600px)]:inset-y-4 [@media(orientation:landscape)_and_(max-height:600px)]:![grid-row:auto] [[data-mh-view-rotation=true]_&]:absolute [[data-mh-view-rotation=true]_&]:left-0 [[data-mh-view-rotation=true]_&]:right-[max(1rem,var(--mh-sa-right,0px))] [[data-mh-view-rotation=true]_&]:inset-y-4 [[data-mh-view-rotation=true]_&]:![grid-row:auto]';
   const MONSTER_CARD_CLASS = 'w-full rounded-2xl border-2 p-2 flex flex-col items-center gap-1 active:scale-95 select-none';
   // ★カードの高さは「出す行のぶんだけ」。以前は中身が無くても空の行を確保していたため、
   //   絆Lvしか出さない画面(合体の主・副など)でも総合力・強化P・状態の3行ぶん(約59px)が
@@ -24361,7 +24364,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
 
         {/* ROSTER (編成) */}
         {gameState==='ROSTER'&&(
-          <div data-mh-screen className={SCREEN_SHELL_CLASS}>
+          <div data-mh-screen className={`${SCREEN_SHELL_CLASS} relative [@media(orientation:landscape)_and_(max-height:600px)]:[&>*]:[grid-column:1] [[data-mh-view-rotation=true]_&]:[&>*]:[grid-column:1]`}>
             {/* 戻るの導線(押したタブへ戻る)は tools/boot/mission-gift-badge-check.js が見張っている */}
             <ScreenHead title={rosterTab==='monster'?'モンスター編成':'アシストカード編成'} accent="text-indigo-400" backLabel="M/B管理"
               onBack={()=>{setManagementTab(rosterTab==='monster'?'monster':'assist');setGameState('MB_MANAGEMENT');}}/>
@@ -24401,7 +24404,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
                 {/* 編成中のモンスターを小さいアイコンで並べ、タップで編成から外せる。
                     ★別の箱として下に置いていたが、枠と余白のぶんだけ一覧が押し下げられていたので
                       セットの箱の中へ入れた(2026-09-07・ユーザー指摘「1枚目 まだ窮屈」) */}
-                <div className="mt-1 flex items-center gap-2 border-t border-white/10 pt-1.5">
+                <div className={`mt-1 flex items-center gap-2 border-t border-white/10 pt-1.5 ${screenNoteOpen.partySetEdit===true?'[@media(orientation:landscape)_and_(max-height:520px)]:hidden [[data-mh-view-rotation=true]_&]:hidden':''}`}>
                   <span className="text-[11px] font-black text-amber-100/80 shrink-0 leading-tight">編成中<br/><span className="tabular-nums">{draftMonsterRoster.length}/{STARTER_MONSTER_IDS.length}</span></span>
                   {/* ★4体ずつ2段に並べる(2026-09-18・ユーザー指示)。
                       横スクロールだった頃は8体のうち7体しか見えず、いま誰を入れているのかを
@@ -24432,7 +24435,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
                     操作の説明は助手の吹き出し(scene="roster")が受け持つ。 */}
                 {renderMonsterSortFilterBar()}
                 {/* 一覧と「決定」の帯をまとめて右の列へ(横の低い画面で、左の列が高く「決定」が画面の外へ出ていた。2026-11-21 r1119-066①) */}
-                <div className={SCREEN_LIST_PANE_CLASS}>
+                <div className={`${SCREEN_LIST_PANE_CLASS} ${ROSTER_PANE_LAND_CLASS}`}>
                 <div className="flex-1 min-h-0 overflow-y-auto mh-scroll">
                   {unifiedMonsterEntriesDraft.length===0&&<ScreenEmpty emoji="🔍" lines={[jaWrap('表示するモンスターがいません。'),<span style={JA_LABEL_STYLE}>{jaWrap('上の「表示」「種族」で絞り込みを見直してください。')}</span>]}/>}
                   <div className="grid grid-cols-3 gap-2 pb-4">
@@ -24489,7 +24492,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
                 {/* 操作の説明(「アイコンタップで編成/解除、iボタンで詳細」)はやめ、1行に(2026-12-06 r1206-006・§0b-6・8) */}
                 <ScreenLead>解放済み {unlockedTeachingIds.length}枚から{TEACHING_ROSTER_SIZE}枚選ぶ</ScreenLead>
                 {/* 一覧と「決定」の帯をまとめて右の列へ(横の低い画面で、左の列が高く「決定」が画面の外へ出ていた。2026-11-21 r1119-066①) */}
-                <div className={SCREEN_LIST_PANE_CLASS}>
+                <div className={`${SCREEN_LIST_PANE_CLASS} ${ROSTER_PANE_LAND_CLASS}`}>
                 <div className="flex-1 min-h-0 overflow-y-auto mh-scroll">
                   {unlockedTeachingIds.length===0&&<ScreenEmpty emoji="🃏" lines={['まだアシストカードを持っていません。','ブリーダーの教えを進めると使えるカードが増えます。']}/>}
                   {/* アシストカードは6〜十数枚なので2列にし、顔を大きく(3列だと下が35%空き、320 で名前が 9px に縮んでいた) */}
