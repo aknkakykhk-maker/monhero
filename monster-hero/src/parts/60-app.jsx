@@ -4744,14 +4744,15 @@ function MonsterHeroGame() {
           }
         }
         // 送れたぶんにだけ印を付けて書き戻す。行は消さないし、ほかの項目も触らない
-        if (done.length > 0) await storeSet(key, markLocalRankingEntriesSent(list, done), false);
+        // 送っている間に同じ難易度の記録が足されていることがあるので、いまの一覧を読み直して印だけを付ける
+        if (done.length > 0) await storeSet(key, markLocalRankingEntriesSent(await storeGet(key, [], false), done), false);
       }
       // ② モンビーの未送信キュー。こちらは送る行そのものを貯めてある
       const rhythmPending = await storeGet(RHYTHM_RANKING_PENDING_KEY, [], false);
       if (Array.isArray(rhythmPending) && rhythmPending.length > 0) {
-        const rest = [];
+        const sentIds = new Set();
         for (const row of rhythmPending) {
-          if (sent + failed >= limit || !row || !row.clear_id) { rest.push(row); continue; }
+          if (sent + failed >= limit || !row || !row.clear_id) continue;
           try {
             const { at, error, created_at: storedCreatedAt, ...columns } = row;
             // 退避したときの時刻(at)をそのまま created_at として送る。
@@ -4759,13 +4760,17 @@ function MonsterHeroGame() {
             const createdAt = storedCreatedAt || rankingCreatedAtFromLocal(at);
             const payload = { ...columns, ...(columns.difficulty ? { difficulty: rhythmRankingKeyToV1(columns.difficulty) } : {}), ...(createdAt ? { created_at: createdAt } : {}) };
             const res = await insertResentRankingRow(sbInsertRhythmScore, payload);
-            if (res?.saved === true) sent++; else { failed++; rest.push(row); }
+            if (res?.saved === true) { sentIds.add(row.clear_id); sent++; } else failed++;
           } catch (e) {
-            failed++; rest.push(row);
+            failed++;
             console.error('[rhythm-ranking] resend failed:', e && e.message ? e.message : e);
           }
         }
-        if (rest.length !== rhythmPending.length) await storeSet(RHYTHM_RANKING_PENDING_KEY, rest, false);
+        if (sentIds.size > 0) {
+          // 送っている間に、送れなかった次の曲がこの控えへ足されていることがある。いまの控えを読み直し、送れた分だけを外す
+          const latest = await storeGet(RHYTHM_RANKING_PENDING_KEY, [], false);
+          await storeSet(RHYTHM_RANKING_PENDING_KEY, (Array.isArray(latest) ? latest : []).filter(row => !(row && sentIds.has(row.clear_id))), false);
+        }
       }
       if (sent > 0) console.info('[ranking] resent pending scores', { sent, failed });
     } catch (e) {
@@ -6067,16 +6072,25 @@ function MonsterHeroGame() {
   // ほかの案内が出ていないHOMEへ来たところで、フレンド画面を開いて申請の確認を出す。公開前・はじめての設定の前は何もしない
   const [pendingFriendCode, setPendingFriendCode] = useState('');
   useEffect(() => {
-    if (typeof window === 'undefined') return;
+    if (typeof window === 'undefined') return undefined;
+    let alive = true;
     const code = friendsCodeFromSearch(window.location.search);
-    if (!code) return;
+    if (!code) {
+      // 前に預けたコード(案内の途中で開き直した人)
+      (async () => { const kept = mhNormalizeFriendLink(await storeGet(MH_FRIEND_LINK_KEY, null, false)); if (alive && kept) setPendingFriendCode(kept); })();
+      return () => { alive = false; };
+    }
     setPendingFriendCode(code);
+    void storeSet(MH_FRIEND_LINK_KEY, { code, at: Date.now() }, false);
     try {
       const url = new URL(window.location.href);
       url.searchParams.delete('friend');
       window.history.replaceState(null, '', `${url.pathname}${url.search}${url.hash}`);
     } catch (error) { /* URLを直せなくても、申請の確認は出せる */ }
+    return () => { alive = false; };
   }, []);
+  // はじめての人は、最初の本番のバトルを終えるまでお話を流さない(下の「HOMEへ着いて…」)。その間に並んでいるだけのお話は、招待リンクを待たせない
+  const storyBlocksLink = !!rhythmEventStoryPending && !(storyOneAtATime && !firstBattleDone);
   // ブラウザ(スマホ)の「戻る」でゲームの外へ出ないようにする。HOME 以外では画面の「戻る」ボタンを押したのと同じ動きにし、
   // 押せる戻るが無い画面(バトル中など)は何もしない。HOME で何も重ねていないときは履歴を足さず、そのままブラウザの戻るに任せる。
   // 保存データには触らない(履歴の目印を足すだけ)
@@ -6152,10 +6166,11 @@ function MonsterHeroGame() {
     if (!pendingFriendCode) return;
     if (RELEASE_FLAGS.friends !== true) { setPendingFriendCode(''); return; }
     if (!(friendsActive && bootPhase === 'GAME' && gameState === 'HOME' && tutorialStep == null && kikiIntroStep == null && momosukeIntroStep == null
-      && !eventReplay && !rhythmEventStoryPending && updateGuideQueue.length === 0)) return;
+      && !eventReplay && !storyBlocksLink && updateGuideQueue.length === 0)) return;
     setPendingFriendCode('');
+    void storeSet(MH_FRIEND_LINK_KEY, null, false);
     openFriends({ code: pendingFriendCode });
-  }, [pendingFriendCode, friendsActive, bootPhase, gameState, tutorialStep, kikiIntroStep, momosukeIntroStep, eventReplay, rhythmEventStoryPending, updateGuideQueue]);
+  }, [pendingFriendCode, friendsActive, bootPhase, gameState, tutorialStep, kikiIntroStep, momosukeIntroStep, eventReplay, storyBlocksLink, updateGuideQueue]);
   // 部屋の招待リンク(?beatRoom=コード / ?cardRoom=コード・2026-11-11)。引数は読んだらすぐURLから消し(履歴に残さない・二度入らない)、
   // 新しいキー(MH_ROOM_LINK_KEY)に預ける。入るのは、起動の流れ・はじめての案内が済んだHOMEに着いてから(?friend= と同じ条件)。
   // はじめての人は、最初の案内(チュートリアルなど)が全部済むまで預かったまま待つ。3時間たったら捨てる
@@ -6185,7 +6200,7 @@ function MonsterHeroGame() {
   useEffect(() => {
     if (!pendingRoomLink || pendingFriendCode) return;
     if (!(bootPhase === 'GAME' && gameState === 'HOME' && tutorialStep == null && kikiIntroStep == null && momosukeIntroStep == null
-      && !eventReplay && !rhythmEventStoryPending && updateGuideQueue.length === 0)) return;
+      && !eventReplay && !storyBlocksLink && updateGuideQueue.length === 0)) return;
     const link = pendingRoomLink;
     setPendingRoomLink(null);
     void storeSet(MH_ROOM_LINK_KEY, null, false);
@@ -6195,7 +6210,7 @@ function MonsterHeroGame() {
       if (cardBattleEntryVisible && cardPvpOpen()) { CARD_PVP_JOIN.request(link.code); setCardOrigin('home'); setGameState('CARD_TOP'); }
       else setRoomLinkNotice('MFバトルカードのマルチは、まだ開いていません。遊べるようになったら、もう1度リンクを開いてください');
     }
-  }, [pendingRoomLink, pendingFriendCode, bootPhase, gameState, tutorialStep, kikiIntroStep, momosukeIntroStep, eventReplay, rhythmEventStoryPending, updateGuideQueue]);
+  }, [pendingRoomLink, pendingFriendCode, bootPhase, gameState, tutorialStep, kikiIntroStep, momosukeIntroStep, eventReplay, storyBlocksLink, updateGuideQueue]);
   // この起動で一度でも流し始めた会話。二度目を並べないための歯止め(下の useEffect の説明を参照)。
   // 「見た」の記録(rhythmEventStorySeenRef)とは別に持つ。あちらは最後まで見ないと付かない
   const rhythmEventStoryStartedRef = useRef([]);
@@ -8819,8 +8834,8 @@ function MonsterHeroGame() {
         if (!result?.nationalSaved) {
           console.error('[result] extreme score save failed:', result?.error?.message || 'unknown ranking error');
           setRunHighlights(prev => ({ ...prev, rankingFailed: true }));
-          return result;
         }
+        // 自己ベストは、全国ランキングへ送れたかどうかに関わらず残す(電波の無い所で出した記録を消さない)
         const currentBest = extremeBestScores[extremeDifficulty] || 0;
         if (score > (Number(currentBest) || 0)) {
           await storeSet(extremeBestScoreKey(extremeDifficulty), score, false);
@@ -8841,8 +8856,8 @@ function MonsterHeroGame() {
         if (!result?.nationalSaved) {
           console.error('[result] pro score save failed:', result?.error?.message || 'unknown ranking error');
           setRunHighlights(prev => ({ ...prev, rankingFailed: true }));
-          return result;
         }
+        // 自己ベストは、全国ランキングへ送れたかどうかに関わらず残す(電波の無い所で出した記録を消さない)
         if (score > (proHighScores[difficulty] || 0)) {
           await storeSet(bestScoreKey(BATTLE_MODE_PRO, difficulty), score, false);
           setProHighScores(prev => ({ ...prev, [difficulty]: score }));
@@ -8859,8 +8874,8 @@ function MonsterHeroGame() {
       if (!result?.nationalSaved) {
         console.error('[result] national score save failed:', result?.error?.message || 'unknown ranking error');
         setRunHighlights(prev => ({ ...prev, rankingFailed: true }));
-        return result;
       }
+      // 自己ベストは、全国ランキングへ送れたかどうかに関わらず残す(電波の無い所で出した記録を消さない)
       if (score > (highScores[difficulty] || 0)) {
         await storeSet(`mh_hs_${difficulty}`, score, false);
         setHighScores(prev => ({ ...prev, [difficulty]: score }));
@@ -9087,7 +9102,7 @@ function MonsterHeroGame() {
       window.mhApplyBackupRestore(data, keys);
       setRestoreMsg('復元しました。再読み込みします...');
       setTimeout(() => window.location.reload(), 900);
-    } catch { setRestoreMsg('コードが正しくありません'); }
+    } catch (e) { setRestoreMsg(typeof window.mhRestoreFailText === 'function' ? window.mhRestoreFailText(e, 'コードが正しくありません') : 'コードが正しくありません'); }
   };
 
   const buildBackupCodeForFile = () => {
@@ -9161,7 +9176,7 @@ function MonsterHeroGame() {
           window.mhApplyBackupRestore(data, keys);
           setRestoreMsg('復元しました。再読み込みします...');
           setTimeout(() => window.location.reload(), 900);
-        } catch { setRestoreMsg('バックアップファイルが正しくありません'); }
+        } catch (e) { setRestoreMsg(typeof window.mhRestoreFailText === 'function' ? window.mhRestoreFailText(e, 'バックアップファイルが正しくありません') : 'バックアップファイルが正しくありません'); }
       };
       input.click();
     } catch { setRestoreMsg('バックアップファイルを開けませんでした'); }
@@ -13826,6 +13841,42 @@ function MonsterHeroGame() {
     const reconciled=reconcileMonthlyMissionCompletions(next);
     missionsRef.current=reconciled; setMissions(reconciled); await storeSet('mh_missions',reconciled,false);
   };
+  // 開いたまま朝4時をまたいだとき、ログインボーナスと「ログイン」のミッションを届ける(起動のときと同じ決まり)。
+  //   HOME にいて画面が見えているときだけ動く。同じ日の2回目は grantLoginBonus が渡さない。3つを1つの取引で保存し、書けなければ何も変えない
+  const loginDayDoneRef = useRef('');
+  const claimLoginDay = () => runGiftWrite(async () => {
+    const day = loginBonusPeriodKey();
+    if (loginDayDoneRef.current === day || isStorageWriteBlocked()) return false;
+    const savedBonus = await storeGet('mh_login_bonus', null, false);
+    const savedGifts = await storeGet('mh_gifts', null, false);
+    const savedMissions = await storeGet('mh_missions', null, false);
+    const grant = grantLoginBonus(savedBonus, Array.isArray(savedGifts) ? savedGifts : []);
+    // 読んでいる間に進んだ分(saveMissionProgress)を落とさないよう、書く直前の控えを元にする
+    const next = normalizeMissions(missionsRef.current);
+    const counted = next.daily.login === 1 && next.weeklyLoginDays.includes(day) && next.monthlyLoginDays.includes(day);
+    if (!grant.granted && counted) { loginDayDoneRef.current = day; return false; }
+    next.daily.login = 1;
+    if (!next.weeklyLoginDays.includes(day)) next.weeklyLoginDays = [...next.weeklyLoginDays, day];
+    if (!next.monthlyLoginDays.includes(day)) next.monthlyLoginDays = [...next.monthlyLoginDays, day];
+    const reconciled = reconcileMonthlyMissionCompletions(next);
+    const entries = [{ key:'mh_missions', before:savedMissions, next:reconciled }];
+    if (grant.granted) entries.push({ key:'mh_login_bonus', before:savedBonus, next:grant.loginBonus }, { key:'mh_gifts', before:savedGifts, next:grant.gifts });
+    if (!await saveStoredValuesOrRollback(entries, storeGet, storeSet)) return false;
+    loginDayDoneRef.current = day;
+    missionsRef.current = reconciled; setMissions(reconciled);
+    if (grant.granted) { setLoginBonusState(grant.loginBonus); setGifts(grant.gifts); setLoginBonusPopup({ day:grant.day, rewards:grant.gift.rewards }); }
+    return true;
+  });
+  const claimLoginDayRef = useRef(claimLoginDay);
+  claimLoginDayRef.current = claimLoginDay;
+  useEffect(() => {
+    if (!(dataLoaded && bootPhase === 'GAME' && gameState === 'HOME' && onboarded && !onboardingPreview) || typeof document === 'undefined') return undefined;
+    const look = () => { if (document.visibilityState === 'visible' && loginDayDoneRef.current !== loginBonusPeriodKey()) void claimLoginDayRef.current(); };
+    look();
+    const timer = setInterval(look, 30000);
+    document.addEventListener('visibilitychange', look);
+    return () => { clearInterval(timer); document.removeEventListener('visibilitychange', look); };
+  }, [dataLoaded, bootPhase, gameState, onboarded, onboardingPreview]);
   // ほかの部品(ビート・カード・助手ライフ・フレンド)からの「ミッションが進んだ」(missionNotify)。数えるのは上の saveMissionProgress だけ
   const saveMissionProgressRef = useRef(saveMissionProgress);
   saveMissionProgressRef.current = saveMissionProgress;
@@ -19106,15 +19157,11 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
         outcome=await sbSendRaidJackHit(hit,breederId,run.eventId);
       } else {
         next=await raidJackLoadState();
-        const side=next[run.kind];
-        const before=raidJackUnlockedCount(run.kind,side.defeated);
-        if(defeated&&!side.defeated.includes(tier.id)) side.defeated=[...side.defeated,tier.id];
-        if(run.kind==='b') side.total=(side.total||0)+damage;
-        opened=raidJackUnlockedCount(run.kind,side.defeated)>before;
         const breederId=await ensureBreederId();
         const sent=await raidJackSubmitHit(next,hit,breederId,run.eventId);
-        next=sent.state; outcome=sent.outcome;
-        await raidJackSaveState(next);
+        outcome=sent.outcome;
+        const settled=await raidJackSettleHit(raidJackLoadState,raidJackSaveState,{ kind:run.kind, tierId:tier.id, damage, defeated, hitId:hit.hitId },sent.state);
+        next=settled.state; opened=settled.opened;
       }
     } catch (error) { outcome='error'; }
     // バトルの1回ごとの記録(2026-10-21・下準備)。RELEASE_FLAGS.battleLog が偽のあいだは何も送らない。デバッグの戦いは送らない。
@@ -19298,10 +19345,12 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
         const result = grantGiftOnce(nextGifts, gift);
         if (result.granted) { nextGifts = result.gifts; granted += 1; }
       });
-      const nextState = raidJackNormalizeState({ ...state, claimed:[...state.claimed, ...found.due.map(entry=>entry.id), ...found.due.filter(entry=>entry.place).map(entry=>raidJackPlaceId(entry.id,entry.place)), ...found.noneIds] });
+      // 確かめの通信の間に、挑戦や回数の買い足しが保存されていることがある。いまの記録を読み直し、受け取った印だけを足す
+      const latest = await raidJackLoadState();
+      const nextState = raidJackNormalizeState({ ...latest, claimed:[...latest.claimed, ...found.due.map(entry=>entry.id), ...found.due.filter(entry=>entry.place).map(entry=>raidJackPlaceId(entry.id,entry.place)), ...found.noneIds] });
       const saved = await saveStoredValuesOrRollback([
         { key:'mh_gifts', before:beforeGifts, next:nextGifts },
-        { key:RAID_JACK_STORAGE_KEY, before:state, next:nextState },
+        { key:RAID_JACK_STORAGE_KEY, before:latest, next:nextState },
       ], storeGet, storeSet);
       if (!saved) { console.error('[raid-jack-reward] save failed'); return 0; }
       if (granted > 0) setGifts(nextGifts);
@@ -26795,7 +26844,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
           <div ref={storyMeasureRef('--story-sheet-h','height')} onClick={next} data-story-sheet data-story-shake={(fx==='transform'||fx==='rankup')?step%2:undefined} className="relative flex w-full max-w-md max-h-[calc(var(--mh-vh)-env(safe-area-inset-top))] flex-col overflow-hidden rounded-t-3xl border-t-2 border-x-2 border-fuchsia-400 bg-slate-950 p-4" style={{paddingBottom:'calc(1rem + env(safe-area-inset-bottom))',pointerEvents:'auto',zIndex:1,...(eventReplay.ending?{opacity:0,visibility:'hidden',transition:'opacity .5s ease-out, visibility 0s linear .5s'}:{})}}>
             {/* 締め(終わりの札)のあいだは台詞の窓を消す(2026-11-22 点検 #7059: 半透明の幕ごしに窓の「閉じる」と題が透けて二重に見えた・r1119-080) */}
             <div data-story-body className="min-h-0 flex-1 overflow-y-auto mh-scroll">
-            <p className="mb-2 text-center text-[10px] font-black tracking-widest text-fuchsia-300">{eventReplay.live||eventReplay.xmasChapter?'':'回想・'}{storyTitleNow||''}</p>
+            <StoryTitleLine prefix={eventReplay.live||eventReplay.xmasChapter?'':'回想・'} title={storyTitleNow}/>
             {/* 話し手の顔の列。5人以上のお話では1段4人ずつに折り返し、顔も少し小さくする
                 (2026-10-23 社長「枠からはみ出してる。縦のスペース空いてるんだから2列にするとかしてちゃんと見た目よくして」。
                 きゅうこの加入のお話は7人で、話している子が大きくなると左右の端が枠の外へ切れていた)。
