@@ -6,13 +6,13 @@
 // ・距離・カードの種類・難易度・レア度など、意味のある色は替えない
 // ・ビートクエストは別の見た目で作っている最中なので外す
 const RF_SHELL = '.mh-screen-shell:not([data-rhythm-hub],[data-rhythm-hub-wait],[data-beat-quest-tavern-recovery])';
-const RF_AREA = `html[data-mh-refresh] :is(${RF_SHELL},.mh-msheet.rf,.mh-mframe.rf)`;
+const RF_AREA = `html[data-mh-refresh] :is(${RF_SHELL},.mh-msheet.rf,.mh-mframe.rf,.mh-title-dialog,[data-mh-help])`;
 const RF_BATTLE = 'html[data-mh-refresh] :is(.mhbs-screen,[data-home-refresh-battle-entry])'; // モンヒロバトルの入口〜難易度は、同じ3段を焦げ茶で
 // 横の低い画面の決まりを、「端末を横にした」ときと「縦横ボタンで回した」とき([data-mh-view-rotation])の両方へ出す。css の選び方は R で書き始める
 const rfLand = (css, max = 600) => `@media(orientation:landscape) and (max-height:${max}px){${css.replace(/\bR /g, 'html[data-mh-refresh] ')}}\n${css.replace(/\bR /g, 'html[data-mh-refresh] [data-mh-view-rotation="true"] ')}`;
 // よく使う紺・灰の指定を、濃い緑の3段(地・札・升)へ読み替える。[替える先, クラスの一覧]
 const rfPick = (names) => `:is(${names.split(' ').map((n) => `.${n.replace(/\//g, '\\/')}`).join(',')})`;
-const RF_SWAPS = [
+const rfSwaps = () => [
   ['background-color:#0c1b16', 'bg-slate-950 bg-slate-950/95 bg-slate-950/90 bg-slate-950/85 bg-slate-950/80 bg-slate-950/70 bg-slate-950/60', 'background-color:#1a1211'],
   ['background-color:#1b352d', 'bg-slate-900 bg-slate-900/95 bg-slate-900/85 bg-slate-900/80 bg-slate-900/70 bg-slate-900/60', 'background-color:#3a2624'],
   ['background-color:#254539', 'bg-slate-800 bg-slate-800/90 bg-slate-800/80 bg-slate-800/70 bg-slate-800/60 bg-slate-700 bg-slate-700/80', 'background-color:#4a312d'],
@@ -23,10 +23,10 @@ const RF_SWAPS = [
   ['color:#b9c3a9', 'text-slate-400 text-slate-500', 'color:#c9b39b'],
 ].map(([to, names, brown]) => `${RF_AREA} ${rfPick(names)}{${to}}${brown ? `\n${RF_BATTLE} ${rfPick(names)}{${brown}}` : ''}`).join('\n');
 
-const REFRESH_SKIN_CSS = `
+const refreshSkinCss = () => `
 html[data-mh-refresh]{--rf-ink:#fff3d6;--rf-sub:#cdbf9b;--rf-deep:#10251f;--rf-panel:#1b352d;--rf-cell:#132a23;--rf-gold:#e3c27a;--rf-num:#ffd96a;--rf-line:#3f5c4d;--rf-edge:#0a1612;
  --mh-bg:#0d1f1a;--mh-surface:#1b352d;--mh-surface-low:#132a23;--mh-border:#3f5c4d;--mh-text:#fff3d6;--mh-muted:#cdbf9b;--mh-gold:#f6c654;--mh-gold-light:#ffdc80;--mh-on-gold:#2d1c05;--mh-panel-radius:12px;--mh-bubble-bg:#132a23}
-${RF_SWAPS}
+${rfSwaps()}
 /* ---- 上の帯: 画面の幅いっぱいの1枚。下に金の線。戻るは枠なし ---- */
 html[data-mh-refresh] ${RF_SHELL}>.mh-screen-head{min-height:52px;margin:-16px calc(-1*max(1rem,var(--mh-sa-right,0px))) 10px calc(-1*max(1rem,var(--mh-sa-left,0px)));padding:3px max(12px,var(--mh-sa-right,0px)) 3px max(6px,var(--mh-sa-left,0px));background:var(--rf-deep);border-bottom:2px solid var(--rf-gold)}
 html[data-mh-refresh] .mh-screen-head h2{color:var(--rf-ink);font-size:20px;letter-spacing:.02em}
@@ -44,27 +44,27 @@ html[data-mh-refresh] .mh-tab[aria-selected="true"]{background:linear-gradient(#
 /* ---- 札と升 ---- */
 html[data-mh-refresh] .mh-panel.mh-panel{border-color:var(--rf-line);box-shadow:0 0 0 1.5px var(--rf-edge)}
 /* ---- ボタン3段 ---- */
-html[data-mh-refresh] .mhg-plate:not(.msx *){--pl-face:#ffdc80;--pl-face2:#f6c654;--pl-edge:#fff5cf;--pl-under:#8a5a14;--pl-ink:#2d1c05;min-height:52px;margin:2px 2px 8px;border:0;font-size:17px;background:linear-gradient(var(--pl-face) 0 34%,var(--pl-face2) 34%);box-shadow:inset 0 0 0 1.5px var(--pl-edge),0 0 0 2px #0a1612,0 5px 0 0 var(--pl-under),0 5px 0 2px #0a1612}
-html[data-mh-refresh] .mhg-plate:not(.msx *)::before{left:5px;right:5px;top:5px;bottom:5px;height:auto;border-radius:8px;background:none;border:1px solid var(--pl-ink);opacity:.24}
-html[data-mh-refresh] .mhg-plate:not(.msx *):enabled:active,html[data-mh-refresh] .mhg-plate.is-down:not(.msx *){transform:translateY(4px);box-shadow:inset 0 0 0 1.5px var(--pl-edge),0 0 0 2px #0a1612,0 1px 0 0 var(--pl-under),0 1px 0 2px #0a1612}
-html[data-mh-refresh] .mhg-plate.orange:not(.msx *){--pl-face:#ffb067;--pl-face2:#fb9647;--pl-edge:#ffe7cd;--pl-under:#8c3c0c;--pl-ink:#331302}
-html[data-mh-refresh] .mhg-plate.pink:not(.msx *){--pl-face:#ffa9cb;--pl-face2:#f688b5;--pl-edge:#ffe6f0;--pl-under:#8c2454;--pl-ink:#360a1f}
-html[data-mh-refresh] .mhg-plate.danger:not(.msx *){--pl-face:#d9503d;--pl-face2:#c53a28;--pl-edge:#ff9f90;--pl-under:#771a0f;--pl-ink:#fff}
-html[data-mh-refresh] .mhg-plate:not(.msx *):disabled{--pl-face:#5b6a61;--pl-face2:#4d5b53;--pl-edge:#75857b;--pl-under:#2b362f;--pl-ink:#d0dad2}
-html[data-mh-refresh] .mhg-plate.wide:not(.msx *){width:calc(100% - 4px)}
-html[data-mh-refresh] :is(.mhg-plate.thin,.mh-msheet.rf .mh-msheet-btn):not(.msx *){--pl-ink:#fff3d6;min-height:44px;margin:1.5px 1.5px 5px;border:0;border-radius:10px;font-size:14px;color:#fff3d6;background:linear-gradient(#2c5145 0 50%,#254539 50%);box-shadow:inset 0 0 0 1.5px #e3c27a,0 0 0 1.5px #0a1612,0 3px 0 1.5px #0a1612}
-html[data-mh-refresh] .mhg-plate.thin:not(.msx *)::before{content:none}
+html[data-mh-refresh] .mhg-plate:not(:is(.msx,.mhdg,.mhgx) *){--pl-face:#ffdc80;--pl-face2:#f6c654;--pl-edge:#fff5cf;--pl-under:#8a5a14;--pl-ink:#2d1c05;min-height:52px;margin:2px 2px 8px;border:0;font-size:17px;background:linear-gradient(var(--pl-face) 0 34%,var(--pl-face2) 34%);box-shadow:inset 0 0 0 1.5px var(--pl-edge),0 0 0 2px #0a1612,0 5px 0 0 var(--pl-under),0 5px 0 2px #0a1612}
+html[data-mh-refresh] .mhg-plate:not(:is(.msx,.mhdg,.mhgx) *)::before{left:5px;right:5px;top:5px;bottom:5px;height:auto;border-radius:8px;background:none;border:1px solid var(--pl-ink);opacity:.24}
+html[data-mh-refresh] .mhg-plate:not(:is(.msx,.mhdg,.mhgx) *):enabled:active,html[data-mh-refresh] .mhg-plate.is-down:not(:is(.msx,.mhdg,.mhgx) *){transform:translateY(4px);box-shadow:inset 0 0 0 1.5px var(--pl-edge),0 0 0 2px #0a1612,0 1px 0 0 var(--pl-under),0 1px 0 2px #0a1612}
+html[data-mh-refresh] .mhg-plate.orange:not(:is(.msx,.mhdg,.mhgx) *){--pl-face:#ffb067;--pl-face2:#fb9647;--pl-edge:#ffe7cd;--pl-under:#8c3c0c;--pl-ink:#331302}
+html[data-mh-refresh] .mhg-plate.pink:not(:is(.msx,.mhdg,.mhgx) *){--pl-face:#ffa9cb;--pl-face2:#f688b5;--pl-edge:#ffe6f0;--pl-under:#8c2454;--pl-ink:#360a1f}
+html[data-mh-refresh] .mhg-plate.danger:not(:is(.msx,.mhdg,.mhgx) *){--pl-face:#d9503d;--pl-face2:#c53a28;--pl-edge:#ff9f90;--pl-under:#771a0f;--pl-ink:#fff}
+html[data-mh-refresh] .mhg-plate:not(:is(.msx,.mhdg,.mhgx) *):disabled{--pl-face:#5b6a61;--pl-face2:#4d5b53;--pl-edge:#75857b;--pl-under:#2b362f;--pl-ink:#d0dad2}
+html[data-mh-refresh] .mhg-plate.wide:not(:is(.msx,.mhdg,.mhgx) *){width:calc(100% - 4px)}
+html[data-mh-refresh] :is(.mhg-plate.thin,.mh-msheet.rf .mh-msheet-btn):not(:is(.msx,.mhdg,.mhgx) *){--pl-ink:#fff3d6;min-height:44px;margin:1.5px 1.5px 5px;border:0;border-radius:10px;font-size:14px;color:#fff3d6;background:linear-gradient(#2c5145 0 50%,#254539 50%);box-shadow:inset 0 0 0 1.5px #e3c27a,0 0 0 1.5px #0a1612,0 3px 0 1.5px #0a1612}
+html[data-mh-refresh] .mhg-plate.thin:not(:is(.msx,.mhdg,.mhgx) *)::before{content:none}
 html[data-mh-refresh] :is(.mhg-plate.thin,.mh-msheet.rf .mh-msheet-btn):enabled:active{transform:translateY(3px);box-shadow:inset 0 0 0 1.5px #e3c27a,0 0 0 1.5px #0a1612}
-html[data-mh-refresh] .mhg-plate.thin:not(.msx *):disabled{color:#a9b8ad;background:#22362e;box-shadow:inset 0 0 0 1.5px #55685d,0 0 0 1.5px #0a1612,0 3px 0 1.5px #0a1612}
+html[data-mh-refresh] .mhg-plate.thin:not(:is(.msx,.mhdg,.mhgx) *):disabled{color:#a9b8ad;background:#22362e;box-shadow:inset 0 0 0 1.5px #55685d,0 0 0 1.5px #0a1612,0 3px 0 1.5px #0a1612}
 html[data-mh-refresh] .mh-msheet.rf .mh-msheet-btn.go{color:#2d1c05;background:linear-gradient(#ffdc80 0 34%,#f6c654 34%);box-shadow:inset 0 0 0 1.5px #fff5cf,0 0 0 1.5px #0a1612,0 4px 0 1.5px #8a5a14}
 html[data-mh-refresh] .mh-msheet.rf .mh-msheet-btn.danger{color:#fff;background:linear-gradient(#d9503d 0 34%,#c53a28 34%);box-shadow:inset 0 0 0 1.5px #ff9f90,0 0 0 1.5px #0a1612,0 4px 0 1.5px #771a0f}
 html[data-mh-refresh] .mh-button.mh-button-primary{border:0;background:linear-gradient(#ffdc80 0 34%,#f6c654 34%);box-shadow:inset 0 0 0 1.5px #fff5cf,0 0 0 1.5px #0a1612,0 3px 0 1.5px #8a5a14}
-html[data-mh-refresh] .mhg-chip:not(.msx *){border:0;color:#fff3d6;background:#254539;box-shadow:inset 0 0 0 1px #7f9a7b,0 2px 0 1px #0a1612}
-html[data-mh-refresh] .mhg-chip:not(.msx *):enabled:active{box-shadow:inset 0 0 0 1px #7f9a7b,0 0 0 1px #0a1612}
-html[data-mh-refresh] .mhg-tag:not(.msx *){border-color:#7f9a7b;background:#1b352d;color:#fff3d6;box-shadow:0 3px 0 #0a1612}
-html[data-mh-refresh] .mhg-tag-text:not(.msx *)>small{color:#cdbf9b}
-html[data-mh-refresh] .mhg-seg:not(.msx *)>button{border-color:#3f5c4d;background:#1b352d;color:#cdbf9b}
-html[data-mh-refresh] .mhg-seg:not(.msx *)>button[aria-pressed="true"]{border-color:#ffd96a;background:#0c1b16;color:#ffd96a}
+html[data-mh-refresh] .mhg-chip:not(:is(.msx,.mhdg,.mhgx) *){border:0;color:#fff3d6;background:#254539;box-shadow:inset 0 0 0 1px #7f9a7b,0 2px 0 1px #0a1612}
+html[data-mh-refresh] .mhg-chip:not(:is(.msx,.mhdg,.mhgx) *):enabled:active{box-shadow:inset 0 0 0 1px #7f9a7b,0 0 0 1px #0a1612}
+html[data-mh-refresh] .mhg-tag:not(:is(.msx,.mhdg,.mhgx) *){border-color:#7f9a7b;background:#1b352d;color:#fff3d6;box-shadow:0 3px 0 #0a1612}
+html[data-mh-refresh] .mhg-tag-text:not(:is(.msx,.mhdg,.mhgx) *)>small{color:#cdbf9b}
+html[data-mh-refresh] .mhg-seg:not(:is(.msx,.mhdg,.mhgx) *)>button{border-color:#3f5c4d;background:#1b352d;color:#cdbf9b}
+html[data-mh-refresh] .mhg-seg:not(:is(.msx,.mhdg,.mhgx) *)>button[aria-pressed="true"]{border-color:#ffd96a;background:#0c1b16;color:#ffd96a}
 /* ---- 窓 ---- */
 html[data-mh-refresh] :is(.mh-msheet.rf .mh-msheet-box,.mh-mframe.rf>div){border-color:#e3c27a;border-radius:16px;background:#132a23;color:#fff3d6;box-shadow:0 0 0 2px #0a1612}
 html[data-mh-refresh] .mh-msheet.rf{background:#050d0ad9}
@@ -107,7 +107,7 @@ html[data-mh-refresh] .mh-mb-card .text-pink-300{color:#ffb3d1}
 `;
 // 難易度を選ぶ画面(BATTLE_DIFFICULTY_SELECT)。難易度1つ = 木の額縁の看板1枚: 闘技場の絵 → 難易度の色の名前の板 → 記録 → 報酬 → 挑戦する。
 // 難易度の色(.mhbt-d-*)は名前の板にだけ使う(意味のある色なので値は替えない)。いつも光が流れる飾りと背景の光の帯は止める
-const REFRESH_BATTLE_PICK_CSS = `
+const refreshBattlePickCss = () => `
 html[data-mh-refresh] .mhbs-screen{background:#211719;--mh-bubble-bg:#1a1211}
 html[data-mh-refresh] .mhbs-screen>.mhms-fx{display:none}
 html[data-mh-refresh] .mhbs-screen.mhbs-screen>header{background:#2f1d1c;border-bottom:2px solid #e3c27a}
