@@ -1664,7 +1664,7 @@ const ASSISTANT_CALLNAME_LINES = Object.freeze({
     lifeAsk: ['{name}、そろそろ呼び方を決めませんか？ 少しお話ししましょう。'],
     lifeOffer: ['{name}のこと、「{call}」とお呼びしてもいいでしょうか？'],
     lifePlain: ['{name}、来てくださったんですね。少しお話ししていきませんか？'],
-    wake: ['ん……{name}？ すみません、うとうとしていまつた……。でも、お話しできるのはうれしいです。'],
+    wake: ['ん……{name}？ すみません、うとうとしていまちた……。でも、お話しできるのはうれしいです。'],
     ask: ['あの……ずいぶん仲良くなれた気がするので、{name}のこと、これからどうお呼びしたらいいでしょう？ 選んでも、書いてくださってもいいですよ。'],
     confirm: ['「{call}」とお呼びしてもいいんですか？ ……うれしいです。'],
     accept: ['では……{call}。ふふ、少し照れまつね。これからもよろしくお願いします。'],
@@ -2918,7 +2918,7 @@ addAssistantLinePack({
   label: 'きき・モンヒロビート マスモンを呼ぶ案内',
   lines: {
     rhythmModeSelect: [
-      { e:'happy',   t:'マルチにマスモンを呼べまつ。一緒に遊ぶほどビートLvが上がって、上手になるでつ。' },
+      { e:'happy',   t:'マルチにマスモンを呼べまつ。一緒に遊ぶほどビートLvが上がって、上手になりまつ。' },
     ],
   },
 });
@@ -3260,14 +3260,14 @@ addAssistantLinePack({
       { e:'surprise', t:'敵は50倍…！ ルール詳細をぜんぶ読んでから行こうね(〃´o｀)ﾌｩ…' },
       { e:'normal', t:'25ターンごとにDISTANCE BREAK。長引くほど苦しくなるよ〜' },
       { e:'troubled', t:'与ダメは1ターンごとに1pt落ちるの。速さがそのまま強さってことぢゃん' },
-      { e:'wink', t:'ULTIMATEをクリアしたあなたなら、きっと戦えるはず٩(´･ω･´)و' },
+      { e:'wink', t:'ULTIMATEをクリアした{name}なら、きっと戦えるはず٩(´･ω･´)و' },
     ],
     godDifficulty: [
       { e:'surprise', t:'GODは敵強度100倍！ INFINITYを越えた最上位の極限だよ、まぢ‼️' },
       { e:'normal', t:'2WAVEごとに神威が上がって、ルールの実効値も厳しくなるよ〜' },
       { e:'troubled', t:'20ターンごとのDISTANCE BREAKと累計ターン低下に気をつけてね〜' },
       { e:'surprise', t:'WAVE9からは神域封鎖で安全距離がなくなるよ…(｡ ˘-˘)' },
-      { e:'wink', t:'INFINITYをクリアしたあなたの総力戦。ルール詳細を読んで挑も〜' },
+      { e:'wink', t:'INFINITYをクリアした{name}の総力戦。ルール詳細を読んで挑も〜' },
     ],
     ragnarokDifficulty: [
       { e:'surprise', t:'RAGNAROKは敵強度200倍…！ GODを越えた、いちばん奥の難易度だよ😭' },
@@ -4125,20 +4125,20 @@ addAssistantLinePack({
     ragnarokDifficulty: [
       { e:'surprise', t:'RAGNAROKは敵強度×200。GODのさらに上…！ (￣▽￣;)' },
       { e:'normal',   t:'2WAVEごとに黄昏Lvが上がって、最後は敵が2倍になるの。' },
-      { e:'troubled', t:'BREAKは15ターンごと。安全な距離はありませんでつ。' },
+      { e:'troubled', t:'BREAKは15ターンごと。安全な距離はありません。' },
       { e:'surprise', t:'WAVE5とWAVE10のボスは、倒しても起き上がりまつ…！' },
       { e:'wink',     t:'報酬は虹のプシュケー130個。短期決着を狙お♪' },
     ],
     helheimDifficulty: [
       { e:'surprise', t:'HELHEIMは敵強度×230、敵のライフはさらに10倍でつ…！' },
       { e:'normal', t:'冥府Lvが上がるたび、味方の最大ライフが削れまつ。' },
-      { e:'troubled', t:'距離強化はWAVEごとに薄れて、後半はほぼ伸びませんでつ。' },
+      { e:'troubled', t:'距離強化はWAVEごとに薄れて、後半はほぼ伸びません。' },
       { e:'surprise', t:'WAVE3・5・7・9・10のボスが起き上がりまつ…！ W10は4回でつ。' },
       { e:'wink', t:'報酬は虹のプシュケー160個。短期決着を狙お♪' },
     ],
     eternalDifficulty: [
       { e:'surprise', t:'ETERNALは、敵がWAVEのはじめにシールドをまといまつ…！' },
-      { e:'troubled', t:'シールドを削ったぶんは距離強化になりませんでつ。敵の攻撃は丈夫さを一部貫きまつ。' },
+      { e:'troubled', t:'シールドを削ったぶんは距離強化になりません。敵の攻撃は丈夫さを一部貫きまつ。' },
       { e:'wink', t:'報酬は虹のプシュケー190個。きたえ抜いてから挑も♪' },
     ],
     infernoDifficulty: [
@@ -4169,7 +4169,7 @@ addAssistantLinePack({
     // ---- はじめて ----
     onboarding: [
       { e:'happy',   t:'はじめまして。私はきき、このゲームの助手でつ (´ω`)' },
-      { e:'normal',  t:'まずはお名前とアイコンを決めよ。あとから変えられるよ。' },
+      { e:'normal',  t:'まずはお名前とアイコンを決めましょ。あとから変えられるよ。' },
       { e:'wink',    t:'お名前はランキングにも出るから、気に入ったものを♪' },
       { e:'happy',   t:'困ったら、いつでも私に声をかけてね。' },
       { e:'normal',  t:'準備ができたら、いよいよ冒険のはじまり♪♪' },
@@ -4184,7 +4184,7 @@ addAssistantLinePack({
       { e:'happy',    t:'今日はどこから回る？ 私は神殿がおすすめ♪' },
       { e:'normal',   t:'編成を見直すだけでも、けっこう変わりまつよ。' },
       { e:'happy',    t:'更新履歴、たまに読むと発見があるよ♪♪' },
-      { e:'normal',   t:'今日のログインボーナス、もう受け取りまつたか？' },
+      { e:'normal',   t:'今日のログインボーナス、もう受け取りまちたか？' },
       { e:'troubled', t:'ダイヤの使いどころ、悩むよね…私も悩みまつ。', w:0.5 },
       { e:'happy',    t:'少し休むのも大事。ゲームは逃げませんから。', w:0.5 },
       { e:'surprise', t:'あ、いま向こうでマスモンが転んだような…気のせい？', w:0.25 },
@@ -4200,19 +4200,19 @@ addAssistantLinePack({
       { e:'happy',    t:'{name}のペースで大丈夫ですよ (´ω`)', bond:[1,3] },
       { e:'wink',     t:'{name}、育成がいい感じに進んでまつね。', bond:[1,3] },
       // Lv4〜5: 「ちー」付けになって、ぐっと打ち解ける
-      { e:'happy',    t:'{name}、おかえり♪♪ 待ってたよ。', bond:[4,5] },
-      { e:'excited',  t:'{name}、その育成いい感じ！ センスあるね (・∀・)', bond:[4,5] },
-      { e:'normal',   t:'なんだか今日は調子よさそう。気のせい？ 笑', bond:[4,5] },
-      { e:'happy',    t:'{name}、今日は何する？ お付き合いしまつよ♪', bond:[4,5] },
+      { e:'happy',    t:'{name}、おかえり♪♪ お待ちしてまちた。', bond:[4,5] },
+      { e:'excited',  t:'{name}、その育成いい感じでつ！ センスありまつね (・∀・)', bond:[4,5] },
+      { e:'normal',   t:'なんだか今日は調子よさそうでつ。気のせいでつか？ 笑', bond:[4,5] },
+      { e:'happy',    t:'{name}、今日は何しまつ？ お付き合いしまつよ♪', bond:[4,5] },
       // Lv6以降: 呼び方を自分で決められる。距離はさらに近づく
-      { e:'happy',    t:'{name}、呼び方を自分で決められるようになるよ♪♪', bond:6 },
+      { e:'happy',    t:'{name}、呼び方を自分で決められるようになりまつよ♪♪', bond:6 },
       { e:'wink',     t:'{name}とは、もう気を使わずに話せまつね。', bond:7 },
-      { e:'excited',  t:'{name}となら、どんな難易度でも越えられそう♪♪', bond:9 },
-      { e:'happy',    t:'{name}が来ると、なんだか安心する (´ー`*)ウンウン', bond:11 },
+      { e:'excited',  t:'{name}となら、どんな難易度でも越えられそうでつ♪♪', bond:9 },
+      { e:'happy',    t:'{name}が来ると、なんだか安心しまつ (´ー`*)ウンウン', bond:11 },
       { e:'normal',   t:'{name}、私はずっとここにいまつからね。', bond:13, w:0.5 },
-      { e:'excited',  t:'{name}とは、もう阿吽の呼吸だね (・∀・)ノ', bond:15 },
+      { e:'excited',  t:'{name}とは、もう阿吽の呼吸でつね (・∀・)ノ', bond:15 },
       { e:'happy',    t:'{name}とここまで来られて、私は幸せでつ♪♪', bond:18, w:0.5 },
-      { e:'excited',  t:'{name}とは永遠の相棒。これからもよろしくね♪♪', bond:20 },
+      { e:'excited',  t:'{name}とは永遠の相棒でつ。これからもよろしくでつ♪♪', bond:20 },
     ],
     // ---- バトルメニュー ----
     battleChallenge: [
@@ -4260,7 +4260,7 @@ addAssistantLinePack({
     ],
     // ---- ランの準備・進行 ----
     pickHero: [
-      { e:'normal',   t:'最初の1体はとても大事。勇者特性を見て決めよ。' },
+      { e:'normal',   t:'最初の1体はとても大事。勇者特性を見て決めましょ。' },
       { e:'happy',    t:'今日はどのモンスターでいく？ 私も楽しみ ٩(´ᵕ`)۶ワクワク' },
       { e:'wink',     t:'固有技も見ておくと、戦い方がガラッと変わりまつよ。' },
       { e:'excited',  t:'育ってるモンスターで挑むと、けっこう気持ちいい♪♪' },
@@ -4359,7 +4359,7 @@ addAssistantLinePack({
     // ---- M/B管理 ----
     mbManagement: [
       { e:'normal',   t:'編成もベースモンもマスモンも、ここから見られまつ。' },
-      { e:'wink',     t:'解放しただけでは出てこないから、編成に入れよ。' },
+      { e:'wink',     t:'解放しただけでは出てこないから、編成に入れましょ。' },
       { e:'happy',    t:'最後に「決定」を押すのだけ、お忘れなく♪' },
       { e:'normal',   t:'アシストカードの編成も、ここからでつ。' },
       { e:'excited',  t:'編成を整えると、戦いがぐっとラクになるよ♪♪' },
@@ -4374,7 +4374,7 @@ addAssistantLinePack({
     ],
     monsterList: [
       { e:'normal',   t:'ベースモンは種類の基本、マスモンは育てた個体でつ。' },
-      { e:'happy',    t:'見たい方を選んでみよ♪' },
+      { e:'happy',    t:'見たい方を選んでみましょ♪' },
       { e:'wink',     t:'気になるモンスターは詳細を開いてみて。特性が面白いよ。' },
       { e:'normal',   t:'間合い適性も、ここから確認できまつ。' },
       { e:'excited',  t:'集めたモンスターが並ぶと、なんだか嬉しくなるよね♪♪' },
@@ -4479,7 +4479,7 @@ addAssistantLinePack({
     ],
     giftEmpty: [
       { e:'normal',   t:'いまは届いてるギフト、ないみたい。' },
-      { e:'happy',    t:'また明日、覗いてみよ♪♪' },
+      { e:'happy',    t:'明日もまた、見に来てくだちゃいね♪♪' },
       { e:'wink',     t:'ミッションを達成すると、ここに届きまつよ。' },
       { e:'troubled', t:'空っぽかー…。少し寂しいでつ (>人<;)' },
       { e:'normal',   t:'ログインを続けると、順番にもらえまつ。' },
@@ -4515,7 +4515,7 @@ addAssistantLinePack({
       { e:'excited',  t:'ヘルプも、ここから開けまつよ。' },
     ],
     helpTop: [
-      { e:'normal',   t:'ヘルプでつ。気になるカテゴリから開いてみよ。' },
+      { e:'normal',   t:'ヘルプでつ。気になるカテゴリから開いてみましょ。' },
       { e:'wink',     t:'私の吹き出しをタップすると、詳しい説明が出るよ♪' },
       { e:'happy',    t:'分からないことがあったら、まずはここ (・∀・)ノ' },
       { e:'normal',   t:'カテゴリ → 項目 → 説明の、3段階になってまつ。' },
@@ -4555,14 +4555,14 @@ addAssistantLinePack({
     // ---- 種族チャレンジの選択画面(種族→勇者→供モン→確認) ----
     speciesChallenge: {
       species: [
-        { e:'normal',   t:'まずは挑む種族を決めよ。育ててるモンスターがいる種族が安心でつ。' },
+        { e:'normal',   t:'まずは挑む種族を決めましょ。育ててるモンスターがいる種族が安心でつ。' },
         { e:'happy',    t:'種族ごとに難易度の解放は別々。得意な種族からでも大丈夫♪' },
         { e:'normal',   t:'モンスターが何種類いるかで、連れていける供モンの数も変わるの。' },
         { e:'wink',     t:'迷ったら、いちばん育ってるモンスターのいる種族からどうぞ♪♪' },
         { e:'happy',    t:'あとから別の種族へ挑んでも、こちらの記録は消えませんよ。' },
       ],
       hero: [
-        { e:'normal',   t:'勇者モンを決めよ。この子が最後まで戦い抜きまつ。' },
+        { e:'normal',   t:'勇者モンを決めましょ。この子が最後まで戦い抜きまつ。' },
         { e:'happy',    t:'勇者モンにしたモンスターが、いちばん絆経験値をもらえるよ♪' },
         { e:'normal',   t:'いちばん育ってるモンスターを勇者モンにするのが安全でつ。' },
         { e:'wink',     t:'勇者モンにした種は、供モンには選べなくなりまつ。' },
@@ -4585,24 +4585,24 @@ addAssistantLinePack({
     },
     home: {
       firstRun: [
-        { e:'excited',  t:'いよいよ冒険のはじまり。まずはバトルへ行ってみよ♪♪' },
+        { e:'excited',  t:'いよいよ冒険のはじまり。まずはバトルへ行ってみましょ♪♪' },
         { e:'happy',    t:'最初は難易度Beginnerで、じゅうぶんでつよ。' },
         { e:'wink',     t:'1回遊ぶとマスモンを登録できまつ。そこからが本番ですね。' },
         { e:'normal',   t:'迷ったらバトルへ。やってみるのが一番わかるよ。' },
         { e:'happy',    t:'私がついてまつから、安心して行ってらっしゃい♪♪' },
       ],
       bondUp: [
-        { e:'happy',    t:'{name}、なんだか前より話しやすくなったね♪♪' },
+        { e:'happy',    t:'{name}、なんだか前より話しやすくなりまちたね♪♪' },
         { e:'excited',  t:'{name}、これからもよろしくお願いしまつ！' },
         { e:'wink',     t:'{name}、たくさん遊んでくれてありがと ٩(´ᵕ`)۶' },
-        { e:'happy',    t:'{name}…うん、この呼び方がしっくりくる♪', bond:4 },
+        { e:'happy',    t:'{name}…うん、この呼び方がしっくりきまつ♪', bond:4 },
         { e:'normal',   t:'{name}、私はちゃんと見てまつからね。' },
       ],
     },
     resultWin: {
       newRecord: [
         { e:'excited',  t:'自己ベスト更新、おめでとう♪♪ ٩(´ᵕ`)۶' },
-        { e:'excited',  t:'記録更新でつ！ ランキングも見てみよ。' },
+        { e:'excited',  t:'記録更新でつ！ ランキングも見てみましょ。' },
         { e:'happy',    t:'新記録だね。この編成、当たり ( ˘ω˘)9グッ!' },
         { e:'surprise', t:'すごい…！ 次はどこまで伸びるんだろ。' },
         { e:'happy',    t:'ベスト更新、私も嬉しい♪♪' },
@@ -4627,7 +4627,7 @@ addAssistantLinePack({
         { e:'troubled', t:'はじめての負けだね。でも大丈夫、みんな通る道でつ。' },
         { e:'happy',    t:'負けても経験値は入るよ。ここからが本番♪♪' },
         { e:'crying',   t:'悔しいよね…。でも、けっこう惜しかったと思う (>人<;)' },
-        { e:'normal',   t:'次はどこを直す？ 一緒に考えよ。' },
+        { e:'normal',   t:'次はどこを直しまつ？ 一緒に考えましょ。' },
         { e:'wink',     t:'一回負けたくらいで終わらないよね。リベンジ♪' },
       ],
     },
@@ -5683,7 +5683,7 @@ addAssistantLinePack({
       { e:'normal',   t:'曲えらんで、難易度えらんで、決定。それだけだよ' },
       { e:'wink',     t:'{name}、どれにする？ 迷ったら聴きながら決めればいいわ' },
       { e:'normal',   t:'難しいと思ったら、オプションでノーツ速度いじっていいからな。恥ずかしいことちゃう' },
-      { e:'happy',    t:'おでは作るほうが専門だけど、叩くのも普通に楽しいわ' },
+      { e:'happy',    t:'おでは作るほうが専門だけど、叩くのも普通に楽しいぞ' },
     ],
     rhythmWeeklyEvent: [
       { e:'happy',    t:'イベントだな。対象の曲で、その期間に出した点だけで競うんだよ' },
@@ -5751,7 +5751,7 @@ addAssistantLinePack({
     ],
     monsterList: [
       { e:'normal',   t:'ベースモンが種類の基本、マスモンが育てた個体な' },
-      { e:'happy',    t:'{name}、集まってくると眺めるだけで楽しいわ' },
+      { e:'happy',    t:'{name}、集まってくると眺めるだけで楽しいぞ' },
       { e:'wink',     t:'血統を見ると、伸びる方向が分かるんだよ' },
       { e:'normal',   t:'並べ替えると探しやすいで' },
       { e:'happy',    t:'おでもコレクション癖あるからな。分かるわ' },
@@ -5781,7 +5781,7 @@ addAssistantLinePack({
     monsterDex: [
       { e:'happy',    t:'図鑑だな。血統まで全部載ってるで' },
       { e:'normal',   t:'{name}、埋まってくると嬉しいもんだろ' },
-      { e:'wink',     t:'見たことないモンスターを探すのも楽しいわ' },
+      { e:'wink',     t:'見たことないモンスターを探すのも楽しいぞ' },
       { e:'normal',   t:'血統をたどると、育て方の見当がつくで' },
       { e:'happy',    t:'おでもこういうの全部埋めたくなるわ' },
     ],
@@ -5983,7 +5983,7 @@ addAssistantLinePack({
   lines: {
     friends: [
       { e:'happy',   t:'フレンドコードを伝えあうと、フレンドとつながれるよ♪' },
-      { e:'normal',  t:'「追加」のタブに、あなたのコードがあるよ。相手に教えてあげて〜' },
+      { e:'normal',  t:'「追加」のタブに、{name}のコードがあるよ。相手に教えてあげて〜' },
       { e:'wink',    t:'申請が来たら、「申請」のタブで承認してね。バッジ付いてるからすぐわかるよ' },
       { e:'excited', t:'フレンドになると、プロフィール見せ合えるんだよ！ いいぢゃん✨' },
       { e:'happy',   t:'みんなで対戦の部屋にも、フレンド誘えるよ。一緒に遊ぼ«٩(*´ ꒳ `*)۶»ﾜｸﾜｸ' },
@@ -6947,12 +6947,12 @@ addAssistantLinePack({
     ],
     eternalDifficulty: [
       { e:'normal', t:'ヘルヘイムのさらに先でつ。敵はシールドをまとって出てきまつ。' },
-      { e:'troubled', t:'シールドを削ったぶんは距離強化になりませんでつ。攻撃は丈夫さを貫いてきまつ。' },
+      { e:'troubled', t:'シールドを削ったぶんは距離強化になりません。攻撃は丈夫さを貫いてきまつ。' },
       { e:'happy', t:'きたえ抜いてから挑めば大丈夫でつよ。' },
     ],
     infernoDifficulty: [
       { e:'normal', t:'エターナルのさらに先でつ。ボスはシールドを何枚もまとってきまつ。' },
-      { e:'troubled', t:'割るたびにボスが強くなりまつ。連撃はガード2枚で受けてくだしゃい。' },
+      { e:'troubled', t:'割るたびにボスが強くなりまつ。連撃はガード2枚で受けてくだちゃい。' },
       { e:'happy', t:'きたえ抜いてから挑めば大丈夫でつよ。' },
     ],
     erebusDifficulty: [
@@ -7273,7 +7273,7 @@ addAssistantLinePack({
     ],
     dailyMasuAdvice: [
       { e:'normal',   t:'慣れてきたね。マスモンを早く増やす近道、教えとく！' },
-      { e:'normal',   t:'クイックのBeginnerでWAVE2まで行って、そこで「あきらめる」を押すの！' },
+      { e:'normal',   t:'クイックのBeginnerでWAVE2まで行って、そこで「あきらめる」を押して！' },
       { e:'wink',     t:'WAVE2まで行くのが条件ね。そこだけ間違えないで笑' },
       { e:'happy',    t:'{name}、時間ない日はこれでいいよ。効率も立派な作戦だし！' },
       { e:'normal',   t:'勇者モンにしたモンスターしか登録できないから、そこは見といて！' },
@@ -7948,7 +7948,7 @@ addAssistantLinePack({
     ],
     rhythmSixLaneIntro: [
       { e:'happy',    t:'モンビーが6レーンになったよ。全曲の譜面も新しくなった！' },
-      { e:'normal',   t:'MASTERには横フリックが出るよ。オレンジの《《《は左、黄緑の》》》は右へ払うの！' },
+      { e:'normal',   t:'MASTERには横フリックが出るよ。オレンジの《《《は左、黄緑の》》》は右へ払って！' },
       { e:'normal',   t:'横フリックは上に払っても取れないから、矢印の向きをよく見て！' },
       { e:'wink',     t:'{name}、スライドもなめらかに曲がるようになったよ。遊んでみて笑' },
       { e:'normal',   t:'道のまんなかで左右3本ずつに分かれてる。境目を目印にして！' },
@@ -8983,7 +8983,7 @@ addAssistantLinePack({
       { e:'excited',  t:'MFバトルカードですねー！ 自分、これ大好きなんですよ笑' },
       { e:'happy',    t:'勝つとビートPがたまります。パックはマーケットで買えますね' },
       { e:'normal',   t:'デッキは「デッキ編成」で組みかえましょう。ガッツの安い技を混ぜると回りますよ' },
-      { e:'wink',     t:'自分はニャーのデッキ派です。この相性の話になると、長くなりますよ笑' },
+      { e:'wink',     t:'推しはハムですけど、デッキはニャー派です。相性の話になると、長くなりますよ笑' },
       { e:'normal',   t:'ルールが不安なら「ルール」から練習試合ができます' },
       { e:'excited', t:'カードっすね！ 今日のデッキ、ちょっと自信あるっす笑', bond:[9,15] },
       { e:'wink', t:'そうだ、ニャーのデッキ、また組み直したんだった。{name}、見てください👀', bond:16 },
@@ -9524,11 +9524,11 @@ addAssistantLinePack({
 addAssistantLinePack({ id: 'marketShopsKiki', assistantId: 'kiki', label: 'マーケットの売り場ごとのひとこと(kiki)', lines: {}, conditions: { market: {
   shopExchange: [
     { e:'normal',  t:'虹のプシュケーと勇者の証は、ここで交換できまつよ。' },
-    { e:'happy',   t:'持ってる素材の数は、上に出てるでつ。' },
+    { e:'happy',   t:'持ってる素材の数は、上に出てまつ。' },
   ],
   shopEvent: [
     { e:'excited', t:'ビートPは、モンヒロビートやバトルカードで貯まりまつよ。' },
-    { e:'happy',   t:'ここはイベントがないときも交換できるでつ♪' },
+    { e:'happy',   t:'ここはイベントがないときも交換できまつ♪' },
   ],
 } } });
 addAssistantLinePack({ id: 'marketShopsDra', assistantId: 'dra', label: 'マーケットの売り場ごとのひとこと(dra)', lines: {}, conditions: { market: {
@@ -11577,7 +11577,7 @@ const ASSISTANT_HALLOWEEN_NIGHT_1 = [
   // SCENE 3 5倍
   { who:'momosuke', e:'excited',  t:'それにね、ハロウィンのあいだは特別なの！ モンビーで貯まるビートPが、いつもの5倍！' },
   { who:'mua',      e:'surprise', t:'5倍！？ まぢで！？' },
-  { who:'kiki',     e:'excited',  t:'さらに、クイックの∞周回を回しながらモンヒロビートを演奏すると、入る周回数も5倍になるでつ！' },
+  { who:'kiki',     e:'excited',  t:'さらに、クイックの∞周回を回しながらモンヒロビートを演奏すると、入る周回数も5倍になりまつ！' },
   { who:'mua',      e:'excited',  t:'いつもの2倍が5倍かぁ。これは遊ばないと損ぢゃん！' },
   // SCENE 4 ドラの登場
   { who:'dra',      e:'excited',  t:'おーい！ 遅くなった、遅くなった！' },
@@ -12931,7 +12931,7 @@ const PANDORA_WINGS_EP6 = [
   { bg:'forest_morning', who:'momosuke', e:'troubled', t:'……鎖、きのうより増えてる' },
   { who:'mua',      e:'troubled', t:'パンドラ、聞こえる？ ……ごはん、置いとくね' },
   { who:'dra',      e:'angry',    fxText:'返事はない', t:'おでが力いっぱい引っぱれば、鎖くらい……' },
-  { who:'kiki',     e:'surprise', t:'ドラさん、待ってくだしゃい。……この鎖、ふつうの鎖じゃないでつ。' },
+  { who:'kiki',     e:'surprise', t:'ドラさん、待ってくだちゃい。……この鎖、ふつうの鎖じゃないでつ。' },
   { who:'kiki',     e:'normal',   t:'古い言い伝えで、読んだことがありまつ。自分で自分を閉じこめた箱の鍵は、外からは決して開かない……って。' },
   { who:'dra',      e:'troubled', t:'……外からは、開かない' },
   { who:'mua',      e:'troubled', t:'じゃあ、どうすればいいの……？ このまま、ずっと……？' },
@@ -13035,7 +13035,7 @@ const PANDORA_WINGS_EP8 = [
   { who:'pandora',  e:'normal',   monsters:[{ id:'Pandora', pose:'front' }], fx:'rankup', fxText:'ふたつの翼が、ひとつの空へ', t:'……' },
   // ---- 広場・閉幕 ----
   { bg:'monhero_plaza', who:'mua',      e:'happy',    stage:'none', monsters:[], t:'{name}、イベント「鍵の向こう側へ」、おつかれさま！ 最後まで一緒にいてくれて、ありがと〜！' },
-  { who:'kiki',     e:'happy',    t:'ランキングの報酬と参加報酬は、ギフトに届きまつ。受け取り忘れのないように、確かめてくだしゃいね (´ー`*)' },
+  { who:'kiki',     e:'happy',    t:'ランキングの報酬と参加報酬は、ギフトに届きまつ。受け取り忘れのないように、確かめてくだちゃいね (´ー`*)' },
   { who:'momosuke', e:'happy',    t:'お話は、プロフィールの「イベント回想」からいつでも見返せるよ！ パンドラちゃんに会いたくなったら、いつでも！' },
   { who:'dra',      e:'happy',    t:'またな、{name}。次の曲でも、いっしょに叩こう' },
   { who:'erubin',   e:'happy',    t:'{name}、おつかれさま。来てすぐに、こんなあったかいお話に立ち会えて嬉しかったな☺️' },
@@ -13311,7 +13311,7 @@ const KIKI_TWINTAIL_STORY = [
   { who:'momosuke', e:'excited',  t:'やった〜！ ももが買って、ききちゃんに着せてあげる〜♡' },
   { who:'kiki',     e:'troubled', outfit:'twintail', t:'わ、私は着せ替え人形じゃないでつよ……でも、ありがとうでつ' },
   { who:'sorashido', e:'happy',   t:'おそろいのリボン、いいですね笑 気分が変わると、曲作りもはかどりそうです' },
-  { who:'kiki',     e:'happy',    outfit:'twintail', t:'買ってくれたら、プロフィールの「着替え」から着替えられまつ。{name}、よかったらおそろいにしてくだたいね♪' },
+  { who:'kiki',     e:'happy',    outfit:'twintail', t:'買ってくれたら、プロフィールの「着替え」から着替えられまつ。{name}、よかったらおそろいにしてくだちゃいね♪' },
 ];
 const KIKI_TWINTAIL_STORY_CALLS = { mua: 'ひめちん', kiki: 'みゅあちん／ももさん／きゅうこさん／ドラさん', momosuke: 'ききちゃん', dra: 'きき', atsu: 'きき', kyuko: 'ききさん', sorashido: 'ききさん', erubin: 'ききさん' };
 // ---------- あつとみゅあの歌のお話「同じ空の先へ ～Beyond the Same Sky～」(2026-11-22 社長 r1119-076・社長が全文を読んで OK) ----------
@@ -13555,8 +13555,8 @@ const RHYTHM_DUNGEON_STORY_1 = [
   { bg:'dark_void', who:'atsu', e:'happy', fxText:'4人は、曲の鳴るはしごを降りていった', holdMs:2500, t:'行ってきまーす笑' },
 ];
 const RHYTHM_DUNGEON_STORY_2 = [
-  { bg:'dark_void', who:'mua', e:'excited', bgm:'melo_make_room', fxText:'はしごの底に、広い部屋があった。曲は、さっきより少し大きい', holdMs:2500, t:'着いたぢゃん！ 5階ぶん降りたら、こんな広い部屋に出るなんて！' },
-  { who:'momosuke', e:'surprise', t:'ドアがないんだけど。どこから入ってきたの、わたしたち w' },
+  { bg:'dark_void', who:'mua', e:'excited', bgm:'melo_make_room', fxText:'はしごの底に、広い部屋があった。曲は、さっきより少し大きい', holdMs:2500, t:'着いたー！ 5階ぶん降りたら、こんな広い部屋に出るなんて！' },
+  { who:'momosuke', e:'surprise', t:'ドアがないんだけど。どこから入ってきたの、ももたち w' },
   { who:'atsu', e:'normal', t:'曲だけが、ずっと鳴ってるんだよね笑 スピーカーも見えないのに笑' },
   { who:'kiki', e:'surprise', fxText:'ききが、床にしゃがみこんでいる', holdMs:2000, t:'……みなさん、これを見てほしいでつ。床に、小さい四角の跡がありまつ' },
   { who:'mua', e:'normal', t:'あ、ほんとだ。緑っぽい跡……だれかの足あと？' },
@@ -13576,18 +13576,18 @@ const RHYTHM_DUNGEON_STORY_3 = [
   { who:'kiki', e:'troubled', t:'次は上級でつ。足あとは、もっと奥へ続いていまつ' },
 ];
 const RHYTHM_DUNGEON_STORY_4 = [
-  { bg:'dark_void', who:'mua', e:'normal', bgm:'melo_make_room', fxText:'暗がりの奥は、曲に合わせて、ほのかに脈を打っている', holdMs:2500, t:'……ここ、まぢで空気が変わったぢゃん' },
+  { bg:'dark_void', who:'mua', e:'normal', bgm:'melo_make_room', fxText:'暗がりの奥は、曲に合わせて、ほのかに脈を打っている', holdMs:2500, t:'……ここ、まぢで空気変わったんだけど' },
   { who:'momosuke', e:'surprise', fxText:'ももが、暗がりを指さした', holdMs:1500, t:'ちょ、今の！ あそこ、なにか動いた！' },
   { who:'kiki', e:'surprise', fxText:'暗がりの奥を、緑色の四角い影が、ちらりと横切った', holdMs:2500, t:'……いまのは、四角い影でつ！ 頭のところに、双葉みたいなものも見えまちた' },
   { who:'atsu', e:'surprise', t:'ちっちゃかったよね笑 迷子の子どもみたいな笑' },
-  { who:'mua', e:'excited', t:'待って！ 逃げなくていいぢゃん！ あたしたち、遊びに来ただけだよー！' },
+  { who:'mua', e:'excited', t:'待って！ 逃げなくていいってば！ あたしたち、遊びに来ただけだよー！' },
   { who:'momosuke', e:'wink', t:'……っていうか、あの形。メロンパンみたいじゃなかった？ w' },
   { who:'atsu', e:'happy', t:'たしかに笑 いい匂いしそう笑' },
   { who:'kiki', e:'normal', t:'影は、いちばん下のほうへ降りていきまちた。きっとそこに、曲の鳴る場所があるでつ' },
   { who:'mua', e:'excited', t:'最後の段だよ、{name}！ あの影に、会いに行こ！' },
 ];
 const RHYTHM_DUNGEON_STORY_5 = [
-  { bg:'dark_void', who:'mua', e:'surprise', bgm:'melo_make_room', fxText:'穴の底の、いちばん深い部屋。曲が、部屋じゅうを満たしている', holdMs:3000, t:'……ここぢゃん。曲の、まんなか' },
+  { bg:'dark_void', who:'mua', e:'surprise', bgm:'melo_make_room', fxText:'穴の底の、いちばん深い部屋。曲が、部屋じゅうを満たしている', holdMs:3000, t:'……ここだ。曲の、まんなか' },
   { who:'kiki', e:'surprise', fxText:'部屋のまんなかに、緑の四角い子が、ちょこんと座っている。頭の双葉が小さく揺れる', holdMs:3000, t:'あっ……！ あの影の子でつ！' },
   { who:'momosuke', e:'surprise', t:'メロぱんまんだ！！ ……ほんとにいた！' },
   { who:'atsu', e:'normal', t:'ずっと、ここで鳴らしてたんだ笑 ひとりで笑' },
@@ -13599,7 +13599,7 @@ const RHYTHM_DUNGEON_STORY_5 = [
   { who:'kiki', e:'happy', t:'「ここにいていいよ」……。やっぱり、そういう曲でつね' },
   { who:'momosuke', e:'normal', fxText:'ふと見ると、部屋の奥に、さらに下へのはしごがある', holdMs:2500, t:'ねえ、あのはしご……まだ下があるじゃん w' },
   { who:'atsu', e:'wink', t:'終わりのない回廊笑 ここは、{name}が来たいだけ潜っていいんだって笑' },
-  { who:'mua', e:'excited', t:'曲が鳴ってるかぎり、いつでも来ていいぢゃん！ ……ね、{name}！' },
+  { who:'mua', e:'excited', t:'曲が鳴ってるかぎり、いつでもおいで！ ……ね、{name}！' },
 ];
 const RHYTHM_DUNGEON_STORY_CALLS = { mua: 'きき／もも／あつ', kiki: 'みゅあちん／ももさん／あつさん', momosuke: 'みゅあねぇ／ききちゃん／あつ', atsu: 'みゅあ／もも／きき' };
 // ---- クリスマスのイベント「聖夜の名探偵」序章 ～届いたゲーム～(2026-11-27 13:00 から・台帳 r1126-012/013・r1126-022 追記7 で書き直し) ----
@@ -13988,7 +13988,7 @@ const RAID_XMAS_ENDING_CLEARED = [
 // レイド 終章B ～おそくなったサンタ～ (期間終了後・倒せなかった)
 const RAID_XMAS_ENDING_NOTCLEARED = [
   { bg:'xmas_hall_night@storm', band:true, fxText:'24日の夜。黒いサンタは、吹雪の向こうへ逃げたまま' },
-  { who:'kiki', e:'troubled', t:'……サンタさん、戻ってきませんでつね' },
+  { who:'kiki', e:'troubled', t:'……サンタさん、戻ってきませんね' },
   { who:'dra', e:'troubled', t:'プレゼントも、袋の中のままだな……。腹は減ってないけど、なんか、寂しいな' },
   { who:'kuroba', t:'(胸ポケットに手をやり、何もないのに気づいて)……ふん。時計がないと、時間が長い' },
   { who:'mua', e:'normal', t:'でもさ、届くかもしれないぢゃん。歌おうよ、みんなで。サンタさんの曲' },
@@ -15646,7 +15646,7 @@ const BEAT_QUEST_STORY_CH4 = Object.freeze({
       ],
       boss: [
         { band:true, bg:"<belcanto_gallery・仮>", fxText:"隊長が回廊の歯止めを踏む。見えていた夕日が、ほんの少しだけ登った。", holdMs:2500 },
-        { who:"kiki", e:"normal", t:"そのままでは、今日は終わりまてん。止めましょう。" },
+        { who:"kiki", e:"normal", t:"そのままでは、今日は終わりません。止めましょう。" },
         { who:"momosuke", e:"troubled", t:"一人ずつ返してけばいいよ。まとめて渡さなくても。" },
         { who:"kiki", e:"normal", t:"押さえの手を外してもらいましょう。{name}さん、お願いします。" },
       ],
@@ -16853,7 +16853,7 @@ const BEAT_QUEST_STORY_CH7 = Object.freeze({
         { band:true, bg:"<thunder_summit・仮>", fxText:"青い毛を逆立てたライガーが、雷で歌を天へ打ち上げる。", holdMs:2500 },
         { who:"npc_liger", e:"normal", t:"黒い楽団、四天王の一人目。我こそは、空の戸を開く稲妻の、いやその前に、位から順に……" },
         { band:true, fxText:"名乗りの途中で雷が落ちた。ライガーの足もとの石が、一段低くなる。", holdMs:2500 },
-        { who:"kiki", e:"troubled", t:"足を置き直しましょう。次、同じ所が光ったら一段下がってくだたい。" },
+        { who:"kiki", e:"troubled", t:"足を置き直しましょう。次、同じ所が光ったら一段下がってくだちゃい。" },
         { who:"mua", e:"normal", t:"……終わるまで待つ方が危ないぢゃん。" },
         { who:"takt", e:"normal", t:"どうぞ、次の雷が来る前に。" },
         { who:"mua", e:"normal", t:"{name}、あの前足が同時に動いたら、一緒に離れよ。" },
@@ -16943,7 +16943,7 @@ const BEAT_QUEST_STORY_CH8 = Object.freeze({
       ],
       boss: [
         { band:true, bg:"<clock_bridge・仮>", fxText:"はぐれ歯車が橋の下で流れを取り合う。掛かった足を離せば橋は揺れない。", holdMs:2500 },
-        { who:"kiki", e:"normal", t:"光っている方ではなく、止まった時の隙を見てくだたい。" },
+        { who:"kiki", e:"normal", t:"光っている方ではなく、止まった時の隙を見てくだちゃい。" },
         { who:"takt", e:"normal", t:"止まった時だけ下を照らします。橋の上まで光ったら、もう一度待ってください。" },
       ],
       end: [
@@ -17111,7 +17111,7 @@ const BEAT_QUEST_STORY_CH8 = Object.freeze({
       ],
       side: [
         { band:true, fxText:"宿の道順に「困ったらここへ戻る」と一行。ききが字の小さい紙を卓の灯りの近くへ移す。", holdMs:2500 },
-        { who:"kiki", e:"normal", t:"字が読めない暗さなら、この卓まで先に戻ってくだたい。" },
+        { who:"kiki", e:"normal", t:"字が読めない暗さなら、この卓まで先に戻ってくだちゃい。" },
         { who:"mua", e:"happy", t:"照らすと、丸がいちばん分かりやすいね✨ 矢印が細くても迷わないかも。" },
       ],
       boss: [
@@ -17909,7 +17909,7 @@ const BEAT_QUEST_STORY_CH10 = Object.freeze({
       ],
       boss: [
         { band:true, fxText:"譜面棚を守る鎧が空の額をかばい、階段を塞ぐ。", holdMs:2500, bg:"<night_frame・仮>" },
-        { who:"kiki", e:"normal", t:"奪いに来たのではありまてん。後ろの紙を見せてください。" },
+        { who:"kiki", e:"normal", t:"奪いに来たのではありません。後ろの紙を見せてください。" },
         { who:"takt", e:"normal", t:"わたくしが階段を照らします。額に向かう光ではありません。" },
       ],
       end: [
@@ -17932,7 +17932,7 @@ const BEAT_QUEST_STORY_CH10 = Object.freeze({
         { who:"npc_clockkeeper", e:"normal", t:"印があるなら、話した人が分かる所まで進める。" },
         { who:"atsu", e:"normal", t:"じゃあ聞きに行けばいいんだね！　俺たち、印の人に会いたいだけだから！" },
         { who:"npc_clockkeeper", e:"normal", t:"この回廊のどこから来たかが分かれば、帰りも印を探せるよ。" },
-        { who:"kiki", e:"normal", t:"名前の書いてない所まで、勝手に埋める必要はありまてん。" },
+        { who:"kiki", e:"normal", t:"名前の書いてない所まで、勝手に埋める必要はありません。" },
       ],
       map: [
         { who:"takt", e:"normal", floor:"8階", t:"回廊の上、団長の印のある台へ。" },
@@ -18082,7 +18082,7 @@ const BEAT_QUEST_STORY_CH11 = Object.freeze({
       ],
       end: [
         { band:true, fxText:"外梯子が開く。先には音を一つずつ教わる楽団員。全員が手を上げたまま、始まる合図を待っていた。", holdMs:2500, bg:"<tower_ladder・仮>", frame:"game", frameLabel:"ビートクエスト" },
-        { who:"kiki", e:"troubled", t:"一人も、合図を出す人がいまてん。" },
+        { who:"kiki", e:"troubled", t:"一人も、合図を出す人がいません。" },
         { who:"atsu", e:"happy", t:"じゃあ「宿」の看板、いちばん上からも見えるとこにつけようよ！" },
         { who:"mua", e:"happy", t:"ほんとだ。上がってから振り返ると、帰れるって分かるね♪" },
       ],
@@ -18434,7 +18434,7 @@ const BEAT_QUEST_STORY_CH12 = Object.freeze({
       start: [
         { band:true, fxText:"階段の最後で、ギガロンの背が小さく揺れた。先に渡った者が両手で手すりを支え、続く者を待つ。", holdMs:2500, bg:"<sky_stair・仮>" },
         { who:"erubin", e:"normal", t:"無理して次の段へ足を出さないで。ちゃんと立てるところ、最初に見ようね。" },
-        { who:"kiki", e:"troubled", t:"雲の向こうは見えまてん。まだ、前の人に続かないでください。" },
+        { who:"kiki", e:"troubled", t:"雲の向こうは見えません。まだ、前の人に続かないでください。" },
         { who:"erubin", e:"normal", t:"うん。最後の人が見えたら知らせるね。" },
         { who:"mua", e:"happy", t:"ありがと♪ 戻るときも、ここからね。" },
         { who:"mua", e:"happy", t:"上まで来て、帰りのほうから考えるの、あたしたちらしいぢゃん♪" },
@@ -18670,7 +18670,7 @@ const BEAT_QUEST_STORY_CH12 = Object.freeze({
         { band:true, fxText:"ライガーが灯へ火花を通し、デュラハンは袖の幕を返す。ヒノトリの羽根に明かりが戻り、ギガロンは階段を支えたまま片手を上げた。", holdMs:2500 },
         { who:"npc_minion_boss", e:"troubled", t:"みんな、戦いに来たのではないのですか？" },
         { who:"npc_minion_boss", e:"troubled", t:"とどめを刺さずに、通してほしいと言うんですか。" },
-        { who:"kiki", e:"normal", t:"みんなは戦いには出まてん。返事と、通る道を作りに来たんでつ。" },
+        { who:"kiki", e:"normal", t:"みんなは戦いには出ません。返事と、通る道を作りに来たんでつ。" },
         { who:"takt", e:"normal", t:"はい。先にそれぞれの持ち場へ声を届けます。" },
         { who:"kiki", e:"normal", t:"支えている人が動けるように、こっちで少し空けまつ。" },
         { who:"mua", e:"happy", t:"道が狭かったら言って。あたしたち、ちゃんと待てるよ♪" },
@@ -19690,10 +19690,10 @@ const ASSISTANT_BATTLE_TUTORIAL_GUIDE = [
 // 助手ごとの案内。offer / declined の役割は変えず、言い回しだけ差し替える
 const ASSISTANT_BATTLE_TUTORIAL_GUIDE_SETS = {
   kiki: [
-    { e:'excited', t:'バトルチュートリアルが新しく追加されまつた♪', title:'新しいれんしゅうがありまつ' },
+    { e:'excited', t:'バトルチュートリアルが新しく追加されまちた♪', title:'新しいれんしゅうがありまつ' },
     { e:'normal', t:'Monster Heroのバトルは少し特殊なので、先にやっておくと分かりやすいと思いまつ。', title:'動かして覚えましょ' },
     { e:'wink', t:'今から一緒に、やってみまつか？', title:'どうしまつか？', offer:'battleGuide' },
-    { e:'happy', t:'わかりまつた♪ あとからでも「設定 → ヘルプ」からいつでも見られまつから、迷ったら覗いてみて。', title:'いつでも待ってまつ', declined:true },
+    { e:'happy', t:'わかりまちた♪ あとからでも「設定 → ヘルプ」からいつでも見られまつから、迷ったら覗いてみて。', title:'いつでも待ってまつ', declined:true },
   ],
   momosuke: [
     { e:'excited', t:'ねえねえ、バトルチュートリアルってのが増えたんだって♪', title:'新しいれんしゅう、あるよ' },
@@ -20228,7 +20228,7 @@ const ASSISTANT_XMAS_HOME_LINES = Object.freeze({
     { e:'happy', t:"じゃーん、サンタのあたし！ ぽんぽんの帽子、かわいくない？ｗ", outfit:'santa' },
   ],
   kiki: [
-    { e:'happy', t:"クリスマスイベント、始まりまつたね♪♪ 雪山のペンションでクリスマス会でつ。" },
+    { e:'happy', t:"クリスマスイベント、始まりまちたね♪♪ 雪山のペンションでクリスマス会でつ。" },
     { e:'normal', t:"事件簿は、もう全部読めまつ。エンドがたくさんあるので、自分のペースでどうぞ (・∀・)" },
     { e:'troubled', t:"黒いサンタ……ちょっと怖いでつけど、みんなで挑めば大丈夫でつ。" },
     { e:'happy', t:"新曲の「Dear Santa」は速いでつよ。指をあたためてから挑みまつ♪" },
@@ -21910,7 +21910,7 @@ const ASSISTANT_PEER_TALKS = Object.freeze([
   ] },
   { id:'dra-erubin-w-clear', pair:['dra', 'erubin'], lv:1, scene:'any', when:'clear', lines:[
     { who:'erubin', e:'happy', t:'{c}、{name}、クリアしたんだって' },
-    { who:'dra', e:'excited', t:'{c}、おでもうれしいわ、えへへ' },
+    { who:'dra', e:'excited', t:'{c}、おでもうれしいぞ、えへへ' },
   ] },
   { id:'kyuko-sorashido-w-clear', pair:['kyuko', 'sorashido'], lv:1, scene:'any', when:'clear', lines:[
     { who:'sorashido', e:'excited', t:'{c}、クリアおめでとうの表、作りましょうか！' },
@@ -23737,7 +23737,7 @@ const ASSISTANT_LIFE_TALKS = Object.freeze([
     { who:'dra', e:'normal', t:'窓をあけたら、いい風が入ってくるな' },
   ] },
   { id:'life-solo-dra-005', kind:'solo', who:'dra', keys:{ place:'home', mood:'happy' }, line:'scene', lines:[
-    { who:'dra', e:'happy', t:'カードの山、きれいに並べなおしたぞ。見てるだけで楽しいわ' },
+    { who:'dra', e:'happy', t:'カードの山、きれいに並べなおしたぞ。見てるだけで楽しいぞ' },
   ] },
   { id:'life-solo-dra-006', kind:'solo', who:'dra', keys:{ place:'home', mood:'happy' }, line:'scene', lines:[
     { who:'dra', e:'normal', t:'グジラの図鑑を読み返してる。やっぱりかっこいいな' },
@@ -26369,7 +26369,7 @@ const ASSISTANT_LIFE_TALKS = Object.freeze([
   ] },
   { id:'life-pair-dra-kyuko-068', kind:'pair', pair:['dra', 'kyuko'], keys:{ doing:'training', lv:'7-10' }, lines:[
     { who:'kyuko', e:'happy', t:'{c}のグジラ、前よりずっとたくましいね' },
-    { who:'dra', e:'happy', t:'{c}に言われると、うれしいわ' },
+    { who:'dra', e:'happy', t:'{c}に言われると、うれしいな' },
     { who:'kyuko', e:'wink', t:'よく寝ると育つ、ってほんとなんだね笑' },
   ] },
   { id:'life-pair-dra-kyuko-069', kind:'pair', pair:['dra', 'kyuko'], keys:{ doing:'cards', lv:'1-3' }, lines:[

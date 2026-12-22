@@ -159,8 +159,8 @@ const MONSUC_SCRIPT_AID_B3 = Object.freeze([
   { id:'ax3.kiki.ep2.b.kiki1', who:'kiki', e:'excited', t:'一本のあとは、体がまだ熱いでつ。その熱のまま、ちからを打ちこみましょ ( ˘ω˘)9グッ!' },
   { id:'ax3.kiki.ep3.a.kiki1', who:'kiki', e:'excited', t:'少しくらい疲れていても、もうためらいません。のせると決めたら、のせまつ' },
   { id:'ax3.kiki.ep3.b.kiki1', who:'kiki', e:'happy', t:'無理はしません。全部のせても、心は静かなままでいられそうでつ♪♪' },
-  { id:'ax3.kiki.end4.kiki1', who:'kiki', e:'happy', t:'あの岩の続き……今度は、ちゃんと割れまつた' },
-  { id:'ax3.kiki.end4.kiki2', who:'kiki', e:'excited', t:'考えるより先に、体が動いてまつた。……一撃、届きまつたね ( ˘ω˘)9グッ!' },
+  { id:'ax3.kiki.end4.kiki1', who:'kiki', e:'happy', t:'あの岩の続き……今度は、ちゃんと割れまちた' },
+  { id:'ax3.kiki.end4.kiki2', who:'kiki', e:'excited', t:'考えるより先に、体が動いてまちた。……一撃、届きまちたね ( ˘ω˘)9グッ!' },
 ]);
 
 if (typeof module !== 'undefined' && module.exports) module.exports = { MONSUC_SCRIPT_AID_B3 };

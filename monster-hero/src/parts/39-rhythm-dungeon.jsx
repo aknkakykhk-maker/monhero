@@ -1277,21 +1277,21 @@ const RHYTHM_DUNGEON_STORY_ENDLESS_BOSS_LINES = Object.freeze([
 // ④ 無限回廊の10階ごとの帯(10・20・30・40・50 は決まった文。60 以降は みゅあ→きき→もも→あつ の順にくり返し、100階ごとは4人そろえる)
 const RHYTHM_DUNGEON_STORY_MILESTONE_LINES = Object.freeze({
   10: { who: 'kiki', t: 'もう10階でつ……。部屋が、あとから増えているようでつ' },
-  20: { who: 'mua', t: '20階！ まぢどこまで続くぢゃん！ ……でも曲、ずっと聞こえる！' },
-  30: { who: 'momosuke', t: '30階だって w 部屋、わたしたちが降りるたびに増えてない？' },
+  20: { who: 'mua', t: '20階！ まぢどこまで続くのこれ！ ……でも曲、ずっと聞こえる！' },
+  30: { who: 'momosuke', t: '30階だって w 部屋、ももたちが降りるたびに増えてない？' },
   40: { who: 'atsu', t: '40階か笑 ここまで来たら、もう住めそうだよね笑' },
   50: { who: 'mua', t: '50階……！ 緑の子も、どこかで聞いててくれてるかな' },
 });
 const RHYTHM_DUNGEON_STORY_MILESTONE_POOL = Object.freeze({
   kiki: Object.freeze(['{f}階でつ……。曲は、ずっとやさしいままでつね', '部屋の数を、数えるのをやめまちた。……でも、曲は数えられまつ', 'ここまで潜ったことを、ちゃんと覚えておきたいでつ']),
-  momosuke: Object.freeze(['{f}階って w もうただの旅じゃん', 'ねえ、緑の子、どこかで聞いてるかな。聞こえてたらうれしいんだけど', '部屋、増えるの早くない？ w わたしたちが追いつけないじゃん']),
+  momosuke: Object.freeze(['{f}階って w もうただの旅じゃん', 'ねえ、緑の子、どこかで聞いてるかな。聞こえてたらうれしいんだけど', '部屋、増えるの早くない？ w ももたちが追いつけないじゃん']),
   atsu: Object.freeze(['{f}階笑 ここまで来たら、もう家だね笑', '曲が鳴ってるかぎり、まだ行けるよね笑', '疲れたら帰ればいいしね笑 でも、あと1階だけ笑']),
   mua: Object.freeze(['{f}階！ まぢすごいぢゃん、あたしたち！', 'どこまで続くか分かんないけど、この曲があれば怖くないぢゃん！', '曲、さっきよりちょっと嬉しそうぢゃん？ 気のせいかな']),
 });
 const RHYTHM_DUNGEON_STORY_MILESTONE_ORDER = Object.freeze(['kiki', 'momosuke', 'atsu', 'mua']); // 60 階から。50 の みゅあ の次は きき
 const RHYTHM_DUNGEON_STORY_HUNDRED = Object.freeze([
   { who: 'kiki', t: '{f}階でつ……。みなさんのおかげでつ' },
-  { who: 'momosuke', t: '{f}階だって w ここ、もうわたしたちの部屋じゃん' },
+  { who: 'momosuke', t: '{f}階だって w ここ、もうももたちの部屋じゃん' },
   { who: 'atsu', t: '{f}階笑 おつかれ笑' },
   { who: 'mua', t: '全員そろって{f}階ぢゃん！ いえーい！' },
 ]);
