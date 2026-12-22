@@ -66,7 +66,7 @@ async function runVersion(o, ver, mode) {
     if (mode === 'count' || mode === 'fit') await page.evaluate(countGl);
     if (mode === 'alloc') await cdp.send('HeapProfiler.startSampling', { samplingInterval: 512, includeObjectsCollectedByMajorGC: true, includeObjectsCollectedByMinorGC: true });
     const wanted = mode === 'dump' ? o.dump : null;
-    const out = await page.evaluate(async ({ N, DT, mode, wanted }) => {
+    const out = await page.evaluate(async ({ N, DT, mode, wanted, from }) => {
       const V = window.__mhStep, cv = document.querySelector('[data-rhythm-note-canvas]'), gl = cv.getContext('webgl'), one = new Uint8Array(4), R = V.real;
       const W = cv.width, H = cv.height, px = mode === 'hash' || mode === 'dump' ? new Uint8Array(W * H * 4) : null, u32 = px ? new Uint32Array(px.buffer) : null;
       const js = [], gpu = [], hash = [], shots = [], per = []; let ink = 0;
@@ -82,8 +82,16 @@ async function runVersion(o, ver, mode) {
       }
       V.after = null;
       const run = window.__mhTestHooks.__mhPerfRun(), done = run.notes.filter(n => n._rhythmFinalJudgment);
-      return { W, H, js, gpu, hash, shots, per, ink: ink / N, gl: window.__mhGl || null, judged: done.length, miss: done.filter(n => n._rhythmFinalJudgment === 'MISS').length, score: run.score, combo: run.combo, active: window.__mhGlErr || 0 };
-    }, { N: FRAMES, DT, mode, wanted });
+      // その間に画面にいたノーツを種類ごとに数える(絵の一致を確かめた範囲を示すため)
+      const kinds = {}, at = {}, end = from + N * DT;
+      for (const n of run.notes) {
+        const t = Number(n.timeMs), e = Number(n.endTimeMs) || t; if (e < from - 200 || t > end + 700) continue;
+        const slide = rhythmNoteIsSlide(n), k = [rhythmNoteMonsterSlot(n) ? 'モンスター' : '', rhythmNoteIsSky(n) ? '空中の' : slide && rhythmSlideHasSky(n) ? '空中を通る' : '', n._rhythmOriginalType || n.type, n.flickDir ? '(横)' : '', n.endFlick ? '+終点フリック' : '', n.scrollGroup ? '+速さ変化' : ''].join('');
+        kinds[k] = (kinds[k] || 0) + 1; if (!rhythmNoteMonsterSlot(n)) at[t] = (at[t] || 0) + 1;
+      }
+      const same = Object.values(at).filter(v => v > 1).length; if (same) kinds['同時押し'] = same;
+      return { kinds, W, H, js, gpu, hash, shots, per, ink: ink / N, gl: window.__mhGl || null, judged: done.length, miss: done.filter(n => n._rhythmFinalJudgment === 'MISS').length, score: run.score, combo: run.combo, active: window.__mhGlErr || 0 };
+    }, { N: FRAMES, DT, mode, wanted, from });
     if (mode === 'alloc') out.alloc = (await cdp.send('HeapProfiler.stopSampling')).profile;
     out.errors = p.errors.slice(0, 3); out.from = from; return out;
   } finally { await p.browser.close(); }
@@ -139,6 +147,7 @@ async function main() {
         const diff = A.hash.map((h, i) => h === B.hash[i] ? -1 : i).filter(i => i >= 0);
         const same = A.judged === B.judged && A.score === B.score && A.combo === B.combo && A.miss === B.miss;
         console.log(`${diff.length ? '✗' : '✓'} ${tag}: 絵 ${FRAMES}コマのうち違うコマ ${diff.length}(${A.W}×${A.H}・塗ってある所は画面の${(A.ink * 100).toFixed(1)}%) / 判定 ${A.judged}→${B.judged} 点 ${A.score}→${B.score} コンボ ${A.combo}→${B.combo} ミス ${A.miss}→${B.miss}${same ? '(同じ)' : ' ★違う'}${[...A.errors, ...B.errors].join('|')}`);
+        console.log('   この間のノーツ: ' + Object.entries(B.kinds).sort((x, y) => y[1] - x[1]).map(([k, v]) => `${k} ${v}`).join('・'));
         if (diff.length) {
           bad++; const pick = [...new Set([diff[0], diff[Math.floor(diff.length / 2)], diff[diff.length - 1]])];
           const a = await runVersion({ ...o, dump: pick }, base, 'dump'), b = await runVersion({ ...o, dump: pick }, null, 'dump');
