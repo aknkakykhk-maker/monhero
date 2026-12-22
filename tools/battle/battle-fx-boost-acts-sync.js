@@ -18,6 +18,7 @@ const need = (ok, why) => { if (!ok) { console.error('NG:', why); process.exit(1
   swap(/ {2}const shadow = \(x, y, w, a\) => \{.*\n/, '  const shadow = (x, y, w, a) => kit.shadow(x, y, w, a);\n', 'shadow');
   swap(/ {2}const white = new WeakMap\(\).*\n/, '', 'white'); // 白く光る姿は本体では使わない(その子は CSS で動く)
   body = body.replace(/window\.FX2\.PV/g, 'kit.PV');
+  body = body.replace(/if \(window\.FX2\) window\.FX2\.actKit = /, 'RECIPE.$kit = '); need(!/window\./.test(body), '見本の置き場所(window.)に頼る行が残っています');
   // 技の名前 → 型と、ふつう・必殺それぞれの組み立て。属性の組み立て(fire2 など。見本の fx2.js にある)は本体にまだ無いので ? を付けて残す
   const { OF, useOf, recipeOf } = require(path.resolve(DIR, 'motions.js')), by = {}, made = new Set((body.match(/^ {4}[a-z]+(?=\(sc, A, E\))/gm) || []).map((x) => x.trim())), pick = (n, u) => { const k = recipeOf(n, u); return made.has(k) ? k : `?${k}`; };
   for (const n in OF) { const k = `${OF[n]} ${pick(n, false)} ${pick(n, true)}`; (by[k] = by[k] || []).push(n + '~'.repeat(useOf(n, OF[n]))); }
