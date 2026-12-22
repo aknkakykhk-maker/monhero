@@ -164,7 +164,7 @@ const CPS_SHAKE = Object.freeze({
 // 金属の厚い題字。同じ字を3枚重ねる: 厚み(濃い色の縁と影) → 金属の縁 → 面。最後に照りが1回走る
 const CardPackTitle = ({ word, tone, name }) => (
   <span className="cps-title" data-tone={tone} data-card-pack-label={tone} style={{ '--n': [...word].length }}>
-    <b data-w={word}><span>{word}</span></b>
+    <b data-w={word}>{word}<span aria-hidden="true">{word}</span></b>
     <small>{name}</small>
   </span>
 );
@@ -315,8 +315,8 @@ const CardPackOpenStone = ({ db, result, onDone }) => {
             </span>
             {open && full && mon && <span aria-hidden="true" className="cps-hero-mon"><ShrunkArt src={mon.src} maxHeight={760} alt=""/></span>}
             {open && full && mon && isAlt && <span className="cps-monname">{mon.name}</span>}
-            {open && full && <span aria-hidden="true" data-card-pack-bits={tone} className="cps-bits">{cpsBits(isAlt ? 30 : 22, tone, isAlt ? 400 : 280)}</span>}
-            {open && full && isAlt && <span aria-hidden="true" className="cps-rain">{cpsRain(36)}</span>}
+            {open && full && <span aria-hidden="true" data-card-pack-bits={tone} className="cps-bits">{cpsBits(isAlt ? 22 : 16, tone, isAlt ? 400 : 280)}</span>}
+            {open && full && isAlt && <span aria-hidden="true" className="cps-rain">{cpsRain(24)}</span>}
             {open && <CardPackTitle word={label} tone={tone} name={cpsNameOf(db, spotC)}/>}
           </button>
         );
@@ -502,13 +502,15 @@ const CardShopStartersStone = ({ db, point, busy, starter, shop, collection = nu
 const CPS_GOLD = RF_GOLD;
 const cpsStone = rfStone;
 const cardPackStoneCss = () => `
+/* 時間帯の色(44-time-of-day.jsx の夕方の橙・夜の青)は、藍と混ざって灰色に見えるので、この場所では重ねない */
+html[data-mh-refresh] :is(.mh-screen-shell.cps.cps,[data-card-shop-page][data-card-shop-page]){box-shadow:none!important}
 .mh-screen-shell.cps.cps{background:radial-gradient(90% 44% at 50% 40%,#4b77a266,#0000 72%),linear-gradient(#0b1522a6,#070d17d9),var(--rf-st,none) 0 0/300px,#1a2c42!important}
 html[data-mh-refresh] .mh-screen-shell.cps.cps>.mh-screen-head.mh-screen-head{background:${cpsStone('#28425f', 40, 10, '#0000')}}
 .cps-main{position:relative;flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
 .cps button{-webkit-tap-highlight-color:transparent}
 .cps-foot{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px;align-items:center}.cps-foot>.mhg-plate:only-child{justify-self:center;width:60%}
 /* 紋 */
-.cps-shatter .wedge{background:${CPS_FACE},radial-gradient(circle,#ffe9a0,#0000 46%),linear-gradient(150deg,#ffffff26,#0000 45%,#0007),var(--rf-st,none) 60px 40px/300px,#3b5672}
+.cps-shatter .wedge{background:${CPS_FACE},linear-gradient(150deg,#ffffff4d,#0000 40%,#000a),var(--rf-st,none) 60px 40px/300px,#48688a}
 .cps-seal{background:radial-gradient(circle,#0000 58%,#0006 70%),linear-gradient(150deg,#ffffff26,#0000 45%,#0007),var(--rf-st,none) 60px 40px/300px,#3b5672}
 .cps-seal{position:absolute;left:50%;top:50%;width:var(--seal,340px);height:var(--seal,340px);margin:calc(var(--seal,340px)/-2) 0 0 calc(var(--seal,340px)/-2);border-radius:50%;pointer-events:none;box-shadow:0 0 0 3px #d9a840,0 0 0 4.5px #0a0f16,0 0 0 9px #57708a,0 0 0 10.5px #0a0f16,0 14px 22px 6px #0009}
 .cps-seal svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;fill:none;stroke-width:2.2;stroke-linejoin:round}
@@ -540,11 +542,11 @@ html[data-mh-refresh] .mh-screen-shell.cps.cps>.mh-screen-head.mh-screen-head{ba
 @keyframes cpsStrip{35%{transform:translate(26%,-16%) rotate(38deg)}100%{transform:translate(74%,34%) rotate(170deg);opacity:0}}
 .cps-tip{position:absolute;left:0;top:${CPS_CUT_Y}%;width:14px;height:14px;margin:-7px;border-radius:50%;opacity:0;background:radial-gradient(#fff 22%,#ffe08a 45%,#fff0 72%);z-index:3}
 /* 切れ目の光: 切った幅だけ、切るほど高く */
-.cps-leak{position:absolute;left:-26%;bottom:${100 - CPS_CUT_Y - 1}%;width:152%;height:96%;transform-origin:17% 100%;transform:scale(0);opacity:0;pointer-events:none;background:repeating-conic-gradient(from -84deg at 50% 100%,#fff 0 4deg,#ffd34da6 4deg 7deg,#ffb52e40 7deg 14deg),#ffc83d8c;-webkit-mask:radial-gradient(50% 100% at 50% 100%,#000 22%,#000c 48%,#0000 98%);mask:radial-gradient(50% 100% at 50% 100%,#000 22%,#000c 48%,#0000 98%)}
+.cps-leak{position:absolute;left:-26%;bottom:${100 - CPS_CUT_Y - 1}%;width:152%;height:96%;transform-origin:17% 100%;transform:scale(0);opacity:0;pointer-events:none;background:repeating-conic-gradient(from -84deg at 50% 100%,#fff 0 4deg,#ffd34da6 4deg 7deg,#ffb52e40 7deg 14deg),#ffc83d8c;-webkit-mask:radial-gradient(50% 100% at 50% 100%,#000 22%,#000c 48%,#0000 98%);mask:radial-gradient(50% 100% at 50% 100%,#000 22%,#000c 48%,#0000 98%);clip-path:polygon(18% 100%,82% 100%,100% 46%,100% 0,0 0,0 46%)}
 .cps-veil{position:absolute;left:-60vw;right:-60vw;top:-70vh;bottom:-70vh;opacity:0;background:radial-gradient(60vmin 60vmin at 50% 40%,#02040a66,#02040ae6);pointer-events:none}
 .cps-bag[data-cut="1"] .cps-veil{transition:opacity .5s .25s;opacity:0!important}
 /* 良いカードがある袋は、持っている間だけ、ふちが金に光ってふるえる(キラとレアキラは同じ色。どちらかは切るまで分からない) */
-.cps-omen{position:absolute;inset:-9%;border-radius:28px;opacity:0;pointer-events:none;background:radial-gradient(closest-side,#ffd34d 52%,#ffb72e8c 72%,#ffb72e00)}
+.cps-omen{position:absolute;inset:2%;border-radius:12px;opacity:0;pointer-events:none;box-shadow:0 0 14px 7px #ffe08a,0 0 44px 20px #ffb52ecc}
 .cps-bag[data-held]:not([data-best="normal"]) .cps-omen{animation:cpsOn .35s ease-out forwards}
 .cps-bag[data-held]:not([data-best="normal"]) .cps-bag-body{animation:cpsTremble .16s linear infinite}
 @keyframes cpsTremble{25%{transform:translate(1.4px,-1px) rotate(.35deg)}75%{transform:translate(-1.4px,1px) rotate(-.35deg)}}
@@ -623,9 +625,9 @@ html[data-mh-refresh] .mh-screen-shell.cps.cps>.mh-screen-head.mh-screen-head{ba
 .cps-wash[data-tone="alt"]{background:radial-gradient(closest-side,#ffe9f8 0,#ffb3e6e6 22%,#ff8fd6b3 42%,#7fc1ffa6 62%,#c585ff66 80%,#cf96ff00)}
 @keyframes cpsWash{0%{transform:scale(.1);opacity:0}12%{opacity:.95}34%{opacity:.8}100%{transform:scale(2.1);opacity:0}}
 .cps-rays{position:absolute;left:50%;top:42%;width:150vmax;height:150vmax;margin:-75vmax;border-radius:50%;background:repeating-conic-gradient(#ffcf4a 0 6deg,#c98715 6deg 18deg);animation:cpsRays 2.4s cubic-bezier(.1,.7,.3,1) both}
-.cps-rays::after{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(closest-side,#fff3c4 6%,#ffd34d00 34%,#3a200600 46%,#2a1503d9 88%)}
+.cps-rays::after{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(closest-side,#fff3c4 6%,#8a5a0a66 30%,#3a2006b3 60%,#1c0e02e6 92%)}
 .cps-rays[data-tone="alt"]{background:repeating-conic-gradient(#ff5d72 0 6deg,#c21f5a 6deg 12deg,#ffc53d 12deg 18deg,#e0861a 18deg 24deg,#45d47e 24deg 30deg,#12935a 30deg 36deg,#3fa2ff 36deg 42deg,#1c5fd0 42deg 48deg,#b566ff 48deg 54deg,#7a2fd0 54deg 60deg);animation-duration:3.4s}
-.cps-rays[data-tone="alt"]::after{background:radial-gradient(closest-side,#fff 4%,#ffffff00 30%,#1a0b3a00 48%,#0d0626d9 90%)}
+.cps-rays[data-tone="alt"]::after{background:radial-gradient(closest-side,#fff 4%,#3a1a7a59 30%,#1a0b3aa6 56%,#070316eb 92%)}
 @keyframes cpsRays{0%{transform:scale(.12) rotate(-30deg);opacity:0}10%{opacity:1}100%{transform:scale(1) rotate(8deg)}}
 /* 着地の輪(床に寝かせた輪が広がる) */
 .cps-floor{position:absolute;left:50%;bottom:-4%;width:150%;height:34%;margin-left:-75%;border-radius:50%;box-shadow:inset 0 0 0 7px #fff3c4,inset 0 0 0 12px #ffc83d;opacity:0;animation:cpsFloor .7s cubic-bezier(.12,.7,.3,1) var(--land,620ms) both}
@@ -671,17 +673,17 @@ html[data-mh-refresh] .mh-screen-shell.cps.cps>.mh-screen-head.mh-screen-head{ba
 .cps-spot[data-plan="2"][data-stage="open"] .cps-leap{animation:cpsStageCard var(--show) linear both}
 @keyframes cpsStageCard{0%{transform:scale(1.1)}18%{transform:scale(1.04)}30%{transform:scale(.8);opacity:1}38%{opacity:0;transform:scale(.7)}76%{opacity:0;transform:scale(.7)}80%{opacity:1;transform:translateY(-26px) scale(1.2);animation-timing-function:cubic-bezier(.7,0,1,.6)}86%{transform:translateY(6px) scale(.96)}100%{transform:none}}
 .cps-spot[data-plan="2"]:not([data-mon]) .cps-leap{animation:none}
-.cps-hero-mon{position:absolute;z-index:4;left:50%;top:calc(50% - var(--th)*.51);width:min(98vw,460px);height:min(70vh,620px);margin:calc(min(70vh,620px)/-2) 0 0 calc(min(98vw,460px)/-2);transform-origin:50% 56%;animation:cpsHeroK var(--show) linear both}
+.cps-hero-mon{position:absolute;z-index:4;left:0;right:0;top:calc(50% - var(--th)*.51 - min(35vh,310px));width:min(98vw,460px);height:min(70vh,620px);margin:0 auto;transform-origin:50% 56%;animation:cpsHeroK var(--show) linear both}
 .cps-spot[data-card-pack-spot="alt"] .cps-hero-mon{animation-name:cpsHeroA}
-.cps-hero-mon img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 0 0 #000)}
-@keyframes cpsHeroK{0%,20%{transform:scale(.2);opacity:0;animation-timing-function:cubic-bezier(.1,.8,.3,1.1)}24%{opacity:1}40%{transform:translateY(-8px) scale(1.02)}70%{transform:translateY(0) scale(1.07);animation-timing-function:cubic-bezier(.6,0,.9,.5)}79%{transform:scale(.42);opacity:1}81%,100%{transform:scale(.36);opacity:0}}
-@keyframes cpsHeroA{0%,15%{transform:scale(.15);opacity:0;animation-timing-function:cubic-bezier(.1,.8,.3,1)}18%{opacity:1}28%{transform:translateY(26px) scale(1.75);animation-timing-function:cubic-bezier(.4,0,.4,1)}38%{transform:translateY(0) scale(1.24)}72%{transform:translateY(-6px) scale(1.34);animation-timing-function:cubic-bezier(.6,0,.9,.5)}79%{transform:scale(.42);opacity:1}81%,100%{transform:scale(.36);opacity:0}}
+.cps-hero-mon>*{position:absolute;inset:0;width:100%!important;height:100%!important;object-fit:contain}
+@keyframes cpsHeroK{0%,20%{transform:scale(.2);opacity:0;animation-timing-function:cubic-bezier(.1,.8,.3,1.1)}24%{opacity:1}36%{transform:translateY(0) scale(1.3)}44%{transform:scale(1.1)}70%{transform:scale(1.18);animation-timing-function:cubic-bezier(.6,0,.9,.5)}79%{transform:scale(.42);opacity:1}81%,100%{transform:scale(.36);opacity:0}}
+@keyframes cpsHeroA{0%,15%{transform:scale(.15);opacity:0;animation-timing-function:cubic-bezier(.1,.8,.3,1)}18%{opacity:1}27%{transform:translateY(60px) scale(2.3);animation-timing-function:cubic-bezier(.4,0,.4,1)}37%{transform:translateY(8px) scale(1.42)}72%{transform:translateY(16px) scale(1.62);animation-timing-function:cubic-bezier(.6,0,.9,.5)}79%{transform:scale(.42);opacity:1}81%,100%{transform:scale(.36);opacity:0}}
 /* 属性の景色: 地上 = 夕焼けの岩山 / 空 = 雲の上 / 水中 = 光のさす海の底 */
 .cps-scene{position:absolute;inset:-4%;overflow:hidden;animation:cpsScene var(--show) linear both}
 @keyframes cpsScene{0%,16%{opacity:0;transform:scale(1.25)}24%{opacity:1}30%{transform:scale(1.08)}74%{opacity:1;transform:none}82%,100%{opacity:0}}
 .cps-scene>i{position:absolute;inset:0}
-.cps-scene[data-type="ground"]{background:radial-gradient(70vmin 60vmin at 50% 46%,#fff0b8,#ffb84d 34%,#0000 70%),linear-gradient(#7a1f3d,#e0532c 38%,#ffb347 62%,#8a3a1c)}
-.cps-scene[data-type="ground"]>i{background:linear-gradient(#a4482a,#5a1f1c);clip-path:polygon(0 66%,9% 58%,17% 59%,22% 50%,31% 51%,35% 63%,48% 68%,60% 64%,67% 54%,78% 53%,83% 60%,92% 56%,100% 62%,100% 100%,0 100%)}
+.cps-scene[data-type="ground"]{background:radial-gradient(70vmin 60vmin at 50% 42%,#fff0b8,#ffb84d 34%,#0000 70%),repeating-conic-gradient(from 3deg at 50% 42%,#ffe08a59 0 4deg,#0000 4deg 12deg),linear-gradient(#7a1f3d,#e0532c 38%,#ffb347 62%,#8a3a1c)}
+.cps-scene[data-type="ground"]>i{background:linear-gradient(#a4482a,#5a1f1c);clip-path:polygon(0 60%,9% 54%,17% 55%,22% 47%,31% 48%,35% 57%,48% 60%,60% 58%,67% 50%,78% 49%,83% 56%,92% 52%,100% 58%,100% 100%,0 100%)}
 .cps-scene[data-type="ground"]>i+i{background:linear-gradient(#5c2118,#240a0c);clip-path:polygon(0 80%,12% 75%,20% 70%,29% 78%,42% 84%,58% 85%,70% 78%,80% 71%,88% 76%,100% 72%,100% 100%,0 100%)}
 .cps-scene[data-type="air"]{background:radial-gradient(60vmin 60vmin at 50% 36%,#fff,#fff6c2 22%,#8fd6ff00 68%),repeating-conic-gradient(from 4deg at 50% 36%,#ffffff38 0 5deg,#fff0 5deg 15deg),linear-gradient(#1a5fc4,#57b4f5 48%,#d6f1ff)}
 .cps-scene[data-type="air"]>i{background:radial-gradient(26% 9% at 12% 74%,#fff 70%,#0000 72%),radial-gradient(30% 11% at 38% 79%,#fff 70%,#0000 72%),radial-gradient(28% 10% at 68% 76%,#fff 70%,#0000 72%),radial-gradient(28% 11% at 94% 73%,#fff 70%,#0000 72%),linear-gradient(#0000 78%,#fff 79%)}
@@ -689,7 +691,7 @@ html[data-mh-refresh] .mh-screen-shell.cps.cps>.mh-screen-head.mh-screen-head{ba
 .cps-scene[data-type="water"]{background:repeating-conic-gradient(from 150deg at 50% -8%,#b9f6ff66 0 5deg,#0000 5deg 11deg),radial-gradient(70vmin 60vmin at 50% 40%,#b9f6ff,#2fb7e0 40%,#0000 74%),linear-gradient(#19a0d8,#0a5ea8 46%,#062a5e)}
 .cps-scene[data-type="water"]>i{background:linear-gradient(#0d5f8f,#06294f);clip-path:polygon(0 70%,8% 62%,14% 72%,24% 78%,40% 83%,60% 82%,74% 77%,84% 66%,90% 71%,100% 60%,100% 100%,0 100%)}
 .cps-scene[data-type="water"]>i+i{background:radial-gradient(3px 3px at 22% 40%,#fff,#0000),radial-gradient(5px 5px at 30% 62%,#e6ffff,#0000),radial-gradient(4px 4px at 74% 34%,#fff,#0000),radial-gradient(6px 6px at 82% 56%,#e6ffff,#0000),radial-gradient(4px 4px at 64% 70%,#fff,#0000),radial-gradient(5px 5px at 12% 22%,#e6ffff,#0000)}
-.cps-monname{position:absolute;z-index:5;left:0;right:0;bottom:9%;text-align:center;font-size:min(13vw,60px);font-weight:900;line-height:1.1;color:#fff;-webkit-text-stroke:9px #1a0b2e;paint-order:stroke fill;text-shadow:0 5px 0 #1a0b2e;animation:cpsName var(--show) linear both}
+.cps-monname{position:absolute;z-index:5;left:0;right:0;bottom:9%;text-align:center;font-size:min(17vw,80px);font-weight:900;line-height:1.1;color:#fff;-webkit-text-stroke:12px #1a0b2e;paint-order:stroke fill;text-shadow:0 5px 0 #1a0b2e;animation:cpsName var(--show) linear both}
 @keyframes cpsName{0%,30%{transform:translateX(60vw);opacity:0;animation-timing-function:cubic-bezier(.1,.8,.3,1)}37%{transform:none;opacity:1}72%{transform:translateX(-10px);opacity:1}77%,100%{transform:translateX(-60vw);opacity:0}}
 /* ==== かけら・紙吹雪 ==== */
 .cps-bits{position:absolute;z-index:3;left:50%;top:42%}
