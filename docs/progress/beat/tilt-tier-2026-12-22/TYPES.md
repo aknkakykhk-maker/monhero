@@ -56,10 +56,10 @@
 | Almagest | 星の軌道のように、道がだ円を描いて回りつづける。静かな所は夜の空 | 金 → 青 → 金 → 青 | 遠ざかりながら、ゆっくり1回転 |
 | MŪ：偽りの凱歌 | 鐘が鳴り、天へ昇る金の凱歌が、サビの途中で赤黒い空に崩れる | 金 → 赤黒(明暗が逆) | 回って、逆にも回る |
 
-## 曲の割り当て(115曲・かっこの中は副の型)
+## 曲の割り当て(117曲・かっこの中は副の型)
 
 - **激しい**: Monster Hero(神々しい)、綺季一閃 battle remix(神々しい)、禁断のレジスタンス(切ない)、ビッグブリッヂの死闘(行進)、ANiMA(神々しい)、BLACK SHOUT(重い)、Rebellion(疾走)、Rebellion short ver.(疾走)、英雄の証 ミラクル☆ミルクティ版(遊び心)、Dr.WILY STAGE 1 おっくせんまん版(遊び心)、ワルキューレ(神々しい)、ワルキューレ short ver.(神々しい)、Thunderbolt(疾走)
-- **疾走**: crossing field(神々しい)、Nothing Without You(遊び心)、FREEDOM DiVE↓(激しい)、もう一つの世界へ(神々しい)、only my railgun(激しい)、Rising Hope(激しい)、ハルカ(切ない)、Emerald Rush(遊び心)、light player(神々しい)、light player short ver.(神々しい)、departure!(遊び心)、departure! short ver.(遊び心)、Erfolg(デジタル)、天翔る翼(神々しい)、Beyond the Same Sky(切ない)、Beyond the Same Sky short ver.(切ない)、BRAND NEW SKY(静か)、Reason(デジタル)、Reason short ver.(デジタル)
+- **疾走**: crossing field(神々しい)、Nothing Without You(遊び心)、FREEDOM DiVE↓(激しい)、もう一つの世界へ(神々しい)、only my railgun(激しい)、Rising Hope(激しい)、ハルカ(切ない)、Emerald Rush(遊び心)、light player(神々しい)、light player short ver.(神々しい)、departure!(遊び心)、departure! short ver.(遊び心)、Erfolg(デジタル)、天翔る翼(神々しい)、Beyond the Same Sky(切ない)、Beyond the Same Sky short ver.(切ない)、BRAND NEW SKY(静か)、Reason(デジタル)、Reason short ver.(デジタル)、Beyond the Falling Sky(神々しい)、Beyond the Falling Sky short ver.(神々しい)
 - **重い**: Stay With Me remix(切ない)、Wrath of the Thorn King(不気味)、Against My Own Shadow(切ない)、NNRT(激しい)、DEINOS PHAINEIN(激しい)
 - **静か**: 風がそよぐ場所(神々しい)、Erfolg ピアノ ver.(神々しい)、「またね」のあとで(童話)
 - **切ない**: Stay With Me(神々しい)、SIX ÉTERNEL(疾走)、4U ～ひたすら～(静か)、Stay With Me short ver.(重い)、ROSE(不気味)、ROSE short ver.(不気味)、SAD SONG(静か)、SAD SONG short ver.(静か)、月が満ちる前に(疾走)、月が満ちる前に short ver.(疾走)、サウダージ(夜の街)、サウダージ short ver.(夜の街)、winter fall(疾走)、winter fall short ver.(疾走)
