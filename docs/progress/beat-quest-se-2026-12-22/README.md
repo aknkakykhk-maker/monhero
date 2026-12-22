@@ -9,4 +9,4 @@
 
 確かめ: `node tools/mode/beat-quest-se-check.js`
 
-動画の撮り方(音つき): 途中の撃破 `node tools/mode/beat-quest-polish-battle-shoot.js --out <フォルダ> --ep 65 --mode new --video --ko --after --step 1`。`--step 1` を外すと最後のボス。見本: [battle-end.mp4](battle-end.mp4)
+動画の撮り方(音つき): 途中の撃破 `node tools/mode/beat-quest-polish-battle-shoot.js --out <フォルダ> --ep 65 --mode new --video --ko --after --step 1`。`--step 1` を外すと最後のボス。見本: 途中の撃破 [battle-end.mp4](battle-end.mp4)・クエストクリア [quest-clear.mp4](quest-clear.mp4)
