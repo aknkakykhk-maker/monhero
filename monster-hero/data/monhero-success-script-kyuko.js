@@ -270,6 +270,18 @@
     {"id":"turn.awake.fire.kyuko1","who":"kyuko","e":"surprise","t":"ちょ、まぶしっ！ {mon}、なにが起きてるのぉ！？"},
     {"id":"turn.awake.fire2.kyuko1","who":"kyuko","e":"excited","t":"虹色の光、まだ強くなる…見立て、超えてきたねぇ笑"},
     {"id":"turn.peak.soon.kyuko1","who":"kyuko","e":"normal","t":"見立てだと、もうすぐ伸びどき。今は体をととのえとこぉ"},
+    {"id":"ev.rv1.first.kyuko1","who":"kyuko","e":"excited","t":"{rival}ねぇ。立ち止まる場所、うちの動きがぜんぶ見えるとこだ。……あれ、研究しに来てるよぉ笑"},
+    {"id":"ev.rv1.none.kyuko1","who":"kyuko","e":"normal","t":"{rival}とはまだ当たってないね。記録がないと、俺も読めないんだよぉ。どこかの大会で会えるかな"},
+    {"id":"ev.rv1.up.kyuko1","who":"kyuko","e":"wink","t":"{rival}、前と足の運びが違う。うちに勝つための練習してきたねぇ。こっちも変えてこ笑"},
+    {"id":"ev.rv1.down.kyuko1","who":"kyuko","e":"angry","t":"ぐぬぬぬ……今は{rival}のほうが上手。でも負け方は覚えた。次は同じ手、通さないよぉ"},
+    {"id":"ev.rv1.even.kyuko1","who":"kyuko","e":"happy","t":"五分かぁ。こういう読み合い、いちばん楽しいんだよねぇw"},
+    {"id":"ev.wish.ask.train.kyuko1","who":"kyuko","e":"normal","t":"{mon}の{stat}さ、いま続けて鍛えると、あとがすごく楽になるんだよね。ためしてみない？"},
+    {"id":"ev.wish.ask.shugyo.kyuko1","who":"kyuko","e":"excited","t":"修行、行っとこ？ 技が1つ増えると、組める手がぐっと増えるんだよぉ笑"},
+    {"id":"ev.wish.ask.cup.kyuko1","who":"kyuko","e":"wink","t":"今の{mon}なら、大会でひとつ勝てる読みなんだけど。……のってみない？笑"},
+    {"id":"ev.wish.a.kyuko1","who":"kyuko","e":"happy","c":"a","t":"おけ！ ありがとん笑 {mon}、がんばろねぇ"},
+    {"id":"ev.wish.b.kyuko1","who":"kyuko","e":"normal","c":"b","t":"ほい、了解。{name}の読みのほうが、当たることもあるしねw"},
+    {"id":"ev.wish.done.kyuko1","who":"kyuko","e":"excited","t":"おぉ、ほんとにやってくれた！ {name}も{mon}も、さすがだよぉ！"},
+    {"id":"ev.wish.miss.kyuko1","who":"kyuko","e":"happy","t":"だいじょぶだいじょぶ。俺の読みが甘かっただけ。気にしないでねぇ笑"},
   ];
   const heads = null;
   const part = Object.freeze({ rows: Object.freeze(rows), heads });
