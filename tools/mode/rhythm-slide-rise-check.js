@@ -8,7 +8,7 @@
 //   逆に、坂を暗くして目立たせると、帯が濁って道に沈む(社長「この綺麗さで進める」)。両方を数字で見張る。
 // 【見る物】
 //   1 坂の数え方(rhythmSlideRamps) … 同じ向きに続く分と、80ミリ秒までの平らは1つの坂。地上だけのスライドには坂が無い
-//   2 演奏画面(縦・横) … ①上り始めと上り切りの折れ目が、白黒でも別の面に見える ②坂の帯の見えやすさは月蝕（固定）の8割以上 ③坂の帯の色は月蝕（固定）と同じ(くすまない)
+//   2 演奏画面(縦・横) … ①上り始め・上り切り・床に着く所の折れ目が、白黒でも別の面に見え、上がる坂は折れ目の先、下がる坂は折れ目の手前が明るい(向きが逆) ②坂の帯の見えやすさは月蝕（固定）の8割以上 ③坂の帯の色は月蝕（固定）と同じ(くすまない)
 //     ④空中の線のすぐ下のふちの所では、坂がふちの後ろに隠れる(ふちを重ね直すのは坂の幅だけ。コマごとに広がっていかない)
 //   3 2D の描き方(WebGL が使えない端末・マルチの観戦) … 坂の帯の色が WebGL と同じ
 'use strict';
@@ -40,6 +40,9 @@ let M; try { M = require('./rhythm-slide-rise-measure'); require(path.join(HERE,
   for (const view of ['縦', '横']) {
     const a = got[`${view}固定`], b = got[`${view}坂`]; check(`${view}: エラーなく描ける`, !a.errors.length && !b.errors.length, [...a.errors, ...b.errors].slice(0, 1).join(''));
     for (const [kind, least] of [['上り始め', 1.6], ['上り切り', 1.3]]) { const r = [...pick(b, kind).values()].map(m => M.ratio(...m.v)), was = [...pick(a, kind).values()].map(m => M.ratio(...m.v)); check(`${view}: ${kind}の折れ目が、白黒でも分かる(明るさの比 ${least} 以上)`, r.length >= 5 && M.pct(r, .5) >= least, `${M.pct(was, .5).toFixed(2)} → ${M.pct(r, .5).toFixed(2)}・${r.length}か所`); }
+    // 下がる坂(2026-12-23 社長「下がるのもわかるようになってる？」)。着く所の手前と先の明るさの比と、下がり始めの手前だけが月蝕（固定）より明るいこと(横は坂が急で、下がり始めの先が手前の面の陰に隠れ、測る点が重なるので、手前だけを見る)
+    const land = [...pick(b, '下り切り', false).values()].map(m => (m.v[0] + .05) / (m.v[1] + .05)), landWas = [...pick(a, '下り切り', false).values()].map(m => (m.v[0] + .05) / (m.v[1] + .05)); check(`${view}: 下がる坂が床に着く所が、白黒でも分かる(手前が2.4倍以上明るい)`, land.length >= 5 && M.pct(land, .5) >= 2.4, `${M.pct(landWas, .5).toFixed(2)} → ${M.pct(land, .5).toFixed(2)}・${land.length}か所`);
+    const L0 = pick(a, '下り始め', false), leave = [...pick(b, '下り始め', false)].filter(([k]) => L0.has(k)).map(([k, m]) => m.v.map((v, i) => (v + .05) / (L0.get(k).v[i] + .05))), turn = [...pick(b, '上り切り').values()].map(m => (m.v[1] + .05) / (m.v[0] + .05)); check(`${view}: 上がる坂は折れ目の先、下がる坂は折れ目の手前が光る`, leave.length >= 5 && M.pct(leave.map(v => v[0]), .5) >= 1.12 && (view === '横' || Math.abs(M.pct(leave.map(v => v[1]), .5) - 1) < .08) && M.pct(turn, .5) >= 1.15, `下がり始めの手前 ${M.pct(leave.map(v => v[0]), .5).toFixed(2)}倍・先 ${M.pct(leave.map(v => v[1]), .5).toFixed(2)}倍 / 上がり切りの先 ${M.pct(turn, .5).toFixed(2)}倍`);
     const seen = r => M.pct([...pick(r, '帯').values()].map(m => M.ratio(...m.v)), .5); check(`${view}: 坂の帯の見えやすさが落ちない(月蝕（固定）の8割以上)`, seen(b) >= seen(a) * .8, `${seen(a).toFixed(2)} → ${seen(b).toFixed(2)}`);
     const A = pick(a, '帯'), d = [...pick(b, '帯')].filter(([k]) => A.has(k)).map(([k, m]) => M.deltaE(m.rgb, A.get(k).rgb)); check(`${view}: 坂の帯の色が、月蝕（固定）と同じ(くすまない)`, d.length >= 10 && M.pct(d, .5) <= 4, `色の差(ΔE)の真ん中 ${M.pct(d, .5).toFixed(1)}・${d.length}か所`);
 // ふちは半透明のガラスなので、後ろの帯が少し透ける。帯の色(月蝕（固定）では帯がふちの手前にある)より、すぐ横のふちの色に近ければ、後ろに隠れている
