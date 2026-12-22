@@ -9,6 +9,7 @@
 - A組の直し: [`A2-fixes.webp`](A2-fixes.webp) / 品物の刻印の全部: [`A2-item-marks.webp`](A2-item-marks.webp)
 - 刻印の彫りを深くした形: [`A3-item-carve.webp`](A3-item-carve.webp) / 棚にはめた所: [`A3-shop.webp`](A3-shop.webp)
 - E組(前と後): [`E1-pick.webp`](E1-pick.webp) 選ぶ画面 / [`E2-phases.webp`](E2-phases.webp) WAVE の間 / [`E3-rank-result.webp`](E3-rank-result.webp) ランキングと最終結果 / [`E4-pro-giveup.webp`](E4-pro-giveup.webp) プロの編成・リタイア
+- B組(前と後): [`B1-mission-gift-items.webp`](B1-mission-gift-items.webp) ミッション・ギフト・ログインボーナス・アイテム / [`B2-profile.webp`](B2-profile.webp) プロフィール4画面 / [`B3-memories-friends.webp`](B3-memories-friends.webp) 思い出・フレンド。作りと重さは [`B.md`](B.md)
 - 広げる順番: [`SPREAD.md`](SPREAD.md)
 - 全画面の一覧: [`SCREENS.md`](SCREENS.md)(いまの写真は `now/`)
 

@@ -716,7 +716,7 @@ const RefreshModeRecords = ({ modes, textOf, summaryOf, bestText, onOpen }) => <
   const alone = small(mode) && run % 2 === 0 && !small(modes[i + 1]);
   const species = isSpeciesChallengeMode(mode.id), text = textOf(mode), m = /^(.*?)[:： ]+([\d,]+)(?: ?(pt))?$/.exec(text), sum = species ? summaryOf(mode.id) : null;
   return <button key={mode.id} type="button" data-profile-mode={mode.id} onClick={() => onOpen(mode)} className={`rfb-mode${species || alone ? ' wide' : ''}`} style={{ '--c': mode.color }}>
-    <span className="rfb-disc"><GameMark id={RFB_MODE_MARK(mode.id)} size={26}/></span><b style={JA_LABEL_STYLE}>{jaWrap(mode.label)}</b>
+    <span className="rfb-disc"><GameMark id={RFB_MODE_MARK(mode.id)} size={26}/></span><b>{mode.label.split(/(?=モード$|チャレンジ$|プロ$)/).map((w) => <span key={w} className="inline-block whitespace-nowrap">{w}</span>)}</b>
     {m ? <span className="num"><small>{m[1]}</small><strong>{m[2]}</strong>{m[3] && <small>{m[3]}</small>}</span> : <span className="num none">{text.replace(/^最高スコア: /, '')}</span>}
     {species && <><small className="best">最高記録: {bestText}</small><span className="rfb-gauge" style={{ '--v': sum.totalCount > 0 ? sum.clearedCount / sum.totalCount : 0 }}>クリア {sum.clearedCount} / {sum.totalCount}</span></>}
   </button>;
