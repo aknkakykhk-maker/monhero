@@ -10,7 +10,7 @@ const RefreshRunParty = ({ slots }) => {
 };
 const refreshRunCss = () => {
   const LAMP = `${RF_H} .mhg-tag.lamp.lamp:not(:is(.msx,.mhdg,.mhgx,.alu) *)`;
-  const wide = 'data-mh-portrait-layout="true"]:has(.mh-phase)', P = '.mh-phase.mh-ph-bg', T = `${P}[data-screen="training"]`, C = `${P}[data-screen="teaching"]`, W = `${P}[data-wave-result]`, TT = `${T}:has([data-tactics-training-target])`;
+  const wide = 'data-mh-portrait-layout="true"]:has(.mh-phase)', P = '.mh-phase.mh-ph-bg', T = `${P}[data-screen="training"]`, C = `${P}[data-screen="teaching"]`, W = `${P}[data-wave-result]`, TT = `${T}:has([data-tactics-training-target])`, A = `${P}[data-pick-screen="ally"]`, L = `${P}[data-screen="pick-slot"]`, U = `${P}[data-screen="upgrade-skill"]`;
   return `
 .mhrun-party{display:none}
 /* 選んだ数: 右上の角 */
@@ -93,6 +93,44 @@ R ${W} [data-wave-result-rows] :is(.text-base,.text-lg,.text-xl){font-size:14px;
 R ${W} [data-wave-result-rows] .grid-cols-4>div{padding:2px!important;gap:1px!important}
 R ${TT}>:is([data-training-status],.mhrun-party){display:none!important}
 R ${TT} [data-tactics-training-target]{margin-top:5px}R ${TT} [data-tactics-training-progress]{margin-top:4px}
+/* 供モン選び・配置・固有技の強化: 左の列は上から順に、選ぶ札は右へ */
+R :is(${A},${L},${U}){--rr:58%;padding-right:calc(var(--rr) + 8px)!important;padding-top:12px!important;padding-bottom:12px!important}
+R ${A}>.mh-scroll,R ${L}>.mh-scroll,R ${U}>.mh-scroll{position:absolute;top:0;bottom:0;right:max(6px,var(--mh-sa-right,0px));width:calc(var(--rr) - 12px);max-width:none!important;margin:0!important}
+R ${A}{--rr:62%}
+R ${A}>.mh-scroll{padding:10px 6px}
+R ${A}>.mh-scroll .grid.grid-cols-2:not(.w-full){grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+R ${A}>[data-pick-head]{justify-content:flex-start!important;gap:10px;padding:0!important}
+R ${A}>[data-pick-head]>div:last-child:empty{display:none}
+R ${A}>[data-join-status]{display:block!important;max-width:none;margin:4px 0 0}
+R ${A}>[data-pick-head]+div{margin:4px 0 0}
+R ${A}>[data-pick-head]+div>div{display:block!important}
+R ${A} [data-phase-steps]{gap:3px 1px}
+R ${A} [data-phase-steps] :is(.mh-ph-step-now,.mh-ph-step-todo){padding:2px 5px!important;font-size:9px!important}
+R ${A}>.mh-scroll .mh-ph-cell.w-full{padding-inline:1px;gap:0;letter-spacing:-.06em}
+R ${A}>.mh-scroll .mh-ph-cell.w-full b{font-size:11px!important}
+R ${A}>.mh-scroll .mh-ph-cell.w-full b+span{margin-top:1px;font-size:9px;line-height:1.1;word-spacing:60px}
+R ${A} [data-ph-kind="ally"]>div:has(>.w-12){width:62px;height:62px}R ${A} [data-ph-kind="ally"]>div>.w-12{width:58px;height:58px}
+R ${L}>.mh-scroll{align-content:stretch;grid-auto-rows:minmax(0,1fr);gap:12px;padding:14px 6px}
+R ${L}>.mh-scroll .mh-phase-card{gap:9px}
+R ${L}>.mh-scroll .mh-phase-card>svg{width:38px;height:38px}
+R ${L}>.mh-scroll .mh-phase-card>span[class*="text-[10px]"]{font-size:13px;padding:3px 16px}
+R ${L}>.mh-scroll .mh-phase-card :is(img,canvas).w-10{width:84px;height:84px}
+R ${L}>.mh-scroll .mh-phase-card>span[class*="text-[9px]"]{font-size:12px}
+R ${L} .mh-phase-hero{width:104px!important;height:104px!important;font-size:74px}
+R ${L}:has(>[data-hero-initial-style],>[data-orihime-partner]) .mh-phase-hero{width:64px!important;height:64px!important;font-size:44px}
+R ${L} .mh-phase-bounce-room{margin:12px 0 14px;padding-top:0}
+R ${L} [data-pick-hero] .mh-ph-rune{width:116%;height:auto;margin:0}
+R ${L}:not(:has(>[data-hero-initial-style],>[data-orihime-partner]))>.mh-phase-mid{display:block!important;margin-top:6px;font-size:11px;text-wrap:balance}
+R ${L}>.mh-phase-mid br{display:none}
+R ${L}>button:last-child{margin-top:auto}
+R ${U}>.mh-scroll{justify-content:safe center;gap:10px;padding:12px 6px}
+R ${U}>.mhrun-party{flex:1 1 0}
+R ${U}>.mh-scroll .mh-ph-frame{padding:12px 14px}
+R ${U}>.mh-scroll .mh-ph-frame .w-11{width:64px;height:64px}
+R ${U}>.mh-scroll .mh-ph-frame .text-left>:is(.text-white,.truncate){font-size:16px!important}
+R ${U}>.mh-scroll .mh-ph-frame .text-left>.truncate:first-child{font-size:12px!important}
+R ${U}>.mh-scroll .mh-ph-frame .font-mono{font-size:12px!important}
+R ${U}>:first-child{margin-bottom:6px}
 R .mhrun-party{display:flex;width:100%;min-height:0;height:100%;align-items:flex-end;justify-content:center;padding:4px 0 2px;overflow:hidden}
 R .mhrun-party>span{display:flex;flex:0 1 38%;height:100%;min-width:0;max-height:130px;align-items:flex-end;justify-content:center;margin:0 -3%}
 R .mhrun-party[data-n="1"]>span{flex-basis:60%}
@@ -116,5 +154,25 @@ ${RF_H} ${TT} [data-tactics-training-target] .rounded-full.bg-amber-400{display:
 ${RF_H} ${TT} [data-tactics-training-target] .mh-ph-panel{padding:4px 6px;gap:6px}${RF_H} ${TT} [data-tactics-training-target] .line-clamp-2{font-size:13px}
 ${RF_H} ${TT} [data-tactics-training-progress] .h-9{width:26px;height:26px}
 ${RF_H} ${C}>.mh-scroll>.grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+/* 小さい横の供モン選び・配置・固有技(左の列の幅で見分ける。右の札のぶんは余白に取ってある) */
+@container (max-width:262px) and (max-height:380px){
+${RF_H} :is(${L},${U}) .mh-ph-title{font-size:15px;letter-spacing:0;white-space:nowrap}
+${RF_H} ${A} .mh-ph-title{font-size:15px;letter-spacing:0;white-space:nowrap}
+${RF_H} :is(${L},${U}) .mh-ph-heading::before,${RF_H} :is(${L},${U}) .mh-ph-heading::after{display:none}
+${RF_H} :is(${A},${L},${U}) [data-phase-steps]{display:none}
+${RF_H} ${A}>[data-pick-head]{gap:6px;margin-bottom:0!important}
+${RF_H} ${A} .mh-ph-plate{font-size:9px;padding-inline:6px;letter-spacing:0;white-space:nowrap}
+${RF_H} ${A}>[data-join-status] .mh-ph-panel-label{white-space:nowrap}
+${RF_H} ${A}>[data-join-status] .mh-ph-panel-label .text-slate-600{display:none}
+${RF_H} ${A}>.mhrun-party{display:none!important}
+${RF_H} ${A} [data-tactics-board-slot]{padding-inline:0;letter-spacing:-.07em}${RF_H} ${A} [data-tactics-board-slot]>span{white-space:nowrap}
+${RF_H} ${A}>.mh-scroll .grid.grid-cols-2:not(.w-full){grid-template-columns:repeat(2,minmax(0,1fr))!important}
+${RF_H} ${L} .mh-phase-hero{width:72px!important;height:72px!important;font-size:50px}
+${RF_H} ${L}>.mh-phase-mid{font-size:10px!important;line-height:1.35;padding:0}
+${RF_H} ${L}>.mh-scroll .mh-phase-card>span[class*="text-[9px]"]{font-size:10px}
+${RF_H} ${U}>.mh-scroll .mh-ph-frame{padding:8px 9px}
+${RF_H} ${U}>.mh-scroll .mh-ph-frame .w-11{width:44px;height:44px}
+${RF_H} ${U}>.mh-scroll .mh-ph-frame .text-left>:is(.text-white,.truncate){font-size:13px!important}
+${RF_H} ${U}>.mh-scroll .mh-ph-frame .font-mono{font-size:10px!important}}
 `;
 };
