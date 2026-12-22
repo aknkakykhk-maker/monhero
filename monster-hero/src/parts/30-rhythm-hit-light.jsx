@@ -87,7 +87,7 @@ const rhythmCreateHitLightGl=(gl,host)=>{
   ['aPos','aUv','aGain','aTint','aDeep'].forEach((name,i)=>gl.bindAttribLocation(prog,i,name));gl.linkProgram(prog);
   if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(prog)||'hit light link');
   const uView=gl.getUniformLocation(prog,'uView'),uTex=gl.getUniformLocation(prog,'uTex');
-  const MAX=1000,WORDS=7,bytes=new ArrayBuffer(MAX*4*WORDS*4),F=new Float32Array(bytes),U=new Uint32Array(bytes),B=new Uint8Array(bytes);
+  const MAX=1400,WORDS=7,bytes=new ArrayBuffer(MAX*4*WORDS*4),F=new Float32Array(bytes),U=new Uint32Array(bytes),B=new Uint8Array(bytes);
   const vb=gl.createBuffer(),ib=gl.createBuffer(),index=new Uint16Array(MAX*6);
   for(let i=0;i<MAX;i++){const o=i*6,v=i*4;index[o]=v;index[o+1]=v+1;index[o+2]=v+2;index[o+3]=v+2;index[o+4]=v+1;index[o+5]=v+3;}
   gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,index,gl.STATIC_DRAW);
@@ -161,7 +161,8 @@ const rhythmCreateHitLightGl=(gl,host)=>{
       const v=host.view();if(v[0]!==viewW||v[1]!==viewH){viewW=v[0];viewH=v[1];gl.uniform2f(uView,viewW,viewH);gl.uniform1i(uTex,0);}
       gl.drawElements(gl.TRIANGLES,n*6,gl.UNSIGNED_SHORT,0);n=0;host.claim(host.restore);
     },
-    warm(){host.texture(api.atlas||(api.atlas=RHYTHM_HIT_LIGHT_ATLAS.canvas));},
+    // 演奏の前に、絵を GPU へ渡し、このシェーダーと重ね方で1回だけ試し描きする(初めて使った瞬間に止まるのを、演奏の外で済ませる。画面の外なので見えない)
+    warm(){if(!host.texture(api.atlas||(api.atlas=RHYTHM_HIT_LIGHT_ATLAS.canvas)))return;n=0;api.quad(-9,-9,-8,-9,-9,-8,-8,-8,0,.01,0,.01,1,1);api.flush();quads=area=0;},
     dispose(){try{gl.deleteBuffer(vb);gl.deleteBuffer(ib);gl.deleteProgram(prog);}catch(e){}},
   };
   return api;
@@ -230,8 +231,8 @@ const rhythmCreateHitLight=(id,pen)=>{
       if(t<170){pen.ink(ink);const u=t/170;pen.sprite(C.glow,x,y-6*k,w*1.9,64*k,0,(1-u)*[.3,.5,.8,1,1][Math.max(0,l)]);pen.sprite(C.lens,x,y,w*(1.2+.45*u),[12,18,24,28,30][Math.max(0,l)]*k*(1-.5*u),0,(1-u)*(l>0?1:.7));}
       if(l<=-1){A.wave(x,y,w,.72,.42,t/380,4.4,.95,INK.BAD,.3,1);pen.ink(INK.BAD);for(let i=0;i<2;i++){const u=t/380;if(u<1)pen.sprite(C.drop,x+(i?1:-1)*w*.28,y+30*k*u*u,6*k,9*k,Math.PI,(1-u)*.8);}return;}
       A.wave(x,y,w,.42,[.9,.95,1.12,1.25,1.4][l],t/(l>1?400:320),[4.4,3.6,4.6,5.4,5.8][l],[.95,.85,1,1,1][l],l===0?INK.GOOD:ink,.27,l===0?1:0);
-      if(l>=3)A.wave(x,y,w,.3,.92,(t-75)/330,4,.8,ink);
-      if(l>=4&&t<430)for(let i=0;i<6;i++){const u=(t-20)/400;if(u>0&&u<1){const rx=w*(.5+1.12*out(u));pen.ink(RB[i]);pen.arc(S[0],x,y,rx,rx*.27,2.4*k,1.6*k,i*TAU/6,(i+1)*TAU/6,4,(1-u)*.95,{back:.4});}}
+      if(l>=3&&h.crowd<4)A.wave(x,y,w,.3,.92,(t-75)/330,4,.8,ink);
+      if(l>=4&&t<430&&h.crowd<4)for(let i=0;i<6;i++){const u=(t-20)/400;if(u>0&&u<1){const rx=w*(.5+1.12*out(u));pen.ink(RB[i]);pen.arc(S[0],x,y,rx,rx*.27,2.4*k,1.6*k,i*TAU/6,(i+1)*TAU/6,4,(1-u)*.95,{back:.4});}}
       if(l>=1)A.star(h,x,y,t,[0,26,40,52,66][l],210);
       if(l>=2)A.spout(x,y,w,[0,0,46,64,76][l],t,230,.9,ink);
       A.crown(h,x,y,w,count(h,[0,3,5,8,10]),[0,30,44,62,74][l],t,450,ink);
@@ -240,7 +241,7 @@ const rhythmCreateHitLight=(id,pen)=>{
     release(h,t){
       const x=xOf(h),y=yOf(h),w=h.w,ink=INK[h.tone]||INK.HOLD,l=Math.max(0,h.lvl);if(h.lvl<0)return A.tap(h,t);
       if(t<170){pen.ink(ink);const u=t/170;pen.sprite(C.lens,x,y,w*(1.3+.6*u),24*k*(1-.5*u),0,1-u);}
-      A.wave(x,y,w,.5,[1.1,1.3,1.6,1.85,2][l],t/520,7,1,ink);if(l>=2)A.wave(x,y,w,.4,1.35,(t-90)/430,5,.85,ink);
+      A.wave(x,y,w,.5,[1.1,1.3,1.6,1.85,2][l],t/520,7,1,ink);if(l>=2&&h.crowd<4)A.wave(x,y,w,.4,1.35,(t-90)/430,5,.85,ink);
       // 両はしの光が、上へ抜けていく
       const u=t/300;if(u<1){pen.ink(ink);for(const s of [-1,1]){const px=x+s*w*.5,a=y-150*k*out(u),b=y-(40+175*out(u))*k;pen.beam(S[0],px,a,3*k,px+s*2*k,b,.8*k,(1-u),0);pen.beam(S[0],px,Math.min(y,a+46*k),1*k,px,a,3*k,0,(1-u));}}
       A.spout(x,y,w,[50,70,96,120,132][l],t,300,1,ink);A.star(h,x,y,t,[30,44,58,72,84][l],260);A.crown(h,x,y,w,count(h,[4,7,10,14,16]),[50,70,92,116,130][l],t,560,ink,0,.85);

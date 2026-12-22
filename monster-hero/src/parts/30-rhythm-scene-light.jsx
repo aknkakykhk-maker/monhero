@@ -93,6 +93,12 @@ const rhythmCreateSceneLight=(id,pen)=>{
 // 光の色は、結果の円盤石の縁にそろえる(金 / 水色 / 虹 / 色なしの白 / 灰色)。最後の 0.4 秒で、光が円盤石の止まる場所へ集まる(失敗は集まらずに消える)
 const RHYTHM_FINALE_MS=Object.freeze({am:2600,ae:2200,fc:2000,clear:1350,fail:1650});
 const RHYTHM_FINALE_TITLES=Object.freeze({fc:'FULL COMBO!',ae:'ALL EXCELLENT!!',am:'ALL MARVELOUS!!',clear:'CLEAR',fail:'FAILED'});
+const rhythmFinaleTierOf=result=>!result?'clear':result.cleared===false?'fail':rhythmCelebrateTierOf(result)||'clear';
+// 題の字。フルコンボ以上は今の字のまま、ふつうのクリアは白・失敗は灰色で落ちてくる
+const RHYTHM_FINALE_CSS=`[data-rhythm-finale][data-tier="clear"] [data-rhythm-celebrate-slam]{font-size:min(52px,13cqw);letter-spacing:.06em;background:linear-gradient(180deg,#fff 0%,#eaf1ff 52%,#b9ccff 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+[data-rhythm-finale][data-tier="fail"] [data-rhythm-celebrate-slam]{font-size:min(48px,12cqw);letter-spacing:.08em;background:linear-gradient(180deg,#cfd5e6 0%,#8b94b2 55%,#59627f 100%);-webkit-background-clip:text;background-clip:text;color:transparent;animation:mhRhythmFinaleDrop .7s cubic-bezier(.3,1.2,.5,1) .12s both}
+@keyframes mhRhythmFinaleDrop{0%{transform:translateY(-34px) rotate(-3deg);opacity:0}45%{opacity:1}70%{transform:translateY(6px) rotate(2deg)}100%{transform:translateY(0) rotate(1deg);opacity:1}}
+@media (prefers-reduced-motion:reduce){[data-rhythm-finale] *{animation:none!important}}`;
 // 結果の円盤石が止まる場所(中心と半径・画面の左上から。42-refresh-f.jsx の .rfb-disc を測った値から、間の大きさは比で出す)
 const rhythmFinaleGoal=(W,H)=>{const wide=W>H,mix=(a,b,u)=>a+(b-a)*Math.max(0,Math.min(1.25,u)),u=wide?(W-568)/(844-568):(W-320)/(390-320);
   return wide?{x:mix(120,163,u),y:mix(58,78,u),r:mix(52,70,u)}:{x:mix(129,180,u),y:mix(62,90,u),r:mix(56,80,u)};};
@@ -100,7 +106,7 @@ const rhythmFinaleGoal=(W,H)=>{const wide=W>H,mix=(a,b,u)=>a+(b-a)*Math.max(0,Ma
 const rhythmCreateFinaleLight=(id,pen)=>{
   const C=RHYTHM_HIT_LIGHT_ATLAS.cells,S=RHYTHM_HIT_LIGHT_ATLAS.strips,RB=RHYTHM_HIT_LIGHT_RAINBOW,TAU=Math.PI*2,out=u=>1-(1-u)*(1-u)*(1-u),clamp=v=>v<0?0:v>1?1:v,io=u=>u*u*(3-2*u);
   const rnd=(s,i)=>{let t=(s+Math.imul(i+1,0x6D2B79F5))|0;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return ((t^(t>>>14))>>>0)/4294967296;};
-  const GOLD=rhythmHitLightInk('#ffd65c','#ff8a1e'),AQUA=rhythmHitLightInk('#a8ecff','#2f9bff'),MOON=rhythmHitLightInk('#eef3ff','#8ea6e8'),GRAY=rhythmHitLightInk('#7f88a6','#343b59',.9),DIM=rhythmHitLightInk('#6d7694','#2a3050');
+  const GOLD=rhythmHitLightInk('#ffd65c','#ff8a1e'),AQUA=rhythmHitLightInk('#a8ecff','#2f9bff'),MOON=rhythmHitLightInk('#eef3ff','#8ea6e8'),GRAY=rhythmHitLightInk('#7f88a6','#343b59',.9),DIM=rhythmHitLightInk('#6d7694','#2a3050'),NIGHT=rhythmHitLightInk('#04030f','#000000',1);
   // 段ごとの色: i 番目の光の色
   const inkOf=(tier,i)=>tier==='am'?RB[i%6]:tier==='ae'?(i%3===2?GOLD:AQUA):tier==='fc'?(i%4===3?MOON:GOLD):tier==='clear'?MOON:GRAY;
   const RANK={am:4,ae:3,fc:2,clear:1,fail:0};
@@ -158,6 +164,7 @@ const rhythmCreateFinaleLight=(id,pen)=>{
     id,
     // 動きを減らす設定では、判定線の光と輪を止めた形で出すだけ
     draw(tier,t,size,still){W=size.W;H=size.H;line=size.line;k=size.k;E=size.edges;const ms=RHYTHM_FINALE_MS[tier]||1500,D=rhythmFinaleGoal(W,H);
+      {const g=.5*clamp(t/220),v=S[4].v,u=(S[4].u0+S[4].u1)/2;pen.ink(NIGHT);pen.quad(0,0,W,0,0,H,W,H,u,u,v,v,g*(tier==='fail'?1.35:1),g*(tier==='fail'?1.2:.8));}
       if(still){const g=clamp(t/200)*clamp((ms-t)/300);pen.ink(inkOf(tier,0));pen.sprite(C.lens,W/2,line,W*.9,40*k,0,g);if(tier!=='fail')pen.ring(S[0],W/2,H*.44,Math.min(W,H)*.3,Math.min(W,H)*.3,5*k,5*k,g);return;}
       if(tier==='fail')fail(t);else (id==='b'?Bl:A)(tier,t,ms,D);},
   };

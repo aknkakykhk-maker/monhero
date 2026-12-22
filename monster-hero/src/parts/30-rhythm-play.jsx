@@ -1778,7 +1778,7 @@ const rhythmResultCrossMs=(previous,score)=>{const prev=Number(previous)||0,to=N
   return Math.round(RHYTHM_RESULT_COUNT.scoreAt+(1-Math.cbrt(1-prev/to))*RHYTHM_RESULT_COUNT.scoreMs);};
 // 自己ベストとの差の文(止まった形と数えている途中で同じ言い方)
 const rhythmBestDiffText=(value,prev)=>{const diff=value-prev;return diff>0?`前の自己ベストから +${diff.toLocaleString()}`:diff===0?'自己ベストと同じスコア':`自己ベストまで あと ${(-diff).toLocaleString()}`;};
-const RhythmCelebrateFx=({tier,maxCombo,sparksOn,onSkip})=>{
+const RhythmCelebrateFx=({tier,maxCombo,sparksOn,onSkip,finale=''})=>{
   const rootRef=useRef(null);
   const [lineRatio,setLineRatio]=useState(.88);
   React.useLayoutEffect(()=>{
@@ -1787,6 +1787,11 @@ const RhythmCelebrateFx=({tier,maxCombo,sparksOn,onSkip})=>{
     const pct=parseFloat(getComputedStyle(host).getPropertyValue('--mh-judgment-line-bottom'));
     if(Number.isFinite(pct)&&pct>0&&pct<60)setLineRatio(1-pct/100);
   },[]);
+  // 曲の終わりの見せ場(見本): 光は板のほうで描くので、ここは題の字だけ
+  if(finale)return <div ref={rootRef} data-rhythm-celebrate data-rhythm-finale={finale} data-tier={tier} role="button" aria-label={`${RHYTHM_FINALE_TITLES[tier]} 結果へ進む`} onClick={onSkip}>
+    <style>{RHYTHM_FINALE_CSS}</style>
+    <div data-rhythm-celebrate-title><b data-rhythm-celebrate-slam>{RHYTHM_FINALE_TITLES[tier]}</b>{tier!=='fail'&&<small data-rhythm-celebrate-combo>MAX COMBO {maxCombo}</small>}</div>
+  </div>;
   const t=RHYTHM_CELEBRATE_TITLES[tier]?tier:'fc';
   const lanes=Array.from({length:RHYTHM_LANE_COUNT},(_,i)=>{const at=rhythmProjectLane(i,lineRatio);return {left:at.center*100,width:Math.max(4,at.width*100*.86)};});
   const color=i=>t==='am'?RHYTHM_CELEBRATE_RAINBOW[i%6]:t==='ae'?RHYTHM_CELEBRATE_AE[i%2]:'#fde68a';
@@ -3165,6 +3170,8 @@ if(settings.timingDisplay==='METER'&&judgment!=='MISS'&&typeof deltaMs==='number
     // ★2026-11-24(台帳 r1119-143 追記4・社長「フルコンボしたときになにも演出なかった」→「結果と同じくいつも出す」):
     //   演出量「最小」・軽量モード(自動で入る物も)では出していなかったのをやめ、いつも出す。止めるのは「フルコンボの大きな表示」を「出さない」にしたときだけ
     const showCelebrate=!!celebrateTitle&&!failed&&rhythmFxOn(settings,'fullComboBig',true);
+    // 曲の終わりの見せ場(見本・30-rhythm-scene-light.jsx): ひとりの演奏では、ふつうのクリアと失敗にも段を付ける。「フルコンボの大きな表示」を「出さない」にした人には出さない
+    const showFinale=!!sceneLightLook&&!multi&&!raidPlay&&!dungeonRef.current&&!calibrating&&rhythmFxOn(settings,'fullComboBig',true);
     // ハイスコアを更新したときの演出(2026-10-06・ユーザー指示「ハイスコア更新したときはもっとちゃんと演出がほしい」)の材料。
     // previousBestScore … 更新前のBEST(初めての記録は0)。recordFx … 結果画面の上に重ねる演出を出すときだけ入れる。
     //   初めての記録(前のBESTが0)・失敗・練習・タイミング合わせ・演出量MINIMAL・軽量モードでは出さない(札と数字だけ)。
@@ -3177,7 +3184,7 @@ if(settings.timingDisplay==='METER'&&judgment!=='MISS'&&typeof deltaMs==='number
     // 数え上げるときは、前の自己ベストを越えた瞬間(初めての記録は数字が決まる瞬間)に鳴らす
     const recordSeAt=recordSeDelay===null?null:countAnim?Math.max(recordSeDelay,rhythmResultCrossMs(previousBestScore,score)??RHYTHM_RESULT_COUNT.janAt):recordSeDelay;
     const recordSe=recordSeAt===null?null:{id:`${Date.now()}-${score}-se`,delayMs:recordSeAt};
-    setView(v=>({...v,status:showCelebrate?'celebrate':'result',score,combo:run.combo,maxCombo:run.maxCombo,counts:rhythmJudgmentsWithNodes(run.counts,nodeJudgments),fast:run.fast,slow:run.slow,fastLow:Number(run.fastLow)||0,slowLow:Number(run.slowLow)||0,precise:run.precise,result:{...result,...(nodeJudgments?{tickShown:rhythmTicksWithoutNodes(result,nodeJudgments,nodeTotal)}:{}),isNewRecord,previousBestScore,countAnim,recordSe,bestScore:merged.bestScore,eventPointAward,liveLog,liveLogEndMs,liveLogDownMs,liveLogPick,assistGuarded:assistOn?run.assistGuarded||0:0,mirror:mirrorOn,touchReport}}));
+    setView(v=>({...v,status:showCelebrate||showFinale?'celebrate':'result',score,combo:run.combo,maxCombo:run.maxCombo,counts:rhythmJudgmentsWithNodes(run.counts,nodeJudgments),fast:run.fast,slow:run.slow,fastLow:Number(run.fastLow)||0,slowLow:Number(run.slowLow)||0,precise:run.precise,result:{...result,...(nodeJudgments?{tickShown:rhythmTicksWithoutNodes(result,nodeJudgments,nodeTotal)}:{}),isNewRecord,previousBestScore,countAnim,recordSe,bestScore:merged.bestScore,eventPointAward,liveLog,liveLogEndMs,liveLogDownMs,liveLogPick,assistGuarded:assistOn?run.assistGuarded||0:0,mirror:mirrorOn,touchReport}}));
     /* フルコンボ・ALL EXCELLENT・ALL MARVELOUS の音は、お祝い画面が出ない設定(軽量モード・演出量が最小・フルコン演出OFF)でも鳴らす(2026-11-20 社長
        「フルコンボのとき鳴っていた SE が気づいたら無くなっている」)。お祝い画面が出るときは、その画面に入ったところで鳴る(下の status==='celebrate')ので、ここでは鳴らさない(二重に鳴らさない)。
        ノーツの効果音がOFF・音量0・全体ミュートのときは playFullCombo の中で鳴らない */
@@ -3266,13 +3273,22 @@ if(settings.timingDisplay==='METER'&&judgment!=='MISS'&&typeof deltaMs==='number
   },[recordSeId]);
   useEffect(()=>{
     if(view.status!=='celebrate')return;
-    RHYTHM_NOTE_SE_RUNTIME.playFullCombo(rhythmCelebrateTierOf(view.result)||'fc');
-    celebrateTimerRef.current=setTimeout(()=>{setView(v=>v.status==='celebrate'?{...v,status:'result'}:v);},RHYTHM_CELEBRATE_MS);
+    RHYTHM_NOTE_SE_RUNTIME.playFullCombo(sceneLightLook?rhythmFinaleTierOf(view.result):rhythmCelebrateTierOf(view.result)||'fc');
+    celebrateTimerRef.current=setTimeout(()=>{setView(v=>v.status==='celebrate'?{...v,status:'result'}:v);},sceneLightLook?RHYTHM_FINALE_MS[rhythmFinaleTierOf(view.result)]:RHYTHM_CELEBRATE_MS);
     return ()=>{if(celebrateTimerRef.current){clearTimeout(celebrateTimerRef.current);celebrateTimerRef.current=null;}};
   },[view.status]);
   /* ビートクエストのターン制(T1): 6秒の譜面を終えたら、お祝い・結果の画面を出さずにすぐクエストの画面へ戻る(結果は onComplete で渡し済み) */
   const questTurnExitRef=useRef(false);
   useEffect(()=>{if(!(dungeon&&dungeon.quest&&dungeon.quest.turn))return;if((view.status==='celebrate'||view.status==='result')&&!questTurnExitRef.current){questTurnExitRef.current=true;const t=setTimeout(()=>{if(typeof onExit==='function')onExit();},60);return ()=>clearTimeout(t);}return undefined;},[view.status]);
+  // 見せ場の光は、止まった演奏の輪のかわりに、ノーツと同じ板へ描く(板も層も足さない)。結果へ進む・押して飛ばすと、すぐ止まる
+  useEffect(()=>{
+    if(view.status!=='celebrate'||!sceneLightLook||typeof requestAnimationFrame!=='function')return undefined;
+    const tier=rhythmFinaleTierOf(view.result),area=playAreaRef.current;let raf=0,from=0;if(area)area.dataset.rhythmSceneLight=tier==='fail'?'pre':'high';
+    const step=now=>{if(!from)from=now;const travel=measureTravel();
+      if(travel&&travel.ready!==false&&RHYTHM_CANVAS_RENDERER.begin(travel.rect,{hasSky:false,eclipseProjection:eclipseCamRef.current?.projection,nowMs:now,effect:settings.effectAmount,lightweight:false,maxDpr:noteCanvasMaxDprRef.current,sizeScale:1})){RHYTHM_CANVAS_RENDERER.drawFinale(tier,now-from,travel.hitY);RHYTHM_CANVAS_RENDERER.end();}
+      if(now-from<RHYTHM_FINALE_MS[tier]+120)raf=requestAnimationFrame(step);};
+    raf=requestAnimationFrame(step);return()=>cancelAnimationFrame(raf);
+  },[view.status]);
   const skipCelebrate=()=>{if(celebrateTimerRef.current){clearTimeout(celebrateTimerRef.current);celebrateTimerRef.current=null;}setView(v=>v.status==='celebrate'?{...v,status:'result'}:v);};
   useEffect(()=>{
     if(debugPlay||tutorial||calibrating||typeof window==='undefined'||typeof document==='undefined')return;
@@ -4653,7 +4669,7 @@ current.missingHeld?.delete(inputKey);current.activeTouchInputs.delete(inputKey)
     ★演奏の場所(data-rhythm-play-area)は isolation:isolate で重なりを中だけで決める箱なので、赤いふちも中に置く(外に置くと演奏の場所まるごとの上に来る) */}{lifeState==='down'&&<div data-rhythm-down-vignette aria-hidden="true" className="pointer-events-none absolute inset-0" style={{zIndex:canvasNotes?4:1}}/>}{/* 案Z: SKY / GROUND の字は無し(線の位置と影で高さを見せる) */}{/* 演奏を始める前のカウントダウン。Tailwindに頼らず直接書くのは判定ラインと同じ理由で、
     CDNのCSSが間に合わなくても必ず読める大きさで出るようにするため */}
 {/* 最後のノーツのあとの「FULL COMBO」の帯(はじめは隠しておき、取りきった瞬間に判定の処理が出す。描き直しを起こさない) */}<div ref={fullComboBandRef} data-rhythm-fullcombo-band hidden aria-hidden="true"><i data-rhythm-fullcombo-sweep/><b data-rhythm-fullcombo-title>FULL COMBO</b><span data-rhythm-fullcombo-confetti>{RHYTHM_FULLCOMBO_CONFETTI.map((p,k)=><i key={k} style={{left:`${p.x}%`,'--h':p.h,'--d':`${p.d}s`,'--s':p.s,'--r':p.r}}/>)}</span></div>
-{view.status==='celebrate'&&<RhythmCelebrateFx tier={rhythmCelebrateTierOf(view.result)} maxCombo={view.maxCombo} sparksOn={!['OFF','NONE'].includes(rhythmFxPick(settings,'sparks'))} onSkip={skipCelebrate}/>}{countdownStep!==null&&<div data-rhythm-countdown aria-live="assertive" style={{position:'absolute',inset:0,zIndex:20,...(prepareOn?{contain:'strict'}:{}),display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',gap:'8px',pointerEvents:'none',background:'rgba(2,6,23,.35)'}}><b data-rhythm-countdown-step style={{fontSize:countdownStep==='READY'?'44px':'88px',fontWeight:900,lineHeight:1,color:'#fff',letterSpacing:countdownStep==='READY'?'.12em':'0',textShadow:'0 0 18px rgba(103,232,249,.85),0 2px 10px rgba(2,6,23,.95)'}}>{countdownStep}</b><small style={{fontSize:'12px',fontWeight:900,color:'#a5f3fc',textShadow:'0 1px 6px rgba(2,6,23,.95)'}}>{resumeCountdown?'まもなく 再開します':'まもなく はじまります'}</small></div>}
+{view.status==='celebrate'&&<RhythmCelebrateFx finale={sceneLightLook} tier={sceneLightLook?rhythmFinaleTierOf(view.result):rhythmCelebrateTierOf(view.result)} maxCombo={view.maxCombo} sparksOn={!['OFF','NONE'].includes(rhythmFxPick(settings,'sparks'))} onSkip={skipCelebrate}/>}{countdownStep!==null&&<div data-rhythm-countdown aria-live="assertive" style={{position:'absolute',inset:0,zIndex:20,...(prepareOn?{contain:'strict'}:{}),display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',gap:'8px',pointerEvents:'none',background:'rgba(2,6,23,.35)'}}><b data-rhythm-countdown-step style={{fontSize:countdownStep==='READY'?'44px':'88px',fontWeight:900,lineHeight:1,color:'#fff',letterSpacing:countdownStep==='READY'?'.12em':'0',textShadow:'0 0 18px rgba(103,232,249,.85),0 2px 10px rgba(2,6,23,.95)'}}>{countdownStep}</b><small style={{fontSize:'12px',fontWeight:900,color:'#a5f3fc',textShadow:'0 1px 6px rgba(2,6,23,.95)'}}>{resumeCountdown?'まもなく 再開します':'まもなく はじまります'}</small></div>}
 {/* 判定の文字(地上)。空中のある譜面でも、ふつうの難易度と同じ位置・大きさ・濃さ。
     2026-10-11 社長「地上は今まで通り、空中は地上と同じ仕組みを空中版の位置にする」で、空中のある譜面だけ判定線の下へ小さく薄く出していた形(10-10・改善部 R3)をやめた。
     空中のノーツの判定は、下の data-rhythm-sky-judgment-display が空中の判定線の上に出す */}<div data-rhythm-judgment-display data-rhythm-judge-text-pos={!skyChart&&judgeTextPos!=='now'?judgeTextPos:undefined} className="pointer-events-none absolute left-1/2 z-10 w-[88%] -translate-x-1/2 text-center" style={{...rhythmJudgeScaleStyle(settings),bottom:!skyChart&&(judgeTextPos==='raise'||judgeTextPos==='both')?'calc(var(--mh-judgment-line-bottom,12%) + 26%)':!skyChart?'calc(var(--mh-judgment-line-bottom,12%) + 18%)':'calc(var(--mh-judgment-line-bottom,12%) + 38px)',...(!skyChart&&(judgeTextPos==='fade'||judgeTextPos==='both')?{opacity:.55}:null)}}>{/* 判定文字の見た目(色のグラデーション・光・大きさ)は index.html が data-judgment ごとに持つ。
