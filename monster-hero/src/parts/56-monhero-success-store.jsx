@@ -465,7 +465,7 @@ const MsxMonFace = ({ species, colors, className, style, alt = '' }) => (
       : <img src={msxMonThumb(species)} alt={alt} className={className} style={style} draggable={false}/>)
 );
 const msxWho = (aid) => (typeof assistantById === 'function' ? assistantById(aid) : null);
-// 育成の服を固定しているとき(β3・56-monsuc-beta.jsx の msxWearDraw)は、その服で出す
+// モンサクの中はいつもの服・季節の出来事だけ季節の服(56-monsuc-beta.jsx の msxWearDraw)
 const msxWearPick = (aid, ex, draw) => (typeof msxWearDraw === 'function' ? msxWearDraw(aid, ex, draw) : draw(ex));
 const msxFace = (aid, ex = 'normal') => { const w = msxWho(aid); return w && typeof assistantFaceImage === 'function' ? msxWearPick(aid, ex, (e) => assistantFaceImage(w, e)) : ''; };
 // ---- ライバルの持ち主アイコン(2026-11-16 社長: ライバルはモンスターだけでなく持ち主のアイコンとセットで出す) ----
@@ -515,11 +515,6 @@ const msxRivalFaceOf = (rivals, opp) => {
   const cand = Array.isArray(rivals) ? rivals.find((r) => r && ((opp.rivalId && r.id === opp.rivalId) || (!opp.rivalId && r.name === opp.name))) : null;
   return cand || { kind: opp.rivalKind || null, id: opp.rivalId || null };
 };
-// サンタ服の立ち絵(季節の行事のクリスマス・r1207-046)。絵はクリスマスイベントの物をそのまま(立ち絵の置き場は assistantStandArt が決める)。
-//   サンタ服があるのはこの表の助手だけ(社長「あつとソラシドはサンタ服ないよ」: 2人の santa フォルダの絵は探偵の衣装)。表に無い助手・絵の無い表情は、いつもの絵で出す。
-//   表は data/breeder.js のクリスマスの衣装(名前「クリスマス」)と、tools/success/monsuc-xmas-season-check.js が突き合わせる
-const MSX_SANTA_ART_AIDS = Object.freeze(['mua', 'kiki', 'momosuke', 'erubin', 'kyuko', 'dra']);
-const msxSantaBody = (aid, ex = 'happy') => { if (!MSX_SANTA_ART_AIDS.includes(aid)) return msxBody(aid, ex); const w = msxWho(aid); const a = w && typeof assistantStandArt === 'function' ? assistantStandArt(w, ex, 'santa') : null; return a || msxBody(aid, ex); };
 const msxBody = (aid, ex = 'happy') => { const w = msxWho(aid); return w && typeof assistantFullImage === 'function' ? (msxWearPick(aid, ex, (e) => assistantFullImage(w, e)) || msxFace(aid, ex)) : msxFace(aid, ex); };
 const msxAidName = (aid) => { const w = msxWho(aid); return w ? w.name : aid; };
 // 育てた子の「シナリオ・助手」(2026-12-04 社長「育成後のマスモンとかのデータに、どのシナリオでどの助手でやったかも出して。ランキングからも見れるように」)。

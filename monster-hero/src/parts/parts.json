@@ -96,6 +96,38 @@
       "role": "モンヒロバトルの技の演出の一新(ステップ1: よく見る技5つのコマ送りの絵と録音の効果音。見せるだけで数字・待ち時間は変えない)"
     },
     {
+      "file": "24-battle-fx-boost-trial.jsx",
+      "role": "技の演出の強化を実機で新旧くらべる切り替えと、1発ごとの重さの札(デバッグだけ。選んでいない端末では何もしない)"
+    },
+    {
+      "file": "24-battle-fx-boost-gl.jsx",
+      "role": "モンヒロバトルの技の演出の強化の共通の部品(WebGL の一括描画・組の絵の読み込みと手放し・重いときの自動の弱)。公開の印が切のあいだは動かない"
+    },
+    {
+      "file": "24-battle-fx-boost-sheets.jsx",
+      "role": "技の演出の強化の絵の場所の表(自動で作る。作り直し: tools/battle/battle-fx-boost-atlas.py)"
+    },
+    {
+      "file": "24-battle-fx-boost.jsx",
+      "role": "技の演出の強化の組み立て(炎・雷・フロリエルの変身と技)。時刻を渡せば同じ絵になる"
+    },
+    {
+      "file": "24-battle-fx-boost-acts.jsx",
+      "role": "技の「動きの型」の組み立てと、技の名前→型の表(見本から自動で取り込む。取り込み: tools/battle/battle-fx-boost-acts-sync.js)"
+    },
+    {
+      "file": "24-battle-fx-boost-elems.jsx",
+      "role": "技の「動きの型」のうち、属性の絵が主役の組み立て(水・氷・光・闇・炎。見本から自動で取り込む)"
+    },
+    {
+      "file": "24-battle-fx-boost-player.jsx",
+      "role": "動きの型を画面で動かす部品(その子と敵は画面の絵を CSS で・技の形だけ canvas で)"
+    },
+    {
+      "file": "24-battle-fx-boost-stage.jsx",
+      "role": "技の演出の強化を戦いの画面に置く部品(1発の段取り・canvas・使う子の焼き・CRITICAL!)"
+    },
+    {
       "file": "24-crash-watch.jsx",
       "role": "落ちたときの記録(前に出たまま終わったら次の起動で記録に足し、HOME で一度だけ知らせる)。新しいキー mh_crash_watch_v1・mh_crash_log_v1 だけを使う"
     },
@@ -837,6 +869,10 @@
     {
       "file": "56-monsuc-intro.jsx",
       "role": "部品: モンヒロサクセスの育成の始まりの場面 MsxRunIntro(シナリオごとの台本 scn.<助手>.start.* を1行ずつ・毎回の育成の最初に1回・2回目から「とばす」)。保存は mh_monsuc_beta_v1 の seen.start だけ。公開の印 monheroSuccess の後ろ"
+    },
+    {
+      "file": "56-monsuc-seasontalk.jsx",
+      "role": "部品: モンヒロサクセスの季節の行事(ハロウィン・クリスマス)の前の短い会話 MsxSeasonTalk。台本 scn.<助手>.wear.*・乱数も保存も使わない"
     },
     {
       "file": "56-monsuc-kifx.jsx",

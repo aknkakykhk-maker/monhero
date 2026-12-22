@@ -181,7 +181,7 @@
     {"id":"ev.season.dec1.kyuko1","who":"kyuko","e":"normal","t":"大そうじかぁ。ほどほどでいいと思う笑"},
     {"id":"ev.season.dec2.kyuko1","who":"kyuko","e":"happy","t":"いい1年だったね。来年もよろしくぅ"},
     {"id":"ev.season.dec3.kyuko1","who":"kyuko","e":"excited","t":"来年で最後だね。計画、ちゃんと組んどくよw"},
-    {"id":"ev.season.xmas1.kyuko1","who":"kyuko","e":"wink","t":"サンタ服も、俺が着ると似合っちゃうよねw"},
+    {"id":"ev.season.xmas1.kyuko1","who":"kyuko","e":"wink","t":"飾りの色、俺が決めていい？ センスには自信あるよぉw"},
     {"id":"ev.season.xmas2.kyuko1","who":"kyuko","e":"normal","t":"配る順番を組めば、効率いいよぉ笑"},
     {"id":"ev.season.xmas3.kyuko1","who":"kyuko","e":"happy","t":"メリークリスマス。……たまには、こういうのもいいねw"},
     {"id":"ev.season.pfeb1.kyuko1","who":"kyuko","e":"excited","t":"分量はきっちり量るよぉ。お菓子は計算だからね笑"},
@@ -282,6 +282,13 @@
     {"id":"ev.wish.b.kyuko1","who":"kyuko","e":"normal","c":"b","t":"ほい、了解。{name}の読みのほうが、当たることもあるしねw"},
     {"id":"ev.wish.done.kyuko1","who":"kyuko","e":"excited","t":"おぉ、ほんとにやってくれた！ {name}も{mon}も、さすがだよぉ！"},
     {"id":"ev.wish.miss.kyuko1","who":"kyuko","e":"happy","t":"だいじょぶだいじょぶ。俺の読みが甘かっただけ。気にしないでねぇ笑"},
+    {"id":"scn.kyuko.wear.oct.a.kyuko1","who":"kyuko","e":"happy","t":"ハロウィンだねぇ。{mon}、今夜はちょっと夜ふかしする？w"},
+    {"id":"scn.kyuko.wear.oct.b.kyuko1","who":"kyuko","e":"wink","t":"この時期の町、にぎやかでいいよねぇ。{mon}、どこから回る？笑"},
+    {"id":"scn.kyuko.wear.xmas.a.kyuko1","who":"kyuko","e":"wink","t":"黄色いサンタ、めずらしいでしょ。帽子に音符もついてるよぉw"},
+    {"id":"scn.kyuko.wear.xmas.a.narr1","who":"narr","t":"{mon}は、帽子の音符をふしぎそうに見ている。"},
+    {"id":"scn.kyuko.wear.xmas.a.kyuko2","who":"kyuko","e":"happy","t":"{mon}、いいところに気づくねぇ。見る目あるよぉw"},
+    {"id":"scn.kyuko.wear.xmas.b.kyuko1","who":"kyuko","e":"happy","t":"今日は黄色のサンタだよぉ。町で一番目立つでしょw"},
+    {"id":"scn.kyuko.wear.xmas.b.kyuko2","who":"kyuko","e":"wink","t":"{mon}、はぐれたら、この帽子を目印にしてねぇ笑"},
   ];
   const heads = null;
   const part = Object.freeze({ rows: Object.freeze(rows), heads });
