@@ -1,9 +1,11 @@
 # モンヒロ｜いま何をしてる？
 
-10:10 JST 更新 · 12月22日  
+10:35 JST 更新 · 12月22日  
 ビークエ体験版は引き続き非公開。**属性装備は返事待ちなし。** 第51話の小ガニと図鑑の技モーションBはmain入り。モンビーの新演奏画面「星渡りの夜」は配信済み。
 
-**10:10の確認**：モンビーの新曲 [Beyond the Falling Sky #10391](https://github.com/aknkakykhk-maker/monhero/pull/10391) は短縮版の音源待ちで公開保留。検査係6が[切り替えの手順](status/kensa6-10391-short-full-20261222.md)を作成。音源が届いてから、今のフル譜面は変えず、ショートとフルを選べる形で両方を検査する。モッチーの[描き直し素材9枚](https://github.com/aknkakykhk-maker/monhero/commit/5d7e681f956be45077e2291405c5b0cabe5e01af)はぽっけがmainの素材置き場に追加済み。次はモデルくんの染色マスク・待機・歩き。ゲーム表示はまだ変えていない。見回りの稼働サブエージェントは0体。
+**10:35の確認｜モンビー**：[Beyond the Falling Sky #10391](https://github.com/aknkakykhk-maker/monhero/pull/10391) にショート・フルの両版が揃った。ぽっけの隔離検査では、どちらから買っても500Pは1回だけ、読み直し後も両方解放、交換所の札は1枚。全6難易度のフル譜面は以前の版と一致し、両MP3の全体をデコードできた。フルは音源340.032秒に対し譜面データ299.467秒。元の版からの差なので変更はせず、終曲時に残りの音がどう扱われるかは検査係6の実プレイ確認に残す。公式CI・ミハリ・公開は未確定。
+
+**モッチー・技の演出（10:35確認）**：ぽっけの[正面素材9枚](https://github.com/aknkakykhk-maker/monhero/commit/5d7e681f956be45077e2291405c5b0cabe5e01af)は素材のみ。横向きと新しい歩きは保留、既存絵の染色修正はモデルくんの[別PR #10491](https://github.com/aknkakykhk-maker/monhero/pull/10491)（未マージ）。[フロリエルの新演出 #10493](https://github.com/aknkakykhk-maker/monhero/pull/10493)は試験のみ。GPUなしの同じ環境で通常技は710→955 CPU ms/秒（約35%増）。次は同じ技の再計測、iPhoneと繰り返し戦闘のメモリ。軽さの公開条件は未達。
 
 **新しい分担（22:18）**：[窓口の記録](president/20261221-2218-claude.md)。作り手は変更を枝に置き、変更点と確認範囲を渡す。正式検査・CIはクロードの検査係1、mainへの取り込みはマージ係2。コーデックス12は[17枝を引き継ぎ済み](requests/transfer-20261221-2221-codex12.md)。[#10455](https://github.com/aknkakykhk-maker/monhero/pull/10455)として4件（#10440・#10442・#10443・#10444）が03:05にmain入り。#10441は先に反映済み。取得と並列ビルドの2枝は現在のbuild手順と設計がぶつかり、[検査係が作り手へ差し戻し](replies/ci-build-job-conflict-20261221-kensa1-codex12.md)。
 
@@ -15,7 +17,7 @@
 
 **ホーム刷新（09:10確認）**：[レビューPR #10483](https://github.com/aknkakykhk-maker/monhero/pull/10483)は引き続きマージ保留・未公開。トビラくんが[縦ホームの第2案](https://github.com/aknkakykhk-maker/monhero/blob/ab4c16f9292ca1302a1abbc81bc74b7f5b0016a5/docs/progress/home-refresh-2026-12-22/4-home-tate-v2.webp)を追加。ギフト検査は新旧両方の入口を探す形に修正し、[公式再検査](https://github.com/aknkakykhk-maker/monhero/actions/runs/50931639044)中。iPhone実機・正式取り込みは未確認。
 
-**01:50のマージ確認**：[#10459](https://github.com/aknkakykhk-maker/monhero/pull/10459)はクリスマス関連の検査を直し、CI 6件合格でmain `7e4ff0b8`。Pagesの完了は未確認。[#10391](https://github.com/aknkakykhk-maker/monhero/pull/10391)は曲別形式に組み直し済み。現在はショート音源待ち。CI高速化2件は下の03:50の確認を参照。
+**01:50のマージ確認**：[#10459](https://github.com/aknkakykhk-maker/monhero/pull/10459)はクリスマス関連の検査を直し、CI 6件合格でmain `7e4ff0b8`。Pagesの完了は未確認。[#10391](https://github.com/aknkakykhk-maker/monhero/pull/10391)は曲別形式に組み直し済み。ショート実装後、検査待ち。CI高速化2件は下の03:50の確認を参照。
 
 **03:10の引き継ぎ確認**：月蝕の視点演出・奥行き・打点の光 [#10461](https://github.com/aknkakykhk-maker/monhero/pull/10461)は02:54にmain入りし、[Pages配信](https://github.com/aknkakykhk-maker/monhero/actions/runs/50863043719)も成功。「視点演出」は初期値オフ。iPhone実機は未確認。検査係4が続く軽量化3件を担当。ホーム刷新は検査係4が[担当控え](status/kensa4-20261222.md)で作業枝を確認。PR・取り込みなし。
 
