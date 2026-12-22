@@ -1,7 +1,7 @@
 // ===== 演奏中の表示「刃」(2026-12-22 社長の選択 r1222-082「案1 刃」・「残り時間とかスコアとか…ジャケットの出し方とかますもんとかも」) =====
 // 資料: docs/progress/beat/hud-blade-2026-12-22/README.md
 //
-// ・始まり(画面が斜めに切れて舞台が現れる)→ 演奏中(左右の刀)→ 節目 → 曲の終わり(また閉じて結果へ)を、同じ「切れ」でつなぐ
+// ・始まり(画面が斜めに切れて舞台が現れる)→ 演奏中(左右の刀)→ 節目 を、同じ「切れ」でつなぐ。曲の終わりは表示が引っ込むだけで、演出は RhythmCelebrateFx の側が持つ
 // ・ジャケットは「吊り画面」・マスモンは「四隅で構える」(12/22 社長の選択。止め絵の2案ずつから)
 // ・公開の印 RHYTHM_HUD_LOOK_RELEASE(false の間は、いまの表示が既定)。端末の印 mh_rhythm_hud_look_v1('1'=刃・'0'=前の表示。デバッグ画面)が優先。道の背景(月蝕など)とは関係なく効く
 // ・判定・点・ライフの決め方・設定の効き方には触れない。中身を書く所(30-rhythm-play.jsx)は今のままで、置き場所と見た目だけを替える
@@ -216,9 +216,6 @@ const RhythmHudLookIntro=({intro,song,difficulty,level,art,color,credit,isLandsc
     {hint&&<small data-rhythm-song-intro-wait data-hl-intro-hint>{hint}</small>}
   </div>;
 };
-// 曲の終わり: 閉じた幕が開いて結果が出る(結果の画面の上に一度だけ重ねる)
-const RhythmHudLookShutter=({art,isLandscape,color})=>{const [on,setOn]=useState(true);useEffect(()=>{const t=setTimeout(()=>setOn(false),620);return()=>clearTimeout(t);},[]);
-  return on?<div data-hl-shutter data-hl-wide={isLandscape?'1':undefined} aria-hidden="true" style={{...rhythmHudLookCut(isLandscape),'--hl-dc':color}}><style>{RHYTHM_HUD_LOOK_CSS}</style><RhythmHudLookHalves art={art}/></div>:null;};
 
 // ===== 演奏画面の中に1つ置く。CSS・ジャケット・残り時間・節目 =====
 const RhythmHudLook=({song,chart,endMs,art,isLandscape,intro,milestone,status,settings})=>{
@@ -295,7 +292,6 @@ const RhythmHudLook=({song,chart,endMs,art,isLandscape,intro,milestone,status,se
 // 切れの向きは「/」にそろえる(字の傾き・刃の先・幕の切れ目)。色は 墨(ふち)・水色と桃(道の左右の色)・金(サビと残りわずか)・ランクと難易度の色だけ
 const RHYTHM_HUD_LOOK_CSS=(()=>{
   const M='main[data-rhythm-hud-look]',X='!important',tall=`${M}:not([data-hl-wide])`,wide=`${M}[data-hl-wide]`,ink='#050417';
-  const rim=(w,drop)=>`drop-shadow(${w}px 0 0 ${ink}) drop-shadow(-${w}px 0 0 ${ink}) drop-shadow(0 ${w}px 0 ${ink}) drop-shadow(0 -${w}px 0 ${ink}) drop-shadow(0 ${drop}px 0 ${ink})`;
   const mon=n=>`[data-rhythm-side-monster="${n}"]`;
   return `
 ${M}{container-type:size;--hl-gold:#ffd978;--hl-top:calc(var(--mh-sa-top,0px) + 9px);--hl-l:calc(10px + var(--mh-sa-left,0px));--hl-r:calc(10px + var(--mh-sa-right,0px))}
@@ -494,9 +490,8 @@ ${wide} [data-rhythm-countdown-step][data-step="READY"]{font-size:72px${X}}
 @keyframes mhHlCount{0%{opacity:0;transform:scale(2.1)}16%{opacity:1;transform:scale(.95)}26%{transform:scale(1)}82%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(.9)}}
 ${M} [data-hl-count-cut]{position:absolute;left:50%;top:50%;width:150%;height:4px;margin:-2px 0 0 -75%;background:linear-gradient(90deg,transparent,#fff 30% 70%,transparent);animation:mhHlSlash 420ms cubic-bezier(.3,.1,.2,1) both}
 @keyframes mhHlSlash{0%{opacity:1;transform:rotate(-21deg) translateX(-60%) scaleX(.1)}45%{opacity:1;transform:rotate(-21deg) translateX(0) scaleX(1)}100%{opacity:0;transform:rotate(-21deg) translateX(50%) scaleX(.2)}}
-/* ── 幕(始まり・結果の前) ── */
-[data-hl-intro],[data-hl-shutter]{position:absolute;inset:0;z-index:45;overflow:hidden;background:none${X}}
-[data-hl-shutter]{position:fixed;z-index:70;pointer-events:none}
+/* ── 始まりの幕 ── */
+[data-hl-intro]{position:absolute;inset:0;z-index:45;overflow:hidden;background:none${X}}
 [data-hl-intro],[data-hl-intro][data-intro-closing="1"]{animation:none${X}}
 [data-hl-half]{position:absolute;inset:0;background:#0b0922 center/cover no-repeat;will-change:transform}
 [data-hl-half="a"]{clip-path:polygon(0 0,100% 0,100% 46%,0 62%)}
@@ -508,14 +503,12 @@ ${M} [data-hl-count-cut]{position:absolute;left:50%;top:50%;width:150%;height:4p
 [data-hl-intro][data-intro-closing="1"] [data-hl-half="a"]{animation:mhHlOpenA var(--intro-close-ms,240ms) cubic-bezier(.55,0,.85,.35) both}
 [data-hl-intro][data-intro-closing="1"] [data-hl-half="b"]{animation:mhHlOpenB var(--intro-close-ms,240ms) cubic-bezier(.55,0,.85,.35) both}
 [data-hl-intro][data-hl-wide][data-intro-closing="1"] [data-hl-half="a"]{animation-name:mhHlOpenAw}[data-hl-intro][data-hl-wide][data-intro-closing="1"] [data-hl-half="b"]{animation-name:mhHlOpenBw}
-[data-hl-shutter] [data-hl-half="a"]{animation:mhHlOpenA .34s cubic-bezier(.55,0,.85,.35) .14s both}[data-hl-shutter] [data-hl-half="b"]{animation:mhHlOpenB .34s cubic-bezier(.55,0,.85,.35) .14s both}
-[data-hl-shutter][data-hl-wide] [data-hl-half="a"]{animation-name:mhHlOpenAw}[data-hl-shutter][data-hl-wide] [data-hl-half="b"]{animation-name:mhHlOpenBw}
 [data-hl-slash]{position:absolute;left:var(--hl-cx);top:var(--hl-cy);width:var(--hl-len);height:4px;margin:-2px 0 0 calc(var(--hl-len)*-.5);background:#fff;transform:rotate(var(--hl-deg)) scaleX(1);animation:mhHlDraw .16s cubic-bezier(.3,0,.1,1) .02s both}
 [data-hl-slash]::before{content:"";position:absolute;left:0;right:0;top:-15px;height:34px;background:#fff;animation:mhHlFlash .3s ease-out .08s both}
 [data-hl-slash]::after{content:"";position:absolute;left:0;right:0;top:6px;height:10px;background:var(--hl-dc,#67e8f9)}
 @keyframes mhHlDraw{from{transform:rotate(var(--hl-deg)) scaleX(0)}}@keyframes mhHlFlash{from{opacity:1}to{opacity:0}}
 [data-hl-cover] [data-hl-slash]{display:none}
-[data-intro-closing="1"] [data-hl-slash],[data-hl-shutter] [data-hl-slash]{animation:mhHlGone .16s linear both}[data-hl-shutter] [data-hl-slash]{animation-delay:.14s}[data-hl-shutter] [data-hl-slash]::before{animation:mhHlFlash .16s ease-out both}
+[data-intro-closing="1"] [data-hl-slash]{animation:mhHlGone .16s linear both}
 [data-intro-closing="1"] [data-hl-slash]::before{animation:mhHlFlash .16s ease-out both}
 @keyframes mhHlGone{to{opacity:0}}
 [data-hl-intro-art]{position:absolute${X};left:50%;top:29%;width:min(68%,300px);aspect-ratio:1/1;margin-left:calc(min(68%,300px)*-.5);overflow:visible${X};box-shadow:0 0 0 3px #fff,10px 10px 0 3px ${ink}${X};animation:mhHlCard .36s cubic-bezier(.15,.9,.25,1) .08s both${X};translate:0 -50%}
@@ -534,23 +527,7 @@ ${M} [data-hl-count-cut]{position:absolute;left:50%;top:50%;width:150%;height:4p
 [data-hl-wide] [data-hl-intro-hint]{bottom:10px;left:51%;right:20px;text-align:left}
 [data-hl-intro][data-intro-short="1"] :is([data-hl-intro-art],[data-rhythm-song-intro-title],[data-hl-plate],[data-rhythm-song-intro-credit]){animation-duration:.2s${X};animation-delay:.1s${X}}
 [data-hl-intro][data-intro-closing="1"] [data-hl-intro-text],[data-hl-intro][data-intro-closing="1"] [data-hl-intro-hint]{animation:mhHlGone .1s linear both${X}}
-/* ── 曲の終わり ── */
-${M} [data-rhythm-fullcombo-band]::before{top:44%;height:20%;background:rgba(5,4,23,.92);border:0;clip-path:polygon(0 30%,100% 0,100% 70%,0 100%);animation:mhHlBand .24s cubic-bezier(.2,.9,.2,1) both}
-@keyframes mhHlBand{from{transform:translate(-100%,-50%)}to{transform:translate(0,-50%)}}
-${M} [data-rhythm-fullcombo-title],${M} [data-rhythm-celebrate-slam]{white-space:nowrap;line-height:1${X};font-size:min(14cqw,70px)${X};font-style:italic;font-weight:900;letter-spacing:-.035em;background:linear-gradient(176deg,#fffdf2 0 45%,#ffd152 46%,#f0a12b)${X};background-size:100% 100%${X};-webkit-background-clip:text${X};background-clip:text${X};color:transparent;-webkit-text-stroke:0;filter:${rim(2.5,5)}${X}}
-${M} [data-rhythm-fullcombo-title]{top:44%;transform:translateY(-50%);animation:mhHlTitle .4s cubic-bezier(.2,.9,.2,1) .1s both}
-${M} :is([data-rhythm-fullcombo-band],[data-rhythm-celebrate])[data-tier="am"] :is([data-rhythm-fullcombo-title],[data-rhythm-celebrate-slam]){font-size:min(10.2cqw,58px)${X};background:linear-gradient(96deg,#ff9db0,#ffe08a 26%,#b8f5a0 46%,#8be9ff 66%,#d3b4ff 86%,#ffb0e4)${X};-webkit-background-clip:text${X};background-clip:text${X}}
-${M} :is([data-rhythm-fullcombo-band],[data-rhythm-celebrate])[data-tier="ae"] :is([data-rhythm-fullcombo-title],[data-rhythm-celebrate-slam]){font-size:min(10.6cqw,60px)${X};background:linear-gradient(176deg,#fff5ff 0 45%,#f48cf0 46%,#b13bd6)${X};-webkit-background-clip:text${X};background-clip:text${X}}
-@keyframes mhHlTitle{0%{opacity:0;transform:translateY(-50%) translateX(-60%) skewX(-18deg)}55%{opacity:1;transform:translateY(-50%) translateX(3%) skewX(5deg)}100%{transform:translateY(-50%)}}
-${M} [data-rhythm-fullcombo-sweep]{display:none}
-${M} [data-rhythm-fullcombo-confetti] i{width:4px;height:15px;border-radius:0;background:#fff}
-${M} [data-rhythm-fullcombo-confetti] i:nth-child(3n){background:#ffd152}${M} [data-rhythm-fullcombo-confetti] i:nth-child(3n+1){background:#67e8f9}${M} [data-rhythm-fullcombo-confetti] i:nth-child(4n){background:#f9a8d4}
-${M} [data-rhythm-celebrate-rays],${M} [data-rhythm-celebrate-ring]{display:none}
-${M} [data-rhythm-celebrate-dim]{background:rgba(5,4,23,.5)}
-${M} [data-rhythm-celebrate-title]::before{content:"";position:absolute;left:0;right:0;top:50%;height:20cqh;transform:translateY(-50%);z-index:-1;background:rgba(5,4,23,.92);clip-path:polygon(0 30%,100% 0,100% 70%,0 100%)}
-${M} [data-rhythm-celebrate-slam]{animation:mhHlSlam .3s cubic-bezier(.2,.9,.2,1) both}
-@keyframes mhHlSlam{0%{transform:scale(1.16)}60%{transform:scale(.98)}100%{transform:scale(1)}}
-${M} [data-rhythm-celebrate-combo]{position:absolute;left:0;right:0;top:100%;margin:4px 0 0;font-size:17px;font-style:italic;letter-spacing:.02em;color:var(--hl-gold);text-shadow:0 2px 0 ${ink}}
+/* ── 曲の終わり: 表示が左右へ引っ込むだけ。字・光・結果へのつなぎは、曲の終わりの演出(RhythmCelebrateFx)の側が持つ(12/22 社長の選択) ── */
 ${M}[data-hl-status="celebrate"] :is([data-rhythm-hud-left],[data-rhythm-hud-right],[data-rhythm-song-clock],[data-hl-line],[data-hl-left],[data-hl-record],[data-hl-rail],[data-hl-jacket],[data-hl-screen],[data-rhythm-combo-box]){transition:translate .3s cubic-bezier(.6,0,.9,.4),opacity .3s linear;opacity:0${X}}
 ${M}[data-hl-status="celebrate"] :is([data-rhythm-ability-badge],[data-hl-name],[data-hl-secs]){display:none}
 ${M}[data-hl-status="celebrate"] :is([data-rhythm-hud-left],[data-hl-rail],[data-hl-jacket],[data-hl-screen]){translate:-190px 0}${M}[data-hl-status="celebrate"] :is([data-rhythm-hud-right],[data-hl-left],[data-hl-record],[data-rhythm-combo-box]){translate:190px 0}
