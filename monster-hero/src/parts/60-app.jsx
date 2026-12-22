@@ -17353,7 +17353,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
             // 強化した技の演出(24-battle-fx-boost-stage.jsx・公開の印が入のときだけ)。溜めと動きを1つにつなぎ、当たる時刻で数字を出す。
             //   待ち時間の合計(溜め650 + 動き + 550)は今までと同じ。出せないとき(null)は今までの演出
             const boostMotionMs = themedAttackMotionMs(hitSkillKind ? hitSkillOwner : slots[animSlot]?.id, motion, themeHit.skillName, !!themeHit.isUnique);
-            boost = typeof battleFxBoostPlanOf !== 'function' ? null : battleFxBoostPlanOf({ mon: slots[animSlot], slotIndex: animSlot, attackerSkill: themeHit.skillName, unique: !!hit.isUnique, motionMs: boostMotionMs, msOf: battleMs });
+            boost = typeof battleFxBoostPlanOf !== 'function' ? null : battleFxBoostPlanOf({ mon: slots[animSlot], slotIndex: animSlot, attackerSkill: themeHit.skillName, unique: !!hit.isUnique, crit: !!hit.isCrit, motionMs: boostMotionMs, msOf: battleMs });
             if(boost){
               setAttackAnim({slotIndex: animSlot, motion:'default', skillName: themeHit.skillName, ...(hit.isUnique?{charge:false}:{}), boost});
               battleFxBoostPlaySe(boost, battleMs);

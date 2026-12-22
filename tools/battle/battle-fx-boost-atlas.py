@@ -114,6 +114,25 @@ def floriel():
 def trim(im, piv, *more):  # 透明な余白を落とす(基準点は絵の同じ所のまま)
     b = bounds(np.array(im)[..., 3], 2, 1); px, py = piv or (im.width / 2, im.height / 2)
     return (im.crop(b), (px - b[0], py - b[1]), *more)
+def gust_band(i, p0, p1):  # 斜めの風の刃を、横向きの帯にする
+    im = Image.open(os.path.join(SRC, 'floriel-parts', f'gust{i}.webp')).convert('RGBA'); S = im.width; n = np.array(im).astype(float); n[..., :3] *= n[..., 3:] / 255.
+    w, h = math.ceil(S * 1.3), math.ceil(S * (p1 - p0)); c = math.cos(math.pi / 4)
+    ox, oy = w / 2, -S * p0; f = lambda ch: Image.fromarray(ch.astype('float32')).transform((w, h), Image.AFFINE, (c, c, S / 2 - c * ox - c * oy, -c, c, im.height / 2 + c * ox - c * oy), Image.BICUBIC)
+    o = np.dstack([np.array(f(n[..., j])) for j in range(4)]); a = np.clip(o[..., 3:], 0, 255); o[..., :3] = np.where(a > .5, o[..., :3] * 255 / np.maximum(a, .5), 0); o[..., 3:] = a
+    return Image.fromarray(np.clip(o + .5, 0, 255).astype('uint8')), (ox, oy), S
+def acts():  # 動きの型の小物(battle-fx-boost-acts-sync.js が描いた物)と、打撃・魔法・雷の部品
+    D = os.path.join(SRC, 'acts-parts'); P = {}
+    PV = {'kb1': None, 'kb2': None, 'ks0': None, 'ks1': None, 'ks3': None, 'bb1': (125, 348), 'mb2': None, 'ms2': None, 'ms3': None, 'mh0': None}
+    pv = json.load(open(os.path.join(D, 'pivots.json')))
+    for k in PV:
+        im = Image.open(os.path.join(D, k + '.webp')).convert('RGBA'); lo, ga = (.07, 1.75) if k[0] == 'b' else (.05, 1.4); v = pv[k]; z = min(1, 260 / max(im.size))
+        im = curve(im, lo, ga); im = im.resize((round(im.width * z), round(im.height * z)), Image.LANCZOS); P[k] = (im, (v[0] * z, v[1] * z), *v[2:])
+    for f in sorted(os.listdir(D)):
+        if f.startswith('x-'): P[f[:-4]] = (Image.open(os.path.join(D, f)).convert('RGBA'), None)
+    P['band'] = gust_band(1, -.02, .062); smoke(P); P['line'] = (bolt_profile(('#5b21b6', '#8b7bff', '#ffe066')), None)
+    for h in ('#fbcfe8', '#ff8a5a', '#ffb45a', '#ffe4fb', '#fff3b0', '#ffffff'): P['d' + h] = (dot(h), None)
+    for h in ('#000000', '#05030c'): P['g' + h] = (halo(h), None)
+    return P
 def mesh(im):  # 透明な所を貼らないための、横長の四角の並び [x, y, 幅, 高さ, …]。小さい絵・ほとんど埋まっている絵は None
     a = np.array(im)[..., 3] > 3; h, w = a.shape; R = []
     if w * h < 90 * 90: return None
@@ -143,7 +162,7 @@ def pack(name, P):
     print(f'{name}: {WIDTH}x{H}  {os.path.getsize(f) // 1024}KB  メモリ {WIDTH * H * 4 / 1048576:.1f}MB')
     return {'src': f'images/fx/battle/boost-{name}.webp', 'mesh': X, 'sprites': T}
 
-ALL = {'fire': fire, 'bolt': bolt, 'floriel': floriel}
+ALL = {'fire': fire, 'bolt': bolt, 'floriel': floriel, 'acts': acts}
 if __name__ == '__main__':
     head = '// 技の演出の強化の絵の場所の表。★手で直さない(作り直し: python3 tools/battle/battle-fx-boost-atlas.py)\n//   組の名前: { src, mesh: { 部品: 透明でない所の四角 [x, y, 幅, 高さ, …] }, sprites: { 部品: [x, y, 幅, 高さ, 基準x, 基準y, 足し] } }\nconst BATTLE_FX_BOOST_SHEETS = '
     old = json.loads(re.search(r'BOOST_SHEETS = (.*);', open(TABLE, encoding='utf-8').read(), re.S)[1]) if os.path.exists(TABLE) else {}

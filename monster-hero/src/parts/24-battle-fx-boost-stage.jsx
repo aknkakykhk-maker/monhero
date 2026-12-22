@@ -12,12 +12,12 @@ const battleFxBoostKindOf = (attackerId, skillName, unique) => {
   if (!attackerId || !skillName || typeof skillMotionSlotOf !== 'function') return null;
   const slot = skillMotionSlotOf(attackerId, skillName, !!unique);
   if (slot && slot.monId === 'Floriel') return attackerId === 'Floriel' ? { kind: 'floriel', key: `${slot.kind === 'unique' ? 'u' : 'n'}${slot.index}`, v: 0, seed: 0 } : null; // 受け継いだほかの子には変身が無い
+  const act = battleFxBoostActOf(skillName, !!unique);
+  if (act) return { kind: 'act', key: act.act, act: act.act, v: 0, seed: 0 };
   const anim = { motion: 'default', skillName, ...(unique ? { charge: false } : {}) };
   // その子だけの見せ場の動き(パンドラの2体・水・歌など)は、まだ今までのまま
   if (!skillAttackThemeOf(attackerId, skillName, !!unique)) { const m = ALL_PLAYER_MONSTERS[(slot && slot.monId) || attackerId]; if (m && m.atkMotion && m.atkMotion !== 'default') return null; }
   const theme = themedAttackKindOf(anim, attackerId), elem = theme === 'fire' ? 'fire' : theme ? battleFxRenewElemOf(theme) : null;
-  const sp0 = theme ? skillFxSpecOf(theme) : null;
-  if (typeof window !== 'undefined' && window.__mhBattleFxBoostBody === true && elem === 'strike' && (theme === 'punch' || (sp0 && BATTLE_FX_RENEW_PHYS_BODY.includes(sp0.body)))) return { kind: 'body', key: theme, v: 0, seed: 0 }; // 体の技の型の試作(測る道具だけ)
   if (elem !== 'fire' && elem !== 'bolt') return null;
   // ★炎・雷を属性でひとまとめに当てる作りは止めている(社長 2026-12-22「全部属性チックになってるのが気になった」)。技ごとの「動きの型 + 味付け」へ作り直すまでは、測る道具だけが使う
   if (!(typeof window !== 'undefined' && window.__mhBattleFxBoostElement === true)) return null;
@@ -27,7 +27,8 @@ const battleFxBoostKindOf = (attackerId, skillName, unique) => {
 };
 // その技に要る組の絵
 const battleFxBoostSetsOf = (info) => {
-  if (!info || info.kind === 'body') return [];
+  if (!info) return [];
+  if (info.kind === 'act') return [{ name: 'acts', ...BATTLE_FX_BOOST_SHEETS.acts }];
   const base = BATTLE_FX_BOOST_SHEETS[info.kind], out = [{ name: info.kind, ...base }];
   if (info.kind === 'floriel' && info.key !== 'n1' && info.key !== 'u8') { // ♪ぽっけ♪の技ごとの4コマ
     const sh = BATTLE_FX_RENEW_SHEETS[info.key === 'u5' ? 'floriel-u6' : `floriel-skill-${info.key}`];
@@ -42,28 +43,28 @@ const battleFxBoostActorKey = (mon) => (mon ? `me:${mon.id}|${mon.imgUrl || ''}|
 let battleFxBoostSeq = 0;
 // いまの1発の段取り。motionMs = 今までの動きの待ち時間、msOf = 戦いの速さで縮める関数(60-app の battleMs)
 //   返す物: hit = 数字を出すまで / rest = 数字から次の行動まで(どちらも ×1 の ms)。hit + rest は今までの待ち時間の合計と同じ
-const battleFxBoostPlanOf = ({ mon, slotIndex, attackerSkill, unique, motionMs, msOf }) => {
+const battleFxBoostPlanOf = ({ mon, slotIndex, attackerSkill, unique, crit = false, motionMs, msOf }) => {
   const r = BATTLE_FX_BOOST.renderer;
   if (!r || !BATTLE_FX_BOOST.shown || !BATTLE_FX_BOOST.usable() || !mon || !(motionMs > 0)) return null;
   const rate = 1000 / Math.max(1, msOf(1000));
   if (rate > 4.05) return null; // 演奏で止まっていた分の追いつき(×4 より速い)は、今までの演出のまま
   const info = battleFxBoostKindOf(mon.id, attackerSkill, unique);
-  const body = !!info && info.kind === 'body';
-  if (!info || (!body && !battleFxBoostSetsOf(info).length) || !battleFxBoostSetsOf(info).every((s) => r.hasSet(s.name))) return null;
+  if (!info || !battleFxBoostSetsOf(info).length || !battleFxBoostSetsOf(info).every((s) => r.hasSet(s.name))) return null;
   const me = battleFxBoostActorKey(mon);
-  if (!body && !r.actorOf(me) || (info.kind === 'floriel' && !r.actorOf(`${me}|after`))) return null; // 使う子の絵がまだなら今までの演出
+  if ((info.kind !== 'act' && !r.actorOf(me)) || (info.kind === 'floriel' && !r.actorOf(`${me}|after`))) return null; // 使う子の絵がまだなら今までの演出
   if (!BATTLE_FX_BOOST_TRIAL.next()) return null; // デバッグの新旧の比べ。ふつうはいつも真
-  const T = (unique ? 650 : 0) + motionMs + 550, hit = battleFxBoostHitMs(info, unique);
+  const T = (unique ? 650 : 0) + motionMs + 550, delay = info.kind === 'act' && unique && !BATTLE_FX_BOOST_ACT_LEN[info.act] ? 600 : 0, hit = delay + battleFxBoostHitMs(info, unique);
+  if (info.kind === 'act' && (BATTLE_FX_BOOST_ACT_LEN[info.act] || 1040) + delay > T + 60) return null; // 技の長さに収まらない型は使わない
   if (hit > T - 250) return null;
-  return { id: ++battleFxBoostSeq, ...info, unique: !!unique, slotIndex, me, after: mon.id === 'Floriel', T, hit, rest: T - hit, rate };
+  return { id: ++battleFxBoostSeq, ...info, unique: !!unique, crit: !!crit, delay, slotIndex, me, after: mon.id === 'Floriel', T, hit, rest: T - hit, rate };
 };
-const battleFxBoostHitMs = (info, unique) => (info.kind === 'body' ? (unique ? 760 : 330) : info.kind === 'floriel' ? (unique ? 1190 : info.key === 'n1' ? 690 : 710) : unique ? 760 : 390);
+const battleFxBoostHitMs = (info, unique) => (info.kind === 'act' ? BATTLE_FX_BOOST_ACT_HIT[info.act] : info.kind === 'floriel' ? (unique ? 1190 : info.key === 'n1' ? 690 : 710) : unique ? 760 : 390);
 
 // 音: 今までの録音の音を、新しい当たる時刻に合わせて鳴らす
 const battleFxBoostPlaySe = (plan, msOf) => {
+  if (plan.kind === 'act') return; // 型の音は 24-battle-fx-boost-player.jsx が鳴らす
   const I = plan.hit, U = plan.unique, se = [];
   if (plan.kind === 'fire') { se.push(['fireCast', 20], [U ? 'fireBig' : 'fireHit', I]); if (U) se.push(['fireCast', 500], ['fireHit', I + 250]); }
-  else if (plan.kind === 'body') se.push(['swing', I - 150], ['punch', I]);
   else if (plan.kind === 'bolt') se.push(['elecCharge', 20], ['thunder', I - 20]);
   else { // 専用の1本は「放つと着弾にそろう」作りなので、その分だけ前から鳴らす
     const row = BATTLE_FX_RENEW_FLORIEL[plan.key], sp = skillFxSpecOf(`Floriel-${plan.key}`), before = plan.key === 'u5' ? 970 : (row && row.hit) || (sp && sp.hit) || 400;
@@ -84,7 +85,7 @@ const battleFxBoostBake = async (mon, src, size) => {
 };
 
 const BattleFxBoostStage = ({ anim, slots, hand, enemyArt = '', load = 'RICH', eco = false }) => {
-  const cvRef = React.useRef(null), shadeRef = React.useRef(null), hideRef = React.useRef(null), live = React.useRef(null);
+  const cvRef = React.useRef(null), shadeRef = React.useRef(null), underRef = React.useRef(null), hideRef = React.useRef(null), live = React.useRef(null);
   const usable = BATTLE_FX_BOOST.usable({ load, eco });
 
 
@@ -109,24 +110,37 @@ const BattleFxBoostStage = ({ anim, slots, hand, enemyArt = '', load = 'RICH', e
     //   止めるのは「ずっとくり返す物」だけ(数字の札や出てくる動きは止めない)。CSS の側で止めるので、終われば続きから動く
     const hold = () => { if (S.held) return; S.held = []; try { const root = cv.closest('[data-battle-speed]'); for (const a of document.getAnimations()) { const e = a.effect && a.effect.target; if (!e || !root || !root.contains(e) || a.effect.getTiming().iterations !== Infinity || e.closest('[data-enemy-popups]')) continue; S.held.push(e); } S.held.forEach((e) => e.setAttribute('data-boost-hold', '')); } catch (e) {} };
     const unhold = () => { if (S.held) S.held.forEach((e) => e.removeAttribute('data-boost-hold')); S.held = null; };
-    const stop = () => { clearTimeout(S.bodyTimer); if (S.body) { S.body.stop(); S.body = null; } cancelAnimationFrame(S.raf); S.raf = 0; S.plays = []; hide(''); unhold(); S.box = null; if (shadeRef.current) { shadeRef.current.style.opacity = '0'; shadeRef.current.style.display = 'none'; } cv.style.display = 'none'; if (!r.dead) r.clear(); cv.style.visibility = 'hidden'; Q.rest(); };
+    const endAct = () => { if (S.act) { S.act.stop(); S.act = null; } };
+    const stop = () => { endAct(); S.inked = false; cancelAnimationFrame(S.raf); S.raf = 0; S.plays = []; hide(''); unhold(); S.box = null; if (shadeRef.current) { shadeRef.current.style.opacity = '0'; shadeRef.current.style.display = 'none'; } cv.style.display = 'none'; if (!r.dead) r.clear(); cv.style.visibility = 'hidden'; Q.rest(); };
     const enemyImg = () => { const box = document.querySelector('[data-enemy-art-box]'), L = box ? box.querySelectorAll('img') : []; return L.length === 1 && L[0].complete && L[0].naturalWidth ? L[0] : null; };
 
-    S.start = (plan) => {
-      if (r.dead && plan.kind !== 'body') return;
-      if (plan.kind === 'body') { // canvas は使わない。画面の絵をそのまま動かす
-        const slot = document.querySelector(`[data-boost-ally="${plan.slotIndex}"]`), ally = slot && (slot.firstElementChild || slot), box = document.querySelector('[data-enemy-art-box]'), a = local(slot), e = local(box);
-        if (!ally || !box || !a || !e) return;
-        if (S.body) S.body.stop(); hold();
-        S.body = battleFxBoostBody(plan, { layer: host, ally: slot, enemy: box, shadow: document.querySelector('[data-enemy-shadow]'), from: a, to: e });
-        clearTimeout(S.bodyTimer); S.bodyTimer = setTimeout(() => { if (S.body) S.body.stop(); S.body = null; if (!S.plays.length) unhold(); }, plan.T / plan.rate);
-        return;
-      }
-      const ring = local(document.querySelector('[data-attack-target]')), art = local(document.querySelector(`[data-boost-ally="${plan.slotIndex}"]`));
-      if (!ring || !art) return;
+    // 使う子の枠と敵の輪から、組み立ての大きさと向きを決める
+    const geoOf = (slot) => {
+      const ring = local(document.querySelector('[data-attack-target]')), art = local(document.querySelector(`[data-boost-ally="${slot}"]`)); if (!ring || !art) return null;
       const k = BFB.cl(Math.min(ring.w, ring.h) / 168, 0.55, 1.3), w = W() / k, h = H() / k, mirror = art.x > W() / 2 + 4, mx = (x) => (mirror ? w - x / k : x / k);
+      return { ring, art, k, w, h, mirror, mx };
+    };
+    // 動きの型の用意。空回しは同じ技・同じ場所なら使い回す
+    const readyActs = () => { if (!r.hasSet('acts')) return false; if (!S.kit) { S.kit = battleFxBoostActKit(); S.recipes = battleFxBoostActs(S.kit); } if (S.kit.r !== r) S.kit.bind(r); return true; };
+    const sims = new Map();
+    const simOf = (p, geo) => { const key = [p.act, !!p.unique, !!p.crit, p.delay || 0, geo.k.toFixed(3), geo.mirror, Math.round(geo.A.x), Math.round(geo.A.y), Math.round(geo.E.x), Math.round(geo.E.y)].join(); let v = sims.get(key); if (!v) { if (sims.size > 40) sims.clear(); v = battleFxBoostActSim(S.kit, S.recipes, p, geo); sims.set(key, v); } return v; };
+    // 手札に入った型を、手の空いた時に1つずつ空回ししておく
+    S.queue = []; const simNext = () => { S.simTimer = 0; if (!S.alive || !S.queue.length) return; if (S.raf || S.act || !readyActs()) { S.simTimer = setTimeout(simNext, 250); return; } const [slot, p] = S.queue.shift(), g = geoOf(slot); if (g) simOf(p, { k: g.k, w: g.w, mirror: g.mirror, A: { x: g.mx(g.art.x), y: g.art.y / g.k, s: g.art.h / g.k * 1.07 }, E: { x: g.mx(g.ring.x), y: g.ring.y / g.k } }); S.simTimer = setTimeout(simNext, 24); };
+    S.start = (plan) => {
+      if (r.dead) return;
+      const g0 = geoOf(plan.slotIndex); if (!g0) return; const { ring, art, k, w, h, mirror, mx } = g0;
       size(Math.max(S.plays.length ? S.h : 0, art.y + (plan.kind === 'floriel' ? 190 : 84) * k, ring.y + 210 * k));
       const A = { x: mx(art.x), y: art.y / k, s: art.h / k * 1.07 }, E = { x: mx(ring.x), y: ring.y / k };
+      if (plan.kind === 'act') {
+        const ally = document.querySelector(`[data-boost-ally="${plan.slotIndex}"]`), enemy = document.querySelector('[data-enemy-art-box]'), eb = local(enemy); if (!ally || !enemy || !eb) return;
+        if (!readyActs()) return;
+        endAct(); hold(); S.kit.ghost = r.actorOf(plan.me) || null; S.kit.lite = Q.level === 'lite';
+        if (shadeRef.current) shadeRef.current.style.display = plan.unique ? '' : 'none';
+        S.act = battleFxBoostActPlay(simOf(plan, { k, w, mirror, A, E }), plan, { ally, enemy, under: underRef.current, shade: shadeRef.current });
+        S.act.t0 = performance.now(); S.act.rate = plan.rate; S.act.geo = { k, w, mirror, E, box: eb };
+        S.drawn = 0; if (!S.raf) { S.last = 0; S.raf = requestAnimationFrame(frame); }
+        return;
+      }
       const sets = battleFxBoostSetsOf(plan), K = battleFxBoostKit(r, plan.kind);
       const p = { K, c: r, A, E, W: w, H: h, T: plan.T, big: plan.unique, U: plan.unique, v: plan.v, seed: plan.seed, place: BATTLE_FX_RENEW_FLORIEL[plan.key] || { size: 1.7, y: -0.12 }, art: sets[1] ? [0, 1, 2, 3].map((i) => r.sprite(sets[1].name, String(i))) : null };
       const fx = plan.kind === 'fire' ? battleFxBoostFire(p) : plan.kind === 'bolt' ? battleFxBoostBolt(p) : plan.key === 'n1' ? battleFxBoostGust(p) : battleFxBoostBloom(p);
@@ -151,7 +165,12 @@ const BattleFxBoostStage = ({ anim, slots, hand, enemyArt = '', load = 'RICH', e
       const before = Q.level; if (S.last) Q.frame(now - S.last); S.last = now;
       if (before !== Q.level) size(S.h);
       S.plays = S.plays.filter((p) => { p.o.t = Math.max(0, now - p.at) * p.plan.rate; return p.o.t < p.fx.len; });
-      if (!S.plays.length) { stop(); return; }
+      const act = S.act, ta = act ? Math.max(0, now - act.t0) * act.rate : 0; if (act && ta >= act.end) endAct();
+      if (!S.plays.length && !S.act) { stop(); return; }
+      if (!S.plays.length && !act.needs(ta)) { // 技の形が出ていない間は canvas に触らない(その子と敵は CSS で動いている)
+        if (S.inked) { r.clear(); cv.style.display = 'none'; S.inked = false; } S.drawn = 0; S.raf = requestAnimationFrame(frame); return;
+      }
+      if (!S.inked) { S.inked = true; cv.style.display = ''; cv.style.visibility = 'visible'; }
       r.begin(); r.lite = Q.level === 'lite';
       let shade = 0, bloom = 0, css = '';
       for (const p of S.plays) { const { fx, o } = p, I = fx.I, t = o.t; o.w = t > I ? t - Math.min(t - I, fx.stop) * 0.94 : t; o.q = o.w - I; shade = Math.max(shade, fx.shade(t)); bloom = Math.max(bloom, fx.bloom(o) * (p.plan.rate >= 2 ? 0.7 : 1)); }
@@ -179,6 +198,12 @@ const BattleFxBoostStage = ({ anim, slots, hand, enemyArt = '', load = 'RICH', e
         within(p, () => { const shown = p.cut && !p.fx.where ? false : p.fx.ally(p.o); if (shown && !p.cut) css += `[data-boost-ally="${p.plan.slotIndex}"]{visibility:hidden!important}`; });
         r.gain = 1 - BFB.prog(p.o.t, p.fx.len - 200, 200); within(p, () => p.fx.front(p.o));
       }
+      if (S.act) { // 動きの型: 地面の跡 → 敵の白い光 → 残像 → 技の形
+        const G = act.geo, o = act.at(ta), kit = S.kit; within({ k: G.k, w: G.w, mirror: G.mirror }, () => { act.fx.back(o); });
+        const lit = o.q < 0 ? [] : act.fx.lit(o).filter((l) => l[1] > 0.05), im = lit.length ? enemyImg() : null, es = im && r.actor('enemy', im, 384);
+        if (es) { const p = act.foe(ta), d = G.mirror ? -1 : 1, f = Math.min(G.box.w / es.w, G.box.h / es.h), w = es.w * f, h = es.h * f; r.save(); r.translate(G.box.x + (p.x || 0) * G.k * d, G.box.y + G.box.h * 0.46 + (p.y || 0) * G.k); r.rotate((p.r || 0) * d); r.scale(p.sx == null ? 1 : p.sx, p.sy == null ? 1 : p.sy); r.add = 1; lit.forEach(([col, a]) => { r.alpha = Math.min(1, a); r.tint = battleFxBoostTint(col); r.draw(es, -w / 2, -G.box.h * 0.46 - h / 2, w, h); }); r.add = 0; r.tint = 0; r.restore(); }
+        within({ k: G.k, w: G.w, mirror: G.mirror }, () => { act.fx.ally(o, kit); act.fx.front(o); }); kit.c.globalAlpha = 1;
+      }
       r.flush(bloom > 0.11 ? bloom : 0); hide(css); // 弱いにじみは見分けが付かないので描かない
       const sh = shadeRef.current; if (sh) { sh.style.opacity = (shade * 0.82).toFixed(3); }
       S.raf = requestAnimationFrame(frame);
@@ -186,8 +211,9 @@ const BattleFxBoostStage = ({ anim, slots, hand, enemyArt = '', load = 'RICH', e
 
     // 手札に入った技の分だけ、絵を読み、使う子を焼いておく
     // 最初の1発でつまずかないよう、面・絵・シェーダーを先に1回使っておく(画面には出さない)
-    const warm = () => { if (!S.alive || r.dead || S.plays.length) return; size(H() * 0.72); const img = enemyImg(); if (img) r.actor('enemy', img, 384); ['fire', 'bolt', 'floriel'].forEach((n) => { const s = r.sprite(n, 'g#000000'); if (!s) return; for (const turn of n === 'floriel' ? [null, [0, 0, 0, 3]] : [null]) { r.begin(); r.alpha = 0.02; r.draw(s, 0, 0, 40, 40); r.tint = battleFxBoostTint('#000000', 0.5); r.draw(s, 0, 0, 40, 40); r.tint = 0; r.add = 1; r.draw(s, 0, 0, 40, 40); r.reveal = turn; r.draw(s, 0, 0, 40, 40); r.flush(0.2); } }); r.clear(); };
+    const warm = () => { if (!S.alive || r.dead || S.plays.length) return; size(H() * 0.72); const img = enemyImg(); if (img) r.actor('enemy', img, 384); ['fire', 'bolt', 'floriel', 'acts'].forEach((n) => { const s = r.sprite(n, 'g#000000'); if (!s) return; for (const turn of n === 'floriel' ? [null, [0, 0, 0, 3]] : [null]) { r.begin(); r.alpha = 0.02; r.draw(s, 0, 0, 40, 40); r.tint = battleFxBoostTint('#000000', 0.5); r.draw(s, 0, 0, 40, 40); r.tint = 0; r.add = 1; r.draw(s, 0, 0, 40, 40); r.reveal = turn; r.draw(s, 0, 0, 40, 40); r.flush(0.2); } }); r.clear(); };
     S.prepare = (mons, names) => {
+      S.queue = []; mons.forEach((m, slot) => { if (m) names.forEach(([name, unique]) => { const info = battleFxBoostKindOf(m.id, name, unique); if (info && info.kind === 'act') for (const crit of [false, true]) S.queue.push([slot, { act: info.act, unique, crit, delay: unique && !BATTLE_FX_BOOST_ACT_LEN[info.act] ? 600 : 0 }]); }); }); if (!S.simTimer) S.simTimer = setTimeout(simNext, 200);
       mons.forEach((m) => { if (!m) return; const me = battleFxBoostActorKey(m); let any = false;
         names.forEach(([name, unique]) => { const info = battleFxBoostKindOf(m.id, name, unique); battleFxBoostSetsOf(info).forEach((s) => { any = true; if (!r.hasSet(s.name)) BATTLE_FX_BOOST.load(s.name, s.src, s.sprites, s.mesh).then((ok) => { if (ok) warm(); }); }); });
         if (!any) return;
@@ -198,7 +224,7 @@ const BattleFxBoostStage = ({ anim, slots, hand, enemyArt = '', load = 'RICH', e
     };
     const onHide = () => { if (document.visibilityState === 'hidden') stop(); }; // 画面を離れたら、途中の演出は捨てる(戻ったとき敵と使う子が必ず見える)
     document.addEventListener('visibilitychange', onHide);
-    return () => { S.alive = false; document.removeEventListener('visibilitychange', onHide); stop(); BATTLE_FX_BOOST.shown = false; live.current = null; BATTLE_FX_BOOST.close(); };
+    return () => { S.alive = false; clearTimeout(S.simTimer); document.removeEventListener('visibilitychange', onHide); stop(); BATTLE_FX_BOOST.shown = false; live.current = null; BATTLE_FX_BOOST.close(); };
   }, [usable]);
 
   const mons = usable && Array.isArray(slots) ? slots : [], cards = usable && Array.isArray(hand) ? hand : [];
@@ -212,6 +238,7 @@ const BattleFxBoostStage = ({ anim, slots, hand, enemyArt = '', load = 'RICH', e
     <div data-battle-fx-boost aria-hidden="true" className="absolute inset-0 overflow-hidden pointer-events-none" style={{ zIndex: BATTLE_FX_BOOST_Z }}>
       <style>{'[data-boost-hold],[data-boost-hold]::before,[data-boost-hold]::after{animation-play-state:paused!important}'}</style>
       <style ref={hideRef}/>
+      <div ref={underRef} className="absolute inset-0"/>
       <div ref={shadeRef} className="absolute inset-0" style={{ display: 'none', opacity: 0, willChange: 'opacity', background: '#040410' }}/>
       <canvas ref={cvRef} className="absolute left-0 top-0 h-full w-full" style={{ visibility: 'hidden', display: 'none' }}/>
     </div>
