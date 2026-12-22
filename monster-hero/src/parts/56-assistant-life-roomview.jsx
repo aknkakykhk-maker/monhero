@@ -300,7 +300,7 @@ const ASSISTANT_LIFE_SLEEP_FACE = Object.freeze({
 const assistantLifeSleepFaceOwn = (src) => { const m = /\/assistant\/((?:[a-z0-9-]+\/)?[a-z]+)_sleep\.(?:png|webp)/i.exec(String(src || '')); return m ? ASSISTANT_LIFE_SLEEP_FACE[m[1]] || null : null; };
 // 寝顔の絵(…/◯◯_sleep.webp)の元の絵(…/◯◯_normal.webp)。寝顔の絵でなければ null
 const assistantLifeSleepBaseSrc = (src) => { const s = String(src || ''); return /_sleep\.(png|webp)(?:[?#].*)?$/i.test(s) ? s.replace(/_sleep\.(png|webp)/i, '_normal.$1') : null; };
-function AssistantLifeRoomBed({ id, W, floorY, sleepers = [], look }) {
+function AssistantLifeRoomBed({ id, W, floorY, sleepers = [], look, art = false }) { // art … 立体で焼いたベッドと布団(新しい見た目・寝顔の大きさと布団の位置は同じ計算)
   const bw = Math.min(W * 0.8, 340), left = W / 2 - bw / 2, bottom = floorY + 58, mattTop = bottom - 50;
   const quilt = ASSISTANT_LIFE_ROOM_QUILT[id] || ASSISTANT_LIFE_ROOM_QUILT.mua;
   const pillow = { left: left + 22, top: mattTop - 20, w: Math.min(110, bw * 0.34), h: 36 };
@@ -346,6 +346,7 @@ function AssistantLifeRoomBed({ id, W, floorY, sleepers = [], look }) {
   }).filter(Boolean);
   return (
     <div aria-hidden="true" data-assistant-life-roomview-front="bed" className="pointer-events-none absolute inset-0">
+      {art ? <img className="rfl-bed" src={rflRoomSrc(id, 'bed', night ? 'night' : 'day')} alt="" draggable={false} decoding="async" style={{ left: left - bw * 0.032, top: bottom + 8 - 250, width: bw * 1.064, height: 250 }}/> : <>
       {/* 床の影・脚 */}
       <span style={{ position: 'absolute', left: left - 6, top: bottom - 6, width: bw + 12, height: 18, borderRadius: '50%', background: 'radial-gradient(#0007,transparent 70%)' }}/>
       {[left + 8, left + bw - 20].map((x, i) => <span key={i} style={{ position: 'absolute', left: x, top: bottom - 14, width: 12, height: 16, borderRadius: 3, background: '#5c3a1f' }}/>)}
@@ -357,6 +358,7 @@ function AssistantLifeRoomBed({ id, W, floorY, sleepers = [], look }) {
       <span style={{ position: 'absolute', left: left + 14, top: mattTop + 2, width: bw - 26, height: 20, borderRadius: 6, background: '#f8fafc' }}/>
       {/* 枕 */}
       <span data-assistant-life-roomview-pillow style={{ position: 'absolute', left: pillow.left, top: pillow.top, width: pillow.w, height: pillow.h, borderRadius: 16, background: 'linear-gradient(#ffffff,#e2e8f0)', boxShadow: 'inset 0 -4px 0 #cbd5e1, 0 2px 3px #0003' }}/>
+      </>}
       {/* 眼鏡の人が寝ているときは、頭板の横の小さな台に外した眼鏡を置く(2026-11-11 社長) */}
       {items.filter(x => assistantLifeSleepGlassesDef(x.pid, x.src)).slice(0, 1).map(x => { const tw = Math.min(34, Math.max(24, left - 6)), tx = left - tw - 1, ty = mattTop - 12; return (
         <span key={`g-${x.pid}`} data-assistant-life-roomview-nightstand={x.pid}>
@@ -397,6 +399,7 @@ function AssistantLifeRoomBed({ id, W, floorY, sleepers = [], look }) {
           + ` L${qw},${Y(0.62)} L${qw},${qh} Z`;
         // しわ(くぼみから下へ流れる影)
         const folds = [[0.5, 0.24, 0.47, 0.75], [0.8, 0.3, 0.82, 0.8], [0.6, 0.2, 0.66, 0.6], [0.2, 0.06, 0.16, 0.5]];
+        if (art) return <img className="rfl-bed" data-assistant-life-roomview-quilt src={rflRoomSrc(id, 'quilt', night ? 'night' : 'day')} alt="" draggable={false} decoding="async" style={{ left: qx - qw * 0.02, top: mattTop + 40 - qh * 1.2, width: qw * 1.04, height: qh * 1.2 }}/>;
         return (
           <svg data-assistant-life-roomview-quilt width={qw} height={qh} viewBox={`0 0 ${qw} ${qh}`} style={{ position: 'absolute', left: qx, top: qTop, overflow: 'visible', filter: 'drop-shadow(0 4px 5px #0006)' }}>
             <defs>
@@ -412,7 +415,8 @@ function AssistantLifeRoomBed({ id, W, floorY, sleepers = [], look }) {
             {/* 顔の側の折り返し */}
             <path d={`M3,${qh} L3,${Y(0.42)} Q3,${Y(0.31)} ${X(0.05)},${Y(0.3)}`} fill="none" stroke="#ffffff" strokeOpacity=".85" strokeWidth="9" strokeLinecap="round"/>
           </svg>); })()}
-      {items.length > 0 && <span style={{ position: 'absolute', left: pillow.left + pillow.w * 0.3, top: pillow.top - U0(F) * 1.2, fontSize: 22 }}>💤</span>}
+      {items.length > 0 && art ? <span className="rfl-zz" style={{ left: pillow.left + pillow.w * 0.5, top: pillow.top - U0(F) * 1.25 }}><small>z</small>Z</span> : null}
+      {items.length > 0 && !art && <span style={{ position: 'absolute', left: pillow.left + pillow.w * 0.3, top: pillow.top - U0(F) * 1.2, fontSize: 22 }}>💤</span>}
     </div>);
 }
 const U0 = (F) => F * 2.63;
@@ -523,7 +527,7 @@ function AssistantLifeRoomScene({ id, look = 'noon', land = false, people = [], 
     <div ref={ref} className="relative h-full w-full overflow-hidden" data-assistant-life-roomview={id} data-assistant-life-roomview-look={look}
       style={{ background: `linear-gradient(${roomLook.wall[0]},${roomLook.wall[1]})` }}>
       <style>{`@keyframes mhlRvBob{0%,100%{transform:translateX(-50%) scaleY(1)}50%{transform:translateX(-50%) scaleY(1.025)}}@keyframes mhlRvMiniWalk{0%,12%{transform:translateX(0) scaleX(1)}38%{transform:translateX(var(--d)) scaleX(1)}38.1%,52%{transform:translateX(var(--d)) scaleX(-1)}52.1%,54%{transform:translateX(var(--d)) scaleX(1)}78%{transform:translateX(0) scaleX(1)}78.1%,92%{transform:translateX(0) scaleX(-1)}92.1%,100%{transform:translateX(0) scaleX(1)}}@keyframes mhlRvWalk{0%,18%{transform:translateX(0)}45%,62%{transform:translateX(var(--d))}90%,100%{transform:translateX(0)}}`}</style>
-      {hero && homeRefreshOn() ? <RfLifeRoomShell id={id} W={W} H={H} topH={topH} usable={usable} floorY={floorY} look={look} wall={roomLook.wall} away={!!away}/> : <>
+      {hero && !away && rflRoomArt(id) ? <RfLifeRoomArt id={id} W={W} H={H} floorY={floorY} look={look} asleep={people.length > 0 && people.every(x => sleepIds.includes(x))}/> : hero && homeRefreshOn() ? <RfLifeRoomShell id={id} W={W} H={H} topH={topH} usable={usable} floorY={floorY} look={look} wall={roomLook.wall} away={!!away}/> : <>
       {/* 腰板・床・窓 */}
       <div aria-hidden="true" style={{ position: 'absolute', left: 0, right: 0, top: floorY - 64, height: 64, background: 'linear-gradient(#ffffff40,#00000018)', borderTop: '3px solid #00000022' }}/>
       <div aria-hidden="true" style={{ position: 'absolute', left: 0, right: 0, top: floorY, bottom: 0, background: 'repeating-linear-gradient(90deg,#c4895a 0 64px,#b87c4d 64px 66px),linear-gradient(#cf9562,#9a6a40)', backgroundBlendMode: 'multiply', borderTop: '4px solid #6b4426' }}/>
@@ -538,20 +542,21 @@ function AssistantLifeRoomScene({ id, look = 'noon', land = false, people = [], 
       </div>
       </>}
       {/* 時間帯の暗さ・灯りは壁・窓の上、家具・助手の下(2026-11-14 社長「夜だとアイテムとかも暗くなってる?」: 家具は夜でもふだんの明るさ。みんな寝ているときだけ、ベッドもふくめて部屋ぜんたいを暗くする) */}
-      {night && !lit && <div aria-hidden="true" className="pointer-events-none absolute inset-0" style={{ background: 'radial-gradient(circle at 18% 30%,#ffc46b40 0,#ffc46b18 110px,transparent 220px),#050a2480' }}/>}
+      {night && !lit && !(hero && !away && rflRoomArt(id)) && <div aria-hidden="true" className="pointer-events-none absolute inset-0" style={{ background: 'radial-gradient(circle at 18% 30%,#ffc46b40 0,#ffc46b18 110px,transparent 220px),#050a2480' }}/>}
       {lit && <div aria-hidden="true" data-assistant-life-roomview-lit className="pointer-events-none absolute inset-0" style={{ background: `${lights.map(l => `radial-gradient(circle at ${l.x.toFixed(0)}px ${l.y.toFixed(0)}px,#fff3c8d0 0,#ffd88a88 ${Math.round(l.r * 0.7)}px,#ffc46b38 ${Math.round(W * 0.45)}px,transparent ${Math.round(W * 0.8)}px)`).join(',')},#0a1030${'26'}`, mixBlendMode: 'normal' }}/>}
-      {night && !lit && <span aria-hidden="true" className="pointer-events-none absolute" style={{ left: W * 0.08, top: topH + 2, fontSize: 26 }}>🏮</span>}
-      {evening && <div aria-hidden="true" className="pointer-events-none absolute inset-0" style={{ background: '#ff8a3018' }}/>}
+      {night && !lit && !(hero && !away && rflRoomArt(id)) && <span aria-hidden="true" className="pointer-events-none absolute" style={{ left: W * 0.08, top: topH + 2, fontSize: 26 }}>🏮</span>}
+      {evening && !(hero && !away && rflRoomArt(id)) && <div aria-hidden="true" className="pointer-events-none absolute inset-0" style={{ background: '#ff8a3018' }}/>}
       {/* 置いた家具(天井・壁・床)。押すと名前 */}
       {/* 模様替え(公開の印 assistantLifeRoomEdit・56-assistant-life-roomedit.jsx): 自分の家の部屋は、保存してある並びで描く。助手の後ろの層 */}
       {layoutOn && <AssistantLifeRoomLayoutLayer who={layoutWho} items={layoutEdit ? layoutEdit.items : layoutItems} geom={layoutGeom} front={false} onTip={layoutEdit ? null : setTip}/>}
       {!layoutOn && furn.map((f) => { const b = furnBox(f.slot); return (
         <button key={f.slot} type="button" data-assistant-life-roomview-furn={f.key} onClick={() => setTip(`${f.emoji} ${f.name}`)} className="absolute" style={{ left: b.left, top: b.top, fontSize: b.fs, lineHeight: 1, filter: 'drop-shadow(0 5px 4px #0005)' }}>{f.emoji}</button>); })}
       {/* 助手(①③)と前の家具(②) */}
-      {asleep && <AssistantLifeRoomBed id={id} W={W} floorY={floorY} sleepers={people} look={look}/>}
+      {asleep && <AssistantLifeRoomBed id={id} W={W} floorY={floorY} sleepers={people} look={look} art={hero && rflRoomArt(id)}/>}
       {!asleep && lay && standItems.map((x, i) => (sleepIds.includes(x.pid)
         ? <AssistantLifeRoomFigure key={x.pid} who={x.who} src={x.src} p={lay[i]} look={look} sleep onPress={onPerson ? () => onPerson(x.pid) : null}/> : null))}
-      {people.length > 0 && !asleep && <AssistantLifeRoomFront kind={frontKind} cx={W / 2} top={lay && !asleep ? Math.max(...lay.map(p => Math.min(p.frameBottom, p.top + p.height) - 6)) /* 絵の下の端が机に隠れる高さ(胸から上だけの絵が宙に浮いて見えない) */ : deskTop} w={frontW} items={ASSISTANT_LIFE_ROOM_DESK_ITEMS[id] || []}/>}
+      {people.length > 0 && !asleep && hero && rflRoomArt(id) && <RfLifeDesk id={id} look={look} cx={W / 2} top={lay ? Math.max(...lay.map(p => Math.min(p.frameBottom, p.top + p.height) - 6)) : deskTop} w={frontW}/>}
+      {people.length > 0 && !asleep && !(hero && rflRoomArt(id)) && <AssistantLifeRoomFront kind={frontKind} cx={W / 2} top={lay && !asleep ? Math.max(...lay.map(p => Math.min(p.frameBottom, p.top + p.height) - 6)) /* 絵の下の端が机に隠れる高さ(胸から上だけの絵が宙に浮いて見えない) */ : deskTop} w={frontW} items={ASSISTANT_LIFE_ROOM_DESK_ITEMS[id] || []}/>}
       {/* 助手より前に出した家具(机の前) */}
       {layoutOn && <AssistantLifeRoomLayoutLayer who={layoutWho} items={layoutEdit ? layoutEdit.items : layoutItems} geom={layoutGeom} front={true} onTip={layoutEdit ? null : setTip}/>}
       {away && hero && homeRefreshOn() && <RfLifeAway id={id} W={W} H={H} away={away} look={look} land={land}/>}
@@ -575,7 +580,7 @@ function AssistantLifeRoomScene({ id, look = 'noon', land = false, people = [], 
         </div>)}
 
       {/* みんな寝ているときだけ、家具やベッドもふくめて部屋ぜんたいを暗くする */}
-      {asleep && night && !lit && <div aria-hidden="true" data-assistant-life-roomview-sleepdark className="pointer-events-none absolute inset-0" style={{ background: 'radial-gradient(circle at 18% 30%,#ffc46b40 0,#ffc46b18 110px,transparent 220px),#050a2480' }}/>}
+      {asleep && night && !lit && !(hero && rflRoomArt(id)) && <div aria-hidden="true" data-assistant-life-roomview-sleepdark className="pointer-events-none absolute inset-0" style={{ background: 'radial-gradient(circle at 18% 30%,#ffc46b40 0,#ffc46b18 110px,transparent 220px),#050a2480' }}/>}
       {layoutOn && layoutEdit && <AssistantLifeRoomLayoutHandles items={layoutEdit.items} geom={layoutGeom} sel={layoutEdit.sel} onSelect={layoutEdit.onSelect} onMove={layoutEdit.onMove} onDrop={layoutEdit.onDrop} onScale={layoutEdit.onScale}/>}
       {/* 床の列(マスモンとミニキャラが立つ所)は明るく: 夜の暗さの上に、あたたかい灯りの帯を重ねる(2026-11-12 社長「床の列を明るくしてから」) */}
       {people.length > 0 && !asleep && minis.length > 0 && <div aria-hidden="true" data-assistant-life-roomview-floorlight className="pointer-events-none absolute inset-x-0" style={{ top: floorY, height: Math.max(60, H - dockH - floorY), background: night ? 'linear-gradient(#ffd99a88,#ffd99a50 55%,transparent)' : 'linear-gradient(#fff3d052,#fff3d022 55%,transparent)' }}/>}

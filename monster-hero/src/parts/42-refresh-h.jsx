@@ -78,6 +78,27 @@ function RfLifeMon({ t, size }) {
   const style = { width: size, height: size, objectFit: 'contain', display: 'block' };
   return key ? (url ? <img src={url} alt="" draggable={false} style={style}/> : null) : <RfLifePic src={m.imgUrl} px={px} style={style}/>;
 }
+// 立体で組んで焼いた部屋(tools/ui/room-models/rooms.py)。絵がある助手だけ。無い助手は下の RfLifeRoomShell
+//   tate / yoko = 背景(床と壁の境目は上から fl)・win = 窓の穴(この下に時間帯の景色を敷く)。見ている部屋の、その時間の1枚だけ読む
+const RFL_ROOM_ART = Object.freeze({ mua: 1, atsu: 1 });
+const RFL_ROOM_SHAPE = Object.freeze({ tate: { w: 640, h: 944, win: [63, 9.5, 30, 28] }, yoko: { w: 1000, h: 562, win: [70, 1.5, 20, 35] } });
+const rflRoomArt = (id) => !!RFL_ROOM_ART[id] && homeRefreshOn();
+const rflRoomSrc = (id, what, when) => `images/life-room/${id}-${what}-${when}.webp`;
+function RfLifeRoomArt({ id, W, H, floorY, look, asleep }) {
+  const key = H > W * 1.1 ? 'tate' : 'yoko', A = RFL_ROOM_SHAPE[key], fl = 0.61;
+  const k = Math.max(W / A.w, floorY / (A.h * fl), (H - floorY) / (A.h * (1 - fl))), w = A.w * k, h = A.h * k;
+  const view = (ASSISTANT_LIFE_VIEW[look] || ASSISTANT_LIFE_VIEW.noon)[0], [l, t, ww, hh] = A.win;
+  const when = look !== 'night' ? 'day' : asleep ? 'sleep' : 'night';
+  return (<div aria-hidden="true" className="rfl-room" data-look={look} data-rfl-room={id}>
+    <div style={{ left: (W - w) / 2, top: floorY - h * fl, width: w, height: h }}>
+      <span style={{ left: `${l}%`, top: `${t}%`, width: `${ww}%`, height: `${hh}%` }}><RfLifePic src={mhSmallArt(view)} px={150}/></span>
+      <img src={rflRoomSrc(id, key, when)} alt="" draggable={false} decoding="async"/>
+    </div>
+    {look === 'evening' || look === 'morning' || (asleep && look !== 'night') ? <i/> : null}
+  </div>);
+}
+// 手前の台。天板の線(絵の上から 46%)を、助手の体が切れる高さに合わせる
+const RfLifeDesk = ({ id, look, cx, top, w }) => { const ww = Math.round(w * 1.08), h = Math.round(ww * 360 / 680); return <img aria-hidden="true" className="rfl-desk" data-assistant-life-roomview-front="desk" src={rflRoomSrc(id, 'desk', look === 'night' ? 'night' : 'day')} alt="" draggable={false} decoding="async" style={{ left: Math.round(cx - ww / 2), top: Math.round(top - h * 0.46), width: ww, height: h }}/>; };
 // 部屋の作り: 壁紙・腰壁・木の床・じゅうたん・石のわくの窓。床の線(floorY)と窓の場所は今までと同じ(模様替えの家具の位置が変わらない)
 function RfLifeRoomShell({ id, W, H, topH, usable, floorY, look, wall, away = false }) {
   const who = assistantById(id), accent = (who && who.accent) || '#f472b6';
@@ -270,7 +291,10 @@ ${''/* 部屋の作り */}
 .rfl-shell>.ray{background:linear-gradient(#fff5cf66,#fff5cf00 80%);clip-path:polygon(34% 0,100% 0,70% 100%,0 100%)}
 ${RF_H} [data-assistant-life-typed-room] [data-assistant-life-roomview-front="desk"]>div:first-child{background:linear-gradient(#fff7ec,#f6d8dd 60%,#dba9b6)!important;height:22px!important;border-radius:9px!important}
 ${RF_H} [data-assistant-life-typed-room] [data-assistant-life-roomview-front="desk"]>div:nth-child(2){background:radial-gradient(9px 9px at 50% 0,#f6d8dd 95%,#0000) 0 0/18px 10px repeat-x,repeating-linear-gradient(90deg,#8a5a33 0 44px,#6b4426 44px 46px)!important}
-${''/* 留守: 石の窓 */}
+${''.rfl-room,.rfl-room>*,.rfl-room>div>*{position:absolute}.rfl-room{inset:0;overflow:hidden;background:#5b3a30}.rfl-room>div>span{overflow:hidden}.rfl-room>div>span>img{display:block;width:100%;height:100%;object-fit:cover}.rfl-room>div>img{inset:0;width:100%;height:100%;max-width:none}.rfl-room[data-look="night"]>div>span>img{filter:brightness(.8)}
+.rfl-room>i{inset:0;background:linear-gradient(#ff8a4a2e,#a8386a38)}.rfl-room[data-look="morning"]>i{background:linear-gradient(#fff0c01f,#ffd0b814)}.rfl-room[data-look="noon"]>i,.rfl-room[data-look="afternoon"]>i{background:#241a4a40}
+.rfl-desk,.rfl-bed{position:absolute;max-width:none;pointer-events:none}.rfl-zz{position:absolute;color:#fff;font-weight:900;font-size:22px;line-height:1;text-shadow:0 1px 3px #0009}.rfl-zz small{font-size:15px;vertical-align:-6px}
+/* 留守: 石の窓 */}
 .rfl-look{position:absolute;box-sizing:border-box;padding:11px 11px 0;border-radius:46% 46% 0 0/34% 34% 0 0;background:linear-gradient(120deg,#fff6,#0000 40%,#0005),var(--rf-st) 0 0/240px,#a37f8b;box-shadow:0 0 0 1.5px #3a222c,0 8px 14px #0006}
 .rfl-look>.in{position:relative;height:100%;overflow:hidden;border-radius:46% 46% 0 0/34% 34% 0 0;box-shadow:0 0 0 2.5px #e0ad45,0 0 0 4px #3a222c;background:#3a222c}
 .rfl-look .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
