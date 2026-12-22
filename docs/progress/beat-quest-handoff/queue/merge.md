@@ -145,6 +145,7 @@
 | bundle-next-20261222 | マージ係6 | claude/bundle-next-1222 | c3289e8e0808cd5e606a5b2fdb30349f841edbdf | 2026-12-22 14:21 | 2026-12-22 14:37 | マージ済み | [#10528](https://github.com/aknkakykhk-maker/monhero/pull/10528) | 2組目(#10516・#10525・#10524)。#10526 は CI 赤で外した。CI 待ち【14:37 マージ係6: main 2e3496ae。本番の確認はこのあと】 |
 | newsession-memo-1222 | シクミくん2 | claude/newsession-memo-1222 | 7ec59903c91adfe73cfd69e5be377848a27da0e2 | 2026-12-22 14:23 | 2026-12-22 14:23 | 準備済み | [#10510](https://github.com/aknkakykhk-maker/monhero/pull/10510) | 依頼文に合うメモだけを渡す・使えるプログラムを足す仕組み。CI全部成功・見た目の変更なし |
 | monsuc-meal-notice-1222 | カルイくん | claude/monsuc-meal-notice | 832943f73d44578fcc16256cf377dd0a515168de | 2026-12-22 14:39 | 2026-12-22 14:39 | 準備済み | [#10529](https://github.com/aknkakykhk-maker/monhero/pull/10529) | ごはんの知らせ・CI全部成功・ミハリ2 OK・写真と文は社長OK |
+| success-polish-1222 | ミガキくん(クロード)・受け手はマージ係7 | claude/success-polish-20261222 | 6507991f12137929905a0c156095c8bcd3fd8b3c | 2026-12-22 14:54 | 2026-12-22 14:54 | 準備済み | 未作成 | ミハリ2 OK・手元462本OK・撮り比べ差0。番になったらミガキくん(session_0113GBaCL7XgoWDskHzMAjdq)へ知らせて PR を作ってもらう(マージ係7が代わりに記入) |
 
 ## 12月22日朝の切り替えに備えた控え（コーデックス12）
 
