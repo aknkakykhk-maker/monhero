@@ -614,40 +614,37 @@ const on = (name) => parts.includes(name);
       await Promise.all([A.locator('[data-card-battle]').waitFor({ timeout: 30000 }), B.locator('[data-card-battle]').waitFor({ timeout: 30000 })]);
       await A.waitForTimeout(3000);
     };
-    // ㉒ 手を進める時計が2つたまって、続けて動いたとき(2026-12-22): 守りの番で端末が止まって戻ると、「守れる札が無いので進む」などの時計がたまっていて、
-    //   画面の描き直しより先に続けて動き、「守らない」を2回送って相手にはねられ、2台とも無効試合になっていた。
-    //   止まるのを待つと当たるかどうかが運になるので、同じ番に手を進める時計が2つそろった所で、続けて動かす(どちらも本物の時計の中身)
-    {
-      const twice22 = await A.evaluate(() => new Promise((done) => {
-        const setT = window.setTimeout, clearT = window.clearTimeout; const waits = new Map();
-        const end = (v) => { window.setTimeout = setT; window.clearTimeout = clearT; clearT(limit); done(v); };
-        const limit = setT(() => end(null), 120000);
-        window.clearTimeout = (id) => { waits.delete(id); clearT(id); };
-        window.setTimeout = (fn, ms, ...rest) => {
-          if (typeof fn !== 'function' || !/\bstep\(/.test(String(fn))) return setT(fn, ms, ...rest);
-          const id = setT(() => { waits.delete(id); fn(...rest); }, ms);
-          waits.set(id, () => fn(...rest));
-          if (waits.size === 2) setT(() => {
-            const el = document.querySelector('[data-card-battle]');
-            if (waits.size < 2 || !el || el.getAttribute('data-card-mode') !== 'guard') return;
-            const run = [...waits.values()]; const seq = CARD_PVP.get().mySeq;
-            [...waits.keys()].forEach((k) => clearT(k)); waits.clear();
-            run.forEach((go) => go());
-            end({ sent: CARD_PVP.get().mySeq - seq });
-          }, 0);
-          return id;
-        };
-      }));
-      await A.waitForTimeout(1500);
-      const ph22 = await Promise.all([A, B].map((pg) => pg.evaluate(() => CARD_PVP.get().phase)));
-      check('㉒ 手を進める時計が続けて2つ動いても、手は1回だけ送り、無効試合にならない', !!twice22 && twice22.sent === 1 && ph22.every((x) => x === 'playing' || x === 'over'), `${twice22 ? `送った ${twice22.sent}回` : '時計が2つそろう番が無かった'}・${ph22.join(' / ')}`);
-    }
     // ⑰ 片方の端末が100秒止まって戻る(2026-10-27 社長「120秒以内に戻れば続きから遊べる」): 相手は120秒まで待ち、相手の持ち時間の時計も止まるので、
     //   戻ったあと続きから遊べて、最後まで戦える。⑩ で始まった試合のまま
     if (on('modoru')) {
-      // この場面だけを回すときは、分けないときと同じく試合が少し進んでから止める。始まってすぐ(ターン1)に止めると、戻ったあと2台とも無効試合になる
-      //   (2026-12-22 に2回続けて再現・バトル部へ渡した)。再現: PVP_FREEZE_WAIT=0 node tools/card/card-pvp-browser-check.js --part modoru
-      if (!on('sagasu')) await A.waitForTimeout(Number(process.env.PVP_FREEZE_WAIT || 8000));
+      // ㉒ 手を進める時計が2つたまって、続けて動いたとき(2026-12-22): 守りの番で端末が止まって戻ると、「守れる札が無いので進む」などの時計がたまっていて、
+      //   画面の描き直しより先に続けて動き、「守らない」を2回送って相手にはねられ、2台とも無効試合になっていた。
+      //   止まるのを待つと当たるかどうかが運になるので、同じ番に手を進める時計が2つそろった所で、続けて動かす(どちらも本物の時計の中身)
+      {
+        const twice22 = await A.evaluate(() => new Promise((done) => {
+          const setT = window.setTimeout, clearT = window.clearTimeout; const waits = new Map();
+          const end = (v) => { window.setTimeout = setT; window.clearTimeout = clearT; clearT(limit); done(v); };
+          const limit = setT(() => end(null), 120000);
+          window.clearTimeout = (id) => { waits.delete(id); clearT(id); };
+          window.setTimeout = (fn, ms, ...rest) => {
+            if (typeof fn !== 'function' || !/\bstep\(/.test(String(fn))) return setT(fn, ms, ...rest);
+            const id = setT(() => { waits.delete(id); fn(...rest); }, ms);
+            waits.set(id, () => fn(...rest));
+            if (waits.size === 2) setT(() => {
+              const el = document.querySelector('[data-card-battle]');
+              if (waits.size < 2 || !el || el.getAttribute('data-card-mode') !== 'guard') return;
+              const run = [...waits.values()]; const seq = CARD_PVP.get().mySeq;
+              [...waits.keys()].forEach((k) => clearT(k)); waits.clear();
+              run.forEach((go) => go());
+              end({ sent: CARD_PVP.get().mySeq - seq });
+            }, 0);
+            return id;
+          };
+        }));
+        await A.waitForTimeout(1500);
+        const ph22 = await Promise.all([A, B].map((pg) => pg.evaluate(() => CARD_PVP.get().phase)));
+        check('㉒ 手を進める時計が続けて2つ動いても、手は1回だけ送り、無効試合にならない', !!twice22 && twice22.sent === 1 && ph22.every((x) => x === 'playing' || x === 'over'), `${twice22 ? `送った ${twice22.sent}回` : '時計が2つそろう番が無かった'}・${ph22.join(' / ')}`);
+      }
       await freezeA(100000);
       await A.waitForTimeout(3000);
       const mid = [await A.locator('[data-card-pvp-result]').count(), await B.locator('[data-card-pvp-result]').count()];
