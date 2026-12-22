@@ -4260,6 +4260,8 @@ current.missingHeld?.delete(inputKey);current.activeTouchInputs.delete(inputKey)
     // 大きく出すマスモン。どの子かは rhythmResultHeroIndex が決める(モンスターノーツを取れた子からランダム。乱数は演奏の始めに1回だけ決めた heroSeed)。
     // 横に広いときは左の欄、縦持ちはスコアの札の左に出す。同じ子を1回だけ決めて両方で使う
     const index=rhythmResultHeroIndex(sideArtUrls,runRef.current?.abilityCounts,runRef.current?.heroSeed);const heroArt=index>=0?sideArtUrls[index]:'';const heroArtStyle=index>=0&&monsters[index]?monsterArtBakeStyle(monsters[index].baseId,monsters[index].imageUrl):undefined;
+    // すぐ右に字がある所(縦の結果・ひとことの札)は、尻尾の先が字にかからない大きさまで
+    const heroArtSmallStyle=index>=0&&monsters[index]?monsterArtBakeStyle(monsters[index].baseId,monsters[index].imageUrl,undefined,1.12):undefined;
     // ===== リザルトの演出は結果で変える(2026-09-13・ユーザー依頼
     //   「演奏後のリザルト結果に応じて演出を変えてほしい」) =====
     // ★段(tier)はランクから作る。CSSの条件を増やさずに済むよう、数字ひとつへまとめる。
@@ -4350,7 +4352,7 @@ current.missingHeld?.delete(inputKey);current.activeTouchInputs.delete(inputKey)
   {/* 2026-09-26 に見本の大きさへ(ユーザー指示「見本のほうがサイズ感が見やすい」)。SCOREの数字を大きく、
       縦持ちでも左にマスモンを出す(横に広いときは左の欄に出ているので、ここでは出さない) */}
   <div className="flex items-center gap-2">
-    {heroArt&&<div data-rhythm-result-hero-portrait aria-hidden="true" className="-my-1 w-[34%] max-w-[150px] shrink-0 [@container(min-width:680px)]:hidden"><img data-rhythm-result-hero-art src={heroArt} style={monsters[index]?monsterArtBakeStyle(monsters[index].baseId,monsters[index].imageUrl,undefined,1.12):undefined} alt="" draggable={false} decoding="async" className="max-h-[140px] w-full object-contain"/></div>}
+    {heroArt&&<div data-rhythm-result-hero-portrait aria-hidden="true" className="-my-1 w-[34%] max-w-[150px] shrink-0 [@container(min-width:680px)]:hidden"><img data-rhythm-result-hero-art src={heroArt} style={heroArtSmallStyle} alt="" draggable={false} decoding="async" className="max-h-[140px] w-full object-contain"/></div>}
     <div className="min-w-0 flex-1">
       {/* ハイスコア更新(2026-10-06): 札を大きくし、前より何点伸びたかと前回のBESTを添える。演出が重なるときは、それが引いてから札を弾ませる */}
       <div className="flex flex-wrap items-center gap-1.5"><small className="text-[11px] font-black italic tracking-[.25em] text-slate-300">SCORE</small>{result.isNewRecord&&<b data-rhythm-new-record style={{'--mh-record-badge-delay':crossMs!==null?`${crossMs}ms`:'.15s'}} className="whitespace-nowrap rounded-full bg-amber-400 px-2.5 py-0.5 text-[10px] font-black leading-none text-slate-950">✨ NEW RECORD</b>}{result.isNewRecord&&Number(result.previousBestScore)>0&&view.score>result.previousBestScore&&<b data-rhythm-record-gain className="whitespace-nowrap rounded-full border border-lime-300/70 bg-lime-400/15 px-2 py-0.5 text-[10px] font-black leading-none tabular-nums text-lime-200">+{(view.score-result.previousBestScore).toLocaleString()}</b>}</div>
@@ -4473,7 +4475,7 @@ current.missingHeld?.delete(inputKey);current.activeTouchInputs.delete(inputKey)
   if(partnerLineRef.current===null)partnerLineRef.current=typeof rhythmSoloPartnerLine==='function'?rhythmSoloPartnerLine({masu:monsters[index],song,diffId:difficulty?.id,score:view.score,fullCombo:!!result.fullCombo,cleared:result.cleared!==false,who:breederName}):'';
   const line=partnerLineRef.current;if(!line)return null;
   return <div data-rhythm-result-partner-line className="mx-auto my-2 flex max-w-sm items-center gap-2 rounded-2xl border border-sky-300/40 bg-sky-950/40 px-3 py-2">
-    {heroArt&&<img src={heroArt} style={heroArtStyle} alt="" aria-hidden="true" className="h-12 w-12 shrink-0 object-contain"/>}
+    {heroArt&&<img src={heroArt} style={heroArtSmallStyle} alt="" aria-hidden="true" className="h-12 w-12 shrink-0 object-contain"/>}
     <div className="min-w-0 flex-1"><small className="block truncate text-[10px] font-black text-sky-200">{monsters[index].name}</small><p style={JA_WRAP_STYLE} className="text-[12px] font-bold leading-snug text-white">{jaWrap(line)}</p></div>
   </div>;})()}
 {(()=>{if(tutorial||calibrating||debugPlay||multi||result.assist||result.cleared===false)return null;const before=runRef.current?.startBest;if(before&&before.clear===true)return null;/* 新曲は HARD のクリアで EXPERT と MASTER が1度に開く(2026-10-09・rhythmDifficultyUnlockRequirement)ので、開いたものを全部並べる *//* ビートランク優待券で先に開いている難易度(rhythmBeatRankPassOpens)は「解放されました」に出さない */const openedIds=RHYTHM_SELECTABLE_DIFFICULTY_IDS.filter(id=>rhythmDifficultyUnlockRequirement(id,song.songId)===difficulty.id&&rhythmChartPlayable(song,id)&&!rhythmBeatRankPassOpens(id));if(!openedIds.length)return null;const opened=openedIds.join('・');return <div data-rhythm-result-unlock={openedIds.join(',')} className="mx-auto my-3 max-w-xs rounded-2xl border-2 border-amber-300/70 bg-amber-500/15 px-3 py-2 text-center"><b className="block text-base font-black text-amber-100">🔓 {opened} が解放されました！</b><small className="mt-0.5 block text-[10px] font-bold text-amber-200/90">この曲の {openedIds.map(id=>`${id}（Lv.${song.difficulties[id].level}）`).join('・')} を曲選びで選べます</small></div>;})()}
