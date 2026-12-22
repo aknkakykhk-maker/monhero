@@ -588,7 +588,7 @@ html[data-mh-refresh] .mh-screen-shell.cps.cps>.mh-screen-head.mh-screen-head{ba
 /* 真ん中の見せ場の間は、うしろの札の照りを止める */
 .cps-grid[data-dim] .cps-gl::after{animation:none!important}
 .cps-grid[data-dim="open"]{visibility:hidden}
-/* ふつうの札: ひょいと跳ねて、うしろに小さな光がひとつ */
+/* ふつうの札: ひょいと跳ねて、うしろで1回だけ小さく光る */
 .cps-card[data-card-pack-rarity="normal"][data-card-pack-flipped="1"]{animation:cpsHop .5s cubic-bezier(.3,.7,.3,1)}
 @keyframes cpsHop{0%{transform:none}38%{transform:translateY(-15px) scale(1.09)}76%{transform:translateY(2px) scale(.985)}100%{transform:none}}
 .cps-pop{position:absolute;left:50%;top:50%;width:170%;aspect-ratio:1;margin:-85%;border-radius:50%;pointer-events:none;background:radial-gradient(closest-side,#fff8e0cc 30%,#ffe9a866 58%,#ffe9a800);animation:cpsPop1 .6s ease-out .12s both}
