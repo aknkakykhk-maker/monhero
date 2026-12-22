@@ -1,7 +1,7 @@
 // モンサクの、育成中のほかの画面を木の見た目にする(12/22 社長「モンサクに入ってから出るまで全部を木に」)
-// 育成の始め・物語選び・ベースモン・マスモンの画面・合体・引退とアシスト効果・イベント図鑑。土台と素材は 56-monsuc-kit.jsx。
-// H は木にする画面の根(msxKitWood が data-msx-wood を付ける。M/B管理から開いたマスモンの画面には付かない)、D はイベント図鑑の共通の窓
-const MSX_KIT_ROOMS_CSS = MSX_KIT_VARS.replace('.msx.kit{', '.mh-msheet:has(.mdx-ttl){') + `
+// 育成の始め・物語選び・ベースモン・マスモンの画面・合体・引退とアシスト効果・イベント図鑑・総合力ランキング。土台と素材は 56-monsuc-kit.jsx。
+// H は木にする画面の根(msxKitWood が data-msx-wood を付ける。M/B管理から開いたマスモンの画面には付かない)、D はイベント図鑑とランキングの決まりの共通の窓、Q はランキングの画面、P はその血統えらび
+const MSX_KIT_ROOMS_CSS = MSX_KIT_VARS.replace('.msx.kit{', ':is(.mh-msheet:has(.mdx-ttl),[data-msx-rk],body:has([data-msx-rk]) .mh-msheet){') + `
 /* 見出しの帯と道のり */
 H:not([data-msx-view="play"]) .v-hd{background:#1a0f08e6;border-bottom:1.5px solid #c9963f}H .v-steps>span{background:#1a0f08;border-color:#7d5a2c;color:#d9b877}H .v-steps>span.on{background:linear-gradient(#ffb347,#e8701a);border-color:#ffd976;color:#fff;text-shadow:0 1px 2px #5b1a03}H .v-steps>span.ok{background:#e0a336;border-color:#ffd976;color:#3a2010}
 H .v-h{color:#ffe6ac}
@@ -68,4 +68,12 @@ D .mh-msheet-box{background:linear-gradient(#0000,#0005),#2a1a0e var(--k-desk) 5
 D .mh-msheet-btn,D .mdx-hbk{background:none;border:11px solid;border-image:var(--k-foot) 40 fill/12px stretch;border-radius:0;box-shadow:none;color:var(--kc-foot);padding:0 6px}
 D .mdx-tabs>button{background:none;border:1px solid;border-image:var(--k-board) 40 fill/9px stretch;border-radius:0;box-shadow:none;color:var(--kc-board)}D .mdx-tabs button.on.on{border:1px solid;border-image:var(--k-boardtag) 40 fill/9px stretch;background:none;box-shadow:none;transform:none;color:#6b1504}D .mdx-tabs button.on small,D .mdx-tabs button *{color:inherit!important}
 D .mdx-row,D .mdx-read .ch{background:var(--kc-panel);border-color:#c9963f66}D .mdx-aids button{border-color:#c9963f}D .mdx-aids button.on{background:#6b3410}
-`.replace(/(^|[},(])H(?=[ :{])/gm, (m, a) => a + MSX_KIT_H).replace(/(^|[},])D(?=[ {])/gm, (m, a) => a + '.mh-msheet:has(.mdx-ttl)');
+/* 総合力ランキング(Tailwind 組み。根の囲い data-msx-rk は 56-monhero-success-main.jsx) */
+Q>div{background:linear-gradient(#0000 40%,#0006),#1c120b var(--k-desk) 50% 100%/cover no-repeat!important}
+Q [data-mh-back],Q button.mhg-chip,Q button.rounded-full{background:none!important;border:10px solid!important;border-image:var(--k-foot) 40 fill/11px stretch!important;border-radius:0!important;box-shadow:none!important;color:var(--kc-foot)!important;padding:0 4px!important}
+Q [data-monsuc-rank-hero]{border:12px solid!important;border-image:var(--k-frame) 62/19px stretch!important;border-radius:0!important;box-shadow:none!important;background:none!important}
+Q .mhg-seg{background:none!important;border:0!important;gap:5px}Q .mhg-seg>button,Q [data-monsuc-rank-lineage-open]{background:none!important;border:1px solid!important;border-image:var(--k-board) 40 fill/10px stretch!important;border-radius:0!important;box-shadow:none!important;color:var(--kc-board)!important;filter:drop-shadow(0 2px 1px #0007)}Q .mhg-seg>button[aria-pressed="true"],Q .mhg-seg>button[aria-selected="true"]{border-image-source:var(--k-boardtag)!important;color:#6b1504!important}Q [data-monsuc-rank-lineage-open] *{color:inherit!important}
+Q .mhg-tap{background:var(--kc-panel)!important;border:1.5px solid #c9963f66!important;box-shadow:0 3px 0 #0d0704!important}Q .mhg-tap[class*="pink"]{background:#5a3410!important;border-color:#ffd976!important}
+P>[class*="bg-slate-9"]{background:linear-gradient(#0000,#0005),#2a1a0e var(--k-desk) 50% 0/cover!important;border-color:#c9963f!important}
+P button[aria-pressed]{background:var(--kc-panel)!important;border-color:#c9963f66!important}P button[aria-pressed="true"]{background:#5a3410!important;border-color:#ffd976!important}P input{background:#1a0f08!important;border-color:#c9963f!important}P>div>div:last-child>button{background:none!important;border:11px solid!important;border-image:var(--k-foot) 40 fill/12px stretch!important;border-radius:0!important;color:var(--kc-foot)!important}
+`.replace(/(^|[},(])H(?=[ :{])/gm, (m, a) => a + MSX_KIT_H).replace(/(^|[},])D(?=[ {])/gm, (m, a) => a + ':is(.mh-msheet:has(.mdx-ttl),body:has([data-msx-rk]) .mh-msheet)').replace(/(^|[},])Q(?=[ >{])/gm, (m, a) => a + '[data-msx-rk]').replace(/(^|[},])P(?=[ >{])/gm, (m, a) => a + '[data-msx-rk] [data-picker-sheet]');
