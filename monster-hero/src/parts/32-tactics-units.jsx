@@ -78,6 +78,14 @@ const normalizeTacticsUnit = (unit) => {
     baseMaxGuts,
   };
 };
+// 味方が倒れた・起き上がった時の音(2026-12-22)。何体いっしょでも1回だけ。全員倒れた時は負けの音に任せ、全員倒れた盤面からの変化(次のランの始まり)では鳴らさない
+const tacticsTurnSe = (before, next) => {
+  const down = (u) => (u ? normalizeTacticsUnit(u).downed : null);
+  const was = (Array.isArray(before) ? before : []).map(down), now = (Array.isArray(next) ? next : []).map(down);
+  if (!was.includes(false) || !now.includes(false)) return '';
+  if (now.some((d, i) => d === true && was[i] === false)) return 'su-fail';
+  return now.some((d, i) => d === false && was[i] === true) ? 'su-levelup-s' : '';
+};
 
 // ダメージ。0になったらその子は倒れる
 const applyTacticsDamage = (unit, damage) => {

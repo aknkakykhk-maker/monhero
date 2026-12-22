@@ -1783,6 +1783,7 @@ function MonsterHeroGame() {
     // ★「ライフが全快になってはじめて復活」なので、どの回復から戻ったかは問わない。
     //   回復カードでも緊急回復でも自動再生でも、立ち上がった瞬間をここ1か所で拾う
     if (isTacticsMode(mode)) {
+      const turnSe = tacticsTurnSe(before, next); if (turnSe) Audio_.playSeFile(`audio/se-${turnSe}.mp3`);
       next.forEach((unit, index) => {
         const was = before[index];
         if (!unit || !was) return;
