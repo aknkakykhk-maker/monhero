@@ -3,10 +3,11 @@
 // ・カードの絵には何も重ねない(名前・枚数・ボタンは絵の外の石に置く)。絵は images/card-battle のまま
 // ・ここの部品は印 homeRefreshOn() が入のときだけ使う。押した先・保存は 84・87 のまま
 const rgRoot = () => `${RF_H}[data-mh-card]`; // カードの画面を開いている間だけ、画面の根に付く印(useRefreshCardTint)
+let refreshCardTintCount = 0; // 画面と盤の両方が使うので、最後の1つが消えたら印を外す
 const useRefreshCardTint = () => React.useLayoutEffect(() => {
   if (!homeRefreshOn() || typeof document === 'undefined') return undefined;
-  const root = document.documentElement; root.setAttribute('data-mh-card', '');
-  return () => root.removeAttribute('data-mh-card');
+  const root = document.documentElement; refreshCardTintCount += 1; root.setAttribute('data-mh-card', '');
+  return () => { refreshCardTintCount -= 1; if (refreshCardTintCount <= 0) root.removeAttribute('data-mh-card'); };
 }, []);
 const RG_POLISH = 'linear-gradient(#0b1420,#142235)';
 const RG_IRON = 'linear-gradient(#a3b4c8,#46586e) border-box';
@@ -184,24 +185,70 @@ ${RG} [data-card-result-talk]>div:last-child{align-self:center;margin:0;backgrou
 ${RG} [data-card-result-vs]{border:0;border-radius:10px;background:${RG_POLISH};box-shadow:inset 0 1px 4px #000,0 0 0 1px #3a516b}
 ${RG} [data-card-gain-count]{margin:2px 0 8px;padding:9px 6px;border-radius:10px;background:${RG_POLISH};box-shadow:inset 0 2px 5px #000,0 0 0 1.5px #e0ad45;color:#ffd96a;text-shadow:none!important}
 
-/* ==== 対戦中の枠: 卓の配置と押す場所は変えない(大きさ・余白に関わる物は書かない)。色・縁・影だけ ==== */
-${RG} [data-card-battle]{background:radial-gradient(ellipse at 50% 46%,#3d6690a6,#0000 62%),linear-gradient(#0b1522a6,#070d17d9),var(--rf-st,none) 0 0/240px,#1a2c42!important}
-${RG} [data-card-head]{background:${rfStone('#28425f', 40, 10, '#0000')};box-shadow:0 2px 0 #e0ad45,0 5px 7px #0007}
+/* ==== 対戦中: B案「部屋の卓」(2026-12-22 社長)。操作の流れ・運ぶ当たり・ルールは変えない ====
+   上半分 = 相手(赤み・赤い縁)/ 下半分 = 自分(金の光・金の縁)。番は data-rg-phase(me 金・foe 赤・guard 水色)で画面ごと光る */
+${RG} [data-card-battle]{--foe:#ff7d69;--me:#f0c24e;--tray:linear-gradient(#24120a,#43250f);background:#143a2d!important}
+.rg-scene-bd,.rg-scene-tint{position:absolute;z-index:-10;inset:0;overflow:hidden;pointer-events:none}
+.rg-scene-bd>canvas{position:absolute;inset:0;width:100%;height:100%}
+.rg-scene-tint::before,.rg-scene-tint::after{content:"";position:absolute;inset:0;transition:opacity .25s}
+.rg-scene-tint::before{background:linear-gradient(#0a0808c7 0,#5a120c8f 12%,#7a1a1059 36%,#0000 50%,#0000 56%,#c98a1a33 72%,#0d1712b8 92%)}
+${RG} [data-rg-phase="foe"] .rg-scene-tint::after{background:linear-gradient(#ff43308c 0,#ff433040 34%,#0000 48%,#02060499 66%,#020604b3)}
+${RG} [data-rg-phase="me"] .rg-scene-tint::after{background:linear-gradient(#02060466 0,#0000 44%,#ffb52e4d 62%,#ffb52e26 80%,#ffb52e4d)}
+${RG} [data-rg-phase="guard"] .rg-scene-tint::after{background:linear-gradient(#02060480 0,#0000 40%,#38b6ff59 60%,#38b6ff40);box-shadow:inset 0 0 46px 10px #45b8ffb3}
+/* 帯: 押す所を44pxにするため、上の帯・相手の帯・自分の帯を44px以上に */
+${RG} [data-card-head]{height:44px;background:${rfStone('#28425f', 40, 10, '#0000')};box-shadow:0 2px 0 #e0ad45,0 5px 7px #0007}
+${RG} [data-card-foe-head]{min-height:44px}
+${RG} [data-card-me-head]{min-height:44px;padding-top:0;padding-bottom:0}
 ${RG} [data-card-battle] :is([data-card-head] [data-card-log-open],[data-card-quit]){position:relative;border-color:#0a0d0c;color:#fff6dc;background:linear-gradient(#ffffff38,#fff0 30%,#0005),var(--rf-st,none) 0 0/240px,#41607f;box-shadow:inset 0 0 0 1px #e0ad45,0 2px 0 #131f2e;text-shadow:0 1px 2px #000}
 ${RG} [data-card-battle] [data-card-head] [data-card-quit]:not([data-card-replay-exit]){background:linear-gradient(#ffffff38,#fff0 30%,#0005),var(--rf-st,none) 0 0/240px,#a3362a}
-${RG} [data-card-head] :is([data-card-log-open],[data-card-quit])::after{content:"";position:absolute;inset:-7px -4px}
+${RG} [data-card-head] :is([data-card-log-open],[data-card-quit])::after{content:"";position:absolute;inset:-9px -7px}
 ${RG} [data-card-head-turn]{border-radius:8px}
 ${RG} [data-card-head-turn].bg-amber-300{background:linear-gradient(#fff6,#fff0 40%,#0003),var(--rf-st,none) 0 0/240px,#e2b048;color:#2f1b02;box-shadow:inset 0 0 0 1.5px #6b430f,0 0 0 1px #0a0d0c}
-${RG} [data-card-head-turn].bg-slate-500\\/25{background:${RG_POLISH};color:#c8d6e6;box-shadow:inset 0 0 0 1px #4d6784}
-${RG} [data-card-floor]{background:linear-gradient(#0a142059,#0a142026),#28425f59!important;box-shadow:inset 0 0 0 1.5px #4d678499,inset 0 0 14px #050a1299}
-${RG} [data-card-floor][data-card-side-active="me"]{background:linear-gradient(#0a142040,#0000),#8a5a1859!important;box-shadow:inset 0 0 0 2px #ffd257,inset 0 0 0 3.5px #6b430f,inset 0 0 16px #ffb52e40}
-${RG} [data-card-floor][data-card-side-active="foe"]{background:linear-gradient(#0a142040,#0000),#7a2f2a59!important;box-shadow:inset 0 0 0 2px #ff8d7a,inset 0 0 0 3.5px #5a1c16}
-${RG} [data-card-battle] :is([data-card-deck-of],[data-card-guts-of]:not(.ring-4),[data-card-guts-of]:not(.ring-4)+button){border-color:#4d6784;background:${RG_POLISH};color:#fff3d6}
-${RG} [data-card-battle] [data-card-guts-of]:not(.ring-4){border-color:#e0ad45;color:#ffd96a}
+${RG} [data-card-head-turn].bg-slate-500\\/25{background:linear-gradient(#fff3,#fff0 40%,#0004),var(--rf-st,none) 0 0/240px,#9c372c;color:#fff1e6;box-shadow:inset 0 0 0 1.5px #ff9d8c,0 0 0 1px #0a0d0c}
+${RG} [data-rg-phase="guard"] [data-card-head-turn]:not([data-card-pvp-signal]):not(.bg-rose-500){background:linear-gradient(#fff6,#fff0 40%,#0003),var(--rf-st,none) 0 0/240px,#69bdf0;color:#052338;box-shadow:inset 0 0 0 1.5px #0b4a70,0 0 0 1px #0a0d0c}
+/* 1体 = 1枚の札。名前・ライフ・地上/空中は、景色に負けない濃い帯へ */
+${RG} [data-card-floor]{background:none!important;box-shadow:none!important}
+${RG} [data-card-mon]{--rim:var(--foe);border-radius:11px;background:linear-gradient(#3a0f0bd9,#1f0a08d1);box-shadow:inset 0 0 0 2px var(--rim),inset 0 0 0 4px #0a0605a6,0 3px 7px #0009}
+${RG} [data-card-floor="me"] [data-card-mon]{--rim:var(--me);background:linear-gradient(#3d2f0ed1,#16261bd9)}
+${RG} [data-rg-phase="foe"] [data-card-floor="foe"] [data-card-mon]{--rim:#ffb0a0;background:linear-gradient(#8a2418e0,#4a150ed9)}
+${RG} [data-rg-phase="me"] [data-card-floor="me"] [data-card-mon]{--rim:#ffe07a;background:linear-gradient(#8a6618e0,#3f3a15d9)}
+${RG} [data-rg-phase="guard"] [data-card-floor="me"] [data-card-mon]{--rim:#a8e2ff;background:linear-gradient(#1f6490e0,#123c57d9)}
+${RG} [data-card-mon]>div:has([data-card-mon-type]){position:relative;z-index:1;width:100%;justify-content:center;border-radius:8px;background:#1c0705f2}
+${RG} [data-card-floor="me"] [data-card-mon]>div:has([data-card-mon-type]){background:#0d140cf2}
+${RG} [data-card-mon] div:has(>[data-card-mon-type]){color:#fff;font-size:15px;text-shadow:0 1px 2px #000}
+${RG} [data-card-mon-type]{box-shadow:0 0 0 1px #0007}
+${RG} [data-card-mon] .rounded.bg-slate-700{border-radius:3px;background:#05090f;box-shadow:0 0 0 1px #0a0d0c,0 0 0 2px #ffffff2e}
+${RG} [data-card-mon] .bg-emerald-400{background:linear-gradient(#9df5b8 45%,#2fb567 45%)}${RG} [data-card-mon] .h-full.bg-amber-400{background:linear-gradient(#ffe08a 45%,#e39a1c 45%)}${RG} [data-card-mon] .h-full.bg-rose-500{background:linear-gradient(#ff9d8c 45%,#d83a2a 45%)}
+${RG} [data-card-art]::before{content:"";position:absolute;z-index:-1;left:50%;bottom:-4px;width:84%;height:20px;transform:translateX(-50%);background:radial-gradient(closest-side,#000b,#0000)}
+${RG} [data-card-mon].ring-rose-400{box-shadow:inset 0 0 0 2px #fff1e6,0 0 0 3px #ff5a46,0 0 14px 4px #ff5a46}
+${RG} [data-card-mon].ring-amber-300{box-shadow:inset 0 0 0 2px #fff6d0,0 0 0 3px #ffd257,0 0 14px 4px #ffb52e}
+${RG} [data-card-mon].ring-emerald-300{box-shadow:inset 0 0 0 2px #e6fff0,0 0 0 3px #6ee7b7,0 0 14px 4px #34d399}
+${RG} [data-card-mon]:has([data-card-flip="ko"]){filter:grayscale(.75) brightness(.72)}
+/* 山札・ガッツ・捨て札 = 実物の束を置いた木の受け皿 */
+${RG} [data-card-battle] :is([data-card-deck-of],[data-card-guts-of]:not(.ring-4),[data-card-guts-of]:not(.ring-4)+button){border-color:#8a5a2c;color:#fff3d6}
+${RG} [data-card-battle] [data-card-deck-of]{padding-left:20px;background:url('images/card-battle/s/back.jpg') 4px 50%/12px 17px no-repeat,url('images/card-battle/s/back.jpg') 6px 40%/12px 17px no-repeat,var(--tray)}
+${RG} [data-card-battle] [data-card-guts-of]:not(.ring-4){border-color:#e0ad45;color:#ffd96a;background:var(--tray)}
+${RG} [data-card-battle] [data-card-guts-of]+button{position:relative;padding-left:20px;background:linear-gradient(#8da0b5,#8da0b5) 7px 50%/7px 11px no-repeat,linear-gradient(#e8eef5,#e8eef5) 5px 50%/11px 16px no-repeat,var(--tray)}
+${RG} [data-card-battle] [data-card-guts-of]+button::after{content:"";position:absolute;inset:-12px -3px}
+/* 真ん中の紋: 番の色で光る。知らせの帯・札が出ている間は隠す(後ろで半分だけ見えないように) */
+${RG} [data-card-vs-mark]{display:grid;width:66px;height:66px;place-items:center;border-radius:50%;font-size:21px;font-style:normal;color:#f3e2b4;background:radial-gradient(circle,#0a1712e6 0 52%,#6b430f 53% 56%,#1d3a2ce6 57% 70%);box-shadow:0 0 0 2px #e0ad45,0 0 0 4px #0a0d0c,0 4px 6px 3px #0008;text-shadow:0 -1px 0 #000;transition:opacity .15s}
+${RG} [data-rg-phase="foe"] [data-card-vs-mark]{box-shadow:0 0 0 2px #ff8d7a,0 0 0 4px #0a0d0c,0 0 18px 6px #ff5a4699}
+${RG} [data-rg-phase="me"] [data-card-vs-mark]{box-shadow:0 0 0 2px #ffd96a,0 0 0 4px #0a0d0c,0 0 18px 6px #ffb52e80}
+${RG} [data-rg-phase="guard"] [data-card-vs-mark]{box-shadow:0 0 0 2px #a8e2ff,0 0 0 4px #0a0d0c,0 0 18px 6px #45b8ff99}
+${RG} [data-card-stage]:is(:has([data-card-log]:not([data-card-log-empty])),:has([data-card-action]),:has([data-card-turn-summary-chip]),:has([data-card-env])) [data-card-vs-mark],${RG} [data-card-stage][data-card-stage-fit]:not([data-card-stage-fit="0"]) [data-card-vs-mark]{opacity:0}
+${RG} [data-card-log]{background:#0d0f12f2;box-shadow:0 0 0 1px #8a5a2c}
+/* 手札: 使える札 = 番の色の縁で一段前へ / 使えない札 = 灰色。理由は絵(札の上半分)を避けて下半分へ */
+${RG} [data-rg-phase="me"] [data-card-hand-card][data-rg-on="1"]>img:not(.outline){box-shadow:0 0 0 2px #ffd257,0 0 0 3.5px #0a0d0c,0 0 12px 3px #ffb52ea6}
+${RG} [data-rg-phase="guard"] [data-card-hand-card][data-rg-on="1"]>img:not(.outline){box-shadow:0 0 0 2px #8ed8ff,0 0 0 3.5px #0a0d0c,0 0 12px 3px #45b8ffb3}
+${RG} [data-card-hand-card][data-rg-on="0"]>img:not(.outline){opacity:1;filter:grayscale(.85) brightness(.55)}
+${RG} [data-card-hand-card][data-rg-on="0"]>div{opacity:.8}
+${RG} [data-card-why]{top:38%;width:max-content;max-width:100%;padding:1px 2px;border:0;border-radius:4px;background:#0a0d12f0;color:#ffb8a8;font-size:10px;line-height:1.15;box-shadow:0 0 0 1px #ff8d7a80}
+/* 下のボタンと、横の画面の右の列 */
 ${RG} [data-card-battle] .mh-button:is(.bg-violet-900,.from-orange-400,.bg-slate-800,.bg-slate-700){border:0;color:#fff6dc;background:linear-gradient(#ffffff38,#fff0 26%,#0000 58%,#0006),var(--rf-st,none) 60px 30px/240px,#41607f;box-shadow:inset 0 0 0 2px #e0ad45,0 0 0 1.5px #0a0d0c,0 3px 0 1.5px #131f2e;text-shadow:0 1px 2px #000}
 ${RG} [data-card-battle] .mh-button:is(.mh-button-primary,.from-orange-400){border:0;color:#2f1b02;background:linear-gradient(#fff6,#fff0 28%,#0000 60%,#0004),var(--rf-st,none) 20px 70px/240px,#e2b048;box-shadow:inset 0 0 0 2px #fff0b8,inset 0 0 0 3.5px #8a5a18,0 0 0 1.5px #0a0d0c,0 3px 0 1.5px #6b430f;text-shadow:0 1px 0 #fff6}
 ${RG} [data-card-battle] .mh-button:disabled{opacity:1;color:#99a3ae;background:#2a323c;box-shadow:inset 0 2px 3px #0008,inset 0 0 0 1.5px #4a5562;text-shadow:none}
-${RG} [data-card-side]:not(.contents){border-left-color:#e0ad45;background:#0a142080}
+${RG} :is([data-card-replay-prev-turn],[data-card-replay-next-turn]){padding:0;font-size:11px;letter-spacing:-.06em;white-space:nowrap}
+${RG} [data-card-side]:not(.contents){border-left-color:#e0ad45;background:linear-gradient(#24120ae0,#3a200ee0)}
 /* 対戦中に開く窓 */
 ${RG} [data-card-battle] .fixed.inset-0>.bg-slate-900{border:3px solid transparent;border-radius:16px;background:linear-gradient(#142235f2,#0f1a2af2) padding-box,${RF_GOLD};box-shadow:0 0 0 2px #0a0d0c,0 12px 28px #000c}
 ${RG} [data-card-battle] .fixed.inset-0>.bg-slate-900 button:not(.mh-button):is(.bg-slate-700,.bg-slate-800){background:#27405d;box-shadow:inset 0 0 0 1px #4d6784}
@@ -354,3 +401,30 @@ const RefreshCardPickShelf = ({ db, rows, sel, usable, onPick }) => <div classNa
 </div>;
 // 画面いっぱいの演出を、送る箱の外(画面の根)へ出す。横の画面では、送る箱のぼかし(mask)が中の fixed まで切るため
 const refreshGPortal = (node) => { const to = homeRefreshOn() ? rotationAwarePortalTarget() : null; return to ? ReactDOM.createPortal(node, to) : node; };
+// 対戦中の部屋の景色。元の絵(1024×683)から、見える所だけを、出す大きさに合わせて切り出す(絵の量は最大 約0.6MB)
+const RefreshCardBoardScene = ({ wide }) => {
+  const ref = React.useRef(null);
+  React.useEffect(() => {
+    let live = true; let image = new Image();
+    const draw = () => {
+      const cv = ref.current; if (!live || !cv || !image || !image.naturalWidth) return;
+      const w = cv.clientWidth || 1, h = cv.clientHeight || 1, iw = image.naturalWidth, ih = image.naturalHeight;
+      // 縦は、部屋と卓のふちが相手側・緑の布が自分側に来る切り方。横は画面いっぱい
+      const sh = wide ? Math.min(ih, iw * h / w) : ih * 0.78, sw = Math.min(iw, sh * w / h);
+      const k = Math.min(1, Math.sqrt(150000 / Math.max(1, sw * sh)));
+      cv.width = Math.max(1, Math.round(sw * k)); cv.height = Math.max(1, Math.round(sh * k));
+      const ctx = cv.getContext('2d'); if (!ctx) return;
+      ctx.imageSmoothingQuality = 'high'; ctx.drawImage(image, (iw - sw) * (wide ? 0.5 : 0.47), wide ? (ih - sh) * 0.35 : 0, sw, sh, 0, 0, cv.width, cv.height);
+    };
+    image.onload = draw; image.src = 'images/home-refresh/scenes/card.webp';
+    return () => { live = false; image.onload = null; image = null; };
+  }, [wide]);
+  return <div className="rg-scene-bd" aria-hidden="true"><canvas ref={ref} width="1" height="1"/></div>;
+};
+// 使えない理由の字。小さい手札(縦320)は、1行4字までで言葉の切れ目に折り、隣の札と重ねない
+const refreshGWhy = (text, small) => {
+  const t = String(text || ''); if (!small) return jaWrap(t);
+  const guts = /^ガッツ不足\(あと(\d+)\)$/.exec(t);
+  const lines = guts ? ['ガッツ', `あと${guts[1]}`] : t === '守りに使う' ? ['守り用'] : /専用$/.test(t) && t.length > 4 ? [t.slice(0, -2), '専用'] : null;
+  return lines ? lines.map((x, i) => <span key={i} className="block whitespace-nowrap">{x}</span>) : jaWrap(t);
+};

@@ -1,6 +1,6 @@
 # G組(MFバトルカード)の続きのメモ — タクジョウ
 
-2026-12-22 16:55。枝 `claude/card-refresh-takujo-20261222`(親は `claude/all-screens-refresh-20261222`)。PR は無し・main に入れていない・公開の印は切のまま。
+2026-12-22 18:30。枝 `claude/card-refresh-takujo-20261222`(親は `claude/all-screens-refresh-20261222`)。PR は無し・main に入れていない・公開の印は切のまま。
 
 ## 決まっていること
 
@@ -14,16 +14,16 @@
 | トップ・デッキ編成・デッキを組む | G1・G2・G3 | OK |
 | 窓口の直し3点(横568の顔・「消す」44px・「＋」の見分け) | G6 | 直しの声なし |
 | 対戦を選ぶ・相手を選ぶ・デッキを選ぶ・結果・ランクアップ | G4・G5・G8 | そのまま進める(12/22) |
-| 対戦中 | G7(見本2案) | 「対戦中も作り込む」→ 2案を出して返事待ち |
+| 対戦中 | G7(見本2案)→ G9(B案を本体に入れた実物) | 「B 部屋の卓」。G9 は返事待ち |
 
-- 対戦中の見本は CSS だけ: `tools/card/board-samples/A.css`(石の闘技台)・`B.css`(トップと同じ部屋の卓)。本体には入れていない。撮り方: `card-refresh-shoot.js <出力> --css <A か B> --only me,foe2,guard`、押せる範囲は `--only touch`
-- 本体に入れるとき: 番(`data-rg-phase`)と使える札(`data-rg-on`)の印は、いまは撮る道具が付けている。本体の `mode`・`handUsable` から付ける。B は景色の絵が 2.7MB あるので小さい写しにする。重さ・観戦・見返し・マルチ・練習試合は未確認
+- 対戦中は本体に入れた(`42-refresh-g.jsx` の「対戦中: B案」・`RefreshCardBoardScene`・`refreshGWhy`、84 の印 `data-rg-phase`・`data-rg-on`・`data-card-foe-head`)。見本の CSS(`tools/card/board-samples/`)は選んだ跡として残してある
+- 公開前の見た目で検査を回す: `MH_REFRESH=1 node tools/card/<検査>.js`(`tools/boot/quiet-boot-seed.js` を使う検査だけ)。マルチ 66・観戦・ダブルタップは全部 OK
 - 藍色の土台(帯・タブ・ボタン・札・窓)は、カードを開いている間だけ付く印 `html[data-mh-card]`(`useRefreshCardTint`)で全カード画面に敷いてある
 - 重さ: トップ〜デッキを組む・対戦を選ぶ〜対戦中は本番並みか以下(JS のメモリは +0.1〜0.4MB)。結果・ランクアップは測っていない
 
 ## 残り
 
-1. 親の枝を取り込む(`42-refresh-stone.jsx` の最後の行は、`refreshGCss()` と `refreshECss()` の両方を残す。`monster-ko-check` の NG も取り込めば直る)
+1. 親の枝を時々取り込む(12/22 17時前に1回済み。`42-refresh-stone.jsx` の最後の行は、各組の `refresh…Css()` を全部残す)
 2. 変更に合う検査: `node tools/run-checks.js --changed --base origin/claude/all-screens-refresh-20261222`(12/22: 450本中 OK 448。NG は `monster-ko-check`(親で直し済み)と `assistant-art-scenes-check`(横568で音の時刻が重なるエラー1件。前の回は OK・原因は未確認))
 3. 中身の並べ方がまだの画面: 図鑑・ルール・記録・オプション・ランキング・マルチ・デッキ登録・ほかのブリーダー・大会・個人杯・リプレイ・観戦・レイドの結果
 4. 絞り込みの丸い小ボタン(図鑑・ランキング)は 44px に足りない
