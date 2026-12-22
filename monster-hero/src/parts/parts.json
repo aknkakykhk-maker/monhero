@@ -328,6 +328,10 @@
       "role": "共通部品: 絵文字に替わる印30個(GameMark)。塗り1色+濃いふちの SVG"
     },
     {
+      "file": "41-item-marks.jsx",
+      "role": "共通部品: 絵の無い品物の刻印(ItemSeal)。円盤石に品物の形を彫って、絵文字の代わりに出す"
+    },
+    {
       "file": "41-place-ui.jsx",
       "role": "共通部品: 場所の絵を主役にする入口(場所の絵 PlaceHero・入口の板 PlaceTile・行 PlaceRow・階段 PlaceSteps・2つの顔 PlacePair)。見た目は index.html の .mhp-*。決まりは ui-rules スキル §0b。手本は神殿"
     },
@@ -345,11 +349,15 @@
     },
     {
       "file": "42-refresh-b-items.jsx",
-      "role": "全画面の一新 B組の品物の絵。報酬と持ち物を、絵文字ではなくプログラムの SVG で描く(RfItemArt・RfReward)"
+      "role": "全画面の一新 B組の品物の絵。報酬の種類と品物の id を、共通の品物の絵 ItemSeal へつなぐ(RfItemArt・RfReward)"
     },
     {
       "file": "42-refresh-b.jsx",
       "role": "全画面の一新 B組の見た目(プロフィール・思い出・ミッション・ギフト・持ち物・フレンド)。42-refresh-stone の終わりで、ほかの決まりとまとめて head へ入れる"
+    },
+    {
+      "file": "42-refresh-e.jsx",
+      "role": "全画面の一新 E組: 勇者モン選びと、対戦の途中の画面(供モン・位置・強化・教え・WAVE の結果)を石に"
     },
     {
       "file": "42-refresh-stone.jsx",
