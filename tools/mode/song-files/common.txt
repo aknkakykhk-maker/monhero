@@ -3719,7 +3719,7 @@ const RHYTHM_NOTE_SE_RUNTIME=(()=>{
     };
     // ふつうのクリア・失敗(見本・曲の終わりの見せ場が入のときだけ呼ぶ)。クリアは短く上がる2音、失敗は低く下がる3音
     if(tier==='clear'){voice('triangle',987.77,now,.18,.8);voice('triangle',1318.51,now+.1,.5,.8);voice('sine',2637.02,now+.16,.3,.3);return true;}
-    if(tier==='fail'){voice('triangle',329.63,now,.28,.8);voice('triangle',261.63,now+.16,.32,.8);voice('triangle',220,now+.34,.8,.9);voice('sine',110,now+.34,.8,.8);return true;}
+    if(tier==='fail'){voice('triangle',329.63,now,.28,.4);voice('triangle',261.63,now+.16,.32,.4);voice('triangle',220,now+.34,.8,.45);voice('sine',110,now+.34,.8,.35);return true;}
     [659.25,783.99,987.77,1318.51].forEach((freq,index,notes)=>voice('triangle',freq,now+index*.09,index===notes.length-1?.42:.16));
     if(tier!=='ae'&&tier!=='am')return true;
     // きらめき。締めの音(.27秒)に重ねて2回(高い音は小さめ)

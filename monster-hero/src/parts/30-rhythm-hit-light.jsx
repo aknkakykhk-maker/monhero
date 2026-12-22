@@ -194,6 +194,7 @@ const rhythmHitLightLevel=(judgment,precise)=>judgment==='MARVELOUS'?(precise?4:
 // ===== 描き手 =====
 // push … 叩いた1回 / hold … 押さえている1本(毎コマ) / draw … たまっている光をこのコマの形で描く
 const rhythmCreateHitLight=(id,pen)=>{
+  let roll=20261222; // 散り方の種。Math.random は使わない(運の抽選と並びを混ぜない・測り直しても同じ絵になる)
   const C=RHYTHM_HIT_LIGHT_ATLAS.cells,S=RHYTHM_HIT_LIGHT_ATLAS.strips,INK=RHYTHM_HIT_LIGHT_INKS,RB=RHYTHM_HIT_LIGHT_RAINBOW,TAU=Math.PI*2;
   const out=u=>1-(1-u)*(1-u)*(1-u),soft=u=>1-(1-u)*(1-u),clamp=v=>v<0?0:v>1?1:v,seg=(t,a,b)=>clamp((t-a)/(b-a));
   // 決まった並びの乱数(光1回ごとの種と番号から。毎コマ Math.random を引かない)
@@ -417,7 +418,7 @@ const rhythmCreateHitLight=(id,pen)=>{
     push(hit,start,lite){
       const h=hits[next];next=(next+1)%POOL;
       h.on=true;h.start=start;h.center=hit.center;h.width=hit.width;h.sky=hit.sky?hit.skyHeight??1:0;h.lvl=rhythmHitLightLevel(hit.judgment||(hit.big?'MARVELOUS':''),hit.precise);h.big=!!hit.big;h.fin=!!hit.finish;h.flick=hit.flick||'';h.tone=hit.tone||'TAP';h.at=Number(hit.at);h.lite=!!lite;
-      h.seed=(Math.random()*4294967296)|0;let crowd=0,mate=null;
+      h.seed=roll=(Math.imul(roll,1664525)+1013904223)|0;let crowd=0,mate=null;
       for(const o of hits){if(!o.on||o===h||o.lvl<=-2)continue;if(start-o.start<170)crowd++;if(!lite&&h.lvl>=0&&o.lvl>=0&&Number.isFinite(h.at)&&Math.abs(o.at-h.at)<2&&start-o.start<140&&(!mate||Math.abs(o.center-h.center)<Math.abs(mate.center-h.center)))mate=o;}
       h.crowd=crowd;
       if(mate&&(Math.abs(mate.center-h.center)>.06||Math.abs(mate.sky-h.sky)>.3)){const l=links[nextLink];nextLink=(nextLink+1)%links.length;l.on=true;l.start=start;l.a=[mate.center,mate.sky];l.b=[h.center,h.sky];l.ink=h.sky>.3&&mate.sky>.3?INK.AIR:h.big||mate.big?INK.MONSTER:INK.TAP;}

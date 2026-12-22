@@ -201,7 +201,7 @@ const rhythmCreateFinaleLight=(id,pen)=>{
     // 動きを減らす設定では、判定線の光と輪を止めた形で出すだけ
     draw(tier,t,size,still){W=size.W;H=size.H;line=size.line;k=size.k;E=size.edges;const ms=RHYTHM_FINALE_MS[tier]||1500,D=rhythmFinaleGoal(W,H);
       {const g=.5*clamp(t/220),v=S[4].v,u=(S[4].u0+S[4].u1)/2;pen.ink(NIGHT);pen.quad(0,0,W,0,0,H,W,H,u,u,v,v,g*(tier==='fail'?1.35:1),g*(tier==='fail'?1.2:.8));}
-      if(still){const g=clamp(t/200)*clamp((ms-t)/300);pen.ink(inkOf(tier,0));pen.sprite(C.lens,W/2,line,W*.9,40*k,0,g);if(tier!=='fail')pen.ring(S[0],W/2,H*.44,Math.min(W,H)*.3,Math.min(W,H)*.3,5*k,5*k,g);return;}
+      if(still){const g=clamp(t/200)*clamp((ms-t)/300);pen.ink(inkOf(tier,0));pen.sprite(C.lens,W/2,line,W*.9,40*k,0,g);if(tier!=='fail')pen.ring(S[0],W/2,H*(W>H?.46:.42),Math.min(W,H)*.3,Math.min(W,H)*.3,5*k,5*k,g);return;}
       if(tier==='fail')fail(t);else (id==='b'?Bl:A)(tier,t,ms,D);},
   };
 };
