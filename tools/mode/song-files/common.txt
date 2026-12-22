@@ -19503,7 +19503,7 @@ const rhythmBuildCanvasRenderer=()=>{
   const lightOptions={still:false,full:true};let lightReady=false;
   // 大きさと道の形は、1コマに1回だけ計算する(begin で印を外す)
   const lightFrame=()=>{
-    if(lightReady)return;lightReady=true;const line=RHYTHM_JUDGMENT_LINE_Y.ratio;ctx.setTransform(dpr,0,0,dpr,0,0);light.pen.scale=dpr;lightOptions.full=!hitSoft;
+    if(lightReady)return;lightReady=true;const line=RHYTHM_JUDGMENT_LINE_Y.ratio;ctx.setTransform(dpr,0,0,dpr,0,0);light.pen.scale=dpr;lightOptions.full=!hitSoft&&!lightOptions.still;
     light.look.size(cssW,cssH,line*cssH,cssH*RHYTHM_SKY_LIFT.ratio,(rhythmProjectBoundary(RHYTHM_LANE_COUNT,line)-rhythmProjectBoundary(0,line))*cssW/RHYTHM_LANE_COUNT,hitScale,eclipseProjection?.depth||0,roadAt,lightOptions);
   };
   // 叩いたときの光の粒を焼いた丸で描くか(rhythmHitSparkActive)。毎コマ保存キーを読まないよう、描き込み先を付け替えるとき(attach)に1回だけ読む

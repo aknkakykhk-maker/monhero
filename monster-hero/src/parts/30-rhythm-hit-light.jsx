@@ -17,7 +17,7 @@ const RHYTHM_PRESS_LIGHT=Object.freeze({far:[[0,.06],[.42,.13],[.6,.27]],near:[[
 // 派手さ(2026-12-23 社長が2段の見本から「もっと派手」に決めた。形は前の光と同じで、ここの数字だけが強さを決める)
 //   tall 柱の高さ(前の光の何倍) / up 柱の明るさ / heat 白い勢いが続く長さ(柱が消えるまでの割合) / flash 根元の光の大きさ / flare 叩いた瞬間に線を走る光の長さ(ノーツの幅の何倍)
 //   sparks 火花の数 / stars きらめきの数 / far 火花の飛ぶ広さ / life 火花の長さ(ms) / size 火花と輪の太さ / flames 炎の舌の数 / held 押している間に散る火花の数
-// soft … 演出量「最小」(と、軽量モードで「押したときの光」をいつも出すとき)の控えめな形。「最小」でも光と炎は出す決め(2026-11-02 社長)なので、形は同じまま、強さを前の光くらいに下げる
+// soft … 演出量「最小」・端末の「動きを減らす」設定(と、軽量モードで「押したときの光」をいつも出すとき)の控えめな形。「最小」でも光と炎は出す決め(2026-11-02 社長)なので、形は同じまま、強さを前の光くらいに下げる
 const RHYTHM_HIT_POWER=Object.freeze({
   full:Object.freeze({tall:1.95,up:1.3,heat:.62,flash:2,flare:2,sparks:18,stars:12,far:2,life:580,size:2,flames:18,held:15}),
   soft:Object.freeze({tall:1.15,up:1,heat:.38,flash:1,flare:.6,sparks:5,stars:0,far:1.05,life:400,size:1.1,flames:9,held:0}),
