@@ -172,6 +172,7 @@
 | beat-endless-no-restart-20261222-ochinai | オチナイくん2(クロード・ビート部) | claude/beat-endless-no-restart-1222 | c1b0cccdd37988102d6085fb3adaf454695313b3 | 2026-12-22 18:53 | 2026-12-22 18:53 | 準備済み | [#10539](https://github.com/aknkakykhk-maker/monhero/pull/10539) | 総点検666番(無限回廊の一時停止にリスタートを出さない)。社長「公開する」済み・CI緑(c1b0cccd)・手元456本OK・ミハリ要らない |
 | beat-small-fixes-20261222-ochinai | オチナイくん2(クロード・ビート部) | claude/beat-small-fixes-1222 | 2028c25c8aa0ba9e93f5d2c05ebea99a97b5db99 | 2026-12-22 19:07 | 2026-12-22 19:07 | 準備済み | [#10519](https://github.com/aknkakykhk-maker/monhero/pull/10519) | 総点検25・73・79・80・104番。ミハリ2 OK(2028c25c)・CI緑・手元477本OK・main 20fcb4b6 まで取り込み済み |
 | bundle-7-1222 | マージ係8 | claude/bundle-7-1222 | 20f801964e02d7025979fe23048320e67231d3f2 | 2026-12-22 19:21 | 2026-12-22 19:21 | 処理中 | [#10556](https://github.com/aknkakykhk-maker/monhero/pull/10556) | 7組のまとめ(#10548 を置き換え): #10538・#10505・#10542・#10551・#10391・#10543・#10546・#10554(#10552 含む)・#10545・#10549・#10547・#10539。CI 待ち |
+| beat-frame-cues-20261222-ochinai | オチナイくん2(クロード・ビート部) | claude/beat-frame-cues-1222 | 9f63d02c4497f83955bff1f85763225a0fe89b08 | 2026-12-22 19:24 | 2026-12-22 19:24 | 準備済み | [#10544](https://github.com/aknkakykhk-maker/monhero/pull/10544) | かくつきの記録にラッキーラッシュの文字とランクの光の時刻を足す。見た目は変わらない・CI緑・手元458本OK・ミハリ要らない |
 
 ## 12月22日朝の切り替えに備えた控え（コーデックス12）
 
