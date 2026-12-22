@@ -75,6 +75,7 @@ const MSX_A2_CSS = `
 .msx .msx-a2-cut{position:absolute;inset:0;z-index:45;display:flex;align-items:center;background:#0b0920b3}
 .msx .msx-a2-cut .in{display:flex;align-items:center;gap:12px;width:100%;padding:12px 16px;background:var(--a2d);border-top:2px solid var(--a2);border-bottom:2px solid var(--a2);color:#fff;animation:msxA2In .18s ease-out}
 .msx .msx-a2-cut img.a{width:88px;height:88px;object-fit:contain;flex:none}
+.msx .msx-a2-cut img.a.st{width:116px;height:128px;margin:-20px 0 -12px;object-position:50% 100%} /* 枠なしで出すので、手まで全部入っている立ち絵(顔の丸用の切り抜きは手が切れる) */
 .msx .msx-a2-cut .nm{font-size:20px;font-weight:900}.msx .msx-a2-cut .ln{font-size:13px;font-weight:800;line-height:1.5}
 @keyframes msxA2In{from{transform:translateX(-24px);opacity:0}to{transform:none;opacity:1}}
 @media (prefers-reduced-motion:reduce){.msx .msx-a2-cut .in{animation:none}}
@@ -278,7 +279,7 @@ function MsxA2Cutin({ s, o, ctx, onDone }) {
   const l = msxA2Line(ctx, s, c.key, c.i);
   return (
     <div className="msx-a2-cut" data-msx-a2-cut={s.aid} style={msxA2Vars(s.aid)} onClick={finish}>
-      <div className="in">{Number.isInteger(c.i) ? <MsxMonFace className="a" species={s.team[c.i].species} colors={s.team[c.i].colors}/> : <img className="a" src={msxFace(s.aid, l ? l.e : 'excited')} alt=""/>}
+      <div className="in">{Number.isInteger(c.i) ? <MsxMonFace className="a" species={s.team[c.i].species} colors={s.team[c.i].colors}/> : <img className="a st" src={msxBody(s.aid, l ? l.e : 'excited')} alt=""/>}
         <div><div className="nm">{c.title}</div>{l ? <div className="ln">{l.t}</div> : null}</div></div>
     </div>
   );

@@ -373,7 +373,7 @@ function MsxAxAtsuCut({ s, o, ctx, first, short, sm, kdMs, finish }) {
   if (d && typeof msxDscBelt === 'function') {
     [[1, d.i, d.lv, d.tk], ...(d.d2 ? [[2, d.d2.i, d.d2.lv, d.d2.tk]] : [])].forEach(([w, i, lv, tk]) => {
       if (lv < 3 || !s.team[i]) return; const b = msxDscBelt(w, lv);
-      side.push(<span key={`d${w}`} data-msx-ax-dsc={w}><img src={msxMonImg(s.team[i].species)} alt=""/><i style={{ '--bc': b.c }} aria-hidden="true"/>{b.star ? '★' : ''}{b.title}</span>);
+      side.push(<span key={`d${w}`} data-msx-ax-dsc={w}><img src={msxMonImg(s.team[i].species)} alt=""/>{s.rankBeta === 4 ? `${b.title} Lv.${lv}` : <><i style={{ '--bc': b.c }} aria-hidden="true"/>{b.star ? '★' : ''}{b.title}</>}</span>);
       const key = Array.isArray(s.team[i].top) ? s.team[i].top[0] : null;
       if (tk > 0 && typeof MSX_DSC_TECH !== 'undefined' && MSX_DSC_TECH[key]) side.push(<span key={`t${w}`} data-msx-ax-tech={key}>🥋 {MSX_DSC_TECH[key].n}</span>);
     });
