@@ -124,11 +124,12 @@ const battleFxBoostRay = (elem) => {
   if (battleFxBoostRays.size > 2) { const [k, c] = battleFxBoostRays.entries().next().value; c.width = c.height = 1; battleFxBoostRays.delete(k); }
   battleFxBoostRays.set(elem, rays); return rays;
 };
-const battleFxBoostScene = (elem, fx, fy) => {
+//   far … 画面の対角の長さ。呼ぶ側が、画面に手を入れる前に測って渡す(ここで window.innerWidth を読むと、画面の並べ直しがもう1回起きて止まる)
+const battleFxBoostScene = (elem, fx, fy, far) => {
   const C = (BATTLE_FX_BOOST_ELEM_LOOK[elem] || BATTLE_FX_BOOST_ELEM_LOOK.light).col, mk = (css) => { const e = document.createElement('i'); e.className = 'bfi-scene'; e.style.cssText = `position:absolute;pointer-events:none;${css}`; return e; };
   const back = mk(`inset:-30px;opacity:0;background:radial-gradient(90% 60% at ${fx}% ${fy}%,${C[3]},${C[4]} 88%);will-change:opacity`);
   // 光の筋は、小さい絵(400px)に1回だけ描いて引き伸ばす(大きな面の型抜きは、毎コマの塗りが重い)
   const rays = battleFxBoostRay(elem), n = rays.width, R = n / 2; rays.className = 'bfi-scene';
   rays.style.cssText = `position:absolute;pointer-events:none;left:${fx}%;top:${fy}%;width:${n}px;height:${n}px;margin:${-R}px 0 0 ${-R}px;will-change:transform`;
-  back.appendChild(rays); return { back, rays, z: Math.hypot(window.innerWidth, window.innerHeight) / R };
+  back.appendChild(rays); return { back, rays, z: far / R };
 };

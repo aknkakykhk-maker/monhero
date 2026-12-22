@@ -109,12 +109,13 @@ const beatQuestFxStart = (G, park, { root, ally, sp, colors, tech, id, el, big, 
   if (!ally && all) { const t0 = time, w = Math.max(0, Math.min(460, 800 - t0.hit)); time = { ...t0, D: t0.D + w, map: (t) => (t <= w ? t - w - t0.D : t0.map(t - w)), real: (v) => t0.real(v) + w, hit: t0.hit + w, end: t0.end + w, key: `${t0.key}+${w}` }; T += w; }
   // 測るのはここで1回だけ(書く → 測るをくり返すと、そのたびに画面の並べ直しが起きて止まる)。縦横ボタンで回した横は、場所を90度戻して読む
   root.classList.add('bqx');
-  const rr = root.getBoundingClientRect(), W = root.offsetWidth, H = root.offsetHeight, turned = Math.abs(rr.width - W) > 2;
+  const rr = root.getBoundingClientRect(), W = root.offsetWidth, H = root.offsetHeight, far = Math.hypot(window.innerWidth, window.innerHeight), turned = Math.abs(rr.width - W) > 2;
   const seen = (e) => { const q = e.getBoundingClientRect(), dx = q.left + q.width / 2 - rr.left - rr.width / 2, dy = q.top + q.height / 2 - rr.top - rr.height / 2; return turned ? { x: W / 2 + dy, y: H / 2 - dx, w: q.height, h: q.width } : { x: W / 2 + dx, y: H / 2 + dy, w: q.width, h: q.height }; };
   const art = seen(me), tb = seen(to), tall = me.offsetHeight, kids = ally ? [] : [...hurt.querySelectorAll('.h')].map((e) => ({ e, ...seen(e) }));
   const th = foeImg === to && foeImg.naturalWidth ? foeImg.naturalHeight * Math.min(tb.w / foeImg.naturalWidth, tb.h / foeImg.naturalHeight) : tb.h * (all ? 0.9 : 0.8);
   // 敵が分かる大きさまでに抑え、成績の段で大きくする。大きさは「敵の輪」の大きさとして部品へ渡す。敵の攻撃は、よく防ぐほど小さい
   const k = BFB.cl(th / 170, 0.62, 1.12) * BEAT_QUEST_FX_GROW[tier] * (ally ? 1 : (all ? 1.7 : 1.3) - 0.5 * rate), at = { ring: { x: tb.x, y: tb.y, w: 168 * k, h: 168 * k }, art, foe: tb, tall };
+  const anims = root.getAnimations({ subtree: true }); // もとの動きの一覧も、画面に手を入れる前に読む(後で読むと、見た目の計算がもう1回走る)
   const key = 'bq'; me.setAttribute('data-boost-ally', key); to.setAttribute('data-boost-foe', ''); if (ally) foeImg.parentElement.setAttribute('data-enemy-art-box', '');
   const own = [], move = (e, f, o) => { if (!e) return; const a = e.animate(f, { fill: 'both', ...o }); a.bqOwn = true; own.push(a); };
   host.appendChild(G.box); G.box.style.visibility = ''; S.wh = [W, H];
@@ -126,7 +127,7 @@ const beatQuestFxStart = (G, park, { root, ally, sp, colors, tech, id, el, big, 
   const jolt = (n) => [0, 1, -0.85, 0.62, -0.42, 0.24, -0.1, 0].map((v, i) => `${(v * n).toFixed(1)}px, ${((i % 2 ? 1 : -1) * v * n * 0.7).toFixed(1)}px`), amp = (ally ? [2, 5, 9, 16][tier] : (wave ? 13 : 9) * (1.15 - 0.75 * rate)) * (ko ? 1.25 : 1);
   // 見せ場: 溜めで属性の色の背景に替わり、当たる所で敵へ大きく寄る → 一瞬止まる → 揺れる。ふつうの技は、揺れと当たりの絵だけ
   if (unique) {
-    const L = battleFxBoostScene(el, fx, fy), field = root.querySelector('.field-bg'); L.back.classList.add('bqx-ko'); shade.after(L.back);
+    const L = battleFxBoostScene(el, fx, fy, far), field = root.querySelector('.field-bg'); L.back.classList.add('bqx-ko'); shade.after(L.back);
     const last = ko ? Math.min(end - 260, boom + 700) : Math.min(end - 200, hit + 620);
     move(L.back, [{ opacity: 0 }, { opacity: 1, offset: 0.12 }, { opacity: 1, offset: last / end }, { opacity: 0 }], { duration: end });
     const ray = (r, z2) => `rotate(${r}deg) scale(${(L.z * z2).toFixed(2)})`; move(L.rays, [{ transform: ray(0, 0.6) }, { transform: ray(5, 0.72), offset: hit / end }, { transform: ray(9, 1.02), offset: Math.min(0.97, (hit + 140) / end) }, { transform: ray(15, 1.12) }], { duration: end });
@@ -153,7 +154,7 @@ const beatQuestFxStart = (G, park, { root, ally, sp, colors, tech, id, el, big, 
   if (ko) beatQuestFxKo({ foeImg, root, move, hit, boom });
   // 数字と「CRITICAL!」「パーフェクト!」: 当たった瞬間に大きく出て、弾んで止まる(scale だけを動かし、置き場所の transform には触れない)
   const pop = (num, len = 3) => { const z = Math.min([1.35, 1.5, 1.65, 1.7][ally ? tier : 2], len > 4 || (ally && len > 3) ? 1.22 : 9); move(num, [{ opacity: 0, scale: String(z) }, { opacity: 1, scale: String(z), offset: 0.01 }, { opacity: 1, scale: '.86', offset: 0.36, easing: 'ease-out' }, { opacity: 1, scale: '1.12', offset: 0.6 }, { opacity: 1, scale: '1' }], { duration: unique ? 340 : 260, delay: hit, easing: 'cubic-bezier(.5,0,.7,.4)' }); move(root.querySelector('.critlbl'), [{ opacity: 0, scale: '1.8', translate: '-20px 0' }, { opacity: 1, scale: '.92', translate: '0 0', offset: 0.5 }, { opacity: 1, scale: '1', translate: '0 0' }], { duration: 300, delay: hit + 110, easing: 'ease-out' }); };
-  return { pop, hit, end, tier, se: se.map(([t, src, g]) => [t, src, Math.max(-14, 20 * Math.log10(Math.min(1.4, g)))]), stop() { undo(); try { S.halt(); } catch (e) {} park(); } };
+  return { pop, hit, end, tier, anims, se: se.map(([t, src, g]) => [t, src, Math.max(-14, 20 * Math.log10(Math.min(1.4, g)))]), stop() { undo(); try { S.halt(); } catch (e) {} park(); } };
 };
 // とどめ: 最後の一撃 → 止まって震える → 砕ける(絵は同じ面に描く)→「撃破!」が大きく出る。白い全画面の点滅は使わない(光るのは敵の体だけ)
 const beatQuestFxKo = ({ foeImg, root, move, hit, boom }) => {
