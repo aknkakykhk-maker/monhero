@@ -390,6 +390,12 @@ const Audio_ = (() => {
     "audio/se-raid-punch.mp3": "8b1e7fc8c8aa",
     "audio/se-raid-slash.mp3": "5c7a5a1dc9b3",
     "audio/se-raid-whoosh.mp3": "d741752e2574",
+    "audio/se-rw-buy.mp3": "a87be3315225",
+    "audio/se-rw-gift.mp3": "b876f7c0f8c8",
+    "audio/se-rw-happy.mp3": "81f96f7e6588",
+    "audio/se-rw-regist.mp3": "e543989276f7",
+    "audio/se-rw-small.mp3": "7e3c81150373",
+    "audio/se-rw-special.mp3": "7b1071227781",
     "audio/se-xmas-bell-toll-omen-x3.mp3": "999880760e7e",
     "audio/se-xmas-bell-toll-omen.mp3": "439abbb3dcc2",
     "audio/se-xmas-clock-strike.mp3": "b855d1fe53e0",
@@ -1502,6 +1508,7 @@ const Audio_ = (() => {
   const preloadSE = (src) => { if (enabled && src) loadBuffer(src).then(() => rememberSeBuffer(src)).catch(() => {}); };
   // fg … 表の画面の音(事件簿の笑い声など)。裏の周回の効果音を止める印(backgroundSeQuiet)を見ない(fgSe と同じ考え・2026-11-27 r1126-072)
   // opts.db … その音だけの大きさの上げ下げ(dB・事件簿の素材ごとの基準そろえ。無ければ 0 = 今までどおり)
+  // opts.at … 何秒目から鳴らすか(鳴り始める直前に呼ぶ関数)。もらう演出で、読み込みが遅れた分と、とばした先に音を合わせる
   const playSeFileOn = async (src, fg, opts) => {
     // ボスの登場の音(バトルだけが使う)。MFバトルカードにいるあいだは裏の周回のものなので鳴らさない(下の setBackgroundSeQuiet)
     if (!enabled || !src || (backgroundSeQuiet && !fg)) return null;
@@ -1510,6 +1517,8 @@ const Audio_ = (() => {
     try { buffer = await loadBuffer(src); } catch (e) { return null; }
     rememberSeBuffer(src);
     if (!enabled || pageHidden || (opts?.wanted && !opts.wanted())) return null;
+    const from = typeof opts?.at === 'function' ? Math.max(0, Number(opts.at()) || 0) : 0;
+    if (from > 0 && from >= buffer.duration) return null;
     try {
       const player = new Tone.Player(buffer).connect(seBus);
       const trimDb = opts && Number.isFinite(opts.db) ? Math.max(-24, Math.min(6, opts.db)) : 0;
@@ -1517,7 +1526,7 @@ const Audio_ = (() => {
       let done = false;
       const dispose = () => { if (done) return; done = true; try { player.dispose(); } catch (e) {} };
       player.onstop = dispose;
-      player.start();
+      if (from > 0) player.start(undefined, from); else player.start();
       const stop = (fadeSec = 0.25) => {
         if (done) return;
         if (fadeSec === 0) { try { player.stop(); } catch (e) {} dispose(); return; }
