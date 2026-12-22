@@ -323,8 +323,13 @@ const cardFieldArtTransform = (src, flip) => {
   const [x0, y0, x1, y1] = box;
   const fw = Math.max(0.01, x1 - x0), fh = Math.max(0.01, y1 - y0);
   const k = Math.min(CARD_FIELD_ART_SPREAD / fw, 1 / fh);
-  if (!(k > 1.02)) return null;
-  const tx = (flip ? 1 : -1) * k * ((x0 + x1) / 2 - 0.5) * 100;
+  // 新しい見た目では、中身の四角の真ん中でなく「体の真ん中」(15 の monsterArtAxisOf。しっぽや羽・持ち物を除いた軸)を枠の真ん中へ置く(2026-12-23 窓口)
+  const mid = refreshCardArtMid(src, x0, x1);
+  if (!(k > 1.02)) { // 広げない絵は、横にだけ動かす
+    if (mid === (x0 + x1) / 2) return null;
+    return `translate(${((flip ? 1 : -1) * (mid - 0.5) * 100).toFixed(1)}%, 0%) scale(${flip ? -1 : 1}, 1)`;
+  }
+  const tx = (flip ? 1 : -1) * k * (mid - 0.5) * 100;
   const ty = (1 - (0.5 + k * (y1 - 0.5))) * 100;
   return `translate(${tx.toFixed(1)}%, ${ty.toFixed(1)}%) scale(${(flip ? -k : k).toFixed(3)}, ${k.toFixed(3)})`;
 };
@@ -808,7 +813,7 @@ const CardFoeStyle = ({ db, who, level }) => {
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
           <small className="shrink-0 text-[10px] font-black text-slate-400">好きなモンスター</small>
           <span data-card-foe-mon={fav.no} className="flex shrink-0 items-center gap-1">
-            <img src={cardMonArt(fav) || CARD_IMG(fav.img)} alt="" aria-hidden="true" className="h-8 w-8 rounded-md bg-white/10 object-contain"/>
+            <img src={cardMonArt(fav) || CARD_IMG(fav.img)} alt="" aria-hidden="true" style={homeRefreshOn() && cardMonArt(fav) ? monsterArtStyle(cardMonArt(fav), undefined, 'object-contain', 1) : undefined} className="h-8 w-8 rounded-md bg-white/10 object-contain"/>
             <b className="whitespace-nowrap text-[13px] font-black text-amber-100">{fav.name}</b>
           </span>
         </div>
@@ -5033,7 +5038,7 @@ const CardBattleScreen = ({ screen, onNavigate, onExit, onHomeRefreshNavigate = 
           {!refreshCardTop && <small className="block truncate text-[9px] font-black text-slate-300/90">{debug ? 'デバッグ専用(まだ公開していません)' : 'カードで助手やブリーダーと対戦しよう'}</small>}
         </div>
         {rankXp !== null && <CardRankChip xp={rankXp} onOpen={() => setRankOpen(true)} showName={false} cls={!refreshCardTop && assistShown && assist.modeSelectArt ? 'hidden landscape:inline-flex' : ''}/>}
-        <span data-card-point-pill className="shrink-0 rounded-full border border-amber-300/50 bg-slate-950/70 px-2.5 py-1 text-[11px] font-black text-amber-100"><span aria-hidden="true">🎟️</span> <span data-card-point>{save.point}</span></span>
+        <span data-card-point-pill className="shrink-0 rounded-full border border-amber-300/50 bg-slate-950/70 px-2.5 py-1 text-[11px] font-black text-amber-100"><span aria-hidden="true">{refreshCardBeat('🎟️', 18)}</span> <span data-card-point>{save.point}</span></span>
       </header>
       <div className={`relative z-[1] flex min-h-0 flex-1 flex-col overflow-y-auto landscape:flex-row landscape:overflow-hidden ${assistShown && assist.modeSelectArt ? '' : 'portrait:justify-center'}`}>
         {refreshCardTop

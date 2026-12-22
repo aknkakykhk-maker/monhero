@@ -225,7 +225,7 @@ const CardVsArt = ({ src, alt, aspect, spread = 1, className = '', style = {}, k
   // 絵の幅(枠の幅に対する%): 横長の中身は幅で、それ以外は高さで合わせる
   const wP = ca >= aspect * spread ? (100 * spread) / fw : (100 * a) / (fh * aspect);
   const hP = (wP * aspect) / a; // 絵の高さ(枠の高さに対する%)
-  const pos = { width: `${wP}%`, height: `${hP}%`, left: `${50 - (x0 + fw / 2) * wP}%`, top: `${100 - y1 * hP}%` };
+  const pos = { width: `${wP}%`, height: `${hP}%`, left: `${50 - refreshCardArtMid(src, x0, x1) * wP}%`, top: `${100 - y1 * hP}%` };
   return (
     <div className="relative w-full" style={{ aspectRatio: `${aspect}`, ...(kira ? { isolation: 'isolate' } : null), ...style }} {...rest}>
       {kira && <CardKiraAura kind={kira} src={src} layer="back" style={pos}/>}

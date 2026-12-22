@@ -583,6 +583,8 @@ const refreshCardHitSe = (db, hits, { no = null, kind = '', at = 0, last = false
   }
   names.forEach((t, n) => se(`cb-${n}`, t));
 };
+// カードの場と VS の立ち絵の、横の真ん中。新しい見た目では体の真ん中(表に無い絵は、今までどおり中身の四角の真ん中)
+const refreshCardArtMid = (src, x0, x1) => { const axis = homeRefreshOn() ? monsterArtAxisOf(src) : null; return axis === null ? (x0 + x1) / 2 : axis; };
 const refreshGPortal = (node) => { const to = homeRefreshOn() ? rotationAwarePortalTarget() : null; return to ? ReactDOM.createPortal(node, to) : node; };
 // 対戦中の部屋の景色。元の絵(1024×683)から、見える所だけを、出す大きさに合わせて切り出す(絵の量は最大 約0.6MB)
 const RefreshCardBoardScene = ({ wide }) => {
@@ -611,5 +613,7 @@ const refreshGWhy = (text, small) => {
   const lines = guts ? ['ガッツ', `あと${guts[1]}`] : t === '守りに使う' ? ['守り用'] : /専用$/.test(t) && t.length > 4 ? [t.slice(0, -2), '専用'] : null;
   return lines ? lines.map((x, i) => <span key={i} className="block whitespace-nowrap">{x}</span>) : jaWrap(t);
 };
+// ビートPの印。新しい見た目では、どの画面も同じ「音符の玉」(2026-12-23 窓口)。emoji … 今の見た目の印
+const refreshCardBeat = (emoji, size = '1.1em') => (homeRefreshOn() ? <GameMark id="beat" size={size} className="inline-block align-[-.18em]"/> : emoji);
 // 一覧が空のときの印(ScreenEmpty の emoji へ渡す)。今の見た目では絵文字のまま
 const refreshGEmpty = (id, emoji) => (homeRefreshOn() ? <span className="rg-empty"><GameMark id={id} size={44}/></span> : emoji);

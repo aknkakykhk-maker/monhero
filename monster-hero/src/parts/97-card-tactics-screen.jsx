@@ -858,8 +858,8 @@ const cardRankRewardItems = (r, got = false) => {
   if (!(r >= 2)) return [];
   const g = cardRankRewardOf(r), frame = CARD_LEVEL_FRAMES.find((f) => f.at === r), bonus = r % 5 === 0 ? r * 200 : 0;
   return [
-    { icon: '💰', text: `ビートP ${(g.point - bonus).toLocaleString()}` },
-    ...(bonus ? [{ icon: '💰', text: `ビートP ${bonus.toLocaleString()}`, bonus: true }] : []),
+    { icon: refreshCardBeat('💰'), text: `ビートP ${(g.point - bonus).toLocaleString()}` },
+    ...(bonus ? [{ icon: refreshCardBeat('💰'), text: `ビートP ${bonus.toLocaleString()}`, bonus: true }] : []),
     ...(g.tickets ? [{ icon: '🎟️', text: `カードパック券 ${g.tickets}枚`, bonus: true }] : []),
     ...(frame ? [{ icon: '🧠', text: cardLevelFrameText(frame, got) }] : []),
   ];
@@ -878,8 +878,8 @@ const cardRankFxGains = (gain) => {
   const basePoint = Math.max(0, (gain.points || 0) - bonusPoint);
   const frames = CARD_LEVEL_FRAMES.filter((f) => f.at > gain.from && f.at <= gain.to);
   return [
-    ...(basePoint ? [{ icon: '💰', text: `ビートP ${basePoint.toLocaleString()}` }] : []),
-    ...(bonusPoint ? [{ icon: '💰', text: `ビートP ${bonusPoint.toLocaleString()}`, note: '5ランクごとのおまけ', bonus: true }] : []),
+    ...(basePoint ? [{ icon: refreshCardBeat('💰'), text: `ビートP ${basePoint.toLocaleString()}` }] : []),
+    ...(bonusPoint ? [{ icon: refreshCardBeat('💰'), text: `ビートP ${bonusPoint.toLocaleString()}`, note: '5ランクごとのおまけ', bonus: true }] : []),
     ...(gain.tickets ? [{ icon: '🎟️', text: `カードパック券 ${gain.tickets}枚`, note: '5ランクごとのおまけ', bonus: true }] : []),
     ...frames.map((f) => ({ icon: '🧠', text: cardLevelFrameText(f) })),
   ];
