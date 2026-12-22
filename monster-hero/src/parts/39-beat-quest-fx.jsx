@@ -24,7 +24,7 @@ const BEAT_QUEST_FX_GROW = Object.freeze([0.78, 1, 1.18, 1.3]);
 
 const BEAT_QUEST_FX_STAGE = (() => {
   const G = { S: null, root: null, box: null, key: '', seq: 0, waited: 0 };
-  const close = () => { if (G.root) { const r = G.root, b = G.box; G.root = null; G.box = null; G.S = null; G.key = ''; try { r.unmount(); } catch (e) {} if (b) b.remove(); } };
+  const close = () => { if (G.root) { const r = G.root, b = G.box; G.root = null; G.box = null; G.S = null; G.key = ''; battleFxBoostSceneDrop(); try { r.unmount(); } catch (e) {} if (b) b.remove(); } };
   const park = () => { if (G.box && G.box.parentNode !== document.body) document.body.appendChild(G.box); if (G.box) G.box.style.visibility = 'hidden'; };
   return {
     // 戦いの画面を開いた時・隊や技が替わった時に呼ぶ。同じ中身なら何もしない
@@ -76,7 +76,7 @@ const beatQuestFxStart = (G, park, { root, ally, sp, colors, tech, id, el, big, 
   const key = 'bq'; me.setAttribute('data-boost-ally', key); to.setAttribute('data-boost-foe', ''); if (ally) foeImg.parentElement.setAttribute('data-enemy-art-box', '');
   const own = [], move = (e, f, o) => { if (!e) return; const a = e.animate(f, { fill: 'both', ...o }); a.bqOwn = true; own.push(a); };
   host.appendChild(G.box); G.box.style.visibility = ''; S.wh = [W, H];
-  const undo = () => { S.extra = null; root.querySelectorAll('.bqx-ko').forEach((e) => { const c = e.querySelector('canvas'); if (c) c.width = c.height = 1; e.remove(); }); own.forEach((a) => { try { a.cancel(); } catch (e) {} }); me.removeAttribute('data-boost-ally'); to.removeAttribute('data-boost-foe'); foeImg.parentElement.removeAttribute('data-enemy-art-box'); S.wh = null; };
+  const undo = () => { S.extra = null; root.querySelectorAll('.bqx-ko').forEach((e) => e.remove()); own.forEach((a) => { try { a.cancel(); } catch (e) {} }); me.removeAttribute('data-boost-ally'); to.removeAttribute('data-boost-foe'); foeImg.parentElement.removeAttribute('data-enemy-art-box'); S.wh = null; };
   const plan = { id: ++G.seq, born, kind: 'act', key: kind.act, act: kind.act, v: 0, seed: 0, unique, crit: wantCrit, skill: tech, time, slotIndex: key, me: battleFxBoostActorKey({ ...ALL_PLAYER_MONSTERS[sp], id: sp, colors }), T, hit: time.hit, rate: 1, mute: true, at };
   let se = null; try { se = S.start(plan); } catch (e) { se = null; } if (!se) { undo(); park(); root.classList.remove('bqx'); return null; }
   const full = ko ? 2850 : Math.max(1500, Math.min(2050, time.hit + (unique ? 1050 : 900))), hit = time.hit, end = Math.max(hit + (ko ? 1500 : 640), full - Math.min(400, G.waited)); G.waited = 0; // 用意を待った分は、終わりの余韻から引く(1手の長さを今までより延ばさない)
