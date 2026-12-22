@@ -1047,7 +1047,7 @@ function MonsterHeroGame() {
   const battleFxEffectiveRef = useRef(battleFxEffective);
   battleFxEffectiveRef.current = battleFxEffective;
   // 結果の演出の長さ。FULL=そのまま / SHORT=半分 / OFF=出さない(null)
-  const resultFxMs = (baseMs) => { const m = battleFxEffectiveRef.current.resultFx; return m === 'OFF' ? null : (m === 'SHORT' ? Math.round(baseMs / 2) : baseMs); };
+  const resultFxMs = (baseMs, rate) => { const m = battleFxEffectiveRef.current.resultFx; const ms = typeof rewardFxPhaseMs === 'function' ? rewardFxPhaseMs(baseMs, rate) : baseMs; return m === 'OFF' ? null : (m === 'SHORT' ? Math.round(ms / 2) : ms); };
   const liteBattleView = gameState==='BATTLE'&&(ecoMode==='lite'||battleFxLoad==='MINIMAL');
   // 表示・音声だけに使う超省エネ∞セッション。BATTLEを離れる中間画面や最終リザルトでも維持する。
   const ultraEcoSession = ecoMode==='ultra'&&autoRepeat===true;
@@ -11936,6 +11936,7 @@ function MonsterHeroGame() {
     if (!masuBaselineRepresentationsMatch(masu)) return null;
     setMasuMons(prev => { const next = [...prev, masu]; storeSet('mh_masu_mons', next, false); return next; });
     setMasuRegisteredThisRun(true);
+    if (typeof rewardFxCard === 'function' && rewardFxCard({ title:'マスモンに登録しました', rows:[{ name:masu.name, amount:'', pic:base.imgUrl?<img src={base.imgUrl} alt=""/>:null, mark:'paw' }] })) rewardFxSe('trainingGoal');
     return masu;
   };
 
@@ -12445,6 +12446,7 @@ function MonsterHeroGame() {
       setExtremeClearCounts(prev => ({ ...prev, [extremeDifficulty]: Math.max(Number(prev[extremeDifficulty]) || 0, nextExtreme) }));
       setExtremeDifficultyClearCounts(prev => ({ ...prev, [extremeDifficulty]: Math.max(Number(prev[extremeDifficulty]) || 0, nextExtreme) }));
       await storeSet(extremeClearCountKey(extremeDifficulty), nextExtreme, false);
+      if (nextExtreme === 1) setRunHighlights(prev => ({ ...prev, rewardFirst: { mode:'極限チャレンジ', title:extremeDifficulty, opens:typeof rewardFxExtremeOpens==='function'?rewardFxExtremeOpens(extremeDifficulty, cocytusUnlocked):[] } }));
       await saveMissionProgress('extremeClear');
       addAssistantBond('extremeClear');
       return;
@@ -12462,6 +12464,7 @@ function MonsterHeroGame() {
       const nextPro = (proClearCounts[difficulty] || 0) + 1;
       setProClearCounts(prev => ({ ...prev, [difficulty]: Math.max(prev[difficulty] || 0, nextPro) }));
       await storeSet(clearCountKey(BATTLE_MODE_PRO, difficulty), nextPro, false);
+      if (nextPro === 1) setRunHighlights(prev => ({ ...prev, rewardFirst: { mode:'プロモード', title:DIFFICULTY_SETTINGS[difficulty]?.label||difficulty, opens:[] } }));
       await saveMissionProgress('proClear');
       addAssistantBond('proClear');
       return;
@@ -12475,6 +12478,7 @@ function MonsterHeroGame() {
     setClearCounts(prev => ({ ...prev, [difficulty]: Math.max(prev[difficulty] || 0, nextCount) }));
     if (nextCount === 1) setRunHighlights(prev => ({ ...prev, firstClear: true }));
     await storeSet(`mh_clears_${difficulty}`, nextCount, false);
+    if (nextCount === 1) setRunHighlights(prev => ({ ...prev, rewardFirst: { mode:'チャレンジモード', title:DIFFICULTY_SETTINGS[difficulty]?.label||difficulty, opens:typeof rewardFxChallengeOpens==='function'?rewardFxChallengeOpens(clearCounts, difficulty):[] } }));
     await saveMissionProgress('challengeClear');
     addAssistantBond('clear');
   };
@@ -13752,7 +13756,8 @@ function MonsterHeroGame() {
       if (beatAfter !== beatBefore) setRhythmEventPoints(beatAfter);
       // 何をいくつ手に入れたかを見せる(保存に成功したあとだけ。失敗して巻き戻したときは出さない)
       const rewards = summarizeClaimedGiftRewards(claimedGifts);
-      setRewardReceipt({ title, rewards, count:claimedCount });
+      // 新しい見た目(全画面の一新)では、閉じるまで進めない窓のかわりに、ひとりでに消える石の札を出す(中身は「受取済み」で見返せる)
+      if (typeof rewardFxCard !== 'function' || !rewardFxCard({ title, rows:rewards.map(rewardFxGiftRow) })) setRewardReceipt({ title, rewards, count:claimedCount });
       try { Audio_.se.levelUp(); } catch {}
       return { count:claimedCount, rewards };
     } finally { giftClaimingRef.current = false; } };
@@ -19764,7 +19769,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
     }
     // 覚えた・強化した結果を見せてから次のバトルへ(TeachingResultFx)
     const teachingToLevel=alreadyOwned?Math.min(2,alreadyOwned.evoLevel+1):0;
-    const teachingBaseMs=resultFxMs(1900);
+    const teachingBaseMs=resultFxMs(1900, 1);
     const teachingFxMs=battleMs(teachingBaseMs===null?150:teachingBaseMs);
     if(teachingBaseMs!==null) setEffect({type:'teachingResult',label:alreadyOwned?'POWER UP!':'NEW CARD!',icon:teaching.icon,id:teaching.id,
       name:BREEDER_EVO_NAMES[teaching.id]?.[teachingToLevel]||teaching.name,fromLevel:alreadyOwned?alreadyOwned.evoLevel:-1,toLevel:teachingToLevel,maxLevel:2,
@@ -19903,7 +19908,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
       });
     }
     uniqueSnapshotRef.current = null;
-    const skillFxBase = changes.length ? resultFxMs(1800 + changes.length * 400) : null;
+    const skillFxBase = changes.length ? resultFxMs(1800 + changes.length * 400, 0.85) : null;
     if (skillFxBase !== null) {
       const ms = battleMs(skillFxBase);
       setEffect({ type:'skillResult', label:'SKILL UP!', changes, ms });
@@ -21365,6 +21370,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
       <TapRippleLayer spawnRef={rippleSpawnRef}/>
       {/* 上がる値の演出(44-growth-fx.jsx)。見た目だけ。出してよい画面でだけ出し、演奏中・バトル中・お話の最中は貯めておく */}
       <GrowthFxLayer screen={gameState} load={battleFxSettings.load}/>
+      {typeof RewardFxLayer==='function'&&rewardFxOn()&&<RewardFxLayer load={battleFxSettings.load}/>}
       {/* 時間帯で変わる雰囲気(44-time-of-day.jsx)。<html data-mh-tod> を付け替えるだけ */}
       <TimeOfDayRoot/>
       {updateNotice}{storageTroubleNotice}{typeof CloudConflictNotice==='function'&&<CloudConflictNotice/>}
@@ -21559,7 +21565,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
             ギフトボックスへ移動するボタンなので、設定の途中で押せるとそこから抜けられてしまう。
             報酬はすでにギフトボックスへ配ってあるので、出すのを遅らせても何も失われない
             (設定を終えてHOMEへ着いた時点でそのまま出る。2026-09-12・ユーザー指摘) */}
-        {loginBonusPopup&&onboarded&&!onboardingPreview&&!holdPopupsInBattle&&!loginBonusGuideBusy&&loginBonusGuideClear&&<div className="fixed inset-0 flex overflow-y-auto p-4" style={{zIndex:60000,backgroundColor:'rgba(2,6,23,.88)'}} role="dialog" aria-modal="true" aria-label="ログインボーナス"><div data-login-bonus-popup className="m-auto w-full max-w-sm rounded-[22px] border-2 border-amber-300 bg-slate-950 p-4 text-center shadow-2xl"><div className="-mx-4 -mt-4 mb-3 rounded-t-[20px] border-b border-amber-300/30 bg-[#2a1d08] px-4 py-3"><h2 className="text-[16px] font-black text-amber-100">ログインボーナス</h2><div className="mt-0.5 text-[20px] font-black tabular-nums text-[#fde047]">{loginBonusPopup.day}<small className="ml-0.5 text-[13px] text-amber-200">日目</small></div></div><div className="mb-3 space-y-1.5">{loginBonusPopup.rewards.map((reward,i)=>{const text=giftRewardText(reward);const cut=text.lastIndexOf(' ×');const name=cut>0?text.slice(0,cut):text;const amount=cut>0?text.slice(cut+1):'';return <div key={i} className="flex min-h-[44px] items-center justify-between gap-2 rounded-xl border border-white/10 bg-black/40 px-3 py-1.5"><span className="min-w-0 text-left text-[13px] font-black leading-tight text-white" style={JA_LABEL_STYLE}>{name}</span>{amount&&<b className="shrink-0 whitespace-nowrap text-[16px] font-black tabular-nums text-[#fde047]">{amount}</b>}</div>;})}</div>{renderLoginBonusList(loginBonusPopup.day)}<div className="mt-3 grid grid-cols-2 gap-2"><PlateButton thin wide onClick={()=>setLoginBonusPopup(null)}>閉じる</PlateButton><PlateButton wide onClick={()=>{setLoginBonusPopup(null);openGiftBox();}}>ギフトを確認</PlateButton></div></div></div>}
+        {loginBonusPopup&&onboarded&&!onboardingPreview&&!holdPopupsInBattle&&!loginBonusGuideBusy&&loginBonusGuideClear&&<div className="fixed inset-0 flex overflow-y-auto p-4" style={{zIndex:60000,backgroundColor:'rgba(2,6,23,.88)'}} role="dialog" aria-modal="true" aria-label="ログインボーナス"><div data-login-bonus-popup className="m-auto w-full max-w-sm rounded-[22px] border-2 border-amber-300 bg-slate-950 p-4 text-center shadow-2xl"><div className="-mx-4 -mt-4 mb-3 rounded-t-[20px] border-b border-amber-300/30 bg-[#2a1d08] px-4 py-3"><h2 className="text-[16px] font-black text-amber-100">ログインボーナス</h2><div className="mt-0.5 text-[20px] font-black tabular-nums text-[#fde047]">{loginBonusPopup.day}<small className="ml-0.5 text-[13px] text-amber-200">日目</small></div></div><div className="mb-3 space-y-1.5">{loginBonusPopup.rewards.map((reward,i)=>{const text=giftRewardText(reward);const cut=text.lastIndexOf(' ×');const name=cut>0?text.slice(0,cut):text;const amount=cut>0?text.slice(cut+1):'';return <div key={i} className="flex min-h-[44px] items-center justify-between gap-2 rounded-xl border border-white/10 bg-black/40 px-3 py-1.5">{typeof RewardFxSeal==='function'&&rewardFxOn()&&<RewardFxSeal row={rewardFxGiftRow(reward)}/>}<span className="min-w-0 flex-1 text-left text-[13px] font-black leading-tight text-white" style={JA_LABEL_STYLE}>{name}</span>{amount&&<b className="shrink-0 whitespace-nowrap text-[16px] font-black tabular-nums text-[#fde047]">{amount}</b>}</div>;})}</div>{renderLoginBonusList(loginBonusPopup.day)}<div className="mt-3 grid grid-cols-2 gap-2"><PlateButton thin wide onClick={()=>setLoginBonusPopup(null)}>閉じる</PlateButton><PlateButton wide onClick={()=>{setLoginBonusPopup(null);openGiftBox();}}>ギフトを確認</PlateButton></div></div></div>}
 
         {gameState==='MB_MANAGEMENT'&&(()=>{
           /* M/B管理の入口(2026-12-05 r1205-045・神殿の手本に当てはめた)。前は「線のアイコン + 題 + 説明 + ›」の同じ行が8つと、
@@ -28070,6 +28076,14 @@ const rankingSoulSpentPoints = Number.isFinite(Number(masu.soulSpentPointsSnapsh
       )}
 
       {/* CHAMPION */}
+      {/* はじめてのクリア(特別)・自己ベスト(石の札)。見た目だけで、下の結果画面・自動の進みには触らない。∞周回のあいだは出さない */}
+      {gameState==='CHAMPION'&&!autoRepeat&&typeof RewardFxFirstClear==='function'&&(()=>{
+        const r=speciesChallengeBattleRun&&speciesChallengeClearResult?.saved&&speciesChallengeClearResult.rewardGranted?speciesChallengeClearResult:null;
+        const labelOf=(id)=>DIFFICULTY_SETTINGS[id]?.label||ALL_EXTREME_DIFFICULTIES.find(setting=>setting.id===id)?.label||id;
+        const info=r?{ mode:`種族チャレンジ ${speciesChallengeSpeciesName(r.speciesId)}`, title:labelOf(r.difficultyId), opens:[{ label:'初回報酬', name:`超越の実 ×${r.rewardAmount}`, mark:'gift' }, ...(r.nextDifficultyId?[{ label:'新しい難易度が開いた', name:labelOf(r.nextDifficultyId), color:'#ff9f90', mark:'fire' }]:[])] }:runHighlights.rewardFirst;
+        if(info) return <RewardFxFirstClear info={info} hero={mainHero}/>;
+        return runHighlights.newRecord&&!isQuickMode(runMode)?<RewardFxRecord score={score}/>:null;
+      })()}
       {gameState==='CHAMPION'&&(
         <ChampionScreen
           autoRepeat={autoRepeat} finalRewardSummary={finalRewardSummary}

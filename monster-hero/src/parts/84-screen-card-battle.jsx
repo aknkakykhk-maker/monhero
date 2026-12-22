@@ -3731,7 +3731,7 @@ const CardBattleScreen = ({ screen, onNavigate, onExit, onHomeRefreshNavigate = 
       ]);
       if (!ok) { setNotice('保存できませんでした。もう1度お試しください'); return; }
       setWeekly((l) => l.filter((x) => x.id !== w.id));
-      setNotice(`週間報酬を受け取りました(ビートP +${w.point.toLocaleString()})`);
+      if (!(typeof rewardFxCard === 'function' && rewardFxCard({ title: '週間報酬を受け取りました', rows: [{ name: 'ビートP', amount: `×${w.point.toLocaleString()}`, type: 'beatPoint' }] }))) setNotice(`週間報酬を受け取りました(ビートP +${w.point.toLocaleString()})`);
     } finally { setWeeklyBusy(false); }
   };
 
@@ -3768,7 +3768,7 @@ const CardBattleScreen = ({ screen, onNavigate, onExit, onHomeRefreshNavigate = 
       ]);
       if (!ok) { setNotice('保存できませんでした。もう1度お試しください'); return; }
       setDeckRewards([]);
-      setNotice(`デッキ登録の報酬を受け取りました(ビートP +${total.toLocaleString()})`);
+      if (!(typeof rewardFxCard === 'function' && rewardFxCard({ title: 'デッキ登録の報酬を受け取りました', rows: [{ name: 'ビートP', amount: `×${total.toLocaleString()}`, type: 'beatPoint' }] }))) setNotice(`デッキ登録の報酬を受け取りました(ビートP +${total.toLocaleString()})`);
     } finally { setDeckRewardBusy(false); }
   };
 
