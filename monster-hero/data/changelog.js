@@ -80,6 +80,13 @@ const CHANGELOG = [
     ],
   },
   {
+    date: "2026-12-22 15:27", type:'update', group:'rhythm', title:'無限回廊の演奏中は、「リスタート」を使えないようにしました', status:'new',
+    items:[
+      '無限回廊は週間ランキングで競うため、演奏中の一時停止から「リスタート」をなくしました。',
+      'ふつうのダンジョンでは、いままでどおり「リスタート」を使えます。',
+    ],
+  },
+  {
     date: "2026-12-22 15:24", seenAliases:['fix-1q5iuoi'], type:'fix', group:'battle', title:'バトルで、極限の条件の表示とレイドの挑戦回数が正しくなりました', status:'new',
     items:[
       '■極限の条件の表示',
