@@ -66,7 +66,7 @@ vm.runInContext([
   slice('// ==== タクティクス専用 EXスキル(STEP1: 共通基盤) ====', '// ==== タクティクス専用 EXスキルここまで ===='),
   'globalThis.ex={TACTICS_EX_SKILLS,TACTICS_EX_DURATION_TEXT,TACTICS_EX_IMPLEMENTED_EFFECTS,normalizeTacticsExDef,'
     + 'tacticsExAvoidLeftOf,spendTacticsExAvoid,tacticsExCritFixedAt,tacticsExConfusesOnHit,rollEnemyConfusion,confusedEnemyIntent,ENEMY_CONFUSE_TURNS,ENEMY_CONFUSE_CHANCE,'
-    + 'tacticsExTotalUsesOf,tacticsExPresentScaled,tacticsExCopyableBuffs,setTacticsExSpringKind,tacticsExSpringDmgMult,tacticsExKonjoLeftOf,spendTacticsExKonjo,tacticsExAquaOf,addTacticsExAquaStack,tacticsExUniqueGuaranteeSlot,tacticsExUniqueGuaranteeSlots,tacticsExDefOf,tacticsExCounterOf,addTacticsExCounter,tacticsExCounterMult,tacticsExCounterNameOf,tacticsExCounterMax,tacticsExPsychoLockOf,tacticsExDamageBackRates,tacticsExPartyStatRate,tacticsExPartyBoostRegenRate,tacticsExRemainOf,tacticsExThunderOf,addTacticsExThunder,tacticsExMultiBuffOf,tacticsExExtraCombosAt,tacticsExPresentNote,tacticsExPresentKindText,isTacticsExEffectImplemented,createTacticsExState,normalizeTacticsExState,tacticsExUsesOf,'
+    + 'tacticsExTotalUsesOf,tacticsExPresentScaled,tacticsExCopyableBuffs,setTacticsExSpringKind,tacticsExSpringDmgMult,tacticsExKonjoLeftOf,spendTacticsExKonjo,tacticsExAquaOf,tacticsExRoleDefOf,addTacticsExAquaStack,tacticsExUniqueGuaranteeSlot,tacticsExUniqueGuaranteeSlots,tacticsExDefOf,tacticsExCounterOf,addTacticsExCounter,tacticsExCounterMult,tacticsExCounterNameOf,tacticsExCounterMax,tacticsExPsychoLockOf,tacticsExDamageBackRates,tacticsExPartyStatRate,tacticsExPartyBoostRegenRate,tacticsExRemainOf,tacticsExThunderOf,addTacticsExThunder,tacticsExMultiBuffOf,tacticsExExtraCombosAt,tacticsExPresentNote,tacticsExPresentKindText,isTacticsExEffectImplemented,createTacticsExState,normalizeTacticsExState,tacticsExUsesOf,'
     + 'tacticsExRemaining,isTacticsExEffectActive,isTacticsExCardLocked,tacticsExLockedSlots,isTacticsExTurnUsed,checkTacticsExUse,'
     + 'applyTacticsExUse,scaleTacticsUnits,setTacticsExMaxRate,expireTacticsExMaxRates,tacticsExDurationText,tacticsExTurnsLeft,tacticsExStyleOf,tacticsExStyleLabel,checkTacticsExChoice,setTacticsExInitialStyle,tacticsExActiveStyle,TACTICS_EX_DUAL_HIT_REPEAT,tacticsExActiveEffect,tacticsExRegenRateAt,applyTacticsExStats,tacticsExCoverSlot,coverTacticsTargets,tacticsExPartyTakenMult,tacticsExPartyRegenRate,tacticsExExtraCombosAt,tacticsExMultiBuffOf,tacticsExLifeCost,tacticsExTargetOptions,checkTacticsExTarget,tacticsExPandoraBoxOf,tacticsExPandoraDevil,tacticsExPandoraTurnEnd,spendTacticsExPandoraBox,setTacticsExMaxHpRate,tacticsExTimeStopSlot,spendTacticsExTimeStop,tacticsExUniqueGuaranteeSlot,ensureTacticsExUniqueInHand,tacticsExCardBonusTotal,tacticsExCardBonusAt,tacticsExVoltageOf,addTacticsExVoltage,rollTacticsExPresent,setTacticsExPresent,tacticsExPresentOf,resetTacticsExWaveUses,TACTICS_EX_PRESENT_KINDS,recordTacticsExDodge,TACTICS_EX_DIST_MATCH_MULT,tacticsExDistMatchDodges};',
 ].join('\n'), sandbox);
@@ -1164,6 +1164,16 @@ const use = (state, def, slot, monId, now, extra = {}) => {
   const aqF = ex.tacticsExAquaOf(a3.state, speciesUnits, A(1, 3));
   check('アクアフィナーレ: 3つたまると使い切り(0に戻る)・敵の被ダメ+50%が2ターン続く(3ターン目は戻る)', a3.event === 'finale' && aqF.stacks === 0 && aqF.finale && Math.abs(aqF.enemyTakenBonus - 0.5) < 1e-9
     && Math.abs(ex.tacticsExAquaOf(a3.state, speciesUnits, A(1, 4)).enemyTakenBonus - 0.5) < 1e-9 && ex.tacticsExAquaOf(a3.state, speciesUnits, A(1, 5)).enemyTakenBonus === 0);
+  // 泉は2ターン目に使って4ターン目まで。最後のターンにフィナーレを出しても、2ターンぶん続く
+  let late = us2; [2, 3, 4].forEach((t, i) => { late = ex.addTacticsExAquaStack(late, speciesUnits, A(1, t), i, 'normal').state; });
+  const lateAt = (w, t) => ex.tacticsExAquaOf(late, speciesUnits, A(w, t));
+  check('アクアフィナーレ: フィールドが先に切れても2ターン続く(次のWAVEへは残らない・フィールドは延びない)',
+    lateAt(1, 4).enemyTakenBonus === 0.5 && lateAt(1, 5).enemyTakenBonus === 0.5 && lateAt(1, 5).finale && lateAt(1, 6).enemyTakenBonus === 0 && !lateAt(1, 6).active
+      && lateAt(2, 5).enemyTakenBonus === 0 && ex.addTacticsExAquaStack(late, speciesUnits, A(1, 5), 1, 'normal').event === null
+      && ex.tacticsExKonjoLeftOf(late, speciesUnits, 2, A(1, 5)) === 0);
+  // オリヒメ: 勇者モンと供モンで別のEXになる
+  const roleOf = (hero) => ex.tacticsExRoleDefOf('Orihime', hero);
+  check('オリヒメのEX: 勇者モンは星合の刻・供モンは焦がれ待つ天ノ河', !!roleOf(true) && roleOf(true).name === '星合の刻' && !!roleOf(false) && roleOf(false).name === '焦がれ待つ天ノ河');
   const f1 = ex.addTacticsExAquaStack(us2, speciesUnits, A(1, 3), 0, 'unique');
   check('氷結: 固有技を最初に使うと氷結の道に固定され、1つごとに敵の被ダメ+10%(敵の与ダメは変わらない)', f1.route === 'freeze' && Math.abs(ex.tacticsExAquaOf(f1.state, speciesUnits, A(1, 3)).enemyTakenBonus - 0.1) < 1e-9
     && ex.tacticsExAquaOf(f1.state, speciesUnits, A(1, 3)).enemyDmgMult === 1 && ex.addTacticsExAquaStack(f1.state, speciesUnits, A(1, 3), 1, 'normal').event === null);

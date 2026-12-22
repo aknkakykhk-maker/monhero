@@ -117,7 +117,7 @@ const aiCopyPickCards = (hand, { score, costOf, guts, maxGuts, rng, level }) => 
   const rules = aiCopyRules(level);
   const cost = (c) => Math.max(0, aiCopySafeNum(typeof costOf === 'function' ? costOf(c) : (c && (c.guts ?? c.cost)), 0));
   let left = Math.max(0, aiCopySafeNum(guts));
-  const pool = (Array.isArray(hand) ? hand : []).filter(aiCopyCanPick);
+  const pool = (Array.isArray(hand) ? hand : []).filter((c) => aiCopyCanPick(c)); // 関数をそのまま渡すと、手札の並びの番号が持ち主(src)として入り、2枚目より後ろの固有技を外してしまう
   const first = aiCopyPickOne(pool.filter((c) => cost(c) <= left), score, rng, rules.pick);
   if (!first) return [];
   const out = [first];

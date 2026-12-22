@@ -140,6 +140,11 @@ check('Lv3 はガッツの上限120以上で、2枚ぶん足りるときだけ2�
   && pick({ guts: 60, maxGuts: 119, rng: seq([0]), level: 2 }).length === 1
   && JSON.stringify(pick({ guts: 35, maxGuts: 200, rng: seq([0]), level: 2 })) === '["best"]'
   && pick({ guts: 999, maxGuts: 999, rng: seq([0]), level: 2 }).length === 2);
+// 固有技がいちばん良いカードなら、手札のどこにあっても同じ見込みで選ぶ
+check('自分の固有技は、手札のどの場所にあっても選べる', [0, 1, 2, 3, 4].every((at) => {
+  const h = [1, 2, 3, 4].map((n) => ({ id: `a${n}`, type: 'atk', p: n, guts: 10 })); h.splice(at, 0, { id: 'u', type: 'unique', ownerSlotIdx: 0, p: 99, guts: 10 });
+  return s.aiCopyPickCards(h, { score, guts: 100, maxGuts: 100, rng: seq([0]), level: 0 })[0].id === 'u';
+}));
 let bestCount = 0;
 for (let i = 0; i < 1000; i++) { const v = (i + 0.5) / 1000; if (pick({ rng: seq([v, v]), level: 1 })[0] === 'best') bestCount++; }
 check('Lv2 は いちばん点の高いカードを 65% の見込みで選ぶ', bestCount === 650, `${bestCount}/1000`);

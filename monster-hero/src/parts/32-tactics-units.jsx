@@ -1858,6 +1858,7 @@ const normalizeTacticsExDef = (raw) => {
       ? { max: Math.min(99, tacticsSafeInt(raw.voltage.max, 0)),
         dmg: Math.max(0, Number(raw.voltage.dmg) || 0), heal: Math.max(0, Number(raw.voltage.heal) || 0), guts: Math.max(0, Number(raw.voltage.guts) || 0), hp: Math.max(0, Number(raw.voltage.hp) || 0) } : null,
     usesPerWave: raw.usesPerWave === true,
+    supportKey: typeof raw.supportKey === 'string' && raw.supportKey ? raw.supportKey : null, // 供モンのときに使う定義の名前(オリヒメ)
     target: raw.target === 'ally' ? 'ally' : null,
     counter: raw.counter && typeof raw.counter === 'object'
       ? { start: Math.max(0, tacticsSafeInt(raw.counter.start, 0)), mult: Math.max(0, Number(raw.counter.mult) || 0), max: Math.max(1, tacticsSafeInt(raw.counter.max, TACTICS_EX_COUNTER_MAX)) } : null,
@@ -2475,13 +2476,24 @@ const TACTICS_EX_AQUA_SPECIES = Object.freeze(['Undine', 'Yaobikuni', 'Sneguroch
 // アクアフィールドのいま。効いていなければ active:false・倍率は変えない。route は 'prison'(水牢)・'freeze'(氷結)・null
 const tacticsExAquaOf = (state, units, now) => {
   const out = { active: false, slot: null, route: null, stacks: 0, needed: 0, enemyDmgMult: 1, enemyTakenBonus: 0, finale: false, turnsLeft: 0 };
+  const finaleOnOf = (mine) => {
+    const fin = mine.aqua && mine.aqua.finale;
+    if (!fin || !Number.isFinite(Number(fin.wave)) || !Number.isFinite(Number(fin.turn))) return false;
+    const past = tacticsSafeInt(now && now.turn, 0) - tacticsSafeInt(fin.turn, 0);
+    return tacticsSafeInt(fin.wave, -1) === tacticsSafeInt(now && now.wave, -2) && past >= 0 && past < tacticsSafeInt(mine.aquaCfg.finaleTurns, 1);
+  };
   const hit = tacticsExSpringEntries(state, units, now).find(e => e.mine.aquaCfg && e.mine.aqua);
-  if (!hit) return out;
+  if (!hit) {
+    // フィールドの3ターンが先に切れても、アクアフィナーレは自分のターン数(finaleTurns)ぶん続く。水牢・氷結はもう積めない
+    const effects = normalizeTacticsExState(state).effects;
+    const from = Object.keys(effects).map(Number).find(i => { const mine = effects[i], caster = Array.isArray(units) ? units[i] : null;
+      return caster && mine && mine.monId === caster.id && mine.effect === 'lifeSpring' && mine.aquaCfg && mine.aqua && finaleOnOf(mine); });
+    if (from === undefined) return out;
+    return { ...out, active: true, slot: from, needed: tacticsSafeInt(effects[from].aquaCfg.needed, 3), enemyTakenBonus: Number(effects[from].aquaCfg.finaleTaken) || 0, finale: true, fieldOver: true };
+  }
   const cfg = hit.mine.aquaCfg, a = hit.mine.aqua;
   const stacks = Math.max(0, tacticsSafeInt(a.stacks, 0));
-  const fin = a.finale && Number.isFinite(Number(a.finale.wave)) && Number.isFinite(Number(a.finale.turn)) ? a.finale : null;
-  const finaleOn = !!fin && tacticsSafeInt(fin.wave, -1) === tacticsSafeInt(now && now.wave, -2)
-    && tacticsSafeInt(now && now.turn, 0) - tacticsSafeInt(fin.turn, 0) >= 0 && tacticsSafeInt(now && now.turn, 0) - tacticsSafeInt(fin.turn, 0) < tacticsSafeInt(cfg.finaleTurns, 1);
+  const finaleOn = finaleOnOf(hit.mine);
   return { active: true, slot: hit.from, route: a.route === 'prison' || a.route === 'freeze' ? a.route : null, stacks, needed: tacticsSafeInt(cfg.needed, 3),
     enemyDmgMult: a.route === 'prison' ? 1 - Math.min(0.9, stacks * (Number(cfg.dmgPerStack) || 0)) : 1,
     enemyTakenBonus: (a.route === 'freeze' ? stacks * (Number(cfg.takenPerStack) || 0) : 0) + (finaleOn ? Number(cfg.finaleTaken) || 0 : 0),
