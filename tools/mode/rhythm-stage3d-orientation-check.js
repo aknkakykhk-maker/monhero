@@ -20,15 +20,25 @@ const SEED = `(()=>{const put=(k,v)=>localStorage.setItem(k,JSON.stringify(v));p
   put('mh_monster_roster',['Suezo','Golem','Tiger','Ham','Pixie','Monol','Oboro','Mocchi']);put('mh_rhythm_owned_songs_v1',['almagest']);
   put('mh_rhythm_best_v1',{almagest:Object.fromEntries(['EASY','NORMAL','HARD','EXPERT','MASTER'].map(d=>[d,{bestScore:900000,maxCombo:10,played:true,clear:true}]))});
   localStorage.setItem('mh_rhythm_canvas_v1','webgl');localStorage.setItem('mh_rhythm_stage3d_proto_v1','mid');})()`;
-async function run(browser, name, viewport, rotate) {
+// 準備の段階での失敗。それぞれ、ブラウザの側だけを壊す(ゲームは触らない)
+const FAULTS = {
+  まとめ描きなし: { init: () => { const g = WebGLRenderingContext.prototype.getExtension; WebGLRenderingContext.prototype.getExtension = function (n) { return n === 'ANGLE_instanced_arrays' ? null : g.call(this, n); }; } },
+  舞台のシェーダーが作れない: { init: () => { const P = WebGLRenderingContext.prototype, src = P.shaderSource, st = P.getShaderParameter, at = P.attachShader, pp = P.getProgramParameter, bad = new WeakSet(); P.shaderSource = function (h, t) { if (/uniform vec4 uRoad/.test(t)) bad.add(h); return src.call(this, h, t); }; P.getShaderParameter = function (h, k) { return bad.has(h) && k === this.COMPILE_STATUS ? false : st.call(this, h, k); }; P.attachShader = function (p, h) { if (bad.has(h)) bad.add(p); return at.call(this, p, h); }; P.getProgramParameter = function (p, k) { return bad.has(p) && k === this.LINK_STATUS ? false : pp.call(this, p, k); }; } },
+  WebGLが無い: { init: () => { const g = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (t, ...a) { return /webgl/.test(t) ? null : g.call(this, t, ...a); }; }, backend: '2d' },
+  準備の途中で失う: { init: () => { const g = WebGLRenderingContext.prototype.createBuffer; let n = 0; WebGLRenderingContext.prototype.createBuffer = function () { if (this.canvas?.matches?.('[data-rhythm-note-canvas]') && ++n === 6) this.getExtension('WEBGL_lose_context')?.loseContext(); return g.call(this); }; }, backend: '2d' },
+  背景の絵が読めない: { block: /eclipse.*\.(webp|png|jpg)/ },
+};
+async function run(browser, name, viewport, rotate, fault) {
   const context = await browser.newContext({ viewport, deviceScaleFactor: 2, hasTouch: true, isMobile: true });
   const sb = createFakeSupabase();
   await context.route('**/*', route => {
+    if (fault?.block?.test(route.request().url())) return route.abort();
     const u = route.request().url(), m = u.match(/^https:\/\/sky\.test\/(.*)$/);
     if (m) { const f = path.join(ROOT, decodeURIComponent(m[1].split('?')[0])); if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) return route.fulfill({ status: 404, body: '' }); return route.fulfill({ status: 200, body: fs.readFileSync(f), headers: { 'content-type': mime[path.extname(f)] || 'application/octet-stream', 'access-control-allow-origin': '*' } }); }
     return /supabase\.co/.test(u) ? sb.handle(route) : route.abort();
   });
   await context.addInitScript(() => { window.__mhSupabaseStubbed = true; });
+  if (fault?.init) await context.addInitScript(fault.init);
   await context.addInitScript(SEED); await context.addInitScript(eventStorySeed());
   const page = await context.newPage(), errors = []; page.on('pageerror', e => errors.push(String(e).slice(0, 200)));
   const click = re => page.evaluate(p => { const b = [...document.querySelectorAll('button,summary')].find(x => new RegExp(p).test(x.textContent)); if (b) b.click(); return !!b; }, re);
@@ -57,6 +67,13 @@ async function run(browser, name, viewport, rotate) {
   const toScreen = (g, x, y) => { const mm = /matrix\(([^)]*)\)/.exec(g.m), v = mm ? mm[1].split(',').map(Number) : [1, 0];
     if (Math.abs(v[1]) < .5) return [g.box.l + x * g.w, g.box.t + y * g.h];
     return v[1] > 0 ? [g.box.r - y * g.h, g.box.t + x * g.w] : [g.box.l + y * g.h, g.box.b - x * g.w]; };
+  if (fault) {
+    const look = () => page.evaluate(() => { const c = document.querySelector('[data-rhythm-note-canvas]'), a = document.querySelector('[data-rhythm-play-area]'); return { on: a.dataset.rhythmStage3d || '', road: getComputedStyle(document.querySelector('[data-rhythm-lane-svg]')).display, air: !!document.querySelector('[data-eclipse-air]'), bg: !!document.querySelector('[data-eclipse-scene]'), backend: c.dataset.rhythmNoteBackend || '', seen: getComputedStyle(c).visibility, ms: window.__mhTestHooks.rhythmSongMs() }; });
+    await page.waitForTimeout(1800); const a = await look(); await page.waitForTimeout(500); const b = await look();
+    ok(`${name}: いまの描き方で曲が続く`, !b.on && b.road !== 'none' && b.air && b.bg && b.seen !== 'hidden' && b.ms > a.ms && (!fault.backend || b.backend === fault.backend), JSON.stringify(b));
+    if (SHOTS) await page.screenshot({ path: path.join(SHOTS, name + '.png') });
+    ok(`${name}: ページのエラーなし`, !errors.length, errors.slice(0, 2).join(' / ')); await context.close(); return;
+  }
   let g = await geometry();
   ok(`${name}: 舞台が動いている`, !!g.on, g.on || g.err);
   ok(`${name}: 板と演奏エリアの大きさが同じ`, Math.abs(g.cw - g.w) < 1.5 && Math.abs(g.ch - g.h) < 1.5 && Math.abs(g.px[0] - g.w * 1.5) < 2, `エリア ${g.w.toFixed(0)}×${g.h.toFixed(0)} / 板 ${g.cw.toFixed(0)}×${g.ch.toFixed(0)} / 画素 ${g.px.join('×')}`);
@@ -98,10 +115,15 @@ async function run(browser, name, viewport, rotate) {
 }
 (async () => {
   const browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium', args: ['--autoplay-policy=no-user-gesture-required'] });
-  const only = arg('only', '縦,横,回').split(',');
+  const only = arg('only', '縦,横,回,失敗').split(',');
   try {
     const jobs = [['縦', { width: 390, height: 844 }, false], ['横', { width: 844, height: 390 }, false], ['回', { width: 390, height: 844 }, true]].filter(j => only.includes(j[0]));
-    for (const j of jobs) { try { await run(browser, ...j); } catch (e) { ok(`${j[0]}: 最後まで確かめられた`, false, String(e.message || e).slice(0, 300)); } }
+    if (only.includes('失敗')) for (const k in FAULTS) jobs.push(['失敗・' + k, { width: 390, height: 844 }, false, FAULTS[k]]);
+    // 失敗の形は、まとめて3つずつ同時に開く(明るさを測らないので混んでいても結果が変わらない)
+    const quick = jobs.filter(j => j[3]), slow = jobs.filter(j => !j[3]);
+    const one = async j => { try { await run(browser, ...j); } catch (e) { ok(`${j[0]}: 最後まで確かめられた`, false, String(e.message || e).slice(0, 300)); } };
+    for (let i = 0; i < quick.length; i += 3) await Promise.all(quick.slice(i, i + 3).map(one));
+    for (const j of slow) { try { await run(browser, ...j); } catch (e) { ok(`${j[0]}: 最後まで確かめられた`, false, String(e.message || e).slice(0, 300)); } }
   } finally { await browser.close(); }
-  console.log(failed ? `✗ ${failed}件` : '✓ 3つの向きとも問題なし'); process.exit(failed ? 1 : 0);
+  console.log(failed ? `✗ ${failed}件` : '✓ 問題なし'); process.exit(failed ? 1 : 0);
 })();

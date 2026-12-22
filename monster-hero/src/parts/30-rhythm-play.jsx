@@ -2046,12 +2046,14 @@ const RhythmTapTest=({song,difficulty,settings:settingsIn,bestRecord,monsterEntr
   const eclipseMove=eclipseStage&&rhythmEclipseCanMove(settingsBase);
   const eclipseView=eclipseStage&&rhythmEclipseViewOn(settingsBase);
   // 1つの立体の舞台(試作・30-rhythm-stage3d.jsx)。デバッグの印が入で、月蝕の背景・WebGL のときだけ。準備できなければいまの描き方のまま
+  const [webglLost,setWebglLost]=useState(false);   // 途中で WebGL を取り上げられたか(下の webglNotes の説明)
   const [stage3dFailed,setStage3dFailed]=useState(false);
   // 演奏中の表示の作り直し(試作・30-rhythm-hud-look.jsx)。既定は切。鑑賞・練習・合わせ・マルチは今の形のまま
   const hudLook=useState(()=>listenMode||tutorial||calibrating||multi?'':rhythmHudLookPreference())[0];
   const stage3dPref=useState(()=>canvasNotes&&rhythmWebglNotesActive(settings.noteDrawMode)?rhythmStage3dPreference():'')[0],stage3dAsked=!!stage3dPref;
   const [stage3dReady,setStage3dReady]=useState(false);
-  const stage3dWant=stage3dAsked&&eclipseStage&&moonBackdrop&&!stage3dFailed;
+  const stage3dWant=stage3dAsked&&eclipseStage&&moonBackdrop&&!stage3dFailed&&!webglLost;
+  // ★WebGL を失ったら、絵の読み込みが後から終わって「用意できた」になっても舞台にしない(道も背景も出ない画面のままになる)
   const stage3d=stage3dWant&&stage3dReady,stage3dTier=rhythmStage3dTier(stage3dPref,settings);
   const eclipseCam=useMemo(()=>eclipseMove||eclipseView||stage3d?
     rhythmEclipseCamera(chart?.notes,{tilt:eclipseMove,view:eclipseView||(stage3d&&eclipseMove),dom:!stage3d}):null,[eclipseMove,eclipseView,stage3d,chart]);
@@ -2124,24 +2126,23 @@ const RhythmTapTest=({song,difficulty,settings:settingsIn,bestRecord,monsterEntr
   // 描き方「軽い」(またはデバッグ画面の WebGL)。途中で端末に WebGL を取り上げられたら(webglcontextlost)、
   // canvas を作り直して「ふつう」の描き方へ戻す(一度 WebGL を使った canvas からは 2D を取り出せないため)
   const webglWanted=useState(()=>canvasNotes&&rhythmWebglNotesActive(settings.noteDrawMode))[0];
-  const [webglLost,setWebglLost]=useState(false);
   const webglNotes=webglWanted&&!webglLost;
   useEffect(()=>{if(!canvasNotes)return undefined;RHYTHM_CANVAS_RENDERER.attach(noteCanvasRef.current,{eclipse,webgl:webglNotes,gpuBand:rhythmGpuBandActive(),scene:stage3dWant&&webglNotes?rhythmCreateStage3d:null});const canvas=noteCanvasRef.current;if(canvas)canvas.dataset.rhythmNoteBackend=RHYTHM_CANVAS_RENDERER.backend;
     // ★WebGL を頼んだのに描き込み先が取れなかった(準備の途中で失敗した)ときは、文脈を失ったときと同じく
     //   canvas を作り直して「ふつう」の描き方へ戻す。そのままだと判定は進むのにノーツが見えない(2026-09-26)
     if(webglNotes&&canvas&&RHYTHM_CANVAS_RENDERER.ready===false){setWebglLost(true);return()=>{RHYTHM_CANVAS_RENDERER.release();};}
     // 舞台の背景の絵を、曲の前に GPU へ渡す。渡し終えるまで(と、失敗したとき)はいまの描き方で見せる
-    let sceneImage=null;
+    let sceneImage=null,lostNow=false;
     if(stage3dWant&&webglNotes){
       const fail=()=>{RHYTHM_CANVAS_RENDERER.dropScene();setStage3dReady(false);setStage3dFailed(true);};
       if(!RHYTHM_CANVAS_RENDERER.hasScene)fail();
       else{
         sceneImage=new Image();sceneImage.onerror=fail;
-        sceneImage.onload=()=>{if(!sceneImage)return;if(RHYTHM_CANVAS_RENDERER.setSceneArt(sceneImage))setStage3dReady(true);else fail();};
+        sceneImage.onload=()=>{if(!sceneImage||lostNow)return;if(RHYTHM_CANVAS_RENDERER.setSceneArt(sceneImage))setStage3dReady(true);else fail();};
         sceneImage.src=RHYTHM_ECLIPSE_ART;
       }
     }
-    const onLost=()=>{setStage3dReady(false);setWebglLost(true);};
+    const onLost=()=>{lostNow=true;setStage3dReady(false);setWebglLost(true);};
     if(canvas&&RHYTHM_CANVAS_RENDERER.backend==='webgl')canvas.addEventListener('webglcontextlost',onLost);
     // WebGL で描けたときだけ、叩いたときの光もこの canvas で描く(DOM の部品は動かさない)。2D の canvas・DOM 版は今までどおり
     // 叩いたときの光: WebGL のときと、2D でも既定(デバッグの「叩いたときの光の描き方」で 画面の要素 を選んでいないとき)は、ノーツの canvas へ描く。

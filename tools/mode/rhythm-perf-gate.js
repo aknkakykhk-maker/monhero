@@ -158,8 +158,9 @@ async function waitQuiet() {
 
 // css/init … 作業用(tools/mode/rhythm-layer-ablation.js が層を1つずつ消した版を測る)。ふだんの比べでは渡さない
 // shot … 測り終わりに写真を残す(消した層が本当に消えているかの確かめ用)
+// profile … { from, ms } を渡すと、その間のメインの関数ごとの時間も返す(調べもの用。渡さなければ何も変わらない)
 // view … 縦(既定)/ 横(端末を横)/ 回(縦横ボタンで回した横)
-async function measure({ song, diff, overlay, cpu, burn, css, init, shot, view }) {
+async function measure({ song, diff, overlay, cpu, burn, css, init, shot, view, profile }) {
   await waitQuiet();
   const { chromium } = req('playwright');
   const { createFakeSupabase } = require(path.join(ROOT, 'tools/playbot/lib/fake-supabase.js'));
@@ -239,7 +240,12 @@ async function measure({ song, diff, overlay, cpu, burn, css, init, shot, view }
     const metric = async () => { const { metrics } = await cdp.send('Performance.getMetrics'); const m = Object.fromEntries(metrics.map(x => [x.name, x.value])); return { task: m.TaskDuration || 0, script: m.ScriptDuration || 0, style: m.RecalcStyleDuration || 0, layout: m.LayoutDuration || 0, t: performance.now() / 1000 }; };
     await page.evaluate(() => { if (window.__dc) window.__dc.n = 0; });
     const m0 = await metric(), p0 = procCpu(bpid);
-    let lastS = -1, still = 0;
+    let lastS = -1, still = 0, profiled = null;
+    if (profile) {
+      await page.waitForFunction(v => (window.__mhTestHooks?.rhythmSongMs?.() ?? -1) >= v, profile.from, { timeout: 120000, polling: 100 });
+      await cdp.send('Profiler.enable'); await cdp.send('Profiler.setSamplingInterval', { interval: 250 }); await cdp.send('Profiler.start');
+      await page.waitForTimeout(profile.ms); profiled = (await cdp.send('Profiler.stop')).profile;
+    }
     for (;;) {
       await page.waitForTimeout(1000);
       const s = await page.evaluate(() => window.__mhTestHooks?.rhythmSongMs?.() ?? -1);
@@ -264,7 +270,7 @@ async function measure({ song, diff, overlay, cpu, burn, css, init, shot, view }
       mainMsPerSec: (m1.task - m0.task) * 1000 / wall, mainMsPerFrame: ft.length ? (m1.task - m0.task) * 1000 / ft.length : 0, scriptMsPerSec: (m1.script - m0.script) * 1000 / wall,
       lookMsPerSec: ((m1.style - m0.style) + (m1.layout - m0.layout)) * 1000 / wall,
       rendererCpuMsPerSec: (p1.renderer - p0.renderer) / wall, gpuMsPerFrame: ft.length ? (p1.gpu - p0.gpu) / ft.length : 0, browserPid: bpid, gpuCpuMsPerSec: (p1.gpu - p0.gpu) / wall,
-      miss: results.filter(r => r.judgment === 'MISS').length, errors: errors.slice(0, 3),
+      miss: results.filter(r => r.judgment === 'MISS').length, errors: errors.slice(0, 3), ...(profiled ? { profile: profiled } : {}),
     };
   } finally { await browser.close(); }
 }

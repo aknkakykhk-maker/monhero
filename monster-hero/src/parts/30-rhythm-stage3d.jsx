@@ -100,32 +100,46 @@ const rhythmCreateStage3d=(gl,host)=>{
 
   // ── 背景(ぽっけの玉なしの絵) ──
   //   aPos=(画面の割合 x, 画面の割合 y)  aShade=上下の影(いまの [data-eclipse-backdrop]::after と同じ色・同じ位置。絵の外側5%ずつを含む高さで決める)
-  const BG_VS='attribute vec2 aPos;attribute vec4 aShade;uniform vec4 uUvX;uniform vec4 uUvY;varying vec2 vUv;varying vec4 vShade;varying float vUp;'+
-    'void main(){vUp=1.0-aPos.y;vShade=aShade;vUv=vec2(dot(uUvX.xyz,vec3(aPos,1.0)),dot(uUvY.xyz,vec3(aPos,1.0)));gl_Position=vec4(aPos.x*2.0-1.0,1.0-aPos.y*2.0,0.999,1.0);}';
-  // uMood=(盛り上がり, 時刻, 拍の光, 縦横比)。サビでは空が明るい紫〜桃へ寄る
-  const BG_FS=PRECISION+'varying vec2 vUv;varying vec4 vShade;varying float vUp;uniform sampler2D uTex;uniform vec4 uGlow;uniform vec4 uMood;'+
-    'void main(){vec3 c=texture2D(uTex,vUv).rgb;c=c*(1.0-vShade.a)+vShade.rgb;c+=uGlow.rgb*(uGlow.a*vUp*0.5);c*=0.86;'+
-    'if(uMood.x>0.01)c+=c*(vec3(0.22,0.05,0.26)+c*vec3(0.24,0.10,0.22))*uMood.x;gl_FragColor=vec4(c,1.0);}';
+  const BG_VS='attribute vec2 aPos;attribute vec4 aShade;uniform vec4 uUvX;uniform vec4 uUvY;uniform vec4 uGlow;varying vec2 vUv;varying vec4 vAdd;'+
+    'void main(){vAdd=vec4((aShade.rgb+uGlow.rgb*(uGlow.a*(1.0-aPos.y)*0.5))*0.86,(1.0-aShade.a)*0.86);vUv=vec2(dot(uUvX.xyz,vec3(aPos,1.0)),dot(uUvY.xyz,vec3(aPos,1.0)));gl_Position=vec4(aPos.x*2.0-1.0,1.0-aPos.y*2.0,0.999,1.0);}';
+  // uMood.x=盛り上がり。サビでは空が明るい紫〜桃へ寄る。影と光は頂点で計算し、画素では絵を1回読んで掛けて足すだけ
+  const BG_FS=PRECISION+'varying vec2 vUv;varying vec4 vAdd;uniform sampler2D uTex;uniform vec4 uMood;'+
+    'void main(){vec3 c=texture2D(uTex,vUv).rgb*vAdd.a+vAdd.rgb;gl_FragColor=vec4(c*((vec3(1.0)+vec3(0.22,0.05,0.26)*uMood.x)+c*(vec3(0.24,0.10,0.22)*uMood.x)),1.0);}';
 
   // ── 手前の床。画面でいちばん広い面なので専用にして、光・色の移り変わりは全部頂点で計算する ──
-  const FLOOR_VS='attribute vec4 aAt;attribute vec2 aKind;'+CAMERA+LIGHT_UNIFORMS+'uniform vec4 uRun;uniform vec4 uMood;uniform vec4 uBand;uniform vec4 uLine;varying vec3 vBase;varying vec3 vSeam;varying vec3 vAt;varying vec3 vSky;'+
+  const FLOOR_VS='attribute vec4 aAt;attribute vec2 aKind;'+CAMERA+LIGHT_UNIFORMS+'uniform vec4 uRun;uniform vec4 uMood;uniform vec4 uBand;uniform vec4 uLine;uniform float uWet;varying vec4 vBase;varying vec3 vSeam;varying vec3 vAt;'+
     LIT_FN+
     'void main(){float y=aAt.y*uView.y;float g=min(1.0,aAt.y);float s=scaleAt(y)*uRoad.x;float zl=log(1.0/s);float lane=aAt.x;'+
-    'vec3 b=vec3(0.129,0.100,0.258);vec3 d=vec3(0.075,0.059,0.188);vec3 e=vec3(0.047,0.039,0.133);vec3 c=g<0.78?mix(b,d,clamp((g-0.28)/0.5,0.0,1.0)):mix(d,e,(g-0.78)/0.22);c+=vec3(0.67,0.67,1.0)*0.026;'+
+    'vec3 b=vec3(0.129,0.100,0.258);vec3 d=vec3(0.075,0.059,0.188);vec3 e=vec3(0.047,0.039,0.133);vec3 c=g<0.28?mix(vec3(0.229,0.163,0.354),b,max(0.0,g)/0.28):g<0.78?mix(b,d,(g-0.28)/0.5):mix(d,e,(g-0.78)/0.22);c+=vec3(0.67,0.67,1.0)*0.026;'+
     'c=mix(c,vec3(0.44,0.33,0.72),exp(-aAt.y*8.5)*0.50*(1.0+uMood.x*0.4));'+
     'float beat=runAt(zl,uRun.x)*uRun.y;float wave=runAt(zl,uRun.z)*uRun.w;c+=vec3(0.42,0.62,1.0)*beat*0.10+vec3(1.0,0.80,0.42)*wave*0.30;vSeam=vec3(0.42,0.62,1.0)*beat*0.34+vec3(1.0,0.80,0.42)*wave*0.5;'+
     'float by=(aAt.y-uBand.x)/max(0.001,uBand.y);if(by>0.0&&by<1.0){float m=uBand.z;float t=by<m?by/m:(1.0-by)/(1.0-m);c+=mix(vec3(0.404,0.91,0.976)*0.10,vec3(0.851,0.275,0.937)*0.17,t)*smoothstep(0.0,0.5,t);}'+
     'float dl=max(0.0,1.0-abs(aAt.y-uLine.x)*uView.y/26.0);c+=vec3(1.0,0.72,0.33)*0.40*dl*dl;'+
     'c+=vec3(0.20,0.80,1.0)*exp(-max(0.0,lane)*2.6)*0.30+vec3(1.0,0.34,0.72)*exp(-max(0.0,'+LANES+'.0-lane)*2.6)*0.30;c+=lit(vec3(lane,zl,0.0),1.0)*0.46;'+
-    'vBase=c;vSky=vec3(0.5+(lane/'+LANES+'.0-0.5)*(0.30+0.55*s),0.10+0.80*g,(0.35+0.65*(1.0-g))*(1.0+uMood.x*0.8));'+
+    // 奥は背景へ溶ける(いまの道のマスクと同じ割合)
+    'float ay=aAt.y;float al=mix(0.62,1.0,clamp(ay/0.28,0.0,1.0))*(ay<0.13?ay/0.13*0.467:mix(0.467,1.0,clamp((ay-0.13)/0.15,0.0,1.0)));vBase=vec4(c+vec3(aAt.zw,aKind.y)*(uWet*(0.35+0.65*(1.0-g))*(1.0+uMood.x*0.8)),al);'+
     'vec3 p=screenAt(uView.x*(0.5+(lane/'+LANES+'.0-0.5)*s),y,0.0);float w=p.z/s;vec2 q=p.xy/uView.xy*2.0-1.0;vAt=vec3(lane,1.0/s,uView.x/'+LANES+'.0);gl_Position=vec4(q.x*w,-q.y*w,clamp(0.926-scaleAt(y)*1.05,-0.99,0.99)*w,w);}';
-  const FLOOR_FS=PRECISION+'varying vec3 vBase;varying vec3 vSeam;varying vec3 vAt;varying vec3 vSky;uniform float uWet;uniform sampler2D uSky;'+
-    'void main(){float unit=vAt.z/vAt.y;float lane=vAt.x;vec3 c=vBase;if(uWet>0.0){vec3 k=texture2D(uSky,vSky.xy).rgb;c+=k*k*(uWet*vSky.z);}'+
+  const FLOOR_FS=PRECISION+'varying vec4 vBase;varying vec3 vSeam;varying vec3 vAt;'+
+    'void main(){float unit=vAt.z/vAt.y;float lane=vAt.x;vec3 c=vBase.rgb;'+
     'float near=abs(lane-floor(lane+0.5))*unit;float el=min(lane,'+LANES+'.0-lane)*unit;if(near<7.2){float m=1.0-near*0.14;c+=vSeam*(m*m);}'+
     'if(el<0.22*unit+3.5){vec3 en=lane<3.0?vec3(0.33,0.93,1.0):vec3(1.0,0.45,0.80);c=mix(c,en,clamp(2.6-abs(el-1.0),0.0,1.0)*0.95);c=mix(c,vec3(1.0),clamp(1.25-abs(el-1.4),0.0,1.0)*0.9);c=mix(c,vec3(1.0,0.86,0.58),clamp(1.05-abs(el-0.155*unit),0.0,1.0)*0.75);}'+
-    'else c=mix(c,vec3(0.816,0.796,1.0),clamp(1.075-near,0.0,1.0)*0.40);gl_FragColor=vec4(c,1.0);}';
+    'else c=mix(c,vec3(0.816,0.796,1.0),clamp(1.075-near,0.0,1.0)*0.40);float a=clamp(vBase.a,0.0,1.0);gl_FragColor=vec4(min(c,vec3(1.0))*a,a);}';
 
-  // ── 道・空中の面・縁(同じシェーダー。aKind で塗り分ける) ──
+  // ── 空中のガラスの面。広いので専用にして、色と光は頂点で計算する。画素ごとに見るのは線・縁・映り込みだけ ──
+  const AIR_VS='attribute vec4 aAt;attribute vec2 aKind;'+CAMERA+LIGHT_UNIFORMS+'uniform vec4 uRun;uniform vec4 uLine;varying vec4 vBase;varying vec3 vAt;varying vec3 vMore;'+
+    LIT_FN+
+    'void main(){float y=aAt.y*uView.y;float s=scaleAt(y)*uRoad.x;float zl=log(1.0/s);float g=clamp(aAt.y/uLine.x,0.0,1.0);'+
+    'vec4 c=g<0.55?vec4(0.063,0.24,0.44,0.13*g/0.55):g<0.91?mix(vec4(0.055,0.259,0.431,0.13),vec4(0.129,0.584,0.749,0.16),(g-0.55)/0.36):mix(vec4(0.129,0.584,0.749,0.16),vec4(0.478,0.949,1.0,0.31),(g-0.91)/0.09);'+
+    'vec3 L=lit(vec3(aAt.x,zl,aAt.z),1.0);vBase=c;vMore=vec3(max(L.r,max(L.g,L.b))*0.16,clamp(g*3.4,0.0,1.0),0.0);vBase.rgb+=L*0.45+vec3(0.55,0.95,1.0)*runAt(zl,uRun.x)*uRun.y*0.16;'+
+    'vec3 p=screenAt(uView.x*(0.5+(aAt.x/'+LANES+'.0-0.5)*s),y,liftAt(y)*aAt.z);float w=p.z/s;vec2 q=p.xy/uView.xy*2.0-1.0;vAt=vec3(aAt.x,1.0/s,aAt.x*0.17+0.16/s+uRoad.w);vMore.z=uView.x/'+LANES+'.0;'+
+    'gl_Position=vec4(q.x*w,-q.y*w,clamp(0.922-scaleAt(y)*1.05,-0.99,0.99)*w,w);}';
+  const AIR_FS=PRECISION+'varying vec4 vBase;varying vec3 vAt;varying vec3 vMore;void main(){float unit=vMore.z/vAt.y;float lane=vAt.x;vec4 c=vBase;'+
+    'float near=abs(lane-floor(lane+0.5))*unit;c=mix(c,vec4(0.549,0.929,1.0,1.0),clamp(1.0-near,0.0,1.0)*0.26);'+
+    'float ae=abs(min(lane,'+LANES+'.0-lane)*unit-1.2);if(ae<2.0){c=mix(c,vec4(0.40,0.92,1.0,1.0),clamp(2.0-ae,0.0,1.0)*0.9);c=mix(c,vec4(1.0),clamp(1.1-ae,0.0,1.0)*0.85);}'+
+    // ガラスの斜めの映り込み。カメラが動くと面の上をすべる
+    'float gl=max(0.0,1.0-abs(fract(vAt.z)-0.5)*11.0);c.rgb=min(c.rgb+vec3(0.07,0.095,0.1)*gl,vec3(1.0));float a=min(1.0,c.a+gl*0.05+vMore.x)*vMore.y;gl_FragColor=vec4(c.rgb*a,a);}';
+
+  // ── 道の縁・空中の面の縁(同じシェーダー。aKind で塗り分ける) ──
   //   aAt=(レーンの境目, 地上の y の割合, 持ち上げの割合(空中の面=1), 高さ(レーンの幅を1とした立ち上がり))  aKind=(種類, 断面の位置0〜1)
   const ROAD_VS='attribute vec4 aAt;attribute vec2 aKind;'+CAMERA+LIGHT_UNIFORMS+'uniform vec4 uRun;uniform vec4 uMood;'+
     'varying vec4 vW;varying vec2 vKind;varying float vY;varying vec4 vGlow;varying vec4 vMix;'+
@@ -144,38 +158,12 @@ const rhythmCreateStage3d=(gl,host)=>{
     'void main(){float lane=vW.x;float s=1.0/vW.y;float unit=uView.x*s/'+LANES+'.0;float y=vY;vec4 c;'+
     // 奥のぼかし(いまの道のマスクと同じ割合)
     'float fade=y<0.13?y/0.13*0.467:mix(0.467,1.0,clamp((y-0.13)/0.15,0.0,1.0));'+
-    'if(vKind.x<0.5){'+
-    // 0 地上の道
-    'vec3 a=vec3(0.286,0.204,0.443);vec3 b=vec3(0.161,0.125,0.322);vec3 d=vec3(0.075,0.059,0.188);vec3 e=vec3(0.047,0.039,0.133);'+
-    'float g=min(1.0,y);c=g<0.28?mix(vec4(a*0.8,0.62),vec4(b*0.8,1.0),g/0.28):g<0.78?mix(vec4(b*0.8,1.0),vec4(d,1.0),(g-0.28)/0.5):mix(vec4(d,1.0),vec4(e,1.0),(g-0.78)/0.22);'+
-    'float odd=step(1.0,mod(lane,2.0));c.rgb+=vec3(0.67,0.67,1.0)*(0.020+0.012*odd);'+
-    // 床のつや。奥へ向かう細い反射(背景の空の色を映す)。レーンごとに少しだけ明るさが変わる
-    // 床は磨いたガラス。消える点を境に、空の絵を上下逆に映す(ぼかした小さな絵を1回だけ読む)。真下ほど映らず、奥ほどよく映る
-    'if(uWet>0.0){vec2 uv=vec2(0.5+(lane/'+LANES+'.0-0.5)*(0.30+0.55*s),0.10+0.80*g);vec3 sky=texture2D(uSky,uv).rgb;c.rgb+=sky*sky*uWet*(0.35+0.65*(1.0-g))*(1.0+uMood.x*0.8);}'+
-    'c.rgb=mix(c.rgb,vec3(0.44,0.33,0.72),vMix.y);'+
-    // 拍に合わせて、レーンの境目と床を奥から手前へ走る光
-    'float beat=vGlow.w;float wave=vMix.x;float seam=max(0.0,1.0-abs(lane-floor(lane+0.5))*unit*0.14);seam*=seam;c.rgb+=vec3(0.42,0.62,1.0)*beat*(0.10+0.34*seam)+vec3(1.0,0.80,0.42)*wave*(0.30+0.5*seam);'+
-    'float near=abs(lane-floor(lane+0.5))*unit;float inner=step(0.4,lane)*step(lane,'+(LANES-.4).toFixed(1)+');c.rgb=mix(c.rgb,vec3(0.816,0.796,1.0),hair(near,1.15)*0.40*inner);'+
-    // 判定の帯(GOOD の幅)と、判定線のまわりの金の光
-    'float by=(y-uBand.x)/max(0.001,uBand.y);if(by>0.0&&by<1.0){float m=uBand.z;float t=by<m?by/m:(1.0-by)/(1.0-m);c.rgb+=mix(vec3(0.404,0.91,0.976)*0.10,vec3(0.851,0.275,0.937)*0.17,t)*smoothstep(0.0,0.5,t);}'+
-    'float dl=(y-uLine.x)*uView.y;c.rgb+=vec3(1.0,0.72,0.33)*0.40*max(0.0,1.0-abs(dl)/26.0)*max(0.0,1.0-abs(dl)/26.0);'+
-    'c.rgb+=vec3(0.20,0.80,1.0)*vMix.z+vec3(1.0,0.34,0.72)*vMix.w;'+
-    'float el=min(lane,'+LANES+'.0-lane)*unit;vec3 en=lane<3.0?vec3(0.33,0.93,1.0):vec3(1.0,0.45,0.80);c.rgb=mix(c.rgb,en,hair(abs(el-1.0),4.2)*0.95);c.rgb=mix(c.rgb,vec3(1.0),hair(abs(el-1.4),1.5)*0.9);c.rgb=mix(c.rgb,vec3(1.0,0.86,0.58),hair(abs(el-0.155*unit),1.1)*0.75);'+
-    'c.rgb+=vGlow.rgb*0.46;c.a*=fade;}'+
-    'else if(vKind.x<1.5){'+
+    'if(vKind.x<1.5){'+
     // 1 地上の縁の壁(左=青・右=桃)。内側の面・上の面・外側の面で明るさが違う
     'vec3 neon=lane<3.0?vec3(0.33,0.918,1.0):vec3(1.0,0.455,0.804);float t=vKind.y;vec3 n=t<1.0?mix(neon*0.65,neon*1.2,t):t<2.0?mix(neon*1.1,neon*0.40+vec3(0.10),smoothstep(0.0,0.5,t-1.0)):mix(neon*0.34+vec3(0.06),vec3(0.03,0.03,0.12),pow(t-2.0,0.4));'+
     'float seam=abs(fract(vW.y*0.55)-0.5);if(t>0.9&&t<2.05)n=mix(n,vec3(1.0,0.93,0.73),smoothstep(0.47,0.495,seam)*0.8);'+
     'n+=(vec3(0.9)+neon*0.6)*vGlow.w*0.75*step(t,2.4)+vec3(1.0,0.86,0.5)*vMix.x;n*=1.0+uMood.x*0.28;'+
     'n+=vGlow.rgb*1.0;float al=t<2.0?1.0:mix(0.92,0.0,smoothstep(2.45,3.0,t));c=vec4(n,al*mix(fade,1.0,0.35));}'+
-    'else if(vKind.x<2.5){'+
-    // 2 空中のガラスの面
-    'float g=clamp(y/uLine.x,0.0,1.0);c=g<0.55?vec4(0.063,0.24,0.44,0.13*g/0.55):g<0.91?mix(vec4(0.055,0.259,0.431,0.13),vec4(0.129,0.584,0.749,0.16),(g-0.55)/0.36):mix(vec4(0.129,0.584,0.749,0.16),vec4(0.478,0.949,1.0,0.31),(g-0.91)/0.09);'+
-    'float near=abs(lane-floor(lane+0.5))*unit;float h=hair(near,1.0)*0.26;c=mix(c,vec4(0.549,0.929,1.0,1.0),h);'+
-    'float ae=min(lane,'+LANES+'.0-lane)*unit;float al=hair(abs(ae-1.2),3.0);c=mix(c,vec4(0.40,0.92,1.0,1.0),al*0.9);c=mix(c,vec4(1.0),hair(abs(ae-1.2),1.2)*0.85);'+
-    // ガラスの斜めの映り込み。カメラが動くと面の上をすべる
-    'float gf=abs(fract(lane*0.17+vW.y*0.16+uRoad.w)-0.5);float gl=max(0.0,1.0-gf*11.0);c.rgb+=vec3(0.7,0.95,1.0)*gl*0.10;c.a+=gl*0.05;'+
-    'c.rgb+=vec3(0.55,0.95,1.0)*vGlow.w*0.16*step(0.05,g);vec3 L=vGlow.rgb;c.rgb+=L*0.45;c.a=min(1.0,c.a+max(L.r,max(L.g,L.b))*0.16);c.a*=clamp(g*3.4,0.0,1.0);}'+
     'else{'+
     // 3 空中の面の縁(厚みのある側面と、光る上の角)
     'float g=clamp(y/uLine.x,0.0,1.0);float t=vKind.y;vec3 n=t<1.0?mix(vec3(0.40,0.86,1.0),vec3(0.92,1.0,1.0),t):mix(vec3(0.10,0.42,0.60),vec3(0.02,0.08,0.18),t-1.0);'+
@@ -279,23 +267,28 @@ const rhythmCreateStage3d=(gl,host)=>{
     const u={};for(const n of uniforms)u[n]=gl.getUniformLocation(p,n);
     return {p,u,count:attributes.length};
   };
-  let bg,floor,road,slab,halo,ribbon,fx,gem,quadBuf,roadBuf,slabBuf,instBuf,gemBuf,fxBuf,bgBuf,bgCount=0,skyTex=null;
+  let bg,floor,air,road,slab,halo,ribbon,fx,gem,quadBuf,roadBuf,slabBuf,instBuf,gemBuf,fxBuf,bgBuf,bgCount=0,skyTex=null,skyPixels=null;
   // ── 形 ──
   const roadMesh=()=>{
     // 奥は画面の上端より少し上から、手前は画面の外(1.64)まで。奥行きの補間は正しいので、分け方は粗くてよい
-    const out=[],ys=[-.04,.03,.08,.15,.24,.35,.48,.6,.7,.78,.84,.92,1.1,RHYTHM_ECLIPSE_ROAD_END],airYs=[0,.05,.12,.22,.34,.48,.62,.75,.86,.94,1];
+    const out=[],ys=[-.04,.03,.08,.15,.24,.35,.48,.6,.7,.78,.84,.92,1.1,RHYTHM_ECLIPSE_ROAD_END],airYs=[0,.05,.12,.22,.294,.42,.55,.67,.79,.91,.955,1];
     const strip=(a,b,air,kind,list)=>{
       for(let i=0;i+1<list.length;i++){
-        const y0=list[i],y1=list[i+1],v=(p,y)=>[p[0],y,air,p[1],kind,p[2]];
+        const y0=list[i],y1=list[i+1],v=(p,y)=>{if(kind)return [p[0],y,air,p[1],kind,p[2]];const c=wet(p[0],y);return [p[0],y,c[0],c[1],0,c[2]];};
         out.push(...v(a,y0),...v(b,y0),...v(b,y1),...v(a,y0),...v(b,y1),...v(a,y1));
       }
     };
     const start=[],mark=()=>start.push(out.length/6);
+    // 床の映り込み: 消える点を境に、空の絵を上下逆に映す。映る場所はカメラが動いても床の上で変わらないので、
+    // ぼかした小さな絵の色を床の点に1回だけ焼き込み、画素ごとに絵を読まない(aAt.zw と aKind.y に赤・緑・青)
+    const wet=(lane,y)=>{if(!skyPixels)return [0,0,0];const sc=Math.max(.004,RHYTHM_PROJECTION_CAMERA.top+(1-RHYTHM_PROJECTION_CAMERA.top)*y)*RHYTHM_ROAD_WIDTH.factor,g=Math.min(1,y);
+      const u=Math.max(0,Math.min(126.99,(.5+(lane/LANES-.5)*(.30+.55*sc))*128-.5)),v=Math.max(0,Math.min(126.99,(.10+.80*g)*128-.5)),x=Math.floor(u),t=Math.floor(v),a=u-x,b=v-t;
+      return [0,1,2].map(n=>{const at=(i,j)=>skyPixels[((t+j)*128+x+i)*4+n]/255,k=(at(0,0)*(1-a)+at(1,0)*a)*(1-b)+(at(0,1)*(1-a)+at(1,1)*a)*b;return k*k;});};
     // 光は頂点で計算するので、路面は細かい格子にする。奥(背景へ溶ける所)と手前(不透明)を分けて置く
     const grid=(air,kind,list,parts)=>{for(let i=0;i<parts;i++)strip([LANES*i/parts,0,0],[LANES*(i+1)/parts,0,0],air,kind,list);};
     const farYs=[-.04,0,.02,.04,.07,.10,.13,.17,.22,.28],nearYs=[.28,.35,.43,.51,.58,.64,...Array.from({length:17},(_,i)=>.68+i*.0155),1,1.15,RHYTHM_ECLIPSE_ROAD_END];
     mark();grid(0,0,nearYs,12);
-    mark();grid(0,0,farYs,12);
+    mark();grid(0,0,farYs,12);mark();
     // 縁の土手: 内側の斜面 → 上の平らな面 → 外へ下がる斜面。外を向いた垂直の壁はカメラから見えないので作らない
     for(const side of [-1,1]){
       const at=o=>side<0?-o:LANES+o,profile=[[at(-.02),0,0],[at(.02),.075,1],[at(.075),.075,2],[at(.20),.0,3]];
@@ -309,10 +302,9 @@ const rhythmCreateStage3d=(gl,host)=>{
       strip([at(.055),0,2],[at(.012),0,1],1,3,air);
       strip([at(.012),0,1],[at(-.07),0,0],1,3,air);
     }
-    grid(1,2,air,12);
     // 手前の断面(厚み)
     {const v=(x,h,t)=>[x,line,1,h,3,t];out.push(...v(0,0,1.02),...v(LANES,0,1.02),...v(LANES,-.10,2),...v(0,0,1.02),...v(LANES,-.10,2),...v(0,-.10,2));}
-    mark();
+    mark();grid(1,2,air,12);mark();
     return {data:new Float32Array(out),start,line};
   };
   const slabMesh=()=>{
@@ -353,7 +345,8 @@ const rhythmCreateStage3d=(gl,host)=>{
   const CAM=['uCam','uView','uRoad'],LIT=['uL','uLc'];
   try{
     bg=program(BG_VS,BG_FS,['aPos','aShade'],['uUvX','uUvY','uTex','uGlow','uMood']);
-    floor=program(FLOOR_VS,FLOOR_FS,['aAt','aKind'],[...CAM,...LIT,'uBand','uLine','uWet','uSky','uMood','uRun']);
+    floor=program(FLOOR_VS,FLOOR_FS,['aAt','aKind'],[...CAM,...LIT,'uBand','uLine','uWet','uMood','uRun']);
+    air=program(AIR_VS,AIR_FS,['aAt','aKind'],[...CAM,...LIT,'uLine','uRun']);
     road=program(ROAD_VS,ROAD_FS,['aAt','aKind'],[...CAM,...LIT,'uBand','uLine','uWet','uSky','uMood','uRun']);
     slab=program(SLAB_VS,SLAB_FS,['aBase','aNrm','aI0','aI1','aI2','aI3'],[...CAM,...LIT,'uGrow','uOld']);
     halo=program(HALO_VS,HALO_FS,['aBase','aNrm','aI0','aI1','aI2','aI3'],[...CAM,'uDpr','uOld','uEdge','uEdgeW']);
@@ -431,11 +424,13 @@ const rhythmCreateStage3d=(gl,host)=>{
     gl.drawArrays(gl.TRIANGLE_STRIP,0,bgCount);
   };
   const drawRoad=(from,to)=>{
-    if(skip.includes('road'+from))return;
-    const part=from===0?floor:road;use(part,2);gl.bindBuffer(gl.ARRAY_BUFFER,roadBuf);
+    // 0 手前の床 / 1 奥の床 / 2 地上の縁 / 3 空中の縁と断面 / 4 空中の面
+    if(skip.includes('road'+[0,1,1,2,2][from]))return;
+    const part=from<2?floor:from===4?air:road;use(part,2);gl.bindBuffer(gl.ARRAY_BUFFER,roadBuf);
     gl.vertexAttribPointer(0,4,gl.FLOAT,false,24,0);gl.vertexAttribPointer(1,2,gl.FLOAT,false,24,16);
-    gl.uniform4f(part.u.uBand,band[0],band[1],band[2],0);gl.uniform4f(part.u.uLine,lineRatio,0,0,0);gl.uniform1f(part.u.uWet,quality>0&&skyTex?.20:0);gl.uniform4fv(part.u.uMood,mood);gl.uniform4fv(part.u.uRun,run);
-    gl.uniform1i(part.u.uSky,0);gl.bindTexture(gl.TEXTURE_2D,skyTex);
+    gl.uniform4f(part.u.uLine,lineRatio,0,0,0);gl.uniform4fv(part.u.uRun,run);
+    if(from!==4)gl.uniform4fv(part.u.uMood,mood);
+    if(from<2){gl.uniform4f(part.u.uBand,band[0],band[1],band[2],0);gl.uniform1f(part.u.uWet,quality>0&&skyPixels?.20:0);}
     gl.drawArrays(gl.TRIANGLES,roadInfo.start[from],roadInfo.start[to]-roadInfo.start[from]);
   };
   // ── 板の並び ──
@@ -617,6 +612,7 @@ const rhythmCreateStage3d=(gl,host)=>{
         const w=image.naturalWidth||image.width,h=image.naturalHeight||image.height,cw=Math.min(w,h*.62);
         // いったん 32×32 へ縮めてから広げると、ぼかしになる
         g.imageSmoothingQuality='high';g.drawImage(image,(w-cw)/2,0,cw,h,0,0,32,32);g.drawImage(c,0,0,32,32,0,0,128,128);
+        skyPixels=g.getImageData(0,0,128,128).data;makeRoad();
         skyTex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,skyTex);
         gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,c);
         gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
@@ -663,7 +659,7 @@ const rhythmCreateStage3d=(gl,host)=>{
       // 道は床。上に載る物が埋まらないよう、深さは壁のぶんだけ残す
       drawFloat();
       // 結晶は道より奥にも手前にもある。床は半透明なので、深さを見ずに重ね、縁だけ深さで隠す
-      depth(true,false);drawRoad(1,2);
+      depth(true,false);drawRoad(1,2);drawRoad(2,3);
       sweep();
       return true;
     },
@@ -719,7 +715,7 @@ const rhythmCreateStage3d=(gl,host)=>{
     milestone(kind,ms){waves.push({start:performance.now(),ms:kind==='combo'?900:1500,gain:kind==='combo'?.8:1.25});if(waves.length>2)waves.shift();},
     // 空中の面と空中の判定線。地上のノーツのあと・空中のノーツの前
     air(){
-      layerAir=true;open();depth(true,false);drawRoad(2,3);
+      layerAir=true;open();depth(true,false);drawRoad(3,4);drawRoad(4,5);
       const line=lineRatio,half=W*rhythmProjectionScale(line)/2,lift=RHYTHM_SKY_LIFT.ratio*H;
       addSlab(W/2,line*H,half,lift,7.2,.45,.85,SKY_TOP,SKY_SIDE,1,0);
       flushSlabs(false);
