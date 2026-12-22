@@ -21,3 +21,10 @@
 
 - 音: `beatquest/` 59本(計 約640KB)と `layers/` の撃破・会心・全体攻撃・ボスの登場。作り直し: `python3 tools/art-sources/battle-se/beatquest.py tools/art-sources/se-library/opengameart <出す先>`
 - 表: `beatquest-table.json`。映像と同じく「何が起きる技か」(`battleFxBoostWhatOf` の k)と強さ0〜3で引く。属性の音は、炎・水・氷・光・闇が起きる技だけ
+
+### ビートクエストへ入れる時の決まり(シアゲくんと 12/23)
+
+- PR の順番: #10562 → シアゲくんの次の PR(枝 claude/beat-quest-ch5-6-painted-20261222)→ ジンくんの演出 → **ヒビキの音** → シアゲくんの第5・6章の背景
+- 戦いの終わりの音(`beatQuestOverSe`・結果の場面の後に1回)は社長OK済みなので触らない
+- 替えてよいのは、結果の場面の音(`beatQuestSceneSe`)と K.O. の2つ(`se-bt-ko`・`se-raid-boom-big`)。撃破を足した時の山を測り直す
+- 検査 `tools/mode/beat-quest-se-check.js`(鳴る回数)・音つきの動画 `tools/mode/beat-quest-polish-battle-shoot.js --video`
