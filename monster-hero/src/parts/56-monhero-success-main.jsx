@@ -393,12 +393,8 @@ function MonheroSuccessScreen({ onClose, callNameOf, bondLvOf, debug = false, st
   // 育成中は MsxPlay が場面の曲を鳴らすので、ここは何もしない(画面を閉じると入る前の曲へ戻る)
   // 後片付け(閉じたら入る前の曲へ)はここの1か所だけ。育成中(play)は MsxPlay が場面の曲を切り替える
   msxUseSound(view === 'play' || view === 'loading' || view === 'fail' ? null : 'menu');
-  // 助手の服(β3・56-monsuc-beta.jsx): 始める前の準備はいまの服で見せ、育成は記録の服(wear)で固定する。
-  //   切替が入で wear の無い古い育成は、ふだんの服。切のときは今までどおり(何もしない)。画面を閉じたら戻す
-  //   β3 の公開(r1204-044)のあとは、準備をいまの服で見せ、β3 で始めた育成は記録の服。公開の前に始めた途中の育成(wear なし)は今までどおり
-  const wearOn = typeof msxBeta3On === 'function' ? msxBeta3On(!!debug) : (!!debug && typeof msxDbgKikiRead === 'function' && msxDbgKikiRead());
-  const wearDbg = !!debug && typeof msxDbgKikiRead === 'function' && msxDbgKikiRead();
-  if (typeof msxWearSet === 'function') msxWearSet(view === 'start' ? (wearOn ? { live: true } : null) : (run && run.wear ? run.wear : (wearDbg && run && run.s ? { aid: run.s.aid, c: '' } : null)));
+  // 助手の服(56-monsuc-beta.jsx): モンサクの中はいつもの服。季節の出来事の場面だけ季節の服。画面を閉じたら戻す(家の着替えはモンサクの外だけ)
+  if (typeof msxWearSet === 'function') msxWearSet({ season: view === 'play' ? msxWearSeason(run) : '' });
   useEffect(() => () => { if (typeof msxWearSet === 'function') msxWearSet(null); }, []);
   // 助手ごとの育成画面の見た目(β3 の試し・56-monsuc-aidlook.jsx)。デバッグの入口で切替が入のときだけ助手の id、ほかは null
   const lookAid = typeof msxAidLookAid === 'function' ? msxAidLookAid(run, debug) : null;
@@ -610,7 +606,7 @@ function MsxHomeDeco({ data }) {
     { left: '82%', bottom: '10%', height: '21%' },
   ];
   const muaWho = typeof msxWho === 'function' ? msxWho('mua') : null;
-  const muaFull = muaWho && typeof assistantFullBodyImage === 'function' ? assistantFullBodyImage(muaWho, 'happy') : null;
+  const muaFull = muaWho && typeof assistantFullBodyImage === 'function' ? msxWearPick('mua', 'happy', (e) => assistantFullBodyImage(muaWho, e)) : null;
   const muaSpot = muaFull ? { left: '23%', bottom: '11%', height: '34%' } : { left: '25%', bottom: '12%', height: '30%' };
   return (
     <div className="v-hm-deco" aria-hidden="true">
@@ -1581,7 +1577,7 @@ function MsxEvent({ run, setRun, v, ev, ctx, bondLv, onDone }) {
   const guestLines = guests.map((g) => { try { return se && typeof se.say === 'function' ? se.say(`${view.id}.guest`, { ...c2, bond: undefined, peer: msxPeerCall(g, s.aid) }, { who: g }) : null; } catch (e) { return null; } }).filter(Boolean);
   const partyNarr = guestLines.length ? ((evOf(`${view.id}.party`) || { lines: [] }).lines.filter((l) => l.who === 'narr')) : [];
   const main = guestLines.length && partyNarr.length ? { ...main0, lines: [...partyNarr, ...guestLines, ...main0.lines.filter((l) => l.who !== 'narr')] } : main0;
-  const santa = !isStory && !!view && /^ev\.season\.xmas[123]$/.test(view.id); // クリスマスは助手が出る(サンタ服のある助手はサンタ服・無い助手はいつもの絵。msxSantaBody)
+  const season = !isStory && view && typeof msxSeasonOfEvent === 'function' ? msxSeasonOfEvent(view.id) : ''; // ハロウィンとクリスマスの出来事は助手が出る(季節の服がある助手はその服・無い助手はいつもの服。56-monsuc-beta.jsx の MSX_SEASON_WEAR)
   const choices = isStory ? (main.choices.length ? main.choices : [{ c: 'a', t: 'いっしょにがんばる' }, { c: 'b', t: 'ゆっくりいこう' }])
     : (view && view.choices ? view.choices.map((ch) => ({ ...ch, t: (main.choices.find((x) => x.c === ch.c) || {}).t || ch.c })) : []);
   const choose = (c) => {
@@ -1609,7 +1605,7 @@ function MsxEvent({ run, setRun, v, ev, ctx, bondLv, onDone }) {
       <div className="gr" style={{ left: '30%', bottom: 'calc(30% - 5px)' }}/>
       <MsxMonArt run={run} className="mon" style={{ left: '30%', bottom: '30%', height: '17%' }} live/>
       {cheerIdx != null && s.team[cheerIdx] ? (Array.isArray(s.team[cheerIdx].colors) && s.team[cheerIdx].colors.some(Boolean) && typeof DyedMonsterImage === 'function' ? <DyedMonsterImage baseId={s.team[cheerIdx].species} src={msxMonImg(s.team[cheerIdx].species)} masuColors={s.team[cheerIdx].colors} alt="" draggable={false} className="mon" style={{ left: '70%', bottom: '30%', height: '36%' }}/> : <img className="mon" src={msxMonImg(s.team[cheerIdx].species)} alt="" style={{ left: '70%', bottom: '30%', height: '36%' }}/>)
-        : santa ? <img src={typeof msxSantaBody === 'function' ? msxSantaBody(s.aid, 'happy') : msxBody(s.aid, 'happy')} alt="" data-msx-ev-santa={typeof MSX_SANTA_ART_AIDS !== 'undefined' && MSX_SANTA_ART_AIDS.includes(s.aid) ? 'santa' : 'normal'} style={{ position: 'absolute', right: '-3%', bottom: '17%', height: '88%', width: '56%', objectFit: 'contain', objectPosition: 'right bottom' }}/>
+        : season ? <img src={msxBody(s.aid, 'happy')} alt="" data-msx-ev-season={season} data-msx-ev-wear={msxWearFor(s.aid) || 'normal'} style={{ position: 'absolute', right: '-3%', bottom: '17%', height: '88%', width: '56%', objectFit: 'contain', objectPosition: 'right bottom' }}/>
         : isStory || isUniq || (view && view.id === 'ev.self.anniv') ? <img src={msxBody(s.aid, 'happy')} alt="" style={{ position: 'absolute', right: '-3%', bottom: '17%', height: '88%', width: '56%', objectFit: 'contain', objectPosition: 'right bottom' }}/> : null}
       {isStory && !picked ? <div className="msx-ev-tc" aria-hidden="true" data-msx-ev-title><small>{msxAidName(s.aid)}のお話</small><b>{o.ep === 'special' ? '特別な1話' : `第${o.ep}話`}</b></div> : null}
       {view && view.id === 'ev.self.peakin' && !picked ? <div className="msx-peak-card msx-pop" data-msx-peak-start>🔥 ピークが始まった!</div> : null}
