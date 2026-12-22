@@ -43,6 +43,15 @@ const CHANGELOG = [
     ],
   },
   {
+    date: "2026-12-23 00:58", type:'update', group:'rhythm', title:'モンヒロビートで、助手がお祝いの声をかけてくれるようになりました', status:'new', helpId:'rhythm-score-rank',
+    items:[
+      'FULL COMBO・ALL EXCELLENT・ALL MARVELOUS で終えると、選んでいる助手の声が流れます。',
+      '助手8人それぞれに、称号ごとの声が2種類ずつあります。',
+      'マルチで助手を呼んでいるときは、呼んだ助手がお祝いしてくれます。',
+      '声の大きさは、モンヒロビートの設定の「BGM音量」に合わせて変わります。',
+    ],
+  },
+  {
     date: "2026-12-23 00:48", type:'content', group:'rhythm', status:'new',
     title:'新曲「Beyond the Falling Sky」を追加しました',
     image:'images/song-art/beyond-the-falling-sky.jpg?v=6e4c6cd9203c',
