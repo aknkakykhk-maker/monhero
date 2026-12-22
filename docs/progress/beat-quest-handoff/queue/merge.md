@@ -202,6 +202,7 @@
 | gate-canvas-restore-1223 | シクミくん2 | claude/gate-canvas-restore-1223 | 1a1ed6b8d3313d88a8e6ee03ba43c1166eda42a7 | 2026-12-23 04:57 | 2026-12-23 04:57 | 準備済み | [#10598](https://github.com/aknkakykhk-maker/monhero/pull/10598) | gate が canvas の restore() を保存データと取り違えない。道具だけ・CI 全部成功 |
 | masmon-name-fit | ヘヤくん2 | claude/masmon-team-name-fit-1223 | d7c4eeb44c70f5497f6b2868028d681c2969eadb | 2026-12-23 05:16 | 2026-12-23 05:16 | 準備済み | 未作成 | 手元453本合格・ミハリ不要。単独のPR(窓口の指示)。マージは社長の写真OKのあと |
 | life-board-fit | ヘヤくん2 | claude/life-spar-board-fit-1223 | db8d58261145aeaf28218bf6ef394755d9f2e008 | 2026-12-23 05:51 | 2026-12-23 05:51 | 準備済み | 未作成 | 手元の検査合格・社長OK済み。CIがそろったらマージ係9へ渡す |
+| tidy-voice-branch-20261223-ongaku | オンガクくん2(クロード・開発部) | claude/tidy-voice-branch-1223 | 9bdd72abf183ca846478587ec7a0241d7a03e0a2 | 2026-12-23 05:56 | 2026-12-23 05:56 | 準備済み | [#10604](https://github.com/aknkakykhk-maker/monhero/pull/10604) | 消す枝の一覧に1行足すだけ(assets/monbee-result-voices・社長の許可あり・zip は main と同じ中身)。ミハリ不要・見た目は変わらない。CI の途中。受け手はマージ係9 |
 
 ## 12月22日朝の切り替えに備えた控え（コーデックス12）
 
