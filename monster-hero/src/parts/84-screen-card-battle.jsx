@@ -2371,7 +2371,7 @@ const CardBattleBoard = ({ db, game, onFinish, onProgress = null, quickRun = nul
           return (
             <span data-card-head-turn data-card-head-turn-me={headMe ? '1' : undefined} data-card-pvp-clock={pvpLive && !sig ? (pvpClock.mine ? 'mine' : 'foe') : undefined} data-card-pvp-signal={sig ? '' : undefined}
               className={`mx-auto min-w-0 max-w-[440px] flex-1 truncate whitespace-nowrap rounded-full px-2 py-1 text-center ${sig ? 'text-[11px]' : tiny ? 'text-[12px]' : 'text-[13px]'} font-black leading-tight tabular-nums ${tone}`}>
-              {sig ? (pvpClock.offline ? '電波が途切れています。つなぎ直しています…' : `相手の電波が途切れています(あと${pvpClock.foeQuietSec}秒)`) : <>
+              {sig ? (pvpClock.offline ? '電波切れ・つなぎ直し中' : `相手が電波切れ(あと${pvpClock.foeQuietSec}秒)`) : <>
                 {!(headSt.phase === 'setup' && replay) && !(pvpLive && (tiny || headSt.active !== cardDeciderOf(headSt))) && <span className="mr-1 text-[11px] font-bold opacity-75">ターン{Math.max(1, headSt.turn)}</span>}
                 {autoGame && autoOn && !wide && <span aria-label="オートで戦っています" className="mr-0.5">🤖</span>}
                 {turnTxt}

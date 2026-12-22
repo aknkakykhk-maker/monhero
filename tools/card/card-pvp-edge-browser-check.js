@@ -4,7 +4,7 @@
 //   ② 172 助手でない相手との見返しは、その人の名前で出る(みゅあにならない)・登録デッキの試合は会場の見せ方が渡る
 //   ③ 171 リアルタイム杯の待ち画面に合言葉と招待を出さない・2分たったら登録デッキとの試合へ進むボタンが出る
 //   ④ 170 相手の投了のあと、確かめが終わる前に「部屋を出る」を押しても、ごほうびが入ってから出る
-//   ⑤ 169 電波が黙って切れた側には「つなぎ直しています」が出て、2台とも勝ちにはならない
+//   ⑤ 169 電波が黙って切れた側には「電波切れ・つなぎ直し中」が出て(幅390・320で切れない)、2台とも勝ちにはならない
 'use strict';
 const http = require('http'), path = require('path'), fs = require('fs');
 const { eventStorySeed } = require(path.resolve(__dirname, '..', 'boot/quiet-boot-seed'));
@@ -259,11 +259,15 @@ const pvpGo = async (page, sel) => { await page.locator(sel).first().click(); aw
     await A.locator('[data-card-pvp-result]').waitFor({ timeout: 30000 });
     const waitState = await A.evaluate(() => CARD_PVP.get().result.verify);
     await shot(A, '170-before');
+    // こちらの電波も切れたまま「部屋を出る」を押す: 閉じ込められない
+    await A.evaluate(() => { window.__fakeWsMute = true; }); const tLeave = Date.now();
     await A.locator('[data-card-pvp-leave]').click();
     const label = await A.locator('[data-card-pvp-leave]').innerText().catch(() => '');
     await shot(A, '170-wait');
     await A.locator('[data-card-pvp="idle"]').waitFor({ timeout: 40000 });
+    const leaveSec = Math.round((Date.now() - tLeave) / 1000); await A.evaluate(() => { window.__fakeWsMute = false; });
     const p1 = await pointOf(A);
+    check('④ 170 自分の電波が切れたままでも、30秒以内に部屋から出られる', leaveSec <= 30, `${leaveSec}秒`);
     check('④ 170 確かめの途中で「部屋を出る」を押すと、ごほうびが入ってから出る', waitState === 'wait' && /確かめたら出ます/.test(label) && p1 > p0, `確かめ ${waitState}・ボタン「${label}」・ビートP ${p0} → ${p1}`);
     // ⑤ 169
     await B.evaluate(() => { window.__fakeWsNoOpen = false; window.__mhCardPvpAuto = true; });
@@ -274,10 +278,18 @@ const pvpGo = async (page, sel) => { await page.locator(sel).first().click(); aw
     await A.waitForTimeout(3000);
     await A.evaluate(() => { window.__fakeWsMute = true; });
     const t0 = Date.now();
-    await A.waitForFunction(() => /つなぎ直しています/.test((document.querySelector('[data-card-pvp-signal]') || {}).innerText || ''), null, { timeout: 20000 }).catch(() => {});
+    await A.waitForFunction(() => /つなぎ直し中/.test((document.querySelector('[data-card-pvp-signal]') || {}).innerText || ''), null, { timeout: 20000 }).catch(() => {});
     const sig = [await A.locator('[data-card-pvp-signal]').innerText().catch(() => ''), await B.locator('[data-card-pvp-signal]').innerText().catch(() => '')];
-    check('⑤ 169 黙って切れた側に「つなぎ直しています」・相手の側に「相手の電波が途切れています」', /つなぎ直しています/.test(sig[0]) && /相手の電波/.test(sig[1]), J(sig) + Math.round((Date.now() - t0) / 1000) + '秒');
+    check('⑤ 169 黙って切れた側に「電波切れ・つなぎ直し中」・相手の側に「相手が電波切れ」', /つなぎ直し中/.test(sig[0]) && /相手が電波切れ/.test(sig[1]), J(sig) + Math.round((Date.now() - t0) / 1000) + '秒');
     await shot(A, '169-offline');
+    const cut = [];
+    for (const w of [390, 320]) for (const pg of [A, B]) {
+      await pg.setViewportSize({ width: w, height: w === 320 ? 568 : 844 }); await pg.waitForTimeout(500);
+      const r = await pg.evaluate(() => { const e = document.querySelector('[data-card-pvp-signal]'); return e ? { over: e.scrollWidth - e.clientWidth, lines: Math.round(e.getBoundingClientRect().height), text: e.innerText } : null; });
+      cut.push(`${w}:${r ? `${r.over}/${r.lines}px ${r.text}` : 'なし'}`); if (!r || r.over > 0) cut.bad = true;
+      await shot(pg, `169-${w}-${pg === A ? 'me' : 'foe'}`); await pg.setViewportSize({ width: 390, height: 844 });
+    }
+    check('⑤ 169 知らせの文が、幅390・320で切れない', !cut.bad, cut.join('・'));
     await B.locator('[data-card-pvp-result]').waitFor({ timeout: 135000 });
     check('⑤ 169 そのあいだ、切れた側は勝ちにならない', !(await A.locator('[data-card-pvp-result]').count()));
     await A.evaluate(() => { window.__fakeWsMute = false; });

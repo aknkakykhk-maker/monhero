@@ -1258,6 +1258,7 @@ const cardPvpPhrases = (text) => String(text).split(/(?<=、)/).map((x, i) => <s
 // 結果の確かめと、ごほうびの保存がまだ終わっていないか(このあいだに部屋を出たり次の試合へ移ると、ごほうびが入らない。2026-12-22 総点検170番)。
 //   確かめは15秒で切り上がる。保存が CARD_PVP_REWARD_WAIT_MS を超えて終わらないときは、待つのをやめる(出られなくならないように)
 const CARD_PVP_REWARD_WAIT_MS = 10000;
+const CARD_PVP_LEAVE_WAIT_MS = 30000; // 「部屋を出る」を押してから、これだけたてば、まだでも出る(何が起きても部屋に閉じ込めない)
 const cardPvpSettling = (r) => !!r && (!r.rewarded || (!!(r.got && r.got.pending) && Date.now() - (r.rewardAt || 0) < CARD_PVP_REWARD_WAIT_MS));
 // 無効試合の窓(2026-11-08 ソランド)。対戦の画面(84)と、結果を出したあとの部屋の画面の両方で同じものを出す。onExit … 「試合を終える」(入口へ・罰なし)
 const CardPvpVoidDialog = ({ onExit }) => (
@@ -1468,11 +1469,12 @@ const CardPvpLobby = ({ onCupFallback = null, meIcon = null, meFrame = null, dec
   useEffect(() => {
     if (!leaveWait) return undefined;
     if (room.phase !== 'over') { setLeaveWait(null); return undefined; }
-    const go = () => { if (cardPvpSettling(CARD_PVP.get().result)) return; setLeaveWait(null); leaveNow(leaveWait); };
+    const since = Date.now();
+    const go = () => { if (cardPvpSettling(CARD_PVP.get().result) && Date.now() - since < CARD_PVP_LEAVE_WAIT_MS) return; setLeaveWait(null); leaveNow(leaveWait); };
     go();
     const t = setInterval(go, 500);
     return () => clearInterval(t);
-  }, [leaveWait, settling, room.phase]);
+  }, [leaveWait, room.phase]);
   if (watch.phase !== 'idle' && room.phase === 'idle') return <CardPvpWatchScreen/>;
   // ---- 結果(助手と対戦の結果の画面と同じ形: 立ち絵・もらったビートP・クイック周回・いまのビートP) ----
   // ★立ち絵の横は、助手の台詞ではなく結果の文(マルチ対戦の結果の台詞は、まだ作っていない。台詞は社長が先に読む決まり)
@@ -1806,7 +1808,7 @@ const CardPvpStatus = ({ clock }) => (
 // 電波が途切れたときの知らせ。上の帯のすぐ下に1行で出し、場を少し下げる(重ねると、相手の帯や記録の文字を隠す。カゲあつくん)
 const CardPvpSignal = ({ clock }) => ((clock.offline || clock.foeQuietSec > 0) ? (
   <div data-card-pvp-signal className="shrink-0 border-y border-amber-300/40 bg-amber-500/15 px-2 py-1 text-center text-[12px] font-bold text-amber-100">
-    {clock.offline ? '電波が途切れています。つなぎ直しています…' : `相手の電波が途切れています(あと${clock.foeQuietSec}秒で相手の負け)`}
+    {clock.offline ? '電波切れ・つなぎ直し中' : `相手が電波切れ(あと${clock.foeQuietSec}秒)`}
   </div>
 ) : null);
 // 定型のチャット(上の帯の「投了」の横の 💬)。相手の言葉は、助手と対戦のひとことと同じ吹き出しに出る
