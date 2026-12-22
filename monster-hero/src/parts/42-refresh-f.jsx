@@ -328,7 +328,8 @@ ${R} [data-rhythm-result-orientation] button{width:54px!important;height:54px!im
 @keyframes rfbShiver{from{transform:rotate(-5deg)}to{transform:rotate(5deg)}}
 @keyframes rfbSink{0%{opacity:0}100%{opacity:1}}
 @keyframes rfbLitIn{0%{opacity:0}35%{opacity:1}100%{opacity:var(--lo,0)}}
-@keyframes rfbCut{0%{opacity:0;transform:scale(1.34);color:#fff;text-shadow:0 0 0 #fff,0 0 18px #ffe9a0,0 0 34px #ffb52e}26%{opacity:1;transform:scale(1);color:#fff;text-shadow:0 0 4px #fff,0 0 18px #ffe9a0,0 0 34px #ffb52e}100%{opacity:1}}
+@keyframes rfbCut{0%{opacity:0;transform:scale(1.34)}26%,100%{opacity:1;transform:scale(1)}}
+@keyframes rfbBurn{0%,34%{opacity:1}100%{opacity:0}}
 @keyframes rfbHit{0%{opacity:0;transform:scale(.7)}18%{opacity:1}100%{opacity:0;transform:scale(1.28)}}
 @keyframes rfbStamp{0%{opacity:0;transform:rotate(-12deg) scale(1.9)}55%{opacity:1;transform:rotate(-12deg) scale(.94)}100%{transform:rotate(-12deg)}}
 ${R}[data-rhythm-count-anim="1"] .rbt-disc{animation:rfbSlide .5s cubic-bezier(.2,.9,.3,1) backwards,rfbPress .34s var(--mh-count-stamp,2490ms) ease-out}
@@ -337,11 +338,15 @@ ${R}[data-rhythm-count-anim="1"] .rbt-spun{animation:rfbFlow var(--mh-count-stam
 ${R}[data-rhythm-count-anim="1"] .rbt-sheen{animation:rfbSheen var(--mh-count-stamp,2490ms) linear both,rfbShiver .17s ease-in-out infinite alternate}
 ${R}[data-rhythm-count-anim="1"] .rbt-disc::before{animation:rfbSink .3s calc(var(--mh-count-stamp,2490ms) - 220ms) ease-out backwards}
 ${R}[data-rhythm-count-anim="1"] .rbt-lit,${R}[data-rhythm-count-anim="1"] .rbt-rim,${R}[data-rhythm-count-anim="1"] .rbt-turn::before{animation:rfbLitIn .7s var(--mh-count-stamp,2490ms) ease-out both}
+/* 刻まれた時に白く焼ける光。ぼけた影の色を毎コマ変えると塗り直しになるので、光った字を1枚重ねて、濃さだけを変える */
+${R}[data-rhythm-count-anim="1"] [data-rhythm-result-rank][data-r]::before{content:attr(data-r);position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;text-shadow:0 0 4px #fff,0 0 18px #ffe9a0,0 0 34px #ffb52e;opacity:0;animation:rfbBurn .8s var(--mh-count-stamp,2490ms) cubic-bezier(.2,.9,.3,1) backwards}
 ${R}[data-rhythm-count-anim="1"] [data-rhythm-result-rank]::after{content:"";position:absolute;z-index:-1;left:50%;top:50%;width:4px;height:4px;margin:-2px;border-radius:1px;opacity:0;color:#e9b27c;background:currentColor;box-shadow:${RFB_CHIPS};animation:rfbChip .62s var(--mh-count-stamp,2490ms) cubic-bezier(.1,.7,.3,1) both}
 ${R} .rbt-disc:is([data-t=fc],[data-t=ae],[data-t=am]){--lo:1}
 ${R} .rbt-disc[data-t=ok]{--lit:#bfeaff}
 ${R}[data-rhythm-count-anim="1"] [data-rhythm-result-rank]{animation:rfbCut .8s var(--mh-count-stamp,2490ms) cubic-bezier(.2,.9,.3,1) backwards!important}
 ${R}[data-rhythm-count-anim="1"] .rbt-disc::after{content:"";position:absolute;z-index:4;inset:0;border-radius:50%;background:radial-gradient(circle at 65% 50%,#fffbe6 0,#ffe08aa6 22%,#ffb52e40 42%,#0000 62%);opacity:0;animation:rfbHit .55s var(--mh-count-stamp,2490ms) ease-out both}
+/* 毎コマ変わる「あと ○○」とゲージは別の1枚に。同じ板に描くと、石の板ごと塗り直しになる(測って 4.28 → 3.94 ミリ秒) */
+${rfbOf(`${R}[data-rhythm-count-anim="1"] `, ['[data-rhythm-best-diff]', '[data-rhythm-result-vs-best-gauge]'])}{will-change:transform}
 ${R}[data-rhythm-count-anim="1"] .rbt-stamp{animation:rfbStamp .4s var(--mh-count-ribbon,2750ms) cubic-bezier(.2,1.2,.4,1) backwards}
 @media(prefers-reduced-motion:reduce){${R} .rbt-disc,${R} .rbt-disc *,${R} .rbt-disc::before,${R} .rbt-disc::after,${R} .rbt-stamp{animation:none!important}}
 /* 小さい縦: 判定の行が最初から見える数を減らさないように、台と点の札を低くする */
