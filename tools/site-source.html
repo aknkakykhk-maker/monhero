@@ -1031,12 +1031,22 @@ var TITLE_THUMBS = {"xmas":"data:image/jpeg;base64,/9j/2wBDAAwMDAwNDA4PDw4TFRIVE
     [data-mh-screen]:has(> .mh-scroll) {
       display: grid;
       grid-template-columns: minmax(0, calc(36% + (var(--mh-sa-left, 0px) + var(--mh-sa-right, 0px)) * 0.36)) minmax(0, 1fr);
-      grid-template-rows: repeat(8, auto) 1fr;
+      grid-template-rows: repeat(8, max-content) 1fr; /* auto だと、左の列が画面より高いとき、中身を隠す札が押しつぶされる(2026-12-22) */
       column-gap: 14px;
       align-content: start;
     }
     [data-mh-screen]:has(> .mh-scroll) > * { min-width: 0; }
     [data-mh-screen]:has(> .mh-scroll) > .mh-scroll { grid-column: 2; grid-row: 1 / -1; min-height: 0; }
+    /* 左の列が画面より高いときは、画面全体を縦に送れるようにして、右の箱は画面の高さで止める(2026-12-22 総点検201)。
+       それまでは右の箱も左の列と一緒に伸び、下の「決定」が画面の外へ出て、送ることもできなかった(667×375 の編成・放牧) */
+    [data-mh-screen]:has(> .mh-scroll) { overflow-x: hidden; overflow-y: auto; }
+    [data-mh-screen]:has(> .mh-scroll) > .mh-scroll { position: sticky; top: 0; max-height: calc(var(--mh-vh) - 32px - var(--mh-sa-top, 0px) - var(--mh-sa-bottom, 0px)); }
+    /* 選ぶ窓(42-picker-sheet.jsx): 低い横画面では左に題・検索・閉じる、右に一覧(2026-12-22 総点検197。前は一覧が28〜42pxしか無かった) */
+    [data-picker-box] { display: grid; grid-template-columns: minmax(0, 38%) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto auto; max-width: 860px; height: 94%; }
+    [data-picker-head] { grid-column: 1; grid-row: 1; min-height: 0; overflow-y: auto; }
+    [data-picker-extra] { grid-column: 1; grid-row: 2; }
+    [data-picker-foot] { grid-column: 1; grid-row: 3; }
+    [data-picker-body] { grid-column: 2; grid-row: 1 / -1; min-height: 0; padding-top: 12px; }
     [data-mh-screen]:has(> .mh-scroll) > .mh-scroll[class*="overflow-y-auto"],
     [data-mh-screen]:has(> .mh-scroll) > .mh-scroll-pane > .mh-scroll[class*="overflow-y-auto"] {
       padding-bottom: 28px;
@@ -1070,12 +1080,19 @@ var TITLE_THUMBS = {"xmas":"data:image/jpeg;base64,/9j/2wBDAAwMDAwNDA4PDw4TFRIVE
   [data-mh-view-rotation="true"] [data-mh-screen]:has(> .mh-scroll) {
     display: grid;
     grid-template-columns: minmax(0, 36%) minmax(0, 1fr);
-    grid-template-rows: repeat(8, auto) 1fr;
+    grid-template-rows: repeat(8, max-content) 1fr; /* auto だと、左の列が画面より高いとき、中身を隠す札が押しつぶされる(2026-12-22) */
     column-gap: 14px;
     align-content: start;
   }
   [data-mh-view-rotation="true"] [data-mh-screen]:has(> .mh-scroll) > * { min-width: 0; }
   [data-mh-view-rotation="true"] [data-mh-screen]:has(> .mh-scroll) > .mh-scroll { grid-column: 2; grid-row: 1 / -1; min-height: 0; }
+  [data-mh-view-rotation="true"] [data-mh-screen]:has(> .mh-scroll) { overflow: auto; }
+  [data-mh-view-rotation="true"] [data-mh-screen]:has(> .mh-scroll) > .mh-scroll { position: sticky; top: 0; max-height: calc(var(--mh-vh) - 32px - var(--mh-sa-top, 0px) - var(--mh-sa-bottom, 0px)); }
+  [data-mh-view-rotation="true"] [data-picker-box] { display: grid; grid-template-columns: minmax(0, 38%) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto auto; max-width: 860px; height: 94%; }
+  [data-mh-view-rotation="true"] [data-picker-head] { grid-column: 1; grid-row: 1; min-height: 0; overflow-y: auto; }
+  [data-mh-view-rotation="true"] [data-picker-extra] { grid-column: 1; grid-row: 2; }
+  [data-mh-view-rotation="true"] [data-picker-foot] { grid-column: 1; grid-row: 3; }
+  [data-mh-view-rotation="true"] [data-picker-body] { grid-column: 2; grid-row: 1 / -1; min-height: 0; padding-top: 12px; }
   [data-mh-view-rotation="true"] [data-mh-screen]:has(> .mh-scroll) > .mh-scroll[class*="overflow-y-auto"],
   [data-mh-view-rotation="true"] [data-mh-screen]:has(> .mh-scroll) > .mh-scroll-pane > .mh-scroll[class*="overflow-y-auto"] {
     padding-bottom: 28px;
@@ -1099,6 +1116,13 @@ var TITLE_THUMBS = {"xmas":"data:image/jpeg;base64,/9j/2wBDAAwMDAwNDA4PDw4TFRIVE
     overflow-y: auto;
   }
   [data-mh-view-rotation="true"] [data-rhythm-song-list] { min-height: 0; }
+  /* 回しているあいだ、「横は隠す(overflow-x:hidden)・縦は送る(overflow-y:auto)」の箱は、指で縦に送れない(2026-12-22)。
+     ブラウザが「横へは送れない箱」を端末の向きのまま見るので、回した箱では縦の送りまで止まる。横も送れる形にすると、縦に送れる。
+     同じ形の箱を足したら、ここへ並べる(検査: tools/mode/rhythm-rotated-screens-check.js)。
+     モード選びの箱は 77 の画面の中で同じ直しをしている。マルチの結果の欄は、横では送らない作り(吹き出しが上で切れるため)なので外す */
+  [data-mh-view-rotation="true"] :is(.overflow-y-auto.overflow-x-hidden:not([data-rhythm-multi-result-body]), [data-rhythm-ranking-scroll], .mhdg-body, .bqv-scroll) { overflow-x: auto !important; }
+  /* 横に送る列(縦は隠す)も同じ理由で送れない。touch-action も端末の向きで見られるので、両方の向きを許す */
+  [data-mh-view-rotation="true"] :is([data-rhythm-multi-chat-quick], [data-rhythm-song-art-pager]) { overflow-y: auto !important; touch-action: pan-x pan-y !important; }
   /* クイック∞周回の進捗の帯。縦持ちはヘッダーの下、横持ちはヘッダーの空きへ入れる
      (2026-09-07・ユーザー提案「横画面の場合、上側タブに空きがあるからその辺を利用できないか」)。
      ★Tailwind の landscape: に頼らず素のCSSで出し分ける。CDNが届かない状況でも
