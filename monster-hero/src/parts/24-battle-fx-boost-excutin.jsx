@@ -14,14 +14,14 @@ const battleFxBoostExArt = (id, src, colors) => {
 };
 const battleFxBoostExDrop = () => battleFxBoostExArts.clear();
 // 戦いに出ている子の分だけ、カットインの立ち絵と音を先に用意する(使った瞬間に遅れないように)
-const battleFxBoostExPreload = (mons) => { (mons || []).forEach((m) => { if (m && m.imgUrl && battleFxBoostExShow(m.id, '')) battleFxBoostExArt(m.id, m.imgUrl, m.colors); }); if (typeof Audio_ === 'undefined' || !Audio_.preloadSE) return; const L = new Set(); (mons || []).forEach((m) => { const k = m && battleFxBoostExShow(m.id, ''); if (k) BATTLE_FX_BOOST_EX.X[k].se.forEach(([, src]) => L.add(src)); }); L.forEach((src) => Audio_.preloadSE(src)); };
+const battleFxBoostExPreload = (mons) => { (mons || []).forEach((m) => { if (m && m.imgUrl && battleFxBoostExShow(m.id, '')) battleFxBoostExArt(m.id, m.imgUrl, m.colors); }); if (typeof Audio_ === 'undefined' || !Audio_.preloadSE) return; const L = new Set(); (mons || []).forEach((m) => { if (m && battleFxBoostExShow(m.id, '')) BATTLE_FX_BOOST_SOUNDS.list('EX', m.id).forEach(([, src]) => L.add(src)); }); L.forEach((src) => Audio_.preloadSE(src)); };
 const BattleFxBoostExCutin = ({ cutin, theme, onFail }) => {
   const cvRef = React.useRef(null), noteRef = React.useRef(null);
   React.useEffect(() => {
     const cv = cvRef.current, show = battleFxBoostExShow(cutin.monId, cutin.effect); let film = null, raf = 0, dead = false, last = -1e9; const timers = [], born = cutin.key; // key = 使った時刻
     const fail = () => { if (!dead) { dead = true; timers.forEach(clearTimeout); try { Audio_.se.special(); } catch (e) {} onFail(); } };
     const wide = window.innerWidth > window.innerHeight, card = document.querySelector(`[data-boost-ally="${cutin.slotIndex}"]`), c = card && card.getBoundingClientRect();
-    BATTLE_FX_BOOST_EX.X[show].se.forEach(([t, src, g]) => timers.push(setTimeout(() => { try { Audio_.playSeFile(src, { db: 20 * Math.log10(g) }); } catch (e) {} }, Math.max(0, born + t - Date.now()))));
+    BATTLE_FX_BOOST_SOUNDS.list('EX', cutin.effect === 'kogare' ? `${cutin.monId}Support` : cutin.monId).forEach(([t, src, g]) => timers.push(setTimeout(() => { try { Audio_.playSeFileAt(src, { db: 20 * Math.log10(g) }); } catch (e) {} }, Math.max(0, born + t - Date.now()))));
     // 立ち絵の用意が間に合わない時は、待たずに今までのカットインを出す
     Promise.race([battleFxBoostExArt(cutin.monId, cutin.imgUrl, cutin.colors).wait, new Promise((q) => timers.push(setTimeout(() => q(null), 150)))]).then((b) => (b ? window.createImageBitmap(b) : null)).then((img) => {
       if (dead) { if (img) img.close(); return; } if (!img) { fail(); return; }

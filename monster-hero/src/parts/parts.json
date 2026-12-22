@@ -136,8 +136,12 @@
       "role": "強化した必殺技の映像を戦いの画面に重ねて流す部品(音・とばす・手放す。流せない時は今までの動画)"
     },
     {
+      "file": "24-battle-fx-boost-sounds.jsx",
+      "role": "EXスキルのカットインとボスの必殺技の映像の音の表(見本の fx-sounds.js から自動で取り込む)"
+    },
+    {
       "file": "24-battle-fx-boost-excut.jsx",
-      "role": "EXスキルのカットイン32個の見せ場と描く部品(見本から自動で取り込む: tools/battle/battle-fx-boost-excut-sync.js)"
+      "role": "EXスキルのカットイン32個とボス13体の必殺技の映像の、見せ場と描く部品(見本から自動で取り込む: tools/battle/battle-fx-boost-excut-sync.js)"
     },
     {
       "file": "24-battle-fx-boost-excutin.jsx",

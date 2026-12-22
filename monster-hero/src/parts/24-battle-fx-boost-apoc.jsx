@@ -1,5 +1,22 @@
 // ★手で直さない(見本から取り込む: node tools/battle/battle-fx-boost-movie-sync.js <見本のフォルダ>)。直すのは見本の側(バトル部 エンシュツくん)
 //   台帳 r1222-007。社長 2026-12-22「この形で入れる」。流す側は 24-battle-fx-boost-movie.jsx
+const BATTLE_FX_BOOST_APOC_PICS = Object.freeze({
+  '009.webp': 'images/fx/battle/apoc/009.webp?v=454630d48925',
+  '024.webp': 'images/fx/battle/apoc/024.webp?v=454630d48925',
+  '038.webp': 'images/fx/battle/apoc/038.webp?v=454630d48925',
+  '045.webp': 'images/fx/battle/apoc/045.webp?v=454630d48925',
+  '059.webp': 'images/fx/battle/apoc/059.webp?v=454630d48925',
+  '071.webp': 'images/fx/battle/apoc/071.webp?v=454630d48925',
+  '096.webp': 'images/fx/battle/apoc/096.webp?v=454630d48925',
+  '100.webp': 'images/fx/battle/apoc/100.webp?v=454630d48925',
+  '104.webp': 'images/fx/battle/apoc/104.webp?v=454630d48925',
+  '108.webp': 'images/fx/battle/apoc/108.webp?v=454630d48925',
+  '123.webp': 'images/fx/battle/apoc/123.webp?v=454630d48925',
+  '134.webp': 'images/fx/battle/apoc/134.webp?v=454630d48925',
+  '190.webp': 'images/fx/battle/apoc/190.webp?v=454630d48925',
+  'depth.png': 'images/fx/battle/apoc/depth.png?v=454630d48925',
+  'rocks.webp': 'images/fx/battle/apoc/rocks.webp?v=454630d48925',
+});
 // 覚醒ムーの必殺技「アポカリプス」の映像(見本)。いまの動画(静止画33枚を並べた物)の絵 11枚だけを使い、奥行き・光・黒い炎・題字・割れる画面をプログラムで付ける
 //   FXApoc.load(元の場所) → new FXApoc(canvas, 幅, 高さ, {細かさ, calm, short, title, name})。draw(ms) は時刻だけで絵が決まる(乱数・時計なし)
 //   時刻は、新しい音(apoc/se-apocalypse.mp3)の頭からのミリ秒。押してとばす時は T.skip へ飛ばす(すぐ割れて当たる)
@@ -46,7 +63,7 @@ gl_FragColor=vec4(min(C,1.)*A,A);}`;
   const VP = 'attribute vec2 p;attribute vec4 q;attribute vec4 k;varying vec2 u;varying vec4 K;uniform float asp;void main(){K=k;vec2 c=(p-.5)*q.zw;u=p;gl_Position=vec4(0.);float a=k.x;c=vec2(c.x*cos(a)-c.y*sin(a),c.x*sin(a)+c.y*cos(a));gl_Position=vec4((q.x+c.x/asp)*2.-1.,1.-(q.y+c.y)*2.,0.,1.);}';
   const FP = 'precision mediump float;varying vec2 u;varying vec4 K;uniform sampler2D rk;void main(){if(K.y>.5){vec4 c=texture2D(rk,vec2(u.x/3.,u.y));gl_FragColor=vec4(c.rgb*c.a*K.w,c.a*K.z);}else{vec2 d=abs(u-.5)*2.;float v=max(0.,1.-d.x)*max(0.,1.-d.y);v*=v;gl_FragColor=vec4(mix(vec3(.72,.22,1.),vec3(1.,.88,1.),v)*v*K.z,0.);}}';
   const rnd = (n) => () => { n = (n * 1664525 + 1013904223) >>> 0; return n / 4294967296; };
-  const img = async (u) => { const i = new Image(); i.src = `${u}?v=454630d48925`; await i.decode(); return i; };
+  const img = async (u) => { const i = new Image(); i.src = BATTLE_FX_BOOST_APOC_PICS[u] || u; await i.decode(); return i; };
   let RES = null;
   class FXApoc {
     static async load(base) { if (RES) return RES; const [dm, rk, ...im] = await Promise.all([img(`${base}depth.png`), img(`${base}rocks.webp`), ...IDS.map((n) => img(`${base}${String(n).padStart(3, '0')}.webp`))]); RES = { dm, rk, im }; return RES; }

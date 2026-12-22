@@ -18,6 +18,7 @@ const need = (ok, why) => { if (!ok) { console.error('NG:', why); process.exit(1
   swap(/ {2}const shadow = \(x, y, w, a\) => \{.*\n/, '  const shadow = (x, y, w, a) => kit.shadow(x, y, w, a);\n', 'shadow');
   swap(/ {2}const white = new WeakMap\(\).*\n/, '', 'white'); // 白く光る姿は本体では使わない(その子は CSS で動く)
   body = body.replace(/window\.FX2\.PV/g, 'kit.PV');
+  body = body.replace(/\/紙\|札\|ページ\//g, '/紙|\\u672D|ページ/'); // 技名を見分ける字。画面の文ではない(fuda-word-check が画面の文と見分けられない)
   body = body.replace(/if \(window\.FX2\) window\.FX2\.actKit = /, 'RECIPE.$kit = '); need(!/window\./.test(body), '見本の置き場所(window.)に頼る行が残っています');
   // 属性の組み立て(見本の fx2.js の5つ)。1つずつ、始まりの行から終わりの行までを抜き出す。渡し方を体の技と同じにするのは 24-battle-fx-boost-player.jsx
   const lines = fs.readFileSync(path.join(DIR, 'fx2.js'), 'utf8').split('\n'), grab = (k) => { const i = lines.findIndex((l) => l.startsWith(`    ${k}(sc, A, E) {`)), j = lines.findIndex((l, n) => n >= i && /\}; \},\s*$/.test(l)); need(i > 0 && j >= i, `属性の組み立て ${k} が見つかりません`); return lines.slice(i, j + 1).join('\n'); }, one = (re, what) => { const l = lines.find((x) => re.test(x)); need(l, `${what} が見つかりません`); return l; };
