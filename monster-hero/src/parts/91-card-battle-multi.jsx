@@ -419,7 +419,7 @@ const cardChatContact = (text) => {
   try { t = t.normalize('NFKC'); } catch (_) { /* 古い端末はそのまま */ }
   t = cardChatHira(t).toLowerCase();
   const flat = t.replace(/[\s\-ー_.。・,、:：/／]/g, '');
-  if (/https?|www|\.(com|net|org|jp|io|me|ly|co|app|gg|tv)\b|どっとこむ|どっとじぇーぴー/.test(t) || /(com|net|org)$/.test(flat) && /\./.test(t)) return true;
+  if (/https?|www\.[a-z0-9]|\.(com|net|org|jp|io|me|ly|co|app|gg|tv)\b|どっとこむ|どっとじぇーぴー/.test(t) || /(com|net|org)$/.test(flat) && /\./.test(t)) return true;
   if (/[a-z0-9._%+-]+@[a-z0-9-]+/.test(t) || /あっとまーく/.test(t)) return true;
   if (/\d{7,}/.test(flat) || /[0-9０-９〇一二三四五六七八九零]{7,}/.test(flat)) return true;
   if (/(line|らいん|いんすた|insta|twitter|ついったー|tiktok|てぃっくとっく|discord|でぃすこ|youtube|ゆーちゅーぶ|id|あいでぃー)[:：=＝\s]*@?[a-z0-9_.]{3,}/.test(t)) return true;

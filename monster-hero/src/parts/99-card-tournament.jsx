@@ -21,17 +21,19 @@ const cardTourNormalizeClaimed = (v) => {
 };
 
 let _cardTourUnavailable = false;
-const cardTourRpc = async (fn, body) => {
-  if (_cardTourUnavailable) return null;
+// 読めたかどうかも返す { ok, value }。ok:false … 通信できなかった / off:true … まだ用意されていない(value はどちらも null)
+const cardTourRpcState = async (fn, body) => {
+  if (_cardTourUnavailable) return { ok: false, off: true, value: null };
   const controller = typeof AbortController === 'function' ? new AbortController() : null;
   const timer = setTimeout(() => { if (controller) controller.abort(); }, 8000);
   try {
     const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${fn}`, { method: 'POST', headers: SB_HEADERS, signal: controller ? controller.signal : undefined, body: JSON.stringify(body) });
     const text = await res.text();
-    if (!res.ok) { if (_isMissingTableError(res.status, text) || res.status === 404) _cardTourUnavailable = true; return null; }
-    try { return JSON.parse(text); } catch (_) { return text; }
-  } catch (_) { return null; } finally { clearTimeout(timer); }
+    if (!res.ok) { if (_isMissingTableError(res.status, text) || res.status === 404) _cardTourUnavailable = true; return { ok: false, off: _cardTourUnavailable, value: null }; }
+    try { return { ok: true, value: JSON.parse(text) }; } catch (_) { return { ok: true, value: text }; }
+  } catch (_) { return { ok: false, value: null }; } finally { clearTimeout(timer); }
 };
+const cardTourRpc = async (fn, body) => (await cardTourRpcState(fn, body)).value;
 
 // ---- 日付(日本時間) ----
 const cardTourJstDay = (ms) => new Date(ms + 9 * 3600000).toISOString().slice(0, 10);

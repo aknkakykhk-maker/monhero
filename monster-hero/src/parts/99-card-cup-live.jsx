@@ -33,6 +33,7 @@ const CardCupLivePanel = ({ v, now, selfId, onChanged, onPlay = null }) => {
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState('');
   const startTried = useRef(false);
+  const [startRetry, setStartRetry] = useState(0);
   const call = async (fn, extra = {}) => {
     const key = await cardShareOwnerKey(false);
     if (!key || !selfId) return 'none';
@@ -49,17 +50,25 @@ const CardCupLivePanel = ({ v, now, selfId, onChanged, onPlay = null }) => {
   };
   const live = c.status === 'entry' || c.status === 'running';
   // 開いているあいだ読み直す(始まる15分前から)
+  //   早めに開いて待っている人のために、その時刻に描き直す(前は開いた時に1度だけ見て、時刻が来ても始まらなかった・2026-12-22)
+  const pollFrom = c.startAt - CARD_CUP_LIVE_CHECKIN_MS - 5 * 60000;
+  const pollOn = live && now >= pollFrom;
+  const [, setWake] = useState(0);
   useEffect(() => {
-    if (!live || now < c.startAt - CARD_CUP_LIVE_CHECKIN_MS - 5 * 60000) return undefined;
+    if (!live) return undefined;
+    if (!pollOn) { const w = setTimeout(() => { setWake((x) => x + 1); void onChanged(); }, Math.min(2147483000, Math.max(0, pollFrom - Date.now()) + 200)); return () => clearTimeout(w); }
     const t = setInterval(() => { void onChanged(); }, CARD_CUP_LIVE_POLL_MS);
     return () => clearInterval(t);
-  }, [live, c.id]);
+  }, [live, c.id, pollOn]);
   // 始まる時刻を過ぎたら、だれかの端末が始める(何度呼ばれても同じ)
   useEffect(() => {
     if (c.status !== 'entry' || !v.me || now < c.startAt || startTried.current) return;
     startTried.current = true;
-    void call('card_cup_live_start').then(() => onChanged());
-  }, [c.status, v.me, now >= c.startAt]);
+    let alive = true; let again = null;
+    // 通信できなかった時だけ、少し待ってもう1度送る(前は1回の失敗で止まったままだった・2026-12-22)
+    void call('card_cup_live_start').then((r) => { if (r === null && alive) again = setTimeout(() => { startTried.current = false; setStartRetry((x) => x + 1); }, CARD_CUP_LIVE_POLL_MS); return onChanged(); });
+    return () => { alive = false; if (again) { clearTimeout(again); startTried.current = false; } };
+  }, [c.status, v.me, now >= c.startAt, startRetry]);
   // 2人とも来ていない試合・食い違った試合を、来ている自分の端末で回して決める(同じ試合はこの画面で1回だけ試す)
   const autoTried = useRef(new Set());
   useEffect(() => {
