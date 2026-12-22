@@ -668,6 +668,7 @@ function BreederMarketScreen({
       </div></>}
 
       {sheet&&<MarketPurchaseSheet
+        buttonSe={typeof rewardFxOn==='function'&&rewardFxOn()&&!sheet.rebirth?'tap':undefined /* 買えた音(se-rw-buy)がすぐ続くので、押した音は軽いほうにする */}
         item={sheet.item}
         balance={balanceOf(marketCurrencyOf(sheet.item))}
         stackable={!!sheet.stackable}
