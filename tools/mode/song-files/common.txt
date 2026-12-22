@@ -18949,9 +18949,10 @@ const rhythmBuildCanvasRenderer=()=>{
   // 道の形: 判定線での左右(0〜1)と高さ(0 地上・1 空中)→ 線の左右と、道の奥の左右。使い回す入れ物を返す
   const lightRoad={nl:0,nr:0,ny:0,fl:0,fr:0,fy:0};
   const roadAt=(left,right,high)=>{const pts=skyFarColumn(left,right,12,high);if(!pts)return null;const a=pts[0],b=pts[pts.length-1],o=lightRoad;o.nl=a.l;o.nr=a.r;o.ny=a.y;o.fl=b.l;o.fr=b.r;o.fy=b.y;return o;};
-  const lightOptions={still:false,full:true};
+  const lightOptions={still:false,full:true};let lightReady=false;
+  // 大きさと道の形は、1コマに1回だけ計算する(begin で印を外す)
   const lightFrame=()=>{
-    const line=RHYTHM_JUDGMENT_LINE_Y.ratio;ctx.setTransform(dpr,0,0,dpr,0,0);light.pen.scale=dpr;lightOptions.full=hitLevel!=='LOW';
+    if(lightReady)return;lightReady=true;const line=RHYTHM_JUDGMENT_LINE_Y.ratio;ctx.setTransform(dpr,0,0,dpr,0,0);light.pen.scale=dpr;lightOptions.full=hitLevel!=='LOW';
     light.look.size(cssW,cssH,line*cssH,cssH*RHYTHM_SKY_LIFT.ratio,(rhythmProjectBoundary(RHYTHM_LANE_COUNT,line)-rhythmProjectBoundary(0,line))*cssW/RHYTHM_LANE_COUNT,hitScale,eclipseProjection?.depth||0,roadAt,lightOptions);
   };
   // 叩いたときの光の粒を焼いた丸で描くか(rhythmHitSparkActive)。毎コマ保存キーを読まないよう、描き込み先を付け替えるとき(attach)に1回だけ読む
@@ -20001,7 +20002,7 @@ const rhythmBuildCanvasRenderer=()=>{
           const t=options.visualTime;
           if(lastVisual!==null&&(t<lastVisual-120||t>lastVisual+500)){
             // 鑑賞の頭出しや観戦の位置変更で、前の場面の発光を持ち込まない。
-            trails.length=0;hitSlots.fill(null);tickSlots.fill(null);edgeRuns.length=0;
+            trails.length=0;hitSlots.fill(null);tickSlots.fill(null);edgeRuns.length=0;if(light)light.look.clear();
           }
           lastVisual=t;
         }
@@ -20016,7 +20017,7 @@ const rhythmBuildCanvasRenderer=()=>{
         canvas.style.width=`${cssW}px`;canvas.style.height=`${cssH}px`;
         blank=true;
       }
-      ctx.setTransform(dpr,0,0,dpr,0,0);
+      ctx.setTransform(dpr,0,0,dpr,0,0);lightReady=false;
       pendingClear=true;groundTop=Infinity;frameGround.length=0;trackGround=!eclipse&&options.hasSky!==false;
       if(eclipse&&ctx.prepareSkyCover)ctx.prepareSkyCover(options.hasSky===true);
       frameNow=Number(options.nowMs)||0;effect=options.effect||'FULL';motion=options.motion===true&&options.effect!=='MINIMAL'&&!options.lightweight;lightweight=!!options.lightweight;motionFlick=options.motionFlick!==undefined?options.motionFlick===true:motion;motionSlide=options.motionSlide!==undefined?options.motionSlide===true:motion;glowLevel=options.glowLevel||((effect==='MINIMAL'||lightweight)?'WEAK':'NORMAL');hitLevel=options.hitLevel||effect;hitLight=options.hitLight!==undefined?!!options.hitLight:lightweight;hitScale=Number(options.hitScale)>0?Number(options.hitScale):1;holdTrace=options.holdTrace===true;sizeScale=Number(options.sizeScale)||1;drawn=0;faces.length=0;

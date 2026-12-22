@@ -59,7 +59,8 @@ const rhythmCreateSceneLight=pen=>{
       if(still){for(const side of [-1,1])along(0,side,.1,1,3,8,.12*g,.7*g);return;}
       const b=pulse(s),run=s.since<420?out(clamp(s.since/420)):1;// 入る時は、縁の光が奥から手前へ走る
       for(const side of [-1,1]){
-        glowOut(side,.3,Math.max(.31,run),4,22+16*b,.22*g,(.6+.4*b)*g);along(0,side,.14,Math.max(.15,run),3.2,8+5.5*b,.16*g,(.72+.28*b)*g);
+        const w1=22+16*b,h1=8+5.5*b,ga=(.6+.4*b)*g,la=(.72+.28*b)*g;glowOut(side,.3,Math.max(.31,run),4,w1,.22*g,ga);along(0,side,.14,Math.max(.15,run),3.2,h1,.16*g,la);
+        if(run<.97){glowOut(side,run,Math.min(1,run+.1),w1,w1*.7,ga,0);along(0,side,run,Math.min(1,run+.1),h1,h1*.5,la,0);}// 走る光の先は、薄く消す
         for(let i=0;i<2;i++){const p=((s.beat%2+s.at)/2+i/2)%1;along(0,side,Math.max(0,p-.15),p,3,13,0,Math.sin(Math.PI*Math.min(1,p*1.08))*g);}
       }
       // 道の外を、光の粒がのぼり続ける。3つに1つは金で、またたく
@@ -82,10 +83,11 @@ const RHYTHM_FINALE_MS=Object.freeze({am:2600,ae:2200,fc:2000,clear:1350,fail:16
 const RHYTHM_FINALE_TITLES=Object.freeze({fc:'FULL COMBO!',ae:'ALL EXCELLENT!!',am:'ALL MARVELOUS!!',clear:'CLEAR',fail:'FAILED'});
 const rhythmFinaleTierOf=result=>!result?'clear':result.cleared===false?'fail':rhythmCelebrateTierOf(result)||'clear';
 // 題の字。フルコンボ以上は今の字のまま、ふつうのクリアは白・失敗は灰色で落ちてくる
+// 動きを減らす設定の端末でも、お祝いの題は前からの決まりどおり止めない。止めるのは、新しく足した光(drawFinale の still)と、失敗の題が落ちる動きだけ
 const RHYTHM_FINALE_CSS=`[data-rhythm-finale][data-tier="clear"] [data-rhythm-celebrate-slam]{font-size:min(52px,13cqw);letter-spacing:.06em;background:linear-gradient(180deg,#fff 0%,#eaf1ff 52%,#b9ccff 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 8px rgba(2,6,23,.9)) drop-shadow(0 0 20px rgba(150,180,255,.6))}
 [data-rhythm-finale][data-tier="fail"] [data-rhythm-celebrate-slam]{font-size:min(48px,12cqw);letter-spacing:.08em;background:linear-gradient(180deg,#cfd5e6 0%,#8b94b2 55%,#59627f 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 8px rgba(2,6,23,.95));animation:mhRhythmFinaleDrop .7s cubic-bezier(.3,1.2,.5,1) .12s both}
 @keyframes mhRhythmFinaleDrop{0%{transform:translateY(-34px) rotate(-3deg);opacity:0}45%{opacity:1}70%{transform:translateY(6px) rotate(2deg)}100%{transform:translateY(0) rotate(1deg);opacity:1}}
-@media (prefers-reduced-motion:reduce){[data-rhythm-finale] *{animation:none!important}}`;
+@media (prefers-reduced-motion:reduce){[data-rhythm-finale][data-tier="fail"] [data-rhythm-celebrate-slam]{animation:none}}`;
 // 結果の円盤石が止まる場所(中心と半径・画面の左上から。42-refresh-f.jsx の .rfb-disc を測った値から、間の大きさは比で出す)
 // その画面がまだ公開前のとき・toDisc が false(マルチ・レイド・ダンジョン = 結果の形が違う)のときは、集める先が無いので、その場で少し広がって消える
 const rhythmFinaleGoal=(W,H,toDisc)=>{if(toDisc===false||typeof document==='undefined'||!document.documentElement.hasAttribute('data-mh-refresh'))return {x:W/2,y:H*(W>H?.46:.42),r:Math.min(W,H)*.43};
