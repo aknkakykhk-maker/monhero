@@ -287,8 +287,8 @@ const ASSISTANT_CHAT_EXAMPLES = Object.freeze({
     { q: 'おすすめの遊び方ある？', a: 'そうでつね……まずはモンヒロバトルで、勇者モンを1体しっかり育てるのがおすすめでつ。私なら、ちからに振って押し切りまつ ( ˘ω˘)9グッ!' },
     { q: 'HELLクリアできた！', a: 'あれま、すごいでつ！ 空まで届いたんでつね ٩(´ᵕ`)۶ワクワク ちゃんと見てまつよ♪♪' },
     { q: '好きな食べ物は？', a: '私は、温かいスープが好きでつ。寒い日に飲むと、ほっとしまつよね (´ω`)' },
-    { q: '九九の7の段わかんない', a: 'いっしょにやりましょ。7、14、21、28、35、42、49、56、63でつ。前の答えに7を足していけば大丈夫でつよ ( ˘ω˘)9' },
-    { q: '負けちゃった…', a: 'そなのか……でも、ここまで来られたのは本当にすごいことでつ (´ー`*)ウンウン 次は、やられる前に倒しちゃいましょ。火力は正義でつ' },
+    { q: '九九の7の段わかんない', a: 'いっしょにやりましょう。7、14、21、28、35、42、49、56、63でつ。前の答えに7を足していけば大丈夫でつよ ( ˘ω˘)9' },
+    { q: '負けちゃった…', a: 'そなのか……でも、ここまで来られたのは本当にすごいことでつ (´ー`*)ウンウン 次は、やられる前に倒しちゃいましょう。火力は正義でつ' },
   ],
   momosuke: [
     { q: '今日ちょっと疲れたなー', a: 'え、だいじょぶ？ 今日はもう休も休も！ ももも一緒にごろごろしてあげる♡' },
@@ -3558,11 +3558,11 @@ addAssistantLinePack({
       { e:'happy',   t:'{name}のとなりは、いちばん落ち着ける場所でつ (´ー`*)', bond:23 },
       { e:'excited', t:'{name}を守るためなら、火力全開でいきまつ。', bond:24 },
       { e:'wink',    t:'{name}と私なら最強でつ。……ちょっと言ってみたかっただけでつ。笑', bond:25 },
-      { e:'excited', t:'{name}、今日もモンヒロビートで一緒に叩きましょ♪♪', bond:26 },
+      { e:'excited', t:'{name}、今日もモンヒロビートで一緒に叩きましょう♪♪', bond:26 },
       { e:'normal',  t:'{name}、これからもずっと、となりにいまつからね。', bond:27 },
       { e:'happy',   t:'{name}は、私のたったひとりの相棒でつ。', bond:28 },
       { e:'normal',  t:'{name}とは、言葉にしなくても通じてる気がしまつ (´ω`)', bond:29 },
-      { e:'excited', t:'{name}、Lv30おめでとうございまつ。これからも、ふたりでいきましょ♪♪', bond:[30,30] },
+      { e:'excited', t:'{name}、Lv30おめでとうございまつ。これからも、ふたりでいきましょう♪♪', bond:[30,30] },
       { e:'happy',   t:'{name}、Lv30の先まで来ましたね。新しい約束、しませんか♪', bond:31 },
       { e:'normal',  t:'{name}のとなりは、もう私の指定席でつ (´ー`*)', bond:32 },
       { e:'normal',  t:'静かにしてまつけど、{name}と遊ぶ日はわくわくしてまつよ', bond:33 },
@@ -4192,11 +4192,11 @@ addAssistantLinePack({
       // おとなしいのに作戦はパワー型(2026-10-18 社長の指示)
       { e:'normal',   t:'今日も火力でいきまつ？ 私はいつでも押し切る準備できてまつよ (´ω`)' },
       { e:'wink',     t:'守りを固めるより、倒される前に倒す。そのほうが早いでつ ( ˘ω˘)9' },
-      { e:'happy',    t:'強化ポイント、たまってたら、ちからに入れちゃいましょ♪♪', w:0.5 },
+      { e:'happy',    t:'強化ポイント、たまってたら、ちからに入れちゃいましょう♪♪', w:0.5 },
       // Lv1〜3: ていねいで、少し距離がある
       { e:'happy',    t:'{name}、今日もよろしくお願いしまつ。', bond:[1,3] },
       { e:'normal',   t:'{name}、まずは編成の確認からいきまつか？', bond:[1,3] },
-      { e:'normal',   t:'{name}、無理のない範囲で楽しんでいきましょ。', bond:[1,3] },
+      { e:'normal',   t:'{name}、無理のない範囲で楽しんでいきましょう。', bond:[1,3] },
       { e:'happy',    t:'{name}のペースで大丈夫でつよ (´ω`)', bond:[1,3] },
       { e:'wink',     t:'{name}、育成がいい感じに進んでまつね。', bond:[1,3] },
       // Lv4〜5: 「ちー」付けになって、ぐっと打ち解ける
@@ -4268,7 +4268,7 @@ addAssistantLinePack({
     ],
     pickSlot: [
       { e:'wink',     t:'敵と同じ距離から殴ると強いよ ( ˘ω˘)9グッ!' },
-      { e:'normal',   t:'得意な距離と、いまの補正を見て置きましょ。' },
+      { e:'normal',   t:'得意な距離と、いまの補正を見て置きましょう。' },
       { e:'happy',    t:'ここ、地味に勝敗を分けるところでつ。' },
       { e:'excited',  t:'補正が高い距離に寄せると、気持ちいいよ♪♪' },
       { e:'normal',   t:'置いた距離以外にも補正はかかるから、安心して選べまつ。' },
@@ -4286,7 +4286,7 @@ addAssistantLinePack({
       { e:'normal',   t:'誰が来てもいいように組むのが、コツでつね。' },
       { e:'happy',    t:'間合いをばらけさせておくと安心 (´ー`*)ウンウン' },
       { e:'troubled', t:'全員同じ距離だと、届かない相手が出ちゃうかも…。' },
-      { e:'normal',   t:'ステータスの合流ボーナスも、見ておきましょ。' },
+      { e:'normal',   t:'ステータスの合流ボーナスも、見ておきましょう。' },
     ],
     pickTeaching: [
       { e:'wink',     t:'同じ教えを重ねると、Lv2に進化しまつよ。' },
@@ -4315,7 +4315,7 @@ addAssistantLinePack({
       { e:'wink',     t:'ほら、押し切れました。火力は正義 (・∀・)' },
       { e:'happy',    t:'お見事でつ。育った勇者モンは登録しておこ。' },
       { e:'excited',  t:'完璧♪♪ このまま上の難易度も狙えまつ。' },
-      { e:'happy',    t:'お疲れさま。報酬も受け取っておきましょ。' },
+      { e:'happy',    t:'お疲れさま。報酬も受け取っておきましょう。' },
       { e:'wink',     t:'今の編成、けっこう強かったね。覚えておこ♪' },
     ],
     resultLose: [
@@ -4328,7 +4328,7 @@ addAssistantLinePack({
     ],
     resultRetire: [
       { e:'troubled', t:'お疲れさま。クリア済みWAVE分の報酬は入りまつ。' },
-      { e:'normal',   t:'休憩も大事だね。結果だけ確認しておきましょ。' },
+      { e:'normal',   t:'休憩も大事でつね。結果だけ確認しておきましょう。' },
       { e:'happy',    t:'また遊ぼ♪♪ いつでも待ってまつよ。' },
       { e:'troubled', t:'今回はここまでかー。もらえるものは受け取っとこ。' },
       { e:'wink',     t:'仕切り直しもアリ。次にいこ♪' },
@@ -6907,7 +6907,7 @@ addAssistantLinePack({
     ],
     extremeDifficulty: [
       { e:'normal',  t:'カードが半分になるぶん、素の強さが効いてきまつ。' },
-      { e:'normal',  t:'まずはルール詳細を開いて、数字を見てからにしましょ。' },
+      { e:'normal',  t:'まずはルール詳細を開いて、数字を見てみましょう。' },
       { e:'happy',   t:'一回で決めなくていいでつ。何度でも挑めまつから♪♪' },
     ],
     nightmareDifficulty: [
@@ -6921,18 +6921,18 @@ addAssistantLinePack({
       { e:'normal',   t:'ここから先は、育てた年月がそのまま出まつね。' },
     ],
     ultimateDifficulty: [
-      { e:'normal',   t:'長引くほど不利でつ。短く決める形に寄せましょ。' },
+      { e:'normal',   t:'長引くほど不利でつ。短く決める形に寄せましょう。' },
       { e:'troubled', t:'加入ボーナスも下がるので、序盤が勝負でつ。' },
       { e:'happy',    t:'ここまで来た{name}なら大丈夫 (´ー`*)ウンウン' },
     ],
     infinityDifficulty: [
-      { e:'surprise', t:'極限のルールが全部重なりまつ。覚悟していきましょ。' },
+      { e:'surprise', t:'極限のルールが全部重なりまつ。覚悟していきましょう。' },
       { e:'normal',   t:'安全な距離はひとつだけ。そこを軸に組み立てて。' },
       { e:'happy',    t:'ここまで積み上げたものは、ぜんぶ残ってまつからね♪♪' },
     ],
     godDifficulty: [
       { e:'normal',   t:'神威が上がるたび、同じルールでも重みが変わりまつ。' },
-      { e:'troubled', t:'後半は安全な距離が消えまつ。前半で削り切りましょ。' },
+      { e:'troubled', t:'後半は安全な距離が消えまつ。前半で削り切りましょう。' },
       { e:'surprise', t:'100倍…数字を見るだけで少し震えまつ (>人<;)' },
     ],
     ragnarokDifficulty: [
@@ -6992,7 +6992,7 @@ addAssistantLinePack({
     battleChallenge: [
       { e:'normal',  t:'記録は難易度ごとに分かれてまつ。どこからでもどうぞ。' },
       { e:'wink',    t:'強化の取り方ひとつで、終盤の粘りが変わりまつよ。' },
-      { e:'happy',   t:'負けても減るものはありません。気軽にいきましょ♪♪' },
+      { e:'happy',   t:'負けても減るものはありません。気軽にいきましょう♪♪' },
     ],
     battleQuick: [
       { e:'normal',  t:'結果だけ見たいときは、こちらがいちばん早いでつ。' },
@@ -7051,7 +7051,7 @@ addAssistantLinePack({
     ],
     resultWin: [
       { e:'normal',  t:'勝った編成は覚えておくと、次がぐっと楽になりまつ。' },
-      { e:'excited', t:'この子、マスモンに登録しておきましょ♪♪' },
+      { e:'excited', t:'この子、マスモンに登録しておきましょう♪♪' },
       { e:'happy',   t:'よく粘りましたね。私、ちゃんと見てまつよ (・∀・)' },
     ],
     resultLose: [
@@ -7061,7 +7061,7 @@ addAssistantLinePack({
     ],
     resultRetire: [
       { e:'normal',  t:'ここで止めるのも判断でつ。えらいと思いまつよ。' },
-      { e:'happy',   t:'もらえるものは受け取ってから戻りましょ♪♪' },
+      { e:'happy',   t:'もらえるものは受け取ってから戻りましょう♪♪' },
       { e:'normal',  t:'仕切り直したほうが、結果はよくなることが多いでつ。' },
     ],
     skipPick: [
@@ -7071,7 +7071,7 @@ addAssistantLinePack({
     ],
     skipResult: [
       { e:'normal',  t:'絆レベルの伸びも見ておくと、強化ポイントが増えてまつ。' },
-      { e:'normal',  t:'チケットの残り、確認しておきましょ。' },
+      { e:'normal',  t:'チケットの残り、確認しておきましょう。' },
       { e:'excited', t:'一気に育つの、見ていて気持ちいいでつね♪♪' },
     ],
     monsterDex: [
@@ -7131,7 +7131,7 @@ addAssistantLinePack({
     ],
     reincarnate: [
       { e:'normal',   t:'絆レベルを99返して、強化を振り直しまつ。技はぜんぶ残りまつよ。' },
-      { e:'troubled', t:'元へは戻せませんから、ゆっくり決めましょ。' },
+      { e:'troubled', t:'元へは戻せませんから、ゆっくり決めましょう。' },
       { e:'excited',  t:'生まれ直す瞬間、毎回どきどきしまつ (・∀・)' },
     ],
     donation: [
@@ -7155,14 +7155,14 @@ addAssistantLinePack({
       { e:'wink',    t:'貯めこむより、使ってしまったほうが得でつよ (・∀・)' },
     ],
     giftClaimable: [
-      { e:'normal',  t:'30日で期限が切れまつ。早めに受け取りましょ。' },
+      { e:'normal',  t:'30日で期限が切れまつ。早めに受け取りましょう。' },
       { e:'happy',   t:'まとめて受け取れまつよ♪♪' },
       { e:'excited', t:'何が入っているか、私もちょっと気になりまつ (´ー`*)' },
     ],
     giftEmpty: [
       { e:'normal',  t:'ここが空なのは、ちゃんと受け取れている証でつ。' },
       { e:'normal',  t:'ミッションを進めると、また届きまつよ。' },
-      { e:'happy',   t:'また明日、覗いてみましょ♪♪' },
+      { e:'happy',   t:'また明日、覗いてみましょう♪♪' },
     ],
     missionsClaimable: [
       { e:'normal',  t:'受け取ると仲良し度も少し増えまつ。' },
@@ -10486,7 +10486,7 @@ const ASSISTANT_ONBOARDING = {
 const ASSISTANT_ONBOARDING_SETS = {
   kiki: {
     intro: { e:'happy',   t:'はじめまして。私はきき、このゲームの助手でつ。まずはお名前を教えてもらえまつか？' },
-    name:  { e:'excited', t:'すてきなお名前でつね♪ 次はアイコンを選びましょ。' },
+    name:  { e:'excited', t:'すてきなお名前でつね♪ 次はアイコンを選びましょう。' },
     icon:  { e:'normal',  t:'アイコン、いい感じでつ。あとはお名前だけでつね。' },
     ready: { e:'wink',    t:'ばっちりでつ♪ 「けってい」を押したら、村を案内しまつね。' },
   },
@@ -11041,7 +11041,7 @@ const ASSISTANT_BEAT_POINT_ALWAYS = [
   { who:'dra',      e:'happy',    t:'よし決めた。おで、並んだ日に一番乗りできるように、今から貯めとく' },
   { who:'mua',      e:'angry',    t:'あたしだって負けないからね！🔥' },
   { who:'momosuke', e:'happy',    t:'{name}も、ふだんのモンビーでコツコツ貯めておいてね♡' },
-  { who:'kiki',     e:'happy',    t:'{name}、交換所に何が並ぶか、一緒に楽しみに待ちましょ♪' },
+  { who:'kiki',     e:'happy',    t:'{name}、交換所に何が並ぶか、一緒に楽しみに待ちましょう♪' },
   { who:'dra',      e:'happy',    t:'{name}、並んだらちゃんと知らせるからな。えへへ' },
 ];
 const ASSISTANT_BEAT_POINT_ALWAYS_CALLS = { mua: 'もも／ドラケン', kiki: 'みゅあちん／ももさん／ドラさん', momosuke: 'ドラちゃん', dra: 'みゅあ／もも' };
@@ -11091,7 +11091,7 @@ const ASSISTANT_RHYTHM_SIX_LANE = [
   { who:'mua',      e:'angry',    t:'あたしは最初からMASTERに挑戦しちゃうからね！' },
   { who:'kiki',     e:'troubled', t:'みゅあちん、まずはHARDくらいからのほうが……' },
   { who:'momosuke', e:'happy',    t:'{name}も、6レーンになったモンビー、遊んでみてね♡' },
-  { who:'kiki',     e:'happy',    t:'{name}、新しい譜面で、また自己ベストをめざしましょ♪' },
+  { who:'kiki',     e:'happy',    t:'{name}、新しい譜面で、また自己ベストをめざしましょう♪' },
   { who:'dra',      e:'happy',    t:'{name}、おでより先にフルコンしたら教えてな。えへへ' },
   { who:'mua',      e:'excited',  t:'よーし、みんなで叩きに行こ〜！✨' },
 ];
@@ -11152,7 +11152,7 @@ const ASSISTANT_BEAT_POINT_UP = [
   { who:'dra',      e:'happy',    t:'よっしゃ、今週は毎日叩くぞ。一番乗りはおでだ！' },
   { who:'mua',      e:'angry',    t:'ユグドラシルもメルホイップも、あたしが先にお迎えしちゃうんだから！' },
   { who:'momosuke', e:'happy',    t:'{name}も、この一週間でビートPたっぷり貯めておいてね♡' },
-  { who:'kiki',     e:'happy',    t:'{name}、新しい仲間を迎える準備、一緒にしましょ♪' },
+  { who:'kiki',     e:'happy',    t:'{name}、新しい仲間を迎える準備、一緒にしましょう♪' },
   { who:'dra',      e:'happy',    t:'{name}、どっちが先に交換できるか勝負だよ。えへへ' },
 ];
 const ASSISTANT_BEAT_POINT_UP_CALLS = { mua: 'ドラケン', kiki: 'みゅあちん', momosuke: 'ドラちゃん', dra: 'もも' };
@@ -15062,7 +15062,7 @@ const BEAT_QUEST_STORY_CH3 = Object.freeze({
       ],
       map: [
         { who:"sorashido", e:"normal", floor:"1階", t:"台と台の間、上に行くほど少しずつ広いですねー" },
-        { who:"kiki", e:"happy", floor:"4階", t:"最後は思い切って、力いっぱい跳んじゃいましょ♪" },
+        { who:"kiki", e:"happy", floor:"4階", t:"最後は思い切って、力いっぱい跳んじゃいましょう♪" },
       ],
       side: [
         { band:true, fxText:"ピクシーが砂の上に、足の先で小さな丸を描いた。次に、空を飛ぶ自分の影を指さした", holdMs:2500 },
@@ -19376,7 +19376,7 @@ const EVENT_REPLAYS = [
 const ASSISTANT_INTRO_SETS = {
   kiki: [
     { e:'happy',   t:'はじめまして。私はきき、このゲームの助手でつ。', title:'はじめまして' },
-    { e:'normal',  t:'これから一緒にモンスターを育てて、強いチームを作っていきましょ。', title:'よろしくお願いしまつ' },
+    { e:'normal',  t:'これから一緒にモンスターを育てて、強いチームを作っていきましょう。', title:'よろしくお願いしまつ' },
     { e:'wink',    t:'まずはあなたのことを教えてほしいでつ。お名前とアイコンを決めましょう♪', title:'まずは自己紹介から' },
   ],
   momosuke: [
@@ -19420,7 +19420,7 @@ const ASSISTANT_TUTORIAL_SETS = {
     { e:'excited', t:'バトルで活躍したモンスターは「マスモン」として登録できまつ。育つほど強くなりまつよ♪', title:'勇者モンを育てる', help:'masu/masumon', spot:'management' },
     { e:'happy',   t:'バトルは勇者モンを選んで、カードで戦いまつ。距離がとても大事でつ。', title:'バトル', help:'battle/distance', spot:'battle' },
     { e:'normal',  t:'ランキングは「バトル」の中。モード切替のすぐ下のボタンから見られまつ。', title:'ランキングはバトルの中', help:'basics/ranking', spot:'battle' },
-    { e:'happy',   t:'マーケットではモンスターやカードを買えまつ。ダイヤは大事に使いましょ♪', title:'マーケット', help:'home/market', spot:'market' },
+    { e:'happy',   t:'マーケットではモンスターやカードを買えまつ。ダイヤは大事に使いましょう♪', title:'マーケット', help:'home/market', spot:'market' },
     { e:'surprise', t:'ミッションとギフトはこのあたりでつ。受け取り忘れにご注意を♪', title:'ミッションとギフト', help:'items/missions', spot:'reward' },
     { e:'normal',  t:'ヘルプは右上の「設定」の中でつ。遊び方に迷ったら、ここを開いてみて。', title:'ヘルプは設定の中', help:'tips/assistant', spot:'settings' },
     { e:'happy',   t:'私はここにいまつ。困ったら、いつでもタップしてほしいでつ♪', title:'それでは、いってらっしゃい', spot:'assistant' },
@@ -22455,7 +22455,7 @@ const ASSISTANT_PEER_TALKS = Object.freeze([
   { id:'kiki-mua-11', pair:['kiki', 'mua'], lv:11, scene:'any', lines:[
     { who:'kiki', e:'normal', t:'{c}、今日はちょっと元気ないでつか？' },
     { who:'mua', e:'surprise', t:'え、なんで分かったの！？' },
-    { who:'kiki', e:'happy', t:'{c}のことなら、顔を見ればわかりまつよ♪ お茶いれましょ' },
+    { who:'kiki', e:'happy', t:'{c}のことなら、顔を見ればわかりまつよ♪ お茶いれましょう' },
   ] },
   { id:'kiki-mua-13', pair:['kiki', 'mua'], lv:13, scene:'any', lines:[
     { who:'mua', e:'excited', t:'{c}、今日のバトル、二人で全部勝っちゃお！' },
@@ -22565,7 +22565,7 @@ const ASSISTANT_PEER_TALKS = Object.freeze([
   { id:'kiki-momosuke-13', pair:['kiki', 'momosuke'], lv:13, scene:'any', lines:[
     { who:'kiki', e:'excited', t:'{c}、今日は私が前で全部たおしまつ' },
     { who:'momosuke', e:'excited', t:'じゃあももは後ろで歌うね！！ 無敵のコンビじゃん♡' },
-    { who:'kiki', e:'happy', t:'歌いながら勝ちましょ♪' },
+    { who:'kiki', e:'happy', t:'歌いながら勝ちましょう♪' },
   ] },
   { id:'kiki-momosuke-15', pair:['kiki', 'momosuke'], lv:15, scene:'any', lines:[
     { who:'momosuke', e:'happy', t:'{c}、ずっと先も、ももの歌聞いててくれる？' },

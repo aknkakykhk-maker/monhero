@@ -53,6 +53,7 @@ files.forEach((f) => {
   if (/\.jsx?$/.test(f) && !f.startsWith('supabase/')) {
     kikiLines(src).forEach((l) => {
       lines += 1;
+      if (/ましょ(?!う)/.test(l.text)) ng.push(`${f}:${src.slice(0, l.start).split('\n').length} 「${l.text.slice(0, 40)}」(ましょ→ましょう)`);
       if (politeAt(QUOTES.reduce((s, q) => s.split(q).join(''), l.text)).length) ng.push(`${f}:${src.slice(0, l.start).split('\n').length} 「${l.text.slice(0, 40)}」(です→でつ・ます→まつ)`);
     });
   }
