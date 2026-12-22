@@ -268,6 +268,8 @@ const RELEASE_FLAGS = { speciesChallenge: SPECIES_CHALLENGE_PUBLIC_RELEASE, tact
   monsucBeta4: false, // モンサクの大型アップデート(新しい見た目・ライバルとお願い・β4・新しい助手)をまとめて入れる印。下の monsuc* は、これが入なら入。
   // 真にすると monsucRivalOne・monsucWish が偽でもライバルとお願い(保存・能力ポイント)が入るので、真にする PR もマージの前にミハリの確認が要る
   monsucTurnFlow: false,
+  // モンサクの試合の新しい画面・会場・動き(56-monsuc-boutview.jsx・2026-12-23 社長「この形で進める」「この形で広げる」)。真にするのは、重さが今以下になり、社長が通しで見たあと
+  monsucBoutNew: false,
   monsucKit: false, // 立体から描き出した素材(メイン画面の見本・56-monsuc-kit.jsx)。'a' | 'b'
   // モンサクの「この育成のライバル」を1人に決める・「助手からのお願い」(56-monsuc-rivalwish.jsx・2026-12-22 社長の決め)。真にすると、そのあと始めた育成から効く。ランキングに関わるので、真にする前にミハリの確認が要る
   monsucRivalOne: false,
