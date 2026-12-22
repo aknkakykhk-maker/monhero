@@ -6,11 +6,16 @@
 
 **2本立て。** ①木の画面の PR(出してある) ②試合の作り直し(見本。エンシュツくんと2人)。
 
-### ① 木の画面の PR #10585
-- 枝 `claude/success-wood-rooms-20261222`・先端 4e51232e25(15組のあとの main を取り込み直した。控えの枝 `…-review` も同じ)・表の依頼ID `monsuc-wood-rooms`。印は全部 `false`。ミハリ2 の OK あり(main の取り込みだけなら見直し不要。手でぶつかりを解いたらその所だけ見せる)。CI の結果待ち → 全部成功したらマージ係(session_0113GBaFKYtVLoRjhrcyesfd)が入れる
-- ぶつかりそうな所: `14-audio.jsx` の `player.start()`(「全画面の一新」の `at`・#10580 の `from` と、こちらの `now` の全部が効く形に)/ 台詞の生成物は `node tools/success/build-script.js` で作り直す
-- PR の枝への push は `node tools/ctx.js ci-turn push`。見直しで直す物ができたら、まとめて1回で送る
-- main に入ったら、ソダテくん(session_0113GBaBwvncSKgiuMN7eyak)へ知らせる(新しい助手の枝を合わせ始めるため)
+### ① 木の画面の PR #10585(12/23 05:50 JST の状態)
+- **いま: #10583(全画面の一新)が main に入るのを待っている。** 入ったら窓口から知らせが来る。その後の手順:
+  1. 控えの枝 `claude/success-wood-rooms-20261222-review` の先端 **8635888977**(16組のあとの main d715b191 まで取り込み済み・検査 536本中535本 OK。残り1本 `boot/ja-wrap-check.js` は1本で回すと OK)を、手元の `claude/success-wood-rooms-20261222` にする
+  2. `node tools/merge-main.js`。こちらの分のぶつかりは2ファイルの見込み: `10-core.jsx`(小さい絵の一覧。両方残す)/ `14-audio.jsx`(音の一覧は両方残す・`player.start` の行は #10583 の形を残す。`now` も `from` も入っている)
+  3. 検査(`run-checks.js --changed`)→ ミハリ2(session_0113GBaER4FT2ffSzpcp1DZz)へ、手で解いた所の見直しを頼む(4e51232e25 には OK あり。その後に手で解いたのは `56-monhero-success-main.jsx`・`-mm.jsx` の絵の行と、`56-monsuc-rivalwish.jsx` の真ん中合わせの1行)
+  4. 表を直す `node tools/team/merge-turn.js ready monsuc-wood-rooms ミガキくん "<記録>" --pr 10585 --before-push 4e51232e252c34d46f0b57db1c9eeb71c6e55365 --write` → `node tools/ctx.js ci-turn push`(**CI へ送るのはこの1回だけ**)→ 全部成功したらマージ係9(session_0113GBaFKYtVLoRjhrcyesfd)へ
+- 印は全部 `false`。印を真にする PR は、マージの前にもう一度ミハリの確認が要る
+- CI の `monsuc-act-fit-check.js --part w320-a` が1度時間切れになった(この PR で重くなってはいない。PR のコメントに数がある)。もう一度落ちたら、検査の分け方を調べる
+- 台詞の生成物がぶつかったら `node tools/success/build-script.js` で作り直す。立ち絵が替わったら `node tools/image/make-monster-face-small.js`
+- main に入ったら、ソダテくん(session_0113GBaBwvncSKgiuMN7eyak)と窓口へ知らせる
 - ソダテくんと分けた事(12/23): 総点検の4つ(8位 負けて終わる時のボタン・12位 木の画面に残る紺の札・11位 修行の技の札・15位 大会とメモリアルの一覧の下の空き)は、ソダテくんが #10585 のあとに別の PR で直す。`56-monhero-success-arena.jsx` はソダテくんは触らない。友情タッグの「×」の1行は枝 `claude/monsuc-tagx-min` で先に出る
 - 印を真にする PR は、マージの前にもう一度ミハリの確認が要る
 
