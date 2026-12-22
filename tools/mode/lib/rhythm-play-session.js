@@ -12,13 +12,16 @@ const req = (m) => { try { return require(path.join(ROOT, 'tools/node_modules', 
 const mime = f => ({ '.js': 'application/javascript', '.html': 'text/html', '.css': 'text/css', '.json': 'application/json', '.mp3': 'audio/mpeg', '.m4a': 'audio/mp4', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml' })[path.extname(f)] || 'application/octet-stream';
 const VIEWS = { 縦: { width: 390, height: 844 }, 横: { width: 844, height: 390 } };
 
-const seedStorage = ({ song, draw, settings, storage }) => `(() => {
+// マスモン設定の4体(両サイドの絵・モンスターノーツの顔・カットイン・能力が、本物の遊び方と同じように出る)。monsters:false で空にする
+const TEAM = ['Suezo', 'Mocchi', 'Golem', 'Pixie'];
+const seedStorage = ({ song, draw, settings, storage, monsters }) => `(() => {
   const put = (k, v) => { if (localStorage.getItem(k) === null) localStorage.setItem(k, JSON.stringify(v)); };
   put('mh_breeder_name', 'テスト'); put('mh_breeder_icon', 'Mocchi'); put('mh_onboarded', true);
   put('mh_tutorial_seen_v1', true); put('mh_battle_tutorial_seen_v1', true); put('mh_battle_tutorial_guide_shown_v1', true);
   put('mh_rhythm_tutorial_seen_v1', true); put('mh_quick_rhythm_intro_seen_v1', true); put('mh_quick_rhythm_bg_seen_v1', true);
   put('mh_rhythm_hell_story_seen_v1', true);
   put('mh_monster_roster', ['Suezo', 'Golem', 'Tiger', 'Ham', 'Pixie', 'Monol', 'Oboro', 'Mocchi']);
+  ${monsters === false ? '' : `put('mh_masu_migrated', true); put('mh_masu_mons', ${JSON.stringify(TEAM.map((b, i) => ({ id: `m${i + 1}`, baseId: b, name: `測り${i + 1}`, bondXp: 5000, createdAt: i + 1 })))}); put('mh_rhythm_monsters_v1', ${JSON.stringify(TEAM.map((b, i) => `m${i + 1}`))});`}
   ${draw ? `localStorage.setItem('mh_rhythm_canvas_v1', ${JSON.stringify(draw)});` : ''}
   put('mh_rhythm_owned_songs_v1', [${JSON.stringify(song)}]);
   put('mh_rhythm_best_v1', { ${JSON.stringify(song)}: Object.fromEntries(['EASY','NORMAL','HARD','EXPERT','MASTER'].map(d => [d, { bestScore: 900000, maxCombo: 10, played: true, clear: true }])) });
@@ -155,7 +158,7 @@ async function openPlay(o) {
     await context.addInitScript(() => { window.__mhSupabaseStubbed = true; });
     if (o.step) await context.addInitScript(STEP_INIT);
     if (!o.raster) await context.addInitScript(NORASTER);
-    await context.addInitScript(seedStorage({ song: o.song, draw: o.draw === undefined ? 'webgl' : o.draw, settings: o.settings, storage: o.storage }));
+    await context.addInitScript(seedStorage({ song: o.song, draw: o.draw === undefined ? 'webgl' : o.draw, settings: o.settings, storage: o.storage, monsters: o.monsters }));
     await context.addInitScript(require('../../boot/quiet-boot-seed').eventStorySeed());
     if (o.init) await context.addInitScript(o.init);
     const page = await context.newPage(), cdp = await context.newCDPSession(page), errors = [];
