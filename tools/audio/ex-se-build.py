@@ -957,6 +957,77 @@ def ho(name, db, sec, fn, r=.6, wet=.3): KITDB['ho-' + name] = db; ALL['bt2:ho-'
 ho('dice', -23, 1.0, lambda t: (t.add(0, o(CA + 'dice-shake-1.ogg', ('tape', -2), ('fade', [0, .08]), dur=.38), -9, .15), t.add(380, o(CA + 'die-throw-2.ogg', ('tape', -3)), -4, .2), low(t, 385, 120, 70, .2, -9), low(t, 520, 110, 70, .12, -14)), .3, .15)
 ho('reset', -23.5, 1.2, lambda t: ([(t.add(i * 75, harp(n), -8, .4, .5 - i * .25), t.add(i * 75, bell(n, .7), -14, .5)) for i, n in enumerate((16, 12, 7, 4, 0))], wind(t, 0, -13, 1), low(t, 330, 105, 73, .35, -9), chord(t, 380, (0, 7), -12, 'b')), .8)
 
+# ==== カードの対戦の音 2回目(2026-12-22 社長「バトルカードとかまだSEしょぼいね」) ====
+# 1回目の弱い所(実測): 当たりの 2〜5kHz(硬い芯)が 2〜5% しか無い・余韻が 0.2〜0.4秒で消える・振りかぶりが無い・属性の音が重なっていない。
+# 直し: 振りかぶり(sw1〜3。終わりを当たる瞬間に合わせる) → 当たり(低い重さ+中くらいの胴+硬い芯) → 余韻(がれき・響き)。段ごとに、重さ・打つ数・長さを変える。
+PUNCH = 'equalizer=f=250:t=q:w=1.1:g=3,equalizer=f=3300:t=q:w=.9:g=%s,acompressor=threshold=-20dB:ratio=3.2:attack=4:release=90:makeup=5dB:knee=5dB'      # 小さいスピーカーで残る2つの帯を立て、余韻を前へ出す
+def cx(name, db, sec, fn, r=.7, wet=.4, tone=7500, core=5):
+    KITDB['cb-' + name] = db
+    def go():
+        t = Track(sec); fn(t); return L.fade(L.ff_filter(t.out(r, wet, tone), PUNCH % core), .0005, min(.5, sec * .35))
+    ALL['bt2:cb-' + name] = KIT['cb-' + name] = go
+def crack(t, ms, db, tune=0, wood=1):      # 硬い芯: こぶしの頭・木と鉄の割れ
+    t.add(ms, s('raid-punch', ('tape', tune), ('hp', 900), ('fade', [0, .08]), dur=.2), db, .2)
+    t.add(ms, o(MW + 'metal_slam_01.ogg', ('tape', tune - 3), ('hp', 1400), ('fade', [0, .15]), dur=.3), db - 5, .3)
+    if wood: t.add(ms, o(MW + 'wood_slam_01.ogg', ('tape', tune - 2), ('hp', 350), ('fade', [0, .2]), dur=.4), db - 2, .25)
+def gut(t, ms, db, f0=150, f1=62, sec=.35): t.add(ms, drive(sub(f0, f1, sec, 7), 3), db, .1)      # 150〜400Hz に残る重さ
+def rubble(t, ms, db, dur=.9, tune=0): t.add(ms, o('cave-in/cave_in_-_starninjas.ogg', ('tape', tune), ('hp', 130), ('fade', [.02, dur * .6]), at=.4, dur=dur), db, .35)
+def air(t, end, sec, db, tune=0, f='qubodup-megaswosh2.wav', pan=0):      # 風切り: end で切れる
+    x = o(WH + f, ('tape', tune), head=False); e = np.abs(x).max(1); k = int(e.argmax() + .05 * SR); x = x[max(0, k - int(sec * SR)):k].copy(); x = L.fade(x, sec * .75, .02); t.add(max(0, end - len(x) / SR * 1000), x, db, .15, pan)
+def gust(sec, f0=500, f1=3800, seed=5):      # 刃や腕が切る風: 高さと大きさが、終わりへ向かって一気に上がる
+    n = int(sec * SR); w = np.random.default_rng(seed).normal(size=(n, 2)).astype(np.float32); T = np.linspace(0, 1, n); f = f0 * (f1 / f0) ** (T ** 1.6); y = np.zeros_like(w); lo = np.zeros(2); bp = np.zeros(2)
+    for i in range(n):      # 状態変数フィルタ(帯が動く)
+        g = 2 * np.sin(np.pi * f[i] / SR); lo += g * bp; hi = w[i] - lo - .55 * bp; bp += g * hi; y[i] = bp
+    e = T ** 2.6; k = int(.018 * SR); e[-k:] *= np.linspace(1, 0, k); return (y * e[:, None]).astype(np.float32)
+cx('sw1', -21, .24, lambda t: (t.add(0, gust(.165, 700, 4200), -4, .15), air(t, 160, .15, -9, 5)), .25, .15, core=2)
+cx('sw2', -19.5, .42, lambda t: (t.add(0, gust(.345, 420, 3600), -4, .15), air(t, 340, .3, -8, 0), t.swell(345, 'raid-whoosh', -10, ('tape', 2), sec=.3)), .3, .15, core=2)
+cx('sw3', -18.5, .82, lambda t: (t.add(35, gust(.7, 260, 3000), -4, .2), air(t, 730, .5, -9, -4), t.swell(735, 'ms-big-rise', -9, ('tape', 3), sec=.6), t.swell(735, 'raid-whoosh', -9, ('tape', -2), sec=.5)), .3, .15, core=2)
+cx('hit1', -17.5, .75, lambda t: (t.hit(0, -3, 3, .2), gut(t, 0, -8, 190, 85, .2), crack(t, 0, -5, 3, 0), t.add(0, s('ms-strike-s', ('tape', 2)), -6, .3), t.add(40, o(SF + 'explosionCrunch_002.ogg', ('tape', 4), ('hp', 500), ('fade', [0, .2]), dur=.35), -14, .3)), .5, .45)
+cx('hit2', -15.3, 1.15, lambda t: (t.hit(0, 0, 0, .25), gut(t, 0, -6, 165, 65, .34), crack(t, 0, -4, 0), t.add(0, s('ms-strike-l', ('tape', 0)), -5, .3), t.hit(78, -5, 3, .2), crack(t, 78, -10, 4, 0), rubble(t, 60, -11, .6, 2)), .8, .5)
+cx('hit3', -13.6, 1.9, lambda t: (t.hit(0, 3, -3, .3), gut(t, 0, -4, 150, 48, .55), crack(t, 0, -3, -2), t.add(0, s('ms-strike-l', ('tape', -3)), -5, .3), t.add(0, s('ms-big-boom', ('tape', -1)), -6, .3), t.hit(95, 0, -1, .3), crack(t, 95, -7, 2), rubble(t, 90, -7, 1.2, -1), t.add(110, s('raid-boom', ('tape', -2), ('hp', 90)), -9, .4)), 1.2, .55)
+def finish(t):      # とどめ: いちばん重い1発。0.3秒後から「WIN!」が出るので、溜めは入れず、余韻は勝ちの音へ場所を空ける
+    t.hit(0, 7, -4, .35); gut(t, 0, -3, 150, 41, .8); crack(t, 0, -2, -3); t.add(0, s('ms-strike-l', ('tape', -4)), -4, .3); t.add(0, s('ms-big-boom', ('tape', -3)), -5, .35); t.add(0, s('raid-boom-big', ('tape', -2), ('hp', 70)), -7, .4)
+    t.add(0, o(MW + 'metal_slam_01.ogg', ('tape', -8)), -8, .5); t.hit(125, 1, -2, .3); crack(t, 125, -8, 1); rubble(t, 110, -7, 1.3, -3); t.add(8, s('raid-gong', ('tape', -5), ('fade', [0, .8])), -13, .5)
+cx('finish', -12.4, 2.3, finish, 1.4, .55)
+# ---- 手触りと場面(2回目)。札は厚い紙+木の卓+低い重さ。番・守り・ダウン・勝ち負けは、太鼓と管を厚くする ----
+def card(t, ms, db, tune=0, n='2', heavy=0):      # 札を卓へ叩きつける
+    t.add(ms, o(CA + 'card-place-%s.ogg' % n, ('tape', tune)), db, .2); t.add(ms, o(CA + 'card-shove-%s.ogg' % n, ('tape', tune + 2), ('hp', 900), ('fade', [0, .12]), dur=.2), db - 6, .2)
+    t.add(ms + 3, o(MW + 'wood_hit_03.ogg', ('tape', -4 + tune), ('fade', [0, .15]), dur=.3), db - 3 + heavy, .3); gut(t, ms + 3, db - 4 + heavy, 175, 88, .16)
+def flick(t, ms, db, tune=0, n=1): t.add(ms, o(CA + 'card-slide-%d.ogg' % n, ('tape', tune)), db, .15); t.add(ms, L.fade(gust(.09, 1500, 6000, n), .01, .03), db - 7, .1)
+cx('pick', -25.5, .3, lambda t: (flick(t, 0, -5, 3, 3), t.add(8, harp(12), -11, .3), gut(t, 5, -12, 190, 130, .08)), .25, .2)
+cx('draw', -22.5, .5, lambda t: (flick(t, 0, -4, 0, 1), card(t, 130, -7, 2, '1')), .35, .25)
+cx('deal', -20.5, 1.25, lambda t: (t.add(0, o(CA + 'card-shuffle.ogg', ('tape', -1), dur=.5), -8, .2), [(flick(t, 380 + i * 82, -9 + i * .6, i, 2 + i % 4), card(t, 430 + i * 82, -9 + i * .9, i, str(1 + i % 4))) for i in range(5)], card(t, 860, -3, -3, '4', 2)), .45, .3)
+cx('play', -18.5, .85, lambda t: (t.add(0, gust(.1, 900, 4500), -8, .1), card(t, 95, -2, -1, '2', 2), t.hit(98, -9, 3, .25), t.add(100, drum(0), -11, .3), chord(t, 105, (0, 7), -14, 'a', 0, .25)), .6, .35)
+cx('foe', -18.8, .9, lambda t: (t.add(0, gust(.1, 700, 3500), -8, .1), card(t, 95, -2, -5, '4', 3), t.hit(98, -8, -2, .25), t.add(100, drum(1), -12, .3), chord(t, 105, (-12, -11), -14, 'a', 0, .3)), .6, .35)
+cx('zero', -19.5, .7, lambda t: (crack(t, 0, -8, 5, 0), t.add(0, o(MW + 'metal_hit_02.ogg', ('tape', -4), ('fade', [0, .2]), dur=.4), -7, .3), gut(t, 0, -9, 160, 95, .14), t.add(120, brass(-5, .14), -13, .2), t.add(225, brass(-9, .24), -12, .2)), .4, .3)
+cx('guard', -15.8, 1.3, lambda t: (t.add(0, s('bt-guard', ('tape', -5)), -3, .35), t.add(0, o(IM + '3.ogg', ('tape', -3)), -4, .35), t.hit(0, -3, 0, .25), gut(t, 0, -7, 160, 75, .3), t.add(0, o(MW + 'metal_slam_01.ogg', ('tape', -6)), -9, .4), t.add(6, s('raid-gong', ('tape', 5), ('fade', [0, .5]), dur=.9), -13, .4)), .9, .5)
+cx('dodge', -20, .6, lambda t: (t.add(0, L.fade(gust(.2, 700, 4500), .01, .05), -5, .2, -.4), t.add(60, gust(.24, 1200, 5200, 9), -7, .2, .5), wind(t, 0, -8, 3, -.5, .2, 'qubodup-megaswosh2.wav'), gut(t, 250, -12, 170, 110, .1)), .4, .3, core=2)
+cx('reflect', -15.8, 1.4, lambda t: (t.add(0, s('bt-guard', ('tape', 1)), -4, .3), t.add(0, o(IM + '7.ogg', ('tape', 0)), -5, .35), gut(t, 0, -8, 170, 90, .2), [t.add(20 + i * 45, bell(n, .8), -10 - i, .5, .3 * (-1) ** i) for i, n in enumerate((12, 19, 24))], t.add(70, gust(.18, 900, 6000), -6, .2, .5), t.hit(258, -4, 2, .3), crack(t, 258, -8, 3, 0)), .9, .5)
+cx('heal', -19.5, 1.5, lambda t: (puff(t, 0, -9, 2), gliss(t, 0, (0, 4, 7, 12, 16), 65, -6), chord(t, 330, (12, 16, 19), -8, 'b'), chord(t, 330, (0, 7), -12, 'a', 0, .7), gut(t, 330, -13, 110, 73, .35), spark(t, 360, -14, 3)), 1.2, .5)
+cx('guts', -18.5, 1.15, lambda t: (card(t, 0, -5, -2, '3', 1), [(t.add(110 + i * 80, brass(n - 12, .22), -8 + i, .3), t.add(110 + i * 80, drum(0), -13 + i * 1.5, .25), gut(t, 110 + i * 80, -11 + i, 120 + i * 18, 80 + i * 14, .12)) for i, n in enumerate((0, 4, 7))], chord(t, 350, (0, 7, 12), -8, 'a', 0, .45), t.add(350, bell(12, 1.0), -11, .5)), .7, .4)
+cx('cant', -21, .42, lambda t: ([(t.add(q, brass(-7, .1), -7, .1), gut(t, q, -6, 150, 92, .09), t.add(q, o(MW + 'wood_hit_01.ogg', ('tape', -5), ('lp', 2500), ('fade', [0, .06]), dur=.12), -10, .1)) for q in (0, 125)]), .25, .15)
+cx('cutin', -14.8, 1.7, lambda t: (t.add(0, gust(.17, 400, 4500), -5, .2), wind(t, 0, -7, 0, -.7, .3, 'qubodup-megaswosh2.wav'), t.swell(168, 'ms-big-rise', -9, ('tape', 5), sec=.16), t.cut(180, .2), t.hit(180, 2, 0, .3), gut(t, 180, -7, 160, 60, .4), t.add(180, s('ms-slash-l', ('tape', 1)), -7, .4), chord(t, 180, (0, 7, 12), -7, 'a', 0, .9), t.add(180, s('raid-gong', ('tape', 2), ('fade', [0, .6])), -13, .4), t.add(330, gust(.6, 300, 2600, 3), -11, .3, .5)), 1.0, .45)
+cx('down', -14.6, 2.4, lambda t: (t.hit(0, 1, -2, .3), gut(t, 0, -6, 150, 60, .3), crack(t, 0, -7, -2), t.add(60, L.fade(gust(.28, 2600, 300, 4), .02, .05), -10, .2), t.hit(330, 3, -7, .35), gut(t, 330, -5, 120, 38, .7), t.add(330, o(MW + 'wood_slam_02.ogg', ('tape', -5)), -7, .4), rubble(t, 330, -8, 1.3, -2), t.add(420, brass(-4, .4), -10, .4), t.add(720, brass(-9, .9), -9, .5)), 1.4, .5)
+cx('turn', -16.2, 1.7, lambda t: (t.hit(0, -3, 0, .3), t.add(0, drum(1), -6, .35), chord(t, 0, (0, 7), -8, 'a', 0, .16), t.hit(170, -5, 2, .3), t.add(170, drum(0), -8, .3), chord(t, 170, (4, 12), -9, 'a', 0, .14), t.cut(330, .4), t.hit(330, 0, 0, .3), t.add(330, drum(1), -5, .4), gut(t, 330, -8, 146, 73, .4), chord(t, 330, (7, 12, 16, 19), -6, 'a', 0, .8), t.add(330, bell(12, 1.3), -11, .5)), 1.1, .5)
+cx('foeturn', -17.5, 1.4, lambda t: (t.hit(0, -3, -4, .3), t.add(0, drum(1), -6, .35), chord(t, 0, (-12, -5), -8, 'a', 0, .2), t.hit(210, -1, -7, .35), t.add(210, drum(1), -5, .4), gut(t, 210, -8, 116, 55, .4), chord(t, 210, (-14, -7, -2), -7, 'a', 0, .7), t.add(210, s('raid-dark', ('tape', -3), ('fade', [.02, .5]), dur=.9), -13, .4)), 1.0, .45)
+cx('defturn', -16.8, 1.2, lambda t: ([(t.add(q, bell(7 + k * 5, .8), -7 + k, .45), t.add(q, o(IM + '3.ogg', ('tape', 2)), -11 + k, .3), t.hit(q, -8 + k * 2, 3, .25), t.add(q, drum(0), -9 + k, .3)) for k, q in enumerate((0, 150))], chord(t, 150, (0, 7, 12), -9, 'a', 0, .5), gut(t, 150, -10, 146, 90, .25)), .8, .45)
+def v_vs2(m1, st, big_):
+    def f(t):
+        t.add(0, gust(.3, 300, 3200), -8, .2, .7); wind(t, 0, -9, -1, .8, .3)
+        for i in range(3): t.hit(m1 + i * st, -7 + i, -2 + i, .25); t.add(m1 + i * st, drum(1), -10 + i, .3, .3); gut(t, m1 + i * st, -12 + i, 130, 75, .14)
+        t.swell(big_ - 15, 'raid-charge', -8, ('tape', 2), sec=min(.5, big_ / 1000 - .05)); t.swell(big_ - 12, 'ms-big-rise', -10, ('tape', 3), sec=min(.4, big_ / 1000 - .05)); t.cut(big_, .1)
+        t.hit(big_, 6, -3, .35); gut(t, big_, -3, 150, 41, .8); crack(t, big_, -4, -2); t.add(big_, s('ms-big-boom', ('tape', -1)), -6, .35); t.add(big_, s('ms-slash-l', ('tape', -2)), -7, .4); chord(t, big_, (0, 7, 12), -6, 'a', 0, 1.4); t.add(big_, s('raid-gong', ('tape', -3), ('fade', [0, .9])), -11, .5)
+        for i in range(3): t.add(big_ + 125 + i * st, drum(0), -13, .3, -.3)
+    return f
+cx('vs', -13.8, 3.2, v_vs2(740, 170, 1216), 1.5, .5); cx('vs-s', -14.8, 1.9, v_vs2(350, 90, 616), .9, .45)
+def win2(t):
+    for q, ns in ((0, (0, 4, 7)), (170, (5, 9, 12)), (340, (7, 11, 14))): t.hit(q, -5, 0, .25); t.add(q, drum(0), -8, .3); chord(t, q, ns, -7, 'a', 0, .2)
+    t.cut(600, .3); t.hit(600, 4, -2, .35); gut(t, 600, -5, 146, 49, .7); t.add(600, drum(1), -4, .4); t.add(600, s('ms-big-boom', ('tape', 0)), -9, .3); chord(t, 600, (0, 7, 12, 16, 19), -5, 'a', 0, 2.6); chord(t, 600, (12, 16, 19, 24), -9, 'b'); gliss(t, 670, D2 + (28,), 65, -9)
+    for i in range(10): flick(t, 760 + i * 70, -16, i % 5, 1 + i % 6)
+    t.add(1500, drum(1), -8, .4); t.hit(1500, -6, 0, .3); chord(t, 1500, (5, 12, 17, 21), -8, 'a', 0, .5); t.add(2000, drum(1), -6, .4); t.hit(2000, -3, -2, .3); chord(t, 2000, (0, 7, 12, 16, 24), -7, 'a', 0, 2.2); spark(t, 2020, -13, 3)
+cx('win', -13.6, 4.8, win2, 1.9, .5)
+cx('lose', -16.5, 3.4, lambda t: (t.hit(0, 2, -5, .35), gut(t, 0, -6, 130, 45, .6), t.add(0, s('raid-gong', ('tape', -6), ('fade', [0, 1.2])), -8, .5), chord(t, 0, (0, 3, 7), -8, 'a', 0, .5), t.add(420, drum(1), -9, .4), chord(t, 420, (-2, 2, 5), -8, 'a', 0, .5), t.hit(840, -1, -7, .35), t.add(840, drum(1), -7, .4), gut(t, 840, -8, 110, 49, .7), chord(t, 840, (-5, -2, 2), -7, 'a', 0, 1.9), t.add(860, s('raid-dark', ('tape', -5), ('fade', [.1, .8])), -13, .4)), 1.8, .5)
+
 if __name__ == '__main__':
     out = sys.argv[1]; only = sys.argv[sys.argv.index('--only') + 1].split(',') if '--only' in sys.argv else list(ALL)
     if only == ['bt2']: only = [k for k in ALL if k.startswith('bt2:') and not k.startswith(('bt2:ui-', 'bt2:rw-', 'bt2:pk-', 'bt2:pka-', 'bt2:pkb-', 'bt2:rt-', 'bt2:ms-', 'bt2:cb-', 'bt2:lf-', 'bt2:ho-'))]
