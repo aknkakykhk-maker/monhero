@@ -282,7 +282,7 @@ const overflowing = (page, rootSel) => page.evaluate((sel) => {
       await A.waitForTimeout(300);
       // 入りきらない状態を必ず作る(一言や一度きりの知らせの長さしだいで、たまたま入りきることがある)
       await A.evaluate(() => { const d = document.createElement('div'); d.id = 'check-spacer'; d.style.cssText = 'height:120px;flex:none'; document.querySelector('[data-mode-v2-body]').appendChild(d); });
-      const cdp = await context.newCDPSession(A);
+      const cdp = await A.context().newCDPSession(A);
       const rest = () => A.evaluate(() => { const e = document.querySelector('[data-mode-v2-body]'); return Math.round(e.scrollHeight - e.clientHeight - e.scrollTop); });
       const before = await rest();
       for (let n = 0; n < 6 && await rest() > 0; n++) {
