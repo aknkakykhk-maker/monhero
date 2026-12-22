@@ -15,7 +15,7 @@ def cumulus(im, rg, x, y, w, h, pal, a=1.0): # 入道雲・わた雲。(x, y) = 
     sh, md, hi = map(hx, pal); col = np.where(L < .5, sh+(md-sh)*L*2, md+(hi-md)*(L-.5)*2); al = cv2.GaussianBlur(on, (0, 0), W*.0021); al = np.clip((al-.18)*1.35, 0, 1)*np.clip((y-yy)/h*3.2+.55+.30*n1, 0, 1)*a; return im*(1-al[..., None])+col*al[..., None]
 def wisp(im, rg, y, th, col, a, slope=0): # 刷毛で引いたようなうす雲
     n = fbm(rg, .045, 5, 6.5); n2 = fbm(rg, .30, 2, 1.6); d = yy-y-slope*(xx-.5); al = np.clip(n*.55+n2*.45-.25, 0, 1)*np.exp(-(d/th)**2)*a; al = cv2.GaussianBlur(al, (0, 0), W*.002)[..., None]; return im*(1-al)+hx(col)*al
-DAY = ('#a9bfda', '#e4e9f0', '#fffdf6'); SANDY = ('#b9bccb', '#ece4da', '#fffaec'); EVE = ('#c4a9b8', '#f2d9cc', '#fff3dc'); STORM = ('#3e3f5c', '#70708e', '#b8b2c6'); PAL = {'M': ('#2c4258', '#567488', '#b4d0d4'), 'Q': ('#a99bb8', '#ecc8b8', '#fff2da'), 'R': ('#59617a', '#99a1b4', '#f0eade'), 'S': STORM, 'G': ('#565c7e', '#8a8ca8', '#ccc8d6'), 'W': ('#7d7a92', '#b8aeb4', '#f6e2c8'), 'N': ('#26305c', '#3f4c80', '#7f8cba'), 'P': ('#a487a4', '#e0a99c', '#ffe0b4'), 'T': ('#54707c', '#8fa8a8', '#ecdcc0')}
+DAY = ('#a9bfda', '#e4e9f0', '#fffdf6'); SANDY = ('#b9bccb', '#ece4da', '#fffaec'); EVE = ('#c4a9b8', '#f2d9cc', '#fff3dc'); STORM = ('#3e3f5c', '#70708e', '#b8b2c6'); PAL = {'D': ('#a4bcdc', '#dfe8f4', '#fffdf6'), 'V': ('#74588c', '#d08c94', '#ffd8a8'), 'Y': ('#6c74ac', '#b0acd0', '#ffe4d8'), 'M': ('#2c4258', '#567488', '#b4d0d4'), 'Q': ('#a99bb8', '#ecc8b8', '#fff2da'), 'R': ('#59617a', '#99a1b4', '#f0eade'), 'S': STORM, 'G': ('#565c7e', '#8a8ca8', '#ccc8d6'), 'W': ('#7d7a92', '#b8aeb4', '#f6e2c8'), 'N': ('#26305c', '#3f4c80', '#7f8cba'), 'P': ('#a487a4', '#e0a99c', '#ffe0b4'), 'T': ('#54707c', '#8fa8a8', '#ecdcc0')}
 # 場面ごとの空: 上の色・まん中・地平・地平の高さ・ほこりの濃さ、雲 = (x, 底y, 幅, 高さ, 濃さ)、うす雲 = (y, 厚み, 濃さ, 傾き)
 S = {
 'entrance': ('#5fa9e0', '#a9d2ec', '#f3e2c4', .52, .55, [(.80, .235, .50, .20, 1), (.30, .105, .22, .06, .8)], [(.05, .05, .5, .1)]),
@@ -66,6 +66,23 @@ S = {
 '9stage': ('#1a2c48', '#48687e', '#acc8ca', .50, .9, [(.18, .26, .50, .15, .85, 'M'), (.84, .22, .50, .14, .85, 'M')], [(.10, .04, .5, .08)]),
 '9dawn': ('#6c8ccc', '#d0c0d0', '#ffe2b0', .50, .9, [(.76, .33, .66, .18, 1, 'Q'), (.18, .20, .46, .11, .95, 'Q')], [(.09, .05, .8, .14), (.42, .02, .7, .02)]),
 '9castle': ('#0e1838', '#2c4470', '#6c88a4', .54, .7, [(.12, .30, .50, .14, .9, 'N'), (.94, .36, .40, .11, .85, 'N')], [(.12, .04, .3, .1)]),
+# 第10章 夜の城(動かない星がひとつ・最後だけ白む空)
+'10gate': ('#0c1438', '#26386c', '#50689c', .50, .4, [(.52, .16, .70, .13, .8, 'N')], []),
+'10star': ('#0a1234', '#223468', '#587098', .60, .6, [(.24, .52, .60, .13, .85, 'N'), (.86, .46, .40, .10, .8, 'N')], [(.36, .03, .3, .06)]),
+'10garden': ('#0c1438', '#26386c', '#50689c', .34, .4, [(.80, .20, .44, .10, .8, 'N')], []),
+'10load': ('#0c1438', '#283a70', '#5068a0', .24, .4, [(.30, .13, .50, .09, .8, 'N')], []),
+'10dawn': ('#5a6cb0', '#c0a8c4', '#ffd4a8', .54, .9, [(.24, .36, .60, .15, .95, 'P'), (.84, .28, .46, .11, .95, 'P')], [(.10, .05, .8, .12), (.45, .02, .7, .02)]),
+# 第11章 黒い楽団の塔(赤紫の夕暮れ)
+'11ladder': ('#4c4888', '#b07898', '#ffbc84', .62, .6, [(.14, .34, .60, .20, 1, 'V'), (.40, .16, .44, .10, .95, 'V')], [(.08, .04, .7, .14), (.46, .03, .7, -.03)]),
+'11bench': ('#4c4a8c', '#b47c9c', '#ffc08c', .50, .6, [(.18, .20, .60, .16, 1, 'V'), (.62, .30, .40, .10, .95, 'V')], [(.06, .04, .7, -.12)]),
+'11square': ('#484888', '#ac7498', '#ffb880', .58, .6, [(.70, .26, .74, .20, 1, 'V'), (.16, .14, .40, .09, .95, 'V'), (.40, .46, .60, .10, .95, 'V')], [(.08, .04, .6, .1)]),
+'11summit': ('#403c80', '#a86c98', '#ffb078', .54, .8, [(.16, .34, .56, .20, 1, 'V'), (.88, .28, .54, .19, 1, 'V')], [(.08, .05, .8, .16), (.42, .025, .8, -.04)]),
+# 第12章 天空の舞台(夜明け前 → 朝)
+'12stair': ('#22306c', '#6c80b8', '#f4c8c0', .56, .8, [(.16, .40, .54, .18, 1, 'Y'), (.86, .30, .50, .16, 1, 'Y')], [(.12, .05, .4, .14)]),
+'12bridge': ('#1a2864', '#5c74b4', '#e8bcc8', .56, .8, [(.84, .38, .56, .20, 1, 'Y'), (.12, .30, .44, .13, 1, 'Y')], [(.10, .05, .4, -.12)]),
+'12stage': ('#1c2868', '#6c78bc', '#ffd0b4', .58, .7, [(.14, .42, .50, .18, 1, 'Y'), (.88, .40, .50, .18, 1, 'Y')], [(.10, .05, .5, .1)]),
+'12release': ('#4c9ce8', '#a4d4f4', '#fff0d8', .58, .7, [(.18, .40, .66, .24, 1, 'D'), (.86, .34, .56, .20, 1, 'D'), (.52, .14, .40, .08, .9, 'D')], [(.07, .05, .7, .12)]),
+'12wall': ('#202c6c', '#6c78b8', '#d8b8cc', .40, .3, [(.24, .15, .56, .11, 1, 'Y'), (.86, .11, .36, .08, .9, 'Y')], []),
 'garden': ('#8fb4d8', '#ddd3dc', '#fbe6cc', .32, .5, [(.40, .28, .60, .20, .9)], [(.06, .05, .8, -.14)]),
 }
 MOON = {'7night': (.27, .15, 0), '9gate': (.30, .13, 1), '9bridge': (.62, .11, 1), '9rest': (.17, .10, 1), '9pond': (.36, .11, 1), '9flower': (.50, .11, 1), '9stage': (.50, .10, 1), '9castle': (.22, .13, 1)} # 月の場所(x, y, 満月か)
@@ -76,7 +93,16 @@ def sky(name):
         st = np.zeros((H, W), np.float32)
         for _ in range(240): a, b = rg.random(), rg.random()**1.3*.55; cv2.circle(st, (int(a*W), int(b*H)), int(max(1, W*rg.choice([.0008, .0012, .0021], p=[.6, .3, .1]))), float(rg.uniform(.4, 1)), -1, cv2.LINE_AA)
         st = np.clip(st+cv2.GaussianBlur(st, (0, 0), W*.004)*1.2, 0, 1)[..., None]; im = im+(hx('#fff6dc')-im)*st; mx, my, full = MOON[name]; d = np.hypot(xx-mx, yy-my); mo = np.clip((.045-d)*W*.7, 0, 1)*(1 if full else np.clip((np.hypot(xx-mx-.022, yy-my+.011)-.040)*W*.7, 0, 1)); mo = mo*(1-.16*np.clip(fbm(rg, .03, 3), 0, 1)*full); im = im+np.exp(-(d/.10)**2)[..., None]*hx('#8ea2dc')*.35; im = im*(1-mo[..., None])+hx('#fff4d4')*mo[..., None]
-    for y, th, a, sl in WI: im = wisp(im, rg, y, th, '#fffaf0' if name[0] not in '78' and name not in MOON and name[0] != '9' else '#8fb0bc' if name[0] == '9' and name != '9dawn' else '#ffe6cc' if name[0] == '8' else {'7night': '#7f90cc', '7dawn': '#ffe2c4'}.get(name, '#c9c6d4'), a, sl)
+    if name in ('12stair', '12bridge', '12stage', '12wall'): # 夜明け前の星と、うすいオーロラ
+        st = np.zeros((H, W), np.float32)
+        for _ in range(170): a, b = rg.random(), rg.random()**1.4*.42; cv2.circle(st, (int(a*W), int(b*H)), int(max(1, W*rg.choice([.0008, .0012, .0019], p=[.6, .3, .1]))), float(rg.uniform(.35, .9)), -1, cv2.LINE_AA)
+        st = np.clip(st+cv2.GaussianBlur(st, (0, 0), W*.003), 0, 1)[..., None]*.8; im = im+(hx('#fff4e8')-im)*st
+        for k, (c9, y9) in enumerate((('#7ce0c8', .20), ('#a88cf0', .27))): wv = y9+.05*np.sin(xx*7+k*2)+.02*np.sin(xx*17+k); dd = wv-yy; a9 = np.clip(dd/.02, 0, 1)*np.exp(-np.clip(dd, 0, 1)/.10)*(.75+.25*np.sin(xx*W*.045+3*np.sin(xx*9)))*.34; im = 1-(1-im)*(1-cv2.GaussianBlur(a9.astype(np.float32), (0, 0), W*.003)[..., None]*hx(c9))
+    if name[:2] == '10' and name != '10dawn': # 夜の城: 星と、大きな星ひとつ
+        st = np.zeros((H, W), np.float32)
+        for _ in range(200): a, b = rg.random(), rg.random()**1.3*.55; cv2.circle(st, (int(a*W), int(b*H)), int(max(1, W*rg.choice([.0008, .0012, .0019], p=[.6, .3, .1]))), float(rg.uniform(.35, .9)), -1, cv2.LINE_AA)
+        st = np.clip(st+cv2.GaussianBlur(st, (0, 0), W*.003), 0, 1)[..., None]*.8; im = im+(hx('#e8ecff')-im)*st; px, py = {'10star': (.56, .20), '10gate': (.50, .07), '10load': (.62, .07)}.get(name, (.30, .09)); dx, dy = np.abs(xx-px), np.abs(yy-py); d = np.hypot(dx, dy); k9 = 1.6 if name == '10star' else 1; g = np.clip(np.exp(-(d/(.012*k9))**2)*1.2+np.exp(-(dx/(.0022*k9)+dy/(.034*k9)))+np.exp(-(dy/(.0022*k9)+dx/(.034*k9)))+.32*np.exp(-(d/(.05*k9))**2), 0, 1)[..., None]; im = im+(hx('#fff8e4')-im)*g
+    for y, th, a, sl in WI: im = wisp(im, rg, y, th, '#fffaf0' if name[0] not in '78' and name not in MOON and name[0] != '9' and name[:2] not in ('10', '11', '12') else '#8fb0bc' if name[0] == '9' and name != '9dawn' else '#ffe6cc' if name[0] == '8' else '#ffe0d0' if name[:2] in ('11', '12') or name == '10dawn' else '#5c70a8' if name[:2] == '10' else {'7night': '#7f90cc', '7dawn': '#ffe2c4'}.get(name, '#c9c6d4'), a, sl)
     for q in C: im = cumulus(im, rg, *q[:4], PAL[q[5]] if len(q) > 5 else EVE if name == 'garden' else DAY if name in ('ridge5', 'exit', 'inn', 'market') else SANDY, q[4])
     if name == 'slope': d = np.hypot((xx-.575)*1.0, (yy-.115)*1.5); g = np.exp(-(d/.085)**2)[..., None]; im = 1-(1-im)*(1-g*np.array([.66, .82, .92], np.float32)) # いなずまの光が雲の中からもれる
     n = fbm(rg, .16, 4, 3.0); dust = np.clip(np.exp(-np.clip(hz-yy, 0, 1)/(.085+.05*du))*(.80+.16*n), 0, 1)[..., None]*du; return im*(1-dust)+hx(lo)*dust

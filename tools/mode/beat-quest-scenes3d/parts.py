@@ -4,6 +4,7 @@ from kit import *
 import kit
 from mathutils import noise as NZ
 R = rng; X90 = math.pi/2; K = {}; MATS = {}
+CRK = [.62] # 石のひびの濃さ
 CHIP = [.600] # しっくいのはがれの出にくさ(大きいほど少ない)
 RICH = [False] # True = 素材に欠け・ひび・しみ・木目・ふちの擦れを描き込む(第7章から。第3章の細かさに寄せる)
 def paintmat(name, rough=.85, mott=.22, mscale=1.6, fine=.16, grain=0, bump=.5, ao=.5, haze=None, warm='#8a7a86', emit=0, metal=0, trans=0, spec=.25, gscale=(1, 8, 8)):
@@ -29,7 +30,7 @@ def paintmat(name, rough=.85, mott=.22, mscale=1.6, fine=.16, grain=0, bump=.5, 
         if name in ('stone', 'rock', 'wall', 'ground', 'pot', 'tile', 'far', 'sand'): col = mul(col, sp, .84, 1.12, .34, .66)
         if name in ('stone', 'rock', 'pot'):
             pit = ramp(vor(W, 26, 'F1'), .10, .20, 1, 0); pit = both(pit, ramp(noise(W, 3.1, 3).outputs['Fac'], .48, .60)); col = tint(col, both(pit, ramp(sp, 0, .001, .42, .42)), '#4a4244'); wv = noise(W, 1.7, 5); ad = q.n('VectorMath', operation='MULTIPLY_ADD'); q.l(wv.outputs['Color'], ad.inputs[0]); ad.inputs[1].default_value = (.5, .5, .5); q.l(W, ad.inputs[2])
-            ck = ramp(vor(ad.outputs[0], 1.9, 'DISTANCE_TO_EDGE'), .004, .020, 1, 0); ck = both(ck, ramp(noise(W, 1.3, 3).outputs['Fac'], .50, .58)); col = tint(col, both(ck, ramp(sp, 0, .001, .62, .62)), '#3c343a'); hs.append(('-', ck)); hs.append(('-', pit))
+            ck = ramp(vor(ad.outputs[0], 1.9, 'DISTANCE_TO_EDGE'), .004, .020, 1, 0); ck = both(ck, ramp(noise(W, 1.3, 3).outputs['Fac'], .50, .58)); col = tint(col, both(ck, ramp(sp, 0, .001, CRK[0], CRK[0])), '#3c343a'); hs.append(('-', ck)); hs.append(('-', pit))
             li = both(ramp(noise(W, 4.6, 8, .4).outputs['Fac'], .60, .66), ramp(noise(W, .9, 2).outputs['Fac'], .50, .62)); col = tint(col, both(li, ramp(sp, .3, .7, .25, .6)), '#c9c8a4')
         if name == 'wall': # しっくいのはがれ・雨のしみ
             n1 = noise(W, 1.15, 9, .35).outputs['Fac']; c0 = CHIP[0]; chip = ramp(n1, c0, c0+.012); rim = both(ramp(n1, c0-.015, c0), ramp(n1, c0+.012, c0)); col = mul(col, noise(W, 5.5, 7).outputs['Fac'], .90, 1.07); st = ramp(noise(scl(W, (3.2, 3.2, .35)), 1.6, 5).outputs['Fac'], .54, .70); col = tint(col, both(st, ramp(sp, .3, .7, .10, .34)), '#8d7a68'); col = tint(col, both(chip, ramp(sp, .35, .65, .55, .85)), '#a08c78'); col = tint(col, both(rim, ramp(sp, 0, .001, .55, .55)), '#fffaf0'); hs.append(('-', chip))
