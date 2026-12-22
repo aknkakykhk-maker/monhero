@@ -37,6 +37,8 @@ if (typeof rewardFxCard === 'function') rewardFxCard({ title: '受け取りま�
 <RewardFxSpecial small="上の1行" big="大きな題" art={<img src="…" alt="…"/>} opens={[{ label: '開いた', name: '名前', color: '#ff9f90', mark: 'fire' }]} onClose={…}/>
 ```
 
+バトルの合間の結果の並びの直し(総点検・写真の OK 待ち。どれも左か上が前): アシストカード [`phase-teach.webp`](phase-teach.webp)・仲間の合流 [`phase-ally.webp`](phase-ally.webp)・成長 [`phase-train.webp`](phase-train.webp)。円盤石の置き場所を円盤と同じ大きさで取り、横の形は左に円盤石・右に中身。見張りは `reward-fx-check.js`
+
 説明文の折れの直し(窓口 OK 2026-12-22): 円盤石を買った時の説明文が「編成/に入れると」で折れる所。左が前・右が後、上が縦390・下が縦320: [`disc-note-wrap.webp`](disc-note-wrap.webp)
 
 ## 音(2026-12-22 社長「全部入れる」・作ったのはオンガクくん)

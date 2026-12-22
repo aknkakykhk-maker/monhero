@@ -3,7 +3,7 @@
 //   node tools/ui/reward-fx-sample.js shoot <now|new> <場面> <出すフォルダ> [幅x高さ]   1場面をコマに撮る(3本までは同時に走らせてよい)
 //   node tools/ui/reward-fx-sample.js still <場面> <幅x高さ> <出す png>                 新しい側を1枚(STILL_MS ミリ秒後)
 //   node tools/ui/reward-fx-sample.js cost <now|new> <場面> <捨てるフォルダ>            押してから5秒の CPU(4分の1に絞る)と JS のメモリ
-// 場面: gift 一括受け取り / buy 買った / disc 円盤石を買った / level ブリーダーLv / bond 仲良し度 / first はじめてのクリア(対戦を最後まで進めるので数分) / phase-train・phase-ally・phase-skill バトルの合間の結果(部品だけ・例の値) / first-view その形だけ
+// 場面: gift 一括受け取り / buy 買った / disc 円盤石を買った / level ブリーダーLv / bond 仲良し度 / first はじめてのクリア(対戦を最後まで進めるので数分) / phase-train・phase-ally・phase-skill・phase-teach(TEACH_CARD=<アシストカードの id>)バトルの合間の結果(部品だけ・例の値) / first-view その形だけ
 // いま = origin/main / 新しい = いまの作業ツリー + 公開前の印(mh_home_refresh_preview_proto)
 // 時計を SLOW 倍ゆっくりにして1コマずつ撮るので、撮る重さで動きが飛ばない(値はコマの名前 = 本当の時間のミリ秒)
 'use strict';
@@ -15,7 +15,7 @@ const { openSession } = require('../playbot/lib/session');
 const { prepareVeteran } = require('../playbot/lib/seeds');
 const [mode, a, b, c, d] = process.argv.slice(2);
 const still = mode === 'still', cost = mode === 'cost';
-const side = still ? 'new' : a, scene = still ? a : b;
+const side = still ? (process.env.STILL_SIDE || 'new') : a, scene = still ? a : b;
 const [W, H] = ((still ? b : d) || '390x844').split('x').map(Number);
 const outPath = path.resolve(c);
 const SLOW = 14, LONG = { gift: 5200, buy: 3200, level: 3500, bond: 3200, disc: 5000, first: 5200, 'phase-train': 3300, 'phase-ally': 3100, 'phase-skill': 2700 };
@@ -82,13 +82,15 @@ const why = async (s, cdp) => {
       await s.page.evaluate(([k, bond]) => { window.__slow(k); setTimeout(() => (bond ? growthFxAssistantBond('mua', 1, 400) : growthFxBreederLevel(17, 18, 'モンヒロくん')), 250); }, [slow, scene === 'bond']);
     } else if (/^phase-/.test(scene)) { // バトルの合間の結果の部品だけを、例の値で出す(本物の対戦だと AUTO の3倍速で一瞬のため)。長さは本物と同じ計算
       await costStart();
-      await s.page.evaluate(([k, id]) => { const el = document.createElement('div'); el.style.cssText = 'position:fixed;inset:0;z-index:95000'; document.body.appendChild(el); const root = ReactDOM.createRoot(el);
+      await s.page.evaluate(([k, id, card]) => { const el = document.createElement('div'); el.style.cssText = 'position:fixed;inset:0;z-index:95000'; document.body.appendChild(el); const root = ReactDOM.createRoot(el);
         const ms = (n) => (typeof rewardFxPhaseMs === 'function' ? rewardFxPhaseMs(n) : n), m = ALL_PLAYER_MONSTERS.Mocchi, a = ALL_PLAYER_MONSTERS.Suezo;
         const rows = [['hp', 'ライフ', 720, 864], ['atk', 'ちから', 140, 168], ['def', '丈夫さ', 90, 90], ['guts', 'ガッツ', 140, 140]].map(([key, label, before, after]) => ({ key, label, before, after }));
+        const t = TEACHING_CARDS.find((x) => x.id === card) || TEACHING_CARDS[0], tid = t.id;
         const [C, effect] = { 'phase-train': [TrainingResultFx, { wave: 3, ms: ms(2800), entries: [{ key: 'a', name: m.name, imgUrl: m.imgUrl, baseId: 'Mocchi', rows }] }],
           'phase-ally': [AllyJoinFx, { wave: 3, ms: ms(2600), name: a.name, imgUrl: a.imgUrl, baseId: 'Suezo', rows, apt: '零A 近B 中C 遠A' }],
+          'phase-teach': [TeachingResultFx, { id: tid, ms: ms(1900), name: BREEDER_EVO_NAMES[tid][1], icon: t.icon, fromLevel: 0, toLevel: 1, maxLevel: 2, desc: 'バトル中、味方全員のちからが20%上がり、WAVEが進むたびにさらに2%ずつ上がる' }],
           'phase-skill': [SkillResultFx, { ms: ms(2200), changes: [{ key: 'a', monName: m.name, skillName: 'モッチ砲', iconUrl: m.iconUrl, from: 2, to: 4, powerBefore: 120, powerAfter: 156, gutsBefore: 44, gutsAfter: 44 }] }] }[id];
-        window.__slow(k); setTimeout(() => { root.render(React.createElement(C, { effect })); setTimeout(() => root.unmount(), effect.ms); }, 250); }, [slow, scene]);
+        window.__slow(k); setTimeout(() => { root.render(React.createElement(C, { effect })); setTimeout(() => root.unmount(), effect.ms); }, 250); }, [slow, scene, process.env.TEACH_CARD || '']);
     } else if (scene === 'first-view') { // 部品だけをその場に出す(形を見るため。動画には使わない)
       await s.page.evaluate((k) => { window.__slow(k); const el = document.createElement('div'); document.body.appendChild(el);
         ReactDOM.createRoot(el).render(React.createElement(RewardFxFirstClear, { hero: ALL_PLAYER_MONSTERS[new URLSearchParams(location.search).get('m') || 'Mocchi'], info: { mode: 'チャレンジモード', title: 'Grand Master', opens: rewardFxChallengeOpens({}, 'GrandMaster') } })); }, slow);

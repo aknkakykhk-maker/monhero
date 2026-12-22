@@ -195,12 +195,13 @@ ${RF_X}:has([data-reward-first-clear]) [data-champion-screen]{visibility:hidden}
 @media(max-width:359px){.rwf-row{gap:6px;padding:6px}.rwf-row .pic{width:26px}.rwf-row b.long{font-size:14px}.rwf.special .head b{font-size:21px}.rwf.special .head{margin-top:20px}.rwf.special .open{margin-top:12px}}
 /* バトルの合間の結果(41-screen-ui.jsx の トレーニング・供モンの加入・アシストカード・固有技)。選ぶ画面の枠には当てない */
 ${RF_P}.mh-ph-bg.mh-ph-bg{background:radial-gradient(90% 50% at 50% 34%,#2c5145b8,#0a1512cc 88%),var(--rf-st,none) 0 0/300px,#14271f!important}
-${RF_P} .relative:has(>.mh-ph-rune){margin:34px 0 30px}
+/* 円盤石は、置き場所も円盤と同じ大きさで取る(小さく取ると、上の題と下の名前に円盤がかぶる) */
+${RF_P} .relative:has(>.mh-ph-rune){width:214px;height:214px}
 ${RF_P}.mh-ph-bg.mh-ph-bg::before,${RF_P}.mh-ph-bg.mh-ph-bg::after{display:none}
 ${RF_P} .mh-ph-panel.mh-ph-panel{border:3px solid transparent!important;background:${rfStone('#35554a', 60, 30)}!important;box-shadow:0 0 0 1.5px #0a0d0c,0 5px 0 1.5px #3b2a12,0 10px 14px #0009!important}
 ${RF_P} .mh-ph-cell.mh-ph-cell{border:0;background:${RF_POLISH}!important;box-shadow:inset 0 2px 4px #000,0 0 0 1px #6f8a7e!important}
 ${RF_P} .mh-ph-plate.mh-ph-plate{border:2px solid transparent;border-radius:9px;color:#fff3cf;font-size:13px;letter-spacing:.04em;background:${rfStone('#587568', 150, 40)};box-shadow:0 0 0 1.5px #0a0d0c}
-${RF_P} .mh-ph-rune.mh-ph-rune{width:214px;height:auto;aspect-ratio:1;margin:0;transform:translate(-50%,-50%);border:0;background:url("images/home-refresh/ui/disc-large.webp") 50% 50%/102% no-repeat;opacity:1;filter:drop-shadow(0 8px 8px #000b);animation:rwfOn .16s both!important}
+${RF_P} .mh-ph-rune.mh-ph-rune{width:100%;height:100%;margin:0;transform:translate(-50%,-50%);border:0;background:url("images/home-refresh/ui/disc-large.webp") 50% 50%/102% no-repeat;opacity:1;filter:drop-shadow(0 8px 8px #000b);animation:rwfOn .16s both!important}
 ${RF_P} .mh-ph-rune.mh-ph-rune::before,${RF_P} .mh-ph-rune.mh-ph-rune::after{display:none}
 ${RF_P} .mh-ph-floor.mh-ph-floor{display:none}
 ${RF_P} .mh-ph-cell :is(.text-\\[8px\\],.text-\\[9px\\]){font-size:11px;line-height:1.35;color:#cfe0d6}
@@ -209,9 +210,12 @@ ${RF_P} .mh-ph-cell .mh-train-gain{font-size:13px}
 ${RF_P} .mh-ph-panel :is(.text-\\[9px\\],.text-\\[10px\\]){font-size:12px}
 ${RF_P} .mh-ph-panel .h-14.w-14{width:84px;height:84px;border:0;border-radius:12px;background:${RF_POLISH};box-shadow:inset 0 2px 4px #000}
 ${RF_P} .mh-train-sub.text-\\[10px\\]{font-size:13px}
-${RF_X} [data-ally-join-fx] .mh-phase-pop.h-32{width:200px;height:200px;margin:-22px 0 -4px}
-${RF_X} [data-ally-join-fx] .mh-train-sub{margin-top:8px}
-${rfLand(`R [data-ally-join-fx] .mh-phase-pop.h-32{width:128px;height:128px;margin:0}`, 520)}
+${RF_X} [data-ally-join-fx] .mh-phase-pop.h-32{width:200px;height:200px;margin-bottom:18px}
+${RF_X} [data-teaching-result-fx] .mh-ph-medal>*{width:128px!important;height:128px!important}
+${RF_P} .mh-ph-title{white-space:nowrap}
+@media(max-width:359px){${RF_X} [data-training-result-fx] .mh-ph-heading::before,${RF_X} [data-training-result-fx] .mh-ph-heading::after{display:none}}
+/* 横の形は、左に円盤石・右に題と中身(縦に積むと、能力や説明の札が画面に入りきらない) */
+${rfLand(`R :is([data-ally-join-fx],[data-teaching-result-fx]).mh-ph-bg{display:grid;grid-template-columns:214px minmax(0,340px);gap:10px 40px;place-content:center;place-items:center}R :is([data-ally-join-fx],[data-teaching-result-fx])>*{grid-column:2}R [data-ally-join-fx]>.relative:has(>.mh-ph-rune){grid-area:1/1/4/2}R [data-teaching-result-fx]>.relative:has(>.mh-ph-rune){grid-area:1/1/7/2}`, 520)}
 /* 助手ライフの結果の1枚(56-assistant-life-ui.jsx の AluResult)。色は桃のまま、上がった物が順に出るだけ */
 ${RF_X} [data-alu-result-gains]>div{animation:rwfSet .16s .16s ease-out both}${RF_X} [data-alu-result-gains]>div+div{animation-delay:.24s}${RF_X} [data-alu-result-gains]>div+div+div{animation-delay:.32s}
 @media(prefers-reduced-motion:reduce){${RF_X} [data-alu-result-gains]>div{animation:none!important}}
