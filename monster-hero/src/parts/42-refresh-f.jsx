@@ -33,6 +33,10 @@ const RFB_MARKS = Object.freeze({
   note: "<path d='M9 4l11-2v13.500a3.500 3.500 0 1 1-2.500-3.300V7L11.500 8.200v9.300A3.500 3.500 0 1 1 9 14.200z'/>",
   gear: "<path d='M3 5h9v3H3zM16 5h5v3h-5zM12.500 3h3v7h-3zM3 16h4v3H3zM11 16h10v3H11zM7.500 14h3v7h-3z'/>",
   turn: "<path d='M2 8.500L8 3v3.500h13v4H8V14zM22 15.500L16 21v-3.500H3v-4h13V10z'/>",
+  friend: "<circle cx='16.900' cy='8' r='3.200'/><path d='M13.700 12.300c1-.7 2-1 3.200-1 3 0 4.900 2.500 4.900 6.700v1.500h-6.600c0-3-.4-5.300-1.500-7.200z'/><circle cx='8.500' cy='6.800' r='4'/><path d='M1.700 19.500c0-4.600 2.600-7.500 6.800-7.500s6.800 2.900 6.800 7.500z'/>",
+  lock: "<path fill-rule='evenodd' d='M6 10V8a6 6 0 0 1 12 0v2h1.500v11.500h-15V10zM9 10h6V8a3 3 0 0 0-6 0zM12 12.800a2 2 0 0 0-1 3.700V19h2v-2.500a2 2 0 0 0-1-3.700z'/>",
+  gate: "<path fill-rule='evenodd' d='M2 22V11a10 10 0 0 1 20 0v11h-4.200V11a5.800 5.800 0 0 0-11.600 0v11z'/><path d='M7.500 9.600L9.300 7.500V22H7.500zM11.100 6.500h1.800V22h-1.800zM14.700 7.500l1.800 2.100V22h-1.800zM7 12.500h10v1.700H7zM7 17.300h10V19H7z'/>",
+  cup: "<path fill-rule='evenodd' d='M6.500 2.500h11V5H22c0 4.700-1.800 7.300-5 7.900-.9 1.500-2 2.300-3.500 2.700V18H17v3.500H7V18h3.500v-2.400c-1.500-.4-2.600-1.200-3.500-2.700-3.200-.6-5-3.200-5-7.900h4.500zM4.300 7c.3 1.800 1 3 2.200 3.500V7zm15.400 0h-2.200v3.500c1.200-.5 1.900-1.700 2.200-3.500z'/>",
 });
 const RFB_H = 'html[data-mh-refresh]';
 // 横向き(端末を横にした時と、縦横ボタンで回した時の両方)。選び方は「R 」で始める
@@ -407,54 +411,209 @@ ${L} [data-rhythm-result-actions]{padding:5px 10px!important}${L} [data-rhythm-r
 `; };
 
 // ==== 入口(モード選び)の下 ====
-// 上の舞台の絵(ソロライブ)はそのまま。下は、よく使う2つ(フリーマッチ・ダンジョン)を金の縁の大きい板に、残りを鉄の縁の板にする。大きい板の右には円盤石がのぞく
-// 小さい画面の札: 印と題を1行目に、説明は札の幅いっぱいに。円盤石はのぞかせない(字が先)。道具の列は字の長さに合わせて幅を分ける
-const rfbTopSmall = (m) => { const g = `${m}[data-mode-v2-group] `, A = ['[data-rhythm-multi-free]', '[data-rhythm-mode-private]', '[data-rhythm-mode-dungeon]', '[data-rhythm-mode-ranking]']; return `
-${rfbOf(g, A)}{display:grid!important;grid-template-columns:20px minmax(0,1fr);align-content:center!important;align-items:center!important;gap:0 5px!important;min-height:52px!important;padding:2px 8px 7px!important}
-${rfbOf(g, A, '>span:last-of-type')}{display:contents!important}${rfbOf(g, A, ' small')}{grid-column:1/-1;line-height:1.12!important}${rfbOf(g, A, ' .mhms-ico')}{align-self:center!important;margin:0!important}
-${rfbOf(g, A, ' b')}{font-size:14px!important}${rfbOf(g, A, '::after')}{display:none!important}${m}[data-rhythm-multi-free]>[data-rhythm-free-people]{grid-column:1/-1}
+// 上の舞台の絵(ソロライブ)はそのまま。下の4つの行き先は、同じ大きさ・同じ形の金の縁の板(2026-12-22 総点検5位「円盤の付く札と付かない札が混ざる」)。
+//   左に、行き先の印を刻んだ円盤石。説明は1行だけ。フリーマッチの待っている人数は、札の上の縁にかかる小さな印(数えている間も同じ形で、数の所だけ「–」)
+//   石の色だけ少しずつ変えて、4つを見分けられるようにする
+const RFB_TOP_CARDS = Object.freeze({ '[data-rhythm-multi-free]': ['#71489f', 'friend', 150, 40], '[data-rhythm-mode-private]': ['#4b59a8', 'lock', 60, 20], '[data-rhythm-mode-dungeon]': ['#4a3d86', 'gate', 20, 70], '[data-rhythm-mode-ranking]': ['#7a5084', 'cup', 190, 10] });
+const RFB_TOP_NEWS = ['[data-rhythm-buddy-intro]', '[data-rhythm-buddy-rank-intro]'];
+const rfbTopSeal = (g, size, mark) => `${g}.mhms-card .mhms-ico{width:${size}px!important;height:${size}px!important;flex:0 0 ${size}px!important}${g}.mhms-card .mhms-ico::before{inset:${(size - mark) / 2}px!important}`;
+// 小さい画面の札: 円盤石と字を小さくする。道具の列は字の長さに合わせて幅を分ける
+const rfbTopSmall = (m) => { const g = `${m}[data-mode-v2-group] `; return `
+${g}.mhms-card{min-height:50px!important;padding:2px 5px 7px 7px!important;column-gap:6px!important}${rfbTopSeal(g, 30, 18)}
+${g}.mhms-card>span>b{font-size:15px!important}${g}.mhms-card small{font-size:10px!important}${g}[data-rhythm-multi-free]>[data-rhythm-multi-lobby-count]{top:-7px;height:17px;padding:0 6px 0 5px!important;font-size:10px!important;line-height:17px!important}${g}[data-rhythm-multi-free]>[data-rhythm-multi-lobby-count] b{font-size:12px!important;line-height:17px!important}
 ${m}[data-mode-v2-dock]{grid-template-columns:1.28fr 1fr .8fr 1fr 1.12fr!important;gap:3px!important}`; };
-const rfbTopLow = (h) => { const m = `${h}main[data-rhythm-mode-select].mhbr-refit `; return `${m}>header{padding-top:2px!important;padding-bottom:2px!important}${m}[data-mode-v2-group]>h2{display:none!important}${m}[data-mode-v2-board]{gap:4px 8px!important}${m}[data-mode-v2-group]{grid-template-rows:1fr!important;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr)!important}${m}.mhbr-stage{min-height:70px}${m}.mhbr-entry-line{min-height:40px}
-${rfbTopSmall(m)}${m}[data-rhythm-mode-session]{white-space:nowrap!important;flex-wrap:nowrap!important;column-gap:3px;font-size:9.5px}`; };
-const refreshBeatTopCss = () => { const T = `${RFB_H} main[data-rhythm-mode-select]`, W = ['[data-rhythm-multi-free]', '[data-rhythm-mode-dungeon]'], N = ['[data-rhythm-mode-private]', '[data-rhythm-mode-ranking]'], G = `${RFB_H}[data-mh-refresh] main[data-rhythm-mode-select] [data-mode-v2-group] `, TL = 'R main[data-rhythm-mode-select].mhbr-refit ', GL = `${TL}[data-mode-v2-group] `; return `
+const rfbTopLow = (h) => { const m = `${h}main[data-rhythm-mode-select].mhbr-refit `; return `${m}>header{padding-top:2px!important;padding-bottom:2px!important}${m}[data-mode-v2-group]>h2{display:none!important}${m}[data-mode-v2-board]{gap:4px 8px!important}${m}[data-mode-v2-group]{grid-template-rows:1fr!important}${m}.mhbr-stage{min-height:70px}${m}.mhbr-entry-line{min-height:40px}
+${rfbTopSmall(m)}${m}[data-mode-v2-group=multi] .mhms-card{padding-top:13px!important}${m}[data-rhythm-multi-free]>[data-rhythm-multi-lobby-count]{top:-3px!important}${m}[data-mode-v2-group] .mhms-card>span>b{font-size:14px!important}${m}[data-rhythm-mode-dungeon].mhms-card small{letter-spacing:-.03em}
+${m}[data-rhythm-mode-session]{white-space:nowrap!important;flex-wrap:nowrap!important;column-gap:3px;font-size:9.5px}`; };
+const refreshBeatTopCss = () => { const T = `${RFB_H} main[data-rhythm-mode-select]`, G = `${RFB_H}[data-mh-refresh] main[data-rhythm-mode-select] [data-mode-v2-group] `, TL = 'R main[data-rhythm-mode-select].mhbr-refit ', GL = `${TL}[data-mode-v2-group] `, COUNT = '[data-rhythm-multi-free]>[data-rhythm-multi-lobby-count]'; return `
 ${T}{background:${RFB_ST} 0 0/240px,#2a2152!important;color:#f6f0ff}${T} [data-mode-v2-body]{background:linear-gradient(#1a1436a0,#0d0a1fe0)!important}
 ${T}>header{background:${rfbStone('#352a63', 40, 10, '#ffffff14,#0000 40%,#0006')}!important;border-bottom:3px solid #e0ad45!important;box-shadow:0 1px 0 #6b430f,0 4px 8px #0008}
 ${T}>header h2{${RFB_CARVE}}${rfbOf(`${T}>header `, ['[data-rhythm-back]', '[data-rhythm-orientation-toggle]'])}{color:#efe8ff!important;${rfbPlate('#54479a', 120, 30, 'iron')}}
-${T} [data-mode-v2-group]{display:grid!important;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)!important;gap:7px 8px!important}
+${T} [data-mode-v2-group]{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:7px 8px!important}
 ${T} [data-mode-v2-group]>h2{grid-column:1/-1;margin:0!important;font-size:12px!important;letter-spacing:.06em;color:#ffe09a!important;text-shadow:0 1px 2px #000}
-${rfbOf(G, [...W, ...N])}{position:relative;overflow:hidden;color:#f6f0ff!important;text-align:left}
-${rfbOf(G, W)}{padding:4px 40px 9px 10px!important;min-height:72px!important;${rfbPlate('#5b4fa0', 150, 40, 'gold')}}
-${rfbOf(G, N)}{padding:3px 8px 6px!important;min-height:70px!important;${rfbPlate('#463a80', 60, 20, 'iron')}}
-/* 大きい板の右端に、円盤石がのぞく */
-${rfbOf(G, W, '::after')}{content:""!important;display:block!important;position:absolute!important;inset:4px 4px 9px auto!important;width:42px!important;height:auto!important;margin:0!important;border:0!important;border-radius:0!important;opacity:1!important;transform:none!important;animation:none!important;background:url('images/home-refresh/ui/disc-face.webp') 0 50%/86px 86px no-repeat!important;clip-path:polygon(0 0,calc(100% - 7px) 0,100% 7px,100% calc(100% - 7px),calc(100% - 7px) 100%,0 100%);filter:drop-shadow(-2px 1px 2px #000a);box-shadow:none!important}
-${G}.mhms-card .mhms-mark{display:none!important}${rfbOf(G, ['.mhms-card .mhms-ico::before', '.mhms-card[data-rhythm-mode-dungeon] .mhms-ico::before'])}{background-color:#ffe09a!important}
-${G}.mhms-card b{color:#fff!important;font-style:normal!important;font-size:16px!important;line-height:1.15!important;${RFB_CARVE}}${G}.mhms-card small{color:#d9d0f6!important;font-weight:700!important;line-height:1.2!important;text-shadow:0 1px 2px #000c}
+/* 4つの行き先の板 */
+${G}.mhms-card{position:relative;overflow:visible!important;color:#f6f0ff!important;text-align:left;padding:6px 7px 8px 9px!important;min-height:72px!important;column-gap:9px!important;${rfbPlate('#5b4fa0', 150, 40, 'gold')}}
+${Object.entries(RFB_TOP_CARDS).map(([k, [color, mark, x, y]]) => `${G}${k}.mhms-card{background:${rfbStone(color, x, y)}!important}${G}${k}.mhms-card .mhms-ico::before{-webkit-mask-image:var(--rfm-${mark})!important;mask-image:var(--rfm-${mark})!important}`).join('')}
+${G}.mhms-card::after{display:none!important}${G}.mhms-card .mhms-mark{display:none!important}
+${G}.mhms-card .mhms-ico{align-self:center!important;margin:0!important;border-radius:50%;background:url('images/home-refresh/ui/disc-face.webp') 50%/104% no-repeat;box-shadow:inset 0 0 0 30px #140b2e8c,0 0 0 1.5px #e0ad45,0 2px 4px #000b}
+${G}.mhms-card .mhms-ico::before{background:#ffe9b0!important}${rfbTopSeal(G, 46, 27)}
+${G}.mhms-card>span>b{color:#fff!important;font-style:normal!important;font-size:17px!important;line-height:1.15!important;white-space:nowrap;${RFB_CARVE}}
+${G}.mhms-card small{color:#ece5ff!important;font-size:11px!important;font-weight:700!important;line-height:1.25!important;white-space:nowrap;text-shadow:0 1px 2px #000c}
+/* いる人の行(顔と名前)。名前は 12px。縦320 は、人数の印が題にかからないよう上を空ける */
+${G}[data-rhythm-free-people] [data-rhythm-beat-visitor-name]{font-size:12px!important;line-height:14px!important;color:#fff!important}${G}[data-rhythm-free-people]>small{color:#d9d0f6!important;font-size:10px!important}
+/* 待っている人数の印。札の角を切る形を、印の所だけ上へ広げる */
+${G}[data-rhythm-multi-free].mhms-card{clip-path:polygon(9px 0,calc(100% - 90px) 0,calc(100% - 90px) -10px,calc(100% - 9px) -10px,calc(100% - 9px) 0,100% 9px,100% calc(100% - 9px),calc(100% - 9px) 100%,9px 100%,0 calc(100% - 9px),0 9px)}
+${G}${COUNT}{position:absolute!important;z-index:2;right:10px;top:-9px;display:flex!important;align-items:center;gap:3px;height:19px;padding:0 7px 0 6px!important;color:#cfc4ee!important;font-size:11px!important;line-height:19px!important;background:#120b2a!important;box-shadow:inset 0 0 0 1.5px #a98235;clip-path:${rfbCut(5)};text-shadow:none!important}
+${G}${COUNT}::before{content:"";width:7px;height:7px;flex:none;border-radius:50%;background:#5d5384;box-shadow:inset 0 0 0 1px #0008}
+${G}${COUNT} b{min-width:1ch;font-size:13px!important;line-height:19px!important;text-align:center;color:inherit!important;text-shadow:none!important;font-variant-numeric:tabular-nums}
+${G}${COUNT}[data-on]{color:#fff!important;box-shadow:inset 0 0 0 1.5px #ffe08a}${G}${COUNT}[data-on]::before{background:#7dfb9b;box-shadow:0 0 5px #7dfb9b}
 /* 出てくる動きが終わったら、札ごとの層を手放す(終わっても層が残り、角を切る形と合わせて層が 11 → 18枚に増えていた) */
 ${T} .mhms-in{animation-fill-mode:backwards!important}
 /* 助手のひとことと、出す・出さない */
 ${T} [data-rhythm-mode-assistant-line]{border:0!important;border-radius:0!important;background:${RFB_INSET}!important;box-shadow:inset 0 0 0 1px #5a4d92;clip-path:${rfbCut(7)}}
 ${rfbOf(`${T} `, ['[data-rhythm-mode-toggle-art]', '[data-rhythm-mode-toggle-comment]'])}{border-radius:0!important;color:#efe8ff!important;font-size:11px!important;${rfbPlate('#54479a', 120, 30, 'iron')}}
 ${rfbOf(`${T} `, ['[data-rhythm-mode-toggle-art]', '[data-rhythm-mode-toggle-comment]'], '[aria-pressed=false]')}{color:#a79bd0!important;filter:brightness(.72)}
+/* お知らせの箱(マスモンを呼べる・マスモンランキング): 沈んだ石に、印を刻んだ円盤石と板のボタン */
+${rfbOf(`${T} `, RFB_TOP_NEWS)}{border:0!important;border-radius:0!important;background:${RFB_INSET}!important;box-shadow:inset 0 0 0 1.5px #a98235;clip-path:${rfbCut(9)};padding:9px 10px!important}${rfbOf(`${T} `, RFB_TOP_NEWS, '>p')}{color:#f3edff!important}
+${rfbOf(`${T} `, RFB_TOP_NEWS, '>span:first-child')}{position:relative;width:36px;height:36px;flex:none;border-radius:50%;font-size:0!important;background:url('images/home-refresh/ui/disc-face.webp') 50%/104% no-repeat;box-shadow:inset 0 0 0 20px #140b2e8c,0 0 0 1.5px #e0ad45}
+${rfbOf(`${T} `, RFB_TOP_NEWS, '>span:first-child::before')}{content:"";position:absolute;inset:8px;background:#ffe9b0;-webkit-mask:var(--rfm-note) center/contain no-repeat;mask:var(--rfm-note) center/contain no-repeat}${T} ${RFB_TOP_NEWS[1]}>span:first-child::before{-webkit-mask-image:var(--rfm-cup);mask-image:var(--rfm-cup)}
+${rfbOf(`${T} `, RFB_TOP_NEWS, ' button:first-child')}{padding:0 12px 3px!important;color:#3a2505!important;font-size:12px!important;${rfbPlate('#d9a441', 40, 30, 'gold')}}${rfbOf(`${T} `, RFB_TOP_NEWS, ' button:last-child')}{padding:0 12px 3px!important;color:#efe8ff!important;font-size:12px!important;${rfbPlate('#54479a', 120, 30, 'iron')}}
 /* 道具の列 */
 ${T} [data-mode-v2-dock]{gap:5px!important;border:0!important;background:none!important}
 ${T} [data-mode-v2-dock]>button{border:0!important;border-radius:0!important;color:#e6defc!important;background:${RFB_INSET}!important;box-shadow:inset 0 0 0 1px #5a4d92!important;clip-path:${rfbCut(6)}}
 ${T} [data-mode-v2-dock]>button:active,${G}.mhms-card:active{filter:brightness(.86)}
 /* 出す・出さないは2行の小さい板にして、助手のひとことに幅を譲る */
 ${T} [data-mode-v2-hero-foot] [data-rhythm-mode-assistant-toggles]>button{width:50px!important;padding:1px 0 3px!important;white-space:normal!important;line-height:1.15!important}
-/* 背の高い縦: 札を伸ばして、下の空きを埋める */
-@media(orientation:portrait) and (min-height:730px){${rfbOf(`${RFB_H}[data-mh-refresh] [data-mh-view-rotation="false"] main[data-rhythm-mode-select] [data-mode-v2-group] `, [...W, ...N])}{min-height:90px!important}}
+/* 背の高い縦: 下の空きは、板を伸ばして埋める(112px まで)。空きが無ければ 72px のまま */
+@media(orientation:portrait) and (min-height:661px){${['[data-mode-v2-board]{min-height:100%}', '[data-mode-v2-grid]{flex:1 0 auto}', '[data-mode-v2-group]{flex:1 0 auto}', '[data-mode-v2-group] .mhms-card{height:100%}', '[data-mode-v2-group] .mhms-card{max-height:112px}', '[data-mode-v2-group]:has([data-rhythm-free-people]) .mhms-card{max-height:none}'].map((x) => `${RFB_H} [data-mh-view-rotation="false"] main[data-rhythm-mode-select] ${x}`).join('')}}
 /* 背の低い縦(320×568): 見出しを省いて詰め、6つの行き先と道具の列を最初から全部見せる */
-@media(orientation:portrait) and (max-height:660px){${T}>header{padding:4px 8px!important}${T} [data-mode-v2-group]>h2{display:none!important}${T} .mhbr-stage{height:124px}${T} .mhbr-entry-line{min-height:48px;padding-block:3px}
+@media(orientation:portrait) and (max-height:660px){${T}>header{padding:4px 8px!important}${T} [data-mode-v2-group]>h2{display:none!important}${T} .mhbr-stage{height:114px}${T} .mhbr-entry-line{min-height:48px;padding-block:3px}
 ${rfbTopSmall(`${RFB_H}[data-mh-refresh] main[data-rhythm-mode-select] `)}
+${G}.mhms-card{padding-top:5px!important;padding-bottom:6px!important}${G}[data-rhythm-multi-free].mhms-card:has([data-rhythm-free-people]){padding-top:10px!important}${G}.mhms-card>span>b{font-size:14px!important}
 ${T} [data-rhythm-mode-session]{white-space:nowrap!important;flex-wrap:nowrap!important;column-gap:3px;font-size:9.5px}${T} [data-mode-v2-dock]{padding-top:2px!important}}
+/* 中くらいの縦(375×667): 見出しだけ省いて、4つの行き先を最初から全部見せる */
+@media(orientation:portrait) and (min-height:661px) and (max-height:719px){${T} [data-mode-v2-group]>h2{display:none!important}${G}.mhms-card{min-height:64px!important}}
+/* 幅の狭い縦: 題が縁に触れないよう、円盤石と題を少し小さく */
+@media(orientation:portrait) and (min-height:661px) and (max-width:384px){${rfbTopSeal(G, 40, 24)}${G}.mhms-card{column-gap:7px!important}${G}.mhms-card>span>b{font-size:16px!important}}
 /* 横: セッションと道具の列を右の列へ入れる。左は絵と助手のひとこと */
 ${refreshBeatLand(`${TL}[data-mode-v2-board]{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);gap:6px 10px!important;align-content:stretch;min-height:100%}
 ${TL}[data-mode-v2-board]>*{grid-column:1/-1;order:-1}${TL}[data-mode-v2-board]>[data-mode-v2-grid]{display:contents!important}${TL}[data-rhythm-mode-hub]{grid-column:1/-1}
 ${TL}[data-mode-v2-solo-stage]{grid-area:auto/1/span 4/auto!important}${TL}[data-mode-v2-solo-stage]>[data-rhythm-mode-solo]{display:flex!important;flex:1 1 auto;flex-direction:column}${TL}.mhbr-stage{flex:1 1 76px;height:auto;min-height:76px}${TL}.mhbr-entry-line{flex:none;width:100%}${TL}[data-mode-v2-group]{grid-template-rows:auto 1fr;align-content:stretch!important}${rfbOf(TL, ['[data-mode-v2-group]', '[data-rhythm-mode-session]', '[data-mode-v2-dock]'])}{grid-area:auto/2/auto/auto!important;order:0}
 ${TL}[data-mode-v2-dock]{align-self:end;padding-top:0!important;margin:0!important}${TL}[data-rhythm-mode-session]{margin:0!important}
-${rfbOf(GL, [...W, ...N])}{min-height:62px!important}`)}
+${GL}.mhms-card{min-height:62px!important}
+${TL}[data-mode-v2-board]:has([data-rhythm-free-people]) [data-mode-v2-group]>h2{display:none!important}${TL}[data-mode-v2-board]:has([data-rhythm-free-people]) [data-mode-v2-group]{grid-template-rows:1fr!important}${TL}[data-mode-v2-board]:has([data-rhythm-free-people]) [data-rhythm-multi-free]>[data-rhythm-multi-lobby-count]{top:-4px!important}${TL}[data-mode-v2-group] [data-rhythm-multi-free].mhms-card:has([data-rhythm-free-people]){padding-top:10px!important;row-gap:3px!important}`)}
 /* 背の低い横(568×320): 見出しを省く */
 @media(orientation:landscape) and (max-height:359px){${rfbTopLow(RFB_H + ' ')}}@media(orientation:portrait) and (max-width:359px){${rfbTopLow(RFB_H + ' [data-mh-view-rotation="true"] ')}}
+`; };
+
+// ==== ビートランクが上がった時のお祝い ====
+// 2026-12-22 総点検13位「小さな六角と絵文字の札だけ。後ろの結果の字が透ける」。時刻・音の呼び方・押すと先へ進む決まりは 43-player-rank-ui.jsx の PlayerRankUpFx のまま(ここは絵だけ)。
+//   0〜0.5秒 円盤石の上で、前のランクの六角が震えて溝から光がもれる → 0.5秒 割れる → 0.75秒 溝がいっぱいに光り、1.6倍の六角が飛び出して翼が開く・光の筋 → もらった物が1つずつ台に乗る
+//   石の六角は、面ごとに明るさを変えて立体に見せる(1枚の絵は足していない)。動かすのは位置・大きさ・濃さだけ
+const RFB_RANK_COLORS = Object.freeze({
+  1: { l: '#ffb56e', a: '#ffdcb8', b: '#e08a4a', c: '#6e3312', ray: '#ff9d5c', face: '#a9541f', cut: ['#f0b27c', '#a85a26', '#4f200a', '#7a3a14', '#cf7f42', '#ffe6cb'] },
+  2: { l: '#dceaff', a: '#ffffff', b: '#b9c6d8', c: '#4c596e', ray: '#bcd4ff', face: '#74839a', cut: ['#e8eef6', '#8f9db2', '#414d60', '#5f6d82', '#b9c5d5', '#ffffff'] },
+  3: { l: '#ffe27a', a: '#fff6c8', b: '#f5bb3f', c: '#85500a', ray: '#ffcf4a', face: '#d08d18', cut: ['#ffe48a', '#cc8a18', '#663a05', '#935a0d', '#f3b93a', '#fffbdc'] },
+  4: { l: '#e2a6ff', a: '#f8e2ff', b: '#bb74f5', c: '#52198f', ray: '#c07bff', face: '#7f3cc4', cut: ['#e4b2ff', '#8f45d6', '#3b0c70', '#60229f', '#b973f2', '#fdeeff'] },
+  5: { l: '#ffffff', a: '#ffffff', b: '#8ad2ff', c: '#4a3cc0', ray: '#ffffff', face: '#2a2168', cut: ['#ffd98a', '#8cf0a8', '#7ab8ff', '#a48bff', '#ff8fd2', '#ff9f9f'] },
+});
+// 翼: 根元から開く4枚の刃 [角度, 長さ]。1枚を上の面(明るい)と下の面(暗い)に分ける
+const RFB_WING = [[-62, 74], [-36, 100], [-10, 116], [17, 96]];
+const RefreshBeatWing = ({ side }) => <svg className={`rbu-wing ${side}`} viewBox={side === 'l' ? '-124 -100 130 152' : '-6 -100 130 152'} aria-hidden="true"><g transform={side === 'l' ? 'scale(-1 1)' : undefined}>{RFB_WING.map(([deg, len], i) => <g key={i} transform={`rotate(${deg})`} data-i={i}><path className="u" d={`M12-9L${len * 0.62}-13L${len} 0H12z`}/><path className="d" d={`M12 0H${len}L${len * 0.58} 10L12 8z`}/></g>)}</g></svg>;
+const RefreshBeatHex = ({ rank, t }) => <span className="rbu-hex" data-t={t}><i/><u/><s/><b className={String(rank).length >= 3 ? 'w3' : undefined}>{rank}</b></span>;
+// 「ビートP 200」「セッション券 1枚」を、名前と数に分ける。品物の絵がある物は絵、無い物は今までの印
+const refreshBeatGain = (g) => { const m = /^(.+?)\s+([\d,]+.*)$/.exec(String(g.text || '')), name = m ? m[1] : String(g.text || ''); return { name, num: m ? m[2] : '', id: { 'ビートP': 'beatPoint', 'セッション券': 'session_ticket', '性格の種': 'buddy_trait_seed' }[name] || '' }; };
+const refreshBeatRankUp = ({ stage, next, from, to, tierFrom, tierTo, tierUp, list, gainStart, label }) => { ensureRefreshBeatCss(); return (
+  <div data-player-rank-up-fx="beat" data-player-rank-up-fx-stage={stage} data-t={tierTo.t} data-up={tierUp ? '1' : undefined} data-n={Math.min(5, list.length)} className={`mh-prfx rbu ${stage}`} role="dialog" aria-modal="true"
+    aria-label={`${label}が${to}に上がりました`} tabIndex={0} onClick={next} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ' || e.key === 'Escape') { e.preventDefault(); next(); } }}>
+    <i className="rbu-rays" aria-hidden="true"><i/></i>
+    <div className="rbu-stage">
+      <div className="rbu-emblem" aria-hidden="true">
+        <i className="rbt-disc" data-t="up"><i className="rbt-base"/><i className="rbt-rim"/><i className="rbt-turn"><i className="rbt-face"/><i className="rbt-lit"/></i></i>
+        <RefreshBeatWing side="l"/><RefreshBeatWing side="r"/>
+        <i className="rbu-ring"/><i className="rbu-ring two"/><i className="rbu-chips"/><i className="rbu-sparks"/><i className="rbu-sparks two"/>
+        <span className="rbu-old l"><RefreshBeatHex rank={from} t={tierFrom.t}/></span><span className="rbu-old r"><RefreshBeatHex rank={from} t={tierFrom.t}/></span>
+        <span className="rbu-new"><RefreshBeatHex rank={to} t={tierTo.t}/></span>
+      </div>
+      <div className="rbu-title">RANK UP!</div>
+      <div className="rbu-kind">{label}<b>{from}</b><i aria-hidden="true"/><b>{to}</b></div>
+      {tierUp && <div className="rbu-band">{`${tierTo.name}に昇格!`}</div>}
+      {list.length > 0 && <ul className="rbu-gains" aria-label="もらった物">{list.map((g, i) => { const it = refreshBeatGain(g); return (
+        <li key={i} className={`mh-prfx-gain rbu-gain${g.bonus ? ' bonus' : ''}`} style={{ '--d': `${gainStart + i * 0.35}s` }}>
+          {g.bonus && <em>5ランクごと</em>}
+          <span className="pic" aria-hidden="true">{it.id && itemMarkOf(it.id) ? <ItemSeal id={it.id}/> : cardIconNode(g.icon, 40)}</span>
+          <span className="txt"><small>{it.name}</small>{it.num && <b>{it.num}</b>}{g.note && <u style={JA_WRAP_STYLE}>{jaWrap(String(g.note).replace(/^5ランクごとのおまけ\((.*)\)$/, '$1').replace(/\(ランク[\d,]+ → [\d,]+\)$/, ''))}</u>}</span>
+        </li>); })}</ul>}
+    </div>
+    <div className="rbu-hint">{stage === 'play' ? '押すと先へ' : '押すと閉じる'}</div>
+    <i className="rbu-flash" aria-hidden="true"/>
+  </div>); };
+const RFB_HEX = 'polygon(50% 0,100% 18%,100% 70%,50% 100%,0 70%,0 18%)';
+// 飛び散る光の粒(1つの点の影だけで描く。[横, 縦, 大きさ])
+const rfbDots = (n, r0, r1, colors, seed, k = 1) => Array.from({ length: n }, (_, i) => { const a = (i * 137.5 + seed) * Math.PI / 180, r = r0 + ((i * 7 + seed) % 10) / 10 * (r1 - r0); return `${Math.round(Math.cos(a) * r)}px ${Math.round(Math.sin(a) * r)}px 0 ${((i * 3 + seed) % 4 - 1) * k}px ${colors[i % colors.length]}`; }).join(',');
+const refreshBeatRankUpCss = () => { const U = `${RFB_H} .rbu.mh-prfx`, P = `${U}.play`, D = `${U}.done`; return `
+${U}{--h:clamp(96px,min(40cqw,18.5cqh),190px);--cy:37cqh;background:#0b0720;overflow:hidden;color:#fff}
+${U}::before{content:"";position:absolute;inset:0;background:radial-gradient(70cqmax 46cqmax at 50% var(--cy),color-mix(in srgb,var(--ray) 46%,#1d1145),#1d1145 46%,#0b0720 100%)}
+${Object.entries(RFB_RANK_COLORS).map(([t, c]) => `${U}[data-t="${t}"]{--l:${c.l};--a:${c.a};--b:${c.b};--c:${c.c};--ray:${c.ray}}${U} .rbu-hex[data-t="${t}"]{--fc:${c.face};--ink:${c.c};--cut:conic-gradient(from 0deg at 50% 47%,${c.cut[0]} 0 57.5deg,${c.cut[1]} 57.5deg 117.5deg,${c.cut[2]} 117.5deg 180deg,${c.cut[3]} 180deg 242.5deg,${c.cut[4]} 242.5deg 302.5deg,${c.cut[5]} 302.5deg)}`).join('')}
+${U}[data-n="4"],${U}[data-n="5"]{--cy:26cqh;--pic:48px}${U}[data-n="4"] .rbu-gain,${U}[data-n="5"] .rbu-gain,${U}[data-n="3"] .rbu-gain{padding-top:18px}
+/* 光の筋。外側で開き、内側はゆっくり回って止まる(回り続けると、終わった後も大きい面を重ねたままになる) */
+${U} .rbu-rays{position:absolute;left:50%;top:var(--cy);width:640px;height:640px;margin:-320px 0 0 -320px;opacity:.95}
+${U} .rbu-rays>i{position:absolute;inset:0;border-radius:50%;background:repeating-conic-gradient(from 0deg,color-mix(in srgb,var(--ray) 62%,#0000) 0 5deg,#0000 5deg 15deg,color-mix(in srgb,var(--ray) 34%,#0000) 15deg 18deg,#0000 18deg 30deg);-webkit-mask:radial-gradient(closest-side,#000 24%,#0009 52%,#0000);mask:radial-gradient(closest-side,#000 24%,#0009 52%,#0000);transform:rotate(34deg)}
+${U}[data-t="5"] .rbu-rays>i{background:repeating-conic-gradient(from 0deg,#ff8fa08c 0 5deg,#0000 5deg 15deg,#ffe08a80 15deg 20deg,#0000 20deg 30deg,#a0f5b080 30deg 35deg,#0000 35deg 45deg,#8ad2ff8c 45deg 50deg,#0000 50deg 60deg,#d0a8ff8c 60deg 65deg,#0000 65deg 72deg)}
+${U} .rbu-stage{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;padding:calc(var(--cy) - var(--h)*.95) 14px 44px;overflow:hidden auto;scrollbar-width:none}
+${U} .rbu-emblem{position:relative;flex:none;width:calc(var(--h)*1.9);height:calc(var(--h)*1.9);margin-bottom:calc(var(--h)*-.2)}
+/* 円盤石: 溝と縁の光は、上がったランクの色 */
+${U} .rbt-disc{--w:calc(var(--h)*1.9);--lit:var(--l);--rc:var(--b);--rg:color-mix(in srgb,var(--ray) 60%,#0000);--lx:50%;left:0;top:0;z-index:0}${rfbOf(`${U} `, ['.rbu-old', '.rbu-new'])}{z-index:2}${rfbOf(`${U} `, ['.rbu-wing', '.rbu-ring'])}{z-index:1}${rfbOf(`${U} `, ['.rbu-chips', '.rbu-sparks'])}{z-index:3}
+${U} .rbt-disc::before{background:radial-gradient(circle,#10091cb0 0,#10091c70 34%,#10091c00 52%)}
+${rfbOf(`${U} `, ['.rbt-lit', '.rbt-rim'])}{opacity:1}${U}[data-t="5"] .rbt-lit{background:${RFB_RAINBOW}}
+/* 六角: 外は6つの面、その内側に彫った石 */
+${U} .rbu-hex{position:relative;display:block;width:var(--h);height:calc(var(--h)*1.11);filter:drop-shadow(0 calc(var(--h)*.05) 0 #0009)}
+${rfbOf(`${U} .rbu-hex>`, ['i', 'u', 's'])}{position:absolute;inset:0;display:block;clip-path:${RFB_HEX};background:var(--cut);text-decoration:none}
+${U} .rbu-hex>i::after{content:"";position:absolute;inset:8.2%;clip-path:${RFB_HEX};background:#0b0514b8}
+${U} .rbu-hex>u{inset:10%;background:radial-gradient(90% 60% at 34% 16%,#ffffff8c,#fff0 70%),linear-gradient(#0000 40%,#0000005c),${RFB_ST} 30px 20px/200px,linear-gradient(var(--fc),var(--fc))}
+${U} .rbu-hex>s{background:none}${U} .rbu-hex>s::before{content:"";position:absolute;inset:-10% 0;width:34%;transform:translateX(-190%) skewX(-18deg);background:linear-gradient(90deg,#fff0,#ffffffb8,#fff0)}
+${U} .rbu-hex>b{position:absolute;inset:-3% 0 3%;display:flex;align-items:center;justify-content:center;font-size:calc(var(--h)*.56);font-weight:900;line-height:1;letter-spacing:-.05em;color:#fff;-webkit-text-stroke:calc(var(--h)*.075) var(--ink);paint-order:stroke fill;text-shadow:0 calc(var(--h)*.03) 0 var(--ink)}${U} .rbu-hex>b.w3{font-size:calc(var(--h)*.42)}
+${rfbOf(`${U} `, ['.rbu-old', '.rbu-new'])}{position:absolute;left:calc(50% - var(--h)*.5);top:calc(50% - var(--h)*.555)}
+${U} .rbu-old.l{clip-path:polygon(-10% -10%,54% -10%,41% 34%,57% 52%,44% 110%,-10% 110%)}${U} .rbu-old.r{clip-path:polygon(54% -10%,110% -10%,110% 110%,44% 110%,57% 52%,41% 34%)}
+/* 翼 */
+${U} .rbu-wing{position:absolute;top:calc(50% - var(--h)*.8);width:calc(var(--h)*.94);height:calc(var(--h)*1.1);overflow:visible;transform-origin:4% 66%}${U} .rbu-wing.r{left:calc(50% + var(--h)*.33)}${U} .rbu-wing.l{right:calc(50% + var(--h)*.33);transform-origin:96% 66%}
+${U} .rbu-wing path{stroke:#1a0d2ecc;stroke-width:1.6;stroke-linejoin:round}${U} .rbu-wing .u{fill:var(--a)}${U} .rbu-wing .d{fill:var(--b)}${U} .rbu-wing [data-i="0"] .d,${U} .rbu-wing [data-i="3"] .d{fill:var(--c)}${U} .rbu-wing [data-i="0"] .u,${U} .rbu-wing [data-i="3"] .u{fill:var(--b)}
+${U}[data-t="5"] .rbu-wing [data-i="0"] .u{fill:#ff9fc0}${U}[data-t="5"] .rbu-wing [data-i="1"] .u{fill:#ffe08a}${U}[data-t="5"] .rbu-wing [data-i="2"] .u{fill:#a0f5b0}${U}[data-t="5"] .rbu-wing [data-i="3"] .u{fill:#8ad2ff}
+/* 広がる輪・石のかけら・光の粒 */
+${rfbOf(`${U} `, ['.rbu-ring', '.rbu-chips', '.rbu-sparks'])}{position:absolute;left:50%;top:50%;opacity:0;pointer-events:none}
+${U} .rbu-ring{width:calc(var(--h)*1.5);height:calc(var(--h)*1.5);margin:calc(var(--h)*-.75) 0 0 calc(var(--h)*-.75);border-radius:50%;border:5px solid var(--a)}
+${U} .rbu-chips{width:6px;height:6px;box-shadow:${rfbDots(18, 24, 64, ['#c98f5c', '#8a5b34', '#ffe2a0'], 3)}}
+${U} .rbu-sparks{width:2px;height:2px;margin:-1px;box-shadow:${rfbDots(34, 34, 92, ['#fff', '#ffe08a', '#ffc45c', 'var(--l)'], 5, 0.5)}}${U} .rbu-sparks.two{box-shadow:${rfbDots(30, 22, 74, ['#fff6cf', 'var(--a)', '#ffe08a'], 2, 0.35)}}
+/* 題 */
+${U} .rbu-title{position:relative;z-index:1;flex:none;font-size:clamp(28px,calc(var(--h)*.37),70px);font-weight:900;font-style:italic;line-height:1.12;letter-spacing:.02em;white-space:nowrap;padding:0 .12em;color:#0000;background:linear-gradient(#fffdf0 12%,#ffe58c 42%,#e59a1c 55%,#ffd566 72%,#fff3c0);-webkit-background-clip:text;background-clip:text;filter:drop-shadow(0 1px 0 #7a4408) drop-shadow(0 3px 0 #4d2703) drop-shadow(0 4px 5px #000a)}
+${U} .rbu-kind{flex:none;display:flex;align-items:center;gap:8px;margin-top:4px;padding:3px 16px 5px;font-size:clamp(12px,calc(var(--h)*.095),16px);font-weight:900;line-height:1.3;color:#e6dcff;background:#120b2a;box-shadow:inset 0 0 0 1.5px #a98235;clip-path:${rfbCut(7)}}
+${U} .rbu-kind b{font-size:1.3em;line-height:1;color:#fff}${U} .rbu-kind b:last-child{font-size:1.55em;color:var(--a)}${U} .rbu-kind i{width:.72em;height:.86em;background:#ffd65c;clip-path:polygon(0 0,100% 50%,0 100%)}
+${U} .rbu-band{flex:none;align-self:stretch;margin:9px -14px 0;padding:6px 0 7px;text-align:center;font-size:clamp(16px,calc(var(--h)*.15),26px);font-weight:900;line-height:1.2;color:#fff;-webkit-text-stroke:4px #1a0d2e;paint-order:stroke fill;background:linear-gradient(90deg,#0000,color-mix(in srgb,var(--c) 90%,#0000) 16% 84%,#0000)}
+/* もらった物: 品物の絵を主役にした、石の台 */
+${U} .rbu-gains{flex:none;list-style:none;margin:12px 0 0;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:8px;width:100%;max-width:560px}
+${U} .rbu-gain{position:relative;box-sizing:border-box;flex:0 1 calc(50% - 4px);max-width:190px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 6px 10px;text-align:center;opacity:1;${rfbPlate('#43357e', 60, 20, 'gold')}}
+${U}[data-n="3"] .rbu-gain,${U}[data-n="5"] .rbu-gain{flex-basis:calc(33.33% - 6px)}
+${U} .rbu-gain.bonus{background:${rfbStone('#7a5a9c', 150, 40)}!important;box-shadow:none!important}
+${U} .rbu-gain .pic{display:block;width:var(--pic,clamp(44px,calc(var(--h)*.46),76px));height:var(--pic,clamp(44px,calc(var(--h)*.46),76px));margin-bottom:-5px;background:radial-gradient(closest-side,#ffe9a066,#ffe9a000)}${U} .rbu-gain .pic .mhr-item{display:block;width:100%;height:100%;flex:none}${U} .rbu-gain .pic img{width:100%;height:100%;object-fit:contain;transform:translate(7%,4%)}
+${U} .rbu-gain .txt{display:block;min-width:0}${U} .rbu-gain small{display:block!important;font-size:12px;font-weight:900;line-height:1.25;color:#efe8ff}${U} .rbu-gain b{font-size:22px;line-height:1.1;color:#ffe58c;text-shadow:0 2px 0 #1a0d2e;white-space:nowrap}
+${U} .rbu-gain u{display:block;margin-top:2px;font-size:10px;font-weight:700;line-height:1.3;text-decoration:none;color:#cfc3f2}
+${U} .rbu-gain em{position:absolute;left:0;top:0;padding:1px 9px 2px 7px;font-size:10px;font-weight:900;font-style:normal;line-height:1.4;color:#3a2505;background:#ffd65c;clip-path:polygon(0 0,100% 0,calc(100% - 7px) 100%,0 100%)}
+${U} .rbu-hint{position:absolute;left:0;right:0;bottom:max(12px,var(--mh-sa-bottom,0px));text-align:center;font-size:13px;font-weight:900;color:#f3edff;text-shadow:0 1px 3px #000}
+${U} .rbu-flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+/* 背の低い縦(320×568) */
+@container (orientation:portrait) and (max-height:620px){${U} .rbu-stage{--h:104px;padding-bottom:30px}${U}[data-n="4"],${U}[data-n="5"]{--cy:19.5cqh;--pic:36px}${U}[data-n="4"] .rbu-stage,${U}[data-n="5"] .rbu-stage{--h:80px}${U}[data-n] .rbu-gain{padding:5px 4px 8px}${U}[data-n="4"] .rbu-gain,${U}[data-n="5"] .rbu-gain{padding-top:16px}${U} .rbu-gains{margin-top:8px;gap:6px}${U} .rbu-gain b{font-size:18px}${U}[data-n="4"] .rbu-gain u,${U}[data-n="5"] .rbu-gain u{display:none}${U} .rbu-hint{bottom:4px;font-size:12px}}
+/* 横: 印・題・もらった物を、まん中に縦に並べる */
+@container (orientation:landscape) and (max-height:520px){${U}[data-n]{--cy:29cqh}${U}[data-n="4"],${U}[data-n="5"]{--cy:28.5cqh}${U} .rbu-stage{--h:clamp(84px,27cqh,140px);padding-bottom:24px}${U} .rbu-emblem{margin-bottom:calc(var(--h)*-.42)}${U} .rbu-title{font-size:calc(var(--h)*.4)}${U} .rbu-kind{margin-top:1px;padding:1px 14px 3px}
+${U} .rbu-band{margin-top:5px;padding:3px 0 4px}${U} .rbu-gains{margin-top:7px;max-width:740px;flex-wrap:nowrap;gap:7px}${U}[data-n] .rbu-gain{--pic:46px;flex:0 1 250px;max-width:none;flex-direction:row;gap:6px;padding:3px 10px 7px;text-align:left}${U}[data-n] .rbu-gain .pic{margin:0}${U}[data-n="4"] .rbu-gain,${U}[data-n="5"] .rbu-gain{--pic:40px;padding:13px 6px 7px;gap:4px}${U}[data-n] .rbu-gain small{white-space:nowrap}${U}[data-n="5"] .rbu-gain small{font-size:11.5px;letter-spacing:-.03em}${U} .rbu-gain b{font-size:19px}
+${U}[data-n="3"] .rbu-gain u,${U}[data-n="4"] .rbu-gain u,${U}[data-n="5"] .rbu-gain u{display:none}${U} .rbu-hint{bottom:max(5px,var(--mh-sa-bottom,0px));font-size:12px}}
+@container (orientation:landscape) and (max-height:345px){${U} .rbu-stage{padding-bottom:20px}${U}[data-n] .rbu-gain{--pic:36px;flex-basis:200px;padding:2px 7px 6px;gap:4px}${U}[data-n="4"],${U}[data-n="5"]{--cy:24cqh}${U}[data-n="4"] .rbu-stage,${U}[data-n="5"] .rbu-stage{--h:74px}${U}[data-n="4"] .rbu-gain,${U}[data-n="5"] .rbu-gain{--pic:28px;flex-direction:column;gap:0;padding:14px 3px 7px;text-align:center}${U} .rbu-gain u{display:none}${U} .rbu-gain b{font-size:16px}${U} .rbu-gain small{font-size:11px}${U} .rbu-hint{font-size:11px;bottom:4px}}
+/* 動き */
+${P}{animation:rbuIn .18s ease-out}
+${P} .rbt-lit,${P} .rbt-rim{animation:rbuLeak .95s linear both}${P} .rbu-old .rbu-hex{animation:rbuShake .5s ease-in both}${P} .rbu-old.l{animation:rbuBreakL .42s cubic-bezier(.3,.1,.7,1) .5s both}${P} .rbu-old.r{animation:rbuBreakR .42s cubic-bezier(.3,.1,.7,1) .5s both}
+${P} .rbu-chips{animation:rbuBurst .6s cubic-bezier(.1,.7,.3,1) .5s both}${P} .rbu-new{animation:rbuPop .55s cubic-bezier(.2,1.5,.4,1) .75s both}${P} .rbu-rays{animation:rbuRays .8s cubic-bezier(.1,.8,.3,1) .75s both}${P} .rbu-rays>i{animation:rbuTurn 3.8s cubic-bezier(.2,.6,.4,1) .75s both}
+${P} .rbu-ring{animation:rbuRing .75s ease-out .75s}${P} .rbu-ring.two{animation-delay:.92s;animation-duration:.95s}${P} .rbu-sparks{--s:2.6;animation:rbuBurst 1.25s cubic-bezier(.1,.7,.3,1) .75s both}${P} .rbu-sparks.two{--s:3.6;animation-duration:1.7s;animation-delay:.8s}
+${P} .rbu-wing.r{animation:rbuWingR .5s cubic-bezier(.2,1.5,.4,1) .9s both}${P} .rbu-wing.l{animation:rbuWingL .5s cubic-bezier(.2,1.5,.4,1) .9s both}
+${P} .rbu-title{animation:rbuSlam .38s cubic-bezier(.2,.9,.3,1) .9s both}${P} .rbu-kind{animation:mhPrfxFade .3s ease-out 1.15s both}${P} .rbu-band{animation:mhPrfxBand .5s ease-out 1.3s both}${P} .rbu-gain{animation:rbuLand .42s cubic-bezier(.3,1.3,.5,1) var(--d) both}
+${P} .rbu-flash{animation:rbuFlash .5s ease-out .72s}${U}[data-up].play .rbu-flash{--f:.92;animation-duration:.7s}
+${rfbOf(`${U} .rbu-new `, ['.rbu-hex>s::before'])}{animation:rbuShine 4.6s ease-in-out 1.7s infinite!important}
+${rfbOf(`${D} `, ['.rbu-old', '.rbu-ring', '.rbu-chips', '.rbu-sparks', '.rbu-flash'])}{display:none}
+@keyframes rbuIn{from{opacity:0}}
+@keyframes rbuLeak{0%{opacity:0}50%{opacity:.75}56%{opacity:.35}80%{opacity:1}}
+@keyframes rbuShake{0%{transform:none}15%{transform:translate(-3px,1px) rotate(-2deg)}30%{transform:translate(4px,-1px) rotate(2deg)}45%{transform:translate(-5px,0) rotate(-3deg)}60%{transform:translate(6px,1px) rotate(4deg) scale(1.03)}75%{transform:translate(-7px,-1px) rotate(-4deg) scale(1.05)}90%{transform:translate(6px,0) rotate(4deg) scale(1.08)}100%{transform:scale(1.1)}}
+@keyframes rbuBreakL{0%{transform:none;opacity:1}100%{transform:translate(-96px,70px) rotate(-46deg) scale(.8);opacity:0}}
+@keyframes rbuBreakR{0%{transform:none;opacity:1}100%{transform:translate(96px,70px) rotate(46deg) scale(.8);opacity:0}}
+@keyframes rbuBurst{0%{opacity:0;transform:scale(.3) rotate(20deg)}12%{opacity:1}60%{opacity:1}100%{opacity:0;transform:scale(var(--s,2.1)) rotate(45deg)}}
+@keyframes rbuPop{0%{opacity:0;transform:scale(.25)}30%{opacity:1}100%{opacity:1;transform:none}}
+@keyframes rbuRays{0%{opacity:0;transform:scale(.15)}100%{opacity:.95;transform:none}}
+@keyframes rbuTurn{from{transform:none}to{transform:rotate(34deg)}}
+@keyframes rbuRing{0%{opacity:1;transform:scale(.45)}100%{opacity:0;transform:scale(2.7)}}
+@keyframes rbuWingR{0%{opacity:0;transform:rotate(64deg) scale(.3)}100%{opacity:1;transform:none}}
+@keyframes rbuWingL{0%{opacity:0;transform:rotate(-64deg) scale(.3)}100%{opacity:1;transform:none}}
+@keyframes rbuSlam{0%{opacity:0;transform:scale(2.4)}60%{opacity:1;transform:scale(.94)}100%{opacity:1;transform:none}}
+@keyframes rbuLand{0%{opacity:0;transform:translateY(-46px) scale(1.18)}70%{opacity:1;transform:translateY(3px) scale(1.02,.97)}100%{opacity:1;transform:none}}
+@keyframes rbuFlash{0%{opacity:var(--f,.6)}28%{opacity:calc(var(--f,.6)*.4)}60%{opacity:calc(var(--f,.6)*.1)}100%{opacity:0}}
+@keyframes rbuShine{0%{transform:translateX(-190%) skewX(-18deg)}22%,100%{transform:translateX(420%) skewX(-18deg)}}
+@media(prefers-reduced-motion:reduce){${U} .rbu-new .rbu-hex>s::before{animation:none!important}}
 `; };
 
 // ==== ランキング(この曲・総合・週間・イベント・マスモン・ビートランク) ====
@@ -463,7 +622,12 @@ ${rfbOf(GL, [...W, ...N])}{min-height:62px!important}`)}
 // 幅は容れ物の幅(cqw)から出すので、画面を回した時も測り直しが要らない
 const rbtNameWidth = (text) => { let n = 0; for (const c of String(text || '')) n += /[\x20-\x7e\uff61-\uff9f]/.test(c) ? 0.68 : 1; return Math.max(1, Math.ceil(n * 10) / 10); };
 const RbtFit = ({ children }) => <span className="rbt-fit" style={{ '--n': rbtNameWidth(Array.isArray(children) ? children.join('') : children) }}>{children}</span>;
-const refreshBeatRankCss = () => { const EV = ['.rbt-es', '.rbt-et'], P = `${RFB_H} main[data-rhythm-ranking] `, Y = `${RFB_H} [data-rhythm-mode-ranking-layer]`, W = `${RFB_H} .rbt-line`, DISC = "url('images/home-refresh/ui/disc-face.webp')",
+// 順位がまだ無い時・準備中・読み込めない時(2026-12-22 総点検18位「字だけで、下が空いたまま」)。円盤石の台に乗ったモンスター + 一言 + 次にすること(あれば金の板1つ)を、まん中にまとめる
+const RefreshBeatEmpty = ({ mon = 'mocchi', title, note = '', act = '', onAct = null, dim = false, children = null, ...rest }) => <div {...rest} className="rbt-empty" data-dim={dim ? '1' : undefined}>
+  <span className="stand" aria-hidden="true"><i className="rbt-disc" data-t="no"><i className="rbt-base"/></i><span><img src={`images/monster-icons/face/${mon}.png`} alt="" draggable={false} decoding="async"/></span></span>
+  <b style={JA_WRAP_STYLE}>{jaWrap(title)}</b>{note && <p style={JA_WRAP_STYLE}>{jaWrap(note)}</p>}{children}{onAct && <button type="button" className="rbt-go" data-rbt-empty-go onClick={onAct}>{act}</button>}
+</div>;
+const refreshBeatRankCss = () => { const E = `${RFB_H}[data-mh-refresh] .rbt-empty.rbt-empty`, EV = ['.rbt-es', '.rbt-et'], P = `${RFB_H} main[data-rhythm-ranking] `, Y = `${RFB_H} [data-rhythm-mode-ranking-layer]`, W = `${RFB_H} .rbt-line`, DISC = "url('images/home-refresh/ui/disc-face.webp')",
   LI = ['[data-rhythm-ranking-list]>li', '[data-rhythm-total-list]>li', '[data-rhythm-event-list]>li'], B = '[data-rhythm-buddy-ranking-row="', K = '[data-player-rank-board=beat]>ol:first-of-type>[data-player-rank-row]';
   const top = (n, tail = '') => rfbOf(`${RFB_H} `, [...LI.map((l) => `${l}:nth-child(${n})>.rbt-line`), `.rbt-buddy${B}${n}"]`, `${K}:nth-child(${n})`], tail);
   const no = (n) => rfbOf(`${RFB_H} `, [...LI.map((l) => `${l}:nth-child(${n}) .rbt-no`), `.rbt-buddy${B}${n}"]>.rbt-no`, `${K}:nth-child(${n})>b`]);
@@ -509,6 +673,18 @@ ${rfbOf('', [1, 2, 3].map(no))}{color:#fff!important;font-size:19px!important;fo
 ${no(1)}{width:46px!important;height:46px;margin-left:0;font-size:24px!important;color:#fff2b8!important;filter:saturate(1.5) brightness(1.18)}${no(2)}{filter:grayscale(.85) brightness(1.2)}
 ${rfbOf(`${RFB_H} `, ['.rbt-line[data-rbt-mine]', '.rbt-line[data-rbt-mine].mhg-tap', '[data-player-rank-row=beat][data-player-rank-mine]'])}{background:linear-gradient(90deg,#7363c4,#4a3d8c)!important;box-shadow:inset 4px 0 0 #ffd65c,inset 0 -1px 0 #4b3f7c!important}
 ${W} .rbt-who>p:first-child{font-size:14px;line-height:1.3;color:#fff;text-shadow:0 1px 2px #0009}${W} .rbt-who>p{font-size:11px;line-height:1.3}${W} .rbt-who>.text-slate-400{color:#b9aede}
+/* 順位がまだ無い時。残りの高さのまん中に置く。円盤石の内側の面に、モンスターの顔を入れる */
+${rfbOf(`${RFB_H}[data-mh-refresh] `, ['[data-rhythm-ranking-scroll]', '[data-rhythm-buddy-ranking]>.overflow-y-auto', '[data-rhythm-beat-rank-ranking]>.overflow-y-auto'], ':has(>.rbt-empty)')}{display:flex!important;flex-direction:column}
+${E}{--d:clamp(112px,calc(var(--mh-vh)*.21),176px);flex:1 0 auto;grid-column:1/-1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:4px 16px 12px!important;text-align:center;background:none!important;box-shadow:none!important;clip-path:none!important}
+${E} .stand{position:relative;display:block;flex:none;width:var(--d);height:var(--d);margin-bottom:4px}${E} .rbt-disc{--w:var(--d);left:0;top:0;z-index:0}${E} .rbt-base{filter:none!important}
+${E} .stand>span{position:absolute;z-index:1;left:9.5%;top:8.6%;width:79.6%;height:79.6%;overflow:hidden;border-radius:50%;background:#120a2a8a}${E} .stand img{position:absolute;left:5%;bottom:-4%;width:90%;height:90%;object-fit:contain}
+${E}[data-dim] .rbt-base{filter:grayscale(.75) brightness(.7)!important}${E}[data-dim] .stand img{filter:grayscale(.45) brightness(.78)}
+${E}>b{display:block;max-width:100%;font-size:18px;font-weight:900;line-height:1.35;color:#fff;${RFB_CARVE}}${E}>p{margin:0;font-size:13px;font-weight:700;line-height:1.55;color:#d9d0f6}
+${RFB_H} .rbt-go{min-width:200px;min-height:50px;margin-top:8px;padding:0 20px 5px;font-size:16px;font-weight:900;color:#2f1b02;text-shadow:0 1px 0 #fff8;${rfbPlate('#e8b850', 20, 70, 'main')}}${RFB_H} .rbt-go:active{filter:brightness(.88)}
+@media(orientation:portrait) and (max-height:620px){${RFB_H}[data-mh-refresh] [data-mh-view-rotation="false"] [data-rhythm-ranking-empty].rbt-empty.rbt-empty{--d:82px;gap:3px}${RFB_H} [data-mh-view-rotation="false"] .rbt-go{min-height:46px;margin-top:5px}}
+/* 横: 左に円盤石、右に字とボタン */
+${refreshBeatLand(`R .rbt-empty.rbt-empty.rbt-empty.rbt-empty{--d:clamp(104px,calc(var(--mh-vh)*.34),150px);display:grid!important;grid-template-columns:auto minmax(0,300px);grid-template-rows:1fr auto auto auto 1fr;gap:4px 26px;align-content:center;justify-content:center;justify-items:start;text-align:left}R .rbt-empty.rbt-empty .stand{grid-area:1/1/6/2;align-self:center;margin:0}R .rbt-empty.rbt-empty>b{grid-area:2/2}R .rbt-empty.rbt-empty>p{grid-area:3/2}R .rbt-empty.rbt-empty>.rbt-go{grid-area:4/2}`)}
+@media(orientation:portrait){${RFB_H}[data-mh-refresh] [data-mh-view-rotation="true"] .rbt-empty.rbt-empty.rbt-empty{--d:130px}}
 ${RFB_H} .rbt-fit{font-size:clamp(10px,calc((100cqw - 2px)/var(--n)/1.03),var(--f,14px))}${rfbOf(`${RFB_H} `, ['.rbt-who>p:first-child', '.rbt-buddy>.min-w-0>.truncate:not(:last-child)', '[data-player-rank-row=beat]>.truncate'])}{container-type:inline-size}${top(1)}{--f:16px}${RFB_H} .rbt-buddy small{--f:11px}
 ${W} .rbt-pt>p:first-child{font-family:inherit;font-size:18px;line-height:1.05;color:#ffe09a;font-variant-numeric:tabular-nums;text-shadow:0 1px 2px #000b}${W} .rbt-pt>.text-slate-400{color:#b9aede;font-size:11px}
 ${RFB_H} .rbt-gd{display:grid!important;grid-template-columns:38px 32px minmax(0,auto) minmax(0,1fr) 32px;gap:2px 8px!important;align-items:center}${rfbOf(`${RFB_H} .rbt-gd>`, ['.rbt-who', '.rbt-pt'])}{display:contents}
@@ -564,7 +740,32 @@ R [data-rhythm-mode-ranking-tabs]{padding:4px 12px calc(4px + var(--mh-sa-bottom
 ${rfbOf('R ', [...LI.map((l) => `${l}:nth-child(n+2)`), '.rbt-buddy:nth-child(n+2)', '[data-player-rank-board=beat]>ol:first-of-type>[data-player-rank-row]:nth-child(n+2)'])}{grid-column:span 3}${rfbOf('R ', LI.map((l) => `${l}:nth-child(1)>.rbt-line`))}{min-height:58px}${landCard(':nth-child(n+4)')}${buddyCard(':nth-child(n+4)')}R ${LI[2]}:nth-child(n){grid-column:1/-1}}
 R main[data-rhythm-ranking] [data-rhythm-ranking-song-head]::before{content:none}
 R main[data-rhythm-ranking] [data-rhythm-ranking-song-text]{padding-left:0}
-R main[data-rhythm-ranking] [data-rhythm-ranking-tabs]{padding:3px 10px 3px 4px!important;background:${rfbStone('#352a63', 40, 10, '#ffffff14,#0000 40%,#0006')}!important;border-bottom:3px solid #e0ad45!important;box-shadow:0 1px 0 #6b430f}`)}
+R main[data-rhythm-ranking]::before{content:"";grid-area:1/1/2/-1;background:${rfbStone('#352a63', 40, 10, '#ffffff14,#0000 40%,#0006')};border-bottom:3px solid #e0ad45;box-shadow:0 1px 0 #6b430f,0 4px 8px #0008}
+R main[data-rhythm-ranking]>header{z-index:1;background:none!important;border-bottom-color:transparent!important;box-shadow:none!important}R main[data-rhythm-ranking] [data-rhythm-ranking-tabs]{z-index:1;padding:3px 10px 3px 4px!important;background:none!important;border-bottom:3px solid transparent!important;box-shadow:none!important}`)}
+`; };
+
+// ==== ビートP交換所の分け札 ====
+// 2026-12-22 総点検22位「分け札が11個・3段」。11個とも、いつも見えていて1回押せば開ける形は変えない(社長「押す場所や手順を増やさない」)。
+//   印を付けて小さくし、縦は6列の2段に(前は4列の3段。貼り付いたまま送るので、品物が見える高さが増える)。横は左の列が細いので4列のまま
+//   印は [色, 形]。共通の印(41-game-marks.jsx)にある物は名前だけ
+const RFB_SHOP_MARKS = Object.freeze({ disc: 'disc', item: 'gift', monsuc: 'grow', stamp: 'talk', song: 'note', material: 'psyche',
+  assist: ['#8fcbff', '<path d="M10 2.500 20.500 5.300l-3.200 12L14.500 16.500V7.500H8.700Z"/><path d="M3.500 7.500h11v14h-11Z"/><path class="k" d="m9 10.500 1.300 2.700 2.900.4-2.100 2 .5 2.900L9 17.100l-2.600 1.400.5-2.900-2.100-2 2.900-.4Z"/>'],
+  frame: ['#ffb75e', '<path fill-rule="evenodd" d="M2.500 2.500h19v19h-19ZM7.500 7.500v9h9v-9Z"/><path class="d" d="m2.500 2.500 5 5M21.500 2.500l-5 5M2.500 21.500l5-5M21.500 21.500l-5-5"/>'],
+  costume: ['#ff9fc8', '<path d="M8.500 2.500c.7 1.700 1.800 2.400 3.500 2.400s2.800-.7 3.500-2.400l4 2-1.700 5.300-1.800-.8.4 3 4.100 9.500h-17l4.100-9.500.4-3-1.800.8L4.500 4.500Z"/><path class="d" d="M8 12.300h8"/>'],
+  icon: ['#93d982', '<path d="M6 2.500h12A3.500 3.500 0 0 1 21.500 6v12a3.500 3.500 0 0 1-3.500 3.500H6A3.500 3.500 0 0 1 2.500 18V6A3.500 3.500 0 0 1 6 2.500Z"/><circle class="k" cx="12" cy="9.800" r="3.600"/><path class="k" d="M5.300 19.300c.4-3.500 2.800-5.200 6.700-5.200s6.300 1.700 6.700 5.200Z"/>'],
+  furniture: ['#ffab5c', '<path d="M5 10.500V7A2.500 2.500 0 0 1 7.500 4.500h9A2.500 2.500 0 0 1 19 7v3.500c-1.300.3-2 1.300-2 2.500v.500H7V13c0-1.200-.7-2.200-2-2.500Z"/><path d="M2 13.300a1.800 1.800 0 0 1 3.600 0v2.200h12.800v-2.200a1.800 1.800 0 0 1 3.600 0V19h-2v1.800h-2V19H6v1.800H4V19H2Z"/>'],
+});
+const RefreshBeatShopMark = ({ id }) => { const m = RFB_SHOP_MARKS[id]; return m === 'disc' ? <i className="rbt-shop-disc" aria-hidden="true"/> : typeof m === 'string' ? <GameMark id={m} size={19}/> : m ? <svg className="mh-mark" width="19" height="19" viewBox="0 0 24 24" style={{ color: m[0] }} aria-hidden="true" dangerouslySetInnerHTML={{ __html: m[1] }}/> : null; };
+const refreshBeatShopCss = () => { const G = `${RFB_H}[data-mh-refresh] [data-rbt-shop]`, L = `${RFB_H} [data-mh-screen]`; return `
+${G}{grid-template-columns:repeat(var(--cols,6),minmax(0,1fr));gap:4px;margin-bottom:6px}
+${G}>button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:44px;padding:3px 0 4px;font-size:10.5px;line-height:1.1;letter-spacing:-.03em}
+${G}>button::after{display:none!important}${G}>button[aria-selected="false"]{color:#c9d6cf!important}
+${G} .mh-mark,${G} .rbt-shop-disc{display:block;flex:none;width:19px;height:19px}${G} .rbt-shop-disc{border-radius:50%;background:url('images/home-refresh/ui/disc.webp') 50%/104% no-repeat}
+${G}>button[aria-selected="false"] .mh-mark,${G}>button[aria-selected="false"] .rbt-shop-disc{opacity:.82}
+@media(max-width:359px){${G}>button{font-size:10px;letter-spacing:-.05em}}
+${refreshBeatLand('R [data-rbt-shop]{--cols:4}')}
+/* 小さい横(568×320): 左の列に分け札が3段とも入るよう、助手のひとことを省き、所持の数が切れないようにする */
+@media(orientation:landscape) and (max-height:359px){${L}:has(>[data-rbt-shop]) [data-assistant-bubble]{display:none!important}${L}:has(>[data-rbt-shop]) [data-market-balance]>span:first-child{display:none}${L}:has(>[data-rbt-shop])>header h2{font-size:15px}${G}>button{min-height:40px;padding:1px 0 2px}${G} .mh-mark,${G} .rbt-shop-disc{width:16px;height:16px}}
 `; };
 
 // ==== 部屋(マルチ)のお知らせの音(2026-12-22 社長「お知らせの音だけ鳴らす」・音の選びと時刻はオンガクくん) ====
@@ -715,7 +916,7 @@ const ensureRefreshBeatCss = () => {
     const V = { gold: { rim: ['#fff3c0', '#e0ad45', '#8a5a18', '#f4d27c'], under: '#2a1c08' }, iron: { rim: ['#cfc6f2', '#8d80c4', '#4b4180', '#a99ddb'], under: '#130c33', w: 2 }, main: { rim: ['#fff8dc', '#ffe08a', '#a86f1c', '#fff0b8'], under: '#6b430f', line: '#8a5510' }, sel: { rim: ['#fff3c0', '#e0ad45', '#8a5a18', '#f4d27c'], under: '#4a3110' }, key: { rim: ['#fff3c0', '#e0ad45', '#8a5a18', '#f4d27c'], under: '#4a3110' } };
     const vars = Object.entries(V).map(([k, o]) => `--rbt-${k}:${refreshBeatFrame({ ...o, T: RFB_PLATES[k][0], c: RFB_PLATES[k][1] })}`).concat(Object.entries(RFB_MARKS).map(([k, p]) => `--rfm-${k}:${refreshBeatSvg(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'>${p}</svg>`)}`)).join(';');
     const el = document.createElement('style'); el.id = 'mh-refresh-beat-css';
-    el.textContent = (`${rfbOf(`${RFB_H} `, ['main[data-rhythm-demo-home]', '[data-rhythm-result]', 'main[data-rhythm-mode-select]', 'main[data-rhythm-ranking]', 'main[data-rhythm-multi]', 'main[data-rbto]'])}{${vars}}` + refreshBeatDiscCss() + refreshBeatSongsCss() + refreshBeatResultCss() + refreshBeatTopCss() + refreshBeatRankCss() + refreshBeatRoomCss() + (typeof refreshBeatOptionsCss === 'function' ? refreshBeatOptionsCss() : '')).replace(/\/\*[\s\S]*?\*\//g, '');
+    el.textContent = (`${rfbOf(`${RFB_H} `, ['main[data-rhythm-demo-home]', '[data-rhythm-result]', 'main[data-rhythm-mode-select]', 'main[data-rhythm-ranking]', 'main[data-rhythm-multi]', 'main[data-rbto]', '.rbu'])}{${vars}}` + refreshBeatDiscCss() + refreshBeatSongsCss() + refreshBeatResultCss() + refreshBeatTopCss() + refreshBeatRankUpCss() + refreshBeatRankCss() + refreshBeatRoomCss() + (typeof refreshBeatOptionsCss === 'function' ? refreshBeatOptionsCss() : '')).replace(/\/\*[\s\S]*?\*\//g, '');
     document.head.appendChild(el);
   } catch (_) { /* 入れられなくても、今までの見た目で遊べる */ }
 };

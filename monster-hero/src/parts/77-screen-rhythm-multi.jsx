@@ -2266,6 +2266,8 @@ function RhythmBeatPresenceSheet({ pick, friend = null, onClose, onCallAssistant
 function RhythmMultiLobbyCount() {
   const [count, setCount] = React.useState(null);
   React.useEffect(() => RHYTHM_MULTI.watchLobby('free', (people) => setCount(people)), []);
+  // 新しい見た目(公開の印の内側): 札の上の縁にかかる小さな印「待ち 3人」。数えている間も同じ形で、数の所だけ「–」(総点検5位)
+  if (homeRefreshOn()) return <small data-rhythm-multi-lobby-count data-on={count > 0 ? '1' : undefined}>待ち<b>{count == null ? '–' : count}</b>人</small>;
   return (
     // 320幅では札の右の斜めの角に字がかかっていた(2026-10-26 ダメダシ)。札は3行目が入らない高さなので、細い端末では字を少し小さくして
     // 角の手前で1行に収める(折ると札の下で切れた)
@@ -5786,7 +5788,8 @@ function RhythmMultiScreenBody({ profile, songs, difficultiesOf, difficultyList,
                   <span aria-hidden="true" className="mhms-mark">FREE MATCH</span>
                   {/* 320幅では3行(題・説明・待ち人数)が札の下の端で切れていた。細い端末だけ絵文字を小さくし、間を詰める(2026-10-26 カゲあつ) */}
                   <span aria-hidden="true" className="mhms-ico relative text-3xl leading-none portrait:text-2xl">🎮</span>
-                  <span className="relative min-w-0"><b className="block text-[18px] font-black italic leading-tight">フリーマッチ</b><small className="block text-[10px] font-black leading-tight text-slate-900/80" style={JA_LABEL_STYLE}>{jaWrap(`だれとでも最大${RHYTHM_MULTI_ROOM_MAX}人で協力`)}</small><RhythmMultiLobbyCount /></span>
+                  <span className="relative min-w-0"><b className="block text-[18px] font-black italic leading-tight">フリーマッチ</b><small className="block text-[10px] font-black leading-tight text-slate-900/80" style={JA_LABEL_STYLE}>{homeRefreshOn() ? `最大${RHYTHM_MULTI_ROOM_MAX}人で協力` : jaWrap(`だれとでも最大${RHYTHM_MULTI_ROOM_MAX}人で協力`)}</small>{!homeRefreshOn() && <RhythmMultiLobbyCount />}</span>
+                  {homeRefreshOn() && <RhythmMultiLobbyCount />}
                   {/* いまモンヒロビートにいる人(フレンド・立ち絵を出していないときは練習中の助手も)。札の幅いっぱいの行に、顔と名前の札で(2026-12-20 社長「もっと見やすく」) */}
                   <RhythmFreeCardPeople assistants={ms.assistant && ms.showArt ? [] : beatAssistants} friends={beatFriends} max={3}
                     onPick={setBeatPick} onMore={() => setBeatListOpen(true)} resolveIconUrl={resolveIconUrl} />
@@ -5796,7 +5799,7 @@ function RhythmMultiScreenBody({ profile, songs, difficultiesOf, difficultyList,
                   className="mhms-card private mhms-in flex min-h-[58px] min-w-0 flex-col items-start justify-center gap-1 bg-gradient-to-br from-sky-200 via-sky-400 to-blue-500 px-3 text-left text-slate-950 active:scale-[.97] landscape:min-h-[76px] landscape:flex-row landscape:items-center landscape:gap-2" style={{ animationDelay: '.2s' }}>
                   <span aria-hidden="true" className="mhms-mark">PRIVATE</span>
                   <span aria-hidden="true" className="mhms-ico relative text-3xl leading-none portrait:text-2xl">🔑</span>
-                  <span className="relative min-w-0"><b className="block text-[18px] font-black italic leading-tight">プライベート</b><small className="block text-[10px] font-black leading-tight text-slate-900/80" style={JA_LABEL_STYLE}>{jaWrap('合言葉でフレンドと遊ぶ')}</small></span>
+                  <span className="relative min-w-0"><b className="block text-[18px] font-black italic leading-tight">プライベート</b><small className="block text-[10px] font-black leading-tight text-slate-900/80" style={JA_LABEL_STYLE}>{homeRefreshOn() ? 'フレンドと遊ぶ' : jaWrap('合言葉でフレンドと遊ぶ')}</small></span>
                 </button>}
               </section>}
               {ms.multi && <section data-mode-v2-group="solo-side" aria-label="挑戦と順位">
@@ -5812,7 +5815,7 @@ function RhythmMultiScreenBody({ profile, songs, difficultiesOf, difficultyList,
                   className="mhms-card rank mhms-in flex min-h-[58px] min-w-0 flex-col items-start justify-center gap-1 bg-gradient-to-br from-lime-200 via-emerald-300 to-teal-500 px-3 text-left text-slate-950 active:scale-[.97] landscape:min-h-[76px] landscape:flex-row landscape:items-center landscape:gap-2" style={{ animationDelay: '.24s' }}>
                   <span aria-hidden="true" className="mhms-mark">RANKING</span>
                   <span aria-hidden="true" className="mhms-ico relative text-3xl leading-none portrait:text-2xl">🏆</span>
-                  <span className="relative min-w-0"><b className="block text-[18px] font-black italic leading-tight">ランキング</b><small className="block text-[10px] font-black leading-tight text-slate-900/80">全国とマスモンの順位</small></span>
+                  <span className="relative min-w-0"><b className="block text-[18px] font-black italic leading-tight">ランキング</b><small className="block text-[10px] font-black leading-tight text-slate-900/80">{homeRefreshOn() ? '全国とマスモン' : '全国とマスモンの順位'}</small></span>
                 </button>}
               </section>}
             </div>
@@ -5980,11 +5983,11 @@ function RhythmMultiScreenBody({ profile, songs, difficultiesOf, difficultyList,
                     </div>
                     <div className="min-h-0 flex-1 overflow-y-auto">
                       <PlayerRankBoard kind="beat" fetchTop={sbFetchBeatRanks} fetchMine={async () => sbFetchBeatRankMine(await ensureBreederId())}
-                        renderIcon={rankingSupport && rankingSupport.breederIcon} selfXp={Number(ms.beatRankXp) || 0} />
+                        renderIcon={rankingSupport && rankingSupport.breederIcon} selfXp={Number(ms.beatRankXp) || 0} onPlay={ms.onSolo ? () => { setRankHubOpen(false); ms.onSolo(); } : null} />
                     </div>
                   </div>
                 )
-                : <RhythmBuddyRankingBoard renderBreederIcon={rankingSupport && rankingSupport.breederIcon} selfName={myProfile().name} onClose={() => setRankHubOpen(false)} friendIds={friendsOn ? (roster || []).map((f) => f.otherId) : null} />}
+                : <RhythmBuddyRankingBoard renderBreederIcon={rankingSupport && rankingSupport.breederIcon} selfName={myProfile().name} onClose={() => setRankHubOpen(false)} friendIds={friendsOn ? (roster || []).map((f) => f.otherId) : null} onGoRoom={() => { setRankHubOpen(false); setMessage(''); setFreeList(false); setFreeOpen(true); }} />}
             </div>
             <div data-rhythm-mode-ranking-tabs className="flex shrink-0 gap-2 border-t border-white/10 bg-slate-900 px-3 pt-2" style={{ paddingBottom: 'calc(0.5rem + var(--mh-sa-bottom))' }}>
               {/* 320幅で「マスモンランキ／ング」と言葉の途中で折れていた。細い端末では字を11pxにして1行に収める(2026-10-26)。

@@ -1195,7 +1195,8 @@ function RhythmBuddyRankDetail({ entry, onClose, renderBreederIcon = null, songN
     </div>
   );
 }
-function RhythmBuddyRankingBoard({ renderBreederIcon = null, selfName = '', onClose = null, friendIds = null }) {
+// onGoRoom … 新しい見た目で、だれも載っていない時に出す「マルチの部屋へ」(総点検18位)
+function RhythmBuddyRankingBoard({ renderBreederIcon = null, selfName = '', onClose = null, friendIds = null, onGoRoom = null }) {
   const [kind, setKind] = React.useState('level');
   const [diffId, setDiffId] = React.useState('MASTER');
   const [state, setState] = React.useState({ status: 'loading', entries: [] });
@@ -1251,14 +1252,18 @@ function RhythmBuddyRankingBoard({ renderBreederIcon = null, selfName = '', onCl
       )}
       <div className="min-h-0 flex-1 space-y-1.5 overflow-y-auto">
         {state.status === 'loading' && <p className="py-8 text-center text-sm font-bold text-slate-400">読み込み中…</p>}
-        {state.status === 'missing' && <p data-rhythm-buddy-ranking-missing className="py-8 text-center text-sm font-bold text-amber-200">マスモンランキングは準備中です</p>}
-        {state.status === 'error' && (
+        {state.status === 'missing' && (rfb ? <RefreshBeatEmpty data-rhythm-buddy-ranking-missing mon="golem" dim title="マスモンランキングは準備中です" note="もうしばらくお待ちください"/> : <p data-rhythm-buddy-ranking-missing className="py-8 text-center text-sm font-bold text-amber-200">マスモンランキングは準備中です</p>)}
+        {state.status === 'error' && rfb && <RefreshBeatEmpty mon="suezo" dim title="読み込めませんでした" note="電波の良い場所でお試しください" act="もう1度読み込む" onAct={() => { rhythmBuddyRankCache.delete(cacheKey); setRetry((n) => n + 1); }}/>}
+        {state.status === 'error' && !rfb && (
           <div className="py-8 text-center">
             <p className="text-sm font-bold text-amber-200">ランキングを読み込めませんでした</p>
             <button type="button" onClick={() => { rhythmBuddyRankCache.delete(cacheKey); setRetry((n) => n + 1); }} className="mt-2 min-h-[44px] rounded-xl bg-slate-800 px-4 text-sm font-black">もう1度読み込む</button>
           </div>
         )}
-        {state.status === 'ready' && shown.length === 0 && <p className="py-8 text-center text-sm font-bold text-slate-400">{helpWrap(friendOnly ? 'フレンドのマスモンは、まだ載っていません' : 'まだ記録がありません。マルチの部屋でマスモンを呼んで、育ててみましょう')}</p>}
+        {state.status === 'ready' && shown.length === 0 && rfb && (friendOnly
+          ? <RefreshBeatEmpty data-rhythm-buddy-ranking-empty mon="ham" title="フレンドのマスモンは、まだ載っていません" act="全員の順位を見る" onAct={() => setFriendOnly(false)}/>
+          : <RefreshBeatEmpty data-rhythm-buddy-ranking-empty mon="ham" title="まだ記録がありません" note="マルチの部屋でマスモンを呼んで、育ててみましょう" act="マルチの部屋へ" onAct={onGoRoom}/>)}
+        {state.status === 'ready' && shown.length === 0 && !rfb && <p className="py-8 text-center text-sm font-bold text-slate-400">{helpWrap(friendOnly ? 'フレンドのマスモンは、まだ載っていません' : 'まだ記録がありません。マルチの部屋でマスモンを呼んで、育ててみましょう')}</p>}
         {state.status === 'ready' && shown.map((e, i) => {
           const base = ALL_PLAYER_MONSTERS[e.monsterId];
           const mine = (selfId && e.breederId === selfId) || (!e.breederId && !!selfName && e.userName === selfName);

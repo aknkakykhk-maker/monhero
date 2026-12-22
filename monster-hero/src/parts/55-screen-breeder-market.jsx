@@ -206,10 +206,13 @@ function BreederMarketScreen({
     const tight=section==='card'||section==='event';
     // ビートP交換所に「家具」が加わって8つになり、1行だと右端が「強化素杉」のように切れて見えた(2026-11-08 窓口)。2段に並べて、全部の名前が見えるようにする
     //   6つでも幅375で右端が切れたので、6つは3列・7つ以上は4列の2段にする
-    if(section==='event'&&items.length>=6) return <div role="tablist" data-market-tabs-grid={section} className={`mb-2 grid w-full min-w-0 max-w-full shrink-0 gap-1 ${items.length<=6?'grid-cols-3':'grid-cols-4'}`}>
+    // 新しい見た目(公開の印の内側): 印を付けて小さくし、縦は6列の2段に(総点検22位。見た目は 42-refresh-f.jsx の refreshBeatShopCss)
+    const shopRfb=section==='event'&&homeRefreshOn();
+    if(section==='event'&&items.length>=6) return <div role="tablist" data-market-tabs-grid={section} data-rbt-shop={shopRfb?'1':undefined} className={`mb-2 grid w-full min-w-0 max-w-full shrink-0 gap-1 ${items.length<=6?'grid-cols-3':'grid-cols-4'}`}>
+      {shopRfb&&<style>{refreshBeatShopCss()}</style>}
       {items.map(tab=>{const on=tab.id===value;return <button key={tab.id} type="button" role="tab" aria-selected={on} onClick={()=>selectSectionTab(section,tab.id)}
         className={`mh-tab relative min-h-[40px] min-w-0 rounded-xl px-0 text-[10.5px] font-black leading-tight whitespace-nowrap active:scale-95 ${on?'text-white':'border border-white/10 bg-slate-900 text-slate-400'}`}
-        style={on?{background:tab.color}:undefined}>{tab.label}</button>;})}
+        style={on?{background:tab.color}:undefined}>{shopRfb&&<RefreshBeatShopMark id={tab.id}/>}{tab.label}</button>;})}
     </div>;
     if(!scroll||items.length<(tight?5:6)) return <ScreenTabs value={value} onChange={(key)=>selectSectionTab(section,key)} items={items}/>;
     return <div role="tablist" data-market-tabs-scroll={section} className={`mb-2 flex shrink-0 overflow-x-auto pb-0.5 ${tight?'gap-1.5':'gap-2'}`}>
@@ -518,7 +521,7 @@ function BreederMarketScreen({
         {/* ビートPアップキャンペーン中の知らせ(2026-09-28)。開いたときの時刻で数え直す。
             品物の一覧の先頭に置く(上の固まった所に置くと、320×568 で品物が1段の半分しか見えなかった。2026-10-26 ダメダシくん) */}
         {(()=>{const campaign=typeof rhythmEventPointCampaignAt==='function'&&!rhythmLimitedEventAt(Date.now())?rhythmEventPointCampaignAt(Date.now()):null;
-          return campaign?<MarketNotice tone="info" data-event-point-campaign>{jaWrap(`🎟️ ${campaign.name}中：公開曲のビートPが${campaign.boost}倍${Number(campaign.targetBoost)>0?`(イベント曲は${campaign.targetBoost}倍)`:''}${Number(campaign.loopBoost)>0?`・演奏のクイック周回も${campaign.loopBoost}倍`:''}（${rhythmEventJstText(Date.parse(campaign.displayEndAt||campaign.endAt))}まで）`)}</MarketNotice>:null;})()}
+          return campaign?<MarketNotice tone="info" data-event-point-campaign>{homeRefreshOn()?<><GameMark id="ticket" size={15} className="mr-1 inline-block align-[-3px]"/>{jaWrap(`${campaign.name}中：公開曲のビートPが${campaign.boost}倍${Number(campaign.targetBoost)>0?`(イベント曲は${campaign.targetBoost}倍)`:''}${Number(campaign.loopBoost)>0?`・演奏のクイック周回も${campaign.loopBoost}倍`:''}`)}<span className="inline-block whitespace-nowrap">{`（${rhythmEventJstText(Date.parse(campaign.displayEndAt||campaign.endAt))}まで）`}</span></>:jaWrap(`🎟️ ${campaign.name}中：公開曲のビートPが${campaign.boost}倍${Number(campaign.targetBoost)>0?`(イベント曲は${campaign.targetBoost}倍)`:''}${Number(campaign.loopBoost)>0?`・演奏のクイック周回も${campaign.loopBoost}倍`:''}（${rhythmEventJstText(Date.parse(campaign.displayEndAt||campaign.endAt))}まで）`)}</MarketNotice>:null;})()}
         {/* レジェンドブリーダー優待パスの手紙(2026-11-05)。Lv1000に届いていて、まだお話を見ていない人だけ。押すとお話が流れ、見たら優待パス還元になる */}
         {legendPassLetterAvailable&&typeof onReadLegendPassLetter==='function'&&(eventTab==='item'||eventTab==='material')&&
           <button type="button" data-legend-pass-letter onClick={onReadLegendPassLetter}
