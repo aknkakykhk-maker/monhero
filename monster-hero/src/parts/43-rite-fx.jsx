@@ -56,7 +56,7 @@ const RefreshDiscRite = ({ masu, base, onClose, born = null, again = false }) =>
       <div data-rite="result" className="mh-rite-result">
         <div className="mh-rite-name"><b>{masu.name}</b><span>誕生！</span></div>
         <div className="mh-rite-plate">
-          {born ? <p className="is-note">{jaWrap(born.note || '')}</p> : <p>基礎値との差</p>}
+          {born ? <p className="is-note" style={JA_WRAP_STYLE}>{jaWrap(born.note || '')}</p> : <p>基礎値との差</p>}
           {!born && <div className="mh-rite-stats">{RITE_DISC_ROWS.map(([label, key, baseKey]) => { const value = masu.individualStats[key], gap = value - base[baseKey]; return <div key={key} data-rite-row className={gap > 0 ? 'is-up' : gap < 0 ? 'is-down' : ''}><i>{label}</i><b>{value}</b><u>{gap > 0 ? '+' : gap < 0 ? '−' : '±'}{Math.abs(gap)}</u></div>; })}</div>}
         </div>
         <PlateButton wide disabled={!done} onClick={onClose} className="w-full">{born ? born.label || '閉じる' : '一覧へ戻る'}</PlateButton>
