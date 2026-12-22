@@ -1449,6 +1449,10 @@ const _recolorInWorker = async (imgUrl, w, h, t, dye) => {
     return blob ? window.URL.createObjectURL(blob) : null;
   } catch (_) { return null; }
 };
+// 染め直した絵の長い辺の上限(px)。書いていない子は元の絵の大きさのまま。
+// ミーア(2026-12-22): マスクを細かくした分(3部位で 1.1MB → 4.5MB)だけ重くならないように、染めた絵を1024×1536から768×1152にする。
+// 画面に出すときは768px(DYED_BAKE_MAX_SIDE)へ縮めて焼くので、見た目の細かさは変わらない。顔の切り取りも312pxぶん残る
+const RECOLOR_MAX_SIDE = Object.freeze({ Mia: 1152 });
 const getRecoloredImage = (imgUrl, rawColorId, baseId, regionIdx) => {
   // 濃さ(@NN)は重ねるときの透明度で表現するので、染め直した画像そのものには影響しない。
   // ここで外しておかないと、濃さを変えるたびに同じ絵をもう一度作ってしまう
@@ -1471,13 +1475,13 @@ const getRecoloredImage = (imgUrl, rawColorId, baseId, regionIdx) => {
           const natH = img.naturalHeight || img.height;
           const scale = baseId === 'Mocchi'
             ? Math.min(1, MASK_ANALYSIS_MAX_SIZE / Math.max(natW, natH))
-            : 1;
+            : Math.min(1, (RECOLOR_MAX_SIDE[baseId] || Infinity) / Math.max(natW, natH));
           const w = Math.max(1, Math.round(natW * scale));
           const h = Math.max(1, Math.round(natH * scale));
           // 使える端末では裏の作業で作る(画面が止まらない)。作れなかったときだけ、下の今までのやり方で作る。
           // 縮小して作る絵(モッチー)は、縮め方が画面側と裏の作業でわずかに違い色が変わるので、今までどおり画面側で作る
           // (小さい絵なので軽い)。縮小しない絵は、画面側で作ったものと1画素も違わないことを確かめてある
-          const viaWorker = scale === 1 ? await _recolorInWorker(imgUrl, w, h, _resolveColorTarget(colorId), dye) : null;
+          const viaWorker = scale === 1 || RECOLOR_MAX_SIDE[baseId] ? await _recolorInWorker(imgUrl, w, h, _resolveColorTarget(colorId), dye) : null;
           if (viaWorker) { resolve(viaWorker); return; }
           const canvas = document.createElement('canvas');
           canvas.width = w; canvas.height = h;
