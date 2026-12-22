@@ -3838,7 +3838,13 @@ const RHYTHM_NOTE_SE_RUNTIME=(()=>{
     });
     return true;
   };
-  return {warm,wake,prepare,bindListenSettings,play,playClear,playAccent,playFlick,playMonster,playSky,playTick,preview,playEmpty,beginInputGroup,markInputGroupHandled,recentNoteSe,endInputGroup,playFullCombo,playNewRecord,playResultCount,playCue,holdSync,holdStopAll,_holdVoiceCount:()=>holdVoices.size,_readSettings:readSettings};
+  // 声のファイルを鳴らす口(30-rhythm-result-voice.jsx)。出口はタップ音と同じ。大きさは曲と同じ「BGM音量」に合わせる(タップ音を切っている人にも声は届く)。
+  // level は BGM音量 100 を1とした大きさ。0・全体の消音なら鳴らさない
+  const voiceVolume=()=>{try{const v=Number(JSON.parse(localStorage.getItem('mh_rhythm_settings_v1')||'{}').bgmVolume);return Number.isFinite(v)?Math.max(0,Math.min(200,v)):100;}catch{return 100;}};
+  const voicePort=()=>{const audio=context();if(!audio)return null;
+    if(audio.state==='suspended'&&typeof audio.resume==='function')audio.resume().catch(()=>{});
+    return {audio,out:output(audio),level:rhythmAudioGloballyEnabled()?Math.min(1.6,voiceVolume()/100):0};};
+  return {warm,wake,prepare,voicePort,bindListenSettings,play,playClear,playAccent,playFlick,playMonster,playSky,playTick,preview,playEmpty,beginInputGroup,markInputGroupHandled,recentNoteSe,endInputGroup,playFullCombo,playNewRecord,playResultCount,playCue,holdSync,holdStopAll,_holdVoiceCount:()=>holdVoices.size,_readSettings:readSettings};
 })();
 
 // 途中追従判定(暫定値。実機確認のうえで調整する)。

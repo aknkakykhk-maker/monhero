@@ -338,7 +338,7 @@ const amgpUseStores = () => {
     return () => { ss.forEach(s => s.subs.delete(f)); };
   }, []);
 };
-const amgpMonIcon = (monster) => { const m = typeof ALL_PLAYER_MONSTERS !== 'undefined' ? ALL_PLAYER_MONSTERS[monster] : null; return m && m.iconUrl ? <img src={m.iconUrl} alt="" className="h-9 w-9 shrink-0 object-contain"/> : <span className="w-9 shrink-0 text-center text-[22px]">🐾</span>; };
+const amgpMonIcon = (monster) => { const m = typeof ALL_PLAYER_MONSTERS !== 'undefined' ? ALL_PLAYER_MONSTERS[monster] : null; return m && m.iconUrl ? <img src={m.iconUrl} style={monsterArtStyle(m.iconUrl, undefined, "h-9 w-9 shrink-0 object-contain")} alt="" className="h-9 w-9 shrink-0 object-contain"/> : <span className="w-9 shrink-0 text-center text-[22px]">🐾</span>; };
 const amgpWhoName = (aid) => (typeof assistantLifeName === 'function' ? assistantLifeName(aid) : aid);
 const amgpPct = (p) => `${Math.round(p * 100)}%`;
 const AMGP_TABS = Object.freeze([['list', '一覧'], ['plan', '計画'], ['log', '記録'], ['train', '修行'], ['ticket', 'チケット']]);

@@ -575,7 +575,7 @@ function AssistantChatWindow({ assistant, playerName, callName, bondLevel, bondT
                 <span data-assistant-chat-monsters className="mt-2 flex flex-wrap gap-1.5 whitespace-normal">
                   {assistantChatMonsterIds(m.text, (log.slice(0, i).reverse().find(x => x.role === 'user') || {}).text).map(id => { const mon = ALL_PLAYER_MONSTERS[id]; return (
                     <span key={id} data-assistant-chat-monster={id} className="flex w-[72px] flex-col items-center gap-0.5 rounded-lg bg-black/40 px-1 py-1">
-                      <img src={mon.imgUrl || mon.faceIconUrl} alt={mon.name} loading="lazy" decoding="async" className="h-16 w-16 object-contain"/>
+                      <img src={mon.imgUrl || mon.faceIconUrl} style={monsterArtStyle(mon.imgUrl || mon.faceIconUrl, undefined, "h-16 w-16 object-contain")} alt={mon.name} loading="lazy" decoding="async" className="h-16 w-16 object-contain"/>
                       <span className="w-full truncate text-center text-[9px] font-bold leading-none text-slate-300">{mon.name}</span>
                     </span>); })}
                 </span>)}</p>

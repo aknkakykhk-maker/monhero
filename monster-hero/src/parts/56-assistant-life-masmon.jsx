@@ -1357,7 +1357,7 @@ function AssistantMasmonWaitCard({ t, land = false, small = false }) {
   const size = small ? (land ? 60 : 84) : 78;
   // まだの枠: だれが来るかは迎えるときに決まるので、影ではなく「？」だけ
   const pic = m
-    ? <div className="mhm-pic" style={{ width: size, height: size }}><img src={m.imgUrl} alt="" draggable={false} style={{ width: '100%', height: '100%', objectFit: 'contain', filter: 'brightness(0) opacity(.55)' }}/></div>
+    ? <div className="mhm-pic" style={{ width: size, height: size }}><img src={m.imgUrl} alt="" draggable={false} style={monsterArtStyle(m.imgUrl, { width: '100%', height: '100%', objectFit: 'contain', filter: 'brightness(0) opacity(.55)' })}/></div>
     : <div className="mhm-pic grid place-items-center" style={{ width: size, height: size }} data-assistant-masmon-unknown><span className="font-black text-slate-500" style={{ fontSize: Math.round(size * 0.5) }}>？</span></div>;
   if (small) return (
     <div className="text-center" data-assistant-masmon-wait={t.monster}>
@@ -1418,7 +1418,7 @@ function AssistantMasmonFormation({ who, team, waiting, land = false, onOpen, on
             </button>
           : (() => { const m = t.unknown ? null : assistantMasmonMon(t.monster); return (
             <div key={t.monster} className="text-center" data-assistant-masmon-wait={t.monster}>
-              <div className="mhm-stage grid place-items-center" style={{ height: cell }}><div className="mhm-pic grid place-items-center opacity-60" style={{ width: Math.round(cell * 0.55), height: Math.round(cell * 0.55) }}>{m ? <img src={m.imgUrl} alt="" draggable={false} style={{ width: '100%', height: '100%', objectFit: 'contain', filter: 'brightness(0) opacity(.55)' }}/> : <span className="font-black text-slate-500" style={{ fontSize: Math.round(cell * 0.3) }} data-assistant-masmon-unknown>？</span>}</div></div>
+              <div className="mhm-stage grid place-items-center" style={{ height: cell }}><div className="mhm-pic grid place-items-center opacity-60" style={{ width: Math.round(cell * 0.55), height: Math.round(cell * 0.55) }}>{m ? <img src={m.imgUrl} alt="" draggable={false} style={monsterArtStyle(m.imgUrl, { width: '100%', height: '100%', objectFit: 'contain', filter: 'brightness(0) opacity(.55)' })}/> : <span className="font-black text-slate-500" style={{ fontSize: Math.round(cell * 0.3) }} data-assistant-masmon-unknown>？</span>}</div></div>
               <p className="mt-0.5 truncate text-[9.5px] font-bold text-sky-200">🔒 Lv{t.welcome}</p>
             </div>); })())}
       </div>
@@ -1527,7 +1527,7 @@ function AssistantMasmonPic({ t, size }) {
     <div className="mhm-pic" style={box}>
       {typeof DyedMonsterImage === 'function'
         ? <DyedMonsterImage baseId={t.monster} src={m.imgUrl} masuColors={t.dye && t.dye.colors} alt={m.name} draggable={false} style={{ width: '100%', height: '100%', objectFit: 'contain' }}/>
-        : <img src={m.imgUrl} alt={m.name} draggable={false} style={{ width: '100%', height: '100%', objectFit: 'contain' }}/>}
+        : <img src={m.imgUrl} alt={m.name} draggable={false} style={monsterArtStyle(m.imgUrl, { width: '100%', height: '100%', objectFit: 'contain' })}/>}
     </div>);
 }
 
@@ -1701,7 +1701,7 @@ function AssistantMasmonSheet({ id, land = false, onClose, bondLv = null }) {
       const spread = kind === 'like' ? assistantMasmonSpread(x) : '';
       return (
         <div key={`${kind}-${x.monster || x.lineage}`} className="flex items-center gap-2 py-1" data-assistant-masmon-taste={`${kind}:${x.monster || x.lineage}`}>
-          {m ? <img src={m.imgUrl} alt="" draggable={false} className="h-[56px] w-[56px] shrink-0 rounded-xl bg-slate-600/70 object-contain"/> : <span className="grid h-[56px] w-[56px] shrink-0 place-items-center rounded-xl bg-slate-800 text-[20px]">🧬</span>}
+          {m ? <img src={m.imgUrl} style={monsterArtStyle(m.imgUrl, undefined, "h-[56px] w-[56px] shrink-0 rounded-xl bg-slate-600/70 object-contain")} alt="" draggable={false} className="h-[56px] w-[56px] shrink-0 rounded-xl bg-slate-600/70 object-contain"/> : <span className="grid h-[56px] w-[56px] shrink-0 place-items-center rounded-xl bg-slate-800 text-[20px]">🧬</span>}
           <p className="min-w-0 text-[11.5px] font-bold leading-snug text-slate-100" style={{ wordBreak: 'auto-phrase' }}><b className="text-white">{name}</b> … {x.why}{spread && <small className="block text-[10px] text-slate-400">{spread}も少し{kind === 'like' ? '好き' : '苦手'}</small>}</p>
         </div>);
     };
@@ -1976,7 +1976,7 @@ const assistantMasmonPetBake = (baseId, src, colors, px) => {
   const key = `${baseId}|${src}|${(colors || []).join(',')}|${px}`;
   const hit = ASSISTANT_MASMON_PET_BAKES.get(key);
   if (hit) { ASSISTANT_MASMON_PET_BAKES.delete(key); ASSISTANT_MASMON_PET_BAKES.set(key, hit); return hit; }
-  const p = (typeof bakeDyedMonsterCanvas === 'function' ? bakeDyedMonsterCanvas({ baseId, src, masuColors: colors }, px) : Promise.resolve(null))
+  const p = (typeof bakeDyedMonsterCanvas === 'function' ? bakeDyedMonsterCanvas({ baseId, src, masuColors: colors, spill: true }, px) : Promise.resolve(null))
     .then((canvas) => (canvas ? new Promise((done) => { try { canvas.toBlob((b) => done(b ? URL.createObjectURL(b) : null), 'image/png'); } catch (_) { done(null); } }) : null))
     .catch(() => null);
   ASSISTANT_MASMON_PET_BAKES.set(key, p);
@@ -2064,10 +2064,10 @@ function AssistantMasmonRoomPet({ id, h, life }) {
       {show && <>
         <span style={{ display: 'block', width: '100%', height: '100%', transform: at.dir < 0 ? 'scaleX(-1)' : 'none', animation: at.moving ? 'mhmPetHop .5s ease-in-out infinite' : 'none' }}>
           {petDyed
-            ? (petBaked ? <img src={petBaked} alt="" draggable={false} style={{ width: '100%', height: '100%', objectFit: 'contain' }}/> : null)
+            ? (petBaked ? <img src={petBaked} alt="" draggable={false} style={monsterArtBakeStyle(t.monster, mon.imgUrl, { width: '100%', height: '100%', objectFit: 'contain' })}/> : null)
             : typeof DyedMonsterImage === 'function'
             ? <DyedMonsterImage baseId={t.monster} src={petSrc} masuColors={t.dye && t.dye.colors} alt="" draggable={false} style={{ width: '100%', height: '100%', objectFit: 'contain' }}/>
-            : <img src={petSrc} alt="" draggable={false} style={{ width: '100%', height: '100%', objectFit: 'contain' }}/>}
+            : <img src={petSrc} alt="" draggable={false} style={monsterArtStyle(petSrc, { width: '100%', height: '100%', objectFit: 'contain' })}/>}
         </span>
         {!at.moving && <b title={where.kind === 'stay' ? 'るすばん' : undefined} style={{ ...ASSISTANT_MASMON_PET_MARK, fontSize: size < 30 ? 8 : 10 }}>{mark}</b>}
         <style>{'@keyframes mhmPetHop{0%,100%{translate:0 0}50%{translate:0 -2px}}'}</style>
