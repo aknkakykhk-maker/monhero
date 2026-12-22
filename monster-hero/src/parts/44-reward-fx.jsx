@@ -41,6 +41,7 @@ const rewardFxSe = (kind, fromMs = 0, scene = false) => {
   let off = false, live = null;
   try {
     if (typeof Audio_ !== 'undefined' && Audio_.fgPlaySeFile) Promise.resolve(Audio_.fgPlaySeFile(REWARD_FX_SE[kind], {
+      now: true, // 付けないと 0.1秒遅れて、絵の山とずれる
       wanted: () => !off && (scene || late() < 1500), // 札の音は、遅れすぎたら鳴らさない
       at: () => (fromMs + (scene && late() > 60 ? late() : 0)) / 1000,
     })).then((h) => { if (h && off) h.stop(0); else live = h; }).catch(() => {});
@@ -337,10 +338,16 @@ const RewardFxSpecial = ({ small, big, art, face = '', opens = [], note = '', bu
   const still = rewardFxStill(), calm = rewardFxCalm();
   const [done, setDone] = useState(still);
   const [bye, setBye] = useState(false);
+  const stage = useRef(null);
   const sound = useRef({ at: 0, skipped: false, stop: () => {} });
   useEffect(() => {
-    sound.current = { at: performance.now(), skipped: false, stop: rewardFxSe('special', still ? REWARD_FX_BURST_MS : 0, true) };
-    return () => sound.current.stop();
+    const now = sound.current = { at: performance.now(), skipped: false, stop: () => {} };
+    let gone = false;
+    // 絵は、描く用意ができてから動き出す。音も同じ瞬間に鳴らす(先に鳴らすと、割れる音だけ約0.05秒早い)
+    const moving = !still && stage.current && stage.current.getAnimations ? stage.current.getAnimations()[0] : null;
+    const begin = () => { if (gone || now.skipped) return; now.at = performance.now(); now.stop = rewardFxSe('special', still ? REWARD_FX_BURST_MS : 0, true); };
+    if (moving) moving.ready.then(begin, () => {}); else begin();
+    return () => { gone = true; now.stop(); };
   }, []);
   // とばしたら、音も割れた所へ飛ばす(もう過ぎていれば、そのまま続ける)
   const skip = () => {
@@ -351,7 +358,7 @@ const RewardFxSpecial = ({ small, big, art, face = '', opens = [], note = '', bu
     sound.current.stop(0.05);
     sound.current.stop = rewardFxSe('special', REWARD_FX_BURST_MS, true);
   };
-  useEffect(() => { if (!bye) return undefined; sound.current.stop(); const t = setTimeout(() => { if (onClose) onClose(); }, 200); return () => clearTimeout(t); }, [bye]);
+  useEffect(() => { if (!bye) return undefined; sound.current.skipped = true; sound.current.stop(); const t = setTimeout(() => { if (onClose) onClose(); }, 200); return () => clearTimeout(t); }, [bye]);
   const faceStyle = face ? { backgroundImage: `url("${face}")`, backgroundSize: '100%' } : undefined;
   const bit = (i, st) => {
     const land = st && i < 5; // はじめの5つは降りて当たった時、残りは割れた時に飛ぶ。大きさは不ぞろい
@@ -362,7 +369,7 @@ const RewardFxSpecial = ({ small, big, art, face = '', opens = [], note = '', bu
   return rewardFxPortal(
     <div {...rest} className={`rwf special${opens.length > 1 ? ' two' : ''}${done ? ' done' : ''}${calm ? ' calm' : ''}${bye ? ' bye' : ''}`} data-reward-fx="special" role="dialog" aria-modal="true" aria-label={label || `${small} ${big}`} onClick={skip}>
       <div className="rwf-veil"/>
-      <div className="stage"><div className="rwf-disc">
+      <div ref={stage} className="stage"><div className="rwf-disc">
         <div className="beam" aria-hidden="true"><i/><i/></div><div className="glow"/><div className="r1"/><div className="core"/>
         <div className="drop"><div className="whole"><div className="rwf-disc" style={{ margin: 0 }}><div className="face" style={faceStyle}/><RewardFxTicks start={0.56} step={0.024}/><svg className="crack" viewBox="0 0 100 100" aria-hidden="true">{REWARD_FX_CRACKS.map((d, i) => <path key={i} d={d} style={{ '--d': `${(1.06 + i * 0.045).toFixed(3)}s` }}/>)}</svg></div></div></div>
         {!done && REWARD_FX_WEDGES.map((w, i) => <div key={i} className="wedge" aria-hidden="true" style={{ '--p': w.p, '--x': w.x, '--y': w.y, '--w': w.w, '--t': w.t }}/>)}
