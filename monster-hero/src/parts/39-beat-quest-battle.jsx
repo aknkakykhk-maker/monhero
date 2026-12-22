@@ -2604,9 +2604,9 @@ const BEAT_QUEST_POLISH_CSS = `
 .bqv-camp .bqp-plate .bqv-bar i{inset-block:3px}
 .bqv-camp .bqp-plate .bqv-bar i.cur{background:url('images/ui/beat-quest-battle/battle-gauge-enemy.png') center/100% 100%}
 .bqp-sub{position:absolute;z-index:4;left:10px;top:58px;display:flex;flex-direction:column;align-items:flex-start;gap:3px}
-.bqp-sub .bqp-next{position:static;margin:3px 0 0 -10px;display:grid;grid-template-columns:auto auto;gap:1px 5px;justify-content:start;max-width:33cqw;padding:4px 9px 4px 7px} /* 縦は細く積んで、右に立つ敵の顔にかけない */
+.bqp-sub .bqp-next{position:static;margin:3px 0 0 -10px;display:grid;grid-template-columns:auto auto;gap:1px 5px;justify-content:start;max-width:36cqw;padding:4px 9px 4px 7px} /* 縦は細く積んで、右に立つ敵の顔にかけない */
 .bqp-sub .bqp-next small{flex-wrap:wrap;gap:1px 5px}.bqp-sub .bqp-next .bqv-dan{margin:0}.bqp-next .all{white-space:nowrap}
-.bqp-sub .bqp-next>div>b{font-size:12px;max-width:6.2em}
+.bqp-sub .bqp-next>div>b{font-size:12px;max-width:7.2em;font-family:"Yu Mincho","Hiragino Mincho ProN","Noto Serif CJK JP",sans-serif} /* 7字まで1行。明朝の無い端末で、英字だけ別の形にならないように */
 .bqp-sub .bqp-next strong{grid-column:1/-1;font-size:15px;line-height:1.2}
 .bqp-sub .steps{display:flex;gap:5px;padding:2px 1px}
 .bqp-sub .steps i{width:10px;height:10px;transform:rotate(45deg);border:2px solid #fff0cb;background:#2b1d12;box-shadow:0 1px 2px #000a}
