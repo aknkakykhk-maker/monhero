@@ -55,7 +55,7 @@ const MsxReactGauges = ({ from, to }) => {
     { k: 'fear', name: '😨 恐れ度', a: from.fear, b: to.fear, w: 2, bg: 'linear-gradient(180deg,#7dd3fc,#3b82f6)' },
     { k: 'loy', name: '💖 忠誠度', a: from.loy, b: to.loy, w: 1, bg: 'linear-gradient(180deg,#fde68a,#f59e0b)' },
   ];
-  return <>{rows.map((r) => { const dd = r.b - r.a; return <div key={r.k} className="v-ga" data-msx-react-gauge={r.k}><span>{r.name}</span><div className="tr"><i style={{ width: `${(on ? r.b : r.a) * r.w}%`, background: r.bg, transition: 'width .9s ease-out' }}/></div><b>{on ? r.b : r.a}{dd ? <small> ({dd > 0 ? `+${dd}` : dd})</small> : null}</b></div>; })}</>;
+  return <>{rows.map((r) => { const dd = r.b - r.a; return <div key={r.k} className="v-ga" data-msx-react-gauge={r.k}><span data-ki={msxKiSplit(r.name).ki}>{msxKiSplit(r.name).t}</span><div className="tr"><i style={{ width: `${(on ? r.b : r.a) * r.w}%`, background: r.bg, transition: 'width .9s ease-out' }}/></div><b>{on ? r.b : r.a}{dd ? <small> ({dd > 0 ? `+${dd}` : dd})</small> : null}</b></div>; })}</>;
 };
 const MSX_COND = Object.freeze({ injury: 'けが', ill: '病気', away: '家出' });
 const MSX_ISSA_KEYS = Object.freeze([
@@ -565,7 +565,7 @@ function MonheroSuccessScreen({ onClose, callNameOf, bondLvOf, debug = false, st
       {/* 持ちこみの段から開くビートP交換所(Tailwind で組まれているので、ランキングと同じく .msx の外に重ねる) */}
       {carryShop && typeof MonsucCarryShop === 'function' ? <MonsucCarryShop onClose={(bought) => { setCarryShop(false); if (bought) refreshMeta(); }}/> : null}
       <div className={`msx v3 ${layout}${lookAid ? ' lk' : ''}${typeof msxPolOn === 'function' && msxPolOn() ? ' pol' : ''}${typeof msxKit === 'function' && msxKit() ? ` kit kit-${msxKit()}${msxKit() === 'a' ? '' : ' kit-w'}` : ''}`} data-msx-view={view} data-msx-aidlook={lookAid || undefined}>
-        {typeof msxPolOn === 'function' && msxPolOn() ? <style>{MSX_POL_CSS}</style> : null}{typeof msxKit === 'function' && msxKit() ? <style>{MSX_KIT_CSS + msxKitAidVars()}</style> : null}
+        {typeof msxKit === 'function' && msxKit() ? msxKitStyle(MSX_POL_CSS + MSX_KIT_CSS + msxKitAidVars(), run && run.s ? msxSceneBg(run.s.turn).bg : '') : typeof msxPolOn === 'function' && msxPolOn() ? <style>{MSX_POL_CSS}</style> : null}
         {content}
         {omaBusy ? <div className="msx-ov msx-fade" data-msx-oma-busy><div className="msx-sheet" style={{ textAlign: 'center', fontSize: 13, fontWeight: 900 }}>🤖 助手が育てています…</div></div> : null}
         {betaKeys && !ask && typeof MsxBetaTalk === 'function' ? <MsxBetaTalk keys={betaKeys.keys} ctx={betaKeys.ctx} onDone={betaKeys.onDone}/> : null}
@@ -1000,12 +1000,12 @@ function MsxPlay({ run, setRun, onPause, onQuit, callNameOf, bondLvOf, debug, on
       <div className="v-scene dk" style={{ flex: '1 1 0' }}>
         <img className="bg" src={`images/story-bg/${sc === 'shugyo' ? 'forest_evening' : (MSX_RES[sc] || MSX_RES.ok).bg}.jpg`} alt=""/><div className="sh"/>
         <div className="v-strip"/><img className={`v-body2${done ? (done.how === 'praise' ? ' rx-hop' : ' rx-sag') : ''}`} src={msxBody(s.aid, done ? (done.how === 'praise' ? 'happy' : 'normal') : sc === 'great' || sc === 'shugyo' ? 'happy' : 'troubled')} alt=""/>{done && MSX_REACT_BUB[done.how] ? <div className="rx-bub" data-msx-react-bub>{MSX_REACT_BUB[done.how][s.turn % 3]}</div> : null}
-        <div className="v-chips"><span className="v-chip ylw">{resIcon} {resWord}のあと</span></div>
+        <div className="v-chips"><span className="v-chip ylw" data-ki={msxKiOf(resIcon)}>{msxKiOf(resIcon) ? null : `${resIcon} `}{resWord}のあと</span></div>
         <div className="v-q" data-msx-react={sc || 'none'}>
           {done ? <div className="ask" data-msx-react-done={done.how}>{(RC && RC[done.how] ? RC[done.how].after : '').replace('{mon}', run.nick)}</div>
             : <div className="ask">{RC ? RC.ask.replace('{mon}', run.nick) : `${run.nick}のようすを見守った。`}</div>}
           {!done && RC ? <div className="bt">
-            {RC.order.map((how) => <button key={how} type="button" className={`v-ch${how === 'scold' ? ' b' : ''}`} onClick={() => choose(how)} data-msx-react-how={how}><span style={JA_LABEL_STYLE}>{jaWrap(RC[how].t)}</span><small style={JA_LABEL_STYLE} data-msx-react-pv={how}>{jaWrap(msxReactPreview(s, how) || (how === 'praise' ? '方針が甘い側へ' : '方針が厳しい側へ'))}</small></button>)}
+            {RC.order.map((how) => <button key={how} type="button" className={`v-ch${how === 'scold' ? ' b' : ''}`} onClick={() => choose(how)} data-msx-react-how={how}><span style={JA_LABEL_STYLE} data-ki={msxKiSplit(RC[how].t).ki}>{jaWrap(msxKiSplit(RC[how].t).t)}</span><small style={JA_LABEL_STYLE} data-msx-react-pv={how}>{jaWrap(msxReactPreview(s, how) || (how === 'praise' ? '方針が甘い側へ' : '方針が厳しい側へ'))}</small></button>)}
             <button type="button" className="v-ch n" onClick={() => choose(null)}>なにもしない(方針はそのまま)</button>
           </div> : null}
         </div>

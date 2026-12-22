@@ -198,8 +198,21 @@ def i_rainbow():
         for a, b, r_ in ((-.2, 0, .26), (.2, 0, .26), (0, .14, .28)): put('gloss', ball(r_, 18, 12), '#ffffff', x+a, -.5+b, .15)
 def i_lock():
     put('steel', tube([(-.42, 0, 0), (-.42, .5, 0), (-.3, .82, 0), (0, .95, 0), (.3, .82, 0), (.42, .5, 0), (.42, 0, 0)], .12, 14), ST); put('gold', P(rrect(1.3, 1.05, .18), .5, .12), GO, 0, -.45, -.25); put('wood', cyl(.15, .06, .02, 20), '#5b2a10', 0, -.38, .26); put('wood', P(rrect(.13, .4, .04), .06, .02), '#5b2a10', 0, -.6, .26)
+def i_candy():
+    put('gloss', ball(.52, 28, 18), '#ff6fa8', 0, 0, 0); put('gloss', tube([(.4*math.cos(a)*(1-a/16), .4*math.sin(a)*(1-a/16), .42) for a in np.linspace(0, 11, 60)], .05, 8), '#ffffff')
+    for s in (-1, 1): put('gloss', P([(0, -.12), (.5, -.42), (.42, 0), (.5, .42), (0, .12)] if s > 0 else [(0, .12), (-.5, .42), (-.42, 0), (-.5, -.42), (0, -.12)], .16, .05), '#ff9cc4', s*.46, 0, -.08)
+def i_bolt(): put('gold', P([(.12, 1.0), (-.62, -.12), (-.1, -.12), (-.28, -1.0), (.62, .18), (.08, .18), (.42, 1.0)], .3, .09), '#ffd23a', 0, 0, -.1)
+def i_popper():
+    M = cur[0]; cur[0] = M@T(-.3, -.35, 0, rz=-.7); put('gloss', lathe([(.02, -.75), (.42, .35), (.46, .42), (.4, .46)], 28), '#ff8a3c', 0, 0, 0, rx=-RX); put('gold', lathe([(.27, -.1), (.33, .0), (.35, .12), (.3, .1)], 28), GO, 0, 0, 0, rx=-RX); cur[0] = M
+    for x, y, c, a in ((.35, .85, '#ff5a8a', .3), (.8, .55, '#4fb4ff', 1.0), (.55, .3, '#6fcf4a', .2), (.05, .6, '#ffd23a', .8), (.95, .05, '#ff5a4a', .5), (-.1, .98, '#b98cff', .1)): put('gloss', P(rrect(.24, .15, .04), .06, .02), c, x, y, .1, rz=a)
+    put('gold', dome(star(.3, .5), .12), '#ffe27a', .5, .75, .15)
+def i_whistle():
+    put('gloss', cyl(.58, .55, .1, 40), '#ff5a3c', -.25, -.15, -.28); put('gloss', box(1.0, .42, .5, .08), '#ff5a3c', .45, .2, 0); put('wood', box(.3, .1, .4, .02), '#5b1a10', .2, .38, .08); put('gold', cyl(.24, .1, .03, 28), GO, -.25, -.15, .24); put('gold', tubering(.17, .045), GO, -.85, .35, 0)
+def i_check(): put('gloss', P([(-.85, .05), (-.52, .36), (-.22, .02), (.55, .82), (.88, .5), (-.22, -.68)], .3, .09), '#4fc86a', 0, 0, -.1)
+def i_cross():
+    for a in (-1, 1): put('gloss', P(rrect(1.75, .42, .1), .3, .09), '#ff4d4d', 0, 0, -.1, rz=a*math.pi/4)
 if ONLY == ['set=icons2']:
-    ONLY = None; OUTN = 'icons2'; SET = [(f.__name__[2:], f, (-.15, -.2, 0)) for f in (i_ticket, i_coin, i_spark, i_fist, i_bow, i_scope, i_crown, i_leaf, i_moon, i_sunflower, i_maple, i_snow, i_mount, i_horn, i_wall, i_ribbon, i_gem, i_flag, i_note, i_juice, i_dango, i_hour, i_rainbow, i_lock)]
+    ONLY = None; OUTN = 'icons2'; SET = [(f.__name__[2:], f, (-.15, -.2, 0)) for f in (i_ticket, i_coin, i_spark, i_fist, i_bow, i_scope, i_crown, i_leaf, i_moon, i_sunflower, i_maple, i_snow, i_mount, i_horn, i_wall, i_ribbon, i_gem, i_flag, i_note, i_juice, i_dango, i_hour, i_rainbow, i_lock, i_candy, i_bolt, i_popper, i_whistle, i_check, i_cross)]
 elif ONLY == ['set=train']:
     ONLY = None; SET = [(n, (lambda c=c, fn=fn, r=r: medal(c, fn, r)), (0, 0, 0)) for n, c, fn, r in (('life', '#f3b62b', t_hill, (-.3, -.2, 0)), ('pow', '#e2503c', t_log, (-.3, -.45, 0)), ('wise', '#2fae6a', t_puzzle, (-.25, -.2, 0)), ('hit', '#e85a9c', hit, (-.25, -.3, 0)), ('eva', '#3f87e8', t_nut, (-.2, -.2, 0)), ('tough', '#7a6fe0', t_rock, (-.2, -.2, 0)), ('rest', '#5a78e8', rest, (-1.0, 0, .42)), ('play', '#ff9a3c', play, (0, 0, 0)), ('clinic', '#2fb5a6', clinic, (-.2, -.28, 0)))]; OUTN = 'train'
 else: OUTN = 'icons'

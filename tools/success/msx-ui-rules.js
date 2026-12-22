@@ -36,7 +36,6 @@ function msxUiRulesMeasure() {
     if (b.hasAttribute('data-msx-left')) return null;
     // 見るのは、記号・短い字(4字まで)のボタンと、チップ・主なボタン・下のボタンの列。絵やゲージを含む札・長い選択肢の行は外す
     if (b.querySelector('img, svg, canvas, [style*="background"]')) return null; // 絵・染め色の見本を持つ札は対象外
-    if (b.closest('.msx.kit') && (b.matches('[data-ki]') || b.querySelector('[data-ki]'))) return null; // 印を ::before で描くボタン(新しい素材)。字の箱だけでは印を数えられないので、絵を持つ札と同じ扱い
     if (!((b.innerText || '').replace(/\s+/g, '').length <= 4 || b.matches('.chip, .go, .msx-md-alt, .v-ft button, .v-ft span, .btn, .btn2, .btn3'))) return null;
     const R = b.getBoundingClientRect(); if (R.width > 260 && R.height > 70) return null;
     // 文字の箱だけを測る(角に重ねたバッジ・絶対配置の物は、中身の真ん中の対象にしない)
@@ -48,6 +47,13 @@ function msxUiRulesMeasure() {
       const rg = document.createRange(); rg.selectNodeContents(n); rs.push(...[...rg.getClientRects()].filter((q) => q.width > 0 && q.height > 0));
     }
     if (!rs.length) return null;
+    // 印を ::before で描くボタン(新しい素材の data-ki)は、印の箱も数に入れて測る(字の箱だけでは印の分だけずれて見える)
+    const ki = b.matches('[data-ki]') ? b : b.querySelector('[data-ki]'); const ks = ki ? getComputedStyle(ki, '::before') : null;
+    if (ks && ks.content !== 'none' && ks.display !== 'none' && ks.position !== 'absolute') {
+      const px = (v) => parseFloat(v) || 0; const w = px(ks.width); const h = px(ks.height); const tl = Math.min(...rs.map((q) => q.left)); const tt = Math.min(...rs.map((q) => q.top)); const tb = Math.max(...rs.map((q) => q.bottom)); const tr = Math.max(...rs.map((q) => q.right));
+      const col = getComputedStyle(b).flexDirection === 'column' && /flex/.test(getComputedStyle(b).display);
+      rs.push(col ? { left: (tl + tr - w) / 2, right: (tl + tr + w) / 2, top: tt - px(ks.marginBottom) - h, bottom: tt - px(ks.marginBottom) } : { left: tl - px(ks.marginRight) - w, right: tl - px(ks.marginRight), top: (tt + tb - h) / 2, bottom: (tt + tb + h) / 2 });
+    }
     const L = Math.min(...rs.map((q) => q.left)); const Rr = Math.max(...rs.map((q) => q.right)); const T = Math.min(...rs.map((q) => q.top)); const B = Math.max(...rs.map((q) => q.bottom));
     const dx = (L + Rr) / 2 - (R.left + R.right) / 2; const dy = (T + B) / 2 - (R.top + R.bottom) / 2;
     return Math.abs(dx) >= 3 || Math.abs(dy) >= 3 ? `${(b.innerText || b.getAttribute('aria-label') || '').trim().replace(/\s+/g, ' ').slice(0, 10)}(横${Math.round(dx)}・縦${Math.round(dy)})` : null;
