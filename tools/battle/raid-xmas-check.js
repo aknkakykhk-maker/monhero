@@ -98,6 +98,23 @@ const totalsBody = (a1) => JSON.stringify([{ kind: 'a', tier: 1, total_damage: a
     const zero = await t2.o.raidXmasAddDamage({ source: 'rhythm', kind: 'a', tierIndex: 0, damage: 0, hitId: 'rjtest0003' });
     check('0ダメージは送らない', zero.outcome === 'sent' && !t2.calls.some((c) => c.init && c.init.body && /rjtest0003/.test(c.init.body)));
   }
+  // ③-2 送る前に端末へ残す(2026-12-22 総点検 81番)。送っている途中で閉じても消えない
+  {
+    const t = make(OPEN), hp = t.o.RAID_XMAS_A_TIERS[0].hp;
+    let atSend = null;
+    t.setResponder((url, init) => {
+      if (/raid_jack_tier_totals/.test(url)) return { ok: true, status: 200, body: totalsBody(hp - 1000) };
+      if (init && init.method === 'POST' && /raid_jack_hits/.test(url) && !atSend) {
+        atSend = JSON.parse(JSON.stringify(t.store.mh_raid_xmas_v1 || null));
+        t.store.mh_raid_xmas_v1.a.used = 2;   // 送っている間に、ほかの画面が回数を書いた
+      }
+      return { ok: true, status: 201, body: '' };
+    });
+    const r = await t.o.raidXmasAddDamage({ source: 'battle', kind: 'a', tierIndex: 0, damage: 5000, hitId: 'rjkeep0001', defeated: true });
+    check('送る前に、再送待ちと倒した印が端末に残っている', !!atSend && atSend.pending.some((p) => p.hitId === 'rjkeep0001' && p.damage === 5000) && atSend.a.defeated.length === 1, JSON.stringify(atSend && atSend.pending));
+    check('送れたら再送待ちから外す', r.outcome === 'sent' && t.store.mh_raid_xmas_v1.pending.length === 0);
+    check('送っている間に変わった回数を巻き戻さない', t.store.mh_raid_xmas_v1.a.used === 2, String(t.store.mh_raid_xmas_v1.a.used));
+  }
   // ④ card の再送待ち
   {
     const t = make(OPEN);

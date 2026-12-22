@@ -3762,6 +3762,9 @@ function MonsterHeroGame() {
   }, [gameState, raidRhythm]);
   const [raidJackStartRequest, setRaidJackStartRequest] = useState(null);
   const [raidJackDetailMon, setRaidJackDetailMon] = useState(null);       // 編成画面で詳細を見ているモンスター(確認専用)
+  // レイドの挑戦を始めている途中の印(2026-12-22 総点検 124〜126番)。続けて押しても回数は1回だけ。画面が替わったら新しい番にする
+  const raidStartRef = useRef({ busy: false, turn: 0 });
+  useEffect(() => { raidStartRef.current = { busy: false, turn: raidStartRef.current.turn + 1 }; }, [gameState]);
   const [raidJackPrep, setRaidJackPrep] = useState(null);                 // 編成画面で挑む段階 {kind,tierIndex}
   // 画面のなかの案内(助手の吹き出し)は、レイド画面を開いた最初の1度だけ。保存キーは新しく足す(CLAUDE.md ⑦)
   const RAID_JACK_GUIDE_KEY = 'mh_raid_jack_guide_seen_v1';
@@ -19024,13 +19027,15 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
   };
   const startRaidJackRhythmPlay = async (song, difficulty) => {
     const rr = raidRhythm;
-    if (!rr) return;
+    if (!rr || raidStartRef.current.busy) return;
+    const lock = raidStartRef.current; lock.busy = true;   // 始められたら、演奏の画面に替わるまで外さない
     // 回数はバトルと同じもの(つなぎ口の useCount)。回数が無いときは曲えらびをやめて戻る・保存できないときは始めない
     const begun = await raidRhythmBeginRun(raidRhythmAdapterOf(rr.eventKey), rr.tierIndex, Date.now());
-    if (!begun.run) { if (begun.reason === 'none') cancelRaidJackRhythm(); return; }
+    if (!begun.run) { lock.busy = false; if (begun.reason === 'none') cancelRaidJackRhythm(); return; }
     raidRhythmRunRef.current = begun.run;
     setRhythmPlay({ song, difficulty, from: 'raid' });
     setGameState('RHYTHM_PLAY');
+    setTimeout(() => { lock.busy = false; }, 5000);   // 画面が替わらなかったときに、押せないままにしない
   };
   // 演奏が最後まで終わった: まず「ダメージを与える演出」を出して、裏でバトルと同じ表へ送る(結果は演奏のリザルトを見終えたあとに出る)
   const completeRaidJackRhythm = async (result, song, difficulty) => {
@@ -19341,17 +19346,22 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
   // 編成が決まったら、今日の回数を1回使ってから戦闘を始める(途中でやめても・アプリを閉じても回数は戻さない)
   const startRaidJackFromPrep = async ({ party, teachingIds, slots = null, heroSlot = 0, partnerSlot = null }) => {
     const prep = raidJackPrep;
-    if (!prep || !Array.isArray(party) || party.length === 0) return;
+    if (!prep || !Array.isArray(party) || party.length === 0 || raidStartRef.current.busy) return;
+    // 待っている間に「戻る」で画面を出たら、回数を使わずに終わる(ホームに着いてから急に戦いが始まらない)
+    const lock = raidStartRef.current; lock.busy = true;
+    const left = () => raidStartRef.current !== lock;
     const key = prep.kind === 'b' ? 'b' : 'a';
     const nowMs = Date.now();
     // クリスマス: 回数は3つの入口で共通の raidXmasUseTry で使う(hitId もそこで決まる)
     if (raidEvRef.current === 'xmas') {
+      // いまのライフ(最長4秒)を先に読み、まだ編成の画面にいるときだけ回数を使う
+      const totals = key === 'a' ? await raidXmasFetchTotals() : null;
+      if (left()) return;
       const t = await raidXmasUseTry(key, nowMs);
-      if (!t.ok) { setGameState('RAID_JACK'); return; }
+      if (!t.ok) { lock.busy = false; setGameState('RAID_JACK'); return; }
       let startLife = null;
       let after = false;   // 最後の段階を倒したあと(共有ライフは無限・毎回いっぱいのライフから)
       if (key === 'a') {
-        const totals = await raidXmasFetchTotals(t.eventId);
         const tierDef = raidXmasTierAt('a', prep.tierIndex);
         const done = totals && totals.a && totals.a[prep.tierIndex + 1] ? Number(totals.a[prep.tierIndex + 1].total) || 0 : 0;
         if (totals && tierDef.hp - done > 0) startLife = tierDef.hp - done;
@@ -19360,6 +19370,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
       const xmode = key === 'b' ? BATTLE_MODE_RAID_JACK_B : BATTLE_MODE_RAID_JACK_A;
       setRunMode(xmode); setDifficulty('Normal'); setExtremeRun(false);
       setRaidJackStartRequest({ mode:xmode, kind:key, tierIndex:prep.tierIndex, party, teachingIds, slots, heroSlot, partnerSlot, eventId:t.eventId, hitId:t.hitId, ev:'xmas', startLife, pumpkin:after });
+      setTimeout(() => { lock.busy = false; }, 5000);   // 戦いを始められなかったときに、押せないままにしない
       return;
     }
     // デバッグの強制表示中は回数を数えない(何度でも挑める・端末の記録 mh_raid_jack_v1 も変えない)
@@ -19368,9 +19379,9 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
       const side = state[key];
       const today = raidJackDayKey(nowMs);
       if (side.day !== today) { side.day = today; side.used = 0; side.extra = 0; }
-      if (raidJackRemaining(side, nowMs) <= 0) { setGameState('RAID_JACK'); return; }
+      if (raidJackRemaining(side, nowMs) <= 0) { lock.busy = false; setGameState('RAID_JACK'); return; }
       side.used += 1;
-      if (!(await raidJackSaveState(state))) return;   // 保存できないときは始めない(回数だけ減る事故を作らない)
+      if (!(await raidJackSaveState(state))) { lock.busy = false; return; }   // 保存できないときは始めない(回数だけ減る事故を作らない)
     }
     const mode = key === 'b' ? BATTLE_MODE_RAID_JACK_B : BATTLE_MODE_RAID_JACK_A;
     // レイドバトル: いまの共有ライフの残りを取って、そこからはじめる(取れない・すでに0なら満タンから)
@@ -19387,6 +19398,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
     }
     setRunMode(mode); setDifficulty('Normal'); setExtremeRun(false);
     setRaidJackStartRequest({ mode, kind:key, tierIndex:prep.tierIndex, party, teachingIds, slots, heroSlot, partnerSlot, eventId:raidJackEventId, startLife, pumpkin });
+    setTimeout(() => { lock.busy = false; }, 5000);
   };
 
   const setupMon = (m, slotIdx) => {
@@ -23696,7 +23708,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
           teachings={(()=>{const unlocked=TEACHING_CARDS.filter(t=>unlockedTeachingIds.includes(t.id));return unlocked.length>0?unlocked:getActiveTeachingCards();})()}
           onOpenDetail={(mon)=>setRaidJackDetailMon(mon)}
           onOpenTeachingDetail={(t,info)=>setRosterDetailTeaching({...t,detailStartLvl:info&&Number.isFinite(info.startLevel)?info.startLevel:null,detailNote:info&&info.note?info.note:''})}
-          onBack={()=>{setRaidJackDetailMon(null);setRosterDetailTeaching(null);setGameState('RAID_JACK');}} onStart={(args)=>{setRaidJackDetailMon(null);setRosterDetailTeaching(null);setRaidJackPrep(prev=>prev?{...prev,restore:args.restore}:prev);void startRaidJackFromPrep(args);}}/>
+          onBack={()=>{setRaidJackDetailMon(null);setRosterDetailTeaching(null);setGameState('RAID_JACK');}} onStart={(args)=>{setRaidJackDetailMon(null);setRosterDetailTeaching(null);setRaidJackPrep(prev=>prev?{...prev,restore:args.restore}:prev);return startRaidJackFromPrep(args);}}/>
           {raidJackDetailMon&&renderMonsterDetailModal({
             mon:raidJackDetailMon,
             masu:raidJackDetailMon.masuId?getMasuMon(raidJackDetailMon.masuId):null,
