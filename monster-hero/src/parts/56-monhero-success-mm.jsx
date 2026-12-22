@@ -334,7 +334,7 @@ function MsxR3Box({ onClose, fromMb = false }) {
       <div className="mm-gridw">{stockList.length ? <MsxMmGrid mons={stockList} label={view.label} isOn={(m) => atab === 'rm' && apick.includes(m.id)}
         attrs={(m) => ({ 'data-msx-assist-mon': m.id })}
         onPick={(m) => { if (atab === 'rm') setApick(apick.includes(m.id) ? apick.filter((x) => x !== m.id) : [...apick, m.id]); else { setAsel(m.id); setMsg(''); } }}/>
-        : <div className="msx-note" style={{ padding: 8 }}>{stock.length ? '検索に当てはまるモンスターがいません' : 'まだいません。合体の親にしたモンスター・お別れしたモンスターが、ここに残ります'}</div>}</div>
+        : <div className="msx-note" style={{ padding: 8 }}>{stock.length ? '検索に当てはまるモンスターがいません' : 'まだいません。合体の親にしたモンスター・お別れしたモンスターが、ここに残ります'}</div>}{atab === 'list' && !aq.trim() ? <MsxKitMemoNote aid={aid} count={stock.length}/> : null}</div>
       <div className="mm-bar"><span className="cnt">メモリアルモンスター <b>{stock.length}</b>/{MSX_ASSIST_CAP}体</span></div>
       {acur && atab === 'list' && typeof MsxMonDetail === 'function' ? (() => {
         const kp = acur.keep && typeof acur.keep === 'object' ? acur.keep : null;
@@ -349,7 +349,7 @@ function MsxR3Box({ onClose, fromMb = false }) {
         <div className="msx-kp" style={{ fontSize: 13, fontWeight: 900, lineHeight: 1.6 }}>{aName(apick)}を{'\u200b'}メモリアルモンスターから{'\u200b'}外しますか?{'\u200b'}外したモンスターは{'\u200b'}元に戻せません</div>
         {/* 何体かまとめて外すときも、どの子かを名前で出す(お別れの確認と同じ形・育-170) */}
         {apick.length > 1 ? <div className="mm-byelist">{apick.map((id) => { const m = stock.find((x) => x.id === id); return m ? <span key={id}>{msxMmName(m)}</span> : null; })}</div> : null}
-        <button type="button" className="msx-btn go" data-msx-assist-remove-yes onClick={async () => { const nm = aName(apick); try { const a = await msxAssistRemove(apick); setAssist(a); setMsg(`${nm}を外しました`); } catch (e) { setMsg('外せませんでした'); } setApick([]); setAAsk(false); setAsel(null); setAtab('list'); }}>外す</button>
+        <button type="button" className="msx-btn go quiet" data-msx-assist-remove-yes onClick={async () => { const nm = aName(apick); try { const a = await msxAssistRemove(apick); setAssist(a); setMsg(`${nm}を外しました`); } catch (e) { setMsg('外せませんでした'); } setApick([]); setAAsk(false); setAsel(null); setAtab('list'); }}>外す</button>
         <button type="button" className="msx-btn sub" onClick={() => { setAAsk(false); if (atab !== 'rm') setApick([]); }}>やめる</button></div></div> : null}
       {whyOpen ? <div className="msx-ov msx-fade" onClick={() => setWhyOpen(false)}><div className="msx-sheet" onClick={(e) => e.stopPropagation()} data-msx-assist-why-sheet>
         <div className="msx-kp" style={{ fontSize: 16, fontWeight: 900 }}>メモリアルモンスターの使い道</div>
@@ -397,7 +397,7 @@ function MsxR3Box({ onClose, fromMb = false }) {
           return `マスモンボックスからはいなくなります。\u200b${n}体のうち${room}体は、\u200bメモリアルモンスターとして残ります。\u200bメモリアルモンスターがいっぱいなので、\u200b残りは残りません(思い出に名前とランクだけ残ります)`; })()}</div>
         {/* 1体のときは上の問いに名前が出ているので、下の名前の札は出さない(育-10) */}
         {byeAsk.ids.length > 1 ? <div className="mm-byelist">{byeAsk.ids.map((id) => { const m = box.mons.find((x) => x.id === id); return m ? <span key={id}>{msxMmName(m)}</span> : null; })}</div> : null}
-        <button type="button" className="msx-btn go" onClick={() => farewell(byeAsk.ids)} data-msx-mm-bye-yes>お別れする</button>
+        <button type="button" className="msx-btn go quiet" onClick={() => farewell(byeAsk.ids)} data-msx-mm-bye-yes>お別れする</button>
         <button type="button" className="msx-btn sub" onClick={() => setByeAsk(null)}>やめる</button></div></div> : null}
       {page === 'detail' && cur && typeof MsxMonDetail === 'function' ? (() => {
         // 詳細は、はじめる画面・育成中の「くわしく」と同じ部品 MsxMonDetail(社長の手本 monster-detail-basic・r1114-039/046)。マスモンボックスの分だけ差し込む
