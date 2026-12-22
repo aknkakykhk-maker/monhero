@@ -12,7 +12,7 @@ const rewardFxMarkOf = (name) => (REWARD_FX_MARKS.find(([re]) => re.test(name)) 
 const rewardFxGiftRow = (reward) => {
   const text = giftRewardText(reward), cut = text.lastIndexOf(' ×');
   const name = (cut > 0 ? text.slice(0, cut) : text).replace(/^[^\p{L}\p{N}「]+/u, '');
-  return { name, amount: cut > 0 ? text.slice(cut + 1) : '', mark: rewardFxMarkOf(name), type: reward.type, itemId: reward.itemId };
+  return { name, amount: cut > 0 ? text.slice(cut + 1) : '', mark: rewardFxMarkOf(name), type: reward.type, itemId: reward.itemId || (reward.type === 'diamond' ? 'diamond_300' : '') };
 };
 
 // ---------- 出す札の置き場所(1枚だけ。続けて来たら新しいほうに替える) ----------
@@ -31,8 +31,8 @@ const rewardFxSe = (name) => { try { const b = Audio_.fgSe && Audio_.fgSe[name] 
 
 const RF_X = 'html[data-mh-refresh]';
 const RF_P = `${RF_X} :is([data-training-result-fx],[data-ally-join-fx],[data-teaching-result-fx],[data-skill-result-fx])`;
-// 毎日何度も見る結果なので、新しい見た目では見せる時間を4分の3にする(「長さ: 短い・なし」の設定はそのまま効く)
-const rewardFxPhaseMs = (ms) => (ms > 0 && rewardFxOn() ? Math.round(ms * 0.75) : ms);
+// 毎日何度も見る結果なので、新しい見た目では動いている時間を縮める。「そろってから読める時間」は前と同じ(rate は 60-app.jsx の呼ぶ所で決める。1 = そのまま)
+const rewardFxPhaseMs = (ms, rate = 0.8) => (ms > 0 && rewardFxOn() ? Math.round(ms * rate) : ms);
 // 主役の後ろの光の筋。★マスクは使わない(メモリが足りない端末で外れて、模様が丸ごと見える・70-bootstrap.jsx の .mh-ph-rune と同じ理由)。先が消えるぼかしは SVG の中で塗る
 const rewardFxRays = (count, deg, color, alpha) => {
   const at = (d) => `${(Math.cos(d * Math.PI / 180) * 50).toFixed(2)} ${(Math.sin(d * Math.PI / 180) * 50).toFixed(2)}`;
@@ -69,7 +69,7 @@ const REWARD_FX_CSS = `
 .rwf-slab::after{content:"";position:absolute;inset:0 auto 0 0;width:34%;background:linear-gradient(90deg,#fff0,#fff3c0aa,#fff0);animation:rwfGleam .5s .3s ease-out both;pointer-events:none}
 .rwf-rows{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
 .rwf-row{display:flex;min-width:0;min-height:58px;align-items:center;gap:8px;padding:6px 8px;border-radius:10px;background:${RF_POLISH};box-shadow:inset 0 2px 4px #000,0 0 0 1px #6f8a7e;text-align:left;animation:rwfSet .16s calc(.12s + var(--i)*.03s) ease-out both}
-.rwf-row .pic{display:flex;flex:none;width:34px;align-items:center;justify-content:center}
+.rwf-row .pic{display:flex;flex:none;width:42px;align-items:center;justify-content:center}
 .rwf-row .txt{min-width:0;flex:1}
 .rwf-row small{display:block;color:#fff6dc;font-size:13px;line-height:1.25;font-weight:900}
 .rwf-row b{display:block;color:#ffd96a;font-size:18px;line-height:1.25;letter-spacing:-.02em}
@@ -141,8 +141,11 @@ const REWARD_FX_CSS = `
 .rwf.special .beam{inset:auto;left:50%;top:50%;width:calc(var(--s)*2.9);height:calc(var(--s)*2.9);margin:calc(var(--s)*-1.45);border-radius:50%;animation:rwfOn .4s 1.36s both}
 .rwf.special .beam i{position:absolute;inset:0;border-radius:50%;background:${rewardFxRays(16, 8, '#ffe2a3', 0.42)} 50% 50%/100% no-repeat;animation:rwfSpin 26s linear infinite}
 .rwf.special .beam i+i{background-image:${rewardFxRays(12, 4, '#fff3c0', 0.24)};animation-duration:38s;animation-direction:reverse}
-.rwf.special .mon{inset:auto;left:50%;bottom:-9%;width:calc(var(--s)*1.5);height:calc(var(--s)*1.38);margin-left:calc(var(--s)*-.75);filter:drop-shadow(0 0 12px #ffe49ab0) drop-shadow(0 10px 6px #0009);animation:rwfStand .36s 1.46s cubic-bezier(.2,.8,.3,1) both}
+.rwf.special .mon{inset:auto;left:50%;bottom:-3%;width:calc(var(--s)*1.5);height:calc(var(--s)*1.38);margin-left:calc(var(--s)*-.75);filter:drop-shadow(0 0 12px #ffe49ab0) drop-shadow(0 10px 6px #0009);animation:rwfStand .36s 1.46s cubic-bezier(.2,.8,.3,1) both}
 .rwf.special .mon>*{width:100%!important;height:100%!important;object-fit:contain;object-position:50% 100%}
+.rwf.special .base{inset:auto;left:-14%;bottom:-17%;width:128%;height:34%;animation:rwfStand .3s 1.4s ease-out both}
+.rwf.special .base>i{position:absolute;inset:0;border-radius:50%;background:linear-gradient(#0000 44%,#000a),url("images/disc-icons/stone-base.png") 50% 50%/112% 114% no-repeat;box-shadow:0 calc(var(--s)*.055) 0 #4d4137,0 calc(var(--s)*.062) 0 2px #0a0d0c,0 calc(var(--s)*.1) 16px 4px #000b,inset 0 3px 0 #ffe49a8c}
+.rwf.special .base>b{position:absolute;width:var(--z);height:calc(var(--z)*.8);clip-path:var(--p);background:linear-gradient(#fff3,#0006),url("images/disc-icons/stone-base.png") var(--bx) var(--by)/220px}
 .rwf.special .bit{inset:auto;left:calc(50% - var(--z)/2);top:calc(50% - var(--z)/2);width:var(--z);height:calc(var(--z)*1.3);clip-path:polygon(30% 0,100% 22%,78% 100%,0 70%);background:linear-gradient(#fff3c0,#c98a22);animation:rwfBit var(--t) var(--d) cubic-bezier(.1,.7,.4,1) both}
 .rwf.special .bit.st{clip-path:var(--p);background:url("images/disc-icons/stone-base.png") var(--bx) var(--by)/220px;height:calc(var(--z)*.86);animation-name:rwfRock}
 .rwf.special .mote{inset:auto;left:var(--x);bottom:var(--y);width:5px;height:5px;border-radius:50%;background:#ffe49a;animation:rwfMote var(--t) var(--d) ease-out infinite both}
@@ -219,7 +222,7 @@ const RewardFxCardView = ({ card }) => {
         <h3>{card.title}</h3>
         <div className={`rwf-rows${rows.length <= 4 ? ' few' : ''}`} data-n={rows.length}>{rows.map((r, i) => (
           <div key={i} className="rwf-row" data-reward-fx-row style={{ '--i': i }}>
-            <span className={`pic${r.pic ? ' item' : ''}`} aria-hidden="true">{r.pic || (typeof RfItemArt === 'function' && r.type ? <RfItemArt type={r.type} itemId={r.itemId || ''} size={rows.length <= 4 ? 48 : 34}/> : null) || <GameMark id={r.mark || rewardFxMarkOf(r.name)} size={rows.length <= 4 ? 40 : 30}/>}</span>
+            <span className={`pic${r.pic ? ' item' : ''}`} aria-hidden="true">{r.pic || (itemMarkOf(r.itemId) ? <ItemSeal id={r.itemId} className="is-row"/> : null) || <GameMark id={r.mark || rewardFxMarkOf(r.name)} size={rows.length <= 4 ? 40 : 32}/>}</span>
             <span className="txt"><small style={JA_WRAP_STYLE}>{rewardFxName(r.name)}</small>{r.amount && <b className={String(r.amount).length > 9 ? 'long' : ''}>{r.amount}</b>}</span>
           </div>))}</div>
       </div>
@@ -275,6 +278,9 @@ const rewardFxPortal = (node) => {
 // 石の割れ目(円盤の真ん中から外へ)と、割れて飛ぶ8つのかけら。形は決め打ち(描くたびに変わらない)
 const REWARD_FX_CRACKS = ['M50 50L58 37L55 24L63 5', 'M50 50L66 52L77 45L95 50', 'M50 50L56 63L68 71L73 91', 'M50 50L41 64L43 78L33 94', 'M50 50L36 53L24 48L5 55', 'M50 50L42 38L29 32L22 12'];
 const REWARD_FX_ROCKS = ['polygon(18% 8%,70% 0,100% 38%,82% 92%,30% 100%,0 58%)', 'polygon(0 30%,42% 0,92% 18%,100% 70%,58% 100%,12% 84%)', 'polygon(28% 0,100% 24%,88% 80%,40% 100%,0 66%)', 'polygon(8% 12%,64% 6%,96% 52%,60% 96%,14% 78%)'];
+// 主役の足元に残る、割れた円盤石の台とかけら [横%, 下%, 大きさ(円盤に対して), 形]
+const REWARD_FX_RUBBLE = [[2, 34, 0.12, 0], [12, 52, 0.09, 2], [86, 50, 0.1, 1], [94, 30, 0.13, 3]];
+const REWARD_FX_RUBBLE_FRONT = [[-4, 6, 0.1, 1], [10, -8, 0.15, 3], [27, -14, 0.08, 0], [70, -13, 0.1, 2], [84, -5, 0.14, 1], [100, 10, 0.08, 0]];
 const REWARD_FX_WEDGES = Array.from({ length: 8 }, (_, i) => {
   const at = (deg, r) => `${(50 + Math.cos(deg * Math.PI / 180) * r).toFixed(1)}% ${(50 + Math.sin(deg * Math.PI / 180) * r).toFixed(1)}%`;
   const a = i * 45 + (i % 2) * 7, b = (i + 1) * 45 + ((i + 1) % 2) * 7, m = (a + b) / 2, far = 150 + (i * 47) % 70;
@@ -307,7 +313,9 @@ const RewardFxSpecial = ({ small, big, art, face = '', opens = [], note = '', bu
         {!done && REWARD_FX_WEDGES.map((w, i) => <div key={i} className="wedge" aria-hidden="true" style={{ '--p': w.p, '--x': w.x, '--y': w.y, '--w': w.w, '--t': w.t }}/>)}
         <div className="r2"/><div className="r3"/><div className="fl"/><div className="fl"/>
         {!done && !calm && Array.from({ length: 26 }, (_, i) => bit(i, true))}
+        <div className="base" aria-hidden="true"><i/>{REWARD_FX_RUBBLE.map(([x, y, z, k], i) => <b key={i} style={{ left: `${x}%`, bottom: `${y}%`, '--z': `calc(var(--s)*${z})`, '--p': REWARD_FX_ROCKS[k], '--bx': `${-(i * 61) % 200}px`, '--by': `${-(i * 83) % 200}px` }}/>)}</div>
         <div className="mon">{art}</div>
+        <div className="base front" aria-hidden="true">{REWARD_FX_RUBBLE_FRONT.map(([x, y, z, k], i) => <b key={i} style={{ left: `${x}%`, bottom: `${y}%`, '--z': `calc(var(--s)*${z})`, '--p': REWARD_FX_ROCKS[k], '--bx': `${-(i * 47) % 200}px`, '--by': `${-(i * 29) % 200}px` }}/>)}</div>
         {!done && Array.from({ length: calm ? 8 : 24 }, (_, i) => bit(i, false))}
         {!calm && Array.from({ length: 9 }, (_, i) => <i key={`m${i}`} className="mote" aria-hidden="true" style={{ '--x': `${(i * 37) % 120 - 10}%`, '--y': `${(i * 23) % 40}%`, '--t': `${2.6 + (i % 4) * 0.5}s`, '--d': `${(1.7 + i * 0.31).toFixed(2)}s` }}/>)}
       </div></div>

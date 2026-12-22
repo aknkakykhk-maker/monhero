@@ -1046,7 +1046,7 @@ function MonsterHeroGame() {
   const battleFxEffectiveRef = useRef(battleFxEffective);
   battleFxEffectiveRef.current = battleFxEffective;
   // 結果の演出の長さ。FULL=そのまま / SHORT=半分 / OFF=出さない(null)
-  const resultFxMs = (baseMs) => { const m = battleFxEffectiveRef.current.resultFx; const ms = typeof rewardFxPhaseMs === 'function' ? rewardFxPhaseMs(baseMs) : baseMs; return m === 'OFF' ? null : (m === 'SHORT' ? Math.round(ms / 2) : ms); };
+  const resultFxMs = (baseMs, rate) => { const m = battleFxEffectiveRef.current.resultFx; const ms = typeof rewardFxPhaseMs === 'function' ? rewardFxPhaseMs(baseMs, rate) : baseMs; return m === 'OFF' ? null : (m === 'SHORT' ? Math.round(ms / 2) : ms); };
   const liteBattleView = gameState==='BATTLE'&&(ecoMode==='lite'||battleFxLoad==='MINIMAL');
   // 表示・音声だけに使う超省エネ∞セッション。BATTLEを離れる中間画面や最終リザルトでも維持する。
   const ultraEcoSession = ecoMode==='ultra'&&autoRepeat===true;
@@ -19681,7 +19681,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
     }
     // 覚えた・強化した結果を見せてから次のバトルへ(TeachingResultFx)
     const teachingToLevel=alreadyOwned?Math.min(2,alreadyOwned.evoLevel+1):0;
-    const teachingBaseMs=resultFxMs(1900);
+    const teachingBaseMs=resultFxMs(1900, 1);
     const teachingFxMs=battleMs(teachingBaseMs===null?150:teachingBaseMs);
     if(teachingBaseMs!==null) setEffect({type:'teachingResult',label:alreadyOwned?'POWER UP!':'NEW CARD!',icon:teaching.icon,id:teaching.id,
       name:BREEDER_EVO_NAMES[teaching.id]?.[teachingToLevel]||teaching.name,fromLevel:alreadyOwned?alreadyOwned.evoLevel:-1,toLevel:teachingToLevel,maxLevel:2,
@@ -19820,7 +19820,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
       });
     }
     uniqueSnapshotRef.current = null;
-    const skillFxBase = changes.length ? resultFxMs(1800 + changes.length * 400) : null;
+    const skillFxBase = changes.length ? resultFxMs(1800 + changes.length * 400, 0.85) : null;
     if (skillFxBase !== null) {
       const ms = battleMs(skillFxBase);
       setEffect({ type:'skillResult', label:'SKILL UP!', changes, ms });
