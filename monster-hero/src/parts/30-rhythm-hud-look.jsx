@@ -55,7 +55,7 @@ const RHYTHM_HUD_INK=(()=>{
   // FAST/SLOW は字の下(SMALL_Y)。空中の字と、背の低い画面の地上の字は、字の横(beside。上や下に置くと判定線に触れる)
   const J_UP=44,J_CY=24,SMALL_Y=57,C_W=210,C_H=84;
   let active=false,opts=null,family='system-ui,sans-serif',words=new Map(),digits=null,jk=.8,areaW=0,textW=250;
-  const lane=beside=>({cv:null,key:null,small:null,kind:'',shown:false,beside}),widthOf=beside=>Math.min(W_W,Math.ceil((textW+18+(beside?96:0))/2)*2),st={ground:lane(false),sky:lane(true),combo:{cv:null,value:-1,tier:-1,fs:0,align:'right',room:0}};
+  const lane=beside=>({cv:null,key:null,small:null,kind:'',shown:false,beside}),widthOf=beside=>Math.min(W_W,Math.ceil((textW+18+(beside?96:0))/2)*2),st={ground:lane(false),sky:lane(true),combo:{cv:null,value:-1,tier:-1,fs:0,align:'right',room:0,cap:C_H*.74}};
   const density=k=>Math.max(1,Math.min(3,Number(typeof window!=='undefined'&&window.devicePixelRatio)||1))*k;
   const make=(w,h)=>{const c=document.createElement('canvas');c.width=Math.max(1,Math.ceil(w));c.height=Math.max(1,Math.ceil(h));return c;};
   const face=(g,y,h,colors)=>{const lin=g.createLinearGradient(0,y,h*.07,y+h);
@@ -95,7 +95,7 @@ const RHYTHM_HUD_INK=(()=>{
   };
   const paintCombo=()=>{
     const C=st.combo,cv=C.cv;if(!cv||!(C.value>0)||!opts)return;const text=String(C.value),n=text.length,tier=Math.max(0,Math.min(7,C.tier)),d=density(1);
-    const fs=Math.min(C.fs*(opts.comboScaleOf?opts.comboScaleOf(tier):1),C_H*.74,(C.room||C_W-16)/(n*.63+.1)),s=digitSet(tier,Math.round(fs*2)/2,d);
+    const fs=Math.min(C.fs*(opts.comboScaleOf?opts.comboScaleOf(tier):1),C.cap,(C.room||C_W-16)/(n*.63+.1)),s=digitSet(tier,Math.round(fs*2)/2,d);
     const dh=Math.round(Math.min(C.fs,s.fs)),w0=Math.ceil(s.adv*n+(s.cw-s.adv)+8),w=C.align==='center'&&w0&1?w0+1:w0,h0=Math.ceil(s.fs*.9+14),h=(h0^dh)&1?h0+1:h0,W=Math.ceil(w*d),H=Math.ceil(h*d);
     if(C.dh!==dh){C.dh=dh;if(cv.parentElement)cv.parentElement.style.height=`${dh}px`;}
     if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H;cv.style.width=`${w}px`;cv.style.height=`${h}px`;cv.style.marginTop=`${-h/2}px`;cv.style.marginLeft=C.align==='center'?`${-w/2}px`:'';}
@@ -122,7 +122,9 @@ const RHYTHM_HUD_INK=(()=>{
     // 板が画面に出た・外れた(部品から呼ぶ)
     judgeCanvas(sky,cv){const L=sky?st.sky:st.ground;L.cv=cv;L.key=null;L.small=null;L.shown=true;L.box='';if(cv)show(L,false);},
     comboCanvas(cv){const C=st.combo;C.cv=cv;C.value=-1;C.tier=-1;C.dh=0;if(cv){const b=cv.parentElement&&cv.parentElement.querySelector('[data-rhythm-combo]'),box=cv.closest('[data-rhythm-combo-box]'),pos=box?box.dataset.comboPos:'AUTO',main=cv.closest('main');C.fs=b?parseFloat(getComputedStyle(b).fontSize)||40:40;
-      C.align=pos==='CENTER'?'center':pos==='LEFT'?'left':'right';C.room=pos==='CENTER'||!main||!box?0:rhythmHudLookRoom(main,box,C.fs*.5+Math.min(C_H*.74,C.fs*1.25)*.45+4,pos==='LEFT');}},
+      // 背の低い横画面(CSS の max-height:340px と同じ線)では、ライフの線から「COMBO」の字までが45pxしか無い。数がその間に収まる大きさまで
+      C.cap=main&&main.getAttribute('data-hl-wide')&&main.clientHeight<=340?46:C_H*.74;
+      C.align=pos==='CENTER'?'center':pos==='LEFT'?'left':'right';C.room=pos==='CENTER'||!main||!box?0:rhythmHudLookRoom(main,box,C.fs*.5+Math.min(C.cap,C.fs*1.25)*.45+4,pos==='LEFT');}},
     judgment(sky,judgment,precise,small,kind){const L=sky?st.sky:st.ground,key=judgment?(precise&&judgment==='MARVELOUS'?`${judgment}|1`:judgment):'';
       if(!key){show(L,false);return;}
       if(L.key!==key||L.small!==small||L.kind!==kind){L.key=key;L.small=small;L.kind=kind;paintJudge(L);}
