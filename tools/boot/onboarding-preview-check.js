@@ -161,7 +161,8 @@ const runFlow = async () => { for (const k of KEYS_IN_FLOW) await S.storeSet(k, 
     !/const storeGet = async[\s\S]{0,200}_storageWriteBlocked/.test(source));
   check('鍵はプレビュー以外から触らない',
     // 開始1 + 終了1(定義は = なので数えない) + 引き継ぎの復元が終わってから開き直すまでの口1(25-storage.jsx の mhBlockStorageWrites。入れるだけで、外せない)
-    (source.match(/setStorageWriteBlocked\(/g) || []).length === 3 && has('window.mhBlockStorageWrites = () => setStorageWriteBlocked(true);'),
+    //   + 同じ端末で2つ開いたときに古い画面の保存を止める所1(25-storage.jsx の markOtherTabAhead。開き直すまで外れない)
+    (source.match(/setStorageWriteBlocked\(/g) || []).length === 4 && /_otherTabAhead = true;\s*setStorageWriteBlocked\(true\);/.test(source) && has('window.mhBlockStorageWrites = () => setStorageWriteBlocked(true);'),
     `${(source.match(/setStorageWriteBlocked\(/g) || []).length}か所`);
 
   // ---- 更新履歴 ----
