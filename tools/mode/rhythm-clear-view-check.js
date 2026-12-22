@@ -32,10 +32,9 @@ const NONE = { tilt: false, view: false, clear: false }, TODAY = s => ({ tilt: G
 for (const [name, s] of [['月蝕', { laneStyle: 'ECLIPSE' }], ['月蝕+視点の動き', S0], ['月蝕（固定）', { laneStyle: 'ECLIPSE_STILL' }]]) {
   delete box[KEY]; const off = G.view({ settings: s, hasSky: true });
   check(`入口: ${name}・切り替えが無い → ${G.release ? '見やすい視点(公開済み)' : '今までと同じ'}`, same(off, G.release ? { tilt: false, view: false, clear: true } : TODAY(s)), see(off));
-  box[KEY] = 'on'; const on = G.view({ settings: s, hasSky: true }), ground = G.view({ settings: s, hasSky: false }), moving = G.view({ settings: s, hasSky: true, dynamic: true });
+  box[KEY] = 'on'; const on = G.view({ settings: s, hasSky: true }), ground = G.view({ settings: s, hasSky: false });
   check(`入口: ${name}・入 → 道は止まり、手がかりが付く`, same(on, { tilt: false, view: false, clear: true }), see(on));
   check(`入口: ${name}・入でも、空中の無い譜面では何もしない`, same(ground, NONE), see(ground));
-  check(`入口: ${name}・道が動く段では、道が動いて手がかりも付く`, same(moving, { tilt: true, view: true, clear: true }), see(moving));
 }
 { const v = G.view({ settings: { laneStyle: 'CLASSIC' }, hasSky: true }); check('入口: クラシックは、入でも何も変わらない', same(v, NONE), see(v)); }
 if (!G.release) { for (const bad of ['1', 'true', 'ON', '']) { box[KEY] = bad; const v = G.view({ settings: S0, hasSky: true }); if (!same(v, TODAY(S0))) check(`入口: 決めていない値「${bad}」は切`, false, see(v)); } box.broken = true; const v = G.view({ settings: S0, hasSky: true }); check('入口: 決めていない値・読めない端末では切', same(v, TODAY(S0)), see(v)); box.broken = false; }
@@ -84,6 +83,20 @@ async function open(view, diff, clear) {
     return { heads, shot, state, errors: p.errors };
   } finally { await p.browser.close(); }
 }
+// SINGULARITY(道が大きく動く段)。専用の視点が道を動かしているあいだ、手がかりが付いたままで、床の影が道と同じ箱・同じ変形で動くか
+async function openSingular(clear) {
+  const song = 'deinos_phainein', best = JSON.stringify({ [song]: Object.fromEntries(['EASY', 'NORMAL', 'HARD', 'EXPERT', 'MASTER', 'HELL'].map(d => [d, { bestScore: 900000, maxCombo: 10, played: true, clear: true }])) });
+  const p = await P.openPlay({ song, diff: 'SINGULARITY', view: '縦', from: 50000, lead: 700, raster: true, step: true, dpr: 1, root: ROOT, settings: { autoEffectDown: false }, storage: { mh_rhythm_singularity_preview_v1: '1', mh_rhythm_singularity_notice_v1: '1', mh_rhythm_best_v1: best, ...(clear ? { [KEY]: 'on' } : {}) } });
+  try {
+    await p.page.evaluate(ms => window.__mhStep.start(ms), 50000);
+    const seen = await p.page.evaluate(async () => {
+      const out = []; for (let i = 0; i < 240; i++) { await window.__mhStep.frame(1000 / 60); if (i % 12 !== 11) continue; const rig = document.querySelector('[data-eclipse-rig="back"]'), floor = document.querySelector('[data-clear-floor]'), lane = rig && rig.querySelector('[data-rhythm-lane-svg]'); out.push({ rig: rig ? rig.style.transform : '', lane: lane ? lane.style.transform : '', floor: floor ? floor.style.transform : null, inside: !!(rig && floor && rig.contains(floor)) }); }
+      return out;
+    });
+    const state = await p.page.evaluate(() => { const r = window.__mhTestHooks.__mhPerfRun(), d = r.notes.filter(n => n._rhythmFinalJudgment); return { judged: d.map(n => n._rhythmFinalJudgment).join(','), score: r.score }; });
+    return { seen, state, errors: p.errors };
+  } finally { await p.browser.close(); }
+}
 // ひし形の高さ: 板の真ん中の列で、いちばん白い所から上下へ白が続く範囲の真ん中(板の上の面の白や光の筋を混ぜないため、続いている所だけを見る)
 const mark = (r, h) => {
   const { data, info } = r.shot, x = Math.round((r.state.x + h[1]) * 2), c = Math.round((r.state.y + h[2]) * 2); if (c < 12 || c > info.height - 13) return NaN;
@@ -105,5 +118,10 @@ const mark = (r, h) => {
   }
   const a = got[4], b = got[5]; let diff = 0; const box = [1e9, 1e9, -1, -1]; for (let i = 0; i < a.shot.data.length; i++) if (a.shot.data[i] !== b.shot.data[i]) { diff++; const q = (i / 3) | 0, x = q % a.shot.info.width, y = (q / a.shot.info.width) | 0; box[0] = Math.min(box[0], x); box[1] = Math.min(box[1], y); box[2] = Math.max(box[2], x); box[3] = Math.max(box[3], y); }
   check('空中の無い譜面(EXPERT): 入にしても、道とノーツの画面が1画素も変わらない', diff === 0 && !b.state.floor && a.state.score > 0, `違う値 ${diff}${diff ? `(${box.map(v => v / 2).join(',')} の中)` : ''}・点 ${a.state.score}`);
+  {
+    const [off, on] = await Promise.all([openSingular(false), openSingular(true)]), moved = on.seen.filter(s => s.rig && s.rig !== 'none' && !/^matrix\(1, 0, 0, 1, 0, 0\)$/.test(s.rig)).length, errors = [...off.errors, ...on.errors];
+    check('SINGULARITY: 道が動いているあいだも手がかりが付き、床の影が道と同じ箱・同じ変形で動く', on.seen.length === 20 && moved >= 5 && on.seen.every(s => s.inside && s.floor === s.lane) && off.seen.every(s => s.floor === null) && !errors.length, `道が動いていたのは ${moved}/${on.seen.length}回${errors.length ? `・エラー ${errors[0]}` : ''}`);
+    check('SINGULARITY: 判定と点が、切と同じ', off.state.judged === on.state.judged && off.state.score === on.state.score && on.state.score > 0, `判定 ${off.state.judged.split(',').length}・点 ${off.state.score} → ${on.state.score}`);
+  }
   console.log(failed ? `✗ ${failed}件` : '✓ 見やすい視点は、見た目だけを変えている: OK'); process.exit(failed ? 1 : 0);
 })().catch(e => { console.error('✗ 検査を回せなかった:', e && e.stack || e); process.exit(1); });
