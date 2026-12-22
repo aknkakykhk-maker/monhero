@@ -20,7 +20,7 @@ const server = http.createServer((q, r) => {
   const f = m ? path.join(ART, m[1]) : path.join(ROOT, u);
   if (!(m || f.startsWith(ROOT)) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); r.end(); return; }
   r.writeHead(200, { 'Content-Type': TYPES[path.extname(f)] || 'application/octet-stream' });
-  if (f.endsWith('.js') && /game/.test(f)) { const s = cache[f] || (cache[f] = fresh(fs.readFileSync(f, 'utf8'))); r.end(!ART ? s : s.replace(/(CARD_TACTIC_ICON_READY\s*=\s*)false/, '$1true')); return; }
+  if (f.endsWith('.js') && /game/.test(f)) { const s = cache[f] || (cache[f] = fresh(fs.readFileSync(f, 'utf8'))); r.end(!ART ? s : s.replace(/(CARD_TACTIC_ICON_READY\s*=\s*)false/, '$1true').replace(/(CARD_TACTIC_ICON_SHEET\s*=\s*)''/, "$1'images/card-tactics/icons.webp'").replace(/(CARD_TACTIC_ICON_BIG\s*=\s*)''/, "$1'images/card-tactics/l/'")); return; }
   fs.createReadStream(f).pipe(r);
 });
 // 見た目の部品だけは、組み立て直さずに今の src を読む(この部品の分だけ Babel を通して、組み立て済みの切れ端の同じ所へ入れる)

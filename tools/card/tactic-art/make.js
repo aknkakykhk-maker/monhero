@@ -145,10 +145,12 @@ ${SHEETS.slice(1).map((s) => `## ${s.name}\n\n${block(s, false)}`).join('\n\n')}
 const READY = ['icons.webp', ...PARTS.map((p) => `l/${p.id}.webp`)].every((f) => fs.existsSync(path.join(ROOT, 'monster-hero/images/card-tactics', f)));
 const partSrc = () => `// ===== 戦術カードのアイコンの対応表 =====
 // tools/card/tactic-art/icons.js から作っている(手で直さない)。作り直し: node tools/card/tactic-art/make.js
-//   部品は images/card-tactics/icons.webp(1つの絵に10×8で並べた物)の並び順。大きく見せる時は images/card-tactics/l/<部品>.webp
+//   部品は、1つの絵(10×8)に並べた順。絵の場所は、画像が入っている時だけここへ書かれる(無い絵を読みに行かない)
 //   組み合わせ: [主役, 印(^ 上 / v 下 / ! 禁止), 数, 小さく添える部品, だれの(me 自分 / foe 相手 / self このモンスター)]
 const CARD_TACTIC_ICON_PARTS = Object.freeze(${JSON.stringify(PARTS.map((p) => p.id)).replace(/"/g, "'")});
 const CARD_TACTIC_ICON_READY = ${READY}; // ぽっけのアイコンが全部そろって、画像が入っているか
+const CARD_TACTIC_ICON_SHEET = ${READY ? "'images/card-tactics/icons.webp'" : "''"}; // 一覧用の1つの絵
+const CARD_TACTIC_ICON_BIG = ${READY ? "'images/card-tactics/l/'" : "''"}; // 大きく見せる時の、部品ごとの絵のフォルダ
 const CARD_TACTIC_ICONS = Object.freeze({
 ${RECIPES.map((r) => `  '${r.key}': ${JSON.stringify([r.main, r.mod, r.n, r.sub, r.side]).replace(/"/g, "'")}, // ${r.title}`).join('\n')}
 });
