@@ -45,7 +45,7 @@ const checks = [
   ['Plantは汎用マスクエディタ対象', game.includes('Object.values(ALL_PLAYER_MONSTERS).map(monster => ({') && game.includes('hasMask:Array.isArray(MASU_COLOR_REGION_HUES[monster.id])')],
   ['Plantの背景を色相だけで染めない', /Plant: \[[\s\S]*?bbox: \[0\.08,0\.26,0\.92,0\.76\][\s\S]*?posBbox: \[\[0\.35,0\.49,0\.65,0\.80\][\s\S]*?\n  \],/.test(game)],
   ['Plantは初期解放しない', !starters.includes('Plant')],
-  ['Plant円盤石画像参照', /const PLANT_DISC_ICON = "images\/disc-icons\/plant-disc\.PNG\?v=[0-9a-f]{12}"/.test(breeder)],
+  ['Plant円盤石画像参照', /const PLANT_DISC_ICON = "images\/disc-icons\/plant-disc\.webp\?v=[0-9a-f]{12}"/.test(breeder)],
   ['プラントの通常アイコンは1pt(顔アイコンの絵)', /id:'plant_icon', name:"プラントのアイコン", type:'icon', icon:PLANT_FACE_ICON, cost:1/.test(breeder)],
   ['プラントの円盤石アイコンは1pt', /id:'plant_disc_icon', name:"プラントの円盤石アイコン", type:'icon', icon:PLANT_DISC_ICON, cost:1/.test(breeder)],
   ['プラントの円盤石は購入可能・150000ダイヤ', /id:'Plant', name:"プラントの円盤石", type:'disc', icon:PLANT_DISC_ICON, cost:150000/.test(breeder) && !/id:'Plant'[^\n]*available:false/.test(breeder)],
