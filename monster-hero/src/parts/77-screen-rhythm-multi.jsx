@@ -5153,6 +5153,7 @@ function RhythmMultiScreenBody({ profile, songs, difficultiesOf, difficultyList,
   React.useEffect(() => {
     if (!countdown) return undefined;
     if (countdown.left <= 0) {
+      refreshRoomSeStop(0.1); // 演奏へ移る前に、数え下げの音を残さない
       const song = songById(countdown.info.songId);
       const diffs = song ? difficultiesOf(song) : [];
       const open = song ? diffs.filter((d) => rhythmDifficultyUnlocked(song.songId, d.id, bestRecords)) : [];
@@ -5162,6 +5163,7 @@ function RhythmMultiScreenBody({ profile, songs, difficultiesOf, difficultyList,
       else RHYTHM_MULTI.reportResult(countdown.info.round, null, true, { noPenalty: true });
       return undefined;
     }
+    refreshRoomCountSe(countdown.left);
     const timer = setTimeout(() => setCountdown((c) => (c ? { ...c, left: c.left - 1 } : c)), 1000);
     return () => clearTimeout(timer);
   }, [countdown]);
@@ -5173,10 +5175,12 @@ function RhythmMultiScreenBody({ profile, songs, difficultiesOf, difficultyList,
   React.useEffect(() => {
     if (!shuffleRound) return undefined;
     setShuffleStopped(false);
+    let over = false;
+    refreshRoomShuffleSe(RHYTHM_MULTI_SHUFFLE_MS - 800);
     const tick = setInterval(() => setShuffleIndex((n) => n + 1), 110);
     const stop = setTimeout(() => { clearInterval(tick); setShuffleStopped(true); }, RHYTHM_MULTI_SHUFFLE_MS - 800);
-    const done = setTimeout(() => RHYTHM_MULTI.markShuffleShown(shuffleRound), RHYTHM_MULTI_SHUFFLE_MS);
-    return () => { clearInterval(tick); clearTimeout(stop); clearTimeout(done); };
+    const done = setTimeout(() => { over = true; RHYTHM_MULTI.markShuffleShown(shuffleRound); }, RHYTHM_MULTI_SHUFFLE_MS);
+    return () => { clearInterval(tick); clearTimeout(stop); clearTimeout(done); if (!over) refreshRoomSeStop(); }; // 途中で部屋を出たら、残りの音も止める
   }, [shuffleRound]);
 
   // 曲の試聴(本体が鳴らす)へ、いま鳴らしたい曲を知らせる。
@@ -5353,7 +5357,8 @@ function RhythmMultiScreenBody({ profile, songs, difficultiesOf, difficultyList,
     });
     return () => { alive = false; };
   }, [searching]);
-  const leaveRoom = () => { RHYTHM_MULTI.leave(); setCountdown(null); setChatOpen(false); setRankingOpen(false); setSearching(null); };
+  React.useEffect(() => { if (view && view.code) refreshRoomSeLoad(); }, [view && view.code]); // 抽選と数え下げの音を、部屋に入った時に先に読んでおく
+  const leaveRoom = () => { RHYTHM_MULTI.leave(); refreshRoomSeStop(); setCountdown(null); setChatOpen(false); setRankingOpen(false); setSearching(null); };
   // 「マスモンを呼ぶ」を閉じた直後の「ルームを出る」は受け付けない(2026-10-07・モンヒロくんの反応の点検で見つけた)。
   // 呼ぶ画面の「呼ぶ」(右下)のちょうど真下に「ルームを出る」(横いっぱい)があり、「呼ぶ」を二度押しすると
   // 2回目が「ルームを出る」に当たって、呼んだマスモンごと部屋から出てしまっていた。閉じてから少しのあいだだけ無視する
