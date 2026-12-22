@@ -114,11 +114,13 @@ const cardCupWalletSet = async (rec) => {
 
 // ---- 通信(関数がまだ無い・通信できないときは null。ほかの個人杯の通信は止めない) ----
 const cardCupPrizeRpc = async (fn, body) => {
+  const controller = typeof AbortController === 'function' ? new AbortController() : null;
+  const timer = setTimeout(() => { if (controller) controller.abort(); }, 8000); // 返事が来ないときは8秒で打ち切る(前は待ち続けた・2026-12-22)
   try {
-    const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${fn}`, { method: 'POST', headers: SB_HEADERS, body: JSON.stringify(body) });
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${fn}`, { method: 'POST', headers: SB_HEADERS, signal: controller ? controller.signal : undefined, body: JSON.stringify(body) });
     if (!res.ok) return null;
     return await res.json();
-  } catch (_) { return null; }
+  } catch (_) { return null; } finally { clearTimeout(timer); }
 };
 const cardCupPrizeItemsList = async () => {
   const r = await cardCupPrizeRpc('card_cup_prize_items_list', {});
@@ -271,6 +273,7 @@ const CardCupPrizePanel = ({ c, v, now, selfId, prize, reload, getAdapters }) =>
   const [feeItem, setFeeItem] = useState('');
   const [feeAmount, setFeeAmount] = useState(0);
   const [split, setSplit] = useState(null);
+  const [splitText, setSplitText] = useState(null); // 配る割合を打っている間の字(「,」を打った瞬間に消さない)。null … 打っていない
   const [friends, setFriends] = useState(null);
   const [claimed, setClaimed] = useState(null);   // 受け取った中身(この端末で)
   const open = c.status === 'entry' && now < c.entryUntil;
@@ -353,7 +356,7 @@ const CardCupPrizePanel = ({ c, v, now, selfId, prize, reload, getAdapters }) =>
           </div>
           {feeItem && <div className="flex items-center gap-1.5"><input data-card-cup-fee-amount inputMode="numeric" pattern="[0-9]*" enterKeyHint="done" autoComplete="off" value={feeAmount} onChange={(e) => setFeeAmount(cardCupReadCount(e.target.value))} className="w-24 rounded-lg border border-slate-600 bg-slate-900 px-2 py-1.5 text-[14px] font-black text-white"/><small className="text-[11px] font-bold text-slate-400">参加する人が払う量</small></div>}
           <div className="flex flex-wrap gap-1">{CARD_CUP_SPLITS.map((s) => <button key={s.id} type="button" data-card-cup-split-pick={s.id} onClick={() => setSplit(s.split)} className={chip(split && split.join() === s.split.join())}>{s.label}</button>)}</div>
-          <input data-card-cup-split-custom value={(split || []).join(',')} onChange={(e) => setSplit(cardCupReadSplit(e.target.value))} placeholder="自分で決める(例 60,30,10)" className="w-full rounded-lg border border-slate-600 bg-slate-900 px-2 py-1.5 text-[13px] font-bold text-white"/>
+          <input data-card-cup-split-custom value={splitText === null ? (split || []).join(',') : splitText} onChange={(e) => { setSplitText(e.target.value); setSplit(cardCupReadSplit(e.target.value)); }} onBlur={() => setSplitText(null)} placeholder="自分で決める(例 60,30,10)" className="w-full rounded-lg border border-slate-600 bg-slate-900 px-2 py-1.5 text-[13px] font-bold text-white"/>
           <small className="block text-[11px] font-bold text-slate-400">{`1位から順に・合計100%(いま ${(split || []).reduce((a, b) => a + b, 0)}%)`}</small>
           <button type="button" data-card-cup-fee-go disabled={busy || !split || split.reduce((a, b) => a + b, 0) !== 100} onClick={() => run(async () => { const a = await getAdapters(); return cardCupPrizeRpc('card_cup_prize_set', { p_cup: c.id, p_owner: a.owner, p_key: a.key, p_fee_item: feeItem || null, p_fee_amount: feeItem ? feeAmount : 0, p_split: split }); })} className="w-full rounded-lg bg-amber-400 py-1.5 text-[13px] font-black text-slate-950 disabled:opacity-50">この内容で決める</button>
         </div>
