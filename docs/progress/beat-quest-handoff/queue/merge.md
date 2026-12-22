@@ -184,6 +184,7 @@
 | bundle-12-1222 | マージ係8 | claude/bundle-12-1222 | 4943db8c250eab06e3926add19b112f1961e0e3a | 2026-12-23 00:00 | 2026-12-23 00:00 | 処理中 | [#10572](https://github.com/aknkakykhk-maker/monhero/pull/10572) | 12組。CI 待ち |
 | beat-milestone-20261223-ochinai | オチナイくん2(クロード・ビート部) | claude/beat-milestone-overlap-1222 | f571a6c185cac8f8d1535487265203b2fce4c18d | 2026-12-23 00:31 | 2026-12-23 00:31 | 準備済み | [#10574](https://github.com/aknkakykhk-maker/monhero/pull/10574) | 横画面で100コンボごとの大きな字が判定の字に重なるのを直す。社長「上へずらして公開」・手元458本OK・ミハリ要らない・CIは回っている途中(緑を確かめてから) |
 | check-pick-gaps-1222 | シクミくん2 | claude/check-pick-gaps-1222 | c9fac6162421c13f752c947f60b38a3182bb05aa | 2026-12-23 00:31 | 2026-12-23 00:31 | 準備済み | [#10573](https://github.com/aknkakykhk-maker/monhero/pull/10573) | 検査の選び方の漏れと通信の取り直し。道具だけ・CI 全部成功・組 #10572 とぶつからない |
+| all-screens-refresh-20261222 | イッシンくん | claude/all-screens-refresh-20261222 | b8a575dd0f4bdef04686da3924e0e56c23926b79 | 2026-12-23 00:42 | 2026-12-23 00:42 | 準備済み | 未作成 | 全画面の一新(印は切)。ミハリ2の確認待ち。通ったら PR を出してマージ係8へ |
 
 ## 12月22日朝の切り替えに備えた控え（コーデックス12）
 
