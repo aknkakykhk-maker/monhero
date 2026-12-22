@@ -55,6 +55,7 @@ const rows=[
 ];
 let out=null,err=null;try{out=frameSummary(rows);}catch(e){err=e;}
 check('frame の無い古い行・壊れた行を読み飛ばす',!err&&out.length===2&&out.find(g=>g.key==='ios:gpu').plays===1,err?String(err):JSON.stringify(out));
+check('ラッキーラッシュの文字と、ランクが上がる光の時刻を残す(時刻と名前だけ・2026-12-22)',play.includes("RHYTHM_FRAME_DIAG.cue(kind==='rush'?'rush':'lucky')")&&play.includes("RHYTHM_FRAME_DIAG.cue('rank')"));
 // 4. 表・SQL・ランキングに触れていない
 const sb=fs.readFileSync(path.join(ROOT,'monster-hero/src/parts/26-supabase.jsx'),'utf8');
 check('送り先は今までどおり rhythm_touch_diagnostics だけ',/const RHYTHM_TOUCH_DIAG_TABLE = 'rhythm_touch_diagnostics';/.test(sb)&&!/frame/.test((sb.match(/rhythmTouchDiag[\s\S]{0,400}/)||[''])[0]));

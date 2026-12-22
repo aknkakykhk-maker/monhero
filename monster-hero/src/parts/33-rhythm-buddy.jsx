@@ -21,8 +21,9 @@ const RHYTHM_BUDDY_FREE_PER_DAY = 3;
 const RHYTHM_BUDDY_LEVEL_MAX = 100;
 // 性格が決まるLv(育て方が見えるだけ一緒に遊んでから。2026-10-07 に 50 から 30 へ)
 const RHYTHM_BUDDY_TRAIT_LEVEL = 30;
-// 1体が覚えておく曲の数(なじみ)。超えたら回数の少ない曲から忘れる
-const RHYTHM_BUDDY_SONG_KEEP = 80;
+// 1体が覚えておく曲の数(なじみ)。超えたら回数の少ない曲から忘れる。
+// 曲の数より大きくする(80 のときは115曲を順に遊ぶと、覚えた曲から忘れて「なじみ」が育たなかった・2026-12-22)
+const RHYTHM_BUDDY_SONG_KEEP = 300;
 // HELL は 2026-10-12 社長の決定で相棒にも入れる(保存の形は項目が1つ増えるだけ。既存の5難易度の値は変えない)。
 // 画面とランキングへ出すのは公開の印が真のときだけ(rhythmBuddyShownDiffIds)
 const RHYTHM_BUDDY_DIFF_IDS = Object.freeze(['EASY', 'NORMAL', 'HARD', 'EXPERT', 'MASTER', 'HELL']);
@@ -159,6 +160,8 @@ const rhythmBuddyNormalizeMon = (raw) => {
     lastSong: rhythmBuddyStr(o.lastSong, 60), lastDiff: RHYTHM_BUDDY_DIFF_IDS.includes(o.lastDiff) ? o.lastDiff : '',
     lastRound: rhythmBuddyStr(o.lastRound, 40),
     lastDay: rhythmBuddyStr(o.lastDay, 10),
+    // lastDay の1つ前に遊んだ日(2026-12-22 追加・無ければ空)。今日もう遊んだ子の調子を、遊ぶ前と同じに決めるため
+    prevDay: rhythmBuddyStr(o.prevDay, 10),
     firstAt: rhythmBuddyInt(o.firstAt, 9e15),
     // 最近のスコア(新しい順・2026-10-07 追加)。無い・壊れているときは空
     recent,
@@ -482,9 +485,13 @@ const rhythmBuddyHash = (text) => {
 };
 const rhythmBuddyMood = (masuId, dayKey, mon) => {
   const m = rhythmBuddyNormalizeMon(mon);
-  const kept = !!m.lastDay && m.lastDay === rhythmBuddyPrevDayKey(dayKey);
+  // 今日もう遊んだ子は「今日より前に最後に遊んだ日」で決める(1曲遊ぶとその日の調子が変わっていた・2026-12-22)。
+  // prevDay を持たない古い記録は、続けて遊んだ日数が2日以上なら昨日も遊んでいる
+  const yesterday = rhythmBuddyPrevDayKey(dayKey);
+  const before = m.lastDay !== dayKey ? m.lastDay : (m.prevDay || (m.streakDays >= 2 ? yesterday : ''));
+  const kept = !!before && before === yesterday;
   // 甘えん坊: 毎日呼ぶとご機嫌になりやすく、3日以上あくと、すねて不機嫌になりやすい
-  const lastT = Date.parse(`${m.lastDay}T00:00:00Z`);
+  const lastT = Date.parse(`${before}T00:00:00Z`);
   const nowT = Date.parse(`${dayKey}T00:00:00Z`);
   const gapDays = Number.isFinite(lastT) && Number.isFinite(nowT) ? Math.round((nowT - lastT) / 86400000) : 0;
   const table = m.trait === 'clingy' && kept ? RHYTHM_BUDDY_MOOD_CLINGY_KEPT_WEIGHTS
@@ -651,6 +658,7 @@ const rhythmBuddyApplyLive = (mon, { round, songId, diffId, durationMs, teamRank
     badMoodLives: before.badMoodLives + (moodId === 'bad' || moodId === 'awful' ? 1 : 0),
     streakDays: before.lastDay === dayKey ? Math.max(1, before.streakDays) : before.lastDay && before.lastDay === rhythmBuddyPrevDayKey(dayKey) ? before.streakDays + 1 : 1,
     lastRound: rhythmBuddyStr(round, 40), lastDay: rhythmBuddyStr(dayKey, 10),
+    prevDay: before.lastDay === dayKey ? before.prevDay : before.lastDay,
     firstAt: before.firstAt || rhythmBuddyInt(nowMs, 9e15),
     recent: Number.isFinite(Number(score)) && Number(maxScore) > 0
       ? [{ at: rhythmBuddyInt(nowMs, 9e15), songId: sid, diffId: RHYTHM_BUDDY_DIFF_IDS.includes(diffId) ? diffId : '', score: Math.min(rhythmBuddyInt(score, 1e7), rhythmBuddyInt(maxScore, 1e7)), max: rhythmBuddyInt(maxScore, 1e7) }, ...before.recent].slice(0, RHYTHM_BUDDY_RECENT_KEEP)

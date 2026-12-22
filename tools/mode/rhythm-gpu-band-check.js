@@ -18,7 +18,9 @@
 //   node tools/mode/rhythm-gpu-band-check.js --extra <譜面.json>  まだ main に無い譜面(HELL など)も比べる。[{songId,difficulties:{名前:{notes,scrollChanges,scrollGroups}}}] の形
 const fs=require('fs'),path=require('path'),http=require('http');
 // 番号はほかの検査と重ねない(まとめて回したときにぶつかるため)
-const ROOT=path.resolve(__dirname,'../..'),PORT=Number(process.env.GPU_BAND_PORT)||9187;
+const ROOT=path.resolve(__dirname,'../..'),PARTS=['a','b','c','d','e','f'];
+// CI では譜面を6つに分けて別々の台で回す(全譜面で6分あまり)。手で打つときは全部。番号は空いている物を使う
+const parts=require('../ci/parts').pick(['a','b','c','d','e','f']);let PORT=Number(process.env.GPU_BAND_PORT)||0;
 const QUICK=process.argv.includes('--quick');
 const ONLY=(()=>{const i=process.argv.indexOf('--song');return i>=0?process.argv[i+1]:'';})();
 const DUMP=(()=>{const i=process.argv.indexOf('--dump');return i>=0?path.resolve(process.argv[i+1]):'';})();
@@ -46,7 +48,7 @@ const LIMIT={avg:1.5,missing:.003,extra:.003,overBase:.3,bigOver:200};
     if(!file.startsWith(ROOT)||!fs.existsSync(file)||fs.statSync(file).isDirectory()){res.writeHead(404);res.end('not found');return;}
     res.writeHead(200,{'Content-Type':'text/javascript'});fs.createReadStream(file).pipe(res);
   });
-  await new Promise(r=>server.listen(PORT,r));
+  await new Promise(r=>server.listen(PORT,()=>{PORT=server.address().port;r();}));
   let browser;
   try{
     browser=await playwright.chromium.launch({executablePath:'/opt/pw-browsers/chromium'});
@@ -66,13 +68,15 @@ const LIMIT={avg:1.5,missing:.003,extra:.003,overBase:.3,bigOver:200};
     check('帯を GPU に置く部品と canvas の描画部品が使える',ready);
     if(!ready)throw new Error('部品が無い');
     // 譜面の一覧(曲・難易度)
-    const charts=await page.evaluate(only=>{
+    const allCharts=await page.evaluate(only=>{
       const list=[];
-      let add=(song,proto)=>{for(const [id,chart] of Object.entries(song.difficulties||{})){const notes=(chart&&chart.notes)||[];if(!notes.some(n=>rhythmNoteIsSlide(n)))continue;if(only&&song.songId!==only)continue;list.push({songId:song.songId,id,proto});}};
+      let add=(song,proto)=>{for(const [id,chart] of Object.entries(song.difficulties||{})){const notes=(chart&&chart.notes)||[];if(!notes.some(n=>rhythmNoteIsSlide(n)))continue;if(only&&song.songId!==only)continue;list.push({songId:song.songId,id,proto,scroll:!!((chart.scrollChanges||[]).length||(chart.scrollGroups||[]).length||Object.keys(chart.scrollGroups||{}).length)});}};
       /* GPU_BAND_ONLY=<songId の一部> で曲を絞る(原因を調べるとき) */const bandOnly=window.__GPU_BAND_ONLY||'';const add0=add;add=(s,p)=>{if(!bandOnly||String(s.songId).includes(bandOnly))add0(s,p);};RHYTHM_SONGS.forEach(s=>add(s,false));(typeof RHYTHM_PROTO_SONGS!=='undefined'?RHYTHM_PROTO_SONGS:[]).forEach(s=>add(s,true));(window.__EXTRA_SONGS||[]).forEach(s=>add(s,true));
       return list;
     },ONLY);
-    console.log(`      スライドのある譜面 ${charts.length}本`);
+    // 速さの変わる譜面から順に1本ずつ配る。どの分にも止まる演出の譜面が入り、下の空振りの確かめがそのまま効く(1つでも無くなれば赤)
+    const charts=[...allCharts.filter(c=>c.scroll),...allCharts.filter(c=>!c.scroll)].filter((c,i)=>parts.includes(PARTS[i%PARTS.length]));
+    console.log(`      スライドのある譜面 ${charts.length}本(全部で ${allCharts.length}本)`);
     check('比べる譜面がある(この確認が空振りしていない)',charts.length>0);
     const SIZES=[{w:844,h:390},{w:390,h:700}];
     const totals={frames:0,slides:0,gpuSlides:0,lines:0,worst:{avg:0,missing:0,extra:0,where:''},worstB:{avg:0,where:''},overBase:{d:-1,where:''},bigOver:{d:-1e9,where:''},bad:[],stops:0,sky:0};
