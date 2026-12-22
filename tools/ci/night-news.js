@@ -54,6 +54,16 @@ function render(n, nights, all) {
   return L.join('\n');
 }
 
+// 二重に起こさない: 動いている回・12時間以内に終わった回があれば、その理由を返す(取り消した回は数えない)
+function tooSoon(run, now) {
+  if (!run || run.conclusion === 'cancelled') return '';
+  const min = Math.floor((now - Date.parse(run.created_at)) / 60000), when = `${Math.floor(min / 60)}時間${min % 60}分前に始まった回`;
+  if (run.status !== 'completed') return `${when}が動いています ${run.html_url || ''}`;
+  return min < 12 * 60 ? `${when}が済んでいます ${run.html_url || ''}` : '';
+}
+// 昨夜の分が無ければ、差を見る前にそれを知らせる(夜の検査に任せた物が、だれにも見られないまま過ぎないように)
+const missing = (night, now) => { const h = (now - Date.parse(night.at)) / 3600e3; return h > 20 ? `⚠⚠ 昨夜の夜の検査は終わっていない(いちばん新しい結果は ${Math.floor(h)} 時間前)。下は古い夜どうしの比べ。起こすなら node tools/ctx.js nightly --start` : ''; };
+
 const gh = (p, opts) => execFileSync('gh', ['api', p], { maxBuffer: 1 << 28, timeout: 60000, ...opts });
 function load() {
   const list = JSON.parse(gh(`repos/${REPO}/actions/artifacts?name=nightly-checks&per_page=30`)).artifacts
@@ -77,7 +87,8 @@ function main(argv) {
   const files = argv.filter(a => !a.startsWith('--'));
   const nights = files.length === 2 ? files.map(f => JSON.parse(fs.readFileSync(f, 'utf8'))) : load();
   if (nights.length < 2) { console.log('比べる夜が2回分ありません'); return; }
+  if (files.length !== 2) { const m = missing(nights[0], Date.now()); if (m) console.log(m); }
   console.log(render(news(nights), nights, argv.includes('--all')));
 }
-module.exports = { news, render, main };
+module.exports = { news, render, main, tooSoon, missing };
 if (require.main === module) { try { main(process.argv.slice(2)); } catch (e) { console.error('夜の結果を読めませんでした:', String(e.stderr || e.message).trim().slice(0, 300)); process.exitCode = 1; } }
