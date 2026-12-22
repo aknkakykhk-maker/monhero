@@ -315,7 +315,7 @@ const REWARD_FX_WEDGES = Array.from({ length: 8 }, (_, i) => {
   return { p: `polygon(50% 50%,${at(a, 64)},${at(m, 72)},${at(b, 64)})`, x: `${Math.round(Math.cos(m * Math.PI / 180) * far)}px`, y: `${Math.round(Math.sin(m * Math.PI / 180) * far)}px`, w: `${(i % 2 ? 1 : -1) * (40 + i * 9)}deg`, t: `${(0.62 + (i % 3) * 0.1).toFixed(2)}s` };
 });
 //   small 上の1行 / big 大きな題 / art 主役の絵(要素) / face 割れる円盤の絵(無ければ石) / opens [{ label, name, color, mark }] / note 下の1行 / button 閉じるボタンの字
-const RewardFxSpecial = ({ small, big, art, face = '', opens = [], note = '', button = 'つぎへ ▶', onClose, label, ...rest }) => {
+const RewardFxSpecial = ({ small, big, art, face = '', opens = [], note = '', button = '次へ ▶', onClose, label, ...rest }) => {
   const still = rewardFxStill(), calm = rewardFxCalm();
   const [done, setDone] = useState(still);
   const [bye, setBye] = useState(false);

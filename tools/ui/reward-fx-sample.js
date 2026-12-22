@@ -71,6 +71,7 @@ const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applica
       await s.wait(800); await costStart();
       await s.page.evaluate(([k, bond]) => { window.__slow(k); setTimeout(() => (bond ? growthFxAssistantBond('mua', 1, 400) : growthFxBreederLevel(17, 18, 'モンヒロくん')), 250); }, [slow, scene === 'bond']);
     } else if (/^phase-/.test(scene)) { // バトルの合間の結果の部品だけを、例の値で出す(本物の対戦だと AUTO の3倍速で一瞬のため)。長さは本物と同じ計算
+      await costStart();
       await s.page.evaluate(([k, id]) => { const el = document.createElement('div'); el.style.cssText = 'position:fixed;inset:0;z-index:95000'; document.body.appendChild(el); const root = ReactDOM.createRoot(el);
         const ms = (n) => (typeof rewardFxPhaseMs === 'function' ? rewardFxPhaseMs(n) : n), m = ALL_PLAYER_MONSTERS.Mocchi, a = ALL_PLAYER_MONSTERS.Suezo;
         const rows = [['hp', 'ライフ', 720, 864], ['atk', 'ちから', 140, 168], ['def', '丈夫さ', 90, 90], ['guts', 'ガッツ', 140, 140]].map(([key, label, before, after]) => ({ key, label, before, after }));
