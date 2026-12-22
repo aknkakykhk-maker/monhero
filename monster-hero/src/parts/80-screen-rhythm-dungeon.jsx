@@ -153,7 +153,7 @@ const RhythmDungeonModeTiles = ({ onDungeon, onEndless, one = false }) => {
         <span aria-hidden="true" className="mhms-ico relative">{RHYTHM_DUNGEON_DOOR_ICON}</span>
         <span className="relative min-w-0 flex-1">
           <b className="block whitespace-nowrap text-[18px] font-black italic leading-tight">ダンジョン</b>
-          <small className="block whitespace-nowrap text-[11px] font-black leading-tight text-slate-900/80">今日あと {leftAll}回{depth > 0 ? `・無限 B${depth}` : ''}</small>
+          <small className="block whitespace-nowrap text-[11px] font-black leading-tight text-slate-900/80">{homeRefreshOn() && depth > 0 ? `あと${leftAll}回・無限B${depth}` : <>今日あと {leftAll}回{depth > 0 ? `・無限 B${depth}` : ''}</>}</small>
         </span>
       </button>
     );
