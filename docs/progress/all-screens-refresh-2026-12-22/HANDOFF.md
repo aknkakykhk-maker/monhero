@@ -6,7 +6,7 @@
 - 社長OK: A組・E組(E1〜E4)・設定の頭の絵(残す。+0.5MB はこの画面だけの例外)
 - 2a9ef028 の検査: 458本中457本 OK。NG は assistant-life-home-layout(main でも落ちる)だけ
 - 品物の絵は、石の刻印をやめて「物ごとに作りこむ」に変更(社長 12/22)。`tools/ui/item-models/`(Blender の部品 bpy)で立体に作り、描き出す
-  - 見本8個: `A5-item-models.webp`。社長のOKはまだ。OKが出てから残りへ広げる
+  - 見本8個: `A5-item-models.webp`・棚に並べた所: `A5-shop.webp`(画面に絵を重ねた写真で、ゲームにはまだ入れていない)。小さい webp にするのは `node tools/ui/item-models/small.js <描いた所> <出す所>`。社長のOKはまだ。OKが出てから残りへ広げる
   - 使い方: リポジトリの外に venv を作り `pip install bpy==5.3.1`。`ITEM_OUT=<出力> PX=480 SPP=56 python items.py <id …>`(1個 25〜40秒)
   - 店に並ぶ残り8個(超越の書・リセット券・重トレーニング・スキップ序〜極・染色もどき)も items.py にある
   - 部品の名前 `ItemSeal` と使い方は変えない。中身(`itemCarveArt` の SVG)を webp に差し替える。値段の横の小さい印は `MarketCoin` のまま
