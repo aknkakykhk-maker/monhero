@@ -87,6 +87,8 @@ const REQUIRED = [
   'image/unpublished-art-check.js',
   // 劣化なしの webp に替えた絵が元の png と同じ画素か・済んだフォルダに png が戻っていないか(2026-12-22)
   'image/png-to-webp-check.js',
+  // 新しい png をそのまま公開しない・同じ絵を二重に公開しない(公開物の増え方を抑える・2026-12-22)
+  'image/new-art-check.js',
 ];
 
 // 名前は *-check.js ではないが、CI や運用で「検査」として使っているもの
