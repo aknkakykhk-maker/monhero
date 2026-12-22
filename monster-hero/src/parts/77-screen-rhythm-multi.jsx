@@ -4763,10 +4763,12 @@ const RHYTHM_MODE_SELECT_V2_CSS=`/* モンヒロビートのモード選びの�
    見出し・みんなで遊ぶ・挑戦と順位・セッションの行・下の5つの段が、スクロールなしで1画面に収まるように(社長 12/19 14:23 iPhone の実機)。
    全身絵は板の中で縮む。残りが下限より狭い端末だけ、本文を送れる */
 @media (orientation:portrait){
-  body:not(:has([data-mh-view-rotation="true"])) [data-rhythm-mode-select] [data-mode-v2-board]{flex:1 0 auto}
-  body:not(:has([data-mh-view-rotation="true"])) [data-rhythm-mode-select] [data-mode-v2-grid]{flex:1 1 auto;min-height:0}
-  body:not(:has([data-mh-view-rotation="true"])) [data-rhythm-mode-select] [data-mode-v2-solo-stage]{flex:1 1 0;min-height:148px;max-height:360px}
-  body:not(:has([data-mh-view-rotation="true"])) [data-rhythm-mode-select] [data-mode-v2-solo-stage]:has([data-mode-v2-hero-visitors]){min-height:172px}
+  /* 縦向き(画面を回していないとき)。body:not(:has(…)) と書くと、Chrome は BODY の中が変わるたびに全体を調べ直す印を付け、演奏画面に移っても残る
+     (判定の文字が出る・消えるたびに、縦向きだけ画面全体の見た目を計算し直していた。2026-12-22)。先祖に回した枠が無いことを、この要素の側で見る */
+  body [data-rhythm-mode-select]:not([data-mh-view-rotation="true"] *) [data-mode-v2-board]{flex:1 0 auto}
+  body [data-rhythm-mode-select]:not([data-mh-view-rotation="true"] *) [data-mode-v2-grid]{flex:1 1 auto;min-height:0}
+  body [data-rhythm-mode-select]:not([data-mh-view-rotation="true"] *) [data-mode-v2-solo-stage]{flex:1 1 0;min-height:148px;max-height:360px}
+  body [data-rhythm-mode-select]:not([data-mh-view-rotation="true"] *) [data-mode-v2-solo-stage]:has([data-mode-v2-hero-visitors]){min-height:172px}
 }
 
 /* 入口刷新: 土台の画像と全身絵を分離し、操作/顔/字を重ねない。 */

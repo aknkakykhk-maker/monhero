@@ -733,10 +733,10 @@ const HomeXmasEventEntry = ({ onOpen, preOpen = false }) => {
     <button type="button" data-home-xmas-entry="banner" className="mh-xmas-entry w-full" onClick={onOpen} aria-label={label} style={{ height: 80 }}>
       {/* 告知用ポスター(台帳 r1126-057)の題字は上にあるので、題字の下(時計・人物・黒いサンタの影)を切り抜く。入口の文字と題字が重ならないように */}
       <img className="mh-xmas-entry-art" src={XMAS_EVENT_POSTER_IMG} alt="" style={{ objectPosition: '70% 50%' }} />
-      <span aria-hidden="true" style={{ position: 'absolute', inset: 0, background: 'linear-gradient(90deg, #0b1733f2 0%, #0b1733cc 42%, transparent 72%)' }} />
+      <span data-xmas-entry-shade aria-hidden="true" style={{ position: 'absolute', inset: 0, background: 'linear-gradient(90deg, #0b1733f2 0%, #0b1733cc 42%, transparent 72%)' }} />
       <XmasHolly size={24} className="absolute -left-1 -top-1" />
       {sparks.map(([x, y, d], i) => <span key={i} aria-hidden="true" className="mh-xmas-entry-spark" style={{ left: `${x}%`, top: `${y}%`, animationDelay: `${d}s` }} />)}
-      <span style={{ position: 'absolute', left: 14, top: 6, right: 8, display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 2 }}>
+      <span data-xmas-entry-text style={{ position: 'absolute', left: 14, top: 6, right: 8, display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 2 }}>
         <span data-xmas-entry-kicker className="block text-[10px] font-black text-amber-100" style={{ textShadow: '0 1px 2px #000' }}>クリスマスイベント</span>
         <b className="mh-xmas-entry-title block whitespace-nowrap text-[22px] leading-none">聖夜の名探偵</b>
         {/* 日付と時刻のあいだの空白は小さい字だと潰れて「12/313:59」と読めた(#7857 点検の3)。改行されない空白に字の幅の間を足す */}
