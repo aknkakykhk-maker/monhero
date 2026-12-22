@@ -33,7 +33,7 @@ async function look({ view, diff, storage }) {
       const end = R.end.bind(R);
       R.end = (...a) => {
         const r = end(...a), line = order.indexOf('線'); if (line >= 0) { out.covers++; order.forEach((k, i) => { if (k === '空') out.sky++; if ((k === '空') !== (i > line) && k !== '線') out.bad.push(`${count}:${k}`); }); }
-        if (gl && count % 5 === 0) for (const [n, g] of slides) {
+        if (gl && count % 3 === 0) for (const [n, g] of slides) {
           const now = Math.max(Number(g.travel.chartNowMs), n.timeMs), last = n.slidePoints[n.slidePoints.length - 1].timeMs, y = rhythmSkyLineRatio() * g.rect.height; let prev = null;
           if (Math.abs(point(n, now, g).y - y) < 60) continue;   // 先頭の板の光が線に届く間は見ない
           for (let i = 0; i <= 60; i++) { const c = point(n, now + (last - now) * i / 60, g); if (prev && (prev.y - y) * (c.y - y) <= 0) {
