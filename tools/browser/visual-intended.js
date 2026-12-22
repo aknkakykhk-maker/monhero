@@ -3,8 +3,8 @@
 //   scene … compare-scenes.js の画面の id / size … 大きさの tag。1画面・1サイズずつ(全部・前方一致の書き方は無い)
 //   maxRate … 違いの上限(%)。超えたら落ちる。実際の違いに対して緩すぎる値(×1.5+1 と +5 の小さい方を超える)も落ちる。
 //             絵の大きさが変わった違いは控えられない
-//   ok … 社長の OK の記録(台帳の番号 r1234-567)。検査を回している枝の台帳にその行が要る(2026-12-22 窓口)。
-//        main の台帳にまだ無い行を使ったときは、結果に注意を出す
+//   ok … 社長の OK の記録(台帳の番号 r1234-567)。比べる相手(main)の台帳にその行が要る。枝の台帳は見ない
+//        (自分の枝に行を足して自分で通せないように・2026-12-22 窓口)
 // 効くのは、その PR で足した控えだけ。比べる相手(main)の控えに同じ ok がある物は効かない(main に残った控え)。
 'use strict';
 const FILE = 'tools/browser/visual-intended.json';
@@ -17,6 +17,8 @@ const ledgerRows = (text) => {
   for (const m of String(text).matchAll(/^- \d{4}-\d{2}-\d{2} [^\n]{0,30}?(r\d{4}-\d{3})[^\n]{0,60}/gm)) if (!out.has(m[1])) out.set(m[1], m[0]);
   return out;
 };
+// 版(比べる相手の main)の台帳の行。枝の台帳は渡さない
+const ledgerAt = (git, rev) => ledgerRows(readAt(git, rev, LEDGER) || '');
 // 実際の違い(%)に対して書いてよい上限
 const looseLimit = (rate) => Math.min(rate * 1.5 + 1, rate + 5);
 // 版の中のファイル。まだ無いときだけ null。版が無い・読めないときは例外(黙って空にすると、残った控えが効いてしまう)
@@ -46,7 +48,7 @@ const problems = (entries, sceneIds, sizeTags, inLedger) => {
     if (!(typeof e.maxRate === 'number' && e.maxRate > 0 && e.maxRate < 100)) out.push(`${at}: maxRate は 0 より大きく 100 未満の数(違いの上限 %)`);
     if (typeof e.reason !== 'string' || e.reason.trim().length < 4) out.push(`${at}: reason(何を変えたか)が無い`);
     if (!OK_REF.test(String(e.ok || ''))) out.push(`${at}: ok は社長の OK の記録(台帳の番号 r1234-567)`);
-    else if (inLedger && !inLedger(e.ok)) out.push(`${at}: ok ${e.ok} の行がこの枝の台帳に無い(台帳の行を取り込む。番号が分からなければ窓口へ)`);
+    else if (inLedger && !inLedger(e.ok)) out.push(`${at}: ok ${e.ok} の行が main の台帳に無い(台帳が main に入ってから取り込む。番号が分からなければ窓口へ)`);
     const key = `${e.scene}/${e.size}`;
     if (seen.has(key)) out.push(`${at}: ${key} が2回ある`);
     seen.add(key);
@@ -77,4 +79,4 @@ const apply = (diffs, entries) => {
   return diffs;
 };
 
-module.exports = { FILE, LEDGER, parse, problems, effective, leftovers, apply, ledgerRows, looseLimit, readAt };
+module.exports = { FILE, LEDGER, parse, problems, effective, leftovers, apply, ledgerRows, ledgerAt, looseLimit, readAt };

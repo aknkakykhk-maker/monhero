@@ -37,6 +37,9 @@ check('台帳の行の番号を拾う(見出しの後ろの番号も)', rows.has
 check('台帳に無い番号は通らない', V.problems([{ ...good, ok: 'r9999-999' }], sceneIds, sizeTags, (id) => rows.has(id)).length > 0);
 const gitStub = (tree, body) => (args) => { if (args[0] === 'rev-parse') return 'x'; if (args[0] === 'ls-tree') return tree; if (body === null) throw Error('読めない'); return body; };
 const throws = (fn) => { try { fn(); return false; } catch (e) { return true; } };
+const onlyBranch = (args) => (args[0] === 'ls-tree' ? 'f\n' : args[0] === 'show' && args[1].startsWith('HEAD:') ? '- 2026-12-22 r1222-002 枝で足した行\n' : args[0] === 'show' ? '- 2026-12-22 r1222-001 社長「OK」\n' : 'x');
+check('枝の台帳に足しただけの番号は通らない(main の台帳を見る)', !V.ledgerAt(onlyBranch, 'BASE').has('r1222-002') && V.ledgerAt(onlyBranch, 'BASE').has('r1222-001')
+  && /INTENDED\.ledgerAt\(run, base\)/.test(fs.readFileSync(path.join(__dirname, 'visual-compare-check.js'), 'utf8')));
 check('main に控えがまだ無いときは空', V.readAt(gitStub('', null), 'b', V.FILE) === null);
 check('main の控えが読めない・壊れているときは落とす', throws(() => V.readAt(gitStub('f\n', null), 'b', V.FILE)) && throws(() => V.parse(V.readAt(gitStub('f\n', '{'), 'b', V.FILE))));
 check('上限の内の違いは意図した違いになる', !!V.apply([diff()], [good])[0].intended);
@@ -53,7 +56,7 @@ let entries = [];
 try { entries = V.parse(fs.readFileSync(path.join(ROOT, V.FILE), 'utf8')); } catch (e) { check('控えのファイルが読める', false, e.message); }
 const run = (args) => execFileSync('git', args, { cwd: ROOT, stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 64 << 20 });
 let rows0 = null;
-if (entries.length) { try { rows0 = V.ledgerRows(V.readAt(run, 'HEAD', V.LEDGER) || ''); } catch (e) { check('この枝の台帳が読める', false, String(e.message).split('\n')[0]); rows0 = new Map(); } }
+if (entries.length) { try { rows0 = V.ledgerAt(run, (git(['merge-base', 'origin/main', 'HEAD']) || 'HEAD').trim()); } catch (e) { check('main の台帳が読める', false, String(e.message).split('\n')[0]); rows0 = new Map(); } }
 const bad = V.problems(entries, sceneIds, sizeTags, rows0 ? (id) => rows0.has(id) : undefined);
 check('控えのファイルの書き方に誤りが無い', bad.length === 0, bad.slice(0, 4).join(' / '));
 

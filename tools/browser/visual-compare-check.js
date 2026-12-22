@@ -522,14 +522,13 @@ const pool = async (jobs, n) => { let i = 0; await Promise.all(Array.from({ leng
     if (c && c.same) d.intended = p.intended;
   }
   // 枝の中の控え(visual-intended.json)。この PR で足した分だけが効く。書き方に誤りがあれば1件も使わずに落とす
-  let recordBad = [], records = [], left = [], rows = new Map(), mainRows = new Map();
+  let recordBad = [], records = [], left = [], rows = new Map();
   try {
     const head = INTENDED.parse(fs.existsSync(path.join(ROOT, INTENDED.FILE)) ? fs.readFileSync(path.join(ROOT, INTENDED.FILE), 'utf8') : '');
     if (head.length) {
       const run = (args) => execFileSync('git', args, { cwd: ROOT, stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 64 << 20 });
       const before = INTENDED.parse(INTENDED.readAt(run, base, INTENDED.FILE)); // まだ無いときだけ空。読めなければ落とす
-      rows = INTENDED.ledgerRows(INTENDED.readAt(run, 'HEAD', INTENDED.LEDGER) || ''); // 検査を回している枝の台帳
-      mainRows = INTENDED.ledgerRows(INTENDED.readAt(run, base, INTENDED.LEDGER) || '');
+      rows = INTENDED.ledgerAt(run, base); // 比べる相手(main)の台帳だけ
       recordBad = INTENDED.problems(head, SCENES.map((sc) => sc.id), SIZES.map((z) => z.tag), (id) => rows.has(id));
       records = recordBad.length ? [] : INTENDED.effective(head, before);
       left = INTENDED.leftovers(head, before);
@@ -559,7 +558,7 @@ const pool = async (jobs, n) => { let i = 0; await Promise.all(Array.from({ leng
   if (missedUniq.length > 6) console.log(`  …ほか ${missedUniq.length - 6} 件(${rel(partial ? path.join(OUT, 'result-partial.json') : RESULT)})`);
   open.slice(0, 8).forEach((d) => console.log(`  違い: ${d.name}(${d.sizeName}) ${d.sizeChanged ? '絵の大きさが違う' : `${d.rate}%`}${d.overLimit ? ` — ${d.overLimit}` : ''} → ${d.shot}`));
   diffs.filter((d) => d.byFile).forEach((d) => console.log(`  意図した違い(控え): ${d.name}(${d.sizeName}) ${d.rate}% ${d.intended}`));
-  [...new Set(diffs.filter((d) => d.byFile).map((d) => d.ok))].forEach((id) => console.log(`  台帳の行: ${rows.get(id)}…${mainRows.has(id) ? '' : '  ※ main の台帳にはまだ無い行(窓口は社長の OK を確かめる)'}`));
+  [...new Set(diffs.filter((d) => d.byFile).map((d) => d.ok))].forEach((id) => console.log(`  台帳の行: ${rows.get(id)}…`));
   recordBad.forEach((x) => console.log(`  控えの書き方: ${x}`));
   if (left.length) console.log(`  注意: main に残った控え ${left.length} 件は効かない(消してよい)`);
   const unused = partial ? [] : records.filter((e) => !diffs.some((d) => d.id === e.scene && d.size === e.size));
