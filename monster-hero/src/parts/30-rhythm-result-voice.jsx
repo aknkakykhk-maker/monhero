@@ -11,7 +11,7 @@ const RHYTHM_RESULT_VOICE_TAKES = 2;      // 1つの段に2本
 const RHYTHM_RESULT_VOICE_WHO = Object.freeze(['mua', 'kiki', 'momosuke', 'dra', 'atsu', 'kyuko', 'sorashido', 'erubin']);
 const RHYTHM_RESULT_VOICE_TIERS = Object.freeze(['fc', 'ae', 'am']);
 const RHYTHM_RESULT_VOICE_FX = Object.freeze({ ae: 'audio/voice-fx-ae.mp3', am: 'audio/voice-fx-am.mp3' });
-const RHYTHM_RESULT_VOICE_AT_MS = 300;    // お祝い・結果に入ってから声が出るまで(フルコンボの音の上がる所のすぐ後)
+const RHYTHM_RESULT_VOICE_AT_MS = Object.freeze({ fc: 300, ae: 400, am: 500 });   // お祝い・結果に入ってから声が出るまで。フルコンボの音のいちばん大きい所(am は 0.3秒の花火)を過ぎてから
 const RHYTHM_RESULT_VOICE_LATE_MS = 900;  // ここまでに用意できなければ鳴らさない
 const rhythmResultVoiceSrc = (assistantId, tier, index) => `audio/voice-result2-${assistantId}_${tier}_${index + 1}.mp3`;
 // だれの声か。マルチで自分が呼んだ助手がいれば、その中から1人(文字の台詞を言うのと同じ相手)。いなければ担当の助手。声の無い助手は null
@@ -64,7 +64,7 @@ const RHYTHM_RESULT_VOICE = (() => {
     turn += 1; const mine = turn; ready = null;
     const wait = (ms) => new Promise((r) => setTimeout(r, ms));
     await Promise.race([one.promise, wait(RHYTHM_RESULT_VOICE_LATE_MS)]);
-    const rest = RHYTHM_RESULT_VOICE_AT_MS - (Date.now() - from); if (rest > 0) await wait(rest);
+    const rest = RHYTHM_RESULT_VOICE_AT_MS[one.tier] - (Date.now() - from); if (rest > 0) await wait(rest);
     if (mine !== turn || !one.buffer || (typeof document !== 'undefined' && document.hidden)) return null;
     return start(one) ? { who: one.who, tier: one.tier, index: one.index } : null;
   };

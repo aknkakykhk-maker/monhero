@@ -94,7 +94,7 @@ ok('お祝い・結果を出たら止める', /useEffect\(\(\)=>voiceScene\?\(\)
   ok('助手と段に合った声を選び、2本とも出る(8人×3段)', r.pick);
   ok('マルチで呼んだ助手がいれば、その助手の声', r.called === 'kiki', r.called);
   ok('声の無い助手・段が無い時は何もしない', r.none === null && r.noneTier === null);
-  ok('用意した声を0.3秒後に1回だけ、きらきらと歓声を同時に重ねて鳴らす', r.same && r.play.n === 2 && r.play.gap < 5 && r.play.at >= 290 && r.play.at < 420 && r.play.who === 'mua' && r.play.tier === 'am', JSON.stringify(r.play));
+  ok('用意した声を0.5秒後(ALL MARVELOUS)に1回だけ、きらきらと歓声を同時に重ねて鳴らす', r.same && r.play.n === 2 && r.play.gap < 5 && r.play.at >= 490 && r.play.at < 620 && r.play.who === 'mua' && r.play.tier === 'am', JSON.stringify(r.play));
   ok('止めたら止まる・待っているあいだに止めたら鳴らない', r.stopped && r.cancel === 0);
   ok('お祝いを押して飛ばした時だけ止まる', r.skip);
   ok('BGM音量に従う(100 が標準の 1・保存が無い人も 1)', Math.abs(r.level[50] - 0.5) < 1e-6 && r.level[100] === 1 && r.level[150] === 1.5 && r.level.none === 1, JSON.stringify(r.level));
