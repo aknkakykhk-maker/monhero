@@ -165,14 +165,14 @@ function MsxBand({ s, v, ev, use = 0, stAdd = 0, hpFrom = null, stFrom = null, g
         <button type="button" className="v-pow" onClick={() => setStOpen(true)} aria-label="6つの能力を見る" data-msx-band-pow><div><small>総合力 ▸</small><b>{msxFmt(ev.power)}</b></div><i className={`${msxRankCls(ev.rank)} big`}>{ev.rank}</i></button>
       </div>
       <div className="v-b2">
-        <div className={`v-ga hp${after < max * 0.3 ? ' low' : ''}`}><span>{msxIc('life', '❤️', 'stat')} 体力</span>
+        <div className={`v-ga hp${after < max * 0.3 ? ' low' : ''}`}><span data-ki="life">{msxIk('life', '❤️', 'stat')} 体力</span>
           <div className="tr"><i style={{ width: `${after / max * 100}%`, ...(grow(Number.isFinite(hpFrom) ? hpFrom / max * 100 : NaN, after / max * 100) || {}) }}/>{use > 0 ? <u style={{ left: `${after / max * 100}%`, width: `${Math.min(hp, use) / max * 100}%` }}/> : null}{max > 100 ? <s style={{ left: `${100 / max * 100}%` }}/> : null}</div>
           {use > 0 ? <em>−{use}</em> : use < 0 ? <em className="hl" data-msx-band-hp-gain>+{-use}</em> : hpGain && gainTag ? <em className={hpGain > 0 ? 'hl' : ''} data-msx-band-hp-gain>{hpGain > 0 ? `+${hpGain}` : hpGain}</em> : null}<b>{hp}<small className={max > 100 ? 'cap' : ''}>/{max}{max > 100 ? '▲' : ''}</small></b></div>
-        <div className="v-ga st"><span>{msxIc('stress', '💢')} ストレス</span>
+        <div className="v-ga st"><span data-ki="stress">{msxIk('stress', '💢')} ストレス</span>
           <div className="tr"><i style={{ width: `${s.stress}%`, ...(grow(stFrom, s.stress) || {}) }}/>{stAdd ? <u className="add" style={{ left: `${s.stress}%`, width: `${Math.min(100 - s.stress, stAdd)}%` }}/> : null}</div>
           {stAdd ? <em className="pl">+{stAdd}</em> : stGain && gainTag ? <em className={stGain < 0 ? 'hl' : 'pl'}>{stGain > 0 ? `+${stGain}` : stGain}</em> : null}<b>{s.stress}<small>/100</small></b></div>
       </div>
-      <div className="v-b3" data-msx-band-loy>{typeof MsxAidMini === 'function' ? <MsxAidMini s={s}/> : null}<span>{msxIc('loyal', '🤝')} 忠誠 <b>{loy}</b><small>/100</small>{dTag(M.dl, M.tl)}</span><span>{msxIc('pop', '⭐')} 人気 <b>{pop}</b>{dTag(M.dp, M.tp)}</span><span>方針 <b>{MSX_POLICY_SCALE[Math.max(-3, Math.min(3, s.pol || 0)) + 3]}</b></span>
+      <div className="v-b3" data-msx-band-loy>{typeof MsxAidMini === 'function' ? <MsxAidMini s={s}/> : null}<span data-ki="loyal">{msxIk('loyal', '🤝')} 忠誠 <b>{loy}</b><small>/100</small>{dTag(M.dl, M.tl)}</span><span data-ki="pop">{msxIk('pop', '⭐')} 人気 <b>{pop}</b>{dTag(M.dp, M.tp)}</span><span>方針 <b>{MSX_POLICY_SCALE[Math.max(-3, Math.min(3, s.pol || 0)) + 3]}</b></span>
         {(() => { const l = msxLwNow(s); if (!l.length) return null; const x = l[l.length - 1]; return <span className="v-lw" data-msx-band-lw title={l.map((y) => `${msxLwWhy(y.w, true)}: ${msxLwAmt(y)}`).join(' / ')}><small>{(Number(x.t) || 0) < (Number(s.turn) || 0) && (x.w === 'turnHp' || x.w === 'turnLow') ? '前のターン ' : ''}{msxLwWhy(x.w)}で </small>{msxLwAmt(x)}{l.length > 1 ? <small>{` ほか${l.length - 1}`}</small> : null}</span>; })()}</div>
       {stOpen ? <MsxStatSheet s={s} ev={ev} onClose={() => setStOpen(false)}/> : null}
     </div>
@@ -241,7 +241,7 @@ function MsxStRow({ stats, ups, main, preview = false, who = null }) {
   return (
     <div {...tgProps} className={`v-st${tgId ? ' tg' : ''}${aptOn ? ' apton' : ''}${grow ? ' grow' : ''}${grow && on ? ' on' : ''}${grow && !calm ? ' gs-a' : ''}${zoomA ? ' zin' : ''}${zoomS ? ' zs' : ''}${zoomA && MSX_STATS.filter((k) => ups[k]).length > 3 ? ' many' : ''}`} data-msx-st-grow={grow ? (on ? 'on' : 'pre') : undefined}>
       {/* 見出しの行: 左に四角の意味(F〜S はランク)、右に素質の切り替え。前は丈夫さの札の角に小さな札がのっていて、何か・押せるのかが分からなかった(育-210・214・220・204・163・166) */}
-      {tgId ? <p className="v-sthd" aria-hidden="true">{aptOn ? <span className="lg">素質は能力の伸びやすさ(A が1番)</span> : <span className="lg">能力 <i className="msx-srk rF">F</i>〜<i className="msx-srk rS">S</i> はランク</span>}<span className="v-sttg">{msxIc('apt', '⇄')} {aptOn ? '数に戻す' : '素質を見る'}</span></p> : null}
+      {tgId ? <p className="v-sthd" aria-hidden="true">{aptOn ? <span className="lg">素質は能力の伸びやすさ(A が1番)</span> : <span className="lg">能力 <i className="msx-srk rF">F</i>〜<i className="msx-srk rS">S</i> はランク</span>}<span className="v-sttg" data-ki="apt">{msxIk('apt', '⇄')} {aptOn ? '数に戻す' : '素質を見る'}</span></p> : null}
       {MSX_STATS.map((k) => {
         const u = ups ? (ups[k] || 0) : 0;
         const after = stats[k]; const before = Math.max(0, after - (grow ? u : 0));
@@ -258,7 +258,7 @@ function MsxStRow({ stats, ups, main, preview = false, who = null }) {
         const capEff = (typeof msxSuc !== 'undefined' && msxSuc && msxSuc.SUC && typeof msxSuc.SUC.statCapOf === 'function') ? msxSuc.SUC.statCapOf(who, k) : (who && who.cap && Number.isFinite(who.cap[k]) ? Math.max(999, who.cap[k]) : 999);
         const cap = Math.max(capEff, after);
         return (<div key={k} className={`${u > 0 ? 'up' : u < 0 ? 'dn' : ''}${k === main ? ' main' : ''}`}>
-          <small>{typeof msxPolOn === 'function' && msxPolOn() ? <MsxPolMark k={k}/> : MSX_STAT_ICON[k]}{MSX_STAT_NAME[k]}</small><span className="vl">{typeof msxStatRankOf === 'function' ? <i className={msxStatRankCls(after)} data-msx-stat-rank={k}>{msxStatRankOf(after)}</i> : null}<b>{grow && u ? Math.round(before + (after - before) * ease(t)) : stats[k]}</b></span>
+          <small data-ki={k}>{msxIk(k, MSX_STAT_ICON[k], 'stat')}{MSX_STAT_NAME[k]}</small><span className="vl">{typeof msxStatRankOf === 'function' ? <i className={msxStatRankCls(after)} data-msx-stat-rank={k}>{msxStatRankOf(after)}</i> : null}<b>{grow && u ? Math.round(before + (after - before) * ease(t)) : stats[k]}</b></span>
           <span className="br">{aptOn && aptL ? <span className={`ap a${aptL[MSX_STATS.indexOf(k)]}`}>素質 {aptL[MSX_STATS.indexOf(k)]}</span> : grow && u ? <u className="g" style={tick}><i style={{ width: zp(u > 0 ? cur : after) }}/>{u > 0 ? <s className="gu" style={{ left: zp(before), width: `calc(${zp(cur)} - ${zp(before)})` }}/> : <s className="gd" style={{ left: zp(after), width: `calc(${zp(before)} - ${zp(after)})` }}/>}</u>
             : <u className={after > 999 ? 'ov' : undefined}><i style={{ width: pct(after) }}/>{after > 999 ? <b className="ov" data-msx-stat-over={after - 999} style={{ width: pct(after - 999) }}/> : null}</u>}{aptOn ? null : <small className="cap">/{cap}</small>}</span>
           {ups ? <em>{u > 0 ? `+${u}` : u < 0 ? `−${-u}` : ''}</em> : null}</div>);
@@ -304,9 +304,9 @@ function MsxStatSheet({ s, ev, onClose }) {
 }
 function MsxPf({ m, bond, tagAt, cls = '', aid }) {
   const tag = bond >= tagAt;
-  if (aid) return <span className={`v-pf as${tag ? ' tag' : ''} ${cls}`}><img src={msxFace(aid, 'happy')} alt=""/><i className="af"><b style={{ width: `${bond}%` }}/></i></span>;
+  if (aid) return <span className={`v-pf as${tag ? ' tag' : ''} ${cls}`}><img src={typeof msxFaceSm === 'function' ? msxFaceSm(msxFace(aid, 'happy')) : msxFace(aid, 'happy')} alt=""/><i className="af"><b style={{ width: `${bond}%` }}/></i></span>;
   const r = m.kind === 'base' ? 'G' : m.rank;
-  return <span className={`v-pf r${r}${m.kind === 'base' ? ' base' : ''}${tag ? ' tag' : ''} ${cls}`}><MsxMonFace species={m.species} colors={m.colors}/><i className="af"><b style={{ width: `${bond}%` }}/></i></span>;
+  return <span className={`v-pf r${r}${m.kind === 'base' ? ' base' : ''}${tag ? ' tag' : ''} ${cls}`}>{typeof msxFaceS === 'function' && msxFaceS(m.species, m.colors) ? <img src={msxFaceS(m.species, m.colors)} alt=""/> : <MsxMonFace species={m.species} colors={m.colors}/>}<i className="af"><b style={{ width: `${bond}%` }}/></i></span>;
 }
 // 育てるモンスターの絵。live のときは演出の部品 MsxLiveMon(#5752・待機のぴょこぴょこ・気分・反応)を箱いっぱいに置く。
 //   部品が無いときは絵だけ(live なら CSS で小さく弾む .msx-hop)。箱の大きさは className / style で決まる
@@ -349,7 +349,7 @@ function MsxMonArt({ run, className, style, live = false, react = null, noPeak =
   return <img className={cls} style={style} src={msxMonImg(sp)} alt=""/>;
 }
 function MsxSay({ aid, ex = 'happy', text }) {
-  return <div className="v-sayrow"><img className="fc" src={msxFace(aid, ex)} alt=""/><div className="bub">{text}</div></div>;
+  return <div className="v-sayrow"><img className="fc" src={typeof msxFaceSm === 'function' ? msxFaceSm(msxFace(aid, ex)) : msxFace(aid, ex)} alt=""/><div className="bub">{text}</div></div>;
 }
 
 // ---- 本体 ----
@@ -1213,11 +1213,11 @@ function MsxPlay({ run, setRun, onPause, onQuit, callNameOf, bondLvOf, debug, on
         {typeof MsxAidName === 'function' ? <MsxAidName s={s}/> : null}
         <img className="bg" src={scn.bg} alt=""/><div className="sh"/>
         <div className="msx-roam" data-msx-roam><div className="msx-roam-h"><div className="msx-roam-f"><div className="gr"/><MsxMonArt run={run} className={`mon${low ? ' low' : ''}`} live/></div></div>{/* 名札は歩く層に入れて足元に付いて行く(跳ね・向きの反転は受けない・育-244) */}<span className="v-nm">{run.nick}</span></div>
-        <div className="v-chips"><span className="v-chip">{msxPolOn() ? <MsxPolMark set="act" k={cal.season}/> : null}{msxNoEmoji(MSX_SEASON[cal.season])}・{scn.time}</span>
+        <div className="v-chips"><span className="v-chip" data-ki={cal.season}>{msxPolOn() ? msxIk(cal.season, null) : null}{msxNoEmoji(MSX_SEASON[cal.season])}・{scn.time}</span>
           {/* ヒーローズファイナルの間・期末の大会の当日は、上の帯と大会のボタン・吹き出しに出るので、場面の札は出さない(r1119-033 育-49・再点検 バ-01) */}
           {v.period.key === 'final' || preOn ? null : v.period.left <= 1 ? <span className="v-chip hot" data-msx-cup-soon>🏆 このあと期末の大会</span> : null}
           {/* ピークが何に効くかを札の中に書く(2026-11-20 r1119-033 育-108) */}
-          {pkI.state === 'in' ? <span className="v-chip hot" data-msx-peak-chip>{msxIc('peak', '🔥')} ピーク中 あと{pkI.left}ターン<small className="v-chip-sub">トレーニングの伸びが1番大きい</small></span> : pkI.state === 'soon' ? <span className="v-chip ylw" data-msx-peak-chip>{msxIc('peak', '🔥')} もうすぐ伸びどき<small className="v-chip-sub">あと{pkI.in}ターンで ピーク</small></span> : null}
+          {pkI.state === 'in' ? <span className="v-chip hot" data-msx-peak-chip data-ki="peak">{msxIk('peak', '🔥')} ピーク中 あと{pkI.left}ターン<small className="v-chip-sub">トレーニングの伸びが1番大きい</small></span> : pkI.state === 'soon' ? <span className="v-chip ylw" data-msx-peak-chip data-ki="peak">{msxIk('peak', '🔥')} もうすぐ伸びどき<small className="v-chip-sub">あと{pkI.in}ターンで ピーク</small></span> : null}
           {s.wish && s.wish.cur ? <MsxWishChip w={SUC.wishView(s)}/> : null}
           <MsxYosuChips s={s}/>
           {s.cond ? <span className="v-chip bad">🤕 {MSX_COND[s.cond.kind]}(あと{s.cond.left})</span> : null}
@@ -1229,8 +1229,8 @@ function MsxPlay({ run, setRun, onPause, onQuit, callNameOf, bondLvOf, debug, on
       <div className="v-under">
         {/* 編成の顔は列ぜんたいを1つのボタンにして、7体の一覧の窓を開く(1体ずつだと 44px に届かない・r1119-069 育-136・162・164・176・182・203・218・229) */}
         <button type="button" className="v-party row v-party-btn" onClick={() => setPartyOpen(true)} aria-label="編成の7体を見る" data-msx-party-open><small>編成</small>{s.team.map((m, i) => <MsxPf key={i} m={m} bond={s.bond[i]} tagAt={tagAt}/>)}<MsxPf aid={s.aid} bond={s.aidBond} tagAt={tagAt}/><i className="go" aria-hidden="true">▸</i></button>
-        <button type="button" className="v-bagb st" onClick={() => setSub('bag')}>{msxIc('bag', '🎒')}<small>持ち物</small>{bag.length ? <i>{bag.length}</i> : null}</button>
-        <button type="button" className="v-bagb st" data-msx-detail-open onClick={() => { setDetailTech(null); setDetail(true); }}>{msxIc('look', '🔍')}<small>詳しく</small></button>
+        <button type="button" className="v-bagb st" onClick={() => setSub('bag')} data-ki="bag">{msxIk('bag', '🎒')}<small>持ち物</small>{bag.length ? <i>{bag.length}</i> : null}</button>
+        <button type="button" className="v-bagb st" data-msx-detail-open onClick={() => { setDetailTech(null); setDetail(true); }} data-ki="look">{msxIk('look', '🔍')}<small>詳しく</small></button>
       </div>
       {partyOpen ? <MsxPartySheet s={s} tagAt={tagAt} onClose={() => setPartyOpen(false)}/> : null}
       <MsxStRow who={s} stats={s.stats}/>
@@ -1247,20 +1247,20 @@ function MsxPlay({ run, setRun, onPause, onQuit, callNameOf, bondLvOf, debug, on
         {/* 上の段は 1:2:1 にして、下の段の4つと縦の線をそろえる(2026-11-20 r1119-033 育-205・育-227) */}
         <div className="v-act" style={{ gridTemplateColumns: '1fr 2fr 1fr' }}>
           {/* 体力が1/4未満(助手が「あぶないかも」と言う境目・script-engine の turn.start.worn)は、休むを光らせ、トレーニングの光を止めて注意を出す(育-180) */}
-          <button type="button" className={`v-p${worn ? ' rest-hot' : ''}`} onClick={() => { setCareSel('rest'); setSub('care'); }} data-msx-rest-hot={worn ? 1 : undefined}><div className="e">{msxIc('rest', '🛌')}</div>休む<small>{worn ? 'おすすめ' : '体力を回復'}</small></button>
-          <button type="button" className={`v-p main${worn ? ' worn' : ''}`} onClick={() => setSub('train')}><span className="mt">{msxIc('train', '💪')} トレーニング</span><small>{worn ? '⚠ 体力が少ない・失敗しやすい' : anyTag ? <>{msxIc('tag', '🤝')} 友情タッグのチャンスあり</> : '6つのトレーニングから選ぶ'}</small></button>
-          <button type="button" className="v-p" onClick={() => setSub('stats')}><div className="e">{msxIc('stats', '📊')}</div>能力{s.pts ? <small className="pt" data-msx-pts>能力P <b>{s.pts}</b></small> : <small>技・型・編成</small>}</button>
+          <button type="button" className={`v-p${worn ? ' rest-hot' : ''}`} onClick={() => { setCareSel('rest'); setSub('care'); }} data-msx-rest-hot={worn ? 1 : undefined}><div className="e" data-ki="rest">{msxIk('rest', '🛌')}</div>休む<small>{worn ? 'おすすめ' : '体力を回復'}</small></button>
+          <button type="button" className={`v-p main${worn ? ' worn' : ''}`} onClick={() => setSub('train')}><span className="mt" data-ki="train">{msxIk('train', '💪')} トレーニング</span><small data-ki={!worn && anyTag ? 'tag' : undefined}>{worn ? '⚠ 体力が少ない・失敗しやすい' : anyTag ? <>{msxIk('tag', '🤝')} 友情タッグのチャンスあり</> : '6つのトレーニングから選ぶ'}</small></button>
+          <button type="button" className="v-p" onClick={() => setSub('stats')}><div className="e" data-ki="stats">{msxIk('stats', '📊')}</div>能力{s.pts ? <small className="pt" data-msx-pts>能力P <b>{s.pts}</b></small> : <small>技・型・編成</small>}</button>
         </div>
         <div className="v-act" style={{ gridTemplateColumns: 'repeat(4,1fr)' }}>
-          <button type="button" className={`v-p ${yosu ? 'hosp' : 'off'}`} disabled={!can.includes('clinic')} onClick={() => { setCareSel('clinic'); setSub('care'); }}><div className="e">{msxIc('clinic', '🏥')}</div>通院<small>{yosu ? 'ようすを治す' : 'いまは不要'}</small>{yosu ? <span className="bd r">!</span> : null}</button>
-          <button type="button" className="v-p" onClick={() => { setCareSel('play'); setSub('care'); }}><div className="e">{msxIc('play', '🎈')}</div>遊ぶ<small>体力+・甘え+</small></button>
+          <button type="button" className={`v-p ${yosu ? 'hosp' : 'off'}`} disabled={!can.includes('clinic')} onClick={() => { setCareSel('clinic'); setSub('care'); }}><div className="e" data-ki="clinic">{msxIk('clinic', '🏥')}</div>通院<small>{yosu ? 'ようすを治す' : 'いまは不要'}</small>{yosu ? <span className="bd r">!</span> : null}</button>
+          <button type="button" className="v-p" onClick={() => { setCareSel('play'); setSub('care'); }}><div className="e" data-ki="play">{msxIk('play', '🎈')}</div>遊ぶ<small>体力+・甘え+</small></button>
           {/* 体力が足りないと行けない(r1115-062)。押せない見た目にして足りない数を出す*/}
-          {(() => { const sh = (v.shugyo && v.shugyo.short) || 0; const nt = !!(v.shugyo && Array.isArray(v.shugyo.techs) && !v.shugyo.techs.length); /* 覚えられる技が無いと修行へ行けない(2026-11-29 社長 r1129) */ return <button type="button" className={`v-p${sh || nt ? ' off' : ''}`} disabled={sh > 0 || nt} onClick={() => setSub('shugyo')} data-msx-shugyo-hp={sh || undefined} data-msx-shugyo-notech={nt || undefined}><div className="e">{msxIc('shugyo', '⚔')}</div>修行{nt ? <small className="hpng">覚えられる<br/>技がない</small> : sh ? <small className="hpng">体力があと<b>{sh}</b><br/>足りない</small> : <small>技を覚える</small>}</button>; })()}
-          <button type="button" className={`v-p${Array.isArray(v.cups) && !v.cups.length ? ' off' : ''}`} disabled={Array.isArray(v.cups) && !v.cups.length} onClick={() => setSub('cup')}><div className="e">{msxIc('cup', '🏆')}</div>大会<small>{Array.isArray(v.cups) && !v.cups.length ? (v.period.key === 'final' && v.period.at >= 3 ? 'HFは このあと' : '今月はなし') : '今月の大会'}</small></button>
+          {(() => { const sh = (v.shugyo && v.shugyo.short) || 0; const nt = !!(v.shugyo && Array.isArray(v.shugyo.techs) && !v.shugyo.techs.length); /* 覚えられる技が無いと修行へ行けない(2026-11-29 社長 r1129) */ return <button type="button" className={`v-p${sh || nt ? ' off' : ''}`} disabled={sh > 0 || nt} onClick={() => setSub('shugyo')} data-msx-shugyo-hp={sh || undefined} data-msx-shugyo-notech={nt || undefined}><div className="e" data-ki="shugyo">{msxIk('shugyo', '⚔')}</div>修行{nt ? <small className="hpng">覚えられる<br/>技がない</small> : sh ? <small className="hpng">体力があと<b>{sh}</b><br/>足りない</small> : <small>技を覚える</small>}</button>; })()}
+          <button type="button" className={`v-p${Array.isArray(v.cups) && !v.cups.length ? ' off' : ''}`} disabled={Array.isArray(v.cups) && !v.cups.length} onClick={() => setSub('cup')}><div className="e" data-ki="cup">{msxIk('cup', '🏆')}</div>大会<small>{Array.isArray(v.cups) && !v.cups.length ? (v.period.key === 'final' && v.period.at >= 3 ? 'HFは このあと' : '今月はなし') : '今月の大会'}</small></button>
         </div>
       </>)}
     </>);
-    foot = <div className="v-ft">{/* 中断は左上の1つ(2026-11-19 r1119-013 ⑥ Q-4-5・M-7。下の帯にも同じ中断があった) */}<button type="button" onClick={() => setSheet('log')}>{msxIc('log', '📖')} 記録</button><button type="button" onClick={() => setSheet('menu')}>{msxIc('menu', '☰')} メニュー</button></div>;
+    foot = <div className="v-ft">{/* 中断は左上の1つ(2026-11-19 r1119-013 ⑥ Q-4-5・M-7。下の帯にも同じ中断があった) */}<button type="button" onClick={() => setSheet('log')} data-ki="log">{msxIk('log', '📖')} 記録</button><button type="button" onClick={() => setSheet('menu')} data-ki="menu">{msxIk('menu', '☰')} メニュー</button></div>;
     if (sub === 'bag') body = <MsxBag run={run} setRun={setRun} v={v} ev={ev} onClose={() => setSub('main')}/>;
     if (sub === 'stats') body = <MsxStats run={run} setRun={setRun} v={v} ev={ev} onClose={() => setSub('main')} onOpenTech={(id) => { setDetailTech(id); setDetail(true); }}/>;
     // 持ち物・能力を開いている間は、左上が「← 戻る」(パネルを閉じる)。下の帯は出さず、中身を下まで使う(2026-11-19 r1119-013 ⑥ M-2・M-3・M-7)。

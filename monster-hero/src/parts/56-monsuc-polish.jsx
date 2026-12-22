@@ -55,17 +55,17 @@ const MSX_POL_MARK = Object.freeze({
 const MsxPolMark = ({ set = 'stat', k }) => (typeof msxKitIcon === 'function' && set !== 'train' && msxKitIcon(k)) || <svg className="msx-mk" viewBox="0 0 48 48" aria-hidden="true" stroke={MSX_POL_INK} strokeWidth={set === 'stat' ? 2.2 : 3.2} strokeLinejoin="round" strokeLinecap="round">{MSX_POL_MARK[set][k]}</svg>;
 // 印を出す。見本の切り替えが切なら、いままでの絵文字のまま
 const msxIc = (k, emoji, set = 'act') => (msxPolOn() ? <MsxPolMark set={set} k={k}/> : emoji);
+// 描き出した素材のときは、印は親の部品の飾り(data-ki)で描く。部品を増やさない
+const msxIk = (k, emoji, set = 'act') => (typeof msxKit === 'function' && msxKit() && MSX_KIT_ICONS.includes(k) ? null : msxIc(k, emoji, set));
 const msxNoEmoji = (t) => (msxPolOn() ? String(t).replace(/^[^\u3040-\u30ff\u4e00-\u9fff]+/, '') : t);
 const MSX_POL_CSS = `
 /* --- 炎: 描いた炎と火の粉(受け取り済みの素材の切り出し)。ふちが光るだけの影は外す --- */
-.msx.pol .msx-peakfx .fl{display:none}
-.msx.pol .msx-peakfx .fl:nth-child(1),.msx.pol .msx-peakfx .fl:nth-child(3),.msx.pol .msx-peakfx .fl:nth-child(5){display:block;border-radius:0;background:url("images/success/fx/peak-flame.webp") 50% 100%/100% 100% no-repeat;filter:none}
+.msx.pol .msx-peakfx .fl{display:block;border-radius:0;background:url("images/success/fx/peak-flame.webp") 50% 100%/100% 100% no-repeat;filter:none}
 .msx.pol .msx-peakfx .fl:nth-child(1){left:-4%;width:50%;height:66%;bottom:1%}
-.msx.pol .msx-peakfx .fl:nth-child(3){left:15%;width:70%;height:100%;bottom:3%}
-.msx.pol .msx-peakfx .fl:nth-child(5){left:54%;width:50%;height:62%;bottom:1%}
+.msx.pol .msx-peakfx .fl:nth-child(2){left:15%;width:70%;height:100%;bottom:3%}
+.msx.pol .msx-peakfx .fl:nth-child(3){left:54%;width:50%;height:62%;bottom:1%}
 .msx.pol .msx-peakfx .base{left:4%;right:4%;height:17%;background:radial-gradient(ellipse at 50% 60%,#ffd65ae6 0,#ff6a1499 38%,#ff3c0000 70%)}
 .msx.pol .msx-peakfx .em{width:9px;height:16px;border-radius:0;box-shadow:none;background:url("images/success/fx/peak-ember.webp") 50%/contain no-repeat}
-.msx.pol .msx-peakfx .em:nth-child(n+5){display:none}
 .msx.pol .msx-peakfx .em:nth-child(1){left:2%}.msx.pol .msx-peakfx .em:nth-child(2){left:13%}.msx.pol .msx-peakfx .em:nth-child(3){left:82%}.msx.pol .msx-peakfx .em:nth-child(4){left:94%}
 .msx.pol .msx-peakon>.msx-kira{filter:drop-shadow(0 0 1px #7a2606)}
 /* --- 場面: 奥はかすみ、手前は締め、真ん中に光が落ちる。モンスターの足もとに芯のある影 --- */
