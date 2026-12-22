@@ -414,9 +414,10 @@ check('図鑑プレビューは本番と同じモーション描画を使う',
 // 既に同じものを持っていて、画面側でも足すと切り欠きぶんを二重に取る。しかも足している画面と
 // 足していない画面があり、画面を移るたびに中身の始まる位置が動いていた。
 // ノッチを避けているかは「アプリの器(body)がそうしているか」で見る。
+// 2026-12-23: body は、取った分を --mh-body-sa-* に残してから余白にする(モンヒロビートの画面が、その分を引いて使う)。残す値と余白が同じ物であることまで見る。
 const indexHtmlForSafeArea = fs.readFileSync(path.join(root, 'monster-hero/index.html'), 'utf8');
 check('Safe Areaを避けている',
-  /body\s*\{[^}]*padding-top:\s*env\(safe-area-inset-top\)[^}]*padding-bottom:\s*env\(safe-area-inset-bottom\)/.test(indexHtmlForSafeArea));
+  /body\s*\{[^}]*--mh-body-sa-top:\s*env\(safe-area-inset-top\)[^}]*--mh-body-sa-bottom:\s*env\(safe-area-inset-bottom\)[^}]*padding-top:\s*var\(--mh-body-sa-top\)[^}]*padding-bottom:\s*var\(--mh-body-sa-bottom\)/.test(indexHtmlForSafeArea));
 check('横はみ出し対策(truncate/min-w-0/break-words)がある',
   detail.includes('truncate') && detail.includes('min-w-0') && detail.includes('break-words'));
 // 全モンスターぶん、詳細で参照する値が取り出せる(画面が落ちないこと)

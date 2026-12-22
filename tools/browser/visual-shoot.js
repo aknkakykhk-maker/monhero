@@ -41,6 +41,7 @@ const has = (name) => argv.includes(name);
 
 let playwright, sharp;
 try { playwright = require('playwright'); } catch (e) { try { playwright = require(path.join(ROOT, 'tools', 'node_modules', 'playwright')); } catch (e2) { console.log('SKIP: playwright が無い'); process.exit(0); } }
+const { setSafeArea } = require('./stable-shot');
 try { sharp = require(path.join(ROOT, 'tools', 'node_modules', 'sharp')); } catch (e) { sharp = null; }
 
 if (has('--list')) {
@@ -99,11 +100,10 @@ async function shootSize(size, server) {
   const rand = () => { seed = (seed * 1103515245 + 12345) >>> 0; return seed / 2 ** 32; };
   const s = await openSession({ playwright, pageUrl: `http://localhost:${PORT}/monster-hero/index.html`, port: PORT, out: botOut, rand, persona: `visual-${size.tag}`, report, viewport: { width: size.w, height: size.h } });
   // SHOT_NOTCH=1 … iPhone の切り欠きの余白を入れて撮る(2026-11-22 窓口の決まり: 縦 上47・下34 / 横 左右47・下21)。
-  //   画面の余白は var(--mh-safe-*) から入る(index.html の --mh-sa-*)。env() を直に書いた部品には効かない
+  //   本物の env(safe-area-inset-*) を差し替えて入れる(2026-12-23)。検査用の変数 --mh-safe-* だけだと、実機で画面全体を下げている body の余白が動かず、実機と違う姿を測っていた
   if (process.env.SHOT_NOTCH === '1') {
-    await s.page.addInitScript((land) => { document.addEventListener('DOMContentLoaded', () => { const r = document.documentElement.style;
-      const v = land ? { top: '0px', bottom: '21px', left: '47px', right: '47px' } : { top: '47px', bottom: '34px', left: '0px', right: '0px' };
-      Object.entries(v).forEach(([k, x]) => r.setProperty(`--mh-safe-${k}`, x)); }); }, size.w > size.h);
+    const land = size.w > size.h;
+    if (!(await setSafeArea(s.page.context(), s.page, land ? { top: 0, bottom: 21, left: 47, right: 47 } : { top: 47, bottom: 34, left: 0, right: 0 }))) throw new Error('このブラウザは切り欠きをまねられません');
   }
   // SHOT_RANK_ROWS=<数> … モンヒロビートの全国ランキング(この曲)に、にせの行をその数だけ返す(行の見え方を撮るため・2026-12-06)。
   //   名前はボットの名前の番号違いだけ。本物のランキングへは行かない(page.route が手元で返す)
