@@ -34,14 +34,15 @@ check('段階は 青→黄→ピンク→紫→赤→金 の6段階',
 check('1段階は5凸で完成する', BREAKTHROUGH_STARS_PER_TIER === 5);
 check('通常の限界突破は30回まで', BREAKTHROUGH_MAX_COUNT === 30, String(BREAKTHROUGH_MAX_COUNT));
 check('最終限界突破は35回目', FINAL_BREAKTHROUGH_COUNT === 35, String(FINAL_BREAKTHROUGH_COUNT));
-check('虹★画像の参照先が専用PNG', RAINBOW_STAR_IMAGE === 'images/ui/breakthrough-rainbow-star.webp');
+check('虹★画像の参照先が専用の絵', RAINBOW_STAR_IMAGE === 'images/ui/breakthrough-rainbow-star.webp');
 const rainbowStarPath = path.join(REPO_ROOT, 'monster-hero', RAINBOW_STAR_IMAGE);
 const rainbowStarPng = fs.existsSync(rainbowStarPath) ? fs.readFileSync(rainbowStarPath) : Buffer.alloc(0);
 check('虹★画像が配信先に実在する', rainbowStarPng.length > 24, rainbowStarPath);
-check('虹★画像が有効なPNGで縦横を持つ',
-  rainbowStarPng.subarray(0, 8).equals(Buffer.from([137,80,78,71,13,10,26,10]))
-  && rainbowStarPng.readUInt32BE(16) > 0 && rainbowStarPng.readUInt32BE(20) > 0,
-  rainbowStarPng.length > 24 ? `${rainbowStarPng.readUInt32BE(16)}x${rainbowStarPng.readUInt32BE(20)}` : '読込不可');
+const rainbowStarSize = rainbowStarPng.length > 24 ? require('../image/load-any').sizeOfArt(rainbowStarPath) : { w: 0, h: 0 };
+check('虹★画像が有効なwebpで縦横を持つ',
+  rainbowStarPng.toString('latin1', 0, 4) === 'RIFF' && rainbowStarPng.toString('latin1', 8, 12) === 'WEBP'
+  && rainbowStarPng.readUInt32LE(4) + 8 === rainbowStarPng.length && rainbowStarSize.w > 0 && rainbowStarSize.h > 0,
+  `${rainbowStarSize.w}x${rainbowStarSize.h}`);
 // 黄色と金が見分けにくくならないこと
 const yellow = BREAKTHROUGH_STAR_TIERS.find(t => t.key === 'yellow');
 const gold = BREAKTHROUGH_STAR_TIERS.find(t => t.key === 'gold');
