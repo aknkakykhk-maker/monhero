@@ -85,6 +85,9 @@ function coreFiles() {
   for (const m of index.matchAll(/(?:src|href)="([a-z0-9][a-z0-9_\/.-]*\.(?:js|css))\?v=([0-9A-Za-z._-]+)"/gi)) add(m[1], m[2]);
   const build = (index.match(/var GAME_BUILD = '([^']+)';/) || [])[1];
   add('game-system.compiled.js', build);
+  // SINGULARITY の視点(選んだ時にだけ読む)。index.html には出てこないので、ここで足す。版は読む側(song-files/build.js の mhSingularityVersion)と同じ、中身のハッシュ
+  const view = path.join(GAME_DIR, 'data', 'rhythm-singularity.js');
+  if (fs.existsSync(view)) add('data/rhythm-singularity.js', crypto.createHash('sha256').update(fs.readFileSync(view)).digest('hex').slice(0, 12));
   // 本体の切れ端(GAME_CHUNKS・tools/game-chunks.js)。[ファイル, 版, 大きさ](2026-12-11 r1211-031)
   const chunks = index.match(/^var GAME_CHUNKS = (.*);$/m);
   if (chunks) { try { for (const [rel, v] of JSON.parse(chunks[1])) add(rel, v); } catch (e) { /* 読めなければ載せない(SW は素通し) */ } }

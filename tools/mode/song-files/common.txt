@@ -25,7 +25,12 @@ const RHYTHM_DIFFICULTIES = Object.freeze([
 //   ただし公開の印(RELEASE_FLAGS.rhythmHell)が偽のあいだは、ランキングへ送らない(rhythmRankingDifficultyKey が null を返す)
 const RHYTHM_EXTRA_DIFFICULTIES = Object.freeze([
   Object.freeze({ id:'HELL', maxScore:1050000 }),
+  // SINGULARITY(2026-12-22・社長「専用難易度ならもっとむずくしたいから視点変更激しくしたいね」)。HELL と同じ譜面を、道が大きく動く専用の視点で遊ぶ段。
+  // 判定・刻み・相棒は HELL のまま(rhythmChartDifficultyId)。自己ベストとランキングは HELL と別に残る。公開の印は RELEASE_FLAGS.rhythmSingularity
+  Object.freeze({ id:'SINGULARITY', maxScore:1050000 }),
 ]);
+// その難易度が、どの難易度の譜面と決まり(判定・刻み・相棒)を使うか。SINGULARITY は HELL の譜面をそのまま使う
+const rhythmChartDifficultyId = id => id==='SINGULARITY'?'HELL':id;
 // 曲えらび・演奏・自己ベストで扱う難易度の全部(5難易度 + HELL)
 const RHYTHM_PLAY_DIFFICULTIES = Object.freeze([...RHYTHM_DIFFICULTIES, ...RHYTHM_EXTRA_DIFFICULTIES]);
 // その曲が持っている難易度(5難易度は全曲・HELL などは譜面がある曲だけ)
@@ -1257,12 +1262,14 @@ const RHYTHM_VIEW_ROTATION=(()=>{
   };
   const point=(clientX,clientY)=>{
     const p=framePoint(clientX,clientY);
+    if(laneCamera?.toStage)return laneCamera.toStage(p); // SINGULARITY: 道に掛けた行列の逆で戻す(見えている所を押せば合う)
     if(laneCamera)p.y-=laneCamera.offsetY(p.x);
     return p;
   };
   // 器の中の点 → 画面上の点(こちらから合成のタップを撃つときに使う)
   const unpoint=(x,y)=>{
-    const px=Number(x),py=Number(y)+(laneCamera?laneCamera.offsetY(px):0);
+    const at=laneCamera?.toScreen?laneCamera.toScreen(Number(x),Number(y)):null;
+    const px=at?at.x:Number(x),py=at?at.y:Number(y)+(laneCamera?laneCamera.offsetY(px):0);
     if(angle===90)return{clientX:vw()-py,clientY:px};
     if(angle===270)return{clientX:py,clientY:vh()-px};
     return{clientX:px,clientY:py};
@@ -1279,6 +1286,8 @@ const RHYTHM_VIEW_ROTATION=(()=>{
   // 要素を「器の中の座標」で測る。測る側はこれだけを使えばよい
   const rectOf=el=>{
     if(!el||typeof el.getBoundingClientRect!=='function')return null;
+    // SINGULARITY は道を箱ごと動かしている。箱の中の物(判定線など)は、動く前の場所で測る(判定の高さ・道の幅が、傾きで変わらないように)
+    const still=el.closest?.('[data-eclipse-rig]')?._still;if(still)return still(()=>rect(el.getBoundingClientRect()));
     return rect(el.getBoundingClientRect());
   };
   // 指の当たりの半径も90度ぶん入れ替わる
@@ -2530,7 +2539,7 @@ const RHYTHM_SLIDE_TRACKING_BY_DIFFICULTY = Object.freeze({
 // ノーツ1つ1つへ焼き込む(makeRuntimeNotes)。関数の引数を増やさずに済み、
 // 譜面データそのものは触らないので保存データにもランキングにも影響しない。
 const rhythmSlideTrackingFor = difficultyId =>
-  RHYTHM_SLIDE_TRACKING_BY_DIFFICULTY[String(difficultyId||'').toUpperCase()]
+  RHYTHM_SLIDE_TRACKING_BY_DIFFICULTY[rhythmChartDifficultyId(String(difficultyId||'').toUpperCase())]
   || RHYTHM_SLIDE_TRACKING_BY_DIFFICULTY.MASTER;
 // HOLD・SLIDEの終わり(離す・終点フリック)の判定も、単発のタップと同じ表を使う。
 // 数字を別に持つと、タップだけ緩めて終端が置き去りになる。判定表のいちばん外側から作る。
@@ -2797,7 +2806,7 @@ const RHYTHM_SLIDE_CHECKPOINT_SCALE_MAX=1.35;
 // 別にあるので、重ねると同じ1回のしくじりを二重に取ることになる。
 const RHYTHM_SLIDE_CHECKPOINT_TAIL_GUARD_MS=30;
 const rhythmSlideCheckpointIntervalMs=(difficultyId,level)=>{
-  const id=String(difficultyId||'').toUpperCase();
+  const id=rhythmChartDifficultyId(String(difficultyId||'').toUpperCase());
   const base=RHYTHM_SLIDE_CHECKPOINT_BASE_MS[id]||RHYTHM_SLIDE_CHECKPOINT_BASE_MS.MASTER;
   const reference=RHYTHM_SLIDE_CHECKPOINT_REFERENCE_LEVEL[id]||RHYTHM_SLIDE_CHECKPOINT_REFERENCE_LEVEL.MASTER;
   const actual=Number(level);
@@ -2869,7 +2878,7 @@ const rhythmComboTickTimes=(note,grid,difficultyId)=>{
   const from=start+RHYTHM_COMBO_TICK_EDGE_MS,to=end-RHYTHM_COMBO_TICK_EDGE_MS;
   if(to<from)return [];
   const beat=grid&&Number(grid.beatMs)>50&&Number.isFinite(Number(grid.zeroMs))?Number(grid.beatMs):0;
-  let step=beat?beat/(RHYTHM_COMBO_TICK_DIVISION[String(difficultyId||'').toUpperCase()]||2):RHYTHM_COMBO_TICK_FALLBACK_MS;
+  let step=beat?beat/(RHYTHM_COMBO_TICK_DIVISION[rhythmChartDifficultyId(String(difficultyId||'').toUpperCase())]||2):RHYTHM_COMBO_TICK_FALLBACK_MS;
   while(step<RHYTHM_COMBO_TICK_MIN_STEP_MS)step*=2;
   // 折れ点を先に置き(近すぎる折れ点どうしは先のほうだけ)、拍の刻みは折れ点・ほかの刻みから離れているときだけ足す
   const kept=[];
@@ -9163,8 +9172,9 @@ const RHYTHM_CHART_JUDGE_LEVELS=Object.freeze({
   atsu_cup_theme_debug_short:Object.freeze({HARD:9}),
 });
 const rhythmChartJudgeLevel=(songId,difficultyId,chart)=>{
-  const row=RHYTHM_CHART_JUDGE_LEVELS[songId],v=row?row[String(difficultyId||'').toUpperCase()]:undefined;
-  return Number.isFinite(v)?v:(Number(chart&&chart.level)||0);
+  const row=RHYTHM_CHART_JUDGE_LEVELS[songId],id=rhythmChartDifficultyId(String(difficultyId||'').toUpperCase()),v=row?row[id]:undefined;
+  // SINGULARITY の表示の Lv. は HELL より高いが、判定は HELL の Lv. で決める(同じ譜面なので、同じ判定にする)
+  return Number.isFinite(v)?v:(Number(chart&&(chart.judgeLevel||chart.level))||0);
 };
 // ===== リザルトの左に大きく出すマスモン(2026-09-26) =====
 // 最初は「その曲で能力がいちばん多く出た子」にしたが、モンスターノーツは1体につき1曲1回しか出ないので
@@ -9241,10 +9251,10 @@ const rhythmChartWithLevel=(songId,difficultyId,chart,afterSwitch)=>{
   // 切り替え後の譜面には、そちら用の表を先に見る（書いていない曲は今までの表のまま）。
   const levels=(afterSwitch&&RHYTHM_CHART_LEVELS_AFTER_SWITCH[songId])||RHYTHM_CHART_LEVELS[songId];
   const level=levels?levels[difficultyId]:undefined;
-  if(!(Number.isFinite(level)&&level!==chart.level))return chart;
-  const lazy=mhChartLazyOf(chart);
-  return lazy?mhChartWith(chart,{level},lazy):Object.freeze({...chart,level});
+  return Number.isFinite(level)&&level!==chart.level?rhythmChartWithFields(chart,{level}):chart;
 };
+// 譜面の中身(ノーツ)はそのまま、Lv. などの項目だけを替えた物(組み立てを待つ譜面は、待つまま)
+const rhythmChartWithFields=(chart,fields)=>{const lazy=mhChartLazyOf(chart);return lazy?mhChartWith(chart,fields,lazy):Object.freeze({...chart,...fields});};
 
 // ============================================================================
 // イベントの終わりと同時に、譜面を最新のものへ入れ替える（2026-09-13）
@@ -11134,6 +11144,24 @@ const rhythmHellPreviewOn=()=>{try{return typeof localStorage!=='undefined'&&loc
 const rhythmHellReleased=()=>{try{return typeof RELEASE_FLAGS!=='undefined'&&RELEASE_FLAGS.rhythmHell===true;}catch(e){return false;}};
 // HELL を遊べるか(本番の印か、デバッグの「印が真だったら」)
 const rhythmHellOpen=()=>rhythmHellReleased()||rhythmHellPreviewOn();
+// ===== SINGULARITY(2026-12-22) =====
+// 譜面は作らず、HELL の譜面をそのまま渡す。違うのは表示の Lv. と、演奏の画面の視点(data/rhythm-singularity.js)だけ。
+// デバッグの「公開の印が真だったら」(新しいキー・mh_rhythm_singularity_preview_v1 が '1')。本番の印は変えない
+const RHYTHM_SINGULARITY_PREVIEW_KEY='mh_rhythm_singularity_preview_v1';
+const rhythmSingularityPreviewOn=()=>{try{return typeof localStorage!=='undefined'&&localStorage.getItem(RHYTHM_SINGULARITY_PREVIEW_KEY)==='1';}catch(e){return false;}};
+const rhythmSingularityReleased=()=>{try{return rhythmHellReleased()&&RELEASE_FLAGS.rhythmSingularity===true;}catch(e){return false;}};
+const rhythmSingularityOpen=()=>rhythmHellOpen()&&(rhythmSingularityReleased()||rhythmSingularityPreviewOn());
+// 難易度ごとの公開の印(5難易度はいつも真)
+const rhythmDifficultyReleased=id=>id==='HELL'?rhythmHellReleased():id==='SINGULARITY'?rhythmSingularityReleased():true;
+const rhythmDifficultyOpen=id=>id==='HELL'?rhythmHellOpen():id==='SINGULARITY'?rhythmSingularityOpen():true;
+// 曲ごとの、道の動きで見失いやすいノーツの割合(%)。ここに無い曲(空中のノーツが無い曲)には SINGULARITY は出ない。
+// 中身は組み立ての時に data/rhythm-singularity.js から入る(tools/mode/song-files/build.js)
+const RHYTHM_SINGULARITY_SWAY=Object.freeze({/*singularity-sway*/});
+// 表示の Lv. = HELL の Lv. に、見失いやすい割合だけ足した数(+5〜+21 くらい)。HELL の Lv. を付け直すと、こちらも一緒に動く
+const rhythmSingularityLevel=(hell,sway)=>Math.max(hell+1,Math.round(hell*(1+.35*sway/100)));
+// 視点の入れ物。SINGULARITY を選んだ時・始める時に、data/rhythm-singularity.js を読むと入る(読む側は song-files/loader.js の mhSingularityView)
+const mhSingularity={made:null};
+const mhRegisterSingularity=view=>{mhSingularity.made=Object.freeze(view);};
 const rhythmWithHellChart=(songId,difficulties)=>{
   const hell=RHYTHM_HELL_CHARTS[songId];
   if(!hell||Object.prototype.hasOwnProperty.call(difficulties,'HELL'))return difficulties;
@@ -11141,6 +11169,12 @@ const rhythmWithHellChart=(songId,difficulties)=>{
   Object.defineProperty(difficulties,'HELL',{enumerable:false,get(){
     if(!rhythmHellOpen())return undefined;
     return made||(made=rhythmChartWithLevel(songId,'HELL',rhythmChartOnRoad(hell)));
+  }});
+  const sway=RHYTHM_SINGULARITY_SWAY[songId];let above=null;
+  if(Number.isFinite(sway))Object.defineProperty(difficulties,'SINGULARITY',{enumerable:false,get(){
+    if(!rhythmSingularityOpen())return undefined;
+    const base=difficulties.HELL;
+    return above||(above=rhythmChartWithFields(base,{level:rhythmSingularityLevel(base.level,sway),judgeLevel:base.level}));
   }});
   return difficulties;
 };
@@ -12842,9 +12876,10 @@ const RHYTHM_SELECTABLE_DIFFICULTY_IDS=Object.freeze([...RHYTHM_DEMO_DIFFICULTY_
 // それまでの移り変わり: 2026-09-05 に1段ずつ(HARD→EXPERT、EXPERT→MASTER)で始め、2026-10-09 に新曲だけ HARD で2つとも開くようにした(#2438)。
 // 判定に使うのは既にある自己ベスト(mh_rhythm_best_v1)の clear だけで、新しい保存キーは足さない。
 // HELL はその曲の MASTER を1回クリアすると開く(2026-10-10・社長の決定)
-const RHYTHM_DIFFICULTY_UNLOCK_BY=Object.freeze({EXPERT:'HARD', MASTER:'HARD', HELL:'MASTER'});
+// SINGULARITY も同じ(2026-12-22・社長の決定「その曲の MASTER クリア」)
+const RHYTHM_DIFFICULTY_UNLOCK_BY=Object.freeze({EXPERT:'HARD', MASTER:'HARD', HELL:'MASTER', SINGULARITY:'MASTER'});
 // 1段ずつのころの条件。これで開いていた難易度(EXPERT のクリアで開いた MASTER)は、いまも開いたままにする(閉じ直さない)
-const RHYTHM_DIFFICULTY_STEP_UNLOCK_BY=Object.freeze({EXPERT:'HARD', MASTER:'EXPERT', HELL:'MASTER'});
+const RHYTHM_DIFFICULTY_STEP_UNLOCK_BY=Object.freeze({EXPERT:'HARD', MASTER:'EXPERT', HELL:'MASTER', SINGULARITY:'MASTER'});
 // 解放に必要な難易度id(いらない難易度はnull)。どの曲でも同じ(songId は前の呼び方のなごり。受け取って使わない)
 const rhythmDifficultyUnlockRequirement=(difficultyId,songId='')=>RHYTHM_DIFFICULTY_UNLOCK_BY[difficultyId]||null;
 // 記録の形が壊れていても「解放されていない」に倒す(勝手に開けない)。
@@ -12928,7 +12963,8 @@ const RHYTHM_RANKING_SEPARATOR='-';
 // この区切り文字で3つに割ればsongIdを壊さず難易度idまで取り出せる
 // ランキング・合算・週間・相棒・イベントの上乗せ・ミッション・称号で数える難易度(2026-10-12 社長の決定で HELL も入れる)。
 // HELL は公開の印(RELEASE_FLAGS.rhythmHell)が真のときだけ(デバッグの「印が真だったら」では入れない=送らない)
-const rhythmScoredDifficultyIds=()=>(typeof rhythmHellReleased==='function'&&rhythmHellReleased())?[...RHYTHM_DEMO_DIFFICULTY_IDS,...RHYTHM_EXTRA_DIFFICULTIES.map(d=>d.id)]:RHYTHM_DEMO_DIFFICULTY_IDS;
+// SINGULARITY も同じ決まり(印は RELEASE_FLAGS.rhythmSingularity)
+const rhythmScoredDifficultyIds=()=>[...RHYTHM_DEMO_DIFFICULTY_IDS,...RHYTHM_EXTRA_DIFFICULTIES.map(d=>d.id).filter(id=>typeof rhythmDifficultyReleased==='function'&&rhythmDifficultyReleased(id))];
 const rhythmScoredDifficulty=difficultyId=>rhythmScoredDifficultyIds().includes(difficultyId);
 // ===== ランキングの物差しの版(2026-10-17・刻みの数え方。docs/playbot/reports/2026-10-17/combo-tick-v2/PLAN.md) =====
 // 刻みの数え方の記録は、同じ rankings 表へ Rhythm-<songId>-<難易度id>-2(4つ区切り)で入れる。
@@ -12973,7 +13009,7 @@ const rhythmMarkChargeNotes=(notes,fx)=>{
     return {from,to,n,finaleMs:last};
   });
 };
-const rhythmChartSpecialFx=(songId,difficultyId)=>RHYTHM_CHART_SPECIAL_FX[`${songId}|${difficultyId}`]||null;
+const rhythmChartSpecialFx=(songId,difficultyId)=>RHYTHM_CHART_SPECIAL_FX[`${songId}|${rhythmChartDifficultyId(difficultyId)}`]||null;
 const rhythmChartResetTag=(songId,difficultyId)=>RHYTHM_CHART_RESETS[`${songId}|${difficultyId}`]||null;
 const rhythmRankingDifficultyKey=(songId,difficultyId,version=rhythmRankingViewVersion())=>{
   if(!songId||!rhythmScoredDifficulty(difficultyId))return null;
@@ -12995,9 +13031,9 @@ const parseRhythmRankingDifficultyKey=(key)=>{
 // 「難易度合算」ランキングを取りに行くときに展開する、実在するキーの一覧。
 // 体験版で遊べる難易度(RHYTHM_DEMO_DIFFICULTY_IDS)だけを対象にする。
 // 将来EXPERT/MASTERを体験版へ追加したときは、そちらの定数を増やすだけで自動的に対象へ入る
-// HELL は、公開後に HELL の譜面がある曲だけ(RHYTHM_HELL_CHARTS)
+// HELL は、公開後に HELL の譜面がある曲だけ(RHYTHM_HELL_CHARTS)。SINGULARITY は、専用の視点がある曲だけ(RHYTHM_SINGULARITY_SWAY)
 const rhythmRankingCombinedMembers=(songId)=>rhythmScoredDifficultyIds()
-  .filter(difficultyId=>RHYTHM_DIFFICULTIES.some(d=>d.id===difficultyId)||(typeof RHYTHM_HELL_CHARTS!=='undefined'&&!!RHYTHM_HELL_CHARTS[songId]))
+  .filter(difficultyId=>RHYTHM_DIFFICULTIES.some(d=>d.id===difficultyId)||(difficultyId==='SINGULARITY'?typeof RHYTHM_SINGULARITY_SWAY!=='undefined'&&Number.isFinite(RHYTHM_SINGULARITY_SWAY[songId]):typeof RHYTHM_HELL_CHARTS!=='undefined'&&!!RHYTHM_HELL_CHARTS[songId]))
   .flatMap(difficultyId=>rhythmRankingKeysWithV2(rhythmRankingDifficultyKey(songId,difficultyId)))
   .filter(Boolean);
 // 曲ごとの順位を読むときは、10/17 15:03〜(#3156・#3157 の版)に4つ区切り(…-2)で届いた記録も一緒に読む(1つにつなげるため)
@@ -13777,7 +13813,7 @@ const rhythmEnsureHitEffects=area=>{
   if(!layer){
     layer=document.createElement('div');
     layer.dataset.rhythmHitLayer='';
-    area.appendChild(layer);
+    (area.querySelector(':scope > [data-eclipse-rig="front"]')||area).appendChild(layer); // SINGULARITY は、道と一緒に動く箱の中へ
   }
   layer.innerHTML='';
   // フリックの炎の絵(3色)。演奏の前に1回だけ作って、器の CSS 変数へ渡す(演奏の途中で作らない)
@@ -14877,6 +14913,9 @@ const rhythmEclipseProjection=()=>{
     const x=v.shiftX,y=v.shiftY+slope*panX,d=v.depth;
     return 'matrix3d('+[1,slope,0,0,x*r,1+y*r,0,d*r,0,0,1,0,x*q,y*q-slope*width*.5,0,1+d*q].join(',')+')';
   };
+  // matrix と同じ投影を、数字のまま渡す(SINGULARITY が道ごと動かす行列と掛け合わせる)。並びは [2列目x,2列目y,2列目w,4列目x,4列目y,4列目w]
+  const box=[0,0,0,0,0,0],cells=air=>{const top=air?sky0:0,bottom=air?skyFront:front,span=Math.max(1e-6,bottom-top),q=bottom/span,r=-1/span;
+    box[0]=v.shiftX*r;box[1]=1+v.shiftY*r;box[2]=v.depth*r;box[3]=v.shiftX*q;box[4]=v.shiftY*q;box[5]=1+v.depth*q;return box;};
   // 画面外まで伸びる帯で分母が0になるのを防ぐ。GPUの頂点も同じ範囲。
   const distance=y=>Math.max(-2.3,Math.min(1.08,1-y*v.invFront));
   const head=(point,groundY)=>{
@@ -14914,7 +14953,7 @@ const rhythmEclipseProjection=()=>{
     const k=1/(1+v.depth*q),px=(x+v.shiftX*q)*k,py=(y+v.shiftY*q)*k;
     if(first)ctx.moveTo(px,py);else ctx.lineTo(px,py);
   };
-  return Object.assign(v,{update,matrix,distance,row,geometry,panels,vertex});
+  return Object.assign(v,{update,matrix,cells,distance,row,geometry,panels,vertex});
 };
 
 const rhythmEclipseCamera=(notes,{tilt=true,view=false}={})=>{
@@ -15730,7 +15769,7 @@ const rhythmCreateGL2D=(canvas,groupUploads=false)=>{
     const a=Math.max(0,Math.min(1,aa));if(a!==sentAlpha){gl.uniform1f(loc.uAlpha,a);sentAlpha=a;}
     if(mode!==sentMode){gl.uniform1i(loc.uMode,mode);sentMode=mode;}
     // source-atop … いま描いてある所(ノーツ)の上にだけ重ねる(色は濃さを掛けた形なので 結果=重ねる色×下の濃さ+下×(1-重ねる濃さ)。濃さは下のまま)。r1119-165 の空中の面と線の重ね直しで使う
-    if(cc!==sentComp){if(cc==='lighter')gl.blendFuncSeparate(gl.ONE,gl.ONE,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);else if(cc==='source-atop')gl.blendFunc(gl.DST_ALPHA,gl.ONE_MINUS_SRC_ALPHA);else gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);sentComp=cc;}
+    if(cc!==sentComp){if(cc==='lighter')gl.blendFuncSeparate(gl.ONE,gl.ONE,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);else if(cc==='source-atop')gl.blendFunc(gl.DST_ALPHA,gl.ONE_MINUS_SRC_ALPHA);else if(cc==='destination-out')gl.blendFunc(gl.ZERO,gl.ONE_MINUS_SRC_ALPHA);else gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);sentComp=cc;}
     if(mode===0){
       const c=parseColor(paint);
       if(!sentColor||c[0]!==sentColor[0]||c[1]!==sentColor[1]||c[2]!==sentColor[2]||c[3]!==sentColor[3]){
@@ -15959,8 +15998,8 @@ const rhythmCreateGL2D=(canvas,groupUploads=false)=>{
     get lineWidth(){return lineWidth;},set lineWidth(v){const x=Number(v);if(x>0)lineWidth=x;},
     get lineJoin(){return lineJoin;},set lineJoin(v){lineJoin=v;},
     get lineCap(){return lineCap;},set lineCap(v){lineCap=v;},
-    // 重ね方。'lighter'(足し算)だけ受け付け、それ以外はふつうの重ね方(source-over)にする
-    get globalCompositeOperation(){return comp;},set globalCompositeOperation(v){comp=v==='lighter'||v==='source-atop'?v:'source-over';},
+    // 重ね方。'lighter'(足し算)・'source-atop'・'destination-out'(消す)だけ受け付け、それ以外はふつうの重ね方(source-over)にする
+    get globalCompositeOperation(){return comp;},set globalCompositeOperation(v){comp=v==='lighter'||v==='source-atop'||v==='destination-out'?v:'source-over';},
     imageSmoothingEnabled:true,imageSmoothingQuality:'low',
     // m は変更のたびに丸ごと置き換える。待っている描画と退避先は同じ行列を参照できる。
     save(){stack.push([m,alpha,fillStyle,strokeStyle,lineWidth,lineJoin,lineCap,comp]);},
@@ -19084,6 +19123,18 @@ const rhythmBuildCanvasRenderer=()=>{
     // 地上の虹色・金の柱と並べても負けないよう、同じ弾けを2回重ねて明るくする(光は足し算で重なる)
     const before=ctx.globalAlpha;drawOneHit(o,p,Y,elapsed);drawOneHit(o,p,Y,elapsed);ctx.globalAlpha=before;
   };
+  // 板の端を消す帯(setEdgeFade)。大きさが変わった時だけ作り直す
+  let edgeFade=false,edgeKey='',edgeBands=null;
+  const paintEdges=()=>{
+    const key=cssW+'x'+cssH;
+    if(key!==edgeKey||!edgeBands){
+      edgeKey=key;const w=cssW*.045,h=cssH*.12,fade=(x0,y0,x1,y1)=>{const g=ctx.createLinearGradient(x0,y0,x1,y1);g.addColorStop(0,'rgba(0,0,0,1)');g.addColorStop(1,'rgba(0,0,0,0)');return g;};
+      edgeBands=[[fade(0,0,w,0),0,0,w,cssH],[fade(cssW,0,cssW-w,0),cssW-w,0,w,cssH],[fade(0,cssH,0,cssH-h),0,cssH-h,cssW,h]];
+    }
+    ctx.setTransform(dpr,0,0,dpr,0,0);ctx.globalAlpha=1;ctx.globalCompositeOperation='destination-out';
+    for(const [paint,x,y,w,h] of edgeBands){ctx.fillStyle=paint;ctx.fillRect(x,y,w,h);}
+    ctx.globalCompositeOperation='source-over';if(typeof ctx.flushPending==='function')ctx.flushPending();
+  };
   return {
     // options.webgl … 検証用。WebGL の描き込み先(rhythmCreateGL2D)で描く。作れなければ今までどおり 2D で描く
     // options.gpuBand … スライドの帯を GPU に置いて描く(WebGL のときだけ。作れなければ今までどおり CPU で刻む)
@@ -19723,8 +19774,11 @@ const rhythmBuildCanvasRenderer=()=>{
       // WebGL で待っている描画(まとめて頼む分)を、フレームの終わりに描き切る。にじむ光はそのあとに重ねる
       if(typeof ctx.flushPending==='function')ctx.flushPending();
       if(typeof ctx.bloomFinish==='function')ctx.bloomFinish();
+      if(edgeFade)paintEdges();
       if(typeof ctx.gpuFrameEnd==='function')ctx.gpuFrameEnd();
     },
+    // SINGULARITY: ノーツの板ごと動かすので、板の端で光が直線に切れて見える。左右4.5%と下12%だけを、なめらかに消す(CSS の mask は、画面ぶんの重ね直しが毎コマ要る)
+    setEdgeFade(on){edgeFade=!!on;},
     clear(){faces.length=0;pendingClear=false;if(ctx&&cssW&&cssH){ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,cssW,cssH);blank=true;}},
   };
 };

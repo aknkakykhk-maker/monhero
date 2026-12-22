@@ -1333,8 +1333,48 @@ const RHYTHM_DIFFICULTY_TONE=Object.freeze({
   MASTER:Object.freeze({solid:'bg-fuchsia-700',badge:'from-fuchsia-500 to-fuchsia-700',dot:'bg-fuchsia-400', on:'border-fuchsia-300 bg-fuchsia-700 text-white', off:'border-fuchsia-400/40 text-fuchsia-200', text:'text-fuchsia-300'}),
   // 6段目 HELL。バトルの難易度「Hell」と同じ色(地 #7f1d1d=red-900・字 #f87171=red-400)
   HELL:  Object.freeze({solid:'bg-red-900',badge:'from-red-800 to-red-950',dot:'bg-red-400',       on:'border-red-300 bg-red-900 text-red-100',       off:'border-red-500/70 bg-red-950/80 text-red-400',         text:'text-red-400'}),
+  // 7段目 SINGULARITY(2026-12-22)。黒い穴のまわりが白〜金に光る札。横いっぱいの1段は RhythmSingularityPlate が描く
+  SINGULARITY:Object.freeze({solid:'bg-slate-950',badge:'from-slate-800 to-black',dot:'bg-amber-100',on:'border-amber-200 bg-slate-950 text-white',off:'border-slate-200/70 bg-black/80 text-slate-100',text:'text-amber-100'}),
 });
 const rhythmDifficultyTone=id=>RHYTHM_DIFFICULTY_TONE[id]||RHYTHM_DIFFICULTY_TONE.EASY;
+// SINGULARITY の札(2026-12-22 社長「この形でよい」)。6枚の下に、横いっぱいの1段(曲えらび・鑑賞・部屋の3か所で同じ物)。
+// 見た目は薄い板(縦36px・小さい縦と横32px・低い横24px)のまま、押す範囲だけ44pxに広げる(::after。板の形で切り抜くのは ::before だけにする)
+const RHYTHM_SINGULARITY_PLATE_CSS=(()=>{
+  const P='.mh-sg-plate'.repeat(6),ring=(hole,rim,gold,violet,far)=>`radial-gradient(ellipse 47% 150% at 50% 50%,${hole} 0 61%,${rim} 66%,${gold} 71%,${violet} 83%,${far})`;
+  const cut='polygon(9px 0,calc(100% - 9px) 0,100% 9px,100% calc(100% - 9px),calc(100% - 9px) 100%,9px 100%,0 calc(100% - 9px),0 9px)';
+  return `${P}{--sg-h:36px;position:relative;display:flex!important;flex:1 0 100%!important;grid-column:1/-1!important;flex-direction:row!important;align-items:center!important;justify-content:center!important;gap:12px!important;height:var(--sg-h)!important;min-height:0!important;margin:0!important;padding:0 8px!important;border:0!important;background:none!important;box-shadow:none!important;color:#fff!important;isolation:isolate;overflow:visible!important;font-weight:900;line-height:1}
+@media (max-width:359px){${P}{--sg-h:32px}}${P}[data-sg-size=wide]{--sg-h:32px}${P}[data-sg-size=low]{--sg-h:24px}
+${P}::before{content:"";position:absolute;inset:0;z-index:-1;opacity:1!important;border:0!important;border-radius:0!important;transform:none!important;filter:none!important;mask:none!important;-webkit-mask:none!important;clip-path:${cut}!important;background:${ring('#04020c','#fff3d2','#d8b35c','#4a3780','#120c26')}!important;box-shadow:inset 0 0 0 1px #7c69b0,inset 0 -3px 0 #d8b35c!important}
+${P}[aria-pressed=true]::before{inset:-2px 0!important;background:${ring('#000','#fffdf4','#ffd98a','#9a78e6','#2a1a5c')}!important;box-shadow:inset 0 0 0 2px #fde047,inset 0 -3px 0 #ffcf5a!important}
+${P}::after{content:"";display:block!important;position:absolute!important;inset:calc((var(--sg-h) - 44px)/2) 0!important;z-index:1;width:auto!important;height:auto!important;border:0!important;background:none!important;box-shadow:none!important;transform:none!important;animation:none!important;opacity:1!important}
+${P}:active:not(:disabled)::before{transform:translateY(1px)!important}${P}:disabled::before{filter:saturate(.1) brightness(.62)!important}
+${P}>:is(b,span){color:#fff!important;transform:none!important;text-shadow:0 0 7px #ffdf9acc,0 1px 2px #000!important;white-space:nowrap}${P}:disabled>:is(b,span){color:#b9b3c9!important;text-shadow:0 1px 2px #000!important}
+${P}>b{font-size:20px!important;line-height:1!important}${P}>span{font-size:13px!important;line-height:1!important;letter-spacing:.24em!important;margin-right:-.24em}${P}>[data-sg-lock]{font-size:11px!important;letter-spacing:0!important;margin:0}
+${P}[data-sg-size=low]>b{font-size:16px!important}${P}[data-sg-size=low]>span{font-size:11px!important}`;
+})();
+// attrs … 置く場所ごとの印(data-rhythm-difficulty など)。size … '' 縦 / 'wide' 横 / 'low' 低い横
+function RhythmSingularityPlate({level,on,open=true,disabled=false,need='',size='',onPick,attrs=null}){
+  return <><style>{RHYTHM_SINGULARITY_PLATE_CSS}</style><button type="button" {...(attrs||{})} data-sg-size={size||undefined} aria-pressed={on} disabled={!open||disabled}
+    title={open?undefined:`${need}をクリアすると挑めます`} onClick={()=>{if(open)onPick();}} className="mh-sg-plate">
+    <span data-rhythm-difficulty-name>SINGULARITY</span><b className="tabular-nums">{level}</b>{!open&&<span data-sg-lock><span aria-hidden="true">🔒</span><span className="sr-only">{need}で解放</span></span>}</button></>;
+}
+// SINGULARITY を初めて選んだ時だけ出す一言(2026-12-22)。端末で「視差効果を減らす」を入れている人には毎回出す。
+// 見た印は新しいキーだけに書く(動きそのものは弱めない。記録の条件が人で変わるため)
+const RHYTHM_SINGULARITY_NOTICE_KEY='mh_rhythm_singularity_notice_v1';
+const rhythmSingularityNoticeNeeded=()=>{
+  try{if(typeof window!=='undefined'&&window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)return true;}catch(e){}
+  try{return localStorage.getItem(RHYTHM_SINGULARITY_NOTICE_KEY)!=='1';}catch(e){return false;}
+};
+function RhythmSingularityNotice({onPick,onListen=null,onClose}){
+  const seen=next=>()=>{try{localStorage.setItem(RHYTHM_SINGULARITY_NOTICE_KEY,'1');}catch(e){}next();};
+  return <ModalSheet title="SINGULARITY" onClose={onClose} zIndex={MODAL_Z.dialog+5} dataProps={{'data-rhythm-singularity-notice':''}}
+    footer={<>{typeof onListen==='function'?<ModalSheetButton data-rhythm-singularity-listen onClick={seen(onListen)}>鑑賞で見る</ModalSheetButton>:<ModalSheetButton back onClick={onClose}>キャンセル</ModalSheetButton>}
+      <ModalSheetButton kind="go" data-rhythm-singularity-pick onClick={seen(onPick)}>このまま選ぶ</ModalSheetButton></>}>
+    {typeof onListen==='function'&&<button type="button" data-mh-back className="sr-only" onClick={onClose}>閉じる</button>}
+    <p className="text-[13px] font-bold leading-relaxed" style={JA_WRAP_STYLE}>{jaWrap('HELL と同じ譜面を、激しく動く視点で遊びます。道が大きく傾いたり、1回転したりします。')}</p>
+    <p className="mt-2 text-[13px] font-bold leading-relaxed" style={JA_WRAP_STYLE}>{jaWrap(typeof onListen==='function'?'画面の動きで酔いやすい方は、先に鑑賞で動きを確かめてください。':'画面の動きで酔いやすい方は、ひとりの曲えらびの鑑賞で、先に動きを確かめてください。')}</p>
+  </ModalSheet>;
+}
 // 曲えらびの詳しい欄の地(2026-12-05 r1205-045 見た目の決まり §0b-2・3): 紺〜紫のぼかしをやめ、選んでいる曲のジャケットを暗く敷く。
 //   ぼかさない(重くしない)。上に暗い幕を重ねて字を読ませる。絵が無い曲は無地の暗い地のまま
 const rhythmDetailBackdrop=(song)=>{
@@ -1841,6 +1881,9 @@ const RhythmSongSelect=({songs,difficulties,bestRecords,onPlay,notice=null,notic
   onSongIdRef.current=onSongId;
   const setSongId=id=>{const fn=onSongIdRef.current;if(typeof fn==='function')fn(id);};
   const setDifficultyId=id=>{if(typeof onDifficultyId==='function')onDifficultyId(id);};
+  // SINGULARITY は、初めての時だけ「視点が激しく動く」の一言をはさむ
+  const [singularityAsk,setSingularityAsk]=React.useState(false);
+  const pickSingularity=()=>{if(rhythmSingularityNoticeNeeded())setSingularityAsk(true);else setDifficultyId('SINGULARITY');};
   // 選んでいる曲・難易度が無くなっても落ちないよう、毎回その場で選び直す
   // (曲を変えたときに「前の曲にしかない難易度」が残らない)。
   // 並び替えても**選んでいる曲は変わらない**(並びは見え方だけの話なので)。
@@ -1884,6 +1927,9 @@ const RhythmSongSelect=({songs,difficulties,bestRecords,onPlay,notice=null,notic
   const picked=available.find(entry=>entry.id===difficultyId);
   const difficulty=(picked&&unlocked(picked)?picked:null)||openList[0]||null;
   const chart=song&&difficulty?song.difficulties[difficulty.id]:null;
+  // SINGULARITY の視点の動きは、選んだ時に先に読んでおく(始める時に待たせない)
+  const singularityPicked=!!difficulty&&difficulty.id==='SINGULARITY';
+  useEffect(()=>{if(singularityPicked&&typeof mhSingularityLoad==='function')mhSingularityLoad();},[singularityPicked]);
   // 曲名の下の行に出す BPM(2026-11-22 r1119-094。横の「曲の情報」の帯から移した)。拍の目盛りが無い曲は出さない
   const detailBpm=(()=>{const grid=song&&typeof rhythmSongBeatGrid==='function'?rhythmSongBeatGrid(song.songId):null;
     return grid&&Number.isFinite(grid.beatMs)&&grid.beatMs>0?Math.round(60000/grid.beatMs):0;})();
@@ -2015,7 +2061,8 @@ const RhythmSongSelect=({songs,difficulties,bestRecords,onPlay,notice=null,notic
     const nextSong=pool[Math.floor(Math.random()*pool.length)];
     // ★鍵のかかった難易度は選ばない。選ぶと画面の側がいちばん下の難易度へ戻すので、
     //   「ランダムを押したのにEASYになった」ように見えていた
-    const ids=(difficulties||[]).filter(item=>rhythmChartPlayable(nextSong,item.id)&&rhythmDifficultyUnlocked(nextSong.songId,item.id,bestRecords));
+    // ★SINGULARITY は、選んでいる時だけ混ぜる(知らずに、激しく動く視点で始まらないように)
+    const ids=(difficulties||[]).filter(item=>rhythmChartPlayable(nextSong,item.id)&&rhythmDifficultyUnlocked(nextSong.songId,item.id,bestRecords)&&(item.id!=='SINGULARITY'||(difficulty&&difficulty.id==='SINGULARITY')));
     setSongId(nextSong.songId);
     if(ids.length)setDifficultyId(ids[Math.floor(Math.random()*ids.length)].id);
   };
@@ -2496,12 +2543,13 @@ const RhythmSongSelect=({songs,difficulties,bestRecords,onPlay,notice=null,notic
               難易度は同じものがあればそのまま(無ければ上の「選び直し」がいちばん下の難易度へ戻す)。
               高さは縦36px・横32px(2026-10-16 社長の決定。30px未満で押しにくかった) */}
           {!viewWide&&versionTabs}
-          <div data-rhythm-difficulty-row className={`flex gap-1${spot('difficulty')}`}>
+          <div data-rhythm-difficulty-row className={`flex gap-1${available.some(item=>item.id==='SINGULARITY')?' flex-wrap':''}${spot('difficulty')}`}>
           {available.map(item=>{
             const tone=rhythmDifficultyTone(item.id);
             const open=unlocked(item);
             const on=!!difficulty&&item.id===difficulty.id;
             const need=rhythmDifficultyUnlockRequirement(item.id,song.songId);
+            if(item.id==='SINGULARITY')return <RhythmSingularityPlate key={item.id} attrs={{'data-rhythm-difficulty':item.id,'data-rhythm-difficulty-locked':open?'0':'1'}} level={song.difficulties[item.id].level} on={on} open={open} need={need} size={viewWide?(noteTight?'low':'wide'):''} onPick={pickSingularity}/>;
             // 高さは固定(h-[66px])。ロック中だけ「◯◯で解放」が2行になり、
             // その曲だけボタンが高くなって下の行までずれていた。
             return <button key={item.id} type="button" data-rhythm-difficulty={item.id} aria-pressed={on}
@@ -2598,6 +2646,8 @@ const RhythmSongSelect=({songs,difficulties,bestRecords,onPlay,notice=null,notic
     {/* 並び替えのシート。行を1本増やさずに済むよう、選ぶところは下から出す。
         並びを変えても、選んでいる曲・難易度・自己ベスト・全国ランキングは何も変わらない。 */}
     {/* 通常ソロの鑑賞窓にだけ掛ける。閉じた状態、レイド、デバッグ、マルチ、演奏のスタイルにはしない。 */}
+    {singularityAsk&&song&&<RhythmSingularityNotice onClose={()=>setSingularityAsk(false)} onPick={()=>{setSingularityAsk(false);setDifficultyId('SINGULARITY');}}
+      onListen={typeof onListen==='function'&&!lockedSong(song)?()=>{setSingularityAsk(false);const item=available.find(entry=>entry.id==='SINGULARITY');if(item)onListen(song,item);}:null}/>}
     {artZoom&&song&&typeof onListen==='function'&&<style data-rhythm-solo-gallery-skin>{RHYTHM_SOLO_GALLERY_CSS}</style>}
     {/* ジャケットの拡大。曲えらびの上に重ねるだけで、選んでいる曲・難易度・再生中の曲は動かさない。
         Tailwindが遅れて届いても真っ黒の背景と中央寄せだけは効くよう、位置と色は style にも書く。 */}
@@ -2692,8 +2742,9 @@ const RhythmSongSelect=({songs,difficulties,bestRecords,onPlay,notice=null,notic
         const pick=listenList.find(item=>item.id===listenDiffId)||(difficulty&&listenList.includes(difficulty)?difficulty:listenList[0]);
         return <div data-rhythm-listen-panel onClick={e=>e.stopPropagation()} className="mt-3 w-full max-w-xs rounded-2xl border border-teal-300/50 bg-teal-950/60 p-2">
           <p className="text-[11px] font-black text-teal-100">🎧 曲を鑑賞する(ノーツが自動で叩かれます)</p>
-          <div data-rhythm-listen-diffs className="mt-1.5 flex gap-0.5 min-[360px]:gap-1">
+          <div data-rhythm-listen-diffs className={`mt-1.5 flex gap-0.5 min-[360px]:gap-1${listenList.some(item=>item.id==='SINGULARITY')?' flex-wrap':''}`}>
             {listenList.map(item=>{const on=item===pick;const lv=song.difficulties&&song.difficulties[item.id]?song.difficulties[item.id].level:'';
+              if(item.id==='SINGULARITY')return <RhythmSingularityPlate key={item.id} attrs={{'data-rhythm-listen-diff':item.id}} level={lv} on={on} size={viewWide?'low':''} onPick={()=>setListenDiffId(item.id)}/>;
               return <button key={item.id} type="button" data-rhythm-listen-diff={item.id} aria-pressed={on} onClick={()=>setListenDiffId(item.id)}
                 className={`min-h-[44px] min-w-0 flex-1 rounded-lg border-2 px-0 text-center leading-none min-[360px]:px-0.5 ${on?'border-amber-300 bg-amber-900/70 text-white':'border-slate-500 bg-slate-900/80 text-slate-100'}`}>
                 <b className="block text-sm font-black">{lv}</b><small className="mt-0.5 block text-[8px] font-black tracking-tighter min-[360px]:text-[9px] min-[360px]:tracking-normal">{/* 幅320では6つ並ぶと「NORMAL」の L が切れたので1段小さく(2026-12-10 点検 #8) */}{item.id}</small></button>;})}

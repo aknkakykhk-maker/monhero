@@ -37,6 +37,35 @@ const mhSongPart = (id, name) => Object.assign((...args) => {
   if (!item.parts) throw item.ready;
   return item.parts[name](...args);
 }, {partName:name});
+// SINGULARITY の視点の動き(data/rhythm-singularity.js・全曲で1つ)。曲の譜面と同じく、初めて使う描画でだけ取得して待つ。
+// 読めないまま始めると、動かない SINGULARITY の点がランキングに載るので、読めない時は画面エラーの入口(「戻る」で取り直し)へ返す。
+const mhSingularityFile = () => mhSingularityVersion ? 'data/rhythm-singularity.js?v=' + mhSingularityVersion[0] : null;
+const mhSingularityLoad = () => {
+  const box = mhSingularity;
+  if (box.made || box.ready || !mhSingularityVersion) return box.ready || Promise.resolve();
+  box.ready = new Promise(resolve => {
+    const script = document.createElement('script');
+    script.src = mhSingularityFile();
+    script.integrity = 'sha256-' + mhSingularityVersion[1];
+    script.onload = script.onerror = () => {
+      script.remove();
+      script.onload = script.onerror = null;
+      if (!box.made) {
+        box.error = new Error('SINGULARITY の動きを読み込めませんでした');
+        box.error.retryChart = () => { box.ready = box.error = null; };
+      }
+      resolve();
+    };
+    document.head.appendChild(script);
+  });
+  return box.ready;
+};
+const mhSingularityView = () => {
+  if (mhSingularity.made) return mhSingularity.made;
+  if (mhSingularity.error) throw mhSingularity.error;
+  if (!mhSingularityVersion) throw new Error('SINGULARITY の動きがありません');
+  throw mhSingularityLoad();
+};
 // 起動時にノーツからスクロール表を作っていた譜面。表と件数はビルド時の同じ関数から取得する。
 const mhDeferredFx = (chart, make) => {
   const name = mhChartLazyOf(chart).build.partName;
@@ -52,5 +81,5 @@ const mhListedTicks = (song,chart,diff) => {
   if (!row || !chart) return;
   if (!mhSongOrigins) mhSongOrigins=new Map([...RHYTHM_SONGS,...RHYTHM_PROTO_SONGS].map(s=>[s.songId,s.difficulties]));
   if (mhSongOrigins.get(id)?.[diff]!==chart) return;
-  return (row.before && !rhythmChartSwitchDone() ? row.before : row)[diff]?.[1];
+  return (row.before && !rhythmChartSwitchDone() ? row.before : row)[rhythmChartDifficultyId(diff)]?.[1];
 };
