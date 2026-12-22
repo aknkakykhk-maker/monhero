@@ -170,6 +170,11 @@ check('実行時にも枚数を丸めてから消費する',
 check('経験値・ダイヤ・絆経験値がすべて枚数ぶんになる',
   skipBlock.includes('const breederXpGain = oneTicket.breederXp * count;') && skipBlock.includes('const goldGain = oneTicket.gold * count;')
   && skipBlock.includes('const gain = oneTicket.bondXp * count;'));
+
+// --- 報酬方針との組み合わせ ---
+// 「プシュケー優先」「ダイヤ優先」は経験値を0にする代わりに虹・ダイヤを2倍にする方針だが、
+// スキップは虹のプシュケーを配らない。この2つでスキップできてしまうと、
+// ブリーダー経験値も絆経験値も0のままチケットだけ減る(実際にその不具合を出した)。
 check('スキップは報酬方針が「育成」のときだけ使える',
   has("const skipAllowedByPolicy = (policy) => normalizeQuickRewardPolicy(policy) === QUICK_REWARD_POLICY_GROWTH;")
     && has('if (!skipAllowedByPolicy(quickRewardPolicy)) return;'));
