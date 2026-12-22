@@ -103,9 +103,9 @@ check('敵を作るときにモードでどちらの並びを使うか決める'
   source.includes("const tacticsEnemies = typeof isTacticsMode === 'function' && isTacticsMode(options && options.mode)")
     && source.includes('const sequence = tacticsEnemies ? TACTICS_ENEMY_SEQUENCE : ENEMY_SEQUENCE;'));
 check('実戦の敵生成へモードを渡している',
-  source.includes('enemyTurnMultiplier*stagedEnemyMultiplier*tacticsEnemyBoost,{mode:runMode})'));
+  source.includes('enemyTurnMultiplier*stagedEnemyMultiplier*tacticsEnemyBoost,{mode:runMode,actionDifficulty:extremeRunRef.current?extremeDifficulty:null})'));
 check('全WAVE詳細へもモードを渡している',
-  source.includes('createBattleEnemy(index+1,waveDifficulty,null,powerOverride,1,{mode:battleMode})'));
+  source.includes('createBattleEnemy(index+1,waveDifficulty,null,powerOverride,extremeWaveEnemyMultiplier(waveRuleId,index+1),{mode:waveMode})'));
 
 console.log(failed ? `\nNG ${failed}件` : '\nすべてOK');
 process.exit(failed ? 1 : 0);

@@ -200,6 +200,16 @@ ck('run-checks-deps.js を変えたら、この検査が選ばれる', own);
   ck('必須・保存/ランキング・直したその検査・時間の分からない検査は外さない', rc.nightlyOnly(['check-syntax.js', 'ranking/x-save-browser-check.js', 'x/self-heavy-check.js', 'x/unknown-check.js'], kind, t).length === 0);
 }
 
+// 名前で夜へ移した検査(run-checks-night.json・社長の決め r1222-016)
+{
+  const file = JSON.parse(fs.readFileSync(path.join(TOOLS, 'run-checks-night.json'), 'utf8')), night = file['夜だけ'];
+  ck(`夜の一覧は全部、夜に回る検査の中に在る(${night.length}本)`, night.length === new Set(night).size && night.every(c => all.includes(c)), night.filter(c => !all.includes(c)).join(' / '));
+  ck('夜の一覧に、必須・保存データ・ランキング・開催中の催しの検査を入れない', !night.some(c => rc.PROTECT_RE.test(c) || areas.get('required').includes(c) || /xmas/.test(c)));
+  const one = night.includes('mode/multi-stamp-check.js') ? 'mode/multi-stamp-check.js' : night[0], out = (kind, reads, specific) => rc.nightlyOnly([one], new Map([[one, kind]]), {}, reads, specific).length;
+  ck('時間の表に無くても夜へ送る', out('token') === 1 && out('named') === 1);
+  ck('その検査自身・その画面の部品を直したときは今までどおり回す', !out('self') && !out('ident') && !out('identFile') && !out('named', new Set([one])) && !out('force', new Set(), new Set([one])));
+}
+
 // ⑨ どの画面にも出る窓を変えたら、画面の種類ごとの代表の検査も選ばれ、長くても夜へ送られない(2026-12-22 #10555)
 {
   const cw = require('./run-checks-common-window');

@@ -184,6 +184,7 @@ const seed = () => {
 
     // ---- ④ バトルへ戻れる ----
     await pressWhenReady('詳細の「バトルへ」', () => document.querySelector('[data-quick-run-progress-back]'));
+    await page.waitForFunction(() => !document.querySelector('[data-quick-run-progress-detail]'), null, { timeout: 30000 }).catch(() => {}); // 詳細が閉じてから見る
     check('詳細からバトルへ戻れる', await appears('button[aria-label^="AUTO"]'));
     // ★戻ったときに∞周回が切れていないこと
     //   (2026-09-07・ユーザー報告「バトルへで戻るとオートが切れる」)
