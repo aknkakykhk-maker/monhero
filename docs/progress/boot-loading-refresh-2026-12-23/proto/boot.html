@@ -1,0 +1,73 @@
+<!doctype html><meta charset="utf-8"><title>起動の見本</title><meta name="viewport" content="width=device-width"><link rel="stylesheet" href="proto.css"><div id="s"></div>
+<script>
+// ?plan=a|b&art=xmas|halloween|clean&slow=1&calm=1  render(t) を呼ぶと、その時刻(秒)の絵になる。再生は play()
+const Q=new URLSearchParams(location.search),plan=Q.get('plan')||'a',art=Q.get('art')||'xmas',calm=Q.get('calm')==='1',P='/monster-hero/',S=document.getElementById('s');
+const W=innerWidth,H=innerHeight,L=W>H,small=H<620&&!L;
+const TIPS=['MFバトルカードで勝つとビートPがたまる','BGMアレンジで場面ごとの曲を選べる','クイックモードは育成のためのモード','フリーマッチは最大5人で協力ライブ'];const tipAt=t=>TIPS[Math.floor(t/3.2)%TIPS.length];
+const el=(c,css={},h='')=>{const e=document.createElement('div');e.className=c;Object.assign(e.style,css);e.innerHTML=h;S.appendChild(e);return e};
+const px=n=>n+'px',cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),seg=(t,a,b)=>cl((t-a)/(b-a)),io=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2,out=x=>1-Math.pow(1-x,3),back=x=>1+2.2*Math.pow(x-1,3)+1.2*Math.pow(x-1,2);
+const T={load:Q.get('slow')?6:3.2};T.ready=T.load+.25;T.tap=T.load+1.7;
+const LAB=[[0,'モンスターの絵を|読み込み中'],[.12,'音ゲーデータを|読み込み中'],[.3,'ゲーム本体を|読み込み中'],[.96,'ゲーム本体を|組み立て中']];
+const ease=p=>p<.5?p*1.1:.55+(p-.5)*.9,prog=t=>cl(ease(cl(t/T.load)));
+const wide=L&&art!=='clean'?'-wide':'',src=P+'data/images/title-screen-'+art+wide+'.jpg',AR=wide?941/1672:1672/941;
+const IC={news:'<svg viewBox="0 0 24 24"><path d="M3 10v4h4l6 4V6L7 10Z"/><path d="M17 9a4 4 0 0 1 0 6M19.500 6.500a8 8 0 0 1 0 11"/></svg>お知らせ',set:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.600 5.600l2.100 2.100M16.300 16.300l2.100 2.100M5.600 18.400l2.100-2.100M16.300 7.700l2.100-2.100"/></svg>設定'};
+// 季節の絵: 題字の下端(絵の高さに対する割合)。題字が石の板に隠れない所に合わせる
+const LOGO=wide?.55:{xmas:.85,halloween:.93,clean:.66}[art];
+const home=el('home',{backgroundImage:`url(home-${L?'yoko':small?'320':'390'}.webp)`,opacity:0});
+const slabH=plan==='a'?(L?104:small?164:190):(L?104:small?142:158);
+const artBox=el('art',{height:px(H-slabH+8)}),im=new Image();im.src=src;artBox.appendChild(im);
+const iw=L?W:Math.max(W,(plan==='b'&&art==='clean'?H:H-slabH)/AR);const ih=iw*AR,room=plan==='a'?(L?20:small?66:70):(L?16:44),off=cl(LOGO*ih-(H-slabH-room),0,Math.max(0,ih-(H-slabH)));im.style.width=px(iw);im.style.left=px((W-iw)/2);im.style.top=px(L?-Math.min(ih-(H-slabH),ih*.04):-off);
+const veil=el('',{inset:'0 0 auto 0',height:px(H-slabH+8),background:'#070d1c'});
+const slab=el('slab',{height:px(slabH)});
+const disc=(d)=>{const e=el('disc',{width:px(d),height:px(d)},'<i class="f"></i><i class="l"></i>');e.f=e.children[0];e.l=e.children[1];return e};
+const at=(e,x,y)=>{e.style.left=px(x-e.offsetWidth/2);e.style.top=px(y-e.offsetHeight/2)};
+const ver=el('ver',{},'VERSION 2026-12-23 03:30');
+let draw;
+if(plan==='a'){ // 案A「円盤石の扉」
+  const d=L?118:small?122:150,cx=W/2,cy=H-slabH+(L?0:small?12:18);
+  const seat=el('seat',{width:px(d+34),height:px(d+34)});at(seat,cx,cy);
+  const ring=el('ring',{width:px(d+28),height:px(d+28)});at(ring,cx,cy);
+  const lab=el('txt',{left:px(L?W/2-290:small?9:16),top:px(H-slabH+(L?20:28)),width:px(L?190:(W-d)/2-(small?24:34))}),pct=el('pct',{right:px(L?W/2-190:14),top:px(H-slabH+(L?22:30)),textAlign:'right'});
+  const b1=el('rb',{left:px(L?W/2-250:16),top:px(H-slabH+(L?14:20))},IC.news),b2=el('rb',{right:px(L?W/2-250:16),top:px(H-slabH+(L?14:20))},IC.set);
+  const btnW=L?230:Math.min(W-110,240),btn=el('btn',{width:px(btnW),height:'42px',left:px(cx-btnW/2),bottom:px(L?8:small?27:34)},'TAP TO START');if(L){ver.style.left='auto';ver.style.right='14px';ver.style.textAlign='right'}
+  const tip=el('tip',{left:'16px',right:'16px',bottom:px(L?7:small?28:36),textAlign:'center',fontSize:L||small?'11px':'12px','--k':'#e0ad45'});tip.style.setProperty('--k','#e0ad45');
+  const D=disc(d);D.style.zIndex=5;
+  draw=t=>{const p=prog(t),r=seg(t,T.load,T.ready+.25),k=t-T.tap;
+    veil.style.opacity=.42*(1-p*.5)*(1-r);ring.style.background=`conic-gradient(#ffd65c 0 ${p*360}deg,#2b3a34 ${p*360}deg)`;ring.style.filter=r>0?'drop-shadow(0 0 5px #ffb52e)':'none';
+    lab.innerHTML=(LAB.filter(x=>x[0]<=p).pop()||LAB[0])[1].split('|').map(x=>`<span style="display:inline-block">${x}</span>`).join('');pct.textContent=Math.round(p*100)+'%';tip.innerHTML='<b>豆知識</b>'+tipAt(t);tip.style.opacity=1-r;lab.style.opacity=pct.style.opacity=1-r;[b1,b2,btn].forEach(e=>{e.style.opacity=r;e.style.transform=`translateY(${(1-out(r))*14}px)`});
+    D.f.style.filter=`brightness(${.72+.33*Math.max(p*.5,r)})`;const breathe=k<0&&r===1&&!calm?.5+.5*Math.sin((t-T.ready)*3.2):0;D.l.style.opacity=r*(.55+.35*breathe)*(k>0?1:1);
+    let sc=1+back(cl(r))*.0+(r>0&&r<1&&!calm?Math.sin(r*Math.PI)*.08:0),x=cx,y=cy,rot=0,hole=0;
+    if(k>=0){const press=seg(k,0,.12),go=io(seg(k,.1,.72));if(calm){home.style.opacity=seg(k,0,.5);home.style.zIndex=9}
+      else{sc=(1-.06*Math.sin(press*Math.PI))*(1+go*(Math.hypot(W,H)/d*1.08-1)*.62);rot=go*400;y=cy+(H/2-cy)*go;hole=io(seg(k,.5,1.12))}
+      [ver,b1,b2,btn,seat,ring].forEach(e=>{const m=out(seg(k,.12,.5));e.style.opacity=1-m;});}
+    at(D,x,y);D.style.transform=`scale(${sc}) rotate(${rot}deg)`;
+    if(!calm){const R=hole*Math.hypot(W,H)/2*1.05;home.style.opacity=k>=.4?1:0;home.style.zIndex=9;home.style.clipPath=`circle(${R}px at ${x}px ${y}px)`;gold.style.opacity=hole>0&&hole<1?1:0;gold.style.width=gold.style.height=px(R*2+12);gold.style.left=px(x-R-6);gold.style.top=px(y-R-6)}
+  };
+  var gold=el('',{borderRadius:'50%',zIndex:10,boxShadow:'inset 0 0 0 6px #ffd65c,0 0 22px 6px #e0ad45aa',opacity:0});
+}else{ // 案B「モッチーと転がる円盤石」
+  const gw=Math.min(W-40,L?620:420),gx=(W-gw)/2,gy=H-slabH+(L?34:small?46:50),d=L?50:58;
+  const groove=el('groove',{left:px(gx),top:px(gy),width:px(gw)},'<i></i>');const lab=el('txt',{left:px(gx),top:px(gy+26)}),pct=el('pct',{right:px(gx),top:px(gy+27),fontSize:'24px'});
+  const tip=el('tip',{left:'16px',right:'16px',bottom:px(L?22:small?26:30),textAlign:'center',fontSize:L||small?'11px':'12px'});tip.style.setProperty('--k','#e0ad45');
+  const mw=el('walk',{width:'54px',height:'80px'}),mf=el('front',{width:'70px',height:'76px'});
+  const btnW=Math.min(W-48,330),btn=el('btn',{width:px(btnW),height:'52px',left:px((W-btnW)/2),top:px(gy-8),paddingLeft:'48px'},'TAP TO START');
+  const D=disc(d);
+  // 1回目を押したあと: 今のタイトル画面(曲が流れて、お知らせ・設定が選べる所)
+  const b1=el('rb',{left:px(L?W/2-190:22),bottom:'26px'},IC.news),b2=el('rb',{right:px(L?W/2-190:22),bottom:'26px'},IC.set),big=disc(L?84:small?74:112);const start=el('txt',{left:0,right:0,bottom:px(L?6:small?8:24),textAlign:'center',fontSize:'15px',letterSpacing:'.08em',color:'#fff3cf',textShadow:'0 0 4px #000,0 2px 3px #000'},'押して始める');
+  const dl=el('door',{left:0}),dr=el('door r'),dd=disc(Math.min(W,H)*.52);[dl,dr,dd].forEach(e=>e.style.zIndex=11);T.tap2=T.tap+2.1;
+  draw=t=>{const p=prog(t),r=seg(t,T.load,T.load+.6),k=t-T.tap,q=(t-T.tap2)*1.36,rr=(d/2);
+    veil.style.opacity=.42*(1-p*.5)*(1-r*.7)*(1-seg(k,0,.4));groove.firstChild.style.width=px(p>=1?gw-6:64+(gw-64-rr*.8)*p-4);lab.innerHTML=(LAB.filter(x=>x[0]<=p).pop()||LAB[0])[1].split('|').map(x=>`<span style="display:inline-block">${x}</span>`).join('');pct.textContent=Math.round(p*100)+'%';
+    const x=gx+64+(gw-64-rr*.8)*p,tx=(W-btnW)/2+34,ty=gy+18,go=io(r);tip.innerHTML='<b>豆知識</b>'+tipAt(t);tip.style.opacity=groove.style.opacity=lab.style.opacity=pct.style.opacity=1-seg(r,.2,.7);
+    const hop=calm?0:Math.abs(Math.sin(t*2.9))*7*(r===1?1:0);
+    at(D,x+(tx-x)*go,(gy-rr+4)+(ty-(gy-rr+4))*go-(calm?0:Math.sin(go*Math.PI)*26));D.style.transform=`rotate(${(gw-rr*1.2)*p/rr*57.3+go*(-((gw-rr*1.2)/rr*57.3)%360)}deg) scale(${1-.22*go})`;D.l.style.opacity=.75*r;
+    mw.style.left=px(x-rr-46);mw.style.top=px(gy-76);mw.style.backgroundPositionX=(calm?0:(Math.floor(t*5.5)%4)*33.333)+'%';mw.style.opacity=r>.05?0:1;
+    const fx=x-rr-20;mf.style.left=px(fx+((W/2)-fx)*io(seg(r,.1,1))-35);mf.style.top=px(gy-84-hop-(r<1&&!calm?Math.sin(r*Math.PI)*22:0));mf.style.opacity=r>.05?1:0;btn.style.opacity=seg(r,.55,1);btn.style.transform=`scale(${.9+.1*out(seg(r,.55,1))})`;D.style.zIndex=4;
+    const sink=io(seg(k,.06,.6))*(slabH+110);[slab,ver,btn,mf,D].forEach(e=>e.style.translate=`0 ${sink}px`);artBox.style.height=px(H-slabH+8+Math.min(slabH,sink));
+    if(k>0){const m=out(seg(k,0,.3)),full=Math.max(W,H/AR)*AR;const off2=L?ih*.04:cl(full-H,0,99)/2;im.style.width=px(iw+(Math.max(W,H/AR)-iw)*m);im.style.left=px((W-(iw+(Math.max(W,H/AR)-iw)*m))/2);im.style.top=px(L?-off2:-off+(off-off2)*m)}else{im.style.width=px(iw);im.style.left=px((W-iw)/2);im.style.top=px(L?-Math.min(ih-(H-slabH),ih*.04):-off)}
+    const s=out(seg(k,.45,.85));[b1,b2,start,big].forEach(e=>{e.style.opacity=s;e.style.translate=`0 ${(1-s)*20}px`});at(big,W/2,H-(L?72:small?70:108));const br=calm?0:.5+.5*Math.sin(t*3.2);big.l.style.opacity=.45+.4*br;
+    const c=calm?0:io(seg(q,0,.3)),o=calm?0:io(seg(q,.62,1.15));dl.style.transform=`translateX(${(-1+c-o)*102}%)`;dr.style.transform=`translateX(${(1-c+o)*102}%)`;
+    at(dd,W/2,H/2);dd.style.opacity=calm?0:seg(q,.12,.26)*(1-seg(q,.62,.78));dd.style.transform=`scale(${.7+.3*out(seg(q,.12,.34))+.5*seg(q,.6,.8)}) rotate(${io(seg(q,.24,.66))*180}deg)`;dd.l.style.opacity=seg(q,.35,.6);
+    home.style.zIndex=8;home.style.opacity=calm?seg(q,0,.5):(q>.4?1:0);
+  };
+}
+window.TIMES=T;window.END=plan==='a'?T.tap+2.2:T.tap+4.4;window.render=draw;window.play=()=>{const a=performance.now();(function f(){draw((performance.now()-a)/1000);requestAnimationFrame(f)})()};draw(0);if(Q.get('play'))play();
+</script>

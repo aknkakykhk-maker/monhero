@@ -1,0 +1,42 @@
+<!doctype html><meta charset="utf-8"><title>ロードの見本</title><link rel="stylesheet" href="proto.css"><div id="s"></div>
+<script>
+// ?plan=a|b&mode=beat|card|monsuc|battle|temple|error|update  render(t)
+const Q=new URLSearchParams(location.search),plan=Q.get('plan')||'a',mode=Q.get('mode')||'beat',calm=Q.get('calm')==='1',I='/monster-hero/images/',S=document.getElementById('s'),W=innerWidth,H=innerHeight,L=W>H,small=H<620&&!L;
+const M={
+ beat:{name:'ビート',k:'#c9a5ff',c:'#3a2a63',c2:'#1a1033',bg:'home-refresh/scenes/beat.webp',pos:'78% 50%',who:'myua',face:'excited',wn:'みゅあ',line:'ソロライブなら、いつもの曲えらびに行けるよ〜',tip:'フリーマッチは最大5人で協力ライブ',main:'jacket',ink:'#d9a6ff'},
+ card:{name:'MFバトルカード',k:'#7fc4ff',c:'#1f466e',c2:'#0c1d33',bg:'home-refresh/scenes/card.webp',pos:'50% 50%',who:'sorashido',face:'happy',wn:'そらしど',line:'MFバトルカードですねー！ 自分、これ大好きなんですよ笑',tip:'ガッツの安い技を混ぜるとデッキが回りやすい',main:'cards',ink:'#a8dcff'},
+ monsuc:{name:'サクセス',k:'#ffd08a',c:'#6b4526',c2:'#331d0e',bg:'home-refresh/scenes/success.webp',pos:'22% 50%',who:'myua',face:'happy',wn:'みゅあ',line:'一緒に、育成の準備をしよっか♪',tip:'デビューから最大46ターン、1体を育てる',main:'mon',mon:'iblis',ink:'#ffe08a',sample:1},
+ battle:{name:'バトル',k:'#ffb08a',c:'#6b3528',c2:'#2a1310',bg:'home-refresh/home/arena.webp',pos:'50% 50%',who:'momosuke',face:'excited',wn:'ももすけ',line:'まずはどのバトルで遊ぶか選んでw',tip:'クイックモードは育成のためのモード',main:'mon',mon:'golem',ink:'#ffb35c'},
+ temple:{name:'神殿',k:'#e6d3a0',c:'#4a665b',c2:'#1b2c26',bg:'home-refresh/scenes/temple.webp',pos:'62% 50%',who:'kiki',face:'happy',wn:'きき',line:'神殿では合体・転生・寄付ができまつ。',tip:'合体・転生・寄付は、あとから戻せない',main:'mon',mon:'undine',ink:'#ffe9a0'},
+}[mode]||null;
+const el=(c,css={},h='',at=S)=>{const e=document.createElement('div');e.className=c;for(const k in css)k.startsWith('--')?e.style.setProperty(k,css[k]):e.style[k]=css[k];e.innerHTML=h;at.appendChild(e);return e},px=n=>n+'px',cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),out=x=>1-Math.pow(1-x,3);
+const disc=d=>{const e=el('disc',{width:px(d),height:px(d)},'<i class="f"></i><i class="l"></i>');e.l=e.children[1];return e},at=(e,x,y)=>{e.style.left=px(x-e.offsetWidth/2);e.style.top=px(y-e.offsetHeight/2)};
+let draw=()=>{};
+if(M){S.style.setProperty('--k',M.k);S.style.setProperty('--c',M.c);S.style.setProperty('--c2',M.c2);
+ el('bg',{backgroundImage:`url(${I}${M.bg})`,backgroundPosition:M.pos,filter:'brightness(.86)'});el('bg',{background:`linear-gradient(${M.c2}b0,#0000 26%,#0000 48%,${M.c2}f2 86%)`});
+ const slabH=L?96:small?132:158,slab=el('slab',{height:px(slabH)});
+ const title=el('mode',{left:px(L?28:20),top:px(L?20:26),color:M.ink},`<small style="color:#fff">${mode==='card'||mode==='temple'?'':'モンヒロ'}</small>${M.name}`);
+ const midY=L?(H-slabH)/2+8:(H-slabH)*.40;let hero;const hs=L?Math.min(200,H-slabH-60):small?176:232;
+ if(M.main==='jacket')hero=el('jk',{width:px(hs),height:px(hs)},`<img src="${I}song-art/almagest.jpg">`);
+ if(M.main==='cards'){hero=el('',{width:px(hs*1.15),height:px(hs)});[-1,0,1].forEach(i=>el('',{position:'absolute',left:px(hs*.575-hs*.3),top:px(hs*.08+Math.abs(i)*10),width:px(hs*.6),height:px(hs*.84),background:`url(${I}home-refresh/home/card-back.webp) 0 0/100% 100%`,transform:`translateX(${i*hs*.3}px) rotate(${i*9}deg)`,filter:'drop-shadow(0 6px 8px #000a)',zIndex:i?0:1},'',hero))}
+ if(M.main==='mon')hero=el('',{width:px(hs*1.05),height:px(hs*1.05),background:`url(${I}monster-battle/${M.mon}.png) 50% 100%/contain no-repeat`,filter:'drop-shadow(0 8px 10px #000a)'});
+ const hx=L?W*.36:M.main==='mon'?W*.36:W/2,hy=M.main==='mon'&&!L?(H-slabH)*.47:midY;at(hero,hx,hy);
+ const sw=L?210:small?150:210,std=el('',{right:px(L?30:M.main==='mon'?-14:-26),bottom:px(slabH-(L?2:4)),width:px(sw),height:px(sw*1.3*(L?.98:1))},`<img class="std" style="width:100%;height:100%" src="${I}assistant/stand-normal/${M.who}_${M.face}.webp">`);
+ const sayW=L?W*.34:W-sw-(small?6:14),say=el('say',{left:px(L?28:14),width:px(sayW),bottom:px(slabH+(L?14:22)),fontSize:px(small?12:14)},`<b>${M.wn}</b>${M.line}`);if(L){hero.style.transform='';say.style.maxWidth='230px'}
+ S.appendChild(slab);const tip=el('tip',{fontSize:px(small?12:13)},`<b>豆知識</b>${M.tip}`);const pct=el('pct',{fontSize:'24px'});
+ if(plan==='a'){const d=L?64:small?74:90,x=L?70:small?58:70,y=H-slabH/2-(L?0:2);const seat=el('seat',{width:px(d+22),height:px(d+22)});at(seat,x,y);const ring=el('ring',{width:px(d+18),height:px(d+18)});at(ring,x,y);const D=disc(d);at(D,x,y);
+  Object.assign(tip.style,{left:px(x+d/2+26),right:'16px',top:px(y-(L?18:26))});Object.assign(pct.style,{left:px(x+d/2+26),top:px(y+(L?-46:22))});if(L)Object.assign(pct.style,{left:'auto',right:'30px',top:px(y-12)});
+  draw=t=>{const p=cl(t/2.4);ring.style.background=`conic-gradient(${M.k} 0 ${p*360}deg,#0006 ${p*360}deg)`;D.style.transform=`rotate(${calm?0:t*150}deg)`;D.l.style.background=M.k;D.l.style.opacity=.25+.6*p;pct.textContent=Math.round(p*100)+'%';enter(t)}}
+ else{const gw=W-(L?200:44),gx=L?40:22,gy=H-slabH+(L?40:small?44:54),d=L?42:50,g=el('groove',{left:px(gx),top:px(gy),width:px(gw)},'<i></i>');g.firstChild.style.background=`linear-gradient(#fff9 0 40%,#0000 40%),${M.k}`;const mw=el('walk',{width:'44px',height:'65px'}),D=disc(d);
+  Object.assign(tip.style,{left:px(gx),right:'16px',top:px(gy+30)});Object.assign(pct.style,{right:px(L?40:22),top:px(L?gy-2:H-34)});
+  draw=t=>{const p=cl(t/2.4),x=gx+60+(gw-60-d*.4)*p;g.firstChild.style.width=px(Math.max(20,x-gx));at(D,x,gy-d/2+4);D.style.transform=`rotate(${(gw-60)*p/(d/2)*57.3}deg)`;D.l.style.background=M.k;D.l.style.opacity=.75;mw.style.left=px(x-d/2-38);mw.style.top=px(gy-60);mw.style.backgroundPositionX=(calm?0:Math.floor(t*5.5)%4*33.333)+'%';pct.textContent=Math.round(p*100)+'%';enter(t)}}
+ const enter=t=>{const e=calm?1:out(cl(t/.3)),o=calm?0:cl((t-2.55)/.25);S.style.opacity=(calm?cl(t/.2):cl(t/.12))*(1-o);std.style.transform=`translateX(${(1-e)*40}px)`;hero.style.transform=`scale(${.94+.06*e}) translateY(${calm?0:Math.sin(t*2.6)*3}px)`;say.style.opacity=e}
+}else{ // 読めない時・更新がある時(起動の画面の形の上に出す)
+ const src='/monster-hero/data/images/title-screen-xmas'+(L?'-wide':'')+'.jpg',up=mode==='update';el('bg',{backgroundImage:`url(${src})`,backgroundPosition:'50% 0',filter:up?'none':'brightness(.45) grayscale(.35)'});
+ const h=up?0:L?170:270;
+ if(up){const b=el('',{left:'12px',right:'12px',top:'12px',height:'56px',display:'flex',alignItems:'center',gap:'10px',padding:'0 10px',border:'2px solid transparent',borderRadius:'13px',background:'linear-gradient(#ffffff2e,#0000 30%,#0005) padding-box,var(--st) 0 0/240px padding-box,linear-gradient(#2f5247,#2f5247) padding-box,var(--g) border-box',boxShadow:'0 0 0 1.5px #0a0d0c,0 6px 12px #000a',fontSize:'13px'},'<span style="flex:1;line-height:1.35">新しいバージョンがあります</span><span class="btn" style="font-size:13px;letter-spacing:0;height:44px;padding:0 14px;box-shadow:0 0 0 1.5px #0a0d0c,0 3px 0 1.5px #6b430f">更新する</span><span style="width:44px;text-align:center;font-size:18px">✕</span>');}
+ else{const slab=el('slab',{height:px(h)});const D=disc(L?84:110);at(D,L?90:W/2,L?H-h/2:H-h+4);D.children[0].style.filter='brightness(.6) grayscale(.4)';D.l.style.opacity=0;
+  el('',{left:px(L?160:16),right:'16px',top:px(H-h+(L?26:74)),textAlign:L?'left':'center'},'<div style="font-size:18px;color:#ffe9a0;margin-bottom:6px">読み込めませんでした</div><div style="font-size:13px;line-height:1.7;font-weight:800">電波のよい所で、もう1度お試しください。<br>セーブデータは消えていません。</div>');el('btn',{left:px(L?W-300:W/2-130),width:'260px',height:'52px',bottom:px(L?30:34)},'もう1度読み込む')}
+}
+window.render=draw;window.END=2.9;draw(0);if(Q.get('play')){const a=performance.now();(function f(){draw(((performance.now()-a)/1000)%3.2);requestAnimationFrame(f)})()}
+</script>

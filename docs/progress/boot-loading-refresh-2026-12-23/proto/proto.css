@@ -1,0 +1,31 @@
+/* 起動とロードの新しい見た目の見本。ゲームには入っていない。絵は全部、今ゲームにある物を読む */
+*{box-sizing:border-box;margin:0;-webkit-font-smoothing:antialiased}
+html,body{height:100%;overflow:hidden;background:#0a1512;font-family:"Noto Sans CJK JP","Hiragino Sans",sans-serif;color:#fff6dc;font-weight:900}
+:root{--g:linear-gradient(160deg,#fff3c0,#e0ad45 22%,#8a5a18 48%,#f4d27c 62%,#a36f22 82%,#ffe9a8);--st:url(/monster-hero/images/home-refresh/ui/stone.webp);--d:url(/monster-hero/images/home-refresh/ui/disc-large.webp);--carve:url(/monster-hero/images/home-refresh/ui/disc-carve.webp);--c:#2f5247;--c2:#14271f}
+#s,#s>*{position:absolute}#s{inset:0;overflow:hidden}
+.art{left:0;top:0;width:100%;overflow:hidden}.art img{position:absolute;left:0;top:0;width:100%}
+.slab{left:0;right:0;bottom:0;background:linear-gradient(#ffffff2e,#0000 9%,#0000 55%,#0006),var(--st) 0 0/240px,linear-gradient(var(--c),var(--c2));border-top:3px solid #e0ad45;box-shadow:0 -1px 0 #6b430f,0 -14px 26px #000a}
+.disc{border-radius:50%}.disc>*{position:absolute;inset:0;border-radius:50%}
+.disc .f{background:var(--d) 50% 50%/102% no-repeat}
+.disc .l{background:#ffd65c;-webkit-mask:var(--carve) 50% 50%/100% no-repeat;mask:var(--carve) 50% 50%/100% no-repeat}
+.seat{border-radius:50%;background:radial-gradient(#050b09 60%,#0b1512);box-shadow:0 0 0 2px #0a0d0c,0 0 0 4px #8a5a18,inset 0 3px 8px #000}
+.ring{border-radius:50%;-webkit-mask:radial-gradient(closest-side,#0000 calc(100% - 9px),#000 calc(100% - 8px));mask:radial-gradient(closest-side,#0000 calc(100% - 9px),#000 calc(100% - 8px))}
+.txt{font-size:11px;font-weight:800;line-height:1.5;color:#e9dfc4;text-shadow:0 1px 2px #000}.pct{font-size:30px;line-height:1;color:#ffd96a;font-variant-numeric:tabular-nums;text-shadow:0 2px 2px #000}
+.ver{left:0;right:0;bottom:7px;text-align:center;font:700 10px/12px monospace;letter-spacing:.06em;color:#b9c7bb}
+.btn{display:flex;align-items:center;justify-content:center;border:3px solid transparent;border-radius:12px;background:linear-gradient(#fff5,#0000 30%,#0003) padding-box,var(--st) 20px 70px/240px padding-box,linear-gradient(#e2b048,#e2b048) padding-box,var(--g) border-box;color:#2f1b02;text-shadow:0 1px 0 #fff6;box-shadow:0 0 0 1.5px #0a0d0c,0 5px 0 1.5px #6b430f;font-size:17px;letter-spacing:.1em}
+.rb{width:58px;height:58px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;border:2.5px solid transparent;border-radius:13px;background:linear-gradient(#fff3,#0000 30%,#0005) padding-box,var(--st) 0 0/240px padding-box,linear-gradient(#587568,#587568) padding-box,var(--g) border-box;box-shadow:0 0 0 1.5px #0a0d0c,0 4px 0 1.5px #3b2a12;font-size:10px;text-shadow:0 1px 1px #000}
+.rb svg{width:22px;height:22px;fill:none;stroke:#ffe9a0;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.home{inset:0;background:#0a1512 50% 0/cover no-repeat}
+.door{top:0;bottom:0;width:50.5%;background:linear-gradient(90deg,#ffffff1f,#0000 12%,#0000 80%,#0007),var(--st) 0 0/240px,linear-gradient(#35584c,#14271f);box-shadow:inset 0 0 0 5px #6f857a,inset 0 0 0 8px #e0ad45,inset 0 0 0 10px #0a0d0c}
+.door.r{right:0;background:linear-gradient(270deg,#ffffff1f,#0000 12%,#0000 80%,#0007),var(--st) 90px 40px/240px,linear-gradient(#35584c,#14271f)}
+.groove{height:20px;border-radius:11px;background:#070d0b;box-shadow:inset 0 3px 5px #000,0 0 0 2px #5d7168,0 0 0 3.5px #0a0d0c;overflow:hidden}.groove i{position:absolute;inset:3px auto 3px 3px;border-radius:8px;background:linear-gradient(#fff0b8 0 40%,#efb23a 40%)}
+.walk{background:url(/monster-hero/images/ui/boot-mocchi-walk.webp) 0 0/400% 100% no-repeat}
+.front{background:url(/monster-hero/images/monsters/mocchi.png) 50% 100%/contain no-repeat}
+/* ロード */
+.bg{inset:0;background-size:cover;background-position:50% 50%}
+.fr{inset:0;border:9px solid transparent;pointer-events:none;background:linear-gradient(#0000,#0000) padding-box;border-image:none}
+.say{border-radius:14px;border:2px solid var(--k);background:#0b1512ee;padding:9px 13px 10px;font-size:14px;line-height:1.55;font-weight:800}.say b{display:block;font-size:12px;color:var(--k)}
+.tip{font-size:13px;line-height:1.6;font-weight:800;color:#f6efda;text-shadow:0 1px 2px #000}.tip b{display:inline-block;margin-right:8px;padding:0 8px;border-radius:6px;background:var(--k);color:#1b1206;font-size:11px;text-shadow:none}
+.mode{font-size:27px;letter-spacing:.02em;line-height:1.1;-webkit-text-stroke:6px #140a1f;paint-order:stroke fill;text-shadow:0 4px 0 #140a1f}.mode small{display:block;font-size:14px;-webkit-text-stroke:4px #140a1f;margin-bottom:2px}
+.jk{border:5px solid transparent;border-radius:16px;background:linear-gradient(#140a1f,#140a1f) padding-box,var(--g) border-box;box-shadow:0 0 0 2px #0a0d0c,0 12px 26px #000b;overflow:hidden}.jk img{display:block;width:100%;height:100%;border-radius:9px;object-fit:cover}
+.std{object-fit:contain;object-position:50% 100%;filter:drop-shadow(0 6px 8px #0009)}
