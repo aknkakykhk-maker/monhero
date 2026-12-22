@@ -1517,7 +1517,7 @@ function RhythmRankingScreen({
       };
       // ランク(S/SS/…)を決める点数。回数ボーナス込みの点だと満点を超えてしまうので、
       // 素点が返っているときはそちらを使う(素点が無い＝加点なしの集計ならそのまま)
-      const eventRankScore=(entry)=>entry&&entry.baseScore!==null&&entry.baseScore!==undefined?entry.baseScore:(entry?.score||0);
+      const eventRankScore=(entry)=>rhythmBareScore(entry&&entry.baseScore!==null&&entry.baseScore!==undefined?entry.baseScore:(entry?.score||0),entry?.detail);
       const totalRow=(entry,rank,mine)=>(
         <div data-rhythm-total-row className={`flex items-center gap-2 rounded-2xl border p-2 ${mine?'border-amber-300/60 bg-amber-500/10':'border-white/10 bg-slate-900/80'}`}>
           <b className="w-8 shrink-0 text-center text-xs font-black text-amber-200">{rank?`${rank}`:'—'}</b>
@@ -1785,7 +1785,7 @@ function RhythmRankingScreen({
                 </div>
                 <div className="shrink-0 text-right">
                   <p className="font-mono text-base font-black leading-tight tabular-nums text-amber-200">{entry.score.toLocaleString()}</p>
-                  <p className={`text-[11px] font-black ${RHYTHM_RANK_COLORS[rhythmRankForScore(entry.score)]}`}>{rhythmRankForScore(entry.score)}</p>
+                  <p className={`text-[11px] font-black ${RHYTHM_RANK_COLORS[rhythmRankForScore(rhythmBareScore(entry.score,entry.detail))]}`}>{rhythmRankForScore(rhythmBareScore(entry.score,entry.detail))}</p>
                 </div></>;
                 return entry.detail
                   ?<TapCard data-rhythm-ranking-detail aria-label={`${entry.userName}の判定の内訳`} onClick={()=>setRhythmRankingDetail(entry)} className="rounded-2xl border border-white/10 bg-slate-900/80 p-2" style={{paddingRight:16}}><span className="flex items-center gap-2">{inner}</span></TapCard>
@@ -1815,7 +1815,7 @@ function RhythmRankingScreen({
               </div>
               {isTotal
                 ?<p className="text-[10px] text-slate-400">総合 {rhythmRankingDetail.songCount}曲 / スコア {shownScore.toLocaleString()}</p>
-                :(()=>{const detailRank=rhythmRankForScore(baseScore===null?shownScore:baseScore);return (
+                :(()=>{const detailRank=rhythmRankForScore(rhythmBareScore(baseScore===null?shownScore:baseScore,rhythmRankingDetail.detail));return (
                   <p className="text-[10px] text-slate-400">
                     <b data-rhythm-difficulty-name className={`font-black ${rhythmDifficultyTextColor(rhythmRankingDetail.difficultyId)}`}>{RHYTHM_DEMO_DIFFICULTY_LABELS[rhythmRankingDetail.difficultyId]?.name||rhythmRankingDetail.difficultyId}</b>
                     {' / スコア '}{shownScore.toLocaleString()}{' / ランク '}
@@ -1838,7 +1838,7 @@ function RhythmRankingScreen({
               </dl>)}
               {!isTotal&&(<React.Fragment>
                 {/* コンボ数も、遊んでいるときの段と同じ色で出す(伸びるほど金へ) */}
-                <p className="mt-1 text-[10px] text-slate-400">最大コンボ <b data-rhythm-max-combo className={`font-black tabular-nums ${rhythmComboTextColor(rhythmRankingDetail.detail?.maxCombo)}`}>{rhythmRankingDetail.detail?.maxCombo??'-'}</b></p>
+                <p className="mt-1 text-[10px] text-slate-400">最大コンボ <b data-rhythm-max-combo className={`font-black tabular-nums ${rhythmComboTextColor(rhythmRankingDetail.detail?.maxCombo)}`}>{rhythmRankingDetail.detail?.maxCombo??'-'}</b>{Number(rhythmRankingDetail.detail?.comboBonus)>0&&<span data-rhythm-ranking-combo-bonus className="ml-2 whitespace-nowrap">コンボボーナス <b className="font-black tabular-nums text-amber-200">+{Number(rhythmRankingDetail.detail.comboBonus).toLocaleString()}</b></span>}</p>
                 <dl className="mt-2 grid grid-cols-2 gap-x-2 gap-y-1 text-[9px]">
                   {RHYTHM_JUDGMENT_IDS.map(id=><React.Fragment key={id}>
                     {/* ぴったりのMARVELOUSの回数。MARVELOUSの**内数**だが、並びはリザルトとそろえて

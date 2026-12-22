@@ -1189,6 +1189,8 @@ var TITLE_THUMBS = {"xmas":"data:image/jpeg;base64,/9j/2wBDAAwMDAwNDA4PDw4TFRIVE
   /* 5: 曲名の字を縮めて行を減らす(RhythmFitTitle・「…」にはしない)。難易度と決定をもう少し低く */
   /* 曲の長さ・BPM の行を残した分(約14px)は、5 の札と決定を 36px にして取り返す(2026-11-29) */
   [data-rhythm-song-detail][data-rhythm-song-note-fit="5"] [data-rhythm-difficulty-row] > button { height: 36px !important; }
+  /* SINGULARITY の段(24px)が増える曲だけ、いちばん小さい横では BPM・曲の長さの行を畳んで場所を作る(2026-12-22) */
+  [data-rhythm-song-detail][data-rhythm-song-note-fit="5"]:has(.mh-sg-plate) [data-rhythm-song-meta] { display: none !important; }
   [data-rhythm-song-detail][data-rhythm-song-note-fit="5"] [data-rhythm-song-act] button { min-height: 36px !important; }
   [data-rhythm-song-detail][data-rhythm-song-note-fit="5"] [data-rhythm-song-stats] { padding-top: 2px !important; padding-bottom: 2px !important; }
   [data-rhythm-song-detail][data-rhythm-song-note-fit="5"] [data-rhythm-song-meta] { line-height: 1.15; }

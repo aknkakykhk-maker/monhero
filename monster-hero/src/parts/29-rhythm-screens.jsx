@@ -1344,9 +1344,9 @@ const RHYTHM_SINGULARITY_PLATE_CSS=(()=>{
   const cut='polygon(9px 0,calc(100% - 9px) 0,100% 9px,100% calc(100% - 9px),calc(100% - 9px) 100%,9px 100%,0 calc(100% - 9px),0 9px)';
   return `${P}{--sg-h:36px;position:relative;display:flex!important;flex:1 0 100%!important;grid-column:1/-1!important;flex-direction:row!important;align-items:center!important;justify-content:center!important;gap:12px!important;height:var(--sg-h)!important;min-height:0!important;margin:0!important;padding:0 8px!important;border:0!important;background:none!important;box-shadow:none!important;color:#fff!important;isolation:isolate;overflow:visible!important;font-weight:900;line-height:1}
 @media (max-width:359px){${P}{--sg-h:32px}}${P}[data-sg-size=wide]{--sg-h:32px}${P}[data-sg-size=low]{--sg-h:24px}
-${P}::before{content:"";position:absolute;inset:0;z-index:-1;opacity:1!important;border:0!important;border-radius:0!important;transform:none!important;filter:none!important;mask:none!important;-webkit-mask:none!important;clip-path:${cut}!important;background:${ring('#04020c','#fff3d2','#d8b35c','#4a3780','#120c26')}!important;box-shadow:inset 0 0 0 1px #7c69b0,inset 0 -3px 0 #d8b35c!important}
+${P}::before{content:""!important;position:absolute;inset:0;z-index:-1;opacity:1!important;border:0!important;border-radius:0!important;transform:none!important;filter:none!important;mask:none!important;-webkit-mask:none!important;clip-path:${cut}!important;background:${ring('#04020c','#fff3d2','#d8b35c','#4a3780','#120c26')}!important;box-shadow:inset 0 0 0 1px #7c69b0,inset 0 -3px 0 #d8b35c!important}
 ${P}[aria-pressed=true]::before{inset:-2px 0!important;background:${ring('#000','#fffdf4','#ffd98a','#9a78e6','#2a1a5c')}!important;box-shadow:inset 0 0 0 2px #fde047,inset 0 -3px 0 #ffcf5a!important}
-${P}::after{content:"";display:block!important;position:absolute!important;inset:calc((var(--sg-h) - 44px)/2) 0!important;z-index:1;width:auto!important;height:auto!important;border:0!important;background:none!important;box-shadow:none!important;transform:none!important;animation:none!important;opacity:1!important}
+${P}::after{content:""!important;display:block!important;position:absolute!important;inset:calc((var(--sg-h) - 44px)/2) 0!important;z-index:1;pointer-events:auto!important;width:auto!important;height:auto!important;border:0!important;background:none!important;box-shadow:none!important;transform:none!important;animation:none!important;opacity:1!important}
 ${P}:active:not(:disabled)::before{transform:translateY(1px)!important}${P}:disabled::before{filter:saturate(.1) brightness(.62)!important}
 ${P}>:is(b,span){color:#fff!important;transform:none!important;text-shadow:0 0 7px #ffdf9acc,0 1px 2px #000!important;white-space:nowrap}${P}:disabled>:is(b,span){color:#b9b3c9!important;text-shadow:0 1px 2px #000!important}
 ${P}>b{font-size:20px!important;line-height:1!important}${P}>span{font-size:13px!important;line-height:1!important;letter-spacing:.24em!important;margin-right:-.24em}${P}>[data-sg-lock]{font-size:11px!important;letter-spacing:0!important;margin:0}
@@ -2344,7 +2344,7 @@ const RhythmSongSelect=({songs,difficulties,bestRecords,onPlay,notice=null,notic
                     const rowId=rowDifficultyId(entry);
                     const record=rowId?rhythmBestRecord(bestRecords,entry.songId,rowId):null;
                     const played=!!(record&&record.played);
-                    const rank=played?rhythmRankForScore(record.bestScore):'';
+                    const rank=played?rhythmRankForScore(rhythmBareScore(record.bestScore,record)):'';
                     return <small {...(main?{'data-rhythm-song-row-rank':played?rank:''}:{})}
                       className="ml-1 flex min-w-0 items-baseline gap-1 text-[10px] font-bold text-slate-400 [@container(max-width:220px)]:ml-0.5 [@container(max-width:220px)]:gap-0.5">
                       {/* 行が狭いとき(横持ちで絵を回したiPhoneなど)は、難易度の名前から先に外してスコアを切らさない
@@ -2534,7 +2534,7 @@ const RhythmSongSelect=({songs,difficulties,bestRecords,onPlay,notice=null,notic
               </b>
               <span data-rhythm-demo-combo className={`${noteTight?'hidden':'block'} whitespace-nowrap text-[10px] font-black text-slate-400 landscape:[@container(max-height:300px)]:hidden`}><span className="[@container(max-width:120px)]:hidden">MAX </span>COMBO <b className={`text-[12px] tabular-nums ${best&&best.played?'text-white':'text-slate-500'}`}>{best&&best.played?best.maxCombo:'—'}</b></span>
             </div>
-            <span data-rhythm-demo-rank className="flex flex-col items-center text-[10px] font-black text-slate-400">ランク<b className={`text-[28px] italic leading-none tracking-normal landscape:text-[24px] ${best&&best.played?RHYTHM_RANK_COLORS[rhythmRankForScore(best.bestScore)]||'text-white':'text-slate-500'}`}>{best&&best.played?rhythmRankForScore(best.bestScore):'—'}</b></span>
+            <span data-rhythm-demo-rank className="flex flex-col items-center text-[10px] font-black text-slate-400">ランク<b className={`text-[28px] italic leading-none tracking-normal landscape:text-[24px] ${best&&best.played?RHYTHM_RANK_COLORS[rhythmRankForScore(rhythmBareScore(best.bestScore,best))]||'text-white':'text-slate-500'}`}>{best&&best.played?rhythmRankForScore(rhythmBareScore(best.bestScore,best)):'—'}</b></span>
           </div>
 
           {/* 難易度をえらぶ。高さは固定(ロック中だけ「◯◯で解放」が2行になって、その曲だけ高くならないように) */}
@@ -2549,7 +2549,7 @@ const RhythmSongSelect=({songs,difficulties,bestRecords,onPlay,notice=null,notic
             const open=unlocked(item);
             const on=!!difficulty&&item.id===difficulty.id;
             const need=rhythmDifficultyUnlockRequirement(item.id,song.songId);
-            if(item.id==='SINGULARITY')return <RhythmSingularityPlate key={item.id} attrs={{'data-rhythm-difficulty':item.id,'data-rhythm-difficulty-locked':open?'0':'1'}} level={song.difficulties[item.id].level} on={on} open={open} need={need} size={viewWide?(noteTight?'low':'wide'):''} onPick={pickSingularity}/>;
+            if(item.id==='SINGULARITY')return <RhythmSingularityPlate key={item.id} attrs={{'data-rhythm-difficulty':item.id,'data-rhythm-difficulty-locked':open?'0':'1'}} level={song.difficulties[item.id].level} on={on} open={open} need={need} size={viewWide?(noteFit>=4?'low':'wide'):''} onPick={pickSingularity}/>;
             // 高さは固定(h-[66px])。ロック中だけ「◯◯で解放」が2行になり、
             // その曲だけボタンが高くなって下の行までずれていた。
             return <button key={item.id} type="button" data-rhythm-difficulty={item.id} aria-pressed={on}

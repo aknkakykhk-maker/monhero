@@ -1451,7 +1451,8 @@ const RHYTHM_MULTI = (() => {
       if (!me || !round) return;
       if (me.res && me.res.startId === round) return;
       me.res = rhythmMultiCleanResult({
-        startId: round, score: result && result.score, maxCombo: result && result.maxCombo,
+        // 部屋の順位と組のランクは、コンボボーナス(SINGULARITY)を抜いた点で比べる(人によって難易度が違うため)
+        startId: round, score: result && rhythmBareScore(result.score, result), maxCombo: result && result.maxCombo,
         cleared: result ? result.cleared !== false : false, quit: quit === true, diffId: opts && opts.diffId,
         fc: result && result.cleared !== false ? (result.allMarvelous ? 3 : result.allExcellent ? 2 : result.fullCombo ? 1 : 0) : 0,
         j: result && result.judgments ? RHYTHM_MULTI_JUDGMENT_IDS.map((id) => result.judgments[id]) : null,

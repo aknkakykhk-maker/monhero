@@ -29,6 +29,14 @@ const RHYTHM_EXTRA_DIFFICULTIES = Object.freeze([
   // 判定・刻み・相棒は HELL のまま(rhythmChartDifficultyId)。自己ベストとランキングは HELL と別に残る。公開の印は RELEASE_FLAGS.rhythmSingularity
   Object.freeze({ id:'SINGULARITY', maxScore:1050000 }),
 ]);
+// SINGULARITY のコンボボーナス(2026-12-22・社長の決定): クリアした時だけ、最大コンボ × 10点を足す。
+// 自己ベスト・順位・合算は足したあとの点で数え、ランク(MF など)と「満点の何%」は足す前の点で決める。マルチの順位も足す前の点で比べる。
+// 足した分は comboBonus として、結果・自己ベスト・順位の内訳(party)に残す(ほかの難易度では項目ごと無い)
+const RHYTHM_COMBO_BONUS_POINTS = Object.freeze({ SINGULARITY:10 });
+const rhythmComboBonusOf = (difficultyId, maxCombo, cleared) => cleared===true
+  ? (RHYTHM_COMBO_BONUS_POINTS[difficultyId]||0)*Math.max(0,Math.floor(Number(maxCombo)||0)) : 0;
+// ボーナスを抜いた点。from … comboBonus を持つ物(結果・自己ベスト・順位の内訳)。無ければそのままの点
+const rhythmBareScore = (score, from) => Math.max(0,(Number(score)||0)-Math.max(0,Math.floor(Number(from&&from.comboBonus)||0)));
 // その難易度が、どの難易度の譜面と決まり(判定・刻み・相棒)を使うか。SINGULARITY は HELL の譜面をそのまま使う
 const rhythmChartDifficultyId = id => id==='SINGULARITY'?'HELL':id;
 // 曲えらび・演奏・自己ベストで扱う難易度の全部(5難易度 + HELL)

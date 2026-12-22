@@ -1,0 +1,105 @@
+// モンヒロビートの難易度 SINGULARITY(HELL と同じ譜面を、激しく動く視点で遊ぶ段・2026-12-22)を見張る。
+//
+//   node tools/mode/rhythm-singularity-check.js
+//
+// ① 動き: 配る物(monster-hero/data/rhythm-singularity.js)が、いまの譜面・型・部品から作った物と同じで、読めるようにする決まりを守っている
+//    (見せ場はノーツの無い所だけ・叩く直前の動きは指1本ぶんまで・押す場所が画面の外へ出ない・ほかの曲と似すぎない)
+// ② 指の座標: 絵に掛けた動きの逆で、必ず元の場所へ戻る(見えている所を押せば合う)。ミラーでは左右がそっくり反対になる
+// ③ 公正: 譜面・判定・刻み・相棒の数え方が HELL と同じ
+// ④ 印: 公開の印が切のあいだは、どこにも出ない・ランキングへ送らない
+// ⑤ 記録: HELL の記録と混ざらない。前の版の記録・この段を知らない版の読み書きで消えない(CLAUDE.md ⑦)
+// ⑥ 点: コンボボーナスはクリアした時だけ・最大コンボ×10。ランクはボーナスを抜いた点で決まる
+'use strict';
+const fs=require('fs'),path=require('path'),vm=require('vm'),{spawnSync}=require('child_process');
+const ROOT=path.resolve(__dirname,'../..'),read=f=>fs.readFileSync(path.join(ROOT,f),'utf8');
+let failed=0;const ok=(name,cond,detail='')=>{console.log(`${cond?'OK':'NG'}: ${name}${detail?` — ${detail}`:''}`);if(!cond)failed++;};
+
+// ① 動き
+const script=process.argv.includes('--fast')?{status:0,stdout:'省いた'}:spawnSync(process.execPath,[path.join(__dirname,'rhythm-singularity-script.js'),'--check'],{encoding:'utf8',maxBuffer:1<<24});
+ok('全曲の動きが、いまの譜面から作った物と同じで、決まりを守っている',script.status===0,((script.stdout||'').trim().split('\n')[0]||'').slice(0,300)+(script.status?'\n'+(script.stderr||'').slice(0,3000):''));
+
+// ゲームの計算を、公開の印の入・切それぞれで読む
+const load=flags=>{const ctx=vm.createContext({console,performance,RELEASE_FLAGS:flags});vm.runInContext(read('monster-hero/data/rhythm-mode.js')+`
+  ;globalThis.x={RHYTHM_SONGS,RHYTHM_PLAY_DIFFICULTIES,RHYTHM_SINGULARITY_SWAY,RHYTHM_HELL_CHARTS,rhythmScoredDifficultyIds,rhythmRankingDifficultyKey,parseRhythmRankingDifficultyKey,rhythmRankingCombinedMembers,
+    rhythmDifficultyUnlocked,rhythmChartJudgeLevel,rhythmSlideTrackingFor,rhythmSlideCheckpointIntervalMs,rhythmChartTickCount,rhythmChartSpecialFx,rhythmComboBonusOf,rhythmBareScore,rhythmRankForScore,rhythmSongDifficultyDefs,rhythmChartDifficultyId};`,ctx);return ctx.x;};
+const on=load({rhythmHell:true,rhythmSingularity:true}),off=load({rhythmHell:true,rhythmSingularity:false}),songs=Object.keys(on.RHYTHM_SINGULARITY_SWAY);
+
+// ③ 公正
+const diff=[];
+for(const id of songs){
+  const song=on.RHYTHM_SONGS.find(s=>s.songId===id),a=song&&song.difficulties.HELL,b=song&&song.difficulties.SINGULARITY;
+  if(!a||!b){diff.push(id+' 譜面が無い');continue;}
+  if(a.notes!==b.notes)diff.push(id+' ノーツの並びが別の物');
+  if(!(b.level>a.level))diff.push(id+` 表示の Lv.(${a.level} → ${b.level})`);
+  for(const [name,f] of [['判定に使う Lv.',c=>on.rhythmChartJudgeLevel(id,c[0],c[1])],['スライドの確かめの細かさ',c=>on.rhythmSlideCheckpointIntervalMs(c[0],on.rhythmChartJudgeLevel(id,c[0],c[1]))],
+    ['追従の許し',c=>on.rhythmSlideTrackingFor(c[0])],['刻みの数',c=>on.rhythmChartTickCount(song,c[1],c[0])],['その譜面だけの演出',c=>on.rhythmChartSpecialFx(id,c[0])]])
+    if(JSON.stringify(f(['HELL',a]))!==JSON.stringify(f(['SINGULARITY',b])))diff.push(id+' '+name+'が HELL と違う');
+}
+ok(`譜面・判定・刻みが HELL と同じ(${songs.length}曲)`,songs.length>0&&!diff.length,diff.slice(0,8).join(' / '));
+// ミラー・アシストで作り直した譜面でも、判定に使う Lv.(judgeLevel)が残る
+const turned=(()=>{const src=read('monster-hero/src/parts/13-bgm-and-rhythm-settings.jsx'),at=src.indexOf('const rhythmTransformChart = ');return src.slice(at,src.indexOf('\n};',at)+3);})();
+ok('ミラー・アシストの譜面も、判定は HELL の Lv. で決める',/\{\.\.\.chart\b/.test(turned));
+const buddy=read('monster-hero/src/parts/33-rhythm-buddy.jsx');
+ok('相棒の上手さ・慣れ・記録は HELL として数える',/const rhythmBuddyDiffOf = /.test(buddy)&&(buddy.match(/rhythmBuddyDiffOf\(/g)||[]).length>=3&&!/RHYTHM_BUDDY_DIFF_IDS = Object\.freeze\(\[[^\]]*SINGULARITY/.test(buddy));
+for(const [f,re] of [['monster-hero/src/parts/18-player-rank.jsx',/BEAT_RANK_XP = [^;]*SINGULARITY: \d+/],['monster-hero/src/parts/35-raid-jack.jsx',/RAID_JACK_RHYTHM_DIFFICULTY_FACTORS = [^;]*SINGULARITY: [\d.]+/],['monster-hero/data/rhythm-event.js',/RHYTHM_EVENT_PLAY_BONUS_RATES = [^;]*SINGULARITY: [\d.]+/]])
+  ok('もらえる物の表に SINGULARITY がある(無いと0になる): '+path.basename(f),re.test(read(f)));
+
+// ④ 印
+const any=off.RHYTHM_SONGS.find(s=>s.songId===songs[0]);
+ok('印が切のあいだは、どの曲にも出ない',songs.every(id=>!off.RHYTHM_SONGS.find(s=>s.songId===id).difficulties.SINGULARITY)&&!off.rhythmSongDifficultyDefs(any).some(d=>d.id==='SINGULARITY'));
+ok('印が切のあいだは、数える難易度に入らず、ランキングの鍵も作らない',!off.rhythmScoredDifficultyIds().includes('SINGULARITY')&&off.rhythmRankingDifficultyKey(songs[0],'SINGULARITY',1)===null&&off.rhythmScoredDifficultyIds().includes('HELL'));
+ok('HELL の印が切なら、SINGULARITY も出ない',!load({rhythmHell:false,rhythmSingularity:true}).RHYTHM_SONGS.find(s=>s.songId===songs[0]).difficulties.SINGULARITY);
+const key=on.rhythmRankingDifficultyKey(songs[0],'SINGULARITY',1);
+ok('印を入れると、HELL と別の鍵で送る',key===`Rhythm-${songs[0]}-SINGULARITY`&&on.parseRhythmRankingDifficultyKey(key).difficultyId==='SINGULARITY'&&on.rhythmRankingCombinedMembers(songs[0]).includes(key)&&on.rhythmRankingCombinedMembers(songs[0]).includes(`Rhythm-${songs[0]}-HELL`));
+const noView=Object.keys(on.RHYTHM_HELL_CHARTS).find(id=>!songs.includes(id)&&on.RHYTHM_SONGS.some(s=>s.songId===id));
+ok('専用の動きが無い曲(空中のノーツが無い曲)には出ない',!noView||(!on.RHYTHM_SONGS.find(s=>s.songId===noView).difficulties.SINGULARITY&&!on.rhythmRankingCombinedMembers(noView).some(k=>k.includes('SINGULARITY'))),noView||'対象なし');
+ok('その曲の MASTER を1回クリアすると開く(HARD だけでは開かない)',on.rhythmDifficultyUnlocked('a','SINGULARITY',{a:{MASTER:{clear:true}}})===true&&on.rhythmDifficultyUnlocked('a','SINGULARITY',{a:{HARD:{clear:true},EXPERT:{clear:true}}})===false&&on.rhythmDifficultyUnlocked('a','SINGULARITY',{b:{MASTER:{clear:true}}})===false);
+
+// ⑤ 記録・⑥ 点
+const settings=read('monster-hero/src/parts/13-bgm-and-rhythm-settings.jsx');
+const pick=name=>{const at=settings.indexOf(`const ${name} = `);return settings.slice(at,settings.indexOf('\n};',at)+3);};
+const records=game=>{const ctx={RHYTHM_SONGS:game.RHYTHM_SONGS,rhythmSongDifficultyDefs:game.rhythmSongDifficultyDefs,RHYTHM_JUDGMENT_IDS:['MARVELOUS','EXCELLENT','GREAT','GOOD','BAD','MISS'],Object,Number,Math,Array,JSON,String};
+  vm.runInNewContext(['normalizeRhythmBestRecord','normalizeRhythmBestRecords','mergeRhythmBestRecord'].map(pick).join('\n')+'\nthis.r={one:normalizeRhythmBestRecord,all:normalizeRhythmBestRecords,merge:mergeRhythmBestRecord};',ctx);return ctx.r;};
+const R=records(on),old=records(off),id=songs[0];
+const saved={[id]:{HELL:{bestScore:1001234,maxCombo:700,played:true,clear:true},SINGULARITY:{bestScore:1049000+8780,comboBonus:8780,maxCombo:878,played:true,clear:true,judgments:{MARVELOUS:900}}}};
+const now=R.all(saved),kept=old.all(saved);
+ok('SINGULARITY の記録とボーナスの項目が、読み直しても残る',now[id].SINGULARITY.bestScore===1057780&&now[id].SINGULARITY.comboBonus===8780&&now[id].HELL.bestScore===1001234);
+ok('この段を知らない版(印が切)で読み書きしても、記録が消えない',kept[id].SINGULARITY&&kept[id].SINGULARITY.bestScore===1057780&&kept[id].SINGULARITY.comboBonus===8780);
+ok('ほかの難易度の記録には、ボーナスの項目が付かない',!('comboBonus' in now[id].HELL)&&!('comboBonus' in R.one({bestScore:5,maxCombo:3})));
+const better=R.merge(now[id].SINGULARITY,{score:1060000,comboBonus:9000,maxCombo:900,cleared:true,judgments:{}}),worse=R.merge(now[id].SINGULARITY,{score:900000,comboBonus:9990,maxCombo:999,cleared:true,judgments:{}});
+ok('新記録ではボーナスも一緒に替わり、届かない時は前のまま',better.bestScore===1060000&&better.comboBonus===9000&&worse.bestScore===1057780&&worse.comboBonus===8780&&worse.maxCombo===999);
+ok('コンボボーナスは、クリアした SINGULARITY だけ・最大コンボ×10点',on.rhythmComboBonusOf('SINGULARITY',878,true)===8780&&on.rhythmComboBonusOf('SINGULARITY',878,false)===0&&on.rhythmComboBonusOf('SINGULARITY',878)===0&&['EASY','MASTER','HELL'].every(d=>on.rhythmComboBonusOf(d,878,true)===0));
+ok('ランクは、ボーナスを抜いた点で決まる(105万に届かない点に MF を付けない)',on.rhythmRankForScore(1057780)==='MF'&&on.rhythmRankForScore(on.rhythmBareScore(1057780,now[id].SINGULARITY))!=='MF'&&on.rhythmRankForScore(on.rhythmBareScore(1050000+8780,{comboBonus:8780}))==='MF'&&on.rhythmBareScore(1001234,now[id].HELL)===1001234);
+// 点からランクを出す所が、全部ボーナスを抜いているか(新しい画面を足した時の抜けを見つける)
+const bare=[];for(const f of ['29-rhythm-screens.jsx','30-rhythm-play.jsx','58-screen-rhythm.jsx','73-screen-rhythm-history.jsx']){const s=read('monster-hero/src/parts/'+f);for(const m of s.matchAll(/rhythmRankForScore\(([^;]{0,60})/g)){const line=s.slice(0,m.index).split('\n').length;if(!/^(rhythmBareScore|bareScore|eventRankScore|rankScore|h\.score)/.test(m[1])&&!/^\s*(\/\/|\*|\/\*)/.test(s.split('\n')[line-1]))bare.push(f+':'+line);}}
+ok('点からランクを出す画面は、全部ボーナスを抜いた点を渡している',!bare.length,bare.join(' / '));
+const play=read('monster-hero/src/parts/30-rhythm-play.jsx'),multi=read('monster-hero/src/parts/77-screen-rhythm-multi.jsx');
+ok('ビートPと部屋の順位は、ボーナスを抜いた点で数える',/rhythmEventPointAwardAt\(Date\.now\(\),song\.songId,bareScore,/.test(play)&&/score: result && rhythmBareScore\(result\.score, result\)/.test(multi));
+
+// ② 指の座標(画面の部品なしで、カメラの計算だけを動かす)
+const {loadGame,readOut}=require('./singularity/game'),game=loadGame({songs:readOut().songs});
+const area={querySelector:()=>null,querySelectorAll:()=>[],childElementCount:0};let far=0,asym=0,seen=0,again=0;
+for(const song of songs.filter((_,i)=>i%7===0)){
+  const cam=game.sg.camera(song),twin=game.sg.camera(song),mirror=game.sg.camera(song,{mirror:true}),end=game.hellChart(song).durationMs;
+  for(const [w,h,lift] of [[390,797,.25],[844,390,.39]]){
+    game.LIFT.ratio=game.LIFT.base=lift;game.LINE.ratio=.8;const rect={left:12,top:40,width:w,height:h};
+    for(let t=1000;t<end;t+=977){
+      cam.draw(area,t,rect);mirror.draw(area,t,rect);seen++;
+      for(const [x,y] of [[60,300],[200,350],[330,120]]){
+        const s=cam.toScreen(x,y),b=cam.toStage(s);far=Math.max(far,Math.hypot(b.x-x,b.y-y));
+        const m=mirror.toScreen(2*12+w-x,y);asym=Math.max(asym,Math.hypot(m.x-(2*12+w-s.x),m.y-s.y));
+      }
+    }
+    // 巻き戻しても、同じ時刻なら同じ姿勢
+    for(const t of [end*.7,end*.2,end*.5]){cam.draw(area,t,rect);twin.draw(area,t,rect);const a=cam.toScreen(100,200),b=twin.toScreen(100,200);again=Math.max(again,Math.hypot(a.x-b.x,a.y-b.y));}
+  }
+}
+ok('絵に掛けた動きの逆で、指の座標が元へ戻る',seen>100&&far<.01,`ずれ 最大 ${far.toFixed(4)}px・${seen}か所`);
+ok('ミラーの時は、動きも左右がそっくり反対になる',asym<.01,`ずれ 最大 ${asym.toFixed(4)}px`);
+ok('同じ曲の同じ時刻は、いつ見ても同じ動き(巻き戻しても)',again===0);
+
+// 測る時は箱を戻す・端末では読めるまで始めない
+const common=read('tools/mode/song-files/common.txt'),loader=read('tools/mode/song-files/loader.js');
+ok('判定線の高さは、道を動かす前の場所で測る',/closest\?\.\('\[data-eclipse-rig\]'\)\?\._still/.test(common)&&/b\._still=still/.test(read('tools/mode/singularity/runtime.js')));
+ok('動きを読めない時は、動かないまま始めずに「戻る」へ返す',/throw mhSingularity\.error/.test(loader)&&/retryChart/.test(loader.slice(loader.indexOf('mhSingularityLoad'))));
+console.log(failed?`\n${failed}件 NG`:'\nすべてOK');process.exit(failed?1:0);
