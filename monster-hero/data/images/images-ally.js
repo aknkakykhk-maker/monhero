@@ -113,7 +113,7 @@ const PANDORA_SHADOW_IMG = "images/monsters/pandora-shadow.png?v=3883210975c5";
 const PANDORA_ANGEL_IMG = "images/monsters/pandora-angel.PNG?v=d3dedf0b3d90";
 const SUEZO_IMG = "images/monsters/suezo.png?v=979846ef01a1";
 const SUEZO_DYE_MASK = "images/monsters/suezo-dye-mask.PNG?v=ce9b0ee85836";
-const GOLEM_IMG = "images/monsters/golem.png?v=8106dff84f6b";
+const GOLEM_IMG = "images/monsters/golem.png?v=787cb7dfa828";
 const GOLEM_DYE_MASK = "images/monsters/golem-dye-mask.PNG?v=b6b1cf1c4bf0";
 const MONOL_IMG = "images/monsters/monol.png?v=64e141b7fbb1";
 const OBORO_IMG = "images/monsters/oboro.png?v=b9f9b77e528d";
@@ -361,7 +361,7 @@ const PANDORA_FACE_ICON = "images/monster-icons/face/pandora.png?v=2f1277f1d3bb"
 const PANDORA_DEVIL_FACE_ICON = "images/monster-icons/face/pandora-devil.png?v=7fe2b50d9912";
 const PANDORA_ANGEL_FACE_ICON = "images/monster-icons/face/pandora-angel.png?v=4b62f08ab824";
 const SUEZO_FACE_ICON = "images/monster-icons/face/suezo.png?v=696938ca7d63";
-const GOLEM_FACE_ICON = "images/monster-icons/face/golem.png?v=8ef71840d1d5";
+const GOLEM_FACE_ICON = "images/monster-icons/face/golem.png?v=0ec47406fdeb";
 const MONOL_FACE_ICON = MONOL_ICON;
 const OBORO_FACE_ICON = OBORO_ICON;
 const PLANT_FACE_ICON = "images/monster-icons/face/plant.png?v=b79e75dedc41";
@@ -690,7 +690,7 @@ const MONSTER_THUMBS = {
   "Eiki": "images/monster-thumbs/eiki.png?v=16fc18f0557a",
   "Floriel": "images/monster-thumbs/floriel.png?v=0e36c718265c",
   "Ghost": "images/monster-thumbs/ghost.png?v=2f425d0bdb0c",
-  "Golem": "images/monster-thumbs/golem.png?v=0f4c785f6be0",
+  "Golem": "images/monster-thumbs/golem.png?v=b889ef105a21",
   "Ham": "images/monster-thumbs/ham.png?v=ebd15987815c",
   "Iblis": "images/monster-thumbs/iblis.png?v=03f0805f8042",
   "Illumine": "images/monster-thumbs/illumine.png?v=34fc3f9c816a",
@@ -1704,7 +1704,7 @@ const ART_BODY_CENTERS = {
   "monsters/ghost-dye-mask.PNG": [0.5, 0.445, 0.122, 0, 0.89, 1],
   "monsters/ghost.png": [0.498, 0.425, 0.16, 0, 0.865, 1],
   "monsters/golem-dye-mask.PNG": [0.501, 0.417, 0.132, 0.153, 0.868, 0.905],
-  "monsters/golem.png": [0.501, 0.417, 0.132, 0.153, 0.872, 0.901],
+  "monsters/golem.png": [0.501, 0.409, 0.132, 0.053, 0.872, 0.901],
   "monsters/ham.png": [0.512, 0.604, 0.244, 0.119, 0.76, 0.948],
   "monsters/henger.png": [0.5, 0.421, 0.028, 0, 0.972, 0.767],
   "monsters/iblis.png": [0.511, 0.493, 0.164, 0.197, 0.824, 0.774],
@@ -1811,7 +1811,7 @@ const MONSTER_BATTLE_ART = {
   "Floriel": "images/monster-battle/floriel.png?v=6957c8a99634",
   "Floriel:after": "images/monster-battle/floriel-after.png?v=b3cb5955e292",
   "Ghost": "images/monster-battle/ghost.png?v=061890f02973",
-  "Golem": "images/monster-battle/golem.png?v=ab619c67f040",
+  "Golem": "images/monster-battle/golem.png?v=6b2f1a25b89c",
   "Ham": "images/monster-battle/ham.png?v=4d0cfadd09c6",
   "Iblis": "images/monster-battle/iblis.png?v=86d44d1f9520",
   "Illumine": "images/monster-battle/illumine.png?v=d62125480e0e",
