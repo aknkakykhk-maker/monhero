@@ -129,8 +129,8 @@ const QUICK_RUN_ANYWHERE_RELEASE = true;
 //   HOMEの「おしゃべり」・仲良し度の行動 chat のヘルプ表示・更新履歴・お話「話せるようになった日」がこの印で一緒に出る
 // 叩いた時の光(RHYTHM_LIGHT_RELEASE)と、サビ・曲の終わり(RHYTHM_SCENE_LIGHT_RELEASE)の新しい見せ方。社長の合図まで偽。真にすると全員に出て、ヘルプの説明も一緒に入れ替わる
 // ★使うのは 30-rhythm-light-pen.jsx だが、ヘルプの一覧は RELEASE_FLAGS を読み込みの時に1回だけ見るので、RELEASE_FLAGS より前のここに置く
-const RHYTHM_LIGHT_RELEASE = false;
-const RHYTHM_SCENE_LIGHT_RELEASE = false;
+const RHYTHM_LIGHT_RELEASE = true;
+const RHYTHM_SCENE_LIGHT_RELEASE = true;
 const RELEASE_FLAGS = { speciesChallenge: SPECIES_CHALLENGE_PUBLIC_RELEASE, tactics: TACTICS_MODE_PUBLIC_RELEASE,
   rhythmHell: true,
   // 新しいホームと各入口(2026-12-22 ホーム刷新)。印の本体は 21-home-refresh-nav.jsx の HOME_REFRESH_PUBLIC_RELEASE(あとから読み込まれるので呼ばれたときに読む)

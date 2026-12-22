@@ -9,7 +9,7 @@
 // ・重さの決めごと: 押すたびに変わる物は、上の帯の中で塗り直すだけにする(層を足さない)。その字は大きさを決めた箱(contain:strict)に入れ、並べ直しを起こさない。
 //   演奏中に変えるのは transform と opacity と切り抜きだけ(left・width・字の大きさは変えない)。判定の字とコンボは専用の小さな板(RHYTHM_HUD_INK)へ先に焼いた字を写し、
 //   弾むのは板ごと動かすだけ。演奏中に部品を出し入れしない。にじむ影(ぼかし)は使わない
-const RHYTHM_HUD_LOOK_RELEASE=false;
+const RHYTHM_HUD_LOOK_RELEASE=true;
 const RHYTHM_HUD_LOOK_KEY='mh_rhythm_hud_look_v1';
 const rhythmHudLookPreference=()=>{try{const v=typeof localStorage!=='undefined'?localStorage.getItem(RHYTHM_HUD_LOOK_KEY):null;return v==='0'||/^1/.test(String(v||''))?v[0]:'';}catch(e){return '';}};
 const rhythmHudLookSetPreference=value=>{const next=value==='1'||value==='0'?value:'';
