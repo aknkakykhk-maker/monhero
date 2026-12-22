@@ -360,7 +360,7 @@ const CardPackResult = ({ db, result, kit, press, onDetail, box }) => {
   ); };
   const cell = (label, value, more) => <span {...more}><small>{label}</small><b>{value}</b></span>;
   return (
-    <div data-card-pack-result-view className="cps-result" data-wide={wide ? '1' : undefined}>
+    <div data-card-pack-result-view className="cps-result overflow-y-auto" data-wide={wide ? '1' : undefined}>
       <div className="cps-heroes" data-n={heroes.length}><CardPackSeal tone={heroes[0] ? heroes[0].rarity : 'normal'} lit ms={700}/>{order.map((r) => tile(r, heroes.indexOf(r), true))}</div>
       <div className="cps-sum" data-card-pack-summary>
         {cell('NEW', rows.filter((r) => r.fresh).length)}
@@ -636,8 +636,6 @@ html[data-mh-refresh] .mh-screen-shell.cps.cps>.mh-screen-head.mh-screen-head{ba
 .cps-spot-card{position:absolute;inset:0;display:block;perspective:1100px;--cw:200px}
 .cps-spot-card .cps-side{box-shadow:0 10px 16px #000c}.cps-spot-card .cps-flip{transition-duration:.42s}
 .cps-leap{position:absolute;inset:0;display:block;transform-style:preserve-3d}
-/* 戦術カードの字は、カードの幅に合わせて縮める(横の低い画面で、説明の下が題字に隠れていた) */
-.cps-spot [data-card-tactic-title]{font-size:min(22px,10cqw)!important}.cps-spot [data-card-tactic-desc]{font-size:min(14px,6.2cqw)!important}
 /* 照りはめくれた直後の1回だけ。止まった後は何も重ねない */
 .cps-spot[data-stage="open"] .front>.cps-gl::after{animation-duration:.6s}
 .cps-spot[data-full="0"] .cps-leap{animation:none}
