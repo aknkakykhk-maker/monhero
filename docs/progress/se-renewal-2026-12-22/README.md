@@ -177,8 +177,17 @@
 - 新しく作った物 `se-su-*`(25本): go・win・lose・period(期の区切り)・success・great・grand・fail・bad・praise・levelup・use・step・drum・whoosh・throw・place・tag(友情タッグ)・gather・appear・qi・flash・impact・sparkle・fuse(合体)
 - 戦いの音をそのまま使う物: hit=`se-bt2-p-punch` / bigTech=`se-bt2-c-strike` / crit・ko=`se-bt2-crit` / hitTaken=`se-bt2-enemy` / guard=`se-bt2-guard` / heal=`se-bt2-heal` / slash=`se-bt2-p-slash` / 試合の `MSB_SE` は属性ごとに `se-bt2-h-*`(弱い技)・`se-bt2-b-*`(強い技)
 - ボタンの決定・戻る・選ぶは `se-ui-*`(全部のボタンの共通の口)
-- 合体は枝 `claude/success-wood-rooms-20261222` の 1200ms から1本鳴らす(回る → 止まる → 光の柱 → 現れる)。強さは神殿の再生とそろえてある
-- 友情タッグ・大成功の決めは、ソダテくんが時刻を直している所。長さが変わったら合わせる
+- 合体は2本に分けた: `se-su-fuse-spin`(1200ms から。回る → 静まる)と `se-su-fuse-light`(光の柱と同時。ふつうに進めば 3175ms)。途中で押したら spin を 0.12秒で小さくして止め、light を柱と同時に鳴らす。`se-su-fuse` は分ける前の1本(使わない)
+- 友情タッグ・大成功(時刻は場面の始まりから。ソダテくんの表):
+
+| 音 | 鳴らす時刻 | 合わせた所 |
+| --- | --- | --- |
+| `se-su-tag` | 50 | 帯が入る → 字の決め 625 → 帯が消える 1290 |
+| `se-su-tagfin` | 1300(タッグだけの時) | 光が集まる → 1560 決め → 1890 |
+| `se-su-burst` | 1200(大成功だけの時) | 溜め → 1500 閃光 → 1990 着地 |
+| `se-su-bond` | 1200(重なった時) | 溜め → 1550 絆の大爆発 → 2130 着地 |
+
+  結果の画面の音は `great`(大成功)・`success`。場面を押してとばした時は、鳴っている音を 0.12秒で小さくして止める
 
 ## 今ある効果音の一覧
 

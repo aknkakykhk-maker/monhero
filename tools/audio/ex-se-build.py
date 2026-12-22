@@ -866,6 +866,28 @@ def b_whirl(t):
     big(t, 750, -1, -2, .2, .5); wind(t, 745, -7, 0, 0, .3); ms_, gap, k = 790, 95, 0
     while ms_ < 985: wind(t, ms_, -10 + k, -1 + k * 2, .7 * (-1) ** k, .2); ms_ += gap; gap *= .82; k += 1                                                                 # 回転が速く高くなる
 BOSS['kawazu'] = (-1, b_whirl, c_whirl, 1010, 1.8, 5000)
+# 合体は、押すと次の段へ進むので2本に分ける: spin(回る 0〜1980。静まる所まで)/ light(光の柱から余韻まで)。同じ1本を切るので、続けて鳴らせば元どおり
+def cutpart(k, a, b):
+    def go():
+        x = KIT[k](); I, _ = L.measure(x); x = soft(x * 10 ** ((KITDB[k] - I) / 20)); y = x[int(a * SR):int(b * SR) if b else None].copy()
+        return L.fade(y, 0, .02) if b else y
+    return go
+for _n, _a, _b in (('fuse-spin', 0, 1.975), ('fuse-light', 1.975, None)): KIT['ms-' + _n] = ALL['bt2:ms-' + _n] = cutpart('ms-fuse', _a, _b); KITDB['ms-' + _n] = None
+# 友情タッグ・大成功(ソダテくんの時刻。場面の始まり 0): 帯 50 → 字の決め 625 → 帯が消える 1310 / タッグだけ 1300 → 1560 / 大成功だけ 1200 → 1500 → 着地 1990 / 重なり 1200 → 1550 → 着地 2130
+#   場面が 2100〜2500 で結果の画面に替わり、結果の音が鳴るので、そこまでに余韻を小さくする
+def m_tag(t):      # 50ms から鳴らす
+    wind(t, 0, -6, 0, -.7, .3); wind(t, 90, -8, 3, -.2); boom(t, 210, -4, 'a'); t.swell(560, 'ms-big-rise', -11, ('tape', 5), sec=.24); chord(t, 300, (0, 7), -14, 'a', 0, .25)
+    t.cut(575, .15); boom(t, 575, 5, 'a'); t.add(575, s('ms-kiki-hit', ('tape', 1), ('fade', [0, .4]), dur=.9), -7, .3); chord(t, 575, (0, 4, 7, 12, 16), -8, 'a', 0, .6); chord(t, 578, (12, 19), -9, 'b'); gliss(t, 640, (7, 12, 16, 19, 24), 50, -10); wind(t, 1240, -10, 4, .7, .2)
+def m_tagfin(t):   # 1300ms から
+    gliss(t, 0, (0, 4, 7, 12), 55, -11); t.swell(245, 'ms-magic-l', -10, ('tape', 3), sec=.22); t.cut(260, .15); boom(t, 260, 4, 'a'); chord(t, 260, (0, 7, 12, 16), -8, 'a', 0, .7); chord(t, 262, (12, 16, 19), -8, 'b'); boom(t, 590, 0, 'a'); chord(t, 590, (5, 9, 12), -12, 'a', 0, .4)
+def m_great(d1, d2, more):    # 1200ms から。d1 = 閃光 / d2 = 「大成功」の着地
+    def f(t):
+        for i in range(5): t.add(i * d1 / 5, sub(62 + i * 8, 44, .16), -11 + i, .1); t.add(i * d1 / 5, drum(0), -14 + i, .15)
+        t.swell(d1 - 14, 'raid-charge', -8, ('tape', 3), sec=min(.28, d1 / 1000 - .03)); t.cut(d1, .1); boom(t, d1, 7 + more, 'a', 1); t.add(d1, s('ms-big-boom', ('tape', 1 - more), ('fade', [0, .5]), dur=1.3), -7, .2); chord(t, d1, (0, 7, 12, 16) if more else (0, 7, 12), -9, 'a', 0, .5)
+        if more: gliss(t, d1 + 60, D2, 48, -9); chord(t, d1 + 4, (12, 16, 19), -9, 'b')
+        wind(t, d1 + 280, -11, 2); t.cut(d2, .25); boom(t, d2, 5, 'a'); chord(t, d2, (0, 4, 7, 12, 16) if not more else (0, 7, 12, 16, 19), -7, 'a', 0, .8); chord(t, d2 + 2, (12, 19, 24), -8, 'b'); spark(t, d2 + 20, -14, 2)
+    return f
+ms('tag', -18, 1.9, m_tag, .9); ms('tagfin', -18, 1.7, m_tagfin, 1.0); ms('burst', -17, 2.0, m_great(300, 790, 0), 1.0); ms('bond', -15.8, 2.3, m_great(350, 930, 1), 1.2)
 
 if __name__ == '__main__':
     out = sys.argv[1]; only = sys.argv[sys.argv.index('--only') + 1].split(',') if '--only' in sys.argv else list(ALL)
@@ -879,7 +901,7 @@ if __name__ == '__main__':
     if only == ['boss']: only = [k for k in ALL if k.startswith('boss:')]
     os.makedirs(out, exist_ok=True)
     for k in only:  # 短い音の大きさは、0.8秒ぶん(後ろは無音)として測る
-        x = ALL[k](); I, TP = L.measure(np.concatenate([x, np.zeros((max(0, int(.8 * SR) - len(x)), 2), np.float32)])); x = soft(x * 10 ** ((-13.2 - I) / 20), .74, .45) if k == 'boss:apocalypse' else soft(x * 10 ** ((KITDB.get(k[4:], -15.7) - I) / 20)); I2, TP2 = L.measure(np.concatenate([x, np.zeros((max(0, int(.8 * SR) - len(x)), 2), np.float32)]))
+        x = ALL[k](); I, TP = L.measure(np.concatenate([x, np.zeros((max(0, int(.8 * SR) - len(x)), 2), np.float32)])); x = soft(x * 10 ** ((-13.2 - I) / 20), .74, .45) if k == 'boss:apocalypse' else x if KITDB.get(k[4:], 0) is None else soft(x * 10 ** ((KITDB.get(k[4:], -15.7) - I) / 20)); I2, TP2 = L.measure(np.concatenate([x, np.zeros((max(0, int(.8 * SR) - len(x)), 2), np.float32)]))
         p = os.path.join(out, ('se-boss-%s.mp3' % k[5:]) if k.startswith('boss:') else 'se-%s.mp3' % k[4:] if k.startswith(('bt2:ui-', 'bt2:rw-', 'bt2:pk-', 'bt2:pka-', 'bt2:pkb-', 'bt2:rt-')) else 'se-su-%s.mp3' % k[7:] if k.startswith('bt2:ms-') else 'se-bt2-%s.mp3' % k[4:] if k.startswith('bt2:') else 'se-ex-%s.mp3' % k)
         subprocess.run(['ffmpeg', '-v', 'error', '-y', *L.PCM, '-i', '-', '-map_metadata', '-1', '-c:a', 'libmp3lame', '-b:a', '192k', p], input=x.astype(np.float32).tobytes(), check=True)
         print('%-8s %.2f秒 %.1f LUFS 最大 %.1f dBTP %dKB' % (k, len(x) / SR, I2, TP2, os.path.getsize(p) // 1024))
