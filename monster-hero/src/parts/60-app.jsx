@@ -16646,8 +16646,9 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
       const useNote=presentNote||(def.duration==='style'?`戦い方を${tacticsExStyleLabel(def,next,slotIdx,mon.id)}に切り替えた`:def.useNote)||'';
       if(useNote&&!presentNote) pushBattleLog(`　→ ${useNote}`,'ally');
       addPopup(`EX ${def.name}！${toggled}`,'hero','text-fuchsia-300 font-black text-xl drop-shadow-md',undefined,slotIdx);
-      Audio_.se.special();
-      showTacticsExCutin({ slotIndex:slotIdx, effect:def.effect, monId:mon.id, imgUrl:mon.imgUrl, colors:mon.colors, monName:mon.masuName||mon.name, exName:def.name,
+      const boostCutin=typeof battleFxBoostExOn==='function'&&battleFxBoostExOn(mon.id,def.effect); // 強化したカットインは、自分の音を持つ
+      if(!boostCutin) Audio_.se.special();
+      showTacticsExCutin({ ...(boostCutin?{boost:true}:{}), slotIndex:slotIdx, effect:def.effect, monId:mon.id, imgUrl:mon.imgUrl, colors:mon.colors, monName:mon.masuName||mon.name, exName:def.name,
         styleLabel:def.duration==='style'?tacticsExStyleLabel(def,next,slotIdx,mon.id):'', note:useNote });
       if(typeof onUse==='function') onUse({ def, slotIdx, mon, state:next });
     }

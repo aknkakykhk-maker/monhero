@@ -136,6 +136,14 @@
       "role": "強化した必殺技の映像を戦いの画面に重ねて流す部品(音・とばす・手放す。流せない時は今までの動画)"
     },
     {
+      "file": "24-battle-fx-boost-excut.jsx",
+      "role": "EXスキルのカットイン32個の見せ場と描く部品(見本から自動で取り込む: tools/battle/battle-fx-boost-excut-sync.js)"
+    },
+    {
+      "file": "24-battle-fx-boost-excutin.jsx",
+      "role": "強化したEXスキルのカットインを出す部品(染めた立ち絵の用意・時計・音・手放す。出せない時は今までのカットイン)"
+    },
+    {
       "file": "24-battle-fx-boost-stage.jsx",
       "role": "技の演出の強化を戦いの画面に置く部品(1発の段取り・canvas・使う子の焼き・CRITICAL!)"
     },
