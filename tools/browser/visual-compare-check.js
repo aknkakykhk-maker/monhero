@@ -522,13 +522,14 @@ const pool = async (jobs, n) => { let i = 0; await Promise.all(Array.from({ leng
     if (c && c.same) d.intended = p.intended;
   }
   // 枝の中の控え(visual-intended.json)。この PR で足した分だけが効く。書き方に誤りがあれば1件も使わずに落とす
-  let recordBad = [], records = [], left = [], rows = new Map();
+  let recordBad = [], records = [], left = [], rows = new Map(), mainRows = new Map();
   try {
     const head = INTENDED.parse(fs.existsSync(path.join(ROOT, INTENDED.FILE)) ? fs.readFileSync(path.join(ROOT, INTENDED.FILE), 'utf8') : '');
     if (head.length) {
       const run = (args) => execFileSync('git', args, { cwd: ROOT, stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 64 << 20 });
       const before = INTENDED.parse(INTENDED.readAt(run, base, INTENDED.FILE)); // まだ無いときだけ空。読めなければ落とす
-      rows = INTENDED.ledgerRows(INTENDED.readAt(run, base, INTENDED.LEDGER) || '');
+      rows = INTENDED.ledgerRows(INTENDED.readAt(run, 'HEAD', INTENDED.LEDGER) || ''); // 検査を回している枝の台帳
+      mainRows = INTENDED.ledgerRows(INTENDED.readAt(run, base, INTENDED.LEDGER) || '');
       recordBad = INTENDED.problems(head, SCENES.map((sc) => sc.id), SIZES.map((z) => z.tag), (id) => rows.has(id));
       records = recordBad.length ? [] : INTENDED.effective(head, before);
       left = INTENDED.leftovers(head, before);
@@ -558,7 +559,7 @@ const pool = async (jobs, n) => { let i = 0; await Promise.all(Array.from({ leng
   if (missedUniq.length > 6) console.log(`  …ほか ${missedUniq.length - 6} 件(${rel(partial ? path.join(OUT, 'result-partial.json') : RESULT)})`);
   open.slice(0, 8).forEach((d) => console.log(`  違い: ${d.name}(${d.sizeName}) ${d.sizeChanged ? '絵の大きさが違う' : `${d.rate}%`}${d.overLimit ? ` — ${d.overLimit}` : ''} → ${d.shot}`));
   diffs.filter((d) => d.byFile).forEach((d) => console.log(`  意図した違い(控え): ${d.name}(${d.sizeName}) ${d.rate}% ${d.intended}`));
-  [...new Set(diffs.filter((d) => d.byFile).map((d) => d.ok))].forEach((id) => console.log(`  台帳の行: ${rows.get(id)}…`));
+  [...new Set(diffs.filter((d) => d.byFile).map((d) => d.ok))].forEach((id) => console.log(`  台帳の行: ${rows.get(id)}…${mainRows.has(id) ? '' : '  ※ main の台帳にはまだ無い行(窓口は社長の OK を確かめる)'}`));
   recordBad.forEach((x) => console.log(`  控えの書き方: ${x}`));
   if (left.length) console.log(`  注意: main に残った控え ${left.length} 件は効かない(消してよい)`);
   const unused = partial ? [] : records.filter((e) => !diffs.some((d) => d.id === e.scene && d.size === e.size));
@@ -578,6 +579,6 @@ const pool = async (jobs, n) => { let i = 0; await Promise.all(Array.from({ leng
   const ok = !open.length && !missedUniq.length && !safeNew.length && !fit.issues.length && !recordBad.length;
   console.log(`${ok ? 'OK' : 'NG'}: 撮り比べ: 違い ${diffs.length} 画面${diffs.length ? `(うち意図した違い ${diffs.length - open.length})` : ''}${missedUniq.length ? `・撮れなかった ${missedUniq.length}` : ''}${fit.issues.length ? `・更新履歴の崩れ ${fit.issues.length}` : ''}${safeNew.length ? `・切り欠きに新しく入った押す物 ${safeNew.length}(直す)` : ''}`);
   if (open.length) console.log('  → 止め絵(左 main・右 枝・赤い枠が違う所)を見る。直した所のつもりの違いなら node tools/browser/visual-compare-check.js --intended "<理由>" で控え、出た1行を PR の本文に書く。つもりの無い違いは直す');
-  if (open.length) console.log(`  → 社長が写真で OK した変更なら ${INTENDED.FILE} の entries へ1件ずつ書く(CI でも効く): ${open.filter((d) => !d.sizeChanged).slice(0, 4).map((d) => JSON.stringify({ scene: d.id, size: d.size, maxRate: Math.min(99, Math.ceil(d.rate * 12) / 10), reason: '何を変えたか', ok: '社長の OK の台帳の番号 r1234-567' })).join(' ')}`);
+  if (open.length) console.log(`  → 社長が写真で OK した変更なら ${INTENDED.FILE} の entries へ1件ずつ書く(CI でも効く): ${open.filter((d) => !d.sizeChanged).slice(0, 4).map((d) => JSON.stringify({ scene: d.id, size: d.size, maxRate: Math.min(99, Math.ceil(Math.min(d.rate * 1.2, d.rate + 3) * 10) / 10), reason: '何を変えたか', ok: '社長の OK の台帳の番号 r1234-567' })).join(' ')}`);
   process.exit(ok ? 0 : 1);
 })();

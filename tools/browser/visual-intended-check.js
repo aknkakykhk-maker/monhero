@@ -40,7 +40,7 @@ const throws = (fn) => { try { fn(); return false; } catch (e) { return true; } 
 check('main に控えがまだ無いときは空', V.readAt(gitStub('', null), 'b', V.FILE) === null);
 check('main の控えが読めない・壊れているときは落とす', throws(() => V.readAt(gitStub('f\n', null), 'b', V.FILE)) && throws(() => V.parse(V.readAt(gitStub('f\n', '{'), 'b', V.FILE))));
 check('上限の内の違いは意図した違いになる', !!V.apply([diff()], [good])[0].intended);
-check('実際の違いに対して緩すぎる上限は落ちる', !V.apply([diff()], [{ ...good, maxRate: 99 }])[0].intended && !V.apply([diff({ rate: 40 })], [{ ...good, maxRate: 55 }])[0].intended);
+check('実際の違いに対して緩すぎる上限は落ちる', !V.apply([diff()], [{ ...good, maxRate: 99 }])[0].intended && !V.apply([diff({ rate: 40 })], [{ ...good, maxRate: 46 }])[0].intended && !!V.apply([diff({ rate: 40 })], [{ ...good, maxRate: 44 }])[0].intended);
 check('上限を超えた違いは落ちる', !V.apply([diff({ rate: 5.1 })], [good])[0].intended);
 check('絵の大きさが変わった違いは控えられない', !V.apply([diff({ sizeChanged: true })], [good])[0].intended);
 check('控えていない画面の違いは落ちる', !V.apply([diff({ id: sceneIds[1] })], [good])[0].intended);
@@ -53,7 +53,7 @@ let entries = [];
 try { entries = V.parse(fs.readFileSync(path.join(ROOT, V.FILE), 'utf8')); } catch (e) { check('控えのファイルが読める', false, e.message); }
 const run = (args) => execFileSync('git', args, { cwd: ROOT, stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 64 << 20 });
 let rows0 = null;
-if (entries.length) { try { rows0 = V.ledgerRows(V.readAt(run, (git(['merge-base', 'origin/main', 'HEAD']) || 'HEAD').trim(), V.LEDGER) || ''); } catch (e) { check('main の台帳が読める', false, String(e.message).split('\n')[0]); rows0 = new Map(); } }
+if (entries.length) { try { rows0 = V.ledgerRows(V.readAt(run, 'HEAD', V.LEDGER) || ''); } catch (e) { check('この枝の台帳が読める', false, String(e.message).split('\n')[0]); rows0 = new Map(); } }
 const bad = V.problems(entries, sceneIds, sizeTags, rows0 ? (id) => rows0.has(id) : undefined);
 check('控えのファイルの書き方に誤りが無い', bad.length === 0, bad.slice(0, 4).join(' / '));
 
