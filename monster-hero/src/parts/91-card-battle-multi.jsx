@@ -129,6 +129,10 @@ const cardPvpPatchDiscard = (db, st, list) => {
   return s;
 };
 
+// 同じ所(まだ次の手を打っていない場)か。届いた並びで直る「相手の捨て札の中身」だけは、ちがっても同じ所とみる(cardPvpPatchDiscard)
+const cardPvpSpotOf = (st) => JSON.stringify({ ...st, players: st.players.map((p, i) => (i === 1 ? { ...p, discard: p.discard.length } : p)) });
+const cardPvpSameSpot = (a, b) => a === b || (!!a && !!b && cardPvpSpotOf(a) === cardPvpSpotOf(b));
+
 // 持ち時間の区切り。決める人・番・守りの回が変わったら、時計をはじめから(攻撃と、そのあとのガッツは同じ60秒)
 // 見せる段(死神の力)は守りと同じ短い時間。選ぶ段は攻撃の番のうちなので、ふつうの時間
 const cardPvpLimitMs = (st) => (st.pending || st.pendingDiscard || st.pendingReveal || st.pendingPray ? CARD_PVP_GUARD_MS : CARD_PVP_TURN_MS); // おいのりの窓も守りと同じ短い時間

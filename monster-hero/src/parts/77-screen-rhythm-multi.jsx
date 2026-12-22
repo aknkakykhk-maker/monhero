@@ -3515,7 +3515,7 @@ function ModeSelectAssistantPanel({ assistant, showArt, showComment, onToggle, a
       {showComment && (
         <p data-rhythm-mode-assistant-line className={`mhms-bubble ${showArt ? '' : 'mhms-bubble-alone'} relative z-10 m-1.5 shrink-0 rounded-2xl border-2 bg-slate-900/95 px-3 py-1.5 text-[12px] font-bold leading-snug text-white shadow-lg landscape:text-[11px]`} style={{ ...JA_WRAP_STYLE, borderColor: assistant.accent }}>
           {/* 台詞は言葉の切れ目で折る(320幅で「協力ラ／イブ」と折れていた・2026-10-26)。名前は台詞の頭に並べる(別の行にすると立ち絵の枠が縦画面の半分を割った・2026-10-30) */}
-          <b className="mr-1.5 text-[10px]" style={{ color: assistant.accent }}>{assistant.name}</b>{jaWrap(assistant.text)}
+          <b className="mr-1.5 text-[10px]" style={{ color: assistant.accent }}>{assistant.name}</b><wbr/>{jaWrap(assistant.text)}
         </p>
       )}
     </div>
@@ -5735,7 +5735,8 @@ function RhythmMultiScreenBody({ profile, songs, difficultiesOf, difficultyList,
                   <div data-mode-v2-hero-foot>
                     {ms.assistant && ms.showComment && (
                       <p data-rhythm-mode-assistant-line className="text-white" style={{ ...JA_WRAP_STYLE, '--mode-assist-accent': ms.assistant.accent }}>
-                        <b style={{ color: ms.assistant.accent }}>{ms.assistant.name}</b>{jaWrap(ms.assistant.text)}
+                        {/* 名前のあとに折り目を置く。無いと「名前+台詞の頭」がひと続きの長い言葉になり、320幅で「ソロライブなら／、」と読点が行の頭に来た(2026-12-22) */}
+                        <b style={{ color: ms.assistant.accent }}>{ms.assistant.name}</b><wbr/>{jaWrap(ms.assistant.text)}
                       </p>
                     )}
                     {assistToggles('justify-end', false)}
