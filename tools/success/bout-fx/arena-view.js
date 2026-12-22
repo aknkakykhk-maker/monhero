@@ -7,7 +7,7 @@
   const CSS = `
 .ba-stage{position:relative;overflow:hidden;--cam-x:0px;--cam-y:0px;--cam-z:1;--s:1}
 .ba-l{position:absolute;left:calc(50% - var(--S)/2);top:calc(var(--G) - var(--S)*.8);width:var(--S);height:var(--S);transform-origin:50% 80%;transform:translate(calc(var(--cam-x)*var(--s)),calc(var(--cam-y)*var(--s))) scale(calc(1 + (var(--cam-z) - 1)*var(--s)));z-index:1;pointer-events:none}
-.ba-l>img,.ba-c>img{position:absolute;left:0;width:100%;display:block}
+.ba-l>img,.ba-c>img{max-width:none;position:absolute;left:0;width:100%;display:block}
 .ba-sky{--s:.2}.ba-sky>img{left:-15%;width:130%;top:-12%;animation:baSky 60s linear infinite alternate}
 .ba-back{--s:.45}.ba-floor{--s:1}
 .ba-c{position:absolute;inset:0;animation:baHop 1.5s ease-in-out infinite}.ba-c.b{animation-duration:1.86s;animation-delay:-.7s}
@@ -19,6 +19,7 @@
 @keyframes baFl{0%,100%{opacity:.72;transform:scale(.94)}35%{opacity:1;transform:scale(1.06)}60%{opacity:.8;transform:scale(.98)}80%{opacity:.95;transform:scale(1.03)}}
 .ba-beam{position:absolute;left:0;top:8%;width:100%;height:70%;opacity:.5;background:linear-gradient(118deg,#ffd89a00 24%,#ffd89a40 31%,#ffd89a00 39%,#ffd89a2e 47%,#ffd89a00 56%)}
 .ba-lit{position:absolute;inset:0;opacity:0;transition:opacity .35s;background:radial-gradient(60% 42% at 50% 46%,#ffe2a270,#ffb45a30 55%,#ffb45a00)}.ba-back:is([data-ch="3"],[data-ch="4"]) .ba-lit{opacity:1;transition-duration:.08s}
+.ba-shade{position:absolute;left:0;right:0;top:13%;height:62%;background:linear-gradient(#2a144400,#2a14443d 30%,#2a144438 80%,#2a144400);-webkit-mask:linear-gradient(90deg,#000,#0009 50%,#000);mask:linear-gradient(90deg,#000,#0009 50%,#000)}
 .ba-haze{position:absolute;left:0;right:0;top:62%;height:12%;background:linear-gradient(#e8a06a00,#e8a06a3d 60%,#e8a06a00)}
 .ba-vig{position:absolute;inset:0;z-index:4;pointer-events:none;background:linear-gradient(#1a0b2299,#1a0b2200 24%),radial-gradient(90% 75% at 50% 55%,#0000 62%,#1a0b1e80)}
 .ba-dust{position:absolute;inset:0;z-index:4;pointer-events:none}.ba-dust i{position:absolute;width:var(--w);height:var(--w);border-radius:50%;background:#ffdf9e;opacity:0;animation:baDust var(--d) linear var(--a) infinite}
@@ -38,7 +39,7 @@
 .ba-b.gu{height:13px;margin-top:6px;margin-right:16px}.ba-p.b .ba-b.gu{margin:6px 0 0 16px}.ba-b.gu b{font-size:11.5px;line-height:13px}.ba-b.gu b small{font-size:9.5px;margin-right:3px}
 .ba-r{width:58px;height:58px;border-radius:50%;text-align:center;background:radial-gradient(#8a5228,#4a2710 72%);border:3px solid #ffd976;box-shadow:0 0 0 2px #6b3a14,inset 0 0 0 2px #2b1708,0 4px 6px #0009;color:#ffe9b8;line-height:1}.ba-r small{display:block;font-size:9px;font-weight:800;margin-top:8px}.ba-r b{font-size:23px;font-weight:900;text-shadow:0 2px 0 #2b1708}.ba-r em{display:block;font-style:normal;font-size:9.5px;font-weight:800;opacity:.85;margin-top:-1px}
 .ba-say{position:absolute;left:10px;right:10px;bottom:8px;z-index:7;min-height:22px;border:9px solid;border-image:var(--talk) 34 fill/11px stretch;color:#3a2010;font-size:14px;font-weight:800;line-height:1.35;text-align:center;filter:drop-shadow(0 3px 3px #0007)}
-.ba-plate{position:absolute;top:calc(80px + var(--safe,0px));z-index:7;max-width:74%;border:11px solid;border-image:var(--foot) 40 fill/13px stretch;color:#fff3d2;padding:0 6px;filter:drop-shadow(0 4px 4px #000a);animation:baPl .22s cubic-bezier(.2,1.4,.4,1)}.ba-plate.a{left:6px}.ba-plate.b{right:6px;text-align:right}.ba-plate b{display:block;font-size:20px;font-weight:900;line-height:1.15;text-shadow:0 2px 0 #2b1405;white-space:nowrap}.ba-plate small{font-size:11.5px;font-weight:800;color:#ffd98a}.ba-plate.big{border-image-source:var(--go)}.ba-plate.big b{font-size:24px;-webkit-text-stroke:4px #7a2506;paint-order:stroke fill}.ba-plate.big small{color:#fff}
+.ba-plate{position:absolute;top:calc(80px + var(--safe,0px));z-index:7;max-width:74%;border:11px solid;border-image:var(--foot) 40 fill/13px stretch;color:#fff3d2;padding:0 6px;filter:drop-shadow(0 4px 4px #000a);animation:baPl .22s cubic-bezier(.2,1.4,.4,1) both}.ba-plate.a{left:6px}.ba-plate.b{right:6px;text-align:right}.ba-plate b{display:block;font-size:20px;font-weight:900;line-height:1.15;text-shadow:0 2px 0 #2b1405;white-space:nowrap}.ba-plate small{font-size:11.5px;font-weight:800;color:#ffd98a}.ba-plate.big{border-image-source:var(--go)}.ba-plate.big b{font-size:24px;-webkit-text-stroke:4px #7a2506;paint-order:stroke fill}.ba-plate.big small{color:#fff}
 @keyframes baPl{from{opacity:0;transform:translateX(var(--fx)) scale(.9)}}
 .ba-res{position:absolute;left:0;right:0;top:calc(92px + var(--safe,0px));z-index:8;text-align:center;pointer-events:none}.ba-res b{display:inline-block;font-size:72px;font-weight:900;line-height:1.1;letter-spacing:.04em;padding:0 12px;color:#ffd23f;background:linear-gradient(#fffbe0 18%,#ffe169 44%,#ff9d1e 60%,#ffd95c 88%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 0 1px #5b1a03) drop-shadow(0 3px 0 #7a2506) drop-shadow(0 3px 0 #5b1a03) drop-shadow(0 6px 8px #000b);animation:baRes .5s cubic-bezier(.2,1.5,.4,1) both}
 .ba-res.lose b{background:linear-gradient(#fff,#b9c6e6);-webkit-background-clip:text;background-clip:text}.ba-res small{display:table;margin:2px auto 0;border:9px solid;border-image:var(--foot) 40 fill/12px stretch;padding:0 10px;color:#ffe6ac;font-size:15px;font-weight:900;line-height:1.3;animation:baRes .4s .28s cubic-bezier(.2,1.3,.4,1) both}@keyframes baRes{from{opacity:0;transform:scale(2.1)}55%{opacity:1}}
@@ -57,17 +58,24 @@
 .bc-t{display:grid;grid-template-columns:44px 44px 44px 1.2fr 1fr;gap:5px}.bc-t button{height:44px;border:8px solid;border-image:var(--foot) 40 fill/10px stretch;color:#ffe6ac;font-size:14px;line-height:1.1}.bc-t button.on{border-image-source:var(--boardtag);color:#6b1504}.bc-t small{font-size:10.5px}
 @media (prefers-reduced-motion:reduce){.ba-c,.ba-fire,.ba-sky>img,.ba-dust i{animation:none}}
 `;
+  // 本物の試合の画面の上に重ねるとき(bout-shoot.js): 場を画面の上いっぱいに広げ、前の会場・帯・札・下の列を隠す
+  const BOUT = `[data-msc-root]{padding:0!important;overflow:hidden!important;background:#1c120b!important}
+.msa-mv{display:block!important}.msa-main{position:static!important;background:none!important;height:auto!important}.msa-topline,.msa-foe,.msa-main>.msa-say,.msa-side{display:none!important}
+.msa-stagebox{height:517px!important;min-height:0!important;width:100%}.msa-stagebox .msa-stage{border-radius:0!important;height:100%!important}
+.bout-arena .msa-bg,.bout-arena .msa-floor,.bout-arena .msa-hud,.bout-arena .msa-rnd,.bout-arena .msa-bands,.bout-arena .msa-dist,.bout-arena .msa-plate:not(.ba-plate),.bout-arena .msa-endbig,.bout-arena .msa-end{visibility:hidden!important}
+.bout-arena .msa-word{color:#ffe169!important;text-shadow:0 0 2px #5b1a03,0 4px 0 #7a2506,0 0 22px #ff9d1e!important}
+.ba-ctl{position:absolute;left:0;right:0;top:517px;bottom:0;z-index:9}`;
   const FIRE = [[.037, .562], [.199, .558], [.333, .522], [.666, .522], [.798, .558], [.965, .562]];
   const DIST = ['零', '近', '中', '遠'];
   const el = (cls, html) => { const d = document.createElement('div'); d.className = cls; if (html != null) d.innerHTML = html; return d; };
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  const css = () => { if (document.getElementById('ba-css')) return; const s = document.createElement('style'); s.id = 'ba-css'; s.textContent = CSS; document.head.appendChild(s); };
+  const css = () => { if (document.getElementById('ba-css')) return; const s = document.createElement('style'); s.id = 'ba-css'; s.textContent = CSS + (window.__bout || window.__boutLog ? BOUT : ''); document.head.appendChild(s); };
   const kitVars = (e, root) => { for (const k of ['talk', 'foot', 'go', 'board', 'boardoff', 'boardtag', 'desk', 'icons', 'icons2']) e.style.setProperty(`--${k}`, `url("${new URL(`${root}monster-hero/images/success/kit/${k}.webp`, location.href)}")`); };
   function mount(stage, o = {}) {
-    css(); const root = o.root || '../../../'; const dir = `${root}tools/success/bout-fx/arena/${o.venue || 'cup'}/`; kitVars(stage, root); stage.classList.add('ba-stage'); if (o.safe) stage.style.setProperty('--safe', `${o.safe}px`);
-    const q = { a: { name: 'もちまる', face: `${root}monster-hero/images/monster-face-s/Mocchi.webp`, hpMax: 1150, ...o.A }, b: { name: 'ゴウリキ', face: `${root}monster-hero/images/monster-face-s/Golem.webp`, hpMax: 507, ...o.B } };
+    css(); const bout = !!window.__boutLog; const root = o.root || (bout ? '../' : '../../../'); if (bout && o.safe == null) o.safe = 47; const dir = `${root}tools/success/bout-fx/arena/${o.venue || 'cup'}/`; kitVars(stage, root); stage.classList.add('ba-stage'); if (o.safe) stage.style.setProperty('--safe', `${o.safe}px`);
+    const q = { a: { name: 'もちまる', face: `${root}monster-hero/images/monster-face-s/Mocchi.webp`, hpMax: 1150, ...o.A }, b: { name: 'ゴウリキ', face: `${root}monster-hero/images/monster-face-s/Golem.webp`, hpMax: bout ? 820 : 507, ...o.B } };
     const sky = el('ba-l ba-sky', `<img src="${dir}sky.webp" alt="">`);
-    const back = el('ba-l ba-back', `<div class="ba-beam"></div><img src="${dir}back.webp" alt="" style="top:13%"><div class="ba-c"><img src="${dir}c1.webp" alt="" style="top:33%"></div><div class="ba-c b"><img src="${dir}c2.webp" alt="" style="top:33%"></div>${FIRE.map(([x, y], i) => `<i class="ba-fire" style="left:${x * 100}%;top:${y * 100}%;animation-delay:-${i * .37}s"></i>`).join('')}<div class="ba-haze"></div><div class="ba-lit"></div>`);
+    const back = el('ba-l ba-back', `<div class="ba-beam"></div><img src="${dir}back.webp" alt="" style="top:13%"><div class="ba-c"><img src="${dir}c1.webp" alt="" style="top:33%"></div><div class="ba-c b"><img src="${dir}c2.webp" alt="" style="top:33%"></div>${FIRE.map(([x, y], i) => `<i class="ba-fire" style="left:${x * 100}%;top:${y * 100}%;animation-delay:-${i * .37}s"></i>`).join('')}<div class="ba-shade"></div><div class="ba-haze"></div><div class="ba-lit"></div>`);
     const floor = el('ba-l ba-floor', `<img src="${dir}floor.webp" alt="" style="top:64%">`);
     const ground = el('ba-g', '<div class="ba-ft a"></div><div class="ba-ft b"></div><div class="ba-step"></div>');
     const vig = el('ba-vig'); const dust = el('ba-dust', Array.from({ length: 9 }, (_, i) => `<i style="left:${(i * 37 + 9) % 100}%;top:${58 + (i * 23) % 34}%;--w:${2 + i % 3}px;--d:${5 + i % 4 * 1.3}s;--a:-${i * 1.1}s;--x:${(i % 2 ? 1 : -1) * (12 + i * 4)}px"></i>`).join(''));
@@ -78,15 +86,19 @@
     const st = { hp: [q.a.hpMax, q.b.hpMax], guts: [50, 50], round: 1, roundMax: 30, dist: 2, say: '', plate: null }; let plateEl = null; let chT = 0; let conf = null; const api = { sky, back, floor, ground: 0, front: vig, hud, cheer, setHud, layout, result };
     function layout() { const W = stage.clientWidth, H = stage.clientHeight; api.ground = Math.round(H * (o.ground || .8)); stage.style.setProperty('--S', `${Math.max(W, H)}px`); stage.style.setProperty('--G', `${api.ground}px`); stage.style.setProperty('--msa-ground', `${api.ground}px`); draw(); }
     function draw() {
-      const W = stage.clientWidth; const gap = [.30, .42, .55, .70][st.dist] || .55; const xa = st.xa != null ? st.xa : W * (1 - gap) / 2, xb = st.xb != null ? st.xb : W * (1 + gap) / 2;
+      const W = stage.clientWidth; const gap = [.30, .42, .55, .70][st.dist] || .55; const sp0 = (sel, v) => { const e = bout && stage.querySelector(sel); return e && e.style.left ? parseFloat(e.style.left) / 100 * W : v; }; const xa = st.xa != null ? st.xa : sp0('.msa-spot.on:not(.lb)', W * (1 - gap) / 2), xb = st.xb != null ? st.xb : sp0('.msa-spot.on.lb', W * (1 + gap) / 2);
       ground.querySelector('.ba-ft.a').style.left = `${xa}px`; ground.querySelector('.ba-ft.b').style.left = `${xb}px`; const sp = ground.querySelector('.ba-step'); sp.style.left = `${xa}px`; sp.style.width = `${xb - xa}px`;
       if (sp.dataset.d !== String(st.dist)) { sp.dataset.d = st.dist; const n = '<i></i>'.repeat(Math.max(0, st.dist - 1)); sp.innerHTML = `${n}<b>${DIST[st.dist]}</b>${n}`; }
       ['a', 'b'].forEach((s, i) => { const p = hud.querySelector(`.ba-p.${s}`); [['hp', st.hp[i], q[s].hpMax], ['gt', st.guts[i], 99]].forEach(([k, v, m]) => { const g_ = p.querySelector(`[data-g=${k}]`); const r = Math.max(0, Math.min(1, v / m)); g_.querySelectorAll('i').forEach((e) => { e.style.transform = `scaleX(${r})`; }); g_.classList.toggle('low', k === 'hp' && r <= .25); g_.querySelector('b').innerHTML = k === 'gt' ? `<small>ガッツ</small>${Math.round(v)}` : Math.round(v); }); });
       hud.querySelector('.ba-r b').textContent = st.round; hud.querySelector('.ba-r em').textContent = `/${st.roundMax}`; say.textContent = st.say || ''; say.style.display = st.say ? '' : 'none';
     }
-    function setHud(n) {
-      const pl = n && 'plate' in n ? n.plate : undefined; Object.assign(st, n || {}); draw(); if (pl === undefined) return; if (plateEl) { plateEl.remove(); plateEl = null; } if (!pl) return;
-      const s = String(pl.side || 'A').toLowerCase(); plateEl = el(`ba-plate ${s}${pl.big ? ' big' : ''}`, `<small>${pl.kind === 'int' ? 'かしこさ技' : 'ちから技'}${pl.pct != null ? `・命中 ${pl.pct}%` : ''}${pl.guts ? `・ガッツ −${pl.guts}` : ''}</small><b>${esc(pl.name)}</b>`); plateEl.style.setProperty('--fx', s === 'a' ? '-60px' : '60px'); stage.append(plateEl);
+    // 値は配列でも { A, B } でもよい
+    const two = (v) => (v && !Array.isArray(v) && typeof v === 'object' ? [v.A, v.B] : v);
+    let plKey = ''; let ctl = null; if (bout) ctl = boutControls(stage, root);
+    function setHud(n0) {
+      const n = { ...(n0 || {}) }; for (const k of ['hp', 'guts', 'hpMax', 'name']) if (n[k]) n[k] = two(n[k]); if (n.hpMax) { q.a.hpMax = n.hpMax[0]; q.b.hpMax = n.hpMax[1]; } if (n.name) ['a', 'b'].forEach((s, i) => { q[s].name = n.name[i]; hud.querySelector(`.ba-p.${s} .nm`).textContent = n.name[i]; });
+      if (n.ended && !st.ended) result(n.ended === 'A' ? 'win' : 'lose', 'さざんか杯 ★★'); const pl = 'plate' in n ? n.plate : undefined; Object.assign(st, n); draw(); if (ctl) ctl(st); if (pl === undefined) return; const key = pl ? `${pl.side}${pl.name}${st.round}${pl.at}` : ''; if (key === plKey) return; plKey = key; if (plateEl) { plateEl.remove(); plateEl = null; } if (!pl) return;
+      const s = String(pl.side || 'A').toLowerCase(); plateEl = el(`ba-plate ${s}${pl.big ? ' big' : ''}`, `<small>${pl.kind === 'int' || pl.kind === 'wise' ? 'かしこさ技' : 'ちから技'}${(pl.pct != null ? pl.pct : pl.p) != null ? `・命中 ${pl.pct != null ? pl.pct : pl.p}%` : ''}${pl.guts ? `・ガッツ −${pl.guts}` : ''}</small><b>${esc(pl.name)}</b>`); plateEl.style.setProperty('--fx', s === 'a' ? '-60px' : '60px'); if (pl.at) plateEl.style.animationDelay = `${pl.at}ms`; stage.append(plateEl);
     }
     // 勝ち負けの字。result('win'|'lose'|'draw', 下の小さい文) / result(null) で消す
     function result(k, sub) { const old = stage.querySelector('.ba-res'); if (old) old.remove(); if (!k) return; stage.append(el(`ba-res ${k}`, `<b>${k === 'win' ? '勝利!' : k === 'draw' ? '引き分け' : '負けた…'}</b>${sub ? `<small>${esc(sub)}</small>` : ''}`)); }
@@ -94,7 +106,16 @@
       back.dataset.ch = lv; clearTimeout(chT); chT = setTimeout(() => { delete back.dataset.ch; }, ms); if (lv < 4) return; if (conf) conf.remove(); const col = ['#ffd35a', '#ff6a5c', '#6fc7ff', '#8fe07a', '#ffffff', '#ff9ad0'];
       conf = el('ba-conf', Array.from({ length: 34 }, (_, i) => `<i style="left:${(i * 53) % 100}%;--c:${col[i % 6]};--d:${1.9 + (i * 7 % 10) / 7}s;--a:${(i * 11 % 13) / 14}s;--x:${(i % 2 ? 1 : -1) * (10 + i * 13 % 50)}px"></i>`).join('')); stage.append(conf); const c = conf; setTimeout(() => c.remove(), 4600);
     }
-    layout(); return api;
+    layout(); if (typeof ResizeObserver === 'function') new ResizeObserver(layout).observe(stage); return api;
+  }
+  // 見本の試合の、下の技の札。出した技に合わせて、その間合いの札の中身が替わる(値は見本用)
+  function boutControls(stage, root) {
+    const host = el('ba-ctl'); stage.closest('[data-msc-root]').append(host); const t = (name, pct, guts, dmg, mv) => ({ name, pct, guts, dmg, mv }); const DMG = { もちき: 'C', ぺろりん: 'D', さくら吹雪: 'D', モッチ砲: 'C', 超モッチ砲: 'A' }, COST = { もちき: 24, ぺろりん: 21, さくら吹雪: 26, モッチ砲: 25, 超モッチ砲: 50 };
+    const mine = [t('ローリンモッチ', 77, 21, 'E'), t('もちき', 78, 24, 'C'), t('さくら吹雪', 70, 26, 'D'), t('モッチ砲', 66, 25, 'C')]; const foe = [t('キック', 68), t('でこぴん', 64), t('のびーるパンチ', 55), t('大でこぴん', 41)]; let last = '';
+    return (st) => {
+      const p = st.plate, say = String(st.say || ''), me = say.startsWith('もちまる'); if (p && p.side === 'A') mine[st.dist] = t(p.name, p.p, p.guts || COST[p.name], DMG[p.name] || 'C'); if (p && p.side === 'B') foe[st.dist] = t(p.name, p.p);
+      const pick = p && p.side === 'A' ? st.dist : !me ? null : /ガードし|身を守|ガード/.test(say) ? 'guard' : /ためた/.test(say) ? 'charge' : /近づ|前|つめ/.test(say) ? 'go' : /離|下が|後/.test(say) ? 'back' : null; const key = JSON.stringify([mine, foe, st.dist, pick, p && p.side]); if (key === last) return; last = key; controls(host, { root, foe, mine }).set({ dist: st.dist, pick });
+    };
   }
   function controls(host, o = {}) {
     css(); const root = o.root || '../../../'; kitVars(host, root); host.classList.add('bc'); const card = (t, i) => (t ? `<button type="button" data-d="${i}"><span class="d${t.mv ? ' mv' : ''}">${DIST[i]}${t.mv ? ` → ${esc(t.mv)}` : ''}</span><span class="n">${esc(t.name)}</span><span class="s">命中<b>${t.pct}%</b><span>ガッツ ${t.guts}</span><span>威力 ${t.dmg}</span></span></button>` : `<button type="button" data-d="${i}"><span class="d">${DIST[i]}</span><span class="n" style="font-size:13px;opacity:.8">使える技なし</span></button>`);
@@ -103,5 +124,6 @@
 <div class="bc-t"><button type="button" aria-label="止める">Ⅱ</button><button type="button" class="on">×1</button><button type="button">×2</button><button type="button">オート<small> 切</small></button><button type="button">背景<small> 闘技場</small></button></div>`;
     return { set({ dist, pick }) { host.querySelectorAll('.bc-f button').forEach((b) => b.classList.toggle('now', +b.dataset.d === dist)); host.querySelectorAll('.bc-m button').forEach((b) => { const i = +b.dataset.d; const t = o.mine[i]; b.classList.toggle('on', !!t && (i === dist || !!t.mv && Math.abs(i - dist) === 1)); b.classList.toggle('pick', pick === i); }); host.querySelectorAll('.bc-a button').forEach((b) => b.classList.toggle('pick', b.dataset.k === pick)); } };
   }
+  if (window.__boutLog) css(); // 場の大きさは mount より前に決まるので、読んだ時に広げておく
   g.BoutArena = { mount, controls, css: CSS, FIRE };
 })(window);

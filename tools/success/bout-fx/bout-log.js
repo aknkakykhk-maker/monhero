@@ -19,6 +19,6 @@
   r = 5; G.A += 45; tech('A', 'sk-0414', '超モッチ砲', 'wise', 50, { hit: 1, dmg: 368, p: 58 });
   row({ ev: 'ko', side: 'B', i: 0, name: 'ゴウリキ' }); row({ ev: 'end', winner: 'A', reason: 'ko' });
   window.__boutLog = L; window.__boutGuts = { 'sk-0401': 24, 'sk-0293': 19, 'sk-0405': 21, 'sk-0297': 30, 'sk-0404': 26, 'sk-0292': 23, 'sk-0403': 25, 'sk-0299': 36, 'sk-0414': 50 };
-  // 下の技の札(零・近・中・遠)
-  window.__boutCards = { foe: [{ name: 'キック', pct: 52 }, { name: 'でこぴん', pct: 64 }, { name: 'のびーるパンチ', pct: 55 }, { name: '大でこぴん', pct: 41 }], mine: [{ name: 'もんた', pct: 81, guts: 13, dmg: 'E' }, { name: 'もちき', pct: 78, guts: 24, dmg: 'D' }, { name: 'さくら吹雪', pct: 70, guts: 26, dmg: 'D' }, { name: '超モッチ砲', pct: 58, guts: 50, dmg: 'A' }] };
+  // 技の札に出す命中(見本の値)
+  window.__boutPct = { もんた: 81, もちき: 78, ぺろりん: 71, さくら吹雪: 70, モッチ砲: 66, 超モッチ砲: 58, キック: 68, でこぴん: 64, アッパー: 58, のびーるパンチ: 55, 大でこぴん: 41 };
 })();
