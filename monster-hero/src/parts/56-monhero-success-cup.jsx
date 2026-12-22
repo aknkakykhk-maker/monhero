@@ -700,7 +700,7 @@ function MonsucBattleCard({ suc, s, info, catalog, odds, noSulk, onReady, onResu
         </div>}
         {tab === 'abl' && <div className="msc-tl">
           <div><span>能力の合計 {sumMe}</span><span>技 {myTechs.length}つ</span><span>Lv {mscNum(s.lv, 1)}</span><span>間合い</span>{aptRow(s.species, true)}</div>
-          <div><span>{o.champ ? '大会の王者' : o.rival ? 'ライバル' : '大会の常連'}</span><span>技 {foeTechs.length}つ</span><span className={brdLong ? 'msc-brd-wrap' : ''}>{o.breeder ? (brdLong ? <>育てた人 <em className="msc-lbl">{msxBreederLabel('', o.rivalKind)}</em>{o.breeder}</> : `育てた人 ${brdLabel}`) : '育てた人 —'}</span><span>間合い</span>{aptRow(o.species)}</div>
+          <div><span>{o.champ ? '大会の王者' : o.rival ? `ライバル${typeof msxRv1RecOf === 'function' && msxRv1RecOf(s, o) ? `・${msxRv1RecOf(s, o)}` : ''}` : '大会の常連'}</span><span>技 {foeTechs.length}つ</span><span className={brdLong ? 'msc-brd-wrap' : ''}>{o.breeder ? (brdLong ? <>育てた人 <em className="msc-lbl">{msxBreederLabel('', o.rivalKind)}</em>{o.breeder}</> : `育てた人 ${brdLabel}`) : '育てた人 —'}</span><span>間合い</span>{aptRow(o.species)}</div>
         </div>}
       </div>
       <div className="msc-hint"><img src={mscFace(s.aid)} alt=""/><span style={typeof JA_LABEL_STYLE !== 'undefined' ? JA_LABEL_STYLE : undefined}>{hint}</span></div>

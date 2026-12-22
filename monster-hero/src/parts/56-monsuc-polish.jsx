@@ -294,4 +294,7 @@ const MSX_POL_CSS = `
 /* メイン画面の子の大きさは、いまの本番と同じ高さ(縦390で約120px)になるように合わせる */
 .msx.pol:not(.s320):not(.land) .v-scene.home .mon{height:49%}
 .msx.pol .v-scene.home .v-chips{left:7px;right:auto;align-items:flex-start}
+.msx.pol .v-b3{flex-wrap:wrap;row-gap:0}
+.msx.pol .v-ft.msx-flow-ask>button.pr,.msx.pol .v-ft.msx-flow-ask>button.sc{background:linear-gradient(180deg,#fff6de,#e2c68f);color:#3b2415;border:2px solid #6b4324;box-shadow:inset 0 2px 0 #fff,0 4px 0 #3a2110;font-size:15px}
+.msx.pol .v-ft.msx-flow-ask>button small{color:#a5320f}.msx.pol .v-ft.msx-flow-ask>button.sc small{color:#1f5f8a}.msx.pol .msx-flow-ask p{color:#fff6de}
 `;

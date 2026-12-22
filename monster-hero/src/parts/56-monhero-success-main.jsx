@@ -476,7 +476,7 @@ function MonheroSuccessScreen({ onClose, callNameOf, bondLvOf, debug = false, st
     const hp3On = b3 || (!!debug && msxDbgHp3Read()); // 体力のアシスト β3
     const arr3On = cfg.aid === 'atsu' && (b3 || (!!debug && typeof msxDbgKikiRead === 'function' && msxDbgKikiRead())); // あつ流アレンジ(あつの育成だけ)
     const ax3On = b3 || (!!debug && typeof msxDbgKikiRead === 'function' && msxDbgKikiRead()); // みゅあ「キラキラ声援」・きき「一撃入魂」(芯の ax3)
-    const s = SUC.newRun({ id, rivals, species: cfg.species, ...(cfg.techPick && typeof cfg.techPick === 'object' ? { techPick: cfg.techPick } : {}), aid: cfg.aid, team: cfg.team, aidBondLv: cfg.aidBondLv, carry, bag, ...(fromMon && Array.isArray(fromMon.aptBase) ? { aptBase: fromMon.aptBase } : {}), ...(fromMon && Number.isInteger(fromMon.gt) ? { type: fromMon.gt } : {}), ...(fromMon && fromMon.st && typeof fromMon.st === 'object' ? { startSt: fromMon.st } : {}), wonBefore: Array.isArray(data.meta.wonCups) ? data.meta.wonCups : [], ...(fitOn ? { assistFit: true } : {}) , ...(hp3On ? { hpAssist3: true } : {}), ...(arr3On ? { atsuArrange3: true, ...(Number.isInteger(cfg.disciple) ? { disciple: cfg.disciple } : {}) } : {}), ...(uk3On ? { uketsugu3: true } : {}), ...(mua05On ? { muaHalf: true } : {}), ...(ax3On ? { aidSkill3: true } : {}), ...(b3 ? { rankBeta3: true } : {}) });
+    const s = SUC.newRun({ id, rivals, ...(typeof msxRv1On === 'function' && msxRv1On() ? { rivalOne: true } : {}), ...(typeof msxWishOn === 'function' && msxWishOn() && !cfg.omakase ? { wish: true } : {}), species: cfg.species, ...(cfg.techPick && typeof cfg.techPick === 'object' ? { techPick: cfg.techPick } : {}), aid: cfg.aid, team: cfg.team, aidBondLv: cfg.aidBondLv, carry, bag, ...(fromMon && Array.isArray(fromMon.aptBase) ? { aptBase: fromMon.aptBase } : {}), ...(fromMon && Number.isInteger(fromMon.gt) ? { type: fromMon.gt } : {}), ...(fromMon && fromMon.st && typeof fromMon.st === 'object' ? { startSt: fromMon.st } : {}), wonBefore: Array.isArray(data.meta.wonCups) ? data.meta.wonCups : [], ...(fitOn ? { assistFit: true } : {}) , ...(hp3On ? { hpAssist3: true } : {}), ...(arr3On ? { atsuArrange3: true, ...(Number.isInteger(cfg.disciple) ? { disciple: cfg.disciple } : {}) } : {}), ...(uk3On ? { uketsugu3: true } : {}), ...(mua05On ? { muaHalf: true } : {}), ...(ax3On ? { aidSkill3: true } : {}), ...(b3 ? { rankBeta3: true } : {}) });
     // 育成を始めたときの助手の服を固定する(β3 の切替が入のときだけ・r1204-003 追記6。mh_assistant_costume_worn_v1 は読むだけ)
     const wear = (b3 || (!!debug && msxDbgKikiRead())) && typeof msxWearAtStart === 'function' ? msxWearAtStart(cfg.aid) : null;
     let r = { v: 1, id, s, ...(wear ? { wear } : {}), scn: typeof msxScenarioId === 'function' ? msxScenarioId(cfg.scn) : 'hero', nick: cfg.nick, colors: cfg.colors, from: cfg.from, items: cfg.items, used: 0, phase: typeof MsxBirth === 'function' ? 'birth' : 'begin', out: null, log: [], startAt: Date.now() };
@@ -832,6 +832,7 @@ function MsxPlay({ run, setRun, onPause, onQuit, callNameOf, bondLvOf, debug, on
   };
   // ターンのはじめ: 助手の連続イベント(芯の peek().story)→ ランダムイベント('start')→ メイン
   const toMain = (r0, skipStory = false) => {
+    const rw = typeof msxRwNext === 'function' ? msxRwNext(SUC, r0) : null; if (rw) { setRun(rw); return; } // お願いの結果・ライバル・新しいお願い(56-monsuc-rivalwish.jsx・始めるときに印が入の育成だけ)
     // 覚醒・超覚醒: 前のターンの前触れならここで起きる・このターンのくじを引く(前触れは保存に残る。芯の awakeOpen 'start')
     if (typeof SUC.awakeOpen === 'function' && !r0.s.over) {
       const a = SUC.awakeOpen(r0.s, 'start');
@@ -940,7 +941,7 @@ function MsxPlay({ run, setRun, onPause, onQuit, callNameOf, bondLvOf, debug, on
     const tev = isTrain && o.event && typeof MsxTrainEvent === 'function';
     foot = <div className="v-ft"><button type="button" onClick={() => (isTrain ? afterAct({ ...run, phase: 'main' }) : afterAct(run))}>スキップ ⏭</button><button type="button" className="go" onClick={() => (tev ? setRun({ ...run, phase: 'tevent' }) : isTrain ? toReact(run) : afterAct(run))}>次へ ▶</button></div>;
     // 結果と「どう声をかける?」を1枚にまとめる(56-monsuc-flow.jsx・押すまで待つのは同じ)。編成の子との出来事がある月は、いままでどおり出来事のあとに出す
-    const askSc = flowOn && isTrain && !tev && !acting && !s.reacted && typeof SUC.reactOf === 'function' ? SUC.reactOf(s) : null;
+    const askSc = flowOn && msxFlowRoom() && isTrain && !tev && !acting && !s.reacted && typeof SUC.reactOf === 'function' ? SUC.reactOf(s) : null;
     if (askSc && MSX_REACT[askSc]) foot = <MsxFlowAsk key={`ask-${s.turn}`} rc={MSX_REACT[askSc]} nick={run.nick} s={s} onPick={(how) => {
       const x = SUC.react(s, how); if (!how || !x.out || !x.out.ok) { afterAct({ ...run, s: x.out && x.out.ok ? x.state : s, phase: 'main' }); return; }
       const loy = SUC.loyalOf(s); setRun({ ...pushLog(run, msxFlowReactText(how, s, x.state, SUC)), s: x.state, phase: 'react', out: { ...run.out, reacted: { how, d: x.out.d, polFrom: x.out.polFrom, scene: x.out.scene, from: { ama: s.ama, fear: s.fear, loy } } } });
@@ -1021,6 +1022,10 @@ function MsxPlay({ run, setRun, onPause, onQuit, callNameOf, bondLvOf, debug, on
     foot = done || !RC || s.reacted
       ? <div className="v-ft"><button type="button" className="go" onClick={() => afterAct({ ...run, out: run.out ? { ...run.out, reacted: undefined } : run.out, phase: 'main' })} data-msx-react-next>次へ ▶</button></div>
       : null; // 押せない「選んでね」と、上の「なにもしない」と同じ動きの「飛ばす」は外す(選ぶのは場面の3つだけ。r1119-033 窓-35)
+  }
+  // ---- ライバル・助手からのお願い(56-monsuc-rivalwish.jsx) ----
+  else if (phase === 'wish' || phase === 'wishres' || phase === 'rv1') {
+    body = <MsxRivalWish key={`rw-${phase}-${s.turn}`} run={run} setRun={setRun} v={v} ev={ev} ctx={ctx} bondLv={bondLv} onDone={(r) => toMain({ ...r, s: phase === 'rv1' ? SUC.rv1Seen(r.s) : r.s, out: null })}/>;
   }
   // ---- イッサ博士 ----
   else if (phase === 'issa') {
@@ -1213,6 +1218,7 @@ function MsxPlay({ run, setRun, onPause, onQuit, callNameOf, bondLvOf, debug, on
           {v.period.key === 'final' || preOn ? null : v.period.left <= 1 ? <span className="v-chip hot" data-msx-cup-soon>🏆 このあと期末の大会</span> : null}
           {/* ピークが何に効くかを札の中に書く(2026-11-20 r1119-033 育-108) */}
           {pkI.state === 'in' ? <span className="v-chip hot" data-msx-peak-chip>{msxIc('peak', '🔥')} ピーク中 あと{pkI.left}ターン<small className="v-chip-sub">トレーニングの伸びが1番大きい</small></span> : pkI.state === 'soon' ? <span className="v-chip ylw" data-msx-peak-chip>{msxIc('peak', '🔥')} もうすぐ伸びどき<small className="v-chip-sub">あと{pkI.in}ターンで ピーク</small></span> : null}
+          {s.wish && s.wish.cur ? <MsxWishChip w={SUC.wishView(s)}/> : null}
           <MsxYosuChips s={s}/>
           {s.cond ? <span className="v-chip bad">🤕 {MSX_COND[s.cond.kind]}(あと{s.cond.left})</span> : null}
           {typeof MsxAxChip === 'function' ? <MsxAxChip s={s}/> : null}

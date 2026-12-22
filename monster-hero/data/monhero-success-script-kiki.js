@@ -381,6 +381,18 @@
     {"id":"turn.awake.fire.kiki1","who":"kiki","e":"surprise","t":"あれま……{mon}が光に包まれていきまつ！？"},
     {"id":"turn.awake.fire2.kiki1","who":"kiki","e":"excited","t":"あれまあれま……虹の光が、どんどん強くなっていきまつ！"},
     {"id":"turn.peak.soon.kiki1","who":"kiki","e":"normal","t":"もうすぐ伸びどきが来まつ。今のうちに体をととのえておきましょ"},
+    {"id":"ev.rv1.first.kiki1","who":"kiki","e":"normal","t":"{rival}でつ。あの目は、{mon}を認めた目でつね。長いつきあいになりそうでつ"},
+    {"id":"ev.rv1.none.kiki1","who":"kiki","e":"normal","t":"{rival}とは、まだ火力くらべをしていませんね。大会の札で、名前を探してみましょ"},
+    {"id":"ev.rv1.up.kiki1","who":"kiki","e":"happy","t":"{rival}、ずいぶん鍛えてきましたね。{mon}に勝ちたい一心でつ。いいライバルでつ♪♪"},
+    {"id":"ev.rv1.down.kiki1","who":"kiki","e":"normal","t":"{rival}の一撃、まだ覚えていまつ。でも、次は押し返せまつ。{mon}も、そういう顔でつ"},
+    {"id":"ev.rv1.even.kiki1","who":"kiki","e":"happy","t":"{rival}とは互角でつ。次の一撃で決まりまつね ( ˘ω˘)9グッ!"},
+    {"id":"ev.wish.ask.train.kiki1","who":"kiki","e":"normal","t":"お願いがありまつ。{mon}の{stat}を、続けて鍛えてみませんか。きっと光りまつ"},
+    {"id":"ev.wish.ask.shugyo.kiki1","who":"kiki","e":"normal","t":"{mon}と、修行に行ってきてくれませんか。技が増えると、一撃の道も増えまつ"},
+    {"id":"ev.wish.ask.cup.kiki1","who":"kiki","e":"excited","t":"大会で、{mon}の一撃を見せてほしいでつ。押し切るところを、みんなに見せましょ"},
+    {"id":"ev.wish.a.kiki1","who":"kiki","e":"happy","c":"a","t":"ありがとうございまつ♪♪ 私も、となりで見ていまつ"},
+    {"id":"ev.wish.b.kiki1","who":"kiki","e":"normal","c":"b","t":"わかりました。{name}の決めた道が、いちばんでつ"},
+    {"id":"ev.wish.done.kiki1","who":"kiki","e":"excited","t":"かなえてくれたんでつね。{name}と{mon}に頼んで、よかったでつ ( ˘ω˘)9グッ!"},
+    {"id":"ev.wish.miss.kiki1","who":"kiki","e":"happy","t":"だいじょうぶでつ。気にかけてくれたこと、ちゃんと見ていました"},
   ];
   const heads = null;
   const part = Object.freeze({ rows: Object.freeze(rows), heads });

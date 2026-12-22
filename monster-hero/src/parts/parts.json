@@ -767,6 +767,10 @@
       "role": "部品: モンヒロサクセスのトレーニングの演出(MsxTrainAct)に重ねる、いっしょにいた編成の子と助手の絵 MsxActCrew(友情タッグの子は大きく金色に・助手はひとこと)。何も保存しない・公開の印 monheroSuccess の後ろ"
     },
     {
+      "file": "56-monsuc-rivalwish.jsx",
+      "role": "部品: モンヒロサクセスの「この育成のライバル(1人)」と「助手からのお願い」の場面 MsxRivalWish・メインの札 MsxWishChip・ターンのはじめの差しこみ msxRwNext。計算と保存は芯の rv1・wish(途中の育成 mh_monsuc_run_v1 に項目を足すだけ)。公開の印 monsucRivalOne・monsucWish(偽)の後ろ"
+    },
+    {
       "file": "56-monsuc-flow.jsx",
       "role": "部品: モンヒロサクセスの1ターンの送りを軽くする(結果と「どう声をかける」を1枚にまとめる MsxFlowAsk・ふつうの月の月替わりをメインに重ねる MsxFlowMonth・記録に数字を残す msxFlowActText。押すまで待つのは同じ)。保存の形は変えない・公開の印 monsucTurnFlow(偽)の後ろ"
     },
