@@ -70,6 +70,8 @@ const GLOBALS = new Set([
 //   許すのは、ソースのどこかに「typeof 名前 === 'function'」がある名前だけ(確かめずに呼ぶ書き方は、ここに載っていても落とす)。
 //   定義が入ったら、この一覧から消してよい(消し忘れても、定義があれば許しは使われない)
 const LATER_HOOKS = {
+  RefreshDiscRite: '神殿の再生と同じ祭壇の演出(ギシキくんが 43-rite-fx.jsx に置く・枝 claude/temple-refresh-d-20261222)。入ったらこの行を消す',
+  RfItemArt: '品物の絵を描く部品(ナフダくんが 42-refresh-b.jsx に置く・枝 claude/refresh-b-profile-20261222)。入ったらこの行を消す',
   startRaidXmasRhythm: 'クリスマスのレイドのモンヒロビート挑戦(ビート部が 60-app.jsx の App に置く・docs/progress/event-xmas-2026/BUILD.md §4)。レイド画面の呼び出しが typeof で確かめてボタンを出す。2026-11-25',
   startRaidXmasCard: 'クリスマスのレイドのバトルカード挑戦(カード部が 60-app.jsx の App に置く・BUILD.md §4)。レイド画面の呼び出しが typeof で確かめてボタンを出す。2026-11-25',
   startXmasStoryBattle: 'クリスマスのひとりで進める物語の「戦う」話をモンヒロバトルで(バトル部が 60-app.jsx の App に置く・BUILD.md §5)。イベントページが typeof で確かめてボタンを出す。2026-11-26',
