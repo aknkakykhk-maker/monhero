@@ -77,6 +77,7 @@ const riteHold = (close, ms) => {
   riteCloseNow = run; riteStay = (wait) => { if (done) return; clearTimeout(id); id = setTimeout(run, wait); }; return run;
 };
 
+const riteSeenKinds = {}; // この端末で開いてから、儀式ごとに見た回数
 // 合体・限界突破・超越・魂格進化・転生の演出。1回押すと最後の形へ飛び、もう1回押すと閉じる
 // 儀式ごとに作った音を、始まりの 0ms に1本だけ鳴らす(山の時刻は音の中に入っている = 43-rite-engine.jsx の riteTimes に合わせて作った。時刻を変えたら音も作り直す)
 const RITE_SOUNDS = {
@@ -98,19 +99,19 @@ const riteWarmSounds = (screen, soul = 0) => {
   const list = screen === 'MASU_ENHANCE' ? [RITE_ENHANCE_SOUND.enhance] : screen === 'MASU_SOUL_TRAITS' ? [RITE_ENHANCE_SOUND.line, RITE_ENHANCE_SOUND.reset] : screen === 'MASU_DETAIL' ? [RITE_ENHANCE_SOUND.line] : /^MASU_REGENERATION/.test(screen) ? ['audio/se-rt-disc.mp3', 'audio/se-rt-disc-rare.mp3'] : kind ? RITE_SOUNDS[kind](2000, soul).map((x) => x[1]) : [];
   if (typeof Audio_ !== 'undefined' && Audio_.preloadSE) list.forEach((src) => Audio_.preloadSE(src));
 };
-const RefreshRite = ({ kind, main, sub, from = 0, to = 0, word, star, title, badge, children, onClose, silent = false, bare = false, stays = false, tier = 0, count = 1 }) => {
+const RefreshRite = ({ kind, main, sub, from = 0, to = 0, word, star, title, badge, children, onClose, silent = false, bare = false, stays = false, tier = 0, count = 1, marks = null }) => {
   const host = useRef(null), skip = useRef(() => {}), [done, setDone] = useState(false);
   useEffect(() => {
-    const el = host.current; let fx = null, raf = 0, start = 0, gone = false, quiet = () => {}, jump = prefersReducedMotion(); const finish = () => { setDone(true); riteChips(false); }, cut = [], show = to > 0 ? { rise: 0 } : null;
+    const el = host.current; let fx = null, raf = 0, start = 0, gone = false, told = false, quiet = () => {}, jump = prefersReducedMotion(); const finish = () => { setDone(true); riteChips(false); }, cut = [], show = to > 0 ? { rise: 0 } : null;
     skip.current = () => { jump = true; quiet(); if (!fx) return; cancelAnimationFrame(raf); fx.render(fx.T.end); finish(); };
     const result = el.querySelector('[data-rite="result"]'), wide = el.offsetWidth > el.offsetHeight;
     for (const [n, s] of [['aura-from', from], ['aura-to', to]]) { const c = el.querySelector(`[data-rite="${n}"]>canvas`); if (c && s) cut.push(soulAuraMount(c, { show: n === 'aura-to' ? show : null, stage: s, px: 480, sparks: true, still: prefersReducedMotion() })); }
-    riteDiscMount(el, { W: el.offsetWidth, H: el.offsetHeight, kind, stage: to, show, tier, count, bottom: wide ? 0 : bare ? 150 : Math.min(el.offsetHeight * .44, result.offsetHeight), top: parseFloat(getComputedStyle(el).paddingTop) || 0 }).then((made) => {
+    riteDiscMount(el, { W: el.offsetWidth, H: el.offsetHeight, kind, stage: to, show, tier, count, marks, often: (riteSeenKinds[kind] = (riteSeenKinds[kind] || 0) + 1) > 1, bottom: wide ? 0 : bare ? 150 : Math.min(el.offsetHeight * .44, result.offsetHeight), top: parseFloat(getComputedStyle(el).paddingTop) || 0 }).then((made) => {
       if (gone) { made.free(); return; }
       fx = made; el.setAttribute('data-ready', '1'); if (jump) { if (kind !== 'fusion' && !bare && !stays) riteStay(4100); fx.render(fx.T.end); finish(); return; }
       if (kind !== 'fusion' && !bare && !stays) riteStay(fx.T.end + 2400);
       if (!silent) quiet = riteSounds(RITE_SOUNDS[kind](fx.T.burst, to));
-      const step = (now) => { if (!start) start = now; const t = now - start; fx.render(t); if (t >= fx.T.end) finish(); if (t < fx.rest) raf = requestAnimationFrame(step); };
+      const step = (now) => { if (!start) start = now; const t = now - start; fx.render(t); if (t >= fx.T.ready && !told) { told = true; finish(); } if (t < fx.rest) raf = requestAnimationFrame(step); };
       raf = requestAnimationFrame(step);
     }).catch(() => { if (gone) return; el.setAttribute('data-ready', 'plain'); finish(); });
     return () => { gone = true; riteChips(true); cancelAnimationFrame(raf); quiet(); cut.forEach((f) => f()); if (fx) fx.free(); };
@@ -142,7 +143,9 @@ const RITE_ROMAN = ['', 'Ⅰ', 'Ⅱ', 'Ⅲ', 'Ⅳ', 'Ⅴ'];
 const RiteSkillRow = ({ a }) => (a.raisesSkill === false ? <RiteRow wide label="固有技ポイント" value={`所持 ${a.keptSkillPoints}`} gain="+1"/> : <RiteRow wide label={a.skillName} value={`Lv.${a.skillLevel}`} gain="UP"/>);
 const RefreshRebirthRite = ({ a }) => {
   const stars = breakthroughStars(a.masu.rebirthCount || 1), final = isFinalBreakthroughCount(a.masu.rebirthCount);
-  return <RefreshRite kind="rebirth" main={riteMon(a.masu, a.base)} title={final ? '最終限界突破！' : '限界突破！'} star={renderBreakthroughStar(stars[0], 'new')} badge={<RebirthStars count={a.masu.rebirthCount || 1}/>} onClose={() => riteCloseNow()}>
+  const at = Math.max(0, stars.filter((x) => x.key === stars[0].key).length - 1), before = breakthroughStars((a.masu.rebirthCount || 1) - 1), color = (x) => (!x ? undefined : x.image ? null : x.color); // 新しい星は、同じ色の並びのいちばん右
+  const marks = { list: [0, 1, 2, 3, 4].map((i) => color(stars[i])), at, was: color(before[at]) };
+  return <RefreshRite kind="rebirth" main={riteMon(a.masu, a.base)} title={final ? '最終限界突破！' : '限界突破！'} marks={marks} badge={<RebirthStars count={a.masu.rebirthCount || 1}/>} onClose={() => riteCloseNow()}>
     <RiteRow label="Lv上限" value={a.masu.levelCap}/><RiteRow label="強化P" value="" gain={`+${a.gainedPoints}`}/><RiteSkillRow a={a}/>
   </RefreshRite>;
 };
