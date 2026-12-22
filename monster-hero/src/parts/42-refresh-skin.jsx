@@ -6,7 +6,7 @@
 // ・距離・カードの種類・難易度・レア度など、意味のある色は替えない
 // ・ビートクエストは別の見た目で作っている最中なので外す
 const RF_SHELL = '.mh-screen-shell:not([data-rhythm-hub],[data-rhythm-hub-wait],[data-beat-quest-tavern-recovery])';
-const RF_AREA = `html[data-mh-refresh] :is(${RF_SHELL},.mh-msheet.rf,.mh-mframe.rf)`;
+const RF_AREA = `html[data-mh-refresh] :is(${RF_SHELL},.mh-msheet.rf,.mh-mframe.rf,.mh-title-dialog,[data-mh-help])`;
 const RF_BATTLE = 'html[data-mh-refresh] :is(.mhbs-screen,[data-home-refresh-battle-entry])'; // モンヒロバトルの入口〜難易度は、同じ3段を焦げ茶で
 // 横の低い画面の決まりを、「端末を横にした」ときと「縦横ボタンで回した」とき([data-mh-view-rotation])の両方へ出す。css の選び方は R で書き始める
 const rfLand = (css, max = 600) => `@media(orientation:landscape) and (max-height:${max}px){${css.replace(/\bR /g, 'html[data-mh-refresh] ')}}\n${css.replace(/\bR /g, 'html[data-mh-refresh] [data-mh-view-rotation="true"] ')}`;

@@ -20,13 +20,17 @@
 // ・メニューの1行は SettingsMenuLink ひとつに寄せた(以前は menuClass)。高さ(64px)・角丸・枠線・押した手応えを
 //   ここでだけ決める。「ゲームを更新」だけ余白と枠色がずれていたのも同じ型に入れた
 // 設定のメニュー1行。「絵＋名前＋説明＋›」。押せる高さは 64px 以上
+// 新しい見た目で、行の頭の絵文字を、円盤石に彫った印に替える
+const SETTINGS_LINK_MARKS = Object.freeze({ '🧪': 'test', '⚔️': 'attack', '🎚️': 'sound', '🎵': 'note', '🖼️': 'picture', '🏡': 'home', '🎨': 'brush', '📥': 'down', '💾': 'save', '📲': 'phone', '📚': 'smart', '🔄': 'turn' });
 function SettingsMenuLink({ icon, label, desc, onClick, disabled = false, accent = 'text-white', ...rest }) {
   return (
-    <button type="button" onClick={onClick} disabled={disabled} {...rest}
+    <button type="button" onClick={onClick} disabled={disabled} {...rest} data-settings-link={homeRefreshOn() ? '' : undefined}
       className="mh-button mh-button-secondary w-full min-h-[64px] flex items-center gap-3 rounded-2xl border border-white/10 bg-slate-900 px-4 py-2.5 text-left active:scale-[.98] disabled:opacity-40">
       {/* 絵文字はCSS(.mh-emoji-icon)で描き、ボタンの文字には含めない。文字が「📚ヘルプ…」になると、
           「ヘルプ」で始まるボタンを探す検査や読み上げが絵文字に引っかかる */}
-      <span aria-hidden="true" data-icon={icon} className="mh-emoji-icon w-8 shrink-0 text-center text-[22px] leading-none"/>
+      {homeRefreshOn() && SETTINGS_LINK_MARKS[icon]
+        ? <span aria-hidden="true" className="mhr-seal"><GameMark id={SETTINGS_LINK_MARKS[icon]} size={24}/></span>
+        : <span aria-hidden="true" data-icon={icon} className="mh-emoji-icon w-8 shrink-0 text-center text-[22px] leading-none"/>}
       <span className="min-w-0 flex-1">
         <span className={`block text-[14px] font-black leading-tight ${accent}`}>{label}</span>
         <span className="mt-0.5 block text-[10px] font-bold leading-snug text-slate-400" style={JA_LABEL_STYLE}>{jaWrap(desc)}</span>

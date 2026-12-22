@@ -5,7 +5,7 @@
 // ・モンサクは木のまま(社長)。.msx の中と、モンサクから開いた窓には当てない(窓は 41-screen-ui.jsx の refreshWindowClass で分ける)
 const RF_GOLD = 'linear-gradient(160deg,#fff3c0,#e0ad45 22%,#8a5a18 48%,#f4d27c 62%,#a36f22 82%,#ffe9a8) border-box';
 const RF_IRON = 'linear-gradient(#a3b0a8,#4a5850) border-box';
-const rfStone = (color, x = 0, y = 0, rim = RF_GOLD, top = '') => `${top}linear-gradient(180deg,#ffffff38,#fff0 24%,#0000 58%,#00000061) padding-box,var(--rf-st,none) ${x}px ${y}px/300px padding-box,linear-gradient(${color},${color}) padding-box,${rim}`;
+const rfStone = (color, x = 0, y = 0, rim = RF_GOLD, top = '') => `${top}linear-gradient(180deg,#ffffff38,#fff0 24%,#0000 58%,#00000061) padding-box,var(--rf-st,none) ${x}px ${y}px/240px padding-box,linear-gradient(${color},${color}) padding-box,${rim}`;
 const RF_POLISH = 'linear-gradient(#0b1512,#16241f)';
 const RF_GROOVE = 'inset 0 0 0 1.5px #0009,inset 0 0 0 2.5px #ffffff2b';
 const RF_CARVE = 'text-shadow:0 -1px 1px #000c,0 1px 0 #ffffff3d';
@@ -21,7 +21,7 @@ const RF_NM = ':not(.msx *)'; // モンサクの中は除く
 const refreshStoneCss = () => `
 ${RF_H}{--mh-bg:#0c1815;--rf-line:#5d7168;--rf-st:url('images/home-refresh/ui/stone.webp');--st-skin:var(--rf-st);--st-gold:${RF_GOLD.replace(' border-box','')};--st-edge:#0a0d0c;--st-thick:#3b2a12}
 /* ---- 地: 石の間。上から光が落ち、下へ沈む ---- */
-${RF_H} ${RF_SHELL}{position:relative;isolation:isolate;background:radial-gradient(120% 46% at 50% 0,#3c6a5a8c,#0000 70%),linear-gradient(#0f1f1a99,#0a1512c7),var(--rf-st,none) 0 0/300px,#14271f}
+${RF_H} ${RF_SHELL}{position:relative;isolation:isolate;background:radial-gradient(120% 46% at 50% 0,#3c6a5a8c,#0000 70%),linear-gradient(#0f1f1a99,#0a1512c7),var(--rf-st,none) 0 0/240px,#14271f}
 ${RF_H} ${RF_SHELL}>.mh-screen-head{background:${rfStone('#24423a', 40, 10, '#0000')};border-width:0 0 3px;border-style:solid;border-color:#e0ad45;box-shadow:0 1px 0 #6b430f,0 5px 9px #0008}
 ${RF_H} .mh-screen-head h2{${RF_CARVE}}
 /* ---- タブ: ほか = 沈んだ暗い石 / 選んでいる = 明るい石 + 太い金の縁 + 光る字と刻印 ---- */
@@ -42,7 +42,7 @@ ${RF_H} .mh-msheet.rf .mh-msheet-btn.danger{color:#fff;background:${rfStone('#b2
 /* 押せない: 模様・縁・厚みを全部なくして、地に沈んだ平らな灰 */
 ${RF_H} :is(.mhg-plate,.mhg-chip,.mh-button.mh-button,.mh-msheet.rf .mh-msheet-btn)${RF_NM}:disabled,${RF_H} .mhbs-screen .mhbt-go.mhbt-go:disabled{border-color:transparent;color:#99a39e;background:#2b302e!important;box-shadow:inset 0 2px 3px #0008,inset 0 0 0 1.5px #4a524e!important;text-shadow:none;opacity:1;filter:none}
 /* ---- 窓 ---- */
-${RF_H} .mh-msheet.rf .mh-msheet-box,${RF_H} .mh-mframe.rf>div{border:3px solid transparent;border-radius:16px;background:linear-gradient(#14231eE0,#101c18E0) padding-box,var(--rf-st,none) 0 0/300px padding-box,linear-gradient(#2d4a40,#2d4a40) padding-box,${RF_GOLD};box-shadow:0 0 0 2px #0a0d0c,0 16px 40px #000c}
+${RF_H} .mh-msheet.rf .mh-msheet-box,${RF_H} .mh-mframe.rf>div{border:3px solid transparent;border-radius:16px;background:linear-gradient(#14231eE0,#101c18E0) padding-box,var(--rf-st,none) 0 0/240px padding-box,linear-gradient(#2d4a40,#2d4a40) padding-box,${RF_GOLD};box-shadow:0 0 0 2px #0a0d0c,0 16px 40px #000c}
 ${RF_H} .mh-msheet.rf .mh-msheet-hd{background:${rfStone('#2f5247', 60, 0, '#0000')};border-bottom:2px solid #e0ad45}
 ${RF_H} .mh-msheet.rf .mh-msheet-ft{background:#0d1915;border-top:1px solid #47574f}
 /* ---- 札・場所の帯 ---- */
@@ -86,7 +86,7 @@ ${rfLand(`R .mh-mb-card{gap:2px;margin-bottom:4px;padding:2px 5px 4px}R .mh-mb-c
 /* ==== 店の棚(ダイヤショップ): 品物が主役。くぼんだ棚 → 石の段 → 名前 → 金の値札 ==== */
 ${RF_H} [data-market-row-grid]{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:12px 0!important;padding:2px 0 14px}
 ${RF_H} [data-market-row-card].mh-market-card-face,${RF_H} [data-market-row-card]{flex-direction:column;align-items:center;gap:0;padding:0 4px 4px;border:0;border-radius:0;background:radial-gradient(70% 62px at 50% 44px,#ffe2a357,#0000),linear-gradient(#060c0a 0,#14241e 84px,#0b1714a6 84px) no-repeat!important;box-shadow:none}
-${RF_H} [data-market-row-card]::before{content:"";position:absolute;left:0;right:0;top:78px;height:14px;background:linear-gradient(#ffffff66,#fff0 3px,#0000 60%,#0007),var(--rf-st,none) 0 0/300px,#8a9a8f;box-shadow:0 5px 6px #000b}
+${RF_H} [data-market-row-card]::before{content:"";position:absolute;left:0;right:0;top:78px;height:14px;background:linear-gradient(#ffffff66,#fff0 3px,#0000 60%,#0007),var(--rf-st,none) 0 0/240px,#8a9a8f;box-shadow:0 5px 6px #000b}
 ${RF_H} [data-market-row-card]:nth-child(3n+2)::before{background-position:0 0,110px 60px,0 0}${RF_H} [data-market-row-card]:nth-child(3n)::before{background-position:0 0,210px 140px,0 0}
 ${RF_H} [data-market-row-card]>span:not([data-market-ribbon]){position:relative;z-index:1;display:flex;height:84px;align-items:flex-end;justify-content:center;filter:drop-shadow(0 4px 2px #000c)}
 ${RF_H} [data-market-row-card]>span>:is(button,div){width:76px;height:76px;border:0;background:none;overflow:visible;box-shadow:none}${RF_H} [data-market-row-card]>span>:is(button,div)>.text-xl{font-size:46px;line-height:1}
@@ -128,7 +128,7 @@ const refreshModeMark = (id) => (/species/i.test(id) ? 'paw' : /pro/i.test(id) ?
 const RF_B = `${RF_H} .mhbs-screen:not([data-extreme-difficulties])`;
 const RF_TILES = { ember: ['#8f4b3c', '#ffcfa6', '#ff7a3c', 'attack', 0], sky: ['#46698a', '#cdeaff', '#46a8ff', 'guard', 120], leaf: ['#4a7a5a', '#e2fbbd', '#74d64a', 'bolt', 220] };
 const refreshStoneBattleCss = () => `
-${RF_H} :is(.mhbs-screen,[data-home-refresh-battle-entry]){background:radial-gradient(110% 44% at 50% 0,#7a3f2c80,#0000 72%),linear-gradient(#1d141299,#120c0bc7),var(--rf-st,none) 0 0/300px,#291b18}
+${RF_H} :is(.mhbs-screen,[data-home-refresh-battle-entry]){background:radial-gradient(110% 44% at 50% 0,#7a3f2c80,#0000 72%),linear-gradient(#1d141299,#120c0bc7),var(--rf-st,none) 0 0/240px,#291b18}
 ${RF_H} .mhbs-screen .mhbs-tab:not(.on){color:#b9a79b;background:linear-gradient(#0006,#0000 45%),#271b18;box-shadow:inset 0 2px 4px #000a,0 0 0 1px #574640}
 ${RF_H} :is(.mhbs-screen.mhbs-screen,[data-home-refresh-battle-entry][data-home-refresh-battle-entry])>header{background:${rfStone('#4a2b25', 40, 10, '#0000')};border-width:0 0 3px;border-style:solid;border-color:#e0ad45;box-shadow:0 1px 0 #6b430f,0 5px 9px #0008}
 ${RF_H} [data-home-refresh-battle-entry] .mhbr-battle-guide-art{box-shadow:0 0 0 2px #e0ad45,0 0 0 6px #8b7a72,0 0 0 7.5px #0a0d0c,0 9px 11px 3px #0009;margin:7px;width:calc(100% - 14px)}
@@ -139,7 +139,7 @@ ${Object.entries(RF_TILES).map(([k, [face, ink, glow, mark, x]]) => `${RF_H} .mh
 ${RF_H} .mhp-tile.mhbs-sys-tile small{color:#fff6e2;text-shadow:0 1px 2px #000,0 0 3px #000}
 ${RF_H} .mhbs-screen .mhbs-arrow{border:2px solid transparent;border-radius:50%;color:#ffe9a0;background:${rfStone('#587568', 150, 40)};box-shadow:0 0 0 1.5px #0a0d0c,0 3px 0 1.5px #3b2a12}
 /* 札 = 石碑。額は石 + 内側に金 */
-${RF_B} .mhbt-tile.mhbt-tile{border:7px solid transparent;border-radius:16px;background:linear-gradient(#1b1311,#241815) padding-box,linear-gradient(180deg,#ffffff3d,#0000 30%,#0006) border-box,var(--rf-st,none) 0 0/300px border-box,linear-gradient(#93817a,#93817a) border-box!important;box-shadow:inset 0 0 0 2px #e0ad45,0 0 0 1.5px #0a0d0c,0 5px 0 1.5px #3a2c27,0 12px 14px #000a!important}
+${RF_B} .mhbt-tile.mhbt-tile{border:7px solid transparent;border-radius:16px;background:linear-gradient(#1b1311,#241815) padding-box,linear-gradient(180deg,#ffffff3d,#0000 30%,#0006) border-box,var(--rf-st,none) 0 0/240px border-box,linear-gradient(#93817a,#93817a) border-box!important;box-shadow:inset 0 0 0 2px #e0ad45,0 0 0 1.5px #0a0d0c,0 5px 0 1.5px #3a2c27,0 12px 14px #000a!important}
 ${RF_B} .mhbt-pb{border:2px solid transparent;background:${rfStone('#587568', 150, 40)};${RF_CARVE};box-shadow:0 0 0 1.5px #0a0d0c,0 3px 0 1.5px #3b2a12}
 ${RF_B} .mhbt-go{border:3px solid transparent;color:#2f1b02;background:${rfStone('#e2b048', 20, 70)}!important;text-shadow:0 1px 0 #fff6;box-shadow:0 0 0 1.5px #0a0d0c,0 5px 0 1.5px #6b430f}
 ${RF_B} :is(.mhbt-cells>div,.mhbt-reward){background:${RF_POLISH.replace('#0b1512,#16241f', '#120b0a,#1e1412')};box-shadow:inset 0 1px 3px #000,0 0 0 1px #5a443d}
@@ -155,7 +155,7 @@ ${RF_H} .mhbs-screen [data-quick-reward-policy] button[aria-pressed="true"]{bord
 .mhr-diff>.seal{position:absolute;left:50%;top:50%;display:flex;width:92px;height:92px;margin:-46px;align-items:center;justify-content:center;border-radius:50%;background:url("images/disc-icons/stone-base.png") 50% 50%/116% no-repeat;box-shadow:0 0 0 2.5px #e0ad45,0 0 14px 2px var(--sky),0 6px 8px #000b}.mhr-diff>.seal>.mh-mark{color:var(--sky)!important;filter:drop-shadow(0 0 5px var(--sky)) drop-shadow(0 2px 1px #000)}
 /* 小さい縦・横の低い画面: 絵を名前と記録の後ろに敷く(前は外していた) */
 @media(orientation:portrait) and (max-height:700px){${RF_B} .mhr-pick-art.mhr-diff{display:block;position:absolute;left:0;right:0;top:0;width:auto;height:104px;margin:0;opacity:.62;-webkit-mask:linear-gradient(#000 60%,#0000);mask:linear-gradient(#000 60%,#0000)}.mhr-diff>.pips{bottom:auto;top:92px}${RF_B} .mhbt-tile>:not(.mhr-pick-art){position:relative}${RF_B} .mhbt-score{align-self:center;padding:5px 14px 6px;border-radius:9px;background:#120b0ae0;box-shadow:0 0 0 1px #e0ad4580}${RF_B} .mhbt-sub{align-self:center;margin-top:5px;padding:2px 10px;border-radius:7px;background:#120b0ae0;color:#f3e4cf}.mhr-diff.mode>.seal{left:84%;top:46%;transform:scale(.62)}}
-${rfLand('R .mhbs-screen:not([data-extreme-difficulties]) .mhbt-tile>.mhr-pick-art.mhr-diff{display:block;grid-column:auto!important;grid-row:auto!important;position:absolute;left:0;top:0;bottom:0;width:58%;height:auto;margin:0;opacity:.7;border-radius:8px 0 0 8px;-webkit-mask:linear-gradient(90deg,#000 55%,#0000);mask:linear-gradient(90deg,#000 55%,#0000)}R .mhr-diff>.pips{display:none}R .mhr-diff>.foe{left:60%}R .mhr-diff>.seal{left:50%;top:74%;transform:scale(.72)}R .mhbs-screen:not([data-extreme-difficulties]) .mhbt-tile>:not(.mhr-pick-art){position:relative}R .mhbs-screen .mhbt-tile>.mhbt-score{justify-self:center;align-self:center;padding:3px 12px 4px;border-radius:9px;background:#120b0ad9;box-shadow:0 0 0 1px #e0ad4580}R .mhbs-screen .mhbt-tile>.mhbt-sub{justify-self:center;padding:2px 10px;border-radius:7px;background:#120b0ad9}', 520)}
+${rfLand('R .mhbs-screen:not([data-extreme-difficulties]) .mhbt-tile>.mhr-pick-art.mhr-diff{display:block;grid-column:auto!important;grid-row:auto!important;position:absolute;left:0;top:0;bottom:0;width:58%;height:auto;margin:0;opacity:.7;border-radius:8px 0 0 8px;-webkit-mask:linear-gradient(90deg,#000 55%,#0000);mask:linear-gradient(90deg,#000 55%,#0000)}R .mhr-diff>.pips{display:none}R .mhr-diff>.foe{left:60%}R .mhr-diff>.seal{left:50%;top:74%;transform:scale(.72)}R .mhbs-screen:not([data-extreme-difficulties]) .mhbt-tile>:not(.mhr-pick-art){position:relative}R .mhbs-screen .mhbt-tile>.mhbt-score{justify-self:center;align-self:center;padding:1px 12px 2px;border-radius:9px;background:#120b0ad9;box-shadow:0 0 0 1px #e0ad4580}R .mhbs-screen .mhbt-tile>.mhbt-sub{justify-self:center;padding:2px 10px;border-radius:7px;background:#120b0ad9}', 520)}
 `;
 
 // 描く前に1回だけ入れる(読み込みのときに印を1回だけ読むので、途中で画面が混ざらない)
@@ -164,7 +164,7 @@ ${rfLand('R .mhbs-screen:not([data-extreme-difficulties]) .mhbt-tile>.mhr-pick-a
   try {
     const root = document.documentElement; root.setAttribute('data-mh-refresh', '');
     const tag = document.createElement('style'); tag.id = 'mh-refresh-skin-css';
-    tag.textContent = (refreshSkinCss() + refreshBattlePickCss() + refreshStoneCss() + refreshStoneBattleCss()).replace(/\/\*[\s\S]*?\*\//g, '');
+    tag.textContent = (refreshSkinCss() + refreshBattlePickCss() + refreshStoneCss() + refreshStoneBattleCss() + refreshACss()).replace(/\/\*[\s\S]*?\*\//g, '');
     document.head.appendChild(tag);
   } catch (_) { /* 入れられなくても、今までの見た目で遊べる */ }
 })();
