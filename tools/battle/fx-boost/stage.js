@@ -2,7 +2,7 @@
 //   now … いまの本物の部品(ThemedAttackMotion・AttackTargetFx・BattleFxRenewLayer・SpecialMoveFx・BattleHitFeel・EnemyDefeatFx)を、60-app と同じ順と待ち時間で動かす
 //   p1 / p2 / p3 / after … 強化の見本(fx.js)。__stage.seek(t) で時刻 t の絵にする
 (() => {
-  const F = window.FBX, W = 390, H = 844, LEAD = 300;
+  const F = window.FBX, W = window.__fbW || 390, H = window.__fbH || 844, LEAD = 300;
   const { cl, lerp, prog, out3, in3, back, rgba, warp, TAU } = F;
   const NAMES = { slash: 'ひっかき' };
   let S = null, el = {}, G = {}, root = null, seen = new Map(), fired = 0;
@@ -21,7 +21,7 @@
       await Promise.all(Object.keys(BATTLE_FX_RENEW_SHEETS).filter((k) => !BATTLE_FX_RENEW_SHEETS[k].lazy).map(async (k) => { F.sheets[k] = await load(BATTLE_FX_RENEW_SHEETS[k].src); }));
       this.dom = dom; this.imgs = {};
       this.loadMon = async (file) => { this.imgs[file] = this.imgs[file] || await load(`images/monster-battle/${file}.png`); };
-      const st = document.createElement('style'); st.textContent = '#fb-cv{position:absolute;left:0;top:0;width:390px;height:844px;pointer-events:none;z-index:9000}#fb-num{position:absolute;z-index:9100;pointer-events:none;white-space:nowrap;font-weight:900;line-height:1;-webkit-text-stroke:.17em rgba(6,8,20,.96);paint-order:stroke;will-change:transform}.fb-noko [data-enemy-defeat-fx]>*:not(.mh-defeat){display:none!important}';
+      const st = document.createElement('style'); st.textContent = `#fb-cv{position:absolute;left:0;top:0;width:${W}px;height:${H}px;pointer-events:none;z-index:9000}#fb-num{position:absolute;z-index:9100;pointer-events:none;white-space:nowrap;font-weight:900;line-height:1;-webkit-text-stroke:.17em rgba(6,8,20,.96);paint-order:stroke;will-change:transform}.fb-noko [data-enemy-defeat-fx]>*:not(.mh-defeat){display:none!important}`;
       document.head.appendChild(st);
       await Promise.all(Object.keys(BATTLE_FX_RENEW_SHEETS).filter((k) => /^floriel/.test(k)).map(async (k) => { this.imgs[k] = await load(BATTLE_FX_RENEW_SHEETS[k].src); }));
       await this.bakeFloriel(); if (window.FX2) { await window.FX2.load(); if (window.FX2.prepActs) window.FX2.prepActs(); }
@@ -38,26 +38,26 @@
     async open(sc) {
       if (root) root.unmount(); document.querySelectorAll('body > [data-battle-fx-renew],body > .spm').forEach((e) => e.remove());
       S = sc; seen = new Map(); fired = 0; await this.loadMon(sc.file); if (sc.file2) await this.loadMon(sc.file2);
-      const cam = q('#fb-cam'); cam.className = ''; cam.style.transform = ''; cam.innerHTML = this.dom.split('images/monster-battle/tiger.png').join(`images/monster-battle/${sc.file}.png`).split('ライガー').join(sc.name).split('ひっかき').join(sc.card || sc.skill).split('ギガレイ').join('必殺技').split('イナリ').join(sc.foe ? sc.foe[1] : 'イナリ'); if (sc.foe) cam.querySelectorAll('img[src*="enemies/inari"]').forEach((e) => { e.removeAttribute('srcset'); e.src = `images/enemies/${sc.foe[0]}.png`; });
+      const cam = q('#fb-cam'); cam.className = ''; cam.style.transform = ''; cam.innerHTML = this.dom.split('images/monster-battle/tiger.png').join(`images/monster-battle/${sc.file}.png`).split('ライガー').join(sc.name).split('ひっかき').join(sc.card || sc.skill).split('ギガレイ').join('必殺技').split('images/enemies/kawazumo.png').join('images/enemies/inari.png').split('カワズモー').join('イナリ').split('images/monster-battle/mocchi.png').join(`images/monster-battle/${sc.file}.png`).split('イナリ').join(sc.foe ? sc.foe[1] : 'イナリ'); if (sc.foe) cam.querySelectorAll('img[src*="enemies/inari"]').forEach((e) => { e.removeAttribute('srcset'); e.src = `images/enemies/${sc.foe[0]}.png`; });
       await Promise.all([...cam.querySelectorAll('img')].map((i) => i.decode().catch(() => {})));
       cam.querySelectorAll('[data-enemy-fx-chips]').forEach((e) => e.remove());
       cam.querySelectorAll('[data-tactics-party-slot] *').forEach(() => {});
-      el = { cam, ring: q('[data-attack-target]'), img: q(`[data-attack-target] img[alt="${sc.foe ? sc.foe[1] : 'イナリ'}"]`), slot: q('[data-slot-index="0"]'), slotImg: q('[data-tactics-attack-image="0"]'), idle: q('[data-tactics-attack-image="0"] > *'),
+      el = { cam, ring: q('[data-attack-target]'), img: q(`[data-attack-target] img[alt="${sc.foe ? sc.foe[1] : 'イナリ'}"]`), slot: q(`[data-slot-index="${sc.slot || 0}"]`), slotImg: q(`[data-tactics-attack-image="${sc.slot || 0}"]`), idle: q(`[data-tactics-attack-image="${sc.slot || 0}"] > *`) || document.createElement('i'),
         pops: q('[data-enemy-popup-grid]'), hpT: q('[data-enemy-hp-text]'), hpB: q('[data-enemy-hpbar] > div'), feel: q('[data-battle-hit-feel]'), field: q('[data-battle-speed]'), top: cam.querySelector('.relative.z-10') };
       el.pops.innerHTML = ''; el.feelHost = el.feel.parentElement; el.feel.remove();
       el.pops.parentElement.style.zIndex = 6460;
       this.setHp(sc.hp0, true);
-      const e = mid(el.ring), a = mid(el.slotImg); G = { E: { x: e.x, y: e.y }, A: { x: a.x, y: a.y }, ew: e.w };
+      const e = mid(el.ring), a = mid(el.slotImg); G = { E: { x: e.x, y: e.y }, A: { x: a.x, y: a.y }, ew: e.w, k: W === 390 ? 1 : el.img.getBoundingClientRect().height / 134.3 };
       const host = document.createElement('div'); el.top.appendChild(host); root = ReactDOM.createRoot(host);
       const sh = document.createElement('div'); sh.style.cssText = `position:absolute;inset:-60px;z-index:8999;pointer-events:none;opacity:0;will-change:opacity;background:radial-gradient(circle at ${G.E.x + 60}px ${G.E.y + 60}px,rgba(4,5,20,.35) 40px,rgb(4,5,20) 212px)`; cam.appendChild(sh); el.shade = sh; // 暗くする幕は CSS の1枚(canvas に毎コマ塗ると重い)
       const cv = document.createElement('canvas'); cv.id = 'fb-cv'; const d = sc.res || window.devicePixelRatio || 1; cv.width = W * d; cv.height = H * d; cam.appendChild(cv); el.ctx = cv.getContext('2d'); el.dpr = d;
       const num = document.createElement('div'); num.id = 'fb-num'; cam.appendChild(num); el.num = num;
-      F.floArt = sc.art ? { im: this.imgs[sc.art] } : null; this.plan = sc.fx2 ? window.FX2.plan(sc, { el, G, img: (k) => this.imgs[k], setHp: (v) => this.setHp(v) }) : sc.form ? planForm(sc) : sc.v === 'now' ? planNow(sc) : planNew(sc);
+      F.floArt = sc.art ? { im: this.imgs[sc.art] } : null; this.plan = sc.fx2 ? window.FX2.plan(sc, { el, G, img: (k) => this.imgs[k], setHp: (v) => this.setHp(v), defeat: () => ReactDOM.flushSync(() => root.render(React.createElement(EnemyDefeatFx, { fx: { name: sc.foe ? sc.foe[1] : 'イナリ', boss: false, key: 1 } }))) }) : sc.form ? planForm(sc) : sc.v === 'now' ? planNow(sc) : planNew(sc);
       return { len: this.plan.len, se: this.plan.se, next: this.plan.next, hit: this.plan.hit, number: this.plan.number };
     },
     setHp(v, instant) { const max = 382; el.hpT.firstChild.nodeValue = String(v); if (instant) el.hpB.style.transition = 'none'; else el.hpB.style.transition = ''; el.hpB.style.transform = `scaleX(${v / max})`; if (instant) { el.hpB.getBoundingClientRect(); } },
     seek(t0) {
-      const p = this.plan, sp = S.speed || 1, t = t0 < LEAD ? t0 : LEAD + (t0 - LEAD) * sp; if (S.clock) { let k = q('#fb-clock'); if (!k) { k = document.createElement('div'); k.id = 'fb-clock'; k.style.cssText = 'position:fixed;right:8px;bottom:8px;z-index:99999;background:rgba(0,0,0,.78);color:#fde68a;font:900 17px "Noto Sans CJK JP",sans-serif;padding:4px 10px;border-radius:8px;font-variant-numeric:tabular-nums'; document.body.appendChild(k); } k.style.display = 'block'; const e = p.nextAt ? (p.nextAt - LEAD) / sp / 1000 : 0, now = Math.max(0, t0 - LEAD) / 1000; k.textContent = `${now.toFixed(1)}秒${e ? ` / 次の行動へ ${e.toFixed(1)}秒` : ''}`;} else if (q('#fb-clock')) q('#fb-clock').style.display = 'none';
+      const p = this.plan, sp = S.speed || 1, t = t0 < LEAD ? t0 : LEAD + (p.map && S.smart ? p.map(t0 - LEAD, sp) : (t0 - LEAD) * sp); if (S.clock) { let k = q('#fb-clock'); if (!k) { k = document.createElement('div'); k.id = 'fb-clock'; k.style.cssText = 'position:fixed;right:8px;bottom:8px;z-index:99999;background:rgba(0,0,0,.78);color:#fde68a;font:900 17px "Noto Sans CJK JP",sans-serif;padding:4px 10px;border-radius:8px;font-variant-numeric:tabular-nums'; document.body.appendChild(k); } k.style.display = 'block'; const e = p.nextAt ? (p.nextAt - LEAD) / sp / 1000 : 0, now = Math.max(0, t0 - LEAD) / 1000; k.textContent = `${now.toFixed(1)}秒${e ? ` / 次の行動へ ${e.toFixed(1)}秒` : ''}`;} else if (q('#fb-clock')) q('#fb-clock').style.display = 'none';
       while (p.ev && fired < p.ev.length && p.ev[fired][0] <= t) { p.ev[fired][1](); fired++; }
       this.anim(t); if (p.draw) p.draw(t - LEAD);
     },
