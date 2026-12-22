@@ -74,6 +74,10 @@
       "role": "助手(みゅあ・きき・ももすけ)の文脈と吹き出し AssistantBubble、QuickStepScreen"
     },
     {
+      "file": "21-home-refresh-nav.jsx",
+      "role": "広場・遊び・施設の入口の共通5タブ。遷移の可否と既存操作はAppの受け口へ渡すだけ"
+    },
+    {
       "file": "22-enemy-and-bond-entries.jsx",
       "role": "難易度の見た目、敵の行動選択と生成、絆ランキングの集計、教えの演出スタイル",
       "pure": true
@@ -384,6 +388,10 @@
       "role": "共通部品: 場所の絵を主役にする入口(場所の絵 PlaceHero・入口の板 PlaceTile・行 PlaceRow・階段 PlaceSteps・2つの顔 PlacePair)。見た目は index.html の .mhp-*。決まりは ui-rules スキル §0b。手本は神殿"
     },
     {
+      "file": "41-home-refresh-battle.jsx",
+      "role": "入る前のモンヒロバトルの新しい見せ方。既存の助っ人・操作条件はAppから受け取る"
+    },
+    {
       "file": "41-cloud-backup-ui.jsx",
       "role": "クラウドに預ける 段2 の窓 CloudBackupSheet(ログイン前・ログイン後・食い違い・戻す前の確認・消す)"
     },
@@ -508,6 +516,10 @@
       "role": "画面: HOME(村の広場)と、そこに重なる案内3つ(ききの加入・ももすけの登場・アップデート案内)"
     },
     {
+      "file": "69-home-refresh.jsx",
+      "role": "新しいホーム(公開の印 homeRefresh が入のとき)。上の帯・遊びの看板3枚・横長2枚と、その見た目の決まり"
+    },
+    {
       "file": "71-screen-battle.jsx",
       "role": "画面: バトル(BATTLE)と、バトル中にだけ重なる演出4つ。番号が飛んでいるのは 70 が bootstrap のため"
     },
@@ -621,6 +633,10 @@
     {
       "file": "79-xmas-novel-deaths.jsx",
       "role": "クリスマスのミステリーノベルの「遺された影」(見た死の図鑑・r1126-115 追記34)。起動画面の目次と読む画面の≡から開く。台本の〔死:〕の印(row.death)から1人1行の写真を作る。保存は mh_xmas_novel_v1 を読むだけ、「新」の印だけ新しいキー mh_xmas_novel_deaths_seen_v1"
+    },
+    {
+      "file": "79-casebook.jsx",
+      "role": "画面: モンヒロ事件簿(常設・2026-12-22)。事件の一覧 CASEBOOK_CASES と、事件1件のページ(あらすじ・記録・開く)。読む画面は openXmasNovel(caseId で保存が分かれる)。HOME の帯の入口 HomeCasebookEntry もここ。何も保存しない"
     },
     {
       "file": "56-assistant-chat.jsx",
@@ -857,6 +873,10 @@
     {
       "file": "56-monsuc-intro.jsx",
       "role": "部品: モンヒロサクセスの育成の始まりの場面 MsxRunIntro(シナリオごとの台本 scn.<助手>.start.* を1行ずつ・毎回の育成の最初に1回・2回目から「とばす」)。保存は mh_monsuc_beta_v1 の seen.start だけ。公開の印 monheroSuccess の後ろ"
+    },
+    {
+      "file": "56-monsuc-seasontalk.jsx",
+      "role": "部品: モンヒロサクセスの季節の行事(ハロウィン・クリスマス)の前の短い会話 MsxSeasonTalk。台本 scn.<助手>.wear.*・乱数も保存も使わない"
     },
     {
       "file": "56-monsuc-kifx.jsx",

@@ -144,7 +144,7 @@ const dive = async (page) => { await click(page, '[data-rhythm-dungeon-dive]'); 
   await click(page, '[data-rhythm-dungeon-take]');
   check('選ぶと B2 の地図', await screenIs(page, 'map') && await page.evaluate(() => /B2/.test(document.querySelector('[data-rhythm-dungeon-dive]')?.innerText || '')));
   await shot(page, '7-map2');
-  await click(page, '[data-rhythm-dungeon-retreat]');
+  await click(page, '[data-rhythm-dungeon-retreat]'); await page.getByRole('button', { name: '帰還する', exact: true }).click({ timeout: 8000 }); // 1回確かめる窓(2026-12-22)
   check('帰還で結果', await screenIs(page, 'result'));
   await shot(page, '8-result');
   // 新しい階の数の回(更新のあと)は新しいキー mh_rhythm_dungeon_best_short_v1 へ(前の mh_rhythm_dungeon_best_v1 の段の記録は書かない)
@@ -182,7 +182,7 @@ const dive = async (page) => { await click(page, '[data-rhythm-dungeon-dive]'); 
   await page.evaluate(async () => { await rhythmDungeonFinishFloor({ score: 900000, maxCombo: 100, cleared: true, dungeonEndLife: 700 }); });
   await page.evaluate(async () => { await RHYTHM_DUNGEON_STORE.update((s) => (s.run ? { run: { ...s.run, picksLeft: 0, offer: [] } } : null)); });
   await screenIs(page, 'map');
-  await click(page, '[data-rhythm-dungeon-retreat]');
+  await click(page, '[data-rhythm-dungeon-retreat]'); await page.getByRole('button', { name: '帰還する', exact: true }).click({ timeout: 8000 }); // 1回確かめる窓(2026-12-22)
   await screenIs(page, 'result');
   await shot(page, '11-endless-result');
   await page.waitForTimeout(1500);
@@ -199,7 +199,7 @@ const dive = async (page) => { await click(page, '[data-rhythm-dungeon-dive]'); 
   await page.evaluate(async () => { await rhythmDungeonFinishFloor({ score: 500000, maxCombo: 50, cleared: true, assist: true, dungeonEndLife: 800 }); });
   await page.evaluate(async () => { await RHYTHM_DUNGEON_STORE.update((s) => (s.run ? { run: { ...s.run, picksLeft: 0, offer: [] } } : null)); });
   await screenIs(page, 'map');
-  await click(page, '[data-rhythm-dungeon-retreat]');
+  await click(page, '[data-rhythm-dungeon-retreat]'); await page.getByRole('button', { name: '帰還する', exact: true }).click({ timeout: 8000 }); // 1回確かめる窓(2026-12-22)
   await screenIs(page, 'result');
   await page.waitForTimeout(1500);
   check('アシストを使った無限回廊は週間ランキングへ送らない', puts.length === putsBefore, `${putsBefore} → ${puts.length}`);

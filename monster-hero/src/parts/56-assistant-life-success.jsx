@@ -22,10 +22,11 @@ const assistantLifeSuccessRowInfo = (assistantId) => {
   return { label: '🌱 モンヒロサクセス(β)', sub: own ? `${name}編でモンスターを育てる` : 'モンスターを育てる(いまはみゅあ編だけ)' };
 };
 // 60-app に1つだけ置く入れ物。HOME の札と同じ3つを受け取る
-function AssistantLifeSuccessHost({ callNameOf, bondLvOf, onOpenChange }) {
+function AssistantLifeSuccessHost({ callNameOf, bondLvOf, onOpenChange, onHomeRefreshNavigate = null }) {
   const [open, setOpen] = useState(ALSX_HOST.open);
   useEffect(() => { const f = (v) => setOpen(v); ALSX_HOST.subs.add(f); return () => { ALSX_HOST.subs.delete(f); }; }, []);
   useEffect(() => { try { if (onOpenChange) onOpenChange(!!open); } catch (_) {} }, [!!open]);
   if (!open || !assistantLifeSuccessOn()) return null;
-  return <MonheroSuccessScreen key={open.at} onClose={() => ALSX_HOST.set(null)} callNameOf={callNameOf} bondLvOf={bondLvOf}/>;
+  return <MonheroSuccessScreen key={open.at} onClose={() => ALSX_HOST.set(null)} callNameOf={callNameOf} bondLvOf={bondLvOf}
+    onHomeRefreshNavigate={typeof onHomeRefreshNavigate === 'function' ? (place) => { ALSX_HOST.set(null); onHomeRefreshNavigate(place); } : null}/>;
 }

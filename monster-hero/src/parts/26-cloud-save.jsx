@@ -216,7 +216,8 @@ async function mhCloudReadSlots(session) {
   const rows = res.ok ? await cloudJson(res) : null;
   if (!Array.isArray(rows)) return null;
   const out = { latest: null, before_restore: null, not_chosen: null };
-  rows.forEach(r => { if (r && CLOUD_SAVE_SLOTS.includes(r.slot)) out[r.slot] = r; });
+  // 表の決まり(RLS)で本人の行しか返らない。念のため、置き場所が本人のフォルダでない行は使わない
+  rows.forEach(r => { if (r && CLOUD_SAVE_SLOTS.includes(r.slot) && String(r.object_path || '').startsWith(`${session.user_id}/`)) out[r.slot] = r; });
   return out;
 }
 
@@ -333,7 +334,8 @@ async function mhCloudRestore(fromSlot = 'latest', backupSlot = 'before_restore'
   const row = slots && slots[fromSlot];
   if (!row) return { ok: false, reason: 'no_cloud' };
   const done = normalizeCloudRestoreDone(cloudParse(cloudLsGet(CLOUD_RESTORE_DONE_KEY)));
-  if (done && done.path === row.object_path && done.rev === Number(row.rev)) return { ok: false, reason: 'already' };
+  // 控え(選ばなかった方・復元する前)は、本人が選んで何度でも戻せる(2026-12-22 総点検8番)
+  if (fromSlot === 'latest' && done && done.path === row.object_path && done.rev === Number(row.rev)) return { ok: false, reason: 'already' };
 
   // 先に中身を落として確かめる(壊れていたら、控えも取らずに何もしない)
   const bytes = await cloudDownloadObject(session, row.object_path);
@@ -352,7 +354,7 @@ async function mhCloudRestore(fromSlot = 'latest', backupSlot = 'before_restore'
 
   // 戻す(既存の口)。mh_cloud_* は戻さない
   let applied;
-  try { applied = window.mhApplyBackupRestore(decoded.data, decoded.keys); } catch (_) { return { ok: false, reason: 'apply_failed' }; }
+  try { applied = window.mhApplyBackupRestore(decoded.data, decoded.keys); } catch (e) { return { ok: false, reason: e && e.code === 'storage-full' ? 'device_full' : 'apply_failed' }; }
   cloudLsSet(CLOUD_RESTORE_DONE_KEY, JSON.stringify({ v: 1, slot: fromSlot, rev: Number(row.rev), path: row.object_path, at: Date.now() }));
   if (fromSlot === 'latest') cloudWriteState({ userId: session.user_id, lastRev: Number(row.rev), lastHash: cloudSafeHash(row.hash) || decoded.hash, lastAt: Date.now(), conflictRev: null, deviceId: cloudDeviceId() });
   cloudPrune(session);
@@ -405,6 +407,7 @@ const cloudSaveReasonText = (reason) => ({
   broken: 'クラウドのデータが読めませんでした',
   keep_failed: 'いまのデータを控えられなかったので、復元をやめました',
   apply_failed: '復元できませんでした',
+  device_full: '端末の空きが足りないので、復元できませんでした。データは変わっていません',
   no_restore: '復元の仕組みが読み込めていません',
   bad_slot: '枠の名前がちがいます',
 }[reason] || '失敗しました');

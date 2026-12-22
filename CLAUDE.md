@@ -116,8 +116,8 @@ node tools/run-checks.js --changed       # 変更に合う検査を選んで回�
 
 - **開かない**: 生成物(`game-system.jsx`・`game-system.compiled.js`)/ `src/parts/60-app.jsx` / `data/rhythm-mode.js` / `data/changelog.js` /
   `docs/spec/RHYTHM_MODE.md` / 台帳 / `tools/mode/authoring/*.json`
-- **打たない**: 素の `git diff`・`git show` / 除外なしの `grep -r` / 大きさを確かめない `cat`
-- **代わりに** `node tools/ctx.js` の `find <語>`・`text <語>`・`read <名前>`・`refs <名前>`・`toc <ファイル>`・`doc <語>`・`checks <語>`・`diff`
+- **打たない**: 素の `git diff`・`git show` / 除外なしの `grep -r` / 大きさを確かめない `cat` / `git ls-tree -l`・引き継ぎ枝(`chappy/`)の `--depth=1` なしの `git fetch`(中身を取り寄せて2分止まる)
+- **代わりに** `node tools/ctx.js` の `find <語>`・`text <語>`・`read <名前>`・`refs <名前>`・`toc <ファイル>`・`doc <語>`・`checks <語>`・`diff`。形で探すなら `ast-grep run -l jsx -p '<形>' monster-hero/src/parts`
 
 ### ⑩ 質問には答えるだけ
 
@@ -129,7 +129,7 @@ node tools/run-checks.js --changed       # 変更に合う検査を選んで回�
 | 場面 | 打つもの(`node tools/ctx.js` に続けて) | 本文 |
 | --- | --- | --- |
 | 公開の前 | `gate`。ミハリ(検査部)の確認は**新機能・保存データ・ランキングに関わる変更だけ**。印を切った新機能は先にマージ | [`REVIEW_GATE.md`](docs/rules/REVIEW_GATE.md) |
-| 会話が長くなった | 部は区切りで `handoff <部> --write` → 窓口へ(**部署は要約しない。要約は窓口だけ**) | [`SESSION_HANDOFF.md`](docs/rules/SESSION_HANDOFF.md) |
+| 別の機能の仕事になる・文脈が50万トークンを超えた(フックが知らせる) | 部は区切りで `handoff <部> --write` → 窓口へ。**同じ機能の続きは同じ会話**(回数では替えない)。**部署は要約しない。要約は窓口だけ** | [`SESSION_HANDOFF.md`](docs/rules/SESSION_HANDOFF.md) |
 | 新しい会話を作る(窓口) | `newsession <部> "<仕事>"`。モデルも出る | [`MODEL_ROUTING.md`](docs/rules/MODEL_ROUTING.md) |
 | Edge Function の配り直し(窓口) | `redeploy assistant-chat` | [`EDGE_REDEPLOY.md`](docs/rules/EDGE_REDEPLOY.md) |
 

@@ -220,7 +220,7 @@ const MONSUC_SCRIPT_ERUBIN = Object.freeze([
   { id:'ev.season.dec2.erubin1', who:'erubin', e:'happy', t:'いい1年だったね。来年もよろしくね☺️' },
   { id:'ev.season.dec3.erubin1', who:'erubin', e:'excited', t:'来年で最後だね。悔いのないようにいこうね' },
   // 12月 クリスマス・3度目は助手共通(r1207-046)
-  { id:'ev.season.xmas1.erubin1', who:'erubin', e:'happy', t:'サンタさんの服、似合うかな？ 飾りつけ、楽しもうね☺️' },
+  { id:'ev.season.xmas1.erubin1', who:'erubin', e:'happy', t:'飾りつけ、楽しもうね。高いところは任せて☺️' },
   { id:'ev.season.xmas2.erubin1', who:'erubin', e:'normal', t:'プレゼント配りかぁ。雪道、気をつけてね' },
   { id:'ev.season.xmas3.erubin1', who:'erubin', e:'happy', t:'メリークリスマス。今夜は、ゆっくり休もうね☺️' },
   // 決まった月に遊ぶと起きる出来事(r1207-046)
