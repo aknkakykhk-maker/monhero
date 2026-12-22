@@ -12,7 +12,7 @@
 //     作り手が <wbr> で決めた折り目は、言葉の切れ目として扱う
 //     jaWrap が「……」を含む短いかたまりを包む折らない枠([data-ja-keep])の字は、外側の文の一部として数える(2026-10-24)
 //   ・見る画面: ヘルプ・プロフィール・マーケットの全部の売り場とタブ・モンヒロビート・曲えらび・HOME・マーケット・ダイヤショップ・
-//     神殿・ギフト(長い題名のギフトを並べて)・ミッション・M/B管理・設定・モンヒロバトル(幅320と390)
+//     神殿・ギフト(長い題名のギフトを並べて)・ミッション・M/B管理・設定・モンヒロバトル(幅320・390と、PC の1280。PC だけ折れる札があった・2026-12-22)
 // 直し方: 字を言葉の切れ目で折る(41-screen-ui.jsx の jaWrap と JA_WRAP_STYLE、マーケットの札は marketNameForWrap)
 const { eachPage } = require('../browser/each-page'); // 大きさ・場面ごとの回を同時に進める(待ちが重なるだけ。確かめる項目は同じ・2026-12-06 ブラウザ検査の見直し)
 const http = require('http'), path = require('path'), fs = require('fs');
@@ -70,7 +70,7 @@ for(const el of document.querySelectorAll('b,small,span,div,button')){const t=(e
  const st=getComputedStyle(el);if(st.textOverflow!=='ellipsis'||!visible(el))continue;if(el.scrollWidth>el.clientWidth+1)out.push({kind:'「…」で切れた',fs:st.fontSize,w:Math.round(el.clientWidth),word:t,at:t,cls:''});}
 return out;};
 (async()=>{let chromium;try{({chromium}=require(path.join(ROOT,'tools/node_modules/playwright')));}catch{console.log('SKIP: playwright が入っていないので確認できません');process.exit(0);}const server=await serve();const browser=await chromium.launch({executablePath:'/opt/pw-browsers/chromium'});
-await eachPage([320,390], async (W) => {const page=await browser.newPage({viewport:{width:W,height:W===320?568:844},deviceScaleFactor:2,isMobile:true,hasTouch:true});
+await eachPage([320,390,1280], async (W) => {const page=await browser.newPage({viewport:{width:W,height:W===320?568:W===1280?800:844},deviceScaleFactor:2,isMobile:true,hasTouch:true});
 await page.addInitScript(()=>{if(sessionStorage.getItem('s'))return;sessionStorage.setItem('s','1');const put=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
 put('mh_breeder_name','テスト');put('mh_breeder_icon','🐣');put('mh_intro_done',true);put('mh_onboarded',true);put('mh_tutorial_seen_v1',true);put('mh_battle_tutorial_seen_v1',true);put('mh_battle_tutorial_guide_shown_v1',true);
 put('mh_assistant_selected_v1','mua');put('mh_assistant_unlock_seen_v1',true);put('mh_update_notice_seen_v1',true);put('mh_rhythm_tutorial_seen_v1',true);put('mh_inherited_unique_level_compensation_v1',true);put('mh_masu_level_cap_compensation_notice_seen_v1',true);
