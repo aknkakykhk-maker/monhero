@@ -12,6 +12,11 @@
 | `node …/style-who.js evans HELL 縦 <写し> 8` | 見た目の計算が、どの部品のせいか |
 | `node …/px-worst.js <曲> <難易度> <時刻> <向き> 22 10 '<設定 json>か-' <絵.png> 本番=…@msaa 前=… いま=…` | 本番からはっきり離れた画素を数え、新しく悪くなった所を拡大の絵にする |
 | `MA=… MB=… node …/px-hist.js '^evans$'` | 2つの版の画素の差を細かく数える(場面は `scenes.txt`) |
+| `node …/gc-watch.js '{"song":"almagest","diff":"HELL","from":12000,"sec":48,"cpu":4,"settings":{"timingDisplay":"MS"}}'` | 大きなごみ集めの時刻と長さ・演奏中に作った canvas と GPU の絵(だれが作ったか)。`cpu` は遅くする倍率・`root` で前の版 |
+| `node …/dead-canvas.js '{"song":"…","diff":"…","made":1}'` | 曲の途中のごみ集め1回で始末される canvas を、作った所ごとに数える |
+| `node …/gc-cost.js` | 捨てた canvas・GPU の絵が200枚ある時に、ごみ集め1回が何ms長くなるか |
+| `node …/combo500.js 4 縦 <置き場> 488` | 決めたコンボから始めて、500コンボの瞬間の重さを見る |
+| `node …/long-count.js` | 実機の記録の控えから、止まるまでに叩いた数を出す(端末の印は記号に替える) |
 | `node …/px-col.js …` / `node …/miss1.js …` | 縦1列の色を並べる / 帯の検査で抜けた画素が、どの行のどのスライドか |
 
 重さの測りは、ほかの処理を止めてから。画素の比べは時計を止めているので、同じ版どうしなら差は0になる。

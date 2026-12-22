@@ -1988,6 +1988,8 @@ const RhythmTapTest=({song,difficulty,settings:settingsIn,bestRecord,monsterEntr
       plates:RHYTHM_CANVAS_RENDERER.plateStats.join('/'),
       // ノーツのふちのならし方(0 … 自前 / 1 … ブラウザの機能・2026-12-22)
       aa:RHYTHM_CANVAS_RENDERER.edgeMsaa?1:0,
+      // ずれを ms の数字で出す設定か / 判定の字とコンボを板で描いたか(2026-12-23・字を焼く量が変わるので、止まりを設定で分けて見るため)
+      ms:settings?.timingDisplay&&settings.timingDisplay!=='STANDARD'?1:0,hud:RHYTHM_STAGE_HUD.drawn>0?1:0,
       // 試作「動く物を1枚の板へ描く」の入/切(実機の記録で、同じ曲の入と切を比べるため・2026-12-05)
       ...(stageCanvas?{stage:'on'}:null),
       // 演奏前の準備(prep: したか・prepMs: かかった時間・prepWaitMs: 幕が閉じたあと READY の前に待った時間)
