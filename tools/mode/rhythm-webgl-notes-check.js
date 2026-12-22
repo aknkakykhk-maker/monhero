@@ -158,16 +158,23 @@ const NOTES=[
     // 帯の外を塗った画素・帯の中の抜けを数える。三角形分けのコードは rhythm-mode.js からそのまま切り出す
     {
       const src=fs.readFileSync(path.join(ROOT,'monster-hero/data/rhythm-mode.js'),'utf8');
-      const from=src.indexOf('  const isConvex=pts=>{'),to=src.indexOf('  const textureOf=source=>{');
+      const from=src.indexOf('  const isConvex=pts=>{'),to=src.indexOf('  const textureOf=(');
       check('三角形分けのコードを切り出せた',from>0&&to>from);
-      const audit=await page.evaluate(({TRI})=>{
+      // ふちをならす塗り方(2026-12-22・smoothShape)も、同じ帯を通す。ふちの1画素のうすい所は数えず、中が抜けない・外へ出ないことを見る
+      const sFrom=src.indexOf('  // ── ふちのならし(smooth のとき)の部品 ──'),sTo=src.indexOf('  // 線の部品: 内側の辺 a-b');
+      check('ふちをならす塗り方のコードを切り出せた',sFrom>0&&sTo>sFrom);
+      const audit=await page.evaluate(({TRI,SMOOTH})=>{
         let data=[],fellBack=false;
         const T=new Function('tri','markOverlap',TRI.replace(/triOverlap=true/g,'markOverlap()')+';return {triangulate};')((...t)=>data.push(t),()=>{fellBack=true;});
+        let roundabout=0;
+        const S=new Function('triangulate','let m=[1,0,0,1,0,0],n=0,data=new Float32Array(1<<12);const ensure=k=>{if(data.length<k){const d=new Float32Array(k*2);d.set(data);data=d;}};'+SMOOTH+';return pts=>{n=0;smoothShape({pts},2);return data.slice(0,n*4);};')(()=>{roundabout++;});
+        // 点から、いちばん近い辺までの長さ
+        const edgeDist=(x,y,pts)=>{let best=1e9;const k=pts.length/2;for(let i=0,j=k-1;i<k;j=i++){const ax=pts[j*2],ay=pts[j*2+1],dx=pts[i*2]-ax,dy=pts[i*2+1]-ay,q=Math.max(0,Math.min(1,((x-ax)*dx+(y-ay)*dy)/(dx*dx+dy*dy||1)));best=Math.min(best,Math.hypot(x-ax-dx*q,y-ay-dy*q));}return best;};
         const rect={width:390,height:700},noteHeight=20,spawnY=-noteHeight,travelMs=2150,travelPx=rect.height*.86-spawnY;
         const yFor=p=>spawnY+rhythmProjectTravelProgress(p)*travelPx;
         const inPoly=(x,y,pts)=>{let c=false;const k=pts.length/2;for(let i=0,j=k-1;i<k;j=i++){const xi=pts[i*2],yi=pts[i*2+1],xj=pts[j*2],yj=pts[j*2+1];if(((yi>y)!==(yj>y))&&(x<(xj-xi)*(y-yi)/(yj-yi)+xi))c=!c;}return c;};
         const inTri=(x,y,t)=>{const s=(ax,ay,bx,by)=>(bx-ax)*(y-ay)-(by-ay)*(x-ax);const d1=s(t[0],t[1],t[2],t[3]),d2=s(t[2],t[3],t[4],t[5]),d3=s(t[4],t[5],t[0],t[1]);return !((d1<0||d2<0||d3<0)&&(d1>0||d2>0||d3>0));};
-        const out={holds:0,shapes:0,fellBack:0,outside:0,missing:0,worst:''};
+        const out={holds:0,shapes:0,fellBack:0,outside:0,missing:0,worst:'',sOut:0,sMiss:0,sWorst:'',sShapes:0};
         for(const song of RHYTHM_SONGS)for(const [id,chart] of Object.entries(song.difficulties||{}))for(const note of (chart&&chart.notes)||[]){
           if(!rhythmNoteHasHoldPoints(note))continue;out.holds++;
           const hold=note.endTimeMs-note.timeMs;
@@ -182,15 +189,21 @@ const NOTES=[
             let outside=0,missing=0;
             for(let y=Math.floor(Math.max(minY,0))+.5;y<Math.min(maxY,rect.height);y+=2)for(let x=Math.floor(minX)+.5;x<maxX;x+=2){const inside=inPoly(x,y,pts),cov=data.some(t=>inTri(x,y,t));if(cov&&!inside)outside++;if(inside&&!cov)missing++;}
             out.outside+=outside;out.missing+=missing;
+            // ならす塗り方(形は40に1つ): 辺から1画素より内側は全部濃さそのまま(うすさ0)・1画素より外側は何も塗らない
+            if(out.shapes%40===0){out.sShapes++;const v=S(pts),full=[],any=[];for(let i=0;i<v.length;i+=12){const t=[v[i],v[i+1],v[i+4],v[i+5],v[i+8],v[i+9]];any.push(t);if(v[i+2]<=0&&v[i+6]<=0&&v[i+10]<=0)full.push(t);}
+              const hit=(list,x,y)=>{for(const t of list)if(y>=Math.min(t[1],t[3],t[5])&&y<=Math.max(t[1],t[3],t[5])&&x>=Math.min(t[0],t[2],t[4])&&x<=Math.max(t[0],t[2],t[4])&&inTri(x,y,t))return true;return false;};
+              let so=0,sm=0;for(let y=Math.floor(Math.max(minY,0))+.5;y<Math.min(maxY,rect.height);y+=5)for(let x=Math.floor(minX)-1.5;x<maxX+2;x+=3){const inside=inPoly(x,y,pts);if(inside===hit(inside?full:any,x,y))continue;if(edgeDist(x,y,pts)<=1.05)continue;if(inside)sm++;else so++;}
+              out.sOut+=so;out.sMiss+=sm;if(so+sm&&!out.sWorst)out.sWorst=`${song.songId} ${id} ${note.timeMs}ms 外${so}/抜け${sm}`;}
             if((outside+missing)>0&&!out.worst)out.worst=`${song.songId} ${id} ${note.timeMs}ms 外${outside}/抜け${missing}`;
           }
         }
-        return out;
-      },{TRI:src.slice(from,to)});
+        out.roundabout=roundabout;return out;
+      },{TRI:src.slice(from,to),SMOOTH:src.slice(sFrom,sTo)});
       console.log(`      太さが変わるホールド ${audit.holds}本・形 ${audit.shapes}通り`);
       check('実際の譜面に太さが変わるホールドがある(この確認が空振りしていない)',audit.holds>0&&audit.shapes>0,`${audit.holds}本`);
       check('太さが変わるホールドの帯で、1点からの扇に逃げない',audit.fellBack===0,`${audit.fellBack} / ${audit.shapes}`);
       check('太さが変わるホールドの帯を、帯の外まで塗らない・抜けを作らない',audit.outside===0&&audit.missing===0,audit.worst||'はみ出し 0・抜け 0');
+      check('ふちをならす塗り方でも、帯の外まで塗らない・抜けを作らない・遠回りの分け方をしない',audit.sShapes>500&&audit.sOut===0&&audit.sMiss===0&&audit.roundabout===0,audit.sWorst||`形 ${audit.sShapes}通り・はみ出し 0・抜け 0・遠回り ${audit.roundabout}`);
     }
   }catch(error){check('実行中にエラー',false,String(error));}
   finally{if(browser)await browser.close();server.close();}
