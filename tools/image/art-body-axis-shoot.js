@@ -112,6 +112,8 @@ async function run({ scenes, sizes, out = '', port = 8850, log = () => {}, galle
     if (f.startsWith(ROOT) && serveRev.serve(fromRev, ROOT, f, res, MIME[path.extname(f)])) return;
     if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); res.end(); return; }
     res.writeHead(200, { 'Content-Type': MIME[path.extname(f)] || 'application/octet-stream' });
+    // AXIS_KEEP_SIZE=1 … 尻尾が枠から出ても大きさを下げない案(B)で撮る。配る写しだけを書き換える(ファイルは変えない)
+    if (process.env.AXIS_KEEP_SIZE === '1' && /(game-system\.compiled|15-dye-and-art)\.js$/.test(f)) { res.end(fs.readFileSync(f, 'utf8').replace(/0\.5 \* room/g, '99 * room')); return; }
     fs.createReadStream(f).pipe(res);
   });
   await new Promise((ok) => server.listen(port, ok));

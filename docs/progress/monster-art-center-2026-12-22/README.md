@@ -32,6 +32,10 @@ PC の Chromium で、ボットのまっさらなデータで測った値。実�
 
 検査: `node tools/image/art-body-axis-check.js`(約35秒) / 撮る・測る: `node tools/image/art-body-axis-shoot.js`
 
+## 大きさの2案
+- [いまの本番・A・B の並べ](size-a-b.jpg)(上4段が縦390・下2段が縦320)。A … 尻尾まで枠に収める(いまの枝) / B … 大きさは前のまま中心だけ寄せる
+- B の写真は `AXIS_KEEP_SIZE=1 node tools/image/art-body-axis-shoot.js` で撮った(枝のコードは A のまま)
+
 ## 続きのメモ(マンナカくん・2026-12-22 16:30)
 - 本体はこの枝。社長に大きさの案(A 尻尾まで枠に収める / B 大きさは前のまま中心だけ寄せる)を選んでもらう → 選んだ案に合わせて `artRoom` を直す
 - そのあと: 最新の main を取り込む → `run-checks.js --changed` を回し直す → 検査が「保存データ」でミハリ必須と出している → PR(push は `node tools/ctx.js ci-turn push`)
