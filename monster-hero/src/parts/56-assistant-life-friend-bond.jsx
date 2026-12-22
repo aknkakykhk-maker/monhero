@@ -223,7 +223,7 @@ const albNormalizeFavShare = (raw) => {
   if (alfValidId(raw.a)) out.a = raw.a;
   const m = raw.m;
   if (m && typeof m === 'object' && alfValidId(m.aid) && typeof m.mo === 'string' && typeof ALL_PLAYER_MONSTERS !== 'undefined' && ALL_PLAYER_MONSTERS[m.mo])
-    out.m = { aid: m.aid, mo: m.mo, n: typeof m.n === 'string' ? alfNoteShow(m.n.slice(0, 16)) : '', c: (Array.isArray(m.c) ? m.c : []).slice(0, (typeof DYE_V2_ON !== 'undefined' && DYE_V2_ON) ? 8 : 5).map(x => (typeof x === 'string' && ALF_COLOR_RE.test(x) ? x : null)) };
+    out.m = { aid: m.aid, mo: m.mo, n: typeof m.n === 'string' ? alfNoteShow(m.n.slice(0, 16)) : '', c: (Array.isArray(m.c) ? m.c : []).slice(0, 8).map(x => (typeof x === 'string' && ALF_COLOR_RE.test(x) ? x : null)) };
   if (typeof raw.s === 'string') { const s = alfNoteShow(raw.s.replace(/[{}<>]/g, '').slice(0, 30)); if (s) out.s = s; }
   if (Number.isInteger(raw.fn) && raw.fn > 0 && raw.fn <= 999) out.fn = raw.fn;
   return Object.keys(out).length ? out : null;

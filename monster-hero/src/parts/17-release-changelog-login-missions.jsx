@@ -1122,6 +1122,8 @@ const NEW_PLAYER_WAIVED_COMPENSATION_IDS = Object.freeze([
   'gift_compensation_20260801_points',
   'gift_compensation_20260823_skip',
   'gift_compensation_20260807_dye',
+  // 染色の濃さのお詫び(2026-12-22 社長「文を分けて配る」): はじめての人は見た目の変化を見ていないので、お詫びではなく記念の贈りものへ5個足す
+  ...((typeof DYE_V2_ON !== 'undefined' && DYE_V2_ON) ? ['gift_compensation_20261222_dye_density'] : []),
 ]);
 const normalizeWaivedCompensationIds = (value) => (Array.isArray(value) ? [...new Set(value.filter(id => typeof id === 'string' && id))] : []);
 // 配らないと決めたお詫びのうち、まだギフトボックスに無いもの(=控えに足すもの)
