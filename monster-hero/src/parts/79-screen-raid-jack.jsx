@@ -396,6 +396,7 @@ const RaidJackScreen = ({ ev = RAID_EVENT_JACK, ways = null, initialTier = 0, on
     (async () => {
       let loaded = await ev.loadState();
       if (!alive) return;
+      setState(loaded);   // 端末の記録はすぐ読める。通信を待つ間も、使い切った回数を「残り3回」と出さない(2026-12-22 総点検 148番)
       // 受け取れる報酬があればギフトで届け(本体側)、届いたら受け取り済みの印を読み直す
       const granted = typeof onClaimRewards === 'function' ? await onClaimRewards() : 0;
       if (!alive) return;
@@ -446,6 +447,8 @@ const RaidJackScreen = ({ ev = RAID_EVENT_JACK, ways = null, initialTier = 0, on
   const unlocked = unlimited ? () => true : tab === 'a'
     ? (i) => i === 0 || aDefeated(i - 1)
     : (i) => i < raidJackUnlockedCount('b', state.b.defeated);
+  // レイドバトル(共有のライフ)は、段階の合計が読めるまで挑ませない。倒れた段階1に挑んで今日の1回が消えていた(2026-12-22 総点検 149番)
+  const totalsReady = unlimited || tab !== 'a' || !!totals;
   const current = Math.min(sel[tab], tiers.length - 1);
   const tier = tiers[current];
   // 自分で選んだのでなければ、選んだ段階が一覧の外にあるとき見える所まで送る
@@ -480,6 +483,7 @@ const RaidJackScreen = ({ ev = RAID_EVENT_JACK, ways = null, initialTier = 0, on
   // 倒した段階(男爵〜公爵)には挑めない。貢献順位が倒れたときに固まり、報酬がその場で決まるため。大王だけは倒したあとも続く
   const closedTier = tab === 'a' && !unlimited && current < tiers.length - 1 && aDefeated(current);
   const challengeLabel = !open ? (windowState === 'before' ? 'まだ始まっていません' : '終了しました')
+    : !totalsReady && remaining > 0 ? (totals === undefined ? '読み込み中…' : '通信できません')
     : !isOpenTier ? '前の段階を倒すと開きます' : closedTier ? 'この段階は倒されました(次の段階へ)' : remaining <= 0 ? '今日の挑戦回数がありません' : 'この段階に挑戦する';
 
   return (
@@ -534,12 +538,15 @@ const RaidJackScreen = ({ ev = RAID_EVENT_JACK, ways = null, initialTier = 0, on
         </div>
       </>}
       {message && <div className="mb-2 shrink-0 text-center text-[11px] font-black text-amber-200" role="status">{message}</div>}
-      {totals === null && <div className="mb-2 shrink-0 rounded-xl border border-amber-400/40 bg-amber-950/30 p-2 text-center text-[10px] text-amber-100">サーバーを準備中です。みんなの記録は少し待ってから見られます(戦った記録はあとで自動で送られます)</div>}
+      {totals === null && <div data-raid-offline role="status" className="mb-2 flex shrink-0 items-center justify-between gap-2 rounded-xl border border-amber-400/40 bg-amber-950/30 p-2 text-[11px] font-bold text-amber-100">
+        <span>{totalsReady ? '通信できません。みんなの記録は、つながると見られます' : '通信できません。つながると挑戦できます'}</span>
+        <PlateButton thin data-raid-reload onClick={() => { setTotals(undefined); setTick((n) => n + 1); }}>もう一度</PlateButton>
+      </div>}
 
       <div ref={tierListRef} className={`${SCREEN_LIST_CLASS} [@media(orientation:landscape)_and_(max-height:520px)]:flex-none [@media(orientation:landscape)_and_(max-height:520px)]:overflow-visible ${compact ? 'space-y-1.5' : 'space-y-2'}`}>
         {/* 初めて読み込むあいだは、段階もライフも分からないので一覧を出さない(出すと男爵・満タンから本当の姿へ切り替わって見える) */}
         {tab === 'a' && totals === undefined && <div data-raid-jack-loading className="py-6 text-center text-[11px] text-slate-300">読み込み中…</div>}
-        {!(tab === 'a' && totals === undefined) && tiers.map((t, i) => {
+        {!(tab === 'a' && (totals === undefined || !totalsReady)) && tiers.map((t, i) => {
           const isOpen = unlocked(i);
           // 未解放の札は低く。同じ案内の文は最初の未解放の札にだけ出す(4枚に同じ文が並んでいた・束8 r1206-011・ui-rules §0b-1・9)
           const firstLocked = tiers.findIndex((_, k) => !unlocked(k));
@@ -617,7 +624,7 @@ const RaidJackScreen = ({ ev = RAID_EVENT_JACK, ways = null, initialTier = 0, on
       <div data-raid-jack-footer className={`${SCREEN_FOOTER_CLASS} [@media(orientation:landscape)_and_(max-height:520px)]:sticky [@media(orientation:landscape)_and_(max-height:520px)]:bottom-0 [@media(orientation:landscape)_and_(max-height:520px)]:z-20 [@media(orientation:landscape)_and_(max-height:520px)]:-mx-4 [@media(orientation:landscape)_and_(max-height:520px)]:-mb-4 [@media(orientation:landscape)_and_(max-height:520px)]:px-4 [@media(orientation:landscape)_and_(max-height:520px)]:pb-3 [@media(orientation:landscape)_and_(max-height:520px)]:bg-slate-950 [@media(orientation:landscape)_and_(max-height:520px)]:shadow-[0_32px_0_0_#020617]`}>
         {/* レイドバトルは「バトル」と「モンヒロビート」の2つの挑み方(2026-10-06・ユーザー指示)。回数は同じものを使う。
             挑めないとき(開始前・未解放・倒された・回数切れ)は、これまでどおり理由を出す1つのボタンにする */}
-        {tab === 'a' && open && isOpenTier && !closedTier && remaining > 0 && Array.isArray(ways) && ways.length > 1 ? (
+        {tab === 'a' && open && totalsReady && isOpenTier && !closedTier && remaining > 0 && Array.isArray(ways) && ways.length > 1 ? (
           <>
           {/* 挑み方がいくつあっても回数は共通(総点検 AT-2611E-399) */}
           <div data-raid-ways-note className="mb-1 text-center text-[11px] font-bold leading-snug text-slate-200 [@media(max-height:720px)]:hidden">どれで挑んでも、今日の残り <b className="text-white">{remaining}</b> 回から1回使います</div>
@@ -634,7 +641,7 @@ const RaidJackScreen = ({ ev = RAID_EVENT_JACK, ways = null, initialTier = 0, on
             })}
           </div>
           </>
-        ) : tab === 'a' && open && isOpenTier && !closedTier && remaining > 0 && !Array.isArray(ways) && (RELEASE_FLAGS.raidJackRhythm === true || forced) ? (
+        ) : tab === 'a' && open && totalsReady && isOpenTier && !closedTier && remaining > 0 && !Array.isArray(ways) && (RELEASE_FLAGS.raidJackRhythm === true || forced) ? (
           <div className="grid grid-cols-2 gap-2">
             <button type="button" data-raid-jack-challenge onClick={() => onChallenge(tab, current, 'battle')}
               className="min-h-[48px] [@media(orientation:landscape)_and_(max-height:520px)]:min-h-[44px] rounded-2xl border-2 border-orange-300/70 bg-orange-700 px-2 text-[12px] font-black leading-tight text-white active:scale-95">バトルで<br className="[@media(orientation:landscape)_and_(max-height:520px)]:hidden" />挑戦する</button>
@@ -642,7 +649,7 @@ const RaidJackScreen = ({ ev = RAID_EVENT_JACK, ways = null, initialTier = 0, on
               className="min-h-[48px] [@media(orientation:landscape)_and_(max-height:520px)]:min-h-[44px] rounded-2xl border-2 border-fuchsia-300/70 bg-fuchsia-800 px-2 text-[12px] font-black leading-tight text-white active:scale-95">モンヒロビートで<br className="[@media(orientation:landscape)_and_(max-height:520px)]:hidden" />挑戦する</button>
           </div>
         ) : (
-          <PlateButton wide data-raid-jack-challenge disabled={!open || !isOpenTier || closedTier || remaining <= 0}
+          <PlateButton wide data-raid-jack-challenge disabled={!open || !totalsReady || !isOpenTier || closedTier || remaining <= 0}
             onClick={() => onChallenge(tab, current, 'battle')}>
             {challengeLabel}
           </PlateButton>
@@ -663,6 +670,7 @@ const RAID_JACK_RANGE_TONE = ['border-red-400/70 bg-red-600 text-white', 'border
 const raidJackAptPct = (mon, range) => aptGradeToPct((mon && mon.distAptitude && mon.distAptitude[range]) || 'C');
 const RaidJackPrepScreen = ({ ev = RAID_EVENT_JACK, kind, tierIndex, candidates, teachings, onBack, onStart, restore = null, onOpenDetail, onOpenTeachingDetail }) => {
   const isB = kind === 'b';
+  const [starting, setStarting] = useState(false);   // 押してから戦いが始まるまで(いまのライフを最長4秒待つ)
   const maxTeach = RAID_JACK_TEACHING_MAX;   // レイドバトルもグランドスラムも、アシカは3枚まで(数字は 35-raid-jack.jsx)
   const tier = ev.tierAt(kind, tierIndex);
   const list = Array.isArray(candidates) ? candidates : [];
@@ -886,10 +894,10 @@ const RaidJackPrepScreen = ({ ev = RAID_EVENT_JACK, kind, tierIndex, candidates,
                 {hero ? '次へ(アシカを選ぶ)' : '勇者モンを選んでください'}
               </button>
             ) : (
-              <button type="button" data-raid-prep-start disabled={!hero}
-                onClick={() => onStart({ party, teachingIds: teachIds, slots: slotMons, heroSlot: heroIdx, partnerSlot: partnerIdx, restore: { slotKeys, heroRange: heroIdx, teachIds, partnerRange } })}
+              <button type="button" data-raid-prep-start disabled={!hero || starting}
+                onClick={() => { setStarting(true); Promise.resolve(onStart({ party, teachingIds: teachIds, slots: slotMons, heroSlot: heroIdx, partnerSlot: partnerIdx, restore: { slotKeys, heroRange: heroIdx, teachIds, partnerRange } })).catch(() => {}).then(() => setStarting(false)); }}
                 className="min-h-[48px] flex-1 rounded-2xl border-2 border-orange-300/70 bg-orange-700 px-3 text-[13px] font-black text-white active:scale-95 disabled:border-white/10 disabled:bg-slate-800 disabled:text-slate-400">
-                この編成で挑戦する
+                {starting ? '準備しています…' : 'この編成で挑戦する'}
               </button>
             )}
           </div>

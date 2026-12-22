@@ -1097,9 +1097,9 @@
    "assist": "79f1cb89bfe19934"
   },
   "journey/expert": {
-   "notes": "d8c6d0e2faa5508d",
-   "mirror": "a61a662f6aebae61",
-   "assist": "7ea048bee52f1684"
+   "notes": "506905985c6a02b8",
+   "mirror": "de83eab72465fde0",
+   "assist": "e9dabf01ad02143c"
   },
   "journey/master": {
    "notes": "312ce2e2833d758b",
@@ -2487,6 +2487,11 @@
    "at": "2026-12-20 11:18",
    "reason": "新曲 PARANOiA Revolution の追加",
    "changedCount": 6
+  },
+  {
+   "at": "2026-12-22 13:24",
+   "reason": "Journey EXPERT のモンスターノーツの枠の番号を上から順(1→2→3→4)に直した。台帳「2026-12-22 r1222-050 ビート部(Journey の譜面」",
+   "changedCount": 1
   }
  ]
 }
