@@ -34,7 +34,7 @@ const inPage = () => {
     async foe({ id, act = 'normal', slot = 0, extra = {} }) {
       const P = props(), find = (v) => { const L = [document.getElementById('root')].map((e) => e[Object.keys(e).find((k) => k.startsWith('__reactContainer'))].stateNode.current); while (L.length) { const f = L.pop(); let h = f.memoizedState; for (let n = 0; h && typeof h === 'object' && 'next' in h && n < 4000; n++, h = h.next) if (h.memoizedState === v && h.queue && h.queue.dispatch) return h.queue.dispatch; if (f.sibling) L.push(f.sibling); if (f.child) L.push(f.child); } return null; };
       const T = { roar: 'ROAR', regen: 'REGEN', charge: 'CHARGE', pierceCharge: 'PIERCE_CHARGE', special: 'SPECIAL' }, setE = find(P.enemy), setI = find(P.enemyIntent); if (!setE || !setI) throw new Error('敵か予告の入れ物が見つからない');
-      if (id && P.enemy.id !== id) { const D = (typeof TACTICS_ENEMY_DATA !== 'undefined' && TACTICS_ENEMY_DATA[id]) || ENEMY_DATA[id] || {}; setE({ ...P.enemy, ...D, id, hp: P.enemy.hp, maxHp: P.enemy.maxHp, ...extra }); }
+      if (id && P.enemy.id !== id) { const D = (typeof TACTICS_ENEMY_DATA !== 'undefined' && TACTICS_ENEMY_DATA[id]) || ENEMY_DATA[id] || {}; setE({ ...P.enemy, specialMovie: undefined, ...D, id, hp: P.enemy.hp, maxHp: P.enemy.maxHp, ...extra }); }
       const v = ['sweep', 'rush', 'pierce', 'allout'].includes(act) ? act : undefined;
       setI({ type: T[act] || 'ATTACK', variant: v, label: act, value: 10, mult: 1, hits: act === 'rush' ? 3 : 1, target: slot, targetSlot: slot, targetsAll: act === 'allout' || undefined, ...(act === 'sweep' ? { sweepDist: slot } : {}) });
       await new Promise((r) => setTimeout(r, 350)); return props().enemyIntent;

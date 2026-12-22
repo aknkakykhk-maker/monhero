@@ -137,8 +137,9 @@ def acts():  # 動きの型の小物(battle-fx-boost-acts-sync.js が描いた�
 def elem(n):  # 属性の組み立て(水・氷・光・闇・炎)の絵。敵より大きく出る物だけなので、画面の大きさに合わせて縮める
     D = os.path.join(SRC, 'elem-parts'); S = json.load(open(os.path.join(D, 'sets.json')))[n]; P = {}
     for k, v in S['parts'].items():
-        im = Image.open(os.path.join(D, k + '.webp')).convert('RGBA'); z = min(1, 330 / max(im.size)); im = curve(im, .05, 1.4)
+        im = Image.open(os.path.join(D, k + '.webp')).convert('RGBA'); z = min(1, (230 if n == 'foe' else 330) / max(im.size)); im = curve(im, .05, 1.4)
         P[k] = (im.resize((round(im.width * z), round(im.height * z)), Image.LANCZOS), (v[0] * z, v[1] * z), *v[2:])
+    for k in S.get('own', []): P['x-' + k] = (Image.open(os.path.join(D, f'x-{k}.png')).convert('RGBA'), None)  # 敵だけの小物(照準・鏡・緑の + など)
     for h in S['dots']: P['d' + h] = (dot(h), None)
     for h in {*S['halos'], '#000000'}: P['g' + h] = (halo(h), None)
     return P
@@ -171,7 +172,7 @@ def pack(name, P):
     print(f'{name}: {WIDTH}x{H}  {os.path.getsize(f) // 1024}KB  メモリ {WIDTH * H * 4 / 1048576:.1f}MB')
     return {'src': f'images/fx/battle/boost-{name}.webp', 'mesh': X, 'sprites': T}
 
-ALL = {'fire': fire, 'bolt': bolt, 'floriel': floriel, 'acts': acts, **{n: (lambda n=n: elem(n)) for n in ('water', 'ice', 'light', 'dark', 'flame')}}
+ALL = {'fire': fire, 'bolt': bolt, 'floriel': floriel, 'acts': acts, **{n: (lambda n=n: elem(n)) for n in ('water', 'ice', 'light', 'dark', 'flame', 'foe')}}
 if __name__ == '__main__':
     head = '// 技の演出の強化の絵の場所の表。★手で直さない(作り直し: python3 tools/battle/battle-fx-boost-atlas.py)\n//   組の名前: { src, mesh: { 部品: 透明でない所の四角 [x, y, 幅, 高さ, …] }, sprites: { 部品: [x, y, 幅, 高さ, 基準x, 基準y, 足し] } }\nconst BATTLE_FX_BOOST_SHEETS = '
     old = json.loads(re.search(r'BOOST_SHEETS = (.*);', open(TABLE, encoding='utf-8').read(), re.S)[1]) if os.path.exists(TABLE) else {}

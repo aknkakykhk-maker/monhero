@@ -120,6 +120,14 @@
       "role": "動きの型を画面で動かす部品(その子と敵は画面の絵を CSS で・技の形だけ canvas で)"
     },
     {
+      "file": "24-battle-fx-boost-foes.jsx",
+      "role": "敵の攻撃の組み立てと、敵ごとの割り当て表(見本から自動で取り込む)"
+    },
+    {
+      "file": "24-battle-fx-boost-foe.jsx",
+      "role": "敵の攻撃の演出を画面で動かす部品(結果は 60-app が決めた物を受け取って見せ分けるだけ)"
+    },
+    {
       "file": "24-battle-fx-boost-stage.jsx",
       "role": "技の演出の強化を戦いの画面に置く部品(1発の段取り・canvas・使う子の焼き・CRITICAL!)"
     },

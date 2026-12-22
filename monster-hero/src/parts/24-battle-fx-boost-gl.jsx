@@ -337,8 +337,8 @@ const BATTLE_FX_BOOST = (() => {
           im.src = src;
         };
         // 広げた絵は、送ったらすぐ閉じて手放す(<img> で読むと、ブラウザが広げたままの絵をしばらく持ち続ける)。使えない端末は <img> で
-        if (typeof createImageBitmap !== 'function' || typeof fetch !== 'function') { byImage(); return; }
-        fetch(src).then((q) => (q.ok ? q.blob() : Promise.reject(new Error('fx')))).then((b) => createImageBitmap(b, { premultiplyAlpha: 'premultiply' })).then((bm) => { const ok = mine === run && !!api.renderer && r.addSet(name, bm, sprites, mesh); bm.close(); end(ok); }, byImage);
+        if (typeof window.createImageBitmap !== 'function' || typeof fetch !== 'function') { byImage(); return; }
+        fetch(src).then((q) => (q.ok ? q.blob() : Promise.reject(new Error('fx')))).then((b) => window.createImageBitmap(b, { premultiplyAlpha: 'premultiply' })).then((bm) => { const ok = mine === run && !!api.renderer && r.addSet(name, bm, sprites, mesh); bm.close(); end(ok); }, byImage);
       });
       loading.set(name, job);
       return job;

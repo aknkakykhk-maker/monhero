@@ -45,7 +45,7 @@ const med = (a) => [...a].sort((x, y) => x - y)[Math.floor(a.length / 2)];
       for (let k = 0; k < 6 && x4 !== (await p.evaluate(() => window.__bt.props().battleSpeed === 4)); k++) { await p.evaluate(() => window.__bt.props().cycleBattleSpeed()); await p.waitForTimeout(80); }
       await p.evaluate((l) => window.__bt.cards(l), sc.list);
       if (v === 'boost') { if (!(await waitReady(p, sc.list))) throw new Error(`${name}: 強化した演出の用意ができない`); } else await p.waitForTimeout(400);
-      if (sc.foe) { await p.evaluate((f) => window.__bt.foe(f), sc.foe); if (v === 'boost') await p.waitForFunction(() => battleFxBoostFoeOn(), null, { timeout: 8000 }); }
+      if (sc.foe) { await p.evaluate((f) => window.__bt.foe(f), sc.foe); if (v === 'boost') await p.waitForFunction((id) => battleFxBoostFoeOn(id), sc.foe.id, { timeout: 8000 }); }
       await p.waitForTimeout(300); await cdp.send('Emulation.setCPUThrottlingRate', { rate: CPU }); layers = 0;
       if (sc.foe) { await p.evaluate((l) => { window.__bt.fire(l); }, sc.list); await p.waitForFunction(() => { const P = window.__bt.props(), f = P && P.enemyAttackFx; if (f) window.__foeFx = { boost: !!f.boost, ms: f.ms }; return !!f; }, null, { timeout: 15000, polling: 'raf' }); }
       const m0 = await metric(), c0 = await cpu();

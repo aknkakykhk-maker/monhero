@@ -15511,7 +15511,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
         // 新モードの咆哮。このターンはダメージが無く、次のターンから敵の攻撃が上がる。
         // 重ねがけの上限は行動の抽選側(evaluateEnemyActions)が見るので、ここでは数えるだけ
         Audio_.se.enemyCharge();
-        setEnemyAttackFx({kind:'charge',skill:'roar',ms:battleMs(1100)});
+        setEnemyAttackFx({kind:'charge',skill:'roar',ms:battleMs(1100),boost:typeof battleFxBoostFoePlanOf==='function'&&isTacticsMode(runMode)&&!ecoBattleView&&battleFxBoostFoeOn(tacticsEnemyMotionKey(enemy))?battleFxBoostFoePlanOf({foeId:tacticsEnemyMotionKey(enemy),act:'roar',targets:[],results:[],ms:1100,msOf:battleMs}):null});
         setEnemyAttackAnim(true);
         tacticsRoarStacksRef.current += 1;
         // ★段数は敵にも持たせる(2026-09-20 ユーザー指摘「咆哮の効果が分からない」)。
@@ -15533,7 +15533,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
         addPopup(`再生 +${healed}`,'enemy','text-emerald-300 font-black text-2xl drop-shadow-md');
         // ★技ごとの動き(カワズモーの「かえるのうた」など)を出すために、何の技かだけを渡す。
         //   enemyAttackAnim は立てない(立てると丸枠・絵が攻撃の動きをしてしまう)
-        setEnemyAttackFx({kind:'regen',skill:'regen',ms:battleMs(1000)});
+        setEnemyAttackFx({kind:'regen',skill:'regen',ms:battleMs(1000),boost:typeof battleFxBoostFoePlanOf==='function'&&isTacticsMode(runMode)&&!ecoBattleView&&battleFxBoostFoeOn(tacticsEnemyMotionKey(enemy))?battleFxBoostFoePlanOf({foeId:tacticsEnemyMotionKey(enemy),act:'regen',targets:[],results:[],ms:1000,msOf:battleMs}):null});
         await battleWait(1000);
         setEnemyAttackFx(null);
       } else if (intent.type==='WAIT') {
@@ -15543,7 +15543,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
         // 突進モーションと炸裂音は必殺技を撃つターンのものなので、ここでは使わない
         // (使うと「準備しただけなのに殴られた」ように見えてしまう)
         Audio_.se.enemyCharge();
-        setEnemyAttackFx({kind:'charge',skill:'charge',ms:battleMs(1100)});
+        setEnemyAttackFx({kind:'charge',skill:'charge',ms:battleMs(1100),boost:typeof battleFxBoostFoePlanOf==='function'&&isTacticsMode(runMode)&&!ecoBattleView&&battleFxBoostFoeOn(tacticsEnemyMotionKey(enemy))?battleFxBoostFoePlanOf({foeId:tacticsEnemyMotionKey(enemy),act:'charge',targets:[],results:[],ms:1100,msOf:battleMs}):null});
         setEnemyAttackAnim(true);
         addPopup("必殺技の準備をしている…！",'enemy','text-amber-300 font-black text-xl drop-shadow-md');
         await battleWait(1100);
@@ -15555,7 +15555,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
         // ガードが効かない技なので、この1ターンで「距離を取る」「回避を用意する」を決めてもらう
         // (2026-09-21 ユーザー指示「貫通は必殺級の技だからこれもためると同じように1ターン経由」)
         Audio_.se.enemyCharge();
-        setEnemyAttackFx({kind:'charge',skill:'pierceCharge',ms:battleMs(1100)});
+        setEnemyAttackFx({kind:'charge',skill:'pierceCharge',ms:battleMs(1100),boost:typeof battleFxBoostFoePlanOf==='function'&&isTacticsMode(runMode)&&!ecoBattleView&&battleFxBoostFoeOn(tacticsEnemyMotionKey(enemy))?battleFxBoostFoePlanOf({foeId:tacticsEnemyMotionKey(enemy),act:'pierceCharge',targets:tacticsTargetsNow(intent,enemyDist),results:[],ms:1100,msOf:battleMs}):null});
         setEnemyAttackAnim(true);
         addPopup("貫通撃の構え…！ ガードは効かない",'enemy','text-rose-300 font-black text-xl drop-shadow-md');
         await battleWait(1100);
@@ -15675,12 +15675,30 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
         const fxMs = movieShown ? 1000 : tacticsEnemyMotionMs(motionEnemyId, fxSkill, fxKind==='moo' ? 900 : (intent.type==='SPECIAL' ? 1100 : 450));
         // targets: 狙われた枠(画面が攻撃を味方の枠まで飛ばすのに使う) / ms: 速さの設定を掛けた実際の長さ(動きをこれに合わせる)
         // afterMovie: ムービーを見せ終えたあと。画面は溜め・技名を省いて、すぐ味方の枠へ当てる
-        setEnemyAttackFx({kind: fxKind, skill: fxSkill, targets: Array.isArray(aimedSlots) ? aimedSlots.slice() : [], ms: battleMs(fxMs), ...(movieShown?{afterMovie:true}:{})});
+        // 強化した敵の攻撃の演出(24-battle-fx-boost-foe.jsx・公開の印が入のときだけ)。見せるために「だれがどうなるか」を先に読む。
+        //   ★読むだけで、戦いの状態は変えない。雷纏の抽選だけは、ここで引いた値を下の受ける処理でそのまま使う(引く回数と使い方は同じ)
+        let foeThunderRolls = null;
+        const foeBoost = !movieShown && motionEnemyId && Array.isArray(aimedSlots) && aimedSlots.length && typeof battleFxBoostFoePlanOf === 'function' && battleFxBoostFoeOn(motionEnemyId)
+          ? (()=>{
+            const rolls={}, results=aimedSlots.map(slotIdx=>{
+              if(forcedReflect) return 'reflect';
+              const cx=tacticsExCrossRef.current, liveNow=tacticsExLiveRef.current.now;
+              if(cx.wave===liveNow.wave&&cx.turn===liveNow.turn&&cx.slots[slotIdx]) return 'evade';
+              rolls[slotIdx]=Math.random();
+              if((isEvasion&&slotIdx===defenseSlot)||tacticsExDistMatchDodges(tacticsExEffectAt(slotIdx),slotIdx,actingEnemyDist)||rolls[slotIdx]<tacticsExThunderDodgeNow(slotIdx)||tacticsExAvoidLeftNow(slotIdx)>0) return 'evade';
+              if(slotIdx===defenseSlot&&(isReflect||isAbsorb)) return isReflect?'reflect':'absorb';
+              return intent.variant!=='pierce'&&tacticsSlotGuardValue(immediateEffects.guardBySlot||{},slotIdx)>0?'guard':'hit';
+            });
+            foeThunderRolls=rolls;
+            return battleFxBoostFoePlanOf({ foeId: motionEnemyId, act: fxSkill, targets: aimedSlots.slice(), results, ms: fxMs, msOf: battleMs });
+          })() : null;
+        setEnemyAttackFx({kind: fxKind, skill: fxSkill, targets: Array.isArray(aimedSlots) ? aimedSlots.slice() : [], ms: battleMs(fxMs), ...(movieShown?{afterMovie:true}:{}), ...(foeBoost?{boost:foeBoost}:{})});
         // ★ムービーのあとは溜めも爆発もムービーの音で聞かせ終えている。戻ってからの着弾は短い打撃音だけにする
         //   (enemySpecial は「溜め→0.4秒後に爆発」の作りで、すぐ当たる着弾とずれる)
-        if(intent.type==='SPECIAL'&&!movieShown) Audio_.se.enemySpecial(); else Audio_.se.enemyAttack();
+        if(foeBoost) { if(foeBoost.shake) setTimeout(()=>triggerShake(foeBoost.shake==='big'), battleMs(foeBoost.hit)); } // 音は演出の側が、当たる時刻に合わせて鳴らす
+        else if(intent.type==='SPECIAL'&&!movieShown) Audio_.se.enemySpecial(); else Audio_.se.enemyAttack();
         setEnemyAttackAnim(true);
-        if(fxKind==='moo') {
+        if(fxKind==='moo' && !foeBoost) {
           // 動きを持つムーは、技が当たる瞬間に揺らす(はじめに揺らすと、溜めのあいだに揺れが終わってしまう)
           if (movieShown) setTimeout(()=>triggerShake(true), battleMs(Math.round(fxMs*0.12)));
           else if (motionEnemyId && TACTICS_ENEMY_MOTIONS[motionEnemyId]) {
@@ -15693,7 +15711,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
         // ★ムー以外の敵の大技(連撃・貫通・必殺技・全体攻撃)も、当たる瞬間に画面を揺らして音を重ねる
         //   (2026-10-02 ユーザー指示「敵モンスターの攻撃を演出も強化して。これはタクティクスのみ」)。
         //   連撃は小さく、貫通・必殺技・全体攻撃は大きく。見た目だけで待ち時間は足さない
-        if(fxKind!=='moo' && motionEnemyId && TACTICS_ENEMY_MOTIONS[motionEnemyId] && ['rush','pierce','special','allout'].includes(fxSkill)){
+        if(!foeBoost && fxKind!=='moo' && motionEnemyId && TACTICS_ENEMY_MOTIONS[motionEnemyId] && ['rush','pierce','special','allout'].includes(fxSkill)){
           const hitAt = battleMs(Math.round(fxMs*tacticsEnemyHitFrac(motionEnemyId, fxSkill)));
           const big = fxSkill!=='rush';
           setTimeout(()=>{ triggerShake(big); if(big) Audio_.se.crit(); }, hitAt);
@@ -15813,7 +15831,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
               }
               const exDodge=tacticsExDistMatchDodges(tacticsExEffectAt(slotIdx),slotIdx,actingEnemyDist);
               // ★ライガーの雷纏: 雷の数ぶん(1つ5%)、狙われた攻撃を確率で回避する
-              const thunderDodge=Math.random()<tacticsExThunderDodgeNow(slotIdx);
+              const thunderDodge=(foeThunderRolls&&Number.isFinite(foeThunderRolls[slotIdx])?foeThunderRolls[slotIdx]:Math.random())<tacticsExThunderDodgeNow(slotIdx);
               // ★ザンの「血踊」は、回避した数を数える(連撃が1回ずつ増える)
               if(exDodge) commitTacticsExState(recordTacticsExDodge(tacticsExStateRef.current,tacticsUnitsRef.current,slotIdx,tacticsExLiveRef.current.now));
               // ★ゴーストの「オフリィアボイド」: 完全回避が残っていれば、狙われた攻撃をかわして1つ使う。
