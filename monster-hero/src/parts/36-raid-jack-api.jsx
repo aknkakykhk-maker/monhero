@@ -119,6 +119,20 @@ const raidJackSubmitHit = async (state, hit, breederId, eventId) => {
   }
   return { state: next, outcome };
 };
+// 1戦の結果を端末の記録へ足す。★送信を待っている間に回数の買い足しなどが保存されるので、送ったあとで読み直し、
+//   この1戦で変わった所(倒した段階・グランドスラムの累計・送れなかった分)だけを足して書く(2026-12-22)
+//   sentState … raidJackSubmitHit が返した state(送れなかったときは pending にこの1戦が入っている)。返り値は書いたあとの { state, opened }
+const raidJackSettleHit = async (loadState, saveState, { kind, tierId, damage, defeated, hitId }, sentState) => {
+  const latest = await loadState();
+  const side = latest[kind];
+  const before = raidJackUnlockedCount(kind, side.defeated);
+  if (defeated && !side.defeated.includes(tierId)) side.defeated = [...side.defeated, tierId];
+  if (kind === 'b') side.total = (side.total || 0) + damage;
+  const waiting = sentState && Array.isArray(sentState.pending) ? sentState.pending.find((p) => p.hitId === hitId) : null;
+  if (waiting && !latest.pending.some((p) => p.hitId === hitId)) latest.pending = [...latest.pending, waiting].slice(-30);
+  await saveState(latest);
+  return { state: latest, opened: raidJackUnlockedCount(kind, side.defeated) > before };
+};
 // 再送待ちを送り直す。送れた・捨てるべきものを取り除いた状態を返す
 const raidJackFlushPending = async (state, breederId, eventId) => {
   const next = raidJackNormalizeState(state);

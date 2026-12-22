@@ -2146,6 +2146,7 @@ const Audio_ = (() => {
 
 // 押したボタンの種類(Audio_.uiTap に渡す名前)。画面ごとに書かず、ここ1か所で見分ける。
 //   決め打ちしたいボタンには data-ui-se="decide" のように付ける(いちばん先に見る)
+//   画面が自分で専用の音(SeKit)を鳴らすボタンには data-ui-se="none" を付ける(共通の音は鳴らない)
 const UI_SE_WINDOW = '[role="dialog"],[aria-modal="true"]';
 const uiSeKindOf = (btn) => {
   if (!btn || !btn.getAttribute) return 'tap';

@@ -58,6 +58,7 @@ const check = (name, ok, detail = '') => { console.log(`  ${ok ? 'OK' : 'NG'}  $
     btn.addEventListener('click', () => { if (btn.dataset.opens) { const w = document.createElement('div'); w.setAttribute('role', 'dialog'); d.appendChild(w); } }); btn.click(); await new Promise((r) => setTimeout(r, 200)); d.remove(); return __ui.kinds; }, [html, sel]);
   check('ふつうのボタンは tap だけ', String(await click('<button>図鑑</button>')) === 'tap');
   check('押して窓が開いた時は、続けて open', String(await click('<button data-opens="1">くわしく</button>')) === 'tap,open');
+  check('専用の音を鳴らすボタン(data-ui-se="none")は、共通の音を鳴らさない', (await click('<button data-ui-se="none" data-opens="1">出す</button>')).length === 0);
   check('モンヒロビートの演奏の中は鳴らさない', (await click('<div data-rhythm-play-area><button>x</button></div>')).length === 0);
   check('事件簿の中は、今までの低い音のまま(この口を通らない)', (await click('<div data-xmas-novel><button>次へ</button></div>')).length === 0);
   const off = async (dx) => page.evaluate(async (dx) => { await new Promise((r) => setTimeout(r, 80)); __ui.kinds = []; const btn = document.createElement('button'); btn.disabled = true; btn.textContent = '使う'; document.body.appendChild(btn);
