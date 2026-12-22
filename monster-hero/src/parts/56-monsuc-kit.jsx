@@ -231,6 +231,8 @@ H .v-ft.msx-flow-ask>button:is(.pr,.sc):not(.go){border:1px solid!important;bord
 /* 引退・アシスト効果: 紺の札を木の色に */
 H .r3 :is(.v-kvs>div,.rt-kv>div,.v-as,.as-c,.as-card,.v-asp){background:#1a0f08cc;border-color:#c9963f80}
 .msx.kit-w:not(.land) .v-scene.home>.msx-flow-month.msx-flow-month{top:214px}
+/* 黄色・赤のラベルは、地の色もそろえる(暗い地に暗い字で読めなかった) */
+H .v-chip.ylw{background:linear-gradient(180deg,#ffe48a,#f0ab35);color:#4a1a03;box-shadow:0 0 0 1.5px #7a3f1a,0 2px 3px #0008}H .v-chip.bad{background:#8f1d14;color:#fff}
 /* 庭の動き: 花びら(季節の物)と、夜の蛍。transform と opacity だけ */
 H .v-scene.home .sh{overflow:hidden}H .v-scene.home .sh::before{content:'';position:absolute;left:-200px;right:0;top:-200px;bottom:0;background:var(--pt) 0 0/200px 200px;opacity:.8;animation:msxPolFall 15s linear infinite}
 .msx.kit .v-scene.home:has(>.bg[src*="-night."])>.v-chips::before{content:'';position:absolute;left:10px;top:120px;width:4px;height:4px;border-radius:50%;background:#f6ff9a;box-shadow:0 0 8px 3px #d8ff6a99,70px 34px 0 0 #f6ff9a,70px 34px 8px 3px #d8ff6a80,250px -18px 0 0 #f6ff9a,250px -18px 8px 3px #d8ff6a80,318px 44px 0 0 #f6ff9a,318px 44px 8px 3px #d8ff6a80;pointer-events:none;animation:msxKitFly 5s ease-in-out infinite alternate}
