@@ -84,14 +84,23 @@ await page.waitForFunction(()=>!!document.querySelector('main.mh-home-scene'),{t
 const dismiss=async()=>{for(let i=0;i<14;i++){const did=await page.evaluate(()=>{const inO=el=>{for(let e=el;e&&e!==document.body;e=e.parentElement){const s=getComputedStyle(e);if(s.position==='fixed'||(s.position==='absolute'&&Number(s.zIndex)>=40))return true;}return false;};const l=[...document.querySelectorAll('button')].filter(b=>inO(b)&&/^(確認|閉じる|OK|受け取る|次へ|(?:分|わ)かった|はい|スキップ|あとで読む)$/.test((b.innerText||'').replace(/\s+/g,' ').trim()));if(!l.length)return false;l[0].click();return true;});if(!did)break;await page.waitForTimeout(300);}};
 await dismiss();
 const clickText=re=>page.evaluate(p=>{const b=[...document.querySelectorAll('button')].find(x=>new RegExp(p).test((x.innerText||'').replace(/\s+/g,' ').trim()));if(b)b.click();return !!b;},re);
-const screens=[['ヘルプ',[]],['プロフィール',['^テスト']],['ダイヤ・アシスト',['^マーケット','ダイヤ ?ショップ','^アシスト$']],['ダイヤ・アイテム',['^マーケット','ダイヤ ?ショップ','^アイテム$']],['ダイヤ・着替え',['^マーケット','ダイヤ ?ショップ','^着替え$']],['ブリーダーP',['^マーケット','ブリーダーP']],['ブリーダーP・フレーム',['^マーケット','ブリーダーP','^フレーム$']],['交換所',['^マーケット','アイテム ?交換']],['ビートP・円盤石',['^マーケット','ビートP ?交換']],['ビートP・アイテム',['^マーケット','ビートP ?交換','^アイテム$']],['ビートP・強化素材',['^マーケット','ビートP ?交換','^強化素材$']],['ビートP・アイコン',['^マーケット','ビートP ?交換','^アイコン$']],['ビートP・着替え',['^マーケット','ビートP ?交換','^着替え$']],['モンヒロビート',['モンヒロビート$']],['曲えらび',['モンヒロビート$','ソロライブ']],['HOME',[]],['マーケット',['^マーケット']],['ダイヤショップ',['^マーケット','ダイヤ ?ショップ']],['神殿',['^神殿']],['ギフト',['^ギフト']],['ミッション',['^ミッション']],['M/B管理',['^M/B管理']],['設定',[]],['モンヒロバトル',['^モンヒロバトル$']]];
+const screens=[['ヘルプ',[]],['プロフィール',['^テスト']],['ダイヤ・アシスト',['^マーケット','ダイヤ ?ショップ','^アシスト$']],['ダイヤ・アイテム',['^マーケット','ダイヤ ?ショップ','^アイテム$']],['ダイヤ・着替え',['^マーケット','ダイヤ ?ショップ','^着替え$']],['ブリーダーP',['^マーケット','ブリーダーP']],['ブリーダーP・フレーム',['^マーケット','ブリーダーP','^フレーム$']],['交換所',['^マーケット','アイテム ?交換']],['ビートP・円盤石',['^マーケット','ビートP ?交換']],['ビートP・アイテム',['^マーケット','ビートP ?交換','^アイテム$']],['ビートP・強化素材',['^マーケット','ビートP ?交換','^強化素材$']],['ビートP・アイコン',['^マーケット','ビートP ?交換','^アイコン$']],['ビートP・着替え',['^マーケット','ビートP ?交換','^着替え$']],['モンヒロビート',['^モンヒロビート( |$)']],['曲えらび',['モンヒロビート$','ソロライブ']],['HOME',[]],['マーケット',['^マーケット']],['ダイヤショップ',['^マーケット','ダイヤ ?ショップ']],['神殿',['^神殿']],['ギフト',['^ギフト']],['ミッション',['^ミッション']],['M/B管理',['^M/B管理']],['M/B管理・助手が1人来ている',['^M/B管理']],['M/B管理・助手が大勢来ている',['^M/B管理']],['設定',[]],['モンヒロバトル',['^モンヒロバトル( |$)']]];
 for(const [name,steps] of screens){await page.goto(`http://localhost:${PORT}/monster-hero/index.html`).catch(()=>{});
 await page.waitForFunction(()=>document.body?.innerText.includes('TAP TO START'),{timeout:40000});await page.getByRole('button',{name:'TAP TO START'}).click({force:true});await page.getByRole('button',{name:'トップ画面へ進む'}).click({timeout:30000});await page.waitForFunction(()=>!!document.querySelector('main.mh-home-scene'),{timeout:40000});await dismiss();
 if(name==='設定')await page.evaluate(()=>document.querySelector('button[aria-label="設定"]')?.click());
 // ヘルプは設定の画面の下のほうにある。「^ヘルプ」の字では押せず設定の画面で止まっていた(2026-11-14 クラフト21。目次の札の折れを見逃していた)。見える所へ出してから押す
 if(name==='ヘルプ'){await page.evaluate(()=>document.querySelector('button[aria-label="設定"]')?.click());await page.waitForTimeout(1000);const hb=page.getByRole('button',{name:/^ヘルプ/}).first();/* 名前が「ヘルプ」で始まる札。助手の吹き出し(「更新履歴とヘルプ…」)にも字があり、最後の1つを押すと吹き出しを押していた(2026-12-09 夜の全検査) */await hb.scrollIntoViewIfNeeded().catch(()=>{});await hb.click({timeout:10000}).catch(()=>{});await page.waitForTimeout(1200);}
+// 助手が M/B管理に来ている時の帯は、日と時間で出たり出なかったりする(2026-12-22: CI でだけ「(あと／1人)」が落ちていた)。来ている状態を作って、いつでも同じ物を見る
+const guests=name.includes('1人来ている')?1:name.includes('大勢来ている')?99:0;
 for(const st of steps){await clickText(st);await page.waitForTimeout(900);await dismiss();}
+// 助手の暮らしとマスモンの保存は M/B管理を開いた時に読まれる。開いたまま状態を作り、帯に描き直しの合図(AMGR_STORE.subs)を送る。
+// 測る間に暮らしが読み直されても同じになるように、測る直前にもう一度作る(putGuests)
+const putGuests=()=>page.evaluate(n=>{const life=ASSISTANT_LIFE_STORE.state.life;if(!life)return 0;life.groups=[];life.solo={};let k=0;for(const id of ASSISTANT_LIFE_HOUSE_ORDER){life.solo[id]={place:'ranch',doing:'walk',reason:null};if(!assistantMasmonRanchRowInfo(id)||++k>n)delete life.solo[id];}AMGR_STORE.subs.forEach(f=>f());return assistantMasmonRanchIds().length;},guests);
+if(guests){await page.waitForFunction(()=>{const l=ASSISTANT_LIFE_STORE.state.life;return l&&Number.isInteger(l.abs)&&ASSISTANT_LIFE_HOUSE_ORDER.some(id=>amgrRowsOf(id).length>0);},undefined,{timeout:20000}).catch(()=>{});await page.waitForTimeout(800);await putGuests();await page.waitForFunction(n=>{const b=document.querySelector('[data-amgr-band-open]');return !!b&&(n>1||/あと1人/.test(b.innerText));},guests,{timeout:5000}).catch(()=>{});await putGuests();}
 await page.waitForTimeout(600);const r=await page.evaluate(SCAN);
+if(guests)ok(`幅${W} ${name}: 助手が来ている帯のボタンが出ている`,await page.evaluate(n=>{const b=document.querySelector('[data-amgr-band-open]');return !!b&&(n>1?/あと[2-9]人/:/あと1人/).test(b.innerText);},guests),await page.evaluate(()=>document.querySelector('[data-amgr-band-open]')?.innerText||''));
+// ボタンの名前が変わると、HOME のまま測って「OK」になっていた(2026-12-22)
+if(name==='モンヒロビート'||name==='モンヒロバトル')ok(`幅${W} ${name}: その画面まで開いた(HOME で止まっていない)`,await page.evaluate(()=>!document.querySelector('main.mh-home-scene')));
 if(name==='ヘルプ')ok(`幅${W} ヘルプ: ヘルプの画面まで開いた(設定の画面で止まっていない)`,await page.evaluate(()=>document.body.innerText.includes('攻略情報局')));
 // ギフトは長い題名のギフトが画面の下にも並ぶので、1枚ずつ見える所へ出して数える(2026-10-21)
 if(name==='ギフト'){const n=await page.evaluate(()=>document.querySelectorAll('.mh-gift-card').length);const seen=new Set(r.map(x=>x.at));
@@ -104,7 +113,15 @@ if(process.env.JA_WRAP_SHOTS){fs.mkdirSync(process.env.JA_WRAP_SHOTS,{recursive:
 if(name==='HOME'){const titles=['ジャック男爵','ジャック子爵','ジャック伯爵','ジャック公爵','ジャック大王'].map(n=>[n,'あらわれた！']).concat([['ぱんぷきん','遊びに来た！']]);
   const has=await page.evaluate(()=>!!document.querySelector('[data-home-raid-jack-title]'));
   if(has){for(const [who,rest] of titles){const rr=await page.evaluate(([who,rest,scanSrc])=>{const el=document.querySelector('[data-home-raid-jack-title]');el.innerHTML='';el.append(who+'が',document.createElement('wbr'),rest);return (new Function('return ('+scanSrc+')'))()();},[who,rest,SCAN.toString()]);
-    ok(`幅${W} HOME のレイドの札「${who}が${rest}」が言葉の途中で折れていない`,rr.length===0,rr.map(x=>`「${x.at}」`).join(' / '));}}}ok(`幅${W} ${name}: 札が言葉の途中で折れず、文の最後の1〜2字だけが次の行へ落ちていない`,r.length===0,r.slice(0,4).map(x=>`[${x.kind||'言葉の途中'}]「${x.at}」(${x.fs})`).join(' / '));}
+    ok(`幅${W} HOME のレイドの札「${who}が${rest}」が言葉の途中で折れていない`,rr.length===0,rr.map(x=>`「${x.at}」`).join(' / '));}}}
+// お話の窓の上の題。どのお話が自動で始まるかは時期で変わるので、全部の題を本物の部品で描いて見る(2026-12-22「～落ちたひと／つ～」)
+if(name==='ミッション'){const res=await page.evaluate(async([scanSrc,W])=>{const scan=(new Function('return ('+scanSrc+')'))();const titles=[...new Set(EVENT_REPLAYS.flatMap(e=>[e.title,e.titleSecret]).filter(Boolean))].flatMap(t=>['','回想・'].map(p=>[p,t]));
+  const box=document.createElement('div');box.setAttribute('data-ja-title-box','');box.style.cssText=`position:fixed;left:0;top:0;width:${Math.min(W,448)}px;box-sizing:border-box;padding:16px;border:0 solid;border-width:0 2px;z-index:2147483647;background:#020617;color:#fff`;document.body.appendChild(box);const root=ReactDOM.createRoot(box);const bad=[];
+  for(let i=0;i<titles.length;i+=10){ReactDOM.flushSync(()=>root.render(titles.slice(i,i+10).map(([prefix,title],k)=>React.createElement(StoryTitleLine,{key:k,prefix,title}))));await new Promise(r=>requestAnimationFrame(r));
+    const inBox=box.innerText.replace(/\s/g,'');for(const x of scan()){const w=String(x.at).replace(/[\/\s]/g,'');if(inBox.includes(w))bad.push(x);}}
+  root.unmount();box.remove();return {n:titles.length,bad};},[SCAN.toString(),W]);
+  ok(`幅${W} お話の題 ${res.n}通りが、言葉の途中や最後の1〜2字だけで折れていない`,res.n>=20&&res.bad.length===0,res.bad.slice(0,6).map(x=>`「${x.at}」`).join(' / '));}
+ok(`幅${W} ${name}: 札が言葉の途中で折れず、文の最後の1〜2字だけが次の行へ落ちていない`,r.length===0,r.slice(0,4).map(x=>`[${x.kind||'言葉の途中'}]「${x.at}」(${x.fs})`).join(' / '));}
 await page.close();});
 await browser.close();server.close();
 console.log(failed===0?'\nすべてOK':`\n${failed}件NG`);process.exit(failed===0?0:1);})();
