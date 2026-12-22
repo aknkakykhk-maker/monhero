@@ -8,8 +8,9 @@
 // 【見る物】
 //   1 入口(rhythmPlayView) … 印も切り替えも入っていなければ今までと同じ。入なら空中のある譜面だけで、傾きと視点の動きは止まる。空中の無い譜面とクラシックは変わらない。読めない値は切
 //   2 空中の面の形 … 道の形・区切り・空中の線の高さは今の月蝕と同じ。変わるのは手前の断面の厚みだけ
-//   3 演奏画面(縦・横) … 同じ瞬間のノーツの位置・幅・ひし形の高さ・判定・点が、月蝕（固定）と同じ。空中の無い譜面は1画素も変わらない
-// Playwright が無い環境では 3 を SKIP。
+//   3 設定の見せ方 … 効いているときは「月蝕」と「クラシック」だけになり、視点演出も出ない。「月蝕（固定）」を選んでいた人は「月蝕」として見せ、保存の値は変えない
+//   4 演奏画面(縦・横) … 同じ瞬間のノーツの位置・幅・ひし形の高さ・判定・点が、月蝕（固定）と同じ。空中の無い譜面は、道とノーツの画面が1画素も変わらない
+// Playwright が無い環境では 4 を SKIP。
 'use strict';
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const HERE = path.resolve(__dirname, '../..'), at = process.argv.indexOf('--root'), ROOT = at > 0 ? path.resolve(process.argv[at + 1]) : HERE;
@@ -47,13 +48,27 @@ for (const [tag, line, lift] of [['縦', .88, .16], ['横', .795, .39]]) {
   check(`重ね直し(${tag}): 月蝕に見やすい視点の影が混ざらない`, !ca.shade && !ca.clear && !!cb.shade && cb.clear === true);
 }
 
-// 3) 演奏画面。時計を止めて同じ瞬間まで進め、月蝕（固定）と突き合わせる
+// 3) 設定の見せ方(演奏の設定と鑑賞の設定の両方が rhythmLaneStyleView を読む)
+{
+  const config = fs.readFileSync(path.join(ROOT, 'monster-hero/src/parts/13-bgm-and-rhythm-settings.jsx'), 'utf8'), screens = fs.readFileSync(path.join(ROOT, 'monster-hero/src/parts/29-rhythm-screens.jsx'), 'utf8');
+  const O = vm.runInContext(`${config.slice(0, config.indexOf('const emptyRhythmBestRecord'))};({view:rhythmLaneStyleView,play:normalizeRhythmSettings,watch:normalizeRhythmViewOptions})`, ctx), kept = { laneStyle: 'ECLIPSE_STILL', eclipseView: true };
+  for (const on of [false, true]) {
+    if (on) box[KEY] = 'on'; else delete box[KEY]; const clear = on || G.release, v = O.view('ECLIPSE'), ids = v.choices.map(c => c[0]).join('・'), saved = [O.play(kept), O.watch(kept)];
+    check(`設定: ${on ? '入' : '切り替えが無い'} → 描画方式は${clear ? '「月蝕」と「クラシック」だけ・視点演出は出さない' : '今までと同じ'}`, ids === (clear ? 'ECLIPSE・CLASSIC' : 'ECLIPSE・ECLIPSE_STILL・CLASSIC') && v.moves === !clear, ids);
+    check(`設定: ${on ? '入' : '切り替えが無い'} → 「月蝕（固定）」の人には「${clear ? '月蝕' : '月蝕（固定）'}」と見せ、保存の値は変えない`, O.view('ECLIPSE_STILL').shown === (clear ? 'ECLIPSE' : 'ECLIPSE_STILL') && saved.every(x => x.laneStyle === 'ECLIPSE_STILL' && x.eclipseView === true));
+  }
+  check('設定: 演奏と鑑賞の両方が、同じ見せ方を読む', (screens.match(/rhythmLaneStyleView\(/g) || []).length === 2 && !/RHYTHM_LANE_STYLE_CHOICES/.test(screens) && (screens.match(/lane\.moves&&/g) || []).length === 2);
+}
+
+// 4) 演奏画面。時計を止めて同じ瞬間まで進め、月蝕（固定）と突き合わせる
 let P; try { P = require('./lib/rhythm-play-session'); require(path.join(HERE, 'tools/node_modules/playwright')); } catch { console.log('SKIP playwright が無いので、演奏画面は見ない'); process.exit(failed ? 1 : 0); }
 const sharp = require(path.join(HERE, 'tools/node_modules/sharp')), FROM = 45000, STEPS = 60;
 async function open(view, diff, clear) {
   const p = await P.openPlay({ song: 'deinos_phainein', diff, view, from: FROM, lead: 700, raster: true, step: true, dpr: 2, root: ROOT, settings: { autoEffectDown: false, laneStyle: 'ECLIPSE_STILL' }, storage: clear ? { [KEY]: 'on' } : {} });
   try {
     const { page } = p; await page.evaluate(ms => window.__mhStep.start(ms), FROM);
+    // 上の帯(点数・曲の進みのゲージ)は隠す。ゲージの伸びは本物の時計で動くので、同じ設定どうしでも数画素ゆれる
+    await page.addStyleTag({ content: '[data-rhythm-hud],[data-rhythm-hud] *{visibility:hidden!important}' });
     const heads = await page.evaluate(async steps => {
       const R = RHYTHM_CANVAS_RENDERER, draw = R.drawNote.bind(R), all = []; let now = [];
       R.drawNote = (n, g, o) => { if (g.head) now.push([n.index, g.head.cx, g.head.cy, g.head.w, rhythmNoteIsSlide(n) || n.type === 'HOLD' ? '帯' : Number(n.skyHeight) > 0 ? '空中' : '地上', !!o.pressed || o.pop != null || !!o.monster]); return draw(n, g, o); };
@@ -85,6 +100,6 @@ const mark = (r, h) => {
     check(`${tag}: ひし形(押す位置の目印)の高さが、月蝕と同じ`, gaps.some(v => v[0] === '空中') && gaps.some(v => v[0] === '地上') && worst <= .5, `${gaps.length}個・いちばん大きいずれ ${worst.toFixed(2)}px`);
   }
   const a = got[4], b = got[5]; let diff = 0; for (let i = 0; i < a.shot.data.length; i++) if (a.shot.data[i] !== b.shot.data[i]) diff++;
-  check('空中の無い譜面(EXPERT): 入にしても、画面が1画素も変わらない', diff === 0 && !b.state.floor && a.state.score > 0, `違う値 ${diff}・点 ${a.state.score}`);
+  check('空中の無い譜面(EXPERT): 入にしても、道とノーツの画面が1画素も変わらない', diff === 0 && !b.state.floor && a.state.score > 0, `違う値 ${diff}・点 ${a.state.score}`);
   console.log(failed ? `✗ ${failed}件` : '✓ 見やすい視点は、見た目だけを変えている: OK'); process.exit(failed ? 1 : 0);
 })().catch(e => { console.error('✗ 検査を回せなかった:', e && e.stack || e); process.exit(1); });

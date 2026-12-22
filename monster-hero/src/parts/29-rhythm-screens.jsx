@@ -184,6 +184,7 @@ const RhythmViewOptionsSheet=({value,onChange,onClose,onCopyPlay=null,closeLabel
       </div>
     </div>;
   };
+  const lane=rhythmLaneStyleView(v.laneStyle);
   const lamp=(key,label,enabled=v[key]!==false)=><LampToggle data-rhythm-view-lamp={key} on={enabled} onChange={on=>set(key,on)} label={label}/>;
   const seg=(key,label,items,pick=null,put=null)=><div data-rhythm-view-seg={key} className="py-1.5">
     <p className="mb-1 text-[13px] font-black text-slate-100">{label}</p>
@@ -216,9 +217,9 @@ const RhythmViewOptionsSheet=({value,onChange,onClose,onCopyPlay=null,closeLabel
     <div className="py-1.5">{lamp('noteSeEnabled','叩く音')}</div>
     {v.noteSeEnabled!==false&&num('noteSeVolume','叩く音の音量',0,RHYTHM_NOTE_SE_VOLUME_MAX,1,1,10,{suffix:'%'})}
     <h4 className={head}>見た目</h4>
-    {seg('laneStyle','描画方式',RHYTHM_LANE_STYLE_CHOICES)}
-    <p className={sub} style={JA_WRAP_STYLE}>{jaWrap('「月蝕」は、空中ノーツのある譜面で、長いスライドに合わせて道が傾きます。空中ノーツのない譜面と CHAIN SLIDE では動きません。傾きを止めるときは「月蝕（固定）」を選んでください。')}</p>
-    {v.laneStyle!=='CLASSIC'&&<div className="py-1.5">
+    {seg('laneStyle','描画方式',lane.choices,lane.shown)}
+    <p className={sub} style={JA_WRAP_STYLE}>{jaWrap(lane.note||'「月蝕」は、空中ノーツのある譜面で、長いスライドに合わせて道が傾きます。空中ノーツのない譜面と CHAIN SLIDE では動きません。傾きを止めるときは「月蝕（固定）」を選んでください。')}</p>
+    {v.laneStyle!=='CLASSIC'&&lane.moves&&<div className="py-1.5">
       {lamp('eclipseView','視点演出',v.eclipseView===true)}
       <p className={sub} style={JA_WRAP_STYLE}>{jaWrap('道を見る高さや奥の向きが変わります。「月蝕（固定）」でも使えます。')}</p>
     </div>}
@@ -794,7 +795,8 @@ const RhythmOptions=({value,onSave,onBack,onCalibrate=null,onLineAdjust=null,cal
   const toggle=(key,text='出す')=>lamp(key,text,'',true);
   // onPick … 選んだ直後に呼ぶ(タップ音の種類は、選んだその場で鳴らして聞き比べられるようにする)
   // 6つ(タップ音のセット)は3つずつ2段。5つ並べると1つだけ次の段へこぼれる
-  const choiceHint=(key,id)=>RHYTHM_OPTION_CHOICE_HINTS[key]?.[id];
+  const lane=rhythmLaneStyleView(draft.laneStyle);
+  const choiceHint=(key,id)=>key==='laneStyle'&&id==='ECLIPSE'&&lane.hint||RHYTHM_OPTION_CHOICE_HINTS[key]?.[id];
   const segments=(key,items,onPick=null,selected=draft[key])=><div data-rhythm-option-segments={key}><div className={`grid ${items.length===4&&items.some(([,text])=>String(text).length>=4)?'grid-cols-2 [&>button:nth-child(2n)]:border-r-0 [&>button:nth-child(-n+2)]:border-b [&>button:nth-child(-n+2)]:border-b-white/10':items.length===6?'grid-cols-3 [&>button:nth-child(3n)]:border-r-0 [&>button:nth-child(-n+3)]:border-b [&>button:nth-child(-n+3)]:border-b-white/10':items.length===8?'grid-cols-4 [&>button:nth-child(4n)]:border-r-0 [&>button:nth-child(-n+4)]:border-b [&>button:nth-child(-n+4)]:border-b-white/10':items.length>=5?'grid-cols-5':items.length>=4?'grid-cols-4':items.length===2?'grid-cols-2':'grid-cols-3'} overflow-hidden rounded-xl border border-[#55618a]`}>{items.map(([id,text])=><button type="button" key={id} data-rhythm-option-choice={`${key}:${id}`} aria-pressed={selected===id} onClick={()=>{set(key,id);if(onPick)onPick(id);}} className={`break-keep border-r border-white/10 ${items.length>=5?'px-0 tracking-tight':'px-1'} text-[11px] font-black leading-tight last:border-r-0 ${wide?'min-h-[38px]':'min-h-[44px]'} ${selected===id?'bg-[#151b30] text-[#fde047] shadow-[inset_0_0_0_2px_#fde047,inset_0_3px_0_rgba(0,0,0,.45)]':'bg-[#2a3350] text-slate-200'}`}>{text}</button>)}</div>{choiceHint(key,selected)&&<p data-rhythm-option-choice-hint={key} className="mt-1.5 text-[11px] font-bold leading-snug text-amber-100/90" style={JA_WRAP_STYLE}>{jaWrap(choiceHint(key,selected))}</p>}</div>;
   // HELL の設定の選び方(segments と同じ見た目で、下書き hellDraft を書き換える)
   const hellSegments=(name,items)=><div className={`grid ${items.length===2?'grid-cols-2':'grid-cols-3'} overflow-hidden rounded-xl border border-[#55618a]`}>{items.map(([id,text])=><button type="button" key={id} data-rhythm-option-choice={`hell-${name}:${id}`} aria-pressed={hellDraft[name]===id} onClick={()=>{setHellDraft(cur=>({...cur,[name]:id}));setMessage('');}} className={`border-r border-white/10 px-1 text-[11px] font-black leading-tight last:border-r-0 ${wide?'min-h-[38px]':'min-h-[44px]'} ${hellDraft[name]===id?'bg-[#151b30] text-[#fde047] shadow-[inset_0_0_0_2px_#fde047,inset_0_3px_0_rgba(0,0,0,.45)]':'bg-[#2a3350] text-slate-200'}`}>{text}</button>)}</div>;
@@ -1130,9 +1132,9 @@ const RhythmOptions=({value,onSave,onBack,onCalibrate=null,onLineAdjust=null,cal
 <section data-rhythm-options-group="まとめて決める" className={favCard}>
 {!wide&&<h3 className={favHead}>まとめて決める</h3>}
 <div className={wide?`mt-1 ${grid}`:`mt-3 ${grid}`}>
-{field('描画方式',segments('laneStyle',RHYTHM_LANE_STYLE_CHOICES),
-              '「月蝕」は、空中ノーツのある譜面で、長いスライドに合わせて道が傾きます。空中ノーツのない譜面と CHAIN SLIDE では動きません。見本の曲には空中ノーツがないので、見本でも動きません。空中のノーツは側面に光が当たり、真下の地上に影を落としません。軽量モードや演出の自動調整でも傾きは残ります。「月蝕（固定）」で傾きを止められます。視点演出は別に選べます。「クラシック」で以前の見た目に戻せます。判定やスコアは同じです。',{wideFull:true})}
-{draft.laneStyle!=='CLASSIC'&&field('視点演出',toggle('eclipseView'),
+{field('描画方式',segments('laneStyle',lane.choices,null,lane.shown),
+              lane.note?`${lane.note}空中のノーツは厚みのある宝石、地上のノーツは床に寝た板の形です。見本の曲には空中ノーツがないので、見本では変わりません。「クラシック」で以前の見た目に戻せます。判定やスコアは同じです。`:'「月蝕」は、空中ノーツのある譜面で、長いスライドに合わせて道が傾きます。空中ノーツのない譜面と CHAIN SLIDE では動きません。見本の曲には空中ノーツがないので、見本でも動きません。空中のノーツは側面に光が当たり、真下の地上に影を落としません。軽量モードや演出の自動調整でも傾きは残ります。「月蝕（固定）」で傾きを止められます。視点演出は別に選べます。「クラシック」で以前の見た目に戻せます。判定やスコアは同じです。',{wideFull:true})}
+{draft.laneStyle!=='CLASSIC'&&lane.moves&&field('視点演出',toggle('eclipseView'),
               '空中ノーツのある譜面で、スライドの動きに合わせて、道を上から見下ろしたり、低い位置から見たり、奥を左右に振ったりします。CHAIN SLIDE では動きません。見本の曲には空中ノーツがないので、見本でも動きません。最初は「切」です。「月蝕（固定）」で視点演出も切ると、道も視点も動きません。')}
 {/* 見た目のおまかせ(2026-09-27)。見た目の設定が増えたので、1回押せばまとめて切り替わるようにする。細かい調整はこの下でできる */}
 {field('見た目のおまかせ',<div data-rhythm-look-presets>

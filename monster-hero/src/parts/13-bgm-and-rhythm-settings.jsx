@@ -710,6 +710,13 @@ const RHYTHM_NOTE_SHAPE_CHOICES = Object.freeze([['STANDARD','標準'],['ROUND',
 const RHYTHM_LANE_STYLE_CHOICES = Object.freeze([
   ['ECLIPSE','月蝕'],['ECLIPSE_STILL','月蝕（固定）'],['CLASSIC','クラシック'],
 ]);
+// 「描画方式」の見せ方。演奏の設定と鑑賞の設定の両方がここを読む。
+// 見やすい視点が効いているとき(rhythmClearViewActive)は、どちらの月蝕も同じ見た目で道は動かないので、「月蝕（固定）」と「視点演出」を選ばせない(2026-12-22 社長の決め)。
+// 保存してある値(ECLIPSE_STILL・eclipseView)は書き換えず、「月蝕」を選んでいる物として見せるだけにする
+const rhythmLaneStyleView = value => typeof rhythmClearViewActive==='function'&&rhythmClearViewActive()
+  ?{moves:false,choices:RHYTHM_LANE_STYLE_CHOICES.filter(([id])=>id!=='ECLIPSE_STILL'),shown:value==='ECLIPSE_STILL'?'ECLIPSE':value,
+    hint:'標準。空中の道に厚みがあり、空中と地上を見分けやすい',note:'「月蝕」は、空中ノーツのある譜面で空中の道に厚みが付き、地上のノーツがその下をくぐって見えます。'}
+  :{moves:true,choices:RHYTHM_LANE_STYLE_CHOICES,shown:value,hint:'',note:''};
 // 本オープン記念だけは公開の印が立つまで表示しない。ほかの設定を保存しても記念ステージの選択は残す。
 const RHYTHM_STAGE_THEME_CHOICES = Object.freeze([
   ['NONE','おまかせ'],['MOONLIGHT','月夜の聖堂'],['STARS','星渡りの夜'],['GRAND_OPEN','本オープン記念'],
