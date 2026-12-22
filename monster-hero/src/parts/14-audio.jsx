@@ -360,6 +360,7 @@ const Audio_ = (() => {
     "audio/se-flower-story-mic-check.mp3": "fb37ba1ae058",
     "audio/se-flower-story-shutter.mp3": "38601aa36007",
     "audio/se-flower-story-toy-santa.mp3": "bca1505486be",
+    "audio/se-lf-bond.mp3": "2eb84749ef00",
     "audio/se-lf-door-s.mp3": "2c144c3996e8",
     "audio/se-lf-door.mp3": "d1ba99a5d5b8",
     "audio/se-lf-dress.mp3": "220def3cb013",
