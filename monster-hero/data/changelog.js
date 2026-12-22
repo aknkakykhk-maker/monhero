@@ -50,6 +50,12 @@ const CHANGELOG = [
     assistantNotice:{ id:'update_notice_beyond_the_falling_sky_v1', type:'content' },
   },
   {
+    date: "2026-12-23 00:12", type:'fix', group:'rhythm', title:'横画面で、「100 COMBO」と MARVELOUS の文字が重ならないようになりました', status:'new',
+    items:[
+      'モンヒロビートを横画面で遊ぶと、100コンボごとに出る大きな文字が MARVELOUS などの文字に重なって、どちらも読みにくくなっていました。',
+    ],
+  },
+  {
     date: "2026-12-22 23:32", type:'fix', group:'cardBattle', status:'new',
     title:'カードの売り場で、持ち物の数が合わなくなる不具合を直しました',
     items:[
