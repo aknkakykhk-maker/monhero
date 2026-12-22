@@ -92,9 +92,9 @@ function MsxScenarioSelect({ value, onBack, onNext, ctx }) {
       <div className="scn-hd"><button type="button" className="bk" data-mh-back onClick={onBack}>← 戻る</button><span>ストーリー選択</span>{many ? <small>ストーリー {idx + 1}/{n}</small> : null}</div>{/* 1本だけのときは「1/1」も点も出さず、下の「準備中」の1文だけで伝える(再点検 msx-S0: 同じことを3か所で言っていた) */}
       <div className="scn-sc">
         <img className="bg" src="images/story-bg/monsuc_farm.webp" alt=""/>
-        {sc.cast.left ? <img className="who l" src={mon(sc.cast.left)} alt=""/> : null}
-        {sc.cast.right ? <img className="who r" src={mon(sc.cast.right)} alt=""/> : null}
-        {sc.cast.center ? <img className="who c" src={mon(sc.cast.center)} alt=""/> : null}
+        {sc.cast.left ? <img className="who l" src={mon(sc.cast.left)} style={monsterArtStyle(mon(sc.cast.left))} alt=""/> : null}
+        {sc.cast.right ? <img className="who r" src={mon(sc.cast.right)} style={monsterArtStyle(mon(sc.cast.right))} alt=""/> : null}
+        {sc.cast.center ? <img className="who c" src={mon(sc.cast.center)} style={monsterArtStyle(mon(sc.cast.center))} alt=""/> : null}
         <div className="scn-tx">
           <div className="scn-ti"><b data-t={sc.name}>{sc.name}</b></div>
           <div className="scn-goal">目指すは <b>{sc.badge}</b></div>
