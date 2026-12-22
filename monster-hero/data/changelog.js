@@ -48,6 +48,14 @@ const CHANGELOG = [
     assistantNotice:{ id:'update_notice_deinos_phainein_v1', type:'content' },
   },
   {
+    date: "2026-12-22 07:16", type:'update', group:'ui', title:'まとめてダウンロードする量が、約73MB少なくなりました', status:'new',
+    items:[
+      '設定の「ダウンロード」で、「モンヒロバトル」と「全部」を入れるときの量が約73MB少なくなりました。',
+      '助手の絵など、画面の見た目は今までと同じです。',
+      'すでに入れてある人は、入れ直さなくて大丈夫です。端末で使っている容量も、その分だけ空きます。',
+    ],
+  },
+  {
     date: "2026-12-22 06:51", seenAliases:['update-5v9jol'], type:'update', group:'rhythm', title:'モンヒロビートを続けて遊ぶときのメモリと「月蝕」の描画を軽くしました', status:'new', helpId:'rhythm-options',
     items:[
       '■曲を続けて遊ぶとき',
