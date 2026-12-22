@@ -157,6 +157,14 @@ const RHYTHM_STAGE_CANVAS=(()=>{
       const stage=renderer&&typeof renderer.stageCtx==='function'?renderer.stageCtx():null;
       if(!stage||!stage.ctx||!(stage.w>0)||!(stage.h>0))return false;
       const ctx=stage.ctx,w=stage.w,h=stage.h;
+      // 新しい光(30-rhythm-hit-light.jsx): 光らせる所と濃さだけを渡す。送るのは、叩いた時の光といっしょ(曲の前は、ここで送る)
+      if(renderer.light){
+        const line=RHYTHM_JUDGMENT_LINE_Y.ratio;
+        for(let i=0;i<subs.length;i++){const v=subs[i]._v;if(!(v>.002))continue;let j=i;while(j+1<subs.length&&Math.abs(subs[j+1]._v-v)<.004)j++;renderer.pressLane(rhythmProjectBoundary(i/2,line),rhythmProjectBoundary((j+1)/2,line),Math.min(1,v*glow));drawn+=j-i+1;i=j;}
+        if(options.idle===true)renderer.flushLight();
+        if(moving&&options.idle===true)queueIdle();
+        return moving;
+      }
       // 色を読めなかったら、この演奏は前の描き方に戻す(覚えていた光を部品へ書き直す)
       if(!ready(ctx)){failed=true;on=false;try{document.querySelectorAll('[data-rhythm-sublane-feedback]').forEach(el=>rhythmLaneGlowApply(el));}catch(e){}return false;}
       const g=geometry(w,h),steps=g.steps;
@@ -193,11 +201,15 @@ const RHYTHM_STAGE_CANVAS=(()=>{
               stage.eclipseProjection.vertex(ctx,x*w,t*h,first);
             };
             for(let k=0;k<ys.length;k++)point(left,ys[k],k===0);
+            if(ctx.joint&&chunk!==chunks[chunks.length-1])ctx.joint();
             for(let k=ys.length-1;k>=0;k--)point(right,ys[k],false);
           }else{
             for(let k=0;k<ys.length;k++){const x=edgeX(left,steps,ys[k])*w,y=ys[k]*h;if(k===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);}
+            if(ctx.joint&&chunk!==chunks[chunks.length-1])ctx.joint();
             for(let k=ys.length-1;k>=0;k--)ctx.lineTo(edgeX(right,steps,ys[k])*w,ys[k]*h);
           }
+          // 上下の段へぴったり続く辺は、ふちをうすくしない(境目に線が出る)
+          if(ctx.joint&&chunk!==chunks[0])ctx.joint();
           ctx.closePath();ctx.fillStyle=grad;ctx.fill();
         }
         drawn+=j-i+1;i=j;

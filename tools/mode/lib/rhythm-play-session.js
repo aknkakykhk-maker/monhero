@@ -197,6 +197,7 @@ async function openPlay(o) {
         await run.audio.seek(target);
       }, from - lead);
     }
+    // o.bot … ボットの叩き方の上書き(例 { missRate: .4, sigma: 45 } で、取りこぼしと GOOD・BAD も出す)
     // ボット(空中のノーツは空中の高さを押す・演奏エリアの位置は1回だけ測る=測る側の重さを混ぜない)。飛ばしたノーツは叩かない
     const aim = 'const p = fingerAt(c, hab, null, now);';
     let src = installPlayer.toString();
@@ -204,7 +205,7 @@ async function openPlay(o) {
     src = src.replace(aim, 'const p = (() => { const q = fingerAt(c, hab, null, now); const sh = Number(n.skyHeight) > 0 ? Number(n.skyHeight) : 0; if (!sh || typeof RHYTHM_SKY_LIFT === "undefined") return q; const rr = area.getBoundingClientRect(); return { x: q.x, y: q.y - rr.height * RHYTHM_SKY_LIFT.ratio * sh }; })();');
     src = src.split('area.getBoundingClientRect()').join('(window.__botRect || (window.__botRect = area.getBoundingClientRect()))');
     src = src.replace('hooks.rhythmNotes ? hooks.rhythmNotes() : null', 'hooks.rhythmNotes ? hooks.rhythmNotes().filter(n => !n.done) : null');
-    await page.evaluate(`(${src})(${JSON.stringify({ sigma: 0, missRate: 0, seed: 7, human: false, persona: 'center', input: 'ios', dropRate: 0, lateRate: 0, touchSrc: touchInputSource })})`);
+    await page.evaluate(`(${src})(${JSON.stringify({ sigma: 0, missRate: 0, seed: 7, human: false, persona: 'center', input: 'ios', dropRate: 0, lateRate: 0, ...(o.bot || {}), touchSrc: touchInputSource })})`);
     const songMs = () => page.evaluate(() => window.__mhTestHooks?.rhythmSongMs?.() ?? -1);
     return { browser, context, page, cdp, pid, errors, songMs, until, name };
   } catch (e) { await browser.close(); throw e; }

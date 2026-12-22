@@ -497,11 +497,11 @@
          境目と同じ形の光る線を、手前から奥へ描き出してから消す。1回だけ・約1秒。終わったら要素ごと外す。
          描き出し(stroke-dashoffset)は塗り直しを伴うが、演奏が始まる前の一度きりなので発熱には効かない */
       [data-rhythm-lane-intro] polyline{fill:none;stroke:#e0f2fe;stroke-width:3.2;stroke-linecap:round;
-        stroke-dasharray:1;stroke-dashoffset:1;opacity:0}
+        stroke-dasharray:1;stroke-dashoffset:1;stroke-opacity:0}
       /* 走らせるのはカウントダウン(READY→3→2→1)が始まってから。読み込み中に流れて見えないのを防ぐ。
          印(data-rhythm-counting)はプレイ画面がカウントダウン中だけ付ける */
       [data-rhythm-play-area][data-rhythm-counting="1"] [data-rhythm-lane-intro] polyline{animation:mhRhythmLaneIntro 1000ms cubic-bezier(.3,.7,.3,1) 1 forwards}
-      @keyframes mhRhythmLaneIntro{0%{stroke-dashoffset:1;opacity:1}60%{stroke-dashoffset:0;opacity:1}100%{stroke-dashoffset:0;opacity:0}}
+      @keyframes mhRhythmLaneIntro{0%{stroke-dashoffset:1;stroke-opacity:1}60%{stroke-dashoffset:0;stroke-opacity:1}100%{stroke-dashoffset:0;stroke-opacity:0}}
       [data-rhythm-play-area][data-rhythm-lightweight="true"] [data-rhythm-lane-intro],
       [data-rhythm-play-area][data-rhythm-effect="MINIMAL"] [data-rhythm-lane-intro]{display:none}
       /* 月蝕。奥の空と手前の道は別々に動かす。 */

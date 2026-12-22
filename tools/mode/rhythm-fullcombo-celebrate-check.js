@@ -33,8 +33,11 @@ check('達成の判定はリザルト画面と同じrhythmResultAchievementsを�
   &&(finishBlock.match(/rhythmResultAchievements\(/g)||[]).length<=2&&!/const rhythmResultAchievements/.test(finishBlock));
 check('称号の優先順はリザルト画面の表示と同じ(ALL MARVELOUS > ALL EXCELLENT > FULL COMBO)',
   finishBlock.includes("const celebrateTitle=achievements.allMarvelous?'ALL MARVELOUS!!':achievements.allExcellent?'ALL EXCELLENT!!':achievements.fullCombo?'FULL COMBO!':null;"));
-check('celebrateTitleが無い(何も達成していない)ときは今までどおりresultへ直行する',
-  finishBlock.includes('status:showCelebrate?\'celebrate\':\'result\''));
+// 2026-12-22 曲の終わりの見せ場「月蝕」(30-rhythm-scene-light.jsx・社長の決め)。入のときだけ、ひとりの演奏のふつうのクリア・失敗でもお祝い画面に入る。切のときは今までどおり
+check('celebrateTitleが無い(何も達成していない)ときは、見せ場(月蝕)が入のとき以外は今までどおりresultへ直行する',
+  finishBlock.includes('status:showCelebrate||showFinale?\'celebrate\':\'result\'')
+  &&finishBlock.includes("const showFinale=finaleReady()&&!multi&&!raidPlay&&!dungeonRef.current&&!calibrating&&rhythmFxOn(settings,'fullComboBig',true);")
+  &&game.includes('const finaleReady=()=>sceneLightOn&&RHYTHM_CANVAS_RENDERER.sceneLight;')&&/sceneLightOn=useState\(\(\)=>webglWanted&&[^\n]*rhythmLightWanted\('scene'\)\)\[0\];/.test(game));
 // 2026-11-01 「フルコンボの大きな表示」を1つずつ選べるようにした。おまかせ(既定)はこれまでどおり MINIMAL・軽量モードで出さない
 // 2026-11-24(台帳 r1119-143 追記4・社長「結果と同じくいつも出す」): 最小・軽量モードでも出す。止めるのは「フルコンボの大きな表示」を「出さない」にしたときだけ
 check('お祝いの画面は演出量・軽量モードに関係なく出し、「フルコンボの大きな表示」を「出さない」にしたときだけ出さない',
@@ -59,9 +62,9 @@ const celebrateEffect=(()=>{
 check('celebrateの効果音・タイマーの一式を取り出せる',celebrateEffect.length>0);
 // 2026-11-23 案A「光の柱と花火」(台帳 r1119-143): 称号の段(fc/ae/am)ごとに音も変え、演出は約1.8秒
 check('celebrateへ入った瞬間に、段に合った合成音を1回鳴らす',
-  celebrateEffect.includes("RHYTHM_NOTE_SE_RUNTIME.playFullCombo(rhythmCelebrateTierOf(view.result)||'fc');"));
-check('タイマーで既定の時間(RHYTHM_CELEBRATE_MS)のあとresultへ進む',
-  /setTimeout\(\(\)=>\{setView\(v=>v\.status==='celebrate'\?\{\.\.\.v,status:'result'\}:v\);\},RHYTHM_CELEBRATE_MS\);/.test(celebrateEffect)
+  celebrateEffect.includes("const finale=finaleTierOf(view.result);")&&celebrateEffect.includes("RHYTHM_NOTE_SE_RUNTIME.playFullCombo(finale||rhythmCelebrateTierOf(view.result)||'fc');"));
+check('タイマーで既定の時間(RHYTHM_CELEBRATE_MS・見せ場が入なら段ごとの RHYTHM_FINALE_MS)のあとresultへ進む',
+  /setTimeout\(\(\)=>\{setView\(v=>v\.status==='celebrate'\?\{\.\.\.v,status:'result'\}:v\);\},finale\?RHYTHM_FINALE_MS\[finale\]:RHYTHM_CELEBRATE_MS\);/.test(celebrateEffect)
   &&/const RHYTHM_CELEBRATE_MS=\d+;/.test(game));
 // ★ここが以前100コンボ演出で実際に踏んだバグと同じ形。view.comboのような毎ノーツ変わる値を
 // 依存にすると、非該当の再実行のたびcleanupが走ってタイマーが節目と無関係に解除される。

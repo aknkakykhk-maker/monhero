@@ -180,6 +180,22 @@
       "role": "音ゲーの演奏中の表示「刃」(始まりの幕・点とランク・残り時間・ライフ・コンボ・判定・吊り画面のジャケット・マスモン・節目・曲の終わり)。公開の印 RHYTHM_HUD_LOOK_RELEASE・端末の印 mh_rhythm_hud_look_v1(デバッグ画面)。見張り tools/mode/rhythm-hud-look-shots.js。資料 docs/progress/beat/hud-blade-2026-12-22/README.md"
     },
     {
+      "file": "30-rhythm-light-pen.jsx",
+      "role": "演奏の光を、色のついた三角形だけで描く筆(絵を使わない・1コマぶんを1回の命令)と、公開の印 RHYTHM_LIGHT_RELEASE(切)・見比べの保存 mh_rhythm_light_v1。資料 docs/progress/beat/light-polish-2026-12-22/README.md"
+    },
+    {
+      "file": "30-rhythm-hit-light.jsx",
+      "role": "叩いた時の光(柱・虹の棒・炎の羽と舌・空中の柱・長押しの柱・モンスターの金の光)。形は前の光のまま、質を上げて軽くした物。月蝕の舞台・WebGL のときだけ。見た目だけ"
+    },
+    {
+      "file": "30-rhythm-scene-light.jsx",
+      "role": "サビの盛り上がり「月が満ちる」(縁の脈打ちと光の粒)と、曲の終わり「月蝕」。見た目だけ"
+    },
+    {
+      "file": "30-rhythm-light-debug.jsx",
+      "role": "演奏の光・サビ・曲の終わりを、実機で前と見比べる欄(モンヒロビート デバッグ → 設定・記録)。デバッグ専用"
+    },
+    {
       "file": "30-rhythm-play.jsx",
       "role": "音ゲーの演奏画面 RhythmTapTest(rAF 1本・判定・描画)と振動・サイドの応援。タイミング基盤は触らない"
     },

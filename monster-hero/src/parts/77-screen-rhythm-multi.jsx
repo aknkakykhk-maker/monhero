@@ -3896,7 +3896,7 @@ function RhythmWatchLaneRoad({ chart, song = null, wide = false, onWaiting, onFa
       const rect = travel.rect;
       if (camera && pos.known) camera.draw(host, vis, rect);
       const eclipseProjection = camera?.projection;
-      const ready = renderer.begin(rect, { hasSky: !eclipse || skyChart, eclipseProjection, visualTime: vis, nowMs: performance.now(), effect: settings.effectAmount, lightweight: settings.lightweightMode, maxDpr: 2, sizeScale: (Number(settings.noteSize) || 100) / 100, ...fxOptions });
+      const ready = renderer.begin(rect, { hasSky: !eclipse || skyChart, lateSkyHits: !!skyCover, eclipseProjection, visualTime: vis, nowMs: performance.now(), effect: settings.effectAmount, lightweight: settings.lightweightMode, maxDpr: 2, sizeScale: (Number(settings.noteSize) || 100) / 100, ...fxOptions });
       let shown = null;
       if (ready && pos.known) {
         const horizon = vis + travelMs * (hasTable ? 4 : 1.2);
@@ -3962,7 +3962,7 @@ function RhythmWatchLaneRoad({ chart, song = null, wide = false, onWaiting, onFa
           else if (canvasHits && allowHits) groundNotes.push(n, geo, options);
           else renderer.drawNote(n, geo, options);
         }
-        // そのコマに届いた光を奥へ敷き、地上の板 → ガラス → 空中の板の順で重ねる。
+        // そのコマに届いた光を奥へ敷き、地上の板 → ガラスと空中の線 → 空中の手元の光 → 空中の板の順で重ねる。
         if (canvasHits && allowHits) {
           renderer.drawHits(travel.hitY);
           for (let i = 0; i < groundNotes.length; i += 3) renderer.drawNote(groundNotes[i], groundNotes[i + 1], groundNotes[i + 2]);
@@ -3970,6 +3970,7 @@ function RhythmWatchLaneRoad({ chart, song = null, wide = false, onWaiting, onFa
         }
         if (skyCover) {
           renderer.drawSkyCover(skyCover);
+          if (canvasHits && allowHits) renderer.drawSkyHits(travel.hitY);
           for (let i = 0; i < skyNotes.length; i += 3) renderer.drawNote(skyNotes[i], skyNotes[i + 1], skyNotes[i + 2]);
           skyNotes.length = 0;
         }
