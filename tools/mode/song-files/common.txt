@@ -16052,14 +16052,17 @@ const rhythmCreateGL2D=(canvas,groupUploads=false,msaa=false)=>{
   const disc=(x,y,r)=>{const seg=Math.max(8,Math.min(24,Math.ceil(r*3))),t=unitCircle(seg);for(let i=0;i<seg;i++)tri(x,y,x+t[i*2]*r,y+t[i*2+1]*r,x+t[i*2+2]*r,y+t[i*2+3]*r);};
   // ── ふちのならし(smooth のとき)の部品 ──
   // 形1つを、半画素(e)縮めた中と、そこから半画素外へうすれるふちに分ける。1点ぶんの入れ物 V(使い回す):
-  //   [x,y, 次の点への辺の外向き nx,ny, その辺がとなりの形へ続く印, 中の点 x,y,うすさ, 外の点 x,y]
-  const STEP=10;let V=new Float64Array(64*STEP),vArea=0,vLen=0,mx=0,my=0;
+  //   [x,y, 次の点への辺の外向き nx,ny, その辺がとなりの形へ続く印, 中の点 x,y,うすさ, 外の点(前の辺の側) x,y, 外の点(次の辺の側) x,y]
+  const STEP=12;let V=new Float64Array(64*STEP),vArea=0,vLen=0,mx=0,my=0;
   const halfPx=()=>.5/(Math.sqrt(Math.abs(m[0]*m[3]-m[1]*m[2]))||1);
   // 太さの半分 d(半画素 e まで)の所に置く濃さ。ふちまで足した濃さの合計が、太さどおりになる値(d=e で 1)
   const inkOf=(d,e)=>2*d/(e+d);
   const put=(o,k,u)=>{const t=n*4;data[t]=V[o+k];data[t+1]=V[o+k+1];data[t+2]=u;data[t+3]=0;n++;};
   const face=(a,b,c)=>{put(a,5,V[a+7]);put(b,5,V[b+7]);put(c,5,V[c+7]);};
-  const rim=(a,b)=>{if(V[a+4])return;put(a,5,V[a+7]);put(b,5,V[b+7]);put(b,8,1);put(a,5,V[a+7]);put(b,8,1);put(a,8,1);};
+  const rim=(a,b)=>{
+    if(!V[a+4]){put(a,5,V[a+7]);put(b,5,V[b+7]);put(b,8,1);put(a,5,V[a+7]);put(b,8,1);put(a,10,1);}
+    if(V[b+8]!==V[b+10]||V[b+9]!==V[b+11]){put(b,5,V[b+7]);put(b,8,1);put(b,10,1);} // とがった角の先
+  };
   // 点を詰めて(重なった点は1つに)、辺ごとの外向きを出す。返り値は点の数(形にならないときは 0)
   const loadShape=sp=>{
     const p=sp.pts,count=p.length/2;if(V.length<(count+1)*STEP)V=new Float64Array((count+1)*STEP*2);
@@ -16078,16 +16081,21 @@ const rhythmCreateGL2D=(canvas,groupUploads=false,msaa=false)=>{
     for(let i=0;i<c;i++){const a=i*STEP,b=(i+1)%c*STEP,dx=V[b]-V[a],dy=V[b+1]-V[a+1],len=Math.hypot(dx,dy);V[a+2]=dy/len*turn;V[a+3]=-dx/len*turn;vLen+=len;}
     return c*turn;
   };
-  // 角 q(前の辺は点 p に持っている)を、前の辺を a・次の辺を b だけ外へずらした線の交わる所へ動かす量(mx,my)。長さは lim まで
-  const corner=(p,q,a,b,lim)=>{
+  // 角 q(前の辺は点 p に持っている)を、前の辺を a・次の辺を b だけ外へずらした線の交わる所へ動かす量(mx,my)。折り返しの角は動かさない
+  const corner=(p,q,a,b)=>{
     const ax=V[p+2],ay=V[p+3],bx=V[q+2],by=V[q+3],cr=ax*by-ay*bx;
     if(Math.abs(cr)>1e-4){mx=(a*by-b*ay)/cr;my=(b*ax-a*bx)/cr;}
     else if(ax*bx+ay*by>0){mx=(ax*a+bx*b)/2;my=(ay*a+by*b)/2;}
     else mx=my=0;
-    const l=Math.hypot(mx,my);if(l>lim){mx*=lim/l;my*=lim/l;}
+  };
+  // 外の点: 半画素外へ。とがった角は先が遠くへ伸びるので、辺ごとの2点に分ける
+  const setOuter=(p,q,turn,e)=>{
+    const a=V[p+4]?0:e,b=V[q+4]?0:e;corner(p,q,a,b);
+    if((V[p+2]*V[q+3]-V[p+3]*V[q+2])*turn>0&&(mx*mx+my*my>e*e*4||V[p+2]*V[q+2]+V[p+3]*V[q+3]<-.99)){V[q+8]=V[q]+V[p+2]*a;V[q+9]=V[q+1]+V[p+3]*a;V[q+10]=V[q]+V[q+2]*b;V[q+11]=V[q+1]+V[q+3]*b;}
+    else{V[q+8]=V[q+10]=V[q]+mx;V[q+9]=V[q+11]=V[q+1]+my;}
   };
   // 中の点: 前の辺を a・次の辺を b だけ内へ。となりの形へ続く辺は動かさない
-  const setInner=(p,q,a,b,ink)=>{corner(p,q,V[p+4]?0:-a,V[q+4]?0:-b,1e5);V[q+5]=V[q]+mx;V[q+6]=V[q+1]+my;V[q+7]=1-ink;};
+  const setInner=(p,q,a,b,ink)=>{corner(p,q,V[p+4]?0:-a,V[q+4]?0:-b);V[q+5]=V[q]+mx;V[q+6]=V[q+1]+my;V[q+7]=1-ink;};
   // はしご形(右の縁を上→下、左の縁を下→上に並べた形。長押しの帯・フリックの尾・押した道の光・四角)。i 番目と後ろから i 番目の点が左右の組。
   // 組ごとの幅で、縮める量と濃さを決める(先へ細くなる形でも、太い所まで一緒にうすくしない)。点が奇数なら、真ん中の1点は先端
   const insetLadder=(c,base,e)=>{
@@ -16138,12 +16146,12 @@ const rhythmCreateGL2D=(canvas,groupUploads=false,msaa=false)=>{
   // 形1つを塗る。part … 0=中だけ 1=ふちだけ 2=両方
   const smoothShape=(sp,part)=>{
     const signed=loadShape(sp),c=Math.abs(signed);if(!c)return;
-    const turn=signed>0?1:-1,e=halfPx();ensure((n+c*9+6)*4);
+    const turn=signed>0?1:-1,e=halfPx();ensure((n+c*12+6)*4);
     let convex=true;
     for(let i=0;i<c;i++){
       const p=(i+c-1)%c*STEP,q=i*STEP;
       if((V[p+2]*V[q+3]-V[p+3]*V[q+2])*turn<-1e-4)convex=false;
-      corner(p,q,V[p+4]?0:e,V[q+4]?0:e,e*2.86);V[q+8]=V[q]+mx;V[q+9]=V[q+1]+my;
+      setOuter(p,q,turn,e);
     }
     const four=c===4&&convex;
     if(four||(!convex&&isLadder(c,turn))){
@@ -16164,17 +16172,15 @@ const rhythmCreateGL2D=(canvas,groupUploads=false,msaa=false)=>{
         // どれでもない入り組んだ形: 中はそのまま塗り、外側の半画素だけうすくする
         if(part!==1)triangulate(sp.pts);
         for(let i=0;i<c;i++){const q=i*STEP;V[q+5]=V[q];V[q+6]=V[q+1];V[q+7]=.5;}
-        ensure((n+c*6)*4);
+        ensure((n+c*9)*4);
       }
     }
     if(part!==0)for(let i=0;i<c;i++)rim(i*STEP,(i+1)%c*STEP);
   };
-  // 線の部品: 内側の辺 a-b(うすさ u0)から外側の辺 d-c(うすさ1)へうすれる帯
-  const fade=(ax,ay,bx,by,cx,cy,dx,dy,u0)=>{ensure((n+6)*4);const o=n*4;
-    data[o]=ax;data[o+1]=ay;data[o+2]=u0;data[o+3]=0;data[o+4]=bx;data[o+5]=by;data[o+6]=u0;data[o+7]=0;data[o+8]=cx;data[o+9]=cy;data[o+10]=1;data[o+11]=0;
-    data[o+12]=ax;data[o+13]=ay;data[o+14]=u0;data[o+15]=0;data[o+16]=cx;data[o+17]=cy;data[o+18]=1;data[o+19]=0;data[o+20]=dx;data[o+21]=dy;data[o+22]=1;data[o+23]=0;n+=6;};
-  const ringFade=(x,y,r0,r1,u0)=>{const seg=Math.max(8,Math.min(24,Math.ceil(r1*3))),t=unitCircle(seg);
-    for(let i=0;i<seg;i++){const c0=t[i*2],s0=t[i*2+1],c1=t[i*2+2],s1=t[i*2+3];fade(x+c0*r0,y+s0*r0,x+c1*r0,y+s1*r0,x+c1*r1,y+s1*r1,x+c0*r1,y+s0*r1,u0);}};
+  // 線の部品: 内側の辺 a-b(うすさ u0)から外側の辺 d-c(うすさ u1)へうすれる帯
+  const fade=(ax,ay,bx,by,cx,cy,dx,dy,u0,u1)=>{ensure((n+6)*4);const o=n*4;
+    data[o]=ax;data[o+1]=ay;data[o+2]=u0;data[o+3]=0;data[o+4]=bx;data[o+5]=by;data[o+6]=u0;data[o+7]=0;data[o+8]=cx;data[o+9]=cy;data[o+10]=u1;data[o+11]=0;
+    data[o+12]=ax;data[o+13]=ay;data[o+14]=u0;data[o+15]=0;data[o+16]=cx;data[o+17]=cy;data[o+18]=u1;data[o+19]=0;data[o+20]=dx;data[o+21]=dy;data[o+22]=u1;data[o+23]=0;n+=6;};
   // 太い線の途中の点の円を、真っすぐな所だけ省く(2026-12-22)。線は「点と点の間の四角 + 点ごとの円」で塗るので、
   // 押さえている帯の光(17点・太さ80画素ほど)は、真っすぐでも円を17個重ね、見えている広さの約6倍を塗ってステンシルで捨てていた。
   // 真っすぐな所の円は両どなりの四角の中に隠れているので、省いても塗られる画素は変わらない。四角の角の位置は変えない。
@@ -16184,27 +16190,40 @@ const rhythmCreateGL2D=(canvas,groupUploads=false,msaa=false)=>{
     const dx1=p[i*2]-p[a*2],dy1=p[i*2+1]-p[a*2+1],dx2=p[b*2]-p[i*2],dy2=p[b*2+1]-p[i*2+1];
     return dx1*dx2+dy1*dy2>0&&Math.abs(dx1*dy2-dy1*dx2)<=STRAIGHT_SIN*Math.hypot(dx1,dy1)*Math.hypot(dx2,dy2);
   };
-  // 線(smooth のとき)。芯(濃さそのまま)を先に全部、そのあとで両ふちの1画素。同じ番号のステンシルなので、先に塗った芯の所へ、となりのふちのうすい画素は乗らない
-  const smoothDot=(pass,x,y,h0,h1,u0)=>{if(pass===0)disc(x,y,h0);else ringFade(x,y,h0,h1,u0);};
+  // 線(smooth のとき)。同じ番号のステンシルで「先に塗った所が勝つ」ので、濃い所から順に塗る: 芯 → 両ふちの1画素。
+  // 折れている線は、内側の角で2本のふちが重なるので、ふちも「濃い半分 → うすい半分」の順に分ける
   const smoothStroke=hw=>{
-    const e=halfPx(),thin=hw<=e,h0=thin?0:hw-e,h1=hw+e,u0=thin?1-inkOf(hw,e):0;
-    for(let pass=thin?1:0;pass<2;pass++)for(const sp of subpaths){
-      const p=sp.pts,count=p.length/2;if(count<2)continue;const closed=sp.closed,segs=closed?count:count-1,cut=!closed&&lineCap!=='round';
-      for(let i=0;i<segs;i++){
-        const j=(i+1)%count;let ax=p[i*2],ay=p[i*2+1],bx=p[j*2],by=p[j*2+1];const len=Math.hypot(bx-ax,by-ay);if(len<1e-9)continue;
-        const tx=(bx-ax)/len,ty=(by-ay)/len,ix=-ty*h0,iy=tx*h0,ox=-ty*h1,oy=tx*h1,ex=tx*e,ey=ty*e;
-        // 丸めない端(butt)は、線の先も半画素ずつうすくする
-        const head=cut&&i===0&&len>e*2,tail=cut&&i===segs-1&&len>e*2;
-        if(head){ax+=ex;ay+=ey;if(pass)fade(ax+ix,ay+iy,ax-ix,ay-iy,ax-ox-ex*2,ay-oy-ey*2,ax+ox-ex*2,ay+oy-ey*2,u0);}
-        if(tail){bx-=ex;by-=ey;if(pass)fade(bx+ix,by+iy,bx-ix,by-iy,bx-ox+ex*2,by-oy+ey*2,bx+ox+ex*2,by+oy+ey*2,u0);}
-        if(!pass){quad(ax+ix,ay+iy,bx+ix,by+iy,bx-ix,by-iy,ax-ix,ay-iy);continue;}
-        const hx=head?ex*2:0,hy=head?ey*2:0,kx=tail?ex*2:0,ky=tail?ey*2:0;
-        fade(ax+ix,ay+iy,bx+ix,by+iy,bx+ox+kx,by+oy+ky,ax+ox-hx,ay+oy-hy,u0);fade(ax-ix,ay-iy,bx-ix,by-iy,bx-ox+kx,by-oy+ky,ax-ox-hx,ay-oy-hy,u0);
+    const e=halfPx(),thin=hw<=e,core=thin?0:hw-e,rimTo=hw+e,ink0=thin?1-inkOf(hw,e):0,midAt=(core+rimTo)/2,midInk=(ink0+1)/2;
+    let bent=false;
+    for(const sp of subpaths){const p=sp.pts,count=p.length/2;
+      for(let i=sp.closed?0:1;i<(sp.closed?count:count-1)&&!bent;i++){const a=(i+count-1)%count,b=(i+1)%count,ux=p[i*2]-p[a*2],uy=p[i*2+1]-p[a*2+1],vx=p[b*2]-p[i*2],vy=p[b*2+1]-p[i*2+1];
+        bent=ux*vx+uy*vy<.94*Math.hypot(ux,uy)*Math.hypot(vx,vy);}}
+    for(let pass=thin?1:0,last=bent?2:1;pass<=last;pass++){
+      // この回に塗る幅: 中心から h0(うすさ u0)〜 h1(うすさ u1)
+      const h0=pass===2?midAt:core,u0=pass===2?midInk:ink0,h1=pass<last?midAt:rimTo,u1=pass<last?midInk:1;
+      for(const sp of subpaths){
+        const p=sp.pts,count=p.length/2;if(count<2)continue;const closed=sp.closed,segs=closed?count:count-1,cut=!closed&&lineCap!=='round';
+        for(let i=0;i<segs;i++){
+          const j=(i+1)%count,ax=p[i*2],ay=p[i*2+1],bx=p[j*2],by=p[j*2+1],len=Math.hypot(bx-ax,by-ay);if(len<1e-9)continue;
+          const tx=(bx-ax)/len,ty=(by-ay)/len,ix=-ty*h0,iy=tx*h0,ox=-ty*h1,oy=tx*h1;
+          // 丸めない端(butt)は、線の先も同じ幅でうすくする(g0・g1 … 内側・外側の辺を、先でどれだけ伸ばすか)
+          const head=cut&&i===0&&len>e*2,tail=cut&&i===segs-1&&len>e*2,g0=h0-hw,g1=h1-hw;
+          const ha=head?-g0:0,hb=head?-g1:0,ta=tail?g0:0,tb=tail?g1:0;
+          const Ax=ax+tx*ha,Ay=ay+ty*ha,Bx=bx+tx*ta,By=by+ty*ta;
+          if(pass===0){quad(Ax+ix,Ay+iy,Bx+ix,By+iy,Bx-ix,By-iy,Ax-ix,Ay-iy);continue;}
+          const Cx=ax+tx*hb,Cy=ay+ty*hb,Dx=bx+tx*tb,Dy=by+ty*tb;
+          fade(Ax+ix,Ay+iy,Bx+ix,By+iy,Dx+ox,Dy+oy,Cx+ox,Cy+oy,u0,u1);fade(Ax-ix,Ay-iy,Bx-ix,By-iy,Dx-ox,Dy-oy,Cx-ox,Cy-oy,u0,u1);
+          if(head)fade(Ax+ix,Ay+iy,Ax-ix,Ay-iy,Cx-ox,Cy-oy,Cx+ox,Cy+oy,u0,u1);
+          if(tail)fade(Bx+ix,By+iy,Bx-ix,By-iy,Dx-ox,Dy-oy,Dx+ox,Dy+oy,u0,u1);
+        }
+        // つなぎ目と丸い端は、ならさないときと同じ所に円を置く。芯と、ふちの輪は同じ角の数で分ける(違うと、あいだに塗られない所ができる)
+        const seg=Math.max(8,Math.min(24,Math.ceil(rimTo*3))),t=unitCircle(seg);
+        const dot=(x,y)=>{for(let i=0;i<seg;i++){const c0=t[i*2],s0=t[i*2+1],c1=t[i*2+2],s1=t[i*2+3];
+          if(pass===0)tri(x,y,x+c0*h0,y+s0*h0,x+c1*h0,y+s1*h0);else fade(x+c0*h0,y+s0*h0,x+c1*h0,y+s1*h0,x+c1*h1,y+s1*h1,x+c0*h1,y+s0*h1,u0,u1);}};
+        const joinStart=closed?0:1,joinEnd=closed?count:count-1,skip=!closed&&hw>=STRAIGHT_MIN_HW&&lineCap==='round';
+        for(let i=joinStart;i<joinEnd;i++)if(!(skip&&hiddenJoint(p,i-1,i,i+1)))dot(p[i*2],p[i*2+1]);
+        if(!closed&&lineCap==='round'){dot(p[0],p[1]);dot(p[(count-1)*2],p[(count-1)*2+1]);}
       }
-      // つなぎ目と丸い端は、ならさないときと同じ所に置く
-      const joinStart=closed?0:1,joinEnd=closed?count:count-1,skip=!closed&&hw>=STRAIGHT_MIN_HW&&lineCap==='round';
-      for(let i=joinStart;i<joinEnd;i++)if(!(skip&&hiddenJoint(p,i-1,i,i+1)))smoothDot(pass,p[i*2],p[i*2+1],h0,h1,u0);
-      if(!closed&&lineCap==='round'){smoothDot(pass,p[0],p[1],h0,h1,u0);smoothDot(pass,p[(count-1)*2],p[(count-1)*2+1],h0,h1,u0);}
     }
   };
   // 単純な多角形を三角形に分ける(耳を切り落とす方式。ノーツの形は点が少ないので十分)
@@ -16399,7 +16418,7 @@ const rhythmCreateGL2D=(canvas,groupUploads=false,msaa=false)=>{
       else{
         const k=halfPx(),ex=Math.min(k,w/2),ey=Math.min(k,h/2),u=1-inkOf(ex,k)*inkOf(ey,k),x0=x+ex,y0=y+ey,x1=x+w-ex,y1=y+h-ey,X0=x-k,Y0=y-k,X1=x+w+k,Y1=y+h+k;
         if(x1>x0&&y1>y0)quad(x0,y0,x1,y0,x1,y1,x0,y1);
-        fade(x0,y0,x1,y0,X1,Y0,X0,Y0,u);fade(x1,y0,x1,y1,X1,Y1,X1,Y0,u);fade(x1,y1,x0,y1,X0,Y1,X1,Y1,u);fade(x0,y1,x0,y0,X0,Y0,X0,Y1,u);
+        fade(x0,y0,x1,y0,X1,Y0,X0,Y0,u,1);fade(x1,y0,x1,y1,X1,Y1,X1,Y0,u,1);fade(x1,y1,x0,y1,X0,Y1,X1,Y1,u,1);fade(x0,y1,x0,y0,X0,Y0,X0,Y1,u,1);
       }
       const paint=fillStyle;flush(start,paint&&typeof paint==='object'&&paint.stops?1:0,paint,false);},
     createLinearGradient(x0,y0,x1,y1){const g={x0,y0,x1,y1,stops:[],sorted:null,addColorStop(t,color){this.sorted=null;this.stops.push([Math.max(0,Math.min(1,Number(t)||0)),color]);}};return g;},
