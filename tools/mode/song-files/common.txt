@@ -1587,7 +1587,9 @@ const rhythmSlideSkySpansAbove=(note,E)=>{
   memo[E]=spans;
   return spans;
 };
-// 高さの変わる所(坂)を、同じ向きに続く分をまとめて [{from,to,a,b}] で返す(a→b は始めと終わりの高さ。b>a が上り)。点の並びごとに1回だけ数える
+// 高さの変わる所(坂)を、同じ向きに続く分をまとめて [{from,to,a,b}] で返す(a→b は始めと終わりの高さ。b>a が上り)。点の並びごとに1回だけ数える。
+// 譜面によっては、1つの坂が 0→.25→.5→.75→1 と、10〜40ミリ秒の平らをはさんで刻まれている(546か所)。RHYTHM_SLIDE_RAMP_GAP_MS までの平らは、坂の途中として数える
+const RHYTHM_SLIDE_RAMP_GAP_MS=80;
 const RHYTHM_SLIDE_RAMP_CACHE=typeof WeakMap==='function'?new WeakMap():null;
 const rhythmSlideRamps=note=>{
   const points=Array.isArray(note?.slidePoints)?note.slidePoints:null;
@@ -1597,7 +1599,7 @@ const rhythmSlideRamps=note=>{
   for(let i=1;i<points.length;i++){
     const a=h(points[i-1]),b=h(points[i]),from=Number(points[i-1].timeMs),to=Number(points[i].timeMs),last=ramps[ramps.length-1];
     if(a===b)continue;
-    if(last&&last.to===from&&(last.b-last.a)*(b-a)>0){last.to=to;last.b=b;}else ramps.push({from,to,a,b});
+    if(last&&last.b===a&&from-last.to<=RHYTHM_SLIDE_RAMP_GAP_MS&&(last.b-last.a)*(b-a)>0){last.to=to;last.b=b;}else ramps.push({from,to,a,b});
   }
   if(RHYTHM_SLIDE_RAMP_CACHE)RHYTHM_SLIDE_RAMP_CACHE.set(points,ramps);
   return ramps;
@@ -18803,7 +18805,7 @@ const rhythmBuildCanvasRenderer=()=>{
     // ノーツサイズが100%以外のときだけ、帯の左右を中心のまわりで倍率にした写しを作る(100%は元のまま)
     // 高さ(sky)も写す(2026-10-11。以前は写さず、ノーツサイズが100%以外だと空中のスライドが地上の色で描かれていた。帯を GPU で描く描き方との突き合わせで見つけた)
     const quads=sizeScale===1?geo.slide:geo.slide.map(q=>{const [l0,r0]=sizeX(q.l0,q.r0),[l1,r1]=sizeX(q.l1,q.r1);return {l0,r0,y0:q.y0,l1,r1,y1:q.y1,gy0:q.gy0,gy1:q.gy1,sky:q.sky,t0:q.t0,t1:q.t1};});
-    if(rise&&!failed&&opts.skySlideRgb&&skyZOn()&&geo.slideAt){drawSlideRise2d(geo,quads,opts,note);return;}
+    if(rise&&!failed&&!opts.nodeBand&&opts.skySlideRgb&&skyZOn()&&geo.slideAt){drawSlideRise2d(geo,quads,opts,note);return;}
     if(!failed&&opts.skySlideRgb&&skyZOn()){drawSkySlideZ(quads,(floor3d2||floor3d3)&&geo.slideShadow?{...opts,slideShadowQuads:geo.slideShadow}:opts,note);return;}
     ctx.globalAlpha=alpha;
     if(!failed&&effect!=='MINIMAL'&&!lightweight){
@@ -18915,14 +18917,16 @@ const rhythmBuildCanvasRenderer=()=>{
   // (帯の形は rhythmCreateGpuSlideBand が譜面の座標で一度だけ GPU に置き、毎コマは曲の位置などの値だけ渡す)
   // 押さえている光(明るさの範囲・流れる筋)は判定ライン寄りだけを使うので、その範囲だけ CPU で刻む(travel.window)
   // 高さのあるスライドを、床に着いている所(ground)・坂と途中の高さ(slope)・空中の面の上に出た所(top)の時刻の範囲に分ける(見やすい視点だけ)。
-  // 点の並びごとに1回だけ決める。up・down … 上り坂と下り坂の範囲 / folds … 光らせる折れ目の [時刻,強さ](山は1・谷は.5) / side … 影が離れる向き(道の左側のスライドは右へ・右側は左へ=道の真ん中へ)
+  // 点の並びごとに1回だけ決める。up・down … 上り坂と下り坂の範囲 / lines … 線を引く折れ目 / folds … 光らせる折れ目の [時刻,強さ](山は1・谷は.5) / side … 影が離れる向き(道の左側のスライドは右へ・右側は左へ=道の真ん中へ)
   const riseParts=note=>{
     const ramps=rhythmSlideRamps(note);if(ramps.parts)return ramps.parts;
     const p=rhythmSlidePoints(note),raised=rhythmSlideSkySpansAbove(note,.004),top=rhythmSlideSkySpansAbove(note,RHYTHM_SLIDE_RISE_AT);
     const cut=(list,holes)=>{const out=[];for(const [a,b] of list){let from=a;for(const [q,r] of holes){if(r<=from||q>=b)continue;if(q>from)out.push([from,q]);from=r;}if(from<b)out.push([from,b]);}return out;};
     let x=0;for(const r of ramps){const t=(r.from+r.to)/2;x+=rhythmProjectSlideSpan(rhythmSlideExpectedLane(note,t),note,1,t).center-.5;}
-    const spans=list=>list.map(r=>[r.from,r.to]),big=ramps.filter(r=>Math.abs(r.b-r.a)>=.4);
-    return ramps.parts={ramps,ground:cut([[Number(p[0].timeMs),Number(p[p.length-1].timeMs)]],raised),raised,slope:cut(raised,top),top,up:spans(ramps.filter(r=>r.b>r.a)),down:spans(ramps.filter(r=>r.b<r.a)),folds:big.flatMap(r=>[[r.from,r.a>r.b?1:.5],[r.to,r.b>r.a?1:.5]]),side:x>0?-1:1};
+    const spans=list=>list.map(r=>[r.from,r.to]),lines=[];
+    for(const r of ramps)for(const [t,h,other] of [[r.from,r.a,r.b],[r.to,r.b,r.a]]){const last=lines[lines.length-1];if(!last||t-last.t>40)lines.push({t,h,other});} // 上ってすぐ下る山では、折れ目の線は1本だけ
+    const big=ramps.filter(r=>Math.abs(r.b-r.a)>=.4);
+    return ramps.parts={ramps,ground:cut([[Number(p[0].timeMs),Number(p[p.length-1].timeMs)]],raised),raised,slope:cut(raised,top),top,up:spans(ramps.filter(r=>r.b>r.a)),down:spans(ramps.filter(r=>r.b<r.a)),lines,folds:big.flatMap(r=>[[r.from,r.a>r.b?1:.5],[r.to,r.b>r.a?1:.5]]),side:x>0?-1:1};
   };
   // GPU へ渡せるのは8つまで。多い譜面は、いま鳴っている所から先の8つに絞る
   const riseNear=(list,now,at)=>{if(list.length<=8)return list;let i=0;while(i<list.length-1&&(at==='fold'?list[i][0]+RHYTHM_SLIDE_RISE_LIGHT_MS:list[i][1])<now-60)i++;return list.slice(i,i+8);};
@@ -18954,7 +18958,7 @@ const rhythmBuildCanvasRenderer=()=>{
   const drawRiseFolds=(note,g,alpha,high)=>{
     const now=Number(g.travel.chartNowMs),points=rhythmSlidePoints(note),start=Number(points[0].timeMs),end=Number(points[points.length-1].timeMs);
     ctx.lineCap='butt';
-    for(const r of riseParts(note).ramps)for(const [t,h,other] of [[r.from,r.a,r.b],[r.to,r.b,r.a]]){
+    for(const {t,h,other} of riseParts(note).lines){
       if(t<=now||t<=start+1||t>=end-1||(h>=RHYTHM_SLIDE_RISE_AT)!==high)continue;
       const p=slidePointAt(note,t,g),top=h>other;if(p.y<-20)continue;
       ctx.globalAlpha=alpha*rise.fold*Math.min(1,.3+Math.abs(h-other))*(top?1:.6);ctx.strokeStyle=top?'#ffffff':'#bfe4ff';ctx.lineWidth=Math.max(1,(top?2.6:1.6)*p.scale);
@@ -19059,7 +19063,7 @@ const rhythmBuildCanvasRenderer=()=>{
     const band=ctx.band,g=geo.slideGpu;
     if(!band)return;
     const {failed,alpha}=opts,pressed=opts.pressed&&!opts.slideOff,dim=!!opts.slideOff&&!failed;
-    const parts=rise&&!failed&&opts.skySlideRgb&&skyZOn()&&rhythmSlideHasSky(note)?riseParts(note):null,part=parts?opts.slidePart|0:0;
+    const parts=rise&&!failed&&!opts.nodeBand&&opts.skySlideRgb&&skyZOn()&&rhythmSlideHasSky(note)?riseParts(note):null,part=parts?opts.slidePart|0:0;
     const win=parts?riseWindow(note,part===1?parts.ground:part>1?parts.slope:parts.top,g):null;if(parts&&!win)return;
     if(part===2&&rise.wall)drawRiseFront(note,g,alpha);
     if(part===3)markRiseEdge(note,g);
@@ -20590,7 +20594,7 @@ const rhythmBuildCanvasRenderer=()=>{
     //   床に敷く物(2)は地上のノーツより先に・床に着いている所(1)は地上のノーツと同じ段で・坂(3)は空中の面を重ねたあとに(膜でくすませない)。
     //   坂のあとに drawSkyEdge が手前のふちだけを重ね直し、坂がふちの下をくぐって見える。面の上に出た所・板・押さえている光は、空中のノーツの段の drawNote が描く
     splitsSlide(note){
-      if(!rise||!rhythmNoteIsSlide(note)||!rhythmSlideHasSky(note))return false;
+      if(!rise||!rhythmNoteIsSlide(note)||!rhythmSlideHasSky(note)||rhythmNoteIsNodeBand(note))return false;
       const p=riseParts(note);return p.ground.length>0||p.slope.length>0;
     },
     drawSlideLow(note,geo,opts){
