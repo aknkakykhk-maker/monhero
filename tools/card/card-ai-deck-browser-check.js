@@ -181,9 +181,15 @@ const run = async (browser, mode, scene, errors) => {
         check(`⑦ ${label}: 選び口を開いて欄が伸びても、隣の欄の立ち絵と吹き出しは欄の上に寄ったまま(下へ押し出されない)`, intro && intro.art !== null && intro.art <= 40 && intro.line !== null && intro.line <= 90 && boxOk, JSON.stringify({ ...intro, before: introBefore, after }));
       }
       // 選び口の行は、どれも送れば全部が見えて、真ん中を押せばその行に当たる(切れて選べない行が無い)
-      const rows = await page.evaluate(async () => { const bad = []; const all = [...document.querySelectorAll('[data-card-foe-deck-choice]')]; for (const e of all) { e.scrollIntoView({ block: 'center' }); await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); const r = e.getBoundingClientRect(); let top = 0, bottom = innerHeight; for (let p = e.parentElement; p && p !== document.body; p = p.parentElement) if (/auto|scroll|hidden|clip/.test(getComputedStyle(p).overflowY)) { const b = p.getBoundingClientRect(); top = Math.max(top, b.top); bottom = Math.min(bottom, b.bottom); }
-        const t = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); if (r.top < top - 1 || r.bottom > bottom + 1 || r.left < -1 || r.right > innerWidth + 1 || !t || !(t === e || e.contains(t))) bad.push(`${e.getAttribute('data-card-foe-deck-choice')} ${Math.round(r.top)}〜${Math.round(r.bottom)}`); } if (all[0]) all[0].scrollIntoView({ block: 'center' }); return { n: all.length, bad, h: all.map((e) => Math.round(e.getBoundingClientRect().height)) }; });
-      check(`⑦ ${label}: 選び口の行が、どれも切れずに見えて押せる`, rows.n === 5 && !rows.bad.length, JSON.stringify(rows));
+      const pickRows = () => page.evaluate(async () => { const bad = []; const all = [...document.querySelectorAll('[data-card-foe-deck-choice]')]; for (const e of all) { e.scrollIntoView({ block: 'center' }); await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); const r = e.getBoundingClientRect(); let top = 0, bottom = innerHeight; for (let p = e.parentElement; p && p !== document.body; p = p.parentElement) if (/auto|scroll|hidden|clip/.test(getComputedStyle(p).overflowY)) { const b = p.getBoundingClientRect(); top = Math.max(top, b.top); bottom = Math.min(bottom, b.bottom); }
+        const t = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); if (r.top < top - 1 || r.bottom > bottom + 1 || r.left < -1 || r.right > innerWidth + 1 || !t || !(t === e || e.contains(t))) bad.push(`${e.getAttribute('data-card-foe-deck-choice')} ${Math.round(r.top)}〜${Math.round(r.bottom)}`); } if (all[0]) all[0].scrollIntoView({ block: 'center' }); return { n: all.length, bad, h: [document.querySelector('[data-card-foe-deck-picker-open]'), ...all].map((e) => Math.round(e.getBoundingClientRect().height)), refresh: document.documentElement.hasAttribute('data-mh-refresh') }; });
+      // 小さい画面(縦320×568・横568×320)でも同じ。全画面の一新の見た目では、選び口と行の高さが44px以上
+      for (const size of [mode.view, mode.id === 'tate' ? { width: 320, height: 568 } : { width: 568, height: 320 }]) {
+        await page.setViewportSize(size); await page.waitForTimeout(400); const rows = await pickRows();
+        if (SHOT) await snap(`0-picker-${size.width}`);
+        check(`⑦ ${label} ${size.width}×${size.height}: 選び口の行が、どれも切れずに見えて押せる${rows.refresh ? '・44px以上' : ''}`, rows.n === 5 && !rows.bad.length && (!rows.refresh || rows.h.every((h) => h >= 44)), JSON.stringify(rows));
+      }
+      await page.setViewportSize(mode.view); await page.waitForTimeout(400);
       await snap('0-picker');
       await page.locator('[data-card-foe-deck-choice="h:oshi-1700000000000"]').scrollIntoViewIfNeeded();
       await page.waitForTimeout(400);

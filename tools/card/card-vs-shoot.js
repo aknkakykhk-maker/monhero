@@ -2,6 +2,7 @@
 //
 //   node tools/card/card-vs-shoot.js <出力フォルダ> [--off(今の本番の見た目)] [--only mua,kyuko,long,pvp,raid,tutorial,faces(助手8人の顔に3体がかからないか)] [--sizes tate,s320,yoko,s568] [--x2]
 //   node tools/card/card-vs-shoot.js <出力フォルダ> --movie [--sizes tate]   2.6秒の動きを、コマを時刻つきで集めて mp4 に(音なし)
+//   node tools/card/card-vs-shoot.js <出力フォルダ> --weight [--sizes tate,yoko]  今の本番の見た目と交互に5回ずつ開き直し、VS の2.6秒の重さを中央値で比べる
 //   node tools/card/card-vs-shoot.js <出力フォルダ> --names                  全モンスターの「名前と立ち絵」の組を書き出し、名前の違う絵が無いかを見る
 //
 // 写真のときは、画面から出た字・札どうしの重なり・10px より小さい字も書き出す。
@@ -28,11 +29,11 @@ const kindsOf = (v) => v.split(',').flatMap((k) => (k === 'faces' ? WHOS.map((w)
   const server = http.createServer((q, r) => { const f = path.join(ROOT, decodeURIComponent(q.url.split('?')[0])); if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); r.end(); return; } r.writeHead(200, { 'Content-Type': MIME[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(r); });
   await new Promise((r) => server.listen(0, r));
   const browser = await require('playwright').chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
-  const open = async (size) => {
-    const [width, height] = SIZES[size]; const page = await (await browser.newContext({ viewport: { width, height }, deviceScaleFactor: argv.includes('--x2') || MOVIE ? 2 : 1 })).newPage();
+  const open = async (size, off = OFF) => {
+    const [width, height] = SIZES[size]; const page = await (await browser.newContext({ viewport: { width, height }, deviceScaleFactor: argv.includes('--x2') || MOVIE || argv.includes('--weight') ? 2 : 1 })).newPage();
     page.on('pageerror', (e) => { console.log(`NG: ${size} エラー ${e.message}`); process.exitCode = 1; });
     await page.route(/supabase\.co/, (r) => r.fulfill({ status: 200, contentType: 'application/json', body: '[]' }));
-    if (!OFF) await page.addInitScript(() => localStorage.setItem('mh_home_refresh_preview_proto', '1'));
+    if (!off) await page.addInitScript(() => localStorage.setItem('mh_home_refresh_preview_proto', '1'));
     await page.goto(`http://localhost:${server.address().port}/monster-hero/index.html`, { waitUntil: 'domcontentloaded' });
     await page.waitForFunction(() => typeof CardVsIntro === 'function' && typeof ReactDOM !== 'undefined' && document.body.innerText.includes('TAP TO START'), null, { timeout: 90000 });
     return page;
@@ -57,7 +58,21 @@ const kindsOf = (v) => v.split(',').flatMap((k) => (k === 'faces' ? WHOS.map((w)
       root.querySelectorAll('[data-card-vs-side="foe"] [data-card-vs-mon]').forEach((m, i) => { const im = m.querySelector('img'), b = cardVsBoxOf(im.getAttribute('src')) || [0, 0, 1, 1], r = im.getBoundingClientRect(); const body = { left: r.left + b[0] * r.width, right: r.left + b[2] * r.width, top: r.top + b[1] * r.height, bottom: r.top + b[3] * r.height };
         [['体', body], ['名前', m.querySelector('[data-card-vs-mon-name]').getBoundingClientRect()]].forEach(([n, q]) => { const w = Math.min(F.right, q.right) - Math.max(F.left, q.left), h = Math.min(F.bottom, q.bottom) - Math.max(F.top, q.top); if (w > 1 && h > 1) out.push(`${i + 1}体目の${n}が助手の顔にかかる ${Math.round(w)}×${Math.round(h)}px`); }); }); }
     return out; });
-  if (argv.includes('--names')) {
+  if (argv.includes('--weight')) {
+    const once = async (size, kind, off) => {
+      const page = await open(size, off); const cdp = await page.context().newCDPSession(page); let layers = []; cdp.on('LayerTree.layerTreeDidChange', (e) => { if (e.layers) layers = e.layers; });
+      await mount(page, kind, FOE[kind]); await page.waitForTimeout(3000); await page.evaluate(() => { window.__vsRoot.unmount(); document.getElementById('__vs').remove(); }); await page.waitForTimeout(700); // 1回目で絵を読み終えておく
+      await cdp.send('Performance.enable'); const m = async () => Object.fromEntries((await cdp.send('Performance.getMetrics')).metrics.map((x) => [x.name, x.value]));
+      await cdp.send('HeapProfiler.collectGarbage'); const a = await m();
+      await page.evaluate(() => { window.__fr = []; let last = performance.now(); const t0 = last; const f = (t) => { window.__fr.push(t - last); last = t; if (t - t0 < 2600) requestAnimationFrame(f); }; requestAnimationFrame(f); }); await mount(page, kind, FOE[kind]); await cdp.send('LayerTree.enable'); await page.waitForTimeout(2300);
+      const img = await page.evaluate(() => { const seen = new Map(); document.querySelectorAll('[data-card-vs] img,[data-card-vs] canvas').forEach((i) => seen.set(i.currentSrc || i, (i.naturalWidth || i.width) * (i.naturalHeight || i.height) * 4)); return [...seen.values()].reduce((x, y) => x + y, 0) / 1048576; });
+      const b = await m(); const fr = await page.evaluate(() => window.__fr.slice(1)); await cdp.send('HeapProfiler.collectGarbage'); const c = await m(); await page.context().close();
+      return { 'CPU ms(2.3秒の合計)': (b.TaskDuration - a.TaskDuration) * 1000, 'JS ms': (b.ScriptDuration - a.ScriptDuration) * 1000, '並べる・決まり引き ms': (b.LayoutDuration - a.LayoutDuration + b.RecalcStyleDuration - a.RecalcStyleDuration) * 1000, 'JS の増え MB': (c.JSHeapUsedSize - a.JSHeapUsedSize) / 1048576, '絵 MB': img, '層': layers.length, '33msを超えたコマ': fr.filter((x) => x > 33.4).length };
+    };
+    const med = (v) => v.slice().sort((x, y) => x - y)[v.length >> 1];
+    for (const size of opt('--sizes', 'tate,yoko').split(',')) { const all = { off: [], on: [] }; for (let i = 0; i < 5; i++) for (const k of (i % 2 ? ['on', 'off'] : ['off', 'on'])) all[k].push(await once(size, 'mua', k === 'off'));
+      for (const n of Object.keys(all.on[0])) { const [p, q] = ['off', 'on'].map((k) => all[k].map((r) => r[n])); console.log(`${size} ${n}: 本番 ${med(p).toFixed(1)}(${Math.min(...p).toFixed(1)}〜${Math.max(...p).toFixed(1)}) → 新しい ${med(q).toFixed(1)}(${Math.min(...q).toFixed(1)}〜${Math.max(...q).toFixed(1)})`); } }
+  } else if (argv.includes('--names')) {
     const page = await open('tate'); const rows = await page.evaluate(() => Object.entries(CARD_BATTLE_DATA.monsters).map(([no, m]) => ({ no, name: m.name, species: m.species, main: m.main || null, base: !m.main ? (ALL_PLAYER_MONSTERS[CARD_SPECIES_ART[m.species]] || {}).name || null : null, art: String(cardMonArt(m) || '').split('?')[0] })));
     fs.writeFileSync(path.join(OUT, 'names.json'), JSON.stringify(rows, null, 1)); const by = {}; rows.forEach((r) => { (by[r.art] = by[r.art] || new Set()).add(r.name); });
     Object.entries(by).forEach(([a, s]) => console.log(`${a.split('/').pop() || '立ち絵なし(カードの絵)'} … ${[...s].join('・')}`)); console.log(`${rows.length}枚`);

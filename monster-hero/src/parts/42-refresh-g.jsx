@@ -409,6 +409,12 @@ ${RF_H} [data-card-deck-edit] [data-card-deck-pick].ring-2 [data-card-deck-in]{c
 ${RF_H} [data-card-deck-edit] [data-card-deck-pick].ring-2 [data-card-deck-in]>span{color:#fff}
 ${RF_H} [data-card-deck-edit] [data-card-deck-pick].ring-2>[data-card-deck-tile]{border-radius:6px;box-shadow:0 0 0 2.5px #ffd257}
 ${RF_H} [data-card-deck-info]{position:relative;width:22px;height:22px;border-color:#e0ad45}${RF_H} [data-card-deck-info]::after{content:"";position:absolute;inset:-6px -4px}
+/* 相手えらびの「デッキ」の選び口: 1行44px以上。背の低い画面や、昔のデッキが増えた時は、一覧の中だけを送る */
+${RG} :is([data-card-foe-deck-picker-open],[data-card-foe-deck-choice]){min-height:44px;font-size:13px}
+${RG} [data-card-foe-deck-picker-list]{max-height:300px;overflow-y:auto;scrollbar-width:thin}
+@media(orientation:portrait) and (max-height:700px){${RG} [data-card-foe-deck-picker-list]{max-height:206px}}
+${rfLand('R [data-card-foe-deck-picker-list]{max-height:264px}')}
+${rgTiny('R [data-card-foe-deck-picker-list]{max-height:164px}')}
 /* ==== 対戦前の「VS」: 部屋の卓をはさんで、向こうに相手・手前に自分。名前の石は外の端、3体は真ん中の円盤石へ向けて寄せる ==== */
 .rg-vs{position:relative;isolation:isolate;display:flex;min-height:0;flex:1;flex-direction:column;overflow:hidden;cursor:pointer;user-select:none;color:#fff;background:#143a2d}
 .rg-vs-half{position:relative;display:flex;min-width:0;min-height:0;flex:1 1 0;flex-direction:column;container-type:size;--sub:.6;--big:min(44cqw,46cqh,230px)}
