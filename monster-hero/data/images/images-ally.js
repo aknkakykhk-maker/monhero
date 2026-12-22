@@ -1766,6 +1766,42 @@ const ART_BODY_CENTERS = {
 };
 // </art-body-centers>
 
+// <art-body-axis>
+// 立ち絵の「体の真ん中」の横の位置(絵の幅に対する割合)。1枚1行。2026-12-22 社長「ライガーが尻尾をみてセンターライン決めてる」
+// 尻尾・片側の提灯や武器を数えず、顔・胴・足の軸を目で決めた値(上の ART_BODY_CENTERS は太い尻尾に引っぱられるので、位置合わせには使わない)。
+// ここに無い絵は 0.5(絵の真ん中がそのまま体の真ん中)。使う所: 15-dye-and-art.jsx の monsterArtPlacementOf
+// 絵を足した・差し替えたら node tools/image/art-body-axis-check.js --sheet <png> で目盛りつきの一覧を見て決める
+const ART_BODY_AXIS = Object.freeze({
+  "monsters/tiger.PNG": 0.49,      // ライガー(胸と前足)
+  "monsters/ghost.png": 0.47,      // ゴースト(帽子と胴)
+  "monsters/spooky.png": 0.45,     // スプーキー(顔と胴。右の枝の尻尾は数えない)
+  "monsters/kyubi.png": 0.53,      // キュービ(顔と胴。左の提灯は数えない)
+  "monsters/orihime.png": 0.565,   // オリヒメ(顔と胴。左の飾りは数えない)
+  "monsters/dreamy.png": 0.455,    // ドリーミィ(顔と足)
+  "monsters/kuromy.png": 0.55,     // クロミー(下の子の顔と胴)
+  "monsters/mel-whip.png": 0.53,   // メルホイップ(顔とケーキ)
+  "monsters/undine.PNG": 0.47,     // ウンディーネ(顔と胴)
+  "monsters/yaobikuni.PNG": 0.47,  // ヤオビクニ(顔と胴)
+  "monsters/iblis.png": 0.48,      // イブリース(顔と胴)
+  "monsters/dino.png": 0.35,       // ディノ
+  "monsters/durahan.png": 0.435,   // デュラハン
+  "monsters/zilla.png": 0.42,      // グジラ
+  "monsters/joker.png": 0.52,      // ジョーカー
+  "monsters/mew.png": 0.425,       // ニャー
+  "monsters/centaur.png": 0.545,   // ケンタウロス
+  "monsters/c010.png": 0.365,      // ハムライガー
+  "monsters/c014.png": 0.35,       // アンキロックス
+  "monsters/c034.png": 0.36,       // カッチュウサウル
+  "monsters/c039.png": 0.38,       // ママニャー
+  "monsters/c043.png": 0.4,        // ベスビオス
+  "monsters/c044.png": 0.4,        // ギンギライガー(斜め向き。顔と胴のあいだ)
+  "monsters/c051.png": 0.38,       // バロン
+  "monsters/c063.png": 0.52,       // アーマードラゴン
+  "monsters/c064.png": 0.46,       // ケルマディクス
+  "monsters/c065.png": 0.475,      // ギガロン
+});
+// </art-body-axis>
+
 // <monster-battle-art>
 // 戦いの盤面(画面で 85px 以下)で使うモンスターの絵。tools/image/make-monster-thumbs.js が作る(手で書かない)
 const MONSTER_BATTLE_ART = {
