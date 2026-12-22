@@ -172,7 +172,7 @@ function MsxBand({ s, v, ev, use = 0, stAdd = 0, hpFrom = null, stFrom = null, g
           <div className="tr"><i style={{ width: `${s.stress}%`, ...(grow(stFrom, s.stress) || {}) }}/>{stAdd ? <u className="add" style={{ left: `${s.stress}%`, width: `${Math.min(100 - s.stress, stAdd)}%` }}/> : null}</div>
           {stAdd ? <em className="pl">+{stAdd}</em> : stGain && gainTag ? <em className={stGain < 0 ? 'hl' : 'pl'}>{stGain > 0 ? `+${stGain}` : stGain}</em> : null}<b>{s.stress}<small>/100</small></b></div>
       </div>
-      <div className="v-b3" data-msx-band-loy>{typeof MsxAidMini === 'function' ? <MsxAidMini s={s}/> : null}<span data-ki="loyal">{msxIk('loyal', '🤝')} 忠誠 <b>{loy}</b><small>/100</small>{dTag(M.dl, M.tl)}</span><span data-ki="pop">{msxIk('pop', '⭐')} 人気 <b>{pop}</b>{dTag(M.dp, M.tp)}</span><span>方針 <b>{MSX_POLICY_SCALE[Math.max(-3, Math.min(3, s.pol || 0)) + 3]}</b></span>
+      <div className="v-b3" data-msx-band-loy>{typeof MsxAidMini === 'function' ? <MsxAidMini s={s}/> : null}<span data-ki="loyal">{msxIk('loyal')} 忠誠 <b>{loy}</b><small>/100</small>{dTag(M.dl, M.tl)}</span><span data-ki="pop">{msxIk('pop')} 人気 <b>{pop}</b>{dTag(M.dp, M.tp)}</span><span>方針 <b>{MSX_POLICY_SCALE[Math.max(-3, Math.min(3, s.pol || 0)) + 3]}</b></span>
         {(() => { const l = msxLwNow(s); if (!l.length) return null; const x = l[l.length - 1]; return <span className="v-lw" data-msx-band-lw title={l.map((y) => `${msxLwWhy(y.w, true)}: ${msxLwAmt(y)}`).join(' / ')}><small>{(Number(x.t) || 0) < (Number(s.turn) || 0) && (x.w === 'turnHp' || x.w === 'turnLow') ? '前のターン ' : ''}{msxLwWhy(x.w)}で </small>{msxLwAmt(x)}{l.length > 1 ? <small>{` ほか${l.length - 1}`}</small> : null}</span>; })()}</div>
       {stOpen ? <MsxStatSheet s={s} ev={ev} onClose={() => setStOpen(false)}/> : null}
     </div>
@@ -296,7 +296,7 @@ function MsxStatSheet({ s, ev, onClose }) {
         <h3>いまの能力</h3>
         <div className="msx-stsh-pow">総合力 <b>{msxFmt(ev.power)}</b><i className={`${msxRankCls(ev.rank)} big`}>{ev.rank}</i></div>
         <MsxStRow who={s} stats={s.stats}/>
-        {msxPolOn() ? <div className="msx-stsh-mind" data-msx-stat-mind><span>{msxIc('loyal', '🤝')} 忠誠 <b>{Math.round(msxLoyalOf(s))}</b></span><span>{msxIc('pop', '⭐')} 人気 <b>{Math.round(Number(s.pop) || 0)}</b></span><span>方針 <b>{MSX_POLICY_SCALE[Math.max(-3, Math.min(3, s.pol || 0)) + 3]}</b></span></div> : null}
+        {msxPolOn() ? <div className="msx-stsh-mind" data-msx-stat-mind><span data-ki="loyal">{msxIk('loyal')} 忠誠 <b>{Math.round(msxLoyalOf(s))}</b></span><span data-ki="pop">{msxIk('pop')} 人気 <b>{Math.round(Number(s.pop) || 0)}</b></span><span>方針 <b>{MSX_POLICY_SCALE[Math.max(-3, Math.min(3, s.pol || 0)) + 3]}</b></span></div> : null}
           <button type="button" className="msx-dt-close" data-msx-stat-close onClick={onClose}>閉じる</button>
       </div>
     </div>
@@ -403,6 +403,7 @@ function MonheroSuccessScreen({ onClose, callNameOf, bondLvOf, debug = false, st
   const lookAid = typeof msxAidLookAid === 'function' ? msxAidLookAid(run, debug) : null;
   if (typeof msxAidLookCur !== 'undefined') msxAidLookCur = lookAid;
   useEffect(() => () => { if (typeof msxAidLookCur !== 'undefined') msxAidLookCur = null; }, []);
+  useEffect(() => { if (typeof msxKitWarm === 'function') msxKitWarm(); }, []);
   const [tutTurn, setTutTurn] = useState(null); // メインで説明の窓を1つ見たターン(1ターンに1つまで。保存しない)
   useEffect(() => {
     const on = () => setLayout(msxLayout());
@@ -1120,12 +1121,12 @@ function MsxPlay({ run, setRun, onPause, onQuit, callNameOf, bondLvOf, debug, on
         <div className="v-come"><div className={`v-cmi n${Math.min(8, members.length + (card && card.aid ? 1 : 0))}`}>
           {members.map((i) => { const m = s.team[i]; const dsc = typeof SUC.dscOf === 'function' ? SUC.dscOf(s) : null; const isD = !!(dsc && (dsc.i === i || (dsc.d2 && dsc.d2.i === i))); const tag = s.bond[i] >= tagAt || (dsc && dsc.i === i && dsc.tag); const eff = SUC.memberEffect(m, stat, SUC.loyalOf(s)) + (isD ? dsc.add : 0); return ( // あつの弟子: 上がる量に弟子Lvの分・相棒はタッグ(r1205-018)
             <MsxCmTap key={i} m={m} className={`v-cm${tag ? ' tag' : ''}${isD ? ' msx-dsc' : ''}`} attrs={{ 'data-msx-cm': i }}><MsxPf m={m} bond={s.bond[i]} tagAt={999}/>
-              <div className="tx"><div className="r1"><b>{msxMemberName(m)}</b>{isD && typeof MsxDscBadge === 'function' ? <MsxDscBadge s={s} i={i}/> : null}</div><div className="afl"><small data-ki={tag ? 'tag' : undefined}>{tag ? <>{msxIk('tag', '🤝')}<span className="w"> タッグ</span> +{m.tag}%</> : <><span className="w">上がる量 </span>+{Math.round(eff)}%</>}</small><span className="bd">親密度<i><b style={{ width: `${s.bond[i]}%` }}/></i>{s.bond[i]}</span></div></div></MsxCmTap>); })}
+              <div className="tx"><div className="r1"><b>{msxMemberName(m)}</b>{isD && typeof MsxDscBadge === 'function' ? <MsxDscBadge s={s} i={i}/> : null}</div><div className="afl"><small data-ki={tag ? 'tag' : undefined}>{tag ? <>{msxIk('tag')}<span className="w"> タッグ</span> +{m.tag}%</> : <><span className="w">上がる量 </span>+{Math.round(eff)}%</>}</small><span className="bd">親密度<i><b style={{ width: `${s.bond[i]}%` }}/></i>{s.bond[i]}</span></div></div></MsxCmTap>); })}
           {card && card.aid ? <div className={`v-cm${s.aidBond >= tagAt ? ' tag' : ''}`}><MsxPf aid={s.aid} bond={s.aidBond} tagAt={999}/><div className="tx"><div className="r1"><b>{msxAidName(s.aid)}</b></div><div className="afl"><small>{s.aidBond >= tagAt ? '🤝 タッグ' : '助手'}</small><span className="bd">親密度<i><b style={{ width: `${s.aidBond}%` }}/></i>{s.aidBond}</span></div></div></div> : null}
         </div></div>
         {card && <div className={`v-fx${tags.length ? '' : ' plain'}`}>
           {/* 計算の途中(基本▶編成▶タッグ)は見せず、「上がる量が何倍か」と内訳を1行で(2026-11-20 r1119-033 育-22・育-105) */}
-          <div className="t">{tags.length ? <span className="big" data-ki="tag">{msxIk('tag', '🤝')} 友情タッグ ×{tags.length}</span> : <span>タッグなし</span>}<span data-msx-train-mult>上がる量 <b className="mx">×{card.mult}</b></span></div>
+          <div className="t">{tags.length ? <span className="big" data-ki="tag">{msxIk('tag')} 友情タッグ ×{tags.length}</span> : <span>タッグなし</span>}<span data-msx-train-mult>上がる量 <b className="mx">×{card.mult}</b></span></div>
           {/* Lv は下の丸に出ているので、ここは次の Lv までだけ(観点8) */}
           {trainLv ? <div className="v-lvx"><b>{trainLv >= 5 ? 'トレーニングLv が 1番上' : card.next ? `あと${card.next}回で Lv.${trainLv + 1}` : ''}</b><i><u style={{ width: `${card.next ? Math.max(0, 100 - card.next * 20) : 100}%` }}/></i></div> : null}
         </div>}
@@ -1137,7 +1138,7 @@ function MsxPlay({ run, setRun, onPause, onQuit, callNameOf, bondLvOf, debug, on
         {MSX_STATS.map((k) => { const c = msxCardOf(v, k); const lv = lvOf(c); return (
           <button type="button" key={k} className={`v-tr${c && c.tags.length ? ' tag' : ''}${k === stat ? ' sel' : ''}`} onClick={() => setSel(k)}>
             {k === stat && c ? <span className="fb" data-msx-train-fail>失敗率 {Math.round((axGo && pv && Number.isFinite(pv.fail) ? pv.fail : c.fail) * 100)}%</span> : null}
-            <div className="o" data-tm={k}>{typeof msxKit === 'function' && msxKit() ? null : typeof msxPolOn === 'function' && msxPolOn() ? <MsxPolMark set="train" k={k}/> : MSX_STAT_ICON[k]}{lv ? <i className="lv">Lv.{lv}</i> : null}{c && c.tags.length ? <i className="tgm" data-msx-train-tagmark title="友情タッグが起きる" data-ki="tag">{msxIk('tag', '🤝')}</i> : null}</div><b className="nm">{MSX_STAT_NAME[k]}</b><small className="tn one">{typeof msxPolOn === 'function' && msxPolOn() ? msxPolBreak(msxTrainName(k, lv)) : msxTrainName(k, lv)}</small></button>); })}
+            <div className="o" data-tm={k}>{typeof msxKit === 'function' && msxKit() ? null : typeof msxPolOn === 'function' && msxPolOn() ? <MsxPolMark set="train" k={k}/> : MSX_STAT_ICON[k]}{lv ? <i className="lv">Lv.{lv}</i> : null}{c && c.tags.length ? <i className="tgm" data-msx-train-tagmark title="友情タッグが起きる" data-ki="tag">{msxIk('tag')}</i> : null}</div><b className="nm">{MSX_STAT_NAME[k]}</b><small className="tn one">{typeof msxPolOn === 'function' && msxPolOn() ? msxPolBreak(msxTrainName(k, lv)) : msxTrainName(k, lv)}</small></button>); })}
       </div>
       {typeof MsxArrBar === 'function' && typeof msxArrOn === 'function' && msxArrOn(s) ? <MsxArrBar SUC={SUC} s={s} pick={arrUse} onOpen={() => setArrOpen(true)} onClear={() => setArrPick(null)}/> : null}
       {/* 下の「上がる能力・失敗率・体力」の行はやめた(2026-11-20 社長: 能力の欄の +・丸の上の失敗率・上の帯の体力に同じ物が出ている)。空いた分は場面が伸びて埋める */}
@@ -1248,7 +1249,7 @@ function MsxPlay({ run, setRun, onPause, onQuit, callNameOf, bondLvOf, debug, on
         <div className="v-act" style={{ gridTemplateColumns: '1fr 2fr 1fr' }}>
           {/* 体力が1/4未満(助手が「あぶないかも」と言う境目・script-engine の turn.start.worn)は、休むを光らせ、トレーニングの光を止めて注意を出す(育-180) */}
           <button type="button" className={`v-p${worn ? ' rest-hot' : ''}`} onClick={() => { setCareSel('rest'); setSub('care'); }} data-msx-rest-hot={worn ? 1 : undefined}><div className="e" data-ki="rest">{msxIk('rest', '🛌')}</div>休む<small>{worn ? 'おすすめ' : '体力を回復'}</small></button>
-          <button type="button" className={`v-p main${worn ? ' worn' : ''}`} onClick={() => setSub('train')}><span className="mt" data-ki="train">{msxIk('train', '💪')} トレーニング</span><small data-ki={!worn && anyTag ? 'tag' : undefined}>{worn ? '⚠ 体力が少ない・失敗しやすい' : anyTag ? <>{msxIk('tag', '🤝')} 友情タッグのチャンスあり</> : '6つのトレーニングから選ぶ'}</small></button>
+          <button type="button" className={`v-p main${worn ? ' worn' : ''}`} onClick={() => setSub('train')}><span className="mt" data-ki="train">{msxIk('train')} トレーニング</span><small data-ki={!worn && anyTag ? 'tag' : undefined}>{worn ? '⚠ 体力が少ない・失敗しやすい' : anyTag ? <>{msxIk('tag')} 友情タッグのチャンスあり</> : '6つのトレーニングから選ぶ'}</small></button>
           <button type="button" className="v-p" onClick={() => setSub('stats')}><div className="e" data-ki="stats">{msxIk('stats', '📊')}</div>能力{s.pts ? <small className="pt" data-msx-pts>能力P <b>{s.pts}</b></small> : <small>技・型・編成</small>}</button>
         </div>
         <div className="v-act" style={{ gridTemplateColumns: 'repeat(4,1fr)' }}>
@@ -1327,7 +1328,7 @@ const MSX_ITEM_IMG = Object.freeze({ elixir0: 'images/success/items/elixir-red.p
 // x … { e, img }。size … 絵の大きさ(px)。既定は字の1.45倍(絵の周りの余白の分だけ絵文字より大きく)
 const msxItemIco = (x, size = '1.45em') => (x && x.img
   ? <img src={x.img} alt="" draggable={false} data-msx-item-img style={{ width: size, height: size, objectFit: 'contain', verticalAlign: 'middle', display: 'inline-block' }}/>
-  : ((x && x.e) || '🎁'));
+  : (typeof msxKe === 'function' ? msxKe : String)((x && x.e) || '🎁'));
 const msxItemView = (k) => {
   const base = MSX_ITEM_BY_ID[k]; const core = msxSuc && msxSuc.SUC.ITEMS ? msxSuc.SUC.ITEMS[k] : null; const ex = MSX_EXTRA_ITEM[k];
   return { id: k, name: (base && base.name) || (core && core.name) || k, desc: typeof msxItemFx === 'function' && msxItemFx(k) ? (base && typeof msxItemDesc === 'function' ? msxItemDesc(k) : msxItemFx(k)) : (base && base.desc) || (ex && ex.desc) || '', /* 効き目だけ(2026-11-14 社長) */ e: (base && base.e) || (ex && ex.e) || '🎁', img: MSX_ITEM_IMG[k] || null, during: core ? core.use === 'during' : !!(base && base.when === 'both') };

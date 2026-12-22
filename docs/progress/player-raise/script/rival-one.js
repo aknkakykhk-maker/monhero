@@ -31,5 +31,16 @@ const MONSUC_SCRIPT_RIVAL_ONE = Object.freeze([
   { id:'ev.rv1.even.mua1b', who:'mua', e:'happy', bond:[1,2], t:'見てください、いっしょに走っています！ 次で決着ですね' },
   { id:'ev.rv1.even.atsu1', who:'atsu', e:'happy', t:'{rival}とは五分か。こういうのが一番おもしろいんだよな笑' },
   { id:'ev.rv1.even.kiki1', who:'kiki', e:'happy', t:'{rival}とは互角でつ。次の一撃で決まりまつね ( ˘ω˘)9グッ!' },
+  // ももすけ・ドラ(下書き・2026-12-22)
+  { id:'ev.rv1.first.momosuke1', who:'momosuke', e:'surprise', t:'え、{rival}がめっちゃ見てくる w これ、ライバルってやつじゃん！！' },
+  { id:'ev.rv1.none.momosuke1', who:'momosuke', e:'normal', t:'{rival}とまだ当たってないね。早く{mon}のこと、見せつけてやりたい w' },
+  { id:'ev.rv1.up.momosuke1', who:'momosuke', e:'excited', t:'{rival}、また来た w {mon}の追っかけになってるじゃん♡' },
+  { id:'ev.rv1.down.momosuke1', who:'momosuke', e:'troubled', t:'{rival}に負けっぱなしは、ももがイヤ！！ 次は{mon}が主役だからね' },
+  { id:'ev.rv1.even.momosuke1', who:'momosuke', e:'happy', t:'{rival}と五分じゃん！！ 次で決めたら、いちばん目立てるよ♡' },
+  { id:'ev.rv1.first.dra1', who:'dra', e:'normal', t:'あれが{rival}か。……いい目をしてるな。{mon}、覚えられたぞ' },
+  { id:'ev.rv1.none.dra1', who:'dra', e:'normal', t:'{rival}とは、まだ一度もやってないな。あわてるな、その日は来る' },
+  { id:'ev.rv1.up.dra1', who:'dra', e:'happy', t:'{rival}に勝ち越してるな。向こうも研究してくるぞ。気は抜くなよ' },
+  { id:'ev.rv1.down.dra1', who:'dra', e:'troubled', t:'{rival}には借りがあるな。負けた試合は全部覚えてる。おでと返しにいこう' },
+  { id:'ev.rv1.even.dra1', who:'dra', e:'happy', t:'{rival}と五分か。こういう相手がいると伸びるんだよな。おでにもいたよ' },
 ]);
 if (typeof module !== 'undefined') module.exports = { MONSUC_SCRIPT_RIVAL_ONE };

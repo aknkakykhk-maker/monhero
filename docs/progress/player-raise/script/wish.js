@@ -34,5 +34,20 @@ const MONSUC_SCRIPT_WISH = Object.freeze([
   { id:'ev.wish.miss.mua1b', who:'mua', e:'happy', bond:[1,2], t:'いいえ、大丈夫です！ いっしょに考えてくれただけで、うれしいです♪' },
   { id:'ev.wish.miss.atsu1', who:'atsu', e:'happy', t:'気にすんなって。そういう時もある。また頼むわ笑' },
   { id:'ev.wish.miss.kiki1', who:'kiki', e:'happy', t:'だいじょうぶでつ。気にかけてくれたこと、ちゃんと見ていました' },
+  // ももすけ・ドラ(下書き・2026-12-22)
+  { id:'ev.wish.ask.train.momosuke1', who:'momosuke', e:'wink', t:'お願いあるんだけど♡ {mon}の{stat}、続けて鍛えてみてよ。絶対もっと映えるって！！' },
+  { id:'ev.wish.ask.shugyo.momosuke1', who:'momosuke', e:'excited', t:'修行行こ！！ {mon}の新しい技、ももがいちばんに見たい♡' },
+  { id:'ev.wish.ask.cup.momosuke1', who:'momosuke', e:'excited', t:'大会で1回勝つとこ見せて！！ 最前列、もう空けてあるから w' },
+  { id:'ev.wish.a.momosuke1', who:'momosuke', e:'happy', c:'a', t:'やった！！ さすが{name}、話がはやい♡' },
+  { id:'ev.wish.b.momosuke1', who:'momosuke', e:'normal', c:'b', t:'そっか、おっけー w また今度おねだりするね♡' },
+  { id:'ev.wish.done.momosuke1', who:'momosuke', e:'excited', t:'ほんとにやってくれたじゃん！！ {mon}も{name}も、今日はもも公認の主役♡' },
+  { id:'ev.wish.miss.momosuke1', who:'momosuke', e:'happy', t:'いいって w がんばってるの、ももはちゃんと見てたし♡' },
+  { id:'ev.wish.ask.train.dra1', who:'dra', e:'normal', t:'頼みがある。{mon}の{stat}を、しばらく続けて鍛えてくれないか。今が効くんだ' },
+  { id:'ev.wish.ask.shugyo.dra1', who:'dra', e:'happy', t:'修行に行ってみないか。技は、体が動くうちに覚えるのがいちばんだ。おでが言うんだから間違いない' },
+  { id:'ev.wish.ask.cup.dra1', who:'dra', e:'excited', t:'大会でひとつ、勝ってこないか。{mon}なら届く。おでが保証する' },
+  { id:'ev.wish.a.dra1', who:'dra', e:'happy', c:'a', t:'ありがとな。じゃあ、ひとつずつ積んでいこう' },
+  { id:'ev.wish.b.dra1', who:'dra', e:'normal', c:'b', t:'わかった。{name}の見立てを信じるよ' },
+  { id:'ev.wish.done.dra1', who:'dra', e:'excited', t:'やりきったな。……いかん、目から汗が。えへへ' },
+  { id:'ev.wish.miss.dra1', who:'dra', e:'happy', t:'気にするな。積んだ分は消えないからな。また頼むよ' },
 ]);
 if (typeof module !== 'undefined') module.exports = { MONSUC_SCRIPT_WISH };

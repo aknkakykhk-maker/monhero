@@ -2,12 +2,12 @@
 // 並びと見せ方は変えず、庭の景色・炎・光・影・印・枠・ボタンの仕上げと、横・背の低い縦で切れる所を直す(根の .msx に pol を付ける)。
 // 炎・火の粉・タッグの光は images/success/fx/(tools/art-sources/battle-fx/received/ の fire-body・light-hit を切り出した小さい版)。
 // 何も保存しない。公開の印 RELEASE_FLAGS.monsucTrainPolish(偽)の後ろ。見本を撮るときだけ window.__MSX_POL = true
-const msxPolOn = () => (typeof msxKit === 'function' && msxKit() !== '') || (typeof RELEASE_FLAGS !== 'undefined' && RELEASE_FLAGS.monsucTrainPolish === true) || (typeof window !== 'undefined' && window.__MSX_POL === true);
+const msxPolOn = () => (typeof msxKit === 'function' && msxKit() !== '') || (typeof RELEASE_FLAGS !== 'undefined' && (RELEASE_FLAGS.monsucTrainPolish === true || RELEASE_FLAGS.monsucBeta4 === true)) || (typeof window !== 'undefined' && window.__MSX_POL === true);
 // トレーニングの名前を折ってよい所(道具と動作の境目)。狭い列で隣の名前に重ならないように
 const msxPolBreak = (t) => { const m = /^(.{2,}?)(ダッシュ|パズル|的当て|受け止め|かけ登り|ときあかし|くだき|よけ|割り)$/.exec(t || ''); return m ? `${m[1]}\u200b${m[2]}` : t; };
 // 庭の景色: 同じ構図のまま細かく描きこんだ版(tools/success/scene-paint.js・自分たちの道具で描いた絵)。会場・修行の景色は今までどおり
 const MSX_POL_SCENES = Object.freeze({ imageDir: 'images/success/scenes-hd' });
-const msxGardenOn = () => (typeof RELEASE_FLAGS !== 'undefined' && RELEASE_FLAGS.monsucGardenHd === true) || (typeof window !== 'undefined' && window.__MSX_GARDEN === true);
+const msxGardenOn = () => (typeof RELEASE_FLAGS !== 'undefined' && (RELEASE_FLAGS.monsucGardenHd === true || RELEASE_FLAGS.monsucBeta4 === true)) || (typeof window !== 'undefined' && window.__MSX_GARDEN === true);
 const msxPolBg = (src) => { const m = /scenes\/(home-(?:spring|summer|autumn|winter)-(?:day|evening|night))\.png/.exec(src || ''); const kb = m && typeof msxKitBg === 'function' ? msxKitBg(m[1]) : null; if (kb) return kb; return m && msxGardenOn() ? `${MSX_POL_SCENES.imageDir}/${m[1]}.webp` : src; };
 // 図形で描いた印。能力6つ(stat)とトレーニング6つ(train)。線は太く、左上からの光・右下の陰の2段塗り
 const MSX_POL_INK = '#26162e';
@@ -56,7 +56,8 @@ const MsxPolMark = ({ set = 'stat', k }) => (typeof msxKitIcon === 'function' &&
 // 印を出す。見本の切り替えが切なら、いままでの絵文字のまま
 const msxIc = (k, emoji, set = 'act') => (msxPolOn() ? <MsxPolMark set={set} k={k}/> : emoji);
 // 描き出した素材のときは、印は親の部品の飾り(data-ki)で描く。部品を増やさない
-const msxIk = (k, emoji, set = 'act') => (typeof msxKit === 'function' && msxKit() && MSX_KIT_ICONS.includes(k) ? null : msxIc(k, emoji, set));
+const MSX_IK_EMO = Object.freeze({ train: '💪', tag: '🤝', pop: '⭐', loyal: '🤝' });
+const msxIk = (k, emoji = MSX_IK_EMO[k], set = 'act') => (typeof msxKit === 'function' && msxKit() && MSX_KIT_ICONS.includes(k) ? null : msxIc(k, emoji, set));
 const msxNoEmoji = (t) => (msxPolOn() ? String(t).replace(/^[^\u3040-\u30ff\u4e00-\u9fff]+/, '') : t);
 const MSX_POL_CSS = `
 /* --- 炎: 描いた炎と火の粉(受け取り済みの素材の切り出し)。ふちが光るだけの影は外す --- */

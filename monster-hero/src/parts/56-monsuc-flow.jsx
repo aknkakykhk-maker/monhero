@@ -3,7 +3,7 @@
 // ・ふつうの月の月替わりは、画面を1枚はさまず、メイン画面の上に月の札を重ねる(季節の変わり目・大会のあと・期の終わりの前は、いままでどおり1枚で見せる)
 // ・「記録」には動いた数まで残す。保存の形は変えない(run.log の文が詳しくなるだけ)
 // 公開の印 RELEASE_FLAGS.monsucTurnFlow(偽)の後ろ。見本を撮るときだけ window.__MSX_FLOW = true
-const msxFlowOn = () => (typeof RELEASE_FLAGS !== 'undefined' && RELEASE_FLAGS.monsucTurnFlow === true) || (typeof window !== 'undefined' && window.__MSX_FLOW === true);
+const msxFlowOn = () => (typeof RELEASE_FLAGS !== 'undefined' && (RELEASE_FLAGS.monsucTurnFlow === true || RELEASE_FLAGS.monsucBeta4 === true)) || (typeof window !== 'undefined' && window.__MSX_FLOW === true);
 // 背の低い縦画面(320×568など)で1枚にまとめると、結果の絵がつぶれる。そこだけは、いままでどおり2枚に分ける
 const msxFlowRoom = () => typeof window === 'undefined' || window.innerWidth > window.innerHeight || window.innerHeight >= 640;
 const MSX_FLOW_MS = Object.freeze({ month: 1500 });

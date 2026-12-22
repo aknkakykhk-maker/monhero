@@ -3,8 +3,8 @@
 // 'a' = 並びは今と同じ / 'b' = 庭を画面の上半分いっぱいに広げ、情報を上に重ねる / 'c' = 庭を上いっぱい・情報はその下
 // b と c は、助手の吹き出しを庭の下のふちに重ねる。行動のボタンの場所と順番はどれも同じ
 // 公開の印 RELEASE_FLAGS.monsucKit(偽)の後ろ。見本を撮るときだけ window.__MSX_KIT = 'a' | 'b'。何も保存しない
-const msxKit = () => (typeof RELEASE_FLAGS !== 'undefined' && RELEASE_FLAGS.monsucKit) || (typeof window !== 'undefined' && window.__MSX_KIT) || '';
-const MSX_KIT_ART = Object.freeze({ imageDir: 'images/success/scenes-3d', done: ['home-spring-day', 'home-spring-night'] });
+const msxKit = () => (typeof RELEASE_FLAGS !== 'undefined' && (RELEASE_FLAGS.monsucKit || (RELEASE_FLAGS.monsucBeta4 === true ? 'b' : ''))) || (typeof window !== 'undefined' && window.__MSX_KIT) || '';
+const MSX_KIT_ART = Object.freeze({ imageDir: 'images/success/scenes-3d', done: ['home-spring-day', 'home-spring-evening', 'home-spring-night', 'home-summer-day', 'home-summer-evening', 'home-summer-night', 'home-autumn-day', 'home-autumn-evening', 'home-autumn-night', 'home-winter-day', 'home-winter-evening', 'home-winter-night'] });
 const msxKitBg = (name) => (msxKit() && MSX_KIT_ART.done.includes(name) ? `${MSX_KIT_ART.imageDir}/${name}.webp` : null);
 // 印の並び(images/success/kit/icons.webp・横6つ)。tools/ui/render-kit/icons.py の SET と同じ順
 const MSX_KIT_ICONS = ['rest', 'train', 'stats', 'clinic', 'play', 'shugyo', 'cup', 'bag', 'look', 'log', 'menu', 'pause', 'life', 'stress', 'loyal', 'pop', 'pow', 'wise', 'hit', 'eva', 'tough', 'apt', 'tag', 'peak', 'spring'];
@@ -13,17 +13,20 @@ const msxKitIcon = (k) => { const i = msxKit() ? MSX_KIT_ICONS.indexOf(k) : -1; 
 const MSX_FACE_S = Object.freeze({ imageDir: 'images/monster-face-s', ids: ['Mocchi', 'Suezo', 'Golem', 'Tiger', 'Ham', 'Pixie', 'Mia', 'Pandora', 'Monol', 'Oboro', 'Plant', 'Zan', 'Eiki', 'KenshiMocchi', 'Mitarashi', 'Ark', 'Iblis', 'Snegurochka', 'Undine', 'Yaobikuni', 'Yggdrasil', 'MelWhip', 'Melody', 'Kuromy', 'Ghost', 'Spooky', 'Illumine', 'Dreamy', 'Kyubi', 'Orihime', 'Floriel'] });
 const msxFaceS = (species, colors) => (msxKit() && MSX_FACE_S.ids.includes(species) && !(Array.isArray(colors) && colors.some(Boolean)) ? `${MSX_FACE_S.imageDir}/${species}.webp` : '');
 const msxFaceSm = (src) => (msxKit() && typeof mhSmallArt === 'function' ? mhSmallArt(src) : src);
-// 2枚目の印(images/success/kit/icons2.webp・横6つ×3段)。tools/ui/render-kit/icons.py の set=icons2 と同じ順
-const MSX_KIT_ICONS2 = ['ticket', 'coin', 'spark', 'fist', 'bow', 'scope', 'crown', 'leaf', 'moon', 'summer', 'autumn', 'winter', 'mount', 'horn', 'wall', 'ribbon', 'gem', 'flag'];
+// 2枚目の印(images/success/kit/icons2.webp・横6つ×4段)。tools/ui/render-kit/icons.py の set=icons2 と同じ順
+const MSX_KIT_ICONS2 = ['ticket', 'coin', 'spark', 'fist', 'bow', 'scope', 'crown', 'leaf', 'moon', 'summer', 'autumn', 'winter', 'mount', 'horn', 'wall', 'ribbon', 'gem', 'flag', 'note', 'juice', 'dango', 'hour', 'rainbow', 'lock'];
 // 文の中の絵文字を、描いた印に替える(素材のときだけ。ほかは文をそのまま返す)
-const MSX_KIT_EMO = Object.freeze({ '❤️': 'life', '🏋️': 'pow', '📖': 'wise', '🎯': 'hit', '👣': 'eva', '🛡️': 'tough', '👟': 'eva', '🥊': 'fist', '🎫': 'ticket', '💰': 'coin', '✨': 'spark', '🔥': 'peak', '🏆': 'cup', '🤜': 'fist', '👊': 'fist', '🏹': 'bow', '🔭': 'scope', '🤝': 'tag', '⚔': 'shugyo', '🧱': 'wall', '🎺': 'horn', '🌿': 'leaf', '🌑': 'moon', '🌸': 'spring', '🌻': 'summer', '🍁': 'autumn', '⛄': 'winter', '🏟': 'flag', '👑': 'crown', '🎀': 'ribbon', '🗻': 'mount', '🌅': 'crown', '🌊': 'crown', '🦁': 'crown', '🏔': 'crown', '🏮': 'life', '♦️': 'gem', '🔷': 'gem', '💚': 'gem', '🔶': 'gem', '🟣': 'gem', '📊': 'stats', '🛌': 'rest', '🎈': 'play', '🏥': 'clinic' });
+const MSX_KIT_EMO = Object.freeze({ '❤️': 'life', '🏋️': 'pow', '📖': 'wise', '🎯': 'hit', '👣': 'eva', '🛡️': 'tough', '👟': 'eva', '🥊': 'fist', '🎫': 'ticket', '💰': 'coin', '✨': 'spark', '🔥': 'peak', '🏆': 'cup', '🤜': 'fist', '👊': 'fist', '🏹': 'bow', '🔭': 'scope', '🤝': 'tag', '⚔': 'shugyo', '🧱': 'wall', '🎺': 'horn', '🌿': 'leaf', '🌑': 'moon', '🌸': 'spring', '🌻': 'summer', '🍁': 'autumn', '⛄': 'winter', '🏟': 'flag', '👑': 'crown', '🎀': 'ribbon', '🗻': 'mount', '🌅': 'crown', '🌊': 'crown', '🦁': 'crown', '🏔': 'crown', '🏮': 'life', '♦️': 'gem', '🔷': 'gem', '💚': 'gem', '🔶': 'gem', '🟣': 'gem', '📊': 'stats', '🛌': 'rest', '🎈': 'play', '🏥': 'clinic', '⭐': 'pop', '🏅': 'loyal', '🎖️': 'loyal', '🎵': 'note', '🥤': 'juice', '🍡': 'dango', '⏳': 'hour', '🌈': 'rainbow', '🔒': 'lock' });
 const MSX_KIT_EMO_RE = new RegExp(`(${Object.keys(MSX_KIT_EMO).sort((a, b) => b.length - a.length).join('|')})`, 'g');
 const msxKe = (text) => (typeof text !== 'string' || !msxKit() ? text : text.split(MSX_KIT_EMO_RE).map((x, i) => (MSX_KIT_EMO[x] ? <i key={i} className="msx-ke" aria-hidden="true" data-ki={MSX_KIT_EMO[x]}/> : x)));
 // 助手ごとの色。新しい助手も MSX_AIDLOOK に色を足せば染まる
 const msxKitAidVars = () => (typeof MSX_AIDLOOK === 'object' ? Object.keys(MSX_AIDLOOK).map((a) => `.msx.kit[data-msx-aidlook="${a}"]{--lk:${MSX_AIDLOOK[a].main};--lkd:${MSX_AIDLOOK[a].deep}}`).join('') : '');
+// 入った最初の画面で板や印が遅れて出ないよう、モンサクルームを開いた時に先に読んでおく(合わせて約250KB・1回だけ)
+let msxKitWarmed = false;
+const msxKitWarm = () => { if (msxKitWarmed || !msxKit() || typeof Image === 'undefined') return; msxKitWarmed = true; ['icons', 'icons2', 'train', 'hero', 'board', 'boardoff', 'boardtag', 'foot', 'go', 'strip', 'frame', 'gauge', 'talk', 'desk'].forEach((n) => { const i = new Image(); i.src = `images/success/kit/${n}.webp`; }); };
 const MSX_KIT_H = '.msx.kit[data-msx-view="play"]'; // 育成中の画面(入口の画面はトビラくんの受け持ちなので入れない)
 // 親の部品に data-ki="名前" を付けると、その前に印を描く(印のための部品を増やさない)
-const MSX_KIT_KI = `.msx.kit [data-ki]::before{content:'';display:inline-block;flex:none;width:20px;height:20px;margin-right:2px;vertical-align:middle;background:url("images/success/kit/icons.webp") 0 0/600% 500% no-repeat}` + MSX_KIT_ICONS.map((k, i) => `.msx.kit [data-ki="${k}"]::before{background-position:${(i % 6) * 20}% ${Math.floor(i / 6) * 25}%}`).join('') + MSX_KIT_ICONS2.map((k, i) => `.msx.kit [data-ki="${k}"]::before{background-image:url("images/success/kit/icons2.webp");background-size:600% 300%;background-position:${(i % 6) * 20}% ${Math.floor(i / 6) * 50}%}`).join('') + '.msx .msx-ke{font-style:normal;display:inline-block;line-height:1}.msx.kit .msx-ke::before{width:1.35em;height:1.35em;margin:-.2em .06em -.12em 0}';
+const MSX_KIT_KI = `.msx.kit [data-ki]::before{content:'';display:inline-block;flex:none;width:20px;height:20px;margin-right:2px;vertical-align:middle;background:url("images/success/kit/icons.webp") 0 0/600% 500% no-repeat}` + MSX_KIT_ICONS.map((k, i) => `.msx.kit [data-ki="${k}"]::before{background-position:${(i % 6) * 20}% ${Math.floor(i / 6) * 25}%}`).join('') + MSX_KIT_ICONS2.map((k, i) => `.msx.kit [data-ki="${k}"]::before{background-image:url("images/success/kit/icons2.webp");background-size:600% 400%;background-position:${(i % 6) * 20}% ${(Math.floor(i / 6) * 100) / 3}%}`).join('') + '.msx .msx-ke{font-style:normal;display:inline-block;line-height:1}.msx.kit .msx-ke::before{width:1.35em;height:1.35em;margin:-.2em .06em -.12em 0}';
 const MSX_KIT_CSS = MSX_KIT_KI + `
 .msx.kit .msx-mk.k3{background:url("images/success/kit/icons.webp") 0 0/600% auto no-repeat;font-style:normal;overflow:hidden;width:20px;height:20px;margin-right:1px}
 H{background:linear-gradient(180deg,#0000 40%,#0006),#1c120b url("images/success/kit/desk.webp") 50% 100%/cover no-repeat}
@@ -173,7 +176,7 @@ H .v-ft>button.go:is(:disabled,.off){border-image:url("images/success/kit/boardo
 .msx.kit:has([data-msx-kw]) .v-cm.v-cm.msx-dsc{margin-top:8px;overflow:visible}.msx.kit:has([data-msx-kw]) .v-cm .msx-dsc-b{top:-13px;right:2px;background:#1a0f08;border-color:#e9b64c}
 .msx.kit:has([data-msx-kw]) .v-trov .v-cmi:is(.n4,.n5,.n6,.n7,.n8) .v-cm.msx-dsc .msx-dsc-b{font-size:0;padding:2px 4px;gap:0;line-height:8px;top:-7px;right:6px}.msx.kit:has([data-msx-kw]) .v-trov .v-cmi:is(.n4,.n5,.n6,.n7,.n8) .msx-dsc-b i{width:20px}
 .msx.kit:has([data-msx-kw=care]) .v-tr .o{margin-left:auto!important;margin-right:auto!important}
-H .v-ft>button::after,H .v-ft .msx-go-plate::after{display:none!important}
+H .v-ft .msx-go-plate::after{display:none!important}
 H .v-ga:has(em) .tr{margin-right:33px}
 H .v-cup{width:calc(100% - 14px);margin:4px 7px 8px}H .msx-scroll>.v-card{margin-left:3px;margin-right:3px}H .v-cup .e .msx-ke::before{width:40px;height:40px;margin:0}H .v-cup .e{font-size:0;width:auto;display:block}
 H .chip.sym{box-shadow:inset 0 0 0 2px #7a3f1a,inset 0 0 0 4px #e9b64c;transform:scale(.9)}
@@ -181,6 +184,53 @@ H .msx-ptbtns .chip,H [data-msx-ability] .v-card>.msx-row .chip:not(.sym){backgr
 .msx.kit.s320:has([data-msx-kw]) .v-trov{top:158px}.msx.kit.s320 .v-cm .afl .bd{max-width:100%;overflow:hidden}
 /* 長い名前でも名札の板からはみ出さない */
 H .msx-roam .v-nm{max-width:62%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:clamp(11px,3.2vw,13px)}
+H .v-ft>button.go::before,H .v-ft .mhg-plate::before,H .v-ft .mhg-plate>.mhg-shine{display:none!important}
+.msx.kit i.msx-ke.msx-ke{all:unset;display:inline-block;font-size:inherit;line-height:1}
+H .v-cup.ng>*{opacity:.78}H .q-say .msx-kp{background:none;border:1px solid;border-image:url("images/success/kit/talk.webp") 34 fill/10px stretch;border-radius:0;padding:4px 12px}
+.msx.kit.lk[data-msx-view="play"]:not(:has(.v-scene.home,[data-msx-kw])){background:linear-gradient(180deg,color-mix(in srgb,var(--lk,#8a5a30) 22%,#0000),color-mix(in srgb,var(--lk,#8a5a30) 14%,#0000)),url("images/success/kit/desk.webp") 50% 100%/cover no-repeat!important}
+@media (min-height:701px){.msx.kit[data-msx-view="play"]:not(.land) .lk-mini{display:none!important}}
+/* ===== 持ち物・声かけ・出来事・月替わり・窓 ===== */
+H .v-scene:not(.home):not([data-msx-kw]):not(.low):not(.sm){border:13px solid;border-image:url("images/success/kit/frame.webp") 62/21px stretch;border-radius:12px;box-shadow:0 5px 5px #0008;background:none}
+H .v-scene.home>.v-bagw{background:#1a0f08e0;border-radius:0}.msx.kit-w:not(.land)[data-msx-view="play"] .v-scene.home>.v-bagw{top:180px;bottom:-2px;padding:12px 14px}.msx.kit-w.s320:not(.land)[data-msx-view="play"] .v-scene.home>.v-bagw{top:156px}
+H .v-bgrid button{background:none;border:1px solid;border-image:url("images/success/kit/board.webp") 40 fill/9px stretch;border-radius:0;box-shadow:none;color:#3a2010}H .v-bgrid button :is(b,small,span){color:inherit}H .v-bgrid button.sel{border-image-source:url("images/success/kit/boardtag.webp")}H .v-bgrid button.no{border-image-source:url("images/success/kit/boardoff.webp");color:#f1efe8;opacity:1}
+H .v-bsel{background:#0e0703cc;border:0;border-radius:10px;box-shadow:0 0 0 1.5px #e9b64c}H .v-bagw .t{color:#ffe6ac}
+H .v-big{background:none!important;border:14px solid!important;border-image:url("images/success/kit/go.webp") 48 fill/17px stretch!important;border-radius:0;box-shadow:none!important;padding:0;font-size:16px;color:#fff;-webkit-text-stroke:4px #7a2506;paint-order:stroke fill;text-shadow:0 2px 0 #5b1a03}H .v-big:disabled{border-image:url("images/success/kit/boardoff.webp") 40 fill/13px stretch!important;-webkit-text-stroke:0;color:#f1efe8;opacity:1}
+H .v-ch{background:none;border:1px solid;border-image:url("images/success/kit/board.webp") 40 fill/11px stretch;border-radius:0;box-shadow:none;color:#3a2010;padding:9px 10px;filter:drop-shadow(0 3px 2px #0008)}H .v-ch small{color:#a3210a}H .v-ch.b small{color:#17507a}H .v-ch.n{border-image-source:url("images/success/kit/foot.webp");color:#ffeecb}H .v-ch:active{transform:translateY(3px)}
+H .v-q .ask,H .v-talk{background:none;border:1px solid;border-image:url("images/success/kit/talk.webp") 34 fill/12px stretch;border-radius:0;box-shadow:none;filter:drop-shadow(0 3px 3px #0008)}H .v-talk{padding:12px 16px}H .v-talk .who{background:#b8330f;box-shadow:0 0 0 1.5px #ffd96a}
+H .v-pol,H .v-gfx{background:#1a0f08cc;border:0;border-radius:10px;box-shadow:0 0 0 1.5px #c9963f,inset 0 2px 5px #000a;color:#fff3d8}H .v-log{background:none;border:1px solid;border-image:url("images/success/kit/talk.webp") 34 fill/12px stretch;border-radius:0;box-shadow:none;padding:11px 15px}
+H .v-opt{background:none!important;border:1px solid!important;border-image:url("images/success/kit/board.webp") 40 fill/11px stretch!important;border-radius:0;box-shadow:none!important;color:#3a2010!important;font-size:15px;filter:drop-shadow(0 4px 2px #0008)}H .v-opt :is(b,span){color:inherit}H .v-opt small{color:#6b3d14}H .v-opt:active{transform:translateY(3px)}H .v-opt:disabled{border-image-source:url("images/success/kit/boardoff.webp")!important;color:#f1efe8!important}
+H .msx-info.sym{background:none;border:1px solid;border-image:url("images/success/kit/foot.webp") 40 fill/11px stretch;border-radius:0;box-shadow:none;color:#ffe9b8}
+H .v-scene .v-clock{background:#1a0f08e6;border:0;border-radius:12px;box-shadow:0 0 0 1.5px #e9b64c,0 5px 12px #0009}
+.msx.kit .msx-sheet{background:linear-gradient(180deg,#1a0f0866,#1a0f08a6),url("images/success/kit/desk.webp") 50% 50%/cover;border:13px solid;border-image:url("images/success/kit/frame.webp") 62/21px stretch;border-radius:14px;box-shadow:0 10px 24px #000c;color:#fff3d8}.msx.kit .msx-sheet h3{color:#ffe6ac}
+.msx.kit .msx-sheet :is(.msx-md-panel,.msx-md-art,.msx-md-bot,.msx-md-low>div){background:#140b06c7;border-color:#c9963f80}.msx.kit .msx-sheet :is(.msx-md-tabs,.msx-md-tab) button.on{background:#e9b64c;color:#3a2010}
+.msx.kit .msx-dt-close{background:none!important;border:1px solid!important;border-image:url("images/success/kit/foot.webp") 40 fill/12px stretch!important;border-radius:0;box-shadow:none;color:#ffeecb;min-height:46px}
+.msx.kit .msx-sheet.msx-md{padding:4px 2px;border-width:9px;border-image-width:15px}.msx.kit .msx-ov{padding-left:4px;padding-right:4px}
+.msx.kit .msx-md-kv b,.msx.kit .msx-md .n{color:#ffcf8a}
+H .v-bsel .msx-ke::before{width:40px;height:40px;margin:0}H .v-bgrid .msx-ke::before{width:36px;height:36px;margin:0}
+.msx.kit:has([data-msx-kw]) .v-trov .v-cmi:is(.n4,.n5,.n6,.n7,.n8) .v-cm.v-cm.msx-dsc{margin-top:0}.msx.kit:has([data-msx-kw]) .v-trov .v-cmi:is(.n4,.n5,.n6,.n7,.n8) .v-cm{align-self:flex-start}
+@container msxcm (max-height:231px){.msx.kit:has([data-msx-kw]) .v-trov .v-cmi:is(.n6,.n7,.n8) .v-cm small::before{display:none!important}}
+.msx.kit-w.s320:not(.land)[data-msx-view="play"] .v-body .v-scene.home .mon.mon{height:28%;bottom:22%}.msx.kit.s320 .lk-mini{background:#1a0f08cc!important}.msx.kit.s320:has([data-msx-kw]) .v-trov{top:166px}
+H .tev-mini{background:#1a0f08b3;border:0;border-radius:8px;box-shadow:0 0 0 1.5px #c9963f;color:#ffeecb}
+/* 大会の参加の窓 */
+.msx.kit .v-cupwin{border:13px solid!important;border-image:url("images/success/kit/frame.webp") 62/21px stretch!important;border-radius:14px}.msx.kit .v-cupwin .sign{background:linear-gradient(180deg,#5e3417,#2b1405);box-shadow:inset 0 0 0 1.5px #e9b64c}.msx.kit .v-cupwin .sign .msx-ke::before{width:56px;height:56px;margin:0}.msx.kit .v-cupwin .sign .e{font-size:0}
+.msx.kit .v-cupwin .msx-ke::before{width:30px;height:30px;margin:0}
+.msx.kit .v-cupwin .mhg-plate,.msx.kit .msx-sheet .mhg-plate{background:none!important;border:14px solid!important;border-image:url("images/success/kit/go.webp") 48 fill/17px stretch!important;border-radius:0;box-shadow:none!important;padding:0;color:#fff;-webkit-text-stroke:4px #7a2506;paint-order:stroke fill}.msx.kit .v-cupwin .mhg-plate::before{display:none}
+.msx.kit.s320 .v-body>.v-band{margin-left:-7px!important;margin-right:-7px!important}.msx.kit-w.s320:not(.land) .v-body>:is(.v-scene.home,[data-msx-kw]){margin-left:-7px!important;margin-right:-7px!important}
+.msx.kit:has([data-msx-kw]) .v-trov .v-cmi:is(.n4,.n5,.n6,.n7,.n8) .v-cm .afl .w,.msx.kit.s320 .v-trov .v-cm .afl .w,.msx.kit.land .v-trov .v-cm .afl .w{display:none!important}
+/* 詳しくの窓の中の地を、木の色にそろえる */
+.msx.kit .msx-md :is(.msx-md-box,.msx-md-tw,.msx-md-td,.msx-md-art,.msx-md-ac:not(.gold)),.msx.kit .msx-md-scroll,.msx.kit .msx-md-scroll>div,.msx.kit .msx-md-low *:is([class*="side"],[class*="-td"],[class*="-bx"]){background:#140b06d9;border-color:#c9963f80}
+.msx.kit .msx-md-tabs button{background:#3a2416;color:#ffe9c4}.msx.kit .msx-md-tabs button.on{background:linear-gradient(180deg,#ffe48a,#f0ab35);color:#5b1a03}
+/* 横: 下のボタンの裏に中身が透けないように・送れる中身は今までどおり送る */
+.msx.kit.land[data-msx-view="play"] .v-ft{background:#2b1708;box-shadow:0 -2px 0 #d9a94c;position:relative;z-index:4}.msx.kit.land[data-msx-view="play"]:not(:has(.v-scene.home,[data-msx-kw])) .v-body{overflow-x:hidden;overflow-y:auto}.msx.kit.land[data-msx-view="play"]:not(:has(.v-scene.home,[data-msx-kw])) .v-band{margin-top:0;border-radius:8px}.msx.kit.land[data-msx-view="play"] .v-trsum{display:grid!important;grid-template-columns:1fr 1fr;font-size:11px;padding:5px 9px;gap:1px 8px!important;margin-top:2px}
+.msx.kit.land[data-msx-view="play"] .v-bagw,.msx.kit.s320 .v-bagw{overflow-y:auto}
+H .v-ft>button.go:not(.mhg-plate){font-size:clamp(14px,4.7vw,20px);letter-spacing:-.03em;white-space:nowrap}
+/* 縦320: 休む・トレーニングで頭が情報の行に入らない */
+.msx.kit-w.s320:not(.land):has([data-msx-kw]) [data-msx-kw=train] .mon{height:27%!important;bottom:18%!important}.msx.kit-w.s320:not(.land):has([data-msx-kw]) [data-msx-kw=care] .mon{height:33%!important;bottom:2%!important}.msx.kit-w.s320:not(.land):has([data-msx-kw]) [data-msx-kw=care] .gr{bottom:0!important}.msx.kit.s320 .v-trsum{font-size:11.5px;padding:5px 9px;gap:1px!important;margin-top:4px}.msx.kit.s320:has([data-msx-kw=care]) .v-trs{padding-top:12px;padding-bottom:4px}
+/* 結果の下の「どう声をかける?」: ほめる・しかるは明るい板 */
+H .v-ft.msx-flow-ask>button:is(.pr,.sc):not(.go){border:1px solid!important;border-image:url("images/success/kit/board.webp") 40 fill/11px stretch!important;color:#3a2010;text-shadow:none;font-size:15px!important;padding:7px 8px}H .v-ft.msx-flow-ask>button.pr small{color:#a3210a}H .v-ft.msx-flow-ask>button.sc small{color:#17507a}H .v-ft.msx-flow-ask p{color:#fff3d8;text-shadow:0 1px 2px #000}
+/* 引退・アシスト効果: 紺の札を木の色に */
+H .r3 :is(.v-kvs>div,.rt-kv>div,.v-as,.as-c,.as-card,.v-asp){background:#1a0f08cc;border-color:#c9963f80}
+.msx.kit-w:not(.land) .v-scene.home>.msx-flow-month.msx-flow-month{top:214px}
 /* 庭の動き: 花びら(季節の物)と、夜の蛍。transform と opacity だけ */
 H .v-scene.home .sh{overflow:hidden}H .v-scene.home .sh::before{content:'';position:absolute;left:-200px;right:0;top:-200px;bottom:0;background:var(--pt) 0 0/200px 200px;opacity:.8;animation:msxPolFall 15s linear infinite}
 .msx.kit .v-scene.home:has(>.bg[src*="-night."])>.v-chips::before{content:'';position:absolute;left:10px;top:120px;width:4px;height:4px;border-radius:50%;background:#f6ff9a;box-shadow:0 0 8px 3px #d8ff6a99,70px 34px 0 0 #f6ff9a,70px 34px 8px 3px #d8ff6a80,250px -18px 0 0 #f6ff9a,250px -18px 8px 3px #d8ff6a80,318px 44px 0 0 #f6ff9a,318px 44px 8px 3px #d8ff6a80;pointer-events:none;animation:msxKitFly 5s ease-in-out infinite alternate}

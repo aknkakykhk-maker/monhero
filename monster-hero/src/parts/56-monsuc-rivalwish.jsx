@@ -1,8 +1,8 @@
 // ===== モンヒロサクセスの「この育成のライバル(1人)」と「助手からのお願い」(2026-12-22 社長: ライバルは同じ1人・強さとごほうびはいまのまま / お願いは能力ポイント10・3種類) =====
 // 計算と覚えることは芯(data/monhero-success.js の rv1・wish)。始めるときに印が入の育成だけが項目を持つ。古い育成・途中の育成は今までどおり。
 // 台本: script/rival-one.js・script/wish.js(下書き)。公開の印 RELEASE_FLAGS.monsucRivalOne・monsucWish(どちらも偽)の後ろ。
-const msxRv1On = () => (typeof RELEASE_FLAGS !== 'undefined' && RELEASE_FLAGS.monsucRivalOne === true) || (typeof window !== 'undefined' && window.__MSX_RV1 === true);
-const msxWishOn = () => (typeof RELEASE_FLAGS !== 'undefined' && RELEASE_FLAGS.monsucWish === true) || (typeof window !== 'undefined' && window.__MSX_WISH === true);
+const msxRv1On = () => (typeof RELEASE_FLAGS !== 'undefined' && (RELEASE_FLAGS.monsucRivalOne === true || RELEASE_FLAGS.monsucBeta4 === true)) || (typeof window !== 'undefined' && window.__MSX_RV1 === true);
+const msxWishOn = () => (typeof RELEASE_FLAGS !== 'undefined' && (RELEASE_FLAGS.monsucWish === true || RELEASE_FLAGS.monsucBeta4 === true)) || (typeof window !== 'undefined' && window.__MSX_WISH === true);
 const msxWishGoal = (w) => (w.k === 'train' ? `${MSX_STAT_NAME[w.stat]}を${w.need}回きたえる` : w.k === 'shugyo' ? '修行に1回行く' : '大会で1回勝つ');
 const msxRv1Rec = (rv) => (rv && (rv.w || rv.l) ? `${rv.w}勝${rv.l}敗` : 'まだ対戦なし');
 // 大会の札・対戦前に付ける「2勝1敗」。1人に決めた育成の、そのライバルのときだけ

@@ -36,6 +36,7 @@ function msxUiRulesMeasure() {
     if (b.hasAttribute('data-msx-left')) return null;
     // 見るのは、記号・短い字(4字まで)のボタンと、チップ・主なボタン・下のボタンの列。絵やゲージを含む札・長い選択肢の行は外す
     if (b.querySelector('img, svg, canvas, [style*="background"]')) return null; // 絵・染め色の見本を持つ札は対象外
+    if (b.closest('.msx.kit') && (b.matches('[data-ki]') || b.querySelector('[data-ki]'))) return null; // 印を ::before で描くボタン(新しい素材)。字の箱だけでは印を数えられないので、絵を持つ札と同じ扱い
     if (!((b.innerText || '').replace(/\s+/g, '').length <= 4 || b.matches('.chip, .go, .msx-md-alt, .v-ft button, .v-ft span, .btn, .btn2, .btn3'))) return null;
     const R = b.getBoundingClientRect(); if (R.width > 260 && R.height > 70) return null;
     // 文字の箱だけを測る(角に重ねたバッジ・絶対配置の物は、中身の真ん中の対象にしない)
