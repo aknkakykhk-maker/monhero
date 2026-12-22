@@ -43,7 +43,8 @@ const DYE_V2_PARTS = Object.freeze({
 //   ここに書いた子は、縮めた1画素に入る部位の割合を数えて、その割合を透明度にする(_smoothExactMaskAlphas)
 const DYE_V2_SMOOTH_IDS = Object.freeze({ Yggdrasil: true, Snegurochka: true, Mia: true, Pixie: true, Pandora: true,
   Oboro: true, Plant: true, Iblis: true, Ark: true, Mitarashi: true, Yaobikuni: true, Undine: true,
-  Tiger: true, Ham: true, Golem: true, Zan: true, Suezo: true, Mocchi: true, MelWhip: true, KenshiMocchi: true, Illumine: true });
+  Tiger: true, Ham: true, Golem: true, Zan: true, Suezo: true, Mocchi: true, MelWhip: true, KenshiMocchi: true, Illumine: true,
+  Eiki: true, Dreamy: true, Ghost: true, Spooky: true, Melody: true, Kuromy: true, Kyubi: true, Orihime: true });
 // マスクを読む大きさの上限(書いていない子は MASK_EXACT_ANALYSIS_MAX_SIZE)
 const DYE_V2_MASK_SIZE_OF = Object.freeze({});
 // 染め直した絵の長い辺の上限(px)。画面に出すときは768px(DYED_BAKE_MAX_SIDE)へ縮めて焼くので、見た目の細かさは変わらない。
@@ -51,7 +52,8 @@ const DYE_V2_MASK_SIZE_OF = Object.freeze({});
 //   モッチーは前から384px。ここに書くと、染める計算を裏の作業(Worker)でする
 const DYE_V2_RECOLOR_MAX_SIDE = Object.freeze({ Mocchi: 384, Mia: 960, Eiki: 768, Oboro: 768, Yggdrasil: 768, Snegurochka: 768, Pixie: 768, Pandora: 960,
   Plant: 768, Ark: 768, Mitarashi: 768, Yaobikuni: 960, Undine: 960,
-  Tiger: 768, Ham: 768, Golem: 768, Zan: 768, Suezo: 768, MelWhip: 768, KenshiMocchi: 768, Illumine: 768 });
+  Tiger: 768, Ham: 768, Golem: 768, Zan: 768, Suezo: 768, MelWhip: 768, KenshiMocchi: 768, Illumine: 768,
+  Monol: 768, Dreamy: 768, Ghost: 768, Spooky: 768, Melody: 768, Kuromy: 768, Kyubi: 768, Orihime: 768 });
 // 黒(社長「もっと黒くする」。前は 0.06〜0.32 で濃い灰色だった)
 const DYE_V2_BLACK = Object.freeze({ h: 0, s: 0, vMin: 0.03, vMax: 0.2 });
 // つやの所(元の彩度が低い所)も、選んだ色の彩度のこの割合までは染める

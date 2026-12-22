@@ -1733,10 +1733,14 @@ const _bakeDyedLayers = (key, src, layers) => {
       lctx.imageSmoothingEnabled = true; lctx.imageSmoothingQuality = 'high';
       ctx.drawImage(base, 0, 0, w, h);
       letGo(base);
-      for (const l of layers) {
-        if (!l) continue;
-        _dyeBlobRetain(l.url);
-        const [recolored, mask] = await Promise.all([layerArt(l.url), layerArt(l.mask)]).finally(() => _dyeBlobRelease(l.url));
+      const load = (l) => { _dyeBlobRetain(l.url); return Promise.all([layerArt(l.url), layerArt(l.mask)]).catch(() => [null, null]).finally(() => _dyeBlobRelease(l.url)); };
+      const list = layers.filter(Boolean);
+      // 印が入のときは、重ねているあいだに先の部位を読んでおく(部位の数だけ待ちが並ばないように。先に読むのは2つまで)
+      const ahead = [];
+      for (const [at, l] of list.entries()) {
+        const now = ahead.shift() || load(l);
+        while (DYE_V2_ON && ahead.length < 2 && at + 1 + ahead.length < list.length) ahead.push(load(list[at + 1 + ahead.length]));
+        const [recolored, mask] = await now;
         if (!recolored || !mask) return null;   // 1枚でも読めなければ焼かない(前の重ね方へ戻す)
         lctx.globalCompositeOperation = 'source-over';
         lctx.clearRect(0, 0, w, h);
