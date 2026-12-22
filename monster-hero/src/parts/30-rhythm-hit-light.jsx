@@ -75,7 +75,8 @@ const RHYTHM_HIT_LIGHT_ATLAS=(()=>{
 })();
 
 // ── 1コマぶんの光を1回で描く部品 ──
-// 頂点は 位置2・絵の位置2・濃さ1・主の色4バイト(うしろの1つは「下を隠す濃さ」)・濃い色4バイト = 28バイト。四角1つに4点
+// 頂点は 位置2・絵の位置2・濃さ1・主の色4バイト(うしろの1つは「下を隠す濃さ」)・濃い色4バイト = 28バイト
+// 全部を1本の三角の帯につなぐ。輪や弧は、隣の点を分け合うので1区切り2点で済む(四角ずつ描く形の半分。同じ量で2倍細かく分けられる)。形と形の間は、点を1つずつ重ねて切る
 const rhythmCreateHitLightGl=(gl,host)=>{
   const VS='attribute vec2 aPos;attribute vec2 aUv;attribute float aGain;attribute vec4 aTint;attribute vec4 aDeep;uniform vec2 uView;varying vec2 vUv;varying vec3 vTint;varying vec3 vDeep;varying vec2 vGain;'+
     'void main(){vUv=aUv;vTint=aTint.rgb;vDeep=aDeep.rgb;vGain=vec2(aGain,aTint.a);vec2 c=aPos/uView*2.0-1.0;gl_Position=vec4(c.x,-c.y,0.0,1.0);}';
@@ -87,14 +88,16 @@ const rhythmCreateHitLightGl=(gl,host)=>{
   ['aPos','aUv','aGain','aTint','aDeep'].forEach((name,i)=>gl.bindAttribLocation(prog,i,name));gl.linkProgram(prog);
   if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(prog)||'hit light link');
   const uView=gl.getUniformLocation(prog,'uView'),uTex=gl.getUniformLocation(prog,'uTex');
-  const MAX=1400,WORDS=7,bytes=new ArrayBuffer(MAX*4*WORDS*4),F=new Float32Array(bytes),U=new Uint32Array(bytes),B=new Uint8Array(bytes);
-  const vb=gl.createBuffer(),ib=gl.createBuffer(),index=new Uint16Array(MAX*6);
-  for(let i=0;i<MAX;i++){const o=i*6,v=i*4;index[o]=v;index[o+1]=v+1;index[o+2]=v+2;index[o+3]=v+2;index[o+4]=v+1;index[o+5]=v+3;}
-  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,index,gl.STATIC_DRAW);
-  let n=0,viewW=0,viewH=0,dpr=1,tint=0,deep=0,quads=0,area=0;
+  // 入れ物は 9000 点。同時に10個叩いて長押しが4本ある所でも約6500点(rhythm-hit-light-check.js が見張る)
+  const MAX=9000,WORDS=7,bytes=new ArrayBuffer(MAX*WORDS*4),F=new Float32Array(bytes),U=new Uint32Array(bytes),B=new Uint8Array(bytes),vb=gl.createBuffer();
+  let n=0,viewW=0,viewH=0,dpr=1,tint=0,deep=0,points=0,area=0,dropped=0;
   // 1周の角度は、分け方ごとに1回だけ計算して使い回す
   const units=[],unit=segs=>{let u=units[segs];if(!u){u=units[segs]=new Float32Array((segs+1)*2);for(let i=0;i<=segs;i++){u[i*2]=Math.cos(i/segs*Math.PI*2);u[i*2+1]=Math.sin(i/segs*Math.PI*2);}}return u;};
-  const put=(o,x,y,u,v,g)=>{F[o]=x*dpr;F[o+1]=y*dpr;F[o+2]=u;F[o+3]=v;F[o+4]=g;U[o+5]=tint;U[o+6]=deep;};
+  const put=(x,y,u,v,g)=>{const o=n++*WORDS;F[o]=x*dpr;F[o+1]=y*dpr;F[o+2]=u;F[o+3]=v;F[o+4]=g;U[o+5]=tint;U[o+6]=deep;};
+  // 新しい形の始まり。前の形の最後の点と、この形の最初の点を重ねて、間に何も描かれないようにする。need … この形の点の数(入りきらなければ描かない)
+  const open=(need,x,y,u,v,g)=>{if(n+need+2>MAX){dropped++;return false;}if(n){const o=n++*WORDS;for(let i=o;i<o+WORDS;i++)U[i]=U[i-WORDS];put(x,y,u,v,g);}put(x,y,u,v,g);return true;};
+  // 輪の分け方: 角が 0.2 画素より出ない細かさ
+  const around=r=>Math.max(14,Math.min(64,Math.ceil(Math.PI*Math.sqrt(r*2.5))));
   const api={
     atlas:null,
     set scale(v){dpr=v;},
@@ -102,8 +105,8 @@ const rhythmCreateHitLightGl=(gl,host)=>{
     ink(c){tint=c[0];deep=c[1];},
     // 四角4点。a・b が片方の辺、c・d が向かいの辺
     quad(ax,ay,bx,by,cx,cy,dx,dy,u0,u1,v0,v1,g0,g1){
-      if(n>=MAX||!(g0>.004||g1>.004))return;const o=n*4*WORDS;n++;
-      put(o,ax,ay,u0,v0,g0);put(o+7,bx,by,u1,v0,g0);put(o+14,cx,cy,u0,v1,g1);put(o+21,dx,dy,u1,v1,g1);
+      if(!(g0>.004||g1>.004)||!open(4,ax,ay,u0,v0,g0))return;
+      put(bx,by,u1,v0,g0);put(cx,cy,u0,v1,g1);put(dx,dy,u1,v1,g1);
     },
     // 絵を1枚。(x,y) が中心・w×h・rot(ラジアン)・濃さ g
     sprite(cell,x,y,w,h,rot,g){
@@ -117,53 +120,51 @@ const rhythmCreateHitLightGl=(gl,host)=>{
     },
     // 1周の輪(床に寝た形)。hx・hy … 横と縦の半分の太さ。back … 奥(上)の濃さの割合。分け方は大きさに合わせる
     ring(strip,cx,cy,rx,ry,hx,hy,g,back=1){
-      if(!(g>.004)||!(rx>0))return;const segs=Math.max(12,Math.min(28,Math.round(9+rx/5.5))),u=unit(segs),u0=strip.u0,u1=strip.u1,v=strip.v,m=(1-back)/2;let pix=cx+rx-hx,piy=cy,pox=cx+rx+hx,poy=cy,pg=g*(back+m);
-      for(let i=1;i<=segs;i++){const c=u[i*2],s=u[i*2+1],ax=cx+c*(rx-hx),ay=cy+s*(ry-hy),bx=cx+c*(rx+hx),by=cy+s*(ry+hy),gg=g*(back+m*(s+1));
-        if(n<MAX){const o=n*4*WORDS;n++;put(o,pix,piy,u0,v,pg);put(o+7,pox,poy,u1,v,pg);put(o+14,ax,ay,u0,v,gg);put(o+21,bx,by,u1,v,gg);}
-        pix=ax;piy=ay;pox=bx;poy=by;pg=gg;}
+      if(!(g>.004)||!(rx>0))return;const segs=around(rx),u=unit(segs),u0=strip.u0,u1=strip.u1,v=strip.v,m=(1-back)/2,g0=g*(back+m),ax=rx-hx,ay=ry-hy,bx=rx+hx,by=ry+hy;
+      if(!open(segs*2+2,cx+ax,cy,u0,v,g0))return;put(cx+bx,cy,u1,v,g0);
+      for(let i=1;i<=segs;i++){const c=u[i*2],s=u[i*2+1],w=g*(back+m*(s+1));put(cx+c*ax,cy+s*ay,u0,v,w);put(cx+c*bx,cy+s*by,u1,v,w);}
     },
     // 弧(輪の一部)。hx・hy … 横と縦の半分の太さ。taper>0 … 両端が細くなる(斬り跡)。back … 奥(上)の濃さの割合。rot … 弧ごと回す
     arc(strip,cx,cy,rx,ry,hx,hy,a0,a1,segs,g,{taper=0,back=1,rot=0,g1=g}={}){
-      if(!(g>.004||g1>.004)||!(rx>0))return;const cr=Math.cos(rot),sr=Math.sin(rot);let pix=0,piy=0,pox=0,poy=0,pg=0;
+      if(!(g>.004||g1>.004)||!(rx>0))return;const cr=Math.cos(rot),sr=Math.sin(rot);
       for(let i=0;i<=segs;i++){
         const q=i/segs,a=a0+(a1-a0)*q,c=Math.cos(a),s=Math.sin(a),k=taper?Math.pow(Math.sin(Math.PI*Math.min(.999,Math.max(.001,q))),taper):1;
         const ix=c*(rx-hx*k),iy=s*(ry-hy*k),ox=c*(rx+hx*k),oy=s*(ry+hy*k),gg=(g+(g1-g)*q)*(back+(1-back)*(s+1)/2);
         const ax=cx+ix*cr-iy*sr,ay=cy+ix*sr+iy*cr,bx=cx+ox*cr-oy*sr,by=cy+ox*sr+oy*cr;
-        if(i)api.quad(pix,piy,pox,poy,ax,ay,bx,by,strip.u0,strip.u1,strip.v,strip.v,pg,gg);
-        pix=ax;piy=ay;pox=bx;poy=by;pg=gg;
+        if(i)put(ax,ay,strip.u0,strip.v,gg);else if(!open(segs*2+2,ax,ay,strip.u0,strip.v,gg))return;put(bx,by,strip.u1,strip.v,gg);
       }
     },
     // 曲がった斬り跡。(x0,y0) → (x1,y1) を (cx,cy) へ引っぱった曲線の、from〜to の区間。まん中が太く、両端が細い
     curve(strip,x0,y0,cx,cy,x1,y1,hw,from,to,segs,g,taper=.85){
-      if(!(g>.004)||!(to>from))return;let pax=0,pay=0,pbx=0,pby=0;
+      if(!(g>.004)||!(to>from))return;
       for(let i=0;i<=segs;i++){
         const q=i/segs,s=from+(to-from)*q,r=1-s,x=r*r*x0+2*r*s*cx+s*s*x1,y=r*r*y0+2*r*s*cy+s*s*y1,dx=2*r*(cx-x0)+2*s*(x1-cx),dy=2*r*(cy-y0)+2*s*(y1-cy),l=Math.hypot(dx,dy)||1,h=hw*Math.pow(Math.sin(Math.PI*Math.min(.998,Math.max(.002,q))),taper),nx=-dy/l*h,ny=dx/l*h;
-        const ax=x-nx,ay=y-ny,bx=x+nx,by=y+ny;if(i)api.quad(pax,pay,pbx,pby,ax,ay,bx,by,strip.u0,strip.u1,strip.v,strip.v,g,g);pax=ax;pay=ay;pbx=bx;pby=by;
+        if(i)put(x-nx,y-ny,strip.u0,strip.v,g);else if(!open(segs*2+2,x-nx,y-ny,strip.u0,strip.v,g))return;put(x+nx,y+ny,strip.u1,strip.v,g);
       }
     },
     // 横向きの幅を持つ帯(押さえているノーツの帯)。pts は [中心x, y, 幅] を並べた配列、count は点の数
     ribbon(strip,pts,count,wide,g0,g1){
-      for(let i=1;i<count;i++){const a=(i-1)*3,b=i*3,ha=pts[a+2]*wide/2,hb=pts[b+2]*wide/2,ga=g0+(g1-g0)*(i-1)/(count-1),gb=g0+(g1-g0)*i/(count-1);
-        api.quad(pts[a]-ha,pts[a+1],pts[a]+ha,pts[a+1],pts[b]-hb,pts[b+1],pts[b]+hb,pts[b+1],strip.u0,strip.u1,strip.v,strip.v,ga,gb);}
+      if(count<2)return;
+      for(let i=0;i<count;i++){const o=i*3,h=pts[o+2]*wide/2,g=g0+(g1-g0)*i/(count-1);if(i)put(pts[o]-h,pts[o+1],strip.u0,strip.v,g);else if(!open(count*2,pts[o]-h,pts[o+1],strip.u0,strip.v,g))return;put(pts[o]+h,pts[o+1],strip.u1,strip.v,g);}
     },
     get count(){return n;},
-    // 検査・計測用: 直前までに描いた四角の数と、塗った広さ(CSS の画素)
-    stats(reset){const r={quads,area};if(reset){quads=0;area=0;}return r;},
+    // 検査・計測用: 直前までに渡した点の数・塗った広さ(CSS の画素)・入りきらずに描かなかった形の数
+    stats(reset){const r={points,area,dropped};if(reset){points=0;area=0;dropped=0;}return r;},
     flush(){
       if(!n)return;if(host.lost()){n=0;return;}
       const entry=host.texture(api.atlas||(api.atlas=RHYTHM_HIT_LIGHT_ATLAS.canvas));if(!entry){n=0;return;}
-      quads+=n;if(typeof window!=='undefined'&&window.__mhHitLightArea){for(let i=0;i<n;i++){const o=i*28,tri=(a,b,c)=>Math.abs((F[b]-F[a])*(F[c+1]-F[a+1])-(F[c]-F[a])*(F[b+1]-F[a+1]))/2;area+=(tri(o,o+7,o+14)+tri(o+14,o+7,o+21))/dpr/dpr;}}
-      host.flush();gl.useProgram(prog);gl.bindBuffer(gl.ARRAY_BUFFER,vb);gl.bufferData(gl.ARRAY_BUFFER,B.subarray(0,n*4*WORDS*4),gl.STREAM_DRAW);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);
+      points+=n;if(typeof window!=='undefined'&&window.__mhHitLightArea){for(let i=2;i<n;i++){const a=(i-2)*7,b=a+7,c=a+14;area+=Math.abs((F[b]-F[a])*(F[c+1]-F[a+1])-(F[c]-F[a])*(F[b+1]-F[a+1]))/2/dpr/dpr;}}
+      host.flush();gl.useProgram(prog);gl.bindBuffer(gl.ARRAY_BUFFER,vb);gl.bufferData(gl.ARRAY_BUFFER,B.subarray(0,n*WORDS*4),gl.STREAM_DRAW);
       for(let i=0;i<5;i++)gl.enableVertexAttribArray(i);
       gl.vertexAttribPointer(0,2,gl.FLOAT,false,28,0);gl.vertexAttribPointer(1,2,gl.FLOAT,false,28,8);gl.vertexAttribPointer(2,1,gl.FLOAT,false,28,16);
       gl.vertexAttribPointer(3,4,gl.UNSIGNED_BYTE,true,28,20);gl.vertexAttribPointer(4,4,gl.UNSIGNED_BYTE,true,28,24);
       host.stencil(false);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.bindTexture(gl.TEXTURE_2D,entry.tex);
       const v=host.view();if(v[0]!==viewW||v[1]!==viewH){viewW=v[0];viewH=v[1];gl.uniform2f(uView,viewW,viewH);gl.uniform1i(uTex,0);}
-      gl.drawElements(gl.TRIANGLES,n*6,gl.UNSIGNED_SHORT,0);n=0;host.claim(host.restore);
+      gl.drawArrays(gl.TRIANGLE_STRIP,0,n);n=0;host.claim(host.restore);
     },
     // 演奏の前に、絵を GPU へ渡し、このシェーダーと重ね方で1回だけ試し描きする(初めて使った瞬間に止まるのを、演奏の外で済ませる。画面の外なので見えない)
-    warm(){if(!host.texture(api.atlas||(api.atlas=RHYTHM_HIT_LIGHT_ATLAS.canvas)))return;n=0;api.quad(-9,-9,-8,-9,-9,-8,-8,-8,0,.01,0,.01,1,1);api.flush();quads=area=0;},
-    dispose(){try{gl.deleteBuffer(vb);gl.deleteBuffer(ib);gl.deleteProgram(prog);}catch(e){}},
+    warm(){if(!host.texture(api.atlas||(api.atlas=RHYTHM_HIT_LIGHT_ATLAS.canvas)))return;n=0;api.quad(-9,-9,-8,-9,-9,-8,-8,-8,0,.01,0,.01,1,1);api.flush();points=area=0;},
+    dispose(){try{gl.deleteBuffer(vb);gl.deleteProgram(prog);}catch(e){}},
   };
   return api;
 };
@@ -211,7 +212,7 @@ const rhythmCreateHitLight=(id,pen)=>{
     // 波1つ。r0 → r1(幅に対する割合)
     wave(x,y,w,r0,r1,u,hw,g,ink,asp=.27,half=0){
       if(!(u>0&&u<1))return;const rx=w*(r0+(r1-r0)*out(u)),ry=rx*asp,p=Math.pow(1-u,1.25)*g,th=hw*k*(1-.62*u)+.8;
-      pen.ink(ink);if(half)pen.arc(S[1],x,y,rx,ry,th,Math.max(1.5*k,th*asp*1.35),0,Math.PI,12,p);else pen.ring(S[1],x,y,rx,ry,th,Math.max(1.5*k,th*asp*1.35),p,.42);
+      pen.ink(ink);if(half)pen.arc(S[1],x,y,rx,ry,th,Math.max(1.5*k,th*asp*1.35),0,Math.PI,20,p);else pen.ring(S[1],x,y,rx,ry,th,Math.max(1.5*k,th*asp*1.35),p,.42);
     },
     crown(h,x,y,w,n,up,t,life,ink,seed=0,spread=.62){
       pen.ink(ink);
@@ -232,7 +233,7 @@ const rhythmCreateHitLight=(id,pen)=>{
       if(l<=-1){A.wave(x,y,w,.72,.42,t/380,4.4,.95,INK.BAD,.3,1);pen.ink(INK.BAD);for(let i=0;i<2;i++){const u=t/380;if(u<1)pen.sprite(C.drop,x+(i?1:-1)*w*.28,y+30*k*u*u,6*k,9*k,Math.PI,(1-u)*.8);}return;}
       A.wave(x,y,w,.42,[.9,.95,1.12,1.25,1.4][l],t/(l>1?400:320),[4.4,3.6,4.6,5.4,5.8][l],[.95,.85,1,1,1][l],l===0?INK.GOOD:ink,.27,l===0?1:0);
       if(l>=3&&h.crowd<4)A.wave(x,y,w,.3,.92,(t-75)/330,4,.8,ink);
-      if(l>=4&&t<430&&h.crowd<4)for(let i=0;i<6;i++){const u=(t-20)/400;if(u>0&&u<1){const rx=w*(.5+1.12*out(u));pen.ink(RB[i]);pen.arc(S[0],x,y,rx,rx*.27,2.4*k,1.6*k,i*TAU/6,(i+1)*TAU/6,4,(1-u)*.95,{back:.4});}}
+      if(l>=4&&t<430&&h.crowd<4)for(let i=0;i<6;i++){const u=(t-20)/400;if(u>0&&u<1){const rx=w*(.5+1.12*out(u));pen.ink(RB[i]);pen.arc(S[0],x,y,rx,rx*.27,2.4*k,1.6*k,i*TAU/6,(i+1)*TAU/6,7,(1-u)*.95,{back:.4});}}
       if(l>=1)A.star(h,x,y,t,[0,26,40,52,66][l],210);
       if(l>=2)A.spout(x,y,w,[0,0,46,64,76][l],t,230,.9,ink);
       A.crown(h,x,y,w,count(h,[0,3,5,8,10]),[0,30,44,62,74][l],t,450,ink);
