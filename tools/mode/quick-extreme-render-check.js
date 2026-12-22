@@ -52,6 +52,6 @@ assert(!source.includes('DIFFICULTY_SETTINGS[safeDifficulty].score') && !source.
 assert(source.includes("const label=extreme?extremePreviewSetting.label:QUICK_DIFFICULTY_SETTINGS[safeDifficulty].label"), '全WAVE詳細がクイック極限難易度のラベルを解決');
 // 2026-09-21 にタクティクス専用の敵(TACTICS_ENEMY_SEQUENCE)が入り、どちらの並びを使うかを
 // options.mode で渡すようになった。クラシック・クイックの敵は1体も変えていない
-assert(source.includes('createBattleEnemy(index+1,waveDifficulty,null,powerOverride,1,{mode:battleMode})'), '全WAVE詳細が共通の敵生成経路を使う');
+assert(source.includes('createBattleEnemy(index+1,waveDifficulty,null,powerOverride,extremeWaveEnemyMultiplier(waveRuleId,index+1),{mode:waveMode})'), '全WAVE詳細が共通の敵生成経路を使う');
 
 if (!process.exitCode) console.log('\nquick extreme render checks passed');

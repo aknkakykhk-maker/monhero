@@ -84,7 +84,7 @@ const ScreenHead = ({ title, icon = null, accent = 'text-white', accentStyle = n
     )}
     <div className="min-w-0 flex-1">
       {/* 折り返す見出しは言葉の切れ目で折る(「マスモン一覧(モンヒロ／ビート)」と名前の途中で折れていた・2026-10-26) */}
-      <h2 className={`flex items-center gap-1.5 ${wrapTitle ? 'break-words' : 'truncate'} text-xl font-black italic leading-tight ${accent}`} style={accentStyle || undefined}>{icon}{wrapTitle && typeof title === 'string' ? <span className="min-w-0" style={JA_WRAP_STYLE}>{jaWrap(title)}</span> : title}</h2>
+      <h2 className={`flex items-center gap-1.5 ${wrapTitle ? 'break-words' : 'truncate'} text-xl font-black italic leading-tight ${accent}`} style={accentStyle || undefined}>{icon}{typeof title === 'string' ? <span data-screen-title className={`min-w-0 ${wrapTitle ? '' : 'truncate'}`} style={wrapTitle ? JA_WRAP_STYLE : undefined}>{jaWrap(title)}</span> : title}</h2>
       {/* 注記は文字のときだけ言葉の切れ目で折る(2026-10-24。M/B管理「アシストカードは／ここ」と2字だけ落ちていた) */}
       {note && <p className="mh-screen-note mt-0.5 text-[10px] font-bold leading-snug text-slate-400" style={typeof note === 'string' ? JA_LABEL_STYLE : undefined}>{typeof note === 'string' ? jaWrap(note) : note}</p>}
     </div>
@@ -246,6 +246,7 @@ const ModalCloseButton = ({ onClick, label='閉じる', disabled=false }) => (
 //   rim      … 枠の色(CSS の色)。その画面の識別色を使うとき
 //   dataProps… 窓の根に付ける data-* (検査の目印)
 // ★閉じる手段は1つにする(M-7「✕ と ← 戻る の2つ」)。見出しの右上の ✕ は出さない
+// 下の max-width の2段は「🔄横」で絵を回したとき用(回した画面の高さ = 端末の幅)。max-height の2段と同じ中身(2026-12-22)
 const MODAL_SHEET_CSS = `
 .mh-msheet{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:max(14px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));background:rgba(2,6,23,.84);overscroll-behavior:contain}
 .mh-msheet-box{display:flex;flex-direction:column;width:100%;max-width:400px;max-height:100%;min-height:0;border:2px solid var(--mh-msheet-rim,#8b7cf6aa);border-radius:22px;background:#0f172a;color:#fff;box-shadow:0 18px 50px rgba(0,0,0,.6);overflow:hidden}
@@ -262,6 +263,8 @@ const MODAL_SHEET_CSS = `
 .mh-msheet-btn:disabled{opacity:.4}
 @media (max-height:460px){.mh-msheet{padding-top:max(6px,env(safe-area-inset-top));padding-bottom:max(6px,env(safe-area-inset-bottom))}.mh-msheet-box{max-width:min(640px,100%)}.mh-msheet-box.narrow{max-width:360px}.mh-msheet-hd{min-height:36px;padding:5px 16px}.mh-msheet-bd{padding:8px 14px}.mh-msheet-ft{padding:6px 14px 8px}}
 @media (max-height:340px){.mh-msheet{padding:0}.mh-msheet-box,.mh-msheet-box.wide,.mh-msheet-box.narrow{max-width:none;height:100%;border-width:0;border-radius:0;padding:0 env(safe-area-inset-right) 0 env(safe-area-inset-left)}.mh-msheet-ft{padding-bottom:max(6px,env(safe-area-inset-bottom))}}
+@media (max-width:460px){[data-mh-view-rotation="true"] .mh-msheet{padding-top:max(6px,env(safe-area-inset-top));padding-bottom:max(6px,env(safe-area-inset-bottom))}[data-mh-view-rotation="true"] .mh-msheet-box{max-width:min(640px,100%)}[data-mh-view-rotation="true"] .mh-msheet-box.narrow{max-width:360px}[data-mh-view-rotation="true"] .mh-msheet-hd{min-height:36px;padding:5px 16px}[data-mh-view-rotation="true"] .mh-msheet-bd{padding:8px 14px}[data-mh-view-rotation="true"] .mh-msheet-ft{padding:6px 14px 8px}}
+@media (max-width:340px){[data-mh-view-rotation="true"] .mh-msheet{padding:0}[data-mh-view-rotation="true"] .mh-msheet-box,[data-mh-view-rotation="true"] .mh-msheet-box.wide,[data-mh-view-rotation="true"] .mh-msheet-box.narrow{max-width:none;height:100%;border-width:0;border-radius:0;padding:0 env(safe-area-inset-right) 0 env(safe-area-inset-left)}[data-mh-view-rotation="true"] .mh-msheet-ft{padding-bottom:max(6px,env(safe-area-inset-bottom))}}
 `;
 const ensureModalSheetCss = () => {
   try {
@@ -1068,7 +1071,7 @@ const TrainingResultFx = ({ effect }) => {
               <span aria-hidden="true" className="mh-train-sweep" style={{'--d': `${base + 150}ms`}}/>
               <div className="relative flex items-center gap-2 mb-1.5">
                 <span className={`${compact ? 'h-8 w-8' : 'h-14 w-14'} shrink-0 overflow-hidden rounded-full border border-white/15 bg-black/40 flex items-center justify-center`}>
-                  {entry.imgUrl ? <DyedMonsterImage baseId={entry.baseId} src={entry.imgUrl} alt="" masuColors={entry.colors} className="h-full w-full object-contain"/> : <span className="text-xl">{entry.emoji}</span>}
+                  {entry.imgUrl ? <DyedMonsterImage artRoom={1} baseId={entry.baseId} src={entry.imgUrl} alt="" masuColors={entry.colors} className="h-full w-full object-contain"/> : <span className="text-xl">{entry.emoji}</span>}
                 </span>
                 <b className={`min-w-0 truncate font-black text-white ${compact ? 'text-[12px]' : 'text-[16px]'}`}>{entry.name}</b>
               </div>
@@ -1168,7 +1171,7 @@ const SkillResultFx = ({ effect }) => {
               <span aria-hidden="true" className="mh-train-sweep" style={{'--d': `${base + 150}ms`}}/>
               <div className="relative flex items-center gap-2.5">
                 <span className={`${compact ? 'h-9 w-9' : 'h-12 w-12'} shrink-0 overflow-hidden rounded-full border border-white/15 bg-black/40 flex items-center justify-center`}>
-                  {c.iconUrl ? <img src={c.iconUrl} alt="" className="h-full w-full object-cover"/> : <span className="text-xl">{c.emoji || '⚡'}</span>}
+                  {c.iconUrl ? <img src={c.iconUrl} style={monsterArtStyle(c.iconUrl, undefined, "h-full w-full object-cover")} alt="" className="h-full w-full object-cover"/> : <span className="text-xl">{c.emoji || '⚡'}</span>}
                 </span>
                 <div className="min-w-0 flex-1 text-left">
                   <div className="truncate text-[9px] font-black text-amber-300 leading-tight">{c.monName}</div>
