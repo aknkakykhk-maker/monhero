@@ -123,6 +123,7 @@
 | bundle-tools-20261222-shikumi | シクミくん（本社） | claude/bundle-tools-1222 | 8d8f39c10cfa5213d24276a05c3cc4735ff098a1 | 2026-12-22 10:36 | 2026-12-22 10:36 | マージ済み | [#10496](https://github.com/aknkakykhk-maker/monhero/pull/10496) | まとめ(#10471・#10477・#10480・#10481・#10475・夜の検査の直し)。必須6件すべて成功(先端 8d8f39c1)。ミハリ不要。squash ではなく merge で入れる。元の5本もマージ済みになるので、5本の行も終わりにする【10:36 マージ係5: 組(2組)。CI 6件と全体成功・main bec14650 を含む・merge で入れる】【10:36 マージ係5: main c71707ff8f5f70bd5fdca497f1032c8dfd93e48a】 |
 | batch1-fixes-20261222 | 検査係5(まとめ役・窓口の指示) | claude/bundle-1-fixes-1222 | 8b44d91624b5ac53b33381a6c411ae828ea29518 | 2026-12-22 10:38 | 2026-12-22 10:38 | 保留 | [#10499](https://github.com/aknkakykhk-maker/monhero/pull/10499) | 1組のまとめ: #10486・#10489・#10490(枝をそのまま merge・更新履歴のぶつかりは両方残し)。main c71707ff(2組)を取り込み済み。CI 待ち・通ったら準備済み。最優先(窓口) |
 | karui-compare-scenes-1222 | カルイくん | claude/karui-compare-scenes | a0062ecfc48c59228125bca974601789b0463d8f | 2026-12-22 10:54 | 2026-12-22 10:54 | 準備済み | [#10498](https://github.com/aknkakykhk-maker/monhero/pull/10498) | 撮り比べの場面を5つ足す(道具だけ・遊ぶ物は変わらない)。CI必須は全部成功 |
+| judge-level-fill-20261222 | フメンくん(クロード・ビート部)・受け手はマージ係5 | claude/judge-level-fill-20261222 | d2feac9b2e951511370f50e86a6e552cf579d178 | 2026-12-22 10:54 | 2026-12-22 10:54 | 準備済み | 未作成 | 判定用Lv.の控えの補い(5曲)と検査。手元464本OK・gateはミハリ不要 |
 
 ## 12月22日朝の切り替えに備えた控え（コーデックス12）
 
