@@ -69,7 +69,8 @@ function MasuSoulTraitsScreen({
         <ScreenHead title="魂格特性" accent="text-sky-200" onBack={closeScreen} backLabel="マスモン詳細へ戻る"
           note={<span className="text-[11px] font-black text-slate-300">{masu.name}</span>}
           right={<div className="text-right"><div className="text-[11px] font-black" style={{color:accent}}>{stageLabel}</div><div className="text-[10px] font-mono font-bold text-slate-400">Lv.{level}</div></div>}/>
-        <div className="shrink-0 grid grid-cols-3 gap-1.5 mb-2">
+        <div data-soul-points className="shrink-0 grid grid-cols-3 gap-1.5 mb-2">
+          {homeRefreshOn()&&<RefreshMbStand mon={{base:ALL_PLAYER_MONSTERS[masu.baseId],masu}}/>}
           <div className="rounded-xl border border-white/10 bg-sky-950/30 px-2 py-2 text-center"><div className="text-[10px] text-slate-400 font-black">未使用 魂格P</div><div className="text-lg font-black text-sky-300">{available}</div></div>
           <div className="rounded-xl border border-white/10 bg-violet-950/30 px-2 py-2 text-center"><div className="text-[10px] text-slate-400 font-black">使用済み</div><div className="text-lg font-black text-violet-300">{spent}</div></div>
           <div className="rounded-xl border border-white/10 bg-amber-950/30 px-2 py-2 text-center"><div className="text-[10px] text-slate-400 font-black">総獲得</div><div className="text-lg font-black text-amber-300">{earned}</div></div>
@@ -89,22 +90,22 @@ function MasuSoulTraitsScreen({
           style={{gridTemplateColumns:`repeat(${Math.max(1,SOUL_TRAIT_CATEGORIES.length)},minmax(0,1fr))`}}>
           {SOUL_TRAIT_CATEGORIES.map(category=><button key={category.id} type="button" role="tab" aria-selected={soulTraitTab===category.id} onClick={()=>{setSoulTraitTab(category.id);setSoulTraitSelectedId(null);setSoulTraitDraftLevels(0);}} className={`min-h-[44px] rounded-xl px-1 text-[11px] font-black leading-tight active:scale-95 ${soulTraitTab===category.id?'bg-sky-600 text-white':'border border-white/10 bg-slate-900 text-slate-400'}`} style={soulTraitTab===category.id?{boxShadow:'0 3px 12px #0006'}:undefined}>{category.label}</button>)}
         </div>
-        <div className={`${SCREEN_LIST_CLASS} space-y-2 pb-3`}>
+        <div data-soul-trait-list={soulTraitTab} className={`${SCREEN_LIST_CLASS} space-y-2 pb-3`}>
           {traits.length===0&&<ScreenEmpty emoji="🔮" lines={['このカテゴリの魂格特性はまだありません。','ほかのカテゴリを選んでください。']}/>}
           {traits.map(trait=>{
             const traitLevel=soulTraitLevel(masu,trait.id);
             const effect=soulTraitEffectValue(masu,trait.id);
             const maxed=Number.isFinite(trait.maxLevel)&&traitLevel>=trait.maxLevel;
-            return <button type="button" key={trait.id} data-soul-trait-card={trait.id} onClick={()=>openTrait(trait)} className="w-full min-h-[72px] mh-panel rounded-2xl border border-white/10 bg-slate-900 p-3 text-left active:scale-[.99]">
+            return <button type="button" key={trait.id} data-soul-trait-card={trait.id} data-lv={traitLevel>0?'':undefined} onClick={()=>openTrait(trait)} className="w-full min-h-[72px] mh-panel rounded-2xl border border-white/10 bg-slate-900 p-3 text-left active:scale-[.99]">
               <div className="flex items-start justify-between gap-2"><div className="min-w-0"><div className="text-[12px] font-black text-white">{trait.name}</div><div className="mt-0.5 text-[10px] font-bold leading-relaxed text-slate-400">{helpWrap(trait.desc)}</div></div><div className="shrink-0 text-right"><div className="text-[10px] font-black text-sky-300">{traitLevel>0?`Lv.${traitLevel}`:'未習得'}</div>{traitLevel>0&&<div className="text-[10px] font-mono font-black text-emerald-300">{formatSoulTraitEffect(trait,effect)}</div>}</div></div>
-              <div className="mt-2 flex items-center justify-between gap-2 text-[10px] font-black"><span className="text-slate-400">{trait.id==='coordination'?'習得':'1段階'} {trait.costPerLevel}P</span><span className={maxed?'text-amber-300':unlocked&&maxSoulTraitUpgradeLevels(masu,trait.id)>0?'text-sky-300':'text-slate-400'}>{maxed?'MAX':unlocked?'タップして強化':'閲覧のみ'}</span></div>
+              <div className="mt-2 flex items-center justify-between gap-2 text-[10px] font-black"><span className="text-slate-400">{trait.id==='coordination'?'習得':'1段階'} {trait.costPerLevel}P</span><span className={maxed?'text-amber-300':unlocked&&maxSoulTraitUpgradeLevels(masu,trait.id)>0?'text-sky-300':'text-slate-400'}>{maxed?'MAX':unlocked?(homeRefreshOn()?'強化できる':'タップして強化'):'閲覧のみ'}</span></div>
             </button>;
           })}
           <div className="rounded-xl border border-white/10 bg-black/30 px-3 py-2 text-[10px] font-bold leading-relaxed text-slate-400">魂格特性による総合力加算：使用済み魂格P {spent} × 10 = <b className="text-amber-300">+{spent*10}</b><br/>実戦での合成後効果・攻撃予測への反映は、戦闘接続時に同じ特性データから計算します。</div>
         </div>
         <div className={SCREEN_FOOTER_CLASS}>
           <div className="mb-2 flex items-center gap-2">
-            <div className="min-w-0 flex-1 rounded-xl border border-white/10 bg-slate-900 px-3 py-2"><div className="text-[10px] font-black text-slate-400">{SOUL_CRYSTAL_ITEM.emoji} {SOUL_CRYSTAL_ITEM.name}</div><div className={`text-[11px] font-black ${crystalHave>0?'text-fuchsia-300':'text-slate-400'}`}>所持 {crystalHave}個{bonusPoints>0?`(使った分 +${bonusPoints}P)`:''}</div></div>
+            <div className="min-w-0 flex-1 rounded-xl border border-white/10 bg-slate-900 px-3 py-2"><div className="text-[10px] font-black text-slate-400">{homeRefreshOn()?'':`${SOUL_CRYSTAL_ITEM.emoji} `}{SOUL_CRYSTAL_ITEM.name}</div><div className={`text-[11px] font-black ${crystalHave>0?'text-fuchsia-300':'text-slate-400'}`}>所持 {crystalHave}個{bonusPoints>0?`(使った分 +${bonusPoints}P)`:''}</div></div>
             <button type="button" data-soul-crystal-open disabled={crystalHave<=0||soulTraitProcessingRef.current} onClick={()=>{setSoulTraitError('');setSoulCrystalOpen(true);}} className="min-h-[48px] shrink-0 rounded-xl bg-fuchsia-700 px-4 text-[11px] font-black text-white active:scale-95 disabled:opacity-30">結晶を使う</button>
           </div>
           <div className="flex items-center gap-2">
@@ -144,7 +145,7 @@ function MasuSoulTraitsScreen({
 
         {soulCrystalOpen&&<div className="fixed inset-0 z-[32100] flex items-center justify-center bg-black/80 p-4" role="dialog" aria-modal="true" aria-label="魂格の結晶を使う確認">
           <div data-soul-crystal-sheet className="w-full max-w-sm rounded-2xl border-2 border-fuchsia-500/60 bg-slate-950 p-5">
-            <div className="text-center text-xl mb-1">{SOUL_CRYSTAL_ITEM.emoji}</div><h3 className="text-center text-base font-black text-fuchsia-200">魂格の結晶を使う</h3>
+            <div className="text-center text-xl mb-1">{homeRefreshOn()?<RefreshMbSeal id="gem"/>:SOUL_CRYSTAL_ITEM.emoji}</div><h3 className="text-center text-base font-black text-fuchsia-200">魂格の結晶を使う</h3>
             <p className="mt-2 text-[10px] font-bold leading-relaxed text-slate-300">「{masu.name}」の魂格Pが、使った結晶1個につき +1 されます。使った結晶はもとに戻せません。</p>
             <div className="mt-2 rounded-xl border border-white/10 bg-black/30 px-3 py-2 text-[10px] font-black flex justify-between"><span className="text-slate-400">総獲得 魂格P</span><span className="text-amber-300">いま {earned}P</span></div>
             <div className="mt-1 rounded-xl border border-white/10 bg-black/30 px-3 py-2 text-[10px] font-black flex justify-between"><span className="text-slate-400">結晶の所持</span><span className="text-fuchsia-300">{crystalHave}個</span></div>
@@ -159,7 +160,7 @@ function MasuSoulTraitsScreen({
 
         {soulTraitRespecOpen&&<div className="fixed inset-0 z-[32100] flex items-center justify-center bg-black/80 p-4" role="dialog" aria-modal="true" aria-label="魂格特性の全リセット確認">
           <div data-soul-trait-respec-sheet className="w-full max-w-sm rounded-2xl border-2 border-cyan-500/60 bg-slate-950 p-5">
-            <div className="text-center text-xl mb-1">🌀</div><h3 className="text-center text-base font-black text-cyan-200">魂格特性を全リセット</h3>
+            <div className="text-center text-xl mb-1">{homeRefreshOn()?<RefreshMbSeal id="turn"/>:'🌀'}</div><h3 className="text-center text-base font-black text-cyan-200">魂格特性を全リセット</h3>
             <p className="mt-2 text-[10px] font-bold leading-relaxed text-slate-300">{spent>0?<>「{masu.name}」が使用した魂格P <b className="text-amber-300">{spent}P</b> を全て未使用へ戻します。</>:<>「{masu.name}」は、魂格特性にはまだ振っていません。</>}魂格段階・Lv・最高初到達Lvは変わりません。</p>
             {/* 結晶で増やしたぶんは結晶として持ち物へ戻る(2026-10-21 社長「結晶で使った分は結晶にもどる仕様にしたい」)。0個のときは出さない */}
             {bonusPoints>0&&<p data-soul-trait-respec-crystal={bonusPoints} className="mt-2 rounded-xl border border-fuchsia-400/40 bg-fuchsia-950/40 px-3 py-2 text-[10px] font-black leading-relaxed text-fuchsia-100">🔮 魂格の結晶 <b className="text-fuchsia-200">{bonusPoints}個</b> が持ち物に戻ります。結晶で増やした魂格P {bonusPoints}P はこのモンスターから無くなり、戻った結晶はほかのマスモンにも使えます。</p>}
