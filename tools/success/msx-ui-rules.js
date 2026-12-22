@@ -55,7 +55,7 @@ function msxUiRulesMeasure() {
       if (abs) continue;
       const rg = document.createRange(); rg.selectNodeContents(n); rs.push(...[...rg.getClientRects()].filter((q) => q.width > 0 && q.height > 0));
     }
-    if (probe) { const q = probe.getBoundingClientRect(); if (rs.length && q.width > 0 && q.height > 0) rs.push(q); probe.remove(); ki.removeAttribute('data-msx-probe'); }
+    if (probe) { const q = probe.getBoundingClientRect(); if (q.width > 0 && q.height > 0) rs.push(q); probe.remove(); ki.removeAttribute('data-msx-probe'); }
     if (!rs.length) return null;
     const L = Math.min(...rs.map((q) => q.left)); const Rr = Math.max(...rs.map((q) => q.right)); const T = Math.min(...rs.map((q) => q.top)); const B = Math.max(...rs.map((q) => q.bottom));
     const dx = (L + Rr) / 2 - (R.left + R.right) / 2; const dy = (T + B) / 2 - (R.top + R.bottom) / 2;

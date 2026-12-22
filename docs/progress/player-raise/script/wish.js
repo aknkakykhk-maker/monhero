@@ -16,7 +16,7 @@ const MONSUC_SCRIPT_WISH = Object.freeze([
   { id:'ev.wish.ask.cup.mua1', who:'mua', e:'excited', t:'お願い！ {mon}が大会で勝つとこ、客席から見たいの！ 応援ならまかせて✨' },
   { id:'ev.wish.ask.cup.mua1b', who:'mua', e:'excited', bond:[1,2], t:'お願いです！ {mon}が大会で勝つところを、客席から見たいです！ 応援はまかせてください✨' },
   { id:'ev.wish.ask.cup.atsu1', who:'atsu', e:'excited', t:'大会でひとつ、勝ちを取りにいかないか？ {mon}なら、いけると思うんだよ' },
-  { id:'ev.wish.ask.cup.kiki1', who:'kiki', e:'excited', t:'大会で、{mon}の一撃を見せてほしいでつ。押し切るところを、みんなに見せましょ' },
+  { id:'ev.wish.ask.cup.kiki1', who:'kiki', e:'excited', t:'大会で、{mon}の一撃を見せてほしいでつ。押し切るところを、みんなに見せましょう' },
   ...C('ev.wish.ask.cup'),
   { id:'ev.wish.a.mua1', who:'mua', e:'happy', c:'a', t:'やったー！ {mon}、いっしょにがんばろ♪' },
   { id:'ev.wish.a.mua1b', who:'mua', e:'happy', c:'a', bond:[1,2], t:'うれしいです！ {mon}、いっしょにがんばりましょうね♪' },

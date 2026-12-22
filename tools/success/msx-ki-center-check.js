@@ -28,6 +28,8 @@ const T = '<button class="go" data-ki="x">記録</button>';
   r = await one(page, '<button class="go">記録</button>', '.msx button{padding-left:8px}'); check('印の無いボタンも、これまでどおり4pxで落ちる', r.off.length === 1, r.off.join());
   r = await one(page, T, '', false); check('印が描かれていない(見た目が切の)時は、字だけを測って通る', r.off.length === 0, r.off.join());
   r = await one(page, T, '.msx button{padding-left:8px}', false); const r2 = await one(page, '<button class="go">記録</button>', '.msx button{padding-left:8px}', false); check('印が描かれていない時の答えは、data-ki の無いボタンと同じ', r.off.join() === r2.off.join(), `${r.off.join()} / ${r2.off.join()}`);
+  r = await one(page, '<button class="go" data-ki="x" aria-label="記録"></button>', '.on [data-ki]::before{margin:0}'); check('字が無く印だけのボタンも、真ん中なら通る', r.off.length === 0, r.off.join());
+  r = await one(page, '<button class="go" data-ki="x" aria-label="記録"></button>', '.on [data-ki]::before{margin:0}.msx button{padding-left:8px}'); check('字が無く印だけのボタンを4pxずらすと落ちる', r.off.length === 1, r.off.join());
   // 折り返し・印のマイナスの余白を含めて、本物の部品のボタンと同じ答えになるか
   for (const [n, tx, css] of [['1行', '記録', ''], ['2行に折れる', '記録を<br>見る', ''], ['すき間(gap)つき', '記録', '.msx button{gap:9px}']]) {
     const pos = async (html) => { await page.setContent(`<style>${BASE}${css}</style><div class="msx on">${html}</div>`); return page.evaluate(() => { const e = document.querySelector('button'); const g = document.createRange(); g.selectNodeContents(e); const q = [...g.getClientRects()]; const R = e.getBoundingClientRect(); const t = q.filter((x) => x.width && x.height); return { l: Math.min(...t.map((x) => x.left)) - R.left, r: Math.max(...t.map((x) => x.right)) - R.left }; }); };

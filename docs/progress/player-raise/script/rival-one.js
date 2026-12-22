@@ -12,7 +12,7 @@ const MONSUC_SCRIPT_RIVAL_ONE = Object.freeze([
   { id:'ev.rv1.none.mua1', who:'mua', e:'normal', t:'{rival}とは、まだちゃんと戦ってないんだよね。どっかで当たるかな？' },
   { id:'ev.rv1.none.mua1b', who:'mua', e:'normal', bond:[1,2], t:'{rival}とは、まだきちんと戦っていませんね。どこかで当たるでしょうか' },
   { id:'ev.rv1.none.atsu1', who:'atsu', e:'normal', t:'{rival}とはまだやれてないな。大会の案内に名前があったら、出てみるのもありだぞ' },
-  { id:'ev.rv1.none.kiki1', who:'kiki', e:'normal', t:'{rival}とは、まだ火力くらべをしていませんね。大会の案内で、名前を探してみましょ' },
+  { id:'ev.rv1.none.kiki1', who:'kiki', e:'normal', t:'{rival}とは、まだ火力くらべをしていませんね。大会の案内で、名前を探してみましょう' },
 
   { id:'ev.rv1.up.narr1', who:'narr', t:'夕方の道で、{rival}が待っていた。前に会ったときより、ひとまわりたくましく見える。' },
   { id:'ev.rv1.up.mua1', who:'mua', e:'surprise', t:'{rival}、まぢ仕上げてきてるぢゃん…！ 前に負けたの、くやしかったんだね' },

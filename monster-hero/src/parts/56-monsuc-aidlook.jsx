@@ -111,7 +111,7 @@ function MsxAidStrip({ s, v }) {
   return (
     <>
       <style>{msxAidLookCss(aid)}</style>
-      {g ? <div className={`lk-strip${g.ready === true ? ' ready' : g.ready === false ? ' wait' : ''}`} data-msx-aidx-gauge={aid} data-msx-aidx-ready={g.ready == null ? undefined : String(g.ready)}><span className="lk-ic">{cardIconNode(t.icon, 16)}</span>{g.label ? <span className="lk-lb">{g.label}</span> : null}<MsxAidGaugeBody g={g}/>{g.note ? <span className="lk-n">{g.note}</span> : null}</div> : null}
+      {g ? <div className={`lk-strip${g.ready === true ? ' ready' : g.ready === false ? ' wait' : ''}`} data-msx-aidx-gauge={aid} data-msx-aidx-ready={g.ready == null ? undefined : String(g.ready)}><span className="lk-ic" data-ki={msxKiOf(t.icon)}>{msxKiOf(t.icon) ? null : cardIconNode(t.icon, 16)}</span>{g.label ? <span className="lk-lb">{g.label}</span> : null}<MsxAidGaugeBody g={g}/>{g.note ? <span className="lk-n">{g.note}</span> : null}</div> : null}
     </>
   );
 }
@@ -121,7 +121,7 @@ function MsxAidMini({ s }) {
   if (!aid || !s || s.aid !== aid) return null;
   const g = msxAidGaugeOf(aid, s, null);
   if (!g) return null;
-  return <span className={`lk-mini${g.ready === true ? ' ready' : g.ready === false ? ' wait' : ''}`} data-msx-aidx-mini={aid}><span className="lk-ic">{MSX_AIDLOOK[aid].icon}</span>{g.mini && g.n <= 0 ? <span className="lk-mn">{g.mini}</span> : <MsxAidGaugeBody g={g}/>}</span>;
+  return <span className={`lk-mini${g.ready === true ? ' ready' : g.ready === false ? ' wait' : ''}`} data-msx-aidx-mini={aid}><span className="lk-ic" data-ki={msxKiOf(MSX_AIDLOOK[aid].icon)}>{msxKiOf(MSX_AIDLOOK[aid].icon) ? null : MSX_AIDLOOK[aid].icon}</span>{g.mini && g.n <= 0 ? <span className="lk-mn">{g.mini}</span> : <MsxAidGaugeBody g={g}/>}</span>;
 }
 // 場面の左上の名札「(顔)✨ みゅあの特訓」
 function MsxAidName({ s }) {
@@ -129,7 +129,7 @@ function MsxAidName({ s }) {
   if (!aid || !s || s.aid !== aid) return null;
   const t = MSX_AIDLOOK[aid];
   const face = typeof msxFace === 'function' ? msxFace(aid, 'normal') : null; // 吹き出しと同じ出し口(着替えの服を固定しているときはその服の顔)
-  return <div className="lk-name" data-msx-aidx-name={aid}>{face ? <img src={face} alt=""/> : null}{cardIconNode(t.icon, 16)} {t.name}の特訓</div>;
+  return <div className="lk-name" data-msx-aidx-name={aid} data-ki={msxKiOf(t.icon)}>{face ? <img src={face} alt=""/> : null}{msxKiOf(t.icon) ? <span>{t.name}の特訓</span> : <>{cardIconNode(t.icon, 16)} {t.name}の特訓</>}</div>;
 }
 // 置き場所: トレーニングの下の列・主なボタンの左(切り札)
 function MsxAidSpBtn({ s, v, ctx }) {

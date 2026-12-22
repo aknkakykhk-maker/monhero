@@ -40,7 +40,7 @@ function MsxRivalWish({ run, setRun, v, ev, ctx, bondLv, onDone }) {
       <div className="v-talk">{lines.slice(0, 3).map((l, i) => <div key={i}>{nameOf(l) ? <span className="who">{nameOf(l)}</span> : null}{nameOf(l) ? `「${l.t}」` : l.t}</div>)}</div>
     </div>
     {ph === 'wish' && w ? <div className="rw-goal" data-msx-wish-goal><b>{msxWishGoal(w)}</b><small>{o.picked === 'b' ? '断っても、減る物はない' : <>{w.len || 6}ターンのあいだ・かなうと <em>能力ポイント +{w.pts || 10}</em></>}</small></div> : null}
-    {ph === 'wishres' ? <div className="rw-goal" data-msx-wish-res={o.r}><b>{o.r === 'done' ? <em>能力ポイント +{o.pts}</em> : '減った物はない'}</b><small>{msxWishGoal(o.wish)}{o.wish.need > 1 ? ` ${Math.min(o.wish.n, o.wish.need)}/${o.wish.need}回` : ''}</small></div> : null}
+    {ph === 'wishres' ? <div className="rw-goal" data-msx-wish-res={o.r}><b>{o.r === 'done' ? <em>能力ポイント +{o.pts}</em> : '減った物はない'}</b><small>{o.wish ? <>{msxWishGoal(o.wish)}{o.wish.need > 1 ? ` ${Math.min(o.wish.n, o.wish.need)}/${o.wish.need}回` : ''}</> : null}</small></div> : null}
     <div className="v-ft rw-two" style={{ marginTop: 8 }}>{ph === 'wish' && w && !o.picked
       ? <><button type="button" onClick={() => answer(false)} data-msx-wish-no>やめておく</button><button type="button" className="go" onClick={() => answer(true)} data-msx-wish-yes>やってみる ▶</button></>
       : <button type="button" className="go" onClick={() => onDone(run)} data-msx-rw-next>次へ ▶</button>}</div>
