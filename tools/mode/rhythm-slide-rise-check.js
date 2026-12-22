@@ -4,12 +4,12 @@
 //   node tools/mode/rhythm-slide-rise-check.js [--root <見る版の置き場>]        MH_RISE=soft|bold で、試作の2案のどちらを見るか(既定 bold)
 //
 // 【なぜ要るか】
-//   社長「地上から空中が色以外でわからないね」。坂の手がかり(厚み・折れ目・台や影・ふちの下をくぐる重なり)は、どれか1つ抜けても画面はふつうに動くので、見た目でしか気づけない。
+//   社長「地上から空中が色以外でわからないね」。坂の手がかり(厚み・折れ目・台や影・重なり)は、どれか1つ抜けても画面はふつうに動くので、見た目でしか気づけない。
 //   逆に、坂を暗くして目立たせると、帯が濁って道に沈む(社長「この綺麗さで進める」)。両方を数字で見張る。
 // 【見る物】
 //   1 坂の数え方(rhythmSlideRamps) … 同じ向きに続く分と、80ミリ秒までの平らは1つの坂。地上だけのスライドには坂が無い
 //   2 演奏画面(縦・横) … ①上り始め・上り切り・床に着く所の折れ目が、白黒でも別の面に見え、上がる坂は折れ目の先、下がる坂は折れ目の手前が明るい(向きが逆) ②坂の帯の見えやすさは月蝕（固定）の8割以上 ③坂の帯の色は月蝕（固定）と同じ(くすまない)
-//     ④空中の線のすぐ下のふちの所では、坂がふちの後ろに隠れる(ふちを重ね直すのは坂の幅だけ。コマごとに広がっていかない)
+//     空中の線との前後(空中にある部分は線の上・床の部分は下)は rhythm-sky-over-line-check.js が見る
 //   3 2D の描き方(WebGL が使えない端末・マルチの観戦) … 坂の帯の色が WebGL と同じ
 'use strict';
 const fs = require('fs'), path = require('path'), vm = require('vm');
@@ -45,9 +45,6 @@ let M; try { M = require('./rhythm-slide-rise-measure'); require(path.join(HERE,
     const L0 = pick(a, '下り始め', false), leave = [...pick(b, '下り始め', false)].filter(([k]) => L0.has(k)).map(([k, m]) => m.v.map((v, i) => (v + .05) / (L0.get(k).v[i] + .05))), turn = [...pick(b, '上り切り').values()].map(m => (m.v[1] + .05) / (m.v[0] + .05)); check(`${view}: 上がる坂は折れ目の先、下がる坂は折れ目の手前が光る`, leave.length >= 5 && M.pct(leave.map(v => v[0]), .5) >= 1.12 && (view === '横' || Math.abs(M.pct(leave.map(v => v[1]), .5) - 1) < .08) && M.pct(turn, .5) >= 1.15, `下がり始めの手前 ${M.pct(leave.map(v => v[0]), .5).toFixed(2)}倍・先 ${M.pct(leave.map(v => v[1]), .5).toFixed(2)}倍 / 上がり切りの先 ${M.pct(turn, .5).toFixed(2)}倍`);
     const seen = r => M.pct([...pick(r, '帯').values()].map(m => M.ratio(...m.v)), .5); check(`${view}: 坂の帯の見えやすさが落ちない(月蝕（固定）の8割以上)`, seen(b) >= seen(a) * .8, `${seen(a).toFixed(2)} → ${seen(b).toFixed(2)}`);
     const A = pick(a, '帯'), d = [...pick(b, '帯')].filter(([k]) => A.has(k)).map(([k, m]) => M.deltaE(m.rgb, A.get(k).rgb)); check(`${view}: 坂の帯の色が、月蝕（固定）と同じ(くすまない)`, d.length >= 10 && M.pct(d, .5) <= 4, `色の差(ΔE)の真ん中 ${M.pct(d, .5).toFixed(1)}・${d.length}か所`);
-// ふちは半透明のガラスなので、後ろの帯が少し透ける。帯の色(月蝕（固定）では帯がふちの手前にある)より、すぐ横のふちの色に近ければ、後ろに隠れている
-    const F = pick(a, 'ふち'), f = [...pick(b, 'ふち')].filter(([k]) => F.has(k)).map(([k, m]) => M.deltaE(m.rgb, m.edge) / M.deltaE(m.rgb, F.get(k).rgb)); check(`${view}: 空中の線のすぐ下では、坂がふちの後ろに隠れる`, f.length >= 3 && M.pct(f, .5) <= .6, `ふちとの差 ÷ 帯との差 ${M.pct(f, .5).toFixed(2)}・${f.length}か所`);
-    const w = b.edge.length ? Math.max(...b.edge) / b.width : NaN; check(`${view}: ふちを重ね直すのは、坂の幅だけ`, w <= .6, `道の場の幅の ${(w * 100).toFixed(0)}%まで・${b.edge.length}コマ`);
   }
   const A = pick(got['横坂'], '帯'), d = [...pick(got['横2D'], '帯')].filter(([k]) => A.has(k)).map(([k, m]) => M.deltaE(m.rgb, A.get(k).rgb)); check('2D の描き方でも、坂の帯の色が WebGL と同じ', d.length >= 10 && M.pct(d, .5) <= 6 && !got['横2D'].errors.length, `色の差(ΔE)の真ん中 ${M.pct(d, .5).toFixed(1)}・${d.length}か所`);
   done();

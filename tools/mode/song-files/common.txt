@@ -16953,8 +16953,8 @@ const rhythmBuildCanvasRenderer=()=>{
   // 地上の板が空中の面まで来ていないコマでは、重なりの描き直しも行わない。
   // skyFront … 空中の面の手前(断面・線・目盛り)を焼いた1枚(paintSkyFront)。lateSky … 空中の手元の光を drawSkyHits で描く(begin の lateSkyHits)
   // solid … 見やすい視点の板(地上=寝た板・空中=塊)で描く。描き手を付けるとき(attach)に決まり、演奏の途中では変わらない
-  // rise … 高さの変わるスライドの見せ方(RHYTHM_SLIDE_RISE)。riseEdge … このコマで描いた坂が、空中の面の手前のふちに掛かる左右の範囲(drawSkyEdge)
-  let groundTop=Infinity,skyFront=null,lateSky=false,solid=false,rise=null;const riseEdge=[1e9,-1e9];
+  // rise … 高さの変わるスライドの見せ方(RHYTHM_SLIDE_RISE)
+  let groundTop=Infinity,skyFront=null,lateSky=false,solid=false,rise=null;
   let floor3d=false,floor3d2=false,floor3d3=false,skySeen=false,sky3dWanted=false,case3=false;
   // スライドの帯を GPU に置いて描くか(作り替え B の S1・デバッグの切り替え)。WebGL の描き込み先で、帯の部品が作れたときだけ
   let gpuBandWanted=false;
@@ -19044,16 +19044,6 @@ const rhythmBuildCanvasRenderer=()=>{
     }
     ctx.globalAlpha=1;
   };
-  // 坂が空中の面の手前のふち(断面と線)に掛かる左右の範囲を覚える。このあと drawSkyEdge が、そこだけふちを重ね直す
-  const markRiseEdge=(note,g)=>{
-    const f=skyFront;if(!f)return;const now=Number(g.travel.chartNowMs),pad=rise.bevel?rise.bevel.max*rise.bevel.flare+4:4;
-    for(const [a,b] of riseParts(note).slope){
-      if(b<=now)continue;let last=null;
-      for(let i=0,from=Math.max(a,now);i<=10;i++){const p=slidePointAt(note,from+(b-from)*i/10,g);
-        if(last&&Math.max(p.y,last.y)>=f.y-24&&Math.min(p.y,last.y)<=f.y+f.h){riseEdge[0]=Math.min(riseEdge[0],p.l-pad,last.l-pad);riseEdge[1]=Math.max(riseEdge[1],p.r+pad,last.r+pad);}
-        last=p;if(p.floor<f.y-g.rect.height*.5)break;}
-    }
-  };
   // ---- 2D 版(WebGL の帯が使えない端末・マルチの観戦)。GPU の帯と同じ4回に分け、同じ値で描く ----
   // 時刻の範囲 list に掛かる区切りだけを、端を切って返す。h0・h1 は両端の高さ。区切り(quads)の床の位置 gy は視点の変換を掛ける前の値なので、ここで掛ける
   const riseCut=(note,quads,list,raised,lens)=>{
@@ -19103,6 +19093,7 @@ const rhythmBuildCanvasRenderer=()=>{
   };
   const drawSlideRise2d=(geo,quads,opts,note)=>{
     const g=geo.slideAt,parts=riseParts(note),part=opts.slidePart|0,{alpha}=opts,now=Number(g.travel.chartNowMs),W=rise.wall,B=rise.bevel;
+    if(!part)drawSlideRise2d(geo,quads,{...opts,slidePart:3},note);
     const list=part===1?parts.ground:part>1?parts.slope:parts.top;if(!riseWindow(note,list,g))return;
     if(part===2){
       if(W)drawRiseFront(note,g,alpha);
@@ -19120,7 +19111,6 @@ const rhythmBuildCanvasRenderer=()=>{
       }
       ctx.globalAlpha=1;return;
     }
-    if(part===3)markRiseEdge(note,g);
     const cut=riseCut(note,quads,list,part!==1,g.travel.eclipseProjection);if(!cut.length)return;
     if(B&&part!==1){
       ctx.globalAlpha=alpha;
@@ -19142,9 +19132,9 @@ const rhythmBuildCanvasRenderer=()=>{
     if(!band)return;
     const {failed,alpha}=opts,pressed=opts.pressed&&!opts.slideOff,dim=!!opts.slideOff&&!failed;
     const parts=rise&&!failed&&!opts.nodeBand&&opts.skySlideRgb&&skyZOn()&&rhythmSlideHasSky(note)?riseParts(note):null,part=parts?opts.slidePart|0:0;
+    if(parts&&!part)drawSlideGpu(note,geo,{...opts,slidePart:3}); // 空中のスライドは、坂の途中も空中の線の上に乗る(社長 12/23)。坂を先に、上に出た所をあとに
     const win=parts?riseWindow(note,part===1?parts.ground:part>1?parts.slope:parts.top,g):null;if(parts&&!win)return;
     if(part===2&&rise.wall)drawRiseFront(note,g,alpha);
-    if(part===3)markRiseEdge(note,g);
     if(!band.slide(note,g.travel,g.rect,g.halfH,sizeScale,win))return;
     // 案3(2026-10-16): 空中スライドを、白い芯から手の色がにじむ半透明の光の帯にする。GPU の帯の描き方のまま(社長「GPU から外すと重い」)。
     //   2D の描き方(drawSkySlideZ の case3)と同じ考え: 手の色の薄い塗り・外へにじむ縁・手の色の芯(足し算)・白い芯(足し算)
@@ -20462,7 +20452,7 @@ const rhythmBuildCanvasRenderer=()=>{
     // ★画素密度の上限は RHYTHM_NOTE_CANVAS_MAX_DPR(2)。options.maxDpr を渡すとさらに下げられる
     //   (warmSprites にも同じ値を渡すこと)
     begin(rect,options={}){
-      eclipseProjection=eclipse?options.eclipseProjection||null:null;riseEdge[0]=1e9;riseEdge[1]=-1e9;
+      eclipseProjection=eclipse?options.eclipseProjection||null:null;
       lateSky=eclipse&&options.lateSkyHits===true;
       if(eclipse){
         trailFrame++;
@@ -20746,9 +20736,9 @@ const rhythmBuildCanvasRenderer=()=>{
         ctx.restore();
       }
     },
-    // 見やすい視点: 面の上に出ていない所(床・坂)のあるスライドか。true なら、演奏の輪が drawSlideLow で3回に分けて描く。
-    //   床に敷く物(2)は地上のノーツより先に・床に着いている所(1)は地上のノーツと同じ段で・坂(3)は空中の面を重ねたあとに(膜でくすませない)。
-    //   坂のあとに drawSkyEdge が手前のふちだけを重ね直し、坂がふちの下をくぐって見える。面の上に出た所・板・押さえている光は、空中のノーツの段の drawNote が描く
+    // 見やすい視点: 床に着いている所か坂のあるスライドか。true なら、演奏の輪が drawSlideLow で床の側だけを先に描く。
+    //   床に敷く物(2)は地上のノーツより先に・床に着いている所(1)は地上のノーツと同じ段で(どちらも空中の線の下)。
+    //   坂と、面の上に出た所・板・押さえている光は、空中のノーツの段の drawNote が描く(空中の線の上)
     splitsSlide(note){
       if(!rise||!rhythmNoteIsSlide(note)||!rhythmSlideHasSky(note)||rhythmNoteIsNodeBand(note))return false;
       const p=riseParts(note);return p.ground.length>0||p.slope.length>0;
@@ -20758,14 +20748,6 @@ const rhythmBuildCanvasRenderer=()=>{
       const th=(eclipse&&eclipseTheme)||rhythmSkyTheme(),o={alpha:1,depthScale:1,brightness:1,slidePart:1,...opts,skySlideRgb:th.rgb,skySlideCore:th.core,skyHand:rhythmSkyHandOf(note)};
       touch();groundTop=0;if(!geo.slideGpu){drawSlide(geo,o,note);return;}
       slideCover(note,geo);drawSlideGpu(note,geo,o);if(ctx.coverBand)ctx.coverBand();
-    },
-    // 坂に掛かる所だけ、空中の面の手前のふち(断面と線)を重ね直す
-    drawSkyEdge(){
-      if(!ctx||!skyFront||!(riseEdge[1]>riseEdge[0]))return;
-      const f=skyFront,l=Math.max(0,riseEdge[0]-f.x),r=Math.min(f.w,riseEdge[1]-f.x),k=f.canvas.width/f.w;if(!(r-l>1))return;
-      ctx.setTransform(dpr,0,0,dpr,0,0);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-atop';
-      ctx.drawImage(f.canvas,l*k,0,(r-l)*k,f.canvas.height,f.x+l,f.y,r-l,f.h);
-      ctx.globalCompositeOperation='source-over';riseEdge[0]=1e9;riseEdge[1]=-1e9;
     },
     // マスモンの顔を1つ積む。bitmap は焼いた canvas、(cx,cy) は中心、size は一辺(どれも CSS px)。
     // 空中の面・区切り・ふち・空中の判定線を、いま描いてある地上のノーツの上にだけ重ね直す(2026-11-24 r1119-165 社長の選択「案J 地上を少し暗く」)。

@@ -3979,8 +3979,8 @@ function RhythmWatchLaneRoad({ chart, song = null, diffId = '', wide = false, on
         }
         // そのコマに届いた光を奥へ敷き、地上の板 → ガラスと空中の線 → 空中の手元の光 → 空中の板の順で重ねる。
         if (canvasHits && allowHits) renderer.drawHits(travel.hitY);
-        const paintSlides = (part) => { let any = false; for (let i = 0; i < skyNotes.length; i += 3) if (renderer.splitsSlide(skyNotes[i])) { any = true; renderer.drawSlideLow(skyNotes[i], skyNotes[i + 1], { ...skyNotes[i + 2], slidePart: part }); } return any; };
-        if (skyCover) paintSlides(2);
+        // 高さの変わるスライドが床に敷く影と台は、地上のノーツより先に(見やすい視点。演奏の輪と同じ順番)
+        if (skyCover) for (let i = 0; i < skyNotes.length; i += 3) if (renderer.splitsSlide(skyNotes[i])) renderer.drawSlideLow(skyNotes[i], skyNotes[i + 1], { ...skyNotes[i + 2], slidePart: 2 });
         for (let i = 0; i < groundNotes.length; i += 3) {
           if (groundNotes[i + 2].slidePart) renderer.drawSlideLow(groundNotes[i], groundNotes[i + 1], groundNotes[i + 2]);
           else renderer.drawNote(groundNotes[i], groundNotes[i + 1], groundNotes[i + 2]);
@@ -3988,7 +3988,6 @@ function RhythmWatchLaneRoad({ chart, song = null, diffId = '', wide = false, on
         groundNotes.length = 0;
         if (skyCover) {
           renderer.drawSkyCover(skyCover);
-          if (paintSlides(3)) renderer.drawSkyEdge();
           if (canvasHits && allowHits) renderer.drawSkyHits(travel.hitY);
           for (let i = 0; i < skyNotes.length; i += 3) renderer.drawNote(skyNotes[i], skyNotes[i + 1], skyNotes[i + 2]);
           skyNotes.length = 0;

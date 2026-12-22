@@ -27,19 +27,15 @@ async function collect({ song, view, at, sec, ls, root, overlay, still = false, 
     await page.addStyleTag({ content: '[data-rhythm-hud],[data-rhythm-song-clock],[data-rhythm-life],[data-rhythm-combo-box],[data-rhythm-judgment-text],[data-rhythm-hit-layer],header{visibility:hidden!important}' });
     await page.evaluate(() => {
       const R = RHYTHM_CANVAS_RENDERER, draw = R.drawNote.bind(R); R.drawHits = () => 0; R.drawSkyHits = () => 0; if (RHYTHM_STAGE_HUD.stop) RHYTHM_STAGE_HUD.stop(); window.__rise = [];
-      // 手前のふちを坂に重ね直す幅(毎コマ)。坂の無い所まで広がっていないかを見る
-      window.__edgeW = []; if (R.drawSkyEdge) { const c = R.stageCtx().ctx, paste = c.drawImage.bind(c), edge = R.drawSkyEdge.bind(R); let on = false; c.drawImage = (...a) => { if (on) window.__edgeW.push(a[7]); return paste(...a); }; R.drawSkyEdge = () => { on = true; try { edge(); } finally { on = false; } }; }
       // 帯の上の時刻 t の点(真ん中の x・半分の幅・y・床の y)。描き手の投影(rhythmSlideSegmentQuads)と同じ
       const pointAt = (n, t, g) => { const tr = g.travel, k = 1 - (rhythmScrollPos(t, n.scrollGroup) - rhythmScrollPos(tr.visualTime, n.scrollGroup)) / Number(tr.travelMs), y = Number(tr.spawnY) + rhythmProjectTravelProgress(k) * Number(tr.travelPx) + g.halfH, r = Math.min(1, y / g.rect.height), s = rhythmProjectSlideSpan(rhythmSlideExpectedLane(n, t), n, r, t); return { x: g.rect.width * s.center, half: g.rect.width * s.width * RHYTHM_BODY_WIDTH_RATIO / 2, y: y - rhythmSkyLiftPx(g.rect, r) * rhythmSlideSkyAt(n, t), floor: y }; };
       R.drawNote = (n, g, o) => {
-        const G = g.slideGpu || g.slideAt; if (G && n.slidePoints && !o.failed) { const now = Number(G.travel.chartNowMs), edge = rhythmSkyLineRatio() * G.rect.height + 9, end = n.slidePoints[n.slidePoints.length - 1].timeMs;
+        const G = g.slideGpu || g.slideAt; if (G && n.slidePoints && !o.failed) { const now = Number(G.travel.chartNowMs), end = n.slidePoints[n.slidePoints.length - 1].timeMs;
           for (const r of rhythmSlideRamps(n)) { if (Math.abs(r.b - r.a) < .7) continue;
             // 折れ目の手前と奥(35ms ずつ。板と重なる始めと終わりは測らない)
             for (const [kind, t] of [[r.b > r.a ? '上り始め' : '下り始め', r.from], [r.b > r.a ? '上り切り' : '下り切り', r.to]]) if (t - 45 > Math.max(now, n.timeMs) + 25 && t + 45 < end) { const a = pointAt(n, t - 35, G), b = pointAt(n, t + 35, G); if (Math.min(a.y, b.y) > 30) window.__rise.push({ id: `${n.index}/${r.from}/${kind}`, kind, up: r.b > r.a, a, b }); }
             // 坂の途中の帯と、そのすぐ外側(道の端の側)の床
             for (const k of [.3, .7]) { const t = r.from + (r.to - r.from) * k; if (t < Math.max(now, n.timeMs) + 40) continue; const c = pointAt(n, t, G), side = c.x > G.rect.width / 2 ? 1 : -1; if (c.y > 40) window.__rise.push({ id: `${n.index}/${r.from}/帯${k}`, kind: '帯', up: r.b > r.a, a: c, out: { x: c.x + side * (c.half + 16), y: c.y } }); }
-            // 坂が空中の線のすぐ下のふちに掛かっている所(ふちの真ん中の高さ)と、すぐ横のふち。先頭の板の光がふちに届くほど近い間は測らない
-            if (pointAt(n, Math.max(now, n.timeMs), G).y - edge > 60) for (let k = .05, last = null; k < .96; k += .05) { const t = r.from + (r.to - r.from) * k, c = pointAt(n, t, G); if (last && t > Math.max(now, n.timeMs) + 20 && (last.y - edge) * (c.y - edge) <= 0) { const side = c.x > G.rect.width / 2 ? 1 : -1; window.__rise.push({ id: `${n.index}/${r.from}/ふち`, kind: 'ふち', up: r.b > r.a, a: { x: c.x, half: c.half, y: edge }, out: { x: c.x + side * (c.half + 24), y: edge } }); break; } last = c; }
             // 坂の真ん中あたりの、道の真ん中の側の床
             const m = (r.from + r.to) / 2 + (r.to - r.from) * .05; if (m > now + 20) { const c = pointAt(n, m, G), side = c.x > G.rect.width / 2 ? -1 : 1; if (c.y > 40) window.__rise.push({ id: `${n.index}/${r.from}/床`, kind: '床', up: r.b > r.a, floor: { x: c.x + side * (c.half + (c.floor - c.y) * .32), y: c.floor } }); } } }
         return draw(n, g, o);
@@ -55,10 +51,9 @@ async function collect({ song, view, at, sec, ls, root, overlay, still = false, 
       const paint = q => [-.62, -.32, .32, .62].map(f => color(q.x + q.half * f, q.y)).reduce((a, c) => a.map((v, i) => v + c[i] / 4), [0, 0, 0]);
       // 帯の明るさは、真ん中の白い芯と左右の縁を避けて4か所の平均
       const face = q => { const v = [-.62, -.32, .32, .62].map(f => lum(q.x + q.half * f, q.y)); return v.reduce((a, b) => a + b, 0) / 4; };
-      for (const m of marks) out.push({ key: `${t}/${m.id}`, kind: m.kind, up: m.up, v: m.floor ? lum(m.floor.x, m.floor.y) : m.out ? [face(m.a), lum(m.out.x, m.out.y)] : [face(m.a), face(m.b)], rgb: m.out ? paint(m.a) : null, edge: m.kind === 'ふち' ? color(m.out.x, m.out.y) : null });
+      for (const m of marks) out.push({ key: `${t}/${m.id}`, kind: m.kind, up: m.up, v: m.floor ? lum(m.floor.x, m.floor.y) : m.out ? [face(m.a), lum(m.out.x, m.out.y)] : [face(m.a), face(m.b)], rgb: m.out ? paint(m.a) : null });
     }
-    const edge = await page.evaluate(() => window.__edgeW.slice(-60));
-    return { out, edge, width: box.w, errors: p.errors };
+    return { out, errors: p.errors };
   } finally { await p.browser.close(); }
 }
 module.exports = { collect, ratio, pct, deltaE };
