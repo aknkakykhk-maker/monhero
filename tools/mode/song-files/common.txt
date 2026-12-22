@@ -14754,12 +14754,13 @@ const rhythmClearViewActive=()=>{
 };
 // 見やすい視点で、高さの変わるスライド(地上→空中・空中→地上)の持ち上がりを見せる形(2026-12-23 社長「地上から空中が色以外でわからないね」)。
 //   split … 面の下を通る所と、面の上に出た所の境の高さ。低い所は空中の面と線の下に描く
-//   shade・valley・crest・light … 坂の陰。上りの面は手前を向くので深い色に、上り始めの谷はさらに暗く、上り切る所は光る。下りの面は奥を向いて寝るので明るい
+//   light・valley・shade … 坂の光と陰。坂の面は明るくし(下りは7割)、始まりの谷(valley)と、面のすぐ下の暗がり(shade。上り切る手前だけ)を暗くする。
+//     坂を全部暗くすると、帯そのものが道に沈んで見えにくくなる(帯と床の明るさの比が 縦4.7→2.3。rhythm-slide-rise-measure.js で測る)
 //   bevel … 帯の厚み(高さに合わせて厚くなる)。share は床までの長さに対する割合・max は手前での厚みの上限(px)・flare は外への広がり・side は右の面の暗さ
 //   wall・front … 坂を床まで届く台にする側面と手前の面 / shadow・shift … 床に残る影の濃さと、上がるほど道の真ん中へ離れる量 / fold … 折れ目の光
 const RHYTHM_SLIDE_RISE=Object.freeze({
-  soft:Object.freeze({split:.99,shade:.4,valley:.45,crest:.35,light:.25,bevel:Object.freeze({share:.3,max:15,flare:.75,alpha:.9,low:.75,side:.4,rgb:'250,176,224',rgb2:'150,48,140',foot:.5}),wall:null,front:0,shadow:.74,shift:.5,fold:.85}),
-  bold:Object.freeze({split:.99,shade:.5,valley:.55,crest:.5,light:.35,bevel:Object.freeze({share:.36,max:20,flare:.8,alpha:.95,low:.85,side:.36,rgb:'255,196,232',rgb2:'150,48,140',foot:.75}),wall:Object.freeze({flare:.34,alpha:.96,low:.96,side:.42,rgb:'196,92,176',rgb2:'64,52,170'}),front:.96,shadow:0,shift:0,fold:1}),
+  soft:Object.freeze({split:.99,light:.62,valley:.2,shade:.55,bevel:Object.freeze({share:.3,max:15,flare:.75,alpha:.9,low:.75,side:.4,rgb:'250,176,224',rgb2:'150,48,140',foot:.5}),wall:null,front:0,shadow:.74,shift:.5,fold:.85}),
+  bold:Object.freeze({split:.99,light:.72,valley:.28,shade:.62,bevel:Object.freeze({share:.36,max:20,flare:.8,alpha:.95,low:.85,side:.36,rgb:'255,196,232',rgb2:'150,48,140',foot:.75}),wall:Object.freeze({flare:.34,alpha:.96,low:.96,side:.42,rgb:'196,92,176',rgb2:'64,52,170'}),front:.96,shadow:0,shift:0,fold:1}),
 });
 const rhythmSlideRiseLook=()=>{try{const v=typeof localStorage!=='undefined'?localStorage.getItem('mh_rhythm_rise_proto_v1')||'':'';if(v[0]==='{'){const o=JSON.parse(v),b=RHYTHM_SLIDE_RISE[o.base]||RHYTHM_SLIDE_RISE.soft;return {...b,...o,wall:o.wall?{...RHYTHM_SLIDE_RISE.bold.wall,...o.wall}:o.wall===null?null:b.wall,bevel:o.bevel===null?null:{...b.bevel,...o.bevel}};}return RHYTHM_SLIDE_RISE[v]||null;}catch(e){return null;}};
 // この演奏(鑑賞・観戦も)をどの視点で描くか。演奏画面と観戦は、設定を直に見ずにここを通す。
@@ -15144,7 +15145,7 @@ const rhythmCreateGpuSlideBand=(gl,host)=>{
     // 白い縁(mode 8)を描く時刻の範囲(いまからの ms。rhythmSlideSkyEdgeSpans)。2D の drawSkySlideZ と同じ所で切る
     'uniform vec2 uEdgeT[8];uniform int uEdgeN;'+
     // 時刻で切り分ける範囲(uKeepIn=1 は範囲の中だけ・0 は外だけを塗る)
-    'varying float vWall;varying float vSlope;uniform float uShade;uniform float uValley;uniform float uCrest;uniform float uLight;uniform float uSide;uniform float uFade;uniform vec2 uKeepT[8];uniform int uKeepN;uniform float uKeepIn;'+
+    'varying float vWall;varying float vSlope;uniform float uShade;uniform float uValley;uniform float uLight;uniform float uSide;uniform float uFade;uniform vec2 uKeepT[8];uniform int uKeepN;uniform float uKeepIn;'+
     // drawSlide の airOf と同じ(高さを1/32刻みにそろえる)
     'float air(){return floor(clamp(vSky*1.6,0.0,1.0)*32.0+0.5)/32.0;}'+
     // 月蝕の空中の帯は _slide で現在時刻の頂点から作り、手前はすでに切ってある。
@@ -15170,16 +15171,16 @@ const rhythmCreateGpuSlideBand=(gl,host)=>{
     'else if(uMode==11){float k=1.0-abs(vWall*2.0-1.0);c=vec4(uColor.rgb,uColor.a*k*(vAcross.x>0.0?uSide:1.0));}'+
     // 坂の下の床の影。床を離れる所がいちばん濃く、上がるほどふちがぼけて薄れ、上がり切ると消える
     'else if(uMode==12){float h=clamp(vWall,0.0,1.0);float e=abs(vAcross.x)/max(vAcross.y,0.001);c=vec4(uColor.rgb,uColor.a*(1.0-smoothstep(0.86-0.5*h,1.0,e))*smoothstep(0.0,0.05,h)*(1.0-smoothstep(0.55,1.0,h)));}'+
-    // 坂の陰: 上りの面は手前を向くので、空中の宝石の手前の面と同じ深い色に。谷の折れ目はさらに暗く、上り切る所で光を受ける。下りの面は奥を向いて寝るので明るい
-    'if(uShade>0.0){float h=clamp(vWall,0.0,1.0);float up=clamp(vSlope,0.0,1.0);float dark=up*mix(uShade*(1.0-0.25*h),1.0,uValley*(1.0-smoothstep(0.0,0.26,h)));'+
-    'float lit=max(clamp(-vSlope,0.0,1.0)*uLight,up*uCrest*smoothstep(0.8,1.0,h));c=vec4(mix(mix(c.rgb,vec3(46.0,6.0,84.0)/255.0,min(dark,0.97)),vec3(1.0),lit),mix(c.a,0.95,max(up*uShade,lit)));}'+
+    // 坂の光と陰: 坂の面は光を受けて明るい(上りは手前を向くので強く・下りはその7割)。始まりの谷と、空中の面のすぐ下(上り切る手前)は暗がりになり、折れ目が白黒でも立つ
+    'if(uShade>0.0){float h=clamp(vWall,0.0,1.0);float s=min(1.0,abs(vSlope));float dark=s*max(uValley*(1.0-smoothstep(0.0,0.2,h)),uShade*smoothstep(0.66,0.96,h));'+
+    'float lit=s*(vSlope>0.0?1.0:0.7)*uLight*(1.0-smoothstep(0.62,0.92,h));c=vec4(mix(mix(c.rgb,vec3(46.0,6.0,84.0)/255.0,dark),vec3(1.0,0.74,0.92),lit),mix(c.a,0.95,max(lit,dark)));}'+
     // Canvas の drawGlassBands と同じ濃さで、帯に映る光と影を重ねる。
     'vec4 ink=vec4(c.rgb*c.a,c.a)*uAlpha;'+
     // 高さ .05 の境目には、ごくわずかなゆとりを持たせる。高さ0→1を10に刻むスライドは最初の区切りの平均がちょうど .05 になり、
     // 計算の丸めで画素ごとに強い・弱いが入れ替わっていた(2D の drawGlassBands は .05 を越えた側に決まる)
     'if(uGlass>0.5){float x=0.5+0.5*vAcross.x/max(0.001,vAcross.y);'+
-    'float h=clamp(vSky,0.0,1.0);float ramp=uShade>0.0?clamp(vSlope,0.0,1.0):0.0;bool raised=h>0.0499||(uShade>0.0&&abs(vSlope)>0.01);float a=(x>.035-.015*h&&x<.12-.035*h) ? (raised?.55:.29) : ((x>.27-.18*h&&x<.37+.045*h) ? (raised?.24:.13) : 0.0);'+
-    'ink=mix(ink,vec4(mix(vec3(1.0),vec3(1.0,0.62,0.88),ramp),1.0),a*(1.0-0.45*ramp)*uAlpha);'+
+    'float h=clamp(vSky,0.0,1.0);bool raised=h>0.0499||(uShade>0.0&&abs(vSlope)>0.01);float a=(x>.035-.015*h&&x<.12-.035*h) ? (raised?.55:.29) : ((x>.27-.18*h&&x<.37+.045*h) ? (raised?.24:.13) : 0.0);'+
+    'ink=mix(ink,vec4(1.0),a*uAlpha);'+
     'if(x>.85-.185*h&&x<.97-.025*h)ink=mix(ink,vec4(16.0/255.0,4.0/255.0,48.0/255.0,1.0),(raised?.53:.25)*uAlpha);}'+
     // 1画素より細い所は、太さのぶんまで。uPart … 濃さそのままの所だけを塗る回(線が自分と重なる所のため。下の pass)。
     // uAdd … 光の足し算の塗り。明るい帯の上では、うすく足しただけで白く飽和してふちが太く見えるので、うすさを2乗で効かせる
@@ -15193,7 +15194,7 @@ const rhythmCreateGpuSlideBand=(gl,host)=>{
     gl.linkProgram(prog);if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(prog)||'band link');
   }catch(e){return null;}
   const edgeSpanBuf=new Float32Array(16),keepBuf=new Float32Array(16);
-  const U={};['uM0','uM1','uView','uEclipseView','uAa','uFill','uPart','uAdd','uSnow','uTnow','uTravel','uSpawnY','uTravelPx','uHalfH','uW','uH','uLanes','uTop','uCurve','uRoad','uFar','uSkyK','uGround','uSize','uHw','uG0','uG1','uMode','uColor','uColor2','uAlpha','uPhase','uMinHw','uCore','uSkyRise','uSkyType','uZ','uEdgeT','uEdgeN','uGlass','uTrimmed','uWall','uWallMax','uWallFrom','uFlare','uTaper','uFade','uSide','uShade','uValley','uCrest','uLight','uShift','uKeepT','uKeepN','uKeepIn']
+  const U={};['uM0','uM1','uView','uEclipseView','uAa','uFill','uPart','uAdd','uSnow','uTnow','uTravel','uSpawnY','uTravelPx','uHalfH','uW','uH','uLanes','uTop','uCurve','uRoad','uFar','uSkyK','uGround','uSize','uHw','uG0','uG1','uMode','uColor','uColor2','uAlpha','uPhase','uMinHw','uCore','uSkyRise','uSkyType','uZ','uEdgeT','uEdgeN','uGlass','uTrimmed','uWall','uWallMax','uWallFrom','uFlare','uTaper','uFade','uSide','uShade','uValley','uLight','uShift','uKeepT','uKeepN','uKeepIn']
     .forEach(name=>{U[name]=gl.getUniformLocation(prog,name);});
   // 頂点1つ = 前(4)・いま(4)・次(4)・高さ(前・いま・次の3)・[線のどちら側(±1、0=ずらさない), 丸の向き cos, sin, 使わない](4)
   const REC=19,STRIDE=REC*4,DISC_SEG=12;
@@ -15444,7 +15445,7 @@ const rhythmCreateGpuSlideBand=(gl,host)=>{
       u1f('uAlpha',Number.isFinite(Number(o.alpha))?Math.max(0,Math.min(1,Number(o.alpha))):1);u1f('uGround',o.ground?1:0);u1f('uMinHw',Number(o.minHw)||0);u1f('uCore',o.core?1:0);u1f('uZ',o.z?1:0);u1f('uGlass',o.glass?1:0);passTrim=o.trimmed?1:0;
       u1f('uWall',Number(o.wall)||0);u1f('uShade',Number(o.shade)||0);u1f('uShift',Number(o.shift)||0);
       if(o.wall){u1f('uWallMax',Number(o.wallMax)||0);u1f('uWallFrom',Number(o.wallFrom)||0);u1f('uFlare',Number(o.flare)||0);u1f('uSide',Number(o.side)||0);u1f('uTaper',Number(o.taper)||0);u1f('uFade',Number(o.fade)||0);}
-      if(o.shade){u1f('uValley',Number(o.valley)||0);u1f('uCrest',Number(o.crest)||0);u1f('uLight',Number(o.light)||0);}
+      if(o.shade){u1f('uValley',Number(o.valley)||0);u1f('uLight',Number(o.light)||0);}
       // keep … 時刻の範囲 spans の中(inside)または外だけを塗る
       {const keep=o.keep,n=keep?Math.min(8,keep.spans.length):0;
         if(n){const at=cur.u.tnow+e.t0;keepBuf.fill(0);for(let i=0;i<n;i++){keepBuf[i*2]=keep.spans[i][0]-at;keepBuf[i*2+1]=keep.spans[i][1]-at;}gl.uniform2fv(U.uKeepT,keepBuf);u1f('uKeepIn',keep.inside?1:0);}
@@ -18912,7 +18913,7 @@ const rhythmBuildCanvasRenderer=()=>{
     const ramps=rhythmSlideRamps(note);
     if(!ramps.spans){
       let x=0;for(const r of ramps){const t=(r.from+r.to)/2;x+=rhythmProjectSlideSpan(rhythmSlideExpectedLane(note,t),note,1,t).center-.5;}
-      ramps.spans=ramps.map(r=>[r.from,r.to]);ramps.up=ramps.filter(r=>r.b>r.a).map(r=>[r.from,r.to]);ramps.down=ramps.filter(r=>r.b<r.a).map(r=>[r.from,r.to]);ramps.side=x>0?-1:1;
+      ramps.spans=ramps.map(r=>[r.from,r.to]);ramps.up=ramps.spans.filter((s,i)=>ramps[i].b>ramps[i].a);ramps.down=ramps.spans.filter((s,i)=>ramps[i].b<ramps[i].a);ramps.side=x>0?-1:1;
     }
     return ramps;
   };
@@ -18922,11 +18923,13 @@ const rhythmBuildCanvasRenderer=()=>{
     const span=rhythmProjectSlideSpan(rhythmSlideExpectedLane(note,t),note,yRatio,t),half=g.rect.width*span.width*RHYTHM_BODY_WIDTH_RATIO/2*sizeScale,x=g.rect.width*span.center;
     return {l:x-half,r:x+half,y:y-rhythmSkyLiftPx(g.rect,yRatio)*rhythmSlideSkyAt(note,t),floor:y,scale:rhythmProjectionScale(Math.max(0,yRatio))};
   };
-  // 坂の台の手前の面(先頭が坂にいる間、板の下から床まで)。下り坂の台は、高い所ほど薄くして消す(手前の切り口が大きな壁に見えないように)
+  // 先頭がいる坂の台の濃さ。上がり切る手前で薄れて消える(ぱっと消えないように)。下り坂は、高い所ほど薄くして大きな壁に見せない
+  const riseFade=(note,now,up)=>{const h=rhythmSlideSkyAt(note,now),x=Math.max(0,Math.min(1,up?(h-.55)/.4:(h-.25)/.6));return 1-x*x*(3-2*x);};
+  // 坂の台の手前の面(先頭が坂にいる間、板の下から床まで)
   const drawRiseFront=(note,g,alpha)=>{
     const now=Number(g.travel.chartNowMs),r=now>Number(note.timeMs)?riseRamps(note).find(r=>now>=r.from&&now<r.to):null;if(!r)return;
     const q=slidePointAt(note,now,g),tall=q.floor-q.y,out=tall*rise.wall.flare;if(tall<1)return;
-    const x=Math.max(0,Math.min(1,(rhythmSlideSkyAt(note,now)-.25)/.6)),a=rise.front*(r.b<r.a?1-x*x*(3-2*x):1),paint=ctx.createLinearGradient(0,q.y,0,q.floor);
+    const a=rise.front*riseFade(note,now,r.b>r.a);if(a<=0)return;const paint=ctx.createLinearGradient(0,q.y,0,q.floor);
     paint.addColorStop(0,`rgba(104,40,128,${a})`);paint.addColorStop(1,`rgba(52,44,150,${a*.9})`);
     ctx.globalAlpha=alpha;ctx.fillStyle=paint;ctx.beginPath();ctx.moveTo(q.l,q.y);ctx.lineTo(q.r,q.y);ctx.lineTo(q.r+out,q.floor);ctx.lineTo(q.l-out,q.floor);ctx.closePath();ctx.fill();ctx.globalAlpha=1;
   };
@@ -18970,9 +18973,11 @@ const rhythmBuildCanvasRenderer=()=>{
         const now=Number(g.travel.chartNowMs),W=rise.wall,B=rise.bevel;
         if(part===2){
           const ramps=riseRamps(note),keep={spans:riseNear(ramps.spans,now),inside:true};
-          if(W)for(const fade of [0,1]){
-            const at=riseNear(fade?ramps.down:ramps.up,now);if(!at.length)continue;
-            band.pass('edges',{mode:10,wall:1,wallMax:1e4,flare:W.flare,side:W.side,fade,color:`rgba(${W.rgb},${W.alpha})`,color2:`rgba(${W.rgb2},${W.low})`,alpha,stencil:false,under:true,keep:{spans:at,inside:true}});
+          if(W){
+            const wall=(at,fade,a)=>{if(at.length&&a>0)band.pass('edges',{mode:10,wall:1,wallMax:1e4,flare:W.flare,side:W.side,fade,color:`rgba(${W.rgb},${W.alpha})`,color2:`rgba(${W.rgb2},${W.low})`,alpha:alpha*a,stencil:false,under:true,keep:{spans:at,inside:true}});};
+            const here=ramps.spans.find(s=>now>=s[0]&&now<s[1]),rest=list=>riseNear(here?list.filter(s=>s!==here):list,now);
+            if(here)wall([here],ramps.up.includes(here)?0:1,riseFade(note,now,ramps.up.includes(here)));
+            wall(rest(ramps.up),0,1);wall(rest(ramps.down),1,1);
           }
           if(rise.shadow)band.pass('fill',{mode:12,ground:true,z:false,shift:rise.shift*ramps.side,color:`rgba(3,1,12,${rise.shadow})`,alpha,stencil:false,under:true,keep});
           band.done();return;
@@ -18983,7 +18988,7 @@ const rhythmBuildCanvasRenderer=()=>{
           if(B.foot)band.pass('edges',{mode:11,wall:B.share*1.1,wallMax:B.max*1.1,wallFrom:.8,flare:B.flare,side:.8,taper:60,color:`rgba(255,236,250,${B.foot})`,alpha,stencil:false,keep});
         }
         const face=rhythmSkySlideByHand()?{mode:0,color:`rgba(${handRgb},${A.alpha})`}:{mode:9,color:`rgba(${A.ground||handRgb},${A.alpha})`,color2:`rgba(${A.air||handRgb},${A.alpha})`,spans:core};
-        band.pass('fill',{...face,glass:glassShine(),trimmed:eclipse,alpha,minHw:A.minHalfWidthPx,stencil:true,shade:rise.shade,valley:rise.valley,crest:rise.crest,light:rise.light,keep});
+        band.pass('fill',{...face,glass:glassShine(),trimmed:eclipse,alpha,minHw:A.minHalfWidthPx,stencil:true,shade:rise.shade,valley:rise.valley,light:rise.light,keep});
         band.pass('edges',{mode:8,hw:A.edgePx/2,color:`rgba(255,255,255,${A.edgeAlpha})`,alpha,minHw:A.minHalfWidthPx,stencil:true,spans:rhythmSlideSkyEdgeSpans(note),keep});
         band.pass('fill',{mode:7,hw:C.widthPx/2,core:true,additive:true,color:`rgba(${C.rgb},${C.alpha})`,alpha,stencil:true,spans:core,keep});
         if(dim)band.pass('fill',{mode:0,color:`rgba(${RHYTHM_SLIDE_DIM.rgb},${RHYTHM_SLIDE_DIM.alpha})`,alpha,minHw:A.minHalfWidthPx,stencil:true,trimmed:eclipse,keep});
