@@ -782,7 +782,9 @@ const GrowthFxLayer = ({ screen, load }) => {
         {/* 文の一行の札(裏クイックの結果)を先頭に。狭い画面で1枚だけ出す形(one)でも、結果が後ろに隠れない */}
         {[...small].sort((a, b) => (b.text ? 1 : 0) - (a.text ? 1 : 0)).slice(0, smallMax).map(c => <GrowthFxChip key={c.id} chip={c} level={level} held={false}/>)}
       </GrowthFxChipsBox>}
-      {sheet && (sheet.tier === 'level'
+      {sheet && (sheet.tier === 'level' && !sheet.sessionUps && typeof rewardFxOn === 'function' && rewardFxOn()
+        ? <RewardFxHappy key={sheet.id} sheet={sheet} onClose={() => growthFxDropSheet(sheet.id)}/>
+        : sheet.tier === 'level'
         ? <GrowthFxLevelUp key={sheet.id} sheet={sheet} level={level} onClose={() => growthFxDropSheet(sheet.id)}/>
         : <GrowthFxItemCard key={sheet.id} sheet={sheet} level={level} onClose={() => growthFxDropSheet(sheet.id)}/>)}
     </>

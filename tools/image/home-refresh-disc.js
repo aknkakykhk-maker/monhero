@@ -8,5 +8,8 @@ const IMG = path.join(__dirname, '..', '..', 'monster-hero', 'images');
 (async () => {
   const cut = await sharp(path.join(IMG, 'disc-icons/disc-stone-base.PNG')).trim({ threshold: 24 }).png().toBuffer({ resolveWithObject: true });
   await sharp(cut.data).resize(264, 264, { fit: 'fill', kernel: 'lanczos3' }).webp({ quality: 92, alphaQuality: 100, effort: 6 }).toFile(path.join(IMG, 'home-refresh/ui/disc.webp'));
-  console.log(`円の大きさ ${cut.info.width}×${cut.info.height} → 264×264`);
+  // もらう演出(44-reward-fx.jsx)で大きく出す分。原本の円の大きさのまま(縮めない・広げない)。横は斜めから見た原本を円に直すぶんだけ広がる
+  const side = Math.max(cut.info.width, cut.info.height);
+  await sharp(cut.data).resize(side, side, { fit: 'fill', kernel: 'lanczos3' }).webp({ quality: 92, alphaQuality: 100, effort: 6 }).toFile(path.join(IMG, 'home-refresh/ui/disc-large.webp'));
+  console.log(`円の大きさ ${cut.info.width}×${cut.info.height} → 264×264 と ${side}×${side}`);
 })();

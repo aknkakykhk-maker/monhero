@@ -213,6 +213,7 @@ function FriendsScreen({ resolveIconUrl, target = null, requestCount = 0, onBack
       const result = await task();
       if (!aliveRef.current) return;
       say(result);
+      if (result === 'accepted' && typeof rewardFxCard === 'function' && rewardFxCard({ title: 'フレンドになりました', rows: [{ name: 'フレンドの一覧に加わりました', amount: '', mark: 'friend' }] })) rewardFxSe('trainingGoal');
       if (thenReload) await reload();
     } finally {
       if (aliveRef.current) setBusy(false);
