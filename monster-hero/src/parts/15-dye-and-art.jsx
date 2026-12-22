@@ -1216,6 +1216,8 @@ const getDyeRegionMasks = (baseId, imgUrl, debugPlacement = null) => {
 //           白っぽくなるため、体の彩度に合わせた基準を数値で直接指定する。
 //   sat   … 選んだ色の彩度に掛ける倍率。1未満にすると淡く仕上がる。
 //           絵によっては同じ色でも色が乗りすぎて重く見えるので、その調整に使う。
+//   shade … 影が明るさではなく彩度だけで塗られている部位のための影。元の彩度が from を超えた分 × k だけ暗くする
+//           (min より暗くはしない)。書かない部位は今までと1画素も変わらない。
 // 値はモンスターごとに1つ書けば全部位に、配列で書けば部位ごとに効く(並びは MASU_COLOR_REGION_HUES と同じ)。
 //
 // 部位ごとに書き分けられるようにしているのは、白い部分にまったく色が入らなくなるため。
@@ -1231,7 +1233,10 @@ const MASU_COLOR_REGION_DYE = {
   // 染色②は白い部分なので比例させず(gloss なし)、そのぶん sat を強めに下げる。
   Ark: [{ gloss: 1.0, sat: 0.45 }, { sat: 0.72 }, { gloss: 0.45, sat: 0.85 }],
   Tiger: { gloss: true },
-  Mocchi: { gloss: 0.22 },
+  // モッチー: 体とくちばしは、影が「明るさは同じで色だけ濃い」塗りなので、明るさだけを残す染め方では影が消えていた
+  // (黒・白で染めると、体の明るさの幅が 11.6 → 0.8 / 0.3)。shade で、元の色が濃い所を暗くして影を残す。
+  // from はその部位のいちばん広い所の彩度(体 0.18・くちばし 0.44)より少し上なので、広い面の色は変わらない
+  Mocchi: [{ gloss: 0.22, shade: { from: 0.19, k: 1.1, min: 0.7 } }, { gloss: 0.22 }, { gloss: 0.22, shade: { from: 0.45, k: 1.2, min: 0.75 } }],
   // 近日公開予定の2体(2026-09-28・ユーザー指示「染色はこのゲームの重要な部分だから本気で仕上げて」)。
   // gloss の値は、その部位の元の絵の彩度の中央値〜上のほう(濃い所)に合わせた。濃い所は選んだ色になり、
   // 髪のハイライト・カエルのツヤ・淡い緑のドレスのように元が淡い所は淡いまま残るので、立体感が消えない
@@ -1277,18 +1282,18 @@ const _regionDyeSettingFor = (baseId, regionIdx) => {
   if (!v) return _NO_REGION_DYE;
   const one = Array.isArray(v) ? v[regionIdx || 0] : v;
   if (!one) return _NO_REGION_DYE;
-  return { gloss: one.gloss || false, sat: Number.isFinite(one.sat) ? one.sat : 1 };
+  return { gloss: one.gloss || false, sat: Number.isFinite(one.sat) ? one.sat : 1, shade: one.shade || null };
 };
 // ImageDataのピクセル配列(RGBA)を、指定した染色色idの狙った色相・彩度に置き換える(明度は元の陰影を保つ)
 const _recolorImageData = (data, colorId, baseId, regionIdx) => {
   const t = _resolveColorTarget(colorId);
   if (!t) return;
-  const { gloss, sat } = _regionDyeSettingFor(baseId, regionIdx);
-  _recolorPixels(data, t, gloss, sat);
+  const { gloss, sat, shade } = _regionDyeSettingFor(baseId, regionIdx);
+  _recolorPixels(data, t, gloss, sat, shade);
 };
 // 画素の置き換えの本体。色の決め方(t・gloss・sat)は呼ぶ側で決めて渡す。
 // _rgbToHsv / _hsvToRgb 以外を使わないので、そのまま裏の作業(Worker)へ写して動かせる(_dyeRecolorWorker)
-const _recolorPixels = (data, t, gloss, sat) => {
+const _recolorPixels = (data, t, gloss, sat, shade) => {
   const targetS = Math.max(0, Math.min(1, t.s * sat));
   let satRef = 1;
   if (typeof gloss === 'number') {
@@ -1307,7 +1312,8 @@ const _recolorPixels = (data, t, gloss, sat) => {
   for (let i = 0; i < data.length; i += 4) {
     if (data[i+3] < 10) continue;
     const [, ss, vv] = _rgbToHsv(data[i], data[i+1], data[i+2]);
-    const newV = t.vMin + (t.vMax - t.vMin) * vv;
+    const dim = shade ? Math.max(shade.min, 1 - shade.k * Math.max(0, ss - shade.from)) : 1;
+    const newV = t.vMin + (t.vMax - t.vMin) * vv * dim;
     const newS = gloss ? targetS * Math.min(1, ss / satRef) : targetS;
     const [r, g, b] = _hsvToRgb(t.h, newS, newV);
     data[i] = r; data[i+1] = g; data[i+2] = b;
@@ -1385,7 +1391,7 @@ const _dyeRecolorWorkerGet = () => {
       `const _hsvToRgb = ${_hsvToRgb.toString()};`,
       `const _recolorPixels = ${_recolorPixels.toString()};`,
       'self.onmessage = async (e) => {',
-      '  const { id, url, w, h, t, gloss, sat } = e.data;',
+      '  const { id, url, w, h, t, gloss, sat, shade } = e.data;',
       '  try {',
       '    const res = await fetch(url);',
       '    if (!res.ok) throw new Error("load");',
@@ -1396,7 +1402,7 @@ const _dyeRecolorWorkerGet = () => {
       '    ctx.drawImage(bmp, 0, 0, w, h);',
       '    if (bmp.close) bmp.close();',
       '    const imgData = ctx.getImageData(0, 0, w, h);',
-      '    _recolorPixels(imgData.data, t, gloss, sat);',
+      '    _recolorPixels(imgData.data, t, gloss, sat, shade);',
       '    ctx.putImageData(imgData, 0, 0);',
       '    const blob = await canvas.convertToBlob({ type: "image/png" });',
       '    self.postMessage({ id, blob });',
@@ -1430,7 +1436,7 @@ const _recolorInWorker = async (imgUrl, w, h, t, dye) => {
     if (!worker) return null;
     const url = new window.URL(imgUrl, window.location.href).href;
     const id = ++_dyeRecolorSeq;
-    const blob = await new Promise((resolve) => { _dyeRecolorWaiting.set(id, resolve); worker.postMessage({ id, url, w, h, t, gloss: dye.gloss, sat: dye.sat }); });
+    const blob = await new Promise((resolve) => { _dyeRecolorWaiting.set(id, resolve); worker.postMessage({ id, url, w, h, t, gloss: dye.gloss, sat: dye.sat, shade: dye.shade }); });
     return blob ? window.URL.createObjectURL(blob) : null;
   } catch (_) { return null; }
 };
@@ -1444,7 +1450,7 @@ const getRecoloredImage = (imgUrl, rawColorId, baseId, regionIdx) => {
   // 染め方は部位ごとに変えられるので、その設定もキーへ入れる。部位が違っても
   // 設定が同じなら同じ画像を使い回すので、書き分けていないモンスターの負荷は変わらない。
   const dye = _regionDyeSettingFor(baseId, regionIdx);
-  const cacheKey = baseId + '::' + dye.gloss + '/' + dye.sat + '::' + imgUrl + '::' + colorId;
+  const cacheKey = baseId + '::' + dye.gloss + '/' + dye.sat + (dye.shade ? '/' + dye.shade.from + '-' + dye.shade.k + '-' + dye.shade.min : '') + '::' + imgUrl + '::' + colorId;
   const cached = _dyeRecolorCacheGet(cacheKey);
   if (cached) return cached;
   const promise = new Promise((resolve) => {

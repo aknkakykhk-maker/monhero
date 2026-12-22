@@ -35,6 +35,13 @@
 // 迷ったら「公開初日に遊ぶ人がこれを読んで意味が分かるか」で決める。
 const CHANGELOG = [
   {
+    date: "2026-12-22 09:40", type:'update', group:'masu', title:'モッチーを染めたときの色が、きれいに付くようになりました', status:'new', helpId:'dye',
+    items:[
+      '手の端など、色が付かなかった所や、色がはみ出していた所を直しました。',
+      '黒や白などに染めても、首や腕、足の影が見えるようになりました。保存している色はそのままです。',
+    ],
+  },
+  {
     date: "2026-12-22 07:50", type:'content', group:'rhythm', status:'new',
     title:'ボス曲「DEINOS PHAINEIN」を追加しました',
     image:'images/song-art/deinos-phainein.jpg?v=7f2d4667598f',
