@@ -299,7 +299,7 @@ const BattleFxBoostStage = ({ anim, foe = null, foeId = null, slots, hand, enemy
     };
     const onHide = () => { if (document.visibilityState === 'hidden') stop(); }; // 画面を離れたら、途中の演出は捨てる(戻ったとき敵と使う子が必ず見える)
     document.addEventListener('visibilitychange', onHide);
-    return () => { S.alive = false; clearTimeout(S.simTimer); document.removeEventListener('visibilitychange', onHide); stop(); BATTLE_FX_BOOST.shown = false; live.current = null; BATTLE_FX_BOOST.close(); };
+    return () => { S.alive = false; clearTimeout(S.simTimer); document.removeEventListener('visibilitychange', onHide); stop(); BATTLE_FX_BOOST.shown = false; battleFxBoostMovieDrop(); live.current = null; BATTLE_FX_BOOST.close(); };
   }, [usable]);
 
   const mons = usable && Array.isArray(slots) ? slots : [], cards = usable && Array.isArray(hand) ? hand : [];

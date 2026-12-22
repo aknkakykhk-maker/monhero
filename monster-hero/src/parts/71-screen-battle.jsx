@@ -574,8 +574,9 @@ const BOSS_MOVIE_EXTRAS = Object.freeze({
 });
 const bossMovieExtras = (src) => BOSS_MOVIE_EXTRAS[String(src || '').split('?')[0]] || null;
 const bossMovieStore = { el: null, src: '', show: null };
-const preloadBossMovie = (src) => {
+const preloadBossMovie = (src, plain = false) => {
   if (!src || typeof document === 'undefined') return;
+  if (!plain && typeof battleFxBoostMoviePreload === 'function' && battleFxBoostMoviePreload(src)) return; // 強化した映像を流せる端末は、動画を読まない
   if (bossMovieStore.el && bossMovieStore.src === src) return;
   const el = document.createElement('video');
   // ★音なし・画面の中で再生(playsinline)にしておかないと、iPhone は自動で再生させてくれない
@@ -592,11 +593,14 @@ const preloadBossMovie = (src) => {
 // 流し終えたら true、流せなかったら false で終わる
 const playBossMovie = (src, info = {}) => new Promise((resolve) => {
   if (!src || typeof bossMovieStore.show !== 'function') { resolve(false); return; }
-  preloadBossMovie(src);
+  const boost = !info.plain && typeof battleFxBoostMoviePlay === 'function' ? battleFxBoostMoviePlay(src, { shake: bossMovieStore.shake !== false }) : null;
+  if (boost) { boost.then((ok) => resolve(ok || playBossMovie(src, { ...info, plain: true })), () => resolve(playBossMovie(src, { ...info, plain: true }))); return; }
+  preloadBossMovie(src, true);
   bossMovieStore.show({ src, info, done: resolve });
 });
 const BossMovieLayer = ({ shake = true }) => {
   const [req, setReq] = useState(null);
+  bossMovieStore.shake = shake;
   const [shakeKey, setShakeKey] = useState(0);
   const [canSkip, setCanSkip] = useState(false);
   const holderRef = useRef(null);

@@ -4,7 +4,7 @@
 #   読む物: tools/art-sources/battle-fx/received(♪ぽっけ♪の 2×2)・floriel-parts・fx-library の煙。★元の絵は読むだけ
 #   出す物: monster-hero/images/fx/battle/boost-<組>.webp と、場所の表 monster-hero/src/parts/24-battle-fx-boost-sheets.jsx
 #   元の絵は描き直さない(配る絵は、画面に出る大きさに合わせて縮める。SCALE)。余白を落とし、まわりに残る薄いもや(濃さ数%)だけを消す(社長が OK を出した見本と同じ処理)
-import json, math, os, re, sys
+import hashlib, json, math, os, re, sys
 from collections import deque
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
@@ -141,7 +141,7 @@ def elem(n):  # 属性の組み立て(水・氷・光・闇・炎)の絵。敵�
         P[k] = (im.resize((round(im.width * z), round(im.height * z)), Image.LANCZOS), (v[0] * z, v[1] * z), *v[2:])
     for k in S.get('own', []): P['x-' + k] = (Image.open(os.path.join(D, f'x-{k}.png')).convert('RGBA'), None)  # 敵だけの小物(照準・鏡・緑の + など)
     for h in S['dots']: P['d' + h] = (dot(h), None)
-    for h in {*S['halos'], '#000000'}: P['g' + h] = (halo(h), None)
+    for h in sorted({*S['halos'], '#000000'}): P['g' + h] = (halo(h), None)
     return P
 def mesh(im):  # 透明な所を貼らないための、横長の四角の並び [x, y, 幅, 高さ, …]。小さい絵・ほとんど埋まっている絵は None
     a = np.array(im)[..., 3] > 3; h, w = a.shape; R = []
@@ -178,7 +178,8 @@ def pack(name, P):
     X = {k: m for k, m in ((k, mesh(v[0])) for k, v in P.items() if k[1:2] != '#') if m}
     f = os.path.join(IMG, f'boost-{name}.webp'); q = SCALE.get(name, 1); B = A if q == 1 else shrink(A, round(WIDTH * q), round(H * q)); B.save(f, quality=88, alpha_quality=95, method=6)
     print(f'{name}: {B.width}x{B.height}  {os.path.getsize(f) // 1024}KB  メモリ {B.width * B.height * 4 / 1048576:.1f}MB')
-    return {'src': f'images/fx/battle/boost-{name}.webp', 'size': [WIDTH, H], 'mesh': X, 'sprites': T}
+    ver = hashlib.md5(open(f, 'rb').read()).hexdigest()[:12]  # 中身が変わったら端末に残った古い絵を使わせない(表とずれると絵が崩れる)
+    return {'src': f'images/fx/battle/boost-{name}.webp?v={ver}', 'size': [WIDTH, H], 'mesh': X, 'sprites': T}
 
 ALL = {'fire': fire, 'bolt': bolt, 'floriel': floriel, 'acts': acts, **{n: (lambda n=n: elem(n)) for n in ('water', 'ice', 'light', 'dark', 'flame', 'foe')}}
 if __name__ == '__main__':

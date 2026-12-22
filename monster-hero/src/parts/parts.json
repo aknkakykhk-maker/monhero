@@ -128,6 +128,14 @@
       "role": "敵の攻撃の演出を画面で動かす部品(結果は 60-app が決めた物を受け取って見せ分けるだけ)"
     },
     {
+      "file": "24-battle-fx-boost-apoc.jsx",
+      "role": "必殺技「アポカリプス」の映像(見本から自動で取り込む: tools/battle/battle-fx-boost-movie-sync.js)"
+    },
+    {
+      "file": "24-battle-fx-boost-movie.jsx",
+      "role": "強化した必殺技の映像を戦いの画面に重ねて流す部品(音・とばす・手放す。流せない時は今までの動画)"
+    },
+    {
       "file": "24-battle-fx-boost-stage.jsx",
       "role": "技の演出の強化を戦いの画面に置く部品(1発の段取り・canvas・使う子の焼き・CRITICAL!)"
     },

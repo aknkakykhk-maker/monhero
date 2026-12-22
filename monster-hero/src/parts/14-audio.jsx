@@ -311,6 +311,7 @@ const Audio_ = (() => {
     "audio/nv-amb-wall-wind.mp3": "9b51d236e3b2",
     "audio/nv-amb-wind-soft.mp3": "9a3dd5b5665d",
     "audio/nv-amb-wind.mp3": "765781f9e9d8",
+    "audio/se-awakened-moo-apocalypse-2.mp3": "6c5f32a6a789",
     "audio/se-awakened-moo-apocalypse.mp3": "3ed18e30e8e7",
     "audio/se-bt-blade-1.mp3": "97cf36993d66",
     "audio/se-bt-blade-2.mp3": "e8e24a090a2a",
@@ -1495,7 +1496,7 @@ const Audio_ = (() => {
       let done = false;
       const dispose = () => { if (done) return; done = true; try { player.dispose(); } catch (e) {} };
       player.onstop = dispose;
-      player.start();
+      if (opts?.from > 0) player.start(undefined, opts.from); else player.start(); // from = 途中の秒から鳴らす
       const stop = (fadeSec = 0.25) => {
         if (done) return;
         if (fadeSec === 0) { try { player.stop(); } catch (e) {} dispose(); return; }
@@ -1505,7 +1506,7 @@ const Audio_ = (() => {
       return { stop };
     } catch (e) { return null; }
   };
-  const playSeFile = (src) => playSeFileOn(src, false);
+  const playSeFile = (src, opts) => playSeFileOn(src, false, opts);
   const fgPlaySeFile = (src, opts) => playSeFileOn(src, true, opts);
   // 表へ戻ったら、出口の時計が実時間どおり進んでいるかを確かめる(2026-11-15 r1115-205)。0.4秒後に印を付け、さらに0.9秒後に比べる。
   //   止まっていたら作り直して鳴らし直す(演奏中の曲があるときは作り直さず、次のタップまで待つ)。起こせていなければ、次のタップで作り直す
