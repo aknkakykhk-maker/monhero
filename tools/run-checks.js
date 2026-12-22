@@ -147,6 +147,7 @@ const FORCE_CHECKS = [
   { re: /^monster-hero\/src\/parts\/30-rhythm-play\.jsx$|^tools\/mode\/rhythm-fullcombo-se-check\.js$/, checks: ['mode/rhythm-fullcombo-se-check.js'], why: 'フルコンボ等の音が設定ごとに1回だけ鳴る' },
   { re: /^monster-hero\/src\/parts\/(30-rhythm-play|77-screen-rhythm-multi|43-player-rank-ui|14-audio)\.jsx$|^tools\/mode\/rhythm-scene-se-check\.js$/, checks: ['mode/rhythm-scene-se-check.js'], why: 'モンヒロビートの場面の音(3・2・1・新記録・入室・MVP・数え上げ)が何回・いつ鳴るか' },
   // 撮り比べの控えと、更新履歴の測り方(2026-12-22)。控えを直したら、緩くなっていないかと撮り比べの両方を回す
+  { re: /^(tools\/browser\/stable-shot\.js|monster-hero\/data\/assistants\.js)$/, checks: ['browser/visual-intended-check.js'], why: '撮り比べで助手のひとことを固定できるか' },
   { re: /^tools\/browser\/(visual-intended(\.js|\.json|-check\.js)|changelog-fit\.js)$/, checks: ['browser/visual-intended-check.js', 'browser/visual-compare-check.js'], why: '撮り比べの控えが緩くないか・更新履歴の項目の測り方' },
   // 選び方そのもの(2026-11-11)。選び方を直したら、名指しで読む検査が漏れていないか・どの領域にも入らない検査が無いかを確かめる
   { re: /^tools\/run-checks(-deps)?\.js$|^tools\/run-checks-(always|known-fail)\.json$/, checks: ['run-checks-select-check.js'], why: '--changed の選び方(漏れ・どこにも入らない検査)' },
