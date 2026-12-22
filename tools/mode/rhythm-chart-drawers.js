@@ -124,6 +124,28 @@ const chooseEnergySpread=(audio,difficulty,{weightRate=null,strong=false}={})=>{
   const lighter=sections.filter(x=>x.scale<1).length,heavier=sections.length-lighter;
   return {id:'R6',use:true,strong:!!strong,sections,reason:`${strong?'盛り上がりの順に量をそろえ、谷もはっきりさせる':'盛り上がりの順に量をそろえる'}(軽くする区切り ${lighter}・重くする区切り ${heavier}・倍率 ${sections.map(x=>'×'+x.scale).join('/')})`};
 };
+// R6 の参考譜面版(2026-12-21・DEINOS PHAINEIN・社長「参考動画も見せて譜面を参考にできる？」)。曲の一覧に refDensity を書いた曲だけに効く(既定は切)。
+//   refDensity … [[開始ms,終わりms,1秒あたりの量],…](ゲームの時刻)。参考の動画のコンボ数の増え方などから人が読んだ物。
+//   盛り上がりの順ではなく、参考の曲線の形へ量を配る: 4小節ごとに「参考の量 ÷ 参考の平均」に、いま置けた量の平均を掛けた所を狙う。
+//   曲全体のノーツ数は変えない(配り方だけ)。その小節に無い音は叩かせないのは生成器の側が守る。倍率は 0.5〜2 に収める
+const REF_SCALE_MIN=.5,REF_SCALE_MAX=2,REF_WINDOW_BARS=4;
+const refRateOf=(curve,fromMs,toMs)=>{let sum=0,cover=0;for(const [a,b,rate] of curve){const lo=Math.max(a,fromMs),hi=Math.min(b,toMs);if(hi>lo){sum+=rate*(hi-lo);cover+=hi-lo;}}return cover>(toMs-fromMs)*.5?sum/cover:null;};
+const chooseRefDensitySpread=(curve,{weightRate,barStartMs,firstBar,lastBar})=>{
+  if(!Array.isArray(curve)||!curve.length||!weightRate)return {id:'R6',use:false,reason:'参考の曲線が無い'};
+  const rows=[];
+  for(let bar=firstBar;bar<=lastBar;bar+=REF_WINDOW_BARS){
+    const end=Math.min(lastBar+1,bar+REF_WINDOW_BARS),fromMs=barStartMs(bar),toMs=barStartMs(end);
+    const ref=refRateOf(curve,fromMs,toMs),rate=weightRate(fromMs,toMs),seconds=Math.max(.001,(toMs-fromMs)/1000);
+    if(ref!=null&&rate>0)rows.push({startBar:bar,endBarExclusive:end,ref,rate,seconds});}
+  if(rows.length<3)return {id:'R6',use:false,reason:'参考の曲線と重なる小節が少ない'};
+  const sec=rows.reduce((t,r)=>t+r.seconds,0),meanRate=rows.reduce((t,r)=>t+r.rate*r.seconds,0)/sec,meanRef=rows.reduce((t,r)=>t+r.ref*r.seconds,0)/sec;
+  const sections=[];
+  for(const r of rows){const raw=meanRate*(r.ref/meanRef)/r.rate;if(Math.abs(raw-1)<ENERGY_DEAD)continue;
+    sections.push({startBar:r.startBar,endBarExclusive:r.endBarExclusive,scale:round(clamp(raw,REF_SCALE_MIN,REF_SCALE_MAX))});}
+  if(!sections.length)return {id:'R6',use:false,reason:'もう参考の曲線どおりの量になっている'};
+  const lighter=sections.filter(x=>x.scale<1).length;
+  return {id:'R6',use:true,ref:true,sections,reason:`参考譜面の量の曲線に寄せる(${REF_WINDOW_BARS}小節ごと・軽くする ${lighter}・重くする ${sections.length-lighter})`};
+};
 const energySpreadBarScale=(spread,bar)=>{
   if(!spread||!spread.use)return 1;
   const s=spread.sections.find(x=>bar>=x.startBar&&bar<x.endBarExclusive);
@@ -178,4 +200,4 @@ const chooseR5=(audio,slides,lastNoteMs,{gentle=false}={})=>{
 
 const drawerLine=d=>`${d.id} ${d.use?'使う':'使わない'}: ${d.reason}`;
 
-module.exports={songShape,densityShape,REFERENCE_SHAPE,chooseR2,r2BarScale,chooseEnergySpread,energySpreadBarScale,ENERGY_FLOOR,chooseR3,chooseR4,chooseR5,drawerLine};
+module.exports={songShape,densityShape,REFERENCE_SHAPE,chooseR2,r2BarScale,chooseEnergySpread,chooseRefDensitySpread,energySpreadBarScale,ENERGY_FLOOR,chooseR3,chooseR4,chooseR5,drawerLine};
