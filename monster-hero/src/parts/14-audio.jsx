@@ -399,8 +399,11 @@ const Audio_ = (() => {
     "audio/se-su-impact.mp3": "c860f99fe23d",
     "audio/se-su-levelup-s.mp3": "80fd4a572ae9",
     "audio/se-su-levelup.mp3": "bd831bd481f8",
+    "audio/se-su-lose.mp3": "39a998d6a9e8",
     "audio/se-su-step.mp3": "46a1734bf938",
+    "audio/se-su-success.mp3": "a499f1d0acd6",
     "audio/se-su-use.mp3": "36977501f801",
+    "audio/se-su-win.mp3": "87c546b283d6",
     "audio/se-ui-back.mp3": "64c38d205385",
     "audio/se-ui-buy.mp3": "1fc5662c8d67",
     "audio/se-ui-close.mp3": "bd9ef16a6995",
@@ -2055,7 +2058,7 @@ const Audio_ = (() => {
   // 1つの操作で鳴る「お知らせの音」は1つだけ(2026-12-22 窓口の決め)。買えた・もらった・上がった・強化した音が鳴る時は、押したボタンの音を出さない。
   //   効かせる所はここだけ(ファイルの音は、どの画面からも playSeFileOn を通る)
   //   ①鳴っているボタンの音をすぐ止める ②直後の「窓が開く」などの音も出さない ③「買う」「決定」は UI_HOLD_MS だけ待ち、その間にお知らせの音が来たら鳴らさない(買えなかった時は、ボタンの音が鳴る)
-  const UI_NOTICE_RE = /\/se-(rw-|rt-|ho-reset|lf-(gift|love|like|soso|bond|makeup)|su-(levelup|gather))/;
+  const UI_NOTICE_RE = /\/se-(rw-|rt-|ho-reset|lf-(gift|love|like|soso|bond|makeup)|su-(levelup|gather|win|lose|success))/;
   const UI_HOLD = new Set(['buy', 'decide']), UI_HOLD_MS = 120, UI_QUIET_MS = 250;
   let uiQuietUntil = 0, uiHoldTimer = null;
   const uiNotice = () => { uiQuietUntil = uiNow() + UI_QUIET_MS; if (uiHoldTimer) { clearTimeout(uiHoldTimer); uiHoldTimer = null; } if (uiSeLast) uiSeLast.stop(); };

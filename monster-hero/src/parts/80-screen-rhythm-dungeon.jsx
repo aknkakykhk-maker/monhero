@@ -500,6 +500,16 @@ const rhythmDungeonUnlockedFn = (bestRecords) => (songId, diffId) => (typeof rhy
 const rhythmDungeonSongOf = (songId) => (RHYTHM_SONGS || []).find((s) => s && s.songId === songId) || null;
 const rhythmDungeonDiffOf = (diffId) => (typeof RHYTHM_PLAY_DIFFICULTIES !== 'undefined' ? RHYTHM_PLAY_DIFFICULTIES : RHYTHM_DIFFICULTIES).find((d) => d.id === diffId) || null;
 
+// 潜りの音(2026-12-22 社長「お知らせの音だけ鳴らす」): 強化を選んだ・踏破・帰還・力尽きた
+const rhythmDungeonSe = (name) => { if (typeof SeKit !== 'undefined') SeKit.play(name, { scope: 'dungeon' }); };
+let rhythmDungeonDiving = false;
+const rhythmDungeonResultSe = (run, last) => {
+  if (run) { rhythmDungeonDiving = true; return ''; }
+  if (!last || !rhythmDungeonDiving) return '';
+  rhythmDungeonDiving = false;
+  return last.conquered ? 'su-win' : last.down ? 'su-lose' : last.cleared > 0 ? 'su-success' : '';   // 1階も越えずに帰った時は鳴らさない
+};
+
 // 終わった潜りを記録へ入れる(最深・今週・初めて越えた印)
 const rhythmDungeonCloseRun = (st, run0) => {
   // 違う遊びの始まり(週の区切り)をまたいだ回は crossed の印を付け、記録・週間ランキングに入れない
@@ -1195,13 +1205,16 @@ const RhythmDungeonScreen = ({ kind: kindIn = 'dungeon', onBack, onPlayFloor, be
     // 段5: 助手が一緒に叩くときは、レーンの下に助手の顔を出す
     onPlayFloor(song, diff, cfg && Number.isInteger(cfg.buddyLane) ? { ...cfg, buddyFace: rhythmDungeonFaceSrc(assistantId, 'happy') } : cfg);
   };
-  const take = act(async () => { if (chosen) await RHYTHM_DUNGEON_STORE.update((s) => (s.run ? { run: rhythmDungeonTakeBoon(s.run, chosen) } : null)); });
+  const take = act(async () => { if (!chosen) return; await RHYTHM_DUNGEON_STORE.update((s) => (s.run ? { run: rhythmDungeonTakeBoon(s.run, chosen) } : null)); rhythmDungeonSe('su-use'); });
   const retreat = act(async () => { await RHYTHM_DUNGEON_STORE.update((s) => (s.run ? rhythmDungeonCloseRun(s, rhythmDungeonRetreat({ ...s.run, next: null })) : null)); });
   // 「← 帰還する」と端末の戻るは、1回確かめてから(押しただけで今日の1回が終わっていた・2026-12-22 総点検156番)
   const [retreatAsk, setRetreatAsk] = React.useState(false);
   const askRetreat = () => { if (!busy) setRetreatAsk(true); };
   React.useEffect(() => { if (!run) setRetreatAsk(false); }, [run]);
   const closeLast = act(async () => { await RHYTHM_DUNGEON_STORE.update(() => ({ last: null })); });
+
+  // 潜りが終わって結果が出た時に1回だけ鳴らす。演奏のあいだはこの画面が無くなるので、潜っていた印は画面の外に持つ(保存はしない。開き直した結果では鳴らさない)
+  React.useEffect(() => { const name = rhythmDungeonResultSe(run, st.last); if (name) rhythmDungeonSe(name); }, [run, st.last]);
 
   // 無限回廊の入口と結果で、今週の順位を読む(表がまだ無い・送れないときは「—」のまま)
   const lastKey = st.last ? `${st.last.course}:${st.last.cleared}:${st.last.score}` : '';
@@ -1423,7 +1436,7 @@ const RhythmDungeonScreen = ({ kind: kindIn = 'dungeon', onBack, onPlayFloor, be
                 {bo.heal && <span className="kind">回復</span>}<RhythmDungeonBoonChip id={id} /><span style={{ minWidth: 0 }}><b>{bo.name}</b><small>{bo.desc}</small></span></button>); })}
           </div>
         </div>
-        <div className="mhdg-foot">{rhythmDungeonTurn()}<PlateButton data-rhythm-dungeon-take disabled={!chosen || busy} onClick={take}>{run.picksLeft > 1 ? 'これにする ▶' : `これで B${run.floor} へ ▶`}</PlateButton></div>
+        <div className="mhdg-foot">{rhythmDungeonTurn()}<PlateButton data-rhythm-dungeon-take data-ui-se="none" disabled={!chosen || busy} onClick={take}>{run.picksLeft > 1 ? 'これにする ▶' : `これで B${run.floor} へ ▶`}</PlateButton></div>
       </div>
     );
   }

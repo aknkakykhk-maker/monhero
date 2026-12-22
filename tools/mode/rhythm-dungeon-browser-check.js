@@ -141,12 +141,17 @@ const dive = async (page) => { await click(page, '[data-rhythm-dungeon-dive]'); 
   check('強化は3枚', await page.evaluate(() => document.querySelectorAll('[data-rhythm-dungeon-boon]').length === 3));
   await page.evaluate(() => document.querySelector('[data-rhythm-dungeon-boon]')?.click());
   await shot(page, '6-pick');
+  // 潜りの音(2026-12-22): 鳴らした名前を控える。鳴ったか(控えの player が返る)も見る
+  await page.evaluate(() => { window.__dgSe = []; const play = Audio_.fgPlaySeFile; Audio_.fgPlaySeFile = async (src, o) => { const h = await play(src, o); __dgSe.push([String(src).replace(/^.*se-|\.mp3$/g, ''), !!h]); return h; }; });
+  const heard = async (want) => { await page.waitForTimeout(900); const got = await page.evaluate(() => __dgSe.splice(0)); return [got.length === want.length && got.every((g, i) => g[0] === want[i] && g[1]), JSON.stringify(got)]; };
   await click(page, '[data-rhythm-dungeon-take]');
   check('選ぶと B2 の地図', await screenIs(page, 'map') && await page.evaluate(() => /B2/.test(document.querySelector('[data-rhythm-dungeon-dive]')?.innerText || '')));
   await shot(page, '7-map2');
+  check('強化を選んだら su-use が1回鳴る', ...await heard(['su-use']));
   await click(page, '[data-rhythm-dungeon-retreat]'); await page.getByRole('button', { name: '帰還する', exact: true }).click({ timeout: 8000 }); // 1回確かめる窓(2026-12-22)
   check('帰還で結果', await screenIs(page, 'result'));
   await shot(page, '8-result');
+  check('帰還の結果で su-success が1回鳴る', ...await heard(['su-success']));
   // 新しい階の数の回(更新のあと)は新しいキー mh_rhythm_dungeon_best_short_v1 へ(前の mh_rhythm_dungeon_best_v1 の段の記録は書かない)
   const best = await page.evaluate(() => JSON.parse(localStorage.getItem('mh_rhythm_dungeon_best_short_v1') || 'null'));
   check('記録は mh_rhythm_dungeon_best_short_v1 に B1', !!best && best.middle && best.middle.depth === 1, JSON.stringify(best && best.middle));
@@ -160,6 +165,9 @@ const dive = async (page) => { await click(page, '[data-rhythm-dungeon-dive]'); 
   await page.evaluate(async () => { await RHYTHM_DUNGEON_STORE.update((s) => ({ run: { ...s.run, floor: 5, cleared: 4, next: { songId: s.run.used[0] || 'x', diffId: 'HARD', level: 9, owner: 'x', boss: true } } })); await rhythmDungeonFinishFloor({ score: 987654, maxCombo: 300, cleared: true, dungeonEndLife: 500 }); });
   check('初級の B5 を越えたら踏破の結果', await screenIs(page, 'result') && await page.evaluate(() => /初級 踏破/.test(document.querySelector('[data-rhythm-dungeon="result"]')?.innerText || '')));
   await shot(page, '9-clear');
+  check('踏破の結果で su-win が1回鳴る', ...await heard(['su-win']));
+  check('力尽きたら su-lose・1階も越えずに帰った時と、開き直した結果では鳴らさない', await page.evaluate(() => { const go = (last) => { rhythmDungeonResultSe({}, null); return rhythmDungeonResultSe(null, last); };
+    return go({ down: true, cleared: 2 }) === 'su-lose' && go({ cleared: 0 }) === '' && go({ cleared: 3 }) === 'su-success' && rhythmDungeonResultSe(null, { conquered: true }) === ''; }));
   // 無限回廊
   await click(page, '[data-rhythm-dungeon="result"] .mhg-plate.thin');
   // 無限回廊はダンジョンの段の「無限」から(追記53)
