@@ -86,6 +86,7 @@ const REWARD_FX_CSS = `
 .rwf-rows.few b{flex:none;font-size:22px}
 .rwf-row .pic>*{max-width:100%}
 .rwf-row .pic.item>*{max-width:none;transform:scale(1.45)}
+.rwf-row .pic.item>img{width:64px;height:64px;object-fit:contain;transform:none}.rwf-rows.few .pic.item:has(>img){width:64px}
 /* 円盤石 */
 .rwf-veil{position:absolute;inset:0;background:radial-gradient(90% 60% at 50% 42%,#10251fd9,#050b09f2);animation:rwfOn .18s both}
 .rwf-disc{position:relative;flex:none;width:var(--s);height:var(--s)}

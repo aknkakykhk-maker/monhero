@@ -19,8 +19,11 @@ const CARDS = {
   const s = await openSession({ playwright: require('playwright'), pageUrl: `http://localhost:${port}/monster-hero/index.html`, port, out, rand: () => 0.4, persona: 'reward-cards', report });
   await s.page.addInitScript(() => { try { localStorage.setItem('mh_home_refresh_preview_proto', '1'); } catch (e) { /* 今の見た目 */ } });
   try {
-    await prepareVeteran(s); await s.boot();
-    if (await s.page.waitForSelector('[data-login-bonus-popup]', { timeout: 12000 }).catch(() => null)) { await s.wait(900); await s.page.screenshot({ path: path.join(out, 'login.png') }); } else console.log('ログインボーナスの窓が出なかった');
+    await prepareVeteran(s); await s.boot(); await s.backHome(); await s.dismissOverlays(10);
+    // きのう受け取ったことにして開き直すと、本物のログインボーナスの窓が出る(ボットのまっさらなブラウザの中だけ)
+    await s.page.evaluate(() => { const v = JSON.parse(localStorage.getItem('mh_login_bonus') || '{}'); localStorage.setItem('mh_login_bonus', JSON.stringify({ ...v, currentDay: 3, lastGrantedPeriod: '2026-01-01' })); });
+    await s.page.reload(); await s.wait(3000); await s.page.mouse.click(195, 760);
+    if (await s.page.waitForSelector('[data-login-bonus-popup]', { timeout: 25000 }).catch(() => null)) { await s.wait(900); await s.page.screenshot({ path: path.join(out, 'login.png') }); } else console.log('ログインボーナスの窓が出なかった');
     await s.backHome(); await s.dismissOverlays(10);
     for (const [id, [title, rows]] of Object.entries(CARDS)) { await s.page.evaluate(([t, r]) => rewardFxCard({ title: t, rows: r }), [title, rows]); await s.wait(700); await s.page.screenshot({ path: path.join(out, `${id}.png`) }); await s.page.evaluate(() => document.querySelector('.rwf-slab')?.click()); await s.wait(500); }
     await s.page.evaluate(() => { const m = ALL_PLAYER_MONSTERS.Mocchi; rewardFxCard({ title: 'マスモンに登録しました', rows: [{ name: 'もっちん', amount: '', pic: React.createElement('img', { src: m.imgUrl, alt: '' }) }] }); }); await s.wait(700); await s.page.screenshot({ path: path.join(out, 'register.png') });
