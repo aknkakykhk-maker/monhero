@@ -342,6 +342,47 @@ const recordRhythmAchievements = (bestRecords,options) => syncRhythmAchievements
   .then(result => claimRhythmAchievementRewards().then(() => result))
   .catch(() => ({ledger:null,added:[]}));
 // </rhythm-achievement-io>
+// ---- 順番待ち(2026-12-22) ----
+// 同じ持ち物を「読む → 足し引きする → 書く」処理を、画面をまたいで1つずつ進める。
+//   navigator.locks で順番は守れるが、前の処理が書いた保存がこの画面に届くのは少し遅れることがあり、古い値から計算してしまう。
+//   書いたあとに通し番号を付け、次の処理は、その番号が保存に届いたのを見てから読む。番号の正しい値は、遅れない置き場所(IndexedDB)に持つ。
+//   番号はセーブデータではない(mh_ で始めない = バックアップにも引き継ぎにも入れない)。無い・読めない・届かないときは、待つのをやめて今までどおり進む
+const MH_TURN_MARK_KEY='__mh_turn_mark__';
+const MH_TURN_WAIT_MS=2000;
+const mhTurnSoon=(p,ms)=>Promise.race([p,new Promise(r=>setTimeout(()=>r(null),ms))]).catch(()=>null);
+let _mhTurnDb=null;
+const mhTurnDb=()=>{
+  if(_mhTurnDb)return _mhTurnDb;
+  _mhTurnDb=mhTurnSoon(new Promise((ok,no)=>{
+    const r=window.indexedDB.open('monhero-turn',1);
+    r.onupgradeneeded=()=>{r.result.createObjectStore('turn');};
+    r.onsuccess=()=>{const db=r.result;db.onversionchange=()=>{db.close();_mhTurnDb=null;};db.onclose=()=>{_mhTurnDb=null;};ok(db);};
+    r.onerror=()=>no(r.error);
+  }),MH_TURN_WAIT_MS).then(db=>{if(!db)_mhTurnDb=null;return db;});
+  return _mhTurnDb;
+};
+// 読み書きに失敗したら、つながりを捨てて次に開き直す(スマホで裏に回ったあと、つながりだけが切れて知らせが来ないことがある)
+const mhTurnOr=async p=>{const v=await mhTurnSoon(p,MH_TURN_WAIT_MS);if(v===null)_mhTurnDb=null;return v;};
+const mhTurnRead=async name=>{
+  const db=await mhTurnDb();if(!db)return null;
+  return mhTurnOr(new Promise((ok,no)=>{const r=db.transaction('turn').objectStore('turn').get(name);r.onsuccess=()=>ok(Number.isSafeInteger(r.result)&&r.result>0?r.result:0);r.onerror=()=>no(r.error);}));
+};
+const mhTurnWrite=async (name,n)=>{
+  const db=await mhTurnDb();if(!db)return null;
+  return mhTurnOr(new Promise((ok,no)=>{const t=db.transaction('turn','readwrite');t.objectStore('turn').put(n,name);t.oncomplete=()=>ok(true);t.onerror=t.onabort=()=>no(t.error);}));
+};
+const mhTurnMark=name=>{try{const n=Number(window.localStorage.getItem(MH_TURN_MARK_KEY+name));return Number.isSafeInteger(n)&&n>0?n:0;}catch(_){return 0;}};
+const mhTurnRun=async (name,fn)=>{
+  const n=await mhTurnRead(name);
+  if(n!==null)for(const until=Date.now()+MH_TURN_WAIT_MS;mhTurnMark(name)<n&&Date.now()<until;)await new Promise(r=>setTimeout(r,10));
+  try{return await fn();}
+  finally{
+    // 印を保存へ書けたときだけ番号を進める(書けないのに進めると、次からずっと待つ)
+    if(n!==null){let ok=false;try{window.localStorage.setItem(MH_TURN_MARK_KEY+name,String(n+1));ok=true;}catch(_){/* いっぱいのとき */}if(ok)await mhTurnWrite(name,n+1);}
+  }
+};
+const mhTurnLocked=(name,fn)=>(typeof navigator!=='undefined'&&navigator.locks&&typeof navigator.locks.request==='function'
+  ?navigator.locks.request(name,()=>(typeof window!=='undefined'&&window.indexedDB&&!isStorageWriteBlocked()?mhTurnRun(name,fn):fn())):fn());
 // イベントPは通常イベント共通の恒久残高。イベント終了では消さない。
 const RHYTHM_EVENT_POINTS_KEY='mh_rhythm_event_points_v1';
 const normalizeRhythmEventPoints=value=>{

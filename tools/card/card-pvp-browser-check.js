@@ -14,7 +14,7 @@
 //   ③ 最後まで戦えて、片方が勝ち・片方が負け
 //   ④ 終わってから山札を見せ合って、両方で「正しく終わった」になる
 //   ⑤ 実行時エラーが無い・保存は mh_card_* 以外を書き換えない(マルチは何も保存しない)
-//   ⑥ 区切り2: 持ち時間が出る・定型のチャットが相手の吹き出しに出る・電波が切れても戻って最後まで遊べる(相手には「相手の電波が途切れています」)・
+//   ⑥ 区切り2: 持ち時間が出る・定型のチャットが相手の吹き出しに出る・電波が切れても戻って最後まで遊べる(相手には「相手が電波切れ」)・
 //      終わったら報酬(カードポイント・クイック周回)が出て、カードポイントが増える
 //   ⑦ 区切り3: 「だれとでも」で2台が受付から出会い、最後まで戦える(待っている人数が出る)・終わったら2台とも強さの点数へ、同じ試合の結果を届ける
 //      (本物の表には送らない。検査は Supabase を偽物にして、届いた中身だけを見る。window.__mhCardPvpRankTest)
@@ -261,10 +261,10 @@ const pvpGo = async (page, sel) => { await page.locator(sel).first().click(); aw
     const rankBefore = [await rankGot(A), await rankGot(B)];
     const pointBefore = [await beatP(A), await beatP(B)];
     await B.evaluate(() => window.__fakeWsDrop(9000));
-    const offSeen = await B.locator('[data-card-pvp-signal]').filter({ hasText: '電波が途切れています' }).waitFor({ timeout: 6000 }).then(() => true).catch(() => false);
-    const foeQuietSeen = await A.locator('[data-card-pvp-signal]').filter({ hasText: '相手の電波が途切れています' }).waitFor({ timeout: 12000 }).then(() => true).catch(() => false);
+    const offSeen = await B.locator('[data-card-pvp-signal]').filter({ hasText: '電波切れ・つなぎ直し中' }).waitFor({ timeout: 6000 }).then(() => true).catch(() => false);
+    const foeQuietSeen = await A.locator('[data-card-pvp-signal]').filter({ hasText: '相手が電波切れ' }).waitFor({ timeout: 12000 }).then(() => true).catch(() => false);
     await shot(A, 'pvp-05-foe-signal');
-    check('⑥ 電波が切れると「つなぎ直しています」、相手には「相手の電波が途切れています(あと◯秒)」が出る', offSeen && foeQuietSeen, `${offSeen} / ${foeQuietSeen}`);
+    check('⑥ 電波が切れると「電波切れ・つなぎ直し中」、相手には「相手が電波切れ(あと◯秒)」が出る', offSeen && foeQuietSeen, `${offSeen} / ${foeQuietSeen}`);
     const backSeen = await B.locator('[data-card-pvp-signal]').waitFor({ state: 'detached', timeout: 20000 }).then(() => true).catch(() => false);
     check('⑥ 電波が戻ると、知らせが消えて続きから遊べる', backSeen);
     // 写真: 自分の番・あいての番・守りの番
