@@ -21,6 +21,7 @@ console.log('① 計算');
   const src = list(), r = api.buildSoulRankRescue(src), one = r.nextMasuMons[2];
   check('対象は1体だけ。ほかの個体はそのまま', r.changed && r.before.length === 1 && r.nextMasuMons[0] === src[0] && r.nextMasuMons[1] === src[1]);
   check('超越済み・Lv上限600・限界突破35回になる', one.transcended === true && one.levelCap === 600 && one.rebirthCount === 35 && one.soulRankStage === 1);
+  check('足りない限界突破の回数ぶん、固有技ポイントが入る(3回→35回で32)', one.uniqueSkillPoints === 32 && api.buildSoulRankRescue([stuck('z', { rebirthCount: 35, uniqueSkillPoints: 4 })]).nextMasuMons[0].uniqueSkillPoints === 4);
   check('原因の合体から後ろの分だけ、確かな経験値が入る', one.bondXp === BIG + 700, `${cap400} → ${one.bondXp}`);
   check('名前・見た目・技・合体の記録は変わらない', ['id', 'baseId', 'name', 'colors', 'statPoints', 'inheritedUniques', 'fusionHistory', 'uniqueSkillLevels'].every((k) => JSON.stringify(one[k]) === JSON.stringify(src[2][k])));
   check('もう一度通しても変わらない', api.buildSoulRankRescue(r.nextMasuMons).changed === false);

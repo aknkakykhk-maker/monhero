@@ -3087,9 +3087,14 @@ const buildSoulRankRescue = (masuMons) => {
   const masus = [];
   const nextMasuMons = list.map(masu => {
     if (!needsSoulRankRescue(masu)) return masu;
+    // ほかの超越済みの個体と同じ状態にそろえる。足りない限界突破の回数ぶんの固有技ポイントもここで足す(1回につき1)。
+    //   強化ポイントは、起動時の補い(reconcileMasuPoints)が回数から足すので、ここでは足さない(二重にしない)
+    const breakthroughs = Math.max(0, Math.floor(Number(masu.rebirthCount) || 0));
+    const missingBreakthroughs = Math.max(0, FINAL_BREAKTHROUGH_COUNT - breakthroughs);
     const fixed = normalizeMasuProgression({
       ...masu, transcended:true, levelCap:soulRankLevelCap(masu.soulRankStage),
-      rebirthCount:Math.max(FINAL_BREAKTHROUGH_COUNT, Math.floor(Number(masu.rebirthCount) || 0)),
+      rebirthCount:breakthroughs + missingBreakthroughs,
+      uniqueSkillPoints:Math.max(0, Math.floor(Number(masu.uniqueSkillPoints) || 0)) + missingBreakthroughs,
     });
     // 足りない分だけを、ふつうの経験値と同じ道で足す(上がったLvの超越P・魂格Pも同じ計算で入る)
     const missing = Math.max(0, soulRankRescueKnownXp(masu) - donationDiamondValue(fixed.bondXp));
