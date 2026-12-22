@@ -43,12 +43,14 @@ const CHANGELOG = [
     ],
   },
   {
-    date: "2026-12-23 00:58", type:'update', group:'rhythm', title:'モンヒロビートで、助手がお祝いの声をかけてくれるようになりました', status:'new', helpId:'rhythm-score-rank',
+    date: "2026-12-23 00:58", seenAliases:['update-18dp5ay'], type:'update', group:'rhythm', title:'モンヒロビートで、助手がお祝いの声をかけてくれるようになりました', status:'new', helpId:'rhythm-score-rank',
     items:[
       'FULL COMBO・ALL EXCELLENT・ALL MARVELOUS で終えると、選んでいる助手の声が流れます。',
       '助手8人それぞれに、称号ごとの声が2種類ずつあります。',
       'マルチで助手を呼んでいるときは、呼んだ助手がお祝いしてくれます。',
       '声の大きさは、モンヒロビートの設定の「BGM音量」に合わせて変わります。',
+      '「ずれの表示」を ms かメーターにしているときの、演奏中の端末の負担を減らしました。',
+      '500コンボと1000コンボで数字が虹色に変わる瞬間の、端末の負担を減らしました。',
     ],
   },
   {
