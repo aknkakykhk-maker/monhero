@@ -1317,7 +1317,9 @@ var TITLE_THUMBS = {"xmas":"data:image/jpeg;base64,/9j/2wBDAAwMDAwNDA4PDw4TFRIVE
   .mhb-run { position:absolute; left:34px; right:34px; top:0; bottom:0; transform:translateX(calc(var(--p) * 100%)); transition:transform .3s linear; }
   .mhb-mon { position:absolute; left:-44px; bottom:-4px; width:88px; height:88px; }
   .mhb-walk { position:absolute; left:50%; bottom:5px; width:54px; height:80px; margin-left:-27px; background:no-repeat 0 0/400% 100%; transform-origin:50% 96%; animation:mhbStep .73s infinite; }
-  .mhb-walk:not([style]) { visibility:hidden; }
+  /* 絵が決まるまで隠す。★ style 属性の中身を見る書き方([style]・[style*=…])をCSSに1つも置かない: 1つでもあると、ブラウザは「位置だけ動かす」軽い近道を
+     どの画面のどの部品でも使えず、動くたびに全部の決まりを照らし直す(2026-12-23・rhythm-has-recalc-check.js が見張る) */
+  .mhb-walk.is-bare { visibility:hidden; }
   .mhb-front { position:absolute; inset:0; display:block; width:100%; height:100%; object-fit:contain; transform-origin:50% 88%; opacity:0; }
   .mhb.is-full .mhb-walk,.mhb.is-ready .mhb-walk,.mhb.is-entering .mhb-walk { opacity:0; animation:none; }
   .mhb.is-full .mhb-front[src],.mhb.is-ready .mhb-front[src],.mhb.is-entering .mhb-front[src] { opacity:1; }
@@ -3107,13 +3109,13 @@ var TITLE_THUMBS = {"xmas":"data:image/jpeg;base64,/9j/2wBDAAwMDAwNDA4PDw4TFRIVE
 </style>
 </head>
 <body>
-<div id="loading" class="mhb"><i class="mhb-sky"></i><img id="mhb-thumb" class="mhb-thumb" alt=""><img id="mhb-art" class="mhb-art" data-boot-bg alt=""><i class="mhb-veil"></i><div class="mhb-band"><div class="mhb-in"><div class="mhb-lane"><div class="mhb-run"><span class="mhb-mon" data-boot-art role="img" aria-label="モッチー"><b class="mhb-walk" id="mhb-mon-image"></b><img class="mhb-front" id="mhb-mon-front" alt=""><i></i></span></div><b class="mhb-flag"></b></div><div class="mhb-foot"><div class="mhb-gauge" data-boot-gauge><span></span></div><div class="mhb-row"><p data-boot-label>ゲームシステムを起動中</p><strong data-boot-pct>0%</strong></div></div><small class="mhb-ver" id="mhb-ver"></small></div></div></div>
-<script>try{if(window.__mhBootCalm)document.getElementById('loading').classList.add('is-calm');document.getElementById('mhb-ver').textContent='VERSION '+window.__mhBuildDate;window.__mhBootShowArt();if(window.__mhBootArt.thumb)document.getElementById('mhb-thumb').src=window.__mhBootArt.thumb;document.getElementById('mhb-mon-image').style.backgroundImage='url('+BOOT_MOCCHI_WALK+')'}catch(e){}</script>
+<div id="loading" class="mhb"><i class="mhb-sky"></i><img id="mhb-thumb" class="mhb-thumb" alt=""><img id="mhb-art" class="mhb-art" data-boot-bg alt=""><i class="mhb-veil"></i><div class="mhb-band"><div class="mhb-in"><div class="mhb-lane"><div class="mhb-run"><span class="mhb-mon" data-boot-art role="img" aria-label="モッチー"><b class="mhb-walk is-bare" id="mhb-mon-image"></b><img class="mhb-front" id="mhb-mon-front" alt=""><i></i></span></div><b class="mhb-flag"></b></div><div class="mhb-foot"><div class="mhb-gauge" data-boot-gauge><span></span></div><div class="mhb-row"><p data-boot-label>ゲームシステムを起動中</p><strong data-boot-pct>0%</strong></div></div><small class="mhb-ver" id="mhb-ver"></small></div></div></div>
+<script>try{if(window.__mhBootCalm)document.getElementById('loading').classList.add('is-calm');document.getElementById('mhb-ver').textContent='VERSION '+window.__mhBuildDate;window.__mhBootShowArt();if(window.__mhBootArt.thumb)document.getElementById('mhb-thumb').src=window.__mhBootArt.thumb;(function(w){w.style.backgroundImage='url('+BOOT_MOCCHI_WALK+')';w.classList.remove('is-bare')})(document.getElementById('mhb-mon-image'))}catch(e){}</script>
 <script src="vendor/react.production.min.js?v=18" onload="__mhBoot.done('vendor/react.production.min.js','画面の土台を読み込み中')" onerror="__mhBoot.fail('vendor/react.production.min.js')"></script>
 <script src="vendor/react-dom.production.min.js?v=18" onload="__mhBoot.done('vendor/react-dom.production.min.js','画面の土台を読み込み中')" onerror="__mhBoot.fail('vendor/react-dom.production.min.js')"></script>
 <div id="root"></div>
 <script src="data/images/images-ally.js?v=000000000000" onload="__mhBoot.done('data/images/images-ally.js','モンスターの絵を読み込み中')" onerror="__mhBoot.fail('data/images/images-ally.js')"></script>
-<script>try{document.getElementById('mhb-mon-image').style.backgroundImage='url('+MOCCHI_WALK_SHEET+')';document.getElementById('mhb-mon-front').src=MOCCHI_IMG}catch(e){}</script>
+<script>try{(function(w){w.style.backgroundImage='url('+MOCCHI_WALK_SHEET+')';w.classList.remove('is-bare')})(document.getElementById('mhb-mon-image'));document.getElementById('mhb-mon-front').src=MOCCHI_IMG}catch(e){}</script>
 <script src="data/images/images-enemy.js?v=000000000000" onload="__mhBoot.done('data/images/images-enemy.js','敵モンスターの絵を読み込み中')" onerror="__mhBoot.fail('data/images/images-enemy.js')"></script>
 <script src="data/ally-monsters.js?v=000000000000" onload="__mhBoot.done('data/ally-monsters.js','モンスターデータを読み込み中')" onerror="__mhBoot.fail('data/ally-monsters.js')"></script>
 <script src="data/lineages.js?v=000000000000" onload="__mhBoot.done('data/lineages.js','血統データを読み込み中')" onerror="__mhBoot.fail('data/lineages.js')"></script>
