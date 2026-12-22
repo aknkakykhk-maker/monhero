@@ -29,12 +29,13 @@
 
 | | 今 | 新しい一覧 |
 | --- | --- | --- |
-| 開く | 1042ms | 896ms |
-| 下まで送る 初回 | 638ms | 543ms |
-| 下まで送る 2回目 | 699ms | 475ms |
-| JS のメモリ | 29.5MB | 29.1MB |
+| 開く | 1200ms | 996ms |
+| 下まで送る 初回 | 692ms | 489ms |
+| 下まで送る 2回目 | 677ms | 536ms |
+| JS のメモリ | 29.5MB | 28.9MB |
 
-- 条件「いまの本番以下」を満たした(12/22 窓口)。見た目は社長 OK の物と同じ: [`19-light-before-after.webp`](19-light-before-after.webp)
+- 条件「いまの本番以下」を満たした(12/22 窓口)。見た目は社長 OK の物と同じ: [`19-light-before-after.webp`](19-light-before-after.webp)・横画面 [`20-light-before-after-yoko.webp`](20-light-before-after-yoko.webp)。同じ条件で撮り比べる時は `shoot.js --look <前の版の 97-card-tactics-look.jsx>`
+- 切り抜きをやめた時に出た3つ(絵がカードの外へはみ出す・ふちとの間に細い線・横844 で字の折れ方が変わる)は直した。はみ出しは `shoot.js` が毎回数える
 - 前の報告の数字は、今と新を同時に走らせ、裏の題の画面も動いたまま測っていて、ぶれが大きかった。いまは1つずつ交互に、題の画面を隠して測る(`shoot.js --weight-screen --quick --off --times 4`)。この機械の速さ自体が回ごとに変わるので、必ず交互に何度も測って中央値で比べる
 - 効いた事: カードの幅を一覧で1回だけ測る(1枚ずつの container query をやめる)/ 中身を文字列で一度に入れる / 残りを開いた後の手すきに描いておく / 続きは足した分だけ作る / 条件・ブリーダー・モンスターの N と R は、ふちを絵に焼いて clip-path をやめる(`tools/card/tactic-art/frames.js`)
 - 逆効果だった事: 遠いカードを visibility や content-visibility で消す

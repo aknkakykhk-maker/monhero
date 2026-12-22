@@ -173,10 +173,17 @@ ${rfLand('R .tcl-side{display:block;align-self:start}R .tcl-in{display:none}')}
 ${CARD_TACTIC_FLAT.map(([c, r]) => `.tcg .tcc[data-c="${c}"][data-r="${r}"] .tcc-rim{background:url("${CARD_TACTIC_FRAMES[c + r]}") 0 0/100% 100%}`).join('\n')}
 ${cardTacticFlat('.tcc-rim')}{z-index:2;clip-path:none;pointer-events:none}
 ${cardTacticFlat('.tcc-in')}{clip-path:none;background:none}
+/* くぼみと主役は、広いカードや横の画面でカードの外へ 2〜3% 出る。四角い切り抜きだけ残して隠す */
+${cardTacticFlat('.tcc-art')}{overflow:clip}
+/* 中身を上下 1px ずつふちの下へ潜らせる(端数の位置に来たカードで、ふちとの間に線が出ないように)。中の物の位置は変えない */
+${cardTacticFlat('.tcc-in')}{top:calc(var(--rw)*.74 - 1px);bottom:calc(var(--rw)*.74 - 1px)}
+${cardTacticFlat(':is(.tci,.tcc-top)')}{margin-top:1px}
+.tcg[data-q~="73"] .tcc:not([data-c="base"]):not([data-r="SR"]) .tci{margin-bottom:1px}
+${cardTacticFlat('.tcc-body')}{min-height:calc(30% + .4px);border-bottom:1px solid var(--d)}
 ${cardTacticFlat('.tcc-body')}{background:url("images/home-refresh/ui/stone.webp") 30px 100%/200px,linear-gradient(var(--m),var(--d) 74%) 0 100%/100% calc(var(--cw)*131.3) no-repeat}
-.tcg .tcc[data-c="cond"]:not([data-r="SR"]) .tcc-art{padding-right:5%;background-clip:content-box;border-image:linear-gradient(90deg,var(--ln,var(--m)) 95%,#0000 95%) 1}.tcg .tcc[data-c="cond"][data-r="R"]{--ln:#a9c8f0}
-.tcg .tcc[data-c="cond"]:not([data-r="SR"]) .tcc-body{border-right:calc(var(--cw)*4.58) solid #0000;background-clip:padding-box;padding-right:calc(var(--cq)*4)}
-.tcg[data-q~="105"] .tcc[data-c="cond"]:not([data-r="SR"]) .tcc-body{padding-right:calc(var(--cq)*.5)!important}
+.tcg .tcc[data-c="cond"]:not([data-r="SR"]) .tcc-art{padding-right:4.2%;background-clip:content-box;border-image:linear-gradient(90deg,var(--ln,var(--m)) 95.8%,#0000 95.8%) 1}.tcg .tcc[data-c="cond"][data-r="R"]{--ln:#a9c8f0}
+.tcg .tcc[data-c="cond"]:not([data-r="SR"]) .tcc-body{margin-right:calc(var(--cw)*3.85);padding-right:calc(var(--cw)*4.394)}
+.tcg[data-q~="105"] .tcc[data-c="cond"]:not([data-r="SR"]) .tcc-body{padding-right:calc(var(--cw)*1.188)!important}
 .tcg .tcc[data-c="cond"]:not([data-r="SR"]) :is(.tcc-art){border-radius:calc(var(--cw)*3) 0 0 0}.tcg .tcc[data-c="cond"]:not([data-r="SR"]) .tcc-body{border-bottom-left-radius:calc(var(--cw)*3)}
 .tcg .tcc[data-c="monster"]:not([data-r="SR"]) .tcc-art{border-radius:calc(var(--cw)*11) calc(var(--cw)*11) 0 0/calc(var(--cw)*13.4) calc(var(--cw)*13.4) 0 0}.tcg .tcc[data-c="monster"]:not([data-r="SR"]) .tcc-body{border-radius:0 0 calc(var(--cw)*11) calc(var(--cw)*11)/0 0 calc(var(--cw)*13.4) calc(var(--cw)*13.4)}
 .tcg .tcc[data-c="breeder"]:not([data-r="SR"]) .tcc-art{border-radius:calc(var(--cw)*17) calc(var(--cw)*17) 0 0/calc(var(--cw)*19) calc(var(--cw)*19) 0 0}.tcg .tcc[data-c="breeder"]:not([data-r="SR"]) .tcc-body{border-radius:0 0 calc(var(--cw)*3) calc(var(--cw)*3)}

@@ -24,7 +24,7 @@ const server = http.createServer((q, r) => {
   fs.createReadStream(f).pipe(r);
 });
 // 見た目の部品だけは、組み立て直さずに今の src を読む(この部品の分だけ Babel を通して、組み立て済みの切れ端の同じ所へ入れる)
-const LOOK_SRC = fs.readFileSync(path.join(ROOT, 'monster-hero/src/parts/97-card-tactics-look.jsx'), 'utf8');
+const LOOK_SRC = fs.readFileSync(opt('--look', path.join(ROOT, 'monster-hero/src/parts/97-card-tactics-look.jsx')), 'utf8'); // --look <前の版の部品>: 見た目が変わっていないかを同じ条件で比べる
 const fresh = (s) => { const a = s.indexOf('const CARD_TACTIC_LOOK_CAT'), b = s.indexOf('const CARD_TACTIC_CAT_STYLE'); return a < 0 || b < a ? s : `${s.slice(0, a)}${require('@babel/core').transformSync(LOOK_SRC, { presets: [[require('@babel/preset-react'), { runtime: 'classic' }]], configFile: false, babelrc: false }).code}\n${s.slice(b)}`; };
 // 種類4つ × N/R/SR
 const PICK = ['ko', 'foeLife.40', 'foeBig', 'tAttack', 'tFocus', 'tReckless', 'bEff.回復する', 'bEff.倒れた子を戻す', 'ace', 'kind.ちから', 'guardFirst.はね返す守り', 'stance.何回でも攻める'];
@@ -63,6 +63,15 @@ const ROWS = [['foeBig', 'guardFirst.回避'], ['foeLife.30', 'cost.大技(4以�
       // 言葉の途中の折れ: jaWrap が入れた切れ目(幅0の空白)のあいだの言葉が、2行にまたがっていないか
       const split = await page.evaluate(() => { const out = []; document.querySelectorAll('#__t .tcc-line,#__t .tcc-desc,#__t .tcr b,#__t .tcd-side b,#__t .tcd-side p').forEach((e) => { if (!e.getClientRects().length) return; const w = document.createTreeWalker(e, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) { const re = /[^\u200b\s]+/g; let m; while ((m = re.exec(n.data))) { const r = document.createRange(); r.setStart(n, m.index); r.setEnd(n, m.index + m[0].length); if (new Set([...r.getClientRects()].filter((q) => q.width > 0).map((q) => Math.round(q.top))).size > 1) out.push(m[0]); } } }); return out; });
       const over = await page.evaluate(() => [...document.querySelectorAll('#__t .tcc-in')].filter((e) => { const b = e.getBoundingClientRect().bottom; return [...e.querySelectorAll('.tcc-line,.tcc-desc')].some((c) => { if (!c.getClientRects().length || c.closest('.tcd-side')) return false; const g = document.createRange(); g.selectNodeContents(c); const q = g.getBoundingClientRect(); const box = e.getBoundingClientRect(); return c.getBoundingClientRect().bottom > b - 1 || q.right > box.right - (e.parentElement.dataset.c === 'cond' ? box.width * 0.05 : 0) + 0.5; }); }).map((e) => (e.querySelector('.tcc-name') || e).textContent));
+      // くぼみと主役が、カードの外へはみ出していないか(ふちを絵にした一覧では、形の切り抜きが隠してくれない)
+      const out = await page.evaluate(() => [...document.querySelectorAll('#__t .tcg .tci')].map((e) => {
+        const c = e.closest('.tcc'), b = c.getBoundingClientRect(), t = e.getBoundingClientRect(), p = getComputedStyle(e, '::before'), w = parseFloat(p.width), x = t.left + parseFloat(p.left) - w / 2;
+        if (!b.width || getComputedStyle(e.closest('.tcc-in')).clipPath !== 'none' || getComputedStyle(e.parentElement).overflowX !== 'visible') return null; // 切り抜いている札は、はみ出さない
+        const boxes = [[x, x + w], ...[...e.children].map((i) => { const q = i.getBoundingClientRect(); return [q.left, q.right]; })];
+        const far = Math.max(...boxes.map(([l, r]) => Math.max(b.left - l, r - b.right)));
+        return far > 0.5 ? `${c.dataset.c} ${c.dataset.r} ${Math.round(b.width)}x${Math.round(b.height)} ${far.toFixed(1)}px` : null;
+      }).filter(Boolean));
+      if (out.length && !size.startsWith('rot')) { console.log(`くぼみか絵がカードの外へはみ出した ${name} ${size}:`, out.length, [...new Set(out)].slice(0, 3).join(' / ')); bad += out.length; }
       if (over.length && !size.startsWith('rot')) { console.log(`カードの下か右で字が切れた ${name} ${size}:`, over.length, over.slice(0, 6).join(' / ')); bad += over.length; }
       if (size.startsWith('rot')) return; // 回した横は縦横が入れ替わって測れないので、写真を目で見る
       bad += split.length + cut.length;
