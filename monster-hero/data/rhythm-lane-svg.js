@@ -527,9 +527,9 @@
       [data-rhythm-eclipse] [data-eclipse-backdrop]::after{background-size:100% 110%;background-position:center;background-repeat:no-repeat}
       [data-rhythm-eclipse] [data-rhythm-lane-svg],[data-rhythm-eclipse] [data-eclipse-air]{
         -webkit-mask-image:linear-gradient(transparent,#0007 13%,#000 28%);mask-image:linear-gradient(transparent,#0007 13%,#000 28%)}
-      [data-eclipse-move] :is([data-rhythm-lane-svg],[data-eclipse-air],[data-rhythm-note-canvas],[data-rhythm-hit-layer],[data-rhythm-lane-cover],[data-rhythm-judgment-band]){
+      [data-eclipse-move] :is([data-rhythm-lane-svg],[data-clear-floor],[data-eclipse-air],[data-rhythm-note-canvas],[data-rhythm-hit-layer],[data-rhythm-lane-cover],[data-rhythm-judgment-band]){
         transform-origin:50% 50%}
-      [data-eclipse-view] :is([data-eclipse-air],[data-rhythm-lane-press-layer],[data-rhythm-lane-cover]){transform-origin:0 0}
+      [data-eclipse-view] :is([data-clear-floor],[data-eclipse-air],[data-rhythm-lane-press-layer],[data-rhythm-lane-cover]){transform-origin:0 0}
       [data-eclipse-view] :is([data-rhythm-lane-svg],[data-eclipse-air]){will-change:transform}
       [data-eclipse-move] [data-eclipse-scene],[data-eclipse-move] :is([data-rhythm-lane-svg],[data-eclipse-air],[data-rhythm-note-canvas]){will-change:transform}
       /* 動く月蝕だけ、判定線の光と目盛りを描き直さずに傾けられるようにする。

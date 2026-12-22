@@ -3779,11 +3779,14 @@ function RhythmWatchLaneRoad({ chart, song = null, wide = false, onWaiting, onFa
   const settings = React.useMemo(() => rhythmWatchSettings(), []);
   // 観戦者自身の見た目を使う。演奏者の判定や時刻、入力座標には触れない。
   const eclipse = rhythmEclipseOn(settings);
-  const moving = eclipse && rhythmEclipseCanMove(settings);
-  const viewing = eclipse && rhythmEclipseViewOn(settings);
+  const skyChart = React.useMemo(() => eclipse && rhythmChartHasSky(chart?.notes), [chart, eclipse]);
+  // 道を動かすか・見やすい視点にするかは、演奏画面と同じ rhythmPlayView が決める
+  const playView = React.useMemo(() => rhythmPlayView({ settings, hasSky: skyChart }), [settings, skyChart]);
+  const clearView = playView.clear;
+  const moving = eclipse && (clearView ? playView.tilt : rhythmEclipseCanMove(settings));
+  const viewing = eclipse && (clearView ? playView.view : rhythmEclipseViewOn(settings));
   const camera = React.useMemo(() => moving || viewing
     ? rhythmEclipseCamera(chart?.notes, { tilt: moving, view: viewing }) : null, [chart, moving, viewing]);
-  const skyChart = React.useMemo(() => eclipse && rhythmChartHasSky(chart?.notes), [chart, eclipse]);
   const [skyPlane, setSkyPlane] = React.useState(null);
   // 道・判定ライン・判定の帯・背景・コンボ・判定の文字・ライフは、プレイ画面と同じ部品・同じ CSS。見る側の値(hud)だけ観戦の知らせから入れる
   const hud = React.useMemo(() => rhythmCreateHud(), []);
@@ -3808,7 +3811,7 @@ function RhythmWatchLaneRoad({ chart, song = null, wide = false, onWaiting, onFa
       if (typeof rhythmApplyNotePalette === 'function') rhythmApplyNotePalette(settings.notePalette);
       if (typeof rhythmApplyNoteShape === 'function') rhythmApplyNoteShape(settings.noteShape);
       renderer = rhythmBuildCanvasRenderer();
-      renderer.attach(noteCv, { webgl: false, gpuBand: false, eclipse });
+      renderer.attach(noteCv, { webgl: false, gpuBand: false, eclipse, clearView });
       if (renderer.ready === false || !noteCv.getContext) throw new Error('no-renderer');
     } catch (_) { try { if (renderer) renderer.release(); } catch (__) { /* 何もしない */ } onFail(); return undefined; }
     const notes = chart.notes;
@@ -3873,7 +3876,7 @@ function RhythmWatchLaneRoad({ chart, song = null, wide = false, onWaiting, onFa
         travel = { spawnY, judgmentY, travelPx: judgmentY - spawnY, playAreaHeight: areaRect.height, rect: { left: 0, top: 0, width: w, height: h }, noteHeight: noteH, hitY: lineRect.top + lineRect.height - areaRect.top };
         RHYTHM_JUDGMENT_LINE_Y.set((lineRect.top - areaRect.top + lineRect.height / 2) / areaRect.height);
         if (skyChart) {
-          const plane = rhythmSkyPlane(eclipse);
+          const plane = rhythmSkyPlane(eclipse, clearView);
           setSkyPlane(plane);
           skyCover = rhythmSkyCoverShape(plane);
         }

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // 演奏画面の見た目の案を、「空中と地上の見分け」「地上のノーツの見えやすさ」「位置のずれ」の数字で比べる(2026-12-22 見やすい視点)。
 //
-//   node tools/mode/rhythm-clear-view-measure.js --song deinos_phainein --at 35000 --sec 8 --view 縦 --look still,a,ac [--overlay フォルダ] [--json ファイル]
+//   node tools/mode/rhythm-clear-view-measure.js --song deinos_phainein --at 35000 --sec 8 --view 縦 --look still,clear [--overlay フォルダ] [--json ファイル]
 //
 // 時計を止めて同じ場面を進め(rhythm-view-shots.js と同じ仕組み)、0.1秒ごとに画面を撮る。ノーツの位置は、描き手(drawNote)へ渡された値をそのまま控える。
 // 【数字の読み方】
@@ -20,7 +20,7 @@ const pct = (a, q) => { const s = a.slice().sort((x, y) => x - y); return s.leng
 const mean = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : NaN;
 
 async function collect(o) {
-  const look = lookOf(o.look), p = await S.openPlay({ song: o.song, diff: 'HELL', view: o.view, from: o.at, lead: 700, raster: true, step: true, dpr: 2,
+  const look = lookOf(o.look), p = await S.openPlay({ song: o.song, diff: 'HELL', view: o.view, from: o.at, lead: 700, raster: true, step: true, dpr: 2, root: o.root,
     overlay: o.overlay ? { dir: path.resolve(o.overlay), missing: new Set(), previous: { has: () => true } } : null, settings: { autoEffectDown: false, ...look.set, ...o.set }, storage: { ...look.ls } });
   try {
     const { page } = p; await page.evaluate(ms => window.__mhStep.start(ms), o.at);
@@ -72,7 +72,7 @@ function analyse(run) {
 if (require.main === module) (async () => {
   const looks = String(arg('look', 'still')).split(','), views = String(arg('view', '縦')).split(','), rows = [];
   for (const view of views) {
-    const runs = await Promise.all(looks.map(look => collect({ song: arg('song', 'deinos_phainein'), at: Number(arg('at', 35000)), sec: Number(arg('sec', 8)), view, look, overlay: arg('overlay'), set: JSON.parse(arg('set', '{}')) })));
+    const runs = await Promise.all(looks.map(look => collect({ song: arg('song', 'deinos_phainein'), at: Number(arg('at', 35000)), sec: Number(arg('sec', 8)), view, look, overlay: arg('overlay'), root: arg('root'), set: JSON.parse(arg('set', '{}')) })));
     const base = runs[0]; console.log(`\n${arg('song', 'deinos_phainein')} ${view} ${base.shots.length}枚`);
     for (const r of runs) {
       let moved = 0, pairs = 0; r.shots.forEach((s, k) => { const m = new Map(base.shots[k].heads.map(h => [h.i, h])); for (const h of s.heads) { const b = m.get(h.i); if (!b) { moved = Infinity; continue; } pairs++; moved = Math.max(moved, Math.abs(b.cx - h.cx), Math.abs(b.cy - h.cy), Math.abs(b.w - h.w)); } });

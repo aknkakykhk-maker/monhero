@@ -21,6 +21,8 @@ const LOOKS = {
   view: { set: { laneStyle: 'ECLIPSE', eclipseView: true } },
   still: { set: { laneStyle: 'ECLIPSE_STILL' } },
   classic: { set: { laneStyle: 'CLASSIC' } },
+  // 見やすい視点(公開の印が入るまでは、デバッグの切り替えで出す)
+  clear: { set: { laneStyle: 'ECLIPSE' }, ls: { mh_rhythm_clear_view_proto_v1: 'on' } },
 };
 // 実際の画面に近づけるため、マスモンを4体連れて行く(--team 0 でなし)
 const TEAM = ['Mocchi', 'Suezo', 'Pixie', 'Tiger'];
@@ -55,7 +57,7 @@ async function shoot(o) {
     box.errors = p.errors.slice(0, 3); box.ms = Date.now() - t0; return box;
   } finally { await p.browser.close(); }
 }
-module.exports = { shoot, LOOKS, lookOf };
+module.exports = { shoot, LOOKS, lookOf, teamStorage };
 
 if (require.main === module) (async () => {
   const viewKeyOf = { 縦: 'tate', 横: 'yoko', 回: 'mawashi' }, looks = String(arg('look', 'now')).split(','), views = String(arg('view', '縦')).split(',');
