@@ -115,5 +115,6 @@ ok('動きを読めない時は、動かないまま始めずに「戻る」へ�
   ok('選んだ時に読めなくても、始める時に取り直す・それでも読めなければ止めて「戻る」・戻ったあとは取り直す',early&&asked&&same&&again&&look().ok===1,`先読みの失敗を残さない ${early}・取り直す ${asked}・止める ${same}・戻ったあと ${again}`);
 }
 const room=read('monster-hero/src/parts/77-screen-rhythm-multi.jsx');
+ok('印が切のあいだは、試しに開いていてもレイドでは選べない(ダメージを本番へ送らない)',/filter\(d=>!raidChallenge\|\|d\.id!=='SINGULARITY'\|\|rhythmSingularityReleased\(\)\)/.test(read('monster-hero/src/parts/58-screen-rhythm.jsx')));
 ok('曲えらびでも部屋でも、SINGULARITY を選んだ時に先に読む',/singularityPicked&&typeof mhSingularityLoad==='function'\)mhSingularityLoad\(true\)/.test(read('monster-hero/src/parts/29-rhythm-screens.jsx'))&&/myDiffId === 'SINGULARITY' && typeof mhSingularityLoad === 'function'\) mhSingularityLoad\(true\)/.test(room));
 console.log(failed?`\n${failed}件 NG`:'\nすべてOK');process.exit(failed?1:0);
