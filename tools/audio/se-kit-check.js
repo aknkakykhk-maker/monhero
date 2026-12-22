@@ -12,7 +12,7 @@ const make = ({ delay = 0, silent = false } = {}) => {
     fgPlaySeFile: async (s, o) => {
       if (delay) await wait(delay);
       if (silent || (o.wanted && !o.wanted())) return null;
-      log.push(['play', s, o.db]);
+      log.push(['play', s, o.db, o.now]);
       return { stop: (sec) => log.push(['stop', s, sec]) };
     },
   };
@@ -28,6 +28,7 @@ const make = ({ delay = 0, silent = false } = {}) => {
   ok('同じ音を続けて鳴らすと1回だけ', t.n('play', 'cb-play') === 1);
   await wait(140); t.K.play('cb-play'); await wait(5);
   ok('間が空けば、また鳴る', t.n('play', 'cb-play') === 2);
+  t = make(); t.K.play('cb-hit1', { now: true }); t.K.play('cb-play'); await wait(5); { const p = t.log.filter((x) => x[0] === 'play'); ok('now を付けた音だけ、先読み無しで鳴らす', p.length === 2 && p[0][3] === true && p[1][3] === false); }
   t = make();
   ['a', 'b', 'c', 'd', 'e'].forEach((x) => { t.K.play(x, { scope: 'card' }); }); t.K.play('z', { scope: 'life' }); await wait(5);
   ok('同じ組は同時に4本まで。古い方を止める', t.n('stop', 'a') + (t.n('play', 'a') ? 0 : 1) === 1 && t.n('play', 'e') === 1 && t.n('stop', 'e') === 0, JSON.stringify(t.log));

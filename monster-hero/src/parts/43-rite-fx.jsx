@@ -13,10 +13,12 @@ const RefreshSoulAura = ({ stage, className = '' }) => {
 };
 
 // 演出の音。飛ばしたら、鳴っている溜めの音も止める
+// 絵の時刻にそろえて鳴らす。now = 今すぐ(付けないと0.1秒遅れる)。読み込みで遅れた時は、遅れた分だけ先から鳴らして絵に追いつく
 const riteSounds = (list) => {
-  const timers = [], live = []; let off = false;
-  if (typeof Audio_ !== 'undefined' && Audio_.playSeFile) for (const [ms, src, stopAt] of list) timers.push(setTimeout(() => {
-    Promise.resolve(Audio_.playSeFile(src)).then((s) => { if (!s) return; if (off) { s.stop(0.05); return; } live.push(s); if (stopAt) timers.push(setTimeout(() => s.stop(0.08), Math.max(0, stopAt - ms))); }).catch(() => {});
+  const timers = [], live = [], t0 = performance.now(); let off = false;
+  if (typeof Audio_ !== 'undefined' && Audio_.fgPlaySeFile) for (const [ms, src, stopAt] of list) timers.push(setTimeout(() => {
+    const at = () => { const late = performance.now() - t0 - ms; return late > 15 ? late / 1000 : 0; };
+    Promise.resolve(Audio_.fgPlaySeFile(src, { now: true, wanted: () => !off, at })).then((s) => { if (!s) return; if (off) { s.stop(0.05); return; } live.push(s); if (stopAt) timers.push(setTimeout(() => s.stop(0.08), Math.max(0, stopAt - ms))); }).catch(() => {});
   }, ms));
   return () => { off = true; timers.forEach(clearTimeout); live.forEach((s) => { try { s.stop(0.12); } catch (_) { /* もう終わっている */ } }); };
 };
