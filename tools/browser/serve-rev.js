@@ -11,9 +11,12 @@ const make = (ROOT, rev = process.env.SHOT_REV) => {
   const base = revision(rev);
   const changed = new Set(differences(rev));
   const cache = new Map();
+  // SHOT_SAME_FILES(カンマ区切り)の道は古い版を配らず、今のファイルを配る(撮り比べが更新履歴の中身をそろえる・2026-12-22)
+  const same = new Set(String(process.env.SHOT_SAME_FILES || '').split(',').filter(Boolean));
   // 配るファイル(ROOT からの相対の道)の中身。違わない物は null(今のファイルを使う)。古い版に無い物は false
   const fromRev = (rel) => {
     const p = rel.replace(/^\/+/, '').split(path.sep).join('/');
+    if (same.has(p)) return null;
     if (!base.has(p)) return false;
     if (!changed.has(p) && !base.files.has(p)) return null;
     if (cache.has(p)) return cache.get(p);
