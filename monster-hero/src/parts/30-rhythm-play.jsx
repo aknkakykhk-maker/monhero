@@ -561,14 +561,15 @@ const RHYTHM_ECLIPSE_FRONT=Object.freeze({
 //   glass … 空中の面。奥は透け、手前ほど深い色(下の道が一段下に沈む)。いちばん手前のふちだけ光る
 //   thick … 手前の断面の厚み。空中と地上の線の間に対する割合(share)と上限(max・画面の高さの%)
 //   rim … 断面の色(上のふち→下のふち)。奥の物が透けない濃さにして、地上のノーツがふちの下をくぐるように見せる
-//   shade … 断面のすぐ下の床に落ちる影の帯。share・max は長さ(空中と地上の線の間に対する割合・上限%)。note は、出てきた地上のノーツにかかる長さ(px)
+//   shade … 断面のすぐ下の床に落ちる影の帯。share・max は長さ(空中と地上の線の間に対する割合・上限%)。
+//           note は、出てきた地上のノーツにかかる長さ(px)と濃さ。床より薄くする(ノーツは読む物なので、出てきた瞬間から見えるように)
 //   rail … 面の下に見える、地上の道のふちを沈める濃さ
 //   dim … 面の下を通る地上のノーツを暗くする割合。床の側を glass で沈めてあるので、ノーツは月蝕(RHYTHM_SKY_COVER_DIM)より明るく残す
 const RHYTHM_CLEAR_DECK=Object.freeze({
   glass:[[0,'#070b2e',0],[.3,'#070b2e',.24],[.72,'#081240',.44],[.955,'#0a2358',.5],[1,'#4fd8ff',.5]],
   thick:{share:.15,max:4.6},
   rim:[[0,'#a4f7ff',1],[.09,'#36a7da',1],[.32,'#143f80',.98],[.8,'#0a1b48',.97],[.92,'#0f326b',.96],[1,'#6adcf8',.95]],
-  shade:{share:.34,max:7.5,rgb:'3,4,15',alpha:.72,note:20},
+  shade:{share:.34,max:7.5,rgb:'3,4,15',alpha:.72,note:{px:14,alpha:.3}},
   rail:.5,
   dim:.11,
 });
@@ -771,7 +772,7 @@ function rhythmSkyCoverShape(plane){
   // 手前の断面・線・目盛りは、奥の SVG と同じ値(RHYTHM_ECLIPSE_FRONT)を1枚の絵に焼いて重ねる
   if(plane.eclipse){
     const thin=look==='el'||look==='elp',on=look!=='none';
-    return {key:'eclipse:'+(plane.clear?'clear:':'')+look+'|'+plane.poly,poly:on?plane.pane:null,depth:on?plane.depth:0,bottom:Math.max(on?plane.depth:0,RHYTHM_ECLIPSE_FRONT.chevron.tip),
+    return {key:'eclipse:'+(plane.clear?'clear:':'')+look+'|'+plane.poly,clear:plane.clear===true,poly:on?plane.pane:null,depth:on?plane.depth:0,bottom:Math.max(on?plane.depth:0,RHYTHM_ECLIPSE_FRONT.chevron.tip),
       fill:rhythmStackColors([10,5,30,plane.clear?RHYTHM_CLEAR_DECK.dim:RHYTHM_SKY_COVER_DIM],[15,66,108,thin?.06:.105]),edges:[],dividers:on?plane.bars:[],div:`rgba(140,237,255,${thin?.133:.23})`,divPx:1,
       front:plane.clear?{...RHYTHM_ECLIPSE_FRONT,rim:RHYTHM_CLEAR_DECK.rim}:RHYTHM_ECLIPSE_FRONT,rim:on?thin?.58:1:0,shade:on&&plane.clear?RHYTHM_CLEAR_DECK.shade:null,marks:plane.markers,line:{x0,x1,y:plane.front.y}};
   }
@@ -3389,7 +3390,9 @@ const eclipseProjection=eclipseCamRef.current?.projection;
 const canvasReady=canvasNotes&&placeable&&RHYTHM_CANVAS_RENDERER.begin(travel.rect,{hasSky:skyChart,lateSkyHits:!!skyCoverRef.current,eclipseProjection,visualTime,nowMs:frameNowMs,effect:settings.effectAmount,lightweight:settings.lightweightMode,maxDpr:noteCanvasMaxDprRef.current,sizeScale:settings.noteSize/100,bloom:settingsLiveRef.current.noteBloom===true,motion:settingsLiveRef.current.noteMotionFx===true,...rhythmFxRenderOptions(settings,settingsLiveRef.current)});
 // 試作「動く物を1枚の板へ描く」: 地上の押した光を、ノーツより先に同じ板へ描く(既定は切)
 if(canvasReady&&RHYTHM_STAGE_CANVAS.on)RHYTHM_STAGE_CANVAS.draw(frameNowMs,{glow:settings.laneGlow==='NONE'?0:settings.laneGlow==='LOW'?.35:1,lightweight:settings.lightweightMode===true,traceMask:holdTraceRef.current.g});
-if(canvasReady&&RHYTHM_STAGE_HUD.active)RHYTHM_STAGE_HUD.draw(frameNowMs,'under',travel.rect);
+// 見やすい視点では、判定の字の光(ぼかした靄)だけをノーツの奥に置く。手前にあると、字の下を通る地上の板が薄く見えるため。字そのものはいつもどおり手前
+const haloBack=!!(skyCoverRef.current&&skyCoverRef.current.clear);
+if(canvasReady&&RHYTHM_STAGE_HUD.active)RHYTHM_STAGE_HUD.draw(frameNowMs,'under',travel.rect,haloBack);
 // 空中のある譜面では、空中のノーツをこのフレームの最後(地上のノーツと、その上に重ね直す空中の面と線のあと)に回す(r1119-165)
 const skyCover=canvasReady?skyCoverRef.current:null,skyDefer=skyDeferRef.current;skyDefer.length=0;
 // 叩いたときの光(WebGL のときだけ canvas で描く)。光の層はノーツの下なので、ノーツより先に描く
@@ -3594,7 +3597,7 @@ for(let i=0;i<heldNotes.length;i++){const note=heldNotes[i],ticks=Number(note._r
 run.notesReady=true;
 // 地上のノーツ → 空中の面と線(地上のノーツの上にだけ・地上を少し暗く) → 空中のノーツ(r1119-165)
 if(skyCover){RHYTHM_CANVAS_RENDERER.drawSkyCover(skyCover);RHYTHM_CANVAS_RENDERER.drawSkyHits(travel.hitY);for(let i=0;i<skyDefer.length;i++)paintCanvasNote(skyDefer[i]);skyDefer.length=0;}
-if(canvasReady&&RHYTHM_STAGE_HUD.active)RHYTHM_STAGE_HUD.draw(frameNowMs,'over',travel.rect);
+if(canvasReady&&RHYTHM_STAGE_HUD.active)RHYTHM_STAGE_HUD.draw(frameNowMs,'over',travel.rect,haloBack);
 if(canvasNotes)RHYTHM_CANVAS_RENDERER.end();
 RHYTHM_PERF.notes(perfScanned,perfDrawn,scanFrom,run.notesAscending);
 // 押せている帯が変わったときだけ、道の光を付け直す(毎フレームは作り直さない)

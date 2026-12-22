@@ -19541,12 +19541,12 @@ const rhythmBuildCanvasRenderer=()=>{
   // まわりに透明な余白を取る(板のふちのならしで、端の画素がにじまないように)
   const paintSkyFront=(cover,key)=>{
     const F=cover.front,L=cover.line,sx=cssW/100,sy=cssH/100,x0=L.x0*sx,span=(L.x1-L.x0)*sx,h=(cover.depth||0)*sy,pad=6;
-    const drop=cover.shade?cover.shade.note:0,up=Math.max(F.mark.y*sy,F.lines[0][0]/2)+3,down=Math.max(h+drop,F.mark.y*sy,F.chevron.tip*sy)+3;
+    const drop=cover.shade?cover.shade.note.px:0,up=Math.max(F.mark.y*sy,F.lines[0][0]/2)+3,down=Math.max(h+drop,F.mark.y*sy,F.chevron.tip*sy)+3;
     const x=Math.floor(x0-pad),y=Math.floor(L.y*sy-up),w=Math.ceil(x0+span+pad)-x,H=Math.ceil(L.y*sy+down)-y,s=makeSpriteCanvas(w,H),c=s.ctx;
     c.translate(-x,-y);
     const line=L.y*sy,paint=(stops,a,b,p,q)=>{const g=c.createLinearGradient(a,b,p,q);for(const [at,color,alpha] of stops)g.addColorStop(at,'rgba('+[1,3,5].map(i=>parseInt(color.slice(i,i+2),16)).join(',')+','+alpha+')');c.fillStyle=g;c.fillRect(x0,line,span,h);};
-    // 見やすい視点: 断面の下から出てきた所は、床と同じ影の中
-    if(drop){const g=c.createLinearGradient(0,line+h,0,line+h+drop),S=cover.shade;g.addColorStop(0,'rgba('+S.rgb+','+S.alpha+')');g.addColorStop(1,'rgba('+S.rgb+',0)');c.fillStyle=g;c.fillRect(x0,line+h,span,drop);}
+    // 見やすい視点: 断面の下から出てきた所は、床の影の中(ノーツには薄くかける)
+    if(drop){const g=c.createLinearGradient(0,line+h,0,line+h+drop),S=cover.shade;g.addColorStop(0,'rgba('+S.rgb+','+S.note.alpha+')');g.addColorStop(1,'rgba('+S.rgb+',0)');c.fillStyle=g;c.fillRect(x0,line+h,span,drop);}
     if(cover.rim>0&&h>0){c.globalAlpha=cover.rim;paint(F.rim,0,line,0,line+h);paint(F.edge,x0,0,x0+span,0);c.globalAlpha=1;}
     for(const [px,color] of F.lines){c.fillStyle=color;c.fillRect(x0,line-px/2,span,px);}
     cover.marks.forEach((m,i)=>{
@@ -20352,7 +20352,7 @@ const rhythmBuildCanvasRenderer=()=>{
     // このフレームでまだ何も描いていなければ何もしない(描き直さないフレームはそのまま)。2D と WebGL(rhythmCreateGL2D)で同じに描く
     drawSkyCover(cover){
       if(!ctx||!cover||pendingClear||!(cssW>0&&cssH>0))return;
-      if(eclipse&&!faces.length&&groundTop>(cover.line.y+(cover.bottom||cover.depth||0))*cssH/100+3+(cover.shade?cover.shade.note:0)){
+      if(eclipse&&!faces.length&&groundTop>(cover.line.y+(cover.bottom||cover.depth||0))*cssH/100+3+(cover.shade?cover.shade.note.px:0)){
         // 面を重ねないコマは、この後の空中ノーツの範囲を集める必要もない。
         if(ctx.prepareSkyCover)ctx.prepareSkyCover(false);
         return;
