@@ -127,7 +127,9 @@ delete context.RELEASE_FLAGS;
     assert.equal(sky.tilt,!sky.clear&&canMove(settings));assert.equal(sky.view,!sky.clear&&viewOn(settings));
   }
   assert.match(play,/rhythmPlayView\(\{settings:settingsBase,hasSky:skyChart\}\)/);
-  assert.match(play,/const eclipseMove=eclipseStage&&playView\.tilt;\s*const eclipseView=eclipseStage&&playView\.view;/);
+  // SINGULARITY(singularCam)は専用の視点で動く。それ以外の難易度は、rhythmPlayView が決めたとおり
+  assert.match(play,/const eclipseMove=eclipseStage&&\(!!singularCam\|\|playView\.tilt\);\s*const eclipseView=eclipseStage&&\(!!singularCam\|\|playView\.view\);/);
+  assert.match(play,/const singular=difficulty\?\.id==='SINGULARITY'&&/);
   assert.match(play,/return eclipseMove\?RHYTHM_VIEW_ROTATION\.bindLaneCamera\(eclipseCam\):eclipseCam\.clear;/);
   assert.match(multi,/rhythmPlayView\(\{ settings, hasSky: skyChart \}\)/);
   assert.match(multi,/const moving = playView\.tilt;\s*const viewing = playView\.view;/);
