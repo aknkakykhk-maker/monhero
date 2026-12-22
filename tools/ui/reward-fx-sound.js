@@ -10,11 +10,12 @@ const serveRev = require('../browser/serve-rev');
 const out = path.resolve(process.argv[2]);
 // [何ミリ秒, 音の名前]
 const CUES = {
-  gift: [[250, 'tap'], [470, 'card'], [640, 'trainingReward']],
-  level: [[480, 'guard'], [860, 'levelUp']],
-  special: [[760, 'guard'], [1480, 'rankFanfareGrand'], [1890, 'card']],
+  gift: [[250, 'tap'], [330, 'levelUp']], buy: [[250, 'tap'], [330, 'trainingReward']],
+  level: [[730, 'levelUp']], bond: [[730, 'levelUp']],
+  first: [[500, 'guard'], [1340, 'crit'], [1500, 'rankFanfareGrand']], disc: [[800, 'guard'], [1640, 'crit'], [1800, 'rankFanfareGrand']],
+  train: [], ally: [],
 };
-const LEN = { gift: 2700, level: 3400, special: 4200 };
+const LEN = { gift: 5200, buy: 3200, level: 3400, bond: 3200, first: 5200, disc: 5000, train: 3300, ally: 3000 };
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.css': 'text/css', '.png': 'image/png', '.webp': 'image/webp', '.mp3': 'audio/mpeg', '.m4a': 'audio/mp4' };
 (async () => {
   const rev = serveRev.make(ROOT, 'origin/main');

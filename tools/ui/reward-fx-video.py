@@ -1,11 +1,12 @@
 import os,subprocess,sys,bisect
 from PIL import Image,ImageDraw,ImageFont
-# 見本の動画をまとめる: python3 tools/ui/reward-fx-video.py <コマと音のフォルダ> <出す mp4> <日本語の字の ttf>
+# 見本の動画をまとめる: python3 tools/ui/reward-fx-video.py <コマと音のフォルダ> <出す mp4> <日本語の字の ttf> <場面,場面,…>
 # フォルダの中身: now-gift/ new-gift/ …(reward-fx-sample.js shoot)と snd/(reward-fx-sound.js)。音は新しい側だけに付く
 O,out,font=sys.argv[1:4]
 F=lambda n:ImageFont.truetype(font,n)
 W,H=1080,1330;PW,PH=510,1104
-seg=[('gift','ふつう','ギフトの一括受け取り(毎日)','「閉じる」を押すまで進めない','0.5秒でそろい、ひとりでに消える',2700),('level','うれしい','ブリーダーLvが上がった(ときどき)','閉じるまでに2回押す','円盤石が1目盛り灯る・1回押せば閉じる',3400),('special','特別','難易度をはじめてクリア(大きな節目)','ふだんの勝ちと同じ画面','円盤石に主役が立ち、開いた難易度を見せる',4200)]
+ALL={'gift':('ふつう','ギフトの一括受け取り(毎日)','「閉じる」を押すまで進めない','読んだころに消える・押せばすぐ消える',5200),'buy':('ふつう','マーケットで買った','窓が閉じるだけ','買った物と数が出る',3200),'level':('うれしい','ブリーダーLvが上がった','閉じるまでに2回押す','1回押せば閉じる・3秒で消える',3400),'bond':('うれしい','助手の仲良し度が上がった','閉じるまでに2回押す','もらった物を石の札で見せる',3200),'first':('特別','難易度をはじめてクリア','ふだんの勝ちと同じ画面','円盤石が割れて主役が立つ',5200),'disc':('特別','円盤石を買って生まれる','いまの演出','仮の形(神殿の再生に合わせる予定)',5000),'train':('バトルの合間','WAVEのあとの強化','約2.8秒','約2.1秒',3300),'ally':('バトルの合間','供モンの加入','約2.6秒','約2秒',3000)}
+seg=[(k,)+ALL[k] for k in sys.argv[4].split(',')]
 p=subprocess.Popen(['ffmpeg','-y','-loglevel','error','-f','rawvideo','-pix_fmt','rgb24','-s',f'{W}x{H}','-r','30','-i','-','-c:v','libx264','-crf','20','-preset','fast','-pix_fmt','yuv420p',O+'/v.mp4'],stdin=subprocess.PIPE)
 starts=[];n=0
 for id,tier,what,cn,cw,L in seg:
@@ -28,5 +29,5 @@ p.stdin.close();p.wait()
 dur=n/30;inp=[];fl=[]
 for i,s in enumerate(seg):
     inp+=['-i',f'{O}/snd/{s[0]}.webm'];fl.append(f'[{i+1}:a]aresample=48000,volume=33dB,afade=t=in:d=0.05,adelay={round(starts[i]*1000)}:all=1[a{i}]')
-subprocess.run(['ffmpeg','-y','-loglevel','error','-i',O+'/v.mp4',*inp,'-filter_complex',';'.join(fl)+';[a0][a1][a2]amix=3:normalize=0,alimiter=limit=0.8,apad[a]','-map','0:v','-map','[a]','-t',str(dur),'-c:v','copy','-c:a','aac','-b:a','128k','-movflags','+faststart',out],check=True)
+subprocess.run(['ffmpeg','-y','-loglevel','error','-i',O+'/v.mp4',*inp,'-filter_complex',';'.join(fl)+';'+''.join(f'[a{i}]' for i in range(len(seg)))+f'amix={len(seg)}:normalize=0,alimiter=limit=0.8,apad[a]','-map','0:v','-map','[a]','-t',str(dur),'-c:v','copy','-c:a','aac','-b:a','128k','-movflags','+faststart',out],check=True)
 print(dur,starts,os.path.getsize(out))
