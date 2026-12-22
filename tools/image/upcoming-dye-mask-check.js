@@ -41,7 +41,7 @@ const regionOf = (d, o) => {
     const tmp = path.join(os.tmpdir(), `finish-${name}-${process.pid}.png`);
     const tool = TOOLS[name];
     execFileSync('node', [path.join(__dirname, tool), name, '--out', tmp], { stdio: 'ignore' });
-    const shipped = await pixels(path.join(ROOT, 'monster-hero/images/monsters', `${name}-dye-mask.PNG`));
+    const shipped = await pixels(name === 'yggdrasil' ? path.join(ROOT, 'tools/art-sources/dye-masks/yggdrasil-dye-mask-3parts.png') : path.join(ROOT, 'monster-hero/images/monsters', `${name}-dye-mask.PNG`)); // ユグドラシルは2026-12-22に部位を増やした(add-dye-parts.py)。finish で作るのはその出発点
     const again = await pixels(tmp, shipped.W, shipped.H);
     fs.unlinkSync(tmp);
     let diff = 0;
@@ -107,7 +107,7 @@ const regionOf = (d, o) => {
   // ③ 部位ごとの染め方
   const dye = loadDyeModule();
   const regionDye = dye.MASU_COLOR_REGION_DYE || {};
-  for (const [id, n] of [['Yggdrasil', 3], ['MelWhip', 5]]) {
+  for (const [id, n] of [['Yggdrasil', 6], ['MelWhip', 5]]) {
     const v = regionDye[id];
     check(`${id}: 部位ごとの染め方が${n}部位ぶんある`, Array.isArray(v) && v.length === n);
   }

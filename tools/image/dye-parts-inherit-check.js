@@ -1,0 +1,51 @@
+// 部位を増やした子で、前に染めた色の見え方が変わっていないか(2026-12-22 社長「大ざっぱな子は全部増やす」)。
+//
+//   node image/dye-parts-inherit-check.js
+//
+// 増やす前のマスク(tools/art-sources/dye-masks/<名>-dye-mask-<数>parts.png)と、配信中のマスクを比べる。
+//   ① 前の部位の画素が、同じ部位か、その部位の色を引き継ぐ新しい部位(MASU_COLOR_FALLBACK_REGION)に入っている
+//   ② 引き継ぎの無い新しい部位(選んだ人だけ染まる所)は、前から染まっていた所をほとんど取っていない
+//   ③ どの部位にも染まる画素がある(中身の無い部位を画面に出さない)・部位の数が設定と同じ
+const fs = require('fs'), path = require('path');
+const { loadDyeModule, createCanvas } = require('../harness');
+const { loadImage } = require('canvas');
+const ROOT = path.resolve(__dirname, '..', '..');
+const C = [[255, 0, 0], [0, 255, 0], [0, 0, 255], [255, 255, 0], [255, 0, 255], [0, 255, 255], [255, 128, 0], [0, 128, 255]];
+const LIST = { Eiki: 'eiki', Yggdrasil: 'yggdrasil', Snegurochka: 'snegurochka', Mia: 'mia', Pixie: 'pixie', Pandora: 'pandora' };
+// 塗り間違いを直した分で前と変わってよい割合(%)。社長に見せて公開を決めた版の実測(エイキ7.02%・スネグーラチカ3.47%・ほか1.6%以下)より少し上
+const MOVED_MAX = { Eiki: 8, Snegurochka: 5, default: 3 };
+let failed = 0;
+const check = (name, ok, detail = '') => { console.log(`${ok ? 'OK' : 'NG'}: ${name}${detail ? ` — ${detail}` : ''}`); if (!ok) failed++; };
+const labels = async (file) => {
+  const im = await loadImage(file); const c = createCanvas(im.width, im.height), x = c.getContext('2d'); x.drawImage(im, 0, 0);
+  const d = x.getImageData(0, 0, im.width, im.height).data, L = new Int8Array(im.width * im.height).fill(-1);
+  for (let i = 0; i < L.length; i++) if (d[i * 4 + 3] > 127) L[i] = C.findIndex((q) => Math.abs(q[0] - d[i * 4]) + Math.abs(q[1] - d[i * 4 + 1]) + Math.abs(q[2] - d[i * 4 + 2]) < 120);
+  return L;
+};
+(async () => {
+  const dye = loadDyeModule();
+  const src = fs.readFileSync(path.join(ROOT, 'monster-hero/src/parts/15-dye-and-art.jsx'), 'utf8');
+  const at = src.indexOf('const MASU_COLOR_FALLBACK_REGION = ');
+  const FB = new Function(`${src.slice(at, src.indexOf('};', at) + 2)}return MASU_COLOR_FALLBACK_REGION;`)();
+  const dir = path.join(ROOT, 'tools/art-sources/dye-masks');
+  for (const [id, name] of Object.entries(LIST)) {
+    const base = fs.readdirSync(dir).find((f) => new RegExp(`^${name}-dye-mask-\\dparts\\.png$`).test(f));
+    if (!base) { check(`${id}: 増やす前のマスクがある`, false); continue; }
+    const old = await labels(path.join(dir, base)), now = await labels(path.join(ROOT, 'monster-hero/images/monsters', `${name}-dye-mask.PNG`));
+    const k = Number(base.match(/(\d)parts/)[1]), n = dye.MASU_COLOR_REGION_HUES[id].length, fb = FB[id] || {};
+    let all = 0, moved = 0; const size = Array(n).fill(0);
+    for (let i = 0; i < old.length; i++) {
+      if (now[i] >= 0) size[now[i]]++;
+      if (old[i] < 0) continue;
+      all++;
+      const as = now[i] < k ? now[i] : fb[now[i]];
+      if (as !== old[i]) moved++;
+    }
+    const pct = (moved / all) * 100, max = MOVED_MAX[id] || MOVED_MAX.default;
+    check(`${id}: 前に染めた色のまま見える`, pct <= max, `変わる画素 ${pct.toFixed(2)}%(上限${max}%)`);
+    check(`${id}: ${n}部位すべてに染まる所がある`, now.every((v) => v < n) && size.every((v) => v > 500), size.join(' / '));
+    check(`${id}: 引き継ぎ元は前からある部位`, Object.entries(fb).every(([a, b]) => Number(a) >= k && b < k));
+  }
+  console.log(failed ? `\n${failed}件のNGがあります` : '\nすべてOK');
+  process.exit(failed ? 1 : 0);
+})().catch((e) => { console.error(e); process.exit(1); });

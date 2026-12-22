@@ -280,7 +280,10 @@
        "pink_light@90",
        "red@90",
        "cyan@85",
-       "pink@90"
+       "pink@90",
+       null,
+       null,
+       null
       ],
       "style": "思い切った色"
      },
@@ -321,6 +324,9 @@
       "colors": [
        null,
        "magenta@90",
+       null,
+       null,
+       null,
        null
       ],
       "style": "差し色"
@@ -744,7 +750,11 @@
       "colors": [
        "cyan_light@53",
        null,
-       "orange@41"
+       "orange@41",
+       null,
+       null,
+       null,
+       null
       ],
       "style": "反対色と秋の色"
      }
@@ -810,6 +820,10 @@
       "colors": [
        "white@35",
        null,
+       null,
+       null,
+       null,
+       null,
        null
       ],
       "style": "元の色に近い"
@@ -828,7 +842,10 @@
        "orange_light@90",
        "white@90",
        "black@85",
-       "red_light@90"
+       "red_light@90",
+       null,
+       null,
+       null
       ],
       "style": "思い切った色"
      },
@@ -1022,7 +1039,11 @@
       "colors": [
        "white@70",
        null,
-       "orange@55"
+       "orange@55",
+       null,
+       null,
+       null,
+       null
       ],
       "style": "反対色と秋の色"
      }
@@ -1104,7 +1125,10 @@
       "colors": [
        "black@90",
        "gray@90",
-       "orange@90"
+       "orange@90",
+       null,
+       null,
+       null
       ],
       "style": "思い切った色"
      },

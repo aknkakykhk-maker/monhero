@@ -25,9 +25,10 @@ const TIGER_ROLLBACK_ICON = "images/monster-icons/tiger.png?v=4519062c1312";
 const TIGER_IMG = "images/monsters/tiger.PNG?v=774d21917ef1";
 const TIGER_DYE_MASK = "images/monsters/tiger-dye-mask.PNG?v=ac56746b5791";
 const PIXIE_IMG = "images/monsters/pixie.png?v=ecd7433b3190";
-const PIXIE_DYE_MASK = "images/monsters/pixie-dye-mask.PNG?v=d96c4ae56d1c";
+const PIXIE_DYE_MASK = "images/monsters/pixie-dye-mask.PNG?v=a1b7cbc1d436";
 const MIA_IMG = "images/monsters/mia.PNG?v=a2b1a26f451c";
-const MIA_DYE_MASK = "images/monsters/mia-dye-mask.PNG?v=2f05ce7736ba";
+const MIA_DYE_MASK = "images/monsters/mia-dye-mask.PNG?v=20ddc7e5facb";
+const SNEGUROCHKA_DYE_MASK = "images/monsters/snegurochka-dye-mask.PNG?v=8ca8eca632d7";
 // ミーアの待機アニメ(翼の羽ばたき)用の切り抜きマスク。本体画像と同じ比率(2:3)で、白い所が見える所。
 // 左翼・右翼は境目の継ぎ目が出ないよう少し太らせてあり、本体側は翼を除いた残り
 const MIA_WING_LEFT_MASK = "images/monsters/mia-wing-left.png?v=691e69ca7c0c";
@@ -106,7 +107,7 @@ const IDLE_DREAMY_BEADS_R_MASK = "images/monsters/idle/dreamy-beads-r.png?v=b454
 const IDLE_DREAMY_BODY_MASK = "images/monsters/idle/dreamy-body.png?v=6b6215543408";
 // ==== 待機アニメのマスク ここまで ====
 const PANDORA_IMG = "images/monsters/pandora.PNG?v=f8009b5d2b5e";
-const PANDORA_DYE_MASK = "images/monsters/pandora-dye-mask.PNG?v=fa88d8a56652";
+const PANDORA_DYE_MASK = "images/monsters/pandora-dye-mask.PNG?v=b1fe787b3376";
 // パンドラの箱(タクティクスEX)の間だけ出す、悪魔・天使の姿。起動時には読まない(箱を使うときに先読みする)
 const PANDORA_DEVIL_IMG = "images/monsters/pandora-devil.PNG?v=5ce010729f00";
 // イベント「鍵の向こう側へ」のお話で、箱のすきまからのぞく影(2026-11-02。立ち絵から作った黒い影の絵)
@@ -161,7 +162,7 @@ const KENSHI_MOCCHI_DYE_MASK = "images/monsters/kenshi-mocchi-dye-mask.PNG?v=f59
 // 染色マスクは、いただいた3色マスクを立ち絵と同じ座標へ合わせて純色へそろえたもの
 // (赤=① / 緑=② / 青=③。原本は tools/art-sources/dye-masks/ に置いてある)
 const YGGDRASIL_IMG = "images/monsters/yggdrasil.png?v=8dddbfc4328f";
-const YGGDRASIL_DYE_MASK = "images/monsters/yggdrasil-dye-mask.PNG?v=296998e6622f";
+const YGGDRASIL_DYE_MASK = "images/monsters/yggdrasil-dye-mask.PNG?v=5480b349aa5e";
 const MEL_WHIP_IMG = "images/monsters/mel-whip.png?v=629452e35b02";
 const MEL_WHIP_DYE_MASK = "images/monsters/mel-whip-dye-mask.PNG?v=b7353a79a018";
 // ゴースト(2026-10-05・新しい血統ゴーストの純血)。染色マスクは、いただいた3色の見本で部位を決め、
@@ -831,7 +832,7 @@ const ART_CONTENT_BOXES = {
   "monsters/melody.png": [0, 0, 1, 1, 0.806],
   "monsters/metalner.png": [0, 0, 1, 1, 0.63],
   "monsters/mew.png": [0, 0.001, 1, 1, 0.705],
-  "monsters/mia-dye-mask.PNG": [0.278, 0.089, 0.721, 0.952, 0.667],
+  "monsters/mia-dye-mask.PNG": [0.006, 0.01, 0.995, 0.952, 0.667],
   "monsters/mia-wing-body.png": [0, 0, 1, 1, 0.667],
   "monsters/mia-wing-left.png": [0, 0.302, 0.43, 0.51, 0.667],
   "monsters/mia-wing-right.png": [0.57, 0.302, 1, 0.513, 0.667],
@@ -847,14 +848,15 @@ const ART_CONTENT_BOXES = {
   "monsters/orihime.png": [0, 0, 1, 1, 0.868],
   "monsters/pandora-angel.PNG": [0.172, 0.005, 0.953, 0.962, 0.667],
   "monsters/pandora-devil.PNG": [0.025, 0.009, 0.854, 0.96, 0.667],
-  "monsters/pandora-dye-mask.PNG": [0.035, 0.012, 0.948, 0.961, 0.667],
+  "monsters/pandora-dye-mask.PNG": [0.025, 0.007, 0.948, 0.961, 0.667],
   "monsters/pandora-shadow.png": [0.025, 0.005, 0.949, 0.961, 0.667],
   "monsters/pandora.PNG": [0.025, 0.006, 0.948, 0.961, 0.667],
   "monsters/phoenix.png": [0, 0, 1, 1, 0.969],
-  "monsters/pixie-dye-mask.PNG": [0.272, 0.136, 0.751, 0.948, 1],
+  "monsters/pixie-dye-mask.PNG": [0.272, 0.136, 0.753, 0.948, 1],
   "monsters/pixie.png": [0.27, 0.136, 0.754, 0.948, 1],
   "monsters/plant-dye-mask.PNG": [0.05, 0.139, 0.95, 0.817, 1],
   "monsters/plant.PNG": [0.05, 0.139, 0.95, 0.861, 1],
+  "monsters/snegurochka-dye-mask.PNG": [0.282, 0.054, 0.718, 0.946, 1],
   "monsters/snegurochka.png": [0.282, 0.054, 0.718, 0.946, 1],
   "monsters/spooky-dye-mask.PNG": [0, 0, 1, 1, 0.841],
   "monsters/spooky.png": [0, 0, 1, 1, 0.841],
@@ -1731,7 +1733,7 @@ const ART_BODY_CENTERS = {
   "monsters/melody.png": [0.488, 0.643, 0, 0, 0.946, 1],
   "monsters/metalner.png": [0.498, 0.412, 0.024, 0.074, 0.976, 0.651],
   "monsters/mew.png": [0.441, 0.403, 0.071, 0.038, 0.988, 1],
-  "monsters/mia-dye-mask.PNG": [0.492, 0.396, 0.315, 0.085, 0.691, 0.957],
+  "monsters/mia-dye-mask.PNG": [0.504, 0.416, 0.019, 0.054, 0.975, 0.958],
   "monsters/mia-wing-body.png": [0.501, 0.608, 0, 0, 1, 1],
   "monsters/mia-wing-left.png": [0.185, 0.423, 0.007, 0.321, 0.375, 0.508],
   "monsters/mia-wing-right.png": [0.816, 0.425, 0.625, 0.321, 0.993, 0.512],
@@ -1747,14 +1749,15 @@ const ART_BODY_CENTERS = {
   "monsters/orihime.png": [0.571, 0.48, 0.223, 0.077, 0.94, 0.894],
   "monsters/pandora-angel.PNG": [0.532, 0.351, 0.3, 0.046, 0.95, 0.958],
   "monsters/pandora-devil.PNG": [0.502, 0.353, 0.11, 0.061, 0.734, 0.96],
-  "monsters/pandora-dye-mask.PNG": [0.544, 0.403, 0.094, 0.059, 0.95, 0.966],
+  "monsters/pandora-dye-mask.PNG": [0.534, 0.4, 0.075, 0.054, 0.95, 0.967],
   "monsters/pandora-shadow.png": [0.506, 0.34, 0.101, 0.059, 0.937, 0.666],
   "monsters/pandora.PNG": [0.506, 0.34, 0.101, 0.059, 0.937, 0.666],
   "monsters/phoenix.png": [0.494, 0.475, 0.029, 0.111, 0.924, 0.864],
-  "monsters/pixie-dye-mask.PNG": [0.498, 0.444, 0.297, 0.13, 0.691, 0.949],
+  "monsters/pixie-dye-mask.PNG": [0.498, 0.444, 0.296, 0.134, 0.691, 0.949],
   "monsters/pixie.png": [0.497, 0.393, 0.304, 0.137, 0.683, 0.625],
   "monsters/plant-dye-mask.PNG": [0.498, 0.523, 0.078, 0.149, 0.922, 0.818],
   "monsters/plant.PNG": [0.5, 0.59, 0.096, 0.155, 0.908, 0.82],
+  "monsters/snegurochka-dye-mask.PNG": [0.488, 0.491, 0.305, 0.051, 0.649, 0.841],
   "monsters/snegurochka.png": [0.496, 0.407, 0.309, 0.051, 0.649, 0.828],
   "monsters/spooky-dye-mask.PNG": [0.441, 0.493, 0.077, 0, 0.853, 1],
   "monsters/spooky.png": [0.441, 0.45, 0.095, 0, 0.806, 1],
@@ -1768,7 +1771,7 @@ const ART_BODY_CENTERS = {
   "monsters/worm.png": [0.5, 0.63, 0.083, 0.13, 0.918, 1],
   "monsters/yaobikuni-dye-mask2.PNG": [0.5, 0.412, 0.248, 0, 0.764, 0.818],
   "monsters/yaobikuni.PNG": [0.497, 0.374, 0.249, 0, 0.758, 0.818],
-  "monsters/yggdrasil-dye-mask.PNG": [0.502, 0.664, 0.013, 0, 0.987, 1],
+  "monsters/yggdrasil-dye-mask.PNG": [0.502, 0.763, 0.016, 0.172, 0.984, 0.995],
   "monsters/yggdrasil.png": [0.502, 0.659, 0.024, 0.174, 0.981, 0.98],
   "monsters/zan.png": [0.499, 0.428, 0.074, 0.107, 0.926, 0.834],
   "monsters/zilla.png": [0.422, 0.508, 0, 0, 0.873, 0.991],

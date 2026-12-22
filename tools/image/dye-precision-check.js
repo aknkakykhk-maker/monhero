@@ -58,6 +58,7 @@ const APPROVED_MASKS = {
   Pixie: 'images/monsters/pixie-dye-mask.PNG',
   // ミーア(2026-12-22・埋め込みの部位マップをやめて、細かい配信マスクにした)
   Mia: 'images/monsters/mia-dye-mask.PNG',
+  Snegurochka: 'images/monsters/snegurochka-dye-mask.PNG',
   Oboro: 'images/monsters/oboro-dye-mask.PNG',
   Iblis: 'images/monsters/iblis-dye-mask.PNG',
   // キュービ・オリヒメ(2026-10-27・案の段階・5部位。社長が濃い色で染めた写真を見て決めた)

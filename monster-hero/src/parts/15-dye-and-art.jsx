@@ -206,11 +206,9 @@ const MONSTER_FACE_CROP = {
 };
 const MASU_COLOR_REGION_HUES = {
   // ミーアは正解見本から埋め込んだ部位マップで境界を固定する。以下は3レイヤーを既存経路へ知らせる控え。
-  Mia: [
-    { hue: 0, noAAGuard: true, noEdgeGuard: true },
-    { hue: 120, noAAGuard: true, noEdgeGuard: true },
-    { hue: 240, noAAGuard: true, noEdgeGuard: true },
-  ],
+  // 部位を増やした5体(2026-12-22 社長「大ざっぱな子は全部増やす」)。配信マスクが正本で、ここは部位の数を知らせるための控え。
+  // 前からの番号はそのまま、新しい部位は後ろに足した。引き継ぎ元は MASU_COLOR_FALLBACK_REGION、作り方は tools/image/add-dye-parts.py
+  Mia: Array.from({ length: 7 }, (_, i) => ({ hue: i * 45, noAAGuard: true, noEdgeGuard: true })),
   // 2026年8月の新規透過イラストへ差し替え。体(染色①)・頭の葉(染色②)・口ばし(染色③)を色相で分ける。
   // 色相はイラストの実測値に合わせてある(体=330〜345のパステルピンク、葉=90前後、口ばし=30〜45の黄橙)。
   // 以前は体を350、口ばしを45+範囲指定にしていたが、実際の色とずれていたため
@@ -252,11 +250,7 @@ const MASU_COLOR_REGION_HUES = {
   // 前は色相ルール(髪は上30%の四角・翼は位置)で、髪の下の内側(薄紫)が③や染めない所になり、青に染めると顔の横に
   // 赤・ピンクの筋が残った(2026-11-14 社長「ピクシーの染色めちゃくちゃ荒いね」)。いまは配信マスク
   // (EXACT_DYE_MASKS・tools/image/refine-dye-mask.js の Pixie)が正本。赤い目(瞳・まつ毛)は染めない。ここは「3レイヤーある」ことを知らせる控え
-  Pixie: [
-    { hue: 0, noAAGuard: true, noEdgeGuard: true },
-    { hue: 120, noAAGuard: true, noEdgeGuard: true },
-    { hue: 240, noAAGuard: true, noEdgeGuard: true },
-  ],
+  Pixie: Array.from({ length: 7 }, (_, i) => ({ hue: i * 45, noAAGuard: true, noEdgeGuard: true })),
   Monol: [{ band: [0, 1/3] }, { band: [1/3, 2/3] }, { band: [2/3, 1] }],
   // 花の中心(淡い黄色、hue50前後)は彩度が0.18前後あり白バケツ(sMax0.18)に入りきらず、
   // どの部位にも属さないまま常に無染色で残っていた(花びらだけ染まって中心だけ元の黄色が浮く)ため、
@@ -315,11 +309,7 @@ const MASU_COLOR_REGION_HUES = {
   // 「3レイヤーある」ことを既存経路へ知らせるための控え(エイキと同じ形)。
   // まだ ALL_PLAYER_MONSTERS にいないので、正式実装するまで画面には出ない。
   // ユグドラシル: ①=髪・葉っぱ(杖の葉・頭上の葉・カエルの葉) / ②=カエルの体 / ③=角・杖・マント・蹄
-  Yggdrasil: [
-    { hue: 0, noAAGuard: true, noEdgeGuard: true },
-    { hue: 120, noAAGuard: true, noEdgeGuard: true },
-    { hue: 240, noAAGuard: true, noEdgeGuard: true },
-  ],
+  Yggdrasil: Array.from({ length: 6 }, (_, i) => ({ hue: i * 45, noAAGuard: true, noEdgeGuard: true })),
   // メルホイップ(5部位。2026-09-28 ユーザーが用意した部位の指示図から作った。剣士モッチーと同じ5色マスク):
   // ①=イチゴ(頭)・腰の赤い実 / ②=服・スカート・首元の花と葉・耳の上側・頭の緑の玉・傘の本体 /
   // ③=傘のフリルと白い線・袖口のフリル・服の装飾の葉 / ④=ケーキのクリーム・座っている台座・ホイップ /
@@ -533,14 +523,7 @@ const MASU_COLOR_REGION_HUES = {
       ], noEdgeGuard: true },
     ],
   ],
-  Snegurochka: [
-    { hue: 181, sMin: 0.60, noEdgeGuard: true },
-    { hue: 355, sMin: 0.35, noEdgeGuard: true },
-    [
-      { hue: 195, sMin: 0.05, sMax: 0.60, vMin: 0.55, noEdgeGuard: true },
-      { white: true, sMax: 0.05, vMin: 0.55, bbox: [0.18, 0.55, 0.84, 0.98], noEdgeGuard: true },
-    ],
-  ],
+  Snegurochka: Array.from({ length: 7 }, (_, i) => ({ hue: i * 45, noAAGuard: true, noEdgeGuard: true })),
 };
 // 染色の対象外にする装飾(モンスター本体ではない背景の飾りなど)。ここに合致した画素はどの部位にも
 // 属さないものとして扱い、常に元の絵のまま残す。MASU_COLOR_REGION_HUESは「どの部位か」しか表現できず
@@ -904,6 +887,8 @@ const EXACT_DYE_MASKS = Object.freeze({ Mocchi:MOCCHI_DYE_MASK, Yaobikuni:YAOBIK
   Undine:UNDINE_DYE_MASK, Tiger:TIGER_DYE_MASK, Suezo:SUEZO_DYE_MASK, Golem:GOLEM_DYE_MASK, Pixie:PIXIE_DYE_MASK,
   // ミーア(2026-12-22): 前は幅256の部位マップを広げて使っていて、帯の三角の模様や靴ひもが段々だった
   Mia:MIA_DYE_MASK,
+  // スネグーラチカ(2026-12-22): 色の範囲で分けていて、髪の上に腕の色が出たり、目が髪の色で染まったりしていた
+  Snegurochka:SNEGUROCHKA_DYE_MASK,
   // オボロゲソウ・イブリース(2026-12-22): 色相と四角い範囲で分けていて、花びらの先や翼の付け根がまっすぐ切れていた
   Oboro:OBORO_DYE_MASK, Iblis:IBLIS_DYE_MASK,
   // キュービ・オリヒメ(2026-10-27・案の段階・5部位)
@@ -924,13 +909,7 @@ const EXACT_DYE_MASK_PLACEMENT = Object.freeze({ scaleX: 1, scaleY: 1, x: 0, y: 
 // タッチ式マスクエディタの対象は ALL_PLAYER_MONSTERS から実行時に生成する。
 // モンスター名・画像URLをDebug用に複製せず、新規ベースモンも自動的に候補へ加わる。
 // パンドラは正式な5色マスクを使う。赤=①、緑=②、青=③、黄=④、マゼンタ=⑤。
-MASU_COLOR_REGION_HUES.Pandora = [
-  { hue:0, noAAGuard:true, noEdgeGuard:true },
-  { hue:120, noAAGuard:true, noEdgeGuard:true },
-  { hue:240, noAAGuard:true, noEdgeGuard:true },
-  { hue:60, noAAGuard:true, noEdgeGuard:true },
-  { hue:300, noAAGuard:true, noEdgeGuard:true },
-];
+MASU_COLOR_REGION_HUES.Pandora = Array.from({ length: 8 }, (_, i) => ({ hue: i * 45, noAAGuard: true, noEdgeGuard: true }));
 const makeDyeMaskEditorTargets = () => Object.values(ALL_PLAYER_MONSTERS).map(monster => ({
   id:String(monster.id).toLowerCase(), baseId:monster.id, name:monster.name, imageUrl:monster.imgUrl,
   maskUrl:exactDyeMaskUrlFor(monster.id, monster.imgUrl),
@@ -1259,7 +1238,10 @@ const MASU_COLOR_REGION_DYE = {
   // (gloss なしだと、青や紫に染めたとき髪がべったり1色になっていた)。
   // メルホイップ(5部位): ①イチゴと②服・傘は元が濃い(中央値0.90/0.88)。⑤髪は白いつやが多い(中央値0.38)ので
   // 0.7 にして、つやを残す。③フリル・白い線と④ケーキは元がほぼ白で、比例させると色が乗らないので gloss を付けない
-  Yggdrasil: [{ gloss: 0.4 }, { gloss: 0.9 }, { gloss: 0.5 }],
+  Yggdrasil: [{ gloss: 0.33 }, { gloss: 0.9 }, { gloss: 0.5 }, { gloss: 0.4 }, { gloss: 0.5 }, { shade: { luma: 0.93, k: 1.2, min: 0.75 } }],
+  // 部位を増やしたとき(2026-12-22)、白い翼・白いファー・尾は、羽や毛の影がごく淡い色だけで描かれていて染めると消えたので、影で残す
+  Pandora: [{}, {}, {}, {}, {}, {}, { shade: { luma: 0.96, k: 1.6, min: 0.75 } }, {}],
+  Snegurochka: [{ shade: { luma: 0.74, k: 0.9, min: 0.8 } }, {}, { shade: { luma: 0.95, k: 1.0, min: 0.8 } }, {}, { shade: { luma: 0.97, k: 0.8, min: 0.8 } }, { shade: { luma: 0.96, k: 1.2, min: 0.75 } }, { shade: { luma: 0.82, k: 0.8, min: 0.75 } }],
   MelWhip: [{ gloss: 0.8 }, { gloss: 0.3 }, {}, {}, { gloss: 0.2 }],
   // ゴースト: ①帽子は暗い紺(彩度の中央値0.35・上のほう0.42)、③リボンは濃い赤(0.89)。
   // ②体はほぼ白に近いクリーム(0.20)で、比例させると色が乗らないので gloss を付けない
@@ -1528,7 +1510,8 @@ const getRecoloredImage = (imgUrl, rawColorId, baseId, regionIdx) => {
 // 引き継いで表示する。ライガーは耳・尻尾の先端(染色③)が未設定なら本体(染色①)の色に自動で
 // 追従するようにし、「染色①だけで耳まで含めた全身が染まる」→染色③は耳・尻尾だけを別の
 // アクセント色にしたいときだけ使う任意スロット、という運用にする
-const MASU_COLOR_FALLBACK_REGION = { Tiger: { 2: 0 }, Eiki: { 3: 0, 4: 2, 5: 1 } };
+const MASU_COLOR_FALLBACK_REGION = { Tiger: { 2: 0 }, Eiki: { 3: 0, 4: 2, 5: 1 },
+  Yggdrasil: { 3: 0, 4: 2 }, Snegurochka: { 3: 1, 4: 2, 6: 1 }, Mia: { 4: 1 }, Pixie: { 3: 2, 4: 2, 5: 2, 6: 0 }, Pandora: { 5: 1, 6: 2 } };
 // 引き継ぎのある部位で「引き継がずに元の絵の色のまま」を選んだ印。引き継ぎの計算のあとで「色なし」に読み替える
 const MASU_COLOR_KEEP = 'keep';
 const _colorOrNone = (c) => (c === MASU_COLOR_KEEP ? null : c);
