@@ -123,7 +123,8 @@ const AssistantBondRewardList = ({ who, level, breederIcon, resolveIconUrl, onCl
 const profilePageMemo = { page: 'top' };
 // 見出し「プロフィール」が幅320と横持ちで「プロフィー」と切れていた(戻るボタンと時計に挟まれる)。この画面だけ字を少し小さくする
 // 横向きは左の列が狭く、戻るボタンと時計に挟まれて「プロフィール」がぎりぎり(16px で空き 99px に字 98px)。CI の字では切れたので 15px にし、見出しは切らずに折る形にした(2026-12-12)
-const PROFILE_HEAD_STYLE = Object.freeze({ fontSize: '15px', paddingRight: '2px' });
+// 幅320 の縦では、時計の字の幅しだいで「プロフィー／ル」と折れていた(CI の字で毎回)。320 前後だけ1段下げて 13px にする(2026-12-22)
+const PROFILE_HEAD_STYLE = Object.freeze({ fontSize: 'clamp(13px, calc(13px + (100vw - 340px) * .1), 15px)', paddingRight: '2px' });
 const PROFILE_SUB_PAGES = Object.freeze({
   records: { title: '記録', accent: 'text-amber-300' },
   assistant: { title: '助手', accent: 'text-pink-300' },
