@@ -57,7 +57,8 @@ from s join d using (device_key)
 group by 1, 2, 3, 4 order by 1, 3 desc, 4;
 
 -- ④ ③で見分けた端末の、後半の止まりの中身。いちばん下の「= 1」を、③の端末の番号に変えて流す。
---   gc の2つめの数が0なら、その止まりは大きなごみ集めではない(別の元)。why は、遅いコマのときに何をしていたか
+--   gc の2つめの数が1以上なら、ごみ集めと重なった止まりがある。★0でも「ごみ集めではない」とは言い切れない
+--   (手元の測りで、48秒に2回あったごみ集めを0回と数えた曲があった)。why は、遅いコマのときに何をしていたか
 with f as (
   select device_key, song_id, difficulty, created_at, app_build, stats->'frame' as fr
   from public.rhythm_touch_diagnostics
