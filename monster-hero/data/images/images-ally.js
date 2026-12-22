@@ -1769,7 +1769,7 @@ const ART_BODY_CENTERS = {
 // <art-body-axis>
 // 立ち絵の「体の真ん中」の横の位置(絵の幅に対する割合)。1枚1行。2026-12-22 社長「ライガーが尻尾をみてセンターライン決めてる」
 // 尻尾・片側の提灯や武器を数えず、顔・胴・足の軸を目で決めた値(上の ART_BODY_CENTERS は太い尻尾に引っぱられるので、位置合わせには使わない)。
-// ここに無い絵は 0.5(絵の真ん中がそのまま体の真ん中)。使う所: 15-dye-and-art.jsx の monsterArtPlacementOf
+// ここに無い絵は 0.5(絵の真ん中がそのまま体の真ん中)。使う所: 15-dye-and-art.jsx の monsterArtPlacementOf・ビートクエストの BEAT_QUEST_BODY_ANCHORS
 // 絵を足した・差し替えたら node tools/image/art-body-axis-check.js --sheet <png> で目盛りつきの一覧を見て決める
 const ART_BODY_AXIS = Object.freeze({
   "monsters/tiger.PNG": 0.49,      // ライガー(胸と前足)
