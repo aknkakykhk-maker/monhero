@@ -272,10 +272,16 @@ ${RG} [data-card-battle] .fixed.inset-0>.bg-slate-900 button:not(.mh-button):is(
 /* ==== カードランクアップの演出(部品はモンヒロビートと同じ。カードの時だけ石にする) ==== */
 ${RG} [data-player-rank-up="card"]{border:2px solid transparent;border-radius:12px;background:${rfStone('#41607f', 60, 90)};box-shadow:0 0 0 1.5px #0a0d0c}
 ${RG} [data-player-rank-up="card"]>small{color:#ffe08a}
-${RG} [data-player-rank-up-fx="card"]{--prfx-ray:#ffd96a3d;--prfx-band:#8a5a18;background:radial-gradient(70% 46% at 50% 34%,#4b77a2cc,#0000 72%),linear-gradient(#0b1522d9,#070d17f2),var(--rf-st,none) 0 0/240px,#1a2c42}
-${RG} [data-player-rank-up-fx="card"] .mh-prfx-title{color:#ffe08a;text-shadow:0 -1px 0 #6b430f,0 3px 0 #6b430f,0 5px 6px #000}
-${RG} [data-player-rank-up-fx="card"] .mh-prfx-gain{border:2px solid transparent;background:${rfStone('#2c4663', 60, 20)};box-shadow:0 0 0 1.5px #0a0d0c,0 3px 0 1.5px #3b2a12}
-${RG} [data-player-rank-up-fx="card"] .mh-prfx-gain.bonus{background:${rfStone('#4f7699', 60, 90)}}
+/* 画面いっぱいのお祝いは、モンヒロビートの新しい形(42-refresh-f.jsx の refreshBeatRankUp)のまま。地と石を藍色にする */
+${RF_H} .rbu.mh-prfx[data-player-rank-up-fx="card"]{background:#070d17}
+${RF_H} .rbu.mh-prfx[data-player-rank-up-fx="card"]::before{background:radial-gradient(70cqmax 46cqmax at 50% var(--cy),color-mix(in srgb,var(--ray) 34%,#2b5580b3),#1b3856b3 46%,#070d17e6 100%),var(--rf-st,none) 0 0/240px,#1a2c42}
+${RF_H} .rbu.mh-prfx[data-player-rank-up-fx="card"] .rbu-kind{color:#d3e2f2;background:#0b1624}
+${RF_H} .rbu.mh-prfx[data-player-rank-up-fx="card"] .rbu-gain{${rfbPlate('#2f4d6d', 60, 20, 'gold')}}
+${RF_H} .rbu.mh-prfx[data-player-rank-up-fx="card"] .rbu-gain.bonus{background:${rfbStone('#4f7699', 60, 90)}!important}
+${RF_H} .rbu.mh-prfx[data-player-rank-up-fx="card"] .rbu-gain small{color:#e6f0fa}${RF_H} .rbu.mh-prfx[data-player-rank-up-fx="card"] .rbu-gain u{color:#c3d5e8}
+/* セットできる枚数が増えた時の絵: 実物のカードの裏を、その枚数だけ扇に */
+.rg-fan{position:relative;display:block;width:100%;height:100%}
+.rg-fan>img.rg-fan-c{position:absolute;left:50%;bottom:10%;width:46%!important;height:auto!important;margin-left:-23%;border-radius:3px;transform:rotate(var(--r))!important;transform-origin:50% 130%;box-shadow:0 0 0 1px #0a0d0c,0 2px 4px #000a}
 
 /* ==== 図鑑・ルール・記録・オプション・ランキング・マルチの部屋・デッキ登録 ==== */
 /* 選ぶボタン(図鑑・ランキング・オプション): 沈んだ暗い石 / 選んでいる = 明るい石 + 金の縁。44px */
@@ -654,6 +660,9 @@ const RefreshCardBoardScene = ({ wide }) => {
   }, [wide]);
   return <div className="rg-scene-bd" aria-hidden="true"><canvas ref={ref} width="1" height="1"/></div>;
 };
+// カードランクのお祝いの「セットできる枚数」の札(97 の cardRankFxGains から)。何ランクも一度に上がった時は、最後の枚数だけを1枚ずつ
+const RefreshCardFan = ({ n }) => { const c = Math.max(1, Math.min(5, n)); return <span className="rg-fan">{Array.from({ length: c }, (_, i) => <img key={i} className="rg-fan-c" src={CARD_BACK_IMG()} alt="" draggable={false} style={{ '--r': `${(i - (c - 1) / 2) * (c > 3 ? 13 : 17)}deg` }}/>)}</span>; };
+const refreshCardFrameGains = (frames) => [['base', '基本カード', 'セットできる'], ['breeder', 'ブリーダー', '戦術カードをセットできる'], ['mon', 'モンスターごと', '戦術カードをセットできる']].flatMap(([key, name, note]) => { const n = Math.max(0, ...frames.map((f) => f[key] || 0)); return n ? [{ pic: <RefreshCardFan n={n}/>, text: `${name} ${n}枚まで`, note }] : []; });
 // 対戦前の「VS」(83 の CardVsIntro から)。3体の並びは盤・トップと同じ順で、まんなかの1体を大きく。動きの始まる時刻(mh-vs-*)は今までと同じ
 const RefreshCardVsMons = ({ db, monsters, side, start, step }) => (
   <div className="rg-vs-mons">{(monsters || []).slice(0, 3).map((no, i, all) => {
