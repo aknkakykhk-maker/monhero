@@ -24,7 +24,7 @@ const unlocked=Object.values(ALL_PLAYER_MONSTERS).filter(m=>unlockedMonsterIds.i
 return <div data-mh-screen className={SCREEN_SHELL_CLASS}>
   <ScreenHead title="ベースモンを選ぶ" accent="text-violet-300" onBack={onBackToTemple} backLabel="神殿へ戻る" right={unlocked.length?<span className="text-[11px] font-black text-slate-300">{unlocked.length}体</span>:null}/>
   <TempleBand/>
-  <div className={`w-full max-w-md mx-auto ${SCREEN_LIST_CLASS}`}>{unlocked.length===0?<ScreenEmpty emoji="🥚" lines={['再生できるベースモンがいません。','モンスターを手に入れると選べるようになります。']}/>:<div className="grid grid-cols-3 gap-2 pb-3">{unlocked.map(base=><PlaceCard key={base.id} tone="stone" onClick={()=>onSelectBase(base.id)} aria-label={`${base.name}の再生詳細を見る`} data-regen-base={base.id} art={base.imgUrl||base.iconUrl?<img src={base.imgUrl||base.iconUrl} alt="" draggable={false} decoding="async"/>:<span className="flex h-full items-center justify-center text-3xl">{base.emoji}</span>} label={base.name} sub={<>総合力 <b>{monsterPowerOf(base).toLocaleString()}</b></>}/>)}</div>}</div>
+  <div className={`w-full max-w-md mx-auto ${SCREEN_LIST_CLASS}`}>{unlocked.length===0?<ScreenEmpty emoji="🥚" lines={['再生できるベースモンがいません。','モンスターを手に入れると選べるようになります。']}/>:<div className="grid grid-cols-3 gap-2 pb-3">{unlocked.map(base=><PlaceCard key={base.id} tone="stone" onClick={()=>onSelectBase(base.id)} aria-label={`${base.name}の再生詳細を見る`} data-regen-base={base.id} art={base.imgUrl||base.iconUrl?<img src={base.imgUrl||base.iconUrl} style={monsterArtStyle(base.imgUrl||base.iconUrl)} alt="" draggable={false} decoding="async"/>:<span className="flex h-full items-center justify-center text-3xl">{base.emoji}</span>} label={base.name} sub={<>総合力 <b>{monsterPowerOf(base).toLocaleString()}</b></>}/>)}</div>}</div>
 </div>;
 }
 
@@ -40,7 +40,7 @@ return <div data-mh-screen className={SCREEN_SHELL_CLASS}>
   <ScreenHead title="再生詳細" accent="text-violet-300" onBack={onBackToBaseSelect} backLabel="ベースモン選択へ戻る" disabled={regenerationProcessing}/>
   <div className={`${SCREEN_LIST_CLASS} space-y-2 pb-3`}>
     <PlaceHero src={TEMPLE_ALTAR_SRC} pos="50% 70%" className="stage w-full max-w-md mx-auto" data-temple-hero>
-      <img className="mhp-hero-mon" src={selectedBase.imgUrl||selectedBase.iconUrl} alt={selectedBase.name} draggable={false}/>
+      <img className="mhp-hero-mon" src={selectedBase.imgUrl||selectedBase.iconUrl} style={monsterArtStyle(selectedBase.imgUrl||selectedBase.iconUrl)} alt={selectedBase.name} draggable={false}/>
       <div className="mhp-hero-plate"><b>{selectedBase.name}</b></div>
     </PlaceHero>
     <section className="space-y-2" aria-label={`${selectedBase.name}の基礎性能`}>{renderDetailSectionLabel('ベースモンの性能', '再生前の正式な基礎値です')}{renderMonsterDetailInfo(selectedBase)}</section>

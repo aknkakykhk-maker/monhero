@@ -461,7 +461,7 @@ const MSX_CSS = `
 .msx .v-p1sel{flex:none;display:flex;gap:8px;padding:7px;margin-top:6px}
 .msx .v-p1art{position:relative;flex:0 0 31%;min-height:128px;border-radius:11px;overflow:hidden;background:#0f0d24;border:1px solid #4a4380}
 .msx .v-p1art .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 80%}
-.msx .v-p1art .mon{position:absolute;left:4%;right:4%;top:6%;bottom:3%;width:92%;height:91%;object-fit:contain;object-position:50% 100%;filter:drop-shadow(0 6px 4px #0009)}
+.msx .v-p1art .mon{position:absolute;left:4%;right:4%;top:6%;bottom:3%;width:92%;height:91%;object-fit:contain;object-position:50% 100%;--mh-art-py:100%;filter:drop-shadow(0 6px 4px #0009)}
 .msx .v-p1info{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
 .msx .v-p1hd{display:flex;align-items:center;gap:6px}
 .msx .v-p1hd .nm{flex:1;min-width:0;font-size:17px;font-weight:900;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -853,7 +853,7 @@ const MSX_CSS = `
 .msx .v-cupwin .dbox .own{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:900;color:#1e1b4b;margin:0 0 8px;text-align:left}.msx .v-cupwin .dbox .own i{font-style:normal;background:#92400e;color:#fff;border-radius:99px;padding:2px 10px}.msx .v-cup.ng .tx small{color:#fca5a5}
 .msx .v-vsh{display:flex;align-items:center;gap:4px;margin-top:6px;border-radius:16px;overflow:hidden;border:1px solid #4a4380;background:linear-gradient(100deg,#9d174d 0,#3b2a6b 49%,#0f0d24 50%,#1e3a8a 100%);padding:6px 6px;min-height:104px}
 .msx .v-vsh .sd{flex:1;min-width:0;display:flex;align-items:center;gap:4px;line-height:1.3}.msx .v-vsh .sd.op{justify-content:flex-end;text-align:right}
-.msx .v-vsh .sd img{height:70px;aspect-ratio:1;object-fit:contain;flex:none;filter:drop-shadow(0 5px 3px #0008)}.msx .v-vsh .sd.op img{transform:scaleX(-1)}
+.msx .v-vsh .sd img{height:70px;aspect-ratio:1;object-fit:contain;flex:none;filter:drop-shadow(0 5px 3px #0008)}.msx .v-vsh .sd.op img{transform:scaleX(-1);--mh-art-flip:-1}
 .msx .v-vsh .sd small{display:block;font-size:10px;color:#fde047;font-weight:900}.msx .v-vsh .sd b{display:block;font-size:14px;white-space:nowrap}.msx .v-vsh .sd span{display:block;font-size:10px;font-weight:800;white-space:nowrap}
 .msx .v-vsh .vsm{flex:none;font-size:26px;font-weight:900;color:#fde047;text-shadow:0 3px 0 #9a3412,0 0 14px #fb923c;text-align:center;line-height:1}.msx .v-vsh .vsm small{display:block;font-size:10px;color:#fff;text-shadow:none;margin-top:3px}
 .msx .v-vs1{display:grid;grid-template-columns:46px 1fr 70px 1fr 46px;align-items:center;gap:5px;font-size:10.5px;font-weight:900}
@@ -1274,7 +1274,7 @@ const MSX_CSS = `
 .msx .mon.msx-live{animation:none;filter:none}
 /* 演出の部品が無いときだけの跳ね(小さく4回・5回目に大きく)。translate だけを動かすので、位置の transform とぶつからない */
 .msx .mon.msx-hop{animation:msx-hop 3.4s ease-in-out infinite}
-@keyframes msx-hop{0%,14%,28%,42%,56%,100%{translate:0 0}7%,21%,35%,49%{translate:0 -5%}70%{translate:0 -16%}84%{translate:0 0}}
+@keyframes msx-hop{0%,14%,28%,42%,56%,100%{translate:var(--mh-art-tx,0%) var(--mh-art-ty,0%)}7%,21%,35%,49%{translate:var(--mh-art-tx,0%) calc(var(--mh-art-ty,0%) - 5%)}70%{translate:var(--mh-art-tx,0%) calc(var(--mh-art-ty,0%) - 16%)}84%{translate:var(--mh-art-tx,0%) var(--mh-art-ty,0%)}}
 .msx-pop{animation:msx-popin .35s cubic-bezier(.2,1.4,.4,1)}
 @keyframes msx-breathe{0%,100%{scale:1}50%{scale:1.025}}
 @keyframes msx-glow{0%,100%{filter:brightness(1)}50%{filter:brightness(1.25)}}

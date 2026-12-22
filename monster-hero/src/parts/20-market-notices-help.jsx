@@ -188,6 +188,9 @@ const HomeProfileIcon = ({ src, id, adjustment, frameId=null }) => {
 // 血統の札の小さい顔(lineage)には掛けない
 const dexIconArtScale = (src, lineage, idsByPath) => {
   const def = !lineage && typeof monsterArtScaleBySrc === 'function' ? monsterArtScaleBySrc(src, idsByPath) : null;
+  // 体の真ん中が絵の真ん中に無い子は、体の真ん中を丸の真ん中へ(monsterArtPlacementOf)
+  const place = !lineage && typeof monsterArtPlacementOf === 'function' ? monsterArtPlacementOf(src, true, def) : null;
+  if (place) return monsterArtPlacementStyle(place, null, 'object-contain', 0.8); // 0.8 … 絵のまわりに 10% ずつの余白(padding)
   return def ? { transform: monsterArtScaleTransform(def) } : null;
 };
 const DexMonsterIcon = ({ src, alt='', hidden=false, lineage=false, faceMon=null, idsByPath=null }) => (
@@ -210,8 +213,9 @@ const DexLineageChip = ({ lineage, iconUrl, faceMon = null }) => (
 // 部品(DexMonsterArt)ではなくこの要素を渡す
 // colors: 見本にするマスモンの染色(DexMasuColorPicker で選ぶ)。無ければ元の色
 // src … 変身前の姿など、立ち絵とは別の絵で出すとき(2026-12-20 フロリエル)。formFlash … 姿が切り替わった瞬間に光らせる(バトルと同じ)
+// artRoom … 立ち絵の左右の空き(矢印のボタンの手前まで)。体の真ん中に寄せて尻尾が箱から出る子を、そのぶん小さくしすぎない
 const dexMonsterArtImage = (mon, alt, hidden=false, colors=null, src=null, formFlash=false) => (
-  <DyedMonsterImage key={src||mon.imgUrl} formFlash={formFlash} baseId={mon.id} src={src||mon.imgUrl} alt={alt} masuColors={!hidden&&Array.isArray(colors)?colors:[]} draggable={false} className="w-full h-full object-contain" style={hidden?{filter:'brightness(0)',opacity:0.65}:undefined}/>
+  <DyedMonsterImage artRoom={typeof window !== 'undefined' && window.innerWidth < 360 ? 1.04 : 1.2} key={src||mon.imgUrl} formFlash={formFlash} baseId={mon.id} src={src||mon.imgUrl} alt={alt} masuColors={!hidden&&Array.isArray(colors)?colors:[]} draggable={false} className="w-full h-full object-contain" style={hidden?{filter:'brightness(0)',opacity:0.65}:undefined}/>
 );
 const DexMonsterArt = ({ mon, alt, hidden=false, colors=null, src=null }) => mon.imgUrl
   ? dexMonsterArtImage(mon, alt, hidden, colors, src)
@@ -574,7 +578,7 @@ const DiscRebirthFx = ({ mon, discIcon, onClose }) => {
       </span>
       <div className="mh-disc-rebirth-body">
         <span className="mh-disc-rebirth-plate">円盤石から再生</span>
-        <div className="mh-disc-rebirth-art">{mon.imgUrl ? <img src={mon.imgUrl} alt={mon.name}/> : <span className="text-7xl">{mon.emoji}</span>}</div>
+        <div className="mh-disc-rebirth-art">{mon.imgUrl ? <img src={mon.imgUrl} style={monsterArtStyle(mon.imgUrl)} alt={mon.name}/> : <span className="text-7xl">{mon.emoji}</span>}</div>
         <h3 className="mh-disc-rebirth-name">{mon.name}<span>が生まれた！</span></h3>
         <p className="mh-disc-rebirth-note">新しいモンスターが仲間になりました。M/B管理の編成に入れると、バトルで使えます。</p>
         <div className="mh-disc-rebirth-close" onClick={e => e.stopPropagation()}><ModalCloseButton onClick={onClose}/></div>

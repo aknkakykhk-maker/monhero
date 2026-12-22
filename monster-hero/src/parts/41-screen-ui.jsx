@@ -1163,7 +1163,7 @@ const SkillResultFx = ({ effect }) => {
               <span aria-hidden="true" className="mh-train-sweep" style={{'--d': `${base + 150}ms`}}/>
               <div className="relative flex items-center gap-2.5">
                 <span className={`${compact ? 'h-9 w-9' : 'h-12 w-12'} shrink-0 overflow-hidden rounded-full border border-white/15 bg-black/40 flex items-center justify-center`}>
-                  {c.iconUrl ? <img src={c.iconUrl} alt="" className="h-full w-full object-cover"/> : <span className="text-xl">{c.emoji || '⚡'}</span>}
+                  {c.iconUrl ? <img src={c.iconUrl} style={monsterArtStyle(c.iconUrl, undefined, "h-full w-full object-cover")} alt="" className="h-full w-full object-cover"/> : <span className="text-xl">{c.emoji || '⚡'}</span>}
                 </span>
                 <div className="min-w-0 flex-1 text-left">
                   <div className="truncate text-[9px] font-black text-amber-300 leading-tight">{c.monName}</div>

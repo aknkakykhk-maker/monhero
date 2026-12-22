@@ -265,7 +265,7 @@ function AssistantMasmonRanchSheet({ assistantId, onClose }) {
           {rows.length > 1 && <div className="mt-2 flex flex-wrap gap-1.5" data-amgr-mons>
             {rows.map(r => { const kk = amgMonKey(r.slot, r.monster); const m = ALL_PLAYER_MONSTERS[r.monster]; return (
               <button key={kk} type="button" onClick={() => setKey(kk)} className={`flex min-h-[44px] items-center gap-1 rounded-xl border px-2 text-[11.5px] font-black ${kk === (row && amgMonKey(row.slot, row.monster)) ? 'border-emerald-300 bg-emerald-900' : 'border-white/15 bg-slate-800'}`}>
-                {m && m.iconUrl && <img src={m.iconUrl} alt="" className="h-7 w-7 object-contain"/>}{r.nick || (m && m.name) || ''}{info && kk === info.ask.key && <span className="rounded bg-amber-300 px-1 text-[9.5px] text-slate-900">頼み</span>}
+                {m && m.iconUrl && <img src={m.iconUrl} style={monsterArtStyle(m.iconUrl, undefined, "h-7 w-7 object-contain")} alt="" className="h-7 w-7 object-contain"/>}{r.nick || (m && m.name) || ''}{info && kk === info.ask.key && <span className="rounded bg-amber-300 px-1 text-[9.5px] text-slate-900">頼み</span>}
               </button>); })}
           </div>}
           <div className="mt-2 grid grid-cols-2 gap-1.5">

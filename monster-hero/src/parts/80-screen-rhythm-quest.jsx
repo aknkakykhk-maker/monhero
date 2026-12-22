@@ -2406,7 +2406,7 @@ const beatQuestBakeArt = (kind, sp, colors, cssPx, before = false) => {
       try { full.width = 0; full.height = 0; } catch (e) {}
       return ctx ? beatQuestCanvasUrl(out) : null;
     }
-    const full = typeof bakeDyedMonsterCanvas === 'function' ? await bakeDyedMonsterCanvas({ baseId: sp, src: artSrc, masuColors: dyeOf(cs) }, side) : null;
+    const full = typeof bakeDyedMonsterCanvas === 'function' ? await bakeDyedMonsterCanvas({ baseId: sp, src: artSrc, masuColors: dyeOf(cs), plainPlace: true }, side) : null;
     return full ? beatQuestCanvasUrl(full) : null;
   };
   const p = beatQuestArtQueue.then(job).catch(() => null);
@@ -2426,11 +2426,9 @@ const beatQuestBakeArt = (kind, sp, colors, cssPx, before = false) => {
   return p;
 };
 // 全身絵だけの胴体の中心(元絵の幅・高さに対する割合)。足元をそろえる絵は縦を動かさない。
-const BEAT_QUEST_BODY_ANCHORS = Object.freeze({
-  Tiger: Object.freeze([0.49, 0.50]), // 長い尻尾ではなく、胸と前足の軸
-  Ghost: Object.freeze([0.47, 0.50]), // 尻尾ではなく、帽子と胴の軸
-  Kyubi: Object.freeze([0.53, 0.50]), // 片側の提灯ではなく、顔と胴の軸
-});
+// 値は共通の表 ART_BODY_AXIS(data/images/images-ally.js)から引く。ここに並べた子だけ寄せる(2026-12-18 の見え方のまま)
+const BEAT_QUEST_BODY_ANCHORS = Object.freeze(Object.fromEntries([['Tiger', 'monsters/tiger.PNG'], ['Ghost', 'monsters/ghost.png'], ['Kyubi', 'monsters/kyubi.png']]
+  .map(([sp, file]) => [sp, Object.freeze([typeof ART_BODY_AXIS === 'object' && ART_BODY_AXIS ? ART_BODY_AXIS[file] : 0.5, 0.50])])));
 const beatQuestBodyArtOffset = (anchor, scale, w, h, iw, ih, mirrored) => {
   if (!(w > 0 && h > 0 && iw > 0 && ih > 0)) return [0, 0];
   const ratio = Math.min(w / iw, h / ih);

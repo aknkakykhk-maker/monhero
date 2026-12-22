@@ -462,7 +462,7 @@ const MsxMonFace = ({ species, colors, className, style, alt = '' }) => (
     ? <MonsterFaceImage baseId={species} src={msxMonImg(species)} faceSrc={msxMonThumb(species)} masuColors={Array.isArray(colors) ? colors : null} alt={alt} className={className} style={style} draggable={false}/>
     : (Array.isArray(colors) && colors.some(Boolean) && typeof DyedMonsterImage === 'function'
       ? <DyedMonsterImage baseId={species} src={msxMonImg(species)} masuColors={colors} alt={alt} className={className} style={style} draggable={false}/>
-      : <img src={msxMonThumb(species)} alt={alt} className={className} style={style} draggable={false}/>)
+      : <img src={msxMonThumb(species)} alt={alt} className={className} style={monsterArtStyle(msxMonThumb(species), style)} draggable={false}/>)
 );
 const msxWho = (aid) => (typeof assistantById === 'function' ? assistantById(aid) : null);
 // 育成の服を固定しているとき(β3・56-monsuc-beta.jsx の msxWearDraw)は、その服で出す
@@ -507,7 +507,7 @@ function MsxRivalThumb({ rival, size = 20, imgStyle }) {
   if (sp && Array.isArray(colors) && colors.some(Boolean) && typeof DyedMonsterImage === 'function') {
     return <span style={{ width: size, height: size, borderRadius: '50%', overflow: 'hidden', flex: 'none', display: 'inline-block', background: '#1e1a36', verticalAlign: 'middle' }}><DyedMonsterImage baseId={sp} src={msxMonThumb(sp)} masuColors={colors} alt="" draggable={false} style={{ width: '100%', height: '100%' }}/></span>;
   }
-  return <img src={msxMonThumb(sp)} alt="" style={imgStyle}/>;
+  return <img src={msxMonThumb(sp)} alt="" style={monsterArtStyle(msxMonThumb(sp), imgStyle)}/>;
 }
 // 対戦相手(芯の opponents)から、持ち主アイコンを出すためのライバル情報を作る。候補が残っていればアイコンまで、無ければ印だけ
 const msxRivalFaceOf = (rivals, opp) => {

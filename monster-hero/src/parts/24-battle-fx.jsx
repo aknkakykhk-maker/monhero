@@ -1451,7 +1451,10 @@ const MonsterIdleArt = ({baseId, image, fill = false, own = false}) => {
     style:{ ...(image.props.style||{}), ...MONSTER_IDLE_MASK_STYLE(url), ...(extra||{}) } });
   // 同じ血統の立ち絵の大きさをそろえる倍率(monsterArtScaleTable)は、各層の絵(DyedMonsterImage)が同じだけ掛ける。
   // 部品の回す軸(origin)は「倍率を掛ける前の絵」での位置なので、絵と同じ式で動かす(そうしないと部品が体から浮く)
-  const artScale = typeof monsterArtScaleOf === 'function' ? monsterArtScaleOf(baseId, image.props.src, image.props.className, monsterArtFitStyle(baseId, image.props.style)) : null;
+  const idleFit = monsterArtFitStyle(baseId, image.props.style);
+  const lineageScale = typeof monsterArtScaleOf === 'function' ? monsterArtScaleOf(baseId, image.props.src, image.props.className, idleFit) : null;
+  // 体の真ん中へ寄せる子は、軸も同じ量だけ動かす(monsterArtPlacementOf)
+  const artScale = (typeof monsterArtPlacementOf === 'function' && monsterArtPlacementOf(image.props.src, ((idleFit && idleFit.objectFit) || (/(^|\s)object-contain(\s|$)/.test(image.props.className || '') ? 'contain' : '')) === 'contain', lineageScale, image.props.artRoom || 1)) || lineageScale;
   const originOf = (origin) => {
     if (!artScale) return origin;
     const m = /^\s*(-?[\d.]+)%\s+(-?[\d.]+)%\s*$/.exec(String(origin || ''));
