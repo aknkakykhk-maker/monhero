@@ -30,7 +30,7 @@ function render(d) {
   L.push('<!-- tools/team/depts.json から作っている。作り直し: node tools/team/dept-guide.js --write -->', '');
   L.push(`部長: ${d['部長']} / 受け持ち: ${d['受け持ち']}`, '');
   L.push('## 最初に打つもの', '', '```');
-  L.push(`node tools/ctx.js decisions ${d.id}     社長の決めごと(進め方 + この部に関わる行だけ)`);
+  L.push(`node tools/ctx.js decisions ${d.id}     いま効いている進め方の決めと、この部に関わる行`);
   L.push('node tools/ctx.js brief               いまの状態');
   L.push('```', '');
   if (d.files.length) {
@@ -65,7 +65,7 @@ function render(d) {
     for (const f of d['板']) L.push(`- [\`${f}\`](../../${f})`);
     L.push('');
   }
-  L.push('会話が長くなったら: `node tools/ctx.js handoff ' + d.id + ' --write`(引き継ぎメモ → 新しい会話。[`SESSION_HANDOFF.md`](../rules/SESSION_HANDOFF.md))', '');
+  L.push('会話が長くなったら: `node tools/ctx.js handoff ' + d.id + ' --write`(引き継ぎメモ → 窓口へ。[`SESSION_HANDOFF.md`](../rules/SESSION_HANDOFF.md))', '');
   return L.join('\n');
 }
 

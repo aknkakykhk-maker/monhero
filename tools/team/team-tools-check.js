@@ -11,7 +11,7 @@
 //   ④ 新しい会話の依頼文: 部の手引き・decisions・gate・報告先が入り、台帳の全文を読ませない。短い(5.5KB 未満。うち追跡表の完了でない頼みが6行まで・2026-11-14)
 //   ⑤ 台帳の絞り込み: どの部も 30KB 未満(台帳そのものは 300KB 超)・「進め方」が全部入る
 //   ⑥ 部の手引き: どの部も 1枚 5KB 未満
-//   ⑦ 新しい会話の立ち上がりで読む量が、どの部も 60KB 未満
+//   ⑦ 新しい会話の立ち上がりで読む量が、どの部も 40KB 未満
 //   ⑨ 公開(ship)・見回り(patrol)・台帳(record)の道具と「待って終えない」フック(no-idle-wait.js): 止める物だけ止め、動いている物は止めない
 'use strict';
 const fs = require('fs');
@@ -60,27 +60,29 @@ ok(R['種類'].every(k => /^claude-(haiku|sonnet|opus|fable)-\d/.test(k.model)),
 
 // ③
 const limit = R['区切り'];
-ok(hook.message({ prompts: limit['やりとり'] - 1, merges: 0 }, limit) === '', '③ 目安の前は黙る');
+const LINE = limit['文脈のトークン'], STEP = limit['くり返しのトークン'];
+ok(LINE === 500000, '③ 替える目安は文脈50万トークン(2026-12-22 社長)');
+ok(hook.message({ prompts: 900, tokens: LINE - 1, before: 0 }, limit) === '', '③ 目安の前は、やりとりが何回でも黙る');
 // 部署には要約(/compact)を勧めない。要約は窓口の会話だけ(台帳 2026-11-11・2026-11-12 社長「ここ以外は要約しないんじゃないの？」)
-for (const k of [1, 20, 25, 39, 40, 50, 60]) for (const m of [0, 3, 5, 9]) { const t = hook.message({ prompts: k, merges: m }, limit); ok(!/要約\(\/compact\)を?[かけ頼]|--compact/.test(t) || /要約\(\/compact\)は頼まない/.test(t), `③ 部署の知らせで要約を勧めない(やりとり${k}・公開${m})`); }
+for (const k of [0, 1, 2, 5, 9]) { const t = hook.message({ prompts: 3, tokens: LINE + STEP * k, before: 0 }, limit); ok(/要約\(\/compact\)は頼まない/.test(t) && !/--compact/.test(t), `③ 部署の知らせで要約を勧めない(${k}段目)`); }
 { const r = checkChild('node', [path.join(__dirname, 'handoff.js'), 'assistant-life', '--compact']); ok(r.status !== 0 && /要約は窓口だけ/.test(r.stderr), '③ handoff <部> --compact は NG で止まる(部署は要約しない)'); }
 ok(/## マージしていない自分の枝/.test(require('./handoff').draft(require('./lib').findDept('hq'))), '③ 引き継ぎメモに「マージしていない自分の枝」が入る');
-ok(/会話がとても長い/.test(hook.message({ prompts: limit['やりとり'], merges: 0 }, limit)), '③ 2段目: 替える目安に届いたら引き継ぎメモを知らせる');
-ok(/作業の途中では替えない/.test(hook.message({ prompts: limit['やりとり'], merges: 0 }, limit)), '③ 2段目でも作業の途中では替えさせない');
-ok(/会話がとても長い/.test(hook.message({ prompts: limit['やりとり'] + limit['くり返し'], merges: 0 }, limit)), '③ くり返しの回でまた知らせる');
-ok(/公開 \d+ 件/.test(hook.message({ prompts: limit['くり返し'], merges: limit['公開'] }, limit)), '③ 公開の件数でも知らせる');
+const over = hook.message({ prompts: 1, tokens: LINE, before: LINE - 1 }, limit);
+ok(/文脈が大きい/.test(over) && /作業の途中では替えない/.test(over), '③ 目安を超えたら引き継ぎメモを知らせる・作業の途中では替えさせない');
+ok(hook.message({ prompts: 2, tokens: LINE + STEP - 1, before: LINE }, limit) === '', '③ 同じ段の中では、くり返し知らせない');
+ok(/文脈が大きい/.test(hook.message({ prompts: 3, tokens: LINE + STEP, before: LINE + STEP - 1 }, limit)), '③ 1段増えたらまた知らせる');
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'mh-team-'));
 const tr = path.join(tmp, 't.jsonl');
 const lines = [];
 for (let i = 0; i < 3; i++) {
   lines.push(JSON.stringify({ type: 'user', message: { role: 'user', content: `頼み ${i}` } }));
-  lines.push(JSON.stringify({ type: 'assistant', message: { role: 'assistant', content: [{ type: 'tool_use', name: 'mcp__github__merge_pull_request', input: {} }] } }));
+  lines.push(JSON.stringify({ type: 'assistant', message: { role: 'assistant', content: [{ type: 'tool_use', name: 'Bash', input: {} }], usage: { input_tokens: 2, cache_read_input_tokens: 1000 * (i + 1), cache_creation_input_tokens: 10 } } }));
   lines.push(JSON.stringify({ type: 'user', message: { role: 'user', content: [{ type: 'tool_result', content: 'ok' }] } }));
 }
 lines.push('こわれた行 {');
 fs.writeFileSync(tr, lines.join('\n'));
 const n = hook.count(tr);
-ok(n.prompts === 3 && n.merges === 3, `③ 数え方: やりとり3・公開3 のはずが ${JSON.stringify(n)}(道具の結果は数えない)`);
+ok(n.prompts === 3 && n.tokens === 3012 && n.before === 2012, `③ 測り方: やりとり3・文脈3012(前の頼みの時 2012)のはずが ${JSON.stringify(n)}(道具の結果は数えない)`);
 for (const input of ['', 'こわれた入力', JSON.stringify({ transcript_path: '/無い/場所' }), JSON.stringify({ transcript_path: tr })]) {
   const r = checkChild('node', [path.join(__dirname, '..', 'hooks', 'session-length-nudge.js')], { input });
   ok(r.status === 0, `③ フックはどんな入力でも終了コード 0(止めない)のはずが ${r.status}`);
@@ -105,7 +107,7 @@ for (const d of loadDepts()) {
   if (fs.existsSync(guide)) ok(fs.statSync(guide).size < 5000, `⑥ docs/depts/${d.id}.md は 5KB 未満のはずが ${fs.statSync(guide).size}`);
 }
 
-// ⑦ 新しい会話の立ち上がりで読む量(CLAUDE.md + 部の手引き + 決めごとの絞り込み + 依頼文)が、どの部も 60KB 未満
+// ⑦ 新しい会話の立ち上がりで読む量(CLAUDE.md + 部の手引き + 決めごとの絞り込み + 依頼文)が、どの部も 40KB 未満
 //    (仕組みの前は CLAUDE.md 16KB + 台帳 320KB + 申し送り 4KB = 約340KB)
 const claudeMd = fs.statSync(path.join(ROOT, 'CLAUDE.md')).size;
 let maxBoot = 0;
@@ -113,7 +115,7 @@ for (const d of loadDepts()) {
   const c = collect(d, {});
   const boot = claudeMd + fs.statSync(path.join(ROOT, 'docs', 'depts', `${d.id}.md`)).size + Buffer.byteLength([...c.how, ...c.undated, ...c.recent].join('\n')) + Buffer.byteLength(build(d, '表示のずれを直す', {}).prompt);
   maxBoot = Math.max(maxBoot, boot);
-  ok(boot < 60000, `⑦ ${d.id}: 立ち上がりで読む量は 60KB 未満のはずが ${boot}`);
+  ok(boot < 40000, `⑦ ${d.id}: 立ち上がりで読む量は 40KB 未満のはずが ${boot}`); // 2026-12-22 r1222-008 の一新で 60KB → 40KB
 }
 
 // ⑧ 公開前の判定(gate)が、既存のキーの値に項目を足す変更を見落とさない(2026-11-13 ミハリ6: #5866 の aptUp)

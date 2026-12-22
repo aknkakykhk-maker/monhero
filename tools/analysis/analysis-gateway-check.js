@@ -4,7 +4,7 @@
 //
 // 偽物の Claude・偽物の DB を、Edge Function の中身(supabase/functions/analysis-gateway/core.js)へ渡して、
 //   ① 合言葉が Secrets に無い → 503 / 無い・違う → 403。DB も Claude も呼ばない
-//   ② message: モデルは claude-opus-5-5・考えは adaptive・effort・回し先(opus-4-8)。呼ぶ側がモデル等を変えられない
+//   ② message: モデルは claude-opus-5-6・考えは adaptive・effort・回し先(opus-4-8)。呼ぶ側がモデル等を変えられない
 //   ③ 絵(png・jpeg)を受けて base64 のまま渡す。絵の大きさを見積りに入れる。url の絵・道具の欄などは断る
 //   ④ 1回の見積りが $20 を超える → 呼ばずに 400 / 1日の上限 → 呼ばずに 429
 //   ⑤ 使った額を実際の使用量で記録(エラーは見積りの額・断られたら refused)
@@ -80,7 +80,7 @@ const fakeClient = ({ message, streamError, batchStatus = 'ended', results = [] 
 };
 
 const OK_MESSAGE = {
-  model: 'claude-opus-5-5', stop_reason: 'end_turn',
+  model: 'claude-opus-5-6', stop_reason: 'end_turn',
   content: [{ type: 'thinking', thinking: '' }, { type: 'text', text: '報告です。' }],
   usage: { input_tokens: 10000, output_tokens: 2000, cache_creation_input_tokens: 0, cache_read_input_tokens: 0 },
 };
@@ -108,7 +108,7 @@ const textReq = (extra = {}) => ({ system: 'あなたは分析役です。', mes
     const r = await run({ body: { action: 'message', kind: 'balance', label: 'test', request: textReq({ model: 'claude-haiku-5-5', tools: [{ name: 'x' }], effort: 'xhigh' }) }, db, client });
     const p = client.calls[0]?.[1] || {};
     check('② message → 200・本文を返す', r.status === 200 && r.json.ok && r.json.text === '報告です。', JSON.stringify(r.json).slice(0, 120));
-    check('② モデルは claude-opus-5-5(呼ぶ側の model は無視)', p.model === 'claude-opus-5-5', p.model);
+    check('② モデルは claude-opus-5-6(呼ぶ側の model は無視)', p.model === 'claude-opus-5-6', p.model);
     check('② 道具の欄は渡さない', p.tools === undefined);
     check('② 考えは adaptive・effort は渡した値', p.thinking?.type === 'adaptive' && p.output_config?.effort === 'xhigh');
     check('② 断られたら opus-4-8 へ回す', Array.isArray(p.fallbacks) && p.fallbacks[0]?.model === 'claude-opus-4-8' && p.betas?.includes('server-side-fallback-2026-07-01'));
@@ -190,13 +190,13 @@ const textReq = (extra = {}) => ({ system: 'あなたは分析役です。', mes
   // ⑥ バッチ
   {
     const db = fakeDb();
-    const success = (id, model = 'claude-opus-5-5') => ({ custom_id: id, result: { type: 'succeeded', message: { ...OK_MESSAGE, model } } });
+    const success = (id, model = 'claude-opus-5-6') => ({ custom_id: id, result: { type: 'succeeded', message: { ...OK_MESSAGE, model } } });
     const client = fakeClient({ batchStatus: 'in_progress' });
     const reqs = [1, 2, 3].map((i) => ({ custom_id: `shot-${i}`, request: { system: '共通の前置き', cache_system: true, messages: [{ role: 'user', content: [{ type: 'image', media_type: 'image/png', data: pngB64(390, 844) }, { type: 'text', text: '見て' }] }], max_tokens: 1500 } }));
     const s = await run({ body: { action: 'batch_submit', kind: 'ui-check', requests: reqs }, db, client });
     const created = client.calls.find((c) => c[0] === 'create')?.[1];
     check('⑥ バッチを頼む → 番号を返して記録', s.status === 200 && s.json.batch_id === 'msgbatch_test1' && db.rows[0].batch_id === 'msgbatch_test1' && db.rows[0].status === 'batch_pending');
-    check('⑥ 各頼みも claude-opus-5-5・前置きをキャッシュ', created?.requests?.length === 3 && created.requests.every((x) => x.params.model === 'claude-opus-5-5' && x.params.system?.[0]?.cache_control?.type === 'ephemeral'));
+    check('⑥ 各頼みも claude-opus-5-6・前置きをキャッシュ', created?.requests?.length === 3 && created.requests.every((x) => x.params.model === 'claude-opus-5-6' && x.params.system?.[0]?.cache_control?.type === 'ephemeral'));
     const one = core.buildParams(reqs[0].request, { batch: true });
     check('⑥ バッチの見積りは半額', Math.abs(s.json.usd_est - 3 * core.estimateUsd(one.est, { batch: true })) < 0.0005 && core.estimateUsd(one.est, { batch: true }) < core.estimateUsd(one.est, { batch: false }));
     const dup = await run({ body: { action: 'batch_submit', kind: 'ui-check', requests: [reqs[0], reqs[0]] }, db, client });

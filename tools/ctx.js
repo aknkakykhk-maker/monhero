@@ -22,16 +22,19 @@
 //
 // 部・会話・モデル・確認の段数（tools/team/ の道具へ渡す。使い方は各コマンドの頭のコメント）
 //   node tools/ctx.js dept [部]              … 部署別の手引き（受け持つファイル・入口の関数・検査・決まり）
-//   node tools/ctx.js decisions <部>         … 社長の決めごと台帳から、進め方と自分の部に関わる行だけ
+//   node tools/ctx.js decisions <部>         … いま効いている進め方の決め(docs/rules/DECISIONS_NOW.md)と、台帳から自分の部に関わる最近の行
+//   node tools/ctx.js take "<仕事>" --as <名前> … 仕事を取る(似た仕事を誰かが持っていれば止まる)。hold / resume / done・一覧は take --list
+//   node tools/ctx.js who [役]               … 役(窓口・検査係・マージ係・ミハリ…)の今の会話。替えたら who set <役> <session>
 //   node tools/ctx.js gate                   … いまの変更にミハリ(検査部)の確認が要るかを判定
 //   node tools/ctx.js live                    … 本番が main に追い付いているか(30分以上古ければ⚠)
-//   node tools/ctx.js nightly [--start]      … 夜の検査の様子 / 手で起こす(定時が動かなかった朝に)
+//   node tools/ctx.js nightly [--new|--start] … 夜の検査の様子 / 前の夜から新しく落ちた物だけ / 手で起こす(定時が動かなかった朝に)
 //   node tools/ctx.js handoff <部> [--write] … 会話を替えるときの引き継ぎメモの下書き
 //   node tools/ctx.js still <絵…> [--screen 語] … 窓口の止め絵の点検（空きの帯を測る・拡大の切り出し・参考と台帳の行）
 //   node tools/ctx.js asked <語>             … 社長に聞く前に、その語の決めごとを台帳から引く（もう決まっていれば聞かない）
 //   node tools/ctx.js todo [部]              … 社長の頼みの追跡表（完了でない頼み。sync / add / set / show / find）
 //   node tools/ctx.js stale-branches         … 見回り: 本体を変えたのに main に入っていない枝（直近7日・上位10件）
 //   node tools/ctx.js ship "<PRの題>"         … 公開を1回で最後まで（取り込み → 送る → PR → マージ → 断られたら取り込み直し → 手元を main へ。--done <id> で追跡表も）
+//   node tools/ctx.js ci-turn [push "<PRの題>"|rerun <PR>] … 検査の順番(検査は18台まで・2台は公開のために空ける)。様子 / 待って送る / 待って落ちた検査だけ回し直す
 //   node tools/ctx.js patrol                 … 窓口の見回り: 止まっている PR・ぶつかり・ミハリ待ち・main の CI・今日の PR の内訳
 //   node tools/ctx.js record "<部(…): 本文>"  … 窓口: 台帳へ1行足す（番号・形をそろえる。送るのは ship --ledger でまとめて）
 //   node tools/ctx.js model "<仕事の文>"      … その仕事に合うモデルを表から引く
@@ -570,7 +573,8 @@ function cmdDiff(argv, opts) {
 function nightlyLine(verbose) {
   const api = (p) => { const r = spawnSync('gh', ['api', p], { cwd: ROOT, encoding: 'utf8', timeout: 15000 }); try { return r.status === 0 ? JSON.parse(r.stdout) : null; } catch (e) { return null; } };
   // 定時(schedule)と手で起こした回(workflow_dispatch・r1207-012 追記3)の新しい方
-  const run = ['schedule', 'workflow_dispatch'].map(ev => ((api(`repos/aknkakykhk-maker/monhero/actions/workflows/compiled-check.yml/runs?event=${ev}&per_page=1`) || {}).workflow_runs || [])[0]).filter(Boolean).sort((a, b) => b.created_at.localeCompare(a.created_at))[0];
+  // 回さなかった定時の回と、試しの枝で起こした回は数えない
+  const run = nightRuns(api)[0];
   if (!run) { if (verbose) console.log('\n夜の検査: まだ1回も動いていない(手で起こすなら node tools/ctx.js nightly --start)'); return; }
   const at = new Date(Date.parse(run.created_at) + 9 * 3600e3).toISOString().slice(5, 16).replace('T', ' ');
   if (run.status !== 'completed') { console.log(`\n夜の検査(${at}): まだ回っている`); return; }
@@ -586,10 +590,30 @@ function nightlyLine(verbose) {
   if (ng.length) console.log(`  ⚠ 落ちた: ${run.html_url}  (結果の json は Artifacts の nightly-checks / nightly-perf。担当の部へ知らせる)`);
 }
 
+// main で本当に回した(回している)夜の検査。新しい順
+function nightRuns(api) {
+  const all = ['schedule', 'workflow_dispatch'].flatMap(ev => (api(`repos/aknkakykhk-maker/monhero/actions/workflows/compiled-check.yml/runs?event=${ev}&branch=main&per_page=5`) || {}).workflow_runs || [])
+    .sort((a, b) => b.created_at.localeCompare(a.created_at));
+  const out = [];
+  for (const r of all) {
+    if (out.length >= 1) break;
+    const j = ((api(`repos/aknkakykhk-maker/monhero/actions/runs/${r.id}/jobs?per_page=30`) || {}).jobs || []).find(x => x.name === 'nightly-checks');
+    if (j && j.conclusion === 'skipped') continue; // 確かめの仕事(nightly-gate)が「回さない」とした回
+    out.push(r);
+  }
+  return out;
+}
+
 // 夜の検査の様子 / 手で起こす(--start。compiled-check.yml の workflow_dispatch・2026-12-08 r1207-012 追記3 社長の選択「3-B」)
 // 定時(2:17)が GitHub に落とされたとき、窓口が朝に起こす。動くのは夜の検査の仕事だけ(公開は動かない)
 function cmdNightly(argv) {
+  if (argv.includes('--new')) { try { require('./ci/night-news').main(argv); } catch (e) { console.log('NG: 夜の結果を読めません: ' + String(e.message).slice(0, 200)); process.exitCode = 1; } return; }
   if (argv.includes('--start')) {
+    const get = p => { const q = spawnSync('gh', ['api', p], { cwd: ROOT, encoding: 'utf8', timeout: 30000, maxBuffer: 1 << 26 }); if (q.status !== 0) throw Error((q.stderr || '').trim().slice(0, 200)); return JSON.parse(q.stdout); };
+    let last;
+    try { last = nightRuns(get)[0]; } catch (e) { console.log('NG: 夜の検査の様子を読めないので起こしません: ' + e.message); process.exitCode = 1; return; }
+    const stop = require('./ci/night-news').tooSoon(last, Date.now());
+    if (stop && !argv.includes('--again')) { console.log(`起こしません: ${stop}(それでも回すなら --again)`); process.exitCode = 1; return; }
     const r = spawnSync('gh', ['api', '-X', 'POST', 'repos/aknkakykhk-maker/monhero/actions/workflows/compiled-check.yml/dispatches', '-f', 'ref=main'], { cwd: ROOT, encoding: 'utf8', timeout: 30000 });
     if (r.status !== 0) { console.log(`NG: 夜の検査を起こせません: ${(r.stderr || r.stdout || '').trim().slice(0, 200)}`); process.exitCode = 1; return; }
     console.log('夜の検査を起こしました(main・全部の検査を4台 + 演奏の重さの比べ)。1〜3時間ほど。様子は node tools/ctx.js nightly');
@@ -678,12 +702,14 @@ function main() {
     // 部・会話・モデル・確認の段数(tools/team/ の道具へ渡すだけ。2026-11-11 トークン節約の仕組み)
     case 'dept': return cmdTeam('team/dept-guide.js', rest);
     case 'decisions': return cmdTeam('team/decisions.js', rest);
+    case 'take': case 'hold': case 'resume': case 'done': case 'who': return cmdTeam('team/board.js', [sub, ...rest]);
     case 'stale-branches': return cmdTeam('team/stale-branches.js', rest);
     case 'handoff': return cmdTeam('team/handoff.js', rest);
     case 'todo': return cmdTeam('team/requests.js', rest);
     case 'asked': return cmdTeam('team/requests.js', ['asked', ...rest]);
     case 'still': return cmdTeam('team/still-check.js', rest);
     case 'ship': return cmdTeam('team/ship.js', rest);
+    case 'ci-turn': return cmdTeam('team/ci-turn.js', rest);
     case 'patrol': return cmdTeam('team/patrol.js', rest);
     case 'record': return cmdTeam('team/record.js', rest);
     case 'model': return cmdTeam('team/model-pick.js', rest);

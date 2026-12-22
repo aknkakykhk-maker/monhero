@@ -84,7 +84,7 @@ const claim=m.buildGiftClaim(gift,base);
 check('新旧アイテム報酬を所持品へ加算',claim.ok&&claim.balances.ownedItems.training_ticket===3&&claim.balances.ownedItems.training_ticket_l===2&&claim.balances.ownedItems.rainbow_psyche===5&&claim.balances.ownedItems.unique_skill_reset_ticket===1&&claim.balances.ownedItems.transcend_fruit_rainbow===1);
 const invalid=m.buildGiftClaim({...gift,rewards:[{type:'diamond',amount:1},{type:'unknown',amount:1}]},base);
 check('不明報酬を含むギフトは全体を拒否',!invalid.ok&&base.gold===0);
-check('アイテムまとめ使用は個数をミッションへ渡す',source.includes("saveMissionProgress('itemUse',count)")&&source.includes("saveMissionProgress('itemUse',Math.max(1,Math.floor(Number(amount)||1)))"));
+check('アイテムまとめ使用は個数をミッションへ渡す',source.includes("saveMissionProgress('itemUse',result.usedCount)")&&source.includes("saveMissionProgress('itemUse',Math.max(1,Math.floor(Number(amount)||1)))"));
 check('月次カウンタは既存の行動確定箇所へ接続',source.includes("saveMissionProgress('win')")&&source.includes("saveMissionProgress('market')")&&source.includes("saveMissionProgress('enhance')")&&source.includes("saveMissionProgress('quickRun')")&&source.includes("saveMissionProgress('challengeRun')")&&source.includes("saveMissionProgress('modeRun')"));
 check('ミッション画面はHOME BGMを継続',/MISSIONS:\s*'home'/.test(source));
 check('固定ギフトIDと同期ロックで重複送付を防止',/gift_mission_\$\{type\}_\$\{period\}_\$\{mission\.id\}/.test(source)&&/missionClaimingRef\.current/.test(source));
@@ -110,7 +110,7 @@ const ptOver = ptRewards.filter(([, v]) => v > ptLimit);
 check(`1回に配るptがアイコン総額(${iconTotalCost}pt)の半分を超えない` + (ptOver.length ? ` — ${ptOver.map(([k,v])=>`${k}=${v}`).join(', ')}` : ''), ptOver.length === 0);
 // ptはレベルアップでしか増えないのが本来の形。報酬として配る場合も上のしきい値までに収める
 check('ptはレベルアップで増える形になっている',
-  source.includes("const [breederPoints, setBreederPoints] = useState(0); // レベルアップ毎に+1"));
+  source.includes("const [breederPoints, setBreederPoints, breederPointsRef] = useWalletValue(0); // レベルアップ毎に+1"));
 // ブリーダー経験値の報酬(ログインボーナス4日目・ウィークリー神殿)が正しく扱えること
 const xpOf = (rewards) => (rewards || []).filter(r => r.type === 'breederXp').reduce((a, r) => a + r.amount, 0);
 // 2026-11-08 のミッションの作り直しで、ウィークリーのブリーダー経験値300は勇者の証片3に替えた。経験値の報酬はログインボーナスで配る
@@ -121,7 +121,7 @@ const xpClaim = m.buildGiftClaim(
   { gold:0, breederPoints:0, breederXp:50, ownedItems:{} });
 check('ギフトのブリーダー経験値が加算される', xpClaim.ok && xpClaim.balances.breederXp === 150);
 check('経験値の報酬でレベルアップぶんのptも配る',
-  source.includes('if (balances.breederXp !== breederXp) {')
+  source.includes('if (balances.breederXp !== walletBefore.breederXp) {')
     && source.includes('balances.breederPoints += gainedLevels;'));
 
 // --- ログインボーナスでptとして配ってしまったぶんの付け替え(一度きり) ---

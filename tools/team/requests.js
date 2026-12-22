@@ -18,7 +18,7 @@
 // 受けた会話が区切りで替わると、引き継ぎメモに載らなかった頼みはそのまま消えた(例: 11/13「大会の賞品にビートP」)。
 // 前の頼みの台帳(docs/playbot/dashboard/ledger.json)は手で書く物で、10/22 から更新が止まっていた。
 // 今度は「台帳の行 → 表」を機械で取り込み、取り込み忘れは検査(requests-check.js)で止め、
-// newsession の依頼文・handoff のメモ・brief・窓口の知らせに自動で出す。人が覚えて追う物にしない。
+// newsession の依頼文・handoff のメモ・brief に自動で出す。人が覚えて追う物にしない。
 // 決まり: docs/rules/REQUEST_TRACKING.md
 'use strict';
 const fs = require('fs');
@@ -151,7 +151,14 @@ function linesFor(deptId, cap = 12, width = 96) {
   if (rows.length > cap) out.push(`- … ほか ${rows.length - cap} 件(node tools/ctx.js todo ${deptId} --all)`);
   return { total: rows.length, lines: out };
 }
-// 1行のまとめ(brief・窓口の知らせ)
+// 今回の仕事に関わりそうな頼みだけ(newsession)。関係ない古い頼みを並べると、新しい会話がそれを読んで確かめ始める
+function linesNear(deptId, job, cap = 6, width = 60) {
+  const { matcher, NEAR } = require('./memo-pick');
+  const rows = openFor(deptId), match = matcher(job, load()['頼み'].map(r => r['中身']));
+  const near = rows.map(r => ({ r, n: match(`${r.id} ${r['中身']}`).near })).filter(x => x.n >= NEAR).sort((a, b) => b.n - a.n).map(x => x.r);
+  return { total: rows.length, near: near.length, lines: near.slice(0, cap).map(r => line(r, width)) };
+}
+// 1行のまとめ(brief)
 function summary() {
   const rows = openFor();
   if (!rows.length) return '';
@@ -286,4 +293,4 @@ function main() {
 }
 
 if (require.main === module) { try { main(); } catch (e) { console.error('NG: ' + e.message); process.exit(1); } }
-module.exports = { stale, unmerged, mergedPRs, STATES, CLOSED, load, save, ledgerRows, missing, openFor, linesFor, summary, hashOf, guessOwner };
+module.exports = { stale, unmerged, mergedPRs, STATES, CLOSED, load, save, ledgerRows, missing, openFor, linesFor, linesNear, summary, hashOf, guessOwner };

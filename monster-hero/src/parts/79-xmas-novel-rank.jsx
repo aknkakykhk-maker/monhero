@@ -36,6 +36,11 @@ const xmasNovelRankNormalize = (raw) => {
 const xmasNovelRankLoad = async () => { try { return xmasNovelRankNormalize(await storeGet(XMAS_NOVEL_RANK_KEY, null, false)); } catch (e) { return xmasNovelRankNormalize(null); } };
 const xmasNovelRankSave = async (v) => { try { return await storeSet(XMAS_NOVEL_RANK_KEY, xmasNovelRankNormalize(v), false); } catch (e) { return false; } };
 
+// 受付はイベントの終わりまで(サーバも同じ時刻で閉じる)。終わったあとは送らない・ためない(下の1日の余裕のあと)。順位は見られる(2026-12-22 事件簿の常設化)
+const xmasNovelRankClosedAt = (nowMs = Date.now()) => nowMs >= Date.parse(XMAS_NOVEL_CLOSE_AT);
+// 端末の時計が進んでいる人のために、送るのは終わりの1日あとまで試す(受けるかどうかはサーバが本当の時刻で決める)
+const xmasNovelRankStopped = (nowMs = Date.now()) => nowMs >= Date.parse(XMAS_NOVEL_CLOSE_AT) + 24 * 60 * 60 * 1000;
+
 // 表・関数が無いと分かったら、その起動のあいだは呼ばない
 let xmasNovelRankMissing = false;
 const xmasNovelRankFetch = async (path, init = {}) => {
@@ -66,7 +71,7 @@ const xmasNovelRankSend = async (self, name, row) => xmasNovelRankRpc('xmas_nove
 // ためた分を送る(同時に2本走らせない)。seed(前の記録)が先
 let xmasNovelRankBusy = false;
 const xmasNovelRankFlush = async (script = null) => {
-  if (xmasNovelRankBusy) return null;
+  if (xmasNovelRankBusy || xmasNovelRankStopped()) return null;
   xmasNovelRankBusy = true;
   let last = null;
   try {
@@ -108,7 +113,7 @@ const xmasNovelRankFlush = async (script = null) => {
 
 // 事件簿の画面から呼ぶ(待たなくてよい・落ちない)。off … デバッグ・検査で開いたとき
 const xmasNovelRankNote = (item, { off = false, script = null } = {}) => {
-  if (off || !item) return;
+  if (off || !item || xmasNovelRankStopped()) return;
   (async () => {
     const st = await xmasNovelRankLoad();
     await xmasNovelRankSave({ ...st, pending: [...st.pending, item] });
@@ -132,11 +137,13 @@ const xmasNovelRankEndKinds = async () => {
   const m = {}; rows.forEach((r) => { if (r && typeof r.end_id === 'string') m[r.end_id] = typeof r.kind === 'string' ? r.kind : 'normal'; });
   return m;
 };
+// 自分の行。届かなかったときは null(「読みこめませんでした」と出す)。届いたが記録が引けないときは空({} … まだ載っていない)
 const xmasNovelRankMine = async () => {
   const self = await xmasNovelRankSelf();
   if (!self) return null;
   const r = await xmasNovelRankRpc('xmas_novel_rank_mine', { p_owner: self.owner, p_key: self.key });
-  return r && r.ok ? r : null;
+  if (!r) return null;
+  return r.ok ? r : {};
 };
 
 // 見たエンドの内訳の点(種類の色だけ。どのエンドかは出さない)
@@ -186,12 +193,14 @@ const XmasNovelRank = ({ script = null, off = false, onBack }) => {
   useXmasNovelRankCss();
   const [tab, setTab] = useState('ends');
   const [rows, setRows] = useState(undefined);       // undefined = 読みこみ中 / null = 取れなかった
-  const [mine, setMine] = useState(null);
+  const [mine, setMine] = useState(undefined);       // undefined = 読みこみ中 / null = 取れなかった(0 とは出さない)
+  const [again, setAgain] = useState(0);             // 「もう1度読みこむ」を押した回数
   const [kinds, setKinds] = useState({});
   const [total, setTotal] = useState(0);
   const [name, setName] = useState('');
   useEffect(() => {
     let alive = true;
+    setMine(undefined);
     (async () => {
       xmasNovelRankName().then((n) => { if (alive) setName(n); });
       const k = await xmasNovelRankEndKinds();
@@ -199,15 +208,15 @@ const XmasNovelRank = ({ script = null, off = false, onBack }) => {
       if (!off) await xmasNovelRankFlush(script);     // ためていた分(と前の記録)を送ってから自分の順位を読む
       const m = await xmasNovelRankMine();
       if (alive) setMine(m);
-    })().catch(() => {});
+    })().catch(() => { if (alive) setMine(null); });
     return () => { alive = false; };
-  }, []);
+  }, [again]);
   useEffect(() => {
     let alive = true;
     setRows(undefined);
     xmasNovelRankList(tab).then((r) => { if (alive) setRows(r); }).catch(() => { if (alive) setRows(null); });
     return () => { alive = false; };
-  }, [tab]);
+  }, [tab, again]);
   const t = XMAS_NOVEL_RANK_TABS.find((x) => x.id === tab);
   const valOf = (r) => (tab === 'ends' ? r.ends : tab === 'perfect' ? r.perfect : r.plays);
   const unitOf = () => (tab === 'ends' ? `/${total || '？'}` : tab === 'perfect' ? '/7' : '回');
@@ -216,7 +225,7 @@ const XmasNovelRank = ({ script = null, off = false, onBack }) => {
   return (
     <div className="mh-nvr" data-xmas-novel-rank={tab}>
       <div className="mh-nv-serif mh-nv-gold text-center text-[22px] font-black tracking-widest">ほかの探偵たち</div>
-      <div className="mt-1 text-center text-[11px] text-slate-400">全国 ・ 12/31(木) 午前3:59 まで(そのあとも見られます)</div>
+      <div className="mt-1 text-center text-[11px] text-slate-400" data-xmas-novel-rank-period>{xmasNovelRankClosedAt() ? '全国 ・ 12/31(木) 午前3:59 までの記録' : '全国 ・ 12/31(木) 午前3:59 まで(そのあとも見られます)'}</div>
       <div className="mh-nvr-tabs" role="tablist">
         {XMAS_NOVEL_RANK_TABS.map((x) => (
           <button key={x.id} type="button" role="tab" aria-selected={tab === x.id} className="mh-nvr-tab mh-nv-serif" data-on={tab === x.id ? '' : undefined} data-xmas-novel-rank-tab={x.id} onClick={() => setTab(x.id)}>{x.label}</button>
@@ -224,7 +233,7 @@ const XmasNovelRank = ({ script = null, off = false, onBack }) => {
       </div>
       <div className="mh-nvr-rule">{t.rule.map((s, i) => <span key={i}>{s}{i < t.rule.length - 1 ? <br /> : null}</span>)}</div>
       {rows === undefined && <div className="mh-nvr-empty">読みこんでいます……</div>}
-      {rows === null && <div className="mh-nvr-empty" data-xmas-novel-rank-error>ランキングを読みこめませんでした。<br />通信のよい所で、もう1度開いてください。</div>}
+      {rows === null && <div className="mh-nvr-empty" data-xmas-novel-rank-error>ランキングを読みこめませんでした。<br />通信のよい所で、もう1度お試しください。</div>}
       {Array.isArray(rows) && !rows.length && <div className="mh-nvr-empty">まだ、だれも載っていません。</div>}
       {Array.isArray(rows) && rows.map((r, i) => (
         <div key={i} className="mh-nvr-row" data-top={r.place <= 3 ? String(r.place) : undefined} data-xmas-novel-rank-row>
@@ -240,11 +249,14 @@ const XmasNovelRank = ({ script = null, off = false, onBack }) => {
         <div className="mh-nvr-place mh-nv-serif">{minePlace || '—'}</div>
         <div className="min-w-0 flex-1">
           <div className="mh-nvr-name"><span className="mh-nvr-tag">あなた</span>{name || 'ブリーダー'}</div>
-          {!minePlace && <div className="text-[10px] text-slate-400">{off ? '検査で開いたので、送っていません' : 'エンディングに着くと載ります'}</div>}
+          {!minePlace && <div className="text-[10px] text-slate-400" data-xmas-novel-rank-me-note>{off ? '検査で開いたので、送っていません' : mine === undefined ? '読みこんでいます……' : mine === null ? '読みこめませんでした' : 'エンディングに着くと載ります'}</div>}
         </div>
-        <div className="mh-nvr-val mh-nv-serif">{mineVal ?? 0}<small>{unitOf()}</small>{tab === 'perfect' && mine && Number.isInteger(mine.perfect_run) ? <small className="block text-[10px]">{mine.perfect_run}周目</small> : null}</div>
+        <div className="mh-nvr-val mh-nv-serif">{mine ? <>{mineVal ?? 0}<small>{unitOf()}</small></> : '—'}{tab === 'perfect' && mine && Number.isInteger(mine.perfect_run) ? <small className="block text-[10px]">{mine.perfect_run}周目</small> : null}</div>
       </div>
-      <button type="button" className="mh-nv-btn wide mt-4" data-xmas-novel-rank-back onClick={onBack}>戻る</button>
+      <div className="mt-4 flex gap-2">
+        <button type="button" className="mh-nv-btn wide" data-xmas-novel-rank-back onClick={onBack}>戻る</button>
+        {(rows === null || mine === null) && <button type="button" className="mh-nv-btn wide" data-xmas-novel-rank-again onClick={() => setAgain((n) => n + 1)}>もう1度読みこむ</button>}
+      </div>
     </div>
   );
 };
