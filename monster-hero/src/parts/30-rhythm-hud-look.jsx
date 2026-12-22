@@ -379,6 +379,8 @@ ${M} [data-hl-ink="combo"]{right:-6px;top:50%;max-width:none;transform-origin:10
 ${M} [data-combo-pos="LEFT"] [data-hl-ink="combo"]{right:auto;left:-6px;transform-origin:0 50%}${M} [data-combo-pos="CENTER"] [data-hl-ink="combo"]{right:auto;left:50%;transform-origin:50% 50%}
 ${['ground','sky'].map(k=>{const {J_H,J_UP,J_POS}=RHYTHM_HUD_INK.size,{cy}=J_POS[k];return `${M} [data-rhythm-${k==='sky'?'sky-':''}judgment-display] [data-hl-ink="judge"]{left:50%;bottom:${J_UP-(J_H-cy)}px;height:${J_H}px;max-width:none;transform-origin:50% ${cy}px}`;}).join('')}
 ${M}[data-hl-tight] [data-rhythm-judgment-display]{bottom:calc(var(--mh-judgment-line-bottom,12%) + var(--hl-gy))${X}}${M}[data-hl-tight] [data-rhythm-sky-judgment-display]{bottom:calc(var(--mh-judgment-line-bottom,12%) + var(--hl-sy))${X}}${M}[data-hl-tight] :is([data-rhythm-judgment-display],[data-rhythm-sky-judgment-display]){scale:var(--hl-jk)${X}}
+/* ずれメーター: 字の下(FAST/SLOW の下)。背の低い画面では、空中の字との間 */
+${M} [data-rhythm-timing-meter]{top:calc(100% - 2px);bottom:auto${X};margin:0${X}}${M}[data-hl-tight] [data-rhythm-timing-meter]{top:auto;bottom:63px${X}}
 ${M} [data-hl-digits]{position:relative;display:block;height:46px}
 ${tall} :is([data-combo-pos="AUTO"],[data-combo-pos="RIGHT"],[data-combo-pos="HUD"]){top:var(--hl-ct)${X};right:var(--hl-r)${X}}
 ${tall} :is([data-combo-pos="AUTO"],[data-combo-pos="RIGHT"],[data-combo-pos="HUD"]) [data-rhythm-combo]{font-size:calc(min(46px,11.8cqw)*var(--mh-combo-size,1))${X}}

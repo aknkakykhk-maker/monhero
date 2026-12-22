@@ -55,10 +55,11 @@ async function run(browser, view) {
   await page.evaluate((s) => document.querySelector(`[data-rhythm-song-row="${s}"]`)?.click(), SONG); await page.waitForTimeout(900);
   await page.evaluate((d) => document.querySelector(`[data-rhythm-difficulty="${d}"]`)?.click(), DIFF); await page.waitForTimeout(500);
   if (!(await click('^(▶\\s*)?決定$'))) throw new Error('曲を始められない');
-  await page.waitForFunction(() => !!document.querySelector('[data-hl-intro-art]'), null, { timeout: 20000 });
+  const calm = SET.lightweightMode === true || SET.effectAmount === 'MINIMAL';   // この設定では、始まりの幕を出さない(いまの表示と同じ決まり)
+  if (!calm) await page.waitForFunction(() => !!document.querySelector('[data-hl-intro-art]'), null, { timeout: 20000 });
   // 始まりの幕: 曲名・難易度・ジャケットが幕の中に収まる(入ってくる動きは終わらせて、止まった形を測る。最初のコマの覆い data-hl-cover には中身が無い)
-  const intro = await page.evaluate(() => { const box = document.querySelector('[data-hl-intro]:not([data-hl-cover])'); box.getAnimations({ subtree: true }).forEach((a) => { try { a.finish(); } catch {} }); const R = (e) => RHYTHM_VIEW_ROTATION.rectOf(e), b = R(box), out = []; for (const [n, s] of [['ジャケット', '[data-hl-intro-art]'], ['曲名', '[data-rhythm-song-intro-title]'], ['難易度', '[data-hl-plate]']]) { const e = box.querySelector(s); if (!e) { out.push(`${n}が無い`); continue; } const r = R(e); if (r.left < b.left - 1 || r.top < b.top - 1 || r.left + r.width > b.left + b.width + 12 || r.top + r.height > b.top + b.height + 1) out.push(`${n}が幕の外`); } return out; });
-  if (OUT) await page.screenshot({ path: file('始まり') });
+  const intro = calm ? [] : await page.evaluate(() => { const box = document.querySelector('[data-hl-intro]:not([data-hl-cover])'); box.getAnimations({ subtree: true }).forEach((a) => { try { a.finish(); } catch {} }); const R = (e) => RHYTHM_VIEW_ROTATION.rectOf(e), b = R(box), out = []; for (const [n, s] of [['ジャケット', '[data-hl-intro-art]'], ['曲名', '[data-rhythm-song-intro-title]'], ['難易度', '[data-hl-plate]']]) { const e = box.querySelector(s); if (!e) { out.push(`${n}が無い`); continue; } const r = R(e); if (r.left < b.left - 1 || r.top < b.top - 1 || r.left + r.width > b.left + b.width + 12 || r.top + r.height > b.top + b.height + 1) out.push(`${n}が幕の外`); } return out; });
+  if (OUT && !calm) await page.screenshot({ path: file('始まり') });
   if (intro.length) { failed++; console.log(`✗ ${label} 始まり: ${intro.join(' / ')}`); } else console.log(`✓ ${label} 始まり`);
   await page.evaluate(() => { const i = document.querySelector('[data-hl-intro]'); i && i.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); });
   await page.waitForFunction(() => window.__mhTestHooks?.rhythmSongMs?.() > 900, null, { timeout: 60000, polling: 100 });
