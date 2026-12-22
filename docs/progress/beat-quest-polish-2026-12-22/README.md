@@ -5,6 +5,8 @@
 
 ## 4回目(社長「第2・3章へ広げる」「第12章まで全部作る」「この仕上がりでいい」)← いちばん新しい
 
+**いまの決まり(12/22 社長)**: 第4〜12章の背景は、まずぽっけに頼む。イメージと違った時に、こちらで直す。第4章の頼み文: [`beat-quest-ch4-art-2026-12-22/PROMPT.md`](../beat-quest-ch4-art-2026-12-22/PROMPT.md)。平たい絵の14枚は、届くまでの仮。立体から手描きに寄せる描き方は、直す時のために残してある(下)。第5〜12章の絵は、こちらでは描かない。
+
 - 地図: 第2・3・4章を道の地図にした([第2・3章](map-road-ch2-3.jpg)・[第4章](map-road-ch4.jpg))。同じ場所へ戻る話は左右を返した絵。足もとの道は章ごと(土・石畳・砂・赤い石畳)。第5章からは番号の地図のまま
 - 第4章の絵14か所: [一覧](ch4-14places.jpg)・[第1〜3章の絵と並べた物](ch4-vs-ch1-3.jpg)。お話・戦いの背景・地図・修行の場につないだ
 - 描き方の決まり: [`docs/spec/BEAT_QUEST_SCENE_ART.md`](../../spec/BEAT_QUEST_SCENE_ART.md)
@@ -41,7 +43,7 @@
 1. 第5章から: `docs/spec/BEAT_QUEST_SCENE_ART.md` に章の色を1行足す → 台本を場所ごとに読む(`monster-hero/data/assistants.js` の `chapter: N`)→ `tools/mode/beat-quest-scenes/chNN.js` を書く(部品は `lib.js`・見本は `ch04.js`)→ `node tools/mode/beat-quest-scene-paint.js --ch N --out <作業用> --sheet <一覧.jpg>` で見る
 2. つなぐ所: `data/breeder.js`(`STORY_BG_BQ<章>_*` と `STORY_SCENE_IMAGES`)・`data/assistants.js`(`BEAT_QUEST_STORY_BG_CH<章>`。`BEAT_QUEST_STORY_BG_STANDIN` からその章を外す)・`80-screen-rhythm-quest.jsx`(`BEAT_QUEST_ROADS`・`_NEXT`・`_DIRT`・`BEAT_QUEST_MAP_STANDIN`・`BEAT_QUEST_MAPS` の絵・修行の場の `pic`)
 3. 地図を撮る: `node tools/mode/beat-quest-road-map-shoot.js --out <作業用> --strip --ch N --done <その章の5話まで>`(その章を全部クリアすると次の章が開くので、全部クリアの数は渡さない)
-4. 残り: 第5〜12章の105か所 / ジンくんの軽い技の光(枝 `claude/battle-fx-boost-3-body`)の使い方が届いたら `beatQuestFxKit` を替えて3回ずつ測り直す
+4. 残り: ぽっけの絵が届いたら第4章を差し替える(第5〜12章も同じ順) / ジンくんの軽い技の光(枝 `claude/battle-fx-boost-3-body`)の使い方が届いたら `beatQuestFxKit` を替えて3回ずつ測り直す
 
 ## 3回目(社長「この方向で仕上げる」「第1章の見本を作る」)
 
