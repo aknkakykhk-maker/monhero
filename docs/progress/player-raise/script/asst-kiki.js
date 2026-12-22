@@ -217,7 +217,7 @@ const MONSUC_SCRIPT_KIKI = Object.freeze([
   { id:'ev.season.dec2.kiki1', who:'kiki', e:'happy', t:'いい1年でした。来年もよろしくお願いしまつ' },
   { id:'ev.season.dec3.kiki1', who:'kiki', e:'excited', t:'来年で最後でつね。全部、出し切りましょ' },
   // 12月 クリスマス・3度目は助手共通(r1207-046)
-  { id:'ev.season.xmas1.kiki1', who:'kiki', e:'happy', t:'サンタさんの服でつ。飾りつけ、がんばりましょ♪♪' },
+  { id:'ev.season.xmas1.kiki1', who:'kiki', e:'happy', t:'飾りつけ、がんばりましょう♪♪ きらきらの星がいいでつ' },
   { id:'ev.season.xmas2.kiki1', who:'kiki', e:'happy', t:'プレゼント配りでつか。子どもたち、よろこびまつね♪♪' },
   { id:'ev.season.xmas3.kiki1', who:'kiki', e:'happy', t:'メリークリスマスでつ。今夜はゆっくりしましょ♪♪' },
   // 決まった月に遊ぶと起きる出来事(r1207-046)
