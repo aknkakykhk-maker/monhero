@@ -601,6 +601,19 @@ const Audio_ = (() => {
   // data … 取ってきた中身(ArrayBuffer)が手元にあれば渡す(長い曲かどうかを先に見るため、モンヒロビートが先に取る)。無ければ取りに行く
   // sceneBgm … 場面の曲として読む(BGM_LONG_SEC より長ければ丸ごと広げず、区切って鳴らす側へ回す)
   // rhythm … モンヒロビートの試聴として読む(メモリの少ない端末では短めの曲も区切る・rhythmLongSec)
+  // 音の中身を取りに行く(2026-12-22 総点検 5番)。返事が来ないまま待ち続けると、同じ音の次の取り寄せもそれに相乗りして永久に止まるので、
+  // 返事(見出し)は20秒、そのあとの中身は90秒で打ち切って失敗にする。届いている途中の遅い電波は90秒まで待つ
+  const AUDIO_REPLY_MS = 20000, AUDIO_BODY_MS = 90000;
+  const fetchAudioBytes = async (url) => {
+    const ac = typeof AbortController === 'function' ? new AbortController() : null;
+    let timer = ac ? setTimeout(() => ac.abort(), AUDIO_REPLY_MS) : 0;
+    try {
+      const res = await fetch(audioUrlWithKey(url), ac ? { cache: 'force-cache', signal: ac.signal } : { cache: 'force-cache' });
+      if (!res.ok) throw new Error(`audio fetch failed: ${res.status}`);
+      if (ac) { clearTimeout(timer); timer = setTimeout(() => ac.abort(), AUDIO_BODY_MS); }
+      return await res.arrayBuffer();
+    } finally { clearTimeout(timer); }
+  };
   const loadBuffer = (key, data = null, sceneBgm = false, rhythm = false) => {
     if (buffers.has(key)) return Promise.resolve(buffers.get(key));
     if (loadingBuffers.has(key)) return loadingBuffers.get(key);
@@ -613,10 +626,7 @@ const Audio_ = (() => {
     // 長い曲(LONG_SONG_SEC より長い mp3)は丸ごと広げない(スマホのメモリで広げ切れない)。
     // 中身を取ってきた時点で見分けて断り、区切って鳴らす側(演奏は startRhythmTrack、BGM は startBgmLong)へ回す。
     // 先読み(preloadBGM・prepareBGM)が長い曲を丸ごと広げてしまうこともこれで無くなる(2026-11-23 r1119-134)
-    const request = (data ? Promise.resolve(data) : ((longSongBytes.has(url) || (sceneBgm && bgmLongBytes.has(url))) ? Promise.resolve(null) : fetch(audioUrlWithKey(url), { cache: 'force-cache' }).then((res) => {
-      if (!res.ok) throw new Error(`audio fetch failed: ${res.status}`);
-      return res.arrayBuffer();
-    }))).then((bytes) => {
+    const request = (data ? Promise.resolve(data) : ((longSongBytes.has(url) || (sceneBgm && bgmLongBytes.has(url))) ? Promise.resolve(null) : fetchAudioBytes(url))).then((bytes) => {
       const known = longSongBytes.get(url) || (sceneBgm ? bgmLongBytes.get(url) : null);
       if (known) throw longSongError(known);
       // MP3 の最小ビットレートは 8 kbps。フレームごとの切り捨てを含めても秒に 900 バイト以上。
@@ -1033,9 +1043,7 @@ const Audio_ = (() => {
   const fetchSongBytes = async (url, longSec = rhythmLongSec()) => {
     const hit = longSongBytes.get(url) || (longSec < rhythmLongSec() ? forcedSongBytes.get(url) : null); if (hit) return hit;
     const scene = reuseSceneLong(url, longSec); if (scene) return scene;
-    const res = await fetch(audioUrlWithKey(url), { cache: 'force-cache' });
-    if (!res.ok) throw new Error(`audio fetch failed: ${res.status}`);
-    return longEntryOf(url, new Uint8Array(await res.arrayBuffer()), longSec);
+    return longEntryOf(url, new Uint8Array(await fetchAudioBytes(url)), longSec);
   };
   // 2つの音の波形を突き合わせ、b[j] が a[j+L] に当たる L(サンプル・小数)を探す。L0 の前後 R だけ見る
   // 作業用の配列は使い回す(2026-11-28 r1126-100「ワルキューレの原曲がかくつく」)。演奏中も約20秒ごとにつなぎ目を合わせるので、
