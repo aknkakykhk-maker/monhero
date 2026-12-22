@@ -12,7 +12,10 @@ const battleFxBoostExArt = (id, src, colors) => {
   const bake = () => (battleFxBoostExArts.get(key) !== w ? null : bakeDyedMonsterCanvas({ baseId: id, src, masuColors: colors }, 560).then((c) => (c ? new Promise((q) => c.toBlob((b) => { c.width = c.height = 1; w.blob = b; q(b); }, 'image/webp', 0.92)) : null)));
   w.wait = battleFxBoostExQueue = battleFxBoostExQueue.then(bake).catch(() => null).then((b) => { if (!b) battleFxBoostExArts.delete(key); return b; }); return w;
 };
-const battleFxBoostExDrop = () => battleFxBoostExArts.clear();
+const battleFxBoostExDrop = () => { battleFxBoostExArts.clear(); BattleFxBoostExFilm.close(); };
+// 描く道具の組み立て(1つ目の1コマが止まるのを防ぐ)を、戦いに入った時に、出ている子と敵の分だけ1つずつ済ませる
+const battleFxBoostExWarm = (mons, foeId) => { const L = [...new Set([(BATTLE_FX_BOOST_EX.BOSS[foeId] || [])[1], ...(mons || []).map((m) => m && battleFxBoostExShow(m.id, ''))].filter(Boolean))]; if (L.length && battleFxBoostExOnAny()) BattleFxBoostExFilm.warm(L); };
+const battleFxBoostExOnAny = () => !!(BATTLE_FX_BOOST.renderer && BATTLE_FX_BOOST.shown && BATTLE_FX_BOOST.usable() && BATTLE_FX_BOOST_TRIAL.mode !== 'old');
 // 戦いに出ている子の分だけ、カットインの立ち絵と音を先に用意する(使った瞬間に遅れないように)
 const battleFxBoostExPreload = (mons) => { (mons || []).forEach((m) => { if (m && m.imgUrl && battleFxBoostExShow(m.id, '')) battleFxBoostExArt(m.id, m.imgUrl, m.colors); }); if (typeof Audio_ === 'undefined' || !Audio_.preloadSE) return; const L = new Set(); (mons || []).forEach((m) => { if (m && battleFxBoostExShow(m.id, '')) BATTLE_FX_BOOST_SOUNDS.list('EX', m.id).forEach(([, src]) => L.add(src)); }); L.forEach((src) => Audio_.preloadSE(src)); };
 const BattleFxBoostExCutin = ({ cutin, theme, onFail }) => {
@@ -26,7 +29,7 @@ const BattleFxBoostExCutin = ({ cutin, theme, onFail }) => {
     // 立ち絵の用意が間に合わない時は、待たずに今までのカットインを出す
     Promise.race([battleFxBoostExArt(cutin.monId, cutin.imgUrl, cutin.colors).wait, new Promise((q) => timers.push(setTimeout(() => q(null), 150)))]).then((b) => (b ? window.createImageBitmap(b) : null)).then((img) => {
       if (dead) { if (img) img.close(); return; } if (!img) { fail(); return; }
-      try { film = new BattleFxBoostExFilm(cv, window.innerWidth, window.innerHeight, { img, name: cutin.exName, cap: BATTLE_FX_BOOST_EX.CAP[cutin.monId], c1: theme.c1, c2: theme.c2, show, to: c && c.width ? [c.left + c.width / 2, c.top + c.height / 2] : null }); } catch (e) { fail(); return; } finally { img.close(); }
+      try { film = new BattleFxBoostExFilm(cv, window.innerWidth, window.innerHeight, { img, name: cutin.exName, cap: BATTLE_FX_BOOST_EX.CAP[cutin.monId], c1: theme.c1, c2: theme.c2, show, to: c && c.width ? [c.left + c.width / 2, c.top + c.height / 2] : null }); } catch (e) { fail(); return; } // 渡した絵は部品が引き取り、free() で手放す
       const step = () => {
         if (dead) return; const t = Date.now() - born, now = performance.now(); raf = requestAnimationFrame(step);
         if (now - last < 36) return; last = now; // 毎秒24コマほど

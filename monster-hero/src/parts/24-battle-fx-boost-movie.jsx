@@ -87,7 +87,7 @@ const battleFxBoostBossPlay = async ({ foeId, imgUrl, name, enemyName, speed = 1
   const mb = hold && mate ? battleFxBoostExArt(mate.id, mate.imgUrl, mate.colors).blob : null, mi = mb ? await window.createImageBitmap(mb).catch(() => null) : null;
   if (!img || !battleFxBoostBossOn(foeId)) return false; BATTLE_FX_BOOST.slim(battleFxBoostFoeSets(foeId));
   return battleFxBoostFilmRun({
-    make: (cv, w, h) => { const film = new BattleFxBoostExFilm(cv, w, h, { boss: true, img, name, tag: enemyName, c1, c2, show, face, scale, mouth: mouth || undefined, near: near || undefined, cap: cap || undefined, mid: cap ? 0.4 : undefined, mate: mi || undefined, eco: quick || undefined, calm: !shake }); [img, mi].forEach((q) => { if (q && q.close) q.close(); }); return film; },
+    make: (cv, w, h) => new BattleFxBoostExFilm(cv, w, h, { boss: true, img, name, tag: enemyName, c1, c2, show, face, scale, mouth: mouth || undefined, near: near || undefined, cap: cap || undefined, mid: cap ? 0.4 : undefined, mate: mi || undefined, eco: quick || undefined, calm: !shake }), // 渡した絵は部品が引き取り、free() で手放す
     T: { eye: 0, skip: B.skip, open: B.open, end: B.end }, gap: 40, rate, start: quick ? Q.start : 0, tipAt: 250, cover: [260, B.open - 60], sound: (at) => battleFxBoostBossSound(foeId, at, rate),
   });
 };
