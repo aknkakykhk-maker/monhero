@@ -712,10 +712,11 @@ const RhythmOptions=({value,onSave,onBack,onCalibrate=null,onLineAdjust=null,cal
   //   縦のままと答える。つまり横向け指定が1つも当たっていなかった。
   // ★なので向きは**JSで決める**。orientationIsLandscape() が端末の向きと自前回転の
   //   両方を見ているので、実際に横にしたときも縦横ボタンで回したときも同じ形になる。
-  // 新しい見た目では、行はいつも1列の形で作る(横でも、右の欄の1列に並べるため)
-  const [wideNow,setWide]=useState(()=>orientationIsLandscape()),wide=rfo?false:wideNow;
+  const [wide,setWide]=useState(()=>orientationIsLandscape());
+  // 新しい見た目では、行はいつも1列の形で作る(横でも、右の欄の1列に並べるため)。描く前に1列へそろえ、向きが変わっても変えない
+  React.useLayoutEffect(()=>{if(rfo)setWide(false);},[rfo]);
   useEffect(()=>{
-    if(typeof window==='undefined'||typeof window.matchMedia!=='function')return;
+    if(rfo||typeof window==='undefined'||typeof window.matchMedia!=='function')return;
     const mql=window.matchMedia('(orientation: landscape)');
     const onChange=()=>setWide(orientationIsLandscape());
     onChange();
@@ -777,7 +778,7 @@ const RhythmOptions=({value,onSave,onBack,onCalibrate=null,onLineAdjust=null,cal
       </div>
       {/* つまんで動かせるスライダーも残す。指で大きく動かすときはこちらのほうが速い。
           ★横向きだけは出さない。高さが足りず、4つのボタンで同じことができる */}
-      {(rfo||!wide||slider)&&<input type="range" data-rhythm-option-slider={key} aria-label={`${key}を変える`}
+      {(!wide||slider)&&<input type="range" data-rhythm-option-slider={key} aria-label={`${key}を変える`}
         min={min} max={max} step={step} value={value}
         onChange={e=>put(key,rhythmSnapOptionValue(e.target.value,min,max,step))}
         // 指を離したらフォーカスを外す。残ると iPhone のページのずれを戻す見張りが「入力中」と見て止まっていた(r1119-147)
@@ -917,7 +918,7 @@ const RhythmOptions=({value,onSave,onBack,onCalibrate=null,onLineAdjust=null,cal
     地上の行は今ある「判定ラインの高さ」(judgmentLineHeight)。空中の行は空中の線のずらし(RHYTHM_SKY_LINE_OFFSET・HELL の設定の下書き)。
     範囲は演奏と同じ式(rhythmSkyAcceptLimitWith / rhythmGroundAcceptFromWith)で数える。案A の自動の動きは人によって演奏中に足されるので、見本には入れない */}
 {field('判定ラインの位置',(()=>{
-              const L=1-(Number(draft.judgmentLineHeight)||0)/100,base=wideNow?.39:rhythmSkyLiftPortrait(),skyOn=hellReleased;
+              const L=1-(Number(draft.judgmentLineHeight)||0)/100,base=(rfo?orientationIsLandscape():wide)?.39:rhythmSkyLiftPortrait(),skyOn=hellReleased;
               const ratio=rhythmSkyLiftWith(base,skyOn?hellDraft.skyLine:0,L),skyY=L-ratio,skyRange=rhythmSkyLineOffsetRange(base,L),top=rhythmSkyAcceptTopWith(L,ratio,skyOn?hellDraft.skyTop:100),lim=rhythmSkyAcceptLimitWith(L,base,ratio,0,skyOn?hellDraft.skyW:100),from=rhythmGroundAcceptFromWith(L,base,skyOn?hellDraft.groundW:100);
               const pct=v=>`${(Math.max(0,Math.min(1,v))*100).toFixed(2)}%`;
               // 横(2026-11-07 社長「モンビーの画面ひどくなってる」): 縦に長くなり、同じ行の欄が空の枠に引き伸ばされていた。
