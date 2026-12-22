@@ -56,7 +56,8 @@ const go = (T, place, abs, now = NOW, ids = ['kiki']) => T.assistantLifePlaceFxO
     await go(T, 'garden', 101); await go(T, 'garden', 102); check('③ 1日2回まで', strOf(T) === '30,0', strOf(T));
     await go(T, 'garden', 110, NOW + 86400000); check('③ 次の日はまた効く', strOf(T) === '25,0', strOf(T));
     check('② 今日あったことに残る', diary.length === 3 && /中庭で.*ストレス −5/.test(diary[0]), diary[0]);
-    check('④ 保存は新しいキーと、いまある育成のキーだけ', [...new Set(writes)].filter(k => k !== 'mh_assistant_masmon_tech2_migrated_v1').sort().join() === 'mh_assistant_life_place_fx_v1,mh_assistant_masmon_grow_v1', [...new Set(writes)].join());
+    // 除く2つは、育成を読み込んだ時に1度だけ書く移行の印(場所の効き目とは別・SAVE_DATA.md)
+    check('④ 保存は新しいキーと、いまある育成のキーだけ', [...new Set(writes)].filter(k => !['mh_assistant_masmon_tech2_migrated_v1', 'mh_assistant_masmon_learn_fill_v1'].includes(k)).sort().join() === 'mh_assistant_life_place_fx_v1,mh_assistant_masmon_grow_v1', [...new Set(writes)].join());
     const again = make({ saved }); await seedGrow(again.T, [40, 40]); await go(again.T, 'garden', 110, NOW + 86400000); check('③ 開き直しても同じ回は二重に効かない', strOf(again.T) === '40,40', strOf(again.T));
   }
   {
