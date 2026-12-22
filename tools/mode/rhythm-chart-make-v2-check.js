@@ -38,5 +38,10 @@ for(const d of ['easy','hard','master']){const c=read(`rising-hope-v3-chart-${d}
   const plain=songMap('rising_hope'),full=mapFrom('rising_hope',m.audio,m.layers),near=(a,b)=>Math.abs(a-b)<=2*4*audio.timing.beatMs+1,first=x=>x.runs.find(r=>r.scene==='chorus').startMs;
   ok('読み取り: 毎回同じ・分けた音の有無で形が同じ・最初のサビの位置がそろう',same(songMap('rising_hope'),plain)&&shape(plain)===shape(full)&&shape(plain.bars[0])===shape(full.bars[0])&&plain.source==='plain'&&full.source==='stems'&&near(first(plain),first(full)));
   const bad=[...new Set(Object.values(RELEASED_TRACKS))].filter(t=>{const x=songMap(t);return !(x.bars.length&&x.drops.length&&x.runs.some(r=>r.scene==='chorus'||r.scene==='final')&&x.bars.every(b=>b.endMs>b.startMs&&b.energy>=0&&b.energy<=1&&b.scene)&&x.runs.every((r,i)=>!i||r.fromBar===x.runs[i-1].toBar+1)&&x.drops.every((d,i)=>d.size>0&&d.size<=1&&(!i||d.ms>x.drops[i-1].ms)));});
-  ok('読み取り: 公開中の全曲で、小節・場面・落差・サビがそろう',!bad.length,bad.join(' '));}
+  ok('読み取り: 公開中の全曲で、小節・場面・落差・サビがそろう',!bad.length,bad.join(' '));
+  // ゲームの拍(つなぎ目・ずれの曲線を入れた物)と、小節の頭の時刻が同じ
+  const ctx={console};require('vm').runInNewContext(fs.readFileSync(path.join(__dirname,'../../monster-hero/data/rhythm-mode.js'),'utf8')+';this.grid=rhythmSongBeatGrid;this.at=rhythmBeatLineTime;',ctx);
+  const off=[],hits=[];for(const [id,t] of Object.entries(RELEASED_TRACKS)){const x=songMap(t),g=ctx.grid(id);if(!g||x.bars.some(b=>Math.abs(b.startMs-ctx.at(g,g.zeroMs+b.bar*g.bar*g.beatMs))>1))off.push(id);
+    if(!x.accents.length||x.accents.length>x.bars.length||x.accents.some((a,i)=>!(a.size>0&&a.size<=1)||(i&&a.ms<=x.accents[i-1].ms)))hits.push(id);}
+  ok('読み取り: 小節の頭が、ゲームの拍と同じ時刻(つなぎ目のある曲も)',!off.length,off.join(' '));ok('読み取り: 決めの一打は1小節に1つくらいまで・時刻の順',!hits.length,hits.join(' '));}
 console.log(ng?`${ng}件 NG`:'すべて合格');process.exit(ng?1:0);

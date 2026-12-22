@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// 曲の読み取り(拍・小節の盛り上がり・場面・落差・静かな所)を、1つの形で渡す(2026-12-23)。
+// 曲の読み取り(拍・小節の盛り上がり・場面・落差・静かな所・決めの一打)を、1つの形で渡す(2026-12-23)。
 // 使う所: 難易度 SINGULARITY の視点の動き。ほかの道具も、曲の場面を知りたいときは解析を直に読まず、ここから取る。
 //
 //   node tools/mode/rhythm-song-map.js --track <曲> [--json]    … 1曲(--json で全部の値)
@@ -36,8 +36,30 @@ const plainScenes=(audio,layers,energy)=>{
   order.forEach((b,i)=>{if(i===0||!big(at(i))||big(at(i-1))||at(i-1)==='drop')return;const k=at(i-1);let n=0;while(i-1-n>=0&&at(i-1-n)===k)n++;for(let x=1;x<=Math.min(4,n>>1);x++)put(order[i-x],'build',false);});
   return by;};
 
+// 決めの一打: 多くの楽器がそろって鳴る、まわりより目立つ一打。1小節に1つくらいまで・2拍より近くには置かない。
+//   分けた音がある曲は、太鼓といっしょに鳴った楽器の数で見る。無い曲は音の立ち上がりの強さと広がりで見る
+//   (分けた音のある6曲で答え合わせ: 太鼓とほかの楽器2つ以上がそろう一打に当たる割合は 0.16〜0.79。でたらめに選ぶと 0.07〜0.23。静かな曲ほど弱い)
+const accentsOf=(audio,layers)=>{
+  const t=audio.timing,SUB=t.subdivisionsPerBeat,BAR=SUB*t.beatsPerBar,gridMs=t.gridMs||t.beatMs/SUB,st=audio.stems,sum=new Map();
+  const ser=layers&&layers.series&&layers.grid,at=(name,g)=>ser&&layers.series[name]?Number(layers.series[name][g-layers.grid.firstGrid])||0:0;
+  if(st&&Array.isArray(st.drums)){const near=(list,ms)=>(list||[]).some(x=>Math.abs(x[0]-ms)<=70);
+    for(const d of st.drums){if(!/kick|snare/.test(d[1]))continue;const g=Math.round((d[0]-t.beatZeroMs)/gridMs),n=['bass','chord','lead','vocal'].filter(k=>near(st[k],d[0])).length;sum.set(g,Math.max(sum.get(g)||0,d[2]*n/4));}}
+  else for(const o of audio.onsets)sum.set(o.grid,o.strength*(o.bandsJumped/5+.4)*(o.character==='FULL'?1.2:1)*(1+.5*at('percussive',o.grid))*Math.sqrt(.15+at('harmonic',o.grid)));
+  const mid=g=>{const v=[];for(let k=g-BAR;k<=g+BAR;k++)v.push(sum.get(k)||0);v.sort((x,y)=>x-y);return v[v.length>>1];};
+  const list=[...sum].map(([g,v])=>({g,v:v-mid(g)})).filter(x=>x.v>0).sort((x,y)=>y.v-x.v||x.g-y.g),pick=[],top=list.length?list[0].v:1;
+  for(const x of list){if(pick.length>=audio.structure.bars.length||x.v<top*.25)break;if(!pick.some(y=>Math.abs(y.g-x.g)<SUB*2))pick.push(x);}
+  return pick.sort((x,y)=>x.g-y.g).map(x=>({beats:x.g/SUB,size:round(x.v/top)}));};
+
+// ゲームの拍(rhythmBeatLineTime)と同じ時刻へ直す。つなぎ目のある曲・拍が少しずつずれる曲だけ動く。計算はゲームの関数をそのまま使う
+let game=null;
+const gameTime=(t,trackIds)=>{
+  if(!game){const ctx={console};require('vm').runInNewContext(fs.readFileSync(path.join(__dirname,'song-files/common.txt'),'utf8').match(/const RHYTHM_SONG_BEATS=[\s\S]*?\nconst rhythmBeatLineTime=.*\n/)[0]+'this.grid=rhythmSongBeatGrid;this.at=rhythmBeatLineTime;',ctx);game=ctx;}
+  const id=trackIds.find(i=>game.grid(i)),grid=id?game.grid(id):null;
+  const zero=grid?grid.zeroMs:t.beatZeroMs,beat=grid?grid.beatMs:t.beatMs;return {zero,beat,at:beats=>Math.round(grid?game.at(grid,zero+beats*beat):zero+beats*beat)};};
+
 const mapFrom=(track,audio,layers=null)=>{
-  const t=audio.timing,src=audio.structure.bars,max=Math.max(.001,...src.map(b=>b.intensity)),energy=new Map(src.map(b=>[b.bar,b.intensity/max]));
+  const t=audio.timing,ids=[track,...Object.entries(require('./rhythm-runtime-notes.js').RELEASED_TRACKS).filter(([,x])=>x===track).map(([id])=>id)],real=gameTime(t,ids),per=t.beatsPerBar;
+  const src=audio.structure.bars.map(b=>({...b,startMs:real.at(b.bar*per),endMs:real.at((b.bar+1)*per)})),max=Math.max(.001,...src.map(b=>b.intensity)),energy=new Map(src.map(b=>[b.bar,b.intensity/max]));
   const stems=!!audio.scenes,by=stems?new Map(Object.entries(audio.scenes.byBar).map(([b,k])=>[Number(b),{scene:k,sure:!(audio.scenes.unsure||{})[b]}])):plainScenes(audio,layers,energy);
   const bars=src.map(b=>({bar:b.bar,startMs:b.startMs,endMs:b.endMs,energy:round(energy.get(b.bar)),...(by.get(b.bar)||{scene:'bridge',sure:false})}));
   const runs=[];for(const b of bars){const r=runs[runs.length-1];if(r&&r.scene===b.scene){r.toBar=b.bar;r.endMs=b.endMs;r.list.push(b);}else runs.push({scene:b.scene,fromBar:b.bar,toBar:b.bar,startMs:b.startMs,endMs:b.endMs,list:[b]});}
@@ -49,7 +71,7 @@ const mapFrom=(track,audio,layers=null)=>{
   drops.sort((x,y)=>x.i-y.i);for(const d of drops)delete d.i;
   // 静かな所: 盛り上がりが山の3割より下の小節が、2小節以上続く所
   const quiet=[];let run=[];for(const b of [...bars,null]){if(b&&b.energy<.3){run.push(b);continue;}if(run.length>=2)quiet.push({startMs:run[0].startMs,endMs:run[run.length-1].endMs});run=[];}
-  return {v:VERSION,track,source:stems?'stems':'plain',timing:{bpm:t.bpm,beatMs:t.beatMs,beatZeroMs:t.beatZeroMs,beatsPerBar:t.beatsPerBar},bars,runs,drops,quiet};};
+  return {v:VERSION,track,source:stems?'stems':'plain',style:stems?{id:audio.scenes.style.id,auto:!!audio.scenes.style.auto}:null,timing:{bpm:t.bpm,beatMs:real.beat,beatZeroMs:real.zero,beatsPerBar:t.beatsPerBar},bars,runs,drops,quiet,accents:accentsOf(audio,layers).map(a=>({ms:real.at(a.beats),size:a.size}))};};
 
 const read=(dir,track,kind)=>{const f=path.join(dir,`${track.replace(/_/g,'-')}-v3-${kind}.json`);return fs.existsSync(f)?JSON.parse(fs.readFileSync(f,'utf8')):null;};
 const songMap=(track,{dir=DIR}={})=>{const audio=read(dir,track,'audio');if(!audio)throw new Error(`解析が無い: ${track}`);return mapFrom(track,audio,read(dir,track,'layers'));};
@@ -57,9 +79,9 @@ module.exports={VERSION,songMap,mapFrom};
 
 if(require.main===module){const arg=n=>{const i=process.argv.indexOf(n);return i>=0?process.argv[i+1]:null;},track=arg('--track'),dir=arg('--dir')||DIR;
   const time=ms=>`${Math.floor(ms/60000)}:${String(Math.floor(ms%60000/1000)).padStart(2,'0')}`,has=(m,k)=>m.runs.filter(r=>r.scene===k).length;
-  if(process.argv.includes('--all')){const {RELEASED_TRACKS}=require('./rhythm-runtime-notes.js');for(const tr of [...new Set(Object.values(RELEASED_TRACKS))]){const m=songMap(tr,{dir});console.log(`${tr} BPM${m.timing.bpm} ${m.bars.length}小節 サビ${has(m,'chorus')+has(m,'final')} 落ちサビ${has(m,'drop')} 落差${m.drops.length} 静か${m.quiet.length} ${m.source}`);}}
+  if(process.argv.includes('--all')){const {RELEASED_TRACKS}=require('./rhythm-runtime-notes.js');for(const tr of [...new Set(Object.values(RELEASED_TRACKS))]){const m=songMap(tr,{dir});console.log(`${tr} BPM${m.timing.bpm} ${m.bars.length}小節 サビ${has(m,'chorus')+has(m,'final')} 落ちサビ${has(m,'drop')} 落差${m.drops.length} 静か${m.quiet.length} 決め${m.accents.length} ${m.source}`);}}
   else if(!track){console.error('--track <曲> か --all を付ける');process.exit(1);}
   else{const m=songMap(track,{dir});if(process.argv.includes('--json'))console.log(JSON.stringify(m));
     else{console.log(`${track} BPM${m.timing.bpm}・${m.timing.beatsPerBar}拍子・${m.source==='stems'?'分けた音で見た場面':'いつもの解析だけで見た場面(粗い)'}`);
       for(const r of m.runs)console.log(`${time(r.startMs)}〜${time(r.endMs)} ${SCENES[r.scene].name} 盛り上がり${r.energy}${r.sure?'':'  ← 自信なし'}`);
-      console.log('落差: '+(m.drops.map(d=>`${time(d.ms)} ${d.kind==='rise'?'上がる':'下がる'}${d.size}`).join(' / ')||'なし')+'\n静かな所: '+(m.quiet.map(q=>`${time(q.startMs)}〜${time(q.endMs)}`).join(' / ')||'なし'));}}}
+      console.log('落差: '+(m.drops.map(d=>`${time(d.ms)} ${d.kind==='rise'?'上がる':'下がる'}${d.size}`).join(' / ')||'なし')+'\n静かな所: '+(m.quiet.map(q=>`${time(q.startMs)}〜${time(q.endMs)}`).join(' / ')||'なし')+`\n決めの一打: ${m.accents.length}個(大きい順に ${m.accents.slice().sort((x,y)=>y.size-x.size).slice(0,8).map(a=>time(a.ms)).join(' ')})`);}}}
