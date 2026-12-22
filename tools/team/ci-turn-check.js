@@ -3,7 +3,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { decide, running, bypassed, wait, parse, release, empty, TurnStop, LIMIT } = require('./ci-turn');
+const { decide, running, bypassed, wait, parse, release, clash, empty, TurnStop, LIMIT } = require('./ci-turn');
 const MIN = 60000, T = Date.parse('2026-12-22T03:00:00Z');
 const run = (head_branch, event = 'pull_request', more = {}) => ({ head_branch, event, status: 'in_progress', head_sha: 'x', run_started_at: new Date(T - MIN).toISOString(), created_at: new Date(T - MIN).toISOString(), run_attempt: 1, ...more });
 const me = (ref, kind = 'ふつう') => ({ ref, sha: 'sha-' + ref, kind });
@@ -87,6 +87,12 @@ assert.deepEqual([m.total, m.missed, m.list.map(x => x.ref)], [4, 2, ['a2', 'b']
 
 assert.equal(parse(['push', '題', '--urgent', '期限']).kind, '急ぎ');
 for (const bad of [['push', '--urgent'], ['rerun'], ['rerun', 'x'], ['--no'], ['other']]) assert.throws(() => parse(bad), TurnStop, bad.join(' '));
+
+// main とぶつかる枝を見分ける。判断できない失敗では止めない
+const fail = (status, stdout) => () => { throw Object.assign(Error('x'), { status, stdout }); };
+assert.deepEqual(clash('s', () => 'a'.repeat(40)), []);
+assert.deepEqual(clash('s', fail(1, 'a'.repeat(40) + '\ntools/a.js\nb.md\n\nCONFLICT (content): x\n')), ['tools/a.js', 'b.md']);
+assert.deepEqual(clash('s', fail(128, '')), []);
 
 // 送る道具が、送る前に必ずこの順番を通る
 const src = f => fs.readFileSync(path.join(__dirname, f), 'utf8');

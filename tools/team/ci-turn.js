@@ -138,6 +138,20 @@ function release(me, x = io()) {
   try { edit(x, t => { const g = t['許可'].findLast(a => a['枝'] === me.ref && a['先端'] === me.sha); if (g) g['取消'] = true; return { table: t, write: !!g }; }, `検査の順番 ${me.ref} 送れなかった`.slice(0, 80)); } catch { /* 5分たてば空く */ }
 }
 
+// main とぶつかる枝は GitHub が検査を始めない。順番だけ使ってしまうので、並ぶ前と進む前に止める(2026-12-22 #10546・#10547)
+function clash(sha, run = git) {
+  try { run('merge-tree', '--write-tree', '--name-only', 'origin/main', sha); return []; } catch (e) {
+    // 1 = ぶつかった(1行目が木の番号・空行までがファイルの名前)。ほかの失敗は判断できないので止めない
+    if (e.status !== 1 || !/^[0-9a-f]{40}/.test(String(e.stdout))) return [];
+    return String(e.stdout).split('\n\n')[0].split('\n').slice(1).filter(Boolean);
+  }
+}
+function stopIfClash(sha) {
+  git('fetch', '-q', 'origin', 'main');
+  const files = clash(sha);
+  if (files.length) throw new TurnStop(`main とぶつかっています(${files.slice(0, 5).join('・')}${files.length > 5 ? ` ほか${files.length - 5}` : ''})。このまま送っても検査は始まりません。送っていません。\n→ node tools/merge-main.js で取り込んでから、もう一度打ってください`);
+}
+
 function status(x = io()) {
   const now = x.now(), live = running(x.runs(), now), { table } = x.get();
   const recent = [];
@@ -201,8 +215,9 @@ function main(argv) {
   if (open?.head.sha === sha) { console.log(`#${open.number} はもうこの版です。送る物はありません`); return; }
   // PR が無くて作りもしない push では検査が動かないので、並ばずに送る
   const me = { ref, sha, kind: o.kind, why: o.why }, needs = !!(open || title);
-  if (needs) wait(me);
+  if (needs) { stopIfClash(sha); wait(me); }
   try {
+    if (needs) stopIfClash(sha); // 待つ間に main が進んでいることがある
     if (git('rev-parse', 'HEAD') !== sha) throw new TurnStop('待つ間に手元の版が変わりました。もう一度打ってください');
     sh('git', ['push', '-u', 'origin', `${ref}:${ref}`], 180000);
     if (open || !title) { console.log(`送りました: ${ref} ${sha.slice(0, 8)}${open ? `(#${open.number})` : '(PR はまだ無い)'}`); return; }
@@ -210,7 +225,7 @@ function main(argv) {
     console.log(`PR #${pr.number} を作りました: ${pr.html_url}`);
   } catch (e) { if (needs) release(me); throw e; }
 }
-module.exports = { decide, running, bypassed, wait, release, parse, empty, TurnStop, LIMIT };
+module.exports = { decide, running, bypassed, wait, release, clash, parse, empty, TurnStop, LIMIT };
 if (require.main === module) {
   try { main(process.argv.slice(2)); } catch (e) { console.error('NG(ci-turn):', String(e.stderr || e.message).trim()); process.exitCode = 1; }
 }
