@@ -177,6 +177,15 @@ ${RF_P} .mh-ph-plate.mh-ph-plate{border:2px solid transparent;border-radius:9px;
 ${RF_P} .mh-ph-rune.mh-ph-rune{width:168%;height:auto;aspect-ratio:1;margin:0;transform:translate(-50%,-50%);border:0;background:url("images/disc-icons/stone-base.png") 50% 50%/112% no-repeat;opacity:1;filter:drop-shadow(0 8px 8px #000b);animation:rwfOn .16s both!important}
 ${RF_P} .mh-ph-rune.mh-ph-rune::before,${RF_P} .mh-ph-rune.mh-ph-rune::after{display:none}
 ${RF_P} .mh-ph-floor.mh-ph-floor{display:none}
+${RF_P} .mh-ph-cell :is(.text-\\[8px\\],.text-\\[9px\\]){font-size:11px;line-height:1.35;color:#cfe0d6}
+${RF_P} .mh-ph-cell .text-\\[9px\\]>.text-slate-600{color:inherit}
+${RF_P} .mh-ph-cell .mh-train-gain{font-size:13px}
+${RF_P} .mh-ph-panel :is(.text-\\[9px\\],.text-\\[10px\\]){font-size:12px}
+${RF_P} .mh-ph-panel .h-14.w-14{width:84px;height:84px;border:0;border-radius:12px;background:${RF_POLISH};box-shadow:inset 0 2px 4px #000}
+${RF_P} .mh-train-sub.text-\\[10px\\]{font-size:13px}
+${RF_X} [data-ally-join-fx] .mh-phase-pop.h-32{width:200px;height:200px;margin:-22px 0 -4px}
+${RF_X} [data-ally-join-fx] .mh-train-sub{margin-top:8px}
+${rfLand(`R [data-ally-join-fx] .mh-phase-pop.h-32{width:128px;height:128px;margin:0}`, 520)}
 /* 助手が加わる(59-assistant-partner-fx.jsx)。流れ・台詞は今のまま、地とボタンと札だけ石に */
 ${RF_X} [data-assistant-partner-fx]{background:var(--rf-st,none) 0 0/300px,#0a1512!important}
 ${RF_X} [data-assistant-partner-fx] :is([data-assistant-partner-choose],[data-assistant-partner-later]){min-height:52px;border:3px solid transparent!important;border-radius:12px;color:#fff6dc;background:${rfStone('#587568', 150, 40)}!important;box-shadow:0 0 0 1.5px #0a0d0c,0 4px 0 1.5px #3b2a12!important}
