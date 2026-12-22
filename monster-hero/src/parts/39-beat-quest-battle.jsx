@@ -1598,7 +1598,6 @@ const BeatQuestPolishField = ({ b, pred, fp, active, icons, wide }) => {
   return (
     <div className={`bqp-field${foeTurn ? ' foeturn' : ''}`}>
       <i className="bqp-sky" aria-hidden="true" /><i className="bqp-near" aria-hidden="true" />
-      {typeof TimeOfDayTint === 'function' ? <TimeOfDayTint strength={0.8} /> : null}
       <div className="bqp-foe-art"><BeatQuestBodyImage sp={b.foe.look || b.foe.sp} className={`art${b.killed || hp <= 0 ? ' down' : ''}`} src={beatQuestMonImg(b.foe.look || b.foe.sp)} /></div>
       <div className="bqp-allies" aria-hidden="true">
         {b.members.map((m, i) => <div key={i} className={`f p${i === front ? 0 : rest.indexOf(i) + 1}${n === 1 ? ' solo' : ''}`}><BeatQuestSceneArt m={m} size={BEAT_QUEST_POLISH_ART} className={m.hp <= 0 ? 'down' : ''} /></div>)}
@@ -2721,7 +2720,6 @@ const BEAT_QUEST_POLISH_CSS = `
 .bqp-near{inset:0 -5% -3%;-webkit-mask-image:linear-gradient(transparent 74%,#000 94%);mask-image:linear-gradient(transparent 74%,#000 94%);transform-origin:50% 100%;animation:bqpNear 11s ease-in-out infinite alternate}
 @keyframes bqpSky{from{transform:translate3d(-3.5%,0,0) scale(1.05)}to{transform:translate3d(3.5%,-.6%,0) scale(1.05)}}
 @keyframes bqpNear{from{transform:translate3d(1.6%,0,0) scale(1.07)}to{transform:translate3d(-1.6%,0,0) scale(1.07)}}
-.bqp-tod{position:absolute;inset:0;pointer-events:none;mix-blend-mode:soft-light}
 .bqp-stats{margin-top:10px;padding-top:8px;border-top:1px solid #8d6e49}
 .bqp-stats table{width:100%;border-collapse:collapse;font-size:13px}
 .bqp-stats th{text-align:left;font-weight:800}.bqp-stats thead th{font-size:11px;color:#5b4028}
