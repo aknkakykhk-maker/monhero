@@ -206,8 +206,8 @@
 | masmon-learn-fill-20261223 | シツライくん2 | claude/masmon-learn-fill-20261223 | cd295851d7189daa6fbf00915c933513a6f3a6cd | 2026-12-23 06:09 | 2026-12-23 06:09 | 準備済み | [#10607](https://github.com/aknkakykhk-maker/monhero/pull/10607) | 手元460本OK・ミハリ2 OK(cd295851)。台帳r1223-016がmainに入ってから |
 | kensa7-card-battle-flaky-20261223 | 検査係7(クロード) | claude/cup-live-wait-1223 | 650218c6c6731ddb9e05dd087151900817d79136 | 2026-12-23 06:20 | 2026-12-23 06:28 | 準備済み | [#10608](https://github.com/aknkakykhk-maker/monhero/pull/10608) | 650218c6: CI 全部成功・ミハリ2の OK あり。マージ待ち(#10591 が先か同じ組) |
 | r1223-mochi-beam | エンシュツくん | claude/monsuc-mochi-beam | a7811c1875f225b1ddaa0db88fc287e4cf8854f4 | 2026-12-23 06:25 | 2026-12-23 06:42 | 準備済み | [#10609](https://github.com/aknkakykhk-maker/monhero/pull/10609) | モンサクのモッチ砲をビームに。社長OK・ミハリ2OK(a7811c18)。CI待ち。受け手はマージ係9 |
-| no-prod-supabase-1223 | シクミくん2 | claude/no-prod-supabase-1222 | e86fb7e650e50c1c9ee1167efb298081e848b81f | 2026-12-23 06:44 | 2026-12-23 06:44 | 保留 | [#10479](https://github.com/aknkakykhk-maker/monhero/pull/10479) | CI が赤い(main にあるモンサクの×の字だけ)。#10600 が main に入ってから準備済みに戻す |
 | beat-sky-hold-glow-1223 | ミトオシくん2 | claude/beat-sky-hold-glow-1223 | 871d46529728621758845d09257a8bf183953c29 | 2026-12-23 06:57 | 2026-12-23 07:04 | 準備済み | [#10614](https://github.com/aknkakykhk-maker/monhero/pull/10614) | PR作成・CI待ち・緑になったらマージ係9へ |
+| no-prod-supabase-1223 | シクミくん2 | claude/no-prod-supabase-1222 | 1ce57f55de1fb7d33e7845325cb7a50293a2e507 | 2026-12-23 06:44 | 2026-12-23 07:22 | 準備済み | [#10479](https://github.com/aknkakykhk-maker/monhero/pull/10479) | CI 全部成功(#10600 を取り込み済み)。検査から本番の Supabase へ通信を出さない。公開の部分は触らない |
 
 ## 12月22日朝の切り替えに備えた控え（コーデックス12）
 
