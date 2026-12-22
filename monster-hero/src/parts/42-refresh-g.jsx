@@ -11,7 +11,7 @@ const useRefreshCardTint = () => React.useLayoutEffect(() => {
 }, []);
 const RG_POLISH = 'linear-gradient(#0b1420,#142235)';
 const RG_IRON = 'linear-gradient(#a3b4c8,#46586e) border-box';
-// いちばん小さい横(568×320)だけの決まり。端末を横にした時と、縦横ボタンで回した時(元の縦の幅が320)の両方へ
+// 1番小さい横(568×320)だけの決まり。端末を横にした時と、縦横ボタンで回した時(元の縦の幅が320)の両方へ
 const rgTiny = (css) => `@media(orientation:landscape) and (max-height:350px){${css.replace(/\bR /g, `${RF_H} `)}}\n@media(orientation:portrait) and (max-width:350px){${css.replace(/\bR /g, `${RF_H} [data-mh-view-rotation="true"] `)}}`;
 const refreshGCss = () => { const RG = rgRoot(); return `
 /* ==== 石の色: カードの画面は全部、藍色(2026-12-22 社長。売り場 = 87-card-pack-stone.jsx と同じ色)。金の縁・石の模様はほかの画面と同じ ==== */
@@ -208,7 +208,7 @@ ${RG} [data-card-head-turn]{border-radius:8px}
 ${RG} [data-card-head-turn].bg-amber-300{background:linear-gradient(#fff6,#fff0 40%,#0003),var(--rf-st,none) 0 0/240px,#e2b048;color:#2f1b02;box-shadow:inset 0 0 0 1.5px #6b430f,0 0 0 1px #0a0d0c}
 ${RG} [data-card-head-turn].bg-slate-500\\/25{background:linear-gradient(#fff3,#fff0 40%,#0004),var(--rf-st,none) 0 0/240px,#9c372c;color:#fff1e6;box-shadow:inset 0 0 0 1.5px #ff9d8c,0 0 0 1px #0a0d0c}
 ${RG} [data-rg-phase="guard"] [data-card-head-turn]:not([data-card-pvp-signal]):not(.bg-rose-500){background:linear-gradient(#fff6,#fff0 40%,#0003),var(--rf-st,none) 0 0/240px,#69bdf0;color:#052338;box-shadow:inset 0 0 0 1.5px #0b4a70,0 0 0 1px #0a0d0c}
-/* いちばん小さい横(568×320): 高さが足りないので帯は元の高さ。真ん中を詰めて、自分の帯まで画面に入れる(今の見た目では半分切れている) */
+/* 1番小さい横(568×320): 高さが足りないので帯は元の高さ。真ん中を詰めて、自分の帯まで画面に入れる(今の見た目では半分切れている) */
 ${rgTiny('R [data-card-battle] [data-card-head]{height:36px}R [data-card-battle] [data-card-foe-head]{min-height:36px}R [data-card-battle] [data-card-me-head]{min-height:28px}R [data-card-battle] [data-card-stage]{min-height:36px}R [data-card-log]>div>div{white-space:normal!important;font-size:11px!important}')}
 /* 1体 = 1枚の札。名前・ライフ・地上/空中は、景色に負けない濃い帯へ */
 ${RG} [data-card-floor]{background:none!important;box-shadow:none!important}
@@ -240,9 +240,9 @@ ${RG} [data-rg-phase="foe"] [data-card-vs-mark]{box-shadow:0 0 0 2px #ff8d7a,0 0
 ${RG} [data-rg-phase="me"] [data-card-vs-mark]{box-shadow:0 0 0 2px #ffd96a,0 0 0 4px #0a0d0c,0 0 18px 6px #ffb52e80}
 ${RG} [data-rg-phase="guard"] [data-card-vs-mark]{box-shadow:0 0 0 2px #a8e2ff,0 0 0 4px #0a0d0c,0 0 18px 6px #45b8ff99}
 ${RG} [data-card-stage]:is(:has([data-card-log]:not([data-card-log-empty])),:has([data-card-action]),:has([data-card-turn-summary-chip]),:has([data-card-env])) [data-card-vs-mark],${RG} [data-card-stage][data-card-stage-fit]:not([data-card-stage-fit="0"]) [data-card-vs-mark]{opacity:0}
-/* 「◯◯のターンにしたこと」の札: 実況の上に重ねず、いちばん下の1段として並べる(前は説明の3行目に重なった) */
+/* 「◯◯のターンにしたこと」の札: 実況の上に重ねず、1番下の1段として並べる(前は説明の3行目に重なった) */
 ${RG} [data-card-turn-summary-chip]{position:relative;left:auto;bottom:auto;order:9;flex:none;margin:0 auto;transform:none}
-${RG} [data-card-stage][data-card-stage-fit="3"] [data-card-turn-summary-chip]{padding-top:0;padding-bottom:0}
+${RG} [data-card-stage][data-card-stage-fit="3"] [data-card-turn-summary-chip]{padding-top:0;padding-bottom:0;line-height:1.2}
 ${RG} [data-card-stage][data-card-stage-fit="3"]:has([data-card-turn-summary-chip]){gap:2px;padding-bottom:1px}
 ${RG} [data-card-stage][data-card-stage-fit="3"]:has([data-card-turn-summary-chip]) [data-card-log]{padding-top:1px;padding-bottom:1px}
 ${RG} [data-card-stage][data-card-stage-fit="3"]:has([data-card-turn-summary-chip]) [data-card-log] .line-clamp-2{-webkit-line-clamp:1}
@@ -270,6 +270,72 @@ ${RG} [data-player-rank-up-fx="card"] .mh-prfx-title{color:#ffe08a;text-shadow:0
 ${RG} [data-player-rank-up-fx="card"] .mh-prfx-gain{border:2px solid transparent;background:${rfStone('#2c4663', 60, 20)};box-shadow:0 0 0 1.5px #0a0d0c,0 3px 0 1.5px #3b2a12}
 ${RG} [data-player-rank-up-fx="card"] .mh-prfx-gain.bonus{background:${rfStone('#4f7699', 60, 90)}}
 
+/* ==== 図鑑・ルール・記録・オプション・ランキング・マルチの部屋・デッキ登録 ==== */
+/* 選ぶボタン(図鑑・ランキング・オプション): 沈んだ暗い石 / 選んでいる = 明るい石 + 金の縁。44px */
+${RG} :is([data-card-dex-tab],[data-card-dex-show],[data-card-ranking-tab],[data-card-ranking-period],[data-card-ranking-level],[data-card-setting-option],[data-card-options] button.rounded-xl){min-height:44px;border:2px solid transparent!important;border-radius:9px;color:#b9c9da!important;background:linear-gradient(#0006,#0000 45%),#141f30!important;box-shadow:inset 0 2px 4px #000a,0 0 0 1px #3a516b}
+${RG} :is([data-card-dex-tab],[data-card-dex-show],[data-card-ranking-tab],[data-card-ranking-period],[data-card-ranking-level],[data-card-setting-option],[data-card-options] button.rounded-xl):is([aria-pressed="true"],.bg-amber-300,.border-amber-300,[class*="bg-amber-500/"]){color:#ffe9a0!important;background:${rfStone('#4f7699', 90, 30)}!important;box-shadow:0 0 0 1.5px #0a0d0c,0 2px 0 1.5px #5a3d12;text-shadow:0 1px 2px #000}
+${RG} :is([data-card-dex-tab],[data-card-dex-show],[data-card-ranking-tab],[data-card-ranking-period],[data-card-ranking-level],[data-card-setting-option],[data-card-options] button.rounded-xl) span{color:inherit!important}
+/* 図鑑 */
+${RG} [data-card-dex]>.mh-screen-head+div{display:flex;align-items:baseline;gap:4px;padding:5px 12px 6px;border:2px solid transparent;border-radius:11px;background:${rfStone('#2c4663', 60, 20)};font-size:13px;color:#fff3d6}
+${RG} [data-card-dex-total]{margin-left:auto;font-size:26px;line-height:1;color:#ffd96a;text-shadow:0 2px 0 #0008}
+${RG} [data-card-dex-part]{order:-1;margin:0;color:#c8d6e6;font-size:11px}
+${RG} [data-card-dex-head]{padding:4px 10px;border-radius:8px;box-shadow:inset 0 0 0 1px #ffffff40,0 2px 4px #0007}
+${RG} [data-card-dex-tile]{padding:3px 3px 4px;border-radius:9px;background:#142235;box-shadow:0 0 0 1px #3a516b}
+${RG} [data-card-dex-tile].ring-2{box-shadow:0 0 0 2px #e0ad45}
+${RG} [data-card-dex-tile][data-card-dex-have="0"] img{filter:grayscale(1) brightness(.32)}
+${RG} [data-card-dex-count]{top:auto;bottom:3px;right:3px;background:#e2b048;color:#2f1b02}${RG} [data-card-dex-count="0"]{background:#27384c;color:#c8d6e6}
+${RG} [data-card-dex-no]{width:100%;padding-left:2px;text-align:left;font-size:10px;letter-spacing:-.03em;color:#c8d6e6}
+/* ルール: 番号を彫った石の見出し */
+${RG} [data-card-rules]>.mh-scroll{counter-reset:rule}
+${RG} [data-card-rule]{counter-increment:rule;padding:0 0 10px!important;overflow:hidden}
+${RG} [data-card-rule]>div:first-child{display:flex;align-items:center;gap:9px;padding:7px 12px;color:#fff3cf;font-size:17px;background:${rfStone('#2f4c6c', 40, 10, '#0000')};border-bottom:2px solid #e0ad45;text-shadow:0 -1px 1px #000c,0 1px 0 #ffffff3d}
+${RG} [data-card-rule]>div:first-child::before{content:counter(rule);display:grid;width:28px;height:28px;flex:none;place-items:center;border-radius:7px;color:#2f1b02;font-size:16px;background:linear-gradient(#fff6,#fff0 40%,#0003),#e2b048;box-shadow:0 0 0 1.5px #6b430f;text-shadow:0 1px 0 #fff6}
+${RG} [data-card-rule]>ul{padding:4px 12px 0}${RG} [data-card-rule] li+li{padding-top:4px;border-top:1px solid #3a516b80}
+/* 記録: 勝ち負けの数を主役に */
+${RG} [data-card-record]{margin:4px 0 8px;padding:10px;border-radius:10px;text-align:center;font-size:32px;line-height:1.1;color:#ffd96a;background:${RG_POLISH};box-shadow:inset 0 2px 5px #000,0 0 0 1.5px #e0ad45}
+${RG} [data-card-record-view] .bg-black\\/30{border-radius:9px;background:${RG_POLISH};box-shadow:inset 0 1px 4px #000,0 0 0 1px #3a516b}
+/* ランキング */
+${RG} [data-card-ranking-mine]{border:2px solid transparent;border-radius:11px;background:${rfStone('#2c4663', 60, 20)};color:#fff3d6}
+${RG} [data-card-ranking-mine]>b:last-child{font-size:24px;line-height:1;color:#ffd96a}
+${RG} [data-card-ranking-row]{border:2px solid transparent;border-radius:10px;background:linear-gradient(#1c2d44,#142235) padding-box,${RG_IRON}}
+${RG} [data-card-ranking-place="1"]{background:linear-gradient(#5a4316,#2b2410) padding-box,${RF_GOLD}}
+${RG} [data-card-ranking-place="2"]{background:linear-gradient(#3d4b5c,#1e2a38) padding-box,linear-gradient(#fff,#8fa0b3) border-box}
+${RG} [data-card-ranking-place="3"]{background:linear-gradient(#4a2f1c,#261a12) padding-box,linear-gradient(#e8b48a,#8a5230) border-box}
+${RG} [data-card-ranking-row][data-mine]{box-shadow:0 0 0 2px #ffd257}
+${RG} [data-card-ranking-refresh]{border:2px solid transparent;color:#fff6dc;background:${rfStone('#41607f', 150, 40)}}
+/* マルチの部屋: 卓の景色 */
+${RG} [data-card-pvp-seekers]{border:3px solid transparent!important;background:linear-gradient(#0a142059,#0a1420c7) padding-box,url('images/home-refresh/home/card-scene.webp') 40% 0/cover padding-box,${RF_GOLD}!important;padding-top:26px!important;padding-bottom:16px!important}
+${RG} [data-card-pvp-seekers]>p{text-shadow:0 1px 3px #000,0 0 5px #000;color:#fff!important}${RG} [data-card-pvp-seekers]>p:first-child{font-size:17px}
+${RG} [data-card-reg-steps]{gap:6px}
+${RG} [data-card-reg-steps]>span{padding:7px 0;border-radius:8px;color:#8ea2b8;background:linear-gradient(#0006,#0000 45%),#141f30;box-shadow:inset 0 2px 4px #000a,0 0 0 1px #3a516b}
+${RG} [data-card-reg-steps]>span.bg-amber-400{color:#2f1b02;background:linear-gradient(#fff6,#fff0 40%,#0003),var(--rf-st,none) 0 0/240px,#e2b048;box-shadow:0 0 0 1.5px #6b430f}
+${RG} [data-card-reg-steps]>span.bg-emerald-800{color:#d5f5e0;background:#1f5a44}
+${RG} [data-card-dex] .mh-tab{padding:0;font-size:12px;letter-spacing:-.04em}
+${RG} [data-card-ranking-level]{padding:0;letter-spacing:-.04em}
+${RG} [data-card-options-jump]{min-height:44px}
+/* マルチの部屋: 縦に長い画面では、使うデッキの3体を1番上に */
+@media(orientation:portrait) and (min-height:760px){${RG} [data-card-pvp="idle"]>.mh-scroll{display:flex;flex-direction:column;gap:12px}${RG} [data-card-pvp="idle"]>.mh-scroll>*{margin-top:0;margin-bottom:0}${RG} [data-card-pvp="idle"] [data-card-pvp-deck-strip]{order:-1}}
+@media(max-width:359px){${RG} [data-card-pvp-seekers]>p:first-child{font-size:14px}${RG} [data-card-dex-no]{overflow:hidden;white-space:nowrap;text-indent:-19px}${RG} [data-card-cup] [role="tablist"]>[role="tab"]{padding:0;font-size:12px;letter-spacing:-.04em}}
+${RG} [data-card-reg]>.mh-screen-head{padding-top:6px;padding-bottom:5px}${RG} [data-card-reg]>.mh-screen-head button{min-height:44px}
+${rfLand('R [data-card-replays-open]{display:none!important}')}
+/* 何も無いときの印: 絵文字でなく、円盤石に彫った印 */
+.rg-empty{display:flex;width:84px;height:84px;margin:0 auto 6px;align-items:center;justify-content:center;border-radius:50%;background:linear-gradient(#0b142066,#0b142066),${RF_DISC} 50% 50%/102% no-repeat;box-shadow:0 0 0 2px #e0ad45,0 0 0 4px #0a0d0c,0 5px 8px #000a}
+/* 画面の外の札は、送って見えるまで描かない(開いた時の重さを本番以下にする)。高さの見込みを渡すので、送る棒は跳ねない */
+${RG} [data-card-rule]{content-visibility:auto;contain-intrinsic-size:auto 230px}
+${RG} [data-card-options]>.mh-scroll>.mh-panel{content-visibility:auto;contain-intrinsic-size:auto 260px}
+${RG} [data-card-ranking-row]{content-visibility:auto;contain-intrinsic-size:auto 52px}
+/* ==== 大会・個人杯・みんなのデッキ・デッキ登録の札: 紺と紫の地をやめて石へ ==== */
+${RG} .mh-screen-shell :is([class*="bg-indigo-950"],[data-card-tour-match],[data-card-cup-join],[data-card-cup-join-nodeck],[data-card-cup-prize]):is(.rounded-2xl),${RG} .mh-screen-shell .rounded-2xl.border-2[class*="border-amber-600"]{border:2px solid transparent;border-radius:14px;background:linear-gradient(#1c2d44,#142235) padding-box,${RG_IRON};box-shadow:0 0 0 1px #0a0d0c,0 4px 7px #0007}
+${RG} .mh-screen-shell :is([data-card-tour-head],[data-card-cup-row],[data-card-tour-history-row]):is(.rounded-2xl){border:3px solid transparent;background:${rfStone('#2c4663', 50, 20)};box-shadow:0 0 0 1.5px #0a0d0c,0 4px 0 1.5px #3b2a12}
+${RG} .mh-screen-shell :is([data-card-tour-head],[data-card-cup-row]) b{${RF_CARVE}}
+${RG} [data-card-cup-row].is-tap,${RG} [data-card-cup-row]{margin-bottom:12px}
+${RG} .mh-screen-shell [data-card-tour-reward]:is(.rounded-2xl){border:3px solid transparent;background:linear-gradient(#0b1420,#1b2c42) padding-box,${RF_GOLD};color:#fff3d6;box-shadow:0 0 0 1.5px #0a0d0c}
+${RG} [data-card-tour-reward] :not(button):not(button *){color:#ffe9a0}
+${RG} [data-card-tour-match] .bg-amber-100{min-height:44px;border:2px solid transparent;color:#fff6dc;background:${rfStone('#41607f', 150, 40)};box-shadow:0 0 0 1.5px #0a0d0c}
+${RG} [data-card-tour-match] .bg-amber-100:disabled{opacity:1;color:#99a3ae;background:#2a323c;box-shadow:inset 0 2px 3px #0008}
+${RG} [data-card-tour] b.block.bg-amber-500{border-radius:8px;color:#fff3cf;background:${rfStone('#2f4c6c', 40, 10, '#0000')};box-shadow:0 2px 0 #e0ad45;${RF_CARVE}}
+${RG} [data-card-reg-style]{border:2px solid transparent;border-radius:12px;background:linear-gradient(#1c2d44,#142235) padding-box,${RG_IRON};box-shadow:0 0 0 1px #0a0d0c}
+${RG} [data-card-reg-style].border-amber-300{border:3px solid transparent;background:${rfStone('#4f7699', 60, 90)};box-shadow:0 0 0 1.5px #0a0d0c,0 3px 0 1.5px #5a3d12}
 /* ==== デッキを組む ==== */
 ${RF_H} [data-card-deck-edit] [data-card-deck-bar]{min-height:44px}
 ${RF_H} [data-card-deck-edit] [data-card-deck-bar="closed"]{min-height:62px}
@@ -402,8 +468,8 @@ const RefreshCardMode = ({ db, deck, faces, doors, onBack, guide }) => {
   </div>;
 };
 // 使うデッキを選ぶ画面の1組(棚に立てる)。rows … cardDeckPickChoices の行
-const RefreshCardPickShelf = ({ db, rows, sel, usable, onPick }) => <div className="rg-shelf">
-  {rows.map((c) => { const ok = usable(c); return <button key={c.id} type="button" data-card-deck-pick-row={c.id} data-card-deck-pick-on={c.id === sel ? '1' : undefined} aria-pressed={c.id === sel} disabled={!ok} onClick={() => onPick(c.id)} className="rg-stand">
+const RefreshCardPickShelf = ({ db, rows, sel, usable, onPick, attrs = null }) => <div className="rg-shelf">
+  {rows.map((c) => { const ok = usable(c); return <button key={c.id} type="button" {...(attrs ? attrs(c) : { 'data-card-deck-pick-row': c.id, 'data-card-deck-pick-on': c.id === sel ? '1' : undefined })} aria-pressed={c.id === sel} disabled={!ok} onClick={() => onPick(c.id)} className="rg-stand">
     <span className="rg-rack">{refreshGMons(db, c).map((m, i) => (m ? <img key={i} src={CARD_IMG(m.img)} alt="" draggable={false}/> : <i key={i}/>))}</span>
     <span className="rg-ledge">{c.kind === 'rent' && <span data-card-deck-pick-rent className="rg-owner">{`借りたデッキ(${c.owner || 'ブリーダー'}さんの)`}</span>}<b>{c.name}</b>
       {ok ? <small>{`${c.count}/${CARD_BATTLE_DECK_SIZE}枚`}</small> : <small data-card-deck-pick-why={c.id} className="why">{c.why.join('・')}</small>}</span>
@@ -438,3 +504,5 @@ const refreshGWhy = (text, small) => {
   const lines = guts ? ['ガッツ', `あと${guts[1]}`] : t === '守りに使う' ? ['守り用'] : /専用$/.test(t) && t.length > 4 ? [t.slice(0, -2), '専用'] : null;
   return lines ? lines.map((x, i) => <span key={i} className="block whitespace-nowrap">{x}</span>) : jaWrap(t);
 };
+// 一覧が空のときの印(ScreenEmpty の emoji へ渡す)。今の見た目では絵文字のまま
+const refreshGEmpty = (id, emoji) => (homeRefreshOn() ? <span className="rg-empty"><GameMark id={id} size={44}/></span> : emoji);

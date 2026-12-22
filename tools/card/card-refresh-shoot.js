@@ -46,8 +46,12 @@ const weight = async (browser, server) => {
       await cdp.send('HeapProfiler.collectGarbage'); const c = await m();
       const img = await page.evaluate(() => { const seen = new Map(); document.querySelectorAll('[data-mh-screen] img,[data-mh-screen] canvas').forEach((i) => { const r = i.getBoundingClientRect(); if (r.width && r.bottom > 0 && r.top < innerHeight) seen.set(i.src || i, (i.naturalWidth || i.width) * (i.naturalHeight || i.height) * 4); });
         document.querySelectorAll('.rg-door .view,[data-card-foe-intro],[data-card-result-talk]').forEach((e) => { if (getComputedStyle(e).backgroundImage.includes('home/card-scene')) seen.set('scene', 301 * 104 * 4); }); return [...seen.values()].reduce((x, y) => x + y, 0) / 1048576; });
-      out[name] = { 'CPU ms': (b.TaskDuration - a.TaskDuration) * 1000, 'JS MB': c.JSHeapUsedSize / 1048576, '絵 MB': img, '層': layers.length };
+      out[name] = { 'CPU ms': (b.TaskDuration - a.TaskDuration) * 1000, ...(argv.includes('--why') ? { 'うち決まり引き ms': (b.RecalcStyleDuration - a.RecalcStyleDuration) * 1000, 'うち並べる ms': (b.LayoutDuration - a.LayoutDuration) * 1000, 'うち JS ms': (b.ScriptDuration - a.ScriptDuration) * 1000 } : {}), 'JS MB': c.JSHeapUsedSize / 1048576, '絵 MB': img, '層': layers.length };
     };
+    if (argv.includes('--menu')) { // トップから開く画面(図鑑・ルール・記録・オプション・ランキング)
+      for (const [n, q] of [['dex', 'dex'], ['rules', 'rules'], ['record', 'record'], ['options', 'options'], ['ranking', 'ranking']]) { await take(n, `document.querySelector('[data-card-${q}-open]').click()`); await page.evaluate(() => document.querySelector('.mh-screen-head button').click()); await page.waitForSelector('[data-card-top="top"]'); await page.waitForTimeout(400); }
+      await ctx.close(); return out;
+    }
     if (argv.includes('--battle')) { // 対戦へ進む道(対戦を選ぶ・相手・デッキ・対戦中)
       await take('mode', () => document.querySelector('[data-card-top="top"] [data-card-top-cards] button').click()); await take('foe', () => document.querySelector('[data-card-mode-assistant]').click()); await take('pick', () => document.querySelector('[data-card-start]').click());
       await page.evaluate(() => [...document.querySelectorAll('[data-card-deck-pick] button')].filter((x) => !x.disabled).pop().click()); for (let i = 0; i < 40 && !(await page.$('[data-card-battle]')); i++) { await page.evaluate(() => document.querySelector('[data-card-vs]')?.click()); await page.waitForTimeout(400); } await page.waitForTimeout(2500);
@@ -57,9 +61,19 @@ const weight = async (browser, server) => {
     await ctx.close(); return out;
   };
   const all = { off: [], on: [] };
-  for (let i = 0; i < (argv.includes('--battle') ? 3 : 5); i++) for (const k of (i % 2 ? ['on', 'off'] : ['off', 'on'])) all[k].push(await run(k === 'off'));
+  for (let i = 0; i < (argv.includes('--battle') || argv.includes('--menu') ? 3 : 5); i++) for (const k of (i % 2 ? ['on', 'off'] : ['off', 'on'])) all[k].push(await run(k === 'off'));
   const med = (a) => a.slice().sort((x, y) => x - y)[a.length >> 1];
-  for (const v of Object.keys(all.on[0])) for (const m of ['CPU ms', 'JS MB', '絵 MB', '層']) { const [p, n] = ['off', 'on'].map((k) => med(all[k].map((r) => r[v][m]))); console.log(`${v} ${m}: 本番 ${p.toFixed(1)} → 新しい ${n.toFixed(1)}${n > p * 1.03 ? '  ★重い' : ''}`); }
+  for (const v of Object.keys(all.on[0])) for (const m of Object.keys(all.on[0][v])) { const [p, n] = ['off', 'on'].map((k) => med(all[k].map((r) => r[v][m]))); console.log(`${v} ${m}: 本番 ${p.toFixed(1)} → 新しい ${n.toFixed(1)}${n > p * 1.03 ? '  ★重い' : ''}`); }
+};
+// 見本の順位表(外の表へは1つもつながない)。中身は card-hscroll-browser-check.js と同じ形
+const fakeTables = async (ctx) => {
+  const names = ['ソラシド', 'えるびん', 'りりう', '♪みゅあ♪', 'いちか', 'ながいなまえのブリーダーさん', 'ドラ', 'たろう', 'はなこ', 'じろう', 'ABCDEFGHIJKLMNOPQRST']; const at = '2026-12-20T00:00:00Z'; const who = (n, i) => ({ breeder_id: `b-${i}`, user_name: n, icon: ['Mocchi', 'Suezo', 'Golem', 'Tiger', 'Ham'][i % 5], profile_frame: null });
+  const day = new Date(Date.now() + 5 * 3600000); day.setUTCDate(day.getUTCDate() - ((day.getUTCDay() + 6) % 7)); const week = day.toISOString().slice(0, 10);
+  const T = { card_ranks: names.map((n, i) => ({ ...who(n, i), rank: 48 - i * 3, xp_total: 4385 - i * 300, updated_at: at })), card_battle_pvp_ratings: names.map((n, i) => ({ ...who(n, i), rating: 2500 - i * 60, wins: 99 - i * 5, loses: 12 + i })),
+    card_battle_ranks: names.map((n, i) => { const w = (k, v) => Object.fromEntries(['easy', 'normal', 'hard', 'expert', 'master'].map((l) => [`${k}_${l}`, v - i * 7])); return { ...who(n, i), week_key: week, ...w('wins', 320), ...w('week_wins', 90), best_streak: 60 - i * 4, current_streak: 0, dex_count: 450 - i * 9, dex_total: 514, updated_at: at }; }) };
+  await ctx.route(/supabase\.co\//, (r) => { const url = r.request().url(); const t = (url.match(/\/rest\/v1\/(?:rpc\/)?([a-z0-9_]+)/) || [])[1] || ''; const key = /^card_battle_ranks/.test(t) ? 'card_battle_ranks' : t;
+    return r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(r.request().method() !== 'GET' || /breeder_id=eq\./.test(url) || /select=breeder_id,user_name&/.test(url) ? [] : T[key] || []) }); });
+  await ctx.addInitScript(() => { window.__mhSupabaseStubbed = true; });
 };
 const openTop = async (page) => {
   await page.waitForFunction(() => document.body.innerText.includes('TAP TO START'), null, { timeout: 60000 });
@@ -90,6 +104,7 @@ const openTop = async (page) => {
     const page = await (await browser.newContext({ viewport: { width, height }, deviceScaleFactor: DPR, hasTouch: true })).newPage();
     page.on('pageerror', (e) => errs.push(e.message));
     if (argv.includes('--still')) await page.addInitScript(() => { Math.random = () => 0.42; document.addEventListener('DOMContentLoaded', () => { const t = document.createElement('style'); t.textContent = '*,*::before,*::after{animation:none!important;transition:none!important}'; document.head.appendChild(t); }); });
+    await fakeTables(page.context());
     await page.addInitScript(seed); await page.addInitScript(quiet.quietBootSeed ? quiet.quietBootSeed() : quiet.eventStorySeed()); await page.addInitScript(quiet.updateNoticeSeed());
     await page.goto(`http://localhost:${server.address().port}/monster-hero/index.html`, { waitUntil: 'load', timeout: 90000 });
     const fire = (fn) => page.evaluate(fn);
@@ -145,7 +160,7 @@ const openTop = async (page) => {
     if (ONLY.includes('edit')) { await page.evaluate(() => { const b = document.querySelector('[data-card-deck-row="d1"]'); if (b && b.tagName === 'BUTTON') b.click(); }); await page.waitForTimeout(200); await page.evaluate(() => document.querySelector('[data-card-deck-open="d1"]').click()); await page.waitForSelector('[data-card-deck-edit]'); await shot('edit'); }
     // トップから先の画面。1つずつトップへ戻してから開く(戻るボタンも一緒に確かめることになる)
     const click = async (sel, wait) => { await page.evaluate((q) => { const b = document.querySelector(q); if (!b) throw new Error(`見つからない: ${q}`); b.click(); }, sel); if (wait) await page.waitForSelector(wait, { timeout: 20000 }); await page.waitForTimeout(250); };
-    const toTop = async () => { for (let i = 0; i < 9 && !(await page.$('[data-card-top="top"]')); i++) { await page.evaluate(() => { const b = [...document.querySelectorAll('.mh-screen-head button')].pop(); if (b) b.click(); }); await page.waitForTimeout(400); const ask = await page.evaluate(() => { const b = [...document.querySelectorAll('button')].find((x) => /保存せずに戻る|やめる|抜ける/.test(x.innerText || '')); if (b) b.click(); return !!b; }); if (ask) await page.waitForTimeout(300); } await page.waitForSelector('[data-card-top="top"]', { timeout: 5000 }); };
+    const toTop = async () => { for (let i = 0; i < 9 && !(await page.$('[data-card-top="top"]')); i++) { await page.evaluate(() => { const b = document.querySelector('.mh-screen-head button'); if (b) b.click(); }); await page.waitForTimeout(400); const ask = await page.evaluate(() => { const b = [...document.querySelectorAll('button')].find((x) => /保存せずに戻る|やめる|抜ける/.test(x.innerText || '')); if (b) b.click(); return !!b; }); if (ask) await page.waitForTimeout(300); } await page.waitForSelector('[data-card-top="top"]', { timeout: 5000 }); };
     const toMode = async () => { await toTop(); await click('[data-card-top="top"] [data-card-top-cards] button', '[data-card-top="mode"]'); };
     const toPick = async () => { await toMode(); await click('[data-card-mode-assistant]', '[data-card-top="foe"]'); await click('[data-card-start]', '.mh-screen-shell[data-card-deck-pick]'); };
     const go = {
@@ -166,6 +181,7 @@ const openTop = async (page) => {
       ranking: async () => { await toTop(); await click('[data-card-ranking-open]', '[data-card-ranking]'); },
       reg: async () => { await toMode(); await click('[data-card-mode-tactics]', '[data-card-reg]'); },
       cup: async () => { await toMode(); await click('[data-card-mode-cup]', '[data-card-cup]'); },
+      share: async () => { await go.foe(); await click('[data-card-foe-tab="breeder"]'); await page.waitForTimeout(800); },
       pvp: async () => { await toMode(); await click('[data-card-mode-multi]', '[data-card-pvp]'); },
       board: async () => { await toPick(); if (await page.$('[data-card-deck-pick-mode="hand"]')) await click('[data-card-deck-pick-mode="hand"]'); await page.evaluate(() => { const b = [...document.querySelectorAll('.mh-screen-shell[data-card-deck-pick] button')].filter((x) => !x.disabled).pop(); b.click(); }); for (let i = 0; i < 40 && !(await page.$('[data-card-battle]')); i++) { await page.evaluate(() => document.querySelector('[data-card-vs]')?.click()); await page.waitForTimeout(500); } await page.waitForTimeout(2500); },
     };

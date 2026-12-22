@@ -1,6 +1,6 @@
 # G組(MFバトルカード)の続きのメモ — タクジョウ
 
-2026-12-22 18:30。枝 `claude/card-refresh-takujo-20261222`(親は `claude/all-screens-refresh-20261222`)。PR は無し・main に入れていない・公開の印は切のまま。
+2026-12-22 21時ごろ。枝 `claude/card-refresh-takujo-20261222`(親は `claude/all-screens-refresh-20261222`)。PR は無し・main に入れていない・公開の印は切のまま。
 
 ## 決まっていること
 
@@ -14,7 +14,8 @@
 | トップ・デッキ編成・デッキを組む | G1・G2・G3 | OK |
 | 窓口の直し3点(横568の顔・「消す」44px・「＋」の見分け) | G6 | 直しの声なし |
 | 対戦を選ぶ・相手を選ぶ・デッキを選ぶ・結果・ランクアップ | G4・G5・G8 | そのまま進める(12/22) |
-| 対戦中 | G7(見本2案)→ G9(B案を本体に入れた実物) | 「B 部屋の卓」。G9 は返事待ち |
+| 対戦中 | G9(本体)・G13(札の重なりの直し) | 「この形で決まり」。G13 は返事待ち |
+| 図鑑・ルール・記録・オプション / ランキング・マルチの部屋・デッキ登録・ほかのブリーダー / 個人杯・大会 | G10 / G11 / G12 | 返事待ち |
 
 - 対戦中は本体に入れた(`42-refresh-g.jsx` の「対戦中: B案」・`RefreshCardBoardScene`・`refreshGWhy`、84 の印 `data-rg-phase`・`data-rg-on`・`data-card-foe-head`)。見本の CSS(`tools/card/board-samples/`)は選んだ跡として残してある
 - 公開前の見た目で検査を回す: `MH_REFRESH=1 node tools/card/<検査>.js`(`tools/boot/quiet-boot-seed.js` を使う検査だけ)。マルチ 66・観戦・ダブルタップは全部 OK
@@ -25,8 +26,9 @@
 
 1. 親の枝を時々取り込む(12/22 17時前に1回済み。`42-refresh-stone.jsx` の最後の行は、各組の `refresh…Css()` を全部残す)
 2. 変更に合う検査: `node tools/run-checks.js --changed --base origin/claude/all-screens-refresh-20261222`(12/22: 450本中 OK 448。NG は `monster-ko-check`(親で直し済み)と `assistant-art-scenes-check`(横568で音の時刻が重なるエラー1件。前の回は OK・原因は未確認))
-3. 中身の並べ方がまだの画面: 図鑑・ルール・記録・オプション・ランキング・マルチ・デッキ登録・ほかのブリーダー・大会・個人杯・リプレイ・観戦・レイドの結果
-4. 絞り込みの丸い小ボタン(図鑑・ランキング)は 44px に足りない
+3. 写真をまだ撮っていない所(色と札は石になっている): 過去の対戦の一覧・マルチの履歴と結果・観戦の一覧・レイドの結果・デッキ登録の「戦い方」「登録」・はじめのスターター選び
+4. 重さ: 図鑑 +5%・オプション +10% ほど、開いた時の CPU が本番より多い(縦390・3回の中央値。本番側も測るたびに2〜3割揺れる)。JS のメモリは +0.5MB
+5. どの検査でも新しい見た目で回せる: `NODE_OPTIONS="--require $PWD/tools/boot/refresh-preload.js" node tools/card/<検査>.js`
 
 ## 見つけた、いまの本番の不具合
 
