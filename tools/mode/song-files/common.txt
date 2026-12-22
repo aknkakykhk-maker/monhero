@@ -14581,6 +14581,7 @@ const rhythmNoteCanvasGeometry=(note,yPx,visualLane,rect,noteHeight,releaseYpx=n
       out.slideGpu={travel:slideTravel,rect,halfH:noteHeight/2};
     }else if(slideTravel){
       out.slide=rhythmSlideSegmentQuads(note,slideTravel.chartNowMs,slideTravel,rect,noteHeight/2);
+      if(rhythmSlideHasSky(note))out.slideAt={travel:slideTravel,rect,halfH:noteHeight/2};
       // 空中のスライドは区切りの線を描かない(drawSlide が skySlideRgb のとき checkpoints を使わない)ので、作らない
       out.checkpoints=rhythmSlideHasSky(note)?null:rhythmSlideCheckpointLines(note,slideTravel.chartNowMs,slideTravel,rect,noteHeight/2);
       // クラシックだけ、高さのあるスライドの影を地面に置く(高さが見えるように)。影は空中の帯を持ち上げる前の位置(gy)そのもので、
@@ -18606,7 +18607,7 @@ const rhythmBuildCanvasRenderer=()=>{
     const widen=(l,r)=>{const m=A.minHalfWidthPx,c=(l+r)/2,h=(r-l)/2;return h>=m?[l,r]:[c-m,c+m];};
     const tube3d=sky3dApi()!=null;
     const glass=eclipse&&!tube3d&&!floor3d;
-    const colorSpans=rhythmSlideSkyCoreSpans(note),bySpans=rhythmSlideSkyCoreSpansUsable(colorSpans),byHand=!opts.skyColorByHeight&&rhythmSkySlideByHand(); // ヘルプの見本(skyColorByHeight)は分け方の設定を見ず、いつも空中・地上で塗る(文と合わせる)
+    const colorSpans=opts.riseSpans||rhythmSlideSkyCoreSpans(note),bySpans=rhythmSlideSkyCoreSpansUsable(colorSpans),byHand=!opts.skyColorByHeight&&rhythmSkySlideByHand(); // ヘルプの見本(skyColorByHeight)は分け方の設定を見ず、いつも空中・地上で塗る(文と合わせる)
     // 月蝕で芯の区間が分かるとき、面・ふち・芯はすべて元の四角から描ける。
     const air=glass&&bySpans?[]:quads.filter(q=>(Number(q.sky)||0)>.05).map(q=>{const [l0,r0]=widen(q.l0,q.r0),[l1,r1]=widen(q.l1,q.r1);return {l0,r0,y0:q.y0,l1,r1,y1:q.y1,sky:q.sky,t0:q.t0,t1:q.t1};});
     // 空中スライドは、通っている高さの色で中まで塗る(白い芯のある所=空中の色・ない所=地上の色・fillSkyQuad・r1119-149。前は手の色)
@@ -18698,6 +18699,7 @@ const rhythmBuildCanvasRenderer=()=>{
     // 試作(floor3d): 空中の帯に厚み。暗い同じ形を少し下へずらして先に塗る(帯の下の面が見える)
     if(floor3d&&!floor3d3&&air.length){ctx.fillStyle='rgba(30,41,59,.7)';air.forEach(q=>{const d0=Math.max(2,floorThick(q.y0,1)*.9),d1=Math.max(2,floorThick(q.y1,1)*.9);ctx.beginPath();ctx.moveTo(q.l0,q.y0+d0);ctx.lineTo(q.r0,q.y0+d0);ctx.lineTo(q.r1,q.y1+d1);ctx.lineTo(q.l1,q.y1+d1);ctx.closePath();ctx.fill();});}
     if(!glass)air.forEach(q=>fillSkyQuad(q,q.l0,q.r0,q.l1,q.r1));
+    if(opts.riseSpans)paintRiseLight(note,quads,alpha,A.minHalfWidthPx);
     if(eclipse)drawGlassBands(quads,alpha,A.minHalfWidthPx*2);
     // 左右の縁を白く(床の紫の上でも地上スライドの紫の帯と見分けられる)
     // 白い縁は、高さが RHYTHM_SKY_EDGE_FROM を越えている時刻の範囲(rhythmSlideSkyEdgeSpans)だけに描く(2026-10-12)。
@@ -18800,7 +18802,8 @@ const rhythmBuildCanvasRenderer=()=>{
     if(!geo.slide||!geo.slide.length)return;
     // ノーツサイズが100%以外のときだけ、帯の左右を中心のまわりで倍率にした写しを作る(100%は元のまま)
     // 高さ(sky)も写す(2026-10-11。以前は写さず、ノーツサイズが100%以外だと空中のスライドが地上の色で描かれていた。帯を GPU で描く描き方との突き合わせで見つけた)
-    const quads=sizeScale===1?geo.slide:geo.slide.map(q=>{const [l0,r0]=sizeX(q.l0,q.r0),[l1,r1]=sizeX(q.l1,q.r1);return {l0,r0,y0:q.y0,l1,r1,y1:q.y1,sky:q.sky,t0:q.t0,t1:q.t1};});
+    const quads=sizeScale===1?geo.slide:geo.slide.map(q=>{const [l0,r0]=sizeX(q.l0,q.r0),[l1,r1]=sizeX(q.l1,q.r1);return {l0,r0,y0:q.y0,l1,r1,y1:q.y1,gy0:q.gy0,gy1:q.gy1,sky:q.sky,t0:q.t0,t1:q.t1};});
+    if(rise&&!failed&&opts.skySlideRgb&&skyZOn()&&geo.slideAt){drawSlideRise2d(geo,quads,opts,note);return;}
     if(!failed&&opts.skySlideRgb&&skyZOn()){drawSkySlideZ(quads,(floor3d2||floor3d3)&&geo.slideShadow?{...opts,slideShadowQuads:geo.slideShadow}:opts,note);return;}
     ctx.globalAlpha=alpha;
     if(!failed&&effect!=='MINIMAL'&&!lightweight){
@@ -18968,6 +18971,88 @@ const rhythmBuildCanvasRenderer=()=>{
         if(last&&Math.max(p.y,last.y)>=f.y-24&&Math.min(p.y,last.y)<=f.y+f.h){riseEdge[0]=Math.min(riseEdge[0],p.l-pad,last.l-pad);riseEdge[1]=Math.max(riseEdge[1],p.r+pad,last.r+pad);}
         last=p;if(p.floor<f.y-g.rect.height*.5)break;}
     }
+  };
+  // ---- 2D 版(WebGL の帯が使えない端末・マルチの観戦)。GPU の帯と同じ4回に分け、同じ値で描く ----
+  // 時刻の範囲 list に掛かる区切りだけを、端を切って返す。h0・h1 は両端の高さ
+  const riseCut=(note,quads,list,raised)=>{
+    const out=[];
+    for(const [a,b] of list)for(const q of quads){
+      const t0=Number(q.t0),t1=Number(q.t1);if(!(t1>t0)||b<=t0||a>=t1)continue;
+      const k0=Math.max(0,(a-t0)/(t1-t0)),k1=Math.min(1,(b-t0)/(t1-t0)),at=(x,y,k)=>x+(y-x)*k,s0=at(t0,t1,k0),s1=at(t0,t1,k1),h0=rhythmSlideSkyAt(note,s0),h1=rhythmSlideSkyAt(note,s1);
+      out.push({l0:at(q.l0,q.l1,k0),r0:at(q.r0,q.r1,k0),y0:at(q.y0,q.y1,k0),gy0:at(q.gy0,q.gy1,k0),l1:at(q.l0,q.l1,k1),r1:at(q.r0,q.r1,k1),y1:at(q.y0,q.y1,k1),gy1:at(q.gy0,q.gy1,k1),t0:s0,t1:s1,h0,h1,sky:raised?Math.max((h0+h1)/2,.0501):(h0+h1)/2});
+    }
+    return out;
+  };
+  // 続いている区切りごとに、時刻の順の点の列にする
+  const riseLines=cut=>{
+    const out=[];let end=null;
+    for(const q of cut){if(end===null||Math.abs(end-q.t0)>.5)out.push([{l:q.l0,r:q.r0,y:q.y0,floor:q.gy0,t:q.t0,h:q.h0}]);out[out.length-1].push({l:q.l1,r:q.r1,y:q.y1,floor:q.gy1,t:q.t1,h:q.h1});end=q.t1;}
+    return out;
+  };
+  // 点の列に沿って、a の線と b の線のあいだを塗る
+  const riseStrip=(points,a,b)=>{
+    ctx.beginPath();points.forEach((p,i)=>{const [x,y]=a(p);if(i)ctx.lineTo(x,y);else ctx.moveTo(x,y);});
+    for(let i=points.length-1;i>=0;i--){const [x,y]=b(points[i]);ctx.lineTo(x,y);}ctx.closePath();ctx.fill();
+  };
+  // 点ごとに変わる色を、縦のグラデーション(6色まで)にする
+  const risePaint=(points,yOf,color)=>{
+    const a=yOf(points[0]),b=yOf(points[points.length-1]),n=Math.min(6,points.length);if(Math.abs(b-a)<1)return color(points[points.length>>1]);
+    const g=ctx.createLinearGradient(0,a,0,b);let last=-1;
+    for(let i=0;i<n;i++){const p=points[Math.round(i*(points.length-1)/(n-1))],k=Math.max(0,Math.min(1,(yOf(p)-a)/(b-a)));if(k>last){g.addColorStop(k,color(p));last=k;}}
+    return g;
+  };
+  const riseStep=(a,b,x)=>{const k=Math.max(0,Math.min(1,(x-a)/(b-a)));return k*k*(3-2*k);};
+  const riseMix=(from,to,k,dark)=>{const a=from.split(',').map(Number),b=to.split(',').map(Number);return a.map((v,i)=>Math.round((v+(b[i]-v)*k)*dark)).join(',');};
+  // 帯のふちから下へ向かう側面(左右)。reach(点) … 下の端までの長さの割合。steps 段に分けて上の色から下の色へ
+  const riseSides=(points,look,reach,steps,fade)=>{
+    for(const side of [-1,1])for(let i=0;i<steps;i++){
+      const at=k=>p=>{const lift=(p.floor-p.y)*reach(p)*k;return [(side<0?p.l:p.r)+side*lift*look.flare,p.y+lift];},k=(i+.5)/steps,rgb=riseMix(look.rgb,look.rgb2,k,side>0?look.side:1),a=look.alpha+(look.low-look.alpha)*k;
+      ctx.fillStyle=fade?risePaint(points,p=>p.y,p=>`rgba(${rgb},${a*fade(p)})`):`rgba(${rgb},${a})`;riseStrip(points,at(i/steps),at((i+1)/steps));
+    }
+  };
+  // 折れ目を越えた先の光(GPU の uFoldT と同じ)
+  const paintRiseLight=(note,quads,alpha,minHalf)=>{
+    if(!rise.light)return;ctx.globalAlpha=alpha;
+    const edge=(p,side)=>{const m=(p.l+p.r)/2;return m+side*Math.max(minHalf,(p.r-p.l)/2);};
+    for(const [t,k] of riseParts(note).folds)for(const points of riseLines(riseCut(note,quads,[[t,t+RHYTHM_SLIDE_RISE_LIGHT_MS]]))){
+      ctx.fillStyle=risePaint(points,p=>p.y,p=>{const w=Math.max(0,1-(p.t-t)/RHYTHM_SLIDE_RISE_LIGHT_MS);return `rgba(255,222,245,${w*Math.sqrt(w)*k*rise.light})`;});
+      riseStrip(points,p=>[edge(p,-1),p.y],p=>[edge(p,1),p.y]);
+    }
+  };
+  const drawSlideRise2d=(geo,quads,opts,note)=>{
+    const g=geo.slideAt,parts=riseParts(note),part=opts.slidePart|0,{alpha}=opts,now=Number(g.travel.chartNowMs),W=rise.wall,B=rise.bevel;
+    const list=part===1?parts.ground:part>1?parts.slope:parts.top;if(!riseWindow(note,list,g))return;
+    if(part===2){
+      if(W)drawRiseFront(note,g,alpha);
+      ctx.globalAlpha=alpha;
+      for(const r of parts.ramps){
+        if(r.to<=now)continue;const up=r.b>r.a,here=now>=r.from?riseFade(note,now,up):1;
+        for(const points of riseLines(riseCut(note,quads,[[r.from,r.to]]))){
+          if(rise.shadow){
+            const a=1-(1-rise.shadow)**.2,dx=p=>rise.shift*parts.side*(p.floor-p.y);
+            ctx.fillStyle=risePaint(points,p=>p.floor,p=>`rgba(3,1,12,${a*riseStep(0,.05,p.h)*(1-riseStep(.55,1,p.h))})`);
+            for(const w of [1,.92,.84,.76,.68]){const at=side=>p=>[(p.l+p.r)/2+side*(p.r-p.l)/2*w+dx(p),p.floor];riseStrip(points,at(-1),at(1));}
+          }
+          if(W&&here>0){ctx.globalAlpha=alpha*here;riseSides(points,W,()=>1,3,up?null:p=>1-riseStep(.25,.85,p.h));ctx.globalAlpha=alpha;}
+        }
+      }
+      ctx.globalAlpha=1;return;
+    }
+    if(part===3)markRiseEdge(note,g);
+    const cut=riseCut(note,quads,list,part!==1);if(!cut.length)return;
+    if(B&&part!==1){
+      ctx.globalAlpha=alpha;
+      const reach=p=>{const lift=p.floor-p.y;return lift>.5?Math.min(B.share,B.max*rhythmProjectionDepth(Math.min(1,p.floor/g.rect.height))/lift)*Math.max(0,Math.min(1,(p.t-now)/60)):0;};
+      for(const points of riseLines(cut)){
+        riseSides(points,B,reach,2);
+        if(B.foot)for(const side of [-1,1]){
+          ctx.strokeStyle=`rgba(255,236,250,${B.foot*(side>0?.64:.8)})`;ctx.lineWidth=1.4;ctx.lineJoin='round';ctx.beginPath();
+          points.forEach((p,i)=>{const lift=(p.floor-p.y)*reach(p)*.9,x=(side<0?p.l:p.r)+side*lift*B.flare;if(i)ctx.lineTo(x,p.y+lift);else ctx.moveTo(x,p.y+lift);});ctx.stroke();
+        }
+      }
+    }
+    drawSkySlideZ(cut,{...opts,riseSpans:parts.raised},note);
+    if(rise.fold&&part!==1)drawRiseFolds(note,g,alpha,part!==3);
   };
   // opts.slidePart(高さのあるスライドだけ) … 1 床に着いている所 / 2 床に敷く物(影・台) / 3 坂 / それ以外は面の上に出た所
   const drawSlideGpu=(note,geo,opts)=>{
@@ -20505,13 +20590,14 @@ const rhythmBuildCanvasRenderer=()=>{
     //   床に敷く物(2)は地上のノーツより先に・床に着いている所(1)は地上のノーツと同じ段で・坂(3)は空中の面を重ねたあとに(膜でくすませない)。
     //   坂のあとに drawSkyEdge が手前のふちだけを重ね直し、坂がふちの下をくぐって見える。面の上に出た所・板・押さえている光は、空中のノーツの段の drawNote が描く
     splitsSlide(note){
-      if(!rise||!gpuBandWanted||!rhythmNoteIsSlide(note)||!rhythmSlideHasSky(note))return false;
+      if(!rise||!rhythmNoteIsSlide(note)||!rhythmSlideHasSky(note))return false;
       const p=riseParts(note);return p.ground.length>0||p.slope.length>0;
     },
     drawSlideLow(note,geo,opts){
-      if(!ctx||!geo||!geo.slideGpu||opts.failed)return;
+      if(!ctx||!geo||!(geo.slideGpu||geo.slideAt)||opts.failed)return;
       const th=(eclipse&&eclipseTheme)||rhythmSkyTheme(),o={alpha:1,depthScale:1,brightness:1,slidePart:1,...opts,skySlideRgb:th.rgb,skySlideCore:th.core,skyHand:rhythmSkyHandOf(note)};
-      touch();groundTop=0;slideCover(note,geo);drawSlideGpu(note,geo,o);if(ctx.coverBand)ctx.coverBand();
+      touch();groundTop=0;if(!geo.slideGpu){drawSlide(geo,o,note);return;}
+      slideCover(note,geo);drawSlideGpu(note,geo,o);if(ctx.coverBand)ctx.coverBand();
     },
     // 坂に掛かる所だけ、空中の面の手前のふち(断面と線)を重ね直す
     drawSkyEdge(){
