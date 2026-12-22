@@ -3367,63 +3367,95 @@ const rhythmModeStandFacePlace = (face, box, natH) => {
     top: `max(calc(min(${F} * ${eyeK.toFixed(4)}, 100cqh - ${F} * ${(1 + R.lowBelow).toFixed(2)}) - ${F} * ${(eyeI / faceI).toFixed(4)}), calc(100cqh - ${F} * ${(1 / faceI).toFixed(4)}))` };
 };
 const RHYTHM_MODE_CQ_OK = typeof window !== 'undefined' && !!window.CSS && typeof window.CSS.supports === 'function' && window.CSS.supports('width', '1cqh');
-// モード選びのソロライブの板の立ち絵。一言が長いと板が縦に伸びて立ち絵も大きくなり、ポーズによっては吹き出しが顔にかかる
-//   (幅の狭い画面。2026-12-22 rhythm-multi-layout-check)。かかるときだけ、足りない分だけ上へ寄せる(頭が切れる分は少し縮める)。
+// モード選びのソロライブの板の立ち絵。置き方は CSS(右下寄せ)のままで、次の2つに当たるときだけ寄せる・少し縮める。
+//   ・題(ソロライブ)と下の説明の字に、絵の見える部分がかかる(2026-12-22 社長「耳をずらして公開」)
+//   ・一言が長いと板が縦に伸びて立ち絵も大きくなり、ポーズによっては吹き出しが顔にかかる(rhythm-multi-layout-check)
 //   足元は今までどおり吹き出しの後ろ(#10280)。顔＝見えている絵の上から40%(検査と同じ決め方)
 const RHYTHM_MODE_HERO_FACE = 0.4;
-const RHYTHM_MODE_HERO_INK = new Map(); // 絵ごとの「見えている部分の上端・下端」(絵の高さを1とした位置)
-const rhythmModeHeroInk = (img) => {
+const RHYTHM_MODE_HERO_SHAPE = new Map(); // 絵ごとの見えている形(行ごとの左端・右端。絵の幅・高さを1とした位置)
+const rhythmModeHeroShape = (img) => {
   const key = img.currentSrc || img.src;
-  if (RHYTHM_MODE_HERO_INK.has(key)) return RHYTHM_MODE_HERO_INK.get(key);
-  let ink = null;
+  if (RHYTHM_MODE_HERO_SHAPE.has(key)) return RHYTHM_MODE_HERO_SHAPE.get(key);
+  let shape = null;
   try {
     const h = 200, w = Math.max(1, Math.round(h * img.naturalWidth / img.naturalHeight));
     const canvas = document.createElement('canvas'); canvas.width = w; canvas.height = h;
     const g = canvas.getContext('2d'); g.drawImage(img, 0, 0, w, h);
     const d = g.getImageData(0, 0, w, h).data;
-    let top = -1, bottom = -1;
-    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (d[(y * w + x) * 4 + 3] > 24) { if (top < 0) top = y; bottom = y + 1; break; }
-    if (top >= 0) ink = [top / h, bottom / h];
+    const rows = []; let top = -1, bottom = -1, right = 0;
+    for (let y = 0; y < h; y++) {
+      let l = -1, r = -1;
+      for (let x = 0; x < w; x++) if (d[(y * w + x) * 4 + 3] > 24) { if (l < 0) l = x; r = x + 1; }
+      rows.push(l < 0 ? null : [l / w, r / w]);
+      if (l < 0) continue;
+      if (top < 0) top = y; bottom = y + 1; right = Math.max(right, r / w);
+    }
+    if (top >= 0) shape = { rows, top: top / h, bottom: bottom / h, right };
   } catch (_) { /* 画素が読めないときは寄せない(今までの置き方のまま) */ }
-  RHYTHM_MODE_HERO_INK.set(key, ink);
-  return ink;
+  RHYTHM_MODE_HERO_SHAPE.set(key, shape);
+  return shape;
 };
 // 板の中の位置(offset をたどるので、画面を回していても向きが変わらない)
 const rhythmModeHeroBox = (el, stage) => {
   let left = 0, top = 0;
   for (let e = el; e && e !== stage; e = e.offsetParent) { left += e.offsetLeft; top += e.offsetTop; }
-  return { left, top, width: el.offsetWidth, height: el.offsetHeight };
+  return { left, top, right: left + el.offsetWidth, bottom: top + el.offsetHeight };
+};
+// 絵を (x, y, w, h) に置いたとき、四角 r の中(maxY より上)に見える部分が入るか
+const rhythmModeHeroHits = (shape, x, y, w, h, r, maxY) => {
+  const step = h / shape.rows.length, end = Math.min(r.bottom, maxY);
+  for (let i = Math.max(0, Math.floor((r.top - y) / step)); i < shape.rows.length && y + i * step < end; i++) {
+    const row = shape.rows[i];
+    if (row && x + row[0] * w < r.right && x + row[1] * w > r.left) return true;
+  }
+  return false;
+};
+// 置き場所を決める。いまの大きさのまま右・上へ寄せるのを先に試し、だめなら少しずつ縮める
+const rhythmModeHeroPlace = (shape, box, stageWidth, texts, say) => {
+  const scale = Math.min((box.right - box.left) / box.width, (box.bottom - box.top) / box.height); // object-fit:contain
+  const w0 = box.width * scale, h0 = box.height * scale, x0 = box.right - w0, y0 = box.bottom - h0; // 右下寄せ
+  const fits = (x, y, w, h) => !texts.some((r) => rhythmModeHeroHits(shape, x, y, w, h, r, Infinity))
+    && !(say && rhythmModeHeroHits(shape, x, y, w, h, say, y + (shape.top + RHYTHM_MODE_HERO_FACE * (shape.bottom - shape.top)) * h));
+  if (fits(x0, y0, w0, h0)) return null; // そのままでよい
+  let last = null;
+  for (let k = 1; k > 0.44; k -= 0.05) {
+    const w = w0 * k, h = h0 * k, bx = box.right - w, by = box.bottom - h;
+    const maxX = Math.max(0, stageWidth - 3 - (bx + shape.right * w)), maxY = Math.max(0, by + shape.top * h - 4);
+    let best = null;
+    for (let dy = 0; dy <= maxY && (!best || dy < best.cost); dy += 3) {
+      for (let dx = 0; dx <= maxX + 2.9; dx += 3) {
+        const x = bx + Math.min(dx, maxX);
+        if (!fits(x, by - dy, w, h)) continue;
+        if (!best || dx + dy < best.cost) best = { x, y: by - dy, w, h, cost: dx + dy };
+        break;
+      }
+    }
+    if (best) return best;
+    last = { x: bx + maxX, y: by - maxY, w, h };
+  }
+  return last; // どうしても当たるときは、いちばん小さく右上へ
 };
 const rhythmModeHeroFit = (img) => {
   const stage = img && img.closest('[data-mode-v2-solo-stage]');
   if (!stage) return;
-  ['top', 'bottom', 'height', 'width', 'max-width', 'mask-image', '-webkit-mask-image'].forEach((k) => img.style.removeProperty(k));
+  ['left', 'top', 'right', 'bottom', 'height', 'width', 'max-width', 'mask-image', '-webkit-mask-image'].forEach((k) => img.style.removeProperty(k));
+  if (!img.complete || !img.naturalHeight) return;
+  const shape = rhythmModeHeroShape(img);
+  if (!shape) return;
+  const area = rhythmModeHeroBox(img, stage);
+  const box = { ...area, width: img.naturalWidth, height: img.naturalHeight };
+  const texts = [...stage.querySelectorAll('[data-mode-v2-hero-copy]>b,[data-mode-v2-hero-copy]>small')]
+    .map((el) => { const r = rhythmModeHeroBox(el, stage); return { left: r.left - 3, top: r.top - 2, right: r.right + 3, bottom: r.bottom + 2 }; });
   const line = stage.querySelector('[data-rhythm-mode-assistant-line]');
-  if (!line || !img.complete || !img.naturalHeight) return;
-  const ink = rhythmModeHeroInk(img);
-  if (!ink) return;
-  const box = rhythmModeHeroBox(img, stage), say = rhythmModeHeroBox(line, stage);
-  const scale = Math.min(box.width / img.naturalWidth, box.height / img.naturalHeight); // object-fit:contain・右下寄せ
-  const w = img.naturalWidth * scale, h = img.naturalHeight * scale;
-  if (say.left + say.width <= box.left + box.width - w) return; // 吹き出しが絵まで届いていない
-  const inkTop = box.top + box.height - h + ink[0] * h, inkH = (ink[1] - ink[0]) * h;
-  const need = inkTop + RHYTHM_MODE_HERO_FACE * inkH - (say.top - 2);
-  if (need <= 0) return;
-  const head = 6; // 頭の上に残す余白
-  const parentTop = box.top - img.offsetTop;
-  img.style.bottom = 'auto';
-  // 寄せると絵の下端(体の切れ目)が板の中に出るので、下の端だけぼかす
-  ['mask-image', '-webkit-mask-image'].forEach((k) => img.style.setProperty(k, 'linear-gradient(to bottom, #000 calc(100% - 28px), transparent)'));
-  if (need <= inkTop - head) {
-    img.style.top = `${box.top - parentTop - need}px`;
-    img.style.height = `${box.height}px`;
-    return;
-  }
-  const k = Math.max(0.6, Math.min(1, (say.top - 2 - head) / (RHYTHM_MODE_HERO_FACE * inkH)));
-  img.style.top = `${head - ink[0] * h * k - parentTop}px`;
-  img.style.height = `${h * k}px`;
-  img.style.width = `${w * k}px`;
-  img.style.maxWidth = 'none';
+  const say = line ? rhythmModeHeroBox(line, stage) : null;
+  const key = JSON.stringify([img.currentSrc || img.src, area, stage.offsetWidth, texts, say]);
+  if (!img.rhythmHeroFit || img.rhythmHeroFit.key !== key) img.rhythmHeroFit = { key, place: rhythmModeHeroPlace(shape, box, stage.offsetWidth, texts, say) };
+  const place = img.rhythmHeroFit.place;
+  if (!place) return;
+  const left = area.left - img.offsetLeft, top = area.top - img.offsetTop; // 親の板の中の位置
+  Object.assign(img.style, { left: `${place.x - left}px`, top: `${place.y - top}px`, right: 'auto', bottom: 'auto', width: `${place.w}px`, height: `${place.h}px`, maxWidth: 'none' });
+  // 上へ寄せると絵の下端(体の切れ目)が板の中に出るので、下の端だけぼかす
+  if (place.y + place.h < area.bottom - 2) ['mask-image', '-webkit-mask-image'].forEach((k) => img.style.setProperty(k, 'linear-gradient(to bottom, #000 calc(100% - 28px), transparent)'));
 };
 function RhythmModeHeroStand({ src }) {
   const ref = React.useRef(null);
@@ -4528,6 +4560,8 @@ const RHYTHM_MODE_SELECT_V2_CSS=`/* モンヒロビート・モード選びだ�
 [data-rhythm-mode-select] [data-mode-v2-solo-stage]:has([data-mode-v2-hero-visitors]) [data-mode-v2-hero-copy]{top:58px}
 [data-rhythm-mode-select] [data-mode-v2-hero-copy] b{font-size:clamp(20px,5.7vw,30px);letter-spacing:.025em}
 [data-rhythm-mode-select] [data-mode-v2-hero-copy] small{color:#e2ebff;margin-top:3px;font-size:11px}
+/* 立ち絵がよける幅を字の幅にする(rhythmModeHeroFit) */
+[data-rhythm-mode-select] [data-mode-v2-hero-copy]>*{width:fit-content;max-width:100%}
 [data-rhythm-mode-select] [data-mode-v2-solo-stage] .mode-hero-target{right:9px;top:9px;bottom:auto}
 /* 助手は今の画面と同じ全身絵(立ち絵)を、ソロライブの絵の右に立たせる(社長 12/19)。足元は下の吹き出しの後ろへ */
 [data-rhythm-mode-select] [data-mode-v2-hero-stand]{

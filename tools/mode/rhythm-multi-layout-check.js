@@ -172,7 +172,7 @@ const overflowing = (page, rootSel) => page.evaluate((sel) => {
         for (const who of ASSISTANTS) for (let i = 0; i < 300; i++) { const l = pickAssistantLine('rhythmModeSelect', null, 10, who.id); if (l) found.add(assistantFullImage(who, l.e || 'happy')); }
         return [...found];
       });
-      const overlaps = [];
+      const overlaps = [], onText = [];
       // 「練習中」の助手の顔は時刻で出たり出なかったりして、板の上の余白が変わる。両方の状態を作って測る
       for (const visitors of [false, true]) {
       await A.evaluate((on) => {
@@ -183,7 +183,7 @@ const overflowing = (page, rootSel) => page.evaluate((sel) => {
       }, visitors);
       await A.waitForTimeout(150);
       for (const pose of poses.length ? poses : [null]) {
-      if (pose) await A.evaluate(async (src) => { const art = document.querySelector('[data-mode-v2-hero-stand]'); if (!art) return; art.src = src; try { await art.decode(); } catch (_) {} await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); }, pose);
+      if (pose) await A.evaluate(async (src) => { const art = document.querySelector('[data-mode-v2-hero-stand]'); if (!art) return; const loaded = new Promise((r) => { art.addEventListener('load', r, { once: true }); setTimeout(r, 1000); }); art.src = src; await loaded; try { await art.decode(); } catch (_) {} await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); }, pose);
       const apartOne = await A.evaluate(() => {
         const art = document.querySelector('[data-mode-v2-hero-stand]');
         const bubble = document.querySelector('[data-rhythm-mode-assistant-line]');
@@ -225,6 +225,27 @@ const overflowing = (page, rootSel) => page.evaluate((sel) => {
         } catch (e) { return `コメントが絵に重なっている(重なり ${Math.round(w)}×${Math.round(h)}px・画素は読めない)`; }
       });
       if (apartOne) overlaps.push(`${String(pose).split('/').pop().split('?')[0]}${visitors ? '(練習中あり)' : ''}: ${apartOne}`);
+      // 題(ソロライブ)と下の説明の字に、立ち絵の見える部分がかからない(2026-12-22 社長「耳をずらして公開」)。字の実際の幅と、板の中の位置で測る
+      const textOne = await A.evaluate(() => {
+        const art = document.querySelector('[data-mode-v2-hero-stand]'), stage = document.querySelector('[data-mode-v2-solo-stage]');
+        const texts = [...document.querySelectorAll('[data-mode-v2-hero-copy]>b,[data-mode-v2-hero-copy]>small')];
+        if (!art || !stage || texts.length !== 2 || !art.naturalWidth) return '(絵か題が無い)';
+        const local = (el) => { let x = 0, y = 0, e = el; while (e && e !== stage) { x += e.offsetLeft; y += e.offsetTop; e = e.offsetParent; } return { left: x, top: y, width: el.offsetWidth, height: el.offsetHeight }; };
+        const boxes = texts.map(local); // 箱の幅が字の幅(CSS の fit-content)。外れると検査は厳しい側へ倒れる
+        const a = local(art), W = art.naturalWidth, H = art.naturalHeight;
+        const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d'); g.drawImage(art, 0, 0);
+        const d = g.getImageData(0, 0, W, H).data, sc = Math.min(a.width / W, a.height / H);
+        const [px0, py0] = getComputedStyle(art).objectPosition.split(' ').map((v) => (v.endsWith('%') ? parseFloat(v) / 100 : 0.5));
+        const ox = a.left + (a.width - W * sc) * px0, oy = a.top + (a.height - H * sc) * py0;
+        const hit = boxes.map(() => 0);
+        for (let y = 0; y < H; y += 2) for (let x = 0; x < W; x += 2) {
+          if (d[(y * W + x) * 4 + 3] <= 24) continue;
+          const px = ox + x * sc, py = oy + y * sc;
+          boxes.forEach((r, i) => { if (px > r.left && px < r.left + r.width && py > r.top && py < r.top + r.height) hit[i]++; });
+        }
+        return hit.some(Boolean) ? `題に ${hit[0]} 点・説明に ${hit[1]} 点` : '';
+      });
+      if (textOne) onText.push(`${String(pose).split('/').pop().split('?')[0]}${visitors ? '(練習中あり)' : ''}: ${textOne}`);
       }
       }
       // 作った状態を元に戻す
@@ -235,6 +256,7 @@ const overflowing = (page, rootSel) => page.evaluate((sel) => {
       });
       const apart = overlaps.length ? `${overlaps.length}/${poses.length * 2}通り — ${overlaps.slice(0, 3).join(' / ')}` : '';
       check(`モード選び ${rotated ? `回転(${w}×${h})` : `${w}×${h}`}: 助手のコメントが立ち絵の顔に重ならない`, apart === '', apart);
+      check(`モード選び ${rotated ? `回転(${w}×${h})` : `${w}×${h}`}: 立ち絵が題と説明の字にかからない`, onText.length === 0, onText.length ? `${onText.length}/${poses.length * 2}通り — ${onText.slice(0, 3).join(' / ')}` : '');
     }
     // 回転は、端末が縦の大きさのうちに戻す(横の大きさで戻すと、戻ったことにならないことがある)
     await A.setViewportSize({ width: 390, height: 844 });
