@@ -62,7 +62,7 @@
       this.anim(t); if (p.draw) p.draw(t - LEAD);
     },
     // ページのアニメーション(CSS・el.animate)を全部止めて、時刻 t の位置へ送る
-    anim(t) { for (const a of document.getAnimations()) { if (!seen.has(a)) { seen.set(a, a.__at == null ? t : a.__at); try { a.pause(); } catch (e) {} } const c = t - seen.get(a); const end = a.effect ? a.effect.getComputedTiming().endTime : Infinity; try { a.currentTime = Number.isFinite(end) ? Math.min(c, end) : c; if (Number.isFinite(end) && c >= end && !a.__fin && a.onfinish) { a.__fin = true; a.onfinish(); } } catch (e) {} } },
+    anim(t) { for (const a of document.getAnimations()) { if (a.__rest) { seen.set(a, (seen.get(a) || 0) + 1000 / 30); continue; } /* 技の間は止めてある動き */ if (!seen.has(a)) { seen.set(a, a.__at == null ? t : a.__at); try { a.pause(); } catch (e) {} } const c = t - seen.get(a); const end = a.effect ? a.effect.getComputedTiming().endTime : Infinity; try { a.currentTime = Number.isFinite(end) ? Math.min(c, end) : c; if (Number.isFinite(end) && c >= end && !a.__fin && a.onfinish) { a.__fin = true; a.onfinish(); } } catch (e) {} } },
     get S() { return S; },
   };
 
