@@ -86,7 +86,7 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   const core = await import(path.join(ROOT, 'supabase', 'functions', 'analysis-gateway', 'core.js'));
   const TOKEN = 'lab-check-token-0123456789';
   let sentReq = null;
-  const fakeClient = { beta: { messages: { stream: (p) => { sentReq = p; return { finalMessage: async () => ({ model: 'claude-opus-5-5', stop_reason: 'end_turn', content: [{ type: 'text', text: '## 全体の様子\n偽物の報告です。' }], usage: { input_tokens: 7000, output_tokens: 3000 } }) }; } } } };
+  const fakeClient = { beta: { messages: { stream: (p) => { sentReq = p; return { finalMessage: async () => ({ model: 'claude-opus-5-6', stop_reason: 'end_turn', content: [{ type: 'text', text: '## 全体の様子\n偽物の報告です。' }], usage: { input_tokens: 7000, output_tokens: 3000 } }) }; } } } };
   const rows = [];
   const db = {
     reserve: async (a) => { rows.push({ ...a, status: 'reserved' }); return { ok: true, id: rows.length, used: 0 }; },
@@ -109,7 +109,7 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   if (env.token === undefined) delete process.env.ANALYSIS_GATEWAY_TOKEN; else process.env.ANALYSIS_GATEWAY_TOKEN = env.token;
   const report = typeof file === 'string' && fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : '';
   check('⑤ 報告書が書ける', report.includes('偽物の報告です。') && report.includes('費用 $0.088'), path.basename(String(file)));
-  check('⑤ 送ったのは表と前置きだけ(モデルは opus-5-5)', sentReq && sentReq.model === 'claude-opus-5-5' && sentReq.messages[0].content[0].text === table && sentReq.system === LAB.SYSTEM);
+  check('⑤ 送ったのは表と前置きだけ(モデルは opus-5-6)', sentReq && sentReq.model === 'claude-opus-5-6' && sentReq.messages[0].content[0].text === table && sentReq.system === LAB.SYSTEM);
   check('⑤ 使った量が記録された', rows.length === 1 && rows[0].kind === 'balance' && rows[0].status === 'done');
   check('⑤ 集計の JSON も並べて置く', fs.existsSync(String(file).replace(/-report\.md$/, '-summary.json')));
   check('⑤ 報告書に合言葉が入らない', !report.includes(TOKEN));
