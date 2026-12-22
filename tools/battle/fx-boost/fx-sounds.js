@@ -51,6 +51,10 @@
     Santa: [[0, 'se-ms-cut-rise', 0.7], [370, 'se-ms-slash-s', 0.8], [480, 'se-bt-blade-1', 0.8], [580, 'se-ms-slash-s', 0.8], [690, 'se-bt-blade-3', 0.9], [800, 'se-ms-slash-s', 0.8], [1050, 'se-ms-slash-l', 1]], // 覚醒サンタ「瞬黒撃」
     Moo: [[0, 'se-ms-cut-rise', 0.7], [480, 'se-ms-slash-l', 1], [690, 'se-bt-blade-3', 1], [1010, 'se-raid-slash', 1]], // ムー「ルインクロス」
   };
-  const T = { EX, BOSS, list: (kind, id) => (T[kind][id] || []).map(([t, f, g]) => [t, `audio/${f}.mp3`, g]) };
+  // ボスの山場(映像の時刻 ms)。戦いの速さが ×2 以上の時は、1本の音(se-boss-◯)のかわりに、山場の一撃だけの短い音(se-boss-◯-s)を「山場 ÷ 映像の速さ」で鳴らす
+  const PEAK = { Kawazumo: 1010, Metalner: 950, Inari: 1010, Koinobori: 1030, Delpiero: 1010, Dokudoku: 1010, Lamia: 950, Nyarlathotep: 1010, Splatter: 910, Jack: 950, Pumpkin: 1030, Santa: 1050, Moo: 1010 };
+  // ボスの音を [本当の時刻ms, ファイル, 大きさ] で返す。rate = FXExCut.rate(戦いの速さ)
+  const boss = (id, rate = 1) => rate > 1 && /^se-boss-/.test(((BOSS[id] || [])[0] || [])[1] || '') ? [[PEAK[id] / rate, `audio/${BOSS[id][0][1]}-s.mp3`, BOSS[id][0][2]]] : T.list('BOSS', id).map(([t, f, g]) => [t / rate, f, g]);
+  const T = { EX, BOSS, PEAK, boss, list: (kind, id) => (T[kind][id] || []).map(([t, f, g]) => [t, `audio/${f}.mp3`, g]) };
   if (typeof module !== 'undefined' && module.exports) module.exports = T; else window.FXSounds = T;
 })();
