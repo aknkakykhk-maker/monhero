@@ -16,6 +16,7 @@ const cpsRareLabel = (c) => (c.tactic ? 'SR' : CARD_RARITY_LABEL[c.rarity]);
 
 // ---- 円盤石の紋: 輪・刻み・八つの山。溝はいつも見え、光は外の輪 → 内の山の順に灯る(線の絵は止めたまま、濃さだけを変える) ----
 const CPS_TICKS = Array.from({ length: 32 }, (_, i) => { const a = (i * 11.25 - 90) * Math.PI / 180, r0 = i % 4 ? 87 : 89, r1 = i % 4 ? 81 : 76; return `M${(100 + Math.cos(a) * r0).toFixed(1)} ${(100 + Math.sin(a) * r0).toFixed(1)}L${(100 + Math.cos(a) * r1).toFixed(1)} ${(100 + Math.sin(a) * r1).toFixed(1)}`; }).join('');
+const CPS_FACE = `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><g fill="none" stroke="#ffd34d" stroke-width="2.6" stroke-linejoin="round"><circle cx="100" cy="100" r="92"/><path d="${CPS_TICKS}"/><circle cx="100" cy="100" r="73"/><path d="M100 30 149.5 149.5 30 100 149.5 50.5 100 170 50.5 50.5 170 100 50.5 149.5Z"/></g></svg>`)}") 50% 50%/100% no-repeat`;
 const CPS_RING = <><circle cx="100" cy="100" r="93"/><path d={CPS_TICKS}/></>;
 const CPS_STAR = <><circle cx="100" cy="100" r="73"/><path d="M100 30 149.5 149.5 30 100 149.5 50.5 100 170 50.5 50.5 170 100 50.5 149.5Z"/><circle cx="100" cy="100" r="35"/></>;
 const CardPackSeal = ({ tone = 'normal', lit = false, ms = 0, quick = false, className = '' }) => {
@@ -37,6 +38,7 @@ const cpsBits = (n, tone, far) => Array.from({ length: n }, (_, i) => {
   return <i key={i} className={i % 3 ? 'b' : 'b r'} style={{ '--c': tone === 'alt' ? [...CPS_PRISM, '#fff'][i % 6] : ['#ffd75e', '#fff0b8', '#e9a82e'][i % 3], '--x': `${(Math.cos(rad) * r * far).toFixed(0)}px`, '--y': `${(Math.sin(rad) * r * far * 1.15).toFixed(0)}px`, '--w': `${(i % 2 ? 1 : -1) * (260 + (i * 71) % 420)}deg`, '--z': `${6 + (i * 7) % 9}px`, '--t': `${(1.1 + ((i * 29) % 60) / 100).toFixed(2)}s`, '--d': `${((i * 13) % 9) / 100}s` }}/>;
 });
 const cpsRain = (n) => Array.from({ length: n }, (_, i) => <i key={i} className={i % 2 ? 'p' : 'p r'} style={{ '--c': [...CPS_PRISM, '#fff'][i % 6], left: `${(i * 61.8) % 100}%`, '--w': `${(i % 2 ? 1 : -1) * (400 + (i * 83) % 500)}deg`, '--sx': `${((i * 37) % 80) - 40}px`, '--z': `${7 + (i * 5) % 7}px`, '--t': `${(1.9 + ((i * 31) % 90) / 100).toFixed(2)}s`, '--d': `${(0.12 + ((i * 47) % 110) / 100).toFixed(2)}s` }}/>);
+const cpsChips = (g) => Array.from({ length: 5 }, (_, i) => { const a = (g * 47 + i * 72) * Math.PI / 180; return <i key={i} style={{ '--p': REWARD_FX_ROCKS[(i + g) % REWARD_FX_ROCKS.length], '--z': `${[34, 22, 46, 28, 38][i]}px`, left: `${50 + Math.cos(a) * 22}%`, top: `${44 + Math.sin(a) * 13}%`, transform: `rotate(${i * 61}deg)` }}/>; });
 const CardPackShatter = () => (
   <span aria-hidden="true" className="cps-shatter">
     {REWARD_FX_WEDGES.map((w, i) => <i key={i} className="wedge" style={{ '--p': w.p, '--x': w.x, '--y': w.y, '--w': w.w, '--t': w.t }}/>)}
@@ -57,7 +59,7 @@ const cpsStripClip = (a, b) => (b - a < 0.2 ? CPS_NONE : `polygon(${a}% 0,${b}% 
 const CPS_SCRAPS = Object.freeze([26, 68]);
 const CPS_FAN = Object.freeze([-2, 2, -1, 1, 0]);
 const CardPackBag = ({ pack, art, ratio = 1.631, width, best, onCutStart, onCut, cutting }) => {
-  const root = useRef(null), loose = useRef(null), held = useRef(null), body = useRef(null), tip = useRef(null), leak = useRef(null), scraps = useRef(null);
+  const root = useRef(null), veil = useRef(null), loose = useRef(null), held = useRef(null), body = useRef(null), tip = useRef(null), leak = useRef(null), scraps = useRef(null);
   const st = useRef({ p: 0, drag: null, raf: 0, busy: false, started: false });
   const img = pack && CARD_PACK_ART_IMGS[pack.id] ? CARD_PACK_ART_IMGS[pack.id].full : null;
   const picture = (alt) => (img ? <img src={img} alt={alt} draggable={false}/> : art);
@@ -69,6 +71,7 @@ const CardPackBag = ({ pack, art, ratio = 1.631, width, best, onCutStart, onCut,
     if (tip.current) { tip.current.style.transform = `translateX(${(p * width).toFixed(1)}px) scale(${(0.8 + p * 0.9).toFixed(2)})`; tip.current.style.opacity = p > 0.01 && p < 0.99 ? 1 : 0; }
     // 切った幅だけ光が漏れ、切るほど高く明るくなる
     if (leak.current) { leak.current.style.transform = `scale(${p.toFixed(3)},${(0.12 + p * p * 0.88).toFixed(3)})`; leak.current.style.opacity = Math.min(1, p * 1.5); }
+    if (veil.current) veil.current.style.opacity = (p * 0.9).toFixed(2);
     if (scraps.current) CPS_SCRAPS.forEach((at, i) => { const el = scraps.current.children[i]; if (x >= at) el.setAttribute('data-on', '1'); else if (p === 0) el.removeAttribute('data-on'); });
   };
   const run = (to, ms, done) => {
@@ -93,7 +96,9 @@ const CardPackBag = ({ pack, art, ratio = 1.631, width, best, onCutStart, onCut,
   return (
     <button type="button" ref={root} data-card-pack-tear data-card-pack-art={pack ? pack.id : 'box'} aria-label="パックを開ける" className={`cps-bag${img ? '' : ' box'}`} data-cut={cutting ? '1' : '0'} data-best={best}
       style={{ width, height: Math.round(width * ratio) }} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onClick={(e) => { if (e.detail === 0) finish(); }}>
+      <i ref={veil} className="cps-veil"/>
       <span className="cps-bag-3d">
+        <i className="cps-omen"/>
         {cutting && <span className="cps-column"/>}
         <span ref={leak} className="cps-leak"/>
         {cutting && <span className="cps-fan">{CPS_FAN.map((k) => <img key={k} src={CARD_BACK_IMG()} alt="" draggable={false} style={{ '--k': k }}/>)}</span>}
@@ -105,6 +110,7 @@ const CardPackBag = ({ pack, art, ratio = 1.631, width, best, onCutStart, onCut,
         {!cutting && <i className="cps-guide"/>}
       </span>
       {cutting && <i className="cps-ring small" data-tone={best}/>}
+      {cutting && <i className="cps-burst" data-tone={best}/>}
     </button>
   );
 };
@@ -113,6 +119,7 @@ const CardPackBag = ({ pack, art, ratio = 1.631, width, best, onCutStart, onCut,
 const CardPackFront = ({ db, c, big = false }) => {
   if (c.tactic) return <CardTacticFront card={cardTacticOf(c.no) || { id: c.no, name: '', desc: '', r: 'N', cat: 'cond' }} big={big}/>;
   const f = cpsCardInfo(db, c.no);
+  if (big) return <img src={CARD_IMG(f.img, 'l')} alt={f.name} draggable={false}/>;
   return <CardShine kind={cardShineOf(db, c.no)} className="h-full w-full rounded-[5px]"><img src={CARD_IMG(f.img)} alt={f.name} draggable={false}/></CardShine>;
 };
 const CardPackFace = ({ db, c, on, back, big = false }) => (
@@ -131,9 +138,38 @@ const CardPackFace = ({ db, c, on, back, big = false }) => (
 const CardPackTag = ({ c }) => (c.tactic ? <i className={`cps-tag ${c.dup ? 'point' : 'new'}`}>{c.dup ? 'かけら+1' : 'NEW'}</i> : c.point > 0 ? <i className="cps-tag point">+{c.point}</i> : c.fresh === undefined || c.fresh ? <i className="cps-tag new">NEW</i> : null);
 
 const CPS_FLY = 340, CPS_LEAVE = 340;
-// 見せ場の長さ(ミリ秒)。charge … めくる前 / hold … めくったあと
-const CPS_CHARGE = Object.freeze({ kira: 1080, alt: 2050 });
-const CPS_HOLD = Object.freeze({ kira: 1500, alt: 2600 });
+// ---- 見せ場の案(見本の間だけの切り替え。決まったら1つにする) 1 = 石が砕ける / 2 = カードから本人が飛び出す ----
+const CPS_PLAN_KEY = 'mh_card_pack_plan_proto';
+const cpsPlan = () => { try { return localStorage.getItem(CPS_PLAN_KEY) === '2' ? 2 : 1; } catch (e) { return 1; } };
+// 見せ場の長さ(ミリ秒)。charge … めくる前 / show … めくれてから、カードがぴたりと止まるまで / hold … 止めて見せる
+const CPS_TIME = Object.freeze({
+  1: Object.freeze({ kira: Object.freeze({ charge: 1250, show: 900, hold: 1000 }), alt: Object.freeze({ charge: 2300, show: 1250, hold: 1700 }) }),
+  2: Object.freeze({ kira: Object.freeze({ charge: 800, show: 1500, hold: 900 }), alt: Object.freeze({ charge: 1500, show: 2500, hold: 1500 }) }),
+});
+// 鳴らす時刻の表 [ミリ秒, 音の名前(Audio_.fgSe), 段]。charge は飛び始めから、open はめくれた瞬間から。音を替えるときはここだけ直す
+const CPS_SOUND = Object.freeze({
+  cutStart: [[0, 'packCut']],
+  cutDone: [[0, 'packSlide'], [0, 'guard'], [330, 'card']],
+  cutDoneRare: [[180, 'packCharge', 2]],
+  1: { kira: { charge: [[0, 'card'], [340, 'packCharge', 0], [700, 'packCharge', 1], [1010, 'guard']], open: [[0, 'crit'], [120, 'levelUp'], [620, 'guard']] },
+    alt: { charge: [[0, 'card'], [560, 'special'], [760, 'guard'], [1000, 'packCharge', 0], [1330, 'guard'], [1560, 'packCharge', 1], [1900, 'guard'], [2050, 'packCharge', 2]], open: [[0, 'crit'], [60, 'fusion'], [820, 'guard'], [900, 'rankFanfareGrand']] } },
+  2: { kira: { charge: [[0, 'card'], [340, 'packCharge', 0], [620, 'packCharge', 1]], open: [[0, 'crit'], [320, 'levelUp'], [1200, 'card']] },
+    alt: { charge: [[0, 'card'], [480, 'packCharge', 0], [840, 'packCharge', 1], [1200, 'packCharge', 2]], open: [[0, 'crit'], [420, 'special'], [700, 'fusion'], [2150, 'guard'], [2250, 'rankFanfareGrand']] } },
+});
+// 画面がゆれる時刻 [ミリ秒, 強さ]
+const CPS_SHAKE = Object.freeze({
+  1: { kira: { charge: [[1010, 1]], open: [[0, 2], [620, 2]] }, alt: { charge: [[760, 1], [1330, 2], [1900, 3]], open: [[0, 3], [820, 3]] } },
+  2: { kira: { charge: [], open: [[320, 2]] }, alt: { charge: [[480, 1], [840, 1], [1200, 2]], open: [[420, 3], [2150, 3]] } },
+});
+// 金属の厚い題字。同じ字を3枚重ねる: 厚み(濃い色の縁と影) → 金属の縁 → 面。最後に照りが1回走る
+const CardPackTitle = ({ word, tone, name }) => (
+  <span className="cps-title" data-tone={tone} data-card-pack-label={tone} style={{ '--n': [...word].length }}>
+    <b data-w={word}><span>{word}</span></b>
+    <small>{name}</small>
+  </span>
+);
+// 案2: 飛び出す本人(対戦で使っている切り抜きの立ち絵)。絵が無いカードは null
+const cpsMonOf = (db, c) => { if (!c || c.tactic) return null; const m = cardMonsterOf(db, c.no); const src = m ? cardMonArt(m) : null; return src ? { src, type: m.type || 'ground', name: m.name } : null; };
 const CardPackOpenStone = ({ db, result, onDone }) => {
   const kit = result.kitId ? (db.starters || {})[result.kitId] || null : null;
   const tactic = !!result.tactic;
@@ -147,8 +183,9 @@ const CardPackOpenStone = ({ db, result, onDone }) => {
   const [auto, setAuto] = useState(false);
   const [detail, setDetail] = useState(null);
   const [fx] = useState(cardPackFxOn);
+  const [plan] = useState(cpsPlan);
   const reduce = cpsReduce();
-  const timers = useRef([]), rootRef = useRef(null), gridRef = useRef(null), spotRef = useRef(null), listRef = useRef(null);
+  const timers = useRef([]), rootRef = useRef(null), gridRef = useRef(null), spotRef = useRef(null), spotBox = useRef(null), listRef = useRef(null);
   const flippedRef = useRef([]), autoRef = useRef(false), spotOn = useRef(false);
   const later = (fn, ms) => { timers.current.push(setTimeout(fn, ms)); };
   const stopTimers = () => { timers.current.forEach(clearTimeout); timers.current = []; };
@@ -169,7 +206,7 @@ const CardPackOpenStone = ({ db, result, onDone }) => {
   const bagW = box.h ? Math.floor(Math.min(box.w * 0.64, 262, (box.h - 84) / ratio)) : 220;
 
   const toTable = () => { setPhase('table'); cpsSe('card'); };
-  const onCut = () => { setPhase('cut'); cpsSe('packSlide'); if (fx) { cpsSe('guard'); cardPackBuzz(best === 'normal' ? 20 : [30, 40, 30]); if (best !== 'normal') later(() => cpsSe('packCharge', best === 'alt' ? 2 : 1), 180); } later(() => cpsSe('card'), 330); later(toTable, reduce ? 120 : fx ? 1120 : 620); };
+  const onCut = () => { setPhase('cut'); playAt(CPS_SOUND.cutDone); if (full) { cardPackQuake(listRef.current, best === 'alt' ? 3 : best === 'kira' ? 2 : 1); cardPackBuzz(best === 'normal' ? 20 : [30, 40, 30]); if (best !== 'normal') playAt(CPS_SOUND.cutDoneRare); } later(toTable, reduce ? 120 : fx ? 1120 : 620); };
   // 扇から1枚ずつ配る
   React.useLayoutEffect(() => {
     if (phase !== 'table' || reduce || !gridRef.current) return;
@@ -179,23 +216,25 @@ const CardPackOpenStone = ({ db, result, onDone }) => {
       el.animate([{ transform: `translate(${dx + r * 2.2}px,${dy}px) rotate(${r}deg) scale(1.2)` }, { transform: `translate(${dx * 0.08}px,${dy * 0.08 - 12}px) rotate(${r * -0.12}deg) scale(1.08)`, offset: 0.72 }, { transform: 'none' }], { duration: 400, delay: i * 46, easing: 'cubic-bezier(.2,.75,.3,1)', fill: 'backwards' }); });
   }, [phase, pi]);
   const markFlipped = (i) => { if (!flippedRef.current.includes(i)) flippedRef.current = [...flippedRef.current, i]; setFlipped(flippedRef.current); };
-  const chargeMs = (c) => (!fx || reduce ? 160 : CPS_CHARGE[c.rarity]);
-  const holdMs = (c) => (fx ? CPS_HOLD[c.rarity] : c.rarity === 'alt' ? 1300 : 1000);
+  const full = fx && !reduce;
+  const chargeMs = (c) => (full ? CPS_TIME[plan][c.rarity].charge : 160);
+  const openMs = (c) => (full ? CPS_TIME[plan][c.rarity].show + CPS_TIME[plan][c.rarity].hold : c.rarity === 'alt' ? 1820 : 1520);
+  const playAt = (list) => (list || []).forEach(([ms, name, k]) => { if (ms) later(() => cpsSe(name, k), ms); else cpsSe(name, k); });
+  const shakeAt = (list) => { if (full) (list || []).forEach(([ms, lv]) => later(() => { cardPackQuake(spotBox.current, lv); cardPackBuzz(18 * lv); }, ms)); };
   const closeSpot = (i) => {
     setSpot((s) => (s && s.i === i && s.stage !== 'leave' ? { ...s, stage: 'leave' } : s));
     later(() => { markFlipped(i); setSpot(null); spotOn.current = false; if (autoRef.current) later(autoStep, 90); }, reduce ? 60 : CPS_LEAVE);
   };
   // めくれる瞬間。溜めの途中で押したときも、ここへ飛ぶ(途中の予約は先に全部止める)
   const burstRare = (i) => {
-    const c = cards[i]; setSpot({ i, stage: 'open' }); cpsSe('crit');
-    if (c.rarity === 'alt') { cpsSe('fusion'); if (fx) cpsSe('rankFanfareGrand'); } else cpsSe('levelUp');
-    if (fx) cardPackBuzz(c.rarity === 'alt' ? [60, 40, 120] : [50, 30, 50]);
-    later(() => closeSpot(i), 520 + holdMs(c));
+    const c = cards[i]; setSpot({ i, stage: 'open' });
+    playAt(full ? CPS_SOUND[plan][c.rarity].open : [[0, 'crit'], [0, 'levelUp']]); shakeAt(CPS_SHAKE[plan][c.rarity].open);
+    later(() => closeSpot(i), openMs(c));
   };
   const openRare = (i) => {
-    const c = cards[i]; spotOn.current = true; setSpot({ i, stage: 'charge' }); cpsSe('card');
-    if (fx && !reduce) (c.rarity === 'alt' ? [[760, 'special'], [900, 'packCharge', 0], [1250, 'packCharge', 1], [1560, 'packCharge', 2], [1700, 'guard']] : [[320, 'packCharge', 0], [620, 'packCharge', 1], [880, 'packCharge', 2]]).forEach(([ms, name, k]) => later(() => { cpsSe(name, k); cardPackBuzz(12 + (k || 0) * 12); }, ms));
-    later(() => burstRare(i), (reduce ? 60 : CPS_FLY) + chargeMs(c));
+    const c = cards[i]; spotOn.current = true; setSpot({ i, stage: 'charge' });
+    playAt(full ? CPS_SOUND[plan][c.rarity].charge : [[0, 'card']]); shakeAt(CPS_SHAKE[plan][c.rarity].charge);
+    later(() => burstRare(i), full ? chargeMs(c) : (reduce ? 60 : CPS_FLY) + 160);
   };
   const tapSpot = () => { if (!spot) return; if (spot.stage === 'open') { stopTimers(); closeSpot(spot.i); } else if (spot.stage === 'charge') { stopTimers(); burstRare(spot.i); } };
   const flip = (i) => {
@@ -234,7 +273,7 @@ const CardPackOpenStone = ({ db, result, onDone }) => {
         {box.h > 0 && (phase === 'bag' || phase === 'cut') && (
           <div key={pi} className="cps-altar" style={{ '--bh': `${Math.round(bagW * ratio)}px` }} data-best={phase === 'cut' ? showBest : 'normal'}>
             <CardPackSeal tone={phase === 'cut' ? showBest : 'normal'} lit={phase === 'cut'} ms={500} quick/>
-            <CardPackBag pack={pack} art={box3} ratio={ratio} width={bagW} best={showBest} cutting={phase === 'cut'} onCutStart={() => cpsSe('packCut')} onCut={onCut}/>
+            <CardPackBag pack={pack} art={box3} ratio={ratio} width={bagW} best={showBest} cutting={phase === 'cut'} onCutStart={() => playAt(CPS_SOUND.cutStart)} onCut={onCut}/>
           </div>
         )}
         {phase === 'table' && (
@@ -258,24 +297,30 @@ const CardPackOpenStone = ({ db, result, onDone }) => {
         )}
         {phase === 'result' && <CardPackResult db={db} result={result} kit={kit} press={press} onDetail={setDetail} box={box}/>}
       </div>
-      {spot && spotC && (
-        <button type="button" data-card-pack-spot={spotC.rarity} data-stage={spot.stage} data-lite={fx ? undefined : '1'} aria-label={open ? '並びへ戻す' : 'すぐめくる'} className="cps-spot" onClick={tapSpot} style={{ '--ch': `${CPS_FLY + chargeMs(spotC)}ms` }}>
-          {open && <i className="cps-rays" data-tone={spotC.rarity}/>}
-          {open && fx && isAlt && <i className="cps-pillar"/>}
-          {open && fx && <i className="cps-wash" data-tone={spotC.rarity}/>}
-          <span className="cps-spot-in">
-            {!open && isAlt && fx && <span aria-hidden="true" className="cps-beams">{[0, 1, 2].map((g) => <span key={g} style={{ '--d': `${780 + g * 300}ms` }}>{Array.from({ length: 4 }, (_, k) => { const i = k * 3 + g; return <i key={k} style={{ '--a': `${i * 30 + (i % 2) * 9}deg`, '--c': CPS_PRISM[i % 5] }}/>; })}</span>)}</span>}
-            {open && isAlt && fx ? <CardPackShatter/> : <span className="cps-spin"><CardPackSeal tone={spotC.rarity} lit ms={chargeMs(spotC)}/>
-              {!open && isAlt && fx && <svg aria-hidden="true" className="cps-crack" viewBox="0 0 100 100">{[0, 1, 2].map((g) => <path key={g} d={REWARD_FX_CRACKS[g] + REWARD_FX_CRACKS[g + 3]} style={{ '--d': `${1660 + g * 170}ms` }}/>)}</svg>}</span>}
-            {open && <i className="cps-ring" data-tone={spotC.rarity}/>}
-            {open && fx && <i className="cps-ring two" data-tone={spotC.rarity}/>}
-            <span ref={spotRef} className="cps-spot-card" data-tone={spotC.rarity}><span className="cps-leap"><CardPackFace db={db} c={spotC} on={open} back={spotC.rarity} big/></span></span>
-            {open && fx && <span aria-hidden="true" data-card-pack-bits={spotC.rarity} className="cps-bits">{cpsBits(isAlt ? 34 : 26, spotC.rarity, isAlt ? 330 : 270)}</span>}
-          </span>
-          {open && <span className="cps-label" data-card-pack-label={spotC.rarity} data-tone={spotC.rarity}><b>{cpsRareLabel(spotC)}</b><small>{cpsNameOf(db, spotC)}</small></span>}
-          {open && fx && isAlt && <span aria-hidden="true" className="cps-rain">{cpsRain(44)}</span>}
-        </button>
-      )}
+      {spot && spotC && (() => {
+        const tone = spotC.rarity, mon = plan === 2 ? cpsMonOf(db, spotC) : null, label = cpsRareLabel(spotC);
+        return (
+          <button type="button" ref={spotBox} data-card-pack-spot={tone} data-stage={spot.stage} data-plan={full ? plan : 0} data-mon={mon ? '1' : undefined} aria-label={open ? '並びへ戻す' : 'すぐめくる'} className="cps-spot" onClick={tapSpot} style={{ '--ch': `${full ? chargeMs(spotC) : CPS_FLY + 160}ms`, '--show': `${full ? CPS_TIME[plan][tone].show : 0}ms` }}>
+            {open && <i className="cps-rays" data-tone={tone}/>}
+            {open && full && mon && <span aria-hidden="true" className="cps-scene" data-type={mon.type} data-tone={tone}><i/><i/></span>}
+            {full && open && <i className="cps-wash" data-tone={tone}/>}
+            {full && plan === 1 && !open && <span aria-hidden="true" className="cps-loom"><span className="cps-spin"><CardPackSeal tone={tone} lit ms={chargeMs(spotC)}/></span>
+              <svg className="cps-crack" viewBox="0 0 100 100">{(isAlt ? [0, 1, 2] : [0]).map((g) => <g key={g} data-g={g}>{[0, 1].map((k) => <path key={k} d={REWARD_FX_CRACKS[g] + REWARD_FX_CRACKS[g + 3] + (isAlt ? '' : REWARD_FX_CRACKS[1] + REWARD_FX_CRACKS[5])}/>)}</g>)}</svg></span>}
+            {full && plan === 1 && !open && (isAlt ? [0, 1, 2] : [0]).map((g) => <span key={g} aria-hidden="true" className="cps-chips" data-g={g}>{cpsChips(g)}</span>)}
+            {full && plan === 1 && open && <CardPackShatter/>}
+            <span className="cps-spot-in">
+              {(!full || plan === 2) && <span className="cps-spin"><CardPackSeal tone={tone} lit ms={chargeMs(spotC)}/></span>}
+              {open && full && <><i className="cps-floor" data-tone={tone}/><i className="cps-floor two" data-tone={tone}/></>}
+              <span ref={spotRef} className="cps-spot-card" data-tone={tone}><span className="cps-leap"><CardPackFace db={db} c={spotC} on={open} back={tone} big/></span></span>
+            </span>
+            {open && full && mon && <span aria-hidden="true" className="cps-hero-mon"><ShrunkArt src={mon.src} maxHeight={760} alt=""/></span>}
+            {open && full && mon && isAlt && <span className="cps-monname">{mon.name}</span>}
+            {open && full && <span aria-hidden="true" data-card-pack-bits={tone} className="cps-bits">{cpsBits(isAlt ? 30 : 22, tone, isAlt ? 400 : 280)}</span>}
+            {open && full && isAlt && <span aria-hidden="true" className="cps-rain">{cpsRain(36)}</span>}
+            {open && <CardPackTitle word={label} tone={tone} name={cpsNameOf(db, spotC)}/>}
+          </button>
+        );
+      })()}
       <div className={SCREEN_FOOTER_CLASS}>
         {phase === 'result' ? <PlateButton wide data-card-pack-done data-card-tactic-open-done={tactic ? '' : undefined} onClick={() => { cpsSe('tap'); onDone(); }}>{result.doneLabel || (result.demo ? 'トップへ戻る' : 'マーケットへ戻る')}</PlateButton>
           : <div className="cps-foot">
@@ -463,7 +508,8 @@ html[data-mh-refresh] .mh-screen-shell.cps.cps>.mh-screen-head.mh-screen-head{ba
 .cps button{-webkit-tap-highlight-color:transparent}
 .cps-foot{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px;align-items:center}.cps-foot>.mhg-plate:only-child{justify-self:center;width:60%}
 /* 紋 */
-.cps-seal,.cps-shatter .wedge{background:radial-gradient(circle,#0000 58%,#0006 70%),linear-gradient(150deg,#ffffff26,#0000 45%,#0007),var(--rf-st,none) 60px 40px/300px,#3b5672}
+.cps-shatter .wedge{background:${CPS_FACE},radial-gradient(circle,#ffe9a0,#0000 46%),linear-gradient(150deg,#ffffff26,#0000 45%,#0007),var(--rf-st,none) 60px 40px/300px,#3b5672}
+.cps-seal{background:radial-gradient(circle,#0000 58%,#0006 70%),linear-gradient(150deg,#ffffff26,#0000 45%,#0007),var(--rf-st,none) 60px 40px/300px,#3b5672}
 .cps-seal{position:absolute;left:50%;top:50%;width:var(--seal,340px);height:var(--seal,340px);margin:calc(var(--seal,340px)/-2) 0 0 calc(var(--seal,340px)/-2);border-radius:50%;pointer-events:none;box-shadow:0 0 0 3px #d9a840,0 0 0 4.5px #0a0f16,0 0 0 9px #57708a,0 0 0 10.5px #0a0f16,0 14px 22px 6px #0009}
 .cps-seal svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;fill:none;stroke-width:2.2;stroke-linejoin:round}
 .cps-seal .lo{stroke:#050a12;stroke-opacity:.72}.cps-seal .hi{stroke:#fff;stroke-opacity:.24}
@@ -494,7 +540,16 @@ html[data-mh-refresh] .mh-screen-shell.cps.cps>.mh-screen-head.mh-screen-head{ba
 @keyframes cpsStrip{35%{transform:translate(26%,-16%) rotate(38deg)}100%{transform:translate(74%,34%) rotate(170deg);opacity:0}}
 .cps-tip{position:absolute;left:0;top:${CPS_CUT_Y}%;width:14px;height:14px;margin:-7px;border-radius:50%;opacity:0;background:radial-gradient(#fff 22%,#ffe08a 45%,#fff0 72%);z-index:3}
 /* 切れ目の光: 切った幅だけ、切るほど高く */
-.cps-leak{position:absolute;left:-10%;bottom:${100 - CPS_CUT_Y - 1}%;width:120%;height:58%;transform-origin:8% 100%;transform:scale(0);opacity:0;pointer-events:none;background:repeating-conic-gradient(from -80deg at 50% 100%,#fffbe6e6 0 5deg,#ffe08a4d 5deg 13deg),#ffd76a80;-webkit-mask:radial-gradient(50% 100% at 50% 100%,#000 8%,#000c 34%,#0000 96%);mask:radial-gradient(50% 100% at 50% 100%,#000 8%,#000c 34%,#0000 96%)}
+.cps-leak{position:absolute;left:-26%;bottom:${100 - CPS_CUT_Y - 1}%;width:152%;height:96%;transform-origin:17% 100%;transform:scale(0);opacity:0;pointer-events:none;background:repeating-conic-gradient(from -84deg at 50% 100%,#fff 0 4deg,#ffd34da6 4deg 7deg,#ffb52e40 7deg 14deg),#ffc83d8c;-webkit-mask:radial-gradient(50% 100% at 50% 100%,#000 22%,#000c 48%,#0000 98%);mask:radial-gradient(50% 100% at 50% 100%,#000 22%,#000c 48%,#0000 98%)}
+.cps-veil{position:absolute;left:-60vw;right:-60vw;top:-70vh;bottom:-70vh;opacity:0;background:radial-gradient(60vmin 60vmin at 50% 40%,#02040a66,#02040ae6);pointer-events:none}
+.cps-bag[data-cut="1"] .cps-veil{transition:opacity .5s .25s;opacity:0!important}
+/* 良いカードがある袋は、持っている間だけ、ふちが金に光ってふるえる(キラとレアキラは同じ色。どちらかは切るまで分からない) */
+.cps-omen{position:absolute;inset:-9%;border-radius:28px;opacity:0;pointer-events:none;background:radial-gradient(closest-side,#ffd34d 52%,#ffb72e8c 72%,#ffb72e00)}
+.cps-bag[data-held]:not([data-best="normal"]) .cps-omen{animation:cpsOn .35s ease-out forwards}
+.cps-bag[data-held]:not([data-best="normal"]) .cps-bag-body{animation:cpsTremble .16s linear infinite}
+@keyframes cpsTremble{25%{transform:translate(1.4px,-1px) rotate(.35deg)}75%{transform:translate(-1.4px,1px) rotate(-.35deg)}}
+.cps-burst{position:absolute;left:50%;top:${CPS_CUT_Y}%;width:70vmax;height:70vmax;margin:-35vmax;border-radius:50%;pointer-events:none;background:radial-gradient(closest-side,#fffbe6,#ffe08acc 26%,#ffb52e80 56%,#ffb52e00);animation:cpsWash .8s ease-out both}
+.cps-burst[data-tone="alt"]{background:radial-gradient(closest-side,#fff,#ffb3e6cc 26%,#8fcbff99 52%,#cf96ff4d 74%,#cf96ff00)}
 .cps-bag[data-cut="1"] .cps-leak{transition:opacity .3s .1s;opacity:0!important}
 .cps-column{position:absolute;left:-14%;right:-14%;bottom:${100 - CPS_CUT_Y - 4}%;height:92vh;transform-origin:50% 100%;pointer-events:none;clip-path:polygon(17% 100%,83% 100%,100% 78%,100% 0,0 0,0 78%);background:linear-gradient(0deg,#fffdf0,#ffe9b8b3 26%,#ffd76a00 88%);-webkit-mask:linear-gradient(90deg,#0000,#000 34%,#000 66%,#0000);mask:linear-gradient(90deg,#0000,#000 34%,#000 66%,#0000);animation:cpsColumn 1.05s cubic-bezier(.15,.7,.3,1) both}
 .cps-bag[data-best="kira"] .cps-column{background:linear-gradient(0deg,#fff6d2,#ffc83de6 28%,#ffb72e00 92%)}
@@ -548,72 +603,116 @@ html[data-mh-refresh] .mh-screen-shell.cps.cps>.mh-screen-head.mh-screen-head{ba
 .cps-pop{position:absolute;left:50%;top:50%;width:170%;aspect-ratio:1;margin:-85%;border-radius:50%;pointer-events:none;background:radial-gradient(closest-side,#fff8e0cc 30%,#ffe9a866 58%,#ffe9a800);animation:cpsPop1 .6s ease-out .12s both}
 @keyframes cpsPop1{0%{transform:scale(.3);opacity:0}35%{opacity:1}100%{transform:scale(1.05);opacity:0}}
 /* 真ん中の見せ場 */
-.cps-spot{position:fixed;inset:0;z-index:72;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;padding:0;border:0;overflow:hidden;background:#050a12e6;animation:cpsIn .24s ease-out;--w:min(58vw,244px,calc((var(--mh-vh) - 230px)*5/7));--seal:calc(var(--w)*1.62)}
-.cps-spot[data-card-pack-spot="alt"]{--w:min(64vw,270px,calc((var(--mh-vh) - 236px)*5/7));background:#02040af7}
-.cps-spot[data-stage="leave"]{background:#050a1200;transition:background .3s}.cps-spot[data-stage="leave"]>:not(.cps-spot-in),.cps-spot[data-stage="leave"] .cps-spot-in>:not(.cps-spot-card){opacity:0!important;animation:none;transition:opacity .2s}
+.cps-spot{position:fixed;inset:0;z-index:72;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;padding:0 0 calc(var(--th)*1.02);border:0;overflow:hidden;background:#050a12e6;animation:cpsIn .24s ease-out;--th:min(43vw,230px,30vh);--w:min(62vw,262px,calc((var(--mh-vh) - var(--th) - 60px)*5/7));--seal:calc(var(--w)*1.62)}
+.cps-spot[data-card-pack-spot="alt"]{--th:min(33vw,200px,30vh);--w:min(72vw,310px,calc((var(--mh-vh) - var(--th) - 60px)*5/7));background:#02040afa}
+.cps-spot[data-stage="leave"]{background:#050a1200;transition:background .3s}.cps-spot[data-stage="leave"]>:not(.cps-spot-in),.cps-spot[data-stage="leave"] .cps-spot-in>:not(.cps-spot-card){opacity:0!important;animation:none;transition:opacity .18s}
 @keyframes cpsIn{from{background:#050a1200}}
-.cps-spot-in{position:relative;display:block;width:var(--w);aspect-ratio:5/7}
-.cps-spot i,.cps-spot-in>span{pointer-events:none}
-/* 石の紋: 回り始め、速くなり、ぴたりと止まる */
+.cps-spot i,.cps-spot>span,.cps-spot-in>span{pointer-events:none}
+.cps-spot-in{position:relative;z-index:2;display:block;flex:none;width:var(--w);aspect-ratio:5/7}
 .cps-spin{position:absolute;inset:0;animation:cpsSealIn .34s ease-out both}
-.cps-spot[data-stage="charge"] .cps-spin>.cps-seal{animation:cpsSpin calc(var(--ch) - 300ms) cubic-bezier(.6,.02,.85,.55) .12s forwards}
-.cps-spot[data-card-pack-spot="alt"][data-stage="charge"] .cps-spin{animation:cpsQuiet 1.1s ease-in both}
-.cps-spot[data-card-pack-spot="alt"][data-stage="charge"] .cps-spin>.cps-seal{animation-duration:calc(var(--ch) - 1040ms);animation-delay:.76s}
-@keyframes cpsSealIn{from{opacity:0;transform:scale(.8)}}@keyframes cpsQuiet{0%{opacity:0;transform:scale(.8)}26%{opacity:.35;transform:none}64%{opacity:.35}100%{opacity:1}}
-@keyframes cpsSpin{to{transform:rotate(900deg)}}
-.cps-spot-card{position:absolute;inset:0;display:block;perspective:1000px;--cw:200px}
-.cps-spot-card .cps-side{box-shadow:0 10px 16px #000c}.cps-spot-card .cps-flip{transition-duration:.5s}
-.cps-leap{position:absolute;inset:0;display:block}
-.cps-spot[data-stage="charge"] .cps-leap{animation:cpsSwell var(--ch) linear both}
-@keyframes cpsSwell{0%,20%{transform:none}72%{transform:translateY(-6px) scale(1.04)}88%{transform:translateY(2px) scale(.95)}100%{transform:translateY(2px) scale(.94)}}
-.cps-spot:not([data-lite])[data-stage="open"] .cps-leap{animation:cpsLeap .74s linear both}
-@keyframes cpsLeap{0%{transform:scale(.94);animation-timing-function:cubic-bezier(.1,.75,.3,1)}40%{transform:translateY(-10px) scale(1.3);animation-timing-function:cubic-bezier(.5,0,.5,1)}78%{transform:translateY(2px) scale(.98)}100%{transform:none}}
-.cps-spot:not([data-lite])[data-card-pack-spot="alt"][data-stage="open"] .cps-leap{animation:cpsLeapAlt .95s linear both}
-@keyframes cpsLeapAlt{0%{transform:scale(.94);animation-timing-function:cubic-bezier(.1,.75,.3,1)}38%{transform:translateY(-16px) scale(1.5);animation-timing-function:cubic-bezier(.5,0,.4,1)}80%{transform:translateY(3px) scale(.98)}100%{transform:none}}
-.cps-spot[data-stage="open"] .front>.cps-gl::after{animation-duration:1s}
-.cps-spot-card[data-tone="alt"] .front>.cps-gl::after{width:200%;left:-50%;background:linear-gradient(112deg,#fff0 18%,#ff8a8a99 32%,#ffd75e99 41%,#7dec9b99 50%,#74bdff99 59%,#cf96ff99 68%,#fff0 82%)}
-.cps-spot[data-stage="open"] .cps-spot-card[data-tone="alt"] .front>.cps-gl::after{animation:cpsGlint 2.2s ease-in-out .5s both}
-/* 光: 金は1回だけ画面いっぱいに広がる。虹は筋と柱が残る */
-.cps-wash{position:absolute;left:50%;top:44%;width:80vmax;height:80vmax;margin:-40vmax;border-radius:50%;background:radial-gradient(closest-side,#fff3c4,#ffd257e6 34%,#f0a52a99 66%,#e08c1a00);animation:cpsWash .95s ease-out both}
-.cps-wash{animation-duration:1.15s}
-.cps-wash[data-tone="alt"]{background:radial-gradient(closest-side,#fff 0,#ffe3f6e6 22%,#ff9fdfb3 42%,#8fcbffa6 62%,#cf96ff66 80%,#cf96ff00)}
-@keyframes cpsWash{0%{transform:scale(.12);opacity:0}12%{opacity:.9}38%{opacity:.85}100%{transform:scale(2);opacity:0}}
-.cps-rays{position:absolute;left:50%;top:44%;width:150vmax;height:150vmax;margin:-75vmax;border-radius:50%;background:repeating-conic-gradient(#ffd34db3 0 6deg,#ffd34d00 6deg 18deg),#7a4f0a99;-webkit-mask:radial-gradient(closest-side,#000 40%,#0000 98%);mask:radial-gradient(closest-side,#000 40%,#0000 98%);animation:cpsRays 2.1s cubic-bezier(.1,.7,.3,1) both}
-.cps-rays[data-tone="kira"]{opacity:.75}
-.cps-rays[data-tone="alt"]{background:repeating-conic-gradient(#ff7d7dd9 0 5deg,#0000 5deg 12deg,#ffd75ed9 12deg 17deg,#0000 17deg 24deg,#6fe791d9 24deg 29deg,#0000 29deg 36deg,#62b2ffd9 36deg 41deg,#0000 41deg 48deg,#c585ffd9 48deg 53deg,#0000 53deg 60deg),radial-gradient(closest-side,#ffd9f4 8%,#c04fae 26%,#6a34b4 48%,#2447a6 72%,#123a7a);animation-duration:3.4s}
-@keyframes cpsRays{0%{transform:scale(.2) rotate(-26deg);opacity:0}14%{opacity:1}100%{transform:scale(1) rotate(8deg)}}
-.cps-pillar{position:absolute;left:50%;top:0;bottom:0;width:min(74vw,420px);transform-origin:50% 60%;translate:-50% 0;background:linear-gradient(90deg,#ff7d7d00,#ff7d7dcc 14%,#ffd75ee6 30%,#ffffffeb 46% 54%,#74bdffe6 70%,#c585ffcc 86%,#c585ff00);animation:cpsPillar 1.1s cubic-bezier(.12,.8,.3,1) both}
-@keyframes cpsPillar{0%{transform:scaleX(.04);opacity:0}18%{opacity:1;transform:scaleX(1.25)}60%{transform:scaleX(1);opacity:.95}100%{transform:scaleX(.94);opacity:.8}}
-.cps-beams{position:absolute;left:50%;top:50%}
-.cps-beams i{position:absolute;left:-3px;bottom:0;width:7px;height:64vmax;transform-origin:50% 100%;transform:rotate(var(--a));border-radius:4px;background:linear-gradient(0deg,#fff,var(--c) 22%,#0000);}
-.cps-beams>span{position:absolute;left:0;top:0;animation:cpsBeam .6s cubic-bezier(.2,.7,.3,1) var(--d) both}
-@keyframes cpsBeam{0%{transform:scale(0) rotate(-16deg);opacity:0}20%{opacity:1}100%{transform:none;opacity:.9}}
+.cps-spot[data-stage="charge"] .cps-spin>.cps-seal{animation:cpsSpin calc(var(--ch) - 120ms) cubic-bezier(.55,.02,.8,.6) .12s forwards}
+@keyframes cpsSealIn{from{opacity:0;transform:scale(.8)}}@keyframes cpsSpin{to{transform:rotate(900deg)}}
+.cps-spot-card{position:absolute;inset:0;display:block;perspective:1100px;--cw:200px}
+.cps-spot-card .cps-side{box-shadow:0 10px 16px #000c}.cps-spot-card .cps-flip{transition-duration:.42s}
+.cps-leap{position:absolute;inset:0;display:block;transform-style:preserve-3d}
+/* 照りはめくれた直後の1回だけ。止まった後は何も重ねない */
+.cps-spot[data-stage="open"] .front>.cps-gl::after{animation-duration:.6s}
+.cps-spot[data-plan="0"] .cps-leap{animation:none}
+/* 光 */
+.cps-wash{position:absolute;left:50%;top:42%;width:80vmax;height:80vmax;margin:-40vmax;border-radius:50%;background:radial-gradient(closest-side,#fff3c4,#ffd257e6 34%,#f0a52a99 66%,#e08c1a00);animation:cpsWash 1s ease-out both}
+.cps-wash[data-tone="alt"]{background:radial-gradient(closest-side,#ffe9f8 0,#ffb3e6e6 22%,#ff8fd6b3 42%,#7fc1ffa6 62%,#c585ff66 80%,#cf96ff00)}
+@keyframes cpsWash{0%{transform:scale(.1);opacity:0}12%{opacity:.95}34%{opacity:.8}100%{transform:scale(2.1);opacity:0}}
+.cps-rays{position:absolute;left:50%;top:42%;width:150vmax;height:150vmax;margin:-75vmax;border-radius:50%;background:repeating-conic-gradient(#ffcf4a 0 6deg,#c98715 6deg 18deg);animation:cpsRays 2.4s cubic-bezier(.1,.7,.3,1) both}
+.cps-rays::after{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(closest-side,#fff3c4 6%,#ffd34d00 34%,#3a200600 46%,#2a1503d9 88%)}
+.cps-rays[data-tone="alt"]{background:repeating-conic-gradient(#ff5d72 0 6deg,#c21f5a 6deg 12deg,#ffc53d 12deg 18deg,#e0861a 18deg 24deg,#45d47e 24deg 30deg,#12935a 30deg 36deg,#3fa2ff 36deg 42deg,#1c5fd0 42deg 48deg,#b566ff 48deg 54deg,#7a2fd0 54deg 60deg);animation-duration:3.4s}
+.cps-rays[data-tone="alt"]::after{background:radial-gradient(closest-side,#fff 4%,#ffffff00 30%,#1a0b3a00 48%,#0d0626d9 90%)}
+@keyframes cpsRays{0%{transform:scale(.12) rotate(-30deg);opacity:0}10%{opacity:1}100%{transform:scale(1) rotate(8deg)}}
+/* 着地の輪(床に寝かせた輪が広がる) */
+.cps-floor{position:absolute;left:50%;bottom:-4%;width:150%;height:34%;margin-left:-75%;border-radius:50%;box-shadow:inset 0 0 0 7px #fff3c4,inset 0 0 0 12px #ffc83d;opacity:0;animation:cpsFloor .7s cubic-bezier(.12,.7,.3,1) var(--land,620ms) both}
+.cps-floor.two{animation-delay:calc(var(--land,620ms) + 130ms);animation-duration:.95s}
+.cps-floor[data-tone="alt"]{box-shadow:inset 0 0 0 7px #fff,inset 0 0 0 13px #ff8fd6,inset 0 0 0 19px #5fb0ff}
+@keyframes cpsFloor{0%{transform:scale(.4);opacity:0}10%{opacity:1}100%{transform:scale(2.4);opacity:0}}
+.cps-spot[data-card-pack-spot="alt"]{--land:820ms}
+/* ==== 案1 石が砕ける: カードが石に吸い込まれ、石が迫り、ひびが入るたびに一段大きくなる ==== */
+.cps-loom{position:absolute;left:50%;top:calc(50% - var(--th)*.51);width:var(--w);height:calc(var(--w)*1.4);margin:calc(var(--w)*-.7) 0 0 calc(var(--w)*-.5);animation:cpsLoomK var(--ch) linear both}
+.cps-spot[data-card-pack-spot="alt"] .cps-loom{animation-name:cpsLoomA}
+@keyframes cpsLoomK{0%{transform:scale(.7)}36%{transform:scale(1);animation-timing-function:ease-in}80%{transform:scale(1.1);animation-timing-function:cubic-bezier(.1,.9,.3,1)}88%{transform:scale(1.42)}100%{transform:scale(1.36)}}
+@keyframes cpsLoomA{0%{transform:scale(.6)}18%{transform:scale(.9);animation-timing-function:ease-in}33%{transform:scale(.98);animation-timing-function:cubic-bezier(.1,.9,.3,1)}38%{transform:scale(1.3);animation-timing-function:ease-in}57%{transform:scale(1.36);animation-timing-function:cubic-bezier(.1,.9,.3,1)}63%{transform:scale(1.85);animation-timing-function:ease-in}82%{transform:scale(1.95);animation-timing-function:cubic-bezier(.1,.9,.3,1)}88%{transform:scale(2.75)}100%{transform:scale(2.6)}}
+.cps-spot[data-plan="1"][data-stage="charge"] .cps-spin>.cps-seal{animation:cpsSpinDown calc(var(--ch)*.8) cubic-bezier(.5,0,.35,1) forwards}
+@keyframes cpsSpinDown{to{transform:rotate(720deg)}}
+.cps-spot[data-plan="1"][data-stage="charge"] .cps-leap{animation:cpsSwallow .42s cubic-bezier(.6,0,.9,.5) .32s both}
+@keyframes cpsSwallow{to{transform:scale(.04) rotate(200deg);opacity:0}}
 .cps-crack{position:absolute;left:50%;top:50%;width:var(--seal);height:var(--seal);margin:calc(var(--seal)/-2);overflow:visible}
-.cps-crack path{fill:none;stroke:#fff;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;opacity:0;animation:cpsOn .07s var(--d) forwards}
-.cps-shatter{position:absolute;left:50%;top:50%;width:var(--seal);height:var(--seal);margin:calc(var(--seal)/-2)}
-.cps-shatter .wedge{position:absolute;inset:0;border-radius:50%;box-shadow:inset 0 0 0 4px #d9a840;clip-path:var(--p);animation:rwfWedge calc(var(--t)*1.5) cubic-bezier(.12,.7,.45,1) both}
-.cps-shatter .rock{position:absolute;left:calc(50% - var(--z)/2);top:calc(50% - var(--z)/2);width:var(--z);height:calc(var(--z)*.86);clip-path:var(--p);background:linear-gradient(150deg,#8fb0cd,#2c4663 60%);animation:rwfRock var(--t) cubic-bezier(.1,.7,.4,1) both}
-.cps-ring{position:absolute;left:50%;top:50%;width:var(--seal);height:var(--seal);margin:calc(var(--seal)/-2);border-radius:50%;box-shadow:inset 0 0 0 6px #ffe9a0;animation:cpsRing .8s cubic-bezier(.15,.7,.3,1) both}
-.cps-ring.two{animation-delay:.16s;animation-duration:1.05s;box-shadow:inset 0 0 0 3px #ffd34d}
-.cps-ring[data-tone="alt"]{box-shadow:inset 0 0 0 4px #fff,inset 0 0 0 9px #ff9fdf,inset 0 0 0 14px #74bdff}
-.cps-ring.two[data-tone="alt"]{animation-delay:.22s;box-shadow:inset 0 0 0 4px #ffd75e,inset 0 0 0 8px #7dec9b}
-@keyframes cpsRing{from{transform:scale(.5);opacity:1}to{transform:scale(2.3);opacity:0}}
-.cps-bits{position:absolute;left:50%;top:50%}
+.cps-crack path{fill:none;stroke:#ffd34d;stroke-width:3.6;stroke-linecap:round;stroke-linejoin:round}.cps-crack path+path{stroke:#fff;stroke-width:1.3}
+.cps-spot[data-card-pack-spot="alt"] .cps-crack g path:first-child{stroke:#ff7ccc}.cps-spot[data-card-pack-spot="alt"] .cps-crack g[data-g="1"] path:first-child{stroke:#5fb8ff}.cps-spot[data-card-pack-spot="alt"] .cps-crack g[data-g="2"] path:first-child{stroke:#ffd34d}
+.cps-crack g{opacity:0;animation:cpsOn .06s linear 1010ms forwards}
+.cps-spot[data-card-pack-spot="alt"] .cps-crack g{animation-delay:760ms}.cps-spot[data-card-pack-spot="alt"] .cps-crack g[data-g="1"]{animation-delay:1330ms}.cps-spot[data-card-pack-spot="alt"] .cps-crack g[data-g="2"]{animation-delay:1900ms}
+.cps-chips{position:absolute;inset:0;z-index:3;opacity:0;transform-origin:50% 42%;animation:cpsToward .62s cubic-bezier(.3,.3,.7,1) 1010ms both}
+.cps-spot[data-card-pack-spot="alt"] .cps-chips{animation-delay:760ms}.cps-spot[data-card-pack-spot="alt"] .cps-chips[data-g="1"]{animation-delay:1330ms}.cps-spot[data-card-pack-spot="alt"] .cps-chips[data-g="2"]{animation-delay:1900ms}
+.cps-chips>i{position:absolute;width:var(--z);height:calc(var(--z)*.86);clip-path:var(--p);background:linear-gradient(150deg,#a9c6e0,#3b5672 45%,#16263a)}
+@keyframes cpsToward{0%{transform:scale(.5);opacity:0}8%{opacity:1}70%{opacity:1}100%{transform:scale(4.6) rotate(24deg);opacity:0}}
+.cps-shatter{position:absolute;left:50%;top:calc(50% - var(--th)*.51);width:var(--seal);height:var(--seal);margin:calc(var(--seal)/-2);z-index:3;animation:cpsBreak .8s cubic-bezier(.2,.5,.6,1) both;--from:1.4}
+.cps-spot[data-card-pack-spot="alt"] .cps-shatter{--from:2.6}
+@keyframes cpsBreak{0%{transform:scale(var(--from));opacity:1}55%{opacity:1}100%{transform:scale(calc(var(--from)*2.3));opacity:0}}
+.cps-shatter .wedge{position:absolute;inset:0;border-radius:50%;box-shadow:inset 0 0 0 5px #d9a840;clip-path:var(--p);animation:cpsWedge .8s cubic-bezier(.15,.5,.6,1) both}
+@keyframes cpsWedge{to{transform:translate(calc(var(--x)*.55),calc(var(--y)*.55)) rotate(var(--w))}}
+.cps-shatter .rock{position:absolute;left:calc(50% - var(--z)/2);top:calc(50% - var(--z)/2);width:var(--z);height:calc(var(--z)*.86);clip-path:var(--p);background:linear-gradient(150deg,#a9c6e0,#3b5672 45%,#16263a);animation:rwfRock var(--t) cubic-bezier(.1,.7,.4,1) both}
+.cps-spot[data-plan="1"][data-stage="open"] .cps-flip{transition:none}
+.cps-spot[data-plan="1"][data-stage="open"] .cps-leap{animation:cpsBornK .76s linear both}
+.cps-spot[data-plan="1"][data-card-pack-spot="alt"][data-stage="open"] .cps-leap{animation:cpsBornA 1.05s linear both}
+@keyframes cpsBornK{0%{transform:scale(.08) rotateY(-720deg);animation-timing-function:cubic-bezier(.1,.6,.4,1)}58%{transform:translateY(-34px) scale(1.24) rotateY(0);animation-timing-function:cubic-bezier(.7,0,1,.6)}82%{transform:translateY(5px) scale(.97)}100%{transform:none}}
+@keyframes cpsBornA{0%{transform:scale(.05) rotateY(-1440deg) rotateZ(-20deg);animation-timing-function:cubic-bezier(.1,.6,.4,1)}56%{transform:translateY(-46px) scale(1.42) rotateY(0) rotateZ(0);animation-timing-function:cubic-bezier(.7,0,1,.5)}78%{transform:translateY(8px) scale(.95)}88%{transform:translateY(-3px) scale(1.01)}100%{transform:none}}
+/* ==== 案2 カードから本人が飛び出す ==== */
+.cps-spot[data-plan="2"][data-stage="charge"] .cps-leap{animation:cpsKnock .36s ease-in-out .48s 2 both}
+.cps-spot[data-plan="2"][data-card-pack-spot="alt"][data-stage="charge"] .cps-leap{animation-iteration-count:3}
+@keyframes cpsKnock{0%{transform:none}18%{transform:scale(1.13) rotate(-3deg)}36%{transform:scale(1.06) rotate(3deg)}56%{transform:scale(1.03) rotate(-1.5deg)}100%{transform:none}}
+.cps-spot[data-plan="2"] .cps-seal{opacity:.95}.cps-spot[data-plan="2"][data-stage="open"] .cps-spin{opacity:0}
+.cps-spot[data-plan="2"]{--land:1200ms}.cps-spot[data-plan="2"][data-card-pack-spot="alt"]{--land:2150ms}
+.cps-spot[data-plan="2"][data-stage="open"] .cps-leap{animation:cpsStageCard var(--show) linear both}
+@keyframes cpsStageCard{0%{transform:scale(1.1)}18%{transform:scale(1.04)}30%{transform:scale(.8);opacity:1}38%{opacity:0;transform:scale(.7)}76%{opacity:0;transform:scale(.7)}80%{opacity:1;transform:translateY(-26px) scale(1.2);animation-timing-function:cubic-bezier(.7,0,1,.6)}86%{transform:translateY(6px) scale(.96)}100%{transform:none}}
+.cps-spot[data-plan="2"]:not([data-mon]) .cps-leap{animation:none}
+.cps-hero-mon{position:absolute;z-index:4;left:50%;top:calc(50% - var(--th)*.51);width:min(98vw,460px);height:min(70vh,620px);margin:calc(min(70vh,620px)/-2) 0 0 calc(min(98vw,460px)/-2);transform-origin:50% 56%;animation:cpsHeroK var(--show) linear both}
+.cps-spot[data-card-pack-spot="alt"] .cps-hero-mon{animation-name:cpsHeroA}
+.cps-hero-mon img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 0 0 #000)}
+@keyframes cpsHeroK{0%,20%{transform:scale(.2);opacity:0;animation-timing-function:cubic-bezier(.1,.8,.3,1.1)}24%{opacity:1}40%{transform:translateY(-8px) scale(1.02)}70%{transform:translateY(0) scale(1.07);animation-timing-function:cubic-bezier(.6,0,.9,.5)}79%{transform:scale(.42);opacity:1}81%,100%{transform:scale(.36);opacity:0}}
+@keyframes cpsHeroA{0%,15%{transform:scale(.15);opacity:0;animation-timing-function:cubic-bezier(.1,.8,.3,1)}18%{opacity:1}28%{transform:translateY(26px) scale(1.75);animation-timing-function:cubic-bezier(.4,0,.4,1)}38%{transform:translateY(0) scale(1.24)}72%{transform:translateY(-6px) scale(1.34);animation-timing-function:cubic-bezier(.6,0,.9,.5)}79%{transform:scale(.42);opacity:1}81%,100%{transform:scale(.36);opacity:0}}
+/* 属性の景色: 地上 = 夕焼けの岩山 / 空 = 雲の上 / 水中 = 光のさす海の底 */
+.cps-scene{position:absolute;inset:-4%;overflow:hidden;animation:cpsScene var(--show) linear both}
+@keyframes cpsScene{0%,16%{opacity:0;transform:scale(1.25)}24%{opacity:1}30%{transform:scale(1.08)}74%{opacity:1;transform:none}82%,100%{opacity:0}}
+.cps-scene>i{position:absolute;inset:0}
+.cps-scene[data-type="ground"]{background:radial-gradient(70vmin 60vmin at 50% 46%,#fff0b8,#ffb84d 34%,#0000 70%),linear-gradient(#7a1f3d,#e0532c 38%,#ffb347 62%,#8a3a1c)}
+.cps-scene[data-type="ground"]>i{background:linear-gradient(#a4482a,#5a1f1c);clip-path:polygon(0 66%,9% 58%,17% 59%,22% 50%,31% 51%,35% 63%,48% 68%,60% 64%,67% 54%,78% 53%,83% 60%,92% 56%,100% 62%,100% 100%,0 100%)}
+.cps-scene[data-type="ground"]>i+i{background:linear-gradient(#5c2118,#240a0c);clip-path:polygon(0 80%,12% 75%,20% 70%,29% 78%,42% 84%,58% 85%,70% 78%,80% 71%,88% 76%,100% 72%,100% 100%,0 100%)}
+.cps-scene[data-type="air"]{background:radial-gradient(60vmin 60vmin at 50% 36%,#fff,#fff6c2 22%,#8fd6ff00 68%),repeating-conic-gradient(from 4deg at 50% 36%,#ffffff38 0 5deg,#fff0 5deg 15deg),linear-gradient(#1a5fc4,#57b4f5 48%,#d6f1ff)}
+.cps-scene[data-type="air"]>i{background:radial-gradient(26% 9% at 12% 74%,#fff 70%,#0000 72%),radial-gradient(30% 11% at 38% 79%,#fff 70%,#0000 72%),radial-gradient(28% 10% at 68% 76%,#fff 70%,#0000 72%),radial-gradient(28% 11% at 94% 73%,#fff 70%,#0000 72%),linear-gradient(#0000 78%,#fff 79%)}
+.cps-scene[data-type="air"]>i+i{background:radial-gradient(32% 10% at 4% 90%,#cfeaff 70%,#0000 72%),radial-gradient(34% 11% at 50% 93%,#cfeaff 70%,#0000 72%),radial-gradient(32% 10% at 92% 89%,#cfeaff 70%,#0000 72%)}
+.cps-scene[data-type="water"]{background:repeating-conic-gradient(from 150deg at 50% -8%,#b9f6ff66 0 5deg,#0000 5deg 11deg),radial-gradient(70vmin 60vmin at 50% 40%,#b9f6ff,#2fb7e0 40%,#0000 74%),linear-gradient(#19a0d8,#0a5ea8 46%,#062a5e)}
+.cps-scene[data-type="water"]>i{background:linear-gradient(#0d5f8f,#06294f);clip-path:polygon(0 70%,8% 62%,14% 72%,24% 78%,40% 83%,60% 82%,74% 77%,84% 66%,90% 71%,100% 60%,100% 100%,0 100%)}
+.cps-scene[data-type="water"]>i+i{background:radial-gradient(3px 3px at 22% 40%,#fff,#0000),radial-gradient(5px 5px at 30% 62%,#e6ffff,#0000),radial-gradient(4px 4px at 74% 34%,#fff,#0000),radial-gradient(6px 6px at 82% 56%,#e6ffff,#0000),radial-gradient(4px 4px at 64% 70%,#fff,#0000),radial-gradient(5px 5px at 12% 22%,#e6ffff,#0000)}
+.cps-monname{position:absolute;z-index:5;left:0;right:0;bottom:9%;text-align:center;font-size:min(13vw,60px);font-weight:900;line-height:1.1;color:#fff;-webkit-text-stroke:9px #1a0b2e;paint-order:stroke fill;text-shadow:0 5px 0 #1a0b2e;animation:cpsName var(--show) linear both}
+@keyframes cpsName{0%,30%{transform:translateX(60vw);opacity:0;animation-timing-function:cubic-bezier(.1,.8,.3,1)}37%{transform:none;opacity:1}72%{transform:translateX(-10px);opacity:1}77%,100%{transform:translateX(-60vw);opacity:0}}
+/* ==== かけら・紙吹雪 ==== */
+.cps-bits{position:absolute;z-index:3;left:50%;top:42%}
 .cps-bits>i,.cps-rain>i{position:absolute;width:var(--z);height:calc(var(--z)*1.35);background:var(--c);clip-path:polygon(30% 0,100% 22%,78% 100%,0 70%)}
 :is(.cps-bits,.cps-rain)>i.r{clip-path:none;height:calc(var(--z)*.62)}
 .cps-bits>i{margin:calc(var(--z)/-2);animation:cpsBit var(--t) linear var(--d) both}
 @keyframes cpsBit{0%{transform:none;opacity:1;animation-timing-function:cubic-bezier(.08,.7,.35,1)}46%{transform:translate(var(--x),var(--y)) rotate(var(--w));opacity:1;animation-timing-function:ease-in}100%{transform:translate(calc(var(--x)*1.12),calc(var(--y) + 190px)) rotate(calc(var(--w)*1.8));opacity:0}}
-.cps-rain{position:absolute;inset:0;overflow:hidden;pointer-events:none}
-.cps-rain>i{top:-24px;animation:cpsRain var(--t) linear var(--d) both}
+.cps-rain{position:absolute;inset:0;z-index:1;overflow:hidden;pointer-events:none}
+.cps-rain>i{top:-24px;animation:cpsRain var(--t) linear calc(var(--d) + var(--land,820ms) - 300ms) both}
 @keyframes cpsRain{0%{transform:none}92%{opacity:1}100%{transform:translate(var(--sx),calc(var(--mh-vh) + 40px)) rotate(var(--w));opacity:0}}
-.cps-label{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;min-width:190px;padding:7px 24px 9px;border:3px solid transparent;border-radius:12px;background:${cpsStone('#e2b048', 20, 70)};color:#2f1b02;box-shadow:0 0 0 1.5px #0a0d0c,0 5px 0 1.5px #6b430f;animation:cpsLabel .34s cubic-bezier(.2,.9,.3,1.25) .42s both}
-.cps-label b{font-size:34px;line-height:1.12;letter-spacing:.06em;text-shadow:0 1px 0 #fff7}.cps-label small{font-size:14px;font-weight:900}
-.cps-label[data-tone="alt"]{min-width:0;margin-top:-34px;padding:0;border:0;background:none;box-shadow:none;animation:cpsLabelAlt .5s linear .5s both}
-.cps-label[data-tone="alt"] b{position:relative;font-size:min(17.5vw,76px);line-height:1.1;letter-spacing:-.01em;color:#fff;-webkit-text-stroke:12px #2a0b45;paint-order:stroke fill;text-shadow:0 5px 0 #2a0b45,0 9px 12px #000a}
-.cps-label[data-tone="alt"] b::after{content:"レアキラ";position:absolute;inset:0;-webkit-text-stroke:0;text-shadow:none;background:linear-gradient(180deg,#fff 8%,#ffffff00 46%),linear-gradient(100deg,#ff5f78,#ffb21f 26%,#36cf72 50%,#2f9bff 74%,#a850ff);-webkit-background-clip:text;background-clip:text;color:transparent}
-.cps-label[data-tone="alt"] small{margin-top:2px;padding:4px 18px;border-radius:9px;font-size:16px;color:#fff;background:#0b1420f0;box-shadow:0 0 0 2px #ffd34d}
-@keyframes cpsLabel{from{transform:translateY(16px) scale(.7);opacity:0}}
-@keyframes cpsLabelAlt{0%{transform:scale(2.5) rotate(-5deg);opacity:0;animation-timing-function:cubic-bezier(.5,0,.9,.6)}46%{transform:scale(.92) rotate(-4deg);opacity:1}72%{transform:scale(1.05) rotate(-3deg)}100%{transform:scale(1) rotate(-3deg)}}
+/* ==== 題字: 画面の幅いっぱいの、厚い金属の字 ==== */
+.cps-title{position:absolute;z-index:5;left:0;right:0;top:calc(50% + var(--w)*.7 - var(--th)*.62);display:flex;flex-direction:column;align-items:center;--fs:min(calc(94vw/var(--n)),calc(var(--th)*1.02),calc(620px/var(--n)));animation:cpsSlam .46s linear calc(var(--land,620ms) - 40ms) both}
+.cps-title b{position:relative;display:block;font-size:var(--fs);line-height:1.12;font-weight:900;letter-spacing:-.03em;white-space:nowrap;color:#3a1c02;-webkit-text-stroke:calc(var(--fs)*.2) #3a1c02;paint-order:stroke fill;text-shadow:0 calc(var(--fs)*.03) 0 #3a1c02,0 calc(var(--fs)*.06) 0 #2c1402,0 calc(var(--fs)*.09) 0 #2c1402,0 calc(var(--fs)*.12) 0 #1a0b00,0 calc(var(--fs)*.17) calc(var(--fs)*.08) #000b}
+.cps-title b::before,.cps-title b>span{position:absolute;inset:0;text-shadow:none;-webkit-background-clip:text;background-clip:text;color:transparent}
+.cps-title b::before{content:attr(data-w);-webkit-text-stroke:calc(var(--fs)*.1) #fff2b8;color:#fff2b8;paint-order:stroke fill}
+.cps-title b>span{-webkit-text-stroke:calc(var(--fs)*.035) #0000;background-image:linear-gradient(180deg,#fffbe0 12%,#ffd24a 38%,#e0930f 49%,#8f4a05 52%,#f0a81e 66%,#ffe98f 84%)}
+.cps-title[data-tone="alt"] b{color:#25063f;-webkit-text-stroke-color:#25063f;text-shadow:0 calc(var(--fs)*.03) 0 #25063f,0 calc(var(--fs)*.06) 0 #1b0430,0 calc(var(--fs)*.09) 0 #1b0430,0 calc(var(--fs)*.13) 0 #0f0220,0 calc(var(--fs)*.19) calc(var(--fs)*.08) #000b}
+.cps-title[data-tone="alt"] b::before{-webkit-text-stroke-color:#fff;color:#fff}
+.cps-title[data-tone="alt"] b>span{background-image:linear-gradient(180deg,#fffffff2 10%,#ffffff73 42%,#2b005a4d 50%,#ffffff00 56%,#ffffff80 90%),linear-gradient(96deg,#ff3d62,#ff9d1f 24%,#22c46a 48%,#1f8dff 72%,#a03dff)}
+.cps-title small{margin-top:calc(var(--fs)*.14);padding:4px 18px;border-radius:9px;font-size:16px;font-weight:900;color:#fff;background:#0b1420f2;box-shadow:0 0 0 2px #ffd34d}
+@keyframes cpsSlam{0%{transform:scale(3);opacity:0;animation-timing-function:cubic-bezier(.6,0,1,.6)}44%{transform:scale(.94);opacity:1}66%{transform:scale(1.05)}100%{transform:none}}
+.cps-spot[data-plan="0"] .cps-title{animation-delay:.1s}
+@media(orientation:landscape) and (max-height:600px){.cps-spot.cps-spot{--th:26vh;padding-bottom:calc(var(--th)*.9)}.cps-title small{margin-top:2px;padding:2px 14px;font-size:13px}.cps-monname{bottom:4%;font-size:15vh}}
 /* 結果 */
 .cps-result{align-self:stretch;display:flex;flex-direction:column;gap:10px;width:100%;overflow-y:auto;overflow-x:hidden;padding:0 2px 8px}
 .cps-heroes{position:relative;flex:none;display:flex;align-items:flex-end;justify-content:center;gap:10px;padding:16px 0 8px;isolation:isolate}

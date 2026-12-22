@@ -68,7 +68,7 @@ const PACKS = [[N('001'), N('013'), N('F115'), N('025', 'normal', 'tech', 10), N
       check('④ キラを続けて押しても、見せ場は1回だけ。全部めくれる', await page.evaluate(() => window.__spots) === 1 && await T('[data-card-pack-flipped="1"]').count() === 5, `見せ場 ${await page.evaluate(() => window.__spots)}回`);
       await T('[data-card-pack-next]').click(); await T('[data-card-pack-tear]').evaluate((b) => b.click()); await T('[data-card-pack-flip-all]').waitFor(); await page.waitForTimeout(600); await T('[data-card-pack-flip-all]').click();
       await T('[data-card-pack-result-view]').waitFor({ timeout: 9000 }); check('⑤ 結果は、2パック分の中身と同じ', await names(T) === want, await names(T));
-      check('⑥ 飛ぶかけらが残らない', await T('.cps-bits, .cps-rain, .cps-pillar').count() === 0);
+      check('⑥ 飛ぶかけらが残らない', await T('.cps-bits, .cps-rain, .cps-shatter, .cps-hero-mon, .cps-scene').count() === 0);
       await T('[data-card-pack-done]').click(); check('⑤ 終わりのボタンは1回だけ戻る', await page.evaluate(() => window.__done) === 1); await ctx.close();
     };
     const skip = async () => {
