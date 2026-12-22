@@ -10938,6 +10938,15 @@ function MonsterHeroGame() {
     Audio_.se.tap();
     return updated;
   };
+  const useUniqueSkillResetTicket = async (masuId) => {
+    if (ownedItemCount(ownedItemsRef.current, 'unique_skill_reset_ticket') <= 0) return null;
+    const result = buildUniqueSkillPointReset(getMasuMon(masuId));
+    if (!result) return null;
+    if (!await saveMasuItemUse(masuId, result.nextMasu, 'unique_skill_reset_ticket', 1)) return null;
+    void saveMissionProgress('itemUse',1);
+    Audio_.se.tap();
+    return result;
+  };
   // マスモンに使うアイテム(リセット券・リセットの書・トレーニングチケット)の保存。マスモンと持ち物を1つの取引で書き、
   //   片方でも書けなければ両方元のままにして知らせる(アイテムだけ減る・使ったのに残る、を作らない)。続けて押しても、終わるまで2回目は動かない
   const masuItemUsingRef = useRef(false);
@@ -10957,15 +10966,6 @@ function MonsterHeroGame() {
       setMasuMons(nextMasuMons); setOwnedItems(nextItems);
       return true;
     } finally { masuItemUsingRef.current = false; }
-  };
-  const useUniqueSkillResetTicket = async (masuId) => {
-    if (ownedItemCount(ownedItemsRef.current, 'unique_skill_reset_ticket') <= 0) return null;
-    const result = buildUniqueSkillPointReset(getMasuMon(masuId));
-    if (!result) return null;
-    if (!await saveMasuItemUse(masuId, result.nextMasu, 'unique_skill_reset_ticket', 1)) return null;
-    void saveMissionProgress('itemUse',1);
-    Audio_.se.tap();
-    return result;
   };
   // 強化ポイントリセットの書: 使用済みの強化ポイント(間合い適性・ステータス強化)をすべて未使用に戻す。
   // 絆レベル・絆経験値そのものは変更しない

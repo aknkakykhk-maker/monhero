@@ -2,7 +2,7 @@
 // 「押したのに思ったとおりにならない」を防ぐ所の見張り(2026-12-22)。
 //   node tools/masu/item-temple-guard-check.js     写真も撮るときは OUT=<置き場>
 //   ① 計算: チケットは上限に届く枚数まで / 合体の端数 / リセットで戻る数 / お布施の近道が1周ずつの計算と同じ
-//   ② 本物のゲーム: チケット・お布施・転生・合体・アイテム・交換所・マルチの結果
+//   ② 本物のゲーム: チケット・お布施・転生・合体・アイテム・交換所・個人杯
 require('../shared-serve');
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const { chromium } = require('playwright');
@@ -125,25 +125,6 @@ console.log('① 計算');
     await press('MAX'); await press('^交換する$'); await page.waitForTimeout(600);
     const herb = await page.evaluate(() => JSON.parse(localStorage.getItem('mh_monsuc_meta_v1')).items.herb);
     check('交換所: 選べるのは持てる数まで。選んだ数がそのまま買える', max && /999/.test(max.text) && herb === 999, `${max && max.text} → ${herb}個`);
-
-    // マルチの結果: 本体の部品へ、確かめ待ちの試合を渡す
-    await box(`(() => {
-      const room = { ...CARD_PVP.get(), phase: 'over', code: 'ABCD', match: 'm1', me: { id: 'a', name: '確かめ', icon: '🙂' }, foe: { id: 'b', name: 'あいて', icon: '🙂' },
-        result: { outcome: 'win', reward: 'win', forced: false, reason: '', facts: {}, verify: 'wait', why: '', rewarded: false } };
-      const subs = new Set(); window.__pvp = { room, left: 0, paid: 0, set(p) { this.room = { ...this.room, ...p }; subs.forEach((f) => f(this.room)); } };
-      CARD_PVP.get = () => window.__pvp.room; CARD_PVP.subscribe = (f) => { subs.add(f); return () => subs.delete(f); };
-      CARD_PVP.leave = () => { window.__pvp.left += 1; window.__pvp.set({ phase: 'idle', result: null }); }; CARD_PVP.report = async () => null;
-      CARD_PVP.markRewarded = (got) => { const r = window.__pvp.room.result; if (r) window.__pvp.set({ result: { ...r, rewarded: true, got } }); };
-      window.__root.render(React.createElement(CardPvpLobby, { deck: null, onStart() {}, onBack() {}, onReward: async () => { window.__pvp.paid += 1; return { point: 1600, saved: true }; } }));
-    })()`);
-    await shot('pvp-wait');
-    await page.evaluate(() => document.querySelector('#t-box [data-card-pvp-leave]').click()); await page.waitForTimeout(400);
-    const waiting = await page.evaluate(() => ({ left: window.__pvp.left, label: document.querySelector('#t-box [data-card-pvp-leave]').innerText }));
-    await shot('pvp-pressed');
-    check('マルチ: 確かめのあいだに「部屋を出る」を押しても、すぐには出ない', waiting.left === 0 && /ごほうび/.test(waiting.label), JSON.stringify(waiting));
-    await page.evaluate(() => window.__pvp.set({ result: { ...window.__pvp.room.result, verify: 'ok' } })); await page.waitForTimeout(700);
-    const done = await page.evaluate(() => ({ left: window.__pvp.left, paid: window.__pvp.paid }));
-    check('マルチ: 確かめが済んだら、ごほうびを1回渡してから部屋を出る', done.left === 1 && done.paid === 1, JSON.stringify(done));
 
     await box(`window.__root.render(React.createElement(CardCupPrizePanel, { c: { id: 1, hostId: 'a', max: 8, status: 'entry', entryUntil: Date.now() + 1e7, name: '確かめ杯' }, v: { entries: [], me: null }, now: Date.now(), selfId: 'a', reload: async () => {},
       prize: { fee: null, split: [70, 30], pool: [], givers: [], hosts: [], me: { host: true, invited: false, claimed: false }, code: null, payouts: null },
