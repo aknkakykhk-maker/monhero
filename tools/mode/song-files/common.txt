@@ -14755,7 +14755,7 @@ const rhythmClearViewActive=()=>{
 // 見やすい視点で、高さの変わるスライド(地上→空中・空中→地上)の持ち上がりを見せる形(2026-12-23 社長「地上から空中が色以外でわからないね」)。
 // 帯の上の面の色は今の月蝕のまま(社長「この綺麗さで進める」)。坂を暗くして差を作らない。くすむうえに、帯が道に沈んで見えにくくなる(帯と床の明るさの比が 縦4.7→2.3。rhythm-slide-rise-measure.js)
 //   light … 折れ目を越えた先(上がり始めた所・上がり切った所・下り始めた所)に付く光の強さ。RHYTHM_SLIDE_RISE_LIGHT_MS で薄れて、いつもの色へ戻る
-//   bevel … 帯の厚み(高さに合わせて厚くなる)。share は床までの長さに対する割合・max は手前での厚みの上限(px)・flare は外への広がり・side は右の面の暗さ
+//   bevel … 帯の厚み(高さに合わせて厚くなる)。share は床までの長さに対する割合・max は手前での厚みの上限(px)・flare は外への広がり・side は右の面の暗さ・foot は下の端に沿う細い光
 //   wall・front … 坂を床まで届く台にする側面と手前の面 / shadow・shift … 床に残る影の濃さと、上がるほど道の真ん中へ離れる量 / fold … 折れ目の線の濃さ
 const RHYTHM_SLIDE_RISE_AT=.99,RHYTHM_SLIDE_RISE_LIGHT_MS=120;
 const RHYTHM_SLIDE_RISE=Object.freeze({
@@ -15095,7 +15095,7 @@ const rhythmCreateGpuSlideBand=(gl,host)=>{
     'uniform vec3 uM0;uniform vec3 uM1;uniform vec2 uView;uniform vec4 uEclipseView;uniform float uAa;uniform float uFill;varying vec2 vEdge;varying float vEnd;'+
     'uniform float uSnow;uniform float uTnow;uniform float uTravel;uniform float uSpawnY;uniform float uTravelPx;uniform float uHalfH;uniform float uW;uniform float uH;'+
     'uniform float uSkyRise;uniform float uSkyType;uniform float uLanes;uniform float uTop;uniform float uCurve;uniform float uRoad;uniform float uFar;uniform float uSkyK;uniform float uGround;uniform float uSize;uniform float uHw;uniform float uG0;uniform float uG1;uniform float uPhase;uniform float uMinHw;uniform float uCore;'+
-    'varying float vT;varying float vSky;varying float vWave;varying float vG;varying vec2 vAcross;varying float vWall;uniform float uWall;uniform float uWallMax;uniform float uWallFrom;uniform float uFlare;uniform float uTaper;uniform float uShift;'+
+    'varying float vT;varying float vSky;varying float vWave;varying float vG;varying vec2 vAcross;varying float vWall;uniform float uWall;uniform float uWallMax;uniform float uFlare;uniform float uTaper;uniform float uShift;'+
     // rhythmProjectionDepth と同じ
     'float skyRise(float y){float u=y/uSkyRise;return u>=1.0?1.0:u*(2.0-u);}'+
     'float depth(float y){y=min(1.0,y);if(y<0.0&&uCurve==1.0)return max(0.0,uTop+(1.0-uTop)*y);return uTop+(1.0-uTop)*pow(clamp(y,0.0,1.0),uCurve);}'+
@@ -15136,7 +15136,7 @@ const rhythmCreateGpuSlideBand=(gl,host)=>{
     // 高さのある帯の見せ方: uWall>0 は、ふちの線の左右の頂点を「帯のふち」と「その下(床へ向かう側面の下の端)」に置く(vWall=0 が上の端・1 が下の端)。
     // それ以外の vWall は、その場所の高さそのもの。uTaper(ミリ秒)は、先頭の板の下に側面の角が出ないよう、いまの位置へ向かって細くする長さ
     'vWall=aSky.y;if(uWall>0.0){vec2 g=proj(aCur,0.0).xy;float far=length(g-b);float side=sign(aCur.w);vWall=aMisc.x<-0.5?1.0:0.0;vAcross=vec2(side,1.0);g.x+=side*far*uFlare;'+
-    'float k=far>0.5?min(uWall,uWallMax*depth(min(1.0,g.y/uH))/far):0.0;if(uTaper>0.0)k*=clamp((aCur.y-uTnow)/uTaper,0.0,1.0);pos=mix(b,g,mix(uWallFrom*k,k,vWall));vEdge=vec2(0.0,-1.0);vEnd=100.0;}'+
+    'float k=far>0.5?min(uWall,uWallMax*depth(min(1.0,g.y/uH))/far):0.0;if(uTaper>0.0)k*=clamp((aCur.y-uTnow)/uTaper,0.0,1.0);pos=mix(b,g,vWall*k);vEdge=vec2(0.0,-1.0);vEnd=100.0;}'+
     'vec2 q=vec2(dot(uM0,vec3(pos,1.0)),dot(uM1,vec3(pos,1.0)));vec2 cl=q/uView*2.0-1.0;gl_Position=vec4(cl.x,-cl.y,0.0,1.0);}';
   // 塗り側。画素座標の大きな数は扱わない(GL2D と同じ理由。位置は頂点側で小さな値にしてから渡す)
   const BAND_FS='#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif\n'+
@@ -15144,7 +15144,7 @@ const rhythmCreateGpuSlideBand=(gl,host)=>{
     // 白い縁(mode 8)を描く時刻の範囲(いまからの ms。rhythmSlideSkyEdgeSpans)。2D の drawSkySlideZ と同じ所で切る
     'uniform vec2 uEdgeT[8];uniform int uEdgeN;'+
     // 時刻で切り分ける範囲(uKeepIn=1 は範囲の中だけ・0 は外だけを塗る)と、折れ目の時刻(その先の uFoldMs のあいだが光る)
-    'varying float vWall;uniform float uSide;uniform float uFade;uniform vec2 uKeepT[8];uniform int uKeepN;uniform float uKeepIn;uniform vec2 uFoldT[8];uniform int uFoldN;uniform float uFoldMs;uniform float uLight;uniform float uRaised;'+
+    'varying float vWall;uniform float uSide;uniform float uFade;uniform float uFoot;uniform vec2 uKeepT[8];uniform int uKeepN;uniform float uKeepIn;uniform vec2 uFoldT[8];uniform int uFoldN;uniform float uFoldMs;uniform float uLight;uniform float uRaised;'+
     // drawSlide の airOf と同じ(高さを1/32刻みにそろえる)
     'float air(){return floor(clamp(vSky*1.6,0.0,1.0)*32.0+0.5)/32.0;}'+
     // 月蝕の空中の帯は _slide で現在時刻の頂点から作り、手前はすでに切ってある。
@@ -15164,10 +15164,8 @@ const rhythmCreateGpuSlideBand=(gl,host)=>{
     'else if(uMode==5){float t=clamp(vG,0.0,1.0);vec4 s0=vec4(245.0/255.0,243.0/255.0,1.0,0.56);vec4 s1=vec4(243.0/255.0,232.0/255.0,1.0,0.36);vec4 s2=vec4(243.0/255.0,232.0/255.0,1.0,0.2);'+
     'c=t<0.35?mix(s0,s1,t/0.35):mix(s1,s2,(t-0.35)/0.65);}'+
     'else if(uMode==6){if(vWave<=0.0)discard;c=vec4(243.0/255.0,232.0/255.0,1.0,vWave);}'+
-    // 帯のふちから下へ向かう側面(上の端が uColor・下の端が uColor2)。左は光を受け、右は陰(空中の宝石と同じ向きの光)。uFade=1 は、高い所ほど薄くして消す
-    'else if(uMode==10){float k=1.0-vWall;c=vec4(mix(uColor2.rgb,uColor.rgb,k)*(vAcross.x>0.0?uSide:1.0),mix(uColor2.a,uColor.a,k)*(1.0-uFade*smoothstep(0.25,0.85,vSky)));}'+
-    // 厚みの下の端の光(細い帯の真ん中が濃く、両側へうすれる)
-    'else if(uMode==11){float k=1.0-abs(vWall*2.0-1.0);c=vec4(uColor.rgb,uColor.a*k*(vAcross.x>0.0?uSide:1.0));}'+
+    // 帯のふちから下へ向かう側面(上の端が uColor・下の端が uColor2)。左は光を受け、右は陰(空中の宝石と同じ向きの光)。uFade=1 は、高い所ほど薄くして消す。uFoot は、下の端に沿う細い光
+    'else if(uMode==10){float k=1.0-vWall;c=vec4(mix(uColor2.rgb,uColor.rgb,k)*(vAcross.x>0.0?uSide:1.0),mix(uColor2.a,uColor.a,k)*(1.0-uFade*smoothstep(0.25,0.85,vSky)));c=mix(c,vec4(1.0,0.925,0.98,1.0),uFoot*(vAcross.x>0.0?0.8:1.0)*max(0.0,1.0-abs(vWall-0.9)*10.0));}'+
     // 坂の下の床の影。床を離れる所がいちばん濃く、上がるほどふちがぼけて薄れ、上がり切ると消える
     'else if(uMode==12){float h=clamp(vWall,0.0,1.0);float e=abs(vAcross.x)/max(vAcross.y,0.001);c=vec4(uColor.rgb,uColor.a*(1.0-smoothstep(0.86-0.5*h,1.0,e))*smoothstep(0.0,0.05,h)*(1.0-smoothstep(0.55,1.0,h)));}'+
     // 折れ目を越えた先の光。帯の色はそのままで、面の向きが変わった所だけが光を受ける
@@ -15192,7 +15190,7 @@ const rhythmCreateGpuSlideBand=(gl,host)=>{
     gl.linkProgram(prog);if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(prog)||'band link');
   }catch(e){return null;}
   const edgeSpanBuf=new Float32Array(16),keepBuf=new Float32Array(16),foldBuf=new Float32Array(16);
-  const U={};['uM0','uM1','uView','uEclipseView','uAa','uFill','uPart','uAdd','uSnow','uTnow','uTravel','uSpawnY','uTravelPx','uHalfH','uW','uH','uLanes','uTop','uCurve','uRoad','uFar','uSkyK','uGround','uSize','uHw','uG0','uG1','uMode','uColor','uColor2','uAlpha','uPhase','uMinHw','uCore','uSkyRise','uSkyType','uZ','uEdgeT','uEdgeN','uGlass','uTrimmed','uWall','uWallMax','uWallFrom','uFlare','uTaper','uFade','uSide','uShift','uKeepT','uKeepN','uKeepIn','uFoldT','uFoldN','uFoldMs','uLight','uRaised']
+  const U={};['uM0','uM1','uView','uEclipseView','uAa','uFill','uPart','uAdd','uSnow','uTnow','uTravel','uSpawnY','uTravelPx','uHalfH','uW','uH','uLanes','uTop','uCurve','uRoad','uFar','uSkyK','uGround','uSize','uHw','uG0','uG1','uMode','uColor','uColor2','uAlpha','uPhase','uMinHw','uCore','uSkyRise','uSkyType','uZ','uEdgeT','uEdgeN','uGlass','uTrimmed','uWall','uWallMax','uFlare','uFoot','uTaper','uFade','uSide','uShift','uKeepT','uKeepN','uKeepIn','uFoldT','uFoldN','uFoldMs','uLight','uRaised']
     .forEach(name=>{U[name]=gl.getUniformLocation(prog,name);});
   // 頂点1つ = 前(4)・いま(4)・次(4)・高さ(前・いま・次の3)・[線のどちら側(±1、0=ずらさない), 丸の向き cos, sin, 使わない](4)
   const REC=19,STRIDE=REC*4,DISC_SEG=12;
@@ -15364,16 +15362,17 @@ const rhythmCreateGpuSlideBand=(gl,host)=>{
   const u4f=(name,c)=>{const key=c[0]+','+c[1]+','+c[2]+','+c[3];if(sent[name]!==key){gl.uniform4f(U[name],c[0],c[1],c[2],c[3]);sent[name]=key;}};
   const api={
     // 帯1本の描き始め。見える所が無い(いまが終わりより後)ときは false。毎コマ渡すのはここで作る数個の値だけ
-    slide(note,travel,rect,halfH,size){
+    // part … その回に描く時刻の範囲 [始め,終わり](高さの変わるスライドを分けて描くとき)。省けば帯の全部
+    slide(note,travel,rect,halfH,size,part){
       if(host.lost())return false;
       api.end();
       // ★GL2D は入れ物(ARRAY_BUFFER)を結び付けたまま描くので、ここで別の入れ物を結ぶ前に待っている描画を描き切り、最後に結び直す
       host.flush();
-      const ok=api._slide(note,travel,rect,halfH,size);
+      const ok=api._slide(note,travel,rect,halfH,size,part);
       host.rebind();
       return ok;
     },
-    _slide(note,travel,rect,halfH,size){
+    _slide(note,travel,rect,halfH,size,part){
       cur=null;
       const e=entryFor(note);if(!e)return false;
       const t=now();e.usedAt=t;e.pinned=false;sweep(t);
@@ -15397,7 +15396,7 @@ const rhythmCreateGpuSlideBand=(gl,host)=>{
           let a=lo,z=end;while(a<z){const mid=(a+z)>>1;if(yOf(cp.times[mid])<limit)z=mid;else a=mid+1;}end=a;}
         c.lines=lo<end?[cp.from[lo],end<cp.times.length?cp.from[end]:cp.end]:null;}
       count=0;
-      let fillFrom=0,edgeFrom=0;
+      let fillFrom=0,edgeFrom=0,cutEnd=0; // cutEnd … その場で刻み直す区間の終わり(譜面の始まりからの ms)
       if(nowMs>e.t0){
         let i=rhythmSlideSegmentStart(source,nowMs);while(i<source.length&&Number(source[i].timeMs)<=nowMs)i++;
         const k=e.at[i],from=nowMs,to=Number(source[i].timeMs),span=to-from,steps=stepsOf(note,source[i-1]);
@@ -15409,7 +15408,7 @@ const rhythmCreateGpuSlideBand=(gl,host)=>{
         fillStrip(D,Dl,e.hasSky,true);c.fill=[0,count];
         const at=count,mark=i<source.length-1?new Set([D.length-1]):null;disc(Dl[0],false);disc(D[0],true);polyline([...D,...next],true,null,mark);polyline([...Dl,...next.map(mirror)],true,null,mark);c.edges=[at,count];
         polyline([Dl[0],D[0]],true);c.outline=[at,count];
-        fillFrom=(e.hasSky?4:2)*k;edgeFrom=k+1;
+        fillFrom=(e.hasSky?4:2)*k;edgeFrom=k+1;cutEnd=e.R[k][1];
       }else{
         const R0=e.R[0],L0=mirror(R0);
         c.fill=[0,0];disc(L0,false);disc(R0,true);c.edges=[0,count];polyline([L0,R0],true);c.outline=[0,count];
@@ -15424,6 +15423,14 @@ const rhythmCreateGpuSlideBand=(gl,host)=>{
       if(edgeFrom<=N&&rhythmScrollForward()){const u=c.u,yOf=k=>u.spawnY+rhythmProjectTravelProgress(1-(e.R[k][0]-u.snow)/u.travel)*u.travelPx+u.halfH;
         let a=Math.max(edgeFrom,1),z=N+1;while(a<z){const mid=(a+z)>>1;if(yOf(mid)<-RHYTHM_SLIDE_OFFSCREEN_PX)z=mid;else a=mid+1;}
         if(a<=N){c.sFill=[c.sFill[0],e.fill[0]+(e.hasSky?4*a:2*(a+1))];c.sRight=[e.rightIdx[edgeFrom],e.rightIdx[a]+2];c.sLeft=[e.leftIdx[a],e.leftIdx[edgeFrom]+2];}}
+      // 分けて描く帯は、その回に要る所だけを GPU に渡す(要らない所を塗り側で捨てるより軽い)。はみ出した端数は塗り側(uKeepT)が切る
+      if(part){
+        const lo=part[0]-e.t0,hi=part[1]-e.t0,after=t=>{let a=0,z=N+1;while(a<z){const mid=(a+z)>>1;if(e.R[mid][1]>t)z=mid;else a=mid+1;}return a;};
+        const from=Math.max(0,after(lo)-1),to=Math.min(N,after(hi-.001)),step=e.hasSky?4:2,last=c.sRight?e.rightIdx.indexOf(c.sRight[1]-2):N,a=Math.max(edgeFrom,from),b=Math.min(to,last);
+        c.sFill=[Math.max(c.sFill[0],e.fill[0]+step*from),Math.min(c.sFill[1],e.fill[0]+step*to+(e.hasSky?0:2))];
+        c.sRight=b>a?[e.rightIdx[a],e.rightIdx[b]+2]:[0,0];c.sLeft=b>a?[e.leftIdx[b],e.leftIdx[a]+2]:[0,0];
+        if(lo>=cutEnd&&lo>0)c.fill=c.edges=[0,0];
+      }
       c.fold=!!e.falls&&softEdge()&&foldsNow(c,edgeFrom);
       gl.bindBuffer(gl.ARRAY_BUFFER,dynBuf);gl.bufferData(gl.ARRAY_BUFFER,scratch.subarray(0,count*REC),gl.STREAM_DRAW);
       cur=c;bound=false;uniformsFor=null;
@@ -15442,7 +15449,7 @@ const rhythmCreateGpuSlideBand=(gl,host)=>{
       u1f('uFill',range==='fill'?1:0);u1f('uAdd',o.additive?1:0);u1f('uHw',Number(o.hw)||0);u4f('uColor',rgba(o.color||'rgba(0,0,0,0)'));if(o.color2)u4f('uColor2',rgba(o.color2));
       u1f('uAlpha',Number.isFinite(Number(o.alpha))?Math.max(0,Math.min(1,Number(o.alpha))):1);u1f('uGround',o.ground?1:0);u1f('uMinHw',Number(o.minHw)||0);u1f('uCore',o.core?1:0);u1f('uZ',o.z?1:0);u1f('uGlass',o.glass?1:0);passTrim=o.trimmed?1:0;
       u1f('uWall',Number(o.wall)||0);u1f('uShift',Number(o.shift)||0);u1f('uRaised',o.raised?1:0);
-      if(o.wall){u1f('uWallMax',Number(o.wallMax)||0);u1f('uWallFrom',Number(o.wallFrom)||0);u1f('uFlare',Number(o.flare)||0);u1f('uSide',Number(o.side)||0);u1f('uTaper',Number(o.taper)||0);u1f('uFade',Number(o.fade)||0);}
+      if(o.wall){u1f('uWallMax',Number(o.wallMax)||0);u1f('uFoot',Number(o.foot)||0);u1f('uFlare',Number(o.flare)||0);u1f('uSide',Number(o.side)||0);u1f('uTaper',Number(o.taper)||0);u1f('uFade',Number(o.fade)||0);}
       // keep … 時刻の範囲 spans の中(inside)または外だけを塗る / folds … 折れ目の [時刻,光の強さ]。どちらも8つまで
       {const keep=o.keep,n=keep?Math.min(8,keep.spans.length):0,at=cur.u.tnow+e.t0;
         if(n){keepBuf.fill(0);for(let i=0;i<n;i++){keepBuf[i*2]=keep.spans[i][0]-at;keepBuf[i*2+1]=keep.spans[i][1]-at;}gl.uniform2fv(U.uKeepT,keepBuf);u1f('uKeepIn',keep.inside?1:0);}
@@ -18916,11 +18923,14 @@ const rhythmBuildCanvasRenderer=()=>{
   };
   // GPU へ渡せるのは8つまで。多い譜面は、いま鳴っている所から先の8つに絞る
   const riseNear=(list,now,at)=>{if(list.length<=8)return list;let i=0;while(i<list.length-1&&(at==='fold'?list[i][0]+RHYTHM_SLIDE_RISE_LIGHT_MS:list[i][1])<now-60)i++;return list.slice(i,i+8);};
-  // その範囲のどこかが、いまから道の奥の端までのあいだに見えているか
-  const riseSeen=(note,list,g)=>{
-    if(!list.length)return false;if(RHYTHM_SCROLL.back)return true;
-    const tr=g.travel,now=Number(tr.chartNowMs),from=rhythmScrollPos(tr.visualTime,note.scrollGroup),far=Number(tr.travelMs)*1.15;
-    return list.some(([a,b])=>b>now&&rhythmScrollPos(Math.max(a,now),note.scrollGroup)-from<far);
+  // その範囲のうち、いまから道の奥の端までのあいだに見えている分をまとめた [始め,終わり]。見えていなければ null
+  const riseWindow=(note,list,g)=>{
+    const tr=g.travel,now=Number(tr.chartNowMs),from=rhythmScrollPos(tr.visualTime,note.scrollGroup),far=Number(tr.travelMs)*1.15;let win=null;
+    for(const [a,b] of list){
+      if(b<=now||(!RHYTHM_SCROLL.back&&rhythmScrollPos(Math.max(a,now),note.scrollGroup)-from>=far))continue;
+      if(win)win[1]=b;else win=[a,b];
+    }
+    return win;
   };
   // 帯の上の1点(時刻 t)の、画面での左右の端・高さ・床の位置。rhythmSlideSegmentQuads と同じ投影
   const slidePointAt=(note,t,g)=>{
@@ -18965,10 +18975,10 @@ const rhythmBuildCanvasRenderer=()=>{
     if(!band)return;
     const {failed,alpha}=opts,pressed=opts.pressed&&!opts.slideOff,dim=!!opts.slideOff&&!failed;
     const parts=rise&&!failed&&opts.skySlideRgb&&skyZOn()&&rhythmSlideHasSky(note)?riseParts(note):null,part=parts?opts.slidePart|0:0;
-    if(parts&&!riseSeen(note,part===1?parts.ground:part>1?parts.slope:parts.top,g))return;
+    const win=parts?riseWindow(note,part===1?parts.ground:part>1?parts.slope:parts.top,g):null;if(parts&&!win)return;
     if(part===2&&rise.wall)drawRiseFront(note,g,alpha);
     if(part===3)markRiseEdge(note,g);
-    if(!band.slide(note,g.travel,g.rect,g.halfH,sizeScale))return;
+    if(!band.slide(note,g.travel,g.rect,g.halfH,sizeScale,win))return;
     // 案3(2026-10-16): 空中スライドを、白い芯から手の色がにじむ半透明の光の帯にする。GPU の帯の描き方のまま(社長「GPU から外すと重い」)。
     //   2D の描き方(drawSkySlideZ の case3)と同じ考え: 手の色の薄い塗り・外へにじむ縁・手の色の芯(足し算)・白い芯(足し算)
     if(case3&&!eclipse&&!failed&&opts.skySlideRgb&&skyZOn()){
@@ -18998,10 +19008,7 @@ const rhythmBuildCanvasRenderer=()=>{
           band.done();return;
         }
         const keep=part===1?{spans:riseNear(parts.raised,now),inside:false}:{spans:riseNear(part===3?parts.slope:parts.top,now),inside:true},core=riseNear(parts.raised,now),lit={light:rise.light,folds:riseNear(parts.folds,now,'fold')};
-        if(B&&part!==1){
-          band.pass('edges',{mode:10,wall:B.share,wallMax:B.max,flare:B.flare,side:B.side,taper:60,color:`rgba(${B.rgb},${B.alpha})`,color2:`rgba(${B.rgb2},${B.low})`,alpha,stencil:false,keep});
-          if(B.foot)band.pass('edges',{mode:11,wall:B.share*1.1,wallMax:B.max*1.1,wallFrom:.8,flare:B.flare,side:.8,taper:60,color:`rgba(255,236,250,${B.foot})`,alpha,stencil:false,keep});
-        }
+        if(B&&part!==1)band.pass('edges',{mode:10,wall:B.share,wallMax:B.max,flare:B.flare,side:B.side,foot:B.foot,taper:60,color:`rgba(${B.rgb},${B.alpha})`,color2:`rgba(${B.rgb2},${B.low})`,alpha,stencil:false,keep});
         const face=rhythmSkySlideByHand()?{mode:0,color:`rgba(${handRgb},${A.alpha})`}:{mode:9,color:`rgba(${A.ground||handRgb},${A.alpha})`,color2:`rgba(${A.air||handRgb},${A.alpha})`,spans:core};
         band.pass('fill',{...face,glass:glassShine(),raised:part!==1,trimmed:eclipse,alpha,minHw:A.minHalfWidthPx,stencil:true,keep,...lit});
         if(part!==1){
