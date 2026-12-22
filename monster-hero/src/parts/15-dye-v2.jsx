@@ -35,7 +35,8 @@ const DYE_V2_SMOOTH_IDS = Object.freeze({ Yggdrasil: true, Snegurochka: true, Mi
 const DYE_V2_MASK_SIZE_OF = Object.freeze({});
 // 染め直した絵の長い辺の上限(px)。画面に出すときは768px(DYED_BAKE_MAX_SIDE)へ縮めて焼くので、見た目の細かさは変わらない。
 //   部位の数だけ染めた絵を持つので小さくする。ミーア・パンドラは顔の切り取りに260px・311px残すため960
-const DYE_V2_RECOLOR_MAX_SIDE = Object.freeze({ Mia: 960, Eiki: 768, Oboro: 768, Yggdrasil: 768, Snegurochka: 768, Pixie: 768, Pandora: 960,
+//   モッチーは前から384px。ここに書くと、染める計算を裏の作業(Worker)でする
+const DYE_V2_RECOLOR_MAX_SIDE = Object.freeze({ Mocchi: 384, Mia: 960, Eiki: 768, Oboro: 768, Yggdrasil: 768, Snegurochka: 768, Pixie: 768, Pandora: 960,
   Plant: 768, Ark: 768, Mitarashi: 768, Yaobikuni: 960, Undine: 960 });
 // 黒(社長「もっと黒くする」。前は 0.06〜0.32 で濃い灰色だった)
 const DYE_V2_BLACK = Object.freeze({ h: 0, s: 0, vMin: 0.03, vMax: 0.2 });
