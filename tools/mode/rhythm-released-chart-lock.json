@@ -189,7 +189,7 @@
   "journey/easy": "0c124419c3e218f9",
   "journey/normal": "01805e00411a99f9",
   "journey/hard": "c4ef5ed715c497c4",
-  "journey/expert": "9cd8a7755e3cc2c2",
+  "journey/expert": "574cff72be54a427",
   "journey/master": "726dd679c1a5ba96",
   "sheriruth/easy": "eb9cc276a1aff768",
   "sheriruth/normal": "60c7d5f6ba1b1b1c",
@@ -1829,6 +1829,13 @@
     "deinos_phainein/expert",
     "deinos_phainein/master",
     "deinos_phainein/hell"
+   ]
+  },
+  {
+   "at": "2026-12-22 13:24",
+   "reason": "Journey EXPERT のモンスターノーツの枠の番号を上から順(1→2→3→4)に直した。台帳「2026-12-22 r1222-050 ビート部(Journey の譜面」",
+   "changed": [
+    "journey/expert"
    ]
   }
  ]
