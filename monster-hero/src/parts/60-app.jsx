@@ -3499,7 +3499,7 @@ function MonsterHeroGame() {
   // big = 絵を 64px に(M/B管理の一覧。絵を札の主役にする・2026-12-06 r1206-006)
   // M/B管理の3一覧だけは、並べ替えに使った同じ個体の総合力・絆Lvを受け取る。
   // ほかの画面は今までどおりその場で計算。mon の指定（null で総合力を隠す場合も）が最優先。
-  const renderMonsterCardBody = ({ masu=null, base, listEntry=null, mon=undefined, info=undefined, sub=undefined, status=null, extra=null, badge=null, nameBand=false, big=false }) => {
+  const renderMonsterCardBody = ({ masu=null, base, listEntry=null, mon=undefined, info=undefined, sub=undefined, status=null, extra=null, badge=null, nameBand=false, big=homeRefreshOn()&&TEMPLE_MON_CARD_STATES.includes(gameState) }) => {
     if (!base) return null;
     const fused = (masu?.fusionHistory || []).length > 0;
     const power = mon !== undefined ? (mon ? monsterPowerOf(mon) : null)
@@ -5255,6 +5255,15 @@ function MonsterHeroGame() {
   ]);
   const PROFILE_BGM_STATES = ['ROSTER','OWNED_MONSTERS','MASU_MONS','MASU_ENHANCE','MASU_TRANSCEND_ENHANCE','MASU_AUTO_ENHANCE','MASU_SOUL_TRAITS'];
   // マスモンの専用育成画面。ここを開いているあいだは詳細モーダルを重ねない(詳細のほうが手前に出てしまうため)
+  // 神殿の一覧。新しい見た目では、札の絵を大きく出す(templeMonCard と組)
+  // 神殿の中にいる間だけ、儀式の円盤の下ごしらえを持つ(始まる時に手が止まらない)。離れたら手放す
+  const riteWarmHere = gameState==='MASU_REGENERATION'||gameState==='MASU_REGENERATION_DETAIL'||/^MASU_(FUSION|DONATION|OFFERING|REBIRTH|REINCARNATE|TRANSCENDENCE|SOUL_RANK)$/.test(gameState);
+  useEffect(()=>{ if (!homeRefreshOn()||!riteWarmHere) return undefined; const id=setTimeout(riteWarm,350); return ()=>{ clearTimeout(id); riteCool(); }; },[riteWarmHere]);
+  const riteSoulNext = gameState==='MASU_SOUL_RANK'&&soulRankSelectedId ? Math.min(5,(normalizeMasuProgression(masuMonsRef.current.find(m=>String(m.id)===String(soulRankSelectedId))||{}).soulRankStage||0)+1) : 0;
+  useEffect(()=>{ if (homeRefreshOn()&&riteWarmHere) riteWarmSounds(gameState,riteSoulNext); },[gameState,riteWarmHere,riteSoulNext]); // 儀式の音の先読み
+  const enhanceSoundScreen = !homeRefreshOn() ? '' : gameState==='MASU_SOUL_TRAITS' ? gameState : masuMonDetail ? 'MASU_DETAIL' : '';
+  useEffect(()=>{ if (enhanceSoundScreen) riteWarmSounds(enhanceSoundScreen); },[enhanceSoundScreen]); // 固有技・魂格特性の強化の音も先に読む
+  const TEMPLE_MON_CARD_STATES = ['MASU_FUSION','MASU_DONATION','MASU_OFFERING','MASU_REBIRTH','MASU_REINCARNATE','MASU_TRANSCENDENCE','MASU_SOUL_RANK'];
   const MASU_ENHANCE_STATES = ['MASU_ENHANCE','MASU_TRANSCEND_ENHANCE','MASU_AUTO_ENHANCE','MASU_SOUL_TRAITS'];
   // 1回のプレイの中で流れる画面。「まだ1度も戦っていない準備中」か「WAVEを終えたあと」かで曲を分ける。
   //  ・準備中(最初の勇者モン選択〜最初のバトルの直前) … 強化フェーズの曲
@@ -10779,7 +10788,7 @@ function MonsterHeroGame() {
       storeSet('mh_masu_mons', next, false);
       return next;
     });
-    Audio_.se.levelUp();
+    if (!homeRefreshOn()) Audio_.se.levelUp(); // 新しい画面は、光に合わせた音を 65-refresh-enhance.jsx が鳴らす
     return updatedMasu;
   };
 
@@ -10853,7 +10862,7 @@ function MonsterHeroGame() {
       storeSet('mh_masu_mons', next, false);
       return next;
     });
-    Audio_.se.levelUp();
+    riteEnhanceSound('line');
     return updatedMasu;
   };
   // 固有技のオリジナル強化を確定。plan は { 種類id: 確定後の目盛り数 }。中身の検証は applyUniqueBoostPlan(だめなら保存しない)
@@ -10866,7 +10875,7 @@ function MonsterHeroGame() {
       storeSet('mh_masu_mons', next, false);
       return next;
     });
-    Audio_.se.levelUp();
+    riteEnhanceSound('line');
     return result.nextMasu;
   };
   // 魂格特性の強化を確定。未使用魂格Pは保存せず、最高初到達Lvと振り分けから毎回導出する。
@@ -10889,7 +10898,7 @@ function MonsterHeroGame() {
       setMasuMonDetail(prev=>prev&&String(prev.id)===String(masuId)?result.nextMasu:prev);
       setSoulTraitSelectedId(null);
       setSoulTraitDraftLevels(0);
-      Audio_.se.levelUp();
+      riteEnhanceSound('line');
       return result;
     } catch {
       setSoulTraitError('魂格特性を保存できませんでした。魂格Pは消費していません。');
@@ -10925,7 +10934,7 @@ function MonsterHeroGame() {
       setSoulTraitRespecOpen(false);
       setSoulTraitSelectedId(null);
       setSoulTraitDraftLevels(0);
-      Audio_.se.levelUp();
+      riteEnhanceSound('reset');
       return reset;
     } catch {
       setSoulTraitError('魂格再編を保存できませんでした。本・結晶・魂格Pは変更していません。');
@@ -11384,7 +11393,7 @@ function MonsterHeroGame() {
       const skill = result.raisesSkill ? getRebirthSkillChoices(masu).find(choice=>choice.key===result.skillKey) : null;
       setRebirthAnimation({ masu:result.nextMasu, base, raisesSkill:result.raisesSkill, keptSkillPoints:result.keptSkillPoints,
         skillName:skill?.name || '固有技', skillLevel:result.skillLevel, gainedPoints:result.gainedPoints });
-      setTimeout(()=>{ setRebirthAnimation(null); setRebirthSelectedId(null); setRebirthSkillKey(null); rebirthProcessingRef.current=false; }, 4100);
+      riteHold(()=>{ setRebirthAnimation(null); setRebirthSelectedId(null); setRebirthSkillKey(null); rebirthProcessingRef.current=false; }, 4100);
     } catch {
       rebirthProcessingRef.current=false;
       setRebirthError('限界突破のデータを保存できませんでした。もう1度お試しください。');
@@ -11415,7 +11424,7 @@ function MonsterHeroGame() {
       addAssistantBond('breakthrough');
       const base = ALL_PLAYER_MONSTERS[masu.baseId];
       setTranscendAnimation({ masu:result.nextMasu, base, fromLevelCap:result.fromLevelCap, toLevelCap:result.toLevelCap });
-      setTimeout(()=>{ setTranscendAnimation(null); setTranscendSelectedId(null); transcendProcessingRef.current=false; }, prefersReducedMotion()?900:4400);
+      riteHold(()=>{ setTranscendAnimation(null); setTranscendSelectedId(null); transcendProcessingRef.current=false; }, prefersReducedMotion()?900:4400);
     } catch {
       transcendProcessingRef.current=false;
       setTranscendError('超越のデータを保存できませんでした。もう1度お試しください。');
@@ -11453,7 +11462,7 @@ function MonsterHeroGame() {
         fromStage:result.fromStage, toStage:result.toStage,
         fromLevelCap:result.fromLevelCap, toLevelCap:result.toLevelCap,
       });
-      setTimeout(()=>{
+      riteHold(()=>{
         setSoulRankAnimation(null);
         setSoulRankSelectedId(null);
         soulRankProcessingRef.current=false;
@@ -11489,7 +11498,8 @@ function MonsterHeroGame() {
       if (gained > 0 && STAT_POINT_KEYS[key]) lines.push(`基礎${STAT_POINT_KEYS[key]} +${gained}`);
     });
     const base = ALL_PLAYER_MONSTERS[applied.masu.baseId];
-    setEffect({ type:'transcendEnhance', label:'超越強化！', icon:'🌟', monEmoji:base?.emoji,
+    // 新しい見た目では、その場で光らせる(65-refresh-enhance.jsx)ので、全画面の札は出さない
+    if (!homeRefreshOn()) setEffect({ type:'transcendEnhance', label:'超越強化！', icon:'🌟', monEmoji:base?.emoji,
       imgUrl:base?.iconUrl, baseId:applied.masu.baseId, colors:getMasuColors(applied.masu),
       subLabel:lines.join('\n') });
     setTimeout(()=>setEffect(null), TRANSCEND_ENHANCE_FX_MS);
@@ -11696,7 +11706,7 @@ function MonsterHeroGame() {
     if (!base) return;
     const masu = { id:'transcend-preview', baseId:base.id, name:base.name, bondXp:0, rebirthCount:FINAL_BREAKTHROUGH_COUNT, reincarnateCount:0, colors:[], transcended:true };
     setTranscendAnimation({ masu, base, fromLevelCap:MAX_MASU_LEVEL_CAP, toLevelCap:TRANSCEND_LEVEL_CAP });
-    setTimeout(()=>setTranscendAnimation(null), prefersReducedMotion()?900:4400);
+    riteHold(()=>setTranscendAnimation(null), prefersReducedMotion()?900:4400);
   };
   // 転生: レベルを99ぶん返して、振った強化をすべて振り直す
   // お布施: ダイヤを払って絆経験値を与え、頼まれれば限界突破・転生まで続ける。
@@ -11748,7 +11758,7 @@ function MonsterHeroGame() {
       const base = ALL_PLAYER_MONSTERS[masu.baseId];
       const skill = result.raisesSkill ? getRebirthSkillChoices(masu).find(choice=>choice.key===result.skillKey) : null;
       setReincarnateAnimation({ times:result.count, masu:result.nextMasu, base, raisesSkill:result.raisesSkill, keptSkillPoints:result.keptSkillPoints, skillName:skill?.name || '固有技', skillLevel:result.skillLevel, fromLevel:result.fromLevel, nextLevel:result.nextLevel, nextPoints:result.nextPoints });
-      setTimeout(()=>{ setReincarnateAnimation(null); setReincarnateSelectedId(null); setReincarnateSkillKey(null); reincarnateProcessingRef.current=false; }, 4100);
+      riteHold(()=>{ setReincarnateAnimation(null); setReincarnateSelectedId(null); setReincarnateSkillKey(null); reincarnateProcessingRef.current=false; }, 4100);
     } catch {
       reincarnateProcessingRef.current=false;
       setReincarnateError('転生データを保存できませんでした。もう1度お試しください。');
@@ -11777,7 +11787,7 @@ function MonsterHeroGame() {
       const first = result.done[0].result;
       const firstMasu = first.nextMasu;
       setReincarnateAnimation({ bulk:result.count, total:result.total, times:1, masu:firstMasu, base:ALL_PLAYER_MONSTERS[firstMasu.baseId], raisesSkill:false, keptSkillPoints:first.keptSkillPoints, fromLevel:first.fromLevel, nextLevel:first.nextLevel, nextPoints:first.nextPoints, gainedPoints:result.gainedPoints, stopReason:result.stopReason });
-      setTimeout(()=>{ setReincarnateAnimation(null); reincarnateProcessingRef.current=false; }, 4100);
+      riteHold(()=>{ setReincarnateAnimation(null); reincarnateProcessingRef.current=false; }, 4100);
       return { ok:true, count:result.count, stopReason:result.stopReason };
     } catch {
       reincarnateProcessingRef.current=false;
@@ -11847,7 +11857,7 @@ function MonsterHeroGame() {
       setMasuMonDetail(null);
       setDonationSelectedIds([]); setDonationConfirmOpen(false);
       const animationMasu=result.donated[0];
-      setDonationAnimation({ name: result.donated.length===1?animationMasu.name:`${result.donated.length}体`, baseId: animationMasu.baseId, src: masuDisplayImageUrl(ALL_PLAYER_MONSTERS[animationMasu.baseId]), colors: getMasuColors(animationMasu), diamonds: result.diamonds, psyche:result.psyche });
+      setDonationAnimation({ count: result.donated.length, name: result.donated.length===1?animationMasu.name:`${result.donated.length}体`, baseId: animationMasu.baseId, src: masuDisplayImageUrl(ALL_PLAYER_MONSTERS[animationMasu.baseId]), colors: getMasuColors(animationMasu), diamonds: result.diamonds, psyche:result.psyche });
       await wait(1500);
       setDonationAnimation(null);
       setDonationResult({ count:result.donated.length, name:result.donated[0]?.name, diamonds: result.diamonds, psyche:result.psyche, gold: result.nextGold });
@@ -11936,7 +11946,7 @@ function MonsterHeroGame() {
     if (!masuBaselineRepresentationsMatch(masu)) return null;
     setMasuMons(prev => { const next = [...prev, masu]; storeSet('mh_masu_mons', next, false); return next; });
     setMasuRegisteredThisRun(true);
-    if (typeof rewardFxCard === 'function' && rewardFxCard({ title:'マスモンに登録しました', rows:[{ name:masu.name, amount:'', pic:base.imgUrl?<img src={base.imgUrl} alt=""/>:null, mark:'paw' }] })) rewardFxSe('trainingGoal');
+    if (typeof rewardFxCard === 'function') rewardFxCard({ title:'マスモンに登録しました', se:'regist', rows:[{ name:masu.name, amount:'', pic:base.imgUrl?<img src={base.imgUrl} alt=""/>:null, mark:'paw' }] });
     return masu;
   };
 
@@ -13682,6 +13692,7 @@ function MonsterHeroGame() {
     // ミッションの受け取り中は動かない(古いギフト一覧で保存し直さないため)。ミッションの中から呼ぶときは baseGifts を渡す
     if (giftClaimingRef.current || (!baseGifts && missionClaimingRef.current)) return null;
     giftClaimingRef.current = true;
+    if (typeof rewardFxWarm === 'function') rewardFxWarm('gift'); // 保存している間に、受け取った音を先に読む
     const run = async () => { try {
       const wanted = new Set(ids);
       // 列の順番が来てから、保存から読み直す(画面の控えは、ほかの書き足しのぶんが入る前の古い一覧のことがある)
@@ -13757,8 +13768,7 @@ function MonsterHeroGame() {
       // 何をいくつ手に入れたかを見せる(保存に成功したあとだけ。失敗して巻き戻したときは出さない)
       const rewards = summarizeClaimedGiftRewards(claimedGifts);
       // 新しい見た目(全画面の一新)では、閉じるまで進めない窓のかわりに、ひとりでに消える石の札を出す(中身は「受取済み」で見返せる)
-      if (typeof rewardFxCard !== 'function' || !rewardFxCard({ title, rows:rewards.map(rewardFxGiftRow) })) setRewardReceipt({ title, rewards, count:claimedCount });
-      try { Audio_.se.levelUp(); } catch {}
+      if (typeof rewardFxCard !== 'function' || !rewardFxCard({ title, se:'gift', rows:rewards.map(rewardFxGiftRow) })) { setRewardReceipt({ title, rewards, count:claimedCount }); try { Audio_.se.levelUp(); } catch {} }
       return { count:claimedCount, rewards };
     } finally { giftClaimingRef.current = false; } };
     return inGiftWrite ? run() : runGiftWrite(run);
@@ -20429,13 +20439,13 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
     });
     const clearDraft=()=>setUniqueSkillPointDrafts(prev=>{const next={...prev};delete next[String(masu.id)];return next;});
     return (
-      <div className={`bg-black/40 p-2 rounded-xl border ${normalized.uniqueSkillPoints>0?'border-amber-400/60':'border-white/10'}`}>
+      <div data-unique-point-box={normalized.uniqueSkillPoints>0?'on':'off'} className={`bg-black/40 p-2 rounded-xl border ${normalized.uniqueSkillPoints>0?'border-amber-400/60':'border-white/10'}`}>
         <div className="flex items-center justify-between gap-2 mb-1"><div className={`text-[10px] uppercase font-black ${normalized.uniqueSkillPoints>0?'text-amber-300':'text-slate-400'}`}>固有技強化</div><div className={`text-[10px] font-black flex items-center gap-1 ${normalized.uniqueSkillPoints>0?'text-amber-300':'text-slate-500'}`}><Sparkles size={10}/>未使用 固有技P：{normalized.uniqueSkillPoints}</div></div>
-        {(normalized.uniqueSkillPoints>0||hasMaxedSkill)&&<>{normalized.uniqueSkillPoints>0&&<div className="text-[8px] text-slate-400 font-bold mb-1.5 leading-tight">＋／－で仮配分し、「強化を確定」で反映します。</div>}
+        {(normalized.uniqueSkillPoints>0||hasMaxedSkill)&&<>{normalized.uniqueSkillPoints>0&&<div className="text-[8px] text-slate-400 font-bold mb-1.5 leading-tight">{homeRefreshOn()?'上げる技を選んで「強化を確定」':'＋／－で仮配分し、「強化を確定」で反映します。'}</div>}
         <div className="space-y-1.5">{choices.map(choice=>{const amount=Math.max(0,Math.floor(Number(draft[choice.key])||0)),after=choice.level+amount,current=uniqueSkillAtLevel(choice.unique,after),maxed=choice.level>=MAX_UNIQUE_SKILL_LEVEL;return (
-          <div key={choice.key} className="rounded-lg border border-white/10 bg-slate-900/80 px-2 py-1.5 min-w-0"><div className="flex items-center justify-between gap-2"><span className="min-w-0 truncate text-[10px] font-black text-white">{current?.name||choice.name}</span><span className="shrink-0 text-[9px] font-mono font-black text-amber-300">{maxed?`Lv.${choice.level} MAX`:`Lv.${choice.level} → Lv.${after}`}</span></div>{!maxed&&<div className="mt-1 flex items-center justify-end gap-2"><button aria-label={`${current?.name||choice.name}の仮配分を減らす`} disabled={amount<=0} onClick={()=>changeDraft(choice.key,-1)} className="w-9 min-h-[36px] rounded-lg bg-slate-700 text-base font-black disabled:opacity-30">−</button><span className="w-8 text-center text-[11px] font-mono font-black text-amber-200">＋{amount}</span><button aria-label={`${current?.name||choice.name}の仮配分を増やす`} disabled={remaining<=0||after>=MAX_UNIQUE_SKILL_LEVEL} onClick={()=>changeDraft(choice.key,1)} className="w-9 min-h-[36px] rounded-lg bg-amber-700 text-base font-black disabled:opacity-30">＋</button></div>}
+          <div key={choice.key} data-unique-point-row={amount>0?'on':''} className="rounded-lg border border-white/10 bg-slate-900/80 px-2 py-1.5 min-w-0">{homeRefreshOn()&&<RefreshGainLight value={choice.level+Object.values(uniqueBoostStepsOf(normalized,choice.key)).reduce((n,v)=>n+(Number(v)||0),0)}/>}<div className="flex items-center justify-between gap-2"><span className="min-w-0 truncate text-[10px] font-black text-white">{current?.name||choice.name}</span><span className="shrink-0 text-[9px] font-mono font-black text-amber-300">{maxed?`Lv.${choice.level} MAX`:`Lv.${choice.level} → Lv.${after}`}</span></div>{!maxed&&<div className="mt-1 flex items-center justify-end gap-2"><button aria-label={`${current?.name||choice.name}の仮配分を減らす`} disabled={amount<=0} onClick={()=>changeDraft(choice.key,-1)} className="w-9 min-h-[36px] rounded-lg bg-slate-700 text-base font-black disabled:opacity-30">−</button><span className="w-8 text-center text-[11px] font-mono font-black text-amber-200">＋{amount}</span><button aria-label={`${current?.name||choice.name}の仮配分を増やす`} disabled={remaining<=0||after>=MAX_UNIQUE_SKILL_LEVEL} onClick={()=>changeDraft(choice.key,1)} className="w-9 min-h-[36px] rounded-lg bg-amber-700 text-base font-black disabled:opacity-30">＋</button></div>}
           {/* Lv.8(MAX)の技は、余った固有技Pでオリジナル強化を積める(2026-11-07 社長)。積んだ強化は行に小さく出す */}
-          {maxed&&(()=>{const summary=uniqueBoostSummaryText(uniqueBoostStepsOf(normalized,choice.key));return <div className="mt-1 flex items-center justify-between gap-2 min-w-0"><span data-unique-boost-summary className={`min-w-0 text-[9px] font-black leading-tight ${summary?'text-amber-200':'text-slate-500'}`}>{summary?`✨ ${summary}`:'オリジナル強化:なし'}</span><button type="button" data-unique-boost-open aria-label={`${current?.name||choice.name}のオリジナル強化を開く`} onClick={()=>setUniqueBoostTarget({masuId:masu.id,skillKey:choice.key})} className="shrink-0 min-h-[40px] px-2.5 rounded-xl bg-gradient-to-b from-amber-500 to-orange-700 text-white text-[10px] font-black active:scale-95">✨ オリジナル強化</button></div>;})()}</div>
+          {maxed&&(()=>{const summary=uniqueBoostSummaryText(uniqueBoostStepsOf(normalized,choice.key));return <div className="mt-1 flex items-center justify-between gap-2 min-w-0"><span data-unique-boost-summary className={`min-w-0 text-[9px] font-black leading-tight ${summary?'text-amber-200':'text-slate-500'}`}>{summary?`${homeRefreshOn()?'':'✨ '}${summary}`:'オリジナル強化:なし'}</span><button type="button" data-unique-boost-open aria-label={`${current?.name||choice.name}のオリジナル強化を開く`} onClick={()=>setUniqueBoostTarget({masuId:masu.id,skillKey:choice.key})} className="shrink-0 min-h-[40px] px-2.5 rounded-xl bg-gradient-to-b from-amber-500 to-orange-700 text-white text-[10px] font-black active:scale-95">{homeRefreshOn()?'オリジナル強化':'✨ オリジナル強化'}</button></div>;})()}</div>
         );})}</div>
         {normalized.uniqueSkillPoints>0&&<><div className="mt-2 flex items-center justify-between text-[10px] font-black"><span className="text-slate-400">残りP</span><span className="text-amber-300">{remaining}</span></div><div className="grid grid-cols-[minmax(0,1fr)_minmax(0,2fr)] gap-2 mt-2"><button disabled={allocated<=0} onClick={clearDraft} className="min-h-[42px] rounded-xl bg-slate-700 text-[10px] font-black disabled:opacity-30">キャンセル</button><button disabled={allocated<=0} onClick={()=>{const updated=spendUniqueSkillPoint(masu.id,draft);if(updated){clearDraft();if(onUpdated)onUpdated(updated);}}} className="min-h-[42px] rounded-xl bg-amber-600 text-[11px] font-black disabled:opacity-30">強化を確定</button></div></>}</>}
         <div className="mt-2 border-t border-white/10 pt-2">
@@ -20503,7 +20513,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
     const xpPct = bondMaxed ? 100 : lvl ? Math.max(0, Math.min(100, (lvl.xpIntoLevel / Math.max(1, lvl.xpForNext)) * 100)) : 0;
     const fused = masu ? (masu.fusionHistory || []).length > 0 : false;
     return (
-      <div className="flex items-start gap-3 border-b border-white/10 pb-3 shrink-0">
+      <div data-mh-detail-head={masu&&norm.soulRankStage>0?'soul':undefined} className="flex items-start gap-3 border-b border-white/10 pb-3 shrink-0">
         <div className="relative w-[68px] h-[68px] shrink-0" style={{isolation:'isolate'}}>
           <div className={`w-[68px] h-[68px] rounded-full overflow-hidden border ${fused ? 'border-amber-400 ring-2 ring-amber-400' : masu ? 'border-pink-400/40' : 'border-white/15'}`}>
             {(mon.iconUrl || mon.imgUrl)
@@ -21575,7 +21585,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
             ギフトボックスへ移動するボタンなので、設定の途中で押せるとそこから抜けられてしまう。
             報酬はすでにギフトボックスへ配ってあるので、出すのを遅らせても何も失われない
             (設定を終えてHOMEへ着いた時点でそのまま出る。2026-09-12・ユーザー指摘) */}
-        {loginBonusPopup&&onboarded&&!onboardingPreview&&!holdPopupsInBattle&&!loginBonusGuideBusy&&loginBonusGuideClear&&<div className="fixed inset-0 flex overflow-y-auto p-4" style={{zIndex:60000,backgroundColor:'rgba(2,6,23,.88)'}} role="dialog" aria-modal="true" aria-label="ログインボーナス"><div data-login-bonus-popup className="m-auto w-full max-w-sm rounded-[22px] border-2 border-amber-300 bg-slate-950 p-4 text-center shadow-2xl"><div className="-mx-4 -mt-4 mb-3 rounded-t-[20px] border-b border-amber-300/30 bg-[#2a1d08] px-4 py-3"><h2 className="text-[16px] font-black text-amber-100">ログインボーナス</h2><div className="mt-0.5 text-[20px] font-black tabular-nums text-[#fde047]">{loginBonusPopup.day}<small className="ml-0.5 text-[13px] text-amber-200">日目</small></div></div><div className="mb-3 space-y-1.5">{loginBonusPopup.rewards.map((reward,i)=>{const text=giftRewardText(reward);const cut=text.lastIndexOf(' ×');const name=cut>0?text.slice(0,cut):text;const amount=cut>0?text.slice(cut+1):'';return <div key={i} className="flex min-h-[44px] items-center justify-between gap-2 rounded-xl border border-white/10 bg-black/40 px-3 py-1.5">{typeof RewardFxSeal==='function'&&rewardFxOn()&&<RewardFxSeal row={rewardFxGiftRow(reward)}/>}<span className="min-w-0 flex-1 text-left text-[13px] font-black leading-tight text-white" style={JA_LABEL_STYLE}>{name}</span>{amount&&<b className="shrink-0 whitespace-nowrap text-[16px] font-black tabular-nums text-[#fde047]">{amount}</b>}</div>;})}</div>{renderLoginBonusList(loginBonusPopup.day)}<div className="mt-3 grid grid-cols-2 gap-2"><PlateButton thin wide onClick={()=>setLoginBonusPopup(null)}>閉じる</PlateButton><PlateButton wide onClick={()=>{setLoginBonusPopup(null);openGiftBox();}}>ギフトを確認</PlateButton></div></div></div>}
+        {loginBonusPopup&&onboarded&&!onboardingPreview&&!holdPopupsInBattle&&!loginBonusGuideBusy&&loginBonusGuideClear&&<div className="fixed inset-0 flex overflow-y-auto p-4" style={{zIndex:60000,backgroundColor:'rgba(2,6,23,.88)'}} role="dialog" aria-modal="true" aria-label="ログインボーナス">{typeof RewardFxSound==='function'&&rewardFxOn()&&<RewardFxSound/>}<div data-login-bonus-popup className="m-auto w-full max-w-sm rounded-[22px] border-2 border-amber-300 bg-slate-950 p-4 text-center shadow-2xl"><div className="-mx-4 -mt-4 mb-3 rounded-t-[20px] border-b border-amber-300/30 bg-[#2a1d08] px-4 py-3"><h2 className="text-[16px] font-black text-amber-100">ログインボーナス</h2><div className="mt-0.5 text-[20px] font-black tabular-nums text-[#fde047]">{loginBonusPopup.day}<small className="ml-0.5 text-[13px] text-amber-200">日目</small></div></div><div className="mb-3 space-y-1.5">{loginBonusPopup.rewards.map((reward,i)=>{const text=giftRewardText(reward);const cut=text.lastIndexOf(' ×');const name=cut>0?text.slice(0,cut):text;const amount=cut>0?text.slice(cut+1):'';return <div key={i} className="flex min-h-[44px] items-center justify-between gap-2 rounded-xl border border-white/10 bg-black/40 px-3 py-1.5">{typeof RewardFxSeal==='function'&&rewardFxOn()&&<RewardFxSeal row={rewardFxGiftRow(reward)}/>}<span className="min-w-0 flex-1 text-left text-[13px] font-black leading-tight text-white" style={JA_LABEL_STYLE}>{name}</span>{amount&&<b className="shrink-0 whitespace-nowrap text-[16px] font-black tabular-nums text-[#fde047]">{amount}</b>}</div>;})}</div>{renderLoginBonusList(loginBonusPopup.day)}<div className="mt-3 grid grid-cols-2 gap-2"><PlateButton thin wide onClick={()=>setLoginBonusPopup(null)}>閉じる</PlateButton><PlateButton wide onClick={()=>{setLoginBonusPopup(null);openGiftBox();}}>ギフトを確認</PlateButton></div></div></div>}
 
         {gameState==='MB_MANAGEMENT'&&(()=>{
           /* M/B管理の入口(2026-12-05 r1205-045・神殿の手本に当てはめた)。前は「線のアイコン + 題 + 説明 + ›」の同じ行が8つと、
@@ -22824,7 +22834,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
           const xpRows=[MAX_MASU_LEVEL_CAP,MAX_MASU_LEVEL_CAP+1,MAX_MASU_LEVEL_CAP+10,MAX_MASU_LEVEL_CAP+50,TRANSCEND_LEVEL_CAP-1];
           // 転生タブぶん。超越側の previewMasu と名前がぶつからないよう別名にしてある
           const reincarnatePreview=(count)=>({id:`reincarnate-preview-${count}`,baseId:previewBase.id,name:previewBase.name,bondXp:0,rebirthCount:3,reincarnateCount:count,colors:[]});
-          const playPreview=(soulRankStage=0)=>{const masu={...reincarnatePreview(3),soulRankStage};setReincarnateAnimation({masu,base:previewBase,fromLevel:100,nextLevel:1,raisesSkill:false,keptSkillPoints:1,nextPoints:13});setTimeout(()=>setReincarnateAnimation(null),4100);};
+          const playPreview=(soulRankStage=0)=>{const masu={...reincarnatePreview(3),soulRankStage};setReincarnateAnimation({masu,base:previewBase,fromLevel:100,nextLevel:1,raisesSkill:false,keptSkillPoints:1,nextPoints:13});riteHold(()=>setReincarnateAnimation(null),4100);};
           const looks=[['reincarnate','転生'],['breakthrough','限界突破★'],['transcend','超越'],['prepare','試す準備']];
           const look=looks.some(([id])=>id===masuLookTab)?masuLookTab:'reincarnate';
           if(!previewBase)return null;

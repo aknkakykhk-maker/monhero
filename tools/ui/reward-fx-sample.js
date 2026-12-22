@@ -23,6 +23,16 @@ const REV = side === 'new' ? (process.env.REV_NEW || '') : (process.env.REV_NOW 
 process.env.SHOT_DSF = process.env.SHOT_DSF || (still ? '1' : '1.5');
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.css': 'text/css', '.png': 'image/png', '.PNG': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.mp3': 'audio/mpeg', '.m4a': 'audio/mp4', '.woff2': 'font/woff2' };
 
+// COST_WHY=1 … 測る前の5秒に何が動いているか(CSS の動き・仕事の名前ごとのミリ秒)を並べる。記録そのものが重いので、数字は測りと分けて読む
+const why = async (s, cdp) => {
+  const anims = await s.page.evaluate(() => { const n = {}; document.getAnimations().filter((x) => x.playState === 'running').forEach((x) => { const t = x.effect && x.effect.target, k = `${x.animationName || x.transitionProperty || '?'} ${t ? `${t.tagName}.${String(t.className.baseVal || t.className).slice(0, 50)}${x.effect.pseudoElement || ''}` : ''}${t && t.closest('[data-disc-rebirth]') ? ' [演出の中]' : ''}`; n[k] = (n[k] || 0) + 1; }); return n; });
+  const events = []; cdp.on('Tracing.dataCollected', (e) => events.push(...e.value));
+  await cdp.send('Tracing.start', { transferMode: 'ReportEvents', categories: 'devtools.timeline,disabled-by-default-devtools.timeline,v8.execute' });
+  await s.wait(5000); const end = new Promise((r) => cdp.once('Tracing.tracingComplete', r)); await cdp.send('Tracing.end'); await end;
+  const sum = {}; events.filter((e) => e.ph === 'X').forEach((e) => { const d = e.args && e.args.data, u = d && (d.functionName || d.url) ? ` ${d.functionName || ''}@${String(d.url || '').split('/').pop().slice(0, 40)}:${d.lineNumber || ''}` : ''; const k = e.name + u; const v = sum[k] = sum[k] || [0, 0]; v[0] += (e.tdur || e.dur || 0) / 1000; v[1] += 1; });
+  console.log('動いている物', JSON.stringify(anims, null, 1)); console.log(Object.entries(sum).sort((x, y) => y[1][0] - x[1][0]).slice(0, 22).map(([k, [ms, n]]) => `${ms.toFixed(1)}ms ×${n} ${k}`).join('\n'));
+};
+
 (async () => {
   const rev = REV ? serveRev.make(ROOT, REV) : null; // 新しい側は、いまの作業ツリー(先に node tools/build.js)
   const server = http.createServer((q, r) => {
@@ -95,6 +105,7 @@ const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applica
     if (cost && process.env.COST_FROM) { await s.wait(Number(process.env.COST_FROM)); if (process.env.COST_CLOSE) { // 閉じるボタンが押せるようになるまで待って、人と同じに押す。閉じられなければ、測らずに終わる
       const btn = s.page.locator('[data-disc-rebirth] button:enabled,[data-reward-fx-close]:enabled').last(); await btn.click({ timeout: 30000 });
       await s.page.waitForFunction(() => !document.querySelector('[data-disc-rebirth],[data-mh-rite]'), null, { timeout: 15000 }); await s.wait(1500); s.closed = await s.page.evaluate(() => !document.querySelector('[data-disc-rebirth],[data-mh-rite]')); } await cdp.send('HeapProfiler.collectGarbage'); s.m0 = await metrics(); s.left = await s.page.evaluate(() => document.querySelectorAll('.rwf').length + document.getAnimations().filter((x) => x.effect && x.effect.target && x.effect.target.closest('.rwf')).length); }
+    if (cost && process.env.COST_WHY) await why(s, cdp);
     if (cost) { await s.wait(5000); const m = await metrics(); console.log(JSON.stringify({ side, scene, from: Number(process.env.COST_FROM) || 0, left: s.left, closed: s.closed, cpuMs: Math.round((m.TaskDuration - s.m0.TaskDuration) * 1000), layout: Math.round((m.LayoutDuration + m.RecalcStyleDuration - s.m0.LayoutDuration - s.m0.RecalcStyleDuration) * 1000), heapMB: +(m.JSHeapUsedSize / 1048576).toFixed(1) })); }
     else if (still) { await s.wait(Number(process.env.STILL_MS) || 3600); await s.page.screenshot({ path: outPath }); } else {
       let t = 0, n = 0;

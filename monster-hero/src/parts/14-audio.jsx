@@ -360,6 +360,7 @@ const Audio_ = (() => {
     "audio/se-flower-story-mic-check.mp3": "fb37ba1ae058",
     "audio/se-flower-story-shutter.mp3": "38601aa36007",
     "audio/se-flower-story-toy-santa.mp3": "bca1505486be",
+    "audio/se-ho-reset.mp3": "7cdecbd4c66a",
     "audio/se-lf-bond.mp3": "2eb84749ef00",
     "audio/se-lf-door-s.mp3": "2c144c3996e8",
     "audio/se-lf-door.mp3": "d1ba99a5d5b8",
@@ -392,6 +393,18 @@ const Audio_ = (() => {
     "audio/se-ms-strike-s.mp3": "5323808ea091",
     "audio/se-ms-thunder.mp3": "89d64f5e9f81",
     "audio/se-ms-water.mp3": "4370afbb690f",
+    "audio/se-pk-alt-charge.mp3": "99300655d4fa",
+    "audio/se-pk-alt-open.mp3": "63b83f37686e",
+    "audio/se-pk-cut.mp3": "2efca501a214",
+    "audio/se-pk-deal.mp3": "622da12d96f9",
+    "audio/se-pk-flip.mp3": "3654bb00b253",
+    "audio/se-pk-hold.mp3": "c1b6b41872c8",
+    "audio/se-pk-kira-charge.mp3": "f2bdf74daab0",
+    "audio/se-pk-kira-open.mp3": "29ec48056fa5",
+    "audio/se-pk-open.mp3": "6b468fb6d412",
+    "audio/se-pk-result.mp3": "8dc3352eabdd",
+    "audio/se-pk-rustle.mp3": "71a866372e8d",
+    "audio/se-pk-shine.mp3": "5167e260323a",
     "audio/se-raid-bell.mp3": "e8fef734cfde",
     "audio/se-raid-boom-big.mp3": "d5a65b75c30e",
     "audio/se-raid-boom.mp3": "a3fa2d5cfa16",
@@ -403,6 +416,27 @@ const Audio_ = (() => {
     "audio/se-raid-punch.mp3": "8b1e7fc8c8aa",
     "audio/se-raid-slash.mp3": "5c7a5a1dc9b3",
     "audio/se-raid-whoosh.mp3": "d741752e2574",
+    "audio/se-rt-disc-rare.mp3": "2a533ac39aab",
+    "audio/se-rt-disc.mp3": "18641074bb74",
+    "audio/se-rt-donation.mp3": "eb3d1bbdff79",
+    "audio/se-rt-enh-line.mp3": "03332b79cd16",
+    "audio/se-rt-enh.mp3": "163a48055f39",
+    "audio/se-rt-fusion.mp3": "a82f66258883",
+    "audio/se-rt-limit.mp3": "5142577ff385",
+    "audio/se-rt-offering.mp3": "b704ecabe6e0",
+    "audio/se-rt-reincarnate.mp3": "02e59d0dfcbb",
+    "audio/se-rt-soul1.mp3": "7cd888b59b70",
+    "audio/se-rt-soul2.mp3": "3b99e5fe77e4",
+    "audio/se-rt-soul3.mp3": "2583ce07408a",
+    "audio/se-rt-soul4.mp3": "1d338e99c038",
+    "audio/se-rt-soul5.mp3": "50b84504515a",
+    "audio/se-rt-transcend.mp3": "b790e432de93",
+    "audio/se-rw-buy.mp3": "a87be3315225",
+    "audio/se-rw-gift.mp3": "b876f7c0f8c8",
+    "audio/se-rw-happy.mp3": "81f96f7e6588",
+    "audio/se-rw-regist.mp3": "e543989276f7",
+    "audio/se-rw-small.mp3": "7e3c81150373",
+    "audio/se-rw-special.mp3": "7b1071227781",
     "audio/se-su-levelup.mp3": "1882bc0d9995",
     "audio/se-xmas-bell-toll-omen-x3.mp3": "999880760e7e",
     "audio/se-xmas-bell-toll-omen.mp3": "439abbb3dcc2",
@@ -1516,6 +1550,7 @@ const Audio_ = (() => {
   const preloadSE = (src) => { if (enabled && src) loadBuffer(src).then(() => rememberSeBuffer(src)).catch(() => {}); };
   // fg … 表の画面の音(事件簿の笑い声など)。裏の周回の効果音を止める印(backgroundSeQuiet)を見ない(fgSe と同じ考え・2026-11-27 r1126-072)
   // opts.db … その音だけの大きさの上げ下げ(dB・事件簿の素材ごとの基準そろえ。無ければ 0 = 今までどおり)
+  // opts.at … 何秒目から鳴らすか(鳴り始める直前に呼ぶ関数)。もらう演出で、読み込みが遅れた分と、とばした先に音を合わせる
   const playSeFileOn = async (src, fg, opts) => {
     // ボスの登場の音(バトルだけが使う)。MFバトルカードにいるあいだは裏の周回のものなので鳴らさない(下の setBackgroundSeQuiet)
     if (!enabled || !src || (backgroundSeQuiet && !fg)) return null;
@@ -1524,6 +1559,8 @@ const Audio_ = (() => {
     try { buffer = await loadBuffer(src); } catch (e) { return null; }
     rememberSeBuffer(src);
     if (!enabled || pageHidden || (opts?.wanted && !opts.wanted())) return null;
+    const from = typeof opts?.at === 'function' ? Math.max(0, Number(opts.at()) || 0) : 0;
+    if (from > 0 && from >= buffer.duration) return null;
     try {
       const player = new Tone.Player(buffer).connect(seBus);
       const trimDb = opts && Number.isFinite(opts.db) ? Math.max(-24, Math.min(6, opts.db)) : 0;
@@ -1531,7 +1568,7 @@ const Audio_ = (() => {
       let done = false;
       const dispose = () => { if (done) return; done = true; try { player.dispose(); } catch (e) {} };
       player.onstop = dispose;
-      player.start();
+      if (from > 0) player.start(undefined, from); else player.start();
       const stop = (fadeSec = 0.25) => {
         if (done) return;
         if (fadeSec === 0) { try { player.stop(); } catch (e) {} dispose(); return; }

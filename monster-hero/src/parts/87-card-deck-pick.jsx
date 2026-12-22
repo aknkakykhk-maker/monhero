@@ -100,7 +100,8 @@ const CardDeckPick = ({ db, decks, collection, title = 'デッキを選ぶ', not
           </div>
         )}
         {note && tab === 'own' && <p className="text-[11px] font-bold text-slate-400" style={JA_WRAP_STYLE}>{note}</p>}
-        {choices.map((c) => {
+        {homeRefreshOn() && <RefreshCardPickShelf db={db} rows={choices} sel={sel} usable={usable} onPick={(id) => { Audio_.fgSe.tap(); setSel(id); }}/>}
+        {!homeRefreshOn() && choices.map((c) => {
           const on = c.id === sel;
           const ok = usable(c);
           return (
