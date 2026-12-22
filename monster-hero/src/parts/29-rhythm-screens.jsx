@@ -1067,7 +1067,7 @@ const RhythmOptions=({value,onSave,onBack,onCalibrate=null,onLineAdjust=null,cal
 {/* マスモンの項目なので、マスモンの並びへ置く(コンボ数のあいだに挟まっていた) */}
 {field('マスモン｜能力中に光らせる',toggle('sideMonsterAbilityHighlight'),null,{full:true})}
 {field('マスモン｜能力のカットイン',toggle('monsterCutIn'),
-              'マスモンの能力が出たとき、そのマスモンの足もとに、能力の名前の札が出ます。切っても、能力の残り時間は出ます。鑑賞では、画面の端からマスモンの絵が差し込まれます（「軽量モード」と演出量「最小」では出ません）。',{full:true})}
+              'マスモンの能力が出たとき、そのマスモンの足もとに、能力の名前が出ます。切っても、能力の残り時間は出ます。鑑賞では、画面の端からマスモンの絵が差し込まれます（「軽量モード」と演出量「最小」では出ません）。',{full:true})}
 </div>
 </section>
 
