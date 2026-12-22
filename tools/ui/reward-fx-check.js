@@ -19,9 +19,12 @@ let playwright; try { playwright = require('playwright'); } catch { try { playwr
 const { openSession } = require('../playbot/lib/session');
 const { prepareVeteran } = require('../playbot/lib/seeds');
 const { SCENES } = require('../browser/visual-scenes');
+const serveRev = require('../browser/serve-rev');
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.css': 'text/css', '.png': 'image/png', '.PNG': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml' };
 (async () => {
+  const rev = serveRev.make(ROOT); // SHOT_REV=<コミット> … その版で確かめる(ほかの枝と合わせた版など)。無ければ手元の版
   const server = http.createServer((q, r) => { const f = path.join(ROOT, decodeURIComponent(q.url.split('?')[0]));
+    if (f.startsWith(ROOT + path.sep) && serveRev.serve(rev, ROOT, f, r, MIME[path.extname(f)])) return;
     if (!f.startsWith(ROOT + path.sep) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); r.end(); return; }
     r.writeHead(200, { 'Content-Type': MIME[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(r); });
   await new Promise((r) => server.listen(0, r));
