@@ -65,6 +65,7 @@ Claude 固有の会話・公開フローは [`CLAUDE.md`](../CLAUDE.md) が正�
 
 そのときの判断と根拠を残すためのもの。現行仕様の説明ではない。
 
+- [`history/rules/`](history/rules/README.md) … やめた・まとめた開発ルールのページ
 - [`history/MASU_BASELINE_HISTORY.md`](history/MASU_BASELINE_HISTORY.md)
 - [`history/MASU_BASELINE_MIGRATION_AUDIT.md`](history/MASU_BASELINE_MIGRATION_AUDIT.md)
 - [`history/RANKINGS_PRODUCTION_INVESTIGATION.md`](history/RANKINGS_PRODUCTION_INVESTIGATION.md)
