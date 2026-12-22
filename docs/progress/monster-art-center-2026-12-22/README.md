@@ -31,3 +31,9 @@ PC の Chromium で、ボットのまっさらなデータで測った値。実�
 - 新しい絵は `node tools/image/art-body-axis-check.js --sheet <png>` を見て、寄っていれば `ART_BODY_AXIS` に1行足す
 
 検査: `node tools/image/art-body-axis-check.js`(約35秒) / 撮る・測る: `node tools/image/art-body-axis-shoot.js`
+
+## 続きのメモ(マンナカくん・2026-12-22 16:30)
+- 本体はこの枝。社長に大きさの案(A 尻尾まで枠に収める / B 大きさは前のまま中心だけ寄せる)を選んでもらう → 選んだ案に合わせて `artRoom` を直す
+- そのあと: 最新の main を取り込む → `run-checks.js --changed` を回し直す → 検査が「保存データ」でミハリ必須と出している → PR(push は `node tools/ctx.js ci-turn push`)
+- 部品だけの枝 `claude/monster-art-center-parts-20261222` は順番表 `monster-art-center-parts-20261222` で先頭待ち。本体より先に入れる
+- まだ本物の画面で見ていない: 縦横ボタンで回した横・演奏中と結果・モンサクの試合・カードバトルの場・助手ライフのマスモン・染めた絵
