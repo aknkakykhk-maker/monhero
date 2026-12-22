@@ -55,7 +55,7 @@ console.log('① 計算');
     await context.route(/\/(game\/60-app|game-system\.compiled)\.js/, async (route) => { const res = await route.fetch(); await route.fulfill({ response: res, body: (await res.text()).replace(/const claimGiftIds\s*=\s*async/, (m) => `window.__APP=(code)=>eval(code);${m}`) }); });
     await context.route(/supabase\.co/, (r) => r.abort());
     await context.addInitScript(({ masus, fail }) => {
-      if (fail) { const set = Storage.prototype.setItem; Storage.prototype.setItem = function (k, v) { if (k === 'mh_soul_rank_rescue_backup_v1' && v !== 'null') throw new DOMException('full', 'QuotaExceededError'); return set.call(this, k, v); }; }
+      if (fail) { const set = Storage.prototype.setItem; Storage.prototype.setItem = function (k, v) { if (k === 'mh_masu_level_rescue_backup_v1' && v !== 'null') throw new DOMException('full', 'QuotaExceededError'); return set.call(this, k, v); }; }
       if (localStorage.getItem('mh_gold')) return;
       const put = (k, v) => localStorage.setItem(k, JSON.stringify(v));
       for (const k of ['mh_onboarded', 'mh_tutorial_seen_v1', 'mh_battle_tutorial_seen_v1', 'mh_battle_tutorial_guide_shown_v1', 'mh_kiki_intro_seen_v1', 'mh_momosuke_intro_seen_v1', 'mh_inherited_unique_level_compensation_v1', 'mh_masu_level_cap_migrated_v1', 'mh_masu_level_cap_compensation_notice_seen_v1']) put(k, true);
@@ -68,7 +68,7 @@ console.log('① 計算');
   try {
     const context = await make();
     let page = await open(context);
-    const saved = await read(page, 'mh_masu_mons'), backup = await read(page, 'mh_soul_rank_rescue_backup_v1');
+    const saved = await read(page, 'mh_masu_mons'), backup = await read(page, 'mh_masu_level_rescue_backup_v1');
     check('起動で直り、直す前の写しが残る', saved[2].transcended === true && saved[2].levelCap === 600 && backup.length === 1 && backup[0].soulRankStage === 1 && !backup[0].transcended);
     check('ダイヤは動かない', (await read(page, 'mh_gold')) === 123);
     // 先に出ている窓を閉じていくと、最後に1枚だけ出る
@@ -92,7 +92,7 @@ console.log('① 計算');
     await context.close();
     const broken = await make(true); page = await open(broken);
     const kept = await read(page, 'mh_masu_mons');
-    check('写しを書けないときは直さず、印も付けない(次に開いたときにやり直す)', !kept[2].transcended && !(await read(page, 'mh_soul_rank_rescue_v1')));
+    check('写しを書けないときは直さず、印も付けない(次に開いたときにやり直す)', !kept[2].transcended && !(await read(page, 'mh_masu_level_rescue_v1')));
     await broken.close();
   } finally { await browser.close(); }
   const ng = results.filter((x) => !x).length;

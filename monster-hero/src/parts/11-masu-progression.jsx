@@ -3065,9 +3065,9 @@ const buildFusionSoulRankInheritancePlan = ({
 // ===== 魂格を持つのに超越していないマスモンの救済(2026-12-22 社長「案A」) =====
 // 前の版の合体で、超越していない主に魂格が入り、Lv.400 から先へ進めなくなった個体を、超越済みにして続けられるようにする。
 // 足りなかった費用はもらわない。ふつうの遊び方ではこの形にならない(魂格進化は超越済みだけ・合体も超越済みの主だけ)。
-const SOUL_RANK_RESCUE_KEY = 'mh_soul_rank_rescue_v1';               // { at, masus:[{id,name,levelCap,level}] }。1回だけの印
-const SOUL_RANK_RESCUE_BACKUP_KEY = 'mh_soul_rank_rescue_backup_v1'; // 直す前の個体の写し
-const SOUL_RANK_RESCUE_SEEN_KEY = 'mh_soul_rank_rescue_seen_v1';     // お知らせを見た印
+const SOUL_RANK_RESCUE_KEY = 'mh_masu_level_rescue_v1';               // { at, masus:[{id,name,levelCap,level}] }。1回だけの印
+const SOUL_RANK_RESCUE_BACKUP_KEY = 'mh_masu_level_rescue_backup_v1'; // 直す前の個体の写し
+const SOUL_RANK_RESCUE_SEEN_KEY = 'mh_masu_level_rescue_seen_v1';     // お知らせを見た印
 const needsSoulRankRescue = (masu) => !!masu && !isTranscended(masu) && normalizeSoulRankStage(masu.soulRankStage) > 0;
 // 合体の記録から「少なくともこれだけは受け取っていた」と言える絆経験値。言い切れなければ 0(足さない)
 //   ・記録に、超越済みかもしれない副(Lv.400超・転生あり)がちょうど1体で、その副が Lv.500超(=魂格を持っていた)のときだけ
