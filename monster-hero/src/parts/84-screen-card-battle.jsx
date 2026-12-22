@@ -1517,7 +1517,7 @@ const CardBattleBoard = ({ db, game, onFinish, onProgress = null, quickRun = nul
     // 倒れた子がいたら、まんなかに赤い帯「◯◯ ダウン！ / 残り◯体」(1秒ほど・タップで消える)。決着した時は勝ち負けの演出に任せる。練習試合はドラの窓と重ねない
     const kos = evs.filter((e) => e.t === 'ko');
     if (kos.length && next.winner === null && !tutorial) later(() => {
-      refreshCardSe('down', { at: 90, db: -7, max: 6 });
+      refreshCardSe('down', { at: Math.max(0, 90 - REFRESH_CARD_SE_AHEAD), db: -7, max: 6 });
       const p0 = kos[0].p;
       const key = `down-${next.log.length}-${Date.now()}`;
       setDownBand({ key, p: p0, names: kos.filter((e) => e.p === p0).map((e) => next.players[p0].mons[e.m].name), left: next.players[p0].mons.filter((x) => !x.ko).length });

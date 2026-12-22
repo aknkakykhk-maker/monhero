@@ -552,10 +552,12 @@ const refreshCardSeElement = (kind) => {
   const color = Object.keys(SKM_COLOR).find((c) => SKM_COLOR[c][0] === sp.c1 && SKM_COLOR[c][1] === sp.c2);
   return REFRESH_CARD_SE_COLOR[color] || '';
 };
+// 効果音は、鳴らす指示から100ms先に予約されて鳴る(Tone の既定の先読み)。絵の当たる瞬間に耳へ届くように、指示をその分早く出す
+const REFRESH_CARD_SE_AHEAD = 100;
 // 1つの攻撃の音: ①大技・とどめはカットイン ②属性があれば溜め・無ければ振りかぶり ③当たり ④属性の重ね。
 //   hits … この手の当たりと回復 / no・kind … 攻めた技のカードと動きの種類(動きを流さない手は null・空)/ at … 絵が当たる時刻(動きの始まりから)/ last … 相手の最後の1体を倒した / cut … カットインが出た
 const refreshCardHitSe = (db, hits, { no = null, kind = '', at = 0, last = false, cut = false } = {}) => {
-  const se = (name, t, db0 = 0) => SeKit.play(name, { scope: 'card', max: 6, at: Math.max(0, t), db: db0 });
+  const se = (name, t, db0 = 0) => SeKit.play(name, { scope: 'card', max: 6, at: Math.max(0, t - REFRESH_CARD_SE_AHEAD), db: db0 });
   const names = new Map(); const put = (n, t) => { if (!names.has(n)) names.set(n, t); };
   const tiers = [];
   hits.forEach((h) => {
