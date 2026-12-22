@@ -183,6 +183,7 @@
 | beat-listen-time-20261222-ochinai | オチナイくん2(クロード・ビート部) | claude/beat-listen-time-overlap-1222 | c2c343179f0165dc29d7b2884982d703b712d574 | 2026-12-22 23:55 | 2026-12-22 23:55 | 準備済み | [#10570](https://github.com/aknkakykhk-maker/monhero/pull/10570) | 鑑賞の横画面で残り時間が左上のマスモンに重なるのを直す。社長「この形で公開する」・手元457本OK・ミハリ要らない・CIは回っている途中(緑を確かめてから) |
 | bundle-12-1222 | マージ係8 | claude/bundle-12-1222 | 4943db8c250eab06e3926add19b112f1961e0e3a | 2026-12-23 00:00 | 2026-12-23 00:00 | 処理中 | [#10572](https://github.com/aknkakykhk-maker/monhero/pull/10572) | 12組。CI 待ち |
 | beat-milestone-20261223-ochinai | オチナイくん2(クロード・ビート部) | claude/beat-milestone-overlap-1222 | f571a6c185cac8f8d1535487265203b2fce4c18d | 2026-12-23 00:31 | 2026-12-23 00:31 | 準備済み | [#10574](https://github.com/aknkakykhk-maker/monhero/pull/10574) | 横画面で100コンボごとの大きな字が判定の字に重なるのを直す。社長「上へずらして公開」・手元458本OK・ミハリ要らない・CIは回っている途中(緑を確かめてから) |
+| check-pick-gaps-1222 | シクミくん2 | claude/check-pick-gaps-1222 | c9fac6162421c13f752c947f60b38a3182bb05aa | 2026-12-23 00:31 | 2026-12-23 00:31 | 準備済み | [#10573](https://github.com/aknkakykhk-maker/monhero/pull/10573) | 検査の選び方の漏れと通信の取り直し。道具だけ・CI 全部成功・組 #10572 とぶつからない |
 
 ## 12月22日朝の切り替えに備えた控え（コーデックス12）
 
