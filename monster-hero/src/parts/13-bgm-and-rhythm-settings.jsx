@@ -1297,7 +1297,9 @@ const normalizeRhythmBestRecord = value => {
     judgments:Object.fromEntries(RHYTHM_JUDGMENT_IDS.map(id=>[id,count(source.judgments?.[id]??source[id])])),
     // 白いノーツ(CHAIN SLIDE)の判定の数(2026-12-10 に足した項目)。judgments と組で、自己ベストを出した演奏のもの。
     //   無い記録(それより前・白いノーツの無い譜面)は項目ごと無いまま(CLAUDE.md ⑦ 既存の値に項目を足す)
-    ...(source.nodeJudgments&&typeof source.nodeJudgments==='object'&&!Array.isArray(source.nodeJudgments)?{nodeJudgments:Object.fromEntries(RHYTHM_JUDGMENT_IDS.map(id=>[id,count(source.nodeJudgments[id])]))}:{}),};
+    ...(source.nodeJudgments&&typeof source.nodeJudgments==='object'&&!Array.isArray(source.nodeJudgments)?{nodeJudgments:Object.fromEntries(RHYTHM_JUDGMENT_IDS.map(id=>[id,count(source.nodeJudgments[id])]))}:{}),
+    // bestScore のうち、コンボボーナスの分(SINGULARITY だけ・2026-12-22 に足した項目)。ランクはこれを抜いた点で決める(rhythmBareScore)
+    ...(count(source.comboBonus)>0?{comboBonus:Math.min(count(source.comboBonus),count(source.bestScore))}:{}),};
 };
 // HELL の満点を 110万→105万にした(2026-10-12 社長の決定)。110万満点のころにデバッグで付いた HELL の自己ベストを、
 // 一度だけ 105/110 に縮める(新しい満点の上を超えないように。割合はそのまま)。5難易度の記録には触らない。
@@ -1390,6 +1392,7 @@ const mergeRhythmBestRecord = (current,result) => {
     bestScore:isNewRecord?score:previous.bestScore,
     judgments:isNewRecord?result?.judgments:previous.judgments,
     nodeJudgments:isNewRecord?result?.nodeJudgments:previous.nodeJudgments,
+    comboBonus:isNewRecord?result?.comboBonus:previous.comboBonus,
     maxCombo:Math.max(previous.maxCombo,Math.max(0,Math.floor(Number(result?.maxCombo)||0))),
     // 最後まで演奏したこと自体は played、ライフを残して終えたことが clear。
     // ★cleared を渡さない古い呼び出し(undefined)は、これまでどおりクリア扱いにする。

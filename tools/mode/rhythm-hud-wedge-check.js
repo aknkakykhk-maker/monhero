@@ -77,6 +77,10 @@ const LIFE_MAX_SCALE=(()=>{
 })();
 check('ライフ表示の最大倍率を実装から取り出せる',Number.isFinite(LIFE_MAX_SCALE),String(LIFE_MAX_SCALE));
 
+// 難易度の名札の色(5つの難易度の側)。実装の rhythmDifficultyChip から取り出す
+const DIFFICULTY_CHIP=(game.match(/const rhythmDifficultyChip=id=>[^;]*:'([^']*)';/)||[])[1]||'';
+check('難易度の名札の色を実装から取り出せる',/^bg-/.test(DIFFICULTY_CHIP),DIFFICULTY_CHIP);
+
 const headerHtml=headerJsx
   // コンボ数の倍率(--mh-combo-scale)は、いちばん大きい段の transform として写す
   .replace(/\sstyle=\{\{'--mh-combo-scale':rhythmComboTierScale\(comboTier\)\}\}/g,
@@ -89,8 +93,8 @@ const headerHtml=headerJsx
   .replace(/\son[A-Z][A-Za-z]*=\{[^}]*\}/g,'')
   // data-... の式は見た目の段階分けで、箱の位置・大きさには効かないので落とす
   .replace(/\sdata-[a-z-]+=\{[^{}]*\}/g,'')
-  // 難易度の名札は HELL だけ赤(#2737)。この検査は5つの難易度の見た目を見るので、HELL でない側の色に読み替える
-  .replace(/className=\{`([^`]*)`\}/g,(_,body)=>`class="${body.replace(/\$\{RHYTHM_RANK_COLORS\[[^\]]*\]\}/g,'text-fuchsia-200').replace(/\$\{difficulty\.id==='HELL'\?'[^']*':'([^']*)'\}/g,'$1')}"`)
+  // 難易度の名札は HELL と SINGULARITY だけ別の色(rhythmDifficultyChip)。この検査は5つの難易度の見た目を見るので、そのほかの側の色に読み替える
+  .replace(/className=\{`([^`]*)`\}/g,(_,body)=>`class="${body.replace(/\$\{RHYTHM_RANK_COLORS\[[^\]]*\]\}/g,'text-fuchsia-200').replace(/\$\{rhythmDifficultyChip\(difficulty\.id\)\}/g,DIFFICULTY_CHIP)}"`)
   .replace(/className=/g,'class=')
   .replace(/\{difficulty\.id\}/g,SAMPLE.difficulty)
   .replace(/\{song\.displayName\}/g,SAMPLE.song)

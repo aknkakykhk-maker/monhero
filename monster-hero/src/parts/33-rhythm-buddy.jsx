@@ -27,6 +27,8 @@ const RHYTHM_BUDDY_SONG_KEEP = 300;
 // HELL は 2026-10-12 社長の決定で相棒にも入れる(保存の形は項目が1つ増えるだけ。既存の5難易度の値は変えない)。
 // 画面とランキングへ出すのは公開の印が真のときだけ(rhythmBuddyShownDiffIds)
 const RHYTHM_BUDDY_DIFF_IDS = Object.freeze(['EASY', 'NORMAL', 'HARD', 'EXPERT', 'MASTER', 'HELL']);
+// SINGULARITY は HELL と同じ譜面なので、相棒の上手さ・慣れ・記録は HELL として数える(2026-12-22)。前の版の記録と混ざらないよう、難易度の名前は増やさない
+const rhythmBuddyDiffOf = (id) => (typeof rhythmChartDifficultyId === 'function' ? rhythmChartDifficultyId(id) : id);
 const rhythmBuddyShownDiffIds = () => ((typeof rhythmHellReleased === 'function' && rhythmHellReleased())
   ? RHYTHM_BUDDY_DIFF_IDS : RHYTHM_BUDDY_DIFF_IDS.filter((id) => id !== 'HELL'));
 // 相棒が取ったスコアを覚えておく回数(伸びのグラフ)
@@ -295,7 +297,7 @@ const rhythmBuddyMoodExpScale = (moodId, trait = '') => {
   return Math.round((trait === 'serious' ? 1 + (scale - 1) / 2 : scale) * 1000) / 1000;
 };
 const rhythmBuddyExpGain = (diffId, teamRank, moodId = '', trait = '') => {
-  const d = Math.max(0, RHYTHM_BUDDY_DIFF_IDS.indexOf(diffId));
+  const d = Math.max(0, RHYTHM_BUDDY_DIFF_IDS.indexOf(rhythmBuddyDiffOf(diffId)));
   const base = 20 + d * 6 + (RHYTHM_BUDDY_RANK_EXP[teamRank] || 0);
   return Math.max(1, Math.round(base * rhythmBuddyMoodExpScale(moodId, trait)));
 };
@@ -514,7 +516,8 @@ const rhythmBuddyComfortLevelOf = (mon) => {
   return Math.floor(rhythmBuddyComfortLevel(rhythmBuddyLevelInfo(m.exp).level, 0, m.trait));
 };
 const rhythmBuddyComfortLevel = (level, songPlays, trait) => 14 + 40 * rhythmBuddyGrowthRate(level) + 50 * rhythmBuddySongSkill(songPlays, trait);
-const rhythmBuddyAccuracy = ({ mon, songId, diffId, durationMs, mood, chartLevel, density, humans = 1, nowMs = 0 }) => {
+const rhythmBuddyAccuracy = ({ mon, songId, diffId: askedDiff, durationMs, mood, chartLevel, density, humans = 1, nowMs = 0 }) => {
+  const diffId = rhythmBuddyDiffOf(askedDiff);
   const m = rhythmBuddyNormalizeMon(mon);
   const { level } = rhythmBuddyLevelInfo(m.exp);
   const d = Math.max(0, RHYTHM_BUDDY_DIFF_IDS.indexOf(diffId));
@@ -636,6 +639,7 @@ const rhythmBuddyPlay = ({ mon, songId, diffId, totalNotes, maxScore, durationMs
 // ---- 1ライブぶん育てる ----
 // 同じ回(round)は2度数えない。戻り値の gain/levelUp/familiarUp/traitNew は結果画面に出す
 const rhythmBuddyApplyLive = (mon, { round, songId, diffId, durationMs, teamRank, dayKey, lean, nowMs, score, maxScore, chartLevel = 0, humans = 1, moodId = '' }) => {
+  diffId = rhythmBuddyDiffOf(diffId);
   const before = rhythmBuddyNormalizeMon(mon);
   if (!round || before.lastRound === round) return { mon: before, gain: 0, levelUp: 0, familiarUp: false, traitNew: '', sproutNew: '' };
   const gain = rhythmBuddyExpGain(diffId, teamRank, moodId, before.trait);

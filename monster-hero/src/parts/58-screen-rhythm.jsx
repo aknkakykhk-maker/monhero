@@ -133,6 +133,7 @@ main[data-rhythm-demo-home] [data-rhythm-difficulty="HARD"]{--mb-diff:#f8d68b;}
 main[data-rhythm-demo-home] [data-rhythm-difficulty="EXPERT"]{--mb-diff:#ffb0c6;}
 main[data-rhythm-demo-home] [data-rhythm-difficulty="MASTER"]{--mb-diff:#ddb4ff;}
 main[data-rhythm-demo-home] [data-rhythm-difficulty="HELL"]{--mb-diff:#ff8fbc;}
+main[data-rhythm-demo-home] [data-rhythm-difficulty="SINGULARITY"]{--mb-diff:#fff3d2;}
 main[data-rhythm-demo-home] [data-rhythm-difficulty]:not(:disabled)>b{color:var(--mb-diff);text-shadow:none;}
 main[data-rhythm-demo-home] [data-rhythm-difficulty]:not(:disabled)::after{
   content:"";position:absolute;inset:auto 5px 1px;height:1px;background:var(--mb-diff);pointer-events:none;
@@ -402,7 +403,8 @@ function RhythmSongSelectScreen({
       const songs=debugAll?rhythmDebugSelectSongs(debugSongFilter):rhythmDemoSongs(RHYTHM_SONGS);
       // 5難易度 + HELL(HELL は譜面がある曲だけボタンに出る。rhythmDemoDifficulties が空の譜面を外す)
       // レイドバトルへ挑んでいるあいだも同じ(2026-10-21 社長「選べるようにして重みも上げる」。HELL の重みは RAID_JACK_RHYTHM_DIFFICULTY_FACTORS)
-      const difficulties=debugAll?RHYTHM_PLAY_DIFFICULTIES:rhythmDemoDifficultyList(RHYTHM_PLAY_DIFFICULTIES);
+      // SINGULARITY の公開の印が切のあいだは、デバッグの切り替えで開いていてもレイドでは出さない(ダメージが本番へ送られるため・2026-12-23)
+      const difficulties=debugAll?RHYTHM_PLAY_DIFFICULTIES:rhythmDemoDifficultyList(RHYTHM_PLAY_DIFFICULTIES).filter(d=>!raidChallenge||d.id!=='SINGULARITY'||rhythmSingularityReleased());
       // 今週の対象曲の名前。曲名はデータから引くので、ここに書き写さない。
       // 副題まで入れるのは rhythmSongFullName の役目(原曲とリミックスが同じ displayName を持つため)
       const eventSongTitles=rhythmEventNotice
@@ -1516,7 +1518,7 @@ function RhythmRankingScreen({
       };
       // ランク(S/SS/…)を決める点数。回数ボーナス込みの点だと満点を超えてしまうので、
       // 素点が返っているときはそちらを使う(素点が無い＝加点なしの集計ならそのまま)
-      const eventRankScore=(entry)=>entry&&entry.baseScore!==null&&entry.baseScore!==undefined?entry.baseScore:(entry?.score||0);
+      const eventRankScore=(entry)=>rhythmBareScore(entry&&entry.baseScore!==null&&entry.baseScore!==undefined?entry.baseScore:(entry?.score||0),entry?.detail);
       const totalRow=(entry,rank,mine)=>(
         <div data-rhythm-total-row className={`flex items-center gap-2 rounded-2xl border p-2 ${mine?'border-amber-300/60 bg-amber-500/10':'border-white/10 bg-slate-900/80'}`}>
           <b className="w-8 shrink-0 text-center text-xs font-black text-amber-200">{rank?`${rank}`:'—'}</b>
@@ -1745,12 +1747,13 @@ function RhythmRankingScreen({
           {/* (難易度の行は下の頭の格子の中に置く) */}
           {songTab&&song&&(()=>{const diffRow=(()=>{const chartIds=rhythmDemoDifficulties(song,RHYTHM_PLAY_DIFFICULTIES).map(d=>d.id);
             const ids=['ALL',...rhythmScoredDifficultyIds().filter(id=>chartIds.includes(id))];const cur=rhythmRanking.difficultyId||'ALL';
-            /* 7つ(全難易度+5難易度+HELL)まで、縦390幅でも切れずに並ぶよう等分する(2026-10-13 窓口「MASTER が途中で切れている」) */
-            return <div data-rhythm-ranking-diffs className="col-span-2 flex gap-1">{ids.map(id=>(
+            /* 7つ(全難易度+5難易度+HELL)まで、縦390幅でも切れずに並ぶよう等分する(2026-10-13 窓口「MASTER が途中で切れている」)。
+               SINGULARITY のある曲は8つになり字も長いので、縦は4つずつの2段・横は SINGULARITY だけ幅を取る(2026-12-23) */
+            return <div data-rhythm-ranking-diffs className={`col-span-2 gap-1 ${ids.includes('SINGULARITY')?'grid grid-cols-4 landscape:flex':'flex'}`}>{ids.map(id=>(
               <button key={id} type="button" data-rhythm-ranking-diff={id} aria-pressed={cur===id} onClick={()=>loadRhythmRanking(song,id)}
-                className={`min-h-[44px] min-w-0 flex-1 basis-0 rounded-lg border px-0.5 text-[10px] font-black leading-tight [container-type:inline-size] ${cur===id?'border-amber-200 bg-slate-800 text-amber-100 shadow-[inset_0_0_0_1px_#fde047]':'border-white/15 bg-slate-900/70 text-slate-300'}`}>
+                className={`min-h-[44px] min-w-0 flex-1 basis-0 rounded-lg border px-0.5 text-[10px] font-black leading-tight [container-type:inline-size] ${id==='SINGULARITY'?'landscape:!min-w-[76px] ':''}${cur===id?'border-amber-200 bg-slate-800 text-amber-100 shadow-[inset_0_0_0_1px_#fde047]':'border-white/15 bg-slate-900/70 text-slate-300'}`}>
                 {/* 細い端末で「全難／易度」と折れていた。折れるなら「全／難易度」にする(2026-10-26)。名前の字は 10px のまま、札が細いときは字の幅だけ詰める(2026-12-05) */}
-                {id==='ALL'?<span className="break-keep">全<wbr/>難易度</span>:<span className={`inline-block whitespace-nowrap ${rhythmDifficultyTextColor(id)} [@container(max-width:44px)]:scale-x-[.8] [@container(max-width:36px)]:scale-x-[.66]`}>{RHYTHM_DEMO_DIFFICULTY_LABELS[id]?.name||id}</span>}</button>))}</div>;})();
+                {id==='ALL'?<span className="break-keep">全<wbr/>難易度</span>:<span className={`inline-block whitespace-nowrap ${rhythmDifficultyTextColor(id)} ${id==='SINGULARITY'?'[@container(max-width:72px)]:-mx-2 [@container(max-width:72px)]:scale-x-[.82]':'[@container(max-width:44px)]:scale-x-[.8] [@container(max-width:36px)]:scale-x-[.66]'}`}>{RHYTHM_DEMO_DIFFICULTY_LABELS[id]?.name||id}</span>}</button>))}</div>;})();
             const art=typeof rhythmSongArtSrc==='function'?rhythmSongArtSrc(song):'';const side='clamp(64px, min(28vw, 22vh), 120px)';
             const credit=song.credit&&typeof song.credit.text==='string'?song.credit.text.trim():'';
             return <div data-rhythm-ranking-song-head className="mb-2 grid items-center gap-x-3 gap-y-2 rounded-2xl border border-white/10 bg-slate-900/80 p-2" style={{gridTemplateColumns:`${side} minmax(0,1fr)`}}>
@@ -1784,7 +1787,7 @@ function RhythmRankingScreen({
                 </div>
                 <div className="shrink-0 text-right">
                   <p className="font-mono text-base font-black leading-tight tabular-nums text-amber-200">{entry.score.toLocaleString()}</p>
-                  <p className={`text-[11px] font-black ${RHYTHM_RANK_COLORS[rhythmRankForScore(entry.score)]}`}>{rhythmRankForScore(entry.score)}</p>
+                  <p className={`text-[11px] font-black ${RHYTHM_RANK_COLORS[rhythmRankForScore(rhythmBareScore(entry.score,entry.detail))]}`}>{rhythmRankForScore(rhythmBareScore(entry.score,entry.detail))}</p>
                 </div></>;
                 return entry.detail
                   ?<TapCard data-rhythm-ranking-detail aria-label={`${entry.userName}の判定の内訳`} onClick={()=>setRhythmRankingDetail(entry)} className="rounded-2xl border border-white/10 bg-slate-900/80 p-2" style={{paddingRight:16}}><span className="flex items-center gap-2">{inner}</span></TapCard>
@@ -1814,7 +1817,7 @@ function RhythmRankingScreen({
               </div>
               {isTotal
                 ?<p className="text-[10px] text-slate-400">総合 {rhythmRankingDetail.songCount}曲 / スコア {shownScore.toLocaleString()}</p>
-                :(()=>{const detailRank=rhythmRankForScore(baseScore===null?shownScore:baseScore);return (
+                :(()=>{const detailRank=rhythmRankForScore(rhythmBareScore(baseScore===null?shownScore:baseScore,rhythmRankingDetail.detail));return (
                   <p className="text-[10px] text-slate-400">
                     <b data-rhythm-difficulty-name className={`font-black ${rhythmDifficultyTextColor(rhythmRankingDetail.difficultyId)}`}>{RHYTHM_DEMO_DIFFICULTY_LABELS[rhythmRankingDetail.difficultyId]?.name||rhythmRankingDetail.difficultyId}</b>
                     {' / スコア '}{shownScore.toLocaleString()}{' / ランク '}
@@ -1837,7 +1840,7 @@ function RhythmRankingScreen({
               </dl>)}
               {!isTotal&&(<React.Fragment>
                 {/* コンボ数も、遊んでいるときの段と同じ色で出す(伸びるほど金へ) */}
-                <p className="mt-1 text-[10px] text-slate-400">最大コンボ <b data-rhythm-max-combo className={`font-black tabular-nums ${rhythmComboTextColor(rhythmRankingDetail.detail?.maxCombo)}`}>{rhythmRankingDetail.detail?.maxCombo??'-'}</b></p>
+                <p className="mt-1 text-[10px] text-slate-400">最大コンボ <b data-rhythm-max-combo className={`font-black tabular-nums ${rhythmComboTextColor(rhythmRankingDetail.detail?.maxCombo)}`}>{rhythmRankingDetail.detail?.maxCombo??'-'}</b>{Number(rhythmRankingDetail.detail?.comboBonus)>0&&<span data-rhythm-ranking-combo-bonus className="ml-2 whitespace-nowrap">コンボボーナス <b className="font-black tabular-nums text-amber-200">+{Number(rhythmRankingDetail.detail.comboBonus).toLocaleString()}</b></span>}</p>
                 <dl className="mt-2 grid grid-cols-2 gap-x-2 gap-y-1 text-[9px]">
                   {RHYTHM_JUDGMENT_IDS.map(id=><React.Fragment key={id}>
                     {/* ぴったりのMARVELOUSの回数。MARVELOUSの**内数**だが、並びはリザルトとそろえて
@@ -1936,9 +1939,9 @@ function RhythmRankingScreen({
                 className="rounded-2xl border border-fuchsia-300/40 bg-fuchsia-500/5 p-2 text-[10px] leading-tight text-slate-200">
                 <b className="text-fuchsia-200">回数ボーナス</b>　{jaWrap('対象曲を遊んだ回数ぶん、自分のベストスコアに加点されます（上限なし）。ランキングに出ている点は加点込みで、「詳細」「内訳」から素点との内訳を見られます。')}
                 <ul className="mt-1 space-y-0.5">
-                  {rhythmScoredDifficultyIds().map(id=>(
+                  {rhythmScoredDifficultyIds().map((id,_,ids)=>(
                     <li key={id} className="flex items-baseline gap-2">
-                      <b className="w-14 shrink-0 font-black text-fuchsia-200">{RHYTHM_DEMO_DIFFICULTY_LABELS[id]?.name||id}</b>
+                      <b className={`${ids.includes('SINGULARITY')?'w-[76px]':'w-14'} shrink-0 font-black text-fuchsia-200`}>{RHYTHM_DEMO_DIFFICULTY_LABELS[id]?.name||id}</b>
                       <span className="min-w-0 flex-1 text-slate-200">{rhythmEventPlayBonusPercentText(id)}</span>
                     </li>
                   ))}

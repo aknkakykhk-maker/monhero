@@ -742,8 +742,8 @@ const friendsRhythmSummary = (bestRecords) => {
     const byDifficulty = bestRecords && bestRecords[song.songId];
     if (!byDifficulty) return;
     let pick = null;
-    // HELL は公開の印が真になってから(2026-10-12)
-    (typeof rhythmScoredDifficultyIds==='function'?rhythmScoredDifficultyIds():RHYTHM_DIFFICULTIES.map((d)=>d.id)).forEach((id, index) => {
+    // HELL は公開の印が真になってから(2026-10-12)。SINGULARITY は選ばない(いちばん上の難易度だけを出す作りなので、低い点の SINGULARITY が良い HELL を隠す・2026-12-22)
+    (typeof rhythmScoredDifficultyIds==='function'?rhythmScoredDifficultyIds():RHYTHM_DIFFICULTIES.map((d)=>d.id)).filter((id)=>id!=='SINGULARITY').forEach((id, index) => {
       const rec = byDifficulty[id];
       if (rec && rec.played) pick = { s: song.songId, d: id, sc: friendsInt(rec.bestScore), f: rec.allMarvelous ? 3 : rec.allExcellent ? 2 : rec.fullCombo ? 1 : 0, order: index };
     });
