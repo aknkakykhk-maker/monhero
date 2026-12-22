@@ -1,6 +1,6 @@
 # 第5章 迷いの森。主役の素材は 苔・根・樹皮。緑の木漏れ日。使い方は ch04_out.py と同じ
 from parts import *
-A = sys.argv[sys.argv.index('--')+1:]; NAME, SZ, SPP = A[0], int(A[1]), int(A[2]); BK = '#80664c'; RED_ = ('#a83a28', '#d8653a', '#f2a560'); GOLD = ('#a8743a', '#d9a850', '#f0d890')
+A = sys.argv[sys.argv.index('--')+1:]; NAME, SZ, SPP = A[0], int(A[1]), int(A[2]); BK = '#80664c'; BEAM = ('square', 'counter'); RED_ = ('#a83a28', '#d8653a', '#f2a560'); GOLD = ('#a8743a', '#d9a850', '#f0d890')
 def soil(x, y, path=None): # 苔の地面に、踏まれた土の道
     n = fb((x*.45, y*.45, 0), 3); g = mix('#61803a', '#a2b45c', min(1, max(0, .5+n*.8))); d = mix('#a5825a', '#d2b284', min(1, max(0, .5+fb((x*1.1, y*1.1, 5), 3)*.7))); k = min(1, max(0, path(x, y)+n*.35)) if path else 0; return g*(1-k)+d*k
 def forest(zf, path, skip, n=34, wide=16, y0=7, y1=34, cols=FOR2, fern_n=26, lit=420, litc=GOLD, near=3.2):
@@ -18,7 +18,7 @@ def forest(zf, path, skip, n=34, wide=16, y0=7, y1=34, cols=FOR2, fern_n=26, lit
     litter(lit, -6, 6, -5, 9, zf, litc); [flower((x+R.normal(0, .1), y+R.normal(0, .1), zf(x, y)+R.uniform(.12, .22)), (R.normal(0, .3), -.5, 1), .035, ('#fff6ea', '#e9d3f0', '#f8e7a0')[R.integers(3)]) for x, y in zip(R.uniform(-5, 5, 40), R.uniform(-4, 6, 40)) if ok(x, y)]
     # いちばん奥の、うすい緑の壁
     for i in range(26): x = -30+i*2.4; foliage([(x+R.normal(0, .5), 40+R.normal(0, 1), R.uniform(0, 12), R.uniform(1.6, 3)) for _ in range(5)], 700, .34, ('#7fa07c', '#a9c29a', '#d6e2b4'))
-def shafts(L): [shaft(p, q, w, k=k) for p, q, w, k in L]
+def shafts(L): [shaft(p, q, w, k=k*(3.0 if NAME in BEAM else 1)) for p, q, w, k in L]; (dapple(-3.2, -4.4, 8.2, 2.6, 40, 5200, .17) if NAME in BEAM else 0)
 SH = [((-6.5, 6, 9), (-1.6, 5, 0), .5, .10), ((-4.6, 8, 10), (1.2, 7.5, 0), .7, .09), ((-2.5, 10, 11), (3.6, 9.5, 0), .5, .08), ((-7.5, 3, 7), (-3, 2.6, 0), .3, .08)]
 def flagcloth(x, y, z, w=.34, h=.6, col='#d8593e', back='#f0d8a8'): cloth(T(x, y, z), w, h, col, 3, .03, stripe=(back, 3))
 def trays(M0): # 葉ずれを録る小さな受け皿(布のふた)
@@ -176,4 +176,4 @@ def exit_():
 def road(): # 地図の足もと: 苔と根と土の道
     zf = lambda x, y: .05*fb((x*.8, y*.8, 1), 3); path = lambda x, y: 1.35-abs((y+2.6)-.3*math.sin(x*.7))/2.6; terrain(zf, -12, 12, -7, 14, 260, 220, lambda x, y: soil(x, y, path)); [limb([(x-1.6, y, zf(x, y)-.12), (x-.6, y+R.normal(0, .25), zf(x, y)+.03), (x+.5, y+R.normal(0, .25), zf(x, y)+.02), (x+1.6, y+R.normal(0, .4), zf(x, y)-.13)], .10, .06, BK, 0, 22, 11, .8) for x, y in ((-3, -1.2), (-1.0, -2.6), (1.8, -1.6), (4, -2), (.4, -.4), (-3, 1.6), (3.0, .8), (-2.2, -3.6), (2.6, -3.5))]
     [boulder(x, y, zf(x, y), R.uniform(.08, .2), ('#8a8f7c', '#b8baa2', '#dedcc4')) for x, y in zip(R.uniform(-6, 6, 70), R.uniform(-4.5, 4, 70))]; [moss(x, y, zf(x, y)-.02, R.uniform(.2, .5), 170) for x, y in zip(R.uniform(-7, 7, 150), R.uniform(-4, 7, 150)) if path(x, y) < .75]; litter(900, -7, 7, -4, 7, zf, GOLD); glade(); shoot(NAME, SZ, SPP, (0, -7.6, 2.6), -20, 52)
-setup(('#d4e2c8', 9, 48, .52) if NAME not in ('ridge', 'exit') else ('#dfe6e2', 30, 150, .5), glow=1.0); {'edge': edge, 'stump': stump_, 'spring': spring, 'inn': inn, 'square': square, 'red': red, 'ridge': ridge, 'brook': brook, 'shelf': shelf, 'hollow': hollow, 'counter': counter, 'garden': garden, 'gate': gate, 'exit': exit_, 'road': road}[NAME]()
+setup(('#bcd2b4', 11, 54, .34) if NAME in BEAM else ('#d4e2c8', 9, 48, .52) if NAME not in ('ridge', 'exit') else ('#dfe6e2', 30, 150, .5), glow=1.0); {'edge': edge, 'stump': stump_, 'spring': spring, 'inn': inn, 'square': square, 'red': red, 'ridge': ridge, 'brook': brook, 'shelf': shelf, 'hollow': hollow, 'counter': counter, 'garden': garden, 'gate': gate, 'exit': exit_, 'road': road}[NAME]()

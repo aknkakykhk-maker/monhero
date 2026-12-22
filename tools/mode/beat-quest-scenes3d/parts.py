@@ -380,10 +380,51 @@ def light(kind):
     elif kind == 'sunset': sun((.35, -.75, -.22), 3.6, '#ff9a54', 2); sun((.2, .9, -.4), 1.5, '#ffd9c4', 50); sun((-.5, .3, -.6), .8, '#c9b4ea', 45); world('#6a62b4', '#ffae74', 1.25)
     elif kind == 'dusk': sun((.5, .6, -.5), 1.3, '#c8c4f4', 6); sun((-.5, -.6, -.2), 1.0, '#ff9a7a', 10); world('#2c3a7c', '#f0a894', 1.0)
 def shoot(name, size, spp, loc, pitch, fov, yaw=0):
-    flush(); sc = bpy.context.scene; cam = bpy.data.cameras.new('c'); cam.angle = math.radians(fov); co = bpy.data.objects.new('c', cam); co.location = loc; co.rotation_euler = (math.radians(90+pitch), 0, math.radians(yaw)); sc.collection.objects.link(co); sc.camera = co; cam.clip_end = 500
+    flush(); sc = bpy.context.scene; only = os.environ.get('MASK'); cam = bpy.data.cameras.new('c'); cam.angle = math.radians(fov); co = bpy.data.objects.new('c', cam); co.location = loc; co.rotation_euler = (math.radians(90+pitch), 0, math.radians(yaw)); sc.collection.objects.link(co); sc.camera = co; cam.clip_end = 500
+    if only: # 空を描き足すための「空でない所」の型(sky.py が使う)。立体の雲は外す
+        for o in sc.objects:
+            if (o.name[:2] == 'cl' and o.name[2:3].isdigit()) or o.name.split('.')[0] == 'ray' or o.name.startswith('ms'): o.hide_render = True
+        q = Nodes('msk'); e = q.n('Emission'); q.l(e.outputs[0], q.out.inputs[0]); sc.view_layers[0].material_override = q.m; render(f'{OUT}/{name}-m.png', size, size, 24, 'Standard', transparent=True); return
     render(f'{OUT}/{name}-c.png', size, size, spp, 'Standard', transparent=False)
     # 線を引くための、面の向きの絵(1回)
     for o in sc.objects:
         if o.name.split('.')[0] == 'ray' or o.name.startswith('ms'): o.hide_render = True # 光の筋と湯気には線を引かない
     q = Nodes('nrm'); g = q.n('NewGeometry'); a = q.n('VectorMath', operation='MULTIPLY_ADD'); q.l(g.outputs['Normal'], a.inputs[0]); a.inputs[1].default_value = (.5, .5, .5); a.inputs[2].default_value = (.5, .5, .5); e = q.n('Emission'); q.l(a.outputs[0], e.inputs[0]); q.l(e.outputs[0], q.out.inputs[0]); sc.view_layers[0].material_override = q.m; sc.cycles.use_denoising = False; sc.cycles.max_bounces = 0
     sc.render.filepath = f'{OUT}/{name}-n.png'; sc.cycles.samples = 8; bpy.ops.render.render(write_still=True)
+    # 空を描き足すための型(sky.py が使う)。立体の雲は外す
+    for o in sc.objects:
+        if o.name[:2] == 'cl' and o.name[2:3].isdigit(): o.hide_render = True
+    q = Nodes('msk2'); e = q.n('Emission'); q.l(e.outputs[0], q.out.inputs[0]); sc.view_layers[0].material_override = q.m; sc.render.film_transparent = True; sc.render.image_settings.color_mode = 'RGBA'; sc.cycles.samples = 16; sc.render.filepath = f'{OUT}/{name}-m.png'; bpy.ops.render.render(write_still=True)
+
+# ==== 黒い石の峠の部品(第7章から) ====
+BLK = ('#454558', '#74748c', '#aba6b8'); PATH7 = ('#857a82', '#bdb0ac')
+def basalt(x, y, z, r=1.0, h=2.4, s=.30, cols=BLK, top=None, fall=.55, mossy=.3): # 六角の石の柱の束(柱状節理)。まん中が高い
+    n = int(r/s)+1
+    for i in range(-n, n+1):
+        for j in range(-n, n+1):
+            a, b = x+(i+.5*(j % 2))*s*1.02, y+j*s*.885; d = math.hypot(a-x, b-y)/r
+            if d > 1: continue
+            H = h*(1-fall*d**1.5)*R.uniform(.78, 1.08); t = R.uniform(.92, 1.0)*s*.578; put('stone', prism([(math.cos(k*math.pi/3+math.pi/6)*t, math.sin(k*math.pi/3+math.pi/6)*t) for k in range(6)], H+.3, .025, 2), mix(cols[0], cols[2] if R.random() < .25 else cols[1], R.uniform(.15, .95)), T(a, b, z-.3, R.normal(0, .012), R.normal(0, .012)), jit=.05)
+            if R.random() < mossy: moss(a, b, z+H, s*.55, 60, ('#5a6a48', '#8a9a66', '#bcc490'))
+def bolt(P, w=.12, col='#fff2b0'): put('fire', tube(P, np.linspace(w, w*.25, len(P)), 6), mix(col, col, 0)*.9)
+def rain(n=260, x=(-6, 6), y=(-3, 9), z=(0, 6), k=.16, l=(.25, .6)): # 雨の筋(光を少し足すだけ)
+    for _ in range(n): a, b, c, L = R.uniform(*x), R.uniform(*y), R.uniform(*z), R.uniform(*l); w = .006+.0012*max(0, b+4); K['ray'].add(np.array([(a-w, b, c), (a+w, b, c), (a+w+L*.16, b, c+L), (a-w+L*.16, b, c+L)]), [(0, 1, 2, 3)], L3('#dfe8f4')*k*R.uniform(.5, 1))
+def puddle(x, y, z, r, rx=1.5, col='#8c96b0'): a = np.linspace(0, 6.2832, 34)[:-1]; put('water', (np.r_[[(x, y, z)], np.c_[x+np.cos(a)*r*rx*(1+.12*np.sin(a*3)), y+np.sin(a)*r*(1+.10*np.sin(a*2+1)), a*0+z]], [(0, i+1, (i+1) % 33+1) for i in range(33)]), col)
+def tbell(M0, s=1, col='#8a8a62', dark='#5d7468'): # 峠の鐘: 青さびた、細長い鐘
+    put('gold', lathe([(.50, 0), (.56, .02), (.55, .10), (.47, .26), (.42, .60), (.40, .95), (.33, 1.16), (.16, 1.28), (.001, 1.31)], 56), col, M0@T(s=s)); [ring(r*s, .022*s, z*s, dark, 'gold', M0) for r, z in ((.545, .12), (.435, .52), (.405, .88))]; put('metal', tube([(0, 0, 1.28*s), (.0, 0, 1.42*s)], .05*s, 10), '#5d5866', M0); a = np.linspace(0, 6.2832, 20); put('metal', tube(np.c_[np.cos(a)*.10*s, a*0, 1.50*s+np.sin(a)*.10*s], .028*s, 8), '#5d5866', M0)
+def trough(P, w=.34, col=('#8a6248', '#b98a64'), leg=None, zf=None): # 音を運ぶ樋: 木の溝と銅の輪
+    Q = bend(P, 40)
+    for i in range(len(Q)-1):
+        a, b = Q[i], Q[i+1]; d = (b-a)/np.linalg.norm(b-a); s_ = np.cross(d, (0, 0, 1)); s_ /= np.linalg.norm(s_); u = np.cross(s_, d); t = np.linspace(math.pi, 2*math.pi, 10); V = []
+        for p in (a, b+d*.01):
+            for r in (w, w*.82): V += [p+s_*math.cos(x)*r+u*math.sin(x)*r for x in t]
+        F = [(k, k+1, 21+k, 20+k) for k in range(9)]+[(10+k, 30+k, 31+k, 11+k) for k in range(9)]+[(0, 20, 30, 10), (9, 19, 39, 29)]; put('wood', (np.array(V), F), mix(col[0], col[1], .5+.4*math.sin(i*1.7)), jit=.05)
+        if i % 6 == 3: put('gold', tube([a+s_*math.cos(x)*w*1.06+u*math.sin(x)*w*1.06 for x in np.linspace(math.pi*.96, 2.04*math.pi, 14)], .028, 7), '#b07a4c')
+        if leg and i % 9 == 4: z0 = zf(a[0], a[1]) if zf else 0; [put('wood', tube([(a[0]+s_[0]*q*w*1.3, a[1]+s_[1]*q*w*1.3, z0-.1), (a[0]+s_[0]*q*w*.7, a[1]+s_[1]*q*w*.7, a[2]-w*.6)], .05, 8), '#6d5240', jit=.08) for q in (-1, 1)]
+def pine(x, y, z, h=2.6, lean=.5): # 風に押された低い松
+    limb([(x, y, z-.2), (x+lean*.2, y, z+h*.35), (x+lean*.7, y, z+h*.7), (x+lean*1.3, y, z+h)], .12*h/2.6, .04, '#5d4c48', .06, 20, 11, .3)
+    for k in range(5): t = .45+.13*k; foliage([(x+lean*(1.3*t)+R.normal(0, .10)+lean*.5*q, y+R.normal(0, .12), z+h*t+.05*q, .20*h/2.6) for q in np.linspace(-.6, 1.4, 6)], 900, .038, ('#3f5a50', '#62806a', '#93ab84'))
+def pass_(kind='storm'): # 峠の光
+    if kind == 'storm': sun((.62, .42, -.62), 3.0, '#e4e8ff', 3); sun((-.7, .25, -.35), 1.5, '#ffcf9c', 8); sun((.05, .9, -.4), 1.1, '#dcdcf0', 50); world('#5c668e', '#cdc3cf', 1.05)
+    elif kind == 'night': sun((-.45, .55, -.65), 2.2, '#b8c8ff', 1.5); sun((.05, .9, -.4), .6, '#9aa4d8', 50); world('#1e2a58', '#4a5690', .8)
+    elif kind == 'dawn': sun((-.72, -.35, -.22), 4.2, '#ffc08a', 2); sun((.3, .8, -.5), 1.5, '#d8d0f0', 40); world('#7c94cc', '#ffd9b4', 1.2)

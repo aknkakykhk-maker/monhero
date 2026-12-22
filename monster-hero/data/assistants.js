@@ -18860,7 +18860,7 @@ const BEAT_QUEST_STORY_BG_CH4 = Object.freeze({
   '<belcanto_bell・仮>': 'bq4_bell',
   '<belcanto_outlook・仮>': 'bq4_outlook',
 });
-// 第5章・第6章の背景(2026-12-22。第4章と同じ描き方)。再訪する切り株と宿は同じキーで、根の門と出口は分ける。
+// 第5〜8章の背景(2026-12-22。第4章と同じ描き方)。再訪する切り株と宿は同じキーで、根の門と出口は分ける。
 const BEAT_QUEST_STORY_BG_CH5 = Object.freeze({
   '<forest_edge・仮>': 'bq5_edge',
   '<forest_stump・仮>': 'bq5_stump',
