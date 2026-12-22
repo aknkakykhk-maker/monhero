@@ -163,8 +163,8 @@ const rhythmCreateHitLight=pen=>{
     hold(x,y,w,tx,ty,tone,g,charge,t){
       const ink=INK[tone]||INK.HOLD,pul=.5-.5*Math.cos(t/140),a=g*(.66+.22*charge+.12*pul),hw=w*.6;pen.ink(ink);pen.begin(5);
       for(let i=0;i<6;i++){const v=PV[i],px=x+(tx-x)*v,py=y+(ty-y)*v,q=hw*(1-.62*v)*(1+.05*Math.sin(t/70+v*7));pen.row(px-q,py,px+q,py,a*PG[i]);}
-      // 足もとの明るみと、左右へ伸びる光
-      const rx=Math.max(w*1.5,56*k)*(1+.1*pul),ry=Math.min(112,Math.max(54*k,w*1.3))*(1+.08*pul);pen.dot(2,x,y,rx,ry,g*(.82+.18*pul));pen.ink(INK.WHITE);pen.dot(9,x,y+2*k,Math.max(w*.56,20*k)*(1+.06*pul),Math.min(46,Math.max(21*k,w*.5)),g*.95);pen.dot(2,x,y,rx*.72,ry*.72,g*(.62+.2*pul));pen.lens(0,x,y,w*(1.02+.1*pul),5.5*k,1,0,g*.9);
+      // 足もとの白い玉と、種類の色のにじみ・左右へ伸びる光。大きさは画面で決め、幅の広いノーツでも広がりすぎない。フリックを払う前(soft)は、にじみだけ
+      const soft=TILT[tone]!==undefined,rx=(w*.55+(soft?30:62)*k)*(1+.1*pul),ry=(soft?44:80)*k*(1+.08*pul);pen.dot(2,x,y,rx,ry,g*(soft?.6:.82+.18*pul));pen.ink(INK.WHITE);if(!soft){pen.dot(9,x,y+2*k,(w*.5+5*k)*(1+.06*pul),Math.min(42*k,Math.max(20*k,w*.5)),g*.95);pen.dot(2,x,y,rx*.76,ry*.76,g*(.62+.2*pul));}pen.lens(0,x,y,w*(1.02+.1*pul),5.5*k,1,0,g*.9);
       if(!full||still)return;
       // 火の粉が、柱の中をのぼり続ける
       pen.ink(ink);const tall=y-ty;for(let i=0;i<7;i++){const c=t/(520+i*46)+i*.37,u=c-Math.floor(c),q=Math.sin(Math.floor(c)*12.9898+i*78.233)*.5,py=y-tall*.72*u,px=x+(tx-x)*.72*u+q*w*(1-.4*u);pen.needle(px,py,(tx-x)/tall*.7,-1,(9+9*(1-u))*k,1.5*k*(1-.4*u),g*Math.sin(Math.PI*u)*.95);}
