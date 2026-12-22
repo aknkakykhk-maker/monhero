@@ -83,11 +83,13 @@ const DexColorSwatches = ({ colors }) => dexHasColors(colors)
   : <span className="w-3.5 h-3.5 rounded-full border border-white/40 bg-gradient-to-br from-white/70 to-slate-500 shrink-0" aria-hidden="true"/>;
 // 立ち絵の左右の列のボタンの文字。列の幅が狭い(スマホで90px前後)ので、記号と名前を2段に分け、
 // 名前は折り返さない(「動きを止/める」のような切れ方をさせない)。text は「記号 名前」の形
+const DEX_SIDE_MARK = Object.freeze({ '動きを止める': 'rest', '動かす': 'bolt', '攻撃アクション': 'attack', '染めてみる': 'brush' });
 const DexSideLabel = ({ text }) => {
   const i = String(text).indexOf(' ');
   const icon = i > 0 ? text.slice(0, i) : '';
   const label = i > 0 ? text.slice(i + 1) : text;
-  return <>{icon&&<span className="text-[12px] leading-none" aria-hidden="true">{icon}</span>}<span className="text-[10px] leading-tight whitespace-nowrap">{label}</span></>;
+  const mark = homeRefreshOn() ? DEX_SIDE_MARK[label] : null;
+  return <>{mark?<GameMark id={mark} size={18}/>:icon&&<span className="text-[12px] leading-none" aria-hidden="true">{icon}</span>}<span className="text-[10px] leading-tight whitespace-nowrap">{mark&&label==='攻撃アクション'?<>攻撃<wbr/>アクション</>:label}</span></>;
 };
 // 立ち絵の左下に置く「色」のボタン。いまの見本の色と名前を出し、押すとマスモンの一覧を開く
 const DexColorPickButton = ({ masuMons, mon, value, onOpen }) => (
@@ -149,7 +151,7 @@ const DexTryDyeSheet = ({ mon, draft, onChange, onCustom, onApply, onReset, onCl
     paddingTop:'calc(1rem + env(safe-area-inset-top))', paddingBottom:'calc(1rem + env(safe-area-inset-bottom))' }} role="dialog" aria-modal="true" aria-label={`${mon.name}を染めてみる`}>
     <div className="bg-slate-900 border-2 border-fuchsia-500 rounded-3xl p-4 w-full max-w-sm [@media(orientation:landscape)_and_(max-height:500px)]:max-w-3xl [@media(orientation:landscape)_and_(max-height:500px)]:p-3 flex flex-col gap-2.5 shadow-2xl max-h-full overflow-hidden">
       <div className="flex items-center justify-between shrink-0">
-        <h3 className="text-sm font-black text-white">🎨 {mon.name}を染めてみる</h3>
+        <h3 className="text-sm font-black text-white">{homeRefreshOn()?'':'🎨 '}{mon.name}を染めてみる</h3>
       </div>
       {/* 高さ500px以下の横画面では、絵と注意書きを左、色の札とボタンを右に並べる。
           縦に積むと絵の枠だけで窓の半分を使い、色の札が1段しか見えなかった(2026-10-27 見回り・844×390) */}
@@ -324,7 +326,7 @@ function MonsterTypeBadge({ monId, size = 'sm', compact = false }) {
     const iconOnly = isSub && compact;
     return (<span key={`${isSub ? 'sub' : 'main'}-${key}`} data-monster-type={key} data-monster-type-sub={isSub ? 'true' : undefined} title={`${isSub ? 'サブ' : 'メイン'}タイプ：${d.label}(${d.note})`}
       className={`inline-flex items-center gap-0.5 rounded-full border ${compact ? 'px-1' : 'px-1.5'} py-px font-black leading-none whitespace-nowrap ${size === 'md' ? 'text-[11px]' : 'text-[10px]'} ${isSub ? 'border-white/15 bg-white/5 text-slate-300' : 'border-amber-300/50 bg-amber-500/15 text-amber-100'}`}>
-      <span aria-hidden="true">{cardIconNode(d.icon, 10)}</span>{iconOnly ? <span className="sr-only">{d.label}</span> : d.label}</span>);
+      <span aria-hidden="true">{homeRefreshOn()?<GameMark id={REFRESH_TYPE_MARK[key]||'shine'} size={12}/>:cardIconNode(d.icon, 10)}</span>{iconOnly ? <span className="sr-only">{d.label}</span> : d.label}</span>);
   };
   return <span data-monster-type-badge={monId} className={`inline-flex max-w-full flex-wrap items-center justify-center ${compact ? 'gap-0.5' : 'gap-1'}`}>{chip(t.main, false)}{t.sub && chip(t.sub, true)}</span>;
 }
@@ -369,7 +371,7 @@ function MonsterDexScreen({ dexLineageFilter, unlockedMonsterIds, onSelectLineag
         <div className="shrink-0 w-full max-w-md mx-auto mb-2 flex gap-1.5 overflow-x-auto snap-x snap-mandatory pb-1" role="group" aria-label="主血統で絞り込む" data-dex-lineage-chips style={{WebkitMaskImage:'linear-gradient(to right,#000 82%,transparent)',maskImage:'linear-gradient(to right,#000 82%,transparent)'}}>
           <button type="button" aria-pressed={dexLineageFilter==='all'} onClick={()=>onSelectLineage('all')} className={chipClass(dexLineageFilter==='all')}>全て</button>
           {filters.map(lineage=>(
-            <button key={lineage.id} type="button" aria-pressed={dexLineageFilter===lineage.id} onClick={()=>onSelectLineage(lineage.id)} className={chipClass(dexLineageFilter===lineage.id)}>{lineage.name}</button>
+            <button key={lineage.id} type="button" aria-pressed={dexLineageFilter===lineage.id} onClick={()=>onSelectLineage(lineage.id)} className={chipClass(dexLineageFilter===lineage.id)}>{homeRefreshOn()&&lineageIconUrl(lineage)?<img src={lineageIconUrl(lineage)} alt="" draggable={false} loading="lazy"/>:null}{lineage.name}</button>
           ))}
           {/* いちばん右まで送り切っても札の頭で止まれるよう、最後に見えない余白を置く(無いと左はしに切れはしが残った)。
               幅は「列の幅 − 最後の札の幅 − 札のあいだ(6px)」。これで送り切った位置がちょうど最後の札の頭になる */}
@@ -558,7 +560,7 @@ function MonsterDexDetailScreen({ dexMonsterId, dexTab, unlockedMonsterIds, masu
             onSelectColor(dexHasColors(after)||dexHasColors(before)?(hasForms?{colors:after,colorsBefore:before}:{colors:after}):null);onCloseTryDye();}}/>}
         {/* 下半分: 情報カード */}
         <div className="flex-1 min-h-0 pt-3 [@media(orientation:landscape)_and_(max-height:500px)]:pt-0 [@media(orientation:landscape)_and_(max-height:500px)]:self-stretch [@media(orientation:landscape)_and_(max-height:500px)]:py-1 [@media(orientation:landscape)_and_(max-height:500px)]:min-w-0">
-          <div className="w-full max-w-md mx-auto h-full flex flex-col min-h-0 rounded-2xl border border-amber-500/60 bg-gradient-to-b from-amber-950/50 to-slate-950 p-3">
+          <div className="w-full max-w-md mx-auto h-full flex flex-col min-h-0 mhrc-dexcard rounded-2xl border border-amber-500/60 bg-gradient-to-b from-amber-950/50 to-slate-950 p-3">
             <div className="shrink-0 text-center text-[17px] font-black text-amber-100 truncate">{mon.name}</div>
             {unlocked&&monsterTypeProtoOn()&&<div data-dex-type-row className="shrink-0 mt-1 flex justify-center"><MonsterTypeBadge monId={mon.id} size="md"/></div>}
             {!unlocked&&<div data-dex-status-row className="shrink-0 mt-1 flex justify-center"><DexStatusTag status={status} size="md" announced={dexDraftAnnounced(mon)}/></div>}
@@ -638,7 +640,7 @@ function MonsterDexDetailScreen({ dexMonsterId, dexTab, unlockedMonsterIds, masu
               </div>
             </>):(
               <div className="flex-1 min-h-0 flex items-center justify-center">
-                <ScreenEmpty emoji={status==='draft'?'🛠️':'🔒'} lines={status==='draft'
+                <ScreenEmpty emoji={homeRefreshOn()?<RefreshMbSeal id={status==='draft'?'day':'lock'} size={34}/>:status==='draft'?'🛠️':'🔒'} lines={status==='draft'
                   ?['まだ仲間にできないモンスターです','能力・技・特性は、まだ記録されていません。']
                   :['まだ入手していないモンスターです','マーケットで円盤石を手に入れて解放すると、能力・技・特性が図鑑に記録されます。']}/>
               </div>
