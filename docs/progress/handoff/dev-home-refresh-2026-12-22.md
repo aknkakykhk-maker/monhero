@@ -32,6 +32,8 @@
 - 高さに `100dvh` をじかに書く(`var(--mh-vh, 100svh)` を使う)
 - #10507 と #10483 を順に入れるだけにする。**ぶつかりが出ないまま同じ指定が2つ残る**。見る所: `60-app.jsx` の `CASE_RECORDS:`・`onOpenCasebook=`・`gameState==='CASE_RECORDS'&&` と、`data/help.js` の `casebook`(項目と `HELP_SCREEN_COVERAGE`)。どれも1つずつが正しい
 
+- 事前ダウンロードの一覧から `images/home-refresh/` を丸ごと外す。常設の事件簿の看板(`79-casebook.jsx`)の絵2枚は、今のホームでも使う(検査: `tools/image/home-refresh-manifest-check.js`)
+
 ## 公開する時
 
 - 印を入れる・更新履歴を書く(文は窓口へ)・ヘルプを新しいホームに合わせる
