@@ -6,7 +6,7 @@
 ## いまの状態(2026-12-22 16:30ごろ)
 
 - 見本: 枝 `claude/tactics-clear-mock-20261222`(資料だけ・PR なし)
-- 本体: 枝 `claude/tactics-clear-20261222` を、全画面の一新の枝 `claude/all-screens-refresh-20261222`(0ef15304)の上に切った。**コードはまだ1行も変えていない**(資料と引き継ぎメモだけ)
+- 本体: 枝 `claude/tactics-clear-20261222` を、全画面の一新の枝 `claude/all-screens-refresh-20261222`(0ef15304)の上に切った。本体に入れた(2026-12-22。結果は README の「本体に入れた」)
 - 窓口の許し: 「#10518 と `claude/battle-fx-boost-5-foe` が main に入ってから。待つ間に別の枝で先に重ねて作り始めてもよい」
 - 極限の条件の帯の直し(枝 `claude/battle-extreme-band-visible-20261222`・d7e65914)は別の件。マージ係7が PR を作って入れる。こちらから push しない
 

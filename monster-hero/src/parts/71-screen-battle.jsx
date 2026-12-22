@@ -2825,7 +2825,7 @@ function BattleScreen({
   const clearIntentNode = () => {
     const live=!!(enemy&&enemyIntent&&!isBusy&&!enemyDefeating); const chances=clearChances();
     const picking=pendingCard!=null||selectedCards.length>0||!!dragState?.active;
-    const moveTo=enemyNextIntent&&enemyNextIntent.type==='MOVE'&&Number.isFinite(enemyNextIntent.targetDist)?enemyNextIntent.targetDist:null;
+    const moveOf=(x)=>x&&x.type==='MOVE'&&Number.isFinite(x.targetDist)?x.targetDist:null; const moveTo=moveOf(enemyIntent)??moveOf(enemyNextIntent); // このターンに動く先、無ければ次のターンに動く先
     const model=live?enemyIntentModel():null;
     return (<>
       <TacticsClearIntent intent={enemyIntent} model={model} live={live} coverActive={coverActive} aimedName={aimedName} aimedSlots={live?aimedSlots:[]} rush={live?clearIntentRush():0} voidLabel={model&&model.plannedHit.voidedBy?plannedVoidShort(model.plannedHit.voidedBy):''} onOpen={()=>setClearSheet('intent')} spot={battleTutorialSpotClass('enemyIntent')}/>
@@ -3710,7 +3710,7 @@ function BattleScreen({
             const showDmg=committedTotal>0||showProjected;
             const showGuard=committedGuard>0||showGuardProjected;
             if(!showDmg&&!showGuard) return null;
-            if(tacticsClear) return <TacticsClearTotals dmg={showDmg?(showProjected?projectedTotal:committedTotal):0} dmgPending={showProjected} guard={showGuard?(showGuardProjected?projectedGuard:committedGuard):0} guardPending={showGuardProjected} rows={totalRows} open={totalDetailOpen} onToggle={()=>setTotalDetailOpen(v=>!v)} slots={slots}/>;
+            if(tacticsClear) return isBusy?null:<TacticsClearTotals dmg={showDmg?(showProjected?projectedTotal:committedTotal):0} dmgPending={showProjected} guard={showGuard?(showGuardProjected?projectedGuard:committedGuard):0} guardPending={showGuardProjected} rows={totalRows} open={totalDetailOpen} onToggle={()=>setTotalDetailOpen(v=>!v)} slots={slots}/>;
             return(
               // ★浮かせない。ここは**流れの中の1行**として置く(2026-09-22 ユーザー指摘
               //   「表示が被ってて見えない」)。それまでは枠の上へ absolute・bottom:78% で
@@ -4098,8 +4098,8 @@ function BattleScreen({
                   style={{'--ex-c1':battleCutinThemeOf(tacticsExCutin).c1,'--ex-c2':battleCutinThemeOf(tacticsExCutin).c2,...(tacticsExCutin.ms?{animationDuration:`${tacticsExCutin.ms}ms`}:{})}}><i/><i/></span>}
                 {/* ★貯まった数(クッキー・黒音符など)を「マーク×数」で常に出す(2026-10-12 社長の依頼)。タクティクスの枠は絵の左下、ほかのモードの縦長の枠は名前の帯のすぐ下(下の端は間合いの札がある) */}
                 {/* ★クラシックなど縦長の枠は、下の縦積みの欄(data-tactics-slot-marks)の先頭へ入れる(予測ダメージ・置いたカードと重ならない。2026-10-13) */}
-                {tacticsNewLayout&&!tacticsClear&&slotExEffects&&<ExEffectChips items={slotExEffects} compact fold={(slotAimHit||previewDmg>0||previewGuard>0)?slotAssignedCards.length>2:slotAssignedCards.length>4} className="absolute left-[40%] right-1 bottom-[36px] z-[62] justify-end overflow-hidden pl-1"/>}
-                {tacticsNewLayout&&!tacticsClear&&!slotExEffects&&<BattleStackMarks counts={allyStackCounts[i]} side="ally" full={SWEET_STACK_MAX} className="mh-stack-marks-ally"/>}
+                {tacticsNewLayout&&slotExEffects&&<ExEffectChips items={slotExEffects} compact fold={(slotAimHit||previewDmg>0||previewGuard>0)?slotAssignedCards.length>2:slotAssignedCards.length>4} className="absolute left-[40%] right-1 bottom-[36px] z-[62] justify-end overflow-hidden pl-1"/>}
+                {tacticsNewLayout&&!slotExEffects&&<BattleStackMarks counts={allyStackCounts[i]} side="ally" full={SWEET_STACK_MAX} className="mh-stack-marks-ally"/>}
                 {/* モンスターごとの演出(ゴーストの分身・スネグーラチカのプレゼント・剣士モッチーの型)。タクティクスの枠だけ・軽量表示では出さない */}
                 {tacticsNewLayout&&!ecoBattleView&&!liteBattleView&&typeof tacticsSlotCountersAt==='function'&&<BattleMonsterFx fx={debugStackMarks&&debugStackMarks.fx&&debugStackMarks.fx[i]?debugStackMarks.fx[i]:tacticsSlotCountersAt(i)} imgSrc={s?.imgUrl} monId={s?.id} stacks={allyStackCounts[i]} calm={battleFx.idleMotion==='OFF'}/>}
                 {slotHitKind&&(()=>{
@@ -4228,7 +4228,8 @@ function BattleScreen({
                       全体ガードでない1枚だけの枠は、カードの札と同じ数字になるので出さない。
                       ★空き枠・倒れた子には出ない(tacticsSlotGuardValue が0を返す) */}
                   {guardPlanBySlot&&(()=>{
-                    if(tacticsClear||(!slotRushGuard&&!slotSpreadGuard)) return null;
+                    if(!slotRushGuard&&!slotSpreadGuard) return null;
+                    if(tacticsClear) return null; // 新しい形は、絵の下の段(TacticsClearSlotInfo)で出す
                     const gv=tacticsSlotGuardValue(guardPlanBySlot,i);
                     if(!(gv>0)) return null;
                     return <div data-tactics-guard-total={gv} data-tactics-guard-kind={slotRushGuard?'rush':'spread'}
@@ -4527,7 +4528,7 @@ function BattleScreen({
                 {assignedMon&&(<div className="absolute top-0.5 right-0.5 z-30 w-5 h-5 rounded-full bg-indigo-600 border-2 border-white flex items-center justify-center overflow-hidden shadow-lg">{assignedMon.imgUrl?<img src={assignedMon.imgUrl} alt="" className="w-full h-full object-contain"/>:<span className="text-[10px]">{assignedMon.emoji}</span>}</div>)}
                 {/* 使うと🔥(狙われやすさ)がどれだけ上がるか(2026-10-19 社長「各カードにヘイト割合も書いたほうがわかりやすいかもね」)。段は TACTICS_HATE.cardFlames。
                     置いた子(固有技は持ち主)のタイプ・上書きまで掛ける。カードの下の端の真ん中に小さな帯で出す(右上は選んだ印・左上はガッツ) */}
-                {tacticsHateOn&&(!tacticsClear||isSel)&&(()=>{const lv=tacticsHateCardLevel(c,assignedMon?.id||(Number.isInteger(c.ownerSlotIdx)?slots[c.ownerSlotIdx]?.id:null)||null); return lv>0?(
+                {tacticsHateOn&&(()=>{const lv=tacticsHateCardLevel(c,assignedMon?.id||(Number.isInteger(c.ownerSlotIdx)?slots[c.ownerSlotIdx]?.id:null)||null); return lv>0&&(!tacticsClear||isSel)?(
                   <span data-card-hate={lv} aria-label={`使うと狙われやすさ ${TACTICS_HATE_LEVEL_LABELS[lv]}`} title={`使うと🔥 ${TACTICS_HATE_LEVEL_LABELS[lv]}`} className="pointer-events-none absolute bottom-[3px] left-1/2 z-30 flex -translate-x-1/2 items-center rounded-full border border-orange-300/60 bg-black/70 px-1 py-px text-[8px] leading-[10px] tracking-[-0.15em] shadow-[0_0_6px_rgba(249,115,22,.55)]">{Array.from({length:lv},(_,k)=><span key={k} aria-hidden="true">🔥</span>)}</span>):null;})()}
                 {/* ★data-decoration は「これは絵であって読むものではない」という目じるし。
                     使えないカードの赤い札(枚数上限など)をこの絵の上へわざと出すので、
@@ -4580,10 +4581,10 @@ function BattleScreen({
               //   以前は古い見た目の写しを別に出していて、本物と写しの2枚を毎回描いていた。
               //   手札の飾り(金の縁・宝石など)は [data-tactics-look] の下でだけ効くので、同じ印を付けた箱で包む。
               //   body の直下なのは、画面の揺れ(transform)の影響を受けないようにするため
-              return(<div key={c.uid} className="relative flex-1 min-w-0 max-w-[20%] flex">{isDragging&&Array.isArray(tacticsUnits)&&<TacticsDiscardZones full={actionUsed-(isSel?1:0)>=cardLimit} used={actionUsed} limit={cardLimit}/>}{isDragging?ReactDOM.createPortal(<div data-drag-card-layer data-tactics-clear={tacticsClear?'true':undefined} data-tactics-look={tacticsNewLayout?((liteBattleView||ecoBattleView||idleMotionOff)?'calm':'rich'):undefined}>{handCardButton}</div>,document.body):handCardButton}{isDragging&&<div data-tactics-drag-card-placeholder className="absolute inset-0 z-10 pointer-events-none rounded-[12px] border border-white/25 bg-slate-900/95"/>}{/* ★使えない理由の赤い札は、絵(アイコン)の下の端にそろえて置く。新しい盤面では左上に消費ガッツの宝石があり、
+              return(<div key={c.uid} className="relative flex-1 min-w-0 max-w-[20%] flex">{isDragging&&Array.isArray(tacticsUnits)&&<TacticsDiscardZones full={actionUsed-(isSel?1:0)>=cardLimit} used={actionUsed} limit={cardLimit}/>}{isDragging?ReactDOM.createPortal(<div data-drag-card-layer data-tactics-look={tacticsNewLayout?((liteBattleView||ecoBattleView||idleMotionOff)?'calm':'rich'):undefined} data-tactics-clear={tacticsClear?'true':undefined}>{handCardButton}</div>,document.body):handCardButton}{isDragging&&<div data-tactics-drag-card-placeholder className="absolute inset-0 z-10 pointer-events-none rounded-[12px] border border-white/25 bg-slate-900/95"/>}{/* ★使えない理由の赤い札は、絵(アイコン)の下の端にそろえて置く。新しい盤面では左上に消費ガッツの宝石があり、
                     カードの上の端(top-1)に置くと宝石の数字を隠していた(2026-09-27・文字の重なりの検査で見つけた) */}
               {clearBlock&&<TacticsClearBlock index={i} name={c.name} block={clearBlock} swap={cardCanSwap} onSwap={openCardSwap}/>}
-              {!tacticsClear&&cardBlock&&!cardBlock.ok&&cardBlock.short&&!isDragging&&(<div data-tactics-card-block={cardBlock.short} data-tactics-card-block-band={tacticsNewLayout&&cardBlock.band?cardBlock.band:undefined} style={tacticsNewLayout?(cardBlock.band?{top:'3px'}:{top:`calc(4px + ${HAND_CARD_FIT.iconTop} + ${HAND_CARD_FIT.icon} - 15px)`}):undefined} className={`pointer-events-none absolute inset-x-0.5 ${tacticsNewLayout?'':'top-1'} z-30 rounded-md border border-rose-200 bg-rose-600 px-0.5 py-0.5 text-center ${tacticsNewLayout?'text-[10px] leading-[12px] [overflow-wrap:anywhere]':'text-[8px] leading-tight'} font-black text-white shadow-[0_2px_8px_rgba(0,0,0,.85)]`}>{tacticsNewLayout&&cardBlock.band?(/\s/.test(cardBlock.band)?<span className="block min-w-0"><span className="block truncate">{cardBlock.band.split(/\s/)[0]}</span><span className="block whitespace-nowrap">{cardBlock.band.split(/\s/).slice(1).join(' ')}</span></span>:cardBlock.band):cardBlock.short}</div>)}</div>);
+              {cardBlock&&!cardBlock.ok&&cardBlock.short&&!isDragging&&(<div data-tactics-card-block={cardBlock.short} hidden={tacticsClear} data-tactics-card-block-band={tacticsNewLayout&&cardBlock.band?cardBlock.band:undefined} style={tacticsNewLayout?(cardBlock.band?{top:'3px'}:{top:`calc(4px + ${HAND_CARD_FIT.iconTop} + ${HAND_CARD_FIT.icon} - 15px)`}):undefined} className={`pointer-events-none absolute inset-x-0.5 ${tacticsNewLayout?'':'top-1'} z-30 rounded-md border border-rose-200 bg-rose-600 px-0.5 py-0.5 text-center ${tacticsNewLayout?'text-[10px] leading-[12px] [overflow-wrap:anywhere]':'text-[8px] leading-tight'} font-black text-white shadow-[0_2px_8px_rgba(0,0,0,.85)]`}>{tacticsNewLayout&&cardBlock.band?(/\s/.test(cardBlock.band)?<span className="block min-w-0"><span className="block truncate">{cardBlock.band.split(/\s/)[0]}</span><span className="block whitespace-nowrap">{cardBlock.band.split(/\s/).slice(1).join(' ')}</span></span>:cardBlock.band):cardBlock.short}</div>)}</div>);
             })}
           </div>
           {tacticsClear&&clearActionsNode()}

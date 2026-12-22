@@ -13,7 +13,7 @@ const TacticsClearTop = ({ label, extreme, onWave, turnCount, turnLimit, speed, 
   const left = Math.max(0, turnLimit - turnCount + 1), late = left <= 3;
   return (
     <header data-battle-header className="tc-top">
-      <button type="button" data-tactics-clear-wave className={`tc-stone tc-tap${spot}`} onClick={onWave} aria-label={`${label}。くわしく見る`}>{label}{extreme && <em>極限</em>}<i aria-hidden="true">▼</i></button>
+      <button type="button" data-tactics-clear-wave className={`tc-stone tc-tap${spot}`} onClick={onWave} aria-label={`${label}。詳しく見る`}>{label}{extreme && <em>極限</em>}<i aria-hidden="true">▼</i></button>
       <span data-battle-turn data-battle-turn-left={late ? left : undefined} className={late ? 'tc-turn is-late' : 'tc-turn'}>ターン <b>{turnCount}</b>/{turnLimit}{late && <strong>あと{left}</strong>}</span>
       {debug && <small className="tc-debug">DEBUG</small>}
       <span className="tc-sp"/>
@@ -141,13 +141,16 @@ const TacticsClearTotals = ({ dmg, dmgPending, guard, guardPending, rows, open, 
 // カードの名前の折り方。battleCardNameLines は1行5字までで折るので、1字だけの行と、カタカナの途中の折れは、6字までなら1行に戻す
 const tacticsClearNameLines = (name) => {
   const lines = battleCardNameLines(name), all = lines.join(''), kata = /[ァ-ヶー]/;
-  if (lines.length < 2) return lines;
-  if (lines.length === 2 && [...lines[1]].length === 1 && lines[0].endsWith('の')) return [lines[0].slice(0, -1), `の${lines[1]}`]; // 「ニコラオの/力」→「ニコラオ/の力」
+  const no = all.indexOf('の'), n = [...all].length;
+  if (lines.length === 1 || (lines.length === 2 && [...lines[1]].length === 1)) { // 6字からは「の」の前か後で2行に(「ドラの/緑膝」「ニコラオ/の力」)
+    if (n < 6 || no < 1) return lines.length === 1 ? lines : [all];
+    return n - no - 1 >= 2 ? [all.slice(0, no + 1), all.slice(no + 1)] : [all.slice(0, no), all.slice(no)];
+  }
   if ([...all].length <= 6 && lines.some((l, i) => [...l].length === 1 || (i > 0 && kata.test(l[0]) && kata.test(lines[i - 1].slice(-1))))) return [all];
   return [...lines[0]].length === 1 && [...lines[1]].length <= 5 ? [lines[0] + lines[1], ...lines.slice(2)] : lines;
 };
 const TacticsClearTip = ({ id, onClose }) => (
-  <div data-tactics-clear-tip={id} className="tc-tip"><AssistantFace who={assistantById('mua')} size={32} accent="#f472b6"/><p>{id === 'skill' ? <>カードの下のボタンで<br/>ほかの技に替えられるよ</> : id === 'ex' ? <>金色の「EX」は使える印<br/>その子の枠を押してね</> : <>並びが新しくなったよ<br/>左から零・近・中・遠！</>}</p><button type="button" onClick={onClose} aria-label="この知らせを閉じる">×</button></div>);
+  <div data-tactics-clear-tip={id} className="tc-tip"><AssistantFace who={assistantById('mua')} size={32} accent="#f472b6"/><p>{id === 'skill' ? <>カードの下のボタンで<br/>ほかの技に替えられるよ</> : id === 'ex' ? <>金色の「EX」は使える印<br/>そのモンスターを押してね</> : <>並びが新しくなったよ<br/>左から零・近・中・遠！</>}</p><button type="button" onClick={onClose} aria-label="この知らせを閉じる">×</button></div>);
 
 const TacticsClearSheet = ({ kind, onClose, wave, chips, look, intent }) => {
   if (kind === 'wave') return <ModalSheet title="いまの戦い" onClose={onClose} dataProps={{ 'data-tactics-clear-sheet': 'wave' }}><dl className="tc-dl">{wave.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl></ModalSheet>;
@@ -245,7 +248,7 @@ ${TC} ${TC_SLOT}[data-slot-empty]{background:#1b131199 padding-box!important;box
 ${TC} [data-tactics-attack-content]{order:1;z-index:1;flex:1 1 0;min-height:0;justify-content:flex-end!important}
 ${TC} [data-tactics-attack-image]{width:var(--tc-art)!important;height:var(--tc-art)!important;margin-bottom:0}${TC} [data-tactics-ex-tap-hint]{display:none}${TC} [data-tactics-attack-image] .object-contain[style*="width: 58px"]{width:var(--tc-art)!important;height:var(--tc-art)!important}
 ${TC} [data-slot-index][data-tactics-down] [data-tactics-attack-image]{filter:grayscale(1) brightness(.45)}
-${TC} [data-tactics-slot-popups]{top:2px!important;bottom:50px!important}
+${TC} [data-tactics-slot-popups]{top:2px!important;bottom:94px!important}${TC} [data-slot-index]>:is([data-ex-effect-chips],.mh-stack-marks-ally){display:none}
 /* モンスターごとの演出は、絵の後ろに光と分身だけ。印の絵文字は「EX中」と同じ事なので出さない */
 ${TC} .mh-mfx{inset:auto;left:-5%;top:-14px;width:270%;height:calc(var(--tc-art) + 42px);z-index:0}${TC} .mh-mfx i,${TC} .mh-mfx :is(.mh-mfx-sword,.mh-mfx-film,.mh-mfx-leaf,.mh-mfx-sprout,.mh-mfx-staff,.mh-mfx-glove,.mh-mfx-spark,.mh-mfx-pbox,.mh-mfx-pile,.mh-mfx-coin),${TC} .mh-mfx-ov.is-beam::after{display:none!important}
 .tc-info{position:relative;order:2;z-index:20;flex:none;display:block;font-weight:900;text-align:center;color:#fff6e2}.tc-info.is-empty{padding-bottom:calc(var(--tc-uh)/2 - 12px);font-size:12px;color:#8d7c70}
@@ -255,7 +258,8 @@ ${TC} .tc-chip.tc-chip{text-shadow:none}.tc-chip{display:inline-flex;align-items
 .tc-vital{display:block;font-variant-numeric:tabular-nums}.tc-hp{display:flex;align-items:baseline;justify-content:center;height:22px;font-size:19px;line-height:22px}.tc-hp small,.tc-gt small{font-size:10px;color:#b8a798}.tc-hp em{display:inline-flex;align-items:center;margin-right:2px;font-style:normal;font-size:11px;color:#a9dcff}
 .tc-bar-h{height:8px}.tc-bar-h>i{background:#58c98a}.tc-bar-h>.lo{background:repeating-linear-gradient(115deg,#ff5a45 0 3px,#5a0f08 3px 6px)}.tc-bar-h>.dn{background:#8d9a92}.tc-bar-h>.sh{height:4px;background:#a9dcff}.tc-bar-g{height:5px}.tc-bar-g>i{background:#ffc83d}
 .tc-gt{display:flex;align-items:center;justify-content:center;gap:1px;height:20px;color:#ffd96a;font-size:14px;line-height:1}.tc-gt b{font-weight:900}
-/* 手札と、いちばん下の行動の列 */
+/* 手札と、下の端の行動の列 */
+${TC} [data-card-discard]{align-items:flex-start;padding-top:22%;font-size:14px}${TC} [data-tactics-drag-card-placeholder]{border-color:#6b5a50;background:#1b1311}
 ${TC} [data-battle-hand]{height:auto!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important}
 ${TC} [data-battle-hand]>[data-tc-cards]{flex:none!important;gap:5px;height:calc(var(--tc-ch) + 12px);padding:4px 6px 8px;overflow:visible!important}
 ${TC} [data-battle-hand] [data-hand-card][data-card-art]{scale:1.1 1.04}
@@ -277,16 +281,16 @@ ${TC} [data-hand-card] [data-card-hate]{bottom:auto;top:33%;font-size:10px}
 ${TC_LOW}{${TC}[data-tc-raid]{--tc-uh:140px;--tc-ch:104px}${TC}[data-tc-raid] [data-raid-status-row]{height:24px;margin:2px 0 0}${TC}[data-tc-raid] :is([data-raid-growth-chip],[data-raid-xmas-chain]){min-height:24px}${TC}[data-tc-raid] [data-raid-growth-chip]::after{inset:-1px 0 -20px}${TC}[data-tc-raid] .tc-int{margin:3px 6px 7px}${TC}[data-tc-raid] [data-tactics-clear-corner],${TC}[data-tc-raid] :is(.tc-sum,.tc-tip){bottom:3px}
 .tc-debug{display:none}.tc-top .tc-stone{padding:0 6px;font-size:11px}.tc-sum{left:64px;right:78px;justify-content:space-between}.tc-total{height:32px;margin-bottom:0}.tc-total::after{content:"";position:absolute;inset:auto 0 -6px;height:44px}.tc-tip{font-size:10px;letter-spacing:-.05em;padding-left:7px;white-space:nowrap}.tc-hp small,.tc-gt small{display:none}.tc-act{gap:6px;padding:2px 8px 6px}.tc-act .tc-go{height:46px;font-size:16px}.tc-act .tc-go.no{font-size:13px}.tc-int{margin:4px 6px 8px}.tc-foe-hp small.is-long{display:none}.tc-total{gap:3px;padding:0 7px}.tc-total>span{display:none}.tc-total b{font-size:16px}.tc-tip>div{display:none}.tc-rail i{font-size:10px;letter-spacing:-.04em}.tc-rail>span{gap:2px}.tc-rail img{max-width:17px}.tc-kind:not(.is-foot){display:none}.tc-kind.is-foot{font-size:10px}
 ${TC} [data-hand-card][data-card-art]>[data-decoration]+div{top:36%}
-${TC} [data-hand-card] [data-card-name-band]{font-size:12px!important}${TC} [data-hand-card] [data-card-name-band][data-long]{font-size:10px!important}.tc-why>span{font-size:10px}.tc-chip{font-size:11px;padding:0 6px}.tc-hit{font-size:13px;gap:0}${TC} [data-tactics-attack-image]{margin-bottom:0}${TC} ${TC_SLOT}:not([data-slot-empty]){padding-bottom:2px}.tc-hp{height:21px;line-height:21px}.tc-gt{height:18px}}
+${TC} [data-hand-card] [data-card-name-band]{font-size:12px!important}${TC} [data-hand-card] [data-card-name-band][data-long]{font-size:10px!important}.tc-why>span{font-size:10px}.tc-chip{font-size:11px;padding:0 6px}.tc-hit{font-size:13px;gap:0}${TC} [data-tactics-slot-popups]{bottom:86px!important}${TC} ${TC_SLOT}:not([data-slot-empty]){padding-bottom:2px}.tc-hp{height:21px;line-height:21px}.tc-gt{height:18px}}
 ${TC_LAND}{${TC}[data-battle-speed]{grid-template-columns:58% minmax(0,1fr)!important;grid-template-rows:auto auto minmax(0,1fr) auto auto auto auto!important}
 ${TC}>*{grid-column:1!important}${TC}>[data-battle-stage]{grid-row:3!important}${TC}>[data-battle-buffs]{grid-row:4!important}${TC}>.tc-int{grid-row:5}${TC}>.tc-rail{grid-row:6}${TC}>[data-tactics-board-band]{grid-row:7!important}${TC}>[data-tactics-ex-intro]{grid-row:4!important;border:0!important}
 ${TC}>[data-battle-hand]{grid-column:2!important;grid-row:1/-1!important;justify-content:center;border-left:2px solid #6b5a50!important;background:#120c0b99!important;overflow:hidden!important}
 ${TC} [data-battle-hand]>[data-tc-cards]{display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px 6px;height:auto;margin:0!important;padding:8px 8px 10px}${TC} [data-battle-hand]>[data-tc-cards]>*{grid-column:span 2;width:100%;max-width:none!important;height:var(--tc-ch)!important}${TC} [data-tc-cards]>:nth-child(4):nth-last-child(2){grid-column:2/span 2}${TC} [data-tc-cards]>:nth-child(4):last-child{grid-column:3/span 2}
-.tc-int{margin:4px 6px 8px}.tc-foe-hp small.is-long{display:none}
-${TC} ${TC_SLOT}:not([data-slot-empty]){display:grid;grid-template-columns:var(--tc-art) minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:0 2px;padding:0 4px 3px 0}${TC} [data-tactics-attack-content]{grid-column:1;grid-row:1}${TC} [data-tactics-attack-image]{margin:0 0 2px}
+.tc-int{margin:4px 6px 8px}.tc-foe-hp small.is-long{display:none}.tc-sum{justify-content:space-between}
+${TC} ${TC_SLOT}:not([data-slot-empty]){display:grid;grid-template-columns:var(--tc-art) minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:0 2px;padding:0 4px 3px 0}${TC} [data-tactics-attack-content]{grid-column:1;grid-row:1}${TC} [data-tactics-attack-image]{margin:0 0 2px}${TC} [data-tactics-slot-popups]{left:0;right:auto;width:calc(var(--tc-art) + 8px);top:19px!important;bottom:4px!important}
 .tc-kind{top:-12px}
 .tc-info{grid-column:2;grid-row:1;display:flex;flex-direction:column;justify-content:flex-end}.tc-info.is-empty{padding-bottom:40px}.tc-ex{position:static}.tc-chip{padding:0 4px;font-size:11px}.tc-hp small,.tc-gt small{display:none}.tc-hp{font-size:18px}.tc-name{height:18px}.tc-name>b{font-size:max(10px,min(12px,calc(100cqw/var(--n))))}.tc-info:not(.is-empty)>.tc-name{order:-1;width:auto;margin:0 0 auto calc(-2px - var(--tc-art))}.tc-ex{align-items:stretch}.tc-ex .tc-chip{justify-content:center}}
-/* 横のいちばん小さい画面(568×320) */
+/* 横の最も小さい画面(568×320) */
 @media(orientation:landscape) and (max-height:520px) and (max-width:700px){${TC}{--tc-uh:95px;--tc-ch:112px}
 .tc-top .tc-stone{padding:0 6px;font-size:11px}.tc-debug{display:none}.tc-int{margin:2px 6px 7px}.tc-sum{left:64px;right:78px;justify-content:space-between}.tc-total{height:32px;gap:3px;padding:0 7px}.tc-total>span{display:none}.tc-total b{font-size:16px}.tc-total::after{content:"";position:absolute;inset:auto 0 -4px;height:44px}${TC} [data-tactics-clear-corner],.tc-sum,.tc-tip{bottom:3px}.tc-tip>div{display:none}.tc-tip{font-size:10px;letter-spacing:-.05em;padding-left:7px;white-space:nowrap}
 ${TC} ${TC_SLOT}:not([data-slot-empty]){grid-template-columns:34px minmax(0,1fr)}${TC} [data-tactics-attack-image]{margin-left:-14px}${TC} [data-tactics-attack-content]{align-items:flex-start}.tc-info:not(.is-empty)>.tc-name{margin-left:-36px}.tc-info{text-shadow:0 0 3px #000,0 0 3px #000}.tc-hp{font-size:16px;height:20px;line-height:20px;letter-spacing:-.04em}.tc-gt{font-size:13px;height:16px}.tc-chip{padding:0 2px;font-size:10px}.tc-chip svg{display:none}.tc-rail i{font-size:10px;letter-spacing:-.04em}.tc-rail>span{gap:2px}.tc-rail img{max-width:17px}

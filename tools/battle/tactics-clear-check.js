@@ -5,7 +5,7 @@
 // 場面: (a) 味方4体 / (b) カードを1枚選んで置いた所。大きさごとに別のページで同時に開く
 // 測ること: ① 押せる物は 44px 以上(見た目が低い物は ::after で広げた範囲)・となりの押せる物と重ならない
 //   ② 戦いの字は 10px 以上 ③ 字が枠の外へ出ない(味方の枠・予告・見出し) ④ 見出し・枠・手札・行動のボタンが画面の中
-//   ⑤ 味方の絵がいまの箱(58px)以上で、頭が枠の上へ出ない ⑥ 合計ダメージが敵の絵の真ん中に乗らない(縦)
+//   ⑤ 味方の絵がいまの箱(58px)以上で、頭が枠の上へ出ない ⑥ 舞台の低い画面(縦320・横)で、合計ダメージが敵の絵の真ん中に乗らない
 //   ⑦ 印が切の端末には、新しい形の物が1つも出ない
 const fs = require('fs'), path = require('path');
 const root = path.resolve(__dirname, '..', '..');
@@ -58,7 +58,7 @@ const measure = () => {
   base.querySelectorAll('[data-tactics-attack-image]').forEach((e) => { const s = e.closest('[data-slot-index]'); if (!s || s.hasAttribute('data-slot-empty')) return; art = Math.min(art, e.offsetHeight); if (R(e).t < R(s).t - 3) bad.push(`絵${s.dataset.slotIndex}が枠の上へ ${Math.round(R(s).t - R(e).t)}px`); });
   if (art < 58) bad.push(`味方の絵 ${art}px(いま 58px)`);
   const stage = R(base.querySelector('[data-battle-stage]')), foe = base.querySelector('[data-enemy-art-box],[data-moo-slot]'), total = base.querySelector('.tc-total');
-  if (total && foe && innerHeight > innerWidth) { const f = R(foe), t = R(total), cx = (f.l + f.r) / 2; if (t.l < cx + 8 && t.r > cx - 8 && t.t < (f.t + f.b) / 2 + 6) bad.push('合計ダメージが敵の真ん中に乗る'); }
+  if (total && foe && innerHeight < 700) { const f = R(foe), t = R(total), cx = (f.l + f.r) / 2; if (t.l < cx + 8 && t.r > cx - 8 && t.t < (f.t + f.b) / 2 + 6) bad.push('合計ダメージが敵の真ん中に乗る'); }
   return { bad: [...new Set(bad)], stage: Math.round(stage.h), foe: foe ? Math.round(R(foe).h) : 0, art, min };
 };
 const open = (w, h, port, on) => openTacticsBattle({ root, port, viewport: { width: w, height: h }, mobile: true, storage: on ? { mh_home_refresh_preview_proto: '1' } : {} });
@@ -71,7 +71,12 @@ const run = async ([w, h], k) => {
     for (let i = 0; i < 3; i++) { await p.evaluate(() => document.querySelector('[aria-label="この案内を閉じる"],[aria-label="この知らせを閉じる"]')?.click()); await p.waitForTimeout(250); }
     const why = await p.evaluate(stage4); check(`${at}: 味方4体にできる`, !why, why); await p.waitForTimeout(900);
     for (const sc of ['a', 'b']) {
-      if (sc === 'b') { await p.evaluate(() => document.querySelector('[data-hand-card][data-card-usable="true"]:is([data-card-type="atk"],[data-card-type="range_atk"],[data-card-type="unique"])')?.click()); await p.waitForTimeout(400); await p.evaluate(() => document.querySelector('[data-slot-assignable="true"]')?.click()); await p.waitForTimeout(700); }
+      if (sc === 'b') { // カードは指の動きで受けるので、click() でなく本物のタップで選ぶ。どのカードも選べない手札のときは、選べる物をどれか
+        const q = '[data-hand-card][data-card-usable="true"]', atk = `${q}:is([data-card-type="atk"],[data-card-type="range_atk"],[data-card-type="unique"])`;
+        const n = await p.locator(atk).count(); await p.locator(n ? atk : q).first().click({ force: true }); await p.waitForTimeout(600);
+        if (await p.locator('[data-slot-assignable="true"]').count()) { await p.locator('[data-slot-assignable="true"]').first().click({ force: true }); await p.waitForTimeout(800); }
+        const used = await p.evaluate(() => document.querySelector('[data-battle-card-count]')?.getAttribute('aria-label')); check(`${at}: カードを1枚置ける`, /カード 1\//.test(used || ''), used);
+      }
       if (SHOTS) { fs.mkdirSync(SHOTS, { recursive: true }); await p.screenshot({ path: path.join(SHOTS, `clear-${w}x${h}-${sc}.png`) }); }
       const m = await p.evaluate(measure);
       check(`${at} (${sc}) 舞台${m.stage}px・敵${m.foe}px・味方の絵${m.art}px・いちばん小さい字${m.min}px`, !m.bad.length, m.bad.slice(0, 8).join(' / '));
