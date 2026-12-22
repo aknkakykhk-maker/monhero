@@ -113,8 +113,10 @@ try {
     const when = (boundary.has(sha) || merged) ? null : jst(Number(at));
     const diff = execFileSync('git', ['show', sha, '--format=', '-U0', '--', 'monster-hero/data/changelog.js'],
       { cwd: root, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
-    for (const m2 of diff.matchAll(/^\+.*?title:'((?:[^'\\]|\\.)*)'/gm)) {
-      if (!timeOf.has(m2[1])) timeOf.set(m2[1], when);
+    // 比べる相手は、題を最初に書いた時でなく「今の時刻を書いた時」(2026-12-23)。公開の前に時刻を取り直した項目を、新しすぎると取り違えない
+    for (const m2 of diff.matchAll(/^\+.*?date: "([^"]+)".*?title:'((?:[^'\\]|\\.)*)'/gm)) {
+      const key = `${m2[1]}\t${m2[2]}`;
+      if (!timeOf.has(key)) timeOf.set(key, when);
     }
   }
   // ★すでに公開済み(origin/main にある)の項目は照合しない。
@@ -127,7 +129,7 @@ try {
   const drift = [], old = [];
   for (const m2 of changelog.matchAll(/(date: "([^"]+)"[^\n]*?)title:'((?:[^'\\]|\\.)*)'/g)) {
     const [, head, date, title] = m2;
-    const real = timeOf.get(title);
+    const real = timeOf.get(`${date}\t${title}`);
     if (!real) continue;
     if (published && published.includes(`title:'${title}'`)) continue;
     // ★公開済みの項目のタイトルを直しただけのもの(CLAUDE.md ⑤「前に書いたお知らせも直す」)は、
