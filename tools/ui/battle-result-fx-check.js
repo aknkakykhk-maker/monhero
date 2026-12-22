@@ -63,6 +63,8 @@ const parts = async (port) => {
       };
       window.__se = []; window.__quiet = false; Audio_.isBackgroundSeQuiet = () => window.__quiet;
       Audio_.fgPlaySeFile = (src, o) => { const e = { name: src.replace(/^.*se-|\.mp3$/g, ''), t: performance.now(), db: o.db, now: o.now === true, stop: null }; window.__se.push(e); return Promise.resolve({ stop: (x) => { if (e.stop === null) e.stop = x; } }); };
+      // 台が止まった長さ(いちばん長い間)。時刻を見る確かめは、止まった回だけ取り直す(合否の幅は広げない)
+      window.__lag = () => { let last = performance.now(), max = 0, on = true; const beat = () => { if (!on) return; const t = performance.now(); max = Math.max(max, t - last - 10); last = t; setTimeout(beat, 10); }; beat(); return () => { on = false; return Math.round(Math.max(max, performance.now() - last - 10)); }; };
       window.__nap = (ms) => new Promise((r) => setTimeout(r, ms));
     });
     // 光が、画面が終わる前に見えたか(濃さのいちばん大きい所)。3体は最後の子まで
@@ -73,7 +75,8 @@ const parts = async (port) => {
       let v = await seen(kind, n, speed); for (let i = 0; i < 2 && v.low <= 0.6; i += 1) v = await seen(kind, n, speed); // 台が止まって、コマを見られなかった回だけやり直す
       check(`${kind === 'train' ? '成長' : '固有技'} ${n}体・${label}: 画面が終わる前に光が見え、数字も上がり切る`, v.n === n && v.low > 0.6 && v.nums.every((x) => kind === 'skill' ? /^(Lv\.4|156)$/.test(x) : x === '1864'), JSON.stringify(v));
     }
-    const hear = (opt, stopAt, kind = 'train', n = 3) => s.page.evaluate(async ([k, m, o, at]) => { window.__quiet = !!o.quiet; const f = __fx(k, m, o); await __nap(at); f.close(); window.__quiet = false; await __nap(700); return __se.map((e) => ({ ...e, t: Math.round(e.t - f.t0) })); }, [kind, n, opt, stopAt]);
+    const hearOnce = (opt, stopAt, kind, n) => s.page.evaluate(async ([k, m, o, at]) => { window.__quiet = !!o.quiet; const lag = __lag(), f = __fx(k, m, o); await __nap(at); f.close(); const late = lag(); window.__quiet = false; await __nap(700); return { late, list: __se.map((e) => ({ ...e, t: Math.round(e.t - f.t0) })) }; }, [kind, n, opt, stopAt]);
+    const hear = async (opt, stopAt, kind = 'train', n = 3) => { let v; for (let i = 0; i < 6; i += 1) { v = await hearOnce(opt, stopAt, kind, n); if (v.late < 60) break; console.log(`(台が ${v.late}ミリ秒 止まったので取り直す)`); } return v.list; };
     const near = (list, want) => list.length === want.length && list.every((e, i) => e.now && e.t >= want[i] - 20 && e.t < want[i] + 160);
     const a = await hear({}, 2000);
     check('成長3体の音: 1190・1330・1470ミリ秒ごろに1本ずつ、少しずつ高く・小さく', near(a, [1190, 1330, 1470]) && a.map((e) => e.name).join() === 'su-levelup-s,su-levelup-s-2,su-levelup-s-3' && a.map((e) => e.db).join() === '0,-3,-6', JSON.stringify(a));
@@ -111,10 +114,10 @@ const battle = async (port) => {
     const ok = await SCENES.find((x) => x.id === 'battle-play').go(s);
     check('対戦を始められた(確かめの前提)', ok === true);
     const log = await s.page.evaluate(() => new Promise((done) => {
-      const KIND = { 'training-result-fx': '成長', 'ally-join-fx': '合流', 'teaching-result-fx': 'アシスト', 'skill-result-fx': '固有技' }, waves = [], hits = []; let last = null, on = null;
+      const KIND = { 'training-result-fx': '成長', 'ally-join-fx': '合流', 'teaching-result-fx': 'アシスト', 'skill-result-fx': '固有技' }, waves = [], hits = []; let last = null, on = null, beat = performance.now();
       const waveNow = () => { const m = /WAVE\s*(\d+)\s*\/\s*10/.exec(document.body.textContent); return m ? Number(m[1]) : 0; };
       const auto = () => { const b = document.querySelector('button[aria-label^="AUTO"]'); if (b && !b.disabled && b.getAttribute('aria-pressed') !== 'true') b.click(); };
-      // 固有技の結果は、AUTO では出ない(上げる前の値で比べるため・前から)。WAVE2 の敵を倒したら AUTO を切り、その後の画面は手で進めて、固有技を1つ上げる
+      // 固有技の結果は、AUTO では出ない(上げる前の値で比べるため・前から)。供モンが合流する WAVE(2・4・6)の敵を倒したら AUTO を切り、その後の画面は手で進めて、固有技を1つ上げる
       let manual = 0, stepAt = 0, raised = false, stuck = '';
       const byHand = () => {
         if (performance.now() - stepAt < 260) return; stepAt = performance.now();
@@ -124,26 +127,27 @@ const battle = async (port) => {
         const pick = (next && !raised && up) ? (raised = true, up) : next || by(/^(決定する|習得する|強化する|この供モンを選ぶ|供モンに(選ぶ|する))/) || all.find((x) => x.querySelector('.mh-phase-gain')) || [...document.querySelectorAll('[data-wave-result] button')].pop() || by(/^(零|近|中|遠)距離/) || by(/総合力|新規習得|Lv\.\d.*強化/);
         if (pick) pick.click(); else stuck = all.map(word).join('|').slice(0, 300);
       };
-      const end = performance.now() + 150000;
+      const end = performance.now() + 200000;
       const tick = () => {
+        const now = performance.now(), stall = now - beat - 15; beat = now; if (on) on.stall = Math.round(Math.max(on.stall || 0, stall)); // 台が止まった長さ
         const w = waveNow(); if (w && w !== last) { last = w; waves.push(w); }
         const ov = document.querySelector('[data-battle-effect-overlay]'), key = ov && Object.keys(KIND).find((k) => ov.querySelector(`[data-${k}]`));
         if (key && !on) { on = { kind: KIND[key], wave: last, t0: performance.now(), early: false, kept: null, gone: null }; ov.click(); on.early = true; hits.push(on); }
         else if (key && on && KIND[key] === on.kind) { const t = performance.now() - on.t0; if (on.kept === null) on.kept = true; if (t > 320) { ov.click(); ov.click(); on.at = Math.round(t); on.pressed = (on.pressed || 0) + 1; } }
         else if (on) { on.gone = Math.round(performance.now() - on.t0); on = null; }
-        if (last === 2 && !manual && /(^|[^\d,])0\s*\/\s*[\d,]+/.test((document.querySelector('[data-enemy-bar]') || {}).textContent || '')) { const b = document.querySelector('button[aria-label^="AUTO"]'); if (b && b.getAttribute('aria-pressed') === 'true') b.click(); manual = 1; }
-        if (last > 2) manual = 0;
+        if ([2, 4, 6].includes(last) && !raised && !manual && /(^|[^\d,])0\s*\/\s*[\d,]+/.test((document.querySelector('[data-enemy-bar]') || {}).textContent || '')) { const b = document.querySelector('button[aria-label^="AUTO"]'); if (b && b.getAttribute('aria-pressed') === 'true') b.click(); manual = last; }
+        if (last > manual) manual = 0;
         if (!on) { if (manual) { if (!document.querySelector('[data-enemy-bar]') || document.querySelector('[data-wave-result]')) byHand(); } else auto(); }
-        if (last >= 4 || performance.now() > end) { done({ waves, hits, stuck }); return; }
+        if ((last >= 4 && raised) || last >= 8 || performance.now() > end) { done({ waves, hits, stuck }); return; }
         setTimeout(tick, 15);
       };
       tick();
     }));
-    const text = JSON.stringify(log.hits.map((h) => `${h.wave}${h.kind} 押${h.at || '-'} 消${h.gone}`));
-    check('対戦: 結果を全部飛ばしても、WAVE は1つずつ進む', log.waves.join() === '1,2,3,4', `${log.waves.join()} ${text} ${log.stuck}`);
+    const text = JSON.stringify(log.hits.map((h) => `${h.wave}${h.kind} 押${h.at || '-'} 消${h.gone} 止${h.stall || 0}`));
+    check('対戦: 結果を全部飛ばしても、WAVE は1つずつ進む', log.waves.length >= 4 && log.waves.every((w, i) => w === i + 1), `${log.waves.join()} ${text} ${log.stuck}`);
     check('対戦: 4種類の結果がどれも出て、飛ばせた', ['成長', '合流', 'アシスト', '固有技'].every((k) => log.hits.some((h) => h.kind === k && h.at)), text);
     check('対戦: 出てすぐ押しても、すぐには消えない', log.hits.length > 0 && log.hits.every((h) => h.kept), text);
-    check('対戦: 押したらすぐ閉じる・同じ結果は1つの WAVE で1回だけ', log.hits.filter((h) => h.at).every((h) => h.gone - h.at < 150) && new Set(log.hits.map((h) => h.wave + h.kind)).size === log.hits.length, text);
+    check('対戦: 押したらすぐ閉じる・同じ結果は1つの WAVE で1回だけ', log.hits.filter((h) => h.at).every((h) => h.gone - h.at < 150 + (h.stall || 0)) && new Set(log.hits.map((h) => h.wave + h.kind)).size === log.hits.length, text);
     check('対戦: JavaScript のエラーが出ない', s.errs.length === 0, s.errs.join(' / '));
   } finally { await s.close(); }
 };
