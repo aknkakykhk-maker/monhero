@@ -982,6 +982,11 @@
       "pure": true
     },
     {
+      "file": "82-card-tactics-art.jsx",
+      "role": "戦術カード246枚と絵の対応表(CARD_TACTIC_ART・cardTacticArtOf)。tools/card/tactic-art/make.js が作る(手で直さない)",
+      "pure": true
+    },
+    {
       "file": "82-card-share-core.jsx",
       "role": "MFバトルカードの登録デッキの戦い方(7つの向き・戦い方をきれいにする・賢さ・打ち方 cardSharePolicy)。95 から画面と保存を触らない部分を移した。大会の試合をサーバでも同じ打ち方で回すため",
       "pure": true
@@ -1080,6 +1085,10 @@
     {
       "file": "96-card-tactics.jsx",
       "role": "MFバトルカードの戦術カードの持ち物・枠(mh_card_tactics_v1)・MFバトルカードのレベル(mh_card_level_v1。式・強さ別の経験値・枠の開き・引く券)・戦術カードのガチャ(1回300ビートPで8枚・まとめ買い・天井・かけら)。84 の結果の取引に cardLevelEntries を足す"
+    },
+    {
+      "file": "97-card-tactics-look.jsx",
+      "role": "戦術カード1枚の新しい見た目(石板の枠・絵・レア度の縁・段の印・くわしく・セットの行の札)。出すのは全画面の一新の印が入の時だけ"
     },
     {
       "file": "97-card-tactics-screen.jsx",

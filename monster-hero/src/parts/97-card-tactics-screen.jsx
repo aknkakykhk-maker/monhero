@@ -31,6 +31,7 @@ const CARD_TACTIC_PHASE_TEXT = Object.freeze({ attack: '攻撃するときに見
 const CARD_TACTIC_CAT_TEXT = Object.freeze({ cond: '条件カード(〜なら)。行動カードと組にしてセットする', base: '基本カード。どの組にも当てはまらないときの打ち方', breeder: 'ブリーダーカード(ブリーダーが使うカードを決める)。条件カードと組にしてセットする', monster: 'モンスターカード(そのモンスターの攻撃・守りを決める)。条件カードと組にしてセットする' });
 const CardTacticDetail = ({ card, onClose }) => {
   if (!card) return null;
+  if (homeRefreshOn()) return <CardTacticDetailNew card={card} onClose={onClose}/>; // 新しい見た目(97-card-tactics-look)。印は全画面の一新と同じ
   const st = CARD_TACTIC_CAT_STYLE[card.cat] || CARD_TACTIC_CAT_STYLE.cond;
   return (
     <div data-card-tactic-detail={card.id} role="dialog" aria-modal="true" aria-label={card.name} onClick={onClose} className="fixed inset-0 z-[96] flex items-center justify-center bg-black/70 p-4" style={cardSafePad('1rem')}>
@@ -52,6 +53,7 @@ const CardTacticDetail = ({ card, onClose }) => {
 };
 // カード1枚の顔
 const CardTacticFace = ({ card, owned = true, count = 0, onClick = null, small = false, mark = '' }) => {
+  if (homeRefreshOn()) return <CardTacticCard card={card} owned={owned} count={count} mark={mark} onClick={onClick} data-card-tactic={card.id} data-card-tactic-owned={owned ? '1' : '0'}/>;
   const st = CARD_TACTIC_CAT_STYLE[card.cat] || CARD_TACTIC_CAT_STYLE.cond;
   const Tag = onClick ? 'button' : 'div';
   return (
@@ -203,7 +205,8 @@ const CardTacticPicker = ({ db, tactics, cat, title, onPick, onClose, allowNone 
 
 // 1行
 // why … 賢さに数えないときの理由(82-card-tactics-core の cardTacticCountDetail。2026-10-29 社長「ちゃんと効くカードだけ数える」)。数えるときは ''
-const CardTacticRow = ({ db, row, i, n, onChange, onMove, onRemove, onPickC, onPickA, why = '' }) => (
+const CardTacticRow = (props) => (homeRefreshOn() ? <CardTacticRowNew {...props}/> : <CardTacticRowOld {...props}/>);
+const CardTacticRowOld = ({ db, row, i, n, onChange, onMove, onRemove, onPickC, onPickA, why = '' }) => (
   <div>
   <div data-card-tactic-row={i} className={`flex items-center gap-1 rounded-xl border-2 border-slate-700 bg-slate-900 p-1 ${row.on ? '' : 'opacity-50'}`}>
     <b className="w-4 text-center text-[12px] text-amber-200">{i + 1}</b>
@@ -265,6 +268,7 @@ const CardTacticPackArt = ({ width = 200, torn = false, className = '' }) => {
 // [割合(cqw), いちばん小さい字(px)]。開封の結果の小さいカード(幅80px ほど)で、8字のかたまり(「攻撃できなくする」)が1行に入る大きさまで下げる
 const cardTacticTitleFit = (name) => { const n = [...String(name || '')].length; return n <= 7 ? [13, 11] : n <= 10 ? [11.5, 10] : n <= 14 ? [10, 9] : [9, 8]; };
 const CardTacticFront = ({ card, big = false }) => {
+  if (homeRefreshOn()) return <CardTacticCard card={card} size={big ? 'big' : 'small'} data-card-tactic-front={card.id}/>;
   const st = CARD_TACTIC_CAT_STYLE[card.cat] || CARD_TACTIC_CAT_STYLE.cond;
   return (
     <div data-card-tactic-front={card.id} className="flex h-full w-full flex-col overflow-hidden rounded-[5px] border-2 border-white/70 p-[6%] text-left" style={{ background: st.bg, containerType: 'inline-size' }}>
