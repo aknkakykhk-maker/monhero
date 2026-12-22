@@ -55,11 +55,12 @@ ${RF_H} .mhms-stage[data-card-refresh]{background:linear-gradient(#0f1f1a99,#0a1
 ${rfLand(`R .rg-table{height:auto;flex:0 0 48%;align-self:stretch;border-bottom:0;border-right:3px solid #e0ad45}R [data-card-refresh] [data-card-top-menu]{padding:8px 12px}R [data-card-refresh] [data-card-top-menu]>*+*{margin-top:9px}R .rg-battle{min-height:50px;font-size:22px}R .rg-battle>i{width:38px;height:38px}R .rg-tile{min-height:48px}R .rg-tile>img{top:7px}R .rg-medal{min-height:58px;gap:2px}R .rg-medal>i{width:42px;height:42px}R .rg-say{padding:4px 8px;font-size:11px}`)}
 
 /* ==== デッキの棚 ==== */
-.rg-deck{flex:none;margin-bottom:10px;padding:10px 10px 9px;border:3px solid transparent;border-radius:16px;background:${rfStone('#38544a', 10, 0)};box-shadow:${RF_GROOVE},0 0 0 1.5px #0a0d0c,0 5px 0 1.5px #3b2a12,0 10px 12px #0008}
+.rg-deck{flex:none;margin-bottom:10px;padding:9px 4px 8px;border:3px solid transparent;border-radius:16px;background:${rfStone('#38544a', 10, 0)};box-shadow:${RF_GROOVE},0 0 0 1.5px #0a0d0c,0 5px 0 1.5px #3b2a12,0 10px 12px #0008}
+.rg-deck-name,.rg-deck-note,.rg-deck-acts{padding:0 6px}
 .rg-deck-name{display:flex;align-items:center;gap:8px;min-height:26px}
 .rg-deck-name>b{min-width:0;flex:1;overflow:hidden;color:#fff3cf;font-size:18px;font-weight:900;text-overflow:ellipsis;white-space:nowrap;${RF_CARVE}}
 /* カードを立てる、彫った3つのくぼみ */
-.rg-slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:7px 0 0;padding:7px 7px 9px;border-radius:11px;background:radial-gradient(75% 80% at 50% 30%,#ffe2a33d,#0000),linear-gradient(#060c0a,#14241e);box-shadow:inset 0 3px 8px #000,0 0 0 1.5px #6b430f,0 1px 0 2px #ffffff30}
+.rg-slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:7px 0 0;padding:6px 4px 8px;border-radius:11px;background:radial-gradient(75% 80% at 50% 30%,#ffe2a33d,#0000),linear-gradient(#060c0a,#14241e);box-shadow:inset 0 3px 8px #000,0 0 0 1.5px #6b430f,0 1px 0 2px #ffffff30}
 .rg-slots>*{display:block;width:100%;aspect-ratio:5/7;border-radius:5%/3.6%}
 .rg-slots>img{box-shadow:0 5px 5px #000c}
 .rg-slots>i,.rg-rack>i{background:#0b1512;box-shadow:inset 0 2px 6px #000,inset 0 0 0 1px #47574f}
@@ -72,7 +73,7 @@ ${rfLand(`R .rg-table{height:auto;flex:0 0 48%;align-self:stretch;border-bottom:
 .rg-shelf{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 0;padding:2px 2px 14px}
 /* 1つのデッキ = 棚板に立つ3枚と、棚板に彫った名前 */
 .rg-stand{position:relative;display:flex;min-width:0;flex-direction:column;align-items:center;color:#fff3d6;text-align:center}
-.rg-rack{--w:min(58px,13.5vw);display:flex;width:100%;height:calc(var(--w)*1.4 + 12px);align-items:flex-end;justify-content:center;gap:2px;background:radial-gradient(60% 80% at 50% 60%,#ffe2a338,#0000),linear-gradient(#060c0a,#14241e)}
+.rg-rack{--w:min(58px,14vw);display:flex;width:100%;height:calc(var(--w)*1.4 + 12px);align-items:flex-end;justify-content:center;gap:2px;background:radial-gradient(60% 80% at 50% 60%,#ffe2a338,#0000),linear-gradient(#060c0a,#14241e)}
 .rg-rack>*{display:block;width:var(--w);height:calc(var(--w)*1.4);border-radius:4px}
 .rg-rack>img{box-shadow:0 1px 4px #000}
 .rg-ledge{display:flex;width:100%;min-height:44px;flex-direction:column;justify-content:center;padding:3px 6px 4px;background:linear-gradient(#ffffff73,#fff0 3px,#0000 70%,#0007),var(--rf-st,none) 0 0/240px,#4a665b;box-shadow:0 5px 6px #000b}
@@ -85,15 +86,15 @@ ${rfLand(`R .rg-table{height:auto;flex:0 0 48%;align-self:stretch;border-bottom:
 .rg-stand:active>.rg-rack>img{transform:translateY(-6px)}
 .rg-using{display:inline-block;flex:none;padding:2px 8px;border-radius:6px;background:#b23a2a;color:#fff;font-size:11px;font-weight:900;line-height:1.4;box-shadow:inset 0 0 0 1.5px #ffd9c8,0 1px 2px #000a}
 .rg-stand>.rg-using{position:absolute;z-index:1;left:50%;top:-9px;transform:translateX(-50%)}
-@media(max-width:359px){.rg-deck{padding:7px 8px 5px;margin-bottom:8px}.rg-slots{padding:6px 26px 7px;margin-top:4px}.rg-deck-note{margin-top:5px}.rg-deck-acts{gap:4px}}
-${rfLand(`R [data-card-deck-list]>.rg-deck{align-self:start;padding:7px 9px 5px}R .rg-slots{padding:6px 12px 7px;margin-top:4px}R .rg-rack{--w:58px}R .rg-deck-acts{gap:4px;margin-top:3px}R .rg-deck-note{margin-top:5px}`)}
-${rgTiny(`R .rg-foe{display:none}R .rg-table .rg-say{left:10px}R .rg-tile{padding-left:9px;font-size:13px}R .rg-tile>img:not(:last-child){display:none}R .rg-tile>img:last-child{width:34px}R .rg-medal{font-size:10px}R .rg-rack{--w:44px}R .rg-deck-name>b{font-size:15px}R .rg-deck-acts{grid-template-columns:1fr 1fr 1.35fr 1fr;gap:3px}R .rg-deck{padding-left:6px;padding-right:6px}R .rg-deck-acts>.mhg-plate.mhg-plate{font-size:12px!important}R .rg-ledge>small{font-size:10px}R [data-card-deck-edit] [data-card-deck-bar="closed"]>span:first-child{display:none}`)}
+@media(max-width:359px){.rg-deck{padding:6px 4px 4px;margin-bottom:6px}.rg-slots{padding:4px 4px 6px;margin-top:3px}.rg-deck-note{margin-top:5px}.rg-deck-acts{gap:4px}}
+${rfLand(`R [data-card-deck-list]>.rg-deck{align-self:start;padding:6px 4px 4px}R .rg-slots{padding:4px 4px 6px;margin-top:3px}R .rg-rack{--w:58px}R .rg-deck-acts{gap:4px;margin-top:3px}R .rg-deck-note{margin-top:5px}`)}
+${rgTiny(`R .rg-foe{display:none}R .rg-table .rg-say{left:10px}R .rg-tile{padding-left:9px;font-size:13px}R .rg-tile>img:not(:last-child){display:none}R .rg-tile>img:last-child{width:34px}R .rg-medal{font-size:10px}R .rg-rack{--w:44px}R .rg-deck-name>b{font-size:15px}R .rg-deck-acts{grid-template-columns:1fr 1fr 1.35fr 1fr;gap:3px}R .rg-deck-name,R .rg-deck-acts{padding:0 2px}R .rg-deck-acts>.mhg-plate.mhg-plate{font-size:12px!important}R .rg-ledge>small{font-size:10px}R [data-card-deck-edit] [data-card-deck-bar="closed"]>span:first-child{display:none}`)}
 
 /* ==== デッキを組む ==== */
 ${RF_H} [data-card-deck-edit] [data-card-deck-bar]{min-height:44px}
 ${RF_H} [data-card-deck-edit] [data-card-deck-bar="closed"]{min-height:62px}
-${RF_H} [data-card-deck-edit] [data-card-deck-bar="closed"]>img{height:60px;border-radius:4px;box-shadow:0 0 0 1px #0a0d0c,0 2px 4px #000a}
-${RF_H} [data-card-deck-edit] [data-card-deck-bar="closed"]>span:first-child{display:-webkit-box;overflow:hidden;-webkit-box-orient:vertical;-webkit-line-clamp:2;font-size:15px;line-height:1.35;color:#fff3cf;white-space:normal}
+${RF_H} [data-card-deck-edit] [data-card-deck-bar="closed"]>img{height:56px;border-radius:4px;box-shadow:0 0 0 1px #0a0d0c,0 2px 4px #000a}
+${RF_H} [data-card-deck-edit] [data-card-deck-bar="closed"]>span:first-child{display:-webkit-box;overflow:hidden;-webkit-box-orient:vertical;-webkit-line-clamp:2;font-size:15px;line-height:1.35;color:#fff3cf;white-space:normal;word-break:auto-phrase;text-wrap:balance}
 ${RF_H} [data-card-deck-edit] .mh-panel-flat.mh-panel-flat{padding:6px 10px;border:2px solid transparent;background:${rfStone('#38544a', 60, 20, RF_IRON)};box-shadow:0 0 0 1px #0a0d0c,0 4px 6px #0007}
 ${RF_H} [data-card-deck-edit] [data-card-deck-name]{min-height:44px;border:0;background:${RF_POLISH};box-shadow:inset 0 1px 4px #000,0 0 0 1px #5d7168}
 ${RF_H} [data-card-deck-edit] [data-card-deck-mon]{width:22%!important;max-width:${'76px'}!important}
