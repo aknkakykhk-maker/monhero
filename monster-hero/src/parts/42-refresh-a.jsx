@@ -9,8 +9,8 @@ ${RF_H} .mh-panel>:not(:first-child).border-t{border-color:#e0ad4540}
 ${RF_H} [data-settings-link]{border:2px solid transparent;border-radius:12px;background:${rfStone('#3f5d52', 30, 0, RF_IRON)};box-shadow:0 0 0 1px #0a0d0c,0 4px 0 1px #1d2a25;transition:transform 60ms ease-out}
 ${RF_H} [data-settings-link]:nth-of-type(3n+2){background-position:0 0,130px 60px,0 0,0 0}${RF_H} [data-settings-link]:nth-of-type(3n){background-position:0 0,220px 110px,0 0,0 0}
 ${RF_H} [data-settings-link]:enabled:active{transform:translateY(3px);box-shadow:0 0 0 1px #0a0d0c}
-.mhr-item{position:relative;display:flex;box-sizing:border-box;width:100%;height:100%;aspect-ratio:1;align-items:center;justify-content:center;border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--g) 30%,#0b1512cc),#0b151299 76%,#0b151240 82%,#0000),url("images/disc-icons/stone-base.png") 50% 50%/116% no-repeat;box-shadow:0 0 0 1.5px #0a0d0c}
-.mhr-item>svg{width:56%;height:56%;color:var(--g);stroke-width:1.2;filter:drop-shadow(0 1.5px 0 #000b)}
+.mhr-item{position:relative;display:flex;box-sizing:border-box;width:100%;height:100%;aspect-ratio:1;align-items:center;justify-content:center;border-radius:50%;background:radial-gradient(closest-side,#0b151240,#0b151266 70%,#0000 84%),url("images/disc-icons/stone-base.png") 50% 50%/116% no-repeat;box-shadow:0 0 0 1.5px #0a0d0c}
+.mhr-item>u{position:absolute;inset:-3%;background:50% 50%/100% no-repeat}
 .mhr-item>i{position:absolute;left:0;right:0;bottom:9%;display:flex;justify-content:center;gap:3%}.mhr-item>i>b{width:7%;aspect-ratio:1;border-radius:50%;background:var(--g);box-shadow:0 0 0 1px #0a0d0c}
 .mhr-item.is-row{flex:none;width:42px;height:42px}.mhr-item.is-head{flex:none;width:56px;height:56px}
 /* 画面テーマの選ぶボタン: 選んでいる = 明るい石 + 金の縁 / ほか = 沈んだ石。指で押しやすい高さに */

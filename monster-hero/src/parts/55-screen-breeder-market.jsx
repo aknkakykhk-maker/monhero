@@ -674,9 +674,7 @@ function BreederMarketScreen({
         onConfirm={confirmSheet}
         onCancel={closeSheet}
       />}
-      {rebirth&&typeof rewardFxOn==='function'&&rewardFxOn()?<RewardFxSpecial data-disc-rebirth={rebirth.monsterId} small="円盤石から再生" big={ALL_PLAYER_MONSTERS[rebirth.monsterId].name} face={rebirth.discIcon} label={`${ALL_PLAYER_MONSTERS[rebirth.monsterId].name}が円盤石から生まれました`}
-        art={<img src={ALL_PLAYER_MONSTERS[rebirth.monsterId].imgUrl} alt={ALL_PLAYER_MONSTERS[rebirth.monsterId].name}/>} note={"新しいモンスターが仲間になりました。M\u2060/\u2060B管理の編成に入れると、バトルで使えます。"} button="閉じる" onClose={()=>setRebirth(null)}/>
-        :rebirth&&<DiscRebirthFx mon={ALL_PLAYER_MONSTERS[rebirth.monsterId]} discIcon={rebirth.discIcon} onClose={()=>setRebirth(null)}/>}
+      {rebirth&&<DiscRebirthFx mon={ALL_PLAYER_MONSTERS[rebirth.monsterId]} discIcon={rebirth.discIcon} onClose={()=>setRebirth(null)}/>}
     </div>
   );
 }

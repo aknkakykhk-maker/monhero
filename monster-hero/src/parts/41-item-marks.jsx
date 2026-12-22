@@ -27,6 +27,8 @@ const ITEM_MARK_SHAPES = Object.freeze({
   key: '<circle cx="8" cy="8" r="5.5"/><circle class="k" cx="8" cy="8" r="2.2"/><path d="m11 13 2-2 8.5 8.500v2H18v-2h-2v-2h-2Z"/>',
   omamori: '<path d="M7 7.5 12 5l5 2.500V21H7Z"/><path class="s" d="M12 5V2.500M9.5 3.5 12 5l2.5-1.5"/><path class="k" d="M9.5 11h5v7h-5Z"/><path class="d" d="M7 8.500h10"/>',
   bear: '<circle cx="6.5" cy="6.5" r="3.5"/><circle cx="17.5" cy="6.5" r="3.5"/><circle cx="12" cy="13" r="8.2"/><circle class="k" cx="9" cy="11.5" r="1.2"/><circle class="k" cx="15" cy="11.5" r="1.2"/><path class="k" d="M10.3 14.500h3.400L12 16.500Z"/>',
+  plush: '<path d="M12 4.5c5 0 8 3.2 8 7.5 0 4-2.7 6.5-5 7.3V21H9v-1.7c-2.3-.8-5-3.3-5-7.3 0-4.3 3-7.5 8-7.5Z"/><circle class="k" cx="12" cy="11" r="4.3"/><circle cx="12" cy="11" r="2.3"/><path d="M12 5 8.5 2v5ZM12 5l3.5-3v5Z"/><path class="d" d="M10 17c1.3.8 2.7.8 4 0"/>',
+  windowFlower: '<path class="s" d="M4 15V9.5C4 5.5 7.5 2.5 12 2.5s8 3 8 7V15"/><path d="M2.5 15h19v2.5h-19Z"/><path d="M8 17.5h8L15 22H9Z"/><path d="M12 15c-.8 0-.8-2.5-.8-2.5C8.8 12.5 7.700 10.5 8 7.5l2 1.5 2-3 2 3 2-1.5c.3 3-.8 5-3.200 5 0 0 0 2.5-.8 2.5Z"/>',
   flower: '<path d="M8 4.5 10 6.5 12 3l2 3.5 2-2V10c0 2.3-1.7 4-4 4s-4-1.7-4-4Z"/><path class="s" d="M12 14v8"/><path d="M12 20c-1-3-3-4.5-6.5-4.500C5.7 18.7 8 20.5 12 20ZM12 20c1-3 3-4.5 6.5-4.500C18.3 18.7 16 20.5 12 20Z"/>',
   cure: '<path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6Z"/>',
   sofa: '<path d="M5 6.500C5 5 6 4 7.5 4h9C18 4 19 5 19 6.500V11H5Z"/><path d="M2 10.500a2 2 0 0 1 4 0V13h12v-2.500a2 2 0 0 1 4 0V18H2Z"/><path d="M4 18h2.500v2.500H4ZM17.5 18H20v2.500h-2.500Z"/>',
@@ -56,16 +58,38 @@ const ITEM_MARKS = Object.freeze({
   skip_ticket_jo: ['skip', 'skip', 1], skip_ticket_ha: ['skip', 'skip', 2], skip_ticket_kyu: ['skip', 'skip', 3], skip_ticket_kiwami: ['skip', 'skip', 4], skip_ticket_haou: ['skip', 'skip', 5],
   rainbow_psyche: ['psyche', 'gem'], session_ticket: ['noteTicket', 'gem'], hero_proof: ['medal', 'book'], hero_proof_shard: ['shard', 'book'], transcend_fruit_rainbow: ['fruit', 'gem'], diamond_300: ['gem', 'room'], training_ticket_x3: ['ticketUp', 'grow'], life_cure: ['cure', 'gem'],
   peer_gift: ['basket', 'gift'], peer_token: ['band', 'gift'], peer_cake: ['cake', 'gift'], peer_onigiri: ['onigiri', 'gift'], peer_tea: ['teapot', 'gift'], peer_earphone: ['earphone', 'gift'], peer_puzzle: ['puzzle', 'gift'], peer_sleeve: ['cards', 'gift'], peer_cheki: ['camera', 'gift'], peer_flower: ['flower', 'gift'],
-  solo_letter: ['letter', 'gift'], solo_candy: ['candy', 'gift'], solo_keyholder: ['key', 'gift'], solo_omamori: ['omamori', 'gift'], solo_monplush: ['bear', 'gift'],
-  furn_sofa: ['sofa', 'room'], furn_bear: ['bear', 'room'], furn_plant: ['plant', 'room'], furn_record: ['record', 'room'], furn_nyacushion: ['cat', 'room'], furn_starpic: ['starPicture', 'room'], furn_trophy: ['cup', 'room'], furn_bookshelf: ['books', 'room'], furn_heartmirror: ['mirror', 'room'], furn_lantern: ['lantern', 'room'], furn_mirrorball: ['mirrorball', 'room'], furn_windbell: ['windbell', 'room'], furn_clock: ['clock', 'room'], furn_map: ['map', 'room'], furn_guitar: ['guitar', 'room'], furn_tv: ['tv', 'room'], furn_windowflower: ['flower', 'room'], furn_fishbowl: ['fishbowl', 'room'], furn_pendant: ['lamp', 'room'], furn_garland: ['garland', 'room'],
+  solo_letter: ['letter', 'gift'], solo_candy: ['candy', 'gift'], solo_keyholder: ['key', 'gift'], solo_omamori: ['omamori', 'gift'], solo_monplush: ['plush', 'gift'],
+  furn_sofa: ['sofa', 'room'], furn_bear: ['bear', 'room'], furn_plant: ['plant', 'room'], furn_record: ['record', 'room'], furn_nyacushion: ['cat', 'room'], furn_starpic: ['starPicture', 'room'], furn_trophy: ['cup', 'room'], furn_bookshelf: ['books', 'room'], furn_heartmirror: ['mirror', 'room'], furn_lantern: ['lantern', 'room'], furn_mirrorball: ['mirrorball', 'room'], furn_windbell: ['windbell', 'room'], furn_clock: ['clock', 'room'], furn_map: ['map', 'room'], furn_guitar: ['guitar', 'room'], furn_tv: ['tv', 'room'], furn_windowflower: ['windowFlower', 'room'], furn_fishbowl: ['fishbowl', 'room'], furn_pendant: ['lamp', 'room'], furn_garland: ['garland', 'room'],
 });
+const ITEM_MARK_RAINBOW = Object.freeze(['rainbow_psyche', 'transcend_fruit_rainbow']); // 虹色に光らせる
 const itemMarkOf = (id) => { const m = ITEM_MARKS[id]; return m ? { shape: ITEM_MARK_SHAPES[m[0]] || (GAME_MARKS[m[0]] || [])[2] || '', color: ITEM_MARK_COLORS[m[1]], step: m[2] || 0 } : null; };
+// 彫りの絵: 形を石へ彫り込み、溝の中から光が漏れる(上の縁 = 影 / 下の縁 = 光 / 真ん中ほど明るい / まわりの石に色が映る)。
+// ・影と光は重い絵づくりなので、品物ごとに1枚の SVG の絵にして覚えておき、同じ品物では同じ絵を使い回す(画面を動かしても描き直さない)
+// ・虹 = 虹色の光 / スキップ券 = 段(1〜5)が上がるほど、光が強く広がる
+// ・値段の横などの小さい印は、つぶれるので彫らない(GameMark・MarketCoin のまま)
+const itemCarveCache = {};
+const itemCarveArt = (id) => {
+  if (itemCarveCache[id]) return itemCarveCache[id];
+  const m = itemMarkOf(id);
+  if (!m || !m.shape) return '';
+  const lv = m.step ? (m.step - 1) / 4 : 0.45; // 光の強さ 0〜1
+  const rainbow = ITEM_MARK_RAINBOW.includes(id);
+  const light = m.step ? ['#e8924a', '#ff9f4a', '#ffb04a', '#ffc64f', '#ffe27a'][m.step - 1] : m.color;
+  const body = m.shape.replace(/ style="[^"]*"/g, '');
+  const stops = rainbow
+    ? '<linearGradient id="g" gradientUnits="userSpaceOnUse" x1="4" y1="4" x2="20" y2="20"><stop offset=".08" stop-color="#ff9aa8"/><stop offset=".3" stop-color="#ffd978"/><stop offset=".5" stop-color="#b8f58c"/><stop offset=".7" stop-color="#7fd8ff"/><stop offset=".92" stop-color="#d59cff"/></linearGradient>'
+    : `<radialGradient id="g" gradientUnits="userSpaceOnUse" cx="12" cy="13" r="12"><stop offset="0" stop-color="#fff"/><stop offset="${0.12 + lv * 0.5}" stop-color="${light}"/><stop offset="1" stop-color="${light}" stop-opacity="${0.68 + lv * 0.32}"/></radialGradient>`;
+  const rays = m.step >= 5 ? `<g stroke="#ffe6a8" stroke-width="1.1" stroke-linecap="round">${Array.from({ length: 12 }, (_, k) => `<path d="M12-3.4v${k % 2 ? 1.6 : 2.6}" transform="rotate(${k * 30} 12 12)"/>`).join('')}</g>` : '';
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-6 -6 36 36"><defs>${stops}<mask id="m" maskUnits="userSpaceOnUse" x="-6" y="-6" width="36" height="36"><g class="c">${body}</g></mask><filter id="f" filterUnits="userSpaceOnUse" x="-6" y="-6" width="36" height="36" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceGraphic" stdDeviation="${1.1 + lv * 2.2}" result="b"/><feComponentTransfer in="b" result="glow"><feFuncA type="linear" slope="${0.35 + lv * 1.9}"/></feComponentTransfer><feOffset in="SourceAlpha" dy="1" dx=".35" result="lo"/><feFlood flood-color="#fff2d8" flood-opacity=".6"/><feComposite in2="lo" operator="in" result="lip"/><feMorphology in="SourceAlpha" operator="dilate" radius=".4" result="fat"/><feFlood flood-color="#070a09"/><feComposite in2="fat" operator="in" result="wall"/><feFlood flood-color="#050706" flood-opacity=".95"/><feComposite in2="SourceAlpha" operator="out"/><feGaussianBlur stdDeviation=".5"/><feOffset dy=".9" dx=".3"/><feComposite in2="SourceAlpha" operator="in" result="shade"/><feMerge><feMergeNode in="glow"/><feMergeNode in="lip"/><feMergeNode in="wall"/><feMergeNode in="SourceGraphic"/><feMergeNode in="shade"/></feMerge></filter><style>.c{fill:#fff;stroke:none;stroke-linejoin:round;stroke-linecap:round}.c .k{fill:#000}.c .d{fill:none;stroke:#000;stroke-width:1.5}.c .w{stroke-width:2}.c .s{fill:none;stroke:#fff;stroke-width:2.4}</style></defs>${rays}<g filter="url(#f)"><rect x="-6" y="-6" width="36" height="36" fill="url(#g)" mask="url(#m)"/></g></svg>`;
+  itemCarveCache[id] = `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+  return itemCarveCache[id];
+};
 // 円盤石に彫った品物。className で大きさを決める(絵と同じ所へ入れる)。label は読み上げ用
 const ItemSeal = ({ id, label = '', className = '' }) => {
   const m = itemMarkOf(id);
   if (!m || !m.shape) return null;
   return <span className={`mhr-item ${className}`} style={{ '--g': m.color }} role={label ? 'img' : undefined} aria-label={label || undefined} aria-hidden={label ? undefined : true}>
-    <svg className="mh-mark" viewBox="0 0 24 24" dangerouslySetInnerHTML={{ __html: m.shape }}/>
+    <u style={{ backgroundImage: itemCarveArt(id) }}/>
     {m.step > 0 && <i>{Array.from({ length: m.step }, (_, k) => <b key={k}/>)}</i>}
   </span>;
 };
