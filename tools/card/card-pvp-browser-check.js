@@ -616,6 +616,9 @@ const on = (name) => parts.includes(name);
     // ⑰ 片方の端末が100秒止まって戻る(2026-10-27 社長「120秒以内に戻れば続きから遊べる」): 相手は120秒まで待ち、相手の持ち時間の時計も止まるので、
     //   戻ったあと続きから遊べて、最後まで戦える。⑩ で始まった試合のまま
     if (on('modoru')) {
+      // この場面だけを回すときは、分けないときと同じく試合が少し進んでから止める。始まってすぐ(ターン1)に止めると、戻ったあと2台とも無効試合になる
+      //   (2026-12-22 に2回続けて再現・バトル部へ渡した)。再現: PVP_FREEZE_WAIT=0 node tools/card/card-pvp-browser-check.js --part modoru
+      if (!on('sagasu')) await A.waitForTimeout(Number(process.env.PVP_FREEZE_WAIT || 8000));
       await freezeA(100000);
       await A.waitForTimeout(3000);
       const mid = [await A.locator('[data-card-pvp-result]').count(), await B.locator('[data-card-pvp-result]').count()];
