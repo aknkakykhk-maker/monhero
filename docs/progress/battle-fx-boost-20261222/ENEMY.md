@@ -11,20 +11,20 @@
 | 敵 | 通常 | 間合い攻撃 | 連撃 | 貫通撃 | 必殺技 | 全体攻撃 | 攻撃力アップ | 回復 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | カワズモー | はり手<br>`punch` | かわずつき<br>`charge` | 連続はり手<br>`flurry` | 上手投げ<br>`judo` | 大回転落とし<br>`judo` | 大投げたまや<br>`party 広がる` | しこ踏み<br>`stomp` | かえるのうた<br>`heal` |
-| メタルナー | 左掌<br>`punch` | ポン拳<br>`charge` | すんけい<br>`flurry` | 閃光掌<br>`lance` | 宙ポン拳<br>`squash` | メタビーム<br>`party なぎ払う` | 大極変化<br>`roar` | 気功修復<br>`heal` |
-| イナリ | ポッコ<br>`punch` | おつめミサイル<br>`claw` | ポカポカ<br>`flurry` | メーム<br>`ray` | にゃんぷうき<br>`storm` | ハワイにゃん<br>`party 降る` | のどじまん<br>`roar` | ゴロゴロにゃー<br>`heal` |
-| コイノボリ | はら<br>`squash` | 突進<br>`charge` | しっぽビンタ<br>`flurry` | ボディープレス<br>`squash` | キングウェーブ<br>`squash` | 大津波<br>`party 広がる` | おたけび<br>`roar` | ひとやすみ<br>`heal` |
+| メタルナー | 左掌<br>`punch` | ポン拳<br>`charge` | すんけい<br>`flurry` | 閃光掌<br>`punch` | 宙ポン拳<br>`onetwo` | メタビーム<br>`party なぎ払う` | 大極変化<br>`roar` | 気功修復<br>`heal` |
+| イナリ | ポッコ<br>`punch` | おつめミサイル<br>`cannon` | ポカポカ<br>`flurry` | メーム<br>`ray` | にゃんぷうき<br>`storm` | ハワイにゃん<br>`party 降る` | のどじまん<br>`roar` | ゴロゴロにゃー<br>`heal` |
+| コイノボリ | はら<br>`squash` | 突進<br>`charge` | しっぽビンタ<br>`flurry` | ボディープレス<br>`squash` | キングウェーブ<br>`storm` | 大津波<br>`party 広がる` | おたけび<br>`roar` | ひとやすみ<br>`heal` |
 | デルピエロ | スマッシュ<br>`slash` | ハンドパワー<br>`psyche` | ラッシュスピア<br>`flurry` | チャージラッシュ<br>`lance` | ブラッディクロス<br>`square` | フォトンドライブ<br>`party 撃つ` | エナジーウェポン<br>`roar` | ダークヒール<br>`heal` |
 | ドクドク | 闘魂張り手<br>`punch` | 投げキッス<br>`kiss` | ネンドロラッシュ<br>`flurry` | 延髄斬り<br>`kick` | めいどのみやげ<br>`rock` | ようかい液<br>`party 降る` | ネンドロスカイ<br>`roar` | ハートチャージ<br>`heal` |
 | ラミア | 殴打<br>`punch` | 羅刹<br>`claw` | 阿修羅<br>`flurry` | 不動明王<br>`lance` | 帝釈崩天<br>`zap` | 大焦熱<br>`party 広がる` | 威圧<br>`roar` | 輪廻<br>`heal` |
 | ニャルラトホテプ | ボディーブロー<br>`punch` | 魔眼光<br>`glare` | 赫焔螺斬牙<br>`flurry` | デッドリーブロー<br>`punch` | 無貌の讃歌<br>`psyche` | 真空魔空弾<br>`party 撃つ` | ダイスの祝福<br>`roar` | 環境適応<br>`heal` |
 | スプラッター | デスナックル<br>`punch` | シャドウストライク<br>`blink` | デスダンス<br>`flurry` | シンギュラリティ<br>`lance` | エクスキューション<br>`slash` | デスエナジー<br>`party 広がる` | ブラッドライズ<br>`roar` | ブラッドヒール<br>`heal` |
-| 覚醒ムー | 覇王爪<br>`claw` | ドラゴンパンチ<br>`punch` | クラッシュエンド<br>`flurry` | クラッシュバースト<br>`lance` | アポカリプス<br>`nova` | パンゲアの嵐<br>`party 広がる` | 神威<br>`roar` | 神の恩寵<br>`heal` |
+| 覚醒ムー | 覇王爪<br>`claw` | ドラゴンパンチ<br>`punch` | クラッシュエンド<br>`flurry` | クラッシュバースト<br>`lance` | アポカリプス<br>`breath` | パンゲアの嵐<br>`party 広がる` | 神威<br>`roar` | 神の恩寵<br>`heal` |
 | ジャック | カボチャ張り手<br>`punch` | おばけキッス<br>`kiss` | ジャックラッシュ<br>`flurry` | かぼちゃ延髄斬り<br>`kick` | めいどのトリート<br>`rain` | おばけパレード<br>`party 走りぬける` | ハロウィンナイト<br>`roar` | —<br>`heal` |
 | ぱんぷきん | カボチャ張り手<br>`charge` | おばけキッス<br>`kiss` | ジャックラッシュ<br>`flurry` | かぼちゃ延髄斬り<br>`airroll` | めいどのトリート<br>`rain` | おばけパレード<br>`party 走りぬける` | ハロウィンナイト<br>`roar` | —<br>`heal` |
-| 覚醒サンタ | 正拳・闇<br>`punch` | 超宝屁<br>`fart` | 超飛び蹴り<br>`kick` | 超暗けい<br>`lance` | 瞬黒撃<br>`slash` | X’マスプレデター<br>`party なぎ払う` | 怪しこの夜<br>`roar` | —<br>`heal` |
+| 覚醒サンタ | 正拳・闇<br>`punch` | 超宝屁<br>`fart` | 超飛び蹴り<br>`kick` | 超暗けい<br>`punch` | 瞬黒撃<br>`slash` | X’マスプレデター<br>`party なぎ払う` | 怪しこの夜<br>`roar` | —<br>`heal` |
 
-どの敵も「ためる」は `gather`(光が体に集まる)、「貫通の構え」は `lock`(狙われた札に照準が合う)。ぱんぷきんは腕が無い姿なので、張り手を体当たり、延髄斬りを回って落ちる動きにした。覚醒ムーの必殺技は本体のムービーが先(流さない設定のときに `nova`)。
+どの敵も「ためる」は `gather`(光が体に集まる)、「貫通の構え」は `lock`(狙われた札に照準が合う)。ぱんぷきんは腕が無い姿なので、張り手を体当たり、延髄斬りを回って落ちる動きにした。覚醒ムーの必殺技は本体のムービーが先(流さない設定でも同じブレス)。
 
 カードのバトルの敵とビートクエストは、技の名前から選ぶ(`recipeOf` → `FX2.foeByName`)。水・炎・氷・闇・光の大きな組み立ては、弾か光線 + その属性の当たりに置きかえる。
 

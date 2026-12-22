@@ -39,7 +39,7 @@ bq-story-3-sk-0449	3	種マシンガン	種マシンガン	Plant	cannon	手本	c
 bq-story-3-sk-0451	3	道草葉っぱブレード	葉っぱブレード	Plant	slash	手本	slash	
 bq-story-3-sk-0453	3	道草フラワービーム	フラワービーム	Plant	ray	手本	ray	
 bq-story-3-sk-0455	3	夜道の連続つっつき	連続つっつき	Plant	needle	手本	needle	
-bq-story-3-sk-0454	3	道草花吹雪	花吹雪	Plant	storm	手本	storm	i
+bq-story-3-sk-0454	3	道草花吹雪	花吹雪	Plant	storm	手本	storm	
 bq-story-3-sk-0459	3	忍び蒼花爆散	蒼花爆散	Plant	root	手本	root	
 bq-story-3-sk-0456	3	乱れ咲き	乱れ咲き	Plant	storm	手本	storm	
 bq-story-3-sk-0458	3	コンビネーション	コンビネーション	Plant	onetwo	手本	onetwo	
@@ -197,7 +197,7 @@ bq-story-14-sk-0449	14	種マシンガン	種マシンガン	Oboro	cannon	手本
 bq-story-14-sk-0451	14	栞の葉っぱブレード	葉っぱブレード	Oboro	slash	手本	slash	
 bq-story-14-sk-0455	14	しおり連続つっつき	連続つっつき	Oboro	needle	手本	needle	
 bq-story-14-sk-0453	14	栞のフラワービーム	フラワービーム	Oboro	ray	手本	ray	
-bq-story-14-sk-0454	14	ページ花吹雪	花吹雪	Oboro	storm	手本	storm	i
+bq-story-14-sk-0454	14	ページ花吹雪	花吹雪	Oboro	storm	手本	storm	
 bq-story-14-sk-0459	14	本棚の蒼花爆散	蒼花爆散	Oboro	root	手本	root	
 bq-story-14-sk-0456	14	乱れ咲き	乱れ咲き	Oboro	storm	手本	storm	
 bq-story-14-sk-0457	14	本棚の捕食	捕食	Oboro	bite	手本	bite	
@@ -225,7 +225,7 @@ bq-story-15-sk-0587	15	網目レギオン	シャドウレギオン	MelWhip	dark2
 bq-story-15-sk-0589	15	踊るコスモフルーツ	コスモフルーツ	MelWhip	card	手本	card	
 bq-story-15-sk-0590	15	踊るオーロラハック	オーロラハック	MelWhip	light2	手本	ray	y
 bq-story-16-sk-0477	16	アイスブレード	アイスブレード	Snegurochka	slash	手本	slash	i
-bq-story-16-sk-0475	16	夢のアクアウェイブ	アクアウェイブ	Snegurochka	water2	手本	cannon	w
+bq-story-16-sk-0475	16	夢のアクアウェイブ	アクアウェイブ	Snegurochka	water2	手本	storm	w
 bq-story-16-sk-0476	16	アクアウィップ	アクアウィップ	Snegurochka	tail	手本	tail	w
 bq-story-16-sk-0480	16	綱鳴りアクアキッス	アクアキッス	Snegurochka	kiss	手本	kiss	w
 bq-story-16-sk-0481	16	スプラッシュ	スプラッシュ	Snegurochka	water2	手本	cannon	w
@@ -250,7 +250,7 @@ bq-story-16-sk-0490	16	綱鳴りエレジー	ホワイトエレジー	Snegurochk
 17:bq-harp-04	17	竪琴の子守歌	竪琴の子守歌	BqHarp	sing	手本	sing	
 17:bq-harp-05	17	天の川グリッサンド	天の川グリッサンド	BqHarp	sing	手本	sing	
 bq-story-18-sk-0477	18	矛先アイスブレード	アイスブレード	Yaobikuni	slash	手本	slash	i
-bq-story-18-sk-0475	18	潮のアクアウェイブ	アクアウェイブ	Yaobikuni	water2	手本	cannon	w
+bq-story-18-sk-0475	18	潮のアクアウェイブ	アクアウェイブ	Yaobikuni	water2	手本	storm	w
 bq-story-18-sk-0476	18	矛先アクアウィップ	アクアウィップ	Yaobikuni	tail	手本	tail	w
 bq-story-18-sk-0480	18	門番のアクアキッス	アクアキッス	Yaobikuni	kiss	手本	kiss	w
 bq-story-18-sk-0481	18	スプラッシュ	スプラッシュ	Yaobikuni	water2	手本	cannon	w
@@ -656,7 +656,7 @@ bq-story-44-sk-0350	44	木の実超裏拳	超バックナックル	Ham	punch	手
 bq-story-44-sk-0348	44	尾根の瞬撃	瞬撃	Ham	charge	手本	charge	
 bq-story-44-sk-0349	44	山風ドラゴンキック	ドラゴンキック	Ham	kick	手本	kick	
 bq-story-45-sk-0477	45	川石アイスブレード	アイスブレード	Undine	slash	手本	slash	i
-bq-story-45-sk-0475	45	石のアクアウェイブ	アクアウェイブ	Undine	water2	手本	cannon	w
+bq-story-45-sk-0475	45	石のアクアウェイブ	アクアウェイブ	Undine	water2	手本	storm	w
 bq-story-45-sk-0476	45	川石アクアウィップ	アクアウィップ	Undine	tail	手本	tail	w
 bq-story-45-sk-0480	45	こだまアクアキッス	アクアキッス	Undine	kiss	手本	kiss	w
 bq-story-45-sk-0481	45	スプラッシュ	スプラッシュ	Undine	water2	手本	cannon	w
@@ -946,7 +946,7 @@ bq-story-63-sk-0522	63	トリオビームZ	トリオビームZ	Monol	ray	手本	
 bq-story-63-sk-0526	63	標石クリムゾン	クリムゾンブレイク	Monol	slash	手本	slash	
 bq-story-63-sk-0525	63	トリオビーム∞	トリオビーム∞	Monol	ray	手本	ray	
 bq-story-64-sk-0477	64	杖のアイスブレード	アイスブレード	Undine	slash	手本	slash	i
-bq-story-64-sk-0475	64	沢のアクアウェイブ	アクアウェイブ	Undine	water2	手本	cannon	w
+bq-story-64-sk-0475	64	沢のアクアウェイブ	アクアウェイブ	Undine	water2	手本	storm	w
 bq-story-64-sk-0476	64	杖のアクアウィップ	アクアウィップ	Undine	tail	手本	tail	w
 bq-story-64-sk-0480	64	清流のアクアキッス	アクアキッス	Undine	kiss	手本	kiss	w
 bq-story-64-sk-0481	64	スプラッシュ	スプラッシュ	Undine	water2	手本	cannon	w
@@ -1008,7 +1008,7 @@ bq-story-67-sk-0266	67	ツバメの急降下		Phoenix	airroll	名前の字	dive
 bq-story-67-sk-0265	67	雷光フレイムビーム	フレイムビーム	Phoenix	ray	手本	ray	f
 bq-story-67-sk-0267	67	雷羽ハリケーン	炎ハリケーン	Phoenix	storm	名前の字	storm	b
 bq-story-67-sk-0270	67	ツバメのくちばし	くちばし	Phoenix	needle	手本	needle	
-bq-story-67-sk-0268	67	雷雲ウェーブ	ファイアウェーブ	Phoenix	fire2	手本	cannon	f
+bq-story-67-sk-0268	67	雷雲ウェーブ	ファイアウェーブ	Phoenix	fire2	手本	storm	b
 bq-story-67-sk-0269	67	稲妻タイフーン	炎タイフーン	Phoenix	storm	名前の字	storm	b
 bq-story-67-sk-0274	67	雷羽ビーム	ビーム	Phoenix	ray	名前の字	ray	b
 bq-story-67-sk-0272	67	稲妻ウェーブ		Phoenix	storm	名前の字	storm	b
@@ -1265,7 +1265,7 @@ bq-story-83-sk-0084	83	名残のRSF	RSF	Ghost	nova	手本	nova
 bq-story-83-sk-0076	83	花持ち運命のコイン	運命のコイン	Ghost	card	手本	card	
 bq-story-83-sk-0075	83	Woフォーチュン	Woフォーチュン	Ghost	nova	手本	nova	
 bq-story-84-sk-0477	84	露のアイスブレード	アイスブレード	Snegurochka	slash	手本	slash	i
-bq-story-84-sk-0475	84	露のアクアウェイブ	アクアウェイブ	Snegurochka	water2	手本	cannon	w
+bq-story-84-sk-0475	84	露のアクアウェイブ	アクアウェイブ	Snegurochka	water2	手本	storm	w
 bq-story-84-sk-0476	84	露のアクアウィップ	アクアウィップ	Snegurochka	tail	手本	tail	w
 bq-story-84-sk-0480	84	露のアクアキッス	アクアキッス	Snegurochka	kiss	手本	kiss	w
 bq-story-84-sk-0481	84	スプラッシュ	スプラッシュ	Snegurochka	water2	手本	cannon	w
@@ -1786,7 +1786,7 @@ bq-story-120-sk-0118	120	千翼に満つ雷		BqMoo	zap	手で当てた	zap
 bq-story-120-sk-0117	120	忘れ唄の葬列		BqMoo	sing	手で当てた	sing	
 bq-story-120-sk-0116	120	渦巻く黙祷		BqMoo	storm	手で当てた	storm	
 bq-story-120-sk-0120	120	夜天の裂け目		BqMoo	slash	手で当てた	slash	
-bq-story-120-sk-0119	120	星喰いの哀歌		BqMoo	psyche	手で当てた	psyche	
+bq-story-120-sk-0119	120	星喰いの哀歌		BqMoo	sing	手で当てた	sing	
 bq-story-120-sk-0122	120	天にほどける翼		BqMoo	storm	手で当てた	storm	
 bq-story-120-sk-0124	120	終幕の黒雷		BqMoo	zap	手で当てた	zap	
 bq-story-120-sk-0123	120	黒翼の大終止		BqMoo	storm	手で当てた	storm	

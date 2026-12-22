@@ -14,7 +14,7 @@ const HAND = {
   72: '方位歯の小突き charge 矢羽とび lance 小道の歯踏み squash 右向きの歯返し spinner 左向き噛合い bite 指針の早足 charge 道角の軸打ち lance 分岐の歯車音 sing 道標の逆回し spinner 旅路の分け目 slash 曲がり角の牙 bite 十字歯のはさみ bite 針路つらぬき lance 道を穿つ矢輪 tumble 千路の回転奏 spinner 終点の歯止め squash 星北の一文字 slash 岐路の大合奏 sing',
   110: '塔門の顎打ち bite 階段砕き tremor 塔芯の咆哮 sing 天に送る重奏 sing 天塔の大踏撃 squash',
   119: '音叉こつん punch 調律のラ ray 息合わせの笛 sing 弓先あいさつ slash 客席のざわめき sing 調子笛の列 sing 音栓はじき needle 第一声の合図 sing 指揮棒の追い打ち onetwo 重なる基準音 sing 序奏のうねり storm 糸巻き締め上げ judo 開演ベルの和音 nova 弓返しの切先 slash 空席の応唱 sing 星舞台の共鳴 nova 弦と管の嵐 storm 全楽器の目覚め nova 幕開きの大和声 rain 千の音の第一声 sing',
-  120: '黒翼のささめき storm 拍手なき幕開け psyche 黒雷の予鈴 zap 裂けた譜の残響 slash 歓声のまぼろし psyche 暗幕の雷鳴 zap 黒譜を縫う雷 zap 千翼に満つ雷 zap 忘れ唄の葬列 sing 渦巻く黙祷 storm 夜天の裂け目 slash 星喰いの哀歌 psyche 天にほどける翼 storm 終幕の黒雷 zap 黒翼の大終止 storm 天穹の独唱 sing 休符に還る世界 nova',
+  120: '黒翼のささめき storm 拍手なき幕開け psyche 黒雷の予鈴 zap 裂けた譜の残響 slash 歓声のまぼろし psyche 暗幕の雷鳴 zap 黒譜を縫う雷 zap 千翼に満つ雷 zap 忘れ唄の葬列 sing 渦巻く黙祷 storm 夜天の裂け目 slash 星喰いの哀歌 sing 天にほどける翼 storm 終幕の黒雷 zap 黒翼の大終止 storm 天穹の独唱 sing 休符に還る世界 nova',
 };
 const HM = Object.fromEntries(Object.entries(HAND).map(([no, s]) => { const a = s.split(' '), o = {}; for (let i = 0; i < a.length; i += 2) o[a[i]] = a[i + 1]; return [no, o]; }));
 // 体つきに合わない組(姿ごと)。[種族, もとの組み立て, 替える組み立て]
