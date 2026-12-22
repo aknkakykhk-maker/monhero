@@ -9,7 +9,7 @@ const rfStone = (color, x = 0, y = 0, rim = RF_GOLD, top = '') => `${top}linear-
 const RF_POLISH = 'linear-gradient(#0b1512,#16241f)';
 const RF_GROOVE = 'inset 0 0 0 1.5px #0009,inset 0 0 0 2.5px #ffffff2b';
 const RF_CARVE = 'text-shadow:0 -1px 1px #000c,0 1px 0 #ffffff3d';
-// 円盤石: 必ずゲームの円盤石(茶色の石に竜の紋。disc-icons/disc-stone-base.PNG の小さい写し)を使う。別の紋の円盤は描かない(2026-12-22 社長)
+// 円盤石: ゲームにある円盤石の絵を使う(ここは disc-icons/disc-stone-base.PNG の小さい写し)。別の紋の円盤は新しく描かない(2026-12-22 社長)
 const RF_DISC = 'url("images/home-refresh/ui/disc.webp")';
 // 円盤石の上に載せる光る印(印は 41-game-marks.jsx の形)。rfSeal は印だけなので、必ず rfSealOn で円盤石と重ねて敷く
 const rfSeal = (id, glow) => {

@@ -51,11 +51,12 @@ CSS の変数: `--st-skin`(石の模様)・`--st-gold`・`--st-edge`・`--st-thi
 
 ## 円盤石(2026-12-22 社長・必ず守る)
 
-**円盤石として見せる物は、必ずゲームの円盤石(茶色の石に竜の紋。`images/disc-icons/disc-stone-base.PNG`)を使う。別の紋の円盤を新しく描かない。**
+**円盤石として見せる物は、ゲームにある円盤石の絵のどれかを使う。だめなのは、別の紋を新しく描いた物だけ。**
 
-- 敷き方: `background:url("images/home-refresh/ui/disc.webp") 50% 50%/102% no-repeat;border-radius:50%`。これは `disc-stone-base.PNG` の写し(264px・`tools/image/home-refresh-disc.js`)。前に書いていた `images/disc-icons/stone-base.png` … `/116%` は、これに替える
+- 使ってよい絵: `images/disc-icons/disc-stone-base.PNG` / `images/disc-icons/stone-base.png` / 神殿の祭壇の円盤(`images/home/temple-altar.webp` から切り出した物)。モンヒロビートの曲えらび・結果と、神殿の儀式は、祭壇の円盤のまま(社長OK済み)
+- 新しく敷く時: `background:url("images/home-refresh/ui/disc.webp") 50% 50%/102% no-repeat;border-radius:50%`。`disc-stone-base.PNG` の写し(264px・`tools/image/home-refresh-disc.js`)で、円がちょうど収まる
 - 印を載せる時: `rfSealOn(印, 色, 置き場所)`。円盤石の上に光る印を重ねる(前の `rfSeal` だけの「輪と刻みの紋」はやめた)
-- 色を青や緑に替えた円盤石は作らない。ただの飾りの石(帯・ボタン・紋の無い丸い台)は、今のままでよい
+- ただの飾りの石(帯・ボタン・紋の無い丸い台)は、今のままでよい
 
 ## 品物の絵(`ItemSeal`・2026-12-22 社長「物ごとにちゃんと作りこんで」)
 
