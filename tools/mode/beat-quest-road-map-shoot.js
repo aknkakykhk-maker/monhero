@@ -39,6 +39,8 @@ const INIT = (o) => {
     if (opt('--swap', '')) { const [a, b] = opt('--swap', '').split('='); await page.route(new RegExp(`${a}\\.(jpg|webp)`), (r) => r.fulfill({ status: 200, contentType: 'image/jpeg', body: fs.readFileSync(b) })); } // 新しい絵を、本体に入れずに本物の地図へ仮にはめる
     { const Z = require(path.join(ROOT, 'tools', 'boot', 'quiet-boot-seed')); for (const f of ['eventStorySeed', 'updateNoticeSeed', 'loginBonusDoneSeed', 'oneTimeNoticeSeed']) await page.addInitScript(Z[f]()); } // ほかの遊びの初回の案内を出さない
     await page.addInitScript(INIT, { mode: 'new', done: Number(opt('--done', 3)) });
+    // 第100話から先までクリアした保存で撮る時だけ、進み具合の読み込みの上限(99話)を、撮るブラウザの中で外す(ゲームのファイルは変えない。本体が直れば何もしない)
+    if (Number(opt('--done', 3)) > 99) await page.route(/\.js(\?|$)/, async (r) => { const f = path.join(ROOT, decodeURIComponent(new URL(r.request().url()).pathname)); const t = fs.existsSync(f) && /80-screen-rhythm-quest\.js$|game-system\.compiled\.js$/.test(f) ? fs.readFileSync(f, 'utf8') : ''; if (!t) return r.continue(); const i = t.indexOf('beatQuestStoryNormalize ='); return r.fulfill({ status: 200, contentType: 'text/javascript; charset=utf-8', body: i < 0 ? t : t.slice(0, i) + t.slice(i).replace(/n ?<= ?99/, 'n<=120') }); });
     const txt = (p) => page.evaluate((s) => { const rx = new RegExp(s); const x = [...document.querySelectorAll('button')].find((b) => b.offsetParent && rx.test((b.innerText || '').replace(/\s+/g, ' ').trim())); if (!x) return false; x.click(); return true; }, p);
     await page.goto(`http://localhost:${PORT}/monster-hero/index.html`, { waitUntil: 'load', timeout: 90000 });
     await page.getByRole('button', { name: 'TAP TO START' }).click({ force: true, timeout: 90000 });

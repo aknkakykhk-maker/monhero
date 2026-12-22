@@ -195,6 +195,16 @@ const STORY_BG_BQ10_PARLOR = "images/story-bg/bq10_bg_parlor.webp?v=93b16d57e112
 const STORY_BG_BQ10_WATCH = "images/story-bg/bq10_bg_watch.webp?v=b7559c27922f";
 const STORY_BG_BQ10_KNIGHT = "images/story-bg/bq10_bg_knight.webp?v=9f3566de7198";
 const STORY_BG_BQ10_DAWN = "images/story-bg/bq10_bg_dawn.webp?v=15d586771e31";
+const STORY_BG_BQ11_LADDER = "images/story-bg/bq11_bg_ladder.webp?v=1d714ffb3e22";
+const STORY_BG_BQ11_PRACTICE = "images/story-bg/bq11_bg_practice.webp?v=947abe1d632a";
+const STORY_BG_BQ11_INN = "images/story-bg/bq11_bg_inn.webp?v=fdfec3fe984d";
+const STORY_BG_BQ11_LIFT = "images/story-bg/bq11_bg_lift.webp?v=f4670f0e0608";
+const STORY_BG_BQ11_STORE = "images/story-bg/bq11_bg_store.webp?v=e67a749847ef";
+const STORY_BG_BQ11_BENCH = "images/story-bg/bq11_bg_bench.webp?v=aa4036c56edb";
+const STORY_BG_BQ11_DESK = "images/story-bg/bq11_bg_desk.webp?v=4403f790a5de";
+const STORY_BG_BQ11_CORE = "images/story-bg/bq11_bg_core.webp?v=7cb2e4125df5";
+const STORY_BG_BQ11_SQUARE = "images/story-bg/bq11_bg_square.webp?v=3d54e58b1dcd";
+const STORY_BG_BQ11_SUMMIT = "images/story-bg/bq11_bg_summit.webp?v=538c6dd3e7f5";
 const STORY_SCENE_IMAGES = Object.freeze({
   bq0_town_morning: STORY_BG_BQ0_TOWN_MORNING,
   bq0_bell_tower: STORY_BG_BQ0_BELL_TOWER,
@@ -348,6 +358,16 @@ const STORY_SCENE_IMAGES = Object.freeze({
   bq10_watch: STORY_BG_BQ10_WATCH,
   bq10_knight: STORY_BG_BQ10_KNIGHT,
   bq10_dawn: STORY_BG_BQ10_DAWN,
+  bq11_ladder: STORY_BG_BQ11_LADDER,
+  bq11_practice: STORY_BG_BQ11_PRACTICE,
+  bq11_inn: STORY_BG_BQ11_INN,
+  bq11_lift: STORY_BG_BQ11_LIFT,
+  bq11_store: STORY_BG_BQ11_STORE,
+  bq11_bench: STORY_BG_BQ11_BENCH,
+  bq11_desk: STORY_BG_BQ11_DESK,
+  bq11_core: STORY_BG_BQ11_CORE,
+  bq11_square: STORY_BG_BQ11_SQUARE,
+  bq11_summit: STORY_BG_BQ11_SUMMIT,
   bq3_beach: STORY_BG_BQ3_BEACH,
   bq3_grove: STORY_BG_BQ3_GROVE,
   bq3_bell_town: STORY_BG_BQ3_BELL_TOWN,
