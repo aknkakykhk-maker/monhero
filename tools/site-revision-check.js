@@ -40,7 +40,8 @@ try {
   const start=1797800000;
   const old=commit('移行前',start);
   fs.copyFileSync(path.join(__dirname,'site-time.js'),name('tools/site-time.js'));
-  for (const file of ['site-proof.js','site-revision.js']) fs.copyFileSync(path.join(__dirname,file),name('tools/'+file));
+  fs.mkdirSync(name('tools/image'),{recursive:true});
+  for (const file of ['site-proof.js','site-revision.js','image/unpublished-art.js']) fs.copyFileSync(path.join(__dirname,file),name('tools/'+file));
   const clock=require(name('tools/site-time'));
   const {htmlSourceAt,prepareChecks}=require(name('tools/site-revision'));
   assert.equal(htmlSourceAt(old),html);

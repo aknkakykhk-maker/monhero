@@ -147,7 +147,7 @@ const BeatQuestStarterPick = ({ onPick, err = '', onQuit }) => {
       <div className="mhbqs-bg" aria-hidden="true" />
       <div className="mhbqs-layout">
       <h2>相棒を選ぶ</h2>
-      <div className="mhbqs-hd"><img src="images/story-guests/takt_face.png" alt="" draggable={false} /><p data-beat-quest-starter-err={err ? '' : undefined}><i>タクト</i>{err || 'いっしょに行く1体を、好きに選んでください'}</p></div>
+      <div className="mhbqs-hd"><img src="images/story-guests/takt_face.webp" alt="" draggable={false} /><p data-beat-quest-starter-err={err ? '' : undefined}><i>タクト</i>{err || 'いっしょに行く1体を、好きに選んでください'}</p></div>
       <div className="mhbqs-roster">
       <SegSwitch data-beat-quest-starter-el items={beatQuestPickElItems()} value={el} onChange={chooseEl} style={{ display: 'flex', width: '100%' }} />
       <div ref={listRef} className="mhbqs-list">
@@ -429,7 +429,7 @@ const BeatQuestLookFlow = ({ opts, onEnd }) => {
   React.useEffect(() => { if (skipStep) next(); }, [skipStep, i]);
   // 染めるのは変身後の色(ビートクエストの look.colors)なので、変身前の姿がある子も変身後の絵で染める
   const src = (typeof monsterAfterArtUrl === 'function' ? monsterAfterArtUrl(m.sp) : '') || ((typeof ALL_PLAYER_MONSTERS !== 'undefined' && ALL_PLAYER_MONSTERS[m.sp]) || {}).imgUrl || '';
-  const lead = opts.lead ? <div className="hd"><img src="images/story-guests/takt_face.png" alt="" draggable={false} /><p><i>タクト</i>{beatQuestLookChunks(opts.lead)}</p></div> : null;
+  const lead = opts.lead ? <div className="hd"><img src="images/story-guests/takt_face.webp" alt="" draggable={false} /><p><i>タクト</i>{beatQuestLookChunks(opts.lead)}</p></div> : null;
   if (step === 'name') {
     return (
       <div data-beat-quest-look="name" className="mhbql" role="dialog" aria-modal="true" aria-label="名前を付ける"><style>{BEAT_QUEST_LOOK_CSS}</style>
@@ -457,7 +457,7 @@ const BeatQuestLookFlow = ({ opts, onEnd }) => {
     <DyeTabbedSheet plainTitle baseId={m.sp} src={src} name={nm} colors={colors} title={`${nm}を染める`} aria-label={`${nm}を染める`}
       onChange={(idx, c) => setColors((prev) => { const n = [...prev]; n[idx] = c; return n; })}
       onCustom={(idx) => { const p = typeof _parseCustomColorId === 'function' ? _parseCustomColorId(colors[idx]) : null; setCustom({ idx, h: p && p.h != null ? p.h : 210, s: p && p.s != null ? p.s : 0.7, v: p && p.v != null ? p.v : 0.7 }); }}
-      note={opts.lead ? <div className="mhbql-dye-lead"><img src="images/story-guests/takt_face.png" alt="" draggable={false} /><span>色も好きに染められます(あとからでも変えられます)</span></div> : null}
+      note={opts.lead ? <div className="mhbql-dye-lead"><img src="images/story-guests/takt_face.webp" alt="" draggable={false} /><span>色も好きに染められます(あとからでも変えられます)</span></div> : null}
       footer={<div data-beat-quest-look="dye" className="mhbql-dye-ft">
         <button type="button" data-beat-quest-look-skip className="mhbql-skip" onClick={next}>{opts.lead ? '今は染めない' : 'やめる'}</button>
         <PlateButton data-beat-quest-look-ok onClick={saveDye}>この色にする</PlateButton>
