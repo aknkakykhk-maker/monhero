@@ -3506,7 +3506,7 @@ function BattleScreen({
                     <div key={i} data-tactics-range-cell={i} data-tactics-range-enemy={isHere?'true':undefined} data-tactics-range-ally={there?'true':undefined} className="relative flex items-center justify-center">
                       {isHere?(
                         <span className="flex h-[20px] items-center gap-0.5 rounded-full border border-red-400 bg-black/85 pl-0.5 pr-1.5">
-                          {enemy.imgUrl?<img src={enemy.imgUrl} alt="" className="h-4 w-4 object-contain"/>:<Skull size={11} className="text-red-300"/>}
+                          {enemy.imgUrl?<img src={mhSmallArt(enemy.imgUrl)} alt="" className="h-4 w-4 object-contain"/>:<Skull size={11} className="text-red-300"/>}
                           <span className={`rounded px-1 text-[10px] font-black leading-[14px] text-white ${RANGE_STYLES[i].labelBg}`}>{RANGE_LABELS[i]}</span>
                         </span>
                       ):(
@@ -3552,7 +3552,7 @@ function BattleScreen({
                             ?'h-[20px] w-[20px] border-red-400 bg-black/75 shadow-[0_0_8px_rgba(239,68,68,.65)]'
                             :'h-[18px] w-[18px] border-dashed border-cyan-400/70 bg-black/40 opacity-70'}`}>
                             {enemy.imgUrl
-                              ?<img src={enemy.imgUrl} alt="" className="h-[14px] w-[14px] object-contain"/>
+                              ?<img src={mhSmallArt(enemy.imgUrl)} alt="" className="h-[14px] w-[14px] object-contain"/>
                               :<Skull size={11} className="text-red-300"/>}
                           </div>
                         )}
