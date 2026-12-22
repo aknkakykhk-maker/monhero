@@ -135,6 +135,14 @@ const msxRunOverMerge = (raw, ov) => {
   if (msxIsObj(s.stats) && msxIsObj(ov.over)) { const st = { ...s.stats }; MSX_STATS.forEach((k) => { const o = Math.round(msxNum(ov.over[k], 0)); const v = msxNum(st[k], 0); if (o > 0 && v >= 999 && v < 999 + o) st[k] = 999 + o; }); s.stats = st; }
   return { ...raw, s };
 };
+// 続きから戻す画面。知らない名前は毎ターンの画面(main)へ。
+//   ★行動が済んだターン(acted)で main に戻すと、何を押しても断られて先へ進めない(2026-12-22 総点検6番: あつの弟子のイベント中に閉じた育成)。
+//     その形の保存は、弟子のイベントの段(dsev)へ戻す。選ぶ前なら選ぶ所から・選んだあとなら結果から・どちらでもなければ「次へ」でターンを閉じる。もう止まっている育成もこれで動く
+const MSX_RUN_PHASES = Object.freeze(['main', 'result', 'react', 'issa', 'battle', 'turn', 'over', 'event', 'story', 'awake', 'tevent', 'birth', 'begin', 'intro', 'dsev']); // begin・intro(育成の始まりの場面)も戻す(r1115-171 c: 再読み込みで導入と初回の処理が飛ばない)
+const msxResumePhase = (phase, s) => {
+  const p = MSX_RUN_PHASES.includes(phase) ? phase : 'main';
+  return p === 'main' && s.acted === true && !s.battle && !s.over ? 'dsev' : p;
+};
 const msxNormRun = (raw, SUC) => {
   if (!msxIsObj(raw) || raw.v !== 1 || !msxIsObj(raw.s)) return null;
   let s = raw.s;
@@ -154,7 +162,7 @@ const msxNormRun = (raw, SUC) => {
     from: msxIsObj(raw.from) && typeof raw.from.box === 'string' ? { box: raw.from.box.slice(0, 64) } : { base: msxStr(raw.from && raw.from.base, 24, s.species) },
     items: Array.isArray(raw.items) ? raw.items.filter((x) => typeof x === 'string').slice(0, 2) : [],
     used: msxNum(raw.used, 0), // 持ち物を使ったターン(1ターン1個まで)
-    phase: ['main', 'result', 'react', 'issa', 'battle', 'turn', 'over', 'event', 'story', 'awake', 'tevent', 'birth', 'begin', 'intro'].includes(raw.phase) ? raw.phase : 'main', // begin・intro(育成の始まりの場面)も戻す(r1115-171 c: 再読み込みで導入と初回の処理が飛ばない)
+    phase: msxResumePhase(raw.phase, s),
     out: msxIsObj(raw.out) ? raw.out : null, // 直前の結果(中断して戻ったときに結果の画面から続ける)
     log: Array.isArray(raw.log) ? raw.log.filter(msxIsObj).slice(-20) : [],
     startAt: msxNum(raw.startAt, 0),
