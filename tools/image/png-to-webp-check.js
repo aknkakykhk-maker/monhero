@@ -15,6 +15,17 @@ const sharp = require(path.join(REPO, 'tools', 'node_modules', 'sharp'));
 let ng = 0;
 const check = (name, ok, detail = '') => { console.log(`${ok ? 'OK' : 'NG'}: ${name}${detail ? ` — ${detail}` : ''}`); if (!ok) ng++; };
 const walk = dir => !fs.existsSync(dir) ? [] : fs.readdirSync(dir, { withFileTypes: true }).flatMap(e => e.isDirectory() ? walk(path.join(dir, e.name)) : [path.join(dir, e.name)]);
+// --uncovered: 替えた絵のうち、撮り比べ(tools/browser/visual-compare-check.js)の画面に1つも出ていない物の一覧。止めない・見るだけ
+if (process.argv.includes('--uncovered')) {
+  const log = path.join(REPO, 'tools', 'out', 'visual-compare', 'art-shown.json');
+  if (!fs.existsSync(log)) { console.error('NG 先に node tools/browser/visual-compare-check.js を最後まで回してください'); process.exit(1); }
+  const j = JSON.parse(fs.readFileSync(log, 'utf8')), shown = new Set(j.shown), loaded = new Set(j.loaded);
+  const all = Object.keys(readLedger()).map(r => r.replace(/\.png$/i, '.webp')), none = all.filter(r => !shown.has(r)), by = {};
+  for (const r of none) { const d = path.posix.dirname(r); (by[d] = by[d] || []).push(path.posix.basename(r) + (loaded.has(r) ? '(読まれてはいる)' : '')); }
+  console.log(`撮り比べの画面に出た絵 ${all.length - none.length}/${all.length}枚・出ていない絵 ${none.length}枚`);
+  for (const [d, l] of Object.entries(by)) console.log(`  ${d} ${l.length}枚: ${l.slice(0, process.argv.includes('--all') ? 9999 : 6).join(' ')}${l.length > 6 && !process.argv.includes('--all') ? ' …' : ''}`);
+  process.exit(0);
+}
 (async () => {
   const left = pngsIn(DONE_DIRS).filter(f => !special(fs.readFileSync(f))).map(f => path.relative(GAME, f));
   check('webp にしたフォルダに png が無い', !left.length, left.length ? `${left.slice(0, 5).join(' / ')} → node tools/image/png-to-webp.js <フォルダ> --write` : DONE_DIRS.join('・'));
