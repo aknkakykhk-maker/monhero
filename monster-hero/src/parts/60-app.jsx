@@ -284,6 +284,8 @@ function MonsterHeroGame() {
   const [rhythmPerfStats,setRhythmPerfStats]=useState(null);
   // バトルの性能計測(デバッグ限定・既定OFF)。ONの記憶は専用キー mh_battle_perf_v1(BATTLE_PERF が持つ)
   const [battlePerfOn,setBattlePerfOn]=useState(()=>BATTLE_PERF.enabled);
+  // 技の新しい演出を、この端末だけで試す切り替え(デバッグ限定・24-battle-fx-boost-trial.jsx)
+  const [battleFxBoostTrial,setBattleFxBoostTrial]=useState(()=>BATTLE_FX_BOOST_TRIAL.mode);
   // 事前ダウンロード(25-asset-cache.jsx)。既定は入。DEBUG MENU で入/切できる。入のあいだだけ設定に「ダウンロード」が出る
   const [assetCacheOn,setAssetCacheOn]=useState(()=>ASSET_CACHE.enabled);
   // 演奏画面の装飾を個別に切って、実機で何が重いかを切り分ける(デバッグ限定・新しい保存キー)
@@ -2085,14 +2087,18 @@ function MonsterHeroGame() {
   //   ログと数字はコピーの名前。元の子の与ダメの記録(tacticsProLogDamage)には入れない
   const playAiCopyHit = async (h) => {
     setSlotSkill({ slotIndex: h.slotIdx, name: h.skillName, type: h.isUnique ? 'unique' : 'normal', ownerId: h.srcMonsterId, aiCopy: true });
-    setAttackAnim({ slotIndex: h.slotIdx, aiCopy: true, motion: 'default', skillName: h.skillName });
-    if (h.isUnique) Audio_.se.special(); else Audio_.se.attack();
-    await battleWait(450);
-    setAttackAnim(null); setSlotSkill(null);
+    // 強化した技の演出(公開の印が入のときだけ)。コピーのいる場所から出す。待ち時間の合計(450+550)は今までと同じ。収まらない技は null(今までの演出)
+    const copyOf = (h.srcMonsterId ? slots.find((s) => s && s.id === h.srcMonsterId) : slots[h.slotIdx]) || null; // タクティクスのコピーは空いたマスにも立つので元の子で探す。5つの遊びは枠の番号が元の子
+    const boost = copyOf && typeof battleFxBoostPlanOf === 'function' ? battleFxBoostPlanOf({ mon: copyOf, slotIndex: h.slotIdx, attackerSkill: (h.themeOf || h).skillName, unique: !!h.isUnique, total: 1000, copy: true, msOf: battleMs }) : null;
+    setAttackAnim({ slotIndex: h.slotIdx, aiCopy: true, motion: 'default', skillName: h.skillName, ...(boost ? { boost } : {}) });
+    if (boost) battleFxBoostPlaySe(boost, battleMs); else if (h.isUnique) Audio_.se.special(); else Audio_.se.attack();
+    await battleWait(boost ? boost.hit : 450);
+    if (!boost) { setAttackAnim(null); setSlotSkill(null); }
     addPopup(`${h.dmg}`, 'enemy', 'text-sky-200 drop-shadow-[0_0_20px_rgba(125,211,252,0.9)] text-5xl font-black animate-bounce',
       `🤖 ${h.actorName}の ${h.skillName} → 敵に ${h.dmg.toLocaleString()} ダメージ`);
     setEnemy(prev => enemyAfterHit(prev, h.dmg)); // シールド(ETERNAL)があれば先にシールドが受ける
-    await battleWait(550);
+    await battleWait(boost ? boost.rest : 550);
+    if (boost) { setAttackAnim(null); setSlotSkill(null); }
   };
   // カードを使わないターン(「ターンを進める」・緊急回復)のコピーの1手。敵へ当てて、倒したかを返す
   //   返す enemyHp は、敵の番へ渡す「味方の攻撃のあとの敵のライフ」(processTurn の enemyHpAfterOurAttacks と同じ役)
@@ -15601,7 +15607,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
         // 新モードの咆哮。このターンはダメージが無く、次のターンから敵の攻撃が上がる。
         // 重ねがけの上限は行動の抽選側(evaluateEnemyActions)が見るので、ここでは数えるだけ
         Audio_.se.enemyCharge();
-        setEnemyAttackFx({kind:'charge',skill:'roar',ms:battleMs(1100)});
+        setEnemyAttackFx({kind:'charge',skill:'roar',ms:battleMs(1100),boost:typeof battleFxBoostFoePlanOf==='function'&&isTacticsMode(runMode)&&!ecoBattleView&&battleFxBoostFoeOn(tacticsEnemyMotionKey(enemy))?battleFxBoostFoePlanOf({foeId:tacticsEnemyMotionKey(enemy),act:'roar',targets:[],results:[],ms:1100,msOf:battleMs}):null});
         setEnemyAttackAnim(true);
         tacticsRoarStacksRef.current += 1;
         // ★段数は敵にも持たせる(2026-09-20 ユーザー指摘「咆哮の効果が分からない」)。
@@ -15623,7 +15629,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
         addPopup(`再生 +${healed}`,'enemy','text-emerald-300 font-black text-2xl drop-shadow-md');
         // ★技ごとの動き(カワズモーの「かえるのうた」など)を出すために、何の技かだけを渡す。
         //   enemyAttackAnim は立てない(立てると丸枠・絵が攻撃の動きをしてしまう)
-        setEnemyAttackFx({kind:'regen',skill:'regen',ms:battleMs(1000)});
+        setEnemyAttackFx({kind:'regen',skill:'regen',ms:battleMs(1000),boost:typeof battleFxBoostFoePlanOf==='function'&&isTacticsMode(runMode)&&!ecoBattleView&&battleFxBoostFoeOn(tacticsEnemyMotionKey(enemy))?battleFxBoostFoePlanOf({foeId:tacticsEnemyMotionKey(enemy),act:'regen',targets:[],results:[],ms:1000,msOf:battleMs}):null});
         await battleWait(1000);
         setEnemyAttackFx(null);
       } else if (intent.type==='WAIT') {
@@ -15633,7 +15639,8 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
         // 突進モーションと炸裂音は必殺技を撃つターンのものなので、ここでは使わない
         // (使うと「準備しただけなのに殴られた」ように見えてしまう)
         Audio_.se.enemyCharge();
-        setEnemyAttackFx({kind:'charge',skill:'charge',ms:battleMs(1100)});
+        if(typeof battleFxBoostBossReady==='function'&&isTacticsMode(runMode)) battleFxBoostBossReady(tacticsEnemyMotionKey(enemy)); // 次のターンの必殺技の映像の用意(公開の印が入のときだけ)
+        setEnemyAttackFx({kind:'charge',skill:'charge',ms:battleMs(1100),boost:typeof battleFxBoostFoePlanOf==='function'&&isTacticsMode(runMode)&&!ecoBattleView&&battleFxBoostFoeOn(tacticsEnemyMotionKey(enemy))?battleFxBoostFoePlanOf({foeId:tacticsEnemyMotionKey(enemy),act:'charge',targets:[],results:[],ms:1100,msOf:battleMs}):null});
         setEnemyAttackAnim(true);
         addPopup("必殺技の準備をしている…！",'enemy','text-amber-300 font-black text-xl drop-shadow-md');
         await battleWait(1100);
@@ -15645,7 +15652,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
         // ガードが効かない技なので、この1ターンで「距離を取る」「回避を用意する」を決めてもらう
         // (2026-09-21 ユーザー指示「貫通は必殺級の技だからこれもためると同じように1ターン経由」)
         Audio_.se.enemyCharge();
-        setEnemyAttackFx({kind:'charge',skill:'pierceCharge',ms:battleMs(1100)});
+        setEnemyAttackFx({kind:'charge',skill:'pierceCharge',ms:battleMs(1100),boost:typeof battleFxBoostFoePlanOf==='function'&&isTacticsMode(runMode)&&!ecoBattleView&&battleFxBoostFoeOn(tacticsEnemyMotionKey(enemy))?battleFxBoostFoePlanOf({foeId:tacticsEnemyMotionKey(enemy),act:'pierceCharge',targets:tacticsTargetsNow(intent,enemyDist),results:[],ms:1100,msOf:battleMs}):null});
         setEnemyAttackAnim(true);
         addPopup("貫通撃の構え…！ ガードは効かない",'enemy','text-rose-300 font-black text-xl drop-shadow-md');
         await battleWait(1100);
@@ -15761,16 +15768,40 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
           ? enemy.specialMovie : null;
         const movieShown = specialMovieSrc
           ? await playBossMovie(specialMovieSrc, {label: intent.label || enemy?.special || '', enemyName: enemy?.name || ''})
+          // ほかのボスの必殺技の映像(24-battle-fx-boost-movie.jsx・公開の印が入のときだけ)。「流さない」設定・追いつきの間は流さない。戦いの速さに合わせて早める
+          : fxSkill==='special' && motionEnemyId && typeof battleFxBoostBossOn==='function' && battleFxBoostBossOn(motionEnemyId)
+            && battleFxEffective.specialMovie==='ON' && !(catchUpUntilRef.current>Date.now())
+            ? await battleFxBoostBossPlay({ foeId: motionEnemyId, imgUrl: enemy?.imgUrl, name: intent.label || enemy?.special || '', enemyName: enemy?.name || '', mate: Array.isArray(aimedSlots)&&aimedSlots.length===1?slots[aimedSlots[0]]:null, speed: 1000/Math.max(1,battleMs(1000)), shake: battleFxEffective.shake!=='OFF' })
           : false;
-        const fxMs = movieShown ? 1000 : tacticsEnemyMotionMs(motionEnemyId, fxSkill, fxKind==='moo' ? 900 : (intent.type==='SPECIAL' ? 1100 : 450));
+        const fxMs = movieShown ? (Number.isFinite(movieShown) ? movieShown : 1000) : tacticsEnemyMotionMs(motionEnemyId, fxSkill, fxKind==='moo' ? 900 : (intent.type==='SPECIAL' ? 1100 : 450));
         // targets: 狙われた枠(画面が攻撃を味方の枠まで飛ばすのに使う) / ms: 速さの設定を掛けた実際の長さ(動きをこれに合わせる)
         // afterMovie: ムービーを見せ終えたあと。画面は溜め・技名を省いて、すぐ味方の枠へ当てる
-        setEnemyAttackFx({kind: fxKind, skill: fxSkill, targets: Array.isArray(aimedSlots) ? aimedSlots.slice() : [], ms: battleMs(fxMs), ...(movieShown?{afterMovie:true}:{})});
+        // 強化した敵の攻撃の演出(24-battle-fx-boost-foe.jsx・公開の印が入のときだけ)。見せるために「だれがどうなるか」を先に読む。
+        //   ★読むだけで、戦いの状態は変えない。雷纏の抽選だけは、ここで引いた値を下の受ける処理でそのまま使う(引く回数と使い方は同じ)
+        let foeDodged = null;
+        const foeCopy = EVENT_REPLAY_RELEASE_FLAGS.assistantSorashido&&isAiCopyOut(aiCopyRef.current,turnCount)&&tacticsIntentHitsAiCopy(intent,aiCopyRef.current) ? aiCopyRef.current : null; // AIコピー(5人目)にも当たるか
+        const foeBoost = motionEnemyId && Array.isArray(aimedSlots) && (aimedSlots.length || foeCopy) && typeof battleFxBoostFoePlanOf === 'function' && battleFxBoostFoeOn(motionEnemyId)
+          ? (()=>{
+            const rolls={}, avoids={}, results=aimedSlots.map(slotIdx=>{ // 「みんなをかばう」では同じ枠が何度も並ぶので、1回ごとに引いて順に使う
+              if(forcedReflect) return 'reflect';
+              const cx=tacticsExCrossRef.current, liveNow=tacticsExLiveRef.current.now;
+              if(cx.wave===liveNow.wave&&cx.turn===liveNow.turn&&cx.slots[slotIdx]) return 'evade';
+              const roll=Math.random(); (rolls[slotIdx]=rolls[slotIdx]||[]).push(roll);
+              if((isEvasion&&slotIdx===defenseSlot)||tacticsExDistMatchDodges(tacticsExEffectAt(slotIdx),slotIdx,actingEnemyDist)||roll<tacticsExThunderDodgeNow(slotIdx)) return 'evade';
+              if(tacticsExAvoidLeftNow(slotIdx)>(avoids[slotIdx]||0)) { avoids[slotIdx]=(avoids[slotIdx]||0)+1; return 'evade'; }
+              if(slotIdx===defenseSlot&&(isReflect||isAbsorb)) return isReflect?'reflect':'absorb';
+              return intent.variant!=='pierce'&&tacticsSlotGuardValue(immediateEffects.guardBySlot||{},slotIdx)>0?'guard':'hit';
+            });
+            foeDodged=(slotIdx)=>rolls[slotIdx]?.length?rolls[slotIdx].shift()<tacticsExThunderDodgeNow(slotIdx):undefined;
+            return battleFxBoostFoePlanOf({ foeId: motionEnemyId, act: fxSkill, targets: foeCopy?[...aimedSlots,'copy']:aimedSlots.slice(), results: foeCopy?[...results,forcedReflect?'reflect':intent.variant!=='pierce'&&(Number(foeCopy.guardNow)||0)>0?'guard':'hit']:results, ms: fxMs, msOf: battleMs, after: !!movieShown });
+          })() : null;
+        setEnemyAttackFx({kind: fxKind, skill: fxSkill, targets: Array.isArray(aimedSlots) ? aimedSlots.slice() : [], ms: battleMs(fxMs), ...(movieShown?{afterMovie:true}:{}), ...(foeBoost?{boost:foeBoost}:{})});
         // ★ムービーのあとは溜めも爆発もムービーの音で聞かせ終えている。戻ってからの着弾は短い打撃音だけにする
         //   (enemySpecial は「溜め→0.4秒後に爆発」の作りで、すぐ当たる着弾とずれる)
-        if(intent.type==='SPECIAL'&&!movieShown) Audio_.se.enemySpecial(); else Audio_.se.enemyAttack();
+        if(foeBoost) { if(foeBoost.shake) setTimeout(()=>triggerShake(foeBoost.shake==='big'), battleMs(foeBoost.hit)); } // 音は演出の側が、当たる時刻に合わせて鳴らす
+        else if(intent.type==='SPECIAL'&&!movieShown) Audio_.se.enemySpecial(); else Audio_.se.enemyAttack();
         setEnemyAttackAnim(true);
-        if(fxKind==='moo') {
+        if(fxKind==='moo' && !foeBoost) {
           // 動きを持つムーは、技が当たる瞬間に揺らす(はじめに揺らすと、溜めのあいだに揺れが終わってしまう)
           if (movieShown) setTimeout(()=>triggerShake(true), battleMs(Math.round(fxMs*0.12)));
           else if (motionEnemyId && TACTICS_ENEMY_MOTIONS[motionEnemyId]) {
@@ -15783,7 +15814,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
         // ★ムー以外の敵の大技(連撃・貫通・必殺技・全体攻撃)も、当たる瞬間に画面を揺らして音を重ねる
         //   (2026-10-02 ユーザー指示「敵モンスターの攻撃を演出も強化して。これはタクティクスのみ」)。
         //   連撃は小さく、貫通・必殺技・全体攻撃は大きく。見た目だけで待ち時間は足さない
-        if(fxKind!=='moo' && motionEnemyId && TACTICS_ENEMY_MOTIONS[motionEnemyId] && ['rush','pierce','special','allout'].includes(fxSkill)){
+        if(!foeBoost && fxKind!=='moo' && motionEnemyId && TACTICS_ENEMY_MOTIONS[motionEnemyId] && ['rush','pierce','special','allout'].includes(fxSkill)){
           const hitAt = battleMs(Math.round(fxMs*tacticsEnemyHitFrac(motionEnemyId, fxSkill)));
           const big = fxSkill!=='rush';
           setTimeout(()=>{ triggerShake(big); if(big) Audio_.se.crit(); }, hitAt);
@@ -15903,7 +15934,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
               }
               const exDodge=tacticsExDistMatchDodges(tacticsExEffectAt(slotIdx),slotIdx,actingEnemyDist);
               // ★ライガーの雷纏: 雷の数ぶん(1つ5%)、狙われた攻撃を確率で回避する
-              const thunderDodge=Math.random()<tacticsExThunderDodgeNow(slotIdx);
+              const thunderDodge=foeDodged?.(slotIdx)??Math.random()<tacticsExThunderDodgeNow(slotIdx);
               // ★ザンの「血踊」は、回避した数を数える(連撃が1回ずつ増える)
               if(exDodge) commitTacticsExState(recordTacticsExDodge(tacticsExStateRef.current,tacticsUnitsRef.current,slotIdx,tacticsExLiveRef.current.now));
               // ★ゴーストの「オフリィアボイド」: 完全回避が残っていれば、狙われた攻撃をかわして1つ使う。
@@ -16717,8 +16748,9 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
       const useNote=presentNote||(def.duration==='style'?`戦い方を${tacticsExStyleLabel(def,next,slotIdx,mon.id)}に切り替えた`:def.useNote)||'';
       if(useNote&&!presentNote) pushBattleLog(`　→ ${useNote}`,'ally');
       addPopup(`EX ${def.name}！${toggled}`,'hero','text-fuchsia-300 font-black text-xl drop-shadow-md',undefined,slotIdx);
-      Audio_.se.special();
-      showTacticsExCutin({ slotIndex:slotIdx, effect:def.effect, monId:mon.id, imgUrl:mon.imgUrl, colors:mon.colors, monName:mon.masuName||mon.name, exName:def.name,
+      const boostCutin=typeof battleFxBoostExOn==='function'&&battleFxBoostExOn(mon.id,def.effect); // 強化したカットインは、自分の音を持つ
+      if(!boostCutin) Audio_.se.special();
+      showTacticsExCutin({ ...(boostCutin?{boost:true}:{}), slotIndex:slotIdx, effect:def.effect, monId:mon.id, imgUrl:mon.imgUrl, colors:mon.colors, monName:mon.masuName||mon.name, exName:def.name,
         styleLabel:def.duration==='style'?tacticsExStyleLabel(def,next,slotIdx,mon.id):'', note:useNote });
       if(typeof onUse==='function') onUse({ def, slotIdx, mon, state:next });
     }
@@ -17383,7 +17415,22 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
             const group=[hit]; let j=hitIdx+1;
             while (attackHits[j] && attackHits[j].skillName==='連撃') { group.push(attackHits[j]); j++; }
             const animSlot = (hit.slotIdx!=null && slots[hit.slotIdx]) ? hit.slotIdx : fallbackSlot;
-            if(animSlot >= 0 && slots[animSlot]) {
+            // 数値を出す間隔。ザン(最大3ヒット)・エイキ(最大6ヒット)はこれまでどおり1本140msだが、
+            // 剣士モッチーのソードスキルは永久追加連撃で本数が青天井に増えるので、
+            // 本数が7本以上になったら間隔を詰めて、出しきるまでの時間が伸び続けないようにする
+            // (840ms=6本ぶんを目安にし、目で追える下限30msで止める)
+            const comboStepMs=Math.max(30,Math.min(140,Math.floor(840/group.length)));
+            // 強化した技の演出(公開の印が入のときだけ)。数字を出し終えるまでの合計が、今までと同じになる長さを渡す。収まらない技は null(今までの演出)
+            const groupMotionMs = hitSkillKind ? (themedAttackMotionMs(hitSkillOwner, 'default', hit.skillName, !!hit.isUnique) ?? 500) : hitMotion==='kenshiTwinBlade' ? 560 : hitMotion==='eikiSakuraCombo' ? 500 : 320;
+            const groupBoost = animSlot >= 0 && slots[animSlot] && typeof battleFxBoostPlanOf === 'function' ? battleFxBoostPlanOf({ mon: slots[animSlot], slotIndex: animSlot, attackerSkill: hit.skillName, unique: !!hit.isUnique, crit: group.some(h=>h.isCrit), motionMs: groupMotionMs + 100 + comboStepMs*group.length - 550, tailMs: comboStepMs*group.length, msOf: battleMs }) : null;
+            if(groupBoost){
+              setSlotSkill({slotIndex: animSlot, name: hit.skillName, type: hit.isUnique?'unique':(hit.isSpecial?'special':'normal'), ownerId: hitSkillOwner});
+              setAttackAnim({slotIndex: animSlot, motion:'default', skillName: hit.skillName, ...(hit.isUnique?{charge:false}:{}), boost: groupBoost});
+              battleFxBoostPlaySe(groupBoost, battleMs);
+              await battleWait(groupBoost.hit);
+              if(hit.isCrit) Audio_.se.crit();
+              if(hit.isUnique) triggerShake(true);
+            } else if(animSlot >= 0 && slots[animSlot]) {
               setSlotSkill({slotIndex: animSlot, name: hit.skillName, type: hit.isUnique?'unique':(hit.isSpecial?'special':'normal'), ownerId: hitSkillOwner});
               if (hit.isUnique) {
                 // 固有技は他のモンスターと同じタメ(charge)を先に見せてから、連撃らしい残像ダッシュへ移る
@@ -17422,11 +17469,6 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
               setSlotSkill(null);
               await battleWait(100);
             }
-            // 数値を出す間隔。ザン(最大3ヒット)・エイキ(最大6ヒット)はこれまでどおり1本140msだが、
-            // 剣士モッチーのソードスキルは永久追加連撃で本数が青天井に増えるので、
-            // 本数が7本以上になったら間隔を詰めて、出しきるまでの時間が伸び続けないようにする
-            // (840ms=6本ぶんを目安にし、目で追える下限30msで止める)
-            const comboStepMs=Math.max(30,Math.min(140,Math.floor(840/group.length)));
             for (const h of group) {
               const hitColor=h.isCrit?'text-yellow-400 drop-shadow-[0_0_25px_rgba(250,204,21,0.9)] scale-110':'text-red-600 drop-shadow-[0_0_20px_rgba(220,38,38,0.8)]';
               if(h.isCrit) triggerShake();
@@ -17438,6 +17480,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
               tacticsProLogDamage(tacticsProLogRef.current, { by: slots[h.slotIdx]?.id, amount: h.dmg });
               await battleWait(comboStepMs);
             }
+            if(groupBoost){ await battleWait(Math.max(0, groupBoost.rest - comboStepMs*group.length)); setAttackAnim(null); setSlotSkill(null); }
             if (hit.rangeMoveTarget!=null) {
               setEnemyDist(hit.rangeMoveTarget);
               syncAtkTierForDist(hit.rangeMoveTarget);
@@ -17448,6 +17491,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
             continue;
           }
           const animSlot = (hit.slotIdx!=null && slots[hit.slotIdx]) ? hit.slotIdx : fallbackSlot;
+          let boost = null;
           // noAnim: 直前のヒットの専用モーションに続く追撃分。モーションを2回連続再生させず、ダメージ数値だけ続けて表示する
           if(!hit.noAnim && animSlot >= 0 && slots[animSlot]) {
             // スロット上に技名をインライン表示
@@ -17455,7 +17499,17 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
             // モンスターごとの専用モーション種別('default'/'zanCombo'/'floatStab'等)。全モンスターがdata側で必ず指定する。固有技は技の出自(継承元)のモーションを優先する。
             // 技に専用の動きがあれば 'default' にして、技ごとの動きで出す(skillAttackMotionOf)
             const motion = hitSkillKind ? 'default' : ((themeHit.isUnique && themeHit.monId && ALL_PLAYER_MONSTERS[themeHit.monId]?.atkMotion) || slots[animSlot]?.atkMotion);
-            if(hit.isUnique){
+            // 強化した技の演出(24-battle-fx-boost-stage.jsx・公開の印が入のときだけ)。溜めと動きを1つにつなぎ、当たる時刻で数字を出す。
+            //   待ち時間の合計(溜め650 + 動き + 550)は今までと同じ。出せないとき(null)は今までの演出
+            const boostMotionMs = themedAttackMotionMs(hitSkillKind ? hitSkillOwner : slots[animSlot]?.id, motion, themeHit.skillName, !!themeHit.isUnique) ?? (typeof battleFxBoostOldMotionMs === 'function' ? battleFxBoostOldMotionMs(motion, !!hit.isUnique) : null);
+            boost = typeof battleFxBoostPlanOf !== 'function' ? null : battleFxBoostPlanOf({ mon: slots[animSlot], slotIndex: animSlot, attackerSkill: themeHit.skillName, unique: !!hit.isUnique, crit: !!hit.isCrit, motionMs: boostMotionMs, msOf: battleMs });
+            if(boost){
+              setAttackAnim({slotIndex: animSlot, motion:'default', skillName: themeHit.skillName, ...(hit.isUnique?{charge:false}:{}), boost});
+              battleFxBoostPlaySe(boost, battleMs);
+              await battleWait(boost.hit);
+              if(hit.isCrit) Audio_.se.crit();
+              if(hit.isUnique) triggerShake(true);
+            } else if(hit.isUnique){
               // 固有技: タメ(下に沈む)は全モンスター共通→その後は専用モーションがあればそちらへ、なければ敵に向かって突進
               setAttackAnim({slotIndex: animSlot, charge:true});
               // 一新した技(24-battle-fx-renew.jsx)は録音の音で鳴らす。ほかは今までどおり
@@ -17490,18 +17544,18 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
                 await battleWait(themedAttackMotionMs(hitSkillKind ? hitSkillOwner : slots[animSlot]?.id, motion, themeHit.skillName, !!themeHit.isUnique) ?? (motion==='pandoraDualThunder'?900:(motion==='arkHolyRain'?ARK_HOLY_RAIN_MOTION_MS:(motion==='miaSongNotes'?MIA_SONG_NOTES_MOTION_MS:(motion==='floatStab'?650:(motion==='waterBurst'?WATER_BURST_MOTION_MS:450))))));
               }
             }
-            setAttackAnim(null);
-            setSlotSkill(null);
+            if(!boost){ setAttackAnim(null); setSlotSkill(null); }
           }
           // 固有技(必殺技)の数字は、会心でなくても大きな橙の字にする(会心なら今までどおり黄色。大きさだけ上げる)
           const hitColor=hit.isCrit?`text-yellow-400 drop-shadow-[0_0_25px_rgba(250,204,21,0.9)] ${hit.isUnique?'scale-125':'scale-110'}`:hit.isUnique?'text-orange-300 drop-shadow-[0_0_28px_rgba(251,146,60,0.95)] scale-125':'text-red-600 drop-shadow-[0_0_20px_rgba(220,38,38,0.8)]';
-          if(hit.isCrit) triggerShake();
+          if(hit.isCrit&&!(boost&&hit.isUnique)) triggerShake();
           addPopup(hit.isCrit?`${hit.dmg}!!`:`${hit.dmg}`,'enemy',`${hitColor} text-5xl font-black animate-bounce`,
             `${hit.actorName||battleActorName(hit.slotIdx)}${hit.skillName?`の ${hit.skillName}`:'の攻撃'} → 敵に ${hit.dmg.toLocaleString()} ダメージ${hit.isCrit?'（会心）':''}`);
           setEnemy(prev=>enemyAfterHit(prev,hit.dmg));
           tacticsProLogDamage(tacticsProLogRef.current, { by: slots[hit.slotIdx]?.id, amount: hit.dmg });
           if (hit.isUnique) tacticsProLogSkill(tacticsProLogRef.current, 'unique', slots[hit.slotIdx]?.id, turnCount);
-          await battleWait(hit.noAnim?150:550);
+          await battleWait(boost?boost.rest:(hit.noAnim?150:550));
+          if(boost){ setAttackAnim(null); setSlotSkill(null); }
           if (hit.rangeMoveTarget!=null) {
             setEnemyDist(hit.rangeMoveTarget);
             syncAtkTierForDist(hit.rangeMoveTarget);
@@ -23775,6 +23829,11 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
                   {/* バトルの性能計測(2026-09-28)。ONにするとタクティクス新画面の左上に、コマの速さ・遅いコマの割合・
                       長い処理・動き続けているアニメーションの数・自動で軽さを下げた記録を出す。OFFのあいだは数えない。
                       プレイヤーの通常プレイには出ないので、更新履歴・ヘルプには載せない */}
+                  <div data-battle-fx-boost-trial className="rounded-2xl border-2 border-cyan-400/40 bg-cyan-950/30 p-3 text-cyan-100">
+                    <p className="text-[12px] font-black">技の新しい演出を試す</p>
+                    <p className="mt-0.5 text-[9px] font-bold leading-relaxed opacity-75">この端末だけに効きます。次のバトルから、左上に1発ごとの重さを出します（左上のボタンで、バトル中も切り替えられます）。やめるときは「使わない」</p>
+                    <div className="mt-2 grid grid-cols-4 gap-1.5">{[['','使わない'],['new','新しい'],['old','いま'],['swap','交互']].map(([value,label])=><button key={value||'off'} type="button" data-boost-trial-pref={value||'off'} aria-pressed={battleFxBoostTrial===value} onClick={()=>setBattleFxBoostTrial(BATTLE_FX_BOOST_TRIAL.set(value))} className={`min-h-[44px] rounded-xl text-[11px] font-black ${battleFxBoostTrial===value?'bg-cyan-400 text-slate-900':'border border-white/20 bg-slate-900 text-slate-200'}`}>{label}</button>)}</div>
+                  </div>
                   <button type="button" data-battle-perf-toggle aria-pressed={battlePerfOn} onClick={()=>setBattlePerfOn(BATTLE_PERF.setEnabled(!battlePerfOn))} className={`w-full min-h-[52px] rounded-2xl px-3 py-2 text-left text-[12px] font-black active:scale-95 ${battlePerfOn?'border-2 border-amber-300 bg-amber-500 text-slate-900':'border-2 border-amber-400/40 bg-amber-950/30 text-amber-100'}`}>📈 バトルの性能計測：{battlePerfOn?'ON':'OFF'}<small className="mt-0.5 block text-[9px] font-bold leading-relaxed opacity-75">タクティクス新画面の左上に、コマの速さ・かくつき・自動で軽くした記録を出します（次のバトルから）</small></button>
                   {/* 行動カードの絵(2026-10-15)。公開前に、社長が今のカードと見比べるための切り替え。この端末だけに効く。
                       公開の印(RELEASE_FLAGS.battleCardArt)が真になったら、切り替えに関係なく出る。更新履歴・ヘルプには公開のときに書く */}

@@ -311,6 +311,7 @@ const Audio_ = (() => {
     "audio/nv-amb-wall-wind.mp3": "9b51d236e3b2",
     "audio/nv-amb-wind-soft.mp3": "9a3dd5b5665d",
     "audio/nv-amb-wind.mp3": "765781f9e9d8",
+    "audio/se-awakened-moo-apocalypse-2.mp3": "6c5f32a6a789",
     "audio/se-awakened-moo-apocalypse.mp3": "3ed18e30e8e7",
     "audio/se-bt-blade-1.mp3": "97cf36993d66",
     "audio/se-bt-blade-2.mp3": "e8e24a090a2a",
@@ -1527,7 +1528,9 @@ const Audio_ = (() => {
       const dispose = () => { if (done) return; done = true; try { player.dispose(); } catch (e) {} };
       player.onstop = dispose;
       // now … 今すぐ鳴らす(2026-12-22)。何も渡さないと Tone の先読みのぶん 0.1秒あとに鳴り、絵に時刻を合わせても音だけ遅れる。前からの音は、その遅れのまま
-      if (opts && opts.now && typeof Tone.immediate === 'function') player.start(Tone.immediate()); else player.start();
+      // from … 途中の秒から鳴らす
+      const at = opts && opts.now && typeof Tone.immediate === 'function' ? Tone.immediate() : undefined;
+      if (opts?.from > 0) player.start(at, opts.from); else if (at !== undefined) player.start(at); else player.start();
       const stop = (fadeSec = 0.25) => {
         if (done) return;
         if (fadeSec === 0) { try { player.stop(); } catch (e) {} dispose(); return; }
@@ -1538,6 +1541,7 @@ const Audio_ = (() => {
     } catch (e) { return null; }
   };
   const playSeFile = (src) => playSeFileOn(src, false);
+  const playSeFileAt = (src, opts) => playSeFileOn(src, false, opts); // 大きさ(db)と、鳴らし始める秒(from)を選べる口
   const fgPlaySeFile = (src, opts) => playSeFileOn(src, true, opts);
   // 表へ戻ったら、出口の時計が実時間どおり進んでいるかを確かめる(2026-11-15 r1115-205)。0.4秒後に印を付け、さらに0.9秒後に比べる。
   //   止まっていたら作り直して鳴らし直す(演奏中の曲があるときは作り直さず、次のタップまで待つ)。起こせていなければ、次のタップで作り直す
@@ -2103,5 +2107,5 @@ const Audio_ = (() => {
     enabled,
     ambient: { kind: nvAmb.kind, clockOnClockBus: !!nvAmb.clockOnClockBus },
   });
-  return { nvAmbient, playBeatQuestPrologueVocal, nvSynthOut, setNovelVolume, novelOutLevels, nvMeter, novelVolume: () => (nvVol ? { ...nvVol } : null), currentBgmKey: () => currentKey, isBackgroundSeQuiet, setVideoHold, setToolHold, isToolHold, videoGain, setStoryEndFade, setStoryOpenFade, playSeFile, fgPlaySeFile, preloadSE, playBGM, fadeToBGM, fadeOutBGM, stopBGM, setBgmOnce, startRhythmTrack, previewBGM, stopPreview, setEnabled, isEnabled, setSeVolume, setUiSeVolume, uiSeVolume, uiTap, setBgmVolume, unlock, resumeIfNeeded, setPageHidden, preloadBGM, prepareBGM, prepareSE, playJingle, ensurePlaying, isContextRunning, diagnose, heldAudioMB, playTestTone, repair, se, fgSe, setBackgroundSeQuiet };
+  return { playSeFileAt, nvAmbient, playBeatQuestPrologueVocal, nvSynthOut, setNovelVolume, novelOutLevels, nvMeter, novelVolume: () => (nvVol ? { ...nvVol } : null), currentBgmKey: () => currentKey, isBackgroundSeQuiet, setVideoHold, setToolHold, isToolHold, videoGain, setStoryEndFade, setStoryOpenFade, playSeFile, fgPlaySeFile, preloadSE, playBGM, fadeToBGM, fadeOutBGM, stopBGM, setBgmOnce, startRhythmTrack, previewBGM, stopPreview, setEnabled, isEnabled, setSeVolume, setUiSeVolume, uiSeVolume, uiTap, setBgmVolume, unlock, resumeIfNeeded, setPageHidden, preloadBGM, prepareBGM, prepareSE, playJingle, ensurePlaying, isContextRunning, diagnose, heldAudioMB, playTestTone, repair, se, fgSe, setBackgroundSeQuiet };
 })();
