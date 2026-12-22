@@ -1016,7 +1016,7 @@ const RhythmDungeonGearScreen = ({ st, onBack, css, endless = false }) => {
           <div className="mhdg-dt">
             {sel ? <>
               <h3><span className="t" data-rhythm-dungeon-item-name>{rhythmDungeonShownName(sel)}{sel.plus > 0 ? ` +${sel.plus}` : ''}</span><em className={`r-${sel.rarity}`}>{RHYTHM_DUNGEON_RARITY_BY_ID[sel.rarity].name}</em>{sel.lock ? <em className="lk">鍵</em> : null}</h3>
-              {rhythmDungeonItemLines(sel).map((l, i) => <p key={i} className={l.kind}>{l.kind === 'sub' ? '刻印: ' : ''}{l.text}</p>)}
+              {rhythmDungeonItemLines(sel).map((l, i) => <p key={i} className={l.kind} style={JA_WRAP_STYLE}>{l.kind === 'sub' ? '刻印: ' : ''}{jaWrap(l.text)}</p>)}
               {rhythmDungeonCompareOn() && !worn ? <RhythmDungeonCompareRows next={sel} now={nowIt} slotName={RHYTHM_DUNGEON_SLOTS.find((x) => x.id === selBase.slot).name} />
                 : nowIt ? <p className="cmp">いまの{RHYTHM_DUNGEON_SLOTS.find((x) => x.id === selBase.slot).name}: {RHYTHM_DUNGEON_GEAR_BY_ID[nowIt.base].name}</p> : null}
               {rhythmDungeonForgedText(sel) ? <p className="cmp" data-rhythm-dungeon-forged>{rhythmDungeonForgedText(sel)}</p> : null}
@@ -1224,7 +1224,7 @@ const RhythmDungeonScreen = ({ kind: kindIn = 'dungeon', onBack, onPlayFloor, be
   const css = <style>{wide ? RHYTHM_DUNGEON_CSS + RHYTHM_DUNGEON_WIDE_CSS : RHYTHM_DUNGEON_CSS}</style>;
 
   // ── 装備(違う遊び 段3) ──
-  const retreatSheet = retreatAsk && run ? <ConfirmSheet title="帰還しますか？" message={`この潜りはここで終わります。今日の回数は戻りません。\nここまでのごほうび${Array.isArray(run.loot) && run.loot.length ? `と、拾った物 ${run.loot.length}個` : ''}は残ります。`}
+  const retreatSheet = retreatAsk && run ? <ConfirmSheet title="帰還しますか？" message={`この潜りはここで終わります。\n今日の回数は戻りません。\nごほうび${Array.isArray(run.loot) && run.loot.length ? 'と拾った物' : ''}は残ります。`}
     confirmLabel="帰還する" onConfirm={() => { setRetreatAsk(false); retreat(); }} onCancel={() => setRetreatAsk(false)} /> : null;
   if (gearOpen && !run && v2) return <RhythmDungeonGearScreen st={st} css={css} endless={kind === 'endless'} onBack={() => setGearOpen(false)} />;
 
@@ -1259,7 +1259,7 @@ const RhythmDungeonScreen = ({ kind: kindIn = 'dungeon', onBack, onPlayFloor, be
       : <div><small>今日の残り</small><b>{rhythmDungeonLeft(rhythmDungeonDailyToday(st.daily), last.course)}回</b></div>;
     const note = last.newMarks && last.newMarks.length
       ? (last.newMarks.includes('clear') ? `${lc.label}を初めて踏破しました` : `B${last.newMarks[last.newMarks.length - 1]} を初めて越えました`)
-      : last.stale ? `4時を過ぎたので、帰還したことにしました${last.crossed ? '。週の区切り(月曜4時)をまたいだので、記録とランキングには入りません' : ''}${last.v2 && last.brought > 0 ? `(拾った物 ${last.brought}個は持ち帰り)` : ''}`
+      : last.stale ? `4時を過ぎたので、帰還したことにしました${last.crossed ? '。週の区切り(月曜4時)をまたいだので、記録とランキングには入りません。' : ''}${last.v2 && last.brought > 0 ? `(拾った物 ${last.brought}個は持ち帰り)` : ''}`
       : last.assisted ? 'アシストを使った回は記録とランキングに入りません'
       : last.preview ? '公開前の見る印の回は記録とランキングに入りません'
       : last.crossed ? '週の区切り(月曜4時)をまたいだ回は記録とランキングに入りません'
@@ -1277,7 +1277,7 @@ const RhythmDungeonScreen = ({ kind: kindIn = 'dungeon', onBack, onPlayFloor, be
               <div><small>ビートP</small><b>+{rhythmDungeonNum(last.points)}</b></div>
               {third}
             </div>
-            <p className="mhdg-note">{note}</p>
+            <p className="mhdg-note" style={JA_WRAP_STYLE}>{jaWrap(note)}</p>
             {endless && typeof beatQuestAwakeMatsOn === 'function' && beatQuestAwakeMatsOn() ? <BeatQuestKeeperNote last={last} /> : null}
             <div className="mhdg-foot" style={{ paddingLeft: 0, paddingRight: 0 }}>
               <PlateButton thin onClick={act(async () => { await RHYTHM_DUNGEON_STORE.update(() => ({ last: null })); onBack(); })}>モード選び</PlateButton>
