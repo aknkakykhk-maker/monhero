@@ -1,0 +1,13 @@
+const path=require('path'),fs=require('fs'),http=require('http'),os=require('os');const R='/home/user/monhero',{chromium}=require('playwright');const {openSession}=require(R+'/tools/playbot/lib/session'),{prepareVeteran}=require(R+'/tools/playbot/lib/seeds'),SC=require(R+'/tools/browser/visual-scenes').SCENES;
+const [,,out,w,h]=process.argv;const T={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css','.json':'application/json','.png':'image/png','.webp':'image/webp','.jpg':'image/jpeg','.mp3':'audio/mpeg'};
+const sv=http.createServer((q,r)=>{const p=path.join(R,decodeURIComponent(q.url.split('?')[0]));if(!p.startsWith(R+'/')||!fs.existsSync(p)||fs.statSync(p).isDirectory()){r.writeHead(404);return r.end();}r.writeHead(200,{'content-type':T[path.extname(p).toLowerCase()]||'application/octet-stream'});fs.createReadStream(p).pipe(r);}).listen(0,async()=>{
+const port=sv.address().port,report={headed:false,shotNo:0,issues:[],issueKeys:new Set(),steps:[],screens:new Map()};
+const s=await openSession({playwright:{chromium},pageUrl:`http://localhost:${port}/monster-hero/index.html`,port,out:fs.mkdtempSync(path.join(os.tmpdir(),'reg-')),rand:()=>.3,persona:'reg',report,viewport:{width:+w,height:+h}}),p=s.page;p.on('pageerror',e=>console.log('ERR',e.message));
+try{await prepareVeteran(s);await p.addInitScript(()=>{localStorage.setItem('mh_home_refresh_preview_proto','1');localStorage.setItem('mh_masu_mons','[]');});await s.boot();await s.backHome();await s.dismissOverlays(10);
+console.log('負け画面',await SC.find(x=>x.id==='battle-champion').go(s));await p.screenshot({path:out+'-0.png'});
+const go=(re)=>p.evaluate(x=>{const b=[...document.querySelectorAll('button')].find(e=>new RegExp(x).test(e.innerText));if(b)b.click();return !!b;},re.source);
+console.log('開く',await go(/マスモンとして登録する/));await p.waitForTimeout(600);await p.screenshot({path:out+'-1.png'});
+const n=()=>p.evaluate(()=>JSON.parse(localStorage.getItem('mh_masu_mons')||'[]').length);const a=await n();
+await p.evaluate(()=>{const b=document.querySelector('[data-masu-register-go]');b.click();b.click();b.click();});await p.waitForTimeout(500);console.log('登録',a,'→',await n(),'(3回続けて押した)');await p.waitForTimeout(7000);await p.screenshot({path:out+'-2.png'});
+console.log('戻る',await go(/^結果へ戻る$/));await p.waitForTimeout(500);await p.screenshot({path:out+'-3.png'});console.log('登録済みの1行',await p.evaluate(()=>/登録しました/.test(document.body.innerText)),'演出が残る',await p.evaluate(()=>!!document.querySelector('.mh-rite')));
+}catch(e){console.log('NG',e.message.split('\n')[0]);await p.screenshot({path:out+'-ng.png'});}await s.close();sv.close();process.exit();});
