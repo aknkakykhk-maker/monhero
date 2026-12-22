@@ -309,7 +309,11 @@ const mhBackRankOf = (el) => {
   if (mark === 'off') return 0;
   if (mark != null) return 3;
   if (el.matches('header.mh-screen-head > button[aria-label]')) return 2;
-  const words = (el.getAttribute('aria-label') || el.textContent || '').slice(0, 24);
+  // 読み上げの名前が「〜へ戻る」で終わる絵だけのボタン(曲選びの左上など・2026-12-22)。
+  // 見える文字だけの「中断して曲選びへ戻る」は入れない(戻るを1回押しただけで演奏が終わるのを避ける)
+  const label = el.getAttribute('aria-label') || '';
+  if (/へ戻る\s*$/.test(label) && !/中断/.test(label)) return 1;
+  const words = (label || el.textContent || '').slice(0, 24);
   return MH_BACK_WORDS.test(words) ? 1 : 0;
 };
 const mhBackHittable = (el) => {

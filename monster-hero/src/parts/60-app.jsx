@@ -13149,10 +13149,10 @@ function MonsterHeroGame() {
   //   「設定へ戻る」で、下書きのままオプションへ戻る(rhythmOptionsDraft を渡して下書きを作り直さない)
   const [rhythmPreview, setRhythmPreview] = useState(null);       // { draft, key }
   const [rhythmOptionsDraft, setRhythmOptionsDraft] = useState(null); // 見本から戻ったときに、オプションの下書きへ戻す値
-  const startRhythmOptionPreview = (draft) => {
+  const startRhythmOptionPreview = (draft, hellDraft = null) => {
     const settings = normalizeRhythmSettings(draft);
     if (settings.quietDuringPlay) RHYTHM_QUIET_MODE.enter();
-    setRhythmOptionsDraft(settings);
+    setRhythmOptionsDraft(hellDraft ? { ...settings, hellDraft } : settings);
     setRhythmPreview({ draft:settings, key:0 });
     setRhythmPlay({ song:RHYTHM_OPTION_PREVIEW_SONG, difficulty:RHYTHM_OPTION_PREVIEW_DIFFICULTY, from:'preview' });
     setGameState('RHYTHM_PLAY');

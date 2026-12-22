@@ -363,6 +363,8 @@ SIX ÉTERNEL(BPM207)のEXPERTが毎秒4.56＝MASTERの上限4.6に迫ってい�
 
 `node mode/rhythm-achievement-check.js` は、モンヒロビートの実績の仕組み(フルコンボ・オールエクセレント・オールマーベラスの台帳と、後から足す報酬の受け口。2026-10-05)の実装を取り出して、偽の保存で動かして確かめる。称号の数え方・壊れた保存値・BESTとの同期・報酬ルールの検証と一度だけ渡すこと・順番待ち・画面側の配線を見る。`node mode/rhythm-achievement-browser-check.js` は、本物のゲームを開いて、開いたときの取り込みと、BESTの保存値が書き換わらないことを見る。
 
+`node tools/mode/beat-options-back-browser-check.js` は、オプションの「最初の設定に戻す」「見てみる」「実際の画面で合わせる」と、曲選びでスマホの「戻る」を押したときを本物の画面で確かめる(2026-12-22 総点検 25・73・104番)。`--ref 版` で前の版でも動く。
+
 `node tools/mode/rhythm-monster-hit-layers.js [--song almagest --diff HARD] [--effect MINIMAL --cutin 0] [--steady off]` は、モンスターノーツを叩いた瞬間に合成の層がいくつ新しくでき・何が塗り直されるかを数える(2026-12-22 のかくつき調べ)。Chromium の数で、前後の比べに使う。合格・不合格の検査ではない。
 
 `node tools/mode/rhythm-ability-badge-replay-browser-check.js` は、能力の残り時間(右上)と能力名の札が、リザルトから「もう1度プレイ」したあとも出ることを本物の画面で確かめる(2026-12-22)。`--ref 版` で前の版でも動く。
