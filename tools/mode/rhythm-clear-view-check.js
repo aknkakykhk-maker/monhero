@@ -8,7 +8,7 @@
 // 【見る物】
 //   1 入口(rhythmPlayView) … 印も切り替えも入っていなければ今までと同じ。入なら空中のある譜面だけで、傾きと視点の動きは止まる。空中の無い譜面とクラシックは変わらない。読めない値は切
 //   2 空中の面の形 … 道の形・区切り・空中の線の高さは今の月蝕と同じ。変わるのは手前の断面の厚みだけ
-//   3 設定の見せ方 … 効いているときは「月蝕」と「クラシック」だけになり、視点演出も出ない。「月蝕（固定）」を選んでいた人は「月蝕」として見せ、保存の値は変えない
+//   3 設定の見せ方 … 見やすい視点と SINGULARITY の印が両方とも入の時だけ「月蝕」と「クラシック」の2つになり、視点演出も出ない(片方だけ・試している端末では今までどおり)。「月蝕（固定）」を選んでいた人は「月蝕」として見せ、保存の値は変えない
 //   4 演奏画面(縦・横) … 同じ瞬間のノーツの位置・幅・ひし形の高さ・判定・点が、月蝕（固定）と同じ。空中の無い譜面は、道とノーツの画面が1画素も変わらない
 // Playwright が無い環境では 4 を SKIP。
 'use strict';
@@ -48,15 +48,19 @@ for (const [tag, line, lift] of [['縦', .88, .16], ['横', .795, .39]]) {
   check(`重ね直し(${tag}): 月蝕に見やすい視点の影が混ざらない`, !ca.shade && !ca.clear && !!cb.shade && cb.clear === true);
 }
 
-// 3) 設定の見せ方(演奏の設定と鑑賞の設定の両方が rhythmLaneStyleView を読む)
+// 3) 設定の見せ方(演奏の設定と鑑賞の設定の両方が rhythmLaneStyleView を読む)。「月蝕（固定）」と「視点演出」が消えるのは、見やすい視点と SINGULARITY の印が両方とも入の時だけ
 {
   const config = fs.readFileSync(path.join(ROOT, 'monster-hero/src/parts/13-bgm-and-rhythm-settings.jsx'), 'utf8'), screens = fs.readFileSync(path.join(ROOT, 'monster-hero/src/parts/29-rhythm-screens.jsx'), 'utf8');
-  const O = vm.runInContext(`${config.slice(0, config.indexOf('const emptyRhythmBestRecord'))};({view:rhythmLaneStyleView,play:normalizeRhythmSettings,watch:normalizeRhythmViewOptions})`, ctx), kept = { laneStyle: 'ECLIPSE_STILL', eclipseView: true };
-  for (const on of [false, true]) {
-    if (on) box[KEY] = 'on'; else delete box[KEY]; const clear = on || G.release, v = O.view('ECLIPSE'), ids = v.choices.map(c => c[0]).join('・'), saved = [O.play(kept), O.watch(kept)];
-    check(`設定: ${on ? '入' : '切り替えが無い'} → 描画方式は${clear ? '「月蝕」と「クラシック」だけ・視点演出は出さない' : '今までと同じ'}`, ids === (clear ? 'ECLIPSE・CLASSIC' : 'ECLIPSE・ECLIPSE_STILL・CLASSIC') && v.moves === !clear, ids);
-    check(`設定: ${on ? '入' : '切り替えが無い'} → 「月蝕（固定）」の人には「${clear ? '月蝕' : '月蝕（固定）'}」と見せ、保存の値は変えない`, O.view('ECLIPSE_STILL').shown === (clear ? 'ECLIPSE' : 'ECLIPSE_STILL') && saved.every(x => x.laneStyle === 'ECLIPSE_STILL' && x.eclipseView === true));
+  const top = config.slice(0, config.indexOf('const emptyRhythmBestRecord')), tree = require('@babel/parser').parse(config, { sourceType: 'script', plugins: ['jsx'] }).program.body;
+  const part = ['RHYTHM_LANE_STYLE_CHOICES', 'rhythmLaneStyleTrimmed', 'rhythmLaneStyleView'].map(n => { const d = tree.find(x => x.type === 'VariableDeclaration' && x.declarations[0].id.name === n); return d ? config.slice(d.start, d.end) : ''; }).join('\n');
+  const O = vm.runInContext(`${top};({play:normalizeRhythmSettings,watch:normalizeRhythmViewOptions})`, ctx), kept = { laneStyle: 'ECLIPSE_STILL', eclipseView: true };
+  // clear・sing … 2つの印(null は、まだその印が無い版)。trial … デバッグの切り替えで試している端末
+  for (const [name, clear, sing, trial] of [['どちらの印も切', false, null, false], ['デバッグの切り替えで試している', false, null, true], ['見やすい視点だけ公開', true, null, true], ['見やすい視点だけ公開(SINGULARITY の印は切)', true, false, true], ['SINGULARITY だけ公開', false, true, false], ['両方とも公開', true, true, true]]) {
+    const view = vm.runInNewContext(`const RHYTHM_CLEAR_VIEW_RELEASE=${clear};${sing === null ? '' : `const RHYTHM_SINGULARITY_RELEASE=${sing};`}const rhythmClearViewActive=()=>${trial};${part};rhythmLaneStyleView`), trim = clear && sing === true;
+    const v = view('ECLIPSE'), ids = v.choices.map(c => c[0]).join('・');
+    check(`設定: ${name} → ${trim ? '描画方式は「月蝕」と「クラシック」だけ・視点演出は出さない' : '今までと同じ'}`, ids === (trim ? 'ECLIPSE・CLASSIC' : 'ECLIPSE・ECLIPSE_STILL・CLASSIC') && v.moves === !trim && view('ECLIPSE_STILL').shown === (trim ? 'ECLIPSE' : 'ECLIPSE_STILL'), ids);
   }
+  check('設定: 「月蝕（固定）」を選んでいた人の保存の値は、書き換わらない', [O.play(kept), O.watch(kept)].every(x => x.laneStyle === 'ECLIPSE_STILL' && x.eclipseView === true));
   check('設定: 演奏と鑑賞の両方が、同じ見せ方を読む', (screens.match(/rhythmLaneStyleView\(/g) || []).length === 2 && !/RHYTHM_LANE_STYLE_CHOICES/.test(screens) && (screens.match(/lane\.moves&&/g) || []).length === 2);
 }
 
@@ -68,7 +72,7 @@ async function open(view, diff, clear) {
   try {
     const { page } = p; await page.evaluate(ms => window.__mhStep.start(ms), FROM);
     // 上の帯(点数・曲の進みのゲージ)は隠す。ゲージの伸びは本物の時計で動くので、同じ設定どうしでも数画素ゆれる
-    await page.addStyleTag({ content: '[data-rhythm-hud],[data-rhythm-hud] *{visibility:hidden!important}' });
+    await page.addStyleTag({ content: '[data-rhythm-hud],[data-rhythm-hud] *,[data-rhythm-song-clock],[data-rhythm-song-clock] *{visibility:hidden!important}' });
     const heads = await page.evaluate(async steps => {
       const R = RHYTHM_CANVAS_RENDERER, draw = R.drawNote.bind(R), all = []; let now = [];
       R.drawNote = (n, g, o) => { if (g.head) now.push([n.index, g.head.cx, g.head.cy, g.head.w, rhythmNoteIsSlide(n) || n.type === 'HOLD' ? '帯' : Number(n.skyHeight) > 0 ? '空中' : '地上', !!o.pressed || o.pop != null || !!o.monster]); return draw(n, g, o); };
@@ -99,7 +103,7 @@ const mark = (r, h) => {
     const gaps = free.map(h => [h[4], mark(b, h) - mark(a, h)]).filter(v => Number.isFinite(v[1])), worst = gaps.reduce((m, v) => Math.max(m, Math.abs(v[1])), 0);
     check(`${tag}: ひし形(押す位置の目印)の高さが、月蝕と同じ`, gaps.some(v => v[0] === '空中') && gaps.some(v => v[0] === '地上') && worst <= .5, `${gaps.length}個・いちばん大きいずれ ${worst.toFixed(2)}px`);
   }
-  const a = got[4], b = got[5]; let diff = 0; for (let i = 0; i < a.shot.data.length; i++) if (a.shot.data[i] !== b.shot.data[i]) diff++;
-  check('空中の無い譜面(EXPERT): 入にしても、道とノーツの画面が1画素も変わらない', diff === 0 && !b.state.floor && a.state.score > 0, `違う値 ${diff}・点 ${a.state.score}`);
+  const a = got[4], b = got[5]; let diff = 0; const box = [1e9, 1e9, -1, -1]; for (let i = 0; i < a.shot.data.length; i++) if (a.shot.data[i] !== b.shot.data[i]) { diff++; const q = (i / 3) | 0, x = q % a.shot.info.width, y = (q / a.shot.info.width) | 0; box[0] = Math.min(box[0], x); box[1] = Math.min(box[1], y); box[2] = Math.max(box[2], x); box[3] = Math.max(box[3], y); }
+  check('空中の無い譜面(EXPERT): 入にしても、道とノーツの画面が1画素も変わらない', diff === 0 && !b.state.floor && a.state.score > 0, `違う値 ${diff}${diff ? `(${box.map(v => v / 2).join(',')} の中)` : ''}・点 ${a.state.score}`);
   console.log(failed ? `✗ ${failed}件` : '✓ 見やすい視点は、見た目だけを変えている: OK'); process.exit(failed ? 1 : 0);
 })().catch(e => { console.error('✗ 検査を回せなかった:', e && e.stack || e); process.exit(1); });

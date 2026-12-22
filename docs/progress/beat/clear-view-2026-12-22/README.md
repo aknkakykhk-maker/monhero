@@ -73,7 +73,7 @@ DEINOS PHAINEIN HELL・同じ瞬間・同じ叩き方。ノーツの位置のず
 
 1. `RHYTHM_CLEAR_VIEW_RELEASE` を `true` にする(`tools/mode/song-files/common.txt`)。傾く段は `rhythmPlayView` に `dynamic: true` を渡す
 2. デバッグ設定の「見やすい視点」の行を消す(`81-debug-trials.jsx`)。キー `mh_rhythm_easy_view_proto_v1` は残し、読まないだけにする
-3. 設定の「描画方式」が「月蝕」と「クラシック」の2つになり、「視点演出」が消えることを見る(印と同時に切り替わる。保存してある値は書き換えない)
+3. 設定の「描画方式」が「月蝕」と「クラシック」の2つになり、「視点演出」が消えることを見る。消えるのは `RHYTHM_CLEAR_VIEW_RELEASE` と `RHYTHM_SINGULARITY_RELEASE`(SINGULARITY の公開の印。中身より先に、切のまま置いてある)が**両方とも** `true` の時だけ。見やすい視点だけ先に出した時や、デバッグの切り替えで試している端末では、設定はそのまま残る(`rhythmLaneStyleTrimmed`)。保存してある値は書き換えない
 4. ヘルプの「描画方式を選ぶ」「月蝕の道と手元の光」「月蝕の視点演出」を書き直す(「月蝕（固定）」と視点演出の説明を外す)
 5. 更新履歴。下は案
 
