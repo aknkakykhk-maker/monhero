@@ -148,6 +148,10 @@
       "role": "音ゲーの演奏画面 RhythmTapTest(rAF 1本・判定・描画)と振動・サイドの応援。タイミング基盤は触らない"
     },
     {
+      "file": "30-rhythm-result-voice.jsx",
+      "role": "モンヒロビートの結果の声(フルコンボ・ALL EXCELLENT・ALL MARVELOUS で助手が話す1本)。用意・鳴らす・止める"
+    },
+    {
       "file": "30-rhythm-preview-hands.jsx",
       "role": "オプションの「▶ 見てみる」の見本を自動で叩く手(ふつうの指と同じポインタの合図を送るだけ。判定には触らない)"
     },
