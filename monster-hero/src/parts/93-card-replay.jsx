@@ -392,7 +392,7 @@ const cardReplayGameOf = (db, rec) => {
       by: rec.acts.map((a) => a[0]), types: rec.acts.map((a) => a[1].type),
       foe: { name: rec.foe.name, icon: rec.foe.icon || '🙂', frame: rec.foe.frame, deckName: rec.foe.deckName },
       // 大会の試合(cardReplayFromTour)だけ: 会場・実況・下の人の名前
-      tour: rec.kind === 'tour' && rec.tour ? rec.tour : null },
+      tour: (rec.kind === 'tour' || rec.kind === 'deck') && rec.tour ? rec.tour : null },
   };
 };
 

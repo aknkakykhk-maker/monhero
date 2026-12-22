@@ -65,7 +65,8 @@ const cardTourNormalizeView = (v) => {
     seatId: e.seat_id, mine: e.mine === true, assist: e.is_assist === true, assistId: typeof e.assist_id === 'string' ? e.assist_id : null,
     name: typeof e.user_name === 'string' && e.user_name ? e.user_name.slice(0, 40) : 'ブリーダー',
     monsters: Array.isArray(e.monsters) ? e.monsters.filter((x) => typeof x === 'string').slice(0, 3) : [],
-    grp: cardTourInt(e.grp), seat: cardTourInt(e.seat), finalSeat: cardTourInt(e.final_seat), place: cardTourInt(e.place), wins: cardTourInt(e.wins) }));
+    grp: cardTourInt(e.grp), seat: cardTourInt(e.seat), finalSeat: cardTourInt(e.final_seat), place: cardTourInt(e.place), wins: cardTourInt(e.wins),
+    ord: cardTourInt(e.ord) })); // エントリーの早い順(勝ち数も倒した数も並んだときの順位を、サーバーと同じにする。前の版の関数には無いので null)
   const matches = (Array.isArray(v.matches) ? v.matches : []).filter((m) => m && Number.isFinite(Number(m.id)) && (m.stage === 'group' || m.stage === 'final')).map((m) => {
     const live = m.live && typeof m.live === 'object' ? m.live : null;
     return { id: Number(m.id), stage: m.stage, grp: cardTourInt(m.grp) || 0, day: cardTourInt(m.day) || 0, a: cardTourInt(m.a), b: cardTourInt(m.b),
@@ -247,7 +248,8 @@ const CardTourGrid = ({ view, stage, grp, known, now }) => {
   if (!size) return null;
   const playing = step !== null && step <= shown.length;
   const visible = playing ? shown.slice(0, step) : shown;
-  const { rank, rec } = cardTourStandings(size, visible.map((m) => ({ a: m.a, b: m.b, winner: m.winner, kos: m.kos })));
+  const { rank, rec } = cardTourStandings(size, visible.map((m) => ({ a: m.a, b: m.b, winner: m.winner, kos: m.kos })),
+    seats.every((e) => Number.isInteger(e.ord)) ? seats.map((e) => e.ord) : null);
   // 順位の印: 終わった大会の、全部押し終えたあと。決める段(頂上決戦・組が1つの総当たり)は大会の順位、ほかは組の中の順位
   const decisive = stage === 'final' || (view.tour.groups || 1) <= 1;
   const placeOf = (i) => {

@@ -30,6 +30,8 @@ const CARD_PVP_GUARD_MS = 15000;
 const CARD_PVP_TIMEOUT_LOSE = 3;
 const CARD_PVP_STALL_GRACE_MS = 20000;    // 相手の持ち時間が過ぎても手が来ないとき、これだけ待ってから相手の負けにする(電波の遅れの分)
 const CARD_PVP_QUIET_MS = 6000;           // これだけ相手から何も届かなければ「電波が途切れています」を出す
+const CARD_PVP_ECHO_MISS = 4;             // 自分の送った知らせ(2秒おき)が、これだけ続けて自分に返らなければ、こちらの電波が切れたとみる(切れたと知らされない切れ方。2026-12-22 総点検169番)
+const CARD_PVP_CONNECT_WAIT_MS = 10000;   // つなぎ直しの返事がこれだけ来なければ、もう1度つなぎ直す
 const CARD_PVP_RECONNECT_MS = 3000;       // こちらの電波が切れたら、これおきにつなぎ直す
 const CARD_PVP_VERIFY_WAIT_MS = 15000;
 // 見回り(2秒おき)の間がこれだけあいたら、自分の端末が止まっていた(重い・アプリを裏にした)とみる。
@@ -740,6 +742,7 @@ const CARD_PVP = (() => {
   // もう1戦: 2人とも同じ回を押したら、同じ部屋で次の試合を待つ形へ戻す(山札の封は押したときに作り直したもの)
   const tryAgain = () => {
     if (!s || s.phase !== 'over' || !s.again || !s.foeAgain || s.foeAgain.rd !== s.again.rd || s.foeGone) return;
+    if (cardPvpSettling(s.result)) return; // ごほうびを渡し終えるまで、次の試合へ移らない(結果を消すと入らなくなる)。渡し終えたら markRewarded と見回りがもう1度ここを通す
     const a = s.again;
     s = { ...s, phase: 'waiting', round: a.rd, seed: a.seed, salt: a.salt, seal: a.seal, again: null, foeAgain: null,
       match: '', startMsg: null, game: null, foeInMatch: false, mySeq: 0, outbox: [], theirSeq: 0, inbox: {}, history: [], result: null, foeOpen: null,
@@ -790,6 +793,15 @@ const CARD_PVP = (() => {
   };
   // 自分の端末が止まっていた(見回りの間があいた)・電波が切れていたら、この試合に印(lostAt)を付ける。止まっていたなら、相手から届いた時刻を「いま」に戻して待ち直す。
   //   見回り(2秒おき)からも、画面の時計(相手の持ち時間切れ・0.5秒おき)からも呼ぶ(止まったあと、先に動いたほうで気づくため)。tick … 見回りから呼んだ
+  let echoMiss = 0, echoOn = false, connectAt = 0; // 返ってこない知らせの続いた数・この接続で1度でも返ってきたか・つなぎ始めた時刻
+  // 見回り(2秒おき): こちらの電波が、切れたと知らされないまま届かなくなっていないか。切れていたら offline にしてつなぎ直す(そのあいだは「相手が抜けた」を数えない)
+  const watchEcho = () => {
+    if (alive) {
+      if (!echoOn || ++echoMiss < CARD_PVP_ECHO_MISS) return;
+      set({ offline: true });
+      connect();
+    } else if (s.offline && Date.now() - connectAt > CARD_PVP_CONNECT_WAIT_MS) connect();
+  };
   const noteLost = (tick) => {
     const nowT = Date.now();
     const slept = lastTickAt > 0 && nowT - lastTickAt > CARD_PVP_SLEEP_MS;
@@ -849,6 +861,8 @@ const CARD_PVP = (() => {
   const onMessage = (raw) => {
     const msg = cardPvpCleanMessage(raw);
     if (!s || !msg) return;
+    echoMiss = 0;
+    if (msg.from === s.me.id) echoOn = true;
     if (msg.from === s.me.id) { if (msg.t === 'start' && isHost()) begin(msg); return; } // 自分の送ったもの(Broadcast は自分にも返る)
     if (s.foe && s.foe.id !== msg.from) return; // 3人目は相手にしない(1対1)
     const now = Date.now();
@@ -914,7 +928,7 @@ const CARD_PVP = (() => {
   const connect = () => {
     if (retry) clearTimeout(retry); retry = null;
     if (socket) { try { socket.close(); } catch (_) { /* 閉じている */ } }
-    alive = false;
+    alive = false; echoMiss = 0; echoOn = false; connectAt = Date.now();
     const me = socket = rhythmMultiOpenSocket({
       topic: `${CARD_PVP_ROOM_TOPIC}${s.code}`,
       onOpen: () => { if (socket !== me) return; alive = true; set({ offline: false, phase: s.phase === 'connecting' ? 'waiting' : s.phase, ...(s.phase === 'connecting' && s.guest ? { guestAt: Date.now() } : {}), ...(s.phase === 'playing' && s.foe ? { foe: { ...s.foe, seen: Date.now() } } : {}) }); hb(); }, // つなぎ直した直後に、相手を「抜けた」と見ない(切れていたのはこちら)
@@ -990,6 +1004,8 @@ const CARD_PVP = (() => {
       noteLost(true);
       if (!socket) return;
       hb();
+      if (s.phase === 'waiting' || inGame()) watchEcho();
+      if (s.phase === 'over' && s.again && s.foeAgain) { tryAgain(); if (!s) return; } // ごほうびの保存を待っていた「もう1戦」
       if (s.mode === 'free' && s.phase === 'waiting') seekTick();
       // 合言葉・招待で人の部屋へ入ったのに、だれもいない(送った人がもう部屋を出た)。入口へ戻して知らせ、その招待は一覧から消す(2026-10-30 ソランド)
       if (s.guest && s.phase === 'waiting' && !s.foe && alive && s.guestAt && Date.now() - s.guestAt > CARD_PVP_LOBBY_JOIN_MS) {
@@ -1041,7 +1057,7 @@ const CARD_PVP = (() => {
     cup: (code, profile, deck, info) => {
       const c = String(code || '').toUpperCase();
       if (!/^[A-Z2-9]{8}$/.test(c) || !info || !Number.isFinite(info.matchId) || (info.side !== 0 && info.side !== 1)) return false;
-      void open(c, profile, deck, 'cup', false, null, { matchId: info.matchId, cupId: String(info.cupId || ''), side: info.side, selfId: String(info.selfId || '') });
+      void open(c, profile, deck, 'cup', false, null, { matchId: info.matchId, cupId: String(info.cupId || ''), side: info.side, selfId: String(info.selfId || ''), readyAt: Number.isFinite(info.readyAt) ? info.readyAt : 0 });
       return true;
     },
     join: (code, profile, deck, via = '') => { const c = rhythmMultiNormalizeCode(code); if (!c) return false; void open(c, profile, deck, 'private', false, via); return true; },
@@ -1147,7 +1163,7 @@ const CARD_PVP = (() => {
       emit();
       return true;
     },
-    markRewarded: (got) => { if (s && s.result) set({ result: { ...s.result, rewarded: true, got } }); },
+    markRewarded: (got) => { if (!s || !s.result) return; set({ result: { ...s.result, rewarded: true, got, rewardAt: s.result.rewardAt || Date.now() } }); tryAgain(); },
     // 強さの点数へ届ける(確かめが済んだ試合だけ・1試合1回)。2人の届けが合ったときだけ、データベースの関数が点数を動かす
     report: async ({ frame = null } = {}) => {
       if (!frame && s && s.me && s.me.fr) frame = s.me.fr;
@@ -1239,6 +1255,10 @@ const cardPvpPhrases = (text) => String(text).split(/(?<=、)/).map((x, i) => <s
 // onReward(result) … 確かめが済んだら1回だけ呼ぶ(84 が保存して { point, loops, quick, saved } を返す)。確かめで無効になった試合は呼ばない
 // assistant … 結果の画面に立ち絵を出す自分の助手(84 の topAssistant)/ point … いまのビートP
 // onAssistant … いまは使わない(だれとでもは待ち続ける。呼ぶ側との形を変えないために受けておく)/ rankSend … 強さの点数へ届けてよいか(公開後のふつうの入口だけ。84→60-app の rank.send)
+// 結果の確かめと、ごほうびの保存がまだ終わっていないか(このあいだに部屋を出たり次の試合へ移ると、ごほうびが入らない。2026-12-22 総点検170番)。
+//   確かめは15秒で切り上がる。保存が CARD_PVP_REWARD_WAIT_MS を超えて終わらないときは、待つのをやめる(出られなくならないように)
+const CARD_PVP_REWARD_WAIT_MS = 10000;
+const cardPvpSettling = (r) => !!r && (!r.rewarded || (!!(r.got && r.got.pending) && Date.now() - (r.rewardAt || 0) < CARD_PVP_REWARD_WAIT_MS));
 // 無効試合の窓(2026-11-08 ソランド)。対戦の画面(84)と、結果を出したあとの部屋の画面の両方で同じものを出す。onExit … 「試合を終える」(入口へ・罰なし)
 const CardPvpVoidDialog = ({ onExit }) => (
   <div data-card-pvp-void role="dialog" aria-modal="true" aria-labelledby="mh-card-pvp-void-title" className="fixed inset-0 flex items-center justify-center overflow-y-auto p-4"
@@ -1251,6 +1271,23 @@ const CardPvpVoidDialog = ({ onExit }) => (
     </div>
   </div>
 );
+// 個人杯のリアルタイム杯の試合で、相手を待つ画面(2026-12-22 総点検171番)。合言葉と招待は出さない(サーバが作った部屋なので、人に伝える物ではない)。
+//   戦えるようになって CARD_PVP_CUP_WAIT_MS たっても来なければ、相手の登録デッキとの試合へ進むボタンを出す(onFallback … 84 の playCupLive をもう1度通す。相手が来ていれば、この部屋へ戻る)
+const CARD_PVP_CUP_WAIT_MS = 2 * 60000;
+const CardPvpCupWait = ({ room, onFallback }) => {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => { const t = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(t); }, []);
+  const readyAt = (room.cup && room.cup.readyAt) || 0;
+  const left = readyAt > 0 ? Math.max(0, Math.ceil((readyAt + CARD_PVP_CUP_WAIT_MS - now) / 1000)) : null;
+  const late = left === 0 && !room.foe && !!onFallback;
+  return (
+    <div data-card-pvp-cup-wait={late ? 'late' : 'waiting'} className={`${SCREEN_PANEL_CLASS} text-center`}>
+      <p className="text-[16px] font-black text-white" style={JA_LABEL_STYLE}>{room.phase === 'connecting' ? 'つないでいます…' : room.foe ? `${room.foe.name}さんが来ました。始めます…` : '杯の相手を待っています'}</p>
+      {!room.foe && <p className="mt-2 text-[13px] font-bold text-slate-200" style={JA_WRAP_STYLE}>{jaWrap(late ? '相手が来ませんでした。相手の登録デッキと戦えます' : left ? `あと${left >= 60 ? `${Math.floor(left / 60)}分${left % 60 ? `${left % 60}秒` : ''}` : `${left}秒`}で来なければ、相手の登録デッキと戦えます` : '相手が来たら、すぐに始まります')}</p>}
+      {late && <div className="mt-3"><PlateButton wide data-card-pvp-cup-fallback onClick={() => { Audio_.fgSe.tap(); onFallback(); }}>相手の登録デッキと戦う</PlateButton></div>}
+    </div>
+  );
+};
 // 使うデッキのカード3枚(2026-12-06 束5: 入口・部屋の下が大きく空いていたので、カードの絵を主役にして埋める。見た目だけ)
 const CardPvpDeckStrip = ({ deck, label, rating = null, className = '' }) => {
   if (!deck) return null;
@@ -1267,7 +1304,7 @@ const CardPvpDeckStrip = ({ deck, label, rating = null, className = '' }) => {
     </div>
   );
 };
-const CardPvpLobby = ({ meIcon = null, meFrame = null, deck, deckIssues = [], onStart, onBack, onStepAway = null, onPickDeck = null, onReward, assistant = null, point = null, onAssistant = null, rankSend = false, onOpenReplay = null, replayHas = null }) => {
+const CardPvpLobby = ({ onCupFallback = null, meIcon = null, meFrame = null, deck, deckIssues = [], onStart, onBack, onStepAway = null, onPickDeck = null, onReward, assistant = null, point = null, onAssistant = null, rankSend = false, onOpenReplay = null, replayHas = null }) => {
   const [room, setRoom] = useState(() => CARD_PVP.get());
   const [code, setCode] = useState('');
   const [profile, setProfile] = useState({ name: 'ブリーダー', icon: '🙂' });
@@ -1423,6 +1460,19 @@ const CardPvpLobby = ({ meIcon = null, meFrame = null, deck, deckIssues = [], on
   // 個人杯の試合(④)だったかは、部屋を出る前に見て渡す(84 が杯の画面へ戻す)
   const back = () => { const wasCup = !!CARD_PVP.get().cup; CARD_PVP.leave(); CARD_WATCH.leave(); onBack(wasCup); };
   const r = room.result;
+  // 結果の画面から出るとき、ごほうびがまだなら、渡し終えてから出る(2026-12-22 総点検170番)。'back' … 入口へもどる / 'leave' … 部屋を出る
+  const [leaveWait, setLeaveWait] = useState(null);
+  const settling = room.phase === 'over' && cardPvpSettling(r);
+  const leaveNow = (how) => { if (how === 'back' || room.cup) back(); else CARD_PVP.leave(); };
+  const leaveResult = (how) => { if (settling) setLeaveWait(how); else leaveNow(how); };
+  useEffect(() => {
+    if (!leaveWait) return undefined;
+    if (room.phase !== 'over') { setLeaveWait(null); return undefined; }
+    const go = () => { if (cardPvpSettling(CARD_PVP.get().result)) return; setLeaveWait(null); leaveNow(leaveWait); };
+    go();
+    const t = setInterval(go, 500);
+    return () => clearInterval(t);
+  }, [leaveWait, settling, room.phase]);
   if (watch.phase !== 'idle' && room.phase === 'idle') return <CardPvpWatchScreen/>;
   // ---- 結果(助手と対戦の結果の画面と同じ形: 立ち絵・もらったビートP・クイック周回・いまのビートP) ----
   // ★立ち絵の横は、助手の台詞ではなく結果の文(マルチ対戦の結果の台詞は、まだ作っていない。台詞は社長が先に読む決まり)
@@ -1447,7 +1497,7 @@ const CardPvpLobby = ({ meIcon = null, meFrame = null, deck, deckIssues = [], on
       : r.verify === 'skip' ? '相手の山札は届きませんでした(相手が抜けたため)' : 'おたがいの山札を見せ合って、確かめています…';
     return (
       <div data-mh-screen data-card-pvp="over" data-card-pvp-result={r.outcome} className={SCREEN_SHELL_CLASS}>
-        <ScreenHead title={win ? '勝ち！' : r.reward === 'surrender' ? '投了' : '負け…'} accent={win ? 'text-amber-200' : 'text-slate-300'} onBack={back}/>
+        <ScreenHead title={win ? '勝ち！' : r.reward === 'surrender' ? '投了' : '負け…'} accent={win ? 'text-amber-200' : 'text-slate-300'} onBack={() => leaveResult('back')}/>
         <div className={`${SCREEN_LIST_CLASS} space-y-2 pb-4`}>
           {/* カードランクの経験値の棒は、結果を開いてすぐ目に入るよう、いちばん上に置く(2026-10-30 社長「終わったあとに経験値ゲージのバーの動きが見れない」)。
               ごほうびが届いてから出る(got)。見えたところで棒が動き出す */}
@@ -1499,7 +1549,7 @@ const CardPvpLobby = ({ meIcon = null, meFrame = null, deck, deckIssues = [], on
         {/* 上の段に「もう1戦」、下の段に「この対戦を見る」「部屋を出る」を並べる(320px でも3つが詰まらないように) */}
         <div className={`${SCREEN_FOOTER_CLASS} flex flex-col gap-2`}>
           {!noAgain && (
-            <button type="button" data-card-pvp-again={room.again ? 'waiting' : room.foeAgain ? 'foe' : 'ready'} disabled={!!room.again} className={`${btn} mh-button-primary`}
+            <button type="button" data-card-pvp-again={room.again ? 'waiting' : room.foeAgain ? 'foe' : 'ready'} disabled={!!room.again || !!leaveWait} className={`${btn} mh-button-primary`}
               onClick={() => { Audio_.fgSe.tap(); void CARD_PVP.again(); }}>
               {room.again ? '相手を待っています…' : room.foeAgain ? 'もう1戦(相手が待っています)' : 'もう1戦'}
             </button>
@@ -1508,7 +1558,7 @@ const CardPvpLobby = ({ meIcon = null, meFrame = null, deck, deckIssues = [], on
           {room.foeGone && <p data-card-pvp-foe-gone className="text-center text-[12px] font-bold text-slate-400" style={JA_LABEL_STYLE}>{jaWrap('相手は部屋を出ました')}</p>}
           <div className="flex gap-2">
           {r.replay && onOpenReplay && <button type="button" data-card-pvp-replay className={`${rowBtn} mh-button-secondary`} onClick={() => { Audio_.fgSe.tap(); onOpenReplay(r.replay); }}>この対戦を見る</button>}
-          <button type="button" data-card-pvp-leave className={`${rowBtn} ${noAgain ? 'mh-button-primary' : 'border border-white/15 bg-slate-900 text-slate-100'}`} onClick={() => { Audio_.fgSe.tap(); if (room.cup) { back(); return; } CARD_PVP.leave(); }}>部屋を出る</button>
+          <button type="button" data-card-pvp-leave={leaveWait ? 'waiting' : 'ready'} disabled={!!leaveWait} className={`${rowBtn} ${noAgain ? 'mh-button-primary' : 'border border-white/15 bg-slate-900 text-slate-100'}`} onClick={() => { Audio_.fgSe.tap(); leaveResult('leave'); }}>{leaveWait ? '確かめたら出ます…' : '部屋を出る'}</button>
           </div>
         </div>
       </div>
@@ -1620,7 +1670,8 @@ const CardPvpLobby = ({ meIcon = null, meFrame = null, deck, deckIssues = [], on
             {/* だれかが来るか、自分でやめるまで待ち続ける(残り秒数・「だれも来ませんでした」は出さない。2026-10-27 社長) */}
           </div>
         )}
-        {(room.phase === 'connecting' || room.phase === 'waiting') && room.mode !== 'free' && (
+        {(room.phase === 'connecting' || room.phase === 'waiting') && room.cup && <><CardPvpCupWait room={room} onFallback={onCupFallback}/>{room.deck && <CardPvpDeckStrip deck={room.deck} label="使うデッキ"/>}</>}
+        {(room.phase === 'connecting' || room.phase === 'waiting') && room.mode !== 'free' && !room.cup && (
           <>
           <div className={`${SCREEN_PANEL_CLASS} text-center`}>
             <p className="text-[11px] font-bold text-slate-400">合言葉</p>
