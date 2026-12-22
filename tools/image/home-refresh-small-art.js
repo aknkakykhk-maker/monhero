@@ -9,8 +9,8 @@ const IMG = path.join(__dirname, '..', '..', 'monster-hero', 'images');
 const OUT = 'home-refresh/home';
 // [写しの名前, 元の絵(@ は配信しない置き場 tools/art-sources/), 写しの高さ]
 const LIST = [
-  ['kyuko', 'home-refresh/characters/kyuko-beat.webp', 260], ['illumine', 'monsters/illumine.png', 250],
-  ['kiki', 'home-refresh/characters/kiki-battle.webp', 250], ['foe', '@home-refresh/battle-foe.webp', 210],
+  ['kyuko', '@home-refresh/kyuko-beat.webp', 260], ['illumine', 'monsters/illumine.png', 250],
+  ['kiki', '@home-refresh/kiki-battle.webp', 250], ['foe', '@home-refresh/battle-foe.webp', 210],
   ['mua', 'assistant/fullbody-view/mua.webp', 340], ['iblis', 'monsters/iblis.png', 220],
   ['sorashido-case', '@home-refresh/sorashido-case.webp', 150], ['card-back', 'card-battle/l/back.jpg', 150],
   ['beat-scene', '@home-refresh/beat-scene.webp', 290], ['battle-scene', '@home-refresh/battle-scene.webp', 290], ['success-scene', '@home-refresh/success-scene.webp', 290],

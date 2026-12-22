@@ -10,8 +10,9 @@ const HOME_REFRESH_BATTLE_CSS = `
 .mhbr-battle-guide-art{display:block;position:relative;width:100%;height:clamp(124px,27dvh,258px);overflow:hidden;border-radius:12px;
  background:#643b37;border:1px solid #97715b;box-shadow:0 3px 0 #382621}
 .mhbr-battle-guide-scene{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;object-position:center}
-.mhbr-battle-guide-kiki{position:absolute;inset:auto auto 3% 12%;width:55%;height:94%;object-fit:contain;object-position:center bottom;
+.mhbr-battle-guide-stand{position:absolute;inset:auto auto 3% 12%;width:55%;height:94%;object-fit:contain;object-position:center bottom;
  filter:drop-shadow(0 3px 2px #28191980)}
+.mhbr-battle-guide-foe{position:absolute;right:7%;bottom:4%;width:34%;height:62%;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 3px 2px #28191980)}
 .mhbr-battle-guide-name{position:absolute;left:7px;top:7px;border-radius:5px;border:1px solid #b38d71;
  background:#352226;color:#fff2d7;font-size:11px;line-height:1.15;font-weight:800;padding:3px 5px}
 .mhbr-battle-voice{display:flex;flex-wrap:wrap;min-width:0;gap:4px;align-items:flex-end}
@@ -22,7 +23,7 @@ const HOME_REFRESH_BATTLE_CSS = `
 [data-home-refresh-battle-entry] [data-battle-system-title]{white-space:normal;overflow-wrap:anywhere;text-overflow:clip}
 [data-home-refresh-battle-entry] .mhbs-sys-tile{min-height:52px}
 [data-home-refresh-battle-entry] .mhbs-sys-tile.is-main{min-height:62px}
-[data-home-refresh-battle-entry] .mhbs-sys-info{min-height:44px}
+[data-home-refresh-battle-entry] .mhbs-sys-info{min-height:44px;top:calc(50% - 24px)!important}
 @media(orientation:portrait) and (max-height:700px){.mhbr-battle-guide-art{height:clamp(112px,22dvh,154px)}} /* 小さい縦でも3つのモードとランキングが1画面に入る */
 @media(orientation:landscape){
  [data-home-refresh-battle-entry]>.mhbr-battle-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);align-items:start;gap:5px}
@@ -32,14 +33,23 @@ const HOME_REFRESH_BATTLE_CSS = `
 [data-mh-view-rotation="true"] [data-home-refresh-battle-entry]>.mhbr-battle-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);align-items:start;gap:5px}
 [data-mh-view-rotation="true"] [data-home-refresh-battle-entry] .mhbr-battle-guide-art{height:clamp(86px,calc(var(--mh-vh,390px) * .36),175px)}
 `;
+// 入口の舞台に立つのは、いま選んでいる助手(着ている服のまま)。全身画なら、どの助手・どの服でも顔が切れない(2026-12-22 社長)。
+//   表情は一言に合わせた物(assistant.image の名前から読む)。全身画の無い服だけ、今までの立ち絵を出す
+const homeRefreshEntryStandSrc = (assistant) => {
+  if (!assistant) return '';
+  const who = typeof assistantById === 'function' ? assistantById(assistant.id) : null;
+  const mood = (/_([a-z]+)\.(?:png|webp)(?:$|[?#])/i.exec(String(assistant.image || '')) || [])[1] || 'happy';
+  return (who && who.id === assistant.id && typeof assistantFullBodyImage === 'function' && assistantFullBodyImage(who, mood)) || assistant.image || '';
+};
 function HomeRefreshBattleEntranceArt({ assistant, showArt, showComment, onToggle }) {
   return <div className="mhbr-battle-guide" data-battle-system-art-floor>
     <style>{HOME_REFRESH_BATTLE_CSS}</style>
     <div className="mhbr-battle-guide-art" aria-hidden="true">
       <img className="mhbr-battle-guide-scene" src="images/home-refresh/scenes/battle.webp" alt="" draggable={false}/>
       {assistant && showArt && <>
-        <img className="mhbr-battle-guide-kiki" data-home-refresh-kiki data-rhythm-mode-assistant-art src="images/home-refresh/characters/kiki-battle.webp" alt="" draggable={false}/>
-        <span className="mhbr-battle-guide-name">きき</span>
+        <img className="mhbr-battle-guide-foe" src="images/home-refresh/home/foe.webp" alt="" draggable={false}/>
+        <img className="mhbr-battle-guide-stand" data-home-refresh-stand data-rhythm-mode-assistant-art src={homeRefreshEntryStandSrc(assistant)} alt="" draggable={false}/>
+        <span className="mhbr-battle-guide-name">{assistant.name}</span>
       </>}
     </div>
     {assistant && <div className="mhbr-battle-voice">

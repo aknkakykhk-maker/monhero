@@ -4784,13 +4784,18 @@ const RHYTHM_MODE_SELECT_V2_CSS=`/* モンヒロビートのモード選びの�
 [data-rhythm-mode-select].mhbr-refit [data-mode-v2-group="solo-side"] .mhms-card:not([data-rhythm-mode-hub]){
   background:#343041!important;box-shadow:inset 0 0 0 1px #6a5a69,inset 0 -3px #241f30!important
 }
-@media(max-width:355px){.mhbr-refit .mhbr-name{left:auto;right:6px}} /* 小さい縦では名札がきゅうこの髪にかかる */
+@media(max-width:355px){.mhbr-refit .mhbr-name{left:auto;right:6px}} /* 小さい縦では名札が助手の髪にかかる */
 @media(orientation:landscape){
- .mhbr-refit .mhbr-stage{height:clamp(76px,32dvh,145px)}
- .mhbr-refit .mhbr-entry-line{min-height:50px}
+ /* 助手の一言と立ち絵・コメントの切り替えまで、下の共通メニューの上に収める */
+ .mhbr-refit .mhbr-stage{height:clamp(76px,26dvh,145px)}
+ .mhbr-refit .mhbr-entry-line{min-height:44px;padding-block:3px}
+ [data-rhythm-mode-select].mhbr-refit .mhbr-entry-line>[data-mode-v2-hero-copy] b{font-size:20px}
+ [data-rhythm-mode-select].mhbr-refit .mhbr-entry-line>[data-mode-v2-hero-copy] small{margin-top:1px}
 }
-[data-mh-view-rotation="true"] .mhbr-refit .mhbr-stage{height:clamp(76px,calc(var(--mh-vh,390px) * .31),143px)}
-[data-mh-view-rotation="true"] .mhbr-refit .mhbr-entry-line{min-height:50px}
+[data-mh-view-rotation="true"] .mhbr-refit .mhbr-stage{height:clamp(76px,calc(var(--mh-vh,390px) * .26),143px)}
+[data-mh-view-rotation="true"] .mhbr-refit .mhbr-entry-line{min-height:44px;padding-block:3px}
+[data-mh-view-rotation="true"] [data-rhythm-mode-select].mhbr-refit .mhbr-entry-line>[data-mode-v2-hero-copy] b{font-size:20px}
+[data-mh-view-rotation="true"] [data-rhythm-mode-select].mhbr-refit .mhbr-entry-line>[data-mode-v2-hero-copy] small{margin-top:1px}
 `;
 function RhythmMultiScreen(props) {
   return (<><RhythmMultiScreenBody {...props} /><RhythmWatchScreen songs={props.songs} resolveIconUrl={props.resolveIconUrl} /></>);
@@ -5625,7 +5630,7 @@ function RhythmMultiScreenBody({ profile, songs, difficultiesOf, difficultyList,
   // 横画面では左にソロライブ（助手とひとこと）、右にほかの遊び方を並べる
   if (!view && !searching && modeSelect) {
     const ms = modeSelect;
-    // この舞台の案内役は選択中の助手と別。立ち絵表示の設定・コメント・部屋の枠には触れない。
+    // この舞台に立つのは選択中の助手(41-home-refresh-battle.jsx の homeRefreshEntryStandSrc)。立ち絵表示の設定・コメント・部屋の枠には触れない。
     const entryArt = !!(ms.showArt && ms.assistant);
     const entryNav = !ms.backgroundRun && !ms.exiting && !ms.overlayOpen && !beatRankOpen &&
       !freeOpen && !privateOpen && !recordOpen && !beatListOpen && !beatPick && !beatPickFriend &&
@@ -5695,9 +5700,9 @@ function RhythmMultiScreenBody({ profile, songs, difficultiesOf, difficultyList,
                   <span className="mhbr-stage" aria-hidden="true">
                     <img className="mhbr-scene" src="images/home-refresh/scenes/beat.webp" alt="" draggable={false}/>
                     {entryArt && <>
-                      <img data-mode-v2-hero-stand data-rhythm-mode-assistant-art src="images/home-refresh/characters/kyuko-beat.webp" alt="" draggable={false}/>
+                      <img data-mode-v2-hero-stand data-rhythm-mode-assistant-art src={homeRefreshEntryStandSrc(ms.assistant)} alt="" draggable={false}/>
                       <img data-beat-entry-illumine className="mhbr-guest" src={ILLUMINE_IMG} alt="" draggable={false}/>
-                      <span className="mhbr-name">きゅうこ</span>
+                      <span className="mhbr-name">{ms.assistant.name}</span>
                     </>}
                   </span>
                   <span className="mhbr-entry-line">
