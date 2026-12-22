@@ -49,7 +49,7 @@
     Jack: [[0, 'se-boss-jack', 1]], // ジャック「めいどのトリート」
     Pumpkin: [[0, 'se-boss-pump', 1]], // ぱんぷきん「めいどのトリート」
     Santa: [[0, 'se-boss-santa', 1]], // 覚醒サンタ「瞬黒撃」
-    Moo: [[0, 'se-boss-moo', 1]], // ムー「ルインクロス」(黒いブレスの音。社長の返事はこれから)
+    Moo: [[0, 'se-boss-moo', 1]], // ムー「ルインクロス」(黒いブレスの音)
   };
   // ボスの山場(映像の時刻 ms)。戦いの速さが ×2 以上の時は、1本の音(se-boss-◯)のかわりに、山場の一撃だけの短い音(se-boss-◯-s)を「山場 ÷ 映像の速さ」で鳴らす
   const PEAK = { Kawazumo: 1010, Metalner: 950, Inari: 1010, Koinobori: 1030, Delpiero: 1010, Dokudoku: 1010, Lamia: 950, Nyarlathotep: 1010, Splatter: 910, Jack: 950, Pumpkin: 1030, Santa: 1050, Moo: 950 };
