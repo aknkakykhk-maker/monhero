@@ -28,6 +28,10 @@ const run = async (port, name, times) => {
   const s = await openSession({ playwright: { chromium }, pageUrl: `http://localhost:${port}/monster-hero/index.html`, port, out, rand: () => .3, persona: 'rite-press', report }), { page } = s, errors = []; page.on('pageerror', (e) => errors.push(e.message));
   try {
     await prepareVeteran(s);
+    await page.addInitScript(() => { const raf = window.requestAnimationFrame.bind(window); window.__raf = 0; window.requestAnimationFrame = (f) => raf((t) => { if (f.name !== 'soulAuraTick') window.__raf += 1; f(t); }); // 戻った一覧に並ぶ魂格オーラは、画面にある間ずっと動く物なので数えない
+      const made = window.__cv = [], create = document.createElement.bind(document); document.createElement = (n, o) => { const e = create(n, o); if (String(n).toLowerCase() === 'canvas') made.push(new WeakRef(e)); return e; }; });
+    // 閉じた後に、演出の描く時計(1秒に何回)と、演出の中にあった canvas の画素(MB)が残っていないか
+    const idle = async () => { const a = await page.evaluate(() => [window.__raf, performance.now()]); await page.waitForTimeout(1500); return page.evaluate(([n, t]) => ({ raf: (window.__raf - n) / (performance.now() - t) * 1000, px: window.__cv.reduce((m, r) => { const c = r.deref(); return m + (c && !c.isConnected && c.closest('.mh-rite') ? c.width * c.height * 4 : 0); }, 0) / 1e6 }), a); };
     await page.addInitScript(() => { try { localStorage.setItem('mh_home_refresh_preview_proto', '1'); if (localStorage.getItem('mh_rite_press')) return; localStorage.setItem('mh_rite_press', '1');
       const m = (id, baseId, name, extra) => ({ id, baseId, name, createdAt: 1, ...extra }), top = { bondXp: 1e13, rebirthCount: 35 };
       localStorage.setItem('mh_masu_mons', JSON.stringify([m('p1', 'Golem', 'ゴーレム', { bondXp: 9e6 }), m('p2', 'Ham', 'ハム', { bondXp: 9000 }), m('p3', 'Mocchi', 'モッチー', { bondXp: 9e8 }), m('p4', 'Tiger', 'テンセイ', { ...top, rebirthCount: 30, levelCap: 180 }), m('p5', 'Pixie', 'チョウエツ', { ...top, levelCap: 400 }), m('p6', 'Suezo', 'シンカ', { ...top, levelCap: 500, transcended: true, soulRankStage: 0 }), m('p7', 'Zan', 'ノビシロ', { ...top, levelCap: 500, transcended: true, transcendPoints: 200 }), m('p8', 'Oboro', 'トクセイ', { ...top, levelCap: 600, transcended: true, soulRankStage: 1, soulPointMaxReachedLevel: 600 })]));
@@ -43,7 +47,7 @@ const run = async (port, name, times) => {
     // 白い影が、元の絵と同じ大きさ・位置に重なるか(絵ごとの調整を写し忘れると、小さくずれる)
     const white = !k.rite ? null : await page.evaluate(() => { const c = document.querySelector('.mh-rite canvas[data-white]'), a = c && c.parentElement.previousElementSibling.querySelector('img,canvas'); if (!c || !a) return 999; const p = c.getBoundingClientRect(), q = a.getBoundingClientRect(); return Math.max(Math.abs(p.left - q.left), Math.abs(p.top - q.top), Math.abs(p.width - q.width), Math.abs(p.height - q.height)); });
     if (k.rite) { await page.waitForTimeout(300); await page.click('.mh-rite', { position: { x: 60, y: 60 } }); await page.waitForTimeout(150); await page.click('.mh-rite', { position: { x: 60, y: 60 } }); await page.waitForTimeout(400); closed = await page.evaluate(() => !document.querySelector('.mh-rite')); }
-    await page.waitForTimeout(400); return { before, white, mid, after: await read(), closed, errors };
+    await page.waitForTimeout(400); return { before, white, mid, after: await read(), closed, errors, still: k.rite ? await idle() : null };
   } finally { await s.close().catch(() => {}); fs.rmSync(out, { recursive: true, force: true }); }
 };
 (async () => {
@@ -51,6 +55,6 @@ const run = async (port, name, times) => {
   const worker = async () => { while (jobs.length) { const [n, t] = jobs.shift(); got[`${n}${t}`] = await run(port, n, t).catch((e) => ({ fail: e.message.split('\n')[0] })); } };
   await Promise.all([1, 2, 3, 4].map(worker)); server.close();
   for (const n of names) { const a = got[`${n}1`], b = got[`${n}3`]; if (a.fail || b.fail) { ck(`${n}: 最後まで進めた`, false, a.fail || b.fail); continue; }
-    ck(`${n}: 1回押すと、ちゃんと進む`, a.before !== a.after); ck(`${n}: 3回続けて押しても、残る物は1回と同じ`, a.after === b.after); ck(`${n}: 演出の前に保存が済んでいる`, a.mid === a.after && b.mid === b.after); if (KINDS[n].rite) { ck(`${n}: 2回押すと閉じる`, a.closed && b.closed); ck(`${n}: 白い影が元の絵と重なる`, a.white < 2, `ずれ ${a.white}px`); } ck(`${n}: JSエラーが無い`, !a.errors.length && !b.errors.length, a.errors[0] || b.errors[0]); }
+    ck(`${n}: 1回押すと、ちゃんと進む`, a.before !== a.after); ck(`${n}: 3回続けて押しても、残る物は1回と同じ`, a.after === b.after); ck(`${n}: 演出の前に保存が済んでいる`, a.mid === a.after && b.mid === b.after); if (KINDS[n].rite) { ck(`${n}: 閉じた後に、描く時計と canvas が残らない`, [a, b].every((x) => x.still.raf < 3 && x.still.px < .1), JSON.stringify([a.still, b.still])); ck(`${n}: 2回押すと閉じる`, a.closed && b.closed); ck(`${n}: 白い影が元の絵と重なる`, a.white < 2, `ずれ ${a.white}px`); } ck(`${n}: JSエラーが無い`, !a.errors.length && !b.errors.length, a.errors[0] || b.errors[0]); }
   process.exit(ng ? 1 : 0);
 })();
