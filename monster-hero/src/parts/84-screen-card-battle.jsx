@@ -1469,6 +1469,9 @@ const CardBattleBoard = ({ db, game, onFinish, onProgress = null, quickRun = nul
       const cards = cardsOfAct(st, CARD_ME, act);
       if (cards.length && cardApplyAction(db, st, act)) { showBigCard(cards, 'あなた', bigMs, 'me', () => step(act, null, true)); return true; }
     }
+    // マルチ: もう進んだ場から、同じ手をもう1度打たない(2026-12-22)。端末が止まって戻ると、たまっていた時計が画面の描き直しより先に続けて動き、
+    //   「守らない」を2回送って相手にはねられ、2台とも無効試合になっていた
+    if (!forced && pvpLive && !cardPvpSameSpot(st, stRef.current)) return false;
     const next = forced || cardApplyAction(db, st, act);
     if (!next) return false;
     if (onActLog && !forced && !replay) onActLog(cardDeciderOf(st), act);
