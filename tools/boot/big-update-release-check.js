@@ -20,8 +20,9 @@ const ITEMS = [
   { name: 'ボタンの音(枝 claude/ui-se-release)', mark: 'ボタンや育成の音が、新しくなりました' },
 ];
 
-// 注釈の中の「名前 = true」を拾わないように、// から後ろと /* */ を外して読む
-const strip = (text) => text.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:'"`\\])\/\/.*$/gm, '$1');
+// 注釈の中の「名前 = true」を拾わないように、1行ずつ見て、注釈の行を飛ばし、// から後ろを外して読む
+//   (/* */ をまとめて消すと、文字列の中の「/*」から先を全部消してしまうことがある)
+const strip = (text) => text.split('\n').filter((l) => !/^\s*(?:\/\/|\/?\*|\{\/\*)/.test(l)).map((l) => l.replace(/(^|[^:'"`\\])\/\/.*$/, '$1')).join('\n');
 function readAll(root = ROOT) {
   return DIRS.flatMap((d) => fs.readdirSync(path.join(root, d)).filter((f) => /\.jsx?$/.test(f)).map((f) => fs.readFileSync(path.join(root, d, f), 'utf8')));
 }
@@ -47,7 +48,8 @@ if (require.main === module) {
   // 見分け方そのものの確かめ
   const flag = { name: 'x', flag: 'AAA_ON' };
   check('印の真偽を読める(注釈の中の真偽は拾わない)', stateOf(flag, ['// AAA_ON = true にすると出る\nconst AAA_ON = false;']) === 'off'
-    && stateOf(flag, ['const F = { AAA_ON: true };']) === 'on' && stateOf(flag, ['']) === 'none');
+    && stateOf(flag, ['const F = { AAA_ON: true };']) === 'on' && stateOf(flag, ['']) === 'none'
+    && stateOf(flag, ["const a = 'x/*y';\nconst AAA_ON = false;\nconst b = '*/';"]) === 'off');
   check('1つだけ入れると落ちる・全部切と全部入は通る', judge([{ name: 'a', flag: 'a', state: 'on' }, { name: 'b', flag: 'b', state: 'off' }]).length === 1
     && judge([{ name: 'a', state: 'on' }, { name: 'b', state: 'none' }]).length === 1
     && !judge([{ name: 'a', state: 'off' }, { name: 'b', state: 'none' }]).length && !judge([{ name: 'a', state: 'on' }, { name: 'b', state: 'on' }]).length);

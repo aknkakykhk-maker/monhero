@@ -591,12 +591,13 @@ const DiscRebirthFx = ({ mon, discIcon, onClose }) => {
   );
 };
 
-const MarketPurchaseSheet = ({ item, balance, stackable=false, countUnit='個', grantAmount=0, grantUnit='', quantity=1, onQuantity, pending=false, error='', onConfirm, onCancel }) => {
+const MarketPurchaseSheet = ({ item, balance, stackable=false, countUnit='個', grantAmount=0, grantUnit='', maxCount=Infinity, quantity=1, onQuantity, pending=false, error='', onConfirm, onCancel }) => {
   const meta=MARKET_CURRENCY_META[marketCurrencyOf(item)];
   const unitCost=Math.max(0, Math.floor(Number(item.cost)||0));
   const safeBalance=Math.max(0, Math.floor(Number(balance)||0));
   const affordable=unitCost>0?Math.floor(safeBalance/unitCost):0;
-  const maxQuantity=stackable?affordable:Math.min(1, affordable);
+  // maxCount … 持てる数の上限までの残り(渡さなければ上限なし)。上限を超えて選べると、選んだ数と買えた数が食い違う
+  const maxQuantity=stackable?Math.min(affordable, Math.max(0, maxCount)):Math.min(1, affordable);
   const count=stackable?Math.min(Math.max(1, Math.floor(Number(quantity)||1)), Math.max(1, maxQuantity)):1;
   const total=unitCost*count;
   const canConfirm=maxQuantity>0&&!pending;

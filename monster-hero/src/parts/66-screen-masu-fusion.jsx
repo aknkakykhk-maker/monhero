@@ -308,6 +308,7 @@ function MasuFusionScreen({
                 <div className="flex justify-between text-[11px] font-bold text-amber-300"><span>限界突破のダイヤ</span><span>{breakthroughDiamondCost.toLocaleString()}</span></div>
                 {breakthroughPlan.diamondCosts.length>1&&<div className="text-right text-[10px] text-slate-400">{breakthroughPlan.diamondCosts.map(value=>value.toLocaleString()).join(' + ')}</div>}
                 {!breakthroughPlan.canReceiveAll&&<div className="text-[11px] text-red-300 font-black">最大上限Lv.{MAX_MASU_LEVEL_CAP}でも全XPは受け取れません。</div>}
+                {breakthroughPlan.canReceiveAll&&breakthroughPlan.wastedXp>0&&<div data-fusion-break-wasted className="text-[11px] text-amber-300 font-black" style={JA_WRAP_STYLE}>{jaWrap(`限界突破しても ${breakthroughPlan.wastedXp.toLocaleString()} XP は入りません（上限Lvに届くため）`)}</div>}
                 <div className="text-[10px] leading-relaxed text-slate-400">限界突破分の固有技ポイントは「あとで決める」として保持されます。</div>
               </div>}
               <div className={`${SCREEN_PANEL_CLASS} ${TEMPLE_CARD_CLASS} mb-2 space-y-1.5`}>
@@ -342,7 +343,10 @@ function MasuFusionScreen({
                     setFusionInheritSkillKeys(prev=>({ ...prev, [entry.sub.id]:key }));
                     setFusionInheritUniqueIds(prev=>prev.includes(entry.sub.id)?prev:[...prev,entry.sub.id]);
                   };
-                  const unusedPoints = normalizeMasuProgression(entry.sub).uniqueSkillPoints;
+                  const subNormalized = normalizeMasuProgression(entry.sub);
+                  const unusedPoints = subNormalized.uniqueSkillPoints;
+                  const lostTranscend = subNormalized.transcendPoints + transcendSpentPoints(subNormalized); // 未使用 + 超越強化に使った分
+                  const lostCrystals = normalizeSoulBonusPoints(entry.sub.soulBonusPoints);
                   const radio = (on) => <span className={`shrink-0 mt-0.5 w-5 h-5 rounded-full border-2 flex items-center justify-center ${on?'border-amber-400':'border-slate-500'}`}>{on&&<span className="w-2.5 h-2.5 rounded-full bg-amber-400"/>}</span>;
                   return <div key={entry.sub.id} data-fusion-inherit-pick className={`${TEMPLE_CARD_CLASS} rounded-2xl border p-3 space-y-1.5`}>
                     <div className="text-[12px] font-black text-white">{entry.sub.name} から引き継ぐ技を選ぶ</div>
@@ -370,6 +374,8 @@ function MasuFusionScreen({
                       {selected && !entry.inherited && <div className="rounded-lg bg-slate-800/60 px-2 py-1.5 text-[10px] font-bold text-slate-300">選んだ技は同じ系統の固有技が主または先の副から継承されるため、引き継ぎません(費用もかかりません)</div>}
                     </>}
                     {unusedPoints>0 && <div className="rounded-lg bg-rose-950/40 px-2 py-1.5 text-[11px] font-black text-rose-300">副の未使用固有技P {unusedPoints.toLocaleString()} は消えます</div>}
+                    {lostTranscend>0 && <div data-fusion-lost-transcend className="rounded-lg bg-rose-950/40 px-2 py-1.5 text-[11px] font-black text-rose-300" style={JA_WRAP_STYLE}>{jaWrap(`副の超越P ${lostTranscend.toLocaleString()}（超越強化に使った分も）は消えます`)}</div>}
+                    {lostCrystals>0 && <div data-fusion-lost-crystals className="rounded-lg bg-rose-950/40 px-2 py-1.5 text-[11px] font-black text-rose-300" style={JA_WRAP_STYLE}>{jaWrap(`副に使った魂格の結晶 ${lostCrystals.toLocaleString()}個は消えます`)}<span className="block text-[10px] font-bold text-rose-200/90">{jaWrap('先に「魂格再編の書」を使うと、結晶を持ち物へ戻せます')}</span></div>}
                   </div>;
                 })}
               </div>

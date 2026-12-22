@@ -66,6 +66,10 @@ const SHRINK = 'mh_battle_score_shrink_migrated_v1', LEFT = 'mh_restore_score_le
   check('縮め直し: 端末に残ったスコアのキーを控える', !score.store.has(SHRINK) && left().sort().join() === 'mh_extreme_hs_GOD,mh_hs_Hard,mh_rank_Hard', JSON.stringify(left()));
   score.apply({ ...veteran, mh_hs_Normal: '1', mh_hs_Hard: '9000000' });
   check('縮め直し: 開き直す前にもう1度復元しても、戻した物だけが控えから外れる', left().sort().join() === 'mh_extreme_hs_GOD,mh_rank_Hard', JSON.stringify(left()));
+  // 縮め直しが済む前に取ったバックアップを、別の端末へ戻す: バックアップの中の控え(もう縮んでいる)も引き継ぐ
+  const moved = device({ [SHRINK]: 'true', mh_pro_hs_Hard: '700' });
+  moved.apply({ ...veteran, mh_hs_Normal: '123456789', mh_hs_Hard: '5000', [LEFT]: '["mh_hs_Hard"]' });
+  check('縮め直し: 済む前に取ったバックアップの控えも引き継ぐ', JSON.parse(moved.store.get(LEFT)).sort().join() === 'mh_hs_Hard,mh_pro_hs_Hard', moved.store.get(LEFT));
   score.apply({ ...veteran, mh_hs_Normal: '5000', [SHRINK]: 'true' });
   check('縮め直し: 縮め終えたバックアップなら、控えは要らない', score.store.get(SHRINK) === 'true' && !score.store.has(LEFT));
 }
