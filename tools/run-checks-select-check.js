@@ -76,6 +76,26 @@ for (const [f, cs] of users) {
 ck(`ファイルを1つ変えたとき、名指しで読む検査が選ばれる(${users.size}ファイル・${pairs}組)`, !misses.length && pairs > 500,
   misses.length ? `漏れ ${misses.length}件: ${misses.slice(0, 8).join(' / ')}` : `組が少なすぎる(${pairs})。名指しの見つけ方が壊れていないか`);
 
+// ③-2 選んだ後に「60秒を超える検査は夜だけ」で外す所まで通して、変えた部品を読む検査が1本も落ちない(2026-12-22 #10469)。
+//      選ぶ段だけを見ていて、その後で外れるのに気づけなかった
+{
+  const times = JSON.parse(fs.readFileSync(path.join(TOOLS, 'run-checks-times.json'), 'utf8')).times;
+  const left = (files) => { const p = rc.planForChanges(files, areas, false, 60, idx); const out = new Set(rc.nightlyOnly(p.picked, p.kind, times, p.reads)); return new Set(p.picked.filter(c => !out.has(c))); };
+  const lost = []; let heavy = 0;
+  for (const [f, set] of idx.direct) {
+    if (!/^monster-hero\/src\/parts\/[^/]+\.jsx$/.test(f)) continue;
+    const run = left([f]);
+    for (const c of set) { if (times[c] > rc.NIGHTLY_ONLY_SEC) heavy++; if (!run.has(c)) lost.push(`${path.basename(f)} → ${c}`); }
+  }
+  ck(`部品を変えたら、それを読む検査は長くても夜へ送らない(60秒超 ${heavy}組)`, !lost.length && heavy > 20, lost.slice(0, 8).join(' / '));
+  const play = left(['monster-hero/src/parts/30-rhythm-play.jsx']);
+  ck('30-rhythm-play.jsx を変えたら、行を照合する2本が回る', ['mode/rhythm-record-fx-check.js', 'mode/rhythm-touch-bridge-check.js'].every(c => play.has(c)));
+  ck('部品と関係のない変更では、今までどおり長い検査を夜へ送る', !left(['tools/team/lib.js']).has('mode/rhythm-touch-bridge-check.js'));
+  // 小さな道具を通して部品を読む検査も結び付く
+  const through = [...idx.direct].filter(([f]) => /src\/parts\//.test(f)).flatMap(([f, set]) => [...set].filter(c => !fs.readFileSync(path.join(TOOLS, c.split(' ')[0]), 'utf8').includes(path.basename(f))));
+  ck(`道具を通して部品を読む検査も結び付く(${through.length}組)`, through.length > 50);
+}
+
 // ④ 検査そのものを変えたら選ばれる
 const sample = ['card/card-pvp-check.js', 'playbot/sim/hate-sim-check.js', 'run-checks-select-check.js'].filter(c => all.includes(c));
 const selfMiss = sample.filter(c => !rc.planForChanges([`tools/${c}`], areas, false, 40, idx).picked.includes(c));
