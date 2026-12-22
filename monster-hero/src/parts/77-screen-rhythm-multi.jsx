@@ -4439,6 +4439,8 @@ const RHYTHM_MODE_SELECT_V2_CSS=`/* モンヒロビート・モード選びだ�
 }
 /* ソロライブの看板に助手を戻す。絵と操作は同じ板、ソロと助手操作は別々の対象。 */
 [data-rhythm-mode-select] [data-mode-v2-body]{overflow-x:hidden;overflow-y:auto}
+/* 画面を回している間は、指の向きで送れるかが決まるので、横を hidden にすると縦に送れない(下のメニューが押せなくなる) */
+[data-mh-view-rotation="true"] [data-rhythm-mode-select] [data-mode-v2-body]{overflow-x:auto}
 [data-rhythm-mode-select] [data-mode-v2-board]{width:100%}
 [data-rhythm-mode-select] [data-mode-v2-solo-stage]{
   position:relative;display:flex;flex-direction:column;justify-content:flex-end;min-width:0;
