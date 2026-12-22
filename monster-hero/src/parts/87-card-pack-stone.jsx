@@ -538,7 +538,7 @@ html[data-mh-refresh] .mh-screen-shell.cps.cps>.mh-screen-head.mh-screen-head{ba
 :is(.cps-column,.cps-burst,.cps-leak,.cps-tip,.cps-fan img,.cps-bag-body,.cps-strip-fly,.cps-scraps>span,.cps-wash,.cps-floor,.cps-bits>span,.cps-rain>span){will-change:transform,opacity}
 /* 柱・束・広がる光は、さわった時に用意だけして、切れるまで見せない(切れた瞬間に絵を用意するとコマが抜ける) */
 .cps-bag[data-cut="0"] :is(.cps-column,.cps-fan,.cps-fan img),.cps-bag[data-cut="0"]>.cps-burst{animation:none!important;opacity:.004}
-/* 切れた瞬間に全部を重ねない: 柱 → 広がる光 の順に、少しずつずらす(同時だと、切った直後がいちばん重かった) */
+/* 切れた瞬間に全部を重ねない: 柱 → 広がる光 の順に、少しずつずらす(同時だと、切った直後が最も重かった) */
 .cps-burst.cps-burst{animation-delay:.16s}
 .cps-burst[data-tone="alt"]{background:radial-gradient(closest-side,#fff,#ffb3e6cc 26%,#8fcbff99 52%,#cf96ff4d 74%,#cf96ff00)}
 .cps-bag[data-cut="1"] .cps-leak{transition:opacity .3s .1s;opacity:0!important}
