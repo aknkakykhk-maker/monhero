@@ -2733,6 +2733,16 @@ const BEAT_QUEST_POLISH_CSS = `
 /* かなは太い字が無い端末があるので、同じ色の細いふちを重ねて太らせる(外側の濃いふちは影で作る) */
 .mhqs.bqp.bqx .critlbl.jp{font-style:normal}.mhqs.bqp.bqx .critlbl.jp b{font-size:min(13cqw,52px)!important;letter-spacing:-.02em;-webkit-text-stroke:2.5px #fff2a8;text-shadow:3px 0 0 #5a1206,-3px 0 0 #5a1206,0 3px 0 #5a1206,0 -3px 0 #5a1206,2.5px 2.5px 0 #5a1206,-2.5px 2.5px 0 #5a1206,2.5px -2.5px 0 #5a1206,-2.5px -2.5px 0 #5a1206,0 6px 0 #2a0803,0 8px 9px #000a}
 .mhqs.bqp.bqx .ko-stamp{animation:none!important;top:27%;font-size:min(27cqw,34cqh,128px);-webkit-text-stroke:9px #7c1d0c;text-shadow:0 5px 0 #3a0a04,0 8px 14px #000b}
+/* ボスの登場の強め。技の演出が使える時だけ(data-bq-fx) */
+/* 影が落ちてきて着地 → 後ろから光の筋・足もとに輪・画面が揺れる。白い全画面の点滅は使わない */
+[data-bq-fx] .bqp-boss::before{content:"";position:absolute;left:50%;top:39%;width:190vmax;height:190vmax;margin:-95vmax 0 0 -95vmax;background:repeating-conic-gradient(from 4deg,#ffcf6a38 0 7deg,transparent 7deg 20deg);-webkit-mask-image:radial-gradient(closest-side,#000 8%,#0008 34%,transparent 62%);mask-image:radial-gradient(closest-side,#000 8%,#0008 34%,transparent 62%);opacity:0;animation:bqpBossRay 1.35s linear both}
+[data-bq-fx] .bqp-boss::after{content:"";position:absolute;left:50%;top:60%;width:130%;aspect-ratio:3.4;border-radius:50%;border:5px solid #ffe2a0;box-shadow:0 0 22px #ffb84a,inset 0 0 18px #ffb84a88;opacity:0;animation:bqpBossRing .6s .3s cubic-bezier(.1,.7,.3,1)}
+[data-bq-fx] .bqp-boss{animation:bqpBossOut 1.35s linear both,bqpBossQuake .34s .3s ease-out}[data-bq-fx] .bqp-boss img{animation-name:bqpBossDrop}
+@keyframes bqpBossDrop{0%{transform:translateY(-70%) scale(1.5);filter:brightness(0)}20%{transform:translateY(2%) scale(1.12,.94);filter:brightness(0)}29%{transform:translateY(-3%) scale(.97,1.05);filter:brightness(1.9)}42%{transform:none;filter:none}100%{transform:scale(1.07);filter:none}}
+@keyframes bqpBossQuake{0%{transform:none}14%{transform:translate(5px,9px)}34%{transform:translate(-5px,-6px)}56%{transform:translate(3px,4px)}78%{transform:translate(-2px,-2px)}100%{transform:none}}
+@keyframes bqpBossRay{0%,20%{opacity:0;transform:rotate(0) scale(.5)}30%{opacity:1;transform:rotate(3deg) scale(1)}84%{opacity:.85}100%{opacity:0;transform:rotate(16deg) scale(1.05)}}
+@keyframes bqpBossRing{0%{opacity:1;transform:translate(-50%,-50%) scale(.1)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.25)}}
+@media(prefers-reduced-motion:reduce){[data-bq-fx] .bqp-boss::before,[data-bq-fx] .bqp-boss::after,[data-bq-fx] .bqp-boss img{animation:none}[data-bq-fx] .bqp-boss{animation:bqpBossOut 1.35s linear both}}
 /* 結果の場面が出る前と、うっすら出てくる間に、後ろの戦利品の札を見せない */
 body:has([data-bq-scene-wait="over"]) :is(.mhbq-coach-ring,.mhbq-coach-bubble){visibility:hidden}
 [data-bq-scene-wait="over"] .bqv-panel,[data-bq-scene-wait="over"] .bqv-panel *{visibility:hidden}
@@ -2759,21 +2769,15 @@ body:has([data-bq-scene-wait="over"]) :is(.mhbq-coach-ring,.mhbq-coach-bubble){v
 .bqp-lootcard small{font-size:10px;font-weight:700;line-height:1.25;color:#5e4836;overflow-wrap:anywhere}
 .bqp-lootcard:active{transform:translateY(2px)}.bqp-lootcard:disabled{filter:grayscale(.7);opacity:.75}
 /* ボスの登場(1秒ほど・押せば消える) */
-.bqp-boss{position:absolute;inset:0;z-index:8;overflow:hidden;background:#0c0812e0;animation:bqpBossOut 1.35s linear both,bqpBossQuake .34s .3s ease-out}
-/* 影が落ちてきて着地 → 後ろから光の筋・足もとに輪・画面が揺れる。白い全画面の点滅は使わない */
-.bqp-boss::before{content:"";position:absolute;left:50%;top:39%;width:190vmax;height:190vmax;margin:-95vmax 0 0 -95vmax;background:repeating-conic-gradient(from 4deg,#ffcf6a38 0 7deg,transparent 7deg 20deg);-webkit-mask-image:radial-gradient(closest-side,#000 8%,#0008 34%,transparent 62%);mask-image:radial-gradient(closest-side,#000 8%,#0008 34%,transparent 62%);opacity:0;animation:bqpBossRay 1.35s linear both}
-.bqp-boss::after{content:"";position:absolute;left:50%;top:60%;width:130%;aspect-ratio:3.4;border-radius:50%;border:5px solid #ffe2a0;box-shadow:0 0 22px #ffb84a,inset 0 0 18px #ffb84a88;opacity:0;animation:bqpBossRing .6s .3s cubic-bezier(.1,.7,.3,1)}
+.bqp-boss{position:absolute;inset:0;z-index:8;overflow:hidden;background:#0c0812e0;animation:bqpBossOut 1.35s linear both}
 .bqp-boss img{position:absolute!important;left:-6%;top:6%;width:112%!important;height:66%!important;max-width:none;object-fit:contain;object-position:center;animation:bqpBossArt 1.35s cubic-bezier(.15,.8,.3,1) both;filter:drop-shadow(-2px -2px 0 #ffe9b0) drop-shadow(0 14px 10px #000)}
 .bqp-boss p{position:absolute;left:0;right:0;top:66%;margin:0;padding:12px 10px 14px;text-align:center;color:#fff3d6;border:0 solid transparent;border-image:url('images/ui/beat-quest-battle/battle-threat.png') 24 fill / 14px / 0 stretch;animation:bqpBossName 1.35s cubic-bezier(.15,.9,.3,1) both}
 .bqp-boss small{display:block;font:900 13px/1.3 var(--bq-serif);color:#ffd58a;letter-spacing:.2em}
 .bqp-boss b{display:block;font:900 min(11cqw,46px)/1.15 var(--bq-serif);white-space:nowrap}
 @keyframes bqpBossOut{0%{opacity:0}8%,82%{opacity:1}100%{opacity:0}}
-@keyframes bqpBossArt{0%{transform:translateY(-70%) scale(1.5);filter:brightness(0)}20%{transform:translateY(2%) scale(1.12,.94);filter:brightness(0)}29%{transform:translateY(-3%) scale(.97,1.05);filter:brightness(1.9)}42%{transform:none;filter:none}100%{transform:scale(1.07);filter:none}}
-@keyframes bqpBossQuake{0%{transform:none}14%{transform:translate(5px,9px)}34%{transform:translate(-5px,-6px)}56%{transform:translate(3px,4px)}78%{transform:translate(-2px,-2px)}100%{transform:none}}
-@keyframes bqpBossRay{0%,20%{opacity:0;transform:rotate(0) scale(.5)}30%{opacity:1;transform:rotate(3deg) scale(1)}84%{opacity:.85}100%{opacity:0;transform:rotate(16deg) scale(1.05)}}
-@keyframes bqpBossRing{0%{opacity:1;transform:translate(-50%,-50%) scale(.1)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.25)}}
+@keyframes bqpBossArt{0%{transform:scale(1.7) translateY(8%);filter:brightness(0)}22%{transform:scale(1.06);filter:brightness(0)}30%{filter:brightness(2.2) drop-shadow(0 0 0 #000)}46%{transform:scale(1);filter:none}100%{transform:scale(1.05)}}
 @keyframes bqpBossName{0%,14%{transform:translateX(-105%)}30%{transform:none}84%{transform:none}100%{transform:translateX(16%)}}
-@media(prefers-reduced-motion:reduce){.bqp-sky,.bqp-near,.bqp-boss img,.bqp-boss p,.bqp-boss::before,.bqp-boss::after{animation:none}.bqp-boss{animation:bqpBossOut 1.35s linear both}}
+@media(prefers-reduced-motion:reduce){.bqp-sky,.bqp-near,.bqp-boss img,.bqp-boss p{animation:none}}
 /* ── 描き込み(どちらの版でも同じ): 足もとの影・日の当たるふち・息づかい・光の差し込み・ゲージの艶 ── */
 .bqp-foe-art,.bqk .bqv-foe .artbox{--bq-rim:drop-shadow(-1px -1px 0 #fff8dcb8) drop-shadow(1px 2px 1px #2a1a1059)}
 .bqp-foe-art img,.bqp-allies .f img,.bqv-camp .bqk .bqv-foe .artbox img.art,.bqv-camp .bqk .bqv-cast-figure img{filter:drop-shadow(-1px -1px 0 #fff8dcb8) drop-shadow(1px 2px 1px #2a1a1066)}
@@ -2963,6 +2967,7 @@ const BeatQuestBattle = ({ st, onBack, onPlay }) => {
   // 技を押した瞬間に演奏の部品が初めて作っていた物(叩く音の作り置き・フリックの炎の絵)を、戦いの画面で手が空いた時に先に作る。
   //   測ると押した瞬間の1つの長い仕事(約0.3秒)のうち約0.13秒がこの2つだった(2026-12-13・ターン制の初めての技)。どちらも全体に残る作り置きで、演奏を始めれば必ず作る物なので増えない
   React.useEffect(() => beatQuestWarmPlay(), []);
+  const fxOn = beatQuestPolishOn() && !!beatQuestFxKit(); // 公開の印が切の人では、いつも偽。技の演出に関わる見た目は、全部これに結ぶ
   // 技の演出の面と絵。戦いの画面で用意し、演奏へ行く時と戦いを出る時に手放す
   React.useEffect(() => { if (beatQuestPolishOn() && beatQuestFxKit()) BEAT_QUEST_FX_STAGE.open(b); }, [b.members.map((m) => m.sp + (m.techs || []).join()).join('|'), b.foe && b.foe.sp + (b.foe.techs || []).join()]);
   React.useEffect(() => () => BEAT_QUEST_FX_STAGE.leave(), []);
@@ -3084,7 +3089,7 @@ const BeatQuestBattle = ({ st, onBack, onPlay }) => {
     </div>
   );
   return (
-    <div data-mh-screen data-beat-quest data-beat-quest-battle data-bq-scene-wait={sceneWant || scene ? (b.over ? 'over' : '1') : undefined} className={`mhbq bqv-camp${entering ? ' bqv-entering' : ''}`}><style>{BEAT_QUEST_CSS + BEAT_QUEST_BATTLE_CSS + BEAT_QUEST_VIEW_CSS + BEAT_QUEST_TOTAL_CSS + BEAT_QUEST_CAMP_CSS + (beatQuestPolishOn() ? BEAT_QUEST_POLISH_CSS : '')}</style>
+    <div data-mh-screen data-beat-quest data-beat-quest-battle data-bq-fx={fxOn ? '' : undefined} data-bq-scene-wait={fxOn && (sceneWant || scene) ? (b.over ? 'over' : '1') : undefined} className={`mhbq bqv-camp${entering ? ' bqv-entering' : ''}`}><style>{BEAT_QUEST_CSS + BEAT_QUEST_BATTLE_CSS + BEAT_QUEST_VIEW_CSS + BEAT_QUEST_TOTAL_CSS + BEAT_QUEST_CAMP_CSS + (beatQuestPolishOn() ? BEAT_QUEST_POLISH_CSS : '')}</style>
       <div className="bqv-battle-lock" ref={boardRef}>
         <div className="bqv-mast"><ScreenHead title="ビートクエスト" onBack={back} backLabel="ビートクエストへ" compact right={typeof beatQuestHeadRight === 'function' ? beatQuestHeadRight() : null} /></div>
         <BeatQuestBattleView b={b} pred={pred} panel={panel} cuePaused={sceneWant || scene || !!(total && sceneLog && sceneLog.k !== 'rest')} />
