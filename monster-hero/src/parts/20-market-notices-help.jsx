@@ -563,7 +563,7 @@ const DiscRebirthFx = ({ mon, discIcon, onClose }) => {
   // 新しい見た目(印は読み込みの時に1回だけ決まるので、途中でここの分かれ道は変わらない)では、神殿の再生と同じ祭壇の演出(43-rite-fx.jsx・ギシキくん)。
   //   その部品がまだ入っていない間は、円盤石が割れる「特別」(44-reward-fx.jsx)を出す
   if (mon && typeof rewardFxOn === 'function' && rewardFxOn()) {
-    const note = '新しいモンスターが仲間になりました。M\u2060/\u2060B\u2060管\u2060理の編成に入れると、バトルで使えます。';
+    const note = '新しいモンスターが仲間になりました。M/B管理の編成に入れると、バトルで使えます。';
     return typeof RefreshDiscRite === 'function'
       ? rewardFxPortal(<div data-disc-rebirth={mon.id}><RefreshDiscRite masu={{ id: mon.id, name: mon.name }} base={mon} born={{ note, label: '閉じる' }} onClose={onClose}/></div>)
       : <RewardFxSpecial data-disc-rebirth={mon.id} small="円盤石から再生" big={mon.name} face={discIcon} label={`${mon.name}が円盤石から生まれました`} art={<img src={mon.imgUrl} alt={mon.name}/>} note={note} button="閉じる" onClose={onClose}/>;
@@ -591,7 +591,7 @@ const DiscRebirthFx = ({ mon, discIcon, onClose }) => {
   );
 };
 
-const MarketPurchaseSheet = ({ item, balance, stackable=false, countUnit='個', grantAmount=0, grantUnit='', quantity=1, onQuantity, pending=false, error='', onConfirm, onCancel }) => {
+const MarketPurchaseSheet = ({ item, balance, stackable=false, countUnit='個', grantAmount=0, grantUnit='', quantity=1, onQuantity, pending=false, error='', buttonSe, onConfirm, onCancel }) => {
   const meta=MARKET_CURRENCY_META[marketCurrencyOf(item)];
   const unitCost=Math.max(0, Math.floor(Number(item.cost)||0));
   const safeBalance=Math.max(0, Math.floor(Number(balance)||0));
@@ -617,7 +617,7 @@ const MarketPurchaseSheet = ({ item, balance, stackable=false, countUnit='個', 
     {maxQuantity<=0&&<p className="mt-2 text-center text-[12px] font-black text-red-300">{meta.label}が足りません</p>}
     {error&&<p className="mt-2 text-center text-[11px] font-black text-red-300">{error}</p>}
     <div className="mt-3 grid grid-cols-1 gap-2">
-      <button type="button" disabled={!canConfirm} onClick={()=>onConfirm&&onConfirm(count)} className={`mh-button mh-button-primary min-h-[52px] rounded-2xl font-black active:scale-[.98] disabled:bg-slate-800 disabled:text-slate-500 ${meta.button}`}>{meta.verb}する</button>
+      <button type="button" data-ui-se={buttonSe} disabled={!canConfirm} onClick={()=>onConfirm&&onConfirm(count)} className={`mh-button mh-button-primary min-h-[52px] rounded-2xl font-black active:scale-[.98] disabled:bg-slate-800 disabled:text-slate-500 ${meta.button}`}>{meta.verb}する</button>
       <MarketModalClose onClick={onCancel} label="キャンセル" disabled={pending}/>
     </div>
   </MarketModal>;

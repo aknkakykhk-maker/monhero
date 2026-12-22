@@ -65,7 +65,9 @@ const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applica
     check('受け取った物を「受取済み」で見返せる(名前と数)', done >= before.left && missing.length === 0, `受取済み ${done}件・出ていない物 ${missing.slice(0, 4).join(' / ')}`);
     await s.backHome(); await listen();
     const buy = async (scene, tab) => { await go(scene); await s.wait(700); await s.page.evaluate((t) => { const b = [...document.querySelectorAll('[role="tab"]')].find((x) => x.textContent.trim() === t); if (b) b.click(); }, tab); await s.wait(500); /* 前に開いたタブが覚えられているので選び直す */ const price = await s.page.evaluate(() => { const b = [...document.querySelectorAll('.mh-market-buybtn')].find((x) => !x.disabled && x.getClientRects().length); b.click(); return Number(b.textContent.replace(/[^0-9]/g, '')); }); await s.wait(500); await s.page.evaluate(() => { const b = [...document.querySelectorAll('[role="dialog"] .mh-button-primary')].pop(); b.click(); b.click(); }); return price; };
+    await s.page.evaluate(() => { window.__btnSe = ''; document.addEventListener('click', (e) => { const b = e.target.closest('[role="dialog"] .mh-button-primary'); if (b) window.__btnSe = b.getAttribute('data-ui-se'); }, true); });
     await buy('market-diamond-item', 'アイテム'); await s.wait(700);
+    check('買えた音がすぐ続くボタンは、押した音を軽いほうにする', await s.page.evaluate(() => window.__btnSe) === 'tap');
     check('買うと石の札が出て、買う窓は閉じている', await card() === 1 && await s.page.locator('[role="dialog"] .mh-button-primary').count() === 0);
     { const h = names(await heard()); check('買った音が1本だけ鳴る', h === 'buy', h); }
     await s.page.waitForSelector('[data-reward-fx="small"]', { state: 'detached', timeout: 6000 }).catch(() => {});

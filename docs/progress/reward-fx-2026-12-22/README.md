@@ -37,6 +37,8 @@ if (typeof rewardFxCard === 'function') rewardFxCard({ title: '受け取りま�
 <RewardFxSpecial small="上の1行" big="大きな題" art={<img src="…" alt="…"/>} opens={[{ label: '開いた', name: '名前', color: '#ff9f90', mark: 'fire' }]} onClose={…}/>
 ```
 
+直し待ち(社長の写真の OK): 円盤石を買った時の説明文が「編成/に入れると」で折れる所。左が前・右が後、上が縦390・下が縦320: [`disc-note-wrap.webp`](disc-note-wrap.webp)
+
 ## 音(2026-12-22 社長「全部入れる」・作ったのはオンガクくん)
 
 `monster-hero/audio/se-rw-*.mp3` の6本。場面の始まりに1本だけ鳴らし、山の時刻は音の中に入っている。**動きの時刻(割れる 1360ミリ秒 など)を変えたら、音も作り直す。** 鳴らす口は `rewardFxSe`(消音・効果音の音量・裏へ回った時に従う)。
