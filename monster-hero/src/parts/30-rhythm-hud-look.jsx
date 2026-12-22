@@ -249,7 +249,7 @@ const RhythmHudLook=({song,chart,endMs,art,isLandscape,intro,milestone,status,se
   // 残り時間・終わりの15秒・サビ。見るのは 0.2 秒ごと、書くのは変わったときだけ
   useEffect(()=>{
     const root=ref.current&&ref.current.closest('main');if(!root)return undefined;let on=false,high=false,text='',seen='';const end=Number(endMs)||0;
-    // 曲の拍に合わせて、絵だけが板の上で小さく弾む(体は動かさない・位置だけ)。2拍で1周し、となりの子と1拍ずらす。
+    // 曲の拍に合わせて、絵だけが板の上で小さく弾む(体は動かさない・位置だけ)。2拍で1周し、となりのマスモンと1拍ずらす。
     // 曲の時刻とのずれは時々直す。設定「両サイドのマスモン｜動き」の NONE と軽量モードでは止める
     const grid=typeof rhythmSongBeatGrid==='function'?rhythmSongBeatGrid(song.songId):null,hops=[];let last0=-1;
     const hop=now=>{
@@ -359,7 +359,7 @@ ${M} [data-rhythm-luck]>div{width:calc(var(--hl-js) + 2.4cqw + 6px + var(--mh-sa
 ${M} [data-rhythm-luck-points]{contain:strict;width:36px;height:11px;line-height:11px}
 ${M} [data-rhythm-luck] [data-rhythm-luck-gauge]{border-radius:0;background:linear-gradient(180deg,#e4ffa8 0 1px,#a3e635 1px)}
 ${M} [data-rhythm-luck][data-rush="1"] [data-rhythm-luck-gauge]{background:linear-gradient(180deg,#fff7c2 0 1px,#fde047 1px)}
-/* いちばん低い横画面(568×320)は、棒の先がすぐ道なので、pt は棒の端からぶら下がる札にする */
+/* 高さ320の横画面(568×320)は、棒の先がすぐ道なので、pt は棒の端からぶら下がる札にする */
 @container (max-height:340px){${wide} [data-rhythm-luck-points]{position:absolute;right:0;top:4px;width:40px;height:12px;line-height:12px;font-size:10px;text-align:center;background:rgba(5,4,23,.86);clip-path:polygon(5px 0,100% 0,calc(100% - 5px) 100%,0 100%)}}
 ${M}[data-hl-hang="right"] [data-rhythm-luck]{left:auto;right:0;flex-direction:row-reverse}${M}[data-hl-hang="right"] [data-rhythm-luck-points]{text-align:right}
 /* ASSIST・MIRROR の印: 吊り画面の下のふちに貼る(画面が無いときは、ラッキーの行の下) */
@@ -498,7 +498,7 @@ ${M} [data-rhythm-side-hit="1"] [data-hl-name]{animation:mhHlTag 260ms cubic-bez
 @keyframes mhHlTag{from{scale:.1 1}60%{scale:1.1}}
 ${M} [data-rhythm-ability-flash]{display:none}
 ${M} [data-hl-name][data-len="4"]{font-size:clamp(10px,3.3cqw,13px);padding:4px 7px 4px 6px}${wide} [data-hl-name][data-len="4"]{font-size:13px}
-/* 横の内側の2体は、足もとの下がすぐ道・外側がとなりの子なので、本人の体の下のほうへ重ねる */
+/* 横の内側の2体は、足もとの下がすぐ道・外側がとなりのマスモンなので、本人の体の下のほうへ重ねる */
 ${wide} [data-hl-name]{font-size:clamp(11px,2cqw,17px)}${wide} :is(${mon(1)},${mon(2)}) [data-hl-name]{top:66%}
 /* 四隅で構える */
 ${tall} ${mon(1)}{left:1.4cqw${X};top:var(--hl-mt)${X};width:var(--hl-m1)${X};height:var(--hl-m1)${X}}
