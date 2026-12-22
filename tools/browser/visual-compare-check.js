@@ -36,6 +36,7 @@ const ROOT = path.resolve(__dirname, '..', '..');
 const { SCENES, SIZES, DEFAULT_SIZES, BEAT_STATES, BEAT_HOLD_SEC } = require('./compare-scenes');
 const { FREEZE, stableInit, toRaw, diffMask, stableShot, setSafeArea, measureSafeArea } = require('./stable-shot');
 const FIT = require('./changelog-fit');
+const INTENDED = require('./visual-intended');
 
 const argv = process.argv.slice(2);
 const opt = (name) => { const i = argv.indexOf(name); return i >= 0 ? (argv[i + 1] || '') : ''; };
@@ -74,7 +75,7 @@ const servedDiff = (base) => site.differences(base).filter(f=>f.startsWith('mons
   .filter((f) => !(f === 'monster-hero/index.html' && sameButBuildDate(base, f)));
 const fingerprint = (base, files) => {
   const h = crypto.createHash('sha1').update(gitText(['rev-parse', base]));
-  for (const f of files) { h.update(f); try { h.update(fs.readFileSync(path.join(ROOT, f))); } catch (e) { h.update('gone'); } }
+  for (const f of [...files, INTENDED.FILE]) { h.update(f); try { h.update(fs.readFileSync(path.join(ROOT, f))); } catch (e) { h.update('gone'); } }
   return h.digest('hex').slice(0, 16);
 };
 const readResult = () => { try { return JSON.parse(fs.readFileSync(RESULT, 'utf8')); } catch (e) { return null; } };
@@ -518,6 +519,17 @@ const pool = async (jobs, n) => { let i = 0; await Promise.all(Array.from({ leng
     const c = await countDiff(kept, shotFile('head', d.size, d.id)).catch(() => null);
     if (c && c.same) d.intended = p.intended;
   }
+  // 枝の中の控え(visual-intended.json)。この PR で足した分だけが効く。書き方に誤りがあれば1件も使わずに落とす
+  let recordBad = [], records = [], left = [];
+  try {
+    const head = INTENDED.parse(fs.existsSync(path.join(ROOT, INTENDED.FILE)) ? fs.readFileSync(path.join(ROOT, INTENDED.FILE), 'utf8') : '');
+    let before = [];
+    try { before = INTENDED.parse(execFileSync('git', ['show', `${base}:${INTENDED.FILE}`], { cwd: ROOT, stdio: ['ignore', 'pipe', 'ignore'] }).toString()); } catch (e) { before = []; }
+    recordBad = INTENDED.problems(head, SCENES.map((sc) => sc.id), SIZES.map((z) => z.tag));
+    records = recordBad.length ? [] : INTENDED.effective(head, before);
+    left = INTENDED.leftovers(head, before);
+  } catch (e) { recordBad = [`読めない: ${e.message}`]; }
+  INTENDED.apply(diffs, records);
   const shots = pairs.filter(([sc, tag]) => fs.existsSync(shotFile('head', tag, sc.id))).length;
   const seconds = Math.round((Date.now() - t0) / 1000);
   // 片方でも撮れなかった画面(同じ画面・大きさは1件にまとめる)
@@ -539,7 +551,12 @@ const pool = async (jobs, n) => { let i = 0; await Promise.all(Array.from({ leng
   console.log(`撮れた ${shots}/${pairs.length}枚・${seconds}秒`);
   missedUniq.slice(0, 6).forEach((x) => console.log(`  撮れなかった: ${x.name}(${sizeOf(x.size).name}・${x.side}) ${x.why}`));
   if (missedUniq.length > 6) console.log(`  …ほか ${missedUniq.length - 6} 件(${rel(partial ? path.join(OUT, 'result-partial.json') : RESULT)})`);
-  open.slice(0, 8).forEach((d) => console.log(`  違い: ${d.name}(${d.sizeName}) ${d.sizeChanged ? '絵の大きさが違う' : `${d.rate}%`} → ${d.shot}`));
+  open.slice(0, 8).forEach((d) => console.log(`  違い: ${d.name}(${d.sizeName}) ${d.sizeChanged ? '絵の大きさが違う' : `${d.rate}%`}${d.overLimit ? ` — ${d.overLimit}` : ''} → ${d.shot}`));
+  diffs.filter((d) => d.byFile).forEach((d) => console.log(`  意図した違い(控え): ${d.name}(${d.sizeName}) ${d.rate}% ${d.intended}`));
+  recordBad.forEach((x) => console.log(`  控えの書き方: ${x}`));
+  if (left.length) console.log(`  注意: main に残った控え ${left.length} 件は効かない(消してよい)`);
+  const unused = partial ? [] : records.filter((e) => !diffs.some((d) => d.id === e.scene && d.size === e.size));
+  if (unused.length) console.log(`  使われなかった控え(違いが出ていない): ${unused.map((e) => `${e.scene}/${e.size}`).join(' ')}`);
   if (open.length > 8) console.log(`  …ほか ${open.length - 8} 画面(${rel(RESULT)})`);
   const safeLine = (h) => `${h.name}(${h.sizeName})「${h.label}」が${h.edge}の切り欠きに ${h.px}px 入っている`;
   safeNew.slice(0, 8).forEach((h) => console.log(`  切り欠き(新しく入った): ${safeLine(h)}`));
@@ -552,8 +569,9 @@ const pool = async (jobs, n) => { let i = 0; await Promise.all(Array.from({ leng
     if (fit.skipped.length) console.log(`  まだ窓に出ない項目(測っていない): ${fit.skipped.slice(0, 4).join(' / ')}`);
     fit.issues.slice(0, 8).forEach((x) => console.log(`  更新履歴の崩れ: 「${x.title}」(${x.size}) ${x.what}`));
   }
-  const ok = !open.length && !missedUniq.length && !safeNew.length && !fit.issues.length;
+  const ok = !open.length && !missedUniq.length && !safeNew.length && !fit.issues.length && !recordBad.length;
   console.log(`${ok ? 'OK' : 'NG'}: 撮り比べ: 違い ${diffs.length} 画面${diffs.length ? `(うち意図した違い ${diffs.length - open.length})` : ''}${missedUniq.length ? `・撮れなかった ${missedUniq.length}` : ''}${fit.issues.length ? `・更新履歴の崩れ ${fit.issues.length}` : ''}${safeNew.length ? `・切り欠きに新しく入った押す物 ${safeNew.length}(直す)` : ''}`);
   if (open.length) console.log('  → 止め絵(左 main・右 枝・赤い枠が違う所)を見る。直した所のつもりの違いなら node tools/browser/visual-compare-check.js --intended "<理由>" で控え、出た1行を PR の本文に書く。つもりの無い違いは直す');
+  if (open.length) console.log(`  → 社長が写真で OK した変更なら ${INTENDED.FILE} の entries へ1件ずつ書く(CI でも効く): ${open.filter((d) => !d.sizeChanged).slice(0, 4).map((d) => JSON.stringify({ scene: d.id, size: d.size, maxRate: Math.min(99, Math.ceil(d.rate * 12) / 10), reason: '何を変えたか', ok: '#PR番号か台帳の番号' })).join(' ')}`);
   process.exit(ok ? 0 : 1);
 })();
