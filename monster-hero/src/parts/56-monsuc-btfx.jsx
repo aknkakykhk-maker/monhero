@@ -8,7 +8,8 @@
 //     技 id で角度・位置・数を変える。今までの共通の当たり(MsaHitFx の光の玉・輪・放射線・小片)は使わない
 //   ★画面の白い閃光は弱く: 場全体の光(MsaRankFlash)と白い閃光(msa-flash・カットインの白)は出さず、受け手のまわりの技の色の光だけ
 //   ★重くしない: 動きは transform と opacity だけ。コマ送りの絵は1つの当たりで最大3枚。画面の軽さ「軽め」「最軽量」・
-//     端末の「動きを減らす」では出さない(今までの演出のまま)。音は効果音の音量設定に従う(表の画面の音 SuccessSound.seFile)
+//     端末の「動きを減らす」では出さない(今までの演出のまま)。ただしモッチ砲の光線(MsbMouthBeam)だけは「軽め」「最軽量」でも出す
+//     (粒は半分・面の細かさは1倍。前の絵へ戻すと口から出るビームに見えないため)。「動きを減らす」では光線も出さない。音は効果音の音量設定に従う(表の画面の音 SuccessSound.seFile)
 //   ★公開の印 MONSUC_FX_RENEW_PUBLIC_RELEASE(17)が切のあいだは出さない。動画を撮る道具だけ window.__mhMonsucFxRenewPreview で見られる
 //   絵と音の作り方: node tools/battle/battle-fx-renew-assets.js(モンヒロバトルと同じ8枚と音)・node tools/battle/monsuc-fx-renew-assets.js(足りない分)
 //   何も保存しない
