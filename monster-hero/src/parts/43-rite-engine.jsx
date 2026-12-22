@@ -95,23 +95,25 @@ const soulAuraGive = (stage, S) => {
   const key = `${stage}:${S}`, e = soulAuraCache.get(key); if (!e) return; e.use -= 1; if (e.use > 0) return;
   e.drop = setTimeout(() => { if (e.use > 0) return; soulAuraCache.delete(key); if (e.bank) for (const c of [e.bank.sheet, e.bank.halo, e.bank.wing, e.bank.crown, e.bank.tongue, e.bank.pillar]) if (c) { c.width = 0; c.height = 0; } }, 20000);
 };
-const soulAuraDraw = (x, W, b, t, seed, sparks) => {
+// show = 輪・柱・冠の出し具合(0〜1)。魂格進化の演出で、順に出すために使う
+const soulAuraDraw = (x, W, b, t, seed, sparks, show = null) => {
+  const vh = show ? show.halo : 1, vp = show ? show.pillar : 1, vc = show ? show.crown : 1;
   const { S, sheet, halo, stage, wing, crown, tongue, pillar } = b, k = (((t / SOUL_AURA_LOOP + seed) % 1) + 1) % 1 * SOUL_AURA_N, f = Math.floor(k) % SOUL_AURA_N, m = k - Math.floor(k);
   x.setTransform(1, 0, 0, 1, 0, 0); x.globalCompositeOperation = 'source-over'; x.clearRect(0, 0, W, W);
-  if (pillar) { x.globalCompositeOperation = 'lighter'; for (const [w, a, sp] of [[.62, .34, 900], [.36, .42, 640]]) { x.globalAlpha = a * (.78 + .22 * Math.sin(t / sp + seed * 9)); x.drawImage(pillar, W * (.5 - w / 2), 0, W * w, W * .95); } x.globalCompositeOperation = 'source-over'; }
-  if (halo) {
-    const H = halo.width / S * W, ring = (k, dir, a) => { x.save(); x.translate(W / 2, W * .5); x.rotate(t / 7000 * dir); x.globalAlpha = a; x.drawImage(halo, -H * k / 2, -H * k / 2, H * k, H * k); x.restore(); };
-    ring(1, stage === 4 ? -1 : 1, .86 + .12 * Math.sin(t / 700 + seed * 6)); 
+  if (pillar && vp > 0) { x.globalCompositeOperation = 'lighter'; for (const [w, a, sp] of [[.62, .34, 900], [.36, .42, 640]]) { x.globalAlpha = vp * a * (.78 + .22 * Math.sin(t / sp + seed * 9)); x.drawImage(pillar, W * (.5 - w / 2), 0, W * w, W * .95); } x.globalCompositeOperation = 'source-over'; }
+  if (halo && vh > 0) {
+    const H = halo.width / S * W * (1.35 - .35 * vh), ring = (k, dir, a) => { x.save(); x.translate(W / 2, W * .5); x.rotate(t / 7000 * dir); x.globalAlpha = a; x.drawImage(halo, -H * k / 2, -H * k / 2, H * k, H * k); x.restore(); };
+    ring(1, stage === 4 ? -1 : 1, vh * .86 + .12 * Math.sin(t / 700 + seed * 6)); 
     // 刻みを走る光
-    x.lineCap = 'round'; const run = stage === 5 ? 3 : stage === 4 ? 2 : 1; for (let i = 0; i < run; i += 1) for (let j = 0; j < 9; j += 1) { const a = t / 620 + i / run * RITE_TAU - j * .11; x.globalAlpha = Math.pow(1 - j / 9, 1.4); x.strokeStyle = j < 2 ? '#fff' : stage === 5 ? RITE_RAINBOW[(i * 2 + (j >> 1)) % 5] : SOUL_AURA_TINT[stage]; x.lineWidth = W * (.02 - j * .0014); x.beginPath(); x.arc(W / 2, W * .5, H * .465, a - .13, a); x.stroke(); }
+    x.lineCap = 'round'; const run = stage === 5 ? 3 : stage === 4 ? 2 : 1; for (let i = 0; i < run; i += 1) for (let j = 0; j < 9; j += 1) { const a = t / 620 + i / run * RITE_TAU - j * .11; x.globalAlpha = vh * Math.pow(1 - j / 9, 1.4); x.strokeStyle = j < 2 ? '#fff' : stage === 5 ? RITE_RAINBOW[(i * 2 + (j >> 1)) % 5] : SOUL_AURA_TINT[stage]; x.lineWidth = W * (.02 - j * .0014); x.beginPath(); x.arc(W / 2, W * .5, H * .465, a - .13, a); x.stroke(); }
   }
   if (wing) { const flap = Math.sin(t / 620 + seed * 6), k = W / S; for (const sd of [-1, 1]) { x.save(); x.translate(W * (.5 + sd * .05), W * .6); x.scale(sd * (1 + .05 * flap), 1 + .03 * flap); x.rotate(-.1 * flap); x.globalAlpha = 1; x.drawImage(wing, -W * .1, -W * .6, wing.width * k, wing.height * k); x.restore(); } }
   const cell = (i, a) => { x.globalAlpha = a; x.drawImage(sheet, (i % SOUL_AURA_COLS) * S, Math.floor(i / SOUL_AURA_COLS) * S, S, S, 0, 0, W, W); };
   cell(f, 1); if (m > .02) cell((f + 1) % SOUL_AURA_N, m);
   // 足元から勢いよく昇る炎の舌
   { const n = 5 + stage, tw = W * .125, th = tw * tongue.height / tongue.width; for (let i = 0; i < n; i += 1) { const p = ((t / (760 + i * 90) + i * .39 + seed) % 1 + 1) % 1, sd = i % 2 ? 1 : -1, px = W * (.5 + sd * (.13 + .15 * ((i * .618) % 1)) * (1 - .35 * p)), k = 1.25 - .7 * p; x.globalAlpha = Math.sin(Math.PI * Math.min(1, p * 1.15)) * .85; x.drawImage(tongue, px - tw * k / 2, W * (.94 - .7 * p) - th * k, tw * k, th * k); } }
-  if (stage === 5) { const H = halo.width / S * W * .62; x.save(); x.translate(W / 2, W * .5); x.rotate(-t / 4200); x.globalAlpha = .72; x.drawImage(halo, -H / 2, -H / 2, H, H); x.restore(); }
-  if (crown) { const cw = crown.width / S * W, ch = crown.height / S * W; x.globalAlpha = 1; x.drawImage(crown, (W - cw) / 2, W * (.012 + .006 * Math.sin(t / 800 + seed * 5)), cw, ch); }
+  if (stage === 5 && vh > 0) { const H = halo.width / S * W * .62; x.save(); x.translate(W / 2, W * .5); x.rotate(-t / 4200); x.globalAlpha = .72 * vh; x.drawImage(halo, -H / 2, -H / 2, H, H); x.restore(); }
+  if (crown && vc > 0) { const cw = crown.width / S * W, ch = crown.height / S * W; x.globalAlpha = Math.min(1, vc * 2); x.drawImage(crown, (W - cw) / 2, W * (.012 - .09 * (1 - vc) + .006 * Math.sin(t / 800 + seed * 5)), cw, ch); }
   if (sparks) for (let i = 0; i < stage * 3; i += 1) {
     const life = ((t / (2300 + i * 170) + i * .37 + seed) % 1 + 1) % 1, sd = i % 2 ? 1 : -1, px = W * (.5 + sd * (.2 + .16 * ((i * .618) % 1)) + .02 * Math.sin(life * 9 + i)), py = W * (.9 - life * .8), r = W * .011 * (1 + (i % 3) * .3);
     x.globalAlpha = Math.sin(life * Math.PI); x.fillStyle = stage === 5 ? RITE_RAINBOW[i % 5] : SOUL_AURA_TINT[stage]; riteShard(x, px, py, r); x.fillStyle = '#fff'; riteShard(x, px, py, r * .45);
@@ -122,13 +124,13 @@ const soulAuraDraw = (x, W, b, t, seed, sparks) => {
 const soulAuraLive = new Set(); let soulAuraRaf = 0, soulAuraLast = 0;
 const soulAuraTick = (t) => {
   soulAuraRaf = 0; if (!soulAuraLive.size) return;
-  if (Math.abs(t - soulAuraLast) > 54 && document.visibilityState !== 'hidden') { soulAuraLast = t; for (const a of soulAuraLive) if (a.seen && a.e.bank) soulAuraDraw(a.x, a.W, a.e.bank, t, a.seed, a.sparks); }
+  if (Math.abs(t - soulAuraLast) > 54 && document.visibilityState !== 'hidden') { soulAuraLast = t; for (const a of soulAuraLive) if (a.seen && a.e.bank) soulAuraDraw(a.x, a.W, a.e.bank, t, a.seed, a.sparks, a.show); }
   soulAuraRaf = requestAnimationFrame(soulAuraTick);
 };
-const soulAuraMount = (canvas, { stage, size = 232, px = 240, seed = 0, sparks = false, still = false }) => {
+const soulAuraMount = (canvas, { stage, size = 232, px = 240, seed = 0, sparks = false, still = false, show = null }) => {
   canvas.width = canvas.height = px;
-  const a = { x: canvas.getContext('2d'), W: px, seed, sparks, seen: true, e: soulAuraTake(stage, size) }; let gone = false, io = null;
-  a.e.p.then((b) => { if (gone) return; soulAuraDraw(a.x, px, b, 0, seed, sparks); if (still) return; soulAuraLive.add(a); if (!soulAuraRaf) soulAuraRaf = requestAnimationFrame(soulAuraTick); }).catch(() => {});
+  const a = { x: canvas.getContext('2d'), W: px, seed, sparks, show, seen: true, e: soulAuraTake(stage, size) }; let gone = false, io = null;
+  a.e.p.then((b) => { if (gone) return; soulAuraDraw(a.x, px, b, 0, seed, sparks, show); if (still) return; soulAuraLive.add(a); if (!soulAuraRaf) soulAuraRaf = requestAnimationFrame(soulAuraTick); }).catch(() => {});
   if (!still && typeof IntersectionObserver === 'function') { io = new IntersectionObserver((r) => { a.seen = r[r.length - 1].isIntersecting; }); io.observe(canvas); }
   return () => { gone = true; soulAuraLive.delete(a); if (io) io.disconnect(); soulAuraGive(stage, size); canvas.width = canvas.height = 0; };
 };
@@ -148,19 +150,71 @@ const riteDiscTier = (masu, base) => {
   const q = v.reduce((a, b) => a + b, 0) / v.length; return q >= .78 ? 2 : q >= .65 ? 1 : 0;
 };
 const riteDiscTime = (tier) => { const up = RITE_SPIN.up + (tier === 2 ? RITE_SPIN.extra : 0), burst = up + RITE_SPIN.stop + RITE_SPIN.hush; return { up, stop: up + RITE_SPIN.stop, burst, end: burst + RITE_SPIN.out }; };
+// ---- ほかの担当も使う部品(ビートの結果・カードのパックなど) ----
+// 円盤の面を作る。face・blur・sheen は置き先の canvas、F は1辺の画素。返す lit が、彫りの溝の光(色つき)。
+//   ★回す中心は、絵の (816,460)・半径 347 の内側の面だけ。縁(中心 822,472・半径 412)は回さない(厚みと影ががたつく)
+const riteDiscLayers = (img, { F, tone, rainbow = false, face, blur, sheen }) => {
+  const D = RITE_DISC; face.width = face.height = F; const fx = face.getContext('2d', { willReadFrequently: true }); fx.imageSmoothingQuality = 'high'; fx.save(); fx.beginPath(); fx.arc(F / 2, F / 2, F / 2 - .5, 0, RITE_TAU); fx.clip(); fx.drawImage(img, D.cx - D.face, D.cy - D.face, D.face * 2, D.face * 2, 0, 0, F, F); fx.restore();
+  // 彫りの溝(絵の暗い所)だけを拾い、上へ光を重ねる
+  const d = fx.getImageData(0, 0, F, F), p = d.data, mask = riteCanvas(F);
+  for (let y = 0; y < F; y += 1) for (let x = 0; x < F; x += 1) { const i = (y * F + x) * 4, r = Math.hypot(x - F / 2, y - F / 2) / (F / 2), l = p[i] * .5 + p[i + 1] * .4 + p[i + 2] * .1; p[i] = p[i + 1] = p[i + 2] = 255; p[i + 3] = 255 * riteClamp((112 - l) / 38) * riteClamp((.985 - r) / .02); }
+  mask.getContext('2d').putImageData(d, 0, 0);
+  const tint = (col) => { const c = riteCanvas(F), x = c.getContext('2d'); x.drawImage(mask, 0, 0); x.globalCompositeOperation = 'source-in'; x.fillStyle = rainbow ? riteConic(x, F / 2, F / 2) : col; x.fillRect(0, 0, F, F); return c; };
+  const lit = riteCanvas(F), lx = lit.getContext('2d'); { const im = tint(tone[1]), a = riteCanvas(F / 6), b = riteCanvas(F / 14); a.getContext('2d').drawImage(im, 0, 0, a.width, a.width); b.getContext('2d').drawImage(a, 0, 0, b.width, b.width); lx.imageSmoothingQuality = 'high'; lx.drawImage(b, -5, -5, F + 10, F + 10); lx.drawImage(a, 0, 0, F, F); lx.drawImage(tint(tone[0]), 0, 0); }
+  // 速いときの面 = 少しずつ回して重ねた物(ぼかしは使わない)
+  { const B = Math.min(F, 320); blur.width = blur.height = B; const x = blur.getContext('2d'); x.translate(B / 2, B / 2); for (let i = 0; i < 28; i += 1) { x.rotate(RITE_TAU / 28); x.globalAlpha = 1 / (i + 1); x.drawImage(face, -B / 2, -B / 2, B, B); x.globalAlpha = .06; x.globalCompositeOperation = 'lighter'; x.drawImage(lit, -B / 2, -B / 2, B, B); x.globalCompositeOperation = 'source-over'; } }
+  // CDの照り返し: 光は動かず面だけが回るので、虹の帯は同じ向きに残って、ふるえる
+  { const B = 260; sheen.width = sheen.height = B; const x = sheen.getContext('2d'), ramp = x.createLinearGradient(0, 0, 40, 0); ['#ff9ac4', '#ffc2a0', '#ffeeaa', '#b4f5cf', '#9adcff', '#a9b4ff', '#e2a8ff'].forEach((c, i) => ramp.addColorStop(i / 6, c)); x.fillStyle = ramp; x.fillRect(0, 0, 40, 1); const cd = x.getImageData(0, 0, 40, 1).data, CD = Array.from({ length: 40 }, (_, i) => `rgb(${cd[i * 4]},${cd[i * 4 + 1]},${cd[i * 4 + 2]})`); x.clearRect(0, 0, 40, 1); x.translate(B / 2, B / 2); for (const [a0, w, al] of [[-.95, .5, .85], [2.2, .5, .75], [.35, .24, .4], [3.5, .24, .4]]) for (let i = 0; i < 40; i += 1) { const u = i / 39, a = a0 + (u - .5) * w * 2; x.globalAlpha = al * Math.pow(Math.sin(u * Math.PI), 1.7) * .42; x.strokeStyle = CD[Math.round(u * 39)]; x.lineWidth = B * .5 * w / 12; x.beginPath(); x.moveTo(Math.cos(a) * B * .07, Math.sin(a) * B * .07); x.lineTo(Math.cos(a) * B * .49, Math.sin(a) * B * .49); x.stroke(); }
+    x.globalCompositeOperation = 'destination-out'; x.lineWidth = .8; x.strokeStyle = '#000'; x.globalAlpha = .4; for (let r = 14; r < B / 2; r += 5) { x.beginPath(); x.arc(0, 0, r, 0, RITE_TAU); x.stroke(); } }
+  mask.width = mask.height = 0; return lit;
+};
+// 正面のまま回して止める円盤。box の中の data-disc="rim|face|blur|sheen|glow" を動かす。
+//   run(p) … p = 0〜1 の進み。easing='stop'(速く始まり、減速して止まる)/ 'rise'(ゆっくり → 加速 → 急に止まる)。どちらも必ず元の向きで止まる
+const riteSpinDiscMount = async (box, { size, tone = 'blue', turns = 3, easing = 'stop' }) => {
+  const D = RITE_DISC, el = (n) => box.querySelector(`[data-disc="${n}"]`), img = await riteImage(D.src), px = Math.min(2, window.devicePixelRatio || 1), k = size / (D.rim * 2), F = Math.round(Math.min(D.face * 2, D.face * 2 * k * px));
+  const rim = el('rim'), face = el('face'), blur = el('blur'), sheen = el('sheen'), glow = el('glow'), P = Math.round(Math.min(D.rim * 2, size * px)), rx = 822, ry = 472;
+  rim.width = rim.height = P; const x = rim.getContext('2d'); x.imageSmoothingQuality = 'high'; x.beginPath(); x.arc(P / 2, P / 2, P / 2 - 1, 0, RITE_TAU); x.clip(); x.drawImage(img, rx - D.rim, ry - D.rim, D.rim * 2, D.rim * 2, 0, 0, P, P);
+  const lit = riteDiscLayers(img, { F, tone: RITE_TONE[{ blue: 0, gold: 1, rainbow: 2 }[tone] || 0], rainbow: tone === 'rainbow', face, blur, sheen }); img.src = '';
+  glow.width = glow.height = F; glow.getContext('2d').drawImage(lit, 0, 0); lit.width = 0;
+  for (const e of [face, blur, sheen, glow]) { e.style.left = `${(D.cx - D.face - rx + D.rim) * k}px`; e.style.top = `${(D.cy - D.face - ry + D.rim) * k}px`; e.style.width = e.style.height = `${D.face * 2 * k}px`; }
+  rim.style.left = rim.style.top = '0'; rim.style.width = rim.style.height = `${size}px`;
+  const rise = .66, vm = 1 / (rise / 3.4 + (.94 - rise) + .03), at = (p) => { if (p >= 1) return [0, 0]; if (easing === 'stop') { const q = 1 - p; return [turns * (1 - q * q * q), q * q]; } if (p < rise) return [turns * vm * rise / 3.4 * Math.pow(p / rise, 3.4), Math.pow(p / rise, 2.4)]; if (p < .94) return [turns * vm * (rise / 3.4 + p - rise), 1]; const u = (p - .94) / .06; return [turns * vm * (rise / 3.4 + .94 - rise + .06 * (u - u * u / 2)), 1 - u]; };
+  const run = (p, light = 1) => { const [turn, v] = at(riteClamp(p)), fast = riteClamp((v - .3) / .6), rot = `rotate(${turn}turn)`; face.style.transform = glow.style.transform = blur.style.transform = rot; blur.style.opacity = fast; sheen.style.opacity = riteClamp(.12 + .95 * v); sheen.style.transform = `rotate(${Math.sin(p * 40) * 5 - turn * 9}deg)`; glow.style.opacity = light * (1 - fast * .4); };
+  return { run, free: () => { for (const c of [rim, face, blur, sheen, glow]) { c.width = 0; c.height = 0; } } };
+};
+// 光の柱・放射・足元の輪(奥の canvas へ)。tb = 解き放ってからのミリ秒。o = { X, Y, R, feet, c0, col(i), tier, level(省くと 0) }
+const riteBurstLight = (xb, o, tb) => {
+  const { X, Y, R, feet, c0, col, tier = 0 } = o;
+  const ray = riteSeg(tb, 0, 160) * (1 - riteSeg(tb, 420, 1300) * (tier ? .55 : .85)), n = 14 + tier * 4, by = Y + R * .5;
+  if (ray > .01) for (let i = 0; i < n; i += 1) { const a = i / n * RITE_TAU + tb * .00012, w = .035 + riteRnd(i) * .06, L = R * (1.7 + riteRnd(i + 3) * 1.4) * riteOut(riteSeg(tb, 0, 300)); if (L < 1) continue; const g = xb.createRadialGradient(X, by, R * .1, X, by, Math.max(R * .11, L)); g.addColorStop(0, col(i)); g.addColorStop(1, '#0000'); xb.globalAlpha = ray * (.22 + .2 * riteRnd(i + 6)); xb.fillStyle = g; xb.beginPath(); xb.moveTo(X, by); xb.arc(X, by, L, a - w, a + w); xb.fill(); }
+  const pil = 1 - riteSeg(tb, 60, 560); if (pil > 0) { const w = R * (.25 + .75 * riteOut(riteSeg(tb, 0, 140))) * (.35 + .65 * pil), g = xb.createLinearGradient(X - w, 0, X + w, 0); g.addColorStop(0, '#0000'); g.addColorStop(.5, c0); g.addColorStop(1, '#0000'); xb.globalAlpha = pil * .85; xb.fillStyle = g; xb.fillRect(X - w, 0, w * 2, feet); }
+  for (let i = 0; i < 2 + (tier ? 1 : 0); i += 1) { const q = riteOut(riteSeg(tb, i * 90, 620 + i * 130)); if (q <= 0 || q >= 1) continue; xb.globalAlpha = (1 - q) * .9; xb.strokeStyle = c0; xb.lineWidth = 7 * (1 - q) + .5; xb.beginPath(); xb.ellipse(X, feet - 6, R * (.3 + 1.5 * q), R * (.3 + 1.5 * q) * .24, 0, 0, RITE_TAU); xb.stroke(); }
+};
+// 不ぞろいな石のかけら(手前の canvas へ)。chip = 石の絵の切れはし
+const riteBits = Array.from({ length: 26 }, (_, i) => ({ a: i / 26 * RITE_TAU + riteRnd(i) * .3, q: .5 + riteRnd(i + 9) * .4, z: 4 + Math.pow(riteRnd(i + 5), 2.4) * 17, sp: .8 + riteRnd(i + 3) * 1.1, rot: (riteRnd(i + 7) - .5) * 9, pts: [0, 1, 2, 3, 4].map((k) => { const b = k / 5 * RITE_TAU, r = .45 + riteRnd(i * 5 + k) * .55; return [Math.cos(b) * r * 1.35, Math.sin(b) * r * .8]; }) }));
+const riteBurstStones = (xf, o, tb, chip) => {
+  const { X, Y, R, c0 } = o, L = riteSeg(tb, 0, 760); if (L >= 1) return;
+  for (const q of riteBits) { const r = R * q.q + R * q.sp * riteOut(L) * 1.05; xf.save(); xf.globalCompositeOperation = 'source-over'; xf.globalAlpha = 1 - L * L * L; xf.translate(X + Math.cos(q.a) * r, Y + Math.sin(q.a) * r + 260 * L * L); xf.rotate(q.rot * L); const zz = q.z * (1.1 - .4 * L) * R / 180; xf.beginPath(); q.pts.forEach(([a, b], i) => (i ? xf.lineTo(a * zz, b * zz) : xf.moveTo(a * zz, b * zz))); xf.closePath(); xf.save(); xf.clip(); xf.drawImage(chip, -zz * 1.4, -zz * 1.4, zz * 2.8, zz * 2.8); xf.restore(); xf.globalAlpha *= .45 * (1 + Math.sin(q.a * 9)); xf.fillStyle = '#1b0f08'; xf.fill(); xf.strokeStyle = c0; xf.lineWidth = 1; xf.stroke(); xf.restore(); }
+};
+// ひし形の欠片が散る(手前の canvas へ)
+const riteBurstShards = (xf, o, tb) => {
+  const { X, Y, R, col, tier = 0 } = o;
+  for (let i = 0; i < 26 + tier * 14; i += 1) { const l = riteSeg(tb, 0, 500 + riteRnd(i) * 600); if (l >= 1) continue; const a = riteRnd(i + 20) * RITE_TAU, r = R * (.3 + (.9 + riteRnd(i + 2) * 1.3) * riteOut(l)); xf.globalAlpha = 1 - l; xf.fillStyle = col(i); xf.save(); xf.translate(X + Math.cos(a) * r, Y + R * .4 + Math.sin(a) * r + 60 * l * l); xf.rotate(a + Math.PI / 2); riteShard(xf, 0, 0, 1.7 + riteRnd(i + 60) * 2, 5 - 3 * l); xf.restore(); }
+};
+
 // host の中に置いた要素(data-rite="…")を動かす。W・H は画面の大きさ
 // 儀式ごとの時刻(ミリ秒): burst = 解き放つ / end = 結果が出そろう。色は [明るい方, 濃い方]
 const RITE_KINDS = {
   disc: { tone: null },
   fusion: { burst: 1160, out: 840, tone: ['#fff1cf', '#ffb35c'], other: ['#d5f0ff', '#5cb8ff'] },
   rebirth: { burst: 820, out: 780, tone: ['#fff3c4', '#ffb02e'] },
-  transcend: { burst: 1640, out: 1060, tone: ['#fff4d0', '#ff9fcb'] },
-  soul: { burst: 1420, out: 980, tone: null },
+  transcend: { burst: 2480, out: 1560, tone: ['#fff4d0', '#ff9fcb'] },
+  soul: { byStage: [[1500, 1150], [1620, 1250], [1760, 1450], [1900, 1650], [2100, 2400]], tone: null }, // 段階が上がるほど長く、Ⅴは輪 → 柱 → 冠が順に現れる
   reincarnate: { burst: 1330, out: 870, tone: ['#dfe6ff', '#8f9dff'] },
 };
-const riteTimes = (kind, tier) => { const k = RITE_KINDS[kind]; return k.burst ? { up: k.burst - 190, stop: k.burst - 60, burst: k.burst, end: k.burst + k.out } : riteDiscTime(tier); };
-const riteDiscMount = async (host, { W, H, tier: rank = 0, bottom = 236, top = 0, kind = 'disc', stage = 0 }) => {
-  const D = RITE_DISC, el = (n) => host.querySelector(`[data-rite="${n}"]`), T = riteTimes(kind, rank), wide = W > H, plain = kind !== 'disc', spins = kind === 'disc' || kind === 'reincarnate';
+const riteTimes = (kind, tier, stage) => { const k = RITE_KINDS[kind], [burst, out] = k.byStage ? k.byStage[Math.max(0, Math.min(4, stage - 1))] : [k.burst, k.out], gap = kind === 'soul' ? 330 : kind === 'transcend' ? 420 : 190; return burst ? { up: burst - gap, stop: burst - gap + 130, burst, end: burst + out } : riteDiscTime(tier); };
+const riteDiscMount = async (host, { W, H, tier: rank = 0, bottom = 236, top = 0, kind = 'disc', stage = 0, show = null }) => {
+  const D = RITE_DISC, el = (n) => host.querySelector(`[data-rite="${n}"]`), T = riteTimes(kind, rank, stage), wide = W > H, plain = kind !== 'disc', spins = kind === 'disc' || kind === 'reincarnate';
   const tier = plain ? (stage === 5 ? 2 : 0) : rank, tone = kind === 'soul' ? [['#d3ecff', '#4aa8ff'], ['#fff6c4', '#ffd02e'], ['#d2ffdc', '#48d978'], ['#ffd9c8', '#ff5a48'], RITE_TONE[2]][stage - 1] : RITE_KINDS[kind].tone || RITE_TONE[tier];
   const img = await riteImage(D.src);
   // 置き場所: 縦は円盤を上に大きく。横は左半分に置く(右は結果の札)
@@ -182,25 +236,13 @@ const riteDiscMount = async (host, { W, H, tier: rank = 0, bottom = 236, top = 0
     x.drawImage(img, 1240, 40, sw, sh, 0, 0, c.width, c.height); x.globalCompositeOperation = 'destination-in'; const g = x.createLinearGradient(0, 0, R * .5 * ap, 0); g.addColorStop(0, '#0000'); g.addColorStop(1, '#000'); x.fillStyle = g; x.fillRect(0, 0, c.width, c.height); ax.drawImage(c, x0, -pad, w, h); c.width = 0;
   }
   // 回す面
-  const f2 = D.face * 2, F = Math.round(Math.min(f2, D.face * s * 2 * px)), fr = D.face * s, disc = (c, src, sx, sy, sw) => { c.width = c.height = F; const x = c.getContext('2d', { willReadFrequently: c !== blur }); x.imageSmoothingQuality = 'high'; x.save(); x.beginPath(); x.arc(F / 2, F / 2, F / 2 - .5, 0, RITE_TAU); x.clip(); x.drawImage(src, sx, sy, sw, sw, 0, 0, F, F); x.restore(); return x; };
-  const fx = disc(face, img, D.cx - D.face, D.cy - D.face, f2);
+  const F = Math.round(Math.min(D.face * 2, D.face * s * 2 * px)), fr = D.face * s;
   for (const e of [face, blur, glow, sheen]) put(e, X - fr, Y - fr, fr * 2, fr * 2);
-  // 彫りの溝(絵の暗い所)だけを拾い、上へ光を重ねる
-  const d = fx.getImageData(0, 0, F, F), p = d.data, mask = riteCanvas(F);
-  for (let y = 0; y < F; y += 1) for (let x = 0; x < F; x += 1) { const i = (y * F + x) * 4, r = Math.hypot(x - F / 2, y - F / 2) / (F / 2), l = p[i] * .5 + p[i + 1] * .4 + p[i + 2] * .1; p[i] = p[i + 1] = p[i + 2] = 255; p[i + 3] = 255 * riteClamp((112 - l) / 38) * riteClamp((.985 - r) / .02); }
-  mask.getContext('2d').putImageData(d, 0, 0);
-  const tint = (col) => { const c = riteCanvas(F), x = c.getContext('2d'); x.drawImage(mask, 0, 0); x.globalCompositeOperation = 'source-in'; x.fillStyle = tier === 2 ? riteConic(x, F / 2, F / 2) : col; x.fillRect(0, 0, F, F); return c; };
-  const lit = riteCanvas(F), lx = lit.getContext('2d'); { const im = tint(tone[1]), a = riteCanvas(F / 6), b = riteCanvas(F / 14); a.getContext('2d').drawImage(im, 0, 0, a.width, a.width); b.getContext('2d').drawImage(a, 0, 0, b.width, b.width); lx.imageSmoothingQuality = 'high'; lx.drawImage(b, -5, -5, F + 10, F + 10); lx.drawImage(a, 0, 0, F, F); lx.drawImage(tint(tone[0]), 0, 0); }
-  // 速いときの面 = 少しずつ回して重ねた物(ぼかしは使わない)
-  { const B = Math.min(F, 320); blur.width = blur.height = B; const x = blur.getContext('2d'); x.translate(B / 2, B / 2); for (let i = 0; i < 28; i += 1) { x.rotate(RITE_TAU / 28); x.globalAlpha = 1 / (i + 1); x.drawImage(face, -B / 2, -B / 2, B, B); x.globalAlpha = .06; x.globalCompositeOperation = 'lighter'; x.drawImage(lit, -B / 2, -B / 2, B, B); x.globalCompositeOperation = 'source-over'; } }
-  // CDの照り返し: 光は動かず面だけが回るので、虹の帯は同じ向きに残って、ふるえる
-  { const B = 260; sheen.width = sheen.height = B; const x = sheen.getContext('2d'), ramp = x.createLinearGradient(0, 0, 40, 0); ['#ff9ac4', '#ffc2a0', '#ffeeaa', '#b4f5cf', '#9adcff', '#a9b4ff', '#e2a8ff'].forEach((c, i) => ramp.addColorStop(i / 6, c)); x.fillStyle = ramp; x.fillRect(0, 0, 40, 1); const cd = x.getImageData(0, 0, 40, 1).data, CD = Array.from({ length: 40 }, (_, i) => `rgb(${cd[i * 4]},${cd[i * 4 + 1]},${cd[i * 4 + 2]})`); x.clearRect(0, 0, 40, 1); x.translate(B / 2, B / 2); for (const [a0, w, al] of [[-.95, .5, .85], [2.2, .5, .75], [.35, .24, .4], [3.5, .24, .4]]) for (let i = 0; i < 40; i += 1) { const u = i / 39, a = a0 + (u - .5) * w * 2; x.globalAlpha = al * Math.pow(Math.sin(u * Math.PI), 1.7) * .42; x.strokeStyle = CD[Math.round(u * 39)]; x.lineWidth = B * .5 * w / 12; x.beginPath(); x.moveTo(Math.cos(a) * B * .07, Math.sin(a) * B * .07); x.lineTo(Math.cos(a) * B * .49, Math.sin(a) * B * .49); x.stroke(); }
-    x.globalCompositeOperation = 'destination-out'; x.lineWidth = .8; x.strokeStyle = '#000'; x.globalAlpha = .4; for (let r = 14; r < B / 2; r += 5) { x.beginPath(); x.arc(0, 0, r, 0, RITE_TAU); x.stroke(); } }
+  const lit = riteDiscLayers(img, { F, tone, rainbow: tier === 2, face, blur, sheen });
   const chip = riteCanvas(64); chip.getContext('2d').drawImage(img, D.cx - 60, D.cy + 90, 90, 90, 0, 0, 64, 64); img.src = '';
   glow.width = glow.height = F; const gx = glow.getContext('2d'), DP = Math.min(1.5, px); for (const c of [back, front]) { c.width = Math.round(W * DP); c.height = Math.round(H * DP); }
   for (const c of cams) c.style.transformOrigin = `${X}px ${Y}px`;
   for (const m of [...mons, ...host.querySelectorAll('[data-rite="sub"],[data-rite="aura-from"],[data-rite="aura-to"]')]) put(m, X - mh * .6, feet - mh, mh * 1.2, mh); put(shade, X - mh * .42, feet - mh * .07, mh * .84, mh * .13);
-  const bits = Array.from({ length: 26 }, (_, i) => ({ a: i / 26 * RITE_TAU + riteRnd(i) * .3, q: .5 + riteRnd(i + 9) * .4, z: 4 + Math.pow(riteRnd(i + 5), 2.4) * 17, sp: .8 + riteRnd(i + 3) * 1.1, rot: (riteRnd(i + 7) - .5) * 9, pts: [0, 1, 2, 3, 4].map((k) => { const b = k / 5 * RITE_TAU, r = .45 + riteRnd(i * 5 + k) * .55; return [Math.cos(b) * r * 1.35, Math.sin(b) * r * .8]; }) }));
   const [c0, cA] = tone, sub = el('sub'), subs = [...host.querySelectorAll('[data-rite="sub"]')], auraFrom = el('aura-from'), auraTo = el('aura-to'), star = el('star'), word = el('word'), col = (i) => tier === 2 ? RITE_RAINBOW[i % 5] : i % 3 ? cA : c0, xb = back.getContext('2d'), xf = front.getContext('2d');
   // 回る量: 加速(x^2.4)→ 最高速のまま → 急に止まる。速さが途切れないようにつなぎ、最後はちょうど元の向きで止まる
   const turns = (kind === 'reincarnate' ? -4 : RITE_SPIN.turns + (kind === 'disc' && tier === 2 ? 5 : 0)), Ta = T.up * RITE_SPIN.grow, Tc = T.up - Ta, Ts = RITE_SPIN.stop, Vm = 1 / (Ta / 3.4 + Tc + Ts * .45);
@@ -218,16 +260,26 @@ const riteDiscMount = async (host, { W, H, tier: rank = 0, bottom = 236, top = 0
   // 合体の光の柱に、2色の帯がねじれて昇る
   const helix = (tb) => { const k = 1 - riteSeg(tb, 120, 760); if (k <= 0) return; xb.lineCap = 'round'; for (const sd of [0, 1]) { xb.strokeStyle = sd ? RITE_KINDS.fusion.other[1] : tone[1]; for (const [lw, al] of [[R * .1, .3], [R * .028, 1]]) { xb.lineWidth = lw * k; xb.globalAlpha = al * k; xb.beginPath(); for (let i = 0; i <= 96; i += 1) { const y = feet - (feet + 20) * i / 96 * riteOut(riteSeg(tb, 0, 260)), x = X + Math.sin(i * .175 + tb * .012 + sd * Math.PI) * R * (.3 + .5 * riteSeg(tb, 0, 500)); if (i) xb.lineTo(x, y); else xb.moveTo(x, y); } xb.stroke(); } } };
   // 超越: 上限の輪。3回打たれてひびが入り、最後に砕ける
-  const HITS = [420, 830, 1200], CR = Math.min(mh * .62, area * .46), crackAt = (h, i) => { const a = -Math.PI / 2 + h * 2.2 + i * .9 + riteRnd(h * 7 + i) * .7; return [a, .72 + riteRnd(h * 9 + i) * .16]; };
+  const HITS = [520, 1130, 1760], HEAVY = [6, 11, 18], CR = Math.min(mh * .62, area * .46), crackAt = (h, i) => { const a = -Math.PI / 2 + h * 2.2 + i * .9 + riteRnd(h * 7 + i) * .7; return [a, .72 + riteRnd(h * 9 + i) * .16]; };
   const ringArc = (c, a0, a1, r, dx = 0, dy = 0) => { for (const [k, lw, al, st] of [[1, CR * .17, 1, '#4c4a45'], [1, CR * .13, 1, '#8b8577'], [1.045, 2, .9, '#f4d27c'], [.93, 2, .9, '#e0ad45']]) { c.globalAlpha = al * r; c.strokeStyle = st; c.lineWidth = lw; c.beginPath(); c.arc(X + dx, cy + dy, CR * k, a0, a1); c.stroke(); } };
   const capRing = (t) => {
-    const inn = riteOut(riteSeg(t, 60, 300)); xf.save(); xf.globalCompositeOperation = 'source-over'; xf.lineCap = 'butt'; ringArc(xf, 0, RITE_TAU, inn);
+    const inn = riteOut(riteSeg(t, 60, 300)), qk = quake(t); xf.save(); xf.translate(Math.sin(t * .19) * qk * .7, Math.cos(t * .17) * qk * .7); xf.globalCompositeOperation = 'source-over'; xf.lineCap = 'butt'; ringArc(xf, 0, RITE_TAU, inn);
     for (let i = 0; i < 24; i += 1) { const a = i / 24 * RITE_TAU; xf.globalAlpha = inn * .7; xf.strokeStyle = '#2b2822'; xf.lineWidth = i % 3 ? 1.5 : 3; xf.beginPath(); xf.moveTo(X + Math.cos(a) * CR * .96, cy + Math.sin(a) * CR * .96); xf.lineTo(X + Math.cos(a) * CR * 1.02, cy + Math.sin(a) * CR * 1.02); xf.stroke(); } xf.restore();
-    HITS.forEach((at, h) => { if (t < at) return; const q = riteSeg(t, at, at + 260), heat = 1 - .45 * riteSeg(t, at + 60, at + 380) + .5 * riteSeg(t, 1300, T.burst); for (let i = 0; i <= h + 1; i += 1) { const [a] = crackAt(h, i); xf.strokeStyle = i % 2 ? '#fff' : cA; for (const [lw, al] of [[8, .28], [2.6, 1]]) { xf.lineWidth = lw; xf.globalAlpha = Math.min(1, al * heat); xf.beginPath(); for (const fork of [0, .1, -.13]) { let b = a; for (let j = fork ? 3 : 0; j <= 7; j += 1) { const r = CR * (.9 + j * .029); b = a + (riteRnd(h * 31 + i * 7 + j) - .5) * .045 + fork * (j - 3) / 4; xf[j > (fork ? 3 : 0) ? 'lineTo' : 'moveTo'](X + Math.cos(b) * r, cy + Math.sin(b) * r); } } xf.stroke();
+    // 打ちおろす光。ひびの入る所へ、画面の外から落ちる
+    HITS.forEach((at, h) => { const q = riteSeg(t, at - 130, at); if (q <= 0 || q >= 1) return; for (let i = 0; i <= h + 1; i += 1) { const [a] = crackAt(h, i), x1 = X + Math.cos(a) * CR, y1 = cy + Math.sin(a) * CR, d = R * 3.2 * (1 - q), g = xf.createLinearGradient(x1 + Math.cos(a) * d, y1 + Math.sin(a) * d, x1 + Math.cos(a) * (d + R * 1.4), y1 + Math.sin(a) * (d + R * 1.4)); g.addColorStop(0, '#fff'); g.addColorStop(.3, cA); g.addColorStop(1, '#0000'); xf.globalAlpha = 1; xf.strokeStyle = g; xf.lineWidth = R * (.05 + .025 * h); xf.lineCap = 'round'; xf.beginPath(); xf.moveTo(x1 + Math.cos(a) * d, y1 + Math.sin(a) * d); xf.lineTo(x1 + Math.cos(a) * (d + R * 1.4), y1 + Math.sin(a) * (d + R * 1.4)); xf.stroke(); } });
+    HITS.forEach((at, h) => { if (t < at) return; const fall = riteSeg(t, at, at + 640); if (fall < 1) { xf.save(); xf.globalCompositeOperation = 'source-over'; for (let i = 0; i < 6 + h * 5; i += 1) { const a = crackAt(h, i % (h + 2))[0] + (riteRnd(i + h * 20) - .5) * .5, v = R * (.25 + riteRnd(i + 3) * .7), x = X + Math.cos(a) * (CR + v * riteOut(fall)), y = cy + Math.sin(a) * (CR + v * riteOut(fall)) + 300 * fall * fall, zz = 3 + riteRnd(i + h * 9) * (5 + 3 * h); xf.globalAlpha = 1 - fall * fall; xf.fillStyle = i % 3 ? '#8b8577' : '#4c4a45'; xf.save(); xf.translate(x, y); xf.rotate(riteRnd(i) * 9 * fall); xf.beginPath(); riteBits[i].pts.forEach(([p, q2], n) => (n ? xf.lineTo(p * zz, q2 * zz) : xf.moveTo(p * zz, q2 * zz))); xf.closePath(); xf.fill(); xf.restore(); } xf.restore(); } const q = riteSeg(t, at, at + 260), heat = 1 - .45 * riteSeg(t, at + 60, at + 380) + .7 * riteSeg(t, HITS[2] + 200, T.burst); for (let i = 0; i <= h + 1; i += 1) { const [a] = crackAt(h, i); xf.strokeStyle = i % 2 ? '#fff' : cA; for (const [lw, al] of [[8, .28], [2.6, 1]]) { xf.lineWidth = lw; xf.globalAlpha = Math.min(1, al * heat); xf.beginPath(); for (const fork of [0, .1, -.13]) { let b = a; for (let j = fork ? 3 : 0; j <= 7; j += 1) { const r = CR * (.9 + j * .029); b = a + (riteRnd(h * 31 + i * 7 + j) - .5) * .045 + fork * (j - 3) / 4; xf[j > (fork ? 3 : 0) ? 'lineTo' : 'moveTo'](X + Math.cos(b) * r, cy + Math.sin(b) * r); } } xf.stroke();
         xf.lineWidth = lw * .7; xf.beginPath(); for (let j = 0; j <= 6; j += 1) { const b = a + j * .055 * (i % 2 ? 1 : -1), r = CR * (1 + (riteRnd(h * 17 + i * 5 + j) - .5) * .06); xf[j ? 'lineTo' : 'moveTo'](X + Math.cos(b) * r, cy + Math.sin(b) * r); } xf.stroke(); } }
-      if (q < 1) { xb.globalAlpha = (1 - q) * .8; xb.strokeStyle = c0; xb.lineWidth = 9 * (1 - q) + 1; xb.beginPath(); xb.arc(X, cy, CR * (.35 + .95 * riteOut(q)), 0, RITE_TAU); xb.stroke(); for (let i = 0; i < 9; i += 1) { const a = riteRnd(h * 11 + i) * RITE_TAU, r = CR * (1 + .5 * riteOut(q)); xf.globalAlpha = 1 - q; xf.fillStyle = col(i); riteShard(xf, X + Math.cos(a) * r, cy + Math.sin(a) * r, 2.4); } } });
+      if (q < 1) { xb.globalAlpha = (1 - q) * .9; xb.strokeStyle = c0; xb.lineWidth = (9 + 7 * h) * (1 - q) + 1; xb.beginPath(); xb.arc(X, cy, CR * (.35 + .95 * riteOut(q)), 0, RITE_TAU); xb.stroke(); for (let i = 0; i < 9; i += 1) { const a = riteRnd(h * 11 + i) * RITE_TAU, r = CR * (1 + .5 * riteOut(q)); xf.globalAlpha = 1 - q; xf.fillStyle = col(i); riteShard(xf, X + Math.cos(a) * r, cy + Math.sin(a) * r, 2.4); } } });
   };
   const capBreak = (tb) => { const L = riteSeg(tb, 0, 820); if (L >= 1) return; xf.save(); xf.globalCompositeOperation = 'source-over'; for (let i = 0; i < 9; i += 1) { const a0 = i / 9 * RITE_TAU + riteRnd(i) * .2, a = a0 + .3, d = R * (.2 + 1.5 * riteOut(L)) * (.7 + riteRnd(i + 4) * .6); xf.save(); xf.translate(X + Math.cos(a) * d, cy + Math.sin(a) * d + 320 * L * L); xf.rotate((riteRnd(i + 2) - .5) * 3 * L); xf.translate(-X, -cy); ringArc(xf, a0, a0 + .52, 1 - L * L); xf.restore(); } xf.restore(); };
+  // 超越の柱: 天井まで抜けて、太いまま残ってから細くなる
+  const skyPillar = (tb) => { const k = 1 - riteSeg(tb, 700, 1500); if (k <= 0) return; const w = R * (.2 + .95 * riteOut(riteSeg(tb, 0, 200))) * (.25 + .75 * k); for (const [m, a, c] of [[1.5, .45, cA], [.9, .8, c0], [.34, 1, '#ffffff']]) { const g = xb.createLinearGradient(X - w * m, 0, X + w * m, 0); g.addColorStop(0, '#0000'); g.addColorStop(.5, c); g.addColorStop(1, '#0000'); xb.globalAlpha = a * Math.min(1, k * 1.4); xb.fillStyle = g; xb.fillRect(X - w * m, 0, w * m * 2, feet + 6); } for (let i = 0; i < 26; i += 1) { const p = (tb / (420 + riteRnd(i) * 380) + riteRnd(i + 4)) % 1; xb.globalAlpha = k * Math.sin(p * Math.PI); xb.fillStyle = i % 2 ? '#fff' : cA; riteShard(xb, X + (riteRnd(i + 9) - .5) * w * 2, feet * (1 - p), 2 + riteRnd(i) * 2, 7); } };
+  // 超越の印: 刻みの輪に「超」の印が4つ。結果のあとも残る
+  const crest = (tb) => { const q = riteOut(riteSeg(tb, 820, 1300)); if (q <= 0) return; const HR = Math.min(mh * .66, area * .46) * (1.3 - .3 * q), turn = tb / 11000; xb.save(); xb.translate(X, feet - mh * .53); xb.rotate(turn); xb.strokeStyle = '#ffd98a'; for (const [k, lw, al] of [[1, 9, .22], [1, 2.2, 1], [.87, 1.2, .85]]) { xb.globalAlpha = q * al; xb.lineWidth = lw; xb.beginPath(); xb.arc(0, 0, HR * k, 0, RITE_TAU); xb.stroke(); } for (let i = 0; i < 48; i += 1) { const a = i / 48 * RITE_TAU; xb.globalAlpha = q * (i % 4 ? .5 : 1); xb.lineWidth = i % 4 ? 1 : 2.4; xb.beginPath(); xb.moveTo(Math.cos(a) * HR * .97, Math.sin(a) * HR * .97); xb.lineTo(Math.cos(a) * HR * (i % 4 ? .92 : .88), Math.sin(a) * HR * (i % 4 ? .92 : .88)); xb.stroke(); } xb.restore();
+    xb.save(); xb.globalCompositeOperation = 'source-over'; xb.textAlign = 'center'; xb.textBaseline = 'middle'; for (let i = 0; i < 4; i += 1) { const a = turn + (i / 4 + .125) * RITE_TAU, x = X + Math.cos(a) * HR, y = feet - mh * .53 + Math.sin(a) * HR, r = R * .125 * (1.6 - .6 * q); xb.globalAlpha = q; xb.fillStyle = '#3b1d33'; xb.beginPath(); xb.arc(x, y, r, 0, RITE_TAU); xb.fill(); xb.lineWidth = 2; xb.strokeStyle = '#ffe9a0'; xb.stroke(); xb.fillStyle = '#fff3c0'; xb.font = `900 ${Math.round(r * 1.25)}px "Hiragino Mincho ProN","Yu Mincho",serif`; xb.fillText('超', x, y + r * .06); } xb.restore(); };
+  // 魂格進化: 開くときの衝撃の輪(段階の数)と、周りへ走る炎の筋
+  const soulBlast = (tb) => { const n = stage, by = feet - mh * .42; for (let i = 0; i < n; i += 1) { const q = riteSeg(tb, i * 110, 620 + i * 130); if (q <= 0 || q >= 1) continue; const e = riteOut(q); xb.globalAlpha = 1 - q; xb.strokeStyle = tier === 2 ? RITE_RAINBOW[i % 5] : i % 2 ? c0 : cA; xb.lineWidth = (14 + 3 * stage) * (1 - q) + 1; xb.beginPath(); xb.arc(X, by, R * (.3 + (1.4 + .32 * stage) * e), 0, RITE_TAU); xb.stroke(); }
+    const m = 14 + stage * 9; for (let i = 0; i < m; i += 1) { const l = riteSeg(tb, riteRnd(i) * 160, 520 + riteRnd(i) * (300 + stage * 140)); if (l <= 0 || l >= 1) continue; const a = i / m * RITE_TAU + riteRnd(i) * .2, d = R * (.35 + (1.1 + .25 * stage) * riteOut(l)), len = R * (.3 + .08 * stage) * (1 - l); xb.globalAlpha = (1 - l) * .95; xb.strokeStyle = col(i); xb.lineCap = 'round'; xb.lineWidth = (3 + stage * .8) * (1 - l) + .6; xb.beginPath(); xb.moveTo(X + Math.cos(a) * d, by + Math.sin(a) * d); xb.lineTo(X + Math.cos(a) * (d + len), by + Math.sin(a) * (d + len)); xb.stroke(); } };
   // 限界突破: 新しい★が落ちてくる跡
   const starFall = (t) => { const q = riteSeg(t, 330, T.burst), y = starY(q); if (q > 0) { const g = xb.createLinearGradient(0, y - R * 1.3, 0, y); g.addColorStop(0, '#0000'); g.addColorStop(1, cA); xb.globalAlpha = .85; xb.fillStyle = g; xb.beginPath(); xb.moveTo(X, y - R * 1.3); xb.lineTo(X + R * .17, y); xb.lineTo(X - R * .17, y); xb.fill(); } for (let i = 0; i < 18; i += 1) { const l = riteSeg(t, riteRnd(i) * 380, riteRnd(i) * 380 + 420); if (l <= 0 || l >= 1) continue; xf.globalAlpha = Math.sin(l * Math.PI); xf.fillStyle = col(i); riteShard(xf, X + (riteRnd(i + 5) - .5) * mh * 1.1, feet - l * mh, 2 + riteRnd(i + 8) * 1.6, 3.4); } };
   const starTo = feet - mh * 1.09, starY = (q) => -40 + (starTo + 40) * q * q * q;
@@ -237,18 +289,25 @@ const riteDiscMount = async (host, { W, H, tier: rank = 0, bottom = 236, top = 0
     const back = .74 + .26 * riteBack(riteSeg(tb, 30, 330)), fall = -(1 - riteOut(riteSeg(tb, 60, 440))) * mh * .2, litOut = riteSeg(tb, 0, 50) * (1 - riteSeg(tb, 260, 560)), solidOut = +(tb > 200);
     if (kind === 'fusion') { if (on) { pose(mons, 0, fall, back, solidOut, litOut); pose(subs, 0, 0, .1, 0, 0); return; } const p = riteSeg(t, 380, T.burst - 90), lit = riteSeg(t, 180, 330), k = .66 * (1 - .8 * p * p), inn = riteOut(riteSeg(t, 0, 180)); for (const [list, sd] of [[mons, -1], [subs, 1]]) { const [x, y] = orbit(p, sd); pose(list, x - X + sd * (1 - inn) * 60, y - cy + R * .16 * (1 - p), k, (1 - riteSeg(t, 300, 350)) * inn, lit * (1 - riteSeg(p, .86, 1))); } return; }
     if (kind === 'reincarnate') { if (on) { pose(mons, 0, fall, back, solidOut, litOut); return; } const q = riteSeg(t, 280, 640), e = q * q * q; pose(mons, 0, (Y - cy) * e, 1 - .94 * e, 1 - riteSeg(t, 230, 280), riteSeg(t, 80, 240) * (1 - riteSeg(q, .9, 1))); return; }
-    const kick = on ? 1 + .1 * Math.sin(riteSeg(tb, 0, 300) * Math.PI) : 1, warm = on ? litOut : kind === 'soul' ? riteSeg(t, 700, T.stop) * .95 : kind === 'transcend' ? .5 * riteSeg(t, 1250, T.burst) : .45 * riteSeg(t, 500, T.burst); pose(mons, 0, 0, kick, 1, warm);
-    if (auraFrom) { const q = riteSeg(t, 520, T.stop), s2 = 1 + .14 * riteSeg(t, 120, 520) - 1.05 * q * q; auraFrom.style.opacity = on ? 0 : riteSeg(t, 0, 120) * (1 - riteSeg(q, .75, 1)); auraFrom.style.transform = `scale(${Math.max(.05, s2)})`; }
-    if (auraTo) { auraTo.style.opacity = on ? riteSeg(tb, 40, 180) : 0; auraTo.style.transform = `scale(${on ? .35 + .65 * (1 + 2.6 * Math.pow(riteSeg(tb, 40, 560) - 1, 3) + 1.6 * Math.pow(riteSeg(tb, 40, 560) - 1, 2)) : .3})`; }
+    const gs = group(t), qk = quake(t) * .35, kick = gs * (on && kind !== 'soul' ? 1 + .1 * Math.sin(riteSeg(tb, 0, 300) * Math.PI) : 1), low = (1 - gs) * mh * .5, warm = on ? litOut : kind === 'soul' ? riteSeg(t, 760, T.stop - 100) * (1 - .55 * riteSeg(t, T.stop - 60, T.stop + 60)) : kind === 'transcend' ? .75 * riteSeg(t, HITS[2], T.burst) : .45 * riteSeg(t, 500, T.burst); pose(mons, Math.sin(t * .19) * qk, low, kick, 1, warm);
+    // 前のオーラ: ふくらんでから、体へ吸い込まれる
+    if (auraFrom) { const q = riteSeg(t, 620, T.stop - 90), s2 = gs * (1 + .16 * riteSeg(t, 140, 620) - 1.12 * q * q); auraFrom.style.opacity = on ? 0 : riteSeg(t, 0, 120) * (1 - riteSeg(q, .8, 1)); auraFrom.style.transform = `scale(${Math.max(.03, s2)}) rotate(${q * q * 14}deg)`; }
+    // 次のオーラ: 画面の外まで爆発して開き、引いた絵の中へ全部おさまる
+    if (auraTo) { const q = riteSeg(tb, 20, 300), back2 = riteSeg(tb, 240, 760), s3 = (.3 + (1.55 + .1 * stage) * riteOut(q)) * (1 - back2) + [1.5, 1.42, 1.32, 1.2, 1.2][stage - 1] * .7 * riteOut(back2) + (1 - riteOut(back2)) * back2 * .5; auraTo.style.opacity = on ? riteSeg(tb, 10, 90) : 0; auraTo.style.transform = `scale(${s3})`; }
+    if (show) { const five = stage === 5; show.halo = on ? riteOut(riteSeg(tb, five ? 620 : 380, five ? 980 : 760)) : 0; show.pillar = on ? riteOut(riteSeg(tb, 1050, 1400)) : 0; show.crown = on ? riteBack(riteSeg(tb, 1500, 1840)) : 0; }
     if (star) { const q = riteSeg(t, 330, T.burst), hit = on ? 1 + .7 * Math.pow(1 - riteSeg(tb, 0, 260), 2) : 2.1 - .5 * q; star.style.left = `${X}px`; star.style.top = `${on ? starTo : starY(q)}px`; star.style.opacity = riteSeg(q, .02, .2); star.style.transform = `translate(-50%,-50%) scale(${hit}) rotate(${on ? 0 : (1 - q) * -300}deg)`; }
   };
+  // 打たれるたびの揺れ(だんだん重く)と、魂格進化の「寄る → 開く瞬間に引く」
+  const quake = (t) => (kind === 'transcend' ? HITS.reduce((n, at, i) => n + (t < at ? 0 : HEAVY[i] * Math.pow(1 - riteSeg(t, at, at + 300), 2)), 0) : 0);
+  const near = (t) => (kind === 'transcend' ? HITS.reduce((n, at, i) => n + .035 * (i + 1) * riteOut(riteSeg(t, at, at + 130)) * (t >= T.burst ? 0 : 1), 0) : kind === 'soul' ? .2 * riteOut(riteSeg(t, 0, T.up)) * (t >= T.burst ? 1 - riteOut(riteSeg(t, T.burst, T.burst + 420)) : 1) : 0);
+  const group = (t) => (kind !== 'soul' ? 1 : t < T.burst ? 1 + .12 * riteOut(riteSeg(t, 0, T.up)) : .7 + .42 * (1 - riteOut(riteSeg(t, T.burst, T.burst + 420))));
   const render = (t) => {
     const up = riteSeg(t, 0, T.up), on = t >= T.burst, tb = t - T.burst, hush = riteSeg(t, T.stop - 40, T.stop + 30) * (on ? 0 : 1), fast = spins ? riteClamp((speed(t) - .3) / .6) : 0;
-    const z = on ? 1 + .15 * Math.pow(1 - riteSeg(tb, 0, 420), 3) : 1 + .06 * up * up * up + .09 * hush, k = on ? 5 * Math.pow(1 - riteSeg(tb, 0, 260), 2) : 1.8 * up * up * up * (1 - hush) + (kind === 'transcend' ? HITS.reduce((n, at) => n + (t < at ? 0 : 7 * Math.pow(1 - riteSeg(t, at, at + 220), 2)), 0) : 0);
-    for (const c of cams) c.style.transform = `translate(${Math.sin(t * .11) * k}px,${Math.cos(t * .13) * k}px) scale(${z})`;
+    const z = on ? 1 + .15 * Math.pow(1 - riteSeg(tb, 0, 420), 3) : 1 + .06 * up * up * up + .09 * hush, k = on ? 5 * Math.pow(1 - riteSeg(tb, 0, 260), 2) + (kind === 'transcend' ? [380, 610].reduce((n, at) => n + (tb < at ? 0 : 8 * Math.pow(1 - riteSeg(tb, at, at + 200), 2)), 0) : 0) : 1.8 * up * up * up * (1 - hush) + quake(t);
+    for (const c of cams) c.style.transform = `translate(${Math.sin(t * .11) * k}px,${Math.cos(t * .13) * k}px) scale(${z + near(t)})`;
     const rot = `rotate(${angle(t)}turn)`; face.style.transform = glow.style.transform = rot; blur.style.opacity = riteClamp(fast); blur.style.transform = rot; glow.style.opacity = (kind === 'transcend' && !on ? .1 + .3 * up : kind === 'soul' && !on ? .5 * up : 1) * (on ? 1 - .3 * riteSeg(tb, 250, 900) : 1 - .5 * hush) * (1 - fast * .4);
     sheen.style.opacity = !spins ? 0 : on ? .1 * (1 - riteSeg(tb, 0, 300)) : riteClamp(.25 * riteSeg(t, 60, 400) + .95 * speed(t)) * (1 - hush * .9); sheen.style.transform = `rotate(${Math.sin(t * .021) * 5 + (t < T.stop ? angle(t) * -9 : 0)}deg)`;
-    dim.style.opacity = on ? .5 - .22 * riteSeg(tb, 300, 800) : .1 + .5 * up + .26 * hush; foot.style.opacity = riteOut(riteSeg(tb, 200, 620));
+    dim.style.opacity = !on && kind === 'soul' ? .1 + .5 * up + .34 * riteSeg(t, T.stop - 120, T.stop + 40) : on ? (kind === 'transcend' ? .16 + .16 * riteSeg(tb, 900, 1400) : .5 - .22 * riteSeg(tb, 300, 800)) : .1 + .5 * up + .26 * hush; foot.style.opacity = riteOut(riteSeg(tb, 200, 620));
     // 彫りの光は、内側から外へ読み込まれる
     const read = kind === 'disc' ? T.up * .62 : T.up * .8, load = kind === 'transcend' || kind === 'soul' ? 1 : t >= read ? 1 : riteOut(riteSeg(t, 60, read)); if (load !== lastGlow) { lastGlow = load; gx.globalCompositeOperation = 'source-over'; gx.clearRect(0, 0, F, F); gx.drawImage(lit, 0, 0); if (load < 1) { gx.globalCompositeOperation = 'destination-in'; const r = F * .53 * load, g = gx.createRadialGradient(F / 2, F / 2, Math.max(0, r - F * .09), F / 2, F / 2, r + 1); g.addColorStop(0, '#000'); g.addColorStop(1, '#0000'); gx.fillStyle = g; gx.fillRect(0, 0, F, F); } }
     for (const c of [xb, xf]) { c.setTransform(DP, 0, 0, DP, 0, 0); c.globalAlpha = 1; c.clearRect(0, 0, W, H); c.globalCompositeOperation = 'lighter'; }
@@ -262,13 +321,10 @@ const riteDiscMount = async (host, { W, H, tier: rank = 0, bottom = 236, top = 0
       if (kind === 'fusion') fusionPull(t); else if (kind === 'transcend') capRing(t); else if (kind === 'rebirth') starFall(t);
       else for (let i = 0; i < 24 + tier * 10; i += 1) { const st = 140 + riteRnd(i) * T.up * .66, L = riteSeg(t, st, st + 380); if (L <= 0 || L >= 1) continue; const q = L * L * L, r = (1.8 - 1.1 * q) * R, sw = riteRnd(i + 40) * RITE_TAU + q * 1.8; xf.globalAlpha = Math.sin(L * Math.PI) * .95; xf.fillStyle = col(i); xf.save(); xf.translate(X + Math.cos(sw) * r, Y + Math.sin(sw) * r); xf.rotate(sw + .5); riteShard(xf, 0, 0, 1.6 + riteRnd(i + 80) * 1.6, 2 + 5 * q); xf.restore(); }
     } else {
-      const ray = riteSeg(tb, 0, 160) * (1 - riteSeg(tb, 420, 1300) * (tier ? .55 : .85)), n = 14 + tier * 4, by = Y + R * .5;
-      if (ray > .01) for (let i = 0; i < n; i += 1) { const a = i / n * RITE_TAU + tb * .00012, w = .035 + riteRnd(i) * .06, L = R * (1.7 + riteRnd(i + 3) * 1.4) * riteOut(riteSeg(tb, 0, 300)); if (L < 1) continue; const g = xb.createRadialGradient(X, by, R * .1, X, by, Math.max(R * .11, L)); g.addColorStop(0, col(i)); g.addColorStop(1, '#0000'); xb.globalAlpha = ray * (.22 + .2 * riteRnd(i + 6)); xb.fillStyle = g; xb.beginPath(); xb.moveTo(X, by); xb.arc(X, by, L, a - w, a + w); xb.fill(); }
-      const pil = 1 - riteSeg(tb, 60, 560); if (pil > 0) { const w = R * (.25 + .75 * riteOut(riteSeg(tb, 0, 140))) * (.35 + .65 * pil), g = xb.createLinearGradient(X - w, 0, X + w, 0); g.addColorStop(0, '#0000'); g.addColorStop(.5, c0); g.addColorStop(1, '#0000'); xb.globalAlpha = pil * .85; xb.fillStyle = g; xb.fillRect(X - w, 0, w * 2, feet); }
-      for (let i = 0; i < 2 + (tier ? 1 : 0); i += 1) { const q = riteOut(riteSeg(tb, i * 90, 620 + i * 130)); if (q <= 0 || q >= 1) continue; xb.globalAlpha = (1 - q) * .9; xb.strokeStyle = c0; xb.lineWidth = 7 * (1 - q) + .5; xb.beginPath(); xb.ellipse(X, feet - 6, R * (.3 + 1.5 * q), R * (.3 + 1.5 * q) * .24, 0, 0, RITE_TAU); xb.stroke(); }
-      if (kind === 'fusion') helix(tb); else if (kind === 'transcend') capBreak(tb);
-      const L = riteSeg(tb, 0, 760); if (L < 1 && kind !== 'rebirth' && kind !== 'soul') for (const q of bits) { const r = R * q.q + R * q.sp * riteOut(L) * 1.05; xf.save(); xf.globalCompositeOperation = 'source-over'; xf.globalAlpha = 1 - L * L * L; xf.translate(X + Math.cos(q.a) * r, Y + Math.sin(q.a) * r + 260 * L * L); xf.rotate(q.rot * L); const zz = q.z * (1.1 - .4 * L) * R / 180; xf.beginPath(); q.pts.forEach(([a, b], i) => (i ? xf.lineTo(a * zz, b * zz) : xf.moveTo(a * zz, b * zz))); xf.closePath(); xf.save(); xf.clip(); xf.drawImage(chip, -zz * 1.4, -zz * 1.4, zz * 2.8, zz * 2.8); xf.restore(); xf.globalAlpha *= .45 * (1 + Math.sin(q.a * 9)); xf.fillStyle = '#1b0f08'; xf.fill(); xf.strokeStyle = c0; xf.lineWidth = 1; xf.stroke(); xf.restore(); }
-      for (let i = 0; i < 26 + tier * 14; i += 1) { const l = riteSeg(tb, 0, 500 + riteRnd(i) * 600); if (l >= 1) continue; const a = riteRnd(i + 20) * RITE_TAU, r = R * (.3 + (.9 + riteRnd(i + 2) * 1.3) * riteOut(l)); xf.globalAlpha = 1 - l; xf.fillStyle = col(i); xf.save(); xf.translate(X + Math.cos(a) * r, Y + R * .4 + Math.sin(a) * r + 60 * l * l); xf.rotate(a + Math.PI / 2); riteShard(xf, 0, 0, 1.7 + riteRnd(i + 60) * 2, 5 - 3 * l); xf.restore(); }
+      const burst = { X, Y, R, feet, c0, col, tier }; riteBurstLight(xb, burst, tb);
+      if (kind === 'fusion') helix(tb); else if (kind === 'transcend') { skyPillar(tb); capBreak(tb); crest(tb); } else if (kind === 'soul') soulBlast(tb);
+      if (kind !== 'rebirth' && kind !== 'soul') riteBurstStones(xf, burst, tb, chip);
+      riteBurstShards(xf, burst, tb);
       if (tier && !plain) { // 出来のよい個体は、結果のあとも刻みの輪と欠片が残る
         const q = riteOut(riteSeg(tb, 200, 700)), HR = Math.min(mh * .66, area * .485) * (1.25 - .25 * q); xb.save(); xb.translate(X, feet - mh * .55); xb.rotate(tb / 9000); xb.strokeStyle = tier === 2 ? riteConic(xb, 0, 0) : cA;
         for (const [r, lw, al] of [[1, 7, .22], [1, 2, 1], [.86, 1, .8]]) { xb.globalAlpha = q * al; xb.lineWidth = lw; xb.beginPath(); xb.arc(0, 0, HR * r, 0, RITE_TAU); xb.stroke(); }
@@ -276,15 +332,15 @@ const riteDiscMount = async (host, { W, H, tier: rank = 0, bottom = 236, top = 0
         for (let i = 0; i < 6 + tier * 5; i += 1) { const l = (tb / (1900 + i * 120) + riteRnd(i)) % 1; xf.globalAlpha = Math.sin(l * Math.PI) * riteSeg(tb, 500, 900); xf.fillStyle = col(i); riteShard(xf, X + (riteRnd(i + 5) - .5) * mh * 1.5, feet - l * mh * 1.1, 2.4 + riteRnd(i) * 1.8); }
       }
     }
-    if (word) { word.style.top = `${Y - R * .12}px`; word.style.left = `${X}px`; word.style.opacity = on ? riteSeg(tb, 90, 200) * (1 - riteSeg(tb, 760, 980)) : 0; word.style.transform = `translate(-50%,-50%) scale(${1 + .8 * Math.pow(1 - riteSeg(tb, 90, 330), 3)})`; }
-    flash.style.opacity = on ? .42 * Math.pow(1 - riteSeg(tb, 0, 240), 1.5) : 0;
+    if (word) { word.style.left = `${X}px`; word.style.top = `${Y - R * .06}px`; word.style.opacity = on ? 1 - riteSeg(tb, 1080, 1300) : 0; word.style.transform = `translate(-50%,-50%) scale(${1 - .12 * riteSeg(tb, 1080, 1300)})`; [...word.children].forEach((c, i) => { const q = riteSeg(tb, 200 + i * 230, 380 + i * 230); c.style.opacity = riteSeg(q, 0, .3); c.style.transform = `scale(${1 + 1.9 * Math.pow(1 - q, 2.4)})`; }); }
+    flash.style.opacity = !on && kind === 'transcend' ? HITS.reduce((n, at, i) => Math.max(n, t < at ? 0 : (.1 + .06 * i) * (1 - riteSeg(t, at, at + 150))), 0) : on ? .42 * Math.pow(1 - riteSeg(tb, 0, 240), 1.5) : 0;
     if (plain) actors(t, tb, on, up, hush); else {
       const sc = on ? .72 + .28 * riteBack(riteSeg(tb, 30, 330)) : .7; mons.forEach((m, i) => { m.style.transform = `translateY(${-(1 - riteOut(riteSeg(tb, 60, 460))) * mh * .22}px) scale(${sc})`; m.style.opacity = !on ? 0 : i ? riteSeg(tb, 0, 50) * (1 - riteSeg(tb, 260, 560)) : +(tb > 200); });
     }
     shade.style.opacity = (on ? riteSeg(tb, 250, 460) : kind === 'transcend' || kind === 'soul' || kind === 'rebirth' ? 1 : plain ? 1 - riteSeg(t, 150, 400) : 0) * .6;
-    const r = riteOut(riteSeg(tb, 520, 820)); res.style.opacity = r; res.style.transform = `translateY(${(1 - r) * 34}px)`; res.style.pointerEvents = t >= T.end - 200 ? 'auto' : 'none'; [...res.querySelectorAll('[data-rite-row]')].forEach((e, i) => { e.style.opacity = riteSeg(tb, 600 + i * 55, 760 + i * 55); });
+    const late = T.end - T.burst - 920, r = riteOut(riteSeg(tb, 520 + late, 820 + late)); res.style.opacity = r; res.style.transform = `translateY(${(1 - r) * 34}px)`; res.style.pointerEvents = t >= T.end - 200 ? 'auto' : 'none'; [...res.querySelectorAll('[data-rite-row]')].forEach((e, i) => { e.style.opacity = riteSeg(tb, 600 + late + i * 55, 760 + late + i * 55); });
   };
-  const free = () => { for (const c of [art, face, blur, glow, sheen, back, front, mask, lit, chip]) { c.width = 0; c.height = 0; } };
+  const free = () => { for (const c of [art, face, blur, glow, sheen, back, front, lit, chip]) { c.width = 0; c.height = 0; } };
   // 出来のよい個体の輪は、結果のあとも1.6秒だけ動かして止める(ふつうの個体は、結果が出たら止まる)
-  return { render, free, T, rest: T.end + (tier ? 1600 : 300) };
+  return { render, free, T, rest: T.end + (tier || kind === 'transcend' ? 1600 : 300) };
 };

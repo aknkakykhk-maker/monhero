@@ -68,31 +68,32 @@ const RefreshDiscRite = ({ masu, base, onClose, born = null, again = false }) =>
 };
 
 // 儀式の演出を出している時間。押して早く閉じたら、残りの時計も止める(次の儀式を、前の時計が閉じてしまわないように)
-let riteCloseNow = () => {};
+let riteCloseNow = () => {}, riteStay = () => {}; // riteStay(ms) = いまから ms 後に閉じる(演出の長さに合わせて、結果を読む時間を残す)
 const riteHold = (close, ms) => {
-  let done = false; const run = () => { if (done) return; done = true; clearTimeout(id); close(); }, id = setTimeout(run, homeRefreshOn() ? Math.max(ms, 4100) : ms);
-  riteCloseNow = run; return run;
+  let done = false; const run = () => { if (done) return; done = true; clearTimeout(id); close(); }; let id = setTimeout(run, homeRefreshOn() ? Math.max(ms, 9000) : ms); // 新しい演出は、始まってから riteStay で決め直す。9秒は、始まらなかった時の逃げ道
+  riteCloseNow = run; riteStay = (wait) => { if (done) return; clearTimeout(id); id = setTimeout(run, wait); }; return run;
 };
 
 // 合体・限界突破・超越・魂格進化・転生の演出。1回押すと最後の形へ飛び、もう1回押すと閉じる
 const RITE_SOUNDS = {
   fusion: (b) => [[250, 'audio/se-bt-magic-cast.mp3'], [b, 'audio/se-ms-magic-l.mp3'], [b, 'audio/se-raid-boom.mp3']],
   rebirth: (b) => [[Math.max(0, b - 780), 'audio/se-ms-cut-rise.mp3', b], [b, 'audio/se-ms-strike-l.mp3'], [b + 60, 'audio/se-bt-holy-hit.mp3']],
-  transcend: (b) => [[420, 'audio/se-ms-strike-s.mp3'], [830, 'audio/se-ms-strike-s.mp3'], [1200, 'audio/se-ms-strike-l.mp3'], [b, 'audio/se-raid-boom-big.mp3'], [b, 'audio/se-ms-magic-l.mp3']],
-  soul: (b) => [[Math.max(0, b - 1250), 'audio/se-ms-big-rise.mp3', b - 40], [b, 'audio/se-ms-fire.mp3'], [b, 'audio/se-ms-magic-l.mp3']],
+  transcend: (b) => [[500, 'audio/se-ms-strike-s.mp3'], [1110, 'audio/se-ms-strike-l.mp3'], [1110, 'audio/se-raid-punch.mp3'], [1740, 'audio/se-raid-boom.mp3'], [1740, 'audio/se-ms-strike-l.mp3'], [b, 'audio/se-raid-boom-big.mp3'], [b, 'audio/se-ms-magic-l.mp3'], [b + 380, 'audio/se-ms-strike-l.mp3'], [b + 610, 'audio/se-raid-gong.mp3']],
+  soul: (b, stage) => [[Math.max(0, b - 1500), 'audio/se-ms-big-rise.mp3', b - 220], [b, 'audio/se-raid-boom-big.mp3'], [b, 'audio/se-ms-fire.mp3'], ...(stage >= 3 ? [[b + 380, 'audio/se-ms-magic-l.mp3']] : []), ...(stage === 5 ? [[b + 1050, 'audio/se-bt-holy-hit.mp3'], [b + 1500, 'audio/se-ms-fanfare.mp3']] : [])],
   reincarnate: (b) => [[Math.max(0, b - 1150), 'audio/se-ms-big-rise.mp3', b - 60], [b, 'audio/se-ms-magic-l.mp3'], [b, 'audio/se-raid-boom.mp3']],
 };
 const RefreshRite = ({ kind, main, sub, from = 0, to = 0, word, star, title, badge, children, onClose, silent = false }) => {
   const host = useRef(null), skip = useRef(() => {}), [done, setDone] = useState(false);
   useEffect(() => {
-    const el = host.current; let fx = null, raf = 0, start = 0, gone = false, quiet = () => {}, jump = prefersReducedMotion(); const finish = () => setDone(true), cut = [];
+    const el = host.current; let fx = null, raf = 0, start = 0, gone = false, quiet = () => {}, jump = prefersReducedMotion(); const finish = () => setDone(true), cut = [], show = to > 0 ? { halo: 0, pillar: 0, crown: 0 } : null;
     skip.current = () => { jump = true; quiet(); if (!fx) return; cancelAnimationFrame(raf); fx.render(fx.T.end); finish(); };
     const result = el.querySelector('[data-rite="result"]'), wide = el.offsetWidth > el.offsetHeight;
-    for (const [n, s] of [['aura-from', from], ['aura-to', to]]) { const c = el.querySelector(`[data-rite="${n}"]>canvas`); if (c && s) cut.push(soulAuraMount(c, { stage: s, size: 320, px: 480, sparks: true, still: prefersReducedMotion() })); }
-    riteDiscMount(el, { W: el.offsetWidth, H: el.offsetHeight, kind, stage: to, bottom: wide ? 0 : Math.min(el.offsetHeight * .44, result.offsetHeight), top: parseFloat(getComputedStyle(el).paddingTop) || 0 }).then((made) => {
+    for (const [n, s] of [['aura-from', from], ['aura-to', to]]) { const c = el.querySelector(`[data-rite="${n}"]>canvas`); if (c && s) cut.push(soulAuraMount(c, { show: n === 'aura-to' ? show : null, stage: s, size: 320, px: 480, sparks: true, still: prefersReducedMotion() })); }
+    riteDiscMount(el, { W: el.offsetWidth, H: el.offsetHeight, kind, stage: to, show, bottom: wide ? 0 : Math.min(el.offsetHeight * .44, result.offsetHeight), top: parseFloat(getComputedStyle(el).paddingTop) || 0 }).then((made) => {
       if (gone) { made.free(); return; }
-      fx = made; el.setAttribute('data-ready', '1'); if (jump) { fx.render(fx.T.end); finish(); return; }
-      if (!silent) quiet = riteSounds(RITE_SOUNDS[kind](fx.T.burst));
+      fx = made; el.setAttribute('data-ready', '1'); if (jump) { if (kind !== 'fusion') riteStay(4100); fx.render(fx.T.end); finish(); return; }
+      if (kind !== 'fusion') riteStay(fx.T.end + 2400);
+      if (!silent) quiet = riteSounds(RITE_SOUNDS[kind](fx.T.burst, to));
       const step = (now) => { if (!start) start = now; const t = now - start; fx.render(t); if (t >= fx.T.end) finish(); if (t < fx.rest) raf = requestAnimationFrame(step); };
       raf = requestAnimationFrame(step);
     }).catch(() => { if (gone) return; el.setAttribute('data-ready', 'plain'); finish(); });
@@ -108,7 +109,7 @@ const RefreshRite = ({ kind, main, sub, from = 0, to = 0, word, star, title, bad
       {layer('back')}<div data-rite="shade"/>
       {from > 0 && <div data-rite="aura-from" aria-hidden="true"><canvas/></div>}{to > 0 && <div data-rite="aura-to" aria-hidden="true"><canvas/></div>}
       {mon('mon', main)}{sub && mon('sub', sub)}
-      {layer('front')}{star && <div data-rite="star" aria-hidden="true">{star}</div>}{word && <div data-rite="word" aria-hidden="true">{word}</div>}<div data-rite="flash"/>
+      {layer('front')}{star && <div data-rite="star" aria-hidden="true">{star}</div>}{word && <div data-rite="word" aria-hidden="true">{[...word].map((c, i) => <span key={i}>{c}</span>)}</div>}<div data-rite="flash"/>
       <div data-rite="result" className="mh-rite-result" role="status" aria-live="polite">
         <div className="mh-rite-name"><b>{main.name}</b><span>{title}</span></div>
         <div className="mh-rite-plate">{badge && <div className="mh-rite-badge">{badge}</div>}<div className="mh-rite-stats">{children}</div></div>
@@ -152,4 +153,22 @@ const RefreshFusionRite = ({ d, onClose }) => {
     {d.inheritedReincarnateCount > 0 && <RiteRow wide label={`転生ボーナス ${d.inheritedReincarnateCount}回分`} value="" gain={`強化P +${d.inheritedReincarnatePoints}`}/>}
     <RiteRow wide label="使ったダイヤ" value={d.cost.toLocaleString()}/>
   </RefreshRite>;
+};
+
+// 正面のまま回って止まる円盤石(ほかの画面でも使う)。印 homeRefreshOn() の内側で使う。
+//   <RefreshSpinDisc size={220} tone="gold" ms={1100} turns={3} onStop={…}>{止まったあとに重ねる物}</RefreshSpinDisc>
+//   tone = blue / gold / rainbow。easing = stop(速く始まり減速)/ rise(ゆっくりから加速して急に止まる)。
+//   still = true か、動きを減らす設定では、止まった形をすぐ出す。途中で still を true にすると、その場で止まった形になる
+const RefreshSpinDisc = ({ size = 220, tone = 'blue', ms = 1100, turns = 3, easing = 'stop', still = false, onStop, children }) => {
+  const box = useRef(null), stop = useRef(onStop), halt = useRef(still), jump = useRef(() => {}); stop.current = onStop; halt.current = still;
+  const [done, setDone] = useState(false);
+  useEffect(() => { if (still) jump.current(); }, [still]);
+  useEffect(() => {
+    let raf = 0, gone = false, disc = null, over = false, start = 0; const end = () => { if (over || gone) return; over = true; cancelAnimationFrame(raf); if (disc) disc.run(1); setDone(true); if (stop.current) stop.current(); };
+    jump.current = () => { if (disc) end(); };
+    riteSpinDiscMount(box.current, { size, tone, turns, easing }).then((d) => { if (gone) { d.free(); return; } disc = d; box.current.setAttribute('data-ready', '1'); if (halt.current || prefersReducedMotion()) { end(); return; }
+      const step = (now) => { if (!start) start = now; const p = (now - start) / ms; if (p >= 1) { end(); return; } d.run(p, Math.min(1, p * 2.2)); raf = requestAnimationFrame(step); }; raf = requestAnimationFrame(step); }).catch(end); // 描けなくても、止まった知らせは必ず出す
+    return () => { gone = true; cancelAnimationFrame(raf); if (disc) disc.free(); };
+  }, [size, tone]);
+  return <div ref={box} className="mh-spin-disc" style={{ width: size, height: size }}>{['rim', 'face', 'blur', 'sheen', 'glow'].map((n) => <canvas key={n} data-disc={n} aria-hidden="true"/>)}{done && children ? <div className="mh-spin-disc-on">{children}</div> : null}</div>;
 };

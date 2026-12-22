@@ -11450,7 +11450,8 @@ function MonsterHeroGame() {
       if (gained > 0 && STAT_POINT_KEYS[key]) lines.push(`基礎${STAT_POINT_KEYS[key]} +${gained}`);
     });
     const base = ALL_PLAYER_MONSTERS[applied.masu.baseId];
-    setEffect({ type:'transcendEnhance', label:'超越強化！', icon:'🌟', monEmoji:base?.emoji,
+    // 新しい見た目では、その場で光らせる(65-refresh-enhance.jsx)ので、全画面の札は出さない
+    if (!homeRefreshOn()) setEffect({ type:'transcendEnhance', label:'超越強化！', icon:'🌟', monEmoji:base?.emoji,
       imgUrl:base?.iconUrl, baseId:applied.masu.baseId, colors:getMasuColors(applied.masu),
       subLabel:lines.join('\n') });
     setTimeout(()=>setEffect(null), TRANSCEND_ENHANCE_FX_MS);

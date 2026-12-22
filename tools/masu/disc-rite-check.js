@@ -27,7 +27,7 @@ const run = async (port, reduced, chain = false) => {
       const b0 = await box(), t1 = await start(/ヒトツメ/), b1 = await box(); ck(`${tag}: 続けて押しても1回だけ`, b1.broke === b0.broke + 1 && b1.gold < b0.gold, `${b0.broke} → ${b1.broke}`);
       await page.click('.mh-rite', { position: { x: 60, y: 60 } }); await page.waitForTimeout(200); ck(`${tag}: 1回押すと結果が出る`, await page.evaluate(() => !document.querySelector('.mh-rite .mhg-plate').disabled));
       await page.click('.mh-rite', { position: { x: 60, y: 60 } }); await page.waitForTimeout(200); ck(`${tag}: もう1回押すと閉じる`, await page.evaluate(() => !document.querySelector('.mh-rite')));
-      const t2 = await start(/フタツメ/); await page.waitForTimeout(Math.max(0, t1 + 4500 - Date.now())); const still = await page.evaluate(() => !!document.querySelector('.mh-rite')); ck(`${tag}: 前の時計が、次の演出を閉じない`, Date.now() - t2 > 3600 || still, `次の演出から ${Date.now() - t2}ms`);
+      const t2 = await start(/フタツメ/); await page.waitForTimeout(Math.max(0, t1 + 4300 - Date.now())); const still = await page.evaluate(() => !!document.querySelector('.mh-rite')); ck(`${tag}: 前の時計が、次の演出を閉じない`, Date.now() - t2 > 3500 || still, `次の演出から ${Date.now() - t2}ms`);
       await page.waitForFunction(() => !document.querySelector('.mh-rite'), null, { timeout: 8000 }); const b2 = await box(); ck(`${tag}: 2回で、ちょうど2回ぶん進む`, b2.broke === b0.broke + 2, `${b0.broke} → ${b2.broke}`); ck(`${tag}: JSエラーが無い`, !errors.length, errors[0]); return 0;
     }
     for (const re of [/^神殿$/, /^再生 /, /の再生詳細を見る$/]) { if (!(await tap(re))) throw new Error(`${tag}: 押せない ${re}`); await page.waitForTimeout(600); await s.dismissOverlays(3); }

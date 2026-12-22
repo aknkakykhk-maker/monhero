@@ -464,6 +464,10 @@
       "role": "画面: 超越強化(MASU_TRANSCEND_ENHANCE)"
     },
     {
+      "file": "65-refresh-enhance.jsx",
+      "role": "全画面の一新 D組: 強化の画面の新しい形(祭壇に立つ本人・8項目を1画面・決めたらその場で光る)。計算と保存は 65-screen-masu-enhance.jsx のまま"
+    },
+    {
       "file": "65-screen-masu-enhance.jsx",
       "role": "画面: マスモン強化(MASU_ENHANCE)"
     },
