@@ -300,6 +300,7 @@ const EXPORTED_NAMES = [
   'buildFusionBreakthroughPlan',
   'buildFusionDiamondSummary',
   'buildFusionSoulRankInheritancePlan',
+  'buildSoulRankRescue',
   // 合体の実処理を取り出して動かす(tools/market/wallet-latest-value-check.js)
   'transferableReincarnateBonus',
   'inheritedReincarnateBonusPointsOf',
