@@ -38,6 +38,10 @@ const SAVE_LINE_RE = /localStorage\.(removeItem|clear)\(|_migrated_v\d|indexedDB
 //   ・保存値を読み戻す行(raw.〜 を読む・restore / normalize〜 / msxNorm〜 / 〜Norm( を呼ぶ・storeSet で書く)
 const SAVE_SHAPE_FILE_RE = /(^|\/)[^/]*(store|storage|backup|save|record)[^/]*\.(jsx|js)$/i;
 const SAVE_SHAPE_LINE_RE = /\braw\??\.[A-Za-z_]\w*|\b(restore|normalize[A-Z]\w*|msxNorm\w*|\w+Norm)\s*\(|\bstoreSet\(/;
+// canvas の描画の g.restore() は、保存を読み戻す行ではない(2026-12-23: 地図の道を描く行で「保存データ=必須」と出た)。
+// 引数なしで、1文字の名前か 〜ctx に付いた物だけを外す。ASSET_CACHE.restore() や restore(値) は今までどおり数える
+const CANVAS_RESTORE_RE = /\b(?:[a-z]|\w*[cC]tx)\.restore\(\s*\)/g;
+const saveShapeLine = (line) => SAVE_SHAPE_LINE_RE.test(line.replace(CANVAS_RESTORE_RE, ''));
 const RANK_LINE_RE = /\.rpc\(\s*['"`]|\.from\(\s*['"`][a-z_]+['"`]\s*\)\s*\.\s*(insert|upsert|update|delete)|\.(upsert|insert)\(\s*[\[{]|submit[A-Z]\w*(Score|Rank|Record|Result)\w*\s*[=(]/;
 const FLAG_FILE = PARTS + '17-release-changelog-login-missions.jsx';
 const FLAG_LINE_RE = /^\s*[A-Za-z]\w*:\s*true\s*,|_RELEASE\w*\s*=\s*true\b/;
@@ -109,7 +113,7 @@ function judge({ base } = {}) {
   for (const [key, f] of removedKeys) if (!addedKeys.has(key) && !existsAt(key, '')) save.push(`★保存キー ${key} を使う行がすべて消えた(${path.basename(f)})。既存のキーは消さない決まり`);
   {
     const code = (line) => line.trim() && !/^\s*(\/\/|\*|\/\*)/.test(line);
-    const shape = added.filter(([f, line]) => code(line) && (SAVE_SHAPE_FILE_RE.test(f) || SAVE_SHAPE_LINE_RE.test(line)) && !SAVE_FILES.includes(f));
+    const shape = added.filter(([f, line]) => code(line) && (SAVE_SHAPE_FILE_RE.test(f) || saveShapeLine(line)) && !SAVE_FILES.includes(f));
     if (shape.length) save.push(`保存の形に項目を足している/変えている(既存のキーの値)${shape.length} 行(${[...new Set(shape.map(r => path.basename(r[0])))].slice(0, 4).join('・')})`);
   }
   for (const [f, line] of [...added, ...removed]) if (SAVE_LINE_RE.test(line)) { save.push(`保存を消す・移す行に触れている(${path.basename(f)}): ${cut(line.trim(), 70)}`); break; }
@@ -191,4 +195,4 @@ function compareLine() {
 }
 
 if (require.main === module) main();
-module.exports = { judge, format, compareLine, lookLine, LOOK_FILE_RE };
+module.exports = { judge, format, compareLine, lookLine, LOOK_FILE_RE, saveShapeLine };
