@@ -30,6 +30,11 @@ const RBTO_TOP = Object.freeze([
   { id: 'text', name: '判定の字', title: '判定の字', hint: 'うまさを知らせる字を出すか', key: 'judgmentTextDisplay', rows: ['判定文字表示'], onoff: ['出さない', '出す'] },
   { id: 'look', name: '派手さ', title: '見た目の派手さ', hint: '光と動きを1回で決める', rows: ['見た目のおまかせ'], look: true },
 ]);
+// 縦の「くわしい設定」では、見本を帯にして出す。開いた行が画面の上の方・真ん中の物なら、帯もそこへ動かす(ほかは、叩く線のまわり)
+const RBTO_FOCUS = Object.freeze({
+  top: ['コンボ数', 'フルコンボ表示', '自己ベスト比', 'ライフ表示の大きさ', '演奏中は曲名を薄くする', 'コンボの節目', 'fx:comboBounce', 'fx:combo100', 'fx:fullComboBig', 'ノーツの出る位置', 'レーンカバー', 'fx:roadFog', 'fx:laser', 'fx:searchlight'],
+  mid: ['両サイドのマスモン｜濃さ', '両サイドのマスモン｜動き', 'マスモン｜能力中に光らせる', 'マスモン｜能力のカットイン', '背景の絵', 'ライブ背景', 'fx:stageBlur', 'fx:stageBright', 'fx:sparks', 'fx:penlight', 'ラッキーラッシュ'],
+});
 const RBTO_LOOKS = Object.freeze({ LIGHT: '軽い', STANDARD: 'ふつう', VIVID: '派手', FULL: '全部のせ' });
 const rbtoLookName = (draft) => RBTO_LOOKS[rhythmLookPresetOf(draft)] || '自分で';
 
@@ -99,7 +104,7 @@ const RbtoLive = React.memo(({ settings, entries, breederName, width, height, sc
   // 大きさが変わったら測り直させる(端末を回した時・棚へ入った時)
   useEffect(() => { if (!awake || typeof window === 'undefined') return undefined; const timer = setTimeout(() => window.dispatchEvent(new Event('resize')), 60); return () => clearTimeout(timer); }, [scale, width, height, awake]);
   const nothing = useCallback(() => {}, []);
-  const adjust = useMemo(() => ({ phase: 'try', preview: true, key: gen, ground: settings.judgmentLineHeight, onEnd: nothing, onFix: nothing, onLoop: () => setGen((g) => g + 1) }), [gen, settings.judgmentLineHeight, nothing]);
+  const adjust = useMemo(() => ({ phase: 'try', preview: true, quick: true, key: gen, ground: settings.judgmentLineHeight, onEnd: nothing, onFix: nothing, onLoop: () => setGen((g) => g + 1) }), [gen, settings.judgmentLineHeight, nothing]);
   return <div ref={boxRef} className="rbto-live" aria-hidden="true" style={{ width, height, transform: `scale(${scale})` }}>
     {poster && <img src={poster} alt="" draggable={false} className="rbto-poster"/>}
     {awake && <RhythmTapTest key={`rbto-${gen}`} song={RHYTHM_OPTION_PREVIEW_SONG} difficulty={RHYTHM_OPTION_PREVIEW_DIFFICULTY} settings={settings} monsterEntries={entries || []} breederName={breederName} bestRecord={null} lineAdjust={adjust} onComplete={nothing} onExit={nothing}/>}
@@ -114,6 +119,8 @@ const RefreshBeatOptions = ({ draft, setDraft, setMessage, collectRows, rowSink,
   const [openRow, setOpenRow] = useState(''), [helpRow, setHelpRow] = useState(''), [query, setQuery] = useState(''), [changedOnly, setChangedOnly] = useState(false);
   // 数の幅・刻みは、いまの行から1回だけ受け取る(数字をここへ書き写さない)
   const [steps] = useState(() => { collectRows(); return { ...rowSink.step }; });
+  // 「戻しました」「保存しました」の知らせは、少し出して消す(下の行を隠し続けない)
+  useEffect(() => { if (!message) return undefined; const timer = setTimeout(() => setMessage(''), 2400); return () => clearTimeout(timer); }, [message]);
   const change = (key, next) => { setDraft((cur) => normalizeRhythmSettings({ ...cur, [key]: next })); setMessage(''); };
   // 画面の大きさ(縦横ボタンで回している時も、回す前の大きさで測れる offset を使う)
   const [size, setSize] = useState({ w: 390, h: 844 });
@@ -125,9 +132,10 @@ const RefreshBeatOptions = ({ draft, setDraft, setMessage, collectRows, rowSink,
   }, []);
   const wide = size.w > size.h, low = !wide && size.h < 660, top = page === 'top';
   // 見本の置き場所。縦: 上の題と下の石のあいだ / 横: 左の欄。棚の中では、縦は下の方(叩く線のまわり)だけを帯に出す
-  const room = wide ? (top ? { w: size.w - 244 - 156, h: size.h - 116 } : { w: size.w * 0.44 - 20, h: size.h - 66 }) : top ? { w: size.w - (low ? 128 : 148), h: size.h - (low ? 276 : 316) } : { w: size.w, h: size.h };
-  const scale = Math.max(0.2, Math.min(1, wide || top ? Math.min(room.w / size.w, room.h / size.h) : Math.min((size.w - (low ? 128 : 148)) / size.w, (size.h - (low ? 276 : 316)) / size.h)));
-  const strip = !wide && !top ? Math.round(size.h * (low ? 0.24 : 0.28)) : 0;
+  const room = wide ? (top ? { w: size.w - 244 - 160, h: size.h - 124 } : { w: size.w * 0.44 - 24, h: size.h - 74 }) : top ? { w: size.w - (low ? 134 : 158), h: size.h - (low ? 286 : 330) } : { w: size.w, h: size.h };
+  const scale = Math.max(0.2, Math.min(1, wide || top ? Math.min(room.w / size.w, room.h / size.h) : Math.min((size.w - (low ? 134 : 158)) / size.w, (size.h - (low ? 286 : 330)) / size.h)));
+  const strip = !wide && !top ? Math.round(size.h * (low ? 0.24 : 0.28)) : 0, tall = Math.round(size.h * scale);
+  const focus = RBTO_FOCUS.top.includes(openRow) ? 0 : RBTO_FOCUS.mid.includes(openRow) ? strip * 0.5 - tall * 0.42 : strip * 0.8 - tall * (1 - Number(draft.judgmentLineHeight) / 100);
 
   const item = RBTO_TOP.find((x) => x.id === pick) || RBTO_TOP[0], info = item.key ? steps[item.key] : null;
   const lookNow = RHYTHM_LOOK_PRESETS.findIndex((x) => x.id === rhythmLookPresetOf(draft));
@@ -164,30 +172,31 @@ const RefreshBeatOptions = ({ draft, setDraft, setMessage, collectRows, rowSink,
   const shelves = needRows ? [...RBTO_SHELVES.map((x) => ({ ...x, rows: x.items.map(([id, name]) => rowInfo(id, name)).filter(Boolean) })),
     { id: 'other', name: 'そのほか', rows: raw.filter((row) => !taken.has(idOf(row))).map((row) => rowInfo(idOf(row), idOf(row))) }].filter((x) => x.rows.length) : [];
   const all = shelves.flatMap((x) => x.rows.map((r) => ({ ...r, shelf: x.name })));
-  const changedCount = all.filter((r) => r.changed).length;
+  const tops = needRows ? RBTO_TOP.flatMap((t) => t.rows.map((id) => ({ ...rowInfo(id, t.rows.length > 1 && id === 'タップ音のセット' ? '叩く音の種類' : t.title), shelf: '最初の画面' }))).filter((r) => r.row) : [];
+  const changedCount = [...tops, ...all].filter((r) => r.changed).length;
   const word = rbtoPlain(query);
   // 前の名前(レーンカバーなど)でも見つかる。最初の画面の8つも、探した時は出す
-  const found = word || changedOnly ? [...RBTO_TOP.flatMap((t) => t.rows.map((id) => ({ ...rowInfo(id, t.title), shelf: '最初の画面' }))).filter((r) => r.row && (!changedOnly || r.changed)), ...all.filter((r) => !changedOnly || r.changed)]
+  const found = word || changedOnly ? [...tops, ...all].filter((r) => !changedOnly || r.changed)
     .filter((r) => !word || [r.name, r.old, r.hint, r.shelf, typeof r.row.description === 'string' ? r.row.description : ''].some((t) => rbtoPlain(t).includes(word))) : null;
   const go = (next) => { setPage(next); setOpenRow(''); setHelpRow(''); setSheet(false); if (next === 'top') { setQuery(''); setChangedOnly(false); } try { listRef.current?.scrollTo({ top: 0 }); } catch (_) {} try { if (typeof MH_PAGE_OFFSET_GUARD !== 'undefined') MH_PAGE_OFFSET_GUARD.check(); } catch (_) {} };
   const back = () => { if (sheet) { setSheet(false); return; } if (top) { onBack(); return; } go(page === 'shelves' ? 'top' : 'shelves'); };
   const shelf = shelves.find((x) => x.id === page), pageTitle = top ? 'オプション' : shelf ? shelf.name : 'くわしい設定';
 
   const drawRow = (r) => {
-    const open = openRow === r.id, help = helpRow === r.id, long = r.row.description;
+    const open = openRow === r.id, help = helpRow === r.id, long = r.row.description, where = r.shelf ? <i className="rbto-where">{r.shelf}</i> : null; // 探した時だけ、どの棚の物かを添える
     const helpText = help && long ? <div className="rbto-help" style={JA_WRAP_STYLE}>{typeof long === 'string' ? jaWrap(long) : long}</div> : null;
     const helpChip = long ? <button type="button" className="rbto-q" aria-expanded={help} aria-label={`${r.name}の説明`} onClick={() => setHelpRow(help ? '' : r.id)}>{help ? '閉じる' : '?'}</button> : null;
     if (r.lamp) return <li key={r.id} data-rbto-row={r.id} data-kind="lamp" data-changed={r.changed ? '1' : undefined}>
-      <div className="rbto-line"><button type="button" role="switch" aria-checked={draft[r.lamp] === true} data-rhythm-option-onoff={r.lamp} className="rbto-name" onClick={() => change(r.lamp, draft[r.lamp] !== true)}><span><b>{jaWrap(r.name)}</b>{r.hint && <small>{jaWrap(r.hint)}</small>}</span><i className="rbto-lamp" aria-hidden="true"/></button>{helpChip}</div>{r.row.extra}{helpText}</li>;
+      <div className="rbto-line"><button type="button" role="switch" aria-checked={draft[r.lamp] === true} data-rhythm-option-onoff={r.lamp} className="rbto-name" onClick={() => change(r.lamp, draft[r.lamp] !== true)}><span>{where}<b>{jaWrap(r.name)}</b>{r.hint && <small>{jaWrap(r.hint)}</small>}</span><i className="rbto-lamp" aria-hidden="true"/></button>{helpChip}</div>{r.row.extra}{helpText}</li>;
     return <li key={r.id} data-rbto-row={r.id} data-open={open ? '1' : undefined} data-changed={r.changed ? '1' : undefined}>
-      <div className="rbto-line"><button type="button" aria-expanded={open} className="rbto-name" onClick={() => { setOpenRow(open ? '' : r.id); setHelpRow(''); }}><span><b>{jaWrap(r.name)}</b>{open && r.hint && <small>{jaWrap(r.hint)}</small>}</span><em>{r.value}</em></button>{open && helpChip}</div>
+      <div className="rbto-line"><button type="button" aria-expanded={open} className="rbto-name" onClick={() => { setOpenRow(open ? '' : r.id); setHelpRow(''); }}><span>{where}<b>{jaWrap(r.name)}</b>{open && r.hint && <small>{jaWrap(r.hint)}</small>}</span><em>{r.value}</em></button>{open && helpChip}</div>
       {open && <div className="rbto-body">{r.row.control}{r.row.extra}{helpText}</div>}</li>;
   };
   const settings = useMemo(() => ({ ...draft, vibrationEnabled: false, renderQuality: draft.renderQuality === 'HIGH' || draft.renderQuality === 'AUTO' ? 'STANDARD' : draft.renderQuality }), [draft]);
   const poster = wide ? '' : (RHYTHM_LOOK_PRESETS[Math.max(0, lookNow)] || {}).image;
-  const save = <button type="button" onClick={onSave} data-rhythm-options-save data-dirty={dirty ? 'true' : 'false'} disabled={!dirty} className="rbto-save">{dirty ? '保存' : '保存済み'}</button>;
-  const live = <div className="rbto-frame" style={{ width: strip ? size.w : Math.round(size.w * scale), height: strip || Math.round(size.h * scale) }}>
-    <div className="rbto-hold" style={{ left: strip ? Math.round((size.w - size.w * scale) / 2) : 0, top: strip ? strip - Math.round(size.h * scale) : 0 }}>
+  const save = <button type="button" onClick={onSave} data-rhythm-options-save data-dirty={dirty ? 'true' : 'false'} disabled={!dirty} className="rbto-save">{dirty ? <><span>保存</span><small data-rhythm-options-unsaved>まだ保存していません</small></> : '保存済み'}</button>;
+  const live = <div className="rbto-frame" style={{ width: strip ? size.w : Math.round(size.w * scale), height: strip || tall }}>
+    <div className="rbto-hold" style={{ left: strip ? Math.round((size.w - size.w * scale) / 2) : 0, top: strip ? Math.round(Math.max(strip - tall, Math.min(0, focus))) : 0 }}>
       <RbtoLive settings={settings} entries={previewEntries} breederName={breederName} width={size.w} height={size.h} scale={scale} poster={poster} onLive={onLive}/></div></div>;
   return <main ref={rootRef} data-rhythm-options data-rbto={page} data-wide={wide ? '1' : undefined} data-low={low ? '1' : undefined}>
     <header><button type="button" aria-label="戻る" onClick={back} className="rbto-back">戻る</button><h2>{pageTitle}</h2>
@@ -206,7 +215,7 @@ const RefreshBeatOptions = ({ draft, setDraft, setMessage, collectRows, rowSink,
             : <ul className="rbto-shelves">{shelves.map((x) => { const n = x.rows.filter((r) => r.changed).length; return <li key={x.id}><button type="button" data-rbto-shelf={x.id} onClick={() => go(x.id)}><b>{x.name}</b><em data-changed={n ? '1' : undefined}>{n ? `${n}つ変えた` : `${x.rows.length}個`}</em></button></li>; })}</ul>}
       </div>}
     <footer data-rhythm-options-actions>
-      {message ? <p role="status">{message}</p> : dirty && <p data-rhythm-options-unsaved>{jaWrap('変えた設定はまだ保存していません')}</p>}
+      {message && <p role="status">{message}</p>}
       <div>{top ? <button type="button" className="rbto-more" data-rbto-more="" onClick={() => go('shelves')}>くわしい設定</button> : <button type="button" className="rbto-more" onClick={onReset}>最初の設定に戻す</button>}{save}</div>
     </footer>
     {sheet && top && <div className="rbto-sheet" role="dialog" aria-label={`${item.title}を細かく変える`}>
@@ -240,10 +249,10 @@ ${O}>.rbto-stones{flex:none;display:grid;grid-template-columns:repeat(4,minmax(0
 ${O}>.rbto-stones>button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:0;min-height:58px;padding:0 2px 4px;border:0;color:#d9d0f6;background:${RFB_INSET};box-shadow:inset 0 0 0 1px #4f4386;clip-path:${rfbCut(7)}}${O}>.rbto-stones small{font-size:12px;font-weight:900;white-space:nowrap}${O}>.rbto-stones b{font-size:16px;line-height:1.15;color:#ffe09a;font-variant-numeric:tabular-nums;white-space:nowrap}
 ${O}>.rbto-stones>button[aria-pressed=true]{color:#fff;${rfbPlate('#7a69c4', 30, 20, 'gold')}}
 /* 下のボタン */
-${O}>footer{z-index:2;flex:none;padding:8px 12px calc(9px + var(--mh-sa-bottom,0px));background:${BAND};border-top:3px solid #e0ad45;box-shadow:0 -1px 0 #6b430f}${O}>footer>p{margin:0 0 5px;text-align:center;font-size:12px;font-weight:900;color:#ffd98a}${O}>footer>div{display:grid;grid-template-columns:1.1fr .9fr;gap:9px}
-${O}>footer button{min-height:52px;padding:0 6px 5px;font-size:16px;white-space:nowrap}${O} .rbto-more{${RFB_IRON}}${O} .rbto-save{${RFB_MAIN}}${O} .rbto-save:disabled{border:0!important;color:#a99bd8!important;text-shadow:none;background:${RFB_INSET}!important;box-shadow:inset 0 0 0 1px #4f4386!important}
+${O}>footer{z-index:2;flex:none;padding:8px 12px calc(9px + var(--mh-sa-bottom,0px));background:${BAND};border-top:3px solid #e0ad45;box-shadow:0 -1px 0 #6b430f}${O}>footer{position:relative}${O}>footer>p{position:absolute;left:50%;bottom:calc(100% + 8px);z-index:3;width:max-content;max-width:calc(100% - 24px);margin:0;padding:7px 14px;transform:translateX(-50%);text-align:center;font-size:13px;font-weight:900;color:#ffe09a;background:#140c22f2;box-shadow:0 0 0 1px #c08d33;pointer-events:none}${O}>footer>div{display:grid;grid-template-columns:1.1fr .9fr;gap:9px}
+${O}>footer button{min-height:52px;padding:0 6px 5px;font-size:16px;white-space:nowrap}${O} .rbto-more{${RFB_IRON}}${O} .rbto-save{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;line-height:1.15;${RFB_MAIN}}${O} .rbto-save>small{font-size:11px;font-weight:900}${O} .rbto-where{display:block;font-size:11px;font-style:normal;font-weight:900;color:#c9a55c}${O} .rbto-save:disabled{border:0!important;color:#a99bd8!important;text-shadow:none;background:${RFB_INSET}!important;box-shadow:inset 0 0 0 1px #4f4386!important}
 /* くわしい設定: 棚と行 */
-${O}[data-rbto]:not([data-rbto=top]):not([data-wide])>.rbto-mid{flex:none;padding:0;border-bottom:3px solid #e0ad45}${O}[data-rbto]:not([data-rbto=top]):not([data-wide]) .rbto-frame{box-shadow:none}
+${O}[data-rbto]:not([data-rbto=top]):not([data-wide])>.rbto-mid{flex:none;padding:0;border-bottom:3px solid #e0ad45}${O}[data-rbto]:not([data-rbto=top]):not([data-wide]) .rbto-frame{box-shadow:none;background:none}${O} .rbto-hold{transition:top .28s ease}@media(prefers-reduced-motion:reduce){${O} .rbto-hold{transition:none}}
 ${O}>.rbto-list{flex:1 1 0;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:8px 12px 14px;background:linear-gradient(#1a1436b8,#0d0a1fe6)}${O} .rbto-list ul{margin:0;padding:0;list-style:none}
 ${O} .rbto-find{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px;margin-bottom:6px}${O} .rbto-find>input{min-height:44px;min-width:0;padding:0 12px;border:0;border-radius:0;color:#fff;font-size:16px;font-weight:700;background:#070411;box-shadow:inset 0 3px 8px #000,inset 0 0 0 1px #8d80c4}${O} .rbto-find>input::placeholder{color:#a99bd8}
 ${O} .rbto-find>button{min-height:44px;padding:0 11px 3px;font-size:13px;white-space:nowrap;${RFB_IRON}}${O} .rbto-find>button[aria-pressed=true]{color:#fff!important;${rfbPlate('#7a69c4', 30, 20, 'sel')}}
@@ -267,9 +276,9 @@ ${O} .rbto-sheethead{flex:none;display:flex;align-items:center;justify-content:s
 ${O}[data-low]>header{min-height:48px}${O}[data-low]>.rbto-title{padding:5px 14px 0}${O}[data-low]>.rbto-title b{font-size:16px}${O}[data-low]>.rbto-title small{font-size:11px}${O}[data-low] .rbto-value{min-height:42px;font-size:23px}${O}[data-low] .rbto-pm{width:54px;height:92px}${O}[data-low]>.rbto-stones{gap:5px;padding:5px 8px 7px}${O}[data-low]>.rbto-stones>button{min-height:47px}${O}[data-low]>.rbto-stones small{font-size:11px}${O}[data-low]>.rbto-stones b{font-size:14px}${O}[data-low]>footer{padding-top:6px}${O}[data-low]>footer button{min-height:46px;font-size:15px}
 /* 横(縦横ボタンで回した時も) */
 ${W}{display:grid;grid-template-columns:minmax(0,1fr) 244px;grid-template-rows:auto auto minmax(0,1fr) auto}${W}>header{grid-area:1/1/2/3;min-height:46px;padding-block:1px}${W}>.rbto-title{grid-area:2/1/3/2;justify-content:center;gap:34px;padding:5px 18px 0}${W} .rbto-value{min-height:42px}
-${W}>.rbto-mid{grid-area:3/1/5/2;padding:4px 8px 8px}${W}>.rbto-stones{grid-area:2/2/4/3;grid-template-columns:repeat(2,minmax(0,1fr));align-content:stretch;padding:8px 12px 6px 4px}${W}>.rbto-stones>button{min-height:44px}${W}>footer{grid-area:4/2/5/3;padding:4px 12px calc(7px + var(--mh-sa-bottom,0px)) 4px;border-top:0;box-shadow:none;background:none}${W}>footer button{min-height:46px;font-size:14px}${W}>footer>p{margin-bottom:2px;font-size:11px}
+${W}>.rbto-mid{grid-area:3/1/5/2;padding:4px 8px 8px}${W}>.rbto-stones{grid-area:2/2/4/3;grid-template-columns:repeat(2,minmax(0,1fr));align-content:stretch;padding:8px 12px 6px 4px}${W}>.rbto-stones>button{min-height:44px}${W}>footer{grid-area:4/2/5/3;padding:4px 12px calc(7px + var(--mh-sa-bottom,0px)) 4px;border-top:0;box-shadow:none;background:none}${W}>footer button{min-height:46px;font-size:14px}
 ${W}:not([data-rbto=top]){grid-template-columns:44% minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto}${W}:not([data-rbto=top])>.rbto-mid{grid-area:2/1/4/2}${W}>.rbto-list{grid-area:2/2/3/3}${W}:not([data-rbto=top])>footer{grid-area:3/2/4/3;padding-left:10px}
-${W}>.rbto-sheet{left:auto;top:0;width:min(420px,52%);max-height:none;border-top:0;border-left:3px solid #e0ad45}
+${W}>.rbto-sheet{left:auto;top:0;width:min(340px,46%);max-height:none;border-top:0;border-left:3px solid #e0ad45}
 /* まだ保存していない時の確認 */
 ${RFB_H} main[data-rbto] [data-rhythm-options-leave]>div{padding:18px 16px 22px!important;border:0!important;${rfbPlate('#3a2f72', 60, 20, 'gold')}}${O} [data-rhythm-options-leave-save]{min-height:52px;${RFB_MAIN}}${O} [data-rhythm-options-leave-discard]{${RFB_IRON}}${O} [data-rhythm-options-leave-cancel]{color:#d9d0f6!important}
 `; };

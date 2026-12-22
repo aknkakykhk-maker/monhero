@@ -3807,7 +3807,8 @@ if(!mountedRef.current||generation!==generationRef.current){audio.stop();return;
    案内が要らない番は null が返り、待たない(80-screen-rhythm-quest.jsx の beatQuestPlayGate) */
 {const gq=dungeonRef.current&&dungeonRef.current.quest;const gate=gq&&gq.turn&&typeof beatQuestPlayGate==='function'?beatQuestPlayGate(gq):null;if(gate&&typeof gate.then==='function'){await gate.catch(()=>true);if(!mountedRef.current||generation!==generationRef.current){audio.stop();return;}}}
 /* ビートクエストのターン制は 3・2・1 を出さない(r1213-001 追記6「毎回321ってなるのテンポ悪い」)。譜面の頭に2拍の助走がある */
-if(!(dungeonRef.current&&dungeonRef.current.quest&&dungeonRef.current.quest.turn)&&!await runCountdown(generation)){audio.stop();return;}
+/* オプションの中の見本(lineAdjust.quick)も、くり返すたびに数えない */
+if(!(dungeonRef.current&&dungeonRef.current.quest&&dungeonRef.current.quest.turn)&&!(lineAdjustRef.current&&lineAdjustRef.current.quick)&&!await runCountdown(generation)){audio.stop();return;}
 if(!mountedRef.current||generation!==generationRef.current){audio.stop();return;}
 rhythmSongPrepSignal(false,song.songId);
 if(questAudioCurrent){
