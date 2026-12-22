@@ -21,6 +21,7 @@ const make = ({ delay = 0, silent = false } = {}) => {
   return { K: c.K, log, n: (t, s) => log.filter((x) => x[0] === t && (!s || x[1] === `audio/se-${s}.mp3`)).length };
 };
 (async () => {
+  ok('部品の一覧(parts.json)に、Audio_ の後ろで並んでいる(並べないとゲームに入らない)', (() => { const f = JSON.parse(fs.readFileSync(path.join(__dirname, '../../monster-hero/src/parts/parts.json'), 'utf8')).parts.map((x) => x.file); return f.indexOf('14-se-kit.jsx') > f.indexOf('14-audio.jsx'); })());
   let t = make();
   t.K.load(['cb-play']); ok('先に読む', t.n('load', 'cb-play') === 1);
   t.K.play('cb-play'); t.K.play('cb-play'); await wait(5);
