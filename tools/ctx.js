@@ -24,6 +24,7 @@
 //   node tools/ctx.js dept [部]              … 部署別の手引き（受け持つファイル・入口の関数・検査・決まり）
 //   node tools/ctx.js decisions <部>         … 社長の決めごと台帳から、進め方と自分の部に関わる行だけ
 //   node tools/ctx.js gate                   … いまの変更にミハリ(検査部)の確認が要るかを判定
+//   node tools/ctx.js live                    … 本番が main に追い付いているか(30分以上古ければ⚠)
 //   node tools/ctx.js nightly [--start]      … 夜の検査の様子 / 手で起こす(定時が動かなかった朝に)
 //   node tools/ctx.js handoff <部> [--write] … 会話を替えるときの引き継ぎメモの下書き
 //   node tools/ctx.js still <絵…> [--screen 語] … 窓口の止め絵の点検（空きの帯を測る・拡大の切り出し・参考と台帳の行）
@@ -597,6 +598,11 @@ function cmdNightly(argv) {
   nightlyLine(true);
 }
 
+function liveLine() {
+  const r = spawnSync(process.execPath, [path.join(__dirname, 'repo', 'live-age.js')], { cwd: ROOT, encoding: 'utf8', timeout: 90000 });
+  return (r.stdout || r.stderr || '本番の版: 確かめられなかった').trim().slice(0, 300);
+}
+
 function cmdBrief(argv, opts) {
   const branch = git(['rev-parse', '--abbrev-ref', 'HEAD']);
   const upstream = git(['rev-parse', '--abbrev-ref', '--symbolic-full-name', '@{u}']) || '（追跡先なし）';
@@ -612,6 +618,8 @@ function cmdBrief(argv, opts) {
   // 社長の頼みで完了でない物の数（追跡表。2026-11-14 社長「お願いしたのに漏れてるの多い」）
   try { const t = require('./team/requests').summary(); if (t) console.log(`\n${t}  → node tools/ctx.js todo <自分の部>`); } catch (e) { /* 表が読めなくても brief は出す */ }
   nightlyLine();
+  // 本番が main に追い付いているか(2026-12-22 公開が飛ばされ続けたのに CI は緑だった)
+  console.log(liveLine());
   console.log('\n次に打つもの:');
   console.log('  node tools/run-checks.js --changed     … 変更内容から必要な検査を選んで回す');
   console.log('  node tools/ctx.js diff                 … 生成物を除いた差分を見る');
@@ -658,6 +666,7 @@ function main() {
     case undefined: case '--help': case '-h': case 'help': return usage();
     case 'brief': return cmdBrief(rest, opts);
     case 'nightly': return cmdNightly(rest);
+    case 'live': { const line = liveLine(); console.log(line); if (!/main と同じ|公開中のはず/.test(line)) process.exitCode = 1; return; }
     case 'find': case 'text': return cmdWhere(sub, rest, opts);
     case 'read': return cmdRead(rest, opts);
     case 'refs': return cmdRefs(rest, opts);
