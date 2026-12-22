@@ -90,11 +90,12 @@
       front(o) { HT.forEach((d, i) => { const q = o.q - d, last = i === 2; if (ct) { cut(f.x, f.y - 64, q, last ? 220 : 170, [.7, -.7, .1][i], last ? 18 : 12, 220); if (last) spikes(f.x, f.y - 64, q, 90, 7, 91 + i); } else smack(f.x + (last ? -4 : sd(i) * 18), f.y - (last ? 62 : 84 - i * 20), q, last ? 100 : 62, { lv: last ? undefined : 0, seed: 90 + i, noring: !last }); }); } }); })(sc, A, E);
 
   // 名前で選ぶ技(カードのバトルの敵・ビートクエストの敵): 味方と同じ割り当て(motions.js の recipeOf)を使う。属性の大きな組み立ては、敵の側では 弾・光線 + 属性の当たり に置きかえる
-  const ALT = { water2: ['cannon', { el: 'w' }], fire2: ['cannon', { el: 'f' }], ice2: ['cannon', { el: 'i' }], dark2: ['cannon', { el: 'd' }], light2: ['ray', { el: 'y' }] }, ELN = [[/炎|火|フレ|ファイ|焔|焼け|熱い/, 'f'], [/氷|冷|アイス|雪/, 'i'], [/水|アクア|海/, 'w'], [/闇|冥|影|ダーク|エボニー|ヴェノム/, 'd'], [/雷|稲妻|稲光|サンダー/, 'b']];
+  const ALT = { water2: ['cannon', { el: 'w' }], fire2: ['cannon', { el: 'f' }], ice2: ['cannon', { el: 'i' }], dark2: ['cannon', { el: 'd' }], light2: ['ray', { el: 'y' }] }, ELN = [[/炎|火|ひのこ|フレ|ファイ|焔|焼け|熱い/, 'f'], [/氷|冷|アイス|雪|ブリザード/, 'i'], [/水|アクア|海|大波|さざなみ/, 'w'], [/闇|冥|影|ダーク|エボニー|ヴェノム/, 'd'], [/雷|稲妻|稲光|サンダー/, 'b']];
   // 技名の字から、体つきに合う組み立てへ替える(敵だけ)
-  const OWN = [[/たおれこみ/, 'topple'], [/急降下|ダイブ/, 'dive'], [/息吹|の息|熱い息|吐息|火炎$/, 'breath']];
+  const NOEL = /ファイト|地雷|火消し|火番|砂海|(木の葉|若葉の|紙|桜|さくら)吹雪/g; // 字はあっても、その属性の技ではない言葉
+  const OWN = [[/たおれこみ/, 'topple'], [/急降下|ダイブ/, 'dive'], [/息吹|の息|熱い息|吐息|火炎$/, 'breath'], [/深海のうた|さざなみ/, 'sing'], [/うねり/, 'storm']];
   // near: 近づくほど大きい画面での形
-  FX2.foeByName = (n, k0) => { const k = (OWN.find(([re]) => re.test(n)) || [0, k0])[1], a = ALT[k], e = (ELN.find(([re]) => re.test(n)) || [])[1]; return [n, a ? a[0] : k, a ? a[1] : e && !(e === 'b' && k === 'zap') ? { el: e } : {}]; };
+  FX2.foeByName = (n, k0) => { const k = (OWN.find(([re]) => re.test(n)) || [0, k0])[1], a = ALT[k], m = n.replace(NOEL, ''), e = (ELN.find(([re]) => re.test(m)) || [])[1]; return [n, a ? a[0] : k, a ? a[1] : e && !(e === 'b' && k === 'zap') ? { el: e } : {}]; };
   // 敵の技1つの組み立て。画面の部品・時計・乱数は使わない(同じ時刻なら同じ絵)。描く前に kit.c(描く先)を置く
   //   sc = { id 敵, type 技の種類 | named + skill + rk, unique, z 画面の縮み(既定1) } / F = 敵 { x, y 足もと, s 高さ, boss 大きく出るか, arms・im ムー2体だけ } / T = 狙われた味方の並び [{ x, y 足もと, h 高さ, res }]
   //   res = hit / guard / reflect / absorb / miss(evade) / down

@@ -1,0 +1,1794 @@
+技の id	話	技名	手本	姿	組み立て	選び方	画面の動き	属性
+bq-story-1-sk-0339	1	丘越えワン・ツー	ワン・ツー	Ham	onetwo	手本	onetwo	
+bq-story-1-sk-0340	1	横綱正拳	正拳	Ham	punch	手本	punch	
+bq-story-1-sk-0338	1	飛び蹴り	飛び蹴り	Ham	kick	手本	kick	
+bq-story-1-sk-0343	1	地下のおなら	おなら	Ham	fart	手本	fart	
+bq-story-1-sk-0342	1	大耳後ろ蹴り	後ろ蹴り	Ham	kick	手本	kick	
+bq-story-1-sk-0341	1	大耳バックナックル	バックナックル	Ham	punch	手本	punch	
+bq-story-1-sk-0347	1	腹鼓大砲屁	大砲屁	Ham	fart	手本	fart	
+bq-story-1-sk-0346	1	横綱ドラゴンパンチ	ドラゴンパンチ	Ham	punch	手本	punch	
+bq-story-1-sk-0345	1	横綱回し蹴り	回し蹴り	Ham	kick	手本	kick	
+bq-story-1-sk-0344	1	丘越え飛び蹴り	超飛び蹴り	Ham	kick	手本	kick	
+bq-story-1-sk-0351	1	暗けい	暗けい	Ham	punch	手本	punch	
+bq-story-1-sk-0350	1	横綱バックナックル	超バックナックル	Ham	punch	手本	punch	
+bq-story-1-sk-0348	1	どすこい瞬撃	瞬撃	Ham	charge	手本	charge	
+bq-story-1-sk-0349	1	ドラゴンキック	ドラゴンキック	Ham	kick	手本	kick	
+bq-story-2-sk-0402	2	草原もんた	もんた	Mocchi	squash	手本	squash	
+bq-story-2-sk-0400	2	親分ローリンモッチ	ローリンモッチ	Mocchi	tumble	手本	tumble	
+bq-story-2-sk-0401	2	もちき	もちき	Mocchi	charge	手本	charge	
+bq-story-2-sk-0405	2	草原のぺろりん	ぺろりん	Mocchi	lick	手本	lick	
+bq-story-2-sk-0404	2	親分さくら吹雪	さくら吹雪	Mocchi	storm	手本	storm	
+bq-story-2-sk-0406	2	大あばれガッチョ	ガッチョ	Mocchi	squash	手本	squash	
+bq-story-2-sk-0403	2	モッチ砲	モッチ砲	Mocchi	cannon	手本	cannon	
+bq-story-2-sk-0409	2	花冠ガッチャー	ガッチャー	Mocchi	punch	手本	punch	
+bq-story-2-sk-0408	2	草原もっちゃん	もっちゃん	Mocchi	tumble	手本	tumble	
+bq-story-2-sk-0407	2	親分超ローリン	超ローリンモッチ	Mocchi	tumble	手本	tumble	
+bq-story-2-sk-0413	2	超ガッチョ	超ガッチョ	Mocchi	squash	手本	squash	
+bq-story-2-sk-0411	2	草原の枝垂ざくら	枝垂ざくら	Mocchi	storm	手本	storm	
+bq-story-2-sk-0410	2	親分大モッチ砲	大モッチ砲	Mocchi	cannon	手本	cannon	
+bq-story-2-sk-0412	2	大あばれもっさま	もっさま	Mocchi	squash	手本	squash	
+bq-story-2-sk-0415	2	いらいら宵闇ざくら	宵闇ざくら	Mocchi	storm	手本	storm	d
+bq-story-2-sk-0416	2	花冠もっさまん	もっさまん	Mocchi	squash	手本	squash	
+bq-story-2-sk-0414	2	草原の超モッチ砲	超モッチ砲	Mocchi	cannon	手本	cannon	
+bq-story-3-sk-0448	3	村はずれ根っこ	根っこ	Plant	root	手本	root	
+bq-story-3-sk-0446	3	村はずれ種ガン	種ガン	Plant	cannon	手本	cannon	
+bq-story-3-sk-0447	3	ばちつっつき	つっつき	Plant	needle	手本	needle	
+bq-story-3-sk-0450	3	道草ミツ	ミツ	Plant	card	手本	card	
+bq-story-3-sk-0452	3	連続根っこ	連続根っこ	Plant	root	手本	root	
+bq-story-3-sk-0449	3	種マシンガン	種マシンガン	Plant	cannon	手本	cannon	
+bq-story-3-sk-0451	3	道草葉っぱブレード	葉っぱブレード	Plant	slash	手本	slash	
+bq-story-3-sk-0453	3	道草フラワービーム	フラワービーム	Plant	ray	手本	ray	
+bq-story-3-sk-0455	3	夜道の連続つっつき	連続つっつき	Plant	needle	手本	needle	
+bq-story-3-sk-0454	3	道草花吹雪	花吹雪	Plant	storm	手本	storm	i
+bq-story-3-sk-0459	3	忍び蒼花爆散	蒼花爆散	Plant	root	手本	root	
+bq-story-3-sk-0456	3	乱れ咲き	乱れ咲き	Plant	storm	手本	storm	
+bq-story-3-sk-0458	3	コンビネーション	コンビネーション	Plant	onetwo	手本	onetwo	
+bq-story-3-sk-0457	3	村はずれ捕食	捕食	Plant	bite	手本	bite	
+bq-story-3-sk-0824	3	ばちデスブルーム	デスブルーム	Plant	mist	手本	mist	
+4:sk-0260	4	はり手	はり手	Pixie	punch	手本	punch	
+4:sk-0259	4	サンダー	サンダー	Pixie	zap	手本	zap	
+4:sk-0258	4	レイ	レイ	Pixie	ray	手本	ray	
+4:sk-0263	4	ハイキック	ハイキック	Pixie	kick	手本	kick	
+4:sk-0262	4	ライトニング	ライトニング	Pixie	zap	手本	zap	
+4:sk-0261	4	メガレイ	メガレイ	Pixie	ray	手本	ray	
+4:sk-0264	4	なげキッス	なげキッス	Pixie	kiss	手本	kiss	
+4:sk-0266	4	ヒールレイド	ヒールレイド	Pixie	charge	手本	charge	
+4:sk-0265	4	バン	バン	Pixie	cannon	手本	cannon	
+4:sk-0267	4	ギガレイ	ギガレイ	Pixie	ray	手本	ray	
+4:sk-0270	4	投げ飛ばし	投げ飛ばし	Pixie	judo	手本	judo	
+4:sk-0268	4	ギガサンダー	ギガサンダー	Pixie	zap	手本	zap	
+4:sk-0269	4	ビッグバン	ビッグバン	Pixie	nova	手本	nova	
+4:sk-0274	4	ギガライトニング	ギガライトニング	Pixie	zap	手本	zap	
+4:sk-0273	4	ファイトクラウド	ファイトクラウド	Pixie	onetwo	手本	onetwo	
+4:sk-0272	4	コズミックバン	コズミックバン	Pixie	nova	手本	nova	
+4:sk-0271	4	アストラルレイ	アストラルレイ	Pixie	ray	手本	ray	
+5:sk-0461	5	ツバはき	ツバはき	Suezo	card	手本	card	
+5:sk-0462	5	しっぽアタック	しっぽアタック	Suezo	tail	手本	tail	
+5:sk-0460	5	テレポート	テレポート	Suezo	blink	手本	blink	
+5:sk-0463	5	テレパシー	テレパシー	Suezo	psyche	手本	psyche	
+5:sk-0464	5	かみつき	かみつき	Suezo	bite	手本	bite	
+5:sk-0465	5	キッス	キッス	Suezo	kiss	手本	kiss	
+5:sk-0468	5	なめる	なめる	Suezo	lick	手本	lick	
+5:sk-0467	5	サイコキネシス	サイコキネシス	Suezo	psyche	手本	psyche	
+5:sk-0466	5	熱視線	熱視線	Suezo	glare	手本	glare	
+5:sk-0469	5	ベロビンタ	ベロビンタ	Suezo	lick	手本	lick	
+5:sk-0470	5	歌う	歌う	Suezo	sing	手本	sing	
+5:sk-0471	5	クロノキネシス	クロノキネシス	Suezo	psyche	手本	psyche	
+5:sk-0473	5	ラブインパクト	ラブインパクト	Suezo	kiss	手本	kiss	
+5:sk-0472	5	食う	食う	Suezo	bite	手本	bite	
+5:sk-0474	5	超熱視線	超熱視線	Suezo	glare	手本	glare	
+bq-story-6-sk-0065	6	涙のソウルビーム	ソウルビーム	Spooky	ray	手本	ray	
+bq-story-6-sk-0066	6	帳面ハンマー	ピコピコハンマー	Spooky	punch	手本	punch	
+bq-story-6-sk-0077	6	墨ハトのおとしもの	ハトのおとしもの	Spooky	rain	手本	rain	
+bq-story-6-sk-0067	6	すてきステッキ	すてきステッキ	Spooky	punch	手本	punch	
+bq-story-6-sk-0068	6	墨びっくり	びっくり	Spooky	boo	手本	boo	
+bq-story-6-sk-0078	6	泣きカード	カード	Spooky	card	手本	card	
+bq-story-6-sk-0082	6	涙のカード・クラブ	カード・クラブ	Spooky	card	手本	card	
+bq-story-6-sk-0069	6	盗みの体当たり	体当たり	Spooky	charge	手本	charge	
+bq-story-6-sk-0070	6	帳面連続カード	連続カード	Spooky	card	手本	card	
+bq-story-6-sk-0071	6	ドクロビーム	ドクロビーム	Spooky	ray	手本	ray	
+bq-story-6-sk-0072	6	大パンチ	大パンチ	Spooky	punch	手本	punch	
+bq-story-6-sk-0083	6	グリンネーション	グリンネーション	Spooky	storm	手本	storm	
+bq-story-6-sk-0079	6	墨スリーセブン	スリーセブン	Spooky	card	手本	card	
+bq-story-6-sk-0080	6	泣きびっくりドクロ	びっくりドクロ	Spooky	boo	手本	boo	
+bq-story-6-sk-0074	6	コンビネーション	コンビネーション	Spooky	onetwo	手本	onetwo	
+bq-story-6-sk-0073	6	墨大きなおとしもの	大きなおとしもの	Spooky	rock	手本	rock	
+bq-story-6-sk-0084	6	帳面RSF	RSF	Spooky	nova	手本	nova	
+bq-story-6-sk-0076	6	運命のコイン	運命のコイン	Spooky	card	手本	card	
+bq-story-6-sk-0075	6	墨Woフォーチュン	Woフォーチュン	Spooky	nova	手本	nova	
+7:bq-drum-01	7	どんどこ連打	どんどこ連打	BqDrum	onetwo	手本	onetwo	
+7:bq-drum-02	7	ばちさばき	ばちさばき	BqDrum	onetwo	手本	onetwo	
+7:bq-drum-03	7	祭りばやし	祭りばやし	BqDrum	sing	手本	sing	
+7:bq-drum-04	7	大太鼓の一打	大太鼓の一打	BqDrum	punch	手本	punch	
+7:bq-drum-05	7	百雷の乱れ打ち	百雷の乱れ打ち	BqDrum	onetwo	手本	onetwo	b
+8:bq-band-01	8	不協和音	不協和音	BqBandMember	sing	手本	sing	
+8:bq-band-02	8	黒弓の一閃	黒弓の一閃	BqBandMember	slash	手本	slash	
+8:bq-band-03	8	仮面のカノン	仮面のカノン	BqBandMember	sing	手本	sing	
+8:bq-band-04	8	闇のカプリース	闇のカプリース	BqBandMember	sing	手本	sing	d
+8:bq-band-05	8	葬送のソナタ	葬送のソナタ	BqBandMember	sing	手本	sing	
+bq-story-9-sk-0386	9	祭りのかみつき	かみつき	Tiger	bite	手本	bite	
+bq-story-9-sk-0385	9	自慢のひっかき	ひっかき	Tiger	claw	手本	claw	
+bq-story-9-sk-0384	9	体当たり	体当たり	Tiger	charge	手本	charge	
+bq-story-9-sk-0390	9	祭りの雷撃	雷撃	Tiger	zap	手本	zap	
+bq-story-9-sk-0387	9	村一番影撃	影撃	Tiger	punch	手本	punch	d
+bq-story-9-sk-0388	9	自慢の冷気弾	冷気弾	Tiger	cannon	手本	cannon	i
+bq-story-9-sk-0389	9	広場のワンツー	ワンツー	Tiger	onetwo	手本	onetwo	
+bq-story-9-sk-0391	9	祭りの回転アタック	空中回転アタック	Tiger	airroll	手本	airroll	
+bq-story-9-sk-0393	9	超雷撃	超雷撃	Tiger	zap	手本	zap	
+bq-story-9-sk-0394	9	自慢の雷撃コンボ	雷撃コンボ	Tiger	onetwo	手本	onetwo	b
+bq-story-9-sk-0392	9	コンビネーション	コンビネーション	Tiger	onetwo	手本	onetwo	
+bq-story-9-sk-0395	9	祭りのブリザード	ブリザード	Tiger	storm	手本	storm	i
+bq-story-9-sk-0396	9	村一番突き刺し	突き刺し	Tiger	lance	手本	lance	
+bq-story-9-sk-0397	9	広場の落雷共鳴	落雷共鳴	Tiger	zap	手本	zap	
+bq-story-9-sk-0399	9	祭りの終狼咆哮	終狼咆哮	Tiger	sing	手本	sing	
+bq-story-9-sk-0398	9	自慢のブースト	ライジングブースト	Tiger	charge	手本	charge	
+10:sk-0293	10	でこぴん	でこぴん	Golem	punch	手本	punch	
+10:sk-0294	10	キック	キック	Golem	kick	手本	kick	
+10:sk-0292	10	のびーるパンチ	のびーるパンチ	Golem	punch	手本	punch	
+10:sk-0298	10	ビンタ	ビンタ	Golem	punch	手本	punch	
+10:sk-0295	10	地震	地震	Golem	tremor	手本	tremor	
+10:sk-0296	10	大ビンタ	大ビンタ	Golem	punch	手本	punch	
+10:sk-0297	10	アッパー	アッパー	Golem	punch	手本	punch	
+10:sk-0302	10	ハエたたき	ハエたたき	Golem	punch	手本	punch	
+10:sk-0301	10	合掌	合掌	Golem	punch	手本	punch	
+10:sk-0300	10	フライングプレス	フライングプレス	Golem	squash	手本	squash	
+10:sk-0299	10	大でこぴん	大でこぴん	Golem	punch	手本	punch	
+10:sk-0303	10	竜巻アタック	竜巻アタック	Golem	tumble	手本	tumble	
+10:sk-0305	10	大ハエタタキ	大ハエタタキ	Golem	punch	手本	punch	
+10:sk-0306	10	大キック	大キック	Golem	kick	手本	kick	
+10:sk-0304	10	ぐるぐるアタック	ぐるぐるアタック	Golem	tumble	手本	tumble	
+10:sk-0307	10	掌打	掌打	Golem	punch	手本	punch	
+bq-story-11-sk-0477	11	波止のムチ	ムチ	Jell	tail	手本	tail	
+bq-story-11-sk-0475	11	霧のパラボラビーム	パラボラビーム	Jell	ray	名前の字	ray	
+bq-story-11-sk-0476	11	水玉つきさし	つきさし	Jell	lance	名前の字	lance	w
+bq-story-11-sk-0480	11	水玉大砲	大砲	Jell	cannon	名前の字	cannon	w
+bq-story-11-sk-0481	11	ゲルコプター	ゲルコプター	Jell	spinner	名前の字	spinner	
+bq-story-11-sk-0478	11	水玉パラボラビーム	パラボラビーム	Jell	ray	名前の字	ray	w
+bq-story-11-sk-0479	11	ぷるぷる大砲	大砲	Jell	cannon	名前の字	cannon	
+bq-story-11-sk-0485	11	霧のゲルコプター	ゲルコプター	Jell	spinner	名前の字	spinner	
+bq-story-11-sk-0484	11	げんこつ	げんこつ	Jell	punch	名前の字	punch	
+bq-story-11-sk-0482	11	水玉ビーム	パラボラビーム	Jell	ray	名前の字	ray	w
+bq-story-11-sk-0483	11	大砲	大砲	Jell	cannon	名前の字	cannon	
+bq-story-11-sk-0487	11	しずくゲルコプター	ゲルコプター	Jell	spinner	名前の字	spinner	
+bq-story-11-sk-0488	11	ぷるぷるビーム	パラボラビーム	Jell	ray	名前の字	ray	
+bq-story-11-sk-0486	11	霧の大砲	大砲	Jell	cannon	名前の字	cannon	
+bq-story-11-sk-0489	11	水玉ゲルコプター	ゲルコプター	Jell	spinner	名前の字	spinner	w
+bq-story-11-sk-0491	11	パラボラビーム	パラボラビーム	Jell	ray	名前の字	ray	
+bq-story-11-sk-0490	11	しずく大砲	大砲	Jell	cannon	名前の字	cannon	
+bq-story-12-sk-0111	12	我が渦の真理を見よ	我が瞳の真理を見よ	Ark	glare	手本	glare	
+bq-story-12-sk-0125	12	潮風よ断罪を下せ	神剣よ断罪を下せ	Ark	rock	手本	rock	
+bq-story-12-sk-0110	12	海原を揺らせ	世界を揺らせ	Ark	tremor	手本	tremor	w
+bq-story-12-sk-0113	12	翔べ泡沫の刃よ	翔べ震律の刃よ	Ark	slash	手本	slash	
+bq-story-12-sk-0114	12	青き誓い寄せる願い	白き誓い切なる願い	Ark	light2	手本	ray	y
+bq-story-12-sk-0112	12	潮騒よ汚れを祓え	神光よ汚れを祓え	Ark	light2	手本	ray	y
+bq-story-12-sk-0115	12	今こそ深き目醒め	今こそ真なる目醒め	Ark	rain	手本	rain	
+bq-story-12-sk-0118	12	蒼き渦よ咎を穿て	蒼き荊よ咎を穿て	Ark	needle	手本	needle	
+bq-story-12-sk-0117	12	導け巻き潮の道標	導け神光の道標	Ark	ray	手本	ray	
+bq-story-12-sk-0116	12	裁きの渦よ下れ	裁きの光よ下れ	Ark	ray	手本	ray	
+bq-story-12-sk-0120	12	海天の剣よ降り立て	熾天の剣よ降り立て	Ark	slash	手本	slash	w
+bq-story-12-sk-0119	12	祈れ潮路の環よ	祈れ輪廻の環よ	Ark	light2	手本	ray	y
+bq-story-12-sk-0122	12	巻貝よ奇跡を灯せ	聖光よ奇跡を灯せ	Ark	light2	手本	ray	y
+bq-story-12-sk-0124	12	泡よ還りて波となれ	灰よ還りて聖火となれ	Ark	light2	手本	ray	y
+bq-story-12-sk-0123	12	海の慈悲よ示されよ	天の慈悲よ示されよ	Ark	light2	手本	ray	y
+bq-story-12-sk-0121	12	荒波に救いを与えよ	終焉に救いを与えよ	Ark	light2	手本	ray	y
+bq-story-12-sk-0129	12	夜明けよ海を照らせ	黎明よ終焉を照らせ	Ark	light2	手本	ray	y
+bq-story-13-sk-0386	13	帆綱かみつき	かみつき	Tiger	bite	手本	bite	
+bq-story-13-sk-0385	13	甲板のひっかき	ひっかき	Tiger	claw	手本	claw	
+bq-story-13-sk-0384	13	体当たり	体当たり	Tiger	charge	手本	charge	
+bq-story-13-sk-0390	13	潮風の雷撃	雷撃	Tiger	zap	手本	zap	
+bq-story-13-sk-0387	13	荒波影撃	影撃	Tiger	punch	手本	punch	d
+bq-story-13-sk-0388	13	荒波冷気弾	冷気弾	Tiger	cannon	手本	cannon	i
+bq-story-13-sk-0389	13	力持ちワンツー	ワンツー	Tiger	onetwo	手本	onetwo	
+bq-story-13-sk-0391	13	帆綱回転アタック	空中回転アタック	Tiger	airroll	手本	airroll	
+bq-story-13-sk-0393	13	超雷撃	超雷撃	Tiger	zap	手本	zap	
+bq-story-13-sk-0394	13	甲板の雷撃コンボ	雷撃コンボ	Tiger	onetwo	手本	onetwo	b
+bq-story-13-sk-0392	13	コンビネーション	コンビネーション	Tiger	onetwo	手本	onetwo	
+bq-story-13-sk-0395	13	潮風のブリザード	ブリザード	Tiger	storm	手本	storm	i
+bq-story-13-sk-0396	13	荒波突き刺し	突き刺し	Tiger	lance	手本	lance	
+bq-story-13-sk-0397	13	力持ち落雷共鳴	落雷共鳴	Tiger	zap	手本	zap	
+bq-story-13-sk-0399	13	帆綱終狼咆哮	終狼咆哮	Tiger	sing	手本	sing	
+bq-story-13-sk-0398	13	荒波ブースト	ライジングブースト	Tiger	charge	手本	charge	
+bq-story-14-sk-0448	14	しおり根っこ	根っこ	Oboro	root	手本	root	
+bq-story-14-sk-0446	14	しおり種ガン	種ガン	Oboro	cannon	手本	cannon	
+bq-story-14-sk-0447	14	本棚のつっつき	つっつき	Oboro	needle	手本	needle	
+bq-story-14-sk-0450	14	ページミツ	ミツ	Oboro	card	手本	card	
+bq-story-14-sk-0452	14	連続根っこ	連続根っこ	Oboro	root	手本	root	
+bq-story-14-sk-0449	14	種マシンガン	種マシンガン	Oboro	cannon	手本	cannon	
+bq-story-14-sk-0451	14	栞の葉っぱブレード	葉っぱブレード	Oboro	slash	手本	slash	
+bq-story-14-sk-0455	14	しおり連続つっつき	連続つっつき	Oboro	needle	手本	needle	
+bq-story-14-sk-0453	14	栞のフラワービーム	フラワービーム	Oboro	ray	手本	ray	
+bq-story-14-sk-0454	14	ページ花吹雪	花吹雪	Oboro	storm	手本	storm	i
+bq-story-14-sk-0459	14	本棚の蒼花爆散	蒼花爆散	Oboro	root	手本	root	
+bq-story-14-sk-0456	14	乱れ咲き	乱れ咲き	Oboro	storm	手本	storm	
+bq-story-14-sk-0457	14	本棚の捕食	捕食	Oboro	bite	手本	bite	
+bq-story-14-sk-0458	14	コンビネーション	コンビネーション	Oboro	onetwo	手本	onetwo	
+bq-story-14-sk-0824	14	しおりデスブルーム	デスブルーム	Oboro	mist	手本	mist	
+bq-story-15-sk-0574	15	踊るグリーンライト	グリーンライト	MelWhip	ray	手本	ray	
+bq-story-15-sk-0575	15	踊るスターボム	スターボム	MelWhip	card	手本	card	
+bq-story-15-sk-0576	15	網目頭突き	頭突き	MelWhip	charge	手本	charge	
+bq-story-15-sk-0573	15	踊る空中脳天撃	空中脳天撃	MelWhip	squash	手本	squash	
+bq-story-15-sk-0787	15	ライスシャワー	ライスシャワー	MelWhip	rain	手本	rain	
+bq-story-15-sk-0577	15	拍子のブレイズ	ワンダーブレイズ	MelWhip	fire2	手本	cannon	f
+bq-story-15-sk-0579	15	踊るメニーウィング	メニーウィング	MelWhip	storm	手本	storm	
+bq-story-15-sk-0785	15	踊るウィング・翠	メニーウィング・翠	MelWhip	storm	手本	storm	
+bq-story-15-sk-0578	15	ぴろぴろ舌	ぴろぴろ舌	MelWhip	lick	手本	lick	
+bq-story-15-sk-0580	15	網引き月面水爆	月面水爆	MelWhip	squash	手本	squash	w
+bq-story-15-sk-0582	15	踊るメテオストーム	メテオストーム	MelWhip	rock	手本	rock	
+bq-story-15-sk-0581	15	網目大玉転がし	大玉転がし	MelWhip	tumble	手本	tumble	
+bq-story-15-sk-0585	15	踊るキャンディボム	キャンディボム	MelWhip	card	手本	card	
+bq-story-15-sk-0586	15	くるくる苺大噴	苺大噴	MelWhip	card	手本	card	
+bq-story-15-sk-0583	15	ヘビーレイン	ヘビーレイン	MelWhip	rain	手本	rain	
+bq-story-15-sk-0584	15	網目のパピヨン	パピヨンバースト	MelWhip	storm	手本	storm	
+bq-story-15-sk-0788	15	ケーキ入刀	ケーキ入刀	MelWhip	slash	手本	slash	
+bq-story-15-sk-0588	15	踊るアーク	エターナルアーク	MelWhip	slash	手本	slash	
+bq-story-15-sk-0587	15	網目レギオン	シャドウレギオン	MelWhip	dark2	手本	cannon	d
+bq-story-15-sk-0589	15	踊るコスモフルーツ	コスモフルーツ	MelWhip	card	手本	card	
+bq-story-15-sk-0590	15	踊るオーロラハック	オーロラハック	MelWhip	light2	手本	ray	y
+bq-story-16-sk-0477	16	アイスブレード	アイスブレード	Snegurochka	slash	手本	slash	i
+bq-story-16-sk-0475	16	夢のアクアウェイブ	アクアウェイブ	Snegurochka	water2	手本	cannon	w
+bq-story-16-sk-0476	16	アクアウィップ	アクアウィップ	Snegurochka	tail	手本	tail	w
+bq-story-16-sk-0480	16	綱鳴りアクアキッス	アクアキッス	Snegurochka	kiss	手本	kiss	w
+bq-story-16-sk-0481	16	スプラッシュ	スプラッシュ	Snegurochka	water2	手本	cannon	w
+bq-story-16-sk-0478	16	夢のダブルバレッド	ダブルバレッド	Snegurochka	cannon	手本	cannon	
+bq-story-16-sk-0742	16	夢のプレゼント	プレゼントキッス	Snegurochka	kiss	手本	kiss	
+bq-story-16-sk-0479	16	寝息のアイスアロー	アイスアロー	Snegurochka	cannon	手本	cannon	i
+bq-story-16-sk-0485	16	夢のブラッドミスト	ブラッドミスト	Snegurochka	mist	手本	mist	
+bq-story-16-sk-0482	16	クリスタルレイン	クリスタルレイン	Snegurochka	rain	手本	rain	
+bq-story-16-sk-0484	16	ドルフィンブロー	ドルフィンブロー	Snegurochka	charge	手本	charge	
+bq-story-16-sk-0483	16	夢のアイスコフィン	アイスコフィン	Snegurochka	ice2	手本	cannon	i
+bq-story-16-sk-0743	16	夢のジングルベル	ジングルベル	Snegurochka	sing	手本	sing	
+bq-story-16-sk-0487	16	夢のアクアブラスト	アクアブラスト	Snegurochka	cannon	手本	cannon	w
+bq-story-16-sk-0489	16	夢のアクアウォール	アクアウォール	Snegurochka	bubble	手本	bubble	w
+bq-story-16-sk-0488	16	ホワイトストーム	ホワイトストーム	Snegurochka	storm	手本	storm	
+bq-story-16-sk-0744	16	うたた寝聖夜	メリークリスマス	Snegurochka	card	手本	card	
+bq-story-16-sk-0486	16	夢のアロー	クリスタルアロー	Snegurochka	cannon	手本	cannon	
+bq-story-16-sk-0491	16	寝息のアクアドーム	アクアドーム	Snegurochka	bubble	手本	bubble	w
+bq-story-16-sk-0490	16	綱鳴りエレジー	ホワイトエレジー	Snegurochka	sing	手本	sing	
+17:bq-harp-01	17	しずくの調べ	しずくの調べ	BqHarp	sing	手本	sing	
+17:bq-harp-02	17	弦のさざなみ	弦のさざなみ	BqHarp	water2	手本	sing	w
+17:bq-harp-03	17	水晶のアルペジオ	水晶のアルペジオ	BqHarp	sing	手本	sing	w
+17:bq-harp-04	17	竪琴の子守歌	竪琴の子守歌	BqHarp	sing	手本	sing	
+17:bq-harp-05	17	天の川グリッサンド	天の川グリッサンド	BqHarp	sing	手本	sing	
+bq-story-18-sk-0477	18	矛先アイスブレード	アイスブレード	Yaobikuni	slash	手本	slash	i
+bq-story-18-sk-0475	18	潮のアクアウェイブ	アクアウェイブ	Yaobikuni	water2	手本	cannon	w
+bq-story-18-sk-0476	18	矛先アクアウィップ	アクアウィップ	Yaobikuni	tail	手本	tail	w
+bq-story-18-sk-0480	18	門番のアクアキッス	アクアキッス	Yaobikuni	kiss	手本	kiss	w
+bq-story-18-sk-0481	18	スプラッシュ	スプラッシュ	Yaobikuni	water2	手本	cannon	w
+bq-story-18-sk-0478	18	潮のダブルバレッド	ダブルバレッド	Yaobikuni	cannon	手本	cannon	
+bq-story-18-sk-0479	18	潮のアイスアロー	アイスアロー	Yaobikuni	cannon	手本	cannon	i
+bq-story-18-sk-0485	18	潮のブラッドミスト	ブラッドミスト	Yaobikuni	mist	手本	mist	
+bq-story-18-sk-0482	18	門番のレイン	クリスタルレイン	Yaobikuni	rain	手本	rain	
+bq-story-18-sk-0484	18	ドルフィンブロー	ドルフィンブロー	Yaobikuni	charge	手本	charge	
+bq-story-18-sk-0483	18	アイスコフィン	アイスコフィン	Yaobikuni	ice2	手本	cannon	i
+bq-story-18-sk-0487	18	潮のアクアブラスト	アクアブラスト	Yaobikuni	cannon	手本	cannon	w
+bq-story-18-sk-0488	18	潮のストーム	ホワイトストーム	Yaobikuni	storm	手本	storm	
+bq-story-18-sk-0486	18	引き波アロー	クリスタルアロー	Yaobikuni	cannon	手本	cannon	
+bq-story-18-sk-0489	18	潮のアクアウォール	アクアウォール	Yaobikuni	bubble	手本	bubble	w
+bq-story-18-sk-0491	18	アクアドーム	アクアドーム	Yaobikuni	bubble	手本	bubble	w
+bq-story-18-sk-0490	18	水門のエレジー	ホワイトエレジー	Yaobikuni	sing	手本	sing	w
+19:bq-band-01	19	不協和音	不協和音	BqBandMember	sing	手本	sing	
+19:bq-band-02	19	黒弓の一閃	黒弓の一閃	BqBandMember	slash	手本	slash	
+19:bq-band-03	19	仮面のカノン	仮面のカノン	BqBandMember	sing	手本	sing	
+19:bq-band-04	19	闇のカプリース	闇のカプリース	BqBandMember	sing	手本	sing	d
+19:bq-band-05	19	葬送のソナタ	葬送のソナタ	BqBandMember	sing	手本	sing	
+20:bq-zilla-01	20	しおふき	しおふき	Zilla	cannon	手本	cannon	
+20:bq-zilla-02	20	ひれビンタ	ひれビンタ	Zilla	tail	手本	tail	
+20:bq-zilla-03	20	大波のうねり	大波のうねり	Zilla	water2	手本	storm	w
+20:bq-zilla-04	20	深海のうた	深海のうた	Zilla	water2	手本	sing	w
+20:bq-zilla-05	20	グジラダイブ	グジラダイブ	Zilla	squash	手本	dive	
+bq-story-21-sk-0477	21	砂溝チョキ		BqSandCrab	claw	手で当てた	claw	
+bq-story-21-sk-0475	21	さくさく砂かき		BqSandCrab	storm	手で当てた	storm	
+bq-story-21-sk-0476	21	大ばさみ土寄せ		BqSandCrab	claw	手で当てた	claw	
+bq-story-21-sk-0480	21	潮干の足拍子		BqSandCrab	tremor	手で当てた	tremor	
+bq-story-21-sk-0481	21	乾き砂のマラカス		BqSandCrab	sing	手で当てた	sing	
+bq-story-21-sk-0478	21	浜辺ちきちき		BqSandCrab	onetwo	手で当てた	onetwo	
+bq-story-21-sk-0479	21	砂紋の小太鼓		BqSandCrab	tremor	手で当てた	tremor	
+bq-story-21-sk-0485	21	砂山はさみ囃子		BqSandCrab	onetwo	手で当てた	onetwo	
+bq-story-21-sk-0482	21	泡立ちの熊手		BqSandCrab	bubble	手で当てた	bubble	
+bq-story-21-sk-0484	21	渚の横斬り		BqSandCrab	slash	手で当てた	slash	
+bq-story-21-sk-0483	21	二挺ばさみの歌		BqSandCrab	flurry	手で当てた	flurry	
+bq-story-21-sk-0487	21	砂粒ロール		BqSandCrab	needle	手で当てた	needle	
+bq-story-21-sk-0488	21	白波さらい		BqSandCrab	storm	手で当てた	storm	
+bq-story-21-sk-0486	21	甲羅の砂時雨		BqSandCrab	rain	手で当てた	rain	
+bq-story-21-sk-0489	21	渚の千本ばさみ		BqSandCrab	flurry	手で当てた	flurry	
+bq-story-21-sk-0491	21	満潮の鋏囃子		BqSandCrab	storm	手で当てた	storm	
+bq-story-21-sk-0490	21	砂堤の大崩し		BqSandCrab	rock	手で当てた	rock	
+22:bq-mimic-01	22	かみつき	かみつき	BqMimic	bite	手本	bite	
+22:bq-mimic-02	22	べろべろ舌	べろべろ舌	BqMimic	lick	手本	lick	
+22:bq-mimic-03	22	金貨の雨	金貨の雨	BqMimic	rain	手本	rain	
+22:bq-mimic-04	22	大口ばくり	大口ばくり	BqMimic	bite	手本	bite	
+22:bq-mimic-05	22	宝の山なだれ	宝の山なだれ	BqMimic	rain	手本	rain	
+bq-story-23-sk-0260	23	枝先つつき		BqNestBird	lance	手で当てた	lance	
+bq-story-23-sk-0259	23	軒先ぴいぴい		BqNestBird	sing	手で当てた	sing	
+bq-story-23-sk-0258	23	巣草のこすれ声		BqNestBird	sing	手で当てた	sing	
+bq-story-23-sk-0262	23	瓦琴ぽろん		BqNestBird	sing	手で当てた	sing	
+bq-story-23-sk-0261	23	雨樋の口笛		BqNestBird	sing	手で当てた	sing	
+bq-story-23-sk-0263	23	瓦の蹴返し		BqNestBird	kick	手で当てた	kick	
+bq-story-23-sk-0264	23	巣立ちの合図		BqNestBird	dive	手で当てた	dive	
+bq-story-23-sk-0266	23	枯れ枝フェイント		BqNestBird	blink	手で当てた	blink	
+bq-story-23-sk-0265	23	小枝の拍子木		BqNestBird	onetwo	手で当てた	onetwo	
+bq-story-23-sk-0267	23	棟木のさえずり		BqNestBird	sing	手で当てた	sing	
+bq-story-23-sk-0270	23	巣梁急降下		BqNestBird	dive	手で当てた	dive	
+bq-story-23-sk-0268	23	煙突の反響歌		BqNestBird	sing	手で当てた	sing	
+bq-story-23-sk-0269	23	藁巻きの鳥笛		BqNestBird	storm	手で当てた	storm	
+bq-story-23-sk-0274	23	屋根裏の大合唱		BqNestBird	sing	手で当てた	sing	
+bq-story-23-sk-0272	23	天窓に響く羽音		BqNestBird	storm	手で当てた	storm	
+bq-story-23-sk-0273	23	棟から一突き		BqNestBird	lance	手で当てた	lance	
+bq-story-23-sk-0271	23	巣守りの朝鳴き		BqNestBird	sing	手で当てた	sing	
+bq-story-24-sk-0339	24	八段ワン・ツー	ワン・ツー	Ham	onetwo	手本	onetwo	
+bq-story-24-sk-0340	24	ひと跳び正拳	正拳	Ham	punch	手本	punch	
+bq-story-24-sk-0338	24	飛び蹴り	飛び蹴り	Ham	kick	手本	kick	
+bq-story-24-sk-0343	24	八段おなら	おなら	Ham	fart	手本	fart	
+bq-story-24-sk-0342	24	三段後ろ蹴り	後ろ蹴り	Ham	kick	手本	kick	
+bq-story-24-sk-0341	24	跳ねバックナックル	バックナックル	Ham	punch	手本	punch	
+bq-story-24-sk-0347	24	着地の大砲屁	大砲屁	Ham	fart	手本	fart	
+bq-story-24-sk-0346	24	八段ドラゴンパンチ	ドラゴンパンチ	Ham	punch	手本	punch	
+bq-story-24-sk-0345	24	ひと跳び回し蹴り	回し蹴り	Ham	kick	手本	kick	
+bq-story-24-sk-0344	24	超飛び蹴り	超飛び蹴り	Ham	kick	手本	kick	
+bq-story-24-sk-0351	24	三段暗けい	暗けい	Ham	punch	手本	punch	
+bq-story-24-sk-0350	24	跳ね超裏拳	超バックナックル	Ham	punch	手本	punch	
+bq-story-24-sk-0348	24	八段瞬撃	瞬撃	Ham	charge	手本	charge	
+bq-story-24-sk-0349	24	三段ドラゴンキック	ドラゴンキック	Ham	kick	手本	kick	
+bq-story-25-sk-0065	25	坂風のソウルビーム	ソウルビーム	Ghost	ray	手本	ray	
+bq-story-25-sk-0066	25	つむじハンマー	ピコピコハンマー	Ghost	punch	手本	punch	
+bq-story-25-sk-0077	25	坂風のおとしもの	ハトのおとしもの	Ghost	rain	手本	rain	
+bq-story-25-sk-0067	25	すてきステッキ	すてきステッキ	Ghost	punch	手本	punch	
+bq-story-25-sk-0068	25	風まきびっくり	びっくり	Ghost	boo	手本	boo	
+bq-story-25-sk-0078	25	つむじ風カード	カード	Ghost	card	手本	card	
+bq-story-25-sk-0069	25	坂道の体当たり	体当たり	Ghost	charge	手本	charge	
+bq-story-25-sk-0071	25	坂風のドクロビーム	ドクロビーム	Ghost	ray	手本	ray	
+bq-story-25-sk-0070	25	ぐるぐる連続カード	連続カード	Ghost	card	手本	card	
+bq-story-25-sk-0072	25	大パンチ	大パンチ	Ghost	punch	手本	punch	
+bq-story-25-sk-0074	25	コンビネーション	コンビネーション	Ghost	onetwo	手本	onetwo	
+bq-story-25-sk-0079	25	スリーセブン	スリーセブン	Ghost	card	手本	card	
+bq-story-25-sk-0080	25	つむじ風ドクロ	びっくりドクロ	Ghost	boo	手本	boo	
+bq-story-25-sk-0073	25	坂風の大おとしもの	大きなおとしもの	Ghost	rock	手本	rock	
+bq-story-25-sk-0084	25	ぐるぐるRSF	RSF	Ghost	nova	手本	nova	
+bq-story-25-sk-0076	25	風まき運命のコイン	運命のコイン	Ghost	card	手本	card	
+bq-story-25-sk-0075	25	Woフォーチュン	Woフォーチュン	Ghost	nova	手本	nova	
+bq-story-26-sk-0513	26	殻角こつり		BqHermitCrab	charge	手で当てた	charge	
+bq-story-26-sk-0511	26	空き殻ぽこぽこ		BqHermitCrab	onetwo	手で当てた	onetwo	
+bq-story-26-sk-0512	26	間借りの小突き		BqHermitCrab	charge	手で当てた	charge	
+bq-story-26-sk-0516	26	波止爪がえし		BqHermitCrab	claw	手で当てた	claw	
+bq-story-26-sk-0515	26	貝の戸ノック		BqHermitCrab	onetwo	手で当てた	onetwo	
+bq-story-26-sk-0514	26	足音ヤドヤド		BqHermitCrab	tremor	手で当てた	tremor	
+bq-story-26-sk-0517	26	殻口ふさぎ		BqHermitCrab	squash	手で当てた	squash	
+bq-story-26-sk-0520	26	巻貝のこもり声		BqHermitCrab	sing	手で当てた	sing	
+bq-story-26-sk-0519	26	渦殻ヘッド		BqHermitCrab	tumble	手で当てた	tumble	
+bq-story-26-sk-0518	26	殻鳴りカスタ		BqHermitCrab	sing	手で当てた	sing	
+bq-story-26-sk-0521	26	貝背負いプレス		BqHermitCrab	squash	手で当てた	squash	
+bq-story-26-sk-0524	26	港の殻太鼓		BqHermitCrab	tremor	手で当てた	tremor	
+bq-story-26-sk-0523	26	殻の横車		BqHermitCrab	tumble	手で当てた	tumble	
+bq-story-26-sk-0522	26	貝殻座の大波		BqHermitCrab	storm	手で当てた	storm	w
+bq-story-26-sk-0526	26	桟橋割りの殻		BqHermitCrab	squash	手で当てた	squash	
+bq-story-26-sk-0525	26	港湾の低音螺旋		BqHermitCrab	sing	手で当てた	sing	
+bq-story-27-sk-0040	27	荷紐の小咬み		BqTagSerpent	bite	手で当てた	bite	
+bq-story-27-sk-0039	27	札角ぺちん		BqTagSerpent	tail	手で当てた	tail	
+bq-story-27-sk-0053	27	荷札ぱたぱた		BqTagSerpent	card	手で当てた	card	
+bq-story-27-sk-0041	27	遠荷の呼び鈴		BqTagSerpent	sing	手で当てた	sing	
+bq-story-27-sk-0064	27	尾印スタンプ		BqTagSerpent	tail	手で当てた	tail	
+bq-story-27-sk-0042	27	蛇結びの尻尾		BqTagSerpent	tail	手で当てた	tail	
+bq-story-27-sk-0045	27	宛名の目くらし		BqTagSerpent	card	手で当てた	card	
+bq-story-27-sk-0044	27	札束のささめき		BqTagSerpent	card	手で当てた	card	
+bq-story-27-sk-0046	27	荷札ひっかけ		BqTagSerpent	lance	手で当てた	lance	
+bq-story-27-sk-0043	27	綴り紐の蛇笛		BqTagSerpent	sing	手で当てた	sing	
+bq-story-27-sk-0054	27	結束の牙		BqTagSerpent	bite	手で当てた	bite	
+bq-story-27-sk-0048	27	紙縒り巻き		BqTagSerpent	judo	手で当てた	judo	
+bq-story-27-sk-0049	27	締め札落とし		BqTagSerpent	rain	手で当てた	rain	
+bq-story-27-sk-0047	27	宛先なき輪唱		BqTagSerpent	sing	手で当てた	sing	
+bq-story-27-sk-0050	27	千札大しけ		BqTagSerpent	storm	手で当てた	storm	
+bq-story-27-sk-0052	27	巻荷の大締め		BqTagSerpent	judo	手で当てた	judo	
+bq-story-27-sk-0051	27	終着の封緘牙		BqTagSerpent	bite	手で当てた	bite	
+28:bq-band-01	28	不協和音	不協和音	BqBandMember	sing	手本	sing	
+28:bq-band-02	28	黒弓の一閃	黒弓の一閃	BqBandMember	slash	手本	slash	
+28:bq-band-03	28	仮面のカノン	仮面のカノン	BqBandMember	sing	手本	sing	
+28:bq-band-04	28	闇のカプリース	闇のカプリース	BqBandMember	sing	手本	sing	d
+28:bq-band-05	28	葬送のソナタ	葬送のソナタ	BqBandMember	sing	手本	sing	
+bq-story-29-sk-0292	29	浜辺のびーるパンチ	のびーるパンチ	Golem	punch	手本	punch	
+bq-story-29-sk-0293	29	浜辺のでこぴん	でこぴん	Golem	punch	手本	punch	
+bq-story-29-sk-0294	29	キック	キック	Golem	kick	手本	kick	
+bq-story-29-sk-0298	29	名人のビンタ	ビンタ	Golem	punch	手本	punch	
+bq-story-29-sk-0296	29	競走大ビンタ	大ビンタ	Golem	punch	手本	punch	
+bq-story-29-sk-0295	29	砂浜の地震	地震	Golem	tremor	手本	tremor	
+bq-story-29-sk-0297	29	荷運びアッパー	アッパー	Golem	punch	手本	punch	
+bq-story-29-sk-0302	29	浜辺のハエたたき	ハエたたき	Golem	punch	手本	punch	
+bq-story-29-sk-0301	29	合掌	合掌	Golem	punch	手本	punch	
+bq-story-29-sk-0300	29	名人のプレス	フライングプレス	Golem	squash	手本	squash	
+bq-story-29-sk-0299	29	競走大でこぴん	大でこぴん	Golem	punch	手本	punch	
+bq-story-29-sk-0305	29	荷運び大ハエタタキ	大ハエタタキ	Golem	punch	手本	punch	
+bq-story-29-sk-0303	29	浜辺の竜巻アタック	竜巻アタック	Golem	tumble	手本	tumble	
+bq-story-29-sk-0306	29	大キック	大キック	Golem	kick	手本	kick	
+bq-story-29-sk-0304	29	名人のぐるぐる	ぐるぐるアタック	Golem	tumble	手本	tumble	
+bq-story-29-sk-0307	29	競走掌打	掌打	Golem	punch	手本	punch	
+30:pandora_o01	30	デュアルスラップ	デュアルスラップ	Pandora	onetwo	手本	onetwo	
+30:pandora_o02	30	ルミナスレイ	ルミナスレイ	Pandora	ray	手本	ray	
+30:pandora_o03	30	ナイトサンダー	ナイトサンダー	Pandora	zap	手本	zap	
+30:pandora_o04	30	セラフキック	セラフキック	Pandora	kick	手本	kick	
+30:pandora_o05	30	アビスレイド	アビスレイド	Pandora	charge	手本	charge	
+30:pandora_o06	30	ホーリーライトニング	ホーリーライトニング	Pandora	zap	手本	zap	
+30:pandora_o07	30	カオスメガレイ	カオスメガレイ	Pandora	ray	手本	ray	
+30:pandora_o08	30	エクリプスキッス	エクリプスキッス	Pandora	kiss	手本	kiss	
+30:pandora_o09	30	デュアルキッス	デュアルキッス	Pandora	kiss	手本	kiss	
+30:pandora_o10	30	デュアルバン	デュアルバン	Pandora	cannon	手本	cannon	
+30:pandora_o11	30	セイクリッドレイ	セイクリッドレイ	Pandora	ray	手本	ray	
+30:pandora_o12	30	アビスサンダー	アビスサンダー	Pandora	zap	手本	zap	
+30:pandora_o13	30	ツインビッグバン	ツインビッグバン	Pandora	nova	手本	nova	
+30:pandora_o14	30	ダークライトニング	ダークライトニング	Pandora	zap	手本	zap	d
+30:pandora_o15	30	カオスコズミック	カオスコズミック	Pandora	dark2	手本	cannon	d
+30:pandora_o16	30	アストラルクロスレイ	アストラルクロスレイ	Pandora	ray	手本	ray	
+30:pandora_o17	30	エクリプスノヴァ	エクリプスノヴァ	Pandora	dark2	手本	cannon	d
+30:pandora_o18	30	ダイスキライライ	ダイスキライライ	Pandora	kiss	手本	kiss	
+30:pandora_o19	30	ダブルはり手	ダブルはり手	Pandora	onetwo	手本	onetwo	
+30:pandora_o20	30	アビスヒールレイド	アビスヒールレイド	Pandora	charge	手本	charge	
+30:pandora_o21	30	セラフ投げ飛ばし	セラフ投げ飛ばし	Pandora	judo	手本	judo	
+30:pandora_o22	30	カオスファイトクラウド	カオスファイトクラウド	Pandora	onetwo	手本	onetwo	
+30:pandora_o23	30	セラフハイキック	セラフハイキック	Pandora	kick	手本	kick	
+30:pandora_o24	30	ルミナスバン	ルミナスバン	Pandora	cannon	手本	cannon	
+30:pandora_o25	30	カオスビッグバン	カオスビッグバン	Pandora	dark2	手本	cannon	d
+30:pandora_o26	30	ノヴァコズミックバン	ノヴァコズミックバン	Pandora	nova	手本	nova	
+30:bq-pandora-m1	30	天使のアリア	天使のアリア	Pandora	sing	手本	sing	
+30:bq-pandora-m2	30	悪魔のシャウト	悪魔のシャウト	Pandora	sing	手本	sing	
+30:bq-pandora-m3	30	聖と魔のハーモニー	聖と魔のハーモニー	Pandora	sing	手本	sing	
+30:bq-pandora-m4	30	堕天のデュエット	堕天のデュエット	Pandora	sing	手本	sing	
+bq-story-31-sk-0402	31	火の粉もんた	もんた	Mitarashi	squash	手本	squash	f
+bq-story-31-sk-0400	31	石畳ローリンモッチ	ローリンモッチ	Mitarashi	tumble	手本	tumble	
+bq-story-31-sk-0401	31	もちき	もちき	Mitarashi	charge	手本	charge	
+bq-story-31-sk-0405	31	火の粉ぺろりん	ぺろりん	Mitarashi	lick	手本	lick	f
+bq-story-31-sk-0404	31	朝のさくら吹雪	さくら吹雪	Mitarashi	storm	手本	storm	
+bq-story-31-sk-0406	31	石畳ガッチョ	ガッチョ	Mitarashi	squash	手本	squash	
+bq-story-31-sk-0403	31	モッチ砲	モッチ砲	Mitarashi	cannon	手本	cannon	
+bq-story-31-sk-0409	31	火の粉ガッチャー	ガッチャー	Mitarashi	punch	手本	punch	f
+bq-story-31-sk-0407	31	かじり超ローリン	超ローリンモッチ	Mitarashi	tumble	手本	tumble	
+bq-story-31-sk-0408	31	縄とりもっちゃん	もっちゃん	Mitarashi	tumble	手本	tumble	
+bq-story-31-sk-0411	31	縄とり枝垂ざくら	枝垂ざくら	Mitarashi	storm	手本	storm	
+bq-story-31-sk-0413	31	超ガッチョ	超ガッチョ	Mitarashi	squash	手本	squash	
+bq-story-31-sk-0410	31	火の粉大モッチ砲	大モッチ砲	Mitarashi	cannon	手本	cannon	f
+bq-story-31-sk-0412	31	火の粉もっさま	もっさま	Mitarashi	squash	手本	squash	f
+bq-story-31-sk-0415	31	朝の宵闇ざくら	宵闇ざくら	Mitarashi	storm	手本	storm	d
+bq-story-31-sk-0416	31	かじりもっさまん	もっさまん	Mitarashi	squash	手本	squash	
+bq-story-31-sk-0414	31	跳ね火超モッチ砲	超モッチ砲	Mitarashi	cannon	手本	cannon	f
+bq-story-32-sk-0513	32	熱石体当たり	体当たり	Monol	charge	手本	charge	
+bq-story-32-sk-0511	32	湯気のおんば	おんば	Monol	sing	手本	sing	
+bq-story-32-sk-0512	32	焼け石たおれこみ	たおれこみ	Monol	squash	手本	topple	f
+bq-story-32-sk-0516	32	ひっかき	ひっかき	Monol	claw	手本	claw	
+bq-story-32-sk-0515	32	熱波トリオビームX	トリオビームX	Monol	ray	手本	ray	
+bq-story-32-sk-0514	32	水路のわらわら	わらわら	Monol	onetwo	手本	onetwo	w
+bq-story-32-sk-0517	32	熱石針ぶっさし	針ぶっさし	Monol	needle	手本	needle	
+bq-story-32-sk-0520	32	超おんば	超おんば	Monol	sing	手本	sing	
+bq-story-32-sk-0519	32	焼け石大たおれこみ	大たおれこみ	Monol	squash	手本	topple	f
+bq-story-32-sk-0518	32	熱波トリオビームY	トリオビームY	Monol	ray	手本	ray	
+bq-story-32-sk-0521	32	赤熱超針ぶっさし	超針ぶっさし	Monol	needle	手本	needle	
+bq-story-32-sk-0524	32	熱波オーロラゲート	オーロラゲート	Monol	light2	手本	ray	y
+bq-story-32-sk-0523	32	ドリルアタック	ドリルアタック	Monol	tumble	手本	tumble	
+bq-story-32-sk-0522	32	熱波トリオビームZ	トリオビームZ	Monol	ray	手本	ray	
+bq-story-32-sk-0526	32	熱石クリムゾン	クリムゾンブレイク	Monol	slash	手本	slash	
+bq-story-32-sk-0525	32	赤熱トリオビーム∞	トリオビーム∞	Monol	ray	手本	ray	
+bq-story-33-eiki_o02	33	石段パンチ	パンチ	Katchusaur	punch	手本	punch	
+bq-story-33-eiki_o01	33	熱爪体当たり	体当たり	Katchusaur	charge	手本	charge	
+bq-story-33-eiki_o04	33	かみつき	かみつき	Katchusaur	bite	手本	bite	
+bq-story-33-eiki_o05	33	赤いしっぽビンタ	しっぽビンタ	Katchusaur	tail	手本	tail	
+bq-story-33-eiki_o03	33	石段の火炎	火炎	Katchusaur	cannon	名前の字	breath	f
+bq-story-33-eiki_o10	33	煙突ひざげり	ひざげり	Katchusaur	kick	手本	kick	
+bq-story-33-eiki_o06	33	煙突の砂キック	砂キック	Katchusaur	kick	名前の字	kick	
+bq-story-33-eiki_o07	33	石段かみつき投げ	かみつき投げ	Katchusaur	bite	手本	bite	
+bq-story-33-eiki_o11	33	熱爪パンチ	パンチ	Katchusaur	punch	手本	punch	
+bq-story-33-eiki_o08	33	体当たり	体当たり	Katchusaur	charge	手本	charge	
+bq-story-33-eiki_o12	33	石段しっぽビンタ	しっぽビンタ	Katchusaur	tail	手本	tail	
+bq-story-33-eiki_o13	33	炎の体当たり	炎の体当たり	Katchusaur	charge	手本	charge	f
+bq-story-33-eiki_o14	33	熱爪ひざげり	ひざげり	Katchusaur	kick	手本	kick	
+bq-story-33-eiki_o09	33	火牙かみつき投げ	かみつき投げ	Katchusaur	bite	手本	bite	f
+bq-story-33-eiki_o15	33	火炎	火炎	Katchusaur	cannon	名前の字	breath	f
+bq-story-33-eiki_o16	33	赤いかみつき	かみつき	Katchusaur	bite	手本	bite	
+bq-story-33-eiki_o17	33	煙突しっぽビンタ	しっぽビンタ	Katchusaur	tail	手本	tail	
+bq-story-33-eiki_o18	33	石段ひざげり	ひざげり	Katchusaur	kick	手本	kick	
+bq-story-34-sk-0292	34	炉端のびーるパンチ	のびーるパンチ	Golem	punch	手本	punch	
+bq-story-34-sk-0293	34	石積みでこぴん	でこぴん	Golem	punch	手本	punch	
+bq-story-34-sk-0294	34	キック	キック	Golem	kick	手本	kick	
+bq-story-34-sk-0298	34	火床ビンタ	ビンタ	Golem	punch	手本	punch	f
+bq-story-34-sk-0296	34	腕試し大ビンタ	大ビンタ	Golem	punch	手本	punch	
+bq-story-34-sk-0295	34	炉端の地震	地震	Golem	tremor	手本	tremor	
+bq-story-34-sk-0297	34	炉端のアッパー	アッパー	Golem	punch	手本	punch	
+bq-story-34-sk-0302	34	石積みハエたたき	ハエたたき	Golem	punch	手本	punch	
+bq-story-34-sk-0301	34	合掌	合掌	Golem	punch	手本	punch	
+bq-story-34-sk-0300	34	火床プレス	フライングプレス	Golem	squash	手本	squash	f
+bq-story-34-sk-0299	34	腕試し大でこぴん	大でこぴん	Golem	punch	手本	punch	
+bq-story-34-sk-0305	34	炉端の大ハエタタキ	大ハエタタキ	Golem	punch	手本	punch	
+bq-story-34-sk-0303	34	石積み竜巻アタック	竜巻アタック	Golem	tumble	手本	tumble	
+bq-story-34-sk-0306	34	大キック	大キック	Golem	kick	手本	kick	
+bq-story-34-sk-0304	34	火床ぐるぐる	ぐるぐるアタック	Golem	tumble	手本	tumble	f
+bq-story-34-sk-0307	34	腕試し掌打	掌打	Golem	punch	手本	punch	
+bq-story-35-sk-0065	35	煙道の毒ギリ	毒ギリ	Naga	claw	名前の字	claw	
+bq-story-35-sk-0066	35	煙道のつき	つき	Naga	lance	名前の字	lance	
+bq-story-35-sk-0077	35	すす魔空弾	魔空弾	Naga	cannon	名前の字	cannon	
+bq-story-35-sk-0067	35	ドレイン	ドレイン	Naga	psyche	名前の字	psyche	
+bq-story-35-sk-0068	35	岩の連続魔空弾	連続魔空弾	Naga	cannon	名前の字	cannon	
+bq-story-35-sk-0078	35	とぐろにらみ		Naga	glare	名前の字	glare	
+bq-story-35-sk-0082	35	すす毒ギリ	毒ギリ	Naga	claw	名前の字	claw	
+bq-story-35-sk-0069	35	岩肌はたき	はたき	Naga	punch	名前の字	punch	
+bq-story-35-sk-0070	35	黒煙魔空弾	魔空弾	Naga	cannon	名前の字	cannon	
+bq-story-35-sk-0071	35	黒煙ドレイン	ドレイン	Naga	psyche	名前の字	psyche	
+bq-story-35-sk-0072	35	ボディーブロー	ボディーブロー	Naga	punch	名前の字	punch	
+bq-story-35-sk-0083	35	煙道のくしざし	くしざし	Naga	lance	名前の字	lance	
+bq-story-35-sk-0079	35	とぐろ連続魔空弾	連続魔空弾	Naga	cannon	名前の字	cannon	
+bq-story-35-sk-0080	35	煙道のにらみ		Naga	glare	名前の字	glare	
+bq-story-35-sk-0074	35	岩肌回転アタック	回転アタック	Naga	spinner	名前の字	spinner	
+bq-story-35-sk-0073	35	黒煙毒ギリ	毒ギリ	Naga	claw	名前の字	claw	
+bq-story-35-sk-0084	35	岩の魔空弾	魔空弾	Naga	cannon	名前の字	cannon	
+bq-story-35-sk-0076	35	岩のドレイン	ドレイン	Naga	psyche	名前の字	psyche	
+bq-story-35-sk-0075	35	煙道の連続魔空弾	連続魔空弾	Naga	cannon	名前の字	cannon	
+bq-story-36-sk-0040	36	かぶとパンチ	パンチ	Garant	punch	手本	punch	
+bq-story-36-sk-0039	36	火花キック	キック	Garant	kick	手本	kick	f
+bq-story-36-sk-0053	36	ヨーヨー	ヨーヨー	Garant	spinner	名前の字	spinner	
+bq-story-36-sk-0055	36	赤鉄ロケットパンチ	ロケットパンチ	Garant	cannon	名前の字	cannon	
+bq-story-36-sk-0041	36	火花レーザー	レーザー	Garant	ray	名前の字	ray	f
+bq-story-36-sk-0064	36	かぶとブレード	レーザーブレード	Garant	slash	名前の字	slash	
+bq-story-36-sk-0042	36	火花パンチ	パンチ	Garant	punch	手本	punch	f
+bq-story-36-sk-0045	36	鉄火のキック	キック	Garant	kick	手本	kick	f
+bq-story-36-sk-0044	36	鉄火のキャノン	バーストキャノン	Garant	cannon	名前の字	cannon	f
+bq-story-36-sk-0046	36	鉄火のヨーヨー	ヨーヨー	Garant	spinner	名前の字	spinner	f
+bq-story-36-sk-0043	36	火花ロケットパンチ	ロケットパンチ	Garant	cannon	名前の字	cannon	f
+bq-story-36-sk-0054	36	二連かぶとパンチ	パンチ	Garant	punch	手本	punch	
+bq-story-36-sk-0048	36	赤鉄ヨーヨー	ヨーヨー	Garant	spinner	名前の字	spinner	
+bq-story-36-sk-0049	36	焼き角ブレード	レーザーブレード	Garant	slash	名前の字	slash	
+bq-story-36-sk-0047	36	火花の鉄キック	キック	Garant	kick	手本	kick	f
+bq-story-36-sk-0050	36	赤鉄ロケット拳	ロケットパンチ	Garant	cannon	名前の字	cannon	
+bq-story-36-sk-0052	36	火花ブレード	レーザーブレード	Garant	slash	名前の字	slash	f
+bq-story-36-sk-0051	36	鉄火のパンチ	パンチ	Garant	punch	手本	punch	f
+bq-story-37-kuromy_o02	37	鎖のパンチ	パンチ	Ankylox	punch	手本	punch	
+bq-story-37-kuromy_o03	37	溶岩火炎	火炎	Ankylox	cannon	名前の字	breath	f
+bq-story-37-kuromy_o10	37	大鐘の灰キック		Ankylox	kick	名前の字	kick	
+bq-story-37-kuromy_o01	37	溶岩体当たり	体当たり	Ankylox	charge	手本	charge	
+bq-story-37-kuromy_o07	37	鎖の熱い息		Ankylox	mist	名前の字	breath	f
+bq-story-37-kuromy_o11	37	かみつき	かみつき	Ankylox	bite	手本	bite	
+bq-story-37-kuromy_o04	37	鎖引きしっぽビンタ	しっぽビンタ	Ankylox	tail	手本	tail	
+bq-story-37-kuromy_o19	37	羽根の雄叫び		Ankylox	sing	名前の字	sing	
+bq-story-37-kuromy_o05	37	鎖のひざげり	ひざげり	Ankylox	kick	手本	kick	
+bq-story-37-kuromy_o08	37	大鐘の火炎	火炎	Ankylox	cannon	名前の字	breath	f
+bq-story-37-kuromy_o13	37	溶岩灰キック		Ankylox	kick	名前の字	kick	
+bq-story-37-kuromy_o20	37	溶岩かみつき投げ	かみつき投げ	Ankylox	bite	手本	bite	
+bq-story-37-kuromy_o06	37	大鐘パンチ	パンチ	Ankylox	punch	手本	punch	
+bq-story-37-kuromy_o12	37	大鐘の熱い息		Ankylox	mist	名前の字	breath	f
+bq-story-37-kuromy_o15	37	鎖の雄叫び		Ankylox	sing	名前の字	sing	
+bq-story-37-kuromy_o14	37	羽根の火炎	火炎	Ankylox	cannon	名前の字	breath	f
+bq-story-37-kuromy_o16	37	火の山灰キック		Ankylox	kick	名前の字	kick	f
+bq-story-37-kuromy_o17	37	溶岩熱い息		Ankylox	mist	名前の字	breath	f
+bq-story-37-kuromy_o09	37	大鐘の雄叫び		Ankylox	sing	名前の字	sing	
+bq-story-37-kuromy_o18	37	火炎	火炎	Ankylox	cannon	名前の字	breath	f
+38:bq-band-01	38	不協和音	不協和音	BqBandMember	sing	手本	sing	
+38:bq-band-02	38	黒弓の一閃	黒弓の一閃	BqBandMember	slash	手本	slash	
+38:bq-band-03	38	仮面のカノン	仮面のカノン	BqBandMember	sing	手本	sing	
+38:bq-band-04	38	闇のカプリース	闇のカプリース	BqBandMember	sing	手本	sing	d
+38:bq-band-05	38	葬送のソナタ	葬送のソナタ	BqBandMember	sing	手本	sing	
+bq-story-39-sk-0386	39	鐘つきかみつき	かみつき	Tiger	bite	手本	bite	
+bq-story-39-sk-0385	39	火番のひっかき	ひっかき	Tiger	claw	手本	claw	
+bq-story-39-sk-0384	39	体当たり	体当たり	Tiger	charge	手本	charge	
+bq-story-39-sk-0390	39	夕鐘の雷撃	雷撃	Tiger	zap	手本	zap	
+bq-story-39-sk-0387	39	火消し影撃	影撃	Tiger	punch	手本	punch	d
+bq-story-39-sk-0388	39	火消し冷気弾	冷気弾	Tiger	cannon	手本	cannon	i
+bq-story-39-sk-0389	39	見張りワンツー	ワンツー	Tiger	onetwo	手本	onetwo	
+bq-story-39-sk-0391	39	鐘つき回転アタック	空中回転アタック	Tiger	airroll	手本	airroll	
+bq-story-39-sk-0393	39	超雷撃	超雷撃	Tiger	zap	手本	zap	
+bq-story-39-sk-0394	39	火番の雷撃コンボ	雷撃コンボ	Tiger	onetwo	手本	onetwo	b
+bq-story-39-sk-0392	39	コンビネーション	コンビネーション	Tiger	onetwo	手本	onetwo	
+bq-story-39-sk-0395	39	夕鐘のブリザード	ブリザード	Tiger	storm	手本	storm	i
+bq-story-39-sk-0396	39	火消し突き刺し	突き刺し	Tiger	lance	手本	lance	
+bq-story-39-sk-0397	39	見張り落雷共鳴	落雷共鳴	Tiger	zap	手本	zap	
+bq-story-39-sk-0399	39	鐘つき終狼咆哮	終狼咆哮	Tiger	sing	手本	sing	
+bq-story-39-sk-0398	39	火消しブースト	ライジングブースト	Tiger	charge	手本	charge	
+40:sk-0125	40	神剣よ断罪を下せ	神剣よ断罪を下せ	BqPhoenix	rock	手本	rock	
+40:sk-0111	40	我が瞳の真理を見よ	我が瞳の真理を見よ	BqPhoenix	glare	手本	glare	
+40:sk-0110	40	世界を揺らせ	世界を揺らせ	BqPhoenix	tremor	手本	tremor	
+40:sk-0113	40	翔べ震律の刃よ	翔べ震律の刃よ	BqPhoenix	slash	手本	slash	
+40:sk-0114	40	白き誓い切なる願い	白き誓い切なる願い	BqPhoenix	light2	手本	ray	y
+40:sk-0112	40	神光よ汚れを祓え	神光よ汚れを祓え	BqPhoenix	light2	手本	ray	y
+40:sk-0115	40	今こそ真なる目醒め	今こそ真なる目醒め	BqPhoenix	rain	手本	rain	
+40:sk-0118	40	蒼き荊よ咎を穿て	蒼き荊よ咎を穿て	BqPhoenix	needle	手本	needle	
+40:sk-0117	40	導け神光の道標	導け神光の道標	BqPhoenix	ray	手本	ray	
+40:sk-0116	40	裁きの光よ下れ	裁きの光よ下れ	BqPhoenix	ray	手本	ray	
+40:sk-0120	40	熾天の剣よ降り立て	熾天の剣よ降り立て	BqPhoenix	slash	手本	slash	
+40:sk-0119	40	祈れ輪廻の環よ	祈れ輪廻の環よ	BqPhoenix	light2	手本	ray	y
+40:sk-0122	40	聖光よ奇跡を灯せ	聖光よ奇跡を灯せ	BqPhoenix	light2	手本	ray	y
+40:sk-0124	40	灰よ還りて聖火となれ	灰よ還りて聖火となれ	BqPhoenix	light2	手本	ray	y
+40:sk-0123	40	天の慈悲よ示されよ	天の慈悲よ示されよ	BqPhoenix	light2	手本	ray	y
+40:sk-0121	40	終焉に救いを与えよ	終焉に救いを与えよ	BqPhoenix	light2	手本	ray	y
+40:sk-0129	40	黎明よ終焉を照らせ	黎明よ終焉を照らせ	BqPhoenix	light2	手本	ray	y
+bq-story-41-sk-0260	41	羽虫のはり手	はり手	NachtFalter	punch	手本	punch	
+bq-story-41-sk-0259	41	羽虫のサンダー	サンダー	NachtFalter	zap	手本	zap	
+bq-story-41-sk-0258	41	こずえのレイ	レイ	NachtFalter	ray	手本	ray	
+bq-story-41-sk-0262	41	ライトニング	ライトニング	NachtFalter	zap	手本	zap	
+bq-story-41-sk-0261	41	りん粉メガレイ	メガレイ	NachtFalter	ray	手本	ray	
+bq-story-41-sk-0263	41	葉っぱハイキック	ハイキック	NachtFalter	kick	手本	kick	
+bq-story-41-sk-0264	41	群れのなげキッス	なげキッス	NachtFalter	kiss	手本	kiss	
+bq-story-41-sk-0266	41	ヒールレイド	ヒールレイド	NachtFalter	charge	手本	charge	
+bq-story-41-sk-0265	41	羽虫のバン	バン	NachtFalter	cannon	手本	cannon	
+bq-story-41-sk-0267	41	こずえのギガレイ	ギガレイ	NachtFalter	ray	手本	ray	
+bq-story-41-sk-0270	41	羽虫の投げ飛ばし	投げ飛ばし	NachtFalter	judo	手本	judo	
+bq-story-41-sk-0268	41	ギガサンダー	ギガサンダー	NachtFalter	zap	手本	zap	
+bq-story-41-sk-0269	41	りん粉ビッグバン	ビッグバン	NachtFalter	nova	手本	nova	
+bq-story-41-sk-0274	41	群れのギガ電撃	ギガライトニング	NachtFalter	zap	手本	zap	
+bq-story-41-sk-0272	41	コズミックバン	コズミックバン	NachtFalter	nova	手本	nova	
+bq-story-41-sk-0273	41	ファイトクラウド	ファイトクラウド	NachtFalter	onetwo	手本	onetwo	
+bq-story-41-sk-0271	41	アストラルレイ	アストラルレイ	NachtFalter	ray	手本	ray	
+bq-story-42-sk-0448	42	落ち葉しっぽキック	しっぽキック	MurasakiChu	tail	名前の字	tail	
+bq-story-42-sk-0446	42	落ち葉の毒煙幕	毒煙幕	MurasakiChu	mist	名前の字	mist	
+bq-story-42-sk-0447	42	枯れ葉かみつき	かみつき	MurasakiChu	bite	手本	bite	
+bq-story-42-sk-0450	42	かくれ口笛		MurasakiChu	sing	名前の字	sing	
+bq-story-42-sk-0452	42	牙きり	牙きり	MurasakiChu	claw	名前の字	claw	
+bq-story-42-sk-0449	42	枯れ葉のまゆ糸		MurasakiChu	needle	名前の字	needle	
+bq-story-42-sk-0451	42	石下の毒煙幕	毒煙幕	MurasakiChu	mist	名前の字	mist	
+bq-story-42-sk-0453	42	落ち葉の口笛		MurasakiChu	sing	名前の字	sing	
+bq-story-42-sk-0455	42	落ち葉くしざし	くしざし	MurasakiChu	lance	名前の字	lance	
+bq-story-42-sk-0454	42	かくれまゆ糸		MurasakiChu	needle	名前の字	needle	
+bq-story-42-sk-0459	42	枯れ葉の毒煙幕	毒煙幕	MurasakiChu	mist	名前の字	mist	
+bq-story-42-sk-0456	42	石下の口笛		MurasakiChu	sing	名前の字	sing	
+bq-story-42-sk-0458	42	バックドロップ	バックドロップ	MurasakiChu	judo	名前の字	judo	
+bq-story-42-sk-0457	42	枯れ葉きりもみ	きりもみアタック	MurasakiChu	spinner	名前の字	spinner	
+bq-story-42-sk-0824	42	落ち葉回転アタック	空中回転アタック	MurasakiChu	airroll	手本	airroll	
+bq-story-43-sk-0402	43	寝ぼけポカポカ	ポカポカ	MimiNyaa	punch	名前の字	punch	
+bq-story-43-sk-0400	43	根っこごっちん	ごっちん	MimiNyaa	punch	名前の字	punch	
+bq-story-43-sk-0401	43	ポッコ	ポッコ	MimiNyaa	punch	名前の字	punch	
+bq-story-43-sk-0405	43	寝ごとニャーにゃー	ニャーにゃー	MimiNyaa	sing	名前の字	sing	
+bq-story-43-sk-0404	43	根っこのメーム	メーム	MimiNyaa	ray	名前の字	ray	
+bq-story-43-sk-0406	43	ねむねむぺったん	ぺったん	MimiNyaa	squash	名前の字	squash	
+bq-story-43-sk-0403	43	すやすや子守歌		MimiNyaa	sing	名前の字	sing	
+bq-story-43-sk-0409	43	寝ぼけボンバ	ボンバ	MimiNyaa	rock	名前の字	rock	
+bq-story-43-sk-0408	43	根っこぐるぐる	ぐるぐる	MimiNyaa	spinner	名前の字	spinner	
+bq-story-43-sk-0407	43	どんぐりポカポカ	ポカポカ	MimiNyaa	punch	名前の字	punch	
+bq-story-43-sk-0413	43	ごっちん	ごっちん	MimiNyaa	punch	名前の字	punch	
+bq-story-43-sk-0411	43	ニャーにゃー	ニャーにゃー	MimiNyaa	sing	名前の字	sing	
+bq-story-43-sk-0410	43	すやすやメーム	メーム	MimiNyaa	ray	名前の字	ray	
+bq-story-43-sk-0412	43	寝ぼけポッコ	ポッコ	MimiNyaa	punch	名前の字	punch	
+bq-story-43-sk-0415	43	寝ごと子守歌		MimiNyaa	sing	名前の字	sing	
+bq-story-43-sk-0416	43	根っこぺったん	ぺったん	MimiNyaa	squash	名前の字	squash	
+bq-story-43-sk-0414	43	大ニャーにゃー	ニャーにゃー	MimiNyaa	sing	名前の字	sing	
+bq-story-44-sk-0339	44	尾根のワン・ツー	ワン・ツー	Ham	onetwo	手本	onetwo	
+bq-story-44-sk-0340	44	山風正拳	正拳	Ham	punch	手本	punch	
+bq-story-44-sk-0338	44	飛び蹴り	飛び蹴り	Ham	kick	手本	kick	
+bq-story-44-sk-0343	44	山風のおなら	おなら	Ham	fart	手本	fart	
+bq-story-44-sk-0342	44	杖つき後ろ蹴り	後ろ蹴り	Ham	kick	手本	kick	
+bq-story-44-sk-0341	44	山風バックナックル	バックナックル	Ham	punch	手本	punch	
+bq-story-44-sk-0347	44	尾根の大砲屁	大砲屁	Ham	fart	手本	fart	
+bq-story-44-sk-0346	44	山風ドラゴンパンチ	ドラゴンパンチ	Ham	punch	手本	punch	
+bq-story-44-sk-0345	44	山風回し蹴り	回し蹴り	Ham	kick	手本	kick	
+bq-story-44-sk-0344	44	超飛び蹴り	超飛び蹴り	Ham	kick	手本	kick	
+bq-story-44-sk-0351	44	杖つき暗けい	暗けい	Ham	punch	手本	punch	
+bq-story-44-sk-0350	44	木の実超裏拳	超バックナックル	Ham	punch	手本	punch	
+bq-story-44-sk-0348	44	尾根の瞬撃	瞬撃	Ham	charge	手本	charge	
+bq-story-44-sk-0349	44	山風ドラゴンキック	ドラゴンキック	Ham	kick	手本	kick	
+bq-story-45-sk-0477	45	川石アイスブレード	アイスブレード	Undine	slash	手本	slash	i
+bq-story-45-sk-0475	45	石のアクアウェイブ	アクアウェイブ	Undine	water2	手本	cannon	w
+bq-story-45-sk-0476	45	川石アクアウィップ	アクアウィップ	Undine	tail	手本	tail	w
+bq-story-45-sk-0480	45	こだまアクアキッス	アクアキッス	Undine	kiss	手本	kiss	w
+bq-story-45-sk-0481	45	スプラッシュ	スプラッシュ	Undine	water2	手本	cannon	w
+bq-story-45-sk-0478	45	石のダブルバレッド	ダブルバレッド	Undine	cannon	手本	cannon	
+bq-story-45-sk-0479	45	石のアイスアロー	アイスアロー	Undine	cannon	手本	cannon	i
+bq-story-45-sk-0485	45	石のブラッドミスト	ブラッドミスト	Undine	mist	手本	mist	
+bq-story-45-sk-0484	45	ドルフィンブロー	ドルフィンブロー	Undine	charge	手本	charge	
+bq-story-45-sk-0482	45	こだまレイン	クリスタルレイン	Undine	rain	手本	rain	
+bq-story-45-sk-0483	45	アイスコフィン	アイスコフィン	Undine	ice2	手本	cannon	i
+bq-story-45-sk-0487	45	石のアクアブラスト	アクアブラスト	Undine	cannon	手本	cannon	w
+bq-story-45-sk-0488	45	石のストーム	ホワイトストーム	Undine	storm	手本	storm	
+bq-story-45-sk-0486	45	川石のアロー	クリスタルアロー	Undine	cannon	手本	cannon	
+bq-story-45-sk-0489	45	石のアクアウォール	アクアウォール	Undine	bubble	手本	bubble	w
+bq-story-45-sk-0491	45	アクアドーム	アクアドーム	Undine	bubble	手本	bubble	w
+bq-story-45-sk-0490	45	川瀬のエレジー	ホワイトエレジー	Undine	sing	手本	sing	
+bq-story-46-sk-0591	46	葉陰のシフト	ミラージュシフト	Zan	blink	手本	blink	
+bq-story-46-sk-0592	46	かぎ爪レッグアーク	レッグアーク	Zan	kick	手本	kick	
+bq-story-46-sk-0797	46	シングルショット	シングルショット	Zan	cannon	手本	cannon	
+bq-story-46-sk-0594	46	葉棚ソニックナイフ	ソニックナイフ	Zan	slash	手本	slash	
+bq-story-46-sk-0595	46	葉陰のダブルサマー	ダブルサマー	Zan	kick	手本	kick	
+bq-story-46-sk-0593	46	葉陰のブリッツ	スタナーブリッツ	Zan	zap	手本	zap	
+bq-story-46-sk-0799	46	木の葉フォルター	フォルターブリッツ	Zan	slash	手本	slash	
+bq-story-46-sk-0798	46	葉棚メテオドライブ	メテオドライブ	Zan	rock	手本	rock	
+bq-story-46-sk-0596	46	葉棚アサルトレイド	アサルトレイド	Zan	charge	手本	charge	
+bq-story-46-sk-0597	46	ライジングレイヴ	ライジングレイヴ	Zan	kick	手本	kick	
+bq-story-46-sk-0599	46	葉棚ダークホウスト	ダークホウスト	Zan	blink	手本	blink	d
+bq-story-46-sk-0598	46	アクシズバレット	アクシズバレット	Zan	cannon	手本	cannon	
+bq-story-47-sk-0575	47	若葉の砂キック	砂キック	Dino	kick	名前の字	kick	
+bq-story-47-sk-0574	47	木の葉息吹		Dino	mist	名前の字	breath	
+bq-story-47-sk-0576	47	根穴のパンチ	パンチ	Dino	punch	手本	punch	
+bq-story-47-sk-0573	47	葉っぱ体当たり	体当たり	Dino	charge	手本	charge	
+bq-story-47-sk-0577	47	根穴の雄叫び		Dino	sing	名前の字	sing	
+bq-story-47-sk-0579	47	森のにらみ		Dino	glare	名前の字	glare	
+bq-story-47-sk-0578	47	かみつき	かみつき	Dino	bite	手本	bite	
+bq-story-47-sk-0580	47	根穴のしっぽビンタ	しっぽビンタ	Dino	tail	手本	tail	
+bq-story-47-sk-0581	47	葉っぱひざげり	ひざげり	Dino	kick	手本	kick	
+bq-story-47-sk-0582	47	若葉の吹雪		Dino	storm	名前の字	storm	
+bq-story-47-sk-0585	47	寝床のかみつき投げ	かみつき投げ	Dino	bite	手本	bite	
+bq-story-47-sk-0586	47	葉っぱパンチ	パンチ	Dino	punch	手本	punch	
+bq-story-47-sk-0583	47	木の葉砂キック	砂キック	Dino	kick	名前の字	kick	
+bq-story-47-sk-0584	47	根穴の息吹		Dino	mist	名前の字	breath	
+bq-story-47-sk-0588	47	森の雄叫び		Dino	sing	名前の字	sing	
+bq-story-47-sk-0587	47	体当たり	体当たり	Dino	charge	手本	charge	
+bq-story-47-sk-0589	47	若葉のにらみ		Dino	glare	名前の字	glare	
+bq-story-47-sk-0590	47	木の葉吹雪		Dino	storm	名前の字	storm	
+48:bq-band-01	48	不協和音	不協和音	BqBandMember	sing	手本	sing	
+48:bq-band-02	48	黒弓の一閃	黒弓の一閃	BqBandMember	slash	手本	slash	
+48:bq-band-03	48	仮面のカノン	仮面のカノン	BqBandMember	sing	手本	sing	
+48:bq-band-04	48	闇のカプリース	闇のカプリース	BqBandMember	sing	手本	sing	d
+48:bq-band-05	48	葬送のソナタ	葬送のソナタ	BqBandMember	sing	手本	sing	
+bq-story-49-sk-0065	49	角笛のソウルビーム	ソウルビーム	Ghost	ray	手本	ray	
+bq-story-49-sk-0066	49	角笛ハンマー	ピコピコハンマー	Ghost	punch	手本	punch	
+bq-story-49-sk-0077	49	こだまおとしもの	ハトのおとしもの	Ghost	rain	手本	rain	
+bq-story-49-sk-0067	49	すてきステッキ	すてきステッキ	Ghost	punch	手本	punch	
+bq-story-49-sk-0068	49	森風のびっくり	びっくり	Ghost	boo	手本	boo	
+bq-story-49-sk-0078	49	角笛のカード	カード	Ghost	card	手本	card	
+bq-story-49-sk-0069	49	庭番の体当たり	体当たり	Ghost	charge	手本	charge	
+bq-story-49-sk-0071	49	こだまドクロビーム	ドクロビーム	Ghost	ray	手本	ray	
+bq-story-49-sk-0070	49	呼び声連続カード	連続カード	Ghost	card	手本	card	
+bq-story-49-sk-0072	49	大パンチ	大パンチ	Ghost	punch	手本	punch	
+bq-story-49-sk-0074	49	コンビネーション	コンビネーション	Ghost	onetwo	手本	onetwo	
+bq-story-49-sk-0079	49	スリーセブン	スリーセブン	Ghost	card	手本	card	
+bq-story-49-sk-0080	49	角笛のドクロ	びっくりドクロ	Ghost	boo	手本	boo	
+bq-story-49-sk-0073	49	こだま大おとしもの	大きなおとしもの	Ghost	rock	手本	rock	
+bq-story-49-sk-0084	49	呼び声RSF	RSF	Ghost	nova	手本	nova	
+bq-story-49-sk-0076	49	森風の運命のコイン	運命のコイン	Ghost	card	手本	card	
+bq-story-49-sk-0075	49	Woフォーチュン	Woフォーチュン	Ghost	nova	手本	nova	
+50:sk-0005	50	ひっかき	ひっかき	Kyubi	claw	手本	claw	
+50:sk-0003	50	狐火	狐火	Kyubi	cannon	手本	cannon	f
+50:sk-0001	50	神域移動	神域移動	Kyubi	blink	手本	blink	
+50:sk-0004	50	ひのこ	ひのこ	Kyubi	cannon	手本	cannon	f
+50:sk-0010	50	下駄蹴り	下駄蹴り	Kyubi	kick	手本	kick	
+50:sk-0008	50	提灯落とし	提灯落とし	Kyubi	rain	手本	rain	
+50:sk-0009	50	提灯投げ	提灯投げ	Kyubi	card	手本	card	
+50:sk-0018	50	ゆうわく	ゆうわく	Kyubi	kiss	手本	kiss	
+50:sk-0015	50	超狐火	超狐火	Kyubi	cannon	手本	cannon	f
+50:sk-0017	50	なめろう	なめろう	Kyubi	lick	手本	lick	
+50:sk-0016	50	火炎車	火炎車	Kyubi	tumble	手本	tumble	f
+50:sk-0026	50	陽炎	陽炎	Kyubi	blink	手本	blink	f
+50:sk-0027	50	神光石火	神光石火	Kyubi	charge	手本	charge	f
+50:sk-0028	50	九重神眼	九重神眼	Kyubi	psyche	手本	psyche	
+50:sk-0025	50	神狐蒼火	神狐蒼火	Kyubi	cannon	手本	cannon	f
+50:sk-0037	50	煉獄九尾陣	煉獄九尾陣	Kyubi	fire2	手本	cannon	f
+50:sk-0036	50	天河天翔	天河天翔	Kyubi	rain	手本	rain	
+50:sk-0002	50	八嵐天衝	八嵐天衝	Kyubi	storm	手本	storm	
+50:sk-0035	50	炸裂気泡陣	炸裂気泡陣	Kyubi	water2	手本	cannon	w
+bq-story-51-sk-0477	51	はさみ拍子		BqSandShelfCrab	onetwo	手で当てた	onetwo	
+bq-story-51-sk-0475	51	砂棚さらさら		BqSandShelfCrab	storm	手で当てた	storm	
+bq-story-51-sk-0476	51	横歩きばさみ		BqSandShelfCrab	claw	手で当てた	claw	
+bq-story-51-sk-0480	51	棚鳴りの泡		BqSandShelfCrab	bubble	手で当てた	bubble	
+bq-story-51-sk-0481	51	砂粒マラカス		BqSandShelfCrab	sing	手で当てた	sing	
+bq-story-51-sk-0478	51	二粒つぶて		BqSandShelfCrab	cannon	手で当てた	cannon	
+bq-story-51-sk-0479	51	砂ふるいの鈴		BqSandShelfCrab	sing	手で当てた	sing	
+bq-story-51-sk-0485	51	ひと棚くずし		BqSandShelfCrab	rock	手で当てた	rock	
+bq-story-51-sk-0482	51	砂市の手拍子		BqSandShelfCrab	onetwo	手で当てた	onetwo	
+bq-story-51-sk-0484	51	小ガニの挟み足		BqSandShelfCrab	claw	手で当てた	claw	
+bq-story-51-sk-0483	51	砂絹の波音		BqSandShelfCrab	storm	手で当てた	storm	
+bq-story-51-sk-0487	51	砂粒の大合奏		BqSandShelfCrab	needle	手で当てた	needle	
+bq-story-51-sk-0488	51	日照りの砂笙		BqSandShelfCrab	sing	手で当てた	sing	
+bq-story-51-sk-0486	51	横波の砂嵐		BqSandShelfCrab	storm	手で当てた	storm	
+bq-story-51-sk-0489	51	砂棚の盆踊り		BqSandShelfCrab	wobble	手で当てた	wobble	
+bq-story-51-sk-0491	51	琥珀の砂時計		BqSandShelfCrab	rain	手で当てた	rain	
+bq-story-51-sk-0490	51	砂楼の喝采		BqSandShelfCrab	tremor	手で当てた	tremor	
+bq-story-52-sk-0065	52	大売りソウルビーム	ソウルビーム	Spooky	ray	手本	ray	
+bq-story-52-sk-0066	52	呼び込みハンマー	ピコピコハンマー	Spooky	punch	手本	punch	
+bq-story-52-sk-0077	52	大売りおとしもの	ハトのおとしもの	Spooky	rain	手本	rain	
+bq-story-52-sk-0067	52	すてきステッキ	すてきステッキ	Spooky	punch	手本	punch	
+bq-story-52-sk-0068	52	値切りびっくり	びっくり	Spooky	boo	手本	boo	
+bq-story-52-sk-0078	52	名人のカード	カード	Spooky	card	手本	card	
+bq-story-52-sk-0082	52	売り声のカード	カード・クラブ	Spooky	card	手本	card	
+bq-story-52-sk-0069	52	大売り体当たり	体当たり	Spooky	charge	手本	charge	
+bq-story-52-sk-0070	52	おまけの連続カード	連続カード	Spooky	card	手本	card	
+bq-story-52-sk-0071	52	ドクロビーム	ドクロビーム	Spooky	ray	手本	ray	
+bq-story-52-sk-0072	52	大パンチ	大パンチ	Spooky	punch	手本	punch	
+bq-story-52-sk-0083	52	グリンネーション	グリンネーション	Spooky	storm	手本	storm	
+bq-story-52-sk-0079	52	値切りスリーセブン	スリーセブン	Spooky	card	手本	card	
+bq-story-52-sk-0080	52	名人のドクロ	びっくりドクロ	Spooky	boo	手本	boo	
+bq-story-52-sk-0074	52	コンビネーション	コンビネーション	Spooky	onetwo	手本	onetwo	
+bq-story-52-sk-0073	52	値切り大おとしもの	大きなおとしもの	Spooky	rock	手本	rock	
+bq-story-52-sk-0084	52	おまけのRSF	RSF	Spooky	nova	手本	nova	
+bq-story-52-sk-0076	52	運命のコイン	運命のコイン	Spooky	card	手本	card	
+bq-story-52-sk-0075	52	値切りフォーチュン	Woフォーチュン	Spooky	nova	手本	nova	
+bq-story-53-eiki_o02	53	日除けパンチ	パンチ	Katchusaur	punch	手本	punch	
+bq-story-53-eiki_o01	53	砂布体当たり	体当たり	Katchusaur	charge	手本	charge	
+bq-story-53-eiki_o04	53	かみつき	かみつき	Katchusaur	bite	手本	bite	
+bq-story-53-eiki_o05	53	日陰のしっぽビンタ	しっぽビンタ	Katchusaur	tail	手本	tail	
+bq-story-53-eiki_o03	53	日除けの砂キック	砂キック	Katchusaur	kick	名前の字	kick	
+bq-story-53-eiki_o10	53	日除けひざげり	ひざげり	Katchusaur	kick	手本	kick	
+bq-story-53-eiki_o06	53	日除けの砂の息		Katchusaur	mist	名前の字	breath	
+bq-story-53-eiki_o07	53	日除けかみつき投げ	かみつき投げ	Katchusaur	bite	手本	bite	
+bq-story-53-eiki_o11	53	砂まきパンチ	パンチ	Katchusaur	punch	手本	punch	
+bq-story-53-eiki_o08	53	体当たり	体当たり	Katchusaur	charge	手本	charge	
+bq-story-53-eiki_o12	53	砂布しっぽビンタ	しっぽビンタ	Katchusaur	tail	手本	tail	
+bq-story-53-eiki_o13	53	砂まき体当たり	体当たり	Katchusaur	charge	手本	charge	
+bq-story-53-eiki_o14	53	日陰のかみつき	かみつき	Katchusaur	bite	手本	bite	
+bq-story-53-eiki_o09	53	幌ごとひざげり	ひざげり	Katchusaur	kick	手本	kick	
+bq-story-53-eiki_o15	53	砂キック	砂キック	Katchusaur	kick	名前の字	kick	
+bq-story-53-eiki_o16	53	幌ごとかみつき	かみつき	Katchusaur	bite	手本	bite	
+bq-story-53-eiki_o17	53	幌ごとしっぽビンタ	しっぽビンタ	Katchusaur	tail	手本	tail	
+bq-story-53-eiki_o18	53	砂まきひざげり	ひざげり	Katchusaur	kick	手本	kick	
+bq-story-54-sk-0448	54	砂まきしっぽキック	しっぽキック	Corone	tail	名前の字	tail	
+bq-story-54-sk-0446	54	砂まき毒煙幕	毒煙幕	Corone	mist	名前の字	mist	
+bq-story-54-sk-0447	54	砂まきかみつき	かみつき	Corone	bite	手本	bite	
+bq-story-54-sk-0450	54	ひも食いまゆ糸		Corone	needle	名前の字	needle	
+bq-story-54-sk-0452	54	牙きり	牙きり	Corone	claw	名前の字	claw	
+bq-story-54-sk-0449	54	水袋の砂煙		Corone	mist	名前の字	mist	w
+bq-story-54-sk-0451	54	水袋の毒煙幕	毒煙幕	Corone	mist	名前の字	mist	w
+bq-story-54-sk-0453	54	砂まきまゆ糸		Corone	needle	名前の字	needle	
+bq-story-54-sk-0455	54	ひも食いくしざし	くしざし	Corone	lance	名前の字	lance	
+bq-story-54-sk-0454	54	ひも食い砂煙		Corone	mist	名前の字	mist	
+bq-story-54-sk-0459	54	砂中の毒煙幕	毒煙幕	Corone	mist	名前の字	mist	
+bq-story-54-sk-0456	54	水袋のまゆ糸		Corone	needle	名前の字	needle	w
+bq-story-54-sk-0458	54	バックドロップ	バックドロップ	Corone	judo	名前の字	judo	
+bq-story-54-sk-0457	54	ひも食いきりもみ	きりもみアタック	Corone	spinner	名前の字	spinner	
+bq-story-54-sk-0824	54	砂まき回転アタック	空中回転アタック	Corone	airroll	手本	airroll	
+bq-story-55-sk-0292	55	底鳴りパンチ	パンチ	Arrowhead	punch	手本	punch	
+bq-story-55-sk-0293	55	砂底クロー	クロー	Arrowhead	claw	名前の字	claw	
+bq-story-55-sk-0294	55	ズームパンチ	ズームパンチ	Arrowhead	punch	名前の字	punch	
+bq-story-55-sk-0298	55	重い地雷針	地雷針	Arrowhead	needle	名前の字	needle	
+bq-story-55-sk-0296	55	砂底ニードルターン	ニードルターン	Arrowhead	needle	名前の字	needle	
+bq-story-55-sk-0295	55	低音ニードル	ニードル	Arrowhead	needle	名前の字	needle	
+bq-story-55-sk-0297	55	砂底大旋風	大旋風	Arrowhead	storm	名前の字	storm	
+bq-story-55-sk-0302	55	低音パンチ	パンチ	Arrowhead	punch	手本	punch	
+bq-story-55-sk-0301	55	クロー	クロー	Arrowhead	claw	名前の字	claw	
+bq-story-55-sk-0300	55	底鳴りズームパンチ	ズームパンチ	Arrowhead	punch	名前の字	punch	
+bq-story-55-sk-0299	55	砂底地雷針	地雷針	Arrowhead	needle	名前の字	needle	
+bq-story-55-sk-0305	55	低音ニードルターン	ニードルターン	Arrowhead	needle	名前の字	needle	
+bq-story-55-sk-0303	55	重い大旋風	大旋風	Arrowhead	storm	名前の字	storm	
+bq-story-55-sk-0306	55	パンチ	パンチ	Arrowhead	punch	手本	punch	
+bq-story-55-sk-0304	55	低音クロー	クロー	Arrowhead	claw	名前の字	claw	
+bq-story-55-sk-0307	55	低音ズームパンチ	ズームパンチ	Arrowhead	punch	名前の字	punch	
+bq-story-56-sk-0513	56	井桁ばさみ		BqSandCrab	claw	手で当てた	claw	
+bq-story-56-sk-0511	56	井底のこだま		BqSandCrab	sing	手で当てた	sing	
+bq-story-56-sk-0512	56	つるべ落とし		BqSandCrab	rock	手で当てた	rock	
+bq-story-56-sk-0516	56	井縁の横足		BqSandCrab	claw	手で当てた	claw	
+bq-story-56-sk-0515	56	からから滑車		BqSandCrab	spinner	手で当てた	spinner	
+bq-story-56-sk-0514	56	たらいの波紋		BqSandCrab	bubble	手で当てた	bubble	
+bq-story-56-sk-0517	56	縄挟み打ち		BqSandCrab	claw	手で当てた	claw	
+bq-story-56-sk-0520	56	井の底の唱和		BqSandCrab	sing	手で当てた	sing	
+bq-story-56-sk-0519	56	石枠おとし		BqSandCrab	rock	手で当てた	rock	
+bq-story-56-sk-0518	56	井筒の石琴		BqSandCrab	sing	手で当てた	sing	
+bq-story-56-sk-0521	56	水脈ばさみ		BqSandCrab	claw	手で当てた	claw	w
+bq-story-56-sk-0524	56	水桶の大うねり		BqSandCrab	storm	手で当てた	storm	w
+bq-story-56-sk-0523	56	井桁割り		BqSandCrab	slash	手で当てた	slash	
+bq-story-56-sk-0522	56	井鳴り七返し		BqSandCrab	sing	手で当てた	sing	
+bq-story-56-sk-0526	56	地下水の大鋏		BqSandCrab	claw	手で当てた	claw	w
+bq-story-56-sk-0525	56	天までつるべ		BqSandCrab	rock	手で当てた	rock	
+bq-story-57-sk-0111	57	砂穴の雷撃	雷撃	HamLiger	zap	手本	zap	
+bq-story-57-sk-0125	57	三つ尾冷気弾	冷気弾	HamLiger	cannon	手本	cannon	i
+bq-story-57-sk-0110	57	砂穴のかみつき	かみつき	HamLiger	bite	手本	bite	
+bq-story-57-sk-0113	57	超雷撃	超雷撃	HamLiger	zap	手本	zap	
+bq-story-57-sk-0114	57	砂けむりブリザード	ブリザード	HamLiger	storm	手本	storm	i
+bq-story-57-sk-0112	57	土ほり遠ぼえ		HamLiger	sing	名前の字	sing	
+bq-story-57-sk-0115	57	三つ尾雷撃	雷撃	HamLiger	zap	手本	zap	
+bq-story-57-sk-0118	57	風穴の冷気弾	冷気弾	HamLiger	cannon	手本	cannon	i
+bq-story-57-sk-0117	57	風穴の超雷撃	超雷撃	HamLiger	zap	手本	zap	
+bq-story-57-sk-0116	57	土ほりブリザード	ブリザード	HamLiger	storm	手本	storm	i
+bq-story-57-sk-0120	57	砂穴の遠ぼえ		HamLiger	sing	名前の字	sing	
+bq-story-57-sk-0119	57	風穴の雷撃	雷撃	HamLiger	zap	手本	zap	
+bq-story-57-sk-0122	57	砂けむり冷気弾	冷気弾	HamLiger	cannon	手本	cannon	i
+bq-story-57-sk-0124	57	砂けむり超雷撃	超雷撃	HamLiger	zap	手本	zap	
+bq-story-57-sk-0123	57	砂穴のブリザード	ブリザード	HamLiger	storm	手本	storm	i
+bq-story-57-sk-0121	57	三つ尾遠ぼえ		HamLiger	sing	名前の字	sing	
+bq-story-57-sk-0129	57	砂けむり雷撃	雷撃	HamLiger	zap	手本	zap	
+58:bq-band-01	58	不協和音	不協和音	BqBandMember	sing	手本	sing	
+58:bq-band-02	58	黒弓の一閃	黒弓の一閃	BqBandMember	slash	手本	slash	
+58:bq-band-03	58	仮面のカノン	仮面のカノン	BqBandMember	sing	手本	sing	
+58:bq-band-04	58	闇のカプリース	闇のカプリース	BqBandMember	sing	手本	sing	d
+58:bq-band-05	58	葬送のソナタ	葬送のソナタ	BqBandMember	sing	手本	sing	
+bq-story-59-sk-0292	59	砂地のびーるパンチ	のびーるパンチ	Golem	punch	手本	punch	
+bq-story-59-sk-0293	59	砂地のでこぴん	でこぴん	Golem	punch	手本	punch	
+bq-story-59-sk-0294	59	キック	キック	Golem	kick	手本	kick	
+bq-story-59-sk-0298	59	息合わせビンタ	ビンタ	Golem	punch	手本	punch	
+bq-story-59-sk-0296	59	踏んばり大ビンタ	大ビンタ	Golem	punch	手本	punch	
+bq-story-59-sk-0295	59	砂地の地震	地震	Golem	tremor	手本	tremor	
+bq-story-59-sk-0297	59	荷押しアッパー	アッパー	Golem	punch	手本	punch	
+bq-story-59-sk-0302	59	砂地のハエたたき	ハエたたき	Golem	punch	手本	punch	
+bq-story-59-sk-0301	59	合掌	合掌	Golem	punch	手本	punch	
+bq-story-59-sk-0300	59	息合わせプレス	フライングプレス	Golem	squash	手本	squash	
+bq-story-59-sk-0299	59	踏んばり大でこぴん	大でこぴん	Golem	punch	手本	punch	
+bq-story-59-sk-0305	59	荷押し大ハエタタキ	大ハエタタキ	Golem	punch	手本	punch	
+bq-story-59-sk-0303	59	砂地の竜巻アタック	竜巻アタック	Golem	tumble	手本	tumble	
+bq-story-59-sk-0306	59	大キック	大キック	Golem	kick	手本	kick	
+bq-story-59-sk-0304	59	息合わせぐるぐる	ぐるぐるアタック	Golem	tumble	手本	tumble	
+bq-story-59-sk-0307	59	踏んばり掌打	掌打	Golem	punch	手本	punch	
+bq-story-60-sk-0448	60	大地のしっぽキック	しっぽキック	Worm	tail	名前の字	tail	
+bq-story-60-sk-0446	60	砂海の毒煙幕	毒煙幕	Worm	mist	名前の字	mist	
+bq-story-60-sk-0447	60	砂海かみつき	かみつき	Worm	bite	手本	bite	
+bq-story-60-sk-0450	60	低音の地鳴り		Worm	tremor	名前の字	tremor	
+bq-story-60-sk-0452	60	牙きり	牙きり	Worm	claw	名前の字	claw	
+bq-story-60-sk-0449	60	地底のうねり		Worm	storm	名前の字	storm	
+bq-story-60-sk-0451	60	砂山の大あくび		Worm	sing	名前の字	sing	
+bq-story-60-sk-0455	60	大地のくしざし	くしざし	Worm	lance	名前の字	lance	
+bq-story-60-sk-0453	60	低音の毒煙幕	毒煙幕	Worm	mist	名前の字	mist	
+bq-story-60-sk-0454	60	砂山の地鳴り		Worm	tremor	名前の字	tremor	
+bq-story-60-sk-0459	60	砂山のうねり		Worm	storm	名前の字	storm	
+bq-story-60-sk-0456	60	砂海の大あくび		Worm	sing	名前の字	sing	
+bq-story-60-sk-0457	60	砂海バックドロップ	バックドロップ	Worm	judo	名前の字	judo	
+bq-story-60-sk-0458	60	地底きりもみ	きりもみアタック	Worm	spinner	名前の字	spinner	
+bq-story-60-sk-0824	60	大地の回転アタック	空中回転アタック	Worm	airroll	手本	airroll	
+bq-story-61-kuromy_o02	61	岩陰のパンチ	パンチ	Dino	punch	手本	punch	
+bq-story-61-kuromy_o03	61	岩陰の雷の息		Dino	mist	名前の字	breath	b
+bq-story-61-kuromy_o10	61	稲光の砂キック	砂キック	Dino	kick	名前の字	kick	b
+bq-story-61-kuromy_o01	61	稲光体当たり	体当たり	Dino	charge	手本	charge	b
+bq-story-61-kuromy_o07	61	逆さ雷雄叫び		Dino	sing	名前の字	sing	b
+bq-story-61-kuromy_o11	61	かみつき	かみつき	Dino	bite	手本	bite	
+bq-story-61-kuromy_o04	61	岩陰のしっぽビンタ	しっぽビンタ	Dino	tail	手本	tail	
+bq-story-61-kuromy_o19	61	坂道のにらみ		Dino	glare	名前の字	glare	
+bq-story-61-kuromy_o05	61	稲光ひざげり	ひざげり	Dino	kick	手本	kick	b
+bq-story-61-kuromy_o08	61	稲光の雷の息		Dino	mist	名前の字	breath	b
+bq-story-61-kuromy_o13	61	逆さ雷砂キック	砂キック	Dino	kick	名前の字	kick	b
+bq-story-61-kuromy_o20	61	雷尾のかみつき投げ	かみつき投げ	Dino	bite	手本	bite	b
+bq-story-61-kuromy_o06	61	稲光パンチ	パンチ	Dino	punch	手本	punch	b
+bq-story-61-kuromy_o12	61	坂道の雄叫び		Dino	sing	名前の字	sing	
+bq-story-61-kuromy_o15	61	岩陰のにらみ		Dino	glare	名前の字	glare	
+bq-story-61-kuromy_o14	61	坂道の雷の息		Dino	mist	名前の字	breath	b
+bq-story-61-kuromy_o16	61	坂道の砂キック	砂キック	Dino	kick	名前の字	kick	
+bq-story-61-kuromy_o17	61	岩陰の雄叫び		Dino	sing	名前の字	sing	
+bq-story-61-kuromy_o09	61	稲光のにらみ		Dino	glare	名前の字	glare	b
+bq-story-61-kuromy_o18	61	雷の息		Dino	mist	名前の字	breath	b
+bq-story-62-sk-0591	62	百脚の雨音		Zan	rain	手で当てた	rain	
+bq-story-62-sk-0592	62	節足はじき		Zan	tail	手で当てた	tail	
+bq-story-62-sk-0797	62	雨粒踏み		Zan	tremor	手で当てた	tremor	
+bq-story-62-sk-0594	62	雨筋またぎ		Zan	charge	手で当てた	charge	
+bq-story-62-sk-0595	62	二節返し		Zan	tail	手で当てた	tail	
+bq-story-62-sk-0593	62	足鈴の行列		Zan	onetwo	手で当てた	onetwo	
+bq-story-62-sk-0799	62	雨足の軍楽		Zan	tremor	手で当てた	tremor	
+bq-story-62-sk-0798	62	石段の豪雨		Zan	rain	手で当てた	rain	
+bq-story-62-sk-0596	62	峠裂きの牙		Zan	bite	手で当てた	bite	
+bq-story-62-sk-0597	62	百足走り抜き		Zan	charge	手で当てた	charge	
+bq-story-62-sk-0599	62	雷雲の最後足		Zan	zap	手で当てた	zap	
+bq-story-62-sk-0598	62	土砂降り百連鼓		Zan	flurry	手で当てた	flurry	
+bq-story-63-sk-0513	63	標石体当たり	体当たり	Monol	charge	手本	charge	
+bq-story-63-sk-0511	63	標石のおんば	おんば	Monol	sing	手本	sing	
+bq-story-63-sk-0512	63	石かつぎたおれこみ	たおれこみ	Monol	squash	手本	topple	
+bq-story-63-sk-0516	63	ひっかき	ひっかき	Monol	claw	手本	claw	
+bq-story-63-sk-0515	63	トリオビームX	トリオビームX	Monol	ray	手本	ray	
+bq-story-63-sk-0514	63	白角わらわら	わらわら	Monol	onetwo	手本	onetwo	
+bq-story-63-sk-0517	63	標石針ぶっさし	針ぶっさし	Monol	needle	手本	needle	
+bq-story-63-sk-0520	63	超おんば	超おんば	Monol	sing	手本	sing	
+bq-story-63-sk-0519	63	白角大たおれこみ	大たおれこみ	Monol	squash	手本	topple	
+bq-story-63-sk-0518	63	トリオビームY	トリオビームY	Monol	ray	手本	ray	
+bq-story-63-sk-0521	63	白角超針ぶっさし	超針ぶっさし	Monol	needle	手本	needle	
+bq-story-63-sk-0524	63	石積みゲート	オーロラゲート	Monol	light2	手本	ray	y
+bq-story-63-sk-0523	63	ドリルアタック	ドリルアタック	Monol	tumble	手本	tumble	
+bq-story-63-sk-0522	63	トリオビームZ	トリオビームZ	Monol	ray	手本	ray	
+bq-story-63-sk-0526	63	標石クリムゾン	クリムゾンブレイク	Monol	slash	手本	slash	
+bq-story-63-sk-0525	63	トリオビーム∞	トリオビーム∞	Monol	ray	手本	ray	
+bq-story-64-sk-0477	64	杖のアイスブレード	アイスブレード	Undine	slash	手本	slash	i
+bq-story-64-sk-0475	64	沢のアクアウェイブ	アクアウェイブ	Undine	water2	手本	cannon	w
+bq-story-64-sk-0476	64	杖のアクアウィップ	アクアウィップ	Undine	tail	手本	tail	w
+bq-story-64-sk-0480	64	清流のアクアキッス	アクアキッス	Undine	kiss	手本	kiss	w
+bq-story-64-sk-0481	64	スプラッシュ	スプラッシュ	Undine	water2	手本	cannon	w
+bq-story-64-sk-0478	64	沢のダブルバレッド	ダブルバレッド	Undine	cannon	手本	cannon	
+bq-story-64-sk-0479	64	沢のアイスアロー	アイスアロー	Undine	cannon	手本	cannon	i
+bq-story-64-sk-0485	64	沢のブラッドミスト	ブラッドミスト	Undine	mist	手本	mist	
+bq-story-64-sk-0484	64	ドルフィンブロー	ドルフィンブロー	Undine	charge	手本	charge	
+bq-story-64-sk-0482	64	清流のレイン	クリスタルレイン	Undine	rain	手本	rain	
+bq-story-64-sk-0483	64	アイスコフィン	アイスコフィン	Undine	ice2	手本	cannon	i
+bq-story-64-sk-0487	64	沢のアクアブラスト	アクアブラスト	Undine	cannon	手本	cannon	w
+bq-story-64-sk-0488	64	沢のストーム	ホワイトストーム	Undine	storm	手本	storm	
+bq-story-64-sk-0486	64	沢水のアロー	クリスタルアロー	Undine	cannon	手本	cannon	w
+bq-story-64-sk-0489	64	沢のアクアウォール	アクアウォール	Undine	bubble	手本	bubble	w
+bq-story-64-sk-0491	64	アクアドーム	アクアドーム	Undine	bubble	手本	bubble	w
+bq-story-64-sk-0490	64	白岩のエレジー	ホワイトエレジー	Undine	sing	手本	sing	
+bq-story-65-kenshimocchi_o01	65	雷樋のかみつき	かみつき	GinGiLiger	bite	手本	bite	b
+bq-story-65-kenshimocchi_o02	65	稲妻ひっかき	ひっかき	GinGiLiger	claw	手本	claw	b
+bq-story-65-kenshimocchi_o04	65	体当たり	体当たり	GinGiLiger	charge	手本	charge	
+bq-story-65-kenshimocchi_o05	65	断崖ワンツー	ワンツー	GinGiLiger	onetwo	手本	onetwo	
+bq-story-65-kenshimocchi_o11	65	走り影撃	影撃	GinGiLiger	punch	手本	punch	d
+bq-story-65-kenshimocchi_o10	65	雷樋の回転アタック	空中回転アタック	GinGiLiger	airroll	手本	airroll	b
+bq-story-65-kenshimocchi_o03	65	稲妻雷撃コンボ	雷撃コンボ	GinGiLiger	onetwo	手本	onetwo	b
+bq-story-65-kenshimocchi_o08	65	雷樋の超雷撃	超雷撃	GinGiLiger	zap	手本	zap	
+bq-story-65-kenshimocchi_o07	65	コンビネーション	コンビネーション	GinGiLiger	onetwo	手本	onetwo	
+bq-story-65-kenshimocchi_o09	65	断崖突き刺し	突き刺し	GinGiLiger	lance	手本	lance	
+bq-story-65-kenshimocchi_o12	65	走り落雷共鳴	落雷共鳴	GinGiLiger	zap	手本	zap	
+bq-story-65-kenshimocchi_o15	65	稲妻かみつき	かみつき	GinGiLiger	bite	手本	bite	b
+bq-story-65-kenshimocchi_o16	65	逆雷ひっかき	ひっかき	GinGiLiger	claw	手本	claw	b
+bq-story-65-kenshimocchi_o13	65	逆雷体当たり	体当たり	GinGiLiger	charge	手本	charge	b
+bq-story-65-kenshimocchi_o14	65	走り雷撃	雷撃	GinGiLiger	zap	手本	zap	
+bq-story-65-kenshimocchi_o18	65	走りワンツー	ワンツー	GinGiLiger	onetwo	手本	onetwo	
+bq-story-65-kenshimocchi_o17	65	雷樋の影撃	影撃	GinGiLiger	punch	手本	punch	d
+bq-story-65-kenshimocchi_o06	65	超雷撃	超雷撃	GinGiLiger	zap	手本	zap	
+bq-story-66-sk-0402	66	炭火もんた	もんた	Mitarashi	squash	手本	squash	f
+bq-story-66-sk-0400	66	赤炭ローリンモッチ	ローリンモッチ	Mitarashi	tumble	手本	tumble	
+bq-story-66-sk-0401	66	もちき	もちき	Mitarashi	charge	手本	charge	
+bq-story-66-sk-0405	66	薪の山ぺろりん	ぺろりん	Mitarashi	lick	手本	lick	
+bq-story-66-sk-0404	66	炭火のさくら吹雪	さくら吹雪	Mitarashi	storm	手本	storm	f
+bq-story-66-sk-0406	66	火の玉ガッチョ	ガッチョ	Mitarashi	squash	手本	squash	f
+bq-story-66-sk-0403	66	モッチ砲	モッチ砲	Mitarashi	cannon	手本	cannon	
+bq-story-66-sk-0409	66	あばれガッチャー	ガッチャー	Mitarashi	punch	手本	punch	
+bq-story-66-sk-0407	66	炭火超ローリン	超ローリンモッチ	Mitarashi	tumble	手本	tumble	f
+bq-story-66-sk-0408	66	炭火もっちゃん	もっちゃん	Mitarashi	tumble	手本	tumble	f
+bq-story-66-sk-0411	66	枝垂れ炎	枝垂れ炎	Mitarashi	root	手本	root	f
+bq-story-66-sk-0413	66	赤炭ガッチョ	超ガッチョ	Mitarashi	squash	手本	squash	
+bq-story-66-sk-0410	66	大モッチ火砲	大モッチ砲	Mitarashi	cannon	手本	cannon	f
+bq-story-66-sk-0412	66	薪割りもっさま	もっさま	Mitarashi	squash	手本	squash	
+bq-story-66-sk-0415	66	焚き火の宵闇ざくら	宵闇ざくら	Mitarashi	storm	手本	storm	f
+bq-story-66-sk-0416	66	赤炭もっさまん	もっさまん	Mitarashi	squash	手本	squash	
+bq-story-66-sk-0414	66	薪の山超モッチ砲	超モッチ砲	Mitarashi	cannon	手本	cannon	
+bq-story-67-sk-0260	67	稲妻くちばし	くちばし	Phoenix	needle	手本	needle	b
+bq-story-67-sk-0259	67	雷光ビーム	ビーム	Phoenix	ray	名前の字	ray	b
+bq-story-67-sk-0258	67	雷羽ウェーブ		Phoenix	storm	名前の字	storm	b
+bq-story-67-sk-0262	67	雷雲リバー		Phoenix	storm	名前の字	storm	b
+bq-story-67-sk-0261	67	稲妻ハリケーン		Phoenix	storm	名前の字	storm	b
+bq-story-67-sk-0263	67	稲妻かぎづめ	かぎづめ	Phoenix	claw	手本	claw	b
+bq-story-67-sk-0264	67	峠風のタイフーン		Phoenix	storm	名前の字	storm	
+bq-story-67-sk-0266	67	ツバメの急降下		Phoenix	airroll	名前の字	dive	
+bq-story-67-sk-0265	67	雷光フレイムビーム	フレイムビーム	Phoenix	ray	手本	ray	f
+bq-story-67-sk-0267	67	雷羽ハリケーン	炎ハリケーン	Phoenix	storm	名前の字	storm	b
+bq-story-67-sk-0270	67	ツバメのくちばし	くちばし	Phoenix	needle	手本	needle	
+bq-story-67-sk-0268	67	雷雲ウェーブ	ファイアウェーブ	Phoenix	fire2	手本	cannon	f
+bq-story-67-sk-0269	67	稲妻タイフーン	炎タイフーン	Phoenix	storm	名前の字	storm	b
+bq-story-67-sk-0274	67	雷羽ビーム	ビーム	Phoenix	ray	名前の字	ray	b
+bq-story-67-sk-0272	67	稲妻ウェーブ		Phoenix	storm	名前の字	storm	b
+bq-story-67-sk-0273	67	くちばし	くちばし	Phoenix	needle	手本	needle	
+bq-story-67-sk-0271	67	稲妻リバー		Phoenix	storm	名前の字	storm	b
+68:bq-band-01	68	不協和音	不協和音	BqBandMember	sing	手本	sing	
+68:bq-band-02	68	黒弓の一閃	黒弓の一閃	BqBandMember	slash	手本	slash	
+68:bq-band-03	68	仮面のカノン	仮面のカノン	BqBandMember	sing	手本	sing	
+68:bq-band-04	68	闇のカプリース	闇のカプリース	BqBandMember	sing	手本	sing	d
+68:bq-band-05	68	葬送のソナタ	葬送のソナタ	BqBandMember	sing	手本	sing	
+bq-story-69-sk-0292	69	峠のびーるパンチ	のびーるパンチ	Golem	punch	手本	punch	
+bq-story-69-sk-0293	69	峠のでこぴん	でこぴん	Golem	punch	手本	punch	
+bq-story-69-sk-0294	69	キック	キック	Golem	kick	手本	kick	
+bq-story-69-sk-0298	69	大荷物ビンタ	ビンタ	Golem	punch	手本	punch	
+bq-story-69-sk-0296	69	山道の大ビンタ	大ビンタ	Golem	punch	手本	punch	
+bq-story-69-sk-0295	69	峠の地震	地震	Golem	tremor	手本	tremor	
+bq-story-69-sk-0297	69	荷降ろしアッパー	アッパー	Golem	punch	手本	punch	
+bq-story-69-sk-0302	69	峠のハエたたき	ハエたたき	Golem	punch	手本	punch	
+bq-story-69-sk-0301	69	合掌	合掌	Golem	punch	手本	punch	
+bq-story-69-sk-0300	69	大荷物プレス	フライングプレス	Golem	squash	手本	squash	
+bq-story-69-sk-0299	69	山道の大でこぴん	大でこぴん	Golem	punch	手本	punch	
+bq-story-69-sk-0305	69	峠の大ハエタタキ	大ハエタタキ	Golem	punch	手本	punch	
+bq-story-69-sk-0303	69	峠の竜巻アタック	竜巻アタック	Golem	tumble	手本	tumble	
+bq-story-69-sk-0306	69	大キック	大キック	Golem	kick	手本	kick	
+bq-story-69-sk-0304	69	大荷物ぐるぐる	ぐるぐるアタック	Golem	tumble	手本	tumble	
+bq-story-69-sk-0307	69	山道の掌打	掌打	Golem	punch	手本	punch	
+70:sk-0386	70	かみつき	かみつき	Tiger	bite	手本	bite	
+70:sk-0385	70	ひっかき	ひっかき	Tiger	claw	手本	claw	
+70:sk-0384	70	体当たり	体当たり	Tiger	charge	手本	charge	
+70:sk-0390	70	雷撃	雷撃	Tiger	zap	手本	zap	
+70:sk-0389	70	ワンツー	ワンツー	Tiger	onetwo	手本	onetwo	
+70:sk-0387	70	影撃	影撃	Tiger	punch	手本	punch	d
+70:sk-0388	70	冷気弾	冷気弾	Tiger	cannon	手本	cannon	i
+70:sk-0393	70	超雷撃	超雷撃	Tiger	zap	手本	zap	
+70:sk-0392	70	コンビネーション	コンビネーション	Tiger	onetwo	手本	onetwo	
+70:sk-0391	70	空中回転アタック	空中回転アタック	Tiger	airroll	手本	airroll	
+70:sk-0394	70	雷撃コンボ	雷撃コンボ	Tiger	onetwo	手本	onetwo	b
+70:sk-0395	70	ブリザード	ブリザード	Tiger	storm	手本	storm	i
+70:sk-0396	70	突き刺し	突き刺し	Tiger	lance	手本	lance	
+70:sk-0397	70	落雷共鳴	落雷共鳴	Tiger	zap	手本	zap	
+70:sk-0399	70	終狼咆哮	終狼咆哮	Tiger	sing	手本	sing	
+70:sk-0398	70	ライジングブースト	ライジングブースト	Tiger	charge	手本	charge	
+bq-story-71-sk-0111	71	銅線のしゃくり		Ark	zap	手で当てた	zap	
+bq-story-71-sk-0125	71	欠け歯の舌打ち		Ark	slash	手で当てた	slash	
+bq-story-71-sk-0110	71	火花カノン		Ark	cannon	手で当てた	cannon	f
+bq-story-71-sk-0113	71	空回りの唄		Ark	spinner	手で当てた	spinner	
+bq-story-71-sk-0114	71	断線シンバル		Ark	onetwo	手で当てた	onetwo	
+bq-story-71-sk-0112	71	はぐれ歯の輪唱		Ark	sing	手で当てた	sing	
+bq-story-71-sk-0115	71	接点火花雨		Ark	rain	手で当てた	rain	f
+bq-story-71-sk-0118	71	空軸の逆回転		Ark	spinner	手で当てた	spinner	
+bq-story-71-sk-0117	71	導線の泣き弦		Ark	sing	手で当てた	sing	
+bq-story-71-sk-0116	71	錆歯の通電音		Ark	zap	手で当てた	zap	
+bq-story-71-sk-0120	71	電輪フーガ		Ark	spinner	手で当てた	spinner	
+bq-story-71-sk-0119	71	割れ軸の絶叫		Ark	sing	手で当てた	sing	
+bq-story-71-sk-0122	71	放電の輪舞曲		Ark	zap	手で当てた	zap	
+bq-story-71-sk-0124	71	千歯の独奏		Ark	flurry	手で当てた	flurry	
+bq-story-71-sk-0123	71	浮遊の空歯輪		Ark	spinner	手で当てた	spinner	
+bq-story-71-sk-0121	71	断線の終止符		Ark	zap	手で当てた	zap	
+bq-story-71-sk-0129	71	はぐれ星の雷輪		Ark	zap	手で当てた	zap	
+bq-story-72-kenshimocchi_o01	72	方位歯の小突き		KenshiMocchi	charge	手で当てた	charge	
+bq-story-72-kenshimocchi_o02	72	矢羽とび		KenshiMocchi	lance	手で当てた	lance	
+bq-story-72-kenshimocchi_o04	72	小道の歯踏み		KenshiMocchi	squash	手で当てた	squash	
+bq-story-72-kenshimocchi_o05	72	右向きの歯返し		KenshiMocchi	spinner	手で当てた	spinner	
+bq-story-72-kenshimocchi_o11	72	左向き噛合い		KenshiMocchi	bite	手で当てた	bite	
+bq-story-72-kenshimocchi_o10	72	指針の早足		KenshiMocchi	charge	手で当てた	charge	
+bq-story-72-kenshimocchi_o03	72	道角の軸打ち		KenshiMocchi	lance	手で当てた	lance	
+bq-story-72-kenshimocchi_o08	72	分岐の歯車音		KenshiMocchi	sing	手で当てた	sing	
+bq-story-72-kenshimocchi_o07	72	道標の逆回し		KenshiMocchi	spinner	手で当てた	spinner	
+bq-story-72-kenshimocchi_o09	72	旅路の分け目		KenshiMocchi	slash	手で当てた	slash	
+bq-story-72-kenshimocchi_o12	72	曲がり角の牙		KenshiMocchi	bite	手で当てた	bite	
+bq-story-72-kenshimocchi_o15	72	十字歯のはさみ		KenshiMocchi	bite	手で当てた	bite	
+bq-story-72-kenshimocchi_o16	72	針路つらぬき		KenshiMocchi	lance	手で当てた	lance	
+bq-story-72-kenshimocchi_o13	72	道を穿つ矢輪		KenshiMocchi	tumble	手で当てた	tumble	
+bq-story-72-kenshimocchi_o14	72	千路の回転奏		KenshiMocchi	spinner	手で当てた	spinner	
+bq-story-72-kenshimocchi_o18	72	終点の歯止め		KenshiMocchi	squash	手で当てた	squash	
+bq-story-72-kenshimocchi_o17	72	星北の一文字		KenshiMocchi	slash	手で当てた	slash	
+bq-story-72-kenshimocchi_o06	72	岐路の大合奏		KenshiMocchi	sing	手で当てた	sing	
+bq-story-73-sk-0065	73	時報のソウルビーム	ソウルビーム	Spooky	ray	手本	ray	
+bq-story-73-sk-0066	73	振り子ハンマー	ピコピコハンマー	Spooky	punch	手本	punch	
+bq-story-73-sk-0077	73	振り子おとしもの	ハトのおとしもの	Spooky	rain	手本	rain	
+bq-story-73-sk-0067	73	すてきステッキ	すてきステッキ	Spooky	punch	手本	punch	
+bq-story-73-sk-0068	73	秒針のびっくり	びっくり	Spooky	boo	手本	boo	
+bq-story-73-sk-0078	73	時報のカード	カード	Spooky	card	手本	card	
+bq-story-73-sk-0082	73	振り子カード	カード・クラブ	Spooky	card	手本	card	
+bq-story-73-sk-0069	73	鍵束体当たり	体当たり	Spooky	charge	手本	charge	
+bq-story-73-sk-0070	73	鍵束の連続カード	連続カード	Spooky	card	手本	card	
+bq-story-73-sk-0071	73	ドクロビーム	ドクロビーム	Spooky	ray	手本	ray	
+bq-story-73-sk-0072	73	大パンチ	大パンチ	Spooky	punch	手本	punch	
+bq-story-73-sk-0083	73	グリンネーション	グリンネーション	Spooky	storm	手本	storm	
+bq-story-73-sk-0079	73	時報のスリーセブン	スリーセブン	Spooky	card	手本	card	
+bq-story-73-sk-0080	73	振り子ドクロ	びっくりドクロ	Spooky	boo	手本	boo	
+bq-story-73-sk-0074	73	コンビネーション	コンビネーション	Spooky	onetwo	手本	onetwo	
+bq-story-73-sk-0073	73	鍵束の大おとしもの	大きなおとしもの	Spooky	rock	手本	rock	
+bq-story-73-sk-0084	73	秒針のRSF	RSF	Spooky	nova	手本	nova	
+bq-story-73-sk-0076	73	運命のコイン	運命のコイン	Spooky	card	手本	card	
+bq-story-73-sk-0075	73	振り子フォーチュン	Woフォーチュン	Spooky	nova	手本	nova	
+bq-story-74-sk-0111	74	歯車の真理を見よ	我が瞳の真理を見よ	Ark	glare	手本	glare	
+bq-story-74-sk-0125	74	工具よ断罪を下せ	神剣よ断罪を下せ	Ark	rock	手本	rock	
+bq-story-74-sk-0110	74	仕分け台を揺らせ	世界を揺らせ	Ark	tremor	手本	tremor	
+bq-story-74-sk-0113	74	翔べ真鍮の刃よ	翔べ震律の刃よ	Ark	slash	手本	slash	
+bq-story-74-sk-0114	74	油まみれの誓い	白き誓い切なる願い	Ark	light2	手本	ray	y
+bq-story-74-sk-0112	74	油よ汚れを祓え	神光よ汚れを祓え	Ark	light2	手本	ray	y
+bq-story-74-sk-0115	74	今こそ動き出せ	今こそ真なる目醒め	Ark	rain	手本	rain	
+bq-story-74-sk-0118	74	歯車よ咎を穿て	蒼き荊よ咎を穿て	Ark	needle	手本	needle	
+bq-story-74-sk-0117	74	導け正しき箱へ	導け神光の道標	Ark	ray	手本	ray	
+bq-story-74-sk-0116	74	裁きの工具よ下れ	裁きの光よ下れ	Ark	ray	手本	ray	
+bq-story-74-sk-0120	74	真鍮の剣よ降り立て	熾天の剣よ降り立て	Ark	slash	手本	slash	
+bq-story-74-sk-0119	74	祈れ回転の環よ	祈れ輪廻の環よ	Ark	light2	手本	ray	y
+bq-story-74-sk-0122	74	工場よ奇跡を灯せ	聖光よ奇跡を灯せ	Ark	light2	手本	ray	y
+bq-story-74-sk-0124	74	鉄よ還りて歯となれ	灰よ還りて聖火となれ	Ark	light2	手本	ray	y
+bq-story-74-sk-0123	74	時計番の慈悲を示せ	天の慈悲よ示されよ	Ark	light2	手本	ray	y
+bq-story-74-sk-0121	74	欠け歯に油を与えよ	終焉に救いを与えよ	Ark	light2	手本	ray	y
+bq-story-74-sk-0129	74	灯よ工場を照らせ	黎明よ終焉を照らせ	Ark	light2	手本	ray	y
+bq-story-75-sk-0574	75	電流グリーンライト	グリーンライト	MelWhip	ray	手本	ray	
+bq-story-75-sk-0575	75	電流スターボム	スターボム	MelWhip	card	手本	card	
+bq-story-75-sk-0576	75	伝線頭突き	頭突き	MelWhip	charge	手本	charge	
+bq-story-75-sk-0573	75	引っぱり空中脳天撃	空中脳天撃	MelWhip	squash	手本	squash	
+bq-story-75-sk-0787	75	ライスシャワー	ライスシャワー	MelWhip	rain	手本	rain	
+bq-story-75-sk-0577	75	名札のブレイズ	ワンダーブレイズ	MelWhip	fire2	手本	cannon	f
+bq-story-75-sk-0579	75	電流メニーウィング	メニーウィング	MelWhip	storm	手本	storm	
+bq-story-75-sk-0785	75	電流ウィング・翠	メニーウィング・翠	MelWhip	storm	手本	storm	
+bq-story-75-sk-0578	75	ぴろぴろ舌	ぴろぴろ舌	MelWhip	lick	手本	lick	
+bq-story-75-sk-0580	75	糸巻き月面水爆	月面水爆	MelWhip	squash	手本	squash	w
+bq-story-75-sk-0582	75	電流メテオストーム	メテオストーム	MelWhip	rock	手本	rock	
+bq-story-75-sk-0581	75	伝線大玉転がし	大玉転がし	MelWhip	tumble	手本	tumble	
+bq-story-75-sk-0585	75	伝線キャンディボム	キャンディボム	MelWhip	card	手本	card	
+bq-story-75-sk-0586	75	しびれ苺大噴	苺大噴	MelWhip	card	手本	card	
+bq-story-75-sk-0583	75	ヘビーレイン	ヘビーレイン	MelWhip	rain	手本	rain	
+bq-story-75-sk-0584	75	伝線のパピヨン	パピヨンバースト	MelWhip	storm	手本	storm	
+bq-story-75-sk-0788	75	ケーキ入刀	ケーキ入刀	MelWhip	slash	手本	slash	
+bq-story-75-sk-0588	75	電流アーク	エターナルアーク	MelWhip	slash	手本	slash	
+bq-story-75-sk-0587	75	伝線レギオン	シャドウレギオン	MelWhip	dark2	手本	cannon	d
+bq-story-75-sk-0589	75	電流コスモフルーツ	コスモフルーツ	MelWhip	card	手本	card	
+bq-story-75-sk-0590	75	電流オーロラハック	オーロラハック	MelWhip	light2	手本	ray	y
+bq-story-76-sk-0513	76	案内板体当たり	体当たり	Monol	charge	手本	charge	
+bq-story-76-sk-0511	76	矢印のおんば	おんば	Monol	sing	手本	sing	
+bq-story-76-sk-0512	76	紙巻きたおれこみ	たおれこみ	Monol	squash	手本	topple	
+bq-story-76-sk-0516	76	ひっかき	ひっかき	Monol	claw	手本	claw	
+bq-story-76-sk-0515	76	トリオビームX	トリオビームX	Monol	ray	手本	ray	
+bq-story-76-sk-0514	76	曲がり角わらわら	わらわら	Monol	onetwo	手本	onetwo	
+bq-story-76-sk-0517	76	案内板針ぶっさし	針ぶっさし	Monol	needle	手本	needle	
+bq-story-76-sk-0520	76	超おんば	超おんば	Monol	sing	手本	sing	
+bq-story-76-sk-0519	76	紙巻き大たおれこみ	大たおれこみ	Monol	squash	手本	topple	
+bq-story-76-sk-0518	76	トリオビームY	トリオビームY	Monol	ray	手本	ray	
+bq-story-76-sk-0521	76	矢印超針ぶっさし	超針ぶっさし	Monol	needle	手本	needle	
+bq-story-76-sk-0524	76	案内板ゲート	オーロラゲート	Monol	light2	手本	ray	y
+bq-story-76-sk-0523	76	ドリルアタック	ドリルアタック	Monol	tumble	手本	tumble	
+bq-story-76-sk-0522	76	トリオビームZ	トリオビームZ	Monol	ray	手本	ray	
+bq-story-76-sk-0526	76	案内板クリムゾン	クリムゾンブレイク	Monol	slash	手本	slash	
+bq-story-76-sk-0525	76	トリオビーム∞	トリオビーム∞	Monol	ray	手本	ray	
+bq-story-77-sk-0461	77	逆針のツバはき	ツバはき	Suezo	card	手本	card	
+bq-story-77-sk-0462	77	逆針しっぽアタック	しっぽアタック	Suezo	tail	手本	tail	
+bq-story-77-sk-0460	77	ねじ巻きテレポート	テレポート	Suezo	blink	手本	blink	
+bq-story-77-sk-0463	77	秒針のテレパシー	テレパシー	Suezo	psyche	手本	psyche	
+bq-story-77-sk-0465	77	キッス	キッス	Suezo	kiss	手本	kiss	
+bq-story-77-sk-0464	77	かみつき	かみつき	Suezo	bite	手本	bite	
+bq-story-77-sk-0468	77	見張りのひとなめ	なめる	Suezo	lick	手本	lick	
+bq-story-77-sk-0467	77	見張りのサイコ	サイコキネシス	Suezo	psyche	手本	psyche	
+bq-story-77-sk-0466	77	逆針の熱視線	熱視線	Suezo	glare	手本	glare	
+bq-story-77-sk-0469	77	逆針ベロビンタ	ベロビンタ	Suezo	lick	手本	lick	
+bq-story-77-sk-0471	77	秒針のクロノ	クロノキネシス	Suezo	psyche	手本	psyche	
+bq-story-77-sk-0470	77	巻き戻し歌う	歌う	Suezo	sing	手本	sing	
+bq-story-77-sk-0472	77	ねじ丸かじり	食う	Suezo	bite	手本	bite	
+bq-story-77-sk-0473	77	ラブインパクト	ラブインパクト	Suezo	kiss	手本	kiss	
+bq-story-77-sk-0474	77	逆針の超熱視線	超熱視線	Suezo	glare	手本	glare	
+78:bq-band-01	78	不協和音	不協和音	BqBandMember	sing	手本	sing	
+78:bq-band-02	78	黒弓の一閃	黒弓の一閃	BqBandMember	slash	手本	slash	
+78:bq-band-03	78	仮面のカノン	仮面のカノン	BqBandMember	sing	手本	sing	
+78:bq-band-04	78	闇のカプリース	闇のカプリース	BqBandMember	sing	手本	sing	d
+78:bq-band-05	78	葬送のソナタ	葬送のソナタ	BqBandMember	sing	手本	sing	
+bq-story-79-sk-0292	79	歯車のびーるパンチ	のびーるパンチ	Golem	punch	手本	punch	
+bq-story-79-sk-0293	79	歯車でこぴん	でこぴん	Golem	punch	手本	punch	
+bq-story-79-sk-0294	79	キック	キック	Golem	kick	手本	kick	
+bq-story-79-sk-0298	79	番人のビンタ	ビンタ	Golem	punch	手本	punch	
+bq-story-79-sk-0296	79	ぜんまい大ビンタ	大ビンタ	Golem	punch	手本	punch	
+bq-story-79-sk-0295	79	歯車の地震	地震	Golem	tremor	手本	tremor	
+bq-story-79-sk-0297	79	歯車アッパー	アッパー	Golem	punch	手本	punch	
+bq-story-79-sk-0302	79	巻き上げハエたたき	ハエたたき	Golem	punch	手本	punch	
+bq-story-79-sk-0301	79	合掌	合掌	Golem	punch	手本	punch	
+bq-story-79-sk-0300	79	ぜんまいプレス	フライングプレス	Golem	squash	手本	squash	
+bq-story-79-sk-0299	79	歯車大でこぴん	大でこぴん	Golem	punch	手本	punch	
+bq-story-79-sk-0305	79	番人の大ハエタタキ	大ハエタタキ	Golem	punch	手本	punch	
+bq-story-79-sk-0303	79	番人の竜巻アタック	竜巻アタック	Golem	tumble	手本	tumble	
+bq-story-79-sk-0306	79	大キック	大キック	Golem	kick	手本	kick	
+bq-story-79-sk-0304	79	歯車ぐるぐる	ぐるぐるアタック	Golem	tumble	手本	tumble	
+bq-story-79-sk-0307	79	巻き上げ掌打	掌打	Golem	punch	手本	punch	
+80:sk-0513	80	体当たり	体当たり	Monol	charge	手本	charge	
+80:sk-0512	80	たおれこみ	たおれこみ	Monol	squash	手本	topple	
+80:sk-0511	80	おんば	おんば	Monol	sing	手本	sing	
+80:sk-0516	80	ひっかき	ひっかき	Monol	claw	手本	claw	
+80:sk-0517	80	針ぶっさし	針ぶっさし	Monol	needle	手本	needle	
+80:sk-0514	80	わらわら	わらわら	Monol	onetwo	手本	onetwo	
+80:sk-0515	80	トリオビームX	トリオビームX	Monol	ray	手本	ray	
+80:sk-0519	80	大たおれこみ	大たおれこみ	Monol	squash	手本	topple	
+80:sk-0520	80	超おんば	超おんば	Monol	sing	手本	sing	
+80:sk-0518	80	トリオビームY	トリオビームY	Monol	ray	手本	ray	
+80:sk-0521	80	超針ぶっさし	超針ぶっさし	Monol	needle	手本	needle	
+80:sk-0524	80	オーロラゲート	オーロラゲート	Monol	light2	手本	ray	y
+80:sk-0522	80	トリオビームZ	トリオビームZ	Monol	ray	手本	ray	
+80:sk-0523	80	ドリルアタック	ドリルアタック	Monol	tumble	手本	tumble	
+80:sk-0526	80	クリムゾンブレイク	クリムゾンブレイク	Monol	slash	手本	slash	
+80:sk-0525	80	トリオビーム∞	トリオビーム∞	Monol	ray	手本	ray	
+bq-story-81-sk-0260	81	夜羽のはり手	はり手	Pixie	punch	手本	punch	
+bq-story-81-sk-0259	81	夜羽のサンダー	サンダー	Pixie	zap	手本	zap	
+bq-story-81-sk-0258	81	月夜のレイ	レイ	Pixie	ray	手本	ray	
+bq-story-81-sk-0262	81	ライトニング	ライトニング	Pixie	zap	手本	zap	
+bq-story-81-sk-0261	81	霧夜のメガレイ	メガレイ	Pixie	ray	手本	ray	
+bq-story-81-sk-0263	81	月夜のハイキック	ハイキック	Pixie	kick	手本	kick	
+bq-story-81-sk-0264	81	夜羽のなげキッス	なげキッス	Pixie	kiss	手本	kiss	
+bq-story-81-sk-0266	81	ヒールレイド	ヒールレイド	Pixie	charge	手本	charge	
+bq-story-81-sk-0265	81	月夜のバン	バン	Pixie	cannon	手本	cannon	
+bq-story-81-sk-0267	81	門前のギガレイ	ギガレイ	Pixie	ray	手本	ray	
+bq-story-81-sk-0270	81	月夜の投げ飛ばし	投げ飛ばし	Pixie	judo	手本	judo	
+bq-story-81-sk-0268	81	ギガサンダー	ギガサンダー	Pixie	zap	手本	zap	
+bq-story-81-sk-0269	81	夜羽のビッグバン	ビッグバン	Pixie	nova	手本	nova	
+bq-story-81-sk-0274	81	月夜のギガ電撃	ギガライトニング	Pixie	zap	手本	zap	
+bq-story-81-sk-0272	81	コズミックバン	コズミックバン	Pixie	nova	手本	nova	
+bq-story-81-sk-0273	81	ファイトクラウド	ファイトクラウド	Pixie	onetwo	手本	onetwo	
+bq-story-81-sk-0271	81	アストラルレイ	アストラルレイ	Pixie	ray	手本	ray	
+bq-story-82-sk-0065	82	灯影のソウルビーム	ソウルビーム	Spooky	ray	手本	ray	d
+bq-story-82-sk-0066	82	石橋ハンマー	ピコピコハンマー	Spooky	punch	手本	punch	
+bq-story-82-sk-0077	82	影絵のおとしもの	ハトのおとしもの	Spooky	rain	手本	rain	d
+bq-story-82-sk-0067	82	すてきステッキ	すてきステッキ	Spooky	punch	手本	punch	
+bq-story-82-sk-0068	82	闇夜のびっくり	びっくり	Spooky	boo	手本	boo	d
+bq-story-82-sk-0078	82	灯影のカード	カード	Spooky	card	手本	card	d
+bq-story-82-sk-0082	82	影絵のカード	カード・クラブ	Spooky	card	手本	card	d
+bq-story-82-sk-0069	82	灯影の体当たり	体当たり	Spooky	charge	手本	charge	d
+bq-story-82-sk-0070	82	石橋の連続カード	連続カード	Spooky	card	手本	card	
+bq-story-82-sk-0071	82	ドクロビーム	ドクロビーム	Spooky	ray	手本	ray	
+bq-story-82-sk-0072	82	大パンチ	大パンチ	Spooky	punch	手本	punch	
+bq-story-82-sk-0083	82	グリンネーション	グリンネーション	Spooky	storm	手本	storm	
+bq-story-82-sk-0079	82	灯影のスリーセブン	スリーセブン	Spooky	card	手本	card	d
+bq-story-82-sk-0080	82	影絵のドクロ	びっくりドクロ	Spooky	boo	手本	boo	d
+bq-story-82-sk-0074	82	コンビネーション	コンビネーション	Spooky	onetwo	手本	onetwo	
+bq-story-82-sk-0073	82	石橋の大おとしもの	大きなおとしもの	Spooky	rock	手本	rock	
+bq-story-82-sk-0084	82	闇夜のRSF	RSF	Spooky	nova	手本	nova	d
+bq-story-82-sk-0076	82	運命のコイン	運命のコイン	Spooky	card	手本	card	
+bq-story-82-sk-0075	82	影絵のフォーチュン	Woフォーチュン	Spooky	nova	手本	nova	d
+bq-story-83-sk-0065	83	名残のソウルビーム	ソウルビーム	Ghost	ray	手本	ray	
+bq-story-83-sk-0066	83	かすれたハンマー	ピコピコハンマー	Ghost	punch	手本	punch	
+bq-story-83-sk-0077	83	忘れ名のおとしもの	ハトのおとしもの	Ghost	rain	手本	rain	
+bq-story-83-sk-0067	83	すてきステッキ	すてきステッキ	Ghost	punch	手本	punch	
+bq-story-83-sk-0068	83	花持ちびっくり	びっくり	Ghost	boo	手本	boo	
+bq-story-83-sk-0078	83	かすれたカード	カード	Ghost	card	手本	card	
+bq-story-83-sk-0069	83	忘れ名の体当たり	体当たり	Ghost	charge	手本	charge	
+bq-story-83-sk-0071	83	名残のドクロビーム	ドクロビーム	Ghost	ray	手本	ray	
+bq-story-83-sk-0070	83	名残の連続カード	連続カード	Ghost	card	手本	card	
+bq-story-83-sk-0072	83	大パンチ	大パンチ	Ghost	punch	手本	punch	
+bq-story-83-sk-0074	83	コンビネーション	コンビネーション	Ghost	onetwo	手本	onetwo	
+bq-story-83-sk-0079	83	スリーセブン	スリーセブン	Ghost	card	手本	card	
+bq-story-83-sk-0080	83	かすれたドクロ	びっくりドクロ	Ghost	boo	手本	boo	
+bq-story-83-sk-0073	83	名残の大おとしもの	大きなおとしもの	Ghost	rock	手本	rock	
+bq-story-83-sk-0084	83	名残のRSF	RSF	Ghost	nova	手本	nova	
+bq-story-83-sk-0076	83	花持ち運命のコイン	運命のコイン	Ghost	card	手本	card	
+bq-story-83-sk-0075	83	Woフォーチュン	Woフォーチュン	Ghost	nova	手本	nova	
+bq-story-84-sk-0477	84	露のアイスブレード	アイスブレード	Snegurochka	slash	手本	slash	i
+bq-story-84-sk-0475	84	露のアクアウェイブ	アクアウェイブ	Snegurochka	water2	手本	cannon	w
+bq-story-84-sk-0476	84	露のアクアウィップ	アクアウィップ	Snegurochka	tail	手本	tail	w
+bq-story-84-sk-0480	84	露のアクアキッス	アクアキッス	Snegurochka	kiss	手本	kiss	w
+bq-story-84-sk-0481	84	スプラッシュ	スプラッシュ	Snegurochka	water2	手本	cannon	w
+bq-story-84-sk-0478	84	露のダブルバレッド	ダブルバレッド	Snegurochka	cannon	手本	cannon	
+bq-story-84-sk-0742	84	朝露のプレゼント	プレゼントキッス	Snegurochka	kiss	手本	kiss	
+bq-story-84-sk-0479	84	露のアイスアロー	アイスアロー	Snegurochka	cannon	手本	cannon	i
+bq-story-84-sk-0485	84	露のブラッドミスト	ブラッドミスト	Snegurochka	mist	手本	mist	
+bq-story-84-sk-0482	84	クリスタルレイン	クリスタルレイン	Snegurochka	rain	手本	rain	
+bq-story-84-sk-0484	84	ドルフィンブロー	ドルフィンブロー	Snegurochka	charge	手本	charge	
+bq-story-84-sk-0483	84	露のアイスコフィン	アイスコフィン	Snegurochka	ice2	手本	cannon	i
+bq-story-84-sk-0743	84	露のジングルベル	ジングルベル	Snegurochka	sing	手本	sing	
+bq-story-84-sk-0487	84	露のアクアブラスト	アクアブラスト	Snegurochka	cannon	手本	cannon	w
+bq-story-84-sk-0489	84	露のアクアウォール	アクアウォール	Snegurochka	bubble	手本	bubble	w
+bq-story-84-sk-0488	84	ホワイトストーム	ホワイトストーム	Snegurochka	storm	手本	storm	
+bq-story-84-sk-0744	84	露の聖夜	メリークリスマス	Snegurochka	card	手本	card	
+bq-story-84-sk-0486	84	渡し守のアロー	クリスタルアロー	Snegurochka	cannon	手本	cannon	
+bq-story-84-sk-0491	84	花びらアクアドーム	アクアドーム	Snegurochka	bubble	手本	bubble	w
+bq-story-84-sk-0490	84	朝露のエレジー	ホワイトエレジー	Snegurochka	sing	手本	sing	
+bq-story-85-sk-0005	85	白いひっかき	ひっかき	Kyubi	claw	手本	claw	
+bq-story-85-sk-0001	85	白い神域移動	神域移動	Kyubi	blink	手本	blink	
+bq-story-85-sk-0003	85	霧の狐火	狐火	Kyubi	cannon	手本	cannon	f
+bq-story-85-sk-0004	85	ひのこ	ひのこ	Kyubi	cannon	手本	cannon	f
+bq-story-85-sk-0010	85	花隠し下駄蹴り	下駄蹴り	Kyubi	kick	手本	kick	
+bq-story-85-sk-0009	85	提灯投げ	提灯投げ	Kyubi	card	手本	card	
+bq-story-85-sk-0008	85	白い提灯落とし	提灯落とし	Kyubi	rain	手本	rain	
+bq-story-85-sk-0018	85	白尾のゆうわく	ゆうわく	Kyubi	kiss	手本	kiss	
+bq-story-85-sk-0015	85	白い超狐火	超狐火	Kyubi	cannon	手本	cannon	f
+bq-story-85-sk-0017	85	霧のなめろう	なめろう	Kyubi	lick	手本	lick	
+bq-story-85-sk-0016	85	花隠し火炎車	火炎車	Kyubi	tumble	手本	tumble	f
+bq-story-85-sk-0028	85	九重神眼	九重神眼	Kyubi	psyche	手本	psyche	
+bq-story-85-sk-0026	85	花隠し陽炎	陽炎	Kyubi	blink	手本	blink	f
+bq-story-85-sk-0025	85	白い神狐蒼火	神狐蒼火	Kyubi	cannon	手本	cannon	f
+bq-story-85-sk-0027	85	霧の神光石火	神光石火	Kyubi	charge	手本	charge	f
+bq-story-85-sk-0035	85	花隠し炸裂気泡陣	炸裂気泡陣	Kyubi	water2	手本	cannon	w
+bq-story-85-sk-0037	85	白尾の煉獄九尾陣	煉獄九尾陣	Kyubi	fire2	手本	cannon	f
+bq-story-85-sk-0002	85	八嵐天衝	八嵐天衝	Kyubi	storm	手本	storm	
+bq-story-85-sk-0036	85	霧の天河天翔	天河天翔	Kyubi	rain	手本	rain	
+bq-story-86-sk-0040	86	灯守りプラズマ	プラズマ	Dreamy	ray	手本	ray	
+bq-story-86-sk-0039	86	ヴェノムエッジ	ヴェノムエッジ	Dreamy	slash	手本	slash	d
+bq-story-86-sk-0053	86	グレネード	グレネード	Dreamy	card	手本	card	
+bq-story-86-sk-0055	86	寝不足爆弾	おもちゃの爆弾	Dreamy	card	手本	card	
+bq-story-86-sk-0041	86	エーテルアイス	エーテルアイス	Dreamy	ice2	手本	cannon	i
+bq-story-86-sk-0064	86	シールドバッシュ	シールドバッシュ	Dreamy	punch	手本	punch	
+bq-story-86-sk-0042	86	夜ふかしスター	モーニングスター	Dreamy	punch	手本	punch	
+bq-story-86-sk-0045	86	まくらストレート	ストレート	Dreamy	punch	手本	punch	
+bq-story-86-sk-0044	86	アルカナフレア	アルカナフレア	Dreamy	cannon	手本	cannon	f
+bq-story-86-sk-0046	86	アサシンクロウ	アサシンクロウ	Dreamy	claw	手本	claw	
+bq-story-86-sk-0043	86	アサルトアロー	アサルトアロー	Dreamy	cannon	手本	cannon	
+bq-story-86-sk-0054	86	バスターソード	バスターソード	Dreamy	slash	手本	slash	
+bq-story-86-sk-0048	86	まくらノクターン	ノクターン	Dreamy	sing	手本	sing	
+bq-story-86-sk-0049	86	ブレードダンス	ブレードダンス	Dreamy	slash	手本	slash	
+bq-story-86-sk-0047	86	アルスマグナ	アルスマグナ	Dreamy	nova	手本	nova	
+bq-story-86-sk-0050	86	夜ふかしノヴァ	クリムゾンノヴァ	Dreamy	fire2	手本	cannon	f
+bq-story-86-sk-0052	86	まくらクロウ	ミラージュクロウ	Dreamy	claw	手本	claw	
+bq-story-86-sk-0051	86	寝不足レクイエム	レクイエムエンド	Dreamy	sing	手本	sing	
+bq-story-87-sk-0513	87	石穴の体当たり	体当たり	Monol	charge	手本	charge	
+bq-story-87-sk-0511	87	穴鳴りおんば	おんば	Monol	sing	手本	sing	
+bq-story-87-sk-0512	87	岩戸たおれこみ	たおれこみ	Monol	squash	手本	topple	
+bq-story-87-sk-0516	87	ひっかき	ひっかき	Monol	claw	手本	claw	
+bq-story-87-sk-0515	87	トリオビームX	トリオビームX	Monol	ray	手本	ray	
+bq-story-87-sk-0514	87	守り手わらわら	わらわら	Monol	onetwo	手本	onetwo	
+bq-story-87-sk-0517	87	石穴の針ぶっさし	針ぶっさし	Monol	needle	手本	needle	
+bq-story-87-sk-0520	87	超おんば	超おんば	Monol	sing	手本	sing	
+bq-story-87-sk-0519	87	岩戸大たおれこみ	大たおれこみ	Monol	squash	手本	topple	
+bq-story-87-sk-0518	87	トリオビームY	トリオビームY	Monol	ray	手本	ray	
+bq-story-87-sk-0521	87	苔むす超針ぶっさし	超針ぶっさし	Monol	needle	手本	needle	
+bq-story-87-sk-0524	87	石穴のゲート	オーロラゲート	Monol	light2	手本	ray	y
+bq-story-87-sk-0523	87	ドリルアタック	ドリルアタック	Monol	tumble	手本	tumble	
+bq-story-87-sk-0522	87	トリオビームZ	トリオビームZ	Monol	ray	手本	ray	
+bq-story-87-sk-0526	87	石穴のクリムゾン	クリムゾンブレイク	Monol	slash	手本	slash	
+bq-story-87-sk-0525	87	トリオビーム∞	トリオビーム∞	Monol	ray	手本	ray	
+88:bq-band-01	88	不協和音	不協和音	BqBandMember	sing	手本	sing	
+88:bq-band-02	88	黒弓の一閃	黒弓の一閃	BqBandMember	slash	手本	slash	
+88:bq-band-03	88	仮面のカノン	仮面のカノン	BqBandMember	sing	手本	sing	
+88:bq-band-04	88	闇のカプリース	闇のカプリース	BqBandMember	sing	手本	sing	d
+88:bq-band-05	88	葬送のソナタ	葬送のソナタ	BqBandMember	sing	手本	sing	
+bq-story-89-sk-0065	89	灯籠のソウルビーム	ソウルビーム	Spooky	ray	手本	ray	
+bq-story-89-sk-0066	89	灯籠ハンマー	ピコピコハンマー	Spooky	punch	手本	punch	
+bq-story-89-sk-0077	89	常夜灯おとしもの	ハトのおとしもの	Spooky	rain	手本	rain	
+bq-story-89-sk-0067	89	すてきステッキ	すてきステッキ	Spooky	punch	手本	punch	
+bq-story-89-sk-0068	89	道のびっくり	びっくり	Spooky	boo	手本	boo	
+bq-story-89-sk-0078	89	灯籠のカード	カード	Spooky	card	手本	card	
+bq-story-89-sk-0082	89	道のカード・クラブ	カード・クラブ	Spooky	card	手本	card	
+bq-story-89-sk-0069	89	苔むす体当たり	体当たり	Spooky	charge	手本	charge	
+bq-story-89-sk-0070	89	庭先の連続カード	連続カード	Spooky	card	手本	card	
+bq-story-89-sk-0071	89	ドクロビーム	ドクロビーム	Spooky	ray	手本	ray	
+bq-story-89-sk-0072	89	大パンチ	大パンチ	Spooky	punch	手本	punch	
+bq-story-89-sk-0083	89	グリンネーション	グリンネーション	Spooky	storm	手本	storm	
+bq-story-89-sk-0079	89	灯籠のスリーセブン	スリーセブン	Spooky	card	手本	card	
+bq-story-89-sk-0080	89	道のびっくりドクロ	びっくりドクロ	Spooky	boo	手本	boo	
+bq-story-89-sk-0074	89	コンビネーション	コンビネーション	Spooky	onetwo	手本	onetwo	
+bq-story-89-sk-0073	89	庭先の大おとしもの	大きなおとしもの	Spooky	rock	手本	rock	
+bq-story-89-sk-0084	89	道のRSF	RSF	Spooky	nova	手本	nova	
+bq-story-89-sk-0076	89	運命のコイン	運命のコイン	Spooky	card	手本	card	
+bq-story-89-sk-0075	89	常夜灯フォーチュン	Woフォーチュン	Spooky	nova	手本	nova	
+90:sk-0065	90	ソウルビーム	ソウルビーム	Ghost	ray	手本	ray	
+90:sk-0066	90	ピコピコハンマー	ピコピコハンマー	Ghost	punch	手本	punch	
+90:sk-0077	90	ハトのおとしもの	ハトのおとしもの	Ghost	rain	手本	rain	
+90:sk-0068	90	びっくり	びっくり	Ghost	boo	手本	boo	
+90:sk-0069	90	体当たり	体当たり	Ghost	charge	手本	charge	
+90:sk-0078	90	カード	カード	Ghost	card	手本	card	
+90:sk-0067	90	すてきステッキ	すてきステッキ	Ghost	punch	手本	punch	
+90:sk-0070	90	連続カード	連続カード	Ghost	card	手本	card	
+90:sk-0071	90	ドクロビーム	ドクロビーム	Ghost	ray	手本	ray	
+90:sk-0072	90	大パンチ	大パンチ	Ghost	punch	手本	punch	
+90:sk-0073	90	大きなおとしもの	大きなおとしもの	Ghost	rock	手本	rock	
+90:sk-0080	90	びっくりドクロ	びっくりドクロ	Ghost	boo	手本	boo	
+90:sk-0079	90	スリーセブン	スリーセブン	Ghost	card	手本	card	
+90:sk-0074	90	コンビネーション	コンビネーション	Ghost	onetwo	手本	onetwo	
+90:sk-0075	90	Woフォーチュン	Woフォーチュン	Ghost	nova	手本	nova	
+90:sk-0084	90	RSF	RSF	Ghost	nova	手本	nova	
+90:sk-0076	90	運命のコイン	運命のコイン	Ghost	card	手本	card	
+bq-story-91-sk-0065	91	月門のソウルビーム	ソウルビーム	Ghost	ray	手本	ray	
+bq-story-91-sk-0066	91	月門のハンマー	ピコピコハンマー	Ghost	punch	手本	punch	
+bq-story-91-sk-0077	91	月影のおとしもの	ハトのおとしもの	Ghost	rain	手本	rain	d
+bq-story-91-sk-0067	91	すてきステッキ	すてきステッキ	Ghost	punch	手本	punch	
+bq-story-91-sk-0068	91	夜影のびっくり	びっくり	Ghost	boo	手本	boo	d
+bq-story-91-sk-0078	91	月門のカード	カード	Ghost	card	手本	card	
+bq-story-91-sk-0069	91	夜影体当たり	体当たり	Ghost	charge	手本	charge	d
+bq-story-91-sk-0071	91	月影のドクロビーム	ドクロビーム	Ghost	ray	手本	ray	d
+bq-story-91-sk-0070	91	三日月連続カード	連続カード	Ghost	card	手本	card	
+bq-story-91-sk-0072	91	大パンチ	大パンチ	Ghost	punch	手本	punch	
+bq-story-91-sk-0074	91	コンビネーション	コンビネーション	Ghost	onetwo	手本	onetwo	
+bq-story-91-sk-0079	91	スリーセブン	スリーセブン	Ghost	card	手本	card	
+bq-story-91-sk-0080	91	月門のドクロ	びっくりドクロ	Ghost	boo	手本	boo	
+bq-story-91-sk-0073	91	月影の大おとしもの	大きなおとしもの	Ghost	rock	手本	rock	d
+bq-story-91-sk-0084	91	三日月RSF	RSF	Ghost	nova	手本	nova	
+bq-story-91-sk-0076	91	夜影の運命のコイン	運命のコイン	Ghost	card	手本	card	d
+bq-story-91-sk-0075	91	Woフォーチュン	Woフォーチュン	Ghost	nova	手本	nova	
+bq-story-92-sk-0111	92	夜鳥のビーム	ビーム	Phoenix	ray	名前の字	ray	
+bq-story-92-sk-0125	92	宵闇ウェーブ		Phoenix	storm	名前の字	storm	d
+bq-story-92-sk-0110	92	夜鳥のくちばし	くちばし	Phoenix	needle	手本	needle	
+bq-story-92-sk-0113	92	火炎砲	火炎砲	Phoenix	cannon	名前の字	cannon	f
+bq-story-92-sk-0114	92	星空ハリケーン		Phoenix	storm	名前の字	storm	
+bq-story-92-sk-0112	92	月光タイフーン		Phoenix	storm	名前の字	storm	
+bq-story-92-sk-0115	92	夜鳥のリバー		Phoenix	storm	名前の字	storm	
+bq-story-92-sk-0118	92	宵闇ビーム	ビーム	Phoenix	ray	名前の字	ray	d
+bq-story-92-sk-0117	92	石庭のウェーブ		Phoenix	storm	名前の字	storm	
+bq-story-92-sk-0116	92	星空火炎砲	火炎砲	Phoenix	cannon	名前の字	cannon	f
+bq-story-92-sk-0120	92	月光ハリケーン		Phoenix	storm	名前の字	storm	
+bq-story-92-sk-0119	92	夜鳥のタイフーン		Phoenix	storm	名前の字	storm	
+bq-story-92-sk-0122	92	宵闇リバー		Phoenix	storm	名前の字	storm	d
+bq-story-92-sk-0124	92	ビーム	ビーム	Phoenix	ray	名前の字	ray	
+bq-story-92-sk-0123	92	星空ウェーブ		Phoenix	storm	名前の字	storm	
+bq-story-92-sk-0121	92	月光火炎砲	火炎砲	Phoenix	cannon	名前の字	cannon	f
+bq-story-92-sk-0129	92	夜鳥のハリケーン		Phoenix	storm	名前の字	storm	
+bq-story-93-sk-0339	93	影ワン・ツー	ワン・ツー	DarkHam	onetwo	手本	onetwo	d
+bq-story-93-sk-0340	93	宿裏の正拳	正拳	DarkHam	punch	手本	punch	
+bq-story-93-sk-0338	93	飛び蹴り	飛び蹴り	DarkHam	kick	手本	kick	
+bq-story-93-sk-0343	93	影のおなら	おなら	DarkHam	fart	手本	fart	d
+bq-story-93-sk-0342	93	忍び足後ろ蹴り	後ろ蹴り	DarkHam	kick	手本	kick	
+bq-story-93-sk-0341	93	夜のバックナックル	バックナックル	DarkHam	punch	手本	punch	
+bq-story-93-sk-0347	93	宿裏の大砲屁	大砲屁	DarkHam	fart	手本	fart	
+bq-story-93-sk-0346	93	影ドラゴンパンチ	ドラゴンパンチ	DarkHam	punch	手本	punch	d
+bq-story-93-sk-0345	93	宿裏の回し蹴り	回し蹴り	DarkHam	kick	手本	kick	
+bq-story-93-sk-0344	93	超飛び蹴り	超飛び蹴り	DarkHam	kick	手本	kick	
+bq-story-93-sk-0351	93	忍び足暗けい	暗けい	DarkHam	punch	手本	punch	
+bq-story-93-sk-0350	93	影超バックナックル	超バックナックル	DarkHam	punch	手本	punch	d
+bq-story-93-sk-0348	93	影瞬撃	瞬撃	DarkHam	charge	手本	charge	d
+bq-story-93-sk-0349	93	裏戸ドラゴンキック	ドラゴンキック	DarkHam	kick	手本	kick	
+bq-story-94-kenshimocchi_o01	94	夜番エッジもんた	エッジもんた	KenshiMocchi	slash	手本	slash	
+bq-story-94-kenshimocchi_o02	94	足音もちき・リープ	もちき・リープ	KenshiMocchi	lance	手本	lance	
+bq-story-94-kenshimocchi_o04	94	足音空中もっちゃん	エアリアルもっちゃん	KenshiMocchi	tumble	手本	tumble	
+bq-story-94-kenshimocchi_o05	94	夜番ガッチャー	ガッチャー・クロス	KenshiMocchi	slash	手本	slash	
+bq-story-94-kenshimocchi_o11	94	見回りホリゾンタル	ホリゾンタル・スクエア	KenshiMocchi	slash	手本	slash	
+bq-story-94-kenshimocchi_o10	94	足音リープ	ソニック・リープ	KenshiMocchi	lance	手本	lance	
+bq-story-94-kenshimocchi_o03	94	ガッチョスラント	ガッチョスラント	KenshiMocchi	slash	手本	slash	
+bq-story-94-kenshimocchi_o08	94	夜番の枝垂れクロス	枝垂れクロス	KenshiMocchi	slash	手本	slash	
+bq-story-94-kenshimocchi_o07	94	もっさんスピン	もっさんスピン	KenshiMocchi	tumble	手本	tumble	
+bq-story-94-kenshimocchi_o09	94	足音もっさま	バーストもっさま	KenshiMocchi	squash	手本	squash	
+bq-story-94-kenshimocchi_o12	94	夜番ヴォーパル	ヴォーパル・ストライク	KenshiMocchi	lance	手本	lance	
+bq-story-94-kenshimocchi_o15	94	見回りチェイン	ブラック・チェイン	KenshiMocchi	slash	手本	slash	
+bq-story-94-kenshimocchi_o16	94	足音ナイトメア	ナイトメア・レイド	KenshiMocchi	slash	手本	slash	
+bq-story-94-kenshimocchi_o13	94	夜番サーキュラー	デュアル・サーキュラー	KenshiMocchi	slash	手本	slash	
+bq-story-94-kenshimocchi_o14	94	見回りテンペスト	ブラック・テンペスト	KenshiMocchi	slash	手本	slash	
+bq-story-94-kenshimocchi_o18	94	足音スターバースト	スターバースト・ストリーム	KenshiMocchi	slash	手本	slash	
+bq-story-94-kenshimocchi_o17	94	足音ジ・エクリプス	ジ・エクリプス	KenshiMocchi	slash	手本	slash	
+bq-story-94-kenshimocchi_o06	94	黒桜吹雪	黒桜吹雪	KenshiMocchi	storm	手本	storm	
+95:bq-noise-01	95	ひそひそノイズ	ひそひそノイズ	BqNoise	sing	手本	sing	
+95:bq-noise-02	95	音かじり	音かじり	BqNoise	bite	手本	bite	
+95:bq-noise-03	95	静寂の霧	静寂の霧	BqNoise	mist	手本	mist	
+95:bq-noise-04	95	音符のみこみ	音符のみこみ	BqNoise	bite	手本	bite	
+95:bq-noise-05	95	無音の闇	無音の闇	BqNoise	psyche	手本	psyche	d
+bq-story-96-sk-0292	96	荷棚パンチ	パンチ	Henger	punch	手本	punch	
+bq-story-96-sk-0293	96	荷札キック	キック	Henger	kick	手本	kick	
+bq-story-96-sk-0294	96	ヨーヨー	ヨーヨー	Henger	spinner	名前の字	spinner	
+bq-story-96-sk-0298	96	木箱ロケットパンチ	ロケットパンチ	Henger	cannon	名前の字	cannon	
+bq-story-96-sk-0296	96	荷締めブレード	レーザーブレード	Henger	slash	名前の字	slash	
+bq-story-96-sk-0295	96	荷棚のレーザー	レーザー	Henger	ray	名前の字	ray	
+bq-story-96-sk-0297	96	荷札パンチ	パンチ	Henger	punch	手本	punch	
+bq-story-96-sk-0302	96	裏階段キック	キック	Henger	kick	手本	kick	
+bq-story-96-sk-0301	96	裏階段ヨーヨー	ヨーヨー	Henger	spinner	名前の字	spinner	
+bq-story-96-sk-0300	96	荷棚ロケットパンチ	ロケットパンチ	Henger	cannon	名前の字	cannon	
+bq-story-96-sk-0299	96	荷棚ブレード	レーザーブレード	Henger	slash	名前の字	slash	
+bq-story-96-sk-0305	96	裏階段パンチ	パンチ	Henger	punch	手本	punch	
+bq-story-96-sk-0303	96	木箱キック	キック	Henger	kick	手本	kick	
+bq-story-96-sk-0306	96	木箱ヨーヨー	ヨーヨー	Henger	spinner	名前の字	spinner	
+bq-story-96-sk-0304	96	荷札ロケットパンチ	ロケットパンチ	Henger	cannon	名前の字	cannon	
+bq-story-96-sk-0307	96	荷札ブレード	レーザーブレード	Henger	slash	名前の字	slash	
+bq-story-97-sk-0591	97	譜面パンチ	パンチ	DarkHenger	punch	手本	punch	
+bq-story-97-sk-0592	97	黒鉄キック	キック	DarkHenger	kick	手本	kick	
+bq-story-97-sk-0797	97	ヨーヨー	ヨーヨー	DarkHenger	spinner	名前の字	spinner	
+bq-story-97-sk-0594	97	五線ロケットパンチ	ロケットパンチ	DarkHenger	cannon	名前の字	cannon	
+bq-story-97-sk-0595	97	五線ブレード	レーザーブレード	DarkHenger	slash	名前の字	slash	
+bq-story-97-sk-0593	97	譜面レーザー	レーザー	DarkHenger	ray	名前の字	ray	
+bq-story-97-sk-0799	97	黒鉄キャノン		DarkHenger	cannon	名前の字	cannon	
+bq-story-97-sk-0798	97	黒鉄パンチ	パンチ	DarkHenger	punch	手本	punch	
+bq-story-97-sk-0596	97	額縁キック	キック	DarkHenger	kick	手本	kick	
+bq-story-97-sk-0597	97	額縁ヨーヨー	ヨーヨー	DarkHenger	spinner	名前の字	spinner	
+bq-story-97-sk-0599	97	譜面ロケットパンチ	ロケットパンチ	DarkHenger	cannon	名前の字	cannon	
+bq-story-97-sk-0598	97	譜面ブレード	レーザーブレード	DarkHenger	slash	名前の字	slash	
+98:bq-band-01	98	不協和音	不協和音	BqBandMember	sing	手本	sing	
+98:bq-band-02	98	黒弓の一閃	黒弓の一閃	BqBandMember	slash	手本	slash	
+98:bq-band-03	98	仮面のカノン	仮面のカノン	BqBandMember	sing	手本	sing	
+98:bq-band-04	98	闇のカプリース	闇のカプリース	BqBandMember	sing	手本	sing	d
+98:bq-band-05	98	葬送のソナタ	葬送のソナタ	BqBandMember	sing	手本	sing	
+bq-story-99-kenshimocchi_o01	99	明け方エッジもんた	エッジもんた	KenshiMocchi	slash	手本	slash	
+bq-story-99-kenshimocchi_o02	99	朝番もちき・リープ	もちき・リープ	KenshiMocchi	lance	手本	lance	
+bq-story-99-kenshimocchi_o04	99	朝番空中もっちゃん	エアリアルもっちゃん	KenshiMocchi	tumble	手本	tumble	
+bq-story-99-kenshimocchi_o05	99	明け方ガッチャー	ガッチャー・クロス	KenshiMocchi	slash	手本	slash	
+bq-story-99-kenshimocchi_o11	99	交代のホリゾンタル	ホリゾンタル・スクエア	KenshiMocchi	slash	手本	slash	
+bq-story-99-kenshimocchi_o10	99	朝番リープ	ソニック・リープ	KenshiMocchi	lance	手本	lance	
+bq-story-99-kenshimocchi_o03	99	ガッチョスラント	ガッチョスラント	KenshiMocchi	slash	手本	slash	
+bq-story-99-kenshimocchi_o08	99	交代の枝垂れクロス	枝垂れクロス	KenshiMocchi	slash	手本	slash	
+bq-story-99-kenshimocchi_o07	99	もっさんスピン	もっさんスピン	KenshiMocchi	tumble	手本	tumble	
+bq-story-99-kenshimocchi_o09	99	朝番もっさま	バーストもっさま	KenshiMocchi	squash	手本	squash	
+bq-story-99-kenshimocchi_o12	99	明け方ヴォーパル	ヴォーパル・ストライク	KenshiMocchi	lance	手本	lance	
+bq-story-99-kenshimocchi_o15	99	交代のチェイン	ブラック・チェイン	KenshiMocchi	slash	手本	slash	
+bq-story-99-kenshimocchi_o16	99	朝番ナイトメア	ナイトメア・レイド	KenshiMocchi	slash	手本	slash	
+bq-story-99-kenshimocchi_o13	99	明け方サーキュラー	デュアル・サーキュラー	KenshiMocchi	slash	手本	slash	
+bq-story-99-kenshimocchi_o14	99	交代のテンペスト	ブラック・テンペスト	KenshiMocchi	slash	手本	slash	
+bq-story-99-kenshimocchi_o18	99	朝番スターバースト	スターバースト・ストリーム	KenshiMocchi	slash	手本	slash	
+bq-story-99-kenshimocchi_o17	99	朝番ジ・エクリプス	ジ・エクリプス	KenshiMocchi	slash	手本	slash	
+bq-story-99-kenshimocchi_o06	99	黒桜吹雪	黒桜吹雪	KenshiMocchi	storm	手本	storm	
+bq-story-100-kenshimocchi_o01	100	夜王のVの字斬り	Vの字斬り	Durahan	slash	名前の字	slash	
+bq-story-100-kenshimocchi_o02	100	月下の乱れ突き	乱れ突き	Durahan	lance	名前の字	lance	
+bq-story-100-kenshimocchi_o04	100	居合斬り	居合斬り	Durahan	slash	手本	slash	
+bq-story-100-kenshimocchi_o05	100	黒騎士まっぷたつ	まっぷたつ	Durahan	slash	名前の字	slash	
+bq-story-100-kenshimocchi_o11	100	城門冥王剣	冥王剣	Durahan	slash	手本	slash	d
+bq-story-100-kenshimocchi_o10	100	夜王の最終奥義	最終奥義	Durahan	nova	名前の字	nova	
+bq-story-100-kenshimocchi_o03	100	月下のVの字斬り	Vの字斬り	Durahan	slash	名前の字	slash	
+bq-story-100-kenshimocchi_o08	100	夜王の風神剣	風神剣	Durahan	slash	名前の字	slash	
+bq-story-100-kenshimocchi_o07	100	乱れ突き	乱れ突き	Durahan	lance	名前の字	lance	
+bq-story-100-kenshimocchi_o09	100	黒騎士居合斬り	居合斬り	Durahan	slash	手本	slash	
+bq-story-100-kenshimocchi_o12	100	城門まっぷたつ	まっぷたつ	Durahan	slash	名前の字	slash	
+bq-story-100-kenshimocchi_o15	100	夜王の冥王剣	冥王剣	Durahan	slash	手本	slash	d
+bq-story-100-kenshimocchi_o16	100	月下の最終奥義	最終奥義	Durahan	nova	名前の字	nova	
+bq-story-100-kenshimocchi_o13	100	Vの字斬り	Vの字斬り	Durahan	slash	名前の字	slash	
+bq-story-100-kenshimocchi_o14	100	月下の雷神剣	雷神剣	Durahan	slash	名前の字	slash	b
+bq-story-100-kenshimocchi_o18	100	黒騎士乱れ突き	乱れ突き	Durahan	lance	名前の字	lance	
+bq-story-100-kenshimocchi_o17	100	城門居合斬り	居合斬り	Durahan	slash	手本	slash	
+bq-story-100-kenshimocchi_o06	100	風神剣	風神剣	Durahan	slash	名前の字	slash	
+bq-story-101-sk-0513	101	五線体当たり	体当たり	Monol	charge	手本	charge	
+bq-story-101-sk-0511	101	五線のおんば	おんば	Monol	sing	手本	sing	
+bq-story-101-sk-0512	101	足場のたおれこみ	たおれこみ	Monol	squash	手本	topple	
+bq-story-101-sk-0516	101	ひっかき	ひっかき	Monol	claw	手本	claw	
+bq-story-101-sk-0515	101	音階トリオビームX	トリオビームX	Monol	ray	手本	ray	
+bq-story-101-sk-0514	101	譜面わらわら	わらわら	Monol	onetwo	手本	onetwo	
+bq-story-101-sk-0517	101	五線針ぶっさし	針ぶっさし	Monol	needle	手本	needle	
+bq-story-101-sk-0520	101	超おんば	超おんば	Monol	sing	手本	sing	
+bq-story-101-sk-0519	101	足場の大たおれこみ	大たおれこみ	Monol	squash	手本	topple	
+bq-story-101-sk-0518	101	音階トリオビームY	トリオビームY	Monol	ray	手本	ray	
+bq-story-101-sk-0521	101	音符超針ぶっさし	超針ぶっさし	Monol	needle	手本	needle	
+bq-story-101-sk-0524	101	音階オーロラゲート	オーロラゲート	Monol	light2	手本	ray	y
+bq-story-101-sk-0523	101	ドリルアタック	ドリルアタック	Monol	tumble	手本	tumble	
+bq-story-101-sk-0522	101	音階トリオビームZ	トリオビームZ	Monol	ray	手本	ray	
+bq-story-101-sk-0526	101	五線クリムゾン	クリムゾンブレイク	Monol	slash	手本	slash	
+bq-story-101-sk-0525	101	音階トリオビーム∞	トリオビーム∞	Monol	ray	手本	ray	
+102:bq-mimic-01	102	かみつき	かみつき	BqMimic	bite	手本	bite	
+102:bq-mimic-02	102	べろべろ舌	べろべろ舌	BqMimic	lick	手本	lick	
+102:bq-mimic-03	102	金貨の雨	金貨の雨	BqMimic	rain	手本	rain	
+102:bq-mimic-04	102	大口ばくり	大口ばくり	BqMimic	bite	手本	bite	
+102:bq-mimic-05	102	宝の山なだれ	宝の山なだれ	BqMimic	rain	手本	rain	
+bq-story-103-sk-0065	103	名札のソウルビーム	ソウルビーム	Spooky	ray	手本	ray	
+bq-story-103-sk-0066	103	名札ハンマー	ピコピコハンマー	Spooky	punch	手本	punch	
+bq-story-103-sk-0077	103	連絡棚おとしもの	ハトのおとしもの	Spooky	rain	手本	rain	
+bq-story-103-sk-0067	103	すてきステッキ	すてきステッキ	Spooky	punch	手本	punch	
+bq-story-103-sk-0068	103	棚引きびっくり	びっくり	Spooky	boo	手本	boo	
+bq-story-103-sk-0078	103	名札のカード	カード	Spooky	card	手本	card	
+bq-story-103-sk-0082	103	連絡棚カード	カード・クラブ	Spooky	card	手本	card	
+bq-story-103-sk-0069	103	棚引き体当たり	体当たり	Spooky	charge	手本	charge	
+bq-story-103-sk-0070	103	お知らせ連続カード	連続カード	Spooky	card	手本	card	
+bq-story-103-sk-0071	103	ドクロビーム	ドクロビーム	Spooky	ray	手本	ray	
+bq-story-103-sk-0072	103	大パンチ	大パンチ	Spooky	punch	手本	punch	
+bq-story-103-sk-0083	103	グリンネーション	グリンネーション	Spooky	storm	手本	storm	
+bq-story-103-sk-0079	103	名札のスリーセブン	スリーセブン	Spooky	card	手本	card	
+bq-story-103-sk-0080	103	連絡棚ドクロ	びっくりドクロ	Spooky	boo	手本	boo	
+bq-story-103-sk-0074	103	コンビネーション	コンビネーション	Spooky	onetwo	手本	onetwo	
+bq-story-103-sk-0073	103	棚引き大おとしもの	大きなおとしもの	Spooky	rock	手本	rock	
+bq-story-103-sk-0084	103	棚引きRSF	RSF	Spooky	nova	手本	nova	
+bq-story-103-sk-0076	103	運命のコイン	運命のコイン	Spooky	card	手本	card	
+bq-story-103-sk-0075	103	連絡棚フォーチュン	Woフォーチュン	Spooky	nova	手本	nova	
+bq-story-104-sk-0292	104	荷台のびーるパンチ	のびーるパンチ	Golem	punch	手本	punch	
+bq-story-104-sk-0293	104	荷台のでこぴん	でこぴん	Golem	punch	手本	punch	
+bq-story-104-sk-0294	104	キック	キック	Golem	kick	手本	kick	
+bq-story-104-sk-0298	104	足場ビンタ	ビンタ	Golem	punch	手本	punch	
+bq-story-104-sk-0296	104	ゆっくり大ビンタ	大ビンタ	Golem	punch	手本	punch	
+bq-story-104-sk-0295	104	荷台の地震	地震	Golem	tremor	手本	tremor	
+bq-story-104-sk-0297	104	綱持ちアッパー	アッパー	Golem	punch	手本	punch	
+bq-story-104-sk-0302	104	荷台のハエたたき	ハエたたき	Golem	punch	手本	punch	
+bq-story-104-sk-0301	104	合掌	合掌	Golem	punch	手本	punch	
+bq-story-104-sk-0300	104	足場プレス	フライングプレス	Golem	squash	手本	squash	
+bq-story-104-sk-0299	104	ゆっくり大でこぴん	大でこぴん	Golem	punch	手本	punch	
+bq-story-104-sk-0305	104	綱持ち大ハエタタキ	大ハエタタキ	Golem	punch	手本	punch	
+bq-story-104-sk-0303	104	荷台の竜巻アタック	竜巻アタック	Golem	tumble	手本	tumble	
+bq-story-104-sk-0306	104	大キック	大キック	Golem	kick	手本	kick	
+bq-story-104-sk-0304	104	足場ぐるぐる	ぐるぐるアタック	Golem	tumble	手本	tumble	
+bq-story-104-sk-0307	104	ゆっくり掌打	掌打	Golem	punch	手本	punch	
+105:bq-band-01	105	不協和音	不協和音	BqBandMember	sing	手本	sing	
+105:bq-band-02	105	黒弓の一閃	黒弓の一閃	BqBandMember	slash	手本	slash	
+105:bq-band-03	105	仮面のカノン	仮面のカノン	BqBandMember	sing	手本	sing	
+105:bq-band-04	105	闇のカプリース	闇のカプリース	BqBandMember	sing	手本	sing	d
+105:bq-band-05	105	葬送のソナタ	葬送のソナタ	BqBandMember	sing	手本	sing	
+bq-story-106-kuromy_o02	106	黒栓体当たり	体当たり	Monol	charge	手本	charge	
+bq-story-106-kuromy_o03	106	黒栓のおんば	おんば	Monol	sing	手本	sing	
+bq-story-106-kuromy_o10	106	灯り吸いわらわら	わらわら	Monol	onetwo	手本	onetwo	
+bq-story-106-kuromy_o01	106	宿口のたおれこみ	たおれこみ	Monol	squash	手本	topple	
+bq-story-106-kuromy_o07	106	宿口のトリオビーム		Monol	ray	名前の字	ray	
+bq-story-106-kuromy_o11	106	ひっかき	ひっかき	Monol	claw	手本	claw	
+bq-story-106-kuromy_o04	106	黒栓針ぶっさし	針ぶっさし	Monol	needle	手本	needle	
+bq-story-106-kuromy_o19	106	黒栓のゲート	オーロラゲート	Monol	light2	手本	ray	y
+bq-story-106-kuromy_o05	106	黒栓ドリルアタック	ドリルアタック	Monol	tumble	手本	tumble	
+bq-story-106-kuromy_o08	106	灯り吸いおんば	おんば	Monol	sing	手本	sing	
+bq-story-106-kuromy_o13	106	宿口のわらわら	わらわら	Monol	onetwo	手本	onetwo	
+bq-story-106-kuromy_o20	106	ふさぎ体当たり	体当たり	Monol	charge	手本	charge	
+bq-story-106-kuromy_o06	106	黒栓たおれこみ	たおれこみ	Monol	squash	手本	topple	
+bq-story-106-kuromy_o12	106	黒栓のトリオビーム		Monol	ray	名前の字	ray	
+bq-story-106-kuromy_o15	106	オーロラゲート	オーロラゲート	Monol	light2	手本	ray	y
+bq-story-106-kuromy_o14	106	宿口のおんば	おんば	Monol	sing	手本	sing	
+bq-story-106-kuromy_o16	106	黒栓のわらわら	わらわら	Monol	onetwo	手本	onetwo	
+bq-story-106-kuromy_o17	106	トリオビーム		Monol	ray	名前の字	ray	
+bq-story-106-kuromy_o09	106	宿口のゲート	オーロラゲート	Monol	light2	手本	ray	y
+bq-story-106-kuromy_o18	106	おんば	おんば	Monol	sing	手本	sing	
+bq-story-107-sk-0065	107	譜面のソウルビーム	ソウルビーム	Ghost	ray	手本	ray	
+bq-story-107-sk-0066	107	譜面ハンマー	ピコピコハンマー	Ghost	punch	手本	punch	
+bq-story-107-sk-0077	107	紙吹雪おとしもの	ハトのおとしもの	Ghost	rain	手本	rain	
+bq-story-107-sk-0067	107	すてきステッキ	すてきステッキ	Ghost	punch	手本	punch	
+bq-story-107-sk-0068	107	楽譜びっくり	びっくり	Ghost	boo	手本	boo	
+bq-story-107-sk-0078	107	譜面のカード	カード	Ghost	card	手本	card	
+bq-story-107-sk-0069	107	棚さらい体当たり	体当たり	Ghost	charge	手本	charge	
+bq-story-107-sk-0071	107	紙吹雪ドクロビーム	ドクロビーム	Ghost	ray	手本	ray	
+bq-story-107-sk-0070	107	棚さらい連続カード	連続カード	Ghost	card	手本	card	
+bq-story-107-sk-0072	107	大パンチ	大パンチ	Ghost	punch	手本	punch	
+bq-story-107-sk-0074	107	コンビネーション	コンビネーション	Ghost	onetwo	手本	onetwo	
+bq-story-107-sk-0079	107	スリーセブン	スリーセブン	Ghost	card	手本	card	
+bq-story-107-sk-0080	107	楽譜びっくりドクロ	びっくりドクロ	Ghost	boo	手本	boo	
+bq-story-107-sk-0073	107	紙吹雪大おとしもの	大きなおとしもの	Ghost	rock	手本	rock	
+bq-story-107-sk-0084	107	棚さらいRSF	RSF	Ghost	nova	手本	nova	
+bq-story-107-sk-0076	107	楽譜運命のコイン	運命のコイン	Ghost	card	手本	card	
+bq-story-107-sk-0075	107	Woフォーチュン	Woフォーチュン	Ghost	nova	手本	nova	
+108:bq-band-01	108	不協和音	不協和音	BqBandMember	sing	手本	sing	
+108:bq-band-02	108	黒弓の一閃	黒弓の一閃	BqBandMember	slash	手本	slash	
+108:bq-band-03	108	仮面のカノン	仮面のカノン	BqBandMember	sing	手本	sing	
+108:bq-band-04	108	闇のカプリース	闇のカプリース	BqBandMember	sing	手本	sing	d
+108:bq-band-05	108	葬送のソナタ	葬送のソナタ	BqBandMember	sing	手本	sing	
+bq-story-109-sk-0339	109	支え板ワン・ツー	ワン・ツー	Ham	onetwo	手本	onetwo	
+bq-story-109-sk-0340	109	板返し正拳	正拳	Ham	punch	手本	punch	
+bq-story-109-sk-0338	109	飛び蹴り	飛び蹴り	Ham	kick	手本	kick	
+bq-story-109-sk-0343	109	現場のおなら	おなら	Ham	fart	手本	fart	
+bq-story-109-sk-0342	109	足場後ろ蹴り	後ろ蹴り	Ham	kick	手本	kick	
+bq-story-109-sk-0341	109	塔のバックナックル	バックナックル	Ham	punch	手本	punch	
+bq-story-109-sk-0347	109	足場の大砲屁	大砲屁	Ham	fart	手本	fart	
+bq-story-109-sk-0346	109	足場ドラゴンパンチ	ドラゴンパンチ	Ham	punch	手本	punch	
+bq-story-109-sk-0345	109	板返し回し蹴り	回し蹴り	Ham	kick	手本	kick	
+bq-story-109-sk-0344	109	超飛び蹴り	超飛び蹴り	Ham	kick	手本	kick	
+bq-story-109-sk-0351	109	足場暗けい	暗けい	Ham	punch	手本	punch	
+bq-story-109-sk-0350	109	塔の超裏拳	超バックナックル	Ham	punch	手本	punch	
+bq-story-109-sk-0348	109	支え板瞬撃	瞬撃	Ham	charge	手本	charge	
+bq-story-109-sk-0349	109	足場ドラゴンキック	ドラゴンキック	Ham	kick	手本	kick	
+bq-story-110-bq-zilla-01	110	塔門の顎打ち		Gigalon	bite	手で当てた	bite	
+bq-story-110-bq-zilla-02	110	階段砕き		Gigalon	tremor	手で当てた	tremor	
+bq-story-110-bq-zilla-03	110	塔芯の咆哮		Gigalon	sing	手で当てた	sing	
+bq-story-110-bq-zilla-04	110	天に送る重奏		Gigalon	sing	手で当てた	sing	
+bq-story-110-bq-zilla-05	110	天塔の大踏撃		Gigalon	squash	手で当てた	squash	
+bq-story-111-sk-0260	111	風脚のはり手	はり手	Pixie	punch	手本	punch	
+bq-story-111-sk-0259	111	風脚のサンダー	サンダー	Pixie	zap	手本	zap	
+bq-story-111-sk-0258	111	突風レイ	レイ	Pixie	ray	手本	ray	
+bq-story-111-sk-0262	111	ライトニング	ライトニング	Pixie	zap	手本	zap	
+bq-story-111-sk-0261	111	追い風メガレイ	メガレイ	Pixie	ray	手本	ray	
+bq-story-111-sk-0263	111	手すりハイキック	ハイキック	Pixie	kick	手本	kick	
+bq-story-111-sk-0264	111	風脚のなげキッス	なげキッス	Pixie	kiss	手本	kiss	
+bq-story-111-sk-0266	111	ヒールレイド	ヒールレイド	Pixie	charge	手本	charge	
+bq-story-111-sk-0265	111	突風バン	バン	Pixie	cannon	手本	cannon	
+bq-story-111-sk-0267	111	高台のギガレイ	ギガレイ	Pixie	ray	手本	ray	
+bq-story-111-sk-0270	111	風脚の投げ飛ばし	投げ飛ばし	Pixie	judo	手本	judo	
+bq-story-111-sk-0268	111	ギガサンダー	ギガサンダー	Pixie	zap	手本	zap	
+bq-story-111-sk-0269	111	風脚のビッグバン	ビッグバン	Pixie	nova	手本	nova	
+bq-story-111-sk-0274	111	突風ギガ電撃	ギガライトニング	Pixie	zap	手本	zap	
+bq-story-111-sk-0272	111	突風コズミックバン	コズミックバン	Pixie	nova	手本	nova	
+bq-story-111-sk-0273	111	ファイトクラウド	ファイトクラウド	Pixie	onetwo	手本	onetwo	
+bq-story-111-sk-0271	111	突風アストラルレイ	アストラルレイ	Pixie	ray	手本	ray	
+bq-story-112-sk-0005	112	預かりひっかき	ひっかき	Orihime	claw	手本	claw	
+bq-story-112-sk-0001	112	預かり神域移動	神域移動	Orihime	blink	手本	blink	
+bq-story-112-sk-0003	112	棚番の狐火	狐火	Orihime	cannon	手本	cannon	f
+bq-story-112-sk-0004	112	ひのこ	ひのこ	Orihime	cannon	手本	cannon	f
+bq-story-112-sk-0010	112	棚番の下駄蹴り	下駄蹴り	Orihime	kick	手本	kick	
+bq-story-112-sk-0009	112	提灯投げ	提灯投げ	Orihime	card	手本	card	
+bq-story-112-sk-0008	112	預かり提灯落とし	提灯落とし	Orihime	rain	手本	rain	
+bq-story-112-sk-0015	112	音箱超狐火	超狐火	Orihime	cannon	手本	cannon	f
+bq-story-112-sk-0496	112	棚番の求愛	求愛	Orihime	kiss	手本	kiss	
+bq-story-112-sk-0023	112	預かり超狐火・星	超狐火・星	Orihime	cannon	手本	cannon	f
+bq-story-112-sk-0017	112	棚番のなめろう	なめろう	Orihime	lick	手本	lick	
+bq-story-112-sk-0016	112	鍵守りの火炎車	火炎車	Orihime	tumble	手本	tumble	f
+bq-story-112-sk-0028	112	九重神眼	九重神眼	Orihime	psyche	手本	psyche	
+bq-story-112-sk-0026	112	棚番の陽炎	陽炎	Orihime	blink	手本	blink	f
+bq-story-112-sk-0025	112	預かり神狐蒼火	神狐蒼火	Orihime	cannon	手本	cannon	f
+bq-story-112-sk-0027	112	棚番の神光石火	神光石火	Orihime	charge	手本	charge	f
+bq-story-112-sk-0035	112	鍵守りの炸裂気泡陣	炸裂気泡陣	Orihime	water2	手本	cannon	w
+bq-story-112-sk-0037	112	音箱煉獄九尾陣	煉獄九尾陣	Orihime	fire2	手本	cannon	f
+bq-story-112-sk-0002	112	八嵐天衝	八嵐天衝	Orihime	storm	手本	storm	
+bq-story-112-sk-0036	112	棚番の天河天翔	天河天翔	Orihime	rain	手本	rain	
+bq-story-113-sk-0513	113	風除け体当たり	体当たり	Monol	charge	手本	charge	
+bq-story-113-sk-0511	113	夜風のおんば	おんば	Monol	sing	手本	sing	
+bq-story-113-sk-0512	113	窓枠たおれこみ	たおれこみ	Monol	squash	手本	topple	
+bq-story-113-sk-0516	113	ひっかき	ひっかき	Monol	claw	手本	claw	
+bq-story-113-sk-0515	113	トリオビームX	トリオビームX	Monol	ray	手本	ray	
+bq-story-113-sk-0514	113	夜窓のわらわら	わらわら	Monol	onetwo	手本	onetwo	
+bq-story-113-sk-0517	113	風除け針ぶっさし	針ぶっさし	Monol	needle	手本	needle	
+bq-story-113-sk-0520	113	超おんば	超おんば	Monol	sing	手本	sing	
+bq-story-113-sk-0519	113	窓枠大たおれこみ	大たおれこみ	Monol	squash	手本	topple	
+bq-story-113-sk-0518	113	トリオビームY	トリオビームY	Monol	ray	手本	ray	
+bq-story-113-sk-0521	113	廊下の超針ぶっさし	超針ぶっさし	Monol	needle	手本	needle	
+bq-story-113-sk-0524	113	窓辺のゲート	オーロラゲート	Monol	light2	手本	ray	y
+bq-story-113-sk-0523	113	ドリルアタック	ドリルアタック	Monol	tumble	手本	tumble	
+bq-story-113-sk-0522	113	トリオビームZ	トリオビームZ	Monol	ray	手本	ray	
+bq-story-113-sk-0526	113	風除けクリムゾン	クリムゾンブレイク	Monol	slash	手本	slash	
+bq-story-113-sk-0525	113	トリオビーム∞	トリオビーム∞	Monol	ray	手本	ray	
+bq-story-114-sk-0040	114	合図のプラズマ	プラズマ	Illumine	ray	手本	ray	
+bq-story-114-sk-0039	114	渡りヴェノムエッジ	ヴェノムエッジ	Illumine	slash	手本	slash	d
+bq-story-114-sk-0053	114	グレネード	グレネード	Illumine	card	手本	card	
+bq-story-114-sk-0041	114	エーテルアイス	エーテルアイス	Illumine	ice2	手本	cannon	i
+bq-story-114-sk-0064	114	シールドバッシュ	シールドバッシュ	Illumine	punch	手本	punch	
+bq-story-114-sk-0042	114	合図のスター	モーニングスター	Illumine	punch	手本	punch	
+bq-story-114-sk-0045	114	渡りストレート	ストレート	Illumine	punch	手本	punch	
+bq-story-114-sk-0044	114	アルカナフレア	アルカナフレア	Illumine	cannon	手本	cannon	f
+bq-story-114-sk-0046	114	渡りアサシンクロウ	アサシンクロウ	Illumine	claw	手本	claw	
+bq-story-114-sk-0043	114	アサルトアロー	アサルトアロー	Illumine	cannon	手本	cannon	
+bq-story-114-sk-0054	114	渡りバスターソード	バスターソード	Illumine	slash	手本	slash	
+bq-story-114-sk-0048	114	渡りノクターン	ノクターン	Illumine	sing	手本	sing	
+bq-story-114-sk-0049	114	渡りブレードダンス	ブレードダンス	Illumine	slash	手本	slash	
+bq-story-114-sk-0047	114	送り火アルスマグナ	アルスマグナ	Illumine	nova	手本	nova	f
+bq-story-114-sk-0050	114	クリムゾンノヴァ	クリムゾンノヴァ	Illumine	fire2	手本	cannon	f
+bq-story-114-sk-0052	114	渡りクロウ	ミラージュクロウ	Illumine	claw	手本	claw	
+bq-story-114-sk-0051	114	灯火のレクイエム	レクイエムエンド	Illumine	sing	手本	sing	f
+bq-story-115-sk-0292	115	石壁のびーるパンチ	のびーるパンチ	Golem	punch	手本	punch	
+bq-story-115-sk-0293	115	壁守りでこぴん	でこぴん	Golem	punch	手本	punch	
+bq-story-115-sk-0294	115	キック	キック	Golem	kick	手本	kick	
+bq-story-115-sk-0298	115	こだまビンタ	ビンタ	Golem	punch	手本	punch	
+bq-story-115-sk-0296	115	通せんぼ大ビンタ	大ビンタ	Golem	punch	手本	punch	
+bq-story-115-sk-0295	115	音返し地震	地震	Golem	tremor	手本	tremor	
+bq-story-115-sk-0297	115	音返しアッパー	アッパー	Golem	punch	手本	punch	
+bq-story-115-sk-0302	115	壁守りハエたたき	ハエたたき	Golem	punch	手本	punch	
+bq-story-115-sk-0301	115	合掌	合掌	Golem	punch	手本	punch	
+bq-story-115-sk-0300	115	こだまプレス	フライングプレス	Golem	squash	手本	squash	
+bq-story-115-sk-0299	115	通せんぼ大でこぴん	大でこぴん	Golem	punch	手本	punch	
+bq-story-115-sk-0305	115	音返し大ハエタタキ	大ハエタタキ	Golem	punch	手本	punch	
+bq-story-115-sk-0303	115	壁守り竜巻アタック	竜巻アタック	Golem	tumble	手本	tumble	
+bq-story-115-sk-0306	115	大キック	大キック	Golem	kick	手本	kick	
+bq-story-115-sk-0304	115	こだまぐるぐる	ぐるぐるアタック	Golem	tumble	手本	tumble	
+bq-story-115-sk-0307	115	通せんぼ掌打	掌打	Golem	punch	手本	punch	
+bq-story-116-sk-0065	116	黒影のソウルビーム	ソウルビーム	Spooky	ray	手本	ray	d
+bq-story-116-sk-0066	116	黒影のハンマー	ピコピコハンマー	Spooky	punch	手本	punch	d
+bq-story-116-sk-0077	116	影のおとしもの	ハトのおとしもの	Spooky	rain	手本	rain	d
+bq-story-116-sk-0067	116	すてきステッキ	すてきステッキ	Spooky	punch	手本	punch	
+bq-story-116-sk-0068	116	舞台裏びっくり	びっくり	Spooky	boo	手本	boo	
+bq-story-116-sk-0078	116	黒影のカード	カード	Spooky	card	手本	card	d
+bq-story-116-sk-0082	116	影のカード・クラブ	カード・クラブ	Spooky	card	手本	card	d
+bq-story-116-sk-0069	116	むしり体当たり	体当たり	Spooky	charge	手本	charge	
+bq-story-116-sk-0070	116	目印の連続カード	連続カード	Spooky	card	手本	card	
+bq-story-116-sk-0071	116	ドクロビーム	ドクロビーム	Spooky	ray	手本	ray	
+bq-story-116-sk-0072	116	大パンチ	大パンチ	Spooky	punch	手本	punch	
+bq-story-116-sk-0083	116	グリンネーション	グリンネーション	Spooky	storm	手本	storm	
+bq-story-116-sk-0079	116	黒影のスリーセブン	スリーセブン	Spooky	card	手本	card	d
+bq-story-116-sk-0080	116	影のびっくりドクロ	びっくりドクロ	Spooky	boo	手本	boo	d
+bq-story-116-sk-0074	116	コンビネーション	コンビネーション	Spooky	onetwo	手本	onetwo	
+bq-story-116-sk-0073	116	目印の大おとしもの	大きなおとしもの	Spooky	rock	手本	rock	
+bq-story-116-sk-0084	116	舞台裏RSF	RSF	Spooky	nova	手本	nova	
+bq-story-116-sk-0076	116	運命のコイン	運命のコイン	Spooky	card	手本	card	
+bq-story-116-sk-0075	116	影のフォーチュン	Woフォーチュン	Spooky	nova	手本	nova	d
+117:bq-noise-01	117	ひそひそノイズ	ひそひそノイズ	BqNoise	sing	手本	sing	
+117:bq-noise-02	117	音かじり	音かじり	BqNoise	bite	手本	bite	
+117:bq-noise-03	117	静寂の霧	静寂の霧	BqNoise	mist	手本	mist	
+117:bq-noise-04	117	音符のみこみ	音符のみこみ	BqNoise	bite	手本	bite	
+117:bq-noise-05	117	無音の闇	無音の闇	BqNoise	psyche	手本	psyche	d
+118:bq-band-01	118	不協和音	不協和音	BqBandMember	sing	手本	sing	
+118:bq-band-02	118	黒弓の一閃	黒弓の一閃	BqBandMember	slash	手本	slash	
+118:bq-band-03	118	仮面のカノン	仮面のカノン	BqBandMember	sing	手本	sing	
+118:bq-band-04	118	闇のカプリース	闇のカプリース	BqBandMember	sing	手本	sing	d
+118:bq-band-05	118	葬送のソナタ	葬送のソナタ	BqBandMember	sing	手本	sing	
+bq-story-119-melody_o02	119	音叉こつん		Melody	punch	手で当てた	punch	
+bq-story-119-melody_o03	119	調律のラ		Melody	ray	手で当てた	ray	
+bq-story-119-melody_o10	119	息合わせの笛		Melody	sing	手で当てた	sing	
+bq-story-119-melody_o01	119	弓先あいさつ		Melody	slash	手で当てた	slash	
+bq-story-119-melody_o11	119	客席のざわめき		Melody	sing	手で当てた	sing	
+bq-story-119-melody_o12	119	調子笛の列		Melody	sing	手で当てた	sing	
+bq-story-119-melody_o04	119	音栓はじき		Melody	needle	手で当てた	needle	
+bq-story-119-melody_o19	119	第一声の合図		Melody	sing	手で当てた	sing	
+bq-story-119-melody_o05	119	指揮棒の追い打ち		Melody	onetwo	手で当てた	onetwo	
+bq-story-119-melody_o08	119	重なる基準音		Melody	sing	手で当てた	sing	
+bq-story-119-melody_o13	119	序奏のうねり		Melody	storm	手で当てた	storm	
+bq-story-119-melody_o20	119	糸巻き締め上げ		Melody	judo	手で当てた	judo	
+bq-story-119-melody_o07	119	開演ベルの和音		Melody	nova	手で当てた	nova	
+bq-story-119-melody_o06	119	弓返しの切先		Melody	slash	手で当てた	slash	
+bq-story-119-melody_o09	119	空席の応唱		Melody	sing	手で当てた	sing	
+bq-story-119-melody_o14	119	星舞台の共鳴		Melody	nova	手で当てた	nova	
+bq-story-119-melody_o16	119	弦と管の嵐		Melody	storm	手で当てた	storm	
+bq-story-119-melody_o17	119	全楽器の目覚め		Melody	nova	手で当てた	nova	
+bq-story-119-melody_o15	119	幕開きの大和声		Melody	rain	手で当てた	rain	
+bq-story-119-melody_o18	119	千の音の第一声		Melody	sing	手で当てた	sing	
+bq-story-120-sk-0111	120	黒翼のささめき		BqMoo	storm	手で当てた	storm	
+bq-story-120-sk-0125	120	拍手なき幕開け		BqMoo	psyche	手で当てた	psyche	
+bq-story-120-sk-0110	120	黒雷の予鈴		BqMoo	zap	手で当てた	zap	
+bq-story-120-sk-0113	120	裂けた譜の残響		BqMoo	slash	手で当てた	slash	
+bq-story-120-sk-0114	120	歓声のまぼろし		BqMoo	psyche	手で当てた	psyche	
+bq-story-120-sk-0112	120	暗幕の雷鳴		BqMoo	zap	手で当てた	zap	
+bq-story-120-sk-0115	120	黒譜を縫う雷		BqMoo	zap	手で当てた	zap	
+bq-story-120-sk-0118	120	千翼に満つ雷		BqMoo	zap	手で当てた	zap	
+bq-story-120-sk-0117	120	忘れ唄の葬列		BqMoo	sing	手で当てた	sing	
+bq-story-120-sk-0116	120	渦巻く黙祷		BqMoo	storm	手で当てた	storm	
+bq-story-120-sk-0120	120	夜天の裂け目		BqMoo	slash	手で当てた	slash	
+bq-story-120-sk-0119	120	星喰いの哀歌		BqMoo	psyche	手で当てた	psyche	
+bq-story-120-sk-0122	120	天にほどける翼		BqMoo	storm	手で当てた	storm	
+bq-story-120-sk-0124	120	終幕の黒雷		BqMoo	zap	手で当てた	zap	
+bq-story-120-sk-0123	120	黒翼の大終止		BqMoo	storm	手で当てた	storm	
+bq-story-120-sk-0121	120	天穹の独唱		BqMoo	sing	手で当てた	sing	
+bq-story-120-sk-0129	120	休符に還る世界		BqMoo	nova	手で当てた	nova	
