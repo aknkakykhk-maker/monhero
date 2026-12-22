@@ -656,7 +656,9 @@ const CardPackConfetti = ({ n, again = 0 }) => {
   })));
   return <div aria-hidden="true" data-card-pack-confetti={bits.length} className="mh-pack-confetti">{bits.map((b, i) => <i key={i} style={{ left: `${b.x}%`, background: b.c, animationDelay: `${b.d}s`, width: b.w, transform: `rotate(${b.r}deg)` }}/>)}</div>;
 };
-const CardPackOpen = ({ db, result, onDone }) => {
+// 全画面の一新の印(homeRefreshOn())が入の端末では、袋を切る新しい画面(87-card-pack-stone.jsx)を出す。スターターキットは今までの画面のまま
+const CardPackOpen = (props) => (cardPackStoneOn() && !props.result.kitId ? <CardPackOpenStone {...props}/> : <CardPackOpenClassic {...props}/>);
+const CardPackOpenClassic = ({ db, result, onDone }) => {
   const [pi, setPi] = useState(0);
   const [phase, setPhase] = useState('closed'); // closed → tearing → open
   const [flipped, setFlipped] = useState([]);
@@ -1142,7 +1144,8 @@ const CardCatalogSheet = ({ db, catalogs, collection, busy, onUse, onClose }) =>
     </>
   );
 };
-const CardShopPacks = ({ db, point, busy, collection = null, onBuyPack }) => {
+const CardShopPacks = (props) => (cardPackStoneOn() ? <CardShopPacksStone {...props}/> : <CardShopPacksClassic {...props}/>);
+const CardShopPacksClassic = ({ db, point, busy, collection = null, onBuyPack }) => {
   const [sheet, setSheet] = useState(null);   // { kind:'contents'|'rates', pack }
   const [confirm, setConfirm] = useState(null);
   // カードパック券(96 の tickets。カードランクのごほうび)。1枚でどの弾も1パック。開けて戻ると読み直す(この部品は作り直される)
