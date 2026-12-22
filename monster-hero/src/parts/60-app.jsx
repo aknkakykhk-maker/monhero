@@ -284,6 +284,8 @@ function MonsterHeroGame() {
   const [rhythmPerfStats,setRhythmPerfStats]=useState(null);
   // バトルの性能計測(デバッグ限定・既定OFF)。ONの記憶は専用キー mh_battle_perf_v1(BATTLE_PERF が持つ)
   const [battlePerfOn,setBattlePerfOn]=useState(()=>BATTLE_PERF.enabled);
+  // 技の新しい演出を、この端末だけで試す切り替え(デバッグ限定・24-battle-fx-boost-trial.jsx)
+  const [battleFxBoostTrial,setBattleFxBoostTrial]=useState(()=>BATTLE_FX_BOOST_TRIAL.mode);
   // 事前ダウンロード(25-asset-cache.jsx)。既定は入。DEBUG MENU で入/切できる。入のあいだだけ設定に「ダウンロード」が出る
   const [assetCacheOn,setAssetCacheOn]=useState(()=>ASSET_CACHE.enabled);
   // 演奏画面の装飾を個別に切って、実機で何が重いかを切り分ける(デバッグ限定・新しい保存キー)
@@ -17387,7 +17389,22 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
             const group=[hit]; let j=hitIdx+1;
             while (attackHits[j] && attackHits[j].skillName==='連撃') { group.push(attackHits[j]); j++; }
             const animSlot = (hit.slotIdx!=null && slots[hit.slotIdx]) ? hit.slotIdx : fallbackSlot;
-            if(animSlot >= 0 && slots[animSlot]) {
+            // 数値を出す間隔。ザン(最大3ヒット)・エイキ(最大6ヒット)はこれまでどおり1本140msだが、
+            // 剣士モッチーのソードスキルは永久追加連撃で本数が青天井に増えるので、
+            // 本数が7本以上になったら間隔を詰めて、出しきるまでの時間が伸び続けないようにする
+            // (840ms=6本ぶんを目安にし、目で追える下限30msで止める)
+            const comboStepMs=Math.max(30,Math.min(140,Math.floor(840/group.length)));
+            // 強化した技の演出(公開の印が入のときだけ)。数字を出し終えるまでの合計が、今までと同じになる長さを渡す。収まらない技は null(今までの演出)
+            const groupMotionMs = hitSkillKind ? (themedAttackMotionMs(hitSkillOwner, 'default', hit.skillName, !!hit.isUnique) ?? 500) : hitMotion==='kenshiTwinBlade' ? 560 : hitMotion==='eikiSakuraCombo' ? 500 : 320;
+            const groupBoost = animSlot >= 0 && slots[animSlot] && typeof battleFxBoostPlanOf === 'function' ? battleFxBoostPlanOf({ mon: slots[animSlot], slotIndex: animSlot, attackerSkill: hit.skillName, unique: !!hit.isUnique, crit: group.some(h=>h.isCrit), motionMs: groupMotionMs + 100 + comboStepMs*group.length - 550, tailMs: comboStepMs*group.length, msOf: battleMs }) : null;
+            if(groupBoost){
+              setSlotSkill({slotIndex: animSlot, name: hit.skillName, type: hit.isUnique?'unique':(hit.isSpecial?'special':'normal'), ownerId: hitSkillOwner});
+              setAttackAnim({slotIndex: animSlot, motion:'default', skillName: hit.skillName, ...(hit.isUnique?{charge:false}:{}), boost: groupBoost});
+              battleFxBoostPlaySe(groupBoost, battleMs);
+              await battleWait(groupBoost.hit);
+              if(hit.isCrit) Audio_.se.crit();
+              if(hit.isUnique) triggerShake(true);
+            } else if(animSlot >= 0 && slots[animSlot]) {
               setSlotSkill({slotIndex: animSlot, name: hit.skillName, type: hit.isUnique?'unique':(hit.isSpecial?'special':'normal'), ownerId: hitSkillOwner});
               if (hit.isUnique) {
                 // 固有技は他のモンスターと同じタメ(charge)を先に見せてから、連撃らしい残像ダッシュへ移る
@@ -17426,11 +17443,6 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
               setSlotSkill(null);
               await battleWait(100);
             }
-            // 数値を出す間隔。ザン(最大3ヒット)・エイキ(最大6ヒット)はこれまでどおり1本140msだが、
-            // 剣士モッチーのソードスキルは永久追加連撃で本数が青天井に増えるので、
-            // 本数が7本以上になったら間隔を詰めて、出しきるまでの時間が伸び続けないようにする
-            // (840ms=6本ぶんを目安にし、目で追える下限30msで止める)
-            const comboStepMs=Math.max(30,Math.min(140,Math.floor(840/group.length)));
             for (const h of group) {
               const hitColor=h.isCrit?'text-yellow-400 drop-shadow-[0_0_25px_rgba(250,204,21,0.9)] scale-110':'text-red-600 drop-shadow-[0_0_20px_rgba(220,38,38,0.8)]';
               if(h.isCrit) triggerShake();
@@ -17442,6 +17454,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
               tacticsProLogDamage(tacticsProLogRef.current, { by: slots[h.slotIdx]?.id, amount: h.dmg });
               await battleWait(comboStepMs);
             }
+            if(groupBoost){ await battleWait(Math.max(0, groupBoost.rest - comboStepMs*group.length)); setAttackAnim(null); setSlotSkill(null); }
             if (hit.rangeMoveTarget!=null) {
               setEnemyDist(hit.rangeMoveTarget);
               syncAtkTierForDist(hit.rangeMoveTarget);
@@ -17452,6 +17465,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
             continue;
           }
           const animSlot = (hit.slotIdx!=null && slots[hit.slotIdx]) ? hit.slotIdx : fallbackSlot;
+          let boost = null;
           // noAnim: 直前のヒットの専用モーションに続く追撃分。モーションを2回連続再生させず、ダメージ数値だけ続けて表示する
           if(!hit.noAnim && animSlot >= 0 && slots[animSlot]) {
             // スロット上に技名をインライン表示
@@ -17459,7 +17473,17 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
             // モンスターごとの専用モーション種別('default'/'zanCombo'/'floatStab'等)。全モンスターがdata側で必ず指定する。固有技は技の出自(継承元)のモーションを優先する。
             // 技に専用の動きがあれば 'default' にして、技ごとの動きで出す(skillAttackMotionOf)
             const motion = hitSkillKind ? 'default' : ((themeHit.isUnique && themeHit.monId && ALL_PLAYER_MONSTERS[themeHit.monId]?.atkMotion) || slots[animSlot]?.atkMotion);
-            if(hit.isUnique){
+            // 強化した技の演出(24-battle-fx-boost-stage.jsx・公開の印が入のときだけ)。溜めと動きを1つにつなぎ、当たる時刻で数字を出す。
+            //   待ち時間の合計(溜め650 + 動き + 550)は今までと同じ。出せないとき(null)は今までの演出
+            const boostMotionMs = themedAttackMotionMs(hitSkillKind ? hitSkillOwner : slots[animSlot]?.id, motion, themeHit.skillName, !!themeHit.isUnique) ?? (typeof battleFxBoostOldMotionMs === 'function' ? battleFxBoostOldMotionMs(motion, !!hit.isUnique) : null);
+            boost = typeof battleFxBoostPlanOf !== 'function' ? null : battleFxBoostPlanOf({ mon: slots[animSlot], slotIndex: animSlot, attackerSkill: themeHit.skillName, unique: !!hit.isUnique, crit: !!hit.isCrit, motionMs: boostMotionMs, msOf: battleMs });
+            if(boost){
+              setAttackAnim({slotIndex: animSlot, motion:'default', skillName: themeHit.skillName, ...(hit.isUnique?{charge:false}:{}), boost});
+              battleFxBoostPlaySe(boost, battleMs);
+              await battleWait(boost.hit);
+              if(hit.isCrit) Audio_.se.crit();
+              if(hit.isUnique) triggerShake(true);
+            } else if(hit.isUnique){
               // 固有技: タメ(下に沈む)は全モンスター共通→その後は専用モーションがあればそちらへ、なければ敵に向かって突進
               setAttackAnim({slotIndex: animSlot, charge:true});
               // 一新した技(24-battle-fx-renew.jsx)は録音の音で鳴らす。ほかは今までどおり
@@ -17494,18 +17518,18 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
                 await battleWait(themedAttackMotionMs(hitSkillKind ? hitSkillOwner : slots[animSlot]?.id, motion, themeHit.skillName, !!themeHit.isUnique) ?? (motion==='pandoraDualThunder'?900:(motion==='arkHolyRain'?ARK_HOLY_RAIN_MOTION_MS:(motion==='miaSongNotes'?MIA_SONG_NOTES_MOTION_MS:(motion==='floatStab'?650:(motion==='waterBurst'?WATER_BURST_MOTION_MS:450))))));
               }
             }
-            setAttackAnim(null);
-            setSlotSkill(null);
+            if(!boost){ setAttackAnim(null); setSlotSkill(null); }
           }
           // 固有技(必殺技)の数字は、会心でなくても大きな橙の字にする(会心なら今までどおり黄色。大きさだけ上げる)
           const hitColor=hit.isCrit?`text-yellow-400 drop-shadow-[0_0_25px_rgba(250,204,21,0.9)] ${hit.isUnique?'scale-125':'scale-110'}`:hit.isUnique?'text-orange-300 drop-shadow-[0_0_28px_rgba(251,146,60,0.95)] scale-125':'text-red-600 drop-shadow-[0_0_20px_rgba(220,38,38,0.8)]';
-          if(hit.isCrit) triggerShake();
+          if(hit.isCrit&&!(boost&&hit.isUnique)) triggerShake();
           addPopup(hit.isCrit?`${hit.dmg}!!`:`${hit.dmg}`,'enemy',`${hitColor} text-5xl font-black animate-bounce`,
             `${hit.actorName||battleActorName(hit.slotIdx)}${hit.skillName?`の ${hit.skillName}`:'の攻撃'} → 敵に ${hit.dmg.toLocaleString()} ダメージ${hit.isCrit?'（会心）':''}`);
           setEnemy(prev=>enemyAfterHit(prev,hit.dmg));
           tacticsProLogDamage(tacticsProLogRef.current, { by: slots[hit.slotIdx]?.id, amount: hit.dmg });
           if (hit.isUnique) tacticsProLogSkill(tacticsProLogRef.current, 'unique', slots[hit.slotIdx]?.id, turnCount);
-          await battleWait(hit.noAnim?150:550);
+          await battleWait(boost?boost.rest:(hit.noAnim?150:550));
+          if(boost){ setAttackAnim(null); setSlotSkill(null); }
           if (hit.rangeMoveTarget!=null) {
             setEnemyDist(hit.rangeMoveTarget);
             syncAtkTierForDist(hit.rangeMoveTarget);
@@ -23782,6 +23806,11 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
                   {/* バトルの性能計測(2026-09-28)。ONにするとタクティクス新画面の左上に、コマの速さ・遅いコマの割合・
                       長い処理・動き続けているアニメーションの数・自動で軽さを下げた記録を出す。OFFのあいだは数えない。
                       プレイヤーの通常プレイには出ないので、更新履歴・ヘルプには載せない */}
+                  <div data-battle-fx-boost-trial className="rounded-2xl border-2 border-cyan-400/40 bg-cyan-950/30 p-3 text-cyan-100">
+                    <p className="text-[12px] font-black">技の新しい演出を試す</p>
+                    <p className="mt-0.5 text-[9px] font-bold leading-relaxed opacity-75">この端末だけに効きます。次のバトルから、左上に1発ごとの重さを出します（左上のボタンで、バトル中も切り替えられます）。やめるときは「使わない」</p>
+                    <div className="mt-2 grid grid-cols-4 gap-1.5">{[['','使わない'],['new','新しい'],['old','いま'],['swap','交互']].map(([value,label])=><button key={value||'off'} type="button" data-boost-trial-pref={value||'off'} aria-pressed={battleFxBoostTrial===value} onClick={()=>setBattleFxBoostTrial(BATTLE_FX_BOOST_TRIAL.set(value))} className={`min-h-[44px] rounded-xl text-[11px] font-black ${battleFxBoostTrial===value?'bg-cyan-400 text-slate-900':'border border-white/20 bg-slate-900 text-slate-200'}`}>{label}</button>)}</div>
+                  </div>
                   <button type="button" data-battle-perf-toggle aria-pressed={battlePerfOn} onClick={()=>setBattlePerfOn(BATTLE_PERF.setEnabled(!battlePerfOn))} className={`w-full min-h-[52px] rounded-2xl px-3 py-2 text-left text-[12px] font-black active:scale-95 ${battlePerfOn?'border-2 border-amber-300 bg-amber-500 text-slate-900':'border-2 border-amber-400/40 bg-amber-950/30 text-amber-100'}`}>📈 バトルの性能計測：{battlePerfOn?'ON':'OFF'}<small className="mt-0.5 block text-[9px] font-bold leading-relaxed opacity-75">タクティクス新画面の左上に、コマの速さ・かくつき・自動で軽くした記録を出します（次のバトルから）</small></button>
                   {/* 行動カードの絵(2026-10-15)。公開前に、社長が今のカードと見比べるための切り替え。この端末だけに効く。
                       公開の印(RELEASE_FLAGS.battleCardArt)が真になったら、切り替えに関係なく出る。更新履歴・ヘルプには公開のときに書く */}
