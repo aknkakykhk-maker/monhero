@@ -150,7 +150,11 @@ const xmasNovelSceneBase = (id) => String(id || '').replace(/^(C\d+-(?:\d+|[A-Z]
 
 // ---- 一発目の成績 ----
 //  問いのまとまり(group)ごとに、まとまりの問いが全部「一発目で当てた」なら1。最後の問いは1段目と2段目で1つ(group 'final')
+// 台本ごとに1度だけ数えて覚える(台本は読み込んだあと変わらない。前は1行進むたびに全部の場面を数え直していて、分かれ道を全部たどる検査が CI で600秒を超えた・2026-12-22)
+const XMAS_NOVEL_SCORE_GROUPS = new WeakMap();
 const xmasNovelScoreGroups = (script) => {
+  const known = script && XMAS_NOVEL_SCORE_GROUPS.get(script);
+  if (known) return known;
   const groups = [];
   xmasNovelScenes(script).forEach((s) => (s.rows || []).forEach((r) => {
     if (r && r.t === 'q' && r.score) {
@@ -160,6 +164,7 @@ const xmasNovelScoreGroups = (script) => {
       hit.qs.push(r.id);
     }
   }));
+  if (script && typeof script === 'object') XMAS_NOVEL_SCORE_GROUPS.set(script, groups);
   return groups;
 };
 // ans … { 問いID: { f: true/false } } の形(進み具合の ans でも、保存の first でも同じ形で数える)
