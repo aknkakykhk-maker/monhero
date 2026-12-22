@@ -49,7 +49,7 @@ const msxTfxFrom = (s, card) => {
   return pts.slice(0, 5);
 };
 const MSX_TFX_COLS = ['#f472b6', '#67e8f9', '#f9a8d4', '#a5f3fc', '#fbcfe8'];
-const MSX_TFX_CX = 50; const MSX_TFX_CY = 58; // 育てる子の胸のあたり(場面の %)
+const MSX_TFX_CX = 50; const MSX_TFX_CY = 58; // 育てるモンスターの胸のあたり(場面の %)
 
 const MSX_TFX_CSS = `
 .msx .msx-act.tfx-tag .tagcut,.msx .msx-act.tfx-both .tagcut{background:linear-gradient(90deg,#9d174dee,#f472b6f2 28%,#fdf2f8f5 50%,#67e8f9f2 72%,#0e7490ee);border-top-color:#fff;border-bottom-color:#fff;box-shadow:0 0 24px #f9a8d4,0 0 30px #67e8f9aa}
@@ -115,7 +115,7 @@ const MSX_TFX_CSS = `
 @keyframes msxTfxRays{0%{opacity:0;transform:rotate(0)}100%{opacity:1;transform:rotate(14deg)}}
 @keyframes msxTfxShake{0%,100%{translate:0 0}10%{translate:9px -6px}25%{translate:-8px 5px}40%{translate:7px 4px}55%{translate:-6px -5px}70%{translate:4px 3px}85%{translate:-2px -2px}}
 @keyframes msxTfxShake2{0%,100%{translate:0 0}25%{translate:-5px 4px}50%{translate:4px -3px}75%{translate:-2px 2px}}
-/* 結果の画面の飾り。上から 判子の字 → リボン(大きな名乗りはリボンより先に同じ場所へ) → 育てる子(左)と親密度の札(右)。大きさは場面で決める */
+/* 結果の画面の飾り。上から 判子の字 → リボン(大きな名乗りはリボンより先に同じ場所へ) → 育てるモンスター(左)と親密度の札(右)。大きさは場面で決める */
 .msx .v-scene.msx-trres{container-type:size}
 .msx .v-scene.msx-trres .v-stamp{top:4cqh;font-size:min(54px,13cqw,16cqh)}
 .msx .v-scene.msx-trres .v-stamp.ok,.msx .v-scene.msx-trres .v-stamp.ng,.msx .v-scene.msx-trres .v-stamp.zz{font-size:min(46px,12cqw,15cqh)}
