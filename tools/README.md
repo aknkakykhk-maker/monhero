@@ -96,6 +96,7 @@ node tools/build.js --check
 | `node mode/rhythm-slowmo-shot.js` | **演奏画面を「コマ送り」で撮る。** ブラウザの仮想の時間で、遅い環境でも本来の速さで遊んだときの 0.083秒ごとの画面を撮る(自動で叩く・叩いたときの光も写る)。参考動画と同じ間隔で並べて見比べるときに使う。 |
 | `node run-checks.js --changed` | **変更したファイルから、要る検査だけを選んで回す。** `--plan` で選んだ検査と理由だけ出す。上限は既定60本で(名指しで読む検査は上限の外)、切ったぶんは本数を必ず出す(`--limit` / `--wide` で広げる)。 |
 | `run-checks-deps.js` | `--changed` の索引(2026-11-11)。検査のソースから「何を読むか」を決める。名指しで読む検査は上限の外で必ず選ぶ。選んだ検査はふつう組に分けて同時に回す(`--serial` で1本ずつ) |
+| `run-checks-protect.js` | 保存データ・ランキングなどを守る検査を名前で見分ける(`run-checks.js` と `wide-checks-merge.js` が使う) |
 | `run-checks-common-window.js` | どの画面にも出る窓・共通の部品を変えたかを見分け、画面の種類ごとの代表の検査を足す(`run-checks.js --changed` が使う) |
 | `node run-checks.js --changed --plan` | 手元の直近14日の実測（最近3回の中央値）を時間の見積もりに使う。毎回の検査で5秒以上の物やブラウザを使う物はPRにも全件残し、手元では必須・錠・直接変更等を優先。新曲は追加IDごとの譜面と音量を手元で、全曲検査と重さの比較をPRで実行。手元ですべて実行するには `--full`。 |
 | `node ci-always.js 4` | CI の build で `run-checks.js --area always --no-server` を同じ機械で分担。どの組の失敗・検査の漏れも NG。単独実行の指定があるときは全件を直列で実行。 |
