@@ -34,7 +34,7 @@ const crypto = require('crypto');
 const { execFileSync, spawn } = require('child_process');
 const ROOT = path.resolve(__dirname, '..', '..');
 const { SCENES, SIZES, DEFAULT_SIZES, BEAT_STATES, BEAT_HOLD_SEC } = require('./compare-scenes');
-const { FREEZE, stableInit, toRaw, diffMask, stableShot, setSafeArea, measureSafeArea } = require('./stable-shot');
+const { FREEZE, stableInit, fixLines, toRaw, diffMask, stableShot, setSafeArea, measureSafeArea } = require('./stable-shot');
 const FIT = require('./changelog-fit');
 const INTENDED = require('./visual-intended');
 
@@ -150,6 +150,11 @@ const makeServer = (side, rev, port) => new Promise((resolve) => {
       const t = (buf || fs.readFileSync(f)).toString('utf8');
       lifePatched[side] = t.includes(LIFE_FROM);
       res.writeHead(200, { 'Content-Type': type }); res.end(t.replace(LIFE_FROM, 'BAD:0, MISS:0')); return;
+    }
+    if (r === 'monster-hero/data/assistants.js') { // 助手のひとことを、両方の版で同じ物に固定する
+      const t = (buf || fs.readFileSync(f)).toString('utf8'), fixed = fixLines(t);
+      if (!fixed) console.log(`※ ${side === 'base' ? 'main' : '枝'}の助手のひとことを固定できない(せりふを選ぶ関数の形が変わった。stable-shot.js の LINE_FROM を直す)`);
+      res.writeHead(200, { 'Content-Type': type }); res.end(fixed || t); return;
     }
     res.writeHead(200, { 'Content-Type': type });
     if (buf) res.end(buf); else fs.createReadStream(f).pipe(res);

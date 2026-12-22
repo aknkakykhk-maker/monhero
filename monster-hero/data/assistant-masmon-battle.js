@@ -87,6 +87,9 @@
     Yaobikuni: { g: 'B', m: 'B', z: 'S' }, Yggdrasil: { g: 'C', m: 'F', z: 'L' }, MelWhip: { g: 'B', m: 'C', z: 'L' }, Ghost: { g: 'A', m: 'A', z: 'S' },
     Spooky: { g: 'A', m: 'A', z: 'S' }, Illumine: { g: 'B', m: 'A', z: 'M' }, Dreamy: { g: 'A', m: 'A', z: 'M' }, Kyubi: { g: 'A', m: 'B', z: 'S' },
     Orihime: { g: 'A', m: 'A', z: 'S' },
+    // 血統が同じアークの値(2026-12-22 社長)。結果が変わるのはフロリエルのいる試合だけなので、計算の版(VERSION)は上げない
+    //   (版は結果の指紋に入る。上げると、前の版を開いたままの人の見返しが、フロリエルのいない試合まで「版がちがう」になる)
+    Floriel: { g: 'A', m: 'A', z: 'M' },
     // 資料に無いうちのオリジナルの5種(2026-11-13 社長が決めた値)
     Eiki: { g: 'A', m: 'A', z: 'M' }, KenshiMocchi: { g: 'A', m: 'A', z: 'S' }, Pandora: { g: 'A', m: 'A', z: 'S' }, Melody: { g: 'B', m: 'D', z: 'L' }, Kuromy: { g: 'B', m: 'C', z: 'L' },
   });
