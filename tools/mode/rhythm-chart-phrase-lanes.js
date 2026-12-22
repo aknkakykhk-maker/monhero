@@ -14,6 +14,7 @@
 'use strict';
 const fs=require('fs'),path=require('path');
 const {shapeOf}=require('./rhythm-chart-yardstick.js');
+const {faceAt}=require('./rhythm-chart-scenes.js');
 const BEAM=140,USE_SPAN=24;   // USE_SPAN … 置き場所の片寄りを見る長さ(ノーツ数)
 const WEIGHTS=Object.freeze({contour:.75,contourFlat:.45,height:.09,drumPlace:.16,named:.3,stair:-.75,trillLong:.45,repeat:.3,alternate:.4,run:.5,spread:.34,wide:.16,size:.15,center:.2,cross:1.6,keep:.03,zone:.55,jump:.9,stay:.3});
 // 左右の動きの大きさ。0=小さい / 1=基準(2026-12-22 社長が動画で選んだ大きさ) / 2=大きい。社長「曲によってかわるじゃだめなの？」→ 曲と場面で自動に決める
@@ -21,15 +22,15 @@ const WEIGHTS=Object.freeze({contour:.75,contourFlat:.45,height:.09,drumPlace:.1
 //   ・場面: 静かな所は小さめ、盛り上がる所は大きめ。前後4小節でならし、急に切り替わらせない
 //   ・EASY・NORMAL は基準より小さめまで、HARD は基準まで。人が決めるときは --move 0〜2(small/now/big でもよい)。場面の強弱はそのまま付く
 const MOVE_POINTS=Object.freeze([{wide:0,size:0,spread:.12,center:0,small:.35},{wide:.16,size:.15,spread:.34,center:.2,small:0},{wide:.42,size:.42,spread:.5,center:.4,small:0}]);
-const MOVE_NAMES=Object.freeze({small:0,now:1,big:2}),MOVE_CAP=Object.freeze([.7,.8,1.1,2,2,2]);
+const MOVE_NAMES=Object.freeze({small:0,now:1,big:2}),MOVE_CAP=Object.freeze([.6,.65,.75,1.6,2,2]);
 const moveWeights=m=>{const i=Math.min(1,Math.floor(m)),r=m-i,p=MOVE_POINTS[i],q=MOVE_POINTS[i+1];return Object.fromEntries(Object.keys(p).map(k=>[k,p[k]+(q[k]-p[k])*r]));};
-const planMove=(groups,gridMs,bar,level,fixed)=>{
+const planMove=(groups,gridMs,bar,level,fixed,scenes=null)=>{
   const gaps=groups.slice(1).map((g,i)=>(g.grid-groups[i].grid)*gridMs).filter(v=>v<900).sort((a,b)=>a-b),gap=gaps[gaps.length>>1]||200;
   // 上限のある段は、場面の強弱が消えないよう、上限より少し下を基準にする
   const cap=MOVE_CAP[level]??2,base=Math.min(cap-(cap<2?.3:0),fixed!=null?fixed:Math.max(.45,Math.min(1.35,1+(gap-165)/300)));
   const e=new Map(groups.map(g=>[Math.floor(g.grid/bar),g.energy])),bars=[...e.keys()].sort((a,b)=>a-b),smooth=new Map(bars.map(b=>{let s=0,w=0;for(const c of bars){const k=5-Math.abs(c-b);if(k>0){s+=k*e.get(c);w+=k;}}return [b,s/w];}));
   const order=[...smooth.values()].sort((a,b)=>a-b),rank=v=>order.length>1?order.filter(x=>x<v).length/(order.length-1):.5;
-  const at=new Map(bars.map(b=>[b,Math.max(.1,Math.min(cap,base+.9*(rank(smooth.get(b))-.5)))]));
+  const at=new Map(bars.map(b=>[b,Math.max(.1,Math.min(cap,base+.9*(rank(smooth.get(b))-.5)+(scenes?faceAt(scenes,b).move:0)))]));
   // 1小節で0.25より大きく変わらないようにならす
   for(let i=1;i<bars.length;i++){const p=at.get(bars[i-1]),v=at.get(bars[i]);at.set(bars[i],Math.max(p-.25,Math.min(p+.25,v)));}
   return {base,gapMs:Math.round(gap),at};
@@ -78,7 +79,9 @@ const relane=(chart,audio,layers=null,{move='auto'}={})=>{
     g.drum=g.midi==null&&l?(l.drums.includes('snare')?'snare':l.drums.includes('kick')?'kick':null):null;
     g.held=notes.filter(b=>isBand(b)&&b.grid<g.grid&&b.grid+b.durationGrids>=g.grid);}
   {const e=new Map((audio.structure&&audio.structure.bars||[]).map(b=>[b.bar,b.intensity])),max=Math.max(.01,...e.values());for(const g of groups)g.energy=(e.get(Math.floor(g.grid/BAR))||0)/max;}
-  const plan=planMove(groups,gridMs,BAR,level,fixed);
+  const plan=planMove(groups,gridMs,BAR,level,fixed,audio.scenes);
+  // 場面と曲調の好みの形(引くほど選ばれる)。低い段は弱く
+  const shapeAt=new Map(),shapeScale=[.4,.45,.6,.9,1,1][level]??1;if(audio.scenes)for(const g of groups){const b=Math.floor(g.grid/BAR);if(!shapeAt.has(b))shapeAt.set(b,faceAt(audio.scenes,b));}
   // 同じリズムの小節(前にある、いちばん似た小節)。位置の7割以上が同じなら、そこの動きを手本にする
   const bars=new Map();groups.forEach((g,i)=>{const b=Math.floor(g.grid/BAR);if(!bars.has(b))bars.set(b,new Map());bars.get(b).set(((g.grid%BAR)+BAR)%BAR,i);});
   const model=new Map();for(const [b,m] of bars){if(m.size<3)continue;let best=null;
@@ -113,7 +116,8 @@ const relane=(chart,audio,layers=null,{move='auto'}={})=>{
             c+=W.small*Math.max(0,ax-1);
             c+=W.wide*g.energy*Math.max(0,1.3-ax);                                             // 盛り上がる所ほど動きを大きく
             const list=[...s.xs,x];if(fast&&list.length>=4){const sh=shapeOf(...list.slice(-4));if(!sh)c+=W.named;else if(sh==='stair')c+=W.stair;
-              else if(sh==='trill'&&list.length>=6&&shapeOf(...list.slice(-6,-2))==='trill')c+=W.trillLong;}
+              if(sh&&shapeAt.size)c+=(shapeAt.get(bar).shape[sh]||0)*shapeScale;
+              if(sh==='trill'&&list.length>=6&&shapeOf(...list.slice(-6,-2))==='trill')c+=W.trillLong;}
             if(sj!=null&&sp!=null){const at=k=>{let q=s;while(q&&q.i>k)q=q.prev;return q&&q.i===k?q.x:null;},a=at(sp),b=at(sj);
               if(a!=null&&b!=null){const e=s.rep&&s.rep.bar===bar?s.rep:{bar,p:0,m:0},was=Math.min(e.p,e.m),sdx=b-a;
                 const p=e.p+Math.min(2,Math.abs(dx-sdx))+(Math.sign(Math.round(dx*2))!==Math.sign(Math.round(sdx*2))?.6:0),m=e.m+Math.min(2,Math.abs(dx+sdx))+(Math.sign(Math.round(dx*2))!==-Math.sign(Math.round(sdx*2))?.6:0);
