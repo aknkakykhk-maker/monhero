@@ -127,7 +127,7 @@ const DYE_V2_MASKS = Object.freeze({
   Pixie: "images/monsters/dye2/pixie.PNG?v=a1b7cbc1d436",
   Snegurochka: "images/monsters/dye2/snegurochka.PNG?v=8ca8eca632d7",
   Suezo: "images/monsters/dye2/suezo.PNG?v=36041ac30870",
-  Yggdrasil: "images/monsters/dye2/yggdrasil.PNG?v=1e9eb45164e2",
+  Yggdrasil: "images/monsters/dye2/yggdrasil.PNG?v=d3fea593c14f",
 });
 const GOLEM_IMG = "images/monsters/golem.png?v=8106dff84f6b";
 const GOLEM_DYE_MASK = "images/monsters/golem-dye-mask.PNG?v=b6b1cf1c4bf0";

@@ -104,11 +104,15 @@ const _smoothExactMaskAlphas = async (url, w, h, count, src, put) => {
     const image = await new Promise((res, rej) => { const im = new window.Image(); im.onload = () => res(im); im.onerror = rej; im.src = url; });
     const W = image.naturalWidth || image.width, H = image.naturalHeight || image.height;
     const canvas = document.createElement('canvas'); canvas.width = W; canvas.height = H;
-    const context = canvas.getContext('2d');
+    const context = canvas.getContext('2d', { willReadFrequently: true });
     if (!context || !(W > 0) || !(H > 0)) return false;
     context.drawImage(image, 0, 0);
     const L = new Int8Array(W * H).fill(-1);
-    { const px = context.getImageData(0, 0, W, H).data; for (let i = 0; i < L.length; i++) { const r = _exactDyeMaskRegion(px, i * 4); L[i] = r < count ? r : -1; } }
+    // 画素は64行ずつ読む(元の大きさの画素を丸ごと持たない)
+    for (let y0 = 0; y0 < H; y0 += 64) {
+      const rows = Math.min(64, H - y0), px = context.getImageData(0, y0, W, rows).data;
+      for (let i = 0, at = y0 * W; i < W * rows; i++) { const r = _exactDyeMaskRegion(px, i * 4); L[at + i] = r < count ? r : -1; }
+    }
     canvas.width = canvas.height = 0;
     // 元の1画素を、縮めた先の近い2画素ずつへ、近さに応じて分ける(重みは縦横それぞれ合わせて16)
     const axis = (from, to) => {
@@ -120,7 +124,7 @@ const _smoothExactMaskAlphas = async (url, w, h, count, src, put) => {
       }
       return { at, near, sum };
     };
-    const ax = axis(W, w), ay = axis(H, h), covered = new Float32Array(w * h), acc = new Float32Array(w * h), alpha = new Uint8ClampedArray(w * h);
+    const ax = axis(W, w), ay = axis(H, h), covered = new Uint32Array(w * h), acc = new Uint32Array(w * h), alpha = new Uint8ClampedArray(w * h);
     const splat = (hit, out) => {
       for (let y = 0; y < H; y++) {
         const o0 = ay.at[y] * w, wy = ay.near[y];

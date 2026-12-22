@@ -1407,6 +1407,9 @@ const _dyeRecolorWorkerGet = () => {
       'let _running = 0; const _line = [];',
       'const _take = () => (_running < 3 ? (_running++, Promise.resolve()) : new Promise((go) => _line.push(go)));',
       'const _give = () => { const go = _line.shift(); if (go) go(); else _running--; };',
+// 染める入れ物(画素とキャンバス)は使い回す。1枚ごとに作ると、片づくまで 1024px で約8MBずつたまっていく
+      'let _pool = [];',
+      'const _box = (w, h) => { const i = _pool.findIndex((b) => b.w === w && b.h === h); if (i >= 0) return _pool.splice(i, 1)[0]; const canvas = new OffscreenCanvas(w, h); return { w, h, canvas, ctx: canvas.getContext("2d", { willReadFrequently: true }), img: new ImageData(w, h) }; };',
       'const _loadSrc = async (url, w, h) => {',
       '  const res = await fetch(url);',
       '  if (!res.ok) throw new Error("load");',
@@ -1425,16 +1428,16 @@ const _dyeRecolorWorkerGet = () => {
       '  try {',
       '    clearTimeout(_timer);',
       '    if (_src.key !== key) _src = { key, p: _loadSrc(url, w, h) };',
-      '    const imgData = new ImageData(new Uint8ClampedArray(await _src.p), w, h);',
+      '    const px = await _src.p, box = _box(w, h), imgData = box.img;',
+      '    imgData.data.set(px);',
       '    _recolorPixels(imgData.data, t, gloss, sat, shade, floor);',
-      '    const canvas = new OffscreenCanvas(w, h);',
-      '    canvas.getContext("2d").putImageData(imgData, 0, 0);',
-      '    const blob = await canvas.convertToBlob({ type: "image/png" });',
-      '    canvas.width = canvas.height = 0;',
+      '    box.ctx.putImageData(imgData, 0, 0);',
+      '    const blob = await box.canvas.convertToBlob({ type: "image/png" });',
+      '    if (_pool.length < 3) _pool.push(box);',
       '    self.postMessage({ id, blob });',
       '  } catch (err) { if (_src.key === key) _src = { key: "", p: null }; self.postMessage({ id, blob: null }); }',
       '  _give();',
-      '  clearTimeout(_timer); _timer = setTimeout(() => { _src = { key: "", p: null }; }, 1500);',
+      '  clearTimeout(_timer); _timer = setTimeout(() => { _src = { key: "", p: null }; _pool = []; }, 1500);',
       '};',
     ].join('\n');
     const url = window.URL.createObjectURL(new window.Blob([code], { type: 'text/javascript' }));
@@ -1702,6 +1705,13 @@ const _bakeDyedLayers = (key, src, layers) => {
         if (!DYE_V2_ON || !img || typeof window.createImageBitmap !== 'function') return img;
         try { return await window.createImageBitmap(img); } catch (_) { return img; }
       };
+      // 染め絵と型は、<img> を通さずに読む(<img> だと、ほどいた絵が ImageBitmap とは別にもう1枚残る)
+      const layerArt = async (url) => {
+        if (DYE_V2_ON && typeof window.createImageBitmap === 'function' && typeof window.fetch === 'function') {
+          try { return await window.createImageBitmap(await (await window.fetch(url)).blob()); } catch (_) { /* 下の読み方で読む */ }
+        }
+        return bitmap(await _loadArtImage(url));
+      };
       const letGo = (img) => { try { if (img && img.close) img.close(); } catch (_) { /* 手放せなくても焼いた絵には関係しない */ } };
       const base = await bitmap(await _loadArtImage(src));
       if (!base) return null;
@@ -1720,7 +1730,7 @@ const _bakeDyedLayers = (key, src, layers) => {
       for (const l of layers) {
         if (!l) continue;
         _dyeBlobRetain(l.url);
-        const [recolored, mask] = await Promise.all([_loadArtImage(l.url).then(bitmap), _loadArtImage(l.mask).then(bitmap)]).finally(() => _dyeBlobRelease(l.url));
+        const [recolored, mask] = await Promise.all([layerArt(l.url), layerArt(l.mask)]).finally(() => _dyeBlobRelease(l.url));
         if (!recolored || !mask) return null;   // 1枚でも読めなければ焼かない(前の重ね方へ戻す)
         lctx.globalCompositeOperation = 'source-over';
         lctx.clearRect(0, 0, w, h);
