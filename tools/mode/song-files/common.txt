@@ -16779,8 +16779,8 @@ const rhythmCreateGL2D=(canvas,groupUploads=false,msaa=false)=>{
     // 光の筆(30-rhythm-light-pen.jsx)。色のついた三角形を1回で描く。作れなければ null(前の描き方のまま)
     createLightPen(factory){
       if(lost||!prog||typeof factory!=='function')return null;
-      try{lightPenApi=factory(gl,{flush:()=>{flushPending();releaseForeign();},restore:restoreMain,claim:end=>{foreignEnd=end;},view:()=>{syncView();return [viewW,viewH];},lost:()=>lost,stencil:setStencil,
-        // 筆が自分の入れ物(VAO)を使う端末では、点の並び方・位置や色の値・絵・ステンシルの番号は前のまま残っている。戻すのはシェーダーと入れ物と重ね方だけ
+      try{lightPenApi=factory(gl,{flush:()=>{flushPending();releaseForeign();},claim:end=>{foreignEnd=end;},view:()=>{syncView();return [viewW,viewH];},lost:()=>lost,stencil:setStencil,
+        // 筆の点の入り口は 5〜7 番で、ここの 0〜4 番とは重ならない。入り口・位置や色の値・絵・ステンシルの番号は前のまま残っているので、戻すのはシェーダーと入れ物と重ね方だけ
         resume:()=>{gl.useProgram(prog);gl.bindBuffer(gl.ARRAY_BUFFER,buf);sentComp='';}});restoreMain();}
       catch(e){lightPenApi=null;restoreMain();}
       return lightPenApi;
@@ -19094,7 +19094,7 @@ const rhythmBuildCanvasRenderer=()=>{
   };
   // 道の形: 判定線での左右(0〜1)と高さ(0 地上・1 空中)→ 線の左右と、道の奥の左右。使い回す入れ物を返す
   const lightRoad={nl:0,nr:0,ny:0,fl:0,fr:0,fy:0};
-  const roadAt=(left,right,high)=>{const pts=skyFarColumn(left,right,12,high);if(!pts)return null;const a=pts[0],b=pts[pts.length-1],o=lightRoad;o.nl=a.l;o.nr=a.r;o.ny=a.y;o.fl=b.l;o.fr=b.r;o.fy=b.y;return o;};
+  const roadAt=(left,right,high)=>{const pts=skyFarColumn(left,right,1,high);if(!pts)return null;const a=pts[0],b=pts[pts.length-1],o=lightRoad;o.nl=a.l;o.nr=a.r;o.ny=a.y;o.fl=b.l;o.fr=b.r;o.fy=b.y;return o;};
   const lightOptions={still:false,full:true};let lightReady=false;
   // 大きさと道の形は、1コマに1回だけ計算する(begin で印を外す)
   const lightFrame=()=>{
