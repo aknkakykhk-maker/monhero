@@ -218,8 +218,10 @@ const rotationAwarePortalTarget = () => {
   const rotated = typeof RHYTHM_VIEW_ROTATION === 'object' && !!RHYTHM_VIEW_ROTATION && typeof RHYTHM_VIEW_ROTATION.active === 'function' && RHYTHM_VIEW_ROTATION.active();
   return (rotated && document.querySelector('[data-mh-view-rotation="true"]')) || document.body;
 };
+// 新しい見た目(印が入のとき)を当てる窓の印。モンサクは木のまま(2026-12-22 社長)なので、モンサクを開いている間の窓には付けない
+const refreshWindowClass = () => (homeRefreshOn() && typeof document !== 'undefined' && !document.querySelector('[data-monhero-success]') ? ' rf' : '');
 const ModalFrame = ({ label, border='border-amber-400/70', onClose, children, narrow=false, zIndex=MODAL_Z.dialog }) => (
-  <div onClick={onClose||undefined} className="fixed inset-0 flex items-center justify-center overflow-y-auto px-4" style={{position:'fixed',inset:0,paddingTop:'max(16px, env(safe-area-inset-top))',paddingBottom:'max(16px, env(safe-area-inset-bottom))',backgroundColor:'rgba(2,6,23,0.94)',zIndex}} role="dialog" aria-modal="true" aria-label={label}>
+  <div onClick={onClose||undefined} className={`mh-mframe${refreshWindowClass()} fixed inset-0 flex items-center justify-center overflow-y-auto px-4`} style={{position:'fixed',inset:0,paddingTop:'max(16px, env(safe-area-inset-top))',paddingBottom:'max(16px, env(safe-area-inset-bottom))',backgroundColor:'rgba(2,6,23,0.94)',zIndex}} role="dialog" aria-modal="true" aria-label={label}>
     <div onClick={e=>e.stopPropagation()} className={`w-full ${narrow?'max-w-[280px]':'max-w-sm'} rounded-3xl border-2 ${border} bg-slate-950 p-4 shadow-2xl`}>{children}</div>
   </div>
 );
@@ -279,7 +281,7 @@ const ModalSheetButton = ({ kind = '', back = false, className = '', children, .
 const ModalSheet = ({ title = null, label = '', onClose = null, footer = null, closeLabel = '閉じる', size = '', rim = null, zIndex = MODAL_Z.dialog, dataProps = null, bodyClassName = '', bodyStyle = null, children }) => {
   ensureModalSheetCss();
   const node = (
-    <div className="mh-msheet" role="dialog" aria-modal="true" aria-label={label || (typeof title === 'string' ? title : '')}
+    <div className={`mh-msheet${refreshWindowClass()}`} role="dialog" aria-modal="true" aria-label={label || (typeof title === 'string' ? title : '')}
       style={{ zIndex }} onClick={onClose || undefined} {...(dataProps || {})}>
       <div className={`mh-msheet-box ${size}`} onClick={(event) => event.stopPropagation()} style={rim ? { '--mh-msheet-rim': rim } : undefined}>
         {title != null && <div className="mh-msheet-hd"><h3>{title}</h3></div>}

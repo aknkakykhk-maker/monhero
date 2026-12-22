@@ -20,13 +20,17 @@
 // ・メニューの1行は SettingsMenuLink ひとつに寄せた(以前は menuClass)。高さ(64px)・角丸・枠線・押した手応えを
 //   ここでだけ決める。「ゲームを更新」だけ余白と枠色がずれていたのも同じ型に入れた
 // 設定のメニュー1行。「絵＋名前＋説明＋›」。押せる高さは 64px 以上
+// 新しい見た目で、行の頭の絵文字を、円盤石に彫った印に替える
+const SETTINGS_LINK_MARKS = Object.freeze({ '🧪': 'test', '⚔️': 'attack', '🎚️': 'sound', '🎵': 'note', '🖼️': 'picture', '🏡': 'home', '🎨': 'brush', '📥': 'down', '💾': 'save', '📲': 'phone', '📚': 'smart', '🔄': 'turn' });
 function SettingsMenuLink({ icon, label, desc, onClick, disabled = false, accent = 'text-white', ...rest }) {
   return (
-    <button type="button" onClick={onClick} disabled={disabled} {...rest}
+    <button type="button" onClick={onClick} disabled={disabled} {...rest} data-settings-link={homeRefreshOn() ? '' : undefined}
       className="mh-button mh-button-secondary w-full min-h-[64px] flex items-center gap-3 rounded-2xl border border-white/10 bg-slate-900 px-4 py-2.5 text-left active:scale-[.98] disabled:opacity-40">
       {/* 絵文字はCSS(.mh-emoji-icon)で描き、ボタンの文字には含めない。文字が「📚ヘルプ…」になると、
           「ヘルプ」で始まるボタンを探す検査や読み上げが絵文字に引っかかる */}
-      <span aria-hidden="true" data-icon={icon} className="mh-emoji-icon w-8 shrink-0 text-center text-[22px] leading-none"/>
+      {homeRefreshOn() && SETTINGS_LINK_MARKS[icon]
+        ? <span aria-hidden="true" className="mhr-seal"><GameMark id={SETTINGS_LINK_MARKS[icon]} size={24}/></span>
+        : <span aria-hidden="true" data-icon={icon} className="mh-emoji-icon w-8 shrink-0 text-center text-[22px] leading-none"/>}
       <span className="min-w-0 flex-1">
         <span className={`block text-[14px] font-black leading-tight ${accent}`}>{label}</span>
         <span className="mt-0.5 block text-[10px] font-bold leading-snug text-slate-400" style={JA_LABEL_STYLE}>{jaWrap(desc)}</span>
@@ -208,6 +212,7 @@ function SettingsScreen({ onBack, onOpenAudioSettings, onOpenBgmArrangement, onO
             どれが何の設定か押すまで分からなかった。M/B管理・神殿のメニューと同じ形 */}
         {/* デバッグ設定の入口(2026-10-16)。一度でもヘルプの奥からデバッグ設定を開いた端末だけに出る。いちばん上に置いてスクロールせずに押せるようにする(60-app.jsx の debugEntryKnown) */}
         {onOpenDebug && <SettingsMenuLink icon="🧪" label="デバッグ設定" desc="確認待ちの試作・検証用(この端末だけ)" onClick={onOpenDebug}/>}
+        {homeRefreshOn()&&<PlaceHero src="images/home-refresh/home/settings-desk.webp" pos="87% 0%" className="w-full max-w-md mx-auto" style={{height:'clamp(78px, 23vw, 109px)'}} data-settings-hero/>}
         <SettingsMenuLink icon="⚔️" label="バトル設定" desc="タクティクスの画面・画面の軽さ・待機中の動き" onClick={() => setBattleSettingsOpen(true)} data-open-battle-settings/>
         <SettingsMenuLink icon="🎚️" label="音量設定" desc="効果音とBGMの大きさ・音が出ないとき" onClick={onOpenAudioSettings}/>
         <SettingsMenuLink icon="🎵" label="BGMアレンジ" desc="場面に合わせて流す曲を選ぶ" onClick={onOpenBgmArrangement}/>

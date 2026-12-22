@@ -84,7 +84,7 @@ const TEMPLE_CARD_CLASS = 'mh-temple-card';
 // 神殿の TempleBand・TEMPLE_CARD_CLASS と同じ形で、素材だけ木(M/B管理の入口の板と同じ色)
 const MB_SCENE_SRC = 'images/home/management-scene.webp';
 const MbBand = ({ plate = null }) => (
-  <PlaceHero src={MB_SCENE_SRC} pos="50% 14%" className="band w-full max-w-md mx-auto" data-mb-hero>
+  <PlaceHero src={homeRefreshOn() ? 'images/home-refresh/scenes/management.webp' : MB_SCENE_SRC} pos="50% 14%" className="band w-full max-w-md mx-auto" data-mb-hero>
     {plate ? <div className="mhp-hero-plate wood">{plate}</div> : null}
   </PlaceHero>
 );

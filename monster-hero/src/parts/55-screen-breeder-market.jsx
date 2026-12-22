@@ -356,7 +356,7 @@ function BreederMarketScreen({
   return (
     <div data-mh-screen className={SCREEN_SHELL_CLASS}>
       <ScreenHead title={headerTitle} accent="text-amber-400" onBack={handleBack}
-        icon={marketSection?<span aria-hidden="true">{sectionMeta[marketSection].emoji}</span>:null}/>
+        icon={marketSection&&!homeRefreshOn()?<span aria-hidden="true">{sectionMeta[marketSection].emoji}</span>:null}/>
       {marketSection!=='event'&&assistantBubbleEl}
 
       {/* マーケットの入口(2026-12-05 r1205-045・神殿の手本に当てはめた)。前は絵文字 + 名前 + 説明 + 所持 + 「›」の同じ札が4つと、
@@ -364,7 +364,8 @@ function BreederMarketScreen({
           いちばん使うダイヤショップ(大きい板・ダイヤの印)→ 交換所(小さい板)。
           ダイヤショップの板の絵は、ゲームでダイヤを表す決まった印 💎(所持ダイヤと同じ)。円盤石は中の品の絵なので板には使わない(2026-12-06 社長 r1206-003 追記1)。所持は板の一言に1行で出す。
           板の字は短くし、正式な名前は aria-label に渡す(読み上げ・検査・撮る道具はそれで探す)。押した先は前と同じ。部品は 41-place-ui.jsx */}
-      {!marketSection&&<PlaceHero src="images/home/market-scene.webp" pos="50% 42%" className="short w-full max-w-md mx-auto" data-market-hero/>}
+      {!marketSection&&homeRefreshOn()&&<PlaceHero src="images/home-refresh/scenes/market.webp" pos="59% 70%" className="short w-full max-w-md mx-auto" style={{minHeight:'clamp(128px, 43vw, 164px)'}} data-market-hero/>}
+      {!marketSection&&!homeRefreshOn()&&<PlaceHero src="images/home/market-scene.webp" pos="50% 42%" className="short w-full max-w-md mx-auto" data-market-hero/>}
       {!marketSection&&(()=>{
         // 所持数は9桁(1億)から縮めて出す(N5)。細かい数は各ショップの中の大きな欄で見られる
         const shops=[
@@ -373,11 +374,18 @@ function BreederMarketScreen({
           {key:'event',label:'ビートP交換所',short:'ビートP',sub:`所持 ${compactCount(safeEventPoints)}`},
           ...(cardShop?[{key:'card',label:'MFバトルカード',short:'MFバトルカード',sub:`ビートP ${compactCount(cardShop.point)}`}]:[]),
         ];
-        const tile=(x,shape,pic=null)=><PlaceTile key={x.key} tone="wood" shape={shape} pic={pic} label={x.short} sub={x.sub} aria-label={x.label} data-market-section={x.key} onClick={()=>setMarketSection(x.key)}/>;
+        // 新しい見た目では、板にその店の品物を並べる(絵は今ある品物の絵のうち、128〜192px の軽い物。無い店は決まった印)
+        const wares=(list,cls='')=><span className="mhr-shop">{list.filter(Boolean).map((src,i)=><img key={i} src={src} className={cls||undefined} alt="" draggable={false}/>)}</span>;
+        const waresOf={
+          breeder:()=>wares(['images/breeder-icons/mua.png','images/breeder-icons/dra.png'],'round'),
+          exchange:()=><span className="mhr-shop" data-mark><GameMark id="shine" size={34}/><GameMark id="crown" size={34}/></span>,
+          event:()=>wares(['images/song-art-thumbs/almagest.jpg','images/song-art-thumbs/altar-world-tree.jpg'],'jacket'),
+        };
+        const tile=(x,shape,pic=homeRefreshOn()&&waresOf[x.key]?waresOf[x.key]():null)=><PlaceTile key={x.key} tone="wood" shape={shape} pic={pic} label={x.short} sub={x.sub} aria-label={x.label} data-market-section={x.key} onClick={()=>setMarketSection(x.key)}/>;
         return <div data-market-top className={`w-full max-w-md mx-auto ${SCREEN_LIST_CLASS} flex-initial`}>
           <div data-market-top-list>
             <PlaceRow cols={1}>
-              {tile({key:'diamond',label:'ダイヤショップ',short:'ダイヤショップ',sub:`所持 ${compactCount(gold)}`},'big',<span aria-hidden="true" style={{fontSize:'clamp(26px,9vw,34px)',lineHeight:1}}>{MARKET_CURRENCY_META.diamond.emoji}</span>)}
+              {tile({key:'diamond',label:'ダイヤショップ',short:'ダイヤショップ',sub:`所持 ${compactCount(gold)}`},'big',homeRefreshOn()?wares([ARK_DISC_ICON,MITARASHI_DISC_ICON,IBLIS_DISC_ICON]):<span aria-hidden="true" style={{fontSize:'clamp(26px,9vw,34px)',lineHeight:1}}>{MARKET_CURRENCY_META.diamond.emoji}</span>)}
             </PlaceRow>
             <PlaceRow cols={shops.length<=3?shops.length:2}>{shops.map(x=>tile(x,'small'))}</PlaceRow>
           </div>

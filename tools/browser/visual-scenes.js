@@ -362,7 +362,7 @@ const scrollListBottom = async (s) => {
 const SCENES = [
   // ---- HOME まわり ----
   { id: 'home', area: 'HOME', name: 'HOME', go: async () => true },
-  { id: 'home-changelog', area: 'HOME', name: '更新履歴', go: via([/^更新履歴$/], { keepLast: true }) },
+  { id: 'home-changelog', area: 'HOME', name: '更新履歴', go: via([/^(更新履歴|お知らせ)$/], { keepLast: true }) },
   // 2026-11-24 r1119-155 案A: メニューは無くなり、吹き出しを押すとすぐおしゃべり。この場面は吹き出しの角の「?」が見える HOME のまま撮る
   // 新しい HOME(#7958)は助手のコメントを隠した形で始まることがあるので、出してから撮る
   { id: 'home-assistant-menu', area: 'HOME', name: '助手の吹き出しと「?」(HOME)', go: async (s) => { await showHomeComment(s); return true; } },
@@ -431,6 +431,8 @@ const SCENES = [
   } },
   { id: 'battle-classic', area: 'カードバトル', name: 'クラシック(モード選択)', go: battleSystem('systemClassic') },
   { id: 'battle-quick', area: 'カードバトル', name: 'クイックモード(難易度)', go: battleSystem('systemQuick') },
+  // チャレンジの難易度を選ぶ画面(2026-12-22 全画面の一新の見本)
+  { id: 'battle-diff', area: 'カードバトル', name: 'チャレンジ(難易度)', go: async (s) => (await battleSystem('systemClassic')(s)) && pickMode('challenge')(s) },
   { id: 'battle-ranking', area: 'カードバトル', name: 'ランキング', go: then(homeBtn('モンヒロバトル'), [/ランキング$/]) },
   { id: 'battle-hero', area: 'カードバトル', name: '勇者モンを選ぶ', go: heroSelect },
   { id: 'battle-play', area: 'カードバトル', name: 'クラシックの対戦中', go: (s) => startBattle(s, 'systemClassic') },
