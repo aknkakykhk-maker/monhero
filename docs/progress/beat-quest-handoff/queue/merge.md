@@ -163,6 +163,7 @@
 | judge-text-center-1222 | リッタイくん2(受け手はマージ係7) | claude/beat-judge-text-center | 3452762f9b283a182fe23a7d491f5c60b341d5f9 | 2026-12-22 16:14 | 2026-12-22 16:14 | 準備済み | [#10543](https://github.com/aknkakykhk-maker/monhero/pull/10543) | 社長の写真OK・ミハリ不要・手元460本OK・CI中 |
 | kensa7-home-notice-seed-20261222 | 検査係7(クロード) | claude/home-notice-seed-1222 | 9685bcfb4c556cfd4a97dc967d7cdfb603289355 | 2026-12-22 16:14 | 2026-12-22 16:14 | 準備済み | [#10545](https://github.com/aknkakykhk-maker/monhero/pull/10545) | 検査の下準備の直し。ミハリ2の確認待ち・OK のあとマージ係6へ |
 | monster-art-center-parts-20261222 | マンナカくん | claude/monster-art-center-parts-20261222 | cfa5bccf881e1ae602bab08176c76a473c4952d7 | 2026-12-22 16:28 | 2026-12-22 16:28 | 準備済み | 未作成 | 立ち絵の体の真ん中をそろえる共通の部品と表(まだ使わない・見た目は変わらない)。手元453本OK・ミハリ不要 |
+| karui-bundle-10534 | カルイくん | claude/card-net-screens | 348a4cecb07b7d66eb72234f252a776bc8936f1d | 2026-12-22 17:01 | 2026-12-22 17:01 | 準備済み | [#10534](https://github.com/aknkakykhk-maker/monhero/pull/10534) | まとめ(#10529・#10531 入り)・CI全部成功・ミハリ2 OK・写真と文OK。★入れる前に窓口へ時刻(大会の確かめ・公開後に card-tournament-run の配り直し) |
 
 ## 12月22日朝の切り替えに備えた控え（コーデックス12）
 
