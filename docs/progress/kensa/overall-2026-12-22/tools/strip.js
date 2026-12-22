@@ -1,0 +1,7 @@
+// node strip.js <コマのフォルダ(ms.jpg)|横並びpng:ms,ms,…> <out.jpg> [ms,ms,…]  … 8コマを 4×2 に並べ、上に時刻を書く
+const sharp=require('/home/user/monhero/tools/node_modules/sharp'),fs=require('fs');(async()=>{let [src,out,want]=process.argv.slice(2);let fr=[];
+if(/\.png$/.test(src)){const ms=want.split(',');const m=await sharp(src).metadata(),w=Math.round(m.width/ms.length);for(let i=0;i<ms.length;i++)fr.push({t:ms[i],b:await sharp(src).extract({left:i*w,top:0,width:w,height:m.height}).toBuffer()})}
+else{const all=fs.readdirSync(src).filter(f=>/^\d+\.jpg$/.test(f)).map(f=>+f.slice(0,-4)).sort((a,b)=>a-b),last=all[all.length-1];const ts=want?want.split(',').map(Number):Array.from({length:8},(_,i)=>all[0]+(last-all[0])*i/7);
+for(const t of ts){const k=all.reduce((a,b)=>Math.abs(b-t)<Math.abs(a-t)?b:a);fr.push({t:k,b:fs.readFileSync(`${src}/${String(k).padStart(5,'0')}.jpg`)})}}
+const W=390;const m=await sharp(fr[0].b).metadata(),H=Math.round(m.height*W/m.width),C=Math.ceil(fr.length/2);const comp=[];for(const [i,f] of fr.entries()){const x=(i%C)*(W+8),y=Math.floor(i/C)*(H+34);comp.push({input:await sharp(f.b).resize(W,H,{fit:'fill'}).toBuffer(),left:x,top:y+30},{input:Buffer.from(`<svg width="${W}" height="30"><text x="6" y="22" font-size="20" font-family="sans-serif" fill="#111">${i+1}  ${f.t}ms</text></svg>`),left:x,top:y})}
+await sharp({create:{width:C*(W+8)-8,height:2*(H+34),channels:3,background:'#fff'}}).composite(comp).jpeg({quality:88}).toFile(out);console.log(out,fr.map(f=>f.t).join(','))})()

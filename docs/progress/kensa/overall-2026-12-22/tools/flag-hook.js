@@ -1,0 +1,6 @@
+// 撮影の間だけ: どのブラウザの窓にも「新しい画面を見る」印を入れる(道具とゲームは変えない)
+const Module=require('module');const orig=Module._load;
+Module._load=function(req,...a){const m=orig.call(this,req,...a);
+ if(/(^|\/)playwright(-core)?$/.test(req)&&m&&m.chromium&&!m.chromium.__flag){const l=m.chromium.launch.bind(m.chromium);m.chromium.__flag=1;
+  m.chromium.launch=async(...x)=>{const b=await l(...x);const n=b.newContext.bind(b);b.newContext=async(...y)=>{const c=await n(...y);await c.addInitScript((process.env.MSX_B4?()=>{try{localStorage.setItem('mh_home_refresh_preview_proto','1')}catch(e){}const t=setInterval(()=>{try{if(typeof RELEASE_FLAGS!=='undefined'){RELEASE_FLAGS.monsucBeta4=true;clearInterval(t)}}catch(e){}},2)}:()=>{try{localStorage.setItem('mh_home_refresh_preview_proto','1')}catch(e){}}));return c};const p0=b.newPage.bind(b);b.newPage=async(...y)=>{const g=await p0(...y);await g.addInitScript((process.env.MSX_B4?()=>{try{localStorage.setItem('mh_home_refresh_preview_proto','1')}catch(e){}const t=setInterval(()=>{try{if(typeof RELEASE_FLAGS!=='undefined'){RELEASE_FLAGS.monsucBeta4=true;clearInterval(t)}}catch(e){}},2)}:()=>{try{localStorage.setItem('mh_home_refresh_preview_proto','1')}catch(e){}}));return g};return b}}
+ return m};

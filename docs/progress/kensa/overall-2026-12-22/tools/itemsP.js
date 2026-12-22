@@ -1,0 +1,8 @@
+const fs=require('fs'),S=__dirname,L=[];const ad=(id,name,area,files,note)=>{files=files.filter(f=>fs.existsSync(f[1])).map(([tag,path])=>({tag,path}));files.length?L.push({id,name,area,kind:'screen',note,files}):console.log('無い',id)};
+const Bp=(z,n)=>`${S}/burst/pick-${z}/${n}.png`,all=fs.readdirSync(S+'/dg');const dg=k=>[['tate','390x844'],['tate-s','320x568'],['yoko','844x390']].map(([z,s])=>{const f=all.find(x=>x.startsWith(`${k}-${s}`));return [z,f?`${S}/dg/${f}`:'x']});
+ad('wave-place','供モンを置く場所を選ぶ','カードバトル',[['tate',Bp('tate','14')],['tate-s',Bp('tate-s','14')],['yoko',Bp('yoko','14')]]);ad('wave-skill','固有技の強化を選ぶ','カードバトル',[['tate',Bp('tate','15')],['tate-s',Bp('tate-s','15')],['yoko',Bp('yoko','15')]]);ad('wave-ally','供モンを選ぶ','カードバトル',[['tate',Bp('tate','13')],['tate-s',Bp('tate-s','13')],['yoko',Bp('yoko','13')]]);
+const N={'01-entry':'ビートダンジョンの入口(難易度を選ぶ)','02-map':'階の一覧(次に潜る階)','21-choose':'曲を3つから選ぶ','03-reveal':'演奏する曲が出た所','04-pick':'強化を1つ選ぶ','05-found':'落とし物を拾った','06-doors':'分かれ道(部屋を選ぶ)','07-shop':'ビートPの店','08-ante':'番人の前室','09-reveal-boss':'ボスの階','10-result':'帰還の結果','11-gear':'装備','12-endless-entry':'無限の入口','32-result':'階の結果(点は試しで0)'};
+for(const k in N)ad('dg-'+k,N[k],'ビートダンジョン',dg(k),'紫と黒はこのモードの色で決まり');
+const M={select:'マルチの曲選び(5人の部屋)',ready:'マルチの難易度選び・準備',result:'マルチの結果'};for(const k in M)ad('multi-'+k,M[k],'マルチライブ',[['tate',`${S}/multi/${k}-tate.png`],['tate-s',`${S}/multi/${k}-small.png`],['yoko',`${S}/multi/${k}-yoko.png`]],'紫の石はこのモードの色で決まり。ほかの4人は助手');
+ad('msr-B1','大会の組み合わせ','モンサク',[['tate',S+'/extra/r3/r3-B1.png']],'縦だけのモード');
+fs.writeFileSync(S+'/items-P.json',JSON.stringify(L));console.log(L.length,L.reduce((a,x)=>a+x.files.length,0))
