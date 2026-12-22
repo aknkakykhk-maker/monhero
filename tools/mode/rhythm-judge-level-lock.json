@@ -116,6 +116,8 @@
 "make_room":{"EASY":[8,180],"NORMAL":[10,187.83],"HARD":[17,157.405],"EXPERT":[25,127.279],"MASTER":[31,112.253],"HELL":[44,94.222]},
 "mu_itsuwari_no_gaika":{"EASY":[13,180],"NORMAL":[19,157.5],"HARD":[25,135],"EXPERT":[36,112.5],"MASTER":[49,93.75],"HELL":[80,93.75]},
 "the_kiosk_beat":{"EASY":[8,180],"NORMAL":[11,179.089],"HARD":[17,157.405],"EXPERT":[27,122.474],"MASTER":[36,104.167],"HELL":[47,93.75]},
-"deinos_phainein":{"EASY":[9,180],"NORMAL":[12,171.464],"HARD":[19,148.891],"EXPERT":[29,118.176],"MASTER":[39,100.08],"HELL":[81,93.75]}
+"deinos_phainein":{"EASY":[9,180],"NORMAL":[12,171.464],"HARD":[19,148.891],"EXPERT":[29,118.176],"MASTER":[39,100.08],"HELL":[81,93.75]},
+"beyond_the_falling_sky_full":{"EASY":[9,180],"NORMAL":[11,179.089],"HARD":[19,148.891],"EXPERT":[26,124.808],"MASTER":[32,110.485],"HELL":[40,98.821]},
+"beyond_the_falling_sky":{"EASY":[8,180],"NORMAL":[11,179.089],"HARD":[18,152.971],"EXPERT":[25,127.279],"MASTER":[33,108.799],"HELL":[41,97.609]}
 }
 }

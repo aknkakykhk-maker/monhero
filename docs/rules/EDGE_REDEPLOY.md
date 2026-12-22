@@ -39,12 +39,6 @@ node tools/ctx.js redeploy assistant-chat --verify
 `export * from 'https://raw.githubusercontent.com/…/<コミット>/…/core.js';` の1行ずつ(2026-11-11 までの v31 の形)。
 本番 v31 の中身は `get_edge_function` で読める。
 
-## 最初の1回だけ(2026-11-11 の時点)
-
-本番 v31 は古い形(index.ts まるごと)。`serve.js` を入れた PR が main に入ったあと、上の手順で1回配ると新しい形になる。
-中身は v31 と同じ(型の注釈を外しただけ。提案の1人の上限は v31 が 100 をじかに書いていたのを、`core.js` の
-`SUGGEST_USER_LIMIT`(=100)から読む形にそろえた。値は同じ)。入口の検査: `node tools/assistant/edge-serve-check.js`
-
 ## ほかの関数
 
 `card-tournament-run`・`card-assistant-talk`・`mission-daily-line`・`rhythm-anomaly-report` は、いまの配り方のまま。

@@ -55,6 +55,86 @@
     'mh_compensation_waived_v1', 'mh_inherited_unique_level_compensation_v1', 'mh_rhythm_grand_open_gift_v1',
     'mh_sorashido_gift_v1', 'mh_rhythm_event_reward_v1', 'mh_mission_renew_v1',
   ]);
+  // ── 「1度だけ」の印(2026-12-22) ──
+  // 保存の形を新しくする移し替えは、終わった印を見て2回目からは動かない。印の無い古いバックアップを戻すと、端末に残っていた印のせいで
+  // 移し替えが動かず、古い形のまま残っていた(自己ベストが縮まない・編成が戻らないなど)。バックアップに無い印は消して、もう1度動くようにする。
+  // ★印を消してよいのは、移し替える元のキー(from)がバックアップにあるときだけ(ミハリ2の指摘 2026-12-22)。
+  //   元のキーがバックアップに無ければ、端末に残った「もう移し替えた記録」に2回目が走り、値が壊れる。
+  // ★ここに入れるのは、移し替えの印と、移し替えが作る入れ物だけ。ギフト・お詫び・記念を配った印は入れない。
+  // ★移し替えの印を増やしたら、ここへ足す(見張り: tools/boot/restore-migration-marks-check.js)
+  //   all … 全部バックアップにあるとき / any … どれか1つあるとき / when(has, storage) … それ以外の条件
+  const emptyList = (storage, key) => { const v = parseStored(storage.getItem(key)); return !Array.isArray(v) || v.length === 0; };
+  // 育成データをマスモンへ移す前の、とても古いバックアップ。端末にマスモンが1体も残っていないときだけ移し替える(いるマスモンに2回目を走らせない)
+  const preMasuBackup = (has, storage) => has('mh_bond_xp') && !has('mh_masu_mons') && emptyList(storage, 'mh_masu_mons');
+  const MIGRATIONS = Object.freeze([
+    { marks: ['mh_rhythm_hell_best_rescaled_v1'], all: ['mh_rhythm_best_v1'] },
+    { marks: ['mh_cocytus_open_kept_v1', 'mh_cocytus_open_kept_2nd_v1'], any: ['mh_extreme_clears_INFERNO', 'mh_extreme_clears_EREBUS', 'mh_species_challenge_progress_v1'] },
+    { marks: ['mh_monster_roster_sets_v1', 'mh_monster_roster_sets_migrated_v1'], all: ['mh_monster_roster'] },
+    { marks: ['mh_volume_curve_migrated_v1', 'mh_volume_curve_prev_v1'], all: ['mh_se_volume', 'mh_bgm_volume'] },
+    { marks: ['mh_bgm_pro_default_migrated_v1', 'mh_bgm_dullahan_default_migrated_v1', 'mh_bgm_quick_extreme_default_migrated_v1'], all: ['mh_bgm_arrangement'] },
+    { marks: ['mh_rhythm_play_defaults_restored_v1'], all: ['mh_rhythm_settings_v1'] },
+    { marks: ['mh_battle_fx_autoload_default_off_v1'], all: ['mh_battle_fx_v1'] },
+    { marks: ['mh_gear_common_v1', 'mh_gear_common_loadout_v1', 'mh_gear_common_book_v1', 'mh_gear_common_migrated_v1'], any: ['mh_rhythm_dungeon_gear_v1', 'mh_beat_quest_gear_v1'] },
+    { marks: ['mh_assistant_life_goal_v1', 'mh_assistant_life_goal_migrated_v1'], all: ['mh_assistant_life_daily_v1'] },
+    { marks: ['mh_assistant_life_room_layout_v1', 'mh_assistant_life_room_layout_migrated_v1'], all: ['mh_assistant_life_room_v1'] },
+    { marks: ['mh_assistant_life_ui_v2_default_v1'], all: ['mh_assistant_life_ui_v2'] },
+    { marks: ['mh_card_pack_pity_split_v1'], all: ['mh_card_pack_pity_v1'] },
+    { marks: ['mh_card_points_to_beatp_migrated_v1'], all: ['mh_card_point_v1', 'mh_rhythm_event_points_v1'] },
+    { marks: ['mh_masu_migrated'], when: (has, storage) => has('mh_bond_xp') && (has('mh_masu_mons') || preMasuBackup(has, storage)) },
+    { marks: ['mh_masu_level_cap_migrated_v1', 'mh_masu_level_cap_migration_pending_v1'], when: (has, storage) => has('mh_gold') && (has('mh_masu_mons') || preMasuBackup(has, storage)) },
+    { marks: ['mh_unique_lineage_dedupe_migrated_v1', 'mh_masu_baseline_relative_migrated_v1', 'mh_masu_level_rescue_v1', 'mh_masu_level_rescue_backup_v1', 'mh_masu_level_rescue_seen_v1'], all: ['mh_masu_mons'] },
+    { marks: ['mh_points_migrated', 'mh_breeder_points_granted'], all: ['mh_breeder_points', 'mh_breeder_xp'] },
+  ]);
+  // バトルのスコアの縮め直しだけは、元のキーが難易度の数だけある。印を消したうえで、端末に残った(もう縮んでいる)キーの一覧を控え、
+  //   移し替え(32-tactics-units.jsx の migrateBattleScoresToShrunk)がその一覧を飛ばす。飛ばし終えたら null になる
+  const SCORE_SHRINK_MARK = 'mh_battle_score_shrink_migrated_v1';
+  const SCORE_LEFTOVER_KEY = 'mh_restore_score_leftover_v1';
+  const isScoreShrinkTarget = key => /^mh_(?:quick_|pro_|extreme_)?hs_/.test(key) || /^mh_rank_(?!tactics|rhythm)/i.test(key) || key === 'mh_species_challenge_progress_v1';
+  const MIGRATION_MARK_KEYS = Object.freeze([SCORE_SHRINK_MARK, ...MIGRATIONS.reduce((all, m) => all.concat(m.marks), [])]);
+  const storageKeys = storage => { const out = []; for (let i = 0; i < storage.length; i++) { const key = storage.key(i); if (key) out.push(key); } return out; };
+  // 復元で変えるキーへ、移し替えの印の片づけを足す(next: Map key → 新しい値か null)
+  function planMigrationMarks(storage, next, clear){
+    const has = key => next.has(key);
+    MIGRATIONS.forEach(m => {
+      const run = m.when ? m.when(has, storage) : m.any ? m.any.some(has) : m.all.every(has);
+      if (run) m.marks.forEach(clear);
+    });
+    const hadLeftover = parseStored(storage.getItem(SCORE_LEFTOVER_KEY));
+    let leftover = null;
+    if (!has(SCORE_SHRINK_MARK) && [...next.keys()].some(isScoreShrinkTarget)) {
+      const done = parseStored(storage.getItem(SCORE_SHRINK_MARK)) === true;
+      // もう縮め終えた端末なら、残るキーは全部「縮んでいる」。まだなら(続けて2回復元した)、前に控えた一覧を引き継ぐ
+      const keep = done ? storageKeys(storage).filter(isScoreShrinkTarget) : (Array.isArray(hadLeftover) ? hadLeftover : []);
+      // 縮め直しが済む前に取ったバックアップには、「もう縮んでいる」キーの控えも入っている。それも引き継ぐ
+      const inBackup = parseStored(next.get(SCORE_LEFTOVER_KEY));
+      const shrunkInBackup = (Array.isArray(inBackup) ? inBackup : []).filter(key => typeof key === 'string' && has(key));
+      leftover = keep.filter(key => typeof key === 'string' && !has(key)).concat(shrunkInBackup);
+      clear(SCORE_SHRINK_MARK);
+    } else if (!has(SCORE_SHRINK_MARK)) return; // 縮める物がバックアップに無い。印も、前の控えもそのまま
+    if (leftover && leftover.length) next.set(SCORE_LEFTOVER_KEY, JSON.stringify(leftover));
+    else if (storage.getItem(SCORE_LEFTOVER_KEY) !== null || has(SCORE_LEFTOVER_KEY)) next.set(SCORE_LEFTOVER_KEY, null);
+  }
+  // まとめて書く。1つでも書けなければ、触ったキーを全部元の値へ戻して投げる(半分だけ戻った端末を作らない)
+  function writeAllOrRollback(storage, changes){
+    const before = changes.map(([key]) => [key, storage.getItem(key)]);
+    const size = value => (typeof value === 'string' ? value.length : 0);
+    // 小さくなる物・消す物から書く(途中だけ端末の空きを超えるのを避ける)
+    const order = changes.map((change, i) => ({ change, delta:size(change[1]) - size(before[i][1]) })).sort((a, b) => a.delta - b.delta);
+    try {
+      order.forEach(({ change:[key, next] }) => { if (next === null) storage.removeItem(key); else storage.setItem(key, next); });
+    } catch (_) {
+      // 先に全部どけてから元の値を入れる(元は入っていた量なので、必ず入る)
+      before.forEach(([key]) => { try { storage.removeItem(key); } catch (_) {} });
+      // 1つ戻せなくても、残りは必ず戻す
+      before.forEach(([key, value]) => { if (value !== null) { try { storage.setItem(key, value); } catch (_) {} } });
+      const error = new Error('restore-storage-full');
+      error.code = 'storage-full';
+      throw error;
+    }
+  }
+  // 復元できなかったときの文。空きが足りないときは、コードやファイルのせいにしない
+  const restoreFailText = (error, fallback) => (error && error.code === 'storage-full' ? '端末の空きが足りないので、復元できませんでした。データは変わっていません' : fallback);
+  window.mhRestoreFailText = restoreFailText;
   function parseStored(raw){
     if (typeof raw !== 'string') return undefined;
     try { return JSON.parse(raw); } catch (_) { return undefined; }
@@ -74,25 +154,28 @@
     let freshDevice = false;
     try { freshDevice = parseStored(storage.getItem('mh_story_one_at_a_time_v1')) === true; } catch (_) { freshDevice = false; }
     const veteran = isVeteranBackup(data);
-    keys.forEach(key => storage.setItem(key, data[key]));
+    const next = new Map(keys.map(key => [key, String(data[key])]));
     // あつ～るの保存(セーブにあるときだけ)。mh_ のキーの一覧(keys)には入れない(はじめての人の判定などに混ぜない)
-    EXTRA_BACKUP_KEYS.forEach(key => { if (typeof data[key] === 'string') { try { storage.setItem(key, data[key]); } catch (_) {} } });
+    EXTRA_BACKUP_KEYS.forEach(key => { if (typeof data[key] === 'string') next.set(key, data[key]); });
     const cleared = [];
+    const clearIfMissing = key => { if (!next.has(key) && storage.getItem(key) !== null) { next.set(key, null); cleared.push(key); } };
+    planMigrationMarks(storage, next, clearIfMissing);
     if (veteran && freshDevice) {
-      FIRST_TIMER_MARK_KEYS.forEach(key => {
-        if (keys.indexOf(key) >= 0) return;
-        try { if (storage.getItem(key) !== null) { storage.removeItem(key); cleared.push(key); } } catch (_) {}
-      });
+      FIRST_TIMER_MARK_KEYS.forEach(clearIfMissing);
       // 印(mh_onboarded)の無い、とても古いバックアップ(名前とアイコンで前から遊んでいる人と見分けた道)のときだけ:
       // 新しい端末が書いた mh_onboarded=false が残ると、次の起動で「はじめての人」と数え直して印を書き戻すので、true を書く(Fable の留意1・2026-11-12)。ほかのキーには触らない
-      if (keys.indexOf('mh_onboarded') < 0) { try { storage.setItem('mh_onboarded', 'true'); } catch (_) {} }
+      if (keys.indexOf('mh_onboarded') < 0) next.set('mh_onboarded', 'true');
     }
     // 助手の解放(2026-11-11・Fable の確認): 今日より前のバックアップには mh_assistant_partner_v1 が無い。先に助手を選んで mode:'earn' が書かれた端末へ戻すと、今の人が助手を失うので、無いときは「今の人(全員が助手)」を書く
-    if (keys.indexOf('mh_assistant_partner_v1') < 0) storage.setItem('mh_assistant_partner_v1', JSON.stringify({ v:1, mode:'all', first:null, unlocked:[], noticed:[] }));
+    if (keys.indexOf('mh_assistant_partner_v1') < 0) next.set('mh_assistant_partner_v1', JSON.stringify({ v:1, mode:'all', first:null, unlocked:[], noticed:[] }));
+    writeAllOrRollback(storage, [...next]);
+    // 開き直すまでのあいだ、画面が持っている前の値(プレイ時間など)で上書きさせない
+    try { if (typeof window.mhBlockStorageWrites === 'function') window.mhBlockStorageWrites(); } catch (_) {}
     return { veteran, freshDevice, cleared };
   }
   window.mhApplyBackupRestore = applyBackupRestore;
   window.MH_FIRST_TIMER_MARK_KEYS = FIRST_TIMER_MARK_KEYS;
+  window.MH_MIGRATION_MARK_KEYS = MIGRATION_MARK_KEYS;
 
   function fileStamp(date){
     const pad = value => String(value).padStart(2, '0');
@@ -134,7 +217,7 @@
       applyBackupRestore(data, keys);
       setMessage(modal, '復元しました。再読み込みします...');
       setTimeout(() => window.location.reload(), 900);
-    } catch (_) { setMessage(modal, 'バックアップファイルが正しくありません', true); }
+    } catch (error) { setMessage(modal, restoreFailText(error, 'バックアップファイルが正しくありません'), true); }
   }
 
   function chooseFile(modal){

@@ -119,6 +119,20 @@ const raidJackSubmitHit = async (state, hit, breederId, eventId) => {
   }
   return { state: next, outcome };
 };
+// 1戦の結果を端末の記録へ足す。★送信を待っている間に回数の買い足しなどが保存されるので、送ったあとで読み直し、
+//   この1戦で変わった所(倒した段階・グランドスラムの累計・送れなかった分)だけを足して書く(2026-12-22)
+//   sentState … raidJackSubmitHit が返した state(送れなかったときは pending にこの1戦が入っている)。返り値は書いたあとの { state, opened }
+const raidJackSettleHit = async (loadState, saveState, { kind, tierId, damage, defeated, hitId }, sentState) => {
+  const latest = await loadState();
+  const side = latest[kind];
+  const before = raidJackUnlockedCount(kind, side.defeated);
+  if (defeated && !side.defeated.includes(tierId)) side.defeated = [...side.defeated, tierId];
+  if (kind === 'b') side.total = (side.total || 0) + damage;
+  const waiting = sentState && Array.isArray(sentState.pending) ? sentState.pending.find((p) => p.hitId === hitId) : null;
+  if (waiting && !latest.pending.some((p) => p.hitId === hitId)) latest.pending = [...latest.pending, waiting].slice(-30);
+  await saveState(latest);
+  return { state: latest, opened: raidJackUnlockedCount(kind, side.defeated) > before };
+};
 // 再送待ちを送り直す。送れた・捨てるべきものを取り除いた状態を返す
 const raidJackFlushPending = async (state, breederId, eventId) => {
   const next = raidJackNormalizeState(state);
@@ -132,6 +146,13 @@ const raidJackFlushPending = async (state, breederId, eventId) => {
   return next;
 };
 
+// 再送が終わったあとの再送待ち: 再送を始めた時にあった物のうち、送れた・捨てた物だけを外す(2026-12-22 総点検 81番・ミハリ2の指摘)。
+// 「送り残した物だけを残す」にすると、再送が長引いている間に終わった戦いの、まだ送れていない1件まで消えてしまう
+const raidJackPendingAfterFlush = (started, flushed, latest) => {
+  const left = new Set(flushed.pending.map((p) => p.hitId));
+  const gone = new Set(started.pending.map((p) => p.hitId).filter((id) => !left.has(id)));
+  return latest.pending.filter((p) => !gone.has(p.hitId));
+};
 // 端末に残っている再送待ちを、保存から読んで送り直し、結果を保存する(2026-10-06)。
 // 以前は再送待ちに残すだけで、本番のゲームは送り直していなかった(デバッグ画面だけが送り直せた)。
 // そのため通信の弱い場所で一度失敗した与ダメージは、ランキングへいつまでも載らなかった。
@@ -145,8 +166,7 @@ const raidJackFlushStoredPending = async (breederId, eventId) => {
     if (next.pending.length !== before) {
       // 送っているあいだに別の処理が保存を更新していても、巻き戻さないように、いまの保存へ再送待ちの差分だけを反映する
       const latest = await raidJackLoadState();
-      const left = new Set(next.pending.map((p) => p.hitId));
-      latest.pending = latest.pending.filter((p) => left.has(p.hitId));
+      latest.pending = raidJackPendingAfterFlush(state, next, latest);
       await raidJackSaveState(latest);
     }
     return before - next.pending.length;

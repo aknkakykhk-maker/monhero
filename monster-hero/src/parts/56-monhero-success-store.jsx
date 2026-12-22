@@ -135,6 +135,14 @@ const msxRunOverMerge = (raw, ov) => {
   if (msxIsObj(s.stats) && msxIsObj(ov.over)) { const st = { ...s.stats }; MSX_STATS.forEach((k) => { const o = Math.round(msxNum(ov.over[k], 0)); const v = msxNum(st[k], 0); if (o > 0 && v >= 999 && v < 999 + o) st[k] = 999 + o; }); s.stats = st; }
   return { ...raw, s };
 };
+// 続きから戻す画面。知らない名前は毎ターンの画面(main)へ。
+//   ★行動が済んだターン(acted)で main に戻すと、何を押しても断られて先へ進めない(2026-12-22 総点検6番: あつの弟子のイベント中に閉じた育成)。
+//     その形の保存は、弟子のイベントの段(dsev)へ戻す。選ぶ前なら選ぶ所から・選んだあとなら結果から・どちらでもなければ「次へ」でターンを閉じる。もう止まっている育成もこれで動く
+const MSX_RUN_PHASES = Object.freeze(['main', 'result', 'react', 'issa', 'battle', 'turn', 'over', 'event', 'story', 'awake', 'tevent', 'birth', 'begin', 'intro', 'dsev']); // begin・intro(育成の始まりの場面)も戻す(r1115-171 c: 再読み込みで導入と初回の処理が飛ばない)
+const msxResumePhase = (phase, s) => {
+  const p = MSX_RUN_PHASES.includes(phase) ? phase : 'main';
+  return p === 'main' && s.acted === true && !s.battle && !s.over ? 'dsev' : p;
+};
 const msxNormRun = (raw, SUC) => {
   if (!msxIsObj(raw) || raw.v !== 1 || !msxIsObj(raw.s)) return null;
   let s = raw.s;
@@ -154,7 +162,7 @@ const msxNormRun = (raw, SUC) => {
     from: msxIsObj(raw.from) && typeof raw.from.box === 'string' ? { box: raw.from.box.slice(0, 64) } : { base: msxStr(raw.from && raw.from.base, 24, s.species) },
     items: Array.isArray(raw.items) ? raw.items.filter((x) => typeof x === 'string').slice(0, 2) : [],
     used: msxNum(raw.used, 0), // 持ち物を使ったターン(1ターン1個まで)
-    phase: ['main', 'result', 'react', 'issa', 'battle', 'turn', 'over', 'event', 'story', 'awake', 'tevent', 'birth', 'begin', 'intro'].includes(raw.phase) ? raw.phase : 'main', // begin・intro(育成の始まりの場面)も戻す(r1115-171 c: 再読み込みで導入と初回の処理が飛ばない)
+    phase: msxResumePhase(raw.phase, s),
     out: msxIsObj(raw.out) ? raw.out : null, // 直前の結果(中断して戻ったときに結果の画面から続ける)
     log: Array.isArray(raw.log) ? raw.log.filter(msxIsObj).slice(-20) : [],
     startAt: msxNum(raw.startAt, 0),
@@ -457,7 +465,7 @@ const MsxMonFace = ({ species, colors, className, style, alt = '' }) => (
       : <img src={msxMonThumb(species)} alt={alt} className={className} style={style} draggable={false}/>)
 );
 const msxWho = (aid) => (typeof assistantById === 'function' ? assistantById(aid) : null);
-// 育成の服を固定しているとき(β3・56-monsuc-beta.jsx の msxWearDraw)は、その服で出す
+// モンサクの中はいつもの服・季節の出来事だけ季節の服(56-monsuc-beta.jsx の msxWearDraw)
 const msxWearPick = (aid, ex, draw) => (typeof msxWearDraw === 'function' ? msxWearDraw(aid, ex, draw) : draw(ex));
 const msxFace = (aid, ex = 'normal') => { const w = msxWho(aid); return w && typeof assistantFaceImage === 'function' ? msxWearPick(aid, ex, (e) => assistantFaceImage(w, e)) : ''; };
 // ---- ライバルの持ち主アイコン(2026-11-16 社長: ライバルはモンスターだけでなく持ち主のアイコンとセットで出す) ----
@@ -507,11 +515,6 @@ const msxRivalFaceOf = (rivals, opp) => {
   const cand = Array.isArray(rivals) ? rivals.find((r) => r && ((opp.rivalId && r.id === opp.rivalId) || (!opp.rivalId && r.name === opp.name))) : null;
   return cand || { kind: opp.rivalKind || null, id: opp.rivalId || null };
 };
-// サンタ服の立ち絵(季節の行事のクリスマス・r1207-046)。絵はクリスマスイベントの物をそのまま(立ち絵の置き場は assistantStandArt が決める)。
-//   サンタ服があるのはこの表の助手だけ(社長「あつとソラシドはサンタ服ないよ」: 2人の santa フォルダの絵は探偵の衣装)。表に無い助手・絵の無い表情は、いつもの絵で出す。
-//   表は data/breeder.js のクリスマスの衣装(名前「クリスマス」)と、tools/success/monsuc-xmas-season-check.js が突き合わせる
-const MSX_SANTA_ART_AIDS = Object.freeze(['mua', 'kiki', 'momosuke', 'erubin', 'kyuko', 'dra']);
-const msxSantaBody = (aid, ex = 'happy') => { if (!MSX_SANTA_ART_AIDS.includes(aid)) return msxBody(aid, ex); const w = msxWho(aid); const a = w && typeof assistantStandArt === 'function' ? assistantStandArt(w, ex, 'santa') : null; return a || msxBody(aid, ex); };
 const msxBody = (aid, ex = 'happy') => { const w = msxWho(aid); return w && typeof assistantFullImage === 'function' ? (msxWearPick(aid, ex, (e) => assistantFullImage(w, e)) || msxFace(aid, ex)) : msxFace(aid, ex); };
 const msxAidName = (aid) => { const w = msxWho(aid); return w ? w.name : aid; };
 // 育てた子の「シナリオ・助手」(2026-12-04 社長「育成後のマスモンとかのデータに、どのシナリオでどの助手でやったかも出して。ランキングからも見れるように」)。
@@ -639,7 +642,7 @@ const MSX_HOME_CSS = `
 @container (min-width:700px) and (min-height:560px){.mh-home-success{gap:2px;padding:7px 5px 8px;border-radius:18px;max-width:128px}.mh-home-success .pic{max-width:120px;border-radius:13px}.mh-home-success .txt{gap:2px;height:calc(8.5px*1.15 + 2px + 9px*1.1)}.mh-home-success .nm{font-size:8.5px}.mh-home-success .sb{font-size:9px}}
 @container (min-width:950px) and (min-height:560px){.mh-home-success .nm{font-size:10.5px}.mh-home-success .sb{font-size:10px}.mh-home-success .txt{height:calc(10.5px*1.15 + 2px + 10px*1.1)}}
 `;
-function MonheroSuccessHomeEntry({ callNameOf, bondLvOf, onOpenChange }) {
+function MonheroSuccessHomeEntry({ callNameOf, bondLvOf, onOpenChange, onHomeRefreshNavigate = null, face = null }) {
   const [open, setOpen] = useState(false);
   useEffect(() => { try { if (onOpenChange) onOpenChange(open); } catch (e) {} }, [open]);
   if (!msxReleased()) return null;
@@ -653,11 +656,13 @@ function MonheroSuccessHomeEntry({ callNameOf, bondLvOf, onOpenChange }) {
         {/* 2026-11-23 r1119-130 社長「モンビーのイベント開催中と同じ作りにすればいい」: 傾けた10pxの字がにじんでいたので、
             モンヒロビートの入口の「開催中」の札と同じ部品(HOME_EVENT_BADGE_STYLE・光り方の mh-home-event-badge)にそろえる。文と黄色はそのまま */}
         <em className="rb mh-home-event-badge" aria-hidden="true" style={typeof homeV2At === 'function' && !homeV2At() && typeof HOME_EVENT_BADGE_STYLE_V1 !== 'undefined' ? HOME_EVENT_BADGE_STYLE_V1 : HOME_EVENT_BADGE_STYLE}><i className="mh-home-event-badge-shine" aria-hidden="true"/>β版 開幕！</em>
-        <span className="pic"><img src="images/home/facility-success.webp" alt="" draggable={false}/></span>
-        <span className="txt"><span className="nm">モンヒロサクセス</span><span className="sb">育成</span></span>
+        {/* face … HOME の看板の絵と題字(69-screen-home.jsx の HomeRefreshPosterFace)。無ければ前からの札 */}
+        {face||<><span className="pic"><img src="images/home/facility-success.webp" alt="" draggable={false}/></span>
+        <span className="txt"><span className="nm">モンヒロサクセス</span><span className="sb">育成</span></span></>}
       </button>
       <MonheroSuccessFarmMeal entryOpen={open}/>
-      {open && <MonheroSuccessScreen onClose={() => setOpen(false)} callNameOf={callNameOf} bondLvOf={bondLvOf}/>}
+      {open && <MonheroSuccessScreen onClose={() => setOpen(false)} onFarm={() => setOpen(false)} callNameOf={callNameOf} bondLvOf={bondLvOf}
+        onHomeRefreshNavigate={typeof onHomeRefreshNavigate === 'function' ? (place) => { setOpen(false); onHomeRefreshNavigate(place); } : null}/>}
     </>
   );
 }
