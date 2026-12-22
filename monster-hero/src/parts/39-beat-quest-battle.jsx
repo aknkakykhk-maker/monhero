@@ -793,6 +793,8 @@ const beatQuestPredictAlly = (b, i, tech) => {
   const a = Math.min(lo.v, hi.v), z = Math.max(lo.v, hi.v);
   return { lo: a, hi: z, heal: lo.k === 'heal', sup: lo.sup || '', kill: lo.k === 'ally' && b.foe.hp > 0 && a >= b.foe.hp, maybe: lo.k === 'ally' && b.foe.hp > 0 && z >= b.foe.hp };
 };
+// 敵の名前は「の」のあとで折れる(1行に入る名前は折れない)
+const beatQuestFoeNameWrap = (name) => { const a = String(name || '').split('の'); return a.map((x, i) => (i < a.length - 1 ? <React.Fragment key={i}>{x}の<wbr /></React.Fragment> : x)); };
 // 敵の次の行動と、防がなかったときのダメージ(全員に … 1体ぶん)。敵がこのラウンドに動き終えていたら次のラウンドの技
 const beatQuestPredictFoe = (b) => {
   if (!b || b.over || !(b.foe.hp > 0) || typeof beatQuestFoeTechNow !== 'function') return null;
@@ -1372,7 +1374,10 @@ const BEAT_QUEST_CAMP_CSS = `
 /* 物語の専用技だけ。横幅が足りない時は敵の名前を先に縮めて、構えている技は最後まで読めるようにする。 */
 .bqv-original-foe-head{container-type:inline-size}
 .bqv-original-foe-head h3{display:flex;align-items:baseline}
-.bqv-original-foe-head .bqv-original-actor{flex:0 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bqv-original-foe-head .bqv-original-actor{flex:0 1 auto;min-width:0}
+/* 長い敵の名前は切らずに2行へ(2026-12-22 社長「うまくはいるようにできない？」)。字は12pxより小さくしない */
+.bqv-camp .bqv-foe .info .nm b{white-space:normal;overflow:visible;text-overflow:clip;word-break:keep-all;overflow-wrap:anywhere;text-wrap:balance;line-height:1.12}
+.bqv-camp .bqv-original-foe-head h3{flex-wrap:wrap;overflow:visible;row-gap:0;line-height:1.2}
 .bqv-original-foe-head .bqv-original-move{flex:0 0 auto;white-space:nowrap;font-size:min(1em,8.9cqw)}
 
 .bqv-camp .bqv-noted-head>div>small{display:block}
@@ -1422,7 +1427,7 @@ const BeatQuestFoeCard = ({ b, pred, fp, hit, live, active }) => {
         {live ? null : <BeatQuestAllyAct key={`act${b.log.length}`} log={hit ? b.log[b.log.length - 1] : null} sp={hit ? b.members[b.log[b.log.length - 1].i].sp : ''} />}
       </div>
       <div className="info">
-        <p className="nm"><BeatQuestEl el={el} /><b style={{ '--bq-nm-n': String(b.foe.name || '').length }}>{b.foe.name}</b>{kind.label && kind.label !== b.foe.name ? <small>{kind.label}</small> : null}</p>
+        <p className="nm"><BeatQuestEl el={el} /><b style={{ '--bq-nm-n': String(b.foe.name || '').length }}>{beatQuestFoeNameWrap(b.foe.name)}</b>{kind.label && kind.label !== b.foe.name ? <small>{kind.label}</small> : null}</p>
         <div className="bqv-bar" data-beat-quest-foe-hp>
           <i className="cur" style={{ width: pct(hp) }} />
           {show ? <><i className="pred lo" style={{ left: pct(Math.max(0, hp - pred.lo)), width: pct(Math.min(hp, pred.lo)) }} /><i className="pred" style={{ left: pct(Math.max(0, hp - pred.hi)), width: pct(Math.max(0, Math.min(hp, pred.hi) - Math.min(hp, pred.lo))) }} /></> : null}
@@ -2562,7 +2567,7 @@ const BeatQuestBattle = ({ st, onBack, onPlay }) => {
         </>) : foeTech ? (<>
           <div className="head bqv-noted-head">{foeTech.chartId && foeTech.id.startsWith('bq-story-') ? (
             <div className="bqv-original-foe-head"><h3 title={b.foe.name + 'の「' + foeTech.name + '」'}><span className="bqv-original-actor">{b.foe.name}の</span><span className="bqv-original-move">「{foeTech.name}」</span></h3></div>
-          ) : <div><h3>{b.foe.name}の「{foeTech.name}」</h3></div>}{logKnob}</div>
+          ) : <div className="bqv-original-foe-head"><h3><span className="bqv-original-actor">{b.foe.name}の</span><span className="bqv-original-move">「{foeTech.name}」</span></h3></div>}{logKnob}</div>
           <p className="warn">{fp ? `${fp.target === 'all' ? '全員' : nameOf(b.members[fp.aim])}に −${fp.lo < fp.v ? `${fp.lo}〜${fp.v}` : fp.v}${fp.target === 'all' ? 'ずつ' : ''}` : ''}・{gPick === 'guard' ? `叩いた成績で防ぐ${b.foe.drained ? '(弱って短い)' : ''}` : '防御しない'}</p>
           <div data-beat-quest-guard-acts className="bqv-techs">
             <button type="button" data-beat-quest-guard-pick className="bqv-tech" aria-pressed={gPick === 'guard'} onClick={() => setGPick('guard')}>

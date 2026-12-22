@@ -24,4 +24,11 @@
 - 染めと小物: `specs.js`・`specs-rest.js`・部品は `props.js` → `node foes/bake.js [話…]`。大ムカデと歯車: `solid/`(面ごとに光を当てる小さな立体描画)→ `node solid/make.js`
 - 技名: 79体・1,341個。`names-all.js` の言葉と本物の技名から `node foes/gen-names.js` が `techs.json` を作る(9字まで・敵をまたいで重ならない・本物そのままの名前は重なってよい)。型・強さ・譜面・id は同じ。前の名前は `before.json`
 - 技の動きの担当へ渡す一覧: `techs-motion.tsv`
-- まだしていないこと: ゲームへの組み込み(`claude/beat-quest-polish-20261222` が main へ入ったあとに重ねる)・台本8行・名前6体
+- 組み込み(12/22): 絵は `images/monsters/bq-story/`(顔は `face/`)・一覧は `data/images/images-enemy.js` の BEAT_QUEST_STORY_ART / FACE・`look: 'BqStory<話>'`。種族・曲・譜面・強さ・id は同じ。第40話だけ技を look で引いているので BEAT_QUEST_LOOK_TECH_OF で前の表につなぐ
+- 本物の画面で測る: `node foes/shoot.js --out <dir> [--eps 1,12] [--old-save]`(絵のはみ出し・技名と名前の切れ・古い保存の続き)
+- 長い敵の名前は2行にして切らない([前と後](boss-names/long-name-before-after.jpg)・39-beat-quest-battle.jsx)
+
+## 章のボスの名前(`boss-names/`・社長の返事待ち)
+
+- [カタカナの案](boss-names/names.jpg)。元は `names.js`。台本の前→後は名前が決まってから `node boss-names/sheet.js --script`(いまは前の日本語の案の言い換え)
+- 残り: 名前と台本・`claude/beat-quest-polish-20261222` が main へ入ったあとに重ねて測り直す・章ごとの写真
