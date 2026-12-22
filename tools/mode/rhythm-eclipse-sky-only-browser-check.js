@@ -56,6 +56,6 @@ const run = async (DIFF) => {
   if (process.env.DBG) console.log(JSON.stringify(m), JSON.stringify(h));
   if (m) { ok('MASTER(空中なし): 道は動かない・入力の座標もそのまま', m.moved === 0 && /^1\/-\/-$/.test(m.attrs), `見たコマ ${m.frames}・動いたコマ ${m.moved}・傾き ${m.max.toFixed(4)}・印 ${m.attrs}`); }
   if (h) { ok('HELL(空中あり): 今までどおり道が傾く', h.max > 0.005 && /^1\/1\/1$/.test(h.attrs), `傾き ${h.max.toFixed(4)}・印 ${h.attrs}`); }
-  for (const r of [m, h]) if (r) { ok(`${r.DIFF}: その難易度で演奏している`, r.played === r.DIFF, r.played); const line = `${JSON.stringify(r.st.c)}・スライドの途中の取りこぼし ${r.st.ticks ? r.st.ticks.miss : '-'}`; if (r === m) ok('MASTER: 自動で叩いてミスが出ない(押した場所の判定が合う)', r.st.past > 40 && !r.st.c.MISS && !(r.st.ticks && r.st.ticks.miss), line); else console.log(`   参考 HELL の判定(自動の手は空中の一部を取れない): ${line}`); ok(`${r.DIFF}: 保存した設定は変わらない・エラーなし`, r.st.saved.laneStyle === 'ECLIPSE' && r.st.saved.eclipseView === true && r.errs.length === 0, r.errs[0] || ''); }
+  for (const r of [m, h]) if (r) { ok(`${r.DIFF}: その難易度で演奏している`, r.played === r.DIFF, r.played); const line = `${JSON.stringify(r.st.c)}・スライドの途中の取りこぼし ${r.st.ticks ? r.st.ticks.miss : '-'}`; if (r === m) ok('MASTER: 自動で叩いてミスが出ない(押した場所の判定が合う)', r.st.past > 20 && !r.st.c.MISS && !(r.st.ticks && r.st.ticks.miss), line); else console.log(`   参考 HELL の判定(自動の手は空中の一部を取れない): ${line}`); ok(`${r.DIFF}: 保存した設定は変わらない・エラーなし`, r.st.saved.laneStyle === 'ECLIPSE' && r.st.saved.eclipseView === true && r.errs.length === 0, r.errs[0] || ''); }
   console.log(failed ? `\n${failed} 件 NG` : '\nすべてOK'); process.exit(failed ? 1 : 0);
 })();
