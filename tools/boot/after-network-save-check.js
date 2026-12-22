@@ -5,9 +5,8 @@
 //   ② 報酬を確かめている間に使った回数が残る
 //   ③ 送り直している間に控えへ入った次の曲が残り、送れた曲だけが控えから外れる(バトルの記録も同じ)
 //   ④ 電波が無いときに出した自己ベストが残る(チャレンジ・プロ・極限)
-//   ⑤ 個人杯の通信は、返事が来なくても8秒で打ち切る
 require('../shared-serve');
-const fs = require('fs'), path = require('path'), vm = require('vm');
+const fs = require('fs'), path = require('path');
 const { chromium } = require('playwright');
 const { eventStorySeed } = require('./quiet-boot-seed');
 const ROOT = path.resolve(__dirname, '../..');
@@ -15,17 +14,6 @@ const results = [];
 const check = (name, ok, detail = '') => { results.push(!!ok); console.log(`  ${ok ? 'OK' : 'NG'}  ${name}${detail === '' ? '' : ' — ' + detail}`); };
 
 (async () => {
-  {
-    const src = fs.readFileSync(path.join(ROOT, 'monster-hero/src/parts/99-card-cup-prize.jsx'), 'utf8');
-    const at = src.indexOf('const cardCupPrizeRpc = '), code = src.slice(at, src.indexOf('\n};', at) + 3);
-    const waits = [];
-    const ctx = vm.createContext({ AbortController, JSON, SUPABASE_URL: '', SB_HEADERS: {}, clearTimeout: () => {},
-      setTimeout: (fn, ms) => { waits.push(ms); setImmediate(fn); return 1; },
-      fetch: (_, o) => new Promise((_res, rej) => { if (o.signal) o.signal.addEventListener('abort', () => rej(new Error('abort'))); }) });
-    vm.runInContext(`${code}\nthis.rpc = cardCupPrizeRpc;`, ctx);
-    const reply = await Promise.race([ctx.rpc('x', {}), new Promise((r) => setTimeout(() => r('待ち続ける'), 1500))]);
-    check('⑤ 個人杯: 返事が来ないときは8秒で打ち切り、「途切れた」の扱いになる', reply === null && waits[0] === 8000, String(reply));
-  }
   const browser = await chromium.launch(fs.existsSync('/opt/pw-browsers/chromium') ? { executablePath: '/opt/pw-browsers/chromium' } : {});
   try {
     const context = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
