@@ -2630,16 +2630,24 @@ const RhythmTapTest=({song,difficulty,settings:settingsIn,bestRecord,monsterEntr
         setClockPlace(prev=>prev&&prev.top===sideTop&&prev.left===sideLeft&&prev.width===sideWidth?prev:{top:sideTop,left:sideLeft,width:sideWidth});
         return;
       }
-      const top=Math.round(hr.bottom-ar.top+8),bottom=top+44;
-      const laneLeft=laneLeftAt(bottom);
-      const width=Math.max(60,Math.floor(laneLeft-12-6));
-      setClockPlace(prev=>prev&&prev.top===top&&prev.left===12&&prev.width===width?prev:{top,left:12,width});
+      // 鑑賞では時間の1行だけ(ゲージ・自己ベスト比は出ない)なので、その高さで道のふちを測る
+      const top=Math.round(hr.bottom-ar.top+8),bottom=top+(listenMode?18:44);
+      const right=Math.floor(laneLeftAt(bottom)-6);
+      /* 鑑賞の横画面では、左上のマスモンの右から始める(2026-12-22)。幅が足りなければ進みのバーが縮む。
+         演奏中は自己ベスト比の行が狭くなって末尾が切れるので、よけない(前と同じ)。
+         マスモンは跳ねるので、動く前の場所(offset)で見る */
+      const mon=isLandscape&&listenMode?sideMonsterRefs.current[0]:null;
+      const left=mon&&mon.offsetWidth>0&&mon.offsetTop<bottom&&mon.offsetLeft+mon.offsetWidth/2<ar.width/2?Math.max(12,Math.min(right-60,mon.offsetLeft+mon.offsetWidth+2)):12;
+      const width=Math.max(60,right-left);
+      setClockPlace(prev=>prev&&prev.top===top&&prev.left===left&&prev.width===width?prev:{top,left,width});
     };
     measure();frame=requestAnimationFrame(measure);const later=setTimeout(measure,400);
     window.addEventListener('resize',measure);
     return()=>{cancelAnimationFrame(frame);clearTimeout(later);window.removeEventListener('resize',measure);};
   // roadFactor(道の幅の倍率)も入れる。向きが変わると台形の幅が変わるので、変わったあとにも測り直す(2026-10-07・向きを切り替えた直後に箱の幅が6〜11px古かった)
-  },[clockOnLeft,song.songId,view.status,roadFactor]);
+  // listenLook も入れる。鑑賞の「操作 隠す」で左上が大きな曲名からスコアへ替わるので、測り直す(2026-12-22・横向きで残り時間が左上のマスモンに重なっていた)。
+  // isLandscape も入れる。道の幅が「ふつう」だと roadFactor が変わらず、「🔄 横」で回しても測り直さなかった
+  },[clockOnLeft,song.songId,view.status,roadFactor,listenLook,listenMode,isLandscape]);
   /* 横持ちのライフゲージの長さの上限(2026-09-25)。ライフ表示を200%にすると、左はしのハートがレーンのふちに7pxほどかかっていた。
      横持ちの器は「🔄 横」で回したときも端末の幅(vw)と合わないので、CSSの vw では決められない。器の幅を測って上限を渡す。
      上限 = 器の幅×0.38 − 150px(ライフの行の右はしはポーズの手前、左はしはレーンの右ふち+8px。そこからハートと数字の幅を引いたもの) */
