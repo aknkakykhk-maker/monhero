@@ -37,8 +37,11 @@ const rhythmCreateSceneLight=pen=>{
   const rnd=(s,i)=>{let t=(s+Math.imul(i+1,0x6D2B79F5))|0;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return ((t^(t>>>14))>>>0)/4294967296;};
   // 粒ごとに変わらない乱数は、先に計算しておく。道の縁の色(左 = 水色・右 = 桃)と、サビの金・月の白
   const RV=[3,7,11,13].map(k=>Float32Array.from({length:28},(_,i)=>rnd(k,i))),L=rhythmLightInk('#6fe3ff','#1b7bff'),R=rhythmLightInk('#ff9be0','#c33bd8'),GOLD=rhythmLightInk('#ffe08a','#ff9a2e'),MOON=rhythmLightInk('#d7e6ff','#6f8dff'),WAVE=rhythmLightInk('#ffc23d','#ff8a12');
-  let W=0,H=0,line=0,k=1,E=null;
-  const edge=(o,y)=>E[o]+(E[o+2]-E[o])*(y-E[o+1])/((E[o+3]-E[o+1])||1),xl=y=>edge(0,y),xr=y=>edge(4,y);
+  let W=0,H=0,line=0,k=1,l0=0,l1=0,r0=0,r1=0;
+  // 道の左右の縁の x(y の1次式)。係数は1コマに1回だけ計算する
+  const xl=y=>l0+l1*y,xr=y=>r0+r1*y;
+  // のぼる粒。粒ごとに変わらない数字は先に計算しておき(MOTE = 1周の速さ・はじめの位置・大きさ)、横位置は1周するごとに1回だけ決める(cell … 何周めか / seat … その時の横位置 0〜1)
+  const MOTES=24,MOTE=Float32Array.from({length:MOTES*3},(_,n)=>{const i=Math.floor(n/3);return n%3===0?1/(2100+900*RV[0][i]):n%3===1?RV[1][i]:2.8+4*RV[2][i];}),cell=new Float64Array(MOTES).fill(NaN),seat=new Float32Array(MOTES);
   // 縁に沿った短い光。p0〜p1 は奥 0 → 手前 1(遠近に合わせて、手前ほど速い)
   const depth=p=>H*(.1+.9*p*p);
   const along=(index,side,p0,p1,h0,h1,g0,g1)=>{const y0=depth(p0),y1=depth(p1),x=side<0?xl:xr;pen.ink(side<0?L:R);pen.beam(index,x(y0),y0,h0*(.25+.75*p0*p0)*k,x(y1),y1,h1*(.25+.75*p1*p1)*k,g0,g1);};
@@ -49,25 +52,27 @@ const rhythmCreateSceneLight=pen=>{
   // 拍に合わせた明るさ(拍の頭で1・すぐ下がる)。速い曲では2拍に1回
   const pulse=s=>{const n=((s.beat%s.bar)+s.bar)%s.bar,p=s.beatMs<400?(n%2+s.at)/2:s.at;return Math.exp(-p*(s.beatMs<400?5:3.4));};
   return {
-    // size.edges … 道の左の縁の奥 x・y、手前 x・y、右の縁の奥 x・y、手前 x・y。still … 動く粒を出さない(動きを減らす設定・演出「少なめ」)
+    // size.edges … 道の左の縁の奥 x・y、手前 x・y、右の縁の奥 x・y、手前 x・y。still … 動く粒を出さない(端末の「動きを減らす」設定)
     draw(s,t,size,still){
-      W=size.W;H=size.H;line=size.line;k=size.k;E=size.edges;const g=s.level;
+      const E=size.edges;W=size.W;H=size.H;line=size.line;k=size.k;l1=(E[2]-E[0])/((E[3]-E[1])||1);l0=E[0]-l1*E[1];r1=(E[6]-E[4])/((E[7]-E[5])||1);r0=E[4]-r1*E[5];const g=s.level;
       if(s.phase==='pre'){// 直前: 光の粒が、道の外から判定線の両はしへ集まる
         if(still)return;
         for(let i=0;i<20;i++){const side=i%2?1:-1,c=t/(620+260*RV[0][i])+RV[1][i],v=c-Math.floor(c),q=rnd(Math.floor(c)*17+i,i),x1=side<0?xl(line):xr(line),y0=line-(60+430*q)*k,x0=outside(side,q,y0)+side*20*k,e=v*v,z=(6.5-2.6*v)*k;pen.ink(i%3?MOON:GOLD);pen.dot(1,x0+(x1-x0)*e,y0+(line-y0)*e,z,z,s.pre*Math.sin(Math.PI*Math.min(1,v*1.05)));}
-        for(const side of [-1,1]){const x=side<0?xl(line):xr(line),r=(10+24*s.pre)*k;pen.ink(MOON);pen.dot(0,x,line,r,r*.8,s.pre*s.pre*.9);}
+        for(let side=-1;side<2;side+=2){const x=side<0?xl(line):xr(line),r=(10+24*s.pre)*k;pen.ink(MOON);pen.dot(0,x,line,r,r*.8,s.pre*s.pre*.9);}
         return;}
       if(!(g>.01))return;
-      if(still){for(const side of [-1,1])along(0,side,.1,1,3,8,.12*g,.7*g);return;}
+      if(still){for(let side=-1;side<2;side+=2)along(0,side,.1,1,3,8,.12*g,.7*g);return;}
       const b=pulse(s),run=s.since<420?out(clamp(s.since/420)):1;// 入る時は、縁の光が奥から手前へ走る
-      for(const side of [-1,1]){
+      for(let side=-1;side<2;side+=2){
         const w1=22+16*b,h1=8+5.5*b,ga=(.6+.4*b)*g,la=(.72+.28*b)*g;glowOut(side,.3,Math.max(.31,run),4,w1,.22*g,ga);along(0,side,.14,Math.max(.15,run),3.2,h1,.16*g,la);
         if(run<.97){glowOut(side,run,Math.min(1,run+.1),w1,w1*.7,ga,0);along(0,side,run,Math.min(1,run+.1),h1,h1*.5,la,0);}// 走る光の先は、薄く消す
         for(let i=0;i<2;i++){const p=((s.beat%2+s.at)/2+i/2)%1;along(0,side,Math.max(0,p-.15),p,3,13,0,Math.sin(Math.PI*Math.min(1,p*1.08))*g);}
       }
       // 道の外を、光の粒がのぼり続ける。3つに1つは金で、またたく
-      for(let i=0;i<18;i++){const side=i%2?1:-1,c=t/(2100+900*RV[0][i])+RV[1][i],v=c-Math.floor(c),q=rnd(Math.floor(c)*31+i,i),y=line*(1.02-.86*v),z=(2.8+4*RV[2][i])*k*(.8+.45*b),x=outside(side,q,y)+Math.sin(t/700+i)*6*k,a=Math.sin(Math.PI*v)*g;
-        pen.ink(i%3===0?GOLD:side<0?L:R);if(i%3===0)pen.star(x,y,z*2.2,z*2.6,a*(.65+.35*Math.sin(t/130+i*2)));else pen.dot(1,x,y,z,z*1.25,a*.95);}
+      const zk=k*(.8+.45*b),sway=t/700,blink=t/130;
+      for(let i=0;i<MOTES;i++){const o=i*3,c=t*MOTE[o]+MOTE[o+1],n=Math.floor(c),v=c-n;if(cell[i]!==n){cell[i]=n;seat[i]=rnd(n*31+i,i);}
+        const left=i%2===0,y=line*(1.02-.86*v),d=(10+seat[i]*92)*k,x=(left?Math.max(6*k,xl(y)-d):Math.min(W-6*k,xr(y)+d))+Math.sin(sway+i)*6*k,z=MOTE[o+2]*zk,a=Math.sin(Math.PI*v)*g;
+        if(i%3===0){pen.ink(GOLD);pen.star(x,y,z*2.2,z*2.6,a*(.65+.35*Math.sin(blink+i*2)));}else{pen.ink(left?L:R);pen.dot(1,x,y,z,z*1.25,a*.95);}}
       // 入る時の1回だけ: 金の波が、奥から手前へ道を横切る(ノーツより下・うすく)。線に着いたら、線に沿ってほどける
       if(s.since>=0&&s.since<760){const e=s.since/400;pen.ink(WAVE);
         if(e<1){const at=u=>H*(.1+(line/H-.1)*Math.pow(clamp(u),1.9)),y=at(e),th=(4+11*e)*k,y2=at(e-.22),q=e<.12?e/.12:1,m=(xl(y)+xr(y))/2,w=(xr(y)-xl(y))/2;pen.begin(3);pen.row(xl(y2),y2,xr(y2),y2,0);pen.row(xl(y),y,xr(y),y,.26*q);

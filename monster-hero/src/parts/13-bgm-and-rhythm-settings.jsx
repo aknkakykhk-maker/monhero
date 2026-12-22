@@ -1148,6 +1148,8 @@ const rhythmFxRenderOptions = (settings,live=settings) => {
   return {motionFlick:rhythmFxOn(settings,'flickMotion',motionAuto),motionSlide:rhythmFxOn(settings,'slideWave',motionAuto),
     glowLevel:glow==='AUTO'?undefined:glow,hitLevel:tapOnly?'NORMAL':rhythmFxLevel(settings,'burst'),hitLight:tapOnly?false:rhythmFxLight(settings,'burst'),
     hitScale:burst==='L'?1.35:burst==='S'?.7:1,
+    // 新しい光(30-rhythm-hit-light.jsx)では、同じ形のまま控えめにする。大きさを自分で選んだとき(おまかせでない)は、選んだとおりに出す
+    hitSoft:tapOnly,
     // ホールド・スライドを押せている間、帯を指の所からなぞるように光らせる(設定 holdTrace・既定 ON・演出量や軽量モードに関係なく)
     holdTrace:!!settings&&settings.holdTrace!==false};
 };

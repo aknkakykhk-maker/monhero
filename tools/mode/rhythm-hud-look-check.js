@@ -3,7 +3,7 @@
 //   node tools/mode/rhythm-hud-look-check.js
 // ① 端末の印(mh_rhythm_hud_look_v1)が 無い・壊れている ときは、公開の印のとおり。'0' は前の表示・'1' で始まる値は刃。書く値は '0' '1' だけ
 // ② 鑑賞・練習・タイミング合わせ・ビートクエストでは使わない
-// ③ 本物の画面(縦・320幅・横・高さ320の横)で、表示どうしが重ならない・道に入らない・画面の外へ出ない(rhythm-hud-look-shots.js)。名前の長い曲と、コンボ「左」の横も見る
+// ③ 本物の画面(縦・320幅・横・高さ320の横)で、表示どうしが重ならない・道に入らない・画面の外へ出ない(rhythm-hud-look-shots.js)。名前の長い曲・コンボ「左」の横・幅の広い字体(DejaVu Sans)も見る
 'use strict';
 const fs = require('fs'), path = require('path'), vm = require('vm'), { spawnSync } = require('child_process');
 const ROOT = path.resolve(__dirname, '../..'), read = (f) => fs.readFileSync(path.join(ROOT, 'monster-hero/src/parts', f), 'utf8');
@@ -26,4 +26,6 @@ const shots = (name, args) => { const r = spawnSync(process.execPath, [path.join
 shots('縦・320幅・横・高さ320の横で、表示が重ならず、道に入らない', ['--views', '縦,320,横,小横']);
 shots('名前の長い曲でも重ならない', ['--views', '縦,320,横', '--song', 'crazy_party_night_full', '--diff', 'EXPERT']);
 shots('コンボを「左」にした横でも重ならない', ['--views', '横,小横', '--set', '{"comboPosition":"LEFT"}']);
+// CI の箱はこの字体が既定。手元でも同じ物が見えるように、名前で指定する(入っていない箱では、既定の字体で見るだけ)
+shots('幅の広い字体の端末でも、道に入らない', ['--views', '縦,320,横', '--font', 'DejaVu Sans']);
 console.log(failed ? `\n${failed}件のNGがあります` : '\nすべてOK'); process.exit(failed ? 1 : 0);

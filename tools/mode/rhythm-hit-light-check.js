@@ -10,8 +10,9 @@
 //   4. いちばん混んだ所でも、筆の入れ物からあふれないか
 //   5. サビ: 表の区間でだけ光るか / 曲の終わり: どの段も描けて、あふれないか
 //   6. 見比べの保存が無い・壊れているときは、公開の印のとおりか。公開の印は社長の合図まで切か
-//   7. 筆が、自分の入り口(位置・色・濃さ)を開けて描き、前の描き手へ戻すか(並びを覚える入れ物を使える端末・使えない端末の両方)
-//   8. ノーツを隠さないための決まり: サビの光が道の中(縁から内側)を塗らないか
+//   7. 筆が、自分の入り口(位置・色・濃さ)を開けて描き、前の描き手へ戻すか。入り口の番号が、ほかの描き手と重ならないか
+//   8. 演出量「最小」で控えめになるか(形と、フリックの炎は残る)。「標準」以上では減らないか
+//   9. ノーツを隠さないための決まり: サビの光が道の中(縁から内側)を塗らないか
 'use strict';
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const P = path.join(__dirname, '../../monster-hero/src/parts'), COMMON = fs.readFileSync(path.join(__dirname, 'song-files/common.txt'), 'utf8');
@@ -27,14 +28,13 @@ vm.runInContext('"use strict";\n' + flagLine('RHYTHM_LIGHT_RELEASE') + '\n' + fl
 const X = ctx.X; let bad = 0; const ng = m => { bad++; console.log('✗ ' + m); }, ok = m => console.log('✓ ' + m);
 
 // 渡った点を読む筆。light … 点の濃さの合計(光の量のめやす)/ most … 1コマの点の最大 / shape … 使った形の名前
-// vao … 入り口の並びを覚える入れ物(VAO)を使える端末のつもりで作る。open … いまの入れ物で開いている入り口 / opened … 入り口を開けた回数 / back … 筆が前の描き手へ戻す時の呼び方
-const penFor = (where, vao = false) => {
-  const main = { name: '前の描き手', open: new Set(), index: false }, r = { most: 0, light: 0, shape: {}, where, told: false, points: null, box: main, opened: 0, draws: 0, back: null, calls: [] };
-  const ext = { createVertexArrayOES: () => ({ name: '筆', open: new Set(), index: false }), bindVertexArrayOES: v => { r.box = v || main; }, deleteVertexArrayOES() {} };
-  const gl = new Proxy({}, { get: (o, k) => (k === 'getShaderParameter' || k === 'getProgramParameter' ? () => true : k === 'getExtension' ? n => (vao && n === 'OES_vertex_array_object' ? ext : null) : k === 'useProgram' ? () => { main.open.clear(); main.index = false; } : k === 'enableVertexAttribArray' ? i => { r.box.open.add(i); r.opened++; } : k === 'bindBuffer' ? target => { if (target === 'ELEMENT') r.box.index = true; } : k === 'ELEMENT_ARRAY_BUFFER' ? 'ELEMENT' : k === 'drawElements' ? () => { r.draws++; if (r.box.open.size < 3 || !r.box.index || (vao && r.box === main)) r.shut = true; } : k === 'bufferData' ? (target, v) => { if (!v || !v.constructor || v.constructor.name !== 'Uint8Array') return; const f = new Float32Array(v.buffer, v.byteOffset, v.byteLength / 4), n = v.byteLength / 16; r.most = Math.max(r.most, n); r.points = { f, v, n };
+// open … 開いている入り口 / opened … 入り口を開けた回数 / touched … 触った入り口の番号 / back … 筆が前の描き手へ戻す時の呼び方
+const penFor = where => {
+  const r = { most: 0, light: 0, shape: {}, where, told: false, points: null, open: new Set(), opened: 0, touched: new Set(), index: false, draws: 0, back: null, calls: [] };
+  const gl = new Proxy({}, { get: (o, k) => (k === 'getShaderParameter' || k === 'getProgramParameter' ? () => true : k === 'enableVertexAttribArray' ? i => { r.open.add(i); r.touched.add(i); r.opened++; } : k === 'disableVertexAttribArray' ? i => { r.open.delete(i); r.touched.add(i); } : k === 'vertexAttribPointer' || k === 'bindAttribLocation' ? (...a) => { r.touched.add(k === 'bindAttribLocation' ? a[1] : a[0]); } : k === 'bindBuffer' ? target => { if (target === 'ELEMENT') r.index = true; } : k === 'ELEMENT_ARRAY_BUFFER' ? 'ELEMENT' : k === 'drawElements' ? () => { r.draws++; if (r.open.size !== 3 || !r.index) r.shut = true; } : k === 'bufferData' ? (target, v) => { if (!v || !v.constructor || v.constructor.name !== 'Uint8Array') return; const f = new Float32Array(v.buffer, v.byteOffset, v.byteLength / 4), n = v.byteLength / 16; r.most = Math.max(r.most, n); r.points = { f, v, n };
     for (let i = 0; i < n; i++) { const x = f[i * 4], y = f[i * 4 + 1], g = f[i * 4 + 3]; r.light += v[i * 16 + 11] / 255 * g; if ((!Number.isFinite(x) || !Number.isFinite(y) || !(g >= 0 && g <= 1.01) || Math.abs(x) > 9000 || Math.abs(y) > 9000) && !r.told) { r.told = true; ng(`${r.where}: 点の場所か濃さがおかしい(${x}, ${y}, ${g})`); } } }
     : /^[A-Z][A-Z_0-9]+$/.test(String(k)) ? 1 : () => ({})) });
-  const pen = X.rhythmCreateLightPen(gl, { lost: () => false, flush() {}, stencil() {}, view: () => [780, 1688], claim: f => { r.back = f; }, restore: () => r.calls.push('restore'), ...(vao ? { resume: () => r.calls.push('resume') } : {}) }); pen.scale = 2;
+  const pen = X.rhythmCreateLightPen(gl, { lost: () => false, flush() {}, stencil() {}, view: () => [780, 1688], claim: f => { r.back = f; }, resume: () => r.calls.push('resume') }); pen.scale = 2;
   for (const k of ['beam', 'lens', 'ring', 'dot', 'needle', 'star', 'begin']) { const f = pen[k]; pen[k] = (...a) => { r.shape[k + (typeof a[0] === 'number' && k !== 'needle' && k !== 'star' ? a[0] : '')] = 1; return f(...a); }; }
   r.pen = pen; r.end = () => { const s = pen.stats(); if (s.dropped) ng(`${r.where}: 入れ物からあふれて描かなかった形が ${s.dropped} 個(最大 ${r.most} 点)`); return r; };
   return r;
@@ -54,13 +54,22 @@ for (const [view, W, H] of VIEWS) for (const [kind, o] of Object.entries(KINDS))
 }
 { const names = ['タップ', '長押しの終わり', 'フリック上', '空中', 'モンスター'], show = names.filter(k => k !== '長押しの終わり'), same = show.filter((k, i) => show.findIndex(q => shape[q] === shape[k]) !== i); same.length ? ng(`形の組が同じ種類がある: ${same.join('・')}`) : ok('種類ごとに、使う形の組が違う(長押しの終わりは、タップより高い柱と種類の色)');
   for (const k of ['タップ', '長押しの終わり', '空中']) { const v = JUDGE.slice(0, 5).map(([j, p]) => amount[k + j + p]); if (!(v[0] > v[1] && v[1] > v[2] && v[2] > v[3] && v[3] > v[4])) ng(`${k}: 判定が良いほど光が多い順になっていない(${v.map(x => x.toFixed(0)).join(' > ')})`); } if (!bad) ok('判定が良いほど、光が多い'); }
-{ // 筆は、自分の入り口(位置・色・濃さ)と三角形の番号を開けてから描く(閉じたままだと、光が丸ごと消える。2026-12-23 に早見で起きた)。描き終わったら、前の描き手へ戻す
-  const hitOnce = L => { L.push({ center: .4, width: .16, judgment: 'MARVELOUS', precise: true }, 0, false, 'far'); L.draw(50); };
-  for (const vao of [false, true]) { const r = penFor('入り口', vao), L = X.rhythmCreateHitLight(r.pen), made = r.opened, name = vao ? '並びを覚える入れ物を使う端末' : '使えない端末'; sized(L, 390, 844);
-    if (vao && r.box.name !== '前の描き手') ng(`${name}: 筆を作ったあと、入れ物が筆のまま(前の描き手の並びを壊す)`);
-    for (let i = 0; i < 2; i++) { hitOnce(L); r.pen.flush(); if (r.back) { r.back(); r.back = null; } else ng(`${name}: 前の描き手へ戻す手順を渡していない`); }
-    const want = vao ? 'resume,resume' : 'restore,restore';
-    if (r.shut || r.draws < 2) ng(`${name}: 筆が、自分の入り口を開けずに描いている`); else if (r.box.name !== '前の描き手' || r.calls.join() !== want) ng(`${name}: 描いたあと、前の描き手へ戻っていない(${r.calls.join() || '何も呼ばない'})`); else if (vao && r.opened !== made) ng(`${name}: 描くたびに入り口を開け直している`); else ok(`${name}: 筆は自分の入り口を開けて描き、前の描き手へ戻す`); } }
+{ // 控えめな形(演出量「最小」): どの種類も、ふつうの形より光がはっきり少ない。形は残す(フリックの炎も出る。2026-11-02 社長「最小でもフリックの炎を出して」)
+  const sum = (o, full) => { const r = penFor('控えめな形'), L = X.rhythmCreateHitLight(r.pen); let tongues = 0; const f = r.pen.tongue; r.pen.tongue = (...a) => { tongues++; return f(...a); }; sized(L, 390, 844, full); L.push({ center: .4, width: .16, judgment: o.big ? '' : 'MARVELOUS', precise: true, ...o }, 0, false, 'far'); for (let t = 16; t < 700; t += 16.7) { sized(L, 390, 844, full); L.draw(t); r.pen.flush(); } return { light: r.light, tongues }; };
+  const weak = []; for (const [name, o] of Object.entries(KINDS)) { const a = sum(o, true), b = sum(o, false); if (!(b.light > 0 && b.light < a.light * .6)) ng(`控えめな形の光が多すぎる・無い: ${name}(ふつう ${a.light.toFixed(0)}・控えめ ${b.light.toFixed(0)})`); else weak.push(b.light / a.light); if (o.flick && !o.sky && !(b.tongues > 0)) ng(`控えめな形で、フリックの炎が出ない: ${name}`); }
+  if (weak.length === Object.keys(KINDS).length) ok(`控えめな形(演出量「最小」)の光は、ふつうの形の ${Math.round(Math.min(...weak) * 100)}〜${Math.round(Math.max(...weak) * 100)}%。フリックの炎は残る`);
+  const S = fs.readFileSync(path.join(P, '13-bgm-and-rhythm-settings.jsx'), 'utf8'), cut = (head, end) => { const i = S.indexOf(head); if (i < 0) throw new Error(`設定の部品に ${head} が無い`); return S.slice(i, S.indexOf(end, i) + end.length); }, box = vm.createContext({});
+  vm.runInContext("const DEFAULT_RHYTHM_SETTINGS={effectAmount:'LIGHT'};" + ['const RHYTHM_EFFECT_LEVELS =', 'const rhythmFxPick =', 'const rhythmFxLight =', 'const rhythmFxOn ='].map(h => cut(h, ';\n')).join('') + cut('const rhythmTapLightOnly =', ')));\n') + cut('const rhythmFxLevel =', '\n};\n') + cut('const rhythmFxRenderOptions =', '\n};\n') + 'this.f=rhythmFxRenderOptions;', box);
+  const want = [['最大', { effectAmount: 'NORMAL' }, false], ['多め', { effectAmount: 'LOW' }, false], ['標準', { effectAmount: 'LIGHT' }, false], ['最小', { effectAmount: 'MINIMAL' }, true], ['軽量でいつも出す', { effectAmount: 'LIGHT', lightweightMode: true, tapLight: 'ALWAYS' }, true], ['最小で大きさを自分で「大」', { effectAmount: 'MINIMAL', fx: { burst: 'L' } }, false]], wrong = want.filter(([, s, v]) => box.f(s).hitSoft !== v).map(([n]) => n);
+  wrong.length ? ng(`控えめにする段がおかしい: ${wrong.join('・')}`) : ok('控えめになるのは「最小」と、軽量モードで「いつも出す」のときだけ(大きさを自分で選んだら、そのとおり)');
+  /lightOptions\.full=!hitSoft;/.test(COMMON) && /hitSoft=options\.hitSoft===true;/.test(COMMON) ? ok('描き手が、控えめにする印を受け取っている') : ng('描き手が、控えめにする印(hitSoft)を受け取っていない'); }
+{ // 筆の入り口(位置・色・濃さ)は、ほかの描き手が使わない 5〜7 番に置いて、開けたままにする(閉じていたり重なっていたりすると、光かノーツが丸ごと消える。2026-12-23 に早見で起きた)
+  const r = penFor('入り口'), L = X.rhythmCreateHitLight(r.pen), made = r.opened; sized(L, 390, 844);
+  for (let i = 0; i < 2; i++) { L.push({ center: .4, width: .16, judgment: 'MARVELOUS', precise: true }, 0, false, 'far'); L.draw(50); r.pen.flush(); if (r.back) { r.back(); r.back = null; } else ng('筆が、前の描き手へ戻す手順を渡していない'); }
+  const own = [...r.touched].sort().join(), rest = COMMON.match(/(?:enableVertexAttribArray|disableVertexAttribArray|vertexAttribPointer|bindAttribLocation)\([^;]*?\)/g) || [], clash = rest.filter(s => /(?:Array|Pointer)\((?:prog,)?[5-7]\b|Location\(\w+,[5-7]\b/.test(s)).length + (COMMON.match(/i<([6-9]|1\d);i\+\+\)gl\.(?:en|dis)ableVertexAttribArray\(i\)/g) || []).length;
+  if (own !== '5,6,7') ng(`筆が触る入り口は 5〜7 番だけのはず(${own})`); else if (clash) ng(`ほかの描き手が、筆の入り口(5〜7番)を使っている(${clash}か所)`); else if (/ELEMENT_ARRAY_BUFFER/.test(COMMON)) ng('ほかの描き手が、三角形の番号の入れ物を使っている(筆のつなぎが外れる)');
+  else if (r.shut || r.draws < 2) ng('筆が、自分の入り口を開けずに描いている'); else if (r.opened !== made) ng('筆が、描くたびに入り口を開け直している'); else if (r.calls.join() !== 'resume,resume') ng('描いたあと、前の描き手へ戻っていない'); else ok('筆の入り口は 5〜7 番だけで、開けたまま描き、前の描き手へ戻す');
+  r.pen.dispose(); r.open.size ? ng('筆を片付けたあと、入り口が開いたまま(ほかの描き手が描けなくなる)') : ok('筆を片付けると、入り口を閉じる'); }
 { // 空中の光は「道に沿う柱」(drawHits)と「手元で弾ける光」(空中の線を重ねたあとの drawSkyHits)に分けて描ける。地上の光は分けない
   const count = (hit, f) => { const r = penFor('空中の描き分け'), L = X.rhythmCreateHitLight(r.pen); sized(L, 390, 844); L.push(hit, 0, false, 'far'); f(L); const n = r.pen.count; r.pen.flush(); return n; };
   const air = { center: .4, width: .16, judgment: 'MARVELOUS', precise: true, sky: true, skyHeight: 1 }, ground = { center: .4, width: .16, judgment: 'MARVELOUS', precise: true };

@@ -2687,16 +2687,24 @@ const RhythmTapTest=({song,difficulty,settings:settingsIn,bestRecord,monsterEntr
         setClockPlace(prev=>prev&&prev.top===sideTop&&prev.left===sideLeft&&prev.width===sideWidth?prev:{top:sideTop,left:sideLeft,width:sideWidth});
         return;
       }
-      const top=Math.round(hr.bottom-ar.top+8),bottom=top+44;
-      const laneLeft=laneLeftAt(bottom);
-      const width=Math.max(60,Math.floor(laneLeft-12-6));
-      setClockPlace(prev=>prev&&prev.top===top&&prev.left===12&&prev.width===width?prev:{top,left:12,width});
+      // 鑑賞では時間の1行だけ(ゲージ・自己ベスト比は出ない)なので、その高さで道のふちを測る
+      const top=Math.round(hr.bottom-ar.top+8),bottom=top+(listenMode?18:44);
+      const right=Math.floor(laneLeftAt(bottom)-6);
+      /* 鑑賞の横画面では、左上のマスモンの右から始める(2026-12-22)。幅が足りなければ進みのバーが縮む。
+         演奏中は自己ベスト比の行が狭くなって末尾が切れるので、よけない(前と同じ)。
+         マスモンは跳ねるので、動く前の場所(offset)で見る */
+      const mon=isLandscape&&listenMode?sideMonsterRefs.current[0]:null;
+      const left=mon&&mon.offsetWidth>0&&mon.offsetTop<bottom&&mon.offsetLeft+mon.offsetWidth/2<ar.width/2?Math.max(12,Math.min(right-60,mon.offsetLeft+mon.offsetWidth+2)):12;
+      const width=Math.max(60,right-left);
+      setClockPlace(prev=>prev&&prev.top===top&&prev.left===left&&prev.width===width?prev:{top,left,width});
     };
     measure();frame=requestAnimationFrame(measure);const later=setTimeout(measure,400);
     window.addEventListener('resize',measure);
     return()=>{cancelAnimationFrame(frame);clearTimeout(later);window.removeEventListener('resize',measure);};
   // roadFactor(道の幅の倍率)も入れる。向きが変わると台形の幅が変わるので、変わったあとにも測り直す(2026-10-07・向きを切り替えた直後に箱の幅が6〜11px古かった)
-  },[clockOnLeft,song.songId,view.status,roadFactor]);
+  // listenLook も入れる。鑑賞の「操作 隠す」で左上が大きな曲名からスコアへ替わるので、測り直す(2026-12-22・横向きで残り時間が左上のマスモンに重なっていた)。
+  // isLandscape も入れる。道の幅が「ふつう」だと roadFactor が変わらず、「🔄 横」で回しても測り直さなかった
+  },[clockOnLeft,song.songId,view.status,roadFactor,listenLook,listenMode,isLandscape]);
   /* 100コンボごとの大きな字(「500 COMBO」)の高さ(2026-12-22)。上から38%の決め打ちだと、低い横画面で判定の字に重なって、どちらも読めなかった。
      判定の字(空中のある譜面では、空中の判定の字も)の置き場所を測り、その上に収まる高さにする。38%より下げることはない(縦画面は前と同じ)。
      測るのは曲の始まり・向きや大きさが変わったときだけ。大きな字が出る瞬間には測らない(並べ直しを起こさない) */
@@ -3452,7 +3460,7 @@ if(roadGrid&&placeable){const {beatMs,zeroMs,bar}=roadGrid,phase=(visualTime-rhy
   const r=z>=0?Math.min(1,(c.hits[z]||0)/Math.max(1,c.zones[z].n)):0,key=z>=0?`${z}:${c.hits[z]||0}`:'off';
   if(c.key!==key){c.key=key;const op=z>=0?(.1+.9*r).toFixed(3):'0';el.style.opacity=op;er.style.opacity=op;}}}
 // サビの盛り上がり: 道の縁と外側の光を、叩いた光より先に描く(月蝕の舞台だけ)。背景の明るさは、場面が変わった時だけ書く。演出が自動で減った時(最小・軽量)は出さず、「少なめ」では動く粒を出さない
-if(sceneLightOn&&eclipse){const live=settingsLiveRef.current,quiet=!!live.lightweightMode||live.effectAmount==='MINIMAL',scene=(sceneStateRef.current||(sceneStateRef.current=rhythmSceneLightState()))(song.songId,visualTime),mark=quiet?'none':scene.phase||(scene.has?'low':'none'),area=playAreaRef.current;if(area&&sceneMarkRef.current!==mark){sceneMarkRef.current=mark;area.dataset.rhythmSceneLight=mark;}if(canvasReady&&!quiet)RHYTHM_CANVAS_RENDERER.drawScene(scene,travel.hitY,live.effectAmount==='LOW');}
+if(sceneLightOn&&eclipse){const live=settingsLiveRef.current,quiet=!!live.lightweightMode||live.effectAmount==='MINIMAL',scene=(sceneStateRef.current||(sceneStateRef.current=rhythmSceneLightState()))(song.songId,visualTime),mark=quiet?'none':scene.phase||(scene.has?'low':'none'),area=playAreaRef.current;if(area&&sceneMarkRef.current!==mark){sceneMarkRef.current=mark;area.dataset.rhythmSceneLight=mark;}if(canvasReady&&!quiet)RHYTHM_CANVAS_RENDERER.drawScene(scene,travel.hitY);}
 if(canvasReady)RHYTHM_CANVAS_RENDERER.drawHits(travel.hitY);
 
 // canvas 版のノーツ1個。見えるか・どこに置くかの決め方は DOM 版(下の visitNote)と同じ式。

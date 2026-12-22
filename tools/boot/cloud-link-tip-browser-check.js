@@ -71,7 +71,7 @@ const newPage = async (browser, seed, { loginBonus = false } = {}) => {
   await page.route(/supabase\.co/, r => r.abort());
   await page.addInitScript(seed);
   if (!loginBonus) await page.addInitScript(QUIET.loginBonusDoneSeed());
-  await page.addInitScript(QUIET.quietBootSeed()); await page.addInitScript(QUIET.updateNoticeSeed()); await page.addInitScript(QUIET.oneTimeNoticeSeed());
+  await page.addInitScript(QUIET.quietBootSeed(loginBonus ? { except: ['login_bonus'] } : {})); await page.addInitScript(QUIET.updateNoticeSeed()); await page.addInitScript(QUIET.oneTimeNoticeSeed());
   await page.addInitScript(unquietSeed);
   return page;
 };
