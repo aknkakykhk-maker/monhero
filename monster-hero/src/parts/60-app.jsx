@@ -15547,6 +15547,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
         // 突進モーションと炸裂音は必殺技を撃つターンのものなので、ここでは使わない
         // (使うと「準備しただけなのに殴られた」ように見えてしまう)
         Audio_.se.enemyCharge();
+        if(typeof battleFxBoostBossReady==='function'&&isTacticsMode(runMode)) battleFxBoostBossReady(tacticsEnemyMotionKey(enemy)); // 次のターンの必殺技の映像の用意(公開の印が入のときだけ)
         setEnemyAttackFx({kind:'charge',skill:'charge',ms:battleMs(1100),boost:typeof battleFxBoostFoePlanOf==='function'&&isTacticsMode(runMode)&&!ecoBattleView&&battleFxBoostFoeOn(tacticsEnemyMotionKey(enemy))?battleFxBoostFoePlanOf({foeId:tacticsEnemyMotionKey(enemy),act:'charge',targets:[],results:[],ms:1100,msOf:battleMs}):null});
         setEnemyAttackAnim(true);
         addPopup("必殺技の準備をしている…！",'enemy','text-amber-300 font-black text-xl drop-shadow-md');

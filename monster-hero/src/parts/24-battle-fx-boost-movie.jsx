@@ -61,6 +61,7 @@ const battleFxBoostMoviePlay = (src, { shake = true } = {}) => {
 // ほかのボスの必殺技の映像(1.5秒)。絵は、いま画面に出ている敵の絵。戦いの速さに合わせて早める(×4 は 2.5倍まで)
 //   ★動きの合間に流すだけなので、流せない時(絵が 0.4秒で読めない・追いつきの間など)は false を返し、今までの演出のまま進む
 const battleFxBoostBossOn = (foeId) => !!(BATTLE_FX_BOOST_EX.BOSS[foeId] && BATTLE_FX_BOOST.renderer && BATTLE_FX_BOOST.shown && BATTLE_FX_BOOST.usable() && BATTLE_FX_BOOST_TRIAL.mode !== 'old');
+const battleFxBoostBossReady = (foeId) => { if (battleFxBoostBossOn(foeId)) battleFxBoostExReady(BATTLE_FX_BOOST_EX.BOSS[foeId][1]); };
 const battleFxBoostBossBlobs = new Map(); // 敵の大きい絵(圧縮したまま 0.1〜0.2MB)。広げるのは流す時だけ
 const battleFxBoostBossPreload = (foeId) => {
   if (!battleFxBoostBossOn(foeId)) return;
@@ -89,5 +90,5 @@ const battleFxBoostBossPlay = async ({ foeId, imgUrl, name, enemyName, speed = 1
   return battleFxBoostFilmRun({
     make: (cv, w, h) => new BattleFxBoostExFilm(cv, w, h, { boss: true, img, name, tag: enemyName, c1, c2, show, face, scale, mouth: mouth || undefined, near: near || undefined, cap: cap || undefined, mid: cap ? 0.4 : undefined, mate: mi || undefined, eco: quick || undefined, calm: !shake }), // 渡した絵は部品が引き取り、free() で手放す
     T: { eye: 0, skip: B.skip, open: B.open, end: B.end }, gap: 40, rate, start: quick ? Q.start : 0, tipAt: 250, cover: [260, B.open - 60], sound: (at) => battleFxBoostBossSound(foeId, at, rate),
-  }).then((ok) => (ok && quick ? Q.after : ok)); // 数なら、映像のあとの長さ
+  }).then((ok) => { battleFxBoostExRest(); return ok && quick ? Q.after : ok; }); // 数なら、映像のあとの長さ
 };

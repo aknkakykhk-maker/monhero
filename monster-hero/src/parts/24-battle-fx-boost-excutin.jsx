@@ -12,9 +12,12 @@ const battleFxBoostExArt = (id, src, colors) => {
   const bake = () => (battleFxBoostExArts.get(key) !== w ? null : bakeDyedMonsterCanvas({ baseId: id, src, masuColors: colors }, 560).then((c) => (c ? new Promise((q) => c.toBlob((b) => { c.width = c.height = 1; w.blob = b; q(b); }, 'image/webp', 0.92)) : null)));
   w.wait = battleFxBoostExQueue = battleFxBoostExQueue.then(bake).catch(() => null).then((b) => { if (!b) battleFxBoostExArts.delete(key); return b; }); return w;
 };
-const battleFxBoostExDrop = () => { battleFxBoostExArts.clear(); BattleFxBoostExFilm.close(); };
-// 描く道具の組み立て(1つ目の1コマが止まるのを防ぐ)を、戦いに入った時に、出ている子と敵の分だけ1つずつ済ませる
-const battleFxBoostExWarm = (mons, foeId) => { const L = [...new Set([(BATTLE_FX_BOOST_EX.BOSS[foeId] || [])[1], ...(mons || []).map((m) => m && battleFxBoostExShow(m.id, ''))].filter(Boolean))]; if (L.length && battleFxBoostExOnAny()) BattleFxBoostExFilm.warm(L); };
+const battleFxBoostExDrop = () => { battleFxBoostExArts.clear(); clearTimeout(battleFxBoostExTimer); BattleFxBoostExFilm.close(); };
+// 描く面(WebGL)と組み立ては、使う少し前に作り、使い終わって 4秒たったら手放す(戦いの間ずっと持つとメモリを食う)
+//   作る時 … 敵が力をためた時(次のターンが必殺技)・EXスキルの窓を開いた時
+let battleFxBoostExTimer = 0;
+const battleFxBoostExRest = (ms = 4000) => { clearTimeout(battleFxBoostExTimer); battleFxBoostExTimer = setTimeout(() => BattleFxBoostExFilm.close(), ms); };
+const battleFxBoostExReady = (show, hold = 90000) => { if (show && battleFxBoostExOnAny()) { BattleFxBoostExFilm.warm([show]); battleFxBoostExRest(hold); } };
 const battleFxBoostExOnAny = () => !!(BATTLE_FX_BOOST.renderer && BATTLE_FX_BOOST.shown && BATTLE_FX_BOOST.usable() && BATTLE_FX_BOOST_TRIAL.mode !== 'old');
 // 戦いに出ている子の分だけ、カットインの立ち絵と音を先に用意する(使った瞬間に遅れないように)
 const battleFxBoostExPreload = (mons) => { (mons || []).forEach((m) => { if (m && m.imgUrl && battleFxBoostExShow(m.id, '')) battleFxBoostExArt(m.id, m.imgUrl, m.colors); }); if (typeof Audio_ === 'undefined' || !Audio_.preloadSE) return; const L = new Set(); (mons || []).forEach((m) => { if (m && battleFxBoostExShow(m.id, '')) BATTLE_FX_BOOST_SOUNDS.list('EX', m.id).forEach(([, src]) => L.add(src)); }); L.forEach((src) => Audio_.preloadSE(src)); };
@@ -38,7 +41,7 @@ const BattleFxBoostExCutin = ({ cutin, theme, onFail }) => {
       };
       step();
     }, fail);
-    return () => { dead = true; cancelAnimationFrame(raf); timers.forEach(clearTimeout); if (film) { try { film.free(); } catch (e) {} } cv.width = cv.height = 1; cv.remove(); };
+    return () => { dead = true; cancelAnimationFrame(raf); timers.forEach(clearTimeout); if (film) { try { film.free(); } catch (e) {} } battleFxBoostExRest(); cv.width = cv.height = 1; cv.remove(); };
   }, []);
   const wide = typeof window !== 'undefined' && window.innerWidth > window.innerHeight, who = `${cutin.monName}${cutin.styleLabel ? ` ／ ${cutin.styleLabel}` : ''}`;
   return ReactDOM.createPortal(
