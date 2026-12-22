@@ -2314,6 +2314,10 @@ const BEAT_QUEST_TRAVEL_CSS = `
   .mhbq-map-toolbar:has([data-beat-quest-map-ch="9"]) .chs{grid-template-columns:repeat(6,minmax(0,1fr))}
   .mhbq-map-toolbar:has([data-beat-quest-map-ch="9"]) .chs button{min-height:28px}
 }
+/* 縦横ボタンで回した横は、端末の幅が狭いままなので上の決まりが当たる。横の形へ戻す */
+.mhbq-wide.mhbq-map .mhbq-map-toolbar:has([data-beat-quest-map-ch="7"]){margin-inline:16px;padding-inline:4px}
+.mhbq-wide .mhbq-map-toolbar:has([data-beat-quest-map-ch="9"]) .chs{grid-template-columns:repeat(12,minmax(0,1fr))}
+.mhbq-wide .mhbq-map-toolbar:has([data-beat-quest-map-ch="9"]) .chs button{min-height:44px}
 .mhbq-map-toolbar .chs button[aria-pressed="true"]{color:#fff5d9;border-bottom-color:#d8bd82}
 .mhbq-map .road-map{display:flex;flex-direction:column;background:#2b2116;overflow:hidden}
 .road-dots{position:relative;flex:none;display:grid;grid-template-columns:repeat(10,minmax(0,1fr));height:44px;padding:0 6px;background:#20160d}
@@ -2322,8 +2326,10 @@ const BEAT_QUEST_TRAVEL_CSS = `
 .road-dots b{display:grid;place-items:center;width:25px;height:25px;border-radius:4px;border:2px solid #d8bd8b;background:#3a2b1e;color:#fff3d6;font-size:12px;font-weight:900;line-height:1}
 .road-dots .done b{background:#e9b949;color:#33200c;border-color:#fff0bf}.road-dots .open b{background:#c23a24;border-color:#ffe1a0}.road-dots .lock b{opacity:.75}
 .road-dots [aria-pressed="true"] b{outline:2px solid #fde047;outline-offset:2px}
-.road-view{position:relative;flex:1 1 auto;min-height:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;overscroll-behavior-x:contain;touch-action:pan-x}
+.road-view{position:relative;flex:1 1 auto;min-height:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;overscroll-behavior-x:contain;touch-action:pan-x pan-y}
 .road-view::-webkit-scrollbar{display:none}
+/* 器を回した横では、縦が hidden の箱を指で横へ送れない(ブラウザの決まり)。中身は箱と同じ高さなので auto でも縦には動かない */
+.mhbq-wide .road-view{overflow-y:auto}
 .road-world{position:relative;height:100%;background:#4c4338}
 .road-world .rt{position:absolute;bottom:0;pointer-events:none}
 .road-world .rt img{position:absolute;inset:0;width:100%;height:100%;display:block}
@@ -2468,6 +2474,8 @@ const BEAT_QUEST_CSS = `
 .mhbq-wide.mhbq-home .mhbq-mem > .mhbq-art{grid-row:1 / 3;width:32px;height:32px}
 .mhbq-wide.mhbq-home .mhbq-mem > .mhbq-art > *{width:100%!important;height:100%!important}
 .mhbq-wide.mhbq-home .mhbq-mem > b{font-size:12px}
+/* 横568では札の幅が74しかない。絵を小さくし、属性の印(20)を札の中へ収める */
+@media (orientation:landscape) and (max-width:600px),(orientation:portrait) and (max-height:600px){.mhbq-wide.mhbq-home .mhbq-mem{column-gap:3px}.mhbq-wide.mhbq-home .mhbq-mem > .mhbq-art{width:24px;height:24px}.mhbq-wide.mhbq-home .mhbq-mem > *{min-width:0;max-width:100%}.mhbq-wide.mhbq-home .mhbq-mem > b{font-size:11px;letter-spacing:-.04em}}
 .mhbq-wide.mhbq-home .mhbq-mem > [data-beat-quest-stats]{grid-column:1 / -1;justify-self:stretch}
 .mhbq-wide.mhbq-home .mhbq-diff button{min-height:40px}
 .mhbq-wide.mhbq-home .mhbq-diff-info{gap:2px;padding:4px 8px}

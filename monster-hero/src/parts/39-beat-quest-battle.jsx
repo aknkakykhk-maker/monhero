@@ -2700,6 +2700,9 @@ const BEAT_QUEST_POLISH_CSS = `
  .bqv-camp .bqp-wide .bqv-tech,.bqv-camp .bqp-wide .bqv-tech.rest:nth-child(odd){display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px;min-height:44px;padding:3px 10px}
  .bqv-camp .bqp-wide .bqv-tech b{display:flex;font-size:13px}.bqv-camp .bqp-wide .bqv-tech b i,.bqv-camp .bqp-wide .bqv-tech .mhqb-fxs{display:none}
  .bqp-wide .bqp-nums{gap:5px}
+ .bqv-camp .bqp-wide .bqv-tech.rest:nth-child(odd){grid-template-columns:auto minmax(0,1fr);padding-inline:8px}.bqv-camp .bqp-wide .bqv-tech.rest b em{overflow:visible}.bqv-camp .bqp-wide .bqv-tech.rest small:not(.ds){font-size:10px;letter-spacing:-.03em;text-align:right;white-space:nowrap}
+ /* 次の敵の攻撃の札が控えの2匹に重ならないように、控えを札の上へ */
+ .bqp-wide .bqp-field .p1,.bqp-wide .bqp-field .p2{bottom:19cqh}
 }
 /* 技の演出の部品が動いている間: 敵はその部品が描く。暗くする幕で光を立たせる */
 .bqx-shade{position:absolute;inset:-30px;background:#07060f;opacity:0;pointer-events:none;will-change:opacity}

@@ -475,10 +475,30 @@ const BEAT_QUEST_GEAR_CSS = `
 .mhqg-awake{display:flex;flex-direction:column;gap:8px;padding:8px var(--g) 0;flex:none}
 @media (max-width:340px){.mhqg{--g:10px}.mhqg-who button{min-height:48px;font-size:11px;padding:0 6px;gap:4px}.mhqg-who img{width:30px;height:30px}.mhqg-stats b{font-size:16px;line-height:20px}.mhqg-slots p{font-size:10px;letter-spacing:-.5px}.mhqg-d .top .mhqg-tile{width:60px}}
 `;
+// 縦の時だけ入れる決まり。縦横ボタンで回した横は、端末の向きが縦のままなので @media では分けられない
+const BEAT_QUEST_GEAR_TALL_CSS = `
+/* 背の低い縦画面では、選んでいる間は枠を小さくして、見比べる中身(今・候補)を最初から見せる */
+@media(orientation:portrait) and (max-height:699px){
+ .mhqg[data-quest-equip-mode=adventure]:has(>.mhqg-compare)>.mhqg-hero.short[data-beat-quest-gear-hero]{display:none}
+ .mhqg[data-quest-equip-mode=adventure]:has(>.mhqg-compare)>.mhqg-slots{padding-block:4px 6px;row-gap:2px}
+ .mhqg[data-quest-equip-mode=adventure]:has(>.mhqg-compare) .mhqg-slots .mhqg-tile{width:44px;height:44px;min-height:0;aspect-ratio:auto}
+ .mhqg[data-quest-equip-mode=adventure]:has(>.mhqg-compare) .mhqg-slots :is(p,.pv){display:none}
+}
+/* 背の高い画面では、装備を選んでいる間もマスモンを大きいまま見せる(前は 64px まで縮んだ) */
+@media(orientation:portrait) and (min-height:700px){
+ .mhqg[data-beat-quest-gear=loadout][data-quest-equip-mode]>.mhqg-hero.short[data-beat-quest-gear-hero]{flex:0 0 clamp(120px,20dvh,190px)}
+ .mhqg[data-beat-quest-gear=loadout]>.mhqg-hero.short[data-beat-quest-gear-hero] .mon{height:92%;bottom:2%}
+ .mhqg[data-beat-quest-gear=loadout]>[data-beat-quest-gear-hero]:not(.short){flex:0 0 clamp(154px,28dvh,270px)}
+ .mhqg[data-beat-quest-gear=loadout]>[data-beat-quest-gear-hero]:not(.short) .mon{height:88%;bottom:3%}
+}
+`;
 // 装備は体験版の戦闘部品がなくても動くよう、共通の向きと回転通知を直接参照する。
 const BEAT_QUEST_GEAR_WIDE_CSS = `
 /* 上の帯で隊員・種類を切り替え、下の帯で確定する。残りの高さを絵と持ち物に使う。 */
-[data-beat-quest-gear].mhqg{--g:12px;display:grid;grid-template-columns:39% minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;overflow-y:auto}
+[data-beat-quest-gear].mhqg{--g:12px;display:grid;grid-template-columns:max(39%,264px) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;overflow-y:auto}
+/* 左の列は、戻る・持ち物・縦横の3つが必ず並ぶ幅を先に取る(568幅で縦横ボタンが隊員の札の下に入っていた) */
+.mhqg .mhqg-hd .mh-screen-head{gap:4px}.mhqg .mhqg-hd .mh-screen-head>.mh-button{padding-inline:6px}
+@media (orientation:landscape) and (max-width:600px),(orientation:portrait) and (max-height:600px){.mhqg[data-beat-quest-gear=loadout]>.mhqg-hd .mh-screen-head :is(h1,h2){visibility:hidden}}
 .mhqg .mhqg-hd{grid-area:1/1;padding-top:4px}
 .mhqg .mhqg-who,.mhqg .mhqg-tabs{grid-area:1/2;align-self:center;padding:0 var(--g) 0 0}
 .mhqg .mhqg-who button{min-height:46px}
@@ -488,7 +508,7 @@ const BEAT_QUEST_GEAR_WIDE_CSS = `
 .mhqg-equip-mode{grid-area:2/1;padding-block:0}
 .mhqg[data-beat-quest-gear=loadout]:has(>.mhqg-equip-mode)>.mhqg-hero{grid-row:3}
 .mhqg[data-quest-equip-mode=adventure]>.mhqg-hero .mon{height:68%;bottom:8%}
-.mhqg[data-quest-equip-mode=adventure]:has(>.mhqg-compare){grid-template-columns:46% minmax(0,1fr);grid-template-rows:auto auto auto auto auto;align-content:start}
+.mhqg[data-quest-equip-mode=adventure]:has(>.mhqg-compare){grid-template-columns:max(46%,264px) minmax(0,1fr);grid-template-rows:auto auto auto auto auto;align-content:start}
 .mhqg[data-quest-equip-mode=adventure]:has(>.mhqg-compare)>.mhqg-hero{grid-area:3/1;min-height:72px}
 .mhqg[data-quest-equip-mode=adventure]:has(>.mhqg-compare)>.mhqg-stats{grid-area:4/1}
 .mhqg[data-quest-equip-mode=adventure]:has(>.mhqg-compare)>.mhqg-slots{grid-area:5/1}
@@ -508,7 +528,7 @@ const BEAT_QUEST_GEAR_WIDE_CSS = `
 .mhqg[data-beat-quest-gear="loadout"]:has(> .mhqg-subs) .mhqg-hero{grid-row:2/4;margin-bottom:4px}
 .mhqg[data-beat-quest-gear="loadout"] .mhqg-hero{grid-row:2/5}
 .mhqg[data-beat-quest-gear="loadout"] .mhqg-ft{grid-row:4}
-.mhqg[data-beat-quest-gear="loadout"]:has(.mhqg-pick){grid-template-columns:43% minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto auto}
+.mhqg[data-beat-quest-gear="loadout"]:has(.mhqg-pick){grid-template-columns:max(43%,264px) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto auto}
 .mhqg .mhqg-hero.short[data-beat-quest-gear-hero]{grid-row:2;margin-bottom:4px}
 .mhqg:has(.mhqg-pick) .mhqg-stats{grid-area:3/1;padding-inline:var(--g)}
 .mhqg:has(.mhqg-pick) .mhqg-slots{grid-area:4/1;padding-inline:var(--g)}
@@ -642,20 +662,6 @@ const BEAT_QUEST_WORKSHOP_CSS = `
 .mhqg[data-quest-equip-mode=adventure]:has(>.mhqg-compare)>.mhqg-hero.short{flex-basis:64px}
 @media (max-width:340px){.mhqg-equip-hint{display:none}}
 
-/* 背の低い縦画面では、選んでいる間は枠を小さくして、見比べる中身(今・候補)を最初から見せる */
-@media(orientation:portrait) and (max-height:699px){
- .mhqg[data-quest-equip-mode=adventure]:has(>.mhqg-compare)>.mhqg-hero.short[data-beat-quest-gear-hero]{display:none}
- .mhqg[data-quest-equip-mode=adventure]:has(>.mhqg-compare)>.mhqg-slots{padding-block:4px 6px;row-gap:2px}
- .mhqg[data-quest-equip-mode=adventure]:has(>.mhqg-compare) .mhqg-slots .mhqg-tile{width:44px;height:44px;min-height:0;aspect-ratio:auto}
- .mhqg[data-quest-equip-mode=adventure]:has(>.mhqg-compare) .mhqg-slots :is(p,.pv){display:none}
-}
-/* 背の高い画面では、装備を選んでいる間もマスモンを大きいまま見せる(前は 64px まで縮んだ) */
-@media(orientation:portrait) and (min-height:700px){
- .mhqg[data-beat-quest-gear=loadout][data-quest-equip-mode]>.mhqg-hero.short[data-beat-quest-gear-hero]{flex:0 0 clamp(120px,20dvh,190px)}
- .mhqg[data-beat-quest-gear=loadout]>.mhqg-hero.short[data-beat-quest-gear-hero] .mon{height:92%;bottom:2%}
- .mhqg[data-beat-quest-gear=loadout]>[data-beat-quest-gear-hero]:not(.short){flex:0 0 clamp(154px,28dvh,270px)}
- .mhqg[data-beat-quest-gear=loadout]>[data-beat-quest-gear-hero]:not(.short) .mon{height:88%;bottom:3%}
-}
 .mhqg .mhqg-hero .bg{filter:brightness(.84)}.mhqg .mhqg-hero.a2::after{content:none}.mhqg .mhqg-hero.a2 .mon>*,.mhqg .mhqg-hero.a1 .mon>*{filter:drop-shadow(0 1px 2px #241c14)}
 .mhqg .mhqg-hero :is(.awk,.type){margin:0;border-color:#c6a16f;border-radius:2px;background:#292419e6}
 .mhqg .mhqg-stats{grid-template-columns:repeat(4,minmax(0,1fr));gap:0;background:#d7b582 var(--gw-cloth) center/cover;color:var(--gw-ink);padding-block:5px}
@@ -724,7 +730,7 @@ const useBqgWide = () => {
 const beatQuestGearHeadRight = (x = null) => (typeof beatQuestHeadRight === 'function' ? beatQuestHeadRight(x) : x);
 const BeatQuestGearStyle = () => {
   const wide = useBqgWide();
-  return <style>{BEAT_QUEST_GEAR_CSS}{BEAT_QUEST_WORKSHOP_CSS}{wide ? BEAT_QUEST_GEAR_WIDE_CSS : null}</style>;
+  return <style>{BEAT_QUEST_GEAR_CSS}{BEAT_QUEST_WORKSHOP_CSS}{wide ? BEAT_QUEST_GEAR_WIDE_CSS : BEAT_QUEST_GEAR_TALL_CSS}</style>;
 };
 
 const BQG_LOCK = (
