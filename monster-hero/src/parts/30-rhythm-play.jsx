@@ -3210,19 +3210,20 @@ if(settings.timingDisplay==='METER'&&judgment!=='MISS'&&typeof deltaMs==='number
     if(!resultCountId||!root)return undefined;
     const T=RHYTHM_RESULT_COUNT;
     const items=[...root.querySelectorAll('[data-count-to]')].map(el=>({el,to:Number(el.dataset.countTo)||0,at:Number(el.dataset.countAt)||0,ms:Math.max(1,Number(el.dataset.countMs)||1),plain:el.dataset.countPlain==='1',ease:el.dataset.countPlain==='1'?rhythmCountEaseSoft:rhythmCountEase}));
+    // 書き換える相手は、要素でなく中の字の部品にする(要素の文字を入れ替えると、毎コマ部品の出し入れになり、画面全体の見た目を計算し直していた・2026-12-22)
+    const textOf=el=>{const n=el.firstChild;return n&&n.nodeType===3&&!n.nextSibling?n:el;};
+    const cells=items.map(item=>({...item,el:textOf(item.el)}));
     const vs=root.querySelector('[data-rhythm-result-vs-best]'),fill=vs&&vs.querySelector('[data-rhythm-result-vs-best-fill]'),diff=root.querySelector('[data-rhythm-best-diff]');
     const card=root.querySelector('[data-rhythm-result-score-card]');
     const prev=card?Number(card.dataset.countPrev)||0:0,score=card?Number(card.dataset.countScore)||0:0,gaugeMax=vs?Math.max(1,Number(vs.dataset.max)||1):1;
     const wait=root.querySelector('[data-record-wait]');
     let raf=0,start=0,over=false;
-    // 数字は、字の部品を作り直さずに中身だけを書き換える(textContent に入れると、毎コマ部品の出し入れになり、画面全体の見た目を計算し直していた・2026-12-22)
-    const setText=(el,text)=>{const n=el.firstChild;if(n&&n.nodeType===3&&!n.nextSibling){if(n.data!==text)n.data=text;}else if(el.textContent!==text)el.textContent=text;};
     const valueAt=(item,t)=>Math.round(item.to*item.ease(Math.max(0,Math.min(1,(t-item.at)/item.ms))));
     const draw=t=>{
-      for(const item of items){const v=valueAt(item,t);setText(item.el,item.plain?String(v):v.toLocaleString());}
+      for(const item of cells){const v=valueAt(item,t);const text=item.plain?String(v):v.toLocaleString();if(item.el.textContent!==text)item.el.textContent=text;}
       {const v=Math.round(score*rhythmCountEase(Math.max(0,Math.min(1,(t-T.scoreAt)/T.scoreMs))));
         if(fill)fill.style.transform=`scaleX(${Math.min(1,v/gaugeMax).toFixed(4)})`;
-        if(diff&&prev>0){setText(diff,rhythmBestDiffText(v,prev,diff.dataset.short==='1'));const hit=v>=prev?'1':'0';if(diff.dataset.reached!==hit)diff.dataset.reached=hit;}
+        if(diff&&prev>0){const line=textOf(diff),text=rhythmBestDiffText(v,prev,diff.dataset.short==='1');if(line.textContent!==text)line.textContent=text;const hit=v>=prev?'1':'0';if(diff.dataset.reached!==hit)diff.dataset.reached=hit;}
         // 越えた瞬間(初めての記録は数字が決まる瞬間)に札を金色へ
         if(!over&&wait&&((prev>0&&v>prev)||(!(prev>0)&&t>=T.janAt))){over=true;wait.removeAttribute('data-record-wait');}}
     };
