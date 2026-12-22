@@ -5,11 +5,11 @@
 'use strict';
 const fs = require('fs'), path = require('path');
 const { serve, loadPlaywright } = require('../lib/tactics-battle-page');
-const { plans, skills, floriel, v3, flow, v4, elems, ten } = require('./scenes');
+const { plans, skills, floriel, v3, flow, v4, elems, ten, acts } = require('./scenes');
 const ROOT = path.resolve(__dirname, '../../..');
 const [, , mode, out] = process.argv, opt = (k, d) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : d; };
 const FPS = Number(opt('--fps', 30)), ONLY = opt('--only', null), WORK = Number(opt('--jobs', 4)), DPR = Number(opt('--dpr', 2));
-const jobs = (mode === 'ten' ? ten : mode === 'elems' ? elems : mode === 'v4' ? v4 : mode === 'flow' ? flow : mode === 'v3' ? v3 : mode === 'floriel' ? floriel : mode === 'plans' ? plans.flatMap((p) => p.scenes.map((s, i) => ({ id: `${p.id}-${i}`, sc: s }))) : skills.flatMap((s, i) => [{ id: `k${i}-now`, sc: { ...s, v: 'now' } }, { id: `k${i}-after`, sc: { ...s, v: 'after' } }])).filter((j) => !ONLY || ONLY.split(',').some((o) => j.id.startsWith(o)));
+const jobs = (mode === 'acts' ? acts : mode === 'ten' ? ten : mode === 'elems' ? elems : mode === 'v4' ? v4 : mode === 'flow' ? flow : mode === 'v3' ? v3 : mode === 'floriel' ? floriel : mode === 'plans' ? plans.flatMap((p) => p.scenes.map((s, i) => ({ id: `${p.id}-${i}`, sc: s }))) : skills.flatMap((s, i) => [{ id: `k${i}-now`, sc: { ...s, v: 'now' } }, { id: `k${i}-after`, sc: { ...s, v: 'after' } }])).filter((j) => !ONLY || ONLY.split(',').some((o) => j.id.startsWith(o)));
 async function openStage(browser, dpr = DPR, clock = true) {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: dpr });
   const page = await ctx.newPage(); page.on('pageerror', (e) => console.log('ERR', String(e).slice(0, 300)));
@@ -17,7 +17,7 @@ async function openStage(browser, dpr = DPR, clock = true) {
   if (clock) await page.clock.install();
   await page.goto(`http://localhost:${PORT}/monster-hero/index.html`, { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => typeof BattleFxRenewLayer === 'function' && typeof BattleHitFeel === 'function' && typeof ALL_PLAYER_MONSTERS === 'object' && !!document.querySelector('[data-mh-portrait-layout], #root > *'), null, { timeout: 60000 });
-  await page.addScriptTag({ path: path.join(__dirname, 'fx.js') }); if (clock) await page.evaluate(() => { window.__fxKeep = true; }); await page.addScriptTag({ path: path.join(__dirname, 'gl.js') }); await page.addScriptTag({ path: path.join(__dirname, 'fx2.js') }); await page.addScriptTag({ path: path.join(__dirname, 'stage.js') });
+  await page.addScriptTag({ path: path.join(__dirname, 'fx.js') }); if (clock) await page.evaluate(() => { window.__fxKeep = true; }); await page.addScriptTag({ path: path.join(__dirname, 'gl.js') }); await page.addScriptTag({ path: path.join(__dirname, 'fx2.js') }); await page.addScriptTag({ path: path.join(__dirname, 'acts.js') }); await page.addScriptTag({ path: path.join(__dirname, 'stage.js') });
   await page.evaluate((d) => window.__stage.init(d), fs.readFileSync(path.join(__dirname, 'stage-dom.html'), 'utf8'));
   return page;
 }

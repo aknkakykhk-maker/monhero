@@ -88,6 +88,7 @@
     const drawBody = (im, x, y, s, r = 0, a = 1) => { if (!im) return; c.save(); c.globalAlpha = a; c.translate(x, y); c.rotate(r); const w = s * im.naturalWidth / im.naturalHeight; c.drawImage(im, -w / 2, -s / 2, w, s); c.restore(); };
     // 敵: 当たった向きへ押されて戻る。lit = [色, 強さ, 下からか]
     const enemy = (t, w, L) => { let x = 0, y = 0, r = 0, sx = 1, sy = 1; (R.hits || [0]).forEach((h, i) => { const q = w - I - h; if (q < 0) return; const k = Math.exp(-q / 150), o = Math.cos(q / 70), a = (R.push || 26) * (i ? .6 : 1); x += a * .75 * k * o; y -= a * .5 * k * o; r += .2 * k * o; sx += .16 * k * Math.cos(q / 48); sy -= .16 * k * Math.cos(q / 48); });
+      if (R.react) { const z = R.react(w - I, t); x = z.x || 0; y = z.y || 0; r = z.r || 0; sx = z.sx == null ? 1 : z.sx; sy = z.sy == null ? 1 : z.sy; }
       if (t >= I && t < I + stop) { x += (Math.floor(t / 33) % 2 ? 3.5 : -3.5); }
       const fy = ER.y + ER.h / 2; spr(c, halo('#000000'), ER.x + x * .5, fy - 6, 130, 30, .9); c.save(); c.translate(ER.x + x, fy + y); c.rotate(r); c.scale(sx, sy); c.globalAlpha = R.enemyA ? R.enemyA(w) : 1; c.drawImage(eim, -ER.w / 2, -ER.h, ER.w, ER.h);
       if (R.enemyDark) { const d = R.enemyDark(w); if (d > 0) { c.globalAlpha = d; c.drawImage(litOf('#05030c'), -ER.w / 2, -ER.h, ER.w, ER.h); } } c.add = 1; for (const [col, a, up] of L) if (a > .01) { c.globalAlpha = Math.min(1, a); c.drawImage(up ? litUp(col) : litOf(col), -ER.w / 2, -ER.h, ER.w, ER.h); } c.add = 0; c.restore(); };
@@ -98,7 +99,7 @@
     const crit = (t) => { if (!CR || t < I) return; const q = t - I, s = q < 90 ? lerp(1.25, .95, q / 90) : lerp(.95, 1, cl((q - 90) / 80)); spr(c, CR, W / 2, sc.fx2.endsWith('2') ? E.y - 146 : E.y + 106, (sc.fx2.endsWith('2') ? 226 : 270) * s, (sc.fx2.endsWith('2') ? 53 : 63) * s, 1 - prog(t, R.len - 420, 180), -.05); };
     if (sc.dye && sc.big) { const m = el.idle.tagName === 'IMG' ? el.idle : el.idle.querySelector('img'), b = IN.img('F-before-dye'); if (m && b) { m.removeAttribute('srcset'); m.src = b.src || b.toDataURL(); } } // 見本の札の絵も染めた色に
     el.img.style.visibility = 'hidden'; const sh0 = el.ring.querySelector('[data-enemy-shadow]'); if (sh0) sh0.style.visibility = 'hidden'; el.shade.style.background = `radial-gradient(circle at ${E.x + 60}px ${E.y + 60}px,rgba(4,4,16,.5) 60px,rgb(4,4,16) 260px)`;
-    const draw = (t) => { c.reset(); if (R.slim && !c.collect) { const f = t > 900 ? 0 : t > 780 ? Math.round((1 - (t - 780) / 120) * 5) / 5 : 1; if (el.wf !== f) { el.wf = f; win.style.opacity = f; } } // ふつうの技は0.9秒で消し切る
+    const draw = (t) => { c.reset(); if (R.slim && !R.act && !c.collect) { const f = t > 900 ? 0 : t > 780 ? Math.round((1 - (t - 780) / 120) * 5) / 5 : 1; if (el.wf !== f) { el.wf = f; win.style.opacity = f; } } // ふつうの技は0.9秒で消し切る
       const w = warp(t);
       // 画面の揺れと寄り
       let sx = 0, sy = 0; (R.hits || [0]).forEach((h, i) => { const q = w - I - h; const SL = R.slim ? 200 : 420; if (q < 0 || q > SL) return; const d = Math.pow(1 - q / SL, 2) * (R.shake || 7) * (i ? .6 : 1); sx += Math.sin(q / 11) * d; sy += Math.cos(q / 9) * d; }); const z = 1 + (R.zoom || .05) * (prog(t, R.wind, I - R.wind) * (t < I ? .5 : 1)) * (1 - out3(prog(t, I + stop + 160, 420)));
@@ -106,9 +107,9 @@
       rest(t >= 0 && t < Math.min(R.next || R.len - 100, sc.unique ? 2395 : 1170)); const sd = /noshade/.test(window.__fxOff || '') ? 0 : Math.round(R.shade(t) * (R.slim ? 9 : 14)) / (R.slim ? 9 : 14); if (el.sd !== sd) { el.sd = sd; el.shade.style.opacity = sd; } // 幕の濃さは段で変える(毎コマ変えない)
      
       const o = { t, w, q: w - I, g: glowPass, drawBody, A, E };
-      const dom = R.slim && (t < I - 30 || w > I + 380 || t > 780); if (el.dom !== dom) { el.dom = dom; el.img.style.visibility = dom ? '' : 'hidden'; if (sh0) sh0.style.visibility = dom ? '' : 'hidden'; } // ふつうの技: 当たりの前後だけ敵を描画面に描く(窓を小さくするため)
+      const dom = R.near ? t < R.near[0] || t > R.near[1] : R.slim && (t < I - 30 || w > I + 380 || t > 780); if (el.dom !== dom) { el.dom = dom; el.img.style.visibility = dom ? '' : 'hidden'; if (sh0) sh0.style.visibility = dom ? '' : 'hidden'; } // ふつうの技: 当たりの前後だけ敵を描画面に描く(窓を小さくするため)
       R.back && R.back(o); if (!dom || c.collect) enemy(t, w, R.lit(o)); c.front = true;
-      const a = R.ally(o, im0, im2); el.idle.style.visibility = t >= 0 && a !== false ? 'hidden' : ''; R.front(o); plate(t); crit(t); if (!c.collect && R.slim && t > 900) c.reset(); if (!c.collect) { c.flush(R.bloom ? R.bloom(o) : .3); fit4(/nowin/.test(window.__fxOff || '') ? [0, 0, W, FH] : c.box); }
+      const a = R.ally(o, im0, im2); el.idle.style.visibility = t >= 0 && a !== false ? 'hidden' : ''; R.front(o); plate(t); crit(t); if (!c.collect && R.slim && !R.act && t > 900) c.reset(); if (!c.collect) { c.flush(R.bloom ? R.bloom(o) : .3); fit4(/nowin/.test(window.__fxOff || '') ? [0, 0, W, FH] : c.box); }
       if (sc.scene) { num.style.opacity = 0; return; } const nq = t - I - 10, end = R.len - 260; // 数字: 置き場所は1回だけ決めて、最初の0.16秒だけ大きさと位置を動かす(あとは止める)
       const u = cl(nq / 160), op = nq < 0 ? 0 : Math.round((1 - prog(t, end, 180)) * 6) / 6, s = nq < 80 ? lerp(Math.min(1.6, (W - 24) / nw), .94, cl(nq / 80)) : lerp(.94, 1, cl((nq - 80) / 80)), tf = `translate3d(0,${(8 * (1 - out3(u))).toFixed(1)}px,0) scale(${s.toFixed(3)}) rotate(${sc.unique ? -4 : 0}deg)`; if (el.nop !== op) { el.nop = op; num.style.opacity = op; } if (el.ntf !== tf) { el.ntf = tf; num.style.transform = tf; } };
     for (let t = -20; t < R.len; t += 28) draw(t); c.pack(); draw(-1); // 使う絵を先に全部集めて、1枚にまとめる
@@ -513,4 +514,6 @@
     const L = [mk(0, 0, U ? 1.2 : SMALL[name] || .92, 0), ...(U ? SAT[name] || [] : []).map(([dx, dy, s, d]) => mk(dx, dy, s, d))], far = Math.max(0, ...L.map((x) => x.d)), len = U ? I + end + far * .55 : Math.min(1120, I + end), hits = [...new Set([...(B.hits || [0]).map((h) => h / kp), ...L.slice(1).map((x) => x.d)])];
     return { ...B, wind: im(B.wind), I, hits, len, slim: !U, next: U ? Math.min(2395, len - 80) : 1000, shade: (t) => Math.max(...L.map((x) => (t < x.d ? 0 : Math.min(U ? .74 : .55, B.shade(mp(t - x.d)) * (U ? 1.4 : .85))))), enemyDark: B.enemyDark && ((w) => Math.max(...L.map((x) => B.enemyDark(mp(w - x.d))))), lit: (o) => L.flatMap((x) => (o.t < x.d ? [] : B.lit(sub(o, x.d)))),
       se: L.flatMap((x, i) => B.se.map(([t, a, g]) => [im(t) + x.d, a, g * (i ? .6 : 1)]).filter(([t]) => !i || t >= I + x.d - 60)), back: (o) => L.forEach((x) => x.run('back', o)), ally: (o, a, b) => { c.lite = U ? 0 : 2; const v = B.ally(sub(o, 0), a, b); c.lite = 0; return v; }, front: (o) => L.forEach((x) => x.run('front', o)), bloom: (o) => !U ? 0 : Math.max(...L.map((x) => (o.t < x.d ? 0 : B.bloom(sub(o, x.d))))) }; };
+  // 動きの型(acts.js)が使う部品
+  Object.assign(FX2, { RECIPE, kit: { get c() { return c; }, F, W, H, X, spr, halo, dot, fr, env, noise, tint, pic, pop2, band, bolt, drawBolt, glowPass, cv } });
 })();
