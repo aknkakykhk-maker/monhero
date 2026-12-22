@@ -17,6 +17,9 @@ const refreshRunCss = () => {
 ${RF_H} ${T} .mh-phase-count.mh-phase-count{position:absolute!important;left:auto!important;bottom:auto!important;top:-1px!important;right:-1px!important;display:flex;width:44px!important;height:30px!important;align-items:center;justify-content:center;padding:0!important;border-radius:0 11px 0 13px;clip-path:none;color:#2f1b02;font-size:16px!important;text-shadow:0 1px 0 #fff6;background:linear-gradient(#ffe48a 0 42%,#e2b048 42%);box-shadow:-1px 1px 0 1.5px #0a0d0c}
 ${RF_H} ${T} .mh-phase-count::after{display:none}
 ${RF_H} ${T} button[data-ph-on] .mh-phase-card-name{padding-right:30px}
+/* アシストカードの強化の札: 前の名前は打ち消し線でなく「前の名前 →」 */
+${RF_H} ${C} .mh-ph-frame .line-through{margin-bottom:1px;color:#f1dcff;font-size:10px;font-weight:700;line-height:1.25;text-decoration:none;white-space:nowrap}
+${RF_H} ${C} .mh-ph-frame .line-through::after{content:" →"}
 /* 選んだ1回だけを取り消す小さい札: 指で押せる高さ */
 ${RF_H} ${T} button[aria-label$="を取り消す"]{min-height:42px}
 /* 小さい縦: 2×2 */
