@@ -804,6 +804,8 @@ function HomeScreenV2({
   raidXmasVisible = false, raidXmasEventId = '', onOpenRaidXmas = null,
   // クリスマスのイベントページの入口(台帳 r1126-014)。{ onOpen, preOpen }。null なら出さない(11/28 10:00〜12/31 4:00 に 60-app.jsx が渡す)
   xmasEntry = null,
+  // モンヒロ事件簿の一覧を開く(常設・2026-12-22)。クリスマスのイベントの札が出ているあいだは null
+  onOpenCasebook = null,
   // 助手とおしゃべり(2026-10-14)。公開の印 assistantChat が立つまでは null(ボタンを出さない)
   onOpenAssistantChat = null,
   // MFバトルカードの入口(案A・左の列のいちばん下)。公開の印 cardBattle が立ち、公開のお話を見た人だけ(60-app.jsx が決める)
@@ -911,6 +913,8 @@ function HomeScreenV2({
   if(homeBandXmas)homeBandSlides.push('xmas');
   if(homeBandEvent&&!homeBandSlides.includes('event'))homeBandSlides.push('event');
   if(homeBandTour)homeBandSlides.push('tour');
+  // モンヒロ事件簿(常設・2026-12-22)。イベントの札が無いときも、帯の最後にいつもある
+  if(typeof onOpenCasebook==='function'&&!homeBandXmas)homeBandSlides.push('case');
   const homeBandCount=homeBandSlides.length;
   const [homeBandIdx,setHomeBandIdx]=React.useState(0);
   const homeBandTouchRef=React.useRef({x:null,at:0,swiped:false});
@@ -982,6 +986,7 @@ function HomeScreenV2({
             // 「!」ではなく未読の数(2026-11-27 r1126-074 小5)。メニューの行は横に長いので、2桁でもそのまま出せる
             ?<em className="mh-unread-badge" data-changelog-entry-count={homeChangelogCount} aria-label={`未読${homeChangelogCount}件`}>{homeChangelogCount>99?'99+':homeChangelogCount}</em>
             :<em className="mh-unread-badge" aria-label="未読あり">!</em>)}</button>
+          {typeof onOpenCasebook==='function'&&<button onClick={homeMenuGo(onOpenCasebook)} data-home-menu-casebook className="mh-home-side-btn" aria-label="モンヒロ事件簿"><span className="mh-home-side-ic"><BookOpen size={18}/></span><span className="mh-home-side-lb">事件簿</span></button>}
           <button onClick={homeMenuGo(onOpenSettings)} className={`mh-home-side-btn mh-home-settings${spotClass('settings')}`} aria-label="設定"><span className="mh-home-side-ic"><Settings size={18}/></span><span className="mh-home-side-lb">設定</span></button>
         </div>
         {/* ミッション・ギフトの入口(2026-12-01 社長「外に見えてたほうが使いやすそう」)。右の列に丸い入口を縦に並べる。受け取れる物があるときの赤い数字つき。
@@ -1005,6 +1010,7 @@ function HomeScreenV2({
               {homeBandSlides.map((k,i)=>(
                 <div key={k} className="mh-home-band-slide" aria-hidden={i!==homeBandShow} {...(k==='xmas'?{'data-home-xmas-entry-strip':''}:{'data-home-event-strip':''})}>
                   {k==='xmas'&&<HomeXmasEventEntry onOpen={xmasEntry.onOpen} preOpen={!!xmasEntry.preOpen}/>}
+                  {k==='case'&&<HomeCasebookEntry onOpen={onOpenCasebook}/>}
                   {/* 絵のあるイベントは絵の札(追記2)。押すとモンヒロビートへ直に入る(r1126-073 追記2) */}
                   {k==='event'&&homeBandEventArt&&<button type="button" data-home-event-banner="art" className="mh-home-event-art" tabIndex={i===homeBandShow?0:-1} onClick={homeBandEvent.id==='xmas_2026'&&typeof onOpenXmasEvent==='function'?onOpenXmasEvent:onOpenRhythm} aria-label={`${homeBandEvent.banner.title}${homeBandEvent.banner.title2||''} ${homeBandEvent.banner.sub}`}>
                     <img src={homeBandEventArt} alt="" draggable={false}/>
