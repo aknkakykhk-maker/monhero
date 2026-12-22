@@ -465,6 +465,9 @@ jobs:
         run: node tools/wide-checks-history.js history.json
         continue-on-error: true
       - name: Merge and verify
+        # 積んだ枝を別々に数えないよう、「不安定」の候補が出た時だけコミットの一覧を読む
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: node tools/wide-checks-merge.js shard-results wide-checks.json 4 --history history.json --strict-always
       - name: 配信物の照合表を4台分突き合わせる
         if: always()
