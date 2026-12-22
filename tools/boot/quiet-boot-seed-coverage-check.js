@@ -15,11 +15,15 @@
 //      そのあとに共通の種(eventStorySeed / quietBootSeed)も入れている。手で書いた並びだけだと、新しいお話が増えたとき
 //      HOME で先に流れて落ちる(2026-11-08 飾り枠の検査がタクティクス「4人のタイプ」の回想で止まった)。
 //      お話そのものを確かめる検査は STORY_TESTERS に理由つきで入れる
+//   ⑤ HOME に自動で出る窓(60-app.jsx の「gameState==='HOME'」の中で描く部品)が全部、下の HOME_WINDOWS にあり、
+//      「種で既読にする」と書いた物は、本当に eventStorySeed の中身にその印が入っている。
+//      HOME に着いたあとで遅れて出る窓が種から漏れると、混んだ CI でだけ押せずに落ち、回し直すと通る(2026-12-22 クリスマス特別編の案内)
+//   ⑥ 告知の既読(mh_seen_update_notices_v1)を手で書く検査は、そのあとに共通の種も入れている(手で書いた並びが、HOME の案内の既読を消すため)
 // プレイヤー側の挙動は変えない(検査の道具だけを見る)
 'use strict';
 const fs = require('fs');
 const path = require('path');
-const { INTRO_STORY_KEY_IDS, introStoryKeys, partsSource, eventStoryKey } = require('./quiet-boot-seed');
+const { INTRO_STORY_KEY_IDS, introStoryKeys, partsSource, eventStoryKey, eventStorySeed } = require('./quiet-boot-seed');
 
 // ④で、お話の既読を自分で出し入れしてよい検査(お話・紹介そのものを確かめる)。足すときは理由を書く
 const STORY_TESTERS = Object.freeze({
@@ -65,6 +69,26 @@ const NOT_SEED = Object.freeze({
   // 名前に STORY を含むだけで、お話の既読ではないもの
   CARD_PVP_HISTORY_KEY: 'MFバトルカードの対戦の記録(HISTORY)',
   STORY_ONE_AT_A_TIME_KEY: 'はじめて遊ぶ人のお話の流し方の印(既読ではない)',
+});
+
+// ⑤ HOME に自動で出る窓と、検査での扱い。
+//   seed … eventStorySeed が既読にする印の、本体での定数の名前(中身に本当に入っているかまで見る)
+//   why  … 種に入れない理由。押したい所を隠さない、または、検査の手前の条件では出ないと言える物だけ
+const HOME_WINDOWS = Object.freeze({
+  KikiIntroOverlay: { seed: 'KIKI_INTRO_SEEN_KEY' },
+  MomosukeIntroOverlay: { seed: 'MOMOSUKE_INTRO_SEEN_KEY' },
+  CloudLinkTip: { seed: 'CLOUD_LINK_TIP_KEY' },
+  CloudLinkAssistantTip: { seed: 'CLOUD_LINK_ASSISTANT_TIP_KEY' },
+  XmasSpecialHomeGuide: { seed: 'XMAS_SPECIAL_HOME_NOTICE' },
+  HomeUpdateGuideOverlay: { why: '更新履歴の告知。updateNoticeSeed が既読にする(告知を見る検査が eventStorySeed を使うので混ぜない)' },
+  HomeScreen: { why: 'HOME そのもの(窓ではない)' },
+  AssistantLifeHomeFaces: { why: 'HOME に立つ顔(窓ではない)' },
+  AssistantLifeItemIntro: { why: '差し入れを持っている人だけ。案内そのものを確かめる検査が印を自分で出し入れする' },
+  CardBattleTeaser: { why: '札を押したときだけ開く(自動では出ない)' },
+  HomeScreenGuideAuto: { why: 'iPhone の Safari・アプリ内ブラウザだけ(検査の Chromium では出ない)' },
+  HomeFriendRequestNotice: { why: 'フレンド申請が届いている人だけ(検査の通信のにせ物が申請を返したときだけ出る)' },
+  assistantUnlockNoticeNode: { why: '解放の条件を満たした人だけ。条件をそろえる検査が案内そのものを見る' },
+  'data-monsuc-story-skip-notice': { why: '第2話を飛ばした人だけ(skippedAt が無ければ出ない)' },
 });
 
 let failed = 0;
@@ -118,6 +142,56 @@ check('④ お話の既読を手で書く検査は、そのあとに共通の種
   late.length ? `${late.join(', ')} → 手で書いた seed の addInitScript のすぐあとに await page.addInitScript(eventStorySeed()) を足す(お話そのものの検査なら STORY_TESTERS へ理由つきで)` : `${looked}本`);
 const goneTesters = Object.keys(STORY_TESTERS).filter((rel) => !fs.existsSync(path.join(ROOT, rel)));
 check('④ STORY_TESTERS に、もう無い検査が残っていない', !goneTesters.length, goneTesters.join(', '));
+
+// ⑤ 「{ … gameState==='HOME' … }」のひとかたまりを取り出して、中で最初に描く部品の名前を引く
+const app = fs.readFileSync(path.resolve(ROOT, 'monster-hero/src/parts/60-app.jsx'), 'utf8');
+const homeWindowNames = (text) => {
+  const names = new Set();
+  for (const m of text.matchAll(/gameState\s*===\s*['"]HOME['"]/g)) {
+    // いちばん内側の、まだ閉じていない「{」まで戻り、対になる「}」までを読む
+    let from = m.index, depth = 0;
+    for (; from >= 0; from -= 1) { if (text[from] === '}') depth += 1; else if (text[from] === '{') { if (!depth) break; depth -= 1; } }
+    let to = from; depth = 0;
+    for (; to < text.length; to += 1) { if (text[to] === '{') depth += 1; else if (text[to] === '}') { depth -= 1; if (!depth) break; } }
+    const block = text.slice(from, to + 1);
+    const call = block.match(/^\{\s*([a-z]\w*Node)\(/);
+    if (call) { names.add(call[1]); continue; }
+    if (/[;\n]/.test(block.slice(0, m.index - from))) continue;   // 画面を描く所ではなく、処理の中の判定
+    const rest = block.slice(m.index - from);
+    const tag = rest.match(/^[^;{]*?&&\s*\(?\s*<([A-Z]\w*)/);
+    if (tag) { names.add(tag[1]); continue; }
+    const bare = rest.match(/<div\s+(data-[a-z0-9-]+)/);
+    if (bare && /aria-modal|className="fixed/.test(rest)) names.add(bare[1]);
+  }
+  return [...names].sort();
+};
+const homeWindows = homeWindowNames(app);
+const unknownWindows = homeWindows.filter((n) => !(n in HOME_WINDOWS));
+check('⑤ HOME に自動で出る窓が、全部 HOME_WINDOWS にある', homeWindows.length > 0 && !unknownWindows.length,
+  unknownWindows.length ? `漏れ: ${unknownWindows.join(', ')} → 既読の id を「const 〇〇_HOME_NOTICE = '…'」にすれば種には自動で入る。そのうえで HOME_WINDOWS へ足す` : `${homeWindows.length}件`);
+const goneWindows = Object.keys(HOME_WINDOWS).filter((n) => !homeWindows.includes(n));
+check('⑤ HOME_WINDOWS に、もう本体に無い窓が残っていない', !goneWindows.length, goneWindows.join(', '));
+const seedText = eventStorySeed().content;
+const unseeded = Object.entries(HOME_WINDOWS).filter(([, v]) => v.seed).filter(([, v]) => {
+  const value = (partsSource().match(new RegExp(`const ${v.seed} = '([^']+)'`)) || [])[1];
+  return !value || !seedText.includes(value);
+}).map(([n, v]) => `${n}(${v.seed})`);
+check('⑤ 種で既読にすると書いた窓の印が、eventStorySeed の中身に本当に入っている', !unseeded.length, unseeded.join(', '));
+
+// ⑥ 告知の既読を手で書いたあとに、共通の種が入っているか
+const NOTICE_KEY = (partsSource().match(/const UPDATE_NOTICE_SEEN_KEY = '([^']+)'/) || [])[1];
+// 告知・案内そのものを確かめる、または、今ある既読に足す書き方の検査(足すときは理由を書く)
+const NOTICE_WRITERS = Object.freeze({
+  'tools/browser/feature-check.js': 'ページの中で、今ある既読へ足す(消さない)',
+});
+const noticeWrite = new RegExp(`(?:put|set|s|setItem)\\(\\s*['"]${esc(NOTICE_KEY)}['"]`, 'g');
+const noticeLate = walk(TOOLS).map((f) => [path.relative(ROOT, f).split(path.sep).join('/'), f]).filter(([rel, f]) => {
+  if (rel.startsWith('tools/out/') || rel === 'tools/boot/quiet-boot-seed.js' || rel in NOTICE_WRITERS) return false;
+  const text = fs.readFileSync(f, 'utf8');
+  const writes = [...text.matchAll(noticeWrite)].map((m) => m.index);
+  return writes.length && ![...text.matchAll(seedUse)].some((m) => m.index > Math.max(...writes));
+}).map(([rel]) => rel);
+check('⑥ 告知の既読を手で書く検査は、そのあとに共通の種も入れている', !noticeLate.length, noticeLate.join(', '));
 
 console.log(failed ? `\n${failed}件 NG` : '\nすべてOK');
 process.exit(failed ? 1 : 0);
