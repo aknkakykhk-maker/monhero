@@ -35,6 +35,21 @@
 // 迷ったら「公開初日に遊ぶ人がこれを読んで意味が分かるか」で決める。
 const CHANGELOG = [
   {
+    date: "2026-12-22 14:42", type:'content', group:'rhythm', status:'new',
+    title:'新曲「Beyond the Falling Sky」を追加しました',
+    image:'images/song-art/beyond-the-falling-sky.jpg?v=6e4c6cd9203c',
+    items:[
+      'モンヒロビートに「Beyond the Falling Sky」を追加しました。フル版（5分40秒）と short ver.（1分49秒）があり、曲選びで切り替えて遊べます。',
+      '静かな始まりから少しずつ速さを増していく曲です。CHAIN SLIDEも流れてきます。',
+      'フル版のレベルは EASY Lv.9 ／ NORMAL Lv.11 ／ HARD Lv.19 ／ EXPERT Lv.26 ／ MASTER Lv.32 ／ HELL Lv.40 です。',
+      'フル版のノーツ数は 647 ／ 745 ／ 1018 ／ 1236 ／ 1406 ／ 1377 です。',
+      'short ver. のレベルは EASY Lv.8 ／ NORMAL Lv.11 ／ HARD Lv.18 ／ EXPERT Lv.25 ／ MASTER Lv.33 ／ HELL Lv.41 です。',
+      'short ver. のノーツ数は 206 ／ 240 ／ 325 ／ 392 ／ 440 ／ 432 です。',
+      '曲選びかビートP交換所の「曲」から、ビートP500で購入できます。1回の購入で両方遊べます。',
+    ],
+    assistantNotice:{ id:'update_notice_beyond_the_falling_sky_v1', type:'content' },
+  },
+  {
     date: "2026-12-22 13:25", type:'fix', group:'rhythm', title:'「Journey」のモンスターノーツの順番を直しました', status:'new',
     items:[
       'モンヒロビートの『Journey』EXPERT で、マスモンのノーツが上の枠から順に出るようになりました。',
@@ -70,21 +85,6 @@ const CHANGELOG = [
       'マルチ対戦の途中でアプリを離れるなどして少し止まったあと、戻ったときに無効試合になることがありました。',
       '相手が待っているあいだ(120秒まで)に戻れば、続きから遊べます。',
     ],
-  },
-  {
-    date: "2026-12-22 11:07", type:'content', group:'rhythm', status:'new',
-    title:'新曲「Beyond the Falling Sky」を追加しました',
-    image:'images/song-art/beyond-the-falling-sky.jpg?v=6e4c6cd9203c',
-    items:[
-      'モンヒロビートに「Beyond the Falling Sky」を追加しました。フル版（5分40秒）と short ver.（1分49秒）があり、曲選びで切り替えて遊べます。',
-      '静かな始まりから少しずつ速さを増していく曲です。CHAIN SLIDEも流れてきます。',
-      'フル版のレベルは EASY Lv.9 ／ NORMAL Lv.11 ／ HARD Lv.19 ／ EXPERT Lv.26 ／ MASTER Lv.32 ／ HELL Lv.40 です。',
-      'フル版のノーツ数は 647 ／ 745 ／ 1018 ／ 1236 ／ 1406 ／ 1377 です。',
-      'short ver. のレベルは EASY Lv.8 ／ NORMAL Lv.11 ／ HARD Lv.18 ／ EXPERT Lv.25 ／ MASTER Lv.33 ／ HELL Lv.41 です。',
-      'short ver. のノーツ数は 206 ／ 240 ／ 325 ／ 392 ／ 440 ／ 432 です。',
-      '曲選びかビートP交換所の「曲」から、ビートP500で購入できます。1回の購入で両方遊べます。',
-    ],
-    assistantNotice:{ id:'update_notice_beyond_the_falling_sky_v1', type:'content' },
   },
   {
     date: "2026-12-22 10:55", type:'fix', group:'battle', title:'レイドの挑戦回数が、1回で2回以上減ることがあるのを直しました', status:'new',
