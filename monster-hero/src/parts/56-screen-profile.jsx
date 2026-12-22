@@ -270,7 +270,7 @@ function ProfileScreen({
   // タクティクスバトルの記録(モードidごとに {hs,clears,waves})と、その種族チャレンジの進み具合
   tacticsRecordsOf, speciesChallengeProgressOf,
   costumeEnabled=false, wornCostume=null, onOpenCostumePicker=null,
-  onBack, onOpenNameEdit, onOpenIconPicker, onOpenFramePicker, onOpenDex, onOpenItems, onOpenCallStylePicker, onOpenAssistantPicker, talkedCallname = null,
+  onBack, onOpenNameEdit, onOpenIconPicker, onOpenFramePicker, onOpenDex, onOpenItems, onOpenCallStylePicker, onOpenAssistantPicker, moreAssistants = false, talkedCallname = null,
   onSelectBattleMode, onOpenEventReplayList, onOpenSpeciesRecords,
   rhythmHistoryCount, onOpenRhythmHistory,
   // フレンド画面への入口。公開前(friendsEnabled=false)は出さない
@@ -563,7 +563,7 @@ function ProfileScreen({
                 );
               })()}
               {/* 助手の切り替え。もう片方の仲良し度Lvもここで確認できる */}
-              {assistantChoices.length>1&&(
+              {(assistantChoices.length>1||moreAssistants)&&(
                 <div className="mt-2.5 pt-2.5 border-t border-white/10">
                   <div className="mb-1.5"><ScreenSectionLabel>いっしょに遊ぶ助手</ScreenSectionLabel></div>
                   <div className="grid grid-cols-2 gap-1.5">
@@ -587,8 +587,10 @@ function ProfileScreen({
                     })}
                   </div>
                   <div className="mt-1 text-[11px] font-bold text-slate-400">仲良し度は助手ごとに貯まります</div>
+                  {/* まだ助手でない助手がいるあいだの入口。押すと、アシストカードを使った回数(あと何回か)が並ぶ窓が開く。助手が1人だけの間も出す */}
+                  {moreAssistants&&<div className="pt-2.5"><PlateButton thin wide data-assistant-more onClick={onOpenAssistantPicker}>助手を増やす ▶</PlateButton></div>}
                   {/* 助手どうしの関係図(2026-11-07)。公開の印 assistantPeer の後ろ。特別なお話の見返しは 60-app が流す */}
-                  {typeof AssistantPeerMap==='function'&&assistantPeerEnabled()&&(
+                  {assistantChoices.length>1&&typeof AssistantPeerMap==='function'&&assistantPeerEnabled()&&(
                     <div className="mt-3">
                       {/* 助手たちの今(公開の印 assistantLife)の入口 */}
                       {typeof assistantLifeEnabled==='function'&&assistantLifeEnabled()&&(

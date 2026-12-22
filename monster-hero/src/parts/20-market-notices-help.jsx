@@ -188,6 +188,9 @@ const HomeProfileIcon = ({ src, id, adjustment, frameId=null }) => {
 // 血統の札の小さい顔(lineage)には掛けない
 const dexIconArtScale = (src, lineage, idsByPath) => {
   const def = !lineage && typeof monsterArtScaleBySrc === 'function' ? monsterArtScaleBySrc(src, idsByPath) : null;
+  // 体の真ん中が絵の真ん中に無い子は、体の真ん中を丸の真ん中へ(monsterArtPlacementOf)
+  const place = !lineage && typeof monsterArtPlacementOf === 'function' ? monsterArtPlacementOf(src, true, def, 1.2) : null; // 1.2 … 絵は丸の8割の箱に出すので、丸の中に収まる幅
+  if (place) return monsterArtPlacementStyle(place, null, 'object-contain', 0.8); // 0.8 … 絵のまわりに 10% ずつの余白(padding)
   return def ? { transform: monsterArtScaleTransform(def) } : null;
 };
 const DexMonsterIcon = ({ src, alt='', hidden=false, lineage=false, faceMon=null, idsByPath=null }) => (
@@ -574,7 +577,7 @@ const DiscRebirthFx = ({ mon, discIcon, onClose }) => {
       </span>
       <div className="mh-disc-rebirth-body">
         <span className="mh-disc-rebirth-plate">円盤石から再生</span>
-        <div className="mh-disc-rebirth-art">{mon.imgUrl ? <img src={mon.imgUrl} alt={mon.name}/> : <span className="text-7xl">{mon.emoji}</span>}</div>
+        <div className="mh-disc-rebirth-art">{mon.imgUrl ? <img src={mon.imgUrl} style={monsterArtStyle(mon.imgUrl)} alt={mon.name}/> : <span className="text-7xl">{mon.emoji}</span>}</div>
         <h3 className="mh-disc-rebirth-name">{mon.name}<span>が生まれた！</span></h3>
         <p className="mh-disc-rebirth-note">新しいモンスターが仲間になりました。M/B管理の編成に入れると、バトルで使えます。</p>
         <div className="mh-disc-rebirth-close" onClick={e => e.stopPropagation()}><ModalCloseButton onClick={onClose}/></div>

@@ -55,7 +55,7 @@ const fakeLocalStorage = ({ quota = Infinity } = {}) => {
 // ===== ① 保存層。本番の 25-storage.jsx をそのまま動かす =====
 const storageSource = slice(part('25-storage.jsx'), 'const _memStore = {};', 'const saveRhythmSettings =', '保存層');
 const makeStorage = (localStorage) => new Function('window', `${storageSource}
-  return { storeSet, storeGet, getStorageHealth, probeStorageWritable, storageUsageReport, setStorageWriteBlocked };`)({ localStorage });
+  return { storeSet, storeGet, getStorageHealth, probeStorageWritable, storageUsageReport, setStorageWriteBlocked, retryFailedStorageWrites, storeSetCompacted };`)({ localStorage });
 
 (async () => {
   {
@@ -166,6 +166,21 @@ const makeStorage = (localStorage) => new Function('window', `${storageSource}
     check('①-12 いっぱいでも、読んでから作り直して書く所で今の値が消えない(読み込み直しても残る)', bad.length === 0, bad.join(' / '));
   }
 
+  {
+    // 1文字も空いていない端末でも、前より小さくする書き直しは通る(ここが止まると、整理しても空きが増えない)
+    const ls = fakeLocalStorage({ quota: 400 });
+    ls.setItem('mh_ranking_cache', JSON.stringify('x'.repeat(300)));
+    ls.setItem('other', 'z'.repeat(400 - ls.__used()));
+    const store = makeStorage(ls);
+    const bigger = await store.storeSet('mh_masu_mons', ['m1', 'm2'], false);
+    const smaller = await store.storeSetCompacted('mh_ranking_cache', 'x'.repeat(50));
+    check('①-17 空きが無くても、前より小さくする書き直しは通る', bigger === false && smaller === true && ls.getItem('mh_ranking_cache').length === 52,
+      `大きい書き込み=${bigger} / 小さくする書き込み=${smaller}`);
+    const recovered = await store.retryFailedStorageWrites();
+    check('①-18 空きができたら、書けなかった値を最後の中身で書き直す', recovered === true && ls.getItem('mh_masu_mons') === '["m1","m2"]' && store.getStorageHealth().failures === 0,
+      `全部書けた=${recovered} / ${ls.getItem('mh_masu_mons')}`);
+  }
+
   // ===== ② ランキングの控えを軽くする =====
   const app = readAppSource();
   const compactSource = slice(app, '  const RANKING_CACHE_DIFFICULTY_LIMIT =', '  const saveRankingCache =', 'ランキングの控えを軽くする処理');
@@ -196,6 +211,8 @@ const makeStorage = (localStorage) => new Function('window', `${storageSource}
     check('②-6 重い形のままなら、起動時に軽くし直す対象になる', ranking.rankingCacheNeedsCompaction(heavy) === true);
     check('②-7 軽い形なら書き戻さない', ranking.rankingCacheNeedsCompaction(ranking.compactRankingCacheForSave(heavy)) === false);
   }
+
+  check('②-8 整理の書き込みは、いっぱいでも通る口を使う', (app.match(/storeSetCompacted\((?:RANKING_CACHE_KEY|'mh_gifts')/g) || []).length === 3);
 
   // ===== ③ 受け取り済みのギフトを積もらせない =====
   const giftSource = slice(part('17-release-changelog-login-missions.jsx'), 'const GIFT_HISTORY_LIMIT =', 'const grantCompensationGifts =', 'ギフト履歴の整理');
