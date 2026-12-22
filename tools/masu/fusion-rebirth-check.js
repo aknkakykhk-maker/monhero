@@ -153,7 +153,7 @@ check('限界突破・転生とも確認画面と実処理で同じ費用計算�
     && (source.match(/cost=masuRebirthCost\(lvl\.level\)/g) || []).length === 1
     && has('const batch=buildMasuReincarnationBatch({...batchArgs,count:times});')
     && has('const cost=batch.ok?batch.cost:masuRebirthCost(lvl.level);')
-    && has('const result = buildMasuReincarnationBatch({ masu, skillKey:reincarnateSkillKey, gold, lockedIds:rebirthLockedMasuIds, count:reincarnateTimes });')
+    && has('const result = buildMasuReincarnationBatch({ masu, skillKey:reincarnateSkillKey, gold:goldRef.current, lockedIds:rebirthLockedMasuIds, count:reincarnateTimes });')
     && has('const r = buildMasuReincarnation({ masu:cur, skillKey, gold:goldLeft, lockedIds });'),
   `masuRebirthCost の使用箇所 ${(source.match(/masuRebirthCost\(/g) || []).length}`);
 // まとめ転生の費用は、1回ずつ転生したときの費用の合計と同じ。足りなくなったらそこで止まり、引く額もそこまで

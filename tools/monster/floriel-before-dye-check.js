@@ -64,10 +64,10 @@ const AFTER_URL = 'images/monsters/floriel.png?v=2';
 }
 // 染色もどき(保存)
 {
-  const use = slice(app, 'const useDyeItem = (masuId, colors, form = \'after\') => {', '// マスモンの名前を変更する');
+  const use = slice(app, 'const useDyeItem = async (masuId, colors, form = \'after\') => {', '// マスモンの名前を変更する');
   check('変身前を染めると colorsBefore だけを書く(colors・旧 color に触れない)', /form === 'before' && monsterHasBeforeForm\(m\.baseId\)\) \? \{ \.\.\.m, colorsBefore: cleaned \}/.test(use));
   check('変身後は今までどおり colors を書く', use.includes(": { ...m, colors: cleaned, color: undefined });"));
-  check('染色もどきは1回で1個だけ減る(どちらの姿でも同じ)', (use.match(/dye_mock: \(prev\.dye_mock \|\| 0\) - 1/g) || []).length === 1);
+  check('染色もどきは1回で1個だけ減る(どちらの姿でも同じ)', (use.match(/dye_mock: ownedItemCount\(beforeItems, 'dye_mock'\) - 1/g) || []).length === 1);
   check('保存は今の mh_masu_mons のまま(新しい mh_* のキーを足さない)', !/mh_[a-z_]*before/i.test(app + dye + prog));
   check('染色の画面は選んだ姿を useDyeItem へ渡す', app.includes('useDyeItem(masu.id, dyePreviewColors, dyeForm)'));
   check('開くたびに変身後から始める(2か所)', (app.match(/setDyeTargetForm\('after'\)/g) || []).length === 2);
