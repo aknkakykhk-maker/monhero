@@ -259,6 +259,48 @@ function CloudConflictNotice() {
   return target && typeof ReactDOM !== 'undefined' && ReactDOM.createPortal ? ReactDOM.createPortal(node, target) : node;
 }
 
+// 同じ端末でゲームを2つ開き、もう1つの画面が先に進んだとき(25-storage.jsx の markOtherTabAhead)。この画面は保存を止めてあるので、開き直してもらう
+function OtherTabNotice() {
+  const [show, setShow] = useState(() => isOtherTabAhead());
+  useEffect(() => { const on = () => setShow(true); window.addEventListener(OTHER_TAB_EVENT, on); return () => window.removeEventListener(OTHER_TAB_EVENT, on); }, []);
+  if (!show) return null;
+  return (
+    <ModalSheet title="ほかの画面でゲームが進んでいます" label="ほかの画面で進んでいるお知らせ" onClose={null} zIndex={2147483647} dataProps={{ 'data-other-tab-notice': 'true' }}
+      footer={<PlateButton wide data-other-tab-reload onClick={() => { try { window.location.reload(); } catch (_) {} }}>開き直す</PlateButton>}>
+      <p style={JA_WRAP_STYLE} className="text-[13px] font-bold leading-relaxed">{jaWrap('同じ端末で、ゲームが2つ開いています。この画面は古いままなので、保存を止めました。')}</p>
+      <p style={JA_WRAP_STYLE} className="mt-2 text-[13px] font-bold leading-relaxed">{jaWrap('開き直すと、進んだ所から続けて遊べます。使わない方の画面は閉じてください。')}</p>
+    </ModalSheet>
+  );
+}
+
+// 連携が知らないうちに外れたとき(サーバーが鍵の取り直しを断った)、HOME で1回だけ知らせる(2026-12-22 総点検72番)。
+// 何も出ないと、自動の保存が止まったことに、設定を開くまで気づけない。押すと連携の窓を開く。どちらを押しても印は消す
+function CloudLostNotice() {
+  const lost = () => !!cloudLsGet(CLOUD_LOST_KEY) && !cloudReadSession();
+  const [show, setShow] = useState(lost);
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    const read = () => setShow(lost());
+    window.addEventListener('mh-cloud-auth', read);
+    return () => window.removeEventListener('mh-cloud-auth', read);
+  }, []);
+  const done = () => { cloudLsDel(CLOUD_LOST_KEY); setShow(false); };
+  if (open) return <CloudBackupSheet onClose={() => setOpen(false)}/>;
+  if (!show) return null;
+  return (
+    <ModalSheet title="アカウント連携が切れました" label="アカウント連携のお知らせ" onClose={done} dataProps={{ 'data-cloud-lost-notice': 'true' }}
+      footer={(
+        <div className="flex gap-2 w-full">
+          <PlateButton thin className="flex-1" data-cloud-lost-close onClick={done}>閉じる</PlateButton>
+          <PlateButton className="flex-1" data-cloud-lost-open onClick={() => { done(); setOpen(true); }}>連携し直す</PlateButton>
+        </div>
+      )}>
+      <p style={JA_WRAP_STYLE} className="text-[13px] font-bold leading-relaxed">{jaWrap('クラウドへの自動の保存が止まっています。連携し直すと、続きから保存します。')}</p>
+      <p style={JA_WRAP_STYLE} className="mt-2 text-[11px] font-bold leading-relaxed text-[var(--mh-muted)]">{jaWrap('この端末のデータと、保存ずみのデータは消えていません。')}</p>
+    </ModalSheet>
+  );
+}
+
 // ===== 段5: 設定の「データ引き継ぎ」の窓の入口(2026-12-11) =====
 // 公開の印 CLOUD_BACKUP_PUBLIC_RELEASE が true なら全員に出す(2026-12-11 サイレント公開)。false に戻すと、デバッグ設定を開いたことのある端末(mh_debug_entry_v1)にだけ出る。
 // 今までの引き継ぎ(コード・.mhsave)はそのまま。この札はその上に足すだけ

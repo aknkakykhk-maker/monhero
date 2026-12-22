@@ -45,6 +45,7 @@ const storeGet = async (key, def, shared=false, inspectOnly=false) => {
   try {
     if (hasLocalStorage()) {
       const raw = window.localStorage.getItem(key);
+      noteSeenRaw(key, raw, false);
       return raw !== null ? parseStoredOrStash(key, raw) : def;
     }
   } catch { /* fall through to memory */ }
@@ -67,10 +68,45 @@ const storeGet = async (key, def, shared=false, inspectOnly=false) => {
 // 保存の入口は storeSet ひとつなので、ここで止めれば経路を問わず取りこぼしがない。
 // 読み込み(storeGet)は止めない。プレビュー中も本物のデータを見て画面を組み立てる。
 let _storageWriteBlocked = false;
-const setStorageWriteBlocked = (blocked) => { _storageWriteBlocked = !!blocked; };
+let _otherTabAhead = false; // 同じ端末の別の画面が先に進んだ(下の「2つ開いたとき」)。この印は、開き直すまで外れない
+const setStorageWriteBlocked = (blocked) => { _storageWriteBlocked = !!blocked || _otherTabAhead; };
 const isStorageWriteBlocked = () => _storageWriteBlocked;
 // 復元(data/mhsave-backup.js)が終わったあと、開き直すまで保存を止める。画面が持っている前の値で、戻したばかりの保存を上書きしないため
 if (typeof window !== 'undefined') window.mhBlockStorageWrites = () => setStorageWriteBlocked(true);
+// ===== 同じ端末でゲームを2つ開いたとき(2026-12-22 総点検110番) =====
+// 保存の場所は1つなので、古い中身を持った画面がマスモンや持ち物を書くと、もう1つの画面で育てた分が消える。
+// よその画面がこれらを書いたら、この画面からの保存を全部止め、「開き直してください」の窓を出す(41-cloud-backup-ui.jsx の OtherTabNotice)。
+//   気づき方は2つ: ①ブラウザの合図(storage。自分が書いたときは来ない) ②裏から戻ったとき、最後に読み書きした中身と見比べる
+//   (スマホは裏の画面を眠らせるので、①が届かないことがある)
+const OTHER_TAB_WATCH_KEYS = Object.freeze(['mh_gold', 'mh_masu_mons', 'mh_owned_items', 'mh_breeder_xp', 'mh_breeder_points', 'mh_rhythm_event_points_v1']);
+const OTHER_TAB_EVENT = 'mh-other-tab';
+const _lastSeenRaw = {};
+let _otherTabCheckNeeded = false; // 裏に回っていた。次に書く前か、戻ったときに見比べる
+const noteSeenRaw = (key, raw, wrote) => { if (OTHER_TAB_WATCH_KEYS.includes(key) && (wrote || !(key in _lastSeenRaw))) _lastSeenRaw[key] = raw; };
+const isOtherTabAhead = () => _otherTabAhead;
+const markOtherTabAhead = () => {
+  if (_otherTabAhead) return;
+  _otherTabAhead = true;
+  setStorageWriteBlocked(true);
+  try { window.dispatchEvent(new CustomEvent(OTHER_TAB_EVENT)); } catch (_) {}
+};
+const checkOtherTab = () => {
+  _otherTabCheckNeeded = false;
+  if (_otherTabAhead || _storageWriteBlocked) return;
+  try {
+    if (hasWinStorage()) return;
+    if (OTHER_TAB_WATCH_KEYS.some((key) => key in _lastSeenRaw && !_storageFailedKeys.has(key) && window.localStorage.getItem(key) !== _lastSeenRaw[key])) markOtherTabAhead();
+  } catch (_) { /* 読めないときは何もしない */ }
+};
+if (typeof window !== 'undefined' && typeof window.addEventListener === 'function' && typeof document !== 'undefined' && typeof document.addEventListener === 'function') {
+  window.addEventListener('storage', (event) => {
+    // まだ読んでいないキーは、この画面が古い中身を持っていないので気にしない
+    if (!event || !(event.key in _lastSeenRaw) || event.newValue === null || event.newValue === _lastSeenRaw[event.key]) return;
+    if (_storageWriteBlocked) { _otherTabCheckNeeded = true; return; } // 保存を止めているあいだ(初回の案内の下見など)は、終わってから見比べる
+    markOtherTabAhead();
+  });
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') _otherTabCheckNeeded = true; else if (_otherTabCheckNeeded) checkOtherTab(); });
+}
 // ===== 保存が効いているかの見張り =====
 // ★storeSet は書き込みの失敗を握りつぶすうえ、失敗しても _memStore には必ず書く。
 //   そのため保存できなくなっても、そのセッションのあいだは読み戻せて画面は正常に見え、
@@ -105,6 +141,7 @@ const storeSet = async (key, val, shared=false) => {
   // メモリの控えにも書かない。ここへ残すと、プレビューを終えたあとも古い値が読めてしまう
   // (プレビュー中は「保存しないのが正しい」ので、失敗としては数えない)
   if (_storageWriteBlocked) return true;
+  if (_otherTabCheckNeeded && document.visibilityState !== 'hidden') { checkOtherTab(); if (_storageWriteBlocked) return true; }
   _memStore[key] = val;
   let raw = '';
   try { raw = JSON.stringify(val); } catch (e) { noteStorageWriteFailure(key, e); return false; }
@@ -114,7 +151,7 @@ const storeSet = async (key, val, shared=false) => {
   try {
     // ★hasLocalStorage() は毎回ためし書きをするので、いっぱいになるとここが false になる。
     //   そのときも「書けなかった」として数える(黙って通り過ぎない)
-    if (hasLocalStorage()) { window.localStorage.setItem(key, raw); noteStorageWriteOk(raw.length, key); return true; }
+    if (hasLocalStorage()) { window.localStorage.setItem(key, raw); noteSeenRaw(key, raw, true); noteStorageWriteOk(raw.length, key); return true; }
     noteStorageWriteFailure(key, 'localStorage が使えません');
     return false;
   } catch (e) { noteStorageWriteFailure(key, e); return false; }
