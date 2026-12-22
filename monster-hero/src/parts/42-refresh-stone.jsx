@@ -80,7 +80,7 @@ ${RF_H} .mh-mb-card>div>.font-mono{font-size:17px}
 ${RF_H} .mhr-bond{position:relative;isolation:isolate;display:flex;width:100%;height:16px;align-items:center;justify-content:center;gap:3px;border-radius:5px;background:#0b1512;box-shadow:inset 0 1px 2px #000,0 0 0 1px #5d7168;color:#fff;font-size:11px;font-weight:900;line-height:1;text-shadow:0 1px 2px #000,0 0 2px #000;overflow:hidden}
 ${RF_H} .mhr-bond::before{content:"";position:absolute;z-index:-1;inset:1px auto 1px 1px;width:calc(var(--v)*(100% - 2px));border-radius:4px;background:linear-gradient(#ff9fc6 0 42%,#e0568f 42%)}
 ${RF_H} .mhr-bond small{font-size:10px;font-weight:700;color:#ffe0ee}
-@media(max-width:359px){${RF_H} .mh-mb-card>div:first-child:has(.mh-mb-art){height:88px}${RF_H} .mh-mb-card>div:first-child:has(.mh-mb-art)::before,${RF_H} .mh-mb-card .mh-mb-art{width:80px!important;height:80px!important;margin-left:-40px}${RF_H} .mh-mb-card>div>.font-mono{font-size:15px}${RF_H} .mh-mb-card{padding-inline:3px}}
+@media(max-width:359px){${RF_H} .mh-mb-card>div:first-child:has(.mh-mb-art){height:76px}${RF_H} .mh-mb-card>div:first-child:has(.mh-mb-art)::before,${RF_H} .mh-mb-card .mh-mb-art{width:70px!important;height:70px!important;margin-left:-35px}${RF_H} .mh-mb-card>div>.font-mono{font-size:15px}${RF_H} .mh-mb-card{padding-inline:3px}}
 
 /* ==== 店の棚(ダイヤショップ): 品物が主役。くぼんだ棚 → 石の段 → 名前 → 金の値札 ==== */
 ${RF_H} [data-market-row-grid]{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:12px 0!important;padding:2px 0 14px}
@@ -133,6 +133,8 @@ ${RF_H} :is(.mhbs-screen.mhbs-screen,[data-home-refresh-battle-entry][data-home-
 ${RF_H} [data-home-refresh-battle-entry] .mhbr-battle-guide-art{box-shadow:0 0 0 2px #e0ad45,0 0 0 6px #8b7a72,0 0 0 7.5px #0a0d0c,0 9px 11px 3px #0009;margin:7px;width:calc(100% - 14px)}
 ${RF_H} [data-home-refresh-battle-entry] [data-rhythm-mode-assistant-toggles]>button{border:2px solid transparent;background:${rfStone('#587568', 150, 40)};${RF_CARVE};box-shadow:0 0 0 1.5px #0a0d0c,0 3px 0 1.5px #3b2a12}
 ${Object.entries(RF_TILES).map(([k, [face, ink, glow, mark, x]]) => `${RF_H} .mhp-tile.mhbs-sys-tile.${k}{background:${rfStone(face, x, x / 2, RF_GOLD, `${rfSeal(mark, glow)} calc(100% - 88px) 50%/54px 54px no-repeat padding-box,`)}}${RF_H} .mhp-tile.mhbs-sys-tile.${k} [data-battle-system-title]{color:${ink};-webkit-text-stroke:0;text-shadow:0 -1.5px 1px #000,0 2px 2px #000a,0 0 10px ${glow}}`).join('\n')}
+/* 幅320は、紋を外して題字の場所を空ける */
+@media(max-width:359px){${RF_H} .mhp-tile.mhbs-sys-tile.mhbs-sys-tile:is(.ember,.sky,.leaf){background-size:0 0,auto,300px,auto,auto}}
 ${RF_H} .mhp-tile.mhbs-sys-tile small{color:#fff6e2;text-shadow:0 1px 2px #000,0 0 3px #000}
 ${RF_H} .mhbs-screen .mhbs-arrow{border:2px solid transparent;border-radius:50%;color:#ffe9a0;background:${rfStone('#587568', 150, 40)};box-shadow:0 0 0 1.5px #0a0d0c,0 3px 0 1.5px #3b2a12}
 /* 札 = 石碑。額は石 + 内側に金 */
@@ -186,6 +188,6 @@ const rfDrawStone = (size = 384) => {
     tag.textContent = REFRESH_SKIN_CSS + REFRESH_BATTLE_PICK_CSS + REFRESH_STONE_CSS + REFRESH_STONE_BATTLE_CSS;
     document.head.appendChild(tag);
     const draw = () => { try { const c = rfDrawStone(); if (c && c.toBlob) c.toBlob((blob) => { if (blob) root.style.setProperty('--rf-st', `url("${URL.createObjectURL(blob)}")`); }); } catch (_) { /* 模様なしの石の色で出る */ } };
-    if (typeof requestIdleCallback === 'function') requestIdleCallback(draw, { timeout: 3000 }); else setTimeout(draw, 600);
+    if (typeof window.requestIdleCallback === 'function') window.requestIdleCallback(draw, { timeout: 3000 }); else setTimeout(draw, 600);
   } catch (_) { /* 入れられなくても、今までの見た目で遊べる */ }
 })();
