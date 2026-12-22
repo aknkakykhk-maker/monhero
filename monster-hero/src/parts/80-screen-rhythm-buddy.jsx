@@ -655,7 +655,7 @@ function RhythmBuddyListBar({ settings, onOpen, onChange }) {
   return (
     <div data-rhythm-buddy-list-bar className="flex flex-wrap gap-1.5 portrait:flex-nowrap">
       <button type="button" onClick={() => onOpen('sort')} aria-label={`並べ替え: ${sortOpt.label}${settings.dir === 'asc' ? '▲' : '▼'}`} className={`${btn} min-w-0 flex-1 justify-between border-white/10 bg-slate-900 landscape:basis-full`}>
-        <span className="min-w-0 text-left leading-tight"><small className="block text-[10px] font-black text-slate-400">並べ替え</small><b className="block truncate text-[11px] font-black text-white">{sortOpt.label}{settings.dir === 'asc' ? '▲' : '▼'}</b></span>
+        <span className="min-w-0 text-left leading-tight"><small className="block whitespace-nowrap text-[10px] font-black text-slate-400">並べ替え</small><b className="block truncate text-[11px] font-black text-white">{sortOpt.label}{settings.dir === 'asc' ? '▲' : '▼'}</b></span>
         <span aria-hidden="true" className="shrink-0 text-slate-400">›</span>
       </button>
       <button type="button" onClick={() => onOpen('lineage')} className={`${btn} shrink-0 ${lineage ? 'border-indigo-400 bg-indigo-900' : 'border-white/10 bg-slate-900'}`}>

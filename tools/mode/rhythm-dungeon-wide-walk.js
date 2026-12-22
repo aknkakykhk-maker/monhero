@@ -72,7 +72,8 @@ const openDungeon = async (page, url, rotate) => {
 };
 
 // 画面を順に開く。visit(name) の name は写真の名前にもなる(番号の順に並ぶ)
-const walk = async (page, { url, rotate = false, visit, log = () => {} }) => {
+// part … 'dungeon'(ダンジョンと装備)/ 'endless'(無限回廊)。渡さなければ両方
+const walk = async (page, { url, rotate = false, visit, log = () => {}, part = '' }) => {
   const at = async (id, name) => {
     if (!(await screenIs(page, id))) { log(`画面 ${id} が開けなかった(${name})`); return false; }
     if (rotate) await turnWide(page);
@@ -82,6 +83,7 @@ const walk = async (page, { url, rotate = false, visit, log = () => {} }) => {
   };
   const go = () => openDungeon(page, url, rotate);
 
+  if (part !== 'endless') {
   // ── ダンジョン ──
   await go();
   await click(page, '[data-rhythm-dungeon-course="middle"]');
@@ -146,6 +148,8 @@ const walk = async (page, { url, rotate = false, visit, log = () => {} }) => {
   await go();
   if (await click(page, '[data-rhythm-dungeon-gear-open]')) await at('gear', '11-gear');
 
+  }
+  if (part === 'dungeon') return;
   // ── 無限回廊 ──
   await go();
   await click(page, '[data-rhythm-dungeon-course="endless"]');
