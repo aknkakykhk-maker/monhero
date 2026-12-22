@@ -94,6 +94,8 @@ const gallery = (kind) => async (s) => {
       });
       if (w.storyFigure) items.push(h('img', { src: w.storyFigure, alt: '', style: { position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'contain' } }));
     });
+    // 事件簿の一覧・栞・手がかりで丸く出る顔(12年前の人も)
+    if (kind === 'story') cast.forEach((c) => { const f = xmasNovelFaceOf(c.id); if (f) items.push(h('img', { src: f, alt: '', style: { position: 'absolute', left: '15%', top: '25%', width: 270, height: 270, objectFit: 'cover', borderRadius: '50%' } })); });
     // 小さい画面(中は本物の画面の大きさ)を、縦横に収まる数だけ並べる。
     //   立ち姿と桃色の影は、まわりの箱の大きさを測って置き場を決めるので、縮めずに小さい箱へそのまま置く
     const plain = kind === 'sil' || kind === 'figure';
