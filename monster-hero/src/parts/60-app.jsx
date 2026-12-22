@@ -15678,7 +15678,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
           // ほかのボスの必殺技の映像(24-battle-fx-boost-movie.jsx・公開の印が入のときだけ)。「流さない」設定・追いつきの間は流さない。戦いの速さに合わせて早める
           : fxSkill==='special' && motionEnemyId && typeof battleFxBoostBossOn==='function' && battleFxBoostBossOn(motionEnemyId)
             && battleFxEffective.specialMovie==='ON' && !(catchUpUntilRef.current>Date.now())
-            ? await battleFxBoostBossPlay({ foeId: motionEnemyId, imgUrl: enemy?.imgUrl, name: intent.label || enemy?.special || '', enemyName: enemy?.name || '', speed: 1000/Math.max(1,battleMs(1000)), shake: battleFxEffective.shake!=='OFF' })
+            ? await battleFxBoostBossPlay({ foeId: motionEnemyId, imgUrl: enemy?.imgUrl, name: intent.label || enemy?.special || '', enemyName: enemy?.name || '', mate: Array.isArray(aimedSlots)&&aimedSlots.length===1?slots[aimedSlots[0]]:null, speed: 1000/Math.max(1,battleMs(1000)), shake: battleFxEffective.shake!=='OFF' })
           : false;
         const fxMs = movieShown ? 1000 : tacticsEnemyMotionMs(motionEnemyId, fxSkill, fxKind==='moo' ? 900 : (intent.type==='SPECIAL' ? 1100 : 450));
         // targets: 狙われた枠(画面が攻撃を味方の枠まで飛ばすのに使う) / ms: 速さの設定を掛けた実際の長さ(動きをこれに合わせる)

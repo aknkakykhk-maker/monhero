@@ -26,7 +26,7 @@ const BattleFxBoostExCutin = ({ cutin, theme, onFail }) => {
     // 立ち絵の用意が間に合わない時は、待たずに今までのカットインを出す
     Promise.race([battleFxBoostExArt(cutin.monId, cutin.imgUrl, cutin.colors).wait, new Promise((q) => timers.push(setTimeout(() => q(null), 150)))]).then((b) => (b ? window.createImageBitmap(b) : null)).then((img) => {
       if (dead) { if (img) img.close(); return; } if (!img) { fail(); return; }
-      try { film = new BattleFxBoostExFilm(cv, window.innerWidth, window.innerHeight, { img, name: cutin.exName, c1: theme.c1, c2: theme.c2, show, to: c && c.width ? [c.left + c.width / 2, c.top + c.height / 2] : null }); } catch (e) { fail(); return; } finally { img.close(); }
+      try { film = new BattleFxBoostExFilm(cv, window.innerWidth, window.innerHeight, { img, name: cutin.exName, cap: BATTLE_FX_BOOST_EX.CAP[cutin.monId], c1: theme.c1, c2: theme.c2, show, to: c && c.width ? [c.left + c.width / 2, c.top + c.height / 2] : null }); } catch (e) { fail(); return; } finally { img.close(); }
       const step = () => {
         if (dead) return; const t = Date.now() - born, now = performance.now(); raf = requestAnimationFrame(step);
         if (now - last < 36) return; last = now; // 毎秒24コマほど

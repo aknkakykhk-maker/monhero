@@ -19,8 +19,8 @@ const battleFxBoostFoeTime = (foeId, type, results, ms, after = false) => {
   if (BATTLE_FX_BOOST_FOES[foeId] && BATTLE_FX_BOOST_FOES[foeId][type]) {
     const a = battleFxBoostFoeBook.act({ id: foeId, type, W: 390 }, { x: 195, y: 300, s: 126, w: 110 }, (results.length ? results : ['hit']).map((res, i) => ({ x: 60 + i * 90, y: 520, h: 54, res })));
     const target = Math.max(a.self ? 700 : 620, (after ? 1500 : ms) + (a.self ? 0 : 230)), fit = a.fit(target);
-    const cut = after ? Math.max(0, fit.inv(a.I) - 150) : 0;
-    v = cut ? { map: (t) => fit.map(t + cut), real: (t) => fit.inv(t) - cut, hit: 150, last: fit.inv(a.I + a.last) - cut, end: Math.min(ms + 230, fit.inv(a.end) - cut), self: a.self } : { map: fit.map, real: fit.inv, hit: fit.inv(a.I), last: fit.inv(a.I + a.last), end: fit.inv(a.end), self: a.self };
+    const lead = BATTLE_FX_BOOST_FOES[foeId][type][1] === 'skydrop' ? 320 : 150, cut = after ? Math.max(0, fit.inv(a.I) - lead) : 0; // 持ち上げて落とす技だけは、空中で回っている所から
+    v = cut ? { map: (t) => fit.map(t + cut), real: (t) => fit.inv(t) - cut, hit: lead, last: fit.inv(a.I + a.last) - cut, end: Math.min(ms + 230, fit.inv(a.end) - cut), self: a.self } : { map: fit.map, real: fit.inv, hit: fit.inv(a.I), last: fit.inv(a.I + a.last), end: fit.inv(a.end), self: a.self };
   }
   if (battleFxBoostFoeTimes.size > 200) battleFxBoostFoeTimes.clear(); battleFxBoostFoeTimes.set(id, v); return v;
 };
@@ -39,6 +39,8 @@ const battleFxBoostFoePlanOf = ({ foeId, act, targets: aimed, results: each, ms,
 // かばう子は、当たる少し前にみんなの枠のまん中へ跳んで出て、受け終えたら自分の枠へ戻る。[x, y, 出ている割合]
 //   枠の絵は隣の枠より前へ出られないので、その間だけ canvas に描く
 const battleFxBoostHop = (time, t, h) => { const up = BFB.cl((t - time.hit + 480) / 260, 0, 1), back = BFB.cl((t - time.last - 260) / 240, 0, 1), e = up < 1 ? 1 - (1 - up) ** 3 : 1 - back * back * (3 - 2 * back); return [h.x * e, h.y * e - 22 * Math.sin(Math.PI * (up < 1 ? up : back)), e]; };
+// 持ち上げられた子など、自分の枠から大きく出ている間も canvas に描く
+const battleFxBoostOut = (t, z) => !!t.art && !t.hop && Math.hypot(z.x || 0, z.y || 0) > t.box * 0.55;
 // 空回しして、敵と狙われた子のこま・canvas が要る時間を決める。geo は画面の px(24-battle-fx-boost-stage.jsx が測る)
 const battleFxBoostFoeSim = (K, plan, geo) => {
   const { A, TG } = geo, act = K.foes.act({ id: plan.foeId, type: plan.act, unique: plan.act === 'special', z: geo.z, W: geo.W }, A, TG), { map, real } = plan.time, STEP = 1000 / 30, end = plan.time.end;
@@ -50,8 +52,8 @@ const battleFxBoostFoeSim = (K, plan, geo) => {
   for (const t of times) {
     const o = at(t), rec = K.rec = { foe: null, ink: false }; act.back(o); act.body(o, K.foeIm); act.front(o); K.c.globalAlpha = 1;
     const kids = act.self ? [] : TG.map((_, i) => act.react(i, o.q - act.dly(i)));
-    const out = !act.self && TG.some((q) => q.hop && battleFxBoostHop(plan.time, t, q.hop)[2] > 0.001);
-    F.push({ t, foe: foeCss(rec.foe || { x: A.x, y: A.y, s: A.s }), kids: kids.map((z, i) => ({ m: kidCss(z), a: out && TG[i].hop ? 0 : n2(num(z.a)) })) });
+    const out = !act.self && TG.some((q, i) => (q.hop ? battleFxBoostHop(plan.time, t, q.hop)[2] > 0.001 : battleFxBoostOut(q, kids[i])));
+    F.push({ t, foe: foeCss(rec.foe || { x: A.x, y: A.y, s: A.s }), kids: kids.map((z, i) => ({ m: kidCss(z), a: out && (TG[i].hop || battleFxBoostOut(TG[i], z)) ? 0 : n2(num(z.a)) })) });
     ink.push([t, act.parts || out || rec.ink || kids.some((z) => z.white > 0.05 || z.ghost > 0.05)]);
   }
   K.rec = null; K.r = keep;
@@ -73,7 +75,7 @@ const battleFxBoostFoePlay = (sim, plan, els, geo) => {
     draw(r, ta, kit, kids) {
       const o = at(ta), reset = () => { kit.c.globalAlpha = 1; r.alpha = 1; r.add = 0; r.tint = 0; };
       act.back(o); reset();
-      if (!act.self) geo.TG.forEach((t, i) => { const im = kids[i], z = im && act.react(i, o.q - act.dly(i)); if (!z) return; const s = t.box; if (t.hop) { const [hx, hy, e] = battleFxBoostHop(plan.time, ta, t.hop); if (e > 0.001) { r.save(); r.translate(t.x - t.hop.x + hx + z.x, t.y - t.hop.y + hy + z.y); r.rotate(z.r); r.scale(z.sx * (1 + 1.1 * e), z.sy * (1 + 1.1 * e)); const glow = r.sprite('acts', 'd#d8f4ff'), hoop = r.sprite('acts', 'x-hoop'), edge = BFB.cl((s * 0.035), 1, 3); if (glow) { r.add = 1; r.alpha = 0.95 * e; r.draw(glow, -s * 1.15, -s * 1.65, s * 2.3, s * 2.3); r.add = 0; }
+      if (!act.self) geo.TG.forEach((t, i) => { const im = kids[i], z = im && act.react(i, o.q - act.dly(i)); if (!z) return; const s = t.box; if (battleFxBoostOut(t, z)) { r.save(); r.translate(t.x + z.x, t.y + z.y); r.rotate(z.r || 0); r.scale(z.sx == null ? 1 : z.sx, z.sy == null ? 1 : z.sy); r.alpha = 1; r.draw(im, -s / 2, -s * 0.96, s, s); r.restore(); } if (t.hop) { const [hx, hy, e] = battleFxBoostHop(plan.time, ta, t.hop); if (e > 0.001) { r.save(); r.translate(t.x - t.hop.x + hx + z.x, t.y - t.hop.y + hy + z.y); r.rotate(z.r); r.scale(z.sx * (1 + 1.1 * e), z.sy * (1 + 1.1 * e)); const glow = r.sprite('acts', 'd#d8f4ff'), hoop = r.sprite('acts', 'x-hoop'), edge = BFB.cl((s * 0.035), 1, 3); if (glow) { r.add = 1; r.alpha = 0.95 * e; r.draw(glow, -s * 1.15, -s * 1.65, s * 2.3, s * 2.3); r.add = 0; }
         r.tint = battleFxBoostTint('#d8f4ff', 1); r.alpha = 0.9 * e; for (const [ex, ey] of [[-edge, 0], [edge, 0], [0, -edge], [0, edge]]) r.draw(im, -s / 2 + ex, -s * 0.96 + ey, s, s); r.tint = 0; r.alpha = 1; r.draw(im, -s / 2, -s * 0.96, s, s); r.add = 1; r.alpha = 0.22 * e; r.draw(im, -s / 2, -s * 0.96, s, s); if (hoop) { r.alpha = 0.7 * e; r.draw(hoop, -s * 0.85, -s * 1.33, s * 1.7, s * 1.7); } r.add = 0; r.restore(); } } if (z.ghost > 0.05) { r.alpha = z.ghost; r.draw(im, t.x - s / 2, t.y - s * 0.96, s, s); } if (z.white > 0.05) { r.save(); r.translate(t.x + z.x, t.y + z.y); r.rotate(z.r); r.scale(z.sx, z.sy); r.add = 1; r.alpha = Math.min(1, z.white); r.draw(im, -s / 2, -s * 0.96, s, s); r.restore(); } reset(); });
       act.body(o, kit.foeIm); reset(); act.front(o); reset();
     },

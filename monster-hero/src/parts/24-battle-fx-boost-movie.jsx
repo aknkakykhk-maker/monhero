@@ -77,15 +77,17 @@ const battleFxBoostBossSound = (foeId, at, rate) => {
   return () => { timers.forEach(clearTimeout); if (one) stops.forEach((f) => f()); };
 };
 const BATTLE_FX_BOOST_BOSS_QUICK = Object.freeze({ speed: 3.5, start: 800, rate: 4 }); // ×4 は寄りを省き、山場だけを0.2秒ほど(社長 12/22「周回だけ短く」。1回の長さを今までの約0.8秒に近づける)
-const battleFxBoostBossPlay = async ({ foeId, imgUrl, name, enemyName, speed = 1, shake = true }) => {
+//   mate = 狙われた味方。持ち上げる技(カワズモー)では、用意できていれば一緒に映す
+const battleFxBoostBossPlay = async ({ foeId, imgUrl, name, enemyName, speed = 1, shake = true, mate = null }) => {
   if (!battleFxBoostBossOn(foeId) || !imgUrl) return false;
-  const [, show, c1, c2, face, scale, , mouth, near] = BATTLE_FX_BOOST_EX.BOSS[foeId], B = BattleFxBoostExFilm.BOSS, Q = BATTLE_FX_BOOST_BOSS_QUICK, quick = speed >= Q.speed, rate = quick ? Q.rate : BattleFxBoostExFilm.rate(speed);
+  const [, show, c1, c2, face, scale, , mouth, near, hold, cap] = BATTLE_FX_BOOST_EX.BOSS[foeId], B = BattleFxBoostExFilm.BOSS, Q = BATTLE_FX_BOOST_BOSS_QUICK, quick = speed >= Q.speed, rate = quick ? Q.rate : BattleFxBoostExFilm.rate(speed);
   const small = async () => { const im = new Image(); im.src = imgUrl; await im.decode(); return im; }, big = battleFxBoostBossBlobs.get(foeId), late = (ms) => new Promise((q) => setTimeout(() => q(null), ms));
   let img = !quick && big ? await Promise.race([big.then((b) => (b ? window.createImageBitmap(b) : null)).catch(() => null), late(250)]) : null; // 大きい絵が間に合わなければ、いま出ている絵で
   if (!img) img = await Promise.race([small().catch(() => null), late(400)]);
+  const mb = hold && mate ? battleFxBoostExArt(mate.id, mate.imgUrl, mate.colors).blob : null, mi = mb ? await window.createImageBitmap(mb).catch(() => null) : null;
   if (!img || !battleFxBoostBossOn(foeId)) return false; BATTLE_FX_BOOST.slim(battleFxBoostFoeSets(foeId));
   return battleFxBoostFilmRun({
-    make: (cv, w, h) => { const film = new BattleFxBoostExFilm(cv, w, h, { boss: true, img, name, tag: enemyName, c1, c2, show, face, scale, mouth: mouth || undefined, near: near || undefined, eco: quick || undefined, calm: !shake }); if (img.close) img.close(); return film; },
+    make: (cv, w, h) => { const film = new BattleFxBoostExFilm(cv, w, h, { boss: true, img, name, tag: enemyName, c1, c2, show, face, scale, mouth: mouth || undefined, near: near || undefined, cap: cap || undefined, mid: cap ? 0.4 : undefined, mate: mi || undefined, eco: quick || undefined, calm: !shake }); [img, mi].forEach((q) => { if (q && q.close) q.close(); }); return film; },
     T: { eye: 0, skip: B.skip, open: B.open, end: B.end }, gap: 40, rate, start: quick ? Q.start : 0, tipAt: 250, cover: [260, B.open - 60], sound: (at) => battleFxBoostBossSound(foeId, at, rate),
   });
 };

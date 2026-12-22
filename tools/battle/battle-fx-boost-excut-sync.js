@@ -9,12 +9,14 @@ const need = (ok, why) => { if (!ok) { console.error('NG:', why); process.exit(1
 need(DIR && fs.existsSync(path.join(DIR, 'excut.js')) && fs.existsSync(path.join(DIR, 'excut-shows.js')), '見本のフォルダを渡してください');
 let shows = fs.readFileSync(path.join(DIR, 'excut-shows.js'), 'utf8'), cut = fs.readFileSync(path.join(DIR, 'excut.js'), 'utf8');
 const swap = (s, a, b, what) => { need(s.split(a).length === 2, `${what} が見つかりません`); return s.replace(a, () => b); };
-shows = swap(shows, '(() => {\n', 'const BATTLE_FX_BOOST_EX = (() => {\n', '見せ場の始まり'); need(/window\.FXExShows = \{.*\};/.test(shows), '見せ場の終わり'); shows = shows.replace(/window\.FXExShows = \{.*\};/, 'return { X, HELP, MAP, BOSS };');
+shows = swap(shows, '(() => {\n', 'const BATTLE_FX_BOOST_EX = (() => {\n', '見せ場の始まり'); need(/window\.FXExShows = \{.*\};/.test(shows), '見せ場の終わり'); const cap = /CAP: (\{[^}]*\})/.exec(shows); need(cap, '引き伸ばしの上限(CAP)'); shows = shows.replace(/window\.FXExShows = \{.*\};/, () => `return { X, HELP, MAP, BOSS, CAP: ${cap[1]} };`);
 cut = swap(cut, '(() => {\n', 'const BattleFxBoostExFilm = (() => {\n', '部品の始まり'); cut = swap(cut, 'window.FXExCut = FXExCut;', 'return FXExCut;', '部品の終わり'); cut = swap(cut, '= window.FXExShows;', '= BATTLE_FX_BOOST_EX;', '見せ場の受け取り');
 // ボスの大きい絵(寄りと全身で使う)。版を付けて表に書く
 const ART = path.join(ROOT, 'monster-hero/images/fx/battle/boss'), arts = fs.readdirSync(path.join(DIR, 'boss-art')).filter((f) => f.endsWith('.webp')).sort(); fs.rmSync(ART, { recursive: true, force: true }); fs.mkdirSync(ART, { recursive: true });
 const artOf = arts.map((f) => { const b = fs.readFileSync(path.join(DIR, 'boss-art', f)); fs.writeFileSync(path.join(ART, f), b); return `  '${f.slice(0, -5)}': 'images/fx/battle/boss/${f}?v=${crypto.createHash('md5').update(b).digest('hex').slice(0, 12)}',`; });
-cut = swap(cut, 'if (o.boss || !(this.Z.clock || o.calm || !cv.parentNode)) {', 'if (!o.eco && !FXExCut.weak && (o.boss || !(this.Z.clock || o.calm || !cv.parentNode))) {', '細かい体を重ねる条件'); // 軽い描き方で始める時は、細かい体の絵と2枚目の面を作らない(メモリ)
+// 軽い描き方で始める時は手前の面(WebGL)を作らず、途中で替わった時は手放す(メモリ)
+cut = swap(cut, 'this.B = this.gl(mk(document.createElement(\'canvas\'), true), o.boss ? .7 : .6, c, tt);', 'const bc = mk(document.createElement(\'canvas\'), true); if (!o.eco && !FXExCut.weak) this.B = this.gl(bc, o.boss ? .7 : .6, c, tt);', '手前の面');
+cut = swap(cut, 'c.height = Math.round(this.H * .6); }', 'c.height = Math.round(this.H * .6); if (this.B) { const e = this.B.g.getExtension(\'WEBGL_lose_context\'); if (e) e.loseContext(); this.B.g.canvas.width = this.B.g.canvas.height = 1; this.B = null; } }', '軽い描き方への切り替え');
 cut = cut.replace(/([^.\w])getComputedStyle\(/g, '$1window.getComputedStyle(');
 need(!/window\.(?!getComputedStyle)/.test(shows + cut), '見本の置き場所(window.)に頼る行が残っています');
 let snd = fs.readFileSync(path.join(SND, 'fx-sounds.js'), 'utf8'); snd = swap(snd, '(() => {\n', 'const BATTLE_FX_BOOST_SOUNDS = (() => {\n', '音の表の始まり'); snd = swap(snd, "if (typeof module !== 'undefined' && module.exports) module.exports = T; else window.FXSounds = T;", 'return T;', '音の表の終わり');
