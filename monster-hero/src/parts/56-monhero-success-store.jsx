@@ -585,7 +585,8 @@ const msxSceneBg = (turn = 1) => {
   const [time, label] = MSX_TIMES[(t - 1) % 3];
   const cal = msxCalendar(t);
   const pick = typeof window !== 'undefined' && typeof window.successHomeScene === 'function' ? window.successHomeScene(cal.season, time) : null;
-  return { bg: pick && pick.image ? pick.image : MSX_OLD_BG[time], time: label, season: cal.season };
+  const bg = pick && pick.image ? pick.image : MSX_OLD_BG[time];
+  return { bg: typeof msxPolBg === 'function' ? msxPolBg(bg) : bg, time: label, season: cal.season };
 };
 // 大会の会場(debut / cup / hero / summit)
 const msxVenueBg = (venue) => { const f = typeof window !== 'undefined' && typeof window.successSceneById === 'function' ? window.successSceneById(`venue-${venue}`) : null; return f && f.image ? f.image : 'images/story-bg/monhero_town.jpg'; };
