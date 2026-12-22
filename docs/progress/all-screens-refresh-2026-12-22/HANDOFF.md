@@ -20,11 +20,16 @@
 | 物 | 担当 | 今の先端 |
 | --- | --- | --- |
 | カードの戦い方の画面・対戦の音 | タクジョウくん `claude/card-refresh-takujo-20261222` | 94201c59 |
-| 戦術カードの絵 | フダエくん `claude/card-tactic-art-20261222` | 8efd9f8f(検査中) |
-| パックの円盤石が割れる光 | パックくん `claude/card-pack-refresh-20261222` | 社長OK待ち |
+| 戦術カードの絵 | フダエくん `claude/card-tactic-art-20261222` | d0e2034c(検査済み。絵の一部は社長OK前なので、入れる前に窓口へ確かめる) |
+| パックの円盤石が割れる光(社長OK。PR に書く数字はパックの README) | パックくん `claude/card-pack-refresh-20261222` | 6621ba1e |
+| ビートのマルチの抽選と数え下げの音(社長OK) | キョクメンくん `claude/beat-room-sounds-20261222` | 重い検査の結果待ち |
 | もらう演出の音の遅れの直し | オイワイくん2 `claude/reward-fx-20261222` | 01571989 |
 | 神殿と強化の音の時刻そろえ | ギシキくん `claude/temple-refresh-d-20261222` | f27a4670 の続き(検査中) |
 | 助手ライフの音の now・無音の場面の音 | ヘヤくん・オンガクくん | まだ |
+
+私(まとめ役)が次の PR でやる物:
+- `body:has` を、部品の側に目印を付ける書き方へ替える(窓口。見た目は変えない)。`69-home-refresh.jsx` の2行(裏クイックの札)と、`77-screen-rhythm-multi.jsx` の `body:has([data-rhythm-mode-select])` の十数行
+- **12/31 4:00 より前に**: 新しいホームで、催しのボス(黒いサンタ・咎)と助手の吹き出しが重ならないかを見る(シクミくん2)。320×568・375×667・390×664・横568×320、コメント「入」。`HOME_REFRESH=1 node tools/assistant/assistant-life-home-layout-check.js --shots`(「吹き出し×ジャック」と出たら重なり)
 
 **ボタンの音 `claude/ui-se-release` は次の PR にも入れない**。印を入れる時に、別の PR で一緒に出す(窓口の決め。`docs/progress/handoff/dev-home-refresh-2026-12-22.md` の「公開する時」)。
 
