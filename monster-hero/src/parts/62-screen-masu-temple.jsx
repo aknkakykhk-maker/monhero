@@ -277,7 +277,7 @@ function MasuSoulRankScreen({
 function MasuRegenerationResult({
   onCloseRegenerationResult, regenerationResult,
 }) {
-if (homeRefreshOn()) return <RefreshDiscRite key={regenerationResult.masu.id} masu={regenerationResult.masu} base={regenerationResult.base} onClose={onCloseRegenerationResult}/>;
+if (homeRefreshOn()) return <RefreshDiscRite key={regenerationResult.masu.id} masu={regenerationResult.masu} base={regenerationResult.base} again={regenerationResult.cost>0} onClose={onCloseRegenerationResult}/>;
 const statRows=[['ライフ','hp','baseHp'],['ちから','atk','baseAtk'],['丈夫さ','def','baseDef'],['ガッツ','guts','baseGuts']];return <div className="mh-regeneration-animation" role="dialog" aria-modal="true"><img src={REGENERATION_DISC_IMAGE} alt="円盤石" className="mh-regeneration-disc"/><div className="mh-regeneration-born"><img src={regenerationResult.base.iconUrl} alt={regenerationResult.masu.name} className="w-28 h-28 object-contain mx-auto"/><h3>モンスター誕生！</h3><div className="text-[10px] text-slate-400 font-bold mt-1">ベースモンの基礎値との差</div><div className="grid grid-cols-2 gap-1 text-[11px] text-left mt-2">{statRows.map(([label,key,baseKey])=>{const value=regenerationResult.masu.individualStats[key];const delta=value-regenerationResult.base[baseKey];return <span key={key}>{label} <b>{value} <small className={`text-[10px] ${delta>0?'text-emerald-300':delta<0?'text-red-300':'text-slate-400'}`}>（{delta>0?'+':delta<0?'':'±'}{delta}）</small></b></span>;})}</div><button onClick={onCloseRegenerationResult} className="mt-4 w-full min-h-[52px] rounded-xl bg-amber-500 text-sm font-black text-black active:scale-[.98]">一覧へ戻る</button></div></div>;
 }
 
@@ -302,6 +302,7 @@ function MasuRebirthAnimation({
 }) {
   React.useEffect(()=>{ if(typeof assistantLifeTemplePerk==='function') void assistantLifeTemplePerk(); },[]); // 助手ライフ: 神殿にいる助手との仲良し度(1日1回)
 
+      if (homeRefreshOn()) return <RefreshRebirthRite key={rebirthAnimation.masu.id} a={rebirthAnimation}/>;
       const starList=breakthroughStars(rebirthAnimation.masu.rebirthCount||1);
       const finalBreak=isFinalBreakthroughCount(rebirthAnimation.masu.rebirthCount);
       return <div className="mh-breakthrough-animation" role="status" aria-live="polite">
@@ -320,6 +321,7 @@ function MasuTranscendAnimation({
   transcendAnimation,
 }) {
   React.useEffect(()=>{ if(typeof assistantLifeTemplePerk==='function') void assistantLifeTemplePerk(); },[]); // 助手ライフ: 神殿にいる助手との仲良し度(1日1回)
+  if (homeRefreshOn()) return <RefreshTranscendRite key={transcendAnimation.masu.id} a={transcendAnimation}/>;
   return (
 <div className="mh-transcend-animation" role="status" aria-live="polite">
       <div className="mh-transcend-converge" aria-hidden="true"><i style={{'--i':0}}/><i style={{'--i':1}}/><i style={{'--i':2}}/><i style={{'--i':3}}/><i style={{'--i':4}}/><i style={{'--i':5}}/><i style={{'--i':6}}/><i style={{'--i':7}}/></div>
@@ -355,6 +357,7 @@ function MasuSoulRankAnimation({
     return ()=>clearInterval(tick);
   }, []);
   const roman = ['','Ⅰ','Ⅱ','Ⅲ','Ⅳ','Ⅴ'];
+  if (homeRefreshOn()) return <RefreshSoulRite key={a.masu.id} a={a}/>;
   return (
 <div data-soul-rank-animation role="status" aria-live="polite" className={`mh-soulevo${a.toStage===5?' is-final':''}`} style={{'--accent':a.step.accent}}>
       <div className="mh-soulevo-beams" aria-hidden="true">{Array.from({length:9},(_,i)=><i key={i} style={{'--i':i}}></i>)}</div>
@@ -377,6 +380,7 @@ function MasuReincarnateAnimation({
   reincarnateAnimation,
 }) {
   React.useEffect(()=>{ if(typeof assistantLifeTemplePerk==='function') void assistantLifeTemplePerk(); },[]); // 助手ライフ: 神殿にいる助手との仲良し度(1日1回)
+  if (homeRefreshOn()) return <RefreshReincarnateRite key={reincarnateAnimation.masu.id} a={reincarnateAnimation}/>;
   return (
 <div className="mh-reincarnation-animation" role="status" aria-live="polite">
       {/* 層の順番はCSSのz-indexで決めている(放射光0 → 本体1 → 粒2 → 輪3 → 閃光5 → 文字6)。

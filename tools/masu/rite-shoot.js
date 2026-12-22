@@ -14,11 +14,11 @@ const SCENES = {
   list: { go: [/^M\/B管理/, /^マスモン/] },
   detail: { go: [/^M\/B管理/, /^マスモン/, new RegExp(process.env.RITE_MON || 'シンカ')], keep: true },
   battle: { run: (s) => require('../browser/visual-scenes').SCENES.find((x) => x.id === 'battle-play').go(s) },
-  fusion: { go: [/^神殿$/, /^合体 /, /ゴーレム/, /ハム/, /で確認へ$/], hit: /^合体する/ },
+  fusion: { go: [/^神殿$/, /^合体 /, /ゴーレム/, /ハム/, /で確認へ$/], hit: /^通常合体/ },
   transcend: { go: [/^神殿$/, /^超越 /, /チョウエツ/], hit: /超越する/ },
-  soul: { go: [/^神殿$/, /^魂格進化 /, /シンカ/], hit: /魂格.*(進化|する)/ },
-  rebirth: { go: [/^神殿$/, /^限界突破 /, /モッチー/], hit: /限界突破する/ },
-  reincarnate: { go: [/^神殿$/, /^転生 /, /テンセイ/], hit: /転生する/ },
+  soul: { go: [/^神殿$/, /^魂格進化 /, /シンカ/], hit: /進化(する|させる)$/ },
+  rebirth: { go: [/^神殿$/, /^限界突破 /, /モッチー/, /^あとで決める/], hit: /限界突破(する|$)/ },
+  reincarnate: { go: [/^神殿$/, /^転生 /, /テンセイ/, /^あとで決める/], hit: /転生(する|$)/ },
 };
 const http = require('http'), TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.mp3': 'audio/mpeg', '.svg': 'image/svg+xml' };
 const serve = () => new Promise((ok) => { const s = http.createServer((q, r) => { const p = path.join(ROOT, decodeURIComponent(q.url.split('?')[0])); if (!p.startsWith(ROOT + path.sep) || !fs.existsSync(p) || fs.statSync(p).isDirectory()) { r.writeHead(404); r.end(); return; } r.writeHead(200, { 'content-type': TYPES[path.extname(p).toLowerCase()] || 'application/octet-stream' }); fs.createReadStream(p).pipe(r); }); s.listen(0, () => ok(s)); });

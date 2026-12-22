@@ -21,10 +21,16 @@ const riteSounds = (list) => {
   return () => { off = true; timers.forEach(clearTimeout); live.forEach((s) => { try { s.stop(0.12); } catch (_) { /* もう終わっている */ } }); };
 };
 
+// とばすボタン。どこを押しても飛ばせるが、何度もやる人のために押す所を見せる
+const RiteSkip = ({ often, onSkip }) => <button type="button" className={`mh-rite-skip${often ? ' is-often' : ''}`} onClick={(e) => { e.stopPropagation(); onSkip(); }}>スキップ ▶</button>;
+
 // 円盤石の再生。円盤がCDのように回り、光の柱からモンスターが現れて、結果の札が出る。どこを押しても最後の形へ飛ぶ
 const RITE_DISC_ROWS = [['ライフ', 'hp', 'baseHp'], ['ちから', 'atk', 'baseAtk'], ['丈夫さ', 'def', 'baseDef'], ['ガッツ', 'guts', 'baseGuts']];
-const RefreshDiscRite = ({ masu, base, onClose }) => {
-  const host = useRef(null), skip = useRef(() => {}), [done, setDone] = useState(false), tier = riteDiscTier(masu, base), art = base.imgUrl || base.iconUrl;
+// born を渡すと、能力の札の代わりに説明文だけを出す(円盤石を買って新しいモンスターが生まれた時)。born = { note, label }。このとき masu は { id, name } だけでよい
+let riteDiscSeen = 0; // この端末で開いてから見た回数。2回目からは、とばすボタンを大きく出す
+const RefreshDiscRite = ({ masu, base, onClose, born = null, again = false }) => {
+  const host = useRef(null), skip = useRef(() => {}), [done, setDone] = useState(false), tier = born ? 0 : riteDiscTier(masu, base), art = base.imgUrl || base.iconUrl;
+  const [often] = useState(() => again || riteDiscSeen > 0); useEffect(() => { riteDiscSeen += 1; }, []);
   useEffect(() => {
     const el = host.current; let fx = null, raf = 0, start = 0, gone = false, quiet = () => {}, jump = prefersReducedMotion();
     const finish = () => setDone(true);
@@ -33,7 +39,7 @@ const RefreshDiscRite = ({ masu, base, onClose }) => {
       if (gone) { made.free(); return; }
       fx = made; el.setAttribute('data-ready', '1'); if (jump) { fx.render(fx.T.end); finish(); return; }
       const { up, burst } = fx.T;
-      quiet = riteSounds([[Math.max(0, up - 940), 'audio/se-ms-big-rise.mp3', up + 40], [burst, 'audio/se-raid-boom.mp3'], [burst, 'audio/se-ms-magic-l.mp3']]);
+      quiet = riteSounds([[120, 'audio/se-raid-charge.mp3'], [Math.max(0, up - 1150), 'audio/se-ms-big-rise.mp3', up + 90], [burst, 'audio/se-raid-boom.mp3'], [burst, 'audio/se-ms-magic-l.mp3']]);
       const step = (now) => { if (!start) start = now; const t = now - start; fx.render(t); if (t >= fx.T.end) finish(); if (t < fx.rest) raf = requestAnimationFrame(step); };
       raf = requestAnimationFrame(step);
     }).catch(() => { if (gone) return; el.setAttribute('data-ready', 'plain'); finish(); }); // 描けない端末は、結果の札だけを出す
@@ -51,11 +57,99 @@ const RefreshDiscRite = ({ masu, base, onClose }) => {
       <div data-rite="result" className="mh-rite-result">
         <div className="mh-rite-name"><b>{masu.name}</b><span>誕生！</span></div>
         <div className="mh-rite-plate">
-          <p>基礎値との差</p>
-          <div className="mh-rite-stats">{RITE_DISC_ROWS.map(([label, key, baseKey]) => { const value = masu.individualStats[key], gap = value - base[baseKey]; return <div key={key} data-rite-row className={gap > 0 ? 'is-up' : gap < 0 ? 'is-down' : ''}><i>{label}</i><b>{value}</b><u>{gap > 0 ? '+' : gap < 0 ? '−' : '±'}{Math.abs(gap)}</u></div>; })}</div>
+          {born ? <p className="is-note">{jaWrap(born.note || '')}</p> : <p>基礎値との差</p>}
+          {!born && <div className="mh-rite-stats">{RITE_DISC_ROWS.map(([label, key, baseKey]) => { const value = masu.individualStats[key], gap = value - base[baseKey]; return <div key={key} data-rite-row className={gap > 0 ? 'is-up' : gap < 0 ? 'is-down' : ''}><i>{label}</i><b>{value}</b><u>{gap > 0 ? '+' : gap < 0 ? '−' : '±'}{Math.abs(gap)}</u></div>; })}</div>}
         </div>
-        <PlateButton wide disabled={!done} onClick={onClose} className="w-full">一覧へ戻る</PlateButton>
+        <PlateButton wide disabled={!done} onClick={onClose} className="w-full">{born ? born.label || '閉じる' : '一覧へ戻る'}</PlateButton>
       </div>
+      {!done && <RiteSkip often={often} onSkip={() => skip.current()}/>}
     </div>
   );
+};
+
+// 儀式の演出を出している時間。押して早く閉じたら、残りの時計も止める(次の儀式を、前の時計が閉じてしまわないように)
+let riteCloseNow = () => {};
+const riteHold = (close, ms) => {
+  let done = false; const run = () => { if (done) return; done = true; clearTimeout(id); close(); }, id = setTimeout(run, homeRefreshOn() ? Math.max(ms, 4100) : ms);
+  riteCloseNow = run; return run;
+};
+
+// 合体・限界突破・超越・魂格進化・転生の演出。1回押すと最後の形へ飛び、もう1回押すと閉じる
+const RITE_SOUNDS = {
+  fusion: (b) => [[250, 'audio/se-bt-magic-cast.mp3'], [b, 'audio/se-ms-magic-l.mp3'], [b, 'audio/se-raid-boom.mp3']],
+  rebirth: (b) => [[Math.max(0, b - 780), 'audio/se-ms-cut-rise.mp3', b], [b, 'audio/se-ms-strike-l.mp3'], [b + 60, 'audio/se-bt-holy-hit.mp3']],
+  transcend: (b) => [[420, 'audio/se-ms-strike-s.mp3'], [830, 'audio/se-ms-strike-s.mp3'], [1200, 'audio/se-ms-strike-l.mp3'], [b, 'audio/se-raid-boom-big.mp3'], [b, 'audio/se-ms-magic-l.mp3']],
+  soul: (b) => [[Math.max(0, b - 1250), 'audio/se-ms-big-rise.mp3', b - 40], [b, 'audio/se-ms-fire.mp3'], [b, 'audio/se-ms-magic-l.mp3']],
+  reincarnate: (b) => [[Math.max(0, b - 1150), 'audio/se-ms-big-rise.mp3', b - 60], [b, 'audio/se-ms-magic-l.mp3'], [b, 'audio/se-raid-boom.mp3']],
+};
+const RefreshRite = ({ kind, main, sub, from = 0, to = 0, word, star, title, badge, children, onClose, silent = false }) => {
+  const host = useRef(null), skip = useRef(() => {}), [done, setDone] = useState(false);
+  useEffect(() => {
+    const el = host.current; let fx = null, raf = 0, start = 0, gone = false, quiet = () => {}, jump = prefersReducedMotion(); const finish = () => setDone(true), cut = [];
+    skip.current = () => { jump = true; quiet(); if (!fx) return; cancelAnimationFrame(raf); fx.render(fx.T.end); finish(); };
+    const result = el.querySelector('[data-rite="result"]'), wide = el.offsetWidth > el.offsetHeight;
+    for (const [n, s] of [['aura-from', from], ['aura-to', to]]) { const c = el.querySelector(`[data-rite="${n}"]>canvas`); if (c && s) cut.push(soulAuraMount(c, { stage: s, size: 320, px: 480, sparks: true, still: prefersReducedMotion() })); }
+    riteDiscMount(el, { W: el.offsetWidth, H: el.offsetHeight, kind, stage: to, bottom: wide ? 0 : Math.min(el.offsetHeight * .44, result.offsetHeight), top: parseFloat(getComputedStyle(el).paddingTop) || 0 }).then((made) => {
+      if (gone) { made.free(); return; }
+      fx = made; el.setAttribute('data-ready', '1'); if (jump) { fx.render(fx.T.end); finish(); return; }
+      if (!silent) quiet = riteSounds(RITE_SOUNDS[kind](fx.T.burst));
+      const step = (now) => { if (!start) start = now; const t = now - start; fx.render(t); if (t >= fx.T.end) finish(); if (t < fx.rest) raf = requestAnimationFrame(step); };
+      raf = requestAnimationFrame(step);
+    }).catch(() => { if (gone) return; el.setAttribute('data-ready', 'plain'); finish(); });
+    return () => { gone = true; cancelAnimationFrame(raf); quiet(); cut.forEach((f) => f()); if (fx) fx.free(); };
+  }, []);
+  const layer = (n) => <canvas data-rite={n} aria-hidden="true"/>;
+  const mon = (n, m) => [0, 1].map((lit) => <div key={n + lit} data-rite={n} className={lit ? 'is-lit' : ''} aria-hidden="true"><DyedMonsterImage baseId={m.baseId} src={m.src} alt="" masuColors={m.colors} className="w-full h-full object-contain" draggable={false}/></div>);
+  return (
+    <div ref={host} data-mh-rite={kind} className="mh-rite" role="dialog" aria-modal="true" aria-label={title} onClick={() => { if (done) onClose(); else skip.current(); }}>
+      <div data-rite="cam">{layer('art')}{layer('face')}{layer('blur')}</div>
+      <div data-rite="dim"/><div data-rite="foot"/>
+      <div data-rite="cam2">{layer('sheen')}{layer('glow')}</div>
+      {layer('back')}<div data-rite="shade"/>
+      {from > 0 && <div data-rite="aura-from" aria-hidden="true"><canvas/></div>}{to > 0 && <div data-rite="aura-to" aria-hidden="true"><canvas/></div>}
+      {mon('mon', main)}{sub && mon('sub', sub)}
+      {layer('front')}{star && <div data-rite="star" aria-hidden="true">{star}</div>}{word && <div data-rite="word" aria-hidden="true">{word}</div>}<div data-rite="flash"/>
+      <div data-rite="result" className="mh-rite-result" role="status" aria-live="polite">
+        <div className="mh-rite-name"><b>{main.name}</b><span>{title}</span></div>
+        <div className="mh-rite-plate">{badge && <div className="mh-rite-badge">{badge}</div>}<div className="mh-rite-stats">{children}</div></div>
+        <PlateButton wide disabled={!done} onClick={(e) => { if (e && e.stopPropagation) e.stopPropagation(); onClose(); }} className="w-full">閉じる</PlateButton>
+      </div>
+      {!done && <RiteSkip often onSkip={() => skip.current()}/>}
+    </div>
+  );
+};
+// 結果の札の1行。wide = 2列ぶんの幅
+const RiteRow = ({ label, value, gain, wide = false }) => <div data-rite-row className={`${wide ? 'is-wide ' : ''}${gain ? 'is-up' : ''}`}><i>{label}</i><b>{value}</b>{gain ? <u>{gain}</u> : null}</div>;
+const riteMon = (masu, base) => ({ baseId: masu.baseId, src: (base && (base.imgUrl || base.iconUrl)) || '', colors: getMasuColors(masu), name: masu.name });
+const RITE_ROMAN = ['', 'Ⅰ', 'Ⅱ', 'Ⅲ', 'Ⅳ', 'Ⅴ'];
+const RiteSkillRow = ({ a }) => (a.raisesSkill === false ? <RiteRow wide label="固有技ポイント" value={`所持 ${a.keptSkillPoints}`} gain="+1"/> : <RiteRow wide label={a.skillName} value={`Lv.${a.skillLevel}`} gain="UP"/>);
+const RefreshRebirthRite = ({ a }) => {
+  const stars = breakthroughStars(a.masu.rebirthCount || 1), final = isFinalBreakthroughCount(a.masu.rebirthCount);
+  return <RefreshRite kind="rebirth" main={riteMon(a.masu, a.base)} title={final ? '最終限界突破！' : '限界突破！'} star={renderBreakthroughStar(stars[0], 'new')} badge={stars.map((s, i) => renderBreakthroughStar(s, i))} onClose={() => riteCloseNow()}>
+    <RiteRow label="Lv上限" value={a.masu.levelCap}/><RiteRow label="強化P" value="" gain={`+${a.gainedPoints}`}/><RiteSkillRow a={a}/>
+  </RefreshRite>;
+};
+const RefreshTranscendRite = ({ a }) => <RefreshRite kind="transcend" main={riteMon(a.masu, a.base)} title="超越！" word="超越" onClose={() => riteCloseNow()}>
+  <RiteRow wide label="Lv上限" value={`${a.fromLevelCap} → ${a.toLevelCap}`} gain="解放"/><RiteRow wide label="超越ポイント" value="" gain="解放"/>
+</RefreshRite>;
+const RefreshSoulRite = ({ a }) => <RefreshRite kind="soul" main={riteMon(a.masu, a.base)} from={a.fromStage} to={a.toStage} title="魂格進化！" onClose={() => riteCloseNow()}>
+  <RiteRow wide label="魂格" value={`${a.fromStage > 0 ? RITE_ROMAN[a.fromStage] : 'なし'} → ${RITE_ROMAN[a.toStage]}`}/><RiteRow wide label="Lv上限" value={`${a.fromLevelCap} → ${a.toLevelCap}`} gain="UP"/>
+</RefreshRite>;
+const RefreshReincarnateRite = ({ a }) => {
+  const count = normalizeMasuProgression(a.masu).reincarnateCount, many = a.bulk > 1;
+  return <RefreshRite kind="reincarnate" main={many ? { ...riteMon(a.masu, a.base), name: `${a.bulk}体` } : riteMon(a.masu, a.base)} title={many ? `計${a.total || a.bulk}回の転生！` : a.times > 1 ? `転生 ×${a.times}！` : '転生！'} onClose={() => riteCloseNow()}>
+    {a.bulk ? <><RiteRow wide label="1回ごとに" value={`Lv.−${REINCARNATE_LEVEL_DROP}`} gain={`強化P +${REINCARNATE_POINTS}`}/><RiteRow wide label="固有技ポイント" value="1回ごとに" gain="+1"/></>
+      : <><RiteRow label="Lv" value={`${a.fromLevel} → ${a.nextLevel}`}/><RiteRow label="転生" value={`${count}回`}/><RiteSkillRow a={a}/><RiteRow wide label="強化ポイント" value={Number(a.nextPoints || 0).toLocaleString()}/></>}
+  </RefreshRite>;
+};
+const RefreshFusionRite = ({ d, onClose }) => {
+  const mainBase = ALL_PLAYER_MONSTERS[d.mainBaseId], subBase = ALL_PLAYER_MONSTERS[d.subBaseId], pic = (b, icon) => (b && (b.imgUrl || b.iconUrl)) || icon;
+  return <RefreshRite kind="fusion" silent main={{ baseId: d.mainBaseId, src: pic(mainBase, d.mainIconUrl), colors: d.mainColors, name: d.mainName }} sub={{ baseId: d.subBaseId, src: pic(subBase, d.subIconUrl), colors: d.subColors }} title="合体完了！" onClose={onClose}>
+    <RiteRow wide label="絆Lv" value={`${d.before.level} → ${d.after.level}`} gain={d.gainedLevels > 0 ? `+${d.gainedLevels}` : ''}/>
+    <RiteRow wide label={d.subCount > 1 ? `副${d.subCount}体の絆経験値` : `${d.subName}の絆経験値`} value="" gain={`+${d.gainedXp.toLocaleString()}`}/>
+    {d.soulRankInherited && <RiteRow wide label="魂格を継承" value={`${d.soulRankFromStage > 0 ? RITE_ROMAN[d.soulRankFromStage] : 'なし'} → ${RITE_ROMAN[d.soulRankToStage]}`}/>}
+    {d.inherited && <RiteRow wide label="固有技を継承" value={d.subName}/>}
+    {d.inheritedReincarnateCount > 0 && <RiteRow wide label={`転生ボーナス ${d.inheritedReincarnateCount}回分`} value="" gain={`強化P +${d.inheritedReincarnatePoints}`}/>}
+    <RiteRow wide label="使ったダイヤ" value={d.cost.toLocaleString()}/>
+  </RefreshRite>;
 };

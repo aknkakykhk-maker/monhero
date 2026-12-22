@@ -395,6 +395,9 @@ function MasuFusionScreen({
         );
       }
 
+      // 新しい見た目(印 homeRefreshOn): 演出と結果を1つの画面で続けて出す。どちらの段でも同じ部品なので、途中で作り直されない
+      if ((fusionStep==='anim'||fusionStep==='result') && fusionResultData && homeRefreshOn()) return <RefreshFusionRite d={fusionResultData} onClose={continueFusionFlow}/>;
+
       if (fusionStep==='anim') {
         const d = fusionResultData;
         if (!d) return null;

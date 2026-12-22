@@ -11345,7 +11345,7 @@ function MonsterHeroGame() {
       const skill = result.raisesSkill ? getRebirthSkillChoices(masu).find(choice=>choice.key===result.skillKey) : null;
       setRebirthAnimation({ masu:result.nextMasu, base, raisesSkill:result.raisesSkill, keptSkillPoints:result.keptSkillPoints,
         skillName:skill?.name || '固有技', skillLevel:result.skillLevel, gainedPoints:result.gainedPoints });
-      setTimeout(()=>{ setRebirthAnimation(null); setRebirthSelectedId(null); setRebirthSkillKey(null); rebirthProcessingRef.current=false; }, 4100);
+      riteHold(()=>{ setRebirthAnimation(null); setRebirthSelectedId(null); setRebirthSkillKey(null); rebirthProcessingRef.current=false; }, 4100);
     } catch {
       rebirthProcessingRef.current=false;
       setRebirthError('限界突破のデータを保存できませんでした。もう1度お試しください。');
@@ -11376,7 +11376,7 @@ function MonsterHeroGame() {
       addAssistantBond('breakthrough');
       const base = ALL_PLAYER_MONSTERS[masu.baseId];
       setTranscendAnimation({ masu:result.nextMasu, base, fromLevelCap:result.fromLevelCap, toLevelCap:result.toLevelCap });
-      setTimeout(()=>{ setTranscendAnimation(null); setTranscendSelectedId(null); transcendProcessingRef.current=false; }, prefersReducedMotion()?900:4400);
+      riteHold(()=>{ setTranscendAnimation(null); setTranscendSelectedId(null); transcendProcessingRef.current=false; }, prefersReducedMotion()?900:4400);
     } catch {
       transcendProcessingRef.current=false;
       setTranscendError('超越のデータを保存できませんでした。もう1度お試しください。');
@@ -11414,7 +11414,7 @@ function MonsterHeroGame() {
         fromStage:result.fromStage, toStage:result.toStage,
         fromLevelCap:result.fromLevelCap, toLevelCap:result.toLevelCap,
       });
-      setTimeout(()=>{
+      riteHold(()=>{
         setSoulRankAnimation(null);
         setSoulRankSelectedId(null);
         soulRankProcessingRef.current=false;
@@ -11657,7 +11657,7 @@ function MonsterHeroGame() {
     if (!base) return;
     const masu = { id:'transcend-preview', baseId:base.id, name:base.name, bondXp:0, rebirthCount:FINAL_BREAKTHROUGH_COUNT, reincarnateCount:0, colors:[], transcended:true };
     setTranscendAnimation({ masu, base, fromLevelCap:MAX_MASU_LEVEL_CAP, toLevelCap:TRANSCEND_LEVEL_CAP });
-    setTimeout(()=>setTranscendAnimation(null), prefersReducedMotion()?900:4400);
+    riteHold(()=>setTranscendAnimation(null), prefersReducedMotion()?900:4400);
   };
   // 転生: レベルを99ぶん返して、振った強化をすべて振り直す
   // お布施: ダイヤを払って絆経験値を与え、頼まれれば限界突破・転生まで続ける。
@@ -11709,7 +11709,7 @@ function MonsterHeroGame() {
       const base = ALL_PLAYER_MONSTERS[masu.baseId];
       const skill = result.raisesSkill ? getRebirthSkillChoices(masu).find(choice=>choice.key===result.skillKey) : null;
       setReincarnateAnimation({ times:result.count, masu:result.nextMasu, base, raisesSkill:result.raisesSkill, keptSkillPoints:result.keptSkillPoints, skillName:skill?.name || '固有技', skillLevel:result.skillLevel, fromLevel:result.fromLevel, nextLevel:result.nextLevel, nextPoints:result.nextPoints });
-      setTimeout(()=>{ setReincarnateAnimation(null); setReincarnateSelectedId(null); setReincarnateSkillKey(null); reincarnateProcessingRef.current=false; }, 4100);
+      riteHold(()=>{ setReincarnateAnimation(null); setReincarnateSelectedId(null); setReincarnateSkillKey(null); reincarnateProcessingRef.current=false; }, 4100);
     } catch {
       reincarnateProcessingRef.current=false;
       setReincarnateError('転生データを保存できませんでした。もう1度お試しください。');
@@ -11738,7 +11738,7 @@ function MonsterHeroGame() {
       const first = result.done[0].result;
       const firstMasu = first.nextMasu;
       setReincarnateAnimation({ bulk:result.count, total:result.total, times:1, masu:firstMasu, base:ALL_PLAYER_MONSTERS[firstMasu.baseId], raisesSkill:false, keptSkillPoints:first.keptSkillPoints, fromLevel:first.fromLevel, nextLevel:first.nextLevel, nextPoints:first.nextPoints, gainedPoints:result.gainedPoints, stopReason:result.stopReason });
-      setTimeout(()=>{ setReincarnateAnimation(null); reincarnateProcessingRef.current=false; }, 4100);
+      riteHold(()=>{ setReincarnateAnimation(null); reincarnateProcessingRef.current=false; }, 4100);
       return { ok:true, count:result.count, stopReason:result.stopReason };
     } catch {
       reincarnateProcessingRef.current=false;
@@ -22714,7 +22714,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
           const xpRows=[MAX_MASU_LEVEL_CAP,MAX_MASU_LEVEL_CAP+1,MAX_MASU_LEVEL_CAP+10,MAX_MASU_LEVEL_CAP+50,TRANSCEND_LEVEL_CAP-1];
           // 転生タブぶん。超越側の previewMasu と名前がぶつからないよう別名にしてある
           const reincarnatePreview=(count)=>({id:`reincarnate-preview-${count}`,baseId:previewBase.id,name:previewBase.name,bondXp:0,rebirthCount:3,reincarnateCount:count,colors:[]});
-          const playPreview=(soulRankStage=0)=>{const masu={...reincarnatePreview(3),soulRankStage};setReincarnateAnimation({masu,base:previewBase,fromLevel:100,nextLevel:1,raisesSkill:false,keptSkillPoints:1,nextPoints:13});setTimeout(()=>setReincarnateAnimation(null),4100);};
+          const playPreview=(soulRankStage=0)=>{const masu={...reincarnatePreview(3),soulRankStage};setReincarnateAnimation({masu,base:previewBase,fromLevel:100,nextLevel:1,raisesSkill:false,keptSkillPoints:1,nextPoints:13});riteHold(()=>setReincarnateAnimation(null),4100);};
           const looks=[['reincarnate','転生'],['breakthrough','限界突破★'],['transcend','超越'],['prepare','試す準備']];
           const look=looks.some(([id])=>id===masuLookTab)?masuLookTab:'reincarnate';
           if(!previewBase)return null;
