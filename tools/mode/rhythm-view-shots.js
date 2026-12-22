@@ -5,6 +5,7 @@
 //   node tools/mode/rhythm-view-shots.js --song almagest --stills 41200,43350 --view 縦 --out <フォルダ> --look now,still,a
 //
 //   --look … 並べる見た目(カンマ区切り)。now=月蝕 / still=月蝕（固定）/ classic=クラシック / ほかは LOOKS に足した案の名前
+//   --listen 1 … 本物の鑑賞(ゲームの中の自動の指・ミス0)で撮る。操作の札は「操作 隠す」で消す。社長へ送る動画はこれで撮る(付けないと、検査用のボットが遊ぶ画面になる)
 //   --stills … 止め絵を撮る曲の時刻(ms)。--at/--sec なら動画用のコマ(連番の jpg)
 //   --team 0 でマスモンなし / --hud 0 で点数などの表示を隠す / --dpr(既定2) / --root <別の作業場所のゲーム> / --overlay <作りかけの部品だけを置いたフォルダ>
 //
@@ -35,10 +36,11 @@ const CSS_STEP = `dt => { for (const a of document.getAnimations()) { if (!a.__m
 async function shoot(o) {
   const look = lookOf(o.look), t0 = Date.now();
   const from = o.from, lead = 700;
-  const p = await S.openPlay({ song: o.song, diff: o.diff, view: o.view, from, lead, raster: true, step: true, dpr: o.dpr, root: o.root, draw: o.draw, overlay: o.overlay ? { dir: path.resolve(o.overlay), missing: new Set(), previous: { has: () => true } } : null,
+  const p = await S.openPlay({ song: o.song, diff: o.diff, view: o.view, from, lead, raster: true, step: true, dpr: o.dpr, listen: o.listen, root: o.root, draw: o.draw, overlay: o.overlay ? { dir: path.resolve(o.overlay), missing: new Set(), previous: { has: () => true } } : null,
     settings: { autoEffectDown: false, ...look.set, ...o.set }, storage: { ...(o.team ? teamStorage : {}), ...look.ls, ...o.ls }, css: o.css || '' });
   try {
     const { page, cdp } = p, dt = o.dt, box = { stills: [], state: null };
+    if (o.listen) await page.evaluate(() => { const b = [...document.querySelectorAll('button')].find(x => /操作\s*隠す/.test(x.innerText || '')); if (b) b.click(); });
     await page.evaluate(ms => window.__mhStep.start(ms), from);
     if (!o.hud) await page.addStyleTag({ content: '[data-rhythm-hud],[data-rhythm-life],[data-rhythm-combo],[data-rhythm-judgment-text]{visibility:hidden!important}' });
     fs.mkdirSync(o.out, { recursive: true });
@@ -65,7 +67,7 @@ if (require.main === module) (async () => {
   const jobs = []; for (const view of views) for (const look of looks) jobs.push({ view, look });
   const width = Number(arg('parallel', 3)), run = async () => { for (let j; (j = jobs.shift());) {
     const o = { song: arg('song', 'almagest'), diff: arg('diff', 'HELL'), view: j.view, viewKey: viewKeyOf[j.view], look: j.look, stills, from: stills.length ? stills[0] - 700 : Number(arg('at', 30000)) - 600, sec: Number(arg('sec', 20)), dt: stills.length ? 1000 / 60 : 1000 / fps,
-      dpr: Number(arg('dpr', 2)), hud: arg('hud', '1') !== '0', fine: arg('fine') === '1', root: arg('root'), overlay: arg('overlay'), css: arg('css', ''), draw: arg('draw'), team: arg('team', '1') !== '0', set: JSON.parse(arg('set', '{}')), ls: JSON.parse(arg('ls', '{}')),
+      dpr: Number(arg('dpr', 2)), hud: arg('hud', '1') !== '0', fine: arg('fine') === '1', listen: arg('listen') === '1', root: arg('root'), overlay: arg('overlay'), css: arg('css', ''), draw: arg('draw'), team: arg('team', '1') !== '0', set: JSON.parse(arg('set', '{}')), ls: JSON.parse(arg('ls', '{}')),
       out: stills.length ? path.resolve(arg('out', '.')) : path.join(path.resolve(arg('out', '.')), `${viewKeyOf[j.view]}-${j.look}`) };
     try { const r = await shoot(o); console.log(`${o.song} ${o.view} ${o.look}: ${r.frames ? `${r.frames}コマ(曲の ${(r.start / 1000).toFixed(2)}秒〜)` : `${r.stills.length}枚`} 判定 ${r.state.judged} ミス ${r.state.miss} 点 ${r.state.score} ${(r.ms / 1000).toFixed(0)}秒 ${r.errors.join('|')}`); }
     catch (e) { console.log(`NG ${o.song} ${o.view} ${o.look}: ${String(e && e.stack || e).slice(0, 500)}`); process.exitCode = 1; }

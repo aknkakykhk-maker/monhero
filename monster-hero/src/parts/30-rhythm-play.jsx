@@ -3581,7 +3581,12 @@ const paintCanvasNote=(note,part=0)=>{
   const notePressed=note.type==='HOLD'&&note.activePointerId!==null,noteSlideOff=notePressed&&RHYTHM_GESTURE_RUNTIME.slideOffForIndex(note.index);
   if(part){RHYTHM_CANVAS_RENDERER.drawSlideLow(note,geo,{slidePart:part,failed:failedTrail,pressed:notePressed,slideOff:noteSlideOff,alpha:1,depthScale,brightness});return;}
   // 押せている帯(外れていない)のサブレーン。そこを押している指の道の光は出さない(設定 holdTrace・2026-11-02)
-  if(notePressed&&!noteSlideOff&&!failedTrail&&hasBody){const m=rhythmHoldTraceMask(note,visualLane);if(rhythmNoteIsSky(note)||(typeof rhythmSlideHasSky==='function'&&rhythmSlideHasSky(note)))traceSky|=m;else traceGround|=m;}
+  if(notePressed&&!noteSlideOff&&!failedTrail&&hasBody){const m=rhythmHoldTraceMask(note,visualLane);if(rhythmNoteIsSky(note)||(typeof rhythmSlideHasSky==='function'&&rhythmSlideHasSky(note))){traceSky|=m;
+    // 空中のスライドを、空中の線と床の真ん中より下の指で押さえている間(坂の下半分・床に着いた所・指を下に置いたまま)は、床のレーンの光も出さない。
+    // 光は指の高さで床か空中かに分かれるので、坂の途中で床の判定ラインから光が出ていた(社長 2026-12-23「押したタイミングが下のレーンのタップ判定から出てない？」)
+    // 指の位置(_trackFinger)は1〜2コマ遅れて届くので、真ん中より少し上(高さの4分の3)から止める。下がる坂では、もうすぐ床に着く所から止める
+    if(rhythmNoteIsSlide(note)&&(rhythmSlideSkyAt(note,songTimeMs+60)<.5||(note._trackFinger&&note._trackFinger.y>=travel.rect.height*(rhythmSkySplitRatio()-RHYTHM_SKY_LIFT.ratio*.25))))traceGround|=m;
+  }else traceGround|=m;}
   RHYTHM_CANVAS_RENDERER.drawNote(note,geo,{failed:failedTrail,monster,wide:rhythmNoteIsWide(note),pressed:notePressed,slideOff:noteSlideOff,heldMs:songTimeMs-note.timeMs,alpha:failedTrail?.34:1,pop:clearFlash?Math.min(1,(songTimeMs-note._rhythmClearAt)/RHYTHM_CLEAR_FLASH_MS):null,depthScale,brightness});
   // マスモンの顔(焼いた絵)。以前の DOM 版と同じく、落下中は「奥行き×1.28倍」、
   // 取った瞬間は枠の大きさから2.1倍へ広がりながら消える(0.26秒・影なし)
