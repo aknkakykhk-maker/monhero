@@ -120,7 +120,7 @@ const RECIPE_ROWS = [
   ['turnLe', '初めのうち', 'dawn'], ['turnGe', '終わりのほう', 'dusk'],
   ['myAlive.1', '味方が残り1体', 'pawn @me'], ['myAlive.2', '味方が残り2体', 'pawn*2 @me'], ['myAlive.3', '味方が残り3体', 'pawn*3 @me'],
   ['foeAlive.1', '相手が残り1体', 'pawn @foe'], ['foeAlive.2', '相手が残り2体', 'pawn*2 @foe'], ['foeAlive.3', '相手が残り3体', 'pawn*3 @foe'],
-  ['koDiff.勝っ', '勝っている', 'trophy'], ['koDiff.負け', '負けている', 'badcrown'],
+  ['koDiff.勝っ', '勝っている', 'trophy'], ['koDiff.負け', '負けている', 'trophy!'],
   ['myStun', '攻撃できない味方', 'chain @me'], ['myKo', '倒れた味方', 'halo @me'],
   ['field.自分の', '自分の全体カードがある', 'ring @me'], ['field.相手の', '相手の全体カードがある', 'ring @foe'], ['noField', '全体カードが無い', 'ring!'],
   ['foeBig', '相手の大技が来そう', 'hammer^ @foe'],
@@ -188,4 +188,6 @@ const cards = () => {
   return new Function(`${src.slice(0, src.indexOf('const CARD_TACTIC_BY_ID'))};return CARD_TACTIC_CARDS;`)();
 };
 const recipeOf = (c) => RECIPES.find((r) => r.key === c.id) || RECIPES.find((r) => r.key === c.g) || null;
-module.exports = { PARTS, RECIPES, STYLES, CUSTOM, cards, recipeOf };
+// 使わない事にした部品と理由(絵は残してある)
+const SPARE = { badcrown: '王冠が2つに見えて「負けている」と読めない。勝っている = 杯 / 負けている = 杯 + ばつの棒、の組にした(2026-12-22)' };
+module.exports = { SPARE, PARTS, RECIPES, STYLES, CUSTOM, cards, recipeOf };

@@ -3,9 +3,84 @@
 //   部品は、1つの絵(10×8)に並べた順。絵の場所は、画像が入っている時だけここへ書かれる(無い絵を読みに行かない)
 //   組み合わせ: [主役, 印(^ 上 / v 下 / ! 禁止), 数, 小さく添える部品, だれの(me 自分 / foe 相手 / self このモンスター)]
 const CARD_TACTIC_ICON_PARTS = Object.freeze(['sword','shield','heart','flame','hand','deck','card','discard','hammer','meteor','boots','fist','orb','prism','crown','halo','chain','up','down','ban','me','foe','ring','target','hourglass','whistle','land','wing','drop','gem1','gem2','paw','pawn','swirl','dagger','axe','eye','breakshield','armor','mirror','halfshield','fang','boomerang','clasp','leaf','feather','cocoon','ghost','barrier','moon','lock','impact','scales','sunmoon','dawn','dusk','vane','split','sheath','rage','shuffle','poison','lid','fuse','gift','palm','stone','trophy','badcrown','spear','net','ace','throw','bonfire','stopclock']);
-const CARD_TACTIC_ICON_READY = false; // ぽっけのアイコンが全部そろって、画像が入っているか
-const CARD_TACTIC_ICON_SHEET = ''; // 一覧用の1つの絵
-const CARD_TACTIC_ICON_BIG = ''; // 大きく見せる時の、部品ごとの絵のフォルダ
+const CARD_TACTIC_ICON_READY = true; // ぽっけのアイコンが全部そろって、画像が入っているか
+const CARD_TACTIC_ICON_SHEET = 'images/card-tactics/icons.webp'; // 一覧用の1つの絵
+const CARD_TACTIC_ICON_BIG = Object.freeze({
+  sword: 'images/card-tactics/l/sword.webp',
+  shield: 'images/card-tactics/l/shield.webp',
+  heart: 'images/card-tactics/l/heart.webp',
+  flame: 'images/card-tactics/l/flame.webp',
+  hand: 'images/card-tactics/l/hand.webp',
+  deck: 'images/card-tactics/l/deck.webp',
+  card: 'images/card-tactics/l/card.webp',
+  discard: 'images/card-tactics/l/discard.webp',
+  hammer: 'images/card-tactics/l/hammer.webp',
+  meteor: 'images/card-tactics/l/meteor.webp',
+  boots: 'images/card-tactics/l/boots.webp',
+  fist: 'images/card-tactics/l/fist.webp',
+  orb: 'images/card-tactics/l/orb.webp',
+  prism: 'images/card-tactics/l/prism.webp',
+  crown: 'images/card-tactics/l/crown.webp',
+  halo: 'images/card-tactics/l/halo.webp',
+  chain: 'images/card-tactics/l/chain.webp',
+  up: 'images/card-tactics/l/up.webp',
+  down: 'images/card-tactics/l/down.webp',
+  ban: 'images/card-tactics/l/ban.webp',
+  me: 'images/card-tactics/l/me.webp',
+  foe: 'images/card-tactics/l/foe.webp',
+  ring: 'images/card-tactics/l/ring.webp',
+  target: 'images/card-tactics/l/target.webp',
+  hourglass: 'images/card-tactics/l/hourglass.webp',
+  whistle: 'images/card-tactics/l/whistle.webp',
+  land: 'images/card-tactics/l/land.webp',
+  wing: 'images/card-tactics/l/wing.webp',
+  drop: 'images/card-tactics/l/drop.webp',
+  gem1: 'images/card-tactics/l/gem1.webp',
+  gem2: 'images/card-tactics/l/gem2.webp',
+  paw: 'images/card-tactics/l/paw.webp',
+  pawn: 'images/card-tactics/l/pawn.webp',
+  swirl: 'images/card-tactics/l/swirl.webp',
+  dagger: 'images/card-tactics/l/dagger.webp',
+  axe: 'images/card-tactics/l/axe.webp',
+  eye: 'images/card-tactics/l/eye.webp',
+  breakshield: 'images/card-tactics/l/breakshield.webp',
+  armor: 'images/card-tactics/l/armor.webp',
+  mirror: 'images/card-tactics/l/mirror.webp',
+  halfshield: 'images/card-tactics/l/halfshield.webp',
+  fang: 'images/card-tactics/l/fang.webp',
+  boomerang: 'images/card-tactics/l/boomerang.webp',
+  clasp: 'images/card-tactics/l/clasp.webp',
+  leaf: 'images/card-tactics/l/leaf.webp',
+  feather: 'images/card-tactics/l/feather.webp',
+  cocoon: 'images/card-tactics/l/cocoon.webp',
+  ghost: 'images/card-tactics/l/ghost.webp',
+  barrier: 'images/card-tactics/l/barrier.webp',
+  moon: 'images/card-tactics/l/moon.webp',
+  lock: 'images/card-tactics/l/lock.webp',
+  impact: 'images/card-tactics/l/impact.webp',
+  scales: 'images/card-tactics/l/scales.webp',
+  sunmoon: 'images/card-tactics/l/sunmoon.webp',
+  dawn: 'images/card-tactics/l/dawn.webp',
+  dusk: 'images/card-tactics/l/dusk.webp',
+  vane: 'images/card-tactics/l/vane.webp',
+  split: 'images/card-tactics/l/split.webp',
+  sheath: 'images/card-tactics/l/sheath.webp',
+  rage: 'images/card-tactics/l/rage.webp',
+  shuffle: 'images/card-tactics/l/shuffle.webp',
+  poison: 'images/card-tactics/l/poison.webp',
+  lid: 'images/card-tactics/l/lid.webp',
+  fuse: 'images/card-tactics/l/fuse.webp',
+  gift: 'images/card-tactics/l/gift.webp',
+  palm: 'images/card-tactics/l/palm.webp',
+  stone: 'images/card-tactics/l/stone.webp',
+  trophy: 'images/card-tactics/l/trophy.webp',
+  spear: 'images/card-tactics/l/spear.webp',
+  net: 'images/card-tactics/l/net.webp',
+  ace: 'images/card-tactics/l/ace.webp',
+  throw: 'images/card-tactics/l/throw.webp',
+  bonfire: 'images/card-tactics/l/bonfire.webp',
+  stopclock: 'images/card-tactics/l/stopclock.webp',
+}); // 大きく見せる時の、部品ごとの絵
 const CARD_TACTIC_ICONS = Object.freeze({
   'any': ['sunmoon','',1,'',''], // いつでも
   'ko': ['halo','',1,'sword','foe'], // 倒せる相手
@@ -54,7 +129,7 @@ const CARD_TACTIC_ICONS = Object.freeze({
   'foeAlive.2': ['pawn','',2,'','foe'], // 相手が残り2体
   'foeAlive.3': ['pawn','',3,'','foe'], // 相手が残り3体
   'koDiff.勝っ': ['trophy','',1,'',''], // 勝っている
-  'koDiff.負け': ['badcrown','',1,'',''], // 負けている
+  'koDiff.負け': ['trophy','!',1,'',''], // 負けている
   'myStun': ['chain','',1,'','me'], // 攻撃できない味方
   'myKo': ['halo','',1,'','me'], // 倒れた味方
   'field.自分の': ['ring','',1,'','me'], // 自分の全体カードがある

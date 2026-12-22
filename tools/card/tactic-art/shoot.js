@@ -9,8 +9,8 @@ const http = require('http'), path = require('path'), fs = require('fs');
 const ROOT = path.resolve(__dirname, '../../..');
 const argv = process.argv.slice(2);
 const opt = (n, d) => { const i = argv.indexOf(n); return i < 0 ? d : argv[i + 1]; };
-const OUT = path.resolve(argv[0] || '.'), ART = opt('--art', ''), DPR = argv.includes('--x2') ? 2 : 1;
-const SIZES = { tate: [390, 844], s320: [320, 568], yoko: [844, 390], s568: [568, 320], rot: [390, 844], rot320: [320, 568] }; // rot = 端末は縦のまま、縦横ボタンで回した横
+const OUT = path.resolve(argv[0] || '.'), ART = opt('--art', ''), DPR = argv.includes('--x3') ? 3 : argv.includes('--x2') ? 2 : 1;
+const SIZES = { tate: [390, 844], s320: [320, 568], yoko: [844, 390], wide: [1240, 900], s568: [568, 320], rot: [390, 844], rot320: [320, 568] }; // rot = 端末は縦のまま、縦横ボタンで回した横
 const sizes = opt('--sizes', 'tate,s320').split(','), only = opt('--only', 'list,rows,detail,spot,family').split(',');
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.PNG': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.json': 'application/json', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.mp3': 'audio/mpeg' };
 const cache = {};
@@ -89,6 +89,11 @@ const ROWS = [['foeBig', 'guardFirst.回避'], ['foeLife.30', 'cost.大技(4以�
       await ctx.close(); return;
     }
     if (only.includes('screen')) { await openScreen(); await shot('screen'); await page.evaluate(() => { const t = document.querySelector('#__t [data-card-tactic]').closest('.mh-scroll'); t.scrollTop = 1500; }); await shot('screen-down'); if (on) { await page.evaluate(() => document.querySelectorAll('#__t [data-card-tactic-cats] [role=tab]')[3].click()); await shot('screen-mon'); } }
+    if (only.includes('kinds') && on) for (const cat of ['cond', 'base', 'breeder', 'monster']) { // 種類ごとの一覧(段違いは1枚ずつ。--sizes wide で撮る)
+      const h = await page.evaluate((cat) => { const c = React.createElement, seen = new Set(); const cs = CARD_TACTIC_CARDS.filter((x) => { const k = CARD_TACTIC_ICONS[x.id] ? x.id : x.g; if (x.cat !== cat || seen.has(k)) return false; seen.add(k); return true; });
+        __show(c('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(10,minmax(0,1fr))', gap: 7 } }, cs.map((x) => c(CardTacticFace, { key: x.id, card: x, small: true })))); return Math.ceil(cs.length / 10); }, cat);
+      await page.setViewportSize({ width, height: h * 172 + 20 }); await shot(`kinds-${cat}`); await page.setViewportSize({ width, height });
+    }
     if (only.includes('regkit') && on) { // デッキ登録で使う部品の見本(戦い方のアイコン・もし/なら)
       await page.evaluate(() => { const c = React.createElement; const st = [['attack', 'どんどん攻める'], ['guard', '守りを固める'], ['save', 'ためて大技'], ['disrupt', '相手を崩す'], ['custom', '自分で細かく決める']];
         __show(c('div', { style: { display: 'grid', gap: 8 } }, st.map(([id, n]) => c('div', { key: id, style: { display: 'flex', alignItems: 'center', gap: 10, fontWeight: 900, fontSize: 15 } }, c(CardTacticStyleIcon, { id, size: 44 }), n)),
@@ -135,7 +140,7 @@ const pass = (step = 260) => page.evaluate(async (step) => { const t = document.
     if (only.includes('list')) { await page.evaluate((ids) => { const c = React.createElement; __show(c('div', { style: { display: 'grid', gridTemplateColumns: `repeat(${(innerWidth > innerHeight || document.querySelector('[data-mh-view-rotation="true"]')) ? 6 : 3},minmax(0,1fr))`, gap: 6 } }, ids.map((id) => c(CardTacticFace, { key: id, card: cardTacticOf(id), small: true, onClick() {} })))); }, PICK); await shot('list'); }
     if (only.includes('all')) for (let k = 0; k < 246; k += 24) { await page.evaluate((k) => { const c = React.createElement; __show(c('div', { style: { display: 'grid', gridTemplateColumns: window.__cw ? `repeat(auto-fill,${window.__cw}px)` : `repeat(${window.__cols || ((innerWidth > innerHeight || document.querySelector('[data-mh-view-rotation="true"]')) ? 8 : 3)},minmax(0,1fr))`, gap: 6 } }, CARD_TACTIC_CARDS.slice(k, k + 24).map((x) => c(CardTacticFace, { key: x.id, card: x, small: true })))); }, k); await page.setViewportSize({ width, height: 1560 }); await page.waitForTimeout(150); await shot(`all${String(k).padStart(3, '0')}`); await page.setViewportSize({ width, height }); }
     if (only.includes('rows')) { await page.evaluate((rows) => { const c = React.createElement; const f = () => {}; __show(c('div', { style: { display: 'grid', gap: 5 } }, rows.map(([a, b], i) => c(CardTacticRow, { key: i, db: CARD_BATTLE_DATA, row: { c: a, a: b, on: i !== 4 }, i, n: rows.length, onChange: f, onMove: f, onRemove: f, onPickC: f, onPickA: f })))); }, ROWS); await shot('rows'); }
-    if (only.includes('detail')) for (const [n, id] of [['detail', 'foeBig'], ['detail2', 'gutsN.0']]) { await page.evaluate((id) => __show(React.createElement(CardTacticDetail, { card: cardTacticOf(id), onClose() {} })), id); await shot(n); }
+    if (only.includes('detail')) for (const [n, id] of [['detail', 'foeBig'], ['detail2', 'gutsN.0'], ['detail-base', 'tGuard'], ['detail-breeder', 'bEff.倒れた子を戻す'], ['detail-monster', 'spe.まゆと羽化'], ['detail-heart', 'stance.ライフの多い子が先に']]) { await page.evaluate((id) => __show(React.createElement(CardTacticDetail, { card: cardTacticOf(id), onClose() {} })), id); await shot(n); }
     if (only.includes('family')) { await page.evaluate(() => { const c = React.createElement; const mf = (no) => c('img', { key: no, src: CARD_IMG(no, 'l'), style: { width: '100%', aspectRatio: '5/7', objectFit: 'cover', borderRadius: 5 } }); const t = (id) => c('div', { key: id, style: { aspectRatio: '5/7' } }, c(CardTacticFront, { card: cardTacticOf(id) })); __show(c('div', { style: { display: 'grid', gridTemplateColumns: `repeat(${(innerWidth > innerHeight || document.querySelector('[data-mh-view-rotation="true"]')) ? 6 : 3},minmax(0,1fr))`, gap: 8 } }, mf('001'), t('foeBig'), t('ace'), mf('905'), t('tAttack'), mf('147'), t('kind.ちから'), mf('217'), t('guardFirst.はね返す守り'))); }); await shot('family'); }
     if (only.includes('spot')) {
       await page.evaluate(() => { const ids = ['ko', 'myGuts.4', 'foeBig', 'bEff.回復する', 'kind.ちから', 'tFocus', 'guardFirst.回避', 'bEff.カードを引く']; __show(React.createElement(CardTacticPackOpen, { packs: [ids.map((id) => ({ id, r: cardTacticOf(id).r, dup: false }))], onDone() {} }), false); });

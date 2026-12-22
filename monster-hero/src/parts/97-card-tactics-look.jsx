@@ -37,14 +37,15 @@ ${Object.entries(CARD_TACTIC_SHAPE).map(([c, sh]) => `.tcc[data-c="${c}"]{--sh:$
 .tcc-rim,.tcc-in{position:absolute;clip-path:var(--sh)}
 .tcc-rim{inset:0;background:url("images/home-refresh/ui/stone.webp") 0 0/180px,var(--rim)}
 .tcc-in{inset:calc(var(--rw)*.74) var(--rw);display:flex;flex-direction:column;container-type:inline-size;background:url("images/home-refresh/ui/stone.webp") 30px 20px/200px,linear-gradient(var(--m),var(--d) 74%)}
-.tcc[data-c="base"] .tcc-in{padding:0 0 2.5cqw}
+.tcc[data-c="base"] .tcc-in{padding:0 0 2.5%}
 .tcc-art{position:relative;flex:1 1 0;min-height:38%;overflow:hidden;background:${CARD_TACTIC_GROUND}}
 .tcc[data-r="R"] .tcc-art{background:${CARD_TACTIC_GLOSS.R},${CARD_TACTIC_GROUND}}
 .tcc[data-r="SR"] .tcc-art{background:${CARD_TACTIC_GLOSS.SR},${CARD_TACTIC_GROUND}}
 /* アイコン: 主役は窓の真ん中、添える物・矢印・だれの印は窓の四すみ。大きさは窓の高さに合わせるので、窓の形が変わっても端で切れない */
 .tci{position:absolute;z-index:1;inset:0}
 /* 石に彫ったくぼみ。主役はくぼみの中に置き、小さい印は、いびつな丸い彫り跡にはめこむ(上からシールを貼ったように見せない) */
-.tcc .tci::before{content:"";position:absolute;left:50%;top:9%;height:86%;aspect-ratio:1.12;transform:translateX(-50%);border-radius:47% 53% 51% 49%/52% 48% 53% 47%;background:#00000047;box-shadow:inset 2px 4px 7px #000b,inset -1px -2px 2px #ffffff24}
+.tcc .tci::before{content:"";position:absolute;left:50%;top:9%;height:86%;aspect-ratio:1.12;transform:translateX(-50%);border-radius:47% 53% 51% 49%/52% 48% 53% 47%;background:radial-gradient(closest-side,var(--lit,#fff3d63d),#fff3d61f 60%,#0000003d);box-shadow:inset 2px 4px 7px #000b,inset -1px -2px 2px #ffffff24}
+.tcc:is([data-c="monster"],[data-c="base"]){--lit:#ffeccb80}
 .tcc .tci.has-sub::before{left:40%}
 .tci-p{position:absolute;aspect-ratio:1;background-repeat:no-repeat;background-position:center}
 .tci-s{${CARD_TACTIC_ICON_SHEET ? `background-image:url("${CARD_TACTIC_ICON_SHEET}");` : ''}background-size:1000% 800%}
@@ -54,12 +55,21 @@ ${Object.entries(CARD_TACTIC_SHAPE).map(([c, sh]) => `.tcc[data-c="${c}"]{--sh:$
 .tci .m3{height:54%}.tci .m3.k0{left:50%;top:4%;transform:translateX(-50%)}.tci .m3.k1{right:50%;top:42%}.tci .m3.k2{left:50%;top:42%}
 .tci .sub{right:3%;bottom:3%;height:46%}
 .tci.has-tier .sub{bottom:auto;top:5%;height:46%}
-.tci .mod{right:3%;top:4%;height:38%}
+.tci .mod{right:3%;top:3%;height:42%}
 .tci .ban{right:4%;bottom:3%;height:48%}
 .tci .side{left:2%;bottom:3%;height:36%}
 .tcc .tci :is(.sub,.mod,.ban,.side){border-radius:46% 54% 50% 50%/55% 47% 53% 45%;background-color:#0000005c;box-shadow:inset 1px 2px 4px #000a,inset -1px -1px 1px #ffffff1f}
 .tcc .tci :is(.mod,.side){border-radius:53% 47% 45% 55%/48% 54% 46% 52%}
+/* 逆の意味は、彫り跡の色でも分ける(絵の矢じりはどちらも灰色の石で、小さいと上と下を見まちがえた): 上 = 緑 / 下 = 紫 / 自分 = 明るい砂色 / 相手 = 暗い赤 */
+.tci .up{background-color:#33693a!important}.tci .down{background-color:#643a86!important}
+.tci .me{background-color:#bfae82!important}.tci .foe{background-color:#43120f!important}
+.tcc .tci :is(.up,.down,.me,.foe){box-shadow:inset 2px 3px 5px #000b,inset -1px -2px 2px #ffffff3d}
+:is(.tcr,.tcg-ic) .tci :is(.up,.down,.me,.foe){border-radius:53% 47% 45% 55%/48% 54% 46% 52%;box-shadow:inset 1px 1px 2px #0009}
 .tcc[data-c="cond"] :is(.sub,.mod,.ban){right:7%}
+.tcc[data-c="base"] .tci .mod{top:9%}
+/* 種類の札が長い2つは、右上の印を札の下へ下げる */
+.tcc:is([data-c="breeder"],[data-c="monster"]) .tci .mod{top:20%;height:38%}.tcc:is([data-c="breeder"],[data-c="monster"]) .tci.has-tier .sub{top:20%;height:40%}
+.tcc:is([data-c="breeder"],[data-c="monster"]) .tci.has-sub .mod{height:34%}.tcc:is([data-c="breeder"],[data-c="monster"]) .tci.has-sub:not(.has-tier) .sub{height:43%}
 .tcc-art{border-bottom:2px solid var(--m)}
 .tcc[data-size="big"] .tcc-art::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 0 1px #0009,inset 0 2px 5px #000a}
 .tcc-top{position:absolute;z-index:2;left:7cqw;top:3.5cqw;display:flex;align-items:center;gap:0;height:max(15px,13cqw);font-weight:900;line-height:1}
@@ -92,8 +102,11 @@ ${Object.entries(CARD_TACTIC_SHAPE).map(([c, sh]) => `.tcc[data-c="${c}"]{--sh:$
 .tcc[data-size="big"][data-c="cond"] .tcc-body{padding-right:10cqw}
 .tcc[data-own="0"]{filter:grayscale(1) brightness(.5)}
 .tcc-count,.tcc-mark{position:absolute;z-index:3;right:5%;top:3%;padding:2px 5px;border-radius:4px;font-size:11px;font-weight:900;line-height:1.1;background:#0a0d14;color:#ffe9a0}
-.tcc-mark{background:#0c6b46;color:#fff}
-.tcc[data-c="base"] :is(.tcc-count,.tcc-mark){top:8%}
+.tcc-mark{top:auto;bottom:5%;background:#0c6b46;color:#fff}
+.tcc[data-c="base"] .tcc-count{top:8%}.tcc[data-c="base"] .tcc-mark{bottom:7%}
+/* 持っている枚数を出すカードは、右上の印をその下へ下げる */
+.tcc.tcc[data-many] .tci .mod{top:21%;height:37%}.tcc.tcc[data-many] .tci.has-tier .sub{top:21%;height:39%}
+.tcc.tcc[data-many][data-c="base"] .tci .mod{top:26%;height:36%}
 button.tcc{cursor:pointer}button.tcc:active{transform:translateY(2px)}
 /* 銀(R)と虹(SR)の表面。止まった絵なので重ね合わせの計算はしない */
 .tcc[data-size="big"]:is([data-r="R"],[data-r="SR"]) .tcc-art::before{content:"";position:absolute;z-index:0;inset:0;background:${CARD_TACTIC_GLOSS.R}}
@@ -188,7 +201,7 @@ const cardTacticWrap = (text) => {
 // アイコン1つ。小さい時は1つにまとめた絵の中の場所を出し、大きい時だけ部品ごとの大きい絵を読む
 const CardTacticPart = ({ id, at, big = false }) => {
   if (id === 'self') return <i className={`tci-p ${at}`} style={{ backgroundImage: `url("${CARD_TACTIC_WAIT_IMG}")`, backgroundSize: 'contain' }}/>;
-  if (big) return <i className={`tci-p ${at}`} style={{ backgroundImage: `url("${CARD_TACTIC_ICON_BIG}${id}.webp")`, backgroundSize: 'contain' }}/>;
+  if (big) return <i className={`tci-p ${at}`} style={{ backgroundImage: `url("${CARD_TACTIC_ICON_BIG[id]}")`, backgroundSize: 'contain' }}/>;
   const k = CARD_TACTIC_ICON_PARTS.indexOf(id);
   return <i className={`tci-p tci-s ${at}`} style={{ backgroundPosition: `${(k % 10) / 9 * 100}% ${Math.floor(k / 10) / 7 * 100}%` }}/>;
 };
@@ -201,8 +214,8 @@ const CardTacticIcon = ({ card, recipe = null, big = false }) => {
     <span className={`tci${sub ? ' has-sub' : ''}${card && cardTacticTier(card) ? ' has-tier' : ''}`}>
       {Array.from({ length: n }, (_, k) => <CardTacticPart key={k} id={main} at={n === 1 ? 'm1' : `m${n} k${k}`} big={big}/>)}
       {sub && <CardTacticPart id={sub} at="sub" big={big}/>}
-      {mod && <CardTacticPart id={CARD_TACTIC_MOD[mod]} at={mod === '!' ? 'ban' : 'mod'} big={big}/>}
-      {side && <CardTacticPart id={side} at="side" big={big}/>}
+      {mod && <CardTacticPart id={CARD_TACTIC_MOD[mod]} at={mod === '!' ? 'ban' : `mod ${CARD_TACTIC_MOD[mod]}`} big={big}/>}
+      {side && <CardTacticPart id={side} at={`side ${side}`} big={big}/>}
     </span>
   );
 };
@@ -215,7 +228,7 @@ const CardTacticCard = ({ card, size = 'small', owned = true, count = 0, mark = 
   const text = big ? card.name : card.line || card.name;
   const Tag = onClick ? 'button' : 'div';
   return (
-    <Tag type={onClick ? 'button' : undefined} onClick={onClick || undefined} className="tcc" data-c={card.cat} data-r={card.r} data-size={size} data-own={owned ? undefined : '0'} style={cardTacticLookVars(card.cat)} {...rest}>
+    <Tag type={onClick ? 'button' : undefined} onClick={onClick || undefined} className="tcc" data-c={card.cat} data-r={card.r} data-size={size} data-own={owned ? undefined : '0'} data-many={count > 1 ? '' : undefined} style={cardTacticLookVars(card.cat)} {...rest}>
       <span className="tcc-rim" aria-hidden="true"/>
       <span className="tcc-in">
         <span className="tcc-art">

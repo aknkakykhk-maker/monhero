@@ -4,7 +4,7 @@
 //   node tools/card/tactic-art/make.js          … 作り直す
 //   node tools/card/tactic-art/make.js --check  … 表の抜け・重なりと、作り直し忘れを見る(書かない)
 const fs = require('fs'), path = require('path');
-const { PARTS, RECIPES, STYLES, CUSTOM, cards, recipeOf } = require('./icons.js');
+const { PARTS, RECIPES, STYLES, CUSTOM, SPARE, cards, recipeOf } = require('./icons.js');
 const ROOT = path.resolve(__dirname, '../../..');
 const DOC = path.join(ROOT, 'docs/progress/card-tactic-art-2026-12-22');
 const PART = path.join(ROOT, 'monster-hero/src/parts/82-card-tactics-art.jsx');
@@ -89,7 +89,7 @@ RECIPES.forEach((r) => {
 });
 { const sig = [CUSTOM.main, CUSTOM.mod, CUSTOM.n, CUSTOM.sub, CUSTOM.side].join(); if (seen[sig]) bad.push(`同じ組み合わせ: 「${seen[sig]}」と「${CUSTOM.title}」`); }
 const used = new Set(RECIPES.flatMap((r) => [r.main, r.sub, r.side, { '^': 'up', v: 'down', '!': 'ban' }[r.mod]]));
-PARTS.forEach((p) => { if (!used.has(p.id)) bad.push(`使わない部品: ${p.id}`); });
+PARTS.forEach((p) => { if (!used.has(p.id) && !SPARE[p.id]) bad.push(`使わない部品: ${p.id}`); });
 [...LOOK, BACK].forEach((f) => { if (!fs.existsSync(path.join(ROOT, 'monster-hero/images', f))) bad.push(`手本の絵が無い: ${f}`); });
 const CAT = { cond: '条件', base: '基本', breeder: 'ブリーダー', monster: 'モンスター' }, SIDE = { me: '自分の印', foe: '相手の印', self: '円盤石(このモンスター)' };
 const nameOf = (id) => PARTS.find((p) => p.id === id).name;
@@ -142,7 +142,7 @@ const p2 = () => `# 戦術カードのアイコン 残り2枚(50個)
 
 ${SHEETS.slice(1).map((s) => `## ${s.name}\n\n${block(s, false)}`).join('\n\n')}
 `;
-const READY = ['icons.webp', ...PARTS.map((p) => `l/${p.id}.webp`)].every((f) => fs.existsSync(path.join(ROOT, 'monster-hero/images/card-tactics', f)));
+const READY = ['icons.webp', ...PARTS.filter((p) => !SPARE[p.id]).map((p) => `l/${p.id}.webp`)].every((f) => fs.existsSync(path.join(ROOT, 'monster-hero/images/card-tactics', f)));
 const partSrc = () => `// ===== 戦術カードのアイコンの対応表 =====
 // tools/card/tactic-art/icons.js から作っている(手で直さない)。作り直し: node tools/card/tactic-art/make.js
 //   部品は、1つの絵(10×8)に並べた順。絵の場所は、画像が入っている時だけここへ書かれる(無い絵を読みに行かない)
@@ -150,7 +150,7 @@ const partSrc = () => `// ===== 戦術カードのアイコンの対応表 =====
 const CARD_TACTIC_ICON_PARTS = Object.freeze(${JSON.stringify(PARTS.map((p) => p.id)).replace(/"/g, "'")});
 const CARD_TACTIC_ICON_READY = ${READY}; // ぽっけのアイコンが全部そろって、画像が入っているか
 const CARD_TACTIC_ICON_SHEET = ${READY ? "'images/card-tactics/icons.webp'" : "''"}; // 一覧用の1つの絵
-const CARD_TACTIC_ICON_BIG = ${READY ? "'images/card-tactics/l/'" : "''"}; // 大きく見せる時の、部品ごとの絵のフォルダ
+const CARD_TACTIC_ICON_BIG = Object.freeze({${READY ? `\n${PARTS.filter((p) => !SPARE[p.id]).map((p) => `  ${p.id}: 'images/card-tactics/l/${p.id}.webp',`).join('\n')}\n` : ''}}); // 大きく見せる時の、部品ごとの絵
 const CARD_TACTIC_ICONS = Object.freeze({
 ${RECIPES.map((r) => `  '${r.key}': ${JSON.stringify([r.main, r.mod, r.n, r.sub, r.side]).replace(/"/g, "'")}, // ${r.title}`).join('\n')}
 });
@@ -163,7 +163,7 @@ const cardTacticIconOf = (card) => (card ? CARD_TACTIC_ICONS[card.id] || CARD_TA
 [[path.join(DOC, 'LIST.md'), listMd()], [path.join(DOC, 'PROMPTS-1.md'), p1()], [path.join(DOC, 'PROMPTS-2.md'), p2()], [PART, partSrc()]].forEach(([f, s]) => {
   if (CHECK) { if (!fs.existsSync(f) || fs.readFileSync(f, 'utf8') !== s) bad.push(`作り直し忘れ: ${path.relative(ROOT, f)}(node tools/card/tactic-art/make.js)`); } else { fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, s); }
 });
-if (process.argv.includes('--sheets')) console.log(JSON.stringify(SHEETS.map((s) => ({ name: s.name, parts: s.parts.map((p) => p.id) }))));
+if (process.argv.includes('--sheets')) console.log(JSON.stringify(SHEETS.map((s) => ({ name: s.name, parts: s.parts.map((p) => p.id), spare: s.parts.filter((p) => SPARE[p.id]).map((p) => p.id) }))));
 else if (bad.length) console.log(`NG 戦術カードのアイコンの表 ${bad.length}件\n  ${bad.join('\n  ')}`);
 else console.log(`OK 戦術カードのアイコン: カード${cs.length}枚 → 意味${RECIPES.length} → 部品${PARTS.length}個(画像${SHEETS.length}枚)・同じ組み合わせ 0`);
 process.exit(bad.length ? 1 : 0);
