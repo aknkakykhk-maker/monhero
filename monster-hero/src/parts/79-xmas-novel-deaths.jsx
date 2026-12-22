@@ -15,10 +15,10 @@ const xmasNovelDeathsSeenNormalize = (raw) => {
   return { v: 1, ids };
 };
 const xmasNovelDeathsSeenLoad = async () => {
-  try { return xmasNovelDeathsSeenNormalize(await storeGet(XMAS_NOVEL_DEATHS_SEEN_KEY, null, false)); } catch (e) { return xmasNovelDeathsSeenNormalize(null); }
+  try { return xmasNovelDeathsSeenNormalize(await storeGet(xmasNovelKeyOf(XMAS_NOVEL_DEATHS_SEEN_KEY), null, false)); } catch (e) { return xmasNovelDeathsSeenNormalize(null); }
 };
 const xmasNovelDeathsSeenSave = async (seen) => {
-  try { await storeSet(XMAS_NOVEL_DEATHS_SEEN_KEY, xmasNovelDeathsSeenNormalize(seen), false); return true; } catch (e) { return false; }
+  try { await storeSet(xmasNovelKeyOf(XMAS_NOVEL_DEATHS_SEEN_KEY), xmasNovelDeathsSeenNormalize(seen), false); return true; } catch (e) { return false; }
 };
 
 // 台本 → 図鑑の1件ずつ(台本の順)。{ id, sc, rows:[{id, body}], w, n, p, h, end, ch, bg, pose, noBlood }
