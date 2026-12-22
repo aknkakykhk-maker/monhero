@@ -48,3 +48,30 @@ CSS の変数: `--st-skin`(石の模様)・`--st-gold`・`--st-edge`・`--st-thi
 - 字の下限は 10px、押す所は 44px 以上。320 幅で、字を絵の上にじかに載せない
 - **モンサクは木のまま**。`.mhg-*` に決まりを書くときは `${RF_NM}`(`:not(.msx *)`)を付ける。窓は `.rf` が付いた物だけ
 - ビルドは1回 40〜70 秒かかる。見た目の試しは、CSS を撮る時だけ足して確かめ、決まってから1回ビルドする
+
+## 円盤石(2026-12-22 社長・必ず守る)
+
+**円盤石として見せる物は、ゲームにある円盤石の絵のどれかを使う。だめなのは、別の紋を新しく描いた物だけ。**
+
+- 使ってよい絵: `images/disc-icons/disc-stone-base.PNG` / `images/disc-icons/stone-base.png` / 神殿の祭壇の円盤(`images/home/temple-altar.webp` から切り出した物)。モンヒロビートの曲えらび・結果と、神殿の儀式は、祭壇の円盤のまま(社長OK済み)
+- 新しく敷く時: `background:url("images/home-refresh/ui/disc.webp") 50% 50%/102% no-repeat;border-radius:50%`。`disc-stone-base.PNG` の写し(264px・`tools/image/home-refresh-disc.js`)で、円がちょうど収まる
+- 印を載せる時: `rfSealOn(印, 色, 置き場所)`。円盤石の上に光る印を重ねる(前の `rfSeal` だけの「輪と刻みの紋」はやめた)
+- ただの飾りの石(帯・ボタン・紋の無い丸い台)は、今のままでよい
+
+## 品物の絵(`ItemSeal`・2026-12-22 社長「物ごとにちゃんと作りこんで」)
+
+絵の無い品物は、立体で作り込んだ道具の絵で出す(`41-item-marks.jsx`・全部は `A6-items-all.webp`)。
+
+- 使い方: `homeRefreshOn() && itemMarkOf(id) ? <ItemSeal id={id} className="is-row"/> : <span>{emoji}</span>`。印が切の時は今の絵文字のまま
+- 大きさ: 何も付けない = 入れ物いっぱい / `is-row` = 行の頭(44px) / `is-head` = 窓の頭(60px)
+- 入っている物: 店の品物・贈り物・家具の全部と、`diamond_300`・`beatPoint`・`breederPoint`・`breederXp`・`cardPackTicket`・`soul_crystal`・`transcend_fruit_species_<種族>`(今は全部の種族で同じ絵)
+- 値段の横などの小さい印は、つぶれるので `<MarketCoin c="beatPoint" emoji="🎟️"/>` か `GameMark`
+- 新しい品物: `tools/ui/item-models/` で1つ作る → `small.js` で 216px の webp に → `ITEM_ART` に1行足す
+
+## 対戦の途中の画面(2026-12-22 追加・`42-refresh-e.jsx`)
+
+供モン・位置・トレーニング・固有技・アシストカード・WAVE の結果・「仲間になった」は、共通の飾り `.mh-ph-*` でできている。ここを石に替えてあるので、同じ class を使えば新しい画面もそろう。
+
+- `.mh-ph-frame` = 種類の色(`--mh-rc`)が染みた石の板。`data-ph-on` で金の縁 / `.mh-ph-panel` = 石の額 / `.mh-ph-cell` = 磨いた面 / `.mh-ph-btn-gold` = 金の石 / `.mh-ph-btn` = 緑の石 / `.mh-ph-btn-off` = 平らな灰
+- `.mh-ph-rune` と `.mh-ph-medal` = 円盤石。`.mh-banner` = 場面の切り替わりの帯
+- ランキングの1行は `[data-ranking-kind]`(`.mhbs-screen` の中だけ)。1〜3位は金・銀・銅

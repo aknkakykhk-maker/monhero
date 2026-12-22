@@ -51,13 +51,16 @@ check('C 表の印が台帳にある', orphan.length === 0, `${orphan.length} �
 // D(完了でない頼みがある部で確かめる。無ければ道具がつながっていることだけ見る)
 const open = R.openFor().filter(r => r['部'] !== 'hq');
 const src = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
-check('D newsession が追跡表を読む', /linesFor\(/.test(src('tools/team/newsession.js')));
+check('D newsession が追跡表を読む', /linesNear\(/.test(src('tools/team/newsession.js')));
 check('D handoff が追跡表を読む', /requests'\)\.linesFor\(/.test(src('tools/team/handoff.js')));
 check('D brief が数を出す', /team\/requests'\)\.summary\(\)/.test(src('tools/ctx.js')));
 if (open.length) {
   const d = loadDepts().find(x => x.id === open[0]['部']);
-  const p = require('./newsession').build(d, '見張りの試し').prompt;
-  check('D 依頼文に完了でない頼みが入る', p.includes('■この部の完了でない頼み') && p.includes(open[0].id));
+  // その頼みの仕事なら中身が入り、ほかの仕事でも「何件あるか」は消えない(関係ない古い頼みを並べない・2026-12-22)
+  const { build } = require('./newsession');
+  const own = build(d, open[0]['中身']).prompt, other = build(d, '見張りの試し').prompt;
+  check('D 依頼文に、その仕事の完了でない頼みが入る', own.includes('■この部の完了でない頼み') && own.includes(open[0].id));
+  check('D 関わらない仕事の依頼文にも、完了でない頼みの件数が出る', new RegExp(`追跡表・${open.filter(r => r['部'] === d.id).length} 件`).test(other) && other.includes(`todo ${d.id}`));
   const m = require('./handoff').draft(d);
   check('D 引き継ぎメモに完了でない頼みが入る', m.includes('## 完了でない社長の頼み') && m.includes(open[0].id));
   const b = spawnSync('node', ['tools/ctx.js', 'brief'], { cwd: ROOT, encoding: 'utf8' }).stdout || '';

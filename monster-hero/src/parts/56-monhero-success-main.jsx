@@ -34,12 +34,14 @@ const msxReactPreview = (s, how) => {
     const d = r.out.d || {}; const parts = [];
     if (Math.round(d.ama)) parts.push(`甘え度 +${Math.round(d.ama)}`);
     if (Math.round(d.fear)) parts.push(`恐れ度 +${Math.round(d.fear)}`);
-    const st = 10; const pp = r.state.pp || 0; const lim = Math.abs(r.state.pol) === 3 && Math.abs(pp) >= st - 1;
     const side = how === 'praise' ? '甘い' : '厳しい';
     const moved = r.state.pol !== s.pol;
     // 「1点」「次の段」が何か分からなかったので、次の方針の名前と、あと何回で変わるかで書く(2026-11-20 r1119-033 育-35・育-36・育-72・育-73)
-    const nextName = MSX_POLICY_SCALE[Math.max(0, Math.min(6, (r.state.pol || 0) + 3 + (how === 'praise' ? -1 : 1)))];
-    const per = Math.max(1, Math.abs((r.state.pp || 0) - (s.pp || 0)) || 1); const times = Math.max(1, Math.ceil((st - Math.abs(pp)) / per));
+    //   方針は甘え度と恐れ度の差で決まるので、同じことを続けたときを芯で試して数える(前は使わなくなった点で数え、いつも「あと10回」と出ていた・2026-12-22)。回数はこの1回も入れる
+    let times = 0; let nextPol = null; let t = r.state;
+    for (let i = 2; !moved && i <= 20; i++) { const x = msxSuc.SUC.react({ ...t, reacted: false }, how); if (!x || !x.out || !x.out.ok) break; t = x.state; if (t.pol !== s.pol) { times = i; nextPol = t.pol; break; } }
+    const lim = !moved && nextPol === null;
+    const nextName = nextPol === null ? '' : MSX_POLICY_SCALE[nextPol + 3];
     parts.push(lim ? `方針はこれ以上 ${side}側へ動かない` : moved ? `方針が「${MSX_POLICY_SCALE[(r.state.pol || 0) + 3]}」に変わる` : `あと${times}回で 方針「${nextName}」`);
     return parts.join('・');
   } catch (e) { return null; }
@@ -457,7 +459,13 @@ function MonheroSuccessScreen({ onClose, callNameOf, bondLvOf, debug = false, st
       // 保存に失敗してもう一度押したときは、前の結果を使う(r1115-200: 借りたことを二重に知らせない)
       let r = lendRef.current[cfg.friendId] || null;
       if (!r) { try { r = await monsucLendUse(cfg.friendId); } catch (e) { r = { ok: false, reason: 'network' }; } if (r && r.ok) lendRef.current[cfg.friendId] = r; }
-      if (!r || !r.ok) cfg = { ...cfg, team: cfg.team.map((m) => (m && m.friend ? { kind: 'base', species: cfg.baseFill || cfg.species } : m)) };
+      // 借りられなかったら、始める前に理由を出して選んでもらう(前は何も言わずにベースモンへ替わっていた・2026-12-22)。「キャンセル」なら始めずに、編成の画面のまま
+      if (!r || !r.ok) {
+        const why = typeof monsucLendReasonText === 'function' ? monsucLendReasonText(r && r.reason) : '';
+        const cfg2 = { ...cfg, friendId: null, team: cfg.team.map((m) => (m && m.friend ? { kind: 'base', species: cfg.baseFill || cfg.species } : m)) };
+        setAsk({ text: `フレンドのモンスターを借りられませんでした。${why ? `(${why})` : ''}その枠をベースモンに替えて始めますか？`, yes: 'ベースモンで始める', onYes: () => { startRun(cfg2); } });
+        return false;
+      }
     }
     const id = `r${Date.now().toString(36)}${Math.floor(Math.random() * 1e6).toString(36)}`;
     // 持ちこみ: はじめる前に効く物は carry、育成中に使う物は bag(芯の入口・合わせて2つまで)
