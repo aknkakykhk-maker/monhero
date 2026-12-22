@@ -182,7 +182,7 @@
     {"id":"ev.season.dec1.dra1","who":"dra","e":"normal","t":"大そうじか。高いところは{mon}に頼むわ。おでは膝が"},
     {"id":"ev.season.dec2.dra1","who":"dra","e":"happy","t":"いい1年だったな。来年もよろしく頼むよ"},
     {"id":"ev.season.dec3.dra1","who":"dra","e":"excited","t":"来年で最後か。教えたこと、全部出し切ろう"},
-    {"id":"ev.season.xmas1.dra1","who":"dra","e":"happy","t":"おでもサンタの帽子、かぶってみた。えへへ"},
+    {"id":"ev.season.xmas1.dra1","who":"dra","e":"happy","t":"ツリーの下のほうは、おでに任せろ。えへへ"},
     {"id":"ev.season.xmas2.dra1","who":"dra","e":"excited","t":"プレゼント配りか。おで、力仕事なら任せろ"},
     {"id":"ev.season.xmas3.dra1","who":"dra","e":"happy","t":"あったかいな。……メリークリスマス、えへへ"},
     {"id":"ev.season.pfeb1.dra1","who":"dra","e":"excited","t":"おで、混ぜるのは得意だぞ。えへへ"},
@@ -271,6 +271,13 @@
     {"id":"turn.awake.fire.dra1","who":"dra","e":"surprise","t":"なんだ、この光は……！？ {mon}、大丈夫か！"},
     {"id":"turn.awake.fire2.dra1","who":"dra","e":"excited","t":"まだ強くなるのか……！ 見届けるぞ、{mon}"},
     {"id":"turn.peak.soon.dra1","who":"dra","e":"normal","t":"そろそろ伸びどきが来るぞ。体をととのえておけ"},
+    {"id":"scn.dra.wear.oct.a.dra1","who":"dra","e":"happy","t":"ハロウィンだな。おで、かぼちゃのにおいで腹がへってきた。えへへ"},
+    {"id":"scn.dra.wear.oct.b.dra1","who":"dra","e":"excited","t":"{mon}、今夜はお菓子がいっぱいだぞ。おでと回ろうな"},
+    {"id":"scn.dra.wear.xmas.a.dra1","who":"dra","e":"happy","t":"緑の帽子に、星のめがねだ。どうだ、えへへ"},
+    {"id":"scn.dra.wear.xmas.a.narr1","who":"narr","t":"{mon}は、ドラの赤い鼻を見て、目をまるくした。"},
+    {"id":"scn.dra.wear.xmas.a.dra2","who":"dra","e":"wink","t":"{mon}、この鼻、暗い夜でも見つけやすいぞ"},
+    {"id":"scn.dra.wear.xmas.b.dra1","who":"dra","e":"excited","t":"おで、今日はサンタだぞ。ひげもつけてみた。えへへ"},
+    {"id":"scn.dra.wear.xmas.b.dra2","who":"dra","e":"happy","t":"{mon}、寒くないか。おでのうしろを歩くと、風がよけられるぞ"},
   ];
   const heads = null;
   const part = Object.freeze({ rows: Object.freeze(rows), heads });
