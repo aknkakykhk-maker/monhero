@@ -142,7 +142,9 @@ function xmasForm(n,i) {
   }
   return n<5 || (n===5 && i<353) || n===14 || (n===12 && i>=35 && i<133) ? 'halo' : 'flowers';
 }
-const XmasSpecial = ({onClose,onSpecialBgm}) => {
+const xmasSpecialStarted = b => !!b && (b.last>0 || b.line>0);
+// backTo … 表紙の「戻る」の行き先の言葉(イベントページ / 過去イベントの一覧)
+const XmasSpecial = ({onClose,onSpecialBgm,backTo='イベント'}) => {
   const [book,setBook] = useState(null);
   const [progress,setProgress] = useState(xmasRestore);
   const [reading,setReading] = useState(false);
@@ -165,7 +167,7 @@ const XmasSpecial = ({onClose,onSpecialBgm}) => {
       if (controller.signal.aborted) return;
       setProgress(saved);
       setBook(data);
-    }).catch(()=>{if (!controller.signal.aborted) setError('読み込めませんでした。イベントから開き直してください。');});
+    }).catch(()=>{if (!controller.signal.aborted) setError('読み込めませんでした。閉じて、もう1度開いてください。');});
     return ()=>{controller.abort();latestWrite.current=null;};
   },[]);
   const save = change => {
@@ -314,7 +316,7 @@ const XmasSpecial = ({onClose,onSpecialBgm}) => {
     `}</style>
     {unsaved && <div role="alert">この端末にしおりを保存できません</div>}
     {(!hide || (!cg && !showInsert)) && <header aria-hidden={hide||undefined} style={hide?{visibility:'hidden'}:undefined}>
-      <button onClick={()=>reading ? setReading(false) : index ? setIndex(false) : onClose()}>← {reading||index?'表紙':'イベント'}へ</button>
+      <button onClick={()=>reading ? setReading(false) : index ? setIndex(false) : onClose()}>← {reading||index?'表紙':backTo}へ</button>
       {reading ? <>
         <span>{book[chapter][0].split('「')[0]}</span>
         {i>0 && <button className="fl-prev" onClick={()=>move(-1)}>前へ</button>}

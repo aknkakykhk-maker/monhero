@@ -32,6 +32,7 @@ node tools/ctx.js brief               いまの状態
 - `monster-hero/src/parts/79-screen-raid-jack.jsx`
 - `monster-hero/src/parts/79-screen-xmas-event.jsx`
 - `monster-hero/src/parts/79-xmas-special.jsx`
+- `monster-hero/src/parts/79-casebook.jsx`
 - `monster-hero/src/parts/79-screen-xmas-novel.jsx`(開かない)
 - `monster-hero/src/parts/79-xmas-novel-engine.jsx`
 - `monster-hero/src/parts/79-xmas-novel-script.jsx`(開かない)
