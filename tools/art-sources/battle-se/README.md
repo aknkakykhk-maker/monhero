@@ -16,3 +16,8 @@
 - 技の名前 → 鳴らす音・ずらすms・大きさ: `monsuc-table.json`。合わせる時刻は枝 claude/battle-fx-boost-proto の sound-times.json の名前
 - 観客の声: `crowd/`(freesound の CC0 が4本。各ページの許可の欄を 2026-12-22 に確かめた。取ったのは会員でなくても聞ける試聴用の mp3。出どころは `crowd/index.json`)
 - 見本の動画: 枝 claude/battle-se-layers-media の monsuc-se-compare-1.mp4(作り直す前の音)
+
+## ビートクエスト(③で決定・映像の時刻が固まるのを待つ)
+
+- 音: `beatquest/` 59本(計 約640KB)と `layers/` の撃破・会心・全体攻撃・ボスの登場。作り直し: `python3 tools/art-sources/battle-se/beatquest.py tools/art-sources/se-library/opengameart <出す先>`
+- 表: `beatquest-table.json`。映像と同じく「何が起きる技か」(`battleFxBoostWhatOf` の k)と強さ0〜3で引く。属性の音は、炎・水・氷・光・闇が起きる技だけ

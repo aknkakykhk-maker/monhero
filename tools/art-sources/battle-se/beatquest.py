@@ -1,27 +1,55 @@
-# ビートクエストの当たりの音(技の種類ごと)と、強さで足す重み・撃破。python3 beatquest.py <opengameart のフォルダ> <出す先>
+# ビートクエストの当たりの音(何が起きる技か)と、強さで足す重み・撃破。python3 beatquest.py <opengameart のフォルダ> <出す先>
 from selib import *
 P=(1,.92)
+def puff(m,t,db,sec=.35,f=900):   # 空気がぼわっと出る
+    n=int(sec*SR);u=np.arange(n)/SR;x=filt(RNG.normal(size=n),200,f)*np.minimum(1,u/.012)*np.exp(-u/(sec*.3));return m.add(fade(x/np.abs(x).max(),.001,.05),t,db)
+# 種類の名前は 24-battle-fx-boost-impact.jsx の battleFxBoostWhatOf(...).k と同じ。似た物は表で同じ音へまとめる
 for i,p in enumerate(P):
     n=i+1
-    m=M(f'k-strike-{n}',.75);m.click(0,-3).rec('thwack-sounds/thwack-07.wav',0,-1,p).rec(B+'hit_01.ogg',0,0,.8*p).rec(B+'hit_06.ogg',0,-2,.9*p).sub(0,-1,220*p,68,.28).rec(B+'breaking_02.ogg',0,-7,p);m.verb(.45,.14).out(-1.5,1.7)
-    m=M(f'k-slash-{n}',.75);m.click(0,-3,3500,8).rec(R+f'blade_0{n}.ogg',0,0,.85*p).whoosh(.02,.02,.1,-3,900,4200).rec(B+'hit_10.ogg',0,-2,.75*p).sub(0,-3,260*p,90,.2);m.verb(.5,.17).out(-1.5,1.6)
-    m=M(f'k-claw-{n}',.7)
-    for k in range(3):m.rec(R+f'blade_0{k+1}.ogg',.018*k,-2-2*k,(1.15-.1*k)*p,dur=.2).click(.018*k,-6-k,3000,6)   # 3本の爪は0.018秒ずつ(絵と同じ)
+    def k(name,sec):return M(f'k-{name}-{n}',sec)
+    m=k('palm',.6);m.click(0,1,2000,12).rec('thwack-sounds/thwack-04.wav',0,0,.9*p).rec(B+'hit_10.ogg',0,-1,.75*p).rec('thwack-sounds/thwack-07.wav',0,-2,1.1*p).sub(0,-4,260*p,100,.16);m.verb(.45,.18).out(-1.5,1.7)
+    m=k('fist',.75);m.click(0,-3).rec('thwack-sounds/thwack-07.wav',0,-1,p).rec(B+'hit_01.ogg',0,0,.8*p).rec(B+'hit_06.ogg',0,-2,.9*p).sub(0,-1,220*p,68,.28).rec(B+'breaking_02.ogg',0,-7,p);m.verb(.45,.14).out(-1.5,1.7)
+    m=k('foot',.75);m.click(0,-1,1500,14).rec(B+'hit_03.ogg',0,-3,.7*p).rec('thwack-sounds/thwack-10.wav',0,0,.8*p).rec(B+'hit_08.ogg',0,-1,.7*p).rec(B+'hit_01.ogg',0,-3,.65*p).sub(0,0,190*p,56,.34);m.verb(.45,.14).out(-1.5,1.7)
+    m=k('strike',.7);m.click(0,-1).rec(B+'wood_hit_01.ogg',0,-1,1.1*p).rec(B+'hit_01.ogg',0,-1,.95*p).rec(B+'hit_03.ogg',0,-2,.85*p).sub(0,-3,240*p,84,.22);m.verb(.45,.16).out(-1.5,1.6)
+    m=k('body',.9);m.click(0,-7).rec(B+'hit_08.ogg',0,0,.6*p).rec(B+'hit_06.ogg',0,-1,.65*p).rec(B+'hit_01.ogg',0,-2,.6*p).rec(W+'slime_16.ogg',0,-5,.7*p).sub(0,1,180*p,48,.45);puff(m,.02,-8);m.verb(.6,.16).out(-1.5,1.8)
+    m=k('quake',1.15);m.click(0,-3).sub(0,1,180*p,45,.55).rec(B+'rock_breaking_01.ogg',0,0,.75*p).rec(F+'cannon_04.ogg',0,-3,.9*p,dur=.4,r=.2).rec(B+'rock_breaking_03.ogg',0,-4,.8*p).rec(B+'rock_falling_01.ogg',.12,-8,.85*p).rec(B+'rock_falling_03.ogg',.3,-13,.8);m.verb(.7,.18).out(-1.5,1.8)
+    m=k('teeth',.85);m.click(0,-1).rec(B+'wood_hit_03.ogg',0,-1,1.2*p).rec(B+'wood_breaking_03.ogg',.004,-3,.9*p).rec(B+'hit_01.ogg',0,1,.75*p).rec(B+'breaking_02.ogg',0,-3,.9*p).sub(0,-1,220*p,62,.35).rec(K+'eat_02.ogg',.02,-6,.7*p).rec(B+'rock_breaking_01.ogg',.03,-10,.9*p);m.verb(.5,.15).out(-1.5,1.9)
+    m=k('claw',.7)
+    for q in range(3):m.rec(R+f'blade_0{q+1}.ogg',.018*q,-2-2*q,(1.15-.1*q)*p,dur=.2).click(.018*q,-6-q,3000,6)
     m.rec(B+'hit_03.ogg',0,-1,.8*p).rec(B+'wood_breaking_03.ogg',.01,-6,1.1*p).sub(0,-3,240*p,80,.22);m.verb(.45,.15).out(-1.5,1.7)
-    m=M(f'k-bite-{n}',.85);m.click(0,-1).rec(B+'wood_hit_03.ogg',0,-1,1.2*p).rec(B+'wood_breaking_03.ogg',.004,-3,.9*p).rec(B+'hit_01.ogg',0,1,.75*p).rec(B+'breaking_02.ogg',0,-3,.9*p).sub(0,-1,220*p,62,.35).rec(K+'eat_02.ogg',.02,-6,.7*p).rec(B+'rock_breaking_01.ogg',.03,-10,.9*p);m.verb(.5,.15).out(-1.5,1.9)
-    m=M(f'k-beam-{n}',.8);m.click(0,-2).sub(0,-1,260*p,80,.3).rec('explosion-0/explosion.wav',0,-3,1.15*p,r=.3).rec(B+'hit_03.ogg',0,-3,.85*p).tone(0,[620*p,930*p,1240*p],.5,-7,.002,.14,saw=3);m.verb(.6,.2).out(-1.5,1.6)
-    m=M(f'k-sound-{n}',.95);m.click(0,-5).tone(0,[392*p,587*p,784*p],.9,-1,.003,.24,.004,4).tone(.07,[784*p,1174*p],.7,-6,.003,.18).sub(0,-2,196*p,98,.3).rec(B+'hit_08.ogg',0,-5,.9*p);m.verb(.8,.28).out(-2,1.5)
-    m=M(f'k-burst-{n}',.9);m.click(0,-3).sub(0,0,220*p,60,.36).rec('explosion-0/explosion.wav',0,-2,1.0*p,r=.3).rec(B+'hit_06.ogg',0,-1,.8*p).rec(B+'rock_falling_04.ogg',.06,-12,p);m.verb(.6,.2).out(-1.5,1.7)
-    m=M(f'k-lick-{n}',.6);m.rec(W+'slime_05.ogg',0,-1,1.2*p).rec(W+'slime_16.ogg',0,-1,p).rec(W+'splash_14.ogg',.02,-6,1.1*p).sub(0,-5,280*p,120,.12);m.out(-3)
-    m=M(f'k-spit-{n}',.95);m.click(0,-6).rec(W+'splash_02.ogg',0,0,.85*p,r=.2).rec(W+'splash_03.ogg',0,-2,.95*p).rec(W+'slime_04.ogg',0,-3,.85*p).rec(B+'hit_08.ogg',0,-3,.9*p).sub(0,-2,240*p,72,.28).rec(W+'splash_13.ogg',.11,-12,p);m.verb(.5,.16).out(-1.5,1.6)
+    m=k('cut',.75);m.click(0,-3,3500,8).rec(R+f'blade_0{n}.ogg',0,0,.85*p).whoosh(.02,.02,.1,-3,900,4200).rec(B+'hit_10.ogg',0,-2,.75*p).sub(0,-3,260*p,90,.2);m.verb(.5,.17).out(-1.5,1.6)
+    m=k('thrust',.6);m.click(0,0,3000,6).whoosh(.015,.015,.06,-3,1400,4800).rec(R+'blade_01.ogg',0,-5,1.35*p,dur=.12).rec(B+'hit_05.ogg',0,-1,.8*p).rec(B+'hit_01.ogg',0,-1,.95*p,dur=.12).sub(0,-3,300*p,95,.16);m.verb(.4,.14).out(-1.5,1.7)
+    m=k('whip',.65);m.click(0,1,2600,8).whoosh(.01,.01,.12,-1,900,4400).rec('thwack-sounds/thwack-04.wav',0,-1,1.05*p).rec(B+'hit_08.ogg',0,-2,.9*p).sub(0,-2,230*p,80,.22);m.verb(.45,.16).out(-1.5,1.6)
+    m=k('spit',.9);m.click(0,-6).rec(W+'splash_02.ogg',0,0,.9*p,r=.2).rec(W+'splash_03.ogg',0,-2,p).rec(W+'slime_16.ogg',0,-2,.95*p).rec(B+'hit_08.ogg',0,-5,.95*p).sub(0,-4,250*p,84,.2).rec(W+'splash_13.ogg',.11,-13,1.1*p);m.verb(.45,.15).out(-1.5,1.6)
+    m=k('splat',.8);m.click(0,-5).rec(W+'slime_04.ogg',0,0,.7*p).rec(W+'slime_16.ogg',0,-1,.8*p).rec(S+'plop_01.ogg',0,-2,.85*p).rec(B+'hit_08.ogg',0,-3,.85*p).sub(0,-2,220*p,74,.26)
+    for q in range(3):m.rec(W+'slime_12.ogg',.15+.1*q,-11-2*q,.9+.15*q,dur=.12)
+    m.verb(.4,.12).out(-1.5,1.7)
+    m=k('beam',.8);m.click(0,-2).sub(0,-1,260*p,80,.3).rec(B+'hit_03.ogg',0,-2,.85*p).rec(B+'hit_08.ogg',0,-2,.85*p).tone(0,[620*p,930*p,1240*p],.5,-5,.002,.14,saw=3);puff(m,0,-6,.4,3000);m.verb(.6,.2).out(-1.5,1.7)
+    m=k('blast',1.0);m.click(0,-2).sub(0,0,220*p,56,.45).rec(F+'cannon_01.ogg',0,-1,.95*p).rec(B+'hit_06.ogg',0,-2,.75*p).tone(0,[392*p,588*p],.5,-8,.002,.14,saw=4);puff(m,0,-4,.5,2400);m.verb(.8,.22).out(-1.5,1.8)
+    m=k('bolt',.85);m.click(0,1,2200,14);
+    for q in range(6):m.click(.02+.035*q+.012*RNG.random(),-5-1.6*q,2500,6)
+    m.rec(E_+'hit.ogg',0,-3,1.1*p,dur=.45,r=.25).rec(B+'hit_03.ogg',0,-3,.8*p).sub(0,-1,250*p,64,.35);m.verb(.6,.2).out(-1.5,1.7)
+    m=k('sound',.95);m.click(0,-5).tone(0,[392*p,587*p,784*p],.9,-1,.003,.24,.004,4).tone(.07,[784*p,1174*p],.7,-6,.003,.18).sub(0,-2,196*p,98,.3).rec(B+'hit_08.ogg',0,-5,.9*p);m.verb(.8,.28).out(-2,1.5)
+    m=k('heart',.8);m.rec(S+'plop_02.ogg',0,-1,1.0*p).rec(W+'slime_16.ogg',0,-6,1.2*p).tone(0,[1047*p,1568*p],.5,-3,.002,.14).tone(.06,[1319*p,1976*p],.5,-5,.002,.14).sub(0,-5,300*p,150,.14);m.verb(.6,.22).out(-2.5,1.4)
+    m=k('mind',.9);m.tone(0,[330*p,349*p,660*p],.8,-1,.004,.22,.05,3).tone(.02,[990*p],.6,-6,.004,.2,.07).sub(0,-1,200*p,70,.35).rec(B+'hit_08.ogg',0,-4,.8*p);m.verb(.8,.28).out(-2,1.6)
+    m=k('gas',.85);m.whoosh(.03,.03,.45,0,900,3600);puff(m,.05,-5,.5,2600);m.rec(W+'bubble_02.ogg',.02,-7,.8*p).rec(W+'bubble_01.ogg',.12,-10,1.1*p).sub(0,-9,230*p,120,.1);m.verb(.4,.1).out(-3,1.5)
+    m=k('gust',.8);m.whoosh(.02,.02,.32,0,500,3200)
+    for q in range(3):m.whoosh(.09+.09*q,.05,.09,-4-1.5*q,450,2500-150*q)
+    m.rec(B+'hit_10.ogg',0,-6,.8*p).sub(0,-5,220*p,90,.16);m.verb(.5,.18).out(-2.5,1.5)
+    m=k('bang',.7);m.click(0,1,1600,12).rec(F+'shot_02.ogg',0,0,.95*p).rec(B+'hit_03.ogg',0,-3,p).sub(0,-2,280*p,84,.2);m.verb(.6,.22).out(-1.5,1.6)
+    m=k('bomb',1.2);m.click(0,0).sub(0,1,210*p,48,.6).rec(F+'cannon_01.ogg',0,0,.8*p).rec('explosion-0/explosion.wav',0,-2,.9*p,r=.3).rec(B+'hit_06.ogg',0,-3,.7*p).rec(B+'falling_05.ogg',.2,-13,.9);m.verb(.9,.24).out(-1.5,1.9)
+# 飛び散る物(名前の言葉から。当たりの後に軽く)
+for name,files,rate,cnt in (('coin',[R+'item_coins_01.ogg',R+'item_coins_03.ogg'],1.1,3),('note',None,1,3),('leaf',[S+'paper_01.ogg',S+'paper_03.ogg'],1.9,5),('flake',[B+'glass_falling_04.ogg',B+'glass_hit_01.ogg'],1.15,4),('rock',[B+'rock_falling_04.ogg',B+'rock_falling_08.ogg'],.9,4),('puff',None,1,0),('drop',[W+'slime_12.ogg',W+'splash_09.ogg'],1.2,4),('candy',[B+'wood_hit_01.ogg',R+'item_gem_02.ogg'],1.5,4)):
+    m=M(f'bit-{name}',.75)
+    if name=='puff':puff(m,.0,0,.45,1100)
+    elif name=='note':
+        for q,f in enumerate((1047,1319,1568)):m.tone(.09*q,[f,f*2],.4,-2*q,.002,.12)
+    else:
+        for q in range(cnt):m.rec(files[q%2],.02+.11*q+.03*RNG.random(),-2.5*q,rate*(.9+.3*RNG.random()),dur=.2)
+    m.verb(.4,.14).out(-9)
 # 強さで足す重み。2 = 強い / 3 = 見せ場
 m=M('w-2',.9);m.sub(0,0,200,52,.5).rec(F+'cannon_04.ogg',0,-2,.9).rec(B+'rock_falling_03.ogg',.1,-12,.9);m.verb(.7,.2).out(-3,1.7)
 m=M('w-3',1.5);m.click(0,-2).sub(0,0,205,44,.8).rec(F+'cannon_01.ogg',0,-1,.8).rec(S+'slam_03.ogg',0,-1,.7).rec(B+'metal_hit_04.ogg',0,-5,.7).rec(B+'rock_falling_03.ogg',.14,-11,.8);m.verb(1.1,.28).out(-2,1.9)
-# 属性の音が無い風(ほかの属性は OK済みの音を使う)
-for tag,sec,d in(('wind-h',.7,0),('wind-b',1.4,1)):
-    m=M(tag,sec);m.whoosh(.02,.02,.3 if not d else .6,0,500,3000)
-    for k in range(3 if not d else 6):m.whoosh(.09+.09*k,.05,.09,-5-1.5*k,450,2300-120*k)
-    m.verb(.6,.25).out(-4)
 # 敵の全体攻撃: 押し寄せる波(山が当たり)
 m=M('foe-wave',.75);m.whoosh(.5,.48,.2,0,220,1900).rec(S2+'thunder_01.ogg',.05,-9,1.4,dur=.45,lp=600);m.out(-6)
 # 撃破: 0.40秒で震えが速くなる → 0.07秒の静けさ → 砕ける(当たり + 0.47秒)

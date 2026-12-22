@@ -1,22 +1,365 @@
 {
- "_": "ビートクエストの戦いの音の表(下書き・ジンくんと決める)。技の種類 × 属性 × 強さ(0〜3)で引く。種類は 24-battle-fx-boost-impact.jsx の BATTLE_FX_BOOST_KIND、強さは beatQuestFxTier と同じ。[合わせる所, 音, ずらすms, 大きさdB]。hit = 当たり / boom = 撃破の砕ける時(hit+470)。bt2: = OK済みの se-bt2-*(-20 で合う)。{n} は鳴らすたびに 1・2 を替える",
- "kind": {"strike":"k-strike-{n}","slash":"k-slash-{n}","claw":"k-claw-{n}","bite":"k-bite-{n}","beam":"k-beam-{n}","sound":"k-sound-{n}","burst":"k-burst-{n}"},
- "kindDb": {"strike":0,"slash":0,"claw":0,"bite":0,"beam":-2,"sound":-3,"burst":-3},
- "master": -3.5,
- "act": {"lick":"k-lick-{n}","kiss":"k-lick-{n}"},
- "tech": {"ツバはき":"k-spit-{n}"},
+ "_": "ビートクエストの戦いの音の表(下書き・ジンくんと決める)。battleFxBoostWhatOf(動きの型, 技の名前) の k(何が起きるか)と bits(飛び散る物)、強さ(0〜3)で引く。属性では音を変えない(属性そのものの技 fire・water・ice・light・dark だけが属性の音)。[合わせる所, 音, ずらすms, 大きさdB]。hit = 当たり / boom = 撃破の砕ける時(hit+470)。bt2: = OK済みの se-bt2-*(-20 で合う)。{n} は鳴らすたびに 1・2 を替える",
+ "kind": {
+  "palm": [
+   [
+    "hit",
+    "k-palm-{n}",
+    0,
+    0
+   ]
+  ],
+  "fist": [
+   [
+    "hit",
+    "k-fist-{n}",
+    0,
+    0
+   ]
+  ],
+  "foot": [
+   [
+    "hit",
+    "k-foot-{n}",
+    0,
+    0
+   ]
+  ],
+  "strike": [
+   [
+    "hit",
+    "k-strike-{n}",
+    0,
+    0
+   ]
+  ],
+  "body": [
+   [
+    "hit",
+    "k-body-{n}",
+    0,
+    0
+   ]
+  ],
+  "quake": [
+   [
+    "hit",
+    "k-quake-{n}",
+    0,
+    0
+   ]
+  ],
+  "teeth": [
+   [
+    "hit",
+    "k-teeth-{n}",
+    0,
+    0
+   ]
+  ],
+  "claw": [
+   [
+    "hit",
+    "k-claw-{n}",
+    0,
+    0
+   ]
+  ],
+  "cut": [
+   [
+    "hit",
+    "k-cut-{n}",
+    0,
+    0
+   ]
+  ],
+  "thrust": [
+   [
+    "hit",
+    "k-thrust-{n}",
+    0,
+    0
+   ]
+  ],
+  "whip": [
+   [
+    "hit",
+    "k-whip-{n}",
+    0,
+    0
+   ]
+  ],
+  "spit": [
+   [
+    "hit",
+    "k-spit-{n}",
+    0,
+    0
+   ]
+  ],
+  "splat": [
+   [
+    "hit",
+    "k-splat-{n}",
+    0,
+    0
+   ]
+  ],
+  "beam": [
+   [
+    "hit",
+    "k-beam-{n}",
+    0,
+    0
+   ]
+  ],
+  "blast": [
+   [
+    "hit",
+    "k-blast-{n}",
+    0,
+    0
+   ]
+  ],
+  "bolt": [
+   [
+    "hit",
+    "k-bolt-{n}",
+    0,
+    0
+   ]
+  ],
+  "sound": [
+   [
+    "hit",
+    "k-sound-{n}",
+    0,
+    0
+   ]
+  ],
+  "heart": [
+   [
+    "hit",
+    "k-heart-{n}",
+    0,
+    0
+   ]
+  ],
+  "mind": [
+   [
+    "hit",
+    "k-mind-{n}",
+    0,
+    0
+   ]
+  ],
+  "gas": [
+   [
+    "hit",
+    "k-gas-{n}",
+    0,
+    0
+   ]
+  ],
+  "gust": [
+   [
+    "hit",
+    "k-gust-{n}",
+    0,
+    0
+   ]
+  ],
+  "bang": [
+   [
+    "hit",
+    "k-bang-{n}",
+    0,
+    0
+   ]
+  ],
+  "bomb": [
+   [
+    "hit",
+    "k-bomb-{n}",
+    0,
+    0
+   ]
+  ]
+ },
+ "kindElem": {
+  "small": {
+   "fire": "bt2:h-fire",
+   "water": "bt2:h-water",
+   "ice": "bt2:h-ice",
+   "light": "bt2:h-holy",
+   "dark": "bt2:h-dark"
+  },
+  "big": {
+   "fire": "bt2:b-fire",
+   "water": "bt2:b-water",
+   "ice": "bt2:b-ice",
+   "light": "bt2:b-holy",
+   "dark": "bt2:b-dark"
+  },
+  "under": [
+   [
+    "hit",
+    "k-body-{n}",
+    0,
+    -6
+   ]
+  ]
+ },
+ "kindDb": {
+  "palm": 2.3,
+  "fist": -0.3,
+  "foot": 1.4,
+  "strike": 1.6,
+  "body": -1.2,
+  "quake": 3.9,
+  "teeth": -0.9,
+  "claw": -1.4,
+  "cut": 0.2,
+  "thrust": 1.2,
+  "whip": 1.7,
+  "spit": 3.9,
+  "splat": 0.5,
+  "beam": -1.0,
+  "blast": -0.5,
+  "bolt": 1.3,
+  "sound": -4.0,
+  "heart": -3.7,
+  "mind": -3.4,
+  "gas": -2.5,
+  "gust": 0.2,
+  "bang": 2.3,
+  "bomb": -2.6,
+  "fire": 1.4,
+  "water": -0.3,
+  "ice": -0.6,
+  "light": 1.6,
+  "dark": -0.2
+ },
+ "master": -5.8,
  "lv": [
-  {"kind":-5,"elem":-14,"add":[]},
-  {"kind":-2,"elem":-9,"add":[]},
-  {"kind":0,"elem":-6,"add":[["hit","w-2",0,-5]]},
-  {"kind":0,"elem":-4,"add":[["hit","w-3",0,-3]],"quietBeforeMs":70}
+  {
+   "kind": -6,
+   "add": []
+  },
+  {
+   "kind": -3,
+   "add": []
+  },
+  {
+   "kind": 0,
+   "add": [
+    [
+     "hit",
+     "w-2",
+     0,
+     -5
+    ]
+   ]
+  },
+  {
+   "kind": 0,
+   "add": [
+    [
+     "hit",
+     "w-3",
+     0,
+     -2
+    ]
+   ],
+   "stopBeforeMs": 70,
+   "stopSec": 0.03
+  }
  ],
- "elemSmall": {"fire":"bt2:h-fire","water":"bt2:h-water","ice":"bt2:h-ice","wind":"wind-h","earth":"hit-rock-{n}","light":"bt2:h-holy","dark":"bt2:h-dark"},
- "elemBig": {"fire":"bt2:b-fire","water":"bt2:b-water","ice":"bt2:b-ice","wind":"wind-b","earth":"hit-rock-{n}","light":"bt2:b-holy","dark":"bt2:b-dark"},
- "ownFirst": {"_":"技そのものの音を先に立てる型。属性の音はさらに下げる(2026-12-23 社長の言葉から)","acts":["punch","kick","onetwo","dempsey","charge","squash","tumble","airroll","judo","tail","spinner","boo","fart","lick","kiss","claw","bite"],"techs":["ツバはき"],"elem":-6},
+ "bits": {
+  "coin": "bit-coin",
+  "note1": "bit-note",
+  "note2": "bit-note",
+  "sakura0": "bit-leaf",
+  "sakura1": "bit-leaf",
+  "leafS": "bit-leaf",
+  "card": "bit-leaf",
+  "flake": "bit-flake",
+  "ice": "bit-flake",
+  "rock": "bit-rock",
+  "puff": "bit-puff",
+  "drop": "bit-drop",
+  "dropY": "bit-drop",
+  "candy": "bit-candy",
+  "gift": "bit-candy",
+  "_": "表に無い物(star5・glint・heart・orb・lantern)は鳴らさない。1回の当たりで1つだけ、当たりの60ms後・-8dB"
+ },
  "multi": "2回目からの当たりは kind だけ、1回ごとに -3dB",
- "crit": [["hit","bt2:crit",-20,-5],["hit","crit-ring",0,-9]],
- "ko": [["hit","ko-shake",60,-7],["boom","ko-shatter",0,0]],
- "foeAll": [["hit","foe-wave",-500,-6],["hit","foe-hit-1",0,-3],["hit","foe-hit-2",45,-4],["hit","foe-hit-3",90,-4]],
- "bossIn": [["reveal","boss-rise",-286,-7],["reveal","boss-slam",0,0]]
+ "crit": [
+  [
+   "hit",
+   "bt2:crit",
+   -20,
+   -5
+  ],
+  [
+   "hit",
+   "crit-ring",
+   0,
+   -9
+  ]
+ ],
+ "ko": [
+  [
+   "hit",
+   "ko-shake",
+   60,
+   -7
+  ],
+  [
+   "boom",
+   "ko-shatter",
+   0,
+   0
+  ]
+ ],
+ "foeAll": [
+  [
+   "hit",
+   "foe-wave",
+   -500,
+   -6
+  ],
+  [
+   "hit",
+   "foe-hit-1",
+   0,
+   -3
+  ],
+  [
+   "hit",
+   "foe-hit-2",
+   90,
+   -4
+  ],
+  [
+   "hit",
+   "foe-hit-3",
+   90,
+   -6
+  ]
+ ],
+ "bossIn": [
+  [
+   "reveal",
+   "boss-rise",
+   -286,
+   -7
+  ],
+  [
+   "reveal",
+   "boss-slam",
+   0,
+   0
+  ]
+ ]
 }
