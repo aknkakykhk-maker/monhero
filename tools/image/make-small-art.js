@@ -29,6 +29,9 @@ const LIST = [
   { src: 'images/assistant/fullbody-view/mua__happy.webp', max: 640, where: 'モンサクの入口の部屋に立つみゅあ(高さ 170px ほど)' },
   { src: 'images/enemies/santa-black.png', max: 480, where: 'HOME のレイドボスの札(約 90×120 で出す)' },
   { src: 'images/enemies/santa-red.png', max: 480, where: 'HOME のレイドボスの札(倒したあと)' },
+  // 56px の枠 × 画素3倍 = 168px
+  ...['kawazumo', 'metalner', 'inari', 'koinobori', 'delpiero', 'dokudoku', 'lamia', 'nyarlathotep', 'splatter']
+    .map((n) => ({ src: `images/enemies/${n}.png`, max: 168, where: '全WAVE詳細の敵の一覧(56px で出す)と、戦闘中の小さい顔(14〜16px)' })),
   ...['monhero_plaza', 'monhero_plaza_evening', 'monhero_night', 'forest_morning', 'forest_deep', 'forest_evening', 'forest_night']
     .map((n) => ({ src: `images/story-bg/${n}.jpg`, max: 240, where: '助手ライフの家の部屋の窓(約 17×28 で出す)' })),
   ...['market-scene', 'temple-scene', 'management-scene', 'temple-altar']
