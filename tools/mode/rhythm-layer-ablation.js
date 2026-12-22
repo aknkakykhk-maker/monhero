@@ -48,8 +48,9 @@ const VARIANTS = {
   nocanvas: { css: hide('[data-rhythm-note-canvas]'), note: 'ノーツの板を消す' },
   bare: { css: hide('[data-eclipse-backdrop],[data-eclipse-air],[data-rhythm-lane-svg],[data-rhythm-hit-layer],[data-rhythm-judgment-band]') + `[data-rhythm-judgment-line]::before,[data-rhythm-judgment-line]::after{content:none${X}}`, note: '月蝕の層を全部消す(ノーツの板だけ残す=案Aの下限)' },
 };
-// 乱数をそろえる: ラッキーラッシュ(全画面の光)が出たり出なかったりすると、その回だけ重くなり、版の差が埋もれる(2026-12-22)。--luck 1 で元のまま
-const LUCK = arg('luck', '0') === '1' ? '' : ';(()=>{let s=7;Math.random=()=>{s=(s*16807)%2147483647;return s/2147483647;};})();';
+// ラッキーラッシュ(全画面の金の光)を出さない: 出たり出なかったりすると、その版だけ画面1枚ぶん重くなり、版の差が埋もれる(2026-12-22)。
+// 乱数の種をそろえるだけでは足りない(版によって乱数を引く回数が違い、当たりがずれる)ので、いつも外れになる大きい値だけを返す。--luck 1 で元のまま
+const LUCK = arg('luck', '0') === '1' ? '' : ';(()=>{let s=7;Math.random=()=>{s=(s*16807)%2147483647;return .97+s/2147483647*.0299;};})();';
 (async () => {
   const names = arg('variants', 'pre,now').split(','), runs = +arg('runs', 2), [song, diff] = arg('song', 'almagest:HELL').split(':');
   const res = Object.fromEntries(names.map(n => [n, []])), overlays = {};
