@@ -966,7 +966,10 @@ const CardTurnLogSheet = ({ st, meName, foeName, onClose, tac = [] }) => {
 // 「！w」「？♡」のような記号のかたまりは、手前の2字といっしょに包む(負けの結果で「！w」だけが次の行に落ちた。最後の見回り)。
 //   あとに続く「。」「、」も入れる(「なんくるないさ〜。」で「。」だけが次の行の頭に来た。2026-10-30)
 const CARD_KEEP_WORDS = /(「[^「」\s]{1,8}」|ひととおり[だ。]*|[^\s、。「」『』（）()]{2,3}[！？!?…‥〜～♡♪]+[wｗ笑]*[。、]*|[^\s、。「」『』（）()]{2}[wｗ]+(?![A-Za-zＡ-Ｚａ-ｚ]))/;
-const cardJaWrap = (text) => String(text ?? '').split(CARD_KEEP_WORDS).map((t, i) => (i % 2 === 1
+// 折れ目の無いかたまりが吹き出し(320で112px・8字ぶん)より長いと、「。」だけが次の行の頭に来る。折ってよい場所を言葉ごとに足す
+//   (ドラの「いい／勝負だったよ。」「取り柄／ないからな。」。見た目は変わらず、折れる位置だけが決まる)
+const CARD_BREAK_HINTS = /いい(?=勝負だった)|取り柄(?=ないから)/g;
+const cardJaWrap = (text) => String(text ?? '').replace(CARD_BREAK_HINTS, '$&\u200B').split(CARD_KEEP_WORDS).map((t, i) => (i % 2 === 1
   ? <span key={i} data-ja-keep style={{ whiteSpace: 'nowrap' }}>{t}</span>
   : <React.Fragment key={i}>{jaWrap(t)}</React.Fragment>));
 // 場のモンスターの名前。「…」で切らずに収める(320で「メタル…」と切れていた。QA 8)。
@@ -1466,6 +1469,9 @@ const CardBattleBoard = ({ db, game, onFinish, onProgress = null, quickRun = nul
       const cards = cardsOfAct(st, CARD_ME, act);
       if (cards.length && cardApplyAction(db, st, act)) { showBigCard(cards, 'あなた', bigMs, 'me', () => step(act, null, true)); return true; }
     }
+    // マルチ: もう進んだ場から、同じ手をもう1度打たない(2026-12-22)。端末が止まって戻ると、たまっていた時計が画面の描き直しより先に続けて動き、
+    //   「守らない」を2回送って相手にはねられ、2台とも無効試合になっていた
+    if (!forced && pvpLive && !cardPvpSameSpot(st, stRef.current)) return false;
     const next = forced || cardApplyAction(db, st, act);
     if (!next) return false;
     if (onActLog && !forced && !replay) onActLog(cardDeciderOf(st), act);
@@ -2235,7 +2241,7 @@ const CardBattleBoard = ({ db, game, onFinish, onProgress = null, quickRun = nul
       return { hand: sel ? [] : hand.filter((i) => attackOpts.some((o) => o.hand.includes(i))), button: null };
     }
     if (mode === 'guts') {
-      if (tutStage.id === 'guts') return { hand: picks.length >= 2 ? [] : hand, button: picks.length ? 'turn' : null };
+      if (tutStage.id === 'guts') return { hand: picks.length >= CARD_TUTORIAL_GUTS_MIN ? [] : hand, button: picks.length >= CARD_TUTORIAL_GUTS_MIN ? 'turn' : null };
       return { hand: [], button: 'turn' };
     }
     if (mode === 'guard') return st.pending && st.pending.evaded ? { hand: [], button: 'pass' } : { hand: hand.filter((i) => guardOpts.some((o) => o.hand === i)), button: null };
