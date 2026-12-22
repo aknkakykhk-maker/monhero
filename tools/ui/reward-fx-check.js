@@ -37,7 +37,7 @@ const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applica
   const saved = () => s.page.evaluate(() => { const v = (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }; const g = v('mh_gifts') || []; return { gold: Number(v('mh_gold')) || 0, left: g.filter((x) => !x.claimedAt).length, done: g.filter((x) => x.claimedAt).length, discs: (v('mh_unlocked_monsters') || []).length }; });
   const card = () => s.page.locator('[data-reward-fx="small"]').count();
   // 音の口を控えに替えて、どの音を・何秒目から・いつ止めたかを見る(このブラウザでは音の部品を読まないため)
-  const listen = () => s.page.evaluate(() => { window.__se = []; Audio_.fgPlaySeFile = (src, o) => { const e = { name: src.replace(/^.*se-(rw-)?|\.mp3$/g, ''), at: o && o.at ? Math.round(o.at() * 1000) : 0, stop: null }; window.__se.push(e); return Promise.resolve({ stop: (sec) => { if (e.stop === null) e.stop = sec; } }); }; });
+  const listen = () => s.page.evaluate(() => { window.__se = []; Audio_.fgPlaySeFile = (src, o) => { const e = { name: src.replace(/^.*se-(rw-)?|\.mp3$/g, ''), at: o && o.at ? Math.round(o.at() * 1000) : 0, stop: null, t: performance.now() }; window.__se.push(e); return Promise.resolve({ stop: (sec) => { if (e.stop === null) e.stop = sec; } }); }; });
   const heard = async () => { const list = await s.page.evaluate(() => window.__se.splice(0)); return list; };
   const names = (list) => list.map((x) => x.name).join(',');
   try {
@@ -97,13 +97,16 @@ const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applica
     const special = async (skipAt) => {
       await s.page.evaluate(() => { const el = document.createElement('div'); document.body.appendChild(el); const root = ReactDOM.createRoot(el); window.__sp = () => { root.unmount(); el.remove(); };
         root.render(React.createElement(RewardFxSpecial, { small: '確かめ', big: '初クリア', art: null, onClose: () => setTimeout(window.__sp, 0) })); });
-      await s.page.waitForSelector('[data-reward-fx="special"]'); await s.wait(skipAt);
-      await s.page.evaluate(() => { const el = document.querySelector('[data-reward-fx="special"]'); el.click(); el.click(); }); await s.wait(200);
+      // 押す時刻は、音が鳴り始めてからの時間をページの中で数える(外から待つと、混んだ台では割れた後になる)
+      const at = await s.page.evaluate((ms) => new Promise((done) => { const tick = () => { const el = document.querySelector('[data-reward-fx="special"]'), e = window.__se[0]; if (!el || !e || performance.now() - e.t < ms) { setTimeout(tick, 10); return; } const t = performance.now() - e.t; el.click(); el.click(); done(Math.round(t)); }; tick(); }), skipAt);
+      await s.wait(200);
       const skipped = JSON.parse(JSON.stringify(await s.page.evaluate(() => window.__se)));
       await s.page.locator('[data-reward-fx-close]').click(); await s.page.waitForSelector('[data-reward-fx="special"]', { state: 'detached', timeout: 5000 });
-      return { skipped, closed: await heard() };
+      return { at, skipped, closed: await heard() };
     };
-    const early = await special(200), late = await special(1700);
+    let early = await special(200); for (let i = 0; i < 5 && early.at >= 1300; i += 1) early = await special(200); // 台が止まって割れる前に押せなかった回だけ、やり直す
+    check('割れる前にとばせた(確かめの前提)', early.at < 1300, `${early.at}ミリ秒`);
+    const late = await special(1700);
     check('「特別」を早くとばすと、鳴っていた音は止まり、割れた所(1360ミリ秒)から1本だけ鳴る', names(early.skipped) === 'special,special' && early.skipped[0].stop === 0.05 && early.skipped[1].at >= 1360 && early.skipped[1].at < 1500 && early.skipped[1].stop === null, JSON.stringify(early.skipped));
     check('割れた後にとばしたら、音はそのまま続く', names(late.skipped) === 'special' && late.skipped[0].stop === null, JSON.stringify(late.skipped));
     check('「特別」を閉じると、0.2秒で小さくして止まる', [early, late].every((x) => x.closed[x.closed.length - 1].stop === 0.2), JSON.stringify([early.closed, late.closed]));
