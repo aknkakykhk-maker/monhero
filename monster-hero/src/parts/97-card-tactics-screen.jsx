@@ -31,6 +31,7 @@ const CARD_TACTIC_PHASE_TEXT = Object.freeze({ attack: '攻撃するときに見
 const CARD_TACTIC_CAT_TEXT = Object.freeze({ cond: '条件カード(〜なら)。行動カードと組にしてセットする', base: '基本カード。どの組にも当てはまらないときの打ち方', breeder: 'ブリーダーカード(ブリーダーが使うカードを決める)。条件カードと組にしてセットする', monster: 'モンスターカード(そのモンスターの攻撃・守りを決める)。条件カードと組にしてセットする' });
 const CardTacticDetail = ({ card, onClose }) => {
   if (!card) return null;
+  if (homeRefreshOn()) return <CardTacticDetailNew card={card} onClose={onClose}/>; // 新しい見た目(97-card-tactics-look)。印は全画面の一新と同じ
   const st = CARD_TACTIC_CAT_STYLE[card.cat] || CARD_TACTIC_CAT_STYLE.cond;
   return (
     <div data-card-tactic-detail={card.id} role="dialog" aria-modal="true" aria-label={card.name} onClick={onClose} className="fixed inset-0 z-[96] flex items-center justify-center bg-black/70 p-4" style={cardSafePad('1rem')}>
@@ -52,6 +53,7 @@ const CardTacticDetail = ({ card, onClose }) => {
 };
 // カード1枚の顔
 const CardTacticFace = ({ card, owned = true, count = 0, onClick = null, small = false, mark = '' }) => {
+  if (homeRefreshOn()) return <CardTacticCard card={card} owned={owned} count={count} mark={mark} onClick={onClick} data-card-tactic={card.id} data-card-tactic-owned={owned ? '1' : '0'}/>;
   const st = CARD_TACTIC_CAT_STYLE[card.cat] || CARD_TACTIC_CAT_STYLE.cond;
   const Tag = onClick ? 'button' : 'div';
   return (
@@ -193,9 +195,9 @@ const CardTacticPicker = ({ db, tactics, cat, title, onPick, onClose, allowNone 
         {sort === 'table' ? secs.filter((s) => order.some((c) => c.sec === s)).map((s) => (
           <div key={s} className="mb-2">
             <p className="mb-1 text-[12px] font-black text-amber-200">{s}</p>
-            <div className="grid grid-cols-3 gap-1.5">{order.filter((c) => c.sec === s).map(face)}</div>
+            <CardTacticGrid cards={order.filter((c) => c.sec === s)} face={face}/>
           </div>
-        )) : <div className="grid grid-cols-3 gap-1.5">{order.map(face)}</div>}
+        )) : <CardTacticGrid key={sort} cards={order} face={face}/>}
       </div>
     </div>
   );
@@ -203,7 +205,8 @@ const CardTacticPicker = ({ db, tactics, cat, title, onPick, onClose, allowNone 
 
 // 1行
 // why … 賢さに数えないときの理由(82-card-tactics-core の cardTacticCountDetail。2026-10-29 社長「ちゃんと効くカードだけ数える」)。数えるときは ''
-const CardTacticRow = ({ db, row, i, n, onChange, onMove, onRemove, onPickC, onPickA, why = '' }) => (
+const CardTacticRow = (props) => (homeRefreshOn() ? <CardTacticRowNew {...props}/> : <CardTacticRowOld {...props}/>);
+const CardTacticRowOld = ({ db, row, i, n, onChange, onMove, onRemove, onPickC, onPickA, why = '' }) => (
   <div>
   <div data-card-tactic-row={i} className={`flex items-center gap-1 rounded-xl border-2 border-slate-700 bg-slate-900 p-1 ${row.on ? '' : 'opacity-50'}`}>
     <b className="w-4 text-center text-[12px] text-amber-200">{i + 1}</b>
@@ -265,6 +268,7 @@ const CardTacticPackArt = ({ width = 200, torn = false, className = '' }) => {
 // [割合(cqw), いちばん小さい字(px)]。開封の結果の小さいカード(幅80px ほど)で、8字のかたまり(「攻撃できなくする」)が1行に入る大きさまで下げる
 const cardTacticTitleFit = (name) => { const n = [...String(name || '')].length; return n <= 7 ? [13, 11] : n <= 10 ? [11.5, 10] : n <= 14 ? [10, 9] : [9, 8]; };
 const CardTacticFront = ({ card, big = false }) => {
+  if (homeRefreshOn()) return <CardTacticCard card={card} size={big ? 'big' : 'small'} data-card-tactic-front={card.id}/>;
   const st = CARD_TACTIC_CAT_STYLE[card.cat] || CARD_TACTIC_CAT_STYLE.cond;
   return (
     <div data-card-tactic-front={card.id} className="flex h-full w-full flex-col overflow-hidden rounded-[5px] border-2 border-white/70 p-[6%] text-left" style={{ background: st.bg, containerType: 'inline-size' }}>
@@ -523,15 +527,20 @@ const CardTacticsScreen = ({ db, decks, point = 0, onPay, onBack, share = null, 
   const ownCount = CARD_TACTIC_CARDS.filter((c) => cardTacticsOwns(t, c.id)).length;
   const frameTabs = [{ k: 'base', label: '基本', icon: '⭐', sub: `${f.base.filter(Boolean).length}/${open.base}` }, { k: 'breeder', label: 'ブリーダー', icon: '🧑', sub: `${f.breeder.length}/${open.breeder}枚` },
     ...[0, 1, 2].map((i) => ({ k: i, label: (monOf(i) || {}).name || ['左のモンスター', '真ん中のモンスター', '右のモンスター'][i], mon: monOf(i), sub: `${f.mons[i].length}/${open.mon}枚` }))];
-  return (
-    <div data-mh-screen data-card-tactics className={SCREEN_SHELL_CLASS}>
-      <ScreenHead title={screenTitle} accent="text-amber-200" onBack={onBack} note={(share ? cardShareOpen() : cardTacticsOpen()) ? '' : '作っている途中(デバッグ)'}/>
-      <div className={`${SCREEN_LIST_CLASS} space-y-2 pb-2`}>
-        <div data-card-tactics-level className={`${SCREEN_PANEL_CLASS} py-2`}>
+  const levelBox = (
+    <>
           <PlayerRankBadge kind="card" rank={lv} size="sm"/>
           <div className="mt-1"><PlayerRankGauge kind="card" info={{ rank: lv, into: data.info.into, need: data.info.need }}/></div>
           {nextF && <p className="mt-1 text-[11px] font-bold text-slate-300" style={JA_WRAP_STYLE}>{`次はランク${nextF.at}で${[nextF.base ? `基本${nextF.base}枚目` : '', nextF.breeder ? `ブリーダーに${nextF.breeder}枚目` : '', nextF.mon ? `各モンスターに${nextF.mon}枚目` : ''].filter(Boolean).join('・')}が開く`}</p>}
-        </div>
+    </>
+  );
+  return (
+    <div data-mh-screen data-card-tactics className={SCREEN_SHELL_CLASS}>
+      <ScreenHead title={screenTitle} accent="text-amber-200" onBack={onBack} note={(share ? cardShareOpen() : cardTacticsOpen()) ? '' : '作っている途中(デバッグ)'}/>
+      {/* 横の低い画面では、カードランクの札を空いている左の列へ出す(新しい見た目の時だけ。中の札とは CSS でどちらか1つだけ見せる) */}
+      {homeRefreshOn() && <CardTacticLevelSide>{levelBox}</CardTacticLevelSide>}
+      <div className={`${SCREEN_LIST_CLASS} space-y-2 pb-2`}>
+        <div data-card-tactics-level className={`${SCREEN_PANEL_CLASS} py-2${homeRefreshOn() ? ' tcl-in' : ''}`}>{levelBox}</div>
         <div className="flex gap-1">
           {!listOnly && [...(share ? [['register', '登録']] : []), ['build', '組む'], ['list', `持っている ${ownCount}/${CARD_TACTIC_CARDS.length}`]].map(([k, l]) => (
             <button key={k} type="button" data-card-tactics-tab={k} onClick={() => { Audio_.fgSe.tap(); setTab(k); }}
@@ -614,7 +623,11 @@ const CardTacticsScreen = ({ db, decks, point = 0, onPay, onBack, share = null, 
           </div>
         )}
         {detailCard && <CardTacticDetail card={detailCard} onClose={() => setDetailCard(null)}/>}
-        {tab === 'list' && (
+        {tab === 'list' && homeRefreshOn() && (
+          <div data-card-tactics-list><CardTacticCatList cards={CARD_TACTIC_CARDS} countOf={(cs) => `${cs.filter((c) => cardTacticsOwns(t, c.id)).length}/${cs.length}`}
+            face={(c) => <CardTacticFace key={c.id} card={c} small owned={cardTacticsOwns(t, c.id)} count={t.own[c.id] || 0} onClick={() => { Audio_.fgSe.tap(); setDetailCard(c); }}/>}/></div>
+        )}
+        {tab === 'list' && !homeRefreshOn() && (
           <div data-card-tactics-list className="space-y-2">
             {['base', 'breeder', 'monster', 'cond'].map((cat) => (
               <div key={cat}>
@@ -628,9 +641,10 @@ const CardTacticsScreen = ({ db, decks, point = 0, onPay, onBack, share = null, 
       {pick && pick.cat === 'all-missing' && (
         <div data-card-tactic-picker="missing" className="fixed inset-0 z-[80] flex flex-col bg-slate-950 p-3" style={cardSafePad('.75rem')}>
           <ScreenHead title={pick.title} accent="text-amber-200" onBack={() => setPick(null)}/>
+          {homeRefreshOn() ? <CardTacticCatList scroll cards={CARD_TACTIC_CARDS.filter((c) => !cardTacticsOwns(t, c.id))} countOf={(cs) => `あと${cs.length}枚`} face={(c) => <CardTacticFace key={c.id} card={c} small onClick={() => { Audio_.fgSe.tap(); pick.onPick(c.id); }}/>}/> : (
           <div className="grid min-h-0 flex-1 grid-cols-3 content-start gap-1.5 overflow-y-auto pb-3">
             {CARD_TACTIC_CARDS.filter((c) => !cardTacticsOwns(t, c.id)).map((c) => <CardTacticFace key={c.id} card={c} small onClick={() => { Audio_.fgSe.tap(); pick.onPick(c.id); }}/>)}
-          </div>
+          </div>)}
         </div>
       )}
       {pick && pick.cat !== 'all-missing' && <CardTacticPicker db={db} tactics={t} cat={pick.cat} title={pick.title} allowNone={!!pick.allowNone} hideSecs={pick.hideSecs || []} onPick={pick.onPick} onClose={() => setPick(null)}/>}
@@ -711,9 +725,10 @@ const CardTacticsBand = ({ point = 0, busy = false, onBuy, onExchange }) => {
       {picking && t && (
         <div data-card-tactic-picker="missing" className="fixed inset-0 z-[85] flex flex-col bg-slate-950 p-3" style={{ paddingTop: 'max(.75rem, env(safe-area-inset-top))', paddingBottom: 'max(.75rem, env(safe-area-inset-bottom))' }}>
           <ScreenHead title="かけら10個で1枚選ぶ" accent="text-amber-200" onBack={() => setPicking(false)}/>
+          {homeRefreshOn() ? <CardTacticCatList scroll cards={CARD_TACTIC_CARDS.filter((c) => !cardTacticsOwns(t, c.id))} countOf={(cs) => `あと${cs.length}枚`} face={(c) => <CardTacticFace key={c.id} card={c} small onClick={() => { Audio_.fgSe.tap(); void exchange(c.id); }}/>}/> : (
           <div className="grid min-h-0 flex-1 grid-cols-3 content-start gap-1.5 overflow-y-auto pb-3">
             {CARD_TACTIC_CARDS.filter((c) => !cardTacticsOwns(t, c.id)).map((c) => <CardTacticFace key={c.id} card={c} small onClick={() => { Audio_.fgSe.tap(); void exchange(c.id); }}/>)}
-          </div>
+          </div>)}
         </div>
       )}
       {opening && <CardTacticPackOverlay packs={opening} onDone={() => setOpening(null)}/>}
@@ -735,10 +750,10 @@ const CardTacticPackContents = ({ t, onClose }) => {
     {['SR', 'R', 'N'].map((r) => (
       <div key={r}>
         <CardShopHead>{`${r}(${CARD_TACTIC_CARDS.filter((c) => c.r === r && !c.start).length}枚)`}</CardShopHead>
-        <div className="grid grid-cols-3 gap-1.5">{CARD_TACTIC_CARDS.filter((c) => c.r === r && !c.start).map((c) => (
+        <CardTacticGrid cards={CARD_TACTIC_CARDS.filter((c) => c.r === r && !c.start)} face={(c) => (
           <div key={c.id} className="relative"><CardTacticFace card={c} small owned={cardTacticsOwns(t, c.id)} onClick={() => { Audio_.fgSe.tap(); setDetail(c); }}/>
             {!cardTacticsOwns(t, c.id) && <span className="absolute right-0.5 top-0.5 rounded-md bg-rose-600 px-1 text-[9px] font-black text-white">未取得</span>}</div>
-        ))}</div>
+        )}/>
       </div>
     ))}
   </CardShopSheet>

@@ -531,6 +531,8 @@ const CardDeckRegister = ({ db, decks, collection, frame = null, onBack, onOpenL
                 const c = cardTacticOf(draft.base[i]);
                 const locked = i >= open.base;
                 const lockAt = (CARD_LEVEL_FRAMES.find((f) => (f.base || 0) > i) || {}).at;
+                // 新しい見た目では、入っているカードをそのままカードの形で見せる(空き・鍵の枠は今のまま)
+                if (!locked && c && homeRefreshOn()) return <CardTacticCard key={i} card={c} data-card-reg-base-slot={i} mark={i === 0 ? 'メイン' : `サブ${i}`} onClick={() => { Audio_.fgSe.tap(); setBasePick(i); }}/>;
                 return (
                   <button key={i} type="button" data-card-reg-base-slot={i} disabled={locked} onClick={() => { Audio_.fgSe.tap(); setBasePick(i); }}
                     className={`flex min-h-[106px] flex-col rounded-xl border-2 p-1.5 text-left ${locked ? 'items-center justify-center border-dashed border-white/25 bg-slate-800/70 text-center' : c ? 'border-white/60 active:scale-[.97]' : 'items-center justify-center border-dashed border-amber-300/60 bg-slate-800/60 active:scale-[.97]'}`}
