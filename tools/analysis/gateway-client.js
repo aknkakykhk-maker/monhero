@@ -4,7 +4,7 @@
 //       … 今日使った額と上限
 //   node tools/analysis/gateway-client.js message --kind balance --system <ファイル> --prompt <ファイル> [--image a.png ...]
 //                                               [--max-tokens 8000] [--effort high] [--out 結果.md] [--dry-run]
-//       … 1回だけ Claude Opus 5.5 を呼んで、返事を --out へ書く(無ければ画面へ)
+//       … 1回だけ Claude Opus 5.6 を呼んで、返事を --out へ書く(無ければ画面へ)
 //   node tools/analysis/gateway-client.js batch-get <batch_id> [--out 結果.json]
 //   node tools/analysis/gateway-client.js batch-cancel <batch_id>
 //   --dry-run … 送らずに、入り口と同じ計算で「多めの見積り」(ドル)だけを出す(合言葉が無くても使える)

@@ -107,7 +107,9 @@ const to = gameSource.indexOf(END, from);
 check('再生画面のJSXを切り出せる', from >= 0 && to > from);
 const block = gameSource.slice(from, to);   // 既存の検査と同じく、そのまま <>…</> の中に入れる
 const transformed = babel.transformSync(
-  'const Screen = ({ eventReplay, setEventReplay, EVENT_REPLAYS, eventReplayList, ASSISTANT_LIST, assistantById, storyCastOf, AssistantFace,\n'
+  // 題の行(StoryTitleLine・21-assistant.jsx)は本物の部品をそのまま使う(2026-12-22)
+  `const jaWrap = (t) => t, JA_LABEL_STYLE = undefined;\n${(gameSource.match(/const StoryTitleLine = [\s\S]*?\n\);\n/) || [''])[0]}`
+  + 'const Screen = ({ eventReplay, setEventReplay, EVENT_REPLAYS, eventReplayList, ASSISTANT_LIST, assistantById, storyCastOf, AssistantFace,\n'
   + '  normalizeAssistantBond, assistantBonds, assistantCallStyles, assistantSpeakText, assistantBondLevelOf,\n'
   + '  breederName, markRhythmEventStorySeen, markMomosukeIntroSeen, markTacticsIntroSeen, RHYTHM_EVENT_STORY_IDS, eventScriptForPlayer, rhythmEventStorySeen }) => (<>\n'
   + block + '\n</>);\nmodule.exports = { Screen };',

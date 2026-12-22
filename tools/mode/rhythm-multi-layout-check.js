@@ -42,7 +42,19 @@ const serve = () => new Promise((resolve) => {
   server.listen(0, () => resolve(server));
 });
 
-// ページの中の偽の WebSocket。部屋(topic)ごとに BroadcastChannel で同じブラウザのほかのページへ届ける。
+// プレイヤーごとに保存場所(ブラウザの入れ物)を分ける(2026-12-22)。本当のプレイヤーは別々の端末なので。
+// 前は4人が1つの保存場所を使い、1人が書くと「ほかの画面でゲームが進んでいます」の窓がほかの人に出て、ボタンを押せなかった。
+// 入れ物をまたぐと BroadcastChannel は届かないので、同じ名前の口を検査の側で中継する(送った本人には返さない・本物と同じ)
+const RELAY_CHANNEL = () => {
+  const open = new Set();
+  window.__relayDeliver = (name, text) => { for (const ch of [...open]) if (ch.name === name && ch.onmessage) ch.onmessage({ data: JSON.parse(text) }); };
+  window.BroadcastChannel = class {
+    constructor(name) { this.name = name; this.onmessage = null; open.add(this); }
+    postMessage(data) { window.__relaySend(this.name, JSON.stringify(data === undefined ? null : data)); }
+    close() { open.delete(this); }
+  };
+};
+// ページの中の偽の WebSocket。部屋(topic)ごとに BroadcastChannel(上の中継)でほかのプレイヤーのページへ届ける。
 // Realtime は自分が送ったものも返ってくる(self:true)ので、自分にも返す
 const FAKE_WS = () => {
   class FakeWS {
@@ -81,11 +93,13 @@ const overflowing = (page, rootSel) => page.evaluate((sel) => {
   const server = await serve();
   const PORT = server.address().port;
   const browser = await playwright.chromium.launch({ executablePath: '/opt/pw-browsers/chromium', args: ['--autoplay-policy=no-user-gesture-required'] });
-  const context = await browser.newContext({ viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true });
-  await context.addInitScript(FAKE_WS);
+  const players = new Set();
   const errors = [];
   const open = async (name, withMasu = false) => {
-    const page = await context.newPage();
+    const context = await browser.newContext({ viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true });
+    await context.exposeFunction('__relaySend', (ch, text) => { for (const p of players) if (p !== page && !p.isClosed()) p.evaluate(([c, t]) => window.__relayDeliver && window.__relayDeliver(c, t), [ch, text]).catch(() => {}); });
+    await context.addInitScript(RELAY_CHANNEL); await context.addInitScript(FAKE_WS);
+    const page = await context.newPage(); players.add(page); page.on('close', () => { players.delete(page); context.close().catch(() => {}); });
     page.on('pageerror', (e) => errors.push(`${name}: ${e.message}`));
     await page.addInitScript(([nm, masu]) => {
       const put = (k, v) => localStorage.setItem(k, JSON.stringify(v));

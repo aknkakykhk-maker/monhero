@@ -5,10 +5,12 @@
 // 見るもの(縦390・縦320・横844・小さい横568・🔄横):
 //   ・判定とコンボのボタンが別々にあり、押すと片方だけが切れる(覚え先は新しいキー mh_rhythm_listen_judge_v1・mh_rhythm_listen_combo_v1。前のキー mh_rhythm_listen_hud_v1 は書かない)
 //   ・下の操作のボタン(-10秒・止める・+10秒・判定・コンボ・隠す)が画面に収まり、重ならない
+//   ・操作を隠したとき、残り時間(経過時間の箱)が両わきのマスモン・スコア・ライフ・コンボ数に重ならない(2026-12-22)。
 //   ・「操作を隠す」で操作・✕・鑑賞の札が消え、上の表示がふつうに遊ぶ時と同じ形(スコア・ライフ・ポーズ)になる。画面を叩くと操作が戻る
 const fs = require('fs'), path = require('path');
 const ROOT = path.resolve(__dirname, '..', '..');
-const SONG = 'zenbu_hissatsuwaza', DIFF = 'HELL', GPU = false, SHOT = null;
+// 月蝕の傾きは、空中ノーツのある譜面だけで動く(#10564)。画面の並びは空中のある曲で見て、空中の無い曲では傾かないことも確かめる
+const SONG = 'almagest', GROUND_SONG = 'zenbu_hissatsuwaza', DIFF = 'HELL', GPU = false, SHOT = null;
 let failed = 0;
 const check = (name, ok, detail = '') => { console.log(`${ok ? 'OK' : 'NG'}: ${name}${detail && !ok ? ` — ${detail}` : ''}`); if (!ok) failed++; };
 const { chromium } = (() => { try { return require(path.join(ROOT, 'tools/node_modules/playwright')); } catch { return require('playwright'); } })();
@@ -20,6 +22,7 @@ const seed = (songId) => `(() => {
   put('mh_breeder_name', 'テスト'); put('mh_breeder_icon', 'Mocchi'); put('mh_onboarded', true);
   put('mh_tutorial_seen_v1', true); put('mh_battle_tutorial_seen_v1', true); put('mh_battle_tutorial_guide_shown_v1', true);
   put('mh_rhythm_tutorial_seen_v1', true); put('mh_quick_rhythm_intro_seen_v1', true); put('mh_quick_rhythm_bg_seen_v1', true);
+  put('mh_monster_roster', ['Suezo', 'Golem', 'Tiger', 'Mocchi']); put('mh_masu_migrated', true); put('mh_masu_mons', ['Suezo', 'Golem', 'Tiger', 'Mocchi'].map((b, i) => ({ id: 'm' + (i + 1), baseId: b, name: '検査' + (i + 1), bondXp: 5000, createdAt: i + 1 }))); put('mh_rhythm_monsters_v1', ['m1', 'm2', 'm3', 'm4']);   // 両わきにマスモンを出す
   put('mh_rhythm_hell_story_seen_v1', true); put('mh_story_assistant_chat_seen_v1', true);
   put('mh_rhythm_owned_songs_v1', [${JSON.stringify(songId)}, ${JSON.stringify(songId.replace(/_short$/, ''))}]);   // 有料の曲も鑑賞できるように
   put('mh_rhythm_best_v1', { ${JSON.stringify(songId)}: Object.fromEntries(['EASY','NORMAL','HARD','EXPERT','MASTER'].map(d => [d, { bestScore: 900000, maxCombo: 10, played: true, clear: true }])) });
@@ -27,6 +30,8 @@ const seed = (songId) => `(() => {
 
 (async () => {
   const browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium', args: ['--autoplay-policy=no-user-gesture-required', ...(GPU ? ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] : [])] });
+  // 曲を選んで鑑賞を始めるところまで(演出を自動で軽くした状態を引き継いで始める)
+  const openListen = async (SONG) => {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, hasTouch: true });
   const sb = createFakeSupabase();
   await context.route('**/*', async (route) => {
@@ -72,9 +77,20 @@ const seed = (songId) => `(() => {
     document.querySelector('[data-rhythm-listen-start]')?.click();
   });
   await page.waitForFunction(() => (window.__mhTestHooks?.rhythmSongMs?.() ?? -1) > 0, null, { timeout: 40000, polling: 100 });
-  check('演出の自動調整を引き継いでも月蝕の傾きは有効', await page.evaluate(() =>
-    rhythmAutoEffectMemory.level > 0 && !!document.querySelector('[data-rhythm-play-area][data-eclipse-move="1"]')));
-  const SIZES = [[390, 844, 0, '縦390'], [320, 568, 0, '縦320'], [844, 390, 0, '横844'], [568, 320, 0, '小さい横568'], [390, 844, 90, '🔄横390']];
+  return { context, page, errors };
+  };
+  // sky … 空中のある譜面だけに出る、空中の判定の字の置き場所があるか
+  const tiltState = (page) => page.evaluate(() => ({ level: rhythmAutoEffectMemory.level, area: !!document.querySelector('[data-rhythm-play-area]'), move: !!document.querySelector('[data-rhythm-play-area][data-eclipse-move="1"]'), sky: !!document.querySelector('[data-rhythm-sky-judgment-display]') }));
+  // 空中ノーツの無い譜面では、傾かない
+  {
+    const g = await openListen(GROUND_SONG), t = await tiltState(g.page);
+    check('空中ノーツの無い譜面では、月蝕でも傾かない', t.area && !t.move && !t.sky && g.errors.length === 0, JSON.stringify([t, g.errors.slice(0, 2)]));
+    await g.context.close();
+  }
+  const { context, page, errors } = await openListen(SONG);
+  const tilt = await tiltState(page);
+  check('演出の自動調整を引き継いでも月蝕の傾きは有効', tilt.level > 0 && tilt.move && tilt.sky, JSON.stringify(tilt));
+  const SIZES = [[390, 844, 0, '縦390'], [320, 568, 0, '縦320'], [844, 390, 0, '横844'], [568, 320, 0, '小さい横568'], [390, 844, 90, '🔄横390'], [667, 375, 0, '横667'], [320, 568, 90, '🔄横320']];
   const vis = () => page.evaluate(() => {
     const box = s => { const e = [...document.querySelectorAll(s)].find(x => { const r = x.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(x).visibility !== 'hidden' && getComputedStyle(x).display !== 'none'; }); if (!e) return null; const r = e.getBoundingClientRect(); return { l: r.left, t: r.top, r: r.right, b: r.bottom }; };
     const btns = [...document.querySelectorAll('[data-rhythm-listen-bar] button')].filter(b => b.getBoundingClientRect().width > 0).map(b => { const r = b.getBoundingClientRect(); return { n: (b.getAttribute('aria-label') || b.textContent).slice(0, 14), l: r.left, t: r.top, r: r.right, b: r.bottom, w: r.width, h: r.height, clip: b.scrollWidth > b.clientWidth + 1 }; });
@@ -89,6 +105,15 @@ const seed = (songId) => `(() => {
       hideCss: [...document.querySelectorAll('style')].some(s => s.textContent.includes('[data-rhythm-pace],[data-rhythm-timing-meter]')),
       n: btns.length, over, out, small, clip,
       keys: { judge: localStorage.getItem('mh_rhythm_listen_judge_v1'), combo: localStorage.getItem('mh_rhythm_listen_combo_v1'), hud: localStorage.getItem('mh_rhythm_listen_hud_v1') } };
+  });
+  // 残り時間の箱と、まわりの物の重なり(絵の透明な余白は数えないよう、マスモンは枠の内側7割で見る)
+  const clockHits = () => page.evaluate(() => {
+    const rc = (e, k = 0) => { const r = e.getBoundingClientRect(), x = r.width * k, y = r.height * k; return { l: r.left + x, t: r.top + y, r: r.right - x, b: r.bottom - y, w: r.width }; };
+    const clock = document.querySelector('[data-rhythm-song-clock]'); if (!clock || !clock.getBoundingClientRect().width || getComputedStyle(clock).visibility === 'hidden') return { clock: false, mons: 0, hits: [] };
+    const c = rc(clock), mons = [...document.querySelectorAll('[data-rhythm-side-monster]')].filter((e) => e.getBoundingClientRect().width > 0), hits = [];
+    const see = (e, n, k) => { const b = rc(e, k), w = Math.min(c.r, b.r) - Math.max(c.l, b.l), h = Math.min(c.b, b.b) - Math.max(c.t, b.t); if (w > 1 && h > 1) hits.push(`${n} ${Math.round(w)}×${Math.round(h)}`); };
+    mons.forEach((e) => see(e, `マスモン${e.dataset.rhythmSideMonster}`, .15)); for (const [q, n] of [['[data-rhythm-hud-left]>div', 'スコア'], ['[data-rhythm-hud-right]>div', 'ライフ'], ['[data-rhythm-combo-box]', 'コンボ']]) document.querySelectorAll(q).forEach((e) => { if (e.getBoundingClientRect().width > 0 && getComputedStyle(e).visibility !== 'hidden') see(e, n, 0); });
+    return { clock: true, mons: mons.length, hits };
   });
   const resume = () => page.evaluate(() => { const b = [...document.querySelectorAll('button')].find(x => /^再開/.test(x.textContent.trim())); if (b) b.click(); });
   const shot = async (name) => { if (process.env.MH_SHOT_DIR) await page.screenshot({ path: path.join(process.env.MH_SHOT_DIR, `listen-${name}.png`) }); };
@@ -118,6 +143,7 @@ const seed = (songId) => `(() => {
     check(`${lab}: 操作を隠すと、操作・✕・鑑賞の札が消える`, !g.bar && !g.close && !g.badge, JSON.stringify(g));
     check(`${lab}: 隠したあとは、上の表示がふつうに遊ぶ時と同じ形(スコア・ライフ・ポーズが出る)`, !g.hideCss && g.hudRight && g.pauseHud, JSON.stringify(g));
     check(`${lab}: 隠したあと、戻すための受け口(画面を叩く)がある`, g.reveal, JSON.stringify(g));
+    const ch = await clockHits(); check(`${lab}: 操作を隠しても、残り時間がマスモン・スコア・ライフ・コンボ数に重ならない(マスモン${ch.mons}体)`, ch.clock && ch.mons > 0 && !ch.hits.length, ch.hits.join(' / ') || JSON.stringify(ch));
     await shot(`${lab}-4-操作を隠す`);
     await page.mouse.click(Math.round(w / 2), Math.round(h / 3)); await page.waitForTimeout(800);
     g = await vis();

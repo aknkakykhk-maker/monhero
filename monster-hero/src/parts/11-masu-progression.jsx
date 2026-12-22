@@ -1446,6 +1446,8 @@ const buildFusionBreakthroughPlan = ({ masu, fusionXp = 0, gold = 0, psycheOwned
     psycheShortage:Math.max(0, psycheCost - psycheHave),
     diamondShortage:Math.max(0, diamondCost - goldHave),
     canReceiveAll:plannedLevel <= levelCap,
+    // 突破したあとの上限にも入り切らない経験値(上限のLvちょうどに届いた後の端数)。押す前に出す
+    wastedXp:Math.max(0, uncappedXp - totalBondXpForLevel(levelCap)),
     canAfford:plannedLevel <= levelCap && psycheHave >= psycheCost && goldHave >= diamondCost,
     nextPsyche:psycheHave - psycheCost,
     nextGold:goldHave - diamondCost,
@@ -1818,6 +1820,13 @@ const gainedTranscendPointsBetweenLevels = (fromLevel, toLevel) => {
   let total = 0;
   for (let reached = from + 1; reached <= to; reached++) total += transcendPointGainForReachedLevel(reached);
   return total;
+};
+// 絆経験値のチケットを何枚まで使えるか(Lv上限に届く枚数。最後の1枚は一部だけ入ることがある)。もう上限なら 0
+const bondXpTicketsToCap = (masu, xpPerTicket) => {
+  const per = Math.floor(Number(xpPerTicket) || 0);
+  if (!masu || per <= 0) return 0;
+  const normalized = normalizeMasuProgression(masu);
+  return Math.ceil(Math.max(0, totalBondXpForLevel(normalized.levelCap) - cappedBondXp(normalized)) / per);
 };
 const applyBondXpGain = (masu, gain = 0, maxLevel = null) => {
   const normalized = normalizeMasuProgression(masu);
@@ -3062,6 +3071,48 @@ const buildFusionSoulRankInheritancePlan = ({
     nextMasu:previewMasu,
   };
 };
+// ===== 魂格を持つのに超越していないマスモンの救済(2026-12-22 社長「案A」) =====
+// 前の版の合体で、超越していない主に魂格が入り、Lv.400 から先へ進めなくなった個体を、超越済みにして続けられるようにする。
+// 足りなかった費用はもらわない。ふつうの遊び方ではこの形にならない(魂格進化は超越済みだけ・合体も超越済みの主だけ)。
+const SOUL_RANK_RESCUE_KEY = 'mh_masu_level_rescue_v1';               // { at, masus:[{id,name,levelCap,level}] }。1回だけの印
+const SOUL_RANK_RESCUE_BACKUP_KEY = 'mh_masu_level_rescue_backup_v1'; // 直す前の個体の写し
+const SOUL_RANK_RESCUE_SEEN_KEY = 'mh_masu_level_rescue_seen_v1';     // お知らせを見た印
+const needsSoulRankRescue = (masu) => !!masu && !isTranscended(masu) && normalizeSoulRankStage(masu.soulRankStage) > 0;
+// 合体の記録から「少なくともこれだけは受け取っていた」と言える絆経験値。言い切れなければ 0(足さない)
+//   ・記録に、超越済みかもしれない副(Lv.400超・転生あり)がちょうど1体で、その副が Lv.500超(=魂格を持っていた)のときだけ
+//   ・主が転生していると、転生で返した分と見分けられないので足さない
+//   ・主が合体の前に持っていた分は記録に無いので、数えない(少なめになる)
+const soulRankRescueKnownXp = (masu) => {
+  if (Math.floor(Number(masu?.reincarnateCount) || 0) > 0) return 0;
+  const history = Array.isArray(masu?.fusionHistory) ? masu.fusionHistory : [];
+  const maybe = history.filter(h => Number(h?.subBondLevel) > MAX_MASU_LEVEL_CAP || Number(h?.inheritedReincarnateCount) > 0);
+  if (maybe.length !== 1 || !(Number(maybe[0].subBondLevel) > SOUL_RANK_BASE_LEVEL)) return 0;
+  return history.slice(history.indexOf(maybe[0])).reduce((sum, h) => sum + donationDiamondValue(h?.xpGained), 0);
+};
+const buildSoulRankRescue = (masuMons) => {
+  const list = Array.isArray(masuMons) ? masuMons : [];
+  const before = list.filter(needsSoulRankRescue);
+  if (!before.length) return { changed:false, nextMasuMons:list, before, masus:[] };
+  const masus = [];
+  const nextMasuMons = list.map(masu => {
+    if (!needsSoulRankRescue(masu)) return masu;
+    // ほかの超越済みの個体と同じ状態にそろえる。足りない限界突破の回数ぶんの固有技ポイントもここで足す(1回につき1)。
+    //   強化ポイントは、起動時の補い(reconcileMasuPoints)が回数から足すので、ここでは足さない(二重にしない)
+    const breakthroughs = Math.max(0, Math.floor(Number(masu.rebirthCount) || 0));
+    const missingBreakthroughs = Math.max(0, FINAL_BREAKTHROUGH_COUNT - breakthroughs);
+    const fixed = normalizeMasuProgression({
+      ...masu, transcended:true, levelCap:soulRankLevelCap(masu.soulRankStage),
+      rebirthCount:breakthroughs + missingBreakthroughs,
+      uniqueSkillPoints:Math.max(0, Math.floor(Number(masu.uniqueSkillPoints) || 0)) + missingBreakthroughs,
+    });
+    // 足りない分だけを、ふつうの経験値と同じ道で足す(上がったLvの超越P・魂格Pも同じ計算で入る)
+    const missing = Math.max(0, soulRankRescueKnownXp(masu) - donationDiamondValue(fixed.bondXp));
+    const next = missing > 0 ? applyBondXpGain(fixed, missing).masu : fixed;
+    masus.push({ id:masu.id, name:masu.name, levelCap:next.levelCap, level:masuBondLevelInfo(next).level });
+    return next;
+  });
+  return { changed:true, nextMasuMons, before, masus };
+};
 // 転生の消費ダイヤ。画面の表示と実処理で必ずこの関数を使う。
 // (以前は画面だけが「レベル×100」で計算しており、実際に引かれる額の倍が表示され、
 //  そのぶんダイヤを持っていないと転生ボタンを押せない状態になっていた)
@@ -3214,6 +3265,30 @@ const offeringStopMessage = (reason) => ({
   level:'絆Lv.100に届かないため、転生できません。',
   none:'',
 }[reason] || '');
+// 同じ1周がくり返すときの近道(下のお布施の転生)。a → b の1周で変わった数だけを取り出す。数でない所が変わっていたら null(近道しない)
+const offeringCycleDelta = (a, b) => {
+  if (typeof a === 'number' && typeof b === 'number') return Number.isFinite(a) && Number.isFinite(b) ? b - a : null;
+  if (a && b && typeof a === 'object' && typeof b === 'object' && Array.isArray(a) === Array.isArray(b)) {
+    const keys = Object.keys(b);
+    if (Object.keys(a).length !== keys.length) return null;
+    const out = {};
+    for (const key of keys) {
+      if (!Object.prototype.hasOwnProperty.call(a, key)) return null;
+      const d = offeringCycleDelta(a[key], b[key]);
+      if (d === null) return null;
+      if (d !== 0) out[key] = d;
+    }
+    return Object.keys(out).length ? out : 0;
+  }
+  return a === b ? 0 : null;
+};
+const offeringCycleApply = (value, delta, times) => {
+  if (!delta) return value;
+  if (typeof delta === 'number') return value + delta * times;
+  const out = Array.isArray(value) ? [...value] : { ...value };
+  Object.keys(delta).forEach(key => { out[key] = offeringCycleApply(value[key], delta[key], times); });
+  return out;
+};
 // amount: diamonds=使うダイヤの上限 / levels=上げたいレベル数 / reincarnate=転生の回数
 const buildMasuOffering = ({ masu, gold, ownedItems, lockedIds = [], mode = 'diamonds', amount = 0, autoBreakthrough = false }) => {
   const empty = { ok:false, changed:false, reason:'', stopReason:'none', stopMessage:'', spent:0, xpDiamonds:0, breakDiamonds:0, reincDiamonds:0,
@@ -3266,6 +3341,7 @@ const buildMasuOffering = ({ masu, gold, ownedItems, lockedIds = [], mode = 'dia
     offerXp(totalBondXpForLevel(target) - donationDiamondValue(st.masu.bondXp));
   } else {
     const times = Math.min(OFFERING_MAX_REINCARNATIONS, requested);
+    let prev = null, prevDelta = null, skipped = false;
     for (let i = 0; i < times && st.stop === 'none'; i++) {
       if (masuBondLevelInfo(st.masu).level < REINCARNATE_MIN_LEVEL) {
         offerXp(totalBondXpForLevel(REINCARNATE_MIN_LEVEL) - donationDiamondValue(st.masu.bondXp));
@@ -3274,6 +3350,19 @@ const buildMasuOffering = ({ masu, gold, ownedItems, lockedIds = [], mode = 'dia
       const r = buildMasuReincarnation({ masu:st.masu, skillKey:'', gold:limit - spent(), lockedIds });
       if (!r.ok) { stop(isMasuLocked(lockedIds, st.masu.id) ? 'locked' : 'funds', r.reason); break; }
       st.masu = r.nextMasu; st.reincCost += r.cost; st.reincarnations++;
+      // ダイヤが多いと何万周にもなり、1周ずつ数えると画面が止まる(2026-12-22)。2周続けて同じだけ変わったら(限界突破なし)、
+      // その先は同じ1周のくり返しなので、まとめて足す。終わりの数周は1周ずつ数えて、止まり方と端数を前と同じにする
+      if (!skipped) {
+        const now = { masu:st.masu, xp:st.xp, breakCost:st.breakCost, reincCost:st.reincCost, psyche:st.psyche, breakthroughs:st.breakthroughs, reincarnations:st.reincarnations };
+        const delta = prev ? offeringCycleDelta(prev, now) : null;
+        if (delta && prevDelta && !delta.breakthroughs && JSON.stringify(delta) === JSON.stringify(prevDelta)) {
+          const perCycle = offeringDiamondsForXp(delta.xp || 0) + (delta.reincCost || 0);
+          const more = Math.min(times - i - 1, perCycle > 0 ? Math.floor((limit - spent()) / perCycle) : 0) - 3;
+          if (more > 0) { Object.assign(st, offeringCycleApply(now, delta, more)); i += more; }
+          skipped = true;
+        }
+        prev = now; prevDelta = delta;
+      }
     }
   }
   const total = spent();

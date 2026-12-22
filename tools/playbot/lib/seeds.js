@@ -41,7 +41,8 @@ async function prepareVeteran(s, { quiet = true } = {}) {
   if (!quiet) return;
   // ★種は最初の1回だけ入れる。読み込み直すたびに入れると、既読の一覧が上書きされて、
   //   ボットがそのあと見た会話(レイドのお話など)が「まだ見ていない」に戻り、毎回流れてしまう
-  await s.page.addInitScript({ content: `(() => { try { if (localStorage.getItem('__playbot_seeded')) return; ${quietBootSeed().content}\n${updateNoticeSeed().content}\nlocalStorage.setItem('__playbot_seeded', '1'); } catch (e) {} })();` });
+  // ログインボーナスは本物の遊び方どおり受け取る(ボットは出た窓を閉じて進める)
+  await s.page.addInitScript({ content: `(() => { try { if (localStorage.getItem('__playbot_seeded')) return; ${quietBootSeed({ except: ['login_bonus'] }).content}\n${updateNoticeSeed().content}\nlocalStorage.setItem('__playbot_seeded', '1'); } catch (e) {} })();` });
 }
 
 // 「久しぶり」: マスモン導入前・各種の一度きり移行より前に遊んでいた人のセーブ。

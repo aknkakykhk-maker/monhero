@@ -5,6 +5,7 @@
 //   node tools/ctx.js newsession <部> "<仕事>" --name ナカヨシ10 … 会話の名前(担当の名前)
 //   node tools/ctx.js newsession <部> "<仕事>" --kind design   … 種類を自分で決める(watch / small / run / build / design / final / tool)
 //   node tools/ctx.js newsession <部> "<仕事>" --failed 2      … 同じ不具合を直した回数
+//   node tools/ctx.js newsession <部> "<仕事>" --from <メモ>   … 前の担当のメモを名指しする(まだ枝にあるなら 枝:道)
 //   node tools/ctx.js newsession <部> "<仕事>" --to <session>  … 報告先(既定は窓口。社員なら部長の会話)
 //
 // 【なぜあるか】
@@ -14,8 +15,8 @@
 'use strict';
 const { findDept, cut, deptList, loadRouting } = require('./lib');
 const { pick } = require('./model-pick');
-const { latest } = require('./handoff');
-const { linesFor } = require('./requests');
+const memos = require('./memo-pick');
+const { linesNear } = require('./requests');
 
 const HQ = loadRouting()['窓口の会話']; // 窓口の番号は routing.json の1か所だけに書く
 
@@ -39,9 +40,16 @@ const sessionTitle = (dept, who, job) => {
   return `${api ? '[API] ' : ''}${cut(clean, 36)} ─ ${dept} ${who}`;
 };
 
-function build(d, job, { name, kind, failed, to } = {}) {
+function build(d, job, { name, kind, failed, to, from } = {}) {
   const r = pick(job, { kind, failed });
-  const memo = latest(d);
+  const picked = from ? memos.read(from) : memos.choose(d.id, job);
+  // 渡す事は依頼文に入れる。前はメモの場所だけを書き、メモが main に無いと何も届かなかった(2026-12-22 ミハリの交代)
+  const given = picked ? memos.sections(picked.text) : {};
+  const missing = picked ? memos.gaps(picked.text) : [];
+  const warn = [];
+  if (picked && !from) warn.push(`前のメモを道具が選んだ: ${picked.path}(${picked.why})。違うなら --from で名指しする`);
+  if (missing.length) warn.push(`前の担当のメモに欠けがある(前の会話に書き足させてから作る):`, ...missing.map(m => '  ・' + m));
+  if (!picked && /続き|引き継|交代|残りの|前の担当/.test(job)) warn.push('続きの仕事に見えるのに、前の担当のメモが無い。node tools/ctx.js handoff <部> --write で書かせ、--from <メモ>(まだ枝なら 枝:道)で渡す');
   const who = name || d['部長'];
   const P = [];
   P.push(`あなたは「${who}」。モンヒロ社(ゲーム「モンスターヒーロー」の開発)の${d['部']}の担当です。窓口(統括部長モンヒロくん ${HQ})からの依頼です。会話・報告・コミットはすべて日本語。`);
@@ -50,16 +58,23 @@ function build(d, job, { name, kind, failed, to } = {}) {
   P.push('1. CLAUDE.md(自動で読まれる。守ることの本文)');
   P.push(`2. docs/depts/${d.id}.md(受け持つファイル・入口の関数・回す検査・関係する決まり)`);
   P.push(`3. node tools/ctx.js decisions ${d.id}(いま効いている進め方の決めと、部に関わる最近の決めごと。台帳は開かない)`);
-  if (memo) P.push(`4. ${memo}(前の会話の引き継ぎメモ。前の会話そのものは読みに行かない)`);
+  if (picked) P.push(`4. ${picked.path}(前の担当の引き継ぎメモ${picked.branch ? `。まだ main に無い。枝 ${picked.branch} にある` : ''}。前の会話そのものは読みに行かない)`);
   P.push('');
   P.push('■仕事');
   P.push(job);
   P.push('');
+  if (Object.values(given).some(Boolean)) {
+    P.push('■前の担当から渡された事(ここから始める。調べ直さない。違うと分かったら窓口へ)');
+    for (const { key } of memos.SECTIONS) if (given[key]) P.push(`【${key}】`, given[key].length > 1200 ? given[key].slice(0, 1200) + '…(続きはメモ)' : given[key]);
+    P.push('');
+  }
   // この部の完了でない頼み(追跡表)。会話が替わっても頼みが消えないように、依頼文に毎回入れる(2026-11-14 社長「お願いしたのに漏れてるの多い」)
-  const todo = linesFor(d.id, 6, 60);
+  const todo = linesNear(d.id, job);
   if (todo.total && d.id !== 'hq') {
-    P.push(`■この部の完了でない頼み(追跡表・${todo.total} 件。今回の仕事に入る物は一緒に済ませ、入らない物は報告に「残り」と書く)`);
+    P.push(`■この部の完了でない頼み(追跡表・${todo.total} 件${todo.near ? '。下は今回の仕事に関わりそうな物。入る物は一緒に済ませ、入らない物は報告に「残り」と書く' : ''})`);
     for (const l of todo.lines) P.push(l);
+    const rest = todo.total - todo.lines.length;
+    if (rest) P.push(`- ${todo.near ? 'ほか' : '今回の仕事と重なる物は見つからず。'}${rest} 件は窓口が追っている(見るなら node tools/ctx.js todo ${d.id})`);
     P.push('');
   }
   // 守ること: CLAUDE.md・AGENTS.md・DECISIONS_NOW.md に本文がある物は、貼り直さない(2026-12-22 r1222-008)。
@@ -84,6 +99,7 @@ function build(d, job, { name, kind, failed, to } = {}) {
     model: r.kind.model,
     kind: r.kind,
     why: r.why,
+    warn,
     prompt: P.join('\n'),
   };
 }
@@ -91,13 +107,14 @@ function build(d, job, { name, kind, failed, to } = {}) {
 function main() {
   const argv = process.argv.slice(2);
   const opt = (n) => { const i = argv.indexOf(n); return i >= 0 ? argv[i + 1] : undefined; };
-  const VAL = ['--name', '--kind', '--failed', '--to'];
+  const VAL = ['--name', '--kind', '--failed', '--to', '--from'];
   const pos = argv.filter((a, i) => !a.startsWith('--') && !VAL.includes(argv[i - 1]));
   const d = findDept(pos[0]);
   const job = pos.slice(1).join(' ');
   if (!d || !job) { console.error(`NG: node tools/ctx.js newsession <部> "<仕事の文>"\n${deptList()}`); process.exit(1); }
   let s;
-  try { s = build(d, job, { name: opt('--name'), kind: opt('--kind'), failed: Number(opt('--failed')) || 0, to: opt('--to') }); } catch (e) { console.error('NG: ' + e.message); process.exit(1); }
+  try { s = build(d, job, { name: opt('--name'), kind: opt('--kind'), failed: Number(opt('--failed')) || 0, to: opt('--to'), from: opt('--from') }); } catch (e) { console.error('NG: ' + e.message); process.exit(1); }
+  for (const w of s.warn) console.log(w.startsWith('  ') ? w : '⚠ ' + w);
   console.log('# create_session に渡すもの');
   console.log(`title: ${s.title}`);
   console.log(`model: ${s.model}    ← ${s.kind['名前']}(${s.why})`);
