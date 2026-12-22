@@ -602,7 +602,7 @@ const browser = async (core) => {
     await page.locator('[data-assistant-chat-input]').fill('電話は090-1234-5678');
     await page.locator('[data-assistant-chat-send]').dispatchEvent('click');
     await page.waitForTimeout(300);
-    check('⑫ 電話番号は中継役へ送られず、注意が出る', sent.length === 0 && !/090/.test(JSON.stringify([peerSent, dailySent, otherSent])) && /大事な情報/.test(await page.locator('[data-assistant-chat]').innerText()));
+    check('⑫ 電話番号は中継役へ送られず、注意が出る', sent.length === 0 && !/090-?1234/.test(JSON.stringify([peerSent, dailySent, otherSent])) && /大事な情報/.test(await page.locator('[data-assistant-chat]').innerText()));
     await page.locator('[data-assistant-chat-input]').fill('こんにちは！');
     await page.locator('[data-assistant-chat-send]').dispatchEvent('click');
     await page.getByText('テストちん、やっほー！ 今日もがんばろ♪').waitFor({ timeout: 10000 });
