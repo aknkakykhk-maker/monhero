@@ -58,26 +58,28 @@ body:has(.mh-home-refresh) button[data-quick-anywhere][data-screen="HOME"] > spa
 .mh-home-refresh .mh-hr-board:not(:has([data-home-monhero-success])),.mh-home-refresh .mh-hr-board:not(:has([data-home-monhero-success])) .mh-hr-signs{grid-template-columns:repeat(2,minmax(0,1fr))}
 .mh-home-refresh .mh-hr-board:not(:has([data-home-monhero-success])) .mh-hr-stories{grid-column:1}
 .mh-home-refresh .mh-hr-board:not(:has([data-home-monhero-success])) .mh-hr-rewards{grid-column:2}
-/* 額縁 */
-.mh-home-refresh .mh-hr-sign,.mh-home-refresh .mh-hr-signs>.mh-home-success{isolation:isolate;position:relative;box-sizing:border-box;display:block;min-width:0;width:100%;max-width:none;min-height:44px;margin:0;padding:0;border:1px solid #d3af78;border-radius:10px 10px 7px 7px;background:#6d553c;box-shadow:inset 0 2px #ead0a255,0 3px #463926,0 4px 5px #14231fb7;overflow:visible;text-align:center;color:#fff3cd}
-.mh-home-refresh .mh-hr-sign:active,.mh-home-refresh .mh-hr-signs>.mh-home-success:active{transform:translateY(3px);box-shadow:inset 0 1px #ead0a255,0 0 #463926}
+/* 額縁の素材: 円盤石(彫った石 + 金の縁。2026-12-22 社長「A 円盤石」)。石の肌は1枚(tools/image/home-refresh-stone.js)を半透明で敷き、色は下の地で決める。
+   --st-c 石の色 / --st-t 下の厚み。縁は面の外側 2px に収め、中の絵と題字の位置・大きさは変えない */
+.mh-home-refresh{--st-skin:url(images/home-refresh/ui/stone.webp);--st-gold:linear-gradient(160deg,#fff3c0,#e0ad45 22%,#8a5a18 48%,#f4d27c 62%,#a36f22 82%,#ffe9a8);--st-edge:#0a0d0c;--st-thick:#3b2a12}
+.mh-home-refresh .mh-hr-sign,.mh-home-refresh .mh-hr-signs>.mh-home-success{isolation:isolate;position:relative;box-sizing:border-box;display:block;min-width:0;width:100%;max-width:none;min-height:44px;margin:0;padding:0;border:2px solid transparent;border-radius:10px 10px 8px 8px;background:var(--st-skin) 0 0/240px 120px padding-box,linear-gradient(#7d8a84,#66736d) padding-box,var(--st-gold) border-box;box-shadow:0 0 0 1px var(--st-edge),0 3px 0 1px var(--st-thick),0 5px 5px 1px #0009;overflow:visible;text-align:center;color:#fff3cd}
+.mh-home-refresh .mh-hr-sign:active,.mh-home-refresh .mh-hr-signs>.mh-home-success:active{transform:translateY(3px);box-shadow:0 0 0 1px var(--st-edge)}
 .mh-home-refresh .mh-hr-sign--large{height:var(--sg-large);--sg-name:38px}
 .mh-home-refresh .mh-hr-signs>.mh-home-success{height:var(--sg-success);--sg-name:44px}
 .mh-home-refresh .mh-hr-sign--small{width:min(108px,100%);height:var(--sg-small);--sg-name:22px}
-.mh-home-refresh .mh-hr-sign-land{position:absolute;inset:4px 4px calc(var(--sg-name) + 3px);overflow:hidden;border-radius:7px 7px 2px 2px;background:#343e33;pointer-events:none}
+.mh-home-refresh .mh-hr-sign-land{position:absolute;inset:3px 3px calc(var(--sg-name) + 2px);overflow:hidden;border-radius:6px 6px 2px 2px;background:#343e33;pointer-events:none}
 .mh-home-refresh .mh-hr-sign-land img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 40%}
-.mh-home-refresh .mh-hr-sign-pair{position:absolute;z-index:2;pointer-events:none;inset:-7px 5px calc(var(--sg-name) + 4px);display:flex;align-items:end;justify-content:center}
-.mh-home-refresh .mh-hr-sign--small .mh-hr-sign-pair{inset:1px 5px calc(var(--sg-name) + 3px)}
+.mh-home-refresh .mh-hr-sign-pair{position:absolute;z-index:2;pointer-events:none;inset:-8px 4px calc(var(--sg-name) + 3px);display:flex;align-items:end;justify-content:center}
+.mh-home-refresh .mh-hr-sign--small .mh-hr-sign-pair{inset:0 4px calc(var(--sg-name) + 2px)}
 .mh-home-refresh .mh-hr-sign-pair img{display:block;min-width:0;width:50%;height:100%;object-fit:contain;object-position:50% 100%;filter:drop-shadow(0 1px 1px #231c2760)}
 .mh-home-refresh .mh-hr-sign-pair img:only-child{width:86%}
 .mh-home-refresh .mh-hr-sign-pair--success img:nth-child(1){width:46%}
 .mh-home-refresh .mh-hr-sign-pair--success img:nth-child(2){width:54%;height:78%}
-.mh-home-refresh .mh-hr-sign-name{position:absolute;z-index:3;inset:auto 4px 4px;height:var(--sg-name);box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:3px;border-radius:0 0 4px 4px;border-top:1px solid #ead4a2aa;background:var(--sg-plate,#353831);color:#fff3cd;line-height:1.05;white-space:nowrap}
+.mh-home-refresh .mh-hr-sign-name{position:absolute;z-index:3;inset:auto 3px 3px;height:var(--sg-name);box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:3px;border-radius:2px 2px 5px 5px;border-top:1px solid #0a0d0c;background:linear-gradient(#ffffff1f,#0000 35%,#00000040),var(--st-skin) 50% 50%/240px 120px,var(--sg-plate,#353831);box-shadow:inset 0 0 0 1px #0000008c,inset 0 0 0 2px #ffffff2e;color:#fff3cd;line-height:1.05;white-space:nowrap}
 .mh-home-refresh .mh-hr-sign-name b{font-weight:950;letter-spacing:-.04em;font-size:clamp(10.5px,3.35cqw,16px)}
 .mh-home-refresh .mh-hr-sign-name small{font-size:10px;font-weight:800;color:#f0dcae}
 .mh-home-refresh .mh-home-success .mh-hr-sign-name b{font-size:clamp(13px,4.2cqw,20px)}
 .mh-home-refresh .mh-hr-sign--small .mh-hr-sign-name{flex-direction:row;align-items:center;gap:3px}
-.mh-home-refresh .mh-hr-sign--rhythm{--sg-plate:#34344d}.mh-home-refresh .mh-hr-sign--battle{--sg-plate:#50342e}.mh-home-refresh .mh-home-success{--sg-plate:#354633}.mh-home-refresh .mh-hr-sign--case{--sg-plate:#4a352a}.mh-home-refresh .mh-hr-sign--card{--sg-plate:#2a473e}
+.mh-home-refresh .mh-hr-sign--rhythm{--sg-plate:#4d4a78}.mh-home-refresh .mh-hr-sign--battle{--sg-plate:#7d4a3f}.mh-home-refresh .mh-home-success{--sg-plate:#46684f}.mh-home-refresh .mh-hr-sign--case{--sg-plate:#6b4c37}.mh-home-refresh .mh-hr-sign--card{--sg-plate:#37615a}
 /* 名前は題字(小さく「モンヒロ」+大きく遊びの名前。2026-12-22 社長が案2を選んだ) */
 .mh-home-refresh .mh-hr-board .mh-hr-sign--large{--sg-name:45px}.mh-home-refresh .mh-hr-board .mh-home-success{--sg-name:51px}
 .mh-home-refresh .mh-hr-board .mh-hr-sign-name{gap:0}
@@ -94,14 +96,14 @@ body:has(.mh-home-refresh) button[data-quick-anywhere][data-screen="HOME"] > spa
 .mh-home-refresh .mh-hr-board .mh-hr-sign--small .mh-hr-sign-name b{font-size:clamp(13px,3.9cqw,16px);letter-spacing:-.05em}
 .mh-home-refresh .mh-hr-board .mh-hr-sign--card .mh-hr-sign-name b{font-size:clamp(12px,3.3cqw,14px)}
 /* 印の札(β版・開催中)。モンスターの顔にかけないよう、絵の右下(名前の板のすぐ上)へ */
-.mh-home-refresh .mh-hr-signs .mh-home-event-badge{position:absolute!important;z-index:4;display:flex!important;align-items:center;inset:auto 5px calc(var(--sg-name) + 5px) auto!important;left:auto!important;width:max-content;transform:none!important;padding:1px 6px!important;font-size:10px!important;line-height:14px!important;animation:none!important;white-space:nowrap}
+.mh-home-refresh .mh-hr-signs .mh-home-event-badge{position:absolute!important;z-index:4;display:flex!important;align-items:center;inset:auto 4px calc(var(--sg-name) + 4px) auto!important;left:auto!important;width:max-content;transform:none!important;padding:1px 6px!important;font-size:10px!important;line-height:14px!important;animation:none!important;white-space:nowrap}
 .mh-home-refresh .mh-hr-signs .mh-home-event-badge::before,.mh-home-refresh .mh-hr-signs .mh-home-event-badge::after,.mh-home-refresh .mh-hr-signs .mh-home-event-badge-shine{display:none!important}
 .mh-home-refresh .mh-hr-sign em[data-home-soon-badge]{position:absolute!important;z-index:4;inset:-8px auto auto 4px!important;font-size:10px!important}
 /* ミッションとギフト: 雪に埋もれないよう板に載せ、受け取れる物がある時だけ赤茶と金にする */
-.mh-home-refresh .mh-hr-reward{position:relative;display:grid;justify-items:center;align-content:center;gap:1px;width:64px;height:56px;padding:0;background:#10251fd9;border:1px solid #e3c27a66;border-radius:12px;color:var(--hr-ink);font-size:11px;font-weight:850;line-height:1.1;white-space:nowrap;letter-spacing:-.04em}
+.mh-home-refresh .mh-hr-reward{position:relative;display:grid;justify-items:center;align-content:center;gap:1px;width:64px;height:56px;padding:0;background:var(--st-skin) 0 0/240px 120px padding-box,linear-gradient(#46544e,#34413c) padding-box,linear-gradient(#a5895a,#5e4a28) border-box;border:1px solid transparent;border-radius:12px;box-shadow:0 0 0 1px var(--st-edge),0 3px 0 1px #1c1710;text-shadow:0 1px 2px #000;color:var(--hr-ink);font-size:11px;font-weight:850;line-height:1.1;white-space:nowrap;letter-spacing:-.04em}
 .mh-home-refresh .mh-hr-reward img{width:34px;height:34px;object-fit:contain}
 .mh-home-refresh .mh-hr-reward:active{transform:translateY(2px)}
-.mh-home-refresh .mh-hr-reward[data-ready]{background:#7a2f16;border:2px solid #ffd96a;box-shadow:0 3px 0 #3b1408}
+.mh-home-refresh .mh-hr-reward[data-ready]{background:var(--st-skin) 0 0/240px 120px padding-box,linear-gradient(#a14a2a,#7a2f16) padding-box,var(--st-gold) border-box;border:2px solid transparent;box-shadow:0 0 0 1px var(--st-edge),0 3px 0 1px #3b1408}
 .mh-home-refresh .mh-hr-reward[data-ready] img{width:38px;height:38px;margin-top:-6px}
 .mh-home-refresh .mh-hr-reward em{position:absolute;top:-7px;right:-4px;min-width:20px;border:2px solid #fff5d4;border-radius:12px;padding:0 4px;background:#c8372a;color:#fff;font:900 12px/16px sans-serif;text-align:center}
 /* 歩くモンスターは、入口の札より上の広場だけを歩く */
