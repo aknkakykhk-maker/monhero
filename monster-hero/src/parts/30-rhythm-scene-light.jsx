@@ -11,8 +11,10 @@ const RHYTHM_SCENE_LIGHT_IN_MS=260,RHYTHM_SCENE_LIGHT_OUT_MS=900;
 //   has … この曲にサビの区間があるか / phase … ''(ふつう)/ 'pre'(サビの直前の1小節)/ 'high'(サビ)/ level 0〜1 / since … サビに入ってからの ms / pre 0〜1 / beat … 何拍め / at … 拍の中の位置 0〜1 / bar … 小節の拍数
 const rhythmSceneLightState=()=>{
   const s={has:false,phase:'',level:0,since:-1,pre:0,beat:0,at:0,bar:4,beatMs:500};
+  // 区間と拍の表は、曲が替わった時に1回だけ引く
+  let song=null,spans=[],grid=null;
   return (songId,t)=>{
-    const spans=(typeof RHYTHM_SONG_CLIMAX!=='undefined'&&RHYTHM_SONG_CLIMAX[songId])||[],grid=typeof rhythmSongBeatGrid==='function'?rhythmSongBeatGrid(songId):null;
+    if(song!==songId){song=songId;spans=(typeof RHYTHM_SONG_CLIMAX!=='undefined'&&RHYTHM_SONG_CLIMAX[songId])||[];grid=typeof rhythmSongBeatGrid==='function'?rhythmSongBeatGrid(songId):null;}
     s.has=spans.length>0;s.phase='';s.level=0;s.since=-1;s.pre=0;s.beatMs=grid&&grid.beatMs>0?grid.beatMs:500;s.bar=grid&&grid.bar>0?grid.bar:4;
     const p=(t-(grid?rhythmBeatZeroAt(grid,t):0))/s.beatMs;s.beat=Math.floor(p);s.at=p-s.beat;
     for(let i=0;i<spans.length;i++){
@@ -64,7 +66,7 @@ const rhythmCreateSceneLight=pen=>{
         for(let i=0;i<2;i++){const p=((s.beat%2+s.at)/2+i/2)%1;along(0,side,Math.max(0,p-.15),p,3,13,0,Math.sin(Math.PI*Math.min(1,p*1.08))*g);}
       }
       // 道の外を、光の粒がのぼり続ける。3つに1つは金で、またたく
-      for(let i=0;i<24;i++){const side=i%2?1:-1,c=t/(2100+900*RV[0][i])+RV[1][i],v=c-Math.floor(c),q=rnd(Math.floor(c)*31+i,i),y=line*(1.02-.86*v),z=(2.8+4*RV[2][i])*k*(.8+.45*b),x=outside(side,q,y)+Math.sin(t/700+i)*6*k,a=Math.sin(Math.PI*v)*g;
+      for(let i=0;i<18;i++){const side=i%2?1:-1,c=t/(2100+900*RV[0][i])+RV[1][i],v=c-Math.floor(c),q=rnd(Math.floor(c)*31+i,i),y=line*(1.02-.86*v),z=(2.8+4*RV[2][i])*k*(.8+.45*b),x=outside(side,q,y)+Math.sin(t/700+i)*6*k,a=Math.sin(Math.PI*v)*g;
         pen.ink(i%3===0?GOLD:side<0?L:R);if(i%3===0)pen.star(x,y,z*2.2,z*2.6,a*(.65+.35*Math.sin(t/130+i*2)));else pen.dot(1,x,y,z,z*1.25,a*.95);}
       // 入る時の1回だけ: 金の波が、奥から手前へ道を横切る(ノーツより下・うすく)。線に着いたら、線に沿ってほどける
       if(s.since>=0&&s.since<760){const e=s.since/400;pen.ink(WAVE);

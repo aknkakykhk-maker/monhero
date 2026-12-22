@@ -16665,7 +16665,9 @@ const rhythmCreateGL2D=(canvas,groupUploads=false,msaa=false)=>{
     // 光の筆(30-rhythm-light-pen.jsx)。色のついた三角形を1回で描く。作れなければ null(前の描き方のまま)
     createLightPen(factory){
       if(lost||!prog||typeof factory!=='function')return null;
-      try{lightPenApi=factory(gl,{flush:()=>{flushPending();releaseForeign();},restore:restoreMain,claim:end=>{foreignEnd=end;},view:()=>{syncView();return [viewW,viewH];},lost:()=>lost,stencil:setStencil});restoreMain();}
+      try{lightPenApi=factory(gl,{flush:()=>{flushPending();releaseForeign();},restore:restoreMain,claim:end=>{foreignEnd=end;},view:()=>{syncView();return [viewW,viewH];},lost:()=>lost,stencil:setStencil,
+        // 筆が自分の入れ物(VAO)を使う端末では、点の並び方・位置や色の値・絵・ステンシルの番号は前のまま残っている。戻すのはシェーダーと入れ物と重ね方だけ
+        resume:()=>{gl.useProgram(prog);gl.bindBuffer(gl.ARRAY_BUFFER,buf);sentComp='';}});restoreMain();}
       catch(e){lightPenApi=null;restoreMain();}
       return lightPenApi;
     },
@@ -18964,12 +18966,13 @@ const rhythmBuildCanvasRenderer=()=>{
   // 叩いた時の光(30-rhythm-hit-light.jsx)。印が入・月蝕の舞台・WebGL のときだけ { pen, look }。null なら前の描き方
   let light=null;const lightTrace=new Float32Array(32*3);
   // サビの盛り上がりと曲の終わり(30-rhythm-scene-light.jsx)。同じ筆で描く
-  let sceneLight=null;const sceneSize={W:0,H:0,line:0,k:1,edges:new Float32Array(8)};
+  let sceneLight=null;const sceneSize={W:0,H:0,line:0,k:1,edges:new Float32Array(8)},sceneEdge=new Float32Array(4);
   const sceneFrame=hitY=>{
-    touch();ctx.setTransform(dpr,0,0,dpr,0,0);const z=sceneSize,e=z.edges,line=RHYTHM_JUDGMENT_LINE_Y.ratio;z.W=cssW;z.H=cssH;z.line=hitY;
-    z.k=Math.max(.62,Math.min(1.7,Math.min((rhythmProjectBoundary(RHYTHM_LANE_COUNT,line)-rhythmProjectBoundary(0,line))*cssW/RHYTHM_LANE_COUNT/52.8,cssH/430)));
+    touch();ctx.setTransform(dpr,0,0,dpr,0,0);const z=sceneSize,e=z.edges,line=RHYTHM_JUDGMENT_LINE_Y.ratio;z.line=hitY;
+    if(z.W!==cssW||z.H!==cssH){z.W=cssW;z.H=cssH;for(let i=0;i<4;i++)sceneEdge[i]=rhythmProjectBoundary(i<2?0:RHYTHM_LANE_COUNT,i%2?1:0)*cssW;// 画面の大きさが変わった時だけ
+    z.k=Math.max(.62,Math.min(1.7,Math.min((rhythmProjectBoundary(RHYTHM_LANE_COUNT,line)-rhythmProjectBoundary(0,line))*cssW/RHYTHM_LANE_COUNT/52.8,cssH/430)));}
     // 道の左右の縁の、奥の端と手前の端(視点が動く月蝕では、道と同じだけ動かす)
-    for(let i=0;i<4;i++){const y=i%2?1:0;let px=rhythmProjectBoundary(i<2?0:RHYTHM_LANE_COUNT,y)*cssW,py=y*cssH;if(eclipseProjection){const q=eclipseProjection.distance(py),m=1/(1+eclipseProjection.depth*q);px=(px+eclipseProjection.shiftX*q)*m;py=(py+eclipseProjection.shiftY*q)*m;}e[i*2]=px;e[i*2+1]=py;}
+    for(let i=0;i<4;i++){const y=i%2?1:0;let px=sceneEdge[i],py=y*cssH;if(eclipseProjection){const q=eclipseProjection.distance(py),m=1/(1+eclipseProjection.depth*q);px=(px+eclipseProjection.shiftX*q)*m;py=(py+eclipseProjection.shiftY*q)*m;}e[i*2]=px;e[i*2+1]=py;}
     sceneLight.pen.scale=dpr;return z;
   };
   // 道の形: 判定線での左右(0〜1)と高さ(0 地上・1 空中)→ 線の左右と、道の奥の左右。使い回す入れ物を返す

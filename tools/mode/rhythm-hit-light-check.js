@@ -10,7 +10,7 @@
 //   4. いちばん混んだ所でも、筆の入れ物からあふれないか
 //   5. サビ: 表の区間でだけ光るか / 曲の終わり: どの段も描けて、あふれないか
 //   6. 見比べの保存が無い・壊れているときは、公開の印のとおりか。公開の印は社長の合図まで切か
-//   7. 筆が、自分の入り口(位置・色・濃さ)を毎回開けて描くか
+//   7. 筆が、自分の入り口(位置・色・濃さ)を開けて描き、前の描き手へ戻すか(並びを覚える入れ物を使える端末・使えない端末の両方)
 //   8. ノーツを隠さないための決まり: サビの光が道の中(縁から内側)を塗らないか
 'use strict';
 const fs = require('fs'), path = require('path'), vm = require('vm');
@@ -20,18 +20,21 @@ const store = {}, ctx = { console, localStorage: { getItem: k => (k in store ? s
   rhythmNoteIsNodeBand: () => false, rhythmNoteIsSlide: n => n.type === 'SLIDE', rhythmNoteHasBody: n => n.type !== 'TAP', rhythmCelebrateTierOf: a => (!a ? null : a.allMarvelous ? 'am' : a.allExcellent ? 'ae' : a.fullCombo ? 'fc' : null),
   RHYTHM_NOTE_COLORS: { TAP: { mid: '#38bdf8', lo: '#0284c7' } }, RHYTHM_SONG_CLIMAX: { test: [[10000, 20000, 1], [40000, 50000, .7]] }, rhythmSongBeatGrid: () => ({ beatMs: 400, zeroMs: 0, bar: 4 }), rhythmBeatZeroAt: () => 0 };
 vm.createContext(ctx);
-vm.runInContext('"use strict";\n' + grab('RHYTHM_JUDGMENT_COLORS', '});') + '\nconst rhythmJudgmentColor=j=>RHYTHM_JUDGMENT_COLORS[j]||"#e2e8f0";\n' + grab('RHYTHM_HIT_EFFECT_COLORS', ');') + '\nconst rhythmHitEffectColor=j=>RHYTHM_HIT_EFFECT_COLORS[j]||rhythmJudgmentColor(j);\n' + grab('rhythmFlickWisps') + '\n'
+const FLAGS = fs.readFileSync(path.join(P, '17-release-changelog-login-missions.jsx'), 'utf8'), flagLine = n => { const m = FLAGS.match(new RegExp(`^const ${n} = (true|false);$`, 'm')); if (!m || FLAGS.indexOf(m[0]) > FLAGS.indexOf('const RELEASE_FLAGS')) throw new Error(`${n} が RELEASE_FLAGS より前に無い(ヘルプが切り替わらない)`); return m[0]; };
+vm.runInContext('"use strict";\n' + flagLine('RHYTHM_LIGHT_RELEASE') + '\n' + flagLine('RHYTHM_SCENE_LIGHT_RELEASE') + '\n' + grab('RHYTHM_JUDGMENT_COLORS', '});') + '\nconst rhythmJudgmentColor=j=>RHYTHM_JUDGMENT_COLORS[j]||"#e2e8f0";\n' + grab('RHYTHM_HIT_EFFECT_COLORS', ');') + '\nconst rhythmHitEffectColor=j=>RHYTHM_HIT_EFFECT_COLORS[j]||rhythmJudgmentColor(j);\n' + grab('rhythmFlickWisps') + '\n'
   + ['30-rhythm-light-pen.jsx', '30-rhythm-hit-light.jsx', '30-rhythm-scene-light.jsx'].map(f => fs.readFileSync(path.join(P, f), 'utf8')).join('\n')
   + '\nthis.X={rhythmCreateLightPen,rhythmCreateHitLight,rhythmCreateSceneLight,rhythmCreateFinaleLight,rhythmSceneLightState,rhythmLightWanted,RHYTHM_LIGHT_RELEASE,RHYTHM_SCENE_LIGHT_RELEASE,RHYTHM_FINALE_MS,rhythmFinaleTierOf,RHYTHM_FINALE_TITLES};', ctx);
 const X = ctx.X; let bad = 0; const ng = m => { bad++; console.log('✗ ' + m); }, ok = m => console.log('✓ ' + m);
 
 // 渡った点を読む筆。light … 点の濃さの合計(光の量のめやす)/ most … 1コマの点の最大 / shape … 使った形の名前
-const penFor = where => {
-  const r = { most: 0, light: 0, shape: {}, where, told: false, points: null, open: new Set(), draws: 0 };
-  const gl = new Proxy({}, { get: (o, k) => (k === 'getShaderParameter' || k === 'getProgramParameter' ? () => true : k === 'useProgram' ? () => { r.open.clear(); } : k === 'enableVertexAttribArray' ? i => { r.open.add(i); } : k === 'drawElements' ? () => { r.draws++; if (r.open.size < 3) r.shut = true; } : k === 'bufferData' ? (target, v) => { if (!v || !v.constructor || v.constructor.name !== 'Uint8Array') return; const f = new Float32Array(v.buffer, v.byteOffset, v.byteLength / 4), n = v.byteLength / 16; r.most = Math.max(r.most, n); r.points = { f, v, n };
+// vao … 入り口の並びを覚える入れ物(VAO)を使える端末のつもりで作る。open … いまの入れ物で開いている入り口 / opened … 入り口を開けた回数 / back … 筆が前の描き手へ戻す時の呼び方
+const penFor = (where, vao = false) => {
+  const main = { name: '前の描き手', open: new Set(), index: false }, r = { most: 0, light: 0, shape: {}, where, told: false, points: null, box: main, opened: 0, draws: 0, back: null, calls: [] };
+  const ext = { createVertexArrayOES: () => ({ name: '筆', open: new Set(), index: false }), bindVertexArrayOES: v => { r.box = v || main; }, deleteVertexArrayOES() {} };
+  const gl = new Proxy({}, { get: (o, k) => (k === 'getShaderParameter' || k === 'getProgramParameter' ? () => true : k === 'getExtension' ? n => (vao && n === 'OES_vertex_array_object' ? ext : null) : k === 'useProgram' ? () => { main.open.clear(); main.index = false; } : k === 'enableVertexAttribArray' ? i => { r.box.open.add(i); r.opened++; } : k === 'bindBuffer' ? target => { if (target === 'ELEMENT') r.box.index = true; } : k === 'ELEMENT_ARRAY_BUFFER' ? 'ELEMENT' : k === 'drawElements' ? () => { r.draws++; if (r.box.open.size < 3 || !r.box.index || (vao && r.box === main)) r.shut = true; } : k === 'bufferData' ? (target, v) => { if (!v || !v.constructor || v.constructor.name !== 'Uint8Array') return; const f = new Float32Array(v.buffer, v.byteOffset, v.byteLength / 4), n = v.byteLength / 16; r.most = Math.max(r.most, n); r.points = { f, v, n };
     for (let i = 0; i < n; i++) { const x = f[i * 4], y = f[i * 4 + 1], g = f[i * 4 + 3]; r.light += v[i * 16 + 11] / 255 * g; if ((!Number.isFinite(x) || !Number.isFinite(y) || !(g >= 0 && g <= 1.01) || Math.abs(x) > 9000 || Math.abs(y) > 9000) && !r.told) { r.told = true; ng(`${r.where}: 点の場所か濃さがおかしい(${x}, ${y}, ${g})`); } } }
     : /^[A-Z][A-Z_0-9]+$/.test(String(k)) ? 1 : () => ({})) });
-  const pen = X.rhythmCreateLightPen(gl, { lost: () => false, flush() {}, stencil() {}, view: () => [780, 1688], claim() {}, restore() {} }); pen.scale = 2;
+  const pen = X.rhythmCreateLightPen(gl, { lost: () => false, flush() {}, stencil() {}, view: () => [780, 1688], claim: f => { r.back = f; }, restore: () => r.calls.push('restore'), ...(vao ? { resume: () => r.calls.push('resume') } : {}) }); pen.scale = 2;
   for (const k of ['beam', 'lens', 'ring', 'dot', 'needle', 'star', 'begin']) { const f = pen[k]; pen[k] = (...a) => { r.shape[k + (typeof a[0] === 'number' && k !== 'needle' && k !== 'star' ? a[0] : '')] = 1; return f(...a); }; }
   r.pen = pen; r.end = () => { const s = pen.stats(); if (s.dropped) ng(`${r.where}: 入れ物からあふれて描かなかった形が ${s.dropped} 個(最大 ${r.most} 点)`); return r; };
   return r;
@@ -51,8 +54,19 @@ for (const [view, W, H] of VIEWS) for (const [kind, o] of Object.entries(KINDS))
 }
 { const names = ['タップ', '長押しの終わり', 'フリック上', '空中', 'モンスター'], show = names.filter(k => k !== '長押しの終わり'), same = show.filter((k, i) => show.findIndex(q => shape[q] === shape[k]) !== i); same.length ? ng(`形の組が同じ種類がある: ${same.join('・')}`) : ok('種類ごとに、使う形の組が違う(長押しの終わりは、タップより高い柱と種類の色)');
   for (const k of ['タップ', '長押しの終わり', '空中']) { const v = JUDGE.slice(0, 5).map(([j, p]) => amount[k + j + p]); if (!(v[0] > v[1] && v[1] > v[2] && v[2] > v[3] && v[3] > v[4])) ng(`${k}: 判定が良いほど光が多い順になっていない(${v.map(x => x.toFixed(0)).join(' > ')})`); } if (!bad) ok('判定が良いほど、光が多い'); }
-{ // 筆は、自分の入り口(位置・色・濃さ)を送るたびに開ける(ほかの部品が閉じたままだと、光が丸ごと消える。2026-12-23 に早見で起きた)
-  const r = penFor('入り口'), L = X.rhythmCreateHitLight(r.pen); sized(L, 390, 844); L.push({ center: .4, width: .16, judgment: 'MARVELOUS', precise: true }, 0, false, 'far'); L.draw(50); r.pen.flush(); r.shut || !r.draws ? ng('筆が、自分の入り口を開けずに描いている') : ok('筆は、自分の入り口を毎回開けて描く'); }
+{ // 筆は、自分の入り口(位置・色・濃さ)と三角形の番号を開けてから描く(閉じたままだと、光が丸ごと消える。2026-12-23 に早見で起きた)。描き終わったら、前の描き手へ戻す
+  const hitOnce = L => { L.push({ center: .4, width: .16, judgment: 'MARVELOUS', precise: true }, 0, false, 'far'); L.draw(50); };
+  for (const vao of [false, true]) { const r = penFor('入り口', vao), L = X.rhythmCreateHitLight(r.pen), made = r.opened, name = vao ? '並びを覚える入れ物を使う端末' : '使えない端末'; sized(L, 390, 844);
+    if (vao && r.box.name !== '前の描き手') ng(`${name}: 筆を作ったあと、入れ物が筆のまま(前の描き手の並びを壊す)`);
+    for (let i = 0; i < 2; i++) { hitOnce(L); r.pen.flush(); if (r.back) { r.back(); r.back = null; } else ng(`${name}: 前の描き手へ戻す手順を渡していない`); }
+    const want = vao ? 'resume,resume' : 'restore,restore';
+    if (r.shut || r.draws < 2) ng(`${name}: 筆が、自分の入り口を開けずに描いている`); else if (r.box.name !== '前の描き手' || r.calls.join() !== want) ng(`${name}: 描いたあと、前の描き手へ戻っていない(${r.calls.join() || '何も呼ばない'})`); else if (vao && r.opened !== made) ng(`${name}: 描くたびに入り口を開け直している`); else ok(`${name}: 筆は自分の入り口を開けて描き、前の描き手へ戻す`); } }
+{ // 空中の光は「道に沿う柱」(drawHits)と「手元で弾ける光」(空中の線を重ねたあとの drawSkyHits)に分けて描ける。地上の光は分けない
+  const count = (hit, f) => { const r = penFor('空中の描き分け'), L = X.rhythmCreateHitLight(r.pen); sized(L, 390, 844); L.push(hit, 0, false, 'far'); f(L); const n = r.pen.count; r.pen.flush(); return n; };
+  const air = { center: .4, width: .16, judgment: 'MARVELOUS', precise: true, sky: true, skyHeight: 1 }, ground = { center: .4, width: .16, judgment: 'MARVELOUS', precise: true };
+  const all = count(air, L => L.draw(60)), beam = count(air, L => L.draw(60, true)), hand = count(air, L => L.drawSky(60)), g1 = count(ground, L => L.draw(60)), g2 = count(ground, L => L.draw(60, true)), g3 = count(ground, L => L.drawSky(60));
+  beam > 0 && hand > 0 && beam + hand === all && g1 === g2 && g3 === 0 ? ok('空中の光は、柱と手元に過不足なく分かれる(線の後ろに隠れない)') : ng(`空中の光の分け方がおかしい(全部 ${all}・柱 ${beam}・手元 ${hand} / 地上 ${g1}・${g2}・${g3})`);
+  /light\.look\.draw\(now,lateSky\)/.test(COMMON) && /if\(light\)\{const n=light\.look\.drawSky\(now\)/.test(COMMON) ? ok('描き手も、空中の手元の光を線のあとに回している') : ng('描き手が、空中の手元の光を線のあとに回していない(drawHits・drawSkyHits)'); }
 { // いちばん混んだ所: 同時に10個(うち4つフリック)+ モンスター + 押している柱6本 + 長押し4本
   const r = penFor('混んだ所'), L = X.rhythmCreateHitLight(r.pen); sized(L, 390, 844); for (let i = 0; i < 10; i++) L.push({ center: .1 + .08 * i, width: .16, judgment: 'MARVELOUS', precise: true, flick: i % 3 === 0 ? 'up' : '', finish: i % 3 === 1 }, i * 12, false, 'far'); L.push({ center: .5, width: .28, big: true }, 130, false, 'far');
   const pts = new Float32Array(18 * 3); for (let i = 0; i < 18; i++) { pts[i * 3] = 60 + i; pts[i * 3 + 1] = 673 - i * 32; pts[i * 3 + 2] = 52 - i * 1.8; }
