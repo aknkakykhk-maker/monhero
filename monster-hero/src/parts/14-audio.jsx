@@ -493,6 +493,7 @@ const Audio_ = (() => {
     "audio/se-rw-regist.mp3": "596f0c5e9962",
     "audio/se-rw-small.mp3": "0c090a808e81",
     "audio/se-rw-special.mp3": "7b1071227781",
+    "audio/se-su-levelup-s.mp3": "80fd4a572ae9",
     "audio/se-su-levelup.mp3": "bd831bd481f8",
     "audio/se-xmas-bell-toll-omen-x3.mp3": "999880760e7e",
     "audio/se-xmas-bell-toll-omen.mp3": "439abbb3dcc2",
