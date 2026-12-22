@@ -747,9 +747,79 @@ for _n, (_db, _sec, _fn, _r) in PK2.items():
         _k = 'pk%s-%s' % (_v, _n); KITDB[_k] = _db
         ALL['bt2:' + _k] = KIT[_k] = (lambda sec=_sec, fn=_fn, v=_v, r=_r: (lambda t: (fn(t, v), L.fade(t.out(r, .45, 6500), .001, min(.4, sec * .25)))[1])(Track(sec)))
 
+# ---- ムー「ルインクロス」作り直し(2026-12-22 社長「黒いブレス」)。光線の高い音ではなく、煙と風が低くうなる音。アポカリプスと聞き分けられるように ----
+def smoke(sec, tune=-5):       # 黒いブレス: 風と煙の低いうなり
+    x = o('50-cc0-sci-fi-sfx/rocket_01.ogg', ('tape', tune), ('lp', 1500), head=False); w = o('wind/Wind2.ogg', ('tape', tune + 4), ('lp', 2200), at=1.0, dur=sec + .6, head=False); r = s('raid-dark', ('tape', tune - 4), ('stretch', 1.6))
+    y = L.mix(L.mix(level(x, 0), level(w, 0), 0, -4), level(r, 0), 0, -3)[:int(sec * SR)].copy(); T = np.arange(len(y)) / SR
+    return (y * (1 + .28 * np.sin(2 * np.pi * 11 * T + 2 * np.sin(2 * np.pi * 2.3 * T)))[:, None]).astype(np.float32)   # のどが鳴るようなふるえ
+def c_breath(t, m, sec=1.5):
+    t.cut(m, .1); t.hit(m, 4, -8, .3); t.add(m, sub(70, 41, .9), -5, .2); t.add(m, L.fade(smoke(sec), .02, .5), -3, .3); t.add(m, s('ms-dark', ('tape', -9)), -8, .5); t.add(m, s('ms-fire', ('tape', -10), ('lp', 1800)), -9, .3)
+def moo_full():
+    t = bbegin(-7)
+    t.swell(765, 'ms-dark', -9, ('tape', -5), sec=.3); w = o('wind/Wind2.ogg', ('tape', 2), ('lp', 3000), at=1.0, dur=.5, head=False)[:int(.46 * SR)]; t.add(470, (w * np.linspace(.05, 1, len(w))[:, None] ** 1.5).astype(np.float32), -6, .2)      # 吸い込む
+    for i, ms in enumerate((770, 830, 880, 920)): t.add(ms, sub(60 + i * 6, 41, .16), -12 + i, .1)                                                                             # 黒い力がたまる
+    t.add(770, s('raid-dark', ('tape', -7), ('fade', [.02, .1]), dur=.35), -9, .3); c_breath(t, 950, 1.7); tear(t, -4)
+    x = t.out(2.2, .5, 3800); return lower(x, 1590, 1660, -11)
+def moo_short():
+    t = Track(1.5); c_breath(t, 60, .9); return lower(L.fade(t.out(1.4, .45, 3800)[int(.045 * SR):], .002, .5), 170, 240, -9)
+ALL['boss:moo'] = moo_full; ALL['boss:moo-s'] = moo_short
+
+# ---- 神殿の儀式(2026-12-22)。時刻は claude/temple-refresh-d-20261222(ギシキ)。up = 溜めの頂点 / b = 弾ける / end = 結果の札 ----
+#   とばした時は 0.12秒で消す。溜めは up へ向かって上がり、up から b までの一瞬は引っ込め、b で厚く鳴らす
+def rise(t, a, up, db, v='a', n=-12):
+    sec = max(.25, (up - a) / 1000); t.add(a, drone(sec, n), db, .2); t.swell(up, 'raid-charge', db - 1, ('tape', 1), sec=min(.7, sec)); t.swell(up, 'ms-big-rise', db - 3, ('tape', 3), sec=min(.9, sec))
+def burst(t, b, p, v='b', ns=(0, 4, 7, 12), db=-7, big=0, cut=.12): t.cut(b, cut); boom(t, b, p, 'a', big); chord(t, b, ns, db, v, 0, 1.6)
+def settle(t, end, db=-12): t.add(end - 60, sub(110, 73, .25, 4), db, .2); chord(t, end - 60, (0, 7, 12), db, 'b', 45)
+def r_disc(up, b, end, rare=0):
+    def f(t):
+        t.add(60, sub(90, 55, .4), -11, .2); t.add(100, s('raid-charge', ('tape', -3), ('fade', [.1, .4])), -13, .2)
+        k, ms, gap = 0, 150, 300                                                                                 # 石の円盤が回る: だんだん速く
+        while ms < up - 40: wind(t, ms, -13 + min(7, k * .6), -6 + k * .55, .6 * (-1) ** k, .2, 'qubodup-megaswosh2.wav' if gap > 130 else 'qubodup-megaswosh1.wav'); t.add(ms, o(MW + 'wood_hit_01.ogg', ('tape', -9 + k * .4), ('lp', 1400), ('fade', [0, .06]), dur=.15), -13 + min(5, k * .4), .15); ms += gap; gap = max(62, gap * .87); k += 1
+        rise(t, up - 1000, up, -9); burst(t, b, 6 + rare, 'b', (0, 4, 7, 12, 16) if rare else (0, 7, 12, 16), -6, rare)
+        t.add(b, o('cave-in/cave_in_-_starninjas.ogg', ('tape', -2), ('fade', [0, .4]), at=.4, dur=.8), -10, .3); gliss(t, b + 90, D2, 60, -9); spark(t, b + 60, -12, 2)
+        if rare: chord(t, b + 420, (5, 9, 12, 17), -9, 'a', 0, .8); chord(t, b + 760, (7, 12, 16, 19, 24), -7, 'a', 0, 1.8)
+        settle(t, end)
+    return f
+def r_fusion(t, up=970, b=1160, end=2000):       # 2体が左右から寄って、1つになる
+    for i in range(6): wind(t, 60 + i * 150, -12 + i * .8, -3 + i, (.8 - i * .14) * (-1) ** i, .3)
+    for n, p in ((-12, -.7), (-5, .7)): t.add(120, L.fade(brass(n, 1.0)[:int((up - 120) / 1000 * SR)].copy(), .4, .05), -11, .3, p)
+    rise(t, 300, up, -11); burst(t, b, 5, 'b', (0, 4, 7, 12, 16), -6); t.add(b, s('ms-magic-l', ('tape', -1)), -8, .5); gliss(t, b + 80, D2, 55, -10); settle(t, end)
+def r_limit(t, up=630, b=820, end=1600):         # 限界突破: 力をためて、殻を打ち破る
+    for i, ms in enumerate((40, 190, 320, 430, 520, 590)): t.add(ms, sub(80 + i * 8, 49 + i * 4, .2), -12 + i, .1); t.add(ms, drum(0), -16 + i, .2)
+    rise(t, 60, up, -10); burst(t, b, 7, 'a', (0, 7, 12), -9); t.add(b, o(IM + '7.ogg', ('tape', -3)), -6, .3); t.add(b, s('ms-strike-l', ('tape', -2)), -6, .2); t.add(b + 6, o('glass-break/glass_breaking.wav', ('tape', -4), ('fade', [0, .4])), -13, .4); gliss(t, b + 120, (7, 12, 16, 19), 65, -11); settle(t, end)
+def r_trans(t, up=2060, b=2480, end=4040):       # 超越: 3度打たれて高まり、大きく越える。字が2つ立つ
+    t.add(0, sub(80, 41, .6), -10, .1)
+    for i, (ms, p) in enumerate(((500, 1), (1110, 3), (1740, 5))): t.cut(ms, .35); boom(t, ms, p, 'a', i == 2); t.add(ms, o(IM + '7.ogg', ('tape', -5 + i * 2)), -8 + i, .3); chord(t, ms, ((0, 7), (4, 11), (7, 14))[i], -11 + i, 'a', 0, .7); t.add(ms + 60, drone(.45, -12 + i * 3), -12 + i, .2)
+    t.swell(up, 'raid-charge', -7, ('tape', 3), sec=.35); t.cut(up + 30, .1, b - 40); t.add(up + 60, L.fade(bell(12, 1.0), 0, .3), -22, .8)
+    burst(t, b, 9, 'a', (0, 4, 7, 12, 16), -9, 1); t.add(b, s('ms-big-boom', ('tape', -2)), -4, .3); t.add(b, o('mechanical-explosion/mechanical_explosion.ogg', ('tape', -3)), -7, .3); gliss(t, b + 90, D2, 45, -9)
+    for ms, n in ((b + 380, 5), (b + 610, 7)): t.cut(ms, .5); boom(t, ms, 3, 'a'); chord(t, ms, (n, n + 4, n + 7, n + 12) if n == 5 else (0, 4, 7, 12, 16, 19), -9, 'a', 0, .6 if n == 5 else 2.2)
+    spark(t, b + 640, -12, 2); settle(t, end, -14)
+def r_soul(st, up, b, end):                       # 魂格進化: オーラに火がつき、段が上がるほど厚くなる
+    def f(t):
+        t.add(0, s('raid-dark', ('tape', -5), ('fade', [.1, .4])), -14, .3); rise(t, 80, up, -10 + st * .5, n=-12)
+        for i in range(3 + st): ms = up - 90 * (3 + st - i) - 30; ms > 0 and t.add(ms, sub(70 + i * 7, 49, .15), -15 + i, .1)
+        burst(t, b, 3 + st, 'a', ((0, 7), (0, 7, 12), (0, 4, 7, 12), (0, 4, 7, 12, 16))[st - 1], -10, st >= 4); t.add(b, s('ms-fire', ('tape', -3)), -5, .3); t.add(b, o('fireball-1/105016__julien-matthey__jm-fx-fireball-01.ogg', ('tape', 1 - st), ('hp', 80)), -6, .3)
+        if st >= 2: gliss(t, b + 150, D2[:3 + st], 60, -11)
+        if st >= 3: boom(t, b + 380, 0, 'a'); chord(t, b + 380, (7, 12, 16, 19), -10, 'b')
+        settle(t, end, -13)
+    return f
+def r_rein(t, up=1140, b=1330, end=2200):        # 転生: 光にほどけて、生まれ直す
+    t.add(0, L.fade(brass(0, 1.6)[:int(up / 1000 * SR)].copy(), .7, .04), -13, .6); gliss(t, 60, tuple(reversed(D2)), 120, -13); rise(t, 200, up, -11, n=-12)
+    burst(t, b, 4, 'b', (0, 4, 7, 12, 16, 19), -5); t.add(b, s('bt-holy-hit', ('tape', -5)), -9, .7); t.add(b, s('ms-magic-l', ('tape', 0)), -8, .5); gliss(t, b + 70, D2 + (28,), 60, -9); settle(t, end)
+def r_offer(t, up=990, b=1180, end=2060):        # お布施: ダイヤが落ちて、光が返る
+    for i, n in enumerate((19, 12, 16, 7, 12, 4)): t.add(50 + i * 125, bell(n + 12, .8), -14, .5, .5 * (-1) ** i); t.add(50 + i * 125, harp(n), -13, .4, -.4 * (-1) ** i); t.add(50 + i * 125, o(DING + '4.ogg', ('tape', 4 + i)), -20, .4)
+    rise(t, 250, up, -13); burst(t, b, 1, 'b', (0, 4, 7, 12), -5, 0, .25); gliss(t, b + 80, (12, 16, 19, 24), 65, -11); settle(t, end, -13)
+def r_donate(t, up=370, b=560, end=1500): [t.add(40 + i * 110, harp(n), -9, .5, -.3 + i * .2) for i, n in enumerate((0, 4, 7))]; puff(t, b, -9, 0, .4); chord(t, b, (0, 7, 12), -8, 'b', 40); settle(t, end, -14)
+RT = {'disc': (-17.5, 4.4, r_disc(1880, 2080, 3000), 1.8), 'disc-rare': (-16, 5.4, r_disc(2480, 2680, 3600, 1), 2.0), 'fusion': (-18, 3.3, r_fusion, 1.8), 'limit': (-18, 2.8, r_limit, 1.4), 'transcend': (-14.8, 5.6, r_trans, 2.2),
+      'soul1': (-19, 3.9, r_soul(1, 1170, 1500, 2650), 1.4), 'soul2': (-18.5, 4.1, r_soul(2, 1290, 1620, 2870), 1.5), 'soul3': (-17.8, 4.5, r_soul(3, 1430, 1760, 3210), 1.7), 'soul4': (-17, 4.9, r_soul(4, 1570, 1900, 3550), 1.9),
+      'reincarnate': (-18, 3.6, r_rein, 2.2), 'offering': (-21, 3.3, r_offer, 1.8), 'donation': (-26, 2.4, r_donate, 1.4)}
+for _n, (_db, _sec, _fn, _r) in RT.items():
+    KITDB['rt-' + _n] = _db; ALL['bt2:rt-' + _n] = KIT['rt-' + _n] = (lambda sec=_sec, fn=_fn, r=_r: (lambda t: (fn(t), L.fade(t.out(r, .45, 6500), .001, .5))[1])(Track(sec)))
+
 if __name__ == '__main__':
     out = sys.argv[1]; only = sys.argv[sys.argv.index('--only') + 1].split(',') if '--only' in sys.argv else list(ALL)
-    if only == ['bt2']: only = [k for k in ALL if k.startswith('bt2:') and not k.startswith(('bt2:ui-', 'bt2:rw-', 'bt2:pk-', 'bt2:pka-', 'bt2:pkb-'))]
+    if only == ['bt2']: only = [k for k in ALL if k.startswith('bt2:') and not k.startswith(('bt2:ui-', 'bt2:rw-', 'bt2:pk-', 'bt2:pka-', 'bt2:pkb-', 'bt2:rt-'))]
+    if only == ['rt']: only = [k for k in ALL if k.startswith('bt2:rt-')]
     if only == ['pk2']: only = [k for k in ALL if k.startswith(('bt2:pka-', 'bt2:pkb-'))]
     if only == ['pk']: only = [k for k in ALL if k.startswith('bt2:pk-')]
     if only == ['rw']: only = [k for k in ALL if k.startswith('bt2:rw-')]
@@ -758,7 +828,7 @@ if __name__ == '__main__':
     os.makedirs(out, exist_ok=True)
     for k in only:  # 短い音の大きさは、0.8秒ぶん(後ろは無音)として測る
         x = ALL[k](); I, TP = L.measure(np.concatenate([x, np.zeros((max(0, int(.8 * SR) - len(x)), 2), np.float32)])); x = soft(x * 10 ** ((-13.2 - I) / 20), .74, .45) if k == 'boss:apocalypse' else soft(x * 10 ** ((KITDB.get(k[4:], -15.7) - I) / 20)); I2, TP2 = L.measure(np.concatenate([x, np.zeros((max(0, int(.8 * SR) - len(x)), 2), np.float32)]))
-        p = os.path.join(out, ('se-boss-%s.mp3' % k[5:]) if k.startswith('boss:') else 'se-%s.mp3' % k[4:] if k.startswith(('bt2:ui-', 'bt2:rw-', 'bt2:pk-', 'bt2:pka-', 'bt2:pkb-')) else 'se-bt2-%s.mp3' % k[4:] if k.startswith('bt2:') else 'se-ex-%s.mp3' % k)
+        p = os.path.join(out, ('se-boss-%s.mp3' % k[5:]) if k.startswith('boss:') else 'se-%s.mp3' % k[4:] if k.startswith(('bt2:ui-', 'bt2:rw-', 'bt2:pk-', 'bt2:pka-', 'bt2:pkb-', 'bt2:rt-')) else 'se-bt2-%s.mp3' % k[4:] if k.startswith('bt2:') else 'se-ex-%s.mp3' % k)
         subprocess.run(['ffmpeg', '-v', 'error', '-y', *L.PCM, '-i', '-', '-map_metadata', '-1', '-c:a', 'libmp3lame', '-b:a', '192k', p], input=x.astype(np.float32).tobytes(), check=True)
         print('%-8s %.2f秒 %.1f LUFS 最大 %.1f dBTP %dKB' % (k, len(x) / SR, I2, TP2, os.path.getsize(p) // 1024))
     print('使った CC0 の録音:'); [print(' ', u) for u in sorted(USED)]

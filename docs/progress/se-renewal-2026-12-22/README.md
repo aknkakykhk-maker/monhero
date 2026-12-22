@@ -48,6 +48,8 @@
 | https://opengameart.org/content/40-cc0-water-splash-slime-sfx | rubberduck | CC0 | 2026-12-05 | `bubble_01.ogg`・`bubble_02.ogg`・`loop_bubbles_02.ogg`・`slime_04.ogg`・`slime_05.ogg`・`splash_01.ogg`・`splash_02.ogg`・`splash_04.ogg` |
 | https://opengameart.org/content/50-cc0-sci-fi-sfx | rubberduck | CC0 | 2026-11-29〜12-05 | `beep_01.ogg`・`beep_02.ogg`・`rocket_01.ogg`・`teleport_02.ogg` |
 | https://opengameart.org/content/54-casino-sound-effects-cards-dice-chips | Kenney | CC0 | 2026-11-29〜12-05 | `cards-pack-open-1`・`cards-pack-take-out-1/2`・`card-fan-1/2`・`card-slide-1〜8`・`card-place-1`・`card-shove-1/2`(パック) |
+| https://opengameart.org/content/85-short-music-jingles | Kenney | CC0 | 2026-11-29〜12-05 | `jingles_HIT11/HIT15`(太鼓)・`PIZZA07`(はじいた弦)・`STEEL07`・`SAX07`(管)を1音だけ |
+| https://opengameart.org/content/wind | ignasd | CC0 | 2026-11-29〜12-05 | `Wind2.ogg`(ムーのブレス) |
 | https://opengameart.org/content/80-cc0-rpg-sfx | rubberduck | CC0 | 2026-11-29〜12-05 | `spell_fire_03.ogg`・`spell_fire_04.ogg`・`spell_fire_05.ogg`・`spell_fire_06.ogg`・`spell_fire_07.ogg` |
 | https://opengameart.org/content/break-pumpkin | TinyWorlds | CC0 | 2026-11-29〜12-05 | `pumpkin_break_01.ogg`・`pumpkin_break_02.ogg` |
 | https://opengameart.org/content/bubbles-pop | farfadet46 | CC0 | 2026-12-05 | `pop.ogg` |
@@ -90,7 +92,7 @@
 - `se-boss-<名前>.mp3`(×1用・3.0秒・約71KB)と `se-boss-<名前>-s.mp3`(×2以上用・山場の一撃だけ・1.46秒・約35KB)。同じ所
 - とばした時は、×1用の音を **1450ms から**鳴らす(ゆれの低音 → 1520 で画面が破れる)。味方に当たる音は入っていない
 - 斬る音で当たる敵(イナリ・コイノボリ・デルピエロ・スプラッター・覚醒サンタ)は、当たりの音が聞こえるように、その手前で余韻を下げてある
-- **ムー「ルインクロス」は作り直し**(社長: 黒いブレスにする。映像の時刻待ち)
+- ムー「ルインクロス」は黒いブレスに作り直した(山場 950ms。煙と風が低くうなる音。1590ms から余韻を下げる)。社長が聞く前
 - 短い音は「山場の時刻 ÷ 速さ」で鳴らす
 
 | ボス | 音 | 山場(ms) |
@@ -107,7 +109,7 @@
 | Jack | `se-boss-jack` | 950 |
 | Pumpkin | `se-boss-pump` | 1030 |
 | Santa | `se-boss-santa` | 1050 |
-| Moo | `se-boss-moo` | 1010 |
+| Moo | `se-boss-moo` | 950 |
 
 ## 覚醒ムー「アポカリプス」(12/22 社長「この音で入れる」)
 
@@ -147,7 +149,9 @@
 
 - `special` は1本に着地・ひび・割れる・主役・題まで入っている。途中で押して最後の形へ飛んだ時は、音も 1360ms へ飛ばす。閉じた時は 0.2秒で小さくして止める
 
-## MFバトルカードのパックの音(作った・社長が聞く前)
+## MFバトルカードのパックの音
+
+**12/22 社長「音がちゃちい」→ 作り直し。** `se-pk-*`(1回目)は使わない。2案 `se-pka-*`(太鼓と管)・`se-pkb-*`(鐘とハープ)が社長の選び待ち。名前の後ろは1回目と同じで、`hold`(良いカードがある袋を持っている間。1.8秒でくり返す)を足した。安く聞こえた訳: 袋を切る音の低音が 0%・鐘の高さがばらばら・レア度の差が小さい。直し: 低音は深い所より上の倍音を厚く・全部ニ長調にそろえる・レアキラは無音をはさんで砕く。
 
 時刻は枝 `claude/card-pack-refresh-20261222`(パックくん・「石が砕ける」案)の `CPS_SOUND`・`CPS_TIME` に合わせた。紙の音は本物のカードの録音(Kenney「54 Casino sound effects」・CC0・https://opengameart.org/content/54-casino-sound-effects-cards-dice-chips)。
 
@@ -159,6 +163,12 @@
 | `se-pk-kira-charge` → `se-pk-kira-open` | キラ。溜めは札を押した時に、めくれた瞬間に open。溜めの音は 0.1秒で小さくして止める(途中で押した時も同じ) |
 | `se-pk-alt-charge` → `se-pk-alt-open` | レアキラ。同じ |
 | `se-pk-result` | 結果 |
+
+## 神殿の儀式の音(作った・社長が聞く前)
+
+時刻は枝 `claude/temple-refresh-d-20261222`(ギシキくん)の up / burst / end に合わせた。どれも演出の始まり 0ms に1本鳴らす。とばした時は 0.12秒で小さくして止める。
+
+`se-rt-disc` 再生 / `disc-rare` とびきりの個体の再生 / `fusion` 合体 / `limit` 限界突破 / `transcend` 超越 / `soul1〜4` 魂格進化 Ⅰ〜Ⅳ(Ⅴは絵の作り直し待ち)/ `reincarnate` 転生 / `offering` お布施 / `donation` 寄付
 
 ## 今ある効果音の一覧
 
