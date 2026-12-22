@@ -85,11 +85,13 @@ const relane=(chart,audio,layers=null,{move='auto'}={})=>{
   // 同じリズムの小節(前にある、いちばん似た小節)。位置の7割以上が同じなら、そこの動きを手本にする
   const bars=new Map();groups.forEach((g,i)=>{const b=Math.floor(g.grid/BAR);if(!bars.has(b))bars.set(b,new Map());bars.get(b).set(((g.grid%BAR)+BAR)%BAR,i);});
   // 2回目・最後のサビは、1回目のサビの小節を手本にする(同じフレーズには同じ動き)。まねる力も強くする
-  const sceneOf=b=>audio.scenes&&audio.scenes.byBar[b],isChorus=b=>['chorus','final'].includes(sceneOf(b)),sung=(b,c)=>isChorus(b)&&isChorus(c)&&b-c>=4,strong=new Set();
+  const sceneOf=b=>audio.scenes&&audio.scenes.byBar[b],isChorus=b=>['chorus','final'].includes(sceneOf(b)),sung=(b,c)=>!(audio.scenes&&audio.scenes.twins)&&isChorus(b)&&isChorus(c)&&b-c>=4,strong=new Set();
   const model=new Map();for(const [b,m] of bars){if(m.size<3)continue;let best=null;
     for(const [c,k] of bars){if(c>=b||k.size<3)continue;let same=0;for(const p of m.keys())if(k.has(p))same++;const s=same/Math.max(m.size,k.size);
       let mel=0,cmp=0;for(const [p,i] of m){const j=k.get(p);if(j==null)continue;const a=groups[i].midi,q=groups[j].midi;if(a!=null&&q!=null){cmp++;if(Math.abs(a-q)<=1)mel++;}}
       const v=s+(cmp?mel/cmp*.15:0)-(b-c>8?.02:0)+(sung(b,c)?.3:0);if(s>=(sung(b,c)?.55:.7)&&(!best||v>best.v))best={v,c,same:sung(b,c)};}
+    // 旋律まで同じ小節(rhythm-chart-scenes.js の twins)が前にあれば、それをいちばんの手本にする
+    {const t=audio.scenes&&audio.scenes.twins&&audio.scenes.twins[b];if(t!=null&&bars.has(t)&&bars.get(t).size>=3)best={v:9,c:t,same:true};}
     if(best){model.set(b,best.c);if(best.same)strong.add(b);}}
   const cand=n=>{const w=n.subLaneWidth,out=[],step=half?1:2,from=half?0:((n.subLane%2)+2)%2;for(let s=from;s+w<=12;s+=step)out.push(s);return out;};
   const start={cost:0,L:{x:1.5,t:-1e6},R:{x:4.5,t:-1e6},xs:[],i:-1,x:null,hand:null,run:0,place:{},use:[0,0,0,0,0,0],rep:null,prev:null};

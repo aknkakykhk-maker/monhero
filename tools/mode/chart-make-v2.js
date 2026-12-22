@@ -50,7 +50,7 @@ const makeAll=async()=>{
       // 押せない所などがあれば選ばない。次に盛り上がりとの合い方。届きにくい所・交差・跳びは100ノーツあたりで少し引き、差が小さければ弱い曲線を採る
       return {k,score:Math.round(((m.energyCorr||0)-.03*(m.reach+2*m.cross+.3*m.jump)/m.notes*100-.01*rankOfCurve-10*bad)*1000)/1000,energy:m.energyCorr,reach:m.reach,cross:m.cross,jump:m.jump,notes:m.notes,level:m.level};});
     // 低い段は易しいまま: いちばん易しい組より上がった Lv. の分を引く(EASY〜HARD は重く、EXPERT・MASTER は軽く)
-    const low=Math.min(...rows.map(r=>r.level)),lv=d==='MASTER'?.006:d==='EXPERT'?.012:.04;for(const r of rows)r.score=Math.round((r.score-lv*(r.level-low))*1000)/1000;
+    const low=Math.min(...rows.map(r=>r.level)),lv=d==='MASTER'?.006:d==='EXPERT'?.018:.04;for(const r of rows)r.score=Math.round((r.score-lv*(r.level-low))*1000)/1000;
     rows.sort((x,y)=>y.score-x.score);
     picked[d]={curve:rows[0].k,tried:rows};fs.copyFileSync(path.join(work,'variants',rows[0].k,fixedName(d)),path.join(outDir,fixedName(d)));}
   fs.writeFileSync(path.join(work,'picked.json'),JSON.stringify(picked,null,1));

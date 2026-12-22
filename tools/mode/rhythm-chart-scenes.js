@@ -30,7 +30,17 @@ const STYLES=Object.freeze({
 const levelOf=(stems,part,a,b)=>{const l=stems.level[part],i=Math.max(0,Math.floor(a/stems.levelStepMs)),j=Math.min(l.length,Math.ceil(b/stems.levelStepMs));let s=0;for(let k=i;k<j;k++)s+=l[k];return j>i?s/(j-i):0;};
 const median=a=>{const b=a.slice().sort((x,y)=>x-y);return b.length?b[b.length>>1]:0;};
 
-const sceneMap=(audio,layers,stems)=>{
+// 同じフレーズの小節を見つける。小節を4拍に分け、歌・旋律・和音・ベースの高さの種類(12音)の並びを比べる。
+//   4小節続けて似ている所だけを認める(1小節だけの偶然を拾わない)。返り値: 小節 → 前にある、いちばん似た小節
+const phraseTwins=(audio,stems)=>{
+  const bars=audio.structure.bars,n=bars.length,vec=bars.map(b=>{const v=new Float64Array(48),add=(ms,m,w)=>{if(ms<b.startMs-30||ms>=b.endMs-30)return;v[Math.min(3,Math.floor((ms-b.startMs+30)/(b.endMs-b.startMs)*4))*12+m%12]+=w;};
+    for(const c of stems.chord)add(c[0],c[1],1);for(const c of stems.vocal)add(c[0],c[2],1.5);for(const c of stems.bass)add(c[0],c[2],1.5);const s=Math.hypot(...v)||1;return v.map(x=>x/s);});
+  const sim=(i,j)=>{let s=0;for(let k=0;k<48;k++)s+=vec[i][k]*vec[j][k];return s;},all=[];for(let i=0;i<n;i++)for(let j=0;j+4<=i;j++)all.push(sim(i,j));all.sort((x,y)=>x-y);
+  const line=Math.max(.66,Math.min(.8,all.length?all[Math.floor(all.length*.96)]:1)),best=new Map();
+  for(let i=0;i+4<=n;i++)for(let j=0;j+4<=i;j++){let s=0;for(let k=0;k<4;k++)s+=sim(i+k,j+k);s/=4;if(s<line)continue;for(let k=0;k<4;k++){const b=bars[i+k].bar,p=best.get(b);if(!p||s>p.score)best.set(b,{bar:bars[j+k].bar,score:Math.round(s*100)/100});}}
+  return best;};
+
+const sceneMap=(audio,layers,stems,twins=new Map())=>{
   const bars=audio.structure.bars,sections=chorusScores(audio,layers).sections,f=new Map(bars.map(b=>[b.bar,{v:levelOf(stems,'vocals',b.startMs,b.endMs),d:levelOf(stems,'drums',b.startMs,b.endMs),e:b.intensity}]));
   const vMid=median([...f.values()].map(x=>x.v)),dMid=median([...f.values()].map(x=>x.d)),eMax=Math.max(...bars.map(b=>b.intensity),.01),by=new Map();
   const mean=(from,to,k)=>{let s=0,n=0;for(let b=from;b<to;b++)if(f.has(b)){s+=f.get(b)[k];n++;}return n?s/n:0;};
@@ -41,7 +51,7 @@ const sceneMap=(audio,layers,stems)=>{
       if(s.chorus){k=chorusList.length>1&&s===chorusList[chorusList.length-1]?'final':'chorus';
         // サビとされた長い区切りの中でも、頭のほうが静かなら、そこはまだ手前
         if(s.bars>=16&&u<s.startBar+s.bars*.5&&e<mean(s.startBar,s.endBarExclusive,'e')*.82)k='bridge';}
-      else if(!sung&&!sings&&i<=1)k='intro';
+      else if((!sung&&!sings&&i<=1)||(i===0&&u-s.startBar<8))k='intro';
       else if(i===sections.length-1&&e<eMax*.45)k='outro';
       else if(choruses&&d<dMid*.6&&(sings||!vocalSong)&&e<eMax*.6)k='drop';
       else if(vocalSong&&!sings)k='inter';
@@ -49,6 +59,14 @@ const sceneMap=(audio,layers,stems)=>{
       else k=e<eMax*.42?'verse':'bridge';
       if(sings)sung=true;for(let b=u;b<to;b++)by.set(b,k);}
     if(s.chorus)choruses++;});
+  // サビと同じフレーズがサビと同じくらいの大きさで鳴っていれば、そこもサビ(砂漠: 1分53秒ごろの2回目のサビを Bメロ・盛り上がる前と見ていた)
+  {const big=k=>k==='chorus'||k==='final',keys=[...by.keys()].sort((x,y)=>x-y),e=b=>f.has(b)?f.get(b).e:0,hit=new Set();
+    for(const [b,t] of twins)for(const [x,y] of [[b,t.bar],[t.bar,b]])if(!big(by.get(x))&&by.get(x)!=='intro'&&big(by.get(y))&&e(x)>=eMax*.5&&e(x)>=e(y)*.75)hit.add(x);
+    for(const b of keys)if(hit.has(b)&&(hit.has(b-1)||hit.has(b+1)||big(by.get(b-1))||big(by.get(b+1))))by.set(b,'chorus');
+    // サビに挟まれた1小節だけの別の場面はサビに含める。いちばん後ろのひと続きのサビを「最後のサビ」にする
+    for(const b of keys)if(!big(by.get(b))&&big(by.get(b-1))&&big(by.get(b+1)))by.set(b,'chorus');
+    const runs=[];for(const b of keys)if(big(by.get(b))){const r=runs[runs.length-1];if(r&&b-r[r.length-1]<=1)r.push(b);else runs.push([b]);}
+    const long=runs.filter(r=>r.length>=4),last=long[long.length-1];for(const r of runs)for(const b of r)by.set(b,long.length>1&&r[0]>=last[0]?'final':'chorus');}
   // 盛り上がる前: サビの直前(手前の区切りの長さの半分・4小節まで)。曲の頭のサビと、落ちサビの前には作らない
   const order=[...by.keys()].sort((a,b)=>a-b),big=k=>k==='chorus'||k==='final';
   order.forEach((b,i)=>{if(!big(by.get(b))||i===0||big(by.get(order[i-1])))return;let n=0,k=by.get(order[i-1]),j=i-1;while(j-n>=0&&by.get(order[j-n])===k)n++;const len=Math.min(4,Math.floor(n/2)||(n>=2?1:0));for(let x=0;x<len;x++)by.set(order[j-x],'build');});
@@ -62,8 +80,8 @@ const styleOf=(audio,stems)=>{
   let id='pop';if(share('vocals')<.2)id=share('drums')>=.3?'electro':'folk';else if(bpm<=125)id=share('drums')<.2&&orn>=3?'folk':'ballad';else if(bpm>=150&&share('drums')>=.12)id='rock';
   return {id,auto:true,facts:Object.fromEntries(Object.entries(facts).map(([k,v])=>[k,Math.round(v*100)/100]))};};
 
-const scenesFor=(audio,layers,stems,{style=null}={})=>{const by=sceneMap(audio,layers,stems),st=style?{id:style,auto:false}:styleOf(audio,stems);if(!STYLES[st.id])throw new Error(`曲調の名前: ${Object.keys(STYLES).join(' / ')}`);
-  return {style:st,byBar:Object.fromEntries(by)};};
+const scenesFor=(audio,layers,stems,{style=null}={})=>{const twins=phraseTwins(audio,stems),by=sceneMap(audio,layers,stems,twins),st=style?{id:style,auto:false}:styleOf(audio,stems);if(!STYLES[st.id])throw new Error(`曲調の名前: ${Object.keys(STYLES).join(' / ')}`);
+  return {style:st,byBar:Object.fromEntries(by),twins:Object.fromEntries([...twins].map(([b,t])=>[b,t.bar]))};};
 const faceAt=(scenes,bar)=>{const s=SCENES[scenes.byBar[bar]]||SCENES.bridge,t=STYLES[scenes.style.id],mix=(a,b)=>{const o={...a};for(const [k,v] of Object.entries(b))o[k]=(o[k]||0)+v;return o;};
   return {scene:scenes.byBar[bar]||'bridge',rate:Math.max(.35,1+(s.rate-1)*t.contrast),hold:s.hold*t.hold,slide:s.hold*t.slide,chord:s.chord*t.chord,flick:s.flick*t.flick,move:s.move+t.move,shape:mix(s.shape,t.shape)};};
 
@@ -72,7 +90,7 @@ const FLAGGED=['heldPair','monsterSlot','mirrorFlick','doubleSlide','chordRun','
 const applyFaces=(chart,audio)=>{
   const scenes=audio.scenes;if(!scenes)return chart;
   const t=audio.timing,SUB=t.subdivisionsPerBeat,BAR=SUB*t.beatsPerBar,gridMs=t.gridMs||t.beatMs/SUB,level=['EASY','NORMAL','HARD','EXPERT','MASTER','HELL'].indexOf(chart.difficulty);
-  const onset=new Map(audio.onsets.map(o=>[o.grid,o])),plain=n=>!FLAGGED.some(f=>n[f]),bandEnd=n=>n.grid+(n.durationGrids||0),counts={build:0,final:0,hold:0,slide:0,bandOff:0,gave:0,flickOn:0,flickOff:0,chordOn:0,chordOff:0};
+  const onset=new Map(audio.onsets.map(o=>[o.grid,o])),plain=n=>!FLAGGED.some(f=>n[f]),bandEnd=n=>n.grid+(n.durationGrids||0),counts={thinned:0,filled:0,build:0,final:0,hold:0,slide:0,bandOff:0,gave:0,flickOn:0,flickOff:0,chordOn:0,chordOff:0};
   let notes=chart.notes.slice().sort((a,b)=>a.grid-b.grid||(a.subLane||0)-(b.subLane||0));
   const startsAt=()=>{const m=new Map();for(const n of notes){if(!m.has(n.grid))m.set(n.grid,[]);m.get(n.grid).push(n);}return m;};
   const held=(g,skip)=>notes.some(n=>n!==skip&&n.durationGrids&&n.grid<g&&bandEnd(n)>=g);
@@ -122,7 +140,7 @@ const applyFaces=(chart,audio)=>{
       for(const [g,l] of inBar.filter(([g,l])=>l.length===1&&l[0].type==='TAP'&&plain(l[0])&&!held(g)&&gapAfter(g)*gridMs>=220).sort((x,y)=>gapAfter(y[0])-gapAfter(x[0])||y[0]-x[0])){if(owe<.7)break;l[0].type='FLICK';counts.flickOn++;owe--;}}
     owe=Math.max(-2,Math.min(2,owe));}
   // ③ 長押しとスライド。伸びている音で、次まで間がある所のタップを、音の長さだけ押さえる形に。高さが動く音はゆったりしたスライドに
-  const holdPerBar=[.22,.3,.38,.42,.45,.45][level];owe=0;
+  const holdPerBar=[.42,.46,.4,.42,.45,.45][level];owe=0;
   for(const b of bars){const face=faceAt(scenes,b),at=startsAt(),grids=[...at.keys()].sort((x,y)=>x-y),inBar=grids.filter(g=>Math.floor(g/BAR)===b).map(g=>[g,at.get(g)]);
     const own=inBar.flatMap(([,l])=>l).filter(n=>n.durationGrids);if(fresh(b))owe=0;owe+=holdPerBar*(face.hold+face.slide)/2*(face.hold+face.slide>=2.4?1.6:1)-own.length*.8;
     // 似合わない場面の長押し・スライドは普通のタップへ戻す(見せ場の印が付いた物・CHAIN SLIDE は残す)
@@ -132,7 +150,7 @@ const applyFaces=(chart,audio)=>{
     if(owe>=.6){const keep=face.hold+face.slide>=2.4;   // 長押しが主役の場面は、伸びている歌・旋律の間の細かい音を譲る
       const cand=inBar.filter(([g,l])=>l.length===1&&l[0].type==='TAP'&&plain(l[0])&&!held(g)&&onset.has(g)&&onset.get(g).pitchHz>0).map(([g,l])=>{const o=onset.get(g),k=grids.indexOf(g),lead=Math.max(1,Math.ceil(110/gridMs));
           let stop=g+BAR;for(let j=k+1;j<grids.length&&grids[j]<g+BAR;j++){const q=at.get(grids[j]),x=onset.get(grids[j]);if(!keep||q.length>1||q.some(n=>!plain(n)||n.durationGrids)||grids[j]%BAR===0&&x&&x.strength>o.strength){stop=grids[j];break;}
-            if(j-k>[1,1,1,2,3,3][level]){stop=grids[j];break;}}
+            if(j-k>[0,0,1,2,3,3][level]){stop=grids[j];break;}}
           return {g,n:l[0],o,len:Math.min(stop-g-lead,Math.max(o.sustainGrids||0,keep?flow(g):0))};}).filter(c=>c.len*gridMs>=260).sort((x,y)=>y.len-x.len);
       for(const c of cand){if(owe<.6)break;if(held(c.g))continue;const n=c.n,next=onset.get(grids[grids.indexOf(c.g)+1]);
         const dp=next&&next.pitchHz>0?12*Math.log2(next.pitchHz/c.o.pitchHz):0,slide=level>=1&&face.slide>=.8&&Math.abs(dp)>=1&&c.len*gridMs>=380;
@@ -144,9 +162,18 @@ const applyFaces=(chart,audio)=>{
         {const before=notes.length;notes=notes.filter(m=>m===n||!(m.grid>c.g&&m.grid<=c.g+c.len+1&&m.type==='TAP'&&plain(m)));counts.gave+=before-notes.length;}
         owe--;}}
     owe=Math.max(-2,Math.min(2.5,owe));}
+  // ④ 盛り上がりとノーツの量を合わせる。2小節ずつ、いまある量の並び(多い順)はそのままに、音の大きい所ほど多い順番へ近づける。
+  //   足すのは鳴っているのに拾っていない音、抜くのは弱い音の単発のタップだけ。わざと詰めた・減らした場面(盛り上がる前・落ちサビ)は動かさない
+  {const e=new Map((audio.structure.bars||[]).map(b=>[b.bar,b.intensity])),units=[];for(let i=0;i+1<bars.length;i+=2){const u=[bars[i],bars[i+1]];if(u.some(b=>['build','drop'].includes(scenes.byBar[b])))continue;units.push({u,e:u.reduce((s,b)=>s+(e.get(b)||0),0)});}
+    const size=u=>notes.filter(n=>u.includes(Math.floor(n.grid/BAR))).length,have=units.map(x=>size(x.u)).sort((a,b)=>a-b),step=level<=1?SUB:level===2?SUB/2:gridMs>=78?1:SUB/2,min=level===0?380:level===1?280:level===2?150:78;
+    units.sort((a,b)=>a.e-b.e||a.u[0]-b.u[0]).forEach((x,i)=>{let d=Math.round((have[i]-size(x.u))*.9);
+      if(d<0){const at=startsAt(),weak=notes.filter(n=>x.u.includes(Math.floor(n.grid/BAR))&&n.type==='TAP'&&plain(n)&&!n.chord&&at.get(n.grid).length===1).sort((p,q)=>(onset.get(p.grid)?.strength||0)+(p.grid%SUB===0?.4:0)-(onset.get(q.grid)?.strength||0)-(q.grid%SUB===0?.4:0)),drop=new Set(weak.slice(0,-d));counts.thinned+=drop.size;notes=notes.filter(n=>!drop.has(n));}
+      else if(d>0)for(const o of audio.onsets.filter(o=>x.u.includes(Math.floor(o.grid/BAR))&&o.grid%step===0&&o.strength>=.3).sort((p,q)=>q.strength-p.strength)){if(!d)break;if(held(o.grid)||notes.some(n=>Math.abs(n.grid-o.grid)*gridMs<min-1))continue;
+        const w=level<=1?4:level===2?3:2;notes.push({type:'TAP',grid:o.grid,lane:2,subLane:Math.min(5,12-w),subLaneWidth:w,sourceStrength:o.strength,sourcePeakOffsetMs:o.gridOffsetMs,sourceCharacter:o.character});d--;counts.filled++;}});
+    notes.sort((x,y)=>x.grid-y.grid||(x.subLane||0)-(y.subLane||0));}
   chart.notes=notes.sort((a,b)=>a.grid-b.grid||(a.subLane??a.lane*2)-(b.subLane??b.lane*2));chart.noteCount=notes.length;
   const kinds={};for(const n of notes)kinds[n.type]=(kinds[n.type]||0)+1;chart.typeCounts=kinds;chart.faces={style:scenes.style.id,...counts};return chart;};
-module.exports={SCENES,STYLES,sceneMap,styleOf,scenesFor,faceAt,applyFaces};
+module.exports={SCENES,STYLES,phraseTwins,sceneMap,styleOf,scenesFor,faceAt,applyFaces};
 
 if(require.main===module){const fs=require('fs'),path=require('path'),arg=(n,f=null)=>{const i=process.argv.indexOf(n);return i>=0?process.argv[i+1]:f;};
   const track=arg('--track'),dashed=track.replace(/_/g,'-'),dir=path.resolve(arg('--dir')),audio=JSON.parse(fs.readFileSync(path.join(arg('--analysis',dir),`${dashed}-v3-audio.json`),'utf8'));
