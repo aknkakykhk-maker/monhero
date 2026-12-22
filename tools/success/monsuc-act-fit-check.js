@@ -40,7 +40,7 @@ const inPage = async ({ w, h, mode }) => {
   flushSync(() => window.__root.render(E('div', { className: 'msx v3', style: { display: 'flex', flexWrap: 'wrap', gap: 8, height: 'auto', width: 3000, overflow: 'visible', position: 'static' } }, E('style', null, MSX_CSS), cells.map(([sp, run, o, s]) => E('div', { key: `${sp}${mode.join()}`, className: `v-scene${mode[0] === 'res' ? ' msx-trres' : ''}`, 'data-sp': sp, style: { width: w, height: h, flex: 'none', overflow: 'hidden', position: 'relative' } },
     E('img', { className: 'bg', src: 'images/story-bg/forest_evening.jpg', alt: '' }),
     mode[0] === 'act' ? E(MsxTrainAct, { run, o, onDone() {} }) : E(React.Fragment, null,
-      E(MsxTrainResFx, { run, o, layer: 'back' }), E(MsxMonArt, { run, className: 'mon', live: true, react: { kind: o.result, id: 1 }, style: { left: '32%', bottom: '7%', height: '44%', transform: o.result === 'fail' ? 'translateX(-50%) rotate(-12deg)' : 'translateX(-50%) rotate(6deg)' } }),
+      E(MsxTrainResFx, { run, o, layer: 'back' }), E(MsxMonArt, { run, className: 'mon', live: true, react: { kind: o.result === 'great' ? 'peak' : o.result, id: 1 }, style: { left: '32%', bottom: '7%', height: '44%', transform: o.result === 'fail' ? 'translateX(-50%) rotate(-12deg)' : 'translateX(-50%) rotate(6deg)' } }),
       E('div', { className: `v-stamp ${RES[o.result][1]}${/great|both/.test(msxTfxKind(o)) ? ' tfx-gold' : ''}` }, RES[o.result][0]), E(MsxTrainResFx, { run, o, layer: 'top' }), E(MsxBondChips, { s, card: o.card, add: 8 })))))));
   const bad = {}; const put = (sp, why, v) => { const k = `${why}`; if (!bad[k] || bad[k].v < v) bad[k] = { sp, v: Math.round(v), n: (bad[k] ? bad[k].n : 0) }; bad[k].n++; };
   const art = (box, sp) => { const e = box && (box.querySelector('.msxfx-tint') || box.querySelector('img,canvas') || box); if (!e) return null; const r = e.getBoundingClientRect(); const b = window.__box[sp]; return { l: r.left + r.width * b.l, r: r.left + r.width * b.r, t: r.top + r.height * b.t, b: r.top + r.height * b.b }; };
@@ -58,13 +58,13 @@ const inPage = async ({ w, h, mode }) => {
         if (cut && t >= 300 && op(cut) >= 0.98) { // 入り終わってから、消え始めるまで const c = cut.getBoundingClientRect(); if (c.bottom - m.t > S.height * 0.04) put(sp, '帯に頭が隠れる', c.bottom - m.t);
           cut.querySelectorAll('.fc,b').forEach((e) => { const r = e.getBoundingClientRect(); if (S.left - r.left > 1 || r.right - S.right > 1 || S.top - r.top > 1) put(sp, `帯の${e.className || '題字'}がはみ出す`, Math.max(S.left - r.left, r.right - S.right, S.top - r.top)); }); }
         if (t >= 500) sc.querySelectorAll('.cm').forEach((e) => { const r = e.getBoundingClientRect(); if (r.bottom - ban.top > 4) put(sp, '仲間が名前の帯に隠れる', r.bottom - ban.top); });
-        sc.querySelectorAll('.tfx .word,.tfx .slam').forEach((e) => { if (op(e) < 0.6) return; const g = document.createRange(); g.selectNodeContents(e); const r = g.getBoundingClientRect(); if (S.left - r.left > 6 || r.right - S.right > 6 || S.top - r.top > 6) put(sp, `決めの字「${e.textContent}」がはみ出す`, Math.max(S.left - r.left, r.right - S.right, S.top - r.top)); });
+        sc.querySelectorAll('.tfx .word,.tfx .slam').forEach((e) => { if (op(e) < 0.3) return; const g = document.createRange(); g.selectNodeContents(e); const r = g.getBoundingClientRect(); if (S.left - r.left > 6 || r.right - S.right > 6 || S.top - r.top > 6) put(sp, `決めの字「${e.textContent}」がはみ出す`, Math.max(S.left - r.left, r.right - S.right, S.top - r.top)); });
         const g = document.createRange(); g.selectNodeContents(sc.querySelector('.ban')); const r = g.getBoundingClientRect(); if (r.right - S.right > 2 || r.bottom - S.bottom > 2) put(sp, '名前の帯の字がはみ出す', Math.max(r.right - S.right, r.bottom - S.bottom));
       } else {
         const rc = (q) => { const e = sc.querySelector(q); if (!e || op(e) < 0.3) return null; const g = document.createRange(); g.selectNodeContents(e); return q === '.v-tfx-rib' || q === '.v-tfx-badge' ? e.getBoundingClientRect() : g.getBoundingClientRect(); };
         const st = rc('.v-stamp'), rib = rc('.v-tfx-rib'), fl = rc('.v-tfx-flash'), bd = rc('.v-tfx-badge'), ch = rc('.v-bchips'); const tol = S.height * 0.045;
         [['判子とリボン', st, rib], ['判子と名乗り', st, fl], ['名乗りとリボン', fl, rib], ['判子と札', st, bd], ['リボンと親密度', rib, ch]].forEach(([n, a, b]) => { if (t > 400 && a && b && hit(a, b) > tol) put(sp, `${n}が重なる`, hit(a, b)); });
-        const low = rib || fl; if (low && t > 400 && low.bottom - m.t > S.height * 0.06) put(sp, 'リボンに頭が隠れる', low.bottom - m.t);
+        const low = rib || fl; if (low && t > 150 && low.bottom - m.t > S.height * 0.06) put(sp, 'リボンに頭が隠れる', low.bottom - m.t);
         [st, rib, fl, bd].forEach((r) => { if (r && t > 400 && (S.left - r.left > 3 || r.right - S.right > 3 || S.top - r.top > 3)) put(sp, '字がはみ出す', Math.max(S.left - r.left, r.right - S.right, S.top - r.top)); });
       }
       return undefined;

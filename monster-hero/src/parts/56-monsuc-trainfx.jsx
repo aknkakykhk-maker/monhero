@@ -110,8 +110,8 @@ const MSX_TFX_CSS = `
 @keyframes msxTfxBit{0%{opacity:1;transform:translate(-50%,-50%) scale(.6)}100%{opacity:0;transform:translate(calc(-50% + var(--x)),calc(-50% + var(--y))) rotate(var(--r)) scale(1)}}
 @keyframes msxTfxWord{0%{opacity:0;transform:scale(.4)}60%{opacity:1;transform:scale(1.08)}85%{opacity:1;transform:scale(1)}100%{opacity:1}}
 @keyframes msxTfxGogo{0%{opacity:0;transform:translateX(-3px)}15%{opacity:1;transform:translateX(3px)}30%{transform:translateX(-3px)}45%{transform:translateX(3px)}60%{transform:translateX(-2px)}85%{opacity:1;transform:none}100%{opacity:0}}
-@keyframes msxTfxDon{0%{opacity:0;transform:scale(2.2)}30%{opacity:1;transform:scale(.95)}45%{transform:scale(1)}85%{opacity:1}100%{opacity:0;transform:scale(1.15)}}
-@keyframes msxTfxSlam{0%{opacity:0;transform:rotate(-4deg) scale(2.6)}35%{opacity:1;transform:rotate(-4deg) scale(.92)}50%{transform:rotate(-4deg) scale(1.04)}100%{opacity:1;transform:rotate(-4deg) scale(1)}}
+@keyframes msxTfxDon{0%{opacity:0;transform:scale(1.3)}30%{opacity:1;transform:scale(.95)}45%{transform:scale(1)}85%{opacity:1}100%{opacity:0;transform:scale(1.15)}}
+@keyframes msxTfxSlam{0%{opacity:0;transform:rotate(-4deg) scale(1.35)}35%{opacity:1;transform:rotate(-4deg) scale(.92)}50%{transform:rotate(-4deg) scale(1.04)}100%{opacity:1;transform:rotate(-4deg) scale(1)}}
 @keyframes msxTfxRays{0%{opacity:0;transform:rotate(0)}100%{opacity:1;transform:rotate(14deg)}}
 @keyframes msxTfxShake{0%,100%{translate:0 0}10%{translate:9px -6px}25%{translate:-8px 5px}40%{translate:7px 4px}55%{translate:-6px -5px}70%{translate:4px 3px}85%{translate:-2px -2px}}
 @keyframes msxTfxShake2{0%,100%{translate:0 0}25%{translate:-5px 4px}50%{translate:4px -3px}75%{translate:-2px 2px}}
@@ -121,6 +121,8 @@ const MSX_TFX_CSS = `
 .msx .v-scene.msx-trres .v-stamp.ok,.msx .v-scene.msx-trres .v-stamp.ng,.msx .v-scene.msx-trres .v-stamp.zz{font-size:min(46px,12cqw,15cqh)}
 .msx .v-scene.msx-trres .msxfx-bub{display:none}
 @container (max-height:300px){.msx .v-scene.msx-trres .v-bchips{gap:1px;bottom:4px;right:4px}.msx .v-scene.msx-trres .v-bchip{font-size:10px;line-height:1.2;padding:0 6px 0 1px}.msx .v-scene.msx-trres .v-bchip img{width:15px;height:15px}}
+.msx .v-scene.msx-trres .msxfx-a-jump,.msx .v-scene.msx-trres .msxfx-a-hop,.msx .v-scene.msx-trres .msxfx-a-hop2{animation:msxTfxResHop .5s ease-out 2}
+@keyframes msxTfxResHop{0%,100%{transform:none}18%{transform:scale(1.08,.9)}50%{transform:translateY(-5%) scale(.97,1.04)}82%{transform:scale(1.05,.94)}}
 .msx .v-scene.msx-trres .msxfx-pyoko{--py-h:-3%;--py-big:-6%}
 .msx .v-tfx{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden}
 .msx .v-tfx .grays{position:absolute;inset:-40%;background:repeating-conic-gradient(from 6deg at 50% 46%,#fde04770 0 7deg,#0000 7deg 15deg);animation:msxTfxSpin 18s linear infinite}
@@ -163,7 +165,7 @@ const msxTfxActProps = (o) => {
   return { cls: ` tfx-${k}${shake ? ' tfx-shake sk2' : ''}`, style: shake ? (k === 'both' ? { '--sk': '1.55s', '--sk2': '1.92s' } : { '--sk': '1.5s', '--sk2': '1.78s' }) : undefined };
 };
 const msxTfxHearts = (n, d0, y0) => Array.from({ length: n }, (_, i) => (
-  <i key={`h${i}`} className="hrt" style={{ left: `${8 + ((i * 37) % 84)}%`, top: `${y0 + ((i * 23) % 40)}%`, '--fs': `${15 + (i % 3) * 5}px`, '--d': `${(d0 + i * 0.07).toFixed(2)}s` }}>{i % 2 ? '💞' : '💗'}</i>));
+  <i key={`h${i}`} className="hrt" style={{ left: `${8 + ((i * 37) % 84)}%`, top: `${y0 + ((i * 23) % 40)}%`, '--fs': `${15 + (i % 3) * 5}px`, '--d': `${(d0 + i * 0.07).toFixed(2)}s` }} data-ki={msxKiOf('💗')}>{msxKit() ? null : i % 2 ? '💞' : '💗'}</i>));
 const msxTfxBits = (n, d, em) => Array.from({ length: n }, (_, i) => {
   const a = (i / n) * Math.PI * 2; const r = 120 + (i % 3) * 30;
   return <i key={`b${i}`} className="bit" style={{ '--x': `${Math.round(Math.cos(a) * r)}px`, '--y': `${Math.round(Math.sin(a) * r)}px`, '--r': `${(i * 67) % 180}deg`, '--d': `${d}s` }}>{em[i % em.length]}</i>;
@@ -241,7 +243,7 @@ function MsxTrainResFx({ run, o, layer }) {
         {k !== 'tag' ? <span className="grays"/> : null}
         {k !== 'great' ? <span className="pastel"/> : null}
         {k !== 'tag' ? Array.from({ length: op.lite ? 4 : 9 }, (_, i) => <i key={`s${i}`} className="gstar" style={{ '--i': i, left: `${6 + ((i * 41) % 86)}%`, top: `${26 + ((i * 29) % 44)}%` }}>✦</i>) : null}
-        {k !== 'great' ? Array.from({ length: op.lite ? 3 : 6 }, (_, i) => <i key={`h${i}`} className="rhrt" style={{ '--i': i, '--fs': `${14 + (i % 3) * 5}px`, left: `${5 + ((i * 53) % 88)}%`, top: `${30 + ((i * 31) % 42)}%` }}>{i % 2 ? '💞' : '💗'}</i>) : null}
+        {k !== 'great' ? Array.from({ length: op.lite ? 3 : 6 }, (_, i) => <i key={`h${i}`} className="rhrt" style={{ '--i': i, '--fs': `${14 + (i % 3) * 5}px`, left: `${5 + ((i * 53) % 88)}%`, top: `${30 + ((i * 31) % 42)}%` }} data-ki={msxKiOf('💗')}>{msxKit() ? null : i % 2 ? '💞' : '💗'}</i>) : null}
       </div>);
   }
   // 手前: 顔つきのリボン(タッグ)・「伸び ×1.5」の札(大成功)。数は芯の結果から
