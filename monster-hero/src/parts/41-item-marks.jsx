@@ -3,13 +3,13 @@
 // ・新しい品物を足したら、そこで1つ作って ITEM_ART にも1行足す(無い品物は、今までどおり絵文字で出る)
 // ・値段の横などの小さい印は、つぶれるので平らな印のまま(GameMark・MarketCoin)
 const ITEM_ART = Object.freeze({
-  transcend_reset_scroll: 'images/home-refresh/items/transcend_reset_scroll.webp', unique_skill_reset_ticket: 'images/home-refresh/items/unique_skill_reset_ticket.webp',
+  transcend_reset_scroll: 'images/home-refresh/items/star_reset_scroll.webp', unique_skill_reset_ticket: 'images/home-refresh/items/unique_skill_reset_ticket.webp',
   training_ticket_l: 'images/home-refresh/items/training_ticket_l.webp', dye_mock: 'images/home-refresh/items/dye_mock.webp',
   skip_ticket_jo: 'images/home-refresh/items/skip_ticket_jo.webp', skip_ticket_ha: 'images/home-refresh/items/skip_ticket_ha.webp',
   skip_ticket_kyu: 'images/home-refresh/items/skip_ticket_kyu.webp', skip_ticket_kiwami: 'images/home-refresh/items/skip_ticket_kiwami.webp',
   bond_reset_scroll: 'images/home-refresh/items/bond_reset_scroll.webp', soul_rank_respec_scroll: 'images/home-refresh/items/soul_rank_respec_scroll.webp',
   training_ticket: 'images/home-refresh/items/training_ticket.webp', skip_ticket_haou: 'images/home-refresh/items/skip_ticket_haou.webp',
-  transcend_fruit_rainbow: 'images/home-refresh/items/transcend_fruit_rainbow.webp', rainbow_psyche: 'images/home-refresh/items/rainbow_psyche.webp',
+  transcend_fruit_rainbow: 'images/home-refresh/items/fruit_rainbow.webp', rainbow_psyche: 'images/home-refresh/items/rainbow_psyche.webp',
   furn_bear: 'images/home-refresh/items/furn_bear.webp', furn_sofa: 'images/home-refresh/items/furn_sofa.webp',
   buddy_trait_seed: 'images/home-refresh/items/buddy_trait_seed.webp', hero_proof: 'images/home-refresh/items/hero_proof.webp',
   hero_proof_shard: 'images/home-refresh/items/hero_proof_shard.webp', session_ticket: 'images/home-refresh/items/session_ticket.webp',
@@ -33,7 +33,7 @@ const ITEM_ART = Object.freeze({
   furn_garland: 'images/home-refresh/items/furn_garland.webp', beatPoint: 'images/home-refresh/items/beatPoint.webp',
   breederPoint: 'images/home-refresh/items/breederPoint.webp', breederXp: 'images/home-refresh/items/breederXp.webp',
   cardPackTicket: 'images/home-refresh/items/cardPackTicket.webp', soul_crystal: 'images/home-refresh/items/soul_crystal.webp',
-  transcend_fruit_species: 'images/home-refresh/items/transcend_fruit_species.webp',
+  transcend_fruit_species: 'images/home-refresh/items/fruit_species.webp',
 });
 const itemMarkOf = (id) => {
   const key = id === 'training_ticket_x3' ? 'training_ticket' : String(id || '').startsWith('transcend_fruit_species_') ? 'transcend_fruit_species' : id;
