@@ -1,0 +1,3 @@
+// 演奏から戻った時のまね: 場面が始まる時は、いつも面を手放した状態から
+window.__t=[];const K=BEAT_QUEST_FX_STAGE,r0=K.ready;let n=-1;K.ready=function(b){if(b.log.length!==n){n=b.log.length;K.close();window.__t.push(['手放した',Math.round(performance.now())]);return false}return r0(b)};
+new MutationObserver(()=>{const g=!!document.querySelector('.bqx-gate'),s=document.querySelector('[data-beat-quest-scene]');const k=(g?'待ち':'')+(s?'場面'+(s.dataset.bqTier?'(新)':'(前)'):'');if(k!==window.__k){window.__k=k;window.__t.push([k||'選ぶ',Math.round(performance.now())])}}).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['data-bq-tier']});

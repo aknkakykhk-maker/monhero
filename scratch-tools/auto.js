@@ -1,0 +1,10 @@
+// AUTO で10WAVEを通し、合計の時間を測る。node auto.js new|old 速さ
+const {openBoostBattle}=require('/home/user/monhero/tools/battle/battle-fx-boost-stage');const fs=require('fs');const boost=process.argv[2]==='new',X=+process.argv[3];
+(async()=>{const b=await openBoostBattle({port:9900+(process.pid%80),boost,dpr:1});const p=b.page;await p.waitForTimeout(2000);
+await p.evaluate(()=>{let s=20261222;Math.random=()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296}});
+for(let k=0;k<6&&await p.evaluate(x=>window.__bt.props().battleSpeed!==x,X);k++){await p.evaluate(()=>window.__bt.props().cycleBattleSpeed());await p.waitForTimeout(80)}
+await p.evaluate(()=>{window.__film=0;window.__sp=0;window.__en=0;window.__t=performance.now();let on=false,w=null;const f=()=>{const o=!!document.querySelector('[data-boost-movie]');if(o&&!on)window.__film++;on=o;const P=window.__bt.props();if(P){const e=P.enemyAttackFx;if(e&&e!==w){window.__en++;if(e.skill==='special')window.__sp++}w=e}requestAnimationFrame(f)};f()});
+const st=()=>p.evaluate(()=>{const t=document.body.innerText,w=(t.match(/WAVE (\d+)\/10/)||[])[1],P=window.__bt.props();return {w:+w||0,turn:P&&P.turnCount,over:/GAME OVER|敗\s*北|ALL CLEAR|リザルト|結果/.test(t),s:Math.round((performance.now()-window.__t)/1000),film:window.__film,sp:window.__sp,en:window.__en}});
+let last='',auto=0,ten=0;const end=Date.now()+ +(process.argv[4]||540)*1000;while(Date.now()<end){const q=await st();const k=q.w+'';if(k!==last){last=k}if(q.w===10)ten=1;if(ten&&q.w!==10||q.over)break;
+await p.evaluate(()=>{const L=[...document.querySelectorAll('button')].filter(x=>x.offsetParent&&!x.disabled),T=x=>x.innerText.replace(/\s+/g,'');const off=L.find(x=>/^AUTOOFF$/.test(T(x)));if(off){off.click();return}const b=L.find(x=>/^(習得する|強化する)$/.test(T(x)))||L.find(x=>/新規習得|強化後/.test(T(x)))||L.find(x=>/次のWAVE|次へ|進む$|^決定$|^確定$|この編成で|出撃|バトル開始/.test(T(x)));if(b)b.click()});await p.waitForTimeout(500)}
+console.log(process.argv[2],'×'+X,JSON.stringify(await st()),b.errors.slice(0,2));await b.close()})().catch(e=>{console.log(String(e).slice(0,300));process.exit(1)});
