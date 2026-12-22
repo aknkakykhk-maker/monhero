@@ -5,7 +5,7 @@
 //   ② 裏で眠っていて合図が届かなかったときも、戻ったときに気づく。1つだけで遊んでいるときは出ない
 //   ③ 連携が外れたら HOME で1回だけ知らせる。ほかの画面が先に鍵を取り直していたときは、外れた扱いにしない
 require('../shared-serve');
-const fs = require('fs');
+const fs = require('fs'), path = require('path');
 const { chromium } = require('playwright');
 const { eventStorySeed } = require('./quiet-boot-seed');
 const results = [];
@@ -69,12 +69,41 @@ const mon = { id: 'm1', baseId: 'Mocchi', name: 'モッチー', bondXp: 100, col
     const hide = (state) => page.evaluate((s) => { Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => s }); document.dispatchEvent(new Event('visibilitychange')); }, state);
     await hide('hidden'); await hide('visible'); await page.waitForTimeout(200);
     check('② 裏から戻っただけでは、知らせが出ない', !(await notice(page, '[data-other-tab-notice]')));
+    // まちがって出ない: 遊んだあとに何度も裏へ回る・時計がずれる・保存に失敗する・保存が消される
+    for (let i = 0; i < 3; i++) { await use(page, 'training_ticket', 1); await hide('hidden'); await use(page, 'training_ticket', 1); await hide('visible'); }
+    check('② 遊びながら何度も裏へ回っても出ない', !(await notice(page, '[data-other-tab-notice]')) && (await xp(page)) === 190, String(await xp(page)));
+    await page.evaluate(() => { const real = Date.now; window.__realNow = real; Date.now = () => real() - 86400000 * 3; });
+    await hide('hidden'); await hide('visible'); await use(page, 'training_ticket', 1);
+    await page.evaluate(() => { Date.now = () => window.__realNow() + 86400000 * 400; }); await hide('hidden'); await hide('visible'); await use(page, 'training_ticket', 1);
+    await page.evaluate(() => { Date.now = window.__realNow; });
+    check('② 端末の時計が前や後ろへずれても出ない', !(await notice(page, '[data-other-tab-notice]')) && (await xp(page)) === 220, String(await xp(page)));
+    await page.evaluate(async () => { const set = Storage.prototype.setItem; Storage.prototype.setItem = function (k, v) { if (k === 'mh_gold') throw new DOMException('full', 'QuotaExceededError'); return set.call(this, k, v); }; await storeSet('mh_gold', 5, false); window.__set = set; });
+    await hide('hidden'); await hide('visible');
+    check('② 端末がいっぱいで書けなかったときも出ない', !(await notice(page, '[data-other-tab-notice]')));
+    await page.evaluate(async () => { Storage.prototype.setItem = window.__set; await storeSet('mh_gold', 5, false); });
+    const kept = await page.evaluate(() => { const v = localStorage.getItem('mh_gold'); localStorage.removeItem('mh_gold'); return v; });
+    await hide('hidden'); await hide('visible');
+    check('② 保存が消されたときも出ない', !(await notice(page, '[data-other-tab-notice]')));
+    await page.evaluate((v) => localStorage.setItem('mh_gold', v), kept);
+    await page.reload({ waitUntil: 'load' });
+    await page.getByRole('button', { name: 'TAP TO START' }).click({ timeout: 60000 });
+    await page.waitForFunction(() => window.__APP && window.__APP('dataLoaded') === true, null, { timeout: 60000 });
+    await hide('hidden'); await hide('visible');
+    check('② 同じ画面を読み直しても出ない', !(await notice(page, '[data-other-tab-notice]')));
     await hide('hidden');
     await page.evaluate(() => localStorage.setItem('mh_gold', '99999')); // 眠っている間に、よその画面が書いた(合図は届かない)
     const wrote = await page.evaluate(async () => { Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => 'visible' }); await storeSet('mh_gold', 1, false); return localStorage.getItem('mh_gold'); });
     await page.waitForTimeout(300);
     check('② 眠っている間によそで進んでいたら、書く前に気づいて止める', wrote === '99999' && !!(await notice(page, '[data-other-tab-notice]')), wrote);
     await context.close();
+  };
+  // プライベートの窓は保存の場所が別。片方で育てても、もう片方には出ない
+  const privateWindow = async () => {
+    const c1 = await make(), c2 = await make();
+    const [p1, p2] = await Promise.all([open(c1), open(c2)]);
+    await use(p2, 'training_ticket_l', 5); await use(p1, 'training_ticket', 1); await p1.waitForTimeout(500);
+    check('② プライベートの窓でもう1つ遊んでいても出ない', !(await notice(p1, '[data-other-tab-notice]')) && !(await notice(p2, '[data-other-tab-notice]')) && (await xp(p1)) === 115);
+    await Promise.all([c1.close(), c2.close()]);
   };
   const cloud = async () => {
     const context = await make({ mh_first_dummy: 1 }), page = await open(context);
@@ -100,7 +129,15 @@ const mon = { id: 'm1', baseId: 'Mocchi', name: 'モッチー', bondXp: 100, col
     check('③ 「連携し直す」で連携の窓が開き、知らせは1回だけ', sheet.sheet && sheet.signin && !sheet.left, JSON.stringify(sheet));
     await context.close();
   };
-  try { await twoTabs(); await Promise.all([slept(), cloud()]); } finally { await browser.close(); }
+  {
+    // 見比べるキーへ、共通の口(storeSet)を通らずに直接書く所があると、自分で書いたのに「よそで進んだ」と見えてしまう
+    const dirs = ['monster-hero/src/parts', 'monster-hero/data'].map((d) => path.join(__dirname, '../..', d));
+    const code = dirs.flatMap((d) => fs.readdirSync(d).filter((f) => /\.jsx?$/.test(f)).map((f) => [f, fs.readFileSync(path.join(d, f), 'utf8')]));
+    const keys = (code.find(([f]) => f === '25-storage.jsx')[1].match(/OTHER_TAB_WATCH_KEYS = Object\.freeze\(\[([^\]]+)\]/) || [])[1].match(/mh_[a-z0-9_]+/g);
+    const direct = code.filter(([, text]) => keys.some((k) => new RegExp(`localStorage\\.(?:setItem|removeItem)\\(\\s*['"\`]${k}['"\`]`).test(text))).map(([f]) => f);
+    check('② 見比べるキーへ直接書く所が無い', keys.length === 6 && direct.length === 0, direct.join());
+  }
+  try { await twoTabs(); await Promise.all([slept(), cloud()]); await privateWindow(); } finally { await browser.close(); }
   const ng = results.filter((x) => !x).length;
   console.log(ng ? `NG: ${ng}件` : `OK: ${results.length}件`);
   process.exit(ng ? 1 : 0);

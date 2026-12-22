@@ -95,7 +95,8 @@ const checkOtherTab = () => {
   if (_otherTabAhead || _storageWriteBlocked) return;
   try {
     if (hasWinStorage()) return;
-    if (OTHER_TAB_WATCH_KEYS.some((key) => key in _lastSeenRaw && !_storageFailedKeys.has(key) && window.localStorage.getItem(key) !== _lastSeenRaw[key])) markOtherTabAhead();
+    // 保存が消えているだけ(null)は、よそで進んだのではない。書けなかったキーは、端末の中身が古くて当たり前なので見ない
+    if (OTHER_TAB_WATCH_KEYS.some((key) => { const raw = key in _lastSeenRaw && !_storageFailedKeys.has(key) ? window.localStorage.getItem(key) : null; return raw !== null && raw !== _lastSeenRaw[key]; })) markOtherTabAhead();
   } catch (_) { /* 読めないときは何もしない */ }
 };
 if (typeof window !== 'undefined' && typeof window.addEventListener === 'function' && typeof document !== 'undefined' && typeof document.addEventListener === 'function') {
