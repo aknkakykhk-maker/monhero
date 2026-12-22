@@ -1,4 +1,4 @@
-# 描き出した絵を整えて WebP にする。 python pack.py garden <季節> <時間> <出力.webp> [画質] / python pack.py ui <出力フォルダ>
+# 描き出した絵を整えて WebP にする。 python pack.py garden <季節> <時間> <出力.webp> [画質] / python pack.py arena <格> <出力フォルダ> / python pack.py ui <出力フォルダ>
 import cv2, numpy as np, sys, os
 from PIL import Image
 D = os.environ.get('KIT_OUT', os.getcwd())+'/'
@@ -34,5 +34,33 @@ def ui(out):
     if os.path.exists(D+'train.png'): c, a = rd('train'); c, a = ink(np.clip(c*1.04, 0, 1), a, 3); save(sharpen(c.astype(np.float32), 1.2, .4), a, f'{out}/train.webp', 72, 960)
     if os.path.exists(D+'icons2.png'): c, a = rd('icons2'); c, a = ink(np.clip(c*1.04, 0, 1), a, 3); save(sharpen(c.astype(np.float32), 1.2, .4), a, f'{out}/icons2.webp', 72, 576)
     if os.path.exists(D+'icons.png'): c, a = rd('icons'); c = np.clip(c*1.04, 0, 1); c, a = ink(c, a, 3); save(sharpen(c.astype(np.float32), 1.2, .4), a, f'{out}/icons.webp', 72, 576)
-if sys.argv[1] == 'garden': garden(sys.argv[2], sys.argv[3], sys.argv[4], int(sys.argv[5]) if len(sys.argv) > 5 else 62)
+# 闘技場: 空・奥(透け)・床・観客2組(透け)に分ける。切り出す高さは ARENA(絵の高さに対する割合)。画面側(56-monsuc-stage.jsx / arena-view.js)と同じ数
+ARENA = {'sky': (0, .5), 'back': (.13, .77), 'floor': (.64, 1), 'c': (.33, .6)}
+ASKY = {'debut': ('#3f97ee', '#8fd0fb', '#e8f7ff'), 'cup': ('#3b3f9c', '#c0688c', '#ffc27a'), 'hero': ('#0d1038', '#3a2a6e', '#8a4a7e'), 'summit': ('#101a5a', '#3550b8', '#9fc0ff')}
+def grade(im, k, sat=1.14, con=.32):
+    l = im.mean(-1, keepdims=True); im = np.clip(l+(im-l)*sat, 0, 1); im = im*(1-con)+im*im*(3-2*im)*con; return sharpen(im.astype(np.float32), 1.1*k, .4)
+def arena(ven, outdir, w=1080):
+    os.makedirs(outdir, exist_ok=True); k = w/1080
+    def cut(n, key, alpha, q, ww=w):
+        c, a = rd(f'a-{ven}-{n}'); H, W = a.shape; y0, y1 = ARENA[key]; Y, X = np.mgrid[0:H, 0:W].astype(np.float32); X, Y = X/W, Y/H
+        if n == 'back': # 門の奥: 透ける所を暗い石の色で埋め、奥の明かりを中ほどが明るく、上とふちが深い色にする
+            m = cv2.GaussianBlur(((X > .39) & (X < .61) & (Y > .47) & (Y < .715)).astype(np.float32), (0, 0), 1.5)*(1-a); c = c+hexc('#6b3418')*m[..., None]; a = a+m
+            g = ((X > .42) & (X < .58) & (Y > .52) & (Y < .70) & (c[..., 0] > .9) & (np.abs(c[..., 1]-np.median(c[int(H*.62):int(H*.64), int(W*.49):int(W*.51), 1])) < .03)).astype(np.float32); d = np.clip(np.hypot((X-.5)/.085, (Y-.69)/.17), 0, 1)[..., None]
+            c = c*(1-g[..., None])+(hexc('#ffdf8e')*(1-d)+hexc('#a5401a')*d)*g[..., None]
+        c, a = c[int(H*y0):int(H*y1)], a[int(H*y0):int(H*y1)]
+        if alpha: # 明るい所(火・門の奥)を絵の中でにじませる。色は透けを割り戻してから整える
+            b = np.clip(c-.80, 0, 1); gl = sum(cv2.GaussianBlur(b, (0, 0), r*W/1400)*g for r, g in ((5, .5), (18, .5))); s = straight(c, a); s = np.clip(1-(1-s)*(1-np.clip(gl, 0, 1)), 0, 1); s = grade(s, W/1080)
+            m = (a > .02).astype(np.uint8); s8 = (np.clip(s, 0, 1)*255).astype(np.uint8); s = np.where(m[..., None] > 0, s, 0); save(s, a, f'{outdir}/{n}.webp', q, ww)
+        else:
+            H_, W_ = a.shape; v = 1-.42*np.linspace(0, 1, H_)[:, None]**2.2*.9; X = np.linspace(-1, 1, W_)[None]; v = v*(1-.28*np.abs(X)**2.4); c = grade(c+hexc('#8a4a24')*(1-a[..., None]), W/1080)*v[..., None]; save(c, None, f'{outdir}/{n}.webp', q, ww)
+    cut('floor', 'floor', False, 58); cut('back', 'back', True, 60); cut('c1', 'c', True, 56, w); cut('c2', 'c', True, 56, w)
+    r = np.random.default_rng(5); H, W = 300, 600; t0, t1, t2 = map(hexc, ASKY[ven]); y = np.linspace(0, 1, H)[:, None, None]; sky = np.where(y < .5, t0+(t1-t0)*y*2, t1+(t2-t1)*(y*2-1))*np.ones((1, W, 1))
+    n = sum(cv2.resize(r.random((max(2, int(2.6*2**o)), 2*2**o)).astype(np.float32), (W, H), interpolation=cv2.INTER_CUBIC)*.55**o for o in range(1, 7)); n = (n-n.min())/(n.max()-n.min()); m = np.clip((n-.5)*3.2, 0, 1)*np.clip(1.25-np.abs(np.linspace(0, 1, H)-.55)*2, 0, 1)[:, None]
+    lit = np.clip((n-np.roll(n, 6, 0))*9+.5, 0, 1)[..., None]; cl = hexc('#ffd9b0')*lit+hexc('#9a5f94')*(1-lit) if ven == 'cup' else (np.ones(3)*lit+t1*(1-lit) if ven == 'debut' else (t2*.9*lit+t1*.7*(1-lit)))
+    sky = sky*(1-m[..., None]*.8)+cl*m[..., None]*.8
+    if ven in ('hero', 'summit'):
+        for _ in range(70): cv2.circle(sky, (int(r.integers(0, W)), int(r.random()*H*.6)), 1, (1, 1, 1), -1, cv2.LINE_AA)
+    save(sky, None, f'{outdir}/sky.webp', 60)
+if sys.argv[1] == 'arena': arena(sys.argv[2], sys.argv[3])
+elif sys.argv[1] == 'garden': garden(sys.argv[2], sys.argv[3], sys.argv[4], int(sys.argv[5]) if len(sys.argv) > 5 else 62)
 else: ui(sys.argv[2])
