@@ -1,5 +1,5 @@
 // 全画面の一新の素材「円盤石」(2026-12-22 社長が A を選択)。42-refresh-skin.jsx の形の上に、石の面・金の縁・光る刻印を重ねる。
-// ・石の模様は絵のファイルにせず、開いたあとの手すきに小さい1枚(384px)を描いて使い回す(--rf-st)。描けない間・描けない端末は、模様の無い石の色だけになる
+// ・石の模様は、ホームの額縁と同じ1枚(images/home-refresh/ui/stone.webp・320×160)。凹凸だけを持つので、下に敷く色を替えればどの色の石にもなる
 // ・ふつうの石 = 緑がかった明るい石 + 金の縁 + 下の厚み / 押せない石 = 模様も縁も無い、沈んだ平らな灰 / 選んでいる石 = 明るい石 + 太い金の縁 + 光る刻印
 // ・小さい字は、凹凸の無い「磨いた面」(RF_POLISH)に置く。模様の位置は札ごとにずらして、同じ石が並んで見えないようにする
 // ・モンサクは木のまま(社長)。.msx の中と、モンサクから開いた窓には当てない(窓は 41-screen-ui.jsx の refreshWindowClass で分ける)
@@ -18,8 +18,8 @@ const rfSeal = (id, glow) => {
 const RF_H = 'html[data-mh-refresh]';
 const RF_NM = ':not(.msx *)'; // モンサクの中は除く
 
-const REFRESH_STONE_CSS = `
-${RF_H}{--mh-bg:#0c1815;--rf-line:#5d7168}
+const refreshStoneCss = () => `
+${RF_H}{--mh-bg:#0c1815;--rf-line:#5d7168;--rf-st:url('images/home-refresh/ui/stone.webp');--st-skin:var(--rf-st);--st-gold:${RF_GOLD.replace(' border-box','')};--st-edge:#0a0d0c;--st-thick:#3b2a12}
 /* ---- 地: 石の間。上から光が落ち、下へ沈む ---- */
 ${RF_H} ${RF_SHELL}{position:relative;isolation:isolate;background:radial-gradient(120% 46% at 50% 0,#3c6a5a8c,#0000 70%),linear-gradient(#0f1f1a99,#0a1512c7),var(--rf-st,none) 0 0/300px,#14271f}
 ${RF_H} ${RF_SHELL}>.mh-screen-head{background:${rfStone('#24423a', 40, 10, '#0000')};border-width:0 0 3px;border-style:solid;border-color:#e0ad45;box-shadow:0 1px 0 #6b430f,0 5px 9px #0008}
@@ -80,6 +80,7 @@ ${RF_H} .mh-mb-card>div>.font-mono{font-size:17px}
 ${RF_H} .mhr-bond{position:relative;isolation:isolate;display:flex;width:100%;height:16px;align-items:center;justify-content:center;gap:3px;border-radius:5px;background:#0b1512;box-shadow:inset 0 1px 2px #000,0 0 0 1px #5d7168;color:#fff;font-size:11px;font-weight:900;line-height:1;text-shadow:0 1px 2px #000,0 0 2px #000;overflow:hidden}
 ${RF_H} .mhr-bond::before{content:"";position:absolute;z-index:-1;inset:1px auto 1px 1px;width:calc(var(--v)*(100% - 2px));border-radius:4px;background:linear-gradient(#ff9fc6 0 42%,#e0568f 42%)}
 ${RF_H} .mhr-bond small{font-size:10px;font-weight:700;color:#ffe0ee}
+${rfLand(`R .mh-mb-card{gap:2px;margin-bottom:4px;padding:2px 5px 4px}R .mh-mb-card>div:first-child:has(.mh-mb-art){height:80px}R .mh-mb-card>div:first-child:has(.mh-mb-art)::before,R .mh-mb-card .mh-mb-art{width:76px!important;height:76px!important;margin-left:-38px}R .mh-mb-card .mh-monster-card-name{min-height:17px;line-height:17px}R .mh-mb-card>div:has(>.font-mono){min-height:22px;padding:1px 4px}R .grid:has(>.mh-mb-card){row-gap:5px}`)}
 @media(max-width:359px){${RF_H} .mh-mb-card>div:first-child:has(.mh-mb-art){height:76px}${RF_H} .mh-mb-card>div:first-child:has(.mh-mb-art)::before,${RF_H} .mh-mb-card .mh-mb-art{width:70px!important;height:70px!important;margin-left:-35px}${RF_H} .mh-mb-card>div>.font-mono{font-size:15px}${RF_H} .mh-mb-card{padding-inline:3px}}
 
 /* ==== 店の棚(ダイヤショップ): 品物が主役。くぼんだ棚 → 石の段 → 名前 → 金の値札 ==== */
@@ -105,7 +106,7 @@ ${RF_H} [data-market-top] .mhp-tile-pic{width:auto;height:auto;padding:0;backgro
 ${RF_H} [data-market-top] .mhp-tile.big{min-height:88px;justify-content:space-between;flex-direction:row-reverse;padding:6px 14px 6px 16px}${RF_H} [data-market-top] .mhp-tile.big .mhr-shop>img{width:66px;height:66px}${RF_H} [data-market-top] .mhp-tile.big b{font-size:19px}
 ${RF_H} [data-market-top] .mhp-tile.small{flex-direction:column;justify-content:flex-end;gap:3px;min-height:92px;padding:6px 4px;text-align:center}${RF_H} [data-market-top] .mhp-tile.small .mhr-shop>img{width:38px;height:38px}
 @media(orientation:portrait) and (max-height:640px){${RF_H} [data-market-top] .mhp-tile.big{min-height:70px}${RF_H} [data-market-top] .mhp-tile.big .mhr-shop>img{width:42px;height:42px}${RF_H} [data-market-top] .mhp-tile.big b{font-size:16px}${RF_H} [data-market-top] .mhp-tile.big{padding-inline:10px}${RF_H} [data-market-top] .mhp-tile.small{min-height:78px}${RF_H} [data-market-top] .mhp-tile.small .mhr-shop>img{width:30px;height:30px}}
-${rfLand(`R [data-market-top] .mhp-tile.big .mhr-shop>img{width:92px;height:92px}R [data-market-top] .mhp-tile.small .mhr-shop>img{width:58px;height:58px}R [data-market-row-grid]{grid-template-columns:repeat(4,minmax(0,1fr))!important}R ${RF_SHELL}>.mhp-hero.band>img{width:40%;height:100%;top:0;-webkit-mask:linear-gradient(90deg,#000 40%,#0000);mask:linear-gradient(90deg,#000 40%,#0000)}`)}
+${rfLand(`R [data-market-top] .mhp-tile.big .mhr-shop>img{width:92px;height:92px}R [data-market-top] .mhp-tile.small .mhr-shop>img{width:58px;height:58px}R [data-market-row-grid]{grid-template-columns:repeat(4,minmax(0,1fr))!important;row-gap:5px!important;padding:0 0 8px}R [data-market-row-card],R [data-market-row-card].mh-market-card-face{padding-bottom:3px;background:radial-gradient(70% 46px at 50% 32px,#ffe2a357,#0000),linear-gradient(#060c0a 0,#14241e 64px,#0b1714a6 64px) no-repeat!important}R [data-market-row-card]::before{top:58px;height:9px}R [data-market-row-card]>span:not([data-market-ribbon]){height:63px}R [data-market-row-card]>span>:is(button,div){width:58px;height:58px}R [data-market-row-card]>span>:is(button,div)>.text-xl{font-size:34px}R [data-market-row-card]>div{gap:1px;margin-top:5px}R [data-market-row-card] [data-market-name-text]{min-height:14px;font-size:10px;letter-spacing:-.05em;white-space:nowrap}R ${RF_SHELL}>.mhp-hero.band>img{width:40%;height:100%;top:0;-webkit-mask:linear-gradient(90deg,#000 40%,#0000);mask:linear-gradient(90deg,#000 40%,#0000)}`)}
 `;
 
 // ---- モンヒロバトルの始め方(入口の下半分・モード・難易度) ----
@@ -114,19 +115,19 @@ const RF_DIFF_SKY = Object.freeze({ Beginner: '#8be38b', Easy: '#67e8f9', Normal
 const RefreshDifficultyArt = ({ id, index = 0, total = 1, extreme = false }) => {
   const step = total > 1 ? index / (total - 1) : 0, k = extreme ? 1 : step;
   return <div className="mhr-pick-art mhr-diff" data-hard={k >= 0.5 ? '1' : undefined} style={{ '--k': k.toFixed(2), '--sky': RF_DIFF_SKY[id] || '#fde047' }} aria-hidden="true">
-    <img className="bg" src="images/home-refresh/scenes/battle.webp" alt="" draggable={false}/>
+    <img className="bg" src="images/home-refresh/home/arena-card.webp" alt="" draggable={false}/>
     <i className="sky"/>
     <img className="foe" src="images/home-refresh/home/foe.webp" alt="" draggable={false}/>
     <span className="pips">{Array.from({ length: Math.max(1, total) }, (_, i) => <i key={i} className={i <= index ? 'on' : undefined}/>)}</span>
   </div>;
 };
 const RefreshModeArt = ({ mark = 'attack', color = '#fde047' }) => <div className="mhr-pick-art mhr-diff mode" style={{ '--k': 0.2, '--sky': color }} aria-hidden="true">
-  <img className="bg" src="images/home-refresh/scenes/battle.webp" alt="" draggable={false}/><i className="sky"/><span className="seal"><GameMark id={mark} size={52}/></span></div>;
+  <img className="bg" src="images/home-refresh/home/arena-card.webp" alt="" draggable={false}/><i className="sky"/><span className="seal"><GameMark id={mark} size={52}/></span></div>;
 const refreshModeMark = (id) => (/species/i.test(id) ? 'paw' : /pro/i.test(id) ? 'crown' : 'attack');
 
 const RF_B = `${RF_H} .mhbs-screen:not([data-extreme-difficulties])`;
 const RF_TILES = { ember: ['#8f4b3c', '#ffcfa6', '#ff7a3c', 'attack', 0], sky: ['#46698a', '#cdeaff', '#46a8ff', 'guard', 120], leaf: ['#4a7a5a', '#e2fbbd', '#74d64a', 'bolt', 220] };
-const REFRESH_STONE_BATTLE_CSS = `
+const refreshStoneBattleCss = () => `
 ${RF_H} :is(.mhbs-screen,[data-home-refresh-battle-entry]){background:radial-gradient(110% 44% at 50% 0,#7a3f2c80,#0000 72%),linear-gradient(#1d141299,#120c0bc7),var(--rf-st,none) 0 0/300px,#291b18}
 ${RF_H} .mhbs-screen .mhbs-tab:not(.on){color:#b9a79b;background:linear-gradient(#0006,#0000 45%),#271b18;box-shadow:inset 0 2px 4px #000a,0 0 0 1px #574640}
 ${RF_H} :is(.mhbs-screen.mhbs-screen,[data-home-refresh-battle-entry][data-home-refresh-battle-entry])>header{background:${rfStone('#4a2b25', 40, 10, '#0000')};border-width:0 0 3px;border-style:solid;border-color:#e0ad45;box-shadow:0 1px 0 #6b430f,0 5px 9px #0008}
@@ -153,41 +154,17 @@ ${RF_H} .mhbs-screen [data-quick-reward-policy] button[aria-pressed="true"]{bord
 .mhr-diff>.pips{position:absolute;left:0;right:0;bottom:5px;display:flex;justify-content:center;gap:4px}.mhr-diff>.pips>i{width:9px;height:9px;border-radius:2px;transform:rotate(45deg);background:#0b0807;box-shadow:0 0 0 1.5px #a89a8c}.mhr-diff>.pips>i.on{background:#ffd257;box-shadow:0 0 0 1.5px #3a2208,0 0 6px 1px var(--sky)}
 .mhr-diff>.seal{position:absolute;left:50%;top:50%;display:flex;width:92px;height:92px;margin:-46px;align-items:center;justify-content:center;border-radius:50%;background:url("images/disc-icons/stone-base.png") 50% 50%/116% no-repeat;box-shadow:0 0 0 2.5px #e0ad45,0 0 14px 2px var(--sky),0 6px 8px #000b}.mhr-diff>.seal>.mh-mark{color:var(--sky)!important;filter:drop-shadow(0 0 5px var(--sky)) drop-shadow(0 2px 1px #000)}
 /* 小さい縦・横の低い画面: 絵を名前と記録の後ろに敷く(前は外していた) */
-@media(orientation:portrait) and (max-height:700px){${RF_B} .mhr-pick-art.mhr-diff{display:block;position:absolute;left:0;right:0;top:0;width:auto;height:104px;margin:0;opacity:.62;-webkit-mask:linear-gradient(#000 60%,#0000);mask:linear-gradient(#000 60%,#0000)}.mhr-diff>.pips{bottom:auto;top:92px}${RF_B} .mhbt-tile>:not(.mhr-pick-art){position:relative}${RF_B} .mhbt-score :is(b,small){text-shadow:0 0 4px #000,0 1px 3px #000}}
-${rfLand('R .mhbs-screen:not([data-extreme-difficulties]) .mhbt-tile>.mhr-pick-art.mhr-diff{display:block;grid-column:auto!important;grid-row:auto!important;position:absolute;left:0;top:0;bottom:0;width:58%;height:auto;margin:0;opacity:.7;border-radius:8px 0 0 8px;-webkit-mask:linear-gradient(90deg,#000 55%,#0000);mask:linear-gradient(90deg,#000 55%,#0000)}R .mhr-diff>.pips{display:none}R .mhr-diff>.foe{left:60%}R .mhr-diff>.seal{left:50%;top:74%;transform:scale(.72)}R .mhbs-screen:not([data-extreme-difficulties]) .mhbt-tile>:not(.mhr-pick-art){position:relative}R .mhbs-screen .mhbt-score :is(b,small){text-shadow:0 0 4px #000,0 1px 3px #000}', 520)}
+@media(orientation:portrait) and (max-height:700px){${RF_B} .mhr-pick-art.mhr-diff{display:block;position:absolute;left:0;right:0;top:0;width:auto;height:104px;margin:0;opacity:.62;-webkit-mask:linear-gradient(#000 60%,#0000);mask:linear-gradient(#000 60%,#0000)}.mhr-diff>.pips{bottom:auto;top:92px}${RF_B} .mhbt-tile>:not(.mhr-pick-art){position:relative}${RF_B} .mhbt-score{align-self:center;padding:5px 14px 6px;border-radius:9px;background:#120b0ae0;box-shadow:0 0 0 1px #e0ad4580}${RF_B} .mhbt-sub{align-self:center;margin-top:5px;padding:2px 10px;border-radius:7px;background:#120b0ae0;color:#f3e4cf}.mhr-diff.mode>.seal{left:84%;top:46%;transform:scale(.62)}}
+${rfLand('R .mhbs-screen:not([data-extreme-difficulties]) .mhbt-tile>.mhr-pick-art.mhr-diff{display:block;grid-column:auto!important;grid-row:auto!important;position:absolute;left:0;top:0;bottom:0;width:58%;height:auto;margin:0;opacity:.7;border-radius:8px 0 0 8px;-webkit-mask:linear-gradient(90deg,#000 55%,#0000);mask:linear-gradient(90deg,#000 55%,#0000)}R .mhr-diff>.pips{display:none}R .mhr-diff>.foe{left:60%}R .mhr-diff>.seal{left:50%;top:74%;transform:scale(.72)}R .mhbs-screen:not([data-extreme-difficulties]) .mhbt-tile>:not(.mhr-pick-art){position:relative}R .mhbs-screen .mhbt-tile>.mhbt-score{justify-self:center;align-self:center;padding:3px 12px 4px;border-radius:9px;background:#120b0ad9;box-shadow:0 0 0 1px #e0ad4580}R .mhbs-screen .mhbt-tile>.mhbt-sub{justify-self:center;padding:2px 10px;border-radius:7px;background:#120b0ad9}', 520)}
 `;
 
-// 石の模様を1枚描く。色は持たず、黒と白の濃さだけ(どの色の石にも重ねられる)。端がつながるので、並べても継ぎ目が出ない
-const rfDrawStone = (size = 384) => {
-  const canvas = document.createElement('canvas'); canvas.width = canvas.height = size;
-  const ctx = canvas.getContext('2d'); if (!ctx) return null;
-  let seed = 20261222; const rnd = () => { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; return seed / 4294967296; };
-  const height = new Float32Array(size * size);
-  for (const [cells, amp] of [[4, 1], [9, 0.42], [23, 0.17], [52, 0.13], [120, 0.12]]) {
-    const grid = new Float32Array(cells * cells); for (let i = 0; i < grid.length; i += 1) grid[i] = rnd();
-    const lo = new Int32Array(size), hi = new Int32Array(size), t = new Float32Array(size);
-    for (let i = 0; i < size; i += 1) { const p = i * cells / size, a = Math.floor(p), f = p - a; lo[i] = a % cells; hi[i] = (a + 1) % cells; t[i] = f * f * (3 - 2 * f); }
-    for (let y = 0; y < size; y += 1) { const r0 = lo[y] * cells, r1 = hi[y] * cells, v = t[y];
-      for (let x = 0; x < size; x += 1) { const a = grid[r0 + lo[x]], b = grid[r0 + hi[x]], c = grid[r1 + lo[x]], d = grid[r1 + hi[x]], u = t[x]; const m = a + (b - a) * u; height[y * size + x] += amp * (m + (c + (d - c) * u - m) * v); } }
-  }
-  // 細いひび: 端から端へふらつく線を少しだけ彫る
-  for (let n = 0; n < 7; n += 1) { let x = rnd() * size, y = rnd() * size, a = rnd() * 6.283; for (let i = 0; i < 90; i += 1) { a += (rnd() - 0.5) * 0.9; x = (x + Math.cos(a) + size) % size; y = (y + Math.sin(a) + size) % size; height[Math.floor(y) * size + Math.floor(x)] -= 0.16 * (1 - i / 90); } }
-  const image = ctx.createImageData(size, size), px = image.data;
-  for (let y = 0; y < size; y += 1) for (let x = 0; x < size; x += 1) {
-    const i = y * size + x, dx = height[y * size + (x + 1) % size] - height[i], dy = height[((y + 1) % size) * size + x] - height[i];
-    const l = (dx * 0.8 + dy) * -5.2, o = i * 4; px[o] = px[o + 1] = px[o + 2] = l > 0 ? 255 : 0; px[o + 3] = Math.min(110, Math.abs(l) * (l > 0 ? 100 : 165));
-  }
-  ctx.putImageData(image, 0, 0); return canvas;
-};
 // 描く前に1回だけ入れる(読み込みのときに印を1回だけ読むので、途中で画面が混ざらない)
 (() => {
   if (typeof document === 'undefined' || !document.head || !homeRefreshOn()) return;
   try {
     const root = document.documentElement; root.setAttribute('data-mh-refresh', '');
     const tag = document.createElement('style'); tag.id = 'mh-refresh-skin-css';
-    tag.textContent = REFRESH_SKIN_CSS + REFRESH_BATTLE_PICK_CSS + REFRESH_STONE_CSS + REFRESH_STONE_BATTLE_CSS;
+    tag.textContent = (refreshSkinCss() + refreshBattlePickCss() + refreshStoneCss() + refreshStoneBattleCss()).replace(/\/\*[\s\S]*?\*\//g, '');
     document.head.appendChild(tag);
-    const draw = () => { try { const c = rfDrawStone(); if (c && c.toBlob) c.toBlob((blob) => { if (blob) root.style.setProperty('--rf-st', `url("${URL.createObjectURL(blob)}")`); }); } catch (_) { /* 模様なしの石の色で出る */ } };
-    if (typeof window.requestIdleCallback === 'function') window.requestIdleCallback(draw, { timeout: 3000 }); else setTimeout(draw, 600);
   } catch (_) { /* 入れられなくても、今までの見た目で遊べる */ }
 })();

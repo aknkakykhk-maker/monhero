@@ -5704,7 +5704,7 @@ function RhythmMultiScreenBody({ profile, songs, difficultiesOf, difficultyList,
                   <span className="mhbr-stage" aria-hidden="true">
                     <img className="mhbr-scene" src="images/home-refresh/scenes/beat.webp" alt="" draggable={false}/>
                     {entryArt && <>
-                      <img data-mode-v2-hero-stand data-rhythm-mode-assistant-art src={homeRefreshEntryStandSrc(ms.assistant)} alt="" draggable={false}/>
+                      <ShrunkArt data-mode-v2-hero-stand data-rhythm-mode-assistant-art src={homeRefreshEntryStandSrc(ms.assistant)}/>
                       <img data-beat-entry-illumine className="mhbr-guest" src={ILLUMINE_IMG} alt="" draggable={false}/>
                       <span className="mhbr-name">{ms.assistant.name}</span>
                     </>}

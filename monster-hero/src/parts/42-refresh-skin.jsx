@@ -12,7 +12,7 @@ const RF_BATTLE = 'html[data-mh-refresh] :is(.mhbs-screen,[data-home-refresh-bat
 const rfLand = (css, max = 600) => `@media(orientation:landscape) and (max-height:${max}px){${css.replace(/\bR /g, 'html[data-mh-refresh] ')}}\n${css.replace(/\bR /g, 'html[data-mh-refresh] [data-mh-view-rotation="true"] ')}`;
 // よく使う紺・灰の指定を、濃い緑の3段(地・札・升)へ読み替える。[替える先, クラスの一覧]
 const rfPick = (names) => `:is(${names.split(' ').map((n) => `.${n.replace(/\//g, '\\/')}`).join(',')})`;
-const RF_SWAPS = [
+const rfSwaps = () => [
   ['background-color:#0c1b16', 'bg-slate-950 bg-slate-950/95 bg-slate-950/90 bg-slate-950/85 bg-slate-950/80 bg-slate-950/70 bg-slate-950/60', 'background-color:#1a1211'],
   ['background-color:#1b352d', 'bg-slate-900 bg-slate-900/95 bg-slate-900/85 bg-slate-900/80 bg-slate-900/70 bg-slate-900/60', 'background-color:#3a2624'],
   ['background-color:#254539', 'bg-slate-800 bg-slate-800/90 bg-slate-800/80 bg-slate-800/70 bg-slate-800/60 bg-slate-700 bg-slate-700/80', 'background-color:#4a312d'],
@@ -23,10 +23,10 @@ const RF_SWAPS = [
   ['color:#b9c3a9', 'text-slate-400 text-slate-500', 'color:#c9b39b'],
 ].map(([to, names, brown]) => `${RF_AREA} ${rfPick(names)}{${to}}${brown ? `\n${RF_BATTLE} ${rfPick(names)}{${brown}}` : ''}`).join('\n');
 
-const REFRESH_SKIN_CSS = `
+const refreshSkinCss = () => `
 html[data-mh-refresh]{--rf-ink:#fff3d6;--rf-sub:#cdbf9b;--rf-deep:#10251f;--rf-panel:#1b352d;--rf-cell:#132a23;--rf-gold:#e3c27a;--rf-num:#ffd96a;--rf-line:#3f5c4d;--rf-edge:#0a1612;
  --mh-bg:#0d1f1a;--mh-surface:#1b352d;--mh-surface-low:#132a23;--mh-border:#3f5c4d;--mh-text:#fff3d6;--mh-muted:#cdbf9b;--mh-gold:#f6c654;--mh-gold-light:#ffdc80;--mh-on-gold:#2d1c05;--mh-panel-radius:12px;--mh-bubble-bg:#132a23}
-${RF_SWAPS}
+${rfSwaps()}
 /* ---- 上の帯: 画面の幅いっぱいの1枚。下に金の線。戻るは枠なし ---- */
 html[data-mh-refresh] ${RF_SHELL}>.mh-screen-head{min-height:52px;margin:-16px calc(-1*max(1rem,var(--mh-sa-right,0px))) 10px calc(-1*max(1rem,var(--mh-sa-left,0px)));padding:3px max(12px,var(--mh-sa-right,0px)) 3px max(6px,var(--mh-sa-left,0px));background:var(--rf-deep);border-bottom:2px solid var(--rf-gold)}
 html[data-mh-refresh] .mh-screen-head h2{color:var(--rf-ink);font-size:20px;letter-spacing:.02em}
@@ -107,7 +107,7 @@ html[data-mh-refresh] .mh-mb-card .text-pink-300{color:#ffb3d1}
 `;
 // 難易度を選ぶ画面(BATTLE_DIFFICULTY_SELECT)。難易度1つ = 木の額縁の看板1枚: 闘技場の絵 → 難易度の色の名前の板 → 記録 → 報酬 → 挑戦する。
 // 難易度の色(.mhbt-d-*)は名前の板にだけ使う(意味のある色なので値は替えない)。いつも光が流れる飾りと背景の光の帯は止める
-const REFRESH_BATTLE_PICK_CSS = `
+const refreshBattlePickCss = () => `
 html[data-mh-refresh] .mhbs-screen{background:#211719;--mh-bubble-bg:#1a1211}
 html[data-mh-refresh] .mhbs-screen>.mhms-fx{display:none}
 html[data-mh-refresh] .mhbs-screen.mhbs-screen>header{background:#2f1d1c;border-bottom:2px solid #e3c27a}
