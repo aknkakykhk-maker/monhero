@@ -126,10 +126,11 @@ const rhythmCreateStage3d=(gl,host)=>{
   const SLAB_VS='uniform float uGrow;attribute vec4 aBase;attribute vec3 aNrm;attribute vec4 aI0;attribute vec4 aI1;attribute vec4 aI2;attribute vec4 aI3;'+CAMERA+LIGHT_UNIFORMS+
     'varying vec3 vN;varying vec4 vTop;varying vec4 vSide;varying vec4 vAt;varying vec3 vLit;varying float vSh;'+
     'void main(){vSh=aI1.w;float H=aI1.x;float T=H*aI1.y;float D=H-T;float cut=min(D*0.42,aI0.z*0.5);'+
+    // 板は1つの固い物なので、持ち上げは板全体で同じ(空中の面の傾きを前後に掛けると、板が上へずれる)
     // 画面での外枠(上の面の奥の辺〜前の面の下の辺)の真ん中が、いまのノーツの中心と同じ高さになるように置く
     'float front=aI0.y+H*0.5;float dz=D*(aBase.y*0.5+0.5);if(aBase.y>0.0)dz-=0.0;dz+=aBase.w>0.5?-sign(aBase.y)*D*0.26:0.0;'+
     'float y=front-dz;float k=scaleAt(y)/scaleAt(aI0.y);float half_=aI0.z-(aBase.w>0.5?0.0:cut);if(aBase.w>1.5)half_=max(0.0,half_-1.6);'+
-    'half_+=uGrow;y-=uGrow*sign(aBase.y)*0.55;float kx=mix(1.0,k,0.30);float x=uView.x*0.5+(aI0.x-uView.x*0.5)*kx+aBase.x*half_*kx;float lift=aI0.w*(uRoad.z>0.5?k:max(0.0,y)/max(1.0,aI0.y))+T*aBase.z*k+uGrow*(aBase.z*1.9-0.95);'+
+    'half_+=uGrow;y-=uGrow*sign(aBase.y)*0.55;float kx=mix(1.0,k,0.30);float x=uView.x*0.5+(aI0.x-uView.x*0.5)*kx+aBase.x*half_*kx;float lift=aI0.w+T*aBase.z+uGrow*(aBase.z*1.9-0.95);'+
     'vN=aNrm;vTop=aI2;vSide=aI3;vAt=vec4(aBase.x*half_,aBase.y,aBase.z,aI0.z);'+
     'float lane=((aI0.x+aBase.x*half_)/uView.x-0.5)/(scaleAt(aI0.y)*uRoad.x)*'+LANES+'.0+'+(LANES/2).toFixed(1)+';float deep=1.0/(scaleAt(y)*uRoad.x);float high=aI0.w>1.0?1.0:0.0;'+
     'vec3 sum=vec3(0.0);for(int i=0;i<'+LIGHTS+';i++){float dx=lane-uL[i].x;float dz2=log(deep/uL[i].y)*4.2;float dh=(high-uL[i].z)*1.5;sum+=uLc[i]*uL[i].w/(1.0+dx*dx*1.7+dz2*dz2*1.4+dh*dh*1.2);}vLit=sum;'+
@@ -194,7 +195,7 @@ const rhythmCreateStage3d=(gl,host)=>{
     'else if(vK.x<1.5){float r=abs(d-0.80);a=smoothstep(0.17*vK.y+0.03,0.0,r)*1.1+smoothstep(0.30,0.0,r)*0.35+max(0.0,0.80-d)*0.08;a*=step(d,1.0)*smoothstep(1.0,0.92,d)+0.0;c=mix(c,vec3(1.0),smoothstep(0.06,0.0,r)*0.8);}'+
     'else if(vK.x<2.5){float h=vP.y*0.5+0.5;float w=abs(vP.x);float core=exp(-w*w*16.0);float body=exp(-w*w*3.4)*(1.0-w);float st=0.72+0.28*sin(vP.x*21.0+vK.y);a=(core*0.95+body*0.55*st)*pow(1.0-h,1.35)*smoothstep(0.0,0.035,h);c=mix(c,vec3(1.0),core*(1.0-h)*0.75);}'+
     'else if(vK.x>4.5){float t=vP.y*0.5+0.5;float w=abs(vP.x);a=pow(1.0-t,1.6)*(0.45+0.55*smoothstep(1.0,0.55,w))*(1.0-smoothstep(0.86,1.0,w));a+=pow(1.0-t,1.2)*smoothstep(0.10,0.0,abs(w-0.88))*0.55;c=mix(c,vec3(1.0),pow(1.0-t,4.0)*0.35);}'+
-    'else if(vK.x>3.5){float w=max(0.0,abs(vP.x)-0.0);a=pow(max(0.0,1.0-abs(vP.y)),1.6)*(1.0-smoothstep(0.55,1.0,w));vec3 hue=0.5+0.5*cos(6.2832*(vP.x*0.42+0.52+vec3(0.0,0.33,0.67)));c=mix(mix(vC.rgb,hue,vK.y),vec3(1.0),pow(max(0.0,1.0-abs(vP.y)*2.6),2.0)*0.50);a*=1.15;}'+
+    'else if(vK.x>3.5){float w=max(0.0,abs(vP.x)-0.0);a=pow(max(0.0,1.0-abs(vP.y)),1.6)*(1.0-smoothstep(0.55,1.0,w));vec3 hue=0.5+0.5*cos(6.2832*(vP.x*0.42+0.52+vec3(0.0,0.33,0.67)));c=mix(mix(vC.rgb,hue,vK.y),vec3(1.0),pow(max(0.0,1.0-abs(vP.y)*3.4),2.0)*0.38);a*=1.25;}'+
     'else{vec2 q=abs(vP);float cr=max(0.0,1.0-q.x)*exp(-q.y*q.y*230.0)+max(0.0,1.0-q.y)*exp(-q.x*q.x*230.0);a=cr*0.95+pow(max(0.0,1.0-d*1.8),2.0)*0.9;c=mix(c,vec3(1.0),min(1.0,a)*0.7);}'+
     'gl_FragColor=vec4(c*vC.a*a,0.0);}';
   // ── 宙に浮く結晶。aBase=形の点・aNrm=面の向き  aI0=(横の位置レーン, 奥行き s, 高さレーン, 大きさ)  aI1=(向き, 傾き, 色, 濃さ) ──
@@ -423,9 +424,9 @@ const rhythmCreateStage3d=(gl,host)=>{
     const calm=1-.45*(hit.crowd||0),t=e/560,out=1-Math.pow(1-Math.min(1,t),3),fade=Math.max(0,1-t);
     addFx(x,y,lift,1,w*(.55+out*(.55+rank*.17))*calm,H*.030*(.6+out*(1+rank*.28))*calm,0,.35+fade*.5,tone,fade*fade*(.42+rank*.11));
     // 手元の芯(いちばん良い判定は虹)と、面にそって奥へ伸びる光
-    addFx(x,y,lift,4,w*(.60+.16*out)*calm,(5.5+rank*1.7)*(1-.45*t),0,rank>=4?1:rank===3?.35:0,mixRgb(tone,WHITE,.15),Math.pow(fade,1.3)*(.6+rank*.1));
+    addFx(x,y,lift,4,w*(.60+.16*out)*calm,(6.5+rank*2.3)*(1-.35*t),0,rank>=4?1:rank===3?.35:0,mixRgb(tone,WHITE,.15),Math.pow(fade,1.1)*(.7+rank*.13));
     if(rank>=1&&quality)addFx(x,y,high,5,w*.5*(1-.25*t),y*(1-.16-.13*rank*(.6+.4*out)),0,0,mixRgb(base,tone,.4),Math.pow(fade,1.8)*(.20+.075*rank)*(1-.35*(hit.crowd||0)));
-    if(rank>=3&&e>45){const u=(e-45)/560,o2=1-Math.pow(1-Math.min(1,u),3);addFx(x,y,lift,1,w*(.4+o2*1.45)*calm,H*.030*(.4+o2*2.2)*calm,0,.2,mixRgb(tone,WHITE,.35),Math.pow(Math.max(0,1-u),2)*.55);}
+    if(rank===3&&e>45){const u=(e-45)/560,o2=1-Math.pow(1-Math.min(1,u),3);addFx(x,y,lift,1,w*(.4+o2*1.45)*calm,H*.030*(.4+o2*2.2)*calm,0,.2,mixRgb(tone,WHITE,.35),Math.pow(Math.max(0,1-u),2)*.55);}
     if(rank>=1){const p=Math.exp(-e/(105+rank*22));addFx(x,y+2,lift,2,w*(.50+.12*rank)*(1-.35*t),H*(.075+.042*rank)*(.75+.35*out)*calm,0,hit.center*40,tone,p*(.16+.05*rank));}
     if(rank>=2)addFx(x,y,lift+2,3,(18+rank*8)*(1-.4*t)*calm,(18+rank*8)*(1-.4*t)*calm,0,0,mixRgb(tone,WHITE,.4),Math.exp(-e/95)*.42);
     const n=quality===0?0:Math.round((quality===2?[4,8,12,17,22]:[2,5,7,10,13])[rank]*calm),sd=Math.floor(hit.start)%211,sec=e/1000;

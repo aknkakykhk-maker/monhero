@@ -16992,7 +16992,9 @@ const rhythmBuildCanvasRenderer=()=>{
       if(prev&&Math.abs(prev.y-raw.y)<1.1){const a=prev.x<raw.x?prev:{x:raw.x,w},b=prev.x<raw.x?{x:raw.x,w}:prev;scene.link(a.x+a.w/2,b.x-b.w/2,raw.y,alpha,Math.max(2.2,h*.36));}
       scenePairs.set(note.timeMs,{x:raw.x,y:raw.y,w});
     }
-    scene.slab({x:raw.x,y:raw.y,w,lift:raw.lift},{top,side,failed:o.failed,alpha,h:sky&&geo.head&&!o.failed?(d=>(d.faceH+d.thick)*1.02*grow)(skyBoxDims(geo.head,o)):h*1.62,thick:sky?.44:.40,glow:o.failed||glowLevel==='WEAK'?0:o.pressed?.75:.5,press:o.pressed?.7:0});
+    // 空中の板は、いまの板(drawGlassBox)と同じく、厚みの半分だけ下へ出す
+    const box=sky&&geo.head&&!o.failed?skyBoxDims(geo.head,o):null;
+    scene.slab({x:raw.x,y:raw.y,w,lift:raw.lift-(box?box.thick/2:0)},{top,side,failed:o.failed,alpha,h:box?(box.faceH+box.thick)*grow:h*1.62,thick:sky?.44:.40,glow:o.failed||glowLevel==='WEAK'?0:o.pressed?.75:.5,press:o.pressed?.7:0});
     if(o.pop===null&&!o.failed&&rhythmNoteVisualType(note)==='FLICK')late.push(()=>{
       ctx.globalAlpha=alpha;
       if(sky)drawSkyFlickMark(note,geo.head,o);

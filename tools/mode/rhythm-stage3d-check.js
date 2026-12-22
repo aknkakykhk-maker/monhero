@@ -44,6 +44,17 @@ for (const [W, H] of [[390, 844], [844, 390], [320, 568]]) for (const type of ['
     }
   }
 }
+// 厚みのある板: 画面での上の端と下の端が、いまの板の中心から同じだけ離れていること(地上・空中とも)
+{
+  const vs = stage.slice(stage.indexOf("const SLAB_VS="), stage.indexOf("const SLAB_FS="));
+  const pick = (re, what) => { const m = re.exec(vs); assert.ok(m, `板のシェーダーの ${what} が読めない`); return m[1]; };
+  const T = pick(/float T=([^;]+);/, 'T'), D = pick(/float D=([^;]+);/, 'D'), front = pick(/float front=([^;]+);/, 'front'), dz0 = pick(/float dz=([^;]+);/, 'dz'), lift = pick(/float lift=([^;]+?)(?:\+uGrow[^;]*)?;/, 'lift');
+  for (const y of [60, 312, 674]) for (const up of [0, 60, 153]) for (const [H, thick] of [[9, .4], [18, .44], [24, .4]]) {
+    const at = (by, bz) => { const e = { aI0: { x: 100, y, z: 40, w: up }, aI1: { x: H, y: thick }, aBase: { x: 1, y: by, z: bz, w: 0 }, uGrow: 0, k: 1, H };
+      e.T = vm.runInNewContext(T, e); e.D = vm.runInNewContext(D, e); e.front = vm.runInNewContext(front, e); e.dz = vm.runInNewContext(dz0, e); return e.front - e.dz - vm.runInNewContext(lift, e); };
+    near(at(1, 1), y - up - H / 2, '板の上の端', 1e-6); near(at(-1, 0), y - up + H / 2, '板の下の端', 1e-6); n += 2;
+  }
+}
 // 既定は切。デバッグの印だけで入る
 {
   const at = v => vm.runInNewContext(stage.slice(stage.indexOf('const RHYTHM_STAGE3D_KEY'), stage.indexOf('// 重さの段')) + ';rhythmStage3dPreference()', { localStorage: { getItem: () => v } });
