@@ -30,6 +30,15 @@ const inPage = () => {
     // cards = [{ slot, name, unique, crit }] を手札の先頭から順に差し替える
     cards(list) { const P = props(); list.forEach((c, i) => { const h = P.hand[i], u = !!c.unique; Object.keys(h).forEach((k) => { if (k !== 'uid') delete h[k]; }); Object.assign(h, { name: c.name, type: u ? 'unique' : 'atk', monId: u ? c.mon : undefined, mult: 1, baseMult: 1, crit: c.crit ? 9999 : 0, icon: '', baseGuts: 0, guts: 0, evoLevel: 0, names: u ? [c.name] : undefined, effectDesc: '' }); }); P.setCardAssignments((a) => ({ ...a })); },
     fire(list) { const P = props(); window.__btDone = false; const E = list.map((c, i) => ({ card: P.hand[i], handIndex: i, slotIdx: c.slot })); return P.processTurn(E); },
+    // 敵と、次に出す技を差し替えて、敵の番だけを進める(本物の処理のまま)。act = normal sweep rush pierce special allout roar regen charge pierceCharge
+    async foe({ id, act = 'normal', slot = 0, extra = {} }) {
+      const P = props(), find = (v) => { const L = [document.getElementById('root')].map((e) => e[Object.keys(e).find((k) => k.startsWith('__reactContainer'))].stateNode.current); while (L.length) { const f = L.pop(); let h = f.memoizedState; for (let n = 0; h && typeof h === 'object' && 'next' in h && n < 4000; n++, h = h.next) if (h.memoizedState === v && h.queue && h.queue.dispatch) return h.queue.dispatch; if (f.sibling) L.push(f.sibling); if (f.child) L.push(f.child); } return null; };
+      const T = { roar: 'ROAR', regen: 'REGEN', charge: 'CHARGE', pierceCharge: 'PIERCE_CHARGE', special: 'SPECIAL' }, setE = find(P.enemy), setI = find(P.enemyIntent); if (!setE || !setI) throw new Error('敵か予告の入れ物が見つからない');
+      if (id && P.enemy.id !== id) { const D = (typeof TACTICS_ENEMY_DATA !== 'undefined' && TACTICS_ENEMY_DATA[id]) || ENEMY_DATA[id] || {}; setE({ ...P.enemy, ...D, id, hp: P.enemy.hp, maxHp: P.enemy.maxHp, ...extra }); }
+      const v = ['sweep', 'rush', 'pierce', 'allout'].includes(act) ? act : undefined;
+      setI({ type: T[act] || 'ATTACK', variant: v, label: act, value: 10, mult: 1, hits: act === 'rush' ? 3 : 1, target: slot, targetSlot: slot, targetsAll: act === 'allout' || undefined, ...(act === 'sweep' ? { sweepDist: slot } : {}) });
+      await new Promise((r) => setTimeout(r, 350)); return props().enemyIntent;
+    },
     state() { const P = props(); return P && { busy: P.isBusy, boost: P.attackAnim && P.attackAnim.boost, anim: !!P.attackAnim, hp: P.enemy && P.enemy.hp, turn: P.turnCount, speed: P.battleSpeed }; },
   };
 };

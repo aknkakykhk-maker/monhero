@@ -3379,7 +3379,8 @@ function BattleScreen({
     //   大きさは「敵の段の高さ ÷ 段の数」まで縮める(cqh)。1段目は敵の円の上の札(通常攻撃!など)の下から始める
     // 会心の「CRITICAL!」(技の演出の強化・公開の印が入のときだけ)。数字が1列のとき、いちばん新しい会心の数字のすぐ上へ出す
     const boostCritPops=typeof battleFxBoostOn==='function'&&battleFxBoostOn()&&!liteBattleView&&!enemyNoticeShown?enemyPopups.filter(p=>battleFeelTierOf(p.text)==='crit'):[];
-    const boostCritical=boostCritPops.length>0?boostCritPops[boostCritPops.length-1].id:null;
+    const boostLow=typeof window!=='undefined'&&window.innerHeight<=(window.innerWidth>window.innerHeight?520:640); // 低い画面の連撃では、数字の大きさを優先して CRITICAL! を出さない
+    const boostCritical=boostCritPops.length>0&&!(boostLow&&enemyPopups.length>1)?boostCritPops[boostCritPops.length-1].id:null;
     const isSumPopup=(p)=>/^合計/.test(String(p.text||''));
     const hitPopups=enemyPopups.filter(p=>!isSumPopup(p));
     const popupCols=!liteBattleView&&hitPopups.length>=4?2:1;

@@ -261,6 +261,8 @@ const BattleFxBoostStage = ({ anim, slots, hand, enemyArt = '', load = 'RICH', e
         const forms = monsterHasBeforeForm(m.id) ? [[me, monsterBattleFormSrc(m.id, m.imgUrl, false), 320], [`${me}|after`, monsterBattleFormSrc(m.id, m.imgUrl, true), 320]] : [[me, m.imgUrl, 192]];
         forms.forEach(([key, src, size]) => { if (!src || S.baking.has(key)) return; S.baking.add(key); battleFxBoostBake(m, src, size).then((k) => { if (k && S.alive && !r.dead) r.actor(key, k, size); if (k) { k.width = 1; k.height = 1; } }).catch(() => {}); });
       });
+      const keep = new Set(['acts', 'foe']); mons.forEach((m) => { if (m) names.forEach(([name, unique]) => battleFxBoostSetsOf(battleFxBoostKindOf(m.id, name, unique)).forEach((s) => keep.add(s.name))); });
+      if (!S.plays.length && !S.act) r.trim(keep, BATTLE_FX_BOOST_TEX_EASY); // 技の途中では手放さない(次に手札が替わった時に)
       warm();
     };
     const onHide = () => { if (document.visibilityState === 'hidden') stop(); }; // 画面を離れたら、途中の演出は捨てる(戻ったとき敵と使う子が必ず見える)

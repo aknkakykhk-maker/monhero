@@ -5,6 +5,7 @@
 //   ★絵は「組」(炎・雷など)ごとに1枚にまとめた物だけを読む。上限(BATTLE_FX_BOOST_TEX_MAX)を超えたら、使っていない古い組から手放す
 //   公開の印は 17 の BATTLE_FX_BOOST_PUBLIC_RELEASE。切のあいだは撮る道具だけ window.__mhBattleFxBoostPreview で見られる
 const BATTLE_FX_BOOST_TEX_MAX = 32 * 1024 * 1024; // 組の絵の合計(バイト)
+const BATTLE_FX_BOOST_TEX_EASY = 14 * 1024 * 1024; // これを超えたら、手札と敵に要らない組から手放す
 const BATTLE_FX_BOOST_QUADS = 8000;               // 1コマに置ける四角の数。超えた分は描かない
 const BATTLE_FX_BOOST_FLOATS = 11;                // 1頂点 = 場所2・絵の位置2・色の濃さと下を隠す濃さ2・角度で見せる4・色1(4バイト)
 
@@ -279,6 +280,8 @@ const battleFxBoostRenderer = (canvas, { onLost = null, soft = false } = {}) => 
     actorOf: (key) => { const a = actors.get(key); return a ? a.sp : null; },
     dropActor(key) { const a = actors.get(key); if (!a) return; actors.delete(key); if (!dead) gl.deleteTexture(a.sp.set.tex); a.sp.set.tex = null; },
     // 握っているバイト数の目安(24-crash-watch の足あと用)
+    // いまの手札と敵に要らない組を、合計が limit を超えている間だけ、古い順に手放す
+    trim(keep, limit) { let total = 0; for (const s of sets.values()) total += s.bytes; for (const [k, s] of [...sets].sort((a, b) => a[1].used - b[1].used)) { if (total <= limit) break; if (keep.has(k)) continue; total -= s.bytes; api.dropSet(k); } },
     bytes() { if (dead) return 0; let n = canvas.width * canvas.height * 8; for (const s of sets.values()) n += s.bytes; for (const a of actors.values()) n += a.bytes; return n; },
     dispose() {
       canvas.removeEventListener('webglcontextlost', lost);
@@ -326,10 +329,16 @@ const BATTLE_FX_BOOST = (() => {
       if (loading.has(name)) return loading.get(name);
       const mine = run;
       const job = new Promise((resolve) => {
-        const im = new Image(), done = (ok) => { im.onload = im.onerror = null; im.src = ''; if (mine === run) loading.delete(name); resolve(ok); };
-        im.onload = () => { const go = () => done(mine === run && !!api.renderer && r.addSet(name, im, sprites, mesh)); if (im.decode) im.decode().then(go, go); else go(); };
-        im.onerror = () => done(false);
-        im.src = src;
+        const end = (ok) => { if (mine === run) loading.delete(name); resolve(ok); };
+        const byImage = () => {
+          const im = new Image(), done = (ok) => { im.onload = im.onerror = null; im.src = ''; end(ok); };
+          im.onload = () => { const go = () => done(mine === run && !!api.renderer && r.addSet(name, im, sprites, mesh)); if (im.decode) im.decode().then(go, go); else go(); };
+          im.onerror = () => done(false);
+          im.src = src;
+        };
+        // 広げた絵は、送ったらすぐ閉じて手放す(<img> で読むと、ブラウザが広げたままの絵をしばらく持ち続ける)。使えない端末は <img> で
+        if (typeof createImageBitmap !== 'function' || typeof fetch !== 'function') { byImage(); return; }
+        fetch(src).then((q) => (q.ok ? q.blob() : Promise.reject(new Error('fx')))).then((b) => createImageBitmap(b, { premultiplyAlpha: 'premultiply' })).then((bm) => { const ok = mine === run && !!api.renderer && r.addSet(name, bm, sprites, mesh); bm.close(); end(ok); }, byImage);
       });
       loading.set(name, job);
       return job;
