@@ -1224,7 +1224,8 @@ function RhythmBuddyRankingBoard({ renderBreederIcon = null, selfName = '', onCl
   const friendSet = new Set(Array.isArray(friendIds) ? friendIds : []);
   const shown = (friendOnly ? state.entries.filter((e) => (e.breederId && (friendSet.has(e.breederId) || e.breederId === selfId)) || (!e.breederId && e.userName === selfName)) : state.entries).slice(0, RHYTHM_BUDDY_RANK_SHOW_LIMIT);
   const chip = (on) => `min-h-[36px] shrink-0 rounded-full border px-3 text-[11px] font-black ${on ? 'border-lime-300 bg-lime-500/25 text-lime-100' : 'border-white/10 bg-slate-900 text-slate-400'}`;
-  const medal = (i) => (i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : String(i + 1));
+  const rfb = homeRefreshOn(); // 新しい見た目(公開の印が入の時だけ)。順位は円盤石に数字を刻む
+  const medal = (i) => (rfb ? String(i + 1) : i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : String(i + 1));
   return (
     <div data-rhythm-buddy-ranking className="relative flex min-h-0 flex-1 flex-col gap-2 p-3">
       <div className="flex items-center gap-2">
@@ -1235,8 +1236,8 @@ function RhythmBuddyRankingBoard({ renderBreederIcon = null, selfName = '', onCl
         </div>
       </div>
       <div className="flex gap-1.5 overflow-x-auto">
-        <button type="button" data-rhythm-buddy-ranking-tab="level" onClick={() => setKind('level')} className={chip(kind === 'level')}>ビートLv</button>
-        <button type="button" data-rhythm-buddy-ranking-tab="score" onClick={() => setKind('score')} className={chip(kind === 'score')}>最高スコア</button>
+        <button type="button" data-rhythm-buddy-ranking-tab="level" data-rbt-on={rfb && kind === 'level' ? '1' : undefined} onClick={() => setKind('level')} className={chip(kind === 'level')}>ビートLv</button>
+        <button type="button" data-rhythm-buddy-ranking-tab="score" data-rbt-on={rfb && kind === 'score' ? '1' : undefined} onClick={() => setKind('score')} className={chip(kind === 'score')}>最高スコア</button>
       </div>
       {Array.isArray(friendIds) && friendIds.length > 0 && (
         <div className="flex gap-1.5">
@@ -1245,7 +1246,7 @@ function RhythmBuddyRankingBoard({ renderBreederIcon = null, selfName = '', onCl
       )}
       {kind === 'score' && (
         <div data-rhythm-buddy-ranking-diffs className="flex gap-1.5 overflow-x-auto">
-          {rhythmBuddyShownDiffIds().map((id) => <button key={id} type="button" onClick={() => setDiffId(id)} className={chip(diffId === id)}>{rhythmBuddyDiffShort[id]}</button>)}
+          {rhythmBuddyShownDiffIds().map((id) => <button key={id} type="button" data-rbt-diff={rfb ? id : undefined} data-rbt-on={rfb && diffId === id ? '1' : undefined} onClick={() => setDiffId(id)} className={chip(diffId === id)}>{rhythmBuddyDiffShort[id]}</button>)}
         </div>
       )}
       <div className="min-h-0 flex-1 space-y-1.5 overflow-y-auto">
@@ -1267,8 +1268,8 @@ function RhythmBuddyRankingBoard({ renderBreederIcon = null, selfName = '', onCl
             <article key={`${e.breederId || e.userName}-${e.individualId}`} data-rhythm-buddy-ranking-row={i + 1} data-mine={mine ? '1' : undefined}
               role="button" tabIndex={0} aria-label={`${e.monName}の詳しい画面を開く`} onClick={() => setDetail(e)}
               onKeyDown={(ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); setDetail(e); } }}
-              className={`grid cursor-pointer grid-cols-[28px_32px_44px_minmax(0,1fr)_auto] items-center gap-2 rounded-xl border p-2 active:scale-[.99] ${mine ? 'border-lime-300/70 bg-lime-500/10' : i === 0 ? 'border-amber-500/50 bg-amber-500/10' : 'border-white/5 bg-slate-900'}`}>
-              <b className="text-center text-sm font-black text-slate-200">{medal(i)}</b>
+              className={`grid cursor-pointer grid-cols-[28px_32px_44px_minmax(0,1fr)_auto] items-center gap-2 rounded-xl border p-2 active:scale-[.99] ${mine ? 'border-lime-300/70 bg-lime-500/10' : i === 0 ? 'border-amber-500/50 bg-amber-500/10' : 'border-white/5 bg-slate-900'}${rfb ? ' rbt-row rbt-buddy' : ''}`} data-rbt-mine={rfb && mine ? '1' : undefined}>
+              <b className={`text-center text-sm font-black text-slate-200${rfb ? ' rbt-no' : ''}`}>{medal(i)}</b>
               {renderBreederIcon ? renderBreederIcon({ userName: e.userName, icon: e.icon, profileFrame: e.profileFrame, breederId: e.breederId }) : <span aria-hidden="true" className="text-lg">👤</span>}
               <span className="relative block h-11 w-11 overflow-hidden rounded-lg bg-slate-800">
                 <DyedMonsterImage baseId={e.monsterId} src={masuDisplayImageUrl(base)} alt="" masuColors={e.colors} draggable={false} className="h-full w-full object-contain" />
