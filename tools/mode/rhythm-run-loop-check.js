@@ -48,16 +48,6 @@ const seed = () => {
     if (b) b.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
     return !!b;
   }, find);
-  const clickExact = (label) => page.evaluate((wanted) => {
-    const b = [...document.querySelectorAll('button')].find((x) => (x.innerText || '').trim() === wanted);
-    if (b) b.click();
-    return !!b;
-  }, label);
-  const clickMatching = (pattern) => page.evaluate((p) => {
-    const b = [...document.querySelectorAll('button')].find((x) => new RegExp(p).test((x.innerText || '').replace(/\s+/g, ' ').trim()));
-    if (b) b.click();
-    return !!b;
-  }, pattern);
   const dismissOverlays = async () => {
     for (let i = 0; i < 12; i++) {
       const closed = await page.evaluate(() => {
@@ -75,47 +65,57 @@ const seed = () => {
     const el = document.querySelector('[data-quick-run-progress]');
     return el ? (el.innerText || '').replace(/\s+/g, ' ').trim() : '';
   });
-  const autoLabel = () => page.evaluate(() => document.querySelector('button[aria-label^="AUTO"]')?.getAttribute('aria-label'));
+  // 決まった秒数を待って押すと、遅い台では押す物がまだ無くて空振りする。出るまで待って押す(rhythm-run-progress-check と同じ形)
+  const pressWhenReady = async (what, find, arg = null) => {
+    const ok = await page.waitForFunction(({ src, arg: a }) => {
+      const el = new Function('arg', `return (${src})(arg)`)(a);
+      if (!el || el.disabled) return false;
+      el.click();
+      return true;
+    }, { src: find.toString(), arg }, { timeout: 30000, polling: 200 }).then(() => true, () => false);
+    if (!ok) console.log(`（30秒待っても出なかった: ${what}）`);
+    return ok;
+  };
+  const appears = (selector, timeout = 30000) => page.waitForFunction((q) => !!document.querySelector(q), selector, { timeout }).then(() => true, () => false);
+  const button = (pattern) => [(p) => [...document.querySelectorAll('button')].find((x) => new RegExp(p).test((x.innerText || '').replace(/\s+/g, ' ').trim())), pattern];
+  // バトルへ移る途中と WAVE の切り替わりの間は AUTO のボタンが無い。その間に読むと「切れた」と見えるので、出ている時に読む。
+  // 本当に切れていれば「AUTO ∞」でない表示が読めるか、30秒たっても出てこないので、どちらも落ちる
+  const autoLabel = () => page.waitForFunction(() => document.querySelector('button[aria-label^="AUTO"]')?.getAttribute('aria-label') || false, null, { timeout: 30000 }).then((h) => h.jsonValue(), () => undefined);
+  // AUTO を1回押して、表示が切り替わるまで待つ(切り替わる前にもう1回押すと、∞ を通り過ぎる)
+  const pressAuto = async () => {
+    const was = await autoLabel();
+    await pressWhenReady('AUTO のボタン', () => document.querySelector('button[aria-label^="AUTO"]'));
+    await page.waitForFunction((w) => { const now = document.querySelector('button[aria-label^="AUTO"]')?.getAttribute('aria-label'); return !!now && now !== w; }, was, { timeout: 15000 }).catch(() => {});
+  };
 
   try {
     await page.goto(PAGE_URL, { waitUntil: 'load', timeout: 60000 });
     await page.waitForFunction(() => document.getElementById('root')?.children.length > 0, { timeout: 60000 });
     await page.waitForFunction(() => document.body.innerText.includes('TAP TO START'), { timeout: 40000 }).catch(() => {});
     await pointerDown({ text: 'TAP TO START' });
-    await page.waitForTimeout(2200);
+    await appears('button[aria-label="トップ画面へ進む"]');
     await pointerDown({ aria: 'トップ画面へ進む' });
+    await appears('button[aria-label="モンヒロバトル"]');
     await page.waitForTimeout(2200);
     await dismissOverlays();
 
-    await page.evaluate(() => document.querySelector('button[aria-label="モンヒロバトル"]')?.click());
-    await page.waitForTimeout(600);
-    await page.evaluate(() => document.querySelector('[data-battle-system="systemQuick"]')?.click());
-    await page.waitForTimeout(1200);
+    await pressWhenReady('HOME のモンヒロバトル', () => document.querySelector('button[aria-label="モンヒロバトル"]'));
     // ★クイックは1つ上の入口で選んだ時点で難易度選択へ進んでいる(2026-09-20)。
     //   モード選択のカルーセルには並ばないので、ここでカードを探す必要はない
-    await page.waitForTimeout(1300);
-    await clickMatching('この難易度で挑戦');
-    await page.waitForTimeout(1500);
-    await page.evaluate(() => { [...document.querySelectorAll('article,button')].find((x) => /スエゾー/.test(x.textContent))?.click(); });
-    await page.waitForTimeout(900);
-    await clickMatching('勇者モンに選ぶ');
-    await page.waitForTimeout(900);
-    await page.evaluate(() => { [...document.querySelectorAll('button')].find((x) => /近距離|中距離|零距離|遠距離/.test(x.textContent))?.click(); });
+    await pressWhenReady('入口のクイック', () => document.querySelector('[data-battle-system="systemQuick"]'));
+    await pressWhenReady('この難易度で挑戦', ...button('この難易度で挑戦'));
+    await pressWhenReady('スエゾーの札', () => [...document.querySelectorAll('article,button')].find((x) => /スエゾー/.test(x.textContent)));
+    await pressWhenReady('勇者モンに選ぶ', ...button('勇者モンに選ぶ'));
+    await pressWhenReady('間合いのボタン', () => [...document.querySelectorAll('button')].find((x) => /近距離|中距離|零距離|遠距離/.test(x.textContent)));
     await page.waitForTimeout(1300);
     await dismissOverlays();
-    await page.evaluate(() => { [...document.querySelectorAll('button')].find((x) => /新規習得/.test(x.textContent))?.click(); });
-    await page.waitForTimeout(900);
-    await clickExact('習得する');
-    await page.waitForTimeout(3500);
-    await page.waitForFunction(() => !!document.querySelector('button[aria-label^="AUTO"]'), { timeout: 25000 }).catch(() => {});
-    for (let i = 0; i < 3 && (await autoLabel()) !== 'AUTO ∞'; i++) {
-      await page.evaluate(() => document.querySelector('button[aria-label^="AUTO"]')?.click());
-      await page.waitForTimeout(900);
-    }
+    await pressWhenReady('新規習得', () => [...document.querySelectorAll('button')].find((x) => /新規習得/.test(x.textContent)));
+    await pressWhenReady('習得する', ...button('^習得する$'));
+    for (let i = 0; i < 3 && (await autoLabel()) !== 'AUTO ∞'; i++) await pressAuto();
     check('クイックで∞周回を始められる', (await autoLabel()) === 'AUTO ∞', await autoLabel());
 
     // モンヒロビートへ移り、そのまま1周ぶん待つ
-    await page.evaluate(() => document.querySelector('[data-quick-to-rhythm]')?.click());
+    await pressWhenReady('モンビーへ移るボタン', () => document.querySelector('[data-quick-to-rhythm]'));
     // モンヒロビートは入るとまずモードえらび(2026-10-03)。出ていたらソロライブを押して曲えらびへ
     await page.waitForSelector('[data-rhythm-mode-solo],[data-rhythm-demo-start],[data-rhythm-demo-home]',{timeout:30000}).catch(()=>{});await page.evaluate(()=>document.querySelector('[data-rhythm-mode-solo]')?.click());
     await page.waitForFunction(() => !!document.querySelector('[data-rhythm-demo-home]'), { timeout: 15000 }).catch(() => {});
@@ -144,10 +144,10 @@ const seed = () => {
     // ★2026-09-13から、曲えらびの「戻る」はHOMEへ抜ける(周回も終える)ようになったので、
     //   バトルへ戻る導線は周回の帯の詳細にある [data-quick-run-progress-back] を使う
     //   (ユーザー指摘「止めないでもホームに戻れて自動的に周回も終わるようにしたい」)。
-    await page.evaluate(() => document.querySelector('[data-quick-run-progress-header] button, [data-quick-run-progress] button')?.click());
-    await page.waitForTimeout(400);
-    await page.evaluate(() => document.querySelector('[data-quick-run-progress-back]')?.click());
-    await page.waitForTimeout(2500);
+    await pressWhenReady('周回の帯', () => document.querySelector('[data-quick-run-progress-header] button, [data-quick-run-progress] button'));
+    await pressWhenReady('詳細の「バトルへ」', () => document.querySelector('[data-quick-run-progress-back]'));
+    // 曲えらびを出てから AUTO を読む
+    await page.waitForFunction(() => !document.querySelector('[data-rhythm-demo-home]'), null, { timeout: 30000 }).catch(() => {});
     check('バトルへ戻っても∞周回が切れていない', (await autoLabel()) === 'AUTO ∞', await autoLabel());
 
     check('操作中に致命的なJSエラーが出ない', fatal.length === 0, fatal.slice(0, 2).join(' / '));
