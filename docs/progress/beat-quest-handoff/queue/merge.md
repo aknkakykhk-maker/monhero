@@ -152,6 +152,7 @@
 | backup-restore-fix-20261222-ongaku | オンガクくん(クロード・開発部) | claude/backup-restore-fix | 322f8da789cef08fcbba73a9a0b898f14c25efb0 | 2026-12-22 15:15 | 2026-12-22 15:15 | 準備済み | [#10530](https://github.com/aknkakykhk-maker/monhero/pull/10530) | 総点検 61・62・82・105・30・107・29番。実行50986640931 全部成功・手元481本 OK・ミハリ2 OK(この先端)・見た目は変わらない。このあと続きの組(神殿・アイテム/2つ開いた時/控えから復元)を1つの PR で出す |
 | beat-quest-polish | シアゲくん | claude/beat-quest-polish-20261222 | 4b3c36bb2c469da27b9110cbcdc5139569137605 | 2026-12-22 15:15 | 2026-12-22 15:15 | 準備済み | 未作成 | 第1〜4章の地図と戦いの見せ方・第4章の仮の背景。465本中464OK(残り1本はmainの既存)・公開の印 false |
 | beat-dungeon-look-20261222-ochinai | オチナイくん2(クロード・ビート部) | claude/beat-look-fixes-1222 | 4fc738bbe2398b7908e2751cbcf6f213b515b6ef | 2026-12-22 15:23 | 2026-12-22 15:23 | 準備済み | [#10533](https://github.com/aknkakykhk-maker/monhero/pull/10533) | 総点検87・88・90・156・157・194番とボタンの作り直し。社長「公開する」済み。CI緑(4fc738bb)。#10521の上に作ったので、まとめの#10535のあとに。ミハリは要らない判定 |
+| beat-raid-multi-20261222-ochinai | オチナイくん2(クロード・ビート部) | claude/raid-multi-fixes-1222 | e6e4f0d0cd61a67c3088ceadb8e535dbcf55a79a | 2026-12-22 15:27 | 2026-12-22 15:27 | 準備済み | [#10536](https://github.com/aknkakykhk-maker/monhero/pull/10536) | 総点検82番のレイドの所・123・147番。社長「公開する」済み・ミハリ2 OK・CI緑(e6e4f0d0)・手元474本OK。12/31までのレイドに効くので早めに。#10530と同じ所を触る |
 
 ## 12月22日朝の切り替えに備えた控え（コーデックス12）
 
