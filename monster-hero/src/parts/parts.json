@@ -348,6 +348,10 @@
       "role": "全画面の一新 A組の見た目(窓・設定・ヘルプ・お知らせ・マーケットの残り)。42-refresh-stone の終わりで、ほかの決まりとまとめて head へ入れる"
     },
     {
+      "file": "42-refresh-g.jsx",
+      "role": "全画面の一新 G組(MFバトルカード)の見た目と、トップの卓・入口のボタン・デッキの棚。42-refresh-stone の終わりで、ほかの決まりとまとめて head へ入れる。印が入のときだけ使う"
+    },
+    {
       "file": "42-refresh-b-items.jsx",
       "role": "全画面の一新 B組の品物の絵。報酬の種類と品物の id を、共通の品物の絵 ItemSeal へつなぐ(RfItemArt・RfReward)"
     },
