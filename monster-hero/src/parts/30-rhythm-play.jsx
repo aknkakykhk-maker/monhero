@@ -455,66 +455,15 @@ const rhythmBakeMonsterFace=async(monster,dpr)=>{
 const RHYTHM_AUDIO_SLOW_MS=8000;
 // ポーズから戻るときの数え方。開始のときの READY は要らない(もう構えている)ので 3→2→1 だけ
 const RHYTHM_RESUME_COUNTDOWN_STEPS=Object.freeze(['3','2','1']);
-// 再開・やり直し・戻るの処理は変えず、通常ソロで止まった窓だけに載せる。
-const RHYTHM_SOLO_PAUSE_CSS=`[data-rhythm-pause-menu][data-rhythm-pause-solo-skin]{
- --mb-action-key:#87f5ff;
- --mb-action-key-depth:#34a8c8;
- --mb-action-panel:#171a2c;
- --mb-action-edge:#686989;
- --mb-action-text:#eef2ff;
- --mb-action-cut:polygon(9px 0,100% 0,100% calc(100% - 9px),calc(100% - 9px) 100%,0 100%,0 9px);
-}
-/* 一時停止: PAUSE は情報面、再開は押し鍵、やり直しは板、離脱はラベル。 */
-[data-rhythm-pause-menu][data-rhythm-pause-solo-skin]{background:#100d20f0}
-[data-rhythm-pause-menu][data-rhythm-pause-solo-skin]>h3{color:#f1edff;letter-spacing:.09em;text-shadow:none}
-[data-rhythm-pause-menu][data-rhythm-pause-solo-skin]>[data-rhythm-pause-info]{
- border-radius:2px;background:#19182d;border-color:#62607d;color:var(--mb-action-text);
- box-shadow:inset 3px 0 #9b92b5;
-}
-[data-rhythm-pause-menu][data-rhythm-pause-solo-skin]>[data-rhythm-pause-info] i{
- border-radius:0;background:var(--mb-action-key);
-}
-[data-rhythm-pause-menu][data-rhythm-pause-solo-skin]>p{color:#bcc3db;letter-spacing:0}
-[data-rhythm-pause-menu][data-rhythm-pause-solo-skin]>button{
- position:relative;isolation:isolate;border-radius:0;background:none;box-shadow:none;color:var(--mb-action-text);
- text-shadow:none;
-}
-[data-rhythm-pause-menu][data-rhythm-pause-solo-skin]>button::before{
- content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;
-}
-[data-rhythm-pause-menu][data-rhythm-pause-solo-skin]>[data-rhythm-pause-resume]{
- color:#101e33;font-weight:950;
-}
-[data-rhythm-pause-menu][data-rhythm-pause-solo-skin]>[data-rhythm-pause-resume]::before{
- clip-path:var(--mb-action-cut);background:var(--mb-action-key);box-shadow:inset 0 -4px var(--mb-action-key-depth);
-}
-[data-rhythm-pause-menu][data-rhythm-pause-solo-skin]>[data-rhythm-pause-resume]::after{
- content:"";position:absolute;left:calc(50% - 38px);top:50%;width:9px;height:11px;
- background:#10213a;clip-path:polygon(0 0,100% 50%,0 100%);transform:translateY(-50%);pointer-events:none;
-}
-[data-rhythm-pause-menu][data-rhythm-pause-solo-skin]>[data-rhythm-pause-resume]:active::before{
- inset:2px 0 0;background:#65d6ee;box-shadow:inset 0 -1px #2881a4;
-}
-[data-rhythm-pause-menu][data-rhythm-pause-solo-skin]>[data-rhythm-pause-restart]::before{
- background:var(--mb-action-panel);border:1px solid var(--mb-action-edge);box-shadow:inset 0 -3px #0d0e1a;
-}
-[data-rhythm-pause-menu][data-rhythm-pause-solo-skin]>[data-rhythm-pause-restart]:active::before{
- background:#272840;box-shadow:inset 0 -1px #0d0e1a;
-}
-[data-rhythm-pause-menu][data-rhythm-pause-solo-skin]>[data-rhythm-pause-exit]{
- color:#ebcbd8;font-size:14px;
-}
-[data-rhythm-pause-menu][data-rhythm-pause-solo-skin]>[data-rhythm-pause-exit]::before{
- border-bottom:1px solid #564559;
-}
-[data-rhythm-pause-menu][data-rhythm-pause-solo-skin]>[data-rhythm-pause-exit]:active::before{
- background:#302438;
-}
-[data-rhythm-pause-menu][data-rhythm-pause-solo-skin]>button:focus-visible{outline:2px solid #fff;outline-offset:-3px}
-@media(forced-colors:active){
- [data-rhythm-pause-menu][data-rhythm-pause-solo-skin]>button{outline:1px solid ButtonText;outline-offset:-2px}
- [data-rhythm-pause-menu][data-rhythm-pause-solo-skin]>button:focus-visible{outline-width:2px}
-}`;
+// 一時停止の窓。ボタンは「金具の板」(41-game-buttons.jsx の .mhgx)。止めているあいだは、演奏中の表示(曲名・点・時間・ライフ)を隠す。
+// 同じ中身が窓にあり、横画面では字が重なっていた(2026-12-22)。横は左に曲、右にボタンの2列(回した横にも効くよう data-pause-wide で決める)
+const RHYTHM_PAUSE_CSS=`[data-rhythm-hud],[data-rhythm-song-clock]{visibility:hidden!important}
+[data-rhythm-pause-menu]>h3{color:#fff6d8;letter-spacing:.12em;text-shadow:0 3px 0 #130c33}
+[data-rhythm-pause-menu]>[data-rhythm-pause-info]{border:2px solid #6d62b5;border-radius:12px;background:#17112f}
+[data-rhythm-pause-menu][data-pause-wide]{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);column-gap:20px;row-gap:8px;align-content:center;justify-items:center;padding:12px 24px}
+[data-rhythm-pause-menu][data-pause-wide]>*{grid-column:1}
+[data-rhythm-pause-menu][data-pause-wide]>[data-rhythm-pause-actions]{grid-column:2;grid-row:1 / span 6;align-self:center}
+`;
 
 /* 曲が始まる前の幕(ジャケット・曲名・作曲者・難易度とレベル)。2026-10-10・社長の依頼。
    音源の読み込み・画面がそろうのを待つあいだと重ねて出し、READY→3→2→1 の前に閉じる。
@@ -2371,6 +2320,7 @@ const RhythmTapTest=({song,difficulty,settings:settingsIn,bestRecord,monsterEntr
   const [view,setView]=useState(initialView);
   // 演奏中は左上の曲名とジャケットを薄くする(設定 hudSongFade)。始まって4秒で薄く、ポーズ中(status が playing でない間)は元に戻す
   const [hudSongDim,setHudSongDim]=useState(false);
+  const [dungeonExitAsk,setDungeonExitAsk]=useState(false);
   // 鑑賞(r1119-151)は曲とジャケットを見せる画面なので薄くしない
   useEffect(()=>{if(view.status!=='playing'||settings.hudSongFade===false||listenLook){setHudSongDim(false);return undefined;}
     const timer=setTimeout(()=>setHudSongDim(true),4000);return()=>clearTimeout(timer);},[view.status,settings.hudSongFade,listenLook]);
@@ -4005,6 +3955,7 @@ scheduleTick();};
     const resumed=await run.audio.resume();if(!resumed)return;run.paused=false;setView(v=>({...v,status:'playing'}));scheduleTick();
   };
   const restart=()=>{const startBest=runRef.current?.startBest;if(startBest)beginRun(startBest);};
+  // ダンジョンの演奏をやめると、その回の潜りが終わる。1回確かめてから帰還する(2026-12-22 総点検194番)
   const abort=()=>{++generationRef.current;startLockRef.current=false;stopAudioWait();disposeRun();onExit();};
   // 音を取り直す。待っている回は番号を進めて捨てる(あとから届いても鳴らさない)
   const retryAudio=()=>{++generationRef.current;startLockRef.current=false;beginRun(bestRecord);};
@@ -4726,11 +4677,11 @@ current.missingHeld?.delete(inputKey);current.activeTouchInputs.delete(inputKey)
       ?{left:'19%',right:'39%',top:'calc(2% + 18px)',padding:'4px 10px'}
       // 縦持ち: 判定ラインの下の空き(bottom 12%より下)。上に置くとコンボ数と重なった
       //   (2026-09-13、実画面で確認)。ここなら目線も判定ラインの近くで済む
-      :{left:'12px',right:'12px',bottom:'1.5%',padding:'8px 12px'}}><b data-rhythm-calibration-title className="block font-black text-amber-200" style={{fontSize:isLandscape?'12px':'14px',lineHeight:1.2}}>かまえて（初めの{RHYTHM_CALIBRATION_WARMUP_COUNT}回は数えません）</b><span data-rhythm-calibration-text className="mt-1 block font-bold text-slate-200" style={{fontSize:isLandscape?'9px':'11px',lineHeight:isLandscape?1.3:1.6}}>判定ラインにノーツが重なった瞬間に叩いてください。判定とFAST・SLOWはいつもどおり出ます</span></div>}{tutorialProp&&<div ref={tutorialBannerRef} data-rhythm-tutorial-banner className="pointer-events-none absolute inset-x-3 top-[14%] z-20 rounded-2xl border border-cyan-300/50 bg-slate-950/92 px-3 py-2.5 text-center shadow-[0_0_18px_rgba(34,211,238,.18)]"><b data-rhythm-tutorial-title className="block text-[14px] font-black text-cyan-100">{(song.tutorialSteps||RHYTHM_TUTORIAL_STEPS)[0].title}</b><span data-rhythm-tutorial-text className="mt-1 block text-[11px] font-bold leading-relaxed text-slate-200">{helpWrap((song.tutorialSteps||RHYTHM_TUTORIAL_STEPS)[0].text)}</span></div>}{view.status==='paused'&&!resumeCountdown&&<div data-rhythm-pause-menu data-rhythm-pause-solo-skin={regularSolo&&!multi&&!raidPlay&&!dungeon&&!listenMode&&!calibrating&&!tutorial&&!debugPlay?true:undefined} data-rhythm-debug-play={debugPlay?'1':undefined} className="absolute inset-0 z-40 flex flex-col items-center justify-center gap-3 bg-slate-950/95 p-5 [@media(max-height:360px)]:gap-1.5 [@media(max-height:360px)]:p-2">{regularSolo&&!multi&&!raidPlay&&!dungeon&&!listenMode&&!calibrating&&!tutorial&&!debugPlay&&<style data-rhythm-solo-pause-theme>{RHYTHM_SOLO_PAUSE_CSS}</style>}{/* 止めている間は、左上の曲名・スコア・時計を隠す(低い横画面で、この窓の字と重なって読めなかった。同じ中身は窓に出ている・2026-12-22) */}<style data-rhythm-pause-hud-hide>{"[data-rhythm-hud-left],[data-rhythm-hud-song],[data-rhythm-hud-songline],[data-rhythm-song-clock]{visibility:hidden}"}</style><h3 className="text-2xl font-black">PAUSE</h3>{/* いま何を・どこまで遊んでいるか。止めた位置・スコア・コンボをここで見られる */}
+      :{left:'12px',right:'12px',bottom:'1.5%',padding:'8px 12px'}}><b data-rhythm-calibration-title className="block font-black text-amber-200" style={{fontSize:isLandscape?'12px':'14px',lineHeight:1.2}}>かまえて（初めの{RHYTHM_CALIBRATION_WARMUP_COUNT}回は数えません）</b><span data-rhythm-calibration-text className="mt-1 block font-bold text-slate-200" style={{fontSize:isLandscape?'9px':'11px',lineHeight:isLandscape?1.3:1.6}}>判定ラインにノーツが重なった瞬間に叩いてください。判定とFAST・SLOWはいつもどおり出ます</span></div>}{tutorialProp&&<div ref={tutorialBannerRef} data-rhythm-tutorial-banner className="pointer-events-none absolute inset-x-3 top-[14%] z-20 rounded-2xl border border-cyan-300/50 bg-slate-950/92 px-3 py-2.5 text-center shadow-[0_0_18px_rgba(34,211,238,.18)]"><b data-rhythm-tutorial-title className="block text-[14px] font-black text-cyan-100">{(song.tutorialSteps||RHYTHM_TUTORIAL_STEPS)[0].title}</b><span data-rhythm-tutorial-text className="mt-1 block text-[11px] font-bold leading-relaxed text-slate-200">{helpWrap((song.tutorialSteps||RHYTHM_TUTORIAL_STEPS)[0].text)}</span></div>}{view.status==='paused'&&!resumeCountdown&&<div data-rhythm-pause-menu data-pause-wide={isLandscape?'1':undefined} data-rhythm-debug-play={debugPlay?'1':undefined} className="absolute inset-0 z-40 flex flex-col items-center justify-center gap-3 bg-slate-950/95 p-5 mhgx">{ensureGearPlateCss()}<style data-rhythm-pause-theme>{RHYTHM_PAUSE_CSS}</style><h3 className="text-2xl font-black">PAUSE</h3>{/* いま何を・どこまで遊んでいるか。止めた位置・スコア・コンボをここで見られる */}
 {(()=>{const endMs=Number.isFinite(Number(song.playDurationMs))?Number(song.playDurationMs):chart.durationMs;const ratio=endMs>0?Math.max(0,Math.min(1,pausedSongMs/endMs)):0;return <div data-rhythm-pause-info className="w-full max-w-sm rounded-2xl border border-white/10 bg-slate-900/80 px-3 py-2.5">
-  <b className="block truncate text-[12px] font-black text-slate-100">♪ {rhythmSongFullName(song)}</b>
+  <div className="flex items-center gap-2"><b className="block min-w-0 flex-1 truncate text-[13px] font-black text-slate-100" style={{whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>♪ {rhythmSongFullName(song)}</b>{!listenMode&&!calibrating&&!tutorial&&<span data-rhythm-pause-life className="shrink-0 text-[11px] font-black tabular-nums text-rose-300">ライフ <b className="text-white">{hudRef.current.get().life}</b></span>}</div>
   <div className="mt-1 flex items-center gap-1.5 text-[10px] font-black"><span className={`shrink-0 rounded ${difficulty.id==='HELL'?'bg-red-900/90 text-red-200 ring-1 ring-red-500/70':'bg-fuchsia-700/85'} px-1.5 py-0.5 leading-none`}>{difficulty.id}</span>{!calibrating&&!tutorial&&<span className="text-cyan-300">Lv.{chart.level}</span>}{/* 曲鑑賞(r1119-112)はスコアを出さない決めごとなので、一時停止の窓にも SCORE・COMBO を出さない */}{!listenMode&&<><span className="ml-auto tabular-nums text-slate-300">SCORE <b className="text-white">{hudRef.current.get().score.toLocaleString()}</b></span><span className="tabular-nums text-slate-300">COMBO <b className="text-white">{hudRef.current.get().combo}</b></span></>}</div>
   <div className="mt-2 flex items-center gap-2"><div className="relative h-1.5 flex-1 overflow-hidden rounded-full bg-white/10"><i className="absolute inset-y-0 left-0 block rounded-full bg-gradient-to-r from-cyan-300 to-fuchsia-400" style={{width:`${(ratio*100).toFixed(1)}%`}}/></div><small data-rhythm-pause-time className="shrink-0 text-[10px] font-black tabular-nums text-slate-300">{rhythmClockLabel(pausedSongMs)} / {rhythmClockLabel(endMs)}</small></div>
 </div>;})()}
-<p className="text-[10px] font-bold text-slate-400">「再開」を押すと 3・2・1 と数えてから続きが始まります</p><button data-rhythm-pause-resume className="min-h-[48px] w-full rounded-xl bg-cyan-700 font-black" onClick={resume}>再開</button>{!multi&&!raidPlay&&<button data-rhythm-pause-restart className="min-h-[48px] w-full rounded-xl bg-fuchsia-700 font-black" onClick={restart}>リスタート</button>}<button data-rhythm-pause-exit className="min-h-[48px] w-full rounded-xl bg-rose-800 font-black" onClick={abort}>{multi&&'中断してルームへ戻る'}{!multi&&rankTrial&&jaWrap('中断して譜面の比較に戻る')}{!multi&&!rankTrial&&<>{calibrating?'やめてオプションへ戻る':listenMode?'鑑賞をやめて曲選びへ戻る':tutorial?'練習をやめて曲選びへ戻る':debugPlay?'中断して音ゲーデバッグへ戻る':dungeon&&dungeon.quest?'中断してクエストへ戻る':'中断して曲選びへ戻る'}</>}</button>{/* ビートクエストの演奏中も向きを替えられる(社長 12/13「全画面に横向きボタン」・12/15 抜けていた)。替えてから「再開」で続きを遊ぶ */}{/* ダンジョン・無限回廊の演奏中も同じ(社長 12/17「全部の画面にいつでも」) */}{dungeon&&typeof RhythmOrientationButton==='function'&&<div data-rhythm-pause-orientation className="flex w-full items-center justify-center gap-2 text-[11px] font-bold text-slate-300"><span>画面の向き</span><RhythmOrientationButton/></div>}</div>}</div></main>;
+<p className="text-center text-[11px] font-bold text-slate-300" style={JA_WRAP_STYLE}>{jaWrap('「再開」を押すと 3・2・1 と数えてから続きが始まります')}</p><div data-rhythm-pause-actions className="flex w-full max-w-sm flex-col gap-2.5"><button data-rhythm-pause-resume onClick={resume}>再開</button>{!multi&&!raidPlay&&<button data-rhythm-pause-restart onClick={restart}>リスタート</button>}<button data-rhythm-pause-exit onClick={dungeon&&!dungeon.quest&&!multi?()=>setDungeonExitAsk(true):abort}>{multi&&'中断してルームへ戻る'}{!multi&&rankTrial&&jaWrap('中断して譜面の比較に戻る')}{!multi&&!rankTrial&&<>{calibrating?'やめてオプションへ戻る':listenMode?'鑑賞をやめて曲選びへ戻る':tutorial?'練習をやめて曲選びへ戻る':debugPlay?'中断して音ゲーデバッグへ戻る':dungeon&&dungeon.quest?'中断してクエストへ戻る':dungeon?'やめて帰還する':'中断して曲選びへ戻る'}</>}</button></div>{dungeonExitAsk&&/* 演奏中の表示(時間・点)が窓の上に重ならないよう、画面のいちばん外へ出す */ReactDOM.createPortal(<div className="mhgx"><ConfirmSheet title="帰還しますか？" message={'この階は数えずに、潜りが終わります。\n今日の回数は戻りません。\nごほうびと拾った物は残ります。'} confirmLabel="帰還する" onConfirm={()=>{setDungeonExitAsk(false);abort();}} onCancel={()=>setDungeonExitAsk(false)}/></div>,rotationAwarePortalTarget()||document.body)}{/* ビートクエストの演奏中も向きを替えられる(社長 12/13「全画面に横向きボタン」・12/15 抜けていた)。替えてから「再開」で続きを遊ぶ */}{/* ダンジョン・無限回廊の演奏中も同じ(社長 12/17「全部の画面にいつでも」) */}{dungeon&&typeof RhythmOrientationButton==='function'&&<div data-rhythm-pause-orientation className="flex w-full items-center justify-center gap-2 text-[11px] font-bold text-slate-300"><span>画面の向き</span><RhythmOrientationButton/></div>}</div>}</div></main>;
 };

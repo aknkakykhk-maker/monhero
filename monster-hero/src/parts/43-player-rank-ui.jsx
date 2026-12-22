@@ -477,6 +477,7 @@ function PlayerRankRow({ kind = 'beat', place = null, icon = null, name = '', ra
 // renderIcon(entry) は行のアイコン(全国ランキングと同じ rankingBreederIcon)。reloadKey が変わると読み直す
 function PlayerRankBoard({ kind = 'beat', fetchTop, fetchMine, renderIcon = null, selfBreederId = '', selfXp = 0, reloadKey = 0 }) {
   const [board, setBoard] = React.useState({ status: 'loading', top: [], mine: null });
+  const [retry, setRetry] = React.useState(0);
   React.useEffect(() => {
     let alive = true;
     setBoard((b) => ({ ...b, status: b.top.length ? 'ready' : 'loading' }));
@@ -489,12 +490,17 @@ function PlayerRankBoard({ kind = 'beat', fetchTop, fetchMine, renderIcon = null
       } catch (_) { if (alive) setBoard((b) => ({ ...b, status: b.top.length ? 'ready' : 'error' })); }
     })();
     return () => { alive = false; };
-  }, [reloadKey]);
+  }, [reloadKey, retry]);
   const label = playerRankKind(kind).label;
   const iconOf = (e) => (renderIcon ? renderIcon({ icon: e.icon, profileFrame: e.profileFrame, userName: e.name, breederId: e.breederId }) : null);
   if (board.status === 'loading') return <p data-player-rank-board="loading" className="px-3 py-6 text-center text-xs font-black text-slate-400">読み込んでいます…</p>;
   if (board.status === 'closed') return <p data-player-rank-board="closed" className="px-3 py-6 text-center text-xs font-black text-slate-400" style={JA_WRAP_STYLE}>{jaWrap(`${label}のランキングは準備中です。`)}</p>;
-  if (board.status === 'error') return <p data-player-rank-board="error" className="px-3 py-6 text-center text-xs font-black text-rose-300" style={JA_WRAP_STYLE}>{jaWrap('ランキングを読み込めませんでした。電波のよいところで「更新」を押してください。')}</p>;
+  if (board.status === 'error') return (
+    <div data-player-rank-board="error" className="px-3 py-6 text-center text-xs font-black text-rose-300" style={JA_WRAP_STYLE}>
+      <p>{jaWrap('ランキングを読み込めませんでした。電波のよいところで試してください。')}</p>
+      <div className="mhgx mt-3">{ensureGearPlateCss()}<PlateButton data-player-rank-retry onClick={() => setRetry((n) => n + 1)}>もう1度読み込む</PlateButton></div>
+    </div>
+  );
   const selfId = selfBreederId || (board.mine && board.mine.breederId) || '';
   const inTop = !!selfId && board.top.some((e) => e.breederId === selfId);
   return (
