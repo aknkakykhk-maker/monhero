@@ -11904,7 +11904,7 @@ function MonsterHeroGame() {
     if (masuRegisteredThisRun) return <div className="text-[10px] text-pink-300 font-black mt-1 flex items-center justify-center gap-1 shrink-0"><Heart size={11}/>マスモンとして登録しました！</div>;
     // 見落とされやすいので、ただのボタンではなく枠つきの案内にして光らせる
     return (
-      <div
+      <div data-masu-register-call
         className="w-full max-w-xs mt-2 shrink-0 rounded-2xl border-2 p-2.5"
         style={{ borderColor:'#ec4899', backgroundColor:'rgba(236,72,153,0.12)', animation:'masuCallout 1.6s ease-in-out infinite' }}
       >
@@ -19914,7 +19914,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
         changes.push({
           key: rowKey,
           monName: inherited ? `${holderMon?.name || '？'} ← ${ownerMon?.name || '？'}の技` : (holderMon?.masuName || holderMon?.name || ownerMon?.name || ''),
-          skillName: u.names[Math.min(to, u.names.length - 1)], iconUrl: ownerMon?.iconUrl, emoji: ownerMon?.emoji,
+          skillName: u.names[Math.min(to, u.names.length - 1)], hero: { imgUrl: (holderMon||ownerMon)?.imgUrl, baseId: (holderMon||ownerMon)?.id, colors: holderMon?.colors }, iconUrl: ownerMon?.iconUrl, emoji: ownerMon?.emoji,
           from: before, to, powerBefore: power(before), powerAfter: power(to), gutsBefore: cost(before), gutsAfter: cost(to),
         });
       });
@@ -28110,6 +28110,7 @@ const rankingSoulSpentPoints = Number.isFinite(Number(masu.soulSpentPointsSnapsh
       {gameState==='CHAMPION'&&(
         <ChampionScreen
           autoRepeat={autoRepeat} finalRewardSummary={finalRewardSummary}
+          team={[mainHero,...slots.filter(m=>m&&m!==mainHero&&m.id!==mainHero?.id)].filter(Boolean)}
           masuRegisterButtonNode={masuRegisterWithPartnerNode}
           openSpeciesChallengeSelection={openSpeciesChallengeSelection}
           resultActionPending={resultActionPending} resultProcessing={resultProcessing}

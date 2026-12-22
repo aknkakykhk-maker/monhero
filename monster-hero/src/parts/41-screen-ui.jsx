@@ -1051,9 +1051,10 @@ const TrainingResultFx = ({ effect }) => {
   const countMs = Math.max(250, Math.min(1100, Math.round(total * rewardFxCountRate(0.4))));
   const compact = entries.length >= 3;
   const gap = rewardFxGapMs(260);
+  const big = homeRefreshOn() && typeof RewardFxPeak === 'function'; // 新しい見た目: モンスターを大きく出し、数字が上がり切る時に山を付ける
   const gained = entries.reduce((sum, entry) => sum + entry.rows.filter(row => row.after > row.before).length, 0);
   return (
-    <div data-training-result-fx className="mh-phase mh-ph-bg absolute inset-0 flex flex-col items-center justify-center gap-2 p-3 overflow-hidden" style={{'--ph':'251,191,36'}}>
+    <div data-training-result-fx data-n={entries.length} className="mh-phase mh-ph-bg absolute inset-0 flex flex-col items-center justify-center gap-2 p-3 overflow-hidden" style={{'--ph':'251,191,36'}}>
       <div className="shrink-0 flex flex-col items-center gap-1">
         {effect.wave > 0 && <span className="mh-ph-plate">WAVE {effect.wave} CLEAR</span>}
         <div className="mh-ph-heading">
@@ -1063,22 +1064,25 @@ const TrainingResultFx = ({ effect }) => {
       </div>
       <div className={`w-full max-w-sm min-h-0 flex flex-col ${compact ? 'gap-1.5' : 'gap-2.5'}`}>
         {entries.map((entry, ei) => {
-          const base = 350 + ei * gap;
+          const base = 350 + ei * gap, peak = base + 800;
           return (
-            <div key={entry.key} className="mh-train-card mh-ph-panel relative overflow-hidden rounded-2xl px-2.5 py-2" style={{'--d': `${ei * gap}ms`}}>
+            <React.Fragment key={entry.key}>
+            {big && entries.length === 1 && <RewardFxPeak mon={entry} at={peak} up={gained > 0}/>}
+            <div className="mh-train-card mh-ph-panel relative overflow-hidden rounded-2xl px-2.5 py-2" style={{'--d': `${ei * gap}ms`}}>
               <span aria-hidden="true" className="mh-train-sweep" style={{'--d': `${base + 150}ms`}}/>
               <div className="relative flex items-center gap-2 mb-1.5">
                 <span className={`${compact ? 'h-8 w-8' : 'h-14 w-14'} shrink-0 overflow-hidden rounded-full border border-white/15 bg-black/40 flex items-center justify-center`}>
-                  {entry.imgUrl ? <DyedMonsterImage baseId={entry.baseId} src={entry.imgUrl} alt="" masuColors={entry.colors} className="h-full w-full object-contain"/> : <span className="text-xl">{entry.emoji}</span>}
+                  {big && entries.length > 1 && <RewardFxPeak mon={entry} at={peak} up={entry.rows.some((x) => x.after > x.before)} small/>}{entry.imgUrl ? <DyedMonsterImage baseId={entry.baseId} src={entry.imgUrl} alt="" masuColors={entry.colors} className="h-full w-full object-contain"/> : <span className="text-xl">{entry.emoji}</span>}
                 </span>
                 <b className={`min-w-0 truncate font-black text-white ${compact ? 'text-[12px]' : 'text-[16px]'}`}>{entry.name}</b>
               </div>
               <div className="relative grid grid-cols-4 gap-1.5">
                 {entry.rows.map((row, ri) => (
-                  <PhaseGrowthCell key={row.key} row={row} d={base + ri * 110} countMs={countMs} compact={compact}/>
+                  <PhaseGrowthCell key={row.key} row={row} d={base + ri * 110} countMs={big ? peak - base - ri * 110 : countMs} compact={compact}/>
                 ))}
               </div>
             </div>
+            </React.Fragment>
           );
         })}
       </div>
@@ -1155,18 +1159,20 @@ const SkillResultFx = ({ effect }) => {
   const total = Math.max(600, Number(effect?.ms) || 2200);
   const countMs = Math.max(250, Math.min(900, Math.round(total * rewardFxCountRate(0.35))));
   const compact = changes.length >= 3;
-  const gap = rewardFxGapMs(260);
+  const gap = rewardFxGapMs(260), big = homeRefreshOn() && typeof RewardFxPeak === 'function';
   return (
-    <div data-skill-result-fx className="mh-phase mh-ph-bg absolute inset-0 flex flex-col items-center justify-center gap-3 p-3 overflow-hidden" style={{'--ph':'245,158,11'}}>
+    <div data-skill-result-fx data-n={changes.length} className="mh-phase mh-ph-bg absolute inset-0 flex flex-col items-center justify-center gap-3 p-3 overflow-hidden" style={{'--ph':'245,158,11'}}>
       <div className="shrink-0 flex flex-col items-center gap-1">
         <span className="mh-ph-plate">UNIQUE SKILL</span>
         <div className="mh-ph-heading"><h2 className="mh-ph-title mh-train-title text-3xl font-black italic uppercase tracking-tighter leading-none">SKILL UP!</h2></div>
       </div>
       <div className={`w-full max-w-sm min-h-0 flex flex-col ${compact ? 'gap-1.5' : 'gap-2.5'}`}>
         {changes.map((c, ci) => {
-          const base = 300 + ci * gap;
+          const base = 300 + ci * gap, peak = base + 700;
           return (
-            <div key={c.key} className="mh-train-card mh-ph-panel relative overflow-hidden rounded-2xl px-3 py-2" style={{'--d': `${ci * gap}ms`}}>
+            <React.Fragment key={c.key}>
+            {big && changes.length === 1 && <RewardFxPeak mon={c.hero || {}} at={peak} up/>}
+            <div className="mh-train-card mh-ph-panel relative overflow-hidden rounded-2xl px-3 py-2" style={{'--d': `${ci * gap}ms`}}>
               <span aria-hidden="true" className="mh-train-sweep" style={{'--d': `${base + 150}ms`}}/>
               <div className="relative flex items-center gap-2.5">
                 <span className={`${compact ? 'h-9 w-9' : 'h-12 w-12'} shrink-0 overflow-hidden rounded-full border border-white/15 bg-black/40 flex items-center justify-center`}>
@@ -1178,7 +1184,7 @@ const SkillResultFx = ({ effect }) => {
                 </div>
                 <div className="shrink-0 text-right font-mono">
                   <div className="text-[9px] font-black text-slate-500 leading-tight">Lv.{c.from} →</div>
-                  <div className="mh-train-num text-[20px] font-black text-amber-300 leading-tight" style={{'--d': `${base + 500}ms`, '--glow': '251,191,36'}}>Lv.{c.to}</div>
+                  <div className="mh-train-num text-[20px] font-black text-amber-300 leading-tight" style={{'--d': `${big ? peak : base + 500}ms`, '--glow': '251,191,36'}}>Lv.{c.to}</div>
                 </div>
               </div>
               <div className="relative mt-1.5 flex items-center gap-[6px] pl-0.5" aria-hidden="true" style={{'--mh-rc': '245,158,11', '--mh-rc2': '255,240,160'}}>
@@ -1190,7 +1196,7 @@ const SkillResultFx = ({ effect }) => {
                 <div className="mh-ph-cell rounded-lg px-1.5 py-1 text-center">
                   <span className="block text-[8px] font-black text-slate-400 leading-none">技威力</span>
                   <span className="block text-[9px] font-black text-slate-500 leading-tight mt-0.5">{c.powerBefore} →</span>
-                  <span className="mh-train-num block text-[17px] font-black text-red-300 leading-tight" style={{'--d': `${base + 300 + countMs}ms`, '--glow': '248,113,113'}}><TrainingCountUp from={c.powerBefore} to={c.powerAfter} delay={base + 300} duration={countMs}/></span>
+                  <span className="mh-train-num block text-[17px] font-black text-red-300 leading-tight" style={{'--d': `${big ? peak : base + 300 + countMs}ms`, '--glow': '248,113,113'}}><TrainingCountUp from={c.powerBefore} to={c.powerAfter} delay={base + (big ? 150 : 300)} duration={big ? 550 : countMs}/></span>
                 </div>
                 <div className="mh-ph-cell rounded-lg px-1.5 py-1 text-center">
                   <span className="block text-[8px] font-black text-slate-400 leading-none">消費ガッツ</span>
@@ -1199,6 +1205,7 @@ const SkillResultFx = ({ effect }) => {
                 </div>
               </div>
             </div>
+            </React.Fragment>
           );
         })}
       </div>
