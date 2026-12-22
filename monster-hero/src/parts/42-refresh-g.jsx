@@ -123,7 +123,7 @@ ${rfLand(`R .rg-table{height:auto;flex:0 0 48%;align-self:stretch;border-bottom:
 .rg-stand>.rg-using{position:absolute;z-index:1;left:50%;top:-9px;transform:translateX(-50%)}
 @media(max-width:359px){.rg-deck{padding:6px 4px 4px;margin-bottom:6px}.rg-slots{padding:4px 4px 6px;margin-top:3px}.rg-deck-note{margin-top:5px}.rg-deck-acts{gap:4px}}
 ${rfLand(`R [data-card-deck-list]>.rg-deck{align-self:start;padding:6px 4px 4px}R .rg-slots{padding:4px 4px 6px;margin-top:3px}R .rg-rack{--w:58px}R .rg-deck-acts{gap:4px;margin-top:3px}R .rg-deck-note{margin-top:5px}`)}
-${rgTiny(`R .rg-cards{--w:min(29cqh,24cqw)}R .rg-foe{left:0;height:44cqh}R .rg-table .rg-say{left:36cqh;right:6px;padding:3px 6px;font-size:10px;line-height:1.3}R .rg-tile{padding-left:9px;font-size:13px}R .rg-tile>img:not(:last-child){display:none}R .rg-tile>img:last-child{width:34px}R .rg-medal{font-size:10px}R .rg-rack{--w:44px}R .rg-deck-name>b{font-size:15px}R [data-card-deck-list]{grid-template-columns:236px minmax(0,1fr)!important;column-gap:8px!important}R .rg-deck-acts{grid-template-columns:repeat(3,44px) 44px;justify-content:space-between;gap:0}R .rg-deck-acts>.mhg-plate:first-child:nth-last-child(3){grid-column:span 2}R .rg-deck-name,R .rg-deck-acts{padding:0 2px}R .rg-deck-acts>.mhg-plate.mhg-plate{font-size:12px!important}R .rg-ledge>small{font-size:10px}R [data-card-deck-edit] [data-card-deck-bar="closed"]>span:first-child{display:none}`)}
+${rgTiny(`R .rg-cards{--w:min(29cqh,24cqw)}R .rg-foe{left:0;height:44cqh}R .rg-table .rg-say{left:36cqh;right:6px;padding:3px 6px;font-size:10px;line-height:1.3}R .rg-tile{padding-left:9px;font-size:13px}R .rg-tile>img:not(:last-child){display:none}R .rg-tile>img:last-child{width:34px}R .rg-medal{font-size:10px}R .rg-rack{--w:44px}R .rg-deck-name>b{font-size:15px}R [data-card-deck-list]{grid-template-columns:236px minmax(0,1fr)!important;column-gap:8px!important}R .rg-deck-acts{grid-template-columns:repeat(3,44px) 44px;justify-content:space-between;gap:0}R .rg-deck-acts>.mhg-plate:first-child:nth-last-child(3){grid-column:span 2}R .rg-deck-acts>.mhg-plate.mhg-plate{margin-left:0;margin-right:0;min-width:44px}R .rg-deck-name,R .rg-deck-acts{padding:0 2px}R .rg-deck-acts>.mhg-plate.mhg-plate{font-size:12px!important}R .rg-ledge>small{font-size:10px}R [data-card-deck-edit] [data-card-deck-bar="closed"]>span:first-child{display:none}`)}
 
 /* ==== 対戦を選ぶ ==== */
 .rg-mode{display:flex;flex-direction:column;gap:14px;padding:4px 2px 14px}
@@ -133,26 +133,27 @@ ${rgTiny(`R .rg-cards{--w:min(29cqh,24cqw)}R .rg-foe{left:0;height:44cqh}R .rg-t
 .rg-door b{display:block;font-size:20px;font-weight:900;line-height:1.25;${RF_CARVE}}
 .rg-door small{display:block;font-size:11px;font-weight:700;line-height:1.4;color:#dbe5f0;text-shadow:0 1px 2px #000}
 .rg-door.free{flex-direction:column;height:clamp(190px,34dvh,290px)}
-.rg-door.free>.view{position:absolute;z-index:-1;inset:0;border-radius:13px;background:#254338 url('images/home-refresh/scenes/card.webp') 50% 20%/cover no-repeat}
+.rg-door.free>.view{position:absolute;z-index:-1;inset:0;overflow:hidden;border-radius:13px;background:#254338}
+.rg-door.free>.view>*{width:100%;height:100%;object-fit:cover;object-position:50% 20%}
 .rg-door.free>.view::after{content:"";position:absolute;inset:0;background:linear-gradient(#0000 45%,#0a1420d9 78%)}
 .rg-door.free>.faces{display:flex;flex:1;flex-wrap:wrap;align-content:center;align-items:center;justify-content:center;gap:8px 10px;padding:12px 10px 0}
-.rg-door.free>.faces>img{width:62px;height:62px;border-radius:50%;background:#0b1420;object-fit:cover;object-position:top;box-shadow:0 0 0 2.5px #e0ad45,0 0 0 4px #0a0d0c,0 5px 6px #000a}
+.rg-door.free>.faces>:is(img,canvas){width:62px;height:62px;border-radius:50%;background:#0b1420;object-fit:cover;object-position:top;box-shadow:0 0 0 2.5px #e0ad45,0 0 0 4px #0a0d0c,0 5px 6px #000a}
 .rg-door.free>.name{padding:8px 14px 10px}.rg-door.free b{font-size:26px}
 .rg-door.side{min-height:84px;align-items:center;gap:12px;padding:8px 12px}
 .rg-door.side>.name{min-width:0;flex:1}
 .rg-door.side>.art{display:flex;flex:none;align-items:center}
-.rg-door.side>.art>img{width:48px;height:auto;border-radius:4px;box-shadow:0 0 0 1px #0a0d0c,0 3px 5px #000a}
-.rg-door.side>.art>img+img{margin-left:-14px}
-.rg-door.side>.art.vs>img:first-child{transform:rotate(-8deg)}.rg-door.side>.art.vs>img:last-child{margin-left:-6px;transform:rotate(8deg)}
+.rg-door.side>.art>:is(img,canvas){width:48px;height:auto;border-radius:4px;box-shadow:0 0 0 1px #0a0d0c,0 3px 5px #000a}
+.rg-door.side>.art>:is(img,canvas)+*{margin-left:-14px}
+.rg-door.side>.art.vs>:first-child{transform:rotate(-8deg)}.rg-door.side>.art.vs>:last-child{margin-left:-6px;transform:rotate(8deg)}
 .rg-door.side>.art>i{display:flex;width:62px;height:62px;align-items:center;justify-content:center;border-radius:50%;background:url("images/disc-icons/stone-base.png") 50% 50%/116% no-repeat;box-shadow:inset 0 0 0 31px #0b142066,0 0 0 2px #e0ad45,0 0 0 3.5px #0a0d0c}
 .rg-door.side:nth-child(3n+2){background-position:0 0,130px 90px,0 0,0 0}.rg-door.side:nth-child(3n){background-position:0 0,220px 170px,0 0,0 0}
-@media(max-width:359px){.rg-door b{font-size:17px}.rg-door.free>.faces>img{width:50px;height:50px}.rg-door.side{min-height:72px}.rg-mode{gap:11px}}
-${rfLand(`R .rg-mode{display:grid;grid-template-columns:1.1fr 1fr;grid-auto-rows:minmax(72px,1fr);gap:12px;min-height:100%}R .rg-door.free{grid-row:1/span var(--n,3);height:auto;min-height:200px}R .rg-door.side{min-height:72px;padding:6px 12px}R .rg-door.side>.art>img{width:42px}`)}
+@media(max-width:359px){.rg-door b{font-size:17px}.rg-door.free>.faces>:is(img,canvas){width:50px;height:50px}.rg-door.side{min-height:72px}.rg-mode{gap:11px}}
+${rfLand(`R .rg-mode{display:grid;grid-template-columns:1.1fr 1fr;grid-auto-rows:minmax(72px,1fr);gap:12px;min-height:100%}R .rg-door.free{grid-row:1/span var(--n,3);height:auto;min-height:200px}R .rg-door.side{min-height:72px;padding:6px 12px}R .rg-door.side>.art>:is(img,canvas){width:42px}`)}
 /* ==== 相手を選ぶ: 選んだ助手が卓の向こうに立つ → 顔 → 強さ ==== */
 ${RG} [data-card-top="foe"]>.mh-scroll{display:flex;flex-direction:column;gap:9px}
 ${RG} [data-card-top="foe"]>.mh-scroll>*{margin:0!important}
 ${RG} [data-card-top="foe"]>.mh-scroll>div:has(>[data-card-foe-intro]){display:contents}
-${RG} [data-card-foe-intro]{--mh-foe-art-h:clamp(118px,25dvh,220px);order:-1;position:relative;flex:none;align-items:flex-end;padding:0 10px 0 4px;overflow:hidden;border:3px solid transparent;border-radius:14px;background:linear-gradient(90deg,#0000 40%,#0a1420a6) padding-box,url('images/home-refresh/scenes/card.webp') 60% 12%/160% auto padding-box,${RF_GOLD};box-shadow:0 0 0 1.5px #0a0d0c,0 5px 8px #0007}
+${RG} [data-card-foe-intro]{--mh-foe-art-h:clamp(118px,25dvh,220px);order:-1;position:relative;flex:none;align-items:flex-end;padding:0 10px 0 4px;overflow:hidden;border:3px solid transparent;border-radius:14px;background:linear-gradient(90deg,#0000 40%,#0a1420a6) padding-box,url('images/home-refresh/home/card-scene.webp') 40% 0/cover padding-box,${RF_GOLD};box-shadow:0 0 0 1.5px #0a0d0c,0 5px 8px #0007}
 ${RG} [data-card-foe-intro]>div:last-child{align-self:center;padding:8px 0}
 ${RG} [data-card-foe-intro]>div:last-child>div:first-child{display:inline-block;padding:1px 8px;border-radius:6px;background:#0b1420;color:#e9dfc4}
 ${RG} [data-card-foe-intro-line]{background:#0b1420!important;color:#fff!important}
@@ -178,7 +179,7 @@ ${RG} [data-card-result-banner]:not([data-card-result-banner="win"]){background:
 ${RG} [data-card-result-banner]>div:first-child{font-style:normal;color:#e6edf5;text-shadow:0 -2px 1px #000b,0 1px 0 #ffffff40!important}
 ${RG} [data-card-result-banner="win"]>div:first-child{color:#3a2203;text-shadow:0 -1px 0 #6b430f,0 2px 0 #fff7!important}
 ${RG} [data-card-result-banner]>div:nth-child(2){display:none}
-${RG} [data-card-result-talk]{padding:0 10px 0 4px;overflow:hidden;border:3px solid transparent;border-radius:14px;background:linear-gradient(90deg,#0000 40%,#0a1420a6) padding-box,url('images/home-refresh/scenes/card.webp') 60% 12%/160% auto padding-box,${RG_IRON};box-shadow:0 0 0 1.5px #0a0d0c,0 5px 8px #0007}
+${RG} [data-card-result-talk]{padding:0 10px 0 4px;overflow:hidden;border:3px solid transparent;border-radius:14px;background:linear-gradient(90deg,#0000 40%,#0a1420a6) padding-box,url('images/home-refresh/home/card-scene.webp') 40% 0/cover padding-box,${RG_IRON};box-shadow:0 0 0 1.5px #0a0d0c,0 5px 8px #0007}
 ${RG} [data-card-result-talk]>div:last-child{align-self:center;margin:0;background:#0b1420;color:#fff}
 ${RG} [data-card-result-vs]{border:0;border-radius:10px;background:${RG_POLISH};box-shadow:inset 0 1px 4px #000,0 0 0 1px #3a516b}
 ${RG} [data-card-gain-count]{margin:2px 0 8px;padding:9px 6px;border-radius:10px;background:${RG_POLISH};box-shadow:inset 0 2px 5px #000,0 0 0 1.5px #e0ad45;color:#ffd96a;text-shadow:none!important}
@@ -324,16 +325,16 @@ const RefreshCardDeckList = ({ db, collection, decks, onBack, onEdit, onPut, onR
 //   doors … { key, attr, label, sub, onClick, disabled, tag }。faces … もう会っている助手の顔(会っていない助手は渡さない)
 const RefreshCardMode = ({ db, deck, faces, doors, onBack, guide }) => {
   const art = {
-    multi: <span className="art vs" aria-hidden="true"><img src={CARD_BACK_IMG()} alt=""/><img src={CARD_BACK_IMG()} alt=""/></span>,
-    tactics: <span className="art" aria-hidden="true">{refreshGMons(db, deck).map((m, i) => <img key={i} src={m ? CARD_IMG(m.img) : CARD_BACK_IMG()} alt=""/>)}</span>,
+    multi: <span className="art vs" aria-hidden="true">{[0, 1].map((i) => <ShrunkArt key={i} src={CARD_BACK_IMG()} maxHeight={200}/>)}</span>,
+    tactics: <span className="art" aria-hidden="true">{refreshGMons(db, deck).map((m, i) => <ShrunkArt key={i} src={m ? CARD_IMG(m.img) : CARD_BACK_IMG()} maxHeight={200}/>)}</span>,
   };
   return <div data-mh-screen data-card-top="mode" className={SCREEN_SHELL_CLASS}>
     <ScreenHead title="対戦" accent="text-amber-200" onBack={onBack}/>
     {guide}
     <div className="mh-scroll-pane min-h-0 flex-1 overflow-y-auto"><div className="rg-mode" style={{ '--n': Math.max(1, doors.length - 1) }}>
       {doors.map((d) => (d.key === 'assistant'
-        ? <button key={d.key} type="button" {...d.attr} onClick={d.onClick} className="rg-door free"><span className="view" aria-hidden="true"/>
-          <span className="faces" aria-hidden="true">{faces.map((x) => <img key={x.id} src={assistantFaceImage(x, 'normal')} alt=""/>)}</span>
+        ? <button key={d.key} type="button" {...d.attr} onClick={d.onClick} className="rg-door free"><span className="view" aria-hidden="true"><ShrunkArt src="images/home-refresh/scenes/card.webp" maxHeight={330}/></span>
+          <span className="faces" aria-hidden="true">{faces.map((x) => <ShrunkArt key={x.id} src={assistantFaceImage(x, 'normal')} maxHeight={130}/>)}</span>
           <span className="name"><b>{d.label}</b><small>{d.sub}</small></span></button>
         : <button key={d.key} type="button" {...d.attr} disabled={!!d.disabled} onClick={d.onClick} className="rg-door side">
           <span className="name"><b>{d.label}</b><small>{d.tag || d.sub}</small></span>

@@ -44,17 +44,22 @@ const weight = async (browser, server) => {
       const m = async () => Object.fromEntries((await cdp.send('Performance.getMetrics')).metrics.map((x) => [x.name, x.value]));
       const a = await m(); if (act) await page.evaluate(act); await page.waitForTimeout(1500); const b = await m();
       await cdp.send('HeapProfiler.collectGarbage'); const c = await m();
-      const img = await page.evaluate(() => { const seen = new Map(); document.querySelectorAll('[data-card-top] img,[data-card-top] canvas,[data-card-deck-list] img,[data-card-deck-edit] img').forEach((i) => { const r = i.getBoundingClientRect(); if (r.width && r.bottom > 0 && r.top < innerHeight) seen.set(i.src || i, (i.naturalWidth || i.width) * (i.naturalHeight || i.height) * 4); });
-        return [...seen.values()].reduce((x, y) => x + y, 0) / 1048576; });
+      const img = await page.evaluate(() => { const seen = new Map(); document.querySelectorAll('[data-mh-screen] img,[data-mh-screen] canvas').forEach((i) => { const r = i.getBoundingClientRect(); if (r.width && r.bottom > 0 && r.top < innerHeight) seen.set(i.src || i, (i.naturalWidth || i.width) * (i.naturalHeight || i.height) * 4); });
+        document.querySelectorAll('.rg-door .view,[data-card-foe-intro],[data-card-result-talk]').forEach((e) => { if (getComputedStyle(e).backgroundImage.includes('home/card-scene')) seen.set('scene', 301 * 104 * 4); }); return [...seen.values()].reduce((x, y) => x + y, 0) / 1048576; });
       out[name] = { 'CPU ms': (b.TaskDuration - a.TaskDuration) * 1000, 'JS MB': c.JSHeapUsedSize / 1048576, '絵 MB': img, '層': layers.length };
     };
+    if (argv.includes('--battle')) { // 対戦へ進む道(対戦を選ぶ・相手・デッキ・対戦中)
+      await take('mode', () => document.querySelector('[data-card-top="top"] [data-card-top-cards] button').click()); await take('foe', () => document.querySelector('[data-card-mode-assistant]').click()); await take('pick', () => document.querySelector('[data-card-start]').click());
+      await page.evaluate(() => [...document.querySelectorAll('[data-card-deck-pick] button')].filter((x) => !x.disabled).pop().click()); for (let i = 0; i < 40 && !(await page.$('[data-card-battle]')); i++) { await page.evaluate(() => document.querySelector('[data-card-vs]')?.click()); await page.waitForTimeout(400); } await page.waitForTimeout(2500);
+      await take('board'); await ctx.close(); return out;
+    }
     await take('top'); await take('decks', () => document.querySelector('[data-card-decks]').click()); await take('edit', () => document.querySelector('[data-card-deck-open="d1"]').click());
     await ctx.close(); return out;
   };
   const all = { off: [], on: [] };
-  for (let i = 0; i < 5; i++) for (const k of (i % 2 ? ['on', 'off'] : ['off', 'on'])) all[k].push(await run(k === 'off'));
+  for (let i = 0; i < (argv.includes('--battle') ? 3 : 5); i++) for (const k of (i % 2 ? ['on', 'off'] : ['off', 'on'])) all[k].push(await run(k === 'off'));
   const med = (a) => a.slice().sort((x, y) => x - y)[a.length >> 1];
-  for (const v of ['top', 'decks', 'edit']) for (const m of ['CPU ms', 'JS MB', '絵 MB', '層']) { const [p, n] = ['off', 'on'].map((k) => med(all[k].map((r) => r[v][m]))); console.log(`${v} ${m}: 本番 ${p.toFixed(1)} → 新しい ${n.toFixed(1)}${n > p * 1.03 ? '  ★重い' : ''}`); }
+  for (const v of Object.keys(all.on[0])) for (const m of ['CPU ms', 'JS MB', '絵 MB', '層']) { const [p, n] = ['off', 'on'].map((k) => med(all[k].map((r) => r[v][m]))); console.log(`${v} ${m}: 本番 ${p.toFixed(1)} → 新しい ${n.toFixed(1)}${n > p * 1.03 ? '  ★重い' : ''}`); }
 };
 const openTop = async (page) => {
   await page.waitForFunction(() => document.body.innerText.includes('TAP TO START'), null, { timeout: 60000 });
