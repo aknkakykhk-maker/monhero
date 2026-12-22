@@ -16,6 +16,10 @@ const rhythmHudLookSetPreference=value=>{const next=value==='1'||value==='0'?val
   try{if(typeof localStorage!=='undefined'){if(next)localStorage.setItem(RHYTHM_HUD_LOOK_KEY,next);else localStorage.removeItem(RHYTHM_HUD_LOOK_KEY);}}catch(e){}return next;};
 const RHYTHM_HUD_LOOK=Object.freeze({id:'1'});
 const rhythmHudLookNow=()=>(rhythmHudLookPreference()||(RHYTHM_HUD_LOOK_RELEASE?'1':'0'))==='1'?RHYTHM_HUD_LOOK:null;
+// 100コンボごとに、数と下の字が一緒にふくらむ動き(縦だけ。横は置き場所を transform:none で決めているので、数だけが弾む)
+// 道に入らない所までしかふくらませない(目立たせる役は、横切る白い刃)。ふくらんでいる間は、数の弾みを止める(RHYTHM_HUD_INK.hold。重なると道に入る)
+const RHYTHM_HUD_LOOK_MILESTONE_MS=820;
+const rhythmHudLookMilestone=root=>{const r=RHYTHM_VIEW_ROTATION.rectOf(root),k=r.width<360?1:r.height<700?1.06:1.1;return [{transform:'scale(1)'},{transform:`scale(${k})`,offset:.14},{transform:`scale(${(1+(k-1)*.75).toFixed(3)})`,offset:.6},{transform:'scale(1)'}];};
 // 曲の残りがこれだけになったら、時間を強く見せる
 const RHYTHM_HUD_LOOK_LAST_MS=15000;
 // ランクの色(RHYTHM_RANK_COLORS の Tailwind の色と同じ値)と、難易度の札の色(始まりの幕の色 RHYTHM_SONG_INTRO_DIFFICULTY_COLORS。HELL だけ、暗い地で沈まない赤にする)
@@ -104,6 +108,7 @@ const RHYTHM_HUD_INK=(()=>{
   const CUT_IN=[{transform:'scale(1.3,.8)'},{transform:'scale(.97,1.06)',offset:.42},{transform:'scale(1)'}],countUp=k=>[{transform:`scale(${k})`},{transform:'scale(.98)',offset:.55},{transform:'scale(1)'}],COUNT_UP=countUp(1.22),COUNT_UP_WIDE=countUp(1.13);
   // コンボの数は、下のふちを止めて上へだけ弾む(下の「COMBO」「FULL COMBO」の字を隠さない)。横はすぐ上がライフの線なので小さめ
   const wide=()=>!!(opts&&opts.root&&opts.root.getAttribute('data-hl-wide'));
+  let holdUntil=0;const mayPop=()=>!!(opts&&opts.comboPops)&&performance.now()>=holdUntil;
   return {
     get active(){return active;},
     // 横に FAST/SLOW を付けたときの板の幅(大きさの設定を掛ける前)
@@ -124,8 +129,10 @@ const RHYTHM_HUD_INK=(()=>{
       show(L,true);},
     pop(sky){if(opts&&opts.judgePops)pop((sky?st.sky:st.ground).cv,CUT_IN,170);},
     combo(value,tier){const C=st.combo;if(C.value===value&&C.tier===tier)return;C.value=value;C.tier=tier;paintCombo();},
-    comboPop(){if(opts&&opts.comboPops)pop(st.combo.cv,wide()?COUNT_UP_WIDE:COUNT_UP,150);},
-    tick(weak){if(opts&&opts.comboPops)pop(st.combo.cv,[{transform:'scale(1)'},{transform:`scale(${weak||wide()?1.08:1.16})`,offset:.25},{transform:'scale(1)'}],weak?160:240);},
+    comboPop(){if(mayPop())pop(st.combo.cv,wide()?COUNT_UP_WIDE:COUNT_UP,150);},
+    tick(weak){if(mayPop())pop(st.combo.cv,[{transform:'scale(1)'},{transform:`scale(${weak||wide()?1.08:1.16})`,offset:.25},{transform:'scale(1)'}],weak?160:240);},
+    // 100コンボごとのふくらみの間、数の弾みを止める
+    hold(ms){holdUntil=performance.now()+ms;},
     redraw(){const C=st.combo;if(C.cv){const v=C.value,t=C.tier;this.comboCanvas(C.cv);C.value=v;C.tier=t;paintCombo();}},
   };
 })();
@@ -301,7 +308,7 @@ const RhythmHudLook=({song,chart,endMs,art,isLandscape,intro,milestone,status,se
   },[phase]);
   // 100コンボごと: 数が一回り大きくなり、白い刃が横切る(道の上には何も出さない)
   useEffect(()=>{if(!(milestone>0)||light)return;const root=ref.current&&ref.current.closest('main'),box=root&&root.querySelector('[data-rhythm-combo-box]'),cut=root&&root.querySelector('[data-hl-cutline]');
-    if(box&&typeof box.animate==='function')box.animate([{transform:'scale(1)'},{transform:'scale(1.24)',offset:.14},{transform:'scale(1.18)',offset:.6},{transform:'scale(1)'}],{duration:820,easing:'ease-out'});
+    if(box&&typeof box.animate==='function'){RHYTHM_HUD_INK.hold(RHYTHM_HUD_LOOK_MILESTONE_MS);box.animate(rhythmHudLookMilestone(root),{duration:RHYTHM_HUD_LOOK_MILESTONE_MS,easing:'ease-out'});}
     if(box&&cut&&typeof cut.animate==='function'){const r=RHYTHM_VIEW_ROTATION.rectOf(box),m=RHYTHM_VIEW_ROTATION.rectOf(root);cut.style.left=`${(r.left-m.left+r.width/2).toFixed(1)}px`;cut.style.top=`${(r.top-m.top+r.height/2).toFixed(1)}px`;
       cut.animate([{opacity:1,transform:'rotate(-24deg) translateX(-70%) scaleX(.1)'},{opacity:1,transform:'rotate(-24deg) translateX(0) scaleX(1)',offset:.4},{opacity:0,transform:'rotate(-24deg) translateX(60%) scaleX(.2)'}],{duration:380,easing:'cubic-bezier(.3,.1,.2,1)'});}
   },[milestone]);

@@ -3,7 +3,7 @@
 //   node tools/mode/rhythm-hud-look-shots.js                              … 確かめるだけ(約1分)
 //   node tools/mode/rhythm-hud-look-shots.js --out <フォルダ>              … 止め絵も撮る
 //     [--views 縦,375,360,320,横,小横,回,小回] [--set '{"comboPosition":"LEFT"}'(音ゲー設定に重ねる)] [--name <止め絵の名前の頭>] [--stage mid|off] [--song <id>] [--diff <難易度>]
-// 状態: ふつう / コンボ1523・100万点(ランクの札・減った数も) / ライフ少ない / DOWN / 能力(4体の名前の札をぜんぶ出す) / 取った瞬間(いちばん大きくなった所)。点やライフの字は、画面へ出す値(hud)だけを撮影用のブラウザの中で決める(判定・記録には触れない)。
+// 状態: ふつう / コンボ1523・100万点(ランクの札・減った数も) / 弾んだ所(数が増えた弾みがいちばん大きい瞬間) / 100コンボ(100ごとのふくらみがいちばん大きい瞬間) / ライフ少ない / DOWN / 能力(4体の名前の札をぜんぶ出す) / 取った瞬間(いちばん大きくなった所)。点やライフの字は、画面へ出す値(hud)だけを撮影用のブラウザの中で決める(判定・記録には触れない)。
 // 見るもの:
 //   ・表示どうし・表示とマスモンの絵が重ならない・画面の外へ出ない
 //   ・表示とマスモンが、道(空中のある譜面では、空中の面のふち)に入り込まない … 叩く邪魔をしない
@@ -66,6 +66,8 @@ async function run(browser, view) {
   const AM = { MARVELOUS: 9, EXCELLENT: 0, GREAT: 0, GOOD: 0, BAD: 0, MISS: 0 };
   const states = [['ふつう', { score: 388808, combo: 64, last: 'MARVELOUS', lastPrecise: false, fastSlow: 'FAST', skyLast: 'GREAT', skyFastSlow: 'SLOW', counts: AM, life: 1000 }],
     ['コンボ1523', { score: 1004268, combo: 1523, last: 'MARVELOUS', lastPrecise: true, fastSlow: '', skyLast: '', counts: AM, life: 760 }],
+    ['弾んだ所', { score: 749223, combo: 286, last: 'MARVELOUS', lastPrecise: false, fastSlow: '', skyLast: '', counts: { ...AM, MISS: 1 }, life: 950 }],
+    ['100コンボ', { score: 749223, combo: 500, last: 'MARVELOUS', lastPrecise: false, fastSlow: '', skyLast: '', counts: AM, life: 950 }],
     ['ライフ少ない', { score: 204100, combo: 7, last: 'GOOD', lastPrecise: false, fastSlow: 'SLOW', counts: { ...AM, MISS: 5 }, life: 180 }],
     ['DOWN', { score: 204100, combo: 0, last: 'MISS', lastPrecise: false, fastSlow: '', counts: { ...AM, MISS: 9 }, life: 0 }],
     ['能力', { score: 388808, combo: 64, last: 'MARVELOUS', lastPrecise: false, fastSlow: '', counts: AM, life: 1000 }],
@@ -73,7 +75,10 @@ async function run(browser, view) {
   // 見ている間は、演奏の側からの書き換え(叩かないので MISS が続く)を止めて、決めた値だけを出す
   await page.evaluate(() => { const h = RHYTHM_PLAY_WATCH.hud; h._mhSet = h.set; h.set = () => {}; });
   for (const [name, patch] of states) {
-    await page.evaluate((p) => { RHYTHM_PLAY_WATCH.hud._mhSet(p); const e = document.querySelector('[data-rhythm-pace]'); if (e) { e.hidden = false; e.textContent = 'ベスト比 +119,070'; } }, patch); await page.waitForTimeout(name === 'コンボ1523' ? 240 : 500);
+    await page.evaluate((p) => { RHYTHM_PLAY_WATCH.hud._mhSet(p); const e = document.querySelector('[data-rhythm-pace]'); if (e) { e.hidden = false; e.textContent = 'ベスト比 +119,070'; } }, patch); await page.waitForTimeout(name === 'コンボ1523' ? 60 : 500);
+    // 出てくる途中の札は、決まった所まで進めてから測る(滑り込む途中を測ると、画面の外と数えてしまう)
+    if (name === 'コンボ1523') { await page.waitForFunction(() => document.querySelector('[data-hl-rankup]')?.getAnimations().length > 0, null, { timeout: 1500, polling: 30 }).catch(() => {}); await page.evaluate(() => { for (const a of document.querySelector('[data-hl-rankup]')?.getAnimations() || []) { a.pause(); a.currentTime = 600; } for (const a of document.querySelector('[data-hl-record]')?.getAnimations() || []) a.finish(); }); await page.waitForTimeout(120); }
+    if (name === '弾んだ所' || name === '100コンボ') await page.evaluate((n) => { const box = document.querySelector('[data-rhythm-combo-box]'), cv = document.querySelector('[data-hl-ink="combo"]'); if (!box || !cv) return; let list; if (n === '弾んだ所') { RHYTHM_HUD_INK.comboPop(); list = cv.getAnimations(); list.forEach((a) => { a.pause(); a.currentTime = 0; }); } else { const m = box.animate(rhythmHudLookMilestone(box.closest('main')), { duration: RHYTHM_HUD_LOOK_MILESTONE_MS }); m.pause(); m.currentTime = RHYTHM_HUD_LOOK_MILESTONE_MS * .14; list = [m]; } window.__pops = [...list]; }, name);
     await page.evaluate(() => document.querySelector('[data-rhythm-rank-badge]')?.getAnimations().forEach((a) => { try { a.finish(); } catch {} }));   // ランクが上がった瞬間の弾み(0.76秒)は、止まった形で測る
     await page.evaluate((n) => document.querySelectorAll('[data-rhythm-side-monster]').forEach((e) => { if (n === '能力') { e.dataset.rhythmSideActive = '1'; const b = e.querySelector('[data-hl-secs]'); if (b) { b.textContent = '12.8'; b.style.opacity = '1'; } } if (n === '取った瞬間') { e.dataset.rhythmSideHit = '1'; e.querySelector('[data-rhythm-side-monster-art]').getAnimations().forEach((a) => { try { a.pause(); a.currentTime = a.animationName ? 280 : 0; } catch {} }); e.querySelector('[data-hl-name]')?.getAnimations().forEach((a) => { try { a.finish(); } catch {} }); } }), name);
     if (OUT) await page.screenshot({ path: file(name) });
@@ -83,7 +88,7 @@ async function run(browser, view) {
       if (box.一時停止) { const r = box.一時停止, x = (r.l + r.r) / 2, y = (r.t + r.b) / 2; box.一時停止 = { l: x - 8, r: x + 8, t: y - 9, b: y + 9 }; }   // 見えるのは真ん中の2本の棒だけ(押せる所は44px)
       // 板(canvas)に描いた字の、色の付いている所
       const inkOf = (cv) => { if (!cv || !cv.width || +cv.style.opacity === 0) return null; const d = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data; let x0 = cv.width, x1 = 0, y0 = cv.height, y1 = 0; for (let i = 3; i < d.length; i += 4) if (d[i] > 60) { const n = (i - 3) / 4, x = n % cv.width, y = (n - x) / cv.width; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; } if (x1 <= x0) return null; const c = R(cv), k = (c.r - c.l) / cv.width; return { l: c.l + x0 * k, r: c.l + x1 * k, t: c.t + y0 * k, b: c.t + y1 * k }; };
-      const num = inkOf(document.querySelector('[data-hl-ink="combo"]')); if (box.コンボ && num) { const tag = [...document.querySelectorAll('[data-rhythm-combo-label],[data-rhythm-combo-status-mark]')].filter((e) => e.offsetHeight).map((e) => { const g = document.createRange(); g.selectNodeContents(e); return R(g); }); box.コンボ = [num, ...tag].reduce((p, q) => ({ l: Math.min(p.l, q.l), r: Math.max(p.r, q.r), t: Math.min(p.t, q.t), b: Math.max(p.b, q.b) })); }   // 箱は場所取りの字で大きいことがあるので、見えている数と下の字で測る
+      const num = inkOf(document.querySelector('[data-hl-ink="combo"]')); if (box.コンボ && num) { const under = [...document.querySelectorAll('[data-rhythm-combo-label],[data-rhythm-combo-status-mark]')].filter((e) => e.offsetHeight).map(R)[0]; if (under && num.b > under.t + 1) out.push(`コンボの数が下の字を隠す(${(num.b - under.t).toFixed(0)}px)`); const tag = [...document.querySelectorAll('[data-rhythm-combo-label],[data-rhythm-combo-status-mark]')].filter((e) => e.offsetHeight).map((e) => { const g = document.createRange(); g.selectNodeContents(e); return R(g); }); box.コンボ = [num, ...tag].reduce((p, q) => ({ l: Math.min(p.l, q.l), r: Math.max(p.r, q.r), t: Math.min(p.t, q.t), b: Math.max(p.b, q.b) })); }   // 箱は場所取りの字で大きいことがあるので、見えている数と下の字で測る
       const words = [['地上の字', '[data-rhythm-judgment-display]'], ['空中の字', '[data-rhythm-sky-judgment-display]']].map(([n, s]) => [n, inkOf(document.querySelector(`${s} [data-hl-ink]`))]).filter((x) => x[1]);
       if (words.length === 2) { const [p, q] = words.map((x) => x[1]), y = Math.min(p.b, q.b) - Math.max(p.t, q.t); if (y > 1) out.push(`空中と地上の判定の字が重なる(${y.toFixed(0)}px)`); }
       const H0 = a.b - a.t, lineY = a.t + H0 * RHYTHM_JUDGMENT_LINE_Y.ratio, skyY = document.querySelector('[data-rhythm-sky-judgment-display]') ? lineY - H0 * RHYTHM_SKY_LIFT.ratio : 0; for (const [n, r] of words) for (const [m2, y] of [['地上の線', lineY], ['空中の線', skyY]]) if (y && r.t < y - 2 && r.b > y + 2) out.push(`${n}が${m2}にかかる`);
@@ -99,6 +104,7 @@ async function run(browser, view) {
       for (const k in box) { const r = box[k], y = (r.b - a.t) / H; if (y <= 0 || y >= 1 || (k === 'コンボ' && center)) continue; const e = edge(y) * W, left = (r.l + r.r) / 2 < (a.l + a.r) / 2, over = left ? r.r - (a.l + e) : (a.r - e) - r.l; if (over > W * (/^体/.test(k) ? hit ? .06 : .03 : .022)) out.push(`${k}が道へ ${over.toFixed(0)}px 入る`); }
       return out;
     }, [NAMES, name === '取った瞬間', TEXT, SET.comboPosition === 'CENTER' /* 設定「中央」は、道の上に出す選び */]);   // 体(絵のまわりの余白を除いた形)は、取った瞬間の0.4秒だけ幅の6%まで道へ出てよい(いまの本番のカットインは、道の上へ半分かかる)
+    await page.evaluate(() => { for (const a of [...(document.querySelector('[data-hl-rankup]')?.getAnimations() || []), ...(window.__pops || [])]) a.cancel(); window.__pops = []; });
     if (bad.length) { failed++; console.log(`✗ ${label} ${name}: ${bad.join(' / ')}`); } else console.log(`✓ ${label} ${name}`);
   }
   if (errors.length) { failed++; console.log(`✗ ${label}: ${errors.slice(0, 2).join(' / ')}`); }
