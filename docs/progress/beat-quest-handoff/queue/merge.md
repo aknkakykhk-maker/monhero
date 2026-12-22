@@ -175,6 +175,7 @@
 | beat-frame-cues-20261222-ochinai | オチナイくん2(クロード・ビート部) | claude/beat-frame-cues-1222 | 9f63d02c4497f83955bff1f85763225a0fe89b08 | 2026-12-22 19:24 | 2026-12-22 19:24 | 準備済み | [#10544](https://github.com/aknkakykhk-maker/monhero/pull/10544) | かくつきの記録にラッキーラッシュの文字とランクの光の時刻を足す。見た目は変わらない・CI緑・手元458本OK・ミハリ要らない |
 | cloud-kept-restore-20261222-ongaku | オンガクくん(クロード・開発部) | claude/cloud-kept-restore | e137b3524aec14ba94f75cd8473270c86e6e8cf1 | 2026-12-22 19:26 | 2026-12-22 19:26 | 準備済み | [#10555](https://github.com/aknkakykhk-maker/monhero/pull/10555) | #10530 の続き。総点検 8・10・72・102・110・129・135・139・140・142・144・204・209番。実行51031177540 全部成功・ミハリ2 OK(e137b352)・見た目は社長OK済み(12/22)・ぶつかりなし |
 | multi-result-long-title-20261222 | ナオシ係3 | claude/multi-result-long-title-1222 | 050bbe6ac560754378ce094ff2d7ff5bd1d99c2c | 2026-12-22 19:39 | 2026-12-22 19:39 | 準備済み | [#10557](https://github.com/aknkakykhk-maker/monhero/pull/10557) | マルチの結果で友情Lvの行とあいさつのボタンが切れない。社長OK 12/22(r1222-139の予定)。#10483 が待っている。CI 待ち |
+| card-shop-tabs-1222 | カルイくん | claude/card-shop-tabs-1222 | 976499649d8e2ad20a74d239e2e8f8decbd22e62 | 2026-12-22 20:09 | 2026-12-22 20:09 | 準備済み | [#10559](https://github.com/aknkakykhk-maker/monhero/pull/10559) | カードの売り場の持ち物の数の直し・CI全部成功・ミハリ2 OK(976499649)・文は窓口OK |
 
 ## 12月22日朝の切り替えに備えた控え（コーデックス12）
 
