@@ -4,10 +4,13 @@
 const DYE_V2_ON = typeof DYE_V2_OPEN !== 'undefined' && DYE_V2_OPEN === true;
 // 部位を増やした子の部位の数(社長「大ざっぱな子は全部増やす」「もっと細かく染色したほうが良さそう」)。配信マスクが正本。
 // 前からの番号はそのまま、新しい部位は後ろに足した。作り方は tools/image/add-dye-parts.py(エイキだけ make-eiki-dye-mask-8.py)
-const DYE_V2_REGION_COUNT = Object.freeze({ Eiki: 8, Yggdrasil: 6, Snegurochka: 7, Mia: 7, Pixie: 7, Pandora: 8 });
+const DYE_V2_REGION_COUNT = Object.freeze({ Eiki: 8, Yggdrasil: 6, Snegurochka: 7, Mia: 7, Pixie: 7, Pandora: 8,
+  Oboro: 6, Plant: 6, Iblis: 7, Ark: 6, Mitarashi: 6, Yaobikuni: 6, Undine: 5 });
 // 新しい部位の色が無いとき、どの部位の色を引き継ぐか(前に染めた子の見え方を変えないため)。書いていない新しい部位は、色を選んだ人だけ染まる
 const DYE_V2_FALLBACK = Object.freeze({ Eiki: { 3: 0, 4: 2, 5: 1 }, Yggdrasil: { 3: 0, 4: 2 }, Snegurochka: { 3: 1, 4: 2, 6: 1 },
-  Mia: { 4: 1 }, Pixie: { 3: 2, 4: 2, 5: 2, 6: 0 }, Pandora: { 5: 1, 6: 2 } });
+  Mia: { 4: 1 }, Pixie: { 3: 2, 4: 2, 5: 2, 6: 0 }, Pandora: { 5: 1, 6: 2 },
+  Oboro: { 3: 0, 4: 0, 5: 1 }, Plant: { 3: 0, 4: 0 }, Iblis: { 3: 1, 4: 1 }, Ark: { 3: 0, 4: 0, 5: 1 }, Mitarashi: { 3: 1, 4: 0 },
+  Yaobikuni: { 3: 0, 4: 0, 5: 0 }, Undine: { 3: 1, 4: 1 } });
 // 部位の名前。染色の画面のタブと、助手のマスモンの表(ASSISTANT_MASMON_DYE_PARTS)で使う
 const DYE_V2_PARTS = Object.freeze({
   Eiki: [['髪', '', 7], ['刀', 'clear', 2], ['兜と鎧', 'white', 18], ['花と房', '', 11], ['袖と衣', 'wide', 47], ['足元の水', 'clear', 7], ['金のふち', 'face', 5], ['黒い布', 'face', 4]],
@@ -16,15 +19,24 @@ const DYE_V2_PARTS = Object.freeze({
   Mia: [['髪', '', 16], ['服', '', 19], ['服の模様', '', 7], ['翼', 'face', 25], ['ブーツ', '', 9], ['頭の羽根', 'face', 3], ['赤い模様', 'face', 1]],
   Pixie: [['髪', '', 15], ['肌', 'white skin', 45], ['服と腕', '', 9], ['翼', '', 17], ['しっぽ', '', 3], ['足の毛', '', 10], ['角', '', 2]],
   Pandora: [['靴下', '', 4], ['黒い服', 'dark', 15], ['白い服', 'white', 11], ['紫の髪', '', 8], ['白い髪', 'white', 8], ['悪魔の翼', 'dark', 15], ['天使の翼', 'white', 19], ['金の飾り', 'face', 1]],
+  Oboro: [['花びら', 'wide', 31], ['茎と足', '', 18], ['本体', 'white skin', 19], ['内側の花', '', 13], ['花の芯', '', 1], ['葉', '', 20]],
+  Plant: [['花びら', '', 22], ['葉と茎', '', 33], ['本体', 'white skin', 14], ['内側の花', 'white', 21], ['花の芯', '', 2], ['根', 'face', 5]],
+  Iblis: [['白い毛', 'wide white', 43], ['紫の所', '', 9], ['翼', 'dark', 14], ['顔と腕', 'dark', 15], ['頭の輪', '', 1], ['角', 'face', 8], ['月', 'face', 8]],
+  Ark: [['体', 'wide', 52], ['白い羽', 'white', 7], ['王冠と輪', '', 6], ['翼', '', 17], ['しっぽ', '', 9], ['お腹', 'white', 9]],
+  Mitarashi: [['体', 'wide', 50], ['お腹', '', 27], ['口ばし', 'face', 7], ['頭の殻', '', 11], ['翼', '', 4], ['目', 'face', 1]],
+  Yaobikuni: [['髪', '', 20], ['桃色の髪', '', 12], ['肌', 'white skin', 20], ['尾', 'wide', 38], ['腕のひれ', '', 8], ['胸の布', '', 2]],
+  Undine: [['髪', '', 37], ['肌', 'skin', 11], ['服', 'white', 12], ['尾', '', 31], ['腕のひれ', '', 8]],
 });
 // 部位の境目をなめらかに書き出す子。マスクを縮めるときに画素を間引くと、細い線が点線に、部位の境目が階段に見えた。
 //   ここに書いた子は、縮めた1画素に入る部位の割合を数えて、その割合を透明度にする(_smoothExactMaskAlphas)
-const DYE_V2_SMOOTH_IDS = Object.freeze({ Yggdrasil: true, Snegurochka: true, Mia: true, Pixie: true, Pandora: true });
-// マスクを読む大きさの上限。イブリース(元絵570px)は、配信マスクに替えてもメモリが増えないように、前と同じ384pxのまま読む
-const DYE_V2_MASK_SIZE_OF = Object.freeze({ Iblis: 384 });
+const DYE_V2_SMOOTH_IDS = Object.freeze({ Yggdrasil: true, Snegurochka: true, Mia: true, Pixie: true, Pandora: true,
+  Oboro: true, Plant: true, Iblis: true, Ark: true, Mitarashi: true, Yaobikuni: true, Undine: true });
+// マスクを読む大きさの上限(書いていない子は MASK_EXACT_ANALYSIS_MAX_SIZE)
+const DYE_V2_MASK_SIZE_OF = Object.freeze({});
 // 染め直した絵の長い辺の上限(px)。画面に出すときは768px(DYED_BAKE_MAX_SIDE)へ縮めて焼くので、見た目の細かさは変わらない。
 //   部位の数だけ染めた絵を持つので小さくする。ミーア・パンドラは顔の切り取りに260px・311px残すため960
-const DYE_V2_RECOLOR_MAX_SIDE = Object.freeze({ Mia: 960, Eiki: 768, Oboro: 768, Yggdrasil: 768, Snegurochka: 768, Pixie: 768, Pandora: 960 });
+const DYE_V2_RECOLOR_MAX_SIDE = Object.freeze({ Mia: 960, Eiki: 768, Oboro: 768, Yggdrasil: 768, Snegurochka: 768, Pixie: 768, Pandora: 960,
+  Plant: 768, Ark: 768, Mitarashi: 768, Yaobikuni: 960, Undine: 960 });
 // 黒(社長「もっと黒くする」。前は 0.06〜0.32 で濃い灰色だった)
 const DYE_V2_BLACK = Object.freeze({ h: 0, s: 0, vMin: 0.03, vMax: 0.2 });
 // つやの所(元の彩度が低い所)も、選んだ色の彩度のこの割合までは染める
@@ -38,7 +50,7 @@ const DYE_V2_REGION_DYE = {
   // フロリエル: ①〜③(髪・翼・耳 / 毛・耳・翼)は淡い色なので、元の彩度に合わせたつやで階調を残す。④⑤は白と濃い色が混ざるのでつや無し
   ...(typeof FLORIEL_OPEN !== 'undefined' && FLORIEL_OPEN ? { Floriel: [{ gloss: 0.22, shade: { luma: 0.9, k: 0.9, min: 0.75 } }, { gloss: 0.16, shade: { luma: 0.87, k: 0.9, min: 0.75 } }, { gloss: 0.31, shade: { luma: 0.6, k: 0.9, min: 0.75 } }, {}, {}, {}, {}] } : {}),
   // アークは前に sat で大きく薄めていた(体の濃さ42%)。2026-12-22 の決めで薄めるのをやめ、羽と紋章は影で残す
-  Ark: [{ gloss: 0.7, shade: { luma: 0.6, k: 0.9, min: 0.75 } }, {}, { gloss: 0.28, shade: { luma: 0.95, k: 0.9, min: 0.75 } }],
+  Ark: [{ gloss: 0.7, shade: { luma: 0.6, k: 0.9, min: 0.75 } }, {}, { gloss: 0.28, shade: { luma: 0.95, k: 0.9, min: 0.75 } }, { gloss: 0.7, shade: { luma: 0.6, k: 0.9, min: 0.75 } }, { gloss: 0.7, shade: { luma: 0.6, k: 0.9, min: 0.75 } }, {}],
   Tiger: [{ gloss: 0.48 }, {}, { gloss: 0.6 }],
   // モッチー: 体とくちばしは、影が「明るさは同じで色だけ濃い」塗りなので、明るさだけを残す染め方では影が消えていた
   // (黒・白で染めると、体の明るさの幅が 11.6 → 0.8 / 0.3)。shade で、元の色が濃い所を暗くして影を残す。
@@ -46,12 +58,14 @@ const DYE_V2_REGION_DYE = {
   Mocchi: [{ gloss: 0.19, shade: { from: 0.19, k: 1.1, min: 0.7 } }, { gloss: 0.22 }, { gloss: 0.22, shade: { from: 0.45, k: 1.2, min: 0.75 } }],
   // ウンディーネ: 髪も尾も影と光がどちらもいっぱいの青で塗られていて、染めると3部位とも影が消えていた。
   // luma はその部位のまんなかの明るさくらい。肌(水色)はこれより明るいので変わらない
-  Undine: [{ shade: { luma: 0.38, k: 0.7, min: 0.7 } }, { shade: { luma: 0.44, k: 0.6, min: 0.7 } }, { shade: { luma: 0.94, k: 1.3, min: 0.75 } }],
+  Undine: [{ shade: { luma: 0.38, k: 0.7, min: 0.7 } }, { shade: { luma: 0.44, k: 0.6, min: 0.7 } }, { shade: { luma: 0.94, k: 1.3, min: 0.75 } }, { shade: { luma: 0.72, k: 0.6, min: 0.7 } }, { shade: { luma: 0.8, k: 0.8, min: 0.75 } }],
   // エイキ(8部位): ⑤袖と衣の桜の模様・②刀身の光・③鎧のつやは、地と模様の明るさが同じで色だけ違う絵なので、染めると無地になっていた。
   // 地は濃く沈め、桜は少し明るく淡く残す(2026-12-22 社長「染めても模様を残す」)
   Eiki: [{}, { gloss: 0.1, shade: { luma: 0.97, k: 1.0, min: 0.72 } }, { shade: { luma: 0.95, k: 0.8, min: 0.75 } }, {}, { gloss: 0.3, shade: { luma: 0.95, k: 1.1, min: 0.7 } }, {}, {}, {}],
   // オボロゲソウ・剣士モッチー(肌①だけ): どの部位も明るさがいっぱいの色で塗られていて、染めると花びらの模様や体の影が消えていた
-  Oboro: [{ shade: { luma: 0.5, k: 0.45, min: 0.75 } }, { shade: { luma: 0.67, k: 0.5, min: 0.75 } }, { shade: { luma: 0.92, k: 1.5, min: 0.75 } }],
+  Oboro: [{ shade: { luma: 0.5, k: 0.45, min: 0.75 } }, { shade: { luma: 0.67, k: 0.5, min: 0.75 } }, { shade: { luma: 0.92, k: 1.5, min: 0.75 } }, { shade: { luma: 0.93, k: 1.0, min: 0.75 } }, {}, { shade: { luma: 0.67, k: 0.5, min: 0.75 } }],
+  // プラント: 外側と内側の花びら・芯の違いが、同じ色で染めると消えていた(前に染めた人の花も、模様が見えるようになる)
+  Plant: [{ shade: { luma: 0.6, k: 0.6, min: 0.74 } }, {}, {}, { shade: { luma: 0.97, k: 1.0, min: 0.8 } }, { shade: { luma: 0.85, k: 0.9, min: 0.75 } }, {}],
   KenshiMocchi: [{ shade: { luma: 0.74, k: 1.3, min: 0.7 } }],
   // 近日公開予定の2体(2026-09-28・ユーザー指示「染色はこのゲームの重要な部分だから本気で仕上げて」)。
   // gloss の値は、その部位の元の絵の彩度の中央値〜上のほう(濃い所)に合わせた。濃い所は選んだ色になり、

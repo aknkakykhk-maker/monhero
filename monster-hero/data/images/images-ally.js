@@ -117,16 +117,21 @@ const SUEZO_DYE_MASK = "images/monsters/suezo-dye-mask.PNG?v=ce9b0ee85836";
 const DYE_V2_MASKS = Object.freeze({
   Dreamy: "images/monsters/dye2/dreamy.PNG?v=5de86e0241a2",
   Eiki: "images/monsters/dye2/eiki.PNG?v=1e72a3b76556",
-  Iblis: "images/monsters/dye2/iblis.PNG?v=22fabb33dca0",
+  Iblis: "images/monsters/dye2/iblis.PNG?v=b35742b31249",
   Illumine: "images/monsters/dye2/illumine.PNG?v=9ed531f2b6e6",
   KenshiMocchi: "images/monsters/dye2/kenshi-mocchi.PNG?v=f592cda0dbc2",
   Mia: "images/monsters/dye2/mia.PNG?v=20ddc7e5facb",
   Mocchi: "images/monsters/dye2/mocchi.PNG?v=d528cdc87ed8",
-  Oboro: "images/monsters/dye2/oboro.PNG?v=beae9d959f14",
+  Oboro: "images/monsters/dye2/oboro.PNG?v=10df51b9b44f",
   Pandora: "images/monsters/dye2/pandora.PNG?v=b1fe787b3376",
   Pixie: "images/monsters/dye2/pixie.PNG?v=a1b7cbc1d436",
   Snegurochka: "images/monsters/dye2/snegurochka.PNG?v=8ca8eca632d7",
   Suezo: "images/monsters/dye2/suezo.PNG?v=36041ac30870",
+  Plant: "images/monsters/dye2/plant.PNG?v=b4652e5f5113",
+  Ark: "images/monsters/dye2/ark.PNG?v=01871534a43e",
+  Mitarashi: "images/monsters/dye2/mitarashi.PNG?v=fb288934e9f3",
+  Yaobikuni: "images/monsters/dye2/yaobikuni.PNG?v=275f364815fa",
+  Undine: "images/monsters/dye2/undine.PNG?v=24e570420f5a",
   Yggdrasil: "images/monsters/dye2/yggdrasil.PNG?v=d3fea593c14f",
 });
 const GOLEM_IMG = "images/monsters/golem.png?v=8106dff84f6b";
