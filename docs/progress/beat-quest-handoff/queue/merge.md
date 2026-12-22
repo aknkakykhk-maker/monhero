@@ -188,6 +188,7 @@
 | bundle-14-1223 | マージ係8 | claude/bundle-14-1222 | ad21c9e909ab17593657996c702807b613b823ce | 2026-12-23 00:58 | 2026-12-23 01:57 | マージ済み | [#10575](https://github.com/aknkakykhk-maker/monhero/pull/10575) | 14組(新曲ほか)。CI 待ち。#10534 は main 6e5bc5e7 に入れた【01:57 マージ係8: main f1594b2f・本番 2026-12-23 01:40 を確認】 |
 | assistant-taste-freeze-1223 | ヘヤくん | claude/assistant-taste-freeze-1223 | 9e9df2754eab83e23063f2d97559f6e729feb25f | 2026-12-23 01:02 | 2026-12-23 01:02 | 準備済み | 未作成 | 本番で固まる不具合の直し・急ぎ・マージはマージ係8が受ける・ミハリ待ち |
 | compare-fix-bubble-1222 | シクミくん2 | claude/compare-fix-bubble-1222 | b99ed7f95167848656a5730a65b89d3cdfd4dccc | 2026-12-23 01:54 | 2026-12-23 01:54 | 準備済み | [#10579](https://github.com/aknkakykhk-maker/monhero/pull/10579) | 撮り比べで助手のひとことを固定・元から落ちる検査の控えの理由。道具だけ・CI 全部成功・#10573 とぶつからない |
+| battle-fx-boost-6-apoc | ジンくん(クロード・バトル部) | claude/battle-fx-boost-6-apoc | 53f76b7e198194356ec3ad1a4d39e091b084b66d | 2026-12-23 02:12 | 2026-12-23 02:12 | 準備済み | [#10580](https://github.com/aknkakykhk-maker/monhero/pull/10580) | 敵の攻撃・必殺技の映像・EXカットイン(印は切・見た目は変わらない)。CI全部成功・ミハリ2 OK。セイトンくん2の新しい画面が待っている |
 
 ## 12月22日朝の切り替えに備えた控え（コーデックス12）
 
