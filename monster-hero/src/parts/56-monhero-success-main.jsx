@@ -897,6 +897,12 @@ function MsxPlay({ run, setRun, onPause, onQuit, callNameOf, bondLvOf, debug, on
     const hpLost = isTrain && Number.isFinite(o.hpFrom) && Number.isFinite(s.hp) ? Math.max(0, Math.round(o.hpFrom - s.hp)) : 0;
     const tlv = isTrain && Number.isFinite(o.trainLv) ? o.trainLv - (o.lvUp ? 1 : 0) : 1;
     const gains = o.gain || {};
+    // 追加トレボーナスで上がった分の由来(値は o.gain に入っている。だれの効果かは、いっしょにトレーニングした仲間のアシスト効果から)
+    const tsuikaTx = (() => {
+      const x = o.tsuika; if (!isTrain || !x || !MSX_STAT_NAME[x.stat] || !(x.v > 0)) return '';
+      const by = (o.card && Array.isArray(o.card.members) ? o.card.members : []).map((i) => s.team[i]).filter((m) => m && Array.isArray(m.assists) && m.assists.some((a) => a && a.id === 'tsuika')).map(msxMemberName);
+      return `${MSX_STAT_NAME[x.stat]}の +${x.v} は、${by.length ? `${by.join('と')}の` : ''}追加トレボーナス`;
+    })();
     const members = o.card && Array.isArray(o.card.members) ? o.card.members.map((i) => s.team[i]).filter(Boolean) : [];
     const restName = o.rest && SUC.REST ? (SUC.REST.find((x) => x.key === o.rest) || {}).name : null;
     const axCare = !isTrain && typeof msxAxCareSay === 'function' ? msxAxCareSay(ctx, s, o) : null; // β3 のエール・ききの休む(56-monsuc-aidx.jsx)
@@ -923,12 +929,13 @@ function MsxPlay({ run, setRun, onPause, onQuit, callNameOf, bondLvOf, debug, on
         {!acting && isTrain && typeof MsxTrainResFx === 'function' ? <MsxTrainResFx run={run} o={o} layer="top"/> : null}
         {!acting && typeof MsxBondChips === 'function' ? <MsxBondChips s={s} card={o.card} add={(SUC.BOND && SUC.BOND.train) || 8}/> : !acting && members.length ? <div className="v-chips" style={{ top: 'auto', bottom: 8 }}>{members.map((m, i) => <span key={i} className="v-chip">{msxMemberName(m)} 親密度 +{(SUC.BOND && SUC.BOND.train) || 8}</span>)}</div> : null}
       </div>
-      {isTrain ? <MsxStRow who={s} stats={(!acting && typeof MsxTrainEvent === 'function' && o.event && o.event.d && o.event.d.stat && Number.isFinite(o.event.d.up) && o.event.d.up > 0) ? { ...s.stats, [o.event.d.stat]: s.stats[o.event.d.stat] - o.event.d.up } : s.stats} ups={acting ? null : gains} main={o.card && o.card.stat}/> : null}
+      {/* 演出のあいだは押す前の値(先に上がった数を見せない・2026-12-22) */}
+      {isTrain ? <MsxStRow who={s} stats={bandS ? bandS.stats : (!acting && typeof MsxTrainEvent === 'function' && o.event && o.event.d && o.event.d.stat && Number.isFinite(o.event.d.up) && o.event.d.up > 0) ? { ...s.stats, [o.event.d.stat]: s.stats[o.event.d.stat] - o.event.d.up } : s.stats} ups={acting ? null : gains} main={o.card && o.card.stat}/> : null}
       {acting ? <div className="v-log" style={{ visibility: 'hidden' }} aria-hidden="true" data-msx-acting-log><span className="hd2">{msxTrainIcon(o.card.stat, tlv)} {msxTrainName(o.card.stat, tlv)}をしている…</span></div> : <div className="v-log">
         {isTrain && o.dsc && typeof MsxDscUp === 'function' ? <MsxDscUp s={s} o={o}/> : null}
         {isTrain && o.lvUp ? <div className="v-lvup">⬆ トレーニングLvアップ! {MSX_STAT_ICON[o.card.stat]} {MSX_STAT_NAME[o.card.stat]} <b>Lv.{o.trainLv - 1} → Lv.{o.trainLv}</b><small>次から、{MSX_STAT_NAME[o.card.stat]}のトレーニングの基本の伸びが上がる</small></div> : null}
         {isTrain ? <><span className="hd2">{msxTrainIcon(o.card.stat, tlv)} {msxTrainName(o.card.stat, tlv)}({MSX_STAT_NAME[o.card.stat]}のトレーニング){o.arrange ? <span className="msx-arr-mark" data-msx-arr-mark>🔀アレンジ</span> : null}</span><br/>
-          {Object.keys(gains).length ? <>{Object.entries(gains).map(([k, g], i) => <span key={k}>{i ? '・' : ''}{MSX_STAT_NAME[k]} <b className={`gu${o.ax && (o.ax.kind === 'yell' || k === o.card.stat) ? ' ax' : ''}`}>{g > 0 ? `+${g}` : g}</b></span>)}{o.ax ? <span className="msx-axmul" data-msx-ax-mul>×{o.ax.mul}</span> : null}</> : '能力は上がらなかった'}{hpLost ? <><br/><span data-msx-hp-lost>体力が <b style={{ color: '#dc2626' }}>{hpLost}</b> 下がった</span></> : null}</>
+          {Object.keys(gains).length ? <>{Object.entries(gains).map(([k, g], i) => <span key={k}>{i ? '・' : ''}{MSX_STAT_NAME[k]} <b className={`gu${o.ax && (o.ax.kind === 'yell' || k === o.card.stat) ? ' ax' : ''}`}>{g > 0 ? `+${g}` : g}</b></span>)}{o.ax ? <span className="msx-axmul" data-msx-ax-mul>×{o.ax.mul}</span> : null}</> : '能力は上がらなかった'}{tsuikaTx ? <><br/><small data-msx-tsuika style={{ display: 'inline-block', fontSize: 11, fontWeight: 800, lineHeight: 1.4, wordBreak: 'auto-phrase' }}>{tsuikaTx}</small></> : null}{hpLost ? <><br/><span data-msx-hp-lost>体力が <b style={{ color: '#dc2626' }}>{hpLost}</b> 下がった</span></> : null}</>
           : o.kind === 'rest' || o.kind === 'play' ? <><span className="hd2">{o.kind === 'rest' ? '🛌 休む' : '🎈 遊ぶ'}</span><br/>{typeof MsxGaugeFx === 'function' ? (hpUp > 0 || stDown > 0 ? '体力とストレスが動いた' : '体力が回復した') : <>{hpUp > 0 ? <>体力 <b className="gu" data-msx-rest-hp>+{hpUp}</b></> : '体力が回復した'}{stDown > 0 ? <>・ストレス <b className="gu">−{stDown}</b></> : null}</>}{(o.cured || []).includes('utsu') ? '。「どんより」が治った' : ''}</>
           : o.kind === 'clinic' ? <><span className="hd2">🏥 通院</span><br/>{msxClinicText(o.cured, s.yosu)}{typeof MsxGaugeFx === 'function' ? null : <><br/>{hpUp > 0 ? <>体力 <b className="gu">+{hpUp}</b></> : '体力も少し回復した'}{stDown > 0 ? <>・ストレス <b className="gu">−{stDown}</b></> : null}</>}</>
           : <><span className="hd2">🛌 休み</span><br/>{MSX_COND[o.cond] || '体調'}のため、このターンは休んだ</>}
