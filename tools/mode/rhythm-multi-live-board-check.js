@@ -76,7 +76,7 @@ const ICONS = ['Mocchi', 'Suezo', 'Pixie', 'Tiger', 'Hare'];
   const server = await serve();
   const PORT = server.address().port;
   const browser = await playwright.chromium.launch({ executablePath: '/opt/pw-browsers/chromium', args: ['--autoplay-policy=no-user-gesture-required'] });
-  const context = await browser.newContext({ viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true, deviceScaleFactor: SHOT_DIR ? 2 : 1 });
+  const context = require('./separate-players').separatePlayers(browser, { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true, deviceScaleFactor: SHOT_DIR ? 2 : 1 });
   await context.addInitScript(FAKE_WS);
   const errors = [];
   const open = async (name, icon) => {

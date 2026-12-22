@@ -19,6 +19,7 @@
     "mode/rhythm-width-variety-check.js",
     "mode/rhythm-side-flick-check.js",
     "mode/rhythm-chart-level-check.js",
+    "mode/rhythm-judge-level-lock-check.js",
     "mode/rhythm-hell-level-check.js",
     "mode/rhythm-hell-precision-check.js",
     "mode/rhythm-climax-fx-check.js",

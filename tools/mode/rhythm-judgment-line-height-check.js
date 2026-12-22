@@ -42,7 +42,9 @@ ok('ライン・弾ける光・判定文字が同じ変数を見る',
 ok('空中の判定の文字は、同じ変数から空中の判定線を基準に出る(既定は線のすぐ下・地上の文字はふつうの位置のまま)',
   game.includes('data-rhythm-sky-judgment-display')
   &&game.includes("bottom:`calc(var(--mh-judgment-line-bottom,12%) + ${(RHYTHM_SKY_LIFT.ratio*100).toFixed(2)}% ${RHYTHM_HELL_SKY_TEXT.id==='below'?'- 64px':'+ 38px'})`")
-  &&!game.includes("calc(var(--mh-judgment-line-bottom,12%) - 64px)")&&!game.includes("scale(.78)"));
+  &&!game.includes("calc(var(--mh-judgment-line-bottom,12%) - 64px)")
+  // 小さく出す形(scale(.78))は、演奏の画面の中だけで見る。本体全体で見ると、ほかの画面の動き(ビートクエストの跳ぶ動き)に同じ字があるだけで落ちた(2026-12-22 #10567)
+  &&!fs.readFileSync(path.join(__dirname,'..','..','monster-hero/src/parts/30-rhythm-play.jsx'),'utf8').includes("scale(.78)"));
 // 2026-10-12 fecc71c(#2926・HELL のオプション)で、実測した値をいったん lineRatio に入れ、動いたときに空中の線を描き直す形になった。
 // 書き方が変わっても「準備ができたときだけ、実測した線の中心の比を set へ渡す」ことは同じなので、その形を見る(.88 の決めうちが戻っていないことも見る)
 const lineSet=game.match(/if\(ready\)\{const lineRatio=\(lineRect\.top-areaRect\.top\+lineRect\.height\/2\)\/areaRect\.height[^;]*;\s*RHYTHM_JUDGMENT_LINE_Y\.set\(lineRatio\);/);
