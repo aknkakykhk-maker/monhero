@@ -14,6 +14,7 @@
 //  ⑦ どれも最初の1回だけ届かないときは、取り直して遊べる(読む順番も崩れない)
 //  ⑧ ただ遅いだけなら、失敗にしない
 //  ⑨ ふだんは同じファイルを2回読まない
+//  ⑪ ゲームの物でない JS(拡張機能・アプリ内ブラウザが足した物)が失敗しても、ふつうに始まる
 //  ⑩ 本体が途中で止まったときも、99% のままにせず同じ画面を出す
 const path = require('path');
 const fs = require('fs');
@@ -148,7 +149,7 @@ const missing = async (browser, name) => {
   await s.close();
 };
 const boots = async (browser, label, opt, more) => {
-  const s = await open(browser, { width: 390, height: 844 }, null, { net: 'ok', boots: true, ...opt });
+  const s = await open(browser, { width: 390, height: 844 }, opt.init || null, { net: 'ok', boots: true, ...opt });
   const styled = await s.page.evaluate(() => [...document.querySelectorAll('link[href^="tailwind.css"]')].some((l) => l.media === 'all' && l.sheet));
   const why = more ? more(s.log) : '';
   check(label, styled && !why && s.navs() === 1, `CSS ${styled} ${why}`);
@@ -164,15 +165,24 @@ const noRewrite = async (browser) => {
   check('⑥ 入れ直しが効かない端末でも、欠けたまま進まずに案内とボタンが出る', await s.page.evaluate((sel) => !!document.querySelector(sel) && typeof MonsterHeroGame === 'undefined', BTN));
   await s.close();
 };
+// よその JS を、起動の途中の早い所と遅い所で足して失敗させる
+const foreign = () => {
+  const add = () => { const x = document.createElement('script'); x.src = '/foreign.js'; x.onerror = () => { window.__foreignFailed = (window.__foreignFailed || 0) + 1; }; (document.head || document.documentElement).appendChild(x); };
+  const seen = new Set();
+  new MutationObserver(() => { for (const id of ['loading', 'root']) if (!seen.has(id) && document.getElementById(id)) { seen.add(id); add(); } }).observe(document, { childList: true, subtree: true });
+  [0, 100, 300, 800].forEach((ms) => setTimeout(add, ms));
+};
 const twice = (log) => BOOT_FILES.filter((n) => log.filter((x) => x === n).length !== 1).join(' ');
 
 (async () => {
   const browser = await chromium.launch(fs.existsSync('/opt/pw-browsers/chromium') ? { executablePath: '/opt/pw-browsers/chromium' } : {});
+  check('起動の JS はどれも vendor/ か data/ にある(取り直しの対象から漏れない)', BOOT_FILES.every((n) => n === 'tailwind.css' || /^(vendor|data)\//.test(n)), BOOT_FILES.join(' '));
   check('起動で読む物の一覧が取れている', BOOT_FILES.length >= 20 && BOOT_FILES.includes('vendor/react.production.min.js') && BOOT_FILES.includes('data/assistants.js'), BOOT_FILES.join(' '));
   const jobs = [
     () => boots(browser, '⑦ どのファイルも最初の1回だけ届かないとき、取り直して「TAP TO START」まで進む', { once: true }, (log) => BOOT_FILES.filter((n) => log.filter((x) => x === n).length !== 2).join(' ')),
     () => boots(browser, '⑧ 遅いだけ(CSS 14秒・データ 6秒)なら、失敗にせず進む', { slow: { 'tailwind.css': 14000, 'data/skills.js': 6000 } }, twice),
     () => boots(browser, '⑨ ふだんは同じファイルを2回読まない', {}, twice),
+    () => boots(browser, '⑪ ゲームの物でない JS が失敗しても、ふつうに始まる', { init: foreign, slow: { 'data/skills.js': 1500 } }, twice),
     () => stopped(browser), () => noRewrite(browser),
     () => recover(browser), () => hang(browser), () => noButton(browser),
     () => layout(browser, 'tate390', { width: 390, height: 844 }), () => layout(browser, 'tate320', { width: 320, height: 568 }), () => layout(browser, 'yoko844', { width: 844, height: 390 }),

@@ -35,7 +35,9 @@ window.addEventListener('error', function(ev){
   var t = ev.target, B = window.__mhBootFiles, url, again;
   if (!t || !t.tagName) return;
   if (t.tagName === 'LINK' && t.rel === 'stylesheet' && /^tailwind\.css/.test(t.getAttribute('href') || '')) url = t.getAttribute('href');
-  else if (t.tagName === 'SCRIPT' && !B.closed) url = t.getAttribute('src');
+  // 自分の起動ファイル(vendor/・data/)だけを見る。拡張機能やアプリ内ブラウザが足した JS は、読む順番と関係ない時に失敗が届き、
+  // そこで document.write するとページ全体が消える
+  else if (t.tagName === 'SCRIPT' && !B.closed && /^(vendor|data)\//.test(t.getAttribute('src') || '')) url = t.getAttribute('src');
   if (!url) return;
   if (/[?&]retry=/.test(url)) { if (t.tagName === 'LINK') { B.missed.push(url); if (B.css) B.css(); } return; }
   // JS は先に「欠けた」と控え、取り直した物が届いたときだけ消す(入れ直しが効かない端末でも、欠けたまま進まない)
