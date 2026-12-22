@@ -1,9 +1,11 @@
 // ===== 戦術カードのアイコンの対応表 =====
 // tools/card/tactic-art/icons.js から作っている(手で直さない)。作り直し: node tools/card/tactic-art/make.js
-//   部品は images/card-tactics/icons.webp(1つの絵に10×8で並べた物)の並び順。大きく見せる時は images/card-tactics/l/<部品>.webp
+//   部品は、1つの絵(10×8)に並べた順。絵の場所は、画像が入っている時だけここへ書かれる(無い絵を読みに行かない)
 //   組み合わせ: [主役, 印(^ 上 / v 下 / ! 禁止), 数, 小さく添える部品, だれの(me 自分 / foe 相手 / self このモンスター)]
 const CARD_TACTIC_ICON_PARTS = Object.freeze(['sword','shield','heart','flame','hand','deck','card','discard','hammer','meteor','boots','fist','orb','prism','crown','halo','chain','up','down','ban','me','foe','ring','target','hourglass','whistle','land','wing','drop','gem1','gem2','paw','pawn','swirl','dagger','axe','eye','breakshield','armor','mirror','halfshield','fang','boomerang','clasp','leaf','feather','cocoon','ghost','barrier','moon','lock','impact','scales','sunmoon','dawn','dusk','vane','split','sheath','rage','shuffle','poison','lid','fuse','gift','palm','stone','trophy','badcrown','spear','net','ace','throw','bonfire','stopclock']);
 const CARD_TACTIC_ICON_READY = false; // ぽっけのアイコンが全部そろって、画像が入っているか
+const CARD_TACTIC_ICON_SHEET = ''; // 一覧用の1つの絵
+const CARD_TACTIC_ICON_BIG = ''; // 大きく見せる時の、部品ごとの絵のフォルダ
 const CARD_TACTIC_ICONS = Object.freeze({
   'any': ['sunmoon','',1,'',''], // いつでも
   'ko': ['halo','',1,'sword','foe'], // 倒せる相手

@@ -47,7 +47,7 @@ ${Object.entries(CARD_TACTIC_SHAPE).map(([c, sh]) => `.tcc[data-c="${c}"]{--sh:$
 .tcc .tci::before{content:"";position:absolute;left:50%;top:9%;height:86%;aspect-ratio:1.12;transform:translateX(-50%);border-radius:47% 53% 51% 49%/52% 48% 53% 47%;background:#00000047;box-shadow:inset 2px 4px 7px #000b,inset -1px -2px 2px #ffffff24}
 .tcc .tci.has-sub::before{left:40%}
 .tci-p{position:absolute;aspect-ratio:1;background-repeat:no-repeat;background-position:center}
-.tci-s{background-image:url("images/card-tactics/icons.webp");background-size:1000% 800%}
+.tci-s{${CARD_TACTIC_ICON_SHEET ? `background-image:url("${CARD_TACTIC_ICON_SHEET}");` : ''}background-size:1000% 800%}
 .tci .m1{left:50%;top:10%;height:86%;transform:translateX(-50%)}
 .tci.has-sub .m1{left:40%;top:8%;height:80%}
 .tci .m2{height:58%}.tci .m2.k0{right:47%;top:10%}.tci .m2.k1{left:47%;top:34%}
@@ -185,10 +185,10 @@ const cardTacticWrap = (text) => {
   return out;
 };
 
-// アイコン1つ。小さい時は1つの絵(icons.webp)の中の場所を出し、大きい時だけ部品ごとの大きい絵を読む
+// アイコン1つ。小さい時は1つにまとめた絵の中の場所を出し、大きい時だけ部品ごとの大きい絵を読む
 const CardTacticPart = ({ id, at, big = false }) => {
   if (id === 'self') return <i className={`tci-p ${at}`} style={{ backgroundImage: `url("${CARD_TACTIC_WAIT_IMG}")`, backgroundSize: 'contain' }}/>;
-  if (big) return <i className={`tci-p ${at}`} style={{ backgroundImage: `url("images/card-tactics/l/${id}.webp")`, backgroundSize: 'contain' }}/>;
+  if (big) return <i className={`tci-p ${at}`} style={{ backgroundImage: `url("${CARD_TACTIC_ICON_BIG}${id}.webp")`, backgroundSize: 'contain' }}/>;
   const k = CARD_TACTIC_ICON_PARTS.indexOf(id);
   return <i className={`tci-p tci-s ${at}`} style={{ backgroundPosition: `${(k % 10) / 9 * 100}% ${Math.floor(k / 10) / 7 * 100}%` }}/>;
 };
