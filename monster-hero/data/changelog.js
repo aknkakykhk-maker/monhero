@@ -127,7 +127,7 @@ const CHANGELOG = [
     ],
   },
   {
-    date: "2026-12-22 12:03", type:'fix', group:'other', title:'記録やログインボーナスが、消えたり届かなかったりしないようになりました', status:'new',
+    date: "2026-12-22 12:03", seenAliases:['fix-udkzxt'], type:'fix', group:'other', title:'記録やログインボーナスが、消えたり届かなかったりしないようになりました', status:'new',
     items:[
       '■記録',
       '電波の無い所で出した自己ベストが、残るようになりました。',
