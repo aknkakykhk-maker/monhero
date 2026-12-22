@@ -17340,6 +17340,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
             continue;
           }
           const animSlot = (hit.slotIdx!=null && slots[hit.slotIdx]) ? hit.slotIdx : fallbackSlot;
+          let boost = null;
           // noAnim: 直前のヒットの専用モーションに続く追撃分。モーションを2回連続再生させず、ダメージ数値だけ続けて表示する
           if(!hit.noAnim && animSlot >= 0 && slots[animSlot]) {
             // スロット上に技名をインライン表示
@@ -17347,7 +17348,17 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
             // モンスターごとの専用モーション種別('default'/'zanCombo'/'floatStab'等)。全モンスターがdata側で必ず指定する。固有技は技の出自(継承元)のモーションを優先する。
             // 技に専用の動きがあれば 'default' にして、技ごとの動きで出す(skillAttackMotionOf)
             const motion = hitSkillKind ? 'default' : ((themeHit.isUnique && themeHit.monId && ALL_PLAYER_MONSTERS[themeHit.monId]?.atkMotion) || slots[animSlot]?.atkMotion);
-            if(hit.isUnique){
+            // 強化した技の演出(24-battle-fx-boost-stage.jsx・公開の印が入のときだけ)。溜めと動きを1つにつなぎ、当たる時刻で数字を出す。
+            //   待ち時間の合計(溜め650 + 動き + 550)は今までと同じ。出せないとき(null)は今までの演出
+            const boostMotionMs = themedAttackMotionMs(hitSkillKind ? hitSkillOwner : slots[animSlot]?.id, motion, themeHit.skillName, !!themeHit.isUnique);
+            boost = battleFxBoostPlanOf({ mon: slots[animSlot], slotIndex: animSlot, attackerSkill: themeHit.skillName, unique: !!hit.isUnique, motionMs: boostMotionMs, msOf: battleMs });
+            if(boost){
+              setAttackAnim({slotIndex: animSlot, motion:'default', skillName: themeHit.skillName, ...(hit.isUnique?{charge:false}:{}), boost});
+              battleFxBoostPlaySe(boost, battleMs);
+              await battleWait(boost.hit);
+              if(hit.isCrit) Audio_.se.crit();
+              if(hit.isUnique) triggerShake(true);
+            } else if(hit.isUnique){
               // 固有技: タメ(下に沈む)は全モンスター共通→その後は専用モーションがあればそちらへ、なければ敵に向かって突進
               setAttackAnim({slotIndex: animSlot, charge:true});
               // 一新した技(24-battle-fx-renew.jsx)は録音の音で鳴らす。ほかは今までどおり
@@ -17382,18 +17393,18 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
                 await battleWait(themedAttackMotionMs(hitSkillKind ? hitSkillOwner : slots[animSlot]?.id, motion, themeHit.skillName, !!themeHit.isUnique) ?? (motion==='pandoraDualThunder'?900:(motion==='arkHolyRain'?ARK_HOLY_RAIN_MOTION_MS:(motion==='miaSongNotes'?MIA_SONG_NOTES_MOTION_MS:(motion==='floatStab'?650:(motion==='waterBurst'?WATER_BURST_MOTION_MS:450))))));
               }
             }
-            setAttackAnim(null);
-            setSlotSkill(null);
+            if(!boost){ setAttackAnim(null); setSlotSkill(null); }
           }
           // 固有技(必殺技)の数字は、会心でなくても大きな橙の字にする(会心なら今までどおり黄色。大きさだけ上げる)
           const hitColor=hit.isCrit?`text-yellow-400 drop-shadow-[0_0_25px_rgba(250,204,21,0.9)] ${hit.isUnique?'scale-125':'scale-110'}`:hit.isUnique?'text-orange-300 drop-shadow-[0_0_28px_rgba(251,146,60,0.95)] scale-125':'text-red-600 drop-shadow-[0_0_20px_rgba(220,38,38,0.8)]';
-          if(hit.isCrit) triggerShake();
+          if(hit.isCrit&&!(boost&&hit.isUnique)) triggerShake();
           addPopup(hit.isCrit?`${hit.dmg}!!`:`${hit.dmg}`,'enemy',`${hitColor} text-5xl font-black animate-bounce`,
             `${hit.actorName||battleActorName(hit.slotIdx)}${hit.skillName?`の ${hit.skillName}`:'の攻撃'} → 敵に ${hit.dmg.toLocaleString()} ダメージ${hit.isCrit?'（会心）':''}`);
           setEnemy(prev=>enemyAfterHit(prev,hit.dmg));
           tacticsProLogDamage(tacticsProLogRef.current, { by: slots[hit.slotIdx]?.id, amount: hit.dmg });
           if (hit.isUnique) tacticsProLogSkill(tacticsProLogRef.current, 'unique', slots[hit.slotIdx]?.id, turnCount);
-          await battleWait(hit.noAnim?150:550);
+          await battleWait(boost?boost.rest:(hit.noAnim?150:550));
+          if(boost){ setAttackAnim(null); setSlotSkill(null); }
           if (hit.rangeMoveTarget!=null) {
             setEnemyDist(hit.rangeMoveTarget);
             syncAtkTierForDist(hit.rangeMoveTarget);

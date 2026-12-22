@@ -1,0 +1,73 @@
+// 技の演出の強化を、本物の戦いの画面で動かす手伝い(撮る道具・測る道具・検査が使う)。
+//   openBoostBattle … プロモードの戦いまで進めた本物の画面。setup で使う子・技・敵のライフを差し替え、fire で1ターン打つ
+//   ★差し替えるのは、この検査用のブラウザの中だけ。ゲームのファイル・保存・通信には触れない(Supabase は空の返事)
+'use strict';
+const path = require('path');
+const { serve, loadPlaywright } = require('./lib/tactics-battle-page');
+const { pickProParty } = require('./lib/pro-party-pick');
+const ROOT = path.resolve(__dirname, '../..');
+const GL = ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'];
+
+// ページの中で使う道具。BattleScreen の props から、いまの手札・枠・敵・ターンの実行を取り出す
+const inPage = () => {
+  // いま画面に出ている側の木を、根もとからたどる(DOM から上へたどると、ひとつ前の props を拾うことがある)
+  let host = null;
+  const props = () => {
+    if (!host || !host.isConnected) host = [document.getElementById('root'), ...document.querySelectorAll('body *')].find((e) => e && Object.keys(e).some((k) => k.startsWith('__reactContainer')));
+    if (!host) return null;
+    const root = host[Object.keys(host).find((k) => k.startsWith('__reactContainer'))].stateNode.current, L = [root];
+    while (L.length) { const f = L.pop(); if (f.memoizedProps && f.memoizedProps.processTurn) return f.memoizedProps; if (f.sibling) L.push(f.sibling); if (f.child) L.push(f.child); }
+    return null;
+  };
+  window.__bt = { props,
+    // team = [{ slot, mon, colors }] / hp = 敵のライフ / dist
+    setup({ team, hp }) {
+      const P = props();
+      team.forEach(({ slot, mon, colors }) => { const base = P.slots[slot] || P.slots.find(Boolean), m = ALL_PLAYER_MONSTERS[mon], next = { ...base, ...m, name: m.name, colors: colors || null }; if (P.slots[slot]) { Object.keys(P.slots[slot]).forEach((k) => delete P.slots[slot][k]); Object.assign(P.slots[slot], next); } else P.slots[slot] = next; if (P.tacticsUnits && !P.tacticsUnits[slot]) P.tacticsUnits[slot] = { ...P.tacticsUnits.find(Boolean), id: mon }; else if (P.tacticsUnits) P.tacticsUnits[slot].id = mon; });
+      if (hp) { P.enemy.hp = hp; P.enemy.maxHp = Math.max(P.enemy.maxHp, hp); }
+      P.setCardAssignments((a) => ({ ...a })); return P.slots.map((s) => s && s.id);
+    },
+    // cards = [{ slot, name, unique, crit }] を手札の先頭から順に差し替える
+    cards(list) { const P = props(); list.forEach((c, i) => { const h = P.hand[i], u = !!c.unique; Object.keys(h).forEach((k) => { if (k !== 'uid') delete h[k]; }); Object.assign(h, { name: c.name, type: u ? 'unique' : 'atk', monId: u ? c.mon : undefined, mult: 1, baseMult: 1, crit: c.crit ? 9999 : 0, icon: '', baseGuts: 0, guts: 0, evoLevel: 0, names: u ? [c.name] : undefined, effectDesc: '' }); }); P.setCardAssignments((a) => ({ ...a })); },
+    fire(list) { const P = props(); window.__btDone = false; const E = list.map((c, i) => ({ card: P.hand[i], handIndex: i, slotIdx: c.slot })); return P.processTurn(E); },
+    state() { const P = props(); return P && { busy: P.isBusy, boost: P.attackAnim && P.attackAnim.boost, anim: !!P.attackAnim, hp: P.enemy && P.enemy.hp, turn: P.turnCount, speed: P.battleSpeed }; },
+  };
+};
+
+async function openBoostBattle({ port, boost = true, viewport = { width: 390, height: 844 }, dpr = 2, hero = 'ライガー', clock = false, soft = true, storage = {}, args = [] } = {}) {
+  const pw = loadPlaywright(), server = await serve(ROOT, port), browser = await pw.chromium.launch({ executablePath: '/opt/pw-browsers/chromium', args: [...GL, ...args] });
+  const ctx = await browser.newContext({ viewport, hasTouch: true, isMobile: true, deviceScaleFactor: dpr }), page = await ctx.newPage(), errors = [];
+  page.on('pageerror', (e) => errors.push(String(e)));
+  await page.route(/supabase\.co/, (r) => r.fulfill({ status: 200, contentType: 'application/json', body: '[]' }));
+  await ctx.addInitScript(([pairs, b, s]) => { if (b) { window.__mhBattleFxBoostPreview = true; window.__mhBattleFxBoostSoft = s; } for (const [k, v] of Object.entries(pairs)) localStorage.setItem(k, v); }, [{
+    mh_breeder_name: '"検査ブリーダー"', mh_breeder_icon: '"🐣"', mh_onboarded: 'true', mh_tutorial_seen_v1: 'true', mh_battle_tutorial_seen_v1: 'true', mh_battle_tutorial_guide_shown_v1: 'true', mh_masu_migrated: 'true',
+    mh_inherited_unique_level_compensation_v1: 'true', mh_inherited_unique_level_compensation_pending_v1: 'false', ...storage }, boost, soft]);
+  if (clock) await page.clock.install();
+  const close = async () => { await browser.close().catch(() => {}); server.close(); };
+  try {
+    await page.goto(`http://localhost:${port}/monster-hero/index.html`, { waitUntil: 'domcontentloaded' });
+    await page.getByRole('button', { name: 'TAP TO START' }).click({ timeout: 60000 });
+    await page.getByRole('button', { name: 'トップ画面へ進む' }).click({ timeout: 30000 });
+    await page.getByRole('button', { name: 'モンヒロバトル' }).waitFor({ timeout: 30000 });
+    await page.waitForTimeout(400);
+    await page.getByRole('button', { name: 'モンヒロバトル' }).dispatchEvent('click');
+    await page.locator('[data-battle-system="systemTactics"]').dispatchEvent('click', {}, { timeout: 15000 });
+    await page.locator('[data-battle-mode]').first().waitFor({ timeout: 15000 });
+    const click = (words) => page.waitForFunction((w) => { const b = [...document.querySelectorAll('button')].find((x) => x.textContent.includes(w) && !x.disabled); if (b) b.click(); return !!b; }, words, { timeout: 8000 });
+    await page.evaluate(() => { const L = [...document.querySelectorAll('[data-battle-mode="tacticsPro"]')], b = [...(L[Math.floor(L.length / 2)] || L[0]).querySelectorAll('button')].find((x) => x.textContent.includes('難易度を選ぶ')); b.click(); });
+    await click('この難易度で挑戦');
+    await page.waitForSelector('[data-pro-party]', { timeout: 15000 });
+    const err = await pickProParty(page, hero); if (err) throw new Error(err);
+    for (let i = 0; i < 40; i++) {
+      if (await page.evaluate(() => /WAVE 1\/10/.test(document.body.innerText) && !!document.querySelector('[data-battle-stage]'))) break;
+      await page.evaluate(() => { const L = [...document.querySelectorAll('button')].filter((x) => x.offsetParent && !x.disabled), b = L.find((x) => /^(習得する|強化する)$/.test(x.textContent.trim())) || L.find((x) => /新規習得|強化後/.test(x.textContent)) || L.find((x) => /出撃|バトル開始|この編成で|(?:始|はじ)める|^決定$|^確定$/.test(x.textContent.trim())) || L.find((x) => /^(零|近|中|遠)距離/.test(x.textContent.trim())); if (b) b.click(); });
+      await page.waitForTimeout(400);
+    }
+    await page.evaluate(inPage);
+    await page.waitForFunction(() => window.__bt.props() && !window.__bt.props().isBusy && window.__bt.props().hand.length, null, { timeout: 15000 });
+    return { browser, ctx, page, errors, close };
+  } catch (e) { if (process.env.SHOT) await page.screenshot({ path: process.env.SHOT }).catch(() => {}); console.log(errors.slice(0, 3)); await close(); throw e; }
+}
+// 絵と焼きがそろうまで待つ
+const waitReady = (page, list) => page.waitForFunction((L) => { const r = BATTLE_FX_BOOST.renderer, P = window.__bt.props(); return r && L.every((c) => battleFxBoostPlanOf({ mon: P.slots[c.slot], slotIndex: c.slot, attackerSkill: c.name, unique: !!c.unique, motionMs: 900, msOf: (v) => v })); }, list, { timeout: 8000 }).then(() => true, () => false);
+module.exports = { openBoostBattle, waitReady, ROOT };

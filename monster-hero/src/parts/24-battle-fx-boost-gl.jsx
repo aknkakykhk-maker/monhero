@@ -6,7 +6,7 @@
 //   公開の印は 17 の BATTLE_FX_BOOST_PUBLIC_RELEASE。切のあいだは撮る道具だけ window.__mhBattleFxBoostPreview で見られる
 const BATTLE_FX_BOOST_TEX_MAX = 32 * 1024 * 1024; // 組の絵の合計(バイト)
 const BATTLE_FX_BOOST_QUADS = 8000;               // 1コマに置ける四角の数。超えた分は描かない
-const BATTLE_FX_BOOST_FLOATS = 11;                // 1頂点 = 場所2・絵の位置2・濃さと加算2・角度で見せる4・色1(4バイト)
+const BATTLE_FX_BOOST_FLOATS = 11;                // 1頂点 = 場所2・絵の位置2・色の濃さと下を隠す濃さ2・角度で見せる4・色1(4バイト)
 
 const battleFxBoostOn = () => (typeof BATTLE_FX_BOOST_PUBLIC_RELEASE !== 'undefined' && BATTLE_FX_BOOST_PUBLIC_RELEASE === true)
   || (typeof window !== 'undefined' && window.__mhBattleFxBoostPreview === true);
@@ -40,10 +40,13 @@ const battleFxBoostQuality = () => {
 
 const BATTLE_FX_BOOST_VS = 'attribute vec2 p,u,k,l,r;attribute vec4 c;varying vec2 vu,vk,vl,vr;varying vec4 vc;uniform vec2 s;'
   + 'void main(){vu=u;vk=k;vl=l;vr=r;vc=c;gl_Position=vec4(p.x/s.x*2.-1.,1.-p.y/s.y*2.,0.,1.);}';
-// vk = 濃さ・加算か / vc = 塗り替える色と割合(影・照り返し) / vl,vr = 角度で少しずつ見せる(風・輪)
-const battleFxBoostFS = (reveal) => 'precision mediump float;varying vec2 vu,vk,vl,vr;varying vec4 vc;uniform sampler2D t;void main(){vec4 c=texture2D(t,vu);c.rgb=mix(c.rgb,vc.rgb*c.a,vc.a);c*=vk.x;'
+// vk = [色の濃さ, 下を隠す濃さ]。通常の重ね = (a, a)・加算 = (a, 0)・通常の上に光を足す = (a×(1+熱), a)。2回塗っていた物が1回で済む
+// m = にじみの面へ描くときの倍率(0 以上なら、光っている分 = 色の濃さ - 隠す濃さ だけを描く) / vc = 塗り替える色と割合(影・照り返し) / vl,vr = 角度で少しずつ見せる(風・輪)
+// 塗り替えも角度も無い物(ほとんど)は、いちばん軽い計算で描く
+const BATTLE_FX_BOOST_FS_FAST = 'precision mediump float;varying vec2 vu,vk;uniform sampler2D t;void main(){gl_FragColor=texture2D(t,vu)*vk.xxxy;}';
+const battleFxBoostFS = (reveal) => 'precision mediump float;varying vec2 vu,vk,vl,vr;varying vec4 vc;uniform sampler2D t;uniform float m;void main(){vec4 c=texture2D(t,vu);c.rgb=mix(c.rgb,vc.rgb*c.a,vc.a);'
   + (reveal ? 'if(vr.y<7.){float a=mod(atan(vl.y,vl.x)-vr.x,6.28318);c*=(1.-smoothstep(vr.y-.5,vr.y,a))*smoothstep(0.,.1,a);}' : '')
-  + 'gl_FragColor=vec4(c.rgb,c.a*(1.-vk.y));}';
+  + 'gl_FragColor=m<0.?vec4(c.rgb*vk.x,c.a*vk.y):vec4(c.rgb*(vk.x-vk.y)*m,0.);}';
 
 // 一括描画。canvas 2D に近い書き方(save / translate / draw …)で受け取り、同じ組の絵が続くあいだは1回の描画命令で送る。
 //   加算(add = 1)と通常の重ねは同じ描画の中で混ぜられる。にじみ(bloom)は、加算の物だけを小さな面へ描いて引き伸ばす
@@ -61,8 +64,10 @@ const battleFxBoostRenderer = (canvas, { onLost = null, soft = false } = {}) => 
   const sets = new Map();   // 組の名前 → { tex, w, h, bytes, sprites, used }
   const actors = new Map(); // 敵など、その場で写した絵
   let dead = false, W = 1, H = 1, density = 1;
+  let gx0 = 0, gy0 = 0, gx1 = 0, gy1 = 0; // 光る物がある範囲(にじみはここだけに貼る)
   let quads = 0, runs = 0, glows = 0, useReveal = false, tick = 0;
-  const runTex = [], runAt = [], glowTex = [], glowAt = [], glowEnd = []; // 同じ絵が続く区切り(毎コマ使い回す)
+  const runTex = [], runAt = [], runRev = [], glowTex = [], glowAt = [], glowEnd = [], softTex = [], softAt = []; // 同じ絵が続く区切り(毎コマ使い回す)
+  let softs = 0, mark = -1; // 小さな面だけに描く大きな光 / にじみを差し込む所(敵の後ろ)
   const M = [1, 0, 0, 1, 0, 0], stack = [];
   let depth = 0;
 
@@ -71,13 +76,13 @@ const battleFxBoostRenderer = (canvas, { onLost = null, soft = false } = {}) => 
     if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw new Error(`battle-fx-boost shader: ${gl.getShaderInfoLog(o)}`);
     return o;
   };
-  const program = (reveal) => {
-    const pr = gl.createProgram(), v = shader(gl.VERTEX_SHADER, BATTLE_FX_BOOST_VS), f = shader(gl.FRAGMENT_SHADER, battleFxBoostFS(reveal));
+  const program = (fs) => {
+    const pr = gl.createProgram(), v = shader(gl.VERTEX_SHADER, BATTLE_FX_BOOST_VS), f = shader(gl.FRAGMENT_SHADER, fs);
     gl.attachShader(pr, v); gl.attachShader(pr, f);
     ['p', 'u', 'k', 'l', 'r', 'c'].forEach((name, i) => gl.bindAttribLocation(pr, i, name));
     gl.linkProgram(pr); gl.deleteShader(v); gl.deleteShader(f);
     if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) throw new Error('battle-fx-boost link');
-    return { pr, s: gl.getUniformLocation(pr, 's') };
+    return { pr, s: gl.getUniformLocation(pr, 's'), m: gl.getUniformLocation(pr, 'm') };
   };
   const texture = (src, w, h) => {
     const t = gl.createTexture();
@@ -97,9 +102,9 @@ const battleFxBoostRenderer = (canvas, { onLost = null, soft = false } = {}) => 
     return { t, f, w, h };
   };
 
-  let plain = null, reveal = null;
+  let plain = null, reveal = null, fast = null;
   try {
-    plain = program(false); reveal = program(true);
+    plain = program(battleFxBoostFS(false)); reveal = program(battleFxBoostFS(true)); fast = program(BATTLE_FX_BOOST_FS_FAST);
     const idx = new Uint16Array(BATTLE_FX_BOOST_QUADS * 6);
     for (let i = 0, v = 0; i < idx.length; i += 6, v += 4) { idx[i] = v; idx[i + 1] = v + 1; idx[i + 2] = v + 2; idx[i + 3] = v; idx[i + 4] = v + 2; idx[i + 5] = v + 3; }
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, idx, gl.STATIC_DRAW);
@@ -114,17 +119,24 @@ const battleFxBoostRenderer = (canvas, { onLost = null, soft = false } = {}) => 
   // 四角を1つ積む。a0/a1 = 上の2つの角と下の2つの角の濃さ(下から当たる光に使う)
   const quad = (tex, x0, y0, x1, y1, x2, y2, x3, y3, u0, v0, u1, v1, a0, a1, lx0, ly0, lx1, ly1, rs, rw) => {
     if (quads >= BATTLE_FX_BOOST_QUADS) return;
-    if (!runs || runTex[runs - 1] !== tex) { runTex[runs] = tex; runAt[runs] = quads; runs += 1; }
-    if (api.add) {
-      if (glows && glowTex[glows - 1] === tex && glowEnd[glows - 1] === quads) glowEnd[glows - 1] = quads + 1;
+    const rev = rw < 7 ? reveal : api.tint ? plain : fast, soft = api.soft;
+    if (soft) { softTex[softs] = tex; softAt[softs] = quads; softs += 1; }
+    if (!runs || runTex[runs - 1] !== (soft ? null : tex) || runRev[runs - 1] !== rev || quads === mark) { runTex[runs] = soft ? null : tex; runRev[runs] = rev; runAt[runs] = quads; runs += 1; } // null = 画面へは描かない
+    const e = api.add ? 1 : api.hot > 0 ? 1 + api.hot : 1, hide = api.add ? 0 : 1;
+    if (api.add || api.hot > 0) {
+      if (soft || Math.abs((x1 - x0) * (y3 - y0) - (y1 - y0) * (x3 - x0)) > 900) { // 細かい粒のにじみは見えないので、範囲に数えない
+        gx0 = Math.min(gx0, x0, x1, x2, x3); gx1 = Math.max(gx1, x0, x1, x2, x3); gy0 = Math.min(gy0, y0, y1, y2, y3); gy1 = Math.max(gy1, y0, y1, y2, y3);
+      }
+      if (soft) { /* 小さな面へは flush がまとめて描く */ } else if (glows && glowTex[glows - 1] === tex && glowEnd[glows - 1] === quads) glowEnd[glows - 1] = quads + 1;
       else { glowTex[glows] = tex; glowAt[glows] = quads; glowEnd[glows] = quads + 1; glows += 1; }
     }
+    if (!soft) api.painted += Math.abs((x1 - x0) * (y3 - y0) - (y1 - y0) * (x3 - x0)) / (W * H);
     let n = quads * 4 * F;
     for (let i = 0; i < 4; i++) {
       const right = i === 1 || i === 2, low = i > 1;
       f32[n] = i === 0 ? x0 : i === 1 ? x1 : i === 2 ? x2 : x3; f32[n + 1] = i === 0 ? y0 : i === 1 ? y1 : i === 2 ? y2 : y3;
       f32[n + 2] = right ? u1 : u0; f32[n + 3] = low ? v1 : v0;
-      f32[n + 4] = low ? a1 : a0; f32[n + 5] = api.add;
+      f32[n + 4] = (low ? a1 : a0) * e; f32[n + 5] = (low ? a1 : a0) * hide;
       f32[n + 6] = right ? lx1 : lx0; f32[n + 7] = low ? ly1 : ly0;
       f32[n + 8] = rs; f32[n + 9] = rw; u32[n + 10] = api.tint;
       n += F;
@@ -133,7 +145,12 @@ const battleFxBoostRenderer = (canvas, { onLost = null, soft = false } = {}) => 
   };
 
   const api = {
+    painted: 0, // 塗った画素の合計(画面の何枚分か)。重さを測る道具が読む
+    lite: false, mirror: false, // 組み立ての側の印(粒と煙を減らす・左右を返して描いている)
     alpha: 1, add: 0,
+    hot: 0,        // 通常の重ねに、同じ絵の光を足す割合(加算でもう1回描くのと同じ見た目)
+    soft: false,   // 大きなぼんやりした光。1/4 の面だけに描いて、敵の後ろへ広げる
+    gain: 1,       // 置く物すべての濃さに掛ける(消えぎわ)
     tint: 0,       // 塗り替える色(battleFxBoostTint)。0 = そのまま
     reveal: null,  // [中心x, 中心y, 始まりの角度, 見せる幅] … 絵の画素で。角度の順に少しずつ見せる
     get dead() { return dead; }, get width() { return W; }, get height() { return H; }, get density() { return density; },
@@ -147,7 +164,7 @@ const battleFxBoostRenderer = (canvas, { onLost = null, soft = false } = {}) => 
       small[0] = makeSmall(Math.max(1, Math.round(w / 4)), Math.max(1, Math.round(h / 4)));
       small[1] = makeSmall(Math.max(1, Math.round(w / 16)), Math.max(1, Math.round(h / 16)));
     },
-    begin() { quads = 0; runs = 0; glows = 0; depth = 0; useReveal = false; M[0] = 1; M[1] = 0; M[2] = 0; M[3] = 1; M[4] = 0; M[5] = 0; api.alpha = 1; api.add = 0; api.tint = 0; api.reveal = null; tick += 1; },
+    begin() { quads = 0; runs = 0; glows = 0; depth = 0; useReveal = false; M[0] = 1; M[1] = 0; M[2] = 0; M[3] = 1; M[4] = 0; M[5] = 0; api.alpha = 1; api.gain = 1; api.add = 0; api.tint = 0; api.reveal = null; tick += 1; api.hot = 0; api.soft = false; softs = 0; mark = -1; gx0 = gy0 = 1e6; gx1 = gy1 = -1e6; },
     save() { const s = stack[depth] || (stack[depth] = new Float64Array(7)); for (let i = 0; i < 6; i++) s[i] = M[i]; s[6] = api.alpha; depth += 1; },
     restore() { if (!depth) return; depth -= 1; const s = stack[depth]; for (let i = 0; i < 6; i++) M[i] = s[i]; api.alpha = s[6]; },
     translate(x, y) { M[4] += M[0] * x + M[2] * y; M[5] += M[1] * x + M[3] * y; },
@@ -155,11 +172,22 @@ const battleFxBoostRenderer = (canvas, { onLost = null, soft = false } = {}) => 
     scale(x, y) { M[0] *= x; M[1] *= x; M[2] *= y; M[3] *= y; },
     // 絵を1枚置く。sp = sprite() か actor() の返し。sx〜sh を渡すと絵の一部だけ。fade = 上のふちの濃さの割合(下から当たる光)
     draw(sp, x, y, w, h, sx = 0, sy = 0, sw = sp ? sp.w : 0, sh = sp ? sp.h : 0, fade = 1) {
-      if (!sp || !sp.set.tex || api.alpha <= 0.003) return;
+      const al = Math.min(1, api.alpha) * api.gain;
+      if (!sp || !sp.set.tex || al <= 0.003) return;
       if (Math.max(Math.abs(M[0]), Math.abs(M[1])) * Math.abs(w) < 0.4) return;
-      const T = sp.set, a = Math.min(1, api.alpha), rv = api.reveal;
+      const T = sp.set, a = al, rv = api.reveal;
       T.used = tick;
       if (rv) useReveal = true;
+      if (sp.mesh && fade === 1) { // 透明な所を貼らない
+        const kx = w / sw, ky = h / sh, m = sp.mesh, a0 = M[0], b0 = M[1], c0 = M[2], d0 = M[3], e0 = M[4], f0 = M[5];
+        for (let i = 0; i < m.length; i += 4) {
+          const u0 = Math.max(sx, m[i]), v0 = Math.max(sy, m[i + 1]), u1 = Math.min(sx + sw, m[i] + m[i + 2]), v1 = Math.min(sy + sh, m[i + 1] + m[i + 3]); if (u1 <= u0 || v1 <= v0) continue;
+          const xa = x + (u0 - sx) * kx, ya = y + (v0 - sy) * ky, xb = x + (u1 - sx) * kx, yb = y + (v1 - sy) * ky;
+          quad(T.tex, a0 * xa + c0 * ya + e0, b0 * xa + d0 * ya + f0, a0 * xb + c0 * ya + e0, b0 * xb + d0 * ya + f0, a0 * xb + c0 * yb + e0, b0 * xb + d0 * yb + f0, a0 * xa + c0 * yb + e0, b0 * xa + d0 * yb + f0,
+            (sp.x + u0) / T.w, (sp.y + v0) / T.h, (sp.x + u1) / T.w, (sp.y + v1) / T.h, a, a, rv ? u0 - rv[0] : 0, rv ? v0 - rv[1] : 0, rv ? u1 - rv[0] : 0, rv ? v1 - rv[1] : 0, rv ? rv[2] : 0, rv ? rv[3] : 9);
+        }
+        return;
+      }
       const X = x + w, Y = y + h, ax = M[0], ay = M[1], bx = M[2], by = M[3], ox = M[4], oy = M[5];
       quad(T.tex, ax * x + bx * y + ox, ay * x + by * y + oy, ax * X + bx * y + ox, ay * X + by * y + oy, ax * X + bx * Y + ox, ay * X + by * Y + oy, ax * x + bx * Y + ox, ay * x + by * Y + oy,
         (sp.x + sx + 0.5) / T.w, (sp.y + sy + 0.5) / T.h, (sp.x + sx + sw - 0.5) / T.w, (sp.y + sy + sh - 0.5) / T.h, a * fade, a,
@@ -170,41 +198,50 @@ const battleFxBoostRenderer = (canvas, { onLost = null, soft = false } = {}) => 
       if (!sp || !sp.set.tex || pts.length < 2) return;
       const T = sp.set, v = (sp.y + sp.h / 2) / T.h, u0 = (sp.x + 0.5) / T.w, u1 = (sp.x + sp.w - 0.5) / T.w, n = pts.length;
       T.used = tick;
+      const m0 = M[0], m1 = M[1], m2 = M[2], m3 = M[3], m4 = M[4], m5 = M[5], al = Math.min(1, a) * api.gain;
       let lx = 0, ly = 0, rx = 0, ry = 0;
       for (let i = 0; i < n; i++) {
         const p = pts[Math.max(0, i - 1)], q = pts[Math.min(n - 1, i + 1)], L = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1, w = (w0 + (w1 - w0) * i / (n - 1)) / 2;
         const nx = -(q[1] - p[1]) / L * w, ny = (q[0] - p[0]) / L * w, x = pts[i][0], y = pts[i][1];
-        if (i) quad(T.tex, lx, ly, rx, ry, x - nx, y - ny, x + nx, y + ny, u0, v, u1, v, a, a, 0, 0, 0, 0, 0, 9);
-        lx = x + nx; ly = y + ny; rx = x - nx; ry = y - ny;
+        const ax = m0 * (x + nx) + m2 * (y + ny) + m4, ay = m1 * (x + nx) + m3 * (y + ny) + m5, bx = m0 * (x - nx) + m2 * (y - ny) + m4, by = m1 * (x - nx) + m3 * (y - ny) + m5;
+        if (i) quad(T.tex, lx, ly, rx, ry, bx, by, ax, ay, u0, v, u1, v, al, al, 0, 0, 0, 0, 0, 9);
+        lx = ax; ly = ay; rx = bx; ry = by;
       }
     },
     // 積んだ物を画面へ出す
+    // ここまでに置いた物の上・このあとに置く物の下に、にじみと大きな光を差し込む
+    behind() { mark = quads; },
     flush(bloom = 0) {
       if (dead || !small[0]) return false;
-      const P = useReveal ? reveal : plain;
-      const glowAll = quads; // にじみの面を画面いっぱいに貼る四角を、最後に3つ足す
-      api.add = 1; api.tint = 0;
-      const keep = runs, full = (tex, a) => { runs = 0; quad(tex, 0, 0, W, 0, W, H, 0, H, 0, 1, 1, 0, a, a, 0, 0, 0, 0, 0, 9); };
-      const lights = glows;
+      const last = quads, keep = runs, lights = glows, spots = softs;
       if (quads > BATTLE_FX_BOOST_QUADS - 3) return false;
-      const t0 = runTex[0], r0 = runAt[0];
-      full(small[0].t, 1); full(small[0].t, bloom * 0.55); full(small[1].t, bloom);
-      runs = keep; runTex[0] = t0; runAt[0] = r0; glows = lights;
-      gl.useProgram(P.pr); gl.uniform2f(P.s, W, H);
+      const x0 = Math.max(0, gx0 - 24), y0 = Math.max(0, gy0 - 24), x1 = Math.min(W, gx1 + 24), y1 = Math.min(H, gy1 + 24), glow = ((bloom > 0.003 && lights > 0) || spots > 0) && x1 > x0 && y1 > y0;
+      if (glow) { // にじみを貼る四角3つ: 1/4 の面 → 1/16 の面 → 1/4 の面へ戻す → 画面(光る物のある範囲だけ・1回)
+        api.add = 1; api.tint = 0; api.hot = 0; api.soft = false; api.gain = 1;
+        const full = (tex, a, l, t, r, b) => quad(tex, l, t, r, t, r, b, l, b, l / W, 1 - t / H, r / W, 1 - b / H, a, a, 0, 0, 0, 0, 0, 9);
+        full(small[0].t, 1, 0, 0, W, H); full(small[1].t, 1.8, 0, 0, W, H); api.painted -= 2; full(small[0].t, 1, x0, y0, x1, y1);
+      }
       gl.bufferData(gl.ARRAY_BUFFER, f32.subarray(0, quads * 4 * F), gl.DYNAMIC_DRAW);
-      const put = (tex, at, n) => { gl.bindTexture(gl.TEXTURE_2D, tex); gl.drawElements(gl.TRIANGLES, n * 6, gl.UNSIGNED_SHORT, at * 12); };
-      const into = (b) => { gl.bindFramebuffer(gl.FRAMEBUFFER, b ? b.f : null); gl.viewport(0, 0, b ? b.w : canvas.width, b ? b.h : canvas.height); gl.clear(gl.COLOR_BUFFER_BIT); };
-      const glow = bloom > 0.003 && lights > 0;
-      if (glow) { into(small[0]); for (let i = 0; i < lights; i++) put(glowTex[i], glowAt[i], glowEnd[i] - glowAt[i]); into(small[1]); put(small[0].t, glowAll, 1); }
+      let used = null, level = 0; // 角度で少しずつ見せる物だけ、重いほうの計算を使う
+      const use = (P, m) => { if (used === P && level === m) return; if (used !== P) { gl.useProgram(P.pr); gl.uniform2f(P.s, W, H); used = P; } if (P.m) gl.uniform1f(P.m, m); level = m; };
+      const put = (tex, at, n) => { if (n <= 0) return; gl.bindTexture(gl.TEXTURE_2D, tex); gl.drawElements(gl.TRIANGLES, n * 6, gl.UNSIGNED_SHORT, at * 12); };
+      const into = (b, wipe = true) => { gl.bindFramebuffer(gl.FRAMEBUFFER, b ? b.f : null); gl.viewport(0, 0, b ? b.w : canvas.width, b ? b.h : canvas.height); if (wipe) gl.clear(gl.COLOR_BUFFER_BIT); };
+      if (glow) {
+        into(small[0]); use(useReveal ? reveal : plain, bloom * 0.55); for (let i = 0; i < lights; i++) put(glowTex[i], glowAt[i], glowEnd[i] - glowAt[i]);
+        use(plain, 1); into(small[1]); put(small[0].t, last, 1); into(small[0], false); put(small[1].t, last + 1, 1);
+        for (let i = 0; i < spots; i++) put(softTex[i], softAt[i], 1);
+      }
       into(null);
-      for (let i = 0; i < keep; i++) put(runTex[i], runAt[i], (i + 1 < keep ? runAt[i + 1] : glowAll) - runAt[i]);
-      if (glow) { put(small[0].t, glowAll + 1, 1); put(small[1].t, glowAll + 2, 1); }
+      const over = () => { if (glow) { use(fast, -1); put(small[0].t, last + 2, 1); } };
+      let done = mark < 0;
+      for (let i = 0; i < keep; i++) { if (!done && runAt[i] >= mark) { over(); done = true; } if (runTex[i]) { use(runRev[i], -1); put(runTex[i], runAt[i], (i + 1 < keep ? runAt[i + 1] : last) - runAt[i]); } }
+      if (mark < 0 || !done) over();
       quads = 0; runs = 0; glows = 0; api.add = 0;
       return true;
     },
     clear() { if (dead) return; gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.clear(gl.COLOR_BUFFER_BIT); },
     // 組の絵を渡す。sprites = { 名前: [x, y, 幅, 高さ, 基準x, 基準y, …] }
-    addSet(name, image, sprites) {
+    addSet(name, image, sprites, mesh = null) {
       if (dead || !image) return false;
       api.dropSet(name);
       const w = image.naturalWidth || image.width, h = image.naturalHeight || image.height;
@@ -213,7 +250,7 @@ const battleFxBoostRenderer = (canvas, { onLost = null, soft = false } = {}) => 
       let total = set.bytes; for (const s of sets.values()) total += s.bytes;
       for (const [k, s] of [...sets].sort((a, b) => a[1].used - b[1].used)) { if (total <= BATTLE_FX_BOOST_TEX_MAX) break; if (s.used === tick && tick) continue; total -= s.bytes; api.dropSet(k); }
       try { set.tex = texture(image); } catch (e) { return false; }
-      for (const k of Object.keys(sprites)) { const r = sprites[k]; set.sprites.set(k, { set, x: r[0], y: r[1], w: r[2], h: r[3], px: r[4] == null ? r[2] / 2 : r[4], py: r[5] == null ? r[3] / 2 : r[5], more: r.slice(6) }); }
+      for (const k of Object.keys(sprites)) { const r = sprites[k]; set.sprites.set(k, { set, x: r[0], y: r[1], w: r[2], h: r[3], px: r[4] == null ? r[2] / 2 : r[4], py: r[5] == null ? r[3] / 2 : r[5], more: r.slice(6), mesh: (mesh && mesh[k]) || null }); }
       sets.set(name, set);
       return true;
     },
@@ -238,6 +275,7 @@ const battleFxBoostRenderer = (canvas, { onLost = null, soft = false } = {}) => 
       actors.set(key, { id, sp, bytes: w * h * 4 });
       return sp;
     },
+    actorOf: (key) => { const a = actors.get(key); return a ? a.sp : null; },
     dropActor(key) { const a = actors.get(key); if (!a) return; actors.delete(key); if (!dead) gl.deleteTexture(a.sp.set.tex); a.sp.set.tex = null; },
     // 握っているバイト数の目安(24-crash-watch の足あと用)
     bytes() { if (dead) return 0; let n = canvas.width * canvas.height * 8; for (const s of sets.values()) n += s.bytes; for (const a of actors.values()) n += a.bytes; return n; },
@@ -265,6 +303,7 @@ const BATTLE_FX_BOOST = (() => {
   const reduced = () => { try { return !!window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
   const api = {
     quality,
+    shown: false, // 戦いの画面が canvas を置いているか(BattleFxBoostStage)
     get renderer() { return r && !r.dead ? r : null; },
     // 強化した演出を出してよいか。load = 画面の軽さ。「軽め」「最軽量」・省エネ・動きを減らす設定では今までの演出のまま
     usable: ({ load = 'RICH', eco = false } = {}) => battleFxBoostOn() && !broken && !eco && load !== 'LIGHT' && load !== 'MINIMAL' && !reduced(),
@@ -280,14 +319,14 @@ const BATTLE_FX_BOOST = (() => {
     },
     close() { run += 1; loading.clear(); if (r) { r.dispose(); r = null; } },
     // 組の絵を読む。読めたら true。戦いを出たあとに届いた絵は捨てる
-    load(name, src, sprites) {
+    load(name, src, sprites, mesh = null) {
       if (!api.renderer) return Promise.resolve(false);
       if (r.hasSet(name)) return Promise.resolve(true);
       if (loading.has(name)) return loading.get(name);
       const mine = run;
       const job = new Promise((resolve) => {
         const im = new Image(), done = (ok) => { im.onload = im.onerror = null; im.src = ''; if (mine === run) loading.delete(name); resolve(ok); };
-        im.onload = () => { const go = () => done(mine === run && !!api.renderer && r.addSet(name, im, sprites)); if (im.decode) im.decode().then(go, go); else go(); };
+        im.onload = () => { const go = () => done(mine === run && !!api.renderer && r.addSet(name, im, sprites, mesh)); if (im.decode) im.decode().then(go, go); else go(); };
         im.onerror = () => done(false);
         im.src = src;
       });
