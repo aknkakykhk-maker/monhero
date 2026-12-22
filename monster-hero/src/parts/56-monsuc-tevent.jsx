@@ -154,6 +154,8 @@ const msxTevNextText = (run, o) => {
   const ST = msxSuc && msxSuc.SUC && msxSuc.SUC.STORY;
   if (!e.story || e.story >= 3 || !ST || !ST[e.story]) return '';
   const name = typeof msxMemberName === 'function' ? msxMemberName(m) : '編成のモンスター';
+  // 「受け継ぐもの」β3 の育成のその3は条件が違う(data/monhero-success.js の UK3・uk3Gate と同じ)
+  if (s.uk3 === 1 && e.story === 2) return `その3は、${name}の親密度が100、助手の親密度が\n80以上になって、友情タッグが起きたとき`;
   return s.bond[e.who] >= ST[e.story].need ? `その${e.story + 1}は、${name}の顔が出ている\nトレーニングをまた選んだとき` : `その${e.story + 1}は、${name}との\n親密度が ${ST[e.story].need} になったら`;
 };
 
