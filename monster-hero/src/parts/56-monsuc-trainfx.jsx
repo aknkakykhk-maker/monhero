@@ -165,7 +165,7 @@ const msxTfxActProps = (o) => {
   return { cls: ` tfx-${k}${shake ? ' tfx-shake sk2' : ''}`, style: shake ? (k === 'both' ? { '--sk': '1.55s', '--sk2': '1.92s' } : { '--sk': '1.5s', '--sk2': '1.78s' }) : undefined };
 };
 const msxTfxHearts = (n, d0, y0) => Array.from({ length: n }, (_, i) => (
-  <i key={`h${i}`} className="hrt" style={{ left: `${8 + ((i * 37) % 84)}%`, top: `${y0 + ((i * 23) % 40)}%`, '--fs': `${15 + (i % 3) * 5}px`, '--d': `${(d0 + i * 0.07).toFixed(2)}s` }} data-ki={msxKiOf('💗')}>{msxKit() ? null : i % 2 ? '💞' : '💗'}</i>));
+  <i key={`h${i}`} className="hrt" style={{ left: `${8 + ((i * 37) % 84)}%`, top: `${y0 + ((i * 23) % 40)}%`, '--fs': `${15 + (i % 3) * 5}px`, '--d': `${(d0 + i * 0.07).toFixed(2)}s` }}>{i % 2 ? '💞' : '💗'}</i>));
 const msxTfxBits = (n, d, em) => Array.from({ length: n }, (_, i) => {
   const a = (i / n) * Math.PI * 2; const r = 120 + (i % 3) * 30;
   return <i key={`b${i}`} className="bit" style={{ '--x': `${Math.round(Math.cos(a) * r)}px`, '--y': `${Math.round(Math.sin(a) * r)}px`, '--r': `${(i * 67) % 180}deg`, '--d': `${d}s` }}>{em[i % em.length]}</i>;
@@ -243,7 +243,7 @@ function MsxTrainResFx({ run, o, layer }) {
         {k !== 'tag' ? <span className="grays"/> : null}
         {k !== 'great' ? <span className="pastel"/> : null}
         {k !== 'tag' ? Array.from({ length: op.lite ? 4 : 9 }, (_, i) => <i key={`s${i}`} className="gstar" style={{ '--i': i, left: `${6 + ((i * 41) % 86)}%`, top: `${26 + ((i * 29) % 44)}%` }}>✦</i>) : null}
-        {k !== 'great' ? Array.from({ length: op.lite ? 3 : 6 }, (_, i) => <i key={`h${i}`} className="rhrt" style={{ '--i': i, '--fs': `${14 + (i % 3) * 5}px`, left: `${5 + ((i * 53) % 88)}%`, top: `${30 + ((i * 31) % 42)}%` }} data-ki={msxKiOf('💗')}>{msxKit() ? null : i % 2 ? '💞' : '💗'}</i>) : null}
+        {k !== 'great' ? Array.from({ length: op.lite ? 3 : 6 }, (_, i) => <i key={`h${i}`} className="rhrt" style={{ '--i': i, '--fs': `${14 + (i % 3) * 5}px`, left: `${5 + ((i * 53) % 88)}%`, top: `${30 + ((i * 31) % 42)}%` }}>{i % 2 ? '💞' : '💗'}</i>) : null}
       </div>);
   }
   // 手前: 顔つきのリボン(タッグ)・「伸び ×1.5」の札(大成功)。数は芯の結果から
