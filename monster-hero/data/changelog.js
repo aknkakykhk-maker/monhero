@@ -35,6 +35,12 @@
 // 迷ったら「公開初日に遊ぶ人がこれを読んで意味が分かるか」で決める。
 const CHANGELOG = [
   {
+    date: "2026-12-22 09:21", type:'fix', group:'rhythm', title:'モンヒロビートのモード選びで、助手の顔が隠れないようになりました', status:'new',
+    items:[
+      '画面の幅が狭いスマホや横向きで、助手の長い一言が顔にかかることがありました。顔も文字も見えるように、立ち絵の位置を合わせます。',
+    ],
+  },
+  {
     date: "2026-12-22 07:50", type:'content', group:'rhythm', status:'new',
     title:'ボス曲「DEINOS PHAINEIN」を追加しました',
     image:'images/song-art/deinos-phainein.jpg?v=7f2d4667598f',
