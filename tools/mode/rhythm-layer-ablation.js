@@ -29,6 +29,7 @@ const VARIANTS = {
   ...Object.fromEntries(['1', '2', '3'].map(k => ['hud' + k, { css: '', init: `localStorage.setItem('mh_rhythm_hud_look_v1','${k}')`, note: `演奏中の表示の案${k}(舞台は今のまま)` }])),
   low: { css: '', init: `localStorage.setItem('mh_rhythm_stage3d_proto_v1','low')`, note: '立体の舞台(試作・弱)' },
   ...Object.fromEntries([['bg', '背景'], ['road0', '手前の路面'], ['road1', '奥の路面と縁'], ['road2', '空中の面'], ['float', '結晶・粒・光の筋'], ['slab', '板と判定線'], ['withaa', '(外さず)ふちのならしを戻した物'], ['all', '舞台の部品を全部']].map(([k, n]) => ['p_' + k, { css: '', init: `localStorage.setItem('mh_rhythm_stage3d_proto_v1','on');window.__mhStage3dSkip='${k === 'all' ? 'bg road0 road1 road2 float slab' : k}'`, note: '試作から ' + n + ' を外す' }])),
+  ...Object.fromEntries([['bg', '背景'], ['road0', '手前の路面'], ['road1', '奥の路面と縁'], ['road2', '空中の面'], ['float', '結晶・粒・光の筋'], ['slab', '板と判定線'], ['withaa', '(外さず)ふちのならしを戻した物'], ['all', '舞台の部品を全部']].map(([k, n]) => ['m_' + k, { css: '', init: `localStorage.setItem('mh_rhythm_stage3d_proto_v1','mid');window.__mhStage3dSkip='${k === 'all' ? 'bg road0 road1 road2 float slab' : k}'`, note: '試作(中)から ' + n + ' を外す' }])),
   nomask: { css: nomask, note: 'マスクだけ外す' },
   still: { css: still, note: '変形を止める' },
   still_nomask: { css: nomask + still, note: '変形とマスクを両方やめる' },

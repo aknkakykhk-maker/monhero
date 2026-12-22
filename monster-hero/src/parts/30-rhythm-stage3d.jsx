@@ -505,7 +505,7 @@ const rhythmCreateStage3d=(gl,host)=>{
     addFx(x,y,lift,1,w*(.55+out*(.55+rank*.17))*calm,H*.030*(.6+out*(1+rank*.28))*calm,0,.35+fade*.5,tone,fade*fade*(.42+rank*.11));
     // 手元の芯(いちばん良い判定は虹)と、面にそって奥へ伸びる光
     const core=()=>addFx(x,y,lift,4,w*(rank>=4?.72+.10*out:.60+.16*out)*calm,(rank>=4?13:6.5+rank*2.3)*(1-.30*t),0,rank>=4?1:rank===3?.35:0,mixRgb(tone,WHITE,.15),Math.pow(fade,1.1)*(.7+rank*.13));
-    if(rank>=1&&quality)addFx(x,y,high,5,w*.5*(1-.25*t),y*(1-.16-.13*rank*(.6+.4*out)),0,0,mixRgb(base,tone,.4),Math.pow(fade,1.8)*(.20+.075*rank)*(1-.35*(hit.crowd||0)));
+    if(rank>=1&&quality&&!hit.ownBeam)addFx(x,y,high,5,w*.5*(1-.25*t),y*(1-.16-.13*rank*(.6+.4*out)),0,0,mixRgb(base,tone,.4),Math.pow(fade,1.8)*(.20+.075*rank)*(1-.35*(hit.crowd||0)));
     if(rank===3&&e>45){const u=(e-45)/560,o2=1-Math.pow(1-Math.min(1,u),3);addFx(x,y,lift,1,w*(.4+o2*1.45)*calm,H*.030*(.4+o2*2.2)*calm,0,.2,mixRgb(tone,WHITE,.35),Math.pow(Math.max(0,1-u),2)*.55);}
     if(rank>=1){const p=Math.exp(-e/(105+rank*22));addFx(x,y+2,lift,2,w*(.50+.12*rank)*(1-.35*t),H*(.075+.042*rank)*(.75+.35*out)*calm,0,hit.center*40,tone,p*(.16+.05*rank));}
     if(rank>=2)addFx(x,y,lift+2,3,(18+rank*8)*(1-.4*t)*calm,(18+rank*8)*(1-.4*t)*calm,0,0,mixRgb(tone,WHITE,.4),Math.exp(-e/95)*.42);
@@ -697,7 +697,7 @@ const rhythmCreateStage3d=(gl,host)=>{
     get thick(){return thick;},
     slab(raw,o){
       const c=o.failed?GREY:rgb(o.top),s=o.failed?GREY_SIDE:rgb(o.side);
-      addSlab(raw.x,raw.y,raw.w/2,raw.lift,o.h,o.thick||.4,o.glow||0,c,s,o.alpha,o.press||0,1);
+      addSlab(raw.x,raw.y,raw.w/2,raw.lift,o.h,o.thick||.4,o.glow||0,c,s,o.alpha,o.press||0,o.plain?0:1);
     },
     // 地上のスライドの区切りの線
     divider(x0,x1,y,alpha,h){addSlab((x0+x1)/2,y,(x1-x0)/2,0,h,.3,.25,DIV_TOP,DIV_SIDE,alpha,0,0);},

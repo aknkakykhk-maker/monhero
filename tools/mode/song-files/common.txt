@@ -14629,7 +14629,8 @@ const rhythmNoteCanvasGeometry=(note,yPx,visualLane,rect,noteHeight,releaseYpx=n
     out.raw={x:out.head.cx,y:centerY,w:out.head.w,lift:skyHead>0?liftOf(centerY)*skyHead:0,sky:skyHead};
     if(out.end)out.rawEnd={x:out.end.cx,y:endGroundY,w:out.end.w,lift:endGroundY-out.end.cy};
     out.sceneBand={travel:slideTravel,halfH:noteHeight/2};
-    if(rhythmNoteIsSlide(note)&&!rhythmSlideHasSky(note)&&!rhythmNoteIsNodeBand(note))out.rawLines=rhythmSlideCheckpointLines(note,slideTravel.chartNowMs,{...slideTravel,eclipseProjection:null},rect,noteHeight/2);
+    if(rhythmNoteIsNodeBand(note))out.rawNodes=rhythmSlideCheckpointLines(note,slideTravel.chartNowMs,{...slideTravel,window:false,gpu:false,eclipseProjection:null},rect,noteHeight/2,rhythmNodeBandTimes(note).nodes);
+    else if(rhythmNoteIsSlide(note)&&!rhythmSlideHasSky(note))out.rawLines=rhythmSlideCheckpointLines(note,slideTravel.chartNowMs,{...slideTravel,eclipseProjection:null},rect,noteHeight/2);
   }
   if(slideTravel?.eclipseProjection)slideTravel.eclipseProjection.geometry(out,endGroundY);
   return out;
@@ -17004,10 +17005,17 @@ const rhythmBuildCanvasRenderer=()=>{
       else drawHeadArrow(note,false,geo.head.cx,w,geo.head.cy-h*.95,size,o.depthScale||1);
     });
   };
+  // CHAIN SLIDE の節: 白い板を帯の幅の1.6倍で置く(幅はいまの drawNodeSteps と同じ。厚みはほかのノーツと同じ細さ)。奥の板から
+  const sceneNodes=(geo,o)=>{
+    if(o.failed||!geo.rawNodes)return;const K=scene.thick,c=sceneColors(HEADS.NODE_PLATE);
+    for(let i=geo.rawNodes.length-1;i>=0;i--){const l=geo.rawNodes[i],w=(l.x2-l.x1)*sizeScale*1.6;if(!(w>4))continue;
+      const depth=Math.max(.75,Math.min(1,rhythmProjectionDepth(rhythmClamp01(l.y/cssH))));
+      scene.slab({x:(l.x1+l.x2)/2,y:l.y,w,lift:0},{top:c.top,side:c.side,failed:false,alpha:o.alpha,h:Math.max(2.4,HEAD_H*HEAD_THICK*depth*sizeScale*K.ground*1.25),thick:.26,glow:.35,plain:true});}
+  };
   const sceneBand=(note,geo,o)=>{
     const g=geo.sceneBand,slide=rhythmNoteIsSlide(note),raw=geo.raw;
     scene.ribbon(note,g,{failed:o.failed,pressed:o.pressed,off:!!o.slideOff,alpha:o.alpha,size:sizeScale,still:!!lightweight,
-      rgb:slide?RHYTHM_NOTE_COLORS.SLIDE.rgb:RHYTHM_NOTE_COLORS.HOLD.rgb,
+      rgb:o.nodeBand?RHYTHM_NOTE_COLORS.NODE.rgb:slide?RHYTHM_NOTE_COLORS.SLIDE.rgb:RHYTHM_NOTE_COLORS.HOLD.rgb,
       lane:o.pressed&&raw?((raw.x/cssW-.5)/rhythmProjectionScale(raw.y/cssH)+.5)*RHYTHM_LANE_COUNT:undefined,high:raw?.sky||0});
   };
   const headStyle=(note,failed,monster)=>{
@@ -19341,7 +19349,17 @@ const rhythmBuildCanvasRenderer=()=>{
         if(elapsed>=end){hitSlots[slot]=null;continue;}
         touch();glowBegin();
         // 月蝕は空中・地上とも1組。クラシックの星と柱を重ねて描かない。
-        if(scene&&scene.ready&&!hit.big){glowEnd();scene.hit(hit,Math.max(0,elapsed));count++;continue;}
+        if(scene&&scene.ready&&!hit.big){
+          // 空中を叩いた柱の光(道の奥まで・設定 RHYTHM_HELL_SKY_HIT)と、フリックの炎・床の光は、いまの描き方をそのまま使う。
+          // 判定線での位置は舞台と同じで、カメラと傾きも同じ投影を通る
+          const p=Math.max(0,t),e=Math.max(0,elapsed);
+          if(hit.plume)drawPlume(hit,e,(RHYTHM_JUDGMENT_LINE_Y.ratio)*cssH);
+          if(hit.sky){
+            const beam=p<1?hitFrame(HIT_KEYS.beam,p):null,mode=RHYTHM_HELL_SKY_HIT.id;hit.ownBeam=mode!=='on';
+            if(beam&&beam.o>.002&&mode==='far')drawFarBeam(hit._skyColumn||(hit._skyColumn={center:hit.center,width:hit.width,skyHeight:hit.skyHeight,color:'#e9d5ff',filter:hit.filter}),beam.o*(1-.36*(hit.crowd||0))*.84);
+          }
+          ctx.globalAlpha=1;glowEnd();if(!hit.beamOnly)scene.hit(hit,e);count++;continue;
+        }
         if(eclipse&&!hit.big){
           drawEclipseHit(hit,Math.max(0,t),Math.max(0,elapsed));
           ctx.globalAlpha=1;glowEnd();count++;continue;
@@ -19635,6 +19653,7 @@ const rhythmBuildCanvasRenderer=()=>{
       const isSlide=!!(geo.slide||geo.slideGpu);
       // 試作3: 空中のノーツが一度でも出た曲だけ、空中の層(ガラスの床と柱)を描く
       if(floor3d3&&!skySeen&&(geo.skyShadow||rhythmSlideHasSky(note)))skySeen=true;
+      const nodeFlat=!!o.nodeBand&&(o.nodeFadeBand||!o.nodeSteps);
       if(o.pop===null){
         // 月蝕では空中の板・帯の真下を地上ノーツのために空ける。ミス時も床に写さない。
         if(!eclipse){
@@ -19651,7 +19670,8 @@ const rhythmBuildCanvasRenderer=()=>{
           ctx.lineCap='butt';ctx.globalAlpha=1;
         }
         if(geo.skyShadow&&isSlide&&geo.head&&!skyZOn()){const sh=geo.skyShadow,hd=geo.head;ctx.globalAlpha=o.alpha*.7;ctx.strokeStyle=`rgba(${o.slideRgb||RHYTHM_NOTE_COLORS.SLIDE.rgb},.75)`;ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(sh.cx,sh.cy);ctx.lineTo(hd.cx,hd.cy);ctx.stroke();ctx.globalAlpha=1;}
-        const sceneOn=!!(scene&&scene.ready&&geo.sceneBand&&!o.nodeBand);
+        // CHAIN SLIDE も舞台の帯と板で描く(比べるための古い2案『横線』『うすい帯』だけは、いまの描き方のまま)
+        const sceneOn=!!(scene&&scene.ready&&geo.sceneBand&&!nodeFlat);
         if(sceneOn&&(geo.band||isSlide))sceneBand(note,geo,o);
         else if(geo.band)drawBand(geo,o);
         if(geo.decor)drawDecor(geo,o);
@@ -19662,7 +19682,7 @@ const rhythmBuildCanvasRenderer=()=>{
         else if(geo.slideGpu)drawSlideGpu(note,geo,bandO);
         if(sceneOn&&geo.rawLines)for(const l of geo.rawLines){const d=rhythmProjectionDepth(l.y/cssH);scene.divider(l.x1,l.x2,l.y,o.alpha*(o.failed?.5:.85),1.2+2*d);}
         if(sceneOn&&geo.rawEnd&&note.endFlick!==true){
-          const kind=o.eclipseKind?rhythmEclipseSlideKind(note,note.endTimeMs,o.skyHand):null,tint=kind?HOLD_SPARK_TINT[kind]:null,c=RHYTHM_NOTE_COLORS[rhythmNoteIsSlide(note)?'SLIDE':'HOLD'];
+          const kind=o.eclipseKind?rhythmEclipseSlideKind(note,note.endTimeMs,o.skyHand):null,tint=kind?HOLD_SPARK_TINT[kind]:null,c=RHYTHM_NOTE_COLORS[o.nodeBand?'NODE':rhythmNoteIsSlide(note)?'SLIDE':'HOLD'];
           scene.slab({...geo.rawEnd,w:geo.rawEnd.w*sizeScale},{top:tint||c.mid,side:tint||c.lo,failed:o.failed,alpha:o.alpha,h:9.5*(.52+geo.end.scale*.48)*sizeScale,thick:.42,glow:o.failed?0:.4});
         }else drawEndBar(note,geo,o);
         if(holdTrace&&o.pressed&&!o.failed&&!o.slideOff&&!(eclipse&&trackOn&&note._trackOff)&&!sceneOn)this.drawHoldTrace(note,geo,o);
@@ -19672,14 +19692,14 @@ const rhythmBuildCanvasRenderer=()=>{
       // 押さえている最中の光は粒の下に敷く(粒の形は隠さない)。演出量「最小」では出さない
       // 指が帯から外れている間(slideOff)は出さない(2026-11-02 社長「外れても光が出ていて押せているように見える」)
       if(o.pressed&&!o.slideOff&&!o.failed&&o.pop===null&&effect!=='MINIMAL'&&!(eclipse&&trackOn&&note._trackOff)){
-        if(scene&&scene.ready&&geo.raw&&!o.nodeBand)scene.hold(geo.raw,{size:sizeScale,soft:lightweight});
+        if(scene&&scene.ready&&geo.raw&&!nodeFlat)scene.hold(geo.raw,{size:sizeScale,soft:lightweight});
         else drawHoldSpark(note,geo,o);
       }
       // 空中のノーツも、既定(plate)ではふつうの板(drawHead)で描く。旧スタイルは drawSkyTap(箱・星など)
       const skyPlate=!!(geo.skyShadow&&!isSlide&&geo.head&&isSkyPlate(note));
       // 案Z: 空中のタップ/フリックは半透明のガラスの箱(叩いて弾けるとき=popのときだけ従来の頭で描く)
       const skyGlass=skyPlate&&o.pop===null&&!o.failed&&skyZOn();
-      const sceneNote=!!(scene&&scene.ready&&geo.raw&&!o.nodeBand&&!note._mhCharge);
+      const sceneNote=!!(scene&&scene.ready&&geo.raw&&!nodeFlat&&!note._mhCharge);
       if(sceneNote){if(geo.head)sceneHead(note,geo,headOpts,skyPlate);}
       else if(skyGlass){
         const gopts=trackDim<1?{...o,alpha:o.alpha*trackDim}:o;drawGlassBox(geo.head,gopts,note.type==='FLICK'||note._rhythmOriginalType==='FLICK');
@@ -19687,7 +19707,7 @@ const rhythmBuildCanvasRenderer=()=>{
         if(note.type==='FLICK'||note._rhythmOriginalType==='FLICK')drawSkyFlickMark(note,geo.head,o);
       }else if(skyPlate||!(geo.skyShadow&&!isSlide&&o.pop===null))drawHead(note,geo,headOpts);
       // CHAIN SLIDE の節の印は、押さえている光と頭の板の上に描く(押さえている間、頭の板は判定ラインに留まるので、下に描くと重なった瞬間が隠れる)
-      if(o.nodeBand&&o.pop===null){if(o.nodeSteps)drawNodeSteps(note,geo,o);else drawNodeMarks(geo,o);}
+      if(o.nodeBand&&o.pop===null){if(sceneNote)sceneNodes(geo,o);else if(o.nodeSteps)drawNodeSteps(note,geo,o);else drawNodeMarks(geo,o);}
       // ききノーツ(r1119-141): 頭にききのリボンをぴょこんと付ける。必殺ノーツは上にピンクの剣を置き(リボンは右上へ)、叩いたら消える。顔と同じく最後にまとめて貼る
       if(note._mhCharge&&geo.head&&!o.failed&&o.pop===null&&rhythmNoteVisualType(note)==='TAP'){
         const fin=note._mhCharge===2,nh=HEAD_H*HEAD_THICK*(o.depthScale||1)*sizeScale*(fin?1.9:1),nw=geo.head.w*sizeScale*(fin&&(Number(note.subLaneWidth)||2)<=4?2.6:1),a=Math.min(1,o.alpha);
