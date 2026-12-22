@@ -69,9 +69,11 @@ const VIEW = PORTRAIT ? { width: 390, height: 844 } : { width: 844, height: 390 
   const server = await serve();
   const PORT = server.address().port;
   const browser = await playwright.chromium.launch({ executablePath: '/opt/pw-browsers/chromium', args: ['--autoplay-policy=no-user-gesture-required'] });
-  const context = await browser.newContext({ viewport: VIEW, isMobile: true, hasTouch: true, deviceScaleFactor: SHOT_DIR ? 2 : 1 });
+  const context = require('./separate-players').separatePlayers(browser, { viewport: VIEW, isMobile: true, hasTouch: true, deviceScaleFactor: SHOT_DIR ? 2 : 1 });
   await context.addInitScript(FAKE_WS);
   const errors = [];
+  // 窓を閉じ続ける。ページを開き直すと止まるので、開き直したあとにもう一度呼ぶ
+  const keepClosing = (page) => page.evaluate(() => { setInterval(() => { const d = document.querySelector('[role=dialog]'); if (!d) return; const b = d.querySelector('button[aria-label="次へ"],button[aria-label="閉じる"]') || [...d.querySelectorAll('button')].find((x) => /受け取|閉じる|とじる|OK|(?:始|はじ)める|(?:分|わ)かった|^次へ|あとで|見た/.test(x.innerText)); if (b) b.click(); }, 250); });
   const open = async (name, icon) => {
     const page = await context.newPage();
     page.on('pageerror', (e) => errors.push(`${name}: ${e.message}`));
@@ -90,7 +92,7 @@ const VIEW = PORTRAIT ? { width: 390, height: 844 } : { width: 844, height: 390 
     await page.mouse.click(VIEW.width / 2, VIEW.height / 2);
     await page.waitForTimeout(3000);
     // お知らせ・ギフトなどの吹き出しは閉じ続ける
-    await page.evaluate(() => { setInterval(() => { const d = document.querySelector('[role=dialog]'); if (!d) return; const b = d.querySelector('button[aria-label="次へ"],button[aria-label="閉じる"]') || [...d.querySelectorAll('button')].find((x) => /受け取|閉じる|とじる|OK|(?:始|はじ)める|(?:分|わ)かった|^次へ|あとで|見た/.test(x.innerText)); if (b) b.click(); }, 250); });
+    await keepClosing(page);
     await page.waitForFunction(() => document.querySelector('button[data-home-fac="rhythm"]') && !document.querySelector('[role=dialog]'), null, { timeout: 40000 });
     await page.locator('button[data-home-fac="rhythm"]').click();
     await page.waitForSelector('[data-rhythm-mode-select]', { timeout: 30000 });
@@ -145,6 +147,7 @@ const VIEW = PORTRAIT ? { width: 390, height: 844 } : { width: 844, height: 390 
     const A2 = A;
     await A2.waitForFunction(() => document.body && document.body.innerText.includes('TAP TO START'), null, { timeout: 60000 });
     await A2.getByText('TAP TO START').click(); await A2.waitForTimeout(2500); await A2.mouse.click(VIEW.width / 2, VIEW.height / 2); await A2.waitForTimeout(3000);
+    await keepClosing(A2); // 自分の端末ではまだ見ていない案内(クリスマスの案内など)が出る。前はほかの人が閉じた印を借りていた
     // 開き直しは部屋に入ったままのタブを読み直すので、落ちの見張り(24-crash-watch.jsx)が「前回、〜の途中でゲームが終わってしまったようです」の
     // 窓を出す(2026-12-20 から CI で止まっていた)。この検査が見たいのは曲の覚え方なので、窓は閉じて進む
     await A2.waitForFunction(() => { const c = document.querySelector('[data-crash-notice-close]'); if (c) c.click(); return document.querySelector('button[data-home-fac="rhythm"]') && !document.querySelector('[role=dialog]'); }, null, { timeout: 40000, polling: 500 });
