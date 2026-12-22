@@ -12,7 +12,8 @@
 // 変更と関係のない失敗を分ける(2026-12-08 r1207-012 追記3 社長の選択「1-A+1-B」)。--history <history.json>(wide-checks-history.js が CI で作る)を渡すと:
 //   ・夜の全検査(main・36 時間以内)でも同じ落ち方をした物 → 「元から(夜の全検査でも落ちる)」。元から落ちる一覧(手で作る json)を毎朝作り直すのと同じ働き
 //   ・ここ 24 時間に、ほかの PR(枝)3 本以上で**同じ所が**落ちた物 → 「不安定」(2026-12-23: 名前だけでなく落ちた所まで見る。
-//     1つでも新しい所が混ざる・件数が増えている・落ちた所が分からない物は、新しい赤として止める)
+//     main に入っていないコミットを共有する枝は1本と数え、この PR と共有する枝は数えない。
+//     1つでも新しい所が混ざる・待ちすぎ(時間切れ)で止まった所が分からない・件数が増えている・落ちた所が分からない物は、新しい赤として止める)
 //   ・撮り比べと、いつも回す短い検査は、どちらにも入れない(必ず止める)。保存データ・ランキングの検査は「不安定」に入れない
 //   台(wide-checks-shard)も同じ見分けをして、数えない赤だけなら緑で終わる(--judge・2026-12-23 社長「止めずに通す」)。新しい赤なら台も赤のまま
 //   (台が赤なら「失敗した仕事だけ回し直す」で検査から回し直せる)。通した赤と「知らせ:」は記録し、24 時間に3回以上なら知らせる(repeat・ctx.js brief)
@@ -50,19 +51,64 @@ function placesOf(r) {
   return out;
 }
 const countOf = r => Math.max(0, ...failLinesOfResult(r).flatMap(l => [...String(l).matchAll(/(\d+)\s*件/g)].map(m => Number(m[1]))));
-// ほかの枝でも同じ所が落ちていれば、その枝の数を返す。others: [{ branch, bad: { command, status, failLines } }]
-function flakyBranches(r, others) {
-  const n = list => new Set(list.map(o => o.branch)).size;
-  if (r.status === 'TIMEOUT') return n(others.filter(o => o.bad.status === 'TIMEOUT'));
-  if (r.status !== 'NG') return 0;
-  const mine = [...placesOf(r)], same = others.filter(o => o.bad.status === 'NG');
-  if (!mine.length || !same.length || countOf(r) > Math.max(...same.map(o => countOf(o.bad)))) return 0;
-  const seen = same.map(o => ({ branch: o.branch, places: placesOf(o.bad) }));
-  return Math.min(...mine.map(p => n(seen.filter(s => s.places.has(p)))));
+// 待ちすぎの赤は、何を待っていたかが行に出ないことがある。同じ文でも同じ所とは言えない
+const TIMEOUT_LINE_RE = /Timeout\s*#?\s*ms exceeded|timed? ?out|時間切れ/i;
+// 枝の組。main に入っていないコミットを1つでも共有する枝(積んだ枝・控え・まとめの枝)は1つに数え、この PR と共有する枝は外す。
+// commitsOf(sha): main に入っていないコミットの印の一覧。分からなければ null。分からない枝は数えない。この PR が分からなければ1本も数えない
+function independentGroups(others, mySha, commitsOf) {
+  const mine = mySha && commitsOf(mySha);
+  if (!mine || !mine.length) return new Map();
+  const byBranch = new Map(), unknown = new Set();
+  for (const o of others) {
+    const list = o.sha && commitsOf(o.sha);
+    if (!list) { unknown.add(o.branch); continue; }
+    if (!byBranch.has(o.branch)) byBranch.set(o.branch, new Set());
+    // もう main に入った枝は、互いに積んでいたかが分からないので、まとめて1つ
+    for (const c of list.length ? list : ['main に入った枝']) byBranch.get(o.branch).add(c);
+  }
+  const groupOf = new Map(), groups = [];
+  for (const [branch, set] of byBranch) {
+    if (unknown.has(branch)) continue;
+    const hit = groups.filter(g => [...set].some(c => g.commits.has(c)));
+    const g = { commits: new Set(set), branches: [branch] };
+    for (const h of hit) { h.commits.forEach(c => g.commits.add(c)); g.branches.push(...h.branches); groups.splice(groups.indexOf(h), 1); }
+    groups.push(g);
+  }
+  for (const g of groups) if (!mine.some(c => g.commits.has(c))) for (const b of g.branches) groupOf.set(b, g);
+  return groupOf;
 }
-// history: { nightly: { at, onMain, results }, recent: [{ branch, at, bad: [{ command, status, failLines }] }], branch } / now: 比べる時刻(ミリ秒)
+// ほかの枝でも同じ所が落ちていれば、別々の枝の組の数を返す。others: [{ branch, sha, bad: { command, status, failLines } }]
+function flakyBranches(r, others, mySha, commitsOf) {
+  if (r.status !== 'NG') return 0; // 検査ごとの時間切れは、止まった所が分からない
+  const mine = [...placesOf(r)], same = others.filter(o => o.bad.status === 'NG');
+  if (!mine.length || !same.length || failLinesOfResult(r).map(normFailLine).some(l => TIMEOUT_LINE_RE.test(l))) return 0;
+  if (countOf(r) > Math.max(...same.map(o => countOf(o.bad)))) return 0;
+  const seen = same.map(o => ({ branch: o.branch, places: placesOf(o.bad) }));
+  const least = key => Math.min(...mine.map(p => new Set(seen.filter(s => s.places.has(p)).map(key).filter(Boolean)).size));
+  if (least(s => s.branch) < FLAKY_MIN_BRANCHES) return 0; // 候補にならない時は、コミットを取り寄せない
+  const groups = independentGroups(same, mySha, commitsOf);
+  return least(s => groups.get(s.branch));
+}
+// main に入っていないコミットの印。写したコミット(cherry-pick)も同じ物と分かるよう、書いた時刻と題も印にする
+function commitsFromApi() {
+  const memo = new Map(), repo = process.env.GITHUB_REPOSITORY || 'aknkakykhk-maker/monhero';
+  return sha => {
+    if (!memo.has(sha)) {
+      let list = null;
+      try {
+        const r = require('child_process').spawnSync('gh', ['api', `repos/${repo}/compare/main...${sha}?per_page=100`], { encoding: 'utf8', maxBuffer: 1 << 27, timeout: 60000 });
+        const j = r.status === 0 ? JSON.parse(r.stdout) : null;
+        if (j && Array.isArray(j.commits) && j.commits.length === j.total_commits) list = j.commits.flatMap(c => [c.sha, `${c.commit.author.date} ${c.commit.message.split('\n')[0]}`]);
+      } catch (e) { /* 分からない = 数えない */ }
+      if (!list) console.log(`(${String(sha).slice(0, 8)} のコミットの一覧を取れなかった。この枝は数えない)`);
+      memo.set(sha, list);
+    }
+    return memo.get(sha);
+  };
+}
+// history: { nightly: { at, onMain, results }, recent: [{ branch, sha, at, bad: [{ command, status, failLines }] }], branch, sha } / now: 比べる時刻(ミリ秒)
 // strict: いつも回す短い検査。PR では build で二重に回さなくなった分、ここで落ちたら「元から」「不安定」に入れず必ず数える(build と同じ厳しさ)
-function classify(bad, history, now, strict = new Set()) {
+function classify(bad, history, now, strict = new Set(), commitsOf = () => null) {
   const out = { mainFail: [], flaky: [], fresh: [] };
   const h = history || {};
   const nightly = h.nightly && h.nightly.onMain && Array.isArray(h.nightly.results) && (now - Date.parse(h.nightly.at)) <= NIGHTLY_MAX_HOURS * 3600e3 ? new Map(h.nightly.results.map(r => [r.command, r])) : null;
@@ -70,11 +116,11 @@ function classify(bad, history, now, strict = new Set()) {
   const others = new Map();
   for (const x of Array.isArray(h.recent) ? h.recent : []) {
     if (!x || !x.branch || x.branch === h.branch || !(now - Date.parse(x.at) <= RECENT_HOURS * 3600e3)) continue;
-    for (const b of x.bad || []) { if (!others.has(b.command)) others.set(b.command, []); others.get(b.command).push({ branch: x.branch, bad: b }); }
+    for (const b of x.bad || []) { if (!others.has(b.command)) others.set(b.command, []); others.get(b.command).push({ branch: x.branch, sha: x.sha, bad: b }); }
   }
   for (const r of bad) {
     if (strict.has(r.command) || NEVER_PASS.has(baseName(r.command))) { out.fresh.push(r); continue; }
-    const n = PROTECT_RE.test(r.command) ? 0 : flakyBranches(r, others.get(r.command) || []);
+    const n = PROTECT_RE.test(r.command) ? 0 : flakyBranches(r, others.get(r.command) || [], h.sha, commitsOf);
     if (!['NG', 'TIMEOUT'].includes(r.status)) out.fresh.push(r);
     // 落ち方の行は数字を比べないので、件数が main より増えていれば「元から」にしない
     else if (nightly && sameAsNightly(r, nightly.get(r.command)) && countOf(r) <= countOf(nightly.get(r.command))) out.mainFail.push(r);
@@ -95,13 +141,13 @@ function repeats(passed, history, now) {
 }
 
 // 台1つ分を見分ける。割り当てた検査を全部回していなければ、見分けずに止める
-function judgeShard(shard, history, now, strict) {
+function judgeShard(shard, history, now, strict, commitsOf) {
   const s = shard && shard.shard;
   if (!s || !Array.isArray(s.assigned) || !Array.isArray(shard.results)) return { problems: ['台の結果の形が違う'], fresh: [], mainFail: [], flaky: [] };
   const ran = new Set(shard.results.map(r => r.command));
   const problems = s.assigned.filter(c => !ran.has(c)).map(c => `${c} を回していない`);
   const bad = shard.results.filter(r => !['OK', 'SKIP'].includes(r.status) && !r.knownFail);
-  return { problems, ...classify(bad, history, now, strict) };
+  return { problems, ...classify(bad, history, now, strict, commitsOf) };
 }
 const alwaysSet = () => new Set(JSON.parse(fs.readFileSync(path.join(__dirname, 'run-checks-always.json'), 'utf8')).checks);
 // node tools/wide-checks-merge.js --judge <台の結果.json> … 赤があるときだけ、照らし合わせの材料を取り寄せて見分ける
@@ -113,7 +159,7 @@ function judgeMain(file) {
     require('child_process').spawnSync(process.execPath, [path.join(__dirname, 'wide-checks-history.js'), tmp], { stdio: 'inherit' });
     let history = null;
     try { history = JSON.parse(fs.readFileSync(tmp, 'utf8')); } catch (e) { console.log(`(照らし合わせの材料が無い: ${e.message}。全部数える)`); }
-    j = judgeShard(shard, history, Date.now(), alwaysSet());
+    j = judgeShard(shard, history, Date.now(), alwaysSet(), commitsFromApi());
   }
   for (const r of j.mainFail) console.log(`元から(main の夜の検査でも同じ落ち方・止めない): ${r.command}`);
   for (const r of j.flaky) console.log(`不安定(ほかの PR ${r.flakyBranches} 本でも同じ所が落ちた・止めない): ${r.command}`);
@@ -212,7 +258,7 @@ function main() {
     strict = alwaysSet();
     problems.push(...missingAlways(merged, strict));
   }
-  const cls = classify(allBad, history, Date.now(), strict);
+  const cls = classify(allBad, history, Date.now(), strict, commitsFromApi());
   const bad = cls.fresh;
   for (const r of cls.mainFail) r.mainFail = true;
   for (const r of cls.flaky) r.flaky = true;

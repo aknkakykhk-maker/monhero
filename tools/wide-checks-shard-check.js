@@ -154,7 +154,7 @@ for (const n of [1, 2, 3, 4, 5, 8]) {
   ck('分け方: 夜の全検査と違う落ち方 → 新しく落ちた', classify([ng('a-check.js', 'ほかの所')], { nightly, recent: [] }, now).fresh.length === 1);
   ck('分け方: 古い夜の結果(36 時間より前)は使わない', classify([ng('a-check.js', '壊れた')], { nightly: { ...nightly, at: '2026-12-06T00:00:00Z' }, recent: [] }, now).fresh.length === 1);
   ck('分け方: main で回していない夜の結果は使わない', classify([ng('a-check.js', '壊れた')], { nightly: { ...nightly, onMain: false }, recent: [] }, now).fresh.length === 1);
-  const c2 = classify([ng('f-check.js', 'x')], { recent, branch: 'me' }, now);
+  const c2 = classify([ng('f-check.js', 'x')], { recent: recent.map(x => ({ ...x, sha: x.branch })), branch: 'me', sha: 'me' }, now, new Set(), sha => [sha]);
   ck('分け方: ほかの PR 3 本以上で落ちた → 不安定', c2.flaky.length === 1 && c2.flaky[0].flakyBranches === 3);
   ck('分け方: 自分の枝は数えない(2 本だけ → 新しく落ちた)', classify([ng('g-check.js', 'x')], { recent, branch: 'z' }, now).fresh.length === 1);
   ck('分け方: 24 時間より前の PR は数えない', classify([ng('h-check.js', 'x')], { recent: recent.concat([{ branch: 'old2', at: '2026-12-06T00:00:00Z', bad: [ng('h-check.js', 'x')] }, { branch: 'old3', at: '2026-12-06T00:00:00Z', bad: [ng('h-check.js', 'x')] }]) }, now).fresh.length === 1);
@@ -165,8 +165,9 @@ for (const n of [1, 2, 3, 4, 5, 8]) {
   const { judgeShard, repeats, passedOf } = require('./wide-checks-merge');
   const now = Date.parse('2026-12-23T00:00:00Z'), at = '2026-12-22T20:00:00Z';
   const ng = (command, ...failLines) => ({ command, status: 'NG', failLines });
-  const others = (...bad) => ({ branch: 'me', nightly: null, recent: ['a', 'b', 'c'].map(branch => ({ branch, at, bad })) });
-  const judge = (r, h, strict) => judgeShard({ shard: { assigned: [r.command] }, results: [r] }, h, now, strict);
+  const others = (...bad) => ({ branch: 'me', sha: 'me', nightly: null, recent: ['a', 'b', 'c'].map(branch => ({ branch, sha: branch, at, bad })) });
+  const own = sha => [sha]; // どの枝も別々のコミットだけを持つ
+  const judge = (r, h, strict, commitsOf = own) => judgeShard({ shard: { assigned: [r.command] }, results: [r] }, h, now, strict, commitsOf);
   const passes = (...a) => { const j = judge(...a); return !j.fresh.length && !j.problems.length; };
   const wrap = 'ui/x-wrap-check.js', two = 'NG: 字が崩れていない — 2件 例: 横: 「あ」 | 縦: 「い」';
   ck('試し: ほかの PR 3本と同じ所だけなら通す', passes(ng(wrap, two), others(ng(wrap, two))));
@@ -175,7 +176,17 @@ for (const n of [1, 2, 3, 4, 5, 8]) {
   ck('試し: 例に出ない所が増えた(件数だけ増えた)ら止める', !passes(ng(wrap, two.replace('2件', '3件')), others(ng(wrap, two))));
   ck('試し: 同じ検査の別の項目が落ちたら止める', !passes(ng(wrap, two, 'NG: 画面が開く'), others(ng(wrap, two))));
   ck('試し: 落ちた所が分からない赤は止める', !passes(ng(wrap), others(ng(wrap))) && !passes(ng(wrap, 'NG 1件'), others(ng(wrap, 'NG 1件'))));
-  ck('試し: 時間切れは、時間切れどうしだけ同じとみなす', passes({ command: wrap, status: 'TIMEOUT' }, others({ command: wrap, status: 'TIMEOUT' })) && !passes({ command: wrap, status: 'TIMEOUT' }, others(ng(wrap, two))));
+  const slow = 'Error: locator.click: Timeout 30000ms exceeded.';
+  ck('試し: 検査ごとの時間切れ(TIMEOUT)は、ほかの PR も時間切れでも止める', !passes({ command: wrap, status: 'TIMEOUT' }, others({ command: wrap, status: 'TIMEOUT' })));
+  ck('試し: 待ちすぎの文だけの赤・待ちすぎが混ざった赤は止める', !passes(ng(wrap, slow), others(ng(wrap, slow))) && !passes(ng(wrap, 'NG: 検査が最後まで進む — page.waitForFunction: Timeout 40000ms exceeded.'), others(ng(wrap, 'NG: 検査が最後まで進む — page.waitForFunction: Timeout 40000ms exceeded.'))) && !passes(ng(wrap, two, slow), others(ng(wrap, two, slow))));
+  const share = table => sha => table[sha] || null;
+  const seen = (table) => passes(ng(wrap, two), others(ng(wrap, two)), undefined, share(table));
+  ck('試し: 別々のコミットの3本なら通す(下の比べる元)', seen({ me: ['m'], a: ['1'], b: ['2'], c: ['3'] }));
+  ck('試し: この PR のコミットを持つ枝(積んだ枝・まとめの枝)は数えない', !seen({ me: ['m'], a: ['m', '1'], b: ['m', '2'], c: ['m', '3'] }) && !seen({ me: ['m'], a: ['1'], b: ['2'], c: ['m', '3'] }));
+  ck('試し: ほかの枝どうしが積んであれば1本と数える(間の枝でつながる時も)', !seen({ me: ['m'], a: ['1'], b: ['1', '2'], c: ['3'] }) && !seen({ me: ['m'], a: ['1'], b: ['3'], c: ['1', '3'] }));
+  ck('試し: この PR とつながる枝に積んだ枝も数えない', !seen({ me: ['m'], a: ['m', 'x'], b: ['x'], c: ['3'] }));
+  ck('試し: main に入った枝は、まとめて1本と数える', !seen({ me: ['m'], a: [], b: [], c: ['3'] }));
+  ck('試し: コミットの一覧が取れない枝・この PR が分からない時は止める', !seen({ me: ['m'], a: ['1'], b: ['2'] }) && !seen({ a: ['1'], b: ['2'], c: ['3'] }) && !passes(ng(wrap, two), { ...others(ng(wrap, two)), sha: '' }));
   const night = r => ({ branch: 'me', recent: [], nightly: { at, onMain: true, results: [r] } });
   ck('試し: main と同じ落ち方なら通し、件数が増えていたら止める', passes(ng(wrap, two), night(ng(wrap, two))) && !passes(ng(wrap, two.replace('2件', '3件')), night(ng(wrap, two))));
   const vis = 'browser/visual-compare-check.js';

@@ -301,7 +301,7 @@ node tools/changelog/external-link-check.js           # link を書いたとき
 | `help-coverage-check` がデータの取りこぼしを名指し | ヘルプのそのトピックを `{t:'data'}` に替える |
 | `help-guide-check` が数値の食い違い | 手で書いた数値が古い。`{t:'data'}` にするか直す |
 | `changelog-order-check` が「未来の日時」 | ①をやり直す。実時刻を取って書き直す |
-| `changelog-order-check` が「1時間以上新しくない」で NG | 最初に書いたコミットより新しい時刻になっている。時刻を取り直して書き直す。1時間以上**古い**方は「知らせ:」だけで止まらない |
+| `changelog-order-check` が「1時間以上新しくない」で NG | その時刻を書いたコミットより、時刻のほうが新しい。時刻を取り直して書き直す。1時間以上**古い**方は「知らせ:」だけで止まらない |
 | `market-notice-check` | 商品を足したのに `assistantNotice` が無い |
 | `assistant-update-notice-check` | `type` が3種以外／`id` の形が違う／使い回している |
 | `song-numbers-check` | 過去の項目の数字が古い（④） |
