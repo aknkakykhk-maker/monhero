@@ -675,9 +675,9 @@ function BreederMarketScreen({
         onCancel={closeSheet}
       />}
       {/* 新しい見た目では、神殿の再生と同じ祭壇の演出(43-rite-fx.jsx・ギシキくん)。その部品がまだ入っていない間は、円盤石が割れる「特別」を出す */}
-      {rebirth&&typeof rewardFxOn==='function'&&rewardFxOn()&&typeof RefreshDiscRite === 'function'?rewardFxPortal(<div data-disc-rebirth={rebirth.monsterId}><RefreshDiscRite masu={{ id:rebirth.monsterId, name:ALL_PLAYER_MONSTERS[rebirth.monsterId].name }} base={ALL_PLAYER_MONSTERS[rebirth.monsterId]} born={{ note:"新しいモンスターが仲間になりました。M\u2060/\u2060B管理の編成に入れると、バトルで使えます。", label:'閉じる' }} onClose={()=>setRebirth(null)}/></div>)
+      {rebirth&&typeof rewardFxOn==='function'&&rewardFxOn()&&typeof RefreshDiscRite === 'function'?rewardFxPortal(<div data-disc-rebirth={rebirth.monsterId}><RefreshDiscRite masu={{ id:rebirth.monsterId, name:ALL_PLAYER_MONSTERS[rebirth.monsterId].name }} base={ALL_PLAYER_MONSTERS[rebirth.monsterId]} born={{ note:"新しいモンスターが仲間になりました。M\u2060/\u2060B\u2060管\u2060理の編成に入れると、バトルで使えます。", label:'閉じる' }} onClose={()=>setRebirth(null)}/></div>)
         :rebirth&&typeof rewardFxOn==='function'&&rewardFxOn()?<RewardFxSpecial data-disc-rebirth={rebirth.monsterId} small="円盤石から再生" big={ALL_PLAYER_MONSTERS[rebirth.monsterId].name} face={rebirth.discIcon} label={`${ALL_PLAYER_MONSTERS[rebirth.monsterId].name}が円盤石から生まれました`}
-        art={<img src={ALL_PLAYER_MONSTERS[rebirth.monsterId].imgUrl} alt={ALL_PLAYER_MONSTERS[rebirth.monsterId].name}/>} note={"新しいモンスターが仲間になりました。M\u2060/\u2060B管理の編成に入れると、バトルで使えます。"} button="閉じる" onClose={()=>setRebirth(null)}/>
+        art={<img src={ALL_PLAYER_MONSTERS[rebirth.monsterId].imgUrl} alt={ALL_PLAYER_MONSTERS[rebirth.monsterId].name}/>} note={"新しいモンスターが仲間になりました。M\u2060/\u2060B\u2060管\u2060理の編成に入れると、バトルで使えます。"} button="閉じる" onClose={()=>setRebirth(null)}/>
         :rebirth&&<DiscRebirthFx mon={ALL_PLAYER_MONSTERS[rebirth.monsterId]} discIcon={rebirth.discIcon} onClose={()=>setRebirth(null)}/>}
     </div>
   );

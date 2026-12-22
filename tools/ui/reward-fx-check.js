@@ -57,13 +57,15 @@ const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applica
     await s.backHome();
     const d0 = await saved(); const price = await buy('market-diamond', '円盤石');
     await s.page.waitForSelector('[data-disc-rebirth]', { timeout: 5000 }).catch(() => {});
-    await s.page.locator('[data-disc-rebirth]').click({ position: { x: 20, y: 20 } }).catch(() => {});
-    await s.wait(300);
+    // 祭壇の演出(43-rite-fx.jsx・神殿の再生と同じ)が入っていればそれ、まだなら円盤石が割れる「特別」。どちらも押せば最後の形になる
+    const RITE = '[data-mh-rite="disc"],[data-reward-fx="special"]', CLOSE = '[data-mh-rite="disc"] button,[data-reward-fx-close]';
+    await s.wait(700); await s.page.evaluate((q) => { const el = document.querySelector(q); if (el) el.click(); }, RITE);
+    await s.wait(700);
     const d1 = await saved();
-    check('円盤石は1つだけ買えて、「特別」が出る', price > 0 && d0.gold - d1.gold === price && d1.discs === (d0.discs || 8) + 1 && await s.page.locator('[data-reward-fx="special"]').count() === 1, `値段 ${price} / 減った ${d0.gold - d1.gold} / 円盤石 ${d0.discs}→${d1.discs}`);
-    check('「特別」は下のタブより上に出る', await s.page.evaluate(() => !!document.elementFromPoint(innerWidth / 2, innerHeight - 20).closest('[data-reward-fx="special"]')));
-    await s.page.locator('[data-reward-fx-close]').click(); await s.wait(500);
-    check('「特別」を閉じられる', await s.page.locator('[data-reward-fx="special"]').count() === 0);
+    check('円盤石は1つだけ買えて、「特別」が出る', price > 0 && d0.gold - d1.gold === price && d1.discs === (d0.discs || 8) + 1 && await s.page.locator(RITE).count() === 1, `値段 ${price} / 減った ${d0.gold - d1.gold} / 円盤石 ${d0.discs}→${d1.discs}`);
+    check('「特別」は下のタブより上に出る', await s.page.evaluate((q) => !!document.elementFromPoint(innerWidth / 2, innerHeight - 6).closest(q), RITE));
+    await s.page.locator(CLOSE).last().click({ timeout: 8000 }); await s.wait(500);
+    check('「特別」を閉じられる', await s.page.locator(RITE).count() === 0);
     check('JavaScript のエラーが出ない', errs.length === 0, errs.join(' / '));
   } finally { await s.close(); server.close(); }
   console.log(errors.length ? `NG ${errors.length} 件` : 'すべてOK');

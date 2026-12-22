@@ -42,7 +42,7 @@ const rewardFxRays = (count, deg, color, alpha) => {
   const rays = Array.from({ length: count }, (_, i) => `M0 0L${at(i * 360 / count)}L${at(i * 360 / count + deg)}Z`).join('');
   return `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-50 -50 100 100"><radialGradient id="g" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="50"><stop offset=".26" stop-color="${color}" stop-opacity="${alpha}"/><stop offset="1" stop-color="${color}" stop-opacity="0"/></radialGradient><path d="${rays}" fill="url(#g)"/></svg>`)}")`;
 };
-const REWARD_FX_CSS = `
+const rewardFxCss = () => `
 @keyframes rwfDrop{0%{opacity:0;transform:translateY(-34px)}70%{opacity:1;transform:translateY(3px)}100%{opacity:1;transform:none}}
 @keyframes rwfSet{0%{opacity:0;transform:scale(1.2)}100%{opacity:1;transform:none}}
 @keyframes rwfOn{from{opacity:0}to{opacity:1}}
@@ -213,7 +213,7 @@ ${RF_X} .mh-gfx-card .mh-gfx-row{background:${RF_POLISH};box-shadow:inset 0 2px 
 `;
 (() => {
   if (typeof document === 'undefined' || !document.head || !rewardFxOn()) return;
-  try { const el = document.createElement('style'); el.id = 'mh-reward-fx-css'; el.textContent = REWARD_FX_CSS; document.head.appendChild(el); } catch { /* 入れられなくても、もらった物は入っている */ }
+  try { const el = document.createElement('style'); el.id = 'mh-reward-fx-css'; el.textContent = rewardFxCss(); document.head.appendChild(el); } catch { /* 入れられなくても、もらった物は入っている */ }
 })();
 
 // 円盤石の刻み24本。was 本めまでは最初から灯っていて、そのあと n 本めまで順に灯る
