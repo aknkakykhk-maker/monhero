@@ -714,6 +714,11 @@ const RHYTHM_NOTE_SHAPE_CHOICES = Object.freeze([['STANDARD','標準'],['ROUND',
 const RHYTHM_LANE_STYLE_CHOICES = Object.freeze([
   ['ECLIPSE','月蝕'],['ECLIPSE_STILL','月蝕（固定）'],['CLASSIC','クラシック'],
 ]);
+// 「描画方式」の下に添える一言。SINGULARITY を選べる端末だけに出す(演奏と鑑賞の両方のオプションが読む)。
+// ★「月蝕（固定）」と「視点演出」は、SINGULARITY を公開したあとも選べるままにし、HELL までの難易度に効かせる
+//   (2026-12-23 社長「やっぱシンギュラリティ出ても傾きと固定の設定は残しとこう」「もうシンギュラリティがべつものになってるから」)。
+//   SINGULARITY の中だけは専用の視点が優先(30-rhythm-play.jsx の singular)。保存してある値は書き換えない
+const rhythmSingularityOptionNote = () => typeof rhythmSingularityOpen==='function'&&rhythmSingularityOpen()?'SINGULARITY では専用の見た目と動きになります':'';
 // 本オープン記念だけは公開の印が立つまで表示しない。ほかの設定を保存しても記念ステージの選択は残す。
 const RHYTHM_STAGE_THEME_CHOICES = Object.freeze([
   ['NONE','おまかせ'],['MOONLIGHT','月夜の聖堂'],['STARS','星渡りの夜'],['GRAND_OPEN','本オープン記念'],

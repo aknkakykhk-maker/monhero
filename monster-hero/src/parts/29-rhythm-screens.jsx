@@ -218,6 +218,7 @@ const RhythmViewOptionsSheet=({value,onChange,onClose,onCopyPlay=null,closeLabel
     <h4 className={head}>見た目</h4>
     {seg('laneStyle','描画方式',RHYTHM_LANE_STYLE_CHOICES)}
     <p className={sub} style={JA_WRAP_STYLE}>{jaWrap('「月蝕」は、空中ノーツのある譜面で、長いスライドに合わせて道が傾きます。空中ノーツのない譜面と CHAIN SLIDE では動きません。傾きを止めるときは「月蝕（固定）」を選んでください。')}</p>
+    {rhythmSingularityOptionNote()&&<p data-rhythm-view-singularity className={`${sub} mt-1`} style={JA_WRAP_STYLE}>{jaWrap(rhythmSingularityOptionNote())}</p>}
     {v.laneStyle!=='CLASSIC'&&<div className="py-1.5">
       {lamp('eclipseView','視点演出',v.eclipseView===true)}
       <p className={sub} style={JA_WRAP_STYLE}>{jaWrap('道を見る高さや奥の向きが変わります。「月蝕（固定）」でも使えます。')}</p>
@@ -1133,7 +1134,8 @@ const RhythmOptions=({value,onSave,onBack,onCalibrate=null,onLineAdjust=null,cal
 {!wide&&<h3 className={favHead}>まとめて決める</h3>}
 <div className={wide?`mt-1 ${grid}`:`mt-3 ${grid}`}>
 {field('描画方式',segments('laneStyle',RHYTHM_LANE_STYLE_CHOICES),
-              '「月蝕」は、空中ノーツのある譜面で、長いスライドに合わせて道が傾きます。空中ノーツのない譜面と CHAIN SLIDE では動きません。見本の曲には空中ノーツがないので、見本でも動きません。空中のノーツは側面に光が当たり、真下の地上に影を落としません。軽量モードや演出の自動調整でも傾きは残ります。「月蝕（固定）」で傾きを止められます。視点演出は別に選べます。「クラシック」で以前の見た目に戻せます。判定やスコアは同じです。',{wideFull:true})}
+              '「月蝕」は、空中ノーツのある譜面で、長いスライドに合わせて道が傾きます。空中ノーツのない譜面と CHAIN SLIDE では動きません。見本の曲には空中ノーツがないので、見本でも動きません。空中のノーツは側面に光が当たり、真下の地上に影を落としません。軽量モードや演出の自動調整でも傾きは残ります。「月蝕（固定）」で傾きを止められます。視点演出は別に選べます。「クラシック」で以前の見た目に戻せます。判定やスコアは同じです。',{wideFull:true,
+              extra:rhythmSingularityOptionNote()&&<p data-rhythm-option-singularity className="mt-1 text-[11px] font-bold leading-snug text-slate-300" style={JA_WRAP_STYLE}>{jaWrap(rhythmSingularityOptionNote())}</p>})}
 {draft.laneStyle!=='CLASSIC'&&field('視点演出',toggle('eclipseView'),
               '空中ノーツのある譜面で、スライドの動きに合わせて、道を上から見下ろしたり、低い位置から見たり、奥を左右に振ったりします。CHAIN SLIDE では動きません。見本の曲には空中ノーツがないので、見本でも動きません。最初は「切」です。「月蝕（固定）」で視点演出も切ると、道も視点も動きません。')}
 {/* 見た目のおまかせ(2026-09-27)。見た目の設定が増えたので、1回押せばまとめて切り替わるようにする。細かい調整はこの下でできる */}

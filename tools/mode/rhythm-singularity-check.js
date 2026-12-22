@@ -9,6 +9,7 @@
 // ④ 印: 公開の印が切のあいだは、どこにも出ない・ランキングへ送らない
 // ⑤ 記録: HELL の記録と混ざらない。前の版の記録・この段を知らない版の読み書きで消えない(CLAUDE.md ⑦)
 // ⑥ 点: コンボボーナスはクリアした時だけ・最大コンボ×10。ランクはボーナスを抜いた点で決まる
+// ⑦ 設定: 「月蝕（固定）」と「視点演出」は、この段を出したあとも残し、HELL までの難易度に効かせる(2026-12-23 社長「傾きと固定の設定は残しとこう」)
 'use strict';
 const fs=require('fs'),path=require('path'),vm=require('vm'),{spawnSync}=require('child_process');
 const ROOT=path.resolve(__dirname,'../..'),read=f=>fs.readFileSync(path.join(ROOT,f),'utf8');
@@ -19,9 +20,9 @@ const script=process.argv.includes('--fast')?{status:0,stdout:'省いた'}:spawn
 ok('全曲の動きが、いまの譜面から作った物と同じで、決まりを守っている',script.status===0,((script.stdout||'').trim().split('\n')[0]||'').slice(0,300)+(script.status?'\n'+(script.stderr||'').slice(0,3000):''));
 
 // ゲームの計算を、公開の印の入・切それぞれで読む
-const load=({hell,singularity})=>{const ctx=vm.createContext({console,performance,RELEASE_FLAGS:{rhythmHell:hell}});vm.runInContext(read('monster-hero/data/rhythm-mode.js').replace(/const RHYTHM_SINGULARITY_RELEASE=(true|false);/,`const RHYTHM_SINGULARITY_RELEASE=${singularity};`)+`
+const load=({hell,singularity})=>{const ctx=vm.createContext({console,performance,RELEASE_FLAGS:{rhythmHell:hell}});vm.runInContext(read('monster-hero/data/rhythm-mode.js').replace(/const RHYTHM_SINGULARITY_RELEASE=(true|false);/,`const RHYTHM_SINGULARITY_RELEASE=${singularity};`).replace(/const RHYTHM_CLEAR_VIEW_RELEASE=(true|false);/,`const RHYTHM_CLEAR_VIEW_RELEASE=${singularity};`)+`
   ;globalThis.x={RHYTHM_SONGS,RHYTHM_PLAY_DIFFICULTIES,RHYTHM_SINGULARITY_SWAY,RHYTHM_HELL_CHARTS,rhythmScoredDifficultyIds,rhythmRankingDifficultyKey,parseRhythmRankingDifficultyKey,rhythmRankingCombinedMembers,
-    rhythmDifficultyUnlocked,rhythmChartJudgeLevel,rhythmSlideTrackingFor,rhythmSlideCheckpointIntervalMs,rhythmChartTickCount,rhythmChartSpecialFx,rhythmComboBonusOf,rhythmBareScore,rhythmRankForScore,rhythmSongDifficultyDefs,rhythmChartDifficultyId};`,ctx);return ctx.x;};
+    rhythmDifficultyUnlocked,rhythmChartJudgeLevel,rhythmSlideTrackingFor,rhythmSlideCheckpointIntervalMs,rhythmChartTickCount,rhythmChartSpecialFx,rhythmComboBonusOf,rhythmBareScore,rhythmRankForScore,rhythmSongDifficultyDefs,rhythmChartDifficultyId,rhythmEclipseCanMove,rhythmEclipseViewOn,rhythmPlayView:typeof rhythmPlayView==='function'?rhythmPlayView:null};`,ctx);return ctx.x;};
 const on=load({hell:true,singularity:true}),off=load({hell:true,singularity:false}),songs=Object.keys(on.RHYTHM_SINGULARITY_SWAY);
 
 // ③ 公正
@@ -118,4 +119,13 @@ ok('動きを読めない時は、動かないまま始めずに「戻る」へ�
 const room=read('monster-hero/src/parts/77-screen-rhythm-multi.jsx');
 ok('印が切のあいだは、試しに開いていてもレイドでは選べない(ダメージを本番へ送らない)',/filter\(d=>!raidChallenge\|\|d\.id!=='SINGULARITY'\|\|rhythmSingularityReleased\(\)\)/.test(read('monster-hero/src/parts/58-screen-rhythm.jsx')));
 ok('曲えらびでも部屋でも、SINGULARITY を選んだ時に先に読む',/singularityPicked&&typeof mhSingularityLoad==='function'\)mhSingularityLoad\(true\)/.test(read('monster-hero/src/parts/29-rhythm-screens.jsx'))&&/myDiffId === 'SINGULARITY' && typeof mhSingularityLoad === 'function'\) mhSingularityLoad\(true\)/.test(room));
+// ⑦ 設定。見やすい視点(RHYTHM_CLEAR_VIEW_RELEASE)が一緒に入っても、選べる物と効き方は変えない
+{const screens=read('monster-hero/src/parts/29-rhythm-screens.jsx'),from=settings.indexOf('const RHYTHM_LANE_STYLE_CHOICES = '),top=settings.slice(from,settings.indexOf('// 本オープン記念だけは',from));
+  const look=open=>vm.runInNewContext(`const RHYTHM_CLEAR_VIEW_RELEASE=${open},RELEASE_FLAGS={rhythmSingularity:${open}},rhythmClearViewActive=()=>${open},rhythmSingularityOpen=()=>${open};${top};({note:rhythmSingularityOptionNote(),list:(typeof rhythmLaneStyleView==='function'?rhythmLaneStyleView('ECLIPSE_STILL').choices:RHYTHM_LANE_STYLE_CHOICES).map(c=>c[0]).join('・')})`,{Object});
+  ok('この段を出しても、描画方式の3つ(月蝕・月蝕（固定）・クラシック)を選べる',[true,false].every(open=>look(open).list==='ECLIPSE・ECLIPSE_STILL・CLASSIC'),look(true).list);
+  ok('この段を出しても、視点演出は演奏と鑑賞の両方の設定に出る(隠すのはクラシックを選んだ時だけ)',/\{v\.laneStyle!=='CLASSIC'&&<div[^>]*>\s*\{lamp\('eclipseView','視点演出'/.test(screens)&&/\{draft\.laneStyle!=='CLASSIC'&&field\('視点演出',toggle\('eclipseView'\)/.test(screens));
+  const move=(laneStyle,eclipseView)=>{const set={laneStyle,eclipseView};return on.rhythmPlayView?(({tilt,view})=>[tilt,view])(on.rhythmPlayView({settings:set,hasSky:true})):[on.rhythmEclipseCanMove(set),on.rhythmEclipseViewOn(set)];};
+  ok('HELL までの難易度では、傾きと視点の設定がそのまま効く',JSON.stringify([move('ECLIPSE',false),move('ECLIPSE',true),move('ECLIPSE_STILL',false),move('ECLIPSE_STILL',true),move('CLASSIC',true)])==='[[true,false],[true,true],[false,false],[false,true],[false,false]]');
+  ok('「専用の動きになる」の一言は、この段を選べる端末にだけ、演奏と鑑賞の両方の設定に出る',/SINGULARITY/.test(look(true).note)&&look(false).note===''&&/data-rhythm-option-singularity/.test(screens)&&/data-rhythm-view-singularity/.test(screens));
+}
 console.log(failed?`\n${failed}件 NG`:'\nすべてOK');process.exit(failed?1:0);
