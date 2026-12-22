@@ -991,6 +991,8 @@ const shot = async (page, name) => { if (SHOT) { fs.mkdirSync(SHOT, { recursive:
       const recText = await page.locator('[data-card-record]').innerText().catch(() => '');
       await page.locator('[data-card-record-view] header button').first().click();
       // ⑱ ランキング: 5つのタブ(勝ち数・連勝・図鑑・マルチ＋カードランク。カードランクのタブは 2026-10-30 の ae4cb5314 から)。マルチは準備中の札。表が無い/空でも壊れない。公開前は「見本です」と出る
+      // 記録がまだ無いときの見本を返す(前は本番のランキングが答えていて、本番の調子で変わった・2026-12-23)
+      await page.route(/\/rest\/v1\//, (r) => (r.request().method() === 'GET' || /\/rpc\//.test(r.request().url()) ? r.fulfill({ status: 200, contentType: 'application/json', body: '[]' }) : r.abort()));
       await page.locator('[data-card-ranking-open]').click();
       await page.locator('[data-card-ranking="wins"]').waitFor({ timeout: 10000 });
       await page.waitForFunction(() => !/読み込み中/.test((document.querySelector('[data-card-ranking]') || {}).textContent || ''), null, { timeout: 15000 }).catch(() => {});
@@ -1001,6 +1003,7 @@ const shot = async (page, name) => { if (SHOT) { fs.mkdirSync(SHOT, { recursive:
       if (SHOT) await shot(page, '37-ranking-multi');
       check('⑱ ランキング: 勝ち数(今週・通算×5難易度)・連勝・図鑑・マルチ(公開前は準備中・公開後は札なし)。公開前は見本の案内が出て、公開後は合言葉の端末でも HOME から入れば送るので出ない。表が無くても壊れない', rankWins.tabs === 5 && rankWins.levels === 5 && rankWins.periods === 2 && rankWins.mine && (RELEASED ? !rankWins.preview : rankWins.preview) && rankWins.state !== 'other' && (RELEASED ? !multiSoon : multiSoon), JSON.stringify({ ...rankWins, multiSoon }));
       await page.locator('[data-card-ranking] header button').first().click();
+      await page.unroute(/\/rest\/v1\//);
       await page.locator('[data-card-options-open]').click();
       await page.locator('[data-card-options]').waitFor({ timeout: 10000 });
       // ⑱ オプション: BGM(トップ画面の曲えらび)・対戦の進む速さ・自動パスが、新しいキーだけに保存される

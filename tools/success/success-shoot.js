@@ -148,12 +148,13 @@ const makeRun = async (kind) => {
       await page.addInitScript((tut) => { try { localStorage.setItem('mh_monsuc_beta_v1', JSON.stringify({ v: 1, seen: tut ? { open: 1, firstend: 1, prep: 1, scn: 1 } : { open: 1, firstend: 1, prep: 1, team: 1, bring: 1, turn: 1, train: 1, result: 1, rest: 1, shugyo: 1, cup: 1, match: 1, rematch: 1, event: 1, awake: 1, retire: 1, scn: 1 } })); /* β版の説明の窓は monsuc-beta-browser-check.js が見る。ここは画面そのものを測る */ localStorage.setItem('mh_unlocked_monsters', JSON.stringify(['Mocchi', 'Suezo', 'Golem', 'Tiger', 'Pixie', 'Undine', 'Kyubi', 'Hare', 'Plant', 'Ghost', 'Snegurochka'])); localStorage.setItem('mh_monsuc_meta_v1', JSON.stringify({ v: 1, items: { dango: 2, mag: 1, juice: 3, loupe: 1, license: 1 } })); } catch (e) {} }, !!process.env.SHOT_TUT); // SHOT_TUT=1: ターン・トレーニング・結果の説明を未読にして撮る(説明の窓の出る所を見る。測る値は窓が重なるので見ない)
       // フレンドから借りる画面(S2FL・S2FD・S2FT)用の偽のフレンド1人と貸し出し1体。ページの中だけで返す(本番のサーバーへは送らない)
       if (SHOTS.some(([n]) => /^S2F[LDTX]/.test(n))) {
-        await page.route(/\/rest\/v1\/(friend_links|friend_profiles|monsuc_lend)/, (r) => {
+        await page.route(/\/rest\/v1\/(friend_links|friend_profiles|monsuc_lend|breeder_profiles)/, (r) => {
           const url = r.request().url();
           const self = (url.match(/(?:requester_id|target_id)\.eq\.([A-Za-z0-9_-]+)/) || [])[1] || 'self-0001';
           // 2人目(ゆうと)は、能力に比べて大きすぎるアシストを送ってくる子。端末の確かめで外れ、詳細にアシストの一覧が出ない(社長の実機 M10 と同じ状態)
           const link = (id) => ({ requester_id: self, target_id: id, status: 'accepted', blocked_by: null, created_at: '2026-11-01T00:00:00Z', updated_at: '2026-11-01T00:00:00Z' });
-          const body = /friend_links/.test(url) ? [link('aoi-0001'), link('yuto-0001')]
+          const body = /breeder_profiles/.test(url) ? [] // 名前とアイコンの控え(無くても一覧は出る。前は本番が答えていた・2026-12-23)
+            : /friend_links/.test(url) ? [link('aoi-0001'), link('yuto-0001')]
             : /friend_profiles/.test(url) ? [{ breeder_id: 'aoi-0001', user_name: 'あおい', last_seen_at: new Date().toISOString() }, { breeder_id: 'yuto-0001', user_name: 'ゆうと', last_seen_at: new Date().toISOString() }]
               : [{ owner_id: 'yuto-0001', version: 1, updated_at: '2026-11-19T00:00:00Z', mon: { species: 'Melody', name: 'メロディ', stats: { life: 60, pow: 60, wise: 60, hit: 60, eva: 60, tough: 60 }, assists: [{ id: 'sokoji', lv: 25, n: 25 }, { id: 'genki', lv: 25, n: 25 }, { id: 'shuugou', lv: 25, n: 25 }, { id: 'kaifuku', lv: 25, n: 25 }] } },
                 { owner_id: 'aoi-0001', version: 1, updated_at: '2026-11-19T00:00:00Z', mon: { species: 'Melody', name: 'メロちゃん', stats: { life: 520, pow: 610, wise: 380, hit: 470, eva: 430, tough: 450 }, assists: [{ id: 'sokoji', lv: 3, n: 8 }, { id: 'genki', lv: 3, n: 15 }, { id: 'shuugou', lv: 2, n: 4 }] } }];

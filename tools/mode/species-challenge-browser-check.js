@@ -219,7 +219,7 @@ const check = (name, ok, detail = '') => {
       !nationalText.includes('全国ランキングはモードの公開後に始まります'));
     // 通信が届く環境で記録があれば、本物の順位(「◯◯ pt」)が並ぶ。それも「無反応ではない」に入れる
     check('通信できないときも案内が出て無反応にならない(届くときは順位が並ぶ)',
-      /Loading|再[試読]|取得|まだ|ありません|エラー|失敗/.test(nationalText) || /\d[\d,]*\s*pt/.test(nationalText), nationalText.slice(0, 60).replace(/\s+/g, ' '));
+      /Loading|再[試読]|取得|まだ|ありません|エラー|失敗|読み込めませんでした/.test(nationalText) || /\d[\d,]*\s*pt/.test(nationalText), nationalText.slice(0, 60).replace(/\s+/g, ' '));
     // 「全種族」タブ(種族を問わない全国ランキング)へ切り替えられる。
     // 通信できない環境なので、自分の記録ではなく全国ランキングとして扱われていること
     // (＝自己ベストの行ではなく取得の案内が出ること)まで見る
@@ -231,7 +231,7 @@ const check = (name, ok, detail = '') => {
     check('「全種族」も全国ランキングとして扱う(自己ベストの案内を出さない)',
       // 通信が届く環境では本物の順位(「◯◯ pt」)が並ぶ。届かない環境では読み込み中・取得できない案内が出る。どちらも全国ランキングの形
       !/ここは自分の種族別ベストの比較です/.test(allSpeciesText)
-      && (/Loading|再[試読]|取得|まだ|ありません|エラー|失敗/.test(allSpeciesText) || /\d[\d,]*\s*pt/.test(allSpeciesText)),
+      && (/Loading|再[試読]|取得|まだ|ありません|エラー|失敗|読み込めませんでした/.test(allSpeciesText) || /\d[\d,]*\s*pt/.test(allSpeciesText)),
       allSpeciesText.slice(0, 60).replace(/\s+/g, ' '));
     check('「全種族」でも難易度タブを切り替えられる',
       await rankDiffTabs.nth(2).isEnabled());
