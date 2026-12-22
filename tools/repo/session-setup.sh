@@ -36,5 +36,9 @@ if [ -d tools/node_modules ]; then
     || log "生成物を作れなかった(会話の中で: node tools/build.js --materialize。記録 /tmp/monhero-build.log)"
 fi
 
+# ④ 全員に要る軽いプログラム(一覧と効き目は tools/programs/README.md)。重い物はここに入れず、要る担当が install.sh で入れる
+timeout 60 bash tools/programs/install.sh ast-grep >/tmp/monhero-programs.log 2>&1 && log "ast-grep を入れた" \
+  || log "ast-grep を入れられなかった(会話の中で: bash tools/programs/install.sh ast-grep。記録 /tmp/monhero-programs.log)"
+
 log "終わり($(( $(date +%s) - start ))秒)"
 exit 0
