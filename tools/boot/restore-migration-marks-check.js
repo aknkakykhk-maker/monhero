@@ -114,7 +114,9 @@ console.log('③ 端末がいっぱい');
     await loaded();
     // 端末に残る「もう移し替えた記録」(バックアップには無い)
     const kept = { mh_hs_Hard: 5000, mh_extreme_hs_GOD: 800000, mh_rank_Hard: [{ userName: 'a', score: 5000, level: 1, hero: 'x', party: [], clearId: 'c1', at: 1, nationalSaved: false }],
-      mh_rhythm_best_v1: { 'song-x': { HELL: { bestScore: 1050000, played: true } } }, mh_breeder_points: 7, mh_se_volume: 55, mh_bgm_volume: 44 };
+      mh_rhythm_best_v1: { 'song-x': { HELL: { bestScore: 1050000, played: true } } }, mh_breeder_points: 7, mh_se_volume: 55, mh_bgm_volume: 44,
+      mh_quick_hs_Hard: 4000, mh_pro_hs_Hard: 3000, mh_species_challenge_progress_v1: { species: { mocchi: { cleared: {}, records: { Hard: { bestScore: 6000 } } } } }, mh_card_pack_pity_v1: { p1: 3 }, mh_card_point_v1: 40, mh_rhythm_event_points_v1: 900,
+      mh_masu_mons: [{ id: 'k1', baseId: 'Mocchi', name: '残った子', bondXp: 5000, colors: [], levelCap: 100, rebirthCount: 5, reincarnateCount: 0, distAptPoints: 54, distApt: ['C', 'C', 'C', 'C'], statPoints: { hp: 0, atk: 0, def: 0, guts: 0 }, uniqueSkillLevels: { own: 0 }, inheritedUniques: [], fusionHistory: [], createdAt: 1 }] };
     await page.evaluate((v) => { for (const [k, x] of Object.entries(v)) localStorage.setItem(k, JSON.stringify(x)); }, kept);
     const HOURS = 100 * 3600 * 1000, roster = ['Suezo', 'Mocchi', 'Tiger', 'Golem', 'Gali', 'Ham', 'Monol', 'Dino'];
     const old = await page.evaluate(({ HOURS, roster }) => {
@@ -131,9 +133,22 @@ console.log('③ 端末がいっぱい');
     await loaded();
     await page.waitForTimeout(1500);
     check('自己ベストが、いまの数え方に縮む', (await read('mh_hs_Normal')) === 123456, String(await read('mh_hs_Normal')));
+    // 数の入った所を全部ならべて比べる(起動のときの整形で項目が足されるのは構わない。元の数が変わらないこと)
+    const nums = (v, at = '') => (typeof v === 'number' ? [[at, v]] : v && typeof v === 'object' ? Object.entries(v).flatMap(([k, x]) => nums(x, `${at}/${k}`)) : []);
     const nowKept = await page.evaluate((ks) => Object.fromEntries(ks.map((k) => [k, JSON.parse(localStorage.getItem(k))])), Object.keys(kept));
     check('バックアップに無くて端末に残った自己ベスト・送信待ちが、二重に縮まない', nowKept.mh_hs_Hard === 5000 && nowKept.mh_extreme_hs_GOD === 800000 && nowKept.mh_rank_Hard[0].score === 5000, JSON.stringify([nowKept.mh_hs_Hard, nowKept.mh_extreme_hs_GOD, nowKept.mh_rank_Hard[0].score]));
     check('HELL の自己ベスト・ポイント・音量も、端末に残った物は変わらない', nowKept.mh_rhythm_best_v1['song-x'].HELL.bestScore === 1050000 && nowKept.mh_breeder_points === 7 && nowKept.mh_se_volume === 55 && nowKept.mh_bgm_volume === 44, JSON.stringify([nowKept.mh_breeder_points, nowKept.mh_se_volume, nowKept.mh_bgm_volume]));
+    const moved = Object.keys(kept).flatMap((k) => { const now = new Map(nums(nowKept[k])); return nums(kept[k]).filter(([at, n]) => now.get(at) !== n).map(([at, n]) => `${k}${at}: ${n}→${now.get(at)}`); });
+    check('端末に残った記録の数が、1つも変わらない', moved.length === 0, moved.join(' / ') || `${Object.keys(kept).length}キー`);
+    // 縮め直しの途中で閉じた・書けなかったときも、次の起動でちょうど1回だけ縮む(本物の関数・メモリの保存で)
+    const stop = await page.evaluate(async (LEFT) => {
+      const mem = new Map([['mh_hs_Normal', 123456789], ['mh_hs_Hard', 5000], [LEFT, ['mh_hs_Hard']]]);
+      const get = async (k, d) => (mem.has(k) ? mem.get(k) : d), list = async (p) => [...mem.keys()].filter((k) => k.startsWith(p)), out = [];
+      const run = async (fail) => { await migrateBattleScoresToShrunk(get, async (k, v) => { mem.set(k, v); return true; }, list, async (entries, g, set) => { if (fail) return false; for (const e of entries) await set(e.key, e.next); return true; }); out.push([mem.get('mh_hs_Normal'), mem.get('mh_hs_Hard'), JSON.stringify(mem.get(LEFT))]); };
+      await run(true); await run(false); await run(false);
+      return out;
+    }, LEFT);
+    check('途中で閉じても、次の起動でちょうど1回だけ縮む', JSON.stringify(stop) === JSON.stringify([[123456789, 5000, '["mh_hs_Hard"]'], [123456, 5000, 'null'], [123456, 5000, 'null']]), JSON.stringify(stop));
     check('縮め直しが済むと、控えは空になる', (await read(LEFT)) === null);
     const sets = await read('mh_monster_roster_sets_v1');
     check('編成が、バックアップのものに戻る', sets.rosters[0].filter((x) => roster.includes(x)).length >= 6 && sets.rosters[0][0] === 'Suezo', JSON.stringify(sets.rosters[0]));
