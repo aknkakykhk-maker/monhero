@@ -1181,6 +1181,7 @@ const assistantLifeSceneBg = (place, look) => {
   const v = ASSISTANT_LIFE_VIEW[look];
   if (place === 'plaza') return { src: v[0] };
   if (place === 'hill' || place === 'garden') return { src: v[1] };
+  if (place === 'temple') return { src: 'images/home/temple-scene.webp', tint: look };
   if (place === 'cafe' || place === 'market') return { src: 'images/story-bg/monhero_town.jpg', tint: look };
   // 絵の無い所は、HOME の町の絵のその建物を大きく切り抜いて使う(あとで絵を差し替えるだけで入る)
   const pos = { studio: '20% 18%', ranch: '8% 38%', cardroom: '50% 86%', library: '82% 24%' }[place];

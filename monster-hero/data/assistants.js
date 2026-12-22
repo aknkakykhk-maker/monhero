@@ -1888,9 +1888,10 @@ const ASSISTANT_BOND_ACTIONS = {
   //   公開の印 assistantPeer の後ろ(56-assistant-peer.jsx が assistantPeerAddPlayerBond で入れる)
   peerTalk:   { amount:2,  dailyMax:10, label:'助手どうしの掛け合いを見る', releaseFlag:'assistantPeer' },
   peerChoice: { amount:5,  dailyMax:15, label:'助手どうしの掛け合いで返事をする', releaseFlag:'assistantPeer' },
-  peerDaily:  { amount:20, dailyMax:20, label:'今日のペアを達成する', releaseFlag:'assistantPeer' },
-  peerGift:   { amount:30, dailyMax:30, label:'助手どうしに差し入れをする', releaseFlag:'assistantPeer' },
-  peerToken:  { amount:25, dailyMax:25, label:'助手どうしに友情のしるしを使う', releaseFlag:'assistantPeer' },
+  // helpHidden … ヘルプの「仲良し度が増える行動」に出さない(2026-12-22: 今日のペアは助手ライフでやめた・差し入れと友情のしるしは道具「おやつバスケット」「おそろいのミサンガ」になった)
+  peerDaily:  { amount:20, dailyMax:20, label:'今日のペアを達成する', releaseFlag:'assistantPeer', helpHidden:true },
+  peerGift:   { amount:30, dailyMax:30, label:'助手どうしに差し入れをする', releaseFlag:'assistantPeer', helpHidden:true },
+  peerToken:  { amount:25, dailyMax:25, label:'助手どうしに友情のしるしを使う', releaseFlag:'assistantPeer', helpHidden:true },
   // 助手ライフで2人に道具を贈る(2026-11-08 社長 GIFT-PLAN.md)。量は道具と好みで変わるので、1回ぶんは呼ぶ側が渡す(いちばん多くて 40×1.5=60)
   //   1日の上限は6回ぶん(2人に3回+1人に3回。2026-12-22 社長「6回ぶん全部入れる」で 180 から)
   lifeGift:   { amount:60, dailyMax:360, label:'助手ライフで道具を贈る', releaseFlag:'assistantLife' },
@@ -23739,7 +23740,7 @@ const ASSISTANT_QUICK_GUIDE_LINES = {
 };
 
 // ===== ASSISTANT_LIFE_TALKS ここから(tools で生成・手で直さない) =====
-// 元: docs/progress/assistant-peer/lines/(kotoba-life.txt・tsumugi.txt・kotoba-battle.txt)。取り込み: node tools/assistant/life-talks-import.js
+// 元: docs/progress/assistant-peer/lines/(kotoba-life.txt・tsumugi.txt・kotoba-battle.txt・kotoba-place.txt)。取り込み: node tools/assistant/life-talks-import.js
 const ASSISTANT_LIFE_TALKS = Object.freeze([
   { id:'life-solo-dra-001', kind:'solo', who:'dra', keys:{ place:'home', mood:'happy' }, line:'scene', lines:[
     { who:'dra', e:'happy', t:'せんべいとお茶。これが最強の組み合わせだな' },
@@ -29939,6 +29940,150 @@ const ASSISTANT_LIFE_TALKS = Object.freeze([
   ] },
   { id:'life-solo-erubin-052', kind:'solo', who:'erubin', keys:{ place:'battle' }, line:'feel', lines:[
     { who:'erubin', e:'normal', t:'勝ち負けより、しっかり戦えたかが大事だしね' },
+  ] },
+  { id:'life-solo-mua-053', kind:'solo', who:'mua', keys:{ place:'temple' }, line:'scene', lines:[
+    { who:'mua', e:'happy', t:'神殿ってキラキラしてて、まぢテンション上がるー✨' },
+  ] },
+  { id:'life-solo-mua-054', kind:'solo', who:'mua', keys:{ place:'temple' }, line:'scene', lines:[
+    { who:'mua', e:'wink', t:'モッチーがもっと強くなりますよーにって、お願いしといたよ♪' },
+  ] },
+  { id:'life-solo-mua-055', kind:'solo', who:'mua', keys:{ place:'temple' }, line:'feel', lines:[
+    { who:'mua', e:'normal', t:'ここ来ると、なんか背筋がのびるんだよね。ふしぎぢゃん' },
+  ] },
+  { id:'life-solo-kiki-061', kind:'solo', who:'kiki', keys:{ place:'temple' }, line:'scene', lines:[
+    { who:'kiki', e:'normal', t:'神殿でお参り中でつ。静かで落ち着きまつね' },
+  ] },
+  { id:'life-solo-kiki-062', kind:'solo', who:'kiki', keys:{ place:'temple' }, line:'scene', lines:[
+    { who:'kiki', e:'wink', t:'ゴーレムのちからがもっと伸びるように、しっかりお願いしました♪' },
+  ] },
+  { id:'life-solo-kiki-063', kind:'solo', who:'kiki', keys:{ place:'temple' }, line:'feel', lines:[
+    { who:'kiki', e:'happy', t:'お参りのあとは、思いきって攻めたくなりまつ♪' },
+  ] },
+  { id:'life-solo-momosuke-050', kind:'solo', who:'momosuke', keys:{ place:'temple' }, line:'scene', lines:[
+    { who:'momosuke', e:'happy', t:'神様〜、もものメタルナーを世界一かわいくしてね♡' },
+  ] },
+  { id:'life-solo-momosuke-051', kind:'solo', who:'momosuke', keys:{ place:'temple' }, line:'scene', lines:[
+    { who:'momosuke', e:'wink', t:'お参りしてるもも、絵になるでしょ？w' },
+  ] },
+  { id:'life-solo-momosuke-052', kind:'solo', who:'momosuke', keys:{ place:'temple' }, line:'feel', lines:[
+    { who:'momosuke', e:'excited', t:'お願いしたら、あとは練習あるのみ！！' },
+  ] },
+  { id:'life-solo-dra-063', kind:'solo', who:'dra', keys:{ place:'temple' }, line:'scene', lines:[
+    { who:'dra', e:'normal', t:'神殿は涼しくていいな。つい座りこんじまうんだよな' },
+  ] },
+  { id:'life-solo-dra-064', kind:'solo', who:'dra', keys:{ place:'temple' }, line:'scene', lines:[
+    { who:'dra', e:'happy', t:'グジラが元気でいますように、っと。えへへ' },
+  ] },
+  { id:'life-solo-dra-065', kind:'solo', who:'dra', keys:{ place:'temple' }, line:'feel', lines:[
+    { who:'dra', e:'wink', t:'昼寝がうまくいくようにも頼んどいたからな、くさ' },
+  ] },
+  { id:'life-solo-atsu-057', kind:'solo', who:'atsu', keys:{ place:'temple' }, line:'scene', lines:[
+    { who:'atsu', e:'normal', t:'とりあえずお参りしとくか笑' },
+  ] },
+  { id:'life-solo-atsu-058', kind:'solo', who:'atsu', keys:{ place:'temple' }, line:'scene', lines:[
+    { who:'atsu', e:'excited', t:'ドラゴンともっと上に行けますように！' },
+  ] },
+  { id:'life-solo-atsu-059', kind:'solo', who:'atsu', keys:{ place:'temple' }, line:'feel', lines:[
+    { who:'atsu', e:'happy', t:'てか、お願いより先に自分ががんばれって話だよな笑' },
+  ] },
+  { id:'life-solo-kyuko-074', kind:'solo', who:'kyuko', keys:{ place:'temple' }, line:'scene', lines:[
+    { who:'kyuko', e:'normal', t:'ほい、お参り中ぇ。ここは静かで考えごとがはかどるよ' },
+  ] },
+  { id:'life-solo-kyuko-075', kind:'solo', who:'kyuko', keys:{ place:'temple' }, line:'scene', lines:[
+    { who:'kyuko', e:'happy', t:'ニャーのぶんもお願いしといたよ。2人ぶんねぇ笑' },
+  ] },
+  { id:'life-solo-kyuko-076', kind:'solo', who:'kyuko', keys:{ place:'temple' }, line:'feel', lines:[
+    { who:'kyuko', e:'wink', t:'転生も合体も、順番を決めてからやるのがいいんだよねぇ' },
+  ] },
+  { id:'life-solo-sorashido-052', kind:'solo', who:'sorashido', keys:{ place:'temple' }, line:'scene', lines:[
+    { who:'sorashido', e:'excited', t:'うぉぉぉ！ 神殿の空気、気合いが入るぜ・・・！' },
+  ] },
+  { id:'life-solo-sorashido-053', kind:'solo', who:'sorashido', keys:{ place:'temple' }, line:'scene', lines:[
+    { who:'sorashido', e:'happy', t:'お願いごとは表にして持ってきたぜ・・・！ 全部で12個笑' },
+  ] },
+  { id:'life-solo-sorashido-054', kind:'solo', who:'sorashido', keys:{ place:'temple' }, line:'feel', lines:[
+    { who:'sorashido', e:'normal', t:'なんくるないさ〜。やることやったら、あとは待つだけだぜ・・・！' },
+  ] },
+  { id:'life-solo-erubin-053', kind:'solo', who:'erubin', keys:{ place:'temple' }, line:'scene', lines:[
+    { who:'erubin', e:'normal', t:'神殿は落ち着くね。少しゆっくりしていこうかな' },
+  ] },
+  { id:'life-solo-erubin-054', kind:'solo', who:'erubin', keys:{ place:'temple' }, line:'scene', lines:[
+    { who:'erubin', e:'happy', t:'デュラハンと、みんなのぶんもお願いしておいたよ' },
+  ] },
+  { id:'life-solo-erubin-055', kind:'solo', who:'erubin', keys:{ place:'temple' }, line:'feel', lines:[
+    { who:'erubin', e:'wink', t:'願いごとより、ありがとうを言う方が多くなるかな' },
+  ] },
+  { id:'life-solo-mua-056', kind:'solo', who:'mua', keys:{ place:'market' }, line:'scene', lines:[
+    { who:'mua', e:'excited', t:'見て見て、かわいいのいっぱい！ 全部ほしー！' },
+  ] },
+  { id:'life-solo-mua-057', kind:'solo', who:'mua', keys:{ place:'market' }, line:'scene', lines:[
+    { who:'mua', e:'wink', t:'今日のおすすめ、チェックしとくのがコツだよ♪' },
+  ] },
+  { id:'life-solo-mua-058', kind:'solo', who:'mua', keys:{ place:'market' }, line:'feel', lines:[
+    { who:'mua', e:'troubled', t:'見るだけって決めてたのに、もう3周目ぢゃん…' },
+  ] },
+  { id:'life-solo-kiki-064', kind:'solo', who:'kiki', keys:{ place:'market' }, line:'scene', lines:[
+    { who:'kiki', e:'normal', t:'マーケットでお買い物でつ。メモを見ながら回りまつね' },
+  ] },
+  { id:'life-solo-kiki-065', kind:'solo', who:'kiki', keys:{ place:'market' }, line:'scene', lines:[
+    { who:'kiki', e:'wink', t:'迷ったら、いちばん大きいものを選びまつ♪' },
+  ] },
+  { id:'life-solo-kiki-066', kind:'solo', who:'kiki', keys:{ place:'market' }, line:'feel', lines:[
+    { who:'kiki', e:'happy', t:'買いすぎていません。まだ、だいじょうぶでつ♪' },
+  ] },
+  { id:'life-solo-momosuke-053', kind:'solo', who:'momosuke', keys:{ place:'market' }, line:'scene', lines:[
+    { who:'momosuke', e:'happy', t:'ももに似合うもの、どれだと思う？ 全部かなw' },
+  ] },
+  { id:'life-solo-momosuke-054', kind:'solo', who:'momosuke', keys:{ place:'market' }, line:'scene', lines:[
+    { who:'momosuke', e:'excited', t:'新しいの出てる！！ 先に見つけたの、ももだからね！' },
+  ] },
+  { id:'life-solo-momosuke-055', kind:'solo', who:'momosuke', keys:{ place:'market' }, line:'feel', lines:[
+    { who:'momosuke', e:'wink', t:'選ぶ時間がいちばん楽しいんだよね♡' },
+  ] },
+  { id:'life-solo-dra-066', kind:'solo', who:'dra', keys:{ place:'market' }, line:'scene', lines:[
+    { who:'dra', e:'normal', t:'おやつの棚から動けねえんだよな。どれにすっかな' },
+  ] },
+  { id:'life-solo-dra-067', kind:'solo', who:'dra', keys:{ place:'market' }, line:'scene', lines:[
+    { who:'dra', e:'happy', t:'おで、荷物持ちなら任せろな。えへへ' },
+  ] },
+  { id:'life-solo-dra-068', kind:'solo', who:'dra', keys:{ place:'market' }, line:'feel', lines:[
+    { who:'dra', e:'troubled', t:'買うもん忘れちまった。まあ、歩いてりゃ思い出すだろ' },
+  ] },
+  { id:'life-solo-atsu-060', kind:'solo', who:'atsu', keys:{ place:'market' }, line:'scene', lines:[
+    { who:'atsu', e:'normal', t:'とりあえず、おすすめだけ見て帰るわ笑' },
+  ] },
+  { id:'life-solo-atsu-061', kind:'solo', who:'atsu', keys:{ place:'market' }, line:'scene', lines:[
+    { who:'atsu', e:'wink', t:'これ、2個買いとかは？ いや、1個にしとくか笑' },
+  ] },
+  { id:'life-solo-atsu-062', kind:'solo', who:'atsu', keys:{ place:'market' }, line:'feel', lines:[
+    { who:'atsu', e:'troubled', t:'てか、見てると全部いるような気がしてくるな…' },
+  ] },
+  { id:'life-solo-kyuko-077', kind:'solo', who:'kyuko', keys:{ place:'market' }, line:'scene', lines:[
+    { who:'kyuko', e:'normal', t:'ほい、値段を見比べ中ぇ。急がない方が得なんだよねぇ' },
+  ] },
+  { id:'life-solo-kyuko-078', kind:'solo', who:'kyuko', keys:{ place:'market' }, line:'scene', lines:[
+    { who:'kyuko', e:'happy', t:'おけ〜、今日のおすすめは覚えたよ' },
+  ] },
+  { id:'life-solo-kyuko-079', kind:'solo', who:'kyuko', keys:{ place:'market' }, line:'feel', lines:[
+    { who:'kyuko', e:'troubled', t:'ぐぬぬぬ…要るものと欲しいものは、別なんだよねぇ' },
+  ] },
+  { id:'life-solo-sorashido-055', kind:'solo', who:'sorashido', keys:{ place:'market' }, line:'scene', lines:[
+    { who:'sorashido', e:'excited', t:'おすすめを計算したら、今日は買い時だぜ・・・！' },
+  ] },
+  { id:'life-solo-sorashido-056', kind:'solo', who:'sorashido', keys:{ place:'market' }, line:'scene', lines:[
+    { who:'sorashido', e:'happy', t:'買い物リスト、表にしたら3枚になったぜ・・・！ 笑' },
+  ] },
+  { id:'life-solo-sorashido-057', kind:'solo', who:'sorashido', keys:{ place:'market' }, line:'feel', lines:[
+    { who:'sorashido', e:'troubled', t:'予算をでーじこえそうだぜ・・・！ 計算し直しだな' },
+  ] },
+  { id:'life-solo-erubin-056', kind:'solo', who:'erubin', keys:{ place:'market' }, line:'scene', lines:[
+    { who:'erubin', e:'normal', t:'みんなの好きそうなもの、つい探しちゃうね' },
+  ] },
+  { id:'life-solo-erubin-057', kind:'solo', who:'erubin', keys:{ place:'market' }, line:'scene', lines:[
+    { who:'erubin', e:'wink', t:'新しいカードが出てないか、のぞきに来たんだ' },
+  ] },
+  { id:'life-solo-erubin-058', kind:'solo', who:'erubin', keys:{ place:'market' }, line:'feel', lines:[
+    { who:'erubin', e:'troubled', t:'高いものを勧められるけど、ふつうので十分なんだけどね' },
   ] },
 ]);
 // ===== ASSISTANT_LIFE_TALKS ここまで =====

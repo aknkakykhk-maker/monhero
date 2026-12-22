@@ -30,16 +30,16 @@ const ASSISTANT_LIFE_MAP_TOWN = Object.freeze({
 });
 const assistantLifeMapArtOf = (src) => /halloween-wide/.test(String(src || '')) ? 'halloweenWide' : /halloween/.test(String(src || '')) ? 'halloween' : 'classic';
 // していることの短い印(地図の名札の頭に付ける)
-const ASSISTANT_LIFE_DOING_ICON = Object.freeze({ snack: '🍰', practice: '🎵', training: '🥚', cards: '🃏', walk: '🚶', idle: '💭', sleep: '💤', read: '📖', battle: '⚔️', checkup: '🏥' });
+const ASSISTANT_LIFE_DOING_ICON = Object.freeze({ snack: '🍰', practice: '🎵', training: '🥚', cards: '🃏', walk: '🚶', idle: '💭', sleep: '💤', read: '📖', battle: '⚔️', visit: '🙏', shop: '🛍️', checkup: '🏥' });
 // 場所を押したときの一言(できること)。数字・ネタバレは書かない
 const ASSISTANT_LIFE_MAP_ABOUT = Object.freeze({
   home: '家で過ごしている助手。部屋をのぞいて、声をかけられます',
   studio: 'モンヒロビートで練習している助手。いる助手とは、券なしで一緒に遊べます',
   cardroom: 'MFバトルカードの研究をしている助手。いる助手と対戦すると、ごほうびが上がります',
   ranch: 'M/B管理でモンスターを育てている助手',
-  temple: '神殿にいる助手',
+  temple: '神殿にお参りしている助手。いるあいだに合体や転生をすると、仲良し度が上がります',
   battle: 'モンヒロバトルで戦っている助手。いる助手は、マスモンを連れて修行をしています',
-  market: 'マーケットにいる助手',
+  market: 'マーケットで買い物をしている助手。いるあいだは、おすすめ品が1割引き',
   library: '図書室で本を読んだり、カードを研究したりしている助手',
   cafe: 'おやつ屋さんでおやつを食べている助手',
   hill: 'ひなたの丘でのんびりしている助手',
