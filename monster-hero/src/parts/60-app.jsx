@@ -5263,6 +5263,8 @@ function MonsterHeroGame() {
   useEffect(()=>{ if (!homeRefreshOn()||!riteWarmHere) return undefined; const id=setTimeout(riteWarm,350); return ()=>{ clearTimeout(id); riteCool(); }; },[riteWarmHere]);
   const riteSoulNext = gameState==='MASU_SOUL_RANK'&&soulRankSelectedId ? Math.min(5,(normalizeMasuProgression(masuMonsRef.current.find(m=>String(m.id)===String(soulRankSelectedId))||{}).soulRankStage||0)+1) : 0;
   useEffect(()=>{ if (homeRefreshOn()&&riteWarmHere) riteWarmSounds(gameState,riteSoulNext); },[gameState,riteWarmHere,riteSoulNext]); // 儀式の音の先読み
+  const enhanceSoundScreen = !homeRefreshOn() ? '' : gameState==='MASU_SOUL_TRAITS' ? gameState : masuMonDetail ? 'MASU_DETAIL' : '';
+  useEffect(()=>{ if (enhanceSoundScreen) riteWarmSounds(enhanceSoundScreen); },[enhanceSoundScreen]); // 固有技・魂格特性の強化の音も先に読む
   const TEMPLE_MON_CARD_STATES = ['MASU_FUSION','MASU_DONATION','MASU_OFFERING','MASU_REBIRTH','MASU_REINCARNATE','MASU_TRANSCENDENCE','MASU_SOUL_RANK'];
   const MASU_ENHANCE_STATES = ['MASU_ENHANCE','MASU_TRANSCEND_ENHANCE','MASU_AUTO_ENHANCE','MASU_SOUL_TRAITS'];
   // 1回のプレイの中で流れる画面。「まだ1度も戦っていない準備中」か「WAVEを終えたあと」かで曲を分ける。
@@ -10788,7 +10790,7 @@ function MonsterHeroGame() {
       storeSet('mh_masu_mons', next, false);
       return next;
     });
-    Audio_.se.levelUp();
+    if (!homeRefreshOn()) Audio_.se.levelUp(); // 新しい画面は、光に合わせた音を 65-refresh-enhance.jsx が鳴らす
     return updatedMasu;
   };
 
@@ -10862,7 +10864,7 @@ function MonsterHeroGame() {
       storeSet('mh_masu_mons', next, false);
       return next;
     });
-    Audio_.se.levelUp();
+    riteEnhanceSound('line');
     return updatedMasu;
   };
   // 固有技のオリジナル強化を確定。plan は { 種類id: 確定後の目盛り数 }。中身の検証は applyUniqueBoostPlan(だめなら保存しない)
@@ -10875,7 +10877,7 @@ function MonsterHeroGame() {
       storeSet('mh_masu_mons', next, false);
       return next;
     });
-    Audio_.se.levelUp();
+    riteEnhanceSound('line');
     return result.nextMasu;
   };
   // 魂格特性の強化を確定。未使用魂格Pは保存せず、最高初到達Lvと振り分けから毎回導出する。
@@ -10898,7 +10900,7 @@ function MonsterHeroGame() {
       setMasuMonDetail(prev=>prev&&String(prev.id)===String(masuId)?result.nextMasu:prev);
       setSoulTraitSelectedId(null);
       setSoulTraitDraftLevels(0);
-      Audio_.se.levelUp();
+      riteEnhanceSound('line');
       return result;
     } catch {
       setSoulTraitError('魂格特性を保存できませんでした。魂格Pは消費していません。');
@@ -10934,7 +10936,7 @@ function MonsterHeroGame() {
       setSoulTraitRespecOpen(false);
       setSoulTraitSelectedId(null);
       setSoulTraitDraftLevels(0);
-      Audio_.se.levelUp();
+      riteEnhanceSound('reset');
       return reset;
     } catch {
       setSoulTraitError('魂格再編を保存できませんでした。本・結晶・魂格Pは変更していません。');
@@ -11946,7 +11948,7 @@ function MonsterHeroGame() {
     if (!masuBaselineRepresentationsMatch(masu)) return null;
     setMasuMons(prev => { const next = [...prev, masu]; storeSet('mh_masu_mons', next, false); return next; });
     setMasuRegisteredThisRun(true);
-    if (typeof rewardFxCard === 'function' && rewardFxCard({ title:'マスモンに登録しました', rows:[{ name:masu.name, amount:'', pic:base.imgUrl?<img src={base.imgUrl} alt=""/>:null, mark:'paw' }] })) rewardFxSe('trainingGoal');
+    if (typeof rewardFxCard === 'function') rewardFxCard({ title:'マスモンに登録しました', se:'regist', rows:[{ name:masu.name, amount:'', pic:base.imgUrl?<img src={base.imgUrl} alt=""/>:null, mark:'paw' }] });
     return masu;
   };
 
@@ -13692,6 +13694,7 @@ function MonsterHeroGame() {
     // ミッションの受け取り中は動かない(古いギフト一覧で保存し直さないため)。ミッションの中から呼ぶときは baseGifts を渡す
     if (giftClaimingRef.current || (!baseGifts && missionClaimingRef.current)) return null;
     giftClaimingRef.current = true;
+    if (typeof rewardFxWarm === 'function') rewardFxWarm('gift'); // 保存している間に、受け取った音を先に読む
     const run = async () => { try {
       const wanted = new Set(ids);
       // 列の順番が来てから、保存から読み直す(画面の控えは、ほかの書き足しのぶんが入る前の古い一覧のことがある)
@@ -13767,8 +13770,7 @@ function MonsterHeroGame() {
       // 何をいくつ手に入れたかを見せる(保存に成功したあとだけ。失敗して巻き戻したときは出さない)
       const rewards = summarizeClaimedGiftRewards(claimedGifts);
       // 新しい見た目(全画面の一新)では、閉じるまで進めない窓のかわりに、ひとりでに消える石の札を出す(中身は「受取済み」で見返せる)
-      if (typeof rewardFxCard !== 'function' || !rewardFxCard({ title, rows:rewards.map(rewardFxGiftRow) })) setRewardReceipt({ title, rewards, count:claimedCount });
-      try { Audio_.se.levelUp(); } catch {}
+      if (typeof rewardFxCard !== 'function' || !rewardFxCard({ title, se:'gift', rows:rewards.map(rewardFxGiftRow) })) { setRewardReceipt({ title, rewards, count:claimedCount }); try { Audio_.se.levelUp(); } catch {} }
       return { count:claimedCount, rewards };
     } finally { giftClaimingRef.current = false; } };
     return inGiftWrite ? run() : runGiftWrite(run);
@@ -21585,7 +21587,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
             ギフトボックスへ移動するボタンなので、設定の途中で押せるとそこから抜けられてしまう。
             報酬はすでにギフトボックスへ配ってあるので、出すのを遅らせても何も失われない
             (設定を終えてHOMEへ着いた時点でそのまま出る。2026-09-12・ユーザー指摘) */}
-        {loginBonusPopup&&onboarded&&!onboardingPreview&&!holdPopupsInBattle&&!loginBonusGuideBusy&&loginBonusGuideClear&&<div className="fixed inset-0 flex overflow-y-auto p-4" style={{zIndex:60000,backgroundColor:'rgba(2,6,23,.88)'}} role="dialog" aria-modal="true" aria-label="ログインボーナス"><div data-login-bonus-popup className="m-auto w-full max-w-sm rounded-[22px] border-2 border-amber-300 bg-slate-950 p-4 text-center shadow-2xl"><div className="-mx-4 -mt-4 mb-3 rounded-t-[20px] border-b border-amber-300/30 bg-[#2a1d08] px-4 py-3"><h2 className="text-[16px] font-black text-amber-100">ログインボーナス</h2><div className="mt-0.5 text-[20px] font-black tabular-nums text-[#fde047]">{loginBonusPopup.day}<small className="ml-0.5 text-[13px] text-amber-200">日目</small></div></div><div className="mb-3 space-y-1.5">{loginBonusPopup.rewards.map((reward,i)=>{const text=giftRewardText(reward);const cut=text.lastIndexOf(' ×');const name=cut>0?text.slice(0,cut):text;const amount=cut>0?text.slice(cut+1):'';return <div key={i} className="flex min-h-[44px] items-center justify-between gap-2 rounded-xl border border-white/10 bg-black/40 px-3 py-1.5">{typeof RewardFxSeal==='function'&&rewardFxOn()&&<RewardFxSeal row={rewardFxGiftRow(reward)}/>}<span className="min-w-0 flex-1 text-left text-[13px] font-black leading-tight text-white" style={JA_LABEL_STYLE}>{name}</span>{amount&&<b className="shrink-0 whitespace-nowrap text-[16px] font-black tabular-nums text-[#fde047]">{amount}</b>}</div>;})}</div>{renderLoginBonusList(loginBonusPopup.day)}<div className="mt-3 grid grid-cols-2 gap-2"><PlateButton thin wide onClick={()=>setLoginBonusPopup(null)}>閉じる</PlateButton><PlateButton wide onClick={()=>{setLoginBonusPopup(null);openGiftBox();}}>ギフトを確認</PlateButton></div></div></div>}
+        {loginBonusPopup&&onboarded&&!onboardingPreview&&!holdPopupsInBattle&&!loginBonusGuideBusy&&loginBonusGuideClear&&<div className="fixed inset-0 flex overflow-y-auto p-4" style={{zIndex:60000,backgroundColor:'rgba(2,6,23,.88)'}} role="dialog" aria-modal="true" aria-label="ログインボーナス">{typeof RewardFxSound==='function'&&rewardFxOn()&&<RewardFxSound/>}<div data-login-bonus-popup className="m-auto w-full max-w-sm rounded-[22px] border-2 border-amber-300 bg-slate-950 p-4 text-center shadow-2xl"><div className="-mx-4 -mt-4 mb-3 rounded-t-[20px] border-b border-amber-300/30 bg-[#2a1d08] px-4 py-3"><h2 className="text-[16px] font-black text-amber-100">ログインボーナス</h2><div className="mt-0.5 text-[20px] font-black tabular-nums text-[#fde047]">{loginBonusPopup.day}<small className="ml-0.5 text-[13px] text-amber-200">日目</small></div></div><div className="mb-3 space-y-1.5">{loginBonusPopup.rewards.map((reward,i)=>{const text=giftRewardText(reward);const cut=text.lastIndexOf(' ×');const name=cut>0?text.slice(0,cut):text;const amount=cut>0?text.slice(cut+1):'';return <div key={i} className="flex min-h-[44px] items-center justify-between gap-2 rounded-xl border border-white/10 bg-black/40 px-3 py-1.5">{typeof RewardFxSeal==='function'&&rewardFxOn()&&<RewardFxSeal row={rewardFxGiftRow(reward)}/>}<span className="min-w-0 flex-1 text-left text-[13px] font-black leading-tight text-white" style={JA_LABEL_STYLE}>{name}</span>{amount&&<b className="shrink-0 whitespace-nowrap text-[16px] font-black tabular-nums text-[#fde047]">{amount}</b>}</div>;})}</div>{renderLoginBonusList(loginBonusPopup.day)}<div className="mt-3 grid grid-cols-2 gap-2"><PlateButton thin wide onClick={()=>setLoginBonusPopup(null)}>閉じる</PlateButton><PlateButton wide onClick={()=>{setLoginBonusPopup(null);openGiftBox();}}>ギフトを確認</PlateButton></div></div></div>}
 
         {gameState==='MB_MANAGEMENT'&&(()=>{
           /* M/B管理の入口(2026-12-05 r1205-045・神殿の手本に当てはめた)。前は「線のアイコン + 題 + 説明 + ›」の同じ行が8つと、
@@ -25938,8 +25940,8 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
             const selected=costume?(worn&&worn.id===costume.id):!worn;
             const src=costume?faceOf(costume):(assistantTempImage(who,'normal')||`${who.imageDir}/face/${who.imagePrefix}_normal.PNG`);
             return (
-              <button key={costume?costume.id:'original'} data-assistant-costume-option={costume?costume.id:'original'} data-assistant-costume-locked={owned?'no':'yes'}
-                onClick={()=>{ if(owned){ wearAssistantCostume(who.id, costume?costume.id:null); setCostumeLockedInfo(null); } else setCostumeLockedInfo(costume.id); }}
+              <button key={costume?costume.id:'original'} data-ui-se={owned?rfLifeSeOwn():undefined} data-assistant-costume-option={costume?costume.id:'original'} data-assistant-costume-locked={owned?'no':'yes'}
+                onClick={()=>{ if(owned){ rfLifeSe('lf-dress'); wearAssistantCostume(who.id, costume?costume.id:null); setCostumeLockedInfo(null); } else setCostumeLockedInfo(costume.id); }}
                 aria-pressed={!!selected} aria-disabled={!owned}
                 className={`relative flex flex-col items-center gap-1.5 rounded-2xl border-2 p-2 active:scale-95 ${selected?'border-amber-400 bg-amber-950/30':'border-slate-700 bg-slate-950/40'}`}>
                 <span className={`relative block ${owned?'':'opacity-45'}`}>

@@ -1,0 +1,51 @@
+/* 2案とも同じ: 番の光・置き場所・ライフの読みやすさ・手札の差 */
+html[data-mh-refresh][data-mh-card] [data-card-battle]{--glow:none}
+html[data-mh-refresh][data-mh-card] [data-card-battle][data-rg-phase="me"]{--glow:radial-gradient(90% 34% at 50% 100%,#ffbf4766,#0000 75%),radial-gradient(70% 30% at 50% 62%,#ffbf4733,#0000 75%)}
+html[data-mh-refresh][data-mh-card] [data-card-battle][data-rg-phase="foe"]{--glow:radial-gradient(100% 36% at 50% 6%,#ff5a4670,#0000 78%),linear-gradient(#0000 55%,#03060b8c 78%)}
+html[data-mh-refresh][data-mh-card] [data-card-battle][data-rg-phase="guard"]{--glow:radial-gradient(120% 60% at 50% 50%,#0000 52%,#45b8ff80),radial-gradient(80% 26% at 50% 64%,#45b8ff4d,#0000 75%)}
+html[data-mh-refresh][data-mh-card] [data-card-battle][data-rg-phase="guard"] [data-card-head-turn]{background:linear-gradient(#fff6,#fff0 40%,#0003),#69bdf0!important;color:#052338!important}
+html[data-mh-refresh][data-mh-card] [data-card-battle][data-rg-phase="foe"] [data-card-head-turn]{background:linear-gradient(#fff3,#fff0 40%,#0004),#9c372c!important;color:#fff1e6!important;box-shadow:inset 0 0 0 1.5px #ff9d8c,0 0 0 1px #0a0d0c!important}
+html[data-mh-refresh][data-mh-card] [data-card-battle] [data-card-floor]{background:none!important;box-shadow:none!important}
+html[data-mh-refresh][data-mh-card] [data-card-battle] [data-card-mon]{border-radius:11px}
+html[data-mh-refresh][data-mh-card] [data-card-battle] [data-card-mon]>div:has([data-card-mon-type]){position:relative;z-index:1;width:100%;justify-content:center;border-radius:8px}
+html[data-mh-refresh][data-mh-card] [data-card-battle] [data-card-mon] div:has(>[data-card-mon-type]){color:#fff;font-size:15px;text-shadow:0 1px 2px #000}
+html[data-mh-refresh][data-mh-card] [data-card-battle] [data-card-mon-type]{box-shadow:0 0 0 1px #0007}
+html[data-mh-refresh][data-mh-card] [data-card-battle] [data-card-mon] .rounded.bg-slate-700{border-radius:3px;background:#05090f;box-shadow:0 0 0 1px #0a0d0c,0 0 0 2px #ffffff2e}
+html[data-mh-refresh][data-mh-card] [data-card-battle] [data-card-mon] .bg-emerald-400{background:linear-gradient(#9df5b8 45%,#2fb567 45%)}
+html[data-mh-refresh][data-mh-card] [data-card-battle] [data-card-mon] .bg-amber-400{background:linear-gradient(#ffe08a 45%,#e39a1c 45%)}
+html[data-mh-refresh][data-mh-card] [data-card-battle] [data-card-mon] .bg-rose-500{background:linear-gradient(#ff9d8c 45%,#d83a2a 45%)}
+html[data-mh-refresh][data-mh-card] [data-card-battle] [data-card-art]::before{content:"";position:absolute;z-index:-1;left:50%;bottom:-7px;width:84%;height:30px;transform:translateX(-50%);border-radius:50%}
+html[data-mh-refresh][data-mh-card] [data-card-battle] [data-card-mon].ring-rose-400{box-shadow:0 0 0 3px #ff6a55,0 0 0 5px #fff1e6,0 0 14px 4px #ff5a46!important}
+/* 山札・ガッツ・捨て札 = 実物の束を置いた受け皿 */
+html[data-mh-refresh][data-mh-card] [data-card-battle] [data-card-deck-of]{padding-left:20px;background:url('images/card-battle/s/back.jpg') 4px 50%/12px 17px no-repeat,url('images/card-battle/s/back.jpg') 6px 40%/12px 17px no-repeat,var(--tray)!important}
+html[data-mh-refresh][data-mh-card] [data-card-battle] [data-card-guts-of]{background:var(--tray)!important}
+html[data-mh-refresh][data-mh-card] [data-card-battle] [data-card-guts-of]+button{position:relative;padding-left:20px;background:linear-gradient(#8da0b5,#8da0b5) 7px 50%/7px 11px no-repeat,linear-gradient(#e8eef5,#e8eef5) 5px 50%/11px 16px no-repeat,var(--tray)!important}
+/* 手札: 使える札 = 明るく金の縁で一段前へ / 使えない札 = 灰色で沈む。理由は絵(札の上半分)を避けて下半分へ */
+html[data-mh-refresh][data-mh-card] [data-card-battle] [data-card-hand-card]>img{border-radius:5px}
+html[data-mh-refresh][data-mh-card] [data-card-battle][data-rg-phase="me"] [data-card-hand-card][data-rg-on="1"]>img{box-shadow:0 0 0 2px #ffd257,0 0 0 3.5px #0a0d0c,0 0 12px 3px #ffb52ea6}
+html[data-mh-refresh][data-mh-card] [data-card-battle][data-rg-phase="guard"] [data-card-hand-card][data-rg-on="1"]>img{box-shadow:0 0 0 2px #8ed8ff,0 0 0 3.5px #0a0d0c,0 0 12px 3px #45b8ffb3}
+html[data-mh-refresh][data-mh-card] [data-card-battle] [data-card-hand-card][data-rg-on="0"]>img{opacity:1!important;filter:grayscale(.85) brightness(.55)!important}
+html[data-mh-refresh][data-mh-card] [data-card-battle] [data-card-hand-card][data-rg-on="0"]>div{opacity:.75!important}
+html[data-mh-refresh][data-mh-card] [data-card-battle] [data-card-why]{top:39%!important;max-width:100%!important;padding:1px 2px;border:0;border-radius:4px;background:#0a0d12e6!important;color:#ffb3a3!important;font-size:10px!important;line-height:1.15;box-shadow:0 0 0 1px #ff8d7a80}
+/* 真ん中の紋: どちらの番かで光る色が変わる */
+html[data-mh-refresh][data-mh-card] [data-card-battle] [data-card-vs-mark]{display:grid;width:70px;height:70px;place-items:center;border-radius:50%;font-size:22px;font-style:normal;color:#f3e2b4;opacity:.9;background:url('images/disc-icons/stone-base.png') 50% 50%/116% no-repeat;box-shadow:inset 0 0 0 35px #0b14208c,0 0 0 2px #e0ad45,0 0 0 4px #0a0d0c,0 4px 6px 3px #0008;text-shadow:0 -1px 0 #000}
+html[data-mh-refresh][data-mh-card] [data-card-battle][data-rg-phase="foe"] [data-card-vs-mark]{box-shadow:inset 0 0 0 35px #5a1c1699,0 0 0 2px #ff8d7a,0 0 0 4px #0a0d0c,0 0 18px 6px #ff5a4699}
+html[data-mh-refresh][data-mh-card] [data-card-battle][data-rg-phase="me"] [data-card-vs-mark]{box-shadow:inset 0 0 0 35px #5a3d1280,0 0 0 2px #ffd96a,0 0 0 4px #0a0d0c,0 0 18px 6px #ffb52e80}
+html[data-mh-refresh][data-mh-card] [data-card-battle][data-rg-phase="guard"] [data-card-vs-mark]{box-shadow:inset 0 0 0 35px #12466a99,0 0 0 2px #a8e2ff,0 0 0 4px #0a0d0c,0 0 18px 6px #45b8ff99}
+/* 押せる範囲を44pxへ(見た目の大きさは変えない。広げる先は、押す物の無い所だけ) */
+html[data-mh-refresh][data-mh-card] [data-card-battle] [data-card-head] :is([data-card-log-open],[data-card-quit])::after{inset:-8px -6px}
+html[data-mh-refresh][data-mh-card] [data-card-battle] [data-card-guts-of]+button::after{content:"";position:absolute;inset:-10px -2px -11px}
+html[data-mh-refresh][data-mh-card] [data-card-battle] [data-card-me-head] [data-card-guts-of]+button::after{inset:-4px -2px -18px}
+
+/* ==== A案: 彫りの入った石の闘技台 ==== */
+html[data-mh-refresh][data-mh-card] [data-card-battle]{--tray:linear-gradient(#0b1420,#1b2c42);background:var(--glow),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Cg fill='none' stroke='%23000' stroke-opacity='.45' stroke-width='3'%3E%3Ccircle cx='101' cy='102' r='94'/%3E%3Ccircle cx='101' cy='102' r='78'/%3E%3Cpath d='M101 8v188M7 102h188M35 36l132 132M167 36L35 168'/%3E%3C/g%3E%3Cg fill='none' stroke='%23cfe2f5' stroke-opacity='.26' stroke-width='1.6'%3E%3Ccircle cx='100' cy='100' r='94'/%3E%3Ccircle cx='100' cy='100' r='78'/%3E%3Cpath d='M100 6v188M6 100h188M34 34l132 132M166 34L34 166'/%3E%3C/g%3E%3C/svg%3E") 50% 49%/min(78vw,430px) auto no-repeat,radial-gradient(70% 40% at 50% 48%,#6d97bd80,#0000),linear-gradient(#0b152299,#070d1799),var(--rf-st) 0 0/260px,#2a4562!important}
+html[data-mh-refresh][data-mh-card] [data-card-battle] [data-card-mon]{background:linear-gradient(#ffffff2e,#fff0 16%,#0000 60%,#0006),var(--rf-st) 40px 20px/220px,var(--slab);box-shadow:inset 0 0 0 2px var(--rim),inset 0 0 0 3.5px #0a0d12a6,0 0 0 1px #0a0d12,0 4px 0 #0c1420,0 7px 9px #0009}
+html[data-mh-refresh][data-mh-card] [data-card-battle] [data-card-floor="foe"] [data-card-mon]{--slab:#5a3d49;--rim:#c98a80}
+html[data-mh-refresh][data-mh-card] [data-card-battle] [data-card-floor="me"] [data-card-mon]{--slab:#3d5f82;--rim:#e0ad45}
+html[data-mh-refresh][data-mh-card] [data-card-battle][data-rg-phase="foe"] [data-card-floor="foe"] [data-card-mon]{--slab:#8a4640;--rim:#ffb3a3}
+html[data-mh-refresh][data-mh-card] [data-card-battle][data-rg-phase="me"] [data-card-floor="me"] [data-card-mon]{--slab:#5179a3;--rim:#ffd96a}
+html[data-mh-refresh][data-mh-card] [data-card-battle][data-rg-phase="guard"] [data-card-floor="me"] [data-card-mon]{--slab:#3f86b5;--rim:#a8e2ff}
+html[data-mh-refresh][data-mh-card] [data-card-battle] [data-card-mon]>div:has([data-card-mon-type]){background:#0b1420d9;box-shadow:inset 0 1px 4px #000}
+html[data-mh-refresh][data-mh-card] [data-card-battle] [data-card-art]::before{background:url('images/disc-icons/stone-base.png') 50% 50%/112% 112% no-repeat;box-shadow:0 0 0 1.5px var(--rim),0 4px 0 1px #0c1420,0 6px 8px #000b}
+@media(max-width:359px){html[data-mh-refresh][data-mh-card] [data-card-battle] [data-card-why]{max-width:124%!important;letter-spacing:-.06em}}
+html[data-mh-refresh][data-mh-card] [data-card-battle] [data-card-log]{background:#0b1420f2!important;box-shadow:0 0 0 1px #4d6784}

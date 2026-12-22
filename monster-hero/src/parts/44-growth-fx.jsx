@@ -85,7 +85,7 @@ const growthFxPush = (ev) => {
     if (prev && Array.isArray(prev.sessionUps) && Array.isArray(ev.sessionUps)) Object.assign(prev, growthFxSessionSheet([...prev.sessionUps, ...ev.sessionUps]), { tier, key: mergeKey });
     else if (prev) Object.assign(prev, { ...ev, tier, key: mergeKey, levelFrom: prev.levelFrom, gains: [...(prev.gains || []), ...(ev.gains || [])] });
     else {
-      sheets.push({ ...ev, tier, key: mergeKey, id: ++GROWTH_FX_STORE.seq });
+      sheets.push({ ...ev, tier, key: mergeKey, id: ++GROWTH_FX_STORE.seq, inLife: typeof ASSISTANT_LIFE_STORE !== 'undefined' && !!ASSISTANT_LIFE_STORE.state.open }); // inLife … 助手ライフの中で上がった(音だけ替える・44-reward-fx.jsx)
       if (sheets.length > GROWTH_FX_QUEUE_MAX) sheets.splice(0, sheets.length - GROWTH_FX_QUEUE_MAX);
     }
   }

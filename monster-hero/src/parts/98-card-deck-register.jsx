@@ -489,7 +489,8 @@ const CardDeckRegister = ({ db, decks, collection, frame = null, onBack, onOpenL
         {step === 'deck' && (<>
           {mineBox}
           <p className="text-[16px] font-black text-white">登録するデッキを選んでください</p>
-          {list.map((d) => {
+          {homeRefreshOn() && <RefreshCardPickShelf db={db} rows={list.map((d) => ({ ...d, count: d.cards.length, why: issuesOf(d) }))} sel={deckId} usable={(c) => !c.why.length} onPick={(id) => { Audio_.fgSe.tap(); pickDeck(id); }} attrs={(c) => ({ 'data-card-reg-deck': c.id })}/>}
+          {!homeRefreshOn() && list.map((d) => {
             const why = issuesOf(d);
             return (
               <button key={d.id} type="button" data-card-reg-deck={d.id} disabled={why.length > 0} onClick={() => { Audio_.fgSe.tap(); pickDeck(d.id); }}

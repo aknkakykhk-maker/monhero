@@ -29,6 +29,10 @@
       "role": "モンヒロサクセスの音を鳴らす口(SuccessSound・useSuccessSound。割り当て表は data/success-sounds.js)"
     },
     {
+      "file": "14-se-kit.jsx",
+      "role": "効果音のファイル(audio/se-*.mp3)を鳴らす共通の口 SeKit。重ねすぎない・組ごとに止める・先に読む"
+    },
+    {
       "file": "15-dye-and-art.jsx",
       "role": "染色(色ID・領域マスク解析・再着色・キャッシュ)、模様、モンスターの絵とアイコンの部品"
     },
@@ -356,6 +360,10 @@
       "role": "全画面の一新 A組の見た目(窓・設定・ヘルプ・お知らせ・マーケットの残り)。42-refresh-stone の終わりで、ほかの決まりとまとめて head へ入れる"
     },
     {
+      "file": "42-refresh-g.jsx",
+      "role": "全画面の一新 G組(MFバトルカード)の見た目と、トップの卓・入口のボタン・デッキの棚。42-refresh-stone の終わりで、ほかの決まりとまとめて head へ入れる。印が入のときだけ使う"
+    },
+    {
       "file": "42-refresh-b-items.jsx",
       "role": "全画面の一新 B組の品物の絵。報酬の種類と品物の id を、共通の品物の絵 ItemSeal へつなぐ(RfItemArt・RfReward)"
     },
@@ -374,6 +382,10 @@
     {
       "file": "42-refresh-e.jsx",
       "role": "全画面の一新 E組: 勇者モン選びと、対戦の途中の画面(供モン・位置・強化・教え・WAVE の結果)を石に"
+    },
+    {
+      "file": "42-refresh-h.jsx",
+      "role": "全画面の一新 H組の見た目(助手ライフ)。桃色の石の家: 部屋の作り・留守の石の窓・下の窓台・家の8部屋。印が入の端末だけ"
     },
     {
       "file": "42-refresh-s.jsx",
@@ -1080,6 +1092,10 @@
     {
       "file": "87-card-deck-edit.jsx",
       "role": "画面: MFバトルカードのデッキ編成(デッキの一覧・組む画面)・カード図鑑・ルールの画面。決まりは 82 の cardDeckProblems・cardDeckAddReason。保存は 84 の CardBattleScreen が入れる"
+    },
+    {
+      "file": "87-card-pack-stone.jsx",
+      "role": "画面: MFバトルカードのパックの売り場と、パックを開ける画面の新しい見た目(袋を切る・円盤石の紋・結果の一覧)。全画面の一新の印 homeRefreshOn() が入の端末だけ。抽選と保存は 60-app と 89-card-pack のまま"
     },
     {
       "file": "87-card-assistant-deck-view.jsx",
