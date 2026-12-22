@@ -116,6 +116,7 @@
 | main-red-rest-20261222-naoshi2 | ナオシ係2(クロード・本社・main の赤い検査の直し・窓口の依頼) | claude/fix-remaining-red-checks | 7aefa4bc3dea90e4f15f96df8793fed2ff27da21 | 2026-12-22 08:58 | 2026-12-22 08:58 | 保留 | [#10489](https://github.com/aknkakykhk-maker/monhero/pull/10489) | 窓口の写真確認待ち(見た目の小さな直し)。CI は全部成功(09:2x)。手元 run-checks --changed 458本 OK・ミハリ不要。写真は status/naoshi2-red-wraps-20261222/。自分ではマージしない |
 | ci-build-20261222-shikumi | シクミくん（本社） | claude/ci-build-1222 | 32a86bc04623dc4c2dd6a2ed8e836b5dba344fe3 | 2026-12-22 09:49 | 2026-12-22 09:50 | マージ済み | [#10474](https://github.com/aknkakykhk-maker/monhero/pull/10474) | build と広い検査の高速化(#10470 を含む)。全CI成功。公開物4868件の違い0。ミハリ不要。単独で入れる【09:49 マージ係5: 単独・squash。CI 6件と全体成功・main fc8abce6 を含む】【09:50 マージ係5: main 7837fc5ba975c916497f5049a7d43e2e3d421257。最初の公開はシクミくんが見届ける】 |
 | mode-hero-face-20261222-naoshi2 | ナオシ係2(クロード・本社・main の赤い検査の直し・窓口の依頼) | claude/fix-mode-hero-face | 319ff132bd5d311ac0919aa779401c00a978b3af | 2026-12-22 08:36 | 2026-12-22 09:59 | 準備済み | [#10486](https://github.com/aknkakykhk-maker/monhero/pull/10486) | 社長「耳をずらして公開」・窓口の写真確認 OK。先端 319ff132 で CI 全部成功。新曲 #10391 が待っている。#10489 より先に。ミハリ不要。自分ではマージしない |
+| select-readers-20261222-shikumi | シクミくん（本社） | claude/select-readers-1222 | 2fa4417b672a6c1006299c31bbe1bc55b0e9b258 | 2026-12-22 10:04 | 2026-12-22 10:04 | 準備済み | [#10492](https://github.com/aknkakykhk-maker/monhero/pull/10492) | 【先に塞ぐ】変えた部品を読む検査を必ず PR で回す。全CI成功。ミハリ不要。単独で入れる |
 
 ## 12月22日朝の切り替えに備えた控え（コーデックス12）
 
