@@ -2,6 +2,7 @@
 // モンヒロ事件簿の常設化と、クリスマス特別編が過去イベントから読めることを、時計を進めた本物の画面で確かめる(2026-12-22 社長)。
 //   node tools/novel/casebook-permanent-browser-check.js      SHOT_DIR=<フォルダ> で止め絵を残す / ONLY=after-mid で1通りだけ
 //   時刻: 終わりの直前 12/31 3:50 / 直後 4:05 / 年明け 1/5 12:00 × 人: まだ開いていない / 読みかけ / 読み終わり
+//   HOME_REFRESH=1 … 刷新した新しいホーム(公開の印は切)で見る。看板は期間中もいつもある(tools/ui/home-refresh-casebook-check.js が入れる)
 //   ・直前は今までどおりイベントの札だけ。直後と年明けは、HOME の帯の場所とメニューから事件簿へ入れる
 //   ・一覧 → 事件のページ → 読む画面が開き、読みかけは続きから。戻ると保存が変わっていない・ビートPとギフトが増えない
 //   ・終わったあとは全国ランキングへ送らない・順位は見られる / 特別編は回想から開けて、しおりが残る
@@ -10,7 +11,8 @@
 const http = require('http'), path = require('path'), fs = require('fs'), vm = require('vm');
 const ROOT = path.resolve(__dirname, '..', '..');
 const seeds = require(path.join(ROOT, 'tools/boot/quiet-boot-seed'));
-const PORT = Number(process.env.PORT) || 9187, SHOT = process.env.SHOT_DIR || '', ONLY = process.env.ONLY || '';
+const REFRESH = process.env.HOME_REFRESH === '1', ENTRY = REFRESH ? '[data-hr-case]' : '[data-home-casebook]';
+const PORT = Number(process.env.PORT) || (REFRESH ? 9189 : 9187), SHOT = process.env.SHOT_DIR || '', ONLY = process.env.ONLY || '';
 let failed = 0; const check = (n, ok, d = '') => { if (!ok || process.env.VERBOSE) console.log(`${ok ? 'OK' : 'NG'}: ${n}${d ? ` — ${d}` : ''}`); if (!ok) failed++; return ok; };
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.PNG': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.json': 'application/json', '.mp3': 'audio/mpeg', '.svg': 'image/svg+xml' };
 const server = http.createServer((q, r) => { const f = path.join(ROOT, decodeURIComponent(q.url.split('?')[0])); if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'Content-Type': TYPES[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(r); });
@@ -33,6 +35,7 @@ async function one(browser, tk, pk, [W, H]) {
   const errors = [], sent = []; page.on('pageerror', (e) => errors.push(String(e)));
   await page.route(/supabase\.co|functions\/v1/, (r) => { if (/xmas_novel_rank_submit/.test(r.request().url())) { sent.push(r.request().url()); return r.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":false,"reason":"closed"}' }); } return r.fulfill({ status: 200, contentType: 'application/json', body: '[]' }); });
   await page.addInitScript(clock(t.iso));
+  if (REFRESH) await page.addInitScript(() => localStorage.setItem('mh_home_refresh_preview_proto', '1'));
   await page.addInitScript(({ p }) => {
     window.__mhSupabaseStubbed = true; // にせの Supabase が受ける(本番へは出ない)
     if (localStorage.getItem('__seeded')) return; localStorage.setItem('__seeded', '1');
@@ -53,11 +56,12 @@ async function one(browser, tk, pk, [W, H]) {
     for (let i = 0; i < 8; i++) { const b = page.getByRole('button', { name: /受け取る|閉じる|(?:始|はじ)める|OK/ }).first(); if (!(await b.count()) || !(await b.isVisible().catch(() => false))) break; await b.dispatchEvent('click').catch(() => {}); await page.waitForTimeout(300); }
     await page.waitForTimeout(700); await shot('home');
     const has = (sel) => page.locator(sel).count().then((n) => n > 0);
-    check(`${T}イベントの札は${t.ended ? '出ない' : '出る'}・事件簿の入口は${t.ended ? '出る' : 'まだ出ない'}`, (await has('[data-home-xmas-entry]')) === !t.ended && (await has('[data-home-casebook]')) === !!t.ended && (await has('[data-home-menu-casebook]')) === !!t.ended);
+    if (REFRESH) check(`${T}新しいホームで、事件簿の看板がいつもある・イベントの札は${t.ended ? '出ない' : '出る'}`, await has('.mh-home-refresh') && await has(ENTRY) && (await has('[data-home-xmas-entry]')) === !t.ended);
+    else check(`${T}イベントの札は${t.ended ? '出ない' : '出る'}・事件簿の入口は${t.ended ? '出る' : 'まだ出ない'}`, (await has('[data-home-xmas-entry]')) === !t.ended && (await has('[data-home-casebook]')) === !!t.ended && (await has('[data-home-menu-casebook]')) === !!t.ended);
     check(`${T}ボスとボーナスは${t.ended ? '終わっている' : '続いている'}`, (await page.evaluate(() => [xmasNovelPlayableAt(Date.now()), RELEASE_FLAGS.xmasBattleBonus, RELEASE_FLAGS.cardXmasBonus].every(Boolean))) === !t.ended && (await has('[data-home-raid-jack]')) === !t.ended);
     const start = await snap();
     if (t.ended) {
-      await page.locator('[data-home-casebook]').click(); await page.locator('[data-casebook="list"] [data-casebook-case]').waitFor({ timeout: 8000 });
+      await page.locator(ENTRY).click(); await page.locator('[data-casebook="list"] [data-casebook-case]').waitFor({ timeout: 8000 });
       await page.waitForTimeout(500); await shot('list');
       const txt = await page.locator('[data-casebook-case="xmas_2026"]').innerText();
       check(`${T}一覧に1件目が並び、「${p.state}」と出る`, txt.includes(p.state) && txt.includes('事件 01'), txt.replace(/\s+/g, ' '));

@@ -105,6 +105,8 @@ const BEAT_RANK_PASS_STORY_ID='beat_rank_pass'; const markBeatRankPassSeen=()=>{
 // ★お話の文は言葉の区切りの部品(21-assistant.jsx の bubbleWrap)を通して描く(2026-10-24)。定義していないと ReferenceError で描画ごと落ちる。
 //   ここでは押せる場所を見るので、文はそのまま返せば足りる
 const bubbleWrap=(t)=>t; const bubbleWrapStyle=()=>undefined;
+const jaWrap=(t)=>t; const JA_LABEL_STYLE=undefined;
+${(source.match(/const StoryTitleLine = [\s\S]*?\n\);\n/)||[''])[0]}
 // お話の真ん中のモンスター(2026-10-27・21-assistant.jsx)。ここでは位置を測らず、絵の対応も空にしておく(定義していないと描画ごと落ちる)
 const storyMeasureRef=()=>undefined; const STORY_MONSTER_ART={}; const withMonsterIdleArt=(id,art)=>art;
 function Screen(){

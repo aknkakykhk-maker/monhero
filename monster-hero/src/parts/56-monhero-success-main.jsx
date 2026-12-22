@@ -380,7 +380,7 @@ const msxDbgHp3Write = (on) => { try { if (on) localStorage.setItem(MSX_DBG_HP3_
 const msxDbgUk3Read = () => { try { return localStorage.getItem(MSX_DBG_UK3_KEY) === '1'; } catch (_) { return false; } };
 const msxDbgUk3Write = (on) => { try { if (on) localStorage.setItem(MSX_DBG_UK3_KEY, '1'); else localStorage.removeItem(MSX_DBG_UK3_KEY); } catch (_) {} };
 
-function MonheroSuccessScreen({ onClose, onFarm = null, callNameOf, bondLvOf, debug = false, startView = null }) {
+function MonheroSuccessScreen({ onClose, onFarm = null, callNameOf, bondLvOf, debug = false, startView = null, onHomeRefreshNavigate = null }) {
   const [view, setView] = useState('loading');
   const [data, setData] = useState(null);
   const [run, setRunState] = useState(null);
@@ -538,7 +538,7 @@ function MonheroSuccessScreen({ onClose, onFarm = null, callNameOf, bondLvOf, de
           <button type="button" className="msx-btn go" style={{ marginTop: 10 }} onClick={() => { setView('loading'); setLoadTry((t) => t + 1); }}>もう1度読み込む</button></div>}
     </div>
   </>);
-  else if (view === 'home') content = <MsxHome data={data} run={run} debug={debug} onClose={onClose} onBase={typeof MsxBaseMons === 'function' ? () => setView('basemon') : null} onBox={typeof MsxR3Box === 'function' ? () => setView('box') : null} onContinue={() => setView('play')} onNew={() => (run && !run.s.over ? setAsk({ text: '途中の育成があります。新しく始めると、いまの育成はなくなります', yes: '新しく始める', onYes: () => setView('start') }) : setView('start'))} setMeta={setMeta} onWipe={quit} onRank={() => setView('rank')}/>;
+  else if (view === 'home') content = <MsxHome data={data} run={run} debug={debug} onClose={onClose} onHomeRefreshNavigate={!ask ? onHomeRefreshNavigate : null} onBase={typeof MsxBaseMons === 'function' ? () => setView('basemon') : null} onBox={typeof MsxR3Box === 'function' ? () => setView('box') : null} onContinue={() => setView('play')} onNew={() => (run && !run.s.over ? setAsk({ text: '途中の育成があります。新しく始めると、いまの育成はなくなります', yes: '新しく始める', onYes: () => setView('start') }) : setView('start'))} setMeta={setMeta} onWipe={quit} onRank={() => setView('rank')}/>;
   else if (view === 'start') content = <MsxStart data={data} SUC={msxSuc.SUC} onCancel={() => setView('home')} onStart={startRun} bondLvOf={bondLvOf} callNameOf={callNameOf} onOpenShop={() => setCarryShop(true)} debug={!!debug}/>;
   else if (view === 'basemon' && typeof MsxBaseMons === 'function') content = <MsxBaseMons data={data} onClose={() => setView('home')}/>;
   else if (view === 'box' && typeof MsxR3Box === 'function') content = <MsxR3Box onClose={startView === 'box' ? onClose : toHome} fromMb={startView === 'box'}/>;
@@ -601,17 +601,22 @@ function MonheroSuccessScreen({ onClose, onFarm = null, callNameOf, bondLvOf, de
 //   (fullbody・288×589・幅は高さの 0.489 倍)を使い、足元をモンの1体目と同じ地面(bottom 11%)に合わせる。
 //   置き場は高さ 34%・中心 23%: 場面の縦横比が 1.6 までなら呼吸(scale 1.025)込みで左端に約 9% の余白が
 //   残り、右端もモンの1体目(中心 57%)に届かない。全身画が無い服のときだけ今までの立ち絵+置き場に戻す
-function MsxHomeDeco({ data }) {
+function MsxHomeDeco({ data, entry = false }) {
   const box = (data && data.box && Array.isArray(data.box.mons) ? data.box.mons : []).filter((m) => m && m.species && msxMon(m.species));
   const own = [...box.filter((m) => m.raised), ...box.filter((m) => !m.raised)].slice(0, 2);
   const mons = own.length ? own.map((m) => ({ sp: m.species, colors: m.colors })) : [{ sp: 'Mocchi' }, { sp: 'Suezo' }];
-  const spots = [
+  const spots = entry ? [
+    { left: '71%', bottom: '8%', height: '46%' },
+    { left: '87%', bottom: '8%', height: '30%' },
+  ] : [
     { left: '57%', bottom: '11%', height: '28%' },
     { left: '82%', bottom: '10%', height: '21%' },
   ];
   const muaWho = typeof msxWho === 'function' ? msxWho('mua') : null;
   const muaFull = muaWho && typeof assistantFullBodyImage === 'function' ? assistantFullBodyImage(muaWho, 'happy') : null;
-  const muaSpot = muaFull ? { left: '23%', bottom: '11%', height: '34%' } : { left: '25%', bottom: '12%', height: '30%' };
+  const muaSpot = entry
+    ? { left: '44%', bottom: '8%', height: '76%' }
+    : muaFull ? { left: '23%', bottom: '11%', height: '34%' } : { left: '25%', bottom: '12%', height: '30%' };
   return (
     <div className="v-hm-deco" aria-hidden="true">
       <span className="v-hm-deco-a" style={muaSpot}><i className="gs"/><img src={muaFull || msxBody('mua', 'happy')} alt="" draggable={false}/></span>
@@ -624,9 +629,53 @@ function MsxHomeDeco({ data }) {
   );
 }
 
-// ---- はじめの画面(題字ロゴ・続きから・新しく始める・保存枠/ランキング/図鑑の札・デバッグの道具) ----
-// 途中の育成があるときは「▶ 続きから」をいちばん大きく、無いときは「新しく育成をはじめる」をいちばん大きく(2026-11-14 社長の選んだ案)
-function MsxHome({ data, run, debug, onClose, onContinue, onNew, setMeta, onWipe, onRank, onBox, onBase }) {
+// モンサクルームのみ。育成画面・保存した育成・ほかの施設の配色は変えない。
+const MSX_REFRESH_HOME_CSS = `
+.msx[data-msx-view="home"]>.v-hd{background:#244838;color:#fff5d2;border-bottom:1px solid #ae8960}
+.msx[data-msx-view="home"]>.v-hd .ti{color:#fff5d2}
+.msx .v-hm-refresh.v-body{overflow:auto;overflow-x:hidden;overscroll-behavior:contain;padding:8px 12px 10px;gap:9px;
+  background:#f2e7ca;color:#213c31}
+.msx .v-hm-refresh .v-hm-refresh-logo{display:grid;place-items:center;padding:2px 8px 5px;border-bottom:1px solid #d5bc8d}
+.msx .v-hm-refresh .v-hm-logo{position:relative;left:auto;top:auto;transform:none;width:clamp(135px,57%,246px);filter:none}
+.msx .v-hm-refresh .v-scene.hm{width:100%;height:auto;min-height:0;max-height:none;aspect-ratio:3/2;max-height:clamp(138px,29dvh,300px);
+  border:2px solid #a88560;border-radius:14px;background:#66774d;box-shadow:0 3px 0 #b29a66}
+.msx .v-hm-refresh .v-scene.hm>.bg{width:100%;height:100%;object-fit:cover;object-position:center 53%}
+.msx .v-hm-refresh .v-scene.hm>.sh{background:linear-gradient(0deg,#1f302857,transparent 31%);pointer-events:none}
+.msx .v-hm-refresh .v-hm-deco-a,.msx .v-hm-refresh .v-hm-deco-m{animation:none}
+.msx .v-hm-refresh .v-hm-deco-a img,.msx .v-hm-refresh .v-hm-deco-m img{object-fit:contain;object-position:center bottom;filter:drop-shadow(0 3px 2px #2338275c)}
+.msx .v-hm-refresh .v-hm-deco-m{max-width:26%}
+.msx .v-hm-refresh .v-hm-deco .gs{opacity:.44}
+.msx .v-hm-refresh .v-scene.hm .mon{height:62%!important;width:52%;max-width:52%;object-fit:contain;object-position:center bottom;transform:translateX(-50%)}
+.msx .v-hm-refresh .v-scene.hm .v-nm{max-width:90%;overflow-wrap:anywhere;text-align:center}
+.msx .v-hm-refresh button.v-hm-refresh-action{display:grid;grid-template-columns:30px minmax(0,1fr) 30px;align-items:center;
+  margin:0;min-height:62px;padding:8px 10px;gap:6px;border:1px solid #b89562;border-radius:9px;color:#fff5d5;
+  background:#28513e;box-shadow:0 3px 0 #19392a;font-family:inherit;line-height:1.2;text-align:center}
+.msx .v-hm-refresh button.v-hm-refresh-action .v-hm-refresh-copy{display:grid;place-items:center;gap:4px;min-width:0}
+.msx .v-hm-refresh button.v-hm-refresh-action .v-hm-refresh-copy .t{font-size:clamp(17px,5vw,21px);line-height:1.19;white-space:normal;text-wrap:balance}
+.msx .v-hm-refresh button.v-hm-refresh-action .v-hm-refresh-copy .d,
+.msx .v-hm-refresh button.v-hm-refresh-action .v-hm-refresh-copy .d2{font-size:11px;line-height:1.18;color:#f2e2b9}
+.msx .v-hm-refresh .v-hm-refresh-mark{display:grid;place-items:center;width:30px;height:30px;color:#234838;
+ border:1px solid #e1c998;border-radius:50%;background:#e9d3a4}
+.msx .v-hm-refresh .v-hm-refresh-action-arrow{color:#f1d5a1;font-size:23px;line-height:1}
+.msx .v-hm-refresh button.v-hm-new:not(.v-hm-refresh-action){margin:0;border:1px solid #bba174;border-radius:8px;background:#e9d8b3;color:#253b2d}
+.msx .v-hm-refresh .v-hm-lead{margin:0;text-align:left;font-size:11px}
+.msx .v-hm-refresh .v-hm-lead small{color:#5c563e;font-size:10px}
+.msx .v-hm-refresh h2{margin:4px 0 0;font-size:13px;font-weight:850;line-height:1.2;color:#625438}
+.msx .v-hm-refresh .v-hm-tiles{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-flow:row;grid-auto-columns:initial;margin:0;gap:7px}
+.msx .v-hm-refresh .v-hm-tile{align-items:flex-start;min-height:50px;border:1px solid #ba9d6e;border-bottom-width:2px;
+  padding:7px 9px;border-radius:8px;background:#f8f0d8;color:#234336;text-align:left}
+.msx .v-hm-refresh .v-hm-tile b{text-align:left;font-size:13px;word-break:normal;overflow-wrap:anywhere;white-space:normal}
+.msx .v-hm-refresh .v-hm-tile small{color:#5e5339;font-size:11px;white-space:normal}
+.msx .v-hm-refresh button:focus-visible{outline:2px solid #987344;outline-offset:-2px}
+.msx .v-hm-refresh button:active{translate:0 1px}
+@media(max-width:345px){.msx .v-hm-refresh.v-body{padding:6px 8px 8px;gap:7px}}
+`;
+function MsxHomeEntryMark() {
+  return <span className="v-hm-refresh-mark" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M12 21v-8m0 2C8 14 3 13 3 6c5.5 0 8 2 9 5 1-3 4-7 9-7 0 6-4 10-9 10M5 21h14"/></svg></span>;
+}
+// はじめの画面: 公開の印 homeRefresh が入なら新しい形、切なら今までの形
+const MsxHome = (props) => homeRefreshOn() ? <MsxHomeRefresh {...props}/> : <MsxHomeBefore {...props}/>;
+function MsxHomeBefore({ data, run, debug, onClose, onContinue, onNew, setMeta, onWipe, onRank, onBox, onBase }) {
   const SUC = msxSuc.SUC;
   const s = run && run.s;
   const v = s && !s.over ? SUC.peek(s) : null;
@@ -675,6 +724,77 @@ function MsxHome({ data, run, debug, onClose, onContinue, onNew, setMeta, onWipe
           </div>
         )}
       </div>
+    </>
+  );
+}
+// ---- はじめの画面(題字ロゴ・続きから・新しく始める・保存枠/ランキング/図鑑の札・デバッグの道具) ----
+// 途中の育成があるときは「▶ 続きから」をいちばん大きく、無いときは「新しく育成をはじめる」をいちばん大きく(2026-11-14 社長の選んだ案)
+function MsxHomeRefresh({ data, run, debug, onClose, onContinue, onNew, setMeta, onWipe, onRank, onBox, onBase, onHomeRefreshNavigate = null }) {
+  const SUC = msxSuc.SUC;
+  const s = run && run.s;
+  const v = s && !s.over ? SUC.peek(s) : null;
+  const [dex, setDex] = useState(false);
+  const tiles = [
+    onBase ? { key: 'bm', name: 'ベースモン', sub: `${(data.unlocked || []).length}体`, on: onBase, attr: { 'data-msx-home-basemon': true } } : null,
+    onBox ? { key: 'box', name: 'マスモンボックス', sub: `${data.box.mons.length}/${data.box.cap}`, on: onBox, attr: { 'data-msx-r3-openbox': true } } : null,
+    typeof MonsucRankScreen === 'function' ? { key: 'rank', name: 'ランキング', sub: '育成の順位', on: onRank, attr: {} } : null,
+    typeof MsxDex === 'function' ? { key: 'dex', name: 'イベント図鑑', sub: '育成の出来事', on: () => setDex(true), attr: { 'data-msx-dex-home': true } } : null,
+  ].filter(Boolean);
+  return (
+    <>
+      {dex && typeof MsxDex === 'function' ? <MsxDex aid={s ? s.aid : 'mua'} nick={run ? run.nick : ''} onClose={() => setDex(false)}/> : null}
+      {/* モンサクの最初の画面の名前は「モンサクルーム」(ゲーム全体の HOME と言い分ける。r1119-049 窓-33) */}
+      <style>{MSX_REFRESH_HOME_CSS}</style>
+      <MsxHd back="HOMEへ戻る" onBack={onClose} title="モンサクルーム"/>
+      <div className="v-body v-hm v-hm-refresh" data-msx-refresh-entry>
+        <div className="v-hm-refresh-logo">
+          <div className="v-hm-logo"><img src={MSX_LOGO_ART} alt="モンヒロサクセス"/>{typeof MsxBetaMark === 'function' ? <MsxBetaMark/> : null}</div>
+        </div>
+        <div className="v-scene hm">
+          <img className="bg" src={s ? msxSceneBg(s.turn).bg : 'images/home-refresh/scenes/success.webp'} alt="" draggable={false}/><div className="sh"/>
+          {s ? <><div className="gr"/><MsxMonArt run={run} className="mon"/><span className="v-nm">{run.nick}<small>{msxMonName(s.species)}</small></span></> : <MsxHomeDeco data={data} entry/>}
+        </div>
+        {s ? <>
+          <button type="button" className="v-hm-cont v-hm-refresh-action" onClick={onContinue} data-msx-home-cont>
+            <MsxHomeEntryMark/>
+            <span className="v-hm-refresh-copy">
+              <span className="t">{s.over ? '結果を見る' : '続きから'}</span>
+              <span className="d">{run.nick}({msxMonName(s.species)})・{msxAidName(s.aid)}編</span>
+              <span className="d2">{s.over ? 'この育成は終わりました(引退の続きから)' : `${v.period.name}・残り${v.period.left}ターン`}</span>
+            </span>
+            <span className="v-hm-refresh-action-arrow" aria-hidden="true">›</span>
+          </button>
+          <button type="button" className="v-hm-new" onClick={onNew} data-msx-home-new>新しく育成を始める</button>
+        </> : <>
+          <button type="button" className="v-hm-new v-hm-refresh-action" onClick={onNew} data-msx-home-new>
+            <MsxHomeEntryMark/>
+            <span className="v-hm-refresh-copy"><span className="t">新しく育成を始める</span><span className="d">モンスターを選び、46ターンの育成へ</span></span>
+            <span className="v-hm-refresh-action-arrow" aria-hidden="true">›</span>
+          </button>
+          <div className="v-hm-lead"><small>編成の6体が集まったトレーニングほど、よく伸びる</small></div>
+        </>}
+        {tiles.length ? <>
+          <h2>育成の手引き・記録</h2>
+          <div className="v-hm-tiles">
+            {tiles.map((t) => <button key={t.key} type="button" className="v-hm-tile" onClick={t.on} {...t.attr}><b>{t.name === 'マスモンボックス' ? <>マスモン<wbr/>ボックス</> : t.name}</b>{t.sub ? <small>{t.sub}</small> : null}</button>)}
+          </div>
+        </> : null}
+        {debug && (
+          <div className="v-card" style={{ borderColor: '#a3e63566' }}>
+            <div className="msx-dbg">デバッグ(公開の印が偽のあいだだけ・通常のプレイには出ない)</div>
+            <button type="button" className="msx-btn sub" onClick={() => { const it = { ...data.meta.items }; MSX_ITEMS.forEach((t) => { it[t.id] = Math.min(999, (it[t.id] || 0) + 3); }); setMeta({ ...data.meta, items: it }); }}>持ちこみの物を3つずつ足す</button>
+            {s && <button type="button" className="msx-btn sub" onClick={onWipe}>途中の育成を消す</button>}
+            <MsxDbgFitToggle/>
+            <MsxDbgUk3Toggle/>
+            <MsxDbgMua05Toggle/>
+            <MsxDbgKikiToggle/>
+            <MsxDbgHp3Toggle/>
+            {typeof MsxDbgAidLookToggle === 'function' ? <MsxDbgAidLookToggle/> : null}
+          </div>
+        )}
+      </div>
+      {!dex && typeof onHomeRefreshNavigate === 'function' && typeof HomeRefreshNav === 'function' &&
+        <HomeRefreshNav active={null} onNavigate={onHomeRefreshNavigate}/>}
     </>
   );
 }

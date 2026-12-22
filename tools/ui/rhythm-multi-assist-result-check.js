@@ -117,6 +117,40 @@ const measureResult = (page) => page.evaluate(() => {
   ['[data-rhythm-multi-member-stats]', '[data-rhythm-multi-result-next]'].forEach((q) => { const e = document.querySelector(q); if (!inBox(R(e), R(main))) out.growth.push(`${q.includes('next') ? '「次へ」' : '「メンバーの成績」'}が画面の外`); });
   return { mvp: out.mvp.join(' / '), stamps: out.stamps.join(' / '), growth: out.growth.join(' / ') };
 });
+// 結果の画面の曲を、描いた幅がいちばん長い曲名の曲に固定し、「連続12曲目」にする(部屋の中身は変えず、画面へ渡す所だけ差し替える)
+const pinLongest = () => {
+  const g = document.createElement('canvas').getContext('2d'); g.font = '900 14px sans-serif';
+  const width = (x) => g.measureText(rhythmSongFullName(x)).width;
+  const song = RHYTHM_SONGS.filter((x) => x && x.displayName).sort((a, b) => width(b) - width(a))[0];
+  const view = RHYTHM_MULTI.view.bind(RHYTHM_MULTI);
+  RHYTHM_MULTI.view = () => { const v = view(); return v && { ...v, streak: 12, room: { ...v.room, songId: song.songId } }; };
+  window.__longTitle = rhythmSongFullName(song);
+  RHYTHM_MULTI.sendChat('GG!'); // 描き直させる
+};
+// 上の帯: 曲名が全部出ている・横は帯が伸びない・「連続」の札が帯の中・あいさつの列に余りがある(端の字の幅の違いで切れない)
+const measureHead = (wide) => {
+  const sec = document.querySelector('[data-rhythm-multi-results]'); const bad = [];
+  const title = sec && sec.querySelector('[data-rhythm-multi-result-title]');
+  if (!title) return { bad: '曲名が無い' };
+  const flat = (t) => t.replace(/[\s\u200b]/g, '');
+  if (flat(title.innerText) !== flat(window.__longTitle)) bad.push(`曲名が違う「${title.innerText}」`);
+  if (title.scrollWidth > title.clientWidth + 1) bad.push('曲名が横に切れる');
+  const lines = Math.round(title.offsetHeight / parseFloat(getComputedStyle(title).lineHeight));
+  // 横は、曲名や「連続」で帯が伸びない(伸びた分だけ下の友情Lv が隠れる)。行数では見ない: CI の字は広く、同じ曲名でも折れ方が変わるため
+  const art = sec.firstElementChild; const css = getComputedStyle(sec); const room = sec.clientHeight - parseFloat(css.paddingTop) - parseFloat(css.paddingBottom);
+  if (wide && room > art.offsetHeight + 1) bad.push(`上の帯が ${Math.round(room - art.offsetHeight)}px 伸びる(曲名${lines}行)`);
+  const tags = [...sec.querySelectorAll('small')].filter((e) => /連続/.test(e.innerText) && e.getClientRects().length);
+  if (tags.length !== 1) bad.push(`「連続」の札が${tags.length}つ`);
+  const s = sec.getBoundingClientRect(); const hit = (a, b) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1;
+  tags.forEach((e) => { const r = e.getBoundingClientRect(); if (r.left < s.left || r.right > s.right || r.top < s.top || r.bottom > s.bottom) bad.push('「連続」の札が帯の外');
+    [title, sec.querySelector('[data-rhythm-multi-result-orientation]'), sec.querySelector('[data-rhythm-multi-team-rank-label]')].forEach((x) => { if (x && hit(r, x.getBoundingClientRect())) bad.push('「連続」の札がほかの字に重なる'); }); });
+  if (wide) { const bar = document.querySelector('[data-rhythm-multi-result-chat] [data-rhythm-multi-stamps]'); const last = bar.lastElementChild; const spare = bar.clientWidth - (last.offsetLeft + last.offsetWidth - bar.firstElementChild.offsetLeft); if (spare < 12) bad.push(`あいさつの列の余りが ${spare}px(12px 以上)`); }
+  // 友情Lv の行が欄の外へ丸ごと押し出されていない(半分だけ見える所を探す measureResult では、全部隠れると見つからなかった)
+  const list = document.querySelector('[data-rhythm-buddy-growth-list]');
+  if (!list || !/友情Lv/.test(list.innerText)) bad.push('友情Lv の行が無い');
+  else if (wide && list.scrollHeight > list.clientHeight + 1) bad.push(`育ちの札・友情Lv の行が ${list.scrollHeight - list.clientHeight}px 隠れる`);
+  return { bad: bad.join(' / '), title: `${window.__longTitle}(${lines}行)` };
+};
 (async () => {
   const server = await new Promise((r) => { const s = http.createServer((req, res) => {
     const f = path.join(ROOT, decodeURIComponent(req.url.split('?')[0]));
@@ -149,7 +183,7 @@ const measureResult = (page) => page.evaluate(() => {
           const shown = (e) => e.offsetParent;
           const close = [...document.querySelectorAll('button')].find((e) => shown(e) && /^(スキップ|受け取る|閉じる|OK)$/.test((e.innerText || '').trim()));
           if (close) { close.click(); return; }
-          const x = [...document.querySelectorAll('button')].find((e) => shown(e) && /モンヒロビート[\s\S]*音ゲー/.test(e.innerText || '')); x && x.click(); // 上の「本オープン記念」の札ではなく HOME の入口
+          const x = [...document.querySelectorAll('button[data-home-fac="rhythm"]')].find((e) => shown(e)); x && x.click(); // 上の「本オープン記念」の札ではなく HOME の入口
         });
         await page.waitForTimeout(700);
       }
@@ -211,6 +245,16 @@ const measureResult = (page) => page.evaluate(() => {
       check(`${name}: 結果の MVP の枠で顔と難易度が切れない`, res.mvp === '', res.mvp);
       check(`${name}: 定型のあいさつが切れずに並び、🏆・チャットと重ならない`, res.stamps === '', res.stamps);
       check(`${name}: 助手の育ちの札・友情Lv の行がはみ出さず、下の「次へ」も画面の中`, res.growth === '', res.growth);
+      // いちばん長い曲名と「連続◯曲目」に固定して、もう一度測る(2026-12-22)。
+      //   抽選の曲しだいで通ったり落ちたりしていた: 曲名が3行になる・「連続」の札が付くと上の帯が伸び、下の友情Lv の行が半分隠れた
+      await page.evaluate(pinLongest);
+      await page.waitForFunction(() => /連続12曲目/.test((document.querySelector('[data-rhythm-multi-results]') || {}).innerText || ''), null, { timeout: 5000 }).catch(() => {});
+      await page.waitForTimeout(500);
+      if (SHOT_DIR) await page.screenshot({ path: path.join(SHOT_DIR, `result-long-${name}.png`) });
+      const head = await page.evaluate(measureHead, rot || w > h);
+      check(`${name}: いちばん長い曲名と「連続」でも、横の帯が伸びず、曲名が省略されない`, head.bad === '', head.bad || head.title);
+      const long = await measureResult(page);
+      check(`${name}: いちばん長い曲名と「連続」でも、MVP の枠・あいさつ・友情Lv・下のボタンが切れない`, !long.mvp && !long.stamps && !long.growth, [long.mvp, long.stamps, long.growth].filter(Boolean).join(' / '));
       await page.close();
     });
     check('画面のエラーが無い', errors.length === 0, errors.slice(0, 3).join(' / '));
