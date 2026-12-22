@@ -335,7 +335,7 @@ function MsxMonArt({ run, className, style, live = false, react = null, noPeak =
       ? <MsxLiveMon species={sp} colors={run.colors} mood={msxMoodOf(run.s)} season={scn.season} time={scn.time === '昼' ? 'day' : scn.time === '夕方' ? 'evening' : 'night'} react={react} seed={run.id} pyoko/>
       : run.colors && run.colors.some(Boolean) && typeof DyedMonsterImage === 'function'
         ? <DyedMonsterImage baseId={sp} src={msxMonImg(sp)} masuColors={run.colors} alt="" draggable={false} style={{ width: '100%', height: '100%', objectFit: 'contain' }}/>
-        : <img src={msxMonImg(sp)} alt="" style={{ width: '100%', height: '100%', objectFit: 'contain' }}/>;
+        : <img src={msxMonImg(sp)} alt="" style={monsterArtStyle(msxMonImg(sp), { width: '100%', height: '100%', objectFit: 'contain' })}/>;
     return <span className={`${className || ''}${live ? ' msx-live' : ''}${omen ? ` msx-omen-on k${omen}` : ''}${peak ? ' msx-peakon' : ''}`} style={style} data-msx-mon-kira={kira || ''}>
       {peak ? <MsxPeakFx layer="back"/> : null}<MsxKira kind={kira} src={msxMonImg(sp)} fill>{inner}</MsxKira><MsxOmenFx k={omen}/>{peak ? <MsxPeakFx layer="front"/> : null}</span>;
   }
@@ -347,7 +347,7 @@ function MsxMonArt({ run, className, style, live = false, react = null, noPeak =
   if (run.colors && run.colors.some(Boolean) && typeof DyedMonsterImage === 'function') {
     return <span className={cls} style={style}><DyedMonsterImage baseId={sp} src={msxMonImg(sp)} masuColors={run.colors} alt="" draggable={false} style={{ width: '100%', height: '100%', objectFit: 'contain' }}/></span>;
   }
-  return <img className={cls} style={style} src={msxMonImg(sp)} alt=""/>;
+  return <img className={cls} style={monsterArtStyle(msxMonImg(sp), style)} src={msxMonImg(sp)} alt=""/>;
 }
 function MsxSay({ aid, ex = 'happy', text }) {
   return <div className="v-sayrow"><img className="fc" src={msxFace(aid, ex)} alt=""/><div className="bub">{text}</div></div>;
@@ -619,7 +619,7 @@ function MsxHomeDeco({ data, entry = false }) {
       {mons.map((m, i) => (
         <span key={`${m.sp}-${i}`} className="v-hm-deco-m" style={{ ...spots[i], animationDelay: `${i * 0.7}s` }}><i className="gs"/>{m.colors && m.colors.some(Boolean) && typeof DyedMonsterImage === 'function'
           ? <DyedMonsterImage baseId={m.sp} src={msxMonImg(m.sp)} masuColors={m.colors} alt="" draggable={false} style={{ width: '100%', height: '100%', objectFit: 'contain' }}/>
-          : <img src={msxMonImg(m.sp)} alt="" draggable={false}/>}</span>
+          : <img src={msxMonImg(m.sp)} style={monsterArtStyle(msxMonImg(m.sp))} alt="" draggable={false}/>}</span>
       ))}
     </div>
   );
@@ -1733,7 +1733,7 @@ function MsxEvent({ run, setRun, v, ev, ctx, bondLv, onDone }) {
       <img className="bg" src={msxSceneBg(s.turn).bg} alt=""/><div className="sh"/>
       <div className="gr" style={{ left: '30%', bottom: 'calc(30% - 5px)' }}/>
       <MsxMonArt run={run} className="mon" style={{ left: '30%', bottom: '30%', height: '17%' }} live/>
-      {cheerIdx != null && s.team[cheerIdx] ? (Array.isArray(s.team[cheerIdx].colors) && s.team[cheerIdx].colors.some(Boolean) && typeof DyedMonsterImage === 'function' ? <DyedMonsterImage baseId={s.team[cheerIdx].species} src={msxMonImg(s.team[cheerIdx].species)} masuColors={s.team[cheerIdx].colors} alt="" draggable={false} className="mon" style={{ left: '70%', bottom: '30%', height: '36%' }}/> : <img className="mon" src={msxMonImg(s.team[cheerIdx].species)} alt="" style={{ left: '70%', bottom: '30%', height: '36%' }}/>)
+      {cheerIdx != null && s.team[cheerIdx] ? (Array.isArray(s.team[cheerIdx].colors) && s.team[cheerIdx].colors.some(Boolean) && typeof DyedMonsterImage === 'function' ? <DyedMonsterImage baseId={s.team[cheerIdx].species} src={msxMonImg(s.team[cheerIdx].species)} masuColors={s.team[cheerIdx].colors} alt="" draggable={false} className="mon" style={{ left: '70%', bottom: '30%', height: '36%' }}/> : <img className="mon" src={msxMonImg(s.team[cheerIdx].species)} alt="" style={monsterArtStyle(msxMonImg(s.team[cheerIdx].species), { left: '70%', bottom: '30%', height: '36%' })}/>)
         : season ? <img src={msxBody(s.aid, 'happy')} alt="" data-msx-ev-season={season} data-msx-ev-wear={msxWearFor(s.aid) || 'normal'} style={msxSeasonBodyStyle(s.aid)}/>
         : isStory || isUniq || (view && view.id === 'ev.self.anniv') ? <img src={msxBody(s.aid, 'happy')} alt="" style={{ position: 'absolute', right: '-3%', bottom: '17%', height: '88%', width: '56%', objectFit: 'contain', objectPosition: 'right bottom' }}/> : null}
       {isStory && !picked ? <div className="msx-ev-tc" aria-hidden="true" data-msx-ev-title><small>{msxAidName(s.aid)}のお話</small><b>{o.ep === 'special' ? '特別な1話' : `第${o.ep}話`}</b></div> : null}

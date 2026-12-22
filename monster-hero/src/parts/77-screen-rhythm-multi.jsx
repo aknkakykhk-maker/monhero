@@ -2055,7 +2055,7 @@ function RhythmBeatPresenceStrip({ assistants = [], friends = [], onPick, resolv
   // 助手は丸い枠(ここの face)。フレンド(プレイヤー)はほかの画面と同じ ProfileAvatar
   const face = (src, color, label, who) => (
     <span data-rhythm-beat-presence-face={who} className={`relative block h-11 w-11 overflow-hidden border-2 bg-slate-900 ${who === 'assistant' ? 'rounded-full' : 'rounded-lg'}`} style={{ borderColor: color }}>
-      {src ? <img src={src} alt="" draggable={false} className="h-full w-full object-cover" /> : <span className="grid h-full w-full place-items-center text-lg" aria-hidden="true">{label}</span>}
+      {src ? <img src={src} style={monsterArtStyle(src, undefined, "h-full w-full object-cover")} alt="" draggable={false} className="h-full w-full object-cover" /> : <span className="grid h-full w-full place-items-center text-lg" aria-hidden="true">{label}</span>}
     </span>
   );
   return (
@@ -2138,7 +2138,7 @@ function RhythmBeatVisitorFaces({ assistants = [], friends = [], max = 3, size =
             </span>
           ) : (
             <span data-rhythm-beat-presence-face={it.kind} className={`block h-full w-full overflow-hidden border-2 bg-slate-900 shadow ${it.kind === 'assistant' ? 'rounded-full' : 'rounded-md'}`} style={{ borderColor: it.color }}>
-              {it.src ? <img src={it.src} alt="" draggable={false} className="h-full w-full object-cover" /> : <span className="grid h-full w-full place-items-center text-xs" aria-hidden="true">🙂</span>}
+              {it.src ? <img src={it.src} style={monsterArtStyle(it.src, undefined, "h-full w-full object-cover")} alt="" draggable={false} className="h-full w-full object-cover" /> : <span className="grid h-full w-full place-items-center text-xs" aria-hidden="true">🙂</span>}
             </span>
           )}
           </span>
@@ -2183,7 +2183,7 @@ function RhythmFreeCardPeople({ assistants = [], friends = [], max = 3, onPick, 
                 </span>
               ) : (
                 <span data-rhythm-beat-presence-face={it.kind} className={`block h-full w-full overflow-hidden border bg-slate-900 ${it.kind === 'assistant' ? 'rounded-full' : 'rounded-md'}`} style={{ borderColor: it.color }}>
-                  {it.src ? <img src={it.src} alt="" draggable={false} className="h-full w-full object-cover" /> : null}
+                  {it.src ? <img src={it.src} style={monsterArtStyle(it.src, undefined, "h-full w-full object-cover")} alt="" draggable={false} className="h-full w-full object-cover" /> : null}
                 </span>
               )}
             </span>
@@ -2243,7 +2243,7 @@ function RhythmBeatPresenceSheet({ pick, friend = null, onClose, onCallAssistant
             </span>
           ) : (
             <span className="block h-[52px] w-[52px] shrink-0 overflow-hidden rounded-full border-2 bg-slate-950" style={{ borderColor: accent }}>
-              {src ? <img src={src} alt="" draggable={false} className="h-full w-full object-cover" /> : <span className="grid h-full w-full place-items-center text-xl" aria-hidden="true">🙂</span>}
+              {src ? <img src={src} style={monsterArtStyle(src, undefined, "h-full w-full object-cover")} alt="" draggable={false} className="h-full w-full object-cover" /> : <span className="grid h-full w-full place-items-center text-xl" aria-hidden="true">🙂</span>}
             </span>
           )}
           <span className="min-w-0 flex-1 leading-tight">
@@ -2820,7 +2820,7 @@ function RhythmMultiAvatar({ m, resolveIconUrl, sizeClass = 'h-10 w-10', small =
     return (
       <span data-rhythm-multi-cpu-avatar data-rhythm-multi-assist-avatar={m.as} className={`relative block shrink-0 overflow-hidden rounded-full border-2 border-pink-300/90 bg-slate-800 ${sizeClass}`}>
         {src
-          ? <img src={src} alt="" draggable={false} className="h-full w-full object-cover" />
+          ? <img src={src} style={monsterArtStyle(src, undefined, "h-full w-full object-cover")} alt="" draggable={false} className="h-full w-full object-cover" />
           : <span aria-hidden="true" className="flex h-full w-full items-center justify-center text-lg">{asWho.emoji || '🎤'}</span>}
       </span>
     );
@@ -2832,7 +2832,7 @@ function RhythmMultiAvatar({ m, resolveIconUrl, sizeClass = 'h-10 w-10', small =
     return (
       <span data-rhythm-multi-cpu-avatar className={`relative block shrink-0 overflow-hidden rounded-full border-2 border-lime-300/80 bg-slate-800 ${sizeClass}`}>
         {src
-          ? <DyedMonsterImage baseId={m.mb} src={src} alt="" masuColors={Array.isArray(m.mc) ? m.mc.map((c) => c || null) : []} draggable={false} className="h-full w-full object-contain p-0.5" />
+          ? <DyedMonsterImage artRoom={1} baseId={m.mb} src={src} alt="" masuColors={Array.isArray(m.mc) ? m.mc.map((c) => c || null) : []} draggable={false} className="h-full w-full object-contain p-0.5" />
           : <span aria-hidden="true" className="flex h-full w-full items-center justify-center text-lg">🐾</span>}
       </span>
     );
@@ -5439,7 +5439,7 @@ function RhythmMultiScreenBody({ profile, songs, difficultiesOf, difficultyList,
         if (!masuSrc && !whoSrc) return <span aria-hidden="true" className="text-base">🎵</span>;
         return (
           <span data-rhythm-buddy-header-faces aria-hidden="true" className="relative flex h-[18px] items-center">
-            {masuSrc && <span className="block h-[18px] w-[18px] overflow-hidden rounded-full border border-white/80 bg-slate-800"><img src={masuSrc} alt="" draggable={false} className="h-full w-full object-contain" /></span>}
+            {masuSrc && <span className="block h-[18px] w-[18px] overflow-hidden rounded-full border border-white/80 bg-slate-800"><img src={masuSrc} style={monsterArtStyle(masuSrc, undefined, "h-full w-full object-contain", 1)} alt="" draggable={false} className="h-full w-full object-contain" /></span>}
             {whoSrc && <span className={`block h-[18px] w-[18px] overflow-hidden rounded-full border border-white/80 bg-slate-800 ${masuSrc ? '-ml-1.5' : ''}`}><img src={whoSrc} alt="" draggable={false} className="h-full w-full object-cover" /></span>}
           </span>
         );
@@ -5843,7 +5843,7 @@ function RhythmMultiScreenBody({ profile, songs, difficultiesOf, difficultyList,
             <div data-mode-v2-dock aria-label="メニュー" className={`mhms-in grid gap-2 ${ms.multi ? 'grid-cols-5 gap-1.5' : 'grid-cols-3'}`} style={{ animationDelay: '.28s' }}>
               <button data-rhythm-demo-monsters type="button" aria-label={`マスモン設定(${ms.monsterCount}/${ms.monsterMax}体)`} onClick={ms.onMonsters} className={`${tile} mhms-glass min-w-0 text-fuchsia-100`}>
                 <span data-rhythm-demo-monsters-faces aria-hidden="true" className="flex h-6 items-center">{ms.monsterFaces.length
-                  ? ms.monsterFaces.map((face, i) => <span key={face.id} className="h-6 w-6 shrink-0 overflow-hidden rounded-full border border-fuchsia-200/70 bg-slate-950" style={i ? { marginLeft: '-7px' } : undefined}>{face.src && <img src={face.src} alt="" draggable={false} className="h-full w-full object-cover" />}</span>)
+                  ? ms.monsterFaces.map((face, i) => <span key={face.id} className="h-6 w-6 shrink-0 overflow-hidden rounded-full border border-fuchsia-200/70 bg-slate-950" style={i ? { marginLeft: '-7px' } : undefined}>{face.src && <img src={face.src} style={monsterArtStyle(face.src, undefined, "h-full w-full object-cover")} alt="" draggable={false} className="h-full w-full object-cover" />}</span>)
                   : <span className="text-lg leading-none">👾</span>}</span>
                 <span className="whitespace-nowrap text-[10px] font-black">マスモン {ms.monsterCount}/{ms.monsterMax}</span>
               </button>

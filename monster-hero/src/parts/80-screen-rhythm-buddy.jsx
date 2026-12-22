@@ -299,7 +299,7 @@ function RhythmBuddyFace({ masu, sizeClass = 'h-10 w-10' }) {
   const src = masuDisplayImageUrl(base);
   return (
     <span className={`relative block shrink-0 overflow-hidden rounded-full border-2 border-lime-300/70 bg-slate-800 ${sizeClass}`}>
-      {src ? <DyedMonsterImage baseId={masu.baseId} src={src} alt="" masuColors={getMasuColors(masu)} draggable={false} className="h-full w-full object-contain p-0.5" />
+      {src ? <DyedMonsterImage artRoom={1} baseId={masu.baseId} src={src} alt="" masuColors={getMasuColors(masu)} draggable={false} className="h-full w-full object-contain p-0.5" />
         : <span aria-hidden="true" className="flex h-full w-full items-center justify-center text-lg">🎵</span>}
     </span>
   );
@@ -1164,7 +1164,7 @@ function RhythmBuddyRankDetail({ entry, onClose, renderBreederIcon = null, songN
       </div>
       <div className="flex flex-col items-center gap-3 landscape:flex-row landscape:items-start">
         <span className="relative block h-40 w-40 shrink-0 overflow-hidden rounded-2xl border border-lime-300/40 bg-slate-900 landscape:h-36 landscape:w-36">
-          <DyedMonsterImage baseId={entry.monsterId} src={masuDisplayImageUrl(base)} alt="" masuColors={entry.colors} draggable={false} className="h-full w-full object-contain" />
+          <DyedMonsterImage artRoom={1} baseId={entry.monsterId} src={masuDisplayImageUrl(base)} alt="" masuColors={entry.colors} draggable={false} className="h-full w-full object-contain" />
         </span>
         <div className="min-w-0 flex-1 space-y-2 self-stretch">
           <div className="flex items-center gap-2">
@@ -1270,7 +1270,7 @@ function RhythmBuddyRankingBoard({ renderBreederIcon = null, selfName = '', onCl
               <b className="text-center text-sm font-black text-slate-200">{medal(i)}</b>
               {renderBreederIcon ? renderBreederIcon({ userName: e.userName, icon: e.icon, profileFrame: e.profileFrame, breederId: e.breederId }) : <span aria-hidden="true" className="text-lg">👤</span>}
               <span className="relative block h-11 w-11 overflow-hidden rounded-lg bg-slate-800">
-                <DyedMonsterImage baseId={e.monsterId} src={masuDisplayImageUrl(base)} alt="" masuColors={e.colors} draggable={false} className="h-full w-full object-contain" />
+                <DyedMonsterImage artRoom={1} baseId={e.monsterId} src={masuDisplayImageUrl(base)} alt="" masuColors={e.colors} draggable={false} className="h-full w-full object-contain" />
               </span>
               <span className="min-w-0 leading-tight">
                 <b className="block truncate text-[13px] font-black text-white">{e.monName}</b>
