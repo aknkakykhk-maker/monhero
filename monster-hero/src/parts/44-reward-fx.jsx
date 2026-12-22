@@ -1,6 +1,6 @@
 // ==================== もらう・達成した・買った瞬間の演出(2026-12-22 社長「この形で広げる」) ====================
 // 素材は全画面の一新の石(42-refresh-stone.jsx)と、ゲームの円盤石の絵(images/disc-icons/disc-stone-base.PNG の写し・社長 2026-12-22)。印 homeRefreshOn() が入の端末だけで動く。型と場面の一覧: docs/progress/reward-fx-2026-12-22/README.md
-//   ふつう   rewardFxCard({ title, rows }) … 石の札が下りて、もらった物が並ぶ。ひとりでに消える・下の画面は押せるまま・札を押せばすぐ消える
+//   ふつう   rewardFxCard({ title, rows, se }) … 石の札が下りて、もらった物が並ぶ。ひとりでに消える・下の画面は押せるまま・札を押せばすぐ消える
 //   うれしい RewardFxHappy … 円盤石が回り、刻みが灯って数字が替わる。押せば閉じる
 //   特別     RewardFxSpecial … 円盤石が降りて割れ、光の中から主役が立つ。押せば最後の形へ・「つぎへ」で閉じる
 // ★見た目だけ。保存・もらう処理・画面の切り替えには触らない。呼ぶのは必ず保存が終わったあと。
@@ -25,12 +25,30 @@ const rewardFxCard = (card) => {
   if (!rewardFxOn() || !card || !Array.isArray(card.rows) || !card.rows.length) return false;
   REWARD_FX_STORE.card = { ...card, id: ++REWARD_FX_STORE.seq };
   rewardFxEmit();
+  rewardFxSe(card.se || 'small');
   return true;
 };
 // 読む時間: 1種 2.2秒・4種 3.1秒・9種 4.6秒(押せばすぐ消える)
 const rewardFxCardMs = (n) => 1900 + Math.min(10, n) * 300;
 const REWARD_FX_CARD_MAX = 10;
-const rewardFxSe = (name) => { try { const b = Audio_.fgSe && Audio_.fgSe[name] ? Audio_.fgSe : Audio_.se; if (b && typeof b[name] === 'function') b[name](); } catch { /* 音が出なくても演出は続ける */ } };
+// 音は場面ごとに1本で、場面の始まりに鳴らす(山の時刻は音の中に入っている。動きの時刻を変えたら音も作り直す・オンガクくん)
+//   gift ギフト・ミッション / buy 買った・交換した / regist 登録・フレンド・自己ベスト / small そのほかの報酬(札の既定) / happy Lvアップ / special 初クリア
+const REWARD_FX_SE = Object.freeze({ gift: 'audio/se-rw-gift.mp3', buy: 'audio/se-rw-buy.mp3', regist: 'audio/se-rw-regist.mp3', small: 'audio/se-rw-small.mp3', happy: 'audio/se-rw-happy.mp3', special: 'audio/se-rw-special.mp3' });
+const rewardFxWarm = (kind) => { if (rewardFxOn() && typeof Audio_ !== 'undefined' && Audio_.preloadSE) Audio_.preloadSE(REWARD_FX_SE[kind]); };
+// fromMs … 音の何ミリ秒目から鳴らすか。scene … 動きに合わせる音(読み込みが遅れたら、遅れた分だけ先から鳴らす)。返り値 stop(秒) で小さくして止める
+const rewardFxSe = (kind, fromMs = 0, scene = false) => {
+  const t0 = performance.now(), late = () => performance.now() - t0;
+  let off = false, live = null;
+  try {
+    if (typeof Audio_ !== 'undefined' && Audio_.fgPlaySeFile) Promise.resolve(Audio_.fgPlaySeFile(REWARD_FX_SE[kind], {
+      wanted: () => !off && (scene || late() < 1500), // 札の音は、遅れすぎたら鳴らさない
+      at: () => (fromMs + (scene && late() > 60 ? late() : 0)) / 1000,
+    })).then((h) => { if (h && off) h.stop(0); else live = h; }).catch(() => {});
+  } catch { /* 音が出なくても演出は続ける */ }
+  return (sec = 0.2) => { off = true; if (live) live.stop(sec); live = null; };
+};
+// 自分の窓を持つ場面(ログインボーナス)が、開いた時に1回だけ鳴らすための部品
+const RewardFxSound = ({ kind = 'small' }) => { useEffect(() => { rewardFxSe(kind); }, []); return null; };
 
 const RF_X = 'html[data-mh-refresh]';
 const RF_P = `${RF_X} :is([data-training-result-fx],[data-ally-join-fx],[data-teaching-result-fx],[data-skill-result-fx])`;
@@ -273,10 +291,10 @@ const RewardFxHappy = ({ sheet, onClose }) => {
   const ref = useRef(null);
   useEffect(() => {
     if (ref.current) ref.current.focus({ preventScroll: true });
-    const a = setTimeout(() => rewardFxSe('levelUp'), rewardFxStill() ? 0 : 480);
+    const quiet = rewardFxSe('happy', rewardFxStill() ? 600 : 0, true); // 動きを減らす設定では、数字が替わった所から
     // 新しく開いた物があるときは、読み終わって押すまで待つ。無いときは3秒でひとりでに閉じる
     const b = gains.length ? 0 : setTimeout(() => setBye(true), 3000);
-    return () => { clearTimeout(a); clearTimeout(b); };
+    return () => { quiet(); clearTimeout(b); };
   }, []);
   useEffect(() => { if (!bye) return undefined; const t = setTimeout(onClose, 200); return () => clearTimeout(t); }, [bye]);
   const close = () => { if (Date.now() - opened.current >= 250) setBye(true); }; // 開いた直後の押し間違いでは閉じない
@@ -312,16 +330,27 @@ const REWARD_FX_WEDGES = Array.from({ length: 8 }, (_, i) => {
   const a = i * 45 + (i % 2) * 7, b = (i + 1) * 45 + ((i + 1) % 2) * 7, m = (a + b) / 2, far = 150 + (i * 47) % 70;
   return { p: `polygon(50% 50%,${at(a, 64)},${at(m, 72)},${at(b, 64)})`, x: `${Math.round(Math.cos(m * Math.PI / 180) * far)}px`, y: `${Math.round(Math.sin(m * Math.PI / 180) * far)}px`, w: `${(i % 2 ? 1 : -1) * (40 + i * 9)}deg`, t: `${(0.62 + (i % 3) * 0.1).toFixed(2)}s` };
 });
+const REWARD_FX_BURST_MS = 1360; // 円盤石が割れる時刻(音 se-rw-special の山も同じ)
 //   small 上の1行 / big 大きな題 / art 主役の絵(要素) / face 割れる円盤の絵(無ければ石) / opens [{ label, name, color, mark }] / note 下の1行 / button 閉じるボタンの字
 const RewardFxSpecial = ({ small, big, art, face = '', opens = [], note = '', button = '次へ ▶', onClose, label, ...rest }) => {
   const still = rewardFxStill(), calm = rewardFxCalm();
   const [done, setDone] = useState(still);
   const [bye, setBye] = useState(false);
+  const sound = useRef({ at: 0, skipped: false, stop: () => {} });
   useEffect(() => {
-    const ts = still ? [setTimeout(() => rewardFxSe('rankFanfare'), 0)] : [[500, 'guard'], [1340, 'crit'], [1500, 'rankFanfareGrand']].map(([ms, n]) => setTimeout(() => rewardFxSe(n), ms));
-    return () => ts.forEach(clearTimeout);
+    sound.current = { at: performance.now(), skipped: false, stop: rewardFxSe('special', still ? REWARD_FX_BURST_MS : 0, true) };
+    return () => sound.current.stop();
   }, []);
-  useEffect(() => { if (!bye) return undefined; const t = setTimeout(() => { if (onClose) onClose(); }, 200); return () => clearTimeout(t); }, [bye]);
+  // とばしたら、音も割れた所へ飛ばす(もう過ぎていれば、そのまま続ける)
+  const skip = () => {
+    if (done || bye || sound.current.skipped) return; // 続けて押しても、飛ばすのは1回だけ
+    sound.current.skipped = true;
+    setDone(true);
+    if (performance.now() - sound.current.at >= REWARD_FX_BURST_MS) return;
+    sound.current.stop(0.05);
+    sound.current.stop = rewardFxSe('special', REWARD_FX_BURST_MS, true);
+  };
+  useEffect(() => { if (!bye) return undefined; sound.current.stop(); const t = setTimeout(() => { if (onClose) onClose(); }, 200); return () => clearTimeout(t); }, [bye]);
   const faceStyle = face ? { backgroundImage: `url("${face}")`, backgroundSize: '100%' } : undefined;
   const bit = (i, st) => {
     const land = st && i < 5; // はじめの5つは降りて当たった時、残りは割れた時に飛ぶ。大きさは不ぞろい
@@ -330,7 +359,7 @@ const RewardFxSpecial = ({ small, big, art, face = '', opens = [], note = '', bu
       '--t': `${(land ? 0.5 : st ? 0.9 + (i % 4) * 0.1 : 0.8 + (i % 5) * 0.16).toFixed(2)}s`, '--d': land ? '.52s' : `${(1.36 + (i % 2) * 0.06).toFixed(2)}s` }}/>;
   };
   return rewardFxPortal(
-    <div {...rest} className={`rwf special${opens.length > 1 ? ' two' : ''}${done ? ' done' : ''}${calm ? ' calm' : ''}${bye ? ' bye' : ''}`} data-reward-fx="special" role="dialog" aria-modal="true" aria-label={label || `${small} ${big}`} onClick={() => setDone(true)}>
+    <div {...rest} className={`rwf special${opens.length > 1 ? ' two' : ''}${done ? ' done' : ''}${calm ? ' calm' : ''}${bye ? ' bye' : ''}`} data-reward-fx="special" role="dialog" aria-modal="true" aria-label={label || `${small} ${big}`} onClick={skip}>
       <div className="rwf-veil"/>
       <div className="stage"><div className="rwf-disc">
         <div className="beam" aria-hidden="true"><i/><i/></div><div className="glow"/><div className="r1"/><div className="core"/>
@@ -361,7 +390,7 @@ const RewardFxFirstClear = ({ info, hero }) => {
 // 自己ベスト。スコアの数字が駆け上がり終わるころ(約2秒後)に、石の札を1枚
 const RewardFxRecord = ({ score }) => {
   useEffect(() => {
-    const t = setTimeout(() => { if (rewardFxCard({ title: '自己ベスト更新', rows: [{ name: 'スコア', amount: Number(score).toLocaleString(), mark: 'cup' }] })) rewardFxSe('trainingGoal'); }, 2000);
+    const t = setTimeout(() => { rewardFxCard({ title: '自己ベスト更新', se: 'regist', rows: [{ name: 'スコア', amount: Number(score).toLocaleString(), mark: 'cup' }] }); }, 2000);
     return () => clearTimeout(t);
   }, []);
   return null;
@@ -384,9 +413,8 @@ const rewardFxExtremeOpens = (difficultyId, cocytusOpen = false) => {
 const rewardFxBought = (sheet, count) => {
   if (!sheet.item) return;
   const n = (sheet.grantAmount || 1) * Math.max(1, Math.floor(Number(count) || 1));
-  const shown = rewardFxCard({
-    title: `${MARKET_CURRENCY_META[marketCurrencyOf(sheet.item)].verb}しました`,
+  rewardFxCard({
+    se: 'buy', title: `${MARKET_CURRENCY_META[marketCurrencyOf(sheet.item)].verb}しました`,
     rows: [{ name: sheet.item.name, amount: sheet.stackable ? `×${n.toLocaleString()}` : '', pic: <MarketProductIcon item={sheet.item}/> }],
   });
-  if (shown) rewardFxSe('trainingReward');
 };
