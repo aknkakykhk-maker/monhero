@@ -1,40 +1,27 @@
-// ===== モンヒロサクセスの1ターンの送りを軽くする(2026-12-22 社長の答え: 並びを変えない範囲で・飛ばした中身が見られなくならないように) =====
-// ・ふつうの成功の結果、叱る/褒めるを選んだあと、出来事の「つづく」は、読める長さだけ待って自動で次へ(「次へ」を押せばすぐ・場面を押すと止まって待つ)
+// ===== モンヒロサクセスの1ターンの送りを軽くする(2026-12-22 社長「自動はいらない」→ 押すまで待つ形の中で、画面をまとめる) =====
+// ・トレーニングの結果と「どう声をかける?」を1枚にまとめる(押す回数が1回減る)
 // ・ふつうの月の月替わりは、画面を1枚はさまず、メイン画面の上に月の札を重ねる(季節の変わり目・大会のあと・期の終わりの前は、いままでどおり1枚で見せる)
-// ・飛ばした中身は「記録」に数字まで残す。保存の形は変えない(run.log の文が詳しくなるだけ)
+// ・「記録」には動いた数まで残す。保存の形は変えない(run.log の文が詳しくなるだけ)
 // 公開の印 RELEASE_FLAGS.monsucTurnFlow(偽)の後ろ。見本を撮るときだけ window.__MSX_FLOW = true
 const msxFlowOn = () => (typeof RELEASE_FLAGS !== 'undefined' && RELEASE_FLAGS.monsucTurnFlow === true) || (typeof window !== 'undefined' && window.__MSX_FLOW === true);
-const MSX_FLOW_MS = Object.freeze({ result: 3200, react: 2600, tev: 2400, month: 1500 });
+const MSX_FLOW_MS = Object.freeze({ month: 1500 });
 const MSX_FLOW_CSS = `
-.msx .msx-flow-bar{position:absolute;left:10px;right:10px;bottom:5px;height:4px;border-radius:2px;background:#0000002e;overflow:hidden;pointer-events:none}
-.msx .msx-flow-bar i{display:block;height:100%;background:#3b1503;transform-origin:0 50%;animation:msxFlowBar linear both}
-.msx .v-ft button.go{position:relative}
-.msx .v-ft button.go>.msx-flow-bar{flex:none;padding:0;height:4px;font-size:0;border-radius:2px;background:#0000002e}
-.msx .msx-flow-bar[hidden]{display:none!important}
+.msx .v-ft.msx-flow-ask{display:grid;grid-template-columns:1fr 1fr;gap:6px;height:auto!important;padding:6px 10px 8px}
+.msx .msx-flow-ask p{grid-column:1/-1;margin:0;font-size:13px;font-weight:900;text-align:center;line-height:1.3}
+.msx .v-ft.msx-flow-ask button{min-height:52px;border-radius:10px;font-size:13px;line-height:1.25;white-space:normal;padding:4px 6px}
+.msx .v-ft.msx-flow-ask button small{display:block;font-size:11px;font-weight:700}
+.msx .v-ft.msx-flow-ask button.n{grid-column:1/-1;min-height:44px}
 .msx .msx-flow-month{position:absolute;left:50%;top:10px;z-index:6;pointer-events:none;background:#fff;color:#1e1b4b;border:2px solid #0b0920;border-radius:10px;box-shadow:0 4px 0 #0b0920;padding:2px 20px 4px;font-size:34px;line-height:1.1;font-weight:900;white-space:nowrap;animation:msxFlowMonth 1.5s ease-out both}
 .msx .msx-flow-month small{font-size:16px}
-@keyframes msxFlowBar{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 @keyframes msxFlowMonth{0%{transform:translate(-50%,-130%) rotate(-7deg)}16%,72%{transform:translate(-50%,0) rotate(-3deg);opacity:1}100%{transform:translate(-50%,-40%) rotate(-3deg);opacity:0}}
 @media (prefers-reduced-motion:reduce){.msx .msx-flow-month{animation:none;transform:translateX(-50%);opacity:1}}
 `;
-// 「次へ」のボタンの中に置く。帯がいっぱいになったら自動で進む。場面・記録の箱を押すと止まり、あとは自分で「次へ」を押す
-function MsxFlowAuto({ ms, onGo }) {
-  const ref = React.useRef(null); const go = React.useRef(onGo); go.current = onGo;
-  const [stop, setStop] = useState(false);
-  const off = typeof navigator !== 'undefined' && navigator.webdriver && !(typeof window !== 'undefined' && window.__MSX_FLOW_AUTO); // 止め絵を撮る道具では止めておく(MsxAutoNext と同じ)
-  useEffect(() => {
-    if (off || stop) return undefined;
-    const id = setTimeout(() => go.current(), ms);
-    const root = ref.current && ref.current.closest('.msx'); const hit = (e) => { if (e.target.closest && e.target.closest('.v-body')) setStop(true); };
-    if (root) root.addEventListener('pointerdown', hit);
-    return () => { clearTimeout(id); if (root) root.removeEventListener('pointerdown', hit); };
-  }, [stop, off]);
-  return <span ref={ref} hidden={off || stop} className="msx-flow-bar" aria-hidden="true" data-msx-flow-auto={off || stop ? 'off' : ms}><i style={{ animationDuration: `${ms}ms` }}/><style>{MSX_FLOW_CSS}</style></span>;
+// 結果の画面の下に出す「どう声をかける?」。見通し(甘え度・恐れ度・方針)は、いままでの画面と同じ文
+function MsxFlowAsk({ rc, nick, s, onPick }) {
+  return <div className="v-ft msx-flow-ask" data-msx-flow-ask><p>{msxNoEmoji(rc.ask.replace('{mon}', nick))}</p>
+    {rc.order.map((how) => <button key={how} type="button" className={how === 'praise' ? 'pr' : 'sc'} onClick={() => onPick(how)} data-msx-react-how={how}>{msxNoEmoji(rc[how].t)}<small>{msxReactPreview(s, how) || (how === 'praise' ? '方針が甘い側へ' : '方針が厳しい側へ')}</small></button>)}
+    <button type="button" className="n" onClick={() => onPick(null)}>なにもしない</button><style>{MSX_FLOW_CSS}</style></div>;
 }
-// 自動で進めてよい結果: ふつうの成功だけ。Lvアップ・けが・出来事・弟子・声援のある月は、いままでどおり押すまで待つ
-const msxFlowPlain = (o) => !!(o && (o.result === 'ok' || (!o.result && (o.kind === 'rest' || o.kind === 'play'))) && !o.lvUp && !o.cond && !o.event && !o.dsc && !o.ax && !o.arrange && !(o.cured || []).length);
-// 読める長さ: 文の字数から(1字 0.11秒 + 2.4秒。3.2〜8秒)
-const msxFlowReadMs = (lines) => Math.max(3200, Math.min(8000, 2400 + (Array.isArray(lines) ? lines : []).reduce((a, l) => a + String((l && l.t) || '').length, 0) * 110));
 // 月替わりを1枚はさまなくてよい月か
 const msxFlowQuietTurn = (r0, s, v) => {
   const cal = msxCalendar(s.turn); const prev = msxCalendar(Math.max(1, s.turn - 1));
@@ -56,6 +43,7 @@ const msxFlowActText = (o, s0, s1) => {
   if (o && o.lvUp) a.push(`トレーニングLv.${o.trainLv}`);
   return a.length ? `(${a.join('・')})` : '';
 };
+const msxFlowReactText = (how, s0, s1, SUC) => `${how === 'praise' ? 'ほめた' : '叱った'}(${[['甘え度', s1.ama - s0.ama], ['恐れ度', s1.fear - s0.fear], ['忠誠度', SUC.loyalOf(s1) - SUC.loyalOf(s0)]].map(([n, d]) => [n, Math.round(Number(d) || 0)]).filter(([, d]) => d).map(([n, d]) => `${n} ${msxFlowSign(d)}`).join('・') || '変化なし'})`;
 const msxFlowEvText = (title, pick, s0, s1) => {
   const gain = Object.fromEntries(MSX_STATS.map((k) => [k, Math.round((s1.stats[k] || 0) - (s0.stats[k] || 0))]));
   return `${title}${pick ? `「${pick}」` : ''}${msxFlowActText({ gain }, s0, s1)}`;

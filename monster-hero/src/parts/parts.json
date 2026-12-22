@@ -768,7 +768,7 @@
     },
     {
       "file": "56-monsuc-flow.jsx",
-      "role": "部品: モンヒロサクセスの1ターンの送りを軽くする(ふつうの結果・叱る褒めるのあと・出来事のつづくを時間で送る MsxFlowAuto・ふつうの月の月替わりをメインに重ねる MsxFlowMonth・記録に数字を残す msxFlowActText)。保存の形は変えない・公開の印 monsucTurnFlow(偽)の後ろ"
+      "role": "部品: モンヒロサクセスの1ターンの送りを軽くする(結果と「どう声をかける」を1枚にまとめる MsxFlowAsk・ふつうの月の月替わりをメインに重ねる MsxFlowMonth・記録に数字を残す msxFlowActText。押すまで待つのは同じ)。保存の形は変えない・公開の印 monsucTurnFlow(偽)の後ろ"
     },
     {
       "file": "56-monsuc-polish.jsx",
