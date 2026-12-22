@@ -10,6 +10,7 @@ need(DIR && fs.existsSync(path.join(DIR, 'excut.js')) && fs.existsSync(path.join
 let shows = fs.readFileSync(path.join(DIR, 'excut-shows.js'), 'utf8'), cut = fs.readFileSync(path.join(DIR, 'excut.js'), 'utf8');
 const swap = (s, a, b, what) => { need(s.split(a).length === 2, `${what} が見つかりません`); return s.replace(a, () => b); };
 shows = swap(shows, '(() => {\n', 'const BATTLE_FX_BOOST_EX = (() => {\n', '見せ場の始まり'); need(/window\.FXExShows = \{.*\};/.test(shows), '見せ場の終わり'); const cap = /CAP: (\{[^}]*\})/.exec(shows); need(cap, '引き伸ばしの上限(CAP)'); shows = shows.replace(/window\.FXExShows = \{.*\};/, () => `return { X, HELP, MAP, BOSS, CAP: ${cap[1]} };`);
+shows = shows.replace("'../raid/pumpkin-icon'", "'pumpkin-icon'"); // 本体では絵の名前だけを使う(大きい絵があるかを引く)。外のフォルダを指す書き方は残さない
 cut = swap(cut, '(() => {\n', 'const BattleFxBoostExFilm = (() => {\n', '部品の始まり'); cut = swap(cut, 'window.FXExCut = FXExCut;', 'return FXExCut;', '部品の終わり'); cut = swap(cut, '= window.FXExShows;', '= BATTLE_FX_BOOST_EX;', '見せ場の受け取り');
 // ボスの大きい絵(寄りと全身で使う)。版を付けて表に書く
 const ART = path.join(ROOT, 'monster-hero/images/fx/battle/boss'), arts = fs.readdirSync(path.join(DIR, 'boss-art')).filter((f) => f.endsWith('.webp')).sort(); fs.rmSync(ART, { recursive: true, force: true }); fs.mkdirSync(ART, { recursive: true });

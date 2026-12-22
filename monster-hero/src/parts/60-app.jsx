@@ -15680,7 +15680,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
             && battleFxEffective.specialMovie==='ON' && !(catchUpUntilRef.current>Date.now())
             ? await battleFxBoostBossPlay({ foeId: motionEnemyId, imgUrl: enemy?.imgUrl, name: intent.label || enemy?.special || '', enemyName: enemy?.name || '', mate: Array.isArray(aimedSlots)&&aimedSlots.length===1?slots[aimedSlots[0]]:null, speed: 1000/Math.max(1,battleMs(1000)), shake: battleFxEffective.shake!=='OFF' })
           : false;
-        const fxMs = movieShown ? 1000 : tacticsEnemyMotionMs(motionEnemyId, fxSkill, fxKind==='moo' ? 900 : (intent.type==='SPECIAL' ? 1100 : 450));
+        const fxMs = movieShown ? (Number.isFinite(movieShown) ? movieShown : 1000) : tacticsEnemyMotionMs(motionEnemyId, fxSkill, fxKind==='moo' ? 900 : (intent.type==='SPECIAL' ? 1100 : 450));
         // targets: 狙われた枠(画面が攻撃を味方の枠まで飛ばすのに使う) / ms: 速さの設定を掛けた実際の長さ(動きをこれに合わせる)
         // afterMovie: ムービーを見せ終えたあと。画面は溜め・技名を省いて、すぐ味方の枠へ当てる
         // 強化した敵の攻撃の演出(24-battle-fx-boost-foe.jsx・公開の印が入のときだけ)。見せるために「だれがどうなるか」を先に読む。
@@ -15700,7 +15700,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
               return intent.variant!=='pierce'&&tacticsSlotGuardValue(immediateEffects.guardBySlot||{},slotIdx)>0?'guard':'hit';
             });
             foeDodged=(slotIdx)=>rolls[slotIdx]?.length?rolls[slotIdx].shift()<tacticsExThunderDodgeNow(slotIdx):undefined;
-            return battleFxBoostFoePlanOf({ foeId: motionEnemyId, act: fxSkill, targets: foeCopy?[...aimedSlots,'copy']:aimedSlots.slice(), results: foeCopy?[...results,forcedReflect?'reflect':intent.variant!=='pierce'&&(Number(foeCopy.guardNow)||0)>0?'guard':'hit']:results, ms: fxMs, msOf: battleMs, after: movieShown });
+            return battleFxBoostFoePlanOf({ foeId: motionEnemyId, act: fxSkill, targets: foeCopy?[...aimedSlots,'copy']:aimedSlots.slice(), results: foeCopy?[...results,forcedReflect?'reflect':intent.variant!=='pierce'&&(Number(foeCopy.guardNow)||0)>0?'guard':'hit']:results, ms: fxMs, msOf: battleMs, after: !!movieShown });
           })() : null;
         setEnemyAttackFx({kind: fxKind, skill: fxSkill, targets: Array.isArray(aimedSlots) ? aimedSlots.slice() : [], ms: battleMs(fxMs), ...(movieShown?{afterMovie:true}:{}), ...(foeBoost?{boost:foeBoost}:{})});
         // ★ムービーのあとは溜めも爆発もムービーの音で聞かせ終えている。戻ってからの着弾は短い打撃音だけにする

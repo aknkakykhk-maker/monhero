@@ -76,7 +76,7 @@ const battleFxBoostBossSound = (foeId, at, rate) => {
   else L.filter(([t]) => t >= at).forEach(([t, src, g]) => timers.push(setTimeout(() => ring(src, g, 0), (t - at) / rate)));
   return () => { timers.forEach(clearTimeout); if (one) stops.forEach((f) => f()); };
 };
-const BATTLE_FX_BOOST_BOSS_QUICK = Object.freeze({ speed: 3.5, start: 800, rate: 4 }); // ×4 は寄りを省き、山場だけを0.2秒ほど(社長 12/22「周回だけ短く」。1回の長さを今までの約0.8秒に近づける)
+const BATTLE_FX_BOOST_BOSS_QUICK = Object.freeze({ speed: 3.5, start: 1000, rate: 4, after: 800 }); // ×4 は寄りを省き、山場だけを0.13秒ほど。after = 映像のあとの長さ(ほかの速さは1000)。(社長 12/22「周回だけ短く」。1回の長さを今までの約0.8秒に近づける)
 //   mate = 狙われた味方。持ち上げる技(カワズモー)では、用意できていれば一緒に映す
 const battleFxBoostBossPlay = async ({ foeId, imgUrl, name, enemyName, speed = 1, shake = true, mate = null }) => {
   if (!battleFxBoostBossOn(foeId) || !imgUrl) return false;
@@ -89,5 +89,5 @@ const battleFxBoostBossPlay = async ({ foeId, imgUrl, name, enemyName, speed = 1
   return battleFxBoostFilmRun({
     make: (cv, w, h) => new BattleFxBoostExFilm(cv, w, h, { boss: true, img, name, tag: enemyName, c1, c2, show, face, scale, mouth: mouth || undefined, near: near || undefined, cap: cap || undefined, mid: cap ? 0.4 : undefined, mate: mi || undefined, eco: quick || undefined, calm: !shake }), // 渡した絵は部品が引き取り、free() で手放す
     T: { eye: 0, skip: B.skip, open: B.open, end: B.end }, gap: 40, rate, start: quick ? Q.start : 0, tipAt: 250, cover: [260, B.open - 60], sound: (at) => battleFxBoostBossSound(foeId, at, rate),
-  });
+  }).then((ok) => (ok && quick ? Q.after : ok)); // 数なら、映像のあとの長さ
 };
