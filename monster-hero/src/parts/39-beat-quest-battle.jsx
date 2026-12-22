@@ -2734,6 +2734,7 @@ const BEAT_QUEST_POLISH_CSS = `
 .mhqs.bqp.bqx .critlbl.jp{font-style:normal}.mhqs.bqp.bqx .critlbl.jp b{font-size:min(13cqw,52px)!important;letter-spacing:-.02em;-webkit-text-stroke:2.5px #fff2a8;text-shadow:3px 0 0 #5a1206,-3px 0 0 #5a1206,0 3px 0 #5a1206,0 -3px 0 #5a1206,2.5px 2.5px 0 #5a1206,-2.5px 2.5px 0 #5a1206,2.5px -2.5px 0 #5a1206,-2.5px -2.5px 0 #5a1206,0 6px 0 #2a0803,0 8px 9px #000a}
 .mhqs.bqp.bqx .ko-stamp{animation:none!important;top:27%;font-size:min(27cqw,34cqh,128px);-webkit-text-stroke:9px #7c1d0c;text-shadow:0 5px 0 #3a0a04,0 8px 14px #000b}
 /* 結果の場面が出る前と、うっすら出てくる間に、後ろの戦利品の札を見せない */
+body:has([data-bq-scene-wait="over"]) :is(.mhbq-coach-ring,.mhbq-coach-bubble){visibility:hidden}
 [data-bq-scene-wait="over"] .bqv-panel,[data-bq-scene-wait="over"] .bqv-panel *{visibility:hidden}
 .mhqs.bqx .bqp-hurt .ouch{animation:none}
 /* 動く背景: 空の雲をゆっくり流し、手前を少しずらす。止まった一枚絵に見せない */

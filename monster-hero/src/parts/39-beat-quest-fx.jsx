@@ -46,9 +46,10 @@ const BEAT_QUEST_FX_STAGE = (() => {
 })();
 // 演奏から戻った時、面と絵の用意ができるまで、結果の場面の背景だけを出して待つ。0.7秒で間に合わなければ、今までの演出で始める
 const BeatQuestFxGate = ({ b, skip = false, children }) => {
-  const kit = !skip && beatQuestPolishOn() && beatQuestFxKit(), [go, setGo] = React.useState(() => !kit || kit.ready(b));
+  const kit = !skip && beatQuestPolishOn() && beatQuestFxKit(), [go, setGo] = React.useState(() => !kit || kit.ready(b)), [under, setUnder] = React.useState(!go);
+  React.useEffect(() => { if (!go || !under) return undefined; const t = setTimeout(() => setUnder(false), 260); return () => clearTimeout(t); }, [go]); // 場面がうっすら出てくる間は、背景を後ろに残す(選ぶ画面を見せない)
   React.useLayoutEffect(() => { if (go) return undefined; kit.open(b); let id = 0; const t0 = performance.now(), look = () => { const ms = performance.now() - t0, ok = kit.ready(b); if (ok || ms > 700) { kit.waited(ok ? ms : 0); setGo(true); } else id = requestAnimationFrame(look); }; id = requestAnimationFrame(look); return () => cancelAnimationFrame(id); }, []);
-  return go ? children : <div className="mhqs mhqs-ally bqp bqx-gate" aria-hidden="true"><div className="shake"><i className="field-bg"/></div></div>;
+  return <>{under ? <div className="mhqs mhqs-ally bqp bqx-gate" aria-hidden="true" style={beatQuestStoryBattleBgStyle(b)}><div className="shake"><i className="field-bg"/></div></div> : null}{go ? children : null}</>;
 };
 // 物語の敵の技に要る組の絵(名前の表に無いので、ここで足す)
 const beatQuestFxSets = (b) => { const L = new Set(['acts']), el = beatQuestElOf(b.foe.sp), T = beatQuestStoryFoeOriginals(b.bossId, b.foe.sp, b.foe.kind) || []; T.forEach((t) => { const a = beatQuestFxActOf(b.foe.sp, t.name, 'bq-story-', el), s = a && BATTLE_FX_BOOST_ELEM_SETS[a.act]; if (s) L.add(s); }); T.forEach((t) => { const a = beatQuestFxActOf(b.foe.sp, t.name, 'bq-story-', el), w = beatQuestFxWhat(a.act, t.name); if (w.wet) L.add('water'); battleFxBoostWhatSets(w.k).forEach((n) => L.add(n)); }); [...b.members, b.foe].forEach((m) => (m.techs || []).forEach((id) => { const t = beatQuestTechById(m.sp, id, m), a = t && beatQuestFxActOf(m.sp, t.name, t.id, beatQuestElOf(m.sp)); if (a) battleFxBoostWhatSets(battleFxBoostWhatOf(a.act, t.name).k).forEach((n) => L.add(n)); })); return [...L]; };
