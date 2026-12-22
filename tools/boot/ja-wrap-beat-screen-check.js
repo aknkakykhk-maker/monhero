@@ -211,7 +211,7 @@ const runMultiRetry = async (browser, W, H) => {
 };
 const runMulti = async (browser, W, H) => {
   const out = [];
-  const context = await browser.newContext({ viewport: { width: W, height: H } });
+  const context = require('../mode/separate-players').separatePlayers(browser, { viewport: { width: W, height: H } });
   await context.addInitScript(FAKE_WS);
   await context.route(/supabase\.co/, (r) => r.abort());
   const open = async (name, masu) => {

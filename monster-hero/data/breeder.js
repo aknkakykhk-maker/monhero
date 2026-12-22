@@ -97,6 +97,21 @@ const STORY_BG_BQ0_MUA_ROOM = "images/story-bg/bq0_mua_room.jpg?v=5796e59cfbaf";
 const STORY_BG_BQ0_MOTHER_SONG = "images/story-bg/bq0_mother_song.jpg?v=5588482e6528";
 const STORY_BG_BQ0_BIRTHDAY_DOOR = "images/story-bg/bq0_birthday_door.jpg?v=ecc2e44a403a";
 const STORY_BG_BQ0_TOWN_SILENT = "images/story-bg/bq0_town_silent.jpg?v=e74301805ac4";
+// 第4章(2026-12-22・プログラムで描いた絵。描き方 docs/spec/BEAT_QUEST_SCENE_ART.md)
+const STORY_BG_BQ4_GATE = "images/story-bg/bq4_bg_gate.webp?v=2f1b1b598046";
+const STORY_BG_BQ4_YARD = "images/story-bg/bq4_bg_yard.webp?v=a4a04e6e2ceb";
+const STORY_BG_BQ4_INN = "images/story-bg/bq4_bg_inn.webp?v=7a4cac226a2d";
+const STORY_BG_BQ4_STAIRS = "images/story-bg/bq4_bg_stairs.webp?v=5dc28a091bea";
+const STORY_BG_BQ4_SQUARE = "images/story-bg/bq4_bg_square.webp?v=76caef04841a";
+const STORY_BG_BQ4_QUARRY = "images/story-bg/bq4_bg_quarry.webp?v=10c09bdf5fc8";
+const STORY_BG_BQ4_LEDGE = "images/story-bg/bq4_bg_ledge.webp?v=6db73c85c2f1";
+const STORY_BG_BQ4_FLUE = "images/story-bg/bq4_bg_flue.webp?v=7c150f08d4c7";
+const STORY_BG_BQ4_HUT = "images/story-bg/bq4_bg_hut.webp?v=66d9085d6577";
+const STORY_BG_BQ4_TOWER = "images/story-bg/bq4_bg_tower.webp?v=70e84ba06a32";
+const STORY_BG_BQ4_CHAINS = "images/story-bg/bq4_bg_chains.webp?v=bfa2609037a1";
+const STORY_BG_BQ4_GALLERY = "images/story-bg/bq4_bg_gallery.webp?v=ceb1dfb54c46";
+const STORY_BG_BQ4_BELL = "images/story-bg/bq4_bg_bell.webp?v=2a5e4e1c9e0b";
+const STORY_BG_BQ4_OUTLOOK = "images/story-bg/bq4_bg_outlook.webp?v=07ea6a71e45b";
 const STORY_SCENE_IMAGES = Object.freeze({
   bq0_town_morning: STORY_BG_BQ0_TOWN_MORNING,
   bq0_bell_tower: STORY_BG_BQ0_BELL_TOWER,
@@ -153,6 +168,20 @@ const STORY_SCENE_IMAGES = Object.freeze({
   bq2_undersea_passage: STORY_BG_BQ2_UNDERSEA_PASSAGE,
   bq2_undersea_hall: STORY_BG_BQ2_UNDERSEA_HALL,
   // ビートクエスト第3章「宝箱の島」の場面(2026-12-19 ぽっけ作)
+  bq4_gate: STORY_BG_BQ4_GATE,
+  bq4_yard: STORY_BG_BQ4_YARD,
+  bq4_inn: STORY_BG_BQ4_INN,
+  bq4_stairs: STORY_BG_BQ4_STAIRS,
+  bq4_square: STORY_BG_BQ4_SQUARE,
+  bq4_quarry: STORY_BG_BQ4_QUARRY,
+  bq4_ledge: STORY_BG_BQ4_LEDGE,
+  bq4_flue: STORY_BG_BQ4_FLUE,
+  bq4_hut: STORY_BG_BQ4_HUT,
+  bq4_tower: STORY_BG_BQ4_TOWER,
+  bq4_chains: STORY_BG_BQ4_CHAINS,
+  bq4_gallery: STORY_BG_BQ4_GALLERY,
+  bq4_bell: STORY_BG_BQ4_BELL,
+  bq4_outlook: STORY_BG_BQ4_OUTLOOK,
   bq3_beach: STORY_BG_BQ3_BEACH,
   bq3_grove: STORY_BG_BQ3_GROVE,
   bq3_bell_town: STORY_BG_BQ3_BELL_TOWN,

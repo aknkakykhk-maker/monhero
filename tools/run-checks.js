@@ -47,6 +47,7 @@ const net = require('net');
 const { spawn, spawnSync } = require('child_process');
 const { buildDepIndex, touchedNames } = require('./run-checks-deps');
 
+const { commonWindowReason, SCREEN_CHECKS } = require('./run-checks-common-window');
 const TOOLS_DIR = __dirname;
 const REPO_ROOT = path.resolve(TOOLS_DIR, '..');
 const SERVER_PORT = 8899;
@@ -313,9 +314,9 @@ const FORCE_CHECKS = [
     why: '公開中の譜面の中身(押せない配置・取れないノーツ・指紋・モンスターノーツ4個・スライドの始まり・EXPERT と MASTER の順・手の決まり・幅の偏り)' },
   // データ以外の所で公開中の曲の遊んだ感じが変わらないかの見張り(2026-11-07 社長「既存曲ちょこちょこ勝手に変わる」)。
   // 組み立て後のノーツ列(rhythm-mode.js・ミラーとアシスト・makeRuntimeNotes)、判定の決まり、音源の頭の無音・オフセット・長さ
-  { re: /^(monster-hero\/(data\/rhythm-mode\.js|src\/parts\/(13-bgm-and-rhythm-settings|30-rhythm-play)\.jsx)|tools\/mode\/rhythm-(play-lock-lib|released-play-notes-lock-check|judgment-rules-lock-check)\.js|tools\/mode\/rhythm-(released-play-notes|judgment-rules)-lock\.json)$/,
-    checks: ['mode/rhythm-released-play-notes-lock-check.js', 'mode/rhythm-judgment-rules-lock-check.js'],
-    why: '公開中の譜面の組み立て後のノーツ列・判定の決まり(控えと同じか)' },
+  { re: /^(monster-hero\/(data\/rhythm-mode\.js|src\/parts\/(13-bgm-and-rhythm-settings|30-rhythm-play)\.jsx)|tools\/mode\/rhythm-(play-lock-lib|released-play-notes-lock-check|judgment-rules-lock-check|judge-level-lock-check)\.js|tools\/mode\/rhythm-(released-play-notes|judgment-rules|judge-level)-lock\.json)$/,
+    checks: ['mode/rhythm-released-play-notes-lock-check.js', 'mode/rhythm-judgment-rules-lock-check.js', 'mode/rhythm-judge-level-lock-check.js'],
+    why: '公開中の譜面の組み立て後のノーツ列・判定の決まり・判定用の Lv.(控えと同じか)' },
   { re: /^(monster-hero\/(audio\/.*\.mp3|src\/parts\/13-bgm-and-rhythm-settings\.jsx|data\/rhythm-mode\.js)|tools\/mode\/rhythm-released-audio-lock(-check\.js|\.json))$/,
     checks: ['mode/rhythm-released-audio-lock-check.js'],
     why: '公開中の曲の音源(頭の無音・オフセット・長さ)が控えと同じか' },
@@ -430,6 +431,11 @@ function nightlyOnly(picked, kind, times, reads = new Set()) {
   const always = new Set(alwaysChecks());
   return picked.filter(c => Number.isFinite(times[c]) && times[c] > NIGHTLY_ONLY_SEC && !required.has(c) && !always.has(c) && !PROTECT_RE.test(c) && !reads.has(c) && !(kind && kind.get(c) === 'self'));
 }
+// 組み立て後の本体を読む、5秒以下の検査か(時間の表に無い物は、画面を開かないなら短いとみなす)
+const SHORT_SOURCE_SEC = 5;
+function isShortSourceCheck(c, times, deps) {
+  return !!(deps.assembled && deps.assembled.has(c)) && (Number.isFinite(times[c]) ? times[c] <= SHORT_SOURCE_SEC : !opensBrowser(c));
+}
 // 上限で切ったぶんは必ず本数を出す（黙って減らすと「全部通した」と読めてしまう）。
 function planForChanges(files, areas, wide, limit, depIndex, hunks) {
   // 正本を分けても、従来の全曲版に結び付いた検査（錠・実際の読み手など）をそのまま選ぶ。
@@ -448,6 +454,7 @@ function planForChanges(files, areas, wide, limit, depIndex, hunks) {
   // 語だけで選ぶと、変えたファイルを名指しで読む検査の 43% が漏れていた
   const deps = depIndex || buildDepIndex(allChecks);
 
+  const times = readTimes();
   const hitAreas = new Set();
   const identSkipped = new Set(); // 変えた行に関わらないので選ばなかった検査(数だけ出す)
   // 選ばれた理由の種類(2026-12-05 r1205-033: 手元で回すか CI に回すかを分けるのに使う)と、名指しで読まれたファイルの読み手の数
@@ -477,7 +484,14 @@ function planForChanges(files, areas, wide, limit, depIndex, hunks) {
     const hunk = hunks && hunks.get(f);
     const touched = hunk && deps.identNames && deps.identNames.has(f) ? touchedNames(f, hunk.ranges, hunk.text) : null;
     for (const c of deps.ident.get(f) || []) {
-      if (!allChecks.includes(c) || reasons.has(c)) continue;
+      if (!allChecks.includes(c)) continue;
+      // 組み立て後の本体を読む短い検査は、この部品を触ったら必ず回す(上限の数に入れない・変えた行でも絞らない)。
+      // 2026-12-22: 30-rhythm-play.jsx の HUD を変えても rhythm-hud-wedge-check など3本(1〜2秒)が選ばれなかった
+      if (isShortSourceCheck(c, times, deps)) {
+        if (!must.has(c)) { reasons.set(c, `組み立て後の本体で、このファイルの名前を見ている短い検査（${f}）`); rank.set(c, 0.5); if (!kind.has(c) || kind.get(c) === 'token') kind.set(c, 'ident'); }
+        must.add(c); continue;
+      }
+      if (reasons.has(c)) continue;
       if (touched) {
         const hit = [...(deps.identNames.get(f).get(c) || [])].find(n => touched.has(n));
         if (!hit) { identSkipped.add(c); continue; }
@@ -493,6 +507,14 @@ function planForChanges(files, areas, wide, limit, depIndex, hunks) {
         if (!reasons.has(x.c) || matched.length < rank.get(x.c)) { reasons.set(x.c, `${token}（${f}）`); rank.set(x.c, matched.length); kind.set(x.c, 'token'); }
       }
     }
+  }
+  // どの画面にも出る窓・共通の部品を変えたら、画面の種類ごとの代表の検査を足す(run-checks-common-window.js・2026-12-22 #10555)。
+  // 長い物もあるので reads に入れて夜だけへは送らず、手元でなく CI で回す
+  const common = commonWindowReason(files, hunks);
+  if (common) for (const [screen, c] of SCREEN_CHECKS) {
+    if (!allChecks.includes(c)) continue;
+    if (!must.has(c)) { reasons.set(c, `${common}。${screen}`); rank.set(c, 0); if (kind.get(c) !== 'self') kind.set(c, 'force'); }
+    must.add(c); reads.add(c);
   }
   if (wide) {
     for (const a of hitAreas) for (const c of areas.get(a) || []) if (!reasons.has(c)) { reasons.set(c, `領域 ${a} を丸ごと（--wide）`); rank.set(c, 9999); kind.set(c, 'wide'); }
