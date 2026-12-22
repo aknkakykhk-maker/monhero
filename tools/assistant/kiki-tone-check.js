@@ -6,7 +6,8 @@
 // ききが崩すのは「です→でつ」「ます→まつ」だけ。ほかはふつうの丁寧語(ました・でした・ください・ません・ましょう)。
 //
 // 同じ日の窓口の決め: ききの台詞に、ふつうの「です」「ます」も残さない(「でつ」「まつ」にそろえる)。
-// こちらはほかの助手がふつうに言う言葉なので、ききの台詞だけを kiki-lines.js で取り出して見る。『』「」の中は見ない。
+// こちらはほかの助手がふつうに言う言葉なので、ききの台詞だけを kiki-lines.js で取り出して見る。
+// 社長「です、ますは絶対にでつ、まつになるよ」。例外は、ほかの人の言葉や手紙を読み上げる所だけ(下の QUOTES に1つずつ挙げる)。
 //
 // ゲームに出る文(data・src/parts・中継役)と、台本の元(事件簿・モンヒロサクセス)のどこにも、赤ちゃん言葉が無いかを見る。
 // ほかの助手もこの言い方はしないので、話し手では分けない。「立ちまつ」「待ちまつ」は「立ちます」の形なので対象外。
@@ -21,6 +22,15 @@ const BABY = /まちた|まつた|でちた|でつた|くだちゃい|くだし�
 // ききの台詞ではない物(理由つき)
 const ALLOW = [
   '残念でちた。勇者より', // みゅあの読む、宝箱のいたずら書き(お話の小道具)
+];
+// ききが読み上げる、ほかの人の言葉・手紙の文(「です・ます」のままでよい)
+const QUOTES = [
+  'たくさん育てて、たくさん演奏してくれて、ありがとうございます』', // レジェンドブリーダーの手紙
+  'レジェンドブリーダー優待パスをお贈りします』',
+  'たくさんの曲を、たくさん鳴らしてくれて、ありがとうございます』', // ビートマスターの手紙
+  'ビートマスター優待券をお贈りします』',
+  '「代わります」って書いた紙', // ビートクエスト: 置き手紙
+  '『夜になったら、ちゃんと話します』って', // 事件簿: 白瀬の言葉
 ];
 const files = [];
 const walk = (dir, ok) => fs.readdirSync(path.join(ROOT, dir), { withFileTypes: true }).forEach((e) => {
@@ -43,15 +53,15 @@ files.forEach((f) => {
   if (/\.jsx?$/.test(f) && !f.startsWith('supabase/')) {
     kikiLines(src).forEach((l) => {
       lines += 1;
-      if (politeAt(l.text).length) ng.push(`${f}:${src.slice(0, l.start).split('\n').length} 「${l.text.slice(0, 40)}」(です→でつ・ます→まつ)`);
+      if (politeAt(QUOTES.reduce((s, q) => s.split(q).join(''), l.text)).length) ng.push(`${f}:${src.slice(0, l.start).split('\n').length} 「${l.text.slice(0, 40)}」(です→でつ・ます→まつ)`);
     });
   }
   src.split('\n').forEach((line, i) => {
     if (/でつ|まつ/.test(line)) seen += 1;
     let text = ALLOW.reduce((s, a) => s.split(a).join(''), line);
     if (/^\s*(\/\/|\*)/.test(text)) return;
-    // 決まりを書いた行(speech)は、だめな例として「まちた」を挙げている
-    text = text.replace(/「まちた」「くだちゃい」のような赤ちゃん言葉は使わない/g, '');
+    // 決まりを書いた行(speech・中継役の決まり)は、だめな例として「まちた」を挙げている
+    text = text.replace(/(「まちた」|「くだちゃい」)+(のような|などの)赤ちゃん言葉/g, '');
     const m = BABY.exec(text);
     if (m) ng.push(`${f}:${i + 1} 「…${text.slice(Math.max(0, m.index - 18), m.index + m[0].length + 6)}…」`);
   });

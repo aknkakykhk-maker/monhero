@@ -201,7 +201,7 @@ const unit = async (core) => {
     const kikiSys = core.buildSystem(DIGEST, 'kiki')[2].text;
     const momoSys = core.buildSystem(DIGEST, 'momosuke')[2].text;
     check('⑲ ドラの話し方は標準語のくだけた口調で、関西弁はほとんど使わない', /話し方[^\n]*標準語[^\n]*関西弁[^\n]*ほとんど使わない/.test(draSys));
-    check('⑲ ききの一人称は「私」で、ときどき「でつ」「まつ」に崩す', /一人称: 「私」/.test(kikiSys) && /でつ/.test(kikiSys) && /まつ/.test(kikiSys));
+    check('⑲ ききの一人称は「私」で、「です・ます」を必ず「でつ・まつ」にする', /一人称: 「私」/.test(kikiSys) && /でつ/.test(kikiSys) && /まつ/.test(kikiSys));
     check('⑲ みゅあ・ももすけの一人称(「あたし」「もも」)と話し方も書いてある', /一人称: 「あたし」/.test(muaSys) && /話し方/.test(muaSys) && /一人称: 「もも」/.test(momoSys) && /話し方/.test(momoSys));
     // ⑳ キャラのくせ(2026-10-15 社長「キャラごとの喋り方の特徴がちゃんと反映されてない気がする」)
     for (const id of ['mua', 'kiki', 'momosuke', 'dra']) {

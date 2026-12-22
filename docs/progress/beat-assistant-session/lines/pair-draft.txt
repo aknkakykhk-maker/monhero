@@ -75,7 +75,7 @@ gattai | kyuko excited {c}、せーので〜 | kiki excited はい、せーの�
 
 ## kiki sorashido
 play | sorashido happy {c}、ここの判定、ぴったりです！ | kiki happy ほんとでつか？うれしいでつ♪
-play | kiki happy {c}、次はどう来ますか？ | sorashido happy 計算済みです。右から来ますよ笑
+play | kiki happy {c}、次はどう来まつか？ | sorashido happy 計算済みです。右から来ますよ笑
 result | sorashido happy 2人の数字、きれいにそろいましたねー！ | kiki wink 計算どおりでしたか？♪
 gattai | sorashido excited {c}、ここです！ いきましょう！ | kiki excited はい、いきまつ♪
 

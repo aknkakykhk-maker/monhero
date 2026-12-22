@@ -55,8 +55,7 @@ function kikiLines(src) {
   while (stack.length > 1) settle(stack.pop());
   return out.sort((a, b) => a.start - b.start);
 }
-// 『』「」の中(人の言葉・題・読み上げ)は見ない
-const POLITE = /です|(?<=[いきしちにひみりえけせてねべめれげぜじびぎ])ます/g;
-const quoted = (t) => t.replace(/『[^』]*』|「[^「」]*」/g, (q) => '＿'.repeat(q.length));
-const politeAt = (t) => [...quoted(t).matchAll(POLITE)].map((m) => m.index);
+// 「です」「ます」のある場所。「いますぐ」の「ます」は語尾ではない
+const POLITE = /です|(?<=[いきしちにひみりえけせてねべめれげぜじびぎ見来寝出経得着似居煮診観])ます(?!ぐ)/g;
+const politeAt = (t) => [...t.matchAll(POLITE)].map((m) => m.index);
 module.exports = { kikiLines, politeAt };
