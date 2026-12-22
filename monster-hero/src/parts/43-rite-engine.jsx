@@ -50,7 +50,7 @@ const soulAuraBake = async (stage, S) => {
   // 奥にもう1枚、少し大きい同じ炎を薄く敷いて厚みを出す
   const [aw, ah] = q.arch; sx.globalAlpha = .55; sx.drawImage(base, (.5 - aw * .56) * S, (foot - ah) * S, aw * 1.12 * S, ah * S); sx.globalAlpha = 1; sx.drawImage(base, (.5 - aw / 2) * S, (foot + .005 - ah * .95) * S, aw * S, ah * .95 * S);
   // 冠: 3本の炎を、頭の上に金の輪で束ねる
-  let crown = null; if (q.crown) { const c = riteCanvas(S * .34, S * .25), x = c.getContext('2d'), w = c.width, h = c.height, gold = x.createLinearGradient(0, 0, 0, h); gold.addColorStop(0, '#fffbe0'); gold.addColorStop(.5, '#ffd75a'); gold.addColorStop(1, '#d98a1c');
+  let crown = null; if (q.crown) { const c = riteCanvas(S * .27, S * .175), x = c.getContext('2d'), w = c.width, h = c.height, gold = x.createLinearGradient(0, 0, 0, h); gold.addColorStop(0, '#fffbe0'); gold.addColorStop(.5, '#ffd75a'); gold.addColorStop(1, '#d98a1c');
     for (const [a, b, z] of [[.05, .5, .8], [.3, .36, .95], [.5, .24, 1.2], [.7, .36, .95], [.95, .5, .8]]) { x.globalAlpha = .9; const tw = w * .3 * z, th = tw * 1.5; x.drawImage(fe, w * a - tw / 2, h * b - th * .62, tw, th); } // 先から光が立ちのぼる
     x.beginPath(); x.moveTo(w * .1, h * .9); [[.04, .36], [.27, .62], [.3, .2], [.42, .56], [.5, .03], [.58, .56], [.7, .2], [.73, .62], [.96, .36], [.9, .9]].forEach(([a, b]) => x.lineTo(w * a, h * b)); x.quadraticCurveTo(w * .5, h * 1.04, w * .1, h * .9); x.closePath(); x.globalAlpha = .9; x.fillStyle = gold; x.fill(); x.globalAlpha = 1; x.lineWidth = Math.max(1, S * .006); x.strokeStyle = '#fff6cf'; x.stroke();
     [[.5, .72, '#ff5f8f', 1.25], [.27, .76, '#5cc8ff', 1], [.73, .76, '#7df0a0', 1]].forEach(([a, b, k, z]) => { x.fillStyle = k; riteShard(x, w * a, h * b, S * .013 * z, 1.5); x.fillStyle = '#fff'; riteShard(x, w * a - S * .003, h * b - S * .005, S * .004 * z, 1.3); }); crown = c; }
@@ -116,7 +116,7 @@ const soulAuraDraw = (x, W, b, t, seed, sparks, show = null) => {
   // 足元から勢いよく昇る炎の舌
   { const n = 5 + stage, tw = W * .125, th = tw * tongue.height / tongue.width; for (let i = 0; i < n; i += 1) { const p = ((t / (760 + i * 90) + i * .39 + seed) % 1 + 1) % 1, sd = i % 2 ? 1 : -1, px = W * (.5 + sd * (.13 + .15 * ((i * .618) % 1)) * (1 - .35 * p)), k = 1.25 - .7 * p; x.globalAlpha = Math.sin(Math.PI * Math.min(1, p * 1.15)) * .85; x.drawImage(tongue, px - tw * k / 2, W * (.94 - .7 * p) - th * k, tw * k, th * k); } }
   if (stage === 5 && vh > 0) { const H = halo.width / S * W * .62; x.save(); x.translate(W / 2, W * .5); x.rotate(-t / 4200); x.globalAlpha = .72 * vh; x.drawImage(halo, -H / 2, -H / 2, H, H); x.restore(); }
-  if (crown && vc > 0) { const cw = crown.width / S * W, ch = crown.height / S * W; x.globalAlpha = Math.min(1, vc * 2); x.drawImage(crown, (W - cw) / 2, W * (.012 - .09 * (1 - vc) + .006 * Math.sin(t / 800 + seed * 5)), cw, ch); }
+  if (crown && vc > 0) { const cw = crown.width / S * W, ch = crown.height / S * W; x.globalAlpha = Math.min(1, vc * 2); x.drawImage(crown, (W - cw) / 2, W * (.002 - .09 * (1 - vc) + .006 * Math.sin(t / 800 + seed * 5)), cw, ch); }
   if (sparks) for (let i = 0; i < stage * 3; i += 1) {
     const life = ((t / (2300 + i * 170) + i * .37 + seed) % 1 + 1) % 1, sd = i % 2 ? 1 : -1, px = W * (.5 + sd * (.2 + .16 * ((i * .618) % 1)) + .02 * Math.sin(life * 9 + i)), py = W * (.9 - life * .8), r = W * .011 * (1 + (i % 3) * .3);
     x.globalAlpha = Math.sin(life * Math.PI); x.fillStyle = stage === 5 ? RITE_RAINBOW[i % 5] : SOUL_AURA_TINT[stage]; riteShard(x, px, py, r); x.fillStyle = '#fff'; riteShard(x, px, py, r * .45);
@@ -157,32 +157,45 @@ const riteDiscTime = (tier) => { const up = RITE_SPIN.up + (tier === 2 ? RITE_SP
 // 円盤の面を作る。face・blur・sheen は置き先の canvas、F は1辺の画素。返す lit が、彫りの溝の光(色つき)。
 //   ★回す中心は、絵の (816,460)・半径 347 の内側の面だけ。縁(中心 822,472・半径 412)は回さない(厚みと影ががたつく)
 const riteRest = () => new Promise((ok) => setTimeout(ok, 0)); // 準備を小分けにして、手を止めない
-const riteDiscLayers = async (img, { F, tone, rainbow = false, face, blur, sheen, spins = true }) => {
-  const D = RITE_DISC; face.width = face.height = F; const fx = face.getContext('2d', { willReadFrequently: true }); fx.imageSmoothingQuality = 'high'; fx.save(); fx.beginPath(); fx.arc(F / 2, F / 2, F / 2 - .5, 0, RITE_TAU); fx.clip(); fx.drawImage(img, D.cx - D.face, D.cy - D.face, D.face * 2, D.face * 2, 0, 0, F, F); fx.restore();
-  // 彫りの溝(絵の暗い所)だけを拾い、上へ光を重ねる
-  const d = fx.getImageData(0, 0, F, F), p = d.data, mask = riteCanvas(F);
-  for (let y = 0; y < F; y += 1) for (let x = 0; x < F; x += 1) { const i = (y * F + x) * 4, r = Math.hypot(x - F / 2, y - F / 2) / (F / 2), l = p[i] * .5 + p[i + 1] * .4 + p[i + 2] * .1; p[i] = p[i + 1] = p[i + 2] = 255; p[i + 3] = 255 * riteClamp((112 - l) / 38) * riteClamp((.985 - r) / .02); }
-  mask.getContext('2d').putImageData(d, 0, 0); await riteRest();
+const riteSheen = () => {
+  // CDの照り返し: 光は動かず面だけが回るので、虹の帯は同じ向きに残って、ふるえる
+   const B = 260, sheen = riteCanvas(B), x = sheen.getContext('2d'), ramp = x.createLinearGradient(0, 0, 40, 0); ['#ff9ac4', '#ffc2a0', '#ffeeaa', '#b4f5cf', '#9adcff', '#a9b4ff', '#e2a8ff'].forEach((c, i) => ramp.addColorStop(i / 6, c)); x.fillStyle = ramp; x.fillRect(0, 0, 40, 1); const cd = x.getImageData(0, 0, 40, 1).data, CD = Array.from({ length: 40 }, (_, i) => `rgb(${cd[i * 4]},${cd[i * 4 + 1]},${cd[i * 4 + 2]})`); x.clearRect(0, 0, 40, 1); x.translate(B / 2, B / 2); for (const [a0, w, al] of [[-.95, .5, .85], [2.2, .5, .75], [.35, .24, .4], [3.5, .24, .4]]) for (let i = 0; i < 40; i += 1) { const u = i / 39, a = a0 + (u - .5) * w * 2; x.globalAlpha = al * Math.pow(Math.sin(u * Math.PI), 1.7) * .42; x.strokeStyle = CD[Math.round(u * 39)]; x.lineWidth = B * .5 * w / 12; x.beginPath(); x.moveTo(Math.cos(a) * B * .07, Math.sin(a) * B * .07); x.lineTo(Math.cos(a) * B * .49, Math.sin(a) * B * .49); x.stroke(); }
+    x.globalCompositeOperation = 'destination-out'; x.lineWidth = .8; x.strokeStyle = '#000'; x.globalAlpha = .4; for (let r = 14; r < B / 2; r += 5) { x.beginPath(); x.arc(0, 0, r, 0, RITE_TAU); x.stroke(); } 
+  return sheen;
+};
+// 円盤の下ごしらえ(面・溝の型・虹の帯)。神殿の画面にいる間に作っておくと、始まる時に手が止まらない。離れたら手放す
+let riteReady = null; // { F, face, mask, sheen }
+const riteCool = () => { const w = riteReady; riteReady = null; if (w) for (const c of [w.face, w.mask, w.sheen]) { c.width = 0; c.height = 0; } };
+const riteFace = async (img, F) => {
+  const D = RITE_DISC, face = riteCanvas(F), x = face.getContext('2d', { willReadFrequently: true }); x.imageSmoothingQuality = 'high'; x.beginPath(); x.arc(F / 2, F / 2, F / 2 - .5, 0, RITE_TAU); x.clip(); x.drawImage(img, D.cx - D.face, D.cy - D.face, D.face * 2, D.face * 2, 0, 0, F, F); await riteRest();
+  // 彫りの溝(絵の暗い所)だけを拾う。行を分けて、手を止めない
+  const mask = riteCanvas(F), m = mask.getContext('2d'), step = Math.ceil(F / 6);
+  for (let y0 = 0; y0 < F; y0 += step) { const h = Math.min(step, F - y0), d = x.getImageData(0, y0, F, h), p = d.data; for (let y = 0; y < h; y += 1) for (let q = 0; q < F; q += 1) { const i = (y * F + q) * 4, r = Math.hypot(q - F / 2, y + y0 - F / 2) / (F / 2), l = p[i] * .5 + p[i + 1] * .4 + p[i + 2] * .1; p[i] = p[i + 1] = p[i + 2] = 255; p[i + 3] = 255 * riteClamp((112 - l) / 38) * riteClamp((.985 - r) / .02); } m.putImageData(d, 0, y0); await riteRest(); }
+  return { F, face, mask, sheen: riteSheen() };
+};
+const riteWarm = async (F = 480) => { if (riteReady) return; try { const img = await riteImage(RITE_DISC.src), w = await riteFace(img, F); if (riteReady) return; riteReady = w; } catch (_) { /* 作れなくても、始まる時に作る */ } };
+const riteDiscLayers = async (img, { F: want, tone, rainbow = false, face, blur, sheen, spins = true }) => {
+  let F = want; const own = riteReady && Math.abs(riteReady.F - F) < 130 ? null : await riteFace(img, F), w = own || riteReady; F = w.F; const { mask } = w;
+  face.width = face.height = F; face.getContext('2d').drawImage(w.face, 0, 0); await riteRest();
   const tint = (col) => { const c = riteCanvas(F), x = c.getContext('2d'); x.drawImage(mask, 0, 0); x.globalCompositeOperation = 'source-in'; x.fillStyle = rainbow ? riteConic(x, F / 2, F / 2) : col; x.fillRect(0, 0, F, F); return c; };
   const lit = riteCanvas(F), lx = lit.getContext('2d'); { const im = tint(tone[1]), a = riteCanvas(F / 6), b = riteCanvas(F / 14); a.getContext('2d').drawImage(im, 0, 0, a.width, a.width); b.getContext('2d').drawImage(a, 0, 0, b.width, b.width); lx.imageSmoothingQuality = 'high'; lx.drawImage(b, -5, -5, F + 10, F + 10); lx.drawImage(a, 0, 0, F, F); lx.drawImage(tint(tone[0]), 0, 0); }
-  if (!spins) { mask.width = mask.height = 0; return lit; } // 回らない儀式では、速いときの面と虹の照り返しは要らない
+  if (!spins) { if (own) for (const c of [own.face, own.mask, own.sheen]) { c.width = 0; c.height = 0; } return lit; } // 回らない儀式では、速いときの面と虹の照り返しは要らない
   await riteRest();
   // 速いときの面 = 少しずつ回して重ねた物(ぼかしは使わない)
   { const B = Math.min(F, 320); blur.width = blur.height = B; const x = blur.getContext('2d'); x.translate(B / 2, B / 2); for (let i = 0; i < 28; i += 1) { x.rotate(RITE_TAU / 28); x.globalAlpha = 1 / (i + 1); x.drawImage(face, -B / 2, -B / 2, B, B); x.globalAlpha = .06; x.globalCompositeOperation = 'lighter'; x.drawImage(lit, -B / 2, -B / 2, B, B); x.globalCompositeOperation = 'source-over'; } }
-  // CDの照り返し: 光は動かず面だけが回るので、虹の帯は同じ向きに残って、ふるえる
-  { const B = 260; sheen.width = sheen.height = B; const x = sheen.getContext('2d'), ramp = x.createLinearGradient(0, 0, 40, 0); ['#ff9ac4', '#ffc2a0', '#ffeeaa', '#b4f5cf', '#9adcff', '#a9b4ff', '#e2a8ff'].forEach((c, i) => ramp.addColorStop(i / 6, c)); x.fillStyle = ramp; x.fillRect(0, 0, 40, 1); const cd = x.getImageData(0, 0, 40, 1).data, CD = Array.from({ length: 40 }, (_, i) => `rgb(${cd[i * 4]},${cd[i * 4 + 1]},${cd[i * 4 + 2]})`); x.clearRect(0, 0, 40, 1); x.translate(B / 2, B / 2); for (const [a0, w, al] of [[-.95, .5, .85], [2.2, .5, .75], [.35, .24, .4], [3.5, .24, .4]]) for (let i = 0; i < 40; i += 1) { const u = i / 39, a = a0 + (u - .5) * w * 2; x.globalAlpha = al * Math.pow(Math.sin(u * Math.PI), 1.7) * .42; x.strokeStyle = CD[Math.round(u * 39)]; x.lineWidth = B * .5 * w / 12; x.beginPath(); x.moveTo(Math.cos(a) * B * .07, Math.sin(a) * B * .07); x.lineTo(Math.cos(a) * B * .49, Math.sin(a) * B * .49); x.stroke(); }
-    x.globalCompositeOperation = 'destination-out'; x.lineWidth = .8; x.strokeStyle = '#000'; x.globalAlpha = .4; for (let r = 14; r < B / 2; r += 5) { x.beginPath(); x.arc(0, 0, r, 0, RITE_TAU); x.stroke(); } }
-  mask.width = mask.height = 0; return lit;
+  if (sheen) { sheen.width = sheen.height = w.sheen.width; sheen.getContext('2d').drawImage(w.sheen, 0, 0); }
+  if (own) for (const c of [own.face, own.mask, own.sheen]) { c.width = 0; c.height = 0; }
+  return lit;
 };
 // モンスターの白い影を1枚に焼く(filter を毎コマ計算させない)。canvas を箱いっぱいに置き、足元をそろえる
 const riteWhite = async (canvas, src, w, h) => { const im = await riteImage(src), k = Math.min(w / im.naturalWidth, h / im.naturalHeight), iw = im.naturalWidth * k, ih = im.naturalHeight * k, q = Math.min(1.5, window.devicePixelRatio || 1); canvas.width = Math.round(w * q); canvas.height = Math.round(h * q); const x = canvas.getContext('2d'); x.setTransform(q, 0, 0, q, 0, 0); x.imageSmoothingQuality = 'high'; x.drawImage(im, (w - iw) / 2, h - ih, iw, ih); x.globalCompositeOperation = 'source-in'; x.fillStyle = '#fff'; x.fillRect(0, 0, w, h); };
 // 正面のまま回して止める円盤。box の中の data-disc="rim|face|blur|sheen|glow" を動かす。
 //   run(p) … p = 0〜1 の進み。easing='stop'(速く始まり、減速して止まる)/ 'rise'(ゆっくり → 加速 → 急に止まる)。どちらも必ず元の向きで止まる
 const riteSpinDiscMount = async (box, { size, tone = 'blue', turns = 3, easing = 'stop' }) => {
-  const D = RITE_DISC, el = (n) => box.querySelector(`[data-disc="${n}"]`), img = await riteImage(D.src), px = Math.min(2, window.devicePixelRatio || 1), k = size / (D.rim * 2), F = Math.round(Math.min(D.face * 2, D.face * 2 * k * px));
+  const D = RITE_DISC, el = (n) => box.querySelector(`[data-disc="${n}"]`), img = await riteImage(D.src), px = Math.min(2, window.devicePixelRatio || 1), k = size / (D.rim * 2), want = Math.round(Math.min(480, D.face * 2, D.face * 2 * k * px));
   const rim = el('rim'), face = el('face'), blur = el('blur'), sheen = el('sheen'), glow = el('glow'), P = Math.round(Math.min(D.rim * 2, size * px)), rx = 822, ry = 472;
   rim.width = rim.height = P; const x = rim.getContext('2d'); x.imageSmoothingQuality = 'high'; x.beginPath(); x.arc(P / 2, P / 2, P / 2 - 1, 0, RITE_TAU); x.clip(); x.drawImage(img, rx - D.rim, ry - D.rim, D.rim * 2, D.rim * 2, 0, 0, P, P);
-  const lit = await riteDiscLayers(img, { F, tone: RITE_TONE[{ blue: 0, gold: 1, rainbow: 2 }[tone] || 0], rainbow: tone === 'rainbow', face, blur, sheen }); img.src = '';
+  const lit = await riteDiscLayers(img, { F: want, tone: RITE_TONE[{ blue: 0, gold: 1, rainbow: 2 }[tone] || 0], rainbow: tone === 'rainbow', face, blur, sheen }), F = lit.width; img.src = '';
   glow.width = glow.height = F; glow.getContext('2d').drawImage(lit, 0, 0); lit.width = 0;
   for (const e of [face, blur, sheen, glow]) { e.style.left = `${(D.cx - D.face - rx + D.rim) * k}px`; e.style.top = `${(D.cy - D.face - ry + D.rim) * k}px`; e.style.width = e.style.height = `${D.face * 2 * k}px`; }
   rim.style.left = rim.style.top = '0'; rim.style.width = rim.style.height = `${size}px`;
@@ -246,9 +259,9 @@ const riteDiscMount = async (host, { W, H, tier: rank = 0, bottom = 236, top = 0
     x.drawImage(img, 1240, 40, sw, sh, 0, 0, c.width, c.height); x.globalCompositeOperation = 'destination-in'; const g = x.createLinearGradient(0, 0, R * .5 * ap, 0); g.addColorStop(0, '#0000'); g.addColorStop(1, '#000'); x.fillStyle = g; x.fillRect(0, 0, c.width, c.height); ax.drawImage(c, x0, -pad, w, h); c.width = 0;
   }
   // 回す面
-  const F = Math.round(Math.min(480, D.face * 2, D.face * s * 2 * px)), fr = D.face * s;
+  const want = Math.round(Math.min(480, D.face * 2, D.face * s * 2 * px)), fr = D.face * s;
   for (const e of [face, blur, glow, sheen]) put(e, X - fr, Y - fr, fr * 2, fr * 2);
-  const lit = await riteDiscLayers(img, { F, tone, rainbow: tier === 2, face, blur, sheen, spins });
+  const lit = await riteDiscLayers(img, { F: want, tone, rainbow: tier === 2, face, blur, sheen, spins }), F = lit.width;
   const chip = riteCanvas(64); chip.getContext('2d').drawImage(img, D.cx - 60, D.cy + 90, 90, 90, 0, 0, 64, 64); img.src = '';
   glow.width = glow.height = F; const gx = glow.getContext('2d'), DP = 1; for (const c of [back, front]) { c.width = Math.round(W * DP); c.height = Math.round(H * DP); }
   for (const c of cams) c.style.transformOrigin = `${X}px ${Y}px`;

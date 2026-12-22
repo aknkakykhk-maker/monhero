@@ -16,7 +16,7 @@ const rfSeal = (id, glow) => {
   return `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="#0004"/><g fill="none" stroke="#fff" stroke-opacity=".34" stroke-width="2.4" transform="translate(1.3 1.5)">${ring}</g><g fill="none" stroke="#05080a" stroke-opacity=".78" stroke-width="2.4">${ring}</g><g fill="#05080a" fill-opacity=".8" transform="translate(-1 -1.4)">${g}</g><g fill="${glow}">${g}</g></svg>`)}")`;
 };
 const RF_H = 'html[data-mh-refresh]';
-const RF_NM = ':not(.msx *)'; // モンサクの中は除く
+const RF_NM = ':not(:is(.msx,.mhdg,.mhgx) *)'; // 除く所: モンサク(木のまま)・ビートダンジョンと一時停止(別の担当のボタン)
 
 const refreshStoneCss = () => `
 ${RF_H}{--mh-bg:#0c1815;--rf-line:#5d7168;--rf-st:url('images/home-refresh/ui/stone.webp');--st-skin:var(--rf-st);--st-gold:${RF_GOLD.replace(' border-box','')};--st-edge:#0a0d0c;--st-thick:#3b2a12}
@@ -65,7 +65,7 @@ ${RF_H} ${RF_SHELL}>.flex>button:has([data-monster-sort-label]),${RF_H} ${RF_SHE
 /* ==== マスモン一覧: 1体ずつ、自分の円盤石の前に立つ。石の縁の光は育ち具合(上限)で変わる ==== */
 ${RF_H} .mh-mb-card{--g:#8ea59a;--gs:0;position:relative;overflow:visible;gap:3px;margin:0 0 5px;padding:4px 5px 7px;border:2px solid transparent;border-radius:14px;background:${rfStone('#38544a', 10, 0, RF_IRON)};box-shadow:0 0 0 1.5px #0a0d0c,0 4px 0 1.5px #1a2621,0 9px 10px #0009}
 ${RF_H} .mh-mb-card:nth-child(4n+2){background-position:0 0,120px 80px,0 0,0 0}${RF_H} .mh-mb-card:nth-child(4n+3){background-position:0 0,230px 30px,0 0,0 0}${RF_H} .mh-mb-card:nth-child(4n){background-position:0 0,60px 200px,0 0,0 0}
-${RF_H} .mh-mb-card[data-grow="1"]{--g:#7fe0a0;--gs:5px}${RF_H} .mh-mb-card[data-grow="2"]{--g:#6cc4ff;--gs:7px}${RF_H} .mh-mb-card[data-grow="3"]{--g:#c79bff;--gs:9px}${RF_H} .mh-mb-card[data-grow="4"]{--g:#ffcf4a;--gs:11px}${RF_H} .mh-mb-card[data-grow="5"]{--g:#d9a9c4;--gs:0}/* 魂格の子は、魂格オーラ(SoulRankAura)が主役。石の縁は静かにする */
+${RF_H} .mh-mb-card[data-grow="1"]{--g:#7fe0a0;--gs:5px}${RF_H} .mh-mb-card[data-grow="2"]{--g:#6cc4ff;--gs:7px}${RF_H} .mh-mb-card[data-grow="3"]{--g:#c79bff;--gs:9px}${RF_H} .mh-mb-card[data-grow="4"]{--g:#ffcf4a;--gs:11px}${RF_H} .mh-mb-card[data-grow="5"]{--g:#d9a9c4;--gs:0}/* 魂格は、魂格オーラ(SoulRankAura)が主役。石の縁は静かにする */
 ${RF_H} .mh-mb-card>div:first-child:has(.mh-mb-art){width:100%;height:102px;background:radial-gradient(closest-side,color-mix(in srgb,var(--g) 60%,#0000),#0000) 50% 40%/118px 110px no-repeat}
 ${RF_H} .mh-mb-card>div:first-child:has(.mh-mb-art)::before{content:"";position:absolute;z-index:-1;left:50%;top:2px;width:94px;height:94px;margin-left:-47px;border-radius:50%;background:url("images/disc-icons/stone-base.png") 50% 50%/116% no-repeat;box-shadow:0 0 0 2px var(--g),0 0 var(--gs) 1px var(--g),0 4px 5px 1px #000a}
 ${RF_H} .mh-mb-card .mh-mb-art{position:absolute;left:50%;bottom:0;width:94px!important;height:94px!important;margin-left:-47px;border:0!important;border-radius:0!important;overflow:visible;box-shadow:none!important;filter:drop-shadow(0 3px 2px #000a)}
@@ -164,7 +164,7 @@ ${rfLand('R .mhbs-screen:not([data-extreme-difficulties]) .mhbt-tile>.mhr-pick-a
   try {
     const root = document.documentElement; root.setAttribute('data-mh-refresh', '');
     const tag = document.createElement('style'); tag.id = 'mh-refresh-skin-css';
-    tag.textContent = (refreshSkinCss() + refreshBattlePickCss() + refreshStoneCss() + refreshStoneBattleCss() + refreshACss() + refreshDCss()).replace(/\/\*[\s\S]*?\*\//g, '');
+    tag.textContent = (refreshSkinCss() + refreshBattlePickCss() + refreshStoneCss() + refreshStoneBattleCss() + refreshACss() + refreshECss() + refreshDCss()).replace(/\/\*[\s\S]*?\*\//g, '');
     document.head.appendChild(tag);
   } catch (_) { /* 入れられなくても、今までの見た目で遊べる */ }
 })();

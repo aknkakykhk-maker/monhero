@@ -74,7 +74,7 @@ ${RF_H} [data-mh-detail-head="soul"] .mh-soul-rank-badge{left:-26px;right:auto;t
 ${RF_H} .mh-mb-card:has(.mh-soul-aura.is-stage-4){box-shadow:0 0 0 1.5px #0a0d0c,0 4px 0 1.5px #1a2621,0 0 18px 4px #ff5a4866}
 ${RF_H} .mh-mb-card:has(.mh-soul-aura.is-stage-5){box-shadow:0 0 0 1.5px #0a0d0c,0 4px 0 1.5px #1a2621,-9px 0 18px 3px #ff8fd06e,9px 0 18px 3px #7ac8ff6e,0 0 26px 7px #ffe08a57}
 /* 一覧の札: いまの本番の炎(高さ約115px)より小さくせず、隣の札の字にかからない大きさ */
-${RF_H} .mh-mb-card .mh-soul-aura{left:-16%;top:-17%;width:132%;height:132%}
+${RF_H} .mh-mb-card .mh-soul-aura{left:-16%;top:-20%;width:132%;height:132%}
 ${RF_H} .mh-soul-aura>canvas{display:block;width:100%;height:100%}
 ${RF_H} .mh-soul-aura.is-ceremony{opacity:0;animation:mhReincarnationAura 4s cubic-bezier(.2,.75,.25,1) forwards}
 /* ---- 儀式の演出(全画面) ---- */
@@ -107,6 +107,8 @@ ${RF_H} .mh-rite-skip{position:absolute;right:0;bottom:calc(6px + env(safe-area-
 ${RF_H} .mh-rite-skip.is-often{right:14px;bottom:calc(16px + env(safe-area-inset-bottom));border:2px solid transparent;border-radius:12px;color:#fff6dc;background:${rfStone('#587568', 150, 40)};box-shadow:0 0 0 1.5px #0a0d0c,0 3px 0 1.5px #3b2a12}
 ${RF_H} .mh-rite-stop{grid-column:1/-1;margin:2px 4px 0;font-size:11px;line-height:1.5;color:#ffe9a0}
 ${RF_H} .mh-rite-word{left:0;right:0;bottom:calc(64px + env(safe-area-inset-bottom));margin:0;padding:0 16px;text-align:center;font-size:16px;font-weight:900;color:#fff3cf;text-shadow:0 1px 4px #000,0 0 12px #000}
+/* 一覧の上の説明の1行は、背景の絵に重ならないよう、濃い台に載せる */
+${RF_H} [data-mh-screen]:has(>.mhp-hero.band)>.mh-screen-note{margin-bottom:8px;padding:6px 10px;border-radius:9px;background:${RF_POLISH};box-shadow:0 0 0 1px #47574f;font-size:11px;color:#fff3cf;text-align:left}
 /* ---- 神殿の一覧の札 ---- 選べない札は、絵と数字だけを沈めて、理由の字は読めるままにする */
 ${RF_H} .mh-mb-card.is-temple:disabled{opacity:1;background:#1c2824;box-shadow:inset 0 0 0 1px #34443d}
 ${RF_H} .mh-mb-card.is-temple:disabled>div:first-child{opacity:.42;filter:saturate(.5)}${RF_H} .mh-mb-card.is-temple:disabled .mh-soul-aura{display:none}

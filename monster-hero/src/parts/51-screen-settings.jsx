@@ -212,7 +212,7 @@ function SettingsScreen({ onBack, onOpenAudioSettings, onOpenBgmArrangement, onO
             どれが何の設定か押すまで分からなかった。M/B管理・神殿のメニューと同じ形 */}
         {/* デバッグ設定の入口(2026-10-16)。一度でもヘルプの奥からデバッグ設定を開いた端末だけに出る。いちばん上に置いてスクロールせずに押せるようにする(60-app.jsx の debugEntryKnown) */}
         {onOpenDebug && <SettingsMenuLink icon="🧪" label="デバッグ設定" desc="確認待ちの試作・検証用(この端末だけ)" onClick={onOpenDebug}/>}
-        {homeRefreshOn()&&<PlaceHero src="images/home-refresh/scenes/settings.webp" pos="87% 0%" className="w-full max-w-md mx-auto" style={{height:'clamp(78px, 23vw, 109px)'}} data-settings-hero/>}
+        {homeRefreshOn()&&<PlaceHero src="images/home-refresh/home/settings-desk.webp" pos="50% 0%" className="w-full max-w-md mx-auto" style={{height:'clamp(112px, 35vw, 150px)'}} data-settings-hero/>}
         <SettingsMenuLink icon="⚔️" label="バトル設定" desc="タクティクスの画面・画面の軽さ・待機中の動き" onClick={() => setBattleSettingsOpen(true)} data-open-battle-settings/>
         <SettingsMenuLink icon="🎚️" label="音量設定" desc="効果音とBGMの大きさ・音が出ないとき" onClick={onOpenAudioSettings}/>
         <SettingsMenuLink icon="🎵" label="BGMアレンジ" desc="場面に合わせて流す曲を選ぶ" onClick={onOpenBgmArrangement}/>

@@ -42,6 +42,8 @@ for (const id of ['sokoji', 'kunpow', 'kizuna']) {
 }
 // ③
 Object.keys(AT.BY_ID).forEach((id) => { const t = AT.describe(id, 1); const c = AT.CAP[id]; const has = /編成の合計 [\d.]+%?まで/.test(t); const sum = /足し合わせ/.test(t);
+  // 体力の2つ(SHOW_MUL)は、いまの育成では上限で止まらず1体ずつ足す(2026-12-04 社長)。説明も「何体ぶんでも足し合わせ」で、使われていない上限を書かない(2026-12-22 総点検16番)
+  if (AT.SHOW_MUL && AT.SHOW_MUL[id]) { if (has || !sum) ng.push(`${AT.BY_ID[id].name}: 上限で止まらないのに、説明が合わない`); return; }
   if (c && Number.isFinite(c.v) && !has) ng.push(`${AT.BY_ID[id].name}: 説明に上限が無い`); if ((!c || !Number.isFinite(c.v)) && has) ng.push(`${AT.BY_ID[id].name}: 上限の無い効果に上限の文`);
   if (c && c.sum && !Number.isFinite(c.v) && !sum) ng.push(`${AT.BY_ID[id].name}: 足し合わせの文が無い`); });
 // ④ 足し合わせ(sum)のいるだけ型: 2体が持つと2体分(上限まで)

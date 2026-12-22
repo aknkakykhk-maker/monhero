@@ -48,3 +48,23 @@ CSS の変数: `--st-skin`(石の模様)・`--st-gold`・`--st-edge`・`--st-thi
 - 字の下限は 10px、押す所は 44px 以上。320 幅で、字を絵の上にじかに載せない
 - **モンサクは木のまま**。`.mhg-*` に決まりを書くときは `${RF_NM}`(`:not(.msx *)`)を付ける。窓は `.rf` が付いた物だけ
 - ビルドは1回 40〜70 秒かかる。見た目の試しは、CSS を撮る時だけ足して確かめ、決まってから1回ビルドする
+
+## 品物の絵文字を、石の刻印に替える(2026-12-22 追加)
+
+絵の無い品物は、円盤石に品物の形を彫った `ItemSeal` で出す(`41-item-marks.jsx`・見本は `A2-item-marks.webp`)。
+
+- 使い方: `homeRefreshOn() && itemMarkOf(item.id) ? <ItemSeal id={item.id} className="is-row"/> : <span>{item.emoji}</span>`。印が切の時は今の絵文字のまま
+- 大きさ: 何も付けない = 入れ物いっぱい / `is-row` = 行の頭(42px) / `is-head` = 窓の頭(56px)
+- 光の色は種類で決める: 金 = 書・勇者の証 / 緑 = 育成 / 橙 = スキップ(点の数 = 段) / 紫 = 大切な物 / 桃 = 贈り物 / 青 = 家具・ダイヤ
+- 新しい品物は `ITEM_MARKS` に1行足す。無い品物は絵文字のまま出る(消えない)
+- お金の印は `<MarketCoin c="beatPoint" emoji="🎟️"/>`(`c` は `MARKET_CURRENCY_META` の鍵)
+
+## 対戦の途中の画面(2026-12-22 追加・`42-refresh-e.jsx`)
+
+供モン・位置・トレーニング・固有技・アシストカード・WAVE の結果・「仲間になった」は、共通の飾り `.mh-ph-*` でできている。ここを石に替えてあるので、同じ class を使えば新しい画面もそろう。
+
+- `.mh-ph-frame` = 種類の色(`--mh-rc`)が染みた石の板。`data-ph-on` で金の縁 / `.mh-ph-panel` = 石の額 / `.mh-ph-cell` = 磨いた面 / `.mh-ph-btn-gold` = 金の石 / `.mh-ph-btn` = 緑の石 / `.mh-ph-btn-off` = 平らな灰
+- `.mh-ph-rune` と `.mh-ph-medal` = 円盤石。`.mh-banner` = 場面の切り替わりの帯
+- ランキングの1行は `[data-ranking-kind]`(`.mhbs-screen` の中だけ)。1〜3位は金・銀・銅
+
+刻印の光(2026-12-22 社長「彫りを深くして進める」): `ItemSeal` は品物ごとに1枚の絵(`itemCarveArt`)を作って覚え、同じ品物では使い回す。虹の2つは `ITEM_MARK_RAINBOW`、スキップ券は段で光が強くなる。値段の横などの小さい印は彫らずに平らなまま(`MarketCoin`)。
