@@ -1014,7 +1014,6 @@ const extremeRuleDetailGroups = (difficultyId, quick=false) => {
     ['敵ライフ/攻撃力','神威Lvごと +15% / +30% / +45% / +60% / +75%'],
     ['Lv2','消費ガッツ 150%→175%'],
     ['Lv3','距離強化 50%→35%'],
-    ['Lv4','＋補正 50%→35%・−補正 200%→250%'],
     ['Lv5','与ダメ低下 -1.5pt/T・最低20%、次のBREAKから安全距離なし'],
   ]);
   if(difficultyId===RAGNAROK_SETTING.id)push('黄昏',[
