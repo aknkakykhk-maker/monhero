@@ -124,7 +124,7 @@ try {
   let published = '';
   try { published = execFileSync('git', ['show', 'origin/main:monster-hero/data/changelog.js'],
     { cwd: root, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 }); } catch {}
-  const drift = [];
+  const drift = [], old = [];
   for (const m2 of changelog.matchAll(/(date: "([^"]+)"[^\n]*?)title:'((?:[^'\\]|\\.)*)'/g)) {
     const [, head, date, title] = m2;
     const real = timeOf.get(title);
@@ -136,10 +136,12 @@ try {
     if (published && published.includes(head)) continue;
     // 時刻で出し入れする項目は、date が出はじめる時刻(visibleFrom)なので書いた時刻とは比べない(上の説明)
     if (scheduledAt(m2.index) === date) continue;
-    const gap = Math.abs(new Date(`${date}:00`) - new Date(`${real}:00`)) / 3600000;
-    if (gap >= 1) drift.push(`${date}(実際 ${real}) ${title.slice(0, 20)}`);
+    // 古い方へのずれは知らせるだけ・新しい方へのずれは止める(2026-12-23 社長)
+    const gap = (new Date(`${date}:00`) - new Date(`${real}:00`)) / 3600000;
+    if (Math.abs(gap) >= 1) (gap < 0 ? old : drift).push(`${date}(実際 ${real}) ${title.slice(0, 20)}`);
   }
-  check('日時が実際のコミット時刻と合っている', drift.length === 0,
+  if (old.length) console.log(`知らせ: 日時が実際のコミット時刻より1時間以上古い — ${old.length}件(例: ${old[0]})`);
+  check('日時が実際のコミット時刻より1時間以上新しくない', drift.length === 0,
     `${drift.length}件${drift.length ? `(例: ${drift[0]})` : ''}`);
 } catch (e) {
   console.log(`--  コミット時刻との突き合わせは飛ばす(${e && e.message ? e.message.split('\n')[0] : e})`);

@@ -11,7 +11,11 @@
 //
 // 変更と関係のない失敗を分ける(2026-12-08 r1207-012 追記3 社長の選択「1-A+1-B」)。--history <history.json>(wide-checks-history.js が CI で作る)を渡すと:
 //   ・夜の全検査(main・36 時間以内)でも同じ落ち方をした物 → 「元から(夜の全検査でも落ちる)」。元から落ちる一覧(手で作る json)を毎朝作り直すのと同じ働き
-//   ・ここ 24 時間に、ほかの PR(枝)3 本以上で落ちた物 → 「不安定」
+//   ・ここ 24 時間に、ほかの PR(枝)3 本以上で**同じ所が**落ちた物 → 「不安定」(2026-12-23: 名前だけでなく落ちた所まで見る。
+//     1つでも新しい所が混ざる・件数が増えている・落ちた所が分からない物は、新しい赤として止める)
+//   ・撮り比べと、いつも回す短い検査は、どちらにも入れない(必ず止める)。保存データ・ランキングの検査は「不安定」に入れない
+//   台(wide-checks-shard)も同じ見分けをして、数えない赤だけなら緑で終わる(--judge・2026-12-23 社長「止めずに通す」)。新しい赤なら台も赤のまま
+//   (台が赤なら「失敗した仕事だけ回し直す」で検査から回し直せる)。通した赤と「知らせ:」は記録し、24 時間に3回以上なら知らせる(repeat・ctx.js brief)
 //   どちらも名前と落ち方を出すが、終わりのコードには数えない(新しく落ちた物だけで NG にする)。history が無い・読めないときは今までどおり
 const fs = require('fs');
 const path = require('path');
@@ -19,6 +23,9 @@ const path = require('path');
 const FLAKY_MIN_BRANCHES = 3;
 const NIGHTLY_MAX_HOURS = 36;
 const RECENT_HOURS = 24;
+const REPEAT_MIN = 3;
+const NEVER_PASS = new Set(['browser/visual-compare-check.js']);
+const baseName = c => String(c).split(' ')[0];
 const FAIL_LINE_RE = /(^|\s)(NG|FAIL|失敗|不一致|エラー|Error|Cannot|undefined|✗|❌)/;
 const normFailLine = l => l.replace(/\x1b\[[0-9;]*m/g, '').replace(/\d+(\.\d+)?/g, '#').replace(/\s+/g, ' ').trim().slice(0, 240);
 const failLinesOfResult = r => (Array.isArray(r.failLines) && r.failLines.length ? r.failLines : String(r.output || '').split('\n').filter(l => FAIL_LINE_RE.test(l)));
@@ -31,24 +38,89 @@ function sameAsNightly(r, n) {
   const lines = failLinesOfResult(r).map(normFailLine).filter(Boolean);
   return allowed.size > 0 && lines.length > 0 && lines.every(l => allowed.has(l));
 }
-// history: { nightly: { at, onMain, results }, recent: [{ branch, at, ng: [command] }], branch } / now: 比べる時刻(ミリ秒)
+// 落ちた所の一覧。「見出し — 3件 例: A | B」を A と B に分ける(行ごと比べると、同じ崩れでも並びと数で別物に見える)
+function placesOf(r) {
+  const out = new Set();
+  for (const l of failLinesOfResult(r).map(normFailLine)) {
+    if (!l || /^(NG )?#件( ?の?NG.*)?$/.test(l)) continue;
+    const [head, ...rest] = l.split(' — ');
+    out.add(head);
+    for (const p of rest.join(' — ').replace(/^#件(\([^)]*\))?\s*(例: |— )?/, '').split(/ \| | \/ /)) if (p.trim()) out.add(`${head} > ${p.trim()}`);
+  }
+  return out;
+}
+const countOf = r => Math.max(0, ...failLinesOfResult(r).flatMap(l => [...String(l).matchAll(/(\d+)\s*件/g)].map(m => Number(m[1]))));
+// ほかの枝でも同じ所が落ちていれば、その枝の数を返す。others: [{ branch, bad: { command, status, failLines } }]
+function flakyBranches(r, others) {
+  const n = list => new Set(list.map(o => o.branch)).size;
+  if (r.status === 'TIMEOUT') return n(others.filter(o => o.bad.status === 'TIMEOUT'));
+  if (r.status !== 'NG') return 0;
+  const mine = [...placesOf(r)], same = others.filter(o => o.bad.status === 'NG');
+  if (!mine.length || !same.length || countOf(r) > Math.max(...same.map(o => countOf(o.bad)))) return 0;
+  const seen = same.map(o => ({ branch: o.branch, places: placesOf(o.bad) }));
+  return Math.min(...mine.map(p => n(seen.filter(s => s.places.has(p)))));
+}
+// history: { nightly: { at, onMain, results }, recent: [{ branch, at, bad: [{ command, status, failLines }] }], branch } / now: 比べる時刻(ミリ秒)
 // strict: いつも回す短い検査。PR では build で二重に回さなくなった分、ここで落ちたら「元から」「不安定」に入れず必ず数える(build と同じ厳しさ)
 function classify(bad, history, now, strict = new Set()) {
   const out = { mainFail: [], flaky: [], fresh: [] };
   const h = history || {};
   const nightly = h.nightly && h.nightly.onMain && Array.isArray(h.nightly.results) && (now - Date.parse(h.nightly.at)) <= NIGHTLY_MAX_HOURS * 3600e3 ? new Map(h.nightly.results.map(r => [r.command, r])) : null;
-  const branches = new Map();
+  const { PROTECT_RE } = require('./run-checks-protect');
+  const others = new Map();
   for (const x of Array.isArray(h.recent) ? h.recent : []) {
     if (!x || !x.branch || x.branch === h.branch || !(now - Date.parse(x.at) <= RECENT_HOURS * 3600e3)) continue;
-    for (const c of x.ng || []) { if (!branches.has(c)) branches.set(c, new Set()); branches.get(c).add(x.branch); }
+    for (const b of x.bad || []) { if (!others.has(b.command)) others.set(b.command, []); others.get(b.command).push({ branch: x.branch, bad: b }); }
   }
   for (const r of bad) {
-    if (strict.has(r.command)) out.fresh.push(r);
-    else if (nightly && sameAsNightly(r, nightly.get(r.command))) out.mainFail.push(r);
-    else if ((branches.get(r.command) || new Set()).size >= FLAKY_MIN_BRANCHES) { r.flakyBranches = branches.get(r.command).size; out.flaky.push(r); }
+    if (strict.has(r.command) || NEVER_PASS.has(baseName(r.command))) { out.fresh.push(r); continue; }
+    const n = PROTECT_RE.test(r.command) ? 0 : flakyBranches(r, others.get(r.command) || []);
+    if (!['NG', 'TIMEOUT'].includes(r.status)) out.fresh.push(r);
+    // 落ち方の行は数字を比べないので、件数が main より増えていれば「元から」にしない
+    else if (nightly && sameAsNightly(r, nightly.get(r.command)) && countOf(r) <= countOf(nightly.get(r.command))) out.mainFail.push(r);
+    else if (n >= FLAKY_MIN_BRANCHES) { r.flakyBranches = n; out.flaky.push(r); }
     else out.fresh.push(r);
   }
   return out;
+}
+
+// 数えずに通した赤と「知らせ:」の記録。passed: この回の分 / 返り値: ここ 24 時間(この回を含む)に3回以上出た物
+const passedOf = results => results.flatMap(r => (r.mainFail || r.flaky ? [{ command: r.command, why: r.mainFail ? '元から' : '不安定' }] : []).concat((r.notices || []).length ? [{ command: r.command, why: '知らせ' }] : []));
+function repeats(passed, history, now) {
+  const n = new Map();
+  const add = list => { for (const k of new Set(list.map(p => `${p.command}\t${p.why}`))) n.set(k, (n.get(k) || 0) + 1); };
+  add(passed);
+  for (const x of (history && history.recent) || []) if (now - Date.parse(x.at) <= RECENT_HOURS * 3600e3) add(x.passed || []);
+  return [...n].filter(([, c]) => c >= REPEAT_MIN).sort((a, b) => b[1] - a[1]).map(([k, count]) => ({ command: k.split('\t')[0], why: k.split('\t')[1], count }));
+}
+
+// 台1つ分を見分ける。割り当てた検査を全部回していなければ、見分けずに止める
+function judgeShard(shard, history, now, strict) {
+  const s = shard && shard.shard;
+  if (!s || !Array.isArray(s.assigned) || !Array.isArray(shard.results)) return { problems: ['台の結果の形が違う'], fresh: [], mainFail: [], flaky: [] };
+  const ran = new Set(shard.results.map(r => r.command));
+  const problems = s.assigned.filter(c => !ran.has(c)).map(c => `${c} を回していない`);
+  const bad = shard.results.filter(r => !['OK', 'SKIP'].includes(r.status) && !r.knownFail);
+  return { problems, ...classify(bad, history, now, strict) };
+}
+const alwaysSet = () => new Set(JSON.parse(fs.readFileSync(path.join(__dirname, 'run-checks-always.json'), 'utf8')).checks);
+// node tools/wide-checks-merge.js --judge <台の結果.json> … 赤があるときだけ、照らし合わせの材料を取り寄せて見分ける
+function judgeMain(file) {
+  const shard = JSON.parse(fs.readFileSync(file, 'utf8'));
+  let j = judgeShard(shard, null, Date.now(), alwaysSet());
+  if (!j.problems.length && j.fresh.length) {
+    const tmp = path.join(fs.mkdtempSync(path.join(require('os').tmpdir(), 'judge-')), 'history.json');
+    require('child_process').spawnSync(process.execPath, [path.join(__dirname, 'wide-checks-history.js'), tmp], { stdio: 'inherit' });
+    let history = null;
+    try { history = JSON.parse(fs.readFileSync(tmp, 'utf8')); } catch (e) { console.log(`(照らし合わせの材料が無い: ${e.message}。全部数える)`); }
+    j = judgeShard(shard, history, Date.now(), alwaysSet());
+  }
+  for (const r of j.mainFail) console.log(`元から(main の夜の検査でも同じ落ち方・止めない): ${r.command}`);
+  for (const r of j.flaky) console.log(`不安定(ほかの PR ${r.flakyBranches} 本でも同じ所が落ちた・止めない): ${r.command}`);
+  for (const p of j.problems) console.log(`NG: ${p}`);
+  for (const r of j.fresh) console.log(`NG ${r.status}: ${r.command}(新しい赤。中身は1つ前の段)`);
+  if (!j.problems.length && !j.fresh.length) console.log('OK: この台に新しい赤は無い');
+  process.exit(j.problems.length || j.fresh.length ? 1 : 0);
 }
 
 function findJsons(dir) {
@@ -122,6 +194,7 @@ function missingAlways(merged, strict) {
 
 function main() {
   const argv = process.argv.slice(2);
+  if (argv[0] === '--judge') { judgeMain(argv[1]); return; }
   const hi = argv.indexOf('--history');
   const historyFile = hi >= 0 ? argv.splice(hi, 2)[1] : '';
   const ai = argv.indexOf('--strict-always'), always = ai >= 0;
@@ -136,13 +209,15 @@ function main() {
   if (historyFile) { try { history = JSON.parse(fs.readFileSync(historyFile, 'utf8')); } catch (e) { console.log(`(夜の全検査・ほかの PR の結果を読めなかった: ${e.message}。今までどおり分けずに数える)`); } }
   let strict = new Set();
   if (always) {
-    strict = new Set(JSON.parse(fs.readFileSync(path.join(__dirname, 'run-checks-always.json'), 'utf8')).checks);
+    strict = alwaysSet();
     problems.push(...missingAlways(merged, strict));
   }
   const cls = classify(allBad, history, Date.now(), strict);
   const bad = cls.fresh;
   for (const r of cls.mainFail) r.mainFail = true;
   for (const r of cls.flaky) r.flaky = true;
+  merged.passed = passedOf(merged.results);
+  merged.repeat = repeats(merged.passed, history, Date.now());
   fs.writeFileSync(out, JSON.stringify(merged, null, 2));
   const c = s => merged.results.filter(r => r.status === s).length;
   console.log(`広い検査(${merged.shards}台に分けて回した): 選んだ ${merged.planned} 本 / 結果 ${merged.results.length} 本 / OK ${c('OK')} / NG ${c('NG')} / TIMEOUT ${c('TIMEOUT')} / SKIP ${c('SKIP')} / MISSING ${c('MISSING')} / 台ごとの秒 ${merged.shardSec.join(' ')}`);
@@ -150,11 +225,13 @@ function main() {
   if (kb.length) console.log(`うち ${kb.length} 本は元から落ちる検査(run-checks-known-fail.json・数えない): ${kb.map(r => r.command).join(' / ')}`);
   if (history) console.log(`照らし合わせ: 夜の全検査 ${history.nightly ? `${history.nightly.at}(${(history.nightly.results || []).length} 本)` : 'なし(まだ動いていない・取れなかった)'} / ほかの PR の結果 ${(history.recent || []).length} 回(24 時間)`);
   if (cls.mainFail.length) console.log(`うち ${cls.mainFail.length} 本は元から(夜の全検査の main でも同じ落ち方・数えない): ${cls.mainFail.map(r => r.command).join(' / ')}`);
-  if (cls.flaky.length) console.log(`うち ${cls.flaky.length} 本は不安定(ここ 24 時間にほかの PR ${FLAKY_MIN_BRANCHES} 本以上でも落ちた・数えない。持ち主の部で直す): ${cls.flaky.map(r => `${r.command}(${r.flakyBranches} 本)`).join(' / ')}`);
+  if (cls.flaky.length) console.log(`うち ${cls.flaky.length} 本は不安定(ここ 24 時間にほかの PR ${FLAKY_MIN_BRANCHES} 本以上でも同じ所が落ちた・数えない。持ち主の部で直す): ${cls.flaky.map(r => `${r.command}(${r.flakyBranches} 本)`).join(' / ')}`);
+  for (const r of merged.results) for (const l of r.notices || []) console.log(`${r.command}: ${l}`);
+  for (const x of merged.repeat) console.log(`::warning::止めずに通した物が24時間に${x.count}回(${x.why}): ${x.command}`);
   for (const p of problems) console.log(`NG(分け方): ${p}`);
   for (const r of bad) { console.log(`NG ${r.status}: ${r.command}`); for (const l of (r.failLines || r.tail || []).slice(0, 6)) console.log('    ' + String(l).slice(0, 200)); }
   console.log(`結果を書き出した: ${out}`);
   process.exit(problems.length || bad.length ? 1 : 0);
 }
-module.exports = { splitIdle, missingAlways, merge, classify, sameAsNightly };
+module.exports = { judgeShard, repeats, passedOf, splitIdle, missingAlways, merge, classify, sameAsNightly };
 if (require.main === module) main();

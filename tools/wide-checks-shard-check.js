@@ -47,7 +47,7 @@ for (const n of [1, 2, 3, 4, 5, 8]) {
 {
   const { missingAlways } = require('./wide-checks-merge');
   const always = new Set(areas.get('always')), one = [...always][0], now = Date.now(), at = new Date(now).toISOString();
-  const history = { branch: 'x', nightly: { at, onMain: true, results: [{ command: one, status: 'TIMEOUT' }] }, recent: ['a', 'b', 'c'].map(branch => ({ branch, at, ng: [one] })) };
+  const history = { branch: 'x', nightly: { at, onMain: true, results: [{ command: one, status: 'TIMEOUT' }] }, recent: ['a', 'b', 'c'].map(branch => ({ branch, at, bad: [{ command: one, status: 'TIMEOUT' }] })) };
   const bad = () => [{ command: one, status: 'TIMEOUT' }];
   ck('いつも回す検査の失敗は、夜や他の PR で落ちていても数える', classify(bad(), history, now).fresh.length === 0 && classify(bad(), history, now, always).fresh.length === 1);
   const results = [...always].map(command => ({ command, status: 'OK' }));
@@ -148,7 +148,7 @@ for (const n of [1, 2, 3, 4, 5, 8]) {
   const now = Date.parse('2026-12-08T12:00:00Z');
   const ng = (command, line) => ({ command, status: 'NG', output: `NG: ${line} 3件` });
   const nightly = { at: '2026-12-08T03:00:00Z', onMain: true, results: [ng('a-check.js', '壊れた'), { command: 't-check.js', status: 'TIMEOUT' }] };
-  const recent = ['x', 'y', 'z'].map(b => ({ branch: b, at: '2026-12-08T10:00:00Z', ng: ['f-check.js', 'g-check.js'] })).concat([{ branch: 'old', at: '2026-12-06T00:00:00Z', ng: ['h-check.js'] }]);
+  const recent = ['x', 'y', 'z'].map(b => ({ branch: b, at: '2026-12-08T10:00:00Z', bad: [ng('f-check.js', 'x'), ng('g-check.js', 'x')] })).concat([{ branch: 'old', at: '2026-12-06T00:00:00Z', bad: [ng('h-check.js', 'x')] }]);
   const c1 = classify([ng('a-check.js', '壊れた'), { command: 't-check.js', status: 'TIMEOUT' }], { nightly, recent: [] }, now);
   ck('分け方: 夜の全検査と同じ落ち方・同じ時間切れ → 元から', c1.mainFail.length === 2 && c1.fresh.length === 0);
   ck('分け方: 夜の全検査と違う落ち方 → 新しく落ちた', classify([ng('a-check.js', 'ほかの所')], { nightly, recent: [] }, now).fresh.length === 1);
@@ -157,8 +157,55 @@ for (const n of [1, 2, 3, 4, 5, 8]) {
   const c2 = classify([ng('f-check.js', 'x')], { recent, branch: 'me' }, now);
   ck('分け方: ほかの PR 3 本以上で落ちた → 不安定', c2.flaky.length === 1 && c2.flaky[0].flakyBranches === 3);
   ck('分け方: 自分の枝は数えない(2 本だけ → 新しく落ちた)', classify([ng('g-check.js', 'x')], { recent, branch: 'z' }, now).fresh.length === 1);
-  ck('分け方: 24 時間より前の PR は数えない', classify([ng('h-check.js', 'x')], { recent: recent.concat([{ branch: 'old2', at: '2026-12-06T00:00:00Z', ng: ['h-check.js'] }, { branch: 'old3', at: '2026-12-06T00:00:00Z', ng: ['h-check.js'] }]) }, now).fresh.length === 1);
+  ck('分け方: 24 時間より前の PR は数えない', classify([ng('h-check.js', 'x')], { recent: recent.concat([{ branch: 'old2', at: '2026-12-06T00:00:00Z', bad: [ng('h-check.js', 'x')] }, { branch: 'old3', at: '2026-12-06T00:00:00Z', bad: [ng('h-check.js', 'x')] }]) }, now).fresh.length === 1);
   ck('分け方: 材料が無ければ今までどおり全部数える', classify([ng('a-check.js', '壊れた')], null, now).fresh.length === 1);
+}
+// ⑧ わざと落とす試し: 台もまとめも、新しい赤を通さない(2026-12-23 台も見分けて緑にするようにした)
+{
+  const { judgeShard, repeats, passedOf } = require('./wide-checks-merge');
+  const now = Date.parse('2026-12-23T00:00:00Z'), at = '2026-12-22T20:00:00Z';
+  const ng = (command, ...failLines) => ({ command, status: 'NG', failLines });
+  const others = (...bad) => ({ branch: 'me', nightly: null, recent: ['a', 'b', 'c'].map(branch => ({ branch, at, bad })) });
+  const judge = (r, h, strict) => judgeShard({ shard: { assigned: [r.command] }, results: [r] }, h, now, strict);
+  const passes = (...a) => { const j = judge(...a); return !j.fresh.length && !j.problems.length; };
+  const wrap = 'ui/x-wrap-check.js', two = 'NG: 字が崩れていない — 2件 例: 横: 「あ」 | 縦: 「い」';
+  ck('試し: ほかの PR 3本と同じ所だけなら通す', passes(ng(wrap, two), others(ng(wrap, two))));
+  ck('試し: ほかの PR が2本なら止める', !passes(ng(wrap, two), { ...others(ng(wrap, two)), branch: 'c' }));
+  ck('試し: 新しい所が1つ混ざったら止める', !passes(ng(wrap, 'NG: 字が崩れていない — 2件 例: 横: 「あ」 | 縦: 「新」'), others(ng(wrap, two))));
+  ck('試し: 例に出ない所が増えた(件数だけ増えた)ら止める', !passes(ng(wrap, two.replace('2件', '3件')), others(ng(wrap, two))));
+  ck('試し: 同じ検査の別の項目が落ちたら止める', !passes(ng(wrap, two, 'NG: 画面が開く'), others(ng(wrap, two))));
+  ck('試し: 落ちた所が分からない赤は止める', !passes(ng(wrap), others(ng(wrap))) && !passes(ng(wrap, 'NG 1件'), others(ng(wrap, 'NG 1件'))));
+  ck('試し: 時間切れは、時間切れどうしだけ同じとみなす', passes({ command: wrap, status: 'TIMEOUT' }, others({ command: wrap, status: 'TIMEOUT' })) && !passes({ command: wrap, status: 'TIMEOUT' }, others(ng(wrap, two))));
+  const night = r => ({ branch: 'me', recent: [], nightly: { at, onMain: true, results: [r] } });
+  ck('試し: main と同じ落ち方なら通し、件数が増えていたら止める', passes(ng(wrap, two), night(ng(wrap, two))) && !passes(ng(wrap, two.replace('2件', '3件')), night(ng(wrap, two))));
+  const vis = 'browser/visual-compare-check.js';
+  ck('試し: 撮り比べは、どちらに当てはまっても止める', !passes(ng(vis, two), others(ng(vis, two))) && !passes(ng(vis, two), night(ng(vis, two))));
+  const save = 'boot/save-keys-check.js';
+  ck('試し: 保存データの検査は「不安定」では通さない', !passes(ng(save, two), others(ng(save, two))));
+  ck('試し: いつも回す検査は止める', !passes(ng(wrap, two), others(ng(wrap, two)), new Set([wrap])));
+  ck('試し: ファイルが無い(MISSING)・材料が無いときは止める', !passes({ command: wrap, status: 'MISSING' }, others(ng(wrap, two))) && !passes(ng(wrap, two), null));
+  ck('試し: 回していない検査がある・形が違うときは止める', judgeShard({ shard: { assigned: [wrap, 'z'] }, results: [{ command: wrap, status: 'OK' }] }, null, now).problems.length === 1 && judgeShard({}, null, now).problems.length === 1);
+  // 本当に命令として動かし、終わりの番号を見る
+  const os = require('os'), { spawnSync } = require('child_process');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'mh-judge-'));
+  try {
+    const f = path.join(dir, 's.json');
+    const code = (results, text) => { fs.writeFileSync(f, text || JSON.stringify({ shard: { index: 1, total: 1, planned: [wrap], assigned: [wrap] }, results })); return spawnSync(process.execPath, [path.join(__dirname, 'wide-checks-merge.js'), '--judge', f], { env: { ...process.env, PATH: dir }, encoding: 'utf8' }).status; };
+    ck('試し(命令): 通った台は 0・新しい赤と、壊れた結果は 0 以外', code([{ command: wrap, status: 'OK' }]) === 0 && code([ng(wrap, two)]) === 1 && code([]) === 1 && code(null, '{') !== 0);
+    fs.rmSync(f);
+    ck('試し(命令): 結果のファイルが無ければ止める', spawnSync(process.execPath, [path.join(__dirname, 'wide-checks-merge.js'), '--judge', f]).status !== 0);
+    ck('--judge-later は、台の結果を書き出すときだけ使える', spawnSync(process.execPath, [path.join(__dirname, 'run-checks.js'), '--judge-later', '--script', 'check-syntax.js']).status === 2);
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+  const rows = passedOf([{ command: 'a', flaky: true }, { command: 'b', mainFail: true }, { command: 'c', status: 'OK', notices: ['知らせ: x'] }, { command: 'd', status: 'NG' }]);
+  ck('通した赤と知らせを記録する(止めた赤は入れない)', same(rows.map(r => r.why), ['不安定', '元から', '知らせ']));
+  const h = n => ({ recent: Array.from({ length: n }, () => ({ at, passed: [{ command: 'a', why: '不安定' }] })) });
+  ck('24時間に3回目で知らせる', repeats(rows, h(1), now).length === 0 && same(repeats(rows, h(2), now), [{ command: 'a', why: '不安定', count: 3 }]));
+  const y = fs.readFileSync(path.join(__dirname, '..', '.github/workflows/compiled-check.yml'), 'utf8');
+  const job = y.split('\n  wide-checks-shard:')[1].split('\n  site-compare:')[0];
+  const steps = job.split('\n      - ').filter(s => /--judge/.test(s));
+  ck('台は、書き出した結果を必ずその場で見分ける(失敗を無視しない・条件は回す段と同じ)', steps.length === 2 && /--judge-later/.test(steps[0]) && /wide-checks-merge\.js --judge wide-checks-shard-\$\{\{ matrix\.shard \}\}\.json/.test(steps[1])
+    && steps.every(s => /if: steps\.size\.outputs\.run == 'yes'\n/.test(s) && !/continue-on-error|\|\| true/.test(s)));
+  ck('--judge-later を使うのは PR の台だけ', y.split('--judge-later').length === 2);
 }
 // ⑦ 同じ機械で分ける always は単独実行が必要な検査と並走させない
 {

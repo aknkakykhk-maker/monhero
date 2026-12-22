@@ -13,6 +13,7 @@
 //   オプション: --limit N(選ぶ上限。既定60・2026-11-11 に40から。名指しで読む検査はこの外) --wide(当たった領域を丸ごと) --base <ref>(そのrefとの差も見る)
 //   オプション: --skip-file <ファイル>(1行1検査。# で始まる行は無視。その検査を回さない)
 //   オプション: --no-server(実ブラウザ検査用の配信を起動しない) --timeout <秒> --json <出力先> --shard <何台目/台数>(選んだ検査を台数に分けて、その1台分だけ回す。CI の広い検査が使う)
+//   オプション: --judge-later(CI の台だけ。--shard・--json と一緒に使う。落ちた検査があっても結果を書き出せたら 0 で終わり、合否は次の段の wide-checks-merge.js --judge が決める)
 //   オプション: --whole-file(変えた行ではなく、変えたファイル全体で選ぶ) --fresh(前回この中身で通った検査も回し直す) --resume(--area でも続きから)
 //   2026-12-05 r1205-033: --changed は手元で約15分の分(必須・いつも回す短い検査・直した検査・FORCE・保存/ランキング/譜面の錠・変えた所に近い検査)だけ回し、
 //     残りは PR の CI「広い検査」(compiled-check.yml の wide-checks)が --changed --full で全部回す。
@@ -588,9 +589,7 @@ const LOCAL_LIMIT = 40;        // 手元に足す「近い検査」の本数の�
 const SLOW_TOKEN_SEC = 120;   // ファイル名の語だけで選ばれたとき、これより長い検査は CI へ(ブラウザの検査は長さによらず CI へ)
 const BROAD_READERS = 30;      // これより多くの検査に名指しで読まれるファイルは「広く読まれる」(更新履歴・ヘルプ・譜面のデータなど)
 // 保存データ・ランキング・譜面を守る検査。選ばれたら必ず手元で回す(⑦・錠)。「unlock(解放)」と、画面の収まりだけを見る物(landscape・fit など)は錠ではない
-const PROTECT_NAME_RE = /(save|storage|ranking|(?<!un)lock|backup|migrat|restore|mhsave|released|supabase|pending-resend|first-timer)/i;
-const PROTECT_LOOK_RE = /(landscape|-fit|layout|shot|wrap|scroll|-ui-)/i;
-const PROTECT_RE = { test: c => PROTECT_NAME_RE.test(c) && !PROTECT_LOOK_RE.test(c) };
+const { PROTECT_RE } = require('./run-checks-protect');
 function opensBrowser(c) { const meta = scriptMeta(c); return !!(meta.needsPlaywright || meta.needsServer || meta.ownServer); }
 // 全曲の音量検査はそれ自体が複数の音源を同時に処理する。ほかの検査で測定を圧迫しない。
 function needsSolo(c, browser) {
@@ -702,6 +701,7 @@ function parseArgs(argv) {
     else if (a === '--measure-always') opts.measureAlways = true;
     else if (a === '--wide') opts.wide = true;
     else if (a === '--full') opts.full = true;
+    else if (a === '--judge-later') opts.judgeLater = true;
     else if (a === '--with-heavy') opts.withHeavy = true;
     else if (a === '--shard') { const m = /^(\d+)\/(\d+)$/.exec(String(argv[++i] || '')); if (!m || +m[1] < 1 || +m[1] > +m[2]) { console.error('NG: --shard は「何台目/台数」(例 --shard 2/4)'); process.exit(2); } opts.shard = { index: +m[1], total: +m[2] }; }
     else if (a === '--local-min') opts.localMin = Number(argv[++i]);
@@ -914,6 +914,8 @@ function knownFailOf(r, known) {
 }
 const KNOWN_MARK = '【元から: main でも落ちる】';
 // 失敗を名指しする行(控え用。色を外し、同じ行は1つに)。結果の json に入れておくと、出力の末尾で切れた行も控えにできる
+// 検査が「知らせ: 」で始めて出す行。合否には数えず、結果に残して CI のまとめで出す(2026-12-23)
+const noticesOf = out => { const l = String(out || '').split('\n').filter(x => x.startsWith('知らせ: ')).map(x => x.slice(0, 300)).slice(0, 5); return l.length ? { notices: l } : {}; };
 const failLinesOf = out => [...new Set(String(out || '').split('\n').filter(l => FAIL_LINE_RE.test(l)).map(l => l.replace(/\x1b\[[0-9;]*m/g, '').trim()).filter(Boolean))].slice(0, 80);
 
 // 並列実行の output は末尾6000文字だけ。切り詰める前に拾った失敗行を先に見る。
@@ -1186,7 +1188,7 @@ async function runParallel(commands, opts, wanted) {
     }
     const kf = knownFailOf({ command, ...res }, known);
     console.log(`[${label}] ${res.status.padEnd(4)} ${res.sec.toFixed(1).padStart(6)}s  ${command}${kf ? '  ' + KNOWN_MARK : ''}`);
-    return { command, status: res.status, sec: Math.round(res.sec * 10) / 10, ...(['OK', 'SKIP'].includes(res.status) ? {} : { output: String(res.output || '').slice(-6000), failLines: failLinesOf(res.output) }) };
+    return { command, status: res.status, sec: Math.round(res.sec * 10) / 10, ...noticesOf(res.output), ...(['OK', 'SKIP'].includes(res.status) ? {} : { output: String(res.output || '').slice(-6000), failLines: failLinesOf(res.output) }) };
   };
   const retried = [];
   const longNotRetried = [];
@@ -1236,7 +1238,7 @@ async function runParallel(commands, opts, wanted) {
   }
   try { fs.rmSync(tmp, { recursive: true, force: true }); } catch {}
   if (opts.changed && !opts.shard) { printGate(opts); printWhere(opts); } // CI の台では要否を見ないので出さない(1台20秒かかっていた)
-  process.exit(bad.length ? 1 : 0);
+  process.exit(bad.length && !opts.judgeLater ? 1 : 0);
 }
 
 // 元から落ちる検査のまとめ(今までの「合計 …」の行はそのまま。この行は足すだけ)
@@ -1268,6 +1270,7 @@ function ensureGeneratedFiles() {
 async function main() {
   const opts = parseArgs(process.argv.slice(2));
   if (!opts.plan || opts.changed) ensureGeneratedFiles();
+  if (opts.judgeLater && !(opts.shard && opts.json)) { console.error('NG: --judge-later は --shard と --json と一緒にだけ使える(合否を見る人がいなくなるため)'); process.exit(2); }
   const areas = discoverAreas();
 
   if (opts.measureAlways) { measureAlways(areas); return; }
@@ -1430,13 +1433,13 @@ async function main() {
   }
   if (bad.length > 5) console.log(`\n… ほか ${bad.length - 5} 本が失敗しています（1本ずつ見るなら  node tools/run-checks.js --script <名前>）`);
   if (opts.json) {
-    fs.writeFileSync(opts.json, JSON.stringify({ at: new Date().toISOString(), areas: wanted, totalSec, ...(opts.lane ? {} : { onMain: opts.onMain }), ...(opts.shardInfo ? { shard: opts.shardInfo } : {}), results: results.map(r => ({ command: r.command, status: r.status, sec: Math.round(r.sec * 10) / 10, ...(r.knownFail ? { knownFail: true } : {}), ...(r.reused ? { reused: true } : {}), ...(['OK', 'SKIP'].includes(r.status) ? {} : { output: String(r.output || '').slice(-6000), failLines: failLinesOf(r.output) }), needsServer: r.needsServer, needsPlaywright: r.needsPlaywright, tail: r.status === 'OK' ? undefined : r.output.trim().split('\n').slice(-8) })) }, null, 2));
+    fs.writeFileSync(opts.json, JSON.stringify({ at: new Date().toISOString(), areas: wanted, totalSec, ...(opts.lane ? {} : { onMain: opts.onMain }), ...(opts.shardInfo ? { shard: opts.shardInfo } : {}), results: results.map(r => ({ command: r.command, status: r.status, sec: Math.round(r.sec * 10) / 10, ...(r.knownFail ? { knownFail: true } : {}), ...(r.reused ? { reused: true } : {}), ...noticesOf(r.output), ...(['OK', 'SKIP'].includes(r.status) ? {} : { output: String(r.output || '').slice(-6000), failLines: failLinesOf(r.output) }), needsServer: r.needsServer, needsPlaywright: r.needsPlaywright, tail: r.status === 'OK' ? undefined : r.output.trim().split('\n').slice(-8) })) }, null, 2));
     console.log(`\n結果を書き出した: ${opts.json}`);
   }
   // 確認の段数(2026-11-11): ミハリ(検査部)の確認が要る変更かを、変えたファイルと差分から出す。
   // 出すだけで、検査の結果・終了コードは変えない(tools/team/review-gate.js)
   if (opts.changed && !opts.shard) { printGate(opts); printWhere(opts); } // CI の台では要否を見ないので出さない(1台20秒かかっていた)
-  process.exit(bad.length ? 1 : 0);
+  process.exit(bad.length && !opts.judgeLater ? 1 : 0);
 }
 
 function printGate(opts) {

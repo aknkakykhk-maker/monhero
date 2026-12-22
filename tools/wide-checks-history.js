@@ -50,8 +50,8 @@ async function recentResults(list, read) {
       const i = next++, a = list[i];
       try {
         const j = await read(a.id);
-        const ng = (j.results || []).filter(r => ['NG', 'TIMEOUT'].includes(r.status) && !r.knownFail && !r.mainFail).map(r => r.command);
-        results[i] = { branch: a.workflow_run.head_branch, at: a.created_at, ng };
+        const bad = (j.results || []).filter(r => ['NG', 'TIMEOUT'].includes(r.status) && !r.knownFail && !r.mainFail).map(r => ({ command: r.command, status: r.status, failLines: r.failLines }));
+        results[i] = { branch: a.workflow_run.head_branch, at: a.created_at, bad, passed: j.passed || [] };
       } catch (e) { results[i] = { error: `(${a.workflow_run.head_branch} の結果を取れなかった: ${e.message})` }; }
     }
   }
