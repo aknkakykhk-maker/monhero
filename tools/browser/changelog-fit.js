@@ -5,7 +5,8 @@
 const vm = require('vm');
 
 const FILE = 'monster-hero/data/changelog.js';
-const MAX_ENTRIES = 12;
+// 測り残しは出さない(超えたら NG)。まとめた直しで多いときは PR を分ける
+const MAX_ENTRIES = 150;
 // 細い端末の幅も測る(撮り比べの大きさに足す)
 const NARROW = { tag: 'semai', w: 320, h: 640, name: '細い縦', sa: { top: 0, bottom: 0, left: 0, right: 0 } };
 
@@ -20,6 +21,13 @@ const changedEntries = (baseText, headText) => {
   const before = new Set(entriesOf(baseText).map((e) => JSON.stringify(e)));
   return entriesOf(headText).filter((e) => !before.has(JSON.stringify(e)));
 };
+// 枝で消した項目(題が無くなった物)。そろえて配ると見た目には出ないので、件数を結果に出す
+const removedEntries = (baseText, headText) => {
+  const now = new Set(entriesOf(headText).map((e) => e.title));
+  return entriesOf(baseText).filter((e) => !now.has(e.title));
+};
+// 出す時を決めた項目(visibleFrom)を測るときの時計。いちばん遅い時刻の1時間後まで進める
+const clockFor = (entries, now) => entries.reduce((at, e) => { const from = Date.parse(e.visibleFrom); return Number.isFinite(from) ? Math.max(at, from + 3600e3) : at; }, now);
 // 項目が指す絵の道(monster-hero/ から)。版の印(?v=)は外す
 const imagesOf = (entries) => [...new Set((JSON.stringify(entries).match(/images\/[\w./-]+\.(?:png|jpe?g|webp|gif|svg)/gi) || []).map((p) => `monster-hero/${p}`))];
 
@@ -98,6 +106,8 @@ const measure = async ({ entries, sizes, session, open }) => {
   const targets = entries.filter((e) => e.dev !== true).slice(0, MAX_ENTRIES);
   const gated = (e) => !!(e.releaseFlag || e.unreleasedFlag || e.visibleFrom);
   const issues = [];
+  const total = entries.filter((e) => e.dev !== true).length;
+  if (total > MAX_ENTRIES) issues.push({ size: '全部', title: '(測り残し)', what: `足した・直した項目が ${total} 件あり、${MAX_ENTRIES} 件を超える分を測れない。PR を分ける` });
   if (!targets.length) return { measured: 0, skipped, issues };
   for (const size of sizes) {
     const s = await session(size);
@@ -116,4 +126,4 @@ const measure = async ({ entries, sizes, session, open }) => {
   return { measured: targets.length, skipped, issues };
 };
 
-module.exports = { FILE, NARROW, MAX_ENTRIES, changedEntries, imagesOf, measure };
+module.exports = { FILE, NARROW, MAX_ENTRIES, changedEntries, removedEntries, clockFor, imagesOf, measure };

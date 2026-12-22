@@ -216,14 +216,14 @@ const measureSafe = async (page, side, sc, tag) => {
 const missed = [];
 const miss = (side, sc, tag, why) => missed.push({ side, id: sc.id, name: sc.name, size: tag, why: String(why).split('\n')[0].slice(0, 140) });
 
-const newSession = async (side, port, size, persona) => {
+const newSession = async (side, port, size, persona, now = FIXED_NOW) => {
   const report = { headed: false, shotNo: 0, issues: [], issueKeys: new Set(), steps: [], screens: new Map() };
   let seed = 12345;
   const rand = () => { seed = (seed * 1103515245 + 12345) >>> 0; return seed / 2 ** 32; };
   const botOut = path.join(OUT, '_bot', `${side}-${persona}`);
   fs.mkdirSync(botOut, { recursive: true });
   const s = await openSession({ playwright, pageUrl: `http://localhost:${port}/monster-hero/index.html`, port, out: botOut, rand, persona, report, viewport: { width: size.w, height: size.h } });
-  await s.context.addInitScript(stableInit, FIXED_NOW);
+  await s.context.addInitScript(stableInit, now);
   await setSafeArea(s.context, s.page, size.sa); // iPhone の切り欠きあり
   return s;
 };
@@ -443,6 +443,7 @@ const pool = async (jobs, n) => { let i = 0; await Promise.all(Array.from({ leng
   // 窓の部品や CSS の変更は今までどおり差になる。足した項目の崩れは比べても出ないので、changelog-fit.js が直に測る
   const logChanged = !self && !headOnly && files.includes(FIT.FILE);
   const logEntries = logChanged ? FIT.changedEntries(String(site.revision(base).get(FIT.FILE) || 'const CHANGELOG=[];'), fs.readFileSync(path.join(ROOT, FIT.FILE), 'utf8')) : [];
+  const logRemoved = logChanged ? FIT.removedEntries(String(site.revision(base).get(FIT.FILE) || 'const CHANGELOG=[];'), fs.readFileSync(path.join(ROOT, FIT.FILE), 'utf8')) : [];
   const newArt = FIT.imagesOf(logEntries).filter((f) => !site.revision(base).has(f) && fs.existsSync(path.join(ROOT, f)));
   process.env.SHOT_SAME_FILES = logChanged ? [FIT.FILE, ...newArt].join(',') : '';
 
@@ -505,7 +506,7 @@ const pool = async (jobs, n) => { let i = 0; await Promise.all(Array.from({ leng
       fit = await FIT.measure({
         entries: logEntries,
         sizes: [...SIZES.filter((z) => !z.rot && (!sizeTags.length || sizeTags.includes(z.tag))), FIT.NARROW],
-        session: (size) => newSession('head', PORT_BASE + 1, size, `fit-${size.tag}`),
+        session: (size) => newSession('head', PORT_BASE + 1, size, `fit-${size.tag}`, FIT.clockFor(logEntries, FIXED_NOW)),
         open: async (s) => { await prepareVeteran(s); await s.boot(); await s.backHome(); await s.dismissOverlays(10); return go(s); },
       });
     } finally { server.close(); }
@@ -513,22 +514,26 @@ const pool = async (jobs, n) => { let i = 0; await Promise.all(Array.from({ leng
   }
   // 前に「意図した違い」と控えた画面は、枝の止め絵が控えたときと同じなら引き継ぐ(絵がまた変わっていたら止める)
   for (const d of diffs) {
-    const p = prev && (prev.diffs || []).find((x) => x.id === d.id && x.size === d.size && x.intended);
+    // 控えのファイルで通った分は引き継がない(控えを消した・下げたのに手元だけ通り続けないように)
+    const p = prev && (prev.diffs || []).find((x) => x.id === d.id && x.size === d.size && x.intended && !x.byFile);
     const kept = path.join(OUT, 'intended', `${d.size}-${d.id}.png`);
     if (!p || !fs.existsSync(kept)) continue;
     const c = await countDiff(kept, shotFile('head', d.size, d.id)).catch(() => null);
     if (c && c.same) d.intended = p.intended;
   }
   // 枝の中の控え(visual-intended.json)。この PR で足した分だけが効く。書き方に誤りがあれば1件も使わずに落とす
-  let recordBad = [], records = [], left = [];
+  let recordBad = [], records = [], left = [], rows = new Map();
   try {
     const head = INTENDED.parse(fs.existsSync(path.join(ROOT, INTENDED.FILE)) ? fs.readFileSync(path.join(ROOT, INTENDED.FILE), 'utf8') : '');
-    let before = [];
-    try { before = INTENDED.parse(execFileSync('git', ['show', `${base}:${INTENDED.FILE}`], { cwd: ROOT, stdio: ['ignore', 'pipe', 'ignore'] }).toString()); } catch (e) { before = []; }
-    recordBad = INTENDED.problems(head, SCENES.map((sc) => sc.id), SIZES.map((z) => z.tag));
-    records = recordBad.length ? [] : INTENDED.effective(head, before);
-    left = INTENDED.leftovers(head, before);
-  } catch (e) { recordBad = [`読めない: ${e.message}`]; }
+    if (head.length) {
+      const run = (args) => execFileSync('git', args, { cwd: ROOT, stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 64 << 20 });
+      const before = INTENDED.parse(INTENDED.readAt(run, base, INTENDED.FILE)); // まだ無いときだけ空。読めなければ落とす
+      rows = INTENDED.ledgerRows(INTENDED.readAt(run, base, INTENDED.LEDGER) || '');
+      recordBad = INTENDED.problems(head, SCENES.map((sc) => sc.id), SIZES.map((z) => z.tag), (id) => rows.has(id));
+      records = recordBad.length ? [] : INTENDED.effective(head, before);
+      left = INTENDED.leftovers(head, before);
+    }
+  } catch (e) { recordBad = [`読めない: ${String(e.message).split('\n')[0]}`]; }
   INTENDED.apply(diffs, records);
   const shots = pairs.filter(([sc, tag]) => fs.existsSync(shotFile('head', tag, sc.id))).length;
   const seconds = Math.round((Date.now() - t0) / 1000);
@@ -543,7 +548,7 @@ const pool = async (jobs, n) => { let i = 0; await Promise.all(Array.from({ leng
   const safeOld = headOnly ? safeAll : safeAll.filter((h) => baseKeys.has(keyOf(h)));
   const headKeys = new Set(safeHits.head.map(keyOf));
   const safeFixed = headOnly ? [] : uniq(safeHits.base).filter((h) => !headKeys.has(keyOf(h))); // main にあって枝で消えた(直った)物
-  const result = { at: new Date().toISOString(), base: gitText(['rev-parse', '--short', base]), fingerprint: fp, partial, self, seconds, shots, recheck, diffs, missed: missedUniq, safeNew, safeOld, safeFixed, changelog: { same: logChanged, entries: logEntries.length, ...fit } };
+  const result = { at: new Date().toISOString(), base: gitText(['rev-parse', '--short', base]), fingerprint: fp, partial, self, seconds, shots, recheck, diffs, missed: missedUniq, safeNew, safeOld, safeFixed, changelog: { same: logChanged, entries: logEntries.length, removed: logRemoved.length, ...fit } };
   if (!partial) fs.writeFileSync(RESULT, JSON.stringify(result, null, 1));
   else fs.writeFileSync(path.join(OUT, 'result-partial.json'), JSON.stringify(result, null, 1));
 
@@ -553,6 +558,7 @@ const pool = async (jobs, n) => { let i = 0; await Promise.all(Array.from({ leng
   if (missedUniq.length > 6) console.log(`  …ほか ${missedUniq.length - 6} 件(${rel(partial ? path.join(OUT, 'result-partial.json') : RESULT)})`);
   open.slice(0, 8).forEach((d) => console.log(`  違い: ${d.name}(${d.sizeName}) ${d.sizeChanged ? '絵の大きさが違う' : `${d.rate}%`}${d.overLimit ? ` — ${d.overLimit}` : ''} → ${d.shot}`));
   diffs.filter((d) => d.byFile).forEach((d) => console.log(`  意図した違い(控え): ${d.name}(${d.sizeName}) ${d.rate}% ${d.intended}`));
+  [...new Set(diffs.filter((d) => d.byFile).map((d) => d.ok))].forEach((id) => console.log(`  台帳の行: ${rows.get(id)}…`));
   recordBad.forEach((x) => console.log(`  控えの書き方: ${x}`));
   if (left.length) console.log(`  注意: main に残った控え ${left.length} 件は効かない(消してよい)`);
   const unused = partial ? [] : records.filter((e) => !diffs.some((d) => d.id === e.scene && d.size === e.size));
@@ -565,13 +571,13 @@ const pool = async (jobs, n) => { let i = 0; await Promise.all(Array.from({ leng
   if (headOnly) { console.log(`${missedUniq.length ? 'NG' : 'OK'}: 枝だけ撮った(比べていない) → ${rel(path.join(OUT, 'head'))}/`); process.exit(missedUniq.length ? 1 : 0); }
   if (logChanged) {
     console.log(`撮り比べ: 更新履歴の中身はそろえて比べた(両方の版に枝の data/changelog.js${newArt.length ? `と新しい絵 ${newArt.length} 枚` : ''})。足した・直した ${logEntries.length} 件のうち ${fit.measured} 件を窓で開いて測った: 崩れ ${fit.issues.length} 件`);
-    if (logEntries.length > FIT.MAX_ENTRIES) console.log(`  (一度に測るのは ${FIT.MAX_ENTRIES} 件まで。残りは測っていない)`);
+    if (logRemoved.length) console.log(`  消した項目 ${logRemoved.length} 件(見た目には出ない): ${logRemoved.slice(0, 4).map((e) => e.title).join(' / ')}`);
     if (fit.skipped.length) console.log(`  まだ窓に出ない項目(測っていない): ${fit.skipped.slice(0, 4).join(' / ')}`);
     fit.issues.slice(0, 8).forEach((x) => console.log(`  更新履歴の崩れ: 「${x.title}」(${x.size}) ${x.what}`));
   }
   const ok = !open.length && !missedUniq.length && !safeNew.length && !fit.issues.length && !recordBad.length;
   console.log(`${ok ? 'OK' : 'NG'}: 撮り比べ: 違い ${diffs.length} 画面${diffs.length ? `(うち意図した違い ${diffs.length - open.length})` : ''}${missedUniq.length ? `・撮れなかった ${missedUniq.length}` : ''}${fit.issues.length ? `・更新履歴の崩れ ${fit.issues.length}` : ''}${safeNew.length ? `・切り欠きに新しく入った押す物 ${safeNew.length}(直す)` : ''}`);
   if (open.length) console.log('  → 止め絵(左 main・右 枝・赤い枠が違う所)を見る。直した所のつもりの違いなら node tools/browser/visual-compare-check.js --intended "<理由>" で控え、出た1行を PR の本文に書く。つもりの無い違いは直す');
-  if (open.length) console.log(`  → 社長が写真で OK した変更なら ${INTENDED.FILE} の entries へ1件ずつ書く(CI でも効く): ${open.filter((d) => !d.sizeChanged).slice(0, 4).map((d) => JSON.stringify({ scene: d.id, size: d.size, maxRate: Math.min(99, Math.ceil(d.rate * 12) / 10), reason: '何を変えたか', ok: '#PR番号か台帳の番号' })).join(' ')}`);
+  if (open.length) console.log(`  → 社長が写真で OK した変更なら ${INTENDED.FILE} の entries へ1件ずつ書く(CI でも効く): ${open.filter((d) => !d.sizeChanged).slice(0, 4).map((d) => JSON.stringify({ scene: d.id, size: d.size, maxRate: Math.min(99, Math.ceil(d.rate * 12) / 10), reason: '何を変えたか', ok: '社長の OK の台帳の番号 r1234-567' })).join(' ')}`);
   process.exit(ok ? 0 : 1);
 })();

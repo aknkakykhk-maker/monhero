@@ -17,7 +17,7 @@ const check = (name, ok, detail = '') => { console.log(`${ok ? 'OK' : 'NG'}: ${n
 const git = (args) => { try { return execFileSync('git', args, { cwd: ROOT, stdio: ['ignore', 'pipe', 'ignore'] }).toString(); } catch (e) { return null; } };
 
 // ① わざと壊した入力
-const good = { scene: sceneIds[0], size: sizeTags[0], maxRate: 5, reason: '見出しの色を変えた', ok: '#10513' };
+const good = { scene: sceneIds[0], size: sizeTags[0], maxRate: 5, reason: '見出しの色を変えた', ok: 'r1222-001' };
 check('正しい書き方は誤り0', V.problems([good], sceneIds, sizeTags).length === 0);
 for (const [name, bad] of [
   ['全部を許す書き方', { ...good, scene: '*' }],
@@ -27,11 +27,20 @@ for (const [name, bad] of [
   ['上限が無い', { ...good, maxRate: undefined }],
   ['上限が100%', { ...good, maxRate: 100 }],
   ['社長の OK の記録が無い', { ...good, ok: '' }],
+  ['PR の番号だけの OK', { ...good, ok: '#10513' }],
   ['理由が無い', { ...good, reason: '' }],
 ]) check(`${name}は通らない`, V.problems([bad], sceneIds, sizeTags).length > 0);
 check('同じ画面・大きさを2回は通らない', V.problems([good, { ...good, maxRate: 9 }], sceneIds, sizeTags).length > 0);
 const diff = (extra = {}) => ({ id: good.scene, size: good.size, rate: 3, ...extra });
+const rows = V.ledgerRows('- 2026-12-22 r1222-001 社長「OK」\n- 2026-12-22 進め方 r1222-002 …\n  本文で r9999-999 に触れただけ\n');
+check('台帳の行の番号を拾う(見出しの後ろの番号も)', rows.has('r1222-001') && rows.has('r1222-002') && !rows.has('r9999-999'));
+check('台帳に無い番号は通らない', V.problems([{ ...good, ok: 'r9999-999' }], sceneIds, sizeTags, (id) => rows.has(id)).length > 0);
+const gitStub = (tree, body) => (args) => { if (args[0] === 'rev-parse') return 'x'; if (args[0] === 'ls-tree') return tree; if (body === null) throw Error('読めない'); return body; };
+const throws = (fn) => { try { fn(); return false; } catch (e) { return true; } };
+check('main に控えがまだ無いときは空', V.readAt(gitStub('', null), 'b', V.FILE) === null);
+check('main の控えが読めない・壊れているときは落とす', throws(() => V.readAt(gitStub('f\n', null), 'b', V.FILE)) && throws(() => V.parse(V.readAt(gitStub('f\n', '{'), 'b', V.FILE))));
 check('上限の内の違いは意図した違いになる', !!V.apply([diff()], [good])[0].intended);
+check('実際の違いに対して緩すぎる上限は落ちる', !V.apply([diff()], [{ ...good, maxRate: 99 }])[0].intended && !V.apply([diff({ rate: 40 })], [{ ...good, maxRate: 55 }])[0].intended);
 check('上限を超えた違いは落ちる', !V.apply([diff({ rate: 5.1 })], [good])[0].intended);
 check('絵の大きさが変わった違いは控えられない', !V.apply([diff({ sizeChanged: true })], [good])[0].intended);
 check('控えていない画面の違いは落ちる', !V.apply([diff({ id: sceneIds[1] })], [good])[0].intended);
@@ -42,7 +51,10 @@ check('この PR で足した控えは効く', V.effective([good], []).length ==
 // ② 今のファイル
 let entries = [];
 try { entries = V.parse(fs.readFileSync(path.join(ROOT, V.FILE), 'utf8')); } catch (e) { check('控えのファイルが読める', false, e.message); }
-const bad = V.problems(entries, sceneIds, sizeTags);
+const run = (args) => execFileSync('git', args, { cwd: ROOT, stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 64 << 20 });
+let rows0 = null;
+if (entries.length) { try { rows0 = V.ledgerRows(V.readAt(run, (git(['merge-base', 'origin/main', 'HEAD']) || 'HEAD').trim(), V.LEDGER) || ''); } catch (e) { check('main の台帳が読める', false, String(e.message).split('\n')[0]); rows0 = new Map(); } }
+const bad = V.problems(entries, sceneIds, sizeTags, rows0 ? (id) => rows0.has(id) : undefined);
 check('控えのファイルの書き方に誤りが無い', bad.length === 0, bad.slice(0, 4).join(' / '));
 
 // ③ 残った控え
@@ -51,7 +63,7 @@ if (onMain) check('main に控えが残っていない(前の PR の分は消す
 else {
   const base = (git(['merge-base', 'origin/main', 'HEAD']) || '').trim();
   let before = [];
-  try { before = base ? V.parse(git(['show', `${base}:${V.FILE}`]) || '') : []; } catch (e) { before = []; }
+  try { before = base ? V.parse(V.readAt(run, base, V.FILE)) : []; } catch (e) { check('main の控えが読める', false, String(e.message).split('\n')[0]); }
   const left = V.leftovers(entries, before);
   const now = fs.existsSync(path.join(ROOT, V.FILE)) ? fs.readFileSync(path.join(ROOT, V.FILE), 'utf8') : '';
   const edited = base ? (git(['show', `${base}:${V.FILE}`]) || '') !== now : false;
