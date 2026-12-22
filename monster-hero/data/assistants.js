@@ -16838,7 +16838,7 @@ const BEAT_QUEST_STORY_CH7 = Object.freeze({
         { who:"dra", e:"happy", t:"うん……行けるぞ！ って、こっち見なくていいぞ。" },
       ],
       end: [
-        { band:true, bg:"<thunder_tea・仮>", frame:"game", frameLabel:"ビートクエスト", fxText:"宿に空の荷綱を返した。茶屋はもう一度、見える扉に「休み」を向けている。", holdMs:2500 },
+        { band:true, bg:"<thunder_teaclear・仮>", frame:"game", frameLabel:"ビートクエスト", fxText:"宿に空の荷綱を返した。茶屋はもう一度、見える扉に「休み」を向けている。", holdMs:2500 },
         { who:"dra", e:"normal", t:"……おで、また下りてから寄るからな。" },
         { who:"mua", e:"normal", t:"帰りに座れる所があるってだけで、上まで行ける気するね。" },
         { band:true, fxText:"最後の雷が綱を鳴らす。峠の上に出る時がきた。", holdMs:2500 },
@@ -18880,6 +18880,7 @@ const BEAT_QUEST_STORY_BG_CH5 = Object.freeze({
 const BEAT_QUEST_STORY_BG_CH7 = Object.freeze({
   '<thunder_slope・仮>': 'bq7_slope',
   '<thunder_tea・仮>': 'bq7_tea',
+  '<thunder_teaclear・仮>': 'bq7_teaclear',
   '<thunder_shelter・仮>': 'bq7_shelter',
   '<thunder_inn・仮>': 'bq7_inn',
   '<thunder_path・仮>': 'bq7_path',

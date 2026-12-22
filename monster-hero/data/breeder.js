@@ -140,6 +140,7 @@ const STORY_BG_BQ6_GATE = "images/story-bg/bq6_bg_gate.webp?v=3b66e5f101b7";
 const STORY_BG_BQ6_SLOPE = "images/story-bg/bq6_bg_slope.webp?v=6c291bf7216b";
 const STORY_BG_BQ7_SLOPE = "images/story-bg/bq7_bg_slope.webp?v=7d586371625a";
 const STORY_BG_BQ7_TEA = "images/story-bg/bq7_bg_tea.webp?v=a7b6bd4c5191";
+const STORY_BG_BQ7_TEACLEAR = "images/story-bg/bq7_bg_teaclear.webp?v=8a5b589fe6fa";
 const STORY_BG_BQ7_SHELTER = "images/story-bg/bq7_bg_shelter.webp?v=1e087503c267";
 const STORY_BG_BQ7_INN = "images/story-bg/bq7_bg_inn.webp?v=1de5faceafa0";
 const STORY_BG_BQ7_PATH = "images/story-bg/bq7_bg_path.webp?v=220c5cb3337c";
@@ -265,6 +266,7 @@ const STORY_SCENE_IMAGES = Object.freeze({
   bq6_slope: STORY_BG_BQ6_SLOPE,
   bq7_slope: STORY_BG_BQ7_SLOPE,
   bq7_tea: STORY_BG_BQ7_TEA,
+  bq7_teaclear: STORY_BG_BQ7_TEACLEAR,
   bq7_shelter: STORY_BG_BQ7_SHELTER,
   bq7_inn: STORY_BG_BQ7_INN,
   bq7_path: STORY_BG_BQ7_PATH,
