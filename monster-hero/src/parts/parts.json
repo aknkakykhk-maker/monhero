@@ -348,6 +348,14 @@
       "role": "全画面の一新の共通の見た目(印 homeRefreshOn が入の端末だけ head へ1枚入れる)。共通部品の名前と渡し方は変えず、色・板・札・窓・難易度の看板を替える"
     },
     {
+      "file": "42-refresh-f.jsx",
+      "role": "全画面の一新 F組の見た目(モンヒロビートの演奏のほか: 曲えらび・結果)。円盤石の部品 RefreshBeatDisc。ビートの画面を開いた時に ensureRefreshBeatCss が head へ1回だけ入れる"
+    },
+    {
+      "file": "42-refresh-f-options.jsx",
+      "role": "全画面の一新 F組: モンヒロビートのオプション(真ん中に動く見本・よく使う8つ・8つの棚)。行の中身は 29-rhythm-screens の RhythmOptions の物を使う"
+    },
+    {
       "file": "42-refresh-a.jsx",
       "role": "全画面の一新 A組の見た目(窓・設定・ヘルプ・お知らせ・マーケットの残り)。42-refresh-stone の終わりで、ほかの決まりとまとめて head へ入れる"
     },
@@ -693,6 +701,10 @@
     {
       "file": "56-assistant-life-success.jsx",
       "role": "助手ライフからモンヒロサクセスへの入口(2026-11-14 社長): 部屋の「できること」と地図のモンヒロバトルにいる助手の札に「🌱 モンヒロサクセス(β)」。押すと MonheroSuccessScreen を開く(HOME の札と同じ渡し方・入れ物 AssistantLifeSuccessHost は 60-app に1つ)。公開の印 monheroSuccess が偽のあいだは何も出さない。何も保存しない"
+    },
+    {
+      "file": "56-assistant-life-poke.jsx",
+      "role": "助手の部屋で助手を押した時の反応(2026-12-22 社長「表情とひとこと」)。8人分の台詞(昼・夜・寝言・続けて押した時)、同じ文を続けない選び方、吹き出し。通信も保存もしない"
     },
     {
       "file": "56-assistant-life-roomview.jsx",
