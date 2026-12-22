@@ -3560,6 +3560,10 @@ const BEAT_QUEST_RESULT_CSS = `
 .mhbq-result .exp .up.on{opacity:1;transform:scale(1)}
 .mhbq-result .exp .up.none{visibility:hidden}
 .mhbq-result .drops{order:5;min-width:0;color:#fff2d3;--bqr-drop-art:84px}
+/* 戦利品は、空の木枠を並べず、選ぶ札が1枚ずつ飛び出す(札の時刻は前と同じ --d) */
+.mhbq-result.win .drops .flip:not(.shown){animation:mhbqrLoot .42s cubic-bezier(.2,1.3,.4,1) var(--d) both}
+@keyframes mhbqrLoot{0%{opacity:0;transform:translateY(-90px) scale(.3)}30%{opacity:1}100%{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.mhbq-result.win .drops .flip{animation:none!important}}
 .mhbq-result .drops .h{margin:0 0 4px;padding:2px 1px 3px;border-bottom:1px solid #9e825d;font:900 15px/1.2 var(--bqr-serif)}
 .mhbq-result .drops .h[data-beat-quest-armor-broken]{font:700 11px/1.35 sans-serif}
 .mhbq-result .drops .cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch;gap:4px}

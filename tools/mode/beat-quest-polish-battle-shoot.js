@@ -7,9 +7,12 @@ const http = require('http'), path = require('path'), fs = require('fs'), { exec
 const ROOT = process.env.BQ_ROOT || path.resolve(__dirname, '..', '..');
 const A = process.argv.slice(2), opt = (k, d) => { const i = A.indexOf(k); return i >= 0 ? A[i + 1] : d; };
 const OUT = path.resolve(opt('--out', '.')), SIZES = opt('--sizes', '390x844').split(',').map((s) => s.split('x').map(Number));
-const OLD = A.includes('--old'), EP = Number(opt('--ep', 12)), VIDEO = A.includes('--video'), SOLO = A.includes('--solo'), SCALE = Number(opt('--scale', 1)), STEP = Number(opt('--step', 0)), RATE = Number(opt('--rate', 0.9));
+const OLD = A.includes('--old'), EP = Number(opt('--ep', 12)), VIDEO = A.includes('--video'), SOLO = A.includes('--solo'), SHOW = A.includes('--show'), SCALE = Number(opt('--scale', 1)), STEP = Number(opt('--step', 0)), PARTY = opt('--party', 'Pixie,Tiger,Suezo').split(','), RATE = Number(opt('--rate', 0.9));
 const MODE = opt('--mode', 'keep'), TAG = OLD ? 'before' : MODE, PORT = 9500 + Math.floor(Math.random() * 400);
 fs.mkdirSync(OUT, { recursive: true });
+// --fx … バトル部の技の演出(枝 claude/battle-fx-boost-proto)で撮る。部品は git から作業用の場所へ取り出すだけで、この枝には入れない
+const FX = A.includes('--fx'), FXREF = opt('--fx-ref', 'origin/claude/battle-fx-boost-proto'), FXDIR = FX ? fs.mkdtempSync(path.join(require('os').tmpdir(), 'bqfx-')) : '';
+if (FX) execFileSync('sh', ['-c', `git -C "${ROOT}" archive ${FXREF} tools/battle/fx-boost | tar -x -C "${FXDIR}"`]);
 const { chromium } = require('playwright');
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.mp3': 'audio/mpeg', '.svg': 'image/svg+xml' };
 const INIT = (o) => {
@@ -25,7 +28,7 @@ const INIT = (o) => {
   window.__mhBeatQuestAllChapters = true; window.__mhBeatQuestPolish = o.mode;
 };
 (async () => {
-  const srv = http.createServer((q, r) => { const f = path.join(ROOT, decodeURIComponent(q.url.split('?')[0])); if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'Content-Type': MIME[path.extname(f).toLowerCase()] || 'application/octet-stream' }); fs.createReadStream(f).pipe(r); }).listen(PORT);
+  const srv = http.createServer((q, r) => { const u0 = decodeURIComponent(q.url.split('?')[0]), f = path.join(FX && u0.startsWith('/tools/battle/fx-boost/') ? FXDIR : ROOT, u0); if (!(f.startsWith(ROOT) || (FXDIR && f.startsWith(FXDIR))) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'Content-Type': MIME[path.extname(f).toLowerCase()] || 'application/octet-stream' }); fs.createReadStream(f).pipe(r); }).listen(PORT);
   const br = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
   await Promise.all(SIZES.map(async ([W, H]) => {
     const ctx = await br.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: SCALE, hasTouch: true, isMobile: true, serviceWorkers: 'block' });
@@ -46,25 +49,43 @@ const INIT = (o) => {
     await page.evaluate(() => document.querySelector('[data-rhythm-hub-quest]')?.click());
     await page.waitForFunction(() => typeof BEAT_QUEST_STORE === 'object' && typeof BeatQuestBattle === 'function' && document.querySelector('[data-beat-quest]'), null, { timeout: 60000 }).catch(() => {});
     await page.waitForTimeout(800);
-    await page.evaluate(([ep, solo, step, o]) => {
-      document.querySelectorAll('[data-event-story]').forEach((e) => { e.style.display = 'none'; });
-      const members = [{ sp: 'Pixie', exp: 900 }, { sp: 'Tiger', exp: 900 }, { sp: 'Suezo', exp: 900 }].slice(0, solo ? 1 : 3);
-      const plan = beatQuestRunPlan({ party: { members }, boss: beatQuestStoryBossOf(ep), seed: 11 }), foe = plan[step === 0 ? plan.length - 1 : 0];
-      const b = beatQuestTurnStart({ party: { members }, boss: foe, tier: 2, equip: null, progression: true });
-      b.run = { step: step === 0 ? plan.length - 1 : 0, foes: plan, exp: 0, bossDealt: 0, ended: false, gained: 0, seed: 11, story: ep, ch: 2 };
-      if (o.crit) for (let sd = 1; sd < 9000; sd++) if (beatQuestHash(`crit|${sd}|${ep}||${b.run.step}|1|0|${b.queue && b.queue[0].who === 'foe' ? 1 : 0}`) % 10000 < 300) { b.run.seed = sd; break; }
-      if (o.ko) b.foe = { ...b.foe, hp: 300 };
-      return BEAT_QUEST_STORE.update(() => ({ battle: b }));
-    }, [EP, SOLO, STEP, { crit: A.includes('--crit'), ko: A.includes('--ko') }]);
-    await page.waitForSelector('[data-beat-quest-battle]', { timeout: 15000 }).catch(async () => { errs.push('戦いが出ない ' + (await page.evaluate(() => document.body.innerText.slice(0, 200)))); });
-    await page.waitForTimeout(1700);
-    const shot = (n) => page.screenshot({ path: path.join(OUT, `${n}-${sz}-${TAG}.png`) });
+    if (FX) {
+      const D = path.join(FXDIR, 'tools/battle/fx-boost'), K = require(path.join(ROOT, 'tools/mode/beat-quest-fx-sample-kit.js'));
+      await page.evaluate(([w, h]) => { window.__bqStage = { w, h }; }, [W, H]);
+      await page.addScriptTag({ path: path.join(D, 'fx.js') }); await page.addScriptTag({ path: path.join(D, 'gl.js') });
+      await page.addScriptTag({ content: K.patch(fs.readFileSync(path.join(D, 'fx2.js'), 'utf8')) }); await page.evaluate(() => window.FX2.load()); await page.addScriptTag({ content: `(${K.kit})()` });
+    }
+    await page.evaluate(() => { window.__bqSe = []; if (typeof Audio_ === 'object') Audio_.fgPlaySeFile = (src) => { window.__bqSe.push([performance.now(), src, (window.__bqGain || {})[src] ?? 1]); return Promise.resolve(null); }; });
     let stopRec = null;
     if (VIDEO && !A.includes('--perf')) { // 画面のコマを時刻つきでためて、あとで等間隔の動画にする
       const cdp = await ctx.newCDPSession(page), fr = []; cdp.on('Page.screencastFrame', (e) => { fr.push([e.metadata.timestamp, Buffer.from(e.data, 'base64')]); cdp.send('Page.screencastFrameAck', { sessionId: e.sessionId }).catch(() => {}); });
       await cdp.send('Page.startScreencast', { format: 'jpeg', quality: 88 });
-      stopRec = async () => { await cdp.send('Page.stopScreencast'); const d = fs.mkdtempSync(path.join(OUT, 'fr-')); const l = fr.map((f, i) => { const p = path.join(d, `${i}.jpg`); fs.writeFileSync(p, f[1]); return `file '${p}'\nduration ${Math.max(0.001, i + 1 < fr.length ? fr[i + 1][0] - f[0] : 0.4).toFixed(4)}`; }); fs.writeFileSync(path.join(d, 'l.txt'), l.join('\n')); execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'concat', '-safe', '0', '-i', path.join(d, 'l.txt'), '-vf', 'fps=30,pad=ceil(iw/2)*2:ceil(ih/2)*2', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '22', path.join(OUT, `video-${sz}-${TAG}.mp4`)]); fs.rmSync(d, { recursive: true }); console.log(sz, 'コマ', fr.length); };
+      stopRec = async () => { await cdp.send('Page.stopScreencast'); const d = fs.mkdtempSync(path.join(OUT, 'fr-')); const l = fr.map((f, i) => { const p = path.join(d, `${i}.jpg`); fs.writeFileSync(p, f[1]); return `file '${p}'\nduration ${Math.max(0.001, i + 1 < fr.length ? fr[i + 1][0] - f[0] : 0.4).toFixed(4)}`; }); fs.writeFileSync(path.join(d, 'l.txt'), l.join('\n')); execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'concat', '-safe', '0', '-i', path.join(d, 'l.txt'), '-vf', 'fps=30,pad=ceil(iw/2)*2:ceil(ih/2)*2', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '22', path.join(OUT, `video-${sz}-${TAG}.mp4`)]); fs.rmSync(d, { recursive: true }); console.log(sz, 'コマ', fr.length);
+        const S0 = fr[0][0], se = await page.evaluate(() => window.__bqSe.map(([t, f, g]) => [(performance.timeOrigin + t) / 1000, f, g])), V = path.join(OUT, `video-${sz}-${TAG}.mp4`), dur = fr[fr.length - 1][0] - S0 + 0.4;
+        const L = se.map(([t, f, g]) => [Math.max(0, t - S0), f === 'thump' ? 'thump' : f[0] === '@' ? path.join(ROOT, 'tools/art-sources/se-library/opengameart', f.slice(1)) : path.join(ROOT, 'monster-hero', f), g]).filter(([, f]) => f === 'thump' || fs.existsSync(f));
+        const inp = [], flt = []; let n = 1; const add = (a, f) => { inp.push(...a); flt.push(`[${n}:a]${f}[a${n}]`); n += 1; };
+        const bgm = opt('--bgm', ''); if (bgm) add(['-t', String(dur), '-i', path.join(ROOT, bgm)], `volume=0.22`);
+        for (const [t, f, g] of L) { const ms = Math.round(t * 1000); if (f === 'thump') add(['-f', 'lavfi', '-t', '0.34', '-i', "aevalsrc='0.85*exp(-11*t)*sin(2*PI*(42*t+90/22*(1-exp(-22*t))))':s=44100"], `volume=${(g * 0.8).toFixed(2)},adelay=${ms}|${ms}`); else add(['-t', '3.2', '-i', f], `volume=${(g * 0.7).toFixed(2)},adelay=${ms}|${ms}`); }
+        if (n > 1) { const o = V.replace('.mp4', '-s.mp4'); execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', V, ...inp, '-filter_complex', `${flt.join(';')};${Array.from({ length: n - 1 }, (_, i) => `[a${i + 1}]`).join('')}amix=inputs=${n - 1}:normalize=0:duration=longest,alimiter=limit=0.95,apad[o]`, '-map', '0:v', '-map', '[o]', '-shortest', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '128k', o]); fs.renameSync(o, V); } console.log('音', L.length); };
     }
+    await page.evaluate(([ep, solo, step, o]) => {
+      document.querySelectorAll('[data-event-story]').forEach((e) => { e.style.display = 'none'; });
+      const members = o.party.map((sp) => ({ sp, exp: 900 })).slice(0, solo ? 1 : 3);
+      const plan = beatQuestRunPlan({ party: { members }, boss: beatQuestStoryBossOf(ep), seed: 11 }), foe = plan[step === 0 ? plan.length - 1 : 0];
+      const b = beatQuestTurnStart({ party: { members }, boss: foe, tier: 2, equip: null, progression: true });
+      b.run = { step: step === 0 ? plan.length - 1 : 0, foes: plan, exp: 0, bossDealt: 0, ended: false, gained: 0, seed: 11, story: ep, ch: 2 };
+      if (o.techs.length) b.members.forEach((m, i) => { if (o.techs[i]) m.techs = [o.techs[i], ...m.techs.filter((x) => x !== o.techs[i])].slice(0, 4); });
+      // --show … 見せる動画の並び: 敵の攻撃 → ふつうの技 → 必殺(クリティカル) → とどめ。乱数の種で決める(計算は変えない)
+      if (o.show) for (let sd = 1; sd < 9000; sd++) { const roll = (i) => beatQuestHash(`crit|${sd}|${ep}||${b.run.step}|1|${i}|${i + 1}`) % 10000; if (roll(0) > 9000 && roll(1) < 200 && roll(2) > 9000) { b.run.seed = sd; break; } }
+      if (o.crit) for (let sd = 1; sd < 9000; sd++) if (beatQuestHash(`crit|${sd}|${ep}||${b.run.step}|1|0|${b.queue && b.queue[0].who === 'foe' ? 1 : 0}`) % 10000 < 300) { b.run.seed = sd; break; }
+      if (o.ko) b.foe = { ...b.foe, hp: 300 };
+      if (o.dump) { const out = []; for (const sp of Object.keys(ALL_PLAYER_MONSTERS)) { const T = beatQuestTechsOf(sp) || []; if (T.length) out.push(sp + ':' + beatQuestElOf(sp) + ' ' + T.map((t) => t.id + t.name + '=' + beatQuestFxOf({ members: [{ sp }], foe: b.foe }, { k: 'ally', i: 0, tech: t.name }).elem).join(' ')); } window.__dump = out; }
+      return BEAT_QUEST_STORE.update(() => ({ battle: b }));
+    }, [EP, SOLO, STEP, { crit: A.includes('--crit'), ko: A.includes('--ko'), show: SHOW, techs: opt('--techs', '').split(',').filter(Boolean), party: PARTY, dump: A.includes('--dump') }]);
+    await page.waitForSelector('[data-beat-quest-battle]', { timeout: 15000 }).catch(async () => { errs.push('戦いが出ない ' + (await page.evaluate(() => document.body.innerText.slice(0, 200)))); });
+    await page.waitForTimeout(1700);
+    const shot = (n) => page.screenshot({ path: path.join(OUT, `${n}-${sz}-${TAG}.png`) });
+    if (A.includes('--dump')) { console.log((await page.evaluate(() => window.__dump)).join('\n')); await ctx.close(); return; }
     // --perf … CPU 4倍の重さで、結果の場面のあいだのコマの間隔を測る(止め絵は撮らない)
     if (A.includes('--perf')) { const c = await ctx.newCDPSession(page); await c.send('Emulation.setCPUThrottlingRate', { rate: 4 }); await page.evaluate(() => { window.__d = []; window.__w = []; let p = null; const f = (t) => { const sc = !!document.querySelector('[data-beat-quest-scene]'); if (p && p.sc === sc) (sc ? window.__d : window.__w).push(t - p.t); p = { t, sc }; requestAnimationFrame(f); }; requestAnimationFrame(f); }); }
     const turn = (rate, crit) => page.evaluate(async ([rt, c]) => {
@@ -77,8 +98,10 @@ const INIT = (o) => {
     const who = []; let doneAlly = false, doneFoe = false;
     for (let k = 0; k < (VIDEO ? 4 : 6) && !(await page.evaluate(() => BEAT_QUEST_STORE.get().battle?.over)) && (VIDEO || !(doneAlly && doneFoe)); k++) {
       const w = await page.evaluate(() => beatQuestTurnNow(BEAT_QUEST_STORE.get().battle)?.who);
+      if (A.includes('--effect') && w === 'ally' && !doneAlly) { await page.waitForTimeout(1200); await page.evaluate(() => document.querySelector('[data-bq-battle-effect]')?.click()); await page.waitForTimeout(400); await page.screenshot({ path: path.join(OUT, `8-effect-${sz}-${TAG}.png`) }); await page.evaluate(() => document.querySelector('[data-bq-notes-sheet] [data-mh-back]')?.click()); }
       if (VIDEO) await page.waitForTimeout(1300); else if (w === 'foe' ? !doneFoe : !doneAlly) await page.waitForTimeout(1150).then(() => shot(w === 'foe' ? '4-foe-pick' : '1-pick'));
-      const t0 = Date.now(); who.push(await turn(VIDEO ? [0.9, 0.99, 0.8, 0.95][k % 4] : RATE, true));
+      if (SHOW && k === 3) await page.evaluate(() => BEAT_QUEST_STORE.update((x) => ({ battle: { ...x.battle, foe: { ...x.battle.foe, hp: 420 } } })));
+      const t0 = Date.now(); who.push(await turn(SHOW ? [0.8, 0.86, 0.97, 1][k] : VIDEO ? [0.9, 0.99, 0.8, 0.95][k % 4] : RATE, true));
       const at = async (n, ms) => { if (VIDEO) return; await page.waitForTimeout(Math.max(0, ms - (Date.now() - t0))); await shot(n); };
       if (w === 'ally' && !doneAlly) { await at('2-hit', OLD ? 1450 : 1120); if (!A.includes('--ko')) await at('3-total', OLD ? 3000 : 1750); doneAlly = true; }
       if (w === 'foe' && !doneFoe) { await at('5-foe-hit', OLD ? 1700 : 1350); doneFoe = true; }
@@ -87,6 +110,8 @@ const INIT = (o) => {
       if (A.includes('--ko') && w === 'ally') { await at('6-ko', OLD ? 3000 : 1950); }
       who.push(`${Date.now() - t0}ms`); await page.waitForTimeout(250);
     }
+    if (A.includes('--after')) { await page.waitForTimeout(VIDEO ? 3600 : 1500); if (!VIDEO) for (let k = 0; k < 4; k++) { await page.screenshot({ path: path.join(OUT, `7-after${k}-${sz}-${TAG}.png`) }); await page.waitForTimeout(500); } }
+    if (FX) console.log('用意(ms)', JSON.stringify(await page.evaluate(() => window.__bqPrep)));
     if (VIDEO && !A.includes('--perf')) { await page.waitForTimeout(900); await stopRec(); }
     if (A.includes('--perf')) console.log(sz, TAG, ...(await page.evaluate(() => ['__d', '__w'].map((k) => { const d = window[k].slice().sort((a, b) => a - b), n = d.length; return `${k === '__d' ? '結果の場面' : '選ぶ画面'} コマ${n} 平均${(d.reduce((a, b) => a + b, 0) / n).toFixed(1)}ms 95%点${d[Math.floor(n * 0.95)].toFixed(1)} 34ms超${d.filter((x) => x > 34).length} 最大${d[n - 1].toFixed(0)}`; }))));
     console.log(sz, TAG, JSON.stringify(who), errs.length ? errs : 'エラー0'); await ctx.close();
