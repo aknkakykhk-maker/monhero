@@ -164,10 +164,13 @@ const RfLifePlaces = ({ list, at, word, chip, look, onSee }) => (
 const rfLifeLine = (t) => <span className="rfl-line">{String(t).split(/(?<=さんの|が|・)/).map((w, i) => <span key={i}>{w}</span>)}</span>;
 // ---- 助手ライフの音(2026-12-22 社長OK。audio/se-lf-*.mp3・対応表 docs/progress/se-renewal-2026-12-22/README.md) ----
 //   新しい見た目の端末だけで鳴らす。鳴らしたら true(前の音を続けて鳴らすかを、呼ぶ側が見る)
-const RFL_SE = ['lf-door', 'lf-door-s', 'lf-makeup', 'lf-grab', 'lf-put', 'lf-poke', 'lf-hush'];
+const RFL_SE = ['lf-door', 'lf-door-s', 'lf-makeup', 'lf-grab', 'lf-put', 'lf-poke', 'lf-hush', 'lf-gift', 'lf-love', 'lf-like', 'lf-soso'];
 const rfLifeSeOn = () => homeRefreshOn() && typeof SeKit !== 'undefined';
 const rfLifeSe = (name, at = 0) => { if (!rfLifeSeOn()) return false; SeKit.play(name, { scope: 'life', at }); return true; };
 const rfLifeSeOwn = () => (rfLifeSeOn() ? 'none' : undefined); // 自分の音を持つボタンの data-ui-se。共通のボタンの音と重ねない
+// 贈れた時(保存が済んでから): 渡した音 → 0.8秒後に好みの反応。2人に贈った時は、1人でも好きなら「好き」、そうでなく1人でも苦手なら「苦手」。
+//   仲良し度・友情Lvが上がった時の音は、Lvの演出の側で鳴らす(あとで出ることがあるので、ここには置かない)
+const rfLifeSeGift = (likes) => { if (rfLifeSe('lf-gift')) rfLifeSe(likes.includes('like') ? 'lf-love' : likes.includes('bad') ? 'lf-soso' : 'lf-like', 800); };
 let rflDoorEnd = 0; // 扉が開き終わる時刻。仲直りの音は扉のあとに
 const rfLifeSeDoor = (kind) => { if (!rfLifeSeOn() || assistantMasmonReducedMotion()) return; rflDoorEnd = Date.now() + (kind === 'long' ? 1200 : 400); rfLifeSe(kind === 'long' ? 'lf-door' : 'lf-door-s'); };
 const rfLifeSeStop = () => { rflDoorEnd = 0; if (typeof SeKit !== 'undefined') SeKit.stop('life'); };
