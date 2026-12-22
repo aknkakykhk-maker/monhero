@@ -230,7 +230,7 @@ const enter = async (page) => { await click(page, '[data-rhythm-dungeon-enter]')
   await page.evaluate(async () => { await rhythmDungeonFinishFloor({ score: 900000, maxCombo: 200, cleared: true, dungeonEndLife: 800 }); });
   await page.evaluate(async () => { await RHYTHM_DUNGEON_STORE.update((s) => ({ run: { ...s.run, picksLeft: 0, offer: [], found: null, loot: [...s.run.loot.filter((x) => s.run.carried.includes(x.uid)), { uid: 'homeclaw01', base: 'tiger_claw', rarity: 'U', affixes: [{ k: 'boss', v: 9 }], plus: 0, floor: 1, isNew: true }] } })); });
   await screenIs(page, 'map');
-  await click(page, '[data-rhythm-dungeon-retreat]');
+  await click(page, '[data-rhythm-dungeon-retreat]'); await page.getByRole('button', { name: '帰還する', exact: true }).click({ timeout: 8000 }); // 1回確かめる窓(2026-12-22)
   check('帰還すると拾った物を持ち帰る(結果に1個)', await screenIs(page, 'result') && await page.evaluate(() => /拾った物を 1個 持ち帰った/.test(document.querySelector('[data-rhythm-dungeon="result"]')?.innerText || '') && RHYTHM_DUNGEON_STORE.get().gear.items.some((x) => x.uid === 'homeclaw01' && x.isNew)));
   check('装備ありの回は記録の endlessGear に入る(素潜りの endless は変えない)', await page.evaluate(() => { const b = RHYTHM_DUNGEON_STORE.get().best; return b.endlessGear && b.endlessGear.weekDepth === 1; }));
   await shot(page, 'v2-11-endless-result');
