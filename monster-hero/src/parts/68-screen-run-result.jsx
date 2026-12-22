@@ -494,6 +494,7 @@ function MasuRegisterModal({
   mainHero, masuNameInput, registerMasuMon, setMasuNameInput, setShowMasuRegisterModal,
 }) {
   // 新しい見た目(homeRefreshOn)では、登録した瞬間に再生と同じ演出で生まれる。保存は演出の前に済んでいる
+  useState(() => { if (homeRefreshOn()) riteWarmSounds('MASU_REGENERATION'); }); // 生まれる音を、窓を開いた時に1回だけ先に読む
   const [born, setBorn] = useState(null), sent = useRef(false); // sent: 続けて押しても、登録は1体だけにする
   if (born) return <div data-masu-register-rite><RefreshDiscRite masu={born} base={ALL_PLAYER_MONSTERS[born.baseId]} born={{ note: `絆Lv.${bondLevelInfo(born.bondXp).level}を引き継いで、マスモンになりました`, label: '結果へ戻る' }} onClose={() => setShowMasuRegisterModal(false)}/></div>;
   return (
