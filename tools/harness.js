@@ -219,6 +219,10 @@ const EXPORTED_NAMES = [
   'autoEnhanceHasTarget',
   // 更新情報のまとめ方。tools/changelog/changelog-group-check.js が実データで確かめる
   'CHANGELOG_ENTRIES',
+  // ヘルプと更新情報の、公開の印でのふるい分け。tools/help-live-flags-check.js が読み込みの途中と後を比べる
+  'HELP_GUIDE',
+  'changelogForPlayers',
+  'releasedForPlayers',
   'CHANGELOG_GROUPS',
   'changelogGroupIdOf',
   'groupChangelogEntries',
