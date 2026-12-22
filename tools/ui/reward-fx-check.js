@@ -47,7 +47,11 @@ const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applica
     await go('gift'); await s.wait(600);
     check('もう1度は受け取れない', await s.page.locator('[data-gift-claim-all]').isDisabled());
     await s.page.evaluate(() => [...document.querySelectorAll('[role="tab"]')].pop().click()); await s.wait(400);
-    check('受け取った物を「受取済み」で見返せる', await s.page.locator('.mh-gift-rewards').count() >= before.left);
+    // もらった物の名前と数(石の札に出した物と同じ文)が、「受取済み」のタブに全部出ているか。行の作り(クラス)には頼らない
+    const missing = await s.page.evaluate(() => { const text = document.querySelector('[data-mh-screen]').textContent.replace(/[\s,]/g, '');
+      return (JSON.parse(localStorage.getItem('mh_gifts')) || []).filter((g) => g.claimedAt).flatMap((g) => g.rewards.map((r) => giftRewardText(r))).filter((t) => { const [, name, amount] = /^(.*?)(?: ×([\d,]+))?$/.exec(t); const clean = (v) => v.replace(/^[^\p{L}\p{N}「]+/u, '').replace(/[\s,]/g, ''); return !text.includes(clean(name)) || (amount && !text.includes(`×${clean(amount)}`)); }); });
+    const done = (await saved()).done;
+    check('受け取った物を「受取済み」で見返せる(名前と数)', done >= before.left && missing.length === 0, `受取済み ${done}件・出ていない物 ${missing.slice(0, 4).join(' / ')}`);
     await s.backHome();
     const buy = async (scene, tab) => { await go(scene); await s.wait(700); await s.page.evaluate((t) => { const b = [...document.querySelectorAll('[role="tab"]')].find((x) => x.textContent.trim() === t); if (b) b.click(); }, tab); await s.wait(500); /* 前に開いたタブが覚えられているので選び直す */ const price = await s.page.evaluate(() => { const b = [...document.querySelectorAll('.mh-market-buybtn')].find((x) => !x.disabled && x.getClientRects().length); b.click(); return Number(b.textContent.replace(/[^0-9]/g, '')); }); await s.wait(500); await s.page.evaluate(() => { const b = [...document.querySelectorAll('[role="dialog"] .mh-button-primary')].pop(); b.click(); b.click(); }); return price; };
     await buy('market-diamond-item', 'アイテム'); await s.wait(700);
