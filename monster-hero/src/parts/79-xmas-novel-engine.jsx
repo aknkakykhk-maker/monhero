@@ -11,9 +11,25 @@ const XMAS_NOVEL_READ_MAX = 15000; // 保存する読んだ行の数の上限(�
 
 // 届いたゲームの名前(社長 2026-11-26)。シリーズ名・副題は、次のお話でここだけ差し替えて使い回す
 const XMAS_NOVEL_GAME = Object.freeze({ series: 'モンヒロ事件簿', title: '呪いのセーブデータ', sub: '十三番目の鐘' });
-// 遊べるのはイベントの期間中だけ(11/28 10:00〜12/31 3:59)。期間が終わっても保存の記録は消さない
+// ---- 事件ごとの保存 ----
+//  1件目(xmas_2026)の保存キーは今までのまま(mh_xmas_novel_*)。2件目からは「mh_case_<事件のid>_*」に分かれる(既読・しおり・結末・道筋・図鑑・案内)。
+//  事件の一覧は 79-casebook.jsx の CASEBOOK_CASES。いま開いている事件は openXmasNovel が決める(1度に1つしか開かない)
+const XMAS_NOVEL_CASE_FIRST = 'xmas_2026';
+let xmasNovelCaseId = XMAS_NOVEL_CASE_FIRST;
+// id を省いた時だけ1件目。書き間違えた id は '' を返す(呼ぶ側は開かない。1件目の保存へ書かせない)
+const xmasNovelCaseSet = (id) => {
+  const next = id === undefined || id === null ? XMAS_NOVEL_CASE_FIRST : id;
+  if (typeof next !== 'string' || !/^[a-z0-9_]{1,40}$/.test(next)) return '';
+  xmasNovelCaseId = next; return next;
+};
+const xmasNovelKeyOf = (key, caseId = xmasNovelCaseId) => (caseId === XMAS_NOVEL_CASE_FIRST ? key : String(key).replace(/^mh_xmas_novel_/, `mh_case_${caseId}_`));
+
+// 事件簿は 11/28 10:00 からずっと読める(2026-12-22 社長「事件簿は常設コンテンツへ」)。
+//   CLOSE_AT はクリスマスイベントの終わり: 全国ランキングの受付と、裏クイックの3倍だけがここで終わる。保存の記録は消さない
 const XMAS_NOVEL_OPEN_AT = '2026-11-28T10:00:00+09:00';
 const XMAS_NOVEL_CLOSE_AT = '2026-12-31T04:00:00+09:00';
+const xmasNovelReadableAt = (nowMs) => Number.isFinite(nowMs) && nowMs >= Date.parse(XMAS_NOVEL_OPEN_AT);
+// イベントの期間中か(読めるかどうかには使わない)
 const xmasNovelPlayableAt = (nowMs) => {
   const a = Date.parse(XMAS_NOVEL_OPEN_AT); const b = Date.parse(XMAS_NOVEL_CLOSE_AT);
   return Number.isFinite(nowMs) && nowMs >= a && nowMs < b;

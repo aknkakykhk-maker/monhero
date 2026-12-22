@@ -69,6 +69,8 @@ const storeGet = async (key, def, shared=false, inspectOnly=false) => {
 let _storageWriteBlocked = false;
 const setStorageWriteBlocked = (blocked) => { _storageWriteBlocked = !!blocked; };
 const isStorageWriteBlocked = () => _storageWriteBlocked;
+// 復元(data/mhsave-backup.js)が終わったあと、開き直すまで保存を止める。画面が持っている前の値で、戻したばかりの保存を上書きしないため
+if (typeof window !== 'undefined') window.mhBlockStorageWrites = () => setStorageWriteBlocked(true);
 // ===== 保存が効いているかの見張り =====
 // ★storeSet は書き込みの失敗を握りつぶすうえ、失敗しても _memStore には必ず書く。
 //   そのため保存できなくなっても、そのセッションのあいだは読み戻せて画面は正常に見え、
@@ -76,18 +78,21 @@ const isStorageWriteBlocked = () => _storageWriteBlocked;
 //   (2026-09-21・ユーザー報告「転生100回分戻るとかダイヤやプシュケーも戻ってるみたい」)。
 //   ここで結果を控えておき、画面の側が気づいて止められるようにする。
 //   ★控えるだけで、保存の中身も経路も変えない(storeSet の戻り値を見ていない呼び出しは今までどおり)。
-let _storageWriteFailures = 0;      // 最後に成功してからの連続失敗数
+let _storageWriteFailures = 0;      // 書けていないキーが残っているあいだの失敗数
+const _storageFailedKeys = new Set(); // 書けていないキー。そのキーが書けたときだけ外す(ほかの小さい保存が書けても「直った」とみなさない)
 let _storageLastError = '';         // 失敗したときの手がかり(QuotaExceededError など)
 let _storageLastFailedKey = '';     // どのキーで失敗したか
 let _storageLastOkAt = 0;           // 最後に書けた時刻
 let _storageLargestWriteChars = 0;  // これまでに書けた1件の最大の長さ(次が書けるかを試す目安)
-const noteStorageWriteOk = (chars) => {
-  _storageWriteFailures = 0; _storageLastError = ''; _storageLastFailedKey = '';
+const noteStorageWriteOk = (chars, key) => {
+  _storageFailedKeys.delete(String(key || ''));
+  if (_storageFailedKeys.size === 0) { _storageWriteFailures = 0; _storageLastError = ''; _storageLastFailedKey = ''; }
   _storageLastOkAt = Date.now();
   if (chars > _storageLargestWriteChars) _storageLargestWriteChars = chars;
 };
 const noteStorageWriteFailure = (key, error) => {
   _storageWriteFailures += 1;
+  _storageFailedKeys.add(String(key || ''));
   _storageLastFailedKey = String(key || '');
   _storageLastError = String((error && (error.name || error.message)) || error || '');
 };
@@ -104,12 +109,12 @@ const storeSet = async (key, val, shared=false) => {
   let raw = '';
   try { raw = JSON.stringify(val); } catch (e) { noteStorageWriteFailure(key, e); return false; }
   try {
-    if (hasWinStorage()) { await window.storage.set(key, raw, shared); noteStorageWriteOk(raw.length); return true; }
+    if (hasWinStorage()) { await window.storage.set(key, raw, shared); noteStorageWriteOk(raw.length, key); return true; }
   } catch (e) { noteStorageWriteFailure(key, e); }
   try {
     // ★hasLocalStorage() は毎回ためし書きをするので、いっぱいになるとここが false になる。
     //   そのときも「書けなかった」として数える(黙って通り過ぎない)
-    if (hasLocalStorage()) { window.localStorage.setItem(key, raw); noteStorageWriteOk(raw.length); return true; }
+    if (hasLocalStorage()) { window.localStorage.setItem(key, raw); noteStorageWriteOk(raw.length, key); return true; }
     noteStorageWriteFailure(key, 'localStorage が使えません');
     return false;
   } catch (e) { noteStorageWriteFailure(key, e); return false; }
@@ -126,6 +131,8 @@ const probeStorageWritable = () => {
   const chars = Math.min(65536, Math.max(4096, _storageLargestWriteChars * 2));
   try {
     window.localStorage.setItem(STORAGE_PROBE_KEY, 'x'.repeat(chars));
+    // ためし書きの失敗だけを取り消す(本物のキーの失敗は、そのキーが書けるまで残す)
+    if (_storageFailedKeys.has(STORAGE_PROBE_KEY)) noteStorageWriteOk(0, STORAGE_PROBE_KEY);
     return true;
   } catch (e) {
     noteStorageWriteFailure(STORAGE_PROBE_KEY, e);
@@ -133,6 +140,26 @@ const probeStorageWritable = () => {
   } finally {
     try { window.localStorage.removeItem(STORAGE_PROBE_KEY); } catch {}
   }
+};
+// 書けずに残っているキーを、最後に書こうとした値でもう1度書く。全部書けたら true
+const retryFailedStorageWrites = async () => {
+  for (const key of [..._storageFailedKeys]) {
+    if (key !== STORAGE_PROBE_KEY && key in _memStore) await storeSet(key, _memStore[key], false);
+  }
+  return _storageFailedKeys.size === 0;
+};
+// ===== 数の入れ物(ダイヤ・経験値・ブリーダーP・持ち物) =====
+// [画面に見せる値, 変える口, 控え] を返す。変える口を通ると控え(ref)がその場で進むので、
+// 描き直しの前に次の計算が来ても、いつも最新の数から足し引きできる。計算は必ず控えから読む(60-app.jsx の入れ物の注意書き)
+const useWalletValue = (initial) => {
+  const [value, setValue] = useState(initial);
+  const ref = useRef(value);
+  const setterRef = useRef(null);
+  if (!setterRef.current) setterRef.current = (next) => {
+    ref.current = typeof next === 'function' ? next(ref.current) : next;
+    setValue(ref.current);
+  };
+  return [value, setterRef.current, ref];
 };
 // いま保存データがどれだけの大きさかを数える(このゲームの mh_ で始まるキーだけ)。
 // 上限はブラウザによって違い、iOSのSafariはおおよそ5MBで頭打ちになる。
@@ -296,6 +323,47 @@ const recordRhythmAchievements = (bestRecords,options) => syncRhythmAchievements
   .then(result => claimRhythmAchievementRewards().then(() => result))
   .catch(() => ({ledger:null,added:[]}));
 // </rhythm-achievement-io>
+// ---- 順番待ち(2026-12-22) ----
+// 同じ持ち物を「読む → 足し引きする → 書く」処理を、画面をまたいで1つずつ進める。
+//   navigator.locks で順番は守れるが、前の処理が書いた保存がこの画面に届くのは少し遅れることがあり、古い値から計算してしまう。
+//   書いたあとに通し番号を付け、次の処理は、その番号が保存に届いたのを見てから読む。番号の正しい値は、遅れない置き場所(IndexedDB)に持つ。
+//   番号はセーブデータではない(mh_ で始めない = バックアップにも引き継ぎにも入れない)。無い・読めない・届かないときは、待つのをやめて今までどおり進む
+const MH_TURN_MARK_KEY='__mh_turn_mark__';
+const MH_TURN_WAIT_MS=2000;
+const mhTurnSoon=(p,ms)=>Promise.race([p,new Promise(r=>setTimeout(()=>r(null),ms))]).catch(()=>null);
+let _mhTurnDb=null;
+const mhTurnDb=()=>{
+  if(_mhTurnDb)return _mhTurnDb;
+  _mhTurnDb=mhTurnSoon(new Promise((ok,no)=>{
+    const r=window.indexedDB.open('monhero-turn',1);
+    r.onupgradeneeded=()=>{r.result.createObjectStore('turn');};
+    r.onsuccess=()=>{const db=r.result;db.onversionchange=()=>{db.close();_mhTurnDb=null;};db.onclose=()=>{_mhTurnDb=null;};ok(db);};
+    r.onerror=()=>no(r.error);
+  }),MH_TURN_WAIT_MS).then(db=>{if(!db)_mhTurnDb=null;return db;});
+  return _mhTurnDb;
+};
+// 読み書きに失敗したら、つながりを捨てて次に開き直す(スマホで裏に回ったあと、つながりだけが切れて知らせが来ないことがある)
+const mhTurnOr=async p=>{const v=await mhTurnSoon(p,MH_TURN_WAIT_MS);if(v===null)_mhTurnDb=null;return v;};
+const mhTurnRead=async name=>{
+  const db=await mhTurnDb();if(!db)return null;
+  return mhTurnOr(new Promise((ok,no)=>{const r=db.transaction('turn').objectStore('turn').get(name);r.onsuccess=()=>ok(Number.isSafeInteger(r.result)&&r.result>0?r.result:0);r.onerror=()=>no(r.error);}));
+};
+const mhTurnWrite=async (name,n)=>{
+  const db=await mhTurnDb();if(!db)return null;
+  return mhTurnOr(new Promise((ok,no)=>{const t=db.transaction('turn','readwrite');t.objectStore('turn').put(n,name);t.oncomplete=()=>ok(true);t.onerror=t.onabort=()=>no(t.error);}));
+};
+const mhTurnMark=name=>{try{const n=Number(window.localStorage.getItem(MH_TURN_MARK_KEY+name));return Number.isSafeInteger(n)&&n>0?n:0;}catch(_){return 0;}};
+const mhTurnRun=async (name,fn)=>{
+  const n=await mhTurnRead(name);
+  if(n!==null)for(const until=Date.now()+MH_TURN_WAIT_MS;mhTurnMark(name)<n&&Date.now()<until;)await new Promise(r=>setTimeout(r,10));
+  try{return await fn();}
+  finally{
+    // 印を保存へ書けたときだけ番号を進める(書けないのに進めると、次からずっと待つ)
+    if(n!==null){let ok=false;try{window.localStorage.setItem(MH_TURN_MARK_KEY+name,String(n+1));ok=true;}catch(_){/* いっぱいのとき */}if(ok)await mhTurnWrite(name,n+1);}
+  }
+};
+const mhTurnLocked=(name,fn)=>(typeof navigator!=='undefined'&&navigator.locks&&typeof navigator.locks.request==='function'
+  ?navigator.locks.request(name,()=>(typeof window!=='undefined'&&window.indexedDB&&!isStorageWriteBlocked()?mhTurnRun(name,fn):fn())):fn());
 // イベントPは通常イベント共通の恒久残高。イベント終了では消さない。
 const RHYTHM_EVENT_POINTS_KEY='mh_rhythm_event_points_v1';
 const normalizeRhythmEventPoints=value=>{

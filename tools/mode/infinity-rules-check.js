@@ -277,6 +277,13 @@ check('バトル中は動的な倍率だけをコンパクトに出す', (() => 
   return bar.includes("extremeRuleNumber(statusRule,'enemyTurnRate')") && bar.includes('敵強化') && bar.includes('与ダメ') && bar.includes('加入B');
 })());
 
+// 2026-12-22: 帯に位置の指定が無く、背景(data-battle-stage-bg は position:absolute・z-index:0)の下へ沈んで字が見えなかった。
+// 極限の全段(NIGHTMARE・CHAOS の帯と、それより上の帯)が、背景より手前に出ることを守る
+check('極限の条件の帯(2種類)が、バトルの背景より手前に出る',
+  /data-battle-stage-bg[^>]*style=\{\{zIndex:0,/.test(source)
+  && ['data-ultimate-battle-status={statusRule}', 'data-extreme-battle-status={rule}']
+    .every(attr => source.includes(`<div ${attr} className="relative z-10 shrink-0 `)));
+
 // ---- ヘルプ・更新履歴 ----
 check('ヘルプにINFINITYの解放条件と主要ルールが書いてある',
   ['ULTIMATEをクリア', '最低10%', '最低30%', '25ターンごと', '距離強化', // INFINITY・GOD は、クリアしていればクイックでも遊べるようになった(更新履歴 update_notice_quick_infinity_god_v1)。クイックに無いのはその上だけ

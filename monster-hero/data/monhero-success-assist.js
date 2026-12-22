@@ -63,7 +63,7 @@
     trchance: ['rate', ST + '遊んだとき「ひらめき」(次のトレーニングの大成功の確率 +10%)になる確率 {v}'],
     shchance: ['rate', ST + '遊んだとき「修行の気合い」(次の修行で上がる能力 +20%)になる確率 {v}'],
     gussuri: ['mul', ST + '休んだときの体力の回復 {v}'], asobi: ['mul', ST + '遊んだときの体力の回復と甘え度の上がり {v}'],
-    tsukisoi: ['rate', ST + '通院で治る確率 {v}'], genki: ['hard', ST + 'けが・悪いようすになりにくさ {v}'],
+    tsukisoi: ['rate', ST + '通院で治る確率 {v}'], genki: ['hard', ST + 'けが・病気・家出になりにくさ {v}'],
     shugyo: ['mul', ST + '修行で上がる能力の合計 {v}(一番最後にかける)・熟練の上がり +{mv}%'], shugyotoku: ['val', ST + '修行で上がる能力 それぞれ {v}(修行効果アップの前に足す)'],
     waza: ['rate', ST + '修行で技を覚える確率 {v}'], chokyo: ['cnt', ST + '超修行できる回数 {v}', '回'],
     wazakazu: ['grow', ST + '覚えた技1つにつき修行の能力の上がる量 {v}'], shugyohp: ['cut', ST + '修行で減る体力 {v}'],
@@ -156,7 +156,7 @@
   add({ id: 'gussuri', icon: '💤', name: 'ぐっすり', ref: false, type: 'stay', scene: 'care', unit: 1, max: 25, u: '%', v2: [5, 10, 15, 20, 25], text: '編成にいるだけで、休んだときの体力の回復が{v}%増える' });
   add({ id: 'asobi', icon: '🪁', name: '遊び上手', ref: false, type: 'stay', scene: 'care', unit: 2, max: 25, u: '%', v2: [10, 20, 30, 40, 50], text: '編成にいるだけで、遊んだときの体力の回復と甘え度の上がりが{v}%増える' });
   add({ id: 'tsukisoi', icon: '🏥', name: '通院の付き添い', ref: false, type: 'stay', scene: 'care', unit: 2, max: 15, u: '点', v2: [6, 12, 18, 24, 30], text: '編成にいるだけで、通院で治りやすくなる(+{v}点)' });
-  add({ id: 'genki', icon: '🍀', name: '元気のお守り', ref: false, type: 'stay', scene: 'care', unit: 2, max: 25, u: '%', v2: [10, 20, 30, 40, 50], text: '編成にいるだけで、けがや悪いようすになりにくくなる(なる率 −{v}%)' });
+  add({ id: 'genki', icon: '🍀', name: '元気のお守り', ref: false, type: 'stay', scene: 'care', unit: 2, max: 25, u: '%', v2: [10, 20, 30, 40, 50], text: '編成にいるだけで、けが・病気・家出をしにくくなる(なる率 −{v}%)' });
 
   // ---- 修行 ----
   // 2026-11-15 r1115-176 社長: 能力の上がりは最大 +25% → +10%(目盛りの数・値段はそのまま。1目盛り 1% → 0.4%)。熟練の上がりは今までどおり(mv・1目盛り 1%)
@@ -298,7 +298,11 @@
   });
   const CAP_GROUP_NAME = Object.freeze({ train: 'トレ効果アップ・励・春夏秋冬の5つを合わせて' });
   // 説明の文の後ろに付ける上限の一言(表に無ければ '')
-  const capNote = (id) => { const c = CAP[id]; if (!c) return ''; if (!Number.isFinite(c.v)) return c.sum ? '(編成の何体ぶんでも足し合わせ)' : ''; const a = BY_ID[id]; const u = a && a.u === '%' ? '%' : ''; return `(${c.group && CAP_GROUP_NAME[c.group] ? `${CAP_GROUP_NAME[c.group]}、` : ''}編成の合計 ${c.v}${u}まで)`; };
+  const capNote = (id) => { const c = CAP[id]; if (!c) return ''; if (SHOW_MUL[id]) return '(何体ぶんでも足し合わせ)'; if (!Number.isFinite(c.v)) return c.sum ? '(編成の何体ぶんでも足し合わせ)' : ''; const a = BY_ID[id]; const u = a && a.u === '%' ? '%' : ''; return `(${c.group && CAP_GROUP_NAME[c.group] ? `${CAP_GROUP_NAME[c.group]}、` : ''}編成の合計 ${c.v}${u}まで)`; };
+  // 画面に書く数 = 本当に効く数。体力の2つは、効き目を ×0.28 にして1体ずつ足し、上限で止めない(芯の HP3_MUL・hp3Kf。目盛りの値 v は保存・値段の元なので変えない)。
+  //   前は v のまま「体力 +10」「減る体力 −25%」と書いていて、実際の約3倍だった(2026-12-22)
+  const SHOW_MUL = Object.freeze({ itawari: 0.28, kaifuku: 0.28 });
+  const showOf = (id, x) => (SHOW_MUL[id] ? x * SHOW_MUL[id] : x);
   const describe = (id, n) => {
     const a = BY_ID[id]; if (!a) return '';
     const i = nOf(id, n) - 1;
@@ -307,7 +311,7 @@
   };
   // 型ごとの数字の書き方(W の k)。掛け算も % で書く(社長 2026-11-14)
   const valueText = (id, n) => {
-    const a = BY_ID[id]; if (!a) return ''; const x = a.v[nOf(id, n) - 1];
+    const a = BY_ID[id]; if (!a) return ''; const x = showOf(id, a.v[nOf(id, n) - 1]);
     switch (a.k) {
       case 'grow': return `+${fmt(x)}%`;
       case 'rate': return `確率+${fmt(x)}%`; // 右上の値・取るものの行でも確率と分かるように(説明の文の中は「◯◯の確率 +5%」)
@@ -394,7 +398,7 @@
   const pointsOf = (power) => Math.max(0, Math.floor(num(power) / POINTS_DIV));
 
   const api = Object.freeze({ VERSION, PT, LIST, BY_ID, TYPE_NAME, SCENES, LV_MAX, MAX_KINDS, AUTO_ORDER, AUTO_STEP,
-    CAP, capNote, describe, label, valueText, costOf, valueOf, candidates, normPicks, autoPick, pointsOf, battleBuffs, stayValue, fromSaved, toSaved });
+    CAP, SHOW_MUL, showOf, capNote, describe, label, valueText, costOf, valueOf, candidates, normPicks, autoPick, pointsOf, battleBuffs, stayValue, fromSaved, toSaved });
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   if (root) root.MONHERO_SUCCESS_ASSIST = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

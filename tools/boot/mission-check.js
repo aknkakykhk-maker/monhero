@@ -110,7 +110,7 @@ const ptOver = ptRewards.filter(([, v]) => v > ptLimit);
 check(`1回に配るptがアイコン総額(${iconTotalCost}pt)の半分を超えない` + (ptOver.length ? ` — ${ptOver.map(([k,v])=>`${k}=${v}`).join(', ')}` : ''), ptOver.length === 0);
 // ptはレベルアップでしか増えないのが本来の形。報酬として配る場合も上のしきい値までに収める
 check('ptはレベルアップで増える形になっている',
-  source.includes("const [breederPoints, setBreederPoints] = useState(0); // レベルアップ毎に+1"));
+  source.includes("const [breederPoints, setBreederPoints, breederPointsRef] = useWalletValue(0); // レベルアップ毎に+1"));
 // ブリーダー経験値の報酬(ログインボーナス4日目・ウィークリー神殿)が正しく扱えること
 const xpOf = (rewards) => (rewards || []).filter(r => r.type === 'breederXp').reduce((a, r) => a + r.amount, 0);
 // 2026-11-08 のミッションの作り直しで、ウィークリーのブリーダー経験値300は勇者の証片3に替えた。経験値の報酬はログインボーナスで配る
@@ -121,7 +121,7 @@ const xpClaim = m.buildGiftClaim(
   { gold:0, breederPoints:0, breederXp:50, ownedItems:{} });
 check('ギフトのブリーダー経験値が加算される', xpClaim.ok && xpClaim.balances.breederXp === 150);
 check('経験値の報酬でレベルアップぶんのptも配る',
-  source.includes('if (balances.breederXp !== breederXp) {')
+  source.includes('if (balances.breederXp !== walletBefore.breederXp) {')
     && source.includes('balances.breederPoints += gainedLevels;'));
 
 // --- ログインボーナスでptとして配ってしまったぶんの付け替え(一度きり) ---

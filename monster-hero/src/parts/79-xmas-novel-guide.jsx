@@ -292,7 +292,7 @@ const xmasNovelGuideNormalize = (raw) => {
   return out;
 };
 const xmasNovelGuideLoad = async () => {
-  try { return xmasNovelGuideNormalize(typeof storeGet === 'function' ? await storeGet(XMAS_NOVEL_GUIDE_KEY, null, false) : null); } catch (e) { return xmasNovelGuideNormalize(null); }
+  try { return xmasNovelGuideNormalize(typeof storeGet === 'function' ? await storeGet(xmasNovelKeyOf(XMAS_NOVEL_GUIDE_KEY), null, false) : null); } catch (e) { return xmasNovelGuideNormalize(null); }
 };
 const xmasNovelGuidePoints = async () => {
   try { const v = typeof loadRhythmEventPoints === 'function' ? await loadRhythmEventPoints() : 0; return Number.isFinite(v) ? Math.max(0, Math.floor(v)) : 0; } catch (e) { return 0; }
@@ -303,7 +303,8 @@ const xmasNovelGuideBuy = async (endId) => {
   if (typeof endId !== 'string' || !/^END-[A-Za-z0-9-]+$/.test(endId)) return { ok: false, reason: 'bad' };
   if (typeof storeGet !== 'function' || typeof saveStoredValuesOrRollback !== 'function' || typeof RHYTHM_EVENT_POINTS_KEY === 'undefined') return { ok: false, reason: 'save' };
   const beforePoints = await xmasNovelGuidePoints();
-  const stored = await storeGet(XMAS_NOVEL_GUIDE_KEY, null, false);
+  const guideKey = xmasNovelKeyOf(XMAS_NOVEL_GUIDE_KEY);
+  const stored = await storeGet(guideKey, null, false);
   const cur = xmasNovelGuideNormalize(stored);
   if (cur.bought[endId]) return { ok: true, reason: 'owned', eventPoints: beforePoints, guide: cur };
   if (!(beforePoints >= XMAS_NOVEL_GUIDE_PRICE)) return { ok: false, reason: 'points', eventPoints: beforePoints, guide: cur };
@@ -311,7 +312,7 @@ const xmasNovelGuideBuy = async (endId) => {
   const nextPoints = beforePoints - XMAS_NOVEL_GUIDE_PRICE;
   const saved = await saveStoredValuesOrRollback([
     { key: RHYTHM_EVENT_POINTS_KEY, before: beforePoints, next: nextPoints },
-    { key: XMAS_NOVEL_GUIDE_KEY, before: stored, next },
+    { key: guideKey, before: stored, next },
   ], storeGet, storeSet);
   if (!saved) return { ok: false, reason: 'save', eventPoints: beforePoints, guide: cur };
   return { ok: true, eventPoints: nextPoints, guide: next };

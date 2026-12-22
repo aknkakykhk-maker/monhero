@@ -92,14 +92,22 @@ function coreFiles() {
   return out;
 }
 
-function buildManifest() {
+// 刷新したホームの絵は、公開の印(HOME_REFRESH_PUBLIC_RELEASE)を入れるまで一覧に載せない(見えない絵を遊ぶ人に落とさせない・2026-12-22)
+const homeRefreshPublic = () => /const HOME_REFRESH_PUBLIC_RELEASE\s*=\s*true/.test(fs.readFileSync(path.join(GAME_DIR, 'src', 'parts', '21-home-refresh-nav.jsx'), 'utf8'));
+// ただし、常設の事件簿(79-casebook.jsx)は印に関係なく今のホームにも出る。その看板の絵は、印が切の間も載せる(外すと電波の無い所で看板の絵が出ない・ミハリ2の指摘)
+const homeRefreshAlways = () => new Set(fs.readFileSync(path.join(GAME_DIR, 'src', 'parts', '79-casebook.jsx'), 'utf8').match(/images\/home-refresh\/[\w/-]+\.webp/g) || []);
+
+// homeRefresh … 公開の印を入れた時・切の時の一覧を、印を書き替えずに作る(検査が使う)
+function buildManifest({ homeRefresh = homeRefreshPublic() } = {}) {
+  const always = homeRefreshAlways();
   const beat = beatAudioSet();
   const files = {};
   const audio = walk(path.join(GAME_DIR, 'audio')).filter(f => AUDIO_RE.test(f));
   const images = [
     ...walk(path.join(GAME_DIR, 'images')),
     ...walk(path.join(GAME_DIR, 'data', 'images')),
-  ].filter(f => IMAGE_RE.test(f) && !isUnpublishedArt(rel(f))); // 公開しない絵(画面に出さない全身画の原本)は載せない
+  ].filter(f => IMAGE_RE.test(f) && !isUnpublishedArt(rel(f))) // 公開しない絵(画面に出さない全身画の原本)は載せない
+    .filter(f => homeRefresh || !rel(f).startsWith('images/home-refresh/') || always.has(rel(f)));
   const charts = walk(path.join(GAME_DIR, 'rhythm-charts')).filter(f => f.endsWith('.js'));
   for (const full of [...audio, ...images, ...charts].sort()) {
     const r = rel(full);

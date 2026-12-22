@@ -14,7 +14,7 @@
 //   ③ 最後まで戦えて、片方が勝ち・片方が負け
 //   ④ 終わってから山札を見せ合って、両方で「正しく終わった」になる
 //   ⑤ 実行時エラーが無い・保存は mh_card_* 以外を書き換えない(マルチは何も保存しない)
-//   ⑥ 区切り2: 持ち時間が出る・定型のチャットが相手の吹き出しに出る・電波が切れても戻って最後まで遊べる(相手には「相手の電波が途切れています」)・
+//   ⑥ 区切り2: 持ち時間が出る・定型のチャットが相手の吹き出しに出る・電波が切れても戻って最後まで遊べる(相手には「相手が電波切れ」)・
 //      終わったら報酬(カードポイント・クイック周回)が出て、カードポイントが増える
 //   ⑦ 区切り3: 「だれとでも」で2台が受付から出会い、最後まで戦える(待っている人数が出る)・終わったら2台とも強さの点数へ、同じ試合の結果を届ける
 //      (本物の表には送らない。検査は Supabase を偽物にして、届いた中身だけを見る。window.__mhCardPvpRankTest)
@@ -28,6 +28,7 @@
 //   ⑲ 攻撃に戻る: ガッツの段で「攻撃に戻る」を打っても、相手と同じ場のまま最後まで戦え、試合のあとの確かめも合う(⑯の試合で)
 //   ⑳ 投了: 投了した側の「もらったビートP」は、倒した数で決まる数の2倍・投了された側は勝ちの数(マルチは2倍・2026-10-27 社長)
 //   ⑱ ルールの版: 版がちがう人は一覧に出ない・合言葉の部屋に版を送らない古い版の人が来たら「ゲームを更新してください」・だれとでもでは組まずに待ち続ける
+//   ㉒ 手を進める時計が続けて2つ動いても、手は1回だけ送る(止まって戻った端末が「守らない」を2回送り、2台とも無効試合になった)・
 //   ⑰ 片方の端末が100秒止まって戻ったら、続きから遊べる(相手は120秒まで待つ・相手の持ち時間の時計は止まる)。最後まで戦える
 //   ⑮ 片方の端末が130秒止まったら、相手は120秒で「相手が抜けた」の勝ち・止まっていた側は「通信が切れた」の負け(2台とも勝ちにならない)
 //   ⑬ マルチの履歴(92): 2台とも試合が残る・相手のデッキが全部・強さの点数の増減(偽の表)・入口から一覧と相手のデッキが開ける
@@ -260,10 +261,10 @@ const pvpGo = async (page, sel) => { await page.locator(sel).first().click(); aw
     const rankBefore = [await rankGot(A), await rankGot(B)];
     const pointBefore = [await beatP(A), await beatP(B)];
     await B.evaluate(() => window.__fakeWsDrop(9000));
-    const offSeen = await B.locator('[data-card-pvp-signal]').filter({ hasText: '電波が途切れています' }).waitFor({ timeout: 6000 }).then(() => true).catch(() => false);
-    const foeQuietSeen = await A.locator('[data-card-pvp-signal]').filter({ hasText: '相手の電波が途切れています' }).waitFor({ timeout: 12000 }).then(() => true).catch(() => false);
+    const offSeen = await B.locator('[data-card-pvp-signal]').filter({ hasText: '電波切れ・つなぎ直し中' }).waitFor({ timeout: 6000 }).then(() => true).catch(() => false);
+    const foeQuietSeen = await A.locator('[data-card-pvp-signal]').filter({ hasText: '相手が電波切れ' }).waitFor({ timeout: 12000 }).then(() => true).catch(() => false);
     await shot(A, 'pvp-05-foe-signal');
-    check('⑥ 電波が切れると「つなぎ直しています」、相手には「相手の電波が途切れています(あと◯秒)」が出る', offSeen && foeQuietSeen, `${offSeen} / ${foeQuietSeen}`);
+    check('⑥ 電波が切れると「電波切れ・つなぎ直し中」、相手には「相手が電波切れ(あと◯秒)」が出る', offSeen && foeQuietSeen, `${offSeen} / ${foeQuietSeen}`);
     const backSeen = await B.locator('[data-card-pvp-signal]').waitFor({ state: 'detached', timeout: 20000 }).then(() => true).catch(() => false);
     check('⑥ 電波が戻ると、知らせが消えて続きから遊べる', backSeen);
     // 写真: 自分の番・あいての番・守りの番
@@ -596,6 +597,34 @@ const pvpGo = async (page, sel) => { await page.locator(sel).first().click(); aw
       await Promise.all([A.locator('[data-card-battle]').waitFor({ timeout: 30000 }), B.locator('[data-card-battle]').waitFor({ timeout: 30000 })]);
       await A.waitForTimeout(3000);
     };
+    // ㉒ 手を進める時計が2つたまって、続けて動いたとき(2026-12-22): 守りの番で端末が止まって戻ると、「守れる札が無いので進む」などの時計がたまっていて、
+    //   画面の描き直しより先に続けて動き、「守らない」を2回送って相手にはねられ、2台とも無効試合になっていた。
+    //   止まるのを待つと当たるかどうかが運になるので、同じ番に手を進める時計が2つそろった所で、続けて動かす(どちらも本物の時計の中身)
+    {
+      const twice22 = await A.evaluate(() => new Promise((done) => {
+        const setT = window.setTimeout, clearT = window.clearTimeout; const waits = new Map();
+        const end = (v) => { window.setTimeout = setT; window.clearTimeout = clearT; clearT(limit); done(v); };
+        const limit = setT(() => end(null), 120000);
+        window.clearTimeout = (id) => { waits.delete(id); clearT(id); };
+        window.setTimeout = (fn, ms, ...rest) => {
+          if (typeof fn !== 'function' || !/\bstep\(/.test(String(fn))) return setT(fn, ms, ...rest);
+          const id = setT(() => { waits.delete(id); fn(...rest); }, ms);
+          waits.set(id, () => fn(...rest));
+          if (waits.size === 2) setT(() => {
+            const el = document.querySelector('[data-card-battle]');
+            if (waits.size < 2 || !el || el.getAttribute('data-card-mode') !== 'guard') return;
+            const run = [...waits.values()]; const seq = CARD_PVP.get().mySeq;
+            [...waits.keys()].forEach((k) => clearT(k)); waits.clear();
+            run.forEach((go) => go());
+            end({ sent: CARD_PVP.get().mySeq - seq });
+          }, 0);
+          return id;
+        };
+      }));
+      await A.waitForTimeout(1500);
+      const ph22 = await Promise.all([A, B].map((pg) => pg.evaluate(() => CARD_PVP.get().phase)));
+      check('㉒ 手を進める時計が続けて2つ動いても、手は1回だけ送り、無効試合にならない', !!twice22 && twice22.sent === 1 && ph22.every((x) => x === 'playing' || x === 'over'), `${twice22 ? `送った ${twice22.sent}回` : '時計が2つそろう番が無かった'}・${ph22.join(' / ')}`);
+    }
     // ⑰ 片方の端末が100秒止まって戻る(2026-10-27 社長「120秒以内に戻れば続きから遊べる」): 相手は120秒まで待ち、相手の持ち時間の時計も止まるので、
     //   戻ったあと続きから遊べて、最後まで戦える。⑩ で始まった試合のまま
     {

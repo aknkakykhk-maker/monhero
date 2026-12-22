@@ -973,6 +973,11 @@ const assistantFullBodyImageOf = (name, expression = 'happy') => {
   const dir = ASSISTANT_FULLBODY_VIEW.has(name) ? 'fullbody-view' : 'fullbody';
   return assistantArtFile(`images/assistant/${dir}/${name}${Array.isArray(exprs) && exprs.includes(expression) ? `__${expression}` : ''}.png`);
 };
+// HOME の入口・お知らせ・助手ライフの家で決まって使う絵(2026-12-22 ホーム刷新)。着替えても替えない、ふだんの服の絵
+const ASSISTANT_ENTRY_ART = Object.freeze({
+  sorashido: assistantFullBodyImageOf('sorashido', ''), // 画面用の縮小版(fullbody-view)。原本 fullbody/ をじかに書かない(公開物から外れる)
+  momosukeFace: 'images/assistant/face/momosuke_normal.PNG', draFace: 'images/assistant/face/dra_normal.PNG',
+});
 // その助手が(いま着ている服で)全身画を持っていれば絵の置き場所を返す。服の全身画が無いときは null(今の立ち絵へ)
 const assistantFullBodyImage = (who, expression = 'happy') => {
   if (!who || !who.id) return null;
@@ -20252,8 +20257,8 @@ const ASSISTANT_XMAS_HOME_LINES = Object.freeze({
     { e:'happy', t:"どうだ、この星のめがね。赤い鼻もつけてるんだぞ。えへへ", outfit:'santa' },
   ],
   atsu: [
-    { e:'happy', t:"{name}、クリスマスイベント始まったね。事件簿、俺とソラシドで解くから見てて笑" },
-    { e:'wink', t:"ソラシドには負けたくないんだよね笑 手がかり、ちゃんと拾っていこ" },
+    { e:'happy', t:"{name}、クリスマスイベント始まったね。事件簿、俺とばこっちゃんで解くから見てて笑" },
+    { e:'wink', t:"ばこっちゃんには負けたくないんだよね笑 手がかり、ちゃんと拾っていこ笑" },
     { e:'excited', t:"黒いサンタ、レイドで上いこうぜ！ 無料の3回は毎日使い切ってこ笑" },
     { e:'normal', t:"「Dear Santa」のHELL、もう触った？ 俺はとりあえず突っ込む笑" },
     { e:'wink', t:"探偵の衣装、ビートP交換所にあるよ。俺のは黒いコートね笑", notOutfit:'santa' },
