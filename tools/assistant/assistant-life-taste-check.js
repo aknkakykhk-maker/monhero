@@ -144,7 +144,7 @@ const check = (name, ok, detail = '') => { console.log(`${ok ? 'OK' : 'NG'}: ${n
       await page.locator('[data-assistant-life-board]').screenshot({ path: path.join(shotDir, `taste-board-small-${w}.png`) }).catch(() => {});
       await page.locator('[data-assistant-life-board]').click({ timeout: 4000 }).catch(() => {}); await page.waitForTimeout(500);
       const bd = await page.evaluate(() => { const d = document.querySelector('[data-assistant-life-diary]'); return d ? { text: d.textContent, over: [...d.querySelectorAll('*')].filter(e => e.getBoundingClientRect().right > window.innerWidth + 1).length } : null; });
-      check(`${T}⑤ 掲示板に「好きになってきたみたい」が1件ずつ出る`, !!bd && /ピクシーを 好きになってきた/.test(bd.text) && /オボロゲソウが 前ほど苦手じゃ なくなってきた/.test(bd.text) && bd.over === 0, bd ? bd.text.replace(/\s+/g, ' ').slice(0, 160) : 'なし');
+      check(`${T}⑤ 掲示板に「好きになってきたみたい」が1件ずつ出る`, !!bd && /ピクシーを 好きになってきた/.test(bd.text) && /オボロゲソウが 前ほど苦手じゃないみたい/.test(bd.text) && bd.over === 0, bd ? bd.text.replace(/\s+/g, ' ').slice(0, 160) : 'なし');
       await shot(page, `taste-board-${w}`);
       await page.close();
     }
