@@ -32,6 +32,49 @@ ${RF_H} .mh-enh-chips{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:4
 /* 魂格特性・お布施: 区切りのタブと、足のボタン */
 ${RF_H} :is([data-soul-trait-screen],[data-mh-offering]) [role="tab"]{border:0;border-radius:9px;font-size:13px;color:#9fb0a6;background:linear-gradient(#0006,#0000 45%),#1a2723;box-shadow:inset 0 2px 4px #000a,0 0 0 1px #47574f!important}
 ${RF_H} :is([data-soul-trait-screen],[data-mh-offering]) [role="tab"][aria-selected="true"]{border:3px solid transparent;color:#ffe9a0;background:${rfStone('#5e8274', 90, 30)};box-shadow:0 0 0 1.5px #0a0d0c,0 3px 0 1.5px #5a3d12!important;text-shadow:0 0 7px #ffb52e,0 1px 2px #000}
+/* ---- 神殿の途中の画面(確認・固有技を選ぶ): 札は磨いた石、費用は暗い石の帯に金の字 ---- */
+${RF_H} .mh-temple-card:not(.mh-mb-card){border:2px solid transparent;border-radius:12px;background:linear-gradient(#14231eeb,#101c18eb) padding-box,var(--rf-st) 0 0/240px padding-box,linear-gradient(#2d4a40,#2d4a40) padding-box,${RF_IRON};box-shadow:0 0 0 1.5px #0a0d0c}
+${RF_H} button.mh-temple-card:not(.mh-mb-card){background:linear-gradient(#0b151240,#0b151280) padding-box,var(--rf-st) 60px 30px/240px padding-box,linear-gradient(#38544a,#38544a) padding-box,${RF_IRON};box-shadow:0 0 0 1.5px #0a0d0c,0 3px 0 1.5px #1a2621}
+${RF_H} button.mh-temple-card:not(.mh-mb-card):is(.is-on,[aria-pressed="true"]){border-width:3px;padding:11px;background:${rfStone('#5e8274', 90, 30)};box-shadow:0 0 0 1.5px #0a0d0c,0 3px 0 1.5px #5a3d12}
+${RF_H} .mh-temple-card:not(.mh-mb-card) :is(.text-slate-400,.text-slate-500){color:#d5ded4}
+${RF_H} button.mh-temple-card:not(.mh-mb-card):is(.is-on,[aria-pressed="true"]) *{text-shadow:0 1px 2px #000}
+${RF_H} .mhp-plate-row{border:2px solid transparent;border-radius:12px;color:#fff3cf;background:${RF_POLISH} padding-box,var(--st-gold) border-box;box-shadow:0 0 0 1.5px #0a0d0c}
+${RF_H} .mhp-plate-row b{font-size:16px;color:#ffd96a}${RF_H} .mhp-plate-row b.is-short{color:#ff8f86}
+@media(max-width:359px){${RF_H} .mhp-plate-row b{font-size:13px}}
+/* ---- 固有技の強化(詳細の窓の中)と、オリジナル強化のシート ---- */
+${RF_H} [data-unique-point-box]{padding:9px;border:2px solid transparent;border-radius:14px;background:linear-gradient(#14231eeb,#101c18eb) padding-box,var(--rf-st) 0 0/240px padding-box,linear-gradient(#2d4a40,#2d4a40) padding-box,${RF_IRON}}
+${RF_H} [data-unique-point-box="on"]{background:linear-gradient(#14231eeb,#101c18eb) padding-box,var(--rf-st) 0 0/240px padding-box,linear-gradient(#2d4a40,#2d4a40) padding-box,var(--st-gold) border-box}
+${RF_H} [data-unique-point-box]>div:first-of-type>div{font-size:13px;color:#ffe9a0}
+${RF_H} [data-unique-point-box] [class*="text-[8px]"]{font-size:10px;color:#c9d6cd}${RF_H} [data-unique-point-box] [class*="text-[9px]"]{font-size:11px;color:#d5ded4}
+${RF_H} [data-unique-point-row]{position:relative;overflow:hidden;padding:8px 9px;border:0;border-radius:10px;background:${RF_POLISH};box-shadow:inset 0 1px 3px #000,0 0 0 1px #6f857a}
+${RF_H} [data-unique-point-row="on"]{box-shadow:inset 0 1px 3px #000,0 0 0 2px #e0ad45}
+${RF_H} [data-unique-point-row]>div:first-of-type>span:first-child{font-size:13px;color:#fff3cf}${RF_H} [data-unique-point-row]>div:first-of-type>span:last-child{font-size:13px;color:#ffd96a}
+${RF_H} [data-unique-point-row] span.w-8{width:40px;font-size:16px;color:#ffd96a}
+${RF_H} [data-unique-point-box] button{min-height:44px;border:2px solid transparent;border-radius:11px;font-size:13px;color:#fff6dc;opacity:1;background:${rfStone('#587568', 150, 40)};${RF_CARVE};box-shadow:0 0 0 1.5px #0a0d0c,0 3px 0 1.5px #3b2a12}
+${RF_H} [data-unique-point-row] button.w-9{width:44px;font-size:20px}
+${RF_H} [data-unique-point-box] button:is(.bg-amber-600,[data-unique-boost-open]):enabled{color:#2f1b02;text-shadow:0 1px 0 #fff6;background:${rfStone('#e2b048', 20, 70)};box-shadow:0 0 0 1.5px #0a0d0c,0 3px 0 1.5px #6b430f}
+${RF_H} :is([data-unique-point-box],[data-unique-boost-panel]) button:disabled{color:#99a39e;opacity:1;background:#2b302e;box-shadow:inset 0 0 0 1.5px #4a524e;text-shadow:none}
+${RF_H} :is([data-unique-point-box],[data-unique-boost-panel]) button:enabled:active{transform:translateY(3px);box-shadow:0 0 0 1.5px #0a0d0c}
+${RF_H} [data-unique-boost-panel]{border:3px solid transparent;border-bottom:0;background:linear-gradient(#14231eeb,#101c18eb) padding-box,var(--rf-st) 0 0/240px padding-box,linear-gradient(#2d4a40,#2d4a40) padding-box,var(--st-gold) border-box}
+${RF_H} [data-unique-boost-panel] button{border:2px solid transparent;border-radius:11px;color:#fff6dc;background:${rfStone('#587568', 150, 40)};${RF_CARVE};box-shadow:0 0 0 1.5px #0a0d0c,0 3px 0 1.5px #3b2a12}
+${RF_H} [data-unique-boost-panel] [role="tab"][aria-selected="false"]{border:0;color:#9fb0a6;background:linear-gradient(#0006,#0000 45%),#1a2723;box-shadow:inset 0 2px 4px #000a,0 0 0 1px #47574f}
+${RF_H} [data-unique-boost-panel] [role="tab"][aria-selected="true"]{border:3px solid transparent;color:#ffe9a0;background:${rfStone('#5e8274', 90, 30)};box-shadow:0 0 0 1.5px #0a0d0c,0 3px 0 1.5px #5a3d12;text-shadow:0 0 7px #ffb52e,0 1px 2px #000}
+${RF_H} [data-unique-boost-panel] button.w-6{border:0;color:#d5ded4;background:none;box-shadow:none}
+${RF_H} [data-unique-boost-commit]:enabled{color:#2f1b02;text-shadow:0 1px 0 #fff6;background:${rfStone('#e2b048', 20, 70)};box-shadow:0 0 0 1.5px #0a0d0c,0 4px 0 1.5px #6b430f}
+${RF_H} [data-unique-boost-row]{border:2px solid transparent;border-radius:12px;background:linear-gradient(#0b151240,#0b151280) padding-box,var(--rf-st) 60px 30px/240px padding-box,linear-gradient(#38544a,#38544a) padding-box,${RF_IRON}}
+${RF_H} [data-unique-boost-row][data-on]{background:linear-gradient(#0b151230,#0b151260) padding-box,var(--rf-st) 60px 30px/240px padding-box,linear-gradient(#4a665b,#4a665b) padding-box,var(--st-gold) border-box}
+${RF_H} [data-unique-boost-row] [class*="text-[9px]"]{font-size:11px;color:#d5ded4}${RF_H} [data-unique-boost-panel] :is(.text-slate-400,.text-slate-500){color:#c9d6cd}
+@media(max-width:359px){${RF_H} [data-unique-boost-head]>div:first-child{flex-wrap:wrap;row-gap:2px}}
+/* ---- マスモンの登録(戦いの結果から): 本人を円盤石の前に立たせる石の窓 ---- */
+${RF_H} [data-masu-register-rite] .mh-rite{z-index:91000}
+${RF_H} [data-masu-register]>div{gap:12px;padding:14px;border:3px solid transparent;border-radius:18px;background:linear-gradient(#14231eeb,#101c18eb) padding-box,var(--rf-st) 0 0/240px padding-box,linear-gradient(#2d4a40,#2d4a40) padding-box,var(--st-gold) border-box}
+${RF_H} [data-masu-register-art]{display:flex;align-items:flex-end;justify-content:center;width:176px;height:176px;margin:0 auto 8px;background:${RF_DISC} 50% 50%/100% no-repeat}
+${RF_H} [data-masu-register-art]>img{width:148px;height:148px;margin-bottom:6px;object-fit:contain;object-position:50% 100%;filter:drop-shadow(0 5px 3px #000b)}
+${RF_H} [data-masu-register] h3{font-size:20px;color:#fff3cf;${RF_CARVE}}${RF_H} [data-masu-register] h3+div{font-size:11px;color:#d5ded4}
+${RF_H} [data-masu-register] input{min-height:48px;border:0;font-size:16px;background:${RF_POLISH};box-shadow:inset 0 1px 3px #000,0 0 0 1px #6f857a}
+${RF_H} [data-masu-register] button{min-height:48px;border:3px solid transparent;border-radius:12px;font-size:13px;color:#fff6dc;background:${rfStone('#587568', 150, 40)};${RF_CARVE};box-shadow:0 0 0 1.5px #0a0d0c,0 4px 0 1.5px #3b2a12}
+${RF_H} [data-masu-register] button[data-masu-register-go]{font-size:16px;color:#2f1b02;text-shadow:0 1px 0 #fff6;background:${rfStone('#e2b048', 20, 70)};box-shadow:0 0 0 1.5px #0a0d0c,0 4px 0 1.5px #6b430f}
+@media(max-height:480px){${RF_H} [data-masu-register-art]{width:92px;height:92px;margin-bottom:2px}${RF_H} [data-masu-register-art]>img{width:78px;height:78px}${RF_H} [data-masu-register]>div{gap:7px;padding:8px 14px 12px}}
 /* 魂格特性の一覧: 印を彫った石板が2列に並ぶ(C組の形を引き取った物) */
 ${RF_H} [data-soul-trait-list]{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start;gap:10px 8px;padding:3px 3px 12px}
 ${RF_H} [data-soul-trait-list]>*{margin:0!important}${RF_H} [data-soul-trait-list]>div{grid-column:1/-1}

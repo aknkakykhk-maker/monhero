@@ -48,7 +48,7 @@ function UniqueBoostSheet({ masu, skillKey, onClose, onCommit }) {
             <div className="min-w-0 flex items-baseline gap-1.5"><span className="truncate text-[15px] font-black text-white">{skillName}</span><span className="shrink-0 text-[11px] font-mono font-black text-amber-300">Lv.{level}</span></div>
             <div className="shrink-0 flex items-center gap-1 text-[11px] font-black text-amber-300"><Sparkles size={12}/>未使用 固有技P {normalized.uniqueSkillPoints.toLocaleString()}</div>
           </div>
-          <div className="mt-1.5 text-[12px] font-black text-amber-200 [@media(orientation:landscape)_and_(max-height:520px)]:hidden [[data-mh-view-rotation=true]_&]:hidden">✨ オリジナル強化(この技だけに効きます)</div>
+          <div className="mt-1.5 text-[12px] font-black text-amber-200 [@media(orientation:landscape)_and_(max-height:520px)]:hidden [[data-mh-view-rotation=true]_&]:hidden">{homeRefreshOn()?'':'✨ '}オリジナル強化(この技だけに効きます)</div>
           {/* 横で背が低いときは説明を畳み、行が見える場所を広くする(2026-11-07 実画面で1行しか見えなかった) */}
           <div className="mt-0.5 text-[10px] font-bold leading-relaxed text-slate-400 [@media(orientation:landscape)_and_(max-height:520px)]:hidden [[data-mh-view-rotation=true]_&]:hidden">Lv.8 になった固有技に、余った固有技Pで強化を積めます。合体でこの技を引き継ぐと、強化も一緒に引き継ぎます。</div>
           <div className="mt-2 grid grid-cols-3 gap-2 [@media(orientation:landscape)_and_(max-height:520px)]:mt-1 [[data-mh-view-rotation=true]_&]:mt-1" role="tablist">
@@ -66,7 +66,7 @@ function UniqueBoostSheet({ masu, skillKey, onClose, onCommit }) {
             const maxSteps = uniqueBoostMaxSteps(def);
             const canAdd = applies && target < maxSteps && remaining >= def.stepCost;
             return (
-              <div key={def.id} data-unique-boost-row={def.id} data-unique-boost-applies={applies ? '1' : '0'}
+              <div key={def.id} data-unique-boost-row={def.id} data-unique-boost-applies={applies ? '1' : '0'} data-on={target > have ? '' : undefined}
                 className={`rounded-2xl border px-3 py-2 ${!applies ? 'border-white/5 bg-slate-900/60 opacity-50' : target > have ? 'border-amber-400/80 bg-amber-950/20' : 'border-white/10 bg-slate-800/50'}`}>
                 <div className="flex items-start justify-between gap-2 min-w-0">
                   <div className="min-w-0">

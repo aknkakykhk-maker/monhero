@@ -493,19 +493,22 @@ function GaveUpScreen({
 function MasuRegisterModal({
   mainHero, masuNameInput, registerMasuMon, setMasuNameInput, setShowMasuRegisterModal,
 }) {
+  // 新しい見た目(homeRefreshOn)では、登録した瞬間に再生と同じ演出で生まれる。保存は演出の前に済んでいる
+  const [born, setBorn] = useState(null), sent = useRef(false); // sent: 続けて押しても、登録は1体だけにする
+  if (born) return <div data-masu-register-rite><RefreshDiscRite masu={born} base={ALL_PLAYER_MONSTERS[born.baseId]} born={{ note: `絆Lv.${bondLevelInfo(born.bondXp).level}を引き継いで、マスモンになりました`, label: '結果へ戻る' }} onClose={() => setShowMasuRegisterModal(false)}/></div>;
   return (
 
-    <div className="fixed inset-0 flex items-center justify-center p-6" style={{position:'fixed',inset:0,paddingTop:'max(24px, env(safe-area-inset-top))',paddingBottom:'max(24px, env(safe-area-inset-bottom))',backgroundColor:'rgba(0,0,0,0.92)',zIndex:90000}}>
+    <div data-masu-register className="fixed inset-0 flex items-center justify-center p-6" style={{position:'fixed',inset:0,paddingTop:'max(24px, env(safe-area-inset-top))',paddingBottom:'max(24px, env(safe-area-inset-bottom))',backgroundColor:'rgba(0,0,0,0.92)',zIndex:90000}}>
       <div className="bg-slate-900 border-2 border-pink-500 rounded-3xl p-6 w-full max-w-sm flex flex-col gap-4 shadow-2xl">
         <div className="text-center">
-          <div className="text-4xl mb-2">🐾</div>
+          {homeRefreshOn()?<div data-masu-register-art><img src={mainHero?.imgUrl||mainHero?.iconUrl} alt="" draggable={false}/></div>:<div className="text-4xl mb-2">🐾</div>}
           <h3 className="text-lg font-black text-white">マスモンとして登録</h3>
-          <div className="text-[10px] text-slate-400 mt-1">名前を付けて保存すると、今回得た絆レベル・強化ポイントが引き継がれます。同じ種でも違う名前で複数登録できます。</div>
+          <div className="text-[10px] text-slate-400 mt-1">{homeRefreshOn()?jaWrap('絆レベルと強化ポイントを引き継ぎます'):'名前を付けて保存すると、今回得た絆レベル・強化ポイントが引き継がれます。同じ種でも違う名前で複数登録できます。'}</div>
         </div>
         <input type="text" value={masuNameInput} onChange={e=>setMasuNameInput(e.target.value.slice(0,12))} placeholder={mainHero?.name||'名前'} maxLength={12} className="w-full bg-black/40 border border-white/10 rounded-xl px-4 py-3 text-white text-center font-black focus:outline-none focus:border-pink-400"/>
         <div className="flex gap-2">
           <button onClick={()=>setShowMasuRegisterModal(false)} className="w-2/5 bg-slate-800 text-slate-400 py-3 rounded-2xl font-black text-xs uppercase active:scale-95">キャンセル</button>
-          <button onClick={()=>{ registerMasuMon(masuNameInput); setShowMasuRegisterModal(false); }} className="w-3/5 bg-pink-600 text-white py-3 rounded-2xl font-black text-xs uppercase shadow-lg active:scale-95">登録する</button>
+          <button data-masu-register-go onClick={()=>{ if(sent.current) return; sent.current=true; const made=registerMasuMon(masuNameInput); if(made&&homeRefreshOn()) setBorn(made); else setShowMasuRegisterModal(false); }} className="w-3/5 bg-pink-600 text-white py-3 rounded-2xl font-black text-xs uppercase shadow-lg active:scale-95">登録する</button>
         </div>
       </div>
     </div>

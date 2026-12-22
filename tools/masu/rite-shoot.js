@@ -59,7 +59,8 @@ const serve = () => new Promise((ok) => { const s = http.createServer((q, r) => 
     for (const re of sc.go || []) { if (!(await tap(re))) { await page.screenshot({ path: out.replace(/\.\w+$/, '-stop.png') }); throw new Error('押せなかった: ' + re); } await page.waitForTimeout(700); if (!sc.keep) await s.dismissOverlays(4); }
     if (sc.fill) { await page.fill(...sc.fill); await page.waitForTimeout(300); }
     await page.waitForTimeout(1200);
-    if (process.env.RITE_CPU && sc.hit) { // 演出そのものの重さ: 決めるボタンを押してから MS ミリ秒の CPU とコマの間
+    const plan = async () => {if (sc.plan && !sc.noplan && process.env.RITE_PLAN !== '0') { await tap(/^100P$/); for (const n of ['ちから', 'ライフ', '零']) await tap(new RegExp(`^${n}.*を(増やす|上げる)$`)); await page.waitForTimeout(200); } };
+    if (process.env.RITE_CPU && sc.hit && process.env.RITE_CPU !== 'idle') { await plan(); // 演出そのものの重さ: 決めるボタンを押してから MS ミリ秒の CPU とコマの間
       const cdp = await page.context().browser().newBrowserCDPSession(), cpu = async () => (await cdp.send('SystemInfo.getProcessInfo')).processInfo.reduce((n, p) => n + p.cpuTime, 0);
       if (sc.pre) { await tap(sc.pre); await page.waitForTimeout(400); }
       await page.evaluate(() => { const g = window.__gap = []; let last = performance.now(); const f = (t) => { g.push(t - last); last = t; requestAnimationFrame(f); }; requestAnimationFrame(f); });
@@ -76,7 +77,7 @@ const serve = () => new Promise((ok) => { const s = http.createServer((q, r) => 
     await page.clock.install(); await page.clock.pauseAt(Date.now() + 1000);
     // CSS の動きも同じ時計で進める
     const css = (dt) => page.evaluate((d) => { for (const a of document.getAnimations()) { if (a.playState === 'running') a.pause(); if (a.playState === 'paused') a.currentTime = (Number(a.currentTime) || 0) + d; } }, dt);
-    if (sc.plan && !sc.noplan && process.env.RITE_PLAN !== '0') { await tap(/^100P$/); for (const n of ['ちから', 'ライフ', '零']) await tap(new RegExp(`^${n}.*を(増やす|上げる)$`)); await page.waitForTimeout(200); }
+    await plan();
     if (sc.pre) { await tap(sc.pre); await page.waitForTimeout(300); }
     if (sc.hit) { if (process.env.RITE_LUCK) await page.evaluate((v) => { Math.random = () => v; }, Number(process.env.RITE_LUCK)); if (!(await tap(sc.hit, !!sc.pre))) { await page.screenshot({ path: out.replace(/\.\w+$/, '-stop.png') }); throw new Error('決めるボタンが見つからない'); } for (let i = 0; i < (sc.plan ? 2 : 20); i += 1) { await page.waitForTimeout(sc.plan ? 25 : 60); await css(0); if (await page.evaluate(() => !document.querySelector('.mh-rite') || document.querySelector('.mh-rite[data-ready]'))) if (i > 8) break; } }
     const shots = []; let ff = null;
