@@ -43,5 +43,15 @@ const warmTag = warmAt < 0 ? '' : play.slice(warmAt, play.indexOf('</div>', warm
 const flashCls = flashAt < 0 ? '' : (play.slice(flashAt, flashAt + 400).match(/className="([^"]*)"/) || [])[1] || '';
 check('能力名の文字を、見えないまま(visibility:hidden)最初から置いておく', !!warmTag && /visibility:'hidden'/.test(warmTag) && /aria-hidden="true"/.test(warmTag) && /m\.ability\.name/.test(warmTag));
 check('置いておく能力名は、表示と同じ文字の大きさ・太さ(text-lg font-black)', /text-lg font-black/.test(warmTag) && /text-lg/.test(flashCls) && /font-black/.test(flashCls), flashCls.slice(0, 60));
+// 叩いた瞬間に新しい層・並べ直しを作らない(2026-12-22 社長「いまだにモンスターノーツ取るとかくつくとこがある」)。実際の数は rhythm-monster-hit-layers.js で数える
+const site = fs.readFileSync(path.join(ROOT, 'tools/site-source.html'), 'utf8');
+check('叩いた瞬間に層を作らない形は既定で入(値 off のときだけ前の動き)', /const rhythmMonSteadyOn=\(\)=>\{try\{return typeof localStorage==='undefined'\|\|localStorage\.getItem\(RHYTHM_MON_STEADY_KEY\)!=='off';\}/.test(mode) && play.includes("data-rhythm-mon-steady={monSteadyOn?'1':undefined}"));
+check('両サイドの絵・光の輪・能力名の札は、曲の前から層にしておく', ['[data-rhythm-side-monster-art]{will-change:transform}', '[data-rhythm-side-monster]::after{will-change:transform,opacity}', '[data-rhythm-ability-flash]{animation:none;will-change:transform,opacity}'].every((t) => mode.includes(`[data-rhythm-play-area][data-rhythm-mon-steady="1"] ${t}`)));
+check('能力名の札は隠さず(visibility を使わず)透明度だけで出し、次の能力名を先に書いておく', /if\(monSteadyOn\)el\.style\.opacity=on\?'1':'\.001';/.test(play) && /show\(false\);primeAbilityFlash\(\);/.test(play) && /warmSlideBands\([^\n]*\n(?:\/\*[^\n]*\n)?primeAbilityFlash\(\);/.test(play));
+check('能力の残り時間は、出し入れ(hidden)せず空白1文字で場所を残す(上の帯を並べ直さない)', /if\(!monSteadyOn&&!badge\.hidden\)badge\.hidden=true;/.test(play) && /if\(!monSteadyOn&&badge\.hidden!==\(text===''\)\)/.test(play) && /if\(badge&&badge\.hidden&&monSteadyOn&&monHasAbility\)\{badge\.hidden=false;badge\.style\.willChange='transform';/.test(play));
+check('ラッキーラッシュの札は置いたまま使い回す(演奏画面全体を作り直さない)', /const el=monSteadyOn\?luckBannerElRef\.current:null;/.test(play) && /ref=\{luckBannerElRef\} data-rhythm-lucky-banner data-steady="1" data-on="0"/.test(play) && site.includes('[data-rhythm-lucky-banner][data-steady="1"][data-on="0"]{animation:none;opacity:.001}'));
+const frames = (n) => (site.match(new RegExp(`@keyframes ${n}(\\{.*\\}\\})`)) || [])[1];
+check('ラッキーラッシュの札の2つの動きは同じ中身(流し直すために名前だけ違う)', !!frames('mhRhythmLuckyBanner') && frames('mhRhythmLuckyBanner') === frames('mhRhythmLuckyBanner2'));
+check('実機の記録(stats.mon)に、直しが入っていたかを残す(i.st)', play.includes('st:monSteadyOn?1:0'));
 console.log(failed ? `\n${failed} 件 NG` : '\nすべてOK');
 process.exit(failed ? 1 : 0);

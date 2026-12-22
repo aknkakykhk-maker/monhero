@@ -336,6 +336,13 @@ const totalsBody = (a1) => JSON.stringify([{ kind: 'a', tier: 1, total_damage: a
       read(P + '35-raid-jack.jsx').includes("const RAID_JACK_RHYTHM_DIFFICULTY_FACTORS = Object.freeze({ EASY: 0.25, NORMAL: 0.40, HARD: 0.55, EXPERT: 0.75, MASTER: 1.0, HELL: 1.5 });")
       && !read(P + '35-raid-jack.jsx').includes('raidXmasChain'));
   }
+  // 2026-12-22 総点検82番: 報酬を確かめている間に使った回数・買い足し・再送待ちを巻き戻さない(保存する直前に読み直し、受け取りの印だけを足す)
+  {
+    const app82 = read(P + '60-app.jsx'), i82 = app82.indexOf('const claimRaidXmasRewards = async'), body82 = app82.slice(i82, app82.indexOf('finally { raidXmasClaimingRef.current = false; }', i82));
+    const at = (t) => body82.indexOf(t);
+    check('報酬の受け取りは、確かめたあとで保存を読み直し、印だけを足す', at('raidJackCollectDueRewards(state') > 0 && at('const latest = await raidXmasLoadState();') > at("storeGet('mh_gifts'") && at('raidJackNormalizeState({ ...latest, claimed:[...latest.claimed') > at('const latest =') && at('before:latest, next:nextState') > 0 && !body82.includes('{ ...state,'));
+    check('戦いの結果は、通信を待たずに出してから中身を差しかえる(123番)', /const sending=raidXmasAddDamage\([\s\S]{0,400}?setRaidJackResult\(\{ev:'xmas',hitId:run\.hitId/.test(app82) && /const res=await sending;\s*patchResult\(/.test(app82));
+  }
   console.log(failed ? `\nNG ${failed} 件` : '\nOK: クリスマスのレイドの定義と回数・与ダメージの口');
   process.exit(failed ? 1 : 0);
 })();
