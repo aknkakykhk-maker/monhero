@@ -3,9 +3,9 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const assert = require('node:assert/strict');
-const {execFileSync} = require('node:child_process');
+const {execFileSync,spawn} = require('node:child_process');
 const {generated,source,digest} = require('./site-proof');
-const {revision,differences,generatedFiles} = require('./site-revision');
+const {revision,differences,generatedFiles,identical,markPrepared} = require('./site-revision');
 const clock = require('./site-time');
 const root = path.resolve(__dirname,'..');
 const read = f => fs.readFileSync(path.join(root,f),'utf8');
@@ -43,6 +43,27 @@ function verifyBase(base,stamp) {
   }
   console.log('配信の変更',changed.length,'件 / 更新のお知らせ',before,'→',stamp);
 }
+// 今の版・別の場所でもう一度作った今の版・比べる元を、同時に1から作る(順番に作ると CSS と変換を3回待つ)。
+// どれも控えを使わない独立した組み立て。2回の今の版が1バイトでも違えば止める。
+async function build(file,base) {
+  const node = (...args) => new Promise((done,fail)=>spawn(process.execPath,args,{cwd:root,stdio:'inherit'})
+    .on('error',fail).on('exit',code=>code===0 ? done() : fail(Error('組み立てに失敗 '+args.slice(0,2).join(' ')))));
+  const again = ref => node('-e',"require('./tools/site-revision').revision(process.argv[1])",ref);
+  // 組み立ての材料も時刻も比べる元と全部同じ(文書だけなど)なら、比べる元は作らず、別の場所で作った今の版を使う
+  const head = clock.commit('HEAD'), old = clock.commit(base), copy = identical(old,head);
+  const all = await Promise.allSettled([node('tools/build.js','--from-parts'),again(head),...(copy ? [] : [again(old)])]);
+  for (const r of all) if (r.status==='rejected') throw r.reason;
+  if (copy) markPrepared(head);
+  await record(file,base);
+  sameTwice();
+}
+function sameTwice() {
+  const second = revision('HEAD'), names = generatedFiles(root);
+  assert.deepEqual([...second.files].sort(),names,'2回の組み立てで、できたファイルの一覧が違います');
+  const bad = names.filter(f=>!second.get(f).equals(fs.readFileSync(path.join(root,f))));
+  assert.ok(names.length && !bad.length,'2回の組み立てで内容が違います '+bad.slice(0,8).join(' / '));
+  console.log('OK: 別の場所で1から作り直した今の版と、生成物',names.length,'件が全部一致');
+}
 async function record(file,base) {
   const stamp = verifyInputs();
   if (base) verifyBase(base,stamp);
@@ -50,5 +71,5 @@ async function record(file,base) {
   fs.writeFileSync(file,JSON.stringify(table)+'\n',{flag:'wx'});
   console.log('版',stamp,'/ 配信',Object.keys(table.files).length,'件 / 生成物',table.count,'件');
 }
-module.exports = {verifyInputs,verifyBase,record};
-if (require.main===module) record(...process.argv.slice(2)).catch(e=>{console.error(e);process.exitCode=1;});
+module.exports = {verifyInputs,verifyBase,record,build,sameTwice};
+if (require.main===module) (process.argv[2]==='build' ? build(...process.argv.slice(3)) : record(...process.argv.slice(2))).catch(e=>{console.error(e);process.exitCode=1;});

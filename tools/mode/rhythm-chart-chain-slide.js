@@ -118,7 +118,7 @@ const buildChain=(grid,len,from,to,width,bend)=>{
 const maxSegSpeed=(note,gridMs)=>{let m=0;const q=note.slidePoints;for(let i=1;i<q.length;i++){const dt=(q[i].grid-q[i-1].grid)*gridMs/1000;if(dt>0)m=Math.max(m,Math.abs(q[i].lane-q[i-1].lane)/dt);}return m;};
 
 // 置く所と形を決める。notes は格子の譜面(書き換えない)。返り値 {notes, placed:[{kind,grid,len,speed}]}
-const applyChainSlides=(notes,audio,{difficulty,laneCount=6,difficulties=null,shapes=null}={})=>{
+const applyChainSlides=(notes,audio,{difficulty,laneCount=6,difficulties=null,shapes=null,scale=1}={})=>{
   const D=String(difficulty||'').toUpperCase(),rule=CHAIN_RULES[D];
   if(!rule||(Array.isArray(difficulties)&&!difficulties.map(x=>String(x).toUpperCase()).includes(D)))return {notes,placed:[]};
   const C=contextOf(audio),lens=lengthsOf(C);if(!lens.length)return {notes,placed:[]};
@@ -126,7 +126,9 @@ const applyChainSlides=(notes,audio,{difficulty,laneCount=6,difficulties=null,sh
   const lo=half,hi=laneCount-half;                 // 帯の真ん中が動ける範囲(レーン)
   const minutes=Math.max(.5,C.durationMs/60000);
   const already=notes.filter(n=>n.chainSlide).length;
-  const limit=Math.max(0,Math.min(rule.max,Math.round(rule.perMinute*minutes))-already);
+  // scale … 曲の一覧の chainSlideScale(2026-12-21・DEINOS PHAINEIN・社長「チェインスライドが無いから、もっと増やしたい」)。1分あたりの量だけを掛ける。1曲の上限(max)は変えない
+  const per=rule.perMinute*(Number.isFinite(Number(scale))&&Number(scale)>=1&&Number(scale)<=3?Number(scale):1);
+  const limit=Math.max(0,Math.min(rule.max,Math.round(per*minutes))-already);
   if(!limit)return {notes,placed:[]};
   const fixed=notes.filter(n=>n.monsterSlot||n.endingHold||n.mirrorFlick||n.refShape);
   const held=notes.filter(isHeld);

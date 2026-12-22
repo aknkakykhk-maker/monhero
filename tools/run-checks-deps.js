@@ -53,6 +53,36 @@ function partDefinitions() {
   return defs;
 }
 
+// 検査が require でたどる tools/ の道具(道具の先の道具も)。道具の説明文に出てくる部品の名前は数えない
+const LIB_SOURCES = new Map();
+function libSource(file) {
+  if (!LIB_SOURCES.has(file)) LIB_SOURCES.set(file, fs.readFileSync(file, 'utf8').replace(/^\s*(\/\/|\*).*$/gm, ''));
+  return LIB_SOURCES.get(file);
+}
+function libChains(checks) {
+  const next = new Map();
+  const of = (file) => {
+    if (next.has(file)) return next.get(file);
+    const out = [];
+    for (const m of libSource(file).matchAll(/require\(\s*['"](\.{1,2}\/[^'"]+)['"]\s*\)/g)) {
+      let t = path.resolve(path.dirname(file), m[1]);
+      if (!/\.(js|json)$/.test(t)) t += '.js';
+      if (/\.js$/.test(t) && t.startsWith(TOOLS_DIR + path.sep) && fs.existsSync(t)) out.push(t);
+    }
+    next.set(file, out);
+    return out;
+  };
+  const chains = new Map();
+  for (const c of checks) {
+    const file = path.join(TOOLS_DIR, c.split(' ')[0]);
+    if (!fs.existsSync(file)) continue;
+    const seen = new Set(), todo = of(file).slice();
+    while (todo.length) { const l = todo.pop(); if (l === file || seen.has(l)) continue; seen.add(l); todo.push(...of(l)); }
+    chains.set(c, seen);
+  }
+  return chains;
+}
+
 // checks: run-checks の検査コマンド('mode/x-check.js' や 'build.js --check')の一覧
 function buildDepIndex(checks) {
   const parts = listFiles(PARTS_DIR, /\.jsx$/, 'monster-hero/src/parts/');
@@ -110,6 +140,11 @@ function buildDepIndex(checks) {
     }
   }
   for (const [lib, users] of libUsers) for (const c of users) add(users.size <= LIB_DIRECT_MAX ? direct : ident, lib, c);
+  // 検査が、小さな道具を通して部品を読むとき(道具の中に '60-app.jsx' と書いてある)も、名指しと同じに扱う(2026-12-22)。
+  // 多くの検査が使う大きな道具(harness.js など)は、読む部品が検査と結び付かないので今までどおり名前で引く
+  const chain = libChains(checks), popular = new Map();
+  for (const libs of chain.values()) for (const l of libs) popular.set(l, (popular.get(l) || 0) + 1);
+  for (const [c, libs] of chain) for (const l of libs) if (popular.get(l) <= LIB_DIRECT_MAX) for (const rel of parts) if (libSource(l).includes(path.basename(rel))) add(direct, rel, c);
   // 絵・音・そのほかのファイル(索引に無いもの)は、ファイル名(拡張子つき)をソースに書いている検査を、その場で探す
   const named = (rel) => {
     if (direct.has(rel)) return direct.get(rel);
