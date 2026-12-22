@@ -1104,5 +1104,12 @@
   "w": 120,
   "h": 120,
   "where": "モンサクの編成の列・吹き出しの助手の顔(28〜34px)"
+ },
+ "images/assistant/fullbody-view/mua__happy.webp": {
+  "src": "da0098a127a18be3",
+  "out": "images/small-art/assistant/fullbody-view/mua__happy.webp",
+  "w": 306,
+  "h": 640,
+  "where": "モンサクの入口の部屋に立つみゅあ(高さ 170px ほど)"
  }
 }

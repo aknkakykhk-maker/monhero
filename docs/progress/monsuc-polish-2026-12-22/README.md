@@ -8,7 +8,9 @@
    - main に #10547(季節の服と会話)が先に入ったら、台詞の生成物 `data/monhero-success-script-*.js` がぶつかる。元の台本が両方の分そろっているのを見て `node tools/success/build-script.js` で作り直す。クリスマス1年目 `ev.season.xmas1.*` の行と `msxWearPick` は main の版を残す。`monsuc-xmas-season-check.js`・`monsuc-wear-browser-check.js` で確かめる
 2. **木の画面と合体の演出**(枝 `claude/success-wood-rooms-20261222`・この枝)。社長は「この形で決まり/進める」。1 の PR のあとに出す。手元の検査467本 OK
 3. 合体の円盤の絵の小さい写し(128KB)は、ギシキくんの枝 `claude/temple-refresh-d-20261222`(ed28cdcc)に入った。その部品で動かして確かめ済み: 1回目に読む背景と円盤の絵は 本番 431KB → 392KB(部屋が読む広場137KBを含む。演出だけなら255KB)、いちばん長いコマ 33ミリ秒(3回とも) / 回す部品がギシキくんの枝 `claude/temple-refresh-d-20261222` から main に入ったら、実物で撮り直す
-4. 入口の部屋を木にする(#10483 が main に入ってから。配置と中身はトビラくんのまま。木にする所: `.v-hm-refresh-action`・`.v-hm-new`・`.v-hm-tile`・`.v-scene.hm` のふち。下の共通メニューは触らない)。その時、飾りのモンスターを小さい写しにして、マスモンの画面と一覧を本番以下の重さにする(いま 約130〜160KB 重い)
+4. 入口の部屋(モンサクルーム)も木にした(`shots/v11-room.webp`。#10483 の配置と中身はそのまま・CSS だけ)。社長に見せる前。**#10563 が main に入ったら `MsxHomeDeco` の服の選び方(`msxWearPick`)と、こちらの小さい写し(`msxFaceSm`・`msxBodyS`)の両方を残す**
+   - 重さ(1回目に読む絵): 部屋 693 → 659KB・途中の育成あり 829 → 844KB(ピークの炎59KBを含む)/ マスモンの画面と一覧 1,523 → 1,102KB / 育てるモンスター 2,803 → 2,088KB
+   - 合体の円盤の絵は、神殿の祭壇の円盤のまま(12/22 窓口)
 5. M/B管理から開いたマスモンの画面は石にする(イッシンくんと、根の `data-msx-wood` の有無で分ける案)
 7. **モンサクの新しい効果音**(社長 OK 12/22。窓口: 大型アプデと一緒=印 `monsucBeta4` が入の時だけ)。この枝に入れてある
    - 入れた物: 意味ごとの24種(`data/success-sounds.js` の `SUCCESS_SFX_FILE`)と、合体の2本(`56-monsuc-fusefx.jsx`)。印は `monsucNewSe` か `monsucBeta4`。見本では `window.__MSX_NEWSE = true`

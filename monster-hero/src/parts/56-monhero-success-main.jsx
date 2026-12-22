@@ -406,6 +406,7 @@ function MonheroSuccessScreen({ onClose, callNameOf, bondLvOf, debug = false, st
   if (typeof msxAidLookCur !== 'undefined') msxAidLookCur = lookAid;
   useEffect(() => () => { if (typeof msxAidLookCur !== 'undefined') msxAidLookCur = null; }, []);
   useEffect(() => { if (typeof msxKitWarm === 'function') msxKitWarm(); }, []);
+  useEffect(() => { if (view === 'play' && typeof msxKitWarm === 'function') msxKitWarm(true); }, [view]);
   const [tutTurn, setTutTurn] = useState(null); // メインで説明の窓を1つ見たターン(1ターンに1つまで。保存しない)
   useEffect(() => {
     const on = () => setLayout(msxLayout());
@@ -622,11 +623,11 @@ function MsxHomeDeco({ data, entry = false }) {
     : muaFull ? { left: '23%', bottom: '11%', height: '34%' } : { left: '25%', bottom: '12%', height: '30%' };
   return (
     <div className="v-hm-deco" aria-hidden="true">
-      <span className="v-hm-deco-a" style={muaSpot}><i className="gs"/><img src={muaFull || msxBody('mua', 'happy')} alt="" draggable={false}/></span>
+      <span className="v-hm-deco-a" style={muaSpot}><i className="gs"/><img src={msxFaceSm(muaFull || msxBody('mua', 'happy'))} alt="" draggable={false}/></span>
       {mons.map((m, i) => (
         <span key={`${m.sp}-${i}`} className="v-hm-deco-m" style={{ ...spots[i], animationDelay: `${i * 0.7}s` }}><i className="gs"/>{m.colors && m.colors.some(Boolean) && typeof DyedMonsterImage === 'function'
           ? <DyedMonsterImage baseId={m.sp} src={msxMonImg(m.sp)} masuColors={m.colors} alt="" draggable={false} style={{ width: '100%', height: '100%', objectFit: 'contain' }}/>
-          : <img src={msxMonImg(m.sp)} alt="" draggable={false}/>}</span>
+          : <img src={msxBodyS(m.sp) || msxMonImg(m.sp)} alt="" draggable={false}/>}</span>
       ))}
     </div>
   );

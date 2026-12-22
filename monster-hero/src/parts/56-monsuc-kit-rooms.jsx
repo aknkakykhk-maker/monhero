@@ -1,6 +1,6 @@
 // モンサクの、育成中のほかの画面を木の見た目にする(12/22 社長「モンサクに入ってから出るまで全部を木に」)
-// 育成の始め・物語選び・ベースモン・マスモンの画面・合体・引退とアシスト効果・イベント図鑑・総合力ランキング。土台と素材は 56-monsuc-kit.jsx。
-// H は木にする画面の根(msxKitWood が data-msx-wood を付ける。M/B管理から開いたマスモンの画面には付かない)、D はイベント図鑑とランキングの決まりの共通の窓、Q はランキングの画面、P はその血統えらび
+// 育成の始め・物語選び・ベースモン・マスモンの画面・合体・引退とアシスト効果・イベント図鑑・総合力ランキング・入口の部屋。土台と素材は 56-monsuc-kit.jsx。
+// H は木にする画面の根(msxKitWood が data-msx-wood を付ける。M/B管理から開いたマスモンの画面には付かない)、D はイベント図鑑とランキングの決まりの共通の窓、Q はランキングの画面、P はその血統えらび、N は入口の部屋(モンサクルーム)
 const MSX_KIT_ROOMS_CSS = MSX_KIT_VARS.replace('.msx.kit{', ':is(.mh-msheet:has(.mdx-ttl),[data-msx-rk],body:has([data-msx-rk]) .mh-msheet){') + `
 /* 見出しの帯と道のり */
 H:not([data-msx-view="play"]) .v-hd{background:#1a0f08e6;border-bottom:1.5px solid #c9963f}H .v-steps>span{background:#1a0f08;border-color:#7d5a2c;color:#d9b877}H .v-steps>span.on{background:linear-gradient(#ffb347,#e8701a);border-color:#ffd976;color:#fff;text-shadow:0 1px 2px #5b1a03}H .v-steps>span.ok{background:#e0a336;border-color:#ffd976;color:#3a2010}
@@ -48,7 +48,7 @@ H .mm-gridw{background:var(--kc-panel)!important;border:1.5px solid #c9963f66!im
 H :is(button.mm-fav,button.mm-ed) *{color:inherit!important}
 /* 横: 下の帯は地を付けて一覧の上に。左半分が空いていた画面は、横いっぱいに使う */
 .msx.kit.land[data-msx-wood] .v-ft{background:#2b1708;box-shadow:0 -2px 0 #d9a94c;position:relative;z-index:4}.msx.kit.land[data-msx-wood] .v-ft>button{min-height:44px}
-.msx.kit.land[data-msx-wood]:not([data-msx-view="play"]) .v-body:not(.p1):not(.one){display:flex;flex-direction:column;overflow-x:hidden;overflow-y:auto}.msx.kit.land[data-msx-wood]:not([data-msx-view="play"]) .v-body:not(.p1):not(.one)>*{flex-shrink:0}
+.msx.kit.land[data-msx-wood]:not([data-msx-view="play"],[data-msx-view="home"]) .v-body:not(.p1):not(.one){display:flex;flex-direction:column;overflow-x:hidden;overflow-y:auto}.msx.kit.land[data-msx-wood]:not([data-msx-view="play"],[data-msx-view="home"]) .v-body:not(.p1):not(.one)>*{flex-shrink:0}
 .msx.kit.land[data-msx-wood] .v-body.p1{overflow-x:hidden;overflow-y:auto}.msx.kit.land[data-msx-wood] .msx-bmg,.msx.kit.land[data-msx-wood] .v-body>:has(>.msx-bm){grid-template-columns:repeat(6,minmax(0,1fr))!important}
 .msx.kit.land[data-msx-wood] .v-body:has(.r3-mscene,.r3-medal,.r3-gcard) .v-sayrow{grid-column:2;grid-row:auto;align-self:start;margin:0}.msx.kit.land[data-msx-wood] .v-body:has(.r3-mscene,.r3-medal,.r3-gcard) .v-st .br{display:flex}
 .msx.kit.land[data-msx-wood] .mm-gate .mm-desk{height:150px;flex:none}
@@ -63,6 +63,18 @@ H .v-ft>.mhg-plate:not(.thin):not(.msx-go-plate):enabled{border:13px solid!impor
 H .msx-ft3>.go{font-size:16.5px!important;letter-spacing:-.05em;padding:0 2px;white-space:nowrap}H .mcd .mcd-nmt{transform-origin:0 50%}
 H .ap-tile .ic[data-ki]::before{width:32px;height:32px;margin:-2px 0}H .ap-big .ic[data-ki]::before{width:46px;height:46px;margin:0}H .v-aidfeat .ic[data-ki]::before{width:38px;height:38px;margin:0}
 H .mm-card.mm-card{--pt-pic:#e3cb9a}H .mm-card.mm-card :has(>.mm-pics){background:#e3cb9a!important}
+/* 入口の部屋(モンサクルーム)。N = 部屋の根。下の共通メニュー・場面の絵・題字には触らない */
+N .v-hd{background:#1a0f08e6;border-bottom:1.5px solid #c9963f;color:#fff3d0}N .v-hd .ti{color:#fff3d0}
+N .v-hm-refresh.v-body,N .v-hm{background:none;color:#ffe6ac}N .v-hm-refresh .v-hm-refresh-logo{border-bottom-color:#c9963f66}
+N .v-hm-refresh .v-scene.hm,N .v-scene.hm{border:12px solid;border-image:var(--k-frame) 62/20px stretch;border-radius:0;box-shadow:0 4px 5px #0008;background-color:transparent}
+N .v-hm-refresh button.v-hm-refresh-action{border:13px solid;border-image:var(--k-go) 48 fill/16px stretch;border-radius:0;background:none;box-shadow:none;filter:drop-shadow(0 4px 3px #0009);padding:2px 4px;color:#fff}N .v-hm-refresh button.v-hm-refresh-action .v-hm-refresh-copy .t{-webkit-text-stroke:4px #7a2506;paint-order:stroke fill;text-shadow:0 2px 0 #5b1a03}N .v-hm-refresh button.v-hm-refresh-action .v-hm-refresh-copy :is(.d,.d2){color:#fff3d0;font-weight:900;text-shadow:0 1px 2px #5b1a03,0 0 2px #5b1a03}N .v-hm-refresh .v-hm-refresh-mark{background:#ffe6ac;border-color:#ffd976;color:#7a2506}N .v-hm-refresh .v-hm-refresh-action-arrow{color:#fff;text-shadow:0 1px 2px #5b1a03}
+N .v-hm-refresh button.v-hm-new:not(.v-hm-refresh-action){border:11px solid;border-image:var(--k-foot) 40 fill/13px stretch;border-radius:0;background:none;box-shadow:none;color:var(--kc-foot);text-shadow:0 2px 0 #2b1405;filter:drop-shadow(0 3px 2px #0008)}
+N .v-hm-refresh .v-hm-tile,N .v-hm-tile{border:11px solid;border-image:var(--k-board) 40 fill/12px stretch;border-radius:0;background:none;box-shadow:none;color:var(--kc-board);padding:0 2px;filter:drop-shadow(0 3px 2px #0008)}N .v-hm-tile :is(b,small),N .v-hm-refresh .v-hm-tile :is(b,small){color:inherit}
+N .v-hm-refresh h2{color:#ffe6ac}N .v-hm-refresh .v-hm-lead,N .v-hm-refresh .v-hm-lead small{color:#ffe6ac}
+N .v-hm-refresh .v-scene.hm{flex:none;box-sizing:border-box;min-height:150px}N .v-hm-refresh .v-scene.hm .v-nm small,N .v-scene.hm .v-nm small{color:#7a3f12}N .v-hm-refresh .v-scene.hm .v-nm{color:var(--kc-board)}
+.msx.kit.land[data-msx-wood][data-msx-view="home"] .v-hm-refresh .v-scene.hm{height:270px;max-height:none;aspect-ratio:auto}
+N .v-hm-cont:not(.v-hm-refresh-action){border:13px solid;border-image:var(--k-go) 48 fill/16px stretch;border-radius:0;background:none;box-shadow:none;filter:drop-shadow(0 4px 3px #0009);padding:2px 4px;color:#fff;text-shadow:0 1px 2px #5b1a03,0 0 3px #5b1a03}N .v-hm-cont+.v-hm-new:not(.v-hm-refresh-action){border:11px solid;border-image:var(--k-foot) 40 fill/13px stretch;border-radius:0;background:none;box-shadow:none;color:var(--kc-foot);-webkit-text-stroke:0;text-shadow:0 2px 0 #2b1405}
+.msx.kit.land[data-msx-wood][data-msx-view="home"] .v-body.v-hm-refresh{overflow-x:hidden;overflow-y:auto}
 /* イベント図鑑(共通の窓の中) */
 D .mh-msheet-box{background:linear-gradient(#0000,#0005),#2a1a0e var(--k-desk) 50% 0/cover;border:13px solid;border-image:var(--k-frame) 62 fill/21px stretch;border-radius:0;box-shadow:none;color:#fff3d0}D .mh-msheet-hd,D .mh-msheet-ft{background:#1a0f08d9;border-color:#c9963f}
 D .mh-msheet-btn,D .mdx-hbk{background:none;border:11px solid;border-image:var(--k-foot) 40 fill/12px stretch;border-radius:0;box-shadow:none;color:var(--kc-foot);padding:0 6px}
@@ -76,4 +88,4 @@ Q .mhg-seg{background:none!important;border:0!important;gap:5px}Q .mhg-seg>butto
 Q .mhg-tap{background:var(--kc-panel)!important;border:1.5px solid #c9963f66!important;box-shadow:0 3px 0 #0d0704!important}Q .mhg-tap[class*="pink"]{background:#5a3410!important;border-color:#ffd976!important}
 P>[class*="bg-slate-9"]{background:linear-gradient(#0000,#0005),#2a1a0e var(--k-desk) 50% 0/cover!important;border-color:#c9963f!important}
 P button[aria-pressed]{background:var(--kc-panel)!important;border-color:#c9963f66!important}P button[aria-pressed="true"]{background:#5a3410!important;border-color:#ffd976!important}P input{background:#1a0f08!important;border-color:#c9963f!important}P>div>div:last-child>button{background:none!important;border:11px solid!important;border-image:var(--k-foot) 40 fill/12px stretch!important;border-radius:0!important;color:var(--kc-foot)!important}
-`.replace(/(^|[},(])H(?=[ :{])/gm, (m, a) => a + MSX_KIT_H).replace(/(^|[},])D(?=[ {])/gm, (m, a) => a + ':is(.mh-msheet:has(.mdx-ttl),body:has([data-msx-rk]) .mh-msheet)').replace(/(^|[},])Q(?=[ >{])/gm, (m, a) => a + '[data-msx-rk]').replace(/(^|[},])P(?=[ >{])/gm, (m, a) => a + '[data-msx-rk] [data-picker-sheet]');
+`.replace(/(^|[},(])H(?=[ :{])/gm, (m, a) => a + MSX_KIT_H).replace(/(^|[},])D(?=[ {])/gm, (m, a) => a + ':is(.mh-msheet:has(.mdx-ttl),body:has([data-msx-rk]) .mh-msheet)').replace(/(^|[},])Q(?=[ >{])/gm, (m, a) => a + '[data-msx-rk]').replace(/(^|[},])P(?=[ >{])/gm, (m, a) => a + '[data-msx-rk] [data-picker-sheet]').replace(/(^|[},])N(?=[ {])/gm, (m, a) => a + '.msx.kit[data-msx-wood][data-msx-view="home"]');

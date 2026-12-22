@@ -37,10 +37,11 @@ const msxKitAidVars = () => (typeof MSX_AIDLOOK === 'object' ? Object.keys(MSX_A
 let msxKitWarmed = false;
 // 見た目の決まりは <head> に1つだけ置く(画面の中に style の部品を増やさない)。庭の絵(--kg)は、その月の物
 const msxKitStyle = (css, bg) => { if (typeof document === 'undefined') return null; let e = document.querySelector('style[data-msx-kit]'); if (!e) { e = document.createElement('style'); e.setAttribute('data-msx-kit', ''); document.head.appendChild(e); } const t = `${css}.msx.kit{--kg:url("${bg || 'images/success/scenes-3d/home-spring-day.webp'}")}`; if (e.textContent !== t) e.textContent = t; return null; };
-const msxKitWarm = () => { if (msxKitWarmed || !msxKit() || typeof Image === 'undefined') return; msxKitWarmed = true; ['images/success/kit/icons.webp', 'images/success/kit/icons2.webp', ...Object.values(MSX_KIT_SKIN.art)].forEach((u) => { const i = new Image(); i.src = u; }); };
+//   部屋では使わないトレーニングのメダル(train)だけは、育成に入ってから読む(playing)
+const msxKitWarm = (playing = false) => { if (!msxKit() || typeof Image === 'undefined') return; const get = (u) => { const i = new Image(); i.src = u; }; if (playing) { get(MSX_KIT_SKIN.art.train); return; } if (msxKitWarmed) return; msxKitWarmed = true; ['images/success/kit/icons.webp', 'images/success/kit/icons2.webp', ...Object.values(MSX_KIT_SKIN.art).filter((u) => u !== MSX_KIT_SKIN.art.train)].forEach(get); };
 const MSX_KIT_H = '.msx.kit[data-msx-wood]'; // 木の見た目にする画面(msxKitWood)
-// モンサクに入ってから出るまでを木にする(12/22 社長)。外の M/B管理から開いたマスモンの画面(fromOut)はほかの画面と同じ見た目のまま。入口の部屋(home)はトビラくんの受け持ちなので入れない
-const msxKitWood = (view, fromOut) => (msxKit() && ((view === 'box' && !fromOut) || ['play', 'start', 'basemon'].includes(view)) ? '' : undefined);
+// モンサクに入ってから出るまでを木にする(12/22 社長)。外の M/B管理から開いたマスモンの画面(fromOut)はほかの画面と同じ見た目のまま。入口の部屋(home)は、配置と中身は 56-monhero-success-main.jsx のまま、板とボタンの素材だけを替える
+const msxKitWood = (view, fromOut) => (msxKit() && ((view === 'box' && !fromOut) || ['home', 'play', 'start', 'basemon'].includes(view)) ? '' : undefined);
 // ===== 素材の表: 板・枠・ボタンの絵と、その上の字の色はここだけで替える =====
 // 別の素材(木のほか)にする時は、同じ名前・同じ切る位置の絵を描いて(tools/ui/render-kit/README.md の表)、この表の置き場所と色を替える。CSS のほうは触らない
 const MSX_KIT_SKIN = Object.freeze({

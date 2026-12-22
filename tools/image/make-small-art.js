@@ -25,6 +25,8 @@ const LIST = [
   // モンサクの編成の列・吹き出しの助手の顔(28〜34px で出す)
   ...fs.readdirSync(path.join(__dirname, '..', '..', 'monster-hero', 'images', 'assistant', 'face')).filter((f) => /\.png$/i.test(f)).sort()
     .map((f) => ({ src: `images/assistant/face/${f}`, max: 120, where: 'モンサクの編成の列・吹き出しの助手の顔(28〜34px)' })),
+  // モンサクの入口の部屋に立つみゅあ(高さ 170px ほどで出す)
+  { src: 'images/assistant/fullbody-view/mua__happy.webp', max: 640, where: 'モンサクの入口の部屋に立つみゅあ(高さ 170px ほど)' },
   { src: 'images/enemies/santa-black.png', max: 480, where: 'HOME のレイドボスの札(約 90×120 で出す)' },
   { src: 'images/enemies/santa-red.png', max: 480, where: 'HOME のレイドボスの札(倒したあと)' },
   ...['monhero_plaza', 'monhero_plaza_evening', 'monhero_night', 'forest_morning', 'forest_deep', 'forest_evening', 'forest_night']
