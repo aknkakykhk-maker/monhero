@@ -206,6 +206,8 @@ ${RG} [data-card-side]:not(.contents){border-left-color:#e0ad45;background:#0a14
 ${RG} [data-card-battle] .fixed.inset-0>.bg-slate-900{border:3px solid transparent;border-radius:16px;background:linear-gradient(#142235f2,#0f1a2af2) padding-box,${RF_GOLD};box-shadow:0 0 0 2px #0a0d0c,0 12px 28px #000c}
 ${RG} [data-card-battle] .fixed.inset-0>.bg-slate-900 button:not(.mh-button):is(.bg-slate-700,.bg-slate-800){background:#27405d;box-shadow:inset 0 0 0 1px #4d6784}
 /* ==== カードランクアップの演出(部品はモンヒロビートと同じ。カードの時だけ石にする) ==== */
+${RG} [data-player-rank-up="card"]{border:2px solid transparent;border-radius:12px;background:${rfStone('#41607f', 60, 90)};box-shadow:0 0 0 1.5px #0a0d0c}
+${RG} [data-player-rank-up="card"]>small{color:#ffe08a}
 ${RG} [data-player-rank-up-fx="card"]{--prfx-ray:#ffd96a3d;--prfx-band:#8a5a18;background:radial-gradient(70% 46% at 50% 34%,#4b77a2cc,#0000 72%),linear-gradient(#0b1522d9,#070d17f2),var(--rf-st,none) 0 0/240px,#1a2c42}
 ${RG} [data-player-rank-up-fx="card"] .mh-prfx-title{color:#ffe08a;text-shadow:0 -1px 0 #6b430f,0 3px 0 #6b430f,0 5px 6px #000}
 ${RG} [data-player-rank-up-fx="card"] .mh-prfx-gain{border:2px solid transparent;background:${rfStone('#2c4663', 60, 20)};box-shadow:0 0 0 1.5px #0a0d0c,0 3px 0 1.5px #3b2a12}
