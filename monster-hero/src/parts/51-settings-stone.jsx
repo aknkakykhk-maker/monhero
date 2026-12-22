@@ -7,7 +7,7 @@
 // 保存の鍵・値・既定の決め方は変えない(値を入れるのは、今までと同じ changeBgmArrangement・changeTitleArt・changeHomeArt)。
 // 見た目の決まりは 42-refresh-s.jsx
 
-// ---- 曲の絵。ジャケットのある曲はジャケット(小さい版)、無い曲は、流れる場所の絵をはめた円盤 ----
+// ---- 曲の絵。ジャケットのある曲はジャケット(小さい版)、無い曲は、流れる場所の絵をはめたレコード盤(円盤石ではない) ----
 const BGM_DISC_ART = Object.freeze({
   plaza: 'images/small-art/story-bg/monhero_plaza.jpg', evening: 'images/small-art/story-bg/monhero_plaza_evening.jpg', night: 'images/small-art/story-bg/monhero_night.jpg',
   arena: 'images/home-refresh/home/battle-scene.webp', foe: 'images/home-refresh/home/foe.webp', knight: 'images/enemies/durahan.png', win: 'images/home-refresh/home/arena.webp',

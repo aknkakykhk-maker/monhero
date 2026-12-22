@@ -30,7 +30,7 @@
 
 - 保存の鍵・値・既定の決め方は変えていない。値を入れるのは今までと同じ `changeBgmArrangement`・`changeTitleArt`・`changeHomeArt`。新しい鍵も足していない
 - 曲の一覧は今までと同じ `bgmListedTracks()`。ジャケットは、モンヒロビートで公開済みの曲の絵だけ
-- 絵は足していない。ジャケットの無い曲は、流れる場所の今ある絵をはめた円盤
+- 絵は足していない。ジャケットの無い曲は、流れる場所の今ある絵をはめたレコード盤(円盤石ではない。円盤石として見せる物は disc.webp を使う決まり)
 - タイトル画像アレンジは「決定」で保存する(前は押すたびに保存し、「やめる」で戻していた)。結果は同じ
 
 ## 試し聴き
@@ -58,5 +58,5 @@
 
 ## 検査
 
-- `run-checks.js --changed` 505本: 赤は、ひらがなの検査(直した)、`rules-index-check`(一新の枝の `tools/ui/item-models/small.js` の先頭の説明が無い)、`assistant-life-home-layout-check`(main でも落ちる)
+- `run-checks.js --changed` 505本: 赤は、ひらがなの検査(直した)、`rules-index-check`(一新の枝の道具の説明。まとめの枝の 9e7d6308 を取り込んで緑になった)、`assistant-life-home-layout-check`(main でも落ちる)
 - `home-refresh-layout-check` は同時に回すと落ち、1本で回すと通る(配信の口がぶつかるため)
