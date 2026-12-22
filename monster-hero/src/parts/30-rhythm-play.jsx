@@ -4545,7 +4545,7 @@ current.missingHeld?.delete(inputKey);current.activeTouchInputs.delete(inputKey)
   <button data-bq-audio-retry className="min-h-[44px] w-full max-w-sm rounded-lg bg-fuchsia-700 font-black" onClick={()=>beginRun(bestRecord)}>この番をやり直す</button>
 </div>}{/* 音が読めない・届くのが遅いとき(ターン制は上の窓)。幕(z-45)より上に出す。マルチは途中から始めると皆とずれるので、戻るだけ */}{(view.status==='error'||audioWait)&&!dungeon?.quest?.turn&&<div data-rhythm-audio-wait={view.status==='error'?'error':'slow'} role="alert" className="absolute inset-0 flex flex-col items-center justify-center bg-slate-950 px-4 text-center" style={{zIndex:60,touchAction:'auto'}}>
   <style>{'main[data-rhythm-tap-test]:has(> [data-rhythm-audio-wait]) [data-rhythm-judgment-display] > [data-rhythm-judgment-text]{visibility:hidden}'}</style>
-  <p className="text-[16px] font-black leading-[1.3]">{view.status==='error'?'曲を読み込めませんでした':'曲を読み込んでいます'}</p>
+  <p className="text-[16px] font-black leading-[1.3]" style={JA_LABEL_STYLE}>{jaWrap(view.status==='error'?'曲を読み込めませんでした':'曲を読み込んでいます')}</p>
   <p className="mt-2 text-[13px] font-bold leading-[1.5] text-slate-300" style={JA_LABEL_STYLE}>{jaWrap(view.status==='error'?'電波のよい所で、もう一度試してください。':'届いたら、このまま始まります。')}</p>
   <div className="mt-4 flex w-full max-w-sm flex-col gap-3">
     {!multi&&<PlateButton data-rhythm-audio-retry onClick={retryAudio}>もう一度</PlateButton>}
