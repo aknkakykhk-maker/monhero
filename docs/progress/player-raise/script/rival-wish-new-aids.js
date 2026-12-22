@@ -1,5 +1,5 @@
-// モンヒロサクセス 台本 下書き: ライバル(ev.rv1.*)と助手からのお願い(ev.wish.*)の、ソラシド・きゅうこ・えるびんの分(2026-12-22 サクセス部 ソダテ)
-// 地の文・選択肢・出る条件は rival-one.js・wish.js(枝 claude/success-polish-20261222・ミガキ)にある。社長はまだ見ていない。
+// モンヒロサクセス 台本: ライバル(ev.rv1.*)と助手からのお願い(ev.wish.*)の、ソラシド・きゅうこ・えるびんの分(2026-12-22 サクセス部 ソダテ)
+// 地の文・選択肢・出る条件は rival-one.js・wish.js(枝 claude/success-polish-20261222・ミガキ)にある。社長 12/22「この台詞で入れる」(窓口・ミガキ経由。社長が見たのは無印の行。b・c・d は意味が同じ言い方の違い)。rival-one.js・wish.js が main に入ったら、3人の部品と一緒に組み込む。
 // ソラシドの版: 無印 仲良し度4〜8 / b 1〜3 / c 9〜15 / d 16〜(asst-sorashido.js の頭と同じ)
 const MONSUC_SCRIPT_RIVAL_WISH_NEW = Object.freeze([
   // ── kyuko ──
