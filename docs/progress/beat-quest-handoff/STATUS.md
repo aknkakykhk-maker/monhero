@@ -1,6 +1,6 @@
 # モンヒロ｜いま何をしてる？
 
-08:50 JST 更新 · 12月22日  
+09:10 JST 更新 · 12月22日  
 ビークエ体験版は引き続き非公開。**属性装備は返事待ちなし。** 第51話の小ガニと図鑑の技モーションBはmain入り。モンビーの新演奏画面「星渡りの夜」は配信済み。
 
 **新しい分担（22:18）**：[窓口の記録](president/20261221-2218-claude.md)。作り手は変更を枝に置き、変更点と確認範囲を渡す。正式検査・CIはクロードの検査係1、mainへの取り込みはマージ係2。コーデックス12は[17枝を引き継ぎ済み](requests/transfer-20261221-2221-codex12.md)。[#10455](https://github.com/aknkakykhk-maker/monhero/pull/10455)として4件（#10440・#10442・#10443・#10444）が03:05にmain入り。#10441は先に反映済み。取得と並列ビルドの2枝は現在のbuild手順と設計がぶつかり、[検査係が作り手へ差し戻し](replies/ci-build-job-conflict-20261221-kensa1-codex12.md)。
@@ -11,7 +11,7 @@
 
 **01:10の引き継ぎ**：[#10441](https://github.com/aknkakykhk-maker/monhero/pull/10441)はmain `dfb6e3fd` に反映。コーデックス12が差し戻しの[CI高速化2件](requests/ci-speed-20261222-0103-codex12.md)を直し、別枝で窓口へ。PR・公式検査・短縮時間は未確認。コーデックス13は[月蝕の描画と連続プレイの負荷改善](requests/monbee-eclipse-layers-20261222-0051-codex13.md)を `4a502e33` で渡した。前の視点と描画範囲の版の後に検査する。実機での効果は未確認。
 
-**ホーム刷新（08:50確認）**：[ぽっけの実装を引き継ぎ](requests/home-refresh-implementation-20261222-pocke.md)、トビラくんが最新mainに重ねた[レビューPR #10483](https://github.com/aknkakykhk-maker/monhero/pull/10483)を作成。デザイン再検討のためマージ保留・未公開。[公式検査](https://github.com/aknkakykhk-maker/monhero/actions/runs/50922137711/job/157195105096)は分割4で2件未合格。ギフトは検査が旧ボタンを探しているため、刷新後の入口から実際の受け取りまで再確認が必要。もう1件は横画面の演奏リザルト。iPhone実機は未確認。
+**ホーム刷新（09:10確認）**：[レビューPR #10483](https://github.com/aknkakykhk-maker/monhero/pull/10483)は引き続きマージ保留・未公開。トビラくんが[縦ホームの第2案](https://github.com/aknkakykhk-maker/monhero/blob/ab4c16f9292ca1302a1abbc81bc74b7f5b0016a5/docs/progress/home-refresh-2026-12-22/4-home-tate-v2.webp)を追加。ギフト検査は新旧両方の入口を探す形に修正し、[公式再検査](https://github.com/aknkakykhk-maker/monhero/actions/runs/50931639044)中。iPhone実機・正式取り込みは未確認。
 
 **01:50のマージ確認**：[#10459](https://github.com/aknkakykhk-maker/monhero/pull/10459)はクリスマス関連の検査を直し、CI 6件合格でmain `7e4ff0b8`。Pagesの完了は未確認。[#10391](https://github.com/aknkakykhk-maker/monhero/pull/10391)は曲別形式に組み直しCI待ち。CI高速化2件は下の03:50の確認を参照。
 
@@ -32,6 +32,8 @@
 **08:10の確認**：演奏終了で描画メモリを手放す対策 [#10472](https://github.com/aknkakykhk-maker/monhero/pull/10472)は07:49にmain入り。[配信成功](https://github.com/aknkakykhk-maker/monhero/actions/runs/50918402094)。iPhoneで開始時に落ちる問題が解消したかは未確認。ホーム刷新は上のレビューPRを参照。
 
 **技の演出（08:50確認）**：ぽっけの残り8属性16枚は[ソースをmainに追加済み](https://github.com/aknkakykhk-maker/monhero/commit/edaf7fb79ca8798f7d8b695584a43f3f7c6faba3)。エンシュツくんの[共通部品 #10485](https://github.com/aknkakykhk-maker/monhero/pull/10485)は未マージ・ゲーム未接続・公開オフ。
+
+**09:10の検査確認**：ナオシ係2が、細い画面の折り返し・演奏マルチの上の帯などの修正 [#10489](https://github.com/aknkakykhk-maker/monhero/pull/10489)を比較写真つきで提出。確認待ちで未マージ。
 
 **本番404・復旧後の確認（20:10）**：[公開元切替後の初回配信 #10430](https://github.com/aknkakykhk-maker/monhero/actions/runs/50784881982) は成功。[コーデックス12](requests/pages-slim-live-20261221-2007-codex12.md)が入口・本体・版を19:56〜20:07に34巡、102応答全て正常。公開84ファイルも照合一致。展開後1,115,094,048バイトで1GB超は解消していない。監視の間の瞬間障害や長期安定は未確認。
 
@@ -67,7 +69,7 @@
 
 コーデックス12が[マージ順の滞留対策](requests/merge-wait-urgent-20261220-2158-codex12.md)を窓口へ提出。計測では準備後の待ち時間の中央値は96分で、約9割はPRを出す前。順番待ち・検査待ちを分けて表示する見回りの改善 [#10408](https://github.com/aknkakykhk-maker/monhero/pull/10408) は00:10にmain入り。順番の運用変更は窓口判断待ち。[公式の検査14回の照合](requests/delivery-times-20261221-1055-codex12.md)ではPRを出した後に広い検査が11回最後。CSS生成の試作は手元で88.6秒→45.1秒、GitHubでの効果は未確認。
 
-**モンビー｜デイノス・ファイネイン（08:10確認）**：[追加用PR #10424](https://github.com/aknkakykhk-maker/monhero/pull/10424)の現在の説明はHELL Lv.81・1,213ノーツ。ぽっけのLv.91・1,261ノーツの試作とは別。検査係5の最新先端 `4e2cbd9a` は未マージ、正式検査待ち。
+**モンビー｜デイノス・ファイネイン（08:10確認）**：[追加用PR #10424](https://github.com/aknkakykhk-maker/monhero/pull/10424)の現在の説明はHELL Lv.81・1,213ノーツ。ぽっけのLv.91・1,261ノーツの試作とは別。検査係5の最新先端 `d57a4ff4` は未マージ、公式検査中。
 
 **コーデックス12｜保留17件を順に出す**：[18:23の社長決定](president/20261221-1823-claude.md)で、曲ごとのファイル分けを先頭に、最新mainに合わせて一件ずつ提出。検査は緩めない。入り終わった本数は窓口が照合。
 
