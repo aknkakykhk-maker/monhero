@@ -62,8 +62,10 @@ ${Object.entries(CARD_TACTIC_SHAPE).map(([c, sh]) => `.tcc[data-c="${c}"]{--sh:$
 /* 狭い時(縦320の一覧・パックの4列)は、一文の代わりに短い「カードの名前」を出す。もっと狭い時は種類の字を外す(形と色で分かる) */
 .tcc-name{display:none}
 @container (max-width:165px){.tcc-desc{display:none}}
-@container (max-width:100px){.tcc-line:not(.tcc-name){display:none}.tcc-name{display:block;font-size:10px;line-height:1.25;letter-spacing:-.07em}.tcc-body{padding:3px 0 5px 4px!important}.tcc-top i{padding:0 3px}}
-@container (max-width:84px){.tcc-art{min-height:26%}.tcc-body{padding:3px 0 4px 2px!important}.tcc-top i{display:none}.tcc-tier{font-size:15px}}
+@container (max-width:105px){.tcc-line:not(.tcc-name){display:none}.tcc-name{display:block;font-size:10px;line-height:1.25;letter-spacing:-.07em}.tcc-body{padding:3px 0 5px 4px!important}.tcc[data-c="cond"] .tcc-body{padding-right:5.5cqw!important}.tcc-top i{padding:0 3px}}
+@container (max-width:84px){.tcc-body{padding:3px 0 4px 2px!important}.tcc-art{min-height:10%}.tcc-top i{display:none}.tcc-tier{font-size:14px}.tcc-name{line-height:1.14}}
+/* パックの結果の小さい並び(幅77pxまで)は、字が入りきらないので絵・レア度・段だけ。押すと詳しい窓で全文 */
+@container (max-width:71px){.tcc-body{display:none}.tcc-name{display:none}.tcc-art{border:0}.tcc-top b{border-radius:3px}}
 .tcc[data-size="big"] .tcc-body{min-height:42%;justify-content:flex-start;padding:4.6cqw 7cqw 5cqw}
 .tcc[data-size="big"] .tcc-line{font-size:8.2cqw;line-height:1.2;color:var(--k)}
 .tcc[data-size="big"] .tcc-line[data-n="2"],.tcc[data-size="big"] .tcc-line[data-n="3"]{font-size:6.8cqw}
@@ -134,7 +136,7 @@ const CARD_TACTIC_WAIT_IMG = 'images/home-refresh/ui/disc.webp';
 const cardTacticLen = (s) => { const n = [...String(s || '')].length; return n <= 14 ? 1 : n <= 22 ? 2 : 3; };
 
 // カードの幅は狭いので、jaWrap の切れ目に加えて、助詞のあとでも折ってよいことにする(「倒れるときだけ/守る」「特殊技で/まゆに」)
-const CARD_TACTIC_WRAP_MORE = /(以上(?=た)|回避(?=されない)|攻撃(?=できない)|攻撃が|だけ|しか|から|特殊技で|まゆに|相手に|先に|相手の|数で|をただに|といっしょに|弱っていたら|この(?=モンスター|ターン)|[をがはでの](?=[一-龠ァ-ヶ\d]))(?=[^\u200b、。)」\s])/g;
+const CARD_TACTIC_WRAP_MORE = /(以上(?=た)|してきた|ている(?=相手)|できない(?=相手|味方)|できなく(?=する)|カード[がと]|\d番(?=[一-龠])|\d枚(?=ガ)|上がった|吸い取る」の|同時」の|攻撃」の|半分」の|回避(?=されない|させない)|いない(?=とき)|いる(?=とき)|そうな(?=とき)|受けたら|攻撃(?=できない)|攻撃が|だけ|しか|から|特殊技で|まゆに|相手に|先に|相手の|数で|をただに|といっしょに|弱っていたら|この(?=モンスター|ターン)|[をがはでの](?=[一-龠ァ-ヶ\d]))(?=[^\u200b、。)」\s])/g;
 const cardTacticWrap = (text) => jaWrapPoints(text).replace(CARD_TACTIC_WRAP_MORE, '$1\u200b').replace(/(\d[%枚体]?)\u200b(?=以[上下])/g, '$1').split('\u200b').map((seg, i) => (
   <React.Fragment key={i}>{i > 0 && <wbr/>}{[...seg].length <= 8 ? <span style={{ whiteSpace: 'nowrap' }}>{seg}</span> : seg}</React.Fragment>
 ));

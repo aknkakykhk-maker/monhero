@@ -2,6 +2,7 @@
 'use strict';
 // 戦術カードの見た目を、今(印は切)と新しい枠(印は入)で撮る。組み立て済みのゲームを開き、同じカード・同じ並びで比べる。
 //   node tools/card/tactic-art/shoot.js <出力フォルダ> [--art <仮の絵のフォルダ(中に s/ と l/)>] [--sizes tate,s320,yoko,s568] [--only list,all,rows,detail,spot,family] [--x2] [--off(今の見た目も撮る)]
+//   --card-w 80 … カード1枚の幅を決めて並べる(--only all と使う。パックなど、画面ごとに違う幅で字が切れないか見る)
 //   --art を付けると、まだ届いていない絵の代わりにそのフォルダの絵を出す(ゲームのファイルは書き換えない)
 //   枠の部品は src/parts/97-card-tactics-look.jsx を読み直して差し替えるので、色や大きさの調整は組み立て直さずに撮れる
 const http = require('http'), path = require('path'), fs = require('fs');
@@ -44,15 +45,15 @@ const ROWS = [['foeBig', 'guardFirst.回避'], ['foeLife.30', 'cost.大技(4以�
     await page.addInitScript((v) => { localStorage.setItem('mh_breeder_name', '"検査"'); localStorage.setItem('mh_onboarded', 'true'); if (v) localStorage.setItem('mh_home_refresh_preview_proto', '1'); }, on);
     await page.goto(`http://localhost:${server.address().port}/monster-hero/index.html`, { waitUntil: 'domcontentloaded' });
     await page.waitForFunction(() => typeof CardTacticsScreen === 'function' && typeof ReactDOM !== 'undefined', null, { timeout: 90000 });
-    await page.evaluate(({ css, on, cols }) => {
+    await page.evaluate(({ css, on, cols, cw }) => {
       if (on) { const t = document.createElement('style'); t.id = 'mh-card-tactic-look'; t.textContent = CARD_TACTIC_LOOK_CSS + css; document.head.appendChild(t); }
-      window.__cols = cols; window.__show = (el, pad = true) => {
+      window.__cols = cols; window.__cw = cw; window.__show = (el, pad = true) => {
         document.getElementById('__t')?.remove(); if (window.__r) window.__r.unmount();
         const d = document.createElement('div'); d.id = '__t'; d.setAttribute('data-mh-screen', '');
         d.style.cssText = `position:fixed;inset:0;z-index:99999;overflow:auto;color:#fff;background:${on ? '#14271f' : '#0f172a'};padding:${pad ? 10 : 0}px`;
         (document.querySelector('[data-mh-view-rotation]') || document.body).appendChild(d); window.__r = ReactDOM.createRoot(d); window.__r.render(el);
       };
-    }, { css: opt('--css', ''), on, cols: Number(opt('--cols', 0)) });
+    }, { css: opt('--css', ''), on, cols: Number(opt('--cols', 0)), cw: Number(opt('--card-w', 0)) });
     if (size.startsWith('rot')) { for (let i = 0; i < 80 && !(await page.$('[data-mh-view-rotation]')); i++) { await page.evaluate(() => { const b = [...document.querySelectorAll('button')].find((x) => x.textContent.includes('TAP TO START')) || document.querySelector('button[aria-label="トップ画面へ進む"]'); if (b) { b.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); b.click(); } }); await page.waitForTimeout(400); } await page.evaluate(() => applyForcedRotation(true)); await page.waitForSelector('[data-mh-view-rotation="true"]', { state: 'attached', timeout: 10000 }); }
     const shot = async (name) => {
       await page.evaluate(() => document.fonts.ready); if (name !== 'spot') await page.waitForTimeout(700); // 字と絵が出そろってから撮る(SR の場面は動いているので待たない)
@@ -61,8 +62,8 @@ const ROWS = [['foeBig', 'guardFirst.回避'], ['foeLife.30', 'cost.大技(4以�
       const cut = await page.evaluate(() => [...document.querySelectorAll('#__t .tcc-body,#__t .tcc-top,#__t .tcr b')].filter((e) => { const r = e.getBoundingClientRect(); return r.width && r.top < innerHeight && (e.classList.contains('tcc-body') ? e.scrollHeight - 1 > e.clientHeight && [...e.children].some((c) => c.getBoundingClientRect().bottom > r.bottom + 1) : e.scrollWidth > e.clientWidth + 1 || r.height > 58); }).map((e) => e.textContent.slice(0, 40)));
       // 言葉の途中の折れ: jaWrap が入れた切れ目(幅0の空白)のあいだの言葉が、2行にまたがっていないか
       const split = await page.evaluate(() => { const out = []; document.querySelectorAll('#__t .tcc-line,#__t .tcc-desc,#__t .tcr b,#__t .tcd-side b,#__t .tcd-side p').forEach((e) => { if (!e.getClientRects().length) return; const w = document.createTreeWalker(e, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) { const re = /[^\u200b\s]+/g; let m; while ((m = re.exec(n.data))) { const r = document.createRange(); r.setStart(n, m.index); r.setEnd(n, m.index + m[0].length); if (new Set([...r.getClientRects()].filter((q) => q.width > 0).map((q) => Math.round(q.top))).size > 1) out.push(m[0]); } } }); return out; });
-      const over = await page.evaluate(() => [...document.querySelectorAll('#__t .tcc-in')].filter((e) => { const b = e.getBoundingClientRect().bottom; return [...e.querySelectorAll('.tcc-line,.tcc-desc')].some((c) => c.getClientRects().length && c.getBoundingClientRect().bottom > b - 1); }).length);
-      if (over && !size.startsWith('rot')) { console.log(`カードの下で字が切れた ${name} ${size}:`, over); bad += over; }
+      const over = await page.evaluate(() => [...document.querySelectorAll('#__t .tcc-in')].filter((e) => { const b = e.getBoundingClientRect().bottom; return [...e.querySelectorAll('.tcc-line,.tcc-desc')].some((c) => { if (!c.getClientRects().length || c.closest('.tcd-side')) return false; const g = document.createRange(); g.selectNodeContents(c); const q = g.getBoundingClientRect(); const box = e.getBoundingClientRect(); return c.getBoundingClientRect().bottom > b - 1 || q.right > box.right - (e.parentElement.dataset.c === 'cond' ? box.width * 0.05 : 0) + 0.5; }); }).map((e) => (e.querySelector('.tcc-name') || e).textContent));
+      if (over.length && !size.startsWith('rot')) { console.log(`カードの下か右で字が切れた ${name} ${size}:`, over.length, over.slice(0, 6).join(' / ')); bad += over.length; }
       if (size.startsWith('rot')) return; // 回した横は縦横が入れ替わって測れないので、写真を目で見る
       bad += split.length + cut.length;
       if (split.length) console.log(`言葉の途中で折れた ${name} ${size}:`, split.length, [...new Set(split)].slice(0, 12).join(' / '));
@@ -94,7 +95,7 @@ const pass = (step = 260) => page.evaluate(async (step) => { const t = document.
       await ctx.close(); return;
     }
     if (only.includes('list')) { await page.evaluate((ids) => { const c = React.createElement; __show(c('div', { style: { display: 'grid', gridTemplateColumns: `repeat(${(innerWidth > innerHeight || document.querySelector('[data-mh-view-rotation="true"]')) ? 6 : 3},minmax(0,1fr))`, gap: 6 } }, ids.map((id) => c(CardTacticFace, { key: id, card: cardTacticOf(id), small: true, onClick() {} })))); }, PICK); await shot('list'); }
-    if (only.includes('all')) for (let k = 0; k < 246; k += 24) { await page.evaluate((k) => { const c = React.createElement; __show(c('div', { style: { display: 'grid', gridTemplateColumns: `repeat(${window.__cols || ((innerWidth > innerHeight || document.querySelector('[data-mh-view-rotation="true"]')) ? 8 : 3)},minmax(0,1fr))`, gap: 6 } }, CARD_TACTIC_CARDS.slice(k, k + 24).map((x) => c(CardTacticFace, { key: x.id, card: x, small: true })))); }, k); await page.setViewportSize({ width, height: 1560 }); await page.waitForTimeout(150); await shot(`all${String(k).padStart(3, '0')}`); await page.setViewportSize({ width, height }); }
+    if (only.includes('all')) for (let k = 0; k < 246; k += 24) { await page.evaluate((k) => { const c = React.createElement; __show(c('div', { style: { display: 'grid', gridTemplateColumns: window.__cw ? `repeat(auto-fill,${window.__cw}px)` : `repeat(${window.__cols || ((innerWidth > innerHeight || document.querySelector('[data-mh-view-rotation="true"]')) ? 8 : 3)},minmax(0,1fr))`, gap: 6 } }, CARD_TACTIC_CARDS.slice(k, k + 24).map((x) => c(CardTacticFace, { key: x.id, card: x, small: true })))); }, k); await page.setViewportSize({ width, height: 1560 }); await page.waitForTimeout(150); await shot(`all${String(k).padStart(3, '0')}`); await page.setViewportSize({ width, height }); }
     if (only.includes('rows')) { await page.evaluate((rows) => { const c = React.createElement; const f = () => {}; __show(c('div', { style: { display: 'grid', gap: 5 } }, rows.map(([a, b], i) => c(CardTacticRow, { key: i, db: CARD_BATTLE_DATA, row: { c: a, a: b, on: i !== 4 }, i, n: rows.length, onChange: f, onMove: f, onRemove: f, onPickC: f, onPickA: f })))); }, ROWS); await shot('rows'); }
     if (only.includes('detail')) for (const [n, id] of [['detail', 'foeBig'], ['detail2', 'gutsN.0']]) { await page.evaluate((id) => __show(React.createElement(CardTacticDetail, { card: cardTacticOf(id), onClose() {} })), id); await shot(n); }
     if (only.includes('family')) { await page.evaluate(() => { const c = React.createElement; const mf = (no) => c('img', { key: no, src: CARD_IMG(no, 'l'), style: { width: '100%', aspectRatio: '5/7', objectFit: 'cover', borderRadius: 5 } }); const t = (id) => c('div', { key: id, style: { aspectRatio: '5/7' } }, c(CardTacticFront, { card: cardTacticOf(id) })); __show(c('div', { style: { display: 'grid', gridTemplateColumns: `repeat(${(innerWidth > innerHeight || document.querySelector('[data-mh-view-rotation="true"]')) ? 6 : 3},minmax(0,1fr))`, gap: 8 } }, mf('001'), t('foeBig'), t('ace'), mf('905'), t('tAttack'), mf('147'), t('kind.ちから'), mf('217'), t('guardFirst.はね返す守り'))); }); await shot('family'); }
