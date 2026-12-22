@@ -33,4 +33,10 @@ for(const d of ['easy','hard','master']){const c=read(`rising-hope-v3-chart-${d}
   ok('場面: 31秒からサビ・その前は盛り上がる前・56秒から最後のサビ・終わりは「終わり」',at(33000)==='chorus'&&at(28500)==='build'&&at(60000)==='final'&&at(88000)==='outro',lines.join(' / '));
   ok('見分けの境目に近い場面は「自信なし」と出る(全部ではない)',lines.some(l=>/自信なし/.test(l))&&lines.some(l=>!/自信なし/.test(l)));
   ok('曲調を人が決められる・知らない名前は止まる',scenesFor(audio,layers,stems,{style:'ballad'}).style.id==='ballad'&&(()=>{try{scenesFor(audio,layers,stems,{style:'x'});return false;}catch{return true;}})());}
+// ⑥ 曲の読み取り(rhythm-song-map.js): 公開中の全曲で形がそろい、分けた音が有っても無くても同じ形・毎回同じ
+{const {songMap,mapFrom}=require('./rhythm-song-map.js'),{RELEASED_TRACKS}=require('./rhythm-runtime-notes.js'),shape=o=>Object.keys(o).sort().join();
+  const plain=songMap('rising_hope'),full=mapFrom('rising_hope',m.audio,m.layers),near=(a,b)=>Math.abs(a-b)<=2*4*audio.timing.beatMs+1,first=x=>x.runs.find(r=>r.scene==='chorus').startMs;
+  ok('読み取り: 毎回同じ・分けた音の有無で形が同じ・最初のサビの位置がそろう',same(songMap('rising_hope'),plain)&&shape(plain)===shape(full)&&shape(plain.bars[0])===shape(full.bars[0])&&plain.source==='plain'&&full.source==='stems'&&near(first(plain),first(full)));
+  const bad=[...new Set(Object.values(RELEASED_TRACKS))].filter(t=>{const x=songMap(t);return !(x.bars.length&&x.drops.length&&x.runs.some(r=>r.scene==='chorus'||r.scene==='final')&&x.bars.every(b=>b.endMs>b.startMs&&b.energy>=0&&b.energy<=1&&b.scene)&&x.runs.every((r,i)=>!i||r.fromBar===x.runs[i-1].toBar+1)&&x.drops.every((d,i)=>d.size>0&&d.size<=1&&(!i||d.ms>x.drops[i-1].ms)));});
+  ok('読み取り: 公開中の全曲で、小節・場面・落差・サビがそろう',!bad.length,bad.join(' '));}
 console.log(ng?`${ng}件 NG`:'すべて合格');process.exit(ng?1:0);

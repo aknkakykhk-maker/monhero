@@ -11,8 +11,8 @@
 ## 使い方
 
 ```
-sh tools/mode/stems/setup.sh <道具の場所>          1回だけ(約1GB。リポジトリの外に置く)
-node tools/mode/chart-make-v2.js --track <曲> --work <作業フォルダ> --stems-home <道具の場所>
+bash tools/programs/install.sh stems               1回だけ(約1.3GB。リポジトリの外に入る)
+node tools/mode/chart-make-v2.js --track <曲> --work <作業フォルダ>
 ```
 
 分けるのに1分ほど、譜面を3通り作って選ぶのに1分ほど(1分30秒〜2分30秒の曲・2026-12-22)。

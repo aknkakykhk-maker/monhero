@@ -1,14 +1,14 @@
 #!/usr/bin/env node
 // 新しい作り方で、1曲ぶんの見本の譜面(5難易度)を1つの命令で作る(2026-12-22・見本の段階)。
 //
-//   node tools/mode/chart-make-v2.js --track <曲> --work <作業フォルダ> --stems-home <setup.sh で用意した場所> [--settings '{"MASTER だけの設定など":…}'] [--move auto|0〜2] [--style rock|electro|ballad|folk|cute|pop] [--from <段>] [--install]
+//   node tools/mode/chart-make-v2.js --track <曲> --work <作業フォルダ> [--stems-home <楽器を分ける道具の場所>] [--settings '{"MASTER だけの設定など":…}'] [--move auto|0〜2] [--style rock|electro|ballad|folk|cute|pop] [--from <段>] [--install]
 //
 // 段: stems(楽器ごとに分ける) → merge(解析へ書き足す) → make(作る・自動修正・句の動きの置き直し・手の仕上げを、量の曲線3通りで) → review(数字)
 // 書き出しは作業フォルダだけ。ゲームのデータ・配信中の譜面・既存の解析には何も書かない。先に、いつもの解析(rhythm-audio-analyze-v3.js・layers)が要る。
 'use strict';
 const fs=require('fs'),path=require('path');
 const arg=(n,f=null)=>{const i=process.argv.indexOf(n);return i>=0?process.argv[i+1]:f;};
-const ROOT=path.resolve(__dirname,'..','..'),track=arg('--track'),work=path.resolve(arg('--work','')),home=arg('--stems-home');
+const ROOT=path.resolve(__dirname,'..','..'),track=arg('--track'),work=path.resolve(arg('--work','')),home=arg('--stems-home')||path.join(require('os').homedir(),'.cache/monhero-programs/stems');
 if(!track||!arg('--work')){console.error('--track と --work を付ける');process.exit(1);}
 if(work.startsWith(path.join(ROOT,'tools/mode/authoring'))||work.startsWith(path.join(ROOT,'monster-hero'))){console.error('作業フォルダは、解析の置き場所とゲームの外にする(配信中の物を上書きしない)');process.exit(1);}
 const dashed=track.replace(/_/g,'-'),T=f=>path.join(__dirname,f),inDir=path.join(work,'analysis'),outDir=path.join(work,'charts'),stems=path.join(work,'stems',`${dashed}-v4-stems.json`);
@@ -44,9 +44,9 @@ const variant=(k,dir,minNotes,only=null)=>[
   ['finish',[T('rhythm-chart-flow-fix.js'),'--track',track,'--dir',dir,'--mode','must','--write',...(only?['--difficulty',only]:[])]]];
 const run=(cmd,args)=>new Promise(done=>{const c=require('child_process').spawn(cmd,args,{cwd:ROOT});let out='';c.stdout.on('data',d=>out+=d);c.stderr.on('data',d=>out+=d);c.on('error',e=>done({status:1,out:out+e}));c.on('close',status=>done({status,out}));});
 const fail=(label,out,log)=>{console.error(`✗ ${label}で止まった。記録: ${log}\n${String(out).trim().split('\n').slice(-6).join('\n')}`);process.exit(1);};
-// 音の高さのモデルの置き場所。setup.sh は <置く場所>/bp、版を固定した入れ方(tools/programs/install.sh stems)は venv の中
-const pitchModel=()=>{const tail='basic_pitch/saved_models/icassp_2022/nmp.onnx',lib=path.join(home,'venv/lib'),found=[path.join(home,'bp',tail),...(fs.existsSync(lib)?fs.readdirSync(lib).map(v=>path.join(lib,v,'site-packages',tail)):[])].find(f=>fs.existsSync(f));if(!found)throw new Error(`音の高さのモデルが無い: ${home}`);return found;};
-if(home&&fs.existsSync(path.join(home,'weights')))process.env.HF_HOME=path.join(home,'weights');
+// 音の高さのモデルの置き場所(tools/programs/install.sh stems で venv の中に入る)
+const pitchModel=()=>{const tail='basic_pitch/saved_models/icassp_2022/nmp.onnx',lib=path.join(home,'venv/lib'),found=(fs.existsSync(lib)?fs.readdirSync(lib):[]).map(v=>path.join(lib,v,'site-packages',tail)).find(f=>fs.existsSync(f));if(!found)throw new Error(`音の高さのモデルが無い: ${home}`);return found;};
+if(fs.existsSync(path.join(home,'weights')))process.env.HF_HOME=path.join(home,'weights');
 const DIFFS=['EASY','NORMAL','HARD','EXPERT','MASTER'],fixedName=d=>`${dashed}-v3-fixed-${d.toLowerCase()}.json`;
 // 低い段の下限: 同じ曲を今までの作り方(分けた音・場面の顔なし)で作った譜面の Lv. とノーツ数を目安にする
 const FLOOR={EASY:.95,NORMAL:.95,HARD:.92};
@@ -87,7 +87,7 @@ const makeAll=async()=>{
   fs.writeFileSync(path.join(work,'picked.json'),JSON.stringify(picked,null,1));
   console.log('選んだ曲線の強さ: '+DIFFS.map(d=>`${d} ${picked[d].curve}(合い方 ${picked[d].tried[0].energy})`).join(' / '));};
 const STEPS=[
-  ['stems','楽器ごとに分ける',()=>{if(!home)throw new Error('--stems-home が要る(tools/mode/stems/setup.sh で用意)');return [path.join(home,'venv/bin/python'),[T('stems/stems.py'),'--audio',path.join(ROOT,song.audio),'--out',stems,'--work',path.join(work,'stems',dashed),'--pitch-model',pitchModel()]];}],
+  ['stems','楽器ごとに分ける',()=>{if(!fs.existsSync(path.join(home,'.done')))throw new Error('楽器を分ける道具が無い。先に bash tools/programs/install.sh stems');return [path.join(home,'venv/bin/python'),[T('stems/stems.py'),'--audio',path.join(ROOT,song.audio),'--out',stems,'--work',path.join(work,'stems',dashed),'--pitch-model',pitchModel()]];}],
   ['merge','解析へ書き足す',()=>[node,[T('stems/merge.js'),'--track',track,'--from',plainDir,'--stems',stems,'--out',inDir,...(arg('--style')?['--style',arg('--style')]:[])]]],
   ['make','譜面を3通り作って選ぶ',null],
   ['review','数字を出す',()=>[node,[T('rhythm-chart-yardstick.js'),'--stems',path.dirname(stems),'--dir',outDir,'--tracks',track,'--difficulty',DIFFS.join(',')],true]]];

@@ -312,7 +312,7 @@ const FORCE_CHECKS = [
     checks: ['mode/rhythm-released-play-notes-lock-check.js', 'mode/rhythm-judgment-rules-lock-check.js'],
     why: '公開中の譜面の組み立て後のノーツ列・判定の決まり(控えと同じか)' },
   // 新しい譜面の作り方(分けた音・場面の顔・句の動き)。その道具を触ったときだけ回す
-  { re: /^tools\/mode\/(stems\/.*|chart-make-v2\.js|rhythm-chart-(make-v2-check|scenes|phrase-lanes|faces-report|yardstick|chorus)\.js|rhythm-hell-mix\.js)$/,
+  { re: /^tools\/mode\/(stems\/.*|chart-make-v2\.js|rhythm-chart-(make-v2-check|scenes|phrase-lanes|faces-report|yardstick|chorus)\.js|rhythm-song-map\.js|rhythm-hell-mix\.js)$/,
     checks: ['mode/rhythm-chart-make-v2-check.js'],
     why: '新しい譜面の作り方が公開中の曲に効かない・同じ結果になる・鳴っていない所へ置かない' },
   { re: /^(monster-hero\/(audio\/.*\.mp3|src\/parts\/13-bgm-and-rhythm-settings\.jsx|data\/rhythm-mode\.js)|tools\/mode\/rhythm-released-audio-lock(-check\.js|\.json))$/,

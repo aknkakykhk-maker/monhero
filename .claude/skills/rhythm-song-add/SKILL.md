@@ -341,9 +341,9 @@ node tools/build.js
 場面(Aメロ・盛り上がる前・サビなど)と曲調に合わせて譜面の顔を変える作り方。上の `rhythm-chart-v3-pipeline.js --release` の行だけを、次に置きかえる。ほかの行は同じ。
 
 ```bash
-sh tools/mode/stems/setup.sh <道具の場所>                       # その環境で1回だけ(約1GB。リポジトリの外に置く)
+bash tools/programs/install.sh stems                            # その環境で1回だけ(約1.3GB。リポジトリの外に入る)
 # 曲の一覧(rhythm-song-registry.json)のその曲に "stemsV4": true と、いつもの "chainSlide": true, "chainShapes": true, "flowPlacement": true を書く
-node tools/mode/chart-make-v2.js --track <track_id> --work <作業フォルダ> --stems-home <道具の場所> --install
+node tools/mode/chart-make-v2.js --track <track_id> --work <作業フォルダ> --install
 node tools/mode/rhythm-chart-v3-pipeline.js --track <track_id> --release --from-authoring
 ```
 

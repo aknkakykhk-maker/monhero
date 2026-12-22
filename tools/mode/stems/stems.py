@@ -5,7 +5,7 @@
 
 いまの解析(rhythm-audio-analyze-v3.js)は混ざった音のまま頭を拾うので、「どの楽器の音か」「旋律の高さ」が当たりにくい。
 ここは分けてから拾う。音は手元で処理し、外へは送らない。分けた音(wav)はリポジトリに置かない。
-用意は setup.sh(1回だけ)。書き出しは小さい JSON だけで、生成器はこれを読む。既存の解析ファイルには触らない。
+用意は bash tools/programs/install.sh stems(1回だけ)。書き出しは小さい JSON だけで、生成器はこれを読む。既存の解析ファイルには触らない。
 """
 import argparse, json, os, subprocess, sys, time
 import numpy as np
