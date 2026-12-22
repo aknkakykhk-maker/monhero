@@ -324,6 +324,7 @@ const ASSISTANT_MASMON_DYE_PARTS = Object.freeze({
   Ham: [['体の毛', 'wide', 59], ['おなかの白', 'white', 34], ['耳の内側', '', 14]],
   Kyubi: [['髪', '', 25], ['しっぽ・耳の毛', 'white', 42], ['服の白・襟', 'white', 30], ['胸の紫・下駄', '', 16], ['手袋・脚', '', 19]],
   Orihime: [['髪・耳', '', 22], ['しっぽ・羽衣', 'wide white', 45], ['上の着物', '', 8], ['外の羽織', 'dark', 23], ['手袋・靴下', '', 11]],
+  ...((typeof DYE_V2_ON !== 'undefined' && DYE_V2_ON) ? DYE_V2_PARTS : {}), // 染色の大型アップデートの部位(15-dye-v2.jsx)
 });
 // ❷ 部位ごとの決まり: assistantMasmonPartRule(下の ASSISTANT_MASMON_DYE_PARTS の印から)
 //   face=顔・肌・目まわり → 染めない / white=白い部位 → 60%まで・暗い版と黒は使わない(灰色ににごる)

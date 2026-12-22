@@ -11068,7 +11068,7 @@ function MonsterHeroGame() {
   const useDyeItem = async (masuId, colors, form = 'after') => {
     const beforeItems = ownedItemsRef.current;
     if (ownedItemCount(beforeItems, 'dye_mock') <= 0) return;
-    const cleaned = (colors || []).map(c => (c && _resolveColorTarget(c)) ? c : null);
+    const cleaned = (colors || []).map(c => (c && ((DYE_V2_ON && c === MASU_COLOR_KEEP) || _resolveColorTarget(c))) ? c : null);
     if (!cleaned.some(Boolean)) return;
     const beforeMasuMons = masuMonsRef.current;
     const nextMasuMons = beforeMasuMons.map(m => m.id !== masuId ? m
@@ -27387,7 +27387,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
                         <div className="flex items-center gap-1 mt-1">
                           {m?.slotIndex!=null&&<span className={`text-[8px] font-black px-2 py-0.5 rounded-full border ${RANGE_STYLES[m.slotIndex].bg} ${RANGE_STYLES[m.slotIndex].border}`}>{RANGE_LABELS[m.slotIndex]}距離</span>}
                           {colors.length>0
-                            ? colors.filter(Boolean).map((c,ci)=><span key={ci} className="w-3 h-3 rounded-full border border-white/30 shrink-0" style={{backgroundColor:getColorSwatchHex(c)}}/>)
+                            ? colors.filter((c)=>c&&c!==MASU_COLOR_KEEP).map((c,ci)=><span key={ci} className="w-3 h-3 rounded-full border border-white/30 shrink-0" style={{backgroundColor:getColorSwatchHex(c)}}/>)
                             : <span className="text-[8px] text-slate-500">染色なし</span>}
                         </div>
                       </div>

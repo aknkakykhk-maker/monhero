@@ -98,6 +98,9 @@ const approvedRegion = (p, o) => {
   if (b > 200 && r < 80 && g < 80) return 2;
   if (r > 200 && g > 200 && b < 80) return 3;
   if (r > 200 && g < 80 && b > 200) return 4;
+  if (g > 200 && b > 200 && r < 80) return 5;
+  if (r > 200 && g >= 96 && g <= 160 && b < 80) return 6;
+  if (b > 200 && g >= 96 && g <= 160 && r < 80) return 7;
   return -1;
 };
 
@@ -148,6 +151,8 @@ const measure = async (dye, images, baseId) => {
 (async () => {
   const only = process.argv.slice(2).filter(a => !a.startsWith('--'));
   const dye = loadDyeModule();
+  // 染色の大型アップデート(印 DYE_V2_OPEN・dye-v2-check.js が入にして回す)のマスクは images/monsters/dye2/ にある
+  for (const [id, u] of Object.entries(dye.EXACT_DYE_MASKS || {})) if (/\/dye2\//.test(u)) APPROVED_MASKS[id] = u.split('?')[0];
   const images = loadEmbeddedImages();
   const ids = Object.keys(APPROVED_MASKS).filter(id => !only.length || only.includes(id));
   // 正式マスクを持つモンスターの一覧が実装とずれていないか(足したのにここへ書き忘れる事故を防ぐ)

@@ -3,7 +3,9 @@ const TOOLS_DIR = require('path').join(__dirname, '..'); // tools/ 直下。分�
 const fs=require('fs'),vm=require('vm'),path=require('path');
 const source=fs.readFileSync(path.join(TOOLS_DIR,'..','monster-hero','src','game-system.jsx'),'utf8');
 const prefix=source.slice(source.indexOf('const LOGIN_BONUS_REWARDS'),source.indexOf('const STAT_POINT_GAIN'));
-const context={React:{ Component: class { setState() {} }, PureComponent: class { setState() {} },createElement(){},useState(){},useEffect(){},useCallback(){},useMemo(){},useRef(){}}};vm.createContext(context);
+const context={React:{ Component: class { setState() {} }, PureComponent: class { setState() {} },createElement(){},useState(){},useEffect(){},useCallback(){},useMemo(){},useRef(){}}};// 染色の大型アップデートの印(dye-v2-check.js が入にして回す)
+context.DYE_V2_ON=/(^|,)DYE_V2_OPEN(,|$)/.test(process.env.MH_OPEN_FLAGS||'');
+vm.createContext(context);
 vm.runInContext(`${prefix}\nglobalThis.x={loginBonusPeriodKey,grantLoginBonus,buildGiftClaim,giftIsExpired,grantCompensationGifts,COMPENSATION_GIFTS,grantPlayerCompensationGifts,PLAYER_COMPENSATION_GIFTS,giftTitleDisplay,normalizeGiftRewards,NEW_PLAYER_WAIVED_COMPENSATION_IDS,COMPENSATION_WAIVED_KEY,normalizeWaivedCompensationIds,compensationIdsToWaive,waivedCompensationRewards,grantNewPlayerCampaignGift,NEW_PLAYER_CAMPAIGN_GIFT};`,context);
 const {loginBonusPeriodKey,grantLoginBonus,buildGiftClaim,giftIsExpired,grantCompensationGifts,COMPENSATION_GIFTS,grantPlayerCompensationGifts,PLAYER_COMPENSATION_GIFTS,giftTitleDisplay,normalizeGiftRewards,NEW_PLAYER_WAIVED_COMPENSATION_IDS,COMPENSATION_WAIVED_KEY,normalizeWaivedCompensationIds,compensationIdsToWaive,waivedCompensationRewards,grantNewPlayerCampaignGift,NEW_PLAYER_CAMPAIGN_GIFT}=context.x;let failed=0;
 const check=(name,ok)=>{console.log(`${ok?'OK':'NG'}: ${name}`);if(!ok)failed++;};
@@ -86,15 +88,18 @@ check('控えのキーは新しいキー',COMPENSATION_WAIVED_KEY==='mh_compensa
 const toWaiveNew=compensationIdsToWaive([],[]);
 check('はじめての人(ギフトが空)は4件とも控える',toWaiveNew.length===4);
 const noComp=grantCompensationGifts([],at('2026-10-09T00:00:00Z'),toWaiveNew);
-check('控えたお詫びは配らない',noComp.granted===false&&noComp.gifts.length===0);
+// 控えの4件より後に足したお詫び(2026-12-22 染色の濃さ など)は、はじめての人にも届く
+const laterIds=allIds.filter(id=>!NEW_PLAYER_WAIVED_COMPENSATION_IDS.includes(id));
+check('控えたお詫びは配らない(後から足したお詫びだけが届く)',noComp.granted===(laterIds.length>0)&&JSON.stringify(noComp.gifts.map(g=>g.id).sort())===JSON.stringify([...laterIds].sort()));
+check('染色の濃さのお詫びは、印が入のときだけ染色もどき5個を届ける',!context.DYE_V2_ON?!noComp.gifts.some(x=>x.id==='gift_compensation_20261222_dye_density'):(()=>{const g=noComp.gifts.find(x=>x.id==='gift_compensation_20261222_dye_density');return !!g&&g.rewards.length===1&&g.rewards[0].type==='dyeMock'&&g.rewards[0].amount===5;})());
 check('2回目の起動(控えが保存済み)でも配らない',grantCompensationGifts(noComp.gifts,at('2026-10-10T00:00:00Z'),toWaiveNew).granted===false);
-check('控えを渡さなければ従来どおり全員に届く',grantCompensationGifts([],at('2026-10-09T00:00:00Z')).gifts.length===4);
+check('控えを渡さなければ従来どおり全員に届く',grantCompensationGifts([],at('2026-10-09T00:00:00Z')).gifts.length===COMPENSATION_GIFTS.length);
 check('控えの対象は固定の4件だけ(これから足すお詫びのidは入らない)',!NEW_PLAYER_WAIVED_COMPENSATION_IDS.includes('gift_compensation_future')&&Object.isFrozen(NEW_PLAYER_WAIVED_COMPENSATION_IDS));
 // すでにギフトボックスにあるお詫びは、控えに入れない・取り上げない・足さない
 const hasTwo=COMPENSATION_GIFTS.slice(0,2).map(d=>({...d,claimedAt:null}));
 const toWaivePart=compensationIdsToWaive(hasTwo,[]);
 check('すでにあるお詫びは控えに入れない',toWaivePart.length===2&&toWaivePart.every(id=>!hasTwo.some(g=>g.id===id)));
-check('持っているお詫びは配らない控えでも消えない',grantCompensationGifts(hasTwo,at('2026-10-09T00:00:00Z'),toWaivePart).gifts.length===2);
+check('持っているお詫びは配らない控えでも消えない',grantCompensationGifts(hasTwo,at('2026-10-09T00:00:00Z'),toWaivePart).gifts.filter(g=>hasTwo.some(h=>h.id===g.id)).length===2);
 const partRewards=waivedCompensationRewards(hasTwo,toWaivePart);
 const partSum=(t)=>partRewards.filter(r=>r.type===t).reduce((a,r)=>a+r.amount,0);
 check('持っているお詫びの分は、記念の贈りものへ足さない(二重にならない)',partSum('diamond')===0&&partSum('skipTicketJo')===0);

@@ -113,6 +113,22 @@ const PANDORA_SHADOW_IMG = "images/monsters/pandora-shadow.png?v=3883210975c5";
 const PANDORA_ANGEL_IMG = "images/monsters/pandora-angel.PNG?v=d3dedf0b3d90";
 const SUEZO_IMG = "images/monsters/suezo.png?v=979846ef01a1";
 const SUEZO_DYE_MASK = "images/monsters/suezo-dye-mask.PNG?v=ce9b0ee85836";
+// 染色の大型アップデート(印 DYE_V2_OPEN・data/ally-monsters.js)のマスク。印が切のあいだは使わない(端末に読ませない)
+const DYE_V2_MASKS = Object.freeze({
+  Dreamy: "images/monsters/dye2/dreamy.PNG?v=5de86e0241a2",
+  Eiki: "images/monsters/dye2/eiki.PNG?v=1e72a3b76556",
+  Iblis: "images/monsters/dye2/iblis.PNG?v=22fabb33dca0",
+  Illumine: "images/monsters/dye2/illumine.PNG?v=9ed531f2b6e6",
+  KenshiMocchi: "images/monsters/dye2/kenshi-mocchi.PNG?v=f592cda0dbc2",
+  Mia: "images/monsters/dye2/mia.PNG?v=20ddc7e5facb",
+  Mocchi: "images/monsters/dye2/mocchi.PNG?v=d528cdc87ed8",
+  Oboro: "images/monsters/dye2/oboro.PNG?v=beae9d959f14",
+  Pandora: "images/monsters/dye2/pandora.PNG?v=b1fe787b3376",
+  Pixie: "images/monsters/dye2/pixie.PNG?v=a1b7cbc1d436",
+  Snegurochka: "images/monsters/dye2/snegurochka.PNG?v=8ca8eca632d7",
+  Suezo: "images/monsters/dye2/suezo.PNG?v=36041ac30870",
+  Yggdrasil: "images/monsters/dye2/yggdrasil.PNG?v=1e9eb45164e2",
+});
 const GOLEM_IMG = "images/monsters/golem.png?v=8106dff84f6b";
 const GOLEM_DYE_MASK = "images/monsters/golem-dye-mask.PNG?v=b6b1cf1c4bf0";
 const MONOL_IMG = "images/monsters/monol.png?v=64e141b7fbb1";

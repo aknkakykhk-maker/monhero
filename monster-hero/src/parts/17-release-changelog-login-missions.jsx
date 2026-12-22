@@ -124,6 +124,8 @@ const QUICK_RUN_ANYWHERE_RELEASE = true;
 //   HOMEの「おしゃべり」・仲良し度の行動 chat のヘルプ表示・更新履歴・お話「話せるようになった日」がこの印で一緒に出る
 const RELEASE_FLAGS = { speciesChallenge: SPECIES_CHALLENGE_PUBLIC_RELEASE, tactics: TACTICS_MODE_PUBLIC_RELEASE,
   rhythmHell: true,
+  // 染色の大型アップデート(ヘルプ・更新履歴の出し分け)。印の本体は data/ally-monsters.js の DYE_V2_OPEN
+  dyeV2: (typeof DYE_V2_ON !== 'undefined' && DYE_V2_ON),
   // ビートダンジョン(ダンジョン・無限回廊・2026-12-10 r1209-017)。印の本体は 39-rhythm-dungeon.jsx の RHYTHM_DUNGEON_PUBLIC_RELEASE(あとから読み込まれるので呼ばれたときに見る)
   // ★起動の途中(まだ読み込まれていないとき)に呼ばれることがあるので、読めなければ偽(try で包む。typeof だけでは止まる)
   get rhythmDungeon() { try { return typeof rhythmDungeonOpen === 'function' && rhythmDungeonOpen(); } catch (_) { return false; } },
@@ -1052,6 +1054,15 @@ const COMPENSATION_GIFTS = [
       { type:'dyeMock', amount:5 },
     ],
   },
+  // 2026-12-22 社長「14体とも濃くしてお詫びを配る」。染色の濃さと黒の見直しと同じ印(DYE_V2_OPEN)で出す(切のあいだは配らない)
+  ...((typeof DYE_V2_ON !== 'undefined' && DYE_V2_ON) ? [{
+    id: 'gift_compensation_20261222_dye_density',
+    title: 'お詫びのしるし',
+    description: '染色の濃さを見直し、すでに染めているモンスターの色も前より濃く見えるようになりました。染めなおしにお使いください。急に見た目が変わり、申し訳ありません。',
+    rewards: [
+      { type:'dyeMock', amount:5 },
+    ],
+  }] : []),
 ];
 // 【一度きりの付け替え】ログインボーナス4日目の「100」は、もともとブリーダー経験値の
 // つもりだったのに、報酬の種類をブリーダーポイント(pt)にしていたため使い道のないptが

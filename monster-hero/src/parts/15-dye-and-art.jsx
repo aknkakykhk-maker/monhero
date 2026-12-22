@@ -904,7 +904,8 @@ const EXACT_DYE_MASKS = Object.freeze({ Mocchi:MOCCHI_DYE_MASK, Yaobikuni:YAOBIK
   // (tools/image/refine-dye-mask.js。分け方は前と同じ)。配信マスクは下の色相ルール・埋め込み部位マップより優先される
   Undine:UNDINE_DYE_MASK, Tiger:TIGER_DYE_MASK, Suezo:SUEZO_DYE_MASK, Golem:GOLEM_DYE_MASK, Pixie:PIXIE_DYE_MASK,
   // キュービ・オリヒメ(2026-10-27・案の段階・5部位)
-  Kyubi:KYUBI_DYE_MASK, Orihime:ORIHIME_DYE_MASK });
+  Kyubi:KYUBI_DYE_MASK, Orihime:ORIHIME_DYE_MASK,
+  ...(DYE_V2_ON ? DYE_V2_MASKS : {}) });
 // 絵が2枚ある種族の、絵ごとのマスク(2026-12-19 フロリエル・公開の印の内側)。[絵, その絵のマスク] を並べ、'*' はほかの絵すべて。
 // 絵はキャッシュキー(?v=)を除いて比べる。戦いの盤面・小さい枠の絵(monster-battle/・monster-thumbs/)は変身後の絵から作っているので、変身後のマスク('*')
 // 書いていない種族は EXACT_DYE_MASKS(種族に1つ)
@@ -928,6 +929,8 @@ MASU_COLOR_REGION_HUES.Pandora = [
   { hue:60, noAAGuard:true, noEdgeGuard:true },
   { hue:300, noAAGuard:true, noEdgeGuard:true },
 ];
+// 染色の大型アップデート(印が入のときだけ): 部位の数を新しい表で上書きする
+if (DYE_V2_ON) for (const [id, n] of Object.entries(DYE_V2_REGION_COUNT)) MASU_COLOR_REGION_HUES[id] = Array.from({ length: n }, (_, i) => ({ hue: i * 45, noAAGuard: true, noEdgeGuard: true }));
 const makeDyeMaskEditorTargets = () => Object.values(ALL_PLAYER_MONSTERS).map(monster => ({
   id:String(monster.id).toLowerCase(), baseId:monster.id, name:monster.name, imageUrl:monster.imgUrl,
   maskUrl:exactDyeMaskUrlFor(monster.id, monster.imgUrl),
@@ -1000,6 +1003,7 @@ const _exactDyeMaskRegion = (pixels, offset) => {
   // 6部位より多い子のマスク(2026-12-19 フロリエルの変身後): 水色=⑥ 橙=⑦。5部位の子のマスクには無い色
   if (g > 200 && b > 200 && r < 80) return 5;
   if (r > 200 && g >= 96 && g <= 160 && b < 80) return 6;
+  if (b > 200 && g >= 96 && g <= 160 && r < 80) return 7; // 青緑より暗い青=⑧(2026-12-22 エイキの8部位)
   return -1;
 };
 // 部位マスクは1体ぶんで3枚のdataURLを持つので、際限なく溜めるとメモリを圧迫する
@@ -1050,7 +1054,7 @@ const getDyeRegionMasks = (baseId, imgUrl, debugPlacement = null) => {
           // 正式マスクは平滑化も色相の境界除外も通らない(「マスクの色を読むだけ」)ため、
           // 解析サイズを上げても重くならない。境目のズレを減らすためこちらだけ高解像度にする
           const weightedExact = !!(exactMaskUrl && !debugPlacement && MASK_EXACT_WEIGHTED_IDS[baseId] && Math.max(natW, natH) <= MASK_EXACT_WEIGHTED_MAX_SIZE);
-          const analysisMax = exactMaskUrl ? (weightedExact ? MASK_EXACT_WEIGHTED_MAX_SIZE : MASK_EXACT_ANALYSIS_MAX_SIZE) : MASK_ANALYSIS_MAX_SIZE;
+          const analysisMax = exactMaskUrl ? (weightedExact ? MASK_EXACT_WEIGHTED_MAX_SIZE : ((DYE_V2_ON && DYE_V2_MASK_SIZE_OF[baseId]) || MASK_EXACT_ANALYSIS_MAX_SIZE)) : MASK_ANALYSIS_MAX_SIZE;
           const scale = Math.min(1, analysisMax / Math.max(natW, natH));
           const w = Math.max(1, Math.round(natW * scale)), h = Math.max(1, Math.round(natH * scale));
           const regionDefs = _resolveRegionDefsForSize(baseId, hues, natW);
@@ -1062,6 +1066,15 @@ const getDyeRegionMasks = (baseId, imgUrl, debugPlacement = null) => {
           srcCtx.imageSmoothingQuality = 'high';
           srcCtx.drawImage(img, 0, 0, w, h);
           const src = srcCtx.getImageData(0, 0, w, h).data;
+          if (DYE_V2_ON && exactMaskUrl && !debugPlacement && DYE_V2_SMOOTH_IDS[baseId]) {
+            const urls = [], id = srcCtx.createImageData(w, h);
+            const ok = await _smoothExactMaskAlphas(exactMaskUrl, w, h, regionDefs.length, src, (k, alpha) => {
+              for (let i = 0; i < alpha.length; i++) id.data[i * 4 + 3] = alpha[i];
+              srcCtx.putImageData(id, 0, 0);
+              urls[k] = srcCanvas.toDataURL();
+            });
+            if (ok && urls.length === regionDefs.length) { resolve(urls); return; }
+          }
           const exactMask = exactMaskUrl
             ? await _loadExactDyeMask(exactMaskUrl, w, h, debugPlacement || EXACT_DYE_MASK_PLACEMENT)
             : null;
@@ -1270,6 +1283,7 @@ const MASU_COLOR_REGION_DYE = {
   // ②しっぽと羽衣は淡い(0.18/0.25)が、ドリーミィの雲と同じく付けないと桃・水色・黄の縞が消えて1色になるので上のほうに合わせる
   Orihime: [{ gloss: 0.51 }, { gloss: 0.25 }, { gloss: 0.44 }, { gloss: 0.55 }, { gloss: 0.49 }],
 };
+if (DYE_V2_ON) { Object.assign(MASU_COLOR_REGION_DYE, DYE_V2_REGION_DYE); MASU_COLOR_TARGET.black = DYE_V2_BLACK; }
 const _NO_REGION_DYE = { gloss: false, sat: 1 };
 // 指定した部位に効く染め方の設定を返す(配列でなければ全部位に同じ設定が効く)
 const _regionDyeSettingFor = (baseId, regionIdx) => {
@@ -1277,18 +1291,18 @@ const _regionDyeSettingFor = (baseId, regionIdx) => {
   if (!v) return _NO_REGION_DYE;
   const one = Array.isArray(v) ? v[regionIdx || 0] : v;
   if (!one) return _NO_REGION_DYE;
-  return { gloss: one.gloss || false, sat: Number.isFinite(one.sat) ? one.sat : 1 };
+  return { gloss: one.gloss || false, sat: Number.isFinite(one.sat) ? one.sat : 1, shade: one.shade || null, floor: DYE_V2_ON ? DYE_V2_GLOSS_FLOOR : 0 };
 };
 // ImageDataのピクセル配列(RGBA)を、指定した染色色idの狙った色相・彩度に置き換える(明度は元の陰影を保つ)
 const _recolorImageData = (data, colorId, baseId, regionIdx) => {
   const t = _resolveColorTarget(colorId);
   if (!t) return;
-  const { gloss, sat } = _regionDyeSettingFor(baseId, regionIdx);
-  _recolorPixels(data, t, gloss, sat);
+  const { gloss, sat, shade, floor } = _regionDyeSettingFor(baseId, regionIdx);
+  _recolorPixels(data, t, gloss, sat, shade, floor);
 };
 // 画素の置き換えの本体。色の決め方(t・gloss・sat)は呼ぶ側で決めて渡す。
 // _rgbToHsv / _hsvToRgb 以外を使わないので、そのまま裏の作業(Worker)へ写して動かせる(_dyeRecolorWorker)
-const _recolorPixels = (data, t, gloss, sat) => {
+const _recolorPixels = (data, t, gloss, sat, shade, floor) => {
   const targetS = Math.max(0, Math.min(1, t.s * sat));
   let satRef = 1;
   if (typeof gloss === 'number') {
@@ -1307,8 +1321,11 @@ const _recolorPixels = (data, t, gloss, sat) => {
   for (let i = 0; i < data.length; i += 4) {
     if (data[i+3] < 10) continue;
     const [, ss, vv] = _rgbToHsv(data[i], data[i+1], data[i+2]);
-    const newV = t.vMin + (t.vMax - t.vMin) * vv;
-    const newS = gloss ? targetS * Math.min(1, ss / satRef) : targetS;
+    const dim = !shade ? 1 : Math.max(shade.min, 1 - shade.k * (shade.luma
+      ? Math.max(0, 1 - (data[i] * 0.299 + data[i+1] * 0.587 + data[i+2] * 0.114) / 255 / shade.luma)
+      : Math.max(0, ss - shade.from)));
+    const newV = t.vMin + (t.vMax - t.vMin) * vv * dim;
+    const newS = gloss ? targetS * Math.max(floor || 0, Math.min(1, ss / satRef)) : targetS; // floor = つやの所の下限(DYE_V2_GLOSS_FLOOR。印が切のあいだは0)
     const [r, g, b] = _hsvToRgb(t.h, newS, newV);
     data[i] = r; data[i+1] = g; data[i+2] = b;
   }
@@ -1384,23 +1401,40 @@ const _dyeRecolorWorkerGet = () => {
       `const _rgbToHsv = ${_rgbToHsv.toString()};`,
       `const _hsvToRgb = ${_hsvToRgb.toString()};`,
       `const _recolorPixels = ${_recolorPixels.toString()};`,
+// 元の絵の画素は、同じ絵の部位を続けて染めるあいだだけ持つ(部位の数だけ読み直さない)。使い終わって1.5秒で放す
+      'let _src = { key: "", p: null }, _timer = 0;',
+// 同時に染めるのは3つまで(2026-12-22)。部位が7〜8の子で、染めかけの絵が部位の数だけ同時に残らないように
+      'let _running = 0; const _line = [];',
+      'const _take = () => (_running < 3 ? (_running++, Promise.resolve()) : new Promise((go) => _line.push(go)));',
+      'const _give = () => { const go = _line.shift(); if (go) go(); else _running--; };',
+      'const _loadSrc = async (url, w, h) => {',
+      '  const res = await fetch(url);',
+      '  if (!res.ok) throw new Error("load");',
+      '  const bmp = await createImageBitmap(await res.blob());',
+      '  const canvas = new OffscreenCanvas(w, h);',
+      '  const ctx = canvas.getContext("2d");',
+      '  ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high";',
+      '  ctx.drawImage(bmp, 0, 0, w, h);',
+      '  if (bmp.close) bmp.close();',
+      '  return ctx.getImageData(0, 0, w, h).data;',
+      '};',
       'self.onmessage = async (e) => {',
-      '  const { id, url, w, h, t, gloss, sat } = e.data;',
+      '  const { id, url, w, h, t, gloss, sat, shade, floor } = e.data;',
+      '  const key = url + "|" + w + "x" + h;',
+      '  await _take();',
       '  try {',
-      '    const res = await fetch(url);',
-      '    if (!res.ok) throw new Error("load");',
-      '    const bmp = await createImageBitmap(await res.blob());',
+      '    clearTimeout(_timer);',
+      '    if (_src.key !== key) _src = { key, p: _loadSrc(url, w, h) };',
+      '    const imgData = new ImageData(new Uint8ClampedArray(await _src.p), w, h);',
+      '    _recolorPixels(imgData.data, t, gloss, sat, shade, floor);',
       '    const canvas = new OffscreenCanvas(w, h);',
-      '    const ctx = canvas.getContext("2d");',
-      '    ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high";',
-      '    ctx.drawImage(bmp, 0, 0, w, h);',
-      '    if (bmp.close) bmp.close();',
-      '    const imgData = ctx.getImageData(0, 0, w, h);',
-      '    _recolorPixels(imgData.data, t, gloss, sat);',
-      '    ctx.putImageData(imgData, 0, 0);',
+      '    canvas.getContext("2d").putImageData(imgData, 0, 0);',
       '    const blob = await canvas.convertToBlob({ type: "image/png" });',
+      '    canvas.width = canvas.height = 0;',
       '    self.postMessage({ id, blob });',
-      '  } catch (err) { self.postMessage({ id, blob: null }); }',
+      '  } catch (err) { if (_src.key === key) _src = { key: "", p: null }; self.postMessage({ id, blob: null }); }',
+      '  _give();',
+      '  clearTimeout(_timer); _timer = setTimeout(() => { _src = { key: "", p: null }; }, 1500);',
       '};',
     ].join('\n');
     const url = window.URL.createObjectURL(new window.Blob([code], { type: 'text/javascript' }));
@@ -1430,10 +1464,12 @@ const _recolorInWorker = async (imgUrl, w, h, t, dye) => {
     if (!worker) return null;
     const url = new window.URL(imgUrl, window.location.href).href;
     const id = ++_dyeRecolorSeq;
-    const blob = await new Promise((resolve) => { _dyeRecolorWaiting.set(id, resolve); worker.postMessage({ id, url, w, h, t, gloss: dye.gloss, sat: dye.sat }); });
+    const blob = await new Promise((resolve) => { _dyeRecolorWaiting.set(id, resolve); worker.postMessage({ id, url, w, h, t, gloss: dye.gloss, sat: dye.sat, shade: dye.shade, floor: dye.floor }); });
     return blob ? window.URL.createObjectURL(blob) : null;
   } catch (_) { return null; }
 };
+// 染め直した絵の長い辺の上限(px)。書いていない子は元の絵の大きさのまま(表は 15-dye-v2.jsx)
+const RECOLOR_MAX_SIDE = DYE_V2_ON ? DYE_V2_RECOLOR_MAX_SIDE : Object.freeze({});
 const getRecoloredImage = (imgUrl, rawColorId, baseId, regionIdx) => {
   // 濃さ(@NN)は重ねるときの透明度で表現するので、染め直した画像そのものには影響しない。
   // ここで外しておかないと、濃さを変えるたびに同じ絵をもう一度作ってしまう
@@ -1444,7 +1480,7 @@ const getRecoloredImage = (imgUrl, rawColorId, baseId, regionIdx) => {
   // 染め方は部位ごとに変えられるので、その設定もキーへ入れる。部位が違っても
   // 設定が同じなら同じ画像を使い回すので、書き分けていないモンスターの負荷は変わらない。
   const dye = _regionDyeSettingFor(baseId, regionIdx);
-  const cacheKey = baseId + '::' + dye.gloss + '/' + dye.sat + '::' + imgUrl + '::' + colorId;
+  const cacheKey = baseId + '::' + dye.gloss + '/' + dye.sat + (dye.shade ? '/' + (dye.shade.luma ? 'L' + dye.shade.luma : dye.shade.from) + '-' + dye.shade.k + '-' + dye.shade.min : '') + '::' + imgUrl + '::' + colorId;
   const cached = _dyeRecolorCacheGet(cacheKey);
   if (cached) return cached;
   const promise = new Promise((resolve) => {
@@ -1456,13 +1492,13 @@ const getRecoloredImage = (imgUrl, rawColorId, baseId, regionIdx) => {
           const natH = img.naturalHeight || img.height;
           const scale = baseId === 'Mocchi'
             ? Math.min(1, MASK_ANALYSIS_MAX_SIZE / Math.max(natW, natH))
-            : 1;
+            : Math.min(1, (RECOLOR_MAX_SIDE[baseId] || Infinity) / Math.max(natW, natH));
           const w = Math.max(1, Math.round(natW * scale));
           const h = Math.max(1, Math.round(natH * scale));
           // 使える端末では裏の作業で作る(画面が止まらない)。作れなかったときだけ、下の今までのやり方で作る。
           // 縮小して作る絵(モッチー)は、縮め方が画面側と裏の作業でわずかに違い色が変わるので、今までどおり画面側で作る
           // (小さい絵なので軽い)。縮小しない絵は、画面側で作ったものと1画素も違わないことを確かめてある
-          const viaWorker = scale === 1 ? await _recolorInWorker(imgUrl, w, h, _resolveColorTarget(colorId), dye) : null;
+          const viaWorker = scale === 1 || RECOLOR_MAX_SIDE[baseId] ? await _recolorInWorker(imgUrl, w, h, _resolveColorTarget(colorId), dye) : null;
           if (viaWorker) { resolve(viaWorker); return; }
           const canvas = document.createElement('canvas');
           canvas.width = w; canvas.height = h;
@@ -1488,7 +1524,7 @@ const getRecoloredImage = (imgUrl, rawColorId, baseId, regionIdx) => {
 // 引き継いで表示する。ライガーは耳・尻尾の先端(染色③)が未設定なら本体(染色①)の色に自動で
 // 追従するようにし、「染色①だけで耳まで含めた全身が染まる」→染色③は耳・尻尾だけを別の
 // アクセント色にしたいときだけ使う任意スロット、という運用にする
-const MASU_COLOR_FALLBACK_REGION = { Tiger: { 2: 0 } };
+const MASU_COLOR_FALLBACK_REGION = { Tiger: { 2: 0 }, ...(DYE_V2_ON ? DYE_V2_FALLBACK : {}) };
 // 染め直した絵の置き場所の名前。濃さ(@NN)は絵に影響しないので名前へ含めない
 const _recoloredKey = (idx, colorId) => idx + '|' + splitColorAlpha(colorId).base;
 // 立ち絵が縦長(2:3〜5:6)のモンスター(ユグドラシル以降の新しい子も含む。2026-10-07に追加。メロディー・クロミーは本体登録後に効く)。一覧やアイコンの丸枠は正方形なので、既定の object-cover だと
@@ -1660,7 +1696,14 @@ const _bakeDyedLayers = (key, src, layers) => {
   const promise = (async () => {
     try {
       if (typeof document === 'undefined') return null;
-      const base = await _loadArtImage(src);
+      // 読んだ絵は ImageBitmap にして描き、描き終えたらその場で手放す(部位の多い子で、ほどいた絵が部位の数だけ同時に残らないように。
+      // 2026-12-22。bakeDyedMonsterCanvas と同じやり方で、描く画素は変わらない)
+      const bitmap = async (img) => {
+        if (!img || typeof window.createImageBitmap !== 'function') return img;
+        try { return await window.createImageBitmap(img); } catch (_) { return img; }
+      };
+      const letGo = (img) => { try { if (img && img.close) img.close(); } catch (_) { /* 手放せなくても焼いた絵には関係しない */ } };
+      const base = await bitmap(await _loadArtImage(src));
       if (!base) return null;
       const natW = base.naturalWidth || base.width, natH = base.naturalHeight || base.height;
       if (!(natW > 0) || !(natH > 0)) return null;
@@ -1673,16 +1716,18 @@ const _bakeDyedLayers = (key, src, layers) => {
       ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
       lctx.imageSmoothingEnabled = true; lctx.imageSmoothingQuality = 'high';
       ctx.drawImage(base, 0, 0, w, h);
+      letGo(base);
       for (const l of layers) {
         if (!l) continue;
         _dyeBlobRetain(l.url);
-        const [recolored, mask] = await Promise.all([_loadArtImage(l.url), _loadArtImage(l.mask)]).finally(() => _dyeBlobRelease(l.url));
+        const [recolored, mask] = await Promise.all([_loadArtImage(l.url).then(bitmap), _loadArtImage(l.mask).then(bitmap)]).finally(() => _dyeBlobRelease(l.url));
         if (!recolored || !mask) return null;   // 1枚でも読めなければ焼かない(前の重ね方へ戻す)
         lctx.globalCompositeOperation = 'source-over';
         lctx.clearRect(0, 0, w, h);
         lctx.drawImage(recolored, 0, 0, w, h);
         lctx.globalCompositeOperation = 'destination-in';
         lctx.drawImage(mask, 0, 0, w, h);
+        letGo(recolored); letGo(mask);
         lctx.globalCompositeOperation = 'source-over';
         ctx.globalAlpha = l.alpha / 100;
         ctx.drawImage(layer, 0, 0);
@@ -1751,7 +1796,7 @@ const _dyedColorsOf = (baseId, masuColors, src) => {
   const rawColors = (src !== undefined ? _dyeColorsForArt(baseId, src, masuColors) : masuColors) || [];
   const hues = MASU_COLOR_REGION_HUES[baseId];
   const fallbackMap = MASU_COLOR_FALLBACK_REGION[baseId];
-  return (fallbackMap && hues) ? hues.map((_, idx) => rawColors[idx] || (fallbackMap[idx] !== undefined ? rawColors[fallbackMap[idx]] : rawColors[idx])) : rawColors;
+  return (fallbackMap && hues) ? hues.map((_, idx) => _colorOrNone(rawColors[idx] || (fallbackMap[idx] !== undefined ? rawColors[fallbackMap[idx]] : rawColors[idx]))) : rawColors;
 };
 // 焼きの材料(部位ごとの染め絵+マスク+濃さ)と、焼きの控えの名前をそろえる。DyedMonsterImage と先読みで共有する。
 //   そろっていない(マスク待ち・染め絵待ち)ときは key が空になる
@@ -2085,7 +2130,7 @@ const _bakeDyedMonsterCanvasRaw = async ({ baseId, src, masuColors, loadedBase }
     const hues = MASU_COLOR_REGION_HUES[baseId];
     const rawColors = _dyeColorsForArt(baseId, src, masuColors) || [];
     const fallbackMap = MASU_COLOR_FALLBACK_REGION[baseId];
-    const colors = (fallbackMap && hues) ? hues.map((_, idx) => rawColors[idx] || (fallbackMap[idx] !== undefined ? rawColors[fallbackMap[idx]] : rawColors[idx])) : rawColors;
+    const colors = (fallbackMap && hues) ? hues.map((_, idx) => _colorOrNone(rawColors[idx] || (fallbackMap[idx] !== undefined ? rawColors[fallbackMap[idx]] : rawColors[idx]))) : rawColors;
     const base = await _loadArtImage(src);
     if (!base) return null;
     const out = document.createElement('canvas');
@@ -2187,6 +2232,10 @@ const DyeTabbedSheet = ({ baseId, src, name, colors, onChange, onCustom, title, 
   const [region, setRegion] = useState(0);
   const regionCount = dyeRegionCountForArt(baseId, src);
   const current = Math.min(region, Math.max(0, regionCount - 1));
+  // 部位の名前(助手のマスモンの表と共用)。タブに書くのは、部位が6つ以上で名前がどれも4字までのとき(2段・1つ70px前後に収まる)
+  const partRows = DYE_V2_ON && typeof ASSISTANT_MASMON_DYE_PARTS !== 'undefined' ? ASSISTANT_MASMON_DYE_PARTS[baseId] : null;
+  const partNames = Array.isArray(partRows) && partRows.length === regionCount && !isMonsterBeforeArt(baseId, src) ? partRows.map((x) => x[0]) : null;
+  const tabNames = !!partNames && regionCount > 5 && partNames.every((n) => n.length <= 4);
   const showForm = !!(onFormChange && monsterHasBeforeForm(baseId) && typeof SegSwitch === 'function');
   // 変身前の絵を出すときは、その色を変身前の色として付けて渡す(染めの部品は変身前の絵に付けてある色だけを使う)
   const stageColors = isMonsterBeforeArt(baseId, src) ? withMonsterBeforeColors([], colors) : colors;
@@ -2212,19 +2261,21 @@ const DyeTabbedSheet = ({ baseId, src, name, colors, onChange, onCustom, title, 
         {showForm && <SegSwitch data-dye-forms aria-label="染める姿" style={{ flexShrink: 0 }} items={DYE_FORM_ITEMS} value={form === 'before' ? 'before' : 'after'} onChange={(id) => { setRegion(0); onFormChange(id); }}/>}
         {/* 部位のタブ。6つでも縦320で読めるよう、番号と選んだ色の小さな丸だけにする(押せる高さ44px) */}
         {regionCount > 1 && (
-          // 7つ以上は4つずつ2段にする(1つの幅を56px近く残すため。ui-rules の「6つ以上は2段」)
-          <div data-dye-tabs role="tablist" aria-label="染める部位" className={regionCount > 6 ? 'grid grid-cols-4 gap-1 shrink-0' : 'flex gap-1 shrink-0'}>
+          // 7つ以上は4つずつ2段、名前を書く6つは3つずつ2段にする(1つの幅を56px近く残すため。ui-rules の「6つ以上は2段」)
+          <div data-dye-tabs role="tablist" aria-label="染める部位" className={regionCount > 6 || tabNames ? `grid ${regionCount > 6 ? 'grid-cols-4' : 'grid-cols-3'} gap-1 shrink-0` : 'flex gap-1 shrink-0'}>
             {Array.from({ length: regionCount }, (_, i) => (
-              <button key={i} type="button" role="tab" aria-selected={current === i} aria-label={`染色${DYE_REGION_LABELS[i] || i + 1}`} onClick={() => setRegion(i)}
+              <button key={i} type="button" role="tab" aria-selected={current === i} aria-label={`染色${DYE_REGION_LABELS[i] || i + 1}${partNames ? ` ${partNames[i]}` : ''}`} onClick={() => setRegion(i)}
                 className={`flex-1 min-w-0 min-h-[44px] rounded-xl border font-black text-[15px] flex items-center justify-center gap-1 active:scale-95 ${current === i ? 'bg-fuchsia-600 border-fuchsia-300 text-white' : 'bg-slate-800 border-white/10 text-fuchsia-200'}`}>
-                <span>{DYE_REGION_LABELS[i] || i + 1}</span>
-                {colors[i] && <span data-dye-tab-swatch className="inline-block w-2.5 h-2.5 shrink-0 rounded-full border border-white/50" style={{ background: getColorSwatchHex(colors[i]) }}/>}
+                {tabNames
+                  ? <span className="min-w-0 flex flex-col items-center leading-tight"><span className="text-[13px]">{DYE_REGION_LABELS[i] || i + 1}</span><span className="text-[11px] whitespace-nowrap">{partNames[i]}</span></span>
+                  : <span>{DYE_REGION_LABELS[i] || i + 1}</span>}
+                {colors[i] && colors[i] !== MASU_COLOR_KEEP && <span data-dye-tab-swatch className="inline-block w-2.5 h-2.5 shrink-0 rounded-full border border-white/50" style={{ background: getColorSwatchHex(colors[i]) }}/>}
               </button>
             ))}
           </div>
         )}
         <div className="flex-1 min-h-0 overflow-y-auto mh-scroll">
-          <DyeRegionColorControls baseId={baseId} count={regionCount} colors={colors} onChange={onChange} onCustom={onCustom} only={current} big/>
+          <DyeRegionColorControls baseId={baseId} count={regionCount} colors={colors} onChange={onChange} onCustom={onCustom} only={current} big names={partNames}/>
         </div>
         </div>
         </div>
@@ -2241,17 +2292,18 @@ const DyeRegionColorControls = ({ baseId, colors, onChange, onCustom, only = nul
   const regionLabels = DYE_REGION_LABELS;
   // 選択中のふちの色。モンサクでは「選択中=黄色ふち」の約束にそろえるため tone='yellow' を渡す(周回点検 第2回 低-7)
   const selCls = tone === 'yellow' ? 'border-yellow-300 ring-2 ring-yellow-300' : 'border-fuchsia-400 ring-2 ring-fuchsia-400';
-  return <div className="space-y-2">{Array.from({length:regionCount},(_,i)=>i).filter(i=>only==null||i===only).map((idx)=>(
+  return <div className="space-y-2">{Array.from({length:regionCount},(_,i)=>i).filter(i=>only==null||i===only).map((idx)=>{ const from=DYE_V2_ON?(MASU_COLOR_FALLBACK_REGION[baseId]||{})[idx]:undefined; return (
     <div key={idx} className="bg-black/30 rounded-xl p-2 border border-white/5">
       <div className={names?'text-[12px] text-fuchsia-200 font-black mb-1':'text-[8px] text-fuchsia-300 font-black uppercase mb-1'}>{names&&names[idx]?`${regionLabels[idx]||idx+1} ${names[idx]}`:regionCount>1?`染色${regionLabels[idx]||idx+1}`:'染色'}</div>
       <div className={big?'grid grid-cols-5 gap-1 [&>button]:min-h-[48px] [&>button>span:last-child]:text-[10px] [&>button>span:first-child]:w-5 [&>button>span:first-child]:h-5':'grid grid-cols-6 gap-0.5'}>
-        <button onClick={()=>onChange(idx,null)} className={`flex flex-col items-center gap-0.5 bg-black/40 border rounded-lg py-1 active:scale-95 ${!colors[idx]?selCls:'border-white/10'}`}><span className="w-3.5 h-3.5 rounded-full border border-white/20 flex items-center justify-center" style={{background:'conic-gradient(#ef4444,#eab308,#22c55e,#3b82f6,#ef4444)'}}><RotateCcw size={7}/></span><span className="text-[5.5px] font-black">元の色</span></button>
+        <button onClick={()=>onChange(idx,null)} className={`flex flex-col items-center gap-0.5 bg-black/40 border rounded-lg py-1 active:scale-95 ${!colors[idx]?selCls:'border-white/10'}`}><span className="w-3.5 h-3.5 rounded-full border border-white/20 flex items-center justify-center" style={{background:'conic-gradient(#ef4444,#eab308,#22c55e,#3b82f6,#ef4444)'}}><RotateCcw size={7}/></span><span className="text-[5.5px] font-black">{from!==undefined?`${regionLabels[from]}と同じ`:'元の色'}</span></button>
+        {from!==undefined&&<button onClick={()=>onChange(idx,MASU_COLOR_KEEP)} className={`flex flex-col items-center gap-0.5 bg-black/40 border rounded-lg py-1 active:scale-95 ${colors[idx]===MASU_COLOR_KEEP?selCls:'border-white/10'}`}><span className="w-3.5 h-3.5 rounded-full border border-white/20 flex items-center justify-center" style={{background:'conic-gradient(#ef4444,#eab308,#22c55e,#3b82f6,#ef4444)'}}><RotateCcw size={7}/></span><span className="text-[5.5px] font-black">元の色</span></button>}
         {/* 色を選び直しても濃さは引き継ぐ(色だけ変えたいときに毎回つまみを直さなくてよいように) */}
         {Object.keys(MASU_COLOR_TARGET).map(colorId=><button key={colorId} onClick={()=>onChange(idx,withColorAlpha(colorId,colorAlphaOf(colors[idx])))} className={`flex flex-col items-center gap-0.5 bg-black/40 border rounded-lg py-1 active:scale-95 ${splitColorAlpha(colors[idx]).base===colorId?selCls:'border-white/10'}`}><span className="w-3.5 h-3.5 rounded-full border border-white/20" style={{backgroundColor:MASU_COLOR_SWATCH[colorId]}}/><span className="text-[5.5px] font-black">{MASU_COLOR_LABELS[colorId]}</span></button>)}
         <button onClick={()=>onCustom(idx)} className={`flex flex-col items-center gap-0.5 bg-black/40 border rounded-lg py-1 active:scale-95 ${_parseCustomColorId(colors[idx])?selCls:'border-white/10'}`}><span className="w-3.5 h-3.5 rounded-full border border-white/20" style={{background:_parseCustomColorId(colors[idx])?getColorSwatchHex(colors[idx]):'conic-gradient(#ef4444,#eab308,#22c55e,#06b6d4,#3b82f6,#d946ef,#ef4444)'}}/><span className="text-[5.5px] font-black">カスタム</span></button>
       </div>
       {/* 濃さ(透過率)。色を選んでいる部位にだけ出す。「元の色」には濃さの意味が無いため */}
-      {colors[idx]&&<div className="mt-1.5 flex items-center gap-2">
+      {colors[idx]&&colors[idx]!==MASU_COLOR_KEEP&&<div className="mt-1.5 flex items-center gap-2">
         <span className="text-[8px] font-black text-slate-300 shrink-0">濃さ</span>
         <input type="range" min={MASU_COLOR_ALPHA_MIN} max={MASU_COLOR_ALPHA_MAX} step={5} value={colorAlphaOf(colors[idx])}
           onChange={e=>onChange(idx,withColorAlpha(colors[idx],e.target.value))}
@@ -2261,7 +2313,7 @@ const DyeRegionColorControls = ({ baseId, colors, onChange, onCustom, only = nul
       {/* 濃さも1ずつ動かせる(2026-10-27 社長。表の「濃さ100%」などにぴったり合わせるため)。押しっぱなしで続けて動く */}
       {/* 並びはカスタム色の「−」「+」と同じ全幅(左に「−」・中央に数字・右に「+」)。右寄せ(justify-end)にすると左が大きく空く。
           字の中央寄せは flex で明示する(.msx のボタン初期化 text-align:inherit に負けて「−」「+」が左端へ寄るため) */}
-      {colors[idx]&&<div data-dye-alpha-steppers className="mt-1 flex items-center gap-1.5">
+      {colors[idx]&&colors[idx]!==MASU_COLOR_KEEP&&<div data-dye-alpha-steppers className="mt-1 flex items-center gap-1.5">
         <RepeatStepButton data-dye-alpha-step="down" aria-label={`染色${regionLabels[idx]||idx+1}の濃さを1下げる`} disabled={colorAlphaOf(colors[idx])<=MASU_COLOR_ALPHA_MIN}
           onStep={()=>onChange(idx,withColorAlpha(colors[idx],colorAlphaOf(colors[idx])-1))}
           className="min-h-[36px] w-11 shrink-0 touch-none select-none rounded-lg border border-white/15 bg-slate-800 text-[15px] font-black text-white flex items-center justify-center active:scale-95 disabled:opacity-30">−</RepeatStepButton>
@@ -2271,7 +2323,7 @@ const DyeRegionColorControls = ({ baseId, colors, onChange, onCustom, only = nul
           className="min-h-[36px] w-11 shrink-0 touch-none select-none rounded-lg border border-white/15 bg-slate-800 text-[15px] font-black text-white flex items-center justify-center active:scale-95 disabled:opacity-30">+</RepeatStepButton>
       </div>}
     </div>
-  ))}</div>;
+  );})}</div>;
 };
 // マスモンの全身表示は画面ごとにiconUrlへ切り替えず、通常表示と同じ立ち絵を使う。
 // iconUrlしか持たない旧データも従来どおり表示できるようフォールバックは残す。
