@@ -9185,6 +9185,11 @@ const RHYTHM_CHART_JUDGE_LEVELS=Object.freeze({
   matane_no_atode:Object.freeze({EASY:6,NORMAL:7,HARD:12,EXPERT:19,MASTER:26,HELL:35}),
   make_room:Object.freeze({EASY:8,NORMAL:10,HARD:17,EXPERT:25,MASTER:31,HELL:44}),
   atsu_cup_theme_debug_short:Object.freeze({HARD:9}),
+  // 2026-12-22: 12/10 のあとに公開した曲の控えが抜けていた。いまの表示 Lv.(=いま判定に使われている値)をそのまま書いた。表示を付け直しても、ここは変えない
+  the_city_beneath_the_comets_full:Object.freeze({EASY:10,NORMAL:12,HARD:22,EXPERT:35,MASTER:48,HELL:62}),
+  mu_itsuwari_no_gaika:Object.freeze({EASY:13,NORMAL:19,HARD:25,EXPERT:36,MASTER:49,HELL:80}),
+  the_kiosk_beat:Object.freeze({EASY:8,NORMAL:11,HARD:17,EXPERT:27,MASTER:36,HELL:47}),
+  paranoia_revolution:Object.freeze({EASY:12,NORMAL:16,HARD:26,EXPERT:36,MASTER:50,HELL:83}),
 });
 const rhythmChartJudgeLevel=(songId,difficultyId,chart)=>{
   const row=RHYTHM_CHART_JUDGE_LEVELS[songId],id=rhythmChartDifficultyId(String(difficultyId||'').toUpperCase()),v=row?row[id]:undefined;
