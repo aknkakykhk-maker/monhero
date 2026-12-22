@@ -181,16 +181,10 @@ const raidJackRhythmAdapter = (ctx) => ({
     return 'ok';
   },
   submit: async (run, hit, tier, defeated) => {
-    let next = await raidJackLoadState();
-    const side = next.a;
-    const before = raidJackUnlockedCount('a', side.defeated);
-    if (defeated && !side.defeated.includes(tier.id)) side.defeated = [...side.defeated, tier.id];
-    const opened = raidJackUnlockedCount('a', side.defeated) > before;
     const breederId = await ensureBreederId();
-    const sent = await raidJackSubmitHit(next, hit, breederId, run.eventId);
-    next = sent.state;
-    await raidJackSaveState(next);
-    return { outcome: sent.outcome, opened };
+    const sent = await raidJackSubmitHit(await raidJackLoadState(), hit, breederId, run.eventId);
+    const settled = await raidJackSettleHit(raidJackLoadState, raidJackSaveState, { kind: 'a', tierId: tier.id, damage: hit.damage, defeated, hitId: hit.hitId }, sent.state);
+    return { outcome: sent.outcome, opened: settled.opened };
   },
 });
 
