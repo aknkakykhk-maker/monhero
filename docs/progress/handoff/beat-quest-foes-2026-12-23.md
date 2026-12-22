@@ -1,3 +1,19 @@
+# ★ 保留中(2026-12-23 朝6時・テキヤクくん2)
+
+社長の決定(窓口経由)でビートクエストは後回し。**窓口から声がかかるまで動かない。** #10594 は開いたまま。この節が、下の本文より新しい。
+
+- 済: 社長の写真の OK「この形で進める」(窓口経由)/ #10594 の先端 `91ec8ced` は CI が全部緑 / ジンくん2の演出との重ね合わせ(残像の直しはジンくん2の枝 `claude/beat-quest-battle-fx` の `dc626627` に入った)
+- この控えの枝 `claude/beat-quest-foes-20261222-prep`(PR なし)= #10594 + #10599 の `e4c1d742` + 札の直し。93体の測り直し 372件 NG 0・手元の検査 475本 OK
+- 札の直し: `39-beat-quest-battle.jsx` の `.bqp-sub .bqp-next>div` と `>div>b`(技名を札の幅いっぱいの1行に)。窓口 OK 済み。前後の写真は `docs/progress/beat-quest-foe-look-2026-12-22/next-card-before-after.jpg`
+
+再開の手順:
+1. #10599 が main に入ったのを確かめ、#10594 の枝で `node tools/merge-main.js`。ぶつかる `.bqp-next>div>b` は #10599 の形を採り、上の札の直しをこの枝から写す(写真も)
+2. 93体を `foes/shoot.js` で3組に分けて測る。ブラウザが無いと落ちたら `executablePath: '/opt/pw-browsers/chromium'` を渡す
+3. `run-checks.js --changed` → `ctx.js ci-turn push` → CI の緑 + ミハリ2(session_0113GBaER4FT2ffSzpcp1DZz)の確認(マージの前に必須)→ マージ係へ
+4. main に入ったら、ジンくん2・エンシュツくん・シアゲくんへ知らせる
+
+---
+
 # 引き継ぎメモ: ビート部・ビートクエストの物語の敵(テキヤクくん)(2026-12-23)
 
 次の会話は、CLAUDE.md → `docs/depts/beat.md` → このメモ、の順に読んで始める。前の会話の中身は読みに行かない。
