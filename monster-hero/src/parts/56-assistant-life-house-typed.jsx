@@ -567,6 +567,6 @@ function AssistantLifeMasmonTyped({ ids = [], tabs, tab = 'masmon', onTab, onBac
       ].filter(Boolean);
       return more.length ? <div className="alu-mm-more" style={{ '--n': more.length }}>{more}</div> : null;
     })()}
-  </>, overlay, rf ? { 'data-rfl-full': '1', sceneH: 400, sceneMax: 0.46, head: <div className="rfl-lintel who">{whoNode}</div>,
-    scene: <RfLifeStage t={t} owner={cur} low={short || !tall} size={short ? 168 : tall ? 214 : 136} kind={`${nameOf(cur)}のマスモン`} name={t.nick} sub={`${m ? m.name : ''} Lv.${t.lv}・${t.grow || ''}`} now={bare(nowText)} onOpen={() => onSheet && onSheet(cur)}/> } : {});
+  </>, overlay, rf ? { 'data-rfl-full': '1', sceneH: 400, sceneMax: tall ? 0.46 : 0.36, head: <div className="rfl-lintel who">{whoNode}</div>,
+    scene: <RfLifeStage t={t} owner={cur} low={short || !tall} size={short ? 168 : tall ? 214 : 124} kind={`${nameOf(cur)}のマスモン`} name={t.nick} sub={`${m ? m.name : ''} Lv.${t.lv}・${t.grow || ''}`} now={bare(nowText)} onOpen={() => onSheet && onSheet(cur)}/> } : {});
 }
