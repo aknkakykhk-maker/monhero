@@ -162,6 +162,10 @@ const SONGS={sheriruth:{marker:'sheriruth-v3',zero:711.6-2594.75,beat:324.342,le
   // 2026-10-21 社長「ざしてぃを60ぐらいまで下げる」: 量を0.78倍に(hellDensity)
   the_city_beneath_the_comets:{marker:'the-city-beneath-the-comets-v3',track:'the_city_beneath_the_comets',zero:1054.3,beat:351.976,levelRe:/const theCityBeneathTheCometsHellChart=mhChart\((\d+),/,source:'audio',variant:3,hellDensity:0.78,crosses:'auto',crossUpper:'mover',crossDepth:-1},
   the_city_beneath_the_comets_full:{marker:'the-city-beneath-the-comets-full-v3',track:'the_city_beneath_the_comets_full',zero:2644.4,beat:358.4101,levelRe:/const theCityBeneathTheCometsFullHellChart=mhChart\((\d+),/,source:'audio',variant:3,hellDensity:0.69,crosses:'auto',crossUpper:'mover',crossDepth:-1,precision:true},
+  // 2026-12-20 新曲 Beyond the Falling Sky(テンポが少しずつ速くなる曲・拍のずれの曲線は曲の一覧の warpPoints)
+  // ショート(2026-12-22・原曲の頭107秒。拍のずれの曲線はフルと同じ値の前半)
+  beyond_the_falling_sky:{marker:'beyond-the-falling-sky-v3',track:'beyond_the_falling_sky',zero:174,beat:309.87,levelRe:/const mhNew_beyond_the_falling_skyHellChart=mhChart\((\d+),/,source:'audio',variant:3,hellDensity:0.85,crosses:'auto',crossUpper:'mover',crossDepth:-1,precision:true},
+  beyond_the_falling_sky_full:{marker:'beyond-the-falling-sky-full-v3',track:'beyond_the_falling_sky_full',zero:174,beat:309.87,levelRe:/const mhNew_beyond_the_falling_sky_fullHellChart=mhChart\((\d+),/,source:'audio',variant:0,hellDensity:0.85,crosses:'auto',crossUpper:'mover',crossDepth:-1,precision:true},
   freedom_dive:{marker:'freedom-dive-v3',track:'freedom_dive',zero:117,beat:270.0027,levelRe:/const freedomDiveHellChart=mhChart\((\d+),/,source:'audio',variant:0,crosses:'auto',crossUpper:'mover',crossDepth:-1},
   only_my_railgun:{marker:'only-my-railgun-v3',track:'only_my_railgun',zero:152.9,beat:419.5804,levelRe:/const onlyMyRailgunHellChart=mhChart\((\d+),/,source:'audio',variant:0,crosses:'auto',crossUpper:'mover',crossDepth:-1},
   big_bridge_no_shitou:{marker:'big-bridge-no-shitou-v3',track:'big_bridge_no_shitou',zero:349.6,beat:337.6097,levelRe:/const bigBridgeNoShitouHellChart=mhChart\((\d+),/,source:'audio',variant:1,crosses:'auto',crossUpper:'mover',crossDepth:-1},
