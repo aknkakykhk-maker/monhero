@@ -57,7 +57,8 @@ const RHYTHM_HIT_LIGHT_ATLAS=(()=>{
     ['halfR',102,266,96,48,(x,y)=>{const cut=-.62+.2*Math.sin(y*7+1)+.12*Math.sin(y*17),b=(1-step(.92,1,x))*step(cut-.03,cut+.05,x)*(1-step(.86,.98,Math.abs(y)));return [b*(y<-.5?.3:.03),b*.9,b*.25];}],
   ];
   const cells=Object.freeze(Object.fromEntries(SPRITES.map(([name,x,y,w,h])=>[name,Object.freeze({u0:(x+.5)/SIZE,v0:(y+.5)/SIZE,u1:(x+w-.5)/SIZE,v1:(y+h-.5)/SIZE})])));
-  const strips=Object.freeze(STRIPS.map((_,i)=>Object.freeze({u0:2.5/SIZE,u1:129.5/SIZE,v:(i*8+4)/SIZE})));
+  // 帯は1本32画素の高さ。細く貼る時は縮めた絵(ミップマップ)を使うので、低いと隣の帯が混ざる
+  const TOP=320,strips=Object.freeze(STRIPS.map((_,i)=>Object.freeze({u0:2.5/SIZE,u1:129.5/SIZE,v:(TOP+i*32+16)/SIZE})));
   let canvas=null;
   return {
     cells,strips,
@@ -67,7 +68,7 @@ const RHYTHM_HIT_LIGHT_ATLAS=(()=>{
       const c=document.createElement('canvas');c.width=c.height=SIZE;const g=c.getContext('2d');if(!g)return null;
       const im=g.createImageData(SIZE,SIZE),d=im.data;for(let i=3;i<d.length;i+=4)d[i]=255;
       const put=(x,y,v)=>{const o=(y*SIZE+x)*4;d[o]=clamp(v[0])*255;d[o+1]=clamp(v[1])*255;d[o+2]=clamp(v[2])*255;};
-      STRIPS.forEach((f,i)=>{for(let x=0;x<128;x++){const u=x/127,v=x===0||x===127?[0,0,0]:f(u);for(let y=0;y<8;y++)put(x+2,i*8+y,v);}});
+      STRIPS.forEach((f,i)=>{for(let x=0;x<128;x++){const u=x/127,v=x===0||x===127?[0,0,0]:f(u);for(let y=0;y<32;y++)put(x+2,TOP+i*32+y,v);}});
       for(const [,x0,y0,w,h,f] of SPRITES)for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++)put(x0+x,y0+y,f((x+.5)/w*2-1,(y+.5)/h*2-1));
       g.putImageData(im,0,0);canvas=c;return canvas;
     },
@@ -90,7 +91,7 @@ const rhythmCreateHitLightGl=(gl,host)=>{
   const uView=gl.getUniformLocation(prog,'uView'),uTex=gl.getUniformLocation(prog,'uTex');
   // 入れ物は 9000 点。同時に10個叩いて長押しが4本ある所でも約6500点(rhythm-hit-light-check.js が見張る)
   const MAX=9000,WORDS=7,bytes=new ArrayBuffer(MAX*WORDS*4),F=new Float32Array(bytes),U=new Uint32Array(bytes),B=new Uint8Array(bytes),vb=gl.createBuffer();
-  let n=0,viewW=0,viewH=0,dpr=1,tint=0,deep=0,points=0,area=0,dropped=0;
+  let n=0,viewW=0,viewH=0,dpr=1,tint=0,deep=0,points=0,area=0,dropped=0,mipped=null;
   // 1周の角度は、分け方ごとに1回だけ計算して使い回す
   const units=[],unit=segs=>{let u=units[segs];if(!u){u=units[segs]=new Float32Array((segs+1)*2);for(let i=0;i<=segs;i++){u[i*2]=Math.cos(i/segs*Math.PI*2);u[i*2+1]=Math.sin(i/segs*Math.PI*2);}}return u;};
   const put=(x,y,u,v,g)=>{const o=n++*WORDS;F[o]=x*dpr;F[o+1]=y*dpr;F[o+2]=u;F[o+3]=v;F[o+4]=g;U[o+5]=tint;U[o+6]=deep;};
@@ -159,6 +160,8 @@ const rhythmCreateHitLightGl=(gl,host)=>{
       gl.vertexAttribPointer(0,2,gl.FLOAT,false,28,0);gl.vertexAttribPointer(1,2,gl.FLOAT,false,28,8);gl.vertexAttribPointer(2,1,gl.FLOAT,false,28,16);
       gl.vertexAttribPointer(3,4,gl.UNSIGNED_BYTE,true,28,20);gl.vertexAttribPointer(4,4,gl.UNSIGNED_BYTE,true,28,24);
       host.stencil(false);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.bindTexture(gl.TEXTURE_2D,entry.tex);
+      // 小さく貼る時にふちがギザギザにならないよう、縮めた絵を1回だけ作る(演奏の前の試し描きで済む)
+      if(mipped!==entry.tex){mipped=entry.tex;gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);}
       const v=host.view();if(v[0]!==viewW||v[1]!==viewH){viewW=v[0];viewH=v[1];gl.uniform2f(uView,viewW,viewH);gl.uniform1i(uTex,0);}
       gl.drawArrays(gl.TRIANGLE_STRIP,0,n);n=0;host.claim(host.restore);
     },
@@ -304,7 +307,7 @@ const rhythmCreateHitLight=(id,pen)=>{
     monster(h,t){
       const x=xOf(h),y=yOf(h),w=Math.max(h.w,96*k),ink=INK.MONSTER;
       for(let i=0;i<3;i++)A.wave(x,y,w,.4,1.35+i*.32,(t-i*105)/640,8-i*1.6,1-i*.12,ink);
-      const u=t/820;if(u<1){pen.ink(ink);const e=out(clamp(t/300)),cy=y-52*k*e,g=Math.min(1,t/70)*Math.min(1,(1-u)*2.1),R=(34+52*e)*k;pen.sprite(C.glow,x,cy,R*3.1,R*3,0,g*.9);
+      const u=t/820;if(u<1){pen.ink(ink);const e=out(clamp(t/300)),cy=y-52*k*e,g=Math.min(1,t/70)*Math.min(1,(1-u)*2.1),R=(34+52*e)*k;pen.sprite(C.glow,x,cy,R*3.1,R*3,0,g*.9*(1-u)*(1-u));
         for(let i=0;i<14;i++){const a=i*TAU/14+t/2300,r0=R+7*k,r1=r0+((i%2?20:36)+16*e)*k;pen.beam(S[3],x+Math.cos(a)*r0,cy+Math.sin(a)*r0,3*k,x+Math.cos(a)*r1,cy+Math.sin(a)*r1,8.5*k,g,0);}
         pen.ring(S[0],x,cy,R,R,5.4*k,5.4*k,g);pen.ring(S[0],x,cy,R-9*k,R-9*k,2*k,2*k,g*.7);}
       if(t<220){const v=t/220;pen.ink(INK.JUST);pen.sprite(C.star,x,y,150*k*(.6+.5*v),104*k*(.6+.5*v),0,1-v);}
@@ -385,8 +388,8 @@ const rhythmCreateHitLight=(id,pen)=>{
     monster(h,t){
       const x=xOf(h),y=yOf(h),w=Math.max(h.w,96*k),ink=INK.MONSTER,cy=y-46*k;
       Bl.sliver(x,y,w*2.5,8,t,420,ink);
-      for(let i=0;i<3;i++){const v=(t-i*55)/560;if(!(v>0&&v<1))continue;const e=out(clamp(v/.2)),z=v<.5?1:Math.pow(1-(v-.5)/.5,1.1),o=(i-1)*36*k,len=i===1?1.08:.94,x0=x+o+62*k*len,y0=cy-98*k*len,x1=x+o-58*k*len,y1=cy+86*k*len,cx=x+o+30*k,cyy=cy+16*k;
-        pen.ink(ink);pen.curve(S[4],x0,y0,cx,cyy,x1,y1,17*k*z+.6,0,e,16,.72*z,.75);pen.curve(S[2],x0,y0,cx,cyy,x1,y1,8.6*k*z+.5,0,e,16,1,.75);}
+      for(let i=0;i<3;i++){const v=(t-i*50)/470;if(!(v>0&&v<1))continue;const e=out(clamp(v/.22)),z=v<.27?1:Math.pow(1-(v-.27)/.73,1.7),o=(i-1)*36*k,len=i===1?1.08:.94,x0=x+o+62*k*len,y0=cy-98*k*len,x1=x+o-58*k*len,y1=cy+86*k*len,cx=x+o+30*k,cyy=cy+16*k;
+        pen.ink(ink);pen.curve(S[4],x0,y0,cx,cyy,x1,y1,17*k*z+.4,0,e,16,.72*z,.75);pen.curve(S[2],x0,y0,cx,cyy,x1,y1,8.6*k*z+.3,0,e,16,Math.min(1,z*3),.75);}
       if(t>90)Bl.star({...h,lvl:4},x,y-4*k,t-90,92,330);
       Bl.needles(h,x,y-8*k,Math.round(14*amount),t-60,{ink,from:-1.7,to:1.7,dist:150,len:50,life:430,w:8.5,x0:.4});
     },
