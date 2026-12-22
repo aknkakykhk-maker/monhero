@@ -55,10 +55,10 @@ for i in(0,1):
 m=M('flick-gather',.48);m.rec('100-cc0-metal-and-wood-sfx/wood_squeak_01.ogg',.04,-4,.8,dur=.36,r=.05).rec(B+'rock_falling_07.ogg',.1,-9,.5);m.gate(.44,20).out(-12)
 m=M('flick-snap',.3);m.click(0,0,3000,7).rec(B+'hit_05.ogg',0,-1,1).rec(S2+'hit_03.ogg',0,-2,1).whoosh(.05,.05,.1,-3,900,4200);m.out(-5)
 for i in(0,1):
-    p=(1,1.07)[i];m=M(f'flick-hit-{i+1}',.7);m.click(0,1,2600,9).rec('thwack-sounds/thwack-04.wav',0,-1,p).rec(B+'hit_05.ogg',0,-2,.85*p).rec('thwack-sounds/thwack-07.wav',0,-2,p).rec(W+'slime_16.ogg',.004,-3,1.05*p).sub(0,-1,260*p,90,.2);boing(m,.03,-9,300,.3,p);m.verb(.4,.14).out(-1.5,1.8)
+    p=(1,1.07)[i];m=M(f'flick-hit-{i+1}',.7);m.rec(B+'rock_falling_04.ogg',.07,-11,1.3).rec(B+'rock_falling_06.ogg',.15,-14,1.1).click(0,1,2600,9).rec('thwack-sounds/thwack-04.wav',0,-1,p).rec(B+'hit_05.ogg',0,-2,.85*p).rec('thwack-sounds/thwack-07.wav',0,-2,p).rec(W+'slime_16.ogg',.004,-3,1.05*p).sub(0,-1,260*p,90,.2);boing(m,.03,-9,300,.3,p);m.verb(.4,.14).out(-1.5,1.8)
 m=M('flick-wind',.5);m.click(0,-1,2600,8).rec(B+'hit_05.ogg',0,-2,.75).sub(0,-3,300,95,.16).whoosh(.1,.1,.3,0,600,3200);m.out(-4)
 # アッパー: 下から突き上げる風
-m=M('upper-rise',.4);m.whoosh(.15,.15,.06,0,260,3400).rec('swishes-sound-pack/swish-9.wav',.13,-5,.6,align='pk').rec(B+'rock_falling_07.ogg',.0,-11,.7);m.gate(.3,60).out(-5)
+m=M('upper-rise',.4);m.whoosh(.15,.15,.06,0,260,3400).rec('swishes-sound-pack/swish-9.wav',.13,-5,.6,align='pk').rec(B+'rock_falling_07.ogg',.0,-11,.7).rec(S2+'air_03.ogg',.03,-9,.8);m.gate(.3,60).out(-5)
 # さくら吹雪: 花びらの風 → 細い斬れ3回 → 舞い落ちる
 def flutter(m,t,dur,n,db):
     for k in range(n):m.rec(S+f'paper_0{1+k%4}.ogg',t+dur*(k+RNG.random()*.6)/n,db-3*RNG.random(),1.5+.7*RNG.random(),dur=.07,r=.04,hp=900)
@@ -94,7 +94,11 @@ def splat(m,big):   # もちがはじけて、ちぎれたもちがぽてぽて�
     for k in range(9 if big else 4):t=.2+(.13 if big else .11)*k+.05*RNG.random();m.rec(W+('slime_16.ogg','slime_02.ogg','slime_12.ogg')[k%3],t,-10-k*.9,.85+.5*RNG.random(),dur=.14)
     return m
 m=M('cannon-burst',1.1);splat(m,False).verb(.6,.17).out(-1.5,1.9)
-m=M('final-blast',2.4);splat(m,True).rec(F+'cannon_01.ogg',0,-1,.62,lp=4000).rec(S+'slam_02.ogg',0,-1,.6).rec(B+'rock_breaking_01.ogg',.03,-5,.65).rec(B+'rock_falling_03.ogg',.4,-12,.8);m.verb(1.4,.26).out(-1,2.2)
+# とどめ: もちに包まれて、ぷくーっとふくらむ(0.17秒)→ ばちん → もちが四方へ → 画面にぺたっ
+m=M('mochi-swell',.2);n=int(.165*SR);u=np.arange(n)/SR;q=2*np.pi*np.cumsum(170*(1+2.1*(u/.165)**1.6))/SR
+m.add((np.sin(q)+.4*np.sin(2*q)+.25*np.sin(3*q))*np.minimum(1,u/.01)*(.4+.6*u/.165),0,-1).rec(W+'slime_05.ogg',.02,-5,1.5,dur=.13);m.gate(.158,8).out(-5)
+m=M('final-blast',2.4);m.click(0,3,1400,16).rec('thwack-sounds/thwack-04.wav',0,1,.8).rec(B+'hit_05.ogg',0,-1,.7).rec(F+'shot_02.ogg',0,-1,.7);splat(m,True).rec(F+'cannon_01.ogg',0,-2,.62,lp=4000).rec(S+'slam_02.ogg',0,-1,.6).whoosh(.06,.05,.4,-7,400,2200);m.verb(1.2,.22).out(-1,2.2)
+m=M('mochi-stick',.5);m.rec(W+'slime_16.ogg',0,0,1).rec(W+'slime_02.ogg',.01,-3,.9).rec(W+'slime_08.ogg',.09,-9,.8,dur=.3,r=.15).click(0,-8);m.out(-5)
 m=M('crit-boom',1.4);m.click(0,-1).rec(S+'slam_03.ogg',0,-1,.8).rec(B+'hit_01.ogg',0,-1,.6).rec(B+'metal_hit_04.ogg',0,-4,.8).tone(0,[1174,1760,2349],1.2,-9,.002,.32).tone(0,[587,881],1,-8,.002,.24,saw=4).sub(0,0,190,48,.6);m.verb(1.1,.3).out(-2,1.7)
 m=M('golem-fall',2.0);m.click(0,-3).sub(0,1,170,45,.7).rec(B+'rock_breaking_01.ogg',0,0,.6).rec(F+'cannon_04.ogg',0,-2,.8).rec(B+'hit_06.ogg',0,-2,.55).rec(B+'rock_falling_03.ogg',.12,-4,.7).rec(B+'rock_falling_01.ogg',.35,-6,.75).rec(B+'falling_04.ogg',.45,-10,.7);m.verb(1.0,.22).out(-1.5,1.9)
 m=M('ko-stamp',2.2);m.click(0,0).sub(0,0,220,50,.7).rec(S+'gong_02.ogg',0,-2,.7).rec(S+'gong_01.ogg',0,-3,.55).rec(F+'cannon_01.ogg',0,-1,1)

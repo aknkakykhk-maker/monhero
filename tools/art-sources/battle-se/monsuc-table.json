@@ -15,6 +15,7 @@
  "evade": [["hit","miss-by",0,-5]],
  "crit": [["hit","crit-boom",0,-2],["hit","bt2:crit",-20,-5],["hit","crowd-ooh",140,-7]],
  "big": [["cut","cb:cutin",0,-3]],
- "fin": [["blast","final-blast",0,4],["blast","crowd-roar",350,-12],["down","golem-fall",0,3]],
- "etc": {"step-mochi":["step-mochi",-6],"step-rock":["step-rock-{n}",-3],"fight":["fight-hit",-2],"fight2":["su:go",-5],"fightCrowd":["crowd-cheer",-10],"hop":["hop",-9],"land":["land-mochi",-7],"guardSet":["guard-set",-7],"blow":["blow-swing",-3],"blowHit":["hit-body-{n}",-3],"blowSpin":["blow-spin",-8],"fall":["fall-mochi",3],"charge":["su:qi",-9],"ko":["ko-stamp",1],"koCrowd":["crowd-roar",-8],"win":["su:win",-5]}
+ "fin": [["blast","mochi-swell",-170,-5],["blast","final-blast",0,4],["blast","mochi-stick",420,-5],["blast","mochi-stick",560,-9],["blast","crowd-roar",350,-12],["down","golem-fall",0,3]],
+ "etcTimes": {"_":"動画のはじめからの秒(エンシュツくん 12/23)","step-mochi":[0.25,0.40,0.55],"step-rock":[0.66,1.01],"move":"前へ出る時は踏み切り(hop)から 240ms に stepHop・470ms に land。下がる時は 470ms に land だけ"},
+ "etc": {"step-mochi":["step-mochi",-6],"step-rock":["step-rock-{n}",-3],"fight":["fight-hit",-2],"fight2":["su:go",-5],"fightCrowd":["crowd-cheer",-10],"hop":["hop",-9],"land":["land-mochi",-7],"stepHop":["step-mochi",-5],"guardSet":["guard-set",-7],"blow":["blow-swing",-3],"blowHit":["hit-body-{n}",-3],"blowSpin":["blow-spin",-8],"fall":["fall-mochi",3],"charge":["su:qi",-9],"ko":["ko-stamp",1],"koCrowd":["crowd-roar",-8],"win":["su:win",-5]}
 }
