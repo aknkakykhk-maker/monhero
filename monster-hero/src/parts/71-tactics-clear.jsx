@@ -1,0 +1,293 @@
+// タクティクスバトルの戦いの画面を分かりやすくした形(2026-12-22 社長「Bの並び+今の札の枠」「この形で作る」)。
+// 効くのは 新しい盤面(TACTICS_NEW) + 全画面の一新の印(homeRefreshOn)のときだけ。クラシック・タクティクス旧・クイック・印が切の端末は今までどおり。
+// ここにあるのは見た目の部品と CSS だけ。計算・敵の動き・記録には触れない(数字は 71-screen-battle.jsx が作った物を受け取る)。
+// 決まった見本と移した先の一覧: docs/progress/tactics-clear-2026-12-22/README.md
+const TACTICS_CLEAR_SEEN_KEY = 'mh_tactics_clear_seen_v1'; // 初めての知らせを見た印。{order:true, skill:true}
+const tacticsClearSeen = () => { try { const v = JSON.parse(localStorage.getItem(TACTICS_CLEAR_SEEN_KEY) || 'null'); return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; } catch (_) { return {}; } };
+const markTacticsClearSeen = (id) => { try { localStorage.setItem(TACTICS_CLEAR_SEEN_KEY, JSON.stringify({ ...tacticsClearSeen(), [id]: true })); } catch (_) { /* 残せなくても戦いは止めない */ } };
+// 味方の絵の箱(px)。CSS の --tc-art と同じ値(パンドラの2体だけは JS で大きさを決めるので、ここで渡す)
+const tacticsClearArtPx = () => (typeof window === 'undefined' ? 78 : window.innerWidth > window.innerHeight && window.innerHeight <= 520 ? 58 : window.innerHeight <= 700 ? 61 : 80);
+const tcNum = (n) => Number(n || 0).toLocaleString();
+
+const TacticsClearTop = ({ label, extreme, onWave, turnCount, turnLimit, speed, speedFixed, speedDisabled, onSpeed, onMenu, spot = '', debug }) => {
+  const left = Math.max(0, turnLimit - turnCount + 1), late = left <= 3;
+  return (
+    <header data-battle-header className="tc-top">
+      <button type="button" data-tactics-clear-wave className={`tc-stone tc-tap${spot}`} onClick={onWave} aria-label={`${label}。くわしく見る`}>{label}{extreme && <em>極限</em>}<i aria-hidden="true">▼</i></button>
+      <span data-battle-turn data-battle-turn-left={late ? left : undefined} className={late ? 'tc-turn is-late' : 'tc-turn'}>ターン <b>{turnCount}</b>/{turnLimit}{late && <strong>あと{left}</strong>}</span>
+      {debug && <small className="tc-debug">DEBUG</small>}
+      <span className="tc-sp"/>
+      <span data-battle-controls className="tc-ctl"><button type="button" className="tc-stone tc-tap tc-sq" disabled={speedDisabled} onClick={onSpeed} aria-label={speedFixed || `バトル速度、現在${speed}倍。タップで切り替え`}>×{speed}</button>
+      <button type="button" data-battle-menu-button className="tc-stone tc-tap tc-sq" onClick={onMenu} aria-label="設定（BGM・ヘルプ・あきらめる）"><Settings size={18}/></button></span>
+    </header>);
+};
+
+// 敵の名前・効果の数・ライフ。まるごと1つのボタンで、押すと敵の能力と効果の中身が出る
+const TacticsClearFoeHead = ({ enemy, up, down, last, hpGradient, onOpen }) => (
+  <button type="button" data-tactics-clear-foe className="tc-foe" onClick={onOpen} aria-label={`${enemy.name}の能力と効果を見る`}>
+    <span className="tc-foe-row"><b data-enemy-name>{enemy.name}</b>
+      {(up > 0 || down > 0) && <span className="tc-fx">{up > 0 && <i className="up">▲{up}</i>}{down > 0 && <i className="dn">▼{down}</i>}{last && <i className="last">{last}</i>}</span>}
+      <span data-enemy-hp-text className="tc-foe-hp">{tcNum(Math.max(0, enemy.hp))}<small className={enemy.maxHp >= 1000000 ? 'is-long' : ''}> / {tcNum(enemy.maxHp)}</small></span></span>
+    <span data-enemy-hpbar className="tc-bar"><i className="tc-hpfill" style={{ transform: `scaleX(${Math.min(1, Math.max(0, enemy.hp) / (enemy.maxHp || 1))})`, backgroundImage: hpGradient || undefined }}/></span>
+  </button>);
+
+const TC_INTENT_MARK = { SPECIAL: 'fire', CHARGE: 'warn', PIERCE_CHARGE: 'warn', MOVE: 'dodge', ROAR: 'sound', REGEN: 'hp', WAIT: 'rest', CONFUSED: 'psyche' };
+const TacticsClearIntent = ({ intent, model, live, coverActive, aimedName, aimedSlots, rush, voidLabel, onOpen, spot = '' }) => {
+  if (!live) return <div data-enemy-intent-strip="idle" aria-hidden="true" className="tc-int is-idle"/>;
+  const { rawDmg, plannedHit, plannedTotalText, plannedDmg, showPlannedInBubble, regenHeal, intentTitle } = model;
+  const prep = intent.type === 'CHARGE' || intent.type === 'PIERCE_CHARGE';
+  const target = intent.targetsAll && !coverActive ? '全員' : (aimedName || null);
+  const showNum = rawDmg > 0 && showPlannedInBubble, hits = rush > 1 ? rush : plannedHit.parts.length;
+  const title = aimedSlots.length === 1 ? String(intentTitle || '').replace(/\s*[:：]\s*[零近中遠]$/, '') : intentTitle; // どの距離かは矢印で分かる
+  const kind = prep ? (intent.type === 'PIERCE_CHARGE' ? '貫通技の準備' : '必殺技の準備') : String(intent.notice || '攻撃').replace(/[！!]+$/, '');
+  return (
+    <button type="button" data-enemy-intent data-enemy-intent-strip={intent.type || 'ATTACK'} onClick={onOpen} className={`tc-int${prep ? ' is-prep' : ''}${intent.type === 'REGEN' ? ' is-heal' : ''}${['MOVE', 'WAIT', 'CONFUSED'].includes(intent.type) ? ' is-calm' : ''}${spot}`}>
+      <span className="tc-int-ic"><GameMark id={TC_INTENT_MARK[intent.type] || 'attack'} size={22}/></span>
+      <span className="tc-int-tx"><b>{title}</b><small data-enemy-notice={intent.notice || undefined}>{kind}{hits > 1 && !/連/.test(kind) ? ` ${hits}連撃` : ''}{target ? <span data-enemy-intent-target> ▶ {target}</span> : null}{intent.type === 'CONFUSED' ? <span data-enemy-confused> 動けない・会心確定</span> : null}</small></span>
+      {prep ? <span className="tc-int-nx">次に来る</span>
+        : showNum && plannedHit.voidedBy ? <span className="tc-int-dm" data-enemy-intent-voided={plannedHit.voidedBy}>0<small>{voidLabel}で無効</small></span>
+        : showNum ? <span className="tc-int-dm">{tcNum(plannedDmg)}{plannedHit.raw > plannedDmg && <small aria-label={plannedTotalText}>軽減前 {tcNum(plannedHit.raw)}</small>}</span>
+        : regenHeal > 0 ? <span className="tc-int-dm is-heal" data-enemy-regen-heal={regenHeal}>+{tcNum(regenHeal)}</span> : null}
+      {aimedSlots.map((i) => <i key={i} aria-hidden="true" className="tc-ptr" style={{ '--c': i }}/>)}
+    </button>);
+};
+
+// 味方の列の見出し。零・近・中・遠 と、敵のいる所・次に動く先(点線)・狙われやすさ
+const TacticsClearRail = ({ enemy, enemyDist, moveTo, chances, showAll, broken }) => {
+  const top = chances ? Math.max(...chances.map((n) => (Number.isInteger(n) ? n : -1))) : -1;
+  const best = chances ? chances.indexOf(top) : -1;
+  return (
+    <div data-tactics-clear-rail data-tactics-range-lane={enemyDist} data-tactics-range-move={moveTo != null && moveTo !== enemyDist ? String(moveTo) : undefined} className="tc-rail">
+      {[0, 1, 2, 3].map((i) => {
+        const here = enemyDist === i, next = moveTo === i && !here, pct = chances ? chances[i] : null, lv = broken[i] || 0;
+        const eye = Number.isInteger(pct) && pct > 0 && (showAll || i === best);
+        return (
+          <span key={i} data-tactics-range-cell={i} data-tactics-range-enemy={here ? 'true' : undefined} data-tc-dist={i} className={`${here ? 'is-here' : ''}${next ? ' is-next' : ''}${lv ? ' is-broken' : ''}`}
+            aria-label={`${RANGE_LABELS[i]}距離${here ? '・敵がいる' : ''}${next ? '・敵が次に来る' : ''}${lv ? `・BREAK Lv${lv} 与ダメージ${100 * (0.5 ** lv)}%` : ''}${eye ? `・狙われやすさ ${pct}%` : ''}`}>
+            {here && (enemy.imgUrl ? <img src={enemy.imgUrl} alt=""/> : <Skull size={13}/>)}
+            {here && !eye && !lv && <u>敵</u>}<b>{next ? `→${RANGE_LABELS[i]}` : RANGE_LABELS[i]}</b>
+            {lv > 0 && <u className="brk">与{100 * (0.5 ** lv)}%</u>}
+            {eye && !(lv > 0 && here) && <i data-tactics-hate={i} data-tactics-hate-pct={pct}><GameMark id="look" size={11}/>{pct}%</i>}
+          </span>);
+      })}
+    </div>);
+};
+
+// 味方1体の、絵の下の段(EX → 名前か受けるダメージ → ライフ → ガッツ)
+const TacticsClearSlotInfo = ({ slot, mon, unit, hero, ex, hot, dmg, dmgPending, guard, guardKind, guardTotal, cards, hit, dist, showDist, shield, spot = '' }) => {
+  if (!mon) return <span data-tactics-clear-empty className="tc-info is-empty">空き</span>;
+  const u = unit || { hp: 0, maxHp: 0, guts: 0, maxGuts: 0 };
+  const pct = (a, b) => (b > 0 ? Math.max(0, Math.min(1, a / b)) : 0);
+  const taken = hit ? Math.max(0, hit.taken - (shield > 0 ? shield : 0)) : 0, dead = taken > 0 && taken >= u.hp && !u.downed;
+  const after = Math.max(0, u.hp - taken);
+  const exText = ex ? String(ex.text).replace(/あと(\d+)ターン/, '$1').replace(/^WAVE中$/, '') : '';
+  const gd = guard > 0 ? guard : guardTotal;
+  return (
+    <span className="tc-info">
+      <span className="tc-ex">
+        {dmg > 0 && <span data-tactics-damage-preview={dmg} className={`tc-chip go${dmgPending ? ' is-pending' : ''}`}><GameMark id="attack" size={11}/>{tcNum(dmg)}{cards > 1 && <small>{cards}枚</small>}</span>}
+        {gd > 0 && <span data-tactics-guard-preview={guard > 0 ? guard : undefined} data-tactics-guard-total={guard > 0 ? undefined : guardTotal} data-tactics-guard-kind={guardKind || undefined} className="tc-chip gd"><GameMark id="guard" size={11}/>{guardKind === 'rush' ? '連撃' : ''}{tcNum(gd)}</span>}
+        {!(dmg > 0) && !(gd > 0) && cards > 0 && <span data-tactics-slot-chips={cards} className="tc-chip go">{cards}枚</span>}
+        {!(dmg > 0) && !(gd > 0) && !(cards > 0) && hot && <span className="tc-chip hot">{hot}</span>}
+        {!(dmg > 0) && !(gd > 0) && !(cards > 0) && !hot && ex && <span data-tactics-ex-mark={slot} data-tactics-ex-state={ex.text} className={`tc-chip ${ex.active ? 'on' : ex.uses === 0 ? 'off' : 'can'}`}>
+          {ex.active ? `EX中${exText ? ` ${exText}` : ''}` : ex.text !== 'EX' ? `EX ${exText}` : ex.uses != null ? `EX ${ex.uses}回` : 'EX'}</span>}
+      </span>
+      <span data-slot-head={slot} className={hit && !u.downed ? 'tc-name is-hit' : 'tc-name'}>
+        {u.downed ? <span data-tactics-down-mark={slot} data-tactics-revive={String(Math.floor(pct(u.hp, u.maxHp) * 100))} className="tc-down"><i>ダウン </i>復活{Math.floor(pct(u.hp, u.maxHp) * 100)}%</span>
+          : hit ? <span data-tactics-aimed-damage={hit.taken} data-tactics-aimed-parts={hit.parts.length > 1 ? hit.parts.join('/') : undefined} className={`tc-hit${dead ? ' is-dead' : ''}`}><GameMark id={dead ? 'warn' : 'hit'} size={12}/>{hit.taken > 0 ? `−${tcNum(hit.taken)}` : hit.voidedBy ? '無効' : '0'}</span>
+          : showDist ? <span data-dist-chip className={`tc-dist${dist < 0 ? ' is-low' : ''}`}>距離{dist > 0 ? '+' : ''}{Number((dist * 100).toFixed(1))}%</span>
+          : <b style={{ '--n': [...String(mon.name || '')].length + 0.3 }} data-hero={hero ? 'true' : undefined}>{mon.name}</b>}
+      </span>
+      <span data-tactics-party-slot={slot} data-tactics-hp={`${u.hp}/${u.maxHp}`} data-tactics-guts={`${u.guts}/${u.maxGuts}`} data-tactics-downed={u.downed ? 'true' : 'false'} className={`tc-vital${spot}`}>
+        <span className="tc-hp">{shield > 0 && <em data-tactics-shield={shield}><GameMark id="guard" size={10}/>{tcNum(shield)}</em>}{u.hp}{!(shield > 0) && <small data-tactics-hp-max>/{u.maxHp}</small>}</span>
+        <span className="tc-bar tc-bar-h"><i className="lo" style={{ transform: `scaleX(${pct(u.hp, u.maxHp)})` }}/><i data-tactics-hp-bar className={u.downed ? 'dn' : ''} style={{ transform: `scaleX(${pct(after, u.maxHp)})` }}/>{shield > 0 && <i data-tactics-shield-bar className="sh" style={{ transform: `scaleX(${pct(shield, u.maxHp)})` }}/>}</span>
+        <span className="tc-gt"><GameMark id="bolt" size={11}/><b>{u.guts}</b><small data-tactics-guts-max>/{u.maxGuts}</small></span>
+        <span className="tc-bar tc-bar-g"><i data-tactics-guts-bar style={{ transform: `scaleX(${pct(u.guts, u.maxGuts)})` }}/></span>
+      </span>
+    </span>);
+};
+
+// カードの下の段。攻撃のカードは、この段(高さ44px)がまるごと「技を変える」ボタン
+const TacticsClearCardFoot = ({ index, name, genre, scope, swap, blocked, selected, onSwap, spot = '' }) => (<>
+  {swap && !blocked && !selected && genre && <span data-card-genre={genre} className="tc-kind">{genre}</span>}
+  {blocked ? null : swap ? <div role="button" aria-label={`${name}の技を変える`} data-skill-change={index} onClick={onSwap} className={`tc-strip${spot}`}><i>技変更 ⇄</i></div>
+    : <div data-skill-change-spacer data-card-genre={genre || undefined} data-card-scope={scope || undefined} className="tc-kind is-foot">{genre}{scope && scope !== '敵へ' ? `・${scope}` : ''}</div>}
+</>);
+// 使えない理由。攻撃のカードは、ここを押すとほかの技へ替えられる(ガッツが足りないときの入口をなくさない)
+const TacticsClearBlock = ({ index, name, block, swap, onSwap }) => {
+  const lines = String(block.band || block.short).split(/\s+/);
+  return <div data-tactics-card-block={block.short} data-tactics-card-block-band={block.band || undefined} data-skill-change={swap ? index : undefined} role={swap ? 'button' : undefined} aria-label={swap ? `${name}は${lines.join(' ')}。技を変える` : undefined} onClick={swap ? onSwap : undefined} className={`tc-why${swap ? ' is-swap' : ''}`}>
+    <span><b>{lines[0]}</b>{lines.length > 1 && <b>{lines.slice(1).join(' ')}</b>}{swap && lines.length < 2 && <b>技変更 ⇄</b>}</span></div>;
+};
+
+const TacticsClearActions = ({ used, limit, act, autoBattle, autoRepeat, onEmergency, emergencyDisabled, onAuto, autoDisabled, onAct, onPass, busy, spots }) => (
+  <footer data-tactics-clear-actions className="tc-act">
+    <button type="button" className={`tc-stone${spots('emergency')}`} onClick={onEmergency} disabled={emergencyDisabled} aria-label="緊急回復"><GameMark id="hp" size={17}/>緊急</button>
+    <button type="button" data-battle-auto-button className="tc-stone" aria-pressed={autoBattle} disabled={autoDisabled} onClick={onAuto} aria-label={`AUTO ${autoRepeat ? '∞' : autoBattle ? 'ON' : 'OFF'}`}><i className={autoBattle ? 'tc-lamp on' : 'tc-lamp'}/>AUTO{autoRepeat ? '∞' : ''}</button>
+    {act.pass ? <button type="button" data-tactics-ex-pass className={`tc-go yes${spots('action')}`} onClick={onPass}>ターンを進める ▶</button>
+      : <button type="button" data-battle-action className={`tc-go ${act.can ? 'yes' : 'no'}${spots('action')}`} disabled={!act.can} onClick={onAct}>
+        <span data-battle-card-count aria-label={`カード ${used}/${limit}`} className={`tc-dots${spots('cardCount')}`}>{Array.from({ length: Math.min(8, Math.max(limit, used)) }, (_, i) => <i key={i} className={i < used ? 'on' : ''}/>)}</span>
+        {act.can ? '行動する ▶' : act.hint || (autoBattle ? 'AUTO中' : busy ? '行動中' : '待つ')}</button>}
+  </footer>);
+
+// 舞台の下の段: 調べる / 合計 / 全員の強化。押すと出る窓は TacticsClearSheet
+const TacticsClearTotals = ({ dmg, dmgPending, guard, guardPending, rows, open, onToggle, slots }) => (
+  <div data-battle-total-preview data-tactics-preview-band="clear" className="tc-sum">
+    {open && rows.length > 0 && <div data-battle-total-detail className="tc-sum-rows">{rows.map((r) => { const mon = slots[r.slotIdx]; return <div key={r.idx} data-battle-total-row={r.slotIdx}>{mon && mon.imgUrl ? <img src={mon.imgUrl} alt=""/> : <i/>}<span>{r.name}</span><b>{tcNum(r.dmg)}</b></div>; })}</div>}
+    {dmg > 0 && <button type="button" data-battle-total-toggle={rows.length ? (open ? 'close' : 'open') : undefined} disabled={!rows.length} aria-label={`合計ダメージ ${dmg}${rows.length ? '。内訳を見る' : ''}`} onClick={onToggle} className={`tc-total${dmgPending ? ' is-pending' : ''}`}><span>合計</span><b>{tcNum(dmg)}</b>{rows.length > 0 && <i aria-hidden="true">{open ? '▲' : '▼'}</i>}</button>}
+    {guard > 0 && <span className={`tc-total is-guard${guardPending ? ' is-pending' : ''}`} aria-label={`合計の軽減 ${guard}`}><GameMark id="guard" size={14}/><b>{tcNum(guard)}</b></span>}
+  </div>);
+
+// カードの名前の折り方。battleCardNameLines は1行5字までで折るので、1字だけの行と、カタカナの途中の折れは、6字までなら1行に戻す
+const tacticsClearNameLines = (name) => {
+  const lines = battleCardNameLines(name), all = lines.join(''), kata = /[ァ-ヶー]/;
+  if (lines.length < 2) return lines;
+  if ([...all].length <= 6 && lines.some((l, i) => [...l].length === 1 || (i > 0 && kata.test(l[0]) && kata.test(lines[i - 1].slice(-1))))) return [all];
+  return [...lines[0]].length === 1 && [...lines[1]].length <= 5 ? [lines[0] + lines[1], ...lines.slice(2)] : lines;
+};
+const TacticsClearTip = ({ id, onClose }) => (
+  <div data-tactics-clear-tip={id} className="tc-tip"><AssistantFace who={assistantById('mua')} size={32} accent="#f472b6"/><p>{id === 'skill' ? <>カードの下のボタンで<br/>ほかの技に替えられるよ</> : id === 'ex' ? <>金色の「EX」は使える印<br/>その子の枠を押してね</> : <>並びが新しくなったよ<br/>左から零・近・中・遠！</>}</p><button type="button" onClick={onClose} aria-label="この知らせを閉じる">×</button></div>);
+
+const TacticsClearSheet = ({ kind, onClose, wave, chips, look, intent }) => {
+  if (kind === 'wave') return <ModalSheet title="いまの戦い" onClose={onClose} dataProps={{ 'data-tactics-clear-sheet': 'wave' }}><dl className="tc-dl">{wave.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl></ModalSheet>;
+  if (kind === 'buffs') return <ModalSheet title={`全員の強化 ${chips.length}`} onClose={onClose} dataProps={{ 'data-tactics-clear-sheet': 'buffs' }}><dl className="tc-dl" data-battle-buff-list>{chips.map((c) => <div key={c.key}><dt className="tc-dt-mark">{c.mark}{c.label}</dt><dd>{c.value || c.short || '—'}</dd></div>)}</dl></ModalSheet>;
+  if (kind === 'look') return <ModalSheet title="調べる" onClose={onClose} dataProps={{ 'data-tactics-clear-sheet': 'look' }}>
+    <div className="tc-look">{look.items.map(([id, label, mark, fn]) => <button key={id} type="button" data-tc-look={id} className="tc-stone" onClick={() => { onClose(); fn(); }}><GameMark id={mark} size={22}/>{label}</button>)}</div>
+    {look.hate && <><h4 className="tc-h4">狙われやすさ</h4><dl className="tc-dl">{look.hate.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl></>}</ModalSheet>;
+  if (kind === 'intent' && intent) return <ModalSheet title={intent.title} onClose={onClose} dataProps={{ 'data-tactics-clear-sheet': 'intent' }}><dl className="tc-dl">{intent.rows.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl></ModalSheet>;
+  return null;
+};
+
+// 極限の条件(今までは敵の名前の上の帯)。WAVE の窓の行にする
+const tacticsClearExtremeRows = ({ rule, wave, totalTurnCount, turnCount, breakLevels, revivalUsed }) => {
+  if (!rule) return [];
+  const rows = [], elapsed = totalTurnCount + Math.max(0, turnCount - 1), stage = extremeWaveStageLabel(rule), revival = extremeRevivalCount(rule, wave);
+  if (stage) rows.push([stage, `Lv.${extremeWaveStageLevel(wave)}`]);
+  if (revival > 0) rows.push(['不死', `残り${Math.max(0, revival - revivalUsed)}回`]);
+  if (extremeRuleNumber(rule, 'enemyTurnRate') != null) rows.push(['敵の強化', `+${compactPercent(ultimateEnemyTurnMultiplier(totalTurnCount, rule) * extremeWaveEnemyMultiplier(rule, wave) - 1)}（WAVE開始時 累計${totalTurnCount}ターン）`]);
+  if (extremeRuleNumber(rule, 'damageTurnRate') != null) rows.push(['与えるダメージ', `${compactPercent(extremeDamageTurnMultiplier(elapsed, rule, wave))}（累計${elapsed}ターン）`]);
+  if (extremeRuleNumber(rule, 'allyJoinPenaltyRate') != null) rows.push(['加入ボーナス', compactPercent(ultimateAllyJoinMultiplier(elapsed, rule))]);
+  if (extremeDistanceBreakRule(rule)) rows.push(['BREAK', breakLevels.map((lv, i) => (lv > 0 ? `${RANGE_LABELS[i]} Lv${lv}` : null)).filter(Boolean).join('・') || 'なし']);
+  if ([NIGHTMARE_SETTING.id, CHAOS_SETTING.id].includes(rule)) extremeSpecialRuleLines(rule).forEach(([k, v]) => rows.push([k, v]));
+  return rows;
+};
+
+// れんしゅう(タクティクス)の文のうち、押す所の名前と場所が変わったものだけ、出すときに言い換える(台本 data/assistants.js はそのまま)
+const TACTICS_CLEAR_TUTORIAL_WORDS = [['右上の「解析」を押すと', '敵の名前か「調べる」を押すと'], ['解析で確かめる癖', '「調べる」で確かめる癖'], ['「山札」のボタンで', '「調べる」の中の「山札」で'], ['右下の「ACTION」', '右下の「行動する」'], ['ACTIONで', '「行動する」で'], ['ACTION', '「行動する」']];
+const tacticsClearTutorialCache = new Map();
+const tacticsClearTutorialStep = (step) => {
+  if (!step || step.at !== 'BATTLE') return step;
+  if (!tacticsClearTutorialCache.has(step)) {
+    const say = (v) => (typeof v === 'string' ? TACTICS_CLEAR_TUTORIAL_WORDS.reduce((t, [a, b]) => t.split(a).join(b), v) : v);
+    tacticsClearTutorialCache.set(step, { ...step, t: say(step.t), title: say(step.title) });
+  }
+  return tacticsClearTutorialCache.get(step);
+};
+
+const TC = 'html[data-mh-refresh] [data-tactics-clear]';
+const TC_SLOT = '[data-slot-index]'.repeat(6); // 前の盤面の飾り(70-bootstrap の data-tactics-look)より強く当てる
+const TC_LAND = '@media(orientation:landscape) and (max-height:520px)';
+const TC_LOW = '@media(orientation:portrait) and (max-height:700px)';
+const refreshTacticsClearCss = () => `
+${TC}{--tc-uh:170px;--tc-ch:158px;--tc-art:80px;--tc-ih:48px;--tc-rh:24px;color:#fff6e2;background:linear-gradient(#1d141299,#120c0be0),var(--rf-st) 0 0/240px,#291b18}
+${TC_LOW}{${TC}{--tc-uh:144px;--tc-ch:108px;--tc-art:61px;--tc-ih:44px;--tc-rh:20px}}
+${TC_LAND}{${TC}{--tc-uh:104px;--tc-ch:134px;--tc-art:58px;--tc-ih:44px;--tc-rh:20px}}
+${TC}>[data-battle-stage-bg]{display:none}
+/* 石のボタン。見た目が低い物も、押せる範囲は44px */
+.tc-stone{position:relative;display:flex;align-items:center;justify-content:center;gap:4px;border:2px solid transparent;border-radius:9px;color:#fff6e2;background:${rfStone('#587568', 150, 40)};box-shadow:0 0 0 1px #0a0d0c,0 2px 0 1px #3b2a12;font-size:12px;font-weight:900;line-height:1.2;white-space:nowrap;text-shadow:0 -1px 1px #000c}
+.tc-stone:active:not(:disabled),.tc-go.yes:active{transform:translateY(2px)}.tc-stone:disabled{filter:grayscale(.8) brightness(.7)}
+.tc-tap::after{content:"";position:absolute;inset:-7px -2px}
+${TC} .tc-top.tc-top{background:${rfStone('#4a2b25', 40, 10, '#0000')}!important;border-bottom:2px solid #e0ad45!important}${TC} .tc-act .tc-stone{border-color:transparent!important;background:${rfStone('#587568', 90, 20)}!important;box-shadow:0 0 0 1px #0a0d0c,0 2px 0 1px #3b2a12!important}${TC} [data-slot-head]{background:none!important;border:0!important}
+.tc-top{position:relative;z-index:6500;flex:none;display:flex;align-items:center;gap:6px;height:44px;padding:0 6px;}
+.tc-top .tc-stone{flex:none;height:34px;min-width:44px;padding:0 9px}.tc-top .tc-stone>i{font-style:normal;font-size:10px}.tc-top .tc-stone em{font-style:normal;color:#ff9c86}.tc-top .tc-sq{padding:0}
+.tc-turn{font-size:11px;font-weight:900;color:#d9c9b4;white-space:nowrap}.tc-turn b{font-size:16px;color:#fff6e2}.tc-turn strong{margin-left:5px;padding:2px 5px;border-radius:5px;background:#d92f1d;color:#fff}.tc-turn.is-late b{color:#ff9c86}.tc-sp{flex:1}.tc-ctl{flex:none;display:flex;gap:6px}.tc-debug{font-size:10px;color:#c9a5ff}
+/* 敵の名前とライフ */
+${TC} [data-enemy-bar]{padding:2px 10px 4px!important;border:0!important;background:#160e0df2!important;box-shadow:none;z-index:6400;position:relative}
+.tc-foe{position:relative;display:flex;flex-direction:column;justify-content:center;gap:3px;width:100%;height:40px;text-align:left;color:#fff6e2;font-weight:900}.tc-foe::after{content:"";position:absolute;inset:0 -4px -4px}
+.tc-foe-row{display:flex;align-items:center;gap:6px;height:22px;white-space:nowrap}.tc-foe-row>b{min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:15px;font-weight:900}
+.tc-foe-hp{flex:none;margin-left:auto;font-size:15px;font-variant-numeric:tabular-nums}.tc-foe-hp small{font-size:10px;color:#bda999}
+.tc-fx{flex:none;display:inline-flex;align-items:center;gap:5px;height:20px;padding:0 6px;border-radius:6px;background:#0b0706;box-shadow:0 0 0 1px #6b5a50;font-size:11px}.tc-fx i{font-style:normal}.tc-fx .up{color:#ff9c86}.tc-fx .dn{color:#8fe0b4}.tc-fx .last{color:#ffd96a}
+.tc-bar{position:relative;display:block;height:10px;border-radius:4px;overflow:hidden;background:#050302;box-shadow:0 0 0 1px #7b685c}.tc-bar>i{position:absolute;inset:0;display:block;transform-origin:0 50%;transition:transform .6s}
+${TC} .tc-foe [data-enemy-hpbar]{height:10px!important;border:0!important;box-shadow:0 0 0 1px #7b685c!important}${TC} .tc-foe [data-enemy-hpbar]::after{display:none}.tc-hpfill{background:linear-gradient(#ff8a70,#d0361f)}
+${TC} [data-raid-status-row]{height:32px;gap:6px;margin:6px 0 2px}${TC} [data-raid-status-row]>*{min-height:32px;border-color:#6b5a50;border-radius:6px;background:#0b0706}${TC} [data-raid-growth-chip]{position:relative;overflow:visible}${TC} [data-raid-growth-chip]::after{content:"";position:absolute;inset:-6px 0}
+/* 敵の舞台。丸枠は出さず、絵を大きく */
+${TC} [data-battle-stage]{padding:0 8px!important;background:linear-gradient(#120b0a55,#120b0a22 40%,#120b0acc),url('images/home-refresh/home/arena.webp') 50% 55%/cover}
+${TC} [data-enemy-ring]{padding:0!important;border-color:transparent!important;background:none!important;box-shadow:none!important}${TC} [data-enemy-ring]::before{display:none!important}
+${TC} [data-enemy-art-box]{width:min(88cqw,calc((100cqh - 12px)*1.25),280px)!important;height:min(calc(100cqh - 12px),216px)!important}
+${TC} [data-tactics-clear-corner]{position:absolute;bottom:8px;z-index:46;height:44px}
+.tc-inv{left:8px;width:52px;flex-direction:column;gap:0!important;font-size:10px!important}.tc-all{right:8px;width:66px;flex-direction:column;gap:0!important}.tc-all b{color:#8fe0b4;font-size:13px}
+${TC} [data-battle-buffs]{position:relative;z-index:46;flex:none;width:100%;max-width:none;height:0;padding:0;border:0!important;background:none!important;overflow:visible}
+.tc-sum{position:absolute;left:66px;right:80px;bottom:8px;z-index:4;display:flex;justify-content:center;gap:5px;pointer-events:none}
+.tc-total{pointer-events:auto;display:flex;align-items:center;gap:6px;height:44px;padding:0 10px;border-radius:9px;background:#f0c04a;color:#2f1b02;box-shadow:0 0 0 2px #2f1b02,0 3px 5px #0009;font-size:12px;font-weight:900;white-space:nowrap}.tc-total b{font-size:20px;font-weight:900;font-variant-numeric:tabular-nums}.tc-total i{font-style:normal}.tc-total.is-guard{background:#1c5a40;color:#d9ffe9;pointer-events:none}.tc-total.is-pending{box-shadow:0 0 0 2px #2f1b02,0 0 0 4px #fff3c0}
+.tc-sum-rows{position:absolute;bottom:50px;left:50%;transform:translateX(-50%);min-width:190px;padding:6px 8px;border-radius:9px;background:#160e0d;box-shadow:0 0 0 1.5px #e0ad45;font-size:12px;font-weight:900;pointer-events:auto}.tc-sum-rows>div{display:flex;align-items:center;gap:6px;height:24px}.tc-sum-rows img,.tc-sum-rows i{width:20px;height:20px;object-fit:contain}.tc-sum-rows span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* 助手のひとこと(舞台の下の端・左右のボタンの間) */
+.tc-tip{position:absolute;left:68px;right:82px;bottom:8px;z-index:6;display:flex;align-items:center;gap:6px;height:44px;padding-left:6px;border-radius:10px;background:#160e0df2;box-shadow:0 0 0 1.5px #f472b6;font-size:11px;font-weight:900;line-height:1.3;pointer-events:auto}.tc-tip p{flex:1;min-width:0}.tc-tip button{flex:none;width:44px;height:44px;font-size:16px;color:#e8d5c4}
+/* 敵が次にする事 */
+.tc-int{position:relative;z-index:47;flex:none;display:flex;align-items:center;gap:8px;height:var(--tc-ih);margin:6px 6px 8px;padding:0 10px 0 6px;border:2px solid transparent;border-radius:10px;text-align:left;color:#fff;background:linear-gradient(#4a120d,#330b08) padding-box,linear-gradient(#ff8a70,#b8321f) border-box;font-weight:900;white-space:nowrap}
+${TC} .tc-int[data-enemy-intent]{box-shadow:0 0 0 1px #000,0 3px 6px #0009!important}
+.tc-int.is-idle{visibility:hidden}.tc-int.is-prep{background:linear-gradient(#4a320b,#2f1f06) padding-box,linear-gradient(#ffd27a,#a86f14) border-box}.tc-int.is-heal{background:linear-gradient(#0f3a28,#0a261b) padding-box,linear-gradient(#8fe0b4,#2b7a55) border-box}.tc-int.is-calm{background:linear-gradient(#26333a,#182126) padding-box,linear-gradient(#9fc0cc,#44606b) border-box}
+.tc-int-ic{flex:none;display:flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:50%;background:#0006}.tc-int-tx{flex:1;min-width:0;line-height:1.2}.tc-int-tx b,.tc-int-tx small{display:block;overflow:hidden;text-overflow:ellipsis}.tc-int-tx b{font-size:16px;font-weight:900}
+${TC} .tc-int-tx small{outline:0;background:none!important;font-size:11px;color:#ffd9c9}.tc-int-dm{flex:none;font-size:26px;line-height:1;text-align:right;font-variant-numeric:tabular-nums}.tc-int-dm small{display:block;font-size:10px;line-height:1.1;color:#ffc4b3}.tc-int-dm.is-heal{color:#a7f3d0}.tc-int-nx{flex:none;padding:6px 10px;border-radius:7px;background:#0006;color:#ffe2a8;font-size:15px}
+.tc-ptr{position:absolute;bottom:-11px;left:calc((100% + 4px)*(var(--c)*2 + 1)/8 - 2px);width:0;height:0;margin-left:-9px;border:9px solid transparent;border-bottom:0;border-top-color:#d8452f;pointer-events:none}
+.tc-rail{position:relative;z-index:46;flex:none;display:grid;grid-template-rows:100%;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;height:var(--tc-rh);padding:0 6px}
+.tc-rail>span{--c:#d6433a;display:flex;align-items:center;justify-content:center;gap:3px;min-width:0;border-radius:8px 8px 0 0;background:#1b1311;box-shadow:inset 0 2px 0 var(--c);color:#c9b9ac;font-size:12px;font-weight:900;white-space:nowrap}.tc-rail>[data-tc-dist="1"]{--c:#c98f1c}.tc-rail>[data-tc-dist="2"]{--c:#2f9c6a}.tc-rail>[data-tc-dist="3"]{--c:#3f7fd6}
+.tc-rail>.is-here{background:var(--c);color:#fff;box-shadow:inset 0 0 0 2px #ffe08a}.tc-rail>.is-next{box-shadow:none;outline:2px dashed #ffe08a;outline-offset:-2px;color:#ffe08a}.tc-rail>.is-broken{background:#5a0f0f;color:#ffd2c8}
+.tc-rail b{font-weight:900}.tc-rail u{text-decoration:none}.tc-rail .brk{font-size:10px}.tc-rail img{height:calc(var(--tc-rh) - 4px);width:auto;max-width:24px;object-fit:contain}.tc-rail i{display:inline-flex;align-items:center;gap:1px;font-style:normal;font-size:11px;color:#ffd9a0}.tc-rail .is-here i{color:#fff}
+/* 味方4体(左から零・近・中・遠) */
+${TC} [data-tactics-board-band]{padding:0 6px 6px!important;border:0!important;background:none!important}
+${TC} [data-tactics-debug-layout]{grid-template-columns:repeat(4,minmax(0,1fr))!important;grid-template-rows:minmax(0,1fr)!important;gap:5px!important;height:var(--tc-uh)!important}
+${TC} ${TC_SLOT}{display:flex;flex-direction:column;align-items:stretch;min-width:0;padding:0 3px 4px;border:2px solid transparent!important;border-radius:11px!important;transform:none!important;opacity:1;background:linear-gradient(#1b1311,#241815) padding-box,linear-gradient(#a3a29b,#4c4843) border-box!important;box-shadow:0 0 0 1px #0a0d0c}
+${TC} ${TC_SLOT}::before,${TC} ${TC_SLOT}::after,${TC} [data-slot-ring]{display:none!important}
+${TC} ${TC_SLOT}[data-slot-aimed]{background:linear-gradient(#3a120d,#2a0f0b) padding-box,linear-gradient(#ff5a45,#ff5a45) border-box!important;box-shadow:0 0 0 2px #ff5a45}
+${TC} ${TC_SLOT}[data-slot-assignable]{background:linear-gradient(#33290f,#241d0b) padding-box,var(--st-gold) border-box!important;box-shadow:0 0 0 2px #ffe08a}${TC} ${TC_SLOT}[data-slot-assignable][data-slot-aimed]{box-shadow:0 0 0 2px #ffe08a,0 0 0 4px #ff5a45}
+${TC} ${TC_SLOT}[data-slot-empty]{background:#1b131199 padding-box!important;box-shadow:inset 0 0 0 1.5px #4c4843}
+${TC} [data-tactics-attack-content]{order:1;z-index:1;flex:1 1 0;min-height:0;justify-content:flex-end!important}
+${TC} [data-tactics-attack-image]{width:var(--tc-art)!important;height:var(--tc-art)!important;margin-bottom:0}${TC} [data-tactics-ex-tap-hint]{display:none}${TC} [data-tactics-attack-image] [style*="width: 58px"]{width:var(--tc-art)!important;height:var(--tc-art)!important}
+${TC} [data-slot-index][data-tactics-down] [data-tactics-attack-image]{filter:grayscale(1) brightness(.45)}
+${TC} [data-tactics-slot-popups]{top:2px!important;bottom:50px!important}
+/* モンスターごとの演出は、絵の後ろに光と分身だけ。印の絵文字は「EX中」と同じ事なので出さない */
+${TC} .mh-mfx{inset:auto;left:-5%;top:-14px;width:270%;height:calc(var(--tc-art) + 42px);z-index:0}${TC} .mh-mfx i,${TC} .mh-mfx :is(.mh-mfx-sword,.mh-mfx-film,.mh-mfx-leaf,.mh-mfx-sprout,.mh-mfx-staff,.mh-mfx-glove,.mh-mfx-spark,.mh-mfx-pbox,.mh-mfx-pile,.mh-mfx-coin),${TC} .mh-mfx-ov.is-beam::after{display:none!important}
+.tc-info{position:relative;order:2;z-index:20;flex:none;display:block;font-weight:900;text-align:center;color:#fff6e2}.tc-info.is-empty{padding-bottom:calc(var(--tc-uh)/2 - 12px);font-size:12px;color:#8d7c70}
+.tc-ex{position:absolute;left:-3px;right:-3px;bottom:calc(100% + 1px);display:flex;flex-direction:column;align-items:center;gap:1px}
+${TC} .tc-chip.tc-chip{text-shadow:none}.tc-chip{display:inline-flex;align-items:center;gap:2px;height:18px;padding:0 7px;border-radius:9px;font-size:12px;line-height:1;white-space:nowrap;font-variant-numeric:tabular-nums}.tc-chip small{font-size:10px}.tc-chip.can,.tc-chip.hot{background:linear-gradient(#f6d77e,#c9902e);color:#2f1b02;box-shadow:0 0 0 1px #000}.tc-chip.hot{background:#f472b6}.tc-chip.on{background:#0f3a28;color:#a7f3d0;box-shadow:0 0 0 1px #34a878}.tc-chip.off{background:#2e2927;color:#a99d95;box-shadow:0 0 0 1px #4d4541}.tc-chip.go{background:#f0c04a;color:#2f1b02;box-shadow:0 0 0 1px #000}.tc-chip.gd{background:#1c5a40;color:#d9ffe9;box-shadow:0 0 0 1px #000}.tc-chip.is-pending{box-shadow:0 0 0 1px #000,0 0 0 2.5px #fff3c0}
+.tc-name{display:flex;align-items:center;justify-content:center;height:20px;container-type:inline-size;font-size:12px;white-space:nowrap}.tc-name>b{font-weight:900;font-size:max(10px,min(12px,calc(100cqw/var(--n))))}.tc-hit{display:flex;align-items:center;justify-content:center;gap:2px;width:100%;height:19px;border-radius:6px;background:#d92f1d;box-shadow:0 0 0 1px #000;font-size:14px;font-variant-numeric:tabular-nums}.tc-hit.is-dead{background:#fff;color:#b01505}.tc-down{font-size:10px;letter-spacing:-.03em;color:#a7f3d0}.tc-down i{font-style:normal}${TC} [data-slot-head] .tc-hit.tc-hit{text-shadow:none}.tc-dist{font-size:12px;color:#8fe0b4}.tc-dist.is-low{color:#ff9c86}
+.tc-vital{display:block;font-variant-numeric:tabular-nums}.tc-hp{display:flex;align-items:baseline;justify-content:center;height:22px;font-size:19px;line-height:22px}.tc-hp small,.tc-gt small{font-size:10px;color:#b8a798}.tc-hp em{display:inline-flex;align-items:center;margin-right:2px;font-style:normal;font-size:11px;color:#a9dcff}
+.tc-bar-h{height:8px}.tc-bar-h>i{background:#58c98a}.tc-bar-h>.lo{background:repeating-linear-gradient(115deg,#ff5a45 0 3px,#5a0f08 3px 6px)}.tc-bar-h>.dn{background:#8d9a92}.tc-bar-h>.sh{height:4px;background:#a9dcff}.tc-bar-g{height:5px}.tc-bar-g>i{background:#ffc83d}
+.tc-gt{display:flex;align-items:center;justify-content:center;gap:1px;height:20px;color:#ffd96a;font-size:14px;line-height:1}.tc-gt b{font-weight:900}
+/* 手札と、いちばん下の行動の列 */
+${TC} [data-battle-hand]{height:auto!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important}
+${TC} [data-battle-hand]>[data-tc-cards]{flex:none!important;gap:5px;height:calc(var(--tc-ch) + 12px);padding:4px 6px 8px;overflow:visible!important}
+${TC} [data-battle-hand] [data-hand-card][data-card-art]{scale:1.1 1.04}
+${TC} [data-hand-card] .mh-card-art-gem.mh-card-art-gem{left:0!important;top:-3px!important;min-width:28px;height:24px!important;transform:none!important;border:2px solid #e0ad45!important;border-radius:12px;background:#1d1408!important;color:#ffe9a0!important;font:900 14px/20px system-ui,sans-serif!important;visibility:visible!important}
+${TC} [data-hand-card] .mh-card-art-roman{top:3px;left:auto;right:0;transform:none;font-size:10px}
+${TC} [data-hand-card][data-card-art]>[data-decoration]+div{left:0;right:0;top:43%;bottom:0;display:block}
+${TC} [data-hand-card] [data-card-name]{position:absolute;left:0;right:0;top:0;height:45%!important;min-height:0;display:flex!important;align-items:center;justify-content:center;container-type:normal!important}
+${TC} [data-hand-card] [data-card-name-band]{display:block!important;margin:0!important;padding:0!important;max-width:100%!important;background:none!important;overflow:visible!important;font:900 14px/1.12 'Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif!important;letter-spacing:-.03em!important;text-shadow:0 0 3px #000,0 0 3px #000,0 1px 2px #000!important}${TC} [data-hand-card] [data-card-name-band][data-long]{font-size:12px!important;letter-spacing:-.08em!important;white-space:nowrap}
+.tc-kind{position:absolute;left:0;right:0;top:-13px;text-align:center;font-size:11px;font-weight:900;line-height:13px;color:#ffe9b8;text-shadow:0 0 3px #000,0 1px 2px #000;pointer-events:none}.tc-kind.is-foot{top:auto;bottom:14%;color:#fff6e2;letter-spacing:-.03em}
+${TC} .tc-strip.tc-strip{position:absolute;left:0;right:0;bottom:0;height:44px!important;min-height:0;padding:0;border:0;display:flex;align-items:center;justify-content:center;text-shadow:none!important}${TC} .tc-strip.tc-strip::after{display:none}
+.tc-strip>i{display:flex;align-items:center;justify-content:center;width:100%;height:34px;border-radius:9px;background:linear-gradient(#f3e3bd,#b89a5e);box-shadow:0 0 0 1.5px #0a0d0c,0 3px 0 1.5px #4a3412;color:#2a1a06;font-style:normal;font-size:12px;font-weight:900;white-space:nowrap}.tc-strip:active>i{transform:translateY(2px)}
+.tc-why{position:absolute;z-index:30;left:0;right:0;bottom:0;height:44px;display:flex;align-items:center;justify-content:center;pointer-events:none}.tc-why.is-swap{pointer-events:auto;cursor:pointer}.tc-why>span{display:block;width:100%;padding:3px 1px;border-radius:6px;background:#2b2624;box-shadow:0 0 0 1px #8d7c70;color:#ffd9a0;font-size:11px;line-height:1.2;text-align:center}.tc-why.is-swap>span{box-shadow:0 0 0 1px #c9b49a,0 2px 0 1px #1a120d}.tc-why b{display:block;overflow:hidden;white-space:nowrap;font-weight:900;letter-spacing:-.04em}
+${TC} [data-hand-card] [data-card-hate]{bottom:auto;top:33%;font-size:10px}
+.tc-act{position:relative;z-index:40;flex:none;display:flex;align-items:center;gap:7px;padding:4px 8px 8px}.tc-act .tc-stone{height:44px;min-width:64px;padding:0 9px}.tc-lamp{width:11px;height:11px;border-radius:50%;background:#120c0b;box-shadow:0 0 0 1.5px #c9b49a}.tc-lamp.on{background:#ffd257;box-shadow:0 0 0 1.5px #3a2208,0 0 7px #ffb52e}
+.tc-go{flex:1;min-width:0;height:48px;display:flex;align-items:center;justify-content:center;gap:9px;border-radius:12px;font-weight:900;white-space:nowrap}.tc-go.no{background:#2e2927;color:#b9ada5;box-shadow:inset 0 2px 3px #0008,inset 0 0 0 1.5px #4d4541;font-size:14px}.tc-go.yes{border:3px solid transparent;background:${rfStone('#e2b048', 20, 70)};color:#2f1b02;text-shadow:0 1px 0 #fff6;box-shadow:0 0 0 1.5px #0a0d0c,0 4px 0 1.5px #6b430f!important;font-size:17px}
+.tc-dots{display:flex;gap:4px}.tc-dots i{width:11px;height:15px;border-radius:3px;background:#0b0706;box-shadow:0 0 0 1.5px #8d7c70}.tc-dots i.on{background:#ffd257;box-shadow:0 0 0 1.5px #3a2208}
+/* 押すと出る窓 */
+.tc-dl{margin:0;font-size:13px;font-weight:900}.tc-dl>div{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:36px;padding:6px 4px;border-bottom:1px solid #ffffff24}.tc-dl dt{flex:none;opacity:.82}.tc-dl dd{margin:0;text-align:right}.tc-dt-mark{display:flex;align-items:center;gap:6px}.tc-look{display:grid;grid-template-columns:1fr 1fr;gap:10px 8px}.tc-look .tc-stone{height:52px;font-size:13px}.tc-h4{margin:14px 0 2px;font-size:13px;font-weight:900}
+${TC_LOW}{${TC}[data-tc-raid]{--tc-uh:140px;--tc-ch:104px}${TC}[data-tc-raid] [data-raid-status-row]{height:24px;margin:2px 0 0}${TC}[data-tc-raid] [data-raid-status-row]>*{min-height:24px}${TC}[data-tc-raid] [data-raid-growth-chip]::after{inset:-1px 0 -20px}${TC}[data-tc-raid] .tc-int{margin:3px 6px 7px}${TC}[data-tc-raid] [data-tactics-clear-corner],${TC}[data-tc-raid] :is(.tc-sum,.tc-tip){bottom:3px}
+.tc-debug{display:none}.tc-top .tc-stone{padding:0 6px;font-size:11px}.tc-sum{left:64px;right:78px;justify-content:space-between}.tc-total{height:32px;margin-bottom:0}.tc-total::after{content:"";position:absolute;inset:auto 0 -6px;height:44px}.tc-tip{font-size:10px;letter-spacing:-.05em;padding-left:7px;white-space:nowrap}.tc-hp small,.tc-gt small{display:none}.tc-act{gap:6px;padding:2px 8px 6px}.tc-act .tc-go{height:46px;font-size:16px}.tc-act .tc-go.no{font-size:13px}.tc-int{margin:4px 6px 8px}.tc-foe-hp small.is-long{display:none}.tc-total{gap:3px;padding:0 7px}.tc-total>span{display:none}.tc-total b{font-size:16px}.tc-tip>:first-child{display:none}.tc-rail i{font-size:10px;letter-spacing:-.04em}.tc-rail>span{gap:2px}.tc-rail img{max-width:17px}.tc-kind:not(.is-foot){display:none}.tc-kind.is-foot{font-size:10px}
+${TC} [data-hand-card][data-card-art]>[data-decoration]+div{top:36%}
+${TC} [data-hand-card] [data-card-name-band]{font-size:12px!important}${TC} [data-hand-card] [data-card-name-band][data-long]{font-size:10px!important}.tc-why>span{font-size:10px}.tc-chip{font-size:11px;padding:0 6px}.tc-hit{font-size:13px;gap:0}${TC} [data-tactics-attack-image]{margin-bottom:0}${TC} ${TC_SLOT}:not([data-slot-empty]){padding-bottom:2px}.tc-hp{height:21px;line-height:21px}.tc-gt{height:18px}}
+${TC_LAND}{${TC}[data-battle-speed]{grid-template-columns:58% minmax(0,1fr)!important;grid-template-rows:auto auto minmax(0,1fr) auto auto auto auto!important}
+${TC}>*{grid-column:1!important}${TC}>[data-battle-stage]{grid-row:3!important}${TC}>[data-battle-buffs]{grid-row:4!important}${TC}>.tc-int{grid-row:5}${TC}>.tc-rail{grid-row:6}${TC}>[data-tactics-board-band]{grid-row:7!important}${TC}>[data-tactics-ex-intro]{grid-row:4!important;border:0!important}
+${TC}>[data-battle-hand]{grid-column:2!important;grid-row:1/-1!important;justify-content:center;border-left:2px solid #6b5a50!important;background:#120c0b99!important;overflow:hidden!important}
+${TC} [data-battle-hand]>[data-tc-cards]{display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px 6px;height:auto;margin:0!important;padding:8px 8px 10px}${TC} [data-battle-hand]>[data-tc-cards]>*{grid-column:span 2;width:100%;max-width:none!important;height:var(--tc-ch)!important}${TC} [data-tc-cards]>:nth-child(4):nth-last-child(2){grid-column:2/span 2}${TC} [data-tc-cards]>:nth-child(4):last-child{grid-column:3/span 2}
+.tc-int{margin:4px 6px 8px}.tc-foe-hp small.is-long{display:none}
+${TC} ${TC_SLOT}:not([data-slot-empty]){display:grid;grid-template-columns:var(--tc-art) minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:0 2px;padding:0 4px 3px 0}${TC} [data-tactics-attack-content]{grid-column:1;grid-row:1}${TC} [data-tactics-attack-image]{margin:0 0 2px}
+.tc-kind{top:-12px}
+.tc-info{grid-column:2;grid-row:1;display:flex;flex-direction:column;justify-content:flex-end}.tc-info.is-empty{padding-bottom:40px}.tc-ex{position:static}.tc-chip{padding:0 4px;font-size:11px}.tc-hp small,.tc-gt small{display:none}.tc-hp{font-size:18px}.tc-name{height:18px}.tc-name>b{font-size:max(10px,min(12px,calc(100cqw/var(--n))))}.tc-info:not(.is-empty)>.tc-name{order:-1;width:auto;margin:0 0 auto calc(-2px - var(--tc-art))}.tc-ex{align-items:stretch}.tc-ex .tc-chip{justify-content:center}}
+/* 横のいちばん小さい画面(568×320) */
+@media(orientation:landscape) and (max-height:520px) and (max-width:700px){${TC}{--tc-uh:95px;--tc-ch:112px}
+.tc-top .tc-stone{padding:0 6px;font-size:11px}.tc-debug{display:none}.tc-int{margin:2px 6px 7px}.tc-sum{left:64px;right:78px;justify-content:space-between}.tc-total{height:32px;gap:3px;padding:0 7px}.tc-total>span{display:none}.tc-total b{font-size:16px}.tc-total::after{content:"";position:absolute;inset:auto 0 -4px;height:44px}${TC} [data-tactics-clear-corner],.tc-sum,.tc-tip{bottom:3px}.tc-tip>:first-child{display:none}.tc-tip{font-size:10px;letter-spacing:-.05em;padding-left:7px;white-space:nowrap}
+${TC} ${TC_SLOT}:not([data-slot-empty]){grid-template-columns:34px minmax(0,1fr)}${TC} [data-tactics-attack-image]{margin-left:-14px}${TC} [data-tactics-attack-content]{align-items:flex-start}.tc-info:not(.is-empty)>.tc-name{margin-left:-36px}.tc-info{text-shadow:0 0 3px #000,0 0 3px #000}.tc-hp{font-size:16px;height:20px;line-height:20px;letter-spacing:-.04em}.tc-gt{font-size:13px;height:16px}.tc-chip{padding:0 2px;font-size:10px}.tc-chip svg{display:none}.tc-rail i{font-size:10px;letter-spacing:-.04em}.tc-rail>span{gap:2px}.tc-rail img{max-width:17px}
+${TC} [data-battle-hand]>[data-tc-cards]{gap:7px 5px;padding:6px 6px 8px}.tc-kind:not(.is-foot){display:none}.tc-act{gap:6px;padding:2px 6px}.tc-act .tc-stone{min-width:50px;padding:0 5px;gap:2px}.tc-act .tc-stone .mh-mark{display:none}.tc-go{flex-direction:column;gap:3px}.tc-act .tc-go{font-size:13px}.tc-dots i{width:9px;height:9px}}
+`;

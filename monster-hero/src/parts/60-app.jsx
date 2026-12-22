@@ -18790,7 +18790,9 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
     : battleTutorialVariant === 'tactics'
       ? (typeof ASSISTANT_BATTLE_TUTORIAL_TACTICS !== 'undefined' && ASSISTANT_BATTLE_TUTORIAL_TACTICS)
       : (typeof ASSISTANT_BATTLE_TUTORIAL_V2 !== 'undefined' && ASSISTANT_BATTLE_TUTORIAL_V2)) || [];
-  const battleTutorial = battleTutorialStep != null ? (battleTutorialSteps[battleTutorialStep] || null) : null;
+  const battleTutorialStepNow = battleTutorialStep != null ? (battleTutorialSteps[battleTutorialStep] || null) : null;
+  // 戦いの画面を分かりやすくした形(71-tactics-clear)では、押す所の名前が変わるので文だけ言い換える
+  const battleTutorial = battleTutorialVariant === 'tactics' && homeRefreshOn() && normalizeBattleScreenStyle(battleScreenStyle) === 'TACTICS_NEW' ? tacticsClearTutorialStep(battleTutorialStepNow) : battleTutorialStepNow;
   // れんしゅう中に選べる仕組み・モード。台本のモードから決める(取り違えないように1か所で持つ)
   const battleTutorialMode = battleTutorialModeOf(battleTutorialVariant);
   const battleTutorialSystem = isTacticsMode(battleTutorialMode) ? BATTLE_SYSTEM_TACTICS : BATTLE_SYSTEM_CLASSIC;
