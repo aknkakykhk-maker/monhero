@@ -823,7 +823,7 @@ const RHYTHM_DUNGEON_CSS = `
 const RHYTHM_DUNGEON_WIDE_CSS = `
 .mhdg .mhdg-hd{min-height:48px;padding-top:2px}
 /* 横は升が細いので、装備の名前は2行まで(「ききのリ…」と切れていた) */
-.mhdg .mhdg-inv .mhdg-it .nm{white-space:normal;height:26px;line-height:13px;text-align:center;overflow-wrap:anywhere;display:flex;align-items:center;justify-content:center}
+.mhdg .mhdg-inv .mhdg-it .nm{white-space:normal;word-break:keep-all;height:26px;line-height:13px;text-align:center;overflow-wrap:anywhere;display:flex;align-items:center;justify-content:center}
 .mhdg .mhdg-body{flex-direction:row;gap:12px;overflow-x:hidden;overflow-y:auto}
 .mhdg .mhdg-body>.mhdg-col{flex:1 1 0;min-height:0}
 .mhdg .mhdg-body>.mhdg-col:first-child{flex:0 0 40%}
@@ -1011,7 +1011,7 @@ const RhythmDungeonGearScreen = ({ st, onBack, css, endless = false }) => {
             {items.map((it) => (
               <button key={it.uid} type="button" data-rhythm-dungeon-item={it.uid} className={`mhdg-it${pick === it.uid ? ' on' : ''}${rhythmDungeonNamesOn() ? ` rf-${it.rarity}` : ''}`} onClick={() => choose(it.uid)}>
                 {Object.values(lo).includes(it.uid) ? <span className="eq">付</span> : null}{it.isNew ? <span className="nw">NEW</span> : null}
-                <RhythmDungeonGearArt item={it} size={44} /><span className="nm">{RHYTHM_DUNGEON_GEAR_BY_ID[it.base].name}</span></button>))}
+                <RhythmDungeonGearArt item={it} size={44} /><span className="nm">{jaWrap(RHYTHM_DUNGEON_GEAR_BY_ID[it.base].name)}</span></button>))}
           </div> : <p className="mhdg-note" style={{ padding: '16px 0' }}>{gear.items.length ? 'この枠の物はまだ無い' : 'ダンジョンで拾った物がここに並ぶ'}</p>}
         </div>
         {tab === 'codex' ? <div className="mhdg-col"><RhythmDungeonCodexDetail codex={codex} baseId={codexPick} /></div> : <div className="mhdg-col">
