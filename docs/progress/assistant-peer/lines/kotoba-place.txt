@@ -34,7 +34,7 @@ solo mua place=market line=scene | mua wink 今日のおすすめ、チェック
 solo mua place=market line=feel | mua troubled 見るだけって決めてたのに、もう3周目ぢゃん…
 solo kiki place=market line=scene | kiki normal マーケットでお買い物でつ。メモを見ながら回りまつね
 solo kiki place=market line=scene | kiki wink 迷ったら、いちばん大きいものを選びまつ♪
-solo kiki place=market line=feel | kiki happy 買いすぎていません。まだ、だいじょうぶでつ♪
+solo kiki place=market line=feel | kiki happy 買いすぎていません。まだだいじょうぶでつ♪
 solo momosuke place=market line=scene | momosuke happy ももに似合うもの、どれだと思う？ 全部かなw
 solo momosuke place=market line=scene | momosuke excited 新しいの出てる！！ 先に見つけたの、ももだからね！
 solo momosuke place=market line=feel | momosuke wink 選ぶ時間がいちばん楽しいんだよね♡

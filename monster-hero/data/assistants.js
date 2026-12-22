@@ -30029,7 +30029,7 @@ const ASSISTANT_LIFE_TALKS = Object.freeze([
     { who:'kiki', e:'wink', t:'迷ったら、いちばん大きいものを選びまつ♪' },
   ] },
   { id:'life-solo-kiki-066', kind:'solo', who:'kiki', keys:{ place:'market' }, line:'feel', lines:[
-    { who:'kiki', e:'happy', t:'買いすぎていません。まだ、だいじょうぶでつ♪' },
+    { who:'kiki', e:'happy', t:'買いすぎていません。まだだいじょうぶでつ♪' },
   ] },
   { id:'life-solo-momosuke-053', kind:'solo', who:'momosuke', keys:{ place:'market' }, line:'scene', lines:[
     { who:'momosuke', e:'happy', t:'ももに似合うもの、どれだと思う？ 全部かなw' },
