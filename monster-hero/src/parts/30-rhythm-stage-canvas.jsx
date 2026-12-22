@@ -193,11 +193,15 @@ const RHYTHM_STAGE_CANVAS=(()=>{
               stage.eclipseProjection.vertex(ctx,x*w,t*h,first);
             };
             for(let k=0;k<ys.length;k++)point(left,ys[k],k===0);
+            if(ctx.joint&&chunk!==chunks[chunks.length-1])ctx.joint();
             for(let k=ys.length-1;k>=0;k--)point(right,ys[k],false);
           }else{
             for(let k=0;k<ys.length;k++){const x=edgeX(left,steps,ys[k])*w,y=ys[k]*h;if(k===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);}
+            if(ctx.joint&&chunk!==chunks[chunks.length-1])ctx.joint();
             for(let k=ys.length-1;k>=0;k--)ctx.lineTo(edgeX(right,steps,ys[k])*w,ys[k]*h);
           }
+          // 上下の段へぴったり続く辺は、ふちをうすくしない(境目に線が出る)
+          if(ctx.joint&&chunk!==chunks[0])ctx.joint();
           ctx.closePath();ctx.fillStyle=grad;ctx.fill();
         }
         drawn+=j-i+1;i=j;
