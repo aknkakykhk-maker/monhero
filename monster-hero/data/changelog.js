@@ -43,6 +43,12 @@ const CHANGELOG = [
     ],
   },
   {
+    date: "2026-12-22 13:25", type:'fix', group:'rhythm', title:'「Journey」のモンスターノーツの順番を直しました', status:'new',
+    items:[
+      'モンヒロビートの『Journey』EXPERT で、マスモンのノーツが上の枠から順に出るようになりました。',
+    ],
+  },
+  {
     date: "2026-12-22 11:38", type:'fix', group:'success', status:'new',
     title:'モンヒロサクセスで、アイテムや出来事が説明どおりに効くようになりました',
     items:[
