@@ -41,6 +41,11 @@ const field = (st, no) => { st.field = { no, p: 0, effects: C[no].effects }; ret
   check('649 怒りの次のターン: 続けて出した技が全部2倍', d, [4, 2, 2]);
   const twice = (gs) => { let s = scene([T, T, T].map((x, i) => [T, 'C-002', 'C-003'][i]), [T, GO, P], [POW, POW], gs); s.players[0].mons[1] = { ...s.players[0].mons[0] }; gs.forEach((g, i) => { s = atk(s, POW, i); s = pass(guard(s, g)); }); s = give(next(s), 1, [POW]); return lost(pass(atk(s, POW, 0)), 0)[0]; };
   check('664 倍の印が重なったら掛け合わせる(肉を切らせて→ジャンプ)', twice(['249', '012']), 24);
+  { // いまのターンの倍が効いている間に、もう1回攻撃できるモンスターが「怒り」を出しても、残りの技の倍は消えない
+    let s = atk(scene([T, GO, P], [P, GO, T], [POW]), POW, 0); s = pass(s); s = next(s); s.active = 1; s.players[1].mons[0].mult = { turn: s.turn, by: { pow: 2, int: 2 }, kinds: ['pow', 'int'], n: 2 };
+    s = give(s, 1, ['251', '053']); s = atk(s, '251', 0); const now = s && !!s.players[1].mons[0].multNow; const l0 = lost(s, 0)[0]; s.players[1].mons[0].attacks = 0; const a2 = atk(s, '053', 0);
+    check('649 倍が効いているターンに「怒り」を出しても、そのターンの残りの技は2倍のまま・次のターンの2倍も付く', [now, a2 ? lost(pass(a2), 0)[0] - l0 : null, s.players[1].mons[0].mult.turn > s.turn], [true, 4, true]);
+  }
   check('664 順番を逆にしても同じ', twice(['012', '249']), 24);
 }
 { // 650

@@ -128,10 +128,12 @@ const cardClone = (st) => JSON.parse(JSON.stringify(st));
 //   { turn, by:{ pow, int }, kinds, n } … kinds・n は画面用(by が無い古い途中の対戦も読める)
 // ルールの版13(2026-12-22 総点検・カードの文どおりに動かす)。前の版の見返しだけは st.rules に古い版が入っていて、前の動きのままなぞる(版の数は 93 の CARD_REPLAY_RULES)
 const cardRules13 = (st) => !(st && Number.isInteger(st.rules) && st.rules < 13);
-const cardTurnMultOf = (mon, turn, kind) => { const m = mon && mon.mult; if (!m || m.turn !== turn) return 1; if (m.by) return Number(m.by[kind]) || 1; return Array.isArray(m.kinds) && m.kinds.includes(kind) ? m.n : 1; };
+//   mon.multNow … いまのターンの倍。効いている間に「怒り」で次のターンの倍が付いても消えないように、mult から移しておく
+const cardTurnMultOf = (mon, turn, kind) => { const m = !mon ? null : mon.mult && mon.mult.turn === turn ? mon.mult : mon.multNow; if (!m || m.turn !== turn) return 1; if (m.by) return Number(m.by[kind]) || 1; return Array.isArray(m.kinds) && m.kinds.includes(kind) ? m.n : 1; };
 const cardAddTurnMult = (st, mon, turn, kinds, n) => {
   if (!cardRules13(st)) { mon.mult = { turn, kinds, n }; return; }
   const by = {}; ['pow', 'int'].forEach((k) => { const v = cardTurnMultOf(mon, turn, k) * (kinds.includes(k) ? n : 1); if (v > 1) by[k] = v; });
+  if (mon.mult && mon.mult.turn === st.turn && turn > st.turn) mon.multNow = mon.mult;
   mon.mult = { turn, by, kinds: Object.keys(by), n: Math.max(...Object.values(by)) };
 };
 const cardOther = (p) => 1 - p;
@@ -497,7 +499,7 @@ const cardEmergeOptions = (db, card) => {
 const cardSwapMon = (db, mon, no) => {
   const m = cardMonsterOf(db, no);
   Object.assign(mon, { no: m.no, species: m.species, name: m.name, main: m.main || null, sub: m.sub || null, type: m.type, life: m.life, max: m.life, ko: false,
-    cocoon: false, charge: null, mult: null, airUntil: -1, waterUntil: -1, safeUntil: -1, noGuardUntil: -1 });
+    cocoon: false, charge: null, mult: null, multNow: null, airUntil: -1, waterUntil: -1, safeUntil: -1, noGuardUntil: -1 });
 };
 // 特殊技の狙い(null は狙わない技)。使えない場面なら空
 const cardSpeTargets = (db, st, p, mi, card) => {
