@@ -167,6 +167,7 @@
 | golem-eyes | モデルくん | claude/golem-eyes-20261222 | e02023be76dc8ab4f948221c5aee49e5e8a53ffe | 2026-12-22 17:11 | 2026-12-22 17:11 | 準備済み | [#10546](https://github.com/aknkakykhk-maker/monhero/pull/10546) | ゴーレムの目と肩・社長OK・CI全件成功・ミハリ不要 |
 | bundle-6-1222 | マージ係8 | claude/bundle-6-1222 | 1436a1c1ea257e14f919e57e3a82bdac6c1eaeb0 | 2026-12-22 17:25 | 2026-12-22 17:25 | 処理中 | [#10548](https://github.com/aknkakykhk-maker/monhero/pull/10548) | 6組のまとめ: #10538・#10541・#10505・#10542・立ち絵の部品・#10391。CI 待ち |
 | ci-turn-slots-1222 | シクミくん2 | claude/ci-turn-conflict-1222 | 171cec1a7ee03bf495c55cf9370b686eaf71a415 | 2026-12-22 17:50 | 2026-12-22 17:50 | 準備済み | [#10550](https://github.com/aknkakykhk-maker/monhero/pull/10550) | 検査の順番を台の数で決める(18台まで・2台は公開のために空ける)。CI全部成功・ミハリ不要・見た目の変更なし |
+| enemy-art-sharp-1222 | カルイくん | claude/enemy-art-sharp | 4003f11379025ee628e69eca7ad838ca19af9341 | 2026-12-22 17:58 | 2026-12-22 17:58 | 準備済み | [#10549](https://github.com/aknkakykhk-maker/monhero/pull/10549) | 敵9体の絵・CI全部成功・社長OK済み・大型アプデを待たない・ミハリ不要。#10534 とは更新履歴だけぶつかる |
 
 ## 12月22日朝の切り替えに備えた控え（コーデックス12）
 
