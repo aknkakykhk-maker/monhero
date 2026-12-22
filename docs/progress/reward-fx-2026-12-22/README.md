@@ -115,9 +115,6 @@ if (typeof rewardFxCard === 'function') rewardFxCard({ title: '受け取りま�
 - `sample.mp4` は最初の見本(社長に見せた物)。Master で EXTREME が開くと書いてあるが、本当は Grand Master 以上。ゲームに入れた物は、いまの解放条件をそのまま読む
 - 「いま」の側の音は動画に入れていない(新しい側の音だけ)
 
-## 続きから始める時(2026-12-22 16:10 オイワイくん)
+## 続きから始める時
 
-- コードは全部この枝(`claude/reward-fx-20261222`・イッシンくんの `claude/all-screens-refresh-20261222` の上)に入っている。公開の印は切。PR は未作成。main に入れるのはイッシンくんの分のあと
-- 待ち: ギシキくんの「祭壇の演出を本番以下に軽くする」(円盤石を買った時・本番の約2倍)
-- 途中: `node tools/run-checks.js --changed` を手元で回していた(結果は未確認)。`tools/ui/reward-fx-check.js` は、まとまり2の途中の版で全部 OK
-- まだ: ギシキくんの枝が入ったら、円盤石の購入をもう1度動かして重さを測る(`tools/undefined-reference-check.js` の `RefreshDiscRite` の行を消す) / `42-refresh-stone.jsx` と `parts.json` は、ギシキくんの枝と合わせる時にぶつかる(両方の行を残せばよい)
+[`docs/progress/handoff/dev-reward-fx-2026-12-22.md`](../handoff/dev-reward-fx-2026-12-22.md)(まとめの枝へ渡した版は 400d25a6)
