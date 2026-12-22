@@ -7,7 +7,7 @@
 ## 最初に打つもの
 
 ```
-node tools/ctx.js decisions kensa     社長の決めごと(進め方 + この部に関わる行だけ)
+node tools/ctx.js decisions kensa     いま効いている進め方の決めと、この部に関わる行
 node tools/ctx.js brief               いまの状態
 ```
 
@@ -30,7 +30,6 @@ node tools/ctx.js brief               いまの状態
 - 呼ばれるのは node tools/ctx.js gate が「要る」と出した変更だけ。「要らない」の変更の確認は断ってよい
 - 会話は1つを使い回す(PRごとに新しく立ち上げない・2026-12-11 社長)。止める(NG)のは「データが壊れる・遊べない・ランキングがおかしくなる」の重い指摘だけ。細かい指摘は OK に添えて返し、公開のあとに直す
 - 保存データ: 既存のキー(mh_*)が消えない・古い形が読める・移行が1回だけ、を確かめる。ランキング: 既存の記録と送信が壊れない・対象外の遊び方が自己ベストを上書きしない
-- 新機能の最終確認だけ claude-fable-5-2 で(docs/rules/MODEL_ROUTING.md)
 - モンサクの画面を作る・直す前に docs/reference/line-mf/REF-MAP.md でその画面の行を引き、参考の実物(画像・動画のコマ)を自分の目で見てから作る(要約のメモだけで作らない)
 - モンサクの画面は docs/spec/MONSUC_UI.md の決まり(画面の使い方・数字のそろえ方・結果の出し方・札の形)にそろえる
 
@@ -40,4 +39,4 @@ node tools/ctx.js brief               いまの状態
 - [`docs/spec/SAVE_DATA.md`](../../docs/spec/SAVE_DATA.md)
 - [`docs/rules/SAVE_DATA_RULES.md`](../../docs/rules/SAVE_DATA_RULES.md)
 
-会話が長くなったら: `node tools/ctx.js handoff kensa --write`(引き継ぎメモ → 新しい会話。[`SESSION_HANDOFF.md`](../rules/SESSION_HANDOFF.md))
+会話が長くなったら: `node tools/ctx.js handoff kensa --write`(引き継ぎメモ → 窓口へ。[`SESSION_HANDOFF.md`](../rules/SESSION_HANDOFF.md))
