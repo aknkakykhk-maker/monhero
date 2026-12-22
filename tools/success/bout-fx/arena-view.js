@@ -44,6 +44,14 @@
 .bout-arena .msa-bg,.bout-arena .msa-floor,.bout-arena .msa-hud,.bout-arena .msa-rnd,.bout-arena .msa-bands,.bout-arena .msa-dist,.bout-arena .msa-plate:not(.ba-plate),.bout-arena .msa-endbig,.bout-arena .msa-end{visibility:hidden!important}
 .bout-arena .msa-word{color:#ffe169!important;text-shadow:0 0 2px #5b1a03,0 4px 0 #7a2506,0 0 22px #ff9d1e!important}
 .ba-ctl{position:absolute;left:0;right:0;top:517px;bottom:0;z-index:9}`;
+  // 会場ごとの、絵の切り出しの高さ(正方形の絵の上からの割合)・松明の光・重ねる色。絵は tools/ui/render-kit/arena.py と pack.py で作る
+  //   back … 奥の絵の上の位置と高さ / c … 観客の帯の上の位置 / fire … 松明の光の色(無い会場は null)/ shade … 客席にかぶせる暗さ
+  const TALL = { back: [0, .77], c: .27 }, LOW = { back: [.13, .64], c: .33 };
+  const VENUES = {
+    debut: { ...LOW, label: 'デビュー戦', fire: null, shade: '#1e3a4a', shadeA: .08, vig: '#0f3a6a', vigA: .3, floor: .64 }, cup: { ...LOW, label: 'ふつうの大会', fire: ['#ffcf6a', '#ff8a2c'], shade: '#2a1444', shadeA: .22, floor: .64 },
+    hero: { ...TALL, label: '上の大会', fire: ['#ffcf6a', '#ff7a2c'], shade: '#160a2e', shadeA: .16, vig: '#1a0b22', vigA: .42, floor: .64 }, summit: { ...TALL, label: '頂上決戦', fire: ['#c8f0ff', '#4a9cff'], shade: '#1a2a6a', shadeA: .1, vig: '#1a1f6a', vigA: .34, floor: .64 },
+    stadium: { ...TALL, label: 'スタジアム', fire: null, shade: '#1a3450', shadeA: .08, vig: '#0f3a6a', vigA: .3, floor: .64 },
+  };
   const FIRE = [[.037, .562], [.199, .558], [.333, .522], [.666, .522], [.798, .558], [.965, .562]];
   const DIST = ['零', '近', '中', '遠'];
   const el = (cls, html) => { const d = document.createElement('div'); d.className = cls; if (html != null) d.innerHTML = html; return d; };
@@ -53,22 +61,22 @@
   // 会場ぜんぶ(空・床・奥・観客・炎・足元の輪・ふちの暗がり)を、場の大きさの1枚のキャンバスに描く。重ねる枚数を減らして、塗り直しを軽くする
   //   描くのは、カメラが動いた時と、観客の番(ふだん毎秒4回・わく時12回)だけ。見せ場の背景で隠れている間(data-cover="1")・画面が裏の間は描かない
   const REDUCE = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion:reduce)').matches;
-  function arenaScene(stage, cv, dir) {
-    const N = 1080, BH = 691, Y0 = N * .13, x = cv.getContext('2d', { alpha: false }), mk = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
+  function arenaScene(stage, cv, dir, venue, res = 1.5) {
+    const V = VENUES[venue] || VENUES.cup, N = 1080, Y0 = N * V.back[0], BH = Math.round(N * V.back[1]), CY = N * V.c, x = cv.getContext('2d', { alpha: false }), mk = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
     let W = 0, H = 0, G = 0, D = 1, sky = null, floor = null, base = null, live = null, lx = null, C = [], glow = null, vig = null, lv = 0, end = 0, ph = 0, next = 0, last = 0, cam = '', dirty = true, dead = false, was = false; const F = { a: 0, b: 0, ta: 0, tb: 0, d: 2, off: false, t: 0 };
     const load = (n) => new Promise((ok) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = `${dir}${n}.webp`; });
     const grad = (g, x0, y0, x1, y1, stops) => { const a = g.createLinearGradient(x0, y0, x1, y1); stops.forEach(([p, c]) => a.addColorStop(p, c)); return a; };
-    const shade = (g, top, h) => { g.globalCompositeOperation = 'source-atop'; g.fillStyle = grad(g, 0, Y0 - top, 0, N * .75 - top, [[0, '#2a144400'], [.3, '#2a144438'], [.8, '#2a144433'], [1, '#2a144400']]); g.fillRect(0, 0, N, h); g.globalCompositeOperation = 'source-over'; };
-    const RY0 = Math.round(N * .32 - Y0), RH = Math.round(N * .345); // 観客と炎の帯
+    const hx = (a) => Math.round(a * 255).toString(16).padStart(2, '0'); const shade = (g, top, h) => { g.globalCompositeOperation = 'source-atop'; g.fillStyle = grad(g, 0, Y0 - top, 0, N * .75 - top, [[0, `${V.shade}00`], [.3, V.shade + hx(V.shadeA)], [.8, V.shade + hx(V.shadeA * .9)], [1, `${V.shade}00`]]); g.fillRect(0, 0, N, h); g.globalCompositeOperation = 'source-over'; };
+    const RY0 = Math.max(0, Math.round(CY - N * .02 - Y0)), RH = Math.round(N * .665 - Y0) - RY0; // 観客と炎の帯
     function people() {
       const amp = [2.4, 6, 9, 11, 17][lv]; lx.clearRect(0, RY0, N, RH); lx.drawImage(base, 0, RY0, N, RH, 0, RY0, N, RH); lx.save(); lx.beginPath(); lx.rect(0, RY0, N, RH); lx.clip();
-      C.forEach((c, i) => lx.drawImage(c, 0, N * .33 - Y0 - Math.abs(Math.sin(ph * (i ? .86 : 1) + i * 1.9)) * amp)); lx.globalCompositeOperation = 'lighter';
-      FIRE.forEach(([fx, fy], i) => { const s = N * .2 * (1 + .1 * Math.sin(ph * 2.3 + i * 2.1) + .06 * Math.sin(ph * 5.1 + i)); lx.globalAlpha = .72 + .2 * Math.sin(ph * 3.1 + i * 1.7); lx.drawImage(glow, fx * N - s / 2, fy * N - Y0 - s / 2, s, s); }); lx.restore();
+      C.forEach((c, i) => lx.drawImage(c, 0, CY - Y0 - Math.abs(Math.sin(ph * (i ? .86 : 1) + i * 1.9)) * amp)); lx.globalCompositeOperation = 'lighter';
+      if (V.fire) FIRE.forEach(([fx, fy], i) => { const s = N * .2 * (1 + .1 * Math.sin(ph * 2.3 + i * 2.1) + .06 * Math.sin(ph * 5.1 + i)); lx.globalAlpha = .72 + .2 * Math.sin(ph * 3.1 + i * 1.7); lx.drawImage(glow, fx * N - s / 2, fy * N - Y0 - s / 2, s, s); }); lx.restore();
     }
     const num = (k, d) => { const v = parseFloat(stage.style.getPropertyValue(k)); return Number.isFinite(v) ? v : d; };
     function paint() {
       const cx = num('--cam-x', 0), cy = num('--cam-y', 0), z = num('--cam-z', 1), S = Math.max(W, H), L = (W - S) / 2, T = G - S * .8; const at = (s) => { const k = 1 + (z - 1) * s; x.setTransform(D * k, 0, 0, D * k, D * (W / 2 * (1 - k) + cx * s), D * (G * (1 - k) + cy * s)); };
-      at(.2); x.drawImage(sky, L - S * .15, T - S * .12, S * 1.3, S * .65); at(1); x.drawImage(floor, L, T + S * .64, S, S * .36); at(.45); x.drawImage(live, L, T + S * .13, S, S * BH / N); at(1);
+      at(.2); x.drawImage(sky, L - S * .15, T - S * .12, S * 1.3, S * .65); at(1); x.drawImage(floor, L, T + S * .64, S, S * .36); at(.45); x.drawImage(live, L, T + S * V.back[0], S, S * BH / N); at(1);
       if (!F.off) { x.lineWidth = 2.5; [[F.a, '255,211,90'], [F.b, '255,122,92']].forEach(([px, c]) => { x.beginPath(); x.ellipse(px, G + 1, 46, 11.5, 0, 0, 7); x.fillStyle = `rgba(${c},.2)`; x.fill(); x.strokeStyle = `rgba(${c},.85)`; x.stroke(); x.beginPath(); x.ellipse(px, G + 1, 32, 7, 0, 0, 7); x.setLineDash([4, 3]); x.lineWidth = 1.4; x.strokeStyle = '#fff9'; x.stroke(); x.setLineDash([]); x.lineWidth = 2.5; });
         const n = F.d === 3 ? 6 : F.d === 2 ? 2 : 0, a = F.a + 40, w = F.b - F.a - 80; for (let i = 0; i < n; i++) { const m = (F.a + F.b) / 2, px = a + w * (i + .5) / n; if (Math.abs(px - m) * z < 25) continue; x.fillStyle = '#5a3410'; x.beginPath(); x.ellipse(px, G + 10, 8.5, 3.5, 0, 0, 7); x.fill(); x.fillStyle = '#f0cd80'; x.beginPath(); x.ellipse(px, G + 8, 8.5, 3.5, 0, 0, 7); x.fill(); } }
       x.setTransform(D, 0, 0, D, 0, 0); x.drawImage(vig, 0, 0, W, H);
@@ -81,19 +89,19 @@
     function stop() { dead = true; }
     Promise.all(['sky', 'floor', 'back', 'c1', 'c2'].map(load)).then(([s, f, b, ...cs]) => {
       if (!b || !s || !f || dead) return; sky = s; floor = f; base = mk(N, BH); live = mk(N, BH); lx = live.getContext('2d'); let g = base.getContext('2d'); g.drawImage(b, 0, 0, N, BH); shade(g, Y0, BH); g.globalCompositeOperation = 'source-atop'; g.fillStyle = grad(g, 0, -BH * .1, N * .9, BH * .55, [[.24, '#ffd89a00'], [.31, '#ffd89a33'], [.39, '#ffd89a00'], [.47, '#ffd89a26'], [.56, '#ffd89a00']]); g.fillRect(0, 0, N, BH); g.fillStyle = grad(g, 0, N * .62 - Y0, 0, N * .74 - Y0, [[0, '#e8a06a00'], [.6, '#e8a06a3d'], [1, '#e8a06a00']]); g.fillRect(0, N * .62 - Y0, N, N * .12); lx.drawImage(base, 0, 0);
-      C = cs.filter(Boolean).map((im) => { const c = mk(im.naturalWidth, im.naturalHeight), q = c.getContext('2d'); q.drawImage(im, 0, 0); shade(q, N * .33, c.height); return c; }); glow = mk(108, 108); g = glow.getContext('2d'); let a = g.createRadialGradient(54, 54, 0, 54, 54, 54); a.addColorStop(0, '#ffcf6a80'); a.addColorStop(.34, '#ff8a2c3a'); a.addColorStop(.7, '#ff7a1c00'); g.fillStyle = a; g.fillRect(0, 0, 108, 108);
-      vig = mk(195, 260); g = vig.getContext('2d'); g.fillStyle = grad(g, 0, 0, 0, 62, [[0, '#1a0b2299'], [1, '#1a0b2200']]); g.fillRect(0, 0, 195, 62); g.setTransform(1, 0, 0, 1.11, 97, 143); a = g.createRadialGradient(0, 0, 109, 0, 0, 176); a.addColorStop(0, '#0000'); a.addColorStop(1, '#1a0b1e80'); g.fillStyle = a; g.fillRect(-100, -135, 200, 250); people(); dirty = true;
+      C = cs.filter(Boolean).map((im) => { const c = mk(im.naturalWidth, im.naturalHeight), q = c.getContext('2d'); q.drawImage(im, 0, 0); shade(q, CY, c.height); return c; }); glow = mk(108, 108); g = glow.getContext('2d'); let a = g.createRadialGradient(54, 54, 0, 54, 54, 54); const [f0, f1] = V.fire || ['#ffcf6a', '#ff8a2c']; a.addColorStop(0, `${f0}80`); a.addColorStop(.34, `${f1}3a`); a.addColorStop(.7, `${f1}00`); g.fillStyle = a; g.fillRect(0, 0, 108, 108);
+      vig = mk(195, 260); g = vig.getContext('2d'); g.fillStyle = grad(g, 0, 0, 0, 62, [[0, (V.vig || '#1a0b22') + hx(V.vigA || .6)], [1, `${V.vig || '#1a0b22'}00`]]); g.fillRect(0, 0, 195, 62); g.setTransform(1, 0, 0, 1.11, 97, 143); a = g.createRadialGradient(0, 0, 109, 0, 0, 176); a.addColorStop(0, '#0000'); a.addColorStop(1, V.vigA ? `${V.vig}${hx(V.vigA)}` : '#1a0b1e80'); g.fillStyle = a; g.fillRect(-100, -135, 200, 250); people(); dirty = true;
     }); requestAnimationFrame(loop);
-    return { stop, size(w, h, gy) { const d = Math.min(1.5, window.devicePixelRatio || 1); if (w === W && h === H && gy === G && d === D) return; W = w; H = h; G = gy; D = d; cv.width = Math.round(W * D); cv.height = Math.round(H * D); dirty = true; }, feet(a, b, d, off) { F.ta = a; F.tb = b; if (!F.t) { F.t = 1; F.a = a; F.b = b; } if (F.d !== d || F.off !== off) dirty = true; F.d = d; F.off = off; }, cheer(l, ms) { lv = Math.max(0, Math.min(4, l)); end = Date.now() + ms; next = 0; } };
+    return { stop, size(w, h, gy) { const d = Math.min(res, window.devicePixelRatio || 1); if (w === W && h === H && gy === G && d === D) return; W = w; H = h; G = gy; D = d; cv.width = Math.round(W * D); cv.height = Math.round(H * D); dirty = true; }, feet(a, b, d, off) { F.ta = a; F.tb = b; if (!F.t) { F.t = 1; F.a = a; F.b = b; } if (F.d !== d || F.off !== off) dirty = true; F.d = d; F.off = off; }, cheer(l, ms) { lv = Math.max(0, Math.min(4, l)); end = Date.now() + ms; next = 0; } };
   }
   function mount(stage, o = {}) {
     css(); const bout = !!window.__boutLog; const root = o.root || (bout ? '../' : '../../../'); if (bout && o.safe == null) o.safe = 47; const dir = `${root}tools/success/bout-fx/arena/${o.venue || 'cup'}/`; kitVars(stage, root); stage.classList.add('ba-stage'); if (o.safe) stage.style.setProperty('--safe', `${o.safe}px`);
     const q = { a: { name: 'もちまる', face: `${root}monster-hero/images/monster-face-s/Mocchi.webp`, hpMax: 1150, ...o.A }, b: { name: 'ゴウリキ', face: `${root}monster-hero/images/monster-face-s/Golem.webp`, hpMax: bout ? 820 : 507, ...o.B } };
-    const scene = document.createElement('canvas'); scene.className = 'ba-scene'; const mark = el('ba-mk');
+    const scene = document.createElement('canvas'); if (o.scene === false) scene.hidden = true; scene.className = 'ba-scene'; const mark = el('ba-mk');
     const gauge = (k) => `<div class="ba-b${k === 'gt' ? ' gu' : ''}" data-g="${k}"><i class="lag"></i><i class="cur"></i><b></b></div>`;
     const side = (s) => `<div class="ba-p ${s}"><div class="fc"><img src="${q[s].face}" alt=""></div><div class="nm">${esc(q[s].name)}</div>${gauge('hp')}${gauge('gt')}</div>`;
     const hud = el('ba-hud', `${side('a')}<div class="ba-r"><small>ラウンド</small><b></b><em></em></div>${side('b')}`); const say = el('ba-say');
-    const first = stage.firstChild; [scene, mark].forEach((x) => stage.insertBefore(x, first)); stage.append(hud, say); const crowd = arenaScene(stage, scene, dir);
+    const first = stage.firstChild; [scene, mark].forEach((x) => stage.insertBefore(x, first)); stage.append(hud, say); const crowd = o.scene === false ? { stop() {}, size() {}, feet() {}, cheer() {} } : arenaScene(stage, scene, dir, o.venue || 'cup', o.res);
     const st = { hp: [q.a.hpMax, q.b.hpMax], guts: [50, 50], round: 1, roundMax: 30, dist: 2, say: '', plate: null }; let plateEl = null; let conf = null; const api = { scene, ground: 0, hud, cheer, setHud, layout, result, stop: crowd.stop };
     function layout() { const W = stage.clientWidth, H = stage.clientHeight; api.ground = Math.round(H * (o.ground || .8)); stage.style.setProperty('--S', `${Math.max(W, H)}px`); stage.style.setProperty('--G', `${api.ground}px`); stage.style.setProperty('--msa-ground', `${api.ground}px`); crowd.size(W, H, api.ground); draw(); }
     function draw() {
@@ -135,5 +143,5 @@
     return { set({ dist, pick }) { host.querySelectorAll('.bc-f button').forEach((b) => b.classList.toggle('now', +b.dataset.d === dist)); host.querySelectorAll('.bc-m button').forEach((b) => { const i = +b.dataset.d; const t = o.mine[i]; b.classList.toggle('on', !!t && (i === dist || !!t.mv && Math.abs(i - dist) === 1)); b.classList.toggle('pick', pick === i); }); host.querySelectorAll('.bc-a button').forEach((b) => b.classList.toggle('pick', b.dataset.k === pick)); } };
   }
   if (window.__boutLog) css(); // 場の大きさは mount より前に決まるので、読んだ時に広げておく
-  g.BoutArena = { mount, controls, css: CSS, FIRE };
+  g.BoutArena = { mount, controls, css: CSS, FIRE, VENUES };
 })(window);
