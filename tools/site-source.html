@@ -3150,6 +3150,48 @@ var TITLE_THUMBS = {"xmas":"data:image/jpeg;base64,/9j/2wBDAAwMDAwNDA4PDw4TFRIVE
     window.__mhErr && window.__mhErr('game-system.compiled.js load failed after retry');
     var l = document.getElementById('loading');
     if (l) l.innerHTML = '<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#f88;padding:16px;text-align:center;font-weight:900">読み込みに失敗しました<br>通信環境を確認して再読み込みしてください</div>';
+    // ここから下が動かなくても、上の案内は必ず出たままにする
+    try { if (l) addRetryButton(l.firstChild); } catch (e) {}
+  }
+  // 「もう1度読み込む」(2026-12-23)。ホーム画面から開いた端末には再読み込みのボタンが無く、案内だけでは戻れなかった。
+  // 電波が無いまま開き直すと、ブラウザの「つながりません」の画面になってこのボタンごと消える。
+  // なので先に index.html が取れるかを確かめ、取れたときだけ開き直す(取れなければこの画面のまま、また押せる)。保存データには触れない
+  function addRetryButton(box){
+    var say = document.createElement('div'), btn = document.createElement('button'), note = document.createElement('div');
+    while (box.firstChild) say.appendChild(box.firstChild);
+    // 幅の狭い画面で「くださ/い」のように言葉の途中で折れないよう、最後のひとまとまりを1つにする(字は同じ)
+    say.innerHTML = say.innerHTML.replace('再読み込みしてください', '<span style="display:inline-block">$&</span>');
+    box.style.flexDirection = 'column';
+    btn.type = 'button';
+    btn.className = 'mhg-plate';
+    btn.setAttribute('data-boot-retry', '');
+    btn.style.cssText = 'width:240px;margin-top:20px';
+    btn.textContent = 'もう1度読み込む';
+    note.setAttribute('role', 'status');
+    // 2行ぶんの高さを先に取り、字が出てもボタンが動かないようにする
+    note.style.cssText = 'min-height:40px;margin-top:10px;color:#cbd5f5;font-size:13px;line-height:20px';
+    btn.onclick = function(){
+      if (btn.disabled) return;
+      var over = false, timer = 0;
+      var stop = function(){
+        if (over) return; over = true; clearTimeout(timer);
+        btn.disabled = false;
+        note.innerHTML = 'まだつながりません<br>電波の良い所で、もう1度押してください';
+      };
+      var go = function(){
+        if (over) return; over = true; clearTimeout(timer);
+        setTimeout(function(){ btn.disabled = false; note.textContent = ''; }, 15000); // 開き直せなかったときも、また押せる
+        window.location.reload();
+      };
+      btn.disabled = true;
+      note.textContent = 'つながるか確かめています';
+      if (typeof fetch !== 'function') { go(); return; }
+      timer = setTimeout(stop, 15000);
+      try {
+        fetch(window.location.href, { cache: 'reload' }).then(function(r){ if (!r.ok) throw 0; return r.text(); }).then(go, stop);
+      } catch (e) { stop(); }
+    };
+    box.appendChild(say); box.appendChild(btn); box.appendChild(note);
   }
   // 事前ダウンロードの置き場(mh-code-v1・sw.js)にためた本体が壊れていたとき、その本体を置き場から消す。
   // 消さないと、版が変わるまで毎回「壊れた物を読む → 取り直す」になる。取り直し(&retry=)は SW が素通しするので、消し終わるのを待たない
