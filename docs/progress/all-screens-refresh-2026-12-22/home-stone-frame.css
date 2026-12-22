@@ -1,0 +1,14 @@
+/* ホームの額縁を円盤石に替える部品(トビラくんへ渡す分。69-home-refresh.jsx の HOME_REFRESH_CSS の後ろへ足す)
+   石の模様 --rf-st は 42-refresh-stone.jsx が描く(描けない時は模様なしの石の色)。大きさ・並び・題字・押す場所は変えていない */
+.mh-home-refresh .mh-hr-board .mh-hr-sign,.mh-home-refresh .mh-hr-board .mh-hr-signs>.mh-home-success{border:1px solid transparent;border-radius:11px 11px 8px 8px;
+  background:linear-gradient(180deg,#ffffff4d,#fff0 20%,#0000 62%,#00000061) padding-box,var(--rf-st,none) 0 0/300px padding-box,linear-gradient(#8d9d93,#8d9d93) padding-box,linear-gradient(160deg,#fff3c0,#e0ad45 22%,#8a5a18 48%,#f4d27c 62%,#a36f22 82%,#ffe9a8) border-box;
+  box-shadow:0 0 0 1px #0a0d0c,0 4px 0 1px #3f4c45,0 7px 8px #0009}
+.mh-home-refresh .mh-hr-board .mh-hr-sign--battle{background-position:0 0,110px 40px,0 0,0 0}
+.mh-home-refresh .mh-hr-board .mh-hr-signs>.mh-home-success{background-position:0 0,190px 120px,0 0,0 0}
+.mh-home-refresh .mh-hr-board .mh-hr-sign--card{background-position:0 0,60px 200px,0 0,0 0}
+.mh-home-refresh .mh-hr-board .mh-hr-sign:active,.mh-home-refresh .mh-hr-board .mh-hr-signs>.mh-home-success:active{box-shadow:0 0 0 1px #0a0d0c,0 1px 0 1px #3f4c45}
+.mh-home-refresh .mh-hr-board .mh-hr-sign-land{box-shadow:0 0 0 1.5px #e0ad45,0 0 0 2.5px #0a0d0c}
+.mh-home-refresh .mh-hr-board .mh-hr-sign-name{border-top:2px solid #e0ad45;background:linear-gradient(#ffffff1f,#0000 40%,#0005),var(--rf-st,none) 80px 30px/300px,var(--sg-plate,#353831);box-shadow:0 0 0 1px #0a0d0c}
+.mh-home-refresh .mh-hr-board .mh-hr-reward{border:2px solid transparent;border-radius:14px;background:linear-gradient(180deg,#ffffff33,#fff0 24%,#0005) padding-box,var(--rf-st,none) 140px 60px/300px padding-box,linear-gradient(#40594f,#40594f) padding-box,linear-gradient(#a3b0a8,#4a5850) border-box;box-shadow:0 0 0 1px #0a0d0c,0 3px 0 1px #26332d}
+.mh-home-refresh .mh-hr-board .mh-hr-reward[data-ready]{background:linear-gradient(180deg,#ffffff3d,#fff0 24%,#0005) padding-box,var(--rf-st,none) 140px 60px/300px padding-box,linear-gradient(#a34a28,#a34a28) padding-box,linear-gradient(160deg,#fff3c0,#e0ad45 22%,#8a5a18 48%,#f4d27c 62%,#a36f22 82%,#ffe9a8) border-box;box-shadow:0 0 0 1px #0a0d0c,0 3px 0 1px #4a1c0a}
+.mh-home-refresh .mh-hr-header{background:linear-gradient(180deg,#ffffff1f,#fff0 30%,#0005),var(--rf-st,none) 40px 10px/300px,#1c372f;border-bottom:3px solid #e0ad45;box-shadow:0 1px 0 #6b430f,0 4px 8px #0008}

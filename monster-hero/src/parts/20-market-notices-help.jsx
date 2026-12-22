@@ -482,7 +482,7 @@ const assistantMarketPerkToday = () => {
 // 入口と同じ市場の絵の帯(縦 84〜120px)の下の端に木の札を1枚敷き、所持を1行で出す形にした。低い画面では絵を外して札だけ(index.html の .mhp-hero.band)。
 // 検査・撮る道具の目印(data-market-balances・data-market-balance)はそのまま
 const MarketBalanceBar = ({ balances }) => (
-  <PlaceHero src="images/home/market-scene.webp" pos="50% 64%" className="band w-full max-w-md mx-auto" data-market-band>
+  <PlaceHero src={homeRefreshOn()?'images/home-refresh/scenes/market.webp':'images/home/market-scene.webp'} pos="50% 64%" className="band w-full max-w-md mx-auto" data-market-band>
     <div data-market-balances className="mhp-hero-plate wood">
       {balances.map(({ currency, value })=>{const meta=MARKET_CURRENCY_META[currency];return(
         <span key={currency} data-market-balance={currency}>

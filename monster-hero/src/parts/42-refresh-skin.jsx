@@ -6,7 +6,7 @@
 // ・距離・カードの種類・難易度・レア度など、意味のある色は替えない
 // ・ビートクエストは別の見た目で作っている最中なので外す
 const RF_SHELL = '.mh-screen-shell:not([data-rhythm-hub],[data-rhythm-hub-wait],[data-beat-quest-tavern-recovery])';
-const RF_AREA = `html[data-mh-refresh] :is(${RF_SHELL},.mh-msheet,.mh-mframe)`;
+const RF_AREA = `html[data-mh-refresh] :is(${RF_SHELL},.mh-msheet.rf,.mh-mframe.rf)`;
 const RF_BATTLE = 'html[data-mh-refresh] :is(.mhbs-screen,[data-home-refresh-battle-entry])'; // モンヒロバトルの入口〜難易度は、同じ3段を焦げ茶で
 // 横の低い画面の決まりを、「端末を横にした」ときと「縦横ボタンで回した」とき([data-mh-view-rotation])の両方へ出す。css の選び方は R で書き始める
 const rfLand = (css, max = 600) => `@media(orientation:landscape) and (max-height:${max}px){${css.replace(/\bR /g, 'html[data-mh-refresh] ')}}\n${css.replace(/\bR /g, 'html[data-mh-refresh] [data-mh-view-rotation="true"] ')}`;
@@ -44,32 +44,32 @@ html[data-mh-refresh] .mh-tab[aria-selected="true"]{background:linear-gradient(#
 /* ---- 札と升 ---- */
 html[data-mh-refresh] .mh-panel.mh-panel{border-color:var(--rf-line);box-shadow:0 0 0 1.5px var(--rf-edge)}
 /* ---- ボタン3段 ---- */
-html[data-mh-refresh] .mhg-plate{--pl-face:#ffdc80;--pl-face2:#f6c654;--pl-edge:#fff5cf;--pl-under:#8a5a14;--pl-ink:#2d1c05;min-height:52px;margin:2px 2px 8px;border:0;font-size:17px;background:linear-gradient(var(--pl-face) 0 34%,var(--pl-face2) 34%);box-shadow:inset 0 0 0 1.5px var(--pl-edge),0 0 0 2px #0a1612,0 5px 0 0 var(--pl-under),0 5px 0 2px #0a1612}
-html[data-mh-refresh] .mhg-plate::before{left:5px;right:5px;top:5px;bottom:5px;height:auto;border-radius:8px;background:none;border:1px solid var(--pl-ink);opacity:.24}
-html[data-mh-refresh] .mhg-plate:enabled:active,html[data-mh-refresh] .mhg-plate.is-down{transform:translateY(4px);box-shadow:inset 0 0 0 1.5px var(--pl-edge),0 0 0 2px #0a1612,0 1px 0 0 var(--pl-under),0 1px 0 2px #0a1612}
-html[data-mh-refresh] .mhg-plate.orange{--pl-face:#ffb067;--pl-face2:#fb9647;--pl-edge:#ffe7cd;--pl-under:#8c3c0c;--pl-ink:#331302}
-html[data-mh-refresh] .mhg-plate.pink{--pl-face:#ffa9cb;--pl-face2:#f688b5;--pl-edge:#ffe6f0;--pl-under:#8c2454;--pl-ink:#360a1f}
-html[data-mh-refresh] .mhg-plate.danger{--pl-face:#d9503d;--pl-face2:#c53a28;--pl-edge:#ff9f90;--pl-under:#771a0f;--pl-ink:#fff}
-html[data-mh-refresh] .mhg-plate:disabled{--pl-face:#5b6a61;--pl-face2:#4d5b53;--pl-edge:#75857b;--pl-under:#2b362f;--pl-ink:#d0dad2}
-html[data-mh-refresh] .mhg-plate.wide{width:calc(100% - 4px)}
-html[data-mh-refresh] :is(.mhg-plate.thin,.mh-msheet-btn){--pl-ink:#fff3d6;min-height:44px;margin:1.5px 1.5px 5px;border:0;border-radius:10px;font-size:14px;color:#fff3d6;background:linear-gradient(#2c5145 0 50%,#254539 50%);box-shadow:inset 0 0 0 1.5px #e3c27a,0 0 0 1.5px #0a1612,0 3px 0 1.5px #0a1612}
-html[data-mh-refresh] .mhg-plate.thin::before{content:none}
-html[data-mh-refresh] :is(.mhg-plate.thin,.mh-msheet-btn):enabled:active{transform:translateY(3px);box-shadow:inset 0 0 0 1.5px #e3c27a,0 0 0 1.5px #0a1612}
-html[data-mh-refresh] .mhg-plate.thin:disabled{color:#a9b8ad;background:#22362e;box-shadow:inset 0 0 0 1.5px #55685d,0 0 0 1.5px #0a1612,0 3px 0 1.5px #0a1612}
-html[data-mh-refresh] .mh-msheet-btn.go{color:#2d1c05;background:linear-gradient(#ffdc80 0 34%,#f6c654 34%);box-shadow:inset 0 0 0 1.5px #fff5cf,0 0 0 1.5px #0a1612,0 4px 0 1.5px #8a5a14}
-html[data-mh-refresh] .mh-msheet-btn.danger{color:#fff;background:linear-gradient(#d9503d 0 34%,#c53a28 34%);box-shadow:inset 0 0 0 1.5px #ff9f90,0 0 0 1.5px #0a1612,0 4px 0 1.5px #771a0f}
+html[data-mh-refresh] .mhg-plate:not(.msx *){--pl-face:#ffdc80;--pl-face2:#f6c654;--pl-edge:#fff5cf;--pl-under:#8a5a14;--pl-ink:#2d1c05;min-height:52px;margin:2px 2px 8px;border:0;font-size:17px;background:linear-gradient(var(--pl-face) 0 34%,var(--pl-face2) 34%);box-shadow:inset 0 0 0 1.5px var(--pl-edge),0 0 0 2px #0a1612,0 5px 0 0 var(--pl-under),0 5px 0 2px #0a1612}
+html[data-mh-refresh] .mhg-plate:not(.msx *)::before{left:5px;right:5px;top:5px;bottom:5px;height:auto;border-radius:8px;background:none;border:1px solid var(--pl-ink);opacity:.24}
+html[data-mh-refresh] .mhg-plate:not(.msx *):enabled:active,html[data-mh-refresh] .mhg-plate.is-down:not(.msx *){transform:translateY(4px);box-shadow:inset 0 0 0 1.5px var(--pl-edge),0 0 0 2px #0a1612,0 1px 0 0 var(--pl-under),0 1px 0 2px #0a1612}
+html[data-mh-refresh] .mhg-plate.orange:not(.msx *){--pl-face:#ffb067;--pl-face2:#fb9647;--pl-edge:#ffe7cd;--pl-under:#8c3c0c;--pl-ink:#331302}
+html[data-mh-refresh] .mhg-plate.pink:not(.msx *){--pl-face:#ffa9cb;--pl-face2:#f688b5;--pl-edge:#ffe6f0;--pl-under:#8c2454;--pl-ink:#360a1f}
+html[data-mh-refresh] .mhg-plate.danger:not(.msx *){--pl-face:#d9503d;--pl-face2:#c53a28;--pl-edge:#ff9f90;--pl-under:#771a0f;--pl-ink:#fff}
+html[data-mh-refresh] .mhg-plate:not(.msx *):disabled{--pl-face:#5b6a61;--pl-face2:#4d5b53;--pl-edge:#75857b;--pl-under:#2b362f;--pl-ink:#d0dad2}
+html[data-mh-refresh] .mhg-plate.wide:not(.msx *){width:calc(100% - 4px)}
+html[data-mh-refresh] :is(.mhg-plate.thin,.mh-msheet.rf .mh-msheet-btn):not(.msx *){--pl-ink:#fff3d6;min-height:44px;margin:1.5px 1.5px 5px;border:0;border-radius:10px;font-size:14px;color:#fff3d6;background:linear-gradient(#2c5145 0 50%,#254539 50%);box-shadow:inset 0 0 0 1.5px #e3c27a,0 0 0 1.5px #0a1612,0 3px 0 1.5px #0a1612}
+html[data-mh-refresh] .mhg-plate.thin:not(.msx *)::before{content:none}
+html[data-mh-refresh] :is(.mhg-plate.thin,.mh-msheet.rf .mh-msheet-btn):enabled:active{transform:translateY(3px);box-shadow:inset 0 0 0 1.5px #e3c27a,0 0 0 1.5px #0a1612}
+html[data-mh-refresh] .mhg-plate.thin:not(.msx *):disabled{color:#a9b8ad;background:#22362e;box-shadow:inset 0 0 0 1.5px #55685d,0 0 0 1.5px #0a1612,0 3px 0 1.5px #0a1612}
+html[data-mh-refresh] .mh-msheet.rf .mh-msheet-btn.go{color:#2d1c05;background:linear-gradient(#ffdc80 0 34%,#f6c654 34%);box-shadow:inset 0 0 0 1.5px #fff5cf,0 0 0 1.5px #0a1612,0 4px 0 1.5px #8a5a14}
+html[data-mh-refresh] .mh-msheet.rf .mh-msheet-btn.danger{color:#fff;background:linear-gradient(#d9503d 0 34%,#c53a28 34%);box-shadow:inset 0 0 0 1.5px #ff9f90,0 0 0 1.5px #0a1612,0 4px 0 1.5px #771a0f}
 html[data-mh-refresh] .mh-button.mh-button-primary{border:0;background:linear-gradient(#ffdc80 0 34%,#f6c654 34%);box-shadow:inset 0 0 0 1.5px #fff5cf,0 0 0 1.5px #0a1612,0 3px 0 1.5px #8a5a14}
-html[data-mh-refresh] .mhg-chip{border:0;color:#fff3d6;background:#254539;box-shadow:inset 0 0 0 1px #7f9a7b,0 2px 0 1px #0a1612}
-html[data-mh-refresh] .mhg-chip:enabled:active{box-shadow:inset 0 0 0 1px #7f9a7b,0 0 0 1px #0a1612}
-html[data-mh-refresh] .mhg-tag{border-color:#7f9a7b;background:#1b352d;color:#fff3d6;box-shadow:0 3px 0 #0a1612}
-html[data-mh-refresh] .mhg-tag-text>small{color:#cdbf9b}
-html[data-mh-refresh] .mhg-seg>button{border-color:#3f5c4d;background:#1b352d;color:#cdbf9b}
-html[data-mh-refresh] .mhg-seg>button[aria-pressed="true"]{border-color:#ffd96a;background:#0c1b16;color:#ffd96a}
+html[data-mh-refresh] .mhg-chip:not(.msx *){border:0;color:#fff3d6;background:#254539;box-shadow:inset 0 0 0 1px #7f9a7b,0 2px 0 1px #0a1612}
+html[data-mh-refresh] .mhg-chip:not(.msx *):enabled:active{box-shadow:inset 0 0 0 1px #7f9a7b,0 0 0 1px #0a1612}
+html[data-mh-refresh] .mhg-tag:not(.msx *){border-color:#7f9a7b;background:#1b352d;color:#fff3d6;box-shadow:0 3px 0 #0a1612}
+html[data-mh-refresh] .mhg-tag-text:not(.msx *)>small{color:#cdbf9b}
+html[data-mh-refresh] .mhg-seg:not(.msx *)>button{border-color:#3f5c4d;background:#1b352d;color:#cdbf9b}
+html[data-mh-refresh] .mhg-seg:not(.msx *)>button[aria-pressed="true"]{border-color:#ffd96a;background:#0c1b16;color:#ffd96a}
 /* ---- 窓 ---- */
-html[data-mh-refresh] :is(.mh-msheet-box,.mh-mframe>div){border-color:#e3c27a;border-radius:16px;background:#132a23;color:#fff3d6;box-shadow:0 0 0 2px #0a1612}
-html[data-mh-refresh] .mh-msheet{background:#050d0ad9}
-html[data-mh-refresh] .mh-msheet-hd{background:#10251f;border-bottom:1.5px solid #e3c27a}
-html[data-mh-refresh] .mh-msheet-ft{background:#10251f;border-color:#3f5c4d}
+html[data-mh-refresh] :is(.mh-msheet.rf .mh-msheet-box,.mh-mframe.rf>div){border-color:#e3c27a;border-radius:16px;background:#132a23;color:#fff3d6;box-shadow:0 0 0 2px #0a1612}
+html[data-mh-refresh] .mh-msheet.rf{background:#050d0ad9}
+html[data-mh-refresh] .mh-msheet.rf .mh-msheet-hd{background:#10251f;border-bottom:1.5px solid #e3c27a}
+html[data-mh-refresh] .mh-msheet.rf .mh-msheet-ft{background:#10251f;border-color:#3f5c4d}
 /* ---- 場所の絵と入口の板(木の額縁) ---- */
 html[data-mh-refresh] .mhp-hero-plate{min-height:30px;border:0;border-radius:8px;background:#10251f;color:#fff3d6;box-shadow:inset 0 0 0 1.5px #e3c27a,0 0 0 1.5px #0a1612}
 html[data-mh-refresh] .mhp-hero.band>.mhp-hero-plate{left:5px;right:5px;bottom:5px;border-radius:0 0 8px 8px}
@@ -91,7 +91,6 @@ html[data-mh-refresh] :is([data-market-card],[data-market-row-card]).mh-market-c
 html[data-mh-refresh] .mh-market-buybtn.mh-market-buybtn{border:0;border-radius:9px;color:#ffd96a;font-size:14px;background:linear-gradient(#2c5145 0 50%,#254539 50%);box-shadow:inset 0 0 0 1.5px #e3c27a,0 0 0 1.5px #0a1612,0 3px 0 1.5px #0a1612}
 html[data-mh-refresh] .mh-market-buybtn.mh-market-buybtn:enabled:active{filter:none;transform:translateY(3px);box-shadow:inset 0 0 0 1.5px #e3c27a,0 0 0 1.5px #0a1612}
 html[data-mh-refresh] :is([data-market-card],[data-market-row-card]) .text-indigo-300{border-color:#7f9a7b;background:#254539;color:#fff3d6}
-html[data-mh-refresh] .mhp-tile-pic :is(span,.mh-mark){display:block}
 /* 320幅の横長の札は、名前の右に値段(1画面に出る数が増える) */
 @media(max-width:359px){html[data-mh-refresh] [data-market-row-card]>div{flex-direction:row;align-items:center;justify-content:space-between}}
 /* 横の低い画面の入口は、右の列の高さいっぱいに板を広げる */
@@ -179,14 +178,4 @@ R .mhbs-screen:not([data-extreme-difficulties]) .mhbt-name{align-self:start;marg
 R [data-difficulty-card].mhbt-tile>.mhbt-reward{grid-row:1/span 1!important}R [data-difficulty-card].mhbt-tile>div:last-child{grid-row:2/span 3!important;padding-top:2px}
 R .mhbs-screen:not([data-extreme-difficulties]) .mhbt-score{margin-top:2px}R .mhbs-screen:not([data-extreme-difficulties]) .mhbt-go{min-height:46px}R .mhbs-screen .mhbs-tab{min-height:40px}`, 520)}
 `;
-// 描く前に1回だけ入れる(読み込みのときに印を1回だけ読むので、途中で画面が混ざらない)
-(() => {
-  if (typeof document === 'undefined' || !document.head || !homeRefreshOn()) return;
-  try {
-    document.documentElement.setAttribute('data-mh-refresh', '');
-    const tag = document.createElement('style');
-    tag.id = 'mh-refresh-skin-css';
-    tag.textContent = REFRESH_SKIN_CSS + REFRESH_BATTLE_PICK_CSS;
-    document.head.appendChild(tag);
-  } catch (_) { /* 入れられなくても、今までの見た目で遊べる */ }
-})();
+// <head> へ入れるのは、素材の決まりとまとめて 42-refresh-stone.jsx の終わりで1回だけ

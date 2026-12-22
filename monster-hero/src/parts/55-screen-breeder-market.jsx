@@ -374,11 +374,18 @@ function BreederMarketScreen({
           {key:'event',label:'ビートP交換所',short:'ビートP',sub:`所持 ${compactCount(safeEventPoints)}`},
           ...(cardShop?[{key:'card',label:'MFバトルカード',short:'MFバトルカード',sub:`ビートP ${compactCount(cardShop.point)}`}]:[]),
         ];
-        const tile=(x,shape,pic=null)=><PlaceTile key={x.key} tone="wood" shape={shape} pic={pic} label={x.short} sub={x.sub} aria-label={x.label} data-market-section={x.key} onClick={()=>setMarketSection(x.key)}/>;
+        // 新しい見た目では、板にその店の品物を並べる(絵は今ある品物の絵のうち、128〜192px の軽い物。無い店は決まった印)
+        const wares=(list,cls='')=><span className="mhr-shop">{list.filter(Boolean).map((src,i)=><img key={i} src={src} className={cls||undefined} alt="" draggable={false}/>)}</span>;
+        const waresOf={
+          breeder:()=>wares(['images/breeder-icons/mua.png','images/breeder-icons/dra.png'],'round'),
+          exchange:()=><span className="mhr-shop" data-mark><GameMark id="shine" size={34}/><GameMark id="crown" size={34}/></span>,
+          event:()=>wares(['images/song-art-thumbs/almagest.jpg','images/song-art-thumbs/altar-world-tree.jpg'],'jacket'),
+        };
+        const tile=(x,shape,pic=homeRefreshOn()&&waresOf[x.key]?waresOf[x.key]():null)=><PlaceTile key={x.key} tone="wood" shape={shape} pic={pic} label={x.short} sub={x.sub} aria-label={x.label} data-market-section={x.key} onClick={()=>setMarketSection(x.key)}/>;
         return <div data-market-top className={`w-full max-w-md mx-auto ${SCREEN_LIST_CLASS} flex-initial`}>
           <div data-market-top-list>
             <PlaceRow cols={1}>
-              {tile({key:'diamond',label:'ダイヤショップ',short:'ダイヤショップ',sub:`所持 ${compactCount(gold)}`},'big',<span aria-hidden="true" style={{fontSize:'clamp(26px,9vw,34px)',lineHeight:1}}>{homeRefreshOn()?<GameMark id="gem" size={34}/>:MARKET_CURRENCY_META.diamond.emoji}</span>)}
+              {tile({key:'diamond',label:'ダイヤショップ',short:'ダイヤショップ',sub:`所持 ${compactCount(gold)}`},'big',homeRefreshOn()?wares([ARK_DISC_ICON,MITARASHI_DISC_ICON,IBLIS_DISC_ICON]):<span aria-hidden="true" style={{fontSize:'clamp(26px,9vw,34px)',lineHeight:1}}>{MARKET_CURRENCY_META.diamond.emoji}</span>)}
             </PlaceRow>
             <PlaceRow cols={shops.length<=3?shops.length:2}>{shops.map(x=>tile(x,'small'))}</PlaceRow>
           </div>
