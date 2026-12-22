@@ -16943,7 +16943,7 @@ const rhythmBuildCanvasRenderer=()=>{
   //   motionFlick/motionSlide … フリックの矢印の動き・スライドの光の波 / glowLevel … ノーツの光(STRONG・NORMAL・WEAK)
   //   hitLevel/hitLight … 弾ける光の段と軽量かどうか / hitScale … 弾ける光の大きさ
   // holdTrace … ホールド・スライドを押せている間、帯を指の所からなぞるように光らせる(2026-11-02・設定 holdTrace)
-  let motionFlick=false,motionSlide=false,glowLevel='NORMAL',hitLevel='FULL',hitLight=false,hitScale=1,holdTrace=false;
+  let motionFlick=false,motionSlide=false,glowLevel='NORMAL',hitLevel='FULL',hitLight=false,hitScale=1,hitSoft=false,holdTrace=false;
   // なぞる光が ON のとき、左右のはしの光の柱も残すか(案A=false・案B=true)
   const HOLD_TRACE_KEEP_PILLARS=true;
   // 何も映らないフレームは描き直さない(2026-09-27・ユーザー指示「見た目を変えずに軽く」)。
@@ -17947,7 +17947,7 @@ const rhythmBuildCanvasRenderer=()=>{
       // 新しい光: 柱の先を、その高さでの道の奥へ向ける(視点を振っても、足もとは板の中心のまま)
       const kind=opts.monster?'MONSTER':opts.eclipseKind?(opts.eclipseKind==='SKY_G'||opts.eclipseKind==='SKY_L'?'NODE':opts.eclipseKind==='SLIDE'?'SLIDE':'AIR'):rhythmNoteVisualType(note)==='FLICK'?(rhythmFlickDir(note)||'up'):rhythmNoteIsNodeBand(note)?'NODE':rhythmNoteIsSlide(note)?'SLIDE':'HOLD';
       const charge=Math.min(1,Math.max(0,Number(opts.heldMs)||0)/700),line=RHYTHM_JUDGMENT_LINE_Y.ratio,t=line*(.58-.12*charge),k=rhythmProjectionScale(t)/Math.max(.001,rhythmProjectionScale(line)),lift=Math.max(0,line*cssH-head.cy),at=cssW*.5+(head.cx-cssW*.5)*k,top=t*cssH-(RHYTHM_SKY_LIFT.ratio>0?lift*rhythmSkyLiftRatio(t)/RHYTHM_SKY_LIFT.ratio:0),q=eclipseProjection?eclipseProjection.distance(t*cssH):0,z=1/(1+(eclipseProjection?.depth||0)*q);
-      lightFrame();light.look.hold(head.cx,head.cy,Math.max(18,head.w*sizeScale),(at+(eclipseProjection?.shiftX||0)*q)*z,Math.min(head.cy-8,(top+(eclipseProjection?.shiftY||0)*q)*z),kind,opts.alpha,charge,frameNow);return;
+      lightFrame();light.look.hold(head.cx,head.cy,Math.max(18,head.w*sizeScale),(at+(eclipseProjection?.shiftX||0)*q)*z,Math.min(head.cy-8,(top+(eclipseProjection?.shiftY||0)*q)*z),kind,opts.alpha,charge,frameNow,lightweight||effect==='MINIMAL');return;
     }
     glowBegin();
     const kind=opts.eclipseKind||(rhythmNoteIsSlide(note)?(opts.skySlideRgb&&(opts.skyHand==='L'||opts.skyHand==='R')&&skyZOn()?(rhythmSkySlideByHand()?'SKY_'+opts.skyHand:'SKY_A'):'SLIDE'):'HOLD'),depth=opts.depthScale||1;
@@ -19098,7 +19098,7 @@ const rhythmBuildCanvasRenderer=()=>{
   const lightOptions={still:false,full:true};let lightReady=false;
   // 大きさと道の形は、1コマに1回だけ計算する(begin で印を外す)
   const lightFrame=()=>{
-    if(lightReady)return;lightReady=true;const line=RHYTHM_JUDGMENT_LINE_Y.ratio;ctx.setTransform(dpr,0,0,dpr,0,0);light.pen.scale=dpr;lightOptions.full=hitLevel!=='LOW';
+    if(lightReady)return;lightReady=true;const line=RHYTHM_JUDGMENT_LINE_Y.ratio;ctx.setTransform(dpr,0,0,dpr,0,0);light.pen.scale=dpr;lightOptions.full=!hitSoft;
     light.look.size(cssW,cssH,line*cssH,cssH*RHYTHM_SKY_LIFT.ratio,(rhythmProjectBoundary(RHYTHM_LANE_COUNT,line)-rhythmProjectBoundary(0,line))*cssW/RHYTHM_LANE_COUNT,hitScale,eclipseProjection?.depth||0,roadAt,lightOptions);
   };
   // 叩いたときの光の粒を焼いた丸で描くか(rhythmHitSparkActive)。毎コマ保存キーを読まないよう、描き込み先を付け替えるとき(attach)に1回だけ読む
@@ -19850,10 +19850,10 @@ const rhythmBuildCanvasRenderer=()=>{
     get backend(){return backend;},
     // 新しい光が効いているか(検査・計測では、筆もここから見る)
     get light(){return !!light;},get sceneLight(){return !!sceneLight;},get lightPen(){return light?light.pen:sceneLight?sceneLight.pen:null;},
-    // サビの盛り上がり。begin() のあと・叩いた時の光より先に呼ぶ。state は rhythmSceneLightState が返す場面。calm … 動く粒を出さない
-    drawScene(state,hitY,calm){
+    // サビの盛り上がり。begin() のあと・叩いた時の光より先に呼ぶ。state は rhythmSceneLightState が返す場面
+    drawScene(state,hitY){
       if(!sceneLight||!ctx||!state||!(state.phase||state.level>0)||!cssW||!cssH)return;
-      sceneLight.look.draw(state,frameNow,sceneFrame(hitY),lightOptions.still||calm===true);
+      sceneLight.look.draw(state,frameNow,sceneFrame(hitY),lightOptions.still);
       // すぐあとの drawHits が同じ筆で描いて送るなら、いっしょに送る(命令が1組へる)
       if(!(light&&(hitArea||skyHitArea)))sceneLight.pen.flush();
     },
@@ -20210,7 +20210,7 @@ const rhythmBuildCanvasRenderer=()=>{
       ctx.setTransform(dpr,0,0,dpr,0,0);lightReady=false;
       pendingClear=true;groundTop=Infinity;frameGround.length=0;trackGround=!eclipse&&options.hasSky!==false;
       if(eclipse&&ctx.prepareSkyCover)ctx.prepareSkyCover(options.hasSky===true);
-      frameNow=Number(options.nowMs)||0;effect=options.effect||'FULL';motion=options.motion===true&&options.effect!=='MINIMAL'&&!options.lightweight;lightweight=!!options.lightweight;motionFlick=options.motionFlick!==undefined?options.motionFlick===true:motion;motionSlide=options.motionSlide!==undefined?options.motionSlide===true:motion;glowLevel=options.glowLevel||((effect==='MINIMAL'||lightweight)?'WEAK':'NORMAL');hitLevel=options.hitLevel||effect;hitLight=options.hitLight!==undefined?!!options.hitLight:lightweight;hitScale=Number(options.hitScale)>0?Number(options.hitScale):1;holdTrace=options.holdTrace===true;sizeScale=Number(options.sizeScale)||1;drawn=0;faces.length=0;
+      frameNow=Number(options.nowMs)||0;effect=options.effect||'FULL';motion=options.motion===true&&options.effect!=='MINIMAL'&&!options.lightweight;lightweight=!!options.lightweight;motionFlick=options.motionFlick!==undefined?options.motionFlick===true:motion;motionSlide=options.motionSlide!==undefined?options.motionSlide===true:motion;glowLevel=options.glowLevel||((effect==='MINIMAL'||lightweight)?'WEAK':'NORMAL');hitLevel=options.hitLevel||effect;hitLight=options.hitLight!==undefined?!!options.hitLight:lightweight;hitScale=Number(options.hitScale)>0?Number(options.hitScale):1;hitSoft=options.hitSoft===true;holdTrace=options.holdTrace===true;sizeScale=Number(options.sizeScale)||1;drawn=0;faces.length=0;
       // にじむ光(ブルーム)。オプションで入れた人だけ・WebGL で光を足し算で描いているときだけ。演出量「最小」と軽量モードでは使わない
       if(typeof ctx.gpuFrameBegin==='function')ctx.gpuFrameBegin();
       if(typeof ctx.setBloom==='function')ctx.setBloom(!!options.bloom&&additiveGlow&&effect!=='MINIMAL'&&!lightweight);
@@ -20306,7 +20306,9 @@ const rhythmBuildCanvasRenderer=()=>{
         let n=0;const P=lightTrace,y0=band?band[band.length-1].y:quads[0].y0,stop=y0-Math.max(120,Math.min(y0-(band?band[0].y:quads[quads.length-1].y1),y0*.8)),gap=(y0-stop)/15,add=(x,y,w,last)=>{if(n&&!last&&P[(n-1)*3+1]-y<gap)return;if(n<32){P[n*3]=x;P[n*3+1]=y;P[n*3+2]=w;n++;}};
         if(band)for(let i=band.length-1;i>=0;i--){const p=band[i],end=i===0||p.y<=stop;add((p.left+p.right)*.5,p.y,p.right-p.left,end);if(end)break;}
         else for(let i=0;i<quads.length;i++){const q=quads[i],end=i===quads.length-1||q.y1<=stop;if(!n)add((q.l0+q.r0)*.5,q.y0,q.r0-q.l0,true);add((q.l1+q.r1)*.5,q.y1,q.r1-q.l1,end);if(end)break;}
-        lightFrame();light.look.trace(P,n,rhythmNoteIsNodeBand(note)?'NODE':rhythmNoteIsSlide(note)?'SLIDE':'HOLD',o.alpha,frameNow);return;
+        lightFrame();light.look.trace(P,n,rhythmNoteIsNodeBand(note)?'NODE':rhythmNoteIsSlide(note)?'SLIDE':'HOLD',o.alpha,frameNow);
+        // 演出量「最小」では柱(drawHoldSpark)を呼ばないので、指の所の玉だけを小さく出す(前の光も、なぞる光の先に玉があった)
+        if(effect==='MINIMAL')drawHoldSpark(note,geo,o);return;
       }
       let bottom,stop,firstX,firstW;
       ctx.beginPath();
