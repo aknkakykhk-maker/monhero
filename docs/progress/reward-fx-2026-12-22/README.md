@@ -146,3 +146,10 @@ if (typeof rewardFxCard === 'function') rewardFxCard({ title: '受け取りま�
 ## 続きから始める時
 
 [`docs/progress/handoff/dev-reward-fx-2026-12-22.md`](../handoff/dev-reward-fx-2026-12-22.md)(まとめの枝へ渡した版は 400d25a6)
+
+## CHAMPION と成長・固有技アップを本物にした分(2026-12-23・社長「この形で進める」)
+
+- 前後の写真 [`champion.webp`](champion.webp)(対戦が別なので点は違う)/ 倍速の見本 [`speed.mp4`](speed.mp4)(ふつうの速さで2回、4分の1の速さで1回・音なし)・上がり切った瞬間 [`speed.webp`](speed.webp)
+- 倍速: 画面の長さはそのまま、動きを全体に縮める(`useRewardFxPhase`)。等速は1体ずつ音が鳴り、速い時は、縮めた山に合わせて1回だけ
+- 重さ(CPU を4分の1に絞り、5秒間の CPU 時間・本番と交互・平均): 成長1体 1.58 → 1.39秒 / 成長4体 2.45 → 2.40秒 / 固有技4つ 2.29 → 2.08秒(各3回)。CHAMPION の出そろった後 1.47 → 0.09秒(2回)
+- 検査: `tools/ui/battle-result-fx-check.js`(`PART=parts` と `PART=battle` に分けて同時に回せる)
