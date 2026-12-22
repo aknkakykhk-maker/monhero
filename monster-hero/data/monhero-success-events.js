@@ -216,7 +216,7 @@
     const uniqDue = (s) => {
       const ev = evOf(s);
       for (const u of UNIQ) {
-        if (u.aid !== s.aid || ev.seen.includes(u.id) || s.turn < u.from || s.turn > u.to + 2) continue;
+        if (u.aid !== s.aid || ev.seen.includes(u.id) || s.turn < u.from || s.turn > u.to + 2 || (u.ep && num(s.astory && s.astory.ep) < u.ep)) continue; // ep … その話を見たあとにだけ出る
         if (s.turn >= u.to || rngOf(s.id, s.turn, 'uniq', u.id)() < num(u.rate, 0.35)) return u;
       }
       return null;
