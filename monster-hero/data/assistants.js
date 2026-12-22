@@ -15076,7 +15076,7 @@ const BEAT_QUEST_STORY_CH3 = Object.freeze({
         { band:true, fxText:"八つ目の台に、{name}のマスモンたちが先に着いた。遅れて着いたハムが、海藻を差し出す", holdMs:2500 },
         { who:"mua", e:"surprise", t:"優勝のごほうび、それなんだ🤣ｗ" },
         { band:true, fxText:"ピクシーが海藻を掲げた。透けた葉の向こうで、八つのふたが下から順に開いていく", holdMs:2500 },
-        { who:"kiki", e:"normal", t:"チェレさんです。ひと箱に1つずつ……あ、最後の箱で、かごが空になりまちた" },
+        { who:"kiki", e:"normal", t:"チェレさんでつ。ひと箱に1つずつ……あ、最後の箱で、かごが空になりました" },
         { who:"npc_mia", e:"normal", t:"わたし、今度はあの子の歩く速さで歌ってみたいわ。なんて軽い足なのかしら" },
         { band:true, fxText:"空のかごが、薬草の茂る坂をぴょこぴょこと上っていく", holdMs:2000 },
       ],
