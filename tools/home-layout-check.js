@@ -105,6 +105,7 @@ async function checkCurrentHomeShape(page,label) {
       clock:!!horizon&&horizon.top>=header.bottom-3&&(!clock||(Math.abs(clock.top-header.bottom)<=4&&(horizon.top>=clock.bottom-1||horizon.left>=clock.right-1))),
     };
   });
+  if(process.env.HOME_REFRESH==='1')check(`  ${label}新しいホームが出ている`,!!real);
   if(!real){dockShapeChecks(label,await page.evaluate(DOCK_READ));return;}
   check(`  ${label}現行の背景絵・中央の画角・描画範囲`,real.art,real.artDetail.join(' / '));
   check(`  ${label}遊びの3枚は同じ大きさで下端がそろう`,real.size);
@@ -123,6 +124,11 @@ async function checkCurrentHomeShape(page,label) {
     const shift = `(()=>{const off=Date.parse('2026-11-28T10:05:00+09:00')-Date.now();const RD=Date;class D extends RD{constructor(...a){if(a.length===0)super(RD.now()+off);else super(...a);}static now(){return RD.now()+off;}}D.parse=RD.parse;D.UTC=RD.UTC;window.Date=D;})();`;
     const np = browser.newPage.bind(browser);
     browser.newPage = async (...a) => { const pg = await np(...a); await pg.addInitScript({ content: shift }); return pg; };
+  }
+  // HOME_REFRESH=1 … 新しいホーム(公開の印 homeRefresh)で測る。ふだんは今までのホーム。まとめて回すのは tools/ui/home-refresh-layout-check.js
+  if (process.env.HOME_REFRESH === '1') {
+    const np = browser.newPage.bind(browser);
+    browser.newPage = async (...a) => { const pg = await np(...a); await pg.addInitScript(() => { try { localStorage.setItem('mh_home_refresh_preview_proto', '1'); } catch (_) {} }); return pg; };
   }
   // ---- 本物の画面でも測る(2026-10-20 改善部 M7) ----
   // 上の見本は .mh-home- の CSS だけで組むので、index.html の CSS や吹き出しの本当の文の長さが入らない。

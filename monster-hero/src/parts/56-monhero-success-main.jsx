@@ -665,9 +665,63 @@ const MSX_REFRESH_HOME_CSS = `
 function MsxHomeEntryMark() {
   return <span className="v-hm-refresh-mark" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M12 21v-8m0 2C8 14 3 13 3 6c5.5 0 8 2 9 5 1-3 4-7 9-7 0 6-4 10-9 10M5 21h14"/></svg></span>;
 }
+// はじめの画面: 公開の印 homeRefresh が入なら新しい形、切なら今までの形
+const MsxHome = (props) => homeRefreshOn() ? <MsxHomeRefresh {...props}/> : <MsxHomeBefore {...props}/>;
+function MsxHomeBefore({ data, run, debug, onClose, onContinue, onNew, setMeta, onWipe, onRank, onBox, onBase }) {
+  const SUC = msxSuc.SUC;
+  const s = run && run.s;
+  const v = s && !s.over ? SUC.peek(s) : null;
+  const [dex, setDex] = useState(false);
+  const tiles = [
+    onBase ? { key: 'bm', e: '🌱', name: 'ベースモン', sub: `${(data.unlocked || []).length}体`, on: onBase, attr: { 'data-msx-home-basemon': true } } : null,
+    onBox ? { key: 'box', e: '📦', name: 'マスモンボックス', sub: `${data.box.mons.length}/${data.box.cap}`, on: onBox, attr: { 'data-msx-r3-openbox': true } } : null,
+    typeof MonsucRankScreen === 'function' ? { key: 'rank', e: '🏆', name: 'ランキング', on: onRank, attr: {} } : null,
+    typeof MsxDex === 'function' ? { key: 'dex', e: '📖', name: 'イベント図鑑', on: () => setDex(true), attr: { 'data-msx-dex-home': true } } : null,
+  ].filter(Boolean);
+  return (
+    <>
+      {dex && typeof MsxDex === 'function' ? <MsxDex aid={s ? s.aid : 'mua'} nick={run ? run.nick : ''} onClose={() => setDex(false)}/> : null}
+      {/* モンサクの最初の画面の名前は「モンサクルーム」(ゲーム全体の HOME と言い分ける。r1119-049 窓-33) */}
+      <MsxHd back="HOMEへ戻る" onBack={onClose} sub="モンサクルーム"/>
+      <div className="v-body v-hm">
+        <div className="v-scene hm">
+          <img className="bg" src={msxSceneBg(s ? s.turn : 1).bg} alt=""/><div className="sh"/>
+          {s ? <><div className="gr"/><MsxMonArt run={run} className="mon"/><span className="v-nm">{run.nick}<small>{msxMonName(s.species)}</small></span></> : <MsxHomeDeco data={data}/>}
+          <div className="v-hm-logo"><img src={MSX_LOGO_ART} alt="モンヒロサクセス"/>{typeof MsxBetaMark === 'function' ? <MsxBetaMark/> : null}</div>
+        </div>
+        {s ? (
+          <button type="button" className="v-hm-cont" onClick={onContinue} data-msx-home-cont>
+            <span className="t">{s.over ? '▶ 結果を見る' : '▶ 続きから'}</span>
+            <span className="d">{run.nick}({msxMonName(s.species)})・{msxAidName(s.aid)}編</span>
+            <span className="d2">{s.over ? 'この育成は終わりました(引退の続きから)' : `${v.period.name}・残り${v.period.left}ターン`}</span>
+          </button>
+        ) : <div className="v-hm-lead">育てるモンスターを選んで、46ターンの育成を始めよう<small>編成の6体が集まったトレーニングほど、よく伸びる</small></div>}
+        <button type="button" className={s ? 'v-hm-new' : 'v-big v-hm-new'} onClick={onNew} data-msx-home-new>🌱 新しく育成を始める</button>
+        {tiles.length ? (
+          <div className={`v-hm-tiles${tiles.length > 3 ? ' t4' : ''}`}>
+            {tiles.map((t) => <button key={t.key} type="button" className="v-hm-tile" onClick={t.on} {...t.attr}><span className="e">{t.e}</span><b>{t.name === 'マスモンボックス' ? <>マスモン<wbr/>ボックス</> : t.name}</b>{t.sub ? <small>{t.sub}</small> : null}</button>)}
+          </div>
+        ) : null}
+        {debug && (
+          <div className="v-card" style={{ borderColor: '#a3e63566' }}>
+            <div className="msx-dbg">デバッグ(公開の印が偽のあいだだけ・通常のプレイには出ない)</div>
+            <button type="button" className="msx-btn sub" onClick={() => { const it = { ...data.meta.items }; MSX_ITEMS.forEach((t) => { it[t.id] = Math.min(999, (it[t.id] || 0) + 3); }); setMeta({ ...data.meta, items: it }); }}>持ちこみの物を3つずつ足す</button>
+            {s && <button type="button" className="msx-btn sub" onClick={onWipe}>途中の育成を消す</button>}
+            <MsxDbgFitToggle/>
+            <MsxDbgUk3Toggle/>
+            <MsxDbgMua05Toggle/>
+            <MsxDbgKikiToggle/>
+            <MsxDbgHp3Toggle/>
+            {typeof MsxDbgAidLookToggle === 'function' ? <MsxDbgAidLookToggle/> : null}
+          </div>
+        )}
+      </div>
+    </>
+  );
+}
 // ---- はじめの画面(題字ロゴ・続きから・新しく始める・保存枠/ランキング/図鑑の札・デバッグの道具) ----
 // 途中の育成があるときは「▶ 続きから」をいちばん大きく、無いときは「新しく育成をはじめる」をいちばん大きく(2026-11-14 社長の選んだ案)
-function MsxHome({ data, run, debug, onClose, onContinue, onNew, setMeta, onWipe, onRank, onBox, onBase, onHomeRefreshNavigate = null }) {
+function MsxHomeRefresh({ data, run, debug, onClose, onContinue, onNew, setMeta, onWipe, onRank, onBox, onBase, onHomeRefreshNavigate = null }) {
   const SUC = msxSuc.SUC;
   const s = run && run.s;
   const v = s && !s.over ? SUC.peek(s) : null;

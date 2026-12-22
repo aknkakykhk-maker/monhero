@@ -5529,7 +5529,7 @@ function RhythmMultiScreenBody({ profile, songs, difficultiesOf, difficultyList,
     // 横画面の切り欠き(カメラの欠け)に、左の助手の欄・戻る・🔄 が入らないよう、左右に安全な余白(--mh-sa-left/right)を取る(2026-11-28)。
     //   縦・PC・🔄横は 0 なので今までどおり。舞台の飾り(RhythmModeSelectStage)は absolute なので画面いっぱいのまま
     return (
-      <main data-rhythm-mode-select data-rhythm-multi-step="rooms" className={`${shell} mhms-stage mhbr-refit`} style={{ paddingLeft: 'var(--mh-sa-left, 0px)', paddingRight: 'var(--mh-sa-right, 0px)' }}>
+      <main data-rhythm-mode-select data-rhythm-multi-step="rooms" className={`${shell} mhms-stage${homeRefreshOn() ? ' mhbr-refit' : ''}`} style={{ paddingLeft: 'var(--mh-sa-left, 0px)', paddingRight: 'var(--mh-sa-right, 0px)' }}>
         <style data-rhythm-mode-v2-skin>{RHYTHM_MODE_SELECT_V2_CSS}</style>
         <RhythmModeSelectStage />
         <header className="relative z-10 flex shrink-0 items-center gap-1.5 border-b border-fuchsia-300/20 bg-slate-950/70 px-2 py-1" style={{ paddingTop: 'calc(0.25rem + var(--mh-sa-top))' }}>
@@ -5540,8 +5540,13 @@ function RhythmMultiScreenBody({ profile, songs, difficultiesOf, difficultyList,
             {ms.backgroundRun ? <span className="text-[10px] leading-tight">⏹<br />終了</span> : '←'}
           </button>
           <div className="min-w-0 flex-1 leading-none">
+            {homeRefreshOn() ? <>
             <b className="mhms-title block truncate text-lg font-black leading-tight tracking-wider">モンヒロビート</b>
             <small className="mhbr-subtitle">モード選び</small>
+            </> : <>
+            <small className="block truncate text-[8px] font-black tracking-[0.2em] text-fuchsia-300 max-[359px]:tracking-normal">MONBEAT ・ SELECT MODE</small>
+            <b className="mhms-title block truncate text-lg font-black leading-tight tracking-wider">モード選び</b>
+            </>}
             {/* ビートランク(2026-10-29 社長)。立ち絵を小さくしないよう、上の帯に細い1行で出す(ボタンの列には置かない)。
                 ビートPと同じ行に、小さい札で並べる(2段にすると帯が高くなり、縦画面で立ち絵の枠が画面の半分を割った・2026-10-30)。
                 押すと詳しい画面(ランクごとのごほうびの一覧)が開く(2026-10-30 社長「報酬が全部見れるように」。カードランクと同じ) */}
@@ -5578,6 +5583,7 @@ function RhythmMultiScreenBody({ profile, songs, difficultiesOf, difficultyList,
               {ms.multi && ms.onDungeon && ms.onHub && typeof RhythmBeatHubTile === 'function' ? <RhythmBeatHubTile onHub={ms.onHub} /> : null}
               {/* ソロ: いつもの曲えらびへ */}
               <div data-mode-v2-solo-stage>
+                {homeRefreshOn() ? (
                 <button data-rhythm-mode-solo type="button" onClick={ms.onSolo} aria-label="ソロライブ：曲を選ぶ"
                   className="mhms-card mhms-in text-left active:scale-[.99]" style={{ animationDelay: '.05s' }}>
                   <span className="mhbr-stage" aria-hidden="true">
@@ -5593,6 +5599,17 @@ function RhythmMultiScreenBody({ profile, songs, difficultiesOf, difficultyList,
                     <span aria-hidden="true" className="mhbr-entry-arrow">›</span>
                   </span>
                 </button>
+                ) : (
+                <button data-rhythm-mode-solo type="button" onClick={ms.onSolo}
+                  className="mhms-card mhms-in flex min-h-[58px] min-w-0 flex-col items-start justify-center gap-1 bg-gradient-to-br from-yellow-200 via-amber-300 to-orange-400 px-3 text-left text-slate-950 active:scale-[.97] landscape:min-h-[76px] landscape:flex-row landscape:items-center landscape:gap-2" style={{ animationDelay: '.05s' }}>
+                  <span aria-hidden="true" className="mhms-mark">SOLO LIVE</span>
+                  <span aria-hidden="true" className="mhms-ico relative text-3xl leading-none portrait:text-2xl">🎵</span>
+                  <span aria-hidden="true" className="mode-hero-target">›</span>
+                  <span data-mode-v2-hero-copy><b className="block font-black leading-tight">ソロライブ</b><small className="block font-black leading-tight">ひとりで好きな曲を演奏</small></span>
+                  {ms.assistant && ms.showArt && ms.assistant.image
+                    ? <img data-mode-v2-hero-stand data-rhythm-mode-assistant-art src={ms.assistant.image} alt="" draggable={false} /> : null}
+                </button>
+                )}
                 {ms.multi && beatAssistants.length > 0 && ms.assistant && ms.showArt && (
                   <div data-mode-v2-hero-visitors data-rhythm-beat-art-corner>
                     <small className="whitespace-nowrap text-[10px] font-black text-pink-100">練習中</small>

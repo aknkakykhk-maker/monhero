@@ -39,7 +39,7 @@ function GiftBoxScreen({ gifts, giftTab, onSelectTab, onBack, onClaim, onOpenLog
       {/* 札の地は不透明(2026-10-20 改善部 M10)。半透明だと、ハロウィンの画面の殻の背景にあるかぼちゃが字の上に透けて見えた。
           色は前の半透明の色を夜空の地(#170a26)に重ねたときと同じにしてある */}
       <div className={`mh-gift-list ${SCREEN_LIST_CLASS} pb-4`}>
-        {giftTab==='unclaimed'&&shown.length===0&&<div data-gift-empty-guide aria-hidden="true" style={{position:'relative',height:112,flex:'0 0 112px',width:'min(70%, 238px)',margin:'0 auto 8px',pointerEvents:'none'}}>
+        {homeRefreshOn()&&giftTab==='unclaimed'&&shown.length===0&&<div data-gift-empty-guide aria-hidden="true" style={{position:'relative',height:112,flex:'0 0 112px',width:'min(70%, 238px)',margin:'0 auto 8px',pointerEvents:'none'}}>
           <img src="images/home-refresh/scenes/gift-empty.webp" alt="" decoding="async" draggable={false} style={{position:'absolute',bottom:0,left:'12%',width:'76%',height:'auto'}}/>
           <img src="images/home-refresh/characters/golem-gift.webp" alt="" decoding="async" draggable={false} style={{position:'absolute',bottom:14,left:'50%',transform:'translateX(-50%)',height:98,width:'auto'}}/>
         </div>}

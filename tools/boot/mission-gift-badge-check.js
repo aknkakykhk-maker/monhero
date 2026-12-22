@@ -59,9 +59,12 @@ check('0件ならバッジを出さない', has('count > 0 ?') && has(') : null)
 check('3種のミッションタブにバッジを出す',
   has("tabCountBadge(missionClaimableList(state,'daily').length)") && has("tabCountBadge(missionClaimableList(state,'weekly').length)") && has("tabCountBadge(missionClaimableList(state,'monthly').length)"));
 check('ギフトの未受取タブにバッジを出す', has('tabCountBadge(claimable.length)'));
-// HOME刷新: ギフトの赤い件数は右の入口1か所だけ。通知は従来どおり更新履歴の未読だけ。
-const homeV1 = source.slice(source.indexOf('function HomeScreenV1({'), source.indexOf('const HOME_REFRESH_CSS'));
-const homeV2 = source.slice(source.indexOf('function HomeScreenV2({'), source.indexOf('const useHomePeerWaiting'));
+// 2026-11-27 r1126-073: ギフトはメニュー☰の中へ。2026-12-01 社長指示でミッションとギフトの丸い入口を HOME の右の列へ戻した。
+//   数は同じ giftClaimableCount で数え、外の入口とメニューの中の行の両方に出す。☰ の赤い数字の合計には足さない(二重に数えない)
+check('HOMEのギフト通知も同じ判定を使う', has('const homeGiftCount=giftClaimableCount(gifts);') && has('{homeGiftCount>0&&<em>{homeGiftCount}</em>}') && has('{homeGiftCount>0&&<em>{Math.min(99,homeGiftCount)}</em>}') && has('const homeMenuBadge=(hasUnreadChangelog') && !has('const homeMenuBadge=homeMissionCount+homeGiftCount'));
+// 新しいホーム(公開の印 homeRefresh): ギフトの赤い件数は右の入口1か所だけ。通知は従来どおり更新履歴の未読だけ。
+const homeV1 = source.slice(source.indexOf('function HomeScreenV1({'), source.indexOf('function HomeScreenV2({'));
+const homeV2 = source.slice(source.indexOf('function HomeScreenRefresh({'), source.indexOf('\n}\n', source.indexOf('function HomeScreenRefresh({')));
 const homeButton = (name) => {
   const pos = homeV2.indexOf(`onClick={${name}}`);
   const start = homeV2.lastIndexOf('<button ',pos);
@@ -72,7 +75,7 @@ const giftHome = homeButton('openGiftBox');
 const noticeHome = homeButton('openChangelog');
 const giftGate = giftHome.match(/\{(homeGiftCount\s*>\s*0)\s*&&\s*<em>\{([^}]+)\}<\/em>\}/);
 const visibleCount = gifts => giftGate ? vm.runInNewContext(`(${giftGate[1]}) ? (${giftGate[2]}) : null`, { homeGiftCount:m.giftClaimableCount(gifts) }) : undefined;
-check('HOMEのギフト通知も同じ判定を使う',
+check('新しいホームのギフト通知も同じ判定を使う',
   homeV1.includes('{giftClaimableCount(gifts)>0&&<em>{giftClaimableCount(gifts)}</em>}') &&
   homeV2.includes('const homeGiftCount=giftClaimableCount(gifts);') &&
   giftHome.includes('data-home-side-gift') && giftHome.includes('受け取れる物${homeGiftCount}件') &&

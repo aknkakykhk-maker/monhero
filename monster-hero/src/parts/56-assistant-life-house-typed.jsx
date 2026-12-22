@@ -37,7 +37,7 @@ function AssistantLifeHouseTyped({ land = false, life, ids, metSet, look, rooms,
     ? <AluNextReward rest={near.remain} text={`${nameOf(near.id)}の仲良し度 Lv${near.nextLv}${near.opens.length ? ` → ${near.opens.join('・')}` : ''}`} />
     : <AluNextReward rest={null} text="見る・話す・贈るで仲良し度が上がると、ごほうびが届きます" />;
   // 📖 紹介(r1119-114 社長「家の上に📖ボタン」): 次のごほうびの右に置き、押すと助手全員の紹介の一覧(前の「📖 紹介」のタブと同じ物)を窓で開く
-  const showHouseGuide = metSet.has('momosuke');
+  const showHouseGuide = homeRefreshOn() && metSet.has('momosuke');
   const head = profileList || showHouseGuide ? (
     <div style={{ display: 'flex', gap: 8, alignItems: 'stretch', flex: 'none' }} data-assistant-life-house-head>
       <div style={{ flex: 1, minWidth: 0 }}>{reward}</div>

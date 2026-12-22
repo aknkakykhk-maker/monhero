@@ -310,7 +310,7 @@ function ProfileScreen({
   }, []);
   const assistantChoices = Array.isArray(unlockedAssistants) && unlockedAssistants.length
     ? unlockedAssistants : ASSISTANT_LIST.filter(a => typeof assistantReleased !== 'function' || assistantReleased(a.id));
-  const refreshTop = page === 'top' && onboarded && !onboardingPreview;
+  const refreshTop = homeRefreshOn() && page === 'top' && onboarded && !onboardingPreview;
   const expText = `${breederLevel.xpIntoLevel.toLocaleString()} / ${breederLevel.xpForNext.toLocaleString()} XP`;
   const expWidth = Math.max(0, Math.min(100, breederLevel.xpForNext > 0 ? breederLevel.xpIntoLevel / breederLevel.xpForNext * 100 : 100));
   const exactAmount = (type, amount) => {

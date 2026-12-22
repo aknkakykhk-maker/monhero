@@ -55,13 +55,6 @@ const CHANGELOG = [
     ],
   },
   {
-    date: "2026-12-22 01:10", type:'update', group:'home', title:'ホームと各メニューの入り口を見やすくしました',
-    items:[
-      'ホームの遊び方ごとの入口、ミッション、ギフトの位置を整理しました。広場の背景とモンスターが歩く様子はそのままです。',
-      '下に共通メニューがある画面からは、M/B管理・マーケット・ホーム・神殿・助手ライフへ移動できます。',
-    ],
-  },
-  {
     date: "2026-12-21 23:11", seenAliases:['update-1bjb7o7','update-cxl5eg'], type:'update', group:'rhythm', title:'モンヒロビートの「月蝕」で道の奥行きと手元の光を見直し、視点演出を選べるようにしました', status:'new', helpId:'rhythm-options',
     items:[
       '■空中の道と手元の光',

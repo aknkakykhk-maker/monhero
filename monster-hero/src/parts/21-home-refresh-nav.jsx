@@ -1,5 +1,24 @@
 // 広場と各入口の共通5タブ。画面移動の可否と既存処理はAppに委ねる。
 // この部品では遷移先を保管せず、周回、所持、セーブに触れない。
+// ★公開の印: 真にすると、新しいホームと各入口が全員に出る。偽のあいだは今までの画面のまま(大型アップデートで一度に出す・社長 2026-12-22)。
+//   公開前に見るときは、デバッグ設定の「新しいホームを見る」(この端末だけの印)。途中で画面が混ざらないよう、読み込みのときに1回だけ読む
+const HOME_REFRESH_PUBLIC_RELEASE = false;
+const HOME_REFRESH_PREVIEW_KEY = 'mh_home_refresh_preview_proto';
+const homeRefreshPreviewSaved = () => { try { return typeof localStorage !== 'undefined' && localStorage.getItem(HOME_REFRESH_PREVIEW_KEY) === '1'; } catch (_) { return false; } };
+const HOME_REFRESH_PREVIEW_AT_LOAD = homeRefreshPreviewSaved();
+const homeRefreshOn = () => HOME_REFRESH_PUBLIC_RELEASE || HOME_REFRESH_PREVIEW_AT_LOAD;
+function HomeRefreshPreviewSwitch() {
+  const [on, setOn] = useState(() => homeRefreshPreviewSaved());
+  const set = (v) => { try { if (v) localStorage.setItem(HOME_REFRESH_PREVIEW_KEY, '1'); else localStorage.removeItem(HOME_REFRESH_PREVIEW_KEY); } catch (_) { /* 入れられなくても止めない */ } setOn(v); };
+  const cls = (sel) => `min-h-[44px] rounded-xl text-[13px] font-black ${sel ? 'bg-emerald-700 text-white ring-2 ring-emerald-200' : 'bg-slate-800 text-slate-300'}`;
+  return <section data-debug-home-refresh className="mb-3 rounded-2xl border border-emerald-400/50 bg-emerald-950/25 p-3">
+    <h3 className="text-[13px] font-black text-emerald-100">新しいホームを見る(公開の前・この端末だけ)</h3>
+    <p className="mt-1 text-[11px] font-bold text-emerald-200/90">切り替えたあと、ゲームを開き直すと替わります。いまは「{homeRefreshOn() ? '新しいホーム' : '今までのホーム'}」です。</p>
+    <div className="mt-2 grid grid-cols-2 gap-2">
+      <button type="button" data-home-refresh-preview-pick="off" aria-pressed={!on} onClick={() => set(false)} className={cls(!on)}>今まで</button>
+      <button type="button" data-home-refresh-preview-pick="on" aria-pressed={on} onClick={() => set(true)} className={cls(on)}>新しい</button>
+    </div></section>;
+}
 const HOME_REFRESH_NAV_ITEMS = Object.freeze([
   { id: 'manage', label: 'M/B管理', icon: 'images/home-refresh/home/nav-mb.webp' },
   { id: 'market', label: 'マーケット', icon: 'images/home-refresh/home/nav-market.webp' },
