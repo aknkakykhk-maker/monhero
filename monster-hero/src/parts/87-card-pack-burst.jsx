@@ -46,6 +46,14 @@ const cpbShape = () => {
   return { cracks, shards };
 };
 
+// 円盤の向き: 最初の割れ目までに2回り弱回って止まり、割れるたびに少しずれる
+const cpbTurn = (plan, t) => { const k = cpbClamp(t / (plan.steps[0] - 40)); return -(1 - k * k * (3 - 2 * k)) * CPB_TAU * 1.75 + plan.hits.reduce((q, hit, i) => q + (i % 2 ? -1 : 1) * 0.07 * cpbSmooth(0, 90, t - hit), 0); };
+// 円盤の動き(大きさ・向き・震え)を 25 ミリ秒ごとに先に決めておく
+const cpbPoses = (tone) => {
+  const plan = CPB_PLAN[tone], top = plan.scale[plan.scale.length - 1][1];
+  return Array.from({ length: Math.round(plan.charge / 25) + 1 }, (_, i) => { const t = i * 25, last = plan.hits.filter((q) => t >= q).pop(), kick = last === undefined ? 0 : Math.exp(-(t - last) / 130), jig = (0.4 + cpbSmooth(plan.steps[0] - 380, plan.charge, t) * 2.6 + kick * 5) * cpbSmooth(300, 800, t);
+    return { opacity: cpbSmooth(0, 260, t), transform: `translate(${(Math.sin(t * 0.13) * jig).toFixed(2)}px,${(Math.cos(t * 0.171) * jig).toFixed(2)}px) rotate(${cpbTurn(plan, t).toFixed(4)}rad) scale(${(cpbCurve(plan.scale, t) / top).toFixed(4)})` }; });
+};
 // ---- 使う絵を先に作っておく(1回だけ。同じ会話の間は使い回す) ----
 let cpbImg = null, cpbKit = null;
 const cpbLoad = () => { if (!cpbImg) { cpbImg = new Image(); cpbImg.decoding = 'async'; cpbImg.src = CPB_DISC; } return cpbImg; };
@@ -77,8 +85,8 @@ const cpbShardArt = (img, pts, tone, R) => {
   const g = y.createRadialGradient(ox, oy, Math.max(0, far - 0.3) * R, ox, oy, (far + 0.42) * R); g.addColorStop(0, cpbCss(hue, 0.5)); g.addColorStop(0.45, cpbCss(hue, 0.24)); g.addColorStop(1, cpbCss(hue, 0.04));
   cpbTrace(y, pts, R, ox, oy + thick * R); y.lineJoin = 'round'; y.fillStyle = y.strokeStyle = cpbCss(hue, 0.7); y.lineWidth = R * 0.012; y.fill(); y.stroke(); cpbTrace(y, pts, R, ox, oy); y.globalCompositeOperation = 'destination-out'; y.fill(); y.globalCompositeOperation = 'source-over'; y.fillStyle = g; y.fill();
   y.lineJoin = 'round'; y.strokeStyle = cpbCss(hue, 0.6); y.lineWidth = R * 0.03; y.stroke(); y.strokeStyle = 'rgba(255,255,255,.7)'; y.lineWidth = R * 0.008; y.stroke();
-  // 光の強さを4段で先に混ぜておく(飛んでいる間は1枚描くだけで済む)
-  const lit = [0.2, 0.42, 0.7, 1].map((k) => { const c = cpbCanvas(a.width, a.height), z = c.getContext('2d'); z.drawImage(a, 0, 0); z.globalCompositeOperation = 'lighter'; z.globalAlpha = k; z.drawImage(b, 0, 0); return c; });
+  // 光の強さを3段で先に混ぜておく(飛んでいる間は1枚描くだけで済む)
+  const lit = [0.2, 0.55, 1].map((k) => { const c = cpbCanvas(a.width, a.height), z = c.getContext('2d'); z.drawImage(a, 0, 0); z.globalCompositeOperation = 'lighter'; z.globalAlpha = k; z.drawImage(b, 0, 0); return c; });
   return { lit, cx, cy, w, h, far, angle: Math.atan2(cy, cx) };
 };
 // 1つの仕事を小さく分ける: call するたびに1つ進み、済んだら null を返す
@@ -87,17 +95,18 @@ const cpbPrepare = (tone) => {
   if (!cpbKit) cpbKit = { shape: cpbShape(), tones: {} };
   if (!cpbKit.groove) { try { cpbKit.groove = cpbGroove(img, 320); } catch (e) { cpbKit.groove = cpbCanvas(8); } cpbKit.beams = cpbBeams(128); cpbKit.soft = cpbDot(64, [[0, 'rgba(255,255,255,1)'], [0.25, 'rgba(255,255,255,.62)'], [0.55, 'rgba(255,255,255,.2)'], [1, 'rgba(255,255,255,0)']]); return false; }
   const T = cpbKit.tones[tone] || (cpbKit.tones[tone] = { shards: [] });
-  if (!T.wheel) { T.wheel = cpbWheel(tone, 160); T.ring = cpbRing(tone, 256); T.dots = Array.from({ length: tone === 'alt' ? 12 : 4 }, (_, i, n = tone === 'alt' ? 12 : 4) => { const h = cpbHue(tone, i / n); return cpbDot(64, [[0, 'rgba(255,255,255,1)'], [0.14, cpbCss(h.map((v) => Math.round(v * 0.4 + 153)), 0.95)], [0.36, cpbCss(h, 0.5)], [1, cpbCss(h, 0)]]); }); T.fog = Array.from({ length: tone === 'alt' ? 8 : 3 }, (_, i, n = tone === 'alt' ? 8 : 3) => cpbDot(64, [[0, cpbCss(cpbHue(tone, i / n), 0.8)], [0.45, cpbCss(cpbHue(tone, i / n), 0.34)], [1, cpbCss(cpbHue(tone, i / n), 0)]])); return false; }
+  if (!T.wheel) { T.poses = cpbPoses(tone); T.wheel = cpbWheel(tone, 160); T.ring = cpbRing(tone, 256); T.dots = Array.from({ length: tone === 'alt' ? 12 : 4 }, (_, i, n = tone === 'alt' ? 12 : 4) => { const h = cpbHue(tone, i / n); return cpbDot(64, [[0, 'rgba(255,255,255,1)'], [0.14, cpbCss(h.map((v) => Math.round(v * 0.4 + 153)), 0.95)], [0.36, cpbCss(h, 0.5)], [1, cpbCss(h, 0)]]); }); T.fog = Array.from({ length: tone === 'alt' ? 8 : 3 }, (_, i, n = tone === 'alt' ? 8 : 3) => cpbDot(64, [[0, cpbCss(cpbHue(tone, i / n), 0.8)], [0.45, cpbCss(cpbHue(tone, i / n), 0.34)], [1, cpbCss(cpbHue(tone, i / n), 0)]])); return false; }
   if (T.shards.length < cpbKit.shape.shards.length) { for (let k = 0; k < 3 && T.shards.length < cpbKit.shape.shards.length; k++) T.shards.push(cpbShardArt(img, cpbKit.shape.shards[T.shards.length], tone, 190)); return false; }
   return T;
 };
-// 袋を切った後、並べている間に少しずつ作る(見せ場の始まりで詰まらせない)。止める関数を返す
-const cardPackBurstWarm = (tones) => { let on = true, i = 0, id = 0; const step = () => { if (!on || i >= tones.length) return; if (cpbPrepare(tones[i])) i++; id = setTimeout(step, 40); }; cpbLoad(); id = setTimeout(step, 700); return () => { on = false; clearTimeout(id); }; };
+// 袋を眺めている間に少しずつ作る(切った後も続ける。見せ場の始まりで詰まらせない)。止める関数を返す
+const cardPackBurstWarm = (tones) => { let on = true, i = 0, id = 0; const step = () => { if (!on || i >= tones.length) return; if (cpbPrepare(tones[i])) i++; id = setTimeout(step, 40); }; cpbLoad(); id = setTimeout(step, 500); return () => { on = false; clearTimeout(id); }; };
 const cardPackBurstFree = () => { cpbKit = null; };
 
 // ---- 描く所の分け方(塗る面を小さくするため) ----
-//   円盤 … 絵のまま1枚。大きさと向きだけを動かす / 溝の光 … 円盤に重ねた 320 の画布 / 漏れる光 … 円盤の2倍に広げた 160 の画布
-//   前 … 割れ目の芯・破片・火の粉(細かい物だけ) / 前の光 … 白飛びと衝撃の輪(3分の1の粗さ) / 後ろ … 色の霧(5分の1の粗さ)
+//   1コマに触る画布の枚数がそのまま重さになるので、動かす所・変わった所だけを描く
+//   円盤 … 絵のまま1枚。大きさ・向き・震えは先に全部決めて、画面側の動き(animate)に任せる / 割れ目の芯 … 円盤に重ねた画布。割れ目が伸びる間だけ描く / 溝の光 … 円盤に重ねた 320 の画布 / 漏れる光 … 円盤の2倍に広げた 160 の画布
+//   前 … 破片・小石・火の粉(細かい物だけ) / 前の光 … 白飛びと衝撃の輪(3分の1の粗さ) / 後ろ … 色の霧(5分の1の粗さ)
 const CPB_GLOW = 1 / 3, CPB_SOFT = 0.2;
 const cpbClear = (c) => { const x = c.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1; x.globalCompositeOperation = 'source-over'; x.clearRect(0, 0, c.width, c.height); return x; };
 const cpbTint = (x, wheel, size, turn) => { x.globalCompositeOperation = 'source-atop'; x.globalAlpha = 1; x.translate(size / 2, size / 2); x.rotate(turn); x.drawImage(wheel, -size * 0.75, -size * 0.75, size * 1.5, size * 1.5); x.setTransform(1, 0, 0, 1, 0, 0); };
@@ -120,35 +129,38 @@ const cpbDrawCracks = (x, cracks, steps, t, m, fat) => {
 };
 
 const CardPackBurst = ({ tone, open }) => {
-  const front = useRef(null), back = useRef(null), haze = useRef(null), disc = useRef(null), vein = useRef(null), leak = useRef(null), at = useRef({ t0: 0, open: 0, last: 0 });
+  const front = useRef(null), back = useRef(null), haze = useRef(null), disc = useRef(null), vein = useRef(null), leak = useRef(null), core = useRef(null), at = useRef({ t0: 0, open: 0, last: 0 });
   if (open && !at.current.open) at.current.open = -1;
   React.useLayoutEffect(() => {
-    const fc = front.current, bc = back.current, hc = haze.current, dc = disc.current, vc = vein.current, lc = leak.current, host = fc && fc.parentElement, card = host && host.querySelector('.cps-spot-in'); if (!card) return undefined;
+    // 札を押した瞬間は画面の組み立てで忙しいので、光の用意は次のコマから(時刻は押した時から数える)
+    at.current.t0 = performance.now(); let stop = null; const id = requestAnimationFrame(() => { stop = start(); });
+    return () => { cancelAnimationFrame(id); if (stop) stop(); };
+  }, [tone]);
+  const start = () => {
+    const fc = front.current, bc = back.current, hc = haze.current, dc = disc.current, vc = vein.current, lc = leak.current, kc = core.current, host = fc && fc.parentElement, card = host && host.querySelector('.cps-spot-in'), now0 = performance.now(); if (!card) return null;
     const plan = CPB_PLAN[tone], W = host.clientWidth, H = host.clientHeight, dpr = Math.min(1.5, window.devicePixelRatio || 1), soft = CPB_SOFT, top = plan.scale[plan.scale.length - 1][1];
     fc.width = Math.round(W * dpr); fc.height = Math.round(H * dpr); bc.width = Math.round(W * soft); bc.height = Math.round(H * soft); hc.width = Math.round(W * CPB_GLOW); hc.height = Math.round(H * CPB_GLOW);
     const cx = card.offsetLeft + card.offsetWidth / 2, cy = card.offsetTop + card.offsetHeight / 2, R0 = card.offsetWidth * 0.81, big = Math.hypot(W, H);
     const f = fc.getContext('2d'), b = bc.getContext('2d'), g = vc.getContext('2d'), h = hc.getContext('2d'), rnd = cpbRand(tone === 'alt' ? 9 : 5), S = at.current, spare = cpbCanvas(lc.width); let raf = 0, dead = false;
     // 円盤はいちばん大きい時の大きさで置き、縮めて使う(大きくしてもぼけない)
     dc.style.cssText = `left:${cx - R0 * top}px;top:${cy - R0 * top}px;width:${R0 * top * 2}px;height:${R0 * top * 2}px;opacity:0`;
+    kc.width = kc.height = Math.round(Math.min(760, R0 * top * 2 * dpr)); const kx = kc.getContext('2d');
     const pool = Array.from({ length: plan.sparks }, () => ({ a: rnd() * CPB_TAU, v: 0.25 + rnd() * rnd() * 1.1, s: 0.6 + rnd() * 1.5, h: rnd(), w: rnd() * 90, l: 0.55 + rnd() * 0.75 }));
     const motes = Array.from({ length: plan.motes }, () => ({ x: (rnd() - 0.5) * W * 1.05, y: (rnd() - 0.35) * H * 0.9, s: 3 + rnd() * 9, h: rnd(), p: rnd() * CPB_TAU, v: 18 + rnd() * 46 }));
     const grit = Array.from({ length: 46 }, () => ({ a: rnd() * CPB_TAU, v: 0.3 + rnd() * 1.2, s: 1.4 + rnd() * 3.6, r: rnd() * CPB_TAU, d: rnd() }));
     const fogs = Array.from({ length: tone === 'alt' ? 12 : 8 }, (_, i, n = tone === 'alt' ? 12 : 8) => ({ a: (i / n) * CPB_TAU + rnd() * 0.5, d: 0.16 + rnd() * 0.3, s: 0.34 + rnd() * 0.26, h: i / n }));
     const spin = cpbRand(31), fly = Array.from({ length: 27 }, () => ({ v: 0.72 + spin() * 0.75, z: spin() < 0.34 ? 0.35 + spin() * 0.4 : -0.5 + spin() * 0.55, w: (spin() - 0.5) * 7, t: (spin() - 0.5) * 12, u: spin() * 0.5 }));
     const put = (x, img, px, py, s, a) => { if (a <= 0.004) return; x.globalAlpha = Math.min(1, a); x.drawImage(img, px - s / 2, py - s / 2, s, s); };
-    // 円盤の向き: 最初の割れ目までに2回り弱回って止まり、割れるたびに少しずれる
-    const turnAt = (t) => { const k = cpbClamp(t / (plan.steps[0] - 40)); return -(1 - k * k * (3 - 2 * k)) * CPB_TAU * 1.75 + plan.hits.reduce((q, h, i) => q + (i % 2 ? -1 : 1) * 0.07 * cpbSmooth(0, 90, t - h), 0); };
-    const charge = (T, t, only) => {
-      const kit = cpbKit, s = cpbCurve(plan.scale, t), R = R0 * s, last = plan.hits.filter((h) => t >= h).pop(), kick = last === undefined ? 0 : Math.exp(-(t - last) / 130), power = cpbSmooth(plan.steps[0] - 380, plan.charge, t);
-      const jig = (0.4 + power * 2.6 + kick * 5) * cpbSmooth(300, 800, t), jx = Math.sin(t * 0.13) * jig, jy = Math.cos(t * 0.171) * jig, turn = turnAt(t), hue = t / 5200;
-      const x0 = cx + jx, y0 = cy + jy;
-      dc.style.opacity = cpbSmooth(0, 260, t).toFixed(3); dc.style.transform = `translate(${jx.toFixed(2)}px,${jy.toFixed(2)}px) rotate(${turn.toFixed(4)}rad) scale(${(s / top).toFixed(4)})`;
-      if (only) return;
+    const T0 = cpbKit && cpbKit.tones[tone], poses = (T0 && T0.poses) || cpbPoses(tone), move = !S.open && dc.animate ? dc.animate(poses, { duration: plan.charge, fill: 'forwards' }) : null; if (move && now0 > S.t0) move.currentTime = now0 - S.t0;
+    // 割れ目が伸びている時刻か(伸び終わったら、芯は描き直さない)
+    const growing = (t) => plan.steps.some((q) => t >= q && t < q + 420);
+    const charge = (T, t) => {
+      const kit = cpbKit, s = cpbCurve(plan.scale, t), R = R0 * s, last = plan.hits.filter((q) => t >= q).pop(), kick = last === undefined ? 0 : Math.exp(-(t - last) / 130), power = cpbSmooth(plan.steps[0] - 380, plan.charge, t), turn = cpbTurn(plan, t), hue = t / 5200, x0 = cx, y0 = cy;
       // 後ろ: 円盤の周りへ、色がだんだん広がる
       b.setTransform(soft, 0, 0, soft, 0, 0); b.globalCompositeOperation = 'lighter';
-      if (S.n % 2 === 0) fogs.forEach((g) => { const a = g.a + t / 2600; put(b, T.fog[Math.floor(g.h * T.fog.length) % T.fog.length], cx + Math.cos(a) * R * (0.75 + power * 0.35), cy + Math.sin(a) * R * (0.75 + power * 0.35), R * (1.2 + power * 1.1), 0.1 + power * 0.34 + kick * 0.3); });
+      if (S.b) fogs.forEach((g) => { const a = g.a + t / 2600; put(b, T.fog[Math.floor(g.h * T.fog.length) % T.fog.length], cx + Math.cos(a) * R * (0.75 + power * 0.35), cy + Math.sin(a) * R * (0.75 + power * 0.35), R * (1.2 + power * 1.1), 0.1 + power * 0.34 + kick * 0.3); });
       // 光の元: 溝は真ん中から外へ満ちる。割れ目はその上に重なる
-      const n = vc.width, rho = 0.02 + 0.98 * cpbSmooth(140, plan.steps[0] + (tone === 'alt' ? 60 : 40), t), cracked = t >= plan.steps[0], fresh = S.n % 2 === 1; // 溝と漏れる光は1コマおきに描き直す(円盤の動きは毎コマ)
+      const n = vc.width, rho = 0.02 + 0.98 * cpbSmooth(140, plan.steps[0] + (tone === 'alt' ? 60 : 40), t), cracked = t >= plan.steps[0], turnOf = S.n % 3, fresh = turnOf === 0 || (kick > 0.25 && turnOf === 1); // 溝・漏れる光・後ろの霧は、3コマで順番に描き直す(1コマに重ねない)
       if (fresh) cpbClear(vc);
       if (fresh && rho > 0.05 && t > 160) {
         g.globalAlpha = rho > 0.98 ? Math.min(1, 0.62 + 0.24 * power + 0.2 * kick + 0.04 * Math.sin(t / 47)) : 1; g.drawImage(kit.groove, 0, 0, n, n); g.globalAlpha = 1;
@@ -158,25 +170,26 @@ const CardPackBurst = ({ tone, open }) => {
       if (fresh) cpbTint(g, T.wheel, n, hue * CPB_TAU - turn);
       // 真ん中から外へ、少しずつ大きくして重ねると、割れ目の形のまま光の筋が伸びる
       const pn = lc.width, far = cracked ? 0.75 + power * 0.25 + kick * 0.5 : 0.3 * power;
-      if (fresh && far > 0.02) {
+      if (far > 0.02 && (turnOf === 1 || !S.p)) { S.p = 1;
         let p = spare, q = lc; { const x = cpbClear(p); x.globalAlpha = 0.16; x.drawImage(kit.groove, pn / 4, pn / 4, pn / 2, pn / 2); x.globalAlpha = 1; x.fillStyle = '#fff'; x.setTransform(1, 0, 0, 1, pn / 2, pn / 2); cpbDrawCracks(x, kit.shape.cracks, plan.steps, t, pn / 4, 0.014); }
         [1.09, 1.24, 1.58].forEach((k) => { const x = cpbClear(q); x.globalAlpha = 0.78; x.drawImage(p, 0, 0); x.globalCompositeOperation = 'lighter'; x.drawImage(p, pn / 2 - pn * k / 2, pn / 2 - pn * k / 2, pn * k, pn * k); [p, q] = [q, p]; });
         cpbTint(p.getContext('2d'), T.wheel, pn, hue * CPB_TAU - turn);
         const x = p.getContext('2d'); x.setTransform(1, 0, 0, 1, pn / 2, pn / 2); x.globalAlpha = 1; x.globalCompositeOperation = 'destination-in'; x.rotate(t / 900); x.drawImage(kit.beams, -pn * 0.75, -pn * 0.75, pn * 1.5, pn * 1.5); x.globalCompositeOperation = 'destination-out'; x.globalAlpha = 0.7; x.drawImage(kit.soft, -pn * 0.42, -pn * 0.42, pn * 0.84, pn * 0.84); x.setTransform(1, 0, 0, 1, 0, 0);
       }
       lc.style.opacity = Math.min(1, far).toFixed(3);
-      if (cracked) { f.setTransform(dpr, 0, 0, dpr, x0 * dpr, y0 * dpr); f.rotate(turn); f.globalCompositeOperation = 'source-over'; f.globalAlpha = 1; f.fillStyle = '#fffdf4'; cpbDrawCracks(f, kit.shape.cracks, plan.steps, t, R, 0); f.setTransform(dpr, 0, 0, dpr, 0, 0); f.globalCompositeOperation = 'lighter'; put(f, kit.soft, x0, y0, R * (0.4 + power * 0.14 + kick * 0.6), 0.26 + power * 0.15 + kick * 0.4); }
+      if (cracked && (growing(t) || !S.c)) { S.c = 1; const kn = kc.width; cpbClear(kc); kx.setTransform(1, 0, 0, 1, kn / 2, kn / 2); kx.fillStyle = '#fffdf4'; cpbDrawCracks(kx, kit.shape.cracks, plan.steps, t, kn / 2, 0); }
+      if (cracked) { f.setTransform(dpr, 0, 0, dpr, 0, 0); f.globalCompositeOperation = 'lighter'; put(f, kit.soft, x0, y0, R * (0.4 + power * 0.14 + kick * 0.6), 0.26 + power * 0.15 + kick * 0.4); }
       // こぼれる粉と、割れるたびに手前へはじける小石・火の粉
       f.setTransform(dpr, 0, 0, dpr, 0, 0);
       const fall = cpbSmooth(380, 700, t); if (fall) { f.globalCompositeOperation = 'source-over'; f.fillStyle = '#c4a792'; grit.forEach((d) => { const life = 620, k = ((t + d.d * life) % life) / life; f.globalAlpha = fall * (1 - k) * 0.85; const r = R * (0.55 + 0.42 * d.v / 1.5); f.fillRect(x0 + Math.cos(d.a) * r, y0 + Math.sin(d.a) * r * 0.9 + k * k * 170, d.s * 0.7, d.s * 0.7); }); }
       plan.hits.forEach((hit, j) => { const u = (t - hit) / 560; if (u < 0 || u > 1) return; const e = 1 - Math.pow(1 - u, 3);
-        f.globalCompositeOperation = 'source-over'; for (let i = 0; i < 9; i++) { const sh = T.shards[(i * 4 + j * 7) % 27], a = sh.angle + (i % 3 - 1) * 0.4, k = 0.13 + (i % 4) * 0.05 + e * 0.2; f.save(); f.translate(x0 + Math.cos(a) * R * (0.4 + e * 1.5), y0 + Math.sin(a) * R * (0.4 + e * 1.5) + u * u * 90); f.rotate(e * (i % 2 ? 5 : -4) + i); f.scale(1, Math.cos(e * 5 + i)); f.globalAlpha = 1 - u * u; const w = sh.w * R0 * k * 2, hh = sh.h * R0 * k * 2; f.drawImage(sh.lit[Math.round((1 - u) * 3)], -w / 2, -hh / 2, w, hh); f.restore(); }
+        f.globalCompositeOperation = 'source-over'; for (let i = 0; i < 9; i++) { const sh = T.shards[(i * 4 + j * 7) % 27], a = sh.angle + (i % 3 - 1) * 0.4, k = 0.13 + (i % 4) * 0.05 + e * 0.2; f.save(); f.translate(x0 + Math.cos(a) * R * (0.4 + e * 1.5), y0 + Math.sin(a) * R * (0.4 + e * 1.5) + u * u * 90); f.rotate(e * (i % 2 ? 5 : -4) + i); f.scale(1, Math.cos(e * 5 + i)); f.globalAlpha = 1 - u * u; const w = sh.w * R0 * k * 2, hh = sh.h * R0 * k * 2; f.drawImage(sh.lit[Math.round((1 - u) * 2)], -w / 2, -hh / 2, w, hh); f.restore(); }
         f.globalCompositeOperation = 'lighter'; S.h = 1; const rr = R * (0.5 + e * 1.5); h.globalCompositeOperation = 'lighter'; h.globalAlpha = (1 - u) * 0.55; h.drawImage(T.ring, x0 - rr, y0 - rr, rr * 2, rr * 2); sparks(T, u * 0.62, x0, y0, big * 0.34, j * 31, 34, 1 - u); });
     };
     const sparks = (T, sec, x0, y0, reach, from, count, fade) => {
       f.globalCompositeOperation = 'lighter'; f.lineCap = 'round';
-      for (let i = 0; i < count; i++) { const p = pool[(from + i) % pool.length], u = sec / p.l; if (u >= 1) continue; const go = (z) => 1 - Math.exp(-z * 4.2), d1 = go(sec) * p.v * reach, d0 = go(Math.max(0, sec - 0.045)) * p.v * reach, dx = Math.cos(p.a), dy = Math.sin(p.a), g1 = sec * sec * 230, g0 = Math.max(0, sec - 0.045) ** 2 * 230, a = (1 - u * u) * fade;
-        const x1 = x0 + dx * d1, y1 = y0 + dy * d1 + g1; f.globalAlpha = a; f.strokeStyle = cpbCss(cpbHue(tone, tone === 'alt' ? p.a / CPB_TAU + 0.1 : p.h).map((v) => Math.round(v * 0.75 + 64))); f.lineWidth = p.s * (1.5 - u); f.beginPath(); f.moveTo(x0 + dx * d0, y0 + dy * d0 + g0); f.lineTo(x1, y1); f.stroke();
+      for (let i = 0; i < count; i++) { const p = pool[(from + i) % pool.length], u = sec / p.l; if (u >= 1) continue; const go = (z) => 1 - Math.exp(-z * 4.2), d1 = go(sec) * p.v * reach, d0 = go(Math.max(0, sec - 0.045)) * p.v * reach, dx = Math.cos(p.a), dy = Math.sin(p.a), g1 = sec * sec * 230, g0 = Math.max(0, sec - 0.045) ** 2 * 230, a = (1 - u * u) * fade; if (a < 0.05) continue;
+        const x1 = x0 + dx * d1, y1 = y0 + dy * d1 + g1; if (x1 < -20 || x1 > W + 20 || y1 < -20 || y1 > H + 20) continue; f.globalAlpha = a; f.strokeStyle = cpbCss(cpbHue(tone, tone === 'alt' ? p.a / CPB_TAU + 0.1 : p.h).map((v) => Math.round(v * 0.75 + 64))); f.lineWidth = p.s * (1.5 - u); f.beginPath(); f.moveTo(x0 + dx * d0, y0 + dy * d0 + g0); f.lineTo(x1, y1); f.stroke();
         if (i % 3 === 0) put(f, T.dots[Math.floor((tone === 'alt' ? (p.a / CPB_TAU + 0.1) % 1 : p.h) * T.dots.length)], x1, y1, 10 + p.s * 9 * (1 - u), a * 0.9); }
     };
     const burst = (T, t, s0) => {
@@ -184,20 +197,20 @@ const CardPackBurst = ({ tone, open }) => {
       // 後ろ: 弾けた色が画面の端まで広がり、霧になって残る
       b.setTransform(soft, 0, 0, soft, 0, 0); b.globalCompositeOperation = 'lighter';
       const spread = 1 - Math.exp(-sec * 5), left = 1 - cpbSmooth(500, end, t);
-      if (S.n % 2 === 0) {
+      if (S.b) {
       b.globalAlpha = Math.min(1, 0.92 * Math.exp(-sec * 1.9)) * (1 - cpbSmooth(900, 1500, t)); b.save(); b.translate(cx, cy); b.rotate(sec * 0.5); b.drawImage(T.wheel, -big * 0.8, -big * 0.8, big * 1.6, big * 1.6); b.restore();
       put(b, cpbKit.soft, cx, cy, big * (0.5 + spread * 1.1), Math.exp(-sec * 5) * 0.95);
       fogs.forEach((g, i) => { const a = g.a + sec * 0.35, d = big * g.d * (0.25 + spread); put(b, T.fog[Math.floor(g.h * T.fog.length) % T.fog.length], cx + Math.cos(a) * d, cy + Math.sin(a) * d - sec * 16, big * g.s * (0.55 + spread * 0.75), left * (0.3 + 0.55 * Math.exp(-sec * 2.4)) * (0.85 + 0.15 * Math.sin(sec * 3 + i))); });
       }
-      dc.style.opacity = 0; f.setTransform(dpr, 0, 0, dpr, 0, 0);
+      f.setTransform(dpr, 0, 0, dpr, 0, 0);
       // 破片。割れた瞬間は光の色に照らされ、離れるほど素の石に戻る。奥へ飛ぶ物は小さく暗く、手前の物は大きく通り過ぎる
       if (t < 1100) T.shards.map((sh, i) => [sh, fly[i]]).sort((p, q) => p[1].z - q[1].z).forEach(([sh, v]) => {
         const e = 1 - Math.exp(-sec * 3.6), z = v.z * e * 1.35, k = 1 / (1 - Math.min(0.78, z)), out = (sh.far * R0 * s0 + e * big * 0.52 * v.v * (0.55 + sh.far * 0.6)) * k, a = sh.angle + v.w * 0.02 * e, px = cx + Math.cos(a) * out, py = cy + Math.sin(a) * out + sec * sec * 330, size = R0 * s0 * k * plan.shards * (1 - e * 0.32), w = sh.w * size, h = sh.h * size;
         const gone = 1 - cpbSmooth(480 + v.u * 420, 700 + v.u * 420, t); if (gone <= 0 || px < -w || px > W + w || py < -h || py > H + h) return;
-        f.save(); f.translate(px, py); f.rotate(v.w * e * 0.55); f.transform(1, 0, v.w * e * 0.05, Math.cos(v.t * e * 0.42), 0, 0); f.globalCompositeOperation = 'source-over'; f.globalAlpha = gone * (z < 0 ? 1 + z * 0.35 : 1); f.drawImage(sh.lit[Math.min(3, Math.round(Math.exp(-sec * 3.4) * 3.4))], -w / 2, -h / 2, w, h); f.restore(); });
+        f.save(); f.translate(px, py); f.rotate(v.w * e * 0.55); f.transform(1, 0, v.w * e * 0.05, Math.cos(v.t * e * 0.42), 0, 0); f.globalCompositeOperation = 'source-over'; f.globalAlpha = gone * (z < 0 ? 1 + z * 0.35 : 1); f.drawImage(sh.lit[Math.min(2, Math.round(Math.exp(-sec * 3.4) * 2.4))], -w / 2, -h / 2, w, h); f.restore(); });
       if (t < 900) { f.globalCompositeOperation = 'source-over'; grit.forEach((d, i) => { const e = 1 - Math.exp(-sec * 4), r = e * big * 0.5 * d.v, px = cx + Math.cos(d.a) * r, py = cy + Math.sin(d.a) * r + sec * sec * 420, z = d.s * (i % 5 === 0 ? 3.4 : 1.5); f.globalAlpha = 1 - cpbSmooth(480, 900, t); f.fillStyle = i % 2 ? '#8d705f' : '#d8bda8'; f.save(); f.translate(px, py); f.rotate(d.r + sec * 9); f.beginPath(); f.moveTo(-z, -z * 0.4); f.lineTo(z * 0.3, -z * 0.8); f.lineTo(z, z * 0.3); f.lineTo(-z * 0.3, z * 0.8); f.fill(); f.restore(); }); }
       // 衝撃の輪(2つ目は床に寝かせて、カードの着地に合わせる)
-      S.h = t < 1300 ? 1 : 0; h.globalCompositeOperation = 'lighter'; [[40, 620, 1.15, 1], [130, 760, 0.8, 0.6]].forEach(([d, ms, far, a]) => { const u = (t - d) / ms; if (u <= 0 || u >= 1) return; const r = big * far * (0.06 + 0.94 * (1 - Math.pow(1 - u, 2.6))) * 0.62; h.globalAlpha = (1 - u) * a; h.drawImage(T.ring, cx - r, cy - r, r * 2, r * 2); });
+      S.h = t < land + 430 ? 1 : 0; h.globalCompositeOperation = 'lighter'; [[40, 620, 1.15, 1], [130, 760, 0.8, 0.6]].forEach(([d, ms, far, a]) => { const u = (t - d) / ms; if (u <= 0 || u >= 1) return; const r = big * far * (0.06 + 0.94 * (1 - Math.pow(1 - u, 2.6))) * 0.62; h.globalAlpha = (1 - u) * a; h.drawImage(T.ring, cx - r, cy - r, r * 2, r * 2); });
       if (sec < 1.3) sparks(T, sec, cx, cy, big * 0.62, 0, plan.sparks, 1);
       if (t > land && t < land + 420) { const u = (t - land) / 420, y0 = cy + card.offsetHeight * 0.5; h.globalAlpha = (1 - u) * 0.9; const r = card.offsetWidth * (0.6 + u * 1.5); h.drawImage(T.ring, cx - r, y0 - r * 0.24, r * 2, r * 0.48); }
       // 白飛び: 1回だけ。真ん中が白く、外へ向かって色になる
@@ -208,25 +221,25 @@ const CardPackBurst = ({ tone, open }) => {
     // 何も描いていない画布は重ねない(重ねるだけでも、画面いっぱいの塗りが1枚増える)
     const show = (el, on) => { const v = on ? '' : 'hidden'; if (el.style.visibility !== v) el.style.visibility = v; };
     const tick = () => {
-      if (dead) return; raf = 0; const now = performance.now(); if (!S.t0) S.t0 = now; const T = cpbPrepare(tone);
+      if (dead) return; raf = 0; const now = performance.now(); const T = cpbPrepare(tone);
       if (S.open === -1) S.open = now;
       const t = S.open ? now - S.open : now - S.t0;
-      // 画布を描き直すのは、ゆっくり動く余韻と、遅い端末(1コマが 22 ミリ秒を超えている時)では1コマおき。円盤とカードは毎コマ動く
+      // 画布を描き直すのは、ゆっくり動く余韻と、遅い端末(1コマが 22 ミリ秒を超えている時)では1コマおき。円盤とカードは画面側の動きなので、そのまま滑らかに動く
       const gap = now - (S.last || now); S.last = now; S.gap = (S.gap || 16) * 0.8 + Math.min(80, gap) * 0.2; S.k = (S.k || 0) + 1;
-      if (S.k % 2 && (S.gap > 22 || (S.open && t > 1100)) && !(S.open && S.open === now)) { if (T && !S.open) charge(T, t, true); raf = requestAnimationFrame(tick); return; }
-      S.n = (S.n || 0) + 1; cpbClear(fc); if (S.h) { cpbClear(hc); S.h = 0; } if (S.n % 2 === 0) cpbClear(bc); h.setTransform(CPB_GLOW, 0, 0, CPB_GLOW, 0, 0);
+      if (S.k % 2 && (S.gap > 22 || (S.open && t > 1100)) && !(S.open && S.open === now)) { raf = requestAnimationFrame(tick); return; }
+      S.n = (S.n || 0) + 1; cpbClear(fc); if (S.h) { cpbClear(hc); S.h = 0; } S.b = S.open ? S.n % (t < 700 ? 2 : 4) === 0 || t < 34 : S.n % 3 === 2; if (S.b) cpbClear(bc); h.setTransform(CPB_GLOW, 0, 0, CPB_GLOW, 0, 0);
       if (T && S.open && t > plan.life) { [fc, bc, hc, dc].forEach((el) => show(el, false)); return; }
-      if (T) { try { if (S.open) burst(T, t, S.scale || 1); else { S.scale = cpbCurve(plan.scale, t); charge(T, t); } } catch (e) { dead = true; dc.style.opacity = 0; [fc, bc, hc].forEach(cpbClear); console.warn('cardPackBurst', e); return; /* 光が出せなくても、カードはめくれる */ } }
+      if (T) { try { if (S.open) burst(T, t, S.scale || 1); else { S.scale = cpbCurve(plan.scale, t); charge(T, t); } } catch (e) { dead = true; show(dc, false); [fc, bc, hc].forEach(cpbClear); console.warn('cardPackBurst', e); return; /* 光が出せなくても、カードはめくれる */ } }
       show(hc, !!S.h); show(dc, !S.open);
       raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
-    return () => { dead = true; cancelAnimationFrame(raf); [fc, bc, hc, spare].forEach((c) => { c.width = 1; c.height = 1; }); };
-  }, [tone]);
+    return () => { dead = true; if (move) move.cancel(); cancelAnimationFrame(raf); [fc, bc, hc, kc, spare].forEach((c) => { c.width = 1; c.height = 1; }); };
+  };
   return (
     <>
       <canvas ref={back} aria-hidden="true" className="cps-burst-back"/>
-      <span ref={disc} aria-hidden="true" className="cps-burst-disc" style={{ opacity: 0 }}><img src={CPB_DISC} alt="" draggable={false}/><canvas ref={vein} width={320} height={320}/><canvas ref={leak} className="leak" width={160} height={160}/></span>
+      <span ref={disc} aria-hidden="true" className="cps-burst-disc" style={{ opacity: 0 }}><img src={CPB_DISC} alt="" draggable={false}/><canvas ref={vein} width={320} height={320}/><canvas ref={leak} className="leak" width={160} height={160}/><canvas ref={core} width={8} height={8}/></span>
       <canvas ref={front} aria-hidden="true" data-card-pack-bits={tone} className="cps-burst-front"/>
       <canvas ref={haze} aria-hidden="true" className="cps-burst-front"/>
     </>

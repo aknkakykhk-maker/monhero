@@ -20,7 +20,7 @@ const cpsSeSrc = (name) => `audio/se-pk-${name}.mp3`;
 // 鳴らして、止める関数を返す。読み込みが済む前に止めたら鳴らさない
 const cpsPlay = (name) => {
   let on = true, handle = null;
-  try { Promise.resolve(Audio_.fgPlaySeFile(cpsSeSrc(name), { wanted: () => on })).then((h) => { handle = h; if (!on && h) h.stop(0.1); }).catch(() => {}); } catch (e) { /* 鳴らなくても続ける */ }
+  try { Promise.resolve(Audio_.fgPlaySeFile(cpsSeSrc(name), { now: true, wanted: () => on })).then((h) => { handle = h; if (!on && h) h.stop(0.1); }).catch(() => {}); } catch (e) { /* 鳴らなくても続ける */ }
   return (fade = 0.1) => { if (!on) return; on = false; if (handle) handle.stop(fade); };
 };
 const cpsCardInfo = (db, no) => { const card = cardOf(db, no); const m = card ? null : cardMonsterOf(db, no); return { name: card ? card.name : m ? m.name : no, img: card ? card.img : m ? m.img : no }; };
@@ -201,9 +201,9 @@ const CardPackOpenStone = ({ db, result, onDone }) => {
   // 表の絵は、配り終わってから作る(並べる瞬間の仕事を分ける。先に押された札だけは、その場で作る)
   const [ready, setReady] = useState(false);
   useEffect(() => { if (phase !== 'table') { setReady(false); return undefined; } const t = setTimeout(() => setReady(true), reduce ? 0 : 620); return () => clearTimeout(t); }, [phase, pi]);
-  // 見せ場で割れる円盤の光と破片は、並べている間に少しずつ作っておく。画面を閉じたら手放す
+  // 見せ場で割れる円盤の光と破片は、袋を眺めている間から少しずつ作っておく。画面を閉じたら手放す
   const rareTones = full ? ['kira', 'alt'].filter((r) => cards.some((c) => c.rarity === r)).join() : '';
-  useEffect(() => (phase === 'table' && rareTones ? cardPackBurstWarm(rareTones.split(',')) : undefined), [phase, pi, rareTones]);
+  useEffect(() => (rareTones ? cardPackBurstWarm(rareTones.split(',')) : undefined), [pi, rareTones]);
   useEffect(() => cardPackBurstFree, []);
   const markFlipped = (i) => { if (!flippedRef.current.includes(i)) flippedRef.current = [...flippedRef.current, i]; setFlipped(flippedRef.current); };
   const chargeMs = (c) => (full ? CPS_TIME[c.rarity].charge : 160);
