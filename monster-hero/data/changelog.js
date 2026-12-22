@@ -35,6 +35,18 @@
 // 迷ったら「公開初日に遊ぶ人がこれを読んで意味が分かるか」で決める。
 const CHANGELOG = [
   {
+    date: "2026-12-22 10:32", type:'fix', group:'novel', title:'『モンヒロ事件簿』の調書・解説・ヒントと、出ていなかったヘルプの頁を直しました', status:'new',
+    items:[
+      '■『モンヒロ事件簿』',
+      '人物調書と「綴じた結末」の解説で、係や場所、時刻が物語の本文と違っていた所を、本文に合わせました。',
+      'まだ見ていない結末の「もう少しヒント」で、ちがう選び方や場所を指していた所を直しました。',
+      '「ほかの探偵たち」で、通信が切れているときに自分の記録が 0 に見えていたのを直しました。その場で読み込み直せるボタンも付けました。',
+      '■ヘルプ',
+      'ヘルプの「ダンジョンと無限回廊」の頁と、クリスマスイベント中のバトル・MFバトルカードの1.5倍の説明が、一覧に出ていなかったのを直しました。',
+      '事件簿のヘルプで「地図」「見取り図」と書いていた所を、ボタンと同じ「分岐図」にそろえました。',
+    ],
+  },
+  {
     date: "2026-12-22 07:50", type:'content', group:'rhythm', status:'new',
     title:'ボス曲「DEINOS PHAINEIN」を追加しました',
     image:'images/song-art/deinos-phainein.jpg?v=7f2d4667598f',
@@ -692,7 +704,8 @@ const CHANGELOG = [
   {
     date: "2026-12-10 20:10", type:'content', group:'rhythm', title:'「ダンジョン」と「無限回廊」で遊べるようになりました', status:'new',
     helpId:'rhythm-dungeon', releaseFlag:'rhythmDungeon',
-    assistantNotice:{ id:'update_notice_rhythm_dungeon_v1', type:'content' },
+    // 公開の12日あとまで一覧に出ていなかった(2026-12-22 総点検22番)。今さら「遊べるようになりました」と案内しないよう、助手の告知だけ止める
+    assistantNotice:{ id:'update_notice_rhythm_dungeon_v1', type:'content', notifyUntil:'2026-12-17T20:10:00+09:00' },
     items:[
       'モード選びに「ダンジョン」と「無限回廊」が増えました。曲を1つの階として潜り、クリアするたびに強化を1つ選んで進みます。',
       'ダンジョンは初級・中級・上級・HELL の4つの段です。1日に各段3回まで遊べて、最後の階を越えると踏破です。',

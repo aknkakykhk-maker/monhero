@@ -230,6 +230,8 @@ const FORCE_CHECKS = [
   { re: /^monster-hero\/src\/parts\/(10-core|60-app)\.jsx$/,
     checks: ['battle/battle-mode-card-fit-check.js'], why: 'モード選択のカードが崩れていないか' },
   // ヘルプの🆕(2026-10-18)。added を書き忘れても、印の出し方を壊してもエラーは出ない
+  { re: /^monster-hero\/(data\/(help|changelog)\.js|src\/parts\/(10-core|17-release-changelog-login-missions|19-difficulties-and-rules|35-raid-xmas|39-rhythm-dungeon|80-screen-rhythm-dungeon|82-card-event-bonus)\.jsx)$|^tools\/help-live-flags-check\.js$/,
+    checks: ['help-live-flags-check.js'], why: '公開中の機能のヘルプと更新履歴が、一覧から抜けていないか' },
   { re: /^monster-hero\/(data\/help\.js|src\/parts\/(19-difficulties-and-rules|60-app)\.jsx)$/,
     checks: ['boot/help-new-badge-check.js'], why: 'ヘルプの新しい項目に🆕が付き、開くと消えるか' },
   // 敵の並びは2本ある(クラシック・クイック / タクティクス)。混ざると、いま遊んでいる人の
