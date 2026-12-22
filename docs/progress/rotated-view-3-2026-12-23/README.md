@@ -9,3 +9,21 @@
 見張り: `tools/mode/rhythm-rotated-screens-check.js`(字が枠の横へ出ない・説明が「決定」に隠れない、を足した)
 
 直さない物: 「オプション」「お気に入りに入れる」が端の切り欠きに22〜26px入る件は、右に余白を取らないと決めた作り(2026-11-12 社長)なのでそのまま。
+
+## 続きの手順(2026-12-23 窓口の指示で後回し。声がかかったら、ここから)
+
+直しは枝 `claude/rotated-view-3` に全部入っている。PR はまだ無い。社長の OK もまだ。
+
+1. 社長の OK を確かめる(写真は上の3枚。聞くのは「この見た目で公開してよいか」の1つ)
+2. main を取り込む(`node tools/merge-main.js`)→ `node tools/build.js`
+3. 更新履歴に1件足す(`type:'fix'`・`group:'rhythm'`・日時は足す時の実時刻)。文の案(窓口の確かめ待ち):
+   - 題「小さいスマホの横画面で、曲選びの文字が重ならないようになりました」
+   - 「曲選びで、「アシスト」「ミラー」の文字と、難易度の下の説明が全部読めるようになりました。「順位」は「決定」の右に移りました。」
+   - 「マルチの難易度選びで、難易度の名前が重ならず、曲名が長くても読みやすくなりました。」
+4. `node tools/run-checks.js --changed`(**まだ1度も最後まで回していない**。途中で止めた)。CI と同じ字でも回す
+5. 撮り比べで違いが出たら、OK の番号を付けて `tools/browser/visual-intended.json` に控える
+6. `node tools/ctx.js ci-turn push "題" --body-file …` で PR → CI 緑 → マージ係へ
+
+済んだ検査: `rhythm-rotated-screens-check.js --only song,multi` を 320×568・375×667・390×844 で OK(直す前は NG)/ `rhythm-song-detail-landscape-fit-check.js` OK。
+
+まだ点検していない回した画面: 観戦の演奏中・イベント中の曲選び・クエストの入口と装備・iPhone の実機と WebKit。
