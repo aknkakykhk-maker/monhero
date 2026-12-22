@@ -2351,7 +2351,7 @@ const RhythmTapTest=({song,difficulty,settings:settingsIn,bestRecord,monsterEntr
               ?<img data-rhythm-side-monster-baked src={sideArtUrls[index]} alt="" draggable={false} className="h-full w-full object-contain"/>
               :<DyedMonsterImage baseId={monster.baseId} src={monster.imageUrl} alt="" masuColors={monster.colors} draggable={false} className="h-full w-full object-contain"/>}
           </span>
-          {hudLook&&monster.ability&&<b data-hl-name>{monster.ability.name}！</b>}
+          {hudLook&&monster.ability&&<b data-hl-name data-len={Math.min(4,[...monster.ability.name].length)}>{monster.ability.name}</b>}
         </span>;
       })}
     </div>;
