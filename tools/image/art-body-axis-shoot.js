@@ -4,6 +4,7 @@
 //   node tools/image/art-body-axis-shoot.js                          既定の場面 × 縦390(測るだけ)
 //   node tools/image/art-body-axis-shoot.js --scenes a,b --sizes tate,tate-s,yoko,rot --out <フォルダ>   止め絵も残す(枠の真ん中に点線を引く)
 //   AXIS_DYE=1 … マスモンを染めて撮る(焼いた絵は道から種を引けないので、測らず止め絵で見る)
+//   AXIS_BEAT_TIGER=1 … モンヒロビートのマスモンの枠をライガーだけにする
 //   SHOT_REV=<コミット> を付けると、画面だけその版で測る(前後の比べ)
 //
 // 場面は tools/browser/visual-scenes.js の id。マスモンは体が片側に寄った絵の子ばかりにして入れる(ボットのまっさらなブラウザだけ)。
@@ -38,6 +39,9 @@ const OWN = {
     await s.page.evaluate(() => { const b = document.querySelector('[data-rhythm-demo-start]:not([disabled])'); if (b) b.click(); });
     await s.page.waitForSelector('[data-rhythm-play-area]', { timeout: 15000 }).catch(() => {}); await s.wait(9000);
     return !!(await s.page.$('[data-rhythm-play-area]')); },
+  // 演奏中の能力のカットインを、止めた絵で出す(出ている瞬間の形を CSS のまま固定する)
+  'beat-cutin': async (s) => { if (!(await SCENES.find((x) => x.id === 'beat-play').go(s))) return false;
+    return s.page.evaluate(() => { const es = [...document.querySelectorAll('[data-rhythm-cutin-slot]')]; es.forEach((e) => { e.style.opacity = '1'; e.style.visibility = 'visible'; }); return es.length > 0; }); },
   // 助手の部屋を歩くマスモンを、ページの中だけ全員ライガーにする(1人おきに染める)。2倍に拡大して撮る
   'life-pet': async (s) => { if (!(await SCENES.find((x) => x.id === 'life-top').go(s))) return false; await s.wait(1500);
     const n = await s.page.evaluate(() => { /* global ASSISTANT_MASMON_STORE */
@@ -156,17 +160,17 @@ async function run({ scenes, sizes, out = '', port = 8850, log = () => {}, galle
     const s = await openSession({ playwright, pageUrl: `http://localhost:${port}/monster-hero/index.html`, port, out: botOut, rand, persona: `axis-${tag}`, report, viewport: { width: w, height: h } });
     try {
       await prepareVeteran(s);
-      await s.page.addInitScript(({ masu, extra, rot, dye }) => { try {
+      await s.page.addInitScript(({ masu, extra, rot, dye, slots }) => { try {
         if (localStorage.getItem('__axis_seed')) return; localStorage.setItem('__axis_seed', '1');
         const now = Date.now();
         localStorage.setItem('mh_masu_mons', JSON.stringify([...masu.map(([baseId, name], i) => ({ id: `shot-${i}`, baseId, name, bondXp: [900000, 400000, 120000, 60000, 30000, 9000, 2500, 400][i], ...(dye ? { colors: ['green', 'yellow', 'red', 'cyan', 'purple'] } : {}), createdAt: now - i * 1000 })),
           ...extra.map(([baseId, name, rebirthCount, levelCap], i) => ({ id: `shot-x${i}`, baseId, name, bondXp: 1e13, rebirthCount, levelCap, ...(name === 'シンカ' ? { transcended: true, soulRankStage: 0 } : {}), createdAt: now - 9000 - i }))]));
         const u = JSON.parse(localStorage.getItem('mh_unlocked_monsters') || '[]');
         localStorage.setItem('mh_unlocked_monsters', JSON.stringify([...new Set(['Tiger', 'Ghost', 'Kyubi', 'Spooky', 'Orihime', 'Dreamy', 'Kuromy', ...u])]));
-        localStorage.setItem('mh_rhythm_monsters_v1', JSON.stringify(['shot-0', 'shot-1', 'shot-2', 'shot-3']));
+        localStorage.setItem('mh_rhythm_monsters_v1', JSON.stringify(slots));
         localStorage.setItem('mh_owned_items', JSON.stringify({ rainbow_psyche: 6000, hero_proof: 30 }));
         if (rot) localStorage.setItem('mh_force_landscape_v1', JSON.stringify(true));
-      } catch (e) {} }, { masu: MASU, extra: EXTRA, rot: tag === 'rot', dye: process.env.AXIS_DYE === '1' });
+      } catch (e) {} }, { masu: MASU, extra: EXTRA, rot: tag === 'rot', dye: process.env.AXIS_DYE === '1', slots: process.env.AXIS_BEAT_TIGER === '1' ? ['shot-0', 'shot-7'] : ['shot-0', 'shot-1', 'shot-2', 'shot-3'] });
       await s.boot();
       if (gallery && tag === sizes[0]) {
         const mons = await s.page.evaluate(gallery);

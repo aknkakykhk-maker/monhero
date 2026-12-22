@@ -2061,7 +2061,7 @@ function AssistantMasmonRoomPet({ id, h, life }) {
       {show && <>
         <span style={{ display: 'block', width: '100%', height: '100%', transform: at.dir < 0 ? 'scaleX(-1)' : 'none', animation: at.moving ? 'mhmPetHop .5s ease-in-out infinite' : 'none' }}>
           {petDyed
-            ? (petBaked ? <img src={petBaked} alt="" draggable={false} style={{ width: '100%', height: '100%', objectFit: 'contain', scale: String(monsterArtBakeSpill(t.monster, mon.imgUrl)) }}/> : null)
+            ? (petBaked ? <img src={petBaked} alt="" draggable={false} style={monsterArtBakeStyle(t.monster, mon.imgUrl, { width: '100%', height: '100%', objectFit: 'contain' })}/> : null)
             : typeof DyedMonsterImage === 'function'
             ? <DyedMonsterImage baseId={t.monster} src={petSrc} masuColors={t.dye && t.dye.colors} alt="" draggable={false} style={{ width: '100%', height: '100%', objectFit: 'contain' }}/>
             : <img src={petSrc} alt="" draggable={false} style={monsterArtStyle(petSrc, { width: '100%', height: '100%', objectFit: 'contain' })}/>}

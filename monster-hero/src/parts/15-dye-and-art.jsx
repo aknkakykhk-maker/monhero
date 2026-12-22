@@ -2146,29 +2146,32 @@ const _drawContain = (ctx, img, size) => {
   ctx.drawImage(img, (size - dw) / 2, (size - dh) / 2, dw, dh);
 };
 // 焼いた絵にも、同じ血統の立ち絵の大きさをそろえる倍率を掛ける(DOM の contain と同じ見え方。モンスターノーツ)
-// spill で焼いた絵の、正方形に対する横の広さ(体の真ん中から尻尾の先までの2倍。はみ出さない子は 1)
+// spill で焼いた絵の、もとの正方形に対する広さ(体の真ん中から尻尾の先までの2倍。はみ出さない子は 1)
 const monsterArtBakeSpill = (baseId, src) => {
   const place = monsterArtPlacementOf(src, true, monsterArtScaleOf(baseId, src, 'object-contain', null));
   if (!place) return 1;
   const [x0, , x1, , a] = (typeof ART_CONTENT_BOXES === 'object' && ART_CONTENT_BOXES && ART_CONTENT_BOXES[_artKeyOf(src)]) || [0, 0, 1, 1, 1];
   return Math.max(1, Math.ceil(2 * Math.max(place.axis - x0, x1 - place.axis) * Math.min(1, a) * place.scale * 100) / 100);
 };
+// spill で焼いた絵を出す <img> の style。箱は前と同じ正方形のまま、広げたぶんだけ大きくして、前と同じ大きさ・場所に見せる
+// max … すぐ横に字がある所の上限(尻尾の先が字にかからない大きさまで)
+const monsterArtBakeStyle = (baseId, src, style = undefined, max = Infinity) => { const f = Math.min(max, monsterArtBakeSpill(baseId, src)); return f > 1 ? { ...(style || {}), scale: String(f) } : style; };
 const bakeDyedMonsterCanvas = async (opts, size) => {
   const out = await _bakeDyedMonsterCanvasRaw(opts, size);
   const lineage = out && opts ? monsterArtScaleOf(opts.baseId, opts.src, 'object-contain', null) : null;
   // 体の真ん中も DOM と同じ所へ置く。plainPlace … ビートクエスト(出す側で寄せる)は今までの置き方のまま
-  // 正方形の canvas からはみ出すと尻尾が切れるので、room 1 で収める。spill … 大きさは下げず、canvas を横へ広げて描く(出す側は monsterArtBakeSpill 倍で出す)
+  // 正方形の canvas からはみ出すと尻尾が切れるので、room 1 で収める。spill … 大きさは下げず、canvas を正方形のまま広げて描く(出す側は monsterArtBakeStyle で同じだけ大きくして戻す)
   const spill = opts && opts.spill && !opts.plainPlace ? monsterArtBakeSpill(opts.baseId, opts.src) : 1;
   const def = (out && opts && !opts.plainPlace && monsterArtPlacementOf(opts.src, true, lineage, spill)) || lineage;
   if (!def || typeof document === 'undefined') return out;
   const scaled = document.createElement('canvas');
-  scaled.width = Math.round(out.width * spill); scaled.height = out.height;
+  scaled.width = Math.round(out.width * spill); scaled.height = Math.round(out.height * spill);
   const sctx = scaled.getContext('2d');
   if (!sctx) return out;
   sctx.imageSmoothingEnabled = true;
   sctx.imageSmoothingQuality = 'high';
   const w = out.width * def.scale, h = out.height * def.scale;
-  sctx.drawImage(out, (scaled.width - w) / 2 + def.tx * out.width, (out.height - h) / 2 + def.ty * out.height, w, h);
+  sctx.drawImage(out, (scaled.width - w) / 2 + def.tx * out.width, (scaled.height - h) / 2 + def.ty * out.height, w, h);
   return scaled;
 };
 const _bakeDyedMonsterCanvasRaw = async ({ baseId, src, masuColors, loadedBase }, size) => {
