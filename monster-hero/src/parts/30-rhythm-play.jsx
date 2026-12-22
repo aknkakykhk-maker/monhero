@@ -3194,6 +3194,7 @@ if(settings.timingDisplay==='METER'&&judgment!=='MISS'&&typeof deltaMs==='number
   // 結果の声(30-rhythm-result-voice.jsx)は、お祝い・結果を出たら止める(もう一度・次へ・画面を離れる)。お祝いをタップで飛ばした時も止める
   const voiceScene=view.status==='celebrate'||view.status==='result';
   useEffect(()=>voiceScene?()=>RHYTHM_RESULT_VOICE.stop():undefined,[voiceScene]);
+  useEffect(()=>()=>RHYTHM_RESULT_VOICE.stop(),[]);   // お祝いに入る前に画面を離れた時も、用意した声を捨てる(次に別の助手で遊んだ時に残らないように)
   useEffect(()=>view.status==='celebrate'?RHYTHM_RESULT_VOICE.stopOnSkip():undefined,[view.status]);
   // celebrate画面: 出た瞬間に合成SEを1回鳴らし、既定の時間で自動的にresultへ進む。
   // 依存はview.statusだけにしてある。もしview.comboなど毎ノーツ変わる値を依存に入れると、

@@ -29,12 +29,12 @@ const RHYTHM_RESULT_VOICE = (() => {
     return port.audio.decodeAudioData(await res.arrayBuffer());
   };
   const prepare = (tier, assistantId, calledIds, rand = Math.random) => {
-    if (ready && ready.tier === tier) return ready;
+    if (ready && ready.tier === tier && ready.asked === assistantId) return ready;
     ready = null;
     const who = RHYTHM_RESULT_VOICE_TIERS.includes(tier) ? rhythmResultVoiceWho(assistantId, calledIds, rand) : null;
     const port = RHYTHM_NOTE_SE_RUNTIME.voicePort();
     if (!who || !port || !(port.level > 0)) return null;   // 消音の時は読みもしない
-    const index = Math.min(RHYTHM_RESULT_VOICE_TAKES - 1, Math.floor(rand() * RHYTHM_RESULT_VOICE_TAKES)), one = { tier, who, index, buffer: null, fx: null };
+    const index = Math.min(RHYTHM_RESULT_VOICE_TAKES - 1, Math.floor(rand() * RHYTHM_RESULT_VOICE_TAKES)), one = { tier, who, index, asked: assistantId, buffer: null, fx: null };
     one.promise = load(rhythmResultVoiceSrc(who, tier, index)).then((b) => { one.buffer = b; return b; }).catch(() => null);
     if (RHYTHM_RESULT_VOICE_FX[tier]) load(RHYTHM_RESULT_VOICE_FX[tier]).then((b) => { one.fx = b; }).catch(() => {});
     ready = one;
