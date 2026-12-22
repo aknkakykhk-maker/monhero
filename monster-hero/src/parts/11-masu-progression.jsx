@@ -3062,6 +3062,48 @@ const buildFusionSoulRankInheritancePlan = ({
     nextMasu:previewMasu,
   };
 };
+// ===== 魂格を持つのに超越していないマスモンの救済(2026-12-22 社長「案A」) =====
+// 前の版の合体で、超越していない主に魂格が入り、Lv.400 から先へ進めなくなった個体を、超越済みにして続けられるようにする。
+// 足りなかった費用はもらわない。ふつうの遊び方ではこの形にならない(魂格進化は超越済みだけ・合体も超越済みの主だけ)。
+const SOUL_RANK_RESCUE_KEY = 'mh_masu_level_rescue_v1';               // { at, masus:[{id,name,levelCap,level}] }。1回だけの印
+const SOUL_RANK_RESCUE_BACKUP_KEY = 'mh_masu_level_rescue_backup_v1'; // 直す前の個体の写し
+const SOUL_RANK_RESCUE_SEEN_KEY = 'mh_masu_level_rescue_seen_v1';     // お知らせを見た印
+const needsSoulRankRescue = (masu) => !!masu && !isTranscended(masu) && normalizeSoulRankStage(masu.soulRankStage) > 0;
+// 合体の記録から「少なくともこれだけは受け取っていた」と言える絆経験値。言い切れなければ 0(足さない)
+//   ・記録に、超越済みかもしれない副(Lv.400超・転生あり)がちょうど1体で、その副が Lv.500超(=魂格を持っていた)のときだけ
+//   ・主が転生していると、転生で返した分と見分けられないので足さない
+//   ・主が合体の前に持っていた分は記録に無いので、数えない(少なめになる)
+const soulRankRescueKnownXp = (masu) => {
+  if (Math.floor(Number(masu?.reincarnateCount) || 0) > 0) return 0;
+  const history = Array.isArray(masu?.fusionHistory) ? masu.fusionHistory : [];
+  const maybe = history.filter(h => Number(h?.subBondLevel) > MAX_MASU_LEVEL_CAP || Number(h?.inheritedReincarnateCount) > 0);
+  if (maybe.length !== 1 || !(Number(maybe[0].subBondLevel) > SOUL_RANK_BASE_LEVEL)) return 0;
+  return history.slice(history.indexOf(maybe[0])).reduce((sum, h) => sum + donationDiamondValue(h?.xpGained), 0);
+};
+const buildSoulRankRescue = (masuMons) => {
+  const list = Array.isArray(masuMons) ? masuMons : [];
+  const before = list.filter(needsSoulRankRescue);
+  if (!before.length) return { changed:false, nextMasuMons:list, before, masus:[] };
+  const masus = [];
+  const nextMasuMons = list.map(masu => {
+    if (!needsSoulRankRescue(masu)) return masu;
+    // ほかの超越済みの個体と同じ状態にそろえる。足りない限界突破の回数ぶんの固有技ポイントもここで足す(1回につき1)。
+    //   強化ポイントは、起動時の補い(reconcileMasuPoints)が回数から足すので、ここでは足さない(二重にしない)
+    const breakthroughs = Math.max(0, Math.floor(Number(masu.rebirthCount) || 0));
+    const missingBreakthroughs = Math.max(0, FINAL_BREAKTHROUGH_COUNT - breakthroughs);
+    const fixed = normalizeMasuProgression({
+      ...masu, transcended:true, levelCap:soulRankLevelCap(masu.soulRankStage),
+      rebirthCount:breakthroughs + missingBreakthroughs,
+      uniqueSkillPoints:Math.max(0, Math.floor(Number(masu.uniqueSkillPoints) || 0)) + missingBreakthroughs,
+    });
+    // 足りない分だけを、ふつうの経験値と同じ道で足す(上がったLvの超越P・魂格Pも同じ計算で入る)
+    const missing = Math.max(0, soulRankRescueKnownXp(masu) - donationDiamondValue(fixed.bondXp));
+    const next = missing > 0 ? applyBondXpGain(fixed, missing).masu : fixed;
+    masus.push({ id:masu.id, name:masu.name, levelCap:next.levelCap, level:masuBondLevelInfo(next).level });
+    return next;
+  });
+  return { changed:true, nextMasuMons, before, masus };
+};
 // 転生の消費ダイヤ。画面の表示と実処理で必ずこの関数を使う。
 // (以前は画面だけが「レベル×100」で計算しており、実際に引かれる額の倍が表示され、
 //  そのぶんダイヤを持っていないと転生ボタンを押せない状態になっていた)

@@ -337,10 +337,10 @@ const MONSUC_RANK_COLS = 'run_id,user_name,child_name,species,lineage,dye,stats,
 const MONSUC_RANK_COLS_V5 = 'run_id,user_name,child_name,species,lineage,dye,stats,tech_count,lv,power,grade,place,loyal,pop,techs,tech_detail';
 const MONSUC_RANK_COLS_LEGACY = 'run_id,user_name,child_name,species,lineage,dye,stats,tech_count,lv,power,grade,place';
 const MONSUC_RANK_COLS_TRY = [MONSUC_RANK_COLS_V7, MONSUC_RANK_COLS, MONSUC_RANK_COLS_V5, MONSUC_RANK_COLS_LEGACY]; // 新しい列から順に試す
-const monsucRankGet = async (path, withCount) => {
+const monsucRankGet = async (path, withCount, signal) => {
   try {
     const headers = withCount ? { ...SB_HEADERS, Prefer: 'count=exact' } : SB_HEADERS;
-    const r = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, { headers, cache: 'no-store' });
+    const r = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, { headers, cache: 'no-store', signal });
     if (!r.ok) return null;
     const rows = await r.json();
     if (!Array.isArray(rows)) return null;
@@ -348,6 +348,15 @@ const monsucRankGet = async (path, withCount) => {
     if (withCount) { const m = /\/(\d+)$/.exec(r.headers.get('content-range') || ''); total = m ? Number(m[1]) : null; }
     return { rows, total };
   } catch (_) { return null; }
+};
+// 列を新しい順に変えて読む。返事が来ないときは、全部合わせて MONSUC_RANK_TIMEOUT_MS で打ち切る(前は打ち切りが無く「読みこみ中…」のままだった・2026-12-22)
+const monsucRankGetTry = async (pathOf, withCount) => {
+  const ac = typeof AbortController === 'function' ? new AbortController() : null;
+  const timer = ac ? setTimeout(() => ac.abort(), MONSUC_RANK_TIMEOUT_MS) : null;
+  try {
+    for (const cols of MONSUC_RANK_COLS_TRY) { const x = await monsucRankGet(pathOf(cols), withCount, ac ? ac.signal : undefined); if (x) return x; if (ac && ac.signal.aborted) return null; } // v6 未適用なら v5 の列、v5 も未適用なら今までの列で読み直す
+    return null;
+  } finally { if (timer) clearTimeout(timer); }
 };
 // lineage を渡すと血統別。上位の一覧と自分の順位は分けて読む(2026-11-16 UI改修: 一覧が届き次第出し、自分の順位は後から足す)
 const monsucRankViewOf = (lineage, beta) => {
@@ -357,8 +366,7 @@ const monsucRankViewOf = (lineage, beta) => {
 // 上位の一覧 { rows, total, sent }(失敗は null)
 const monsucRankReadTop = async ({ beta = 2, lineage = null } = {}) => {
   const { view, where, limit } = monsucRankViewOf(lineage, beta);
-  let top = null;
-  for (const cols of MONSUC_RANK_COLS_TRY) { top = await monsucRankGet(`${view}?select=${cols}${where}&order=place.asc,run_id.asc&limit=${limit}`, true); if (top) break; } // v6 未適用なら v5 の列、v5 も未適用なら今までの列で読み直す
+  const top = await monsucRankGetTry((cols) => `${view}?select=${cols}${where}&order=place.asc,run_id.asc&limit=${limit}`, true);
   if (!top) return null;
   const sent = (await monsucRankSentList()).filter(id => /^[A-Za-z0-9_-]{1,64}-[A-Za-z0-9]{6,32}$/.test(id));
   return { rows: top.rows, total: top.total, sent };
@@ -368,8 +376,7 @@ const monsucRankReadMine = async ({ beta = 2, lineage = null, sent = [] } = {}) 
   const ids = (Array.isArray(sent) ? sent : []).filter(id => /^[A-Za-z0-9_-]{1,64}-[A-Za-z0-9]{6,32}$/.test(id));
   if (ids.length === 0) return null;
   const { view, where } = monsucRankViewOf(lineage, beta);
-  let m = null;
-  for (const cols of MONSUC_RANK_COLS_TRY) { m = await monsucRankGet(`${view}?select=${cols}${where}&run_id=in.(${ids.map(encodeURIComponent).join(',')})&order=place.asc&limit=1`, false); if (m) break; } // v6 未適用なら v5 の列、v5 も未適用なら今までの列で読み直す
+  const m = await monsucRankGetTry((cols) => `${view}?select=${cols}${where}&run_id=in.(${ids.map(encodeURIComponent).join(',')})&order=place.asc&limit=1`, false);
   return m && m.rows[0] ? m.rows[0] : null;
 };
 // { rows, total, mine, sent }(従来のまとめ読み)

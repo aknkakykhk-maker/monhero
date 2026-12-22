@@ -530,6 +530,7 @@
 | `mh_masu_level_cap_compensation_notice_v1` / `mh_masu_level_cap_compensation_notice_seen_v1` | 上記移行で配ったダイヤの補償の案内と、その既読 |
 | `mh_inherited_unique_level_compensation_v1` / `mh_inherited_unique_level_compensation_pending_v1` | 継承固有技Lvの補償を一度だけ行うフラグと、その途中経過 |
 | `mh_unique_lineage_dedupe_migrated_v1` | 継承固有技の系統IDの重複を一度だけ整理した記録 |
+| `mh_masu_level_rescue_v1` / `mh_masu_level_rescue_backup_v1` / `mh_masu_level_rescue_seen_v1` | 魂格を持つのに超越していないマスモンを一度だけ直した記録(直した個体の名前と上限)・直す前の個体の写し・お知らせの既読。直す物が無い人には書かない |
 | `mh_changelog_timed_seen_fix_v1` | 時刻で出しはじめるお知らせ(`visibleFrom`)を、始まる前に既読にしてしまった端末で一度だけ未読へ戻した記録。外すのは `visibleFrom` を持つ項目だけで、ほかの既読には触らない |
 | `mh_monster_roster_sets_migrated_v1` | 編成セット形式への一度きり移行 |
 | `mh_login_pt_to_xp_v1` | 誤って配ったログインポイントを XP へ一度だけ振り替えた記録 |
