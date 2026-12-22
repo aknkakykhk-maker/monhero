@@ -5140,7 +5140,7 @@ function MonsterHeroGame() {
   // セーブ読込後のタイトル中に、最初のHOMEで必ず使う画像だけを最優先で先読みする。
   // 完了をタイトル操作やHOME遷移の条件にはせず、失敗時も通常のimg読込へそのまま任せる。
   useEffect(() => {
-    if (bootPhase !== 'TITLE' || !dataLoaded) return;
+    if (bootPhase !== (bootDoorOn() ? 'ENTRY_READY' : 'TITLE') || !dataLoaded) return;
     const pastureUrls = homePastureMasumons.map(masu => {
       const base = ALL_PLAYER_MONSTERS[masu.baseId];
       return base?.imgUrl || base?.iconUrl;
@@ -7433,7 +7433,9 @@ function MonsterHeroGame() {
         if (image.complete) image.onload();
       });
       say('タイトルBGMを準備中');
-      if (!await Audio_.prepareBGM(bgmArrangement.title, 5000).catch(() => false)) throw new Error('title BGM unavailable');
+      // 円盤石の扉はタイトルの曲を流さずに HOME へ進むので、先に取るのは HOME の曲
+      const firstBgm = bootDoorOn() ? ((k) => (k && !String(k).startsWith('__') ? k : bgmArrangement.title))(bgmKeyForState(onboarded ? 'HOME' : 'PROFILE', 0, null, false, false)) : bgmArrangement.title;
+      if (!await Audio_.prepareBGM(firstBgm, 5000).catch(() => false)) throw new Error('title BGM unavailable');
       bootLoadDone('audio/bgm-title-theme.mp3');
       await Audio_.prepareSE(5000).catch(() => false);
       say('冒険の準備をととのえています');
@@ -7520,6 +7522,31 @@ function MonsterHeroGame() {
     }, delay));
     return () => retryTimers.forEach(clearTimeout);
   }, [bootPhase, bgmArrangement.title]);
+
+  // 円盤石の扉: 1回押したら、音の解除と HOME の支度を同時に始める(タイトル・入場の段は通らない)。写しの扉が上で回るあいだに HOME を組み立てる
+  const bootDoorRef = useRef(null);
+  const startFromDoor = () => {
+    if (entryAnimatingRef.current || bootPhase !== 'ENTRY_READY' || titleModal) return;
+    entryAnimatingRef.current = true; setEntryAnimating(true);
+    // iOS は押した処理の中で始めた音だけを許すので、ここで解除と HOME の曲を始める
+    if (!audioMuted) {
+      Audio_.setEnabled(true);
+      try { Promise.resolve(Audio_.unlock(true)).catch(() => false).then(() => { if (Audio_.isContextRunning()) { bootSoundUnlockedRef.current = true; setBootSoundUnlocked(true); } }); } catch {}
+    }
+    const needsAssistantChoice = !onboarded && !assistantChosen;
+    const next = needsAssistantChoice ? 'ASSISTANT_SELECT' : (onboarded ? 'HOME' : 'PROFILE');
+    if (!audioMuted) { try { const key = bgmKeyForState(next, 0, null, false, false); if (key && !String(key).startsWith('__')) Promise.resolve(Audio_.playBGM(key)).catch(() => false); } catch {} }
+    const door = bootDoorPlay(bootCalm); bootDoorRef.current = door;
+    const slow = setTimeout(() => door.wait('世界を構築しています…'), 1200);
+    const ready = Promise.race([Promise.resolve().then(prepareGameEntry).catch(() => {}), new Promise(r => setTimeout(r, 1900))]);
+    // 押した手ごたえと、扉が動き出すのを1コマ見せてから、重い HOME の組み立てに入る
+    setTimeout(() => {
+      setGameState(next);
+      if (!onboarded && !needsAssistantChoice) { setTutorialKind('intro'); setTutorialStep(0); }
+      setBootPhase('GAME');
+      ready.then(() => requestAnimationFrame(() => requestAnimationFrame(() => { clearTimeout(slow); door.open(); })));
+    }, 90);
+  };
 
   const prepareGameEntry = async () => {
     try {
@@ -14027,7 +14054,7 @@ function MonsterHeroGame() {
     entryAnimatingRef.current = false; setEntryAnimating(false);
     setEnteringSlow(false);
     setTitleFromBoot(false);
-    setBootPhase('TITLE');
+    setBootPhase(bootDoorOn() ? 'ENTRY_READY' : 'TITLE');
   };
 
   // Give up mid-run: record current score to ranking, award rewards, then show the final result screen (gaveUp)
@@ -21136,6 +21163,12 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
   // 起動の画面(2026-12-05 社長「起動時の画面も一新したい」)。形は index.html の .mhb-*(静的な画面と同じ物)。
   // 進み具合は --p の1つの値で、ゲージ・歩くモッチー・夜の幕が一緒に動く(transform と opacity だけ)。
   // 静的な画面は、こちらの背景の絵が出てから消す(bootArtShown)。同じ形が下にできてから上を外すので、切り替わりで跳ねない
+  if ((bootPhase === 'LOADING' || bootPhase === 'ENTRY_READY') && bootDoorOn()) return (
+    <><BootDoorScreen ready={bootPhase==='ENTRY_READY'} pct={pct} label={bootProgress.label} art={titleArtSrc(titleArt, titleShape)} artId={resolveTitleArt(titleArt)} shape={/-wide\./.test(titleArtSrc(titleArt, titleShape))?'wide':/-square\./.test(titleArtSrc(titleArt, titleShape))?'square':'portrait'}
+      artOn={bootArtOn} artInstant={bootArtInstant} onArt={bootArtShown} onArtFail={bootArtFailed} calm={bootCalm} pressed={entryAnimating} onStart={startFromDoor}
+      unread={hasUnreadChangelog?changelogUnreadCount:0} onNews={openChangelog} onSettings={()=>setShowTitleSettings(true)} playerId={titlePlayerId} modal={bootPhase==='ENTRY_READY'?titleModal:null}/>
+      {updateNotice}{storageTroubleNotice}{typeof CloudConflictNotice==='function'&&<CloudConflictNotice/>}{typeof OtherTabNotice==='function'&&<OtherTabNotice/>}</>
+  );
   if (bootPhase === 'LOADING' || bootPhase === 'ENTRY_READY') return (
     <><main className={`mh-boot-screen mhb ${bootCalm?'is-calm':''} ${bootPhase==='LOADING'&&pct>=100?'is-full':''} ${bootPhase==='ENTRY_READY'?'is-ready':''} ${entryAnimating?'is-entering':''}`} style={{'--p':pct/100}}>
       <i className="mhb-sky" aria-hidden="true"></i><img className={`mhb-art ${bootArtOn?'is-on':''} ${bootArtInstant?'is-now':''}`} data-boot-bg src={titleArtSrc(titleArt, titleShape)} alt="" aria-hidden="true" onLoad={bootArtShown} onError={bootArtFailed}/><i className="mhb-veil" aria-hidden="true"></i>

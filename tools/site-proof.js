@@ -48,6 +48,8 @@ function normalize(input,counts) {
   text = replaceOne(text, /^var GAME_BUILD = '[a-f0-9]{12}';$/gm, "var GAME_BUILD = '000000000000';");
   text = replaceOne(text, /^window\.__mhBuildDate = '\d{4}-\d\d-\d\d \d\d:\d\d';$/gm,
     "window.__mhBuildDate = '0000-00-00 00:00';");
+  // 起動の扉の印(新しいホームの印から打つ)。印の無い古い版もあるので、有るときだけ戻す
+  text = text.replace(/^var BOOT_DOOR_RELEASE = (?:true|false);$/gm, 'var BOOT_DOOR_RELEASE = false;');
   if (counts) text = replaceOne(text, /\n<script id="mh-rhythm-counts">[\s\S]*?<\/script>/g, '');
   text = text.replace(/(<script src="data\/[^"?]+\.js\?v=|<link rel="stylesheet" href="tailwind\.css\?v=)[0-9a-f]{12}"/g,
     (_, prefix) => prefix + '000000000000"');
