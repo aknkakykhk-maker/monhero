@@ -10,9 +10,7 @@ description: Update the in-game changelog (更新履歴), the help pages (ヘル
 
 ## 守ること(ルートの CLAUDE.md ⑤ から移した本文。ここが正本)
 
-手順はスキルにしてある。**`changelog-help-update` スキルを開いてから始める**
-(`.claude/skills/changelog-help-update/SKILL.md`)。詳細と経緯:
-[`docs/rules/CHANGELOG_HELP.md`](../../../docs/rules/CHANGELOG_HELP.md)
+経緯の記録(読まなくてよい): [`docs/history/rules/CHANGELOG_HELP.md`](../../../docs/history/rules/CHANGELOG_HELP.md)
 
 - ゲームに何か追加・変更したら、**更新履歴(`monster-hero/data/changelog.js`)だけでなく、
   ヘルプ(`monster-hero/data/help.js`)にも必ず反映する**。「更新履歴には書いたがヘルプには
@@ -311,17 +309,13 @@ node tools/changelog/external-link-check.js           # link を書いたとき
 ## 8. 公開まで
 
 **マージの前に、お知らせ(更新履歴・助手の告知)の文を窓口(モンヒロくん)へ送って見てもらう**(2026-10-23 社長が選択)。
-窓口は §0-3 の3つで確かめて返す。返事が来るまでマージしない(窓口の会話自身が書いたときは、自分で §0-3 を読み直してから)。
-
-CLAUDE.md ②③のとおり、**確認を取らずに最後まで進める**。
+窓口は §0-3 の3つで確かめて返す。返事が来るまでマージしない(窓口の会話自身が書いたときは、自分で §0-3 を読み直してから)。待つのはこの文の返事だけで、ほかは聞かずに進める。
 
 ```bash
 node tools/build.js                      # 忘れると変更が反映されない
 node tools/run-checks.js --area required 2>&1 | tail -20
 git add -A && git commit
-node tools/merge-main.js                 # ★PRを作る直前に main を取り込む(生成物・更新履歴のぶつかりは道具が解く)
-git push -u origin <branch>
-# PR作成 → squash merge → git fetch origin main && git reset --hard origin/main
+# PR とマージは AGENTS.md「PR とマージ」の順番で(node tools/ctx.js ship)
 ```
 
 ## 実際に踏んだ落とし穴

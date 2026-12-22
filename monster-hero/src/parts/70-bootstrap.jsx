@@ -2697,7 +2697,7 @@ const createAnimationStyle = () => {
     [data-tactics-look] .mon-idle img { filter: none !important; }
     /* 手のひらは技のあいだだけ見せる */
     [data-tactics-look] [data-enemy-skill] > [data-kz-palm], [data-tactics-look] [data-enemy-attack] > [data-kz-palm] { visibility: visible; }
-    /* 見えていない手のひらの絵は、コマを回さない(待っているあいだも毎コマ描き直していた。2026-12-22 社長「今より軽く」) */
+    /* 見えていない手のひらの絵は、コマを回さない(待っているあいだも毎コマ描き直していた。2026-12-22) */
     [data-tactics-look] :not([data-enemy-skill]):not([data-enemy-attack]) > [data-kz-palm] [data-btfx-glyph] { animation: none; }
     [data-tactics-look] [data-enemy-motion] > span > img { filter: none !important; }
     [data-tactics-look] [data-enemy-ring]::before, [data-tactics-look] [data-slot-circle] { filter: none !important; }

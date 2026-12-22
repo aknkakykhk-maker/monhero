@@ -7,7 +7,7 @@
 ## 最初に打つもの
 
 ```
-node tools/ctx.js decisions friend     社長の決めごと(進め方 + この部に関わる行だけ)
+node tools/ctx.js decisions friend     いま効いている進め方の決めと、この部に関わる行
 node tools/ctx.js brief               いまの状態
 ```
 
@@ -46,4 +46,4 @@ node tools/ctx.js brief               いまの状態
 
 - [`docs/progress/assistant-peer/FRIEND-VISIT-BUILD.md`](../../docs/progress/assistant-peer/FRIEND-VISIT-BUILD.md)
 
-会話が長くなったら: `node tools/ctx.js handoff friend --write`(引き継ぎメモ → 新しい会話。[`SESSION_HANDOFF.md`](../rules/SESSION_HANDOFF.md))
+会話が長くなったら: `node tools/ctx.js handoff friend --write`(引き継ぎメモ → 窓口へ。[`SESSION_HANDOFF.md`](../rules/SESSION_HANDOFF.md))
