@@ -79,9 +79,10 @@ async function run(browser, name, viewport, rotate) {
   ok(`${name}: 押した場所のサブレーンが光る`, !wrong.length, wrong.join(' ') || pick.join('・'));
   ok(`${name}: 絵の上でも、押した場所の床が明るくなる`, !dark.length, dark.join(' '));
   // ③ 演奏の途中で向きを変える
-  if (rotate) await page.evaluate(() => RHYTHM_VIEW_ROTATION.set(0)); else await page.setViewportSize({ width: viewport.height, height: viewport.width });
+  // 回した横では、実際に端末を横へ倒す(自前の回転をやめて、端末の向きに従うところまで見る)
+  const was = g.box; await page.setViewportSize({ width: viewport.height, height: viewport.width });
   await page.waitForTimeout(1500); g = await geometry();
-  ok(`${name}: 途中で向きを変えても、板の大きさがそろう`, Math.abs(g.cw - g.w) < 1.5 && Math.abs(g.ch - g.h) < 1.5 && !!g.on, `エリア ${g.w.toFixed(0)}×${g.h.toFixed(0)} / 板 ${g.cw.toFixed(0)}×${g.ch.toFixed(0)}`);
+  ok(`${name}: 途中で向きを変えても、板の大きさがそろう`, Math.abs(was.r - g.box.r) > 100 && Math.abs(g.cw - g.w) < 1.5 && Math.abs(g.ch - g.h) < 1.5 && !!g.on, `エリア ${g.w.toFixed(0)}×${g.h.toFixed(0)} / 板 ${g.cw.toFixed(0)}×${g.ch.toFixed(0)}`);
   if (SHOTS) await page.screenshot({ path: path.join(SHOTS, name + '-向きを変えたあと.png') });
   // ④ WebGL を取り上げる
   await page.evaluate(() => document.querySelector('[data-rhythm-note-canvas]').getContext('webgl').getExtension('WEBGL_lose_context').loseContext()); await page.waitForTimeout(1500);
