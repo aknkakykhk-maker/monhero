@@ -194,7 +194,7 @@ const BEAT_QUEST_BATTLE_CSS = `
 .mhqs .band small{font-size:11px;color:#fde68a;flex:0 0 auto}
 /* 敵の攻撃の題は「敵の名前の」と「技名」の間で折れて2行まで(r1222-065)。帯が下の敵のライフに掛からないよう、行間と余白を詰める */
 .mhqs-foe .band{align-items:center;padding-block:5px}
-.mhqs-foe .band em{white-space:normal;overflow:visible;text-overflow:clip;word-break:keep-all;overflow-wrap:anywhere;text-wrap:balance;line-height:1.15;font-size:15px;text-align:center}
+.mhqs-foe .band em{white-space:normal;overflow:visible;text-overflow:clip;word-break:keep-all;overflow-wrap:anywhere;line-height:1.15;font-size:15px;text-align:center}
 @media (max-width:360px){.mhqs-foe .band em{font-size:14px}.mhqs-foe .band{gap:6px;padding-inline:10px}}
 .mhqs .band .fin{flex:0 0 auto;font-style:normal;font-size:11px;font-weight:900;color:#1a1300;background:#fde047;padding:1px 6px;border-radius:8px;align-self:center}
 .mhqs .foe{position:absolute;left:30%;right:0;top:11%;height:40%}
@@ -1613,7 +1613,7 @@ const BeatQuestPolishField = ({ b, pred, fp, active, icons, wide }) => {
         {b.members.map((m, i) => <div key={i} className={`f p${i === front ? 0 : rest.indexOf(i) + 1}${n === 1 ? ' solo' : ''}`}><BeatQuestSceneArt m={m} size={BEAT_QUEST_POLISH_ART} className={m.hp <= 0 ? 'down' : ''} /></div>)}
       </div>
       <div data-beat-quest-foe className="bqp-plate">
-        <p className="nm"><BeatQuestEl el={beatQuestElOf(b.foe.sp)} /><b>{b.foe.name}</b>{kind.label && kind.label !== b.foe.name ? <small>{kind.label}</small> : null}
+        <p className="nm"><BeatQuestEl el={beatQuestElOf(b.foe.sp)} /><b style={{ '--n': Math.max(1, String(b.foe.name || '').length) }}>{beatQuestFoeNameWrap(b.foe.name)}</b>{kind.label && kind.label !== b.foe.name ? <small>{kind.label}</small> : null}
           <span className="hpn"><b data-beat-quest-foe-hp-num>{hp.toLocaleString()}</b>/{max.toLocaleString()}</span></p>
         <div className="bqv-bar" data-beat-quest-foe-hp>
           <i className="cur" style={{ width: pct(hp) }} />
@@ -1644,7 +1644,7 @@ const BeatQuestBossIntro = ({ b, paused }) => {
   const due = !!key && b.foe.kind === 'boss' && !b.log.length && !b.over && !paused;
   const [on, setOn] = React.useState(false);
   React.useEffect(() => { if (!due || BEAT_QUEST_BOSS_SEEN.key === key) return undefined; BEAT_QUEST_BOSS_SEEN.key = key; setOn(true); if (typeof Audio_ === 'object' && Audio_ && typeof Audio_.fgPlaySeFile === 'function') Audio_.fgPlaySeFile('audio/se-raid-gong.mp3'); const t = setTimeout(() => setOn(false), 1350); return () => clearTimeout(t); }, [due, key]);
-  return on ? <div className="bqp-boss" data-beat-quest-boss-intro onClick={() => setOn(false)}><BeatQuestBodyImage sp={b.foe.look || b.foe.sp} src={beatQuestMonImg(b.foe.look || b.foe.sp)} /><p><small>ボス</small><b>{b.foe.name}</b></p></div> : null;
+  return on ? <div className="bqp-boss" data-beat-quest-boss-intro onClick={() => setOn(false)}><BeatQuestBodyImage sp={b.foe.look || b.foe.sp} src={beatQuestMonImg(b.foe.look || b.foe.sp)} /><p><small>ボス</small><b>{beatQuestFoeNameWrap(b.foe.name)}</b></p></div> : null;
 };
 const BeatQuestPolishMem = ({ m, now, foeEl, inc = null, hate = 0, aimed = false }) => {
   const g = Number.isFinite(m.guts) ? m.guts : BEAT_QUEST_GUTS_MAX, name = m.name || beatQuestMonName(m.sp);
@@ -2595,7 +2595,7 @@ const BEAT_QUEST_POLISH_CSS = `
 .bqp-field.foeturn .p0{height:46cqh;width:50cqw}
 .bqp-plate{position:absolute;z-index:4;left:0;right:0;top:0;padding:5px 10px 9px;background:linear-gradient(#20160dee,#20160dc4 70%,transparent);color:#fff3d6}
 .bqp-plate .nm{display:flex;align-items:center;gap:5px;margin:0;min-width:0}
-.bqp-plate .nm>b{font:900 20px/1.3 var(--bq-serif);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.bqp-plate .nm>b{--fs:20px;font:900 clamp(14px,calc((100cqw - 205px) / var(--n,6)),var(--fs))/1.12 var(--bq-serif);min-width:0;word-break:keep-all;overflow-wrap:anywhere;text-wrap:balance} /* 長い名前は字を14pxまで小さくし、それでも入らない時だけ「の」のあとで2行(r1222-065) */
 .bqp-plate .nm>small{flex:none;font-size:11px;font-weight:800;color:#ffd58a}
 .bqp-plate .hpn{margin-left:auto;flex:none;font-size:11px;font-weight:700;color:#e9d6b0;font-variant-numeric:tabular-nums}
 .bqp-plate .hpn b{font-size:20px;font-weight:900;color:#fff}
@@ -2672,7 +2672,7 @@ const BEAT_QUEST_POLISH_CSS = `
  .bqp-pred b{font-size:24px}
  .bqp-mem{padding-inline:6px}.bqp-mem .lf b{font-size:16px}
  .bqv-camp .bqp-main .bqb{min-height:46px}
- .bqp-plate .nm>b,.bqp-plate .hpn b{font-size:16px}
+ .bqp-plate .nm>b{--fs:16px}.bqp-plate .hpn b{font-size:16px}
  .bqp-sub,.bqp-order{top:50px}
  .bqp-order{right:auto;left:88px} /* 背の高い敵の顔に、番の順の顔が重ならない所へ */
  .bqp-next{top:78px;padding:3px 8px}.bqp-next:not(.now) :is(b,.bqv-dan){display:none}.bqp-next img{width:24px;height:24px}
@@ -2750,7 +2750,7 @@ const BEAT_QUEST_POLISH_CSS = `
 .bqp-boss img{position:absolute!important;left:-6%;top:6%;width:112%!important;height:66%!important;max-width:none;object-fit:contain;object-position:center;animation:bqpBossArt 1.35s cubic-bezier(.15,.8,.3,1) both;filter:drop-shadow(-2px -2px 0 #ffe9b0) drop-shadow(0 14px 10px #000)}
 .bqp-boss p{position:absolute;left:0;right:0;top:66%;margin:0;padding:12px 10px 14px;text-align:center;color:#fff3d6;border:0 solid transparent;border-image:url('images/ui/beat-quest-battle/battle-threat.png') 24 fill / 14px / 0 stretch;animation:bqpBossName 1.35s cubic-bezier(.15,.9,.3,1) both}
 .bqp-boss small{display:block;font:900 13px/1.3 var(--bq-serif);color:#ffd58a;letter-spacing:.2em}
-.bqp-boss b{display:block;font:900 min(11cqw,46px)/1.15 var(--bq-serif);white-space:nowrap}
+.bqp-boss b{display:block;font:900 min(11cqw,46px)/1.15 var(--bq-serif);word-break:keep-all;overflow-wrap:anywhere;text-wrap:balance}
 @keyframes bqpBossOut{0%{opacity:0}8%,82%{opacity:1}100%{opacity:0}}
 @keyframes bqpBossArt{0%{transform:scale(1.7) translateY(8%);filter:brightness(0)}22%{transform:scale(1.06);filter:brightness(0)}30%{filter:brightness(2.2) drop-shadow(0 0 0 #000)}46%{transform:scale(1);filter:none}100%{transform:scale(1.05)}}
 @keyframes bqpBossName{0%,14%{transform:translateX(-105%)}30%{transform:none}84%{transform:none}100%{transform:translateX(16%)}}
