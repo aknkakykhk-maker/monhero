@@ -2378,6 +2378,7 @@ function MonsterHeroGame() {
     ownedItemsRef.current = nextItems;
     setOwnedItems(nextItems);
     try { await storeSet('mh_owned_items', nextItems, false); } catch { return null; }
+    void saveMissionProgress('itemUse');
     return assistantLifeFurnGive(who, key);
   };
   // 🏥 特別な治療を1枚使う(2026-11-12 社長・ビートP交換所 300P)。病院の回でけが・病気が残っているかを先に確かめ、持ち物を1枚減らして保存できたときだけ治す。

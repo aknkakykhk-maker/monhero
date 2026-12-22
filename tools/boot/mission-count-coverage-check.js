@@ -22,7 +22,7 @@ const bodyOf = (name) => {
 
 const COUNTED = {
   enhance: ['spendAptPoint', 'spendStatPoint', 'spendUniqueSkillPoint', 'commitUniqueBoostPlan', 'commitSoulTraitUpgrade', 'applyAutoEnhanceNow'],
-  itemUse: ['useBuddyTraitSeed', 'useAssistantPeerItem', 'giveAssistantLifeSolo', 'cureAssistantLifeBody', 'commitSoulTraitRespec', 'commitSoulCrystalUse',
+  itemUse: ['useBuddyTraitSeed', 'useAssistantPeerItem', 'giveAssistantLifeSolo', 'giveAssistantLifeFurn', 'cureAssistantLifeBody', 'commitSoulTraitRespec', 'commitSoulCrystalUse',
     'useUniqueSkillResetTicket', 'useBondResetScroll', 'useDyeItem', 'commitTranscendFruit'],
   market: ['buyMarketItem', 'exchangeSoulRankRespecByProof', 'exchangeHeroProofByShard', 'exchangeRhythmEventPoints',
     'buyCardPacks', 'buyTacticsPacks', 'exchangeTacticsShard', 'exchangeCardCatalog', 'buyCardStarter', 'exchangeCardPoints'],
