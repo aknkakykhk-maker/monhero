@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // モンサクのトレーニングの演出(MsxTrainAct)と結果の場面で、モンスター・仲間・題字が枠で切れない・帯や字に隠れないことを、育てられる全種族で確かめる。
 //   node tools/success/monsuc-act-fit-check.js            … 確かめるだけ
+//   node tools/success/monsuc-act-fit-check.js --part w390-a … その分だけ(CI)
 //   SHOT_DIR=<フォルダ> node tools/success/monsuc-act-fit-check.js … 種族を並べた止め絵も撮る
 // 2026-12-22 社長「友情タッグのとこでモンスターが切れてるとこがあった」。全種族を1画面に並べて描き、CSS の動きの時刻を手で進めて、絵の透明でない所だけを測る
 //   ① 育てる子の絵が場面の上・左右から出ない ② 友情タッグの帯が出ている間、頭が帯に隠れない ③ 帯の顔と題字が場面からはみ出さない
@@ -10,6 +11,7 @@ const fs = require('fs'); const path = require('path'); const http = require('ht
 const ROOT = path.resolve(__dirname, '..', '..'); const SHOT_DIR = process.env.SHOT_DIR || '';
 let chromium; try { ({ chromium } = require(path.join(ROOT, 'tools', 'node_modules', 'playwright'))); } catch (e) { console.log('SKIP: playwright が入っていないので確かめられません'); process.exit(0); }
 const { quietBootSeed, updateNoticeSeed } = require('../boot/quiet-boot-seed');
+const parts = require('../ci/parts').pick(['w390-a', 'w390-b', 'w320-a', 'w320-b']); // CI では台に分ける(1本で9分かかっていた)。手で打つと全部
 let failed = 0; const check = (n, ok, d = '') => { console.log(`${ok ? 'OK' : 'NG'}: ${n}${d ? ` — ${d}` : ''}`); if (!ok) failed++; };
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.PNG': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.json': 'application/json', '.mp3': 'audio/mpeg' };
 const SIZES = [['390×844', 366, 452], ['320×568', 304, 214]]; // 場面(.v-scene)の大きさ。実際の画面で測った値
@@ -78,7 +80,8 @@ const inPage = async ({ w, h, mode }) => {
   const server = await new Promise((r) => { const s = http.createServer((req, res) => { const f = path.join(ROOT, decodeURIComponent(req.url.split('?')[0])); if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); res.end(); return; } res.writeHead(200, { 'Content-Type': TYPES[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(res); }); s.listen(0, () => r(s)); });
   const browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
   const jobs = []; for (const z of SIZES) { for (const st of ['life', 'pow', 'wise', 'hit', 'eva', 'tough']) for (const k of ['none', 'tag2', 'tag4']) jobs.push([z, ['act', st, k]]); for (const [k, r] of [['tag2', 'great'], ['tag4', 'great'], ['tag2', 'ok'], ['none', 'great'], ['none', 'ok']]) jobs.push([z, ['res', 'pow', k, r]]); }
-  const only = process.env.ONLY; const todo = jobs.filter(([z, m]) => !only || `${z[0]} ${m.join(' ')}`.includes(only));
+  const only = process.env.ONLY; const nth = {}; const partOf = ([z]) => { const w = z[0].slice(0, 3); nth[w] = (nth[w] || 0) + 1; return `w${w}-${nth[w] % 2 ? 'a' : 'b'}`; }; // 大きさごとに、1つおきに2つへ
+  const todo = jobs.filter((j) => parts.includes(partOf(j))).filter(([z, m]) => !only || `${z[0]} ${m.join(' ')}`.includes(only));
   const work = async () => {
     const page = await browser.newPage({ viewport: { width: 3000, height: 2600 } }); await page.addInitScript(quietBootSeed()); await page.addInitScript(updateNoticeSeed());
     await page.goto(`http://localhost:${server.address().port}/monster-hero/index.html`, { waitUntil: 'load', timeout: 90000 });
