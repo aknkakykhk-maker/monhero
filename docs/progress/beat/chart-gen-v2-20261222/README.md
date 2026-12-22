@@ -15,6 +15,8 @@ sh tools/mode/stems/setup.sh <道具の場所>          1回だけ(約1GB。リ�
 node tools/mode/chart-make-v2.js --track <曲> --work <作業フォルダ> --stems-home <道具の場所>
 ```
 
+1分48秒の曲(Evans)で、分けるところから数字まで88秒だった(2026-12-22)。
+
 先に、いつもの解析(スキル `rhythm-song-add` の5)を済ませておく。5難易度の譜面と数字が作業フォルダに出る。ゲームのデータには入らない。HELL は `rhythm-hell-mix.js` が、分けた音を書き足した解析のときだけ同じ置き直しを通す(ほかの曲は変わらない)。
 
 ## 直しの言い方
