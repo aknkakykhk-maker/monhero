@@ -38,6 +38,8 @@ const slice = (from, to, fromIndex = 0) => {
 // 終わりの目印は依存の並びの頭だけ(後ろに runMode などが足されても切り出せるように。2026-11-07 runMode が足されて切り出せなくなった)
 const pred = slice('const getAttackPredictedDmg = useCallback(', ', [mainHero, turnBuffs, permaBuffs, enemyIntent');
 const predictedArrow = pred.text.slice('const getAttackPredictedDmg = useCallback('.length);
+// 予測が掛けるアシストカードの効果の倍率。下の比べは effMul=1 の実処理と突き合わせるので1倍(極限の倍率は battle-effects-as-written-check.js が見る)
+globalThis.cardEffectMultiplier = () => 1;
 // 運命のコイン・運命の輪(ゴースト・スプーキー)で積んだ「この子の連撃+10%」も、予測と実処理へ同じ本数が渡る。
 // 決めごと(withFateCombo ほか)は本体から取り出して、両方へ同じものを入れる
 const fateSrc = slice('// ==== 固有技「運命のコイン」', '// ★タクティクスバトルは敵の並びが別').text;

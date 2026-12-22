@@ -53,7 +53,7 @@ const near = (a, b) => Math.abs(a - b) < 1e-9;
   check('狐火があれば半分だけ受ける。数を見るだけでは狐火を減らさない', k.mine === 150 && k.fire === true && c.kyubiRef.current.kitsunebi[1].fires === 2 && other.fire === false);
   c.tacticsUnitsRef.current[3].downed = true;
   check('倒れた相方とは分け合わない', c.f(0, 353, [0]).partner === 0);
-  check('実際の受けと予告が、同じ関数を通る', app.includes('const share=tacticsShareHit(slotIdx,fd,targets);') && battle.includes('tacticsShareHit(slotIdx, reduced, aimedSlots).mine') && app.includes("writeKyubi('kitsunebi',k,after.next);"));
+  check('実際の受けと予告が、同じ関数を通る', app.includes('const share=tacticsShareHit(slotIdx,fd,targets);') && battle.includes('tacticsShareHit(slotIdx, reduced, aimedSlots)') && battle.includes('const taken = share ? share.mine : reduced;') && app.includes("writeKyubi('kitsunebi',k,after.next);"));
 }
 // ⑤ 結線
 const spawn = cut(app, 'const spawnEnemy = ', '勇者特性「トリックスタート」');
@@ -63,6 +63,7 @@ check('「動けない敵へ」は、同じターンに付いたスタンも見�
 check('そのスタンは、次のターンの予定にも次のWAVEにも残らない', /await handleEnemyTurn\([\s\S]{0,900}?stunnedThisTurnRef\.current=false;/.test(turn) && spawn.includes('resetReikon(); stunnedThisTurnRef.current=false;'));
 check('あつの挑発も、ふつうの攻撃と同じ「当たったとき」の処理を通る', (turn.match(/onOwnAttackLanded\(slotIdx,/g) || []).length === 2 && ['gainSweetStack(slotIdx,monId,card,true)', 'gainKusabi(slotIdx,monId)', 'rollKogare(', 'writeEnemyConfuse('].every((t) => cut(turn, 'const onOwnAttackLanded', '\n    };').includes(t)));
 check('時間を止めたターンは、ききの応援・きゅうこの譜面の残りを減らさない', turn.indexOf('const timeStoppedTurn=') < turn.indexOf('await handleEnemyTurn(') && /if\(!timeStoppedTurn\) writePermaBuffs\(p=>p\.kikiCardBonusTurns/.test(turn) && /if\(!timeStoppedTurn\) writePermaBuffs\(p=>p\.kyukoCutTurns/.test(turn));
+check('相方が引き受ける予定の量も、相方の枠に出る', battle.includes('plannedSharedHit(i)') && battle.includes('share.partnerSlot === slotIdx ? sum + share.partner'));
 check('分け合った相方も、シールドと根性で受け止めてからライフが減る', app.includes('const pd=absorbHitAt(share.partnerSlot,share.partner);') && app.includes('fd=absorbHitAt(slotIdx,fd);') && ['spendTacticsExShield(', 'spendTacticsExKonjo('].every((t) => cut(app, 'const absorbHitAt=', 'targets.forEach(slotIdx=>{').includes(t)));
 check('WAVEの始めに、倒したターンの逢瀬を数えて記録を空にし、霊魂を消す', spawn.includes('settleOrihimeOuse(); resetReikon();'));
 const trick = cut(app, '勇者特性「トリックスタート」(ゴースト・スプーキー)の抽選', '// defValは');

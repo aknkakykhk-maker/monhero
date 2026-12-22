@@ -1211,7 +1211,7 @@ const use = (state, def, slot, monId, now, extra = {}) => {
   check('本体: 時間停止中は残りターンを減らさない・敵の次の行動を決め直さない・根性・アクアフィールド・パンドラの反動へ結線してある',
     /tacticsExFrozenRef\.current = true;/.test(app) && (app.match(/if\(!tacticsExFrozenRef\.current\) advanceEnemyIntents\(/g) || []).length === 3
     && /iceLockRefreshed && timeStopSlot==null/.test(app) && /timeStopSlot==null&&\(fateWheelRef/.test(app) && /if\(timeStopSlot==null\)\{ setTurnBuffs\(activeTurnBuffs\); writeNextTurnBuffs\(\{\}\); \}/.test(app)
-    && /spendTacticsExKonjo\(tacticsExStateRef\.current,units,slotIdx/.test(app) && /aquaStackFromCard\(slotIdx,card\)==='finale'/.test(app) && /clearTacticsAllyDebuffs\(\)/.test(app)
+    && /spendTacticsExKonjo\(tacticsExStateRef\.current,units,at/.test(app) && /aquaStackFromCard\(slotIdx,card\)==='finale'/.test(app) && /clearTacticsAllyDebuffs\(\)/.test(app)
     && /tacticsExAquaOf\(tacticsExStateRef\.current,tacticsUnitsRef\.current,live\.now\)/.test(app) && /setTacticsNextSlotBuff\(slot,'pandoraLockTurns',1\)/.test(app)
     && /presentLevel:def\.present&&raidJackRunRef\.current\?tacticsRaidPresentLevel\(tacticsExNow\.turn\):null/.test(app) && /tacticsCritFixedNow\(slotIdx,card\)/.test(app) && /copied:tacticsExCopyableBuffs\(/.test(app));
 }
