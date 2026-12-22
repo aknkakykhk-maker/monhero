@@ -35,24 +35,24 @@ const RHYTHM_LIGHT_STRIPS=(()=>{
   ]);
 })();
 // 色。主の色と濃い色(#rrggbb)。solid … 下を隠す濃さ(暗い月など)。断面ごとの色は、初めて使うときに1回だけ混ぜて覚える
-const rhythmLightInk=(main,deep,solid=0)=>{const n=t=>{const v=parseInt(String(t).slice(1),16);return [(v>>16&255)/255,(v>>8&255)/255,(v&255)/255];};return {m:n(main),d:n(deep),solid,ramps:[]};};
+const rhythmLightInk=(main,deep,solid=0)=>{const n=t=>{const v=parseInt(String(t).slice(1),16);return [(v>>16&255)/255,(v>>8&255)/255,(v&255)/255];};return {m:n(main),d:n(deep),solid,ramps:[],hot:null,cool:null};};
 
 const rhythmCreateLightPen=(gl,host)=>{
   const VS='attribute vec2 aPos;attribute vec4 aColor;attribute float aPower;uniform vec2 uView;varying vec4 vColor;void main(){vColor=aColor*aPower;vec2 c=aPos/uView*2.0-1.0;gl_Position=vec4(c.x,-c.y,0.0,1.0);}';
   const FS='precision mediump float;varying vec4 vColor;void main(){gl_FragColor=vColor;}';
   const compile=(type,src)=>{const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(s)||'light pen shader');return s;};
   const prog=gl.createProgram();gl.attachShader(prog,compile(gl.VERTEX_SHADER,VS));gl.attachShader(prog,compile(gl.FRAGMENT_SHADER,FS));
-  gl.bindAttribLocation(prog,0,'aPos');gl.bindAttribLocation(prog,1,'aColor');gl.bindAttribLocation(prog,2,'aPower');gl.linkProgram(prog);
+  // 点の入り口は、ほかの描き手が使わない番号(5〜7。ほかは 0〜4 だけ)に置く。作った時に1回だけ開ければ、ずっと開けたままにできる
+  // (描くたびに開け閉めしない。前の描き手の入り口も、送ってある値もそのまま残るので、戻すのはシェーダー・入れ物・重ね方だけ = host.resume)
+  gl.bindAttribLocation(prog,5,'aPos');gl.bindAttribLocation(prog,6,'aColor');gl.bindAttribLocation(prog,7,'aPower');gl.linkProgram(prog);
   if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(prog)||'light pen link');
   const uView=gl.getUniformLocation(prog,'uView');
-  // 点の並び方(入り口3つと入れ物2つ)は、使える端末では筆専用の入れ物(VAO)に1回だけ覚えさせる。描くたびに開け閉めしなくて済み、
-  // 前の描き手(GL2D)の並び方も送ってある値もそのまま残るので、戻すのはシェーダー・入れ物・重ね方だけになる(host.resume)。使えない端末では、毎回3つとも開ける
-  const ext=typeof gl.getExtension==='function'&&typeof host.resume==='function'?gl.getExtension('OES_vertex_array_object'):null,vao=ext?ext.createVertexArrayOES():null;
   // 入れ物。点は 位置(4バイト×2)+ 色(4バイト)+ 濃さ(4バイト)= 16バイト。濃さを掛けるのは GPU 側(点ごとの計算を減らす)。いちばん混んだ所の点の数は rhythm-hit-light-check.js が見張る
   const MAX=16000,MAX_INDEX=80000,bytes=new ArrayBuffer(MAX*16),F=new Float32Array(bytes),U=new Uint32Array(bytes),B=new Uint8Array(bytes),I=new Uint16Array(MAX_INDEX),vb=gl.createBuffer(),ib=gl.createBuffer();
-  const layout=()=>{gl.enableVertexAttribArray(0);gl.enableVertexAttribArray(1);gl.enableVertexAttribArray(2);gl.vertexAttribPointer(0,2,gl.FLOAT,false,16,0);gl.vertexAttribPointer(1,4,gl.UNSIGNED_BYTE,true,16,8);gl.vertexAttribPointer(2,1,gl.FLOAT,false,16,12);};
-  if(vao){ext.bindVertexArrayOES(vao);gl.bindBuffer(gl.ARRAY_BUFFER,vb);layout();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);ext.bindVertexArrayOES(null);}
-  const leave=vao?()=>{ext.bindVertexArrayOES(null);host.resume();}:host.restore;
+  gl.bindBuffer(gl.ARRAY_BUFFER,vb);for(let i=5;i<8;i++)gl.enableVertexAttribArray(i);gl.vertexAttribPointer(5,2,gl.FLOAT,false,16,0);gl.vertexAttribPointer(6,4,gl.UNSIGNED_BYTE,true,16,8);gl.vertexAttribPointer(7,1,gl.FLOAT,false,16,12);
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);// 三角形の番号の入れ物を使うのは筆だけなので、つないだままにする
+  // 送る長さに切った窓は、64点・256番号きざみで1回だけ作って使い回す(毎コマ作ると、ごみ集めで止まりやすくなる)
+  const cutB=[],cutI=[],sendB=n=>{const k=(n+63)>>6;return cutB[k]||(cutB[k]=B.subarray(0,Math.min(MAX,k*64)*16));},sendI=n=>{const k=(n+255)>>8;return cutI[k]||(cutI[k]=I.subarray(0,Math.min(MAX_INDEX,k*256)));};
   let nv=0,ni=0,viewW=0,viewH=0,dpr=1,ink=null,strip=null,ramp=null,rows=0,points=0,area=0,dropped=0;
   // 重ね方が変わる所(三角形の番号の位置と、下を隠すか)。ふつうは光だけなので1つ
   const segAt=new Int32Array(64),segHide=new Uint8Array(64);let ns=1,hides=0;
@@ -95,8 +95,9 @@ const rhythmCreateLightPen=(gl,host)=>{
       if(!(g>.004))return;
       if(index===1){// 細い物(列が3つ)は、点を直接書く
         if(nv+11>MAX||ni+36>MAX_INDEX)return;const r=ink.ramps[1]||rampOf(ink,1),o=r[1],v=g>1?1:g,v2=v*.8,A=F,C=U,sx=s*(h+.2),sy=c*(h+.2),tx=s*(h*.52+.2),ty=c*(h*.52+.2),b=nv,p=b*4;
-        const set=(q,px,py,a)=>{A[q]=px;A[q+1]=py;C[q+2]=o;A[q+3]=a;},ax=x-c*l*.5,ay=y-s*l*.5,bx=x+c*l*.5,by=y+s*l*.5;
-        set(p,x-c*l,y-s*l,0);set(p+4,ax+tx,ay-ty,0);set(p+8,ax,ay,v2);set(p+12,ax-tx,ay+ty,0);set(p+16,x+sx,y-sy,0);set(p+20,x,y,v);set(p+24,x-sx,y+sy,0);set(p+28,bx+tx,by-ty,0);set(p+32,bx,by,v2);set(p+36,bx-tx,by+ty,0);set(p+40,x+c*l,y+s*l,0);
+        const cl=c*l,sl=s*l,ax=x-cl*.5,ay=y-sl*.5,bx=x+cl*.5,by=y+sl*.5;for(let i=2;i<44;i+=4)C[p+i]=o;
+        A[p]=x-cl;A[p+1]=y-sl;A[p+3]=0;A[p+4]=ax+tx;A[p+5]=ay-ty;A[p+7]=0;A[p+8]=ax;A[p+9]=ay;A[p+11]=v2;A[p+12]=ax-tx;A[p+13]=ay+ty;A[p+15]=0;A[p+16]=x+sx;A[p+17]=y-sy;A[p+19]=0;A[p+20]=x;A[p+21]=y;A[p+23]=v;
+        A[p+24]=x-sx;A[p+25]=y+sy;A[p+27]=0;A[p+28]=bx+tx;A[p+29]=by-ty;A[p+31]=0;A[p+32]=bx;A[p+33]=by;A[p+35]=v2;A[p+36]=bx-tx;A[p+37]=by+ty;A[p+39]=0;A[p+40]=x+cl;A[p+41]=y+sl;A[p+43]=0;
         for(let i=0;i<36;i++)I[ni+i]=b+LENS[i];nv+=11;ni+=36;return;}
       const n=RHYTHM_LIGHT_STRIPS[index].n;if(nv+n*3+2>MAX||ni+n*30>MAX_INDEX)return;const r=ink.ramps[index]||rampOf(ink,index),o=r[n>>1],head=nv;put(x-c*l,y-s*l,o,0);const b=nv;api.begin(index);
       for(let i=-1;i<=1;i++){const w=i?h*.52+.2:h+.2,px=x+c*l*i*.5,py=y+s*l*i*.5;api.row(px+s*w,py-c*w,px-s*w,py+c*w,i?g*.8:g);}
@@ -119,7 +120,7 @@ const rhythmCreateLightPen=(gl,host)=>{
     },
     // まん中がいちばん明るく、外へ消える丸(断面 index を、中心から外へ使う)。大きさに合わせて分け方を変える
     dot(index,x,y,rx,ry,g){
-      if(!(g>.004)||!(rx>0))return;const s=RHYTHM_LIGHT_STRIPS[index],mid=(s.n-1)/2,n=index===3?Math.max(12,around(rx,3)):rx<9?6:rx<24?9:rx<70?12:18,u=unit(n);
+      if(!(g>.004)||!(rx>0))return;const s=RHYTHM_LIGHT_STRIPS[index],mid=(s.n-1)/2,n=index===3?Math.max(12,around(rx,3)):rx<9?6:rx<24?9:rx<110?12:18,u=unit(n);
       if(nv+1+n*mid>MAX||ni+n*mid*6>MAX_INDEX){dropped++;return;}
       const r=ink.ramps[index]||rampOf(ink,index),v=g>1?1:g,c=nv,A=F,C=U,J=I;put(x,y,r[mid],v);let p=nv*4,q=ni;
       for(let k=1;k<=mid;k++){const d=s.at[mid+k]*2-1,o=r[mid+k],b=c+1+(k-1)*n,dx=rx*d,dy=ry*d;
@@ -179,19 +180,17 @@ const rhythmCreateLightPen=(gl,host)=>{
     flush(){
       if(!ni||host.lost()){nv=ni=0;ns=1;segHide[0]=hides;return;}
       points+=nv;if(typeof window!=='undefined'&&window.__mhHitLightArea)for(let i=0;i<ni;i+=3){const a=I[i]*4,b=I[i+1]*4,c=I[i+2]*4;area+=Math.abs((F[b]-F[a])*(F[c+1]-F[a+1])-(F[c]-F[a])*(F[b+1]-F[a+1]))/2;}
-      host.flush();gl.useProgram(prog);if(vao)ext.bindVertexArrayOES(vao);
-      gl.bindBuffer(gl.ARRAY_BUFFER,vb);gl.bufferData(gl.ARRAY_BUFFER,B.subarray(0,nv*16),gl.STREAM_DRAW);
-      if(!vao)gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,I.subarray(0,ni),gl.STREAM_DRAW);
-      if(!vao)layout();
+      host.flush();gl.useProgram(prog);
+      gl.bindBuffer(gl.ARRAY_BUFFER,vb);gl.bufferData(gl.ARRAY_BUFFER,sendB(nv),gl.STREAM_DRAW);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,sendI(ni),gl.STREAM_DRAW);
       host.stencil(false);
       const v=host.view(),w=v[0]/dpr,h=v[1]/dpr;if(w!==viewW||h!==viewH){viewW=w;viewH=h;gl.uniform2f(uView,w,h);}
       // 光 … 色 + 下×(1-色)。いくつ重なっても白く飛びきらない / 隠す物 … 色 + 下×(1-隠す濃さ)
       for(let i=0;i<ns;i++){const a=segAt[i],b=i+1<ns?segAt[i+1]:ni;if(b>a){gl.blendFunc(gl.ONE,segHide[i]?gl.ONE_MINUS_SRC_ALPHA:gl.ONE_MINUS_SRC_COLOR);gl.drawElements(gl.TRIANGLES,b-a,gl.UNSIGNED_SHORT,a*2);}}
-      nv=ni=0;ns=1;segHide[0]=hides;host.claim(leave);
+      nv=ni=0;ns=1;segHide[0]=hides;host.claim(host.resume);
     },
     // 演奏の前に、このシェーダーと2つの重ね方で1回ずつ試し描きする(初めて使った瞬間に止まるのを、演奏の外で済ませる。画面の外なので見えない)
     warm(){nv=ni=0;for(const solid of [1,0]){api.ink(rhythmLightInk('#ffffff','#ffffff',solid));api.beam(1,-9,-9,1,-8,-8,1,1,1);}api.flush();points=area=0;},
-    dispose(){try{if(vao)ext.deleteVertexArrayOES(vao);gl.deleteBuffer(vb);gl.deleteBuffer(ib);gl.deleteProgram(prog);}catch(e){}},
+    dispose(){try{for(let i=5;i<8;i++)gl.disableVertexAttribArray(i);gl.deleteBuffer(vb);gl.deleteBuffer(ib);gl.deleteProgram(prog);}catch(e){}},
   };
   return api;
 };
