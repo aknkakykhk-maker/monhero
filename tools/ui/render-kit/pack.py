@@ -37,15 +37,16 @@ def ui(out):
 # 闘技場: 空・奥(透け)・床・観客2組(透け)に分ける。切り出す高さは ARENA(絵の高さに対する割合)。画面側(56-monsuc-stage.jsx / arena-view.js)と同じ数
 ARENA = {'sky': (0, .5), 'back': (.13, .77), 'floor': (.64, 1), 'c': (.33, .6)}
 ATALL = {'back': (0, .77), 'c': (.27, .6)} # 背の高い会場(上の大会・頂上・スタジアム)は上まで切り出す
-ASKY = {'stadium': ('#2f86e6', '#7cc4fa', '#e6f6ff'), 'debut': ('#3f97ee', '#8fd0fb', '#e8f7ff'), 'cup': ('#3b3f9c', '#c0688c', '#ffc27a'), 'hero': ('#0d1038', '#3a2a6e', '#8a4a7e'), 'summit': ('#101a5a', '#3550b8', '#9fc0ff')}
+ASKY = {'stadium-cup': ('#3b4fae', '#e07a8a', '#ffd08a'), 'stadium-hero': ('#0b1240', '#28337e', '#5a5ab0'), 'stadium-summit': ('#0c1a5a', '#2f55c0', '#8fc0ff'), 'stadium': ('#2f86e6', '#7cc4fa', '#e6f6ff'), 'debut': ('#3f97ee', '#8fd0fb', '#e8f7ff'), 'cup': ('#3b3f9c', '#c0688c', '#ffc27a'), 'hero': ('#0d1038', '#3a2a6e', '#8a4a7e'), 'summit': ('#101a5a', '#3550b8', '#9fc0ff')}
 # 門の奥の明かり(中ほど, ふち)と、すき間を埋める暗い色・床の奥の色
 AGATE = {'cup': ('#ffdf8e', '#a5401a', '#6b3418', '#8a4a24'), 'debut': ('#fffbe0', '#a6cf6a', '#6f9a4a', '#b98a50'), 'hero': ('#ffd06a', '#8a1f1a', '#3a1a24', '#6a2f20'), 'summit': ('#ffffff', '#6aa8ff', '#5a78c8', '#b8b0dc'), 'stadium': ('#fff3c0', '#d98a3a', '#7f97b5', '#3f8f34')}
+for k_ in ('stadium-cup', 'stadium-hero', 'stadium-summit'): AGATE[k_] = AGATE['stadium']
 def grade(im, k, sat=1.14, con=.32):
     l = im.mean(-1, keepdims=True); im = np.clip(l+(im-l)*sat, 0, 1); im = im*(1-con)+im*im*(3-2*im)*con; return sharpen(im.astype(np.float32), 1.1*k, .4)
 def arena(ven, outdir, w=1080):
     os.makedirs(outdir, exist_ok=True); k = w/1080
     def cut(n, key, alpha, q, ww=w):
-        c, a = rd(f'a-{ven}-{n}'); H, W = a.shape; y0, y1 = (ATALL if ven in ('hero', 'summit', 'stadium') else {}).get(key, ARENA[key]); Y, X = np.mgrid[0:H, 0:W].astype(np.float32); X, Y = X/W, Y/H
+        c, a = rd(f'a-{ven}-{n}'); H, W = a.shape; y0, y1 = (ATALL if ven in ('hero', 'summit') or ven.startswith('stadium') else {}).get(key, ARENA[key]); Y, X = np.mgrid[0:H, 0:W].astype(np.float32); X, Y = X/W, Y/H
         if n == 'back': # 門の奥: 透ける所を暗い石の色で埋め、奥の明かりを中ほどが明るく、上とふちが深い色にする
             m = cv2.GaussianBlur(((X > .39) & (X < .61) & (Y > .47) & (Y < .715)).astype(np.float32), (0, 0), 1.5)*(1-a); c = c+hexc(AGATE[ven][2])*m[..., None]; a = a+m
             if ven == 'debut': k_ = np.clip((Y-.44)/.05, 0, 1)*(Y < .72)*(1-a); c = c+(hexc('#a9d47c')*(1-np.clip((Y-.5)/.2, 0, 1))[..., None]+hexc('#5f8a3e')*np.clip((Y-.5)/.2, 0, 1)[..., None])*k_[..., None]; a = a+k_ # ベンチのすき間は奥の草地
@@ -60,22 +61,22 @@ def arena(ven, outdir, w=1080):
     cut('floor', 'floor', False, 58); cut('back', 'back', True, 60); cut('c1', 'c', True, 56, w); cut('c2', 'c', True, 56, w)
     r = np.random.default_rng(5); H, W = 300, 600; t0, t1, t2 = map(hexc, ASKY[ven]); y = np.linspace(0, 1, H)[:, None, None]; sky = np.where(y < .5, t0+(t1-t0)*y*2, t1+(t2-t1)*(y*2-1))*np.ones((1, W, 1))
     n = sum(cv2.resize(r.random((max(2, int(2.6*2**o)), 2*2**o)).astype(np.float32), (W, H), interpolation=cv2.INTER_CUBIC)*.55**o for o in range(1, 7)); n = (n-n.min())/(n.max()-n.min()); m = np.clip((n-.5)*3.2, 0, 1)*np.clip(1.25-np.abs(np.linspace(0, 1, H)-.55)*2, 0, 1)[:, None]
-    lit = np.clip((n-np.roll(n, 6, 0))*9+.5, 0, 1)[..., None]; cl = hexc('#ffd9b0')*lit+hexc('#9a5f94')*(1-lit) if ven == 'cup' else (np.ones(3)*lit+t1*(1-lit) if ven in ('debut', 'stadium') else (t2*.9*lit+t1*.7*(1-lit)))
-    cm = {'hero': .35, 'summit': .3}.get(ven, .8); sky = sky*(1-m[..., None]*cm)+cl*m[..., None]*cm
+    lit = np.clip((n-np.roll(n, 6, 0))*9+.5, 0, 1)[..., None]; cl = hexc('#ffd9b0')*lit+hexc('#9a5f94')*(1-lit) if ven in ('cup', 'stadium-cup') else (np.ones(3)*lit+t1*(1-lit) if ven in ('debut', 'stadium') else (t2*.9*lit+t1*.7*(1-lit)))
+    cm = {'hero': .3, 'summit': .25, 'stadium-hero': .3, 'stadium-summit': .25}.get(ven, .8); sky = sky*(1-m[..., None]*cm)+cl*m[..., None]*cm
     Y, X = np.mgrid[0:H, 0:W].astype(np.float32); add = np.zeros((H, W, 3), np.float32)
-    if ven in ('hero', 'summit'):
+    if ven in ('hero', 'summit', 'stadium-hero', 'stadium-summit'):
         st = np.zeros((H, W), np.float32)
         for _ in range(150): cv2.circle(st, (int(r.integers(0, W)), int(r.random()*H*.8)), int(r.choice([1, 1, 2])), float(r.uniform(.4, 1)), -1, cv2.LINE_AA)
         add += (st+cv2.GaussianBlur(st, (0, 0), 3))[..., None]*np.array([.9, .95, 1])
-    if ven == 'hero': # 花火と、空へのびる光の帯
-        for x, y, q, col in ((.26, .27, 62, '#ffd35a'), (.70, .20, 76, '#ff6a7a'), (.47, .40, 46, '#7fd0ff')):
+    if ven in ('hero', 'stadium-hero'): # 花火と、空へのびる光の帯
+        for x, y, q, col in ((.39, .56, 50, '#ffd35a'), (.62, .52, 58, '#ff6a7a'), (.50, .66, 34, '#7fd0ff'), (.2, .4, 44, '#9affa8')):
             f = np.zeros((H, W), np.float32)
             for i in range(26):
                 a = 6.283*i/26; r0, r1 = q*.3, q*r.uniform(.8, 1.05); p0 = (int(W*x+r0*np.cos(a)), int(H*y+r0*np.sin(a))); p1 = (int(W*x+r1*np.cos(a)), int(H*y+r1*np.sin(a)+4)); cv2.line(f, p0, p1, .55, 1, cv2.LINE_AA); cv2.circle(f, p1, 2, 1.0, -1, cv2.LINE_AA)
             add += (f+cv2.GaussianBlur(f, (0, 0), 6)*1.6)[..., None]*hexc(col)
         for x0, x1 in ((.2, .34), (.8, .66)): t_ = 1-Y/H; cx = W*(x0+(x1-x0)*t_); w_ = 6+46*t_; add += (np.exp(-((X-cx)/w_)**2)*.24)[..., None]*hexc('#ffe2a8')
-    if ven == 'summit': # オーロラ
-        for y0, col, s_ in ((.34, '#58f0c8', 1.0), (.24, '#7aa8ff', 2.1), (.44, '#d08cff', 3.3)): m_ = H*(y0+.07*np.sin(X/W*6+s_)+.03*np.sin(X/W*15+s_*3)); d = m_-Y; add += (np.where(d > 0, np.exp(-d/(H*.20)), np.exp(d/5))*(.34+.16*np.sin(X/W*90+s_*5)*np.sin(X/W*37)))[..., None]*hexc(col)
+    if ven in ('summit', 'stadium-summit'): # オーロラ
+        for y0, col, s_ in ((.66, '#58f0c8', 1.0), (.52, '#7aa8ff', 2.1), (.78, '#d08cff', 3.3)): m_ = H*(y0+.07*np.sin(X/W*6+s_)+.03*np.sin(X/W*15+s_*3)); d = m_-Y; add += (np.where(d > 0, np.exp(-d/(H*.20)), np.exp(d/5))*(.34+.16*np.sin(X/W*90+s_*5)*np.sin(X/W*37)))[..., None]*hexc(col)
     sky = np.clip(sky+add, 0, 1)
     save(sky, None, f'{outdir}/sky.webp', 60)
 if sys.argv[1] == 'arena': arena(sys.argv[2], sys.argv[3])

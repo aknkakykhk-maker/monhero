@@ -10,11 +10,12 @@ V_ = {
  'hero':   dict(time='night', st=('#6e6470', '#a89aa0'), so=('#7d3f2a', '#b56a44'), ban=('#7a1420', '#ffcf4a'), gold=2, rows=8, fire='#ff8a2e', trim='#e7b23c', haze='#5a3f6e'),
  'summit': dict(time='night', st=('#b9b6d2', '#f4f2ff'), so=('#a9a2cc', '#e6e0f6'), ban=('#2f55c8', '#ffe28a'), gold=3, rows=8, fire='#58b4ff', trim='#f0cc62', haze='#6f7fd0'),
  'stadium': dict(time='day', st=('#aab4c2', '#e8edf3'), so=('#3f9a34', '#6cc24a'), ban=('#2f6fd6', '#ffffff'), gold=0, rows=8, fire='#ffb347', trim='#f0b429', haze='#cfe6f7'),
-}[VEN]
-DEB, HERO, SUM, STA = (VEN == k for k in ('debut', 'hero', 'summit', 'stadium'))
+}
+for k_, u_ in (('stadium-cup', dict(time='evening', haze='#e8b48c', ban=('#e0572f', '#ffe08a'))), ('stadium-hero', dict(time='night', haze='#4a5aa0', ban=('#7a1fb0', '#ffd25a'))), ('stadium-summit', dict(time='night', haze='#6f8fe0', ban=('#0f3fae', '#ffe28a'), st=('#b8b8d8', '#f4f4ff')))): V_[k_] = {**V_['stadium'], **u_}
+V_ = V_[VEN]; DEB, HERO, SUM, STA = VEN == 'debut', VEN == 'hero', VEN == 'summit', VEN.startswith('stadium'); LV = {'stadium-cup': 1, 'stadium-hero': 2, 'stadium-summit': 3}.get(VEN, 0) # スタジアムの格
 hz = (V_['haze'], 17, 40, .5)
 m_st = material('st', .85, noise=.24, nscale=4, bump=.7, haze=hz, wear=.4); m_so = material('so', .28, noise=.10, nscale=1.1, bump=.06, haze=hz, spec=.7) if SUM else material('so', .95, noise=.42, nscale=2.6, bump=1.0, haze=hz); m_cl = material('cl', .8, noise=.1, nscale=6, bump=.2, haze=hz, trans=.15)
-m_go = material('go', .44 if HERO or SUM else .3, metal=.72 if HERO or SUM else .9, noise=.12, haze=hz); m_wd = material('wd', .55, grain=.38, bump=.5, wear=.5, haze=hz); m_pl = material('pl', .5, haze=hz, sss=.15); m_dk = material('dk', .95, haze=(V_['haze'], 17, 40, .12)); m_gl = material('gl', emit=7); m_gl2 = material('gl2', emit=.95)
+m_go = material('go', .44 if HERO or SUM or LV == 3 else .3, metal=.72 if HERO or SUM or LV == 3 else .9, noise=.12, haze=hz); m_wd = material('wd', .55, grain=.38, bump=.5, wear=.5, haze=hz); m_pl = material('pl', .5, haze=hz, sss=.15); m_dk = material('dk', .95, haze=(V_['haze'], 17, 40, .12)); m_gl = material('gl', emit=7); m_gl2 = material('gl2', emit=.95)
 FR = math.pi/2
 def at(th, r, z, rx=0, s=1): a = math.radians(th); return T(r*math.cos(a), r*math.sin(a), z, rz=a-FR)@T(rx=rx, s=s) # 円の上の場所。手前(-y)が広場の側
 objs = []
@@ -61,7 +62,7 @@ if DEB: # 村の広場: 丸太の柵
 if STA: # 低い壁と、光る看板
     for a0, a1 in ((14, 90-GATE), (90+GATE, 166)):
         slab(s, RAD, RAD+.5, a0, a1, 0, WH, '#dfe5ec', 40); a = a0
-        while a < a1-1: slab(s, RAD-.1, RAD-.02, a+.12, min(a+8.6, a1)-.12, .12, .95, ['#2f6fd6', '#f0b429', '#e2574c', '#35a56b'][int(a/8.6) % 4], 8); a += 8.6
+        while a < a1-1: slab(s, RAD-.1, RAD-.02, a+.12, min(a+8.6, a1)-.12, .12, .95, [['#2f6fd6', '#f0b429', '#e2574c', '#35a56b'], ['#d9482b', '#f0b429', '#ffffff', '#e8892f'], ['#7a2fd0', '#f0b429', '#d02f7a', '#2f6fd6'], ['#0f3fae', '#f3d27a', '#ffffff', '#58b0f8']][LV][int(a/8.6) % 4], 8); a += 8.6
         slab(gd, RAD-.05, RAD+.55, a0, a1, WH, .1, '#c3ccd6', 40)
 for a0, a1 in ((20, 90-GATE), (90+GATE, 160)) if not (DEB or STA) else ():
     arc(a0, a1, RAD, 0, 6, WH/6, 3.6); slab(s, RAD-.14, RAD+.62, a0, a1, WH, .16, V_['st'][1], 30); slab(s, RAD-.1, RAD+.3, a0, a1, 0, .16, mix(*V_['st'], .3), 30)
@@ -73,18 +74,24 @@ for i in range(ROW): r, z = rowpos(i); [(slab(wd0, r-.45, r+.42, a0, a1, z-.16, 
 # 外の壁: 柱とアーチ
 r, z = rowpos(ROW); OR = r+.1; OZ = z-.3; dk = Mesh(); AR = 9; gl0 = Mesh(); lf = Mesh(); go0 = Mesh()
 v0 = [(-.56, 0), (.56, 0), (.56, 1.15)]+[(.56*math.cos(q), 1.15+.56*math.sin(q)) for q in np.linspace(0, math.pi, 13)[1:-1]]+[(-.56, 1.15)]
-ST2 = 1 if HERO or SUM else 0
-if not (DEB or STA): arc(18, 162, OR+.35, OZ, 5, .44, 5, .3)
-for a, OZ in [(a, OZ+2.5*k) for k in range(1+ST2) for a in np.arange(22, 160, 7.2)] if not (DEB or STA) else []:
+ST2 = 1 if HERO or SUM else 0; OP = 25.5; SIDE = ((18, 90-OP), (90+OP, 162)) if ST2 else ((18, 162),)
+if not (DEB or STA): [arc(a0, a1, OR+.35, OZ, 5, .44, 5, .3) for a0, a1 in SIDE]
+for a, OZ in [(a, OZ+2.5*k) for k in range(1+ST2) for a in np.arange(22, 160, 7.2) if not (ST2 and abs(a-90) < OP+3)] if not (DEB or STA) else []:
     v, f = prism(v0, .12, .02); (gl0 if SUM else dk).add(v, f, '#6f9cf0' if SUM else '#2a1a1c', at(a, OR+.36, OZ+.02, FR)); v, f = prism([(p[0]*1.17, p[1]*1.1) for p in v0], .1, .03, 2); s.add(v, f, V_['st'][1], at(a, OR+.37, OZ, FR))
     v, f = box(.3, .3, 2.2, .04); s.add(v, f, mix(*V_['st'], .8), at(a+3.6, OR+.2, OZ+1.1)); v, f = box(.44, .42, .16, .03); s.add(v, f, V_['st'][1], at(a+3.6, OR+.16, OZ+2.2)); v, f = ball(.09, 10, 8); dk.add(v, f, '#ffb45a', at(a, OR+.1, OZ+1.2))
 OZ = r and rowpos(ROW)[1]-.3
-if ST2: slab(s, OR-.02, OR+.8, 18, 162, OZ+2.26, .22, V_['st'][1], 60); slab(gd, OR-.05, OR+.1, 18, 162, OZ+2.3, .1, V_['trim'], 60); arc(18, 162, OR+.35, OZ+2.5, 5, .44, 5, .3); slab(dk, OR+.6, OR+.72, 14, 166, OZ+2.3, 2.5, '#3a3040', 60); OZ += 2.5
-if not (DEB or STA): slab(s, OR-.02, OR+.8, 18, 162, OZ+2.26, .2, V_['st'][1], 60)
+if ST2:
+    for a0, a1 in SIDE: slab(s, OR-.02, OR+.8, a0, a1, OZ+2.26, .22, V_['st'][1], 60); slab(gd, OR-.05, OR+.1, a0, a1, OZ+2.3, .1, V_['trim'], 60); arc(a0, a1, OR+.35, OZ+2.5, 5, .44, 5, .3); slab(dk, OR+.6, OR+.72, a0-3, a1+3 if a1 > 160 else a1, OZ+2.3, 2.5, '#3a3040', 60)
+    for sx in (-1, 1): # 切れ目の塔
+        M = at(90+sx*(OP-1.2), OR+.45, OZ-.4)
+        for k in range(15): v, f = lathe([(.72, 0), (.74, .02), (.74, .33), (.72, .35)], 20); s.add(v, f, mix(*V_['st'], R.uniform(.35, .95)), M@T(0, 0, k*.355))
+        v, f = lathe([(.74, 5.3), (.9, 5.42), (.9, 5.6), (.66, 5.66), (.42, 6.3), (.2, 7.0), (.03, 7.7)], 22); go0.add(v, f, V_['trim'], M); v, f = ball(.11, 10, 8); go0.add(v, f, '#ffe39a', M@T(0, 0, 7.76))
+    slab(s, OR-.3, OR+.3, 90-OP, 90+OP, OZ-.35, .42, V_['st'][1], 40); OZ += 2.5
+if not (DEB or STA): [slab(s, OR-.02, OR+.8, a0, a1, OZ+2.26, .2, V_['st'][1], 60) for a0, a1 in SIDE]
 if STA: # 屋根と柱・照明塔
-    slab(s, OR-.1, OR+.5, 14, 166, OZ-.1, .5, '#dfe5ec', 60); slab(s, OR-2.9, OR+1.0, 14, 166, OZ+2.5, .1, '#f3f6fa', 80); slab(s, OR-3.0, OR-2.85, 14, 166, OZ+2.38, .34, '#2f6fd6', 80); slab(dk, OR+.9, OR+1, 14, 166, OZ-.2, 2.8, '#7f97b5', 60)
+    slab(s, OR-.1, OR+.5, 14, 166, OZ-.1, .5, '#dfe5ec', 60); slab(s, OR-2.9, OR+1.0, 14, 166, OZ+2.5, .1, '#f3f6fa', 80); slab(s, OR-3.0, OR-2.85, 14, 166, OZ+2.38, .34, ['#2f6fd6', '#d9482b', '#7a2fd0', '#f0c862'][LV], 80); slab(dk, OR+.9, OR+1, 14, 166, OZ-.2, 2.8, '#7f97b5', 60)
     for a in np.arange(20, 162, 7.1): v, f = tube([(0, 0, OZ-.2), (0, -.3, OZ+1.6), (0, -2.6, OZ+2.45)], [.09, .075, .05], 8); s.add(v, f, '#ffffff', at(a, OR+.45, 0))
-    for a in (57, 75, 105, 123):
+    for a in ((57, 75, 105, 123) if LV < 2 else (50, 63, 76, 104, 117, 130)):
         M = at(a, OR+1.6, OZ+1); v, f = tube([(0, 0, 0), (0, 0, 3.4)], .11, 8); s.add(v, f, '#c9d2dc', M); v, f = box(2.0, .2, 1.0, .05); s.add(v, f, '#5b6a7c', M@T(0, -.1, 3.9))
         for i in range(4):
             for j in range(2): v, f = lathe([(.0001, 0), (.18, .01), (.18, .06), (.0001, .07)], 14); gl0.add(v, f, '#fffbe8', M@T(-.72+i*.48, -.22, 3.68+j*.44, rx=FR))
@@ -103,9 +110,9 @@ if DEB: # 木立と、しまのテント
         for a0, a1 in zip(P_[:-1], P_[1:]):
             u = np.linspace(0, 1, 9); pt = [np.array(at(a0+(a1-a0)*q, r_, zz-.42*4*q*(1-q)).translation) for q in u]; v, f = tube(pt, .014, 5); wd0.add(v, f, '#fff6e2')
             for i in range(8): m_ = (pt[i]+pt[i+1])/2; d_ = (pt[i+1]-pt[i])*.4; lf.add(np.array([m_-d_, m_+d_, m_+[0, 0, -.34]]), [(0, 1, 2)], ['#e8596a', '#ffd35a', '#3b8fd6', '#5fae4a', '#ffffff'][i % 5])
-for a in np.arange(18, 162, 2.6) if not (DEB or STA) else (): slab(s, OR+.05, OR+.6, a, a+1.45, OZ+2.46, .34, mix(*V_['st'], R.uniform(.5, 1)), 3)
+for a in [q for q in np.arange(18, 162, 2.6) if not (ST2 and abs(q-90) < OP+1.5)] if not (DEB or STA) else (): slab(s, OR+.05, OR+.6, a, a+1.45, OZ+2.46, .34, mix(*V_['st'], R.uniform(.5, 1)), 3)
 
-for r0, z0, z1, a0, a1 in [] if DEB else [(RAD+.3, 0, WH, 14, 90-GATE+1), (RAD+.3, 0, WH, 90+GATE-1, 166), (OR+.6, OZ-1, OZ+2.3, 14, 166)]+[(rowpos(i)[0]-.3, rowpos(i)[1]-.7, rowpos(i)[1]-.05, a0, a1) for i in range(ROW) for a0, a1 in ((14, 83), (97, 166))]: slab(dk, r0, r0+.12, a0, a1, z0, z1-z0, '#4a3630', 60)
+for r0, z0, z1, a0, a1 in [] if DEB else [(RAD+.3, 0, WH, 14, 90-GATE+1), (RAD+.3, 0, WH, 90+GATE-1, 166), *([(OR+.6, OZ-3.5, OZ+2.3, 14, 90-OP), (OR+.6, OZ-3.5, OZ+2.3, 90+OP, 166)] if ST2 else [(OR+.6, OZ-1, OZ+2.3, 14, 166)])]+[(rowpos(i)[0]-.3, rowpos(i)[1]-.7, rowpos(i)[1]-.05, a0, a1) for i in range(ROW) for a0, a1 in ((14, 83), (97, 166))]: slab(dk, r0, r0+.12, a0, a1, z0, z1-z0, '#4a3630', 60)
 # ---- 門 ----
 FY = RAD-.15; go = go0; wd = wd0; gl = Mesh(); s_keep = s; s = Mesh() if DEB or STA else s
 def P3(ms, poly, h, col, x, y, z, bev=.03, rx=FR): v, f = prism(poly, h, bev, 2); ms.add(v, f, col, T(x, y, z, rx=rx))
@@ -138,7 +145,7 @@ if STA: # 選手の出入り口と大画面
     for k in range(4): v, f = tube([(p[0]*(1-.03*k), FY-.15+k*.34, p[1]*(1-.03*k)) for p in ap], .15, 10); s.add(v, f, '#2f6fd6' if k % 2 else '#ffffff')
     for sx in (-1, 1): v, f = box(1.0, .5, 3.1, .04); s.add(v, f, '#c4cdd8', T(sx*1.86, FY+.35, 1.55))
     v, f = box(4.7, .5, .75, .04); s.add(v, f, '#dfe5ec', T(0, FY+.35, 2.95)); v, f = box(4.7, .3, 1.2, .04); s.add(v, f, '#8a97a8', T(0, FY+1.9, 3.2))
-    P3(gl, [(p[0]*1.1, p[1]) for p in ga], .05, '#ffb45a', 0, FY+2, 0, .02); P3(s, rrect(4.7, 2.3, .16), .3, '#39465a', 0, FY+1.8, 4.55, .05); P3(gl0, rrect(4.35, 1.96, .08), .05, '#2f8fe8', 0, FY+1.46, 4.55, .01)
+    P3(gl, [(p[0]*1.1, p[1]) for p in ga], .05, '#ffb45a', 0, FY+2, 0, .02); P3(s, rrect(4.7, 2.3, .16), .3, '#39465a', 0, FY+1.8, 4.55, .05); P3(gl0, rrect(4.35, 1.96, .08), .05, ['#2f8fe8', '#e8702f', '#8a3fe0', '#1f5fd8'][LV], 0, FY+1.46, 4.55, .01)
     for sx in (-1, 1): v, f = box(.22, .22, 3.4, .03); s.add(v, f, '#8a97a8', T(sx*1.75, FY+1.75, 2.2))
 if DEB or STA: s_g = s; s = s_keep; [getattr(s, k).extend(getattr(s_g, k)) for k in ('v', 'c', 'p', 'nr')]; s.f += [tuple(i+s.n for i in q) for q in s_g.f]; s.n += s_g.n
 for k in range(3) if not (DEB or STA) else (): v, f = box(3.1-k*.3, .5, .1, .02); s.add(v, f, mix(*V_['st'], .8), T(0, FY-.75+k*.28, .05+k*.08))
@@ -146,7 +153,7 @@ for k in range(3) if not (DEB or STA) else (): v, f = box(3.1-k*.3, .5, .1, .02)
 # ---- 垂れ幕・旗・松明 ----
 cl = Mesh(); cr = Mesh(); cw = Mesh()
 def statue(M, k): # 金のモンスターの像(台つき)
-    M = M@T(s=k); v, f = lathe([(.3, 0), (.32, .05), (.25, .1), (.25, .2), (.3, .24)], 18); s.add(v, f, V_['st'][1], M); c_ = V_['trim'] if HERO else '#f7e2a0'
+    M = M@T(s=k); v, f = lathe([(.3, 0), (.32, .05), (.25, .1), (.25, .2), (.3, .24)], 18); s.add(v, f, V_['st'][1], M); c_ = V_['trim'] if HERO or STA else '#f7e2a0'
     for q, sq, p_ in ((.2, (1, .85, 1.15), (0, 0, .44)), (.23, (1.06, .95, .92), (0, -.02, .76))): v, f = ball(q, 20, 12, sq); go.add(v, f, c_, M@T(*p_))
     for sx in (-1, 1):
         v, f = lathe([(.06, 0), (.05, .1), (.004, .26)], 10); go.add(v, f, c_, M@T(sx*.13, 0, .92, ry=sx*.45)); v, f = ball(.07, 10, 7, (.85, .85, 1.7)); go.add(v, f, c_, M@T(sx*.25, -.04, .66, ry=sx*2.4))
@@ -158,7 +165,7 @@ def banner(M, w, h, emb=True):
     if emb: v, f = prism([(p[0]*w*1.35, p[1]*w*1.35) for p in st], .03, .01); go.add(v, f, V_['ban'][1], M@T(0, -.1, -h*.45, rx=FR))
 for a in ((90-19, 90+19, 90-33, 90+33) if V_['gold'] else ()): banner(at(a, RAD-.06, WH+.02), .82, 1.35)
 if ST2: # 回廊から下がる長い幕・金の像・門の塔
-    for a in (90-9.4, 90+9.4, 90-23.8, 90+23.8, 90-38.2, 90+38.2): banner(at(a, OR-.12, OZ+2.1), .95, 3.3)
+    for a in (90-31, 90+31, 90-38.2, 90+38.2): banner(at(a, OR-.12, OZ+2.1), .95, 3.3)
     for a in (90-20.3, 90+20.3): statue(at(a, RAD+.25, WH+.12), 1.95)
     for sx in (-1, 1):
         M = T(sx*2.12, FY+.5, 0)
@@ -170,9 +177,10 @@ if SUM: # 床のふちにたまる雲
     for a in np.arange(14, 167, 1.3):
         if abs(a-90) < 13: continue
         q = R.uniform(.24, .56); v, f = ball(q, 18, 12, (1.2, 1, .85)); cw.add(v, f, mix('#cfdcff', '#ffffff', R.random()), at(a, RAD-.95+R.uniform(-.35, .3), .1))
+if LV == 3: [statue(at(a, RAD+.3, WH), 1.8) for a in (90-22, 90+22)]
 if STA:
     for a in (90-15.5, 90+15.5): banner(at(a, RAD+.9, WH+2.0), .7, 1.3)
-for a in np.arange(36, 150, 9.0) if not (DEB or STA) else (): # 旗
+for a in [q for q in np.arange(36, 150, 9.0) if not (ST2 and abs(q-90) < OP+2)] if not (DEB or STA) else (): # 旗
     M = at(a, OR+.3, OZ+2.6); v, f = tube([(0, 0, 0), (0, 0, 1.25)], [.035, .02], 8); wd.add(v, f, '#7a4a28', M); v, f = ball(.055, 10, 8); go.add(v, f, V_['trim'], M@T(0, 0, 1.28))
     u = np.linspace(0, 1, 12); cc = V_['ban'][0] if int(a/9) % 2 else ('#f0b429' if V_['gold'] else '#e8596a'); vv = []
     for q in u: vv += [(.03+q*.72, .07*math.sin(q*6+a), 1.2-.02*q-.1*q*q), (.03+q*.72, .07*math.sin(q*6+a)+.01, .74+.2*q-.06*q*q)]
@@ -207,13 +215,16 @@ for i in range(ROW):
         x = r*math.cos(math.radians(a))
         if not (abs(x) < 2.2 and i < 3) and R.random() < V_.get('dens', .975): q = R.random(); fan(1 if q < .2 else 2 if q < .4 else 0, at(a+float(R.normal(0, .25)), r-.05+float(R.normal(0, .05)), z), i < 3)
         a += st_
-B(s, 'stone', m_st); B(dk, 'dark', m_dk, True); B(go, 'gold', m_go, True, split=.7); B(gd, 'goldb', m_go); B(wd, 'wood', m_wd, True, split=.7); B(lf, 'leaf', m_cl, True, split=.9); B(cw, 'cloud', material('cloud', 1, sss=.6, spec=0, bump=0), True); B(gl0, 'lamp', material('lamp', emit=1.0), True); B(cr, 'crystal', material('crystal', emit=.85)); B(cl, 'cloth', m_cl, True); B(gl, 'glow', m_gl2); B(fl, 'fire', material('fire', emit=1.7), True); B(fl2, 'fire2', material('fire2', emit=1.5), True)
+B(s, 'stone', m_st); B(dk, 'dark', m_dk, True); B(go, 'gold', m_go, True, split=.7); B(gd, 'goldb', m_go); B(wd, 'wood', m_wd, True, split=.7); B(lf, 'leaf', m_cl, True, split=.9); B(cw, 'cloud', material('cloud', 1, sss=.6, spec=0, bump=0), True); B(gl0, 'lamp', material('lamp', emit=[1.0, 1.1, 1.3, 1.3][LV]), True); B(cr, 'crystal', material('crystal', emit=.85)); B(cl, 'cloth', m_cl, True); B(gl, 'glow', m_gl2); B(fl, 'fire', material('fire', emit=1.7), True); B(fl2, 'fire2', material('fire2', emit=1.5), True)
 G = [(crowd[i].build('cr%d' % i, m_pl, True), eye[i].build('ey%d' % i, material('eye%d' % i, .15, spec=.8), True)) for i in range(3)]
 
 # ---- 光 ----
 if not (DEB or STA): point((0, FY+3.2, 1.5), .4, {'day': 30, 'evening': 60, 'night': 110}[V_['time']], V_['fire'])
 if V_['time'] == 'day': sun((.52, .62, -.62), 4.2, '#fff0d0', 2.5); sun((-.6, -.2, -.5), .5, '#bcd8ff', 40); world('#6fb4ff', '#e6f4ff', .85)
 elif V_['time'] == 'evening': sun((.80, .40, -.50), 3.9, '#ffd2a0', 2); sun((-.5, .2, -.6), .35, '#8f86ff', 40); world('#4a58cc', '#b98a9a', .42)
+elif STA: # 夜のスタジアム: 照明塔が芝と客席を明るく照らす
+    sun((.4, .62, -.62), 1.1, '#cfd8ff', 4); world('#26388e', '#7f90dc', .5)
+    for x in (-7, 7): area((x, -3, 10), (x*.2, 2, 0), 4, 620, '#eef2ff'); area((x*.8, 2, 11), (x*.7, 12, 3), 4, 520, '#fff0d4')
 elif HERO: sun((.52, .62, -.62), 1.25, '#b9b0ff', 4); world('#2a2f86', '#7a4a8a', .42); area((-5, -2, 9), (-3, 9, 3), 3, 900, '#ffd9a0'); area((5, -2, 9), (3, 9, 3), 3, 900, '#ffd9a0'); area((0, -7, 9), (0, 0, 0), 4, 700, '#ffe2b8')
 else: sun((.45, .62, -.62), 2.1, '#fff0d4', 4); sun((-.6, .3, -.6), .8, '#8fb4ff', 40); world('#3a5ad0', '#b6c6ff', .55)
 cam = bpy.data.cameras.new('c'); cam.sensor_fit = 'HORIZONTAL'; cam.angle = math.radians(33); co = bpy.data.objects.new('c', cam); co.location = (0, -13.2, 3.3); co.rotation_euler = (math.radians(90-1.2), 0, 0); sc.collection.objects.link(co); sc.camera = co
