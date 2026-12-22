@@ -16,7 +16,7 @@ class Art:
     def __init__(s,art,mask):
         a=np.array(Image.open(R+'monster-hero/images/monsters/'+art).convert('RGBA'));k=np.array(Image.open(R+'tools/art-sources/dye-masks/'+mask).convert('RGBA'))
         assert a.shape==k.shape,(art,a.shape,k.shape)
-        s.H,s.W=a.shape[:2];s.op=a[...,3]>=20;s.solid=a[...,3]>=128;f=a[...,:3]/255.;s.f=f
+        s.H,s.W=a.shape[:2];s.op=a[...,3]>=20;s.solid=a[...,3]>=128;s.edge=s.op&(a[...,3]<250);f=a[...,:3]/255.;s.f=f
         s.v=f.max(2);d=s.v-f.min(2);s.s=d/np.maximum(s.v,1e-6);r,g,b=f[...,0],f[...,1],f[...,2];d=np.maximum(d,1e-6)
         s.h=np.where(s.v==r,((g-b)/d)%6,np.where(s.v==g,(b-r)/d+2,(r-g)/d+4))*60
         s.L=np.full((s.H,s.W),-1);on=k[...,3]>127
@@ -51,7 +51,7 @@ class Art:
         keep=s.O.copy();s.comp(-1,mx);d=(keep==-1)&(s.O!=lab);s.O[d]=-1
     def spread(s,m,n):
         """ふちの塗り残し(m)を、n画素までの、いちばん近い部位へ入れる"""
-        m=m&(s.O==-1)&s.solid
+        m=m&(s.O==-1)&(s.solid|s.edge)
         for _ in range(n):
             for dy,dx in((0,1),(0,-1),(1,0),(-1,0)):
                 q=np.roll(s.O,(dy,dx),(0,1));t=m&(s.O==-1)&(q>=0);s.O[t]=q[t]
@@ -165,6 +165,7 @@ def Oboro():
     O[(L==0)&disc(a,c,16)&(h>48)&(h<64)&(s>.62)]=4
     lf=[(35,800),(80,640),(160,585),(290,560),(330,581),(392,597),(432,650),(428,672),(405,668),(366,630),(290,735),(200,775)]
     O[(L==1)&a.P(lf,*a.mir([lf],512))]=5
+    a.spread(a.edge,3) # 絵の外との境の半透明のふちも、となりの部位に入れる
     return a
 
 def Plant():
@@ -173,6 +174,7 @@ def Plant():
     c=[(511,308),(497,335),(525,335),(221,481),(209,505),(236,501),(801,479),(788,501),(815,504)]
     O[(L==0)&disc(a,c,18)&(h>22)&(h<58)&(s>.5)]=4
     O[a.solid&(L==-1)&(y>768)&~a.B((420,700,600,790))]=5
+    a.spread(a.edge,3) # 絵の外との境の半透明のふちも、となりの部位に入れる
     return a
 
 def Iblis():

@@ -12,7 +12,8 @@ const { loadDyeModule, createCanvas } = require('../harness');
 const { loadImage } = require('canvas');
 const ROOT = path.resolve(__dirname, '..', '..');
 const C = [[255, 0, 0], [0, 255, 0], [0, 0, 255], [255, 255, 0], [255, 0, 255], [0, 255, 255], [255, 128, 0], [0, 128, 255]];
-const LIST = { Eiki: 'eiki', Yggdrasil: 'yggdrasil', Snegurochka: 'snegurochka', Mia: 'mia', Pixie: 'pixie', Pandora: 'pandora' };
+const LIST = { Eiki: 'eiki', Yggdrasil: 'yggdrasil', Snegurochka: 'snegurochka', Mia: 'mia', Pixie: 'pixie', Pandora: 'pandora',
+  Oboro: 'oboro', Plant: 'plant', Iblis: 'iblis', Ark: 'ark', Mitarashi: 'mitarashi', Yaobikuni: 'yaobikuni', Undine: 'undine' };
 // 塗り間違いを直した分で前と変わってよい割合(%)。社長に見せて公開を決めた版の実測(エイキ7.02%・スネグーラチカ3.47%・ほか1.6%以下)より少し上
 const MOVED_MAX = { Eiki: 8, Snegurochka: 5, default: 3 };
 let failed = 0;
