@@ -55,7 +55,7 @@ assert((source.match(/getAttackPredictedDmg\(/g)||[]).length >= 4, '合計と個
 assert(source.includes("guard = enemyIntent.variant === 'pierce' ? 0 : tacticsSlotGuardValue(bySlot, slotIdx);")
   && source.includes("guard = enemyIntent.variant === 'pierce' ? 0 : guardValueOf(flat, mult, slotIdx);")
   && source.includes('const hit = resolveTacticsGuardedHit(raw, hits, guard, guardHits);')
-  && source.includes('const taken = applyTurnDamageReduction(hit.taken, slotIdx);'),
+  && source.includes('const reduced = applyTurnDamageReduction(hit.taken, slotIdx);'),
   '敵の予定ダメージへガードとターン軽減を実処理と同じ順で反映する');
 // 2026-09-22: 連撃は1発ずつに加えて合計も出す(合計がどこにも出ず「結局いくつ食らうか」が読めなかった)。
 // ★同じ日に予告を敵の絵の右下の札へ移したので、吹き出し1本に詰める書き方(plannedBubbleText)はやめ、

@@ -16846,7 +16846,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
     })();
     let copyHitFrom=null; // AIコピーの札が積んだヒットの始まり(数字の吹き出しの名前に使う)
     // 本人の攻撃が当たったときに起きること(クロミノート・影潜・焦がれ待つ天ノ河・トリックコンフューズ)。通常の攻撃もあつの挑発も、同じここを通る
-    const onOwnAttackLanded=(slotIdx,monId,card,dealt)=>{
+    const onOwnAttackLanded=(slotIdx,monId,card,dealt,name)=>{
       // ★クロミノート(クロミー): 本人の攻撃が当たったら黒音符+1(固有技は+2)
       if (dealt>0) gainSweetStack(slotIdx,monId,card,true);
       // ★影潜(イルミネ・ドリーミィ): 本人の攻撃が当たったら敵に楔を1つ(上限6)。この攻撃の楔の連撃は、付ける前の数で出ている
@@ -16854,12 +16854,12 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
       // ★焦がれ待つ天ノ河(オリヒメ・共モン): 効いているあいだに本人の攻撃が当たったら25%を振る(1ターン2回まで)。当たりなら敵の次の行動が意味不明
       { const kg=isTacticsMode(runMode)&&dealt>0?orihimeRef.current.kogare[String(slotIdx)]:null;
         if(kg&&kg.turns>0&&kg.rolls>0){ const r=rollKogare(kg.rolls); writeOrihime('kogare',String(slotIdx),{ ...kg, rolls:r.rollsLeft });
-          if(r.confused){ orihimeForceConfuseRef.current=true; showLuckBanner({ icon:'❓', title:`${actorName(slotIdx)}の焦がれ待つ天ノ河`, result:'敵の次の行動が「意味不明」に！', tone:'enemy' }); } } }
+          if(r.confused){ orihimeForceConfuseRef.current=true; showLuckBanner({ icon:'❓', title:`${name}の焦がれ待つ天ノ河`, result:'敵の次の行動が「意味不明」に！', tone:'enemy' }); } } }
       // ★トリックコンフューズ(スプーキー): 効いているあいだに本人の攻撃が当たったら、敵を3ターン乱心にする(当て直すと3へ数え直す)
       if (dealt>0 && isTacticsMode(runMode) && tacticsExLiveRef.current.enabled
         && tacticsExConfusesOnHit(tacticsExStateRef.current,tacticsUnitsRef.current,slotIdx,tacticsExLiveRef.current.now)) {
         writeEnemyConfuse(ENEMY_CONFUSE_TURNS);
-        showLuckBanner({ icon:'🌀', title:`${actorName(slotIdx)}のトリックコンフューズ`, result:`敵が乱心！ 次の${ENEMY_CONFUSE_TURNS}回の行動が、50%で意味不明になる`, tone:'enemy' });
+        showLuckBanner({ icon:'🌀', title:`${name}のトリックコンフューズ`, result:`敵が乱心！ 次の${ENEMY_CONFUSE_TURNS}回の行動が、50%で意味不明になる`, tone:'enemy' });
       }
     };
     for (const entry of [...usedCardEntries,...aiCopyEntries]) {
@@ -16958,7 +16958,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
             hitRepeat:tacticsExStyleAt(slotIdx)==='dual'?TACTICS_EX_DUAL_HIT_REPEAT:1, // 二刀流(ソード・コンバージョン)の連撃のくり返しも、予測・ふつうの攻撃と同じく入れる
             exCombos:withBlackNoteCombo(withFateCombo(tacticsExCombosAt(slotIdx,true),livePermaBuff('fateStacks',null),slotIdx),blackNoteEffectAt(slotIdx,stunMon?.id).combo,[...kusabiCombosAt(slotIdx,stunMon?.id,card),kyubiAttackAt(slotIdx,stunMon?.id,card).combo,kyubiAttackAt(slotIdx,stunMon?.id,card).foxCombo,hoshiaiComboAt(slotIdx,true)]), critDmgMult:tacticsExMultiBuffNow(slotIdx).critDmg });
           totalDmg+=d; attackCount++; attackHits.push({dmg:d, isCrit:false, slotIdx});
-          onOwnAttackLanded(slotIdx,stunMon?.id,card,d); // あつの挑発も本人の攻撃なので、当たったときの処理は通常の攻撃と同じ
+          onOwnAttackLanded(slotIdx,stunMon?.id,card,d,actorName(slotIdx)); // あつの挑発も本人の攻撃なので、当たったときの処理は通常の攻撃と同じ
           fireTacticsExCross(slotIdx);
           for (const hit of stunHits.slice(1)) { if (hit.crit) hasCrit=true; totalDmg+=hit.dmg; attackHits.push({dmg:hit.dmg, isCrit:hit.crit, slotIdx, isSpecial:true, skillName:hit.skillName, isUnique:false, ...(hit.noAnim?{noAnim:true}:{})}); }
         }
@@ -17178,7 +17178,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
             if (refund>0) { gainGutsAt(slotIdx,refund); addPopup(`🎩 ガッツ +${refund}`,'guts','text-violet-200 text-base font-bold drop-shadow-md'); }
           }
         }
-        onOwnAttackLanded(slotIdx,activeMon?.id,card,finalD);
+        onOwnAttackLanded(slotIdx,activeMon?.id,card,finalD,actorName(slotIdx));
         if (card.type==='unique') {
           // 固有技の効果は技の出自(card.monId)で判定する(activeMon.idではない)。理由は上のコメントと同じ
           // ドリームペイン(ドリーミィ): 次のターンから3ターン、敵の被ダメージ+40%(楔1つごとに+40%)。数は使ったときの楔(増える前)で決める

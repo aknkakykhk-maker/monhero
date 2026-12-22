@@ -1406,15 +1406,15 @@ check('ピクシー/ミーアの消費0は使った子だけ',
 check('タイガーの会心確定は使った子だけ',
   has("if(isTacticsMode(runMode)) setTacticsNextSlotBuff(slotIdx,'guaranteedCrit',true); else setNextTurnBuff('guaranteedCrit',true);"));
 check('アーク/イブリースの贖罪は、利点と欠点をまとめて使った子だけ',
-  has("if(isTacticsMode(runMode)){ setTacticsNextSlotBuff(slotIdx,'takenDamageMult',0.5); setTacticsNextSlotBuff(slotIdx,'gutsCostMult',1.15); }")
-    && has("else { setNextTurnBuff('takenDamageMult',0.5); setNextTurnBuff('gutsCostMult',1.15); }"));
+  has("if(isTacticsMode(runMode)){ if(atoneFirst) writeNextTurnBuffs(p=>({...p, bySlot:withTacticsSlotBuff(p.bySlot,slotIdx,'takenDamageMult',tacticsSlotRate(p.bySlot,slotIdx,'takenDamageMult',1.0)*0.5)})); setTacticsNextSlotBuff(slotIdx,'gutsCostMult',1.15); }")
+    && has("else { if(atoneFirst) multiplyNextTakenMult(0.5); setNextTurnBuff('gutsCostMult',1.15); }"));
 check('パンドラの共鳴は使った子だけ',
   // 2026-11-07: オリジナル強化「効果の長さ」で 2+N ターン(resonanceTurns)
   has("if(isTacticsMode(runMode)) setTacticsNextSlotBuff(slotIdx,'pandoraResonanceTurns',2);") || has("if(isTacticsMode(runMode)) setTacticsNextSlotBuff(slotIdx,'pandoraResonanceTurns',resonanceTurns);"));
 check('モノリスの反射は味方全体のまま',
   has("setNextTurnBuff('reflect',true)") && !has("setTacticsNextSlotBuff(slotIdx,'reflect'"));
 check('メロソの被ダメ減も味方全体のまま',
-  has("setNextTurnBuff('takenDamageMult',1-0.5*effMul)") && !has("setTacticsNextSlotBuff(slotIdx,'takenDamageMult',1-"));
+  has("multiplyNextTakenMult(1-0.5*effMul)") && !has("setTacticsNextSlotBuff(slotIdx,'takenDamageMult',1-"));
 // 効き先。全体のぶん(メロソ)と枠ごとのぶんは掛け合わせる
 check('消費ガッツは枠ごとのぶんも見る',
   has("tacticsSlotFlag(slotBuffs, slotIdx, 'zeroGuts')")
@@ -1466,7 +1466,7 @@ check('固有技の効果も枠の印に出る',
     && ['#### ① カードは誰に効くか', '#### ② 次のターンへ残る効果', '#### ③ 勇者特性は誰のものか',
       '#### ④ ガードの置き方'].every(heading => plan.includes(heading)));
   // ★本体が書き込んでいる「枠ごとのバフ」の鍵を全部拾い、早見表に載っているかを見る
-  const keys = [...new Set([...source.matchAll(/setTacticsNextSlotBuff\(slotIdx,'([A-Za-z]+)'/g)].map(m => m[1]))];
+  const keys = [...new Set([...source.matchAll(/(?:setTacticsNextSlotBuff\(|withTacticsSlotBuff\(p\.bySlot,)slotIdx,'([A-Za-z]+)'/g)].map(m => m[1]))];
   check('枠ごとのバフを本体から拾える', keys.length >= 6, keys.join(','));
   // ★探すのは §4.0 の中だけ。ほかの節に出てくるだけでは「1枚にまとめた」ことにならない
   const quickRef = plan.slice(plan.indexOf('### 4.0 効き先の早見表'), plan.indexOf('### 4.1 '));
