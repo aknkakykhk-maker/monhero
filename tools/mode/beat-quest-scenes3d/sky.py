@@ -107,9 +107,21 @@ def sky(name):
     if name == 'slope': d = np.hypot((xx-.575)*1.0, (yy-.115)*1.5); g = np.exp(-(d/.085)**2)[..., None]; im = 1-(1-im)*(1-g*np.array([.66, .82, .92], np.float32)) # いなずまの光が雲の中からもれる
     n = fbm(rg, .16, 4, 3.0); dust = np.clip(np.exp(-np.clip(hz-yy, 0, 1)/(.085+.05*du))*(.80+.16*n), 0, 1)[..., None]*du; return im*(1-dust)+hx(lo)*dust
 OVER = {'7bell': [(.30, .105, .50, .13, 1, 'S')], '7slope': [(.58, .115, .46, .15, 1, 'S')], '7cliff': [(.72, .125, .46, .13, 1, 'S')]} # いなずまの始まりにかぶせる雲
+DARK = ('7slope', '7tea', '7shelter', '7path', '7gorge', '7bell', '7cliff', '7wood', '7ridge', '7chute', '7dais', '7summit') # 第7章の嵐のあいだ(社長 12/22「もう少し暗くする」)
+PAL['K'] = ('#23253c', '#454862', '#7c8098'); PAL['L'] = ('#2f3350', '#5a5e7c', '#989bb2')
+def storm(name, hz): # 空をほとんど覆う厚い雲。青空の抜けは作らず、地平は暗い青灰
+    rg = np.random.default_rng(sum(map(ord, name))*13); u = np.clip(yy/hz, 0, 1)[..., None]; im = hx('#262b48')+(hx('#59607f')-hx('#262b48'))*u**1.2; n = fbm(rg, .30, 5, 2.4); n2 = fbm(rg, .09, 4, 2.0); im = im*(1+(.13*n+.05*n2)[..., None]*(1-.6*u))
+    L = [(rg.uniform(-.1, 1.1), hz*rg.uniform(.80, .92), rg.uniform(.6, .9), hz*rg.uniform(.22, .30), .9, 'L') for _ in range(3)]+[(x+rg.uniform(-.08, .08), hz*rg.uniform(.52, .66), rg.uniform(.7, 1.0), hz*rg.uniform(.34, .46), 1, 'K' if k % 2 else 'L') for k, x in enumerate((.05, .52, .98))]+[(x+rg.uniform(-.1, .1), hz*rg.uniform(.26, .36), rg.uniform(.9, 1.2), hz*rg.uniform(.36, .48), 1, 'K') for x in (.0, .48, 1.0)]
+    for q in L: im = cumulus(im, rg, *q[:4], PAL[q[5]], q[4])
+    if name in ('7slope', '7bell', '7cliff', '7summit', '7dais', '7chute'): # 雲の奥で光る青紫
+        for x, y, r in {'7summit': ((.37, .16, .20), (.67, .15, .18)), '7dais': ((.50, .10, .26),), '7chute': ((.72, .12, .20),)}.get(name, ((.58 if name == '7slope' else .31 if name == '7bell' else .70, .10, .20),)): g = np.exp(-((xx-x)**2+((yy-y)*1.5)**2)/r**2)[..., None]; im = 1-(1-im)*(1-g*hx('#9a8cf0')*.42)
+    return im
 if __name__ == '__main__':
     if sys.argv[4] not in S: cv2.imwrite(sys.argv[3], (np.clip(c, 0, 1)*65535).astype(np.uint16)); sys.exit() # 空の無い場面(部屋・道の帯)はそのまま
-    k = m[..., None]; edge = cv2.GaussianBlur(m, (0, 0), 1.0)[..., None]; k = np.minimum(k, np.clip(edge*1.6-.2, 0, 1)); o = sky(sys.argv[4])*(1-k)+c*k
-    for i, q in enumerate(OVER.get(sys.argv[4], [])): o = cumulus(o, np.random.default_rng(90+i), *q[:4], PAL[q[5]], q[4])
+    nm = sys.argv[4]
+    if nm in DARK: # 地面と建物も嵐の暗さへ。灯り(暖かく明るい所)とそのまわりは残す
+        lum = c.mean(2); w = np.clip((c[..., 2]-c[..., 0]-.16)*4, 0, 1)*np.clip((lum-.34)*4, 0, 1); w = np.clip(cv2.GaussianBlur(w, (0, 0), W*.012)*1.5+w, 0, 1)[..., None]; dk = c*np.array([.84, .70, .66], np.float32); c = dk*(1-w)+c*np.array([.96, 1.04, 1.10], np.float32)*w; gl = cv2.GaussianBlur(w*c, (0, 0), W*.05); c = 1-(1-np.clip(c, 0, 1))*(1-np.clip((gl if gl.ndim == 3 else gl[..., None])*np.array([.10, .22, .34], np.float32), 0, 1))
+    k = m[..., None]; edge = cv2.GaussianBlur(m, (0, 0), 1.0)[..., None]; k = np.minimum(k, np.clip(edge*1.6-.2, 0, 1)); o = (storm(nm, S[nm][3]) if nm in DARK else sky(nm))*(1-k)+c*k
+    for i, q in enumerate(OVER.get(sys.argv[4], [])): o = cumulus(o, np.random.default_rng(90+i), *q[:4], PAL['K' if nm in DARK else q[5]], q[4])
     if sys.argv[4][0] in FOG and sys.argv[4] not in ('9dawn',): fc, fy, ft, fa = FOG[sys.argv[4][0]]; rg = np.random.default_rng(12); n = fbm(rg, .22, 4, 3.2); f = np.clip(np.exp(-((yy-fy-.02*n)/ft)**2)*(.75+.35*n), 0, 1)[..., None]*fa; o = o*(1-f)+hx(fc)*f
     cv2.imwrite(sys.argv[3], (np.clip(o, 0, 1)*65535).astype(np.uint16))
