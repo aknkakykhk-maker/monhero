@@ -37,6 +37,14 @@
    終わるまで待ってから、一覧の版で返す。だから新しい版を出した直後でも、古い絵は返らない。
 6. **使ったものもためる** — SW が扱う範囲(一覧に載っている音源・画像)は、遊んで取ったときにもためる。
 
+### 載せない絵と、前の道筋の受け皿(2026-12-22)
+
+- 助手の全身画の原本 `images/assistant/fullbody/` のうち、画面には縮小版 `fullbody-view/` を出す服の分は、公開物にも一覧にも入れない
+  (決まり: `tools/image/unpublished-art.js`)。原本は道具と検査が読むので、リポジトリには残す
+- 公開の前からゲームを開いたままの人が、もう配っていない絵を取りに来て 404 になったら、`sw.js` の `movedArt` が今の絵へ回す
+  (`fullbody/` → `fullbody-view/`・`png` → 劣化なしの `webp`)
+- 検査: `node tools/image/unpublished-art-check.js` / `node tools/image/unpublished-art-browser-check.js`(実ブラウザ)
+
 ## ゲーム本体の更新を止めない約束
 
 - SW が `respondWith` するのは「`audio/` `images/` `data/images/` の下の mp3・png・jpg・webp」と、
