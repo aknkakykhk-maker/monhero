@@ -118,6 +118,7 @@
 | mode-hero-face-20261222-naoshi2 | ナオシ係2(クロード・本社・main の赤い検査の直し・窓口の依頼) | claude/fix-mode-hero-face | 319ff132bd5d311ac0919aa779401c00a978b3af | 2026-12-22 08:36 | 2026-12-22 09:59 | 準備済み | [#10486](https://github.com/aknkakykhk-maker/monhero/pull/10486) | 社長「耳をずらして公開」・窓口の写真確認 OK。先端 319ff132 で CI 全部成功。新曲 #10391 が待っている。#10489 より先に。ミハリ不要。自分ではマージしない |
 | select-readers-20261222-shikumi | シクミくん（本社） | claude/select-readers-1222 | 2fa4417b672a6c1006299c31bbe1bc55b0e9b258 | 2026-12-22 10:04 | 2026-12-22 10:04 | マージ済み | [#10492](https://github.com/aknkakykhk-maker/monhero/pull/10492) | 【先に塞ぐ】変えた部品を読む検査を必ず PR で回す。全CI成功。ミハリ不要。単独で入れる【10:04 マージ係5: 単独。CI 6件と全体成功・main 5d7e681f を含む】【10:04 マージ係5: main f85b02f02c0070e384aeed9cba6920cc8edbd597】 |
 | battle-hidden-palm-20261222 | ジンくん(クロード・バトル部)・受け手はマージ係5 | claude/battle-hidden-palm-anim | d207008ee470d6232ca7fcb03aab304ae785b099 | 2026-12-22 10:05 | 2026-12-22 10:05 | 準備済み | [#10490](https://github.com/aknkakykhk-maker/monhero/pull/10490) | 見えていない手のひらの絵を描き続けない直し(CSS 1行)。手元434本・CI 6件全部成功・ミハリ不要・画素の違い0。更新履歴は不要 |
+| mocchi-dye-20261222-model | モデルくん | claude/mocchi-dye-20261222 | 971ae348c591b9adbd8b39d23ec2b2fc2ed93d0d | 2026-12-22 10:10 | 2026-12-22 10:10 | 準備済み | [#10491](https://github.com/aknkakykhk-maker/monhero/pull/10491) | モッチーを染めたときの色付きと影の直し。CI 6件と実行全体 success(run 50940042980)。ミハリ不要。社長 OK 済み(担当の連絡)。順番は窓口の並びの後ろ。行はマージ係5が追加 |
 
 ## 12月22日朝の切り替えに備えた控え（コーデックス12）
 
