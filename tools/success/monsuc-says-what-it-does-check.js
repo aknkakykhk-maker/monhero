@@ -25,9 +25,14 @@ const run = (o = {}) => SUC.newRun({ id: 'chk', species: 'Mocchi', aid: 'mua', t
   ok(AT.valueText('itawari', 25) === '−7%' && /減る体力 −7%/.test(AT.describe('itawari', 25)), `16: 体力消費ダウンの最大の説明が本当の数(−7%)でない: ${AT.describe('itawari', 25)}`);
   ok(AT.valueText('kaifuku', 10) === '+2.8' && /体力 \+2\.8/.test(AT.describe('kaifuku', 10)), `16: トレ後回復の最大の説明が本当の数(+2.8)でない: ${AT.describe('kaifuku', 10)}`);
   ok(!/編成の合計 [\d.]+/.test(AT.describe('itawari', 1) + AT.describe('kaifuku', 1)), '16: 使われていない合計の上限を書いている');
-  const hpOf = (id, n) => { const s = run({ team: [0, 1, 2, 3, 4, 5].map((i) => mate(i, n ? { assists: [{ id, n, lv: 1 }] } : {})) }); s.turn = 6; const v = SUC.peek(s); const k = K.find((x) => v.cards[`train:${x}`] && v.cards[`train:${x}`].members.length); return { hp: SUC.preview(s, { kind: 'train', stat: k }).hp, m: v.cards[`train:${k}`].members.length }; };
-  const b = hpOf('itawari', 0); const it = hpOf('itawari', 25); const kf = hpOf('kaifuku', 10);
-  ok(Math.abs(it.hp - b.hp * (1 - 0.07 * it.m)) <= 1 && Math.abs(kf.hp - (b.hp - 2.8 * kf.m)) <= 1, `16: 説明の数と、トレーニングの見込みの体力が合わない(元 ${b.hp}/ダウン ${it.hp}・${it.m}体/回復 ${kf.hp}・${kf.m}体)`);
+  // 何体も集まった札で比べる(上限で止まらず、説明の数 × 体数ぶん効く)
+  const hpOf = (id, n, turn, seed) => { const s = run({ id: seed, team: [0, 1, 2, 3, 4, 5].map((i) => mate(i, n ? { assists: [{ id, n, lv: 1 }] } : {})) }); s.turn = turn; const v = SUC.peek(s);
+    const k = K.slice().sort((p, q) => v.cards[`train:${q}`].members.length - v.cards[`train:${p}`].members.length)[0]; return { hp: SUC.preview(s, { kind: 'train', stat: k }).hp, m: v.cards[`train:${k}`].members.length }; };
+  let most = 0; const bad = [];
+  for (let i = 0; i < 60; i++) { const at = [5 + (i % 30), `h${i}`]; const b = hpOf('itawari', 0, ...at); const it = hpOf('itawari', 25, ...at); const kf = hpOf('kaifuku', 10, ...at); most = Math.max(most, b.m);
+    if (it.m !== b.m || Math.abs(it.hp - b.hp * (1 - 0.07 * b.m)) > 1 || Math.abs(kf.hp - (b.hp - 2.8 * b.m)) > 1) bad.push(`${b.m}体 元 ${b.hp}/ダウン ${it.hp}/回復 ${kf.hp}`); }
+  ok(!bad.length && most >= 3, `16: 説明の数 × 体数と、トレーニングの見込みの体力が合わない(最大 ${most}体・${bad.slice(0, 3).join('・')})`);
+  console.log(`  16番: いちばん集まった札は ${most}体`);
 }
 // 17: 借りたフレンドのモンスターの印が残り、出来事の相手に選ばれる。保存して読み直しても残る
 {
