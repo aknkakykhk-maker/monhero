@@ -87,15 +87,10 @@ const raidXmasAddDamage = async (input) => {
     if (isDebugRun) {   // デバッグの回は本番の端末記録(倒した段階・累計・再送待ち)に書かない(ジャックと同じ)
       outcome = await sbSendRaidJackHit(hit, await ensureBreederId(), eventId);
     } else {
-      let next = await raidXmasLoadState();
-      const side = next[kind];
-      const before = raidJackUnlockedCount(kind, side.defeated);
-      if (res.defeated && !side.defeated.includes(tier.id)) side.defeated = [...side.defeated, tier.id];
-      if (kind === 'b') side.total = (side.total || 0) + damage;
-      res.opened = raidJackUnlockedCount(kind, side.defeated) > before;
-      const sent = await raidJackSubmitHit(next, hit, await ensureBreederId(), eventId);
-      next = sent.state; outcome = sent.outcome;
-      await raidXmasSaveState(next);
+      const sent = await raidJackSubmitHit(await raidXmasLoadState(), hit, await ensureBreederId(), eventId);
+      outcome = sent.outcome;
+      const settled = await raidJackSettleHit(raidXmasLoadState, raidXmasSaveState, { kind, tierId: tier.id, damage, defeated: res.defeated, hitId }, sent.state);
+      res.opened = settled.opened;
     }
   } catch (e) { outcome = 'error'; }
   res.outcome = outcome === 'sent' ? 'sent' : outcome === 'invalid' ? 'invalid' : 'pending';

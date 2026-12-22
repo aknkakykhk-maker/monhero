@@ -113,12 +113,15 @@ const cardCupWalletSet = async (rec) => {
 };
 
 // ---- 通信(関数がまだ無い・通信できないときは null。ほかの個人杯の通信は止めない) ----
+//   返事が来ないときは8秒で打ち切る(杯の一覧の cardTourRpc と同じ。待ち続けるとボタンが押せないままになる)
 const cardCupPrizeRpc = async (fn, body) => {
+  const controller = typeof AbortController === 'function' ? new AbortController() : null;
+  const timer = setTimeout(() => { if (controller) controller.abort(); }, 8000);
   try {
-    const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${fn}`, { method: 'POST', headers: SB_HEADERS, body: JSON.stringify(body) });
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${fn}`, { method: 'POST', headers: SB_HEADERS, signal: controller ? controller.signal : undefined, body: JSON.stringify(body) });
     if (!res.ok) return null;
     return await res.json();
-  } catch (_) { return null; }
+  } catch (_) { return null; } finally { clearTimeout(timer); }
 };
 const cardCupPrizeItemsList = async () => {
   const r = await cardCupPrizeRpc('card_cup_prize_items_list', {});

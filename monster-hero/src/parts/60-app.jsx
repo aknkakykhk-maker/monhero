@@ -4693,14 +4693,15 @@ function MonsterHeroGame() {
           }
         }
         // 送れたぶんにだけ印を付けて書き戻す。行は消さないし、ほかの項目も触らない
-        if (done.length > 0) await storeSet(key, markLocalRankingEntriesSent(list, done), false);
+        // 送っている間に同じ難易度の記録が足されていることがあるので、いまの一覧を読み直して印だけを付ける
+        if (done.length > 0) await storeSet(key, markLocalRankingEntriesSent(await storeGet(key, [], false), done), false);
       }
       // ② モンビーの未送信キュー。こちらは送る行そのものを貯めてある
       const rhythmPending = await storeGet(RHYTHM_RANKING_PENDING_KEY, [], false);
       if (Array.isArray(rhythmPending) && rhythmPending.length > 0) {
-        const rest = [];
+        const sentIds = new Set();
         for (const row of rhythmPending) {
-          if (sent + failed >= limit || !row || !row.clear_id) { rest.push(row); continue; }
+          if (sent + failed >= limit || !row || !row.clear_id) continue;
           try {
             const { at, error, created_at: storedCreatedAt, ...columns } = row;
             // 退避したときの時刻(at)をそのまま created_at として送る。
@@ -4708,13 +4709,17 @@ function MonsterHeroGame() {
             const createdAt = storedCreatedAt || rankingCreatedAtFromLocal(at);
             const payload = { ...columns, ...(columns.difficulty ? { difficulty: rhythmRankingKeyToV1(columns.difficulty) } : {}), ...(createdAt ? { created_at: createdAt } : {}) };
             const res = await insertResentRankingRow(sbInsertRhythmScore, payload);
-            if (res?.saved === true) sent++; else { failed++; rest.push(row); }
+            if (res?.saved === true) { sentIds.add(row.clear_id); sent++; } else failed++;
           } catch (e) {
-            failed++; rest.push(row);
+            failed++;
             console.error('[rhythm-ranking] resend failed:', e && e.message ? e.message : e);
           }
         }
-        if (rest.length !== rhythmPending.length) await storeSet(RHYTHM_RANKING_PENDING_KEY, rest, false);
+        if (sentIds.size > 0) {
+          // 送っている間に、送れなかった次の曲がこの控えへ足されていることがある。いまの控えを読み直し、送れた分だけを外す
+          const latest = await storeGet(RHYTHM_RANKING_PENDING_KEY, [], false);
+          await storeSet(RHYTHM_RANKING_PENDING_KEY, (Array.isArray(latest) ? latest : []).filter(row => !(row && sentIds.has(row.clear_id))), false);
+        }
       }
       if (sent > 0) console.info('[ranking] resent pending scores', { sent, failed });
     } catch (e) {
@@ -8742,8 +8747,8 @@ function MonsterHeroGame() {
         if (!result?.nationalSaved) {
           console.error('[result] extreme score save failed:', result?.error?.message || 'unknown ranking error');
           setRunHighlights(prev => ({ ...prev, rankingFailed: true }));
-          return result;
         }
+        // 自己ベストは、全国ランキングへ送れたかどうかに関わらず残す(電波の無い所で出した記録を消さない)
         const currentBest = extremeBestScores[extremeDifficulty] || 0;
         if (score > (Number(currentBest) || 0)) {
           await storeSet(extremeBestScoreKey(extremeDifficulty), score, false);
@@ -8764,8 +8769,8 @@ function MonsterHeroGame() {
         if (!result?.nationalSaved) {
           console.error('[result] pro score save failed:', result?.error?.message || 'unknown ranking error');
           setRunHighlights(prev => ({ ...prev, rankingFailed: true }));
-          return result;
         }
+        // 自己ベストは、全国ランキングへ送れたかどうかに関わらず残す(電波の無い所で出した記録を消さない)
         if (score > (proHighScores[difficulty] || 0)) {
           await storeSet(bestScoreKey(BATTLE_MODE_PRO, difficulty), score, false);
           setProHighScores(prev => ({ ...prev, [difficulty]: score }));
@@ -8782,8 +8787,8 @@ function MonsterHeroGame() {
       if (!result?.nationalSaved) {
         console.error('[result] national score save failed:', result?.error?.message || 'unknown ranking error');
         setRunHighlights(prev => ({ ...prev, rankingFailed: true }));
-        return result;
       }
+      // 自己ベストは、全国ランキングへ送れたかどうかに関わらず残す(電波の無い所で出した記録を消さない)
       if (score > (highScores[difficulty] || 0)) {
         await storeSet(`mh_hs_${difficulty}`, score, false);
         setHighScores(prev => ({ ...prev, [difficulty]: score }));
@@ -18980,15 +18985,11 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
         outcome=await sbSendRaidJackHit(hit,breederId,run.eventId);
       } else {
         next=await raidJackLoadState();
-        const side=next[run.kind];
-        const before=raidJackUnlockedCount(run.kind,side.defeated);
-        if(defeated&&!side.defeated.includes(tier.id)) side.defeated=[...side.defeated,tier.id];
-        if(run.kind==='b') side.total=(side.total||0)+damage;
-        opened=raidJackUnlockedCount(run.kind,side.defeated)>before;
         const breederId=await ensureBreederId();
         const sent=await raidJackSubmitHit(next,hit,breederId,run.eventId);
-        next=sent.state; outcome=sent.outcome;
-        await raidJackSaveState(next);
+        outcome=sent.outcome;
+        const settled=await raidJackSettleHit(raidJackLoadState,raidJackSaveState,{ kind:run.kind, tierId:tier.id, damage, defeated, hitId:hit.hitId },sent.state);
+        next=settled.state; opened=settled.opened;
       }
     } catch (error) { outcome='error'; }
     // バトルの1回ごとの記録(2026-10-21・下準備)。RELEASE_FLAGS.battleLog が偽のあいだは何も送らない。デバッグの戦いは送らない。
@@ -19171,10 +19172,12 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
         const result = grantGiftOnce(nextGifts, gift);
         if (result.granted) { nextGifts = result.gifts; granted += 1; }
       });
-      const nextState = raidJackNormalizeState({ ...state, claimed:[...state.claimed, ...found.due.map(entry=>entry.id), ...found.due.filter(entry=>entry.place).map(entry=>raidJackPlaceId(entry.id,entry.place)), ...found.noneIds] });
+      // 確かめの通信の間に、挑戦や回数の買い足しが保存されていることがある。いまの記録を読み直し、受け取った印だけを足す
+      const latest = await raidJackLoadState();
+      const nextState = raidJackNormalizeState({ ...latest, claimed:[...latest.claimed, ...found.due.map(entry=>entry.id), ...found.due.filter(entry=>entry.place).map(entry=>raidJackPlaceId(entry.id,entry.place)), ...found.noneIds] });
       const saved = await saveStoredValuesOrRollback([
         { key:'mh_gifts', before:beforeGifts, next:nextGifts },
-        { key:RAID_JACK_STORAGE_KEY, before:state, next:nextState },
+        { key:RAID_JACK_STORAGE_KEY, before:latest, next:nextState },
       ], storeGet, storeSet);
       if (!saved) { console.error('[raid-jack-reward] save failed'); return 0; }
       if (granted > 0) setGifts(nextGifts);
@@ -19300,10 +19303,12 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
         const result = grantGiftOnce(nextGifts, gift);
         if (result.granted) { nextGifts = result.gifts; granted += 1; }
       });
-      const nextState = raidJackNormalizeState({ ...state, claimed:[...state.claimed, ...found.due.map(entry=>entry.id), ...found.due.filter(entry=>entry.place).map(entry=>raidJackPlaceId(entry.id,entry.place)), ...found.noneIds] });
+      // 確かめの通信の間に、挑戦や回数の買い足しが保存されていることがある。いまの記録を読み直し、受け取った印だけを足す
+      const latest = await raidXmasLoadState();
+      const nextState = raidJackNormalizeState({ ...latest, claimed:[...latest.claimed, ...found.due.map(entry=>entry.id), ...found.due.filter(entry=>entry.place).map(entry=>raidJackPlaceId(entry.id,entry.place)), ...found.noneIds] });
       const saved = await saveStoredValuesOrRollback([
         { key:'mh_gifts', before:beforeGifts, next:nextGifts },
-        { key:RAID_XMAS_STORAGE_KEY, before:state, next:nextState },
+        { key:RAID_XMAS_STORAGE_KEY, before:latest, next:nextState },
       ], storeGet, storeSet);
       if (!saved) { console.error('[raid-xmas-reward] save failed'); return 0; }
       if (granted > 0) setGifts(nextGifts);
