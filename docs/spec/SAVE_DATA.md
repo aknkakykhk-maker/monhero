@@ -468,6 +468,7 @@
 | `mh_rhythm_hell_story_seen_preview_proto` | `true` / 未設定 | デバッグの「公開の印が真だったら」で HELL のお話を見たか(2026-10-12)。本番のキー `mh_rhythm_hell_story_seen_v1` とは別にして、試した人が公開のときに見そびれないようにする |
 | `mh_rhythm_hell_best_rescaled_v1` | `true` / 未設定 | 一度きりの移行の完了の印(2026-10-12)。HELL の満点を 110万→105万にしたので、`mh_rhythm_best_v1` の各曲の `HELL.bestScore` を一度だけ 105/110 倍(切り捨て)に縮める。印を先に立ててから書き直すので二重に縮めない。5難易度の記録には触らない。記録が無い端末にも印だけ立つ(起動時の移行・60-app.jsx。計算は `rescaleRhythmHellBestScores`) |
 | `mh_rhythm_hell_preview_proto` | `'1'` / 未設定 | デバッグ専用。HELL の「公開の印が真だったら」を試す(2026-10-12)。本番の印 `RELEASE_FLAGS.rhythmHell` は変えない |
+| `mh_home_refresh_preview_proto` | `'1'` / 未設定 | デバッグ専用。刷新したホームと各入口を公開の前に見る(2026-12-22)。読み込み時に1回だけ読む。本番の印 `HOME_REFRESH_PUBLIC_RELEASE` は変えない |
 | `mh_rhythm_dungeon_story_preview_proto` | `'1'` / 未設定 | デバッグ専用。ビートダンジョンのお話(HOME の5話・ダンジョンの中のひとこと)を公開の前に見る(2026-12-10)。本番の印 `RHYTHM_DUNGEON_STORY_PUBLIC_RELEASE` は偽のまま。お話を見た印は今ある `mh_rhythm_event_story_v1` の id(`rhythm_dungeon_story_1`〜`5`)で、新しいキーは作らない |
 | `mh_rhythm_dungeon_preview_proto` | `'1'` / 未設定 | デバッグ専用。ビートダンジョンを公開の前に見る(2026-12-10)。本番の印 `RHYTHM_DUNGEON_PUBLIC_RELEASE` は変えない |
 | `mh_rhythm_dungeon_v2_preview_proto` | `'1'` / 未設定 | デバッグ専用。ビートダンジョンの「違う遊び」(分かれ道・呪いの階・新しい強化・落とし物・装備 r1210-102)を公開の前に見る(2026-12-10)。潜り始めに読む。本番の印 `RHYTHM_DUNGEON_V2_RELEASE` は変えない |
