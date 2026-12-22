@@ -158,6 +158,9 @@ const FORCE_CHECKS = [
   //   書き方の見張り(env(safe-area-inset-*) を直に書かない)は、本体の部品を触ったら必ず。ブラウザで四辺の帯を測る検査は、モンヒロビートの部品・回す部品を触ったら必ず
   { re: /^monster-hero\/src\/parts\/.+\.jsx$|^monster-hero\/index\.html$|^tools\/ui\/rhythm-safe-area-raw-check\.js$/, checks: ['ui/rhythm-safe-area-raw-check.js'], why: 'モンヒロビートの部品に env(safe-area-inset-*) を直に書いていないか(🔄横の帯)' },
   { re: /^monster-hero\/src\/parts\/(28|29|30|33|39|58|73|77|80)-.+\.jsx$|^monster-hero\/data\/rhythm-mode\.js$|^monster-hero\/index\.html$|^tools\/ui\/rhythm-edge-band-check\.js$/, checks: ['ui/rhythm-edge-band-check.js'], why: '縦・横・🔄横で、モンヒロビートの全画面の四辺に絵の無い黒い帯が無いか' },
+  // 「横画面にする」で回した画面(2026-12-22 社長「よく縦横ボタンで横にした画面の不具合が多いからそっちもちゃんと見るようにしてね」)。
+  //   回せる画面を全部開いて、指で送れる・押せる・戻れるを測る。回せる画面・共通の部品・回したとき用の CSS を触ったら必ず
+  { re: /^monster-hero\/src\/parts\/(28|29|30|33|39|41|43|45|58|70|73|77|80)-.+\.jsx$|^tools\/(site-source\.html|build-tailwind\.js)$|^tools\/mode\/rhythm-(rotated-(lib|scenes|screens-check)|dungeon-wide-walk)\.js$/, checks: ['mode/rhythm-rotated-screens-check.js'], why: '🔄横で回した画面が、指で送れる・押せる・戻れる(回せる画面の全部)' },
   // マルチの曲えらび(2026-11-14 社長の止め絵): 席の上の吹き出しの字が箱からはみ出さない・「この曲で決定」が難易度の札に重ならない(縦・横・🔄横・小さい横)
   { re: /^monster-hero\/src\/parts\/(56-monsuc-actfx|56-monhero-success-r3-quest)\.jsx$|^tools\/success\/act-no-peak-check\.js$/, checks: ['success/act-no-peak-check.js'], why: 'トレーニング・修行の演出の場面でピーク中の炎を出さない(r1114-011)' },
   { re: /^monster-hero\/src\/parts\/56-.*\.jsx$|^monster-hero\/data\/monhero-success-assist\.js$|^tools\/success\/assist-saved-display-check\.js$/, checks: ['success/assist-saved-display-check.js'], why: '保存したアシストの値を画面に出すとき、目盛りを fromSaved で読んでいるか(r1115-097)' },
