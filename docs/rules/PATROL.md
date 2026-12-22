@@ -127,6 +127,22 @@ node tools/team/merge-batch.js --make          # まとめの枝と PR を作る
 - **まとめた PR の CI が全部成功してから、squash ではなく merge で入れる**(道具が打つ命令を出す)。元の PR も GitHub が自動でマージ済みにする
 - 赤になったら入れずに閉じる。`--why <まとめの PR>` で、落ちた検査ごとに関わりそうな元の PR を見る。原因の1本が分かったら `--make --without <番号>` で抜いて作り直し、分からなければ元の PR を1本ずつ入れる。順番表は元の PR の行を「マージ済み」にする
 
+### 検査の順番(`ci-turn`・PR を送る人みんな)
+
+公開が PR の検査に待たされるのを防ぐため、**同時に検査を回す PR は3本まで・本番の公開が動いている間は新しく始めない**(2026-12-22 窓口の決め)。
+直近38回の公開で1分以上待たされた22回は、どれも PR の検査が3本以上動いていた時だった。検査の中身は減らしていない。
+
+```
+node tools/ctx.js ci-turn                          # 動いている検査・並んでいる枝・待ちの分数・道具を通さなかった push の数
+node tools/ctx.js ci-turn push "PR の題"            # 空くのを待って送り、PR が無ければ作る(あれば題は要らない)
+node tools/ctx.js ci-turn rerun 12345              # 空くのを待って、落ちた検査だけ回し直す
+```
+
+- `ship` と `merge-batch.js --make` は自分で並ぶ。並び順は 急ぎ(`--urgent "<理由>"`)→ まとめの PR → 早い者順。急ぎも空きが出るまでは待つ
+- 空いた分だけ先頭から進む。動いている自分の検査と入れ替わる push は待たない
+- 30分待っても空かなければ、送らずに止まって知らせる。`ci-turn` で本当に動いているかを見て窓口へ。90分以内に打ち直せば元の順番に戻る
+- 並びは引き継ぎの枝の `ci-turn.json`。手で書き換えない
+
 ### 受け取りの絵だけで main が進んだとき(`still`・マージ係)
 
 ```
@@ -167,4 +183,5 @@ node tools/team/merge-turn.js still <PR番号> --merge    # 確かめて、よ�
 
 ## 検査
 
+検査の順番は `node tools/team/ci-turn-check.js`。
 `node tools/team/team-tools-check.js` ⑨(ship・record・patrol・フックの例)。依頼文のことばは `tools/team/newsession.js`。
