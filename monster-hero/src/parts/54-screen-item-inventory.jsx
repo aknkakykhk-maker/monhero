@@ -26,6 +26,7 @@ function ItemInventoryScreen({ ownedItems, onBack, onUseItem }) {
     ...((ownedItems[SOUL_CRYSTAL_ITEM_ID]||0)>0?[SOUL_CRYSTAL_ITEM]:[]),
     ...Object.values(speciesTranscendFruitItems()).filter(item=>(ownedItems[item.id]||0)>0),
   ];
+  if (homeRefreshOn()) return <RefreshItemInventoryScreen items={inventoryItems} {...{ ownedItems, onBack, onUseItem }}/>; // 全画面の一新(印が入の時だけ)
   // 「使う場所」の案内は8分岐あり、右列の幅が文字数ぶんバラバラだった。
   // 幅をそろえると、真ん中(名前・説明)の折り返しも行ごとに動かなくなる。
   // 「使う」ボタン(w-[84px])と同じ幅にして、右端を1本の線にそろえる。
@@ -81,4 +82,49 @@ function ItemInventoryScreen({ ownedItems, onBack, onUseItem }) {
           )}
         </div>
       </div>  );
+}
+// 新しい見た目(全画面の一新 B組・2026-12-22)。使う場所ごとの棚に、品物の絵を大きく並べる。決まりは 42-refresh-b.jsx の .rfb-shelf / .rfb-good
+//   usage → [棚, 棚の中の案内]。ここに無い usage は、今までどおり「使う」ボタン(「ここで使う」の棚)
+const RFB_ITEM_PLACES = Object.freeze({ use: ['ここで使う', 'gift'], battle: ['バトルのスキップで使う', 'attack'], temple: ['神殿で使う', 'shine'], masu: ['マスモン詳細で使う', 'paw'], market: ['マーケットで使う', 'gem'], beat: ['モンヒロビートで使う', 'note'], life: ['助手に使う', 'bond'] });
+const rfbItemPlace = (item) => {
+  const life = typeof assistantLifeEnabled === 'function' && assistantLifeEnabled();
+  switch (item.usage) {
+    case 'battleSkip': return ['battle', DIFFICULTY_SETTINGS[item.skipDifficulty]?.label || ''];
+    case 'breakthrough': return ['temple', '限界突破'];
+    case 'soulRank': return ['temple', '魂格進化'];
+    case 'uniqueSkillReset': return ['masu', '固有技強化'];
+    case 'transcendReset': case 'transcendFruit': return ['masu', '超越強化'];
+    case 'soulRankRespec': case 'soulCrystal': return ['masu', '魂格特性'];
+    case 'heroProofShard': return ['market', `${HERO_PROOF_SHARD_PER_PROOF}個 → 勇者の証1個`];
+    case 'rhythmBuddy': return ['beat', 'マルチでマスモンを呼ぶ'];
+    case 'assistantPeer': return ['life', life ? null : 'プロフィールの関係図'];
+    default: return ['use', null];
+  }
+};
+function RefreshItemInventoryScreen({ items, ownedItems, onBack, onUseItem }) {
+  const shelves = Object.keys(RFB_ITEM_PLACES).map((id) => ({ id, rows: items.filter((item) => rfbItemPlace(item)[0] === id) })).filter((s) => s.rows.length);
+  return (
+    <div data-mh-screen data-rfb="items" className={SCREEN_SHELL_CLASS}>
+      <ScreenHead title="アイテム" onBack={onBack}/>
+      <div className="shrink-0 w-full max-w-md mx-auto mb-2"><AssistantBubble scene="inventory" compact/></div>
+      <div className={`${SCREEN_LIST_CLASS} pb-4`}>
+        {!shelves.length ? <ScreenEmpty emoji={<GameMark id="gift" size={44}/>} lines={['まだアイテムを持っていません。', 'マーケットの「アイテム」タブから購入できます。']}/>
+          : shelves.map((s) => <section key={s.id} className="rfb-shelf" data-item-shelf={s.id}>
+            <h3><GameMark id={RFB_ITEM_PLACES[s.id][1]} size={20}/>{RFB_ITEM_PLACES[s.id][0]}</h3>
+            <div className="goods">{s.rows.map((item) => {
+              const [place, where] = rfbItemPlace(item);
+              return <article key={item.id} className="rfb-good" data-item={item.id}>
+                <span className="own" aria-label={`所持数 ${ownedItems[item.id]}`}>×{Number(ownedItems[item.id]).toLocaleString()}</span>
+                <span className="art"><RfItemArt itemId={item.id} size={76}/></span>
+                <b style={JA_LABEL_STYLE}>{jaWrap(item.name)}</b>
+                <p><InventoryItemDescription text={typeof assistantLifeItemDesc === 'function' ? assistantLifeItemDesc(item) : item.desc}/></p>
+                {where != null ? <span className="where" style={JA_LABEL_STYLE}>{jaWrap(where)}</span>
+                  : place === 'life' ? <PlateButton thin data-assistant-life-item-use={item.id} onClick={() => assistantLifeOpenScreen()}>使う ▶</PlateButton>
+                    : <PlateButton thin onClick={() => onUseItem(item.id)}>使う</PlateButton>}
+              </article>;
+            })}</div>
+          </section>)}
+      </div>
+    </div>
+  );
 }

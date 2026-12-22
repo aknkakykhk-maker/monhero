@@ -164,7 +164,7 @@ ${rfLand('R .mhbs-screen:not([data-extreme-difficulties]) .mhbt-tile>.mhr-pick-a
   try {
     const root = document.documentElement; root.setAttribute('data-mh-refresh', '');
     const tag = document.createElement('style'); tag.id = 'mh-refresh-skin-css';
-    tag.textContent = (refreshSkinCss() + refreshBattlePickCss() + refreshStoneCss() + refreshStoneBattleCss() + refreshACss()).replace(/\/\*[\s\S]*?\*\//g, '');
+    tag.textContent = (refreshSkinCss() + refreshBattlePickCss() + refreshStoneCss() + refreshStoneBattleCss() + refreshACss() + refreshBCss()).replace(/\/\*[\s\S]*?\*\//g, '');
     document.head.appendChild(tag);
   } catch (_) { /* 入れられなくても、今までの見た目で遊べる */ }
 })();

@@ -13730,7 +13730,7 @@ function MonsterHeroGame() {
     return state.currentDay;
   })();
   // 2026-12-06 束1(r1206-004): 7日を1行ずつ。今日は金のふち(見せ場)・済みは暗く・日の数を主役に。字は 11px 以上・品の色分けをやめる
-  const renderLoginBonusList = (todayDay) => (
+  const renderLoginBonusList = (todayDay) => homeRefreshOn() ? <RefreshLoginBonusDays todayDay={todayDay}/> : (
     <div className="text-left" data-login-bonus-days aria-label="7日間のログインボーナス">
       <div className="max-h-[34vh] overflow-y-auto mh-scroll space-y-1 pr-0.5">
         {LOGIN_BONUS_REWARDS.map((rewards, idx) => {
@@ -25305,7 +25305,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
           return (
           <div className="fixed inset-0 flex flex-col items-center justify-center p-5 max-[359px]:p-3 [@media(max-height:500px)]:p-2" style={{position:'fixed',inset:0,backgroundColor:'rgba(0,0,0,0.92)',zIndex:90000}}>
             {/* 横向き(背の低い画面)では窓が低く、話が3つしか見えなかった(2026-10-26 ダメダシの見回り)。窓を広げて余白を詰め、2列に並べる */}
-            <div data-event-replay-page={activeGroup?'episodes':activeGenre?(activeGenre.id==='event'?'panels':'genre'):'genres'} className="bg-slate-900 border border-white/15 rounded-3xl p-5 max-[359px]:p-3 w-full max-w-xs shadow-2xl max-h-full flex flex-col [@media(max-height:500px)]:max-w-2xl [@media(max-height:500px)]:p-3">
+            <div data-event-replay-page={activeGroup?'episodes':activeGenre?(activeGenre.id==='event'?'panels':'genre'):'genres'} className={`${homeRefreshOn()?'rfb-album ':''}bg-slate-900 border border-white/15 rounded-3xl p-5 max-[359px]:p-3 w-full max-w-xs shadow-2xl max-h-full flex flex-col [@media(max-height:500px)]:max-w-2xl [@media(max-height:500px)]:p-3`}>
               {!activeGroup&&!activeGenre&&(
                 <>
                   {/* 1ページ目: ジャンルの扉4枚(2026-11-23 案B)。まとまりの札はジャンルの中へ */}
@@ -25325,6 +25325,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
                           </span>
                           {faces.length>0&&<span className="flex flex-wrap gap-0.5" aria-hidden="true">{faces.map(w=><AssistantFace key={w.id} who={w} size={24} accent={w.accent} expression="happy"/>)}</span>}
                           {arts.length>0&&<span className="flex gap-1" aria-hidden="true">{arts.map(src=><img key={src} src={src} alt="" draggable={false} className="h-8 w-8 rounded-md object-cover"/>)}</span>}
+                          {homeRefreshOn()&&!faces.length&&!arts.length&&<span className="photos">{genre.events.filter(isEventReplayUnlocked).slice(-2).map(event=><RfbStoryPhoto key={event.id} event={event} max={1}/>)}</span>}
                                                     <span className="flex w-full items-center gap-1.5">
                             <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-black/50"><span className="block h-full rounded-full bg-[#fde047]" style={{width:`${total?Math.round(seen/total*100):0}%`}}/></span>
                             <small className="shrink-0 text-[11px] font-black tabular-nums text-slate-300">{seen}/{total}</small>
@@ -25354,6 +25355,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
                       return (
                         <button key={group.id} type="button" data-event-replay-group={group.id} onClick={()=>setEventReplayGroupId(group.id)}
                           className="w-full rounded-2xl border border-white/10 bg-slate-900 px-3 py-3 flex items-center gap-3 text-left active:translate-y-0.5">
+                          {homeRefreshOn()&&<RfbStoryPhoto event={group.events.find(isEventReplayUnlocked)} max={2}/>}
                           <span className="min-w-0 flex-1">
                             <b className="block text-[13px] font-black text-white leading-tight" style={JA_LABEL_STYLE}>{jaWrap(group.label)}</b>
                             <small className="block text-[11px] text-slate-400 leading-tight">{group.note}</small>
@@ -25381,7 +25383,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
                       const who=activeGenre.id==='assistant'||activeGenre.id==='song'?eventReplayWhoOf(event):[];
                       if(!unlocked) return <React.Fragment key={event.id}>{head}
                         <div className="w-full min-h-[56px] rounded-2xl px-3 py-2.5 flex items-center gap-2.5 border border-white/10 bg-slate-950/60 opacity-60">
-                          <span className="text-lg" aria-hidden="true">🔒</span>
+                          {homeRefreshOn()?<RfbStoryPhoto event={null}/>:<span className="text-lg" aria-hidden="true">🔒</span>}
                           <span className="min-w-0 flex-1">
                             <b className="block text-[12px] font-black text-slate-400">？？？</b>
                             <small className="block text-[10px] text-slate-500">{date&&<span data-event-replay-date className="tabular-nums">{date}・</span>}まだ見ていません</small>
@@ -25391,7 +25393,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
                         <button type="button" data-event-replay-episode={event.id} onClick={()=>openReplayFromList(event)}
                           className="w-full min-h-[56px] rounded-2xl border border-white/10 bg-slate-900 px-3 py-2.5 flex items-center gap-2.5 text-left active:translate-y-0.5">
                           {art?<img src={art} alt="" draggable={false} className="h-12 w-12 shrink-0 rounded-lg object-cover"/>
-                            :who.length>0?<span className="flex shrink-0 -space-x-2">{who.slice(0,2).map(w=><AssistantFace key={w.id} who={w} size={34} accent={w.accent} expression="happy"/>)}</span>
+                            :homeRefreshOn()?<RfbStoryPhoto event={event}/>:who.length>0?<span className="flex shrink-0 -space-x-2">{who.slice(0,2).map(w=><AssistantFace key={w.id} who={w} size={34} accent={w.accent} expression="happy"/>)}</span>
                             :<Play size={16} className="shrink-0 text-slate-500"/>}
                           <span className="min-w-0 flex-1">
                             <b className="block text-[13px] font-black text-white" style={JA_LABEL_STYLE}>{titleWrap(event.title)}</b>
@@ -25425,7 +25427,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
                       if(!eventUnlocked){
                         return (
                           <div key={event.id} className="w-full min-h-[56px] rounded-2xl px-3 py-2.5 flex items-center gap-2.5 border border-white/10 bg-slate-950/60 opacity-60">
-                            <span className="text-lg" aria-hidden="true">🔒</span>
+                            {homeRefreshOn()?<RfbStoryPhoto event={null}/>:<span className="text-lg" aria-hidden="true">🔒</span>}
                             <span className="min-w-0 flex-1">
                               <b className="block text-[12px] font-black text-slate-400">？？？</b>
                               <small className="block text-[10px] text-slate-500">{eventReplayDateText(event)&&<span data-event-replay-date className="tabular-nums">{eventReplayDateText(event)}・</span>}まだ見ていません</small>
@@ -25436,7 +25438,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
                       return (
                         <button key={event.id} type="button" data-event-replay-open={event.id} onClick={()=>openReplayFromList(event)}
                           className="w-full min-h-[56px] rounded-2xl border border-white/10 bg-slate-900 px-3 py-2.5 flex items-center gap-2.5 text-left active:translate-y-0.5">
-                          <Play size={16} className="text-slate-500 shrink-0"/>
+                          {homeRefreshOn()?<RfbStoryPhoto event={event}/>:<Play size={16} className="text-slate-500 shrink-0"/>}
                           <span className="min-w-0 flex-1">
                             {/* 行ごとに見出しと同じシリーズ名と「タップして見返す」が並び、話の名前が目立たなかった(2026-11-22 点検 #7059)。続きものは「第1話 ～鎖の箱～」だけを大きく出す */}
                             <b className="block text-[13px] font-black text-white" style={JA_LABEL_STYLE}>{titleWrap(episodeTitle(event.title))}</b>
