@@ -86,6 +86,12 @@ const run = (o = {}) => SUC.newRun({ id: 'chk', species: 'Mocchi', aid: 'mua', t
     let x = s; let n = 0; while (n < 30) { x = SUC.react({ ...x, reacted: false }, how).state; n += 1; if (x.pol !== s.pol) break; } ok(n === Number(m[1]), `97: 「あと${m[1]}回」だが、本当は ${n}回(甘え ${ama}・恐れ ${fear}・${how})`); }
   ok(seen > 0, '97: 回数の文が1度も出ない');
 }
+// 100: 優勝のごはんが残っている間は、月替わりの画面で「次の行動をすると消える」と知らせ、自動で進めない。HOME から開いた時は、保存を待ってからファームへ戻るボタンも出す
+{
+  const main = fs.readFileSync(path.join(PARTS, '56-monhero-success-main.jsx'), 'utf8'); const store = fs.readFileSync(path.join(PARTS, '56-monhero-success-store.jsx'), 'utf8');
+  ok(/const mealWait = s\.mealReady === true && !s\.over;/.test(main) && /\{mealWait \? <div[^>]*data-msx-meal-notice/.test(main) && /\{mealWait \? \(onFarm \? <button[^>]*data-msx-meal-go>[^<]*<\/button> : null\) : <MsxAutoNext/.test(main), '100: 優勝のごはんが消える知らせが無い・読む前に自動で進む');
+  ok(/msxSaveWait\(\) : Promise\.resolve\(\)\)\.then\(onFarm\)/.test(main) && /<MonheroSuccessScreen onClose=\{\(\) => setOpen\(false\)\} onFarm=/.test(store), '100: ファームへ戻る前に保存を待たない・HOME から渡していない');
+}
 // 101: ランキングを読むとき、返事が来なければ打ち切る(列を変えて何度も待たない)
 {
   const src = fs.readFileSync(path.join(PARTS, '56-monsuc-rank.jsx'), 'utf8'); const a = src.indexOf('const monsucRankGet = async'); const b = src.indexOf('// lineage を渡すと血統別。', a); let calls = 0;

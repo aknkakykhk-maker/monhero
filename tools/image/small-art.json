@@ -614,5 +614,68 @@
   "w": 720,
   "h": 720,
   "where": "ビートクエスト第3章の物語の地図の地・クエストの画面の物語の札"
+ },
+ "images/enemies/kawazumo.png": {
+  "src": "53e4d6f940799ebd",
+  "out": "images/small-art/enemies/kawazumo.png",
+  "w": 168,
+  "h": 151,
+  "where": "全WAVE詳細の敵の一覧(56px で出す)と、戦闘中の小さい顔(14〜16px)"
+ },
+ "images/enemies/metalner.png": {
+  "src": "9d1460e9265dc56c",
+  "out": "images/small-art/enemies/metalner.png",
+  "w": 120,
+  "h": 168,
+  "where": "全WAVE詳細の敵の一覧(56px で出す)と、戦闘中の小さい顔(14〜16px)"
+ },
+ "images/enemies/inari.png": {
+  "src": "82992e0c3ce696c0",
+  "out": "images/small-art/enemies/inari.png",
+  "w": 71,
+  "h": 168,
+  "where": "全WAVE詳細の敵の一覧(56px で出す)と、戦闘中の小さい顔(14〜16px)"
+ },
+ "images/enemies/koinobori.png": {
+  "src": "6d2cfcb1fba1d782",
+  "out": "images/small-art/enemies/koinobori.png",
+  "w": 168,
+  "h": 167,
+  "where": "全WAVE詳細の敵の一覧(56px で出す)と、戦闘中の小さい顔(14〜16px)"
+ },
+ "images/enemies/delpiero.png": {
+  "src": "a27e30a725f80d80",
+  "out": "images/small-art/enemies/delpiero.png",
+  "w": 116,
+  "h": 168,
+  "where": "全WAVE詳細の敵の一覧(56px で出す)と、戦闘中の小さい顔(14〜16px)"
+ },
+ "images/enemies/dokudoku.png": {
+  "src": "bb484b41f44541d3",
+  "out": "images/small-art/enemies/dokudoku.png",
+  "w": 168,
+  "h": 123,
+  "where": "全WAVE詳細の敵の一覧(56px で出す)と、戦闘中の小さい顔(14〜16px)"
+ },
+ "images/enemies/lamia.png": {
+  "src": "ba85e460e0714088",
+  "out": "images/small-art/enemies/lamia.png",
+  "w": 132,
+  "h": 168,
+  "where": "全WAVE詳細の敵の一覧(56px で出す)と、戦闘中の小さい顔(14〜16px)"
+ },
+ "images/enemies/nyarlathotep.png": {
+  "src": "c48802c8dcdb8eab",
+  "out": "images/small-art/enemies/nyarlathotep.png",
+  "w": 168,
+  "h": 159,
+  "where": "全WAVE詳細の敵の一覧(56px で出す)と、戦闘中の小さい顔(14〜16px)"
+ },
+ "images/enemies/splatter.png": {
+  "src": "1e4888757ff04b1e",
+  "out": "images/small-art/enemies/splatter.png",
+  "w": 121,
+  "h": 168,
+  "where": "全WAVE詳細の敵の一覧(56px で出す)と、戦闘中の小さい顔(14〜16px)"
  }
 }
