@@ -142,7 +142,7 @@
 | dye-v2 | モデルくん | claude/dye-v2-20261222 | c277e3e9c5a4cd33cb0466e5055d70c8c0b46e3d | 2026-12-22 13:47 | 2026-12-22 13:47 | 準備済み | [#10523](https://github.com/aknkakykhk-maker/monhero/pull/10523) | 先端 c277e3e9。染色の大型アップデートを公開の印の後ろに入れる(印は切・本番は変わらない)。CI全件成功・手元483本OK・ミハリ2 OK |
 | monbee-journey-monster-order-20261222-ochinai | オチナイくん2(クロード・ビート部) | claude/journey-monster-order | 2d9c3c391bdcbc5ed0b510ad82a9056aa1e37afa | 2026-12-22 13:59 | 2026-12-22 13:59 | 準備済み | [#10525](https://github.com/aknkakykhk-maker/monhero/pull/10525) | 総点検67番(台帳 r1222-050・社長「順番だけ直す」)。CI 全部緑・手元456本OK・ミハリ要らない判定・見た目の変更なし。更新履歴あり |
 | ci-turn-1222 | シクミくん2 | claude/ci-turn-1222 | 9b7a8df83b2d26216a0aa50ca5ea02d5579862de | 2026-12-22 14:12 | 2026-12-22 14:12 | 準備済み | [#10527](https://github.com/aknkakykhk-maker/monhero/pull/10527) | 検査を回すPRを同時に3本までにする道具。CI全部成功・ミハリ不要・見た目の変更なし。急ぎの組と次の組のあと |
-| bundle-next-20261222 | マージ係6 | claude/bundle-next-1222 | c3289e8e0808cd5e606a5b2fdb30349f841edbdf | 2026-12-22 14:21 | 2026-12-22 14:21 | 処理中 | [#10528](https://github.com/aknkakykhk-maker/monhero/pull/10528) | 2組目(#10516・#10525・#10524)。#10526 は CI 赤で外した。CI 待ち |
+| bundle-next-20261222 | マージ係6 | claude/bundle-next-1222 | c3289e8e0808cd5e606a5b2fdb30349f841edbdf | 2026-12-22 14:21 | 2026-12-22 14:37 | マージ済み | [#10528](https://github.com/aknkakykhk-maker/monhero/pull/10528) | 2組目(#10516・#10525・#10524)。#10526 は CI 赤で外した。CI 待ち【14:37 マージ係6: main 2e3496ae。本番の確認はこのあと】 |
 | newsession-memo-1222 | シクミくん2 | claude/newsession-memo-1222 | 7ec59903c91adfe73cfd69e5be377848a27da0e2 | 2026-12-22 14:23 | 2026-12-22 14:23 | 準備済み | [#10510](https://github.com/aknkakykhk-maker/monhero/pull/10510) | 依頼文に合うメモだけを渡す・使えるプログラムを足す仕組み。CI全部成功・見た目の変更なし |
 
 ## 12月22日朝の切り替えに備えた控え（コーデックス12）
