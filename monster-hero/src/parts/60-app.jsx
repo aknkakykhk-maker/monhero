@@ -23058,12 +23058,19 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
           // アシストモード(2026-09-24・バンドリ！アワーノーツから取り入れた遊び方)のプレイは、
           // 自己ベストにも全国ランキングにも残さない(CLAUDE.md ⑦「ランキング対象外の遊び方は送信しないだけでなく自己ベストも上書きしない」)
           // ビートダンジョン(2026-12-10): ビートランク・ミッション・クリア回数はふつうの演奏と同じに入れ、
-          // 階を進めてごほうび(越えた階ごと)を足す。自己ベスト・全国ランキング・実績には入れない(CLAUDE.md ⑦)
+          // 階を進めてごほうび(越えた階ごと)を足す。いつもの自己ベストのキー・全国ランキングには入れない(CLAUDE.md ⑦)。装備・強化を除いた点だけは下で新しいキーへ(2026-12-19)
           if(rhythmPlay.from==='dungeon'){
             if(result?.assist!==true){
               await grantBeatRankForResult(result,rhythmPlay);
               await saveMissionProgress('beatPlay'); if(result?.cleared!==false)await saveMissionProgress('beatClear');
               if(result?.cleared!==false){ try{ setRhythmClearTotal(await addRhythmClearTotal()); }catch{} }
+            }
+            // 装備・強化を除いた点(2026-12-19 社長 案A)は新しいキー mh_rhythm_dungeon_bare_best_v1 にだけ残し、見せる記録を読み直す。
+            //   いつもの自己ベスト(mh_rhythm_best_v1/_v2)にも全国ランキングにも書かない。高ければ上書きなので、同じ結果が2回来ても増えない
+            if(result?.dungeonBare&&result?.assist!==true&&typeof saveRhythmDungeonBareBest==='function'){
+              try{const records=await saveRhythmDungeonBareBest(rhythmPlay.song.songId,rhythmPlay.difficulty.id,result.dungeonBare,result.dungeonBare.scoreVersion===2?2:1);
+                setRhythmBestRecords(records);void recordRhythmAchievements(records,{initialRecords:rhythmBestRecords});}
+              catch(e){console.error('[rhythm-dungeon] bare best save failed:',e&&e.message?e.message:e);}
             }
             if(typeof rhythmDungeonFinishFloor==='function')await rhythmDungeonFinishFloor(result);
             return;
