@@ -547,8 +547,18 @@ const rhythmSlotAbility=masu=>(masu&&masu.baseId)?rhythmMonsterAbilityForMonster
 //   モンスターノーツが何がつくかとか説明とかその辺の詳細を追加して」
 // 能力の一覧は実データ(RHYTHM_MONSTER_ABILITIES / RHYTHM_MONSTER_ABILITY_BY_LINEAGE)から作る。
 // 手で書き写すと、値を変えたときにここだけ古いまま残るため。
+// 月蝕の、空中の面の手前(断面・空中の判定線・目盛り)の色と太さ。奥の SVG(RhythmSkyStage)と、地上のノーツの上へ重ね直す絵(rhythmSkyCoverShape → drawSkyCover)の
+// 両方がここを読む。片方だけ薄くすると、地上のノーツが空中の線を隠して「線の上」に見える(2026-11-24 r1119-165 で直し、12-22 に戻っていた)。
+// 値は [位置, 色, 濃さ] / 線は [太さpx, 色]。目盛りと山形は、画面の幅・高さに対する%
+const RHYTHM_ECLIPSE_FRONT=Object.freeze({
+  rim:[[0,'#68eeff',1],[.24,'#16608f',.86],[.47,'#081733',.74],[.9,'#091533',.46],[1,'#70dcff',.46]],
+  edge:[[0,'#79faff',.52],[.13,'#78ecff',.06],[.39,'#6bc6f6',0],[.84,'#bbe0ff',.05],[1,'#86e8ff',.5]],
+  lines:[[9,'#03112c'],[5,'#00bfdf'],[2,'#efffff']],
+  mark:{x:.55,y:1.5,fill:'#91ffff',edge:'#021736',px:1.4},
+  chevron:{x:.72,top:1.26,tip:1.93,color:'#bffbff',px:1.35},
+});
 // 演奏・鑑賞・観戦で同じ位置を通す。地上の道の縁を、奥行きごとの高さだけ上げる。
-function rhythmSkyPlane(eclipse,clear=''){
+function rhythmSkyPlane(eclipse){
   const line=RHYTHM_JUDGMENT_LINE_Y.ratio,steps=24,top=.03,pts=[];
   for(let i=0;i<=steps;i++){const y=top+(line-top)*i/steps;pts.push({y:(y-rhythmSkyLiftRatio(y))*100,l:rhythmProjectBoundary(0,y)*100,r:rhythmProjectBoundary(RHYTHM_LANE_COUNT,y)*100,gy:y*100});}
   const f=v=>v.toFixed(2);
@@ -570,11 +580,12 @@ function rhythmSkyPlane(eclipse,clear=''){
   // 曲線の道なら各点、直線の道なら四隅で十分。地上の板にだけ重ねる透明な面。
   const cover=eclipse?(RHYTHM_PROJECTION_CURVE===1&&RHYTHM_SKY_RISE_MODE.id!=='C'?[pts[0],last]:pts):null;
   const pane=cover?[...cover.flatMap(p=>[p.l,p.y]),...cover.slice().reverse().flatMap(p=>[p.r,p.y])]:null;
+  const bars=cover?Array.from({length:RHYTHM_LANE_COUNT-1},(_,k)=>cover.flatMap(p=>[rhythmProjectBoundary(k+1,p.gy/100)*100,p.y])):null;
   // 空中の道より下に続く透明な面を毎コマ合成しない。曲がる道も側面の下端まで含め、
   // 目盛り(1.93)と太線(9px)のぶんを残す。傾き・視点はこの面全体を後から動かす。
   const airHeight=eclipse?Math.min(100,Math.ceil(8+pts.reduce((bottom,p)=>
-    Math.max(bottom,p.y,p.y+slope*(p.gy-p.y)),clear.includes('b')?last.gy-8:last.y+2))):100;
-  return {eclipse,clear,depth,sides,pane,airHeight,floor:[...floorL,...floorR].join(' '),poly:[...left,...right].join(' '),leftEdge:left.join(' '),rightEdge:pts.map(p=>`${f(p.r)},${f(p.y)}`).join(' '),dividers,front:{l:last.l,r:last.r,y:last.y,gy:last.gy,
+    Math.max(bottom,p.y,p.y+slope*(p.gy-p.y)),last.y+2))):100;
+  return {eclipse,depth,sides,pane,bars,airHeight,floor:[...floorL,...floorR].join(' '),poly:[...left,...right].join(' '),leftEdge:left.join(' '),rightEdge:pts.map(p=>`${f(p.r)},${f(p.y)}`).join(' '),dividers,front:{l:last.l,r:last.r,y:last.y,gy:last.gy,
       // 空中の判定線の高さで見えている道(地面)の左右の端。線の長さはここに合わせる(2026-10-11 社長: マスモンにかからないように)
       roadL:rhythmProjectBoundary(0,Math.max(0,last.y/100))*100,roadR:rhythmProjectBoundary(RHYTHM_LANE_COUNT,Math.max(0,last.y/100))*100},
     markers:Array.from({length:RHYTHM_LANE_COUNT+1},(_,k)=>rhythmProjectBoundary(k,last.gy/100)*100),
@@ -599,23 +610,17 @@ function RhythmSkyStage({plane,still=false}){
   const airHeight=plane.airHeight||100;
   const eclipseFadeEnd=Math.min(28,Math.max(1,fr.y*.8))*100/airHeight;
   const eclipseFade=plane.eclipse?'linear-gradient(transparent,#0007 '+(eclipseFadeEnd*.46)+'%,#000 '+eclipseFadeEnd+'%)':undefined;
-  const deep=!!plane.clear&&plane.clear.includes('a');
-  // 断面の下の、地上の道にだけ落ちる影の帯(左右は地上の道の幅)
-  const underShade=deep?(y0=>{const y1=y0+RHYTHM_CLEAR_VIEW_SHADE*1.5,x=(k,y)=>rhythmProjectBoundary(k,Math.min(1,y/100))*100;
-    return `${f(x(0,y0))},${f(y0)} ${f(x(RHYTHM_LANE_COUNT,y0))},${f(y0)} ${f(x(RHYTHM_LANE_COUNT,y1))},${f(y1)} ${f(x(0,y1))},${f(y1)}`;})(fr.y+plane.depth):null;
   if(plane.eclipse)return <svg data-rhythm-sky-stage="" data-eclipse-air="" viewBox={'0 0 100 '+airHeight} preserveAspectRatio="none" aria-hidden="true"
     style={{position:'absolute',inset:'0 0 auto',width:'100%',height:airHeight+'%',pointerEvents:'none',overflow:'visible',zIndex:2,maskImage:eclipseFade,WebkitMaskImage:eclipseFade}}>
     {/* 中央は透かし、ガラスの厚さは手前の断面と両脇で見せる。判定線の上には短い横線を増やさない。 */}
     <defs><linearGradient id="mhEclipseGlass" x1="0" y1="0" x2="0" y2="1">
-      {(deep?[[0,'#070b2e',0],[.3,'#070b2e',.24],[.72,'#081240',.44],[.955,'#0a2358',.5],[1,'#4fd8ff',.5]]
-        :[[0,'#103572',0],[.55,'#0e426e',.13],[.91,'#2195bf',.15],[1,'#7af2ff',.29]]).map(([at,color,alpha])=><stop key={at} offset={at} stopColor={color} stopOpacity={alpha}/>)}
+      <stop offset="0" stopColor="#103572" stopOpacity="0"/>
+      <stop offset=".55" stopColor="#0e426e" stopOpacity=".13"/>
+      <stop offset=".91" stopColor="#2195bf" stopOpacity=".15"/>
+      <stop offset="1" stopColor="#7af2ff" stopOpacity=".29"/>
     </linearGradient>
-    {deep&&<><linearGradient id="mhClearFront" x1="0" y1="0" x2="0" y2="1">{RHYTHM_CLEAR_VIEW_FRONT.map(([at,color])=><stop key={at} offset={at} stopColor={color}/>)}</linearGradient>
-    <linearGradient id="mhClearUnder" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#03040f" stopOpacity=".72"/><stop offset="1" stopColor="#03040f" stopOpacity="0"/></linearGradient></>}
     <linearGradient id="mhEclipseRim" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stopColor="#68eeff"/><stop offset=".24" stopColor="#16608f" stopOpacity=".86"/>
-      <stop offset=".47" stopColor="#081733" stopOpacity=".74"/><stop offset=".9" stopColor="#091533" stopOpacity=".46"/>
-      <stop offset="1" stopColor="#70dcff" stopOpacity=".46"/>
+      {RHYTHM_ECLIPSE_FRONT.rim.map(([at,color,alpha])=><stop key={at} offset={at} stopColor={color} stopOpacity={alpha}/>)}
     </linearGradient>
     <linearGradient id="mhEclipseSide" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stopColor="#034a75" stopOpacity="0"/>
@@ -630,16 +635,11 @@ function RhythmSkyStage({plane,still=false}){
       <stop offset="1" stopColor="#91faff" stopOpacity=".52"/>
     </linearGradient>
     <linearGradient id="mhEclipseEdgeLight" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0" stopColor="#79faff" stopOpacity=".52"/>
-      <stop offset=".13" stopColor="#78ecff" stopOpacity=".06"/>
-      <stop offset=".39" stopColor="#6bc6f6" stopOpacity="0"/>
-      <stop offset=".84" stopColor="#bbe0ff" stopOpacity=".05"/>
-      <stop offset="1" stopColor="#86e8ff" stopOpacity=".5"/>
+      {RHYTHM_ECLIPSE_FRONT.edge.map(([at,color,alpha])=><stop key={at} offset={at} stopColor={color} stopOpacity={alpha}/>)}
     </linearGradient></defs>
     {skyLaneLook!=='none'&&<g opacity={(skyLaneLook==='el'||skyLaneLook==='elp')?.58:1}>
     <polygon points={plane.poly} fill="url(#mhEclipseGlass)"/>
-    {underShade&&<polygon points={underShade} fill="url(#mhClearUnder)"/>}
-    <path data-eclipse-rim="" d={`M${fr.l} ${fr.y}H${fr.r}v${plane.depth}H${fr.l}Z`} fill={deep?'url(#mhClearFront)':'url(#mhEclipseRim)'}/>
+    <path data-eclipse-rim="" d={`M${fr.l} ${fr.y}H${fr.r}v${plane.depth}H${fr.l}Z`} fill="url(#mhEclipseRim)"/>
     <path d={`M${fr.l} ${fr.y}H${fr.r}v${plane.depth}H${fr.l}Z`} fill="url(#mhEclipseEdgeLight)"/>
     {plane.dividers.map((pts,i)=><polyline key={i} points={pts} stroke="#8cedff" strokeOpacity=".23" strokeWidth="1" fill="none" vectorEffect="non-scaling-stroke"/>)}
     {[plane.leftEdge,plane.rightEdge].map((pts,i)=><g key={i}>
@@ -650,16 +650,12 @@ function RhythmSkyStage({plane,still=false}){
       <polyline points={pts} stroke="#a6faff" strokeWidth="1.65" fill="none" vectorEffect="non-scaling-stroke"/>
     </g>)}
     </g>}
-    {/* 見やすい視点 b: 空中の線の両端と、地上の線の両端をつなぐ動かない柱(空中の線は地上の線の真上にある) */}
-    {plane.clear&&plane.clear.includes('b')&&plane.posts.map(([x1,y1,x2,y2],i)=><g key={'p'+i}>
-      <line x1={x1} y1={y1} x2={x2} y2={y2} stroke="#120f34" strokeWidth="9" vectorEffect="non-scaling-stroke"/>
-      <line x1={x1} y1={y1} x2={x2} y2={y2} stroke="#ffe7a8" strokeOpacity=".92" strokeWidth="3" vectorEffect="non-scaling-stroke"/></g>)}
-    {['#03112c','#00bfdf','#efffff'].map((col,i)=><line key={col} x1={fr.l} x2={fr.r} y1={fr.y} y2={fr.y}
-      stroke={col} strokeWidth={[9,5,2][i]} vectorEffect="non-scaling-stroke"/>)}
-    {mk.map((x,i)=><g key={i} transform={`translate(${x} ${fr.y})`}>
-      <path d="M-.55 0 0 -1.5 .55 0 0 1.5Z" stroke="#021736" strokeWidth="1.4" fill="#91ffff" vectorEffect="non-scaling-stroke"/>
-      {i>0&&<path transform={`translate(${(mk[i-1]-x)/2} 0)`} d="M-.72 1.26 0 1.93 .72 1.26" stroke="#bffbff" strokeWidth="1.35" fill="none" vectorEffect="non-scaling-stroke"/>}
-    </g>)}
+    {RHYTHM_ECLIPSE_FRONT.lines.map(([px,col])=><line key={col} x1={fr.l} x2={fr.r} y1={fr.y} y2={fr.y}
+      stroke={col} strokeWidth={px} vectorEffect="non-scaling-stroke"/>)}
+    {(({mark:m,chevron:c})=>mk.map((x,i)=><g key={i} transform={`translate(${x} ${fr.y})`}>
+      <path d={`M${-m.x} 0 0 ${-m.y} ${m.x} 0 0 ${m.y}Z`} stroke={m.edge} strokeWidth={m.px} fill={m.fill} vectorEffect="non-scaling-stroke"/>
+      {i>0&&<path transform={`translate(${(mk[i-1]-x)/2} 0)`} d={`M${-c.x} ${c.top} 0 ${c.tip} ${c.x} ${c.top}`} stroke={c.color} strokeWidth={c.px} fill="none" vectorEffect="non-scaling-stroke"/>}
+    </g>))(RHYTHM_ECLIPSE_FRONT)}
   </svg>;
   // 案D の面と柱の形(0〜100 の座標)。面は空中の判定線から奥へ SKY_LANE_DEPTH だけ。持ち上げ方は skyPlane と同じ式
   const skyLaneD=(()=>{
@@ -738,23 +734,20 @@ function rhythmSkyLineX(plane){const fr=plane.front;return plane.eclipse||RHYTHM
 // あわせて、空中の面と重なる所の地上のノーツを 15% だけ暗くする。形・色・濃さ・太さは RhythmSkyStage と同じ値から取る。
 // オプション「空中の道の見え方」: はっきり(em)・控えめ(el/elp)は面ごと重ね直す。なし(none)ほか面の無い見た目は、空中の判定線だけ重ね直し、地上は暗くしない
 const RHYTHM_SKY_COVER_DIM=.15;
-// 見やすい視点(試作)の、空中の面の手前の断面の色(上の縁→下の縁)と、断面の下の床に落ちる影の帯の長さ(画面の高さの%)
-const RHYTHM_CLEAR_VIEW_FRONT=[[0,'rgba(150,246,255,1)'],[.16,'rgba(38,132,184,.98)'],[.5,'rgba(10,34,78,.97)'],[.86,'rgba(9,22,56,.96)'],[1,'rgba(98,214,246,.92)']];
-const RHYTHM_CLEAR_VIEW_SHADE=3.6;
+// 2つの半透明の色を続けて塗ったのと同じになる、1つの色(下から順に渡す)
+const rhythmStackColors=([r0,g0,b0,a0],[r1,g1,b1,a1])=>{const a=1-(1-a0)*(1-a1),k=a0*(1-a1);return `rgba(${[[r0,r1],[g0,g1],[b0,b1]].map(([u,v])=>Math.round((u*k+v*a1)/a)).join(',')},${a.toFixed(3)})`;};
 function rhythmSkyCoverShape(plane){
   if(!plane)return null;
   const nums=str=>String(str).trim().split(/\s+/).flatMap(q=>q.split(',').map(Number));
   const look=RHYTHM_SKY_LANE_LOOK.id,L=RHYTHM_SKY_LOOK.line,[x0,x1]=rhythmSkyLineX(plane);
-  // 見やすい視点(試作): 空中の線・手前の断面・区切りを、奥の SVG と同じ濃さで地上のノーツの手前に重ねる。a のときは、面の下を深く沈め、出てくる所の床に影の帯を付ける
-  if(plane.eclipse&&plane.clear){
-    const off=look==='none',thin=look==='el'||look==='elp'?.58:1,deep=plane.clear.includes('a');
-    return {key:'eclipse:'+plane.clear+':'+look+'|'+plane.poly,clear:plane.clear,poly:off?null:plane.pane,depth:off?0:plane.depth,
-      fill:`rgba(9,12,48,${(.15*thin).toFixed(3)})`,edges:[],dividers:off?[]:plane.dividers.map(nums),div:`rgba(140,237,255,${(.23*thin).toFixed(3)})`,divPx:1,
-      front:RHYTHM_CLEAR_VIEW_FRONT,shade:deep?RHYTHM_CLEAR_VIEW_SHADE:.01,under:deep?'rgba(3,4,20,.62)':'rgba(3,4,20,0)',
-      lines:[[9,'#03112c'],[5,'#00bfdf'],[2,'#efffff']],marks:plane.markers,line:{x0,x1,y:plane.front.y}};
+  // 月蝕も同じ決まり(案J)。面の塗りと「1割5分暗く」は、塗る回数を増やさないよう1つの色にまとめる(暗くする色を先に、面の色を上に重ねた値)。
+  // 手前の断面・線・目盛りは、奥の SVG と同じ値(RHYTHM_ECLIPSE_FRONT)を1枚の絵に焼いて重ねる
+  if(plane.eclipse){
+    const thin=look==='el'||look==='elp',on=look!=='none';
+    return {key:'eclipse:'+look+'|'+plane.poly,poly:on?plane.pane:null,depth:on?plane.depth:0,bottom:Math.max(on?plane.depth:0,RHYTHM_ECLIPSE_FRONT.chevron.tip),
+      fill:rhythmStackColors([10,5,30,RHYTHM_SKY_COVER_DIM],[15,66,108,thin?.06:.105]),edges:[],dividers:on?plane.bars:[],div:`rgba(140,237,255,${thin?.133:.23})`,divPx:1,
+      front:RHYTHM_ECLIPSE_FRONT,rim:on?thin?.58:1:0,marks:plane.markers,line:{x0,x1,y:plane.front.y}};
   }
-  if(plane.eclipse)return {key:'eclipse:'+look+'|'+plane.poly,poly:look==='none'?null:plane.pane,depth:look==='none'?0:plane.depth,
-    fill:(look==='el'||look==='elp')?'rgba(15,66,108,.06)':'rgba(15,66,108,.105)',edges:[],dividers:[],line:{x0,x1,y:plane.front.y}};
   // 濃さは RhythmSkyStage の skyELook(案E はっきり/薄め)と同じ
   const k=look==='em'?{fill:.13,div:.32,edge:.6}:look==='el'||look==='elp'?{fill:.06,div:.16,edge:.32}:null,c='226,232,240';
   return {key:`${look}|${plane.poly}`,poly:k?nums(plane.poly):null,dividers:k?plane.dividers.map(nums):[],edges:k?[nums(plane.leftEdge),nums(plane.rightEdge)]:[],
@@ -1996,6 +1989,12 @@ const RhythmTapTest=({song,difficulty,settings:settingsIn,bestRecord,monsterEntr
       heat:heatCappedRef.current?(rhythmHeatCappedAtStartRef.current?2:1):0,
       // 空中を叩いたときの手ごたえ A(デバッグの切り替え・既定は off)。実機で入/切の重さを比べるため(2026-10-12 社長「実機で測ってから決める」)
       skyHit:typeof RHYTHM_HELL_SKY_HIT==='object'?String(RHYTHM_HELL_SKY_HIT.id||''):'',
+      // 月蝕で遊んだか(1/0・2026-12-22)
+      ecl:eclipse?1:0,
+      // 月蝕の板の先焼き(数えた/曲の前に焼いた/先に焼いた/出た瞬間に焼いた・2026-12-22)
+      plates:RHYTHM_CANVAS_RENDERER.plateStats.join('/'),
+      // ノーツのふちのならし方(0 … 自前 / 1 … ブラウザの機能・2026-12-22)
+      aa:RHYTHM_CANVAS_RENDERER.edgeMsaa?1:0,
       // 試作「動く物を1枚の板へ描く」の入/切(実機の記録で、同じ曲の入と切を比べるため・2026-12-05)
       ...(stageCanvas?{stage:'on'}:null),
       // 演奏前の準備(prep: したか・prepMs: かかった時間・prepWaitMs: 幕が閉じたあと READY の前に待った時間)
@@ -2014,10 +2013,8 @@ const RhythmTapTest=({song,difficulty,settings:settingsIn,bestRecord,monsterEntr
   const moonBackdrop=!listenMv&&!questBack&&rhythmMoonBackdrop(settings);
   // 自動調整の前の描画方式を使う。判定位置を合わせる画面は静止し、鑑賞・見本は演奏とそろえる。
   const eclipseStage=eclipse&&canvasNotes&&!calibrating&&(!lineAdjust||previewHands);
-  // 見やすい視点(試作): 空中のある譜面だけ。道の傾きと視点演出は動かさない
-  const clearViewProto=useState(()=>rhythmClearViewProto())[0],clearView=eclipseStage&&skyChart?clearViewProto:'';
-  const eclipseMove=eclipseStage&&!clearView&&rhythmEclipseCanMove(settingsBase);
-  const eclipseView=eclipseStage&&!clearView&&rhythmEclipseViewOn(settingsBase);
+  const eclipseMove=eclipseStage&&rhythmEclipseCanMove(settingsBase);
+  const eclipseView=eclipseStage&&rhythmEclipseViewOn(settingsBase);
   const eclipseCam=useMemo(()=>eclipseMove||eclipseView?
     rhythmEclipseCamera(chart?.notes,{tilt:eclipseMove,view:eclipseView}):null,[eclipseMove,eclipseView,chart]);
   const eclipseCamRef=useRef(null);eclipseCamRef.current=eclipseCam;
@@ -2032,8 +2029,8 @@ const RhythmTapTest=({song,difficulty,settings:settingsIn,bestRecord,monsterEntr
   const [skyLineTick,setSkyLineTick]=useState(0);
   if(skyChart)RHYTHM_SKY_LIFT.set(orientationIsLandscape());
   // 得点やコンボだけ変わるときは、奥行きごとの座標や縁を作り直さない。
-  const skyPlane=useMemo(()=>skyChart?rhythmSkyPlane(eclipse,clearView):null,[
-    skyChart,eclipse,clearView,skyLineTick,RHYTHM_JUDGMENT_LINE_Y.ratio,RHYTHM_SKY_LIFT.ratio,
+  const skyPlane=useMemo(()=>skyChart?rhythmSkyPlane(eclipse):null,[
+    skyChart,eclipse,skyLineTick,RHYTHM_JUDGMENT_LINE_Y.ratio,RHYTHM_SKY_LIFT.ratio,
     RHYTHM_ROAD_WIDTH.factor,RHYTHM_PROJECTION_CAMERA.top,RHYTHM_SKY_RISE_MODE.id,
   ]);
   // 月蝕のガラス面は視点・傾きの行列だけが動く。スコアやコンボの更新でSVGを組み直さない。
@@ -2041,7 +2038,7 @@ const RhythmTapTest=({song,difficulty,settings:settingsIn,bestRecord,monsterEntr
     [eclipse,skyPlane,RHYTHM_SKY_LANE_LOOK.id]);
   // 地上のノーツの上に重ね直す空中の面と線の形(r1119-165)。ノーツを canvas で描くときだけ。描く輪からは ref で読む(輪が覚えている skyPlane は判定ラインを測る前のものなので)
   const skyCoverRef=useRef(null),skyDeferRef=useRef([]);
-  if(canvasNotes&&skyPlane){if(!skyCoverRef.current||skyCoverRef.current.key!==`${eclipse?'eclipse:':''}${clearView?clearView+':':''}${RHYTHM_SKY_LANE_LOOK.id}|${skyPlane.poly}`)skyCoverRef.current=rhythmSkyCoverShape(skyPlane);}else skyCoverRef.current=null;
+  if(canvasNotes&&skyPlane){if(!skyCoverRef.current||skyCoverRef.current.key!==`${eclipse?'eclipse:':''}${RHYTHM_SKY_LANE_LOOK.id}|${skyPlane.poly}`)skyCoverRef.current=rhythmSkyCoverShape(skyPlane);}else skyCoverRef.current=null;
   // 交差の持ち替え(2026-10-11 社長「交差のときは指を置き換えている」)。タッチ側の見回りが2本の SLIDE の指と帯を結び直すとき、
   // 本体の「指→ノーツ」の表(run.activePointers・note.activePointerId)も同じ瞬間に入れ替える。表が想定と違えば断る(タッチ側も結び直さない)
   useEffect(()=>{
@@ -2217,8 +2214,7 @@ const RhythmTapTest=({song,difficulty,settings:settingsIn,bestRecord,monsterEntr
   // 道の演出を3つに分けて選べる(設定 fx の拍の線・道のふちの光・奥のもや・脈打ち。おまかせは「道の演出」どおり・2026-11-01)
   const roadBeatLineOn=rhythmFxOn(settings,'beatLine',roadFxBase),roadEdgeOn=rhythmFxOn(settings,'roadEdge',roadFxBase),roadFogOn=rhythmFxOn(settings,'roadFog',roadFxBase);
   const roadFxOn=roadBeatLineOn||roadEdgeOn||roadFogOn;
-  const clearFlowOn=useState(()=>rhythmClearViewProto().includes('b')&&rhythmEclipseOn(settings)&&rhythmChartHasSky(chart?.notes))[0],clearFlowRef=useRef(0);
-  const roadFxRef=useRef(null);roadFxRef.current=(roadFxOn||clearFlowOn)&&!tutorial?rhythmSongBeatGrid(song.songId):null;
+  const roadFxRef=useRef(null);roadFxRef.current=roadFxOn&&!tutorial?rhythmSongBeatGrid(song.songId):null;
   const roadPartsRef=useRef(null);roadPartsRef.current={line:roadBeatLineOn,edge:roadEdgeOn,fog:roadFogOn};
   const roadLinesRef=useRef(null);if(!roadLinesRef.current)roadLinesRef.current=new Float32Array(6*64);
   const roadGlowRef=useRef(null);
@@ -2868,7 +2864,7 @@ useEffect(()=>{
     }
     return ok;
   };
-  const applyJudgment=useCallback((note,judgment,deltaMs)=>{const _judgeT0=RHYTHM_PERF.enabled&&typeof performance!=='undefined'?performance.now():0;const run=runRef.current;if(!run||run.finished||run.paused||note.done)return;const bareRaw=judgment;/* ビートダンジョンの「判定の幅 ＋」: 出た判定を1段上げる(MISS は上げない) */{const dg=dungeonRef.current;if(dg&&dg.judgeLift>0&&typeof rhythmDungeonLiftJudgment==='function')judgment=rhythmDungeonLiftJudgment(judgment,dg.judgeLift);/* 違う遊びの「盾」(強化・装備): MISS を決まった回数だけ GOOD に */if(dg&&dg.shield>0&&judgment==='MISS'&&(run.dgShieldUsed||0)<dg.shield){run.dgShieldUsed=(run.dgShieldUsed||0)+1;judgment='GOOD';if(typeof rhythmDungeonShowPop==='function')rhythmDungeonShowPop(dungeonPopRef.current,'盾 MISS → GOOD','guard');}}/* 曲の鑑賞では、自動の手がいつも時刻どおりに取った扱いにする(2026-11-28 r1126-100 追記1)。自動の手はコマが来たときに押すので、
+  const applyJudgment=useCallback((note,judgment,deltaMs)=>{const _judgeT0=RHYTHM_PERF.enabled&&typeof performance!=='undefined'?performance.now():0;const run=runRef.current;if(!run||run.finished||run.paused||note.done)return;RHYTHM_FRAME_DIAG.did('h');const bareRaw=judgment;/* ビートダンジョンの「判定の幅 ＋」: 出た判定を1段上げる(MISS は上げない) */{const dg=dungeonRef.current;if(dg&&dg.judgeLift>0&&typeof rhythmDungeonLiftJudgment==='function')judgment=rhythmDungeonLiftJudgment(judgment,dg.judgeLift);/* 違う遊びの「盾」(強化・装備): MISS を決まった回数だけ GOOD に */if(dg&&dg.shield>0&&judgment==='MISS'&&(run.dgShieldUsed||0)<dg.shield){run.dgShieldUsed=(run.dgShieldUsed||0)+1;judgment='GOOD';if(typeof rhythmDungeonShowPop==='function')rhythmDungeonShowPop(dungeonPopRef.current,'盾 MISS → GOOD','guard');}}/* 曲の鑑賞では、自動の手がいつも時刻どおりに取った扱いにする(2026-11-28 r1126-100 追記1)。自動の手はコマが来たときに押すので、
    かくついて1コマが長いと押すのが遅れ、判定の窓を外れて MISS・BAD になりコンボが切れていた。鑑賞の成績はランキングにも自己ベストにも入れない(今までどおり) */
 if(lineAdjustRef.current&&lineAdjustRef.current.listen){deltaMs=0;judgment='MARVELOUS';}
 if(run.bare)note._rhythmBareJ=bareRaw;/* 素の数え: 残りの刻みは持ち上げる前の判定でも清算する */
@@ -3349,7 +3345,7 @@ if(settingsLiveRef.current.autoEffectDown!==false&&stepEffectCapRef.current){con
       }
     }
     ae.start=frameNowMs;ae.frames=0;ae.slow=0;}}
-if(powerSave){const gap=prevFrameMs?frameNowMs-prevFrameMs:0;prevFrameMs=frameNowMs;if(gap>0&&gap<50)avgFrameMs=avgFrameMs*.9+gap*.1;if(avgFrameMs<10&&lastDrawnMs&&frameNowMs-lastDrawnMs<12.5){frameRef.current=requestAnimationFrame(tick);return;}lastDrawnMs=frameNowMs;}const perfTickStart=typeof performance!=='undefined'&&performance.now?performance.now():0;const songTimeMs=run.audio.songTimeMs();RHYTHM_PERF.songTime(songTimeMs);RHYTHM_TIMING_DIAG.frame(songTimeMs,typeof run.audio.rawSongTimeMs==='function'?run.audio.rawSongTimeMs():null);rhythmSmoothClockLiveCheck();/* 取りこぼしの回収の長さ。直し方 inputAgeCap を入れた端末では、遅れて届く入力を待つぶん長い(入れていなければ、これまでと同じ値の定数) */const RHYTHM_MISS_RECLAIM_MS=rhythmMissReclaimMs();const travel=measureTravel(),visualTime=RHYTHM_VISUAL_CLOCK.tick(songTimeMs,frameNowMs)-settings.judgmentTimingOffsetMs/* 描く時刻は画面の更新に合わせてならす(r1205-020)。判定は songTimeMs のまま */,travelMs=rhythmTravelMsForSpeed(settings.noteSpeed);let perfScanned=0,perfDrawn=0,traceGround=0,traceSky=0;updateJudgmentBand(travel,travelMs);
+if(powerSave){const gap=prevFrameMs?frameNowMs-prevFrameMs:0;prevFrameMs=frameNowMs;if(gap>0&&gap<50)avgFrameMs=avgFrameMs*.9+gap*.1;if(avgFrameMs<10&&lastDrawnMs&&frameNowMs-lastDrawnMs<12.5){frameRef.current=requestAnimationFrame(tick);return;}lastDrawnMs=frameNowMs;}RHYTHM_FRAME_DIAG.frame();const perfTickStart=typeof performance!=='undefined'&&performance.now?performance.now():0;const songTimeMs=run.audio.songTimeMs();RHYTHM_PERF.songTime(songTimeMs);RHYTHM_TIMING_DIAG.frame(songTimeMs,typeof run.audio.rawSongTimeMs==='function'?run.audio.rawSongTimeMs():null);rhythmSmoothClockLiveCheck();/* 取りこぼしの回収の長さ。直し方 inputAgeCap を入れた端末では、遅れて届く入力を待つぶん長い(入れていなければ、これまでと同じ値の定数) */const RHYTHM_MISS_RECLAIM_MS=rhythmMissReclaimMs();const travel=measureTravel(),visualTime=RHYTHM_VISUAL_CLOCK.tick(songTimeMs,frameNowMs)-settings.judgmentTimingOffsetMs/* 描く時刻は画面の更新に合わせてならす(r1205-020)。判定は songTimeMs のまま */,travelMs=rhythmTravelMsForSpeed(settings.noteSpeed);let perfScanned=0,perfDrawn=0,traceGround=0,traceSky=0;updateJudgmentBand(travel,travelMs);
 /* ライブ背景の光。ノーツが判定ラインへ来る時刻(=曲のリズム)ごとに背景を光らせる。
    取れたかどうかでは変えない(下手でも曲に合わせて光る)。同時押しとモンスターノーツは強く光る。
    間隔が110ms未満の連打では光らせ直さない(光りっぱなしで何も分からなくなるため)。
@@ -3360,7 +3356,7 @@ const placeable=!!travel&&travel.ready!==false;
 if(placeable&&eclipseCamRef.current)eclipseCamRef.current.draw(playAreaRef.current,visualTime,travel.rect);
 const eclipseProjection=eclipseCamRef.current?.projection;
 // canvas で描くフレームの準備(全面を消し、大きさが変わっていれば作り直す)。DOM 版では何もしない
-const canvasReady=canvasNotes&&placeable&&RHYTHM_CANVAS_RENDERER.begin(travel.rect,{hasSky:skyChart,clearView,eclipseProjection,visualTime,nowMs:frameNowMs,effect:settings.effectAmount,lightweight:settings.lightweightMode,maxDpr:noteCanvasMaxDprRef.current,sizeScale:settings.noteSize/100,bloom:settingsLiveRef.current.noteBloom===true,motion:settingsLiveRef.current.noteMotionFx===true,...rhythmFxRenderOptions(settings,settingsLiveRef.current)});
+const canvasReady=canvasNotes&&placeable&&RHYTHM_CANVAS_RENDERER.begin(travel.rect,{hasSky:skyChart,lateSkyHits:!!skyCoverRef.current,eclipseProjection,visualTime,nowMs:frameNowMs,effect:settings.effectAmount,lightweight:settings.lightweightMode,maxDpr:noteCanvasMaxDprRef.current,sizeScale:settings.noteSize/100,bloom:settingsLiveRef.current.noteBloom===true,motion:settingsLiveRef.current.noteMotionFx===true,...rhythmFxRenderOptions(settings,settingsLiveRef.current)});
 // 試作「動く物を1枚の板へ描く」: 地上の押した光を、ノーツより先に同じ板へ描く(既定は切)
 if(canvasReady&&RHYTHM_STAGE_CANVAS.on)RHYTHM_STAGE_CANVAS.draw(frameNowMs,{glow:settings.laneGlow==='NONE'?0:settings.laneGlow==='LOW'?.35:1,lightweight:settings.lightweightMode===true,traceMask:holdTraceRef.current.g});
 if(canvasReady&&RHYTHM_STAGE_HUD.active)RHYTHM_STAGE_HUD.draw(frameNowMs,'under',travel.rect);
@@ -3380,8 +3376,7 @@ if(roadGrid&&placeable){const {beatMs,zeroMs,bar}=roadGrid,phase=(visualTime-rhy
       lines[o]=y;lines[o+1]=rhythmProjectBoundary(0,yr)*areaW;lines[o+2]=rhythmProjectBoundary(RHYTHM_LANE_COUNT,yr)*areaW;lines[o+3]=((k%bar)+bar)%bar===0?1:0;lines[o+4]=rhythmProjectionScale(yr);
       // 奥で生まれるときはふわっと出し、判定ラインを過ぎたら消していく
       lines[o+5]=Math.min(1,Math.max(0,progress/.25))*(progress>1?Math.max(0,1-(progress-1)/.3):1);count++;}
-    clearFlowRef.current=clearFlowOn?count:0;
-    const parts=roadPartsRef.current||{};RHYTHM_CANVAS_RENDERER.drawRoadFx(lines,parts.line===false||clearFlowOn&&!roadBeatLineOn?0:count,parts.edge!==false&&beatIndex>=0?Math.exp(-since/(onBar?260:170))*(onBar?1:.55):0);}
+    const parts=roadPartsRef.current||{};RHYTHM_CANVAS_RENDERER.drawRoadFx(lines,parts.line===false?0:count,parts.edge!==false&&beatIndex>=0?Math.exp(-since/(onBar?260:170))*(onBar?1:.55):0);}
   // 奥の光は小節の頭で脈打つ(Web Animations の opacity だけ。合成だけで済む)
   const glowEl=roadGlowRef.current;if(glowEl&&onBar&&beatIndex>=0&&run._roadBarAt!==beatIndex&&typeof glowEl.animate==='function'){run._roadBarAt=beatIndex;try{glowEl.animate([{opacity:1},{opacity:.5}],{duration:Math.min(900,beatMs*2),easing:'cubic-bezier(.2,.7,.3,1)'});}catch(_){}}
 }
@@ -3568,7 +3563,7 @@ for(let i=0;i<heldNotes.length;i++){const note=heldNotes[i],ticks=Number(note._r
 }
 run.notesReady=true;
 // 地上のノーツ → 空中の面と線(地上のノーツの上にだけ・地上を少し暗く) → 空中のノーツ(r1119-165)
-if(skyCover){RHYTHM_CANVAS_RENDERER.drawSkyCover(skyCover);if(clearFlowRef.current)RHYTHM_CANVAS_RENDERER.drawSkyFlow(roadLinesRef.current,clearFlowRef.current);if(clearView)RHYTHM_CANVAS_RENDERER.drawSkyHits(travel.hitY);for(let i=0;i<skyDefer.length;i++)paintCanvasNote(skyDefer[i]);skyDefer.length=0;}
+if(skyCover){RHYTHM_CANVAS_RENDERER.drawSkyCover(skyCover);RHYTHM_CANVAS_RENDERER.drawSkyHits(travel.hitY);for(let i=0;i<skyDefer.length;i++)paintCanvasNote(skyDefer[i]);skyDefer.length=0;}
 if(canvasReady&&RHYTHM_STAGE_HUD.active)RHYTHM_STAGE_HUD.draw(frameNowMs,'over',travel.rect);
 if(canvasNotes)RHYTHM_CANVAS_RENDERER.end();
 RHYTHM_PERF.notes(perfScanned,perfDrawn,scanFrom,run.notesAscending);
@@ -3785,6 +3780,8 @@ rhythmEnsureHitEffects(playAreaRef.current);
    ★描くときと同じ設定を渡す。キャッシュのキーは種類と画素密度だけなので、
      違う設定で焼くとそのまま曲の終わりまで使われてしまう(2026-09-12) */
 if(canvasNotes)RHYTHM_CANVAS_RENDERER.warmSprites({effect:settings.effectAmount,lightweight:settings.lightweightMode,tapLight:rhythmTapLightOnly(settings)||!['AUTO','NONE'].includes(rhythmFxPick(settings,'burst')),maxDpr:noteCanvasMaxDpr});
+/* 月蝕の板の絵も、この譜面で出る分を曲の前に小分けに焼く(2026-12-22)。演奏中に初めて出た瞬間に焼いていて、そのたびに引っかかっていた */
+if(canvasNotes)RHYTHM_CANVAS_RENDERER.warmPlates(runRef.current&&runRef.current.notes);
 /* モンスターノーツの顔の絵も GPU へ渡しておく(焼き上がりが描き込み先より先だったときの分。渡してあれば何もしない) */
 if(canvasNotes)faceBitmapsRef.current.forEach(face=>{if(face){RHYTHM_CANVAS_RENDERER.preloadImage(face.plain);RHYTHM_CANVAS_RENDERER.preloadImage(face.glow);}});
 /* 長いスライドの帯も GPU へ置いておく(2026-10-18 社長の決定)。画面に入った1コマで形を作って送ると、iPhone で止まっていた(Sheriruth HELL の106秒あたり)。GPU の帯を使っていなければ何もしない */
@@ -3985,7 +3982,7 @@ scheduleTick();};
   const retryAudio=()=>{++generationRef.current;startLockRef.current=false;beginRun(bestRecord);};
   // ageMs … 入力イベントが起きてから処理されるまでの遅れ(rhythmInputAgeMs)。判定に使う曲の時刻から差し引く。
   //          指が触れた瞬間の曲の時刻で判定するためのもので、判定窓そのものは変えない
-  const inputStarts=(inputs,ageMs=0)=>{const run=runRef.current;if(!run||run.finished||run.paused)return;const now=run.audio.songTimeMs()-(Number(ageMs)>0?Number(ageMs):0);if(Array.isArray(run.inputTimes)&&run.inputTimes.length<20000&&inputs.some(input=>!input?.rejudge))run.inputTimes.push(now);run.inputFeedbackState=run.inputFeedbackState||new Map();RHYTHM_GESTURE_RUNTIME.setInputAge?.(ageMs);const matchAgeMs=rhythmInputMatchAgeFor(ageMs);rhythmSetMatchNow(matchAgeMs>(Number(ageMs)||0)?run.audio.songTimeMs()-matchAgeMs:null);const matchedInputs=rhythmMatchInputBatch(run.notes,inputs,now,settings.judgmentTimingOffsetMs);rhythmSetMatchNow(null);RHYTHM_GESTURE_RUNTIME.setInputAge?.(0);matchedInputs.forEach(({input,target,deltaMs,standby})=>{/* MISS になった単押しの内訳(rhythmTapMissBreakdown・2026-11-17)のために、入力の時刻・位置・取ったノーツを覚える。数えるだけ */if(Array.isArray(run.inputTimes)&&!input?.rejudge){const log=run.inputLog||(run.inputLog=[]);if(log.length<20000)log.push([now,Number(input.subLaneCoordinate),target?Number(target.index):-1,rhythmInputRawExtraFor(ageMs)]);}run.inputFeedbackState.set(input.inputKey,{subLane:Math.max(0,Math.min(RHYTHM_SUB_LANE_COUNT-1,Math.floor(input.subLaneCoordinate))),subLaneCoordinate:Number(input.subLaneCoordinate),empty:!target||target.type==='TAP'});RHYTHM_TOUCH_SPAN_RUNTIME.recordPhysicalTarget(input.inputKey,target);
+  const inputStarts=(inputs,ageMs=0)=>{const run=runRef.current;if(!run||run.finished||run.paused)return;RHYTHM_FRAME_DIAG.did('i');const now=run.audio.songTimeMs()-(Number(ageMs)>0?Number(ageMs):0);if(Array.isArray(run.inputTimes)&&run.inputTimes.length<20000&&inputs.some(input=>!input?.rejudge))run.inputTimes.push(now);run.inputFeedbackState=run.inputFeedbackState||new Map();RHYTHM_GESTURE_RUNTIME.setInputAge?.(ageMs);const matchAgeMs=rhythmInputMatchAgeFor(ageMs);rhythmSetMatchNow(matchAgeMs>(Number(ageMs)||0)?run.audio.songTimeMs()-matchAgeMs:null);const matchedInputs=rhythmMatchInputBatch(run.notes,inputs,now,settings.judgmentTimingOffsetMs);rhythmSetMatchNow(null);RHYTHM_GESTURE_RUNTIME.setInputAge?.(0);matchedInputs.forEach(({input,target,deltaMs,standby})=>{/* MISS になった単押しの内訳(rhythmTapMissBreakdown・2026-11-17)のために、入力の時刻・位置・取ったノーツを覚える。数えるだけ */if(Array.isArray(run.inputTimes)&&!input?.rejudge){const log=run.inputLog||(run.inputLog=[]);if(log.length<20000)log.push([now,Number(input.subLaneCoordinate),target?Number(target.index):-1,rhythmInputRawExtraFor(ageMs)]);}run.inputFeedbackState.set(input.inputKey,{subLane:Math.max(0,Math.min(RHYTHM_SUB_LANE_COUNT-1,Math.floor(input.subLaneCoordinate))),subLaneCoordinate:Number(input.subLaneCoordinate),empty:!target||target.type==='TAP'});RHYTHM_TOUCH_SPAN_RUNTIME.recordPhysicalTarget(input.inputKey,target);
       // いま押さえている帯へ、持ち替えのために置いた2本目の指。
       // まだ何も取らないが、1本目が離れたらこの指へそのまま渡す(inputEndsを参照)。
       // 空打ちの音は鳴らさない(押し損ねたわけではないので)

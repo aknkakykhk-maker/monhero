@@ -300,6 +300,8 @@ node tools/build.js --check
 
 `node mode/rhythm-canvas-geometry-check.js` は、canvas 版のノーツ座標(`rhythmNoteCanvasGeometry`)が DOM 版(`rhythmLayoutNoteVisual`)と同じ場所を指しているかを Node 上で突き合わせる(2026-09-07・canvas 化)。要素もどきへ DOM 版の書き込み(width / translate・HOLD 帯の clipPath・SLIDE 帯の polygon・ENDバーの left/top/width)を受け取り、11種のノーツ × 速度3 × 進み3 で 0.05px 以内を要求する。CI で回す。
 
+`node mode/rhythm-sky-line-front-check.js` は、月蝕で、空中の線と空中の面の手前が、地上のノーツより「手前」に見えるかを画素で確かめる(2026-12-22)。地上のホールドが横切る所で線の色が変わらないこと・面の下にある間だけ少し暗いこと・空中を叩いた光が線の後ろに隠れないことを、2D と WebGL・縦と横・空中の道の見え方3つで見る。
+
 `node mode/rhythm-canvas-render-check.js` は、canvas 版の描画(`RHYTHM_CANVAS_RENDERER`)を実ブラウザ(Playwright Chromium)で動かし、粒の中心に画素が置かれること・何も無い場所が透明のままなこと・種類ごとの色(TAP=桃・FLICK=緑・HOLD=水色・SLIDE=紫・モンスター=金)・120フレーム描き続けたときの1フレームの JS 時間(中央値 4ms 未満)を確かめる。`--shot <path.png>` で描いた絵を保存できる。Playwright が無い環境では SKIP。
 
 `node mode/rhythm-render-cost-check.js` は、音ゲーのノーツ描画が1フレームあたりどれだけ「レイアウト」と「塗り直し」を起こしているかを、本番の `rhythm-mode.js` を読み込んだ実ブラウザ(Playwright Chromium)のトレースで数える(発熱対策の物差し・2026-09-07)。本体と同じ構造のノーツ(TAP×6・FLICK×1・HOLD×2・SLIDE×1)を本体の tick と同じ順で毎フレーム動かし、TAP/FLICK はレイアウトも塗り直しも 0、HOLD はレイアウト 0、全種類でレイアウト≦1(SLIDE の SVG の形の更新だけ)・塗り直し≦6 を要求する。`--report` で数値だけ、`--types=TAP,HOLD` で種類を絞って切り分け、`--write` で `mode/authoring/rhythm-render-cost.json` へ書き出す。Playwright が無い環境では SKIP。
