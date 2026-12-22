@@ -54,7 +54,7 @@ for (const [f, text] of sources) for (const d of folders) {
   if (re.test(text)) names.push(`${f} が ${d} を読む`);
 }
 // 検査から起動されない書き出しの道具。検査は、これらの関数だけを借りる
-const WRITERS = new Set(['tools/image/prepare-bq-enemy-art.js', 'tools/battle/xmas-novel-sound-make.js', 'tools/art/beat-quest-armor-cut.py', 'tools/art/beat-quest-weapon-cut.py']);
+const WRITERS = new Set(['tools/image/prepare-bq-enemy-art.js', 'tools/battle/xmas-novel-sound-make.js', 'tools/art/beat-quest-armor-cut.py', 'tools/art/beat-quest-weapon-cut.py', 'tools/image/png-to-webp.js']);
 ck(`外したフォルダを検査が読んでいない(検査と道具 ${sources.size} 本)`, names.filter(n => !WRITERS.has(n.split(' ')[0])));
 const literal = [];
 for (const [f, text] of sources) for (const m of text.matchAll(/(?:docs|tools\/art-sources)\/[^\s'"`),]+/g)) if (omitted.has(m[0])) literal.push(`${f} が ${m[0]} を読む`);

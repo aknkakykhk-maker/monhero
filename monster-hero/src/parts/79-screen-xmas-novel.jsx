@@ -1639,7 +1639,7 @@ const XmasNovelBody = ({ who, scene = '', at = 0, bg = null, noBlood = false, sl
   const c = xmasNovelCastOf(who);
   const src = xmasNovelBodySrc(who);
   // 謎の客2人も全身の絵になったので、倒れ方は助手と同じ(r1126-076)。胸から上の絵の扱い(bust)は、全身の絵が無い客のときだけ
-  const bust = !art && !!(c && c.kind === 'guest' && !/_full\.png$/.test(c.art || ''));
+  const bust = !art && !!(c && c.kind === 'guest' && !/_full\.(?:png|webp)$/.test(c.art || ''));
   const kind = c ? (c.kind === 'guest' && !bust ? 'assistant' : c.kind) : '';
   const pose = art ? (art.up ? 'sit' : 'lie') : (XMAS_NOVEL_BODY_POSE[scene] || 'lie');
   const slump = pose === 'slump';

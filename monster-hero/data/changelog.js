@@ -35,6 +35,14 @@
 // 迷ったら「公開初日に遊ぶ人がこれを読んで意味が分かるか」で決める。
 const CHANGELOG = [
   {
+    date: "2026-12-22 10:17", type:'update', group:'ui', title:'まとめてダウンロードする量が、約104MB少なくなりました', status:'new',
+    items:[
+      '設定の「ダウンロード」で、「モンヒロバトル」と「全部」を入れるときの量が約104MB少なくなりました。',
+      '助手の絵や、物語に出てくる人物の絵など、画面の見た目は今までと同じです。',
+      'すでに入れてある人は、物語の人物の絵(約50MB)だけが新しくなります。「残りを入れる」でまとめて入れ直せます。入れ直さなくても、その絵が出る場面を開いたときに1枚ずつ読み込みます。',
+    ],
+  },
+  {
     date: "2026-12-22 07:50", type:'content', group:'rhythm', status:'new',
     title:'ボス曲「DEINOS PHAINEIN」を追加しました',
     image:'images/song-art/deinos-phainein.jpg?v=7f2d4667598f',
@@ -46,14 +54,6 @@ const CHANGELOG = [
       '曲選びの「ボス曲」かビートP交換所の「曲」から、ビートP500で購入できます。',
     ],
     assistantNotice:{ id:'update_notice_deinos_phainein_v1', type:'content' },
-  },
-  {
-    date: "2026-12-22 07:16", type:'update', group:'ui', title:'まとめてダウンロードする量が、約73MB少なくなりました', status:'new',
-    items:[
-      '設定の「ダウンロード」で、「モンヒロバトル」と「全部」を入れるときの量が約73MB少なくなりました。',
-      '助手の絵など、画面の見た目は今までと同じです。',
-      'すでに入れてある人は、入れ直さなくて大丈夫です。端末で使っている容量も、その分だけ空きます。',
-    ],
   },
   {
     date: "2026-12-22 06:51", seenAliases:['update-5v9jol'], type:'update', group:'rhythm', title:'モンヒロビートを続けて遊ぶときのメモリと「月蝕」の描画を軽くしました', status:'new', helpId:'rhythm-options',

@@ -19,7 +19,7 @@
 | --- | --- | --- |
 | 曲えらびのジャケット(`images/song-art/`) | 512×512 JPEG(`sharp` の `fit:'cover'` / `quality:80` / `mozjpeg`) | 60〜90KB |
 | モンビーの音源(`audio/`) | 44.1kHz / 128kbps ステレオmp3。`-map_metadata -1 -vn` でタグとジャケットを落とす | 1曲3〜4MB |
-| モンスターの絵・アイコン(`images/`) | PNGのまま。`node tools/image-asset-check.js` を通す | — |
+| モンスターの絵・アイコン(`images/`) | `tools/image/png-to-webp.js`→`tools/image-asset-check.js` | — |
 
 > 2026-11-02 社長の決め「全曲 44.1kHz / 128kbps に上げる」(前の標準は 32kHz / 96kbps で、高い音が削れてこもった)。前の作り方の曲は、元の音源が残っている曲から作り直す(今のファイルから上げ直しても良くならないので、元の音源の無い曲はそのまま)。どの曲が済んだかは `docs/rules/ASSETS.md`
 
