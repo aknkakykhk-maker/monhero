@@ -14719,6 +14719,12 @@ const rhythmEclipseOn=settings=>settings?.laneStyle!=='CLASSIC';
 // 演奏・鑑賞・観戦で共通。軽量モードや演出量を変えても選んだ描画方式を守る。
 const rhythmEclipseCanMove=settings=>rhythmEclipseOn(settings)&&settings?.laneStyle!=='ECLIPSE_STILL';
 const rhythmEclipseViewOn=settings=>rhythmEclipseOn(settings)&&settings?.eclipseView===true;
+// 見やすい視点(試作・2026-12-22 社長「空中と地上で3D効果があるからそれをどう視覚的にわかるようにするか」「本来の目的のためのバージョンを作りたい」)。
+// 道も視点も動かさず、空中のある譜面だけで、空中の面と地上の道が別の高さにあることを見せる。ノーツの位置・大きさ・速さ・判定は変えない。
+//   a … 重なり: 地上の物が空中の線と面のふちの下をくぐる / b … 流れ: 2つの床の拍の線が、それぞれの高さで流れる / c … 形: 地上は床に寝た板・空中は厚みのある塊
+// 文字を並べると重ねて使う(例: ac)。保存はデバッグの新しいキーだけ。既定は切(今の月蝕のまま)。演奏を始めるときに1回読む
+const RHYTHM_CLEAR_VIEW_KEY='mh_rhythm_clear_view_proto_v1';
+const rhythmClearViewProto=()=>{try{const v=typeof localStorage!=='undefined'?localStorage.getItem(RHYTHM_CLEAR_VIEW_KEY):'';return /^[abc]{1,3}$/.test(v||'')?v:'';}catch(e){return '';}};
 // 白い芯の始点・終点と同じ時刻に、板と指元の光も切り替える。帯の境界は通常の±45msのまま。
 // 画像は地上と空中の2色だけを焼き置きし、移行中の色を際限なく覚えない。
 const rhythmEclipseSlideKind=(note,ms,hand)=>{
@@ -16377,6 +16383,8 @@ const rhythmBuildCanvasRenderer=()=>{
   let canvas=null,ctx=null,backend='2d',dpr=1,cssW=0,cssH=0,frameNow=0,effect='FULL',lightweight=false,sizeScale=1,drawn=0;
   // 床と空中の見た目の試作(rhythmFloor3dPreference)。attach で1回読む(毎コマ localStorage を読まない)
   let eclipse=false,eclipseProjection=null;
+  // 見やすい視点(rhythmClearViewProto)。begin() で受け取る。空文字なら今の月蝕のまま
+  let clearView='';
   // 地上の板が空中の面まで来ていないコマでは、重なりの描き直しも行わない。
   let groundTop=Infinity,underRim=null;
   let floor3d=false,floor3d2=false,floor3d3=false,skySeen=false,sky3dWanted=false,case3=false;
@@ -16436,6 +16444,7 @@ const rhythmBuildCanvasRenderer=()=>{
      const g=canvas.getContext('2d');g.scale(2,2);g.translate(pad,pad);g.lineJoin='round';g.lineCap='round';
      const f=Math.min(7,W*.14),path=new Path2D();
      // 既存の板と同じ描画範囲・色。面と側面を一度焼き、毎フレームの加工を避ける。
+     if(eclipse&&clearView.includes('c')){solidPlate(g,W,f,rgb,sky,pressed);return canvas;}
      if(eclipse){
        // 同じ板を同じ外周・同じ判定位置で使う。地上では接地影と床への照り返しを一緒に焼く。
        const dye='rgb('+rgb+')',dark=sky?'#2a0827':'#100f31';
@@ -16528,6 +16537,39 @@ const rhythmBuildCanvasRenderer=()=>{
      if(W>=50){star(g,f*1.45,1.3,8,4,'#fff');star(g,W-f*1.7,16,5,2.3,'#fff')}
      return canvas;
    }
+   // 見やすい視点 c: 幅と高さは今の板と同じまま、地上は床に寝た板(上の面だけ・奥が狭い台形)、空中は厚みのある塊(明るい上の面+深い前の面・まっすぐな側面)に描き分ける。
+   // 色を抜いても、輪郭と明るさの付き方だけで段が分かるようにする
+   function solidPlate(g,W,f,rgb,sky,pressed){
+     const dye='rgb('+rgb+')',x=W/2,e=Math.min(9,W*.16),body=new Path2D();
+     // 真ん中の印は今の板と同じ高さ(9)。押す位置の見え方を変えない
+     const mark=(r,h,dark)=>{poly(g,dark,x-r,9,x,9-h,x+r,9,x,9+h);poly(g,'#fff',x-r*.63,9,x,9-h*.58,x+r*.63,9,x,9+h*.58);};
+     if(!sky){
+       const shape=[e,1,W-e,1,W,18,0,18];
+       for(let i=0;i<shape.length;i+=2)body.lineTo(shape[i],shape[i+1]);body.closePath();
+       // 床に付いている物なので、下に段を付けず、床へのごく薄い照り返しだけ
+       const bounce=g.createLinearGradient(0,18,0,29);bounce.addColorStop(0,'rgba('+rgb+',.40)');bounce.addColorStop(1,'rgba('+rgb+',0)');
+       poly(g,bounce,0,18,W,18,W+2,29,-2,29);
+       g.save();g.shadowColor=dye;g.shadowBlur=glowLevel==='WEAK'?3:6;poly(g,dye,...shape);g.restore();
+       poly(g,gradient(g,18,[['rgba(6,10,40,.30)',0],['rgba(255,255,255,.06)',.45],['rgba(255,255,255,.40)',1]]),...shape);
+       stroke(g,body,'#f1fbff',1.5);
+       if(pressed){g.fillStyle='#ffffff55';g.fill(body);}
+       mark(Math.min(10,W*.27),4.4,'#0b1036');
+       return;
+     }
+     const top=[e,0,W-e,0,W,6.4,0,6.4],front=[0,6.4,W,6.4,W,21,0,21];
+     for(const [i,v] of [[e,0],[W-e,0],[W,6.4],[W,21],[0,21],[0,6.4]].entries())i?body.lineTo(v[0],v[1]):body.moveTo(v[0],v[1]);body.closePath();
+     g.save();g.shadowColor=dye;g.shadowBlur=glowLevel==='WEAK'?4:18;poly(g,dye,...front);g.restore();
+     poly(g,dye,...front);
+     poly(g,gradient(g,21,[['rgba(255,255,255,.34)',.30],['rgba(255,255,255,0)',.48],['rgba(24,2,30,.66)',1]]),...front);
+     poly(g,gradient(g,W,['rgba(255,255,255,.28)','rgba(255,255,255,0)','rgba(255,255,255,0)','rgba(14,2,26,.46)'],true),...front);
+     // 上を向く面は、月の光を受けて白く
+     poly(g,dye,...top);poly(g,gradient(g,W,['#fff8fb','rgba(255,222,230,.94)','#fff4f7','rgba(255,200,212,.92)'],true),...top);
+     g.fillStyle='rgba(255,242,246,.96)';g.fillRect(0,5.8,W,1.4);
+     g.fillStyle=dye;g.fillRect(1.5,18,W-3,1.4);g.fillStyle='rgba(255,226,232,.82)';g.fillRect(1.5,19.4,W-3,1);
+     stroke(g,body,'#fff4fc',1.5);
+     if(pressed){g.fillStyle='#ffffff55';g.fill(body);}
+     mark(Math.min(9,W*.27),6,'#2a0827');
+   }
    function show(ctx,canvas,a,x,y,w,h,alpha){
      const m=w/(a*20)*pad,n=h/20*pad;
      ctx.globalAlpha=alpha;ctx.drawImage(canvas,x-w*.5-m,y-h*.5-n,w+2*m,h+2*n);ctx.globalAlpha=1;
@@ -16561,7 +16603,7 @@ const rhythmBuildCanvasRenderer=()=>{
    // 矢印や反射は別に重ねる。クラシックの面や記号の違いはまとめない。
    function eclipsePlate(a,rgb,air,pressed){
      // 縦横比は ratio() で0.5刻み。各比率に2×2×2通り。
-     const index=a*2*8+(air?4:0)+(pressed?2:0)+(glowLevel==='WEAK'?1:0);
+     const index=(a*2*8+(air?4:0)+(pressed?2:0)+(glowLevel==='WEAK'?1:0))*2+(clearView.includes('c')?1:0);
      let keys=plateKeys.get(rgb);
      if(!keys){keys=[];plateKeys.set(rgb,keys);}
      const key=keys[index]||(keys[index]='eclipse:plate:'+rgb+':'+index);
@@ -18823,18 +18865,19 @@ const rhythmBuildCanvasRenderer=()=>{
     sprites.set(key,s);return s.canvas;
   };
   // コンボやノーツのフレームレートには依存させず、元の判定からの経過時間をそのまま使う。
-  const drawEclipseHit=(h,p,elapsed)=>{
+  // part … 0=全部 / 1=面に沿って伸びる柱だけ / 2=手元で弾ける光だけ(見やすい視点で、空中の光を線の手前に描くために分ける)
+  const drawEclipseHit=(h,p,elapsed,part=0)=>{
     const air=!!h.sky,lift=air?RHYTHM_SKY_LIFT.ratio*(h.skyHeight??1):0;
     const x=h.center*cssW,y=(RHYTHM_JUDGMENT_LINE_Y.ratio-lift)*cssH;
     const w=h.width*cssW;
-    if(h.plume)drawPlume(h,elapsed,y);
+    if(h.plume&&part!==1)drawPlume(h,elapsed,y);
     if(p>=1)return;
     const crowd=h.crowd||0,room=1-.24*crowd;
     // 外側の光だけを狭める。判定色と中心の位置は同時押しでも変えない。
     const energy=1-.36*crowd,scale=hitScale*room;
     const beam=hitFrame(HIT_KEYS.beam,p),skyMode=RHYTHM_HELL_SKY_HIT.id;
     ctx.setTransform(dpr,0,0,dpr,0,0);
-    if(beam.o>.002&&(!air||skyMode!=='off')){
+    if(part!==2&&beam.o>.002&&(!air||skyMode!=='off')){
       const col=air?(h._skyColumn||(h._skyColumn={center:h.center,width:h.width,skyHeight:h.skyHeight,color:'#e9d5ff',filter:h.filter})):h;
       if(air&&skyMode==='far')drawFarBeam(col,beam.o*energy*.84);
       else{
@@ -18844,7 +18887,7 @@ const rhythmBuildCanvasRenderer=()=>{
         ctx.drawImage(hitBeamSprite(col.color,col.filter.beam,h.precise&&!air).canvas,x-bw/2,y-bh,bw,bh);
       }
     }
-    if(h.beamOnly)return;
+    if(h.beamOnly||part===1)return;
     const flash=hitFrame(HIT_KEYS.core,p);
     if(flash.o>.002){
       const core=h.precise?eclipseRainbowCore(h.filter.core):hitCoreSprite(h.color,h.filter.core).canvas;
@@ -19273,6 +19316,7 @@ const rhythmBuildCanvasRenderer=()=>{
         if(t>=1||t<0){tickSlots[slot]=null;continue;}
         // 高さが動く間は0.3秒前の星も床に残してはいけない。板を描く直前に同じ座標を使う。
         if(tk.follow){tk.progress=t;continue;}
+        if(clearView&&tk.skyHeight>.5)continue;
         touch();glowBegin();drawTick(tk,t,hitY-cssH*RHYTHM_SKY_LIFT.ratio*tk.skyHeight);glowEnd();count++;
       }
       for(let i=edgeRuns.length-1;i>=0;i--){touch();glowBegin();const on=drawEdgeRun(edgeRuns[i],now,hitY);glowEnd();if(on)count++;else edgeRuns.splice(i,1);}
@@ -19282,8 +19326,10 @@ const rhythmBuildCanvasRenderer=()=>{
         if(elapsed>=end){hitSlots[slot]=null;continue;}
         touch();glowBegin();
         // 月蝕は空中・地上とも1組。クラシックの星と柱を重ねて描かない。
+        // 見やすい視点: 空中の光の手元は、空中の面と線を重ねたあと(drawSkyHits)に描く
+        if(clearView&&hit.sky&&hit.big){glowEnd();continue;}
         if(eclipse&&!hit.big){
-          drawEclipseHit(hit,Math.max(0,t),Math.max(0,elapsed));
+          drawEclipseHit(hit,Math.max(0,t),Math.max(0,elapsed),clearView&&hit.sky?1:0);
           ctx.globalAlpha=1;glowEnd();count++;continue;
         }
           if(nightOn()&&!hitLight&&!lightweight&&effect!=='MINIMAL'&&hitLevel!=='MINIMAL'){
@@ -19299,6 +19345,16 @@ const rhythmBuildCanvasRenderer=()=>{
       }
       if(count){ctx.globalAlpha=1;ctx.setTransform(dpr,0,0,dpr,0,0);}
       return count;
+    },
+    // 見やすい視点だけ: 空中を叩いた手元の光を、空中の面と線(drawSkyCover)のあと・空中のノーツの前に描く。先に描くと、手前にある光が線の後ろに隠れる
+    drawSkyHits(hitY){
+      if(!clearView||!ctx||!(hitArea||skyHitArea)||!Number.isFinite(hitY))return;
+      const now=frameNow||(typeof performance!=='undefined'?performance.now():Date.now());
+      for(const tk of tickSlots){if(!tk||tk.follow||!(tk.skyHeight>.5))continue;const t=(now-tk.start)/RHYTHM_HOLD_TICK_MS;if(t<0||t>=1)continue;
+        touch();glowBegin();drawTick(tk,t,hitY-cssH*RHYTHM_SKY_LIFT.ratio*tk.skyHeight);glowEnd();}
+      for(const hit of hitSlots){if(!hit||!hit.sky)continue;const elapsed=Math.max(0,now-hit.start),t=Math.max(0,elapsed/hit.ms);
+        touch();glowBegin();if(hit.big)drawSkyHit(hit,Math.min(1,t),hitY);else drawEclipseHit(hit,t,elapsed,2);glowEnd();}
+      ctx.globalAlpha=1;ctx.setTransform(dpr,0,0,dpr,0,0);
     },
     // 道の演出(オプション「道の演出」・2026-09-26)。begin() のすぐあと、叩いたときの光・ノーツより先に呼ぶ(道の上・ノーツの下)。
     // lines … 拍の線。1本につき [y, 左端x, 右端x, 小節の頭なら1, 奥行きの倍率(0..1), 濃さ(0..1)] の6つを並べた配列(CSS px)。count は本数
@@ -19374,6 +19430,7 @@ const rhythmBuildCanvasRenderer=()=>{
     //   (warmSprites にも同じ値を渡すこと)
     begin(rect,options={}){
       eclipseProjection=eclipse?options.eclipseProjection||null:null;
+      clearView=eclipse&&options.clearView||'';
       if(eclipse){
         trailFrame++;
         if(Number.isFinite(options.visualTime)){
@@ -19680,7 +19737,23 @@ const rhythmBuildCanvasRenderer=()=>{
       for(const d of cover.dividers){path(d,false);stroke(cover.div,cover.divPx);}
       for(const e of cover.edges){path(e,false);stroke(cover.edge,cover.edgePx);}
       const L=cover.line,x=L.x0*sx,y=L.y*sy,span=(L.x1-L.x0)*sx;
-      if(eclipse){
+      if(eclipse&&cover.clear){
+        // 見やすい視点: 空中の線と手前の断面を、奥の SVG と同じ濃さで地上のノーツの手前に置く。
+        // 奥の物が手前の物を隠さないので、地上のノーツはふちの下をくぐって見える(r1119-165 の「線の下を通る」と同じ考え)。
+        const h=Math.max(2,(cover.depth||0)*sy),shade=cover.shade*sy;
+        if(!underRim||underRim.ctx!==ctx||underRim.y!==y||underRim.h!==h){
+          const g=ctx.createLinearGradient(0,y,0,y+h);
+          for(const [at,color] of cover.front)g.addColorStop(at,color);
+          const g2=ctx.createLinearGradient(0,y+h,0,y+h+shade);
+          g2.addColorStop(0,cover.under);g2.addColorStop(1,'rgba(3,4,20,0)');
+          underRim={ctx,y,h,g,g2};
+        }
+        ctx.fillStyle=underRim.g2;ctx.fillRect(x,y+h,span,shade);
+        ctx.fillStyle=underRim.g;ctx.fillRect(x,y,span,h);
+        for(const [px,color] of cover.lines){ctx.fillStyle=color;ctx.fillRect(x,y-px/2,span,px);}
+        ctx.fillStyle='#91ffff';ctx.strokeStyle='#021736';ctx.lineWidth=1.4;
+        for(const m of cover.marks){const mx=m*sx,w=.55*sx,t=1.5*sy;ctx.beginPath();ctx.moveTo(mx-w,y);ctx.lineTo(mx,y-t);ctx.lineTo(mx+w,y);ctx.lineTo(mx,y+t);ctx.closePath();ctx.fill();ctx.stroke();}
+      }else if(eclipse){
         // 床の板を横切る瞬間だけ薄い断面を透かす。3本の太線を重ねず、白い芯も2割以下に。
         // 空中の手前は視点が変わっても判定線に固定。上下の位置が同じなら色も作り直さない。
         const h=Math.max(2,(cover.depth||0)*sy);
@@ -19700,6 +19773,31 @@ const rhythmBuildCanvasRenderer=()=>{
         else{stroke(L.band,L.bandPx);stroke(L.core,L.corePx);}
       }
       ctx.restore();ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;
+    },
+    // 見やすい視点 b: 空中の面を支える柱を、拍ごとに道の両脇だけに立て、ノーツと同じ速さで流す(二階建ての橋を進む見え方)。
+    // レーンの上には何も足さない(横に渡すと、同時押しをつなぐ線とまぎれる)。lines は drawRoadFx と同じ並び。地上のノーツのあと・空中のノーツの前に呼ぶ
+    drawSkyFlow(lines,count){
+      if(!ctx||!cssW||!cssH||!(count>0))return;
+      touch();ctx.setTransform(dpr,0,0,dpr,0,0);
+      const line=RHYTHM_JUDGMENT_LINE_Y.ratio*cssH;
+      for(let i=0;i<count;i++){
+        const o=i*6,y=lines[o],bar=lines[o+3]===1,scale=lines[o+4];
+        // 判定線を過ぎた柱は、手前へ流さずすぐ消す
+        const alpha=lines[o+5]*(y>line?Math.max(0,1-(y-line)/(cssH*.05)):1);
+        if(!(alpha>0))continue;
+        // 柱の上の端は、空中の面の側面の下(rhythmSkyPlane の slope と同じ割合)。面の上へ突き出さない
+        const lift=rhythmSkyLiftRatio(y/cssH)*cssH,h=lift*(1-Math.min(.105,.0325/RHYTHM_SKY_LIFT.ratio)),top=y-h;if(h<4)continue;
+        const w=Math.max(1.2,(bar?8.4:5.6)*scale),cap=Math.max(1.4,(bar?6:4)*scale),lip=w*.5;
+        for(const side of [-1,1]){
+          // 柱は道のふちの外側。道に向いた面を明るく、外の面を暗く塗り分けて丸みを出す
+          const x=side<0?lines[o+1]:lines[o+2],x0=side<0?x-w:x;
+          ctx.globalAlpha=alpha*(bar?1:.9);
+          ctx.fillStyle='#171338';ctx.fillRect(x0,top,w,h);
+          ctx.fillStyle=bar?'#ffe7a8':'#9fdcff';ctx.fillRect(side<0?x-w*.42:x,top,w*.42,h);
+          ctx.fillStyle=bar?'#fff6da':'#d9f6ff';ctx.fillRect(x0-lip,top-cap*.5,w+lip*2,cap);ctx.fillRect(x0-lip,y-cap*.5,w+lip*2,cap);
+        }
+      }
+      ctx.globalAlpha=1;
     },
     drawFace(bitmap,cx,cy,size,alpha=1){
       if(!ctx||!bitmap||!(size>0)||!(alpha>0))return;
