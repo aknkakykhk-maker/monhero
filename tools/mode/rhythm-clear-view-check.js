@@ -56,7 +56,7 @@ for (const [tag, line, lift] of [['縦', .88, .16], ['横', .795, .39]]) {
   const O = vm.runInContext(`${top};({play:normalizeRhythmSettings,watch:normalizeRhythmViewOptions})`, ctx), kept = { laneStyle: 'ECLIPSE_STILL', eclipseView: true };
   // clear・sing … 2つの印(null は、まだその印が無い版)。trial … デバッグの切り替えで試している端末
   for (const [name, clear, sing, trial] of [['どちらの印も切', false, null, false], ['デバッグの切り替えで試している', false, null, true], ['見やすい視点だけ公開', true, null, true], ['見やすい視点だけ公開(SINGULARITY の印は切)', true, false, true], ['SINGULARITY だけ公開', false, true, false], ['両方とも公開', true, true, true]]) {
-    const view = vm.runInNewContext(`const RHYTHM_CLEAR_VIEW_RELEASE=${clear};${sing === null ? '' : `const RHYTHM_SINGULARITY_RELEASE=${sing};`}const rhythmClearViewActive=()=>${trial};${part};rhythmLaneStyleView`), trim = clear && sing === true;
+    const view = vm.runInNewContext(`const RHYTHM_CLEAR_VIEW_RELEASE=${clear};const RELEASE_FLAGS={${sing === null ? '' : `rhythmSingularity:${sing}`}};const rhythmClearViewActive=()=>${trial};${part};rhythmLaneStyleView`), trim = clear && sing === true;
     const v = view('ECLIPSE'), ids = v.choices.map(c => c[0]).join('・');
     check(`設定: ${name} → ${trim ? '描画方式は「月蝕」と「クラシック」だけ・視点演出は出さない' : '今までと同じ'}`, ids === (trim ? 'ECLIPSE・CLASSIC' : 'ECLIPSE・ECLIPSE_STILL・CLASSIC') && v.moves === !trim && view('ECLIPSE_STILL').shown === (trim ? 'ECLIPSE' : 'ECLIPSE_STILL'), ids);
   }

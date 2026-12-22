@@ -716,10 +716,10 @@ const RHYTHM_LANE_STYLE_CHOICES = Object.freeze([
 ]);
 // 「描画方式」の見せ方。演奏の設定と鑑賞の設定の両方がここを読む。
 // 「月蝕（固定）」と「視点演出」を選ばせなくするのは、見やすい視点と SINGULARITY の両方を公開した時だけ(2026-12-22 社長の決め)。
-// 見やすい視点だけを先に出した時や、デバッグの切り替えで試している端末では、設定はそのまま残す。SINGULARITY の印は、その段の中身と一緒に入る(まだ無い間は、切と同じ)。
+// 見やすい視点だけを先に出した時や、デバッグの切り替えで試している端末では、設定はそのまま残す。SINGULARITY の印(RELEASE_FLAGS.rhythmSingularity)は、その段の中身と一緒に入る。まだ無い間は、切と同じ。
 // 保存してある値(ECLIPSE_STILL・eclipseView)は書き換えず、「月蝕」を選んでいる物として見せるだけにする
 const rhythmLaneStyleTrimmed = () => typeof RHYTHM_CLEAR_VIEW_RELEASE!=='undefined'&&RHYTHM_CLEAR_VIEW_RELEASE===true
-  &&typeof RHYTHM_SINGULARITY_RELEASE!=='undefined'&&RHYTHM_SINGULARITY_RELEASE===true;
+  &&typeof RELEASE_FLAGS!=='undefined'&&RELEASE_FLAGS.rhythmSingularity===true;
 const rhythmLaneStyleView = value => rhythmLaneStyleTrimmed()
   ?{moves:false,choices:RHYTHM_LANE_STYLE_CHOICES.filter(([id])=>id!=='ECLIPSE_STILL'),shown:value==='ECLIPSE_STILL'?'ECLIPSE':value,
     hint:'標準。空中の道に厚みがあり、空中と地上を見分けやすい',note:'「月蝕」は、空中ノーツのある譜面で空中の道に厚みが付き、地上のノーツがその下をくぐって見えます。'}
