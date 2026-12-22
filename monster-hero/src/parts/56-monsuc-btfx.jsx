@@ -73,8 +73,24 @@ const MSB_NAME_KIND = Object.freeze([
   // ステップ2で全部の技を並べて見直した分(上のどれにも当たらない名前だけ): 爆弾・ボムは爆ぜる炎、プラズマは雷、地震は打撃
   ['fire', /爆弾|グレネード|ボム/], ['thunder', /プラズマ/], ['strike', /地震/],
 ]);
+// 口から出す光線(2026-12-23 社長「口からビーム出すのがモッチ砲。大とか超ではビームの大きさや色が変わる。超は赤」)
+//   lv … 太さの段(1 ふつう / 2 大 / 3 超)・col … [芯, 明るい, 中, ふち]・mouth … 絵の中の口の位置(横・縦の割合)・kd … 当たりの音の種類(光線にする前と同じ音)
+const MSB_BEAM_COL = Object.freeze({
+  gold: ['#ffffff', '#fff3b0', '#ffc933', '#ff9500'], blue: ['#ffffff', '#d6f4ff', '#4cc3ff', '#1667ff'], red: ['#fff6ee', '#ffc4b0', '#ff3b2f', '#c80020'],
+  fire: ['#ffffff', '#ffedd5', '#fb923c', '#f97316'], // ミタラシは今の色のまま
+});
+const MSB_BEAMS = Object.freeze({
+  'monsuc-Mocchi-sk-0403': { lv: 1, col: 'gold', mouth: [0.5, 0.3], kd: 'pink' }, // モッチ砲
+  'monsuc-Mocchi-sk-0410': { lv: 2, col: 'blue', mouth: [0.5, 0.3], kd: 'pink' }, // 大モッチ砲
+  'monsuc-Mocchi-sk-0414': { lv: 3, col: 'red', mouth: [0.5, 0.3], kd: 'holy' }, // 超モッチ砲
+  'monsuc-Mitarashi-sk-0403': { lv: 1, col: 'fire', mouth: [0.5, 0.33], kd: 'fire' },
+  'monsuc-Mitarashi-sk-0410': { lv: 2, col: 'fire', mouth: [0.5, 0.33], kd: 'fire' },
+  'monsuc-Mitarashi-sk-0414': { lv: 3, col: 'fire', mouth: [0.5, 0.33], kd: 'fire' },
+});
+const msbBeamOf = (motionKind) => MSB_BEAMS[motionKind] || null;
 // 技の当たりの種類。motionKind … 試合の場が引いた技の動き(monsucMotionKind)・kind … 'pow' ちから / 'wise' かしこさ・name … 技の名前
 const msbKindOf = (motionKind, kind, name = '') => {
+  const bm = MSB_BEAMS[motionKind]; if (bm) return bm.kd;
   const nm = String(name || ''); const byName = nm ? MSB_NAME_KIND.find(([, re]) => re.test(nm)) : null;
   if (byName) return byName[0];
   const sp = motionKind && typeof skillFxSpecOf === 'function' ? skillFxSpecOf(motionKind) : null;
@@ -253,6 +269,74 @@ function MsbHit({ e, x, motionKind, rank, at, fin }) {
     out.push(<i key={`p${j}`} className="pt" style={{ '--c': K.col, '--c2': j % 3 ? K.c2 : '#fff', '--z': `${4 + (j % 3) * 2}px`, '--dx': `${Math.round(dx)}px`, '--dy': `${Math.round(dy)}px`, '--at': `${at + 20 + (j % 4) * 18}ms`, '--d': `${460 + (j % 3) * 90}ms` }}/>);
   }
   return <div className="msa-hx msb" style={{ left: `${x * 100}%` }} aria-hidden="true" data-msb-hit={kd} data-msb-rank={rk}>{out}</div>;
+}
+
+// 口から出す光線: 口もとに光が集まる → 口からまっすぐ伸びる → 相手に当たり続けて散る → 細くなって消える
+//   口の位置は、絵のいまの場所と傾き(技の動き・カメラ・揺れ)から毎コマ求める。描くのは技の間だけ・1枚の面だけ
+//   side … 攻め手 'A'|'B'・at … 当たる瞬間(ms)・cut … カットインの長さ(その間は出さない)・fw … 絵の枠の幅(px)
+function MsbMouthBeam({ e, motionKind, at, cut = 0, fw = 120 }) {
+  const ref = useRef(null);
+  useEffect(() => {
+    const B = msbBeamOf(motionKind); const cv = ref.current; const pan = cv && cv.parentElement; if (!B || !pan) return undefined;
+    const W = pan.offsetWidth; const H = pan.offsetHeight; const g = cv.getContext('2d'); if (!g || !W || !H) return undefined;
+    const lite = msbOpt().lite; const D = Math.min(lite ? 1 : 1.5, window.devicePixelRatio || 1); cv.width = Math.round(W * D); cv.height = Math.round(H * D);
+    const [c0, c1, c2, c3] = MSB_BEAM_COL[B.col]; const a = (hex, al) => { const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${al})`; };
+    const U = Math.max(0.6, Math.min(1.5, fw / 130)); const th = [26, 46, 76][B.lv - 1] * U; const hold = [320, 400, 520][B.lv - 1]; const go = at - 110; const st = Math.max(cut, go - [360, 460, 620][B.lv - 1]); const end = at + hold + 520;
+    const cl = (v) => Math.max(0, Math.min(1, v)); const o3 = (v) => 1 - (1 - cl(v)) ** 3; const fr = (v) => v - Math.floor(v); const hs = (n) => fr(Math.sin(n * 127.1 + 11.7) * 43758.5453);
+    // 丸い光(1度だけ作って使い回す)
+    const orb = document.createElement('canvas'); orb.width = orb.height = 128; { const o = orb.getContext('2d'); const q = o.createRadialGradient(64, 64, 0, 64, 64, 64); [[0, a(c0, 1)], [0.22, a(c1, 0.95)], [0.45, a(c2, 0.6)], [0.75, a(c3, 0.2)], [1, a(c3, 0)]].forEach(([p, c]) => q.addColorStop(p, c)); o.fillStyle = q; o.fillRect(0, 0, 128, 128); }
+    const band = (h, stops) => { const q = g.createLinearGradient(0, -h, 0, h); stops.forEach(([p, c]) => { q.addColorStop((1 - p) / 2, c); q.addColorStop((1 + p) / 2, c); }); return q; };
+    const spot = (x, y, r, al) => { if (r <= 0.5 || al <= 0.01) return; g.globalAlpha = Math.min(1, al); g.drawImage(orb, x - r, y - r, r * 2, r * 2); g.globalAlpha = 1; };
+    const line = (x0, y0, x1, y1, w, col, al) => { if (al <= 0.01) return; g.globalAlpha = Math.min(1, al); g.strokeStyle = col; g.lineWidth = w; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); g.globalAlpha = 1; };
+    const star = (x, y, r, n, rot, col, al) => { if (r <= 1 || al <= 0.01) return; g.globalAlpha = Math.min(1, al); g.fillStyle = col; g.beginPath(); for (let i = 0; i < n * 2; i += 1) { const an = (i / (n * 2)) * Math.PI * 2 + rot; const q = i % 2 ? r * 0.24 : r * (0.62 + 0.38 * hs(i + n)); g[i ? 'lineTo' : 'moveTo'](x + Math.cos(an) * q, y + Math.sin(an) * q); } g.closePath(); g.fill(); g.globalAlpha = 1; };
+    const me = e.side === 'B' ? 'B' : 'A'; const foe = me === 'A' ? 'B' : 'A';
+    // 絵の中の点(割合)が、いま場のどこにあるか。絵の中心は傾いても枠の中心のまま → そこから、重なった変形をかけたずれを足す
+    const find = (side, fx, fy) => {
+      const box = pan.querySelector(`[data-msa-fighter="${side}"]`); const im = box && (box.querySelector('.thm-atk__monster .msa-img') || box.querySelector('.msa-img')); if (!im) return null;
+      const R = im.getBoundingClientRect(); const P = pan.getBoundingClientRect(); if (!R.width || !P.width) return null; const k = P.width / W; const Mx = window.DOMMatrix; let m = Mx ? new Mx() : { a: (me === 'A' ? -1 : 1), b: 0, c: 0, d: 1 };
+      for (let n = im; Mx && n && n !== pan; n = n.parentElement) { const t = getComputedStyle(n).transform; if (t && t !== 'none') m = new Mx(t).multiply(m); }
+      const dx = (fx - 0.5) * im.offsetWidth; const dy = (fy - 0.5) * im.offsetHeight;
+      return [(R.left + R.width / 2 - P.left) / k + m.a * dx + m.c * dy, (R.top + R.height / 2 - P.top) / k + m.b * dx + m.d * dy, im.offsetHeight];
+    };
+    const n0 = lite ? 0.5 : 1; let raf = 0; let last = -99; let aim = null; let t0 = null;
+    const draw = (now) => {
+      if (t0 == null) t0 = now; const t = now - t0; if (t < end) raf = requestAnimationFrame(draw); else { g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height); return; }
+      if (t < st || t - last < 28) return; last = t; const M = find(me, B.mouth[0], B.mouth[1]); if (!M) return; if (!aim || t < at) { const F = find(foe, 0.5, 0.5); if (F) aim = F; } if (!aim) return;
+      g.setTransform(D, 0, 0, D, 0, 0); g.clearRect(0, 0, W, H); g.globalCompositeOperation = 'lighter'; g.lineCap = 'round';
+      const [x, y, ih] = M; const mz = Math.min(th, ih * 0.2); const q = t - at; // mz … 口もとの光の大きさ(顔が隠れない所まで)
+      const v = t - go; const an = Math.atan2(aim[1] - y, aim[0] - x); const C = Math.cos(an); const S = Math.sin(an); const dist = Math.hypot(aim[0] - x, aim[1] - y);
+      if (v < 0) { // 溜め
+        const u = cl((t - st) / (go - st)); const R = th * (2.2 + B.lv * 0.5); const n = Math.round((8 + B.lv * 5) * n0);
+        for (let i = 0; i < n; i += 1) { const w = fr(t / 300 + hs(i)); const b = i * 2.4; const d1 = R * (1 - w) + th * 0.2; const d2 = d1 + th * 0.55; line(x + Math.cos(b) * d1, y + Math.sin(b) * d1, x + Math.cos(b) * d2, y + Math.sin(b) * d2, 1.5 + B.lv * 0.6, i % 3 ? c2 : c1, u * Math.min(1, w * 4) * 0.9); }
+        spot(x, y, mz * (0.5 + 1.3 * u) * (1 + 0.1 * Math.sin(t / 21)), 0.5 + 0.5 * u); spot(x, y, mz * 0.7 * u, 1); return;
+      }
+      const on = q < hold ? 1 : 1 - cl((q - hold) / 170); const L = e.hit ? dist * cl(v / 110) : (dist + W) * o3(v / 260); const w = th * on * (1 + 0.5 * Math.exp(-Math.max(0, v - 40) / 80)) * (1 + 0.07 * Math.sin(t / 13));
+      if (on > 0) {
+        g.save(); g.translate(x, y); g.rotate(an);
+        // 口もとは細く、すぐ太くなる。ふちは小さくゆらぐ
+        const shape = (h, cap) => { const nk = Math.min(L * 0.55, Math.max(th * 1.3, ih * 0.62)); const m0 = Math.min(h * 0.3, ih * 0.05); g.beginPath(); g.moveTo(0, -m0); g.quadraticCurveTo(nk * 0.62, -h * 0.55, nk, -h); for (let i = 1; i <= 8; i += 1) { const p = nk + (L - nk) * (i / 8); g.lineTo(p, -h * (1 + 0.09 * Math.sin(i * 2.3 - t / 26))); } g.quadraticCurveTo(L + h * cap, 0, L, h); for (let i = 7; i >= 0; i -= 1) { const p = nk + (L - nk) * (i / 8); g.lineTo(p, h * (1 + 0.09 * Math.sin(i * 1.9 - t / 23))); } g.quadraticCurveTo(nk * 0.62, h * 0.55, 0, m0); g.closePath(); };
+        g.fillStyle = band(w * 1.45, [[0, a(c3, 0.75)], [0.45, a(c3, 0.42)], [0.75, a(c3, 0.14)], [1, a(c3, 0)]]); shape(w * 1.45, 0.1); g.fill(); // にじむ光
+        g.globalCompositeOperation = 'source-over'; g.fillStyle = band(w * 0.62, [[0, a(c0, 1)], [0.2, a(c0, 1)], [0.42, a(c1, 1)], [0.68, a(c2, 1)], [0.86, a(c3, 0.8)], [1, a(c3, 0)]]); shape(w * 0.62, 0.9); g.fill(); g.globalCompositeOperation = 'lighter'; // 本体と明るい芯
+        for (let i = 0; i < Math.round((7 + B.lv * 4) * n0); i += 1) { const s = fr(t / (150 + 90 * hs(i)) + hs(i * 3)) * L; const l = Math.min(L - s, 26 + 50 * hs(i * 7)); const r = (hs(i * 5) - 0.5) * w * 1.5 * cl(s / (ih * 0.6)); if (l > 4) line(s, r, s + l, r, 1.5 + 2 * hs(i * 9), Math.abs(r) > w * 0.4 ? c2 : c0, 0.85 * on); } // 中を走る光
+        if (B.lv >= 2) for (let k = 0; k < B.lv - 1; k += 1) { g.globalAlpha = 0.8 * on; g.strokeStyle = k ? c2 : c1; g.lineWidth = 2 + B.lv * 0.6; g.beginPath(); for (let i = 0; i <= 26; i += 1) { const p = L * (i / 26); const z = Math.sin(p / (th * 0.62) - t / 34 + k * Math.PI) * w * 0.82 * cl(p / (ih * 0.8)); g[i ? 'lineTo' : 'moveTo'](p, z); } g.stroke(); g.globalAlpha = 1; } // 大・超は、まわりに光の帯がからむ
+        g.restore();
+        star(x, y, mz * 1.1 * on, 7, t / 70, c1, 0.75); spot(x, y, mz * (0.95 + 0.12 * Math.sin(t / 17)) * on, 1); // 口もとの光
+        if (v < 110 || !e.hit) spot(x + C * L, y + S * L, w * 1.75, 1);
+      }
+      if (!e.hit || q < 0) return;
+      // 当たって散る
+      const k = e.guarded ? 0.55 : 1; const px = aim[0] - C * th * 0.3; const py = aim[1] - S * th * 0.3; const Z = (44 + B.lv * 22) * U * k;
+      spot(px, py, Z * 1.9 * (0.85 + 0.15 * Math.sin(t / 19)) * (0.6 + 0.4 * o3(q / 90)), 0.95 * on); star(px, py, Z * (1.25 + 0.25 * Math.sin(t / 15)) * on, 9, Math.floor(t / 45) * 0.7, c2, 0.85); star(px, py, Z * 0.8 * on, 8, -Math.floor(t / 45) * 0.9, c0, 1);
+      const ns = Math.round((12 + B.lv * 10) * n0); g.globalCompositeOperation = 'source-over';
+      for (let i = 0; i < ns; i += 1) { const b0 = (i / ns) * hold; const life = 260 + 200 * hs(i * 5); const u = (q - b0) / life; if (u <= 0 || u >= 1) continue; const b = an + Math.PI + (hs(i * 3) - 0.5) * 4.4; const d1 = Z * (0.4 + 2.1 * hs(i * 7)) * o3(u); const sx = px + Math.cos(b) * d1; const sy = py + Math.sin(b) * d1 + 34 * u * u; const l = (10 + 12 * hs(i * 9)) * (1 - u); line(sx, sy, sx + Math.cos(b) * l, sy + Math.sin(b) * l, (1.6 + B.lv * 0.7) * (1 - u * 0.6), i % 3 === 0 ? c0 : i % 3 === 1 ? c1 : c2, 1 - u * 0.6); }
+      g.globalCompositeOperation = 'lighter';
+      if (B.lv === 3) { const u = cl((q - hold + 60) / 300); if (u > 0 && u < 1) { star(px, py, Z * 2.6 * o3(u), 13, 0.3, c2, 0.9 * (1 - u)); spot(px, py, Z * 3 * o3(u), 1 - u); } } // 超は、最後に大きくはじける
+      const w2 = q - hold; if (w2 > 0) for (let i = 0; i < Math.round((8 + B.lv * 4) * n0); i += 1) { const u = w2 / (300 + 200 * hs(i * 3)); if (u < 1) { const s = dist * hs(i * 7); spot(x + C * s - S * (hs(i) - 0.5) * th * 1.4, y + S * s + C * (hs(i) - 0.5) * th * 1.4 - 22 * u, 5 * U * (1 - u) + 1, 1 - u); } } // 通った所に残る光の粒
+    };
+    raf = requestAnimationFrame(draw);
+    return () => { cancelAnimationFrame(raf); cv.width = 1; cv.height = 1; };
+  }, []);
+  return <canvas ref={ref} className="msb-beam" data-msb-beam={(msbBeamOf(motionKind) || {}).lv} aria-hidden="true" style={{ position: 'absolute', left: 0, top: 0, width: '100%', height: '100%', zIndex: 7, pointerEvents: 'none' }}/>;
 }
 
 // 大技(ランク4・5)の構え: 攻め手へ技の色の粒が集まり、足元から光が立ちのぼる(カットインのあと・構えのあいだ)
