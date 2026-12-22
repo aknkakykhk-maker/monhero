@@ -815,10 +815,12 @@ const RaidJackPrepScreen = ({ ev = RAID_EVENT_JACK, kind, tierIndex, candidates,
     </section>
   );
   return (
-    <div className={`${SCREEN_SHELL_CLASS} overflow-hidden`} data-raid-jack-prep data-raid-prep-step={step}>
-      <ScreenHead title={`${tier.name}に挑む`} icon={ev.icon} accent="text-orange-200" onBack={step === 'teach' ? () => setStep('hero') : step === 'hero' ? () => setStep('party') : onBack}
+    <div data-mh-screen className={`${SCREEN_SHELL_CLASS} overflow-hidden`} data-raid-jack-prep data-raid-prep-step={step}>
+      <ScreenHead wrapTitle title={`${tier.name}に挑む`} icon={ev.icon} accent="text-orange-200" onBack={step === 'teach' ? () => setStep('hero') : step === 'hero' ? () => setStep('party') : onBack}
         note={step === 'teach' ? '③ アシカを選ぶ' : step === 'hero' ? '② 勇者モンを選ぶ' : `① ${isB ? 'マスモン' : 'ベースモン'}を距離に置く・20ターン勝負`} />
       {partyRow}
+      {/* 根のすぐ下の1つの箱に、一覧と下のボタンを入れる(低い横画面で左右2列になる。前は一覧が細い帯で札が見えなかった。2026-12-22 総点検205) */}
+      <div className={SCREEN_LIST_PANE_CLASS}>
       <div className={`${SCREEN_LIST_CLASS} space-y-3`} data-raid-prep-list>
         {step === 'party' && (
         <section className="rounded-2xl border border-white/10 bg-black/30 p-3">
@@ -902,6 +904,7 @@ const RaidJackPrepScreen = ({ ev = RAID_EVENT_JACK, kind, tierIndex, candidates,
             )}
           </div>
         )}
+      </div>
       </div>
     </div>
   );

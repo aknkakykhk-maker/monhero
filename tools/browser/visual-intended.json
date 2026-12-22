@@ -1,4 +1,19 @@
 {
  "note": "撮り比べの「意図した違い」の控え。社長が写真で OK した見た目の変更だけを、その PR の間だけ1画面・1サイズずつ書く。main に入ったら消す。書き方は docs/rules/BUILD_CHECKS.md",
- "entries": []
+ "entries": [
+  {
+   "scene": "beat-songs-versions-rot",
+   "size": "tate",
+   "maxRate": 5.6,
+   "reason": "回した画面にも横持ちの「低い画面」の指定が効くようになり、曲選びの難易度ボタンが約4px高くなる",
+   "ok": "r1222-119"
+  },
+  {
+   "scene": "beat-top",
+   "size": "pc",
+   "maxRate": 0.1,
+   "reason": "モード選びの「ランキング」の札の説明を「全国と/マスモンの順位」と、言葉の切れ目で折る",
+   "ok": "r1222-140"
+  }
+ ]
 }
