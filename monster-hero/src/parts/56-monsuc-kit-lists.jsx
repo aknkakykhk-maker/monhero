@@ -7,7 +7,8 @@ K .msx-sheet>.msx-btn.go{border-image:var(--k-go) 48 fill/16px stretch!important
 K .msx-sheet>.msx-btn.go.quiet{border-image:var(--k-foot) 40 fill/12px stretch!important;color:var(--kc-foot)!important;-webkit-text-stroke:0;text-shadow:0 1px 0 #2b1405;font-size:13px;min-height:44px;width:64%;margin-left:auto;margin-right:auto;order:2}K .msx-sheet>.msx-btn.sub{order:1}K .msx-sheet:has(>.msx-btn.quiet){display:flex;flex-direction:column;gap:8px}K .msx-sheet:has(>.msx-btn.quiet)>*{flex:none}K .mm-byelist span{background:#5a3a1c;color:#ffe6ac}
 /* アシスト効果の説明・大会の札・技の空きます・小さい札 */
 K .ap-big{background:var(--kc-panel);border-color:#c9963f}K .ap-big .ic{background:#0d0704}K .ap-pt .slot.on{background:#5a3410;border-color:#c9963f}
-K .v-cup2 .lg{background:#0d0704;box-shadow:inset 0 0 0 1px #c9963f55}K .v-cup2 .pzc .pc{background:#2a180c;border-color:#8a6330}K .v-cup2:not([class*="g-"]) .tx .hd .gr2,K .v-cupmon b small:not(.now){background:#5a3a1c;color:#ffe6ac}
+K .ap-big button.mhg-plate.ap-pm{height:44px;border-width:11px!important}K .ap-big button.mhg-plate.ap-pm.sym::before{content:'';display:block;inset:auto;left:50%;top:50%;opacity:1;border-radius:0;box-shadow:none}
+K .v-cup2>.v-tapmk{background:linear-gradient(135deg,#0000 0 50%,#c9963f 50% 100%)}K .v-cup2 .lg{background:#0d0704;box-shadow:inset 0 0 0 1px #c9963f55}K .v-cup2 .pzc .pc{background:#2a180c;border-color:#8a6330}K .v-cup2:not([class*="g-"]) .tx .hd .gr2,K .v-cupmon b small:not(.now){background:#5a3a1c;color:#ffe6ac}
 K .msx-md-tg .no{background:#0d0704;border-color:#5e3417;color:#8a6330}
 K .mm-why button.mhg-chip{background:none!important;border:10px solid!important;border-image:var(--k-foot) 40 fill/11px stretch!important;border-radius:0!important;box-shadow:none!important;color:var(--kc-foot)!important;padding:0 8px 0 2px!important}
 /* 修行: 技の札は絵だけ。名前は右に大きく */
@@ -21,6 +22,7 @@ K .msx-ahead button{display:flex;align-items:center;gap:8px;width:100%;min-heigh
 /* メモリアルモンスター: 少ないうちは、助手のひとこと */
 K .mm-gridw:has(>.msx-aidnote){display:flex;flex-direction:column}K .msx-aidnote{flex:1 1 0;min-height:190px;margin-top:12px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;overflow:hidden}K .msx-aidnote img{flex:0 1 330px;min-height:0;max-width:100%;object-fit:contain;object-position:50% 100%}K .msx-aidnote p{flex:none;box-sizing:border-box;max-width:100%;margin:0 0 4px;border:12px solid;border-image:var(--k-talk) 34 fill/13px stretch;color:#3a2010;font-size:13.5px;font-weight:800;line-height:1.5;padding:0 4px;text-align:center}
 /* 横: 一覧の丸を8つ並べ(M/Bの一覧と同じ)、助手のひとことは出さない。負けた画面の題字は額に収める */
+K [data-msx-r3-over-ttl]{font-size:31px!important}.msx.kit.s320[data-msx-wood] [data-msx-r3-over-ttl]{font-size:24px!important}.msx.kit.s320[data-msx-wood] .v-ft>button:has(+[data-msx-r3-again]){font-size:12.5px!important;letter-spacing:-.05em;white-space:nowrap}
 L .msx-aidnote{display:none}L .mm-gridw :has(>[data-msx-assist-mon]){grid-template-columns:repeat(8,minmax(0,1fr))!important}L [data-msx-r3-over-ttl]{font-size:28px!important}
 `.replace(/(^|[},])K(?= )/gm, (m, a) => a + MSX_KIT_H).replace(/(^|[},])L(?= )/gm, (m, a) => a + '.msx.kit.land[data-msx-wood]');
 

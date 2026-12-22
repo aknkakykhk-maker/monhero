@@ -364,11 +364,11 @@ function MsxR3Retire({ run, setRun, onPause, debug, SUC }) {
           <div className="hd"><b className="nm">{sa.name}</b><small>{scName(sa.scene)}</small></div>
           <div className="ex">{sa.ex[Math.max(0, (sn || 1) - 1)]}</div>
           <div className="ctl">
-            <PlateButton thin className="ap-pm" disabled={!sn} onClick={() => tap(selId, sn - 1)} data-msx-r3-minus={selId} aria-label="へらす">−</PlateButton>
+            <PlateButton thin className={msxKit() ? 'ap-pm sym' : 'ap-pm'} disabled={!sn} onClick={() => tap(selId, sn - 1)} data-msx-r3-minus={selId} aria-label="へらす">−</PlateButton>
             <div className="now"><small>いま</small><b>{sn ? AT.valueText(selId, sn) : '—'}</b></div>
             <div className="gauge" onClick={(ev2) => { const r = ev2.currentTarget.getBoundingClientRect(); const n = Math.max(1, Math.round((ev2.clientX - r.left) / Math.max(1, r.width) * sa.max)); tap(selId, n); }}>
               <i style={{ width: `${sn / sa.max * 100}%` }}/>{sa.max <= 25 ? Array.from({ length: sa.max - 1 }, (_, j) => <s key={j} style={{ left: `${(j + 1) / sa.max * 100}%` }}/>) : null}</div>
-            <PlateButton tone="orange" className="ap-pm" disabled={!canUp} onClick={() => tap(selId, sn + 1)} data-msx-r3-plus={selId} aria-label="ふやす">＋</PlateButton>
+            <PlateButton tone="orange" className={msxKit() ? 'ap-pm sym plus' : 'ap-pm'} disabled={!canUp} onClick={() => tap(selId, sn + 1)} data-msx-r3-plus={selId} aria-label="ふやす">＋</PlateButton>
           </div>
           <div className="cost"><span>1目盛り <b>{sa.pt}pt</b>{sa.max > 1 ? `・最大 ${AT.valueText(selId, sa.max)}` : ''}</span><span>{sdim ? `${maxKinds}種類まで` : <>使った <b>{sn ? sa.cost[sn - 1] : 0}pt</b></>}</span></div>
         </div> : null}

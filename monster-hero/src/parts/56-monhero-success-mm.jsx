@@ -357,7 +357,7 @@ function MsxR3Box({ onClose, fromMb = false }) {
         <button type="button" className="msx-btn sub" onClick={() => setWhyOpen(false)}>閉じる</button></div></div> : null}
     </>);
     // 戻るは左上の1つ(B-3)。外すのタブで選んでいるときだけ、下の帯にその画面の主な操作「外す(n体)」を出す(お別れのタブと同じ形・B-9・B-10)
-    foot = atab === 'rm' ? <div className="v-ft"><button type="button" className="go" disabled={!apick.length} onClick={() => setAAsk(true)} data-msx-assist-remove>外す({apick.length}体)</button></div> : null;
+    foot = atab === 'rm' ? <div className="v-ft"><button type="button" className="go" disabled={!apick.length} onClick={() => setAAsk(true)} data-msx-assist-remove>{`外す(${apick.length}体)`}</button></div> : null;
   }
   // ---- 一覧(mm-03) ----
   else if (page === 'list' || (page === 'detail' && cur)) {
@@ -419,7 +419,7 @@ function MsxR3Box({ onClose, fromMb = false }) {
       })() : null}
     </>);
     foot = tab === 'bye'
-      ? <div className="v-ft">{/* お別れを選んでいる間は、やめるのは左上の「← 戻る」(B-9・窓-17) */}<button type="button" className="go" disabled={!pick.length} onClick={() => setByeAsk({ ids: pick.slice() })} data-msx-mm-bye>お別れする({pick.length}体)</button></div>
+      ? <div className="v-ft">{/* お別れを選んでいる間は、やめるのは左上の「← 戻る」(B-9・窓-17) */}<button type="button" className="go" disabled={!pick.length} onClick={() => setByeAsk({ ids: pick.slice() })} data-msx-mm-bye>{`お別れする(${pick.length}体)`}</button></div>
       : null; // 戻るは左上の1つ(B-3)
   }
   // ---- 名前と染色を変える ----
