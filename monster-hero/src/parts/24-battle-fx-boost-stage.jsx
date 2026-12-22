@@ -302,7 +302,7 @@ const BattleFxBoostStage = ({ anim, foe = null, foeId = null, slots, hand, enemy
       if (!S.plays.length && !S.act) r.trim(keep, BATTLE_FX_BOOST_TEX_EASY); // 技の途中では手放さない(次に手札が替わった時に)
       warm();
     };
-    S.halt = stop; if (api) api(S);
+    S.halt = stop; S.kitFor = readyActs; if (api) api(S);
     const onHide = () => { if (document.visibilityState === 'hidden') stop(); }; // 画面を離れたら、途中の演出は捨てる(戻ったとき敵と使う子が必ず見える)
     document.addEventListener('visibilitychange', onHide);
     return () => { S.alive = false; if (api) api(null); clearTimeout(S.simTimer); document.removeEventListener('visibilitychange', onHide); stop(); BATTLE_FX_BOOST.shown = false; battleFxBoostMovieDrop(); battleFxBoostExDrop(); live.current = null; BATTLE_FX_BOOST.close(); };

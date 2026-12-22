@@ -39,6 +39,13 @@ const BEAT_QUEST_FX_STAGE = (() => {
     // 戦いの画面が消えた時(演奏へ行く時も)は、必ず手放す。演奏へ WebGL・canvas・タイマーを持ち越さない
     leave() { close(); },
     waited(ms) { G.waited = ms; },
+    // 場面が出る瞬間に仕事が重ならないよう、背景で待つ間に1コマに1つずつ済ませる。残りがあれば真
+    prep(b, i) {
+      const last = b.log[b.log.length - 1], S = G.S, r = BATTLE_FX_BOOST.renderer; if (!last || !S || !r || r.dead) return false;
+      const o = beatQuestFxOf(b, last), kind = beatQuestFxActOf(o.sp, o.tech, o.id, o.el); if (!kind) return false; const what = beatQuestFxWhat(kind.act, o.tech), ally = last.k === 'ally', tier = ally ? beatQuestFxTier((last.rate || 0) / 100, o.big, o.big && !o.crit) : 1;
+      const L = [() => S.kitFor(kind.act), () => { for (const u of [false, true]) for (const T of u ? [1500, 1700, 1900] : [1250, 1450, 1700]) battleFxBoostActTime({ act: kind.act, skill: o.tech, unique: u, crit: ally && o.crit }, T); }, () => { if (tier === 3) battleFxBoostRay(o.el); }, () => { if (['palm', 'fist', 'foot'].includes(what.k)) battleFxBoostShape(r, what.k); else if (what.k === 'spit' || what.k === 'splat') battleFxBoostShape(r, 'splat'); }];
+      if (i >= L.length) return false; try { L[i](); } catch (e) {} return true;
+    },
     ready(b) { const r = BATTLE_FX_BOOST.renderer; return !!(G.S && r && !r.dead && BATTLE_FX_BOOST.shown && beatQuestFxSets(b).every((n) => r.hasSet(n))); },
     close,
     start: (o) => beatQuestFxStart(G, park, o),
@@ -62,7 +69,7 @@ const BeatQuestFxGate = ({ b, skip = false, children }) => {
   const [kind] = React.useState(() => { const k = BEAT_QUEST_FX_TRIAL.choose(); if (k === 'old' && BEAT_QUEST_FX_TRIAL.on) BEAT_QUEST_FX_STAGE.close(); return k; }); // 「前」は、描く面を持たない本当の前の形で測る
   const kit = !skip && beatQuestPolishOn() && beatQuestFxKit(), [go, setGo] = React.useState(() => !kit || kit.ready(b)), [under, setUnder] = React.useState(!go);
   React.useEffect(() => { if (!go || !under) return undefined; const t = setTimeout(() => setUnder(false), 260); return () => clearTimeout(t); }, [go]); // 場面がうっすら出てくる間は、背景を後ろに残す(選ぶ画面を見せない)
-  React.useLayoutEffect(() => { if (go) return undefined; kit.open(b); let id = 0; const t0 = performance.now(), look = () => { const ms = performance.now() - t0, ok = kit.ready(b); if (ok || ms > 700) { kit.waited(ok ? ms : 0); setGo(true); } else id = requestAnimationFrame(look); }; id = requestAnimationFrame(look); return () => cancelAnimationFrame(id); }, []);
+  React.useLayoutEffect(() => { if (go) return undefined; kit.open(b); let id = 0, step = 0; const t0 = performance.now(), look = () => { const ms = performance.now() - t0, ok = kit.ready(b); if (ok && ms < 700 && kit.prep(b, step++)) { id = requestAnimationFrame(look); return; } if (ok || ms > 700) { kit.waited(ok ? ms : 0); setGo(true); } else id = requestAnimationFrame(look); }; id = requestAnimationFrame(look); return () => cancelAnimationFrame(id); }, []);
   // 場面の始めから終わりまでの、コマの間隔を数える(比べている端末だけ)
   React.useEffect(() => { if (!BEAT_QUEST_FX_TRIAL.on || skip) return undefined; const r = { n: 0, ms: 0, late: 0, max: 0 }; let last = 0, id = 0; const f = (t) => { if (last) { const d = t - last; if (d < 2000) { r.n += 1; r.ms += d; r.max = Math.max(r.max, d); if (d > 34) r.late += 1; } } last = t; id = requestAnimationFrame(f); }; id = requestAnimationFrame(f); return () => { cancelAnimationFrame(id); BEAT_QUEST_FX_TRIAL.add(kind, r); }; }, []);
   return <>{under ? <div className="mhqs mhqs-ally bqp bqx-gate" aria-hidden="true" style={beatQuestStoryBattleBgStyle(b)}><div className="shake"><i className="field-bg"/></div></div> : null}{go ? children : null}</>;
