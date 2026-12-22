@@ -15,6 +15,8 @@
 //  ⑧ ただ遅いだけなら、失敗にしない
 //  ⑨ ふだんは同じファイルを2回読まない
 //  ⑪ ゲームの物でない JS(拡張機能・アプリ内ブラウザが足した物)が失敗しても、ふつうに始まる
+//  ⑫ よその画像・フォント・CSS・枠(広告)が消されても、ふつうに始まる
+//     (ゲームの絵そのものが届かないときは、前から本体が「通信を確認して再試行しています」で待つ。この検査では見ない)
 //  ⑩ 本体が途中で止まったときも、99% のままにせず同じ画面を出す
 const path = require('path');
 const fs = require('fs');
@@ -172,6 +174,18 @@ const foreign = () => {
   new MutationObserver(() => { for (const id of ['loading', 'root']) if (!seen.has(id) && document.getElementById(id)) { seen.add(id); add(); } }).observe(document, { childList: true, subtree: true });
   [0, 100, 300, 800].forEach((ms) => setTimeout(add, ms));
 };
+// 画像・CSS・フォント・枠を、起動の途中の色々な時に足して失敗させる
+const foreignArt = () => {
+  if (window.top !== window) return; // 足した枠の中では増やさない
+  const add = () => {
+    if (!document.documentElement) return;
+    const make = (tag, set) => { const x = document.createElement(tag); Object.assign(x, set); (document.head || document.documentElement).appendChild(x); };
+    make('img', { src: '/ad/banner.png' }); make('link', { rel: 'stylesheet', href: '/ad/ad.css' }); make('iframe', { src: '/ad/frame.html' });
+    make('link', { rel: 'preload', as: 'script', href: '/ad/ad.js' });
+    make('style', { textContent: '@font-face{font-family:adfont;src:url(/ad/x.woff2)} html{font-family:adfont}' });
+  };
+  [0, 50, 100, 200, 400, 800].forEach((ms) => setTimeout(add, ms));
+};
 const twice = (log) => BOOT_FILES.filter((n) => log.filter((x) => x === n).length !== 1).join(' ');
 
 (async () => {
@@ -183,6 +197,7 @@ const twice = (log) => BOOT_FILES.filter((n) => log.filter((x) => x === n).lengt
     () => boots(browser, '⑧ 遅いだけ(CSS 14秒・データ 6秒)なら、失敗にせず進む', { slow: { 'tailwind.css': 14000, 'data/skills.js': 6000 } }, twice),
     () => boots(browser, '⑨ ふだんは同じファイルを2回読まない', {}, twice),
     () => boots(browser, '⑪ ゲームの物でない JS が失敗しても、ふつうに始まる', { init: foreign, slow: { 'data/skills.js': 1500 } }, twice),
+    () => boots(browser, '⑫ よその画像・フォント・CSS・枠が消されても、ふつうに始まる', { init: foreignArt, slow: { 'data/skills.js': 1500 } }, twice),
     () => stopped(browser), () => noRewrite(browser),
     () => recover(browser), () => hang(browser), () => noButton(browser),
     () => layout(browser, 'tate390', { width: 390, height: 844 }), () => layout(browser, 'tate320', { width: 320, height: 568 }), () => layout(browser, 'yoko844', { width: 844, height: 390 }),
