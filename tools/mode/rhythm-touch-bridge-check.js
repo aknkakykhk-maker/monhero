@@ -327,8 +327,9 @@ const seed = () => {
   }
   // 本体の配線(文字列)
   const play = fs.readFileSync(path.join(ROOT, 'monster-hero/src/parts/30-rhythm-play.jsx'), 'utf8');
-  // 2026-10 からあいだに刻みの決めごと(const tickRules=…)が入った。空にしてから演奏を作る順はそのまま
-  check('演奏の始まりで突き合わせを空にする', /RHYTHM_TOUCH_BRIDGE\.reset\(\);(?:const tickRules=rhythmTickRulesActive\(\);)?rhythmFloatingNotesClear\(\);runRef\.current=\{/.test(play));
+  // あいだに演奏の始まりの準備が入ることがある(刻みの決めごと、2026-12-22 #10469 の「素の数え」)。
+  // 同じ行で、空にしてから演奏を作る順を見る
+  check('演奏の始まりで突き合わせを空にする', /RHYTHM_TOUCH_BRIDGE\.reset\(\);[^\n]*?rhythmFloatingNotesClear\(\);runRef\.current=\{/.test(play));
   check('取り戻し済みの指のタッチは、演奏エリアの入力にしない', play.includes('if(RHYTHM_TOUCH_BRIDGE.isIgnoredTouch(touch.identifier))return;'));
   check('デバッグ・練習・タイミング合わせでは診断を送らない', /const touchDiag=!debugPlay&&!tutorial&&!calibrating\?(rhythmTouchDiagWithMon\()?rhythmTouchDiagOf\(/.test(play) && play.includes('if(touchDiag)void rhythmTouchDiagRecord(touchDiag);'));
   const supa = fs.readFileSync(path.join(ROOT, 'monster-hero/src/parts/26-supabase.jsx'), 'utf8');

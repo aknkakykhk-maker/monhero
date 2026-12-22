@@ -271,8 +271,11 @@ const best = (flags) => ({ played: true, clear: true, fullCombo: false, allExcel
     return !!m&&!/\breturn\b|\bawait\b/.test(m[1]);
   })());
   check('アシスト・練習・タイミング合わせでは実績を記録しない(それらはBESTの保存より前に抜ける)',
-    app.indexOf("if(result?.assist===true)return;") > 0 && app.indexOf("if(result?.assist===true)return;") < app.indexOf('void recordRhythmAchievements(records,{initialRecords:rhythmBestRecords})')
+    app.indexOf("if(result?.assist===true)return;") > 0 && app.indexOf("if(result?.assist===true)return;") < app.lastIndexOf('void recordRhythmAchievements(records,{initialRecords:rhythmBestRecords})')
     && app.indexOf("if(rhythmPlay.from==='tutorial')return;") < app.indexOf('void recordRhythmAchievements(records,{initialRecords:rhythmBestRecords})'));
+  // ビートダンジョン(2026-12-19): 装備・強化を除いた点で実績にそろえる呼び出しは、アシストの回を除いた中だけ
+  check('ビートダンジョンの実績のそろえ直しは、アシストの回を除く',
+    (() => { const i = app.indexOf('saveRhythmDungeonBareBest('); const g = app.lastIndexOf("result?.assist!==true", i); return i > 0 && g > app.indexOf("if(rhythmPlay.from==='dungeon'){") && g < i; })());
   check('モンヒロビートを開くとき(通常・デバッグ)に、BESTから台帳へそろえる',
     (app.match(/setRhythmBestRecords\(records\); setRhythmMonsterSlotIds\(monsterSlots\);\n\s+void recordRhythmAchievements\(records\);/g) || []).length === 2);
   check('実績の保存は、BESTのキーを書き換えない(読むだけ)', !/storeSet\(RHYTHM_BEST_RECORDS_KEY/.test(io));

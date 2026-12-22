@@ -28,6 +28,7 @@ const serve=()=>new Promise(r=>{const s=http.createServer((req,res)=>{
 const play=fs.readFileSync(path.join(ROOT,'monster-hero/src/parts/30-rhythm-play.jsx'),'utf8');
 const rhythm=fs.readFileSync(path.join(ROOT,'monster-hero/data/rhythm-mode.js'),'utf8');
 ok('描き込み先が取れているかを演奏画面から見られる(ready)',/get ready\(\)\{return !!ctx;\}/.test(rhythm));
+ok('背景の WebGL も同じ手放し方をする',/release\(\)\{[^\n]*rhythmReleaseGL\(gl\);\}/.test(play)&&!/loseContext\(\)/.test(play));
 ok('取れなかったときは canvas を作り直して 2D へ戻す',
   play.includes('if(webglNotes&&canvas&&RHYTHM_CANVAS_RENDERER.ready===false){setWebglLost(true);'));
 
@@ -39,8 +40,8 @@ ok('取れなかったときは canvas を作り直して 2D へ戻す',
   let browser;
   try{
     browser=await playwright.chromium.launch({executablePath:'/opt/pw-browsers/chromium',args:['--autoplay-policy=no-user-gesture-required','--use-gl=swiftshader','--ignore-gpu-blocklist']});
-    for(const breakGl of [false,true]){
-      const label=breakGl?'WebGL の準備を失敗させたとき':'ふだん';
+    for(const kind of ['normal','broken','lost']){
+      const breakGl=kind==='broken',label=breakGl?'WebGL の準備を失敗させたとき':kind==='lost'?'演奏中に端末が WebGL を取り上げたとき':'ふだん';
       const page=await browser.newPage({viewport:{width:390,height:844}});
       const errors=[];
       page.on('pageerror',e=>errors.push(String(e)));
@@ -94,6 +95,33 @@ ok('取れなかったときは canvas を作り直して 2D へ戻す',
         ok(`[${label}] ノーツが実際に描かれている`,drawn>0,`${drawn}画素`);
       }else{
         ok(`[${label}] (前提) WebGL で描いている`,backend==='webgl',backend||'(canvas なし)');
+      }
+      const noteCanvas=()=>page.evaluate(()=>{const c=document.querySelector('canvas[data-rhythm-note-backend]');return c?{w:c.width,h:c.height,backend:c.getAttribute('data-rhythm-note-backend')}:null;});
+      if(kind==='lost'){
+        // 裏へ回したときなどに iPhone が WebGL を取り上げる。canvas を作り直して 2D で描き続ける(1×1 の canvas を使い回さない)
+        await page.evaluate(()=>document.querySelector('canvas[data-rhythm-note-backend]').getContext('webgl').getExtension('WEBGL_lose_context').loseContext());
+        let c=null,px=0;
+        for(let i=0;i<24&&!(px>0);i++){await page.waitForTimeout(250);c=await noteCanvas();
+          if(c&&c.backend==='2d')px=await page.evaluate(()=>{const c=document.querySelector('canvas[data-rhythm-note-backend]'),d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let n=0;for(let k=3;k<d.length;k+=16)if(d[k]>0)n++;return n;});}
+        ok(`[${label}] 作り直した canvas にノーツが描かれている`,c&&c.backend==='2d'&&c.w>1&&c.h>1&&px>0,`${JSON.stringify(c)}・${px}画素`);
+      }
+      if(kind==='normal'){
+        const first=await noteCanvas();
+        await page.setViewportSize({width:844,height:390});await page.waitForTimeout(900);const wide=await noteCanvas();
+        await page.setViewportSize({width:390,height:844});await page.waitForTimeout(900);const back=await noteCanvas();
+        ok(`[${label}] 画面を回して戻しても、描き込み先が 1×1 のままにならない`,wide&&wide.w>1&&wide.h>1&&back&&back.w===first.w&&back.h===first.h&&back.backend==='webgl',`${JSON.stringify(first)} → ${JSON.stringify(wide)} → ${JSON.stringify(back)}`);
+        const hide=v=>page.evaluate(x=>{Object.defineProperty(document,'visibilityState',{get:()=>x,configurable:true});Object.defineProperty(document,'hidden',{get:()=>x==='hidden',configurable:true});document.dispatchEvent(new Event('visibilitychange'));},v);
+        await hide('hidden');await page.waitForTimeout(700);await hide('visible');await page.waitForTimeout(700);
+        const seen=await noteCanvas(),alive=await page.evaluate(()=>!document.querySelector('canvas[data-rhythm-note-backend]').getContext('webgl').isContextLost());
+        ok(`[${label}] 裏へ回して戻っても、描き込み先が残っている`,seen&&seen.w===first.w&&seen.h===first.h&&alive,JSON.stringify(seen));
+        // 曲をやめたら、描き込み先を 1×1 にしてから手放す(2026-12-22)。順番が逆だと iPhone で面がごみ集めまで残り、次の曲の山に重なる
+        const rel=await page.evaluate(()=>{
+          const c=document.querySelector('canvas[data-rhythm-note-backend]'),gl=c.getContext('webgl'),lose=gl.getExtension('WEBGL_lose_context');
+          const before=c.width,orig=lose.loseContext.bind(lose);let atLose=null;lose.loseContext=()=>{atLose=`${c.width}x${c.height}`;orig();};
+          RHYTHM_CANVAS_RENDERER.release();
+          return {before,atLose,lost:gl.isContextLost()};
+        });
+        ok(`[${label}] 手放す前に描き込み先を 1×1 にしている`,rel.before>1&&rel.atLose==='1x1'&&rel.lost,JSON.stringify(rel));
       }
       ok(`[${label}] 実行時エラーが出ていない`,errors.length===0,errors.slice(0,2).join(' / '));
       await page.close();
