@@ -15399,7 +15399,7 @@ const rhythmCreateGpuSlideBand=(gl,host)=>{
           let a=lo,z=end;while(a<z){const mid=(a+z)>>1;if(yOf(cp.times[mid])<limit)z=mid;else a=mid+1;}end=a;}
         c.lines=lo<end?[cp.from[lo],end<cp.times.length?cp.from[end]:cp.end]:null;}
       count=0;
-      let fillFrom=0,edgeFrom=0,cutEnd=0; // cutEnd … その場で刻み直す区間の終わり(譜面の始まりからの ms)
+      let fillFrom=0,edgeFrom=0,cutEnd=0,cutEdge=0; // cutEnd・cutEdge … その場で刻み直す区間の終わり(塗り・ふち。譜面の始まりからの ms)。ふちは角をつなぐため、次の点まで作ってある
       if(nowMs>e.t0){
         let i=rhythmSlideSegmentStart(source,nowMs);while(i<source.length&&Number(source[i].timeMs)<=nowMs)i++;
         const k=e.at[i],from=nowMs,to=Number(source[i].timeMs),span=to-from,steps=stepsOf(note,source[i-1]);
@@ -15411,7 +15411,7 @@ const rhythmCreateGpuSlideBand=(gl,host)=>{
         fillStrip(D,Dl,e.hasSky,true);c.fill=[0,count];
         const at=count,mark=i<source.length-1?new Set([D.length-1]):null;disc(Dl[0],false);disc(D[0],true);polyline([...D,...next],true,null,mark);polyline([...Dl,...next.map(mirror)],true,null,mark);c.edges=[at,count];
         polyline([Dl[0],D[0]],true);c.outline=[at,count];
-        fillFrom=(e.hasSky?4:2)*k;edgeFrom=k+1;cutEnd=e.R[k][1];
+        fillFrom=(e.hasSky?4:2)*k;edgeFrom=k+1;cutEnd=e.R[k][1];cutEdge=e.R[Math.min(N,k+1)][1];
       }else{
         const R0=e.R[0],L0=mirror(R0);
         c.fill=[0,0];disc(L0,false);disc(R0,true);c.edges=[0,count];polyline([L0,R0],true);c.outline=[0,count];
@@ -15432,7 +15432,7 @@ const rhythmCreateGpuSlideBand=(gl,host)=>{
         const from=Math.max(0,after(lo)-1),to=Math.min(N,after(hi-.001)),step=e.hasSky?4:2,last=c.sRight?e.rightIdx.indexOf(c.sRight[1]-2):N,a=Math.max(edgeFrom,from),b=Math.min(to,last);
         c.sFill=[Math.max(c.sFill[0],e.fill[0]+step*from),Math.min(c.sFill[1],e.fill[0]+step*to+(e.hasSky?0:2))];
         c.sRight=b>a?[e.rightIdx[a],e.rightIdx[b]+2]:[0,0];c.sLeft=b>a?[e.leftIdx[b],e.leftIdx[a]+2]:[0,0];
-        if(lo>=cutEnd&&lo>0)c.fill=c.edges=[0,0];
+        if(lo>=cutEnd&&lo>0)c.fill=[0,0];if(lo>=cutEdge&&lo>0)c.edges=[0,0];
       }
       c.fold=!!e.falls&&softEdge()&&foldsNow(c,edgeFrom);
       gl.bindBuffer(gl.ARRAY_BUFFER,dynBuf);gl.bufferData(gl.ARRAY_BUFFER,scratch.subarray(0,count*REC),gl.STREAM_DRAW);
@@ -18939,11 +18939,14 @@ const rhythmBuildCanvasRenderer=()=>{
     }
     return win;
   };
-  // 帯の上の1点(時刻 t)の、画面での左右の端・高さ・床の位置。rhythmSlideSegmentQuads と同じ投影
+  // 帯の上の1点(時刻 t)の、画面での左右の端・高さ・床の位置。rhythmSlideSegmentQuads と同じ投影(道を見る高さと向きが動く段では、同じ視点の変換も掛ける)
   const slidePointAt=(note,t,g)=>{
     const tr=g.travel,progress=1-(rhythmScrollPos(t,note.scrollGroup)-rhythmScrollPos(tr.visualTime,note.scrollGroup))/Number(tr.travelMs),y=Number(tr.spawnY)+rhythmProjectTravelProgress(progress)*Number(tr.travelPx)+g.halfH,yRatio=Math.min(1,y/g.rect.height);
     const span=rhythmProjectSlideSpan(rhythmSlideExpectedLane(note,t),note,yRatio,t),half=g.rect.width*span.width*RHYTHM_BODY_WIDTH_RATIO/2*sizeScale,x=g.rect.width*span.center;
-    return {l:x-half,r:x+half,y:y-rhythmSkyLiftPx(g.rect,yRatio)*rhythmSlideSkyAt(note,t),floor:y,scale:rhythmProjectionScale(Math.max(0,yRatio))};
+    const top=y-rhythmSkyLiftPx(g.rect,yRatio)*rhythmSlideSkyAt(note,t),scale=rhythmProjectionScale(Math.max(0,yRatio)),lens=tr.eclipseProjection;
+    if(!lens)return {l:x-half,r:x+half,y:top,floor:y,scale};
+    const q=lens.distance(y),k=1/(1+lens.depth*q),dx=lens.shiftX*q,dy=lens.shiftY*q;
+    return {l:(x-half+dx)*k,r:(x+half+dx)*k,y:(top+dy)*k,floor:(y+dy)*k,scale:scale*k};
   };
   // 先頭がいる坂の台の濃さ。上がり切る手前で薄れて消える(ぱっと消えないように)。下り坂は、高い所ほど薄くして大きな壁に見せない
   const riseFade=(note,now,up)=>{const h=rhythmSlideSkyAt(note,now),x=Math.max(0,Math.min(1,up?(h-.55)/.4:(h-.25)/.6));return 1-x*x*(3-2*x);};
@@ -18977,13 +18980,13 @@ const rhythmBuildCanvasRenderer=()=>{
     }
   };
   // ---- 2D 版(WebGL の帯が使えない端末・マルチの観戦)。GPU の帯と同じ4回に分け、同じ値で描く ----
-  // 時刻の範囲 list に掛かる区切りだけを、端を切って返す。h0・h1 は両端の高さ
-  const riseCut=(note,quads,list,raised)=>{
-    const out=[];
+  // 時刻の範囲 list に掛かる区切りだけを、端を切って返す。h0・h1 は両端の高さ。区切り(quads)の床の位置 gy は視点の変換を掛ける前の値なので、ここで掛ける
+  const riseCut=(note,quads,list,raised,lens)=>{
+    const out=[],floor=y=>{if(!lens)return y;const q=lens.distance(y);return (y+lens.shiftY*q)/(1+lens.depth*q);};
     for(const [a,b] of list)for(const q of quads){
       const t0=Number(q.t0),t1=Number(q.t1);if(!(t1>t0)||b<=t0||a>=t1)continue;
       const k0=Math.max(0,(a-t0)/(t1-t0)),k1=Math.min(1,(b-t0)/(t1-t0)),at=(x,y,k)=>x+(y-x)*k,s0=at(t0,t1,k0),s1=at(t0,t1,k1),h0=rhythmSlideSkyAt(note,s0),h1=rhythmSlideSkyAt(note,s1);
-      out.push({l0:at(q.l0,q.l1,k0),r0:at(q.r0,q.r1,k0),y0:at(q.y0,q.y1,k0),gy0:at(q.gy0,q.gy1,k0),l1:at(q.l0,q.l1,k1),r1:at(q.r0,q.r1,k1),y1:at(q.y0,q.y1,k1),gy1:at(q.gy0,q.gy1,k1),t0:s0,t1:s1,h0,h1,sky:raised?Math.max((h0+h1)/2,.0501):(h0+h1)/2});
+      out.push({l0:at(q.l0,q.l1,k0),r0:at(q.r0,q.r1,k0),y0:at(q.y0,q.y1,k0),gy0:floor(at(q.gy0,q.gy1,k0)),l1:at(q.l0,q.l1,k1),r1:at(q.r0,q.r1,k1),y1:at(q.y0,q.y1,k1),gy1:floor(at(q.gy0,q.gy1,k1)),t0:s0,t1:s1,h0,h1,sky:raised?Math.max((h0+h1)/2,.0501):(h0+h1)/2});
     }
     return out;
   };
@@ -19031,7 +19034,7 @@ const rhythmBuildCanvasRenderer=()=>{
       ctx.globalAlpha=alpha;
       for(const r of parts.ramps){
         if(r.to<=now)continue;const up=r.b>r.a,here=now>=r.from?riseFade(note,now,up):1;
-        for(const points of riseLines(riseCut(note,quads,[[r.from,r.to]]))){
+        for(const points of riseLines(riseCut(note,quads,[[r.from,r.to]],true,g.travel.eclipseProjection))){
           if(rise.shadow){
             const a=1-(1-rise.shadow)**.2,dx=p=>rise.shift*parts.side*(p.floor-p.y);
             ctx.fillStyle=risePaint(points,p=>p.floor,p=>`rgba(3,1,12,${a*riseStep(0,.05,p.h)*(1-riseStep(.55,1,p.h))})`);
@@ -19043,7 +19046,7 @@ const rhythmBuildCanvasRenderer=()=>{
       ctx.globalAlpha=1;return;
     }
     if(part===3)markRiseEdge(note,g);
-    const cut=riseCut(note,quads,list,part!==1);if(!cut.length)return;
+    const cut=riseCut(note,quads,list,part!==1,g.travel.eclipseProjection);if(!cut.length)return;
     if(B&&part!==1){
       ctx.globalAlpha=alpha;
       const reach=p=>{const lift=p.floor-p.y;return lift>.5?Math.min(B.share,B.max*rhythmProjectionDepth(Math.min(1,p.floor/g.rect.height))/lift)*Math.max(0,Math.min(1,(p.t-now)/60)):0;};
