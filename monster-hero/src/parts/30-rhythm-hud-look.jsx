@@ -21,7 +21,7 @@ const RHYTHM_HUD_LOOK_CSS=(()=>{
   return `
 ${M}{--hl-ink:#050417;--hl-a:#67e8f9;--hl-b:#f9a8d4;--hl-gold:#ffe2a3;--hl-top:calc(var(--mh-sa-top, 0px) + 8px)}
 ${M} header[data-rhythm-hud]{text-shadow:0 2px 0 rgba(5,4,23,.85)${X}}
-/* 曲の進み: 画面のいちばん上の細い線。残りの時間は右の列へ */
+/* 曲の進み: 画面の上端の細い線。残りの時間は右の列へ */
 ${M} [data-rhythm-song-clock]{left:0${X};right:0${X};top:0${X};width:auto${X};height:0;visibility:visible${X}}
 ${M} [data-rhythm-song-clock]>div:first-child{position:static}
 ${M} [data-rhythm-song-clock]>div:first-child>div{position:absolute;left:0;right:0;top:var(--mh-sa-top,0px);width:auto;height:4px;border:0;border-radius:0;background:rgba(5,4,23,.7)}
