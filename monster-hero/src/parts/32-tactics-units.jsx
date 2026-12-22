@@ -459,11 +459,15 @@ const shrinkLocalRankingEntries = (list) => (Array.isArray(list) ? list : []).ma
 // 途中で終了しても「半分だけ縮んだ」状態は残らない(二重に縮むと元に戻せない)。
 // 引数は storeGet / storeSet / storeList / 取引関数。取り違えないよう呼び出し側から渡す。
 // 戻り値は { done, changed }。失敗しても例外は投げず、次の起動でやり直す。
+// 引き継ぎの復元のとき、バックアップに無くて端末に残った(もう縮んでいる)キーの一覧(data/mhsave-backup.js が書く)。二重に縮めないよう飛ばす
+const BATTLE_SCORE_LEFTOVER_KEY = 'mh_restore_score_leftover_v1';
 const migrateBattleScoresToShrunk = async (get, set, list, transaction) => {
   try {
     if (await get(BATTLE_SCORE_SHRINK_MIGRATED_KEY, false, false)) return { done: false, changed: 0 };
     const entries = [];
-    const plan = (key, before, next) => { if (JSON.stringify(before) !== JSON.stringify(next)) entries.push({ key, before, next }); };
+    const leftoverBefore = await get(BATTLE_SCORE_LEFTOVER_KEY, null, false);
+    const leftover = new Set(Array.isArray(leftoverBefore) ? leftoverBefore : []);
+    const plan = (key, before, next) => { if (leftover.has(key)) return; if (JSON.stringify(before) !== JSON.stringify(next)) entries.push({ key, before, next }); };
     // 自己ベスト(チャレンジ mh_hs_ / クイック mh_quick_hs_ / プロ mh_pro_hs_ / 極限 mh_extreme_hs_)
     for (const prefix of ['mh_hs_', 'mh_quick_hs_', 'mh_pro_hs_', 'mh_extreme_hs_']) {
       for (const key of (await list(prefix, false)) || []) {
@@ -485,6 +489,7 @@ const migrateBattleScoresToShrunk = async (get, set, list, transaction) => {
     if (cacheBefore) plan('mh_ranking_cache', cacheBefore, null);
     const changed = entries.length;
     entries.push({ key: BATTLE_SCORE_SHRINK_MIGRATED_KEY, before: false, next: true });
+    if (leftoverBefore !== null) entries.push({ key: BATTLE_SCORE_LEFTOVER_KEY, before: leftoverBefore, next: null });
     const ok = await transaction(entries, get, set);
     return { done: ok, changed: ok ? changed : 0 };
   } catch (error) {
