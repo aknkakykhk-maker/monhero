@@ -93,7 +93,7 @@ const bondGifts = (page) => page.evaluate(() => (JSON.parse(localStorage.getItem
     check('② 最初の量の印は変わらない', v1 === JSON.stringify({ kiki: [22, 25] }), v1);
 
     // ギフトボックスを開く
-    await page.evaluate(() => [...document.querySelectorAll('button')].find(b => b.className.includes('mh-home-gift'))?.click());
+    await page.evaluate(() => [...document.querySelectorAll('button')].find(b => b.matches('[data-home-side-gift],.mh-home-gift'))?.click());
     await page.waitForTimeout(1200);
     const text = await page.evaluate(() => document.body.innerText);
     check('④ ギフトボックスに並ぶ', text.includes('ききとの仲良し度 Lv25 のごほうび(追加ぶん)') && text.includes('ききとの仲良し度 Lv24 のごほうび'));
