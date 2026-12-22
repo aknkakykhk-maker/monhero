@@ -497,6 +497,7 @@ const browser = async (core) => {
   const sent = [];
   const dailySent = [];
   const peerSent = [];
+  const otherSent = []; // マスモンの名づけ・提案、フレンドの家の場面(おしゃべりとは別の依頼)
   let dailyFail = false;
   const client = fakeClient((params) => {
     const isDaily = !!(params.output_config && params.output_config.format && params.output_config.format.schema.properties.lines);
@@ -551,7 +552,10 @@ const browser = async (core) => {
       const body = JSON.parse(route.request().postData() || '{}');
       // 助手どうしの掛け合い(peer_talks)は HOME に入ると別に頼まれる。おしゃべりとは数えず、上限扱いで返す(ゲームは台本版で流れる)
       if (body.kind === 'peer_talks') { peerSent.push(body); await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: false, kind: 'tired' }) }); return; }
-      if (body.kind === 'daily_lines') dailySent.push(body); else sent.push(body);
+      // マスモンの名づけ・提案、フレンドの家の場面も HOME が別に頼む(出る時刻は端末の速さで変わる)。おしゃべりとは分けて数え、中に個人情報が無いことは ⑫ で見る
+      if (body.kind === 'daily_lines') dailySent.push(body);
+      else if (['masmon_names', 'masmon_suggest', 'friend_scenes'].includes(body.kind)) otherSent.push(body);
+      else sent.push(body);
       const r = await core.handleRequest({ body, digest: DIGEST, client, take: c.take, refund: c.refund });
       await route.fulfill({ status: r.status, contentType: 'application/json', body: JSON.stringify(r.json) });
     });
@@ -598,7 +602,7 @@ const browser = async (core) => {
     await page.locator('[data-assistant-chat-input]').fill('電話は090-1234-5678');
     await page.locator('[data-assistant-chat-send]').dispatchEvent('click');
     await page.waitForTimeout(300);
-    check('⑫ 電話番号は中継役へ送られず、注意が出る', sent.length === 0 && /大事な情報/.test(await page.locator('[data-assistant-chat]').innerText()));
+    check('⑫ 電話番号は中継役へ送られず、注意が出る', sent.length === 0 && !/090/.test(JSON.stringify([peerSent, dailySent, otherSent])) && /大事な情報/.test(await page.locator('[data-assistant-chat]').innerText()));
     await page.locator('[data-assistant-chat-input]').fill('こんにちは！');
     await page.locator('[data-assistant-chat-send]').dispatchEvent('click');
     await page.getByText('テストちん、やっほー！ 今日もがんばろ♪').waitFor({ timeout: 10000 });
