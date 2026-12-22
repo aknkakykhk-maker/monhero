@@ -3,20 +3,6 @@
  "entries": [
   { "scene": "market", "size": "tate", "maxRate": 42, "reason": "HOME から開くマーケットにも MFバトルカードの売り場を出す", "ok": "r1222-102" },
   { "scene": "market", "size": "pc", "maxRate": 18, "reason": "HOME から開くマーケットにも MFバトルカードの売り場を出す", "ok": "r1222-102" },
-  { "scene": "market", "size": "yoko", "maxRate": 9.5, "reason": "HOME から開くマーケットにも MFバトルカードの売り場を出す", "ok": "r1222-102" },
-  {
-   "scene": "beat-songs-versions-rot",
-   "size": "tate",
-   "maxRate": 5.6,
-   "reason": "回した画面にも横持ちの「低い画面」の指定が効くようになり、曲選びの難易度ボタンが約4px高くなる",
-   "ok": "r1222-119"
-  },
-  {
-   "scene": "beat-top",
-   "size": "pc",
-   "maxRate": 0.1,
-   "reason": "モード選びの「ランキング」の札の説明を「全国と/マスモンの順位」と、言葉の切れ目で折る",
-   "ok": "r1222-140"
-  }
+  { "scene": "market", "size": "yoko", "maxRate": 9.5, "reason": "HOME から開くマーケットにも MFバトルカードの売り場を出す", "ok": "r1222-102" }
  ]
 }
