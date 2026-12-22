@@ -9,7 +9,7 @@
 const http = require('http'), path = require('path'), fs = require('fs');
 const { eventStorySeed } = require('/home/user/monhero/tools/boot/quiet-boot-seed');
 const ROOT = '/home/user/monhero';
-const PORT = 8937;
+const PORT = (+process.env.PORT||8937);
 const args = process.argv.slice(2);
 const opt = (k, d) => { const i = args.indexOf(k); return i >= 0 && args[i + 1] ? args[i + 1] : d; };
 const OUT = path.resolve(args[0] && !args[0].startsWith('--') ? args[0] : 'docs/progress/battle-readable-2026-12-06');
