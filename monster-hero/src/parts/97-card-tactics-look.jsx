@@ -114,11 +114,13 @@ ${cardTacticNarrow(73, '.tcc-body{display:none}.tcc-name{display:none}.tcc-art{b
 .tcc[data-size="big"][data-c="cond"] .tcc-body{padding-right:calc(var(--cq,1cqw)*10)}
 .tcc[data-own="0"]{filter:grayscale(1) brightness(.5)}
 .tcc-count,.tcc-mark{position:absolute;z-index:3;right:5%;top:3%;padding:2px 5px;border-radius:4px;font-size:11px;font-weight:900;line-height:1.1;background:#0a0d14;color:#ffe9a0}
-.tcc-mark{top:auto;bottom:5%;background:#0c6b46;color:#fff}
-.tcc[data-c="base"] .tcc-count{top:8%}.tcc[data-c="base"] .tcc-mark{bottom:7%}
+/* 「メイン」「サブ」の札は、レア度と種類の反対側(右上)。下の名前には重ねない */
+.tcc-mark{background:#0c6b46;color:#fff}
+.tcc[data-c="base"] :is(.tcc-count,.tcc-mark){top:8%}
 /* 持っている枚数を出すカードは、右上の印をその下へ下げる */
 .tcc.tcc[data-many] .tci .mod{top:21%;height:37%}.tcc.tcc[data-many] .tci.has-tier .sub{top:21%;height:39%}
 .tcc.tcc[data-many][data-c="base"] .tci .mod{top:26%;height:36%}
+.tcc[data-mark] .tcc-top i{display:none}.tcc.tcc[data-many][data-mark][data-c="base"] .tci .mod{top:32%;height:34%}.tcc[data-mark] .tcc-top b{border-radius:3px}
 button.tcc{cursor:pointer}button.tcc:active{transform:translateY(2px)}
 /* 銀(R)と虹(SR)の表面。止まった絵なので重ね合わせの計算はしない */
 .tcc[data-size="big"]:is([data-r="R"],[data-r="SR"]) .tcc-art::before{content:"";position:absolute;z-index:0;inset:0;background:${CARD_TACTIC_GLOSS.R}}
@@ -265,7 +267,7 @@ const CardTacticCard = ({ card, size = 'small', owned = true, count = 0, mark = 
   const big = size === 'big';
   const html = cardTacticInner(card, big, texts ? texts[card.r === 'SR' ? 1 : 0] : 'both') + (count > 1 ? `<span class="tcc-count">×${Number(count)}</span>` : '') + (mark ? `<span class="tcc-mark">${cardTacticEsc(mark)}</span>` : '');
   const Tag = onClick ? 'button' : 'div';
-  return <Tag type={onClick ? 'button' : undefined} onClick={onClick || undefined} className="tcc" data-c={card.cat} data-r={card.r} data-size={size} data-own={owned ? undefined : '0'} data-many={count > 1 ? '' : undefined} {...rest} dangerouslySetInnerHTML={{ __html: html }}/>;
+  return <Tag type={onClick ? 'button' : undefined} onClick={onClick || undefined} className="tcc" data-c={card.cat} data-r={card.r} data-size={size} data-own={owned ? undefined : '0'} data-many={count > 1 || mark ? '' : undefined} data-mark={mark ? '' : undefined} {...rest} dangerouslySetInnerHTML={{ __html: html }}/>;
 };
 // 部品として置くアイコン(行の札・戦い方)
 const CardTacticIcon = ({ card, recipe = null }) => <span style={{ display: 'contents' }} dangerouslySetInnerHTML={{ __html: cardTacticIconHtml(CARD_TACTIC_ICON_READY ? recipe || cardTacticIconOf(card) : null, card && cardTacticTier(card), false) }}/>;
@@ -336,9 +338,9 @@ const CardTacticGridNew = ({ cards, face }) => {
   useEffect(() => { // 手すきに続きを描く
     if (!w || !more) return undefined;
     const go = () => setN((v) => v + CARD_TACTIC_IDLE);
-    const idle = typeof requestIdleCallback === 'function';
-    const id = idle ? requestIdleCallback(go, { timeout: 400 }) : setTimeout(go, 60);
-    return () => (idle ? cancelIdleCallback(id) : clearTimeout(id));
+    const idle = typeof window.requestIdleCallback === 'function';
+    const id = idle ? window.requestIdleCallback(go, { timeout: 400 }) : setTimeout(go, 60);
+    return () => (idle ? window.cancelIdleCallback(id) : clearTimeout(id));
   }, [w, more, n]);
   useEffect(() => { // 下の端が近い
     if (!w || !more || !end.current || typeof IntersectionObserver !== 'function') return undefined;

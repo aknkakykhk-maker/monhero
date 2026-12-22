@@ -256,9 +256,9 @@ const CARD_TACTIC_ICONS = Object.freeze({
 });
 // デッキ登録の「戦い方」のアイコン。同じ意味の基本カードと同じ絵
 const CARD_TACTIC_STYLE_ICONS = Object.freeze({
-  attack: ['sword','^',1,'',''], // 攻め型
-  guard: ['shield','^',1,'',''], // 守り型
-  save: ['flame','^',1,'',''], // 溜め型
+  attack: ['sword','',1,'',''], // 攻め型
+  guard: ['shield','',1,'',''], // 守り型
+  save: ['flame','',1,'',''], // 溜め型
   disrupt: ['hammer','',1,'discard',''], // 崩し型
   custom: ['card','',1,'dagger',''], // 自分で細かく決める
 });

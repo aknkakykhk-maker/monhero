@@ -156,7 +156,7 @@ ${RECIPES.map((r) => `  '${r.key}': ${JSON.stringify([r.main, r.mod, r.n, r.sub,
 });
 // デッキ登録の「戦い方」のアイコン。同じ意味の基本カードと同じ絵
 const CARD_TACTIC_STYLE_ICONS = Object.freeze({
-${Object.entries(STYLES).map(([k, v]) => { const r = Array.isArray(v) ? CUSTOM : RECIPES.find((x) => x.key === v); return `  ${k}: ${JSON.stringify([r.main, r.mod, r.n, r.sub, r.side]).replace(/"/g, "'")}, // ${r.title}`; }).join('\n')}
+${Object.entries(STYLES).map(([k, v]) => { const r = Array.isArray(v) ? CUSTOM : RECIPES.find((x) => x.key === v); /* 上下の矢じりは付けない: 小さいと木に見える。剣・盾・火の鉢・槌だけで見分けられる */ return `  ${k}: ${JSON.stringify([r.main, '', r.n, r.sub, r.side]).replace(/"/g, "'")}, // ${r.title}`; }).join('\n')}
 });
 const cardTacticIconOf = (card) => (card ? CARD_TACTIC_ICONS[card.id] || CARD_TACTIC_ICONS[card.g] || null : null);
 `;
