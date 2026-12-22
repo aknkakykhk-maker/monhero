@@ -50,6 +50,7 @@ const msxAidLookCss = (aid) => {
   const t = MSX_AIDLOOK[aid];
   if (!t) return '';
   return `
+.msx.lk{--lk:${t.main};--lkd:${t.deep}}
 .msx.lk{background:${t.bg},linear-gradient(180deg,${t.deep},#0f0c1d)!important;background-size:${t.size},auto!important;box-shadow:inset 0 0 0 3px ${t.main}}
 .msx.lk .v-band{border-color:${t.main}!important;box-shadow:0 0 0 1px ${t.main}66,0 0 14px ${t.glow}!important}
 .msx.lk .v-p.main,.msx.lk .v-ft button.go:not(.mhg-plate){background:linear-gradient(135deg,${t.main},${t.sub})!important;box-shadow:0 0 12px ${t.glow}!important}
