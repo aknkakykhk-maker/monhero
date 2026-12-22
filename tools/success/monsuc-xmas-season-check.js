@@ -21,8 +21,8 @@ const ASSTS = ['mua', 'atsu', 'kiki', 'momosuke', 'dra', 'kyuko', 'sorashido', '
 
 // ---- ① ② 46ターン通し(季節は「10月と12月」に決めて回す) ----
 const pickOf = (ev) => (ev.watch ? null : (ev.choices.find(c => c.ok) || ev.choices[0]).c);
-const play = (id) => {
-  const s0 = SUC.newRun({ id, species: SUC.speciesList[id.length % SUC.speciesList.length], aid: SUC.AIDS[id.length % SUC.AIDS.length] });
+const play = (id, o = {}) => {
+  const s0 = SUC.newRun({ id, species: SUC.speciesList[id.length % SUC.speciesList.length], aid: SUC.AIDS[id.length % SUC.AIDS.length], ...o });
   let s = SUC.restore({ ...JSON.parse(JSON.stringify(s0)), ev: { v: EV.VERSION, seasons: { junior: [10, 12], middle: [10, 12], pro: [10, 12] } } });
   const log = []; let g = 0;
   const step = (slot, o) => {
@@ -43,6 +43,17 @@ const play = (id) => {
 };
 ok(typeof EV.xmasYear === 'function' && EV.XMAS_RATE > 0 && EV.XMAS_RATE < 1, '出来事の部品に xmasYear・XMAS_RATE が無い');
 const YEARS = [['junior', 1], ['middle', 2], ['pro', 3]];
+// β4 で始めた育成: 助手の出来事・けが・治った知らせなどと重なっても、10月と12月の行事が1つも消えない(その年を最後まで遊んだ育成だけ数える。家出で本人がいない月は除く)
+let b4N = 0;
+for (const aid of SUC.AIDS) for (let i = 0; i < 25; i++) {
+  const { s, log } = play(`b4-${aid}-${i}`, { aid, species: SUC.speciesList[i % SUC.speciesList.length], rankBeta4: true, assistFit: true, aidSkill2: true });
+  for (const [pk, y] of YEARS) {
+    if (s.turn <= { junior: 17, middle: 29, pro: 41 }[pk]) continue;
+    b4N += 1; const want = [`ev.season.oct${y}`, `ev.season.${EV.xmasYear(s, pk) ? 'xmas' : 'dec'}${y}`];
+    for (const id of want) ok(log.some(l => l.id === id), `β4 ${aid} ${i} ${pk}: ${id} が消えた`);
+  }
+}
+ok(b4N > 400, `β4 の数えた年が少ない(${b4N})`);
 let xmasN = 0; let decN = 0; let yearsN = 0; const seenX = new Set();
 for (let i = 0; i < 40; i++) {
   const id = `xmas-check-${i}`;

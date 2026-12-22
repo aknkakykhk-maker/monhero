@@ -44,7 +44,7 @@ const SEED = (run) => {
   if (!sessionStorage.getItem('a2')) { set('mh_monsuc_run_v1', run); sessionStorage.setItem('a2', '1'); }
   window.__mhSupabaseStubbed = true;
 };
-const SIZES = [['tate', 390, 844], ['s320', 320, 568], ['yoko', 844, 390]];
+const SIZES = [['tate', 390, 844], ['s320', 320, 568], ['yoko', 844, 390]]; // モンサクには横ボタン(ゲームが自分で画面を回す)が無いので、横は端末を横にした形だけ
 
 const one = async (browser, port, aid, due) => {
   const tag = `${aid}-${due ? 'due' : 'new'}`; const errors = [];
@@ -64,8 +64,8 @@ const one = async (browser, port, aid, due) => {
         if (document.documentElement.scrollWidth > W + 1) out.push('横にはみ出す');
         const vis = (e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0; };
         document.querySelectorAll('.msx-a2 .ft button,.msx .v-ft button,.msx-a2-bar').forEach((e) => { if (!vis(e)) return; const r = e.getBoundingClientRect(); if (e.closest('.v-ft') && document.querySelector('.msx-a2')) return;
-          if (r.left < -1 || r.right > W + 1 || r.bottom > H + 1 || r.top < -1) out.push(`枠の外 ${e.innerText.slice(0, 12)}`); if (r.height < 43.5) out.push(`低い ${e.innerText.slice(0, 12)} ${Math.round(r.height)}`); });
-        document.querySelectorAll('.msx-a2 button,.msx-a2 .hd,.msx-a2-bar .t').forEach((e) => { const g = document.createRange(); g.selectNodeContents(e); if (vis(e) && !e.querySelector('.n') && g.getBoundingClientRect().width > e.getBoundingClientRect().width + 1) out.push(`字が切れる ${e.innerText.slice(0, 14)}`); });
+          if (r.left < -1 || r.right > W + 1 || r.bottom > H + 1 || r.top < -1) out.push(`枠の外 ${e.innerText.slice(0, 12)}`); if (Math.min(r.width, r.height) < 43.5) out.push(`低い ${e.innerText.slice(0, 12)} ${Math.round(r.height)}`); });
+        document.querySelectorAll('.msx-a2 button,.msx-a2 .hd,.msx-a2-bar .t').forEach((e) => { const g = document.createRange(); g.selectNodeContents(e); if (vis(e) && !e.querySelector('.n') && (g.getBoundingClientRect().width > e.getBoundingClientRect().width + 1 || g.getBoundingClientRect().height > e.getBoundingClientRect().height + 1)) out.push(`字が切れる ${e.innerText.slice(0, 14)}`); });
         return out;
       });
       check(`${tag} ${name} ${z}`, bad.length === 0, bad.slice(0, 4).join(' / '));
