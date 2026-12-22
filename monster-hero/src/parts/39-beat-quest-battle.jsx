@@ -545,6 +545,17 @@ const BeatQuestFinishMark = ({ mark, superHit }) => {
     <path className="mark-tip" d="M151 57L154 63L163 61L157 67L160 72L153 69L147 73L149 67L143 64L150 63Z"/>
   </svg>;
 };
+// 戦いの終わりの音(窓口 12/22・音は社長OK済み)。続いている戦いを画面で見てから終わった時だけ、1つの戦いで1回鳴らす(開き直しただけでは鳴らさない)。
+//   途中の札は戦いの画面、最後の勝ち負けは結果の画面(BeatQuestRunResult)に出るので、両方がここを呼ぶ。won … 結果の画面が「勝ち」の形で出すか(今週のボスは時間切れも勝ちの形)
+const BEAT_QUEST_OVER_SE = { open: '', names: ['su-success', 'su-gather', 'su-win', 'su-levelup', 'su-lose'] };
+const beatQuestOverSe = (b, won = !!b && b.over === 'win') => {
+  if (!b || typeof SeKit === 'undefined') return;
+  const run = b.run, key = `${run ? run.seed : ''}|${run ? run.step : 0}`;
+  if (!b.over) { if (BEAT_QUEST_OVER_SE.open !== key) SeKit.load(BEAT_QUEST_OVER_SE.names); BEAT_QUEST_OVER_SE.open = key; return; }
+  if (BEAT_QUEST_OVER_SE.open !== key || (run && run.nextPhase)) return; // 姿を変えて続く戦いは、まだ終わりではない
+  BEAT_QUEST_OVER_SE.open = '';
+  SeKit.play(!won ? 'su-lose' : b.foe.kind === 'mimic' ? 'su-gather' : run && !run.ended ? 'su-success' : run && run.train ? 'su-levelup' : 'su-win', { scope: 'bq', now: true });
+};
 const beatQuestSceneKey = (b) => `${b.run ? b.run.seed : ''}|${b.run ? b.run.step : 0}|${b.log.length}${Number.isInteger(b.foe?.phase) ? '|' + b.foe.phase : ''}`;
 const beatQuestSceneBig = (last) => !!(last && last.k === 'ally' && (last.crit || last.rate >= 95));
 // 場面の音(ゲームにある効果音を流用)。at … 場面の始まりからのミリ秒。撮る道具も同じ表で動画に音を重ねる
@@ -639,9 +650,9 @@ const BeatQuestScene = ({ b, onDone }) => {
     // 音(押して飛ばしたら、まだ鳴っていない音は鳴らさない)
     const fx = fxRef.current;
     if (typeof Audio_ === 'object' && Audio_ && typeof Audio_.fgPlaySeFile === 'function') {
-      if (fx) { for (const [at, src] of [...fx.se, ...(ko ? [[fx.hit + 420, 'audio/se-bt-ko.mp3'], [fx.hit + 960, 'audio/se-raid-boom-big.mp3']] : [])]) timers.current.push(setTimeout(() => { if (!doneRef.current) Audio_.fgPlaySeFile(src); }, at)); }
-      else for (const se of [...beatQuestSceneSe(last,floriel), ...(ko ? [{ at: 1950, src: 'audio/se-bt-ko.mp3' }, { at: 2600, src: 'audio/se-raid-boom-big.mp3' }] : [])]) timers.current.push(setTimeout(() => { if (!doneRef.current) {
-        if (!se.local) Audio_.fgPlaySeFile(se.src);
+      if (fx) { for (const [at, src, db] of [...fx.se, ...(ko ? [[fx.hit + 420, 'audio/se-bt-ko.mp3'], [fx.hit + 960, 'audio/se-raid-boom-big.mp3', -3]] : [])]) timers.current.push(setTimeout(() => { if (!doneRef.current) Audio_.fgPlaySeFile(src, { db: db || 0 }); }, at)); }
+      else for (const se of [...beatQuestSceneSe(last,floriel), ...(ko ? [{ at: 1950, src: 'audio/se-bt-ko.mp3' }, { at: 2600, src: 'audio/se-raid-boom-big.mp3', db: -3 }] : [])]) /* K.O. は当たりと爆発が重なって割れるので、爆発だけ下げる(オンガクくん 12/22) */ timers.current.push(setTimeout(() => { if (!doneRef.current) {
+        if (!se.local) Audio_.fgPlaySeFile(se.src, { db: se.db || 0 });
         else { const wanted = () => active && !doneRef.current;
           Promise.resolve(Audio_.fgPlaySeFile(se.src,{wanted})).then(h => { if (!h) return; if (wanted()) florielSe.current = h; else h.stop(0); }).catch(() => {}); }
       } }, se.at / spd));
@@ -2579,7 +2590,7 @@ const BeatQuestBattleEffect = ({ info, b }) => {
 // 磨きの版の見た目(戦いの画面とフィニッシュ)。大きさは器の大きさ(cqw/cqh)で決めるので、横向きボタンで回しても同じ形になる
 const BEAT_QUEST_POLISH_CSS = `
 .bqv-camp .bqp-main{display:flex;flex-direction:column;overflow:hidden;background:#3e2c1d}
-.bqp-field{position:relative;flex:1 1 auto;min-height:0;overflow:hidden;container:bqpf / size;background:#708364 var(--bq-ch2-battle-bg,url('images/ui/beat-quest-battle/battle-bg.png')) center 62%/cover no-repeat}
+.bqp-field{position:relative;flex:1 1 auto;min-height:0;overflow:hidden;container:bqpf / size;background:linear-gradient(#efe4d052,#efe4d03d 45%,#5b43302e),#708364 var(--bq-ch2-battle-bg,url('images/ui/beat-quest-battle/battle-bg.png')) center 62%/cover no-repeat}
 .bqp-field::after{content:'';position:absolute;inset:auto 0 0;height:26%;background:linear-gradient(transparent,#1b120ab0);pointer-events:none}
 .bqp-foe-art{position:absolute;right:0;top:max(74px,17cqh);width:70cqw;height:56cqh;filter:drop-shadow(0 10px 5px #1a120a66);transition:transform .35s ease-out;transform-origin:60% 80%}
 .bqp-foe-art img{position:absolute!important;inset:0;width:100%!important;height:100%!important;max-width:none;object-fit:contain;object-position:center bottom}
@@ -2603,7 +2614,11 @@ const BEAT_QUEST_POLISH_CSS = `
 .bqv-camp .bqp-plate .bqv-bar i{inset-block:3px}
 .bqv-camp .bqp-plate .bqv-bar i.cur{background:url('images/ui/beat-quest-battle/battle-gauge-enemy.png') center/100% 100%}
 .bqp-sub{position:absolute;z-index:4;left:10px;top:58px;display:flex;flex-direction:column;align-items:flex-start;gap:3px}
-.bqp-sub .bqp-next{position:static;margin:3px 0 0 -10px}
+.bqp-sub .bqp-next{position:static;margin:3px 0 0 -10px;display:grid;grid-template-columns:auto auto;gap:1px 5px;justify-content:start;max-width:36cqw;padding:4px 9px 4px 7px} /* 縦は細く積んで、右に立つ敵の顔にかけない */
+.bqp-sub .bqp-next small{flex-wrap:wrap;gap:1px 5px}.bqp-sub .bqp-next .bqv-dan{margin:0}.bqp-next .all{white-space:nowrap}
+.bqp-sub .bqp-next>div{display:contents}
+.bqp-sub .bqp-next>div>b{grid-column:1/-1;font-size:min(12px,calc((36cqw - 17px)/9));max-width:none;white-space:nowrap;font-family:"Yu Mincho","Hiragino Mincho ProN","Noto Serif CJK JP",sans-serif} /* 技名は9字まで。札の幅いっぱいの1行に置いて、最後の1字だけ折れないように。明朝の無い端末で、英字だけ別の形にならないように */
+.bqp-sub .bqp-next strong{grid-column:1/-1;font-size:15px;line-height:1.2}
 .bqp-sub .steps{display:flex;gap:5px;padding:2px 1px}
 .bqp-sub .steps i{width:10px;height:10px;transform:rotate(45deg);border:2px solid #fff0cb;background:#2b1d12;box-shadow:0 1px 2px #000a}
 .bqp-sub .steps .done{background:#b99a62}
@@ -2620,7 +2635,7 @@ const BEAT_QUEST_POLISH_CSS = `
 .bqp-next .all{flex:none;font:900 13px/1 var(--bq-serif);color:#ffd9b0}
 .bqp-next>div{flex:0 0 auto}
 .bqp-next small{display:flex;align-items:center;gap:5px;font-size:10px;font-weight:700;color:#ffd9bd;white-space:nowrap}
-.bqp-next>div>b{display:block;font:900 12px/1.3 var(--bq-serif);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:9.6em} /* 技名は9字まで。最後まで読める幅にする */
+.bqp-next>div>b{display:block;font:900 13px/1.25 var(--bq-serif);max-width:8.2em;text-wrap:balance;word-break:auto-phrase;overflow-wrap:anywhere;line-height:1.15}
 .bqp-next strong{flex:none;font-size:16px;font-weight:900;color:#ffb59c;white-space:nowrap;font-variant-numeric:tabular-nums}
 .bqp-next.now{top:auto;left:50%;bottom:4cqh;transform:translateX(-50%);max-width:94cqw;z-index:5;padding:9px 16px}
 .bqp-next.now>div>b{display:none}.bqp-next.now small{font-size:11px}.bqp-next.now strong{font-size:32px;line-height:1.1;color:#fff}.bqp-next.now img{width:44px;height:44px}.bqp-next.now .all{font-size:20px}
@@ -2674,8 +2689,10 @@ const BEAT_QUEST_POLISH_CSS = `
  .bqv-camp .bqp-main .bqb{min-height:46px}
  .bqp-plate .nm>b{--fs:16px}.bqp-plate .hpn b{font-size:16px}
  .bqp-sub,.bqp-order{top:50px}
- .bqp-order{right:auto;left:88px} /* 背の高い敵の顔に、番の順の顔が重ならない所へ */
+ .bqp-order{right:auto;left:98px;gap:1px} /* 背の高い敵の顔に、番の順の顔が重ならない所へ */
  .bqp-next{top:78px;padding:3px 8px}.bqp-next:not(.now) :is(b,.bqv-dan){display:none}.bqp-next img{width:24px;height:24px}
+ .bqp-sub .bqp-next{max-width:none;padding:3px 8px 3px 6px;margin-top:0;align-items:center}.bqp-sub .bqp-next strong{line-height:1.1}.bqp-sub .bqp-next img{width:20px;height:20px}.bqp-sub .bqp-next .all{font-size:12px}
+ .bqp-sub>.tag:first-of-type,.bqp-sub>.steps+.tag{position:absolute;left:102px;top:32px;white-space:nowrap} /* 低い画面は、次の攻撃の札を上げて味方の顔にもかけない */
  .bqp-next.now{padding:5px 12px}.bqp-next.now strong{font-size:24px}.bqp-next.now img{width:36px;height:36px}
  .bqv-camp .bqp-order .now img,.bqv-camp .bqp-order img.now{width:30px;height:30px}
  .bqv-camp .bqp-order img{width:22px;height:22px}
@@ -2689,7 +2706,7 @@ const BEAT_QUEST_POLISH_CSS = `
 .bqv-camp .bqp-wide .bqv-panel:has(>[data-beat-quest-drops]){overflow:hidden}
 .bqv-camp .bqp-wide .bqv-panel>[data-beat-quest-drops]{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;grid-auto-rows:auto}
 .bqv-camp .bqp-wide .bqv-panel>:is([data-beat-quest-over],.mhqb-num,.mhqb-acts){flex:none}
-.bqp-wide .bqp-order{left:auto;right:8px}
+.bqp-wide .bqp-order{left:auto;right:8px;gap:3px}
 .bqp-wide .bqp-foe-art{right:0;top:44px;width:52cqw;height:80cqh}
 .bqp-wide .bqp-allies .p0{left:0;bottom:2cqh;width:35cqw;height:74cqh}
 .bqp-wide .bqp-allies .p1{left:29cqw;width:15cqw;height:42cqh}
@@ -2955,6 +2972,8 @@ const BeatQuestBattle = ({ st, onBack, onPlay }) => {
   const [entering, setEntering] = React.useState(false);
   React.useEffect(() => { if (!entering) return undefined; const t = setTimeout(() => setEntering(false), 400); return () => clearTimeout(t); }, [entering]);
   React.useLayoutEffect(() => { if (sceneWant) setScene(true); }, [sceneKey]); // 場面の前に、次の番の画面が一瞬見えないように
+  React.useEffect(() => { if (!sceneWant && !scene) beatQuestOverSe(b); }, [b.over, sceneKey, sceneWant, scene]); // とどめの場面を見終えて、札が出た時
+  React.useEffect(() => () => { if (typeof SeKit !== 'undefined') SeKit.stop('bq'); }, []);
   const sceneDone = () => { BEAT_QUEST_SCENE_SEEN.key = sceneKey; setScene(false);
     if (b.over && b.run && b.run.ended) { BEAT_QUEST_TURN_LIVE.back = false; if (typeof BEAT_QUEST_SCENE_SEEN.onEnd === 'function') BEAT_QUEST_SCENE_SEEN.onEnd(); return; } // 遠征の終わり: 合計の札は結果の画面が出す
     if (!beatQuestPolishOn()) setTotal(true); if (BEAT_QUEST_TURN_LIVE.back) { BEAT_QUEST_TURN_LIVE.back = false; setEntering(true); } };

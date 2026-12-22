@@ -96,8 +96,12 @@ const homeRefreshPublic = () => /const HOME_REFRESH_PUBLIC_RELEASE\s*=\s*true/.t
 // ただし、常設の事件簿(79-casebook.jsx)は印に関係なく今のホームにも出る。その看板の絵は、印が切の間も載せる(外すと電波の無い所で看板の絵が出ない・ミハリ2の指摘)
 const homeRefreshAlways = () => new Set(fs.readFileSync(path.join(GAME_DIR, 'src', 'parts', '79-casebook.jsx'), 'utf8').match(/images\/home-refresh\/[\w/-]+\.webp/g) || []);
 
-// homeRefresh … 公開の印を入れた時・切の時の一覧を、印を書き替えずに作る(検査が使う)
-function buildManifest({ homeRefresh = homeRefreshPublic() } = {}) {
+// ビートクエストの背景も、公開の印(BEAT_QUEST_RELEASE)を入れるまで一覧に載せない(2026-12-23 ミハリ2の指摘)。印が切の間は、開発用の画面で開いた時にふつうに取りに行く
+const beatQuestPublic = () => /const BEAT_QUEST_RELEASE\s*=\s*true/.test(fs.readFileSync(path.join(GAME_DIR, 'src', 'parts', '39-beat-quest.jsx'), 'utf8'));
+const BEAT_QUEST_BG_RE = /^images\/(small-art\/)?story-bg\/bq/;
+
+// homeRefresh・beatQuest … 公開の印を入れた時・切の時の一覧を、印を書き替えずに作る(検査が使う)
+function buildManifest({ homeRefresh = homeRefreshPublic(), beatQuest = beatQuestPublic() } = {}) {
   const always = homeRefreshAlways();
   const beat = beatAudioSet();
   const files = {};
@@ -105,7 +109,8 @@ function buildManifest({ homeRefresh = homeRefreshPublic() } = {}) {
   const images = [
     ...walk(path.join(GAME_DIR, 'images')),
     ...walk(path.join(GAME_DIR, 'data', 'images')),
-  ].filter(f => IMAGE_RE.test(f)).filter(f => homeRefresh || !rel(f).startsWith('images/home-refresh/') || always.has(rel(f)));
+  ].filter(f => IMAGE_RE.test(f)).filter(f => homeRefresh || !rel(f).startsWith('images/home-refresh/') || always.has(rel(f)))
+    .filter(f => beatQuest || !BEAT_QUEST_BG_RE.test(rel(f)));
   const charts = walk(path.join(GAME_DIR, 'rhythm-charts')).filter(f => f.endsWith('.js'));
   for (const full of [...audio, ...images, ...charts].sort()) {
     const r = rel(full);
