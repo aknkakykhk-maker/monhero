@@ -288,6 +288,8 @@ const CardVsIntro = ({ db, intro, onDone, meIcon = null }) => {
   const who = foe.who && typeof ASSISTANTS !== 'undefined' ? ASSISTANTS.find((x) => x.id === foe.who) : null;
   const short = intro.mode === 'tutorial';
   const step = short ? 90 : 170;
+  // 公開前の新しい見た目(42-refresh-g.jsx)。動きの始まり・押した時・長さは同じ
+  if (homeRefreshOn()) return <RefreshCardVs db={db} intro={intro} who={who} short={short} step={step} meIcon={meIcon} onTap={() => { Audio_.fgSe.tap(); refreshCardSeStop('card-vs'); finish(); }}/>;
   return (
     <div data-mh-screen data-card-vs={intro.mode} role="button" tabIndex={0} aria-label="対戦開始(タップで始める)" onClick={() => { Audio_.fgSe.tap(); refreshCardSeStop('card-vs'); finish(); }}
       className="relative flex h-full min-h-0 flex-1 cursor-pointer select-none flex-col overflow-hidden text-white"

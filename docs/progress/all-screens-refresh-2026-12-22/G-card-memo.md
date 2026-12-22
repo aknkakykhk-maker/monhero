@@ -30,7 +30,7 @@
 3. 済み: 対戦の音(`se-cb-*` 28本・`se-bt2-*`・`SeKit`)と、当たりの音・数字を絵の当たる瞬間(`.hit`)にそろえる直し(動画 G17・G18)。鳴らし分けは 42-refresh-g.jsx の `refreshCardHitSe`・`refreshCardSe`。時刻は `node tools/card/card-se-record.js <出力.mp4> [--moves]` で測る
    済み: 台詞・記録・「したこと」の札の重なり(G20)。`node tools/card/card-refresh-shoot.js <出力> --only cutline --sizes tate,s320,yoko,s568` で毎回同じ場面を作って測る
    済み: 戦い方のアイコン(G21)・立ち絵を体の真ん中に・ビートPの玉(G22)
-   残り: 対戦前の VS の画面(`83` の `CardVsIntro`)が古い赤と青の地のまま。引き継ぎは `docs/progress/handoff/card-2026-12-23.md`
+   見本: 対戦前の VS の画面(G23 の写真と動画。`42-refresh-g.jsx` の `RefreshCardVs`)。枝 `claude/card-vs-takujo-20261223` に置き、社長の OK を待っている。撮る道具は `tools/card/card-vs-shoot.js`
 4. 重さ: 図鑑 +5%・オプション +10% ほど、開いた時の CPU が本番より多い(縦390・3回の中央値。本番側も測るたびに2〜3割揺れる)。JS のメモリは +0.5MB
 5. どの検査でも新しい見た目で回せる: `NODE_OPTIONS="--require $PWD/tools/boot/refresh-preload.js" node tools/card/<検査>.js`
 
