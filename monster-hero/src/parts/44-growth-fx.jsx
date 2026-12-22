@@ -696,6 +696,8 @@ const GrowthFxChipsBox = ({ level, count, children }) => {
     const place = () => {
       const box = ref.current;
       if (!box) return;
+      // 神殿の儀式の演出(43-rite-fx.jsx)が出ている間は、空きを探さずに右上へ固定する。探すと画面全体を測り直し、演出が100〜230ミリ秒ずつ止まっていた(2026-12-22)
+      if (document.querySelector('.mh-rite')) { box.classList.remove('mini', 'row', 'one', 'left'); box.style.top = 'calc(env(safe-area-inset-top, 0px) + 52px)'; return; }
       // いつもの高さのあとに、画面の下から上へ24pxおきの高さも試す(詰まった横の画面で、空いた所を見つける)
       // 🔄横(画面を回して見ている)ときは、札の入れ物も回っているので、高さは端末の横幅になる(2026-11-08 ナカヨシ8: 回した画面の外に札を置いていた)
       const frameH = (typeof RHYTHM_VIEW_ROTATION !== 'undefined' && RHYTHM_VIEW_ROTATION.active && RHYTHM_VIEW_ROTATION.active()) ? window.innerWidth : window.innerHeight;
@@ -780,7 +782,9 @@ const GrowthFxLayer = ({ screen, load }) => {
         {/* 文の一行の札(裏クイックの結果)を先頭に。狭い画面で1枚だけ出す形(one)でも、結果が後ろに隠れない */}
         {[...small].sort((a, b) => (b.text ? 1 : 0) - (a.text ? 1 : 0)).slice(0, smallMax).map(c => <GrowthFxChip key={c.id} chip={c} level={level} held={false}/>)}
       </GrowthFxChipsBox>}
-      {sheet && (sheet.tier === 'level'
+      {sheet && (sheet.tier === 'level' && !sheet.sessionUps && typeof rewardFxOn === 'function' && rewardFxOn()
+        ? <RewardFxHappy key={sheet.id} sheet={sheet} onClose={() => growthFxDropSheet(sheet.id)}/>
+        : sheet.tier === 'level'
         ? <GrowthFxLevelUp key={sheet.id} sheet={sheet} level={level} onClose={() => growthFxDropSheet(sheet.id)}/>
         : <GrowthFxItemCard key={sheet.id} sheet={sheet} level={level} onClose={() => growthFxDropSheet(sheet.id)}/>)}
     </>

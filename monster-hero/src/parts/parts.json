@@ -368,12 +368,28 @@
       "role": "全画面の一新 C組の見た目と小さな部品(M/B管理の入口・ベースモン・図鑑・編成・放牧・AUTO・アシスト・ビートの一覧・マスモンの詳細の窓)。42-refresh-stone の終わりで、ほかの決まりとまとめて head へ入れる"
     },
     {
+      "file": "42-refresh-d.jsx",
+      "role": "全画面の一新 D組 = 神殿の見た目(儀式の演出・魂格オーラ・入口と中の画面)。42-refresh-stone の終わりで、ほかの決まりとまとめて head へ入れる"
+    },
+    {
       "file": "42-refresh-e.jsx",
       "role": "全画面の一新 E組: 勇者モン選びと、対戦の途中の画面(供モン・位置・強化・教え・WAVE の結果)を石に"
     },
     {
+      "file": "42-refresh-s.jsx",
+      "role": "全画面の一新 S組の見た目(設定のいちばん上・BGMアレンジ・タイトル画像/ホーム画面アレンジ)。42-refresh-stone の終わりで、ほかの決まりとまとめて head へ入れる"
+    },
+    {
       "file": "42-refresh-stone.jsx",
       "role": "全画面の一新の素材「円盤石」。石の面・金の縁・光る刻印、マスモン一覧の円盤・店の棚・難しさの絵、石の模様を描く所。42-refresh-skin とまとめて head へ1枚入れる"
+    },
+    {
+      "file": "43-rite-engine.jsx",
+      "role": "神殿の儀式の演出と魂格オーラの描く所(時刻から絵を描くだけ・JSX なし)。円盤石の再生は円盤が回る。保存に触らない"
+    },
+    {
+      "file": "43-rite-fx.jsx",
+      "role": "神殿の儀式の演出と魂格オーラの部品 RefreshSoulAura・RefreshDiscRite(押したら最後の形へ飛ぶ・音・動きを減らす設定)。保存に触らない"
     },
     {
       "file": "41-cloud-backup-ui.jsx",
@@ -400,6 +416,10 @@
       "role": "上がる値の演出(仲良し度・絆Lv・ブリーダーLv など。小=札・中=アイテムのカード・大=Lvアップ)。見た目だけ"
     },
     {
+      "file": "44-reward-fx.jsx",
+      "role": "もらう・達成した・買った瞬間の演出(円盤石の3段階: ふつう=石の札・うれしい=刻みが灯る・特別=割れて主役が立つ)。全画面の一新の印が入の時だけ。見た目だけ"
+    },
+    {
       "file": "45-quick-anywhere-float.jsx",
       "role": "裏クイック(どこでも回す)の小さな帯の置き場所。右下を第一に、画面のボタンにかからない隅を選ぶ。見た目だけ"
     },
@@ -410,6 +430,10 @@
     {
       "file": "51-screen-settings.jsx",
       "role": "画面: 設定(SETTINGS)。MonsterHeroGame から切り出した1画面目"
+    },
+    {
+      "file": "51-settings-stone.jsx",
+      "role": "設定まわりの新しい画面(印 homeRefreshOn が入の端末だけ): 設定のいちばん上・BGMアレンジ(場面の一覧と曲えらび)・絵を選ぶ画面"
     },
     {
       "file": "51-home-install-guide.jsx",
@@ -478,6 +502,10 @@
     {
       "file": "64-screen-masu-transcend-enhance.jsx",
       "role": "画面: 超越強化(MASU_TRANSCEND_ENHANCE)"
+    },
+    {
+      "file": "65-refresh-enhance.jsx",
+      "role": "全画面の一新 D組: 強化の画面の新しい形(祭壇に立つ本人・8項目を1画面・決めたらその場で光る)。計算と保存は 65-screen-masu-enhance.jsx のまま"
     },
     {
       "file": "65-screen-masu-enhance.jsx",
