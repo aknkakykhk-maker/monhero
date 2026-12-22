@@ -181,6 +181,7 @@
 | beat-view-sky-only-20261222-ochinai | オチナイくん2(クロード・ビート部) | claude/beat-view-sky-only-1222 | d6ce7d6c359feb017de5996488a8b7ebff6f243b | 2026-12-22 22:02 | 2026-12-22 22:25 | 準備済み | [#10564](https://github.com/aknkakykhk-maker/monhero/pull/10564) | 月蝕の道の傾きと視点演出を空中ノーツのある譜面だけに・CHAIN SLIDE では動かさない。社長「公開する」済み(写真2組)・手元465本OK・ミハリ要らない・CIは回っている途中(緑を確かめてから) |
 | bundle-10-1222 | マージ係8 | claude/bundle-10-1222 | 4957ce33931391e87a089fe57c90197d18b2f7b0 | 2026-12-22 22:44 | 2026-12-23 00:00 | 取下げ | [#10567](https://github.com/aknkakykhk-maker/monhero/pull/10567) | 10組。CI 待ち【22:50 マージ係8: ぽっけの素材3枚(main 40930acb)を取り込んで出し直し】【00:00 マージ係8: #10572 に置き換え(#10562 を抜いた)】 |
 | beat-listen-time-20261222-ochinai | オチナイくん2(クロード・ビート部) | claude/beat-listen-time-overlap-1222 | c2c343179f0165dc29d7b2884982d703b712d574 | 2026-12-22 23:55 | 2026-12-22 23:55 | 準備済み | [#10570](https://github.com/aknkakykhk-maker/monhero/pull/10570) | 鑑賞の横画面で残り時間が左上のマスモンに重なるのを直す。社長「この形で公開する」・手元457本OK・ミハリ要らない・CIは回っている途中(緑を確かめてから) |
+| bundle-12-1222 | マージ係8 | claude/bundle-12-1222 | 4943db8c250eab06e3926add19b112f1961e0e3a | 2026-12-23 00:00 | 2026-12-23 00:00 | 処理中 | [#10572](https://github.com/aknkakykhk-maker/monhero/pull/10572) | 12組。CI 待ち |
 
 ## 12月22日朝の切り替えに備えた控え（コーデックス12）
 
