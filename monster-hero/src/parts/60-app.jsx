@@ -11732,7 +11732,7 @@ function MonsterHeroGame() {
       ownedItemsRef.current = plan.nextOwnedItems;
       setMasuMons(next); setGold(plan.nextGold); setOwnedItems(plan.nextOwnedItems);
       addAssistantBond(plan.reincarnations>0?'reincarnate':plan.breakthroughs>0?'breakthrough':'temple');
-      Audio_.se.levelUp();
+      if (!homeRefreshOn()) Audio_.se.levelUp(); // 新しい演出は、自分で音を鳴らす
       return { ok:true, plan };
     } catch {
       return { ok:false, error:'お布施のデータを保存できませんでした。もう1度お試しください。' };
