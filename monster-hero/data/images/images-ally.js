@@ -162,7 +162,7 @@ const KENSHI_MOCCHI_DYE_MASK = "images/monsters/kenshi-mocchi-dye-mask.PNG?v=f59
 // 染色マスクは、いただいた3色マスクを立ち絵と同じ座標へ合わせて純色へそろえたもの
 // (赤=① / 緑=② / 青=③。原本は tools/art-sources/dye-masks/ に置いてある)
 const YGGDRASIL_IMG = "images/monsters/yggdrasil.png?v=8dddbfc4328f";
-const YGGDRASIL_DYE_MASK = "images/monsters/yggdrasil-dye-mask.PNG?v=5480b349aa5e";
+const YGGDRASIL_DYE_MASK = "images/monsters/yggdrasil-dye-mask.PNG?v=34d8ef1284eb";
 const MEL_WHIP_IMG = "images/monsters/mel-whip.png?v=629452e35b02";
 const MEL_WHIP_DYE_MASK = "images/monsters/mel-whip-dye-mask.PNG?v=b7353a79a018";
 // ゴースト(2026-10-05・新しい血統ゴーストの純血)。染色マスクは、いただいた3色の見本で部位を決め、

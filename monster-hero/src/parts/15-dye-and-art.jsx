@@ -1451,11 +1451,12 @@ const _recolorInWorker = async (imgUrl, w, h, t, dye) => {
   } catch (_) { return null; }
 };
 // 染め直した絵の長い辺の上限(px)。書いていない子は元の絵の大きさのまま。
-// ミーア(2026-12-22): マスクを細かくした分(3部位で 1.1MB → 4.5MB)だけ重くならないように、染めた絵を1024×1536から768×1152にする。
-// 画面に出すときは768px(DYED_BAKE_MAX_SIDE)へ縮めて焼くので、見た目の細かさは変わらない。顔の切り取りも312pxぶん残る
+// ミーア(2026-12-22): マスクを細かくした分(3部位で 1.1MB → 4.5MB)だけ重くならないように、染めた絵を1024×1536から640×960にする。
+// 画面に出すときは768px(DYED_BAKE_MAX_SIDE)へ縮めて焼くので、見た目の細かさは変わらない。顔の切り取りも260pxぶん残る
 // エイキ(8部位): 1024×1218から、焼く大きさと同じ646×768へ
+// ユグドラシル・スネグーラチカ・ピクシー・パンドラ(部位を増やした子)も、部位の数だけ染めた絵を持つので小さくする(パンドラは顔の切り取りに311px残す)
 // オボロゲソウも同じ(マスク 1.7MB → 6.8MB、染めた絵 12.0MB → 6.8MB。焼く大きさと同じ768px)
-const RECOLOR_MAX_SIDE = Object.freeze({ Mia: 1152, Eiki: 768, Oboro: 768 });
+const RECOLOR_MAX_SIDE = Object.freeze({ Mia: 960, Eiki: 768, Oboro: 768, Yggdrasil: 768, Snegurochka: 768, Pixie: 768, Pandora: 960 });
 const getRecoloredImage = (imgUrl, rawColorId, baseId, regionIdx) => {
   // 濃さ(@NN)は重ねるときの透明度で表現するので、染め直した画像そのものには影響しない。
   // ここで外しておかないと、濃さを変えるたびに同じ絵をもう一度作ってしまう
@@ -2213,10 +2214,10 @@ const DyeTabbedSheet = ({ baseId, src, name, colors, onChange, onCustom, title, 
   const [region, setRegion] = useState(0);
   const regionCount = dyeRegionCountForArt(baseId, src);
   const current = Math.min(region, Math.max(0, regionCount - 1));
-  // 部位の名前(助手のマスモンの表と共用)。タブに書くのは、部位が7つ以上で名前がどれも4字までのとき(2段・1つ70px前後に収まる)
+  // 部位の名前(助手のマスモンの表と共用)。タブに書くのは、部位が6つ以上で名前がどれも4字までのとき(2段・1つ70px前後に収まる)
   const partRows = typeof ASSISTANT_MASMON_DYE_PARTS !== 'undefined' ? ASSISTANT_MASMON_DYE_PARTS[baseId] : null;
   const partNames = Array.isArray(partRows) && partRows.length === regionCount && !isMonsterBeforeArt(baseId, src) ? partRows.map((x) => x[0]) : null;
-  const tabNames = !!partNames && regionCount > 6 && partNames.every((n) => n.length <= 4);
+  const tabNames = !!partNames && regionCount > 5 && partNames.every((n) => n.length <= 4);
   const showForm = !!(onFormChange && monsterHasBeforeForm(baseId) && typeof SegSwitch === 'function');
   // 変身前の絵を出すときは、その色を変身前の色として付けて渡す(染めの部品は変身前の絵に付けてある色だけを使う)
   const stageColors = isMonsterBeforeArt(baseId, src) ? withMonsterBeforeColors([], colors) : colors;
@@ -2242,8 +2243,8 @@ const DyeTabbedSheet = ({ baseId, src, name, colors, onChange, onCustom, title, 
         {showForm && <SegSwitch data-dye-forms aria-label="染める姿" style={{ flexShrink: 0 }} items={DYE_FORM_ITEMS} value={form === 'before' ? 'before' : 'after'} onChange={(id) => { setRegion(0); onFormChange(id); }}/>}
         {/* 部位のタブ。6つでも縦320で読めるよう、番号と選んだ色の小さな丸だけにする(押せる高さ44px) */}
         {regionCount > 1 && (
-          // 7つ以上は4つずつ2段にする(1つの幅を56px近く残すため。ui-rules の「6つ以上は2段」)
-          <div data-dye-tabs role="tablist" aria-label="染める部位" className={regionCount > 6 ? 'grid grid-cols-4 gap-1 shrink-0' : 'flex gap-1 shrink-0'}>
+          // 7つ以上は4つずつ2段、名前を書く6つは3つずつ2段にする(1つの幅を56px近く残すため。ui-rules の「6つ以上は2段」)
+          <div data-dye-tabs role="tablist" aria-label="染める部位" className={regionCount > 6 || tabNames ? `grid ${regionCount > 6 ? 'grid-cols-4' : 'grid-cols-3'} gap-1 shrink-0` : 'flex gap-1 shrink-0'}>
             {Array.from({ length: regionCount }, (_, i) => (
               <button key={i} type="button" role="tab" aria-selected={current === i} aria-label={`染色${DYE_REGION_LABELS[i] || i + 1}${partNames ? ` ${partNames[i]}` : ''}`} onClick={() => setRegion(i)}
                 className={`flex-1 min-w-0 min-h-[44px] rounded-xl border font-black text-[15px] flex items-center justify-center gap-1 active:scale-95 ${current === i ? 'bg-fuchsia-600 border-fuchsia-300 text-white' : 'bg-slate-800 border-white/10 text-fuchsia-200'}`}>

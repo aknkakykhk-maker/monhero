@@ -82,8 +82,8 @@ const checks = [
   // 顔アイコンに立ち絵を流用すると、プロフィール選択などで全身が小さく縮んで見える
   ['顔アイコンは専用の顔クロップ', /const SNEGUROCHKA_FACE_ICON = "images\/monster-icons\/face\/snegurochka\.png(\?v=[a-f0-9]{12})?"/.test(images)
     && /SNEGUROCHKA: \[/.test(faceIcons)],
-  // 染色もどきは3部位(髪とヒレ・サンタの衣装・体と尾)。部位定義が無いと全身一括の1枠しか出ない
-  ['染色もどきは3部位に分かれる', /Snegurochka: \[\s*\{ hue: 181[\s\S]*?\{ hue: 355[\s\S]*?white: true[\s\S]*?\],\s*\],/.test(game)],
+  // 染色もどきは7部位(2026-12-22 に3部位から増やした)。部位の数の控えと、配信マスクの両方が要る。無いと全身一括の1枠しか出ない
+  ['染色もどきは7部位に分かれる', /\n  Snegurochka: Array\.from\(\{ length: 7 \}/.test(game) && /Snegurochka:SNEGUROCHKA_DYE_MASK/.test(game)],
 ];
 const failed = checks.filter(([, ok]) => !ok);
 for (const [name, ok] of checks) console.log(`${ok ? 'OK' : 'NG'}: ${name}`);
