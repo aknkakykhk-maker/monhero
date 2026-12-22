@@ -80,8 +80,13 @@ function RfLifeMon({ t, size }) {
   React.useEffect(() => { if (!key) return undefined; let live = true; setUrl(null); assistantMasmonPetBake(t.monster, m.imgUrl, colors, px).then(u => { if (live) setUrl(u || ''); }); return () => { live = false; }; }, [key]);
   if (!m) return null;
   if (key && url === '') return <AssistantMasmonPic t={t} size={size}/>; // 焼けなかったときは今までの出し方
-  const style = { width: size, height: size, objectFit: 'contain', display: 'block' };
-  return key ? (url ? <img src={url} alt="" draggable={false} style={style}/> : null) : <RfLifePic src={m.imgUrl} px={px} style={style}/>;
+  // 体の真ん中と同じ血統の大きさは、共通の部品(DyedMonsterImage)と同じ決め方でそろえる。向きの反転や影は外の箱に掛かるので、中の置き方とぶつからない
+  const fit = { width: '100%', height: '100%', objectFit: 'contain', display: 'block' };
+  const same = monsterArtScaleOf(t.monster, m.imgUrl, '', fit), place = monsterArtPlacementOf(m.imgUrl, true, same);
+  const style = key ? monsterArtBakeStyle(t.monster, m.imgUrl, fit) : place ? monsterArtPlacementStyle(place, fit) : same ? { ...fit, transform: monsterArtScaleTransform(same) } : fit;
+  return (<div style={{ width: size, height: size }}>
+    {!key ? <RfLifePic src={m.imgUrl} px={Math.ceil(px * Math.max(1, same ? same.scale : 1) / 32) * 32} style={style}/> : url ? <img src={url} alt="" draggable={false} style={style}/> : null}
+  </div>);
 }
 // 立体で組んで焼いた部屋(tools/ui/room-models/rooms.py)。絵がある助手だけ。無い助手は下の RfLifeRoomShell
 //   tate / yoko = 背景(床と壁の境目は上から fl)・win = 窓の穴(この下に時間帯の景色を敷く)。見ている部屋の、その時間の1枚だけ読む
@@ -312,7 +317,8 @@ function RfLifeSceneStage({ ids, sleepIds = [], place = 'home', look = 'noon', h
 function RfLifeSpar({ t, tech, k, solo = true }) {
   const ref = React.useRef(null), [size, setSize] = React.useState({ w: 0, h: 0 });
   React.useLayoutEffect(() => { const el = ref.current; if (!el) return undefined; const f = () => setSize(p => (p.w === el.clientWidth && p.h === el.clientHeight ? p : { w: el.clientWidth, h: el.clientHeight })); f(); const ro = new ResizeObserver(f); ro.observe(el); return () => ro.disconnect(); }, []);
-  const s = Math.round(Math.max(96, Math.min(size.w * 0.47, (size.h - (size.h < 360 ? 84 : 110)) / 1.1, 260)));
+  const m = assistantMasmonMon(t.monster), wide = m ? monsterArtBakeSpill(t.monster, m.imgUrl) : 1; // 尻尾の先までの幅。体の真ん中を円盤に合わせても、先が画面の端で切れない大きさまで
+  const s = Math.round(Math.max(96, Math.min(size.w * 0.47, size.w * 0.52 / wide, (size.h - (size.h < 360 ? 84 : 110)) / 1.1, 260)));
   return (<div ref={ref} className={`rfl-spar${size.h && size.h < 360 ? ' low' : ''}`} data-amgc-solo style={{ '--s': `${s}px` }}>
     <RfLifePic className="bg" src={mhSmallArt('images/story-bg/monsuc_farm.webp')} px={420}/>
     {size.w > 0 && <><i className="dk a"/><i className="dk b"/>
