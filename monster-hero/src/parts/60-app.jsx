@@ -5259,6 +5259,8 @@ function MonsterHeroGame() {
   // 神殿の中にいる間だけ、儀式の円盤の下ごしらえを持つ(始まる時に手が止まらない)。離れたら手放す
   const riteWarmHere = gameState==='MASU_REGENERATION'||gameState==='MASU_REGENERATION_DETAIL'||/^MASU_(FUSION|DONATION|OFFERING|REBIRTH|REINCARNATE|TRANSCENDENCE|SOUL_RANK)$/.test(gameState);
   useEffect(()=>{ if (!homeRefreshOn()||!riteWarmHere) return undefined; const id=setTimeout(riteWarm,350); return ()=>{ clearTimeout(id); riteCool(); }; },[riteWarmHere]);
+  const riteSoulNext = gameState==='MASU_SOUL_RANK'&&soulRankSelectedId ? Math.min(5,(normalizeMasuProgression(masuMonsRef.current.find(m=>String(m.id)===String(soulRankSelectedId))||{}).soulRankStage||0)+1) : 0;
+  useEffect(()=>{ if (homeRefreshOn()&&riteWarmHere) riteWarmSounds(gameState,riteSoulNext); },[gameState,riteWarmHere,riteSoulNext]); // 儀式の音の先読み
   const TEMPLE_MON_CARD_STATES = ['MASU_FUSION','MASU_DONATION','MASU_OFFERING','MASU_REBIRTH','MASU_REINCARNATE','MASU_TRANSCENDENCE','MASU_SOUL_RANK'];
   const MASU_ENHANCE_STATES = ['MASU_ENHANCE','MASU_TRANSCEND_ENHANCE','MASU_AUTO_ENHANCE','MASU_SOUL_TRAITS'];
   // 1回のプレイの中で流れる画面。「まだ1度も戦っていない準備中」か「WAVEを終えたあと」かで曲を分ける。

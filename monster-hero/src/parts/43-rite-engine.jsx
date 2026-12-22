@@ -18,109 +18,69 @@ const riteShard = (c, x, y, r, q = 2.1) => { c.beginPath(); c.moveTo(x, y - r * 
 const riteGem = (c, x, y, r, a = 0) => { c.save(); c.translate(x, y); c.rotate(a); const p = [[-1, -.35], [-.5, -.9], [.5, -.9], [1, -.35], [0, 1.05]]; c.beginPath(); p.forEach(([u, v], i) => (i ? c.lineTo(u * r, v * r) : c.moveTo(u * r, v * r))); c.closePath(); const g = c.createLinearGradient(-r, -r, r, r); g.addColorStop(0, '#f2feff'); g.addColorStop(.45, '#7be4ff'); g.addColorStop(1, '#1f8fd0'); c.fillStyle = g; c.fill(); c.lineWidth = Math.max(.6, r * .09); c.strokeStyle = '#f4feff'; c.stroke(); c.beginPath(); c.moveTo(-r, -.35 * r); c.lineTo(r, -.35 * r); c.moveTo(-.4 * r, -.35 * r); c.lineTo(0, r); c.lineTo(.4 * r, -.35 * r); c.stroke(); c.restore(); };
 
 // ==== 魂格オーラ ====
-// 升は1辺 = 絵の箱の2.4倍(高さは本番の炎 = 箱の約2.1倍より高い)。箱の左右は .29〜.71、箱の下の端は .89。
-// 炎の絵を段階ごとの形に組み、上へ流れる揺れで8コマに焼く。あとは1体1枚の canvas へ写すだけ(filter・ぼかしは使わない)
-const SOUL_AURA_N = 8, SOUL_AURA_LOOP = 1150, SOUL_AURA_COLS = 4;
+// 足もとから体に沿って立ちのぼる「気」(2026-12-22 社長「超サイヤ人みたいなオーラの感じ」→ 案A 太い炎・冠なし・Ⅰ〜Ⅴ同じ形)。
+//   描く順: ①鋭い炎を白い形で置く ②その形の中だけに、上へ流れる色の帯を1回塗る ③内側へ白い芯 ④稲妻(Ⅳ・Ⅴ)と光の粒。絵のファイルは使わない
+//   升(1辺 W)の中で、体の左右は .29〜.71、足もとは .95。canvas には横の中ほど(SOUL_AURA_CUT)だけを写す
+const SOUL_AURA_CUT = .62;
 const SOUL_AURA_TINT = ['', '#7cc4ff', '#ffe27a', '#86f0a4', '#ffa08a', '#ffffff'];
-// arch=炎の門(幅・高さ) / side=左右の炎の柱 / wing=羽根 / halo=刻みの輪 / crown=冠
-const SOUL_AURA_SHAPE = {
-  1: { arch: [.61, .92] },
-  2: { arch: [.66, .95], side: [2, .16, .6, .16, .075] },
-  3: { arch: [.68, .94], side: [3, .15, .7, .13, .07], halo: .84 },
-  4: { arch: [.62, .92], wing: [6, .42, 1.95, .53], halo: .84 },
-  5: { arch: [.62, .86], wing: [8, .38, 2.15, .54], halo: .92, crown: 1 },
-};
-const soulAuraBake = async (stage, S) => {
-  const img = await riteImage(SOUL_RANK_AURA_IMAGES[stage]), q = SOUL_AURA_SHAPE[stage], w0 = Math.round(S * .8), h0 = Math.round(w0 * 4 / 3);
-  const base = riteCanvas(w0, h0), bx = base.getContext('2d', { willReadFrequently: true });
-  bx.imageSmoothingQuality = 'high'; bx.drawImage(img, 0, 0, w0, h0);
-  // 濁った暗い所だけを薄くして、濃さは残す
-  const d = bx.getImageData(0, 0, w0, h0), p = d.data;
-  for (let i = 0; i < p.length; i += 4) { const m = Math.max(p[i], p[i + 1], p[i + 2], 1) / 255, k = 1 / Math.pow(m, .55); p[i] *= k; p[i + 1] *= k; p[i + 2] *= k; p[i + 3] *= Math.pow(m, .7); }
-  bx.putImageData(d, 0, 0);
-  // 1本の炎(絵のいちばん上の炎)。羽根・柱・冠はこれを並べる
-  const fw = Math.round(w0 * .17), fh = Math.round(h0 * .215), fe = riteCanvas(fw, fh), fc = fe.getContext('2d'); fc.drawImage(base, w0 * .5 - fw / 2, 0, fw, fh, 0, 0, fw, fh);
-  fc.globalCompositeOperation = 'destination-in'; let gr = fc.createLinearGradient(0, 0, 0, fh); gr.addColorStop(.6, '#000'); gr.addColorStop(1, '#0000'); fc.fillStyle = gr; fc.fillRect(0, 0, fw, fh);
-  fc.globalCompositeOperation = 'source-atop'; gr = fc.createLinearGradient(0, 0, fw, 0); gr.addColorStop(.36, '#fff0'); gr.addColorStop(.5, stage === 4 ? '#ffcf9ab0' : '#ffffff70'); gr.addColorStop(.64, '#fff0'); fc.fillStyle = gr; fc.fillRect(0, fh * .18, fw, fh);
-  const st = riteCanvas(S), sx = st.getContext('2d', { willReadFrequently: true }), foot = .955;
-  const tongue = (x, y, len, wid, rot, a) => { sx.save(); sx.translate(x * S, y * S); sx.rotate(rot); sx.globalAlpha = a; sx.drawImage(fe, -wid * S / 2, -len * S, wid * S, len * S); sx.restore(); };
-  // 羽根は片側だけを別の1枚に描き、動かす時に左右へ付けて羽ばたかせる。付け根は升の(.12, .6)
-  let wing = null; if (q.wing) { const [n, a0, a1, L] = q.wing, w = riteCanvas(S * .72, S), wx = w.getContext('2d'); wx.imageSmoothingQuality = 'high'; for (let i = n - 1; i >= 0; i -= 1) { const u = i / (n - 1), len = L * (1 - .36 * u) * S, wid = .15 * S; wx.save(); wx.translate(S * .1, S * (.6 + .07 * u)); wx.rotate(a0 + (a1 - a0) * u); wx.globalAlpha = .96; wx.drawImage(fe, -wid / 2, -len, wid, len); wx.restore(); } wing = w; }
-  if (q.side) for (const sd of [-1, 1]) for (let i = 0; i < q.side[0]; i += 1) tongue(.5 + sd * (q.side[3] + q.side[4] * i), .93 - .03 * i, q.side[2] * (1 - .26 * i), .13, sd * (.06 + q.side[1] * i), .95);
-  // 奥にもう1枚、少し大きい同じ炎を薄く敷いて厚みを出す
-  const [aw, ah] = q.arch; sx.globalAlpha = .55; sx.drawImage(base, (.5 - aw * .56) * S, (foot - ah) * S, aw * 1.12 * S, ah * S); sx.globalAlpha = 1; sx.drawImage(base, (.5 - aw / 2) * S, (foot + .005 - ah * .95) * S, aw * S, ah * .95 * S);
-  // 冠: 3本の炎を、頭の上に金の輪で束ねる
-  let crown = null; if (q.crown) { const c = riteCanvas(S * .27, S * .175), x = c.getContext('2d'), w = c.width, h = c.height, gold = x.createLinearGradient(0, 0, 0, h); gold.addColorStop(0, '#fffbe0'); gold.addColorStop(.5, '#ffd75a'); gold.addColorStop(1, '#d98a1c');
-    for (const [a, b, z] of [[.05, .5, .8], [.3, .36, .95], [.5, .24, 1.2], [.7, .36, .95], [.95, .5, .8]]) { x.globalAlpha = .9; const tw = w * .3 * z, th = tw * 1.5; x.drawImage(fe, w * a - tw / 2, h * b - th * .62, tw, th); } // 先から光が立ちのぼる
-    x.beginPath(); x.moveTo(w * .1, h * .9); [[.04, .36], [.27, .62], [.3, .2], [.42, .56], [.5, .03], [.58, .56], [.7, .2], [.73, .62], [.96, .36], [.9, .9]].forEach(([a, b]) => x.lineTo(w * a, h * b)); x.quadraticCurveTo(w * .5, h * 1.04, w * .1, h * .9); x.closePath(); x.globalAlpha = .9; x.fillStyle = gold; x.fill(); x.globalAlpha = 1; x.lineWidth = Math.max(1, S * .006); x.strokeStyle = '#fff6cf'; x.stroke();
-    [[.5, .72, '#ff5f8f', 1.25], [.27, .76, '#5cc8ff', 1], [.73, .76, '#7df0a0', 1]].forEach(([a, b, k, z]) => { x.fillStyle = k; riteShard(x, w * a, h * b, S * .013 * z, 1.5); x.fillStyle = '#fff'; riteShard(x, w * a - S * .003, h * b - S * .005, S * .004 * z, 1.3); }); crown = c; }
-  const s = sx.getImageData(0, 0, S, S).data, sheet = riteCanvas(S * SOUL_AURA_COLS, S * SOUL_AURA_N / SOUL_AURA_COLS), hx = sheet.getContext('2d');
-  const o = hx.createImageData(S, S), out = o.data; // 入れ物は1つを使い回す(コマごとに作ると、焼く間だけメモリが大きく増える)
-  for (let f = 0; f < SOUL_AURA_N; f += 1) {
-    out.fill(0); const ph = f / SOUL_AURA_N * RITE_TAU;
-    for (let y = 0; y < S; y += 1) {
-      const v = y / S, up = riteClamp((.94 - v) / .5), amp = S * (.0025 + .014 * up);
-      for (let x = 0; x < S; x += 1) {
-        const u = x / S, fx = x + amp * (Math.sin(v * 13 + u * 5 + ph) + .6 * Math.sin(v * 27 - u * 9 + 2 * ph + 1.3)), fy = y + amp * 1.6 * Math.sin(u * 17 + v * 9 + ph + 2);
-        const xi = fx | 0, yi = fy | 0; if (fx < 0 || fy < 0 || xi >= S - 1 || yi >= S - 1) continue;
-        const tx = fx - xi, ty = fy - yi, a = (yi * S + xi) * 4, b = a + S * 4, w00 = (1 - tx) * (1 - ty) * s[a + 3], w10 = tx * (1 - ty) * s[a + 7], w01 = (1 - tx) * ty * s[b + 3], w11 = tx * ty * s[b + 7], A = w00 + w10 + w01 + w11;
-        if (A < 3) continue;
-        const lick = 1 + up * (.3 * Math.sin(v * 19 + u * 11 + ph + .7) + .18 * Math.sin(v * 31 - u * 23 + 2 * ph)), i = (y * S + x) * 4;
-        for (let c = 0; c < 3; c += 1) out[i + c] = (s[a + c] * w00 + s[a + 4 + c] * w10 + s[b + c] * w01 + s[b + 4 + c] * w11) / A;
-        out[i + 3] = Math.min(255, A * lick * (.88 + .12 * lick) * riteClamp(Math.min(u, 1 - u, v) * 22));
-      }
-    }
-    hx.putImageData(o, (f % SOUL_AURA_COLS) * S, Math.floor(f / SOUL_AURA_COLS) * S);
-    if (f % 2) await new Promise((r) => setTimeout(r, 0)); // 手を止めないよう、小分けに焼く
+const SOUL_AURA_SIZE = [0, .74, .82, .88, .95, 1]; // 段階が上がるほど背が高い
+const SOUL_AURA_HUE = [null,
+  [[20, 80, 255], [60, 160, 255], [120, 225, 255], [60, 160, 255], [30, 100, 255], [20, 60, 220]],
+  [[255, 150, 0], [255, 200, 20], [255, 240, 110], [255, 205, 30], [255, 165, 0], [240, 125, 0]],
+  [[0, 170, 60], [40, 220, 80], [170, 255, 130], [60, 225, 90], [0, 185, 70], [0, 145, 70]],
+  [[220, 10, 20], [255, 50, 30], [255, 160, 60], [255, 70, 30], [230, 20, 25], [180, 0, 30]],
+  [[255, 40, 96], [255, 128, 24], [255, 226, 44], [52, 236, 112], [40, 176, 255], [142, 70, 255]]];
+// 立っている炎 [根元x(中心から), 根元y, 長さ, 太さ, 傾き(+で外へ)]。右側だけ書き、左は写して長さを変える
+const SOUL_AURA_FLAMES = [[.02, .66, .62, .20, -.02], [.085, .70, .52, .19, .02], [.14, .80, .50, .19, .05], [.165, .90, .46, .18, .10], [.13, .945, .36, .17, .24], [.09, .95, .20, .13, .62]];
+// 先の鋭い、少し反った炎1本。ぼかしは使わず、細くした形を重ねて縁をやわらげる。core = 内側の白い芯
+const soulAuraFlame = (w, h, core) => {
+  const c = riteCanvas(w, h), x = c.getContext('2d'), n = core ? 9 : 5;
+  for (let i = 0; i < n; i += 1) {
+    const k = 1 - i / n * (core ? .8 : .28), W = w * .46 * k, H = h * (.985 - (1 - k) * .3), cx = w / 2, by = h * .985; x.globalAlpha = core ? .2 : [.22, .4, .7, 1, 1][i]; x.fillStyle = '#fff';
+    x.beginPath(); x.moveTo(cx + w * .34, by - H); x.bezierCurveTo(cx + w * .2, by - H * .84, cx - W * .25, by - H * .74, cx - W * .74, by - H * .46); x.bezierCurveTo(cx - W * 1.1, by - H * .24, cx - W * .7, by, cx, by); x.bezierCurveTo(cx + W * .7, by, cx + W * 1.12, by - H * .22, cx + W * .9, by - H * .42); x.bezierCurveTo(cx + W * .7, by - H * .58, cx + w * .24, by - H * .74, cx + w * .34, by - H); x.fill();
   }
-  let halo = null;
-  if (q.halo) { // 円盤石の縁の刻みを、光の輪にした物
-    const H = Math.round(S * q.halo); halo = riteCanvas(H); const c = halo.getContext('2d'), R = H / 2; c.translate(R, R);
-    c.strokeStyle = stage === 5 ? riteConic(c, 0, 0) : SOUL_AURA_TINT[stage];
-    const ring = (r, lw, al) => { c.globalAlpha = al; c.lineWidth = lw; c.beginPath(); c.arc(0, 0, r * R, 0, RITE_TAU); c.stroke(); };
-    ring(.93, H * .05, .16); ring(.93, H * .014, 1); ring(.77, H * .007, .8); if (stage === 5) ring(.985, H * .007, .7);
-    const n = stage === 5 ? 36 : 24; for (let i = 0; i < n; i += 1) { c.save(); c.rotate(i / n * RITE_TAU); c.globalAlpha = i % 3 ? .5 : 1; c.lineWidth = H * (i % 3 ? .007 : .016); c.beginPath(); c.moveTo(0, -.9 * R); c.lineTo(0, -(i % 3 ? .84 : .78) * R); c.stroke(); c.restore(); }
+  x.globalAlpha = 1; x.globalCompositeOperation = 'destination-in'; const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#000'); g.addColorStop(.6, '#000'); g.addColorStop(1, '#0000'); x.fillStyle = g; x.fillRect(0, 0, w, h); return c;
+};
+let soulAuraShared = null; // 炎・芯・光。どの段階も同じ物を使う(合わせて約0.13MB)
+const soulAuraBake = (stage) => {
+  if (!soulAuraShared) {
+    const glow = riteCanvas(64), g = glow.getContext('2d'), r = g.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, '#fff'); r.addColorStop(.45, '#fffb'); r.addColorStop(1, '#fff0'); g.fillStyle = r; g.fillRect(0, 0, 64, 64);
+    soulAuraShared = { glow, flame: soulAuraFlame(72, 240, false), core: soulAuraFlame(56, 200, true) };
   }
-  // 昇る炎の舌(どの段階にも。段階の数だけ増える)と、Ⅴの虹の柱
-  let pillar = null; if (stage === 5) { pillar = riteCanvas(64, 64); const x = pillar.getContext('2d'), g = x.createLinearGradient(0, 0, 64, 0); ['#ff8fa000', '#ff8fa0', '#ffe08a', '#a0f5b0', '#8ad2ff', '#d0a8ff', '#d0a8ff00'].forEach((k, i) => g.addColorStop(i / 6, k)); x.fillStyle = g; x.fillRect(0, 0, 64, 64); x.globalCompositeOperation = 'destination-in'; const v = x.createLinearGradient(0, 0, 0, 64); v.addColorStop(0, '#0000'); v.addColorStop(.25, '#000'); v.addColorStop(.8, '#000'); v.addColorStop(1, '#0000'); x.fillStyle = v; x.fillRect(0, 0, 64, 64); }
-  for (const c of [base, st]) { c.width = 0; c.height = 0; }
-  return { S, sheet, halo, stage, wing, crown, tongue: fe, pillar };
+  // 縦に一巡する色の帯。左右で少しずらして、しま模様に見せない
+  const hue = SOUL_AURA_HUE[stage], strip = riteCanvas(48, 192), x = strip.getContext('2d'), d = x.createImageData(48, 192);
+  for (let j = 0; j < 192; j += 1) for (let i = 0; i < 48; i += 1) { const u = ((j / 192 + .09 * Math.sin(i / 48 * RITE_TAU) + .05 * Math.sin(i / 48 * RITE_TAU * 2 + 1)) % 1 + 1) % 1 * 6, a = hue[u | 0], b = hue[((u | 0) + 1) % 6], f = u % 1, q = (j * 48 + i) * 4; for (let c = 0; c < 3; c += 1) d.data[q + c] = a[c] + (b[c] - a[c]) * f; d.data[q + 3] = 255; }
+  x.putImageData(d, 0, 0); return { stage, strip, ...soulAuraShared };
 };
-let soulAuraQueue = Promise.resolve(); // 段階は1つずつ焼く
-const soulAuraCache = new Map(); // `段階:大きさ` → { p, bank, use, drop }
-const soulAuraTake = (stage, S) => {
-  const key = `${stage}:${S}`; let e = soulAuraCache.get(key);
-  if (!e) { e = { use: 0, bank: null, drop: 0 }; e.p = soulAuraQueue.then(() => soulAuraBake(stage, S)).then((b) => { e.bank = b; return b; }); soulAuraQueue = e.p.catch(() => { soulAuraCache.delete(key); }); soulAuraCache.set(key, e); }
-  e.use += 1; clearTimeout(e.drop); return e;
+const soulAuraCache = new Map(); // 段階 → { bank, use, drop }
+const soulAuraTake = (stage) => { let e = soulAuraCache.get(stage); if (!e) { e = { use: 0, bank: soulAuraBake(stage), drop: 0 }; soulAuraCache.set(stage, e); } e.use += 1; clearTimeout(e.drop); return e; };
+// 使う子がいなくなって20秒たったら手放す(画面を行き来するたびに作り直さない)
+const soulAuraGive = (stage) => {
+  const e = soulAuraCache.get(stage); if (!e) return; e.use -= 1; if (e.use > 0) return;
+  e.drop = setTimeout(() => { if (e.use > 0) return; soulAuraCache.delete(stage); e.bank.strip.width = e.bank.strip.height = 0; if (!soulAuraCache.size && soulAuraShared) { for (const c of Object.values(soulAuraShared)) c.width = c.height = 0; soulAuraShared = null; } }, 20000);
 };
-// 使う子がいなくなって20秒たったら手放す(画面を行き来するたびに焼き直さない)
-const soulAuraGive = (stage, S) => {
-  const key = `${stage}:${S}`, e = soulAuraCache.get(key); if (!e) return; e.use -= 1; if (e.use > 0) return;
-  e.drop = setTimeout(() => { if (e.use > 0) return; soulAuraCache.delete(key); if (e.bank) for (const c of [e.bank.sheet, e.bank.halo, e.bank.wing, e.bank.crown, e.bank.tongue, e.bank.pillar]) if (c) { c.width = 0; c.height = 0; } }, 20000);
-};
-// show = 輪・柱・冠の出し具合(0〜1)。魂格進化の演出で、順に出すために使う
+// show.rise = 立ちのぼり具合(0 = まだ無い・1 = いつもの高さ・1より大きいと噴き上がる)。魂格進化の演出で使う
 const soulAuraDraw = (x, W, b, t, seed, sparks, show = null) => {
-  const vh = show ? show.halo : 1, vp = show ? show.pillar : 1, vc = show ? show.crown : 1;
-  const { S, sheet, halo, stage, wing, crown, tongue, pillar } = b, k = (((t / SOUL_AURA_LOOP + seed) % 1) + 1) % 1 * SOUL_AURA_N, f = Math.floor(k) % SOUL_AURA_N, m = k - Math.floor(k);
-  x.setTransform(1, 0, 0, 1, 0, 0); x.globalCompositeOperation = 'source-over'; x.clearRect(0, 0, W, W);
-  if (pillar && vp > 0) { x.globalCompositeOperation = 'lighter'; for (const [w, a, sp] of [[.62, .34, 900], [.36, .42, 640]]) { x.globalAlpha = vp * a * (.78 + .22 * Math.sin(t / sp + seed * 9)); x.drawImage(pillar, W * (.5 - w / 2), 0, W * w, W * .95); } x.globalCompositeOperation = 'source-over'; }
-  if (halo && vh > 0) {
-    const H = halo.width / S * W * (1.35 - .35 * vh), ring = (k, dir, a) => { x.save(); x.translate(W / 2, W * .5); x.rotate(t / 7000 * dir); x.globalAlpha = a; x.drawImage(halo, -H * k / 2, -H * k / 2, H * k, H * k); x.restore(); };
-    ring(1, stage === 4 ? -1 : 1, vh * .86 + .12 * Math.sin(t / 700 + seed * 6)); 
-    // 刻みを走る光
-    x.lineCap = 'round'; const run = stage === 5 ? 3 : stage === 4 ? 2 : 1; for (let i = 0; i < run; i += 1) for (let j = 0; j < 9; j += 1) { const a = t / 620 + i / run * RITE_TAU - j * .11; x.globalAlpha = vh * Math.pow(1 - j / 9, 1.4); x.strokeStyle = j < 2 ? '#fff' : stage === 5 ? RITE_RAINBOW[(i * 2 + (j >> 1)) % 5] : SOUL_AURA_TINT[stage]; x.lineWidth = W * (.02 - j * .0014); x.beginPath(); x.arc(W / 2, W * .5, H * .465, a - .13, a); x.stroke(); }
+  const rise = show ? show.rise : 1, { stage, strip, glow, flame, core } = b, Z = SOUL_AURA_SIZE[stage] * rise, ox = -W * (1 - SOUL_AURA_CUT) / 2;
+  x.setTransform(1, 0, 0, 1, 0, 0); x.globalCompositeOperation = 'source-over'; x.clearRect(0, 0, W, W); if (rise <= .02) return;
+  x.setTransform(1, 0, 0, Z, ox, W * .95 * (1 - Z));
+  const put = (img, cx, by, w, h, rot, side, a) => { x.globalAlpha = a; x.save(); x.translate(cx * W, by * W); x.rotate(rot); if (side < 0) x.scale(-1, 1); x.drawImage(img, -w * W / 2, -h * W, w * W, h * W); x.restore(); };
+  const stand = (img, kw, kh, a) => SOUL_AURA_FLAMES.forEach(([px, py, len, wid, lean], i) => { for (const s of [-1, 1]) {
+    const f = .15 * (.6 * Math.sin(t / 74 + i * 2.4 + s * 1.1 + seed * 9) + .4 * Math.sin(t / 41 + i * 5.1 + s * 2.3)) + .16 * (riteRnd(i * 2 + (s > 0 ? 1 : 0) + 4) - .55);
+    put(img, .5 + s * px, py, wid * kw * (1 - f * .5), len * kh * (1 + f), s * (lean + .025 * Math.sin(t / 130 + i * 1.7 + s)), s, a);
+  } });
+  // ちぎれて昇る炎の先
+  const shed = (img, kw, kh, a) => { for (let i = 0; i < 4 + stage; i += 1) { const v = t / (520 + (i * 67) % 260) + i * .381 + seed, p = v - Math.floor(v), s = i % 2 ? 1 : -1, r = (i * .618 + Math.floor(v) * .37) % 1, px = .03 + .2 * r; put(img, .5 + s * px * (1 - .3 * p), .34 + .4 * r - .36 * p, .1 * kw * (1 - .55 * p), (.15 + .1 * Math.sin(p * Math.PI)) * kh, s * .05, s, a * Math.min(1, p * 5) * Math.pow(1 - p, .7)); } };
+  x.globalAlpha = 1; x.drawImage(glow, W * .245, W * .895, W * .51, W * .085); x.globalAlpha = .5; x.drawImage(glow, W * .26, W * .2, W * .48, W * .78); stand(flame, 1, 1, 1); shed(flame, 1, 1, 1);
+  x.globalCompositeOperation = 'source-atop'; x.globalAlpha = 1; { const H = W * .95, o = (t / 1500 % 1) * H; for (const y of [-o, H - o]) x.drawImage(strip, 0, y, W, H + 1); }
+  x.globalCompositeOperation = 'source-over'; x.globalAlpha = .72; x.drawImage(glow, W * .33, W * .91, W * .34, W * .055); x.globalAlpha = .55; x.drawImage(glow, W * .3, W * .36, W * .4, W * .6); stand(core, .5, .8, .9); shed(core, .4, .7, .72);
+  x.setTransform(1, 0, 0, 1, ox, 0);
+  if (stage > 3) { // 稲妻: ときどき、体の横を短く走る
+    const v = t / 620 + seed * 3, slot = Math.floor(v), k = v - slot;
+    if (riteRnd(slot + 3) > .38 && k < .27) { const s = riteRnd(slot + 9) > .5 ? 1 : -1; let px = .5 + s * (.16 + .05 * riteRnd(slot)), y = .86 - .2 * riteRnd(slot + 5); x.beginPath(); x.moveTo(px * W, y * W); for (let i = 0; i < 7; i += 1) { px += s * (riteRnd(slot * 7 + i) - .5) * .085; y -= .03 + .035 * riteRnd(slot * 5 + i); x.lineTo(px * W, y * W); if (i === 3) { x.lineTo((px + s * .05) * W, (y - .035) * W); x.moveTo(px * W, y * W); } } x.lineJoin = 'miter'; x.globalAlpha = 1 - k * 2.4; x.strokeStyle = stage === 5 ? '#9fe2ff' : '#ffd0a0'; x.lineWidth = W * .014; x.stroke(); x.strokeStyle = '#fff'; x.lineWidth = W * .006; x.stroke(); }
   }
-  if (wing) { const flap = Math.sin(t / 620 + seed * 6), k = W / S; for (const sd of [-1, 1]) { x.save(); x.translate(W * (.5 + sd * .05), W * .6); x.scale(sd * (1 + .05 * flap), 1 + .03 * flap); x.rotate(-.1 * flap); x.globalAlpha = 1; x.drawImage(wing, -W * .1, -W * .6, wing.width * k, wing.height * k); x.restore(); } }
-  const cell = (i, a) => { x.globalAlpha = a; x.drawImage(sheet, (i % SOUL_AURA_COLS) * S, Math.floor(i / SOUL_AURA_COLS) * S, S, S, 0, 0, W, W); };
-  cell(f, 1); if (m > .02) cell((f + 1) % SOUL_AURA_N, m);
-  // 足元から勢いよく昇る炎の舌
-  { const n = 5 + stage, tw = W * .125, th = tw * tongue.height / tongue.width; for (let i = 0; i < n; i += 1) { const p = ((t / (760 + i * 90) + i * .39 + seed) % 1 + 1) % 1, sd = i % 2 ? 1 : -1, px = W * (.5 + sd * (.13 + .15 * ((i * .618) % 1)) * (1 - .35 * p)), k = 1.25 - .7 * p; x.globalAlpha = Math.sin(Math.PI * Math.min(1, p * 1.15)) * .85; x.drawImage(tongue, px - tw * k / 2, W * (.94 - .7 * p) - th * k, tw * k, th * k); } }
-  if (stage === 5 && vh > 0) { const H = halo.width / S * W * .62; x.save(); x.translate(W / 2, W * .5); x.rotate(-t / 4200); x.globalAlpha = .72 * vh; x.drawImage(halo, -H / 2, -H / 2, H, H); x.restore(); }
-  if (crown && vc > 0) { const cw = crown.width / S * W, ch = crown.height / S * W; x.globalAlpha = Math.min(1, vc * 2); x.drawImage(crown, (W - cw) / 2, W * (.002 - .09 * (1 - vc) + .006 * Math.sin(t / 800 + seed * 5)), cw, ch); }
-  if (sparks) for (let i = 0; i < stage * 3; i += 1) {
-    const life = ((t / (2300 + i * 170) + i * .37 + seed) % 1 + 1) % 1, sd = i % 2 ? 1 : -1, px = W * (.5 + sd * (.2 + .16 * ((i * .618) % 1)) + .02 * Math.sin(life * 9 + i)), py = W * (.9 - life * .8), r = W * .011 * (1 + (i % 3) * .3);
-    x.globalAlpha = Math.sin(life * Math.PI); x.fillStyle = stage === 5 ? RITE_RAINBOW[i % 5] : SOUL_AURA_TINT[stage]; riteShard(x, px, py, r); x.fillStyle = '#fff'; riteShard(x, px, py, r * .45);
-  }
+  // 足もとから舞い上がる光の粒
+  for (let i = 0; i < (sparks ? 14 : 5); i += 1) { const v = t / (900 + i * 83) + i * .37 + seed, p = v - Math.floor(v), s = i % 2 ? 1 : -1, px = .5 + s * (.12 + .15 * ((i * .618) % 1)) * (1 + .12 * Math.sin(p * 7 + i)), y = .95 - .85 * p * p - .05 * p, r = W * (.005 + .005 * ((i * .37) % 1)) * (1.2 - .6 * p); x.globalAlpha = Math.sin(Math.PI * Math.min(1, p * 1.1)); x.fillStyle = stage === 5 ? RITE_RAINBOW[i % 5] : SOUL_AURA_TINT[stage]; riteShard(x, px * W, y * W, r * 1.5, 1.9); x.fillStyle = '#fff'; riteShard(x, px * W, y * W, r * .8, 1.9); }
   x.globalAlpha = 1;
 };
 // 動かす時計は全部で1つ。見えている子だけを、1秒に18回ほど描く
@@ -130,12 +90,13 @@ const soulAuraTick = (t) => {
   if (Math.abs(t - soulAuraLast) > 54 && document.visibilityState !== 'hidden') { soulAuraLast = t; const rite = document.querySelector('.mh-rite'); for (const a of soulAuraLive) if (a.seen && a.e.bank && (!rite || rite.contains(a.x.canvas))) soulAuraDraw(a.x, a.W, a.e.bank, t, a.seed, a.sparks, a.show); }
   soulAuraRaf = requestAnimationFrame(soulAuraTick);
 };
-const soulAuraMount = (canvas, { stage, size = 232, px = 240, seed = 0, sparks = false, still = false, show = null }) => {
-  canvas.width = canvas.height = px;
-  const a = { x: canvas.getContext('2d'), W: px, seed, sparks, show, seen: true, e: soulAuraTake(stage, size) }; let gone = false, io = null;
-  a.e.p.then((b) => { if (gone) return; soulAuraDraw(a.x, px, b, 0, seed, sparks, show); if (still) return; soulAuraLive.add(a); if (!soulAuraRaf) soulAuraRaf = requestAnimationFrame(soulAuraTick); }).catch(() => {});
-  if (!still && typeof IntersectionObserver === 'function') { io = new IntersectionObserver((r) => { a.seen = r[r.length - 1].isIntersecting; }); io.observe(canvas); }
-  return () => { gone = true; soulAuraLive.delete(a); if (io) io.disconnect(); soulAuraGive(stage, size); canvas.width = canvas.height = 0; };
+// px = 升の1辺の画素。still = 止め絵(動きを減らす設定)
+const soulAuraMount = (canvas, { stage, px = 300, seed = 0, sparks = false, still = false, show = null }) => {
+  canvas.width = Math.round(px * SOUL_AURA_CUT); canvas.height = px;
+  const a = { x: canvas.getContext('2d'), W: px, seed, sparks, show, seen: true, e: soulAuraTake(stage) }; let io = null;
+  soulAuraDraw(a.x, px, a.e.bank, 2140 - seed * 1000, seed, sparks, still && show ? { rise: 1 } : show);
+  if (!still) { soulAuraLive.add(a); if (!soulAuraRaf) soulAuraRaf = requestAnimationFrame(soulAuraTick); if (typeof IntersectionObserver === 'function') { io = new IntersectionObserver((r) => { a.seen = r[r.length - 1].isIntersecting; }); io.observe(canvas); } }
+  return () => { soulAuraLive.delete(a); if (io) io.disconnect(); soulAuraGive(stage); canvas.width = canvas.height = 0; };
 };
 
 // ==== 円盤石の再生 ====
@@ -328,8 +289,8 @@ const riteDiscMount = async (host, { W, H, tier: rank = 0, bottom = 236, top = 0
     // 前のオーラ: ふくらんでから、体へ吸い込まれる
     if (auraFrom) { const q = riteSeg(t, 620, T.stop - 90), s2 = gs * (1 + .16 * riteSeg(t, 140, 620) - 1.12 * q * q); auraFrom.style.opacity = on ? 0 : riteSeg(t, 0, 120) * (1 - riteSeg(q, .8, 1)); auraFrom.style.transform = `scale(${Math.max(.03, s2)}) rotate(${q * q * 14}deg)`; }
     // 次のオーラ: 画面の外まで爆発して開き、引いた絵の中へ全部おさまる
-    if (auraTo) { const q = riteSeg(tb, 20, 300), back2 = riteSeg(tb, 240, 760), s3 = (.3 + (1.55 + .1 * stage) * riteOut(q)) * (1 - back2) + [1.5, 1.42, 1.32, 1.2, 1.2][stage - 1] * .7 * riteOut(back2) + (1 - riteOut(back2)) * back2 * .5; auraTo.style.opacity = on ? riteSeg(tb, 10, 90) : 0; auraTo.style.transform = `scale(${s3})`; }
-    if (show) { const five = stage === 5; show.halo = on ? riteOut(riteSeg(tb, five ? 620 : 380, five ? 980 : 760)) : 0; show.pillar = on ? riteOut(riteSeg(tb, 1050, 1400)) : 0; show.crown = on ? riteBack(riteSeg(tb, 1500, 1840)) : 0; }
+    if (auraTo) { const q = riteSeg(tb, 20, 300), back2 = riteSeg(tb, 240, 760), s3 = .86 + .24 * riteOut(q) * (1 - riteOut(back2)); auraTo.style.opacity = on ? riteSeg(tb, 10, 90) : 0; auraTo.style.transform = `scale(${s3})`; }
+    if (show) { show.rise = on ? 1.35 * riteOut(riteSeg(tb, 20, 420)) - .35 * riteSeg(tb, 420, 900) + (stage === 5 ? .4 * (riteOut(riteSeg(tb, 1050, 1450)) - riteSeg(tb, 1450, 1950)) : 0) : 0; } // 炎は burst+20 から立ち、+420 がいちばん高い。Ⅴは +1050 からもう一度噴き上がる(+1450 が頂点)
     if (star) { const q = riteSeg(t, 330, T.burst), hit = on ? 1 + .7 * Math.pow(1 - riteSeg(tb, 0, 260), 2) : 2.1 - .5 * q; star.style.left = `${X}px`; star.style.top = `${on ? starTo : starY(q)}px`; star.style.opacity = riteSeg(q, .02, .2); star.style.transform = `translate(-50%,-50%) scale(${hit}) rotate(${on ? 0 : (1 - q) * -300}deg)`; }
   };
   // 打たれるたびの揺れ(だんだん重く)と、魂格進化の「寄る → 開く瞬間に引く」
