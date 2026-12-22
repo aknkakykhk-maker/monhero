@@ -3428,7 +3428,8 @@ if(canvasReady)RHYTHM_CANVAS_RENDERER.drawHits(travel.hitY);
 // 判定はここへ来る前に visitNote が済ませている。描くだけで、judgment・score・input には触らない
 // スライドの帯を GPU で描くか(作り替え B・デバッグの切り替え)。WebGL で帯の部品が作れたときだけ true
 const gpuBandNow=canvasReady&&RHYTHM_CANVAS_RENDERER.gpuBand;
-const paintCanvasNote=note=>{
+// low … 高さの変わるスライドの、地上の段の物だけを描く(見やすい視点)。1 面の下を通る低い所 / 2 床に敷く物
+const paintCanvasNote=(note,low=0)=>{
   const failedTrail=note.done&&note._rhythmFinalJudgment==='MISS'&&rhythmNoteHasBody(note)&&songTimeMs<rhythmReleaseTargetMs(note);
   const clearFlash=note.done&&Number.isFinite(note._rhythmClearAt)&&songTimeMs-note._rhythmClearAt<RHYTHM_CLEAR_FLASH_MS;
   // 取り終えたノーツは、弾ける演出が済んでからマスモンの絵を隠し、「片付け済み」の印を付ける。
@@ -3460,6 +3461,7 @@ const paintCanvasNote=note=>{
   const notePressed=note.type==='HOLD'&&note.activePointerId!==null,noteSlideOff=notePressed&&RHYTHM_GESTURE_RUNTIME.slideOffForIndex(note.index);
   // 押せている帯(外れていない)のサブレーン。そこを押している指の道の光は出さない(設定 holdTrace・2026-11-02)
   if(notePressed&&!noteSlideOff&&!failedTrail&&hasBody){const m=rhythmHoldTraceMask(note,visualLane);if(rhythmNoteIsSky(note)||(typeof rhythmSlideHasSky==='function'&&rhythmSlideHasSky(note)))traceSky|=m;else traceGround|=m;}
+  if(low){RHYTHM_CANVAS_RENDERER.drawSlideLow(note,geo,{slidePart:low,failed:failedTrail,pressed:notePressed,slideOff:noteSlideOff,alpha:1,depthScale,brightness});return;}
   RHYTHM_CANVAS_RENDERER.drawNote(note,geo,{failed:failedTrail,monster,wide:rhythmNoteIsWide(note),pressed:notePressed,slideOff:noteSlideOff,heldMs:songTimeMs-note.timeMs,alpha:failedTrail?.34:1,pop:clearFlash?Math.min(1,(songTimeMs-note._rhythmClearAt)/RHYTHM_CLEAR_FLASH_MS):null,depthScale,brightness});
   // マスモンの顔(焼いた絵)。以前の DOM 版と同じく、落下中は「奥行き×1.28倍」、
   // 取った瞬間は枠の大きさから2.1倍へ広がりながら消える(0.26秒・影なし)
@@ -3516,7 +3518,7 @@ if(!note.done&&note.activePointerId===null&&note.releasedAtMs!=null){
 // フレームの時刻と入力の時刻が最大80msずれるため、判定窓ちょうどで回収すると
 // 「窓の内側で叩いたのにノーツがもう無い」が起きる(rhythm-mode.js の該当コメント)。
 if(!note.done&&note.activePointerId===null&&note.releasedAtMs==null&&!placeable&&songTimeMs-(note.timeMs+settings.judgmentTimingOffsetMs)>RHYTHM_MISS_RECLAIM_MS){note.done=true;note._rhythmUnplaceable=true;return;}
-if(!note.done&&note.activePointerId===null&&note.releasedAtMs==null&&songTimeMs-(note.timeMs+settings.judgmentTimingOffsetMs)>RHYTHM_MISS_RECLAIM_MS)applyJudgment(note,'MISS',songTimeMs-note.timeMs);if(canvasNotes){if(skyCover&&rhythmNoteIsSky(note)){skyDefer.push(note);return;}paintCanvasNote(note);return;}
+if(!note.done&&note.activePointerId===null&&note.releasedAtMs==null&&songTimeMs-(note.timeMs+settings.judgmentTimingOffsetMs)>RHYTHM_MISS_RECLAIM_MS)applyJudgment(note,'MISS',songTimeMs-note.timeMs);if(canvasNotes){if(skyCover&&rhythmNoteIsSky(note)){if(RHYTHM_CANVAS_RENDERER.splitsSlide(note))paintCanvasNote(note,1);skyDefer.push(note);return;}paintCanvasNote(note);return;}
 const el=laneRefs.current[note.index];if(!el)return;
 // 失敗したHOLD/SLIDEは薄いグレーにして、約0.3秒で消す(2026-10-12 以前は譜面上の終端まで流し続けていた)。
 // 「もう取れない」ことが見えるようにするための表示だけの扱いで、判定・スコアには関与しない。
@@ -3598,7 +3600,7 @@ for(let i=0;i<heldNotes.length;i++){const note=heldNotes[i],ticks=Number(note._r
 }
 run.notesReady=true;
 // 地上のノーツ → 空中の面と線(地上のノーツの上にだけ・地上を少し暗く) → 空中のノーツ(r1119-165)
-if(skyCover){RHYTHM_CANVAS_RENDERER.drawSkyCover(skyCover);RHYTHM_CANVAS_RENDERER.drawSkyHits(travel.hitY);for(let i=0;i<skyDefer.length;i++)paintCanvasNote(skyDefer[i]);skyDefer.length=0;}
+if(skyCover){for(let i=0;i<skyDefer.length;i++)if(RHYTHM_CANVAS_RENDERER.splitsSlide(skyDefer[i]))paintCanvasNote(skyDefer[i],2);RHYTHM_CANVAS_RENDERER.drawSkyCover(skyCover);RHYTHM_CANVAS_RENDERER.drawSkyHits(travel.hitY);for(let i=0;i<skyDefer.length;i++)paintCanvasNote(skyDefer[i]);skyDefer.length=0;}
 if(canvasReady&&RHYTHM_STAGE_HUD.active)RHYTHM_STAGE_HUD.draw(frameNowMs,'over',travel.rect,haloBack);
 if(canvasNotes)RHYTHM_CANVAS_RENDERER.end();
 RHYTHM_PERF.notes(perfScanned,perfDrawn,scanFrom,run.notesAscending);
