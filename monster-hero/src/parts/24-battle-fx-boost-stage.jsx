@@ -16,6 +16,8 @@ const battleFxBoostKindOf = (attackerId, skillName, unique) => {
   // その子だけの見せ場の動き(パンドラの2体・水・歌など)は、まだ今までのまま
   if (!skillAttackThemeOf(attackerId, skillName, !!unique)) { const m = ALL_PLAYER_MONSTERS[(slot && slot.monId) || attackerId]; if (m && m.atkMotion && m.atkMotion !== 'default') return null; }
   const theme = themedAttackKindOf(anim, attackerId), elem = theme === 'fire' ? 'fire' : theme ? battleFxRenewElemOf(theme) : null;
+  const sp0 = theme ? skillFxSpecOf(theme) : null;
+  if (typeof window !== 'undefined' && window.__mhBattleFxBoostBody === true && elem === 'strike' && (theme === 'punch' || (sp0 && BATTLE_FX_RENEW_PHYS_BODY.includes(sp0.body)))) return { kind: 'body', key: theme, v: 0, seed: 0 }; // 体の技の型の試作(測る道具だけ)
   if (elem !== 'fire' && elem !== 'bolt') return null;
   // ★炎・雷を属性でひとまとめに当てる作りは止めている(社長 2026-12-22「全部属性チックになってるのが気になった」)。技ごとの「動きの型 + 味付け」へ作り直すまでは、測る道具だけが使う
   if (!(typeof window !== 'undefined' && window.__mhBattleFxBoostElement === true)) return null;
@@ -25,7 +27,7 @@ const battleFxBoostKindOf = (attackerId, skillName, unique) => {
 };
 // その技に要る組の絵
 const battleFxBoostSetsOf = (info) => {
-  if (!info) return [];
+  if (!info || info.kind === 'body') return [];
   const base = BATTLE_FX_BOOST_SHEETS[info.kind], out = [{ name: info.kind, ...base }];
   if (info.kind === 'floriel' && info.key !== 'n1' && info.key !== 'u8') { // ♪ぽっけ♪の技ごとの4コマ
     const sh = BATTLE_FX_RENEW_SHEETS[info.key === 'u5' ? 'floriel-u6' : `floriel-skill-${info.key}`];
@@ -46,20 +48,22 @@ const battleFxBoostPlanOf = ({ mon, slotIndex, attackerSkill, unique, motionMs, 
   const rate = 1000 / Math.max(1, msOf(1000));
   if (rate > 4.05) return null; // 演奏で止まっていた分の追いつき(×4 より速い)は、今までの演出のまま
   const info = battleFxBoostKindOf(mon.id, attackerSkill, unique);
-  if (!info || !battleFxBoostSetsOf(info).length || !battleFxBoostSetsOf(info).every((s) => r.hasSet(s.name))) return null;
+  const body = !!info && info.kind === 'body';
+  if (!info || (!body && !battleFxBoostSetsOf(info).length) || !battleFxBoostSetsOf(info).every((s) => r.hasSet(s.name))) return null;
   const me = battleFxBoostActorKey(mon);
-  if (!r.actorOf(me) || (info.kind === 'floriel' && !r.actorOf(`${me}|after`))) return null; // 使う子の絵がまだなら今までの演出
+  if (!body && !r.actorOf(me) || (info.kind === 'floriel' && !r.actorOf(`${me}|after`))) return null; // 使う子の絵がまだなら今までの演出
   if (!BATTLE_FX_BOOST_TRIAL.next()) return null; // デバッグの新旧の比べ。ふつうはいつも真
   const T = (unique ? 650 : 0) + motionMs + 550, hit = battleFxBoostHitMs(info, unique);
   if (hit > T - 250) return null;
   return { id: ++battleFxBoostSeq, ...info, unique: !!unique, slotIndex, me, after: mon.id === 'Floriel', T, hit, rest: T - hit, rate };
 };
-const battleFxBoostHitMs = (info, unique) => (info.kind === 'floriel' ? (unique ? 1190 : info.key === 'n1' ? 690 : 710) : unique ? 760 : 390);
+const battleFxBoostHitMs = (info, unique) => (info.kind === 'body' ? (unique ? 760 : 330) : info.kind === 'floriel' ? (unique ? 1190 : info.key === 'n1' ? 690 : 710) : unique ? 760 : 390);
 
 // 音: 今までの録音の音を、新しい当たる時刻に合わせて鳴らす
 const battleFxBoostPlaySe = (plan, msOf) => {
   const I = plan.hit, U = plan.unique, se = [];
   if (plan.kind === 'fire') { se.push(['fireCast', 20], [U ? 'fireBig' : 'fireHit', I]); if (U) se.push(['fireCast', 500], ['fireHit', I + 250]); }
+  else if (plan.kind === 'body') se.push(['swing', I - 150], ['punch', I]);
   else if (plan.kind === 'bolt') se.push(['elecCharge', 20], ['thunder', I - 20]);
   else { // 専用の1本は「放つと着弾にそろう」作りなので、その分だけ前から鳴らす
     const row = BATTLE_FX_RENEW_FLORIEL[plan.key], sp = skillFxSpecOf(`Floriel-${plan.key}`), before = plan.key === 'u5' ? 970 : (row && row.hit) || (sp && sp.hit) || 400;
@@ -105,11 +109,19 @@ const BattleFxBoostStage = ({ anim, slots, hand, enemyArt = '', load = 'RICH', e
     //   止めるのは「ずっとくり返す物」だけ(数字の札や出てくる動きは止めない)。CSS の側で止めるので、終われば続きから動く
     const hold = () => { if (S.held) return; S.held = []; try { const root = cv.closest('[data-battle-speed]'); for (const a of document.getAnimations()) { const e = a.effect && a.effect.target; if (!e || !root || !root.contains(e) || a.effect.getTiming().iterations !== Infinity || e.closest('[data-enemy-popups]')) continue; S.held.push(e); } S.held.forEach((e) => e.setAttribute('data-boost-hold', '')); } catch (e) {} };
     const unhold = () => { if (S.held) S.held.forEach((e) => e.removeAttribute('data-boost-hold')); S.held = null; };
-    const stop = () => { cancelAnimationFrame(S.raf); S.raf = 0; S.plays = []; hide(''); unhold(); S.box = null; if (shadeRef.current) { shadeRef.current.style.opacity = '0'; shadeRef.current.style.display = 'none'; } cv.style.display = 'none'; if (!r.dead) r.clear(); cv.style.visibility = 'hidden'; Q.rest(); };
+    const stop = () => { clearTimeout(S.bodyTimer); if (S.body) { S.body.stop(); S.body = null; } cancelAnimationFrame(S.raf); S.raf = 0; S.plays = []; hide(''); unhold(); S.box = null; if (shadeRef.current) { shadeRef.current.style.opacity = '0'; shadeRef.current.style.display = 'none'; } cv.style.display = 'none'; if (!r.dead) r.clear(); cv.style.visibility = 'hidden'; Q.rest(); };
     const enemyImg = () => { const box = document.querySelector('[data-enemy-art-box]'), L = box ? box.querySelectorAll('img') : []; return L.length === 1 && L[0].complete && L[0].naturalWidth ? L[0] : null; };
 
     S.start = (plan) => {
-      if (r.dead) return;
+      if (r.dead && plan.kind !== 'body') return;
+      if (plan.kind === 'body') { // canvas は使わない。画面の絵をそのまま動かす
+        const slot = document.querySelector(`[data-boost-ally="${plan.slotIndex}"]`), ally = slot && (slot.firstElementChild || slot), box = document.querySelector('[data-enemy-art-box]'), a = local(slot), e = local(box);
+        if (!ally || !box || !a || !e) return;
+        if (S.body) S.body.stop(); hold();
+        S.body = battleFxBoostBody(plan, { layer: host, ally: slot, enemy: box, shadow: document.querySelector('[data-enemy-shadow]'), from: a, to: e });
+        clearTimeout(S.bodyTimer); S.bodyTimer = setTimeout(() => { if (S.body) S.body.stop(); S.body = null; if (!S.plays.length) unhold(); }, plan.T / plan.rate);
+        return;
+      }
       const ring = local(document.querySelector('[data-attack-target]')), art = local(document.querySelector(`[data-boost-ally="${plan.slotIndex}"]`));
       if (!ring || !art) return;
       const k = BFB.cl(Math.min(ring.w, ring.h) / 168, 0.55, 1.3), w = W() / k, h = H() / k, mirror = art.x > W() / 2 + 4, mx = (x) => (mirror ? w - x / k : x / k);

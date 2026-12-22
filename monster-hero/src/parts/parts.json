@@ -108,6 +108,10 @@
       "role": "技の演出の強化の組み立て(炎・雷・フロリエルの変身と技)。時刻を渡せば同じ絵になる"
     },
     {
+      "file": "24-battle-fx-boost-body.jsx",
+      "role": "技の演出の強化の、体の技の型の試作(踏み込み・止め・のけぞり)。canvas を使わず、画面の絵を transform で動かす。いまは測る道具だけが使う"
+    },
+    {
       "file": "24-battle-fx-boost-stage.jsx",
       "role": "技の演出の強化を戦いの画面に置く部品(1発の段取り・canvas・使う子の焼き・CRITICAL!)"
     },

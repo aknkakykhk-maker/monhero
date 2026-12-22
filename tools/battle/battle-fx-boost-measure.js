@@ -15,6 +15,7 @@ const SCENES = {
   fire: { T: 1366, team: [M], list: [{ ...M, name: '火の粉吹雪' }] }, bolt: { T: 2322, team: [T], list: [{ ...T, name: '雷撃', unique: true, crit: true }] },
   floriel: { T: 1170, team: [F], list: [{ ...F, name: '風花よ宵を斬り裂け' }] }, 'floriel-u': { T: 2395, team: [F], list: [{ ...F, name: '幽幻なる氷華の大輪', unique: true }] },
   multi: { T: 1366 + 2322 + 1250, team: [M, { ...T, slot: 1 }, { ...F, slot: 2 }], list: [{ ...M, name: '火の粉吹雪' }, { ...T, slot: 1, name: '雷撃', unique: true }, { ...F, slot: 2, name: '霜華よ我が刃となれ' }] },
+  body: { T: 1130, team: [{ slot: 0, mon: 'Ham' }], list: [{ slot: 0, mon: 'Ham', name: 'ワンツー' }] },
   idle: { team: [M], list: [{ ...M, name: '火の粉吹雪' }], idle: true },
 };
 const med = (a) => [...a].sort((x, y) => x - y)[Math.floor(a.length / 2)];
