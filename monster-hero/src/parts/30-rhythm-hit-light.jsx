@@ -236,7 +236,7 @@ const rhythmCreateHitLight=(id,pen)=>{
     },
     // 水の柱: 線から短く吹き上がって、すぐ細くなる
     spout(x,y,w,up,t,ms,g,ink){const u=t/ms;if(!(u>0&&u<1))return;const e=out(clamp(u/.4)),z=1-u,H=up*k*e;pen.ink(ink);pen.beam(S[3],x,y+3*k,w*.52*(.6+.4*z),x,y-H,w*.2*z+2*k,g*z,0);pen.beam(S[0],x,y+2*k,w*.17*z+1.5*k,x,y-H*.86,.8*k,g*z,0);},
-    star(h,x,y,t,size,ms){const u=t/ms;if(u>=1)return;const e=u<.18?u/.18:1,s=size*k*(.55+.55*soft(e))*(1-.25*u);pen.ink(starInk(h));pen.sprite(C.star,x,y,s*1.5,s*1.15,0,Math.pow(1-u,.7));},
+    star(h,x,y,t,size,ms){const u=t/ms;if(u>=1)return;const e=u<.18?u/.18:1,s=size*k*(.55+.55*soft(e))*(1-.25*u),g=Math.pow(1-u,.7),a=s*.72,b=s*.55,c=s*.062;pen.ink(starInk(h));for(const d of [-1,1]){pen.beam(S[0],x,y,c,x+d*a,y,.3,g,g*.5);pen.beam(S[0],x,y,c,x,y+d*b,.3,g,g*.5);}pen.sprite(C.dot,x,y,s*.44,s*.4,0,g);},
     tap(h,t){
       const x=xOf(h),y=yOf(h),w=h.w,ink=INK[h.tone]||INK.TAP,l=h.lvl;
       if(t<170){pen.ink(ink);const u=t/170;pen.sprite(C.glow,x,y-6*k,w*1.9,64*k,0,(1-u)*[.3,.5,.8,1,1][Math.max(0,l)]);pen.sprite(C.lens,x,y,w*(1.2+.45*u),[12,18,24,28,30][Math.max(0,l)]*k*(1-.5*u),0,(1-u)*(l>0?1:.7));}
@@ -314,7 +314,7 @@ const rhythmCreateHitLight=(id,pen)=>{
     monster(h,t){
       const x=xOf(h),y=yOf(h),w=Math.max(h.w,96*k),ink=INK.MONSTER;
       for(let i=0;i<3;i++)A.wave(x,y,w,.4,1.35+i*.32,(t-i*105)/640,8-i*1.6,1-i*.12,ink);
-      const u=t/820;if(u<1){pen.ink(ink);const e=out(clamp(t/300)),cy=y-52*k*e,g=Math.min(1,t/70)*Math.min(1,(1-u)*2.1),R=(34+52*e)*k;pen.sprite(C.glow,x,cy,R*3.1,R*3,0,g*.9*(1-u)*(1-u));
+      const u=t/820;if(u<1){pen.ink(ink);const e=out(clamp(t/300)),cy=y-52*k*e,g=Math.min(1,t/70)*Math.min(1,(1-u)*2.1),R=(34+52*e)*k,f=1-u/.5;if(f>0)pen.sprite(C.glow,x,cy,R*2.5,R*2.4,0,g*.9*f*Math.sqrt(f));
         for(let i=0;i<14;i++){const a=i*TAU/14+t/2300,r0=R+7*k,r1=r0+((i%2?20:36)+16*e)*k;pen.beam(S[3],x+Math.cos(a)*r0,cy+Math.sin(a)*r0,3*k,x+Math.cos(a)*r1,cy+Math.sin(a)*r1,8.5*k,g,0);}
         pen.ring(S[0],x,cy,R,R,5.4*k,5.4*k,g);pen.ring(S[0],x,cy,R-9*k,R-9*k,2*k,2*k,g*.7);}
       if(t<220){const v=t/220;pen.ink(INK.JUST);pen.sprite(C.star,x,y,150*k*(.6+.5*v),104*k*(.6+.5*v),0,1-v);}

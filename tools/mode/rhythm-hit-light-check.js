@@ -17,7 +17,7 @@ const store = {}, ctx = { console, Math, Object, Array, Number, String, Float32A
   rhythmNoteIsNodeBand: () => false, rhythmNoteIsSlide: n => n.type === 'SLIDE', rhythmNoteHasBody: n => n.type !== 'TAP', rhythmCelebrateTierOf: a => (!a ? null : a.allMarvelous ? 'am' : a.allExcellent ? 'ae' : a.fullCombo ? 'fc' : null),
   RHYTHM_SONG_CLIMAX: { test: [[10000, 20000, 1], [40000, 50000, .7]] }, rhythmSongBeatGrid: () => ({ beatMs: 400, zeroMs: 0, bar: 4 }), rhythmBeatZeroAt: () => 0 };
 vm.createContext(ctx);
-vm.runInContext(['30-rhythm-hit-light.jsx', '30-rhythm-scene-light.jsx'].map(f => fs.readFileSync(path.join(P, f), 'utf8')).join('\n')
+vm.runInContext('"use strict";\n' + ['30-rhythm-hit-light.jsx', '30-rhythm-scene-light.jsx'].map(f => fs.readFileSync(path.join(P, f), 'utf8')).join('\n')
   + '\nthis.X={rhythmCreateHitLightGl,rhythmCreateHitLight,rhythmCreateSceneLight,rhythmCreateFinaleLight,rhythmSceneLightState,rhythmHitLightPreference,rhythmSceneLightPreference,RHYTHM_FINALE_MS,rhythmFinaleTierOf,RHYTHM_HIT_LIGHT_ATLAS,RHYTHM_FINALE_TITLES};', ctx);
 const X = ctx.X, MAX = Number((fs.readFileSync(path.join(P, '30-rhythm-hit-light.jsx'), 'utf8').match(/const MAX=(\d+)/) || [])[1]); let bad = 0; const ng = m => { bad++; console.log('✗ ' + m); }, ok = m => console.log('✓ ' + m);
 

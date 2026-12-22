@@ -3287,7 +3287,7 @@ if(settings.timingDisplay==='METER'&&judgment!=='MISS'&&typeof deltaMs==='number
     if(view.status!=='celebrate'||!finaleLook()||typeof requestAnimationFrame!=='function')return undefined;
     const tier=rhythmFinaleTierOf(view.result),area=playAreaRef.current;let raf=0,from=0;if(area)area.dataset.rhythmSceneLight=tier==='fail'?'pre':'high';
     const step=now=>{if(!from)from=now;const travel=measureTravel();
-      if(travel&&travel.ready!==false&&RHYTHM_CANVAS_RENDERER.begin(travel.rect,{hasSky:false,eclipseProjection:eclipseCamRef.current?.projection,nowMs:now,effect:settings.effectAmount,lightweight:false,maxDpr:noteCanvasMaxDprRef.current,sizeScale:1})){RHYTHM_CANVAS_RENDERER.drawFinale(tier,now-from,travel.hitY,!!settings.lightweightMode||settings.effectAmount==='MINIMAL');RHYTHM_CANVAS_RENDERER.end();}
+      if(travel&&travel.ready!==false&&RHYTHM_CANVAS_RENDERER.begin(travel.rect,{hasSky:false,eclipseProjection:eclipseCamRef.current?.projection,nowMs:now,effect:settings.effectAmount,lightweight:false,maxDpr:noteCanvasMaxDprRef.current,sizeScale:1})){RHYTHM_CANVAS_RENDERER.drawFinale(tier,now-from,travel.hitY,!!settings.lightweightMode||settings.effectAmount==='MINIMAL',!multi&&!raidPlay&&!dungeonRef.current);RHYTHM_CANVAS_RENDERER.end();}
       if(now-from<RHYTHM_FINALE_MS[tier]+120)raf=requestAnimationFrame(step);};
     raf=requestAnimationFrame(step);return()=>cancelAnimationFrame(raf);
   },[view.status]);

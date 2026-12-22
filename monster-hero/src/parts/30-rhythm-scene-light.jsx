@@ -46,6 +46,8 @@ const rhythmCreateSceneLight=(id,pen)=>{
   // 縁に沿った短い光。p0〜p1 は奥 0 → 手前 1(遠近に合わせて、手前ほど速い)
   const depth=p=>H*(.1+.9*p*p);
   const along=(strip,side,p0,p1,h0,h1,g0,g1)=>{const y0=depth(p0),y1=depth(p1),x=side<0?xl:xr;pen.ink(side<0?L:R);pen.beam(strip,x(y0),y0,h0*(.25+.75*p0*p0)*k,x(y1),y1,h1*(.25+.75*p1*p1)*k,g0,g1);};
+  // 縁から外側へだけ広がる光(道の中は塗らない。ノーツの後ろを明るくしない・塗る量も半分で済む)
+  const glowOut=(side,p0,p1,w0,w1,g0,g1)=>{const y0=depth(p0),y1=depth(p1),x=side<0?xl:xr,a=x(y0),b=x(y1),s=S[3],um=(s.u0+s.u1)/2;pen.ink(side<0?L:R);pen.quad(a,y0,a+side*w0*k,y0,b,y1,b+side*w1*k,y1,um,s.u1,s.v,s.v,g0,g1);};
   // 道の外側にただよう粒の場所(左右の三角の空き)
   const outside=(i,side,q,y)=>side<0?Math.max(6*k,xl(y)-(10+q*92)*k):Math.min(W-6*k,xr(y)+(10+q*92)*k);
 
@@ -63,13 +65,13 @@ const rhythmCreateSceneLight=(id,pen)=>{
       return;}
     if(!(g>.01))return;
     const b=pulse(s);
-    for(const side of [-1,1]){along(S[3],side,.1,1,8,26+22*b,.12*g,(.42+.5*b)*g);along(S[0],side,.12,1,3,8+5*b,.1*g,(.62+.38*b)*g);
-      for(let i=0;i<3;i++){const p=((s.beat%2+s.at)/2+i/3)%1;along(S[0],side,Math.max(0,p-.15),p,3,14,0,Math.sin(Math.PI*Math.min(1,p*1.08))*g);}}
+    for(const side of [-1,1]){glowOut(side,.3,1,4,24+16*b,.2*g,(.55+.45*b)*g);along(S[0],side,.16,1,3.4,8+5*b,.16*g,(.7+.3*b)*g);
+      for(let i=0;i<2;i++){const p=((s.beat%2+s.at)/2+i/2)%1;along(S[0],side,Math.max(0,p-.15),p,3,13,0,Math.sin(Math.PI*Math.min(1,p*1.08))*g);}}
     // 小節に1回、奥から手前へ、うすい光の波が道を通る(ノーツより下・ごくうすく)
-    const u0=barMs(s)/(s.beatMs*s.bar);if(s.since>900){const y=depth(u0),th=(4+30*u0*u0)*k;pen.ink(MOON);pen.beam(S[3],xl(y),y,th,xr(y),y,th,.2*g*Math.sin(Math.PI*u0),.2*g*Math.sin(Math.PI*u0));}
+    const u0=barMs(s)/(s.beatMs*s.bar);if(s.since>900){const y=depth(u0),th=(3+18*u0*u0)*k;pen.ink(MOON);pen.beam(S[3],xl(y),y,th,xr(y),y,th,.2*g*Math.sin(Math.PI*u0),.2*g*Math.sin(Math.PI*u0));}
     // 小節の頭: 判定線の両はしに波紋
     const u=barMs(s)/620;if(u<1)for(const side of [-1,1]){const x=side<0?xl(line):xr(line),rx=(20+78*out(u))*k;pen.ink(side<0?L:R);pen.ring(S[1],x,line,rx,rx*.3,6*k*(1-.5*u),2.6*k,(1-u)*g,.5);}
-    for(let i=0;i<26;i++){const side=i%2?1:-1,c=t/(2100+900*rnd(3,i))+rnd(7,i),v=c-Math.floor(c),q=rnd(Math.floor(c)*31+i,i),y=line*(1.02-.86*v),z=(6+10*rnd(11,i))*k*(.8+.45*b),x=outside(i,side,q,y)+Math.sin(t/700+i)*6*k,a=Math.sin(Math.PI*v)*g;pen.ink(i%3===0?GOLD:side<0?L:R);if(i%4<2)pen.sprite(C.dot,x,y,z*1.5,z*1.5,0,a*.85);else pen.sprite(C.star,x,y,z*2.6,z*2.6,0,a);}
+    for(let i=0;i<20;i++){const side=i%2?1:-1,c=t/(2100+900*rnd(3,i))+rnd(7,i),v=c-Math.floor(c),q=rnd(Math.floor(c)*31+i,i),y=line*(1.02-.86*v),z=(5.5+8.5*rnd(11,i))*k*(.8+.45*b),x=outside(i,side,q,y)+Math.sin(t/700+i)*6*k,a=Math.sin(Math.PI*v)*g;pen.ink(i%3===0?GOLD:side<0?L:R);if(i%4<2)pen.sprite(C.dot,x,y,z*1.5,z*1.5,0,a*.85);else pen.sprite(C.star,x,y,z*2.6,z*2.6,0,a);}
     // サビの頭: 光の波が奥から手前へ走り、判定線で横いっぱいに広がる
     if(s.since>=0&&s.since<900){const e=s.since/380;
       if(e<1){const y=H*(.1+(line/H-.1)*Math.pow(e,1.9)),a=xl(y),c=xr(y),th=(3+11*e)*k;pen.ink(GOLD);pen.beam(S[0],a,y,th,c,y,th,.55+.45*e,.55+.45*e);pen.beam(S[3],a,y-th*1.1,th*2.8,c,y-th*1.1,th*2.8,.36*e,.36*e);}
@@ -125,7 +127,8 @@ const RHYTHM_FINALE_CSS=`[data-rhythm-finale][data-tier="clear"] [data-rhythm-ce
 @media (prefers-reduced-motion:reduce){[data-rhythm-finale] *{animation:none!important}}`;
 // 結果の円盤石が止まる場所(中心と半径・画面の左上から。42-refresh-f.jsx の .rfb-disc を測った値から、間の大きさは比で出す)
 // その画面がまだ公開前のときは、集める先が無いので、その場で少し広がって消える
-const rhythmFinaleGoal=(W,H)=>{if(typeof document==='undefined'||!document.documentElement.hasAttribute('data-mh-refresh'))return {x:W/2,y:H*(W>H?.46:.42),r:Math.min(W,H)*.43};const wide=W>H,mix=(a,b,u)=>a+(b-a)*Math.max(0,Math.min(1.25,u)),u=wide?(W-568)/(844-568):(W-320)/(390-320);
+// toDisc が false(マルチ・レイド・ダンジョン = 結果の形が違う)の時も同じ
+const rhythmFinaleGoal=(W,H,toDisc)=>{if(toDisc===false||typeof document==='undefined'||!document.documentElement.hasAttribute('data-mh-refresh'))return {x:W/2,y:H*(W>H?.46:.42),r:Math.min(W,H)*.43};const wide=W>H,mix=(a,b,u)=>a+(b-a)*Math.max(0,Math.min(1.25,u)),u=wide?(W-568)/(844-568):(W-320)/(390-320);
   return wide?{x:mix(120,163,u),y:mix(58,78,u),r:mix(52,70,u)}:{x:mix(129,180,u),y:mix(62,90,u),r:mix(56,80,u)};};
 
 const rhythmCreateFinaleLight=(id,pen)=>{
@@ -163,8 +166,9 @@ const rhythmCreateFinaleLight=(id,pen)=>{
     if(up>0){const x=cx+(D.x-cx)*io(q),y=line+(cy-line)*up+(D.y-cy)*io(q),R=(24*k+(R0-24*k)*up)*(1-q)+D.r*q,g=Math.min(1,up*2)*(q>.9?1-(q-.9)/.1:1),open=out(clamp((t-430)/420)),flare=[0,20,46,56,70][n]*k*open*(1-q*.82),m=[0,20,34,38,44][n];
       pen.ink(inkOf(tier,1));pen.sprite(C.glow,x,y,R*(3+.7*open),R*(3+.7*open),0,g*[0,.5,.95,1,.9][n]);
       if(tier==='am')for(let i=0;i<6;i++){const a=(i+.5)*TAU/6+t/5200;pen.ink(RB[i]);pen.sprite(C.glow,x+Math.cos(a)*R*.95,y+Math.sin(a)*R*.95,R*1.7,R*1.7,0,g*.8*open);}
-      for(let i=0;i<m;i++){const r=rnd(41,i),a=(i+.6*r)/m*TAU+t/5200,l=(10*k+flare*(.3+1.1*r*r))*(.8+.2*Math.sin(t/150+i*2.4)),c=Math.cos(a),s=Math.sin(a),w=R*TAU/m*(.55+.35*rnd(43,i));pen.ink(tier==='am'?RB[Math.floor((((i+.6*r)/m*6)%6+6)%6)]:inkOf(tier,i));pen.beam(S[3],x+c*R*.94,y+s*R*.94,w,x+c*(R+l),y+s*(R+l),w*.25,g,0);}
-      pen.ink(STONE);pen.disc(S[4],x,y,R*1.02,R*1.02,g);
+      // 暗い月を先に描き、冠は輪の外だけに出す(根元が輪の内側に透けると、数珠のように見える)
+      pen.ink(STONE);pen.disc(S[4],x,y,R*1.1,R*1.1,g);
+      for(let i=0;i<m;i++){const r=rnd(41,i),a=(i+.6*r)/m*TAU+t/5200,l=(10*k+flare*(.3+1.1*r*r))*(.8+.2*Math.sin(t/150+i*2.4)),c=Math.cos(a),s=Math.sin(a),w=R*TAU/m*(.55+.35*rnd(43,i));pen.ink(tier==='am'?RB[Math.floor((((i+.6*r)/m*6)%6+6)%6)]:inkOf(tier,i));pen.beam(S[3],x+c*R,y+s*R,w,x+c*(R+l),y+s*(R+l),w*.25,g,0);}
       if(tier==='am')for(let i=0;i<6;i++){pen.ink(RB[i]);pen.arc(S[0],x,y,R,R,7*k,7*k,i*TAU/6+t/5200,(i+1)*TAU/6+t/5200,10,g);}else{pen.ink(inkOf(tier,0));pen.ring(S[0],x,y,R,R,(n>1?6.6:4.2)*k,(n>1?6.6:4.2)*k,g);}
       // 縁の強い光(ダイヤモンドリング)。ALL MARVELOUS は3つ続けて
       if(n>1)for(let i=0;i<(n>3?3:1);i++){const v=(t-600-i*230)/(760+n*60);if(!(v>0&&v<1))continue;const a=-.85+i*TAU/3,z=v<.12?v/.12:Math.pow(1-(v-.12)/.88,1.3),px=x+Math.cos(a)*R,py=y+Math.sin(a)*R;pen.ink(tier==='am'?RB[i*2]:inkOf(tier,0));pen.sprite(C.dot,px,py,86*k*z,86*k*z,0,1);pen.sprite(C.star,px,py,(230+30*n)*k*(.35+.65*z),(170+20*n)*k*(.35+.65*z),0,Math.min(1,z*1.5));}}
@@ -199,7 +203,7 @@ const rhythmCreateFinaleLight=(id,pen)=>{
   return {
     id,
     // 動きを減らす設定では、判定線の光と輪を止めた形で出すだけ
-    draw(tier,t,size,still){W=size.W;H=size.H;line=size.line;k=size.k;E=size.edges;const ms=RHYTHM_FINALE_MS[tier]||1500,D=rhythmFinaleGoal(W,H);
+    draw(tier,t,size,still,toDisc){W=size.W;H=size.H;line=size.line;k=size.k;E=size.edges;const ms=RHYTHM_FINALE_MS[tier]||1500,D=rhythmFinaleGoal(W,H,toDisc);
       {const g=.5*clamp(t/220),v=S[4].v,u=(S[4].u0+S[4].u1)/2;pen.ink(NIGHT);pen.quad(0,0,W,0,0,H,W,H,u,u,v,v,g*(tier==='fail'?1.35:1),g*(tier==='fail'?1.2:.8));}
       if(still){const g=clamp(t/200)*clamp((ms-t)/300);pen.ink(inkOf(tier,0));pen.sprite(C.lens,W/2,line,W*.9,40*k,0,g);if(tier!=='fail')pen.ring(S[0],W/2,H*(W>H?.46:.42),Math.min(W,H)*.3,Math.min(W,H)*.3,5*k,5*k,g);return;}
       if(tier==='fail')fail(t);else (id==='b'?Bl:A)(tier,t,ms,D);},

@@ -19252,12 +19252,14 @@ const rhythmBuildCanvasRenderer=()=>{
     // サビの盛り上がり(見本)。begin() のあと・叩いた時の光より先に呼ぶ。state は rhythmSceneLightState が返す場面
     drawScene(state,hitY,calm){
       if(!sceneLight||!ctx||!state||!(state.phase||state.level>0)||!cssW||!cssH)return;
-      const z=sceneFrame(hitY);sceneLight.look.draw(state,frameNow,z,sceneLight.still||calm===true);sceneLight.pen.flush();
+      const z=sceneFrame(hitY);sceneLight.look.draw(state,frameNow,z,sceneLight.still||calm===true);
+      // すぐあとの drawHits が同じ筆で描いて送るなら、いっしょに送る(命令が1組へる)
+      if(!(strike&&(hitArea||skyHitArea)))sceneLight.pen.flush();
     },
     // 曲の終わりの見せ場(見本)。演奏の輪が止まったあと、同じ板に描く。tier … RHYTHM_FINALE_MS の段 / t … 始まってからの ms
-    drawFinale(tier,t,hitY,calm){
+    drawFinale(tier,t,hitY,calm,toDisc){
       if(!sceneLight||!ctx||!cssW||!cssH)return;
-      const z=sceneFrame(hitY);sceneLight.finale.draw(tier,t,z,sceneLight.still||calm===true);sceneLight.pen.flush();
+      const z=sceneFrame(hitY);sceneLight.finale.draw(tier,t,z,sceneLight.still||calm===true,toDisc);sceneLight.pen.flush();
     },
     // いまスライドの帯を GPU で描けるか。演奏画面はこれが true のとき、帯を CPU で刻まないよう rhythmNoteCanvasGeometry へ gpu を渡す
     get gpuBand(){return gpuBandWanted&&backend==='webgl'&&!!ctx&&!!ctx.band;},
