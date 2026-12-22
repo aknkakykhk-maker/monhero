@@ -21,12 +21,15 @@ for (x0,y0,x1,y1),(cx,cy) in EYES:
     al=a[...,3:]/255.;m=a[...,:3]*al+under*(1-al);a[box,:3]=m[box];a[box,3]=255
 # --- 肩の下の水色
 r,g,b=old[...,0],old[...,1],old[...,2];lum=lambda q:q[...,0]*.299+q[...,1]*.587+q[...,2]*.114
-from PIL import ImageDraw
+from PIL import ImageDraw,ImageFilter
 # 三角と、そのまわりの光の線を囲む形。中の、石より青みの強い画素(石は 青÷赤 が 0.75 前後)だけを置き換える
 im=Image.new('L',(W,H));ImageDraw.Draw(im).polygon([(794,453),(856,391),(876,376),(892,376),(861,449),(850,453),(794,453)],fill=1)
 blue=(np.array(im)>0)&(old[...,3]>0)&(b>r*.84)
 # 明るさは、水色の面 → すぐ上に続く石の面、光の線 → まわりの石の稜線の光、になるように写す(面の影と粒の差は残る)
 L=lum(old[...,:3]);L0=np.median(L[blue]);FACE=old[362:384,871:880,:3].reshape(-1,3).mean(0);EDGE=np.array([222,203,183.]);F0=lum(FACE)
+# 絵の外と接する縁(半透明の画素と、その内側1画素)は光の線にしない。明るい点々が残った
+out=np.array(Image.fromarray(((old[...,3]<250)*255).astype(np.uint8)).filter(ImageFilter.MaxFilter(3)))>0
+L=np.where(out,L0*.9,L)
 k=np.clip((L-L0-8)/(248-L0-8),0,1)[...,None];n=np.where(k>0,FACE*(1-k)+EDGE*k,FACE*np.clip(1+(L[...,None]/L0-1)*.75,0,1.1));a[blue,:3]=np.clip(n,0,255)[blue];ref=FACE
 print('目で埋めた画素',int((old[...,3]<250).sum()-(a[...,3]<250).sum()),'肩で変えた画素',int(blue.sum()),'手本の色',ref.round())
 ch=np.abs(a-old).max(2)>.5;inside=np.zeros((H,W),bool)
