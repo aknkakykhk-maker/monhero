@@ -1183,7 +1183,7 @@ main[data-rhythm-demo-monsters-screen] [role=dialog]:has([data-rhythm-monster-pi
 }
 main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-picker] {
   overflow:auto;overscroll-behavior:contain;min-height:0;flex:auto;margin-top:9px;
-  max-height:min(calc(var(--mh-vh)*.58),490px);
+  max-height:min(58vh,490px);
 }
 main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-picker] > li {
   margin:0 !important;

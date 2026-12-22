@@ -19,9 +19,9 @@ const PickerSheet = ({ title, note = '', preview = null, search = '', onSearch =
   chips = null, chip = null, onChip = null, footerExtra = null, onClose, accent = 'border-indigo-500', dataPicker = '', children }) => (
   <div {...(dataPicker ? { 'data-picker-sheet': dataPicker } : {})} className="fixed inset-0 flex items-end justify-center" role="dialog" aria-modal="true" aria-label={title}
     onClick={onClose} style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(0,0,0,0.92)', zIndex: 90000 }}>
-    <div onClick={(event) => event.stopPropagation()} data-picker-box className={`flex w-full max-w-md flex-col rounded-t-3xl border-2 border-b-0 ${accent} bg-slate-900 shadow-2xl`}
+    <div onClick={(event) => event.stopPropagation()} className={`flex w-full max-w-md flex-col rounded-t-3xl border-2 border-b-0 ${accent} bg-slate-900 shadow-2xl`}
       style={{ maxHeight: '94%', paddingBottom: 'max(12px, env(safe-area-inset-bottom))' }}>
-      <div data-picker-head className="shrink-0 px-4 pb-2 pt-4">
+      <div className="shrink-0 px-4 pb-2 pt-4">
         <h3 className="text-center text-lg font-black text-white">{title}</h3>
         {note ? <p className="mt-0.5 text-center text-[10px] font-bold leading-tight text-slate-400">{note}</p> : null}
         {preview ? <div data-picker-preview className="mt-3 flex items-center justify-center gap-3 rounded-2xl border border-white/10 bg-black/30 px-3 py-2">{preview}</div> : null}
@@ -45,8 +45,8 @@ const PickerSheet = ({ title, note = '', preview = null, search = '', onSearch =
         ) : null}
       </div>
       <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-2 mh-scroll" data-picker-body>{children}</div>
-      {footerExtra ? <div data-picker-extra className="shrink-0 px-4 pt-1">{footerExtra}</div> : null}
-      <div data-picker-foot className="shrink-0 px-4 pt-2">
+      {footerExtra ? <div className="shrink-0 px-4 pt-1">{footerExtra}</div> : null}
+      <div className="shrink-0 px-4 pt-2">
         <button type="button" onClick={onClose} className="min-h-[48px] w-full rounded-xl bg-slate-800 py-3 text-xs font-bold text-slate-300 active:scale-[.98]">閉じる</button>
       </div>
     </div>

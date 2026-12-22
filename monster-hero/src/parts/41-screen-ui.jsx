@@ -246,7 +246,6 @@ const ModalCloseButton = ({ onClick, label='閉じる', disabled=false }) => (
 //   rim      … 枠の色(CSS の色)。その画面の識別色を使うとき
 //   dataProps… 窓の根に付ける data-* (検査の目印)
 // ★閉じる手段は1つにする(M-7「✕ と ← 戻る の2つ」)。見出しの右上の ✕ は出さない
-// 下の max-width の2段は「🔄横」で絵を回したとき用(回した画面の高さ = 端末の幅)。max-height の2段と同じ中身(2026-12-22)
 const MODAL_SHEET_CSS = `
 .mh-msheet{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:max(14px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));background:rgba(2,6,23,.84);overscroll-behavior:contain}
 .mh-msheet-box{display:flex;flex-direction:column;width:100%;max-width:400px;max-height:100%;min-height:0;border:2px solid var(--mh-msheet-rim,#8b7cf6aa);border-radius:22px;background:#0f172a;color:#fff;box-shadow:0 18px 50px rgba(0,0,0,.6);overflow:hidden}
@@ -263,8 +262,6 @@ const MODAL_SHEET_CSS = `
 .mh-msheet-btn:disabled{opacity:.4}
 @media (max-height:460px){.mh-msheet{padding-top:max(6px,env(safe-area-inset-top));padding-bottom:max(6px,env(safe-area-inset-bottom))}.mh-msheet-box{max-width:min(640px,100%)}.mh-msheet-box.narrow{max-width:360px}.mh-msheet-hd{min-height:36px;padding:5px 16px}.mh-msheet-bd{padding:8px 14px}.mh-msheet-ft{padding:6px 14px 8px}}
 @media (max-height:340px){.mh-msheet{padding:0}.mh-msheet-box,.mh-msheet-box.wide,.mh-msheet-box.narrow{max-width:none;height:100%;border-width:0;border-radius:0;padding:0 env(safe-area-inset-right) 0 env(safe-area-inset-left)}.mh-msheet-ft{padding-bottom:max(6px,env(safe-area-inset-bottom))}}
-@media (max-width:460px){[data-mh-view-rotation="true"] .mh-msheet{padding-top:max(6px,env(safe-area-inset-top));padding-bottom:max(6px,env(safe-area-inset-bottom))}[data-mh-view-rotation="true"] .mh-msheet-box{max-width:min(640px,100%)}[data-mh-view-rotation="true"] .mh-msheet-box.narrow{max-width:360px}[data-mh-view-rotation="true"] .mh-msheet-hd{min-height:36px;padding:5px 16px}[data-mh-view-rotation="true"] .mh-msheet-bd{padding:8px 14px}[data-mh-view-rotation="true"] .mh-msheet-ft{padding:6px 14px 8px}}
-@media (max-width:340px){[data-mh-view-rotation="true"] .mh-msheet{padding:0}[data-mh-view-rotation="true"] .mh-msheet-box,[data-mh-view-rotation="true"] .mh-msheet-box.wide,[data-mh-view-rotation="true"] .mh-msheet-box.narrow{max-width:none;height:100%;border-width:0;border-radius:0;padding:0 env(safe-area-inset-right) 0 env(safe-area-inset-left)}[data-mh-view-rotation="true"] .mh-msheet-ft{padding-bottom:max(6px,env(safe-area-inset-bottom))}}
 `;
 const ensureModalSheetCss = () => {
   try {

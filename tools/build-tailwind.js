@@ -89,8 +89,6 @@ function fingerprint() {
   h.update(CONFIG_SOURCE);
   // ハロウィンの色の置き換え規則も tailwind.css の一部。ここを直したら作り直す（指紋に入れないと古いまま残る）
   h.update(fs.readFileSync(path.join(__dirname, 'theme', 'halloween-theme-css.js'), 'utf8'));
-  // 回したとき用の写し方も同じ(2026-12-22)
-  h.update([rotatedCondition, rotatedRules, withRotationCopy].map(String).join(''));
   for (const file of contentFiles()) {
     h.update(path.basename(file));
     h.update(normalize(fs.readFileSync(file, 'utf8')));
@@ -134,10 +132,6 @@ function blockEnd(text, open) {
   }
   return j; // 閉じかっこの次
 }
-// 回した画面の高さは端末の幅・幅は端末の高さ。画面の大きさの条件は、縦横を入れ替えて写す(2026-12-22)。
-// それまで @media(max-height:440px) などは端末の縦の長さで見ていて、「低い画面では隠す・詰める」が回した画面で効かなかった
-// (ビートランクの窓の「閉じる」が画面の外へ出て押せなかった・社長「縦横ボタンで横にした画面の不具合が多い」)
-const rotatedCondition = (head) => head.replace(/\b(min|max)-(height|width)\b/g, (_, m, k) => `${m}-${k === 'height' ? 'width' : 'height'}`);
 function rotatedRules(body) {
   const rules = []; let i = 0;
   while (i < body.length) {
@@ -147,7 +141,7 @@ function rotatedRules(body) {
     if (selector.trim().startsWith('@')) {
       const end = blockEnd(body, open);
       const inner = rotatedRules(body.slice(open + 1, end - 1));
-      if (inner) rules.push(`${rotatedCondition(selector.trim())}{${inner}}`);
+      if (inner) rules.push(`${selector.trim()}{${inner}}`);
       i = end;
       continue;
     }
@@ -160,8 +154,7 @@ function rotatedRules(body) {
   return rules.join('');
 }
 function withRotationCopy(css) {
-  // ① 横向きの条件(landscape:) ② 画面の高さだけの条件([@media(max-height:480px)]: など) ③ その2つを合わせた条件
-  const head = /@media ?(?:\(orientation:\s*landscape\)|(?:\(orientation:\s*landscape\) and )?(\((?:max|min)-height:\s*[\d.]+px\)))\{/g;
+  const head = /@media \(orientation:\s*landscape\)\{/g;
   let out = '', last = 0, m, copied = 0;
   while ((m = head.exec(css))) {
     let depth = 1, j = m.index + m[0].length;
@@ -170,10 +163,9 @@ function withRotationCopy(css) {
       else if (css[j] === '}') depth--;
     }
     const body = css.slice(m.index + m[0].length, j - 1);
-    const rules = rotatedRules(body);
-    const copy = rules && m[1] ? `@media ${rotatedCondition(m[1])}{${rules}}` : rules;
+    const copy = rotatedRules(body);
     out += css.slice(last, j);
-    if (copy) { out += copy; if (!m[1]) copied++; }
+    if (copy) { out += copy; copied++; }
     last = j;
     head.lastIndex = j;
   }

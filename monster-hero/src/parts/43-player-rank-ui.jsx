@@ -141,7 +141,7 @@ function PlayerRankRewards({ kind = 'beat', rank = 1, rewardsOf, cls = '' }) {
   const rows = [];
   for (let r = 2; r <= last; r++) rows.push(r);
   return (
-    <div ref={boxRef} data-player-rank-rewards={kind} onScroll={onScroll} className={`relative max-h-[min(calc(var(--mh-vh)*.46),360px)] overflow-y-auto overscroll-contain rounded-xl bg-black/35 p-1.5 ${cls}`}>
+    <div ref={boxRef} data-player-rank-rewards={kind} onScroll={onScroll} className={`relative max-h-[min(46vh,360px)] overflow-y-auto overscroll-contain rounded-xl bg-black/35 p-1.5 ${cls}`}>
       <ul className="space-y-1">
         {rows.map((r) => {
           const got = r <= cur, next = r === cur + 1, items = (typeof rewardsOf === 'function' ? rewardsOf(r, got) : []) || [];

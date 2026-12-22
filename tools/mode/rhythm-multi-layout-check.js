@@ -258,32 +258,6 @@ const overflowing = (page, rootSel) => page.evaluate((sel) => {
       check(`モード選び ${rotated ? `回転(${w}×${h})` : `${w}×${h}`}: 助手のコメントが立ち絵の顔に重ならない`, apart === '', apart);
       check(`モード選び ${rotated ? `回転(${w}×${h})` : `${w}×${h}`}: 立ち絵が題と説明の字にかからない`, onText.length === 0, onText.length ? `${onText.length}/${poses.length * 2}通り — ${onText.slice(0, 3).join(' / ')}` : '');
     }
-    // 回した小さい画面は中身が入りきらず、指で送って下のメニュー(マスモン・遊びかた・オプションなど)を押す。
-    // 中身の箱の横を overflow:hidden にすると、回している間は指で送れず、下のメニューが押せなくなる(2026-12-22)
-    {
-      await A.setViewportSize({ width: 320, height: 568 });
-      await A.evaluate(() => RHYTHM_VIEW_ROTATION.set(90));
-      await A.waitForTimeout(900);
-      await A.evaluate((t) => { const p = document.querySelector('[data-rhythm-mode-assistant-line]'); if (!p) return; const b = p.querySelector('b'); p.textContent = ''; if (b) p.appendChild(b); p.appendChild(document.createTextNode(t)); }, LONGEST_MODE_LINE);
-      await A.waitForTimeout(300);
-      // 入りきらない状態を必ず作る(一言や一度きりの知らせの長さしだいで、たまたま入りきることがある)
-      await A.evaluate(() => { const d = document.createElement('div'); d.id = 'check-spacer'; d.style.cssText = 'height:120px;flex:none'; document.querySelector('[data-mode-v2-body]').appendChild(d); });
-      const cdp = await context.newCDPSession(A);
-      const rest = () => A.evaluate(() => { const e = document.querySelector('[data-mode-v2-body]'); return Math.round(e.scrollHeight - e.clientHeight - e.scrollTop); });
-      const before = await rest();
-      for (let n = 0; n < 6 && await rest() > 0; n++) {
-        // 右へ90度回しているので、指を右へ動かすと中身は下へ送られる
-        await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: 90, y: 284 }] });
-        for (let i = 1; i <= 12; i++) { await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: 90 + i * 14, y: 284 }] }); await A.waitForTimeout(30); }
-        await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
-        await A.waitForTimeout(500);
-      }
-      const after = await rest();
-      const hidden = await overflowing(A, '[data-mode-v2-dock]');
-      check('モード選び 回転(320×568): 指で送って、下のメニューまで画面に出せる', before > 0 && after <= 0 && hidden.length === 0, `送る前の残り ${before}px・送った後の残り ${after}px・画面の外: ${hidden.join(' / ').replace(/\n/g, ' ') || 'なし'}`);
-      await A.evaluate(() => { document.getElementById('check-spacer')?.remove(); document.querySelector('[data-mode-v2-body]').scrollTop = 0; });
-      await cdp.detach();
-    }
     // 回転は、端末が縦の大きさのうちに戻す(横の大きさで戻すと、戻ったことにならないことがある)
     await A.setViewportSize({ width: 390, height: 844 });
     await A.evaluate(() => RHYTHM_VIEW_ROTATION.set(0));

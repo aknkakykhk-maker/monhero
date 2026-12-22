@@ -40,16 +40,5 @@ while ((m = head.exec(css))) { const end = blockEnd(css, m.index + m[0].length -
 const missing = [...new Set(landscape)].filter((sel) => !css.includes(`${SCOPE} ${sel}{`) && !css.includes(`${SCOPE} ${sel},`));
 ok('横画面の規則が見つかる', landscape.length >= 100, `${landscape.length}件`);
 ok('横画面の規則が、1つ残らず「🔄 横」(回したとき)にも写っている', missing.length === 0, missing.length ? `${missing.length}件が無い: ${missing.slice(0, 5).join(' / ')}` : `${landscape.length}件`);
-// 画面の高さだけの条件([@media(max-height:480px)]: など)も、縦横を入れ替えた条件で写っているか(2026-12-22・回した画面の高さ = 端末の幅)
-const low = []; let lowMissing = 0; let h;
-const lowHead = /@media ?\((max|min)-height:\s*([\d.]+px)\)\{/g;
-while ((h = lowHead.exec(css))) {
-  const end = blockEnd(css, h.index + h[0].length - 1); const list = selectorsIn(css.slice(h.index + h[0].length, end - 1), []);
-  lowHead.lastIndex = end;
-  if (list.some((x) => x.startsWith(SCOPE) || x.includes('landscape\\:'))) continue; // 上の「横画面の規則」で数えた物
-  low.push(...list);
-  const next = css.slice(end, end + 60).replace(/ /g, ''); if (!next.startsWith(`@media(${h[1]}-width:${h[2]}){${SCOPE}`)) lowMissing += list.length;
-}
-ok('低い画面の規則(max-height など)が、「🔄 横」では端末の幅を見る形で写っている', low.length >= 10 && lowMissing === 0, `${low.length}件・無い物 ${lowMissing}件`);
 console.log(failed ? `${failed}件のNGがあります` : 'すべてOK');
 process.exit(failed ? 1 : 0);
